@@ -670,6 +670,7 @@
   "meet.minutes.state.ready": "Meeting minutes ready",
   "meet.minutes.state.running": "Drafting meeting minutes",
   "meet.minutes.tasksProposed": "{count, plural, one {# action processed.} other {# actions processed.}}",
+  "meet.minutes.overview": "Summary",
   "meet.minutes.title": "Meeting minutes",
   "meet.minutes.unavailable": "This cited meeting item is unavailable.",
   "meet.minutes.uncited": "Uncited transcript passages ({count})",

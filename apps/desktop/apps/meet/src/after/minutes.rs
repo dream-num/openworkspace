@@ -17,7 +17,7 @@ use ows_api::{
         SummaryExport, SummaryExportInput, SummaryFind, SummaryFindInput, SummaryGenerate,
         SummaryGenerateInput, SummaryGet, SummaryGetInput, SummaryPropose, SummaryProposeInput,
         SummaryShare, SummaryShareInput,
-        summary_get::{EvidenceItem, StructuredResultItem, Summary},
+        summary_get::{EvidenceItem, Summary},
     },
     office::{MinutesCreate, MinutesCreateInput},
     transcription::transcript_get::{Segment, Transcript},
@@ -373,9 +373,9 @@ impl Minutes {
     }
 
     /// The passages a point rests on, where they still say what they said then.
-    pub(super) fn cited(&self, item: &StructuredResultItem, cx: &gpui::App) -> Vec<Segment> {
+    pub(super) fn cited(&self, evidence: &[EvidenceItem], cx: &gpui::App) -> Vec<Segment> {
         let speech = self.speech.read(cx);
-        let cited = item.evidence.iter().filter_map(|cite| {
+        let cited = evidence.iter().filter_map(|cite| {
             let segment = speech.segment(&cite.segment_id)?;
             (cite.transcript_revision == self.revision && same_time(cite, segment))
                 .then(|| segment.clone())
@@ -384,9 +384,11 @@ impl Minutes {
     }
 
     fn uncited(&self, summary: &Summary, cx: &gpui::App) -> HashSet<String> {
-        let items = summary.structured_result.iter();
-        let cited: HashSet<_> = items
-            .flat_map(|item| self.cited(item, cx))
+        let points = summary.structured_result.iter().map(|item| &item.evidence);
+        let overview = summary.overview.iter().map(|item| &item.evidence);
+        let cited: HashSet<_> = points
+            .chain(overview)
+            .flat_map(|sources| self.cited(sources, cx))
             .map(|segment| segment.segment_id)
             .collect();
         let speech = self.speech.read(cx);
@@ -504,14 +506,27 @@ impl Minutes {
     }
 
     fn draw_ready(&mut self, summary: &Summary, cx: &mut Context<Self>) -> Div {
-        let items: Vec<_> = summary
-            .structured_result
-            .iter()
-            .enumerate()
+        let overview = summary.overview.as_ref().and_then(|item| {
+            let sources = self.draw_cited(&item.evidence, cx)?;
+            Some(
+                column()
+                    .gap(px(8.))
+                    .child(section(cx.text("meet.minutes.overview")))
+                    .child(div().says(item.text.clone()))
+                    .child(sources),
+            )
+        });
+        let mut points: Vec<_> = summary.structured_result.iter().enumerate().collect();
+        points.sort_by_key(|(_, item)| match item.kind.as_str() {
+            "decision" => (0, 0),
+            "action" => (1, 0),
+            _ => (2, item.evidence.first().map_or(0, |source| source.start_ms)),
+        });
+        let items: Vec<_> = points
+            .into_iter()
             .map(|(at, item)| self.draw_point(at, item, summary, cx))
             .collect();
-        let none = items
-            .is_empty()
+        let none = (items.is_empty() && overview.is_none())
             .then(|| quiet(cx.text("meet.minutes.empty"), cx));
         let uncited = self.uncited(summary, cx);
         let shows = self.speech.read(cx).shows_uncited();
@@ -564,6 +579,7 @@ impl Minutes {
         });
         column()
             .gap(px(12.))
+            .children(overview)
             .children(none)
             .children(items)
             .children(left)

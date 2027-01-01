@@ -104,6 +104,7 @@ for (const database of ["sqlite", "postgres"])
         await transcript.getByRole("button", { name: "Next revision" }).click();
         await expect(report.getByText("Confirmed speaker")).toContainText("Bob");
 
+        await page.getByRole("tab", { name: "Meeting minutes" }).click();
         const minutes = page.getByRole("region", { name: "Meeting minutes" });
         await minutes.getByRole("button", { name: "Generate meeting minutes" }).click();
         const action = (i: number) =>
@@ -141,6 +142,9 @@ for (const database of ["sqlite", "postgres"])
         await page.reload();
         await uncited.locator("summary").filter({ hasText: "Uncited transcript passages (1)" }).click();
         await expect(uncited.getByText(sample.segments[2].text, { exact: true })).toBeVisible();
+        await uncited.getByText(sample.segments[2].text, { exact: true }).scrollIntoViewIfNeeded();
+        await expect(player).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole("tab", { name: "Transcript" })).toBeInViewport({ ratio: 1 });
         const box = await minutes.boundingBox();
         expect(box).toBeTruthy();
         expect(box!.x).toBeGreaterThanOrEqual(0);

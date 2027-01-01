@@ -12,6 +12,7 @@ import { Download, Pencil, Play } from "@open-workspace/client-core/ui/icons";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { minutesDocumentCommand, proposeMinutesTodos } from "@open-workspace/core/call-artifacts";
 import type { MeetingSummary, RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useRecordingResult } from "./recording-result";
 import { hasMeetingNotes, microphoneNumbers, passageTarget, voiceKey, recordingTimeLabel } from "./recording-timeline";
@@ -42,7 +43,7 @@ export function RecordingTime({
 
 function reviewPassages(minutes: MeetingSummary, transcript: Transcript) {
   const byId = new Map(transcript.segments.map((segment) => [segment.segmentId, segment]));
-  const cited = minutes.structuredResult.map((item) =>
+  const resolve = (item: Pick<MeetingSummary["structuredResult"][number], "evidence">) =>
     item.evidence.flatMap((cite) => {
       const segment = byId.get(cite.segmentId);
       return segment &&
@@ -51,10 +52,15 @@ function reviewPassages(minutes: MeetingSummary, transcript: Transcript) {
         segment.endMs === cite.endMs
         ? [segment]
         : [];
-    }),
-  );
-  const covered = new Set(cited.flat());
-  return { cited, uncited: transcript.segments.filter((segment) => segment.text.trim() && !covered.has(segment)) };
+    });
+  const cited = minutes.structuredResult.map(resolve);
+  const overview = minutes.overview ? resolve(minutes.overview) : [];
+  const covered = new Set([...overview, ...cited.flat()]);
+  return {
+    cited,
+    overview,
+    uncited: transcript.segments.filter((segment) => segment.text.trim() && !covered.has(segment)),
+  };
 }
 
 function EvidenceAccess({ minutes }: { minutes: MeetingSummary }) {
@@ -122,7 +128,9 @@ export function RecordingMinutes({
   clocks,
   play,
   target,
+  children,
 }: {
+  children?(panel?: ReactNode, hasSummary?: boolean): ReactNode;
   transcript: Transcript;
   recording: RecordingView;
   clocks: ReplayClocks;
@@ -274,7 +282,7 @@ export function RecordingMinutes({
       if (mounted.current) setOperation(undefined);
     }
   }
-  if (!available) return null;
+  if (!available) return children ? children() : null;
   const found = read.result;
   if (found && target?.revision !== undefined && target.revision !== found.revision)
     return <p role="alert">{t("meet.minutes.unavailable")}</p>;
@@ -287,7 +295,164 @@ export function RecordingMinutes({
   const speakers = microphoneNumbers(transcript.segments);
   const names = new Map(recording.tracks.map((track) => [track.id, track.user.name]));
   const passages = minutes?.state === "ready" ? reviewPassages(minutes, transcript) : undefined;
-  return (
+  const points = minutes?.structuredResult.map((item, index) => ({ item, index })) ?? [];
+  const decisions = points.filter(({ item }) => item.kind === "decision");
+  const actions = points.filter(({ item }) => item.kind === "action");
+  const discussion = points
+    .filter(({ item }) => item.kind === "topic" || item.kind === "disagreement")
+    .toSorted((a, b) => (a.item.evidence[0]?.startMs ?? 0) - (b.item.evidence[0]?.startMs ?? 0));
+  function list(entries: typeof points) {
+    if (!minutes) return null;
+    return (
+      <ol className="mr-minutes-list">
+        {entries.map(({ item, index }) => (
+          <li
+            key={index}
+            ref={target?.item === index ? linkedItem : undefined}
+            tabIndex={target?.item === index ? -1 : undefined}
+          >
+            {(item.kind === "topic" || item.kind === "disagreement") && (
+              <strong>{t(`meet.minutes.kind.${item.kind}`)}</strong>
+            )}
+            <p>{item.text}</p>
+            {item.edited && <span>{t("meet.minutes.edited")}</span>}
+            {item.kind === "action" && (
+              <>
+                <p>
+                  {item.assigneeId ? (
+                    <>
+                      {t("meet.minutes.owner")} <PersonChip id={item.assigneeId} />
+                    </>
+                  ) : item.suggestedOwner?.user ? (
+                    <>
+                      {t("meet.minutes.proposedOwner")} <PersonChip id={item.suggestedOwner.user} />
+                    </>
+                  ) : (
+                    t("meet.minutes.noOwner")
+                  )}
+                </p>
+                {item.todo && (
+                  <a href={`#/calendar/tasks/item/${encodeURIComponent(item.todo)}`}>{t("meet.minutes.openTask")}</a>
+                )}
+                <p>
+                  {item.dueDate ? (
+                    <>
+                      {t("meet.minutes.dueDate")} <time dateTime={item.dueDate}>{item.dueDate}</time>
+                    </>
+                  ) : (
+                    t("meet.minutes.noDate")
+                  )}
+                </p>
+                {item.suggestedDue && !item.dueDate && (
+                  <p>
+                    {t("meet.minutes.quotedDate", { phrase: item.suggestedDue.phrase })}{" "}
+                    {item.suggestedDue.date && <time dateTime={item.suggestedDue.date}>{item.suggestedDue.date}</time>}
+                  </p>
+                )}
+              </>
+            )}
+            {passages && passages.cited[index].length > 0 && (
+              <div className="mr-citations">
+                <span>{t("meet.minutes.sourcePassages")}</span>
+                {passages.cited[index].map((segment) => (
+                  <span
+                    key={segment.segmentId}
+                    ref={target?.item === index && target.segment === segment.segmentId ? linkedSegment : undefined}
+                    tabIndex={target?.item === index && target.segment === segment.segmentId ? -1 : undefined}
+                  >
+                    <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />
+                    {target?.item === index && <q lang={segment.language}>{segment.text}</q>}
+                  </span>
+                ))}
+              </div>
+            )}
+            {minutes.you?.edit &&
+              (draft?.item === index ? (
+                <div>
+                  <label>
+                    {t("meet.minutes.editText")}
+                    <textarea
+                      value={draft.text}
+                      disabled={pending}
+                      onChange={(event) => setDraft({ ...draft, text: event.target.value })}
+                    />
+                  </label>
+                  {item.kind === "action" && (
+                    <>
+                      <PeoplePicker
+                        kinds={["person"]}
+                        disabled={pending}
+                        label={t("meet.minutes.chooseOwner")}
+                        onPick={(person) => setDraft({ ...draft, assigneeId: person.id })}
+                      />
+                      {(draft.assigneeId === undefined
+                        ? (item.assigneeId ?? item.suggestedOwner?.user)
+                        : draft.assigneeId) && (
+                        <>
+                          <PersonChip id={(draft.assigneeId ?? item.assigneeId ?? item.suggestedOwner?.user)!} />
+                          <Button disabled={pending} onClick={() => setDraft({ ...draft, assigneeId: null })}>
+                            {t("meet.minutes.clearOwner")}
+                          </Button>
+                        </>
+                      )}
+                      <label>
+                        {t("meet.minutes.dueDate")}
+                        <input
+                          type="date"
+                          disabled={pending}
+                          value={(draft.dueDate === undefined ? item.dueDate : draft.dueDate) ?? ""}
+                          onChange={(event) => setDraft({ ...draft, dueDate: event.target.value || null })}
+                        />
+                      </label>
+                      {item.suggestedDue?.date && (
+                        <Button
+                          disabled={pending}
+                          onClick={() => setDraft({ ...draft, dueDate: item.suggestedDue!.date })}
+                        >
+                          {t("meet.minutes.useDate")}
+                        </Button>
+                      )}
+                    </>
+                  )}
+                  <Button
+                    variant="tonal"
+                    {...pendingButton(
+                      operation === "save",
+                      pending || !draft.text.trim() || draft.revision !== minutes.revision,
+                    )}
+                    onClick={() => void save()}
+                  >
+                    {t("meet.minutes.save")}
+                  </Button>
+                  <Button
+                    disabled={pending}
+                    onClick={() => {
+                      setDraft(undefined);
+                      setProblem(undefined);
+                    }}
+                  >
+                    {t("meet.minutes.cancel")}
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  icon={Pencil}
+                  disabled={pending || !!draft}
+                  onClick={() => setDraft({ item: index, text: item.text, revision: minutes.revision })}
+                >
+                  {t(
+                    item.kind === "action" && !item.assigneeId && !item.suggestedOwner?.user
+                      ? "meet.minutes.chooseOwner"
+                      : "meet.minutes.edit",
+                  )}
+                </Button>
+              ))}
+          </li>
+        ))}
+      </ol>
+    );
+  }
+  const panel = (
     <section aria-label={t("meet.minutes.title")} className="mr-transcript mr-minutes">
       <h2>{t("meet.minutes.title")}</h2>
       {!id && (
@@ -306,163 +471,50 @@ export function RecordingMinutes({
               {t(minutes.modelAccessDenied ? "meet.minutes.modelDenied" : `meet.minutes.state.${minutes.state}`)}
             </output>
           </p>
-          {minutes.state === "ready" &&
-            (minutes.structuredResult.length ? (
-              <ol className="mr-minutes-list">
-                {minutes.structuredResult.map((item, index) => (
-                  <li
-                    key={index}
-                    ref={target?.item === index ? linkedItem : undefined}
-                    tabIndex={target?.item === index ? -1 : undefined}
-                  >
-                    <strong>{t(`meet.minutes.kind.${item.kind}`)}</strong>
-                    <p>{item.text}</p>
-                    {item.edited && <span>{t("meet.minutes.edited")}</span>}
-                    {item.kind === "action" && (
-                      <>
-                        <p>
-                          {item.assigneeId ? (
-                            <>
-                              {t("meet.minutes.owner")} <PersonChip id={item.assigneeId} />
-                            </>
-                          ) : item.suggestedOwner?.user ? (
-                            <>
-                              {t("meet.minutes.proposedOwner")} <PersonChip id={item.suggestedOwner.user} />
-                            </>
-                          ) : (
-                            t("meet.minutes.noOwner")
-                          )}
-                        </p>
-                        {item.todo && (
-                          <a href={`#/calendar/tasks/item/${encodeURIComponent(item.todo)}`}>
-                            {t("meet.minutes.openTask")}
-                          </a>
-                        )}
-                        <p>
-                          {item.dueDate ? (
-                            <>
-                              {t("meet.minutes.dueDate")} <time dateTime={item.dueDate}>{item.dueDate}</time>
-                            </>
-                          ) : (
-                            t("meet.minutes.noDate")
-                          )}
-                        </p>
-                        {item.suggestedDue && !item.dueDate && (
-                          <p>
-                            {t("meet.minutes.quotedDate", { phrase: item.suggestedDue.phrase })}{" "}
-                            {item.suggestedDue.date && (
-                              <time dateTime={item.suggestedDue.date}>{item.suggestedDue.date}</time>
-                            )}
-                          </p>
-                        )}
-                      </>
-                    )}
-                    {passages && passages.cited[index].length > 0 && (
-                      <div className="mr-citations">
-                        <span>{t("meet.minutes.sourcePassages")}</span>
-                        {passages.cited[index].map((segment) => (
-                          <span
-                            key={segment.segmentId}
-                            ref={
-                              target?.item === index && target.segment === segment.segmentId ? linkedSegment : undefined
-                            }
-                            tabIndex={target?.item === index && target.segment === segment.segmentId ? -1 : undefined}
-                          >
-                            <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />
-                            {target?.item === index && <q lang={segment.language}>{segment.text}</q>}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {minutes.you?.edit &&
-                      (draft?.item === index ? (
-                        <div>
-                          <label>
-                            {t("meet.minutes.editText")}
-                            <textarea
-                              value={draft.text}
-                              disabled={pending}
-                              onChange={(event) => setDraft({ ...draft, text: event.target.value })}
-                            />
-                          </label>
-                          {item.kind === "action" && (
-                            <>
-                              <PeoplePicker
-                                kinds={["person"]}
-                                disabled={pending}
-                                label={t("meet.minutes.chooseOwner")}
-                                onPick={(person) => setDraft({ ...draft, assigneeId: person.id })}
-                              />
-                              {(draft.assigneeId === undefined
-                                ? (item.assigneeId ?? item.suggestedOwner?.user)
-                                : draft.assigneeId) && (
-                                <>
-                                  <PersonChip
-                                    id={(draft.assigneeId ?? item.assigneeId ?? item.suggestedOwner?.user)!}
-                                  />
-                                  <Button disabled={pending} onClick={() => setDraft({ ...draft, assigneeId: null })}>
-                                    {t("meet.minutes.clearOwner")}
-                                  </Button>
-                                </>
-                              )}
-                              <label>
-                                {t("meet.minutes.dueDate")}
-                                <input
-                                  type="date"
-                                  disabled={pending}
-                                  value={(draft.dueDate === undefined ? item.dueDate : draft.dueDate) ?? ""}
-                                  onChange={(event) => setDraft({ ...draft, dueDate: event.target.value || null })}
-                                />
-                              </label>
-                              {item.suggestedDue?.date && (
-                                <Button
-                                  disabled={pending}
-                                  onClick={() => setDraft({ ...draft, dueDate: item.suggestedDue!.date })}
-                                >
-                                  {t("meet.minutes.useDate")}
-                                </Button>
-                              )}
-                            </>
-                          )}
-                          <Button
-                            variant="tonal"
-                            {...pendingButton(
-                              operation === "save",
-                              pending || !draft.text.trim() || draft.revision !== minutes.revision,
-                            )}
-                            onClick={() => void save()}
-                          >
-                            {t("meet.minutes.save")}
-                          </Button>
-                          <Button
-                            disabled={pending}
-                            onClick={() => {
-                              setDraft(undefined);
-                              setProblem(undefined);
-                            }}
-                          >
-                            {t("meet.minutes.cancel")}
-                          </Button>
-                        </div>
-                      ) : (
-                        <Button
-                          icon={Pencil}
-                          disabled={pending || !!draft}
-                          onClick={() => setDraft({ item: index, text: item.text, revision: minutes.revision })}
-                        >
-                          {t(
-                            item.kind === "action" && !item.assigneeId && !item.suggestedOwner?.user
-                              ? "meet.minutes.chooseOwner"
-                              : "meet.minutes.edit",
-                          )}
-                        </Button>
-                      ))}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p>{t("meet.minutes.empty")}</p>
-            ))}
+          {minutes.state === "ready" && (
+            <>
+              {minutes.overview && !!passages?.overview.length && (
+                <section className="mr-overview">
+                  <h3>{t("meet.minutes.overview")}</h3>
+                  <p>{minutes.overview.text}</p>
+                  <div className="mr-citations">
+                    {passages.overview.map((segment) => (
+                      <RecordingTime
+                        key={segment.segmentId}
+                        segment={segment}
+                        target={passageTarget(clocks, segment)}
+                        play={play}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+              {decisions.length > 0 && (
+                <>
+                  <h3>{t("meet.minutes.decisions")}</h3>
+                  {list(decisions)}
+                </>
+              )}
+              {actions.length > 0 && (
+                <>
+                  <h3>{t("meet.minutes.actions")}</h3>
+                  {list(actions)}
+                </>
+              )}
+              {discussion.length > 0 && (
+                <details
+                  className="mr-discussion"
+                  open={
+                    discussion.some(({ index }) => index === target?.item) || (!decisions.length && !actions.length)
+                  }
+                >
+                  <summary>{t("meet.minutes.discussion", { count: discussion.length })}</summary>
+                  {list(discussion)}
+                </details>
+              )}
+              {!points.length && !minutes.overview && <p>{t("meet.minutes.empty")}</p>}
+            </>
+          )}
           {!!passages?.uncited.length && (
             <details onToggle={(event) => setShowUncited(event.currentTarget.open)}>
               <summary>{t("meet.minutes.uncited", { count: passages.uncited.length })}</summary>
@@ -532,4 +584,5 @@ export function RecordingMinutes({
       )}
     </section>
   );
+  return children ? children(panel, !!id) : panel;
 }

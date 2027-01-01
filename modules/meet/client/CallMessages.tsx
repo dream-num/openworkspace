@@ -5,6 +5,7 @@ import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useEffect, useState } from "react";
+import type { RefCallback } from "react";
 import { AgentMark } from "./AgentTile";
 import { saidName } from "./said-name";
 
@@ -39,7 +40,7 @@ export function MessageItems({ messages }: { messages: Message[] }) {
 }
 
 /** Ask for this session when opened. Sharing a recording grants no access to the call's chat. */
-export default function CallMessages({ call }: { call: string }) {
+export default function CallMessages({ call, archiveRef }: { call: string; archiveRef?: RefCallback<HTMLDivElement> }) {
   const t = useT();
   const [messages, setMessages] = useState<Message[]>();
   const [files, setFiles] = useState<string[]>([]);
@@ -77,7 +78,7 @@ export default function CallMessages({ call }: { call: string }) {
   if (problem) return <p role="alert">{problem}</p>;
   if (!messages) return <LoadingBar />;
   if (!messages.length && !files.length) return <p>{t("workspace.picker.empty")}</p>;
-  return (
+  const history = (
     <>
       {files.length > 0 && (
         <section>
@@ -89,5 +90,12 @@ export default function CallMessages({ call }: { call: string }) {
         <MessageItems messages={messages} />
       </ol>
     </>
+  );
+  return archiveRef ? (
+    <div className="mr-chat-history" ref={archiveRef}>
+      {history}
+    </div>
+  ) : (
+    history
   );
 }
