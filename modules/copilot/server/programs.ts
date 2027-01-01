@@ -7,6 +7,7 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import { PROGRAM_WORK_LIST } from "@open-workspace/core/program-work";
 import type { ProgramWork, ProgramWorkAsk, ProgramWorkPlace } from "@open-workspace/core/program-work";
 import type { Capability } from "@open-workspace/server-core/capabilities";
+import { materialBudget, textCost } from "@open-workspace/server-core/models";
 import type { OwnProgramMaterial, OwnPrograms, ProgramConversation } from "@open-workspace/server-core/own-programs";
 import type { Devices, DeviceTurn } from "./devices.ts";
 import { programIn } from "./program-names.ts";
@@ -36,7 +37,11 @@ export function materialOf(material: OwnProgramMaterial, most = MATERIAL) {
   const pointed = [...material.pointed],
     around = [...material.around];
   const serialize = () => JSON.stringify({ ...material, pointed, around });
-  while (serialize().length > most && (around.length || pointed.length)) (around.length ? around : pointed).shift();
+  while (around.length || pointed.length) {
+    const value = serialize();
+    if (value.length <= most && textCost(value) <= materialBudget / 2) break;
+    (around.length ? around : pointed).shift();
+  }
   const items = [...pointed, ...around].toSorted((left, right) => Date.parse(left.at) - Date.parse(right.at));
   const files = [material.request, ...pointed, ...around.toReversed()].flatMap(
     (item) => item?.attachments?.map(({ id }) => id) ?? [],

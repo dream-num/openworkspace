@@ -379,6 +379,7 @@ export default {
   "copilot.review.equation": "结果与算式不符，{left} {op} {right} = {value}。要重新计算，还是先核对依据？",
   "copilot.review.recalculate": "按 {calculation} 修正结果",
   "copilot.review.showInputs": "先列出计算依据和来源",
+  "copilot.review.stalled": "重复读取没有获得新信息。你可以指出还缺哪份材料吗？",
   "copilot.review.file": "你点名的文件中有内容未能核实。可以补充可读的副本，或者告诉我如何继续吗？",
   "copilot.review.missing": "接下来怎么处理？你也可以直接补充缺少的信息。",
   "copilot.review.readAgain": "重新读取已共享的材料",

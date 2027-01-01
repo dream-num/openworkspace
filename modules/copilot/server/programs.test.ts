@@ -27,6 +27,10 @@ test("of too much a program is not given the oldest, and what the words point to
   assert.deepEqual(JSON.parse(all.text), material);
   assert.deepEqual(all.items, ["old", "quoted", "later", "last"]);
 
+  const crowded = materialOf({ ...material, around: [item("overflow", 1, "量".repeat(5000)), ...material.around] });
+  assert.deepEqual(crowded.items, all.items);
+  assert.ok(textCost(crowded.text) <= 3000);
+
   const less = materialOf(material, 500);
   assert.deepEqual(less.items, ["quoted", "later", "last"]);
   assert.ok(less.text.length <= 500);
@@ -171,6 +175,36 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
   assert.equal(reviewAnswer(resume, "总计 7 辆车。", zh), undefined);
   assert.equal(reviewAnswer(changed, "原总计 6 辆车。新总计 7 辆车。", zh), undefined);
   assert.ok(questionWithControl(reviewAnswer(task, "无法读取附件。", zh)!)?.control);
+});
+
+test("AGP-031: carry corrections and the chosen reserve past intervening questions, never the draft", async () => {
+  const zh = await copilotMessages({ localization: { ...productLocalization, uiLocale: "zh-CN" } });
+  const work = {
+    history: [
+      { prompt: "另留一辆备用车", answer: "8辆" },
+      { prompt: "改为共49箱，每辆车最多装9箱，其他安排沿用刚才的选择。", answer: "共7辆车" },
+      { prompt: "核对等式", answer: "9 × 6 = 54" },
+      { prompt: "还缺什么？", answer: "司机和时间？每辆车最多装99箱。" },
+    ],
+    prompt: "周五下午，沿用刚才改过的货量、上限和备用车选择。",
+    material: JSON.stringify({ excerpts: [{ file: "original", excerpt: "53箱，每辆车最多装8箱。" }] }),
+  };
+  const wrong = "共 49 箱分 6 辆车（含 1 辆备用车）。";
+  assert.match(reviewAnswer(work, wrong, zh)!, /49.*9.*至少需要 7/);
+  assert.equal(reviewAnswer(work, "共49箱分7辆车（含1辆备用车）。", zh), undefined);
+  assert.equal(reviewAnswer(work, "分6辆车运送，另留1辆备用车。", zh), undefined);
+  assert.equal(reviewAnswer({ ...work, prompt: "沿用之前的货量，取消备用车。" }, "共6辆车。", zh), undefined);
+  assert.equal(reviewAnswer({ ...work, prompt: "新任务，36箱，每辆车最多装9箱。" }, "共4辆车。", zh), undefined);
+  assert.equal(reviewAnswer({ ...work, prompt: "请写一条问候。" }, wrong, zh), undefined);
+});
+
+test("AGP-031: a failed read offers a bounded retry and respects a partial-answer choice", async () => {
+  const t = await copilotMessages({ localization: productLocalization });
+  const work = { prompt: "What does the report say?", history: [] };
+  const retry = reviewAnswer(work, "The filename is visible.", t, undefined, true)!;
+  const partial = questionWithControl(retry)!.control!.split("\n")[2];
+  assert.equal(reviewAnswer({ ...work, prompt: partial }, "I cannot read the file.", t, undefined, true), undefined);
+  assert.ok(questionWithControl(reviewAnswer(work, "- I could not open the report.", t)!)?.control);
 });
 
 test("a short reply keeps the last complete control inside the history budget, even after a long answer", () => {

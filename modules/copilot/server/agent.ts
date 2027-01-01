@@ -93,6 +93,8 @@ export interface AgentTask {
   /** The conversation so far, as text. */
   history: { prompt: string; answer: string }[];
   prompt: string;
+  /** Authorized evidence for the current Chat surface only, separate from the person's instructions. */
+  chatMaterial?: string;
   /** The runtime performs these fixed reads. Only the rows the tools actually returned can appear in the answer. */
   starter?: {
     nextReads(): { name: string; input: Record<string, unknown> }[];
