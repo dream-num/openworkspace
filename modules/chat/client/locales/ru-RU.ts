@@ -488,6 +488,10 @@ export default {
   "chat.expandTable": "Увеличить таблицу",
   "chat.tablePreview": "Предпросмотр таблицы",
   "chat.resizeColumn": "Изменить ширину столбца",
+  "chat.selectTable": "Выделить таблицу",
+  "chat.deleteTable": "Удалить таблицу",
+  "chat.selectCodeBlock": "Выделить блок кода",
+  "chat.deleteCodeBlock": "Удалить блок кода",
   "chat.tableColumns": "Столбцы",
   "chat.tableSizeError":
     "Используйте целые положительные числа, соблюдайте ограничение длины сообщения и сохраните все заполненные ячейки.",

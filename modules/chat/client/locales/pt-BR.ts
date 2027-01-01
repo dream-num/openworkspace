@@ -488,6 +488,10 @@ export default {
   "chat.expandTable": "Ampliar tabela",
   "chat.tablePreview": "Prévia da tabela",
   "chat.resizeColumn": "Redimensionar coluna",
+  "chat.selectTable": "Selecionar tabela",
+  "chat.deleteTable": "Excluir tabela",
+  "chat.selectCodeBlock": "Selecionar bloco de código",
+  "chat.deleteCodeBlock": "Excluir bloco de código",
   "chat.tableColumns": "Colunas",
   "chat.tableSizeError":
     "Use números inteiros positivos, respeite o limite da mensagem e mantenha todas as células preenchidas.",

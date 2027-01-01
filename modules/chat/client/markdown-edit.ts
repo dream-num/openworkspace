@@ -10,6 +10,43 @@ export type Root = ReturnType<typeof parser.parse>;
 export type MarkdownNode = Root | Root["children"][number];
 type Table = Extract<MarkdownNode, { type: "table" }>;
 
+export interface DraftBlockRange {
+  start: number;
+  end: number;
+  table?: number;
+}
+
+// A block's source position skips its quote or list marker. Remove the
+// whole line, unless a continuation still needs the same list marker.
+export function blockDeletion(text: string, { start, end }: DraftBlockRange, markdown = true) {
+  const after = text.slice(end);
+  if (markdown && start) {
+    const line = text.lastIndexOf("\n", start - 1) + 1;
+    const prefix = text.slice(line, start);
+    if (prefix.trim()) {
+      const indent = " ".repeat(prefix.length);
+      const gap = after.match(/^\n+/)?.[0].length ?? 0;
+      if (gap && after.startsWith(indent, gap) && !prefix.includes(">")) {
+        return { start, end: end + gap + indent.length };
+      }
+    }
+    start = line;
+  }
+  const before = text.slice(0, start);
+  const left = before.match(/\n{1,2}$/)?.[0].length ?? 0;
+  const right = after.match(/^\n{1,2}/)?.[0].length ?? 0;
+  if (!before.trim()) start = 0;
+  if (!after.trim()) end = text.length;
+  if (!start) end = Math.min(text.length, end + right);
+  else if (end === text.length) start -= left;
+  else {
+    // Without a blank line GFM may consume the next paragraph as a table row.
+    const keep = markdown ? 2 : 1;
+    end += Math.min(right, Math.max(0, left + right - keep));
+  }
+  return { start, end };
+}
+
 export function bounds(node: MarkdownNode) {
   return { start: node.position!.start.offset!, end: node.position!.end.offset! };
 }
