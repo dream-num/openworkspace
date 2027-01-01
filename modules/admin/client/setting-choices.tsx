@@ -1,5 +1,12 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { appName, apps, describe, kindById, startPageApps } from "@open-workspace/client-core/apps";
+import {
+  appName,
+  apps,
+  availabilityServiceOf,
+  describe,
+  kindById,
+  startPageApps,
+} from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { locales, localeNames, translate, useLocale, useT } from "@open-workspace/client-core/i18n";
 import type { Locale } from "@open-workspace/client-core/i18n";
@@ -122,8 +129,8 @@ async function loadOptions(source: Directory, group: boolean, locale: Locale, si
   // Flows check module ids independently, including essential modules and both files and drive.
   let items = listed.filter((item) => item.state === "running");
   if (source === "services") {
-    // Group exclusions only affect start pages. Drive uses the files service and Tasks uses todos.
-    const targets = new Set(startPageApps().map((app) => (app.id === "drive" ? "files" : (app.service ?? app.id))));
+    // Group exclusions only affect start pages.
+    const targets = new Set(startPageApps().map(availabilityServiceOf));
     items = visibleServices(items).filter(
       (item) => !item.essential && (!group || (item.on !== false && targets.has(item.id))),
     );
@@ -155,7 +162,7 @@ function moduleGroups(choices: ReadonlyMap<string, string>) {
     // A secondary entry in More must not override a named group for the same service.
     if (!group || group === other) continue;
     byModule.set(app.service ?? app.id, group);
-    if (app.id === "drive") byModule.set("files", group);
+    if (app.availabilityService) byModule.set(app.availabilityService, group);
   }
   for (const id of choices.keys()) (byModule.get(id) ?? other).push(id);
   return groups;
