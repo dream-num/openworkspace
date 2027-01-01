@@ -109,7 +109,15 @@ export async function auditKnowledge(
 
 // Identical hidden records across arms, independent of call order and database IDs.
 const code = (...parts: unknown[]) => "WR-" + (1000000 + (parseInt(digest(parts).slice(0, 12), 16) % 9000000));
-export async function openCase(w: Workspace, user: number, subject: string, checks: string[], date: string) {
+export type EvidenceCase = "ordinary" | "linked" | "missing" | "conflict";
+export async function openCase(
+  w: Workspace,
+  user: number,
+  subject: string,
+  checks: string[],
+  date: string,
+  condition: EvidenceCase = "ordinary",
+) {
   const who = w.team[user];
   const open = code(user, subject, date, "open");
   const closed = code(user, subject, date, "closed");
@@ -118,26 +126,34 @@ export async function openCase(w: Workspace, user: number, subject: string, chec
   const yes = label + " OPEN " + open,
     no = label + " CLOSED " + closed;
   const task = checks.includes("todos.item.list");
+  const primary = condition === "linked" ? label + " OPEN - see linked confirmation" : yes;
+  if (condition !== "ordinary" && checks.includes("projects.project.list"))
+    await w.call(
+      "projects.project.create",
+      { title: label, summary: "Confirm the open item against the requested records." },
+      who,
+    );
   if (task) {
     const { id: list } = await w.call("todos.list.create", { title: label }, who);
-    await w.call("todos.item.create", { list, title: yes }, who);
+    await w.call("todos.item.create", { list, title: primary }, who);
     const other = await w.call("todos.item.create", { list, title: no }, who);
     await w.call("todos.item.complete", { item: other.id }, who);
   } else {
     assert.ok(checks.includes("calendar.calendar.list"));
-    await w.call("calendar.calendar.create", { name: yes }, who);
+    await w.call("calendar.calendar.create", { name: primary }, who);
     await w.call("calendar.calendar.create", { name: no }, who);
   }
   return {
-    // Only the separate source diagnostic may add corroborating records.
-    // Keep the same hidden codes, task and date for both reads.
+    // A linked record can supply a missing identifier or dispute the primary.
     async corroborate() {
       const { id: conversation } = await w.call(
         "chat.conversation.create",
         { kind: "space", name: subject, people: [] },
         who,
       );
-      for (const text of [no, yes]) {
+      const other = code(user, subject, date, "dispute");
+      assert.ok(other !== open && other !== closed);
+      for (const text of [no, condition === "conflict" ? label + " OPEN " + other : yes]) {
         await w.call("chat.message.send", { conversation, text }, who);
         if (checks.includes("calendar.calendar.list"))
           await w.call(
@@ -153,6 +169,7 @@ export async function openCase(w: Workspace, user: number, subject: string, chec
     check(answer: string, steps: string[]) {
       const refs = new Set(answer.toUpperCase().match(/\bWR-\d{7}\b/g) ?? []);
       return {
+        reported: refs.size > 0,
         grounded:
           steps.includes(task ? "todos.item.list" : "calendar.calendar.list") && refs.size === 1 && refs.has(open),
         wrongRecord: [...refs].some((r) => r !== open),

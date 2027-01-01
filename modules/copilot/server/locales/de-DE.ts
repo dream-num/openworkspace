@@ -1,4 +1,8 @@
 export default {
+  "copilot.lookup.missingReference":
+    "Eine passende Bestätigung fehlt. Ich kann keine eindeutige Referenznummer bestätigen.",
+  "copilot.lookup.conflictingReferences":
+    "Die Einträge widersprechen sich. Ich kann keine eindeutige Referenznummer bestätigen.",
   "copilot.skill.verifyFigures":
     "Führe vor der Angabe von Zahlen die aufgeführten Leseprüfungen für den aktuellen Bereich und Zeitraum erneut aus. Prüfe für jeden Wert Quelle und Einheit und gib die Quelle an. Erkläre Abweichungen oder fehlende Werte und kennzeichne die Zahl als unbestätigt. Übernimm keine Zahlen aus früheren Antworten.",
   "copilot.notify.welcome": "{agent} hat die erste Prüfung geplant",

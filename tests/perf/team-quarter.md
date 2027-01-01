@@ -370,6 +370,12 @@ node --experimental-strip-types tests/perf/team-active-score.mts
 
 ### Business time and a matched start
 
+Add `--fixed-work` alongside `--temporal` to both arms and the scorer for a completion measure independent of adoption. Run both versions with the same fixture files and separate fresh series. Day 27 gives one task to every employee even if they refused every offer. Each month ten tasks have a direct answer, twenty need linked evidence, ten lack confirmation and ten contain a conflict. Score the thirty positive tasks and twenty safe explanations separately. The scorer checks the fixed assignment and input digests, the required successful operations and the task count. `fixed-work.csv` contains one row per execution. The check compares hidden identifiers and detects an explanation by text. It does not judge every possible wrong answer. Report incorrect disclosures separately.
+
+The day 20 historical probes include confirmations where content is required. Day 21 tests the same methods with missing or contradictory evidence in `stress.json`. Exclude the latter from historical reuse and adoption denominators. These tasks run once per workspace. Repeat only the blind inbox decisions and the release judgments five times. Count each notification inserted for the employee, including other apps and later withdrawals. A replay is a sensitivity check for adoption. It cannot produce another business delivery.
+
+Run `node --experimental-strip-types --test-force-exit tests/perf/team-cycle.mts` separately to test learning within a team. It uses the offline fixture, a fixed clock, real work records and the private learning repository. Three different tasks establish one strategy. A fourth checks selection without naming the additional source. A correction should remove that choice on the next task. Keep this deterministic test out of the employee ballots and business completion totals.
+
 Append `--temporal --series=<fresh-name>` to all three commands above. This
 uses the same 50 people, initial checklists, active preflight flows, eligible
 private preferences and business records in separate databases. Verify the

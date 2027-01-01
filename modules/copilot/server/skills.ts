@@ -56,8 +56,10 @@ import type {
   Skills as SkillsPort,
 } from "@open-workspace/server-core/skills";
 import type { Assets, SkillSelection } from "./assets.ts";
+import type { Strategy } from "./learning-cycle.ts";
 import { preferenceDeclaration } from "./learning-review.ts";
 import { lookupIntent } from "./lookup.ts";
+import { methodFamily, referenceGoal, revisionLabel } from "./reference-check.ts";
 import type { CopilotRepository, StoredSkill } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
 import { resolveSkillTemplate, skillTemplatesFor } from "./skill-templates.ts";
@@ -133,6 +135,13 @@ export interface SkillsOptions {
 interface Loaded extends AppliedSkill {
   slug: string;
   revision?: number;
+}
+
+// Only a verified read can bind a revision. Never expose any of the
+// alternative instruction bodies to the agent while that choice is open.
+export interface PendingMethods {
+  variants: { subject: string; skill: UsedSkill; revision: number }[];
+  current: () => Promise<boolean>;
 }
 
 /** Reads the shipped SKILL.md for a hosting or managing role once, as the single source of truth (AGH-020). */
@@ -882,10 +891,9 @@ export function createSkills(options: SkillsOptions) {
     // active() already removed expired and superseded dependencies. A
     // revision label can constrain a request, never decide which term is
     // current. Do not delegate unresolved alternatives to the model.
-    const revision = /\b(?:r(?:ev(?:ision)?)?|v(?:ersion)?)\s*\d+(?:\.\d+)*\b/gu;
-    const requested: string[] = normalized.match(revision) ?? [];
+    const requested: string[] = normalized.match(revisionLabel) ?? [];
     const candidates = methods.filter((m) => {
-      const versions = m.subject.normalize("NFKC").toLowerCase().match(revision);
+      const versions = m.subject.normalize("NFKC").toLowerCase().match(revisionLabel);
       return (
         !requested.length || (versions?.length === requested.length && versions.every((v) => requested.includes(v)))
       );
@@ -904,23 +912,67 @@ export function createSkills(options: SkillsOptions) {
     );
     const eligible = candidates
       .filter((m) => m.checks.every((id) => allowed.has(id)))
-      .sort((a, b) => a.subject.localeCompare(b.subject));
+      .toSorted((a, b) => a.subject.localeCompare(b.subject));
     if (!eligible.length) return null;
-    const family = (subject: string) =>
-      subject.normalize("NFKC").toLowerCase().replace(revision, " ").trim().replace(/\s+/gu, " ");
     const ambiguous = new Set<string>();
     const seen = new Set<string>();
     for (const method of candidates) {
-      const purpose = family(method.subject);
+      const purpose = methodFamily(method.subject);
       if (seen.has(purpose)) ambiguous.add(purpose);
       seen.add(purpose);
     }
     if (named.length === 1) {
-      if (ambiguous.has(family(named[0].subject))) return null;
+      if (ambiguous.has(methodFamily(named[0].subject))) return null;
       return eligible.find((m) => m.skill === named[0].skill)?.skill ?? null;
     }
-    if (eligible.every((m) => ambiguous.has(family(m.subject)))) return null;
-    const choices = eligible.map(({ subject, checks }, i) => ({ key: String(i + 1), subject, checks }));
+    const groups = new Map<string, PendingMethods>();
+    if (!requested.length && intent.readOnly && referenceGoal(prompt)) {
+      for (const purpose of ambiguous) {
+        const members = candidates
+          .filter((m) => methodFamily(m.subject) === purpose)
+          .toSorted((a, b) => a.subject.localeCompare(b.subject));
+        const first = members[0];
+        if (
+          !purpose ||
+          members.length > SKILLS_PER_RUN ||
+          members.some(
+            (m) =>
+              !eligible.includes(m) ||
+              m.skill.revision === undefined ||
+              m.skill.scope !== "personal" ||
+              readSkillFlows(m.skill.instructions).flows.length ||
+              m.subject.normalize("NFKC").toLowerCase().match(revisionLabel)?.length !== 1 ||
+              JSON.stringify(m.checks) !== JSON.stringify(first.checks),
+          )
+        )
+          continue;
+        const variants = members.map(({ skill, subject }) => ({
+          subject: subject.normalize("NFKC").toLowerCase().trim().replace(/\s+/gu, " "),
+          skill: { id: skill.id, name: skill.name, scope: skill.scope, how: "fits" as const },
+          revision: skill.revision!,
+        }));
+        if (new Set(variants.map((m) => m.subject)).size !== members.length) continue;
+        groups.set(purpose, {
+          variants,
+          async current() {
+            const enabled = await active(
+              context,
+              variants.map((v) => v.skill.id),
+            );
+            return variants.every((v) => enabled.some((s) => s.id === v.skill.id && s.revision === v.revision));
+          },
+        });
+      }
+    }
+    // Select a purpose, never a revision. The ordered reads must agree
+    // across all alternatives before they can be tried without a version.
+    const choices = eligible.flatMap(({ subject, checks, skill }, i) => {
+      const purpose = methodFamily(subject);
+      const pending = groups.get(purpose);
+      if (ambiguous.has(purpose) && (!pending || pending.variants[0].skill.id !== skill.id)) return [];
+      return [{ key: String(i + 1), subject: pending ? purpose : subject, checks }];
+    });
+    if (!choices.length) return null;
     const result = await options.models.generate(
       {
         use: options.draftUse,
@@ -948,9 +1000,11 @@ export function createSkills(options: SkillsOptions) {
       context,
     );
     const key = (result.output as { method?: unknown } | undefined)?.method;
-    const index = choices.findIndex((c) => c.key === key);
-    if (index < 0 || ambiguous.has(family(eligible[index].subject))) return null;
-    const selected = eligible[index].skill;
+    const choice = choices.find((c) => c.key === key);
+    if (!choice) return null;
+    const pending = groups.get(choice.subject);
+    if (pending) return { pending, subject: choice.subject, checks: choice.checks };
+    const selected = eligible[Number(choice.key) - 1].skill;
     // A transfer, edit or deactivation can race the model response.
     const [current] = await active(context, [selected.id]);
     return current?.revision === selected.revision ? current : null;
@@ -971,24 +1025,27 @@ export function createSkills(options: SkillsOptions) {
     applied: RunSkill[];
     verifiedReads?: readonly string[];
     verifiedSubject?: string;
+    pending?: PendingMethods;
+    strategies?: Strategy[];
     revision?: number;
     directory?: Pick<RunSkill, "id" | "name" | "description">[];
   }> {
     // A detail read rechecks exactly the requested skills, never all Studio documents.
     const matches = new Set<string>();
     const selection: SkillSelection | undefined = prompt
-      ? { prompt, given, attachments: new Set(attachments), matches, recorded: new Map() }
+      ? { prompt, given, attachments: new Set(attachments), matches, recorded: new Map(), strategies: new Map() }
       : undefined;
     const usable = await active(context, !prompt && given.length ? given : undefined, selection).catch(() => []);
     const named = [...usable.filter((skill) => given.includes(skill.id)), ...mentionedSkills(prompt, usable)];
     // In a self-contained draft, "chat" is the destination and "review"
     // may be a supplied fact. Neither is an instruction to inspect a channel.
-    const draft = !attachments.length && !!prompt && lookupIntent(prompt).chatDraft;
+    const request = !attachments.length && prompt ? lookupIntent(prompt) : undefined;
+    const draft = request?.chatDraft;
     // A previously enabled method can share the department and subject of
     // a new preference. Applying it would suppress the observation itself.
     const declaration = !attachments.length && preferenceDeclaration(prompt);
     const eligible = draft || declaration ? [] : usable.filter((skill) => !named.includes(skill));
-    const held = prompt && eligible.length ? await options.assets?.reconsider(context, eligible) : undefined;
+    const held = prompt && eligible.length ? await options.assets?.reconsider(context, eligible, selection) : undefined;
     const automatic = eligible.filter((skill) => !held?.has(skill.id));
     const asked = words(prompt);
     const full = words(prompt, "exact");
@@ -999,7 +1056,15 @@ export function createSkills(options: SkillsOptions) {
             return source && source.checks.length > 1 && source.revision === skill.revision;
           })
         : [];
-    const other = automatic.filter((skill) => !recorded.includes(skill));
+    // An incidental word in a title cannot displace the sources the user
+    // asked to verify. Keep named, source-bound and recorded methods.
+    const direct = request?.readOnly && !!referenceGoal(prompt);
+    const title = prompt.normalize("NFKC").toLowerCase();
+    const other = automatic.filter(
+      (skill) =>
+        !recorded.includes(skill) &&
+        (!direct || matches.has(skill.id) || title.includes(skill.name.normalize("NFKC").toLowerCase())),
+    );
     const candidates = other
       .flatMap((skill) => {
         const text = skill.name + " " + skill.description;
@@ -1046,14 +1111,19 @@ export function createSkills(options: SkillsOptions) {
     // verified purpose over a weak description match, never both.
     let verifiedReads: readonly string[] | undefined;
     let verifiedSubject: string | undefined;
+    let pending: PendingMethods | undefined;
     let uncertain = false;
     if (selection && recorded.length && !given.length && !named.length && !exact.length) {
-      const title = prompt.normalize("NFKC").toLowerCase();
       if (!fitting.some((skill) => title.includes(skill.name.normalize("NFKC").toLowerCase()))) {
         const match = await selectRecorded(context, selection, recorded, asked, signal).catch(() => null);
         if (match === null) {
           uncertain = true;
           fitting.length = 0;
+        } else if (match && "pending" in match) {
+          fitting.length = 0;
+          pending = match.pending;
+          verifiedReads = match.checks;
+          verifiedSubject = match.subject;
         } else if (match) {
           fitting.splice(0, fitting.length, match);
           const method = selection.recorded.get(match.id);
@@ -1062,7 +1132,7 @@ export function createSkills(options: SkillsOptions) {
         }
       }
     }
-    if (!uncertain && !given.length && !named.length && !fitting.length) {
+    if (!uncertain && !pending && !given.length && !named.length && !fitting.length) {
       const match = await matchingQuery(context, other, asked);
       if (match) fitting.push(match);
     }
@@ -1093,7 +1163,12 @@ export function createSkills(options: SkillsOptions) {
     return {
       used,
       applied,
-      ...(verifiedReads && { verifiedReads, verifiedSubject }),
+      ...(pending && { pending }),
+      ...(verifiedReads && {
+        verifiedReads,
+        verifiedSubject,
+        strategies: used.length === 1 ? selection?.strategies?.get(used[0].id) : undefined,
+      }),
       ...(revision !== undefined && { revision }),
       directory: usable.map(({ id, name, description }) => ({ id, name, description })),
     };

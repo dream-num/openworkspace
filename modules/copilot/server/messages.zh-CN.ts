@@ -186,6 +186,8 @@ export default {
     "按 {date} 的本地时钟比较，记录中的 {point} 与日历开始时间 {start} {same, select, true {一致} other {不一致}}。该时间点{inside, select, true {在} other {不在}}日历的 {start} 至 {end} 时段内（{zone}）。",
   "copilot.lookup.unverified": "我无法从你当前可访问的记录中核实这项信息。",
   "copilot.lookup.sources": "无法核实所有指定来源的搜索结果。",
+  "copilot.lookup.missingReference": "缺少对应的确认记录，暂时无法核实唯一编号。",
+  "copilot.lookup.conflictingReferences": "来源记录存在冲突，暂时无法核实唯一编号。",
   "copilot.lookup.cells": "无法核实指定的单元格，请检查工作表和范围。",
   "copilot.lookup.partial": "未能读取完整的结果，请缩小范围。",
   "copilot.lookup.incomplete": "助手未能处理完所选内容。",

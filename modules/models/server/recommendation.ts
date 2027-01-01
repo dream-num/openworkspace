@@ -9,6 +9,7 @@ export interface WorkEvidence {
   cleanDays: number;
   sustained?: boolean;
   continued?: boolean;
+  repeatedAfterTransfer?: boolean;
   editedDays: number;
   fewerRequests: number;
   verifiedSources: number;
@@ -143,7 +144,7 @@ export function weeklyJob(p: Proposal) {
 // A change of hour or a different ordering of the same checks is weak
 // evidence for another weekly job. Independent sources or both a new
 // business object and changed operations can justify a new suggestion.
-export function deferWeeklyPurpose(candidate: Proposal, idle: Proposal[]) {
+export function deferWeeklyPurpose(candidate: Proposal, idle: Proposal[], fourWeeksSince?: (at: number) => boolean) {
   const d = candidate.draftPayload;
   if (candidate.kind !== "flow" || !d.preserveSteps || d.approvalRoute || !candidate.targetUserId) return false;
   const scope = idle.filter((p) => {
@@ -178,10 +179,17 @@ export function deferWeeklyPurpose(candidate: Proposal, idle: Proposal[]) {
     if (!operations(d) || !operations(prior) || operations(d) === operations(prior)) return true;
     const next = d.capabilityIds as string[];
     const earlier = prior.capabilityIds as string[];
-    if (next.length < 2 || earlier.length < 2 || next.some((id) => earlier.includes(id))) overlap = true;
+    // Sharing a supporting read need not mean repeating the job. Require
+    // a new lead operation and four consecutive weeks after this draft.
+    const independentLead =
+      p.decidedAt !== undefined &&
+      !earlier.includes(next[0]) &&
+      !next.includes(earlier[0]) &&
+      fourWeeksSince?.(p.decidedAt);
+    if (next.length < 2 || earlier.length < 2 || (!independentLead && next.some((id) => earlier.includes(id))))
+      overlap = true;
   }
-  // A different subject with entirely different checks and its own
-  // confirmed cadence need not wait for an unrelated unused draft.
+  // An independently established job can keep its own cadence.
   const independent = !overlap && !!d.suggestedLocalTime && candidate.evidenceCount >= 4;
   return !d.weeklyPurpose && !independent && candidate.evidenceCount < 5;
 }
@@ -191,6 +199,7 @@ export function workEvidence(
   localDay: (time: number) => string,
   fewerRequests: number,
   verifiedSources: number,
+  prior: LearningCapture[] = [],
 ): WorkEvidence {
   const clean = new Map<string, number>(),
     edited = new Set<string>();
@@ -210,8 +219,18 @@ export function workEvidence(
   const recovered = edited.size === 1 && [...clean.values()].filter((at) => at > lastEdit).length >= 2;
   const first = Math.min(...clean.values());
   const followUps = [...clean.values()].filter((at) => at - first >= 14 * day);
+  // A temporary assignment can look permanent for a few days. Count the
+  // previous period only as corroboration, never as fresh effort or votes.
+  const repeatedAfterTransfer =
+    clean.size >= 3 &&
+    !edited.size &&
+    prior.length >= 3 &&
+    prior.every((c) => c.outcome === "accepted" || c.outcome === "approved") &&
+    new Set(prior.map((c) => localDay(c.createdAt))).size >= 3 &&
+    Math.max(...clean.values()) - Math.min(...prior.map((c) => c.createdAt)) >= 30 * day;
   return {
     cleanDays: clean.size,
+    ...(repeatedAfterTransfer && { repeatedAfterTransfer }),
     // A single late return can still be the closing day of a handover.
     sustained: followUps.length > 0,
     continued: followUps.length >= 2,
@@ -408,6 +427,7 @@ export function suggestedSkills(ranked: Proposal[], at?: number) {
       !proven &&
       !rank.verifiedSources &&
       !p.draftPayload.observedProject &&
+      !rank.repeatedAfterTransfer &&
       !rank.continued
     ) {
       if (rank.cleanDays < 4 || !rank.sustained) return false;
@@ -576,8 +596,12 @@ export function rankOffers(
     // cannot veto the next suggestion or become a standing preference.
     const routineKey = routineSignal(p);
     const routine = work && history.get(routineKey ?? "");
-    // A single refusal can reduce priority but cannot suppress a method.
-    const cooling = !!routine && routine.balance < -1;
+    // One refusal never hides other jobs using the same tools. For this
+    // exact purpose wait for sustained new work, not just another burst.
+    const subject = subjectSignal(p);
+    const declined = subject && history.get(subject);
+    const sameJob = !!declined && declined.balance < 0 && !work?.continued && !work?.verifiedSources;
+    const cooling = sameJob || (!!routine && routine.balance < -1);
     if (routine && routine.balance < 0 && sequence !== "verified")
       quality -= Math.min(8, Math.round(-4 * routine.balance));
     // A new job starts without a personal prior. A scoped affirmative
@@ -591,7 +615,6 @@ export function rankOffers(
     const corroborated =
       routine && routine.balance < 0 && neighbors.some((g) => g && g.balance < 0 && g.balance + routine.balance < -1);
     const related = confirmed ? "accepted" : corroborated ? "declined" : undefined;
-    const subject = subjectSignal(p);
     // Tool-level refusals still lower placement. A new, sustained purpose
     // may re-enter the existing inbox but never erase its own refusal or
     // negative execution results.

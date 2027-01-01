@@ -1,4 +1,6 @@
 export default {
+  "copilot.lookup.missingReference": "일치하는 확인 기록이 없어 참조 번호를 하나로 확정할 수 없습니다.",
+  "copilot.lookup.conflictingReferences": "기록이 서로 일치하지 않아 참조 번호를 하나로 확정할 수 없습니다.",
   "copilot.skill.verifyFigures":
     "수치를 보고하기 전에 현재 범위와 기간에 맞게 나열된 읽기 전용 검사를 다시 실행하세요. 각 값의 출처와 단위를 확인하고 출처를 명시하세요. 값이 다르거나 누락된 경우 이유를 설명하고 미확인으로 표시하세요. 이전 답변의 수치를 그대로 사용하지 마세요.",
   "copilot.notify.welcome": "{agent} 에이전트가 첫 확인 일정을 잡았습니다",

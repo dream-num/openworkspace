@@ -772,6 +772,17 @@ test("ambiguous revisions abstain and an explicit revision never selects a longe
   assert.deepEqual((await run("R3")).used, []);
   assert.equal((await run("R20")).verifiedSubject, "Dispatch backlog R20");
   assert.equal((await run("R2")).verifiedSubject, "Dispatch backlog R2");
+  const dated = await skills.forRun(
+    member,
+    "Check dispatch backlog on 2027-04-21 in tasks and messages. Give only the pending reference. Read only.",
+  );
+  assert.deepEqual(dated.used, []);
+  assert.deepEqual(dated.applied, []);
+  assert.deepEqual(
+    dated.pending?.variants.map((v) => v.subject),
+    ["dispatch backlog r2", "dispatch backlog r20"],
+  );
+  assert.equal(await dated.pending?.current(), true);
   // A higher revision number can expire first. The reviewed boundary
   // determines which version is eligible, even on the same business day.
   const id = [...subjects.keys()][1];
@@ -795,6 +806,7 @@ test("ambiguous revisions abstain and an explicit revision never selects a longe
   );
   assert.deepEqual((await run()).used, []);
   at = 100;
+  assert.equal(await dated.pending?.current(), false);
   assert.equal((await run()).verifiedSubject, "Dispatch backlog R2");
   assert.deepEqual((await run("R20")).used, []);
 });

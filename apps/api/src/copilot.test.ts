@@ -197,6 +197,107 @@ const sheetContext = (id: string, range = "A1:B3") =>
   });
 
 copilotScenario(
+  "a cross-source reference requires matching content, even after a successful read",
+  async (context, db) => {
+    const server = await localServer(context, db, MODULES + ",chat,todos,calendar");
+    await connect(server);
+    async function call(id: string, input: object) {
+      const result = await server.capability(id, input);
+      assert.equal(result.status, 200, JSON.stringify(result.body));
+      return result.body;
+    }
+    await call("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true });
+    const { id: conversation } = await call("chat.conversation.create", {
+      kind: "space",
+      name: "Shipments",
+      people: [],
+    });
+    const date = new Date().toISOString().slice(0, 10);
+    const prefix = "West wharf / " + date;
+    const { id: list } = await call("todos.list.create", { title: "Freight" });
+    const checklist = await call("copilot.skill.create", {
+      name: "Wharf checklist",
+      description: "Review west wharf stock and the pending cargo queue.",
+      instructions: "Check todos.item.list and calendar.calendar.list for dock staffing.",
+    });
+    await call("copilot.skill.turnon", { id: checklist.id });
+    await call("todos.item.create", { list, title: prefix + " PENDING" });
+    const send = (text: string) => call("chat.message.send", { conversation, text });
+    await send("East wharf / " + date + " PENDING WB-123");
+    await send(prefix + " CLOSED WB-456");
+    async function check(sources: string) {
+      const { id } = await call("copilot.run.start", {
+        prompt:
+          "For West wharf on " +
+          date +
+          ", check " +
+          sources +
+          " and messages. Give only the pending reference. Read only.",
+      });
+      const run = await until(server, id, ended);
+      assert.equal(run.state, "done", JSON.stringify(run));
+      return run;
+    }
+    assert.match((await check("tasks")).answer, /missing/);
+    await send(prefix + " PENDING WB-789");
+    const found = await check("tasks");
+    assert.equal(found.answer, "WB-789");
+    assert.ok(!found.skills?.length);
+    assert.deepEqual(
+      found.steps.map((step: { capability: string }) => step.capability),
+      ["todos.item.list", "chat.message.search"],
+    );
+    await call("calendar.calendar.create", { name: prefix + " PENDING" });
+    assert.match((await check("the calendar")).answer, /missing/);
+    await call("calendar.event.create", {
+      title: prefix + " PENDING WB-789",
+      time: { kind: "zoned", timeZone: "UTC", start: date + "T12:00", end: date + "T12:30" },
+    });
+    assert.equal((await check("the calendar")).answer, "WB-789");
+    await send(prefix + " PENDING WB-910");
+    const disputed = await check("tasks");
+    assert.match(disputed.answer, /conflict/);
+    assert.doesNotMatch(disputed.answer, /WB-/);
+    const localized = await server.server.app.inject({
+      method: "POST",
+      url: "/workspace-api/capabilities/copilot.run.start",
+      headers: { "accept-language": "zh-CN" },
+      payload: { prompt: "核对北岸的任务和消息，查询" + date + "唯一待处理编号。只读。", language: "zh-CN" },
+    });
+    assert.equal(localized.statusCode, 200);
+    assert.match((await until(server, localized.json().id, ended)).answer, /缺少对应的确认记录/);
+    assert.deepEqual(await asked(), []);
+    const dataset = await call("models.learning.dataset.create", {
+      name: "Evidence checks",
+      kinds: ["eval_set", "preference_pairs", "trajectories"],
+    });
+    const release = await call("models.learning.release.build", { datasetId: dataset.id });
+    const { samples } = await call("models.learning.sample.list", { releaseId: release.id });
+    const checks = samples.filter((s: { sampleKind: string }) => s.sampleKind === "eval_set");
+    assert.equal(checks.length, 3, JSON.stringify(samples));
+    assert.deepEqual(
+      checks.map((row: { payload: { metadata: { shape: string } } }) => row.payload.metadata.shape).toSorted(),
+      ["appointment.message", "task.message", "task.message"],
+    );
+    for (const example of checks) {
+      assert.equal(example.reviewStatus, "pending");
+      assert.equal(example.payload.metadata.synthetic, true);
+    }
+    for (const sample of samples) {
+      assert.doesNotMatch(JSON.stringify(sample), /wharf|WB-|北岸/i);
+      if (sample.sampleKind !== "eval_set") assert.doesNotMatch(JSON.stringify(sample), /outcome:evidence/);
+    }
+    const spoof = await server.capability("models.learning.capture.record", {
+      kind: "ai_outcome",
+      app: "copilot",
+      outcome: "rejected",
+      objectTypes: ["outcome:evidence:missing"],
+    });
+    assert.equal(spoof.status, 400);
+  },
+);
+
+copilotScenario(
   "an app without a context provider still gets the general Copilot, which says it does not see the app's content (SAT-04)",
   async (context, db) => {
     const server = await localServer(context, db);
