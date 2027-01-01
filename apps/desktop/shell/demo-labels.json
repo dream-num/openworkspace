@@ -151,6 +151,7 @@
     "calendar.today": "calendar.today",
     "calendar.view.week": "calendar.view.week",
     "calendar.widget.agenda.label": "calendar.widget.agenda.label",
+    "shell.find.new.event": "calendar.newEvent",
     "shell.menu.view": "calendar.view",
     "todos.add": "calendar.tasks.addTask",
     "todos.addDetails": "calendar.tasks.addDetails",
@@ -252,6 +253,7 @@
     "drive.page.sync": "drive.page.sync",
     "drive.sync.copy.conflict": "drive.sync.copy.conflict",
     "drive.sync.copy.own": "drive.sync.copy.own",
+    "files.zoomNormal": "files.zoomNormal",
     "mail.compose.needRecipient": "mail.compose.needRecipient",
     "meet.detail.bad": "meet.detail.bad",
     "meet.detail.good": "meet.detail.good",
@@ -263,17 +265,30 @@
     "meet.home.runningNow": "meet.home.runningNow",
     "meet.home.search": "meet.home.search",
     "meet.home.upNext": "meet.home.upNext",
+    "shell.account.addWorkspace": "shell.account.addWorkspace",
+    "shell.account.workspaces": "shell.account.workspaces",
     "shell.all": "shell.all",
     "shell.alone.width": "shell.alone.width",
     "shell.back": "shell.back",
     "shell.find": "shell.find",
+    "shell.find.new.mail": "shell.find.new.mail",
+    "shell.find.new.message": "shell.find.new.message",
     "shell.find.person": "shell.find.person",
     "shell.find.placeholder": "shell.find.placeholder",
     "shell.find.room": "shell.find.room",
     "shell.forward": "shell.forward",
+    "shell.menu.about": "shell.menu.about",
+    "shell.menu.close": "shell.menu.close",
+    "shell.menu.cut": "shell.menu.cut",
+    "shell.menu.front": "shell.menu.front",
     "shell.menu.go": "shell.menu.go",
+    "shell.menu.open": "shell.menu.open",
+    "shell.menu.other": "shell.menu.other",
+    "shell.menu.paste": "shell.menu.paste",
+    "shell.menu.task": "shell.menu.task",
     "shell.menu.window": "shell.menu.window",
     "shell.rail.width": "shell.rail.width",
+    "shell.update.look": "shell.update.look",
     "todos.complete": "todos.complete",
     "todos.desk.today": "todos.desk.today",
     "todos.desk.tomorrow": "todos.desk.tomorrow",
@@ -296,14 +311,24 @@
     "meet.home.copyCode": "workspace.markdown.copyCode",
     "meet.home.copyLink": "workspace.copyLink",
     "projects.created": "workspace.created",
+    "shell.feedback": "workspace.productFeedback.menuEntry",
+    "shell.help": "workspace.help.title",
+    "shell.look.auto": "workspace.appearance.theme.system",
+    "shell.look.dark": "workspace.appearance.theme.dark",
+    "shell.look.light": "workspace.appearance.theme.light",
+    "shell.look.title": "workspace.appearance.title",
+    "shell.menu.assistant": "workspace.shortcuts.assistant",
     "shell.menu.file": "workspace.file",
+    "shell.menu.shortcuts": "workspace.shortcuts.title",
     "shell.profile.bioPlaceholder": "workspace.profile.bioPlaceholder",
+    "ui.annotator.redo": "workspace.annotator.redo",
     "ui.cancel": "workspace.annotator.cancel",
     "ui.chooseAll": "workspace.grantSelectAll",
     "ui.close": "workspace.close",
     "ui.error.other": "workspace.widget.undone",
     "ui.loading": "workspace.loadingContent",
     "ui.retry": "workspace.tryAgain",
+    "ui.search": "workspace.search",
     "ui.today": "workspace.search.today",
     "ui.undo": "workspace.annotator.undo",
     "ui.window.leave": "workspace.close",
@@ -442,7 +467,8 @@
     "copilot.suggest.recentFiles": "copilot.suggest.recentFiles",
     "copilot.suggest.whatCanYouDo": "copilot.suggest.whatCanYouDo",
     "drive.kind.doc": "copilot.highlight.doc",
-    "drive.kind.slide": "copilot.highlight.slide"
+    "drive.kind.slide": "copilot.highlight.slide",
+    "shell.menu.find": "copilot.notebooks.searchAction"
   },
   "modules/drive/client": {
     "drive.addToStarred": "drive.addToStarred",
@@ -498,12 +524,14 @@
     "drive.type": "drive.type",
     "drive.widget.recent.label": "drive.widget.recent.label",
     "drive.youOpened": "drive.youOpened",
-    "shell.menu.help": "drive.help"
+    "shell.menu.help": "drive.help",
+    "shell.menu.new": "drive.new"
   },
   "modules/automation/client": {
     "drive.kind.base": "flows.drive.target.base",
     "drive.kind.board": "flows.drive.target.board",
-    "drive.kind.sheet": "flows.drive.target.workbook"
+    "drive.kind.sheet": "flows.drive.target.workbook",
+    "shell.menu.zoom": "flows.editor.zoom"
   },
   "modules/organization/client": {
     "drive.kind.form": "organization.accessReview.type.forms.form",
@@ -571,7 +599,8 @@
     "meet.transcript.confirmedSpeaker": "meet.transcript.confirmedSpeaker",
     "meet.transcript.endpoint": "meet.transcript.endpoint",
     "meet.transcript.find": "meet.transcript.find",
-    "meet.transcript.title": "meet.transcript.title"
+    "meet.transcript.title": "meet.transcript.title",
+    "shell.find.new.meeting": "meet.home.newMeeting"
   },
   "modules/mail/client": {
     "mail.blocked.blockSender": "mail.blocked.blockSender",
@@ -640,11 +669,16 @@
     "mail.web.sharedByProvider": "mail.web.sharedByProvider",
     "mail.web.star": "mail.web.star",
     "mail.web.toWhom": "mail.web.toWhom",
-    "mail.widget.inbox.label": "mail.widget.inbox.label"
+    "mail.widget.inbox.label": "mail.widget.inbox.label",
+    "shell.menu.fullscreen": "mail.compose.expand",
+    "shell.menu.minimize": "mail.compose.minimize"
   },
   "modules/admin/client": {
     "meet.detail.about": "admin.audit.details",
-    "todos.widget.tasks.label": "admin.audit.searchScope.todos"
+    "todos.widget.tasks.label": "admin.audit.searchScope.todos",
+    "ui.annotator.larger": "admin.mappings.zoomIn",
+    "ui.annotator.smaller": "admin.mappings.zoomOut",
+    "ui.copy": "admin.cluster.copy"
   },
   "modules/projects/client": {
     "projects.active": "projects.active",
@@ -782,7 +816,8 @@
     "projects.workspace.actions": "projects.workspace.actions",
     "projects.workspace.briefingsRailHeading": "projects.workspace.briefingsRailHeading",
     "projects.workspace.participantsHeading": "projects.workspace.participantsHeading",
-    "projects.workspace.state.active": "projects.workspace.state.active"
+    "projects.workspace.state.active": "projects.workspace.state.active",
+    "shell.find.new.project": "projects.create"
   },
   "modules/identity/client": {
     "shell.connected": "identity.platformSetup.connectedNow",
@@ -867,5 +902,8 @@
   },
   "modules/workbench/server": {
     "workbench.title": "workbench.upload.app"
+  },
+  "modules/contacts/client": {
+    "files.print": "contacts.print"
   }
 }

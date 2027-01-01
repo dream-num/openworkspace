@@ -703,7 +703,11 @@ fn the_offline_demo_is_a_fresh_visit_in_every_language(cx: &mut TestAppContext) 
     let store = Store::in_memory();
     let given = services(Arc::default(), store.clone(), Language::English);
     let (view, cx) = observe_open(cx, given, None, |_| panic!("a demo must never connect"));
-    cx.update(|_, cx| crate::begin(cx));
+    cx.update(|window, cx| {
+        ows_ui::apart::stands_in(window, cx);
+        ows_shell::keys(cx);
+        crate::begin(cx);
+    });
     until(&view, cx, |first| matches!(first.step, Step::Address));
     click(cx, "address-help");
     assert!(cx.debug_bounds("ask-address").is_some());
@@ -726,6 +730,15 @@ fn the_offline_demo_is_a_fresh_visit_in_every_language(cx: &mut TestAppContext) 
             assert_eq!(workspace.api.language(), language.tag());
         });
         assert!(cx.debug_bounds("demo-reset").is_some());
+        // macOS builds the menu on entry. Elsewhere its labels are read on first use.
+        #[cfg(not(target_os = "macos"))]
+        {
+            let before = cx.update(|window, cx| window.focused(cx));
+            cx.simulate_keystrokes("f10");
+            cx.run_until_parked();
+            cx.update(|window, cx| assert!(window.focused(cx) != before));
+            cx.simulate_keystrokes("escape");
+        }
         click(cx, "demo-exit");
         cx.update(|_, cx| assert!(ows_ui::Workspace::try_of(cx).is_none()));
         assert!(cx.debug_bounds("try-demo").is_some());
