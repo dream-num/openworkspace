@@ -219,7 +219,13 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
     await expect.poll(findDoc, { timeout: 60_000 }).toBeTruthy();
     const document = (await findDoc())!;
     const content = await asOrganizer("office.doc.read", { id: document });
-    expect(String(content.body)).toContain(citation);
+    const { summary } = (await asOrganizer("minutes.summary.find", { transcript })).body;
+    const minutes = (await asOrganizer("minutes.summary.get", { summary })).body;
+    const source = minutes.structuredResult[0].evidence[0];
+    expect(source.segmentId).toBe(citation);
+    const stamp = (ms: number) => Math.floor(ms / 60000) + ":" + ((ms % 60000) / 1000).toFixed(3).padStart(6, "0");
+    expect(String(content.body)).toContain(stamp(source.startMs) + "–" + stamp(source.endMs));
+    expect(String(content.body)).not.toContain(citation);
     expect(String(content.body)).toContain(item.text);
     const calls = (await (await organizer.request.get(`http://127.0.0.1:${speech.port}/stub/requests`)).json()) as {
       path: string;

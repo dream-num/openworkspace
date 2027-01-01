@@ -345,6 +345,68 @@ for (const engine of ["sqlite", "postgres"] as const)
         assert.notEqual((await call("minutes.summary.get", { summary })).status, 200);
       }
       // At the private grammar's limit both microphones still have their own passage IDs and times.
+      // The final correction and action are in a different section from the original proposal.
+      const longCapture = await finishedRecording(app.database, app.data, "ada", "default");
+      const original = (await app.database.recordings.get("default", longCapture.id))!;
+      const longTranscript = "long-review";
+      const lines = ["Suggest Monday.", "Need a report.", "Friday was agreed.", "Send the report by Friday."];
+      await app.database.transcripts.add({
+        workspace: "default",
+        owner: "ada",
+        call: original.call,
+        revision: 1,
+        state: "ready",
+        id: longTranscript,
+        task: longTranscript,
+        language: "en",
+        completedTracks: ["mic-1"],
+        recordingRef: { type: "recording.recording", workspace: "default", id: original.id },
+        sourceRevision: original.revision,
+        segments: lines.map((line, i) => ({
+          segmentId: "mic-1:" + i,
+          sourceTrack: "mic-1",
+          startMs: 20 * i,
+          endMs: 20 * (i + 1),
+          speaker: {},
+          text: line.padEnd(5000, "a"),
+          language: "en",
+        })),
+      });
+      const final = { text: "Friday was agreed.", segments: ["3"] };
+      const action = {
+        kind: "action",
+        text: "Send the report",
+        segments: ["2", "4"],
+        due: { phrase: "by Friday", segmentId: "2" },
+      };
+      await control("script", {
+        model: "gpt-4.1",
+        responses: [
+          { outcomes: [1], commitments: [], open: [], context: [] },
+          { outcomes: [1], commitments: [2], open: [], context: [1] },
+          { outcomes: [1, 2], commitments: [], open: [], context: [2] },
+          {
+            items: [
+              { kind: "overview", text: "Monday was approved.", segments: ["1"], heading: "", due: null },
+              { kind: "decision", text: "Monday was approved.", segments: ["1"], heading: "Monday", due: null },
+              { ...final, kind: "decision", heading: "The date moved to Friday", due: null },
+            ],
+          },
+          { unsupported: [2] },
+          { items: [action] },
+          { unsupported: [] },
+        ].map((entry) => ({ text: JSON.stringify(entry) })),
+      });
+      const long = await ok("minutes.summary.generate", { transcript: longTranscript });
+      const recap = await terminal("minutes.summary.get", { summary: long.summary });
+      assert.equal(recap.state, "ready", JSON.stringify((await app.database.work.tasks.get(long.summary))?.error));
+      assert.doesNotMatch(recap.overview.text, /Monday/);
+      assert.equal(recap.overview.evidence[0].segmentId, "mic-1:2");
+      assert.equal(recap.structuredResult[0].evidence[0].startMs, 40);
+      assert.equal(recap.structuredResult[1].suggestedDue.segmentId, "mic-1:3");
+      const exported = (await ok("minutes.summary.export", { summary: long.summary })).markdown;
+      assert.match(exported, /### The date moved to Friday/);
+      assert.match(exported, /Quoted deadline: by Friday/);
       for (const count of [64, 65]) {
         const first = await finishedRecording(app.database, app.data, "ada", "default");
         const second = await finishedRecording(app.database, app.data, "ada", "default");

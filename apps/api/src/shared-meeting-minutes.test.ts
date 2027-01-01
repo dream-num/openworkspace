@@ -146,14 +146,7 @@ copilotScenario(
     await share("bob", false);
     assert.deepEqual(await privateMinutes(bob), []);
     assert.notEqual((await app.capability("minutes.summary.find", { transcript }, bob)).status, 200);
-    const requests = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as {
-      messages?: { content: unknown }[];
-    }[];
-    assert.equal(
-      requests.filter((request) =>
-        JSON.stringify(request.messages ?? []).includes("Summarize only the supplied meeting transcript"),
-      ).length,
-      1,
-    );
+    const usage = await ok("models.usage.list", { use: "minutes.summary" });
+    assert.equal(usage.filter((row: { outcome: string }) => row.outcome === "done").length, 1);
   },
 );

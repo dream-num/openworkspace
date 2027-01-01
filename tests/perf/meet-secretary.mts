@@ -169,7 +169,10 @@ test("HAT-29/30/32/36: a 25-person release review keeps private notes through ov
     assert.ok(minutes.structuredResult.every((p) => p.evidence.every((e) => e.transcriptRevision === ready.revision)));
     const calls = (await (
       await fetch(`http://127.0.0.1:${recovered ? primary!.port : modelStub.port}/stub/requests`)
-    ).json()) as { messages?: { content: string }[] }[];
+    ).json()) as {
+      messages?: { content: string }[];
+      responseFormat?: { schema?: { properties?: { items?: { items?: { required?: string[] } } } } };
+    }[];
     if (primary) {
       const usage = await host("models.usage.list", { use: "minutes.summary" });
       assert.equal(usage.filter((row: { outcome: string }) => row.outcome === "done").length, summaryIds.size);
@@ -182,7 +185,7 @@ test("HAT-29/30/32/36: a 25-person release review keeps private notes through ov
       );
     }
     const input = calls.findLast((r) =>
-      r.messages?.some((m) => m.content.includes("Summarize only the supplied meeting transcript")),
+      r.responseFormat?.schema?.properties?.items?.items?.required?.includes("segments"),
     );
     const sent = JSON.parse(input!.messages!.at(-1)!.content) as { id: string }[];
     assert.deepEqual(

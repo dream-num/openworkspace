@@ -8,6 +8,7 @@ import {
   meetingTime,
   microphoneNumbers,
   passageTarget,
+  recordingTimeLabel,
   replayClocks,
   replayPeople,
   voiceKey,
@@ -289,4 +290,11 @@ test("only known visual gaps in a mixed movie are available for portraits", () =
   assert.equal(hasReplayPicture([camera, slide], 4000), false);
   assert.equal(hasReplayPicture([camera, slide], 5000), true);
   assert.equal(hasReplayPicture([track("old", "screen", [])], 4900), true);
+});
+
+test("replay times follow the player clock across the first hour", () => {
+  assert.equal(recordingTimeLabel("en", 1.5), "0:01");
+  assert.equal(recordingTimeLabel("en", 3599.999), "59:59");
+  assert.equal(recordingTimeLabel("en", 3600), "1:00:00");
+  assert.equal(recordingTimeLabel("en", 7182.57), "1:59:42");
 });

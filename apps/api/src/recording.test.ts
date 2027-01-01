@@ -387,7 +387,12 @@ for (const engine of ["sqlite", "postgres"] as const)
         45_000,
       );
       assert.equal((await ok("minutes.summary.find", { transcript: speech.transcript })).summary, undefined);
-      assert.ok(String(await ok("office.doc.read", { id: notes.documentRef.id })).includes(citation));
+      assert.equal(notes.structuredResult[0].evidence[0].segmentId, citation);
+      assert.equal(notes.structuredResult[0].evidence[0].transcriptRevision, completed.sourceRevision);
+      const content = String(await ok("office.doc.read", { id: notes.documentRef.id }));
+      assert.ok(content.includes(item.text));
+      assert.match(content, /\d+:\d\d\.\d{3}–\d+:\d\d\.\d{3}/);
+      assert.ok(!content.includes(citation));
       assert.notEqual((await capability("office.doc.read", { id: notes.documentRef.id }, who.bob)).status, 200);
       await join(who.ada);
       const later = (await ok("recording.recording.start", { call }, who.bob)).recording.id;
@@ -704,8 +709,10 @@ for (const engine of ["sqlite", "postgres"] as const)
     );
     assert.equal(summary.structuredResult[0].evidence[0].segmentId, citation);
     const file = summary.documentRef.id;
-    const content = await ok("office.doc.read", { id: file }, who.ada);
-    assert.ok(String(content).includes(citation));
+    const content = String(await ok("office.doc.read", { id: file }, who.ada));
+    assert.ok(content.includes(item.text));
+    assert.match(content, /\d+:\d\d\.\d{3}–\d+:\d\d\.\d{3}/);
+    assert.ok(!content.includes(citation));
     assert.notEqual((await capability("office.doc.read", { id: file }, who.bob)).status, 200);
     assert.notEqual((await capability("minutes.summary.get", draft, who.bob)).status, 200);
 
