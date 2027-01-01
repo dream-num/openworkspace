@@ -53,15 +53,15 @@ export function retainsEvidence(before: string, after: string) {
   return [...original.pointed, ...original.around].every((item) => allowed.get(item.id) === JSON.stringify(item));
 }
 
+function sharedFiles(data: Partial<OwnProgramMaterial>) {
+  return [data.request, ...(data.pointed ?? []), ...(data.around ?? [])].flatMap((row) => row?.attachments ?? []);
+}
+
 /** A filename alone answers a scope question. Leave other messages and links
  * available, but avoid loading unrelated media again. Never add a file id. */
 export function conversationFiles(material: { text: string; attachments: string[] }, prompt: string) {
-  const data: OwnProgramMaterial = JSON.parse(material.text);
-  const selected = new Set(
-    [data.request, ...data.pointed, ...data.around].flatMap(
-      (row) => row?.attachments?.filter((file) => file.name === prompt).map((file) => file.id) ?? [],
-    ),
-  );
+  const files = sharedFiles(JSON.parse(material.text));
+  const selected = new Set(files.filter((file) => file.name === prompt).map((file) => file.id));
   return selected.size ? material.attachments.filter((id) => selected.has(id)) : material.attachments;
 }
 
@@ -76,10 +76,17 @@ export function conversationMaterial(
   const prior = source && previous ? questionHistory(previous, "", historyBudget) : undefined;
   const followUp = prior && { request: prior.prompt, question: prior.answer };
   if (!excerpts && !followUp && !inlineImages?.length) return source;
+  const data = JSON.parse(source ?? "{}");
+  // A resumed program may omit the surrounding messages that originally named these images.
+  const files = inlineImages?.length ? sharedFiles(data) : [];
   return JSON.stringify({
-    ...JSON.parse(source ?? "{}"),
+    ...data,
     excerpts,
-    inlineImages: inlineImages?.map((file, index) => ({ file, inputImage: index + 1 })),
+    inlineImages: inlineImages?.map((file, index) => ({
+      file,
+      name: files.find((item) => item.id === file)?.name,
+      inputImage: index + 1,
+    })),
     followUp,
   });
 }
@@ -92,11 +99,11 @@ function unresolved(text: string) {
       .replace(/^(?:[-*#> ]+|\d+[.)]\s*)/u, "")
       .slice(0, 160);
     return (
-      /^(?:I|we)\s+(?:still\s+)?(?:can['\u2019]t|cannot|couldn['\u2019]t|was unable to|were unable to|could not)\s+(?:read|open|access|verify|confirm|complete|determine|find|extract)\b/iu.test(
+      /^(?:sorry,?\s+)?(?:I|we)\s+(?:still\s+)?(?:can['\u2019]t|cannot|couldn['\u2019]t|was unable to|were unable to|could not)\s+(?:directly\s+)?(?:read|open|access|verify|confirm|complete|determine|find|extract|view|see|inspect)\b/iu.test(
         start,
       ) ||
       /^(?:I|we) (?:still )?need (?:you to|more (?:information|details))\b/iu.test(start) ||
-      /^(?:\u62b1\u6b49[\uff0c, ]*)?(?:\u6211|\u76ee\u524d|\u6682\u65f6){0,3}(?:\u672a\u80fd|\u65e0\u6cd5|\u6ca1\u80fd|\u6ca1\u6709|\u672a|\u6ca1)(?:\u8bfb\u53d6|\u8bfb\u5230|\u6253\u5f00|\u83b7\u53d6|\u770b\u5230|\u786e\u8ba4|\u6838\u5b9e|\u5b8c\u6210|\u8bc6\u522b|\u8bbf\u95ee)/u.test(
+      /^(?:\u62b1\u6b49[\uff0c, ]*)?(?:\u6211|\u76ee\u524d|\u6682\u65f6){0,3}(?:\u672a\u80fd|\u65e0\u6cd5|\u6ca1\u80fd|\u6ca1\u6709|\u672a|\u6ca1)(?:\u76f4\u63a5)?(?:\u8bfb\u53d6|\u8bfb\u5230|\u6253\u5f00|\u83b7\u53d6|\u770b\u5230|\u67e5\u770b|\u786e\u8ba4|\u6838\u5b9e|\u5b8c\u6210|\u8bc6\u522b|\u8bbf\u95ee)/u.test(
         start,
       )
     );

@@ -660,7 +660,11 @@ impl Codex {
             reuse_material(&mut self.task);
         }
         let history: &[_] = if new { &self.task.history } else { &[] };
-        let mut input = vec![json!({ "type": "text", "text": framed(None, history, &self.task) })];
+        let pictures = (!self.task.images.is_empty() && self.task.material.is_some()).then_some(
+            "Inspect the attached pixels directly in inlineImages order. Drive IDs and file names are not local paths. Do not call view_image for them.",
+        );
+        let mut input =
+            vec![json!({ "type": "text", "text": framed(pictures, history, &self.task) })];
         for (kind, data) in &self.task.images {
             input.push(json!({ "type": "image", "url": format!("data:{kind};base64,{data}") }));
         }
@@ -1078,6 +1082,24 @@ impl Codex {
     }
 }
 
+// A model can defer looking at an image until the person answers its question.
+// On resume some providers retain the text but no longer expose the pixels.
+fn needs_pixels(data: &Value, prompt: &str) -> bool {
+    let Some(images) = data.get("inlineImages").and_then(Value::as_array) else {
+        return false;
+    };
+    let follow_up = data.get("followUp");
+    let references = [
+        Some(prompt),
+        follow_up.and_then(|f| f.get("request")?.as_str()),
+        follow_up.and_then(|f| f.get("question")?.as_str()),
+    ];
+    images
+        .iter()
+        .filter_map(|image| image.get("name")?.as_str())
+        .any(|name| !name.is_empty() && references.iter().flatten().any(|s| s.contains(name)))
+}
+
 // The adapter can fall back to starting a new thread. Only compact after a confirmed resume.
 fn reuse_material(task: &mut crate::Task) {
     if !task.repeated_images && !task.repeated_surroundings {
@@ -1090,13 +1112,16 @@ fn reuse_material(task: &mut crate::Task) {
     else {
         return;
     };
+    // A first clarification can refer to a picture without using its file name.
+    let first_reply = task.history.len() == 1 && data.get("followUp").is_some();
+    let reuse_images = task.repeated_images && !first_reply && !needs_pixels(&data, &task.prompt);
     let Some(object) = data.as_object_mut() else {
         return;
     };
     if task.repeated_surroundings && object.remove("around").is_some() {
         object.insert("reusePreviousAround".into(), Value::Bool(true));
     }
-    if task.repeated_images
+    if reuse_images
         && object
             .get("inlineImages")
             .and_then(Value::as_array)
@@ -1340,6 +1365,39 @@ mod tests {
             data,
             json!({ "previousTurnImages": files, "place": "chat" })
         );
+    }
+
+    #[test]
+    fn an_image_named_in_a_deferred_request_still_reaches_the_model() {
+        let mapping = json!([{"file":"id","name":"chart.png","inputImage":1}]);
+        let mut task = crate::Task {
+            prompt: "Tuesday".into(),
+            material: Some(json!({
+                "around": [{"text":"old"}],
+                "inlineImages": mapping,
+                "followUp": {"request":"Describe chart.png after I pick a day", "question":"Which day?"}
+            }).to_string()),
+            repeated_images: true,
+            repeated_surroundings: true,
+            images: vec![("image/png".into(), "pixels".into())],
+            ..Default::default()
+        };
+        reuse_material(&mut task);
+        assert_eq!(task.images.len(), 1);
+        let data: Value = serde_json::from_str(task.material.as_deref().unwrap()).unwrap();
+        assert_eq!(data["inlineImages"], mapping);
+        assert_eq!(data["reusePreviousAround"], true);
+        let unrelated = json!({"inlineImages":mapping, "followUp":{"request":"Recalculate"}});
+        assert!(!needs_pixels(&unrelated, "Tuesday"));
+        assert!(needs_pixels(&unrelated, "Read chart.png again"));
+        task.material = Some(unrelated.to_string());
+        task.history
+            .push(("Use the image".into(), "Which day?".into()));
+        reuse_material(&mut task);
+        assert_eq!(task.images.len(), 1);
+        task.history.push(("Tuesday".into(), "Ready".into()));
+        reuse_material(&mut task);
+        assert!(task.images.is_empty());
     }
 
     #[test]

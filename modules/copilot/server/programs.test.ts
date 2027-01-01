@@ -29,6 +29,23 @@ test("a filename reply focuses accessible attachments without changing the messa
   assert.deepEqual(conversationFiles(material, "unknown.md"), material.attachments);
 });
 
+test("image names stay with the ordered inputs when the client reuses the chat window", () => {
+  const source = JSON.stringify({
+    request: { attachments: [{ ...file("a"), name: "cover.png" }] },
+    pointed: [{ ...item("quote", 1), attachments: [{ ...file("b"), name: "chart.png" }] }],
+    around: [{ ...item("batch", 2), attachments: [file("unused")] }],
+  });
+  const answer = "Which day?\n```workspace-choices\nMonday\nTuesday\n```";
+  const previous = { prompt: "Describe chart.png after I pick a day.", answer };
+  const sent = JSON.parse(conversationMaterial(source, undefined, previous, ["b", "a", "other"])!);
+  assert.deepEqual(sent.inlineImages, [
+    { file: "b", name: "chart.png", inputImage: 1 },
+    { file: "a", name: "cover.png", inputImage: 2 },
+    { file: "other", inputImage: 3 },
+  ]);
+  assert.equal(sent.followUp.request, previous.prompt);
+});
+
 test("a named input is evidence while an explicit output still selects its guide", () => {
   const files = [{ name: "summary.docx" }];
   const read = withoutSourceNames("Use summary.docx to answer in chat", files);
@@ -225,6 +242,10 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
   assert.equal(reviewAnswer(resume, "总计 7 辆车。", zh), undefined);
   assert.equal(reviewAnswer(changed, "原总计 6 辆车。新总计 7 辆车。", zh), undefined);
   assert.ok(questionWithControl(reviewAnswer(task, "无法读取附件。", zh)!)?.control);
+  assert.ok(questionWithControl(reviewAnswer(task, "抱歉，我无法查看 chart.png 的内容。", zh)!)?.control);
+  assert.ok(questionWithControl("我无法直接查看图片。"));
+  assert.ok(questionWithControl("Sorry, I cannot view the attached image."));
+  assert.equal(questionWithControl("You can view the image in Drive."), undefined);
 });
 
 test("AGP-031: carry corrections and the chosen reserve past intervening questions, never the draft", async () => {

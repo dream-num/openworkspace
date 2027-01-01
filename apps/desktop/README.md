@@ -52,7 +52,7 @@ With **Edit documents without a network** enabled, open an uploaded Office file 
 
 ## Continuing a conversation
 
-Open an assistant conversation from history to continue with the same connected program. Selecting it here leaves the default unchanged. When Codex resumes its own thread and the ordered images are unchanged, the client refers to the previous inputs. It also skips unchanged surrounding messages on a confirmed resume. Quoted messages, excerpts and the private question still accompany the reply. A new thread receives the complete material again.
+Open an assistant conversation from history to continue with the same connected program. Selecting it here leaves the default unchanged. When Codex resumes its own thread, the client refers to unchanged images and skips unchanged surrounding messages. It supplies the pixels again on a reply to an opening clarification or when the current request or follow-up names an image. Quoted messages, excerpts and the private question still accompany the reply. A new thread receives the complete material again.
 
 ## Packages
 
