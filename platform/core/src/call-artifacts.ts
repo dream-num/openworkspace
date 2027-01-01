@@ -149,6 +149,8 @@ export interface MeetingSummary {
   sourceRevision: number;
   state: ProcessingState;
   revision: number;
+  /** A cited introduction, separate from the stable item indices used in tasks and deep links. */
+  overview?: Pick<SummaryItem, "text" | "evidence">;
   structuredResult: SummaryItem[];
   /** Off-topic points parked during the meeting, with who raised them (AGH-145, HAT-45). */
   parkedItems?: ParkedItem[];
@@ -293,6 +295,7 @@ export const transcriptSchema: JsonSchema = {
   ),
   anyOf: [{ required: ["recordingRef"] }, { required: ["liveSource"] }],
 };
+const summaryEvidence = { ...array(object({ transcriptRevision: number, segmentId: id, ...span })), minItems: 1 };
 export const summarySchema = object(
   {
     modelAccessDenied: { const: true },
@@ -312,6 +315,7 @@ export const summarySchema = object(
       },
       ["edit", "export"],
     ),
+    overview: object({ text: id, evidence: summaryEvidence }),
     structuredResult: array(
       object(
         {
@@ -335,7 +339,7 @@ export const summarySchema = object(
           confirmedInMeeting: { type: "boolean" },
           acceptedInMeeting: { type: "boolean" },
           edited: object({ by: id, at: number }),
-          evidence: { ...array(object({ transcriptRevision: number, segmentId: id, ...span })), minItems: 1 },
+          evidence: summaryEvidence,
         },
         ["kind", "text", "evidence"],
       ),
