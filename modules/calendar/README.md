@@ -6,6 +6,8 @@ Employees can set one private advance reminder per event or series, from its sta
 
 Calendars, events, free and busy, invitations; and Open Calendar's switch between the calendar and its to-dos, which the module `todos` keeps ([decision 0029](../../docs/decisions/0029-calendar-and-todos.md)).
 
+Calendar and Tasks share a page but install independently. The client registers `#/calendar` with the `calendar` feature and `#/tasks` with `todos`. The switch and task creation from a calendar appear only when both services are available.
+
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
 | | |

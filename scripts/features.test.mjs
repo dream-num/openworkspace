@@ -131,6 +131,37 @@ test("the generated lists import chosen public contributions without editing ent
   assert.doesNotMatch(readFileSync(join(root, "apps/api/package.json"), "utf8"), /office/);
 });
 
+test("Calendar and Tasks share a page but install independently (CAL-001)", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const features = loadFeatures(root);
+  for (const ids of [[], ["calendar"], ["todos"], ["calendar", "todos"]]) {
+    const { written, problems } = moduleLists(root, complete(features, ids));
+    assert.deepEqual(problems, []);
+    const client = written.find(({ file }) => file === "apps/web/src/apps/modules.ts").text;
+    const admin = written.find(({ file }) => file === "apps/web/src/apps/admin.ts").text;
+    const server = written.find(({ file }) => file === "apps/api/src/modules.ts").text;
+    assert.equal(client.includes("import { calendar }"), ids.includes("calendar"));
+    assert.equal(admin.includes("calendarPages"), ids.includes("calendar"));
+    assert.equal(client.includes("import { tasks }"), ids.includes("todos"));
+    const omitted = JSON.parse(server.match(/export const omittedFeatures: string\[\] = (.*);/)[1]);
+    assert.ok(!omitted.some((id) => id.startsWith("interface-")));
+    for (const id of ["calendar", "todos"]) {
+      assert.equal(server.includes(`/modules/${id}/server/`), ids.includes(id));
+      assert.equal(omitted.includes(id), !ids.includes(id));
+    }
+  }
+});
+
+test("a client contribution cannot silently disappear behind a misspelled feature", (context) => {
+  const root = workspace(context);
+  const file = "modules/office/client/package.json";
+  const manifest = JSON.parse(readFileSync(join(root, file), "utf8"));
+  manifest.openWorkspace.client[0].feature = "missing";
+  write(root, file, manifest);
+  const { problems } = moduleLists(root, complete(loadFeatures(root), []));
+  assert.match(problems.join("\n"), /editors names unknown feature "missing"/);
+});
+
 test("generated Admin forms follow installed modules without importing their server code", (context) => {
   const root = workspace(context);
   const file = "modules/office/server/package.json";
