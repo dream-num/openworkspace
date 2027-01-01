@@ -63,20 +63,10 @@ const meeting = (organizer?: string): OriginSchedule => ({
   scheduled: { start, end: start + 3_600_000, timeZone: "Europe/Paris" },
 });
 
-test("within the scheduled time the organizer owns it in Meet Recordings, the starter edits, invited colleagues view, guests and strangers get nothing", async () => {
+test("within the scheduled time the organizer owns it in Meet Recordings, the starter edits, invitations alone grant nothing", async () => {
   const { filing, files, grants } = standIns(members, meeting("ada"));
   const filed = await filing.file(recording);
-  assert.deepEqual(
-    [filed.owner, filed.scheduled, filed.shared],
-    [
-      "ada",
-      true,
-      [
-        { user: "eve", role: "editor" },
-        { user: "bob", role: "viewer" },
-      ],
-    ],
-  );
+  assert.deepEqual([filed.owner, filed.scheduled, filed.shared], ["ada", true, [{ user: "eve", role: "editor" }]]);
   assert.deepEqual(files.get(filed.folder), {
     id: filed.folder,
     kind: "folder",
@@ -91,10 +81,7 @@ test("within the scheduled time the organizer owns it in Meet Recordings, the st
     parentId: filed.folder,
     owner: "ada",
   });
-  assert.deepEqual(grants, [
-    ["ada", "eve", "editor"],
-    ["ada", "bob", "viewer"],
-  ]);
+  assert.deepEqual(grants, [["ada", "eve", "editor"]]);
   // Asked again, as a retried task does, it makes nothing twice and finds the same folder.
   const again = await filing.file(recording);
   assert.deepEqual([again.folder, files.size], [filed.folder, 2]);
@@ -114,7 +101,7 @@ test("outside the scheduled time, or unscheduled, nobody but the organizer and t
 test("an organizer who left the organization, or an origin that names none, leaves it with whoever started it", async () => {
   const left = standIns({ eve: "member", bob: "member" }, meeting("ada"));
   const filed = await left.filing.file(recording);
-  assert.deepEqual([filed.owner, filed.shared], ["eve", [{ user: "bob", role: "viewer" }]]);
+  assert.deepEqual([filed.owner, filed.shared], ["eve", []]);
   assert.equal(left.files.get("r1")?.owner, "eve");
   const nobody = standIns(members, undefined);
   assert.deepEqual([(await nobody.filing.file(recording)).owner, nobody.grants], ["eve", []]);

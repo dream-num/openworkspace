@@ -9,6 +9,7 @@ import type { CallMeetingInfo } from "@open-workspace/server-core/call-agents";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Caller, Documents } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import { speakerLabels } from "./subtitles.ts";
 
 /*
  * Filing a finished meeting transcript as a document in Drive (BP27):
@@ -43,12 +44,9 @@ export function formatTranscriptDocument(title: string, transcript: Transcript, 
   if (!transcript.segments.length) {
     lines.push("(No speech segments recorded.)");
   } else {
+    const label = speakerLabels(transcript.segments);
     for (const seg of transcript.segments) {
-      const speaker =
-        (seg.speaker.confirmedUserId ? names.get(seg.speaker.confirmedUserId) : undefined) ??
-        seg.speaker.label ??
-        seg.speaker.endpointId ??
-        "Speaker";
+      const speaker = (seg.speaker.confirmedUserId ? names.get(seg.speaker.confirmedUserId) : undefined) ?? label(seg);
       const text = seg.text.trim() || (seg.evidence?.marks?.includes("inaudible") ? "[inaudible]" : "");
       if (!text) continue;
       lines.push(`[${formatOffset(seg.startMs)}] ${speaker}: ${text}`);

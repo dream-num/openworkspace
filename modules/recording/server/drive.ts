@@ -22,9 +22,7 @@ import type { DriveFiling, RecordingRecord } from "./repository.ts";
  * - It is saved in its meeting's organizer's My Drive, in a folder "Meet Recordings", and the organizer owns it. The
  *   organizer is the one the meeting's module names now (CALL_SCHEDULES); one who is no longer a member of the
  *   organization, or a call whose origin names nobody, leaves it with whoever started it.
- * - Started within the meeting's scheduled time, it is shared as viewers with the people the meeting invites by name
- *   who are members of the organizer's organization. Guests, people who joined without an invitation, and every
- *   recording made outside the scheduled time get nothing: the owner shares it as any Drive file.
+ * - A Meet invitation grants no recording access. Other origins retain scheduled sharing.
  * - Whoever started it, when they are not the organizer, keeps access to it, as an editor.
  * - Started at the scheduled time, it "is automatically attached to the Calendar event": with the calendar installed
  *   (CALL_EVENTS), each event of the organizer's that holds the meeting and is under way when it started gets the
@@ -122,15 +120,16 @@ export function driveFiling(options: FilingOptions) {
     const started = recording.startedAt ?? recording.requestedAt,
       starter = recording.startedBy.id;
     const schedule = await options.schedule(recording.workspace, recording.origin, started);
+    const invitees = recording.origin.type === "meet.meeting" ? [] : (schedule?.invitees ?? []);
     const known = await roles(recording.workspace, [
-      ...new Set([starter, ...(schedule?.organizer ? [schedule.organizer] : []), ...(schedule?.invitees ?? [])]),
+      ...new Set([starter, ...(schedule?.organizer ? [schedule.organizer] : []), ...invitees]),
     ]);
     const owner = schedule?.organizer && ofOrganization(known.get(schedule.organizer)) ? schedule.organizer : starter;
     const window = schedule?.scheduled;
     const scheduled = !!window && window.start <= started && started < window.end;
     const shared: DriveFiling["shared"] = starter !== owner ? [{ user: starter, role: "editor" }] : [];
     if (scheduled) {
-      for (const user of new Set(schedule!.invitees))
+      for (const user of new Set(invitees))
         if (user !== owner && user !== starter && ofOrganization(known.get(user)))
           shared.push({ user, role: "viewer" });
     }

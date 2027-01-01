@@ -2,7 +2,9 @@
 
 Meetings with audio, video and screen sharing. Built here, on the calls `modules/rtc` shares with Chat: the media is forwarded by mediasoup in a media service of its own, an optional service reached by URL ([decision 0016](../../docs/decisions/0016-heavy-work-optional-and-queued.md)).
 
-[AI meeting notes](../../docs/decisions/0130-meeting-notes-video.md) provide a summary, transcript and one audio replay. New meetings hold minutes for organizer review before posting to a linked conversation. Hosts can opt into automatic posting. **Include video** adds cameras and shared screens to that replay. The player keeps source selection for older and incomplete captures.
+[AI meeting notes](../../docs/decisions/0130-meeting-notes-video.md) provide a summary, transcript and one audio replay. New meetings hold minutes for organizer review before posting to a linked conversation. Hosts can opt into automatic posting. **Include video** adds cameras and shared screens to that replay. A partial capture still opens as one replay when a verified mix is available. For older recordings and failed mixes the player synchronizes the surviving media behind one play button. New Meet recordings are available to the organizer and the person who started recording until explicitly shared.
+
+Participants can reopen the chat and files from the end of a meeting or its recording. On the web, choose a session from the meeting list or open a past call from Calls. On desktop, open the session in the meeting history. The last 500 messages include their authors, times and attachments. A recording share alone grants no access to messages. Attachments keep their own access checks.
 
 On the web and desktop, **Let the agent hear the room** starts checked when the host can use it. The host can clear it before appointing their agent or turn it off later in Host controls. Everyone can see when the agent listens. Taking notes and addressing a private agent through a personal microphone are separate choices (AGH-110, AGH-111).
 

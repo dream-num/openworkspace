@@ -153,11 +153,12 @@ fn hang_up(tour: &mut Tour, how: &str) {
     tour.click(how);
 }
 
-/// Waits until a recording of the call is done with.
-fn until_kept(api: &Api, call: &str) {
+/// Wait for this capture, even when the same call already has a finished recording.
+fn until_kept(api: &Api, started: &Value) {
+    let id = started["recording"]["id"].as_str().unwrap();
     for _ in 0..80 {
-        let found = ask(api, "recording.recording.list", json!({ "call": call }));
-        let state = found["recordings"][0]["state"].as_str().unwrap_or_default();
+        let found = ask(api, "recording.recording.get", json!({ "recording": id }));
+        let state = found["state"].as_str().unwrap_or_default();
         if ["ready", "partial", "failed"].contains(&state) {
             return println!("The recording is {state}.");
         }
@@ -176,27 +177,44 @@ fn from_home(style: Style) {
     tour.click("instant");
     let grace = meet(&mut tour);
     let call = json!({ "call": grace.id });
-    ask(&ada, "recording.recording.start", call.clone());
+    ask(
+        &ada,
+        "meet.message.post",
+        json!({ "call": grace.id, "text": "Review together" }),
+    );
+    let first = ask(&ada, "recording.recording.start", call.clone());
     tour.pass(Duration::from_secs(5));
     tour.shot("call-of-two");
     ask(&ada, "recording.recording.stop", call);
 
     hang_up(&mut tour, "confirm");
     tour.wait("over meet.ended.left");
-    until_kept(&ada, &grace.id);
+    until_kept(&ada, &first);
     tour.pass(Duration::from_secs(5));
     tour.shot("left");
+    tour.click("history-chat");
+    tour.wait("saved-messages");
+    assert!(!tour.sees("write"));
+    tour.keys("escape");
+    tour.wait_gone("saved-messages");
     tour.click("rejoin");
     tour.wait("join");
     tour.click("join");
     tour.wait(&format!("seen {}", grace.participant));
+    // Return home while the server is still finishing the host's capture.
+    let second = ask(
+        &ada,
+        "recording.recording.start",
+        json!({ "call": grace.id, "mode": "tracks" }),
+    );
+    tour.pass(Duration::from_secs(2));
     hang_up(&mut tour, "end-for-all");
     tour.wait("over meet.ended.ended");
-    moment(&mut tour);
     tour.shot("ended");
     tour.click("home");
     tour.wait("new-meeting");
     assert!(!tour.sees("strip"));
+    until_kept(&ada, &second);
     // The lobby is left the way it was entered.
     tour.click("new-meeting");
     tour.wait("instant");

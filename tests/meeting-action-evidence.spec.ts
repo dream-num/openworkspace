@@ -97,7 +97,7 @@ for (const database of ["sqlite", "postgres"])
         await transcript.getByRole("option", { name: /Bob/ }).click();
         await transcript.getByRole("button", { name: "Save changes" }).click();
         await expect(report.getByText("Confirmed speaker")).toContainText("Bob");
-        await expect(report.getByText("Microphone room-mic")).toBeVisible();
+        await expect(report.getByText(/room-mic/)).toHaveCount(0);
         await transcript.getByRole("button", { name: "Previous revision" }).click();
         await expect(transcript.getByText("Original transcript")).toBeVisible();
         await expect(report.getByText("Confirmed speaker")).toHaveCount(0);
