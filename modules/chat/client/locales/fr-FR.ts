@@ -491,6 +491,9 @@ export default {
   "chat.insertTable": "Insérer un tableau",
   "chat.resizeTable": "Redimensionner le tableau",
   "chat.tableRows": "Lignes (en-tête compris)",
+  "chat.expandTable": "Agrandir le tableau",
+  "chat.tablePreview": "Aperçu du tableau",
+  "chat.resizeColumn": "Redimensionner la colonne",
   "chat.tableColumns": "Colonnes",
   "chat.tableSizeError":
     "Utilisez des entiers positifs, respectez la limite du message et conservez toutes les cellules remplies.",

@@ -58,6 +58,8 @@ pub(super) enum PasteAs {
 pub struct Pen {
     automatic: bool,
     visual: Option<Visual>,
+    // A fresh draft gets a new grid. Widths never become part of the message.
+    widths: std::collections::BTreeMap<usize, Vec<Pixels>>,
     alternate: Option<Step>,
     looks: Looks,
     /// What it is sent as.
@@ -276,6 +278,9 @@ impl Composer {
         self.pen.paste = None;
         self.pen.alternate = None;
         self.pen.looks = looks;
+        if self.pen.looks.text.is_empty() {
+            self.pen.widths.clear();
+        }
         self.pen.source = sent.text;
         self.pen.picks = sent.picks;
         self.pen.chosen = chosen;

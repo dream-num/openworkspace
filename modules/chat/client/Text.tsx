@@ -9,6 +9,7 @@ import { animatedEmoji, emojiText } from "./AnimatedEmoji";
 import { markdownSource } from "./markdown";
 import { visualDraft } from "./markdown-edit";
 import { MarkdownEditor } from "./MarkdownEditor";
+import { MessageTable } from "./MessageTable";
 
 const MarkdownMessage = lazy(() => import("./MarkdownMessage"));
 
@@ -118,8 +119,8 @@ export function MessageText({
       rows.every((row) => row.length === rows[0].length)
     ) {
       return (
-        <div className="ch-text ch-table">
-          <table>
+        <div className="ch-text">
+          <MessageTable>
             <tbody>
               {rows.map((row, i) => (
                 <tr key={i}>
@@ -131,7 +132,7 @@ export function MessageText({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </MessageTable>
         </div>
       );
     }

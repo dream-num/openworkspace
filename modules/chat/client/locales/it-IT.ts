@@ -485,6 +485,9 @@ export default {
   "chat.insertTable": "Inserisci tabella",
   "chat.resizeTable": "Ridimensiona tabella",
   "chat.tableRows": "Righe (intestazione inclusa)",
+  "chat.expandTable": "Ingrandisci tabella",
+  "chat.tablePreview": "Anteprima tabella",
+  "chat.resizeColumn": "Ridimensiona colonna",
   "chat.tableColumns": "Colonne",
   "chat.tableSizeError":
     "Usa numeri interi positivi, rispetta il limite del messaggio e mantieni tutte le celle compilate.",

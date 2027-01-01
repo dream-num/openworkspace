@@ -213,6 +213,7 @@ export function RichEditor({
       }
       ancestor = ancestor.parentNode;
     }
+    for (const grip of box.querySelectorAll(".ch-column-grip")) grip.remove();
     for (const image of box.querySelectorAll("[contenteditable=false]")) {
       image.replaceWith(
         draft.text.slice(Number(image.getAttribute("data-at")), Number(image.getAttribute("data-end"))),
@@ -268,7 +269,7 @@ export function RichEditor({
       }}
     >
       {markdown ? (
-        <MarkdownEditor key={revision} root={markdown} text={draft.text} />
+        <MarkdownEditor revision={revision} root={markdown} text={draft.text} />
       ) : (
         <Fragment key={revision}>
           <span>{contents(draft, slots)}</span>

@@ -87,6 +87,35 @@ fn markdown(look: &str, language: Language, mark: &str) {
             .then_some(())
     });
     tour.shot("table-bold");
+    tour.click("format");
+    tour.click("field");
+    let wide = format!(
+        "|{}\n|{}\n|{}",
+        " A |".repeat(20),
+        " --- |".repeat(20),
+        " 1 |".repeat(20),
+    );
+    tour.write(&wide);
+    tour.click("format");
+    let before = tour.wait("cell 0 0").size.width;
+    let start = tour.wait("resize column 0").center();
+    tour.drag_between(
+        start,
+        start + gpui::point(gpui::px(80.), gpui::px(0.)),
+        |_| {},
+    );
+    tour.shot("table-wider");
+    assert!(tour.wait("cell 0 0").size.width > before + gpui::px(60.));
+    assert!(tour.wait("cell 0 1").size.width < before + gpui::px(4.));
+    tour.keys("secondary-enter");
+    tour.until("dragging changes no cell text", |_| {
+        (sample.last()["text"] == wide).then_some(())
+    });
+    tour.click("expand-table");
+    tour.wait("table-preview");
+    tour.shot("table-preview");
+    tour.keys("escape");
+    tour.wait_gone("table-preview");
     tour.click("table");
     tour.wait("table-rows");
     tour.click("table-columns");
