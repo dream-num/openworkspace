@@ -390,6 +390,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(art.locator('img[alt=":3d_fire:"]')).toBeVisible();
       await ada.keyboard.insertText("@Gra");
       await ada.getByRole("option", { name: /Grace Hopper/ }).click();
+      await ada.evaluate(() => navigator.clipboard.writeText("dispatch "));
+      await box.press("ControlOrMeta+v");
+      await expect(box).toHaveValue(/@Grace Hopper dispatch $/);
       for (const text of ["ni", "nihao"]) {
         await input.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
       }
@@ -397,7 +400,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       const confirming = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 229, nativeVirtualKeyCode: 229 };
       await input.send("Input.dispatchKeyEvent", { ...confirming, type: "rawKeyDown" });
       await input.send("Input.dispatchKeyEvent", { ...confirming, type: "keyUp" });
-      await expect(box).toHaveValue(/@Grace Hopper 你好$/);
+      await expect(box).toHaveValue(/@Grace Hopper dispatch 你好$/);
       await box.press("ControlOrMeta+a");
       await box.press("ControlOrMeta+b");
       const preview = box.locator("strong");

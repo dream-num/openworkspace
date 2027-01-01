@@ -598,8 +598,17 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
     if (!added.length) return;
     const turns = kept.turns.map((turn) => current.get(turn.id) ?? fromHistory(turn));
     for (const turn of kept.turns) current.delete(turn.id);
-    set({ ...state, turns: [...turns, ...current.values()] });
+    set({ ...state, program: restoredProgram(kept), turns: [...turns, ...current.values()] });
     for (const turn of added) if (!ended(turn)) follow(turn.id);
+  }
+
+  // A missing or unavailable program remains selected, so the normal device
+  // checks block the send instead of silently routing it to another provider.
+  function restoredProgram(kept: SessionView) {
+    if (state.session === kept.id && state.program) return state.program;
+    if (mode !== "regular" && mode !== "private") return;
+    const provider = kept.turns.at(-1)?.provider;
+    return provider?.startsWith("device:") ? provider.slice("device:".length) || undefined : undefined;
   }
 
   function restore(kept: SessionView, before = state.turns) {
@@ -622,11 +631,12 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
     upcoming = undefined;
     set({
       session: kept.id,
+      program: restoredProgram(kept),
       turns,
       ...(mode === "regular" && { binding: historyBinding(kept, workspace()) }),
       ...(mode === "private" && { pending: state.pending }),
       // The private thread reloads on reconnect and when another view starts a turn.
-      ...(mode === "private" && state.session === kept.id && { program: state.program, omitChat: state.omitChat }),
+      ...(mode === "private" && state.session === kept.id && { omitChat: state.omitChat }),
     });
     for (const turn of kept.turns) if (!ended(turn)) follow(turn.id);
   }

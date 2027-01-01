@@ -1318,7 +1318,17 @@ export function Composer({
       if (missing) setError(t("chat.paste.missing"));
       return;
     }
-    if (!rich && !imported && !files.length && !rendition && !missing && text.length + plain.length <= MESSAGE_LIMIT)
+    // Some browsers omit the pre-edit selection on paste. While a mention
+    // is anchored, apply the known range here, just as for a formatted paste.
+    if (
+      !writing.picked.length &&
+      !rich &&
+      !imported &&
+      !files.length &&
+      !rendition &&
+      !missing &&
+      text.length + plain.length <= MESSAGE_LIMIT
+    )
       return;
     event.preventDefault();
     if (busy) return;

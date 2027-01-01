@@ -228,6 +228,21 @@ impl Talk {
     }
 
     fn restore(&mut self, turns: Vec<session_read::Turn>, cx: &mut Context<Self>) {
+        // A choice in another client belongs to this conversation only. The device list
+        // and the normal composer checks still decide if the program can answer here.
+        if matches!(self.mode, Mode::Open | Mode::Private)
+            && let Some(id) = turns
+                .last()
+                .and_then(|run| run.provider.strip_prefix("device:"))
+            && !id.is_empty()
+        {
+            self.composer.update(cx, |composer, cx| {
+                if composer.answerer.picked.is_none() {
+                    composer.answerer.picked = Some(id.to_owned());
+                    cx.notify();
+                }
+            });
+        }
         let mut before: HashMap<_, _> = (self.rows.drain(..))
             .map(|row| (row.turn.run.id.clone(), row))
             .collect();
