@@ -116,6 +116,71 @@ async fn pictures(folder: PathBuf, cx: &mut AsyncApp) {
         drop(ows_ui::texts::foreign());
         drop(ows_ui::texts::lost());
         let tag = language.tag();
+        if std::env::var_os("OWS_SETUP_PICTURES").is_some() {
+            use local::{Stage, State, Trouble};
+            let offer = ows_computer::local::Offer::pretended(196 << 20, 724 << 20);
+            let fetching = Stage::Fetching {
+                had: 81 << 20,
+                size: 196 << 20,
+                left: Some(26),
+            };
+            let trouble = Trouble {
+                text: "shell.local.error.unreachable",
+                names: String::new(),
+            };
+            let address = Address::parse("127.0.0.1:3480").unwrap();
+            for (step, state, page, ready) in [
+                (
+                    "welcome",
+                    State::Offered(offer.clone()),
+                    Step::Address,
+                    "try-local",
+                ),
+                ("install", State::Offered(offer), Step::Local, "get-local"),
+                (
+                    "download",
+                    State::Under {
+                        stage: fetching,
+                        part: 29,
+                    },
+                    Step::Local,
+                    "cancel",
+                ),
+                ("retry", State::Failed(trouble), Step::Local, "again-local"),
+                (
+                    "browser",
+                    State::Runs(address.clone()),
+                    Step::Browser {
+                        address,
+                        page: String::new(),
+                        setup: true,
+                    },
+                    "again",
+                ),
+            ] {
+                view.update(cx, |view, cx| {
+                    Here::pretend(state, None, cx);
+                    view.go(page, cx);
+                });
+                for _ in 0..4 {
+                    cx.background_executor()
+                        .timer(Duration::from_millis(45))
+                        .await;
+                    draw(handle, cx);
+                }
+                assert!(Stands::place(ready).is_some(), "{tag} {step} lacks {ready}");
+                let image = handle
+                    .update(cx, |_, window, _| window.render_to_image().unwrap())
+                    .unwrap();
+                image
+                    .save(folder.join(format!("{tag}-{step}.png")))
+                    .unwrap();
+                println!("{tag} {step}");
+            }
+            assert!(ows_ui::texts::foreign().is_empty());
+            assert!(ows_ui::texts::lost().is_empty());
+            continue;
+        }
         let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../shell/demo")
             .join(format!("{tag}.json"));

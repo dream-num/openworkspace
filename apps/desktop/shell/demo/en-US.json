@@ -51,10 +51,5 @@
     "stay": "Keep exploring",
     "connect": "Connect workspace"
   },
-  "followUps": [
-    "Review audience questions",
-    "Press follow-up",
-    "Launch retrospective",
-    "Customer feedback"
-  ]
+  "followUps": ["Review audience questions", "Press follow-up", "Launch retrospective", "Customer feedback"]
 }

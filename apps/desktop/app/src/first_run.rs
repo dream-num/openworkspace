@@ -69,6 +69,7 @@ enum Step {
     Browser {
         address: Address,
         page: String,
+        setup: bool,
     },
     /// A link asks. Nothing was sent to its address yet.
     Link(Link),
@@ -126,7 +127,7 @@ impl Services {
         Some(Connected {
             address: session.address().clone(),
             session: Some(session),
-            local: false,
+            local: known.local,
             notice: None,
             lost: stands.is_err(),
         })
@@ -447,6 +448,19 @@ impl FirstRun {
     }
 
     fn enter_local(&mut self, address: Address, cx: &mut Context<Self>) {
+        match Here::of(cx).read(cx).access.clone() {
+            local::Access::Setup(token) => return self.ask(address, Some(token), cx),
+            local::Access::SignIn => {
+                if let Some(known) = workspaces::local(&self.services.store)
+                    && known.address == address
+                    && known.account.is_some()
+                {
+                    return self.restore_known(known, cx);
+                }
+                return self.ask(address, None, cx);
+            }
+            local::Access::Personal => {}
+        }
         let connected = Connected {
             address,
             session: None,
@@ -531,8 +545,16 @@ impl FirstRun {
     fn open_known(&mut self, known: Known, cx: &mut Context<Self>) {
         if known.local {
             self.local(cx);
-            return self.resumed(cx);
+            // A running server may already be restoring a saved account. Its async result owns this turn.
+            if !matches!(self.step, Step::Waiting { .. }) {
+                self.resumed(cx);
+            }
+            return;
         }
+        self.restore_known(known, cx);
+    }
+
+    fn restore_known(&mut self, known: Known, cx: &mut Context<Self>) {
         self.go(Step::waiting("working"), cx);
         if known.account.is_none() {
             self.connected(Connected::anonymous(known.address), cx);
@@ -701,7 +723,7 @@ impl FirstRun {
 
     fn found(&mut self, address: Address, sign_in: bool, cx: &mut Context<Self>) {
         if sign_in {
-            return self.ask(address, cx);
+            return self.ask(address, None, cx);
         }
         let connected = Connected {
             address,
@@ -714,9 +736,14 @@ impl FirstRun {
     }
 
     /// Asks the person in their browser, and waits there for the code.
-    fn ask(&mut self, address: Address, cx: &mut Context<Self>) {
-        let begun = Handover::begin(address.clone())
-            .and_then(|handover| Ok((handover.page(&self.services.device)?, handover)));
+    fn ask(&mut self, address: Address, token: Option<String>, cx: &mut Context<Self>) {
+        let begun = Handover::begin(address.clone()).and_then(|handover| {
+            let page = match &token {
+                Some(token) => handover.setup_page(&self.services.device, token)?,
+                None => handover.page(&self.services.device)?,
+            };
+            Ok((page, handover))
+        });
         let Ok((page, handover)) = begun else {
             return self.fail(Problem::new("error.system", String::new()), cx);
         };
@@ -725,6 +752,7 @@ impl FirstRun {
             Step::Browser {
                 address: address.clone(),
                 page,
+                setup: token.is_some(),
             },
             cx,
         );
@@ -750,8 +778,12 @@ impl FirstRun {
                         this.exchange(address, connect, cx)
                     }
                     Answer::Declined => {
+                        if matches!(this.step, Step::Browser { setup: true, .. }) {
+                            Here::of(cx).update(cx, |here, _| here.access = local::Access::SignIn);
+                        }
                         this.fail(Problem::new("error.declined", String::new()), cx)
                     }
+                    // The person may still be working in the browser after the listener times out.
                     Answer::Stopped => this.begin(cx),
                 }
             })
@@ -802,7 +834,15 @@ impl FirstRun {
     }
 
     /// Opens a workspace. Whoever is signed in elsewhere stays so, and goes back there by the menu under their picture.
-    fn connected(&mut self, connected: Connected, cx: &mut Context<Self>) {
+    fn connected(&mut self, mut connected: Connected, cx: &mut Context<Self>) {
+        let here = Here::of(cx);
+        if matches!(&here.read(cx).state, local::State::Runs(address) if *address == connected.address)
+        {
+            connected.local = true;
+            if connected.session.is_some() {
+                here.update(cx, |here, _| here.access = local::Access::SignIn);
+            }
+        }
         cx.emit(connected.clone());
         self.remember(connected, cx);
     }
@@ -816,7 +856,11 @@ impl FirstRun {
         };
         workspaces::opened(&self.services.store, known);
         if !connected.local {
-            Here::of(cx).update(cx, |here, cx| here.stop(cx));
+            Here::of(cx).update(cx, |here, cx| {
+                if matches!(here.access, local::Access::Personal) {
+                    here.stop(cx);
+                }
+            });
         }
         connected.lost = false;
         self.go(Step::Connected(Box::new(connected)), cx);
@@ -866,8 +910,16 @@ impl FirstRun {
         }
     }
 
+    /// A cancelled wizard may have consumed the one-time link. Restart to obtain the current setup state.
+    fn stop_setup(&self, cx: &mut App) {
+        if matches!(self.step, Step::Browser { setup: true, .. }) {
+            Here::of(cx).update(cx, |here, cx| here.stop(cx));
+        }
+    }
+
     /// Back to the workspace that is open, or to where the person began.
     fn cancel(&mut self, cx: &mut Context<Self>) {
+        self.stop_setup(cx);
         if matches!(self.step, Step::Local) {
             Here::of(cx).update(cx, |here, cx| here.cancel(cx));
         }
@@ -929,7 +981,7 @@ impl FirstRun {
         };
         let (session, address) = (connected.session.clone(), connected.address.clone());
         workspaces::left(&self.services.store, &address);
-        if connected.local {
+        if connected.local && session.is_none() {
             Here::of(cx).update(cx, |here, cx| here.stop(cx));
         }
         self.go(Step::waiting("working"), cx);
@@ -1366,7 +1418,7 @@ impl FirstRun {
                     .label(self.text("local.get"))
                     .on_click(move |_, _, cx| {
                         let zone = local::zone();
-                        Here::of(cx).update(cx, |here, cx| here.get(true, true, tag, zone, cx));
+                        Here::of(cx).update(cx, |here, cx| here.get(false, true, tag, zone, cx));
                     });
                 let lead = if had_before {
                     "local.lead.again"
@@ -1562,9 +1614,17 @@ impl FirstRun {
                 page.child(self.head(self.sign("lock_open", cx), "plain.title", Some(lead), cx))
                     .child(self.actions(Some(go), true, cx))
             }
-            Step::Browser { address, page: at } => {
+            Step::Browser {
+                address,
+                page: at,
+                setup,
+            } => {
                 let at = at.clone();
-                let lead = self.text_at("browser.lead", &address.name());
+                let lead = if *setup {
+                    self.text("local.setup")
+                } else {
+                    self.text_at("browser.lead", &address.name())
+                };
                 let again = button("again")
                     .icon(glyph("open_in_new"))
                     .label(self.text("browser.again"))

@@ -154,7 +154,7 @@ fn problem(view: &Entity<FirstRun>, cx: &mut VisualTestContext) -> Option<&'stat
 /// The page's side: reads the question in the address that was opened, and answers it as the browser would.
 fn browser(cx: &VisualTestContext, answer: &str) -> String {
     let page = cx.opened_url().unwrap();
-    let query = page.split_once("/#/desktop?").unwrap().1;
+    let query = page.split_once('?').unwrap().1;
     let value = |name: &str| {
         query
             .split('&')
@@ -637,6 +637,68 @@ fn the_workspace_of_this_computer_opens_once_it_answers(cx: &mut TestAppContext)
 }
 
 #[gpui::test]
+fn a_new_local_workspace_requests_consent_then_keeps_the_administrators_session(
+    cx: &mut TestAppContext,
+) {
+    let (address, asked) = workspace(vec![
+        session_answer(),
+        answer("200 OK", "", r#"{"principal":{"user":{"id":"grace"}}}"#),
+        answer("200 OK", "", "{}"),
+    ]);
+    let store = Store::in_memory();
+    let begun = services(Arc::default(), store.clone(), Language::English);
+    let (view, cx) = open_with(cx, begun, None);
+    until(&view, cx, |view| matches!(view.step, Step::Address));
+    view.update(cx, |view, cx| view.go(Step::Local, cx));
+    cx.update(|_, cx| {
+        Here::pretend(local::State::Runs(address.clone()), Some("1.0.0"), cx);
+        Here::of(cx).update(cx, |here, cx| {
+            here.access = local::Access::Setup("test-setup-credential".into());
+            cx.emit(Ready(address.clone()));
+        });
+    });
+    until(&view, cx, |view| {
+        matches!(view.step, Step::Browser { setup: true, .. })
+    });
+    assert!(
+        cx.opened_url()
+            .unwrap()
+            .contains("/#/setup/test-setup-credential?challenge=")
+    );
+    assert!(workspaces::local(&store).is_none());
+    assert!(browser(cx, &format!("code={CODE}")).contains("ended=connected"));
+    until(&view, cx, is_connected);
+    assert!(asked.recv().unwrap().contains(CODE));
+    let known = workspaces::local(&store).unwrap();
+    assert_eq!(known.address, address);
+    assert!(known.account.is_some());
+    view.update(cx, |view, cx| view.switch(known, cx));
+    until(&view, cx, is_connected);
+    assert!(
+        asked
+            .recv()
+            .unwrap()
+            .starts_with("GET /workspace-api/session ")
+    );
+    assert!(workspaces::local(&store).unwrap().account.is_some());
+    view.update(cx, |view, cx| view.sign_out(cx));
+    until(&view, cx, |view| matches!(view.step, Step::Address));
+    assert!(
+        asked
+            .recv()
+            .unwrap()
+            .starts_with("POST /workspace-api/sign-out ")
+    );
+    assert!(workspaces::local(&store).is_none());
+    cx.update(|_, cx| {
+        assert!(matches!(
+            Here::of(cx).read(cx).access,
+            local::Access::SignIn
+        ))
+    });
+}
+
+#[gpui::test]
 fn the_offline_demo_is_a_fresh_visit_in_every_language(cx: &mut TestAppContext) {
     let store = Store::in_memory();
     let given = services(Arc::default(), store.clone(), Language::English);
@@ -931,6 +993,7 @@ fn steps(
     let browser = Step::Browser {
         address: https.clone(),
         page: String::new(),
+        setup: false,
     };
     let connected = Connected {
         address: https.clone(),

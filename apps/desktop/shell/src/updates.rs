@@ -96,6 +96,9 @@ impl Updates {
         else {
             return;
         };
+        if workspace.api.is_offline() {
+            return;
+        }
         if matches!(
             self.state,
             State::Looking | State::Fetching { .. } | State::Ready { .. }

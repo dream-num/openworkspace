@@ -51,10 +51,5 @@
     "stay": "Tiếp tục trải nghiệm",
     "connect": "Kết nối không gian làm việc"
   },
-  "followUps": [
-    "Xem lại câu hỏi",
-    "Liên hệ báo chí",
-    "Tổng kết ra mắt",
-    "Phản hồi khách hàng"
-  ]
+  "followUps": ["Xem lại câu hỏi", "Liên hệ báo chí", "Tổng kết ra mắt", "Phản hồi khách hàng"]
 }

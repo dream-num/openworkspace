@@ -51,10 +51,5 @@
     "stay": "Demo fortsetzen",
     "connect": "Arbeitsbereich verbinden"
   },
-  "followUps": [
-    "Fragen sichten",
-    "Pressegespräch",
-    "Rückblick",
-    "Kundenfeedback"
-  ]
+  "followUps": ["Fragen sichten", "Pressegespräch", "Rückblick", "Kundenfeedback"]
 }

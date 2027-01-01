@@ -51,10 +51,5 @@
     "stay": "Continua explorant",
     "connect": "Connecta l’espai"
   },
-  "followUps": [
-    "Revisar preguntes",
-    "Premsa",
-    "Retrospectiva",
-    "Opinions dels clients"
-  ]
+  "followUps": ["Revisar preguntes", "Premsa", "Retrospectiva", "Opinions dels clients"]
 }

@@ -51,10 +51,5 @@
     "stay": "Continuer la démo",
     "connect": "Se connecter"
   },
-  "followUps": [
-    "Relire les questions",
-    "Point presse",
-    "Bilan du lancement",
-    "Retours clients"
-  ]
+  "followUps": ["Relire les questions", "Point presse", "Bilan du lancement", "Retours clients"]
 }

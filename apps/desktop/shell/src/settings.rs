@@ -13,7 +13,7 @@ pub(crate) use elsewhere::{Elsewhere, Invitation};
 pub(crate) use list::{ATTENTION, Models, Place, To, Whom, among, groups};
 
 use crate::{
-    account::here_is_local,
+    account::here_is_personal,
     computer::Computer,
     local::part::LocalPart,
     shell::{Elsewhere as Another, Ended},
@@ -72,8 +72,7 @@ pub struct Settings {
     look: Entity<look::Look>,
     region: Entity<Region>,
     told: Entity<Told>,
-    computer: Entity<Computer>,
-    local: Entity<LocalPart>,
+    computer: Option<(Entity<Computer>, Entity<LocalPart>)>,
     pub standing: Standing,
     pub elsewhere: Elsewhere,
     /// The keys of the menu under the person's picture.
@@ -105,12 +104,16 @@ impl Settings {
                     .update(cx, |profile, cx| profile.read(window, cx));
             }
         });
-        let computer = cx.new(Computer::new);
-        let local = cx.new(LocalPart::new);
-        let goes = [
-            cx.subscribe(&computer, |_, _, ended: &Ended, cx| cx.emit(ended.clone())),
-            cx.subscribe(&local, |_, _, ended: &Ended, cx| cx.emit(ended.clone())),
-        ];
+        let mut subscriptions = vec![heard];
+        let computer = (!Workspace::of(cx).api.is_offline()).then(|| {
+            let computer = cx.new(Computer::new);
+            let local = cx.new(LocalPart::new);
+            subscriptions
+                .push(cx.subscribe(&computer, |_, _, ended: &Ended, cx| cx.emit(ended.clone())));
+            subscriptions
+                .push(cx.subscribe(&local, |_, _, ended: &Ended, cx| cx.emit(ended.clone())));
+            (computer, local)
+        });
         let region = cx.new(|cx| Region::new(preferences, &entries, window, cx));
         region.update(cx, |region, cx| region.read(window, cx));
         Self {
@@ -127,8 +130,7 @@ impl Settings {
             region,
             told: cx.new(Told::new),
             computer,
-            local,
-            _subscriptions: [heard].into_iter().chain(goes).collect(),
+            _subscriptions: subscriptions,
         }
     }
 
@@ -159,7 +161,11 @@ impl Settings {
     /// The groups of the list, for this person.
     fn groups(&self, cx: &App) -> Vec<(&'static str, Vec<Place>)> {
         let whom = Whom::of(Workspace::of(cx), self.models);
-        groups(&self.entries, &SettingsPart::all(cx), whom)
+        let mut groups = groups(&self.entries, &SettingsPart::all(cx), whom);
+        if self.computer.is_none() {
+            groups.retain(|(title, _)| *title != "shell.settings.section.computer");
+        }
+        groups
     }
 
     /// Opens one of the parts, the client's own or an app's, by its id: `settings/<part>`.
@@ -218,7 +224,7 @@ impl Settings {
     /// Asks, and signs out of this computer.
     pub fn sign_out(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let this = cx.entity();
-        let (title, lead, action) = if here_is_local(cx) {
+        let (title, lead, action) = if here_is_personal(cx) {
             (
                 "shell.local.leave.title",
                 "shell.local.leave.lead",
@@ -240,7 +246,7 @@ impl Settings {
         // With several of them the question says which one.
         let store = &Workspace::of(cx).store;
         let here = Workspace::of(cx).api.address();
-        let several = workspaces::all(store).len() > 1 && !here_is_local(cx);
+        let several = workspaces::all(store).len() > 1 && !here_is_personal(cx);
         let title = match workspaces::of(store, here) {
             Some(known) if several => {
                 let name = known.name();
@@ -276,7 +282,7 @@ impl Settings {
             .icon(glyph("open_in_new"))
             .worded(cx.text("shell.account.page"))
             .on_click(move |_, _, cx| cx.open_url(&page));
-        let label = if here_is_local(cx) {
+        let label = if here_is_personal(cx) {
             "shell.local.leave"
         } else {
             "shell.account.signOut"
@@ -305,10 +311,13 @@ impl Settings {
             Part::Personal => body.child(self.profile.clone()).child(self.look.clone()),
             Part::Region => body.child(self.region.clone()),
             Part::Notices => body.child(self.told.clone()),
-            Part::Computer => body
-                .child(self.signed_in(cx))
-                .child(self.local.clone())
-                .child(self.computer.clone()),
+            Part::Computer => match &self.computer {
+                Some((computer, local)) => body
+                    .child(self.signed_in(cx))
+                    .child(local.clone())
+                    .child(computer.clone()),
+                None => body,
+            },
         };
         div()
             .id(self.open.id)

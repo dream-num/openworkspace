@@ -51,10 +51,5 @@
     "stay": "Lanjutkan demo",
     "connect": "Hubungkan ruang kerja"
   },
-  "followUps": [
-    "Tinjau pertanyaan",
-    "Tindak lanjut pers",
-    "Evaluasi peluncuran",
-    "Masukan pelanggan"
-  ]
+  "followUps": ["Tinjau pertanyaan", "Tindak lanjut pers", "Evaluasi peluncuran", "Masukan pelanggan"]
 }

@@ -22,12 +22,12 @@ The project is self-hosted, so no address can be built in, and the package has t
    - on Windows, the installer's own file name, which the workspace's server gives it: `Open-Workspace-work.example.com-setup.exe`. The bytes stay those the project signed. Where the package comes from the project's own release, as a redirect, the name says nothing.
    - On macOS and Linux nothing of a download reaches the installed client. There the page's own link, "Open and sign in", does it after installing.
 3. **The client remembers several workspaces and has one open.** Each has a session of its own in the system's keychain. Going to another ends no session, and signing out ends one. Notices, calls and the sync folder belong to the workspace that is open.
-4. **A person can have a workspace on their own computer, for themselves.** The project publishes, beside each release, one archive for each system with the server, the page and Node.js. The client fetches it when the person asks to, checks it by the rules of an update ([decision 0139](0139-native-desktop-client.md), item 9), starts it, and ends it when it ends itself or another workspace is opened.
+4. **A person can explore offline or install a workspace on their computer.** The project publishes, beside each release, one archive for each system with the server, the page and Node.js. The client fetches it when the person asks to, checks it by the rules of an update ([decision 0139](0139-native-desktop-client.md), item 9), starts it, and ends it when the client quits.
    - It listens on `127.0.0.1` alone, on a port of its own, and answers only what is addressed to it by this computer's names, so that no page of the internet reaches it through a name that points here.
-   - It has no accounts. Whoever uses this computer under this login opens it, as with the files of a folder.
-   - It begins with the sample company that [first use](../requirements-first-run.md) offers, which its settings take away again.
+   - Quick demo uses the native apps with a disposable in-memory workspace. It needs no server, credentials or saved session.
+   - A fresh installation uses accounts and the [first-use wizard](../requirements-first-run.md), including the industry examples. Setup leads to the usual desktop consent. Earlier personal workspaces keep their mode and data.
    - Its content lies apart from what the client keeps, and apart from a workspace somebody runs with `npx`. Removing the client asks about it, and keeps it unless the person says otherwise.
-   - It is managed in the client's settings, under This computer, and nowhere else. No administrator of another workspace sees that it is there.
+   - The client manages the program under This computer. Admin manages the organization. No administrator of another workspace sees that it is there.
 
 ### Alternatives
 

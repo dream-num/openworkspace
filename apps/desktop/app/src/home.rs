@@ -471,6 +471,13 @@ impl Home {
         } else if let Some(known) = known {
             workspaces::left(&self.store, &known.address);
             self.store.sign_out_of(&known.address.to_string());
+            if known.account.is_some() {
+                let vault = self.services.vault.clone();
+                cx.background_spawn(async move {
+                    let _ = vault.forget(&known.address);
+                })
+                .detach();
+            }
         }
         Here::of(cx).update(cx, |here, cx| here.remove(data, cx));
         cx.notify();

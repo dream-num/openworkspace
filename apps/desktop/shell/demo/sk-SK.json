@@ -51,10 +51,5 @@
     "stay": "Pokračovať v ukážke",
     "connect": "Pripojiť sa"
   },
-  "followUps": [
-    "Prejsť otázky",
-    "Kontakt s médiami",
-    "Vyhodnotenie akcie",
-    "Spätná väzba"
-  ]
+  "followUps": ["Prejsť otázky", "Kontakt s médiami", "Vyhodnotenie akcie", "Spätná väzba"]
 }

@@ -51,10 +51,5 @@
     "stay": "Continuar explorando",
     "connect": "Conectar espaço"
   },
-  "followUps": [
-    "Revisar perguntas",
-    "Imprensa",
-    "Retrospectiva",
-    "Opiniões dos clientes"
-  ]
+  "followUps": ["Revisar perguntas", "Imprensa", "Retrospectiva", "Opiniões dos clientes"]
 }

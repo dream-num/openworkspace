@@ -130,6 +130,9 @@ pub struct Here {
     /// Whether the sample company was asked for and is not in it yet.
     #[serde(default)]
     sample: bool,
+    /// Only archives installed by a client that understands the account handoff support --accounts.
+    #[serde(default)]
+    accounts: bool,
 }
 
 /// What it takes of the disk, in bytes.
@@ -319,6 +322,7 @@ impl Local {
             version: offer.version.clone(),
             port,
             sample,
+            accounts: !sample,
         })?;
         Ok(())
     }
@@ -334,7 +338,7 @@ impl Local {
         let mut here = self.here().ok_or(Failed::Missing)?;
         fs::create_dir_all(self.data())?;
         for port in ports(here.port) {
-            match self.start_at(port, here.sample, language, zone, &mut said) {
+            match self.start_at(port, &here, language, zone, &mut said) {
                 Err(Failed::Computer(error)) if error.kind() == io::ErrorKind::AddrInUse => {}
                 Ok(running) => {
                     if here.port != Some(port) || here.sample {
@@ -352,7 +356,7 @@ impl Local {
     fn start_at(
         &self,
         port: u16,
-        sample: bool,
+        here: &Here,
         language: &str,
         zone: &str,
         said: &mut impl FnMut(Step) -> bool,
@@ -365,7 +369,8 @@ impl Local {
             .arg(self.data())
             .args(["--port", &port.to_string()])
             .args(["--language", language, "--time-zone", zone])
-            .args(sample.then_some("--sample"))
+            .args(here.sample.then_some("--sample"))
+            .args(here.accounts.then_some("--accounts"))
             .current_dir(self.program())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -387,6 +392,7 @@ impl Local {
         let mut running = Running {
             child,
             address: None,
+            access: Access::Personal,
         };
         for line in says.lines() {
             let line = line?;
@@ -401,7 +407,12 @@ impl Local {
                     let address = Address::parse(&ready.address)
                         .ok()
                         .filter(Address::is_this_computer);
-                    running.address = Some(address.ok_or(Failed::Altered)?);
+                    let address = address.ok_or(Failed::Altered)?;
+                    if address.to_string() != format!("http://127.0.0.1:{port}") {
+                        return Err(Failed::Altered);
+                    }
+                    running.access = ready.access()?;
+                    running.address = Some(address);
                     return Ok(running);
                 }
                 Sign {
@@ -445,6 +456,46 @@ struct Sign {
 #[derive(Deserialize)]
 struct Ready {
     address: String,
+    #[serde(default)]
+    accounts: bool,
+    setup: Option<String>,
+}
+
+impl Ready {
+    fn access(self) -> Result<Access, Failed> {
+        match (self.accounts, self.setup) {
+            (false, None) => Ok(Access::Personal),
+            (true, None) => Ok(Access::SignIn),
+            (true, Some(token))
+                if (20..=100).contains(&token.len())
+                    && token
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_')) =>
+            {
+                Ok(Access::Setup(token))
+            }
+            _ => Err(Failed::Altered),
+        }
+    }
+}
+
+/// Private startup information. The setup link must never reach a log or a saved workspace.
+#[derive(Clone, Default)]
+pub enum Access {
+    #[default]
+    Personal,
+    SignIn,
+    Setup(String),
+}
+
+impl std::fmt::Debug for Access {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Personal => "Personal",
+            Self::SignIn => "SignIn",
+            Self::Setup(_) => "Setup",
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -459,6 +510,7 @@ pub enum Step {
 pub struct Running {
     child: Child,
     address: Option<Address>,
+    pub access: Access,
 }
 
 impl Running {

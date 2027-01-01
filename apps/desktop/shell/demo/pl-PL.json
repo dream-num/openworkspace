@@ -51,10 +51,5 @@
     "stay": "Kontynuuj demo",
     "connect": "Połącz się"
   },
-  "followUps": [
-    "Przegląd pytań",
-    "Kontakt z prasą",
-    "Podsumowanie premiery",
-    "Opinie klientów"
-  ]
+  "followUps": ["Przegląd pytań", "Kontakt z prasą", "Podsumowanie premiery", "Opinie klientów"]
 }

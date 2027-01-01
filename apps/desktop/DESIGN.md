@@ -96,14 +96,14 @@ To capture the first window and the native apps on Windows, set `OWS_PICTURES` t
 
 ## A workspace on this computer
 
-For whoever has no workspace yet, or wants one for themselves. The project publishes it beside each release as one archive for each system, with a description, `local.json`, signed as the client's own ([contract](../../platform/core/src/desktop.ts), [how it is made and started](../server/DESIGN.md)). `computer/src/local.rs` does the work, `shell/src/local.rs` holds its state for the first window and the settings, and nothing of it is on the page or in Admin.
+For whoever has no workspace yet, or wants one for themselves. The project publishes it beside each release as one archive for each system, with a description, `local.json`, signed as the client's own ([contract](../../platform/core/src/desktop.ts), [how it is made and started](../server/DESIGN.md)). `computer/src/local.rs` does the work, `shell/src/local.rs` holds its state for the first window and the settings, and the normal setup and administration pages own accounts and sample teams.
 
 1. **Offering.** The client asks for the description of its own version, and says what is fetched and what it takes on the disk. A build without a key offers nothing, and the line is not there.
-2. **Fetching.** The archive goes on where it broke off. Its size and hash have to be those of the description, and there has to be room for it. One bar covers fetching, unpacking, starting and the sample company, with the time that is left once it can be told. The person can go on with something else: the system tells them when it is ready.
-3. **Starting.** The client starts it with a folder, a port from 3480 on, the language and the time zone, and holds its standard input: when that closes, for whatever reason, the workspace ends. It is started when it is opened, and ended when another workspace is opened or the client ends. Once it is closed nothing answers at its address, so the first window offers to open it again and never to sign in there. Setting up the computer (`computerOffered`) waits for the first workspace the person signs in to.
+2. **Fetching.** The archive goes on where it broke off. Its size and hash have to be those of the description, and there has to be room for it. One bar covers fetching, unpacking and starting, with the time that is left once it can be told. The person can go on with something else: the system tells them when it is ready.
+3. **Starting.** The client starts it with a folder, a port from 3480 on, the language and the time zone, and holds its standard input: when that closes, for whatever reason, the workspace ends. New workspaces use accounts. The first administrator opens the ordinary setup wizard with a one-use token in the fragment. Its public desktop request survives the administrator reload. After the last step the person can continue to the usual consent screen and return through the loopback listener. Existing sessions are checked only after the child announces its address.
 4. **Its place** is `Open Workspace Local` beside the client's own folder: `program`, which a newer one replaces, and `data`, which is the person's. Deleting it asks whether `data` goes too, and keeps it unless the person says so. The Windows uninstaller asks the same.
 
-It has no accounts, answers this computer alone and only by this computer's own names.
+An accounts server remains available on loopback when switching workspaces. The app closes it on exit. Older personal workspaces keep their no-account mode and close on switch. The [guide](../../docs/guides/desktop.md#let-other-computers-connect) covers moving to a service.
 
 ## Session
 

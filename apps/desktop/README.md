@@ -6,7 +6,7 @@ On a new computer, pick a language and choose **Quick demo** to explore a sample
 
 Try joining a call, sending mail, asking your own question, uploading a file or opening a preview in the browser. The client explains what needs a connection. **Keep exploring** leaves your work in place, including the question or draft. **Connect workspace** ends the demo, discards its changes and returns to the address field. Nothing is sent or queued for later.
 
-To save work on this computer, choose **Create a local workspace** in a client that offers the signed server download. To join a team, enter its workspace address. **Need the address?** offers a message to copy and send to the administrator.
+To save work on this computer, choose [**Create a workspace**](../../docs/guides/desktop.md#a-workspace-on-your-own-computer) in a client that offers the signed server download. Complete setup in the browser and confirm the connection to return to the app. To join a team, enter its workspace address. **Need the address?** offers a message to copy and send to the administrator.
 
 On macOS, open **Workspace** in the system menu bar for About, Check for updates, Settings, Workspaces, Services, the commands to hide or show apps, and Quit.
 

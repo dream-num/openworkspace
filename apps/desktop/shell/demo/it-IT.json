@@ -51,10 +51,5 @@
     "stay": "Continua la demo",
     "connect": "Collega area di lavoro"
   },
-  "followUps": [
-    "Rivedere le domande",
-    "Rassegna stampa",
-    "Retrospettiva",
-    "Pareri dei clienti"
-  ]
+  "followUps": ["Rivedere le domande", "Rassegna stampa", "Retrospettiva", "Pareri dei clienti"]
 }
