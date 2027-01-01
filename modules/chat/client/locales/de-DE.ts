@@ -490,6 +490,9 @@ export default {
   "chat.insertTable": "Tabelle einfügen",
   "chat.resizeTable": "Tabellengröße ändern",
   "chat.tableRows": "Zeilen (einschließlich Kopfzeile)",
+  "chat.expandTable": "Tabelle vergrößern",
+  "chat.tablePreview": "Tabellenvorschau",
+  "chat.resizeColumn": "Spaltenbreite ändern",
   "chat.tableColumns": "Spalten",
   "chat.tableSizeError":
     "Verwende positive ganze Zahlen, halte die Nachrichtenlänge ein und behalte alle ausgefüllten Zellen bei.",

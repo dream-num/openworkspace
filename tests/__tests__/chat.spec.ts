@@ -3238,6 +3238,50 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
   await expect(post.locator("p")).toHaveText("Outside code");
 });
 
+test("CHAT-010: resize a draft column and expand a wide table in both accounts", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Wide table ${Date.now()}`,
+    people: [ids.grace],
+  });
+  await openConversation(ada, room.id);
+  const box = ada.getByRole("textbox", { name: "Message", exact: true });
+  const columns = Array.from({ length: 14 }, (_, i) => `Release stage ${i + 1}`);
+  await box.fill(`| ${columns.join(" | ")} |\n|${" --- |".repeat(14)}\n|${" Ready |".repeat(13)} **Complete** |`);
+  const formatting = ada.getByRole("button", { name: "Formatting options" });
+  await formatting.click();
+  const headers = box.locator("th");
+  await expect(headers).toHaveCount(14);
+  const widths = () => headers.evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().width));
+  const before = await widths();
+  const edge = await box.getByRole("separator").first().boundingBox();
+  if (!edge) throw Error("Missing column divider");
+  await ada.mouse.move(edge.x + edge.width / 2, edge.y + edge.height / 2);
+  await ada.mouse.down();
+  await ada.mouse.move(edge.x + edge.width / 2 + 80, edge.y + edge.height / 2, { steps: 6 });
+  await ada.mouse.up();
+  const after = await widths();
+  expect(after[0] - before[0]).toBeCloseTo(80, 0);
+  expect(after[1]).toBeCloseTo(before[1], 0);
+  await ada.keyboard.press("ControlOrMeta+Enter");
+  await openConversation(grace, room.id);
+  for (const page of [ada, grace]) {
+    const post = message(timeline(page), "Release stage 14");
+    const expand = post.getByRole("button", { name: "Expand table" });
+    await expand.click();
+    const preview = page.getByRole("dialog", { name: "Table preview" });
+    await expect(preview.locator("th")).toHaveText(columns);
+    await expect(preview.locator("td").last().locator("strong")).toHaveText("Complete");
+    await page.keyboard.press("Escape");
+    await expect(preview).toHaveCount(0);
+    await expect(expand).toBeFocused();
+    await expect(post.locator("th")).toHaveCount(14);
+  }
+  await formatting.click();
+  await expect(box).toHaveValue("");
+});
+
 test("CHAT-010: insert a sized table, edit cells and send only the chosen draft", async () => {
   const [, ada, grace] = accounts;
   const room = await call<Conversation>(ada, "chat.conversation.create", {

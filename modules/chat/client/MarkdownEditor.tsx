@@ -1,10 +1,19 @@
 import { Fragment } from "react";
+import { DraftTable } from "./DraftTable";
 import { bounds, literal } from "./markdown-edit";
 import type { MarkdownNode } from "./markdown-edit";
 
 // Editable leaves refer to the draft, not to offsets in the rendered DOM.
 // Links are inert and HTML remains text, just as in the message reader.
-export function MarkdownEditor({ root, text }: { root: MarkdownNode; text: string }) {
+export function MarkdownEditor({
+  root,
+  text,
+  editing = false,
+}: {
+  root: MarkdownNode;
+  text: string;
+  editing?: boolean;
+}) {
   function render(node: MarkdownNode, index: number): React.ReactNode {
     const { start, end } = bounds(node);
     function leaf() {
@@ -28,15 +37,13 @@ export function MarkdownEditor({ root, text }: { root: MarkdownNode; text: strin
     }
     if (node.type === "table") {
       const [header, ...rows] = node.children;
+      const body = rows.map((row, at) => <Fragment key={bounds(row).start}>{render(row, at + 1)}</Fragment>);
+      if (editing) return <DraftTable headers={header.children.map(render)}>{body}</DraftTable>;
       return (
         <div className="ch-table">
           <table>
             <thead>{render(header, 0)}</thead>
-            <tbody>
-              {rows.map((row, at) => (
-                <Fragment key={bounds(row).start}>{render(row, at + 1)}</Fragment>
-              ))}
-            </tbody>
+            <tbody>{body}</tbody>
           </table>
         </div>
       );

@@ -1,6 +1,9 @@
 //! Draws the text of a message: paragraphs, lists, quotes and code. It can be selected across messages, and what it
 //! links to can be clicked.
 
+mod preview;
+pub use preview::with_preview;
+
 use crate::{
     moving::{Moving, WIDE, When},
     stickers::{self, Drawn},

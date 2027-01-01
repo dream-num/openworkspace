@@ -476,6 +476,9 @@ export default {
   "chat.insertTable": "درج جدول",
   "chat.resizeTable": "تغییر اندازهٔ جدول",
   "chat.tableRows": "ردیف‌ها (با احتساب عنوان)",
+  "chat.expandTable": "بزرگ کردن جدول",
+  "chat.tablePreview": "پیش‌نمایش جدول",
+  "chat.resizeColumn": "تغییر عرض ستون",
   "chat.tableColumns": "ستون‌ها",
   "chat.tableSizeError":
     "از اعداد صحیح مثبت استفاده کنید، محدودیت طول پیام را رعایت کنید و همهٔ خانه‌های پر را نگه دارید.",

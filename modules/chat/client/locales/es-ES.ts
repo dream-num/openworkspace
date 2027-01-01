@@ -488,6 +488,9 @@ export default {
   "chat.insertTable": "Insertar tabla",
   "chat.resizeTable": "Cambiar tamaño de la tabla",
   "chat.tableRows": "Filas (incluido el encabezado)",
+  "chat.expandTable": "Ampliar tabla",
+  "chat.tablePreview": "Vista previa de la tabla",
+  "chat.resizeColumn": "Cambiar el ancho de la columna",
   "chat.tableColumns": "Columnas",
   "chat.tableSizeError":
     "Usa enteros positivos, respeta el límite del mensaje y conserva todas las celdas con contenido.",

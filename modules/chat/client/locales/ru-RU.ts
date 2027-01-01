@@ -485,6 +485,9 @@ export default {
   "chat.insertTable": "Вставить таблицу",
   "chat.resizeTable": "Изменить размер таблицы",
   "chat.tableRows": "Строки (включая заголовок)",
+  "chat.expandTable": "Увеличить таблицу",
+  "chat.tablePreview": "Предпросмотр таблицы",
+  "chat.resizeColumn": "Изменить ширину столбца",
   "chat.tableColumns": "Столбцы",
   "chat.tableSizeError":
     "Используйте целые положительные числа, соблюдайте ограничение длины сообщения и сохраните все заполненные ячейки.",

@@ -478,6 +478,9 @@ export default {
   "chat.insertTable": "Sisipkan tabel",
   "chat.resizeTable": "Ubah ukuran tabel",
   "chat.tableRows": "Baris (termasuk header)",
+  "chat.expandTable": "Perbesar tabel",
+  "chat.tablePreview": "Pratinjau tabel",
+  "chat.resizeColumn": "Ubah lebar kolom",
   "chat.tableColumns": "Kolom",
   "chat.tableSizeError":
     "Gunakan bilangan bulat positif, patuhi batas panjang pesan, dan pertahankan semua sel yang terisi.",

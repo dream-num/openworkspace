@@ -490,6 +490,9 @@ export default {
   "chat.insertTable": "Wstaw tabelę",
   "chat.resizeTable": "Zmień rozmiar tabeli",
   "chat.tableRows": "Wiersze (z nagłówkiem)",
+  "chat.expandTable": "Powiększ tabelę",
+  "chat.tablePreview": "Podgląd tabeli",
+  "chat.resizeColumn": "Zmień szerokość kolumny",
   "chat.tableColumns": "Kolumny",
   "chat.tableSizeError":
     "Użyj dodatnich liczb całkowitych, nie przekraczaj limitu wiadomości i zachowaj wszystkie wypełnione komórki.",

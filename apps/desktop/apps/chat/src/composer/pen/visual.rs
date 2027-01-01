@@ -7,15 +7,44 @@ use crate::{
     text::{LIMIT, units},
 };
 use gpui::{
-    AnyElement, Context, InteractiveElement, IntoElement, ParentElement,
-    StatefulInteractiveElement, Styled, StyledText, Window, div, prelude::FluentBuilder, px,
+    AnyElement, Bounds, Context, DragMoveEvent, InteractiveElement, IntoElement, ParentElement,
+    Pixels, StatefulInteractiveElement, Styled, StyledText, Window, div, prelude::FluentBuilder,
+    px,
 };
 use markdown::mdast::Node;
 use ows_ui::{
-    Named, Paints,
+    Named, Paints, Sides, Words,
+    edge::{Limits, Moved, Side, edge},
     parts::{column, row},
+    sides,
 };
-use std::ops::Range;
+use std::{ops::Range, rc::Rc};
+
+#[derive(Clone)]
+struct ColumnGrip {
+    table: usize,
+    column: usize,
+    count: usize,
+    bounds: Rc<std::cell::Cell<Bounds<Pixels>>>,
+}
+
+impl ColumnGrip {
+    fn limits() -> Limits {
+        Limits::new(64., px(960.))
+    }
+
+    fn resize(&self, composer: &mut Composer, moved: Moved) {
+        let Moved::To(width) = moved else {
+            composer.pen.widths.remove(&self.table);
+            return;
+        };
+        let widths = composer.pen.widths.entry(self.table).or_default();
+        if widths.len() != self.count {
+            *widths = vec![self.bounds.get().size.width; self.count];
+        }
+        widths[self.column] = Self::limits().hold(width);
+    }
+}
 
 #[derive(Default)]
 pub(super) struct Visual {
@@ -598,10 +627,24 @@ impl Composer {
             .id("visual-draft")
             .w_full()
             .max_h(px(244.))
+            .on_drag_move(
+                cx.listener(|this, drag: &DragMoveEvent<ColumnGrip>, window, cx| {
+                    let grip = drag.drag(cx);
+                    let width = sides::after_start(drag.event.position.x, grip.bounds.get());
+                    grip.resize(this, Moved::To(width));
+                    // The divider can take focus on pointer down. Keep typing
+                    // and the send shortcut with the active field after a drag.
+                    if !this.writes(window, cx) {
+                        this.field.update(cx, |field, cx| field.focus(window, cx));
+                    }
+                    cx.notify();
+                }),
+            )
             .overflow_scroll();
         let paint = cx.paint();
         let table_row = || row().w_full().items_stretch().flex_none();
         let mut line = table_row();
+        let mut tables = 0;
         for (index, piece) in visual.pieces.iter().enumerate() {
             let selected = visual.active == index;
             let mut part = div()
@@ -611,8 +654,17 @@ impl Composer {
                 .min_h(px(28.))
                 .line_height(px(24.));
             if let Some(cell) = &piece.cell {
+                if cell.row == 0 && cell.column == 0 {
+                    tables += 1;
+                }
+                let widths = self
+                    .pen
+                    .widths
+                    .get(&tables)
+                    .filter(|w| w.len() == cell.width);
                 part = part
                     .w(gpui::relative(1. / cell.width as f32))
+                    .when_some(widths, |part, widths| part.w(widths[cell.column]))
                     .flex_none()
                     .min_h(px(36.))
                     .border_1()
@@ -639,7 +691,7 @@ impl Composer {
             if piece.code {
                 part = part.bg(paint.surface_container).rounded(px(6.));
             }
-            let part = if selected {
+            let mut part = if selected {
                 part.child(active.take().unwrap())
             } else {
                 let runs = piece
@@ -657,10 +709,70 @@ impl Composer {
                     )
             };
             if let Some(cell) = &piece.cell {
+                let widths = self
+                    .pen
+                    .widths
+                    .get(&tables)
+                    .filter(|w| w.len() == cell.width);
+                if cell.row == 0 {
+                    let bounds = Rc::new(std::cell::Cell::default());
+                    let measured = bounds.clone();
+                    let grip = ColumnGrip {
+                        table: tables,
+                        column: cell.column,
+                        count: cell.width,
+                        bounds,
+                    };
+                    let wide = widths.map_or(px(84.), |w| w[cell.column]);
+                    let keyboard = grip.clone();
+                    let automatic = widths.is_none();
+                    let composer = cx.entity();
+                    let edge = edge(
+                        "draft-column",
+                        cx.text("chat.resizeColumn"),
+                        (wide, ColumnGrip::limits(), Side::Before),
+                        paint.primary,
+                        grip,
+                        move |moved, _, cx| {
+                            composer.update(cx, |this, cx| {
+                                // Layout resolves percentage columns after the edge is built.
+                                // Apply the first arrow step to the measured width.
+                                let limits = ColumnGrip::limits();
+                                let moved = match moved {
+                                    Moved::To(w)
+                                        if automatic && w > limits.least && w < limits.most =>
+                                    {
+                                        Moved::To(keyboard.bounds.get().size.width + (w - wide))
+                                    }
+                                    other => other,
+                                };
+                                keyboard.resize(this, moved);
+                                cx.notify();
+                            });
+                        },
+                        cx,
+                    );
+                    part = part
+                        .child(
+                            gpui::canvas(move |area, _, _| measured.set(area), |_, _, _, _| {})
+                                .absolute()
+                                .inset_0(),
+                        )
+                        .child(
+                            edge.ends_at(px(0.))
+                                .items_center()
+                                .child(div().absolute().w(px(2.)).h(px(18.)).bg(paint.outline))
+                                .named(format!("resize column {}", cell.column)),
+                        );
+                }
                 line = line.child(part.named(format!("cell {} {}", cell.row, cell.column)));
                 if cell.column + 1 == cell.width {
                     let finished = std::mem::replace(&mut line, table_row());
-                    body = body.child(finished.min_w(px(84. * cell.width as f32)));
+                    body = body.child(if let Some(widths) = widths {
+                        finished.w(widths.iter().copied().sum::<Pixels>())
+                    } else {
+                        finished.min_w(px(84. * cell.width as f32))
+                    });
                 }
             } else {
                 body = body.child(part.flex_none().my(px(2.)).named(format!("block {index}")));
