@@ -1,15 +1,41 @@
 import { Fragment, useState } from "react";
 import { DraftTable } from "./DraftTable";
 import { bounds, literal } from "./markdown-edit";
-import type { MarkdownNode } from "./markdown-edit";
+import type { MarkdownNode, Root, visualDraft } from "./markdown-edit";
 
 // Editable leaves refer to the draft, not to offsets in the rendered DOM.
 // Links are inert and HTML remains text, just as in the message reader.
-export function MarkdownEditor({ root, text, revision }: { root: MarkdownNode; text: string; revision?: number }) {
+export function MarkdownEditor({
+  root,
+  text,
+  revision,
+  tableOrder,
+}: {
+  root: Root;
+  text: string;
+  revision?: number;
+  tableOrder?: ReturnType<typeof visualDraft>["tableOrder"];
+}) {
   // Rebuild the editable DOM after IME composition, keeping the layout of
   // each table even when edits change the source offsets before it.
-  const [grids, setGrids] = useState<Record<string, number[] | undefined>>({});
-  function render(node: MarkdownNode, index: number, path = ""): React.ReactNode {
+  const [grids, setGrids] = useState<Record<number, number[] | undefined>>({});
+  function beforeTable(start: number, next?: MarkdownNode) {
+    if (!tableOrder || next?.type !== "table") return;
+    // Keep blank lines omitted by the parser editable. Up already creates
+    // an empty first paragraph with a two-newline separator.
+    const end = bounds(next).start - (start === 0 ? 2 : 1);
+    if (end <= start) return;
+    const lines = text.slice(start, end);
+    if (!/^\n+$/.test(lines)) return;
+    return (
+      <span data-at={start} data-end={end}>
+        {lines}
+        <br />
+      </span>
+    );
+  }
+
+  function render(node: MarkdownNode, index: number): React.ReactNode {
     const { start, end } = bounds(node);
     function leaf() {
       const span = literal(text, node);
@@ -33,12 +59,13 @@ export function MarkdownEditor({ root, text, revision }: { root: MarkdownNode; t
     if (node.type === "table") {
       const [header, ...rows] = node.children;
       const body = rows.map((row, at) => <Fragment key={bounds(row).start}>{render(row, at + 1)}</Fragment>);
-      if (revision !== undefined) {
+      const table = tableOrder?.get(node);
+      if (table !== undefined) {
         return (
           <DraftTable
             headers={header.children.map((cell, at) => ({ start: bounds(cell).start, content: render(cell, at) }))}
-            chosen={grids[path]}
-            setChosen={(widths) => setGrids((current) => ({ ...current, [path]: widths }))}
+            chosen={grids[table]}
+            setChosen={(widths) => setGrids((current) => ({ ...current, [table]: widths }))}
           >
             {body}
           </DraftTable>
@@ -55,17 +82,19 @@ export function MarkdownEditor({ root, text, revision }: { root: MarkdownNode; t
     }
     const children =
       "children" in node && node.type !== "tableRow" && node.children.length
-        ? node.children.map((child, at) => (
-            <Fragment key={bounds(child).start}>{render(child, at, `${path}.${at}`)}</Fragment>
-          ))
+        ? node.children.map((child, at) => <Fragment key={bounds(child).start}>{render(child, at)}</Fragment>)
         : leaf();
     switch (node.type) {
       case "root":
         return (
           <div key={revision} className="ch-markdown">
             {text.startsWith("\n") && (
-              <div data-at={0} data-end={0}>
-                <br />
+              <div>
+                {beforeTable(0, node.children[0]) ?? (
+                  <span data-at={0} data-end={0}>
+                    <br />
+                  </span>
+                )}
               </div>
             )}
             {children}
@@ -81,7 +110,12 @@ export function MarkdownEditor({ root, text, revision }: { root: MarkdownNode; t
         return <Heading>{children}</Heading>;
       }
       case "paragraph":
-        return <div>{children}</div>;
+        return (
+          <div>
+            {children}
+            {root.children[index] === node && beforeTable(end, root.children[index + 1])}
+          </div>
+        );
       case "strong":
         return <strong>{children}</strong>;
       case "emphasis":
