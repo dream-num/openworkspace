@@ -2632,6 +2632,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "選擇空白檔案或上方的範本即可開始。",
   "workspace.serviceOff": "你的機構已停用 {app}",
   "workspace.serviceOffHint": "請聯絡機構管理員啟用。",
+  "workspace.serviceNotLoaded": "此伺服器未有提供{app}",
+  "workspace.serviceNotLoadedHint": "服務可用時，此頁面會自動更新。",
   "workspace.settings": "設定",
   "workspace.share.settings": "設定",
   "workspace.share": "分享",

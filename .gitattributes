@@ -3,3 +3,10 @@ protocols/mcp/skills/** text eol=lf
 
 # Linux executes this fixture directly when a Windows checkout is mounted into the covers service.
 tests/support/heic-reader.sh text eol=lf
+
+# Desktop parity checks compare generated artifacts byte for byte on every platform.
+apps/desktop/api/schema/*.json text eol=lf
+apps/desktop/api/reads.txt text eol=lf
+apps/desktop/command/src/shared.json text eol=lf
+apps/desktop/apps/chat/moving-emoji.json text eol=lf
+apps/desktop/ui/src/face/films.json text eol=lf

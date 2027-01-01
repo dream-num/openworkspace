@@ -1,3 +1,4 @@
+import type { Session } from "@open-workspace/core/api";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { PROJECT_CAPABILITIES, PROJECT_EVENTS } from "@open-workspace/core/projects";
 import type { ActiveGoalSummary, ProjectIdentitySnapshot } from "@open-workspace/core/projects";
@@ -41,6 +42,11 @@ let initializedSessionWatch = false;
 const listeners = new Set<() => void>();
 const targets = new Map<string, { type: string; id: string; readers: number }>();
 
+// A service change can end access without changing the signed-in person or organization.
+function projectScope(who: Session | null | undefined) {
+  return who?.servicesOff?.includes("projects") ? undefined : sessionScope(who);
+}
+
 function notify(): void {
   for (const listener of listeners) listener();
 }
@@ -49,7 +55,7 @@ function ensureSessionWatcher(): void {
   if (initializedSessionWatch) return;
   initializedSessionWatch = true;
   subscribeSession(() => {
-    const nextScope = sessionScope(currentSession());
+    const nextScope = projectScope(currentSession());
     if (nextScope !== activeScope) {
       resetForScope(nextScope);
       if (nextScope) void refreshProjectIdentity();
@@ -88,7 +94,7 @@ function ensureLiveSubscription(scope: string): void {
 export async function refreshProjectIdentity(): Promise<ProjectIdentitySnapshot | undefined> {
   ensureSessionWatcher();
   const who = currentSession();
-  const scope = sessionScope(who);
+  const scope = projectScope(who);
   if (!who?.principal?.workspace || !scope) {
     if (activeScope !== undefined || state.snapshot !== undefined) {
       resetForScope(undefined);
@@ -112,14 +118,14 @@ export async function refreshProjectIdentity(): Promise<ProjectIdentitySnapshot 
     bindingTargets.length <= 100 ? { bindingTargets } : {},
   )
     .then((snapshot) => {
-      if (activeScope !== expectedScope) return undefined;
+      if (activeScope !== expectedScope || inflight !== run) return undefined;
       state = { loaded: true, snapshot };
       ensureLiveSubscription(expectedScope);
       notify();
       return snapshot;
     })
     .catch(() => {
-      if (activeScope !== expectedScope) return undefined;
+      if (activeScope !== expectedScope || inflight !== run) return undefined;
       state = { ...state, loaded: true };
       notify();
       return undefined;
@@ -135,7 +141,7 @@ export async function refreshProjectIdentity(): Promise<ProjectIdentitySnapshot 
 export function getProjectIdentityState(): ProjectIdentityState {
   ensureSessionWatcher();
   const who = currentSession();
-  const scope = sessionScope(who);
+  const scope = projectScope(who);
   if (scope && scope !== activeScope) {
     resetForScope(scope);
     void refreshProjectIdentity();
@@ -184,7 +190,7 @@ export function mayAddToProject(): boolean {
 export function useProjectIdentity(resource?: { type: string; id: string }) {
   const session = useSession();
   const current = useSyncExternalStore(subscribeProjectIdentity, getProjectIdentityState, getProjectIdentityState);
-  const scope = sessionScope(session);
+  const scope = projectScope(session);
 
   useEffect(() => {
     if (scope && !current.loaded) {

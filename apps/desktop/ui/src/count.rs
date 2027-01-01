@@ -36,16 +36,30 @@ pub struct Counts {
 
 impl Counts {
     pub fn new(cx: &mut Context<Self>) -> Self {
-        let all = COUNTS.lock().unwrap_or_else(PoisonError::into_inner);
-        let all = all.iter().filter(|one| Workspace::of(cx).has(one.app));
-        let all: Vec<_> = all.copied().collect();
         let mut this = Self {
             known: BTreeMap::new(),
             follows: BTreeMap::new(),
         };
+        this.services(|_| false, cx);
+        this
+    }
+
+    /// Stop following unavailable services and start counting newly available apps without reopening a page.
+    pub fn services(&mut self, open: impl Fn(&str) -> bool, cx: &mut Context<Self>) {
+        let workspace = Workspace::of(cx);
+        self.known.retain(|id, _| workspace.has(id));
+        self.follows.retain(|id, _| workspace.has(id));
+        let all = COUNTS.lock().unwrap_or_else(PoisonError::into_inner);
+        let all: Vec<_> = all
+            .iter()
+            .filter(|one| {
+                workspace.has(one.app) && !open(one.app) && !self.follows.contains_key(one.app)
+            })
+            .copied()
+            .collect();
         for &one in &all {
             let again = move |this: &mut Self, cx: &mut Context<Self>| this.ask(one, cx);
-            this.follows.insert(one.app, cx.follow(one.changes, again));
+            self.follows.insert(one.app, cx.follow(one.changes, again));
         }
         // Opening the start page in the same update hands its count to the page. Asking here
         // as well would fetch every mailbox and its folder list twice on the way into Mail.
@@ -59,13 +73,14 @@ impl Counts {
                 }
             });
         });
-        this
     }
     fn ask(&mut self, one: Count, cx: &mut Context<Self>) {
         cx.work(
             move |api| (one.ask)(&api),
             move |this, count, _| {
-                if let Ok(count) = count {
+                if let Ok(count) = count
+                    && this.follows.contains_key(one.app)
+                {
                     this.known.insert(one.app, count);
                 }
             },

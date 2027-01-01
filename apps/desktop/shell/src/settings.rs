@@ -158,6 +158,24 @@ impl Settings {
         });
     }
 
+    pub fn services(&mut self, entries: Rc<Vec<Entry>>, cx: &mut Context<Self>) {
+        self.region
+            .update(cx, |region, cx| region.services(&entries, cx));
+        self.entries = entries;
+        let parts = SettingsPart::all(cx);
+        self.views
+            .retain(|id, _| parts.iter().any(|part| part.id == *id));
+        if !self
+            .groups(cx)
+            .iter()
+            .any(|(_, places)| places.iter().any(|place| place.id == self.open.id))
+        {
+            self.page = None;
+            self.open = list::FIRST;
+        }
+        cx.notify();
+    }
+
     /// The groups of the list, for this person.
     fn groups(&self, cx: &App) -> Vec<(&'static str, Vec<Place>)> {
         let whom = Whom::of(Workspace::of(cx), self.models);

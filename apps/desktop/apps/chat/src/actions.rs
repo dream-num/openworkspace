@@ -247,7 +247,7 @@ impl Timeline {
         if self.room.kind() != "self" {
             keep.push(offer(Act::Pin, "act pin", "keep", "chat.pin.action"));
         }
-        if status.has_mailbox == Some(true) {
+        if status.has_mailbox == Some(true) && Workspace::of(cx).has("mail") {
             keep.push(offer(
                 Act::Inbox,
                 "act inbox",
@@ -255,7 +255,7 @@ impl Timeline {
                 "chat.forwardToInbox",
             ));
         }
-        if status.has_tasks == Some(true) && !task {
+        if status.has_tasks == Some(true) && !task && Workspace::of(cx).has("todos") {
             keep.push(offer(
                 Act::Task,
                 "act task",

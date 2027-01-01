@@ -1,6 +1,6 @@
 import type { ManagedBooking } from "@open-workspace/calendar-contracts/booking";
-import { useFeatureSuite, useSession } from "@open-workspace/client-core/account";
-import { appById } from "@open-workspace/client-core/apps";
+import { currentSession, useFeatureSuite, useSession } from "@open-workspace/client-core/account";
+import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import type { AppPageProps, ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
@@ -221,13 +221,16 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const t = useT();
   const headerAction = useSidebarHeaderAction();
   const locale = useFormatLocale();
-  const who = useSession();
+  // The session hook subscribes after paint. Use the confirmed policy before starting either service's reads.
+  const who = useSession() ?? currentSession();
   const me = who?.principal?.user.id ?? "";
   const preferences = useLocalizationPreferences();
   const zone = preferences?.context.timeZone ?? deviceTimeZone();
   const firstDay = (preferences?.context.firstDayOfWeek ?? 7) as WeekDay;
   const today = time.today(zone);
-  const tasks = tasksPlace(route);
+  const tasksApp = appById("tasks");
+  const tasksEnabled = !!who && !!tasksApp && !turnedOff(tasksApp, who.servicesOff);
+  const tasks = tasksEnabled ? tasksPlace(route) : undefined;
   // Task URLs carry no date. Keep the calendar window and its loaded events while the board is open.
   const [lastCalendar, setLastCalendar] = useState<Place>({ view: "week", date: today });
   const place = localPlace ?? (tasks ? lastCalendar : placeOf(route, today));
@@ -579,7 +582,8 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const [mini, setMini] = useState(place.date);
   const [todos, setTodos] = useState<Todo[]>([]);
   const [todoLists, setTodoLists] = useState<TodoList[]>([]);
-  const [todosOff, setTodosOff] = useState<string>();
+  const [todosProblem, setTodosProblem] = useState<string>();
+  const todosOff = tasksEnabled ? todosProblem : t("calendar.tasks.off");
   const [locationsEnabled, setLocationsEnabled] = useState(false);
   const [myLocations, setMyLocations] = useState<Map<string, ResolvedWorkLocation>>(() => new Map());
   const [miniDate, setMiniDate] = useState(place.date);
@@ -677,8 +681,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   }, [embedded, tasks, finding, dialog, go, place, today]);
 
   const isTasksApp = app.id === "tasks";
-  const calendarOff = Boolean(who?.servicesOff?.includes("calendar"));
-  const tasksBase = isTasksApp ? "#/tasks" : "#/calendar/tasks";
+  const calendarApp = appById("calendar");
+  const calendarOff = !who || !calendarApp || turnedOff(calendarApp, who.servicesOff);
+  const tasksBase = isTasksApp && !route.startsWith("/calendar/") ? "#/tasks" : "#/calendar/tasks";
   const loadCalendars = useCallback(() => {
     if (isTasksApp || calendarOff) return;
     void calendarApi.calendars().then(
@@ -737,30 +742,48 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   }, [isTasksApp, calendarOff, from, to, zone, windowKey, request?.kind]);
   const showingTasks = tasks !== undefined;
   const loadTodos = useCallback(() => {
-    if (showingTasks || request) return;
+    // Invalidate an earlier answer even when the new view no longer asks for tasks.
     const asked = ++todosAsked.current;
+    if (!tasksEnabled || showingTasks || request) return;
     void todosApi.items({ from, to, timeZone: zone }).then(
       (found) => {
         if (asked !== todosAsked.current) return;
         setTodos(found);
-        setTodosOff(undefined);
+        setTodosProblem(undefined);
       },
-      (failure: { code?: string; message: string }) =>
-        setTodosOff(
+      (failure: { code?: string; message: string }) => {
+        if (asked !== todosAsked.current) return;
+        setTodosProblem(
           failure.code === "not_found" || failure.code === "not_enabled" ? t("calendar.tasks.off") : failure.message,
-        ),
+        );
+      },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [from, to, zone, showingTasks, request]);
+  }, [from, to, zone, tasksEnabled, showingTasks, request]);
 
   useEffect(loadCalendars, [loadCalendars]);
   useEffect(load, [load]);
   useEffect(loadLocations, [loadLocations]);
   useEffect(loadTodos, [loadTodos]);
+  if (!tasksEnabled) {
+    if (todos.length) setTodos([]);
+    if (todoLists.length) setTodoLists([]);
+    if (todosProblem !== undefined) setTodosProblem(undefined);
+    if (dialog?.kind === "todo") setDialog(undefined);
+  }
   useEffect(() => {
-    if (tasks || request) return;
-    void todosApi.lists().then(setTodoLists, () => setTodoLists([]));
-  }, [dialog?.kind, tasks !== undefined, request]);
+    if (!tasksEnabled || showingTasks || request) return;
+    let live = true;
+    void todosApi
+      .lists()
+      .catch(() => [])
+      .then((lists) => {
+        if (live) setTodoLists(lists);
+      });
+    return () => {
+      live = false;
+    };
+  }, [dialog?.kind, tasksEnabled, showingTasks, request]);
 
   const freeBusyCalendars = embedded
     ? []
@@ -843,19 +866,22 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       window.removeEventListener("focus", refresh);
     };
   }, [mirroredCalendars]);
-  useLiveEvents(["calendar.*", "projects.project.*", "authorization.access.changed"], (event) => {
-    if (isProjectContentChange(event)) return;
-    if (soon.current !== undefined) return;
-    soon.current = window.setTimeout(() => {
-      soon.current = undefined;
-      loadNow.current();
-      loadCalendars();
-      loadLocationsNow.current();
-    }, 150);
-  });
+  useLiveEvents(
+    isTasksApp || calendarOff ? [] : ["calendar.*", "projects.project.*", "authorization.access.changed"],
+    (event) => {
+      if (isProjectContentChange(event)) return;
+      if (soon.current !== undefined) return;
+      soon.current = window.setTimeout(() => {
+        soon.current = undefined;
+        loadNow.current();
+        loadCalendars();
+        loadLocationsNow.current();
+      }, 150);
+    },
+  );
   const todosSoon = useRef<number>(undefined);
   useLiveEvents(
-    ["todos.*", "projects.project.*", "authorization.access.changed"],
+    tasksEnabled && !showingTasks ? ["todos.*", "projects.project.*", "authorization.access.changed"] : [],
     (event) => {
       if (isProjectContentChange(event)) return;
       if (todosSoon.current !== undefined) return;
@@ -1040,13 +1066,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     fourDays: t("calendar.view.fourDays"),
   };
 
-  const switcher = (
-    <fieldset key="switch" className="cal-app-switch ow-group" aria-label={t("calendar.find.switch")}>
-      {calendarOff ? (
-        <button disabled aria-label={t("calendar.find.calendar")}>
-          <CalendarDays size={20} />
-        </button>
-      ) : (
+  const switcher =
+    !tasksEnabled || calendarOff ? null : (
+      <fieldset key="switch" className="cal-app-switch ow-group" aria-label={t("calendar.find.switch")}>
         <a
           href={calendarHref}
           aria-current={!tasks ? "page" : undefined}
@@ -1056,24 +1078,23 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
         >
           <CalendarDays size={20} />
         </a>
-      )}
-      {todosOff ? (
-        <button disabled title={todosOff} aria-label={t("calendar.tasks.title")}>
-          <CircleCheck size={20} />
-        </button>
-      ) : (
-        <a
-          href={tasksBase}
-          aria-current={tasks ? "page" : undefined}
-          aria-label={t("calendar.tasks.title")}
-          title={t("calendar.tasks.title")}
-          onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
-        >
-          <CircleCheck size={20} />
-        </a>
-      )}
-    </fieldset>
-  );
+        {todosOff ? (
+          <button disabled title={todosOff} aria-label={t("calendar.tasks.title")}>
+            <CircleCheck size={20} />
+          </button>
+        ) : (
+          <a
+            href={tasksBase}
+            aria-current={tasks ? "page" : undefined}
+            aria-label={t("calendar.tasks.title")}
+            title={t("calendar.tasks.title")}
+            onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
+          >
+            <CircleCheck size={20} />
+          </a>
+        )}
+      </fieldset>
+    );
   const drawerOpen = tasks ? tasksDrawer : drawer;
   const toggleDrawer = () => {
     if (tasks) setTasksDrawer(!tasksDrawer);
@@ -1091,9 +1112,22 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       <Menu size={24} />
     </button>
   );
-  const navigation = tasks ? (
+  const taskView = useTasksView({
+    active: Boolean(tasks),
+    ...tasks,
+    me,
+    zone,
+    onOpenItem: (id) => {
+      // The employee may already have left the task while a confirmation was saving.
+      if (location.hash.slice(1) === route)
+        location.hash = id ? `${tasksBase}/item/${encodeURIComponent(id)}` : tasksBase;
+    },
+  });
+  const navigation = taskView ? (
     <div className="cal-nav">
-      <h1 className="cal-period">{t("calendar.tasks.title")}</h1>
+      <h1 className="cal-period">
+        {calendarOff ? t(`calendar.tasks.view.${taskView.view}`) : t("calendar.tasks.title")}
+      </h1>
       {switcher}
     </div>
   ) : finding ? (
@@ -1271,17 +1305,6 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     () => new Set(visibleView === "year" || visibleView === "schedule" ? [visibleDate] : days),
     [visibleView, visibleDate, days],
   );
-  const taskView = useTasksView({
-    active: Boolean(tasks),
-    ...tasks,
-    me,
-    zone,
-    onOpenItem: (id) => {
-      // The employee may already have left the task while a confirmation was saving.
-      if (location.hash.slice(1) === route)
-        location.hash = id ? `${tasksBase}/item/${encodeURIComponent(id)}` : tasksBase;
-    },
-  });
 
   const activeGhost = dialog?.kind === "quickNew" ? { ...dialog.ghost, title: dialog.draft.title?.trim() } : undefined;
   // A grid press can dismiss event details. Its release must not replace a pending response.
@@ -1299,18 +1322,20 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       >
         {t("calendar.createEvent")}
       </button>
-      <button
-        type="button"
-        role="menuitem"
-        disabled={Boolean(todosOff)}
-        title={todosOff}
-        onClick={() => {
-          setCreating(false);
-          setDialog({ kind: "todo", draft: { date: place.date } });
-        }}
-      >
-        {t("calendar.createTask")}
-      </button>
+      {tasksEnabled && (
+        <button
+          type="button"
+          role="menuitem"
+          disabled={Boolean(todosOff)}
+          title={todosOff}
+          onClick={() => {
+            setCreating(false);
+            setDialog({ kind: "todo", draft: { date: place.date } });
+          }}
+        >
+          {t("calendar.createTask")}
+        </button>
+      )}
       <button
         type="button"
         role="menuitem"
@@ -1420,6 +1445,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           anchor={dialog.anchor}
           calendars={destinations}
           todoLists={inline ? todoLists.filter((list) => list.id === scope) : todoLists}
+          tasksEnabled={tasksEnabled}
           todosOff={todosOff}
           zone={zone}
           onClose={closeDialog}
@@ -1582,7 +1608,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       {!inline && (
         <>
           <MentionNotice app="calendar" />
-          <TodoMentionNotice onChanged={loadTodos} />
+          {tasksEnabled && <TodoMentionNotice onChanged={loadTodos} />}
         </>
       )}
     </>

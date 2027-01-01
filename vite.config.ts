@@ -196,6 +196,8 @@ function appCatalog(id: string) {
 export default defineConfig({
   base: "./",
   build: {
+    // Avoid compressing thousands of editor chunks just for the log. scripts/budget.mjs measures the entry separately.
+    reportCompressedSize: false,
     rollupOptions: {
       input: ["index.html", "embed/picker/index.html", "embed/editor/index.html"],
       output: { manualChunks: appCatalog, onlyExplicitManualChunks: true },

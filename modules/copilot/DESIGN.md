@@ -46,6 +46,10 @@ The fast sorter returns one decision per change whether or not Knowledge is inst
 
 Copilot reads plain prompt text and files together through the shared paste reader. A batch over the ten-file limit is refused together. Device files use private Drive upload sessions until Send. The live conversation store can restore settled attachments with their prompt after the panel closes. Local previews use view-scoped object URLs. A failed upload blocks submission until retry or removal. Only completed Drive references enter a model request. Existing Drive selections keep their original identity and access.
 
+## Private conversations when Chat changes (EXT-11)
+
+The assistant serves `#/chat/agent` directly when Chat is unavailable. Chat highlights follow the Chat service. Both views use the same private conversation store, so changing hosts keeps the unsent draft in this tab. Restoration checks the user, workspace, conversation and generation. Switching services writes nothing to persistent storage. A page reload discards the in-memory draft.
+
 ## Evidence in private conversations
 
 At review time, [bindings](server/lookup-bindings.ts) project only message bodies and document text into a run-local set of observations. When two admitted internal sources are requested, the planner may select the direction of a reference lookup. A single record identifier can populate the second search term. The planner cannot specify an argument path, identity, destination URL or capability. The runtime waits for all pages and re-enters the same read pipeline. Related questions can reopen a previously authorized file through its original selection. An explicit refresh comparison may quote the prior value as historical data.

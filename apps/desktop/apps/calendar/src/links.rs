@@ -19,7 +19,7 @@ use ows_api::{
 };
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Loaded, Page, Route, When, Words, Workspace, open, parts::toast_problem, pick::Someone,
+    Calls, Loaded, Page, Route, When, Words, Workspace, parts::toast_problem, pick::Someone,
 };
 
 /// How long a title a link gives can be.
@@ -205,12 +205,6 @@ impl Page for Calendar {
     }
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
         match (route.part(1), route.part(2)) {
-            // To-dos are an app of their own here.
-            (Some("tasks"), _) => {
-                let mut tasks = route.clone();
-                tasks.path.remove(0);
-                return window.defer(cx, move |window, cx| open(tasks, window, cx));
-            }
             (Some("booking"), Some(id)) => return self.show_booking(id, window, cx),
             (Some("event" | "events"), Some(_)) => return self.seek(route, window, cx),
             _ => {}

@@ -16,6 +16,65 @@ fn read(tour: &mut Tour, title: &str) -> Event {
     ask::<EventGet>(tour, &input)
 }
 
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn switching_tasks_keeps_an_event_form_and_closes_a_task_form() {
+    use ows_shell::testing::{Says, tour_at};
+    use ows_ui::workspace::ServicesChanged;
+
+    let Some((address, cookie)) = Tour::at() else {
+        return;
+    };
+    let says = Says::to(&address, &cookie);
+    says.answer("todos.item.create", json!({}));
+    let mut tour = tour_at(
+        &says.address,
+        &cookie,
+        "calendar-services",
+        LIGHT.0,
+        LIGHT.1,
+        (1280., 820.),
+        vec![ows_calendar::entry()],
+    );
+    let switch = |tour: &mut Tour, on: bool| {
+        let mut modules = says.ask("workspace.module.list");
+        let entries = modules.as_array_mut().unwrap();
+        let tasks = entries
+            .iter_mut()
+            .find(|entry| entry["id"] == "todos")
+            .unwrap();
+        tasks["on"] = json!(on);
+        says.answer("workspace.module.list", modules);
+        tour.update(|_, cx| {
+            Workspace::hub(cx).update(cx, |_, cx| cx.emit(ServicesChanged));
+        });
+    };
+    let spot = crate::at(&mut tour, 2, 2.);
+    tour.click_at(spot);
+    tour.wait("kind task");
+    tour.write("Keep this event");
+    switch(&mut tour, false);
+    tour.wait_gone("kind task");
+    assert!(tour.sees("event-title"));
+    switch(&mut tour, true);
+    tour.wait("kind task");
+    tour.click("kind task");
+    tour.wait("form");
+    switch(&mut tour, false);
+    tour.wait_gone("form");
+    switch(&mut tour, true);
+    tour.until("Tasks to return", |cx| {
+        Workspace::of(cx).has("todos").then_some(())
+    });
+    tour.click("create");
+    tour.click("create-task");
+    tour.wait("form");
+    tour.write("An unfinished task");
+    switch(&mut tour, false);
+    tour.wait_gone("form");
+    assert!(says.heard("todos.item.create").is_empty());
+}
+
 /// Somebody else who can be invited: the people of the demo have no address.
 fn invited(tour: &mut Tour) -> String {
     let (api, me) = tour.update(|_, cx| {

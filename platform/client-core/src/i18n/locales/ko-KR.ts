@@ -2652,6 +2652,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "빈 파일이나 위의 템플릿을 선택하여 시작하세요.",
   "workspace.serviceOff": "조직에서 {app} 사용이 중지되었습니다",
   "workspace.serviceOffHint": "조직 관리자에게 사용 설정을 요청하세요.",
+  "workspace.serviceNotLoaded": "이 서버에서 {app} 서비스를 사용할 수 없습니다",
+  "workspace.serviceNotLoadedHint": "서비스를 사용할 수 있게 되면 이 페이지가 자동으로 업데이트됩니다.",
   "workspace.settings": "설정",
   "workspace.share.settings": "설정",
   "workspace.share": "공유",

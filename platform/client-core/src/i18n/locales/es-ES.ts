@@ -2687,6 +2687,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "Para empezar, elige un archivo en blanco o una plantilla de arriba.",
   "workspace.serviceOff": "{app} está desactivada para tu organización",
   "workspace.serviceOffHint": "Pide al administrador de tu organización que la active.",
+  "workspace.serviceNotLoaded": "{app} no está disponible en este servidor",
+  "workspace.serviceNotLoadedHint": "Esta página se actualizará cuando el servicio esté disponible.",
   "workspace.settings": "Configuración",
   "workspace.share.settings": "Configuración",
   "workspace.share": "Compartir",

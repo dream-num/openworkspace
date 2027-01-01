@@ -10,7 +10,7 @@ use ows_api::notifications::{
     NotificationReadInput, attention_list::Item,
 };
 use ows_client::Api;
-use ows_ui::{Answer, Calls, Loaded, Route, When, Words, parts::toast_problem};
+use ows_ui::{Answer, Calls, Loaded, Route, When, Words, Workspace, parts::toast_problem};
 
 /// The longest page the workspace gives, and how many of those are looked through for one app's part before the person
 /// is asked whether to go on.
@@ -61,7 +61,7 @@ pub struct Told {
     next: Option<String>,
     /// Whether the next ones are on their way.
     pub more: bool,
-    _heard: Subscription,
+    _heard: [Subscription; 2],
 }
 /// Said when the number of unread changes.
 pub struct Counted;
@@ -79,7 +79,10 @@ impl Told {
             list: Loaded::Waiting,
             next: None,
             more: false,
-            _heard: cx.follow(&["notifications."], Self::read),
+            _heard: [
+                cx.follow(&["notifications."], Self::read),
+                cx.follow_modules(&["notifications"], Self::read_anew),
+            ],
         };
         this.read(cx);
         this
@@ -165,6 +168,15 @@ impl Told {
         self.read_first(self.many, cx);
     }
     fn read_first(&mut self, many: i64, cx: &mut Context<Self>) {
+        if !Workspace::of(cx).has("notifications") {
+            self.list = Loaded::Waiting;
+            self.unread = 0;
+            self.next = None;
+            self.more = false;
+            cx.emit(Counted);
+            cx.notify();
+            return;
+        }
         let input = self.input(many, None);
         let which = self.which.clone();
         let name = format!("{} {} {}", self.many, which.0, which.1);
@@ -172,7 +184,7 @@ impl Told {
         let take =
             move |this: &mut Self, answer: Answer<AttentionListOutput>, cx: &mut Context<Self>| {
                 // An answer that was asked for something else is not shown.
-                if which != this.which {
+                if which != this.which || !Workspace::of(cx).has("notifications") {
                     return;
                 }
                 if let Ok(answer) = &answer {
@@ -204,7 +216,7 @@ impl Told {
         };
         cx.work_in(window, read, move |this, answer, window, cx| {
             this.more = false;
-            if which != this.which {
+            if which != this.which || !Workspace::of(cx).has("notifications") {
                 return;
             }
             match answer {

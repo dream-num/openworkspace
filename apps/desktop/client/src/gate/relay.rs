@@ -26,6 +26,7 @@ const PART: usize = 64 * 1024;
 #[derive(Default)]
 pub(super) struct Relays(Mutex<HashMap<u64, Relay>>);
 struct Relay {
+    page: TcpStream,
     far: TcpStream,
     path: String,
     /// Since when something of the page's has had no answer.
@@ -47,13 +48,13 @@ impl Relays {
     pub fn end_silent(&self) {
         for one in lock(&self.0).values() {
             if one.is_silent(SILENCE * 3) {
-                let _ = one.far.shutdown(Shutdown::Both);
+                one.end();
             }
         }
     }
     pub fn end_all(&self) {
         for one in lock(&self.0).values() {
-            let _ = one.far.shutdown(Shutdown::Both);
+            one.end();
         }
     }
     fn asked(&self, id: u64) {
@@ -68,6 +69,12 @@ impl Relays {
     }
 }
 impl Relay {
+    fn end(&self) {
+        // On Windows a pending peek can outlive shutdown on the remote socket. Let the editor reconnect immediately.
+        let _ = self.page.shutdown(Shutdown::Both);
+        let _ = self.far.shutdown(Shutdown::Both);
+    }
+
     fn is_silent(&self, for_long: Duration) -> bool {
         self.asked.is_some_and(|since| since.elapsed() > for_long)
     }
@@ -142,6 +149,7 @@ impl Gate {
         let far = Arc::new(Mutex::new(far));
         let id = self.0.next.fetch_add(1, SeqCst);
         let relay = Relay {
+            page: page.try_clone()?,
             far: watched.try_clone()?,
             path: asked.path.clone(),
             asked: None,
