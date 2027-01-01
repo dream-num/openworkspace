@@ -2667,6 +2667,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "Pilih file kosong atau template di atas untuk memulai.",
   "workspace.serviceOff": "{app} dinonaktifkan untuk organisasi Anda",
   "workspace.serviceOffHint": "Minta administrator organisasi Anda untuk mengaktifkannya.",
+  "workspace.serviceNotLoaded": "{app} tidak tersedia di server ini",
+  "workspace.serviceNotLoadedHint": "Halaman ini akan diperbarui saat layanan tersedia.",
   "workspace.settings": "Setelan",
   "workspace.share.settings": "Setelan",
   "workspace.share": "Bagikan",

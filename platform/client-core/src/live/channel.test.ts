@@ -74,6 +74,30 @@ const options = {
 };
 const types = ["files.file.*"];
 
+test("EXT-11: service changes and resumed connections recheck services without resetting readers", (t) => {
+  const sockets = browser(t);
+  let checks = 0;
+  const channel = connectLive({ ...options, onServices: () => checks++ });
+  const resets: string[] = [];
+  channel.listen(
+    types,
+    () => {},
+    (reason) => resets.push(reason),
+  );
+  sockets[0].onopen!();
+  sockets[0].frame({ type: "event", event: fileChanged("a") });
+  sockets[0].frame({ type: "services" });
+  assert.equal(checks, 1);
+  sockets[0].onclose!();
+  t.mock.timers.tick(50);
+  sockets[1].onopen!();
+  sockets[0].frame({ type: "services" });
+  assert.equal(checks, 2);
+  assert.deepEqual(sockets[1].sent[0], { type: "subscribe", types, after: "a" });
+  assert.deepEqual(resets, ["connected"]);
+  channel.close();
+});
+
 test("RT1: a silent open socket resumes from the last event and ignores stale callbacks", (t) => {
   const sockets = browser(t);
   const channel = connectLive(options);

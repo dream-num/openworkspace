@@ -27,7 +27,18 @@ function channelFor(scope: string | undefined, workspace: string | undefined) {
         }
         return matches;
       };
-      const connected = connectLive({ workspace, onRefused: () => void refresh(), onReset: refresh });
+      let servicesRevision = 0;
+      const onServices = () => {
+        // The server already batches switches. Invalidate now, before pending data reads run.
+        const revision = ++servicesRevision;
+        void refresh().then((confirmed) => {
+          if (confirmed) return;
+          window.setTimeout(() => {
+            if (shared?.channel === channel && revision === servicesRevision) void refresh();
+          }, 1000);
+        });
+      };
+      const connected = connectLive({ workspace, onRefused: () => void refresh(), onReset: refresh, onServices });
       if (shared?.channel !== channel) connected.close();
       return connected;
     })

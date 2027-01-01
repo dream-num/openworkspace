@@ -2677,6 +2677,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "Для начала выберите пустой файл или шаблон выше.",
   "workspace.serviceOff": "В вашей организации приложение {app} отключено",
   "workspace.serviceOffHint": "Попросите администратора организации включить его.",
+  "workspace.serviceNotLoaded": "Сервис «{app}» недоступен на этом сервере",
+  "workspace.serviceNotLoadedHint": "Страница обновится, когда сервис станет доступен.",
   "workspace.settings": "Настройки",
   "workspace.share.settings": "Настройки",
   "workspace.share": "Поделиться",

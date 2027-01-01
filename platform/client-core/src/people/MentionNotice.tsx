@@ -2,6 +2,7 @@ import { mentionHoldCapabilities, mentionHoldEventTypes } from "@open-workspace/
 import type { PendingMention, PendingMentions } from "@open-workspace/core/mention";
 import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "../account";
+import { notificationStream } from "../apps";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
@@ -54,7 +55,8 @@ export function MentionNotice({
   above?: number;
 }) {
   const t = useT();
-  const principal = useSession()?.principal;
+  const who = useSession();
+  const principal = notificationStream(who?.servicesOff) ? who?.principal : undefined;
   const [held, setHeld] = useState<PendingMention[]>([]);
   /** The server's clock less the page's, from the last answer. */
   const [ahead, setAhead] = useState(0);

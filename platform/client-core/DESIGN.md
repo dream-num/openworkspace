@@ -2,6 +2,10 @@
 
 How this part is built. What it owns and where it stands is in [README.md](README.md); the steps are in [PLAN.md](PLAN.md). Nothing here is built unless the README's "Today" line says so.
 
+## Service availability (EXT-11)
+
+The page combines the session's `servicesOff` and `servicesNotLoaded` for its manifests and contributions. A Live `services` hint prompts a new session read, as does resuming with an event cursor. The page keeps its current URL and mounted services. An unavailable route distinguishes a missing server module from an organization switch. A client can only offer modules included in its build.
+
 ## Focused live views (RT1)
 
 A quiet channel probes after five to seven seconds, jittered to prevent synchronized bursts. Four seconds without a reply or another inbound frame retires that socket. A post-upgrade error follows the same path. The replacement subscribes after the last event seen, even if the stale connection still says it is open. Late frames and close callbacks from the old socket do not affect the new one. A reset still requires readers to refresh their state.

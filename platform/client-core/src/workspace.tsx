@@ -724,18 +724,22 @@ function WorkspacePage({ route: requested }: { route: string }) {
       </Suspense>
     );
   }
-  const off = (shown: AppManifest | undefined) =>
-    shown &&
-    (turnedOff(shown, who?.servicesOff) ||
-      (shown.requiresSuite &&
-        (!shown.requiresModel || Boolean(who?.modelsConfigured)) &&
-        !isSuiteEnabled(who, shown.requiresSuite))) ? (
+  const off = (shown: AppManifest | undefined) => {
+    if (!shown) return;
+    const suiteOff =
+      shown.requiresSuite &&
+      (!shown.requiresModel || Boolean(who?.modelsConfigured)) &&
+      !isSuiteEnabled(who, shown.requiresSuite);
+    if (!suiteOff && !turnedOff(shown, who?.servicesOff)) return;
+    const missing = turnedOff(shown, who?.servicesNotLoaded);
+    return (
       <main className="message">
-        <h1>{t("workspace.serviceOff", { app: appName(shown) })}</h1>
-        <p>{t("workspace.serviceOffHint")}</p>
+        <h1>{t(missing ? "workspace.serviceNotLoaded" : "workspace.serviceOff", { app: appName(shown) })}</h1>
+        <p>{t(missing ? "workspace.serviceNotLoadedHint" : "workspace.serviceOffHint")}</p>
         <a href="#/files">{t("workspace.backToFiles")}</a>
       </main>
-    ) : undefined;
+    );
+  };
   // A direct app link can be ready before Drive. File links and landing decisions still need the catalog.
   const independent = who?.principal?.workspace && !landing && app?.id === first && app.independentOfFiles;
   if ((!files && !independent) || (landing && !error))
