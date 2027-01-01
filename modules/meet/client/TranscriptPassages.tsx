@@ -1,5 +1,5 @@
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
@@ -7,9 +7,10 @@ import { Search } from "@open-workspace/client-core/ui/icons";
 import { searchTranscript } from "@open-workspace/core/call-artifacts";
 import type { RecordingTrack, Transcript, TranscriptMatches } from "@open-workspace/core/call-artifacts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { currentPassages, microphoneNumbers, passageTarget, voiceKey } from "./recording-timeline";
+import { currentPassages, microphoneNumbers, passageTarget } from "./recording-timeline";
 import type { ReplayClocks, ReplayMedia } from "./recording-timeline";
 import { RecordingTime } from "./RecordingMinutes";
+import { RecordingSpeaker } from "./RecordingSpeaker";
 import { TranscriptPassage } from "./TranscriptPassage";
 
 export function TranscriptPassages({
@@ -35,8 +36,7 @@ export function TranscriptPassages({
   highlightedSegmentId?: string;
   tracks?: RecordingTrack[];
 }) {
-  const t = useT(),
-    locale = useLocale();
+  const t = useT();
   const [query, setQuery] = useState(""),
     [page, setPage] = useState<TranscriptMatches & { query: string }>();
   const [pending, setPending] = useState(false),
@@ -62,7 +62,6 @@ export function TranscriptPassages({
   }, [context, resume]);
   const selected = media?.dataset.object;
   const speakers = useMemo(() => microphoneNumbers(transcript.segments), [transcript.segments]);
-  const names = useMemo(() => new Map(tracks?.map((track) => [track.id, track.user.name])), [tracks]);
   useEffect(() => {
     if (!highlightedSegmentId) return;
     const panel = list.current;
@@ -234,11 +233,6 @@ export function TranscriptPassages({
             }}
           >
             {rows.map(({ segment, target }) => {
-              const input = voiceKey(segment);
-              const number = speakers.get(input);
-              const speaker =
-                (segment.speaker.label ? undefined : names.get(segment.sourceTrack)) ??
-                t("meet.transcript.endpoint", { endpoint: number?.toLocaleString(locale) ?? "" });
               const active = current?.includes(segment.segmentId);
               const highlighted = highlightedSegmentId === segment.segmentId;
               return (
@@ -251,7 +245,8 @@ export function TranscriptPassages({
                 >
                   <div className="mr-passage-head">
                     <RecordingTime segment={segment} target={target} play={play} />
-                    {!segment.speaker.confirmedUserId && <span>{speaker}</span>}
+                    {segment.speaker.confirmedUserId && <span>{t("meet.transcript.confirmedSpeaker")}</span>}
+                    <RecordingSpeaker segment={segment} tracks={tracks} speakers={speakers} />
                     {active && <strong>{t("meet.transcript.current")}</strong>}
                   </div>
                   <TranscriptPassage

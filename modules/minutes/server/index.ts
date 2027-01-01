@@ -391,9 +391,10 @@ export const minutes: ServerModule = {
         };
       },
     });
+    type Proposal = MinutesDocumentRequest & { items?: number[] };
     async function actions(
       context: ExecutionContext,
-      { summary, expectedRevision }: { summary: string; expectedRevision?: number },
+      { summary, expectedRevision, items }: Pick<Proposal, "summary"> & Partial<Proposal>,
     ) {
       if (!(await server.isOn(context.workspace, { fresh: true })))
         throw new WorkspaceError("not_enabled", "Meeting minutes are turned off.");
@@ -416,9 +417,24 @@ export const minutes: ServerModule = {
           "forbidden",
           "Only the organizer of this meeting can propose its actions to employees.",
         );
-      return actionProposals(minutes);
+      const proposals = actionProposals(minutes);
+      if (items === undefined) return proposals;
+      // Resolve the full draft first. Filtering before assigning slots would change task identities.
+      const selected = new Set(items);
+      const chosen = proposals.filter((action) => selected.has(action.item));
+      if (
+        !chosen.length ||
+        chosen.length !== items.length ||
+        chosen.some((action) => !minutes.structuredResult[action.item].assigneeId)
+      )
+        throw new WorkspaceError("invalid_input", "Select distinct actions with a named owner.");
+      const owners = [...new Set(chosen.map((action) => action.owner!))];
+      const roles = await members?.roles?.(context.workspace, owners);
+      if (owners.some((owner) => !roles?.has(owner) || roles.get(owner) === "guest"))
+        throw new WorkspaceError("conflict", "Choose a current employee before sending the task.");
+      return chosen;
     }
-    const propose: Capability<MinutesDocumentRequest> = {
+    const propose: Capability<Proposal> = {
       definition: {
         ...common,
         ...proposeMinutesTodos,
@@ -431,7 +447,7 @@ export const minutes: ServerModule = {
           { act: "create", resource: "todos.todo", reaches: ["people"] },
         ],
         description:
-          "Propose each action in the current meeting minutes once, as its organizer. A named active employee gets a pending task; uncertain assignments go to the organizer. Employees confirm, edit, transfer or dismiss the proposals. The minutes themselves keep their existing access.",
+          "Propose selected action indices with owners or omit items for the whole draft. Only its organizer may send tasks. A named active employee gets a pending task; uncertain assignments go to the organizer. Employees confirm, edit, transfer or dismiss the proposals. The minutes themselves keep their existing access.",
       },
       retainResult: false,
       availability: async (context) =>
@@ -632,9 +648,15 @@ export const minutes: ServerModule = {
             actions.map((action) => action.id),
           );
           result.structuredResult = result.structuredResult.slice();
-          for (const action of actions)
-            if (visible.has(action.id))
-              result.structuredResult[action.item] = { ...result.structuredResult[action.item], todo: action.id };
+          for (const action of actions) {
+            if (!visible.has(action.id)) continue;
+            const task = await todos.status?.(ctx.workspace, action.id);
+            result.structuredResult[action.item] = {
+              ...result.structuredResult[action.item],
+              todo: action.id,
+              ...(task && { todoState: task.state }),
+            };
+          }
           if (
             !download.refusal &&
             !(await registry.check(proposeMinutesTodos.id, { summary, expectedRevision: result.revision }, ctx)).refusal

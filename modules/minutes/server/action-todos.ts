@@ -7,6 +7,11 @@ import type { MeetingSummaryRecord } from "./repository.ts";
 
 export type QuotedName = { phrase: string; segmentId: string };
 
+// Some providers return a pronoun in the owner field even when asked for a name.
+function firstPerson(name: string) {
+  return /^(?:\u6211|\u672c\u4eba|\u6211\u81ea\u5df1|i|me|myself)$/iu.test(name);
+}
+
 /** A model supplies words, never a user ID. Searching must include all exact matches to disambiguate a name. */
 export async function suggestedOwner(
   quote: QuotedName,
@@ -15,7 +20,7 @@ export async function suggestedOwner(
 ): Promise<SummaryItem["suggestedOwner"]> {
   const name = quote.phrase.trim();
   const passage = cited.find((segment) => segment.segmentId === quote.segmentId);
-  if (!name || !passage) return;
+  if (!name || !passage || firstPerson(name)) return;
   // Latin names must be whole words even when the surrounding sentence uses another script.
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const latin = "[\\p{Script=Latin}\\p{N}_]";
@@ -35,6 +40,62 @@ export async function suggestedOwner(
     segmentId: quote.segmentId,
     ...(!matches.more && exact.length === 1 && !exact[0].guest && { user: exact[0].id }),
   };
+}
+
+// A promise is a suggestion to the editor, never input to automatic delivery.
+// Only consider a direct first-person clause that names this deliverable.
+function promises(words: string, title: string) {
+  if (
+    /["\u201c\u201d\u300c\u300d\u300e\u300f?\uff1f]|\b(?:if|said|says|example|maybe|might|unless|not|won't)\b|\u5982\u679c|\u5047\u5982|\u53ef\u80fd|\u6bd4\u5982|\u4e3e\u4f8b|\u8f6c\u8ff0|\u4ed6\u8bf4|\u5979\u8bf4|\u4e0d\u8d1f\u8d23|\u4e0d\u518d/iu.test(
+      words,
+    )
+  )
+    return false;
+  const clauses = words.split(/[\u3002\uff01!\uff1b;\uff0c,\n]/u);
+  for (const clause of clauses) {
+    const pledge = clause
+      .trim()
+      .match(
+        /^(?:\u7531\u6211|\u6211\u6765|\u6211\u4f1a|\u6211\u8d1f\u8d23|\u6211\u5c06|\u6211\u627f\u8bfa|(?:\u5468[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u65e5]|\u4eca\u5929|\u660e\u5929|\u540e\u5929)(?:\u4e0a\u5348|\u4e0b\u5348|\u4e0b\u73ed\u524d)?\u7531\u6211|i(?:['\u2019]ll| will| shall)\s+)(.+)$/iu,
+      );
+    if (!pledge) continue;
+    const work = pledge[1].toLowerCase();
+    if (
+      /^(?:\u8ba9|\u8bf7|\u95ee|\u5efa\u8bae|\u8003\u8651|\u5c1d\u8bd5|\u8bd5\u8bd5|\u4e0d|ask\b|try\b|consider\b|suggest\b)/u.test(
+        work,
+      )
+    )
+      continue;
+    const tokens = title.toLowerCase().match(/[a-z]{4,}|[\p{Script=Han}]{2,}/gu) ?? [];
+    for (const token of tokens) {
+      if (/^[a-z]/u.test(token)) {
+        if (
+          !["will", "send", "make", "prepare", "update", "submit", "with", "that", "this", "from"].includes(token) &&
+          work.includes(token)
+        )
+          return true;
+      } else {
+        // Match the object, not merely an action verb such as "submit".
+        const object = token.replace(
+          /^(?:\u8d1f\u8d23|\u63d0\u4ea4|\u66f4\u65b0|\u6574\u7406|\u5b8c\u6210|\u51c6\u5907|\u53d1\u9001|\u63d0\u4f9b|\u8ddf\u8fdb|\u7f16\u5199|\u4ea4\u4ed8)+/u,
+          "",
+        );
+        if (object.length >= 2 && work.includes(object)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+export function commitmentSegment(item: SummaryItem, byId: ReadonlyMap<string, TranscriptSegment>) {
+  if (item.kind !== "action" || item.assigneeId || item.ownerCleared) return;
+  if (item.suggestedOwner && (item.suggestedOwner.user || !firstPerson(item.suggestedOwner.name))) return;
+  const cited = item.evidence.map((source) => byId.get(source.segmentId));
+  const candidates = cited.filter((segment) => segment && promises(segment.text, item.text));
+  if (candidates.length !== 1) return;
+  const segment = candidates[0];
+  if (!segment || (segment.speaker.label && !segment.speaker.confirmedUserId)) return;
+  return segment.segmentId;
 }
 
 export function indexAgendaActions(agenda: AgendaActionItem[], items: SummaryItem[]) {

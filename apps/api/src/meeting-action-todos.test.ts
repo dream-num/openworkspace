@@ -95,6 +95,10 @@ for (const engine of ["sqlite", "postgres"] as const)
       assert.ok(!answer.isError, JSON.stringify(answer));
       assert.deepEqual(JSON.parse(answer.content[0].text), { summary, revision: draft.revision, actions: 2 });
       assert.equal(draft.structuredResult[0].todo, report.id);
+      assert.equal(draft.structuredResult[0].todoState, "pending");
+      for (const items of [[], [0, 1], [999]]) {
+        assert.equal((await app.capability("minutes.summary.propose", { ...request, items }, ada)).status, 400);
+      }
       assert.deepEqual(
         (await pending(bob)).map((item: { id: string }) => item.id),
         [report.id],
@@ -235,7 +239,12 @@ for (const engine of ["sqlite", "postgres"] as const)
         (await app.capability("minutes.summary.edit", { ...editOwner, assigneeId: "visitor" }, ada)).status,
         400,
       );
-      await ok("minutes.summary.edit", { ...editOwner, assigneeId: "grace" });
+      assert.equal(selected.structuredResult[0].todoState, "done");
+      const saved = await ok("minutes.summary.edit", { ...editOwner, assigneeId: "grace" });
+      const one = { ...generated, expectedRevision: saved.revision, items: [1] };
+      assert.equal((await ok("minutes.summary.propose", one)).actions, 1);
+      assert.equal((await ok("minutes.summary.propose", one)).actions, 1);
+      assert.equal((await app.capability("minutes.summary.propose", { ...one, items: [1, 1] }, ada)).status, 400);
       await t.waitFor(async () =>
         assert.deepEqual(
           (await pending(grace)).map((item: { id: string }) => item.id),

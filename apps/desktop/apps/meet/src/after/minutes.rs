@@ -59,7 +59,7 @@ pub struct Minutes {
     pub(super) chosen: Option<usize>,
     /// What the person thought of them: the id it was kept under, and whether they are good.
     verdict: Option<(String, bool)>,
-    busy: bool,
+    pub(super) busy: bool,
     /// The next look, while they are being drafted.
     again: Option<gpui::Task<()>>,
     _subscriptions: Vec<Subscription>,
@@ -226,11 +226,15 @@ impl Minutes {
         cx.notify();
     }
 
-    fn propose(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn propose(&mut self, items: Vec<i64>, window: &mut Window, cx: &mut Context<Self>) {
         let Some(summary) = self.summary.ready() else {
             return;
         };
+        if self.busy || self.draft.is_some() || items.is_empty() {
+            return;
+        }
         let input = SummaryProposeInput {
+            items: Some(items),
             summary: summary.id.clone(),
             expected_revision: summary.revision,
         };
@@ -465,14 +469,26 @@ impl Minutes {
                 .on_click(cx.listener(|this, _, window, cx| this.create_document(window, cx)))
                 .named("create-doc")
         });
-        let proposes = (you.propose_todos == Some(true)).then(|| {
-            small_button("propose")
-                .icon(glyph("checklist").size(px(16.)))
-                .worded(cx.text("meet.minutes.proposeTasks"))
-                .loading(self.busy)
-                .on_click(cx.listener(|this, _, window, cx| this.propose(window, cx)))
-                .named("propose")
-        });
+        let ready: Vec<_> = summary
+            .structured_result
+            .iter()
+            .enumerate()
+            .filter(|(_, point)| {
+                point.kind == "action" && point.assignee_id.is_some() && point.todo.is_none()
+            })
+            .map(|(index, _)| index as i64)
+            .collect();
+        let proposes = (you.propose_todos == Some(true) && ready.len() > 1 && self.draft.is_none())
+            .then(|| {
+                small_button("propose")
+                    .icon(glyph("checklist").size(px(16.)))
+                    .worded(cx.text("meet.minutes.proposeTasks"))
+                    .loading(self.busy)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.propose(ready.clone(), window, cx)
+                    }))
+                    .named("propose")
+            });
         row()
             .flex_wrap()
             .gap(px(8.))

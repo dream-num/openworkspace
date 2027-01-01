@@ -45,3 +45,20 @@ test("a deadline quotes a cited passage and uses the original meeting day across
     "2026-03-08",
   );
 });
+
+test("dated promises keep the exact time in the quotation and avoid guessing the year", () => {
+  const day = meetingDay({ startedAt: Date.parse("2027-01-11T10:00:00Z"), timeZone: "UTC" }, createTimeService());
+  const resolve = (phrase: string) =>
+    suggestedDeadline(
+      { phrase, segmentId: "a" },
+      [{ segmentId: "a", text: phrase, language: "zh", speaker: {}, startMs: 0, endMs: 20, sourceTrack: "mic" }],
+      day,
+      "en",
+    );
+  assert.equal(resolve("1月13日下班前")?.date, "2027-01-13");
+  assert.equal(resolve("明天上午十点前")?.date, "2027-01-12");
+  assert.equal(resolve("1月30日下午五点前")?.phrase, "1月30日下午五点前");
+  assert.equal(resolve("1月8日")?.date, undefined);
+  assert.equal(resolve("2月30日")?.date, undefined);
+  assert.equal(resolve("1月13日或14日")?.date, undefined);
+});

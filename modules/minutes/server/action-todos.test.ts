@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SummaryItem, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import type { DirectoryEntry } from "@open-workspace/core/people";
-import { anchorActions, indexAgendaActions, retainOwners, suggestedOwner } from "./action-todos.ts";
+import { anchorActions, commitmentSegment, indexAgendaActions, retainOwners, suggestedOwner } from "./action-todos.ts";
 
 test("only a unique employee matching the cited name can receive an action", async () => {
   const segment: TranscriptSegment = {
@@ -26,7 +26,8 @@ test("only a unique employee matching the cited name can receive an action", asy
   assert.equal((await resolve([{ ...employee, guest: true }]))?.user, undefined);
   assert.equal((await resolve([employee, { ...employee, id: "staff-2" }]))?.user, undefined);
   assert.equal((await resolve([employee], true))?.user, undefined);
-  for (const phrase of ["Bo", "Alice"]) {
+  segment.text += "。我负责提交报告。";
+  for (const phrase of ["Bo", "Alice", "我"]) {
     assert.equal(
       await suggestedOwner({ phrase, segmentId: "mic:1" }, [segment], async () =>
         assert.fail("an uncited name must not reach the directory"),
@@ -141,4 +142,38 @@ test("proofreading another passage preserves explicit owners and removals only f
   assert.equal(next[0].assigneeId, "ada");
   assert.equal(next[1].ownerCleared, true);
   assert.equal(next[2].assigneeId, undefined);
+});
+
+test("only an unambiguous promise of this deliverable offers a speaker for review", () => {
+  const text = "I will send the report.";
+  const line: TranscriptSegment = {
+    segmentId: "a",
+    sourceTrack: "mic",
+    speaker: {},
+    text,
+    language: "en",
+    startMs: 0,
+    endMs: 50,
+  };
+  const item: SummaryItem = {
+    kind: "action",
+    text: "Send the report",
+    evidence: [{ segmentId: "a", startMs: 0, endMs: 50, transcriptRevision: 1 }],
+  };
+  const match = (speech: string) => commitmentSegment(item, new Map([["a", { ...line, text: speech }]]));
+  assert.equal(match(text), "a");
+  assert.equal(match('She said, "I will send the report."'), undefined);
+  assert.equal(match("I will ask Bob to send the report."), undefined);
+  assert.equal(match("I will send the slides."), undefined);
+  item.text = "提交测试报告";
+  item.suggestedOwner = { name: "我", segmentId: "a" };
+  assert.equal(match("最终预算是50万元，周五由我提交测试报告。"), "a");
+  assert.equal(match("他说，我负责提交测试报告。"), undefined);
+  assert.equal(match("如果有时间，我来提交测试报告。"), undefined);
+  line.speaker.label = "A";
+  assert.equal(match("我来提交测试报告。"), undefined);
+  line.speaker.confirmedUserId = "bob";
+  assert.equal(match("我来提交测试报告。"), "a");
+  item.ownerCleared = true;
+  assert.equal(match("我来提交测试报告。"), undefined);
 });

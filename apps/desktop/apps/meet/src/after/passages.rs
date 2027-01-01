@@ -14,7 +14,6 @@ use ows_ui::{
         Waits, Worded, chip, column, field, glyph, icon_button, quiet, row, small_button,
         toast_problem,
     },
-    people::person,
     pick::{People, Someone},
 };
 
@@ -77,15 +76,28 @@ impl Speech {
     }
 
     /// Whose picture stands beside it. Who is not in the workspace has only a name.
-    fn face(&self, segment: &Segment) -> Option<String> {
+    pub(super) fn face(&self, segment: &Segment) -> Option<String> {
         if let Some(id) = &segment.speaker.confirmed_user_id {
-            return Some(id.clone());
+            return (!id.starts_with("meet-visitor:")).then(|| id.clone());
         }
         if segment.speaker.label.is_some() {
             return None;
         }
         let tracks = &self.recording.as_ref()?.tracks;
-        let track = tracks.iter().find(|it| it.id == segment.source_track)?;
+        let track = tracks
+            .iter()
+            .find(|it| it.source == "microphone" && it.id == segment.source_track)?;
+        if track.user.id.is_empty()
+            || track.user.id.starts_with("meet-visitor:")
+            || track.state == "failed"
+            || segment
+                .speaker
+                .endpoint_id
+                .as_ref()
+                .is_some_and(|endpoint| endpoint != &track.endpoint)
+        {
+            return None;
+        }
         Some(track.user.id.clone())
     }
 
@@ -189,15 +201,14 @@ impl Speech {
         let correcting = self.correcting.as_ref().filter(|it| it.segment == id);
         let speaker = self.speaker(&segment, cx);
         let who = self.face(&segment);
-        let member = who.as_ref().and_then(|id| self.names.read(cx).member(id));
-        let picture = member.and_then(|member| member.picture.clone());
-        let face = person(
-            who.as_deref().unwrap_or(""),
-            speaker.clone(),
-            picture,
-            28.,
-            cx,
-        );
+        let byline = if let Some(user) = who {
+            person_chip(&self.names, &id, &user, cx).into_any_element()
+        } else {
+            div()
+                .font_weight(ows_ui::MEDIUM)
+                .says(speaker)
+                .into_any_element()
+        };
         let marks = segment.evidence.as_ref().and_then(|it| it.marks.clone());
         let marks = marks.into_iter().flatten().map(|mark| {
             chip(
@@ -232,7 +243,6 @@ impl Speech {
                             row.hover(|row| row.bg(paint.state_hover))
                         }
                     })
-                    .child(face)
                     .child(
                         column()
                             .flex_1()
@@ -241,7 +251,7 @@ impl Speech {
                                 row()
                                     .flex_wrap()
                                     .gap(px(8.))
-                                    .child(div().font_weight(ows_ui::MEDIUM).says(speaker))
+                                    .child(byline)
                                     .child(quiet(clock_of(segment.start_ms), cx))
                                     .children(marks),
                             )

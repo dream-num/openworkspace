@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { RecordingObject, RecordingTrack, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import {
   currentPassages,
+  recordedSpeaker,
   hasReplayPicture,
   meetingReplay,
   meetingTime,
@@ -297,4 +298,19 @@ test("replay times follow the player clock across the first hour", () => {
   assert.equal(recordingTimeLabel("en", 3599.999), "59:59");
   assert.equal(recordingTimeLabel("en", 3600), "1:00:00");
   assert.equal(recordingTimeLabel("en", 7182.57), "1:59:42");
+});
+
+test("a room label, visitor or mismatched endpoint cannot become a directory card", () => {
+  const mic = track("bob", "microphone", [part(0, 0, 5000)]);
+  const line = passage("bob", 500, 1000);
+  assert.deepEqual(recordedSpeaker(line, [mic]), mic.user);
+  line.speaker.endpointId = "wrong";
+  assert.equal(recordedSpeaker(line, [mic]), undefined);
+  line.speaker = { label: "Bob" };
+  assert.equal(recordedSpeaker(line, [mic]), undefined);
+  line.speaker.confirmedUserId = "grace";
+  assert.equal(recordedSpeaker(line, [mic])?.id, "grace");
+  line.speaker = {};
+  mic.user.id = "meet-visitor:123";
+  assert.equal(recordedSpeaker(line, [mic]), undefined);
 });

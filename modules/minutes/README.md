@@ -10,6 +10,8 @@ Technical design and package boundaries are in [DESIGN.md](DESIGN.md). Delivery 
 
 In the minutes reader, **Share meeting evidence** gives a selected employee viewer access to the full minutes, transcript and recording. The person sharing needs permission on all three. Selecting **Remove viewer access** withdraws the employee's direct viewer grants. Existing editor and manager roles are preserved.
 
+For a direct promise such as “I’ll send the report”, compare the suggested speaker with the cited words. **Confirm owner** saves your choice. In the web reader, **Send task** sends just that action. You can also send all confirmed, unsent actions together. The recipient sees each proposal in Tasks and can accept it before working on it. A personal Flow you enabled can still propose actions automatically.
+
 If speech recognition misses an employee's name, play the cited recording, select **Choose an owner** and save the employee on the action. An open proposal moves to that employee. Clear a mistaken suggestion to leave the action with the organizer for review. Proofreading another passage and regenerating the same action preserves the choice and task. Changed action evidence or indistinguishable actions need a fresh review.
 
 | | |
@@ -24,7 +26,7 @@ The meeting organizer can also choose **Request private notes** in the active re
 
 An organization can enable **Automatically take meeting notes**. After the original organizer's automatic transcript is complete, the workspace rechecks its source revision and the organizer's access, drafts cited notes with the configured model and creates a private Smart Doc when Office and Drive are available. Editing or deleting that document keeps the user's changes on retries. A missing model leaves the recording and transcript available.
 
-With Tasks installed, the organizer can enable **Propose tasks from meetings I organize** in Flows or propose the current revision from the recording reader. An explicit owner must match a unique current employee. Other actions wait for the organizer. Employees can confirm a different title or due date, transfer the proposal or dismiss it. A task grants access only to its own content. Readers who already have access can go from the task to the cited words and recording time and back.
+With Tasks installed, the organizer can enable **Propose tasks from meetings I organize** in Flows or send selected actions from the recording reader. An explicit owner must match a unique current employee. Other actions wait for the organizer. Employees can confirm a different title or due date, transfer the proposal or dismiss it. A task grants access only to its own content. Readers who already have access can go from the task to the cited words and recording time and back.
 
 In a meeting decision's ontology example, **Speech cited by both items** opens the human-attributed statement cited by the decision and the action. Once the employee confirms the proposed task, its current owner, title and status link to Tasks. A transfer waits for the new owner to confirm. The employee can open their accepted report while its current text matches the digest they reviewed. A changed report requires a new review. The minutes, task and document each retain their own access.
 

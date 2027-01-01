@@ -60,6 +60,12 @@ fn owner_of(item: &StructuredResultItem) -> Option<&String> {
 }
 
 impl Minutes {
+    fn speaker_hint(&self, item: &StructuredResultItem, cx: &gpui::App) -> Option<String> {
+        let id = item.commitment_segment.as_ref()?;
+        let speech = self.speech.read(cx);
+        speech.face(speech.segment(id)?)
+    }
+
     fn edit(
         &mut self,
         at: usize,
@@ -77,7 +83,8 @@ impl Minutes {
                 .default_value(words)
         });
         let hint = cx.text("meet.minutes.chooseOwner");
-        let owner = owner_of(item).map(|id| {
+        let hint_owner = self.speaker_hint(item, cx);
+        let owner = owner_of(item).or(hint_owner.as_ref()).map(|id| {
             let name = self.names.read(cx).name(id, cx);
             Someone::person(id, name)
         });
@@ -180,7 +187,11 @@ impl Minutes {
         let edits = (may && self.draft.is_none()).then(|| {
             let known = item.clone();
             let label = if acts && owner_of(item).is_none() {
-                "meet.minutes.chooseOwner"
+                if self.speaker_hint(item, cx).is_some() {
+                    "meet.minutes.confirmOwner"
+                } else {
+                    "meet.minutes.chooseOwner"
+                }
             } else {
                 "meet.minutes.edit"
             };
@@ -196,6 +207,30 @@ impl Minutes {
                         .group_hover("point", |edits| edits.opacity(1.))
                 })
         });
+        let can_send = acts
+            && item.assignee_id.is_some()
+            && (item.todo.is_none()
+                || (item.todo_state.as_deref() == Some("pending") && item.edited.is_some()))
+            && self.draft.is_none()
+            && summary
+                .you
+                .as_ref()
+                .is_some_and(|you| you.propose_todos == Some(true));
+        let send =
+            can_send.then(|| {
+                let label = if item.todo.is_some() {
+                    "meet.minutes.updateTask"
+                } else {
+                    "meet.minutes.sendTask"
+                };
+                small_button("send-action")
+                    .worded(cx.text(label))
+                    .loading(self.busy)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.propose(vec![at as i64], window, cx)
+                    }))
+                    .named(format!("send task {at}"))
+            });
         let heading = headline(item);
         let body = match drafting {
             Some(draft) => self.draw_draft(draft, item, cx),
@@ -208,6 +243,7 @@ impl Minutes {
                         .to_owned(),
                 )
                 .children(acts.then(|| self.draw_doing(item, cx)))
+                .children(send)
                 .children(self.draw_cited(&item.evidence, cx)),
         };
         card(cx)
@@ -250,7 +286,10 @@ impl Minutes {
                     .child(quiet(cx.text("meet.minutes.proposedOwner"), cx))
                     .says(owner.name.clone()),
             },
-            _ => quiet(cx.text("meet.minutes.noOwner"), cx),
+            _ => match self.speaker_hint(item, cx) {
+                Some(id) => named(&id, "meet.minutes.speakerHint", cx),
+                None => quiet(cx.text("meet.minutes.noOwner"), cx),
+            },
         };
         let due = match (&item.due_date, &item.suggested_due) {
             (Some(day), _) => {
@@ -265,7 +304,11 @@ impl Minutes {
         };
         let todo = item.todo.as_ref().map(|todo| {
             let route = Route::of(["tasks", "item", todo]);
-            row().child(
+            let status = item
+                .todo_state
+                .as_ref()
+                .map(|state| quiet(cx.text(&format!("meet.minutes.task.{state}")), cx));
+            row().gap(px(8.)).children(status).child(
                 link(
                     SharedString::from(todo.clone()),
                     cx.text("meet.minutes.openTask"),
