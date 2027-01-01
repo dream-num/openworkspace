@@ -45,16 +45,21 @@ export interface MeetingPostMinutesSettings {
   share?: MinutesShareRole;
 }
 
-/** An attendee can ask for the independent document. A source link requires existing access. */
+/** Meeting access never includes personal Office documents. */
+export type MeetingAccess = "minutes" | "replay";
+export interface MeetingBrief {
+  overview?: string;
+  items: { kind: string; text: string; assigneeId?: string; dueDate?: string }[];
+}
 export interface MeetingMinutesLink {
   call: string;
   startedAt: number;
   endedAt?: number;
   occurrenceStart?: number;
-  file?: string;
-  readable?: boolean;
+  transcriptOnly?: boolean;
+  summary: string;
+  access?: MeetingAccess;
   request?: string;
-  summary?: string;
 }
 
 export interface MeetingMinutesPostPreview {
@@ -295,6 +300,30 @@ export const callAfterMeetingCapabilities = {
       properties: { post: meetingMinutesPostViewSchema },
     },
   },
+  minutesRequest: {
+    ...allChannels,
+    id: "meet.minutes.request",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["read", "write"] },
+    channels: ["http", "cli"],
+    leftOut: { mcp: "Only attendees may request their own access.", automation: "An attendee must choose the scope." },
+    acts: [{ act: "create", resource: "workspace.request", reaches: ["people"] }],
+    description:
+      "Ask the organizer for read-only minutes or for the minutes, transcript and replay together. Only employees who attended may ask. No Office file is involved.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["summary", "scope"],
+      properties: {
+        summary: id,
+        scope: { type: "string", enum: ["minutes", "replay"] },
+        message: { type: "string", maxLength: 500 },
+      },
+    },
+    output: { type: "object", additionalProperties: false, required: ["request"], properties: { request: id } },
+  },
   minutesStatus: {
     ...allChannels,
     id: "meet.minutes.status",
@@ -325,14 +354,14 @@ export const callAfterMeetingCapabilities = {
           items: {
             type: "object",
             additionalProperties: false,
-            required: ["call", "startedAt"],
+            required: ["call", "startedAt", "summary"],
             properties: {
               call: id,
               startedAt: time,
               endedAt: time,
               occurrenceStart: time,
-              file: id,
-              readable: { type: "boolean" },
+              transcriptOnly: { type: "boolean" },
+              access: { type: "string", enum: ["minutes", "replay"] },
               request: id,
               summary: id,
             },
