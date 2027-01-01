@@ -3,7 +3,7 @@
 use super::{Composer, Look, Looks, Mark, dressed};
 use crate::{
     draft::Pick,
-    markdown::{parse, table_source},
+    markdown::{parse_draft, table_source},
     text::{LIMIT, units},
 };
 use gpui::{
@@ -140,7 +140,7 @@ impl Visual {
         let display = normalized
             .as_ref()
             .map_or(text.as_str(), |(copy, _)| copy.as_str());
-        let root = parse(display)?;
+        let root = parse_draft(display)?;
         let mut visual = Self::default();
         if text.starts_with('\n') {
             visual.pieces.push(Piece::default());
@@ -668,6 +668,23 @@ impl Composer {
         }
         body.into_any_element()
     }
+}
+
+#[test]
+fn punctuation_bold_maps_to_the_original_cell_and_leaves_code_literal() {
+    let text = "| A | B |\n|---|---|\n| 用**C++**写**（测试）**程序 | `a**C++**b` |";
+    let visual = Visual::read(&Looks::read(text, &[]), text.find("C++").unwrap()).unwrap();
+    let cell = visual.active();
+    assert_eq!(
+        visual.plain(text).text,
+        "A\tB\n用C++写（测试）程序\ta**C++**b"
+    );
+    for symbol in ["C++", "（测试）"] {
+        let at = cell.looks.text.find(symbol).unwrap();
+        assert!(cell.looks.look_of(at).has(Mark::Bold));
+        assert_eq!(&text[cell.source(at..at + symbol.len())], symbol);
+    }
+    assert!(!cell.looks.look_of("用C++".len()).has(Mark::Bold));
 }
 
 #[test]

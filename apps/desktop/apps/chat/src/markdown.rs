@@ -56,12 +56,19 @@ pub fn continues(text: &str) -> bool {
 /// can contain a soft break. In particular, leave fences and inline code alone.
 pub fn for_display(text: &str) -> gpui::SharedString {
     let text = ows_ui::markdown::prepared(text.to_owned());
-    if !text.contains('\n') {
-        return text;
-    }
     let text = table_source(&text)
         .map(|(copy, _)| copy.into())
         .unwrap_or(text);
+    let text = if needs_bold_check(&text)
+        && let Some((copy, _)) = parse(&text).and_then(|root| bold_copy(&text, &root))
+    {
+        copy.into()
+    } else {
+        text
+    };
+    if !text.contains('\n') {
+        return text;
+    }
     preserve_breaks(&text).map(Into::into).unwrap_or(text)
 }
 
@@ -74,6 +81,104 @@ pub(crate) fn parse(text: &str) -> Option<Node> {
         to_mdast(text, &options).ok()
     })
     .ok()?
+}
+
+// As in chatBold on the page, only consider delimiters in prose and strong
+// nodes. CommonMark can pair the middle two stars in "use**C++**and**C#**here".
+const JOINER: char = '\u{2060}';
+
+fn needs_bold_check(text: &str) -> bool {
+    static EDGE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"[\p{L}\p{N}\p{M}]\*\*[\p{P}\p{S}]|[\p{P}\p{S}]\*\*[\p{L}\p{N}\p{M}]").unwrap()
+    });
+    text.contains("**") && EDGE.is_match(text)
+}
+
+fn bold_copy(text: &str, root: &Node) -> Option<(String, Vec<usize>)> {
+    static PAIR: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\*\*([^\s*](?:[^*\r\n]*?[^\s*])?)\*\*").unwrap());
+    static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\p{L}\p{N}\p{M}]").unwrap());
+    static SYMBOL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\p{P}\p{S}]").unwrap());
+    let word = |c: char| WORD.is_match(c.encode_utf8(&mut [0; 4]));
+    let symbol = |c: char| SYMBOL.is_match(c.encode_utf8(&mut [0; 4]));
+    let mut markers = std::collections::HashSet::new();
+    let mut pending = vec![root];
+    while let Some(node) = pending.pop() {
+        if matches!(node, Node::Text(_) | Node::Strong(_)) {
+            let span = node.position()?;
+            let (start, end) = (span.start.offset, span.end.offset);
+            if matches!(node, Node::Strong(_)) {
+                markers.extend([start, end - 2]);
+            } else {
+                markers.extend(
+                    text.get(start..end)?
+                        .match_indices("**")
+                        .map(|(i, _)| start + i),
+                );
+            }
+        }
+        if let Some(children) = node.children() {
+            pending.extend(children);
+        }
+    }
+    let mut copy = String::new();
+    let mut added = Vec::new();
+    let mut from = 0;
+    let mut insert = |at| {
+        copy.push_str(&text[from..at]);
+        added.push(copy.len());
+        copy.push(JOINER);
+        from = at;
+    };
+    for pair in PAIR.find_iter(text) {
+        let (start, end) = (pair.start(), pair.end());
+        let before = text[..start].chars().next_back();
+        let after = text[end..].chars().next();
+        if !markers.contains(&start)
+            || !markers.contains(&(end - 2))
+            || matches!(before, Some('*' | '\\'))
+            || after == Some('*')
+            || text[..end - 2].ends_with('\\')
+        {
+            continue;
+        }
+        let inner = &text[start + 2..end - 2];
+        if before.is_some_and(word) && inner.starts_with(symbol) {
+            insert(start + 2);
+        }
+        if after.is_some_and(word) && inner.ends_with(symbol) {
+            insert(end - 2);
+        }
+    }
+    if added.is_empty() {
+        return None;
+    }
+    copy.push_str(&text[from..]);
+    Some((copy, added))
+}
+
+// Keep the field selection, table edits and mentions in the original bytes.
+pub(crate) fn parse_draft(text: &str) -> Option<Node> {
+    let root = parse(text)?;
+    if !needs_bold_check(text) {
+        return Some(root);
+    }
+    let Some((copy, added)) = bold_copy(text, &root) else {
+        return Some(root);
+    };
+    let mut parsed = parse(&copy)?;
+    let mut pending = vec![&mut parsed];
+    while let Some(node) = pending.pop() {
+        if let Some(span) = node.position_mut() {
+            for point in [&mut span.start, &mut span.end] {
+                point.offset -= added.partition_point(|at| *at < point.offset) * JOINER.len_utf8();
+            }
+        }
+        if let Some(children) = node.children_mut() {
+            pending.extend(children);
+        }
+    }
+    Some(parsed)
 }
 
 // markdown-rs gives leading formatting marks precedence over a pipe table.
@@ -302,6 +407,27 @@ pub fn signs(mark: Mark) -> Option<&'static str> {
         Mark::Strike => Some("~~"),
         Mark::Code => Some("`"),
         Mark::Underline | Mark::Color(_) => None,
+    }
+}
+
+#[test]
+fn punctuation_bold_keeps_code_and_destinations_literal() {
+    use gpui_base::text::editor_host::{BlockNode, parse_markdown};
+    let source = "a**C++**b**#1**c**「重要！」**d";
+    let blocks = parse_markdown(&for_display(source), Default::default()).unwrap();
+    let [BlockNode::Paragraph(paragraph)] = blocks.as_slice() else {
+        panic!()
+    };
+    let shown: String = paragraph.children().iter().map(|run| run.text()).collect();
+    assert_eq!(shown.replace(JOINER, ""), "aC++b#1c「重要！」d");
+    for literal in [
+        "`a**C++**b`",
+        "```\na**C++**b\n```",
+        "[x](https://example.org/a**C++**b)",
+        r"a\**C++**b",
+        "***OK!***",
+    ] {
+        assert_eq!(for_display(literal), literal);
     }
 }
 

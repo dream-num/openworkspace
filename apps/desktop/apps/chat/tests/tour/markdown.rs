@@ -46,6 +46,21 @@ fn markdown(look: &str, language: Language, mark: &str) {
     if tour.sees("formats") {
         tour.click("format");
     }
+    tour.click("field");
+    tour.write("| Tool | Status |\n| --- | --- |\n| useC++here | Ready |");
+    tour.click("format");
+    tour.click("cell 1 0");
+    tour.keys("home right right right shift-right shift-right shift-right secondary-b");
+    tour.shot("punctuation-bold");
+    tour.keys("secondary-enter");
+    tour.until("only the selection is bold in the saved table", |_| {
+        (sample.last()["text"] == "| Tool | Status |\n| --- | --- |\n| use**C++**here | Ready |")
+            .then_some(())
+    });
+
+    if tour.sees("formats") {
+        tour.click("format");
+    }
     tour.wait_gone("formats");
     tour.click("field");
     tour.write("| Stage | Status |");

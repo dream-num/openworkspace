@@ -6,12 +6,78 @@ import type { ComposerDraft } from "./mentions.ts";
 
 // Use the same grammar as MarkdownMessage. Offsets are UTF-16 on the page.
 const parser = unified().use(parse).use(gfm);
-type Root = ReturnType<typeof parser.parse>;
+export type Root = ReturnType<typeof parser.parse>;
 export type MarkdownNode = Root | Root["children"][number];
 type Table = Extract<MarkdownNode, { type: "table" }>;
 
 export function bounds(node: MarkdownNode) {
   return { start: node.position!.start.offset!, end: node.position!.end.offset! };
+}
+
+// CommonMark can pair the middle two delimiters in "use**C++**and**C#**here".
+// Only consider markers in prose or strong nodes. Code, URLs and escaped
+// markers keep their normal meaning. The joiners exist only while parsing.
+export function chatBold(text: string, root: Root) {
+  if (!text.includes("**") || !/[\p{L}\p{N}\p{M}]\*\*[\p{P}\p{S}]|[\p{P}\p{S}]\*\*[\p{L}\p{N}\p{M}]/u.test(text))
+    return root;
+  const markers = new Set<number>();
+  function collect(node: MarkdownNode) {
+    if (node.type === "text" || node.type === "strong") {
+      const { start, end } = bounds(node);
+      if (node.type === "strong") {
+        markers.add(start);
+        markers.add(end - 2);
+      } else {
+        for (const match of text.slice(start, end).matchAll(/\*\*/g)) markers.add(start + match.index);
+      }
+    }
+    if ("children" in node) node.children.forEach(collect);
+  }
+  collect(root);
+  const added = new Set<number>();
+  let copy = "",
+    from = 0;
+  function insert(at: number) {
+    copy += text.slice(from, at);
+    added.add(copy.length);
+    copy += "\u2060";
+    from = at;
+  }
+  for (const match of text.matchAll(/\*\*([^\s*](?:[^*\r\n]*?[^\s*])?)\*\*/gu)) {
+    const start = match.index,
+      end = start + match[0].length;
+    if (
+      !markers.has(start) ||
+      !markers.has(end - 2) ||
+      /[\\*]/.test(text.charAt(start - 1)) ||
+      text[end] === "*" ||
+      text[end - 3] === "\\"
+    )
+      continue;
+    if (/^[\p{P}\p{S}]/u.test(match[1]) && /[\p{L}\p{N}\p{M}]$/u.test(text.slice(0, start))) insert(start + 2);
+    if (/[\p{P}\p{S}]$/u.test(match[1]) && /^[\p{L}\p{N}\p{M}]/u.test(text.slice(end))) insert(end - 2);
+  }
+  if (!added.size) return root;
+  copy += text.slice(from);
+  const parsed = parser.parse(copy);
+  const offsets: number[] = [];
+  let original = 0;
+  for (let i = 0; i <= copy.length; i++) {
+    offsets.push(original);
+    if (!added.has(i)) original++;
+  }
+  function restore(node: MarkdownNode) {
+    const { start, end } = bounds(node);
+    if (node.type === "text") {
+      if (added.has(start)) node.value = node.value.slice(1);
+      if (added.has(end - 1)) node.value = node.value.slice(0, -1);
+    }
+    node.position!.start.offset = offsets[start];
+    node.position!.end.offset = offsets[end];
+    if ("children" in node) node.children.forEach(restore);
+  }
+  restore(parsed);
+  return parsed;
 }
 
 export function literal(text: string, node: MarkdownNode) {
@@ -39,7 +105,7 @@ export function literal(text: string, node: MarkdownNode) {
 
 export function visualDraft(draft: ComposerDraft) {
   const { text, picked } = draft;
-  const root = parser.parse(text);
+  const root = chatBold(text, parser.parse(text));
   const tables: Table[] = [];
   const plain: ComposerDraft = { text: text.match(/^\n*/)?.[0] ?? "", picked: [] };
   function visit(node: MarkdownNode) {
