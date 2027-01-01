@@ -6,6 +6,21 @@ import type { copilotMessages } from "./run-messages.ts";
 type Translate = Awaited<ReturnType<typeof copilotMessages>>;
 type Conversation = Pick<DeviceWork, "prompt" | "history" | "material">;
 
+/** A resumed CLI thread knows its own output, but it never saw the question the server substituted.
+ * Carry the visible question next to the sources, without promoting model output to instructions. */
+export function conversationMaterial(
+  source: string | undefined,
+  excerpts: AttachmentExcerpt[] | undefined,
+  previous?: { prompt: string; answer: string },
+) {
+  const followUp =
+    source && previous && /^\x60\x60\x60workspace-(choices|form|view)\s*$/m.test(previous.answer)
+      ? { request: previous.prompt.slice(-2_000), question: previous.answer.slice(-2_000) }
+      : undefined;
+  if (!excerpts && !followUp) return source;
+  return JSON.stringify({ ...JSON.parse(source ?? "{}"), excerpts, followUp });
+}
+
 // A request for evidence in ordinary prose must not turn into an approvable group post.
 export function unresolved(text: string) {
   return text.split(/[\n.!?\u3002\uff01\uff1f]/u).some((sentence) => {
@@ -35,30 +50,33 @@ function equationMismatch(text: string) {
 }
 
 /** Compare like units only. A per-unit limit is a lower bound, not a reason to reject extra capacity. */
-function shortfall(source: string, answer: string) {
+function shortfall(source: string, answer: string, prompt: string) {
   const per =
-    /\u6bcf(?:\u8f86|\u53f0|\u4e2a|\u53ea|\u6279|\u7ec4)?([\p{Script=Han}]{1,4}?)(?:\u6700\u591a|\u4e0a\u9650|\u9650|\u4ec5|\u53ef|\u80fd|\u81f3\u591a|\u88c5|\u8f7d|\u653e|\u5bb9\u7eb3|\u4e3a|\u6539\u4e3a|\u662f|[ :\uff1a]){0,6}(\d{1,7})\s*([\p{Script=Han}])|(\d{1,7})\s+([a-z]+)\s+per\s+([a-z]+)\b/giu;
-  const limits = [...source.matchAll(per)];
+    /\u6bcf(?<classifier>[\u8f86\u53f0\u4e2a\u53ea])?(?<group>\p{Script=Han}{1,4}?)\u7684?(?:\u6700\u591a|\u4e0a\u9650|\u9650|\u4ec5|\u53ef|\u80fd|\u81f3\u591a|\u88c5|\u8f7d|\u653e|\u5bb9\u7eb3|\u4e3a|\u6539\u4e3a|\u662f|[ :\uff1a]){0,6}(?<limit>\d{1,7})\s*(?<item>\p{Script=Han})|(?<per>\d{1,7})\s+(?<items>[a-z]+)\s+per\s+(?<unit>[a-z]+)\b/giu;
+  const explicit = [...prompt.matchAll(per)];
+  const limits = explicit.length ? explicit : [...source.matchAll(per)];
   const last = limits.at(-1);
-  if (limits.some((match) => match[0] !== last?.[0])) return;
-  if (!last) return;
-  const group = last[1] ?? last[6];
-  const item = last[3] ?? last[5];
-  const limit = Number(last[2] ?? last[4]);
+  if (!last?.groups || limits.some((match) => match[0] !== last[0])) return;
+  const units = last.groups;
+  const group = units.group ?? units.unit;
+  const item = units.item ?? units.items;
+  const limit = Number(units.limit ?? units.per);
   if (!limit || group === item) return;
   // Unit strings come only from the letter classes above. Ignore the limit itself as a possible total.
   const amounts = [
     ...source
       .replace(per, " ")
-      .matchAll(new RegExp("(?<![\\d.,])(\\d{1,7})\\s*" + item + (last[1] ? "" : "s?\\b"), "giu")),
+      .matchAll(new RegExp("(?<![\\d.,])(\\d{1,7})\\s*" + item + (units.group ? "" : "s?\\b"), "giu")),
   ];
   const quantities = new Set(amounts.map((match) => Number(match[1])));
   if (quantities.size !== 1) return;
   const amount = Number(amounts[0][1]);
-  const groups = new RegExp(
-    "(?<![\\d.,])(\\d{1,7})\\s*(?:\u8f86|\u53f0|\u4e2a|\u53ea)?" + group + (last[1] ? "" : "s?\\b"),
-    "giu",
-  );
+  const label = units.classifier
+    ? "(?:" + units.classifier + "(?:" + group + ")?|" + group + ")"
+    : units.group
+      ? "(?:\\u8f86|\\u53f0|\\u4e2a|\\u53ea)?" + group
+      : group + "s?\\b";
+  const groups = new RegExp("(?<![\\d.,])(\\d{1,7})\\s*" + label, "giu");
   const claims = [...answer.matchAll(groups)];
   const totals = claims.filter((claim) =>
     /(?:\u603b\u8ba1|\u5408\u8ba1|\u5171\u9700|\u4e00\u5171|\u5171|\u603b\u5171|\u81f3\u5c11|\u9700\u8981|total|need|requires?)\s*[:\uff1a]?\s*$/iu.test(
@@ -66,13 +84,10 @@ function shortfall(source: string, answer: string) {
     ),
   );
   const count = totals.length === 1 ? totals[0] : undefined;
-  if (
-    /\b(?:first|another|more|additional|remaining)\b|\u5148\u7528|\u53e6\u52a0|\u9996\u6279|\u518d\u52a0/iu.test(answer)
-  )
-    return;
+  if (/\b(?:first|another|more|additional|remaining)\b|\u5148\u7528|\u9996\u6279|\u518d\u52a0/iu.test(answer)) return;
   if (!count) return;
   const spare =
-    /(?:\u53e6\u52a0|\u53e6\u5907|\u53e6\u7559|\u989d\u5916|\u52a0|\u53e6)?[ \t]{0,4}(\d{1,4})\s*(?:\u8f86|\u53f0|\u4e2a|\u53ea)?(?:\u7a7a)?\u5907\u7528|(?:\u5907\u7528|\u9884\u7559)\s*(\d{1,4})|\b(\d{1,4})\s+(?:empty\s+)?spare\b/iu.exec(
+    /(?:\u53e6\u52a0|\u53e6\u5907|\u53e6\u7559|\u989d\u5916|\u52a0|\u53e6)?[ \t]{0,4}(\d{1,4})\s*(?:\u8f86|\u53f0|\u4e2a|\u53ea)?(?:\u7a7a\p{Script=Han}{0,3})?\u5907\u7528|(?:\u5907\u7528|\u9884\u7559)\s*(\d{1,4})|\b(\d{1,4})\s+(?:empty\s+)?spare\b/iu.exec(
       source,
     );
   const reserve = spare && totals.length ? Number(spare[1] ?? spare[2] ?? spare[3]) : 0;
@@ -114,7 +129,7 @@ export function reviewAnswer(work: Conversation, answer: string, t: Translate, r
       ]
     : [];
   const sources = [...previous, work.prompt].join("\n");
-  const capacity = shortfall(sources, clean);
+  const capacity = shortfall(sources, clean, work.prompt);
   if (equation || capacity) {
     const question = capacity ? t("copilot.review.capacity", capacity) : t("copilot.review.equation", equation!);
     return choices(question, t("copilot.review.recalculate"), t("copilot.review.showInputs"));
