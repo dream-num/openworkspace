@@ -34,6 +34,16 @@ function summaries(database: PostgresDatabase, reads: string[]) {
       get(on, workspace, id) {
         return read(on, "SELECT body FROM minutes_summaries WHERE workspace_id=$1 AND id=$2", [workspace, id]);
       },
+      async readyForCalls(on, workspace, owner, calls) {
+        if (!calls.length) return [];
+        const result = await on.query<{ call: string; transcript: string; id: string; revision: number }>(
+          "SELECT id, transcript_id AS transcript, body::jsonb->>'call' AS call, (body::jsonb->>'revision')::integer AS revision " +
+            "FROM minutes_summaries WHERE workspace_id=$1 AND owner_id=$2 AND body::jsonb->>'state'='ready' " +
+            "AND body::jsonb->>'call'=ANY($3::text[]) ORDER BY source_revision DESC",
+          [workspace, owner, calls],
+        );
+        return result.rows;
+      },
       async listForIndex(on, workspace, after, limit, transcript, call) {
         const values: (string | number)[] = [workspace, after ?? "", limit];
         const filter =

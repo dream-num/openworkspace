@@ -13,6 +13,11 @@ export interface MeetingSummaryRecord extends MeetingSummary {
 }
 export interface MeetingSummaryStore {
   get(workspace: string, id: string): Promise<MeetingSummaryRecord | undefined>;
+  readyForCalls(
+    workspace: string,
+    owner: string,
+    calls: string[],
+  ): Promise<{ call: string; transcript: string; id: string; revision: number }[]>;
   listForIndex(
     workspace: string,
     after: string | undefined,

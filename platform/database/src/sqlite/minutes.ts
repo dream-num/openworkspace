@@ -17,6 +17,18 @@ export function sqliteMeetingSummaries(database: SqliteDatabase): MeetingSummary
       get(workspace, id) {
         return read("SELECT body FROM minutes_summaries WHERE workspace_id=? AND id=?", workspace, id);
       },
+      readyForCalls(workspace, owner, calls) {
+        if (!calls.length) return [];
+        return database
+          .prepare(
+            "SELECT id, transcript_id AS transcript, json_extract(body,'$.call') AS call, json_extract(body,'$.revision') AS revision " +
+              "FROM minutes_summaries WHERE workspace_id=? AND owner_id=? AND json_extract(body,'$.state')='ready' " +
+              "AND json_extract(body,'$.call') IN (" +
+              calls.map(() => "?").join(",") +
+              ") ORDER BY source_revision DESC",
+          )
+          .all(workspace, owner, ...calls) as { call: string; transcript: string; id: string; revision: number }[];
+      },
       listForIndex(workspace, after, limit, transcript, call) {
         const filter = (transcript ? " AND transcript_id=?" : "") + (call ? " AND json_extract(body,'$.call')=?" : "");
         const rows = database

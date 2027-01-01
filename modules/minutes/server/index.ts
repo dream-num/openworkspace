@@ -308,6 +308,24 @@ export const minutes: ServerModule = {
       () => services.find(AI_FEEDBACK_PORT),
     );
     services.provide(MEETING_MINUTES_SOURCE, {
+      async forCalls(workspace, owner, calls) {
+        if (!calls.length || !(await server.isOn(workspace, { fresh: true }))) return [];
+        const documents = services.find(MINUTES_DOCUMENTS);
+        const ready = await services.get(MEETING_SUMMARIES).readyForCalls(workspace, owner, calls);
+        const seen = new Set<string>();
+        const links = [];
+        for (const row of ready) {
+          // The newest ready source revision wins even if its document has since been removed.
+          if (seen.has(row.transcript)) continue;
+          seen.add(row.transcript);
+          const copy = await documents?.find(
+            { workspace, user: owner },
+            { summary: row.id, expectedRevision: row.revision },
+          );
+          links.push({ call: row.call, summary: row.id, file: copy?.file });
+        }
+        return links;
+      },
       async withOrganizerExport(context, summary, expectedRevision, deliver) {
         if (!(await server.isOn(context.workspace, { fresh: true })))
           throw new WorkspaceError("not_enabled", "Meeting minutes are turned off.");

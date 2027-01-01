@@ -928,6 +928,7 @@ export const meet: ServerModule = {
       accounts: () => services.find(AGENT_ACCOUNTS),
       feed: () => services.find(INSIDE_AGENT_FEED),
       minutesSource: () => services.find(MEETING_MINUTES_SOURCE),
+      requests: () => services.find(REQUESTS),
       meetingTodos: () => services.find(MEETING_TODOS),
       conversationPosts: () => services.find(MEETING_CONVERSATION_POSTS),
       documents: () => services.find(DOCUMENTS),

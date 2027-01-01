@@ -3,6 +3,7 @@ import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegatio
 import { AFTER_MEETING_DEFAULTS, callAfterMeetingCapabilities } from "@open-workspace/core/call-after-meeting";
 import type {
   ActionFollowupView,
+  MeetingMinutesLink,
   MeetingMinutesPostPreview,
   MeetingMinutesPostView,
   MinutesShareRole,
@@ -29,6 +30,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
+import type { Requests } from "@open-workspace/server-core/requests";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { ActionFollowupRecord, MeetingRecord, MeetRepository, MinutesPostRecord } from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";
@@ -91,6 +93,7 @@ export interface MeetAfterMeetingOptions {
   time?: ITimeService;
   accounts(): AgentAccounts | undefined;
   feed?(): InsideAgentFeed | undefined;
+  requests?(): Pick<Requests, "list"> | undefined;
   minutesSource(): MeetingMinutesSource | undefined;
   meetingTodos(): MeetingTodos | undefined;
   conversationPosts(): MeetingConversationPosts | undefined;
@@ -246,7 +249,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     return false;
   }
 
-  async function canReadMinutesPost(context: ExecutionContext, row: MinutesPostRecord): Promise<boolean> {
+  async function canReadMinutesPost(
+    context: ExecutionContext,
+    row: Pick<MinutesPostRecord, "summary" | "file">,
+  ): Promise<boolean> {
     const source = options.minutesSource();
     if (source?.checkRead) {
       try {
@@ -1150,9 +1156,80 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     },
   };
 
+  // A meeting link, invitation or administrative role alone is not proof of attendance.
+  // Only advertise the organizer's filed copy, or a source the caller already has permission to read.
+  async function attendeeMinutes(
+    context: ExecutionContext,
+    input: { meeting?: string; call?: string },
+  ): Promise<MeetingMinutesLink[]> {
+    const source = options.minutesSource();
+    if (
+      !source?.forCalls ||
+      (!input.meeting && !input.call) ||
+      !personInPerson(context) ||
+      !context.role ||
+      context.role === "guest"
+    )
+      return [];
+    const { workspace } = context;
+    const call = input.call ? await calls.get(context, input.call) : undefined;
+    if (
+      input.call &&
+      (!call || call.origin.type !== MEETING_ORIGIN || (input.meeting && input.meeting !== call.origin.id))
+    )
+      return [];
+    const id = call?.origin.id ?? input.meeting;
+    if (!id) return [];
+    const meeting = await repository.meeting(workspace, id);
+    if (!meeting || meeting.calendarSchedule?.cancelled) return [];
+    const history = call ? [call] : await calls.history(workspace, { type: MEETING_ORIGIN, id }, 100);
+    const ended = history.filter((entry) => entry.state === "ended");
+    const times = new Map(ended.map((entry) => [entry.id, entry.startedAt ?? entry.createdAt]));
+    const ready = await source.forCalls(workspace, meeting.host, [...times.keys()]);
+    const links: MeetingMinutesLink[] = [];
+    for (const entry of ready) {
+      const startedAt = times.get(entry.call);
+      if (startedAt === undefined) continue;
+      const member = await calls.participant(context, entry.call);
+      if (
+        !member ||
+        member.joinedAt === undefined ||
+        !["admitted", "left"].includes(member.admission) ||
+        member.role === "guest" ||
+        member.agent
+      )
+        continue;
+      const link = { call: entry.call, startedAt };
+      const docs = options.documents?.();
+      if (entry.file && docs && (await docs.allowed(callerOf(context), entry.file, "read"))) {
+        links.push({ ...link, file: entry.file, readable: true });
+      } else if (await canReadMinutesPost(context, { summary: entry.summary })) {
+        links.push({ ...link, summary: entry.summary });
+      } else if (entry.file && docs && options.requests?.()) {
+        links.push({ ...link, file: entry.file, readable: false });
+      }
+    }
+    const locked = links.filter((entry) => entry.file && !entry.readable);
+    if (locked.length) {
+      const pending = await options.requests?.()?.list(context, {
+        role: "asker",
+        states: ["waiting"],
+        matching: (row) =>
+          row.kind === "access" &&
+          row.resource?.type === "drive.file" &&
+          locked.some((entry) => entry.file === row.resource?.id),
+      });
+      for (const link of locked) {
+        const request = pending?.find((row) => row.resource?.id === link.file);
+        if (request) link.request = request.id;
+      }
+    }
+    return links.toSorted((a, b) => b.startedAt - a.startedAt);
+  }
+
   const minutesStatusCap: Capability<
     { meeting?: string; call?: string; summary?: string },
-    { posts: MeetingMinutesPostView[] }
+    { posts: MeetingMinutesPostView[]; summaries?: MeetingMinutesLink[] }
   > = {
     definition: callAfterMeetingCapabilities.minutesStatus,
     async run(input, context) {
@@ -1213,7 +1290,8 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
           if (projected) visible.push(projected);
         }
       }
-      return { posts: visible };
+      const summaries = await attendeeMinutes(context, input);
+      return { posts: visible, ...(summaries.length && { summaries }) };
     },
   };
 

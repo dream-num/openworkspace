@@ -45,6 +45,16 @@ export interface MeetingPostMinutesSettings {
   share?: MinutesShareRole;
 }
 
+/** An attendee can ask for the independent document. A source link requires existing access. */
+export interface MeetingMinutesLink {
+  call: string;
+  startedAt: number;
+  file?: string;
+  readable?: boolean;
+  request?: string;
+  summary?: string;
+}
+
 export interface MeetingMinutesPostPreview {
   title: string;
   decisions: string[];
@@ -292,7 +302,7 @@ export const callAfterMeetingCapabilities = {
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "meet.meeting", target: "meeting", when: "meeting" }],
     description:
-      "Lists the minutes post-back status (pending host review, posted with Drive file card and message id, failed or skipped) for a meeting, call, or summary.",
+      "Lists the minutes post-back status (pending host review, posted with Drive file card and message id, failed or skipped) for a meeting, call, or summary. A meeting or call also returns links to organizer minutes for actual attendees, without granting access.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -306,7 +316,25 @@ export const callAfterMeetingCapabilities = {
       type: "object",
       additionalProperties: false,
       required: ["posts"],
-      properties: { posts: { type: "array", items: meetingMinutesPostViewSchema } },
+      properties: {
+        posts: { type: "array", items: meetingMinutesPostViewSchema },
+        summaries: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["call", "startedAt"],
+            properties: {
+              call: id,
+              startedAt: time,
+              file: id,
+              readable: { type: "boolean" },
+              request: id,
+              summary: id,
+            },
+          },
+        },
+      },
     },
   },
   followupList: {

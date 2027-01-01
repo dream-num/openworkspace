@@ -1091,6 +1091,29 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.ok(readySummary.structuredResult.length >= 1);
 
+    // Calendar and the ended call lead to the same private minutes. Attendance alone grants no content.
+    const byMeeting = () => ok("meet.minutes.status", { meeting: meeting.id }, bob);
+    const byCall = () => ok("meet.minutes.status", { call: callId }, bob);
+    const available = await eventually(
+      byMeeting,
+      (s) => !!s.summaries?.[0]?.file,
+      "organizer filed the private minutes",
+    );
+    const [link] = available.summaries;
+    assert.deepEqual(link, { call: callId, startedAt: link.startedAt, file: link.file, readable: false });
+    assert.deepEqual((await byCall()).summaries, [link]);
+    assert.equal((await ok("meet.minutes.status", { call: callId }, outsider)).summaries, undefined);
+    assert.notEqual((await app.capability("office.doc.read", { id: link.file }, bob)).status, 200);
+    const ask = () => ok("drive.access.request", { id: link.file, role: "viewer" }, bob);
+    const request = await ask();
+    assert.equal((await ask()).id, request.id);
+    assert.deepEqual((await byMeeting()).summaries, [{ ...link, request: request.id }]);
+    await ok("workspace.request.decide", { id: request.id, decision: "approve" }, ada);
+    assert.deepEqual((await byCall()).summaries, [{ ...link, readable: true }]);
+    await ok("office.doc.read", { id: link.file }, bob);
+    assert.notEqual((await app.capability("minutes.summary.get", { summary: foundSummary.summary }, bob)).status, 200);
+    assert.notEqual((await app.capability("recording.recording.get", { recording: recordingId }, bob)).status, 200);
+
     // Regression: Drive filing never corrupts transcript revision history — editing, re-filing, and reopening originalRevision works cleanly.
     const originalRevision = readyTranscript.revision;
     const editedTranscript = (await ok(

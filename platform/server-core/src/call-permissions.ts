@@ -215,6 +215,12 @@ export const MEETING_TRANSCRIPT_SOURCE = token<MeetingTranscriptSource>(
 
 /** Reads the literal Markdown export of an exact authorized draft for the Office editor. */
 export interface MeetingMinutesSource {
+  /** Locate the organizer's latest ready minutes for each transcript, without reading the meeting content. */
+  forCalls?(
+    workspace: string,
+    organizer: string,
+    calls: string[],
+  ): Promise<{ call: string; summary: string; file?: string }[]>;
   /** Hold an organizer's current minutes revision and export access through an approved delivery. */
   withOrganizerExport?<T>(
     context: ExecutionContext,
