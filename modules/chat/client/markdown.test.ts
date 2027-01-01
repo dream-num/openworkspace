@@ -30,6 +30,24 @@ test("CHAT-010: punctuation bold preserves the exact cell selection and literal 
   }
 });
 
+test("CHAT-010: literal markers and autolinks never consume adjacent bold or change destinations", () => {
+  const url = "https://example.org/a**C++**b";
+  for (const link of [url, "<" + url + ">"]) {
+    for (const suffix of ["", " `**` use**C++**here"]) {
+      const text = link + suffix;
+      const { plain, root } = visualDraft({ text, picked: [] });
+      assert.equal(plain.text, url + (suffix ? " ** useC++here" : ""));
+      const paragraph = root.children[0];
+      assert.ok(paragraph.type === "paragraph");
+      const first = paragraph.children[0];
+      assert.ok(first.type === "link");
+      assert.equal(first.url, url);
+    }
+  }
+  const text = "`**` use**C++**here [try**C#**now](" + url + ")";
+  assert.equal(visualDraft({ text, picked: [] }).plain.text, "** useC++here tryC#now");
+});
+
 test("CHAT-010: vertical arrows leave only the outer lines and reuse nearby paragraphs", () => {
   for (const block of ["|A|B|\n|---|---|\n|C|D|", "```ts\nA\nD\n```"]) {
     for (const pad of ["", "\n\n", "Hello\n\n"]) {

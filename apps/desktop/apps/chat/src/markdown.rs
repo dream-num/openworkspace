@@ -95,32 +95,30 @@ fn needs_bold_check(text: &str) -> bool {
 }
 
 fn bold_copy(text: &str, root: &Node) -> Option<(String, Vec<usize>)> {
-    static PAIR: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"\*\*([^\s*](?:[^*\r\n]*?[^\s*])?)\*\*").unwrap());
     static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\p{L}\p{N}\p{M}]").unwrap());
     static SYMBOL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\p{P}\p{S}]").unwrap());
     let word = |c: char| WORD.is_match(c.encode_utf8(&mut [0; 4]));
     let symbol = |c: char| SYMBOL.is_match(c.encode_utf8(&mut [0; 4]));
-    let mut markers = std::collections::HashSet::new();
+    // Only contiguous prose can share a pair. In particular an autolink's
+    // visible text doubles as its destination and must never be rewritten.
+    let mut prose = Vec::new();
     let mut pending = vec![root];
     while let Some(node) = pending.pop() {
-        if matches!(node, Node::Text(_) | Node::Strong(_)) {
-            let span = node.position()?;
-            let (start, end) = (span.start.offset, span.end.offset);
-            if matches!(node, Node::Strong(_)) {
-                markers.extend([start, end - 2]);
-            } else {
-                markers.extend(
-                    text.get(start..end)?
-                        .match_indices("**")
-                        .map(|(i, _)| start + i),
-                );
+        let span = node.position()?;
+        let (start, end) = (span.start.offset, span.end.offset);
+        match node {
+            Node::Link(_) if !text[start..].starts_with('[') => continue,
+            Node::Text(_) => prose.push(start..end),
+            Node::Strong(_) if text[start..].starts_with("**") => {
+                prose.extend([start..start + 2, end - 2..end]);
             }
+            _ => {}
         }
         if let Some(children) = node.children() {
             pending.extend(children);
         }
     }
+    prose.sort_unstable_by_key(|span| span.start);
     let mut copy = String::new();
     let mut added = Vec::new();
     let mut from = 0;
@@ -130,24 +128,30 @@ fn bold_copy(text: &str, root: &Node) -> Option<(String, Vec<usize>)> {
         copy.push(JOINER);
         from = at;
     };
-    for pair in PAIR.find_iter(text) {
-        let (start, end) = (pair.start(), pair.end());
-        let before = text[..start].chars().next_back();
-        let after = text[end..].chars().next();
-        if !markers.contains(&start)
-            || !markers.contains(&(end - 2))
-            || matches!(before, Some('*' | '\\'))
-            || after == Some('*')
-            || text[..end - 2].ends_with('\\')
-        {
-            continue;
-        }
-        let inner = &text[start + 2..end - 2];
-        if before.is_some_and(word) && inner.starts_with(symbol) {
-            insert(start + 2);
-        }
-        if after.is_some_and(word) && inner.ends_with(symbol) {
-            insert(end - 2);
+    for run in prose.chunk_by(|a, b| a.end == b.start) {
+        let start = run.first()?.start;
+        let mut opening = None;
+        for (i, _) in text.get(start..run.last()?.end)?.match_indices("**") {
+            let at = start + i;
+            let previous = opening.take();
+            if text[..at].ends_with(['\\', '*']) || text[at + 2..].starts_with('*') {
+                continue;
+            }
+            let Some(left) = previous else {
+                opening = Some(at);
+                continue;
+            };
+            let inner = &text[left + 2..at];
+            if inner.is_empty() || inner.trim() != inner || inner.contains(['*', '\r', '\n']) {
+                opening = Some(at);
+                continue;
+            }
+            if text[..left].ends_with(word) && inner.starts_with(symbol) {
+                insert(left + 2);
+            }
+            if inner.ends_with(symbol) && text[at + 2..].starts_with(word) {
+                insert(at);
+            }
         }
     }
     if added.is_empty() {
@@ -429,6 +433,24 @@ fn punctuation_bold_keeps_code_and_destinations_literal() {
     ] {
         assert_eq!(for_display(literal), literal);
     }
+}
+
+#[test]
+fn literal_markers_do_not_consume_bold_or_change_autolinks() {
+    let url = "https://example.org/a**C++**b";
+    for link in [url.to_string(), format!("<{url}>")] {
+        assert_eq!(for_display(&link).as_ref(), link);
+        let mixed = format!("{link} `**` use**C++**here");
+        assert_eq!(
+            for_display(&mixed).as_ref(),
+            format!("{link} `**` use**C++{JOINER}**here")
+        );
+    }
+    let label = format!("`**` [use**C++**here]({url})");
+    assert_eq!(
+        for_display(&label).as_ref(),
+        format!("`**` [use**C++{JOINER}**here]({url})")
+    );
 }
 
 #[test]

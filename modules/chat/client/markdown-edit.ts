@@ -20,20 +20,6 @@ export function bounds(node: MarkdownNode) {
 export function chatBold(text: string, root: Root) {
   if (!text.includes("**") || !/[\p{L}\p{N}\p{M}]\*\*[\p{P}\p{S}]|[\p{P}\p{S}]\*\*[\p{L}\p{N}\p{M}]/u.test(text))
     return root;
-  const markers = new Set<number>();
-  function collect(node: MarkdownNode) {
-    if (node.type === "text" || node.type === "strong") {
-      const { start, end } = bounds(node);
-      if (node.type === "strong") {
-        markers.add(start);
-        markers.add(end - 2);
-      } else {
-        for (const match of text.slice(start, end).matchAll(/\*\*/g)) markers.add(start + match.index);
-      }
-    }
-    if ("children" in node) node.children.forEach(collect);
-  }
-  collect(root);
   const added = new Set<number>();
   let copy = "",
     from = 0;
@@ -43,20 +29,38 @@ export function chatBold(text: string, root: Root) {
     copy += "\u2060";
     from = at;
   }
-  for (const match of text.matchAll(/\*\*([^\s*](?:[^*\r\n]*?[^\s*])?)\*\*/gu)) {
-    const start = match.index,
-      end = start + match[0].length;
-    if (
-      !markers.has(start) ||
-      !markers.has(end - 2) ||
-      /[\\*]/.test(text.charAt(start - 1)) ||
-      text[end] === "*" ||
-      text[end - 3] === "\\"
-    )
-      continue;
-    if (/^[\p{P}\p{S}]/u.test(match[1]) && /[\p{L}\p{N}\p{M}]$/u.test(text.slice(0, start))) insert(start + 2);
-    if (/[\p{P}\p{S}]$/u.test(match[1]) && /^[\p{L}\p{N}\p{M}]/u.test(text.slice(end))) insert(end - 2);
+  let opening: number | undefined;
+  function marker(at: number) {
+    const start = opening;
+    opening = undefined;
+    if (/[\\*]/.test(text.charAt(at - 1)) || text[at + 2] === "*") return;
+    const inner = start === undefined ? "" : text.slice(start + 2, at);
+    if (start === undefined || !inner || /^\s|\s$|[*\r\n]/u.test(inner)) {
+      opening = at;
+      return;
+    }
+    if (/^[\p{P}\p{S}]/u.test(inner) && /[\p{L}\p{N}\p{M}]$/u.test(text.slice(0, start))) insert(start + 2);
+    if (/[\p{P}\p{S}]$/u.test(inner) && /^[\p{L}\p{N}\p{M}]/u.test(text.slice(at + 2))) insert(at);
   }
+  function visit(node: MarkdownNode) {
+    const { start, end } = bounds(node);
+    if (node.type === "text") {
+      for (const match of text.slice(start, end).matchAll(/\*\*/g)) marker(start + match.index);
+      return;
+    }
+    if (node.type === "strong" && text.startsWith("**", start)) {
+      marker(start);
+      node.children.forEach(visit);
+      marker(end - 2);
+      return;
+    }
+    opening = undefined;
+    // Autolinks use the same bytes for both the label and the destination.
+    if (node.type === "link" && text[start] !== "[") return;
+    if ("children" in node) node.children.forEach(visit);
+    opening = undefined;
+  }
+  visit(root);
   if (!added.size) return root;
   copy += text.slice(from);
   const parsed = parser.parse(copy);
