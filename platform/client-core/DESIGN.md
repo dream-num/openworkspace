@@ -4,6 +4,8 @@ How this part is built. What it owns and where it stands is in [README.md](READM
 
 ## Service availability (EXT-11)
 
+An app's `service` (defaulting to its id) identifies the module that owns its actions. A separate `availabilityService` can gate its entry point. Drive opens with the `files` catalog alone, while its actions still belong to `drive`. Admin groups both module ids together for flow restrictions and uses the entry service for start page exclusions.
+
 Project identity readers release their live subscription and cached permissions when Projects becomes unavailable. They read again when it returns. Only the current request can publish a result, including after a rapid off/on change in the same workspace.
 
 The page combines the session's `servicesOff` and `servicesNotLoaded` for its manifests and contributions. A Live `services` hint and each connection prompt a session read. An unanswered check gets one retry after one second. A reset waits for a confirmed session in the same workspace before refreshing readers. The page keeps its current URL and mounted services. An unavailable route distinguishes a missing server module from an organization switch. A client can only offer modules included in its build.

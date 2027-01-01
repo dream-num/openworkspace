@@ -657,6 +657,8 @@ export interface AppManifest {
    * organization that turned it off has the app left out of the launcher, and its pages say so.
    */
   service?: string;
+  /** Service required to open this app when it differs from the module that owns its actions. */
+  availabilityService?: string;
   /** A side panel the app opens beside every page, from a button in the headers. */
   sidePanel?: SidePanel;
   /** Workspace link patterns and resource types this app declares for composers and link cards (LK0; CHAT-129). */
@@ -697,9 +699,10 @@ export function publicPageFor(route: string) {
   const path = route.split("/", 2)[1] ?? "";
   return installed.find((app) => app.publicPage?.path === path)?.publicPage?.Page;
 }
-/** Whether the organization turned the app's service off, by what the session says. */
+export const availabilityServiceOf = (app: AppManifest) => app.availabilityService ?? app.service ?? app.id;
+/** The session lists services unavailable on this server or turned off for the organization. */
 export const turnedOff = (app: AppManifest, off: readonly string[] | undefined) =>
-  Boolean(off?.includes(app.service ?? app.id));
+  Boolean(off?.includes(availabilityServiceOf(app)));
 /** Hosts can offer time selection without embedding the provider's editor. */
 export function availabilityCard(off?: readonly string[]) {
   return installed.find((app) => app.AvailabilityCard && app.state !== "planned" && !turnedOff(app, off))
