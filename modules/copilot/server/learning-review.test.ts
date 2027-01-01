@@ -175,6 +175,7 @@ test("review reasons share a retryable notice and a dismissed skill link cannot 
   const deliveries: StoredNotice[] = [];
   let failed = "";
   let alert = "blocked";
+  let state = "new";
   let reviewKeys = ["expired", "held", "expired"];
   const proposals = [{ id: "first", createdAt: at, status: "proposed", kind: "skill", draftPayload: {} }];
   const query = {
@@ -209,7 +210,12 @@ test("review reasons share a retryable notice and a dismissed skill link cannot 
         effect: "none",
         acts: [{ resource: "notifications.attention", act: "read" }],
       },
-      run: async () => ({ items: [] }),
+      run: async () => ({
+        items: [
+          { state, resource: { type: "copilot.learning.assets", id: deliveries[0]?.id } },
+          { state, resource: { type: "copilot.learning.skill", id: deliveries[2]?.id } },
+        ],
+      }),
     },
   ]);
   const review = learningReview({
@@ -254,15 +260,32 @@ test("review reasons share a retryable notice and a dismissed skill link cannot 
   reviewKeys = ["held"];
   await run(at + 2 * day);
   assert.equal(deliveries.length, 2, "resolving one of the issues does not require another review notice");
-  await run(at + 9 * day);
+  await run(at + 8 * day);
   assert.deepEqual(
     deliveries.map((item) => item.learning),
     ["assets", "skill", "skill"],
   );
+  alert = "";
+  reviewKeys = [];
+  await run(at + 9 * day);
+  assert.equal(current.learning?.assetDigest, undefined);
   alert = "new-policy";
   await run(at + 10 * day);
+  assert.equal(deliveries.length, 3, "the still-unread review already opens the latest list");
+  state = "seen";
+  alert = "changed-authority";
+  await run(at + 11 * day);
   assert.deepEqual(
     deliveries.map((item) => item.learning),
     ["assets", "skill", "skill", "assets"],
   );
+  state = "new";
+  proposals.push({ ...proposals[0], id: "next-month", createdAt: at + 40 * day });
+  await run(at + 40 * day);
+  assert.equal(deliveries.length, 4, "an unread live skill link can carry next month's additions");
+  assert.ok(current.learning?.announcedSkills?.includes("next-month"));
+  state = "dismissed";
+  proposals.push({ ...proposals[0], id: "after-dismissal", createdAt: at + 41 * day });
+  await run(at + 41 * day);
+  assert.equal(deliveries.length, 5);
 });

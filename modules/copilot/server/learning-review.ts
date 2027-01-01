@@ -42,6 +42,7 @@ export interface LearningReview {
   skillNoticeId?: string;
   assetDigest?: string;
   assetReasons?: string[];
+  assetNoticeId?: string;
   repairs?: { id: string; original: number; revision: number }[];
   announcedSkills?: string[];
   preferences?: { key: string; slot?: string; observations: { day: string; at: number; run: string }[] }[];
@@ -349,6 +350,7 @@ export function learningReview(options: {
         skillNoticeId: work.learning?.skillNoticeId,
         assetDigest: work.learning?.assetDigest,
         assetReasons: work.learning?.assetReasons,
+        assetNoticeId: work.learning?.assetNoticeId,
         announcedSkills: work.learning?.announcedSkills ?? [],
       };
       try {
@@ -375,6 +377,7 @@ export function learningReview(options: {
             skillNoticeId: digest.skillNoticeId,
             assetDigest: digest.assetDigest,
             assetReasons: digest.assetReasons,
+            assetNoticeId: digest.assetNoticeId,
             announcedSkills: digest.announcedSkills.length ? digest.announcedSkills : undefined,
             deferredSkills: digest.deferredSkills.length ? digest.deferredSkills : undefined,
           },
@@ -388,7 +391,10 @@ export function learningReview(options: {
     at: number,
     signal: AbortSignal,
     work: StoredWork,
-    digest: Pick<LearningReview, "skillNoticeAt" | "skillNoticeId" | "assetDigest" | "assetReasons"> & {
+    digest: Pick<
+      LearningReview,
+      "skillNoticeAt" | "skillNoticeId" | "assetDigest" | "assetReasons" | "assetNoticeId"
+    > & {
       deferredSkills: string[];
       announcedSkills: string[];
     },
@@ -418,6 +424,17 @@ export function learningReview(options: {
     };
     if (signal.aborted) return;
     const noticeId = (kind: string, key: string) => "learning-" + fingerprint([context.workspace, person, kind, key]);
+    const inboxState = async (kind: "assets" | "skill", id: string) => {
+      const list = await call<{ items: { state: string; resource?: { type: string; id: string } }[] }>(
+        "notifications.attention.list",
+        { status: "all", kind: LEARNING_ATTENTION_KINDS.suggestion, limit: 100 },
+      );
+      if (!list) return;
+      return (
+        list.items.find((row) => row.resource?.type === "copilot.learning." + kind && row.resource.id === id)?.state ??
+        "absent"
+      );
+    };
     const offer = async (kind: "memory" | "knowledge" | "skill" | "assets", key: string, runs?: string[]) => {
       const id = noticeId(kind, key);
       if (signal.aborted || (await repository.notice(context.workspace, options.session(person), id))) return;
@@ -484,13 +501,23 @@ export function learningReview(options: {
       // Keep only fingerprints, and retain the aggregate for old records.
       const current = [...(assessment?.reasons ?? []), ...reasons.map((id) => fingerprint(["review", id]))];
       const previous = new Set(digest.assetReasons);
-      if (key !== digest.assetDigest && current.some((reason) => !previous.has(reason)))
-        await offer("assets", fingerprint([key, String(work.learning?.pending?.since ?? at)]));
+      if (key !== digest.assetDigest && current.some((reason) => !previous.has(reason))) {
+        // An unread link already opens the current list. Once read or
+        // dismissed, a new reason needs its own reachable notification.
+        const state = digest.assetNoticeId && (await inboxState("assets", digest.assetNoticeId));
+        if (state !== "new" && state !== "presented" && state !== "snoozed") {
+          const notice = fingerprint([key, String(work.learning?.pending?.since ?? at)]);
+          await offer("assets", notice);
+          digest.assetNoticeId = noticeId("assets", notice);
+        }
+      }
       digest.assetDigest = key;
       digest.assetReasons = current;
     } else if (result) {
       digest.assetDigest = undefined;
       digest.assetReasons = undefined;
+      // A quiet day clears the reasons, not the live inbox link. Its
+      // actual state will be checked again when a new reason arrives.
     }
     // A proposal can be durable even when delivery failed. Only recover still-applicable
     // candidates created since this check started, and keep paired methods with their flow.
@@ -543,18 +570,10 @@ export function learningReview(options: {
       let covered = (existing.length > 0 || reviewed) && age < 28 * 86_400_000;
       // A dismissed card has no detail renderer. Never mark a new arrival
       // as announced on an inaccessible link, even during the cooldown.
-      if (covered && additions.length && digest.skillNoticeId) {
-        const list = await call<{ items: { state: string; resource?: { type: string; id: string } }[] }>(
-          "notifications.attention.list",
-          { status: "all", kind: LEARNING_ATTENTION_KINDS.suggestion, limit: 100 },
-        );
-        if (list)
-          covered = list.items.some(
-            (row) =>
-              row.resource?.type === "copilot.learning.skill" &&
-              row.resource.id === digest.skillNoticeId &&
-              !["dismissed", "expired", "decided"].includes(row.state),
-          );
+      if ((existing.length || reviewed) && additions.length && digest.skillNoticeId) {
+        const state = await inboxState("skill", digest.skillNoticeId);
+        if (state === "new" || state === "presented" || state === "snoozed") covered = true;
+        else if (state) covered = covered && !["absent", "dismissed", "expired", "decided"].includes(state);
       }
       digest.deferredSkills.push(...ids.filter((id) => !ready.has(id) || (!covered && hold)).slice(0, 100));
       if (additions.length && covered) {

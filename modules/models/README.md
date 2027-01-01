@@ -116,6 +116,12 @@ Three consecutive weekly observations can qualify for both a skill and a schedul
 
 #### Evidence of reuse
 
+A refusal can pause unsolicited offers for the same owner, duties, subject and ordered checks. A burst of repeats is insufficient. Continuing work on separate days or verified evidence can qualify it again. The existing review remains available. Incomplete evidence is separate from a person's rejection.
+
+After reassignment, the same job on three clean days in each of two consecutive observation periods spanning at least 30 days can confirm a continuing responsibility. Earlier work cannot increase the current effort estimate or undo a refusal. An idle weekly draft need not block a different job sharing a supporting read when a new lead operation, a different final check and four consecutive weeks since saving the draft confirm the new schedule. Enabling the schedule still requires the owner's decision.
+
+When structure capture is allowed, an unsuccessful private verification can contribute a reserved failure category. An evaluation release generates a synthetic test for each category and combination of source types, at most once per department. It includes no original question, evidence, answer or skill identifier. The normal governance, opt-out, erasure and pending review rules apply. These examples never supply training trajectories, employee preferences or automatic approval.
+
 Automatic proposals for skills and recurring flows pause if at least two of the last three matching trajectories required edits. A later stable window can qualify again. A saved method executing its own steps cannot produce another copy of itself. The proposal preview reports distinct days, steps, completions and edits. An edit is evidence of intervention and does not by itself establish an error.
 
 A server-recorded trajectory may contain a private use receipt on an existing step. It identifies the revision, output and observed result. Only the internal capture port can attach receipts. Capture exports omit these identifiers, and receipts do not enter learning samples. The reader applies the employee's current primary department, structure capture policy, opt-out, erasure and sensitivity rules. Feedback is resolved against the same output at read time so its deletion removes its influence.

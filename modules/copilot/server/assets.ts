@@ -26,6 +26,8 @@ import {
 import type { AssetValue, FlowRevision, Observation } from "./asset-value.ts";
 import { approvedSynonyms, fitsPurpose, operation, purposeScope } from "./document-purpose.ts";
 import type { AiFeedbackStore } from "./feedback-repository.ts";
+import { replayStrategies, revisionHistory } from "./learning-cycle.ts";
+import type { Strategy } from "./learning-cycle.ts";
 import type { CopilotRepository, StoredWork } from "./repository.ts";
 
 type Kind = "knowledge" | "memory" | "skill" | "flow";
@@ -35,6 +37,7 @@ export interface SkillSelection {
   attachments: ReadonlySet<string>;
   matches: Set<string>;
   recorded: Map<string, NonNullable<MethodStatus["learnedSkill"]>>;
+  strategies?: Map<string, Strategy[]>;
 }
 export interface AssetRef {
   kind: Kind;
@@ -372,6 +375,7 @@ export function createAssets(options: {
         )
           continue;
         use.delivery = delivery.edited ? (delivery.change ?? "edited") : "unchanged";
+        if (use.delivery === "business") use.adverseAt = delivery.at;
       }
     }
     if (uses.length && options.feedback) {
@@ -383,7 +387,9 @@ export function createAssets(options: {
       });
       withFeedback(
         uses,
-        ratings.filter((r) => r.userId === context.actor.id && r.workspace === context.workspace),
+        ratings.filter(
+          (r) => r.userId === context.actor.id && r.workspace === context.workspace && r.createdAt <= now(),
+        ),
       );
     }
     return uses;
@@ -391,7 +397,11 @@ export function createAssets(options: {
 
   // The user can still choose a method explicitly to retry it. Resolve
   // its actual file revision before applying a hold to automatic selection.
-  async function reconsider(context: ExecutionContext, candidates: { id: string; revision?: number }[]) {
+  async function reconsider(
+    context: ExecutionContext,
+    candidates: { id: string; revision?: number }[],
+    selection?: SkillSelection,
+  ) {
     const held = new Set<string>();
     if (!candidates.some((c) => c.revision !== undefined)) return held;
     const uses = await history(context);
@@ -402,14 +412,19 @@ export function createAssets(options: {
       if (revision === undefined) continue;
       const target = { kind: "skill" as const, id };
       const term = work?.assetTerms?.find((t) => key(t.target) === key(target));
-      const value = assetValue(
-        target,
-        String(revision),
-        uses.filter((u) => u.at > (term?.reviewedAt ?? 0)),
-        at,
-        false,
-      );
+      const applicable = uses.filter((u) => u.at > (term?.reviewedAt ?? 0));
+      const value = assetValue(target, String(revision), applicable, at, false);
       if (value?.action === "update" || value?.action === "retire") held.add(id);
+      else if (
+        selection?.strategies &&
+        selection.recorded.get(id)?.revision === revision &&
+        applicable.some((u) => u.id === id && u.trial)
+      ) {
+        const qualified = replayStrategies(revisionHistory(target, String(revision), applicable, at)).filter(
+          (s) => s.stage === "released",
+        );
+        if (qualified.length) selection.strategies.set(id, qualified);
+      }
     }
     return held;
   }

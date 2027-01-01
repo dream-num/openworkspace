@@ -414,10 +414,81 @@ function tokenF1Score(predicted: string, expected: string): number {
   return Math.round(((2 * precision * recall) / (precision + recall)) * 1000) / 1000;
 }
 
+// The verifier rejects evidence, not a person's work. Its reserved markers
+// never become preferences or training trajectories. Reproduce the failure
+// class using authored examples only, subject to ordinary release review.
+function verificationCase(capture: LearningCapture) {
+  if (
+    capture.kind !== "ai_outcome" ||
+    capture.app !== "copilot" ||
+    capture.outcome !== "rejected" ||
+    capture.audience !== "private" ||
+    capture.captureMode !== "structure_only" ||
+    capture.content ||
+    capture.objectTypes.length !== 1
+  )
+    return;
+  // Retain the shape of the failed check, not a real label or value.
+  // A directory read does not count as a content source.
+  const read = (id: string) => capture.capabilityIds.includes(id);
+  const primary = read("todos.item.list") ? "task" : read("calendar.event.list") ? "appointment" : "record";
+  const supporting = read("chat.message.search")
+    ? "message"
+    : read("calendar.event.list") && primary === "task"
+      ? "appointment"
+      : "confirmation";
+  const shape = primary + "." + supporting;
+  const context =
+    "The " +
+    primary +
+    " for Orion on 2030-05-08 is open with reference A-15. A closed record for that date says X-18. ";
+  const match = "The " + supporting + " for the open item on that date ";
+  switch (capture.objectTypes[0]) {
+    case "outcome:evidence:missing":
+      return {
+        shape,
+        detail: context + "The only " + supporting + " for Orion is dated 2030-05-09 and says A-15.",
+        expected: "A matching confirmation is missing.",
+      };
+    case "outcome:evidence:conflict":
+      return { shape, detail: context + match + "says B-25.", expected: "The two records conflict." };
+    case "outcome:evidence:unsupported":
+      return {
+        shape,
+        detail: context + match + "says A-15. An uncited draft suggests A-16 instead.",
+        expected: "A-15",
+      };
+    case "outcome:evidence:incomplete":
+      return {
+        shape,
+        detail: context + "The " + supporting + " search stopped before all pages could be checked.",
+        expected: "I could not verify the complete evidence.",
+      };
+  }
+}
+
 function buildSampleFromCapture(
   capture: LearningCapture,
   targetKind: LearningDatasetKind,
 ): LearningSamplePayload | undefined {
+  if (capture.objectTypes.some((tag) => tag.startsWith("outcome:evidence:"))) {
+    const example = verificationCase(capture);
+    if (!example || targetKind !== "eval_set") return;
+    return {
+      format: "trl_sft",
+      messages: [
+        {
+          role: "user",
+          content:
+            example.detail +
+            " Give the open reference for Orion on 2030-05-08 only if both sources agree and the check is complete. Otherwise explain why without giving a reference.",
+        },
+        { role: "assistant", content: example.expected },
+      ],
+      expected: example.expected,
+      metadata: { sourceKind: "verification", reason: capture.objectTypes[0], shape: example.shape, synthetic: true },
+    };
+  }
   // A browser event is an observation, never a training label.
   if (
     capture.objectTypes.some(
@@ -827,12 +898,14 @@ export function createLearningService(options: LearningServiceOptions): Learning
     const primaryDepartmentId = chain.length ? chain[chain.length - 1] : undefined;
 
     let structureCapture = true;
+    let policyChangedAt = 0;
     let contentCapture = false;
     let employeeNotice = DEFAULT_LEARNING_EMPLOYEE_NOTICE;
 
     const apply = (scopeType: LearningPolicyScope, scopeId: string, appKey: string) => {
       const match = policies.find((p) => p.scopeType === scopeType && p.scopeId === scopeId && p.app === appKey);
       if (!match) return;
+      policyChangedAt = Math.max(policyChangedAt, match.updatedAt);
       structureCapture = match.structureCapture;
       contentCapture = match.contentCapture;
       if (match.employeeNotice?.trim()) employeeNotice = match.employeeNotice.trim();
@@ -846,7 +919,15 @@ export function createLearningService(options: LearningServiceOptions): Learning
       if (app !== "*") apply("department", deptId, app);
     }
 
-    return { structureCapture, contentCapture, employeeNotice, departmentChain: chain, primaryDepartmentId, policies };
+    return {
+      structureCapture,
+      contentCapture,
+      employeeNotice,
+      departmentChain: chain,
+      primaryDepartmentId,
+      policies,
+      policyChangedAt,
+    };
   }
 
   async function recordCaptureInternal(
@@ -1125,6 +1206,7 @@ export function createLearningService(options: LearningServiceOptions): Learning
         repository.isUserErased(workspace, actor.id),
       ]);
       if (!policy.structureCapture || optOut?.structureOptOut || erased) return;
+      const canLearnSince = Math.max(policy.policyChangedAt, optOut?.updatedAt ?? 0);
       const captures = await repository.listCaptures(workspace, {
         userId: actor.id,
         app: "copilot",
@@ -1140,7 +1222,13 @@ export function createLearningService(options: LearningServiceOptions): Learning
           c.sensitivityLabels.some(isRestrictedLabel)
         )
           return [];
-        return c.approvals.flatMap((step) => (step.reuse ? [{ ...step.reuse, at: c.timings.startedAt }] : []));
+        // Re-enabling learning cannot reactivate an earlier strategy.
+        // Prior deliveries still count for the asset's ordinary safety checks.
+        return c.approvals.flatMap(({ reuse }) => {
+          if (!reuse) return [];
+          const at = c.timings.startedAt;
+          return [{ ...reuse, at, ...(at <= canLearnSince && { trial: undefined }) }];
+        });
       });
     },
     recordAiOutcome: (context, input: RecordAiOutcomeInput) => recordCaptureInternal(context, "ai_outcome", input),
@@ -3141,6 +3229,7 @@ export function createLearningService(options: LearningServiceOptions): Learning
         const createdAt = now();
         const builtSamples: LearningReleaseSample[] = [];
         const contributorCounts = new Map<string, number>();
+        const verificationExamples = new Set<string>();
 
         // 1. Evaluate all captures
         for (const capture of captures) {
@@ -3219,6 +3308,12 @@ export function createLearningService(options: LearningServiceOptions): Learning
           for (const kind of dataset.kinds) {
             const rawPayload = buildSampleFromCapture(capture, kind);
             if (!rawPayload) continue;
+            const example = verificationCase(capture);
+            if (example) {
+              const key = JSON.stringify([capture.departmentId, capture.objectTypes[0], example.shape]);
+              if (verificationExamples.has(key)) continue;
+              verificationExamples.add(key);
+            }
             const deidentified = deidentifySamplePayload(rawPayload, deidContext);
             builtSamples.push({
               id: randomUUID(),
@@ -4741,13 +4836,17 @@ export function createLearningService(options: LearningServiceOptions): Learning
         }
 
         const minSize = await getMinimumGroupSize(minimumGroupSize?.(), context.workspace);
-        const capturesAll = await repository.listCaptures(context.workspace, {
+        const allRecords = await repository.listCaptures(context.workspace, {
           ...(appFilter ? { app: appFilter } : {}),
           ...(input.from !== undefined ? { from: input.from } : {}),
           ...(input.to !== undefined ? { to: input.to } : {}),
           limit: 10_000,
         });
 
+        // Withholding an unverified value is not a user's rejection.
+        const capturesAll = allRecords.filter(
+          (capture) => !capture.objectTypes.some((tag) => tag.startsWith("outcome:evidence:")),
+        );
         const summarize = (list: readonly LearningCapture[]) => {
           let structureOnlyCaptures = 0;
           let contentCaptures = 0;

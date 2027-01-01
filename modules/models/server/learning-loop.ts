@@ -476,6 +476,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
     // A job may still run after week one leaves the observation window.
     const observed = new Map<string, string[]>();
     const recentWork = new Map<string, LearningCapture[]>();
+    const priorWork = new Map<string, LearningCapture[]>();
     const evidenceById = new Map<string, WorkEvidence>();
     const outcomes = new Map<string, { accepted: number; approved: number; edited: number }>();
     const zone = context.localization?.timeZone ?? "UTC";
@@ -486,6 +487,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
       const at = checkedAt;
       const calendar = calendarDays(zone, at);
       const firstDay = addDays(calendar.today, -29);
+      const priorDay = addDays(firstDay, -30);
       // A busy inbox can hold several pending skills against the same 2,000
       // records. Partition once before checking each proposal's evidence.
       const patterns = new Map<string, LearningCapture[]>();
@@ -510,6 +512,17 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
           continue;
         }
         recentWork.set(p.id, recent);
+        // methodEvidence already requires this exact purpose and excludes
+        // the prior role. Do not let an old transfer flag suppress a job
+        // independently confirmed across two observation periods.
+        if (p.draftPayload.afterTransfer && typeof p.draftPayload.evidenceAfter === "number")
+          priorWork.set(
+            p.id,
+            current.filter((c) => {
+              const date = calendar.day(c.createdAt);
+              return date >= priorDay && date < firstDay;
+            }),
+          );
         if (p.draftPayload.discovered) {
           if (
             !recent.some((c) => c.createdAt >= at - offerLifetime) ||
@@ -639,6 +652,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
             (time) => calendar.day(time),
             effort.potentialReduction,
             previews?.length ?? 0,
+            priorWork.get(item.id),
           ),
         );
         const completed = observedOutcomes.accepted + observedOutcomes.approved;
@@ -2048,7 +2062,11 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               createdAt: ts,
             };
             if (
-              deferWeeklyPurpose(proposal, idle) ||
+              deferWeeklyPurpose(
+                proposal,
+                idle,
+                (at) => weeks >= 4 && [...group.dates].toSorted().at(-4)! > calendar.day(at),
+              ) ||
               (automatic && (active.covers(proposal) || (await covered(proposal))))
             )
               continue;

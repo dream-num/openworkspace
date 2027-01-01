@@ -1,4 +1,7 @@
 export default {
+  "copilot.lookup.missingReference": "Thiếu xác nhận phù hợp. Tôi không thể xác minh một mã tham chiếu duy nhất.",
+  "copilot.lookup.conflictingReferences":
+    "Các bản ghi mâu thuẫn với nhau. Tôi không thể xác minh một mã tham chiếu duy nhất.",
   "copilot.skill.verifyFigures":
     "Trước khi báo cáo số liệu, hãy chạy lại các bước kiểm tra chỉ đọc theo phạm vi và kỳ hiện tại. Đối chiếu nguồn và đơn vị của từng giá trị rồi trích dẫn nguồn. Giải thích mọi chênh lệch hoặc dữ liệu còn thiếu và đánh dấu giá trị là chưa xác nhận. Không dùng lại số liệu từ câu trả lời trước.",
   "copilot.notify.welcome": "{agent} đã lên lịch kiểm tra lần đầu",

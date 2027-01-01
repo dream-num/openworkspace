@@ -1,9 +1,10 @@
 import type { FeedbackRecord } from "@open-workspace/core/ai-feedback";
-import type { AssetUseReceipt, DraftEdit } from "@open-workspace/core/learning";
+import type { AssetUseReceipt, DraftEdit, LearningTrial } from "@open-workspace/core/learning";
 import type { AssetRef } from "./assets.ts";
+import { deliveryWindow, evidenceOf, evidenceWindow, revisionHistory } from "./learning-cycle.ts";
 
 const day = 86_400_000;
-export const evidenceWindow = 90 * day;
+export { evidenceWindow };
 // A busy unrelated flow can consume the whole first page. Recover small
 // histories without counting any launch twice or issuing unbounded reads.
 export async function flowHistories<T extends { flow: string }>(
@@ -25,6 +26,8 @@ export async function flowHistories<T extends { flow: string }>(
 }
 
 export interface Observation extends AssetRef {
+  trial?: LearningTrial;
+  adverseAt?: number;
   at: number;
   revision: number;
   output: string;
@@ -204,6 +207,7 @@ export function withFeedback(uses: Observation[], feedback: FeedbackRecord[]) {
     // A rating of a comparison cannot be attributed to any one of its documents.
     if (use.kind === "knowledge") continue;
     use.result = rating.verdict === "good" ? "endorsed" : "corrected";
+    if (use.result === "corrected") use.adverseAt = rating.createdAt;
   }
 }
 
@@ -217,18 +221,7 @@ export function assetValue(
   promotable: boolean,
   priorEdits?: AssetValue["priorEdits"],
 ): AssetValue | undefined {
-  const eligible = observations
-    .filter(
-      (o) =>
-        o.kind === asset.kind &&
-        o.id === asset.id &&
-        String(o.revision) === revision &&
-        o.at <= now &&
-        o.at >= now - evidenceWindow,
-    )
-    .toSorted((a, b) => b.at - a.at);
-  const seen = new Set<string>();
-  const uses = eligible.filter((o) => !seen.has(o.output) && seen.add(o.output));
+  const uses = revisionHistory(asset, revision, observations, now);
   if (!uses.length) return;
   const days = (items: Observation[]) => new Set(items.map((o) => Math.floor(o.at / day))).size;
   const corrected = (o: Observation) => o.result === "corrected" || o.delivery === "business";
@@ -249,23 +242,10 @@ export function assetValue(
   const recent = uses.filter((o) => o.at >= now - 30 * day);
   // Use independent work days. Repeated successes on one day must not
   // hide previous failures. An explicit correction wins within a day.
-  const adverse = (o: Observation) => corrected(o) || o.result === "failed" || o.result === "conflict";
-  const verified = (o: Observation) =>
-    succeeded(o) &&
-    (o.result === "endorsed" || o.delivery !== undefined || o.outcome === "opened" || o.outcome === "applied");
-  const daily = new Map<number, Observation>();
-  for (const use of recent) {
-    // Unobserved consumption cannot displace a confirmed correction.
-    if (!adverse(use) && !verified(use)) continue;
-    const date = Math.floor(use.at / day);
-    const previous = daily.get(date);
-    if (!previous || (!adverse(previous) && (adverse(use) || verified(use)))) daily.set(date, use);
-  }
-  const last = [...daily.values()].slice(0, 3);
-  const verifiedDays = last.filter(verified).length;
+  const verified = (o: Observation) => evidenceOf(o) === "delivered";
+  const { verifiedDays, negative } = deliveryWindow(recent);
   // An unattributed edit is neutral. Recognized signatures and layout edits
   // preserve the business result but still count towards raw editing effort.
-  const negative = last.filter(adverse);
   let action: AssetValue["action"] = "keep";
   if (asset.kind !== "knowledge") {
     if (days(negative.filter((o) => o.result === "failed" || o.result === "conflict")) >= 3) action = "retire";

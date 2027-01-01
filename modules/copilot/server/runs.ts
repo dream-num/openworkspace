@@ -103,6 +103,7 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { Identity } from "@open-workspace/server-core/identity";
 import type { AudienceAnswers, OfficeUploadPassages, UploadPassages } from "@open-workspace/server-core/knowledge";
 import type { LearningCapturePort, LearningGovernancePort } from "@open-workspace/server-core/learning";
+import { messageLocalization } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { compactEvidence, excerpts, materialBudget, textCost } from "@open-workspace/server-core/models";
 import type { ModelService } from "@open-workspace/server-core/models";
@@ -259,6 +260,8 @@ import {
 import { explicitIssue, observedFormat, reportSources } from "./providers/answer-review.ts";
 import { piProvider } from "./providers/pi.ts";
 import { recapRequest, repeatedTopic } from "./recap.ts";
+import { referenceCheck } from "./reference-check.ts";
+import type { ReferenceResult } from "./reference-check.ts";
 import type { CopilotRepository, StoredRun, StoredSession } from "./repository.ts";
 import type { ReviewReferenceReader } from "./review-references.ts";
 import { copilotMessages } from "./run-messages.ts";
@@ -880,6 +883,11 @@ interface Live {
   skillRevision?: number;
   observedTools?: string[];
   methodReads?: readonly string[];
+  checkVariants?: () => Promise<boolean>;
+  references?: ReturnType<typeof referenceCheck>;
+  referenceResult?: ReferenceResult;
+  failedReader?: string;
+  lookupFailure?: "incomplete" | "unsupported";
   methodSubject?: string;
   reportUses?: { id: string; revision: number; heading?: string; format?: ReportFormat }[];
   officeReads?: Map<string, { id: string; revision?: number; text?: string }>;
@@ -2750,6 +2758,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               live.editGuard.reason = (await copilotMessages(live.base))("copilot.lookup.editRequired");
             }
           }
+          if (live.references) {
+            live.references.observe(entry.id, output);
+            // The local verifier consumes typed records. Never copy inbox
+            // contents into the model transcript or a step summary.
+            return { text: "{}", isError: false };
+          }
           let material =
             live.bounded?.material && entry.id !== "mail.draft.save" ? live.bounded.material(output) : output;
           if (live.adminDirectory && setting?.query) material = live.adminDirectory.search(output, setting.query);
@@ -3569,6 +3583,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         }
       } catch (error) {
         const ref = waitingRequest(error);
+        if (live.references && !ref && !signal.aborted && !(error instanceof Proposed))
+          rememberReaderFailure(live, tool.capability, error);
         if (!ref || asked >= 3) throw error;
         if (live.background) {
           const detailRule = isWorkspaceError(error)
@@ -3856,6 +3872,21 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     return undefined;
   }
 
+  function rememberReaderFailure(live: Live, capability: string, error: unknown) {
+    // Loss of access, an absent record or a refused operation says
+    // nothing about whether the reader itself can complete the work.
+    if (isWorkspaceError(error) && !["internal", "unavailable", "rate_limited"].includes(error.code)) return;
+    if (live.methodReads && live.references?.plan.some((step) => step.id === capability))
+      live.failedReader = capability;
+  }
+
+  async function currentMethod(live: Live) {
+    if (live.checkVariants) return live.checkVariants();
+    const skill = live.record.skills?.[0]?.id;
+    const current = skill && (await options.skills?.forRun(live.base, "", [skill]));
+    return !!current && current.used[0]?.id === skill && current.revision === live.skillRevision;
+  }
+
   function hooks(live: Live, speak?: (run: string, delta: string) => void): AgentHooks {
     const decide = (call: string, answer: GateAnswer) => {
       if (!answer.allow) forgetTaskReads(live.record);
@@ -3869,10 +3900,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       async before({ id, tool, input }, _signal) {
         // A transfer or edit can race an earlier read. Never run the
         // remaining checks using the old skill's authorization.
-        if (live.methodReads?.includes(tool.capability)) {
-          const skill = live.record.skills?.[0]?.id;
-          const current = skill && (await options.skills?.forRun(live.base, "", [skill]));
-          if (!current || current.used[0]?.id !== skill || current.revision !== live.skillRevision)
+        if (live.methodReads && (live.references || live.methodReads.includes(tool.capability))) {
+          if (!(await currentMethod(live)))
             return decide(id, { allow: false, outcome: "refused", reason: sourceUnavailable });
         }
         if (
@@ -3926,6 +3955,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         };
         const capability = { id: tool.capability, effect: tool.effect };
         const ruled = await registry.agentDecision(deciding, capability);
+        if (live.references?.inferred && ruled.decision !== "allowed")
+          return decide(id, { allow: false, outcome: "refused", reason: sourceUnavailable });
         if (ruled.decision === "forbidden") return forbidden(ruled);
         if (ruled.decision === "ask" && live.background && options.work) {
           // Nobody is there to answer: what the rules ask first is proposed to the person, a request with the agent's
@@ -4118,6 +4149,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
   ) {
     const { record } = live;
     const sources = answerSources(record);
+    if (live.references && result.state === "done" && !live.stopping) {
+      const checked = live.referenceResult;
+      if (!checked || checked.state === "partial" || (checked.state === "verified" && result.answer !== checked.value))
+        result = { state: "failed", answer: "", error: sourceUnavailable };
+    }
     // A provider may return a draft even after a tool signalled incomplete evidence.
     if (live.methodReads && result.state === "done" && !live.stopping) {
       const completed = record.steps.filter((step) => step.outcome === "done");
@@ -4346,7 +4382,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           knowledgeSources: [...new Set(knowledgeSources)],
           ...(live.base.correlationId ? { correlationId: live.base.correlationId } : {}),
           recipientUserId: record.user,
-          ...(!skipCapture && record.answer ? { outputText: record.answer } : {}),
+          ...(!skipCapture && !live.references && record.answer ? { outputText: record.answer } : {}),
         })
         .catch(() => undefined);
       pendingCaptures.add(reg);
@@ -4400,6 +4436,43 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           !hasDeclined &&
           !live.base.delegation;
         const failed = record.state === "failed" || doneSteps.some((step) => step.outcome === "failed");
+        // A safe abstention is neither a completed method nor negative
+        // feedback about a person or a skill. Reject only the evidence.
+        if ((live.references && (failed || live.referenceResult?.state !== "verified")) || live.lookupFailure) {
+          if (
+            privateUse &&
+            doneSteps.length &&
+            doneSteps.every((step) => step.outcome === "done" || step.outcome === "failed")
+          ) {
+            const reason = live.referenceResult?.state;
+            const category =
+              live.lookupFailure ?? (reason === "conflict" || reason === "missing" ? reason : "incomplete");
+            const reader = live.failedReader;
+            const step = reader && approvals.find((s) => s.capability === reader);
+            const evidence = {
+              app: "copilot",
+              audience: "private" as const,
+              outcome: "rejected" as const,
+              capabilityIds: step ? [...new Set([...capabilityIds, step.capability])] : capabilityIds,
+              objectTypes: ["outcome:evidence:" + category],
+            };
+            if (failed && step && live.skillRevision !== undefined && record.skills?.length === 1) {
+              // Private receipts never enter evaluation datasets. Keep
+              // the withdrawal separate from the anonymous failure shape.
+              const id = record.skills[0].id;
+              step.reuse = { kind: "skill", id, revision: live.skillRevision, output: record.id, result: "failed" };
+              await options.learningCapture!.recordTrajectory(live.base, {
+                ...evidence,
+                sourceResourceType: "copilot.skill",
+                sourceResourceId: id,
+                approvals,
+                timings: { startedAt: record.startedAt, endedAt: record.endedAt },
+              });
+            }
+            await options.learningCapture!.recordAiOutcome(live.base, evidence);
+          }
+          return;
+        }
         const skill =
           privateUse &&
           record.skills?.length === 1 &&
@@ -4509,6 +4582,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             id: skill.id,
             revision: live.skillRevision!,
             output: record.id,
+            ...(!failed &&
+              !conflict &&
+              live.referenceResult?.state === "verified" && {
+                trial: live.references?.trial(
+                  JSON.stringify([record.workspace, record.user, skill.id, live.skillRevision]),
+                ),
+              }),
             ...(!failed && !conflict && !hasApproved && combined > 1 && { combinedActions: combined }),
             result: failed ? "failed" : conflict ? "conflict" : "completed",
           };
@@ -4593,7 +4673,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           audience: isOrgWide ? "org_wide" : "private",
           ...(targetRes ? { sourceResourceType: targetRes.type, sourceResourceId: targetRes.id } : {}),
           content:
-            failed || conflict || (skill && reads.size > 1)
+            failed || conflict || live.references || (skill && reads.size > 1)
               ? undefined
               : {
                   prompt: record.prompt,
@@ -5791,7 +5871,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           !chosen.applied[0].flows?.length
             ? chosen.applied[0]
             : undefined;
-        const references = fit ? (chosen?.verifiedReads ?? capabilitiesNamed(fit.instructions)) : [];
+        const pending = chosen?.pending;
+        const references = chosen?.verifiedReads ?? (fit ? capabilitiesNamed(fit.instructions) : []);
         // Keep every check in a recorded method together. Intersect the
         // reviewed sequence with this turn's authorized read tools twice,
         // including after read-only and context filtering.
@@ -5832,8 +5913,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             calendarFollowUp,
             relatedSubject,
             timing.time?.mentions.some(pendingTime),
-            fit && complete ? chosen?.verifiedSubject : undefined,
-            fit && complete ? chosen?.verifiedReads : undefined,
+            (fit || pending) && complete ? chosen?.verifiedSubject : undefined,
+            (fit || pending) && complete ? chosen?.verifiedReads : undefined,
           );
         // A rule for later often reads like a question ("when someone...") and asks for nothing to be looked up now. What
         // stands beside it is read as ever, and a message that asks for reads alone allows no more because of a rule in it.
@@ -6323,6 +6404,35 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         // A batch reference can make an ordinary skill task look like a
         // document search. Keep its authorized reader unless the person
         // requested a particular source, a public search or a follow-up.
+        const referencesPlan =
+          ordinary &&
+          intent &&
+          !resolved &&
+          !starter &&
+          !directRead &&
+          !calendarFollowUp &&
+          !bounded &&
+          !projectContext &&
+          !live.memoryAsked &&
+          !live.linkEvidence &&
+          !live.proposal &&
+          !live.base.delegation &&
+          (!chosen?.used.length || (matched && chosen.verifiedReads && chosen.verifiedSubject))
+            ? referenceCheck(
+                prompt,
+                intent,
+                tools,
+                (matched || pending) && chosen?.verifiedSubject && chosen.verifiedReads
+                  ? {
+                      subject: chosen.verifiedSubject,
+                      reads: chosen.verifiedReads,
+                      strategies: chosen.strategies,
+                      variants: pending?.variants.map((v) => v.subject),
+                    }
+                  : undefined,
+                options.time && timing.time ? { time: options.time, zone: timing.time.frame.timeZone } : undefined,
+              )
+            : undefined;
         const skillRead =
           matched &&
           intent &&
@@ -6342,6 +6452,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         if (skillRead && intent?.readOnly && !references.includes("mail.message.search"))
           tools = await discoveryTools(intent, tools, inbox);
         const evidence =
+          !referencesPlan &&
           !directRead &&
           !skillRead &&
           intent?.specific &&
@@ -6370,6 +6481,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               )
             : undefined;
         live.sourceLookup = evidence;
+        if (referencesPlan) {
+          tools = tools.filter((t) => referencesPlan.plan.some((read) => t.capability === read.id));
+          initialTools = tools.map((t) => t.name);
+        }
         const prerequisites = !!(
           evidence &&
           matched &&
@@ -6872,7 +6987,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         // requests on their existing evidence paths. No inferred arguments.
         let method: AgentTask["starter"];
         if (
-          (skillRead || prerequisites) &&
+          (skillRead || prerequisites || referencesPlan) &&
+          (!pending || referencesPlan) &&
           live.readOnly &&
           chosen?.verifiedReads &&
           !starter &&
@@ -6895,6 +7011,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           );
           if (admissible.every(Boolean)) {
             live.methodReads = chosen.verifiedReads;
+            live.checkVariants = pending?.current;
             live.methodSubject = chosen.verifiedSubject;
             let index = 0;
             method = {
@@ -6913,9 +7030,77 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         // An ordinary lookup may still be possible when a recorded check
         // lost access. Never attribute that fallback to the saved method.
         if (chosen?.verifiedReads && !live.methodReads) live.skillRevision = undefined;
+        if (referencesPlan) {
+          if ((chosen?.used.length || pending) && !live.methodReads)
+            throw new WorkspaceError("forbidden", sourceUnavailable);
+          const plan = referencesPlan.plan;
+          let next = 0;
+          live.references = referencesPlan;
+          method = {
+            nextReads() {
+              const read = plan[next++];
+              if (!read) throw new WorkspaceError("precondition_failed", sourceUnavailable);
+              return [{ name: toolName(read.id), input: read.input }];
+            },
+            async readback() {
+              if (
+                !next ||
+                record.steps[next - 1]?.outcome !== "done" ||
+                record.steps[next - 1].capability !== plan[next - 1].id
+              )
+                throw new WorkspaceError("precondition_failed", sourceUnavailable);
+              if (next < plan.length) return;
+              await requireKeptRun(live);
+              const outcome = await referencesPlan.confirm(async (read) => {
+                const caller = acting(live);
+                const tool = tools.find((tool) => tool.capability === read.id)!;
+                const action = await checkAction(live, tool, read.input);
+                const policy = await registry.agentDecision(caller, { id: read.id, effect: "none" });
+                if (
+                  (action && !action.allow) ||
+                  policy.decision !== "allowed" ||
+                  (await registry.check(read.id, read.input, caller)).refusal
+                )
+                  throw new WorkspaceError("forbidden", sourceUnavailable);
+                try {
+                  return await registry.execute(read.id, read.input, caller);
+                } catch (error) {
+                  rememberReaderFailure(live, read.id, error);
+                  throw error;
+                }
+              });
+              await requireKeptRun(live);
+              if (live.methodReads && !(await currentMethod(live)))
+                throw new WorkspaceError("forbidden", sourceUnavailable);
+              if (pending && outcome.state === "verified") {
+                const bound = pending.variants.find((v) => v.subject === referencesPlan.verifiedSubject());
+                if (!bound) throw new WorkspaceError("precondition_failed", sourceUnavailable);
+                record.skills = [bound.skill];
+                live.skillRevision = bound.revision;
+                live.observedTools = [...references];
+                live.methodSubject = bound.subject;
+              }
+              live.referenceResult = outcome;
+              if (outcome.state === "verified") return outcome.value;
+              if (outcome.state === "partial") throw new WorkspaceError("precondition_failed", sourceUnavailable);
+              const t = await copilotMessages({
+                localization: messageLocalization(input.language, context.localization),
+              });
+              return outcome.state === "missing"
+                ? t("copilot.lookup.missingReference")
+                : t("copilot.lookup.conflictingReferences");
+            },
+          };
+        }
         live.agent = selectedProvider.start(
           {
             lookup: evidence,
+            ...(evidence &&
+              !intent?.publicSources && {
+                onLookupFailure(reason) {
+                  live.lookupFailure = reason;
+                },
+              }),
             ...(method &&
               (prerequisites
                 ? { beforeLookup: { names: reads.map((tool) => tool.name), nextReads: method.nextReads } }

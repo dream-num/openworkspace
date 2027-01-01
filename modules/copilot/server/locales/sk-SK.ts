@@ -1,4 +1,6 @@
 export default {
+  "copilot.lookup.missingReference": "Chýba zodpovedajúce potvrdenie. Nemôžem jednoznačne overiť referenčné číslo.",
+  "copilot.lookup.conflictingReferences": "Záznamy si odporujú. Nemôžem jednoznačne overiť referenčné číslo.",
   "copilot.skill.verifyFigures":
     "Pred uvedením čísla zopakujte uvedené kontroly iba na čítanie pre aktuálny rozsah a obdobie. Overte zdroj a jednotku každej hodnoty a uveďte zdroj. Vysvetlite rozdiely alebo chýbajúce údaje a označte hodnotu ako nepotvrdenú. Nepreberajte čísla zo starších odpovedí.",
   "copilot.notify.welcome": "{agent} naplánoval prvú kontrolu",

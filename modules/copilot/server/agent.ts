@@ -96,6 +96,8 @@ export interface AgentTask {
   /** The runtime performs these fixed reads. Only the rows the tools actually returned can appear in the answer. */
   starter?: {
     nextReads(): { name: string; input: Record<string, unknown> }[];
+    /** Only an authorized, complete set of fixed reads can end the turn directly. */
+    readback?(): Promise<string | undefined>;
     ranking?: { schema: JsonSchema; question(): string; render(output: unknown): string };
   };
   /** A single source sentence shared by the entire series of records. */
@@ -128,6 +130,7 @@ export interface AgentTask {
   /** The model may need to return an entire HTML page in one validated tool call. */
   siteDraft?: boolean;
   lookup?: Lookup;
+  onLookupFailure?(reason: "incomplete" | "unsupported"): void;
   /** Fixed checks on an approved method before a separate, explicitly requested source lookup. */
   beforeLookup?: { names: string[]; nextReads: NonNullable<AgentTask["starter"]>["nextReads"] };
   /** The caller asked to stop when the file does not allow edits. */

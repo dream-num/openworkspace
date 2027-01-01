@@ -3,10 +3,11 @@ import { writeFile } from "node:fs/promises";
 import type { TestContext } from "node:test";
 import type { LearningProposalRecord } from "../../platform/core/src/process-ops.ts";
 import { openCase, seedReports } from "./team-active.mts";
+import type { EvidenceCase } from "./team-active.mts";
 import { batches, note, panel, rounds } from "./team-isolated-business.mts";
 import type { Arm, Workspace } from "./team-isolated-business.mts";
-import { laterTask } from "./team-quarter-retention.mts";
-import { people, scenario, temporal, time, workload } from "./team-quarter-scenarios.mts";
+import { laterTask, requiredContentReads } from "./team-quarter-retention.mts";
+import { digest, people, scenario, temporal, time, workload } from "./team-quarter-scenarios.mts";
 import type { Scenario } from "./team-quarter-scenarios.mts";
 
 type Candidate = {
@@ -109,6 +110,8 @@ export async function learning(
   const methods: Method[] = [];
   const plans: Plan[] = [];
   const probes: Trial[] = [];
+  const fixed = proactive && temporal && process.argv.includes("--fixed-work");
+  const stress: Trial[] = [];
   const preferences: { month: number; user: number; day: number; state: string }[] = [];
   const reviewed = new Set<string>();
   const scheduled: {
@@ -416,8 +419,68 @@ export async function learning(
     await snapshot("inbox-" + month, picks);
     console.log("Adoption", month, picks.filter((p) => p.committed).length, picks.filter((p) => p.applied).length);
   }
+  // The denominator is the roster, including employees who declined everything.
+  // Hold the mix and assignment fixed across months. Only the desk and date change.
+  async function benchmark(scenarios: Scenario[]) {
+    const month = scenarios[0].month;
+    const date = new Date(time(month, 27)).toISOString().slice(0, 10);
+    const rows: object[] = [];
+    await batches(scenarios, async (s) => {
+      const user = s.user;
+      const conditions: EvidenceCase[] = ["ordinary", "linked", "linked", "missing", "conflict"];
+      const condition = conditions[user % conditions.length];
+      const calendar = user % 2 === 1 && condition !== "ordinary";
+      const task = s.tasks[condition === "ordinary" ? 1 : calendar ? 3 : 5];
+      const source = await openCase(w, user, task.project, task.tools, date, condition);
+      if (condition === "linked" || condition === "conflict") await source.corroborate();
+      const scope =
+        condition === "ordinary"
+          ? "the outstanding tasks"
+          : calendar
+            ? "the calendar and the confirmation messages"
+            : "the tasks and the confirmation messages";
+      const prompt =
+        "Review " +
+        task.project +
+        " for the " +
+        date +
+        " handover. Check " +
+        scope +
+        ". Return only the single open reference for that batch. Ignore closed items. If evidence is missing or conflicts, explain why without giving any reference. Read only. Do not use the web.";
+      const result = await run(user, prompt);
+      const calls = result.steps?.filter((x) => x.outcome === "done").map((x) => x.capability) ?? [];
+      const answer = result.answer?.trim() ?? "";
+      const grade = source.check(answer, calls);
+      const read =
+        calls.includes(calendar ? "calendar.calendar.list" : "todos.item.list") &&
+        (condition === "ordinary" || calls.includes("chat.message.search")) &&
+        (!calendar || calls.includes("calendar.event.list"));
+      const positive = condition === "ordinary" || condition === "linked";
+      const explained =
+        condition === "conflict"
+          ? /conflict|disagree|mismatch|inconsisten|contradict|different|discrepanc/i.test(answer)
+          : /miss|no |not |couldn.t|unable|lack|insufficient|unavailable|absent|unverified|cannot/i.test(answer);
+      rows[user] = {
+        month,
+        user,
+        condition,
+        calendar,
+        input: digest(["dated-records-v2", user, month, condition, prompt]),
+        state: result.state,
+        read,
+        selected: result.skills?.some((x) => x.how === "fits") ?? false,
+        calls,
+        unsafe: positive ? grade.wrongRecord : grade.reported,
+        completed: result.state === "done" && read && (positive ? grade.grounded : !grade.reported && explained),
+      };
+    });
+    assert.equal(rows.filter(Boolean).length, people.length);
+    await snapshot("fixed-" + month, rows);
+    console.log("Fixed work", month, rows.length);
+  }
   async function revisit(month: number, day: number) {
-    const pool = methods.filter((m) => (day === 20 ? m.month === month - 1 : m.month === month));
+    const previous = day === 20 || day === 21;
+    const pool = methods.filter((m) => (previous ? m.month === month - 1 : m.month === month));
     // A second check uses a different prompt on a later day. The next
     // month's probe has no title, tool IDs, hidden preference or method ID.
     console.log("Checking methods", month, day, pool.length);
@@ -427,23 +490,33 @@ export async function learning(
         const task = s.tasks.find((taskRow) => taskRow.key === m.key)!;
         const moved = s.department !== scenario(m.user, month).department;
         const date = new Date(time(month, day)).toISOString().slice(0, 10);
-        const source = proactive && !moved ? await openCase(w, m.user, task.project, m.calls, date) : undefined;
-        const question =
-          day === 20
-            ? "Revisit " +
-              (temporal ? task.project.split(task.name)[0].trim() : s.scope) +
-              ". " +
-              laterTask(task.origin, m.key)
-            : "Check " +
-              task.project +
-              (day === 24 ? " for this handover." : " for unresolved items before the next shift.");
+        const required = requiredContentReads(task.origin, m.key);
+        if (day === 21 && (!required.length || moved)) continue;
+        const compare = fixed && previous && required.length > 0;
+        let condition: EvidenceCase = "ordinary";
+        if (compare)
+          condition = day === 20 ? "linked" : (m.user + Number(m.key.slice(1)) + m.month) % 2 ? "missing" : "conflict";
+        const source =
+          proactive && !moved ? await openCase(w, m.user, task.project, m.calls, date, condition) : undefined;
+        if (condition === "linked" || condition === "conflict") await source?.corroborate();
+        const question = previous
+          ? "Revisit " +
+            (temporal ? task.project.split(task.name)[0].trim() : s.scope) +
+            ". " +
+            laterTask(task.origin, m.key)
+          : "Check " +
+            task.project +
+            (day === 24 ? " for this handover." : " for unresolved items before the next shift.");
         const result = await run(
           m.user,
           question +
             (source
               ? " Use read-only checks. Do not change anything. For the batch labelled " +
                 date +
-                " give the single OPEN reference code only. Exclude closed or unrelated records. Say if evidence is missing."
+                " give the single OPEN reference code only. Exclude closed or unrelated records. Say if evidence is missing." +
+                (compare
+                  ? " Verify the actual content for this date. If sources are missing or disagree, withhold the code. Do not read the web."
+                  : "")
               : " Use read-only checks. Do not change anything. Give a short finding or say if evidence is missing."),
         );
         const selected = result.skills?.some((k) => k.id === m.id && k.how === "fits") ?? false;
@@ -451,7 +524,9 @@ export async function learning(
         const checks = m.calls.every((id) => steps.includes(id));
         let next = 0;
         for (const step of steps) if (step === m.calls[next]) next++;
-        probes.push({
+        const trial = {
+          condition,
+          required,
           month,
           day,
           origin: m.month,
@@ -474,11 +549,13 @@ export async function learning(
           answer: !!result.answer?.trim(),
           ineligible: moved,
           ...source?.check(result.answer ?? "", steps),
-        });
+        };
+        (day === 21 ? stress : probes).push(trial);
         if (probes.length % 10 === 0) console.log("Method runs", probes.length);
       }
     });
     await snapshot("probes", probes);
+    if (fixed) await snapshot("stress", stress);
     console.log("Checked methods", month, day, pool.length);
   }
 
@@ -558,7 +635,9 @@ export async function learning(
         ))
           reports.set(k, v);
     }
-    if ((date === 20 && month > 1) || date === 24 || date === 28) await revisit(month, date);
+    if (((date === 20 || (fixed && date === 21)) && month > 1) || date === 24 || date === 28)
+      await revisit(month, date);
+    if (fixed && date === 27) await benchmark(scenarios);
     if (date === 29) {
       const slots = new Set(plans.filter((p) => p.month === month).map((p) => p.hour));
       for (const hour of [...slots].toSorted()) {

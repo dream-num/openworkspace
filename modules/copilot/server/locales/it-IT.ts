@@ -1,4 +1,6 @@
 export default {
+  "copilot.lookup.missingReference": "Manca una conferma corrispondente. Non posso verificare un riferimento univoco.",
+  "copilot.lookup.conflictingReferences": "I dati sono in conflitto. Non posso verificare un riferimento univoco.",
   "copilot.skill.verifyFigures":
     "Prima di riportare una cifra, ripeti i controlli in sola lettura per l’ambito e il periodo attuali. Verifica la fonte e l’unità di ogni valore e cita la fonte. Spiega le discrepanze o le lacune e indica la cifra come non confermata. Non riutilizzare valori di risposte precedenti.",
   "copilot.notify.welcome": "{agent} ha pianificato il primo controllo",
