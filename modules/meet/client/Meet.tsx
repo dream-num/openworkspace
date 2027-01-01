@@ -59,6 +59,7 @@ import { CALL_ORIGIN, CALLS_SERVICE, MEET_EVENTS } from "./common";
 import type { MeetingView } from "./common";
 import { GuestLinkControls } from "./GuestLinkControls";
 import { parseTranscriptSegmentRoute } from "./knowledge-navigation";
+import MeetingMinutes from "./MeetingMinutes";
 import { PhoneHistory, PhonePanel, usePhoneHistory } from "./Phone";
 import { dateText, dayIn, dayNumber, meetingDay, meetingTime, todayIn, weekOf } from "./when";
 import "./meet.css";
@@ -653,6 +654,11 @@ function Meetings({
                   {t(meeting.you === "host" ? "meet.home.manageSchedule" : "meet.home.viewInvitation")}
                 </a>
               )}
+              <MeetingMinutes
+                meeting={meeting.id}
+                start={meeting.recurrence ? meeting.occurrence?.start : undefined}
+                end={meeting.recurrence ? meeting.occurrence?.end : undefined}
+              />
               <SessionMessages meeting={meeting.id} />
               {meeting.you === "host" && <AttendanceReports meeting={meeting.id} />}
               <button

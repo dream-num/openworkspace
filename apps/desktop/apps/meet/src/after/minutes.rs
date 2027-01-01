@@ -423,35 +423,18 @@ impl Minutes {
 
     fn draw_menu(&self, summary: &Summary, cx: &mut Context<Self>) -> Option<AnyElement> {
         let you = summary.you.clone().unwrap_or_default();
-        let (exports, shares) = (you.export, you.share_evidence == Some(true));
-        if !exports && !shares {
+        if !you.export {
             return None;
         }
         let this = cx.entity();
         let button = icon_button("minutes-more", "more_vert", cx.text("meet.home.options"));
-        let menu = button.dropdown_menu(move |mut menu, _, cx| {
-            if exports {
-                let this = this.clone();
-                menu = menu.item(
-                    menu_item("markdown", "download", cx.text("meet.minutes.download")).on_click(
-                        move |_, window, cx| this.update(cx, |this, cx| this.export(window, cx)),
-                    ),
-                );
-            }
-            if shares {
-                let this = this.clone();
-                menu = menu.item(
-                    menu_item(
-                        "evidence",
-                        "person_add",
-                        cx.text("meet.minutes.evidenceAccess"),
-                    )
-                    .on_click(move |_, window, cx| {
-                        this.update(cx, |this, cx| this.ask_share(window, cx));
-                    }),
-                );
-            }
-            menu
+        let menu = button.dropdown_menu(move |menu, _, cx| {
+            let this = this.clone();
+            menu.item(
+                menu_item("markdown", "download", cx.text("meet.minutes.download")).on_click(
+                    move |_, window, cx| this.update(cx, |this, cx| this.export(window, cx)),
+                ),
+            )
         });
         let named = div().relative().child(menu).named("minutes-more");
         Some(named.into_any_element())
@@ -482,7 +465,9 @@ impl Minutes {
                 )
                 .named("create-doc")
         });
-        let sharing = (existing.is_some() || creates.is_some()).then(|| {
+        let offer_document = existing.is_some() || creates.is_some();
+        let shares = you.share_evidence == Some(true);
+        let sharing = (offer_document || shares).then(|| {
             let file = summary.document_ref.as_ref().map(|file| {
                 Shared::new(
                     &file.id,
@@ -490,18 +475,60 @@ impl Minutes {
                     cx.text("meet.minutes.title").to_string(),
                 )
             });
-            small_button("share-minutes-doc")
+            let button = small_button("minutes-share")
                 .icon(glyph("group").size(px(16.)))
-                .worded(cx.text("meet.document.shareMinutes"))
-                .loading(self.busy)
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    if let Some(file) = file.clone() {
-                        document(file, true, window, cx);
-                    } else {
-                        this.create_document(true, window, cx);
-                    }
-                }))
-                .named("share-minutes-doc")
+                .worded(cx.text("meet.detail.share"))
+                .loading(self.busy);
+            let share_doc = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+                if let Some(file) = file.clone() {
+                    document(file, true, window, cx);
+                } else {
+                    this.create_document(true, window, cx);
+                }
+            };
+            if !offer_document || !shares {
+                return button
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        if offer_document {
+                            share_doc(this, window, cx);
+                        } else {
+                            this.ask_share(window, cx);
+                        }
+                    }))
+                    .named("minutes-share")
+                    .into_any_element();
+            }
+            let this = cx.entity();
+            let menu = button.dropdown_menu(move |menu, _, cx| {
+                let doc = this.clone();
+                let share_doc = share_doc.clone();
+                let meeting = this.clone();
+                menu.item(
+                    menu_item(
+                        "share-minutes-doc",
+                        "description",
+                        cx.text("meet.document.shareMinutes"),
+                    )
+                    .on_click(move |_, window, cx| {
+                        doc.update(cx, |this, cx| share_doc(this, window, cx))
+                    }),
+                )
+                .item(
+                    menu_item(
+                        "evidence",
+                        "person_add",
+                        cx.text("meet.minutes.evidenceAccess"),
+                    )
+                    .on_click(move |_, window, cx| {
+                        meeting.update(cx, |this, cx| this.ask_share(window, cx))
+                    }),
+                )
+            });
+            div()
+                .relative()
+                .child(menu)
+                .named("minutes-share")
+                .into_any_element()
         });
         let ready: Vec<_> = summary
             .structured_result
@@ -523,9 +550,7 @@ impl Minutes {
                     }))
                     .named("propose")
             });
-        let hint = sharing
-            .is_some()
-            .then(|| quiet(cx.text("meet.document.independent"), cx));
+        let hint = offer_document.then(|| quiet(cx.text("meet.document.independent"), cx));
         column()
             .gap(px(4.))
             .child(

@@ -6,6 +6,8 @@ Meetings with audio, video and screen sharing. Built here, on the calls `modules
 
 In a replay, open a known speaker’s profile from their avatar and name. Anonymous speech keeps its label. Follow a citation to hear a commitment, confirm or correct its owner and send it to Tasks. The minutes show the current status of tasks you can open. [Meeting minutes](../minutes/README.md) explains sharing and automatic delivery.
 
+Employees who joined an ended meeting can open **Meeting minutes** in Meet or its Calendar event. If the organizer’s document is private, **Ask for access** sends a viewer request. **See your request** follows the same one in both places. Approval covers the document alone. Sharing a playback with its transcript remains an explicit choice under **Share**. For a manually drafted summary the organizer can create the document with **Edit in Docs** or share the document directly.
+
 Participants can reopen the chat and files from the end of a meeting or its recording. On the web, choose a session from the meeting list or open a past call from Calls. On desktop, open the session in the meeting history. The last 500 messages include their authors, times and attachments. A recording share alone grants no access to messages. Attachments keep their own access checks.
 
 On the web and desktop, **Let the agent hear the room** starts checked when the host can use it. The host can clear it before appointing their agent or turn it off later in Host controls. Everyone can see when the agent listens. Taking notes and addressing a private agent through a personal microphone are separate choices (AGH-110, AGH-111).

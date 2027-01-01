@@ -39,6 +39,7 @@ pub mod look;
 pub mod markdown;
 pub mod marks;
 pub mod mention;
+pub mod minutes;
 pub mod money;
 pub mod offer;
 pub mod origin;

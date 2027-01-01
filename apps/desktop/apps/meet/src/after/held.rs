@@ -36,7 +36,9 @@ use ows_api::{
     recording::{RecordingList, RecordingListInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, open,
+    Calls, Loaded, Named, Paints, Route, Sides, When, Words, Workspace,
+    minutes::MinutesLinks,
+    open,
     pane::{Pane, Room},
     parts::{
         Worded, button, card, chip, column, heading, icon_button, main_head, quiet, row,
@@ -53,6 +55,7 @@ pub struct Held {
     meeting: Option<Meeting>,
     recordings: Loaded<Vec<Recording>>,
     posts: Vec<Post>,
+    summaries: MinutesLinks,
     files: Entity<FileCards>,
     sources: Entity<Sources>,
     attendance: Option<Entity<Attendance>>,
@@ -76,7 +79,15 @@ impl Held {
     ) -> Self {
         let subscriptions = vec![
             cx.follow(&["recording.", "rtc.call."], Self::read_recordings),
-            cx.follow(&["meet.minutes.", "minutes."], Self::read_posts),
+            cx.follow(
+                &[
+                    "meet.minutes.",
+                    "minutes.",
+                    "workspace.request.",
+                    "files.file.",
+                ],
+                Self::read_posts,
+            ),
         ];
         let mut known = meetings.read(cx).list().iter();
         let known = known.find(|meeting| Some(&meeting.id) == session.meeting.as_ref());
@@ -94,6 +105,7 @@ impl Held {
             meeting: None,
             recordings: Loaded::Waiting,
             posts: vec![],
+            summaries: MinutesLinks::default(),
             files: cx.new(|_| FileCards::new("meet.callFiles")),
             sources: cx.new(|cx| Sources::new(call.clone(), cx)),
             attendance: None,
@@ -142,17 +154,24 @@ impl Held {
     }
 
     fn read_posts(&mut self, cx: &mut Context<Self>) {
-        let Some(meeting) = self.session.meeting.clone() else {
+        if self.session.meeting.is_none() {
             return;
-        };
+        }
         let input = MinutesStatusInput {
-            meeting: Some(meeting),
+            meeting: None,
             call: Some(self.session.call.clone()),
             summary: None,
         };
         cx.read::<MinutesStatus>(&self.session.call.clone(), input, |this, answer, _| {
             if let Ok(answer) = answer {
                 this.posts = answer.posts;
+                let mut links = answer.summaries.unwrap_or_default();
+                links.retain(|link| {
+                    !this.posts.iter().any(|post| {
+                        post.file.is_some() && post.file == link.file && link.readable == Some(true)
+                    })
+                });
+                this.summaries.set(links);
             }
         });
     }
@@ -462,6 +481,7 @@ impl Render for Held {
             .gap(px(24.))
             .p(px(16.))
             .children(left)
+            .children(self.summaries.draw(|this| &mut this.summaries, cx))
             .child(self.draw_recordings(cx))
             .children(posts)
             .children(self.agenda.clone())

@@ -204,7 +204,8 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await expect(panel.getByText(revision, { exact: true })).toBeVisible();
     await expect(panel.getByText("Edited", { exact: true })).toBeVisible();
     const delivered = page.waitForEvent("download");
-    await panel.getByRole("button", { name: "Download Markdown" }).click();
+    await panel.getByRole("button", { name: "More options" }).click();
+    await page.getByRole("menuitem", { name: "Download Markdown" }).click();
     const download = await delivered;
     expect(download.suggestedFilename()).toBe("meeting-minutes.md");
     const path = await download.path();
@@ -252,7 +253,8 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await test.info().attach("private-minutes-smart-doc", { path: smartDoc, contentType: "image/png" });
     await page.goBack();
     await expect(openDoc).toHaveAttribute("href", link);
-    await panel.getByRole("button", { name: "Share minutes document" }).click();
+    await panel.getByRole("button", { name: "Share", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Share minutes document only" }).click();
     const sharing = page.getByRole("dialog", { name: /Share.*Meeting minutes/i });
     await expect(sharing).toBeVisible();
     await page.keyboard.press("Escape");

@@ -13,7 +13,7 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
   test.setTimeout(Math.max(info.timeout, 90000));
   const server = await freshServer(
     CORE +
-      ",files,drive,office,rtc,meet,recording,transcription,minutes,models,todos,calendar,automation,notifications",
+      ",files,drive,office,exchange,rtc,meet,recording,transcription,minutes,models,todos,calendar,automation,notifications",
     "embedded",
   );
   const stub = await startModelStub();
@@ -24,8 +24,8 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
   const bob = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const session = async (who: Page) =>
     (await (await who.request.get(server.origin + "/workspace-api/session")).json()).principal;
-  const call = async (id: string, data: object) => {
-    const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, {
+  const call = async (id: string, data: object, who = page) => {
+    const response = await who.request.post(server.origin + "/workspace-api/capabilities/" + id, {
       data,
       headers: { origin: server.origin },
     });
@@ -60,7 +60,18 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     const revision = { id: flow.id, revision: flow.draftRevision };
     await call("automation.flow.verify", revision);
     await call("automation.flow.turnon", revision);
-    const { recording } = await weeklyReportActions(db, server.blobs, organizer, "default", stub.port);
+    const { meeting } = (
+      await call("meet.meeting.create", {
+        title: "Weekly report review",
+        invitees: [(await session(bob)).user.id],
+        access: "trusted",
+      })
+    ).body;
+    const joining = { code: meeting.code, clientKind: "page" };
+    const occurrence = { meeting: meeting.id, call: (await call("meet.session.join", joining)).body.join.call.id };
+    await call("meet.session.join", joining, bob);
+    await call("rtc.call.end", { call: occurrence.call });
+    const { recording } = await weeklyReportActions(db, server.blobs, organizer, "default", stub.port, [], occurrence);
     const { transcript } = (await call("transcription.transcript.create", { recording })).body;
     await expect
       .poll(async () => (await call("transcription.transcript.get", { transcript })).body.state)
@@ -71,12 +82,48 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     await expect(pending.getByRole("button", { name: "Deliver the weekly report" })).toBeVisible({ timeout: 30000 });
     await info.attach("bob-pending-report", { body: await pending.screenshot(), contentType: "image/png" });
     await call("minutes.summary.generate", { transcript });
+    // Meeting and Calendar share a single viewer request. Approval leaves the evidence private.
+    const draft = (await call("minutes.summary.get", { summary })).body;
+    const { file } = (await call("office.minutes.create", { summary, expectedRevision: draft.revision })).body;
+    const day = "2026-12-02";
+    const event = (
+      await call(
+        "calendar.event.create",
+        {
+          title: "Weekly report review",
+          time: { kind: "instant", start: day + "T11:00:00Z", end: day + "T12:00:00Z" },
+          attachments: [{ type: "meet.meeting", id: meeting.id }],
+        },
+        bob,
+      )
+    ).body;
+    const details = server.origin + "/#/calendar/day/" + day + "?event=" + encodeURIComponent(event.id);
+    await bob.goto(details);
+    await bob.getByRole("button", { name: "Meeting minutes · Ask for access" }).click();
+    const follow = bob.getByRole("link", { name: "Meeting minutes · See your request" });
+    await expect(follow).toBeVisible();
+    const href = await follow.getAttribute("href");
+    await bob.goto(server.origin + "/#/meet/" + meeting.code);
+    await expect(follow).toHaveAttribute("href", href!);
+    await call("workspace.request.decide", { id: decodeURIComponent(href!.split("/").at(-1)!), decision: "approve" });
+    const document = bob.getByRole("link", { name: "Meeting minutes", exact: true });
+    await expect(document).toHaveAttribute("href", "#/file/" + encodeURIComponent(file));
+    await bob.goto(details);
+    await expect(document).toHaveAttribute("href", "#/file/" + encodeURIComponent(file));
+    await document.click();
+    await expect(bob.locator("canvas:visible").first()).toBeVisible({ timeout: 20_000 });
+    await bob.goto(server.origin + "/#/calendar/tasks");
     await page.goto(server.origin + "/#/meet/minutes/" + encodeURIComponent(summary) + "/0");
-    await page.getByText("Share meeting evidence", { exact: true }).click();
+    await page
+      .getByRole("region", { name: "Meeting minutes" })
+      .getByRole("button", { name: "Share", exact: true })
+      .click();
+    await page.getByRole("menuitem", { name: "Share minutes, transcript and recording" }).click();
     await page.getByRole("combobox", { name: "Choose an employee" }).fill("Bob");
     await page.getByRole("option", { name: /Bob/ }).click();
     await page.getByRole("button", { name: "Share with Bob", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Meeting evidence shared with Bob." })).toBeVisible();
+    await page.keyboard.press("Escape");
     await pending.getByRole("button", { name: "Deliver the weekly report" }).click();
     const panel = bob.getByRole("dialog", { name: "Task", exact: true });
     await panel.getByRole("link", { name: "Open where it came from" }).click();

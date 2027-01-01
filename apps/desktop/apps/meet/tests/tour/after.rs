@@ -207,7 +207,7 @@ fn minutes(style: Style) {
     assert!(kept.contains("Prepare the staffing forecast"), "{kept}");
     // Who may read what the minutes rest on.
     for shared in [true, false] {
-        tour.click("minutes-more");
+        press(&mut tour, "minutes", "minutes-share");
         tour.wait("evidence");
         moment(&mut tour);
         tour.click("evidence");
@@ -244,7 +244,7 @@ fn minutes(style: Style) {
         }
     }
     reach(&mut tour, "minutes", "open-doc");
-    tour.wait("share-minutes-doc");
+    tour.wait("minutes-share");
     end(&mut tour);
     tour.click("good");
     tour.shot("judged");

@@ -2,6 +2,7 @@ import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-fee
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
@@ -9,7 +10,7 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { download, errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Download, Pencil, Play } from "@open-workspace/client-core/ui/icons";
+import { Pencil, Play } from "@open-workspace/client-core/ui/icons";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { minutesDocumentCommand, proposeMinutesTodos } from "@open-workspace/core/call-artifacts";
 import type { MeetingSummary, RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
@@ -77,7 +78,7 @@ function reviewPassages(minutes: MeetingSummary, transcript: Transcript) {
   };
 }
 
-function EvidenceAccess({ minutes }: { minutes: MeetingSummary }) {
+function EvidenceAccess({ minutes, onClose }: { minutes: MeetingSummary; onClose(): void }) {
   const t = useT();
   const [person, setPerson] = useState<{ id: string; name: string }>();
   const [busy, setBusy] = useState(false),
@@ -103,8 +104,7 @@ function EvidenceAccess({ minutes }: { minutes: MeetingSummary }) {
     }
   }
   return (
-    <details>
-      <summary>{t("meet.minutes.evidenceAccess")}</summary>
+    <Dialog title={t("meet.minutes.evidenceAccess")} onClose={onClose}>
       <p>{t("meet.minutes.evidenceScope")}</p>
       <PeoplePicker
         kinds={["person"]}
@@ -132,7 +132,7 @@ function EvidenceAccess({ minutes }: { minutes: MeetingSummary }) {
           <output>{notice}</output>
         </p>
       )}
-    </details>
+    </Dialog>
   );
 }
 
@@ -161,6 +161,7 @@ export function RecordingMinutes({
   const decisionHeading = useRef<HTMLHeadingElement>(null),
     actionHeading = useRef<HTMLHeadingElement>(null),
     discussionPanel = useRef<HTMLDetailsElement>(null);
+  const [sharing, setSharing] = useState<string>();
   const [proposed, setProposed] = useState<number>();
   const [nativeEditor, setNativeEditor] = useState(false),
     [showUncited, setShowUncited] = useState(false);
@@ -569,18 +570,9 @@ export function RecordingMinutes({
                 file={nativeEditor ? minutes.documentRef?.id : undefined}
                 create={nativeEditor && minutes.you?.createDocument ? () => createDocument(minutes) : undefined}
                 disabled={pending || !!draft}
-              >
-                {minutes.you?.export && (
-                  <Button
-                    variant="outlined"
-                    icon={Download}
-                    {...pendingButton(operation === "export", pending)}
-                    onClick={() => void exportText()}
-                  >
-                    {t("meet.minutes.download")}
-                  </Button>
-                )}
-              </MeetingDocument>
+                onShareMeeting={minutes.you?.shareEvidence ? () => setSharing(minutes.id) : undefined}
+                onDownload={minutes.you?.export ? () => void exportText() : undefined}
+              />
               {points.length > 6 &&
                 (narrative
                   ? actions.length > 0
@@ -686,7 +678,9 @@ export function RecordingMinutes({
               )}
             </details>
           )}
-          {minutes.you?.shareEvidence && <EvidenceAccess key={minutes.id} minutes={minutes} />}
+          {minutes.you?.shareEvidence && sharing === minutes.id && (
+            <EvidenceAccess minutes={minutes} onClose={() => setSharing(undefined)} />
+          )}
           {minutes.state === "ready" && (
             <>
               <AiFeedbackControls outputId={minutes.id} outputKind="meeting_minutes" />

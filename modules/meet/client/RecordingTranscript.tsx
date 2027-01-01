@@ -4,7 +4,6 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { download, errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Download } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
@@ -291,18 +290,8 @@ export function RecordingTranscript({
                 file={nativeEditor ? result.driveFile?.file : undefined}
                 create={nativeEditor && result.you?.export ? () => createDocument(result) : undefined}
                 disabled={pending}
-              >
-                {result.you?.export && (
-                  <Button
-                    variant="outlined"
-                    icon={Download}
-                    {...pendingButton(operation === "export", pending)}
-                    onClick={() => void exportSubtitles()}
-                  >
-                    {t("meet.transcript.download")}
-                  </Button>
-                )}
-              </MeetingDocument>
+                onDownload={result.you?.export ? () => void exportSubtitles() : undefined}
+              />
             )}
             {result.state === "ready" &&
               result.originalRevision !== undefined &&

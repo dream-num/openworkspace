@@ -7178,6 +7178,16 @@ audio.mr-player {
   gap: 8px;
   margin-block: 8px;
 }
+.mr-transcript-actions .mr-share-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding-inline: 12px;
+  border-radius: 20px;
+  color: var(--ow-color-primary);
+  font: 500 14px/20px var(--ow-font-family-body);
+}
 .mi-duration {
   font: 500 13px/18px var(--ow-font-family-body);
   color: var(--ow-color-on-surface-variant);

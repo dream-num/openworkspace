@@ -608,7 +608,11 @@ export function EventDetails({
           .map((item) => (
             <div key={item.id} className="cal-details-row">
               <Video size={20} aria-hidden />
-              <MeetingAttachment id={item.id} />
+              <MeetingAttachment
+                id={item.id}
+                start={occurrence.recurring ? occurrence.start : undefined}
+                end={occurrence.recurring ? occurrence.end : undefined}
+              />
             </div>
           ))}
       {occurrence.location && (

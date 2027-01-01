@@ -24,10 +24,12 @@ use ows_api::{
         MeetingprepGetOutput, MeetingprepSettings, MeetingprepSettingsInput,
         MeetingprepSettingsOutput,
     },
-    meet::{MeetingGet, MeetingGetInput},
+    meet::{MeetingGet, MeetingGetInput, MinutesStatus, MinutesStatusInput},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Route, Words, Workspace, open,
+    Calls, Loaded, Named, Route, Words, Workspace,
+    minutes::MinutesLinks,
+    open,
     parts::{Ask, column, field, toast, toast_problem},
     pick::People,
 };
@@ -55,6 +57,7 @@ pub struct Details {
     pub(crate) update: Entity<TextareaState>,
     pub(crate) update_kept: bool,
     pub(crate) code: Option<Result<String, ()>>,
+    pub(crate) summaries: MinutesLinks,
     pub(crate) brief: Option<MeetingprepGetOutput>,
     pub(crate) prep: Option<MeetingprepSettingsOutput>,
     pub(crate) clash: Option<ConflictGetOutput>,
@@ -68,7 +71,7 @@ pub struct Details {
     pub(crate) marked: bool,
     pub(crate) scroll: ScrollHandle,
     focus: FocusHandle,
-    _heard: Subscription,
+    _heard: [Subscription; 2],
 }
 impl EventEmitter<Left> for Details {}
 impl Focusable for Details {
@@ -97,9 +100,16 @@ impl Details {
         let answer = shown.it.response.clone();
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
-        let heard = cx.follow(&["calendar.event.", "copilot.agent.acted"], |this, cx| {
-            this.read_again(cx);
-        });
+        let heard = [
+            cx.follow(
+                &["calendar.event.", "copilot.agent.acted"],
+                Self::read_again,
+            ),
+            cx.follow(
+                &["workspace.request.", "minutes.summary.", "files.file."],
+                Self::read_meeting,
+            ),
+        ];
         let mut this = Self {
             featured: None,
             calendar: calendar.map(|one| one.name.clone().into()),
@@ -111,6 +121,7 @@ impl Details {
             update,
             update_kept: false,
             code: None,
+            summaries: MinutesLinks::default(),
             brief: None,
             prep: None,
             clash: None,
@@ -178,9 +189,30 @@ impl Details {
         self.read_meeting(cx);
     }
     fn read_meeting(&mut self, cx: &mut Context<Self>) {
-        let Some(id) = self.meeting().filter(|_| self.code.is_none()) else {
+        let Some(id) = self.meeting() else {
+            self.summaries.set(Vec::new());
+            self.code = None;
             return;
         };
+        let input = MinutesStatusInput {
+            meeting: Some(id.clone()),
+            ..Default::default()
+        };
+        cx.read::<MinutesStatus>(&id, input, |this, answer, _| {
+            let mut links = answer
+                .ok()
+                .and_then(|answer| answer.summaries)
+                .unwrap_or_default();
+            if this.shown.it.recurring {
+                let time = &this.shown.placed;
+                let range = time.start.as_millisecond()..time.end.as_millisecond();
+                links.retain(|link| range.contains(&link.started_at));
+            }
+            this.summaries.set(links);
+        });
+        if self.code.is_some() {
+            return;
+        }
         let input = MeetingGetInput {
             meeting: Some(id),
             ..Default::default()

@@ -356,7 +356,8 @@ impl Details {
         let body = column()
             .gap(px(4.))
             .child(row().child(join))
-            .child(div().text_color(cx.paint().on_surface_variant).says(code));
+            .child(div().text_color(cx.paint().on_surface_variant).says(code))
+            .children(self.summaries.draw(|this| &mut this.summaries, cx));
         Some(fact("videocam", body, cx))
     }
 

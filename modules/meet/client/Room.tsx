@@ -160,6 +160,7 @@ import { LobbyPeople, notesEnabled, ScheduledNotes } from "./LobbyDetails";
 import { AudioEnhancementControl, VideoEnhancementControls } from "./MediaEnhancements";
 import { go } from "./Meet";
 import { MeetingAgent } from "./MeetingAgent";
+import MeetingMinutes from "./MeetingMinutes";
 import { MeetSettings } from "./MeetSettings";
 import { MiniCall } from "./MiniCall";
 import { LobbyNetworkCheck } from "./NetworkCheck";
@@ -2823,6 +2824,7 @@ function GreenRoom({
                 refresh={hosting.refresh}
                 refreshMeeting={onRefresh}
               />
+              {meeting.you !== "none" && <MeetingMinutes key={meeting.id} meeting={meeting.id} />}
               {meeting.you === "host" && <MinutesPosts meeting={meeting} />}
             </div>
           )}
@@ -2918,6 +2920,7 @@ function Ended({ title, text, again, call }: { title: string; text?: string; aga
           <h1>{title}</h1>
           {text && <p>{text}</p>}
           <div className="me-actions">
+            {call && <MeetingMinutes key={call} call={call} />}
             {call && <SessionMessages call={call} />}
             {again && (
               <button type="button" className="me-again" onClick={again}>

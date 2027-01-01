@@ -8,7 +8,7 @@ With Knowledge installed, employees can find cited points in minutes they may re
 
 Technical design and package boundaries are in [DESIGN.md](DESIGN.md). Delivery steps are in [PLAN.md](PLAN.md).
 
-In the minutes reader, **Share meeting evidence** gives a selected employee viewer access to the full minutes, transcript and recording. The person sharing needs permission on all three. Selecting **Remove viewer access** withdraws the employee's direct viewer grants. Existing editor and manager roles are preserved.
+In the minutes reader, **Share** offers the independent document first. **Share minutes, transcript and recording** gives a selected employee viewer access to the full minutes, transcript and recording. The person sharing needs permission on all three. Selecting **Remove viewer access** withdraws the employee's direct viewer grants. Existing editor and manager roles are preserved.
 
 For a direct promise such as “I’ll send the report”, compare the suggested speaker with the cited words. **Confirm owner** saves your choice. In the web reader, **Send task** sends just that action. You can also send all confirmed, unsent actions together. The recipient sees each proposal in Tasks and can accept it before working on it. If you change the title, owner or deadline of a pending proposal, **Update task** applies that change. A personal Flow you enabled can still propose actions automatically.
 
@@ -24,7 +24,7 @@ With AI meeting notes enabled, Meet requests a private transcript and cited summ
 
 The meeting organizer can also choose **Request private notes** in the active recording’s panel. The request applies to the whole selected recording. Its transcript and cited Smart Doc remain private to the organizer, including when co-hosts start and stop recording and the organizer leaves before it is saved.
 
-An organization can enable **Automatically take meeting notes**. After the original organizer's automatic transcript is complete, the workspace rechecks its source revision and the organizer's access, drafts cited notes with the configured model and creates a private Smart Doc when Office and Drive are available. Editing or deleting that document keeps the user's changes on retries. A missing model leaves the recording and transcript available.
+An organization can enable **Automatically take meeting notes**. After the original organizer's automatic transcript is complete, the workspace rechecks its source revision and the organizer's access, drafts cited notes with the configured model and creates a private Smart Doc when Office and Drive are available. Editing or deleting that document keeps the user's changes on retries. Filing checks the original call and the current meeting setting again inside the Drive transaction. A missing model leaves the recording and transcript available.
 
 With Tasks installed, the organizer can enable **Propose tasks from meetings I organize** in Flows or send selected actions from the recording reader. An explicit owner must match a unique current employee. Other actions wait for the organizer. Employees can confirm a different title or due date, transfer the proposal or dismiss it. A task grants access only to its own content. Readers who already have access can go from the task to the cited words and recording time and back.
 
