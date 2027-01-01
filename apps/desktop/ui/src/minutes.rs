@@ -1,7 +1,7 @@
 //! The organizer’s summary in a held meeting and in its Calendar occurrence.
 //! Requesting the document never requests a transcript or recording.
 use crate::{
-    Calls, Named, Route, When, Words, open,
+    Calls, Named, Route, Sides, When, Words, open,
     parts::{Worded, column, quiet, small_button},
 };
 use gpui::{Context, Div, ParentElement, SharedString, Styled, px};

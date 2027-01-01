@@ -56,6 +56,7 @@ pub struct Details {
     pub(crate) sending: bool,
     pub(crate) update: Entity<TextareaState>,
     pub(crate) update_kept: bool,
+    meeting_id: Option<String>,
     pub(crate) code: Option<Result<String, ()>>,
     pub(crate) summaries: MinutesLinks,
     pub(crate) brief: Option<MeetingprepGetOutput>,
@@ -120,6 +121,7 @@ impl Details {
             sending: false,
             update,
             update_kept: false,
+            meeting_id: None,
             code: None,
             summaries: MinutesLinks::default(),
             brief: None,
@@ -189,16 +191,24 @@ impl Details {
         self.read_meeting(cx);
     }
     fn read_meeting(&mut self, cx: &mut Context<Self>) {
-        let Some(id) = self.meeting() else {
-            self.summaries.set(Vec::new());
+        let meeting = self.meeting();
+        if self.meeting_id != meeting {
+            self.meeting_id.clone_from(&meeting);
+            self.summaries = MinutesLinks::default();
             self.code = None;
+        }
+        let Some(id) = meeting else {
             return;
         };
         let input = MinutesStatusInput {
             meeting: Some(id.clone()),
             ..Default::default()
         };
-        cx.read::<MinutesStatus>(&id, input, |this, answer, _| {
+        let target = id.clone();
+        cx.read::<MinutesStatus>(&id, input, move |this, answer, _| {
+            if this.meeting_id.as_ref() != Some(&target) {
+                return;
+            }
             let mut links = answer
                 .ok()
                 .and_then(|answer| answer.summaries)
@@ -206,7 +216,14 @@ impl Details {
             if this.shown.it.recurring {
                 let time = &this.shown.placed;
                 let range = time.start.as_millisecond()..time.end.as_millisecond();
-                links.retain(|link| range.contains(&link.started_at));
+                links.retain(|link| {
+                    if let Some(start) = link.occurrence_start {
+                        return range.contains(&start);
+                    }
+                    range.contains(&link.started_at)
+                        || (link.started_at < range.start
+                            && link.ended_at.is_some_and(|end| end > range.start))
+                });
             }
             this.summaries.set(links);
         });
@@ -214,10 +231,13 @@ impl Details {
             return;
         }
         let input = MeetingGetInput {
-            meeting: Some(id),
+            meeting: Some(id.clone()),
             ..Default::default()
         };
-        cx.call::<MeetingGet>(input, |this, answer, _| {
+        cx.call::<MeetingGet>(input, move |this, answer, _| {
+            if this.meeting_id.as_ref() != Some(&id) {
+                return;
+            }
             this.code = Some(answer.map(|one| one.meeting.code).map_err(|_| ()));
         });
     }

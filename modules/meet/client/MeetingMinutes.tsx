@@ -10,6 +10,7 @@ import { FileText } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { MeetingMinutesLink } from "@open-workspace/core/call-after-meeting";
 import { useEffect, useState } from "react";
+import { minutesInOccurrence } from "./when";
 
 type Target =
   | { meeting: string; start?: string; end?: string; call?: never }
@@ -78,9 +79,8 @@ export default function MeetingMinutes({ meeting, call, start, end }: Target) {
     }
   }
 
-  const shown = links.filter(
-    (link) => (!start || link.startedAt >= Date.parse(start)) && (!end || link.startedAt < Date.parse(end)),
-  );
+  const shown =
+    start && end ? links.filter((link) => minutesInOccurrence(link, Date.parse(start), Date.parse(end))) : links;
   return (
     <>
       {shown.map(({ file, readable, request, summary, startedAt }) => {

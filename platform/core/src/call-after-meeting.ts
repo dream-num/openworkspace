@@ -49,6 +49,8 @@ export interface MeetingPostMinutesSettings {
 export interface MeetingMinutesLink {
   call: string;
   startedAt: number;
+  endedAt?: number;
+  occurrenceStart?: number;
   file?: string;
   readable?: boolean;
   request?: string;
@@ -327,6 +329,8 @@ export const callAfterMeetingCapabilities = {
             properties: {
               call: id,
               startedAt: time,
+              endedAt: time,
+              occurrenceStart: time,
               file: id,
               readable: { type: "boolean" },
               request: id,

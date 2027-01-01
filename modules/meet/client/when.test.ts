@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dayIn, meetingDay, meetingTime, weekOf } from "./when.ts";
+import { dayIn, meetingDay, meetingTime, minutesInOccurrence, weekOf } from "./when.ts";
 
 /* G7 (GLB-028, GLB-050): a meeting on each reader's own clock and days, with its own zone named where it differs. */
 
@@ -9,6 +9,16 @@ const shanghai = {
   end: Date.parse("2026-12-03T02:00:00Z"),
   timeZone: "Asia/Shanghai",
 };
+
+test("minutes follow the scheduled occurrence when a call starts early or runs late", () => {
+  const { start, end } = shanghai;
+  const early = { call: "weekly", startedAt: start - 120_000, endedAt: end - 60_000 };
+  assert.ok(minutesInOccurrence(early, start, end));
+  assert.ok(minutesInOccurrence({ ...early, occurrenceStart: start }, start, end));
+  assert.equal(minutesInOccurrence({ ...early, endedAt: start }, start, end), false);
+  assert.equal(minutesInOccurrence({ ...early, occurrenceStart: start - 3_600_000 }, start, end), false);
+  assert.equal(minutesInOccurrence({ call: "next", startedAt: end }, start, end), false);
+});
 
 test("a meeting falls on each reader's own day", () => {
   assert.equal(meetingDay(shanghai, "Asia/Shanghai"), "2026-12-03");

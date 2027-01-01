@@ -34,6 +34,7 @@ import type { Requests } from "@open-workspace/server-core/requests";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { ActionFollowupRecord, MeetingRecord, MeetRepository, MinutesPostRecord } from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";
+import type { MeetService } from "./service.ts";
 import { texts } from "./texts.ts";
 import type { Text } from "./texts.ts";
 
@@ -86,6 +87,7 @@ export interface MeetAfterMeetingOptions {
   localization?: LocalizationService;
   repository: MeetRepository;
   calls: Calls;
+  schedule?: MeetService["schedule"];
   events?: Events;
   memberships?: Pick<Memberships, "people" | "roles">;
   notifications?: Notifications;
@@ -1184,12 +1186,12 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     if (!meeting || meeting.calendarSchedule?.cancelled) return [];
     const history = call ? [call] : await calls.history(workspace, { type: MEETING_ORIGIN, id }, 100);
     const ended = history.filter((entry) => entry.state === "ended");
-    const times = new Map(ended.map((entry) => [entry.id, entry.startedAt ?? entry.createdAt]));
+    const times = new Map(ended.map((entry) => [entry.id, entry]));
     const ready = await source.forCalls(workspace, meeting.host, [...times.keys()]);
     const links: MeetingMinutesLink[] = [];
     for (const entry of ready) {
-      const startedAt = times.get(entry.call);
-      if (startedAt === undefined) continue;
+      const session = times.get(entry.call);
+      if (!session) continue;
       const member = await calls.participant(context, entry.call);
       if (
         !member ||
@@ -1199,7 +1201,14 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         member.agent
       )
         continue;
-      const link = { call: entry.call, startedAt };
+      const startedAt = session.startedAt ?? session.createdAt;
+      const link: MeetingMinutesLink = { call: entry.call, startedAt, endedAt: session.endedAt };
+      // Match early arrivals to the scheduled occurrence, without attaching a past call to a future week.
+      if (meeting.recurrence && session.endedAt !== undefined) {
+        const scheduled = (await options.schedule?.(workspace, id, startedAt))?.scheduled;
+        if (scheduled && scheduled.start < session.endedAt && startedAt < scheduled.end)
+          link.occurrenceStart = scheduled.start;
+      }
       const docs = options.documents?.();
       if (entry.file && docs && (await docs.allowed(callerOf(context), entry.file, "read"))) {
         links.push({ ...link, file: entry.file, readable: true });

@@ -883,7 +883,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
       {
         title: "Q4 Launch Sync",
         access: "trusted",
-        start: now - 60_000,
+        start: Math.floor(now / 60_000) * 60_000 - 60_000,
+        recurrence: "FREQ=WEEKLY",
         end: now + 3_600_000,
         invitees: ["bob"],
         autoCapture: { recording: true, transcript: true, notes: true, quality: "screen_hd" },
@@ -1100,7 +1101,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
       "organizer filed the private minutes",
     );
     const [link] = available.summaries;
-    assert.deepEqual(link, { call: callId, startedAt: link.startedAt, file: link.file, readable: false });
+    assert.ok(link.endedAt >= link.startedAt);
+    assert.deepEqual(link, {
+      call: callId,
+      startedAt: link.startedAt,
+      endedAt: link.endedAt,
+      occurrenceStart: Math.floor(now / 60_000) * 60_000 - 60_000,
+      file: link.file,
+      readable: false,
+    });
     assert.deepEqual((await byCall()).summaries, [link]);
     assert.equal((await ok("meet.minutes.status", { call: callId }, outsider)).summaries, undefined);
     assert.notEqual((await app.capability("office.doc.read", { id: link.file }, bob)).status, 200);
