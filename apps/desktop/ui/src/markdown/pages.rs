@@ -32,29 +32,51 @@ pub struct AttachmentPart {
 }
 
 impl AttachmentPart {
-    fn bytes(self, start: i64, size: i64) -> Answer<Vec<u8>> {
+    fn bytes(self, start: i64, size: i64, prefix: &[u8]) -> Answer<Vec<u8>> {
         let invalid = || CallError::Unreadable("Invalid attachment range".into());
         if start < 0 || start > size || self.offset != Some(start) || self.size != size {
             return Err(invalid());
         }
-        let expected = (size - start).min(RANGE_LENGTH) as usize;
+        let expected = (size - start).min(RANGE_LENGTH - prefix.len() as i64) as usize;
         if self.content.len() != expected.div_ceil(3) * 4 {
             return Err(invalid());
         }
-        let bytes = STANDARD.decode(self.content).map_err(|_| invalid())?;
-        if bytes.len() != expected {
+        let mut bytes = Vec::with_capacity(prefix.len() + self.content.len() / 4 * 3);
+        bytes.extend_from_slice(prefix);
+        STANDARD
+            .decode_vec(self.content, &mut bytes)
+            .map_err(|_| invalid())?;
+        if bytes.len() != prefix.len() + expected {
             return Err(invalid());
         }
         Ok(bytes)
     }
 }
 
-type ReadPart = dyn Fn(&Api, i64) -> Answer<AttachmentPart> + Send + Sync;
+type ReadPart = dyn Fn(&Api, i64, i64) -> Answer<AttachmentPart> + Send + Sync;
+
+// Only the growing end of a document keeps an unfinished paragraph. Evicted
+// windows can still be read independently from their original byte cursors.
+struct Tail {
+    start: u64,
+    bytes: Arc<[u8]>,
+}
+
+impl Tail {
+    fn after(batch: &Batch, start: u64, bytes: &[u8]) -> Option<Self> {
+        let next = batch.next.as_ref()?.byte;
+        Some(Self {
+            start: next,
+            bytes: Arc::from(&bytes[(next - start) as usize..]),
+        })
+    }
+}
 
 enum Source {
     Ranges {
         size: i64,
         read: Box<ReadPart>,
+        tail: Mutex<Option<Tail>>,
     },
     Upload {
         id: String,
@@ -120,7 +142,30 @@ impl Source {
     fn batch(&self, api: &Api, cursor: &Cursor, markdown: bool) -> Answer<Batch> {
         let start = cursor.byte;
         let bytes = match self {
-            Self::Ranges { size, read } => read(api, start as i64)?.bytes(start as i64, *size)?,
+            Self::Ranges { size, read, tail } => {
+                let prefix = tail
+                    .lock()
+                    .unwrap()
+                    .as_ref()
+                    .filter(|t| t.start == start)
+                    .map(|t| t.bytes.clone());
+                let prefix = prefix.as_deref().unwrap_or_default();
+                let offset = start as i64 + prefix.len() as i64;
+                let combined;
+                let bytes = if offset == *size {
+                    prefix
+                } else {
+                    let part = read(api, offset, RANGE_LENGTH - prefix.len() as i64)?;
+                    combined = part.bytes(offset, *size, prefix)?;
+                    &combined
+                };
+                let batch = split(bytes, markdown, cursor);
+                let mut tail = tail.lock().unwrap();
+                if tail.as_ref().is_some_and(|t| t.start == start) {
+                    *tail = Tail::after(&batch, start, bytes);
+                }
+                return Ok(batch);
+            }
             Self::Attachment(bytes) => {
                 return Ok(split(&bytes[start as usize..], markdown, cursor));
             }
@@ -234,15 +279,18 @@ impl Document {
     pub fn ranged(
         first: AttachmentPart,
         markdown: bool,
-        read: impl Fn(&Api, i64) -> Answer<AttachmentPart> + Send + Sync + 'static,
+        read: impl Fn(&Api, i64, i64) -> Answer<AttachmentPart> + Send + Sync + 'static,
     ) -> Answer<Self> {
         let size = first.size;
-        let bytes = first.bytes(0, size)?;
+        let bytes = first.bytes(0, size, &[])?;
+        let batch = split(&bytes, markdown, &Cursor::default());
+        let tail = Tail::after(&batch, 0, &bytes);
         Ok(Self {
-            first: Arc::new(split(&bytes, markdown, &Cursor::default())),
+            first: Arc::new(batch),
             source: Arc::new(Source::Ranges {
                 size,
                 read: Box::new(read),
+                tail: Mutex::new(tail),
             }),
             markdown,
             code: None,
@@ -434,7 +482,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn attachment_reads_start_at_the_split_and_reject_mixed_responses() {
+    fn attachment_reads_continue_after_the_last_byte_and_reject_mixed_responses() {
         use ows_client::{Client, testing};
         let (address, _) = testing::workspace(vec![]);
         let api = Api::with_cookie(&Client::default(), address, "", "en-US");
@@ -446,8 +494,8 @@ mod tests {
             content: STANDARD.encode(&data.as_bytes()[..RANGE_LENGTH as usize]),
         };
         let (sent, requested) = std::sync::mpsc::channel();
-        let doc = Document::ranged(first, true, move |_, offset| {
-            sent.send(offset).unwrap();
+        let doc = Document::ranged(first, true, move |_, offset, length| {
+            sent.send((offset, length)).unwrap();
             Ok(AttachmentPart {
                 offset: Some(offset),
                 size,
@@ -458,15 +506,74 @@ mod tests {
         assert!(requested.try_recv().is_err());
         let next = doc.first.next.as_ref().unwrap();
         assert!(doc.source.batch(&api, next, true).unwrap().next.is_none());
-        assert_eq!(requested.recv().unwrap(), next.byte as i64);
+        assert_eq!(requested.recv().unwrap(), (RANGE_LENGTH, next.byte as i64));
         let tail = || AttachmentPart {
             offset: Some(size - 1),
             size,
             content: STANDARD.encode(b"x"),
         };
-        assert!(tail().bytes(size - 2, size).is_err());
-        assert!(tail().bytes(size - 1, size + 1).is_err());
-        assert!(tail().bytes(size - 1, size).is_ok());
+        assert!(tail().bytes(size - 2, size, &[]).is_err());
+        assert!(tail().bytes(size - 1, size + 1, &[]).is_err());
+        assert!(tail().bytes(size - 1, size, &[]).is_ok());
+    }
+
+    #[test]
+    fn a_retry_and_a_cold_read_preserve_the_forward_attachment_suffix() {
+        use ows_client::{Client, testing};
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let (address, _) = testing::workspace(vec![]);
+        let api = Api::with_cookie(&Client::default(), address, "", "en-US");
+        let line = format!("{}\r\n", "x".repeat(16381));
+        let text = format!("{}abc\u{1F30D}\r\n", line.repeat(4)).repeat(5);
+        let data = text.clone().into_bytes();
+        let size = data.len() as i64;
+        let first = AttachmentPart {
+            offset: Some(0),
+            size,
+            content: STANDARD.encode(&data[..RANGE_LENGTH as usize]),
+        };
+        let (sent, requested) = std::sync::mpsc::channel();
+        let tried = AtomicBool::default();
+        let doc = Document::ranged(first, false, move |_, offset, length| {
+            if !tried.swap(true, Ordering::Relaxed) {
+                return Err(CallError::Offline);
+            }
+            let end = size.min(offset + length);
+            sent.send((offset, end)).unwrap();
+            Ok(AttachmentPart {
+                offset: Some(offset),
+                size,
+                content: STANDARD.encode(&data[offset as usize..end as usize]),
+            })
+        })
+        .unwrap();
+        let next = doc.first.next.as_ref().unwrap();
+        assert!(doc.source.batch(&api, next, false).is_err());
+        let mut received = RANGE_LENGTH;
+        let mut result = String::default();
+        for block in &doc.first.blocks {
+            result.push_str(&block.text);
+        }
+        let mut at = doc.first.next.clone();
+        while let Some(cursor) = at {
+            if cursor.byte > next.byte {
+                doc.source.batch(&api, &Cursor::default(), false).unwrap();
+                assert_eq!(requested.try_recv().unwrap(), (0, RANGE_LENGTH));
+            }
+            let batch = doc.source.batch(&api, &cursor, false).unwrap();
+            for block in batch.blocks {
+                result.push_str(&block.text);
+            }
+            at = batch.next;
+            if received < size {
+                let (offset, end) = requested.try_recv().unwrap();
+                assert_eq!(offset, received);
+                received = end;
+            }
+        }
+        assert_eq!(received, size);
+        assert!(requested.try_recv().is_err());
+        assert_eq!(result, text);
     }
 
     #[test]
