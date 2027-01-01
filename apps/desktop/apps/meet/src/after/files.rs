@@ -2,7 +2,7 @@
 //! the browser and the person's own players read.
 
 use super::Recording;
-use gpui::{App, Context, SharedString, Window};
+use gpui::{App, Context, Window};
 use ows_api::recording::recording_get::Object;
 use ows_client::transfer;
 use ows_ui::{
@@ -11,77 +11,13 @@ use ows_ui::{
 };
 use std::path::PathBuf;
 
-/// What of a recording can be played or saved, the whole meeting first.
-pub fn playable(recording: &Recording) -> Vec<Object> {
-    if !matches!(recording.state.as_str(), "ready" | "partial") {
-        return vec![];
-    }
-    let mut objects = recording.objects.clone();
-    objects.sort_by_key(|object| object.track.is_some());
-    objects
-}
-
-/// What a file of a recording holds: the whole meeting, or whose microphone, camera or screen.
-pub fn label_of(recording: &Recording, object: &Object, cx: &App) -> SharedString {
-    let holds = |track: &&ows_api::recording::recording_get::Track| {
-        let part = |object: &Option<String>, name: &str| object.as_deref() == Some(name);
-        part(&track.object, &object.name)
-            || track
-                .segments
-                .iter()
-                .any(|it| part(&it.object, &object.name))
+/// One verified replay can be saved. For older recordings the player synchronizes
+/// the surviving files in the browser. Do not offer individual devices as downloads.
+pub fn download(recording: &Recording) -> Option<&Object> {
+    let [file] = recording.objects.as_slice() else {
+        return None;
     };
-    let Some(track) = recording.tracks.iter().find(holds) else {
-        let format = if object.media_type.contains("mp4") {
-            "MP4"
-        } else {
-            "WebM"
-        };
-        let sound = recording.tracks.iter().any(|track| track.kind == "audio");
-        return if object.media_type.starts_with("audio/") {
-            cx.text("meet.recording.combinedAudio")
-        } else if sound {
-            cx.text_with("meet.recording.combinedVideo", &[("format", format.into())])
-        } else {
-            cx.text_with("meet.recording.videoOnly", &[("format", format.into())])
-        };
-    };
-    let source = cx.text(match track.source.as_str() {
-        "microphone" => "meet.devices.microphone",
-        "camera" => "meet.devices.camera",
-        "screen-audio" => "meet.recording.screenAudio",
-        _ => "meet.recording.screen",
-    });
-    let given = [
-        ("name", (&track.user.name).into()),
-        ("source", source.to_string().into()),
-    ];
-    let mut label = cx.text_with("meet.recording.source", &given);
-    let same = recording
-        .tracks
-        .iter()
-        .filter(|one| one.user.id == track.user.id && one.source == track.source);
-    let same: Vec<_> = same.map(|one| &one.id).collect();
-    let numbered = |id: &str, label: SharedString, number: usize| {
-        let given = [
-            ("source", label.to_string().into()),
-            ("number", number.into()),
-        ];
-        cx.text_with(id, &given)
-    };
-    if same.len() > 1 {
-        let at = same.iter().position(|id| **id == track.id).unwrap_or(0);
-        label = numbered("meet.recording.take", label, at + 1);
-    }
-    let named = |object: &Option<String>, name: &str| object.as_deref() == Some(name);
-    let part = track
-        .segments
-        .iter()
-        .find(|it| named(&it.object, &object.name));
-    match part.filter(|_| track.segments.len() > 1) {
-        Some(part) => numbered("meet.recording.segment", label, part.index as usize + 1),
-        None => label,
-    }
+    Some(file)
 }
 
 /// Saves a file of a recording where the person says.
@@ -95,7 +31,13 @@ pub fn save<V: 'static>(
         "/workspace-api/recording/recordings/{}/objects/{}?download=1",
         recording.id, object.name
     );
-    files::place(&object.name, window, cx, move |_, path, window, cx| {
+    let name = match object.media_type.as_str() {
+        "audio/ogg" => "meeting.ogg",
+        "video/mp4" => "meeting.mp4",
+        "video/webm" => "meeting.webm",
+        _ => "meeting",
+    };
+    files::place(name, window, cx, move |_, path, window, cx| {
         fetch(route, path, window, cx);
     });
 }

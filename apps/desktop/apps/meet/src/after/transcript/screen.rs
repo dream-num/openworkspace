@@ -243,7 +243,15 @@ impl Speech {
             tracks.any(|it| it.source == "microphone")
         });
         let lost = recording.is_some_and(|recording| recording.state == "failed");
-        let may = matches!(role, Some("owner" | "manager" | "editor"))
+        let original = recording.is_some_and(|recording| {
+            recording.tracks.iter().any(|track| {
+                track.source == "microphone"
+                    && (track.object.is_some()
+                        || track.segments.iter().any(|part| part.object.is_some()))
+            })
+        });
+        let may = (role == Some("owner")
+            || (original && matches!(role, Some("manager" | "editor"))))
             && !lost
             && Workspace::of(cx).has("transcription");
         if !may || !heard {

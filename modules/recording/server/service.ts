@@ -84,7 +84,7 @@ import type { transcriptionAfter } from "./settings.ts";
  *   access (RTC-027, RTC-041): its owner is whoever started it, and nobody else reads it without a grant.
  * - With Drive installed, a recording that became `ready` or `partial` is filed in Drive as Google Meet files one, in
  *   the same task (drive.ts): in its meeting's organizer's "Meet Recordings" folder, owned by the organizer, shared with
- *   the organizer's invited colleagues when it started within the meeting's scheduled time, and, with the calendar
+ *   the starter, and, with the calendar
  *   installed, attached to the organizer's event that holds the meeting when it started while that event was on. From
  *   then on its access is the Drive file's, and its owner and starter are told. Without Drive, the first point above holds.
  */

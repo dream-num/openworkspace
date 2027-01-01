@@ -221,12 +221,7 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await transcript.getByRole("button", { name: "Save changes" }).click();
     await expect(transcript.getByText("Bring the attendance report.", { exact: true })).toBeVisible();
     await expect(transcript.getByText("Confirmed speaker")).toContainText(principal.user.name);
-    await expect(
-      transcript
-        .getByRole("listitem")
-        .filter({ hasText: "Bring the attendance report." })
-        .getByText("Microphone room-mic"),
-    ).toBeVisible();
+    await expect(transcript.getByText(/room-mic/)).toHaveCount(0);
     await expect(generate).toBeVisible();
     expect(await generations()).toBe(1);
     await transcript.getByRole("button", { name: "Previous revision" }).click();
@@ -306,7 +301,7 @@ test("a meeting organizer requests minutes, plays their original evidence and re
     await uncited.locator("summary").click();
     await expect(uncited.getByText(commitment, { exact: true })).toBeVisible();
     await expect(uncited.getByText("Confirmed speaker")).toContainText(principal.user.name);
-    await expect(uncited.getByText("Microphone room-mic")).toBeVisible();
+    await expect(uncited.getByText(/room-mic/)).toHaveCount(0);
     expect(await generations()).toBe(3);
     await test.info().attach("confirmed-uncited-speaker", { body: await panel.screenshot(), contentType: "image/png" });
   } finally {

@@ -2,7 +2,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { lazy, Suspense, useMemo, useState } from "react";
-import { hasMeetingNotes, passageTarget, replayClocks } from "./recording-timeline";
+import { hasMeetingNotes, meetingReplay, passageTarget } from "./recording-timeline";
+import type { ReplayMedia } from "./recording-timeline";
 import { RecordingPlayer } from "./RecordingPlayer";
 import type { RecordingPosition } from "./RecordingPlayer";
 import { TranscriptPassages } from "./TranscriptPassages";
@@ -38,14 +39,15 @@ export function RecordingPlayback({
   target?: CitedMinutes | CitedSpeech;
 }) {
   const t = useT();
-  const clocks = useMemo(() => replayClocks(recording), [recording]);
+  const replay = useMemo(() => meetingReplay(recording), [recording]);
+  const { clocks } = replay;
   const speech = target && "passage" in target ? target : undefined;
   const passage = speech?.passage;
   const original = useMemo(() => (passage ? passageTarget(clocks, passage) : undefined), [clocks, passage]);
   const hasSpeech = Boolean(speech && passage);
   const originalObject = original?.object;
   const originalSeconds = original?.seconds;
-  const fallbackObject = recording.objects[0]?.name;
+  const fallbackObject = replay.name ?? replay.file?.name;
   const targetStartMs = speech?.startMs ?? passage?.startMs;
   const initialAnchorPosition = useMemo<RecordingPosition | undefined>(() => {
     if (!hasSpeech) return undefined;
@@ -54,8 +56,9 @@ export function RecordingPlayback({
     return { object: fallbackObject, seconds: Math.max(0, (targetStartMs ?? 0) / 1000), autoplay: false };
   }, [hasSpeech, originalObject, originalSeconds, fallbackObject, targetStartMs]);
 
+  const [segments, setSegments] = useState<TranscriptSegment[]>();
   const [position, setPosition] = useState<RecordingPosition | undefined>(() => initialAnchorPosition);
-  const [media, setMedia] = useState<HTMLMediaElement | null>(null);
+  const [media, setMedia] = useState<ReplayMedia | null>(null);
 
   const [anchorPosition, setAnchorPosition] = useState(initialAnchorPosition);
   if (anchorPosition !== initialAnchorPosition) {
@@ -64,7 +67,7 @@ export function RecordingPlayback({
   }
 
   function play(object: string, seconds?: number) {
-    if (recording.objects.some((item) => item.name === object)) setPosition({ object, seconds, autoplay: true });
+    if (clocks.has(object)) setPosition({ object, seconds, autoplay: true });
   }
   const notes = hasMeetingNotes(recording);
   const playable = recording.objects.length > 0 && (recording.state === "ready" || recording.state === "partial");
@@ -75,9 +78,9 @@ export function RecordingPlayback({
       <div className="mr-replay-player">
         <RecordingPlayer
           recording={recording}
-          clocks={clocks}
+          replay={replay}
+          passages={target ? target.transcript?.segments : segments}
           position={position}
-          onSelect={play}
           onMedia={setMedia}
           preload={compact ? "none" : "metadata"}
         />
@@ -102,7 +105,7 @@ export function RecordingPlayback({
             <TranscriptPassages
               key={speech.transcript.id + ":" + speech.transcript.revision + ":" + passage.segmentId}
               transcript={speech.transcript}
-              singleReplay={notes && recording.objects.length === 1}
+              tracks={recording.tracks}
               clocks={clocks}
               media={media}
               play={play}
@@ -119,11 +122,7 @@ export function RecordingPlayback({
                   if (original) play(original.object, original.seconds);
                 }}
               >
-                {t(
-                  original && !clocks.get(original.object)?.track
-                    ? "meet.transcript.playReplay"
-                    : "meet.transcript.playOriginal",
-                )}
+                {t("meet.transcript.playReplay")}
               </button>
             </div>
           )}
@@ -140,7 +139,14 @@ export function RecordingPlayback({
           />
         ) : (
           !target && (
-            <RecordingTranscript recording={recording} clocks={clocks} media={media} play={play} compact={compact} />
+            <RecordingTranscript
+              onPassages={setSegments}
+              recording={recording}
+              clocks={clocks}
+              media={media}
+              play={play}
+              compact={compact}
+            />
           )
         )}
       </Suspense>

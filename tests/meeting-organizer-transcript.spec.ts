@@ -225,7 +225,18 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
     const screenshot = info.outputPath("organizer-private-transcript.png");
     await panel.screenshot({ path: screenshot });
     await info.attach("organizer-private-transcript", { path: screenshot, contentType: "image/png" });
-    for (const member of [starter, stopper]) {
+    for (const [index, member] of [starter, stopper].entries()) {
+      if (!(await recordings(member))[0]?.you.read) {
+        expect(
+          (
+            await asOrganizer("recording.recording.share", {
+              recording: recording.id,
+              user: cohosts[index],
+              role: "viewer",
+            })
+          ).status,
+        ).toBe(200);
+      }
       expect([403, 404]).toContain((await call(member, "office.doc.read", { id: document })).status());
       expect((await recordings(member))[0]?.you.read).toBe(true);
       await member.goto("about:blank");

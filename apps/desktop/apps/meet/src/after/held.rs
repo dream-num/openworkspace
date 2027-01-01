@@ -10,7 +10,7 @@ use super::{
     sources::Sources,
 };
 use crate::{
-    call::{At, Ending},
+    call::{At, Ending, messages_button},
     join::join,
     meeting::AgendaPane,
     page::{
@@ -482,6 +482,7 @@ impl Render for Held {
                     )
                     .child(div().flex_1().min_w_0().child(heading(title).truncate()))
                     .child(quiet(when, cx))
+                    .child(messages_button(&self.session.call, cx))
                     .children(joins),
             )
             .child(div().flex_1().min_h_0().child(content))

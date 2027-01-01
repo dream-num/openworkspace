@@ -7,7 +7,7 @@ use gpui::{
     ListAlignment, ListState, Render, Subscription, Window, div, list, prelude::*, px,
 };
 use gpui_component::{
-    Disableable,
+    Disableable, WindowExt,
     input::{InputEvent, TextareaState},
 };
 use ows_api::{
@@ -21,11 +21,15 @@ use ows_ui::{
     picture,
 };
 
+enum Session {
+    Live(Entity<Room>, Entity<TextareaState>),
+    History(String),
+}
+
 pub struct Chat {
-    room: Entity<Room>,
+    session: Session,
     messages: Loaded<Vec<Message>>,
     list: ListState,
-    input: Entity<TextareaState>,
     /// The files of the message that is being written, and those of the messages that are there.
     pub(super) attached: Vec<Attached>,
     files: Entity<Files>,
@@ -51,23 +55,31 @@ impl Chat {
             }
         });
         let followed = cx.follow(&["meet.message."], Self::fetch);
+        Self::load(Session::Live(room, input), vec![entered, followed], cx)
+    }
+
+    fn load(
+        session: Session,
+        mut subscriptions: Vec<Subscription>,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let files = cx.new(|_| Files::default());
         let known = cx.observe(&files, |chat, _, cx| {
             // A picture or a card is higher than the line that stood for it.
             chat.list.remeasure();
             cx.notify();
         });
+        subscriptions.push(known);
         let mut chat = Self {
-            room,
+            session,
             messages: Loaded::Waiting,
             list: ListState::new(0, ListAlignment::Bottom, px(400.)),
-            input,
             attached: vec![],
             files,
             open: false,
             read: 0,
             sends: false,
-            _subscriptions: vec![entered, followed, known],
+            _subscriptions: subscriptions,
         };
         chat.fetch(cx);
         chat
@@ -79,18 +91,24 @@ impl Chat {
     }
 
     pub fn open(&mut self, open: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Session::Live(room, input) = &self.session else {
+            return;
+        };
         self.open = open;
         let this = cx.weak_entity();
-        self.room.update(cx, |room, _| room.reads(this, open));
+        room.update(cx, |room, _| room.reads(this, open));
         if open {
             self.read = self.messages.ready().map_or(0, Vec::len);
-            self.input.update(cx, |input, cx| input.focus(window, cx));
+            input.update(cx, |input, cx| input.focus(window, cx));
         }
         cx.notify();
     }
 
     pub(super) fn call(&self, cx: &App) -> String {
-        self.room.read(cx).id().unwrap_or_default().to_owned()
+        match &self.session {
+            Session::Live(room, _) => room.read(cx).id().unwrap_or_default().to_owned(),
+            Session::History(call) => call.clone(),
+        }
     }
 
     fn fetch(&mut self, cx: &mut Context<Self>) {
@@ -139,7 +157,10 @@ impl Chat {
     }
 
     fn send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let text = self.input.read(cx).value().trim().to_owned();
+        let Session::Live(_, field) = &self.session else {
+            return;
+        };
+        let text = field.read(cx).value().trim().to_owned();
         let files = self.attached.iter().filter_map(|file| file.there());
         let files: Vec<_> = files.map(str::to_owned).collect();
         if self.sends || !self.is_ready() || text.is_empty() && files.is_empty() {
@@ -156,8 +177,9 @@ impl Chat {
             match answer {
                 Ok(_) => {
                     // What was written stays in the field until it is sent.
-                    chat.input
-                        .update(cx, |input, cx| input.set_value("", window, cx));
+                    if let Session::Live(_, field) = &chat.session {
+                        field.update(cx, |input, cx| input.set_value("", window, cx));
+                    }
                     chat.attached.clear();
                     chat.fetch(cx);
                 }
@@ -170,9 +192,11 @@ impl Chat {
     /// One message, with what is known of its files and of the one who wrote it.
     fn at(&self, at: usize, cx: &App) -> Option<(Message, Option<Participant>, Vec<Shown>)> {
         let message = self.messages.ready()?.get(at)?.clone();
-        let room = self.room.read(cx);
         let known = |it: &&Participant| Some(&it.user.id) == message.author.id.as_ref();
-        let author = room.people().find(known).cloned();
+        let author = match &self.session {
+            Session::Live(room, _) => room.read(cx).people().find(known).cloned(),
+            Session::History(_) => None,
+        };
         let files = self.files.read(cx);
         let files = message
             .files
@@ -274,8 +298,17 @@ impl Render for Chat {
                 .into_any_element()
             }
         };
+        let Session::Live(_, input) = &self.session else {
+            let shown = self.messages.ready().is_some_and(|items| !items.is_empty());
+            return column()
+                .size_full()
+                .relative()
+                .child(content)
+                .when(shown, |body| body.named("saved-messages"))
+                .into_any_element();
+        };
         let chat = cx.entity();
-        let field = ows_ui::parts::area(&self.input, cx).on_paste(move |item, window, cx| {
+        let field = ows_ui::parts::area(input, cx).on_paste(move |item, window, cx| {
             chat.update(cx, |chat, cx| chat.paste(item, window, cx))
         });
         let attaches = icon_button("attach", "attach_file", cx.text("meet.attach"))
@@ -337,5 +370,25 @@ impl Render for Chat {
             )
             .child(div().flex_1().min_h_0().child(content))
             .child(writes)
+            .into_any_element()
     }
+}
+
+/// Recheck participation each time. A recording link alone does not grant access to chat.
+pub fn messages_button(call: &str, cx: &App) -> AnyElement {
+    let call = call.to_owned();
+    let title = cx.text("meet.chat.title");
+    icon_button("history-chat", "comment", title.clone())
+        .on_click(move |_, window, cx| {
+            let chat = cx.new(|cx| Chat::load(Session::History(call.clone()), vec![], cx));
+            let title = title.clone();
+            window.open_dialog(cx, move |dialog, window, _| {
+                let size = ows_ui::frame::inner(window).size;
+                let width = f32::from(size.width - px(32.)).min(640.);
+                ows_ui::parts::framed(dialog, title.clone(), width)
+                    .child(div().h(size.height * 0.6).child(chat.clone()))
+            });
+        })
+        .named("history-chat")
+        .into_any_element()
 }

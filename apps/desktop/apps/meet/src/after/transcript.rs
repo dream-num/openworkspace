@@ -122,7 +122,7 @@ impl Speech {
             recording.you.role.as_deref() == Some("owner")
                 && heard
                 && (said == Some("follows") || has_notes(recording))
-                && said != Some("queue_full")
+                && !matches!(said, Some("queue_full" | "not_for_partial"))
         })
     }
 

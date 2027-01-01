@@ -519,6 +519,8 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     await host.getByRole("button", { name: "More actions for Ada Lovelace" }).click();
     await host.getByRole("menuitem", { name: "Remove Ada Lovelace from the call" }).click();
     await expect(member.getByRole("heading", { name: "You no longer have access to this call" })).toBeVisible();
+    await expect(member.getByRole("button", { name: "In-call messages" })).toHaveCount(0);
+    await expect(member.getByRole("button", { name: "Chat · Call files" })).toHaveCount(0);
     await expect(member.getByTestId("tile")).toHaveCount(0);
     await expect(member.getByRole("button", { name: "Raise hand" })).toHaveCount(0);
 
@@ -526,6 +528,13 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     await expect(host.getByRole("button", { name: "People", exact: true })).toHaveText("1");
     await call(host, "rtc.call.end", { call: first.id });
     await expect(host.getByRole("heading", { name: "The call has ended" })).toBeVisible();
+    await host.getByRole("button", { name: "Chat · Call files" }).click();
+    const history = host.getByRole("dialog", { name: "Chat · Call files" });
+    await expect(history.getByText("First in-call message", { exact: true })).toBeVisible();
+    await expect(history.getByText("Second in-call message", { exact: true })).toBeVisible();
+    await expect(history.getByRole("textbox")).toHaveCount(0);
+    await host.keyboard.press("Escape");
+    await expect(history).toHaveCount(0);
     const next = await call<{ join: { call: { id: string } } }>(host, "meet.session.join", { code: meeting.code });
     expect(next.join.call.id).not.toBe(first.id);
     await member.evaluate(([key, value]) => sessionStorage.setItem(key, value), storage!);

@@ -26,6 +26,19 @@ pub struct Correcting {
     busy: bool,
 }
 
+type Voice<'a> = (&'a str, Option<&'a str>);
+
+fn microphone_number<'a>(inputs: impl Iterator<Item = Voice<'a>>, current: Voice<'_>) -> usize {
+    let mut seen = std::collections::HashSet::new();
+    for input in inputs {
+        seen.insert(input);
+        if input == current {
+            break;
+        }
+    }
+    seen.len().max(1)
+}
+
 impl Speech {
     /// Who a passage is put down to: the person that was confirmed, or whose microphone it came through.
     fn speaker(&self, segment: &Segment, cx: &App) -> SharedString {
@@ -41,10 +54,23 @@ impl Speech {
         let of = heard
             .find(|track| track.id == segment.source_track || Some(&track.endpoint) == endpoint);
         match of {
-            Some(track) => track.user.name.clone().into(),
-            None => {
-                let endpoint = endpoint.unwrap_or(&segment.source_track);
-                let endpoint = [("endpoint", endpoint.into())];
+            Some(track) if segment.speaker.label.is_none() => track.user.name.clone().into(),
+            _ => {
+                fn source(item: &Segment) -> Voice<'_> {
+                    let endpoint = item
+                        .speaker
+                        .endpoint_id
+                        .as_deref()
+                        .unwrap_or(&item.source_track);
+                    (endpoint, item.speaker.label.as_deref())
+                }
+                let inputs = self
+                    .transcript
+                    .ready()
+                    .into_iter()
+                    .flat_map(|it| &it.segments);
+                let number = microphone_number(inputs.map(source), source(segment));
+                let endpoint = [("endpoint", number.to_string().into())];
                 cx.text_with("meet.transcript.endpoint", &endpoint)
             }
         }
@@ -54,6 +80,9 @@ impl Speech {
     fn face(&self, segment: &Segment) -> Option<String> {
         if let Some(id) = &segment.speaker.confirmed_user_id {
             return Some(id.clone());
+        }
+        if segment.speaker.label.is_some() {
+            return None;
         }
         let tracks = &self.recording.as_ref()?.tracks;
         let track = tracks.iter().find(|it| it.id == segment.source_track)?;
@@ -239,28 +268,6 @@ impl Speech {
                 .child(quiet(cx.text("meet.transcript.confirmedSpeaker"), cx))
                 .child(person_chip(&self.names, "speaker", id, cx))
         });
-        let voice = segment.speaker.label.as_ref().map(|voice| {
-            let voice = [("voice", voice.into())];
-            quiet(cx.text_with("meet.transcript.estimatedVoice", &voice), cx)
-        });
-        let evidence = segment.evidence.as_ref().map(|evidence| {
-            let model = [("model", (&evidence.model).into())];
-            let score = |id: &str, value: Option<f64>| {
-                let value = [("value", format!("{:.2}", value?).into())];
-                Some(quiet(cx.text_with(id, &value), cx))
-            };
-            let whisper = evidence.whisper.as_ref();
-            let sure = whisper.and_then(|it| score("meet.transcript.avgLogprob", it.avg_logprob));
-            let still =
-                whisper.and_then(|it| score("meet.transcript.noSpeechProb", it.no_speech_prob));
-            column()
-                .child(quiet(
-                    cx.text_with("meet.transcript.recognitionSource", &model),
-                    cx,
-                ))
-                .children(sure)
-                .children(still)
-        });
         let plays = self.recording.as_ref().map(|recording| {
             let (recording, segment) = (recording.id.clone(), segment.clone());
             small_button("play-passage")
@@ -288,8 +295,6 @@ impl Speech {
             .gap(px(4.))
             .pt(px(4.))
             .children(confirmed)
-            .children(voice)
-            .children(evidence)
             .child(row().gap(px(8.)).children(plays).children(corrects))
     }
 
@@ -354,5 +359,23 @@ impl Speech {
                             .named("leave-words"),
                     ),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::microphone_number;
+
+    #[test]
+    fn returning_speakers_keep_their_first_number() {
+        let inputs = [
+            ("room", Some("a")),
+            ("room", Some("b")),
+            ("room", Some("a")),
+        ];
+        assert_eq!(
+            inputs.map(|id| microphone_number(inputs.into_iter(), id)),
+            [1, 2, 1]
+        );
     }
 }
