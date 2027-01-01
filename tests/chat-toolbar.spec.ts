@@ -427,7 +427,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await reply.press("ControlOrMeta+v");
       await expect(reply.locator('strong img[alt=":3d_fire:"]')).toBeVisible();
       await expect(reply.locator("strong .ch-motion")).toHaveText("🚀");
-      await expect(reply).toContainText("@Grace Hopper 你好");
+      await expect(reply).toContainText("@Grace Hopper dispatch 你好");
       await expect(reply.locator(".ch-mention")).toHaveCount(0);
     } finally {
       await input.detach();

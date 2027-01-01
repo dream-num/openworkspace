@@ -401,6 +401,7 @@ export function streamOver(
     | "lookup"
     | "beforeLookup"
     | "maxTurns"
+    | "chatMaterial"
     | "onModelSource"
     | "officeFiles"
     | "contextSources"
@@ -605,10 +606,22 @@ export function streamOver(
         const batch =
           actions && !unread && !refresh ? toolBatch(transcript.messages, transcript.messages.length) : undefined;
         // An export may still be running when polled. Changing arguments, results or errors also count as progress.
+        // Avoid cycling between the same attachment readers. Only a matching
+        // read-only batch counts, bounded by the latest user turn and any write.
+        const unchangedRead = () => {
+          if (!task.chatMaterial || !batch || !chatTools) return false;
+          let current: ReturnType<typeof toolBatch> = batch;
+          for (let i = 0; current && i < 4; i++) {
+            if (current.steps.some((step) => chatTools.get(step.name)?.effect !== "none")) return false;
+            if (i && isDeepStrictEqual(batch.steps, current.steps)) return true;
+            current = toolBatch(transcript.messages, current.start);
+          }
+          return false;
+        };
         const repeated =
           batch &&
           !batch.steps.some((step) => step.name === "workspace_task_get" && !step.isError) &&
-          isDeepStrictEqual(batch.steps, toolBatch(transcript.messages, batch.start)?.steps);
+          (isDeepStrictEqual(batch.steps, toolBatch(transcript.messages, batch.start)?.steps) || unchangedRead());
         if (repeated && !chatTurnsLeft) throw new Error((await copilotMessages(task.context))("copilot.chat.repeated"));
         const previousActions = batch?.steps.filter((step) => !step.isError && actions?.has(step.name));
         if (task.contextSources) pageResults(messages, task.contextSources, required, chatTools);
@@ -2106,13 +2119,6 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
       const inspectDocuments =
         byName.get("office_doc_read")?.effect === "none" &&
         byName.get("office_doc_read")?.capability === "office.doc.read";
-      // A repeated, unchanged read adds no evidence. Count whole turns, so a
-      // batch with even one new source can continue. Never replay a write.
-      const seenReads = new Map<string, string>();
-      let readOnly = true;
-      let repeated = 0;
-      let progress = false;
-      let stalled = false;
       const agent = new Agent({
         initialState: { systemPrompt: task.system, model, thinkingLevel: "off", tools: registered, messages: history },
         streamFn: streamOver(
@@ -2145,13 +2151,6 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
         },
         async afterToolCall({ toolCall, args, result, isError }) {
           const tool = byName.get(toolCall.name);
-          if (task.chatMaterial && tool) {
-            if (tool.effect !== "none") readOnly = false;
-            const key = JSON.stringify([tool.name, args, isError]);
-            const text = textOf(result.content);
-            if (seenReads.get(key) !== text) progress = true;
-            seenReads.set(key, text);
-          }
           if (tool)
             await hooks.after({ id: toolCall.id, tool, input: args }, { text: textOf(result.content), isError });
           if (tool && !isError && !task.beforeLookup?.names.includes(tool.name))
@@ -2224,14 +2223,6 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
             message.stopReason === "toolUse"
           )
             return undefined;
-          if (task.chatMaterial && readOnly && calls.length && calls.every((call) => byName.has(call.name))) {
-            repeated = progress ? 0 : repeated + 1;
-            progress = false;
-            if (repeated >= 2 && !pending.size && !required.size) {
-              stalled = true;
-              return { action: "end" };
-            }
-          }
           turns += 1;
           if (message.stopReason !== "toolUse" || turns < task.maxTurns) return undefined;
           limited = true;
@@ -2308,10 +2299,6 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
             | undefined;
           if (aborted || last?.stopReason === "aborted") return { answer: answer(), state: "cancelled" as const };
           if (incompleteSource) return { answer: "", state: "failed" as const, error: incompleteSource };
-          if (stalled) {
-            const t = await copilotMessages(task.context);
-            return { answer: t("copilot.lookup.unverified"), state: "done" as const };
-          }
           if (task.lookup?.noMatches() && !pending.size && last?.stopReason === "stop") {
             const text = (await copilotMessages(task.context))("copilot.lookup.unverified");
             hooks.event({ type: "text.done", message: randomUUID(), text });

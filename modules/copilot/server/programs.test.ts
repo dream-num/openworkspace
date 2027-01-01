@@ -3,7 +3,13 @@ import { test } from "node:test";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import { textCost } from "@open-workspace/server-core/models";
 import type { OwnProgramItem, OwnProgramMaterial } from "@open-workspace/server-core/own-programs";
-import { conversationMaterial, questionHistory, questionWithControl, reviewAnswer } from "./answer-review.ts";
+import {
+  conversationMaterial,
+  questionHistory,
+  questionWithControl,
+  retainsEvidence,
+  reviewAnswer,
+} from "./answer-review.ts";
 import { ocrAttachments } from "./attachments.ts";
 import { materialOf } from "./programs.ts";
 import { copilotMessages } from "./run-messages.ts";
@@ -57,6 +63,20 @@ test("only files on the request and the messages that fit go to a program, each 
   assert.deepEqual(kept.items, ["root", "recent"]);
   assert.deepEqual(kept.attachments, ["direct", "quoted", "latest"]);
   assert.doesNotMatch(kept.text, /dropped/);
+});
+
+test("queued chat evidence accepts new arrivals but rejects revoked, edited or replaced sources", () => {
+  const source = { ...item("message", 2), attachments: [file("brief")] };
+  const snapshot = (...around: OwnProgramItem[]) => JSON.stringify({ place: "Team", pointed: [], around });
+  const original = snapshot(source);
+  assert.equal(retainsEvidence(original, snapshot(source, item("new", 3))), true);
+  assert.equal(retainsEvidence(original, snapshot()), false);
+  assert.equal(retainsEvidence(original, snapshot({ ...source, text: "Changed" })), false);
+  assert.equal(retainsEvidence(original, snapshot({ ...source, attachments: [] })), false);
+  assert.equal(
+    retainsEvidence(original, snapshot({ ...source, attachments: [{ ...file("brief"), revision: 8 }] })),
+    false,
+  );
 });
 
 test("only complete choices and forms can fill a private reply, with no action from the model", () => {
@@ -189,6 +209,19 @@ test("AGP-031: carry corrections and the chosen reserve past intervening questio
     prompt: "周五下午，沿用刚才改过的货量、上限和备用车选择。",
     material: JSON.stringify({ excerpts: [{ file: "original", excerpt: "53箱，每辆车最多装8箱。" }] }),
   };
+  const short = {
+    history: [
+      {
+        prompt: "改为共49箱，每辆车最多装9箱，另留一辆备用车。",
+        answer: "出发时间？\n\x60\x60\x60workspace-choices\n周五下午\n周六上午\n\x60\x60\x60",
+      },
+    ],
+    prompt: "周五下午",
+  };
+  assert.match(reviewAnswer(short, "总计6辆车（含1辆备用车）。", zh)!, /至少需要 7/);
+  assert.equal(reviewAnswer({ ...short, prompt: "新任务，核对总数。" }, "总计6辆车。", zh), undefined);
+  short.history[0].answer = "出发时间？";
+  assert.match(reviewAnswer(short, "总计6辆车（含1辆备用车）。", zh)!, /至少需要 7/);
   const wrong = "共 49 箱分 6 辆车（含 1 辆备用车）。";
   assert.match(reviewAnswer(work, wrong, zh)!, /49.*9.*至少需要 7/);
   assert.equal(reviewAnswer(work, "共49箱分7辆车（含1辆备用车）。", zh), undefined);
@@ -201,6 +234,7 @@ test("AGP-031: carry corrections and the chosen reserve past intervening questio
 test("AGP-031: a failed read offers a bounded retry and respects a partial-answer choice", async () => {
   const t = await copilotMessages({ localization: productLocalization });
   const work = { prompt: "What does the report say?", history: [] };
+  assert.ok(questionWithControl(reviewAnswer(work, t("copilot.chat.repeated"), t)!)?.control);
   const retry = reviewAnswer(work, "The filename is visible.", t, undefined, true)!;
   const partial = questionWithControl(retry)!.control!.split("\n")[2];
   assert.equal(reviewAnswer({ ...work, prompt: partial }, "I cannot read the file.", t, undefined, true), undefined);

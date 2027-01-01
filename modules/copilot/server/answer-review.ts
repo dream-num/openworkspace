@@ -41,6 +41,18 @@ export function questionHistory(previous: { prompt: string; answer: string }, re
   return { prompt, answer: text ? text + "\n" + question.control : question.control };
 }
 
+/** A new message can arrive during generation. Every piece already in the
+ * prompt must still be readable and unchanged, including the file revisions. */
+export function retainsEvidence(before: string, after: string) {
+  if (before === after) return true;
+  const original: OwnProgramMaterial = JSON.parse(before);
+  const current: OwnProgramMaterial = JSON.parse(after);
+  if (original.place !== current.place || JSON.stringify(original.request) !== JSON.stringify(current.request))
+    return false;
+  const allowed = new Map([...current.pointed, ...current.around].map((item) => [item.id, JSON.stringify(item)]));
+  return [...original.pointed, ...original.around].every((item) => allowed.get(item.id) === JSON.stringify(item));
+}
+
 /** A resumed CLI thread knows its own output, but it never saw the question the server substituted.
  * Carry the visible question next to the sources, without promoting model output to instructions. */
 export function conversationMaterial(
@@ -182,6 +194,9 @@ function continues(text: string) {
   );
 }
 
+const newTask =
+  /\b(?:new task|another project|start over)\b|\u65b0\u4efb\u52a1|\u53e6\u4e00\u6279|\u91cd\u65b0\u5f00\u59cb/iu;
+
 // Repeated retries still address the original request. Stop at an edit or any other reply.
 function reviewRequest(work: Conversation, t: Translate) {
   let request = work.prompt;
@@ -195,17 +210,19 @@ function reviewRequest(work: Conversation, t: Translate) {
     index--;
   }
   const earlier: string[] = [];
-  for (const turn of work.history.slice(Math.max(0, index - 8), index).reverse()) {
-    if (!continues(request) && earlier.length && !continues(earlier.at(-1)!)) break;
-    earlier.push(turn.prompt);
-    if (
-      /\b(?:new task|another project|start over)\b|\u65b0\u4efb\u52a1|\u53e6\u4e00\u6279|\u91cd\u65b0\u5f00\u59cb/iu.test(
-        turn.prompt,
-      )
-    )
-      break;
+  let connected = continues(request);
+  if (!newTask.test(request)) {
+    // A short selection or form answer often repeats none of the original
+    // terms. A control links the turns, but only user text supplies facts.
+    for (const prior of work.history.slice(Math.max(0, index - 8), index).toReversed()) {
+      const reply = !!questionWithControl(prior.answer) || /[?\uff1f]\s*$/u.test(prior.answer);
+      if (!connected && !reply && earlier.length && !continues(earlier.at(-1)!)) break;
+      if (!earlier.length && reply) connected = true;
+      earlier.push(prior.prompt);
+      if (newTask.test(prior.prompt)) break;
+    }
   }
-  return { request, earlier };
+  return { request, earlier, connected };
 }
 
 export function reviewAnswer(
@@ -220,12 +237,12 @@ export function reviewAnswer(
   const clean = text.replaceAll("**", "");
   const equation = equationMismatch(text);
   const material: Partial<OwnProgramMaterial> & { excerpts?: AttachmentExcerpt[] } = JSON.parse(work.material ?? "{}");
-  const { request, earlier } = reviewRequest(work, t);
+  const { request, earlier, connected } = reviewRequest(work, t);
   const missing = material.excerpts?.some(
     (entry) => !entry.excerpt && !!entry.name && request.includes(entry.name) && !reads.has(entry.file),
   );
   const acceptedGaps = request === t("copilot.review.partial");
-  if (!acceptedGaps && text === t("copilot.lookup.unverified"))
+  if (!acceptedGaps && (text === t("copilot.lookup.unverified") || text === t("copilot.chat.repeated")))
     return choices(text, t("copilot.review.readAgain"), t("copilot.review.partial"));
   if (!acceptedGaps && (missing || failedRead)) {
     return choices(
@@ -236,7 +253,7 @@ export function reviewAnswer(
   }
   // Only consult earlier evidence for an explicit calculation or continuation. A prior task may use similar units.
   const related =
-    continues(request) ||
+    connected ||
     /(?:\b(?:total|calculate|recalculate|how many|spare|capacity)\b|\u603b\u6570|\u5907\u7528|\u91cd\u7b97|\u6838\u7b97|\u8ba1\u7b97|\u591a\u5c11|\u51e0\u8f86)/iu.test(
       request,
     );

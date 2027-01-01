@@ -134,7 +134,13 @@ import type {
   ReadSkill,
   ReportFormat,
 } from "./agent.ts";
-import { conversationMaterial, historyBudget, questionHistory, reviewAnswer } from "./answer-review.ts";
+import {
+  conversationMaterial,
+  historyBudget,
+  questionHistory,
+  retainsEvidence,
+  reviewAnswer,
+} from "./answer-review.ts";
 import {
   attachmentReadCapability,
   enrichRunAttachments,
@@ -4962,14 +4968,16 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         !input.summarizeAttachment &&
         !agentCall(context) &&
         context.actor.kind === "person";
-      const material =
+      const explicitFiles = turnAttachments?.fileIds ?? [];
+      const loadChat = () =>
         (device ? device.reach !== "text" : panel) && resolved && self
-          ? await options.programMaterial?.(
+          ? options.programMaterial?.(
               { ...context, actor: { ...context.actor, agent: self }, channel: "mcp" },
               resolved,
-              turnAttachments?.fileIds ?? [],
+              explicitFiles,
             )
           : undefined;
+      const material = await loadChat();
       if (material?.attachments.length) {
         const files = new Set([...(turnAttachments?.fileIds ?? []), ...material.attachments]);
         turnAttachments = await resolveTurnAttachments(
@@ -6998,13 +7006,31 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
               ),
             }),
             ...(live.editGuard && { stoppedEdit: () => live.editGuard?.reason }),
-            ...(!evidence &&
-              inherited.length > 0 && {
-                authorizeHistory: async () => {
-                  for (const id of inherited)
-                    if (!(await readable(id))) throw new WorkspaceError("forbidden", sourceUnavailable);
-                },
-              }),
+            ...((chatMaterial || (!evidence && inherited.length > 0)) && {
+              authorizeHistory: async () => {
+                // A model request can wait in a queue or retry after a grant
+                // changes. Resolve the original surface again before dispatch.
+                if (chatMaterial) {
+                  const current = await loadChat();
+                  if (!current || !material || !retainsEvidence(material.text, current.text))
+                    throw new WorkspaceError("forbidden", sourceUnavailable);
+                  if (turnAttachments) {
+                    const reader = acting(live);
+                    const checked = await resolveTurnAttachments(options, reader, turnAttachments.fileIds);
+                    for (const [index, file] of checked.attachments.entries()) {
+                      if (checked.revisions[index] !== turnAttachments.revisions[index])
+                        throw new WorkspaceError("forbidden", sourceUnavailable);
+                      if (!fileExcerpts?.some((entry) => entry.file === file.id && entry.excerpt)) continue;
+                      const id = attachmentReadCapability(file) ?? "drive.file.read";
+                      const rule = await registry.agentDecision(reader, { id, effect: "none" });
+                      if (rule.decision !== "allowed") throw new WorkspaceError("forbidden", sourceUnavailable);
+                    }
+                  }
+                }
+                for (const id of inherited)
+                  if (!(await readable(id))) throw new WorkspaceError("forbidden", sourceUnavailable);
+              },
+            }),
             // A product limit comes from the editor, so a review using only the user's text cannot verify it.
             ...(!explainLayout &&
               !evidence &&

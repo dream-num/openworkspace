@@ -81,7 +81,12 @@ export function createAssistantTurns({
         return entry.file ? [entry] : [];
       });
       const material = JSON.stringify({ excerpts, pointed: sources.map((text) => ({ text })) });
-      return reviewAnswer({ prompt: requests.at(-1)!, history, material }, answer, await copilotMessages(context));
+      const locale = context.localization ?? (await localization?.(context.workspace, context.actor.id));
+      return reviewAnswer(
+        { prompt: requests.at(-1)!, history, material },
+        answer,
+        await copilotMessages({ localization: locale }),
+      );
     },
 
     async attachments(context, ids, attached = []) {
