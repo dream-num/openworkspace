@@ -6647,7 +6647,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             : "",
           pages?.admin ? adminGuide : "",
           live.adminDirectory?.direct
-            ? "The single Admin suggestion matches a named destination. When asked for directions, reply with only its exact [menu path](href). Do not search settings for a menu link or guess other controls."
+            ? "The single Admin suggestion matches a named destination. If the only request is for directions, reply with its exact [menu path](href) without searching settings. If also asked about state, verify it before answering."
             : "",
         ]
           .filter(Boolean)

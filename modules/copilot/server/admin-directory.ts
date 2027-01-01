@@ -193,7 +193,9 @@ function rankedEntries<T extends Entry>(rows: T[], prompt: string, previous: str
 // Keep the other suggestions and live readers for state and mixed questions.
 function asksForLink(prompt: string) {
   if (!/哪里|哪儿|在哪|入口|路径|链接|\b(?:where|which menu|direct link)\b/iu.test(prompt)) return false;
-  return !/当前|现在|核实|查一下|是否|有没有|多少|哪些|\b(?:current|check|verify|whether|how many)\b/iu.test(prompt);
+  return !/当前|现在|核实|查一下|是否|有没有|多少|哪些|状态|生效|了[吗没]|\b(?:current|check|verify|whether|how many|status|enabled|disabled|value)\b/iu.test(
+    prompt,
+  );
 }
 
 function namesDestination(row: Entry, prompt: string) {

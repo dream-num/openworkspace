@@ -3051,6 +3051,8 @@ test("Admin gives a single direct link for a named destination but keeps mixed q
   assert.equal(lookup("Where do I set a model?").direct, false);
   assert.equal(lookup("Where are SSO and 默认模型?").direct, false);
   assert.equal(lookup("当前默认模型是什么，在哪里改？").direct, false);
+  assert.equal(lookup("SSO 在哪，开了吗？").direct, false);
+  assert.equal(lookup("Where is SSO and is it enabled?").direct, false);
   assert.equal(lookup("检查默认模型").direct, false);
 });
 
