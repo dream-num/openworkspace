@@ -4844,7 +4844,9 @@ export function createLearningService(options: LearningServiceOptions): Learning
         });
 
         // Withholding an unverified value is not a user's rejection.
-        const capturesAll = allRecords.filter((capture) => !verificationCase(capture));
+        const capturesAll = allRecords.filter(
+          (capture) => !capture.objectTypes.some((tag) => tag.startsWith("outcome:evidence:")),
+        );
         const summarize = (list: readonly LearningCapture[]) => {
           let structureOnlyCaptures = 0;
           let contentCaptures = 0;

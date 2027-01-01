@@ -180,11 +180,11 @@ export function deferWeeklyPurpose(candidate: Proposal, idle: Proposal[], fourWe
     const next = d.capabilityIds as string[];
     const earlier = prior.capabilityIds as string[];
     // Sharing a supporting read need not mean repeating the job. Require
-    // a new lead operation and four consecutive weeks after this draft.
+    // a new lead, a different final check and four weeks after this draft.
     const independentLead =
       p.decidedAt !== undefined &&
       !earlier.includes(next[0]) &&
-      !next.includes(earlier[0]) &&
+      next.at(-1) !== earlier.at(-1) &&
       fourWeeksSince?.(p.decidedAt);
     if (next.length < 2 || earlier.length < 2 || (!independentLead && next.some((id) => earlier.includes(id))))
       overlap = true;

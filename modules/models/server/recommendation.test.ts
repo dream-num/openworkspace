@@ -321,8 +321,13 @@ test("an idle weekly draft defers the same job, not a new source, assignment or 
   });
   assert.equal(deferWeeklyPurpose(independent, backlog), false);
   assert.equal(deferWeeklyPurpose({ ...independent, evidenceCount: 3 }, backlog), true);
-  const shared = flow({ label: "Claims", suggestedLocalTime: "09:00", capabilityIds: ["drive.file.list", ids[1]] });
+  const shared = flow({ label: "Claims", suggestedLocalTime: "09:00", capabilityIds: ["drive.file.list", ids[0]] });
+  const sameFinish = flow({ label: "Claims", suggestedLocalTime: "09:00", capabilityIds: ["drive.file.list", ids[1]] });
   const saved = [{ ...idle, decidedAt: now - 30 * day }];
+  assert.equal(
+    deferWeeklyPurpose(sameFinish, saved, () => true),
+    true,
+  );
   assert.equal(
     deferWeeklyPurpose(shared, saved, (at) => at === now - 30 * day),
     false,

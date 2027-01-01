@@ -247,7 +247,7 @@ copilotScenario(
       found.steps.map((step: { capability: string }) => step.capability),
       ["todos.item.list", "chat.message.search"],
     );
-    await call("calendar.calendar.create", { name: prefix + " PENDING" });
+    await call("calendar.calendar.create", { name: "Work calendar" });
     assert.match((await check("the calendar")).answer, /missing/);
     await call("calendar.event.create", {
       title: prefix + " PENDING WB-789",

@@ -14,6 +14,8 @@ import type { ProcessOpsRepository } from "../../modules/models/server/process-o
 import { NOTIFICATIONS_REPOSITORY } from "../../modules/notifications/server/repository.ts";
 import type { StoredNotification } from "../../modules/notifications/server/repository.ts";
 import { createTimeService, instant } from "../../platform/intl/src/time.ts";
+import { CAPABILITIES } from "../../platform/server-core/src/capabilities.ts";
+import type { CapabilityRegistry } from "../../platform/server-core/src/capabilities.ts";
 import { MODELS } from "../../platform/server-core/src/models.ts";
 import type { ModelService } from "../../platform/server-core/src/models.ts";
 import type { ServerModule } from "../../platform/server-core/src/module.ts";
@@ -62,6 +64,7 @@ export async function teamWorkspace(
   const url = offline || exercise === "votes" ? undefined : await mailServer(t, secret);
   // Keep the synthetic reviewer outside people's conversations and learning history.
   let models!: ModelService;
+  let registry!: CapabilityRegistry;
   let skills: Skills | undefined;
   let history: { learning: LearningRepository; processOps: ProcessOpsRepository } | undefined;
   const reviewerModule: ServerModule = {
@@ -72,12 +75,14 @@ export async function teamWorkspace(
       testing: true,
       requires: [
         MODELS,
+        CAPABILITIES,
         ...(trial ? [SKILLS, LEARNING_REPOSITORY, PROCESS_OPS_REPOSITORY] : []),
         ...(delivered ? [NOTIFICATIONS_REPOSITORY] : []),
       ],
     },
     start(_host, services) {
       models = services.get(MODELS);
+      registry = services.get(CAPABILITIES);
       // A monthly inbox snapshot loses reminders that were withdrawn or
       // resolved. Observe successful inserts only after their transaction.
       if (delivered) {
@@ -312,6 +317,7 @@ export async function teamWorkspace(
   }
   return {
     api,
+    registry,
     history,
     names,
     team,

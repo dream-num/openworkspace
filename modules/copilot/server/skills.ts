@@ -59,7 +59,7 @@ import type { Assets, SkillSelection } from "./assets.ts";
 import type { Strategy } from "./learning-cycle.ts";
 import { preferenceDeclaration } from "./learning-review.ts";
 import { lookupIntent } from "./lookup.ts";
-import { methodFamily, referenceGoal, revisionLabel } from "./reference-check.ts";
+import { fitsReferenceSubject, methodFamily, referenceGoal, revisionLabel } from "./reference-check.ts";
 import type { CopilotRepository, StoredSkill } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
 import { resolveSkillTemplate, skillTemplatesFor } from "./skill-templates.ts";
@@ -914,6 +914,7 @@ export function createSkills(options: SkillsOptions) {
       .filter((m) => m.checks.every((id) => allowed.has(id)))
       .toSorted((a, b) => a.subject.localeCompare(b.subject));
     if (!eligible.length) return null;
+    const dated = intent.readOnly && referenceGoal(prompt);
     const ambiguous = new Set<string>();
     const seen = new Set<string>();
     for (const method of candidates) {
@@ -922,11 +923,12 @@ export function createSkills(options: SkillsOptions) {
       seen.add(purpose);
     }
     if (named.length === 1) {
+      if (dated && !fitsReferenceSubject(prompt, named[0].subject)) return null;
       if (ambiguous.has(methodFamily(named[0].subject))) return null;
       return eligible.find((m) => m.skill === named[0].skill)?.skill ?? null;
     }
     const groups = new Map<string, PendingMethods>();
-    if (!requested.length && intent.readOnly && referenceGoal(prompt)) {
+    if (!requested.length && dated) {
       for (const purpose of ambiguous) {
         const members = candidates
           .filter((m) => methodFamily(m.subject) === purpose)
@@ -1001,7 +1003,7 @@ export function createSkills(options: SkillsOptions) {
     );
     const key = (result.output as { method?: unknown } | undefined)?.method;
     const choice = choices.find((c) => c.key === key);
-    if (!choice) return null;
+    if (!choice || (dated && !fitsReferenceSubject(prompt, choice.subject))) return null;
     const pending = groups.get(choice.subject);
     if (pending) return { pending, subject: choice.subject, checks: choice.checks };
     const selected = eligible[Number(choice.key) - 1].skill;

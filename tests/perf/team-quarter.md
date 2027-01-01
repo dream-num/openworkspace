@@ -374,7 +374,9 @@ Add `--fixed-work` alongside `--temporal` to both arms and the scorer for a comp
 
 The day 20 historical probes include confirmations where content is required. Day 21 tests the same methods with missing or contradictory evidence in `stress.json`. Exclude the latter from historical reuse and adoption denominators. These tasks run once per workspace. Repeat only the blind inbox decisions and the release judgments five times. Count each notification inserted for the employee, including other apps and later withdrawals. A replay is a sensitivity check for adoption. It cannot produce another business delivery.
 
-Run `node --experimental-strip-types --test-force-exit tests/perf/team-cycle.mts` separately to test learning within a team. It uses the offline fixture, a fixed clock, real work records and the private learning repository. Three different tasks establish one strategy. A fourth checks selection without naming the additional source. A correction should remove that choice on the next task. Keep this deterministic test out of the employee ballots and business completion totals.
+Run `node --experimental-strip-types --test-force-exit tests/perf/team-cycle.mts` separately to test learning within a team. It uses the offline fixture, a fixed clock, real work records and the private learning repository. Three different tasks establish one strategy. A fourth checks selection without naming the additional source. A correction or a failed reader should remove that choice on the next task. A separate case verifies revision binding. Keep these deterministic tests out of the employee ballots and business completion totals.
+
+The dated-records-v2 assignment uses appointment content as the calendar evidence. The message supplies an independent confirmation or dispute. Regenerate both arms for comparisons across this fixture change.
 
 Append `--temporal --series=<fresh-name>` to all three commands above. This
 uses the same 50 people, initial checklists, active preflight flows, eligible

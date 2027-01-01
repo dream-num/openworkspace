@@ -68,7 +68,7 @@ async function prepared(t: TestContext, titles: string[]) {
     await call("todos.item.create", { list, title: subject });
     await call("chat.message.send", { conversation, text: subject + " " + code });
     const request = explicit ? "Check the tasks and messages." : "Cross-check against related records.";
-    const { id } = await call("copilot.run.start", {
+    const { id }: { id: string } = await call("copilot.run.start", {
       prompt: "Review " + title + " for " + date + ". " + request + " Give only the open reference. Read only.",
     });
     await t.waitFor(
@@ -128,4 +128,60 @@ test("the secretary validates a private strategy on new work and withdraws it af
   const { result, code } = await task(11, false);
   assert.notEqual(result.answer, code);
   assert.ok(!result.steps.some((s: { capability: string }) => s.capability === "chat.message.search"));
+});
+
+test("an execution failure withdraws the learned reader and contributes one private failure case", async (t) => {
+  const title = "Harbor dispatch";
+  const { task, w, skills, history } = await prepared(t, [title]);
+  const skill = skills.get(title)!;
+  for (const offset of [7, 8, 9]) {
+    const { result, code, id } = await task(offset, true);
+    assert.equal(result.answer, code);
+    await t.waitFor(
+      async () => {
+        const rows = await history.learning.listCaptures("default", { userId: "alice" });
+        assert.ok(
+          rows.some((c) => c.approvals.some((a) => a.reuse?.output === id && a.reuse.trial?.difference === "gain")),
+        );
+      },
+      { interval: 100, timeout: 10000 },
+    );
+  }
+  const execute = w.registry.execute.bind(w.registry);
+  const reader = t.mock.method(w.registry, "execute", async (...args: Parameters<typeof execute>) => {
+    if (args[0] === "chat.message.search") throw Error("Confirmation reader unavailable");
+    return execute(...args);
+  });
+  const { result, id } = await task(10, false);
+  reader.mock.restore();
+  assert.equal(result.state, "failed");
+  await t.waitFor(
+    async () => {
+      const rows = await history.learning.listCaptures("default", { userId: "alice" });
+      const matches = rows.filter((c) =>
+        c.approvals.some((a) => a.reuse?.output === id && a.reuse.id === skill && a.reuse.result === "failed"),
+      );
+      assert.equal(matches.length, 1);
+      assert.deepEqual(matches[0].objectTypes, ["outcome:evidence:incomplete"]);
+      assert.equal(matches[0].content, undefined);
+    },
+    { interval: 100, timeout: 10000 },
+  );
+  const next = await task(11, false);
+  assert.ok(!next.result.steps.some((s: { capability: string }) => s.capability === "chat.message.search"));
+  const dataset = await w.call("models.learning.dataset.create", {
+    name: "Reader failures",
+    kinds: ["eval_set", "trajectories"],
+  });
+  const release = await w.call("models.learning.release.build", { datasetId: dataset.id });
+  const { samples } = await w.call("models.learning.sample.list", { releaseId: release.id });
+  const cases = samples.filter(
+    (s: { payload: { metadata?: { reason?: string } } }) =>
+      s.payload.metadata?.reason === "outcome:evidence:incomplete",
+  );
+  assert.equal(cases.length, 1);
+  assert.equal(cases[0].sampleKind, "eval_set");
+  assert.equal(cases[0].payload.metadata.shape, "task.message");
+  assert.equal(cases[0].reviewStatus, "pending");
+  assert.equal(JSON.stringify(cases[0].payload).includes(skill), false);
 });

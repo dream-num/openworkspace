@@ -886,6 +886,7 @@ interface Live {
   checkVariants?: () => Promise<boolean>;
   references?: ReturnType<typeof referenceCheck>;
   referenceResult?: ReferenceResult;
+  failedReader?: string;
   lookupFailure?: "incomplete" | "unsupported";
   methodSubject?: string;
   reportUses?: { id: string; revision: number; heading?: string; format?: ReportFormat }[];
@@ -3582,6 +3583,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         }
       } catch (error) {
         const ref = waitingRequest(error);
+        if (live.references && !ref && !signal.aborted && !(error instanceof Proposed))
+          rememberReaderFailure(live, tool.capability, error);
         if (!ref || asked >= 3) throw error;
         if (live.background) {
           const detailRule = isWorkspaceError(error)
@@ -3867,6 +3870,14 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       }
     }
     return undefined;
+  }
+
+  function rememberReaderFailure(live: Live, capability: string, error: unknown) {
+    // Loss of access, an absent record or a refused operation says
+    // nothing about whether the reader itself can complete the work.
+    if (isWorkspaceError(error) && !["internal", "unavailable", "rate_limited"].includes(error.code)) return;
+    if (live.methodReads && live.references?.plan.some((step) => step.id === capability))
+      live.failedReader = capability;
   }
 
   async function currentMethod(live: Live) {
@@ -4434,16 +4445,31 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             doneSteps.every((step) => step.outcome === "done" || step.outcome === "failed")
           ) {
             const reason = live.referenceResult?.state;
-            await options.learningCapture!.recordAiOutcome(live.base, {
+            const category =
+              live.lookupFailure ?? (reason === "conflict" || reason === "missing" ? reason : "incomplete");
+            const reader = live.failedReader;
+            const step = reader && approvals.find((s) => s.capability === reader);
+            const evidence = {
               app: "copilot",
-              audience: "private",
-              outcome: "rejected",
-              capabilityIds,
-              objectTypes: [
-                "outcome:evidence:" +
-                  (live.lookupFailure ?? (reason === "conflict" || reason === "missing" ? reason : "incomplete")),
-              ],
-            });
+              audience: "private" as const,
+              outcome: "rejected" as const,
+              capabilityIds: step ? [...new Set([...capabilityIds, step.capability])] : capabilityIds,
+              objectTypes: ["outcome:evidence:" + category],
+            };
+            if (failed && step && live.skillRevision !== undefined && record.skills?.length === 1) {
+              // Private receipts never enter evaluation datasets. Keep
+              // the withdrawal separate from the anonymous failure shape.
+              const id = record.skills[0].id;
+              step.reuse = { kind: "skill", id, revision: live.skillRevision, output: record.id, result: "failed" };
+              await options.learningCapture!.recordTrajectory(live.base, {
+                ...evidence,
+                sourceResourceType: "copilot.skill",
+                sourceResourceId: id,
+                approvals,
+                timings: { startedAt: record.startedAt, endedAt: record.endedAt },
+              });
+            }
+            await options.learningCapture!.recordAiOutcome(live.base, evidence);
           }
           return;
         }
@@ -7036,7 +7062,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                   (await registry.check(read.id, read.input, caller)).refusal
                 )
                   throw new WorkspaceError("forbidden", sourceUnavailable);
-                return registry.execute(read.id, read.input, caller);
+                try {
+                  return await registry.execute(read.id, read.input, caller);
+                } catch (error) {
+                  rememberReaderFailure(live, read.id, error);
+                  throw error;
+                }
               });
               await requireKeptRun(live);
               if (live.methodReads && !(await currentMethod(live)))

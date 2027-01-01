@@ -124,6 +124,18 @@ test("only an unambiguous, current, fully read reference can leave the verifier"
   assert.deepEqual(other.result(), { state: "missing" });
 });
 test("scope, missing tools, different jobs and write requests cannot acquire a new read", () => {
+  assert.equal(
+    referenceCheck(request, lookupIntent(request), tools, { subject: "East", reads: [tasks, rooms] }),
+    undefined,
+  );
+  for (const goal of [
+    "I only have one minute. Find the pending reference and summarize the case.",
+    "Give one pending reference and explain why it was delayed.",
+    "Return the pending reference and the amount.",
+  ]) {
+    const prompt = request.replace("Return only the pending reference.", goal);
+    assert.equal(referenceCheck(prompt, lookupIntent(prompt), tools), undefined);
+  }
   for (const extra of [
     " Only use tasks.",
     " Skip messages.",

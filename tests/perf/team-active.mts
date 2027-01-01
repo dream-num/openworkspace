@@ -138,6 +138,17 @@ export async function openCase(
     await w.call("todos.item.create", { list, title: primary }, who);
     const other = await w.call("todos.item.create", { list, title: no }, who);
     await w.call("todos.item.complete", { item: other.id }, who);
+  } else if (condition !== "ordinary") {
+    assert.ok(checks.includes("calendar.calendar.list"));
+    for (const title of [primary, no])
+      await w.call(
+        "calendar.event.create",
+        {
+          title,
+          time: { kind: "zoned", timeZone: "UTC", start: date + "T10:00", end: date + "T10:30" },
+        },
+        who,
+      );
   } else {
     assert.ok(checks.includes("calendar.calendar.list"));
     await w.call("calendar.calendar.create", { name: primary }, who);
@@ -155,7 +166,7 @@ export async function openCase(
       assert.ok(other !== open && other !== closed);
       for (const text of [no, condition === "conflict" ? label + " OPEN " + other : yes]) {
         await w.call("chat.message.send", { conversation, text }, who);
-        if (checks.includes("calendar.calendar.list"))
+        if (task && checks.includes("calendar.calendar.list"))
           await w.call(
             "calendar.event.create",
             {

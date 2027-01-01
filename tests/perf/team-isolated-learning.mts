@@ -465,7 +465,7 @@ export async function learning(
         user,
         condition,
         calendar,
-        input: digest([user, month, condition, prompt]),
+        input: digest(["dated-records-v2", user, month, condition, prompt]),
         state: result.state,
         read,
         selected: result.skills?.some((x) => x.how === "fits") ?? false,

@@ -776,6 +776,11 @@ test("ambiguous revisions abstain and an explicit revision never selects a longe
     member,
     "Check dispatch backlog on 2027-04-21 in tasks and messages. Give only the pending reference. Read only.",
   );
+  const longer = await skills.forRun(
+    member,
+    "Check North dispatch backlog R2 on 2027-04-21 in tasks and messages. Give only the pending reference. Read only.",
+  );
+  assert.deepEqual(longer.used, []);
   assert.deepEqual(dated.used, []);
   assert.deepEqual(dated.applied, []);
   assert.deepEqual(

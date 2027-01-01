@@ -22,7 +22,6 @@ const messages = "chat.message.search";
 const events = "calendar.event.list";
 const columns: Record<string, [string, string]> = {
   [task]: ["items", "title"],
-  [calendar]: ["calendars", "name"],
   [project]: ["goals", "title"],
   [messages]: ["results", "text"],
   [events]: ["occurrences", "title"],
@@ -87,15 +86,30 @@ function namesSubject(request: string, subject: string) {
   );
 }
 
+export function fitsReferenceSubject(prompt: string, subject: string) {
+  const request = normalize(prompt);
+  const title = normalize(subject);
+  // A name inside a longer title is a different target. A semantic
+  // match can still supply the subject of an unnamed, paraphrased job.
+  if (request.includes(title)) return namesSubject(request, title);
+  const named = /^(?:for|review|check|verify|revisit) ([^,;.!?]{2,120}) (?:for|on) (?:the )?\d{4}-\d\d-\d\d\b/iu.exec(
+    request,
+  );
+  return !named;
+}
+
 export function referenceGoal(prompt: string) {
   // This shortcut is only for a single identifier. Do not replace a request
   // for analysis, a calculation, a particular file or an explicit exclusion.
   if (
-    !/\b(?:reference(?:\s+(?:code|number))?|identifier|ticket number|case id)\b|\u7f16\u53f7|\u5355\u53f7/iu.test(
+    !/\b(?:(?:only|single|one|unique)\s+(?:(?:the|single|unique|open|pending|active)\s+)*(?:reference(?:\s+(?:code|number))?|identifier|ticket number|case id)|(?:reference(?:\s+(?:code|number))?|identifier|ticket number|case id)\s+only)\b|(?:\u552f\u4e00|\u53ea(?:\u7ed9|\u9700|\u8981|\u8fd4\u56de))(?:\u672a\u7ed3|\u672a\u5173\u95ed|\u5f85\u5904\u7406|\u6709\u6548|\u7684|\u552f\u4e00){0,3}(?:\u7f16\u53f7|\u5355\u53f7)/iu.test(
       prompt,
     ) ||
-    !/\b(?:only|single|one|unique)\b|\u552f\u4e00|\u53ea(?:\u7ed9|\u9700|\u8981|\u8fd4\u56de)/iu.test(
-      prompt.replace(/\bread[- ]only\b/giu, ""),
+    /\b(?:summari[sz]e|summary|analy[sz]e|analysis|calculate|describe|explain|reasons?|(?:reference(?:\s+(?:code|number))?|identifier|ticket number|case id)\s+(?:and|plus|with))\b|\u603b\u7ed3|\u6458\u8981|\u5206\u6790|\u89e3\u91ca|\u539f\u56e0|\u8ba1\u7b97/iu.test(
+      prompt.replace(
+        /\bif\b[^.!?]{0,100}\b(?:missing|conflicts?|disagree|unavailable|incomplete)\b[^.!?]{0,30},\s*explain\b/giu,
+        "",
+      ),
     ) ||
     /\b(?:mail|email|files?|documents?|spreadsheets?|sms|voicemail|without (?:checking|using|reading|opening)|only (?:use|check|read|search|from|in)|use only|except|(?:ignore|exclude|skip|without) (?:the )?(?:tasks|calendar|messages|chat)|(?:do not|don't|never) (?:use|search|check|read|open) (?!the web\b|web\b))\b|\u4ec5\u9650|\u6392\u9664|\u53ea(?:\u7528|\u67e5|\u4ece|\u770b)|\u4e0d\u8981(?:\u8bfb|\u67e5|\u7528)/iu.test(
       prompt,
@@ -140,6 +154,7 @@ export function referenceCheck(
   if (!goalRecord) return;
   const { date, status } = goalRecord;
   const request = normalize(prompt);
+  if (method && !fitsReferenceSubject(prompt, method.subject)) return;
   const scope = method ? request.replace(normalize(method.subject), " ") : request;
   const asksMessages =
     intent.sources.includes("chat") || /\b(?:messages?|chat)\b|\u6d88\u606f|\u804a\u5929/iu.test(scope);
@@ -181,9 +196,11 @@ export function referenceCheck(
   if (corroborate && !needsEvents && !needsMessages) return;
   if (!needsMessages && !needsEvents && !needsTasks) return;
   const base = method?.reads ?? [...(needsTasks ? [task] : []), ...(needsEvents ? [calendar] : [])];
-  const primary = base.includes(task) ? task : calendar;
+  // A calendar is a container. Its name cannot supply, validate or
+  // contradict the reference on an appointment.
+  const primary = base.includes(task) ? task : events;
   if (
-    !base.includes(primary) ||
+    (primary === events && !needsEvents) ||
     base.length > 6 ||
     base.some((id) => ![task, calendar, project, "chat.conversation.list", "todos.list.list"].includes(id))
   )
@@ -229,7 +246,7 @@ export function referenceCheck(
       });
     function result(primaryOnly = false): ReferenceResult {
       if (partial || cursor !== plan.length) return { state: "partial" };
-      const sources = primaryOnly ? [primary] : [primary, ...plan.slice(base.length).map((x) => x.id)];
+      const sources = new Set(primaryOnly ? [primary] : [primary, ...plan.slice(base.length).map((x) => x.id)]);
       const main = matching(primary);
       if (main.length > 1) return { state: "conflict" };
       if (!main.length) return { state: "missing" };
@@ -294,7 +311,7 @@ export function referenceCheck(
       // Membership, the task state and even the confirmation can change
       // between calls. Do not publish a replacement found during recheck.
       const current = accumulator();
-      for (const step of plan) current.observe(step.id, columns[step.id] ? await read(step) : undefined);
+      for (const step of plan) current.observe(step.id, await read(step));
       const checked = current.result();
       if (checked.state === "verified") {
         if (original.value !== checked.value || observed.subject() !== current.subject()) return { state: "conflict" };
@@ -303,6 +320,7 @@ export function referenceCheck(
       if (
         method &&
         !variants &&
+        primary === task &&
         checked.state === "verified" &&
         (needsMessages || needsEvents) &&
         namesSubject(request, normalize(method.subject))
