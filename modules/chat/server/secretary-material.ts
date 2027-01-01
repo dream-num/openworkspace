@@ -107,31 +107,41 @@ export function openConversation(deps: {
   const readingOf = audienceReading(deps);
   return {
     async read(context, { conversation, thread, attached }) {
-      if (!deps.registry) return;
-      const { conversation: room } = await deps.chat.within(context, conversation);
-      if (room.encrypted || room.kind === "ephemeral" || room.historyEnabled === false) return;
-      const input = { conversation, ...(thread && { thread }), forAssistant: true };
-      const page = (await deps.registry.execute(
-        "chat.message.list",
-        { ...input, limit: AROUND.recent },
-        context,
-      )) as Awaited<ReturnType<Chat["messages"]>>;
-      const messages = page.root ? [page.root, ...page.messages] : page.messages;
-      const pointed = new Set(thread ? [thread] : []);
-      const { history } = await conversationSources(
-        context,
-        await readingOf(context.workspace, room),
-        deps.turns(),
-        messages.filter(says),
-        { pointed, attached },
-      );
-      const around = history.filter((item) => !pointed.has(item.id));
-      return {
-        place: await deps.chat.placeName(context, room),
-        pointed: history.filter((item) => pointed.has(item.id)),
-        around: thread ? around : recentOf(around, deps.now()),
-        more: { tool: "chat_message_list", input },
+      const registry = deps.registry;
+      if (!registry) return;
+      const at = deps.now();
+      let before: number | undefined;
+      const load = async () => {
+        const { conversation: room } = await deps.chat.within(context, conversation);
+        if (room.encrypted || room.kind === "ephemeral" || room.historyEnabled === false) return;
+        const input = { conversation, ...(thread && { thread }), forAssistant: true };
+        const page = (await registry.execute(
+          "chat.message.list",
+          { ...input, ...(before && { before }), limit: AROUND.recent },
+          context,
+        )) as Awaited<ReturnType<Chat["messages"]>>;
+        // A new post must not evict authorized evidence from a queued request.
+        // The position bound is exclusive, and the age cutoff is fixed at first read.
+        before ??= Math.max(0, ...page.messages.map((item) => item.position)) + 1;
+        const messages = page.root ? [page.root, ...page.messages] : page.messages;
+        const pointed = new Set(thread ? [thread] : []);
+        const { history } = await conversationSources(
+          context,
+          await readingOf(context.workspace, room),
+          deps.turns(),
+          messages.filter(says),
+          { pointed, attached },
+        );
+        const around = history.filter((item) => !pointed.has(item.id));
+        return {
+          place: await deps.chat.placeName(context, room),
+          pointed: history.filter((item) => pointed.has(item.id)),
+          around: thread ? around : recentOf(around, at),
+          more: { tool: "chat_message_list", input },
+        };
       };
+      const initial = await load();
+      return initial && { ...initial, recheck: load };
     },
   };
 }

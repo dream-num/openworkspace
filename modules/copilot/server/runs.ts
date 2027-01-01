@@ -954,7 +954,7 @@ export interface RunsOptions {
     context: ExecutionContext,
     open: ResolvedContext,
     attached: string[],
-  ): Promise<{ text: string; attachments: string[] } | undefined>;
+  ): Promise<{ text: string; attachments: string[]; recheck?(): Promise<{ text: string } | undefined> } | undefined>;
   profiles: Profiles;
   events?: Events;
   memberships?: Memberships;
@@ -7011,7 +7011,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
                 // A model request can wait in a queue or retry after a grant
                 // changes. Resolve the original surface again before dispatch.
                 if (chatMaterial) {
-                  const current = await loadChat();
+                  const current = await (material?.recheck ? material.recheck() : loadChat());
                   if (!current || !material || !retainsEvidence(material.text, current.text))
                     throw new WorkspaceError("forbidden", sourceUnavailable);
                   if (turnAttachments) {

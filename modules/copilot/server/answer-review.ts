@@ -197,6 +197,18 @@ function continues(text: string) {
 const newTask =
   /\b(?:new task|another project|start over)\b|\u65b0\u4efb\u52a1|\u53e6\u4e00\u6279|\u91cd\u65b0\u5f00\u59cb/iu;
 
+function asksForInput(answer: string) {
+  if (questionWithControl(answer) || /[?\uff1f]\s*$/u.test(answer)) return true;
+  const json = answer.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi, "");
+  if (!json.startsWith("{")) return false;
+  try {
+    const question = JSON.parse(json)?.needsInput;
+    return typeof question === "string" && !!question.trim();
+  } catch {
+    return false;
+  }
+}
+
 // Repeated retries still address the original request. Stop at an edit or any other reply.
 function reviewRequest(work: Conversation, t: Translate) {
   let request = work.prompt;
@@ -215,7 +227,7 @@ function reviewRequest(work: Conversation, t: Translate) {
     // A short selection or form answer often repeats none of the original
     // terms. A control links the turns, but only user text supplies facts.
     for (const prior of work.history.slice(Math.max(0, index - 8), index).toReversed()) {
-      const reply = !!questionWithControl(prior.answer) || /[?\uff1f]\s*$/u.test(prior.answer);
+      const reply = asksForInput(prior.answer);
       if (!connected && !reply && earlier.length && !continues(earlier.at(-1)!)) break;
       if (!earlier.length && reply) connected = true;
       earlier.push(prior.prompt);

@@ -71,7 +71,17 @@ export async function openProgramMaterial(
   if (thread !== undefined && (typeof thread !== "string" || !thread)) return;
   if (open.surfaceId !== (thread ? "chat:thread" : "chat:conversation")) return;
   const material = await provider.read(context, { conversation: source.resource.id, thread, attached });
-  return material && materialOf(material);
+  if (!material) return;
+  const { recheck, ...initial } = material;
+  return {
+    ...materialOf(initial),
+    ...(recheck && {
+      recheck: async () => {
+        const current = await recheck();
+        return current && materialOf(current);
+      },
+    }),
+  };
 }
 
 /** Without the earlier session keep the original request and the latest complete corrections that fit. */

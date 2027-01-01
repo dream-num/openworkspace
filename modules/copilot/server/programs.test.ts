@@ -222,6 +222,8 @@ test("AGP-031: carry corrections and the chosen reserve past intervening questio
   assert.equal(reviewAnswer({ ...short, prompt: "新任务，核对总数。" }, "总计6辆车。", zh), undefined);
   short.history[0].answer = "出发时间？";
   assert.match(reviewAnswer(short, "总计6辆车（含1辆备用车）。", zh)!, /至少需要 7/);
+  short.history[0].answer = JSON.stringify({ needsInput: "出发时间？" });
+  assert.match(reviewAnswer(short, "总计6辆车（含1辆备用车）。", zh)!, /至少需要 7/);
   const wrong = "共 49 箱分 6 辆车（含 1 辆备用车）。";
   assert.match(reviewAnswer(work, wrong, zh)!, /49.*9.*至少需要 7/);
   assert.equal(reviewAnswer(work, "共49箱分7辆车（含1辆备用车）。", zh), undefined);
