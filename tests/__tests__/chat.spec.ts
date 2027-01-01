@@ -3145,9 +3145,9 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
     "## Review",
     "| Stage | Count |",
     "| :--- | ---: |",
-    "| **QA** | 12 |",
+    "| Use**C++**here | 12 |",
     "```ts",
-    "const text = '**literal**';",
+    "const text = 'a**C++**b';",
     "```",
     "```",
     "- literal",
@@ -3163,7 +3163,7 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
   for (let i = 0; i < "Ready".length; i++) await box.press("Shift+ArrowLeft");
   await box.press("ControlOrMeta+b");
   await expect(box.locator("h2")).toHaveText("Review");
-  await expect(box.locator("strong")).toHaveText(["QA", "Ready"]);
+  await expect(box.locator("strong")).toHaveText(["C++", "Ready"]);
   await expect(box.locator("pre code")).toHaveText([lines[5], "- literal\n> not a quote"]);
   await box.press("ControlOrMeta+Enter");
   for (const page of [ada, grace]) {
@@ -3171,7 +3171,8 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
     const post = message(timeline(page), "Review");
     await expect(post.getByRole("heading", { level: 2 })).toHaveText("Review");
     await expect(post.locator("th")).toHaveText(["Stage", "Count"]);
-    await expect(post.locator("td strong")).toHaveText("QA");
+    await expect(post.locator("td").first()).toHaveText("UseC++here");
+    await expect(post.locator("td strong")).toHaveText("C++");
     await expect(post.locator("pre code")).toHaveText([lines[5], "- literal\n> not a quote"]);
     await expect(post.locator("p strong")).toHaveText("Ready");
   }

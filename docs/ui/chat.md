@@ -147,6 +147,8 @@ In a visual draft, Up from the first table row or code line and Down from the la
 
 Ordinary input accepts Markdown. Opening formatting renders the draft in place. Closing it exposes the words, with tabs between cells and newlines between rows. An unchanged plain draft can recover its formatting until another edit or submission. Pasting a supported rich selection opens formatting automatically. Paste options replay the original selection until the next edit. Choosing the plain or image representation returns to the previous mode. A manually opened toolbar stays open after sending. These table and mode-switch controls extend the Google Chat composer reference.
 
+Bold can start or end with punctuation next to a word, including in a table cell. For example, `use**C++**here` shows only `C++` in bold. Code stays literal. Wide tables scroll horizontally inside the editor and the message bubble. Sending keeps the original Markdown and all columns. On Windows, Desktop briefly retries a busy HTML clipboard when the copy has not changed.
+
 ## A space and its threads, measured on 2026-11-23
 
 A native poll shows its question and options once in the voting card (AGH-260). The original text remains available to readers without a card. An edited message or a translation the reader is viewing gets its own bubble.

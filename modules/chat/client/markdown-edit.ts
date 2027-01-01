@@ -6,12 +6,82 @@ import type { ComposerDraft } from "./mentions.ts";
 
 // Use the same grammar as MarkdownMessage. Offsets are UTF-16 on the page.
 const parser = unified().use(parse).use(gfm);
-type Root = ReturnType<typeof parser.parse>;
+export type Root = ReturnType<typeof parser.parse>;
 export type MarkdownNode = Root | Root["children"][number];
 type Table = Extract<MarkdownNode, { type: "table" }>;
 
 export function bounds(node: MarkdownNode) {
   return { start: node.position!.start.offset!, end: node.position!.end.offset! };
+}
+
+// CommonMark can pair the middle two delimiters in "use**C++**and**C#**here".
+// Only consider markers in prose or strong nodes. Code, URLs and escaped
+// markers keep their normal meaning. The joiners exist only while parsing.
+export function chatBold(text: string, root: Root) {
+  if (!text.includes("**") || !/[\p{L}\p{N}\p{M}]\*\*[\p{P}\p{S}]|[\p{P}\p{S}]\*\*[\p{L}\p{N}\p{M}]/u.test(text))
+    return root;
+  const added = new Set<number>();
+  let copy = "",
+    from = 0;
+  function insert(at: number) {
+    copy += text.slice(from, at);
+    added.add(copy.length);
+    copy += "\u2060";
+    from = at;
+  }
+  let opening: number | undefined;
+  function marker(at: number) {
+    const start = opening;
+    opening = undefined;
+    if (/[\\*]/.test(text.charAt(at - 1)) || text[at + 2] === "*") return;
+    const inner = start === undefined ? "" : text.slice(start + 2, at);
+    if (start === undefined || !inner || /^\s|\s$|[*\r\n]/u.test(inner)) {
+      opening = at;
+      return;
+    }
+    if (/^[\p{P}\p{S}]/u.test(inner) && /[\p{L}\p{N}\p{M}]$/u.test(text.slice(0, start))) insert(start + 2);
+    if (/[\p{P}\p{S}]$/u.test(inner) && /^[\p{L}\p{N}\p{M}]/u.test(text.slice(at + 2))) insert(at);
+  }
+  function visit(node: MarkdownNode) {
+    const { start, end } = bounds(node);
+    if (node.type === "text") {
+      for (const match of text.slice(start, end).matchAll(/\*\*/g)) marker(start + match.index);
+      return;
+    }
+    if (node.type === "strong" && text.startsWith("**", start)) {
+      marker(start);
+      node.children.forEach(visit);
+      marker(end - 2);
+      return;
+    }
+    opening = undefined;
+    // Autolinks use the same bytes for both the label and the destination.
+    if (node.type === "link" && text[start] !== "[") return;
+    if ("children" in node) node.children.forEach(visit);
+    opening = undefined;
+  }
+  visit(root);
+  if (!added.size) return root;
+  copy += text.slice(from);
+  const parsed = parser.parse(copy);
+  const offsets: number[] = [];
+  let original = 0;
+  for (let i = 0; i <= copy.length; i++) {
+    offsets.push(original);
+    if (!added.has(i)) original++;
+  }
+  function restore(node: MarkdownNode) {
+    const { start, end } = bounds(node);
+    if (node.type === "text") {
+      if (added.has(start)) node.value = node.value.slice(1);
+      if (added.has(end - 1)) node.value = node.value.slice(0, -1);
+    }
+    node.position!.start.offset = offsets[start];
+    node.position!.end.offset = offsets[end];
+    if ("children" in node) node.children.forEach(restore);
+  }
+  restore(parsed);
+  return parsed;
 }
 
 export function literal(text: string, node: MarkdownNode) {
@@ -39,7 +109,7 @@ export function literal(text: string, node: MarkdownNode) {
 
 export function visualDraft(draft: ComposerDraft) {
   const { text, picked } = draft;
-  const root = parser.parse(text);
+  const root = chatBold(text, parser.parse(text));
   const tables: Table[] = [];
   const plain: ComposerDraft = { text: text.match(/^\n*/)?.[0] ?? "", picked: [] };
   function visit(node: MarkdownNode) {

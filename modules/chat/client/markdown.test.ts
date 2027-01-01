@@ -8,6 +8,46 @@ import { blockExit, cellAt, cellInput, sheetTable, tableData, tableText, visualD
 import { continuesMarkdown, markdownSource } from "./markdown.ts";
 import { changeRich, readRich, writeRich } from "./rich-draft.ts";
 
+test("CHAT-010: punctuation bold preserves the exact cell selection and literal code", () => {
+  const text = "| A | B |\n|---|---|\n| 用**C++**写**（测试）**程序 | `a**C++**b` |";
+  const { plain, tables } = visualDraft({ text, picked: [] });
+  assert.equal(plain.text, "A\tB\n用C++写（测试）程序\ta**C++**b");
+  const cell = tables[0].children[1].children[0];
+  const strong = cell.children.filter((node) => node.type === "strong");
+  assert.deepEqual(
+    strong.map((node) => text.slice(node.position!.start.offset, node.position!.end.offset)),
+    ["**C++**", "**（测试）**"],
+  );
+  for (const source of [
+    "a\\**C++**b",
+    "`a**C++**b`",
+    "```\na**C++**b\n```",
+    "[x](https://example.org/a**C++**b)",
+    "***OK!***",
+  ]) {
+    const { root } = visualDraft({ text: source, picked: [] });
+    assert.ok(!JSON.stringify(root).includes("\u2060"));
+  }
+});
+
+test("CHAT-010: literal markers and autolinks never consume adjacent bold or change destinations", () => {
+  const url = "https://example.org/a**C++**b";
+  for (const link of [url, "<" + url + ">"]) {
+    for (const suffix of ["", " `**` use**C++**here"]) {
+      const text = link + suffix;
+      const { plain, root } = visualDraft({ text, picked: [] });
+      assert.equal(plain.text, url + (suffix ? " ** useC++here" : ""));
+      const paragraph = root.children[0];
+      assert.ok(paragraph.type === "paragraph");
+      const first = paragraph.children[0];
+      assert.ok(first.type === "link");
+      assert.equal(first.url, url);
+    }
+  }
+  const text = "`**` use**C++**here [try**C#**now](" + url + ")";
+  assert.equal(visualDraft({ text, picked: [] }).plain.text, "** useC++here tryC#now");
+});
+
 test("CHAT-010: vertical arrows leave only the outer lines and reuse nearby paragraphs", () => {
   for (const block of ["|A|B|\n|---|---|\n|C|D|", "```ts\nA\nD\n```"]) {
     for (const pad of ["", "\n\n", "Hello\n\n"]) {
