@@ -88,6 +88,11 @@ impl Picker {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        // A connection can be added in another view, or removed before its event can be read.
+        // Recheck the shared catalog on entry without duplicating its initial load.
+        if what != What::Events && catalog.read(cx).is_ready() {
+            catalog.update(cx, Catalog::read);
+        }
         let placeholder = cx.text(match what {
             What::Library => "flows.catalog.search",
             What::Steps => "flows.add.search",
