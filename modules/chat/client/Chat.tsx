@@ -12,7 +12,7 @@ import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { appById, appName, notificationStream, turnedOff } from "@open-workspace/client-core/apps";
 import type { AppIdentity, AppPageProps } from "@open-workspace/client-core/apps";
-import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
+import { callCapability, capabilityAvailability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import {
@@ -281,9 +281,13 @@ export default function Chat({ app, route, files }: AppPageProps) {
   useEffect(() => {
     if (!ready || !storage) return;
     let live = true;
-    void chatApi.translation().then(
+    const read = async () => {
+      const available = await capabilityAvailability("translation.status.get");
+      if (live && available?.state === "ready") return chatApi.translation();
+    };
+    void read().then(
       (status) => {
-        if (live) setTranslation({ scope: storage.scope, status });
+        if (live) setTranslation(status ? { scope: storage.scope, status } : undefined);
       },
       () => {
         if (live) setTranslation(undefined);
