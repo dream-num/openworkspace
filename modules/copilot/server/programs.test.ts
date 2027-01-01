@@ -4,6 +4,7 @@ import { productLocalization } from "@open-workspace/server-core/localization";
 import { textCost } from "@open-workspace/server-core/models";
 import type { OwnProgramItem, OwnProgramMaterial } from "@open-workspace/server-core/own-programs";
 import {
+  conversationFiles,
   conversationMaterial,
   questionHistory,
   questionWithControl,
@@ -11,8 +12,37 @@ import {
   reviewAnswer,
 } from "./answer-review.ts";
 import { ocrAttachments } from "./attachments.ts";
+import { authoringGuide, officeGuideRequest } from "./authoring.ts";
 import { materialOf } from "./programs.ts";
+import { chatAnswerFormat, withoutSourceNames } from "./prompt.ts";
 import { copilotMessages } from "./run-messages.ts";
+
+test("a filename reply focuses accessible attachments without changing the message window", () => {
+  const material = materialOf({
+    place: "Room",
+    pointed: [],
+    around: [{ ...item("batch", 1), attachments: [file("plan.md"), file("cover.png")] }],
+    more: { tool: "chat_message_list", input: {} },
+  });
+  assert.deepEqual(conversationFiles(material, "plan.md"), ["plan.md"]);
+  assert.deepEqual(conversationFiles(material, "What accompanies plan.md?"), material.attachments);
+  assert.deepEqual(conversationFiles(material, "unknown.md"), material.attachments);
+});
+
+test("a named input is evidence while an explicit output still selects its guide", () => {
+  const files = [{ name: "summary.docx" }];
+  const read = withoutSourceNames("Use summary.docx to answer in chat", files);
+  assert.equal(authoringGuide(read, "chat"), "");
+  assert.equal(officeGuideRequest(read), undefined);
+  const create = withoutSourceNames("Create a spreadsheet based on summary.docx", files);
+  assert.equal(officeGuideRequest(create)?.unit, "sheet");
+});
+
+test("chat evidence has room for both private reply controls within a small format budget", () => {
+  assert.ok(textCost(chatAnswerFormat) < 550);
+  assert.match(chatAnswerFormat, /workspace-choices/);
+  assert.match(chatAnswerFormat, /"kind":"form"/);
+});
 
 const file = (id: string) => ({ id, name: id, kind: "doc", revision: 7 });
 const item = (id: string, minute: number, text = "Text"): OwnProgramItem => ({

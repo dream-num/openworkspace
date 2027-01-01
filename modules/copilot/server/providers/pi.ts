@@ -35,7 +35,7 @@ import type {
 } from "@open-workspace/server-core/models";
 import type { AgentHooks, AgentProvider, AgentRun, AgentTask, AgentTool } from "../agent.ts";
 import { boardGuide, continuesPresentation } from "../authoring.ts";
-import { fitConversation, pageResults } from "../context-pages.ts";
+import { ConversationBudgetError, fitConversation, pageResults } from "../context-pages.ts";
 import { MEMORY_SAVE } from "../memory-request.ts";
 import { copilotMessages } from "../run-messages.ts";
 import { skillLookup, verifiedLink, isSourceSearch, searchCalls, searchPlan } from "../search-evidence.ts";
@@ -779,7 +779,23 @@ export function streamOver(
             discoverable ? [FIND_TOOLS, READ_CONTEXT, ...nextTools] : tools.map((tool) => tool.name),
           );
           if (task.initialRead) keep.add(task.initialRead.name);
-          fitConversation(messages, tools, keep, required, task.contextSources);
+          try {
+            fitConversation(messages, tools, keep, required, task.contextSources);
+          } catch (error) {
+            // No call has started. Ask for scope instead of retrying an identical oversized request.
+            if (!(
+              error instanceof ConversationBudgetError &&
+              task.chatMaterial &&
+              !modelCalls &&
+              last?.role === "user"
+            ))
+              throw error;
+            const question = (await copilotMessages(task.context))("copilot.review.narrow");
+            add(question);
+            stream.push({ type: "text_end", contentIndex: 0, content: question, partial });
+            stream.push({ type: "done", reason: "stop", message: partial });
+            return;
+          }
         }
         const source = task.sourceRead;
         const reads = source

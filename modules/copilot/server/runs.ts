@@ -136,6 +136,7 @@ import type {
 } from "./agent.ts";
 import {
   conversationMaterial,
+  conversationFiles,
   historyBudget,
   questionHistory,
   retainsEvidence,
@@ -258,6 +259,8 @@ import { projectJudgment } from "./project-judgment.ts";
 import {
   answerFormat,
   attachmentsBlock,
+  chatAnswerFormat,
+  withoutSourceNames,
   instructions,
   serverSkillsBlock,
   comingDays,
@@ -4979,7 +4982,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           : undefined;
       const material = await loadChat();
       if (material?.attachments.length) {
-        const files = new Set([...(turnAttachments?.fileIds ?? []), ...material.attachments]);
+        const files = new Set([...explicitFiles, ...conversationFiles(material, prompt)]);
         turnAttachments = await resolveTurnAttachments(
           { documents: options.documents },
           context,
@@ -6485,10 +6488,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         }
         const exportOnly = exportingExisting(prompt);
         const authoring = interactive && purpose === "general" && !exportOnly && live.smartTable !== "layout";
+        const outputPrompt = chatMaterial ? withoutSourceNames(prompt, storedAttachments) : prompt;
         const guide = rememberOnly
           ? "This turn asks only to save a personal preference. Call copilot_memory_save with the person's exact words in text before replying. Do not carry out the work described in the preference."
           : authoring
-            ? authoringGuide(prompt, resolved?.moduleId, activeKind)
+            ? authoringGuide(outputPrompt, resolved?.moduleId, activeKind)
             : "";
         const editableDocument =
           interactive &&
@@ -6508,7 +6512,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         }
         const entry =
           authoring && followUp?.kind !== "slide" && tools.some((tool) => tool.capability === "office.skill.read")
-            ? officeGuideRequest(prompt, activeKind)
+            ? officeGuideRequest(outputPrompt, activeKind)
             : undefined;
         let cli: { items: string[] } | undefined;
         if (entry) {
@@ -6526,6 +6530,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             !storedAttachments?.length &&
             /\b(?:create|generate|make|build)\b|生成|制作|新建|创建/iu.test(prompt) &&
             !requestsOfficeCopy(prompt));
+        const chatAnswer = chatMaterial && purpose === "general" && !guide && !actions.size && !followUp;
         const system = [
           instructions(
             profile,
@@ -6536,7 +6541,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             timing.time?.frame.sources.language === "task" ? timing.time.frame.language : undefined,
             !connectorMention && !identity && !intent?.publicSources,
             setup === SETUP_CONTEXT,
-            (guide && focused) || followUp?.kind === "slide" ? "authoring" : purpose,
+            chatAnswer ? "chat" : (guide && focused) || followUp?.kind === "slide" ? "authoring" : purpose,
           ),
           cli
             ? [
@@ -6771,9 +6776,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           guide && namedWorkbooks(prompt)
             ? "Look up each named source separately with drive_file_lookup. Use office_sheet_read with each matching file id before writing. A lookup result is metadata, not cell values. Resolve duplicate names before proceeding."
             : "",
-          interactive && purpose === "general" && (!guide || loadedImages?.inlineIds.size)
-            ? answerFormat(storedAttachments, loadedImages?.inlineIds)
-            : "",
+          chatAnswer
+            ? chatAnswerFormat
+            : interactive && purpose === "general" && (!guide || loadedImages?.inlineIds.size)
+              ? answerFormat(storedAttachments, loadedImages?.inlineIds)
+              : "",
           pages?.admin ? adminGuide : "",
           live.adminDirectory?.direct
             ? "The single Admin suggestion matches a named destination. If the only request is for directions, reply with its exact [menu path](href) without searching settings. If also asked about state, verify it before answering."

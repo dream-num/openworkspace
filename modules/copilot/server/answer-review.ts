@@ -53,6 +53,18 @@ export function retainsEvidence(before: string, after: string) {
   return [...original.pointed, ...original.around].every((item) => allowed.get(item.id) === JSON.stringify(item));
 }
 
+/** A filename alone answers a scope question. Leave other messages and links
+ * available, but avoid loading unrelated media again. Never add a file id. */
+export function conversationFiles(material: { text: string; attachments: string[] }, prompt: string) {
+  const data: OwnProgramMaterial = JSON.parse(material.text);
+  const selected = new Set(
+    [data.request, ...data.pointed, ...data.around].flatMap(
+      (row) => row?.attachments?.filter((file) => file.name === prompt).map((file) => file.id) ?? [],
+    ),
+  );
+  return selected.size ? material.attachments.filter((id) => selected.has(id)) : material.attachments;
+}
+
 /** A resumed CLI thread knows its own output, but it never saw the question the server substituted.
  * Carry the visible question next to the sources, without promoting model output to instructions. */
 export function conversationMaterial(
