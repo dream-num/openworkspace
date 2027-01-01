@@ -86,8 +86,8 @@ export const identityPages: AdminPage[] = [
   // Security › Single sign-on, for external OIDC/SAML 2.0 identity providers and workspace OIDC relying-party apps (BP18, ADP-060).
   {
     id: "identity.sso",
-    aliases: "SSO SAML OIDC 单点登陆 身份提供商",
     section: "security",
+    aliases: "SSO SAML OIDC 单点登陆 身份提供商",
     group: "signIn",
     name: "Single sign-on",
     messages: "identity",

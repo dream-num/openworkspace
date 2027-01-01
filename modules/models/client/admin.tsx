@@ -18,6 +18,7 @@ registerMessages(
 export const modelsPages: AdminPage[] = [
   {
     id: "models.ai",
+    section: "ai",
     shortcuts: [
       {
         id: "roles",
@@ -39,7 +40,6 @@ export const modelsPages: AdminPage[] = [
         privileges: { organization: [ids.modelsFeaturesManage] },
       },
     ],
-    section: "ai",
     name: "AI models and policies",
     messages: "models",
     order: 30,
