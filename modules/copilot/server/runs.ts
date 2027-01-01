@@ -6118,6 +6118,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             });
             pages.admin = async () => directory.records;
             live.adminDirectory = directory;
+            // A direct link needs no settings scan. The list remains discoverable
+            // if the user also needs information beyond the suggested page.
+            if (directory.direct && initialTools)
+              initialTools = initialTools.filter((name) => name !== toolName("admin.setting.list"));
             tools = tools.map((tool) =>
               tool.capability === "admin.setting.list"
                 ? {
@@ -6642,6 +6646,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             ? answerFormat(storedAttachments, loadedImages?.inlineIds)
             : "",
           pages?.admin ? adminGuide : "",
+          live.adminDirectory?.direct
+            ? "The single Admin suggestion matches a named destination. When asked for directions, reply with only its exact [menu path](href). Do not search settings for a menu link or guess other controls."
+            : "",
         ]
           .filter(Boolean)
           .join("\n\n");

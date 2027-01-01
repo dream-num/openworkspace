@@ -3030,6 +3030,30 @@ test("Admin resolves short acronyms and model tabs across a change of subject", 
   }
 });
 
+test("Admin gives a single direct link for a named destination but keeps mixed questions open", () => {
+  const navigation = [
+    { href: "#/admin/copilot", path: ["AI 与智能体", "AI 秘书"] },
+    { href: "#/admin/p/models.ai/roles", path: ["AI 与智能体", "模型角色"], aliases: "默认模型 主模型 default model" },
+    { href: "#/admin/p/identity.sso", path: ["安全", "单点登录"], aliases: "SSO" },
+  ];
+  const lookup = (prompt: string) =>
+    adminDirectory([], [], { navigation, surface: "#/admin/copilot", locale: "zh-CN", prompt, previous: [] });
+  for (const prompt of ["秘书的默认模型在哪里改？", "想切换秘书用的大模型，去哪里设默认模型？"]) {
+    const result = lookup(prompt);
+    assert.equal(result.direct, true);
+    assert.deepEqual(
+      result.preview.map((entry) => entry.href),
+      [navigation[1].href],
+    );
+  }
+  assert.equal(lookup("Where is SSO?").direct, true);
+  assert.equal(lookup("Where do I set the default model?").direct, true);
+  assert.equal(lookup("Where do I set a model?").direct, false);
+  assert.equal(lookup("Where are SSO and 默认模型?").direct, false);
+  assert.equal(lookup("当前默认模型是什么，在哪里改？").direct, false);
+  assert.equal(lookup("检查默认模型").direct, false);
+});
+
 test("A generic follow-up does not inherit a fragment of an unrelated alert alias", () => {
   const navigation = [
     { href: "#/admin/p/notifications.settings/push", path: ["通知", "移动推送"], aliases: "手机 收不到通知" },
@@ -3143,6 +3167,7 @@ test("Admin discovers a new setting from its registered description across pages
               {
                 href: "#/admin/p/example.exports",
                 path: ["Apps", "Files", "Export options"],
+                aliases: "Scheduled transfers",
                 keys: ["example.schedule", "example.count296"],
               },
               { href: "https://bad.invalid", path: ["Unsafe"], keys: ["example.schedule"] },
@@ -3178,6 +3203,11 @@ test("Admin discovers a new setting from its registered description across pages
     "example.count297",
     "example.count296",
   ]);
+  const direct = await ask("Where are scheduled transfers?");
+  assert.match(direct.system, /#\/admin\/p\/example\.exports/);
+  assert.ok(!direct.offered.includes("admin_setting_list"));
+  const mixed = await ask("Where are scheduled transfers? Check the current value.");
+  assert.ok(mixed.offered.includes("admin_setting_list"));
   const named = await ask("Can employees use Codex for automatic exports?");
   assert.match(named.system, /example\.schedule/);
   assert.ok(named.offered.includes("admin_context_explainSetting"));

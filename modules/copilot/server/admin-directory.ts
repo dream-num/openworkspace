@@ -189,6 +189,25 @@ function rankedEntries<T extends Entry>(rows: T[], prompt: string, previous: str
   });
 }
 
+// A named destination can answer a request for directions on its own.
+// Keep the other suggestions and live readers for state and mixed questions.
+function asksForLink(prompt: string) {
+  if (!/哪里|哪儿|在哪|入口|路径|链接|\b(?:where|which menu|direct link)\b/iu.test(prompt)) return false;
+  return !/当前|现在|核实|查一下|是否|有没有|多少|哪些|\b(?:current|check|verify|whether|how many)\b/iu.test(prompt);
+}
+
+function namesDestination(row: Entry, prompt: string) {
+  if (row.key || !row.aliases) return false;
+  const text = prompt.toLowerCase();
+  const aliases = row.aliases.split(/\s+/u);
+  return aliases.some((word, index) => {
+    if (word.length >= 3 && /\p{Script=Han}/u.test(word)) return text.includes(word);
+    if (/^[A-Z][A-Z0-9]{2,}$/.test(word)) return text.match(/[a-z0-9]+/g)?.includes(word.toLowerCase());
+    // A single common word such as "model" is not a specific destination.
+    return index > 0 && text.includes((aliases[index - 1] + " " + word).toLowerCase());
+  });
+}
+
 /** Rank across the whole admitted directory before taking a small preview. All rows remain pageable. */
 export function adminDirectory(
   definitions: ConfigDefinition[],
@@ -252,7 +271,17 @@ export function adminDirectory(
     budget -= cost;
     preview.push(item);
   };
-  if (previousTopic && previousTopic.rank > ranked[0].rank && !ranked[0].specific) {
+  const best = ranked[0];
+  const direct = Boolean(
+    best?.specific &&
+    best.rank > (ranked[1]?.rank ?? 0) &&
+    asksForLink(prompt) &&
+    namesDestination(best.row, prompt) &&
+    !ranked.slice(1).some(({ row }) => row.href !== best.row.href && namesDestination(row, prompt)),
+  );
+  if (direct) {
+    append(best.row);
+  } else if (previousTopic && previousTopic.rank > ranked[0].rank && !ranked[0].specific) {
     append(previousTopic.row);
   } else {
     const other =
@@ -298,6 +327,7 @@ export function adminDirectory(
   };
   return {
     current: links.current,
+    direct: direct && preview.length === 1,
     preview,
     records: contextRecords(ranked.map(({ row: { aliases: _aliases, ...row } }) => row)),
     explain,
