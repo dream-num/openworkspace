@@ -819,7 +819,7 @@ export function createConfiguration(options: {
   const service: ConfigurationService = {
     ...readerOf(repository),
     async initializeOrganization(organization) {
-      const initial = options.initialOrganizationSettings ?? [];
+      const initial = (options.initialOrganizationSettings ?? []).filter(({ key }) => !deployment.values.has(key));
       await service.changeMany(
         "organization",
         { organization },

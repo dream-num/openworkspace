@@ -107,6 +107,16 @@ test("initial organization settings are saved once and never change another orga
   await service.change(theme.key, "organization", org, { value: "light", expectedVersion: 1, actor: "ada" });
   await assert.rejects(service.initializeOrganization(org.organization), { code: "conflict" });
   assert.equal(await service.value(theme.key, org), "light");
+  const configured = createConfiguration({
+    definitions,
+    deployment: loadDeployment(definitions, { [envName(theme)]: "light" }),
+    repository,
+    secrets: sealedSecrets(repository, secretKey(undefined, join(directory, "secret.key"))),
+    initialOrganizationSettings: [{ key: theme.key, value: "dark" }],
+  });
+  const other = { organization: "other" };
+  await configured.initializeOrganization(other.organization);
+  assert.equal((await configured.stored(theme.key, "organization", other)).version, 0);
 });
 
 test("a narrowed list keeps its intersection when the deployment removes an entry", async () => {
