@@ -60,6 +60,20 @@ const passage = (sourceTrack: string, startMs: number, endMs: number, sourceSegm
   language: "en",
 });
 
+test("a legacy citation may cross a verified boundary on its own microphone but never a cut", () => {
+  const tracks = [
+    track("a", "microphone", [part(0, 0, 5000), part(1, 5000, 10000)]),
+    track("b", "microphone", [part(0, 0, 4900), part(1, 5100, 10200)]),
+  ];
+  const replay = meetingReplay({
+    tracks,
+    objects: tracks.map((mic) => object(mic.id, mic.object!, 10000)),
+    timeline: { startedAt: 0, durationMs: 10200, gaps: [] },
+  });
+  assert.deepEqual(passageTarget(replay.clocks, passage("a", 4750, 5250)), { object: "meeting", seconds: 4.75 });
+  assert.equal(passageTarget(replay.clocks, passage("b", 4750, 5250)), undefined);
+});
+
 test("retained cuts remain audible but cannot support citations even alongside another microphone", () => {
   const mic = track(
     "voice",

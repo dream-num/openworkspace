@@ -268,6 +268,16 @@ export function currentPassages(clock: TrackClock | undefined, seconds: number, 
   );
 }
 
+function meetingSpans(intervals: Span[]) {
+  const spans: Span[] = [];
+  for (const interval of intervals.sort((a, b) => a.startMs - b.startMs)) {
+    const last = spans.at(-1);
+    if (last && last.endMs >= interval.startMs) last.endMs = Math.max(last.endMs, interval.endMs);
+    else spans.push({ ...interval, fileStart: interval.startMs });
+  }
+  return spans;
+}
+
 /** A legacy recording may only have the original files. Keep one playhead for all of them.
  * Never play a microphone twice when the recording also carries its individual parts. */
 export function meetingReplay(recording: Pick<RecordingView, "tracks" | "objects" | "timeline">) {
@@ -305,17 +315,15 @@ export function meetingReplay(recording: Pick<RecordingView, "tracks" | "objects
   const end = parts.reduce((max, part) => Math.max(max, part.spans.at(-1)?.endMs ?? 0), 0);
   const durationMs = recording.timeline.durationMs || end;
   const name = "meeting";
-  const spans: Span[] = [];
   const sources = new Map<string, Span[]>();
   for (const part of parts) {
     const verified = clocks.get(part.name)?.spans ?? [];
     const previous = sources.get(part.track.id) ?? [];
     sources.set(part.track.id, previous.concat(verified));
   }
-  for (const span of [...sources.values()].flat().sort((a, b) => a.startMs - b.startMs)) {
-    const last = spans.at(-1);
-    if (last && last.endMs >= span.startMs) last.endMs = Math.max(last.endMs, span.endMs);
-    else spans.push({ ...span, fileStart: span.startMs });
-  }
+  // Recognition can cross a file boundary on one continuous microphone.
+  // Merge its verified intervals independently before building the room clock.
+  for (const [id, intervals] of sources) sources.set(id, meetingSpans(intervals));
+  const spans = meetingSpans([...sources.values()].flat());
   return { parts, durationMs, name, clocks: new Map<string, TrackClock>([[name, { spans, sources }]]) };
 }
