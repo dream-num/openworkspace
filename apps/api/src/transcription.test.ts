@@ -190,7 +190,7 @@ for (const engine of ["sqlite", "postgres"] as const)
       assert.deepEqual(exported.body, {
         revision: expectedRevision,
         webvtt:
-          "WEBVTT\n\nmic-1%3A0\n00:00:01.010 --> 00:00:01.080\n<v Speaker 1>A short meeting.</v>\n\nmic-1%3A1\n00:00:01.050 --> 00:00:01.110\n<v Speaker 1>Agreed.</v>\n\nmic-1%3A2\n00:00:01.110 --> 00:00:01.120\n<v Speaker 1>[inaudible]</v>\n\nmic-1%3A3\n00:00:01.115 --> 00:00:01.120\n<v Speaker 1>OK.</v>\n\n",
+          "WEBVTT\n\nmic-1%3A0\n00:00:01.010 --> 00:00:01.080\n<v Speaker 1>A short meeting.</v>\n\nmic-1%3A1\n00:00:01.050 --> 00:00:01.110\n<v Speaker 2>Agreed.</v>\n\nmic-1%3A2\n00:00:01.110 --> 00:00:01.120\n<v Speaker 2>[inaudible]</v>\n\nmic-1%3A3\n00:00:01.115 --> 00:00:01.120\n<v Speaker 2>OK.</v>\n\n",
       });
       assert.equal(
         (
