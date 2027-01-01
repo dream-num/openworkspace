@@ -414,6 +414,8 @@ export default {
   "copilot.review.showInputs": "Xem số liệu và nguồn trước",
   "copilot.review.file":
     "Không xác minh được tệp bạn nêu. Bạn có thể chia sẻ bản đọc được hoặc cho biết cách tiếp tục không?",
+  "copilot.review.narrow":
+    "Có quá nhiều tài liệu cho một lần trả lời. Vui lòng chỉ nhập tên tệp. Bạn muốn tôi đọc tệp nào trước?",
   "copilot.review.missing": "Tiếp tục thế nào? Bạn cũng có thể bổ sung thông tin tại đây.",
   "copilot.review.readAgain": "Đọc lại nguồn đã chia sẻ",
   "copilot.review.partial": "Chỉ dùng dữ liệu đã xác minh và nêu phần còn thiếu",

@@ -380,6 +380,7 @@ export default {
   "copilot.review.recalculate": "按 {calculation} 修正結果",
   "copilot.review.showInputs": "先列出數值與來源",
   "copilot.review.file": "無法核實你指定的檔案。能分享可讀的副本或說明如何繼續嗎？",
+  "copilot.review.narrow": "資料太多，一次讀不完。請只回覆檔名。要先看哪個檔案？",
   "copilot.review.missing": "接下來怎麼處理？也可直接補充缺少的資訊。",
   "copilot.review.readAgain": "重新讀取已分享的資料",
   "copilot.review.partial": "僅使用已核實的資訊並標明缺漏",

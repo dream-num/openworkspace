@@ -395,6 +395,8 @@ export default {
   "copilot.review.recalculate": "تصحيح الإجابة باستخدام {calculation}",
   "copilot.review.showInputs": "عرض الأرقام ومصادرها أولًا",
   "copilot.review.file": "تعذّر التحقق من ملف ذكرته. هل يمكنك مشاركة نسخة قابلة للقراءة أو تحديد الخطوة التالية؟",
+  "copilot.review.narrow":
+    "المواد كثيرة ولا يمكن قراءتها كلها في رد واحد. اكتب اسم الملف فقط. أي ملف تريد مني قراءته أولًا؟",
   "copilot.review.missing": "كيف أتابع؟ يمكنك إضافة التفاصيل الناقصة هنا.",
   "copilot.review.readAgain": "إعادة قراءة المصادر المشتركة",
   "copilot.review.partial": "استخدام المعلومات المؤكدة فقط وتوضيح النواقص",

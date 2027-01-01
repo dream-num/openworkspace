@@ -239,6 +239,12 @@ test("AGP-031: carry corrections and the chosen reserve past intervening questio
     prompt: "周五下午，沿用刚才改过的货量、上限和备用车选择。",
     material: JSON.stringify({ excerpts: [{ file: "original", excerpt: "53箱，每辆车最多装8箱。" }] }),
   };
+  const narrowed = {
+    prompt: "plan.docx",
+    history: [{ prompt: "改为共49箱，每辆车最多装9箱，另留一辆备用车。", answer: zh("copilot.review.narrow") }],
+  };
+  assert.match(reviewAnswer(narrowed, "总计6辆车。", zh)!, /至少需要 7/);
+  assert.equal(reviewAnswer(narrowed, "总计7辆车。", zh), undefined);
   const short = {
     history: [
       {

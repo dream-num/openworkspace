@@ -239,7 +239,7 @@ function reviewRequest(work: Conversation, t: Translate) {
     // A short selection or form answer often repeats none of the original
     // terms. A control links the turns, but only user text supplies facts.
     for (const prior of work.history.slice(Math.max(0, index - 8), index).toReversed()) {
-      const reply = asksForInput(prior.answer);
+      const reply = prior.answer === t("copilot.review.narrow") || asksForInput(prior.answer);
       if (!connected && !reply && earlier.length && !continues(earlier.at(-1)!)) break;
       if (!earlier.length && reply) connected = true;
       earlier.push(prior.prompt);

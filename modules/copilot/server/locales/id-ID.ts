@@ -428,6 +428,8 @@ export default {
   "copilot.review.showInputs": "Tampilkan angka dan sumbernya dahulu",
   "copilot.review.file":
     "File yang disebutkan tidak dapat diverifikasi. Bisakah Anda membagikan salinan yang terbaca atau memberi arahan?",
+  "copilot.review.narrow":
+    "Materi terlalu banyak untuk satu jawaban. Balas hanya dengan nama file. File mana yang perlu saya baca dahulu?",
   "copilot.review.missing": "Bagaimana selanjutnya? Anda juga bisa melengkapi detail di sini.",
   "copilot.review.readAgain": "Baca ulang sumber yang dibagikan",
   "copilot.review.partial": "Gunakan data terverifikasi dan tandai kekurangannya",

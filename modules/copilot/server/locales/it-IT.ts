@@ -435,6 +435,8 @@ export default {
   "copilot.review.showInputs": "Mostra prima i dati e le fonti",
   "copilot.review.file":
     "Non ho potuto verificare un file indicato. Puoi condividere una copia leggibile o indicare come procedere?",
+  "copilot.review.narrow":
+    "Il materiale è troppo per una sola risposta. Rispondi solo con il nome del file. Quale devo leggere per primo?",
   "copilot.review.missing": "Come procedo? Puoi aggiungere qui i dettagli mancanti.",
   "copilot.review.readAgain": "Rileggi le fonti condivise",
   "copilot.review.partial": "Usa solo dati verificati e indica le lacune",

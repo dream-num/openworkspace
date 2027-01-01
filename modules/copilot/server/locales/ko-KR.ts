@@ -403,6 +403,7 @@ export default {
   "copilot.review.recalculate": "{calculation} 적용하여 수정",
   "copilot.review.showInputs": "먼저 수치와 출처 표시",
   "copilot.review.file": "지정한 파일을 확인할 수 없습니다. 읽을 수 있는 사본을 공유하거나 진행 방법을 알려 주세요.",
+  "copilot.review.narrow": "한 번에 읽기에는 자료가 너무 많습니다. 파일 이름만 알려 주세요. 어떤 파일부터 살펴볼까요?",
   "copilot.review.missing": "어떻게 진행할까요? 누락된 내용을 여기에 추가해도 됩니다.",
   "copilot.review.readAgain": "공유 자료 다시 읽기",
   "copilot.review.partial": "확인된 내용만 사용하고 누락 사항 표시",
