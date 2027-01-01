@@ -175,7 +175,7 @@ impl Composer {
             let (gone, came) = local.follow(&field.value(), field.cursor(), None);
             let mut inserted = local.text[gone.start..gone.start + came].to_owned();
             if piece.in_table() {
-                inserted = inserted.replace('|', "\\|").replace(['\r', '\n'], " ");
+                inserted = visual::cell_input(&Looks::of(&inserted, Look::default())).text;
             }
             let mut looks = self.pen.looks.clone();
             let place = piece.source(gone.clone());
@@ -614,7 +614,10 @@ impl Composer {
         } else {
             Looks::of(&plain, Look::default())
         };
-        if has_rich
+        let in_cell = self.table_size().is_some();
+        if in_cell {
+            part = visual::cell_input(&part);
+        } else if has_rich
             && plain.contains('\t')
             && let Some(grid) = visual::sheet(&plain)
             && part.text == plain
@@ -652,6 +655,8 @@ impl Composer {
         self.pen.automatic |= !previous_mode && automatic;
         let plain = if plain.is_empty() {
             part.text.clone()
+        } else if in_cell {
+            visual::cell_input(&Looks::of(&plain, Look::default())).text
         } else {
             plain
         };

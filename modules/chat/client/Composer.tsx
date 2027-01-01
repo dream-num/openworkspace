@@ -110,7 +110,17 @@ import { Formatting, InsertLink, TableSize } from "./FormattingToolbar";
 import { useHomePane } from "./home-pane";
 import type { ChatStorage, VoiceMode } from "./local";
 import { continuesMarkdown, markdownSource } from "./markdown";
-import { bounds, cellAt, insertBlock, sheetTable, tableAt, tableData, tableText, visualDraft } from "./markdown-edit";
+import {
+  bounds,
+  cellAt,
+  cellInput,
+  insertBlock,
+  sheetTable,
+  tableAt,
+  tableData,
+  tableText,
+  visualDraft,
+} from "./markdown-edit";
 import { googleMeeting } from "./meeting-link";
 import { createInputHistory, editMessage, readDraft, replaceText, spokenInto } from "./mentions";
 import type { ComposerDraft, TextSelection } from "./mentions";
@@ -778,7 +788,7 @@ export function Composer({
   function editRich(start: number, end: number, value: string) {
     if (visual) {
       const table = tableAt(visual.tables, start);
-      if (table) value = value.replaceAll("|", "\\|").replace(/\r?\n/g, " ");
+      if (table) value = cellInput(value).text;
       if (!value && start !== end) {
         if (start <= (visual.root.children[0]?.position?.start.offset ?? 0) && end >= text.length) {
           saveEdit({ text: "", picked: [] }, { start: 0, end: 0, direction: "none" });
@@ -1389,10 +1399,13 @@ export function Composer({
     // Office's tab-separated flavor preserves blank cells, including trailing ones, across styled headings.
     const { start, end } = selection();
     const literal = isEphemeral || inCodeFence(text.slice(0, start));
-    const sheet = !literal && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
+    const inCell = tableAt(visual?.tables ?? [], start);
+    const sheet =
+      !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
     const content = literal || sheet ? undefined : pastedRich(fragment);
     const imported = content && (styled(content) || !plain || /https?:\/\//i.test(content.text)) ? content : undefined;
-    const value = sheet ? insertBlock(model.text, start, end, sheet) : (imported?.text ?? plain);
+    const cell = inCell && cellInput(imported?.text ?? plain, imported?.styles);
+    const value = sheet ? insertBlock(model.text, start, end, sheet) : (cell?.text ?? imported?.text ?? plain);
     setPaste(undefined);
     if (!value && !files.length) {
       // Do not let contenteditable insert clipboard markup the importer rejected.
@@ -1419,7 +1432,7 @@ export function Composer({
     }
     const insert = (next: string, styles?: string[]) =>
       next ? writeRich(editedRange(start, end, next, styles ?? Array<string>(next.length).fill(""))) : writing;
-    const after = insert(value, imported?.styles);
+    const after = insert(value, cell?.styles ?? imported?.styles);
     if (after.text.length > MESSAGE_LIMIT) {
       setError(t("chat.tooLong"));
       return;
@@ -1428,8 +1441,9 @@ export function Composer({
     if (files.length && !canAttachFiles) setError(shareFilesReason ?? t("chat.attachment.unavailable"));
     else if (missing) setError(t("chat.paste.missing"));
     else setError("");
-    if (value) saveEdit(after, { start: start + value.length, end: start + value.length, direction: "none" });
-    const unformatted = plain || value;
+    const position = markdown ? after.text.length - (text.length - end) : start + value.length;
+    if (value) saveEdit(after, { start: position, end: position, direction: "none" });
+    const unformatted = plain ? (inCell ? cellInput(plain).text : plain) : value;
     const stripped = unformatted.length > available ? undefined : insert(unformatted);
     const formatted = !!sheet || !!imported || stripped?.text !== after.text;
     if (formatted) {
@@ -1441,7 +1455,7 @@ export function Composer({
       before: writing,
       after,
       original: after,
-      originalPosition: start + value.length,
+      originalPosition: position,
       previousMode: formatting,
       files: keys.length ? files : [],
       mode: "original",

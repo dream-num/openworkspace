@@ -3,7 +3,7 @@
 use super::{Composer, Look, Looks, Mark, dressed};
 use crate::{
     draft::Pick,
-    markdown::{parse, table_probe},
+    markdown::{parse, table_source},
     text::{LIMIT, units},
 };
 use gpui::{
@@ -136,11 +136,28 @@ impl Piece {
 impl Visual {
     pub fn read(looks: &Looks, at: usize) -> Option<Self> {
         let text = &looks.text;
-        let probe = table_probe(text);
-        let root = parse(probe.as_deref().unwrap_or(text))?;
+        let normalized = table_source(text);
+        let display = normalized
+            .as_ref()
+            .map_or(text.as_str(), |(copy, _)| copy.as_str());
+        let root = parse(display)?;
         let mut visual = Self::default();
         for node in root.children()? {
-            visual.block(text, node)?;
+            visual.block(display, node)?;
+        }
+        if let Some((_, added)) = normalized {
+            let offset = |pos: usize| pos - added.partition_point(|at| *at < pos);
+            let range = |span: &Range<usize>| offset(span.start)..offset(span.end);
+            for piece in &mut visual.pieces {
+                piece.span = range(&piece.span);
+                piece.empty = offset(piece.empty);
+                for pos in &mut piece.places {
+                    *pos = offset(*pos);
+                }
+                if let Some(cell) = &mut piece.cell {
+                    cell.table = range(&cell.table);
+                }
+            }
         }
         if text.ends_with('\n') {
             visual.pieces.push(Piece {
@@ -251,6 +268,27 @@ impl Visual {
         result.picks = plain.picks;
         result
     }
+}
+
+/// Clipboard input follows the same escaping rules as typing in one cell.
+pub(super) fn cell_input(part: &Looks) -> Looks {
+    let mut result = Looks::default();
+    for (at, c) in part.text.char_indices() {
+        let mut look = part.look_of(at);
+        if look.block {
+            look = Look::default().with(Mark::Code);
+        }
+        if matches!(c, '|' | '\\') {
+            result.append("\\", look);
+        }
+        let letter = if matches!(c, '\r' | '\n' | '\t') {
+            ' '
+        } else {
+            c
+        };
+        result.append(letter.encode_utf8(&mut [0; 4]), look);
+    }
+    result
 }
 
 /// Rows include the header. Never truncate a filled cell when resizing.
@@ -511,6 +549,31 @@ impl Composer {
         }
         body.into_any_element()
     }
+}
+
+#[test]
+fn a_bold_first_cell_is_formatted_without_shifting_the_source() {
+    for text in [
+        "**Stage** | **Status**\n:-- | --:\nQA | Open",
+        "**Stage** with x | y",
+    ] {
+        let visual = Visual::read(&Looks::read(text, &[]), 2).unwrap();
+        assert!(visual.active().looks.look_of(0).has(Mark::Bold));
+        assert_eq!(&text[visual.active().source(0..5)], "Stage");
+        assert!(!visual.plain(text).text.contains('*'));
+    }
+}
+
+#[test]
+fn a_formatted_paste_only_changes_one_cell() {
+    let mut looks = Looks::read("|A|B|\n|---|---|\n|QA|UI|", &[]);
+    let at = looks.text.find("QA").unwrap() + 1;
+    let bold = Look::default().with(Mark::Bold);
+    looks.put(at..at, &cell_input(&Looks::of("a|b\nc", bold)));
+    let (looks, _, sent) = looks.settled(&(at..at));
+    assert!(sent.text.contains(r"Q**a\|b c**A|UI|"));
+    let visual = Visual::read(&looks, at).unwrap();
+    assert_eq!(visual.plain(&looks.text).text, "A\tB\nQa|b cA\tUI");
 }
 
 #[test]

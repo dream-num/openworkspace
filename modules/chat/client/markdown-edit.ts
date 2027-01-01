@@ -76,12 +76,31 @@ export function tableAt(tables: Table[], at: number) {
 
 export function cellAt(text: string, table: Table, at: number, shift = 0) {
   const cells = table.children.flatMap((row) => row.children);
-  const index = cells.findIndex((cell) => bounds(cell).start <= at && at < bounds(cell).end);
+  // In an unpadded row the end of the visible word is also the next pipe.
+  const index = cells.findIndex((cell) => bounds(cell).start <= at && at <= bounds(cell).end);
   const cell = cells[(index < 0 ? cells.length - 1 : index) + shift];
   if (!cell) return;
   let first: MarkdownNode = cell;
   while ("children" in first && first.children.length) first = first.children[0];
   return literal(text, first).start;
+}
+
+/** Text entered in one cell cannot add a column or end the table. */
+export function cellInput(value: string, styles?: string[]) {
+  let text = "";
+  const marks: string[] = [];
+  for (let at = 0; at < value.length; at++) {
+    const letter = value[at];
+    const word = letter === "|" || letter === "\\" ? "\\" + letter : /[\t\r\n]/.test(letter) ? " " : letter;
+    text += word;
+    const style = styles?.[at] ?? "";
+    for (let i = 0; i < word.length; i++) marks.push(style === "pre" ? "`" : style);
+  }
+  return { text, styles: marks };
+}
+
+function tableRow(values: string[]) {
+  return "| " + values.join(" | ") + " |";
 }
 
 export function tableText(rows: number, columns: number, data?: string[][], align?: Table["align"]) {
@@ -94,14 +113,13 @@ export function tableText(rows: number, columns: number, data?: string[][], alig
   )
     return;
   if (data?.some((row, y) => row.some((value, x) => (y >= rows || x >= columns) && value))) return;
-  const row = (values: string[]) => "| " + values.join(" | ") + " |";
   const lines = Array.from({ length: rows }, (_, y) =>
-    row(Array.from({ length: columns }, (_, x) => data?.[y]?.[x] ?? "")),
+    tableRow(Array.from({ length: columns }, (_cell, x) => data?.[y]?.[x] ?? "")),
   );
   lines.splice(
     1,
     0,
-    row(
+    tableRow(
       Array.from({ length: columns }, (_, x) => {
         const side = align?.[x];
         return (

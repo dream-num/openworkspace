@@ -221,6 +221,7 @@ impl Looks {
         let text = &self.text;
         let mut looks = self.looks.clone();
         whole_blocks(text, &mut looks);
+        let markdown = looks.iter().any(|look| !look.is_plain()) && crate::markdown::source(text);
         let mut out = String::new();
         let mut places = Vec::with_capacity(text.len() + 1);
         let bytes = text.as_bytes();
@@ -251,6 +252,13 @@ impl Looks {
                 if !words.is_empty() {
                     let alone = look.marks().count() == 1;
                     for mark in look.marks() {
+                        if markdown {
+                            if let Some(signs) = crate::markdown::signs(mark) {
+                                open.push_str(signs);
+                                close.insert_str(0, signs);
+                            }
+                            continue;
+                        }
                         let (opens, closes) = text::written_with(text, &words, mark, alone);
                         open.push_str(opens);
                         close.insert_str(0, closes);

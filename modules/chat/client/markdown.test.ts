@@ -4,9 +4,24 @@ import { inCodeFence } from "@open-workspace/chat-contracts/text";
 import { formatMarkdown } from "./formatting.ts";
 import cases from "./markdown-cases.json" with { type: "json" };
 import cellCases from "./markdown-cell-cases.json" with { type: "json" };
-import { cellAt, sheetTable, tableData, tableText, visualDraft } from "./markdown-edit.ts";
+import { cellAt, cellInput, sheetTable, tableData, tableText, visualDraft } from "./markdown-edit.ts";
 import { continuesMarkdown, markdownSource } from "./markdown.ts";
-import { readRich, writeRich } from "./rich-draft.ts";
+import { changeRich, readRich, writeRich } from "./rich-draft.ts";
+
+test("CHAT-151: a paste in one cell preserves its neighbors and Markdown marks", () => {
+  const text = "|A|B|\n|---|---|\n|QA|UI|";
+  const draft = { text, picked: [] };
+  const [table] = visualDraft(draft).tables;
+  const at = text.indexOf("QA") + 1;
+  assert.equal(cellAt(text, table, at + 1, 1), text.indexOf("UI"));
+  for (const bold of [false, true]) {
+    const words = "a|b\nc";
+    const part = cellInput(words, bold ? Array<string>(words.length).fill("*") : undefined);
+    const sent = writeRich(changeRich(readRich(draft), at, at, part.text, part.styles));
+    assert.ok(sent.text.includes(bold ? "Q**a\\|b c**A|UI|" : "Qa\\|b cA|UI|"));
+    assert.equal(visualDraft(sent).plain.text, "A\tB\nQa|b cA\tUI");
+  }
+});
 
 test("CHAT-010: visual drafts flatten headings and tables, keeping line breaks, code and mentions", () => {
   const text = "## Plan\n**Done**\n**Next**\n| A | B |\n| --- | --- |\n| @Ada |  |\n```ts\nlet n = 1;\n```";
