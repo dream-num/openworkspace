@@ -100,6 +100,10 @@ impl EventEmitter<News> for Hub {}
 pub struct ServicesChanged;
 impl EventEmitter<ServicesChanged> for Hub {}
 
+/// Sent after the shell installs a confirmed module list. Only changed services need a fresh read.
+pub struct ModulesChanged(pub HashSet<String>);
+impl EventEmitter<ModulesChanged> for Hub {}
+
 pub use ows_client::store::UNSENT;
 /// The first and the longest wait before the workspace is asked whether it answers again.
 const PAUSE: (Duration, Duration) = (Duration::from_secs(5), Duration::from_secs(300));
@@ -792,6 +796,12 @@ pub trait Calls<V: 'static> {
         kinds: &'static [&'static str],
         again: impl Fn(&mut V, &mut Context<V>) + 'static,
     ) -> Subscription;
+    /// Keeps an optional part of an open page in step with the services it uses.
+    fn follow_modules(
+        &mut self,
+        modules: &'static [&'static str],
+        again: impl Fn(&mut V, &mut Context<V>) + 'static,
+    ) -> Subscription;
     /// Whether the person can use a capability at this moment. One that asks a model can be there and yet have none to
     /// ask, and is then not offered.
     fn usable(
@@ -989,6 +999,19 @@ impl<V: 'static> Calls<V> for Context<'_, V> {
         again: impl Fn(&mut V, &mut Context<V>) + 'static,
     ) -> Subscription {
         heeds(kinds, Rc::new(again), self)
+    }
+
+    fn follow_modules(
+        &mut self,
+        modules: &'static [&'static str],
+        again: impl Fn(&mut V, &mut Context<V>) + 'static,
+    ) -> Subscription {
+        let hub = Workspace::hub(self);
+        self.subscribe(&hub, move |view, _, changed: &ModulesChanged, cx| {
+            if modules.iter().any(|id| changed.0.contains(*id)) {
+                again(view, cx);
+            }
+        })
     }
 
     fn usable(

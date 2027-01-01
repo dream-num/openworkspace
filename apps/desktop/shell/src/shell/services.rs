@@ -13,6 +13,7 @@ use ows_ui::{
     beside,
     offer::{Offer, asking},
     work,
+    workspace::ModulesChanged,
 };
 use serde_json::{Value, json};
 use std::{
@@ -142,7 +143,14 @@ impl Shell {
         workspace
             .store
             .keep(&workspace.api.address().to_string(), "modules", &answer.raw);
-        let bell = workspace.has("notifications") != answer.modules.contains("notifications");
+        let changed = ModulesChanged(
+            workspace
+                .modules
+                .symmetric_difference(&answer.modules)
+                .cloned()
+                .collect(),
+        );
+        let bell = changed.0.contains("notifications");
         workspace.modules = answer.modules;
         self.services.offers.extend(answer.offers);
         let entries = self.services.entries(workspace);
@@ -227,6 +235,7 @@ impl Shell {
                 cx.notify();
             });
         }
+        Workspace::hub(cx).update(cx, |_, cx| cx.emit(changed));
         cx.refresh_windows();
         cx.notify();
     }

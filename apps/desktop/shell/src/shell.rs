@@ -560,6 +560,12 @@ impl Shell {
             // The local examples are uploads which Drive can show without a web editor.
             (Some("file"), Some(id)) if self.demo.is_some() => Route::of(["drive", "preview", id]),
             (Some("message-style"), _) => Route::of(["settings", "message-style"]),
+            // Task reminders retain this address even on a workspace without Calendar.
+            (Some("calendar"), Some("tasks")) => {
+                let mut route = route;
+                route.path.remove(0);
+                route
+            }
             (Some("notifications"), Some("settings")) => Route::of(["settings", "notices"]),
             (Some("connections"), _) if has("flows") => Route::of(["settings", "connections"]),
             // The conversation with the person's own agent is one of Chat's.

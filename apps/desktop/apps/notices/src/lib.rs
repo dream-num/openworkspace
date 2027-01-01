@@ -239,7 +239,9 @@ impl Page for Notices {
         cx.notify();
     }
     fn waiting(&self, cx: &App) -> Option<usize> {
-        Some(self.inbox.read(cx).unread(cx))
+        Workspace::of(cx)
+            .has("notifications")
+            .then(|| self.inbox.read(cx).unread(cx))
     }
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
         if shown {

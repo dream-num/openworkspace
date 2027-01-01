@@ -108,6 +108,10 @@ fn the_shell_offers_only_running_services_enabled_for_the_organization() {
     assert!(!tour.sees("bell"));
     tour.click("card tasks");
     tour.wait("app tasks");
+    tour.update(|window, cx| {
+        ows_ui::open(Route::of(["calendar", "tasks", "item", "one"]), window, cx);
+    });
+    tour.wait("app tasks/item/one");
     assert!(says.heard("notifications.notification.count").is_empty());
 
     let change = |tour: &mut Tour, modules: Value| {
@@ -120,7 +124,7 @@ fn the_shell_offers_only_running_services_enabled_for_the_organization() {
     let before = reads();
     change(&mut tour, json!({"unreadable":true}));
     tour.until("the retry", |_| (reads() >= before + 2).then_some(()));
-    assert!(tour.sees("app tasks"));
+    assert!(tour.sees("app tasks/item/one"));
     // Adding an earlier entry must not move the current page to the wrong app.
     change(
         &mut tour,
@@ -131,7 +135,7 @@ fn the_shell_offers_only_running_services_enabled_for_the_organization() {
         ]),
     );
     tour.wait("bell");
-    assert!(tour.sees("app tasks"));
+    assert!(tour.sees("app tasks/item/one"));
     change(
         &mut tour,
         json!([

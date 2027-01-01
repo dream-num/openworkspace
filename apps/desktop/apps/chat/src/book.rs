@@ -56,7 +56,7 @@ pub struct Book {
     changed: HashSet<String>,
     whole: bool,
     reading: Option<Task<()>>,
-    _live: Subscription,
+    _live: [Subscription; 3],
 }
 
 /// The book of the workspace that is open, by its live channel.
@@ -105,7 +105,11 @@ impl Book {
             changed: HashSet::new(),
             whole: false,
             reading: None,
-            _live: live,
+            _live: [
+                live,
+                cx.follow_modules(&["mail", "todos"], Self::read_status),
+                cx.follow_modules(&["translation", "models"], Self::read_translation),
+            ],
         };
         this.read(cx);
         this
@@ -119,12 +123,7 @@ impl Book {
                 this.rooms.take(rooms);
             },
         );
-        cx.read::<chat::StatusGet>("", chat::StatusGetInput {}, |this, status, _| {
-            if let Ok(status) = status {
-                this.absent = !status.configured;
-                this.status = status;
-            }
-        });
+        self.read_status(cx);
         self.read_settings(cx);
         self.read_style(cx);
         self.read_sections(cx);
@@ -138,6 +137,14 @@ impl Book {
             this.agents = home.map(|home| home.spaces).unwrap_or_default();
         });
         self.read_own(cx);
+    }
+    fn read_status(&mut self, cx: &mut Context<Self>) {
+        cx.read::<chat::StatusGet>("", chat::StatusGetInput {}, |this, status, _| {
+            if let Ok(status) = status {
+                this.absent = !status.configured;
+                this.status = status;
+            }
+        });
     }
     /// Guests have no agent.
     fn read_own(&mut self, cx: &mut Context<Self>) {
@@ -162,9 +169,14 @@ impl Book {
         });
     }
     pub fn read_translation(&mut self, cx: &mut Context<Self>) {
+        if !Workspace::of(cx).has("translation") {
+            self.translation = None;
+            cx.notify();
+            return;
+        }
         let input = translation::StatusGetInput::default();
         cx.call::<translation::StatusGet>(input, |this, status, cx| {
-            this.translation = status.ok();
+            this.translation = status.ok().filter(|_| Workspace::of(cx).has("translation"));
             cx.notify();
         });
     }
