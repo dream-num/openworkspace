@@ -2618,7 +2618,9 @@ export function createMail(deps: {
   }
   // Some providers expose only complete MIME parts. Reuse that decode briefly across adjacent reads,
   // in memory only, after checking the caller's live message and binding again.
-  const decoded = new Map<string, { file: MailAttachment; bytes: Uint8Array; timer: NodeJS.Timeout }>();
+  type AttachmentData = { file: MailAttachment; bytes: Uint8Array };
+  const decoded = new Map<string, AttachmentData & { timer: NodeJS.Timeout }>();
+  const decoding = new Map<string, Promise<AttachmentData>>();
   const decodedLimit = 32 * 1024 * 1024;
   let held = 0;
   function forget(key: string) {
@@ -2627,6 +2629,35 @@ export function createMail(deps: {
     clearTimeout(entry.timer);
     held -= entry.bytes.length;
     decoded.delete(key);
+  }
+
+  async function decodedAttachment(key: string, load: () => Promise<AttachmentData>) {
+    const cached = decoded.get(key);
+    if (cached) {
+      cached.timer.refresh();
+      return cached;
+    }
+    // Two windows can ask for different ranges before the first MIME download finishes.
+    const pending = decoding.get(key);
+    if (pending) return pending;
+    const request = load();
+    decoding.set(key, request);
+    try {
+      const data = await request;
+      if (data.bytes.length > 65536 && data.bytes.length <= decodedLimit) {
+        for (const oldest of decoded.keys()) {
+          if (held + data.bytes.length <= decodedLimit) break;
+          forget(oldest);
+        }
+        // MIME decoders can return a view of the entire message. Keep only the chosen attachment.
+        const bytes = Uint8Array.from(data.bytes);
+        held += bytes.length;
+        decoded.set(key, { file: data.file, bytes, timer: setTimeout(() => forget(key), 60000).unref() });
+      }
+      return data;
+    } finally {
+      decoding.delete(key);
+    }
   }
 
   /** A file of a message with its bytes, checked against the message each time (MAIL-061). */
@@ -2658,34 +2689,18 @@ export function createMail(deps: {
             part,
           ])
         : undefined;
-    const cached = key && decoded.get(key);
-    let data: { file: MailAttachment; bytes: Uint8Array };
-    if (cached) {
-      cached.timer.refresh();
-      data = cached;
-    } else {
-      data = await downloadFile(context, mailbox, access, input.message, found);
-      if (part !== undefined) {
-        // E4: the outer message grants access to this specific inner attachment (MAIL-040).
-        const inner = (await readAttached(data.file, data.bytes)).attachments.find((entry) => entry.part === part);
-        if (!inner) throw new WorkspaceError("not_found", `The attached message has no part ${part}.`);
-        data = {
-          file: { blobId: found.blobId, name: inner.name, type: inner.type, size: inner.bytes.length },
-          bytes: inner.bytes,
-        };
-      }
-      if (key && data.bytes.length > 65536 && data.bytes.length <= decodedLimit) {
-        forget(key);
-        for (const oldest of decoded.keys()) {
-          if (held + data.bytes.length <= decodedLimit) break;
-          forget(oldest);
-        }
-        // MIME decoders can return a view of the entire message. Keep only the chosen attachment.
-        const bytes = Uint8Array.from(data.bytes);
-        held += bytes.length;
-        decoded.set(key, { file: data.file, bytes, timer: setTimeout(() => forget(key), 60000).unref() });
-      }
-    }
+    const load = async () => {
+      const data = await downloadFile(context, mailbox, access, input.message, found);
+      if (part === undefined) return data;
+      // E4: the outer message grants access to this specific inner attachment (MAIL-040).
+      const inner = (await readAttached(data.file, data.bytes)).attachments.find((entry) => entry.part === part);
+      if (!inner) throw new WorkspaceError("not_found", `The attached message has no part ${part}.`);
+      return {
+        file: { blobId: found.blobId, name: inner.name, type: inner.type, size: inner.bytes.length },
+        bytes: inner.bytes,
+      };
+    };
+    const data = key ? await decodedAttachment(key, load) : await load();
     if (range && range.offset > data.bytes.length)
       throw new WorkspaceError("invalid_input", "The range exceeds the file.");
     return {
@@ -3435,7 +3450,7 @@ export function createMail(deps: {
         ...file,
         ...(input.part && { part: input.part }),
         ...(range && { offset: range.offset }),
-        content: Buffer.from(bytes).toString("base64"),
+        content: Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64"),
       };
     },
 
