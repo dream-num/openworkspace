@@ -433,6 +433,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "Menghapus pesan dari daftar berbintang Anda tanpa menghapus aslinya.",
   "flows.actionDescription.chat.notification.get": "Membuka notifikasi untuk melihat isi chat terkait.",
   "flows.actionDescription.chat.notification.list": "Menampilkan notifikasi chat Anda dari yang terbaru.",
+  "flows.actionDescription.chat.push.send":
+    "Kirim teks dari akun layanan ke satu grup internal, ruang, atau anggota yang diizinkan tanpa bergabung atau membaca riwayat percakapan.",
   "flows.actionDescription.chat.pin.list": "Menampilkan semua pesan yang disematkan di percakapan.",
   "flows.actionDescription.chat.poll.close": "Menutup jajak pendapat dan memposting hasilnya di percakapan.",
   "flows.actionDescription.chat.poll.create": "Memulai jajak pendapat dengan 2 hingga 10 opsi di percakapan.",

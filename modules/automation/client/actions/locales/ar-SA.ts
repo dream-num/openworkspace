@@ -330,6 +330,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "يزيل الرسالة من قائمتك المميّزة بنجمة مع إبقاء الأصل.",
   "flows.actionDescription.chat.notification.get": "يفتح إشعارًا لعرض محتوى الدردشة المرتبط به.",
   "flows.actionDescription.chat.notification.list": "يعرض إشعارات الدردشة التي تلقّيتها بدءًا بالأحدث.",
+  "flows.actionDescription.chat.push.send":
+    "أرسل نصًا من حساب خدمة إلى مجموعة داخلية أو مساحة أو عضو واحد مصرح به دون الانضمام إلى المحادثة أو قراءة سجلها.",
   "flows.actionDescription.chat.pin.list": "يعرض جميع الرسائل المثبّتة في المحادثة.",
   "flows.actionDescription.chat.poll.close": "يغلق الاستطلاع وينشر النتائج في المحادثة.",
   "flows.actionDescription.chat.poll.create": "يبدأ استطلاعًا في المحادثة يتضمن من خيارين إلى 10 خيارات.",

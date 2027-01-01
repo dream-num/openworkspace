@@ -461,6 +461,8 @@ export default {
   "flows.actionDescription.chat.notification.get":
     "Öffnet eine Benachrichtigung und zeigt den zugehörigen Chatinhalt an.",
   "flows.actionDescription.chat.notification.list": "Zeigt deine Chatbenachrichtigungen mit den neuesten zuerst an.",
+  "flows.actionDescription.chat.push.send":
+    "Als Dienstkonto Text an genau eine freigegebene interne Gruppe, einen Bereich oder ein Mitglied senden. Kein Beitritt oder Zugriff auf den Verlauf.",
   "flows.actionDescription.chat.pin.list": "Zeigt alle angepinnten Nachrichten der Unterhaltung an.",
   "flows.actionDescription.chat.poll.close":
     "Schließt die Umfrage und veröffentlicht das Ergebnis in der Unterhaltung.",

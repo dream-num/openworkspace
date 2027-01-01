@@ -1569,6 +1569,9 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Dołącz tylko jedno przesłane nagranie z własnej kamery. Podaj czas i rozmiar oraz przestrzegaj uprawnień i limitu długości wiadomości wideo nadawcy.",
   "flows.actionInput.chat.message.send.clip.label": "Wiadomość wideo",
+  "flows.actionInput.chat.push.send.conversation.hint": "Identyfikator wewnętrznej grupy lub przestrzeni.",
+  "flows.actionInput.chat.push.send.user.hint":
+    "Identyfikator aktywnego pracownika, który otrzyma prywatne powiadomienie.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Pobierz identyfikator rozmowy z listy rozmów lub z wyniku jej utworzenia.",
   "flows.actionInput.chat.message.send.everyone.hint": "Równoznaczne ze wzmianką o wszystkich przez @all w tekście.",
@@ -3960,6 +3963,7 @@ export default {
   "flows.actionInput.label.segmentId": "Identyfikator fragmentu",
   "flows.actionInput.label.selectedDepartmentId": "Identyfikator wybranego działu",
   "flows.actionInput.label.selectedFileIds": "Identyfikatory wybranych plików",
+  "flows.actionInput.label.selectedServiceAccountId": "Identyfikator wybranego konta usługi",
   "flows.actionInput.label.selectedGroupId": "Identyfikator wybranej grupy",
   "flows.actionInput.label.selectedRoleId": "Identyfikator wybranej roli",
   "flows.actionInput.label.selectedRows": "Wybrane wiersze",

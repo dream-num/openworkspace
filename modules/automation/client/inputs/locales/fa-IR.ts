@@ -1497,6 +1497,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "فقط یک ویدیوی ضبط‌شده با دوربین خودتان را که بارگذاری شده پیوست کنید. مدت و اندازه را بدهید و مجوز و محدودیت زمانی پیام ویدیویی فرستنده را رعایت کنید.",
   "flows.actionInput.chat.message.send.clip.label": "پیام ویدیویی",
+  "flows.actionInput.chat.push.send.conversation.hint": "شناسه گروه داخلی یا فضا.",
+  "flows.actionInput.chat.push.send.user.hint": "شناسه کارمند فعال دریافت‌کننده اعلان خصوصی.",
   "flows.actionInput.chat.message.send.conversation.hint": "شناسهٔ گفتگو را از فهرست گفتگوها یا نتیجهٔ ایجاد آن بگیرید.",
   "flows.actionInput.chat.message.send.everyone.hint": "معادل اشاره به همه با @all در متن است.",
   "flows.actionInput.chat.message.send.expectedUser.hint":
@@ -3834,6 +3836,7 @@ export default {
   "flows.actionInput.label.segmentId": "شناسه قطعه",
   "flows.actionInput.label.selectedDepartmentId": "شناسه بخش انتخاب‌شده",
   "flows.actionInput.label.selectedFileIds": "شناسه‌های فایل‌های انتخاب‌شده",
+  "flows.actionInput.label.selectedServiceAccountId": "شناسه حساب خدماتی انتخاب‌شده",
   "flows.actionInput.label.selectedGroupId": "شناسه گروه انتخاب‌شده",
   "flows.actionInput.label.selectedRoleId": "شناسه نقش انتخاب‌شده",
   "flows.actionInput.label.selectedRows": "سطرهای انتخاب‌شده",

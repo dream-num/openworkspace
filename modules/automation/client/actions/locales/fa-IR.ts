@@ -385,6 +385,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "پیام را از فهرست ستاره‌دار شما برمی‌دارد و اصل آن را نگه می‌دارد.",
   "flows.actionDescription.chat.notification.get": "اعلانی را باز می‌کند تا محتوای گفتگوی مرتبط را نشان دهد.",
   "flows.actionDescription.chat.notification.list": "اعلان‌های گفتگوی شما را از جدیدترین به قدیمی‌ترین نشان می‌دهد.",
+  "flows.actionDescription.chat.push.send":
+    "از حساب خدماتی به یک گروه داخلی، فضا یا عضو مجاز پیام متنی بفرستید، بدون عضویت یا دسترسی به سابقه گفتگو.",
   "flows.actionDescription.chat.pin.list": "همهٔ پیام‌های سنجاق‌شده در گفتگو را نشان می‌دهد.",
   "flows.actionDescription.chat.poll.close": "نظرسنجی را می‌بندد و نتایج را در گفتگو منتشر می‌کند.",
   "flows.actionDescription.chat.poll.create": "در گفتگو نظرسنجی با ۲ تا ۱۰ گزینه ایجاد می‌کند.",

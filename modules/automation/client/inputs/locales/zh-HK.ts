@@ -1229,6 +1229,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "只可附加一段已上載的自拍影片，須提供時長和大小，並符合發送者的影片訊息權限和時長限制。",
   "flows.actionInput.chat.message.send.clip.label": "視像訊息",
+  "flows.actionInput.chat.push.send.conversation.hint": "內部群組或空間的 ID。",
+  "flows.actionInput.chat.push.send.user.hint": "接收個人通知的在職成員 ID。",
   "flows.actionInput.chat.message.send.conversation.hint": "從對話清單或建立結果取得對話 ID。",
   "flows.actionInput.chat.message.send.everyone.hint": "等同於在正文使用 @all 提及所有人。",
   "flows.actionInput.chat.message.send.expectedUser.hint": "撰寫後如登入用戶已更改，則拒絕傳送。",
@@ -3317,6 +3319,7 @@ export default {
   "flows.actionInput.label.segmentId": "片段 ID",
   "flows.actionInput.label.selectedDepartmentId": "所選部門 ID",
   "flows.actionInput.label.selectedFileIds": "所選檔案 ID",
+  "flows.actionInput.label.selectedServiceAccountId": "所選服務帳戶 ID",
   "flows.actionInput.label.selectedGroupId": "所選群組 ID",
   "flows.actionInput.label.selectedRoleId": "所選角色 ID",
   "flows.actionInput.label.selectedRows": "所選列",

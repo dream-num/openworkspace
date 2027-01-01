@@ -397,6 +397,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "Odstráni správu z vášho zoznamu s hviezdičkou a ponechá originál.",
   "flows.actionDescription.chat.notification.get": "Otvorí oznámenie a zobrazí súvisiaci obsah četu.",
   "flows.actionDescription.chat.notification.list": "Zobrazí vaše oznámenia z četu od najnovších.",
+  "flows.actionDescription.chat.push.send":
+    "Odošlite text z účtu služby do jednej povolenej internej skupiny, priestoru alebo jednému členovi bez pripojenia ku konverzácii a prístupu k histórii.",
   "flows.actionDescription.chat.pin.list": "Zobrazí všetky pripnuté správy v konverzácii.",
   "flows.actionDescription.chat.poll.close": "Ukončí anketu a uverejní výsledky v konverzácii.",
   "flows.actionDescription.chat.poll.create": "Spustí v konverzácii anketu s 2 až 10 možnosťami.",

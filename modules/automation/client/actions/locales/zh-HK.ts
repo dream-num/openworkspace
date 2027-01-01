@@ -269,6 +269,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "從個人星號列表移除訊息，保留原文。",
   "flows.actionDescription.chat.notification.get": "開啟一則通知，查看相關聊天內容。",
   "flows.actionDescription.chat.notification.list": "按時間查看收到的聊天通知，最新的排在最前。",
+  "flows.actionDescription.chat.push.send":
+    "以服務帳戶向一個已授權的內部群組、空間或成員傳送文字訊息。不會加入對話或取得過往訊息。",
   "flows.actionDescription.chat.pin.list": "查看對話中所有已置頂的訊息。",
   "flows.actionDescription.chat.poll.close": "結束投票並在對話中發佈結果。",
   "flows.actionDescription.chat.poll.create": "在對話中發起有 2 至 10 個選項的投票。",

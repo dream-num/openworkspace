@@ -225,7 +225,7 @@ function Editor({
         </p>
       )}
       <div className="ch-pub-line">
-        <Bell size={22} aria-hidden />
+        <Bell size={20} aria-hidden />
         <strong>{t("chat.push.personal")}</strong>
         <Switch
           aria-label={t("chat.push.personal")}
@@ -297,7 +297,7 @@ function Editor({
             </details>
           )}
           <output className="ch-pub-preview">
-            <Users size={19} aria-hidden />
+            <Users size={20} aria-hidden />
             {t("chat.push.preview", { count })}
           </output>
         </>
@@ -305,7 +305,7 @@ function Editor({
       {directory.canSeeGroups && (
         <div className="ch-pub-rooms">
           <div className="ch-pub-line">
-            <MessagesSquare size={21} aria-hidden />
+            <MessagesSquare size={20} aria-hidden />
             <strong>{t("chat.push.rooms")}</strong>
             <span>{account.groups.length}</span>
           </div>

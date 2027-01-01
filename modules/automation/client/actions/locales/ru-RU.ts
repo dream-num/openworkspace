@@ -428,6 +428,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "Убирает сообщение из вашего избранного, сохраняя оригинал.",
   "flows.actionDescription.chat.notification.get": "Открывает уведомление и показывает связанные сообщения чата.",
   "flows.actionDescription.chat.notification.list": "Показывает ваши уведомления чата от новых к старым.",
+  "flows.actionDescription.chat.push.send":
+    "Отправьте текст от сервисного аккаунта в одну разрешённую внутреннюю группу, пространство или одному сотруднику без вступления в чат и доступа к истории.",
   "flows.actionDescription.chat.pin.list": "Показывает все закреплённые сообщения беседы.",
   "flows.actionDescription.chat.poll.close": "Завершает опрос и публикует результаты в беседе.",
   "flows.actionDescription.chat.poll.create": "Создаёт в беседе опрос с 2–10 вариантами ответа.",

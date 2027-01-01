@@ -260,6 +260,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "从个人星标列表移除消息，保留原文。",
   "flows.actionDescription.chat.notification.get": "打开一条通知，查看相关聊天内容。",
   "flows.actionDescription.chat.notification.list": "按时间查看本人收到的聊天通知。",
+  "flows.actionDescription.chat.push.send":
+    "以服务账号向一个已授权的内部群聊、空间或成员发送文字消息。不会加入会话或获取历史消息。",
   "flows.actionDescription.chat.pin.list": "查看会话中已置顶的所有消息。",
   "flows.actionDescription.chat.poll.close": "结束投票并在会话发布结果。",
   "flows.actionDescription.chat.poll.create": "向会话发起包含 2 到 10 个选项的投票。",

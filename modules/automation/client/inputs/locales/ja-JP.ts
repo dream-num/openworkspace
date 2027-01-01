@@ -1481,6 +1481,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "添付はアップロード済みの自撮り動画 1 件のみです。長さとサイズを指定し、送信者の動画メッセージ権限と時間制限を守ってください。",
   "flows.actionInput.chat.message.send.clip.label": "動画メッセージ",
+  "flows.actionInput.chat.push.send.conversation.hint": "社内グループまたはスペースの ID。",
+  "flows.actionInput.chat.push.send.user.hint": "個人通知を受け取る在籍中のメンバーの ID。",
   "flows.actionInput.chat.message.send.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.message.send.everyone.hint": "本文で @all を使って全員にメンションするのと同じです。",
   "flows.actionInput.chat.message.send.expectedUser.hint":
@@ -3791,6 +3793,7 @@ export default {
   "flows.actionInput.label.segmentId": "セグメント ID",
   "flows.actionInput.label.selectedDepartmentId": "選択した部門の ID",
   "flows.actionInput.label.selectedFileIds": "選択したファイルの ID",
+  "flows.actionInput.label.selectedServiceAccountId": "選択したサービス アカウントの ID",
   "flows.actionInput.label.selectedGroupId": "選択したグループの ID",
   "flows.actionInput.label.selectedRoleId": "選択したロールの ID",
   "flows.actionInput.label.selectedRows": "選択した行",

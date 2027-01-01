@@ -399,6 +399,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "Bỏ tin nhắn khỏi danh sách gắn sao và giữ lại bản gốc.",
   "flows.actionDescription.chat.notification.get": "Mở thông báo để xem nội dung trò chuyện liên quan.",
   "flows.actionDescription.chat.notification.list": "Liệt kê thông báo trò chuyện bạn đã nhận, mới nhất trước.",
+  "flows.actionDescription.chat.push.send":
+    "Gửi văn bản từ tài khoản dịch vụ đến một nhóm nội bộ, không gian hoặc thành viên được cho phép mà không tham gia hay xem lịch sử trò chuyện.",
   "flows.actionDescription.chat.pin.list": "Xem tất cả tin nhắn đã ghim trong cuộc trò chuyện.",
   "flows.actionDescription.chat.poll.close": "Đóng cuộc bình chọn và đăng kết quả vào cuộc trò chuyện.",
   "flows.actionDescription.chat.poll.create": "Tạo cuộc bình chọn có từ 2 đến 10 lựa chọn trong cuộc trò chuyện.",

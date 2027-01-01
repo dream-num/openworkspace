@@ -1526,6 +1526,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Chỉ đính kèm một video tự quay đã tải lên. Nêu thời lượng và kích thước, tuân thủ quyền và giới hạn thời lượng tin nhắn video của người gửi.",
   "flows.actionInput.chat.message.send.clip.label": "Tin nhắn video",
+  "flows.actionInput.chat.push.send.conversation.hint": "Mã nhóm nội bộ hoặc không gian.",
+  "flows.actionInput.chat.push.send.user.hint": "Mã nhân viên đang làm việc sẽ nhận thông báo riêng tư.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Lấy mã cuộc trò chuyện từ danh sách cuộc trò chuyện hoặc kết quả tạo.",
   "flows.actionInput.chat.message.send.everyone.hint": "Tương đương nhắc mọi người bằng @all trong nội dung.",
@@ -3879,6 +3881,7 @@ export default {
   "flows.actionInput.label.segmentId": "Mã đoạn",
   "flows.actionInput.label.selectedDepartmentId": "Mã phòng ban đã chọn",
   "flows.actionInput.label.selectedFileIds": "Mã tệp đã chọn",
+  "flows.actionInput.label.selectedServiceAccountId": "Mã tài khoản dịch vụ đã chọn",
   "flows.actionInput.label.selectedGroupId": "Mã nhóm đã chọn",
   "flows.actionInput.label.selectedRoleId": "Mã vai trò đã chọn",
   "flows.actionInput.label.selectedRows": "Các hàng đã chọn",

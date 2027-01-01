@@ -347,6 +347,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "원본 메시지를 유지한 채 내 별표 목록에서 삭제합니다.",
   "flows.actionDescription.chat.notification.get": "알림을 열어 관련 채팅 내용을 확인합니다.",
   "flows.actionDescription.chat.notification.list": "내가 받은 채팅 알림을 최신순으로 표시합니다.",
+  "flows.actionDescription.chat.push.send":
+    "서비스 계정으로 승인된 내부 그룹, 스페이스 또는 구성원 한 곳에만 텍스트를 보냅니다. 대화에 참여하거나 기록을 읽을 수 없습니다.",
   "flows.actionDescription.chat.pin.list": "대화에 고정된 모든 메시지를 확인합니다.",
   "flows.actionDescription.chat.poll.close": "투표를 종료하고 결과를 대화에 게시합니다.",
   "flows.actionDescription.chat.poll.create": "대화에서 선택지가 2~10개인 투표를 시작합니다.",

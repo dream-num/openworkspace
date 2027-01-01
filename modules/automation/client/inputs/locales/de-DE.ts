@@ -1612,6 +1612,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Nur eine hochgeladene eigene Kameraaufnahme anhängen. Dauer und Größe angeben und Videorechte sowie Zeitlimit des Absenders beachten.",
   "flows.actionInput.chat.message.send.clip.label": "Videonachricht",
+  "flows.actionInput.chat.push.send.conversation.hint": "ID der internen Gruppe oder des Bereichs.",
+  "flows.actionInput.chat.push.send.user.hint": "ID des aktiven Mitarbeiters für die private Benachrichtigung.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.message.send.everyone.hint": "Entspricht einer Erwähnung aller mit @all im Text.",
@@ -4046,6 +4048,7 @@ export default {
   "flows.actionInput.label.segmentId": "Segment-ID",
   "flows.actionInput.label.selectedDepartmentId": "ID der ausgewählten Abteilung",
   "flows.actionInput.label.selectedFileIds": "IDs der ausgewählten Dateien",
+  "flows.actionInput.label.selectedServiceAccountId": "ID des ausgewählten Dienstkontos",
   "flows.actionInput.label.selectedGroupId": "ID der ausgewählten Gruppe",
   "flows.actionInput.label.selectedRoleId": "ID der ausgewählten Rolle",
   "flows.actionInput.label.selectedRows": "Ausgewählte Zeilen",
