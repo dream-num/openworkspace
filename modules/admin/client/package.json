@@ -25,6 +25,17 @@
     ],
     "admin": [
       {
+        "settingsFor": "admin",
+        "section": "apps",
+        "group": "services",
+        "order": 10
+      },
+      {
+        "settingsFor": "workspace",
+        "section": "account",
+        "order": 30
+      },
+      {
         "export": "reportPages",
         "from": "./pages",
         "many": true,

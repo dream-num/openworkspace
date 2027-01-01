@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "服務帳戶 · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body": "有成員將聊天室代理程式的回答標示為錯誤。請在討論串中更正，再標示為已更正。",
   "chat.agentDisputed.title": "有人質疑代理程式的回答",
   "chat.agentFlag.body": "聊天室代理程式標示了一則訊息，請管理員按聊天室規則審核。",

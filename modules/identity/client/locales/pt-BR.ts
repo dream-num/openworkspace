@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Contas de serviço",
+  "identity.sa.overview": "Informações básicas",
+  "identity.sa.access": "Permissões de acesso",
+  "identity.sa.delivery": "Envio de mensagens",
+  "identity.sa.manageCredentials": "Credenciais",
+  "identity.sa.search": "Pesquisar por nome, responsável, finalidade ou ID",
+  "identity.sa.push": "Permissões de envio",
   "identity.request.admin.open": "Revisar no console",
   "identity.request.admin.verify": "Verificar e encerrar",
   "identity.request.admin.verified": "Resultado verificado",
@@ -156,7 +163,6 @@ export default {
   "identity.sa.chooseResponsible": "Escolher um membro",
   "identity.sa.clientId": "ID do cliente",
   "identity.sa.clientSecret": "Segredo do cliente",
-  "identity.sa.close": "Fechar",
   "identity.sa.copied": "Copiado",
   "identity.sa.copy": "Copiar",
   "identity.sa.copyOf": "Copiar {what}",
@@ -203,7 +209,6 @@ export default {
   "identity.sa.reachNone": "Nenhuma permissão foi concedida, portanto não há acesso a recursos.",
   "identity.sa.reachNote":
     "Uma conta de serviço só tem acesso quando recebe diretamente uma função em um arquivo, pasta ou outro recurso.",
-  "identity.sa.reachOf": "Recursos que {name} pode acessar",
   "identity.sa.reachTitle": "Recursos que {name} pode acessar",
   "identity.sa.resource": "Recurso",
   "identity.sa.responsible": "Responsável",

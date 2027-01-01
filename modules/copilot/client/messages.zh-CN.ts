@@ -757,6 +757,8 @@ export default {
   "copilot.ask.invitation": "这会邀请所示邮箱地址加入你的组织。",
   "copilot.ask.write": "这会更改工作区。",
   "copilot.ask.external": "此操作会把信息发送到工作区之外。",
+  "copilot.ask.enablePush": "开通个人通知",
+  "copilot.ask.removePush": "移除个人通知规则",
   "copilot.ask.allow": "允许",
   "copilot.ask.deny": "不允许",
   "copilot.ask.open": "打开该请求",

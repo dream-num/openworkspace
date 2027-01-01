@@ -5479,13 +5479,12 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           resolved.viewState = provider.toolDiscovery ? { settings: { source: "settings" } } : { settings: live.setup };
         }
         const actingContext = acting(live);
-        const specialistOrgAdmin =
+        const standing =
           !administratorsOwnAgent(actingContext) &&
-          (!actingContext.delegation || actingContext.delegation.administer === true) &&
-          Boolean(
-            options.adminPrivileges &&
-            (await options.adminPrivileges.myStanding(actingContext).catch(() => undefined))?.orgWidePrivileges.length,
-          );
+          (!actingContext.delegation || actingContext.delegation.administer === true)
+            ? await options.adminPrivileges?.myStanding(actingContext).catch(() => undefined)
+            : undefined;
+        const specialistOrgAdmin = Boolean(standing?.orgWidePrivileges.length);
         const reviewable =
           live.conversation &&
           !setup &&
@@ -5783,7 +5782,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           !input.starterAction &&
           resolved?.moduleId === "admin" &&
           resolved.providerId === ADMIN_CONTEXT_PROVIDER &&
-          (administratorsOwnAgent(actingContext) || specialistOrgAdmin);
+          (administratorsOwnAgent(actingContext) ||
+            (isInOwnConversation(actingContext) && standing?.hasAnyAdminAccess === true));
         const ordinary = privateTurn && (!handed || (admin && read(beside).tutorial));
         const intent = ordinary && beside ? read(beside) : undefined;
         if (intent?.allowedSources) tools = sourceTools(intent, tools);
@@ -5918,7 +5918,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
           ? initialConversationTools(tools, prompt, resolved, storedAttachments).slice(0, CONVERSATION_TOOLS - 2)
           : undefined;
         if (admin && initialTools) {
-          const readers = tools.filter((tool) => adminReaders.includes(tool.capability)).map((tool) => tool.name);
+          const readers = tools
+            .filter((tool) => adminReaders.includes(tool.capability) || tool.capability === "chat.pushaudience.adjust")
+            .map((tool) => tool.name);
           initialTools = [...new Set([...readers, ...initialTools])].slice(0, CONVERSATION_TOOLS - 2);
         }
         const recentSteps =

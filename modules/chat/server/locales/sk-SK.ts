@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Účet služby · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Člen označil odpoveď agenta priestoru ako nesprávnu. Opravte ju vo vlákne a potom ju označte ako opravenú.",
   "chat.agentDisputed.title": "Námietka proti odpovedi agenta",

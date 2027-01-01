@@ -24,6 +24,13 @@
     ],
     "admin": [
       {
+        "settingsFor": "contacts",
+        "section": "apps",
+        "group": "collaboration",
+        "topic": 1,
+        "order": 10
+      },
+      {
         "export": "contactsAdminPages",
         "from": "./admin",
         "many": true,

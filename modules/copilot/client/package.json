@@ -29,6 +29,13 @@
     ],
     "admin": [
       {
+        "settingsFor": "copilot",
+        "section": "ai",
+        "topic": 1,
+        "order": 10,
+        "aliases": "AI 秘书 助手 secretary"
+      },
+      {
         "export": "copilotPages",
         "from": "./admin",
         "many": true,

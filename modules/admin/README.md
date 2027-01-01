@@ -2,6 +2,10 @@
 
 Administration as an API, with an interface on top that can be replaced. Modules contribute their settings, actions and pages.
 
+Modules place pages through `AdminPage` and generated settings forms through a data-only entry in `openWorkspace.admin` with `settingsFor` instead of an export. Both declare a section, optional group and topic, and order. Form placement cannot expose a service without visible settings. Unspecified forms retain their default place under Apps.
+
+The sidebar, phone drawer, expanded Home cards and assistant directory use the same order for visible pages. Related settings and tools stay together, with separators between topics and no extra navigation level.
+
 The console shares visible menu paths and setting locations with the assistant. The assistant can use these to point to a setting from another page. Current values come from authorized Admin reads.
 
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).

@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Dienstkonto · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Ein Mitglied hat eine Antwort des Bereichsagenten als falsch markiert. Korrigieren Sie sie im Thread und markieren Sie sie dann als korrigiert.",
   "chat.agentDisputed.title": "Antwort eines Agenten beanstandet",

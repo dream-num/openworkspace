@@ -27,6 +27,9 @@ models.personal.get
 rtc.phone.prepare
 sites.preview.create
 
+# Push permissions always reflect the current owner and live organization grants.
+chat.push.list
+
 # What is so at this moment. An old answer would say that somebody still calls, or that a computer is still there.
 automation.dataconnection.test
 copilot.device.list

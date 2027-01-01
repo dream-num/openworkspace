@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Akun layanan · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Seorang anggota menandai jawaban agen ruang sebagai keliru. Perbaiki di utas lalu tandai sebagai sudah diperbaiki.",
   "chat.agentDisputed.title": "Jawaban agen dipertanyakan",

@@ -345,7 +345,7 @@ test("Space locks a star hold and Escape cancels it without sending in Chinese",
 test("Admin can enable and revoke the star shortcut while the workspace stays open", async ({ page, request }) => {
   await connectSpeechModel(request);
   await page.goto("/#/admin");
-  await openAdminPage(page, "Apps", "AI & knowledge", "AI models and policies");
+  await openAdminPage(page, "AI & agents", "AI models and policies");
   await page.getByRole("button", { name: "Change Voice input", exact: true }).click();
   const role = page.getByRole("dialog", { name: "Change Voice input" });
   await role.getByLabel("Primary model").click();

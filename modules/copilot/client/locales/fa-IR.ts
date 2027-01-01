@@ -255,6 +255,8 @@ export default {
   "copilot.app.agent.name": "نمایه عامل",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "پرسش از Copilot",
+  "copilot.ask.enablePush": "فعال‌سازی اعلان‌های خصوصی",
+  "copilot.ask.removePush": "حذف قانون اعلان‌های خصوصی",
   "copilot.ask.allow": "اجازه دادن",
   "copilot.ask.deny": "اجازه نده",
   "copilot.ask.destructive": "این کار بازگشت‌پذیر نیست.",

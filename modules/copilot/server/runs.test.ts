@@ -32,7 +32,7 @@ import { memoryRequests } from "@open-workspace/server-core/requests/memory";
 import { serverSkills } from "@open-workspace/server-core/server-skills";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
-import { visibleDefinitions } from "./admin-directory.ts";
+import { adminDirectory, visibleDefinitions } from "./admin-directory.ts";
 import { adminHandoffs } from "./admin-handoffs.ts";
 import { adminReview, requiresAdminPage, reviewExplanation } from "./admin-review.ts";
 import type { AgentProvider, AgentRun, AgentTool } from "./agent.ts";
@@ -2966,6 +2966,68 @@ test("page guidance never exposes tools, and a model cannot add records or reord
     runs.start({ prompt: "Help", starterAction: "appWorkflow", mailAction: "draftReply" }, ada),
     /one assistant shortcut/,
   );
+});
+
+test("Admin routes notification, credential and delivery questions using visible destinations only", () => {
+  const navigation = [
+    { href: "#/admin/p/identity.serviceaccounts", path: ["安全与权限", "服务账号"], aliases: "机器人 密钥 凭据" },
+    {
+      href: "#/admin/p/chat.publishers",
+      path: ["安全与权限", "服务账号", "消息推送"],
+      aliases: "机器人 推送权限 给谁发消息",
+    },
+    { href: "#/admin/p/notifications.settings/push", path: ["应用", "通知", "移动推送"], aliases: "手机 收不到通知" },
+    { href: "#/admin/p/outbound.settings", path: ["应用", "系统发信"], aliases: "邀请邮件 发不出去" },
+    { href: "#/admin/p/mail.settings", path: ["应用", "员工邮箱"] },
+  ];
+  const lookup = (prompt: string, rows = navigation) =>
+    adminDirectory([], [], {
+      navigation: rows,
+      surface: "#/admin/p/mail.settings",
+      locale: "zh-CN",
+      prompt,
+      previous: [],
+    }).preview;
+  for (const [index, prompt] of [
+    "如何更换服务账号密钥",
+    "机器人可以给谁发消息",
+    "手机收不到通知",
+    "邀请邮件发不出去",
+  ].entries()) {
+    const first = lookup(prompt)[0];
+    assert.equal(first.href, navigation[index].href);
+    assert.equal(JSON.stringify(first).includes("aliases"), false);
+  }
+  const scoped = lookup("机器人密钥", navigation.slice(1));
+  assert.ok(scoped.every((item) => item.href !== navigation[0].href));
+});
+
+test("Admin resolves short acronyms and model tabs across a change of subject", () => {
+  const navigation = [
+    { href: "#/admin/identity", path: ["应用", "账号与登录策略"] },
+    { href: "#/admin/p/identity.sso", path: ["安全与权限", "单点登录"], aliases: "SSO OIDC" },
+    { href: "#/admin/p/models.ai", path: ["AI 与智能体", "AI 模型与策略"] },
+    {
+      href: "#/admin/p/models.ai/roles",
+      path: ["AI 与智能体", "AI 模型与策略", "模型角色"],
+      aliases: "默认模型 主模型 default model",
+    },
+    { href: "#/admin/p/automation.connectors", path: ["连接与集成", "MCP 服务与外部智能体"] },
+  ];
+  for (const [prompt, index] of [
+    ["员工用sso登录的入口在哪", 1],
+    ["切换秘书默认模型", 3],
+    ["MCP", 4],
+  ] as const) {
+    const { preview } = adminDirectory([], [], {
+      navigation,
+      surface: "#/admin/identity",
+      locale: "zh-CN",
+      prompt,
+      previous: ["账号与登录策略"],
+    });
+    assert.equal(preview[0].href, navigation[index].href);
+  }
 });
 
 test("Admin discovers a new setting from its registered description across pages without reading values", async (t) => {

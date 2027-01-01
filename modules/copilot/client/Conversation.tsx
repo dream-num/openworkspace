@@ -862,6 +862,78 @@ function RestoreQuestion({ text }: { text: string }) {
   );
 }
 
+// A plan can wrap the same approval as a single tool call. Use the request's
+// resolved audience, never a plan title or an account name supplied by the model.
+function usePushReview(id?: string) {
+  const [attempt, retry] = useState(0);
+  const [review, setReview] = useState<{
+    id: string;
+    status: "ready" | "failed" | "details";
+    audience?: string;
+    enabled?: boolean;
+    effect?: string;
+  }>();
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    void callCapability<WorkspaceRequest>(requestOperations.get.id, { id }).then(
+      (request) => {
+        if (!live) return;
+        if (
+          request.id !== id ||
+          request.workspace !== currentSession()?.principal?.workspace?.id ||
+          request.state !== "waiting"
+        ) {
+          setReview({ id, status: "failed" });
+          return;
+        }
+        const acts = request.plan?.acts ?? [request];
+        const edits = acts.filter((act) => act.capability !== capability("chat.pushaudience.inspect"));
+        const edit =
+          edits.length === 1 && edits[0].capability === capability("chat.pushaudience.adjust") ? edits[0] : undefined;
+        const enabled = edit?.input?.enabled;
+        // A combined plan must be reviewed in full. Never approve an undisclosed audience inline.
+        if (
+          acts.some((act) => act.capability === capability("chat.pushaudience.adjust")) &&
+          (!edit?.shown?.audience || typeof enabled !== "boolean")
+        ) {
+          setReview({ id, status: "details" });
+          return;
+        }
+        const effects = request.plan?.acts.map((item) => item.effect);
+        const effect = effects?.includes("external")
+          ? "external"
+          : effects?.includes("destructive")
+            ? "destructive"
+            : effects?.includes("write")
+              ? "write"
+              : undefined;
+        setReview({
+          id,
+          status: "ready",
+          audience: edit?.shown?.audience,
+          enabled: typeof enabled === "boolean" ? enabled : undefined,
+          effect,
+        });
+      },
+      () => {
+        if (live) setReview({ id, status: "failed" });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [id, attempt]);
+  if (!id || review?.id !== id) return;
+  return {
+    ...review,
+    retry: () => {
+      setReview(undefined);
+      retry((n) => n + 1);
+    },
+  };
+}
+
 function TurnView({
   turn,
   target,
@@ -881,6 +953,9 @@ function TurnView({
   const { run } = turn;
   const [ask] = turn.asks;
   const question = useInlineRequest(ask?.id);
+  const plan = ask?.capability === "ask_for_plan";
+  const reviewId = plan || ask?.capability === capability("chat.pushaudience.adjust") ? ask?.id : undefined;
+  const pushReview = usePushReview(reviewId);
   const input = ask?.input;
   const act = ask?.capability === DEVICE_ACT || ask?.capability === DEVICE_ASK ? computerAct(input) : undefined;
   const asking = act ? t(`copilot.device.act.${act.kind}`, { name: act.name }) : t("copilot.ask.title");
@@ -1302,8 +1377,21 @@ function TurnView({
             <ShieldCheck size={20} aria-hidden />
             {asking}
           </p>
-          {act ? (
+          {pushReview?.status === "failed" ? (
+            <p className="cp-ask-effect" role="alert">
+              {t("copilot.pending.loadFailed")}
+            </p>
+          ) : act ? (
             <ComputerAsk act={act} />
+          ) : pushReview?.audience && pushReview.enabled !== undefined ? (
+            <>
+              <p className="cp-ask-what">
+                {t(pushReview.enabled ? "copilot.ask.enablePush" : "copilot.ask.removePush")}
+              </p>
+              <p className="cp-ask-effect">
+                <UserText>{pushReview.audience}</UserText>
+              </p>
+            </>
           ) : (
             <>
               <p className="cp-ask-what">
@@ -1318,7 +1406,9 @@ function TurnView({
                   </>
                 )}
               </p>
-              <p className="cp-ask-effect">{t(askEffect(ask.capability, ask.effect))}</p>
+              {(!plan || pushReview?.effect) && (
+                <p className="cp-ask-effect">{t(askEffect(ask.capability, pushReview?.effect ?? ask.effect))}</p>
+              )}
             </>
           )}
           {turn.run.context?.providerId === SETUP_CONTEXT && ask.input !== undefined && (
@@ -1334,12 +1424,24 @@ function TurnView({
             <Button variant="outlined" {...decisions.click("deny", () => answer(turn, false))}>
               {t("copilot.ask.deny")}
             </Button>
+            {pushReview?.status === "failed" && (
+              <Button variant="text" onClick={pushReview.retry}>
+                {t("copilot.call.retry")}
+              </Button>
+            )}
             {act?.holds && (
               <Button variant="outlined" {...decisions.click("hold", () => answer(turn, true, true))}>
                 {t("copilot.device.act.hold")}
               </Button>
             )}
-            <Button variant="filled" {...decisions.click("allow", () => answer(turn, true))}>
+            <Button
+              variant="filled"
+              {...decisions.click(
+                "allow",
+                () => answer(turn, true),
+                Boolean(reviewId && pushReview?.status !== "ready"),
+              )}
+            >
               {t("copilot.ask.allow")}
             </Button>
           </div>

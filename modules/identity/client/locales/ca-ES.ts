@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Comptes de servei",
+  "identity.sa.overview": "Informació bàsica",
+  "identity.sa.access": "Permisos d’accés",
+  "identity.sa.delivery": "Enviament de missatges",
+  "identity.sa.manageCredentials": "Credencials",
+  "identity.sa.search": "Cerca per nom, responsable, finalitat o ID",
+  "identity.sa.push": "Permisos d’enviament",
   "identity.request.admin.open": "Revisa la consola",
   "identity.request.admin.verify": "Verifica i tanca",
   "identity.request.admin.verified": "Resultat verificat",
@@ -155,7 +162,6 @@ export default {
   "identity.sa.chooseResponsible": "Tria un membre",
   "identity.sa.clientId": "ID de client",
   "identity.sa.clientSecret": "Secret del client",
-  "identity.sa.close": "Tanca",
   "identity.sa.copied": "Copiat",
   "identity.sa.copy": "Copia",
   "identity.sa.copyOf": "Copia {what}",
@@ -202,7 +208,6 @@ export default {
   "identity.sa.reachNone": "Encara no té permisos i, per tant, no pot accedir a cap recurs.",
   "identity.sa.reachNote":
     "Un compte de servei no té accés a res fins que se li assigna directament un rol en un fitxer, una carpeta o un altre recurs.",
-  "identity.sa.reachOf": "Recursos accessibles per a {name}",
   "identity.sa.reachTitle": "Recursos accessibles per a {name}",
   "identity.sa.resource": "Recurs",
   "identity.sa.responsible": "Responsable",

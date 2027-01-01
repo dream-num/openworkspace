@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Účty služieb · Povolenia na odosielanie",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Vyberte, koho môže každý účet služby upozorniť. Odosielanie do skupín spravujú ich vlastníci.",
   "organization.trial.domain": "Otestovať externú doménu",
   "organization.trial.summary": "Dôveryhodní partneri {count} · Overené domény {own}",
   "organization.trial.hint":

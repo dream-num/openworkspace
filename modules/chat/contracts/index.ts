@@ -36,6 +36,7 @@ export * from "./forward.ts";
 export * from "./post.ts";
 export * from "./flow-message.ts";
 export * from "./forward-rules.ts";
+export * from "./push-audience.ts";
 
 /** A page of shared rooms, without message previews or membership lists. */
 export interface CommonConversations {

@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "服務帳戶 · 推送權限",
+  "organization.admin.privilege.chat.push.manage.description":
+    "分別設定每個服務帳戶可以通知的成員。群組訊息由各群組擁有者授權。",
   "organization.trial.domain": "測試外部網域",
   "organization.trial.summary": "受信任的夥伴 {count} · 已驗證的網域 {own}",
   "organization.trial.hint": "僅測試此網域規則。其他政策仍適用。不傳送邀請或訊息，不統計人數，保留現有權限。",

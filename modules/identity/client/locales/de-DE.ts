@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Dienstkonten",
+  "identity.sa.overview": "Übersicht",
+  "identity.sa.access": "Zugriffsrechte",
+  "identity.sa.delivery": "Nachrichtenversand",
+  "identity.sa.manageCredentials": "Anmeldedaten",
+  "identity.sa.search": "Nach Name, Verantwortlichem, Zweck oder ID suchen",
+  "identity.sa.push": "Sendeberechtigungen",
   "identity.request.admin.open": "In der Verwaltung prüfen",
   "identity.request.admin.verify": "Ergebnis prüfen und schließen",
   "identity.request.admin.verified": "Ergebnis bestätigt",
@@ -156,7 +163,6 @@ export default {
   "identity.sa.chooseResponsible": "Mitglied auswählen",
   "identity.sa.clientId": "Client-ID",
   "identity.sa.clientSecret": "Geheimer Clientschlüssel",
-  "identity.sa.close": "Schließen",
   "identity.sa.copied": "Kopiert",
   "identity.sa.copy": "Kopieren",
   "identity.sa.copyOf": "{what} kopieren",
@@ -203,7 +209,6 @@ export default {
   "identity.sa.reachNone": "Es wurden noch keine Rechte vergeben. Das Konto hat daher keinen Zugriff.",
   "identity.sa.reachNote":
     "Ein Dienstkonto hat erst Zugriff, wenn ihm direkt eine Rolle für eine Datei, einen Ordner oder eine andere Ressource zugewiesen wurde.",
-  "identity.sa.reachOf": "Zugriffsbereich von {name}",
   "identity.sa.reachTitle": "Zugriffsbereich von {name}",
   "identity.sa.resource": "Ressource",
   "identity.sa.responsible": "Verantwortliche Person",

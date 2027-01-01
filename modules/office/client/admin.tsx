@@ -18,9 +18,11 @@ export const officePages: AdminPage[] = [
   {
     id: "exchange.settings",
     section: "apps",
+    group: "documents",
+    topic: 1,
     name: "Univer Office settings",
     messages: "office",
-    order: 50,
+    order: 10,
     deployment: true,
     managedSettings: ["exchange.clusterLicense"],
     settingsInPage: true,
@@ -29,9 +31,11 @@ export const officePages: AdminPage[] = [
   {
     id: "office.document-management",
     section: "apps",
+    group: "documents",
+    topic: 1,
     name: "Template library",
     messages: "office",
-    order: 51,
+    order: 40,
     privileges: {
       organization: [ids.officeTemplatesManage, ids.officeLibraryManage],
       department: [ids.officeLibraryManage],
@@ -41,9 +45,11 @@ export const officePages: AdminPage[] = [
   {
     id: "office.document-branding",
     section: "apps",
+    group: "documents",
+    topic: 1,
     name: "Document branding",
     messages: "office",
-    order: 52,
+    order: 50,
     privileges: { organization: [ids.officeTemplatesManage] },
     Page: lazy(() => import("./AdminDocumentBranding")),
   },

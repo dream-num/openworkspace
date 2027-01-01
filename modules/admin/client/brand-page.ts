@@ -9,9 +9,10 @@ import { lazy } from "react";
 export const brandPage: AdminPage = {
   id: "console.brand",
   section: "account",
+  topic: 1,
   name: "Brand",
   messages: "admin",
-  order: 15,
+  order: 50,
   privileges: { organization: [ids.adminBrandManage] },
   Page: lazy(() => import("./brand")),
 };

@@ -11,9 +11,10 @@ import { lazy } from "react";
 export const interfacePage: AdminPage = {
   id: "console.interface",
   section: "account",
+  topic: 1,
   name: "Interface",
   messages: "admin",
-  order: 16,
+  order: 40,
   privileges: { organization: [ids.adminInterfaceManage] },
   Page: lazy(() => import("./interface")),
   setup: [{ step: platformSteps.interface, Step: lazy(() => import("./SetupInterface")) }],

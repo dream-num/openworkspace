@@ -264,6 +264,8 @@ export default {
   "copilot.app.agent.name": "Perfil do agente",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Perguntar ao Copilot",
+  "copilot.ask.enablePush": "Ativar notificações privadas",
+  "copilot.ask.removePush": "Remover regra de notificações privadas",
   "copilot.ask.allow": "Permitir",
   "copilot.ask.deny": "Não permitir",
   "copilot.ask.destructive": "Não é possível desfazer esta ação.",

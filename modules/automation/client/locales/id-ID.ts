@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Setelan alur",
   "flows.event.identity.desktop.connected": "Aplikasi desktop terhubung",
   "flows.event.identity.desktop.ended": "Laporan aplikasi desktop terkirim",
   "flows.paths.check": "Periksa aturan dan pemberi persetujuan tanpa mengirim permintaan.",

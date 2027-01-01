@@ -729,6 +729,15 @@ export function serviceAccounts(options: ServiceAccountsOptions) {
         }
       );
     },
+    async publishers(workspace) {
+      return (await repository.serviceAccountsIn(workspace)).map(({ id, name, responsible, state, scopes }) => ({
+        id,
+        name,
+        responsible,
+        active: state === "active",
+        writable: scopes.includes("write"),
+      }));
+    },
     async homeSpaces(workspace) {
       return (await repository.serviceAccountsIn(workspace)).flatMap((account) =>
         account.state === "active" && account.agentProfile?.homeSpace

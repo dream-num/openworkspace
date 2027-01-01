@@ -22,6 +22,12 @@
   "openWorkspace": {
     "admin": [
       {
+        "settingsFor": "identity",
+        "section": "apps",
+        "group": "services",
+        "order": 30
+      },
+      {
         "export": "identityPages",
         "many": true,
         "order": 15

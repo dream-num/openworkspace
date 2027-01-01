@@ -33,7 +33,7 @@ test("Backup and restore says the deployment was never restored, how to back it 
   page,
 }) => {
   await page.goto("/#/admin");
-  await openAdminPage(page, "Reporting", "Backup and restore");
+  await openAdminPage(page, "System operations", "Backup and restore");
   await expect(page.getByRole("heading", { name: "Backup and restore", exact: true, level: 1 })).toBeVisible();
   await expect(page.getByText("This deployment was never restored from a backup.")).toBeVisible();
   await expect(page.getByText("ows backup --to /backups/nightly --key-file /etc/workspace/backup.key")).toBeVisible();

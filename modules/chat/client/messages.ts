@@ -1,5 +1,34 @@
 // Chat's messages in English, their source (ICU MessageFormat).
 export default {
+  "chat.push.ask": "Ask the assistant",
+  "chat.push.askPrompt": "Check who this service account can notify and explain any restrictions. Do not make changes.",
+  "chat.push.responsible": "Answers for it",
+  "chat.push.personal": "Private notifications",
+  "chat.push.personalHelp":
+    "Choose who each service account can notify. Group owners manage posts to their own conversations.",
+  "chat.push.title": "Push permissions",
+  "chat.push.only": "Changes apply only to {name}.",
+  "chat.push.blocked": "Requires an active account with write access",
+  "chat.push.all": "Entire organization",
+  "chat.push.selected": "Departments and people",
+  "chat.push.scoped":
+    "Only rules you manage in your assigned departments are shown. Organization permissions still apply.",
+  "chat.push.dynamic": "Department access follows primary membership, including authorized subdepartments.",
+  "chat.push.except": "Exclude people",
+  "chat.push.preview": "Current audience · {count, number}",
+  "chat.push.rooms": "Authorized groups",
+  "chat.push.owner": "Only the group owner can change group access.",
+  "chat.push.accounts": "Service accounts",
+  "chat.push.off": "Off",
+  "chat.push.search": "Search by name, owner or ID",
+  "chat.push.saved": "Saved changes for {name}",
+  "chat.push.open": "Push permissions for {name}",
+  "chat.push.group": "Service account messages",
+  "chat.push.groupHelp":
+    "Allow these accounts to post text here without reading the conversation. Changes take effect immediately.",
+  "chat.push.loading": "Updating service account permissions",
+  "chat.push.empty": "No service accounts are available.",
+  "chat.push.recipient": "Find a member by name or email",
   "chat.tasks.addProject": "Add to project",
   "chat.secretary.pick": "My secretary · Everyone here sees the request",
   "chat.secretary.access":

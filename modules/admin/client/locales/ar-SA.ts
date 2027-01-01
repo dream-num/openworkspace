@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "الذكاء الاصطناعي والوكلاء",
+  "admin.section.operations": "عمليات النظام",
+  "admin.nav.delivery": "إرسال الرسائل",
   "admin.indexing.steps": "اختر المصدر وانتظر الفهرسة ثم قارن النتيجة بالأصل.",
   "admin.indexing.connect": "١ · ربط مصدر",
   "admin.indexing.recent": "مهام الفهرسة الأخيرة للمحتوى الذي يمكنك قراءته",

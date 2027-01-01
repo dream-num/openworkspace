@@ -55,7 +55,7 @@ When the hosting agent is listening, say “Hey Mochi” with the agent's name. 
 
 ### Searching from a conversation
 
-In Admin, a private conversation can locate settings on other pages using the visible menu and the administrator's permitted setting definitions. A follow-up can refer to the same setting. Checking its current state requires a fresh read. Permission to connect a program on a computer is separate from whether a person has connected one.
+In Admin, a private conversation can locate settings on other pages using the visible menu and the administrator's permitted setting definitions. Page and tab aliases cover acronyms such as SSO and MCP. A follow-up can refer to the same setting. Checking its current state requires a fresh read. For private service notifications the assistant checks the selected account and audience. An inline approval needs a server-resolved account, target and recipient counts. A combined plan with other edits requires review on the request page. Permission to connect a program on a computer is separate from whether a person has connected one.
 
 On the page and desktop, the end of a running turn shows the current action, thinking between calls or a reply arriving. Activity keeps individual attempts and diagnostics folded until opened. Approval questions and unresolved saves stay visible. A completed reply with a missed lookup no longer asks the person to check saved files.
 

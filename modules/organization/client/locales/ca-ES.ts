@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Comptes de servei · Permisos d’enviament",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Tria a qui pot notificar cada compte de servei. Els propietaris dels grups gestionen els enviaments a les seves converses.",
   "organization.trial.domain": "Provar un domini extern",
   "organization.trial.summary": "Socis de confiança {count} · Dominis verificats {own}",
   "organization.trial.hint":

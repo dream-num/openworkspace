@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "サービス アカウント · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "メンバーがスペースのエージェントの回答を誤りとして報告しました。スレッドで訂正してから、訂正済みとしてマークしてください。",
   "chat.agentDisputed.title": "エージェントの回答に異議がありました",

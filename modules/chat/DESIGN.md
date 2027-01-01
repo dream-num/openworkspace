@@ -270,6 +270,16 @@ The gear in the bar opens **Chat settings**, laid out as Google Chat's: the sect
 
 The screens to capture are in [docs/ui/references.md](../../docs/ui/references.md).
 
+## Service account push
+
+Chat keeps group and private grants independent in Authorization. An active owner of a group or space manages grants on `chat.pushconversation` keyed by the conversation ID. Organization administrators manage `chat.pushrecipient` grants keyed by employee ID. An editor grant on either resource permits only the matching delivery. The same IDs in conversation membership, inbox access and reviewed announcements confer no push rights. Transferring ownership transfers control of the existing grants.
+
+The administrator’s own assistant can inspect coverage without reading credentials or copying the member directory into the conversation. A single-rule adjustment requires verified human confirmation. It binds the account, exact rule, existing revision and the affected membership, checks them again in the grant transaction and verifies the resulting coverage. A delegated review measures only the rules in scope.
+
+Each `chat.pushscope` grant has one service account as its subject. The resource encodes an organization, a department, an individual bound to their primary department, or an exclusion. Exclusions take precedence. A delegated department grant covers ordinary members of the assigned unit or its authorized subtree. Delivery checks current primary membership. The administrator’s view uses the same restrictions for its preview. Department administrators receive only the local grants they can edit, with no conversation details or credentials. An organization edit preserves the limits of retained grants. `chat.pushaudience.set` checks the revision and updates the visible grants together inside Authorization’s write transaction.
+
+The capability pipeline checks the service credential, write scope, policy, idempotency and confirmations. Chat checks the live account, grant and internal audience again at delivery. A group post uses the provider’s service identity and normal projection, with the service account as author. A personal notification uses the notification port and the member’s Chat settings. Both share the account’s Chat rate limit. The delivery ID identifies the operation and reveals no read or notification preferences. Authorization, Chat and Notifications publish their existing change events.
+
 ## Apps, events and agent tasks
 
 An organization can opt into integrations after the first release. Build on the [capability pipeline](../../docs/architecture.md#7-capabilities-and-the-execution-pipeline) and [the event outbox and task queues](../../docs/decisions/0021-tasks-events-and-audit.md). Chat owns the thread and the message contract. Adapters translate events or dispatch work through those platform services (AUTH-13, AG-02, AG-08, EVT-01, EVT-02, EVT-05, EVT-06).

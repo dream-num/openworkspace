@@ -7,7 +7,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 //   "openWorkspace": { "client": [{ "export": "office", "many": true, "order": 20 }] }        // modules/office/client
 //
 // `export` names what the package (or its subpath `from`) exports: a ServerModule, an AppManifest or, under "admin",
-// an AdminPage (platform/client-core/src/admin.ts), or with `many` an array of them. `order` places it: the server starts and reports modules in that order, and the launcher shows
+// an AdminPage (platform/client-core/src/admin.ts). An admin entry with settingsFor instead of export only positions
+// a generated form. It adds no code or routes. Use `many` for an array of exports. `order` places it: the server starts and reports modules in that order, and the launcher shows
 // apps in it. Only the features this copy installs are listed (scripts/features.mjs); only the generated lists import their public entry points. The lists, apps/api/src/modules.ts and apps/web/src/apps/modules.ts, are written
 // after `pnpm install` and by `pnpm check`, and are not committed: they follow each copy's choice.
 //
@@ -120,10 +121,12 @@ export function registeredImport(file, target, dir, manifest) {
   return Object.entries(sides).some(
     ([side, rules]) =>
       rules.file === file &&
-      manifest.openWorkspace?.[side]?.some((item) =>
-        ["development", "production"].some(
-          (mode) => contributionSource(dir, manifest, item, side, mode) === cleanTarget,
-        ),
+      manifest.openWorkspace?.[side]?.some(
+        (item) =>
+          !item.settingsFor &&
+          ["development", "production"].some(
+            (mode) => contributionSource(dir, manifest, item, side, mode) === cleanTarget,
+          ),
       ),
   );
 }
@@ -133,6 +136,7 @@ export function moduleLists(root, selected, mode = buildMode()) {
   const problems = [];
   const entries = { server: [], client: [], admin: [] };
   const interfaces = [];
+  const settings = new Map();
   for (const dir of workspacePackages(root)) {
     const manifest = readManifest(root, dir);
     const described = manifest.openWorkspace;
@@ -178,6 +182,17 @@ export function moduleLists(root, selected, mode = buildMode()) {
         continue;
       }
       for (const item of described[side]) {
+        const feature = /^modules\/([^/]+)\//.exec(dir)?.[1] ?? item.feature;
+        if (side === "admin" && "settingsFor" in item) {
+          const { settingsFor, section, group, topic, order, label, aliases } = item;
+          if (item.export || !settingsFor || !section || !Number.isFinite(order)) {
+            problems.push(`${dir}: a generated Admin form needs settingsFor, section and order, without an export.`);
+          } else if (!feature || selected.has(feature)) {
+            if (settings.has(settingsFor)) problems.push(`Two Admin entries place the settings of ${settingsFor}.`);
+            settings.set(settingsFor, { settingsFor, section, group, topic, order, label, aliases });
+          }
+          continue;
+        }
         const source = contributionSource(dir, manifest, item, side, mode);
         if (!source) {
           problems.push(`${dir}: "openWorkspace" names ${item.from ?? "."}, which must export a file in its package.`);
@@ -193,7 +208,6 @@ export function moduleLists(root, selected, mode = buildMode()) {
           many: Boolean(item.many),
           order: item.order,
         };
-        const feature = /^modules\/([^/]+)\//.exec(dir)?.[1] ?? item.feature;
         if (!feature || selected.has(feature)) entries[side].push({ ...entry, feature, display: item.display });
       }
     }
@@ -224,11 +238,18 @@ export function moduleLists(root, selected, mode = buildMode()) {
       "// Written by scripts/modules.mjs from the `openWorkspace` field of each module's package.json and the features this",
       "// copy installs (`pnpm features`). Not committed: `pnpm install` and `pnpm check` write it again.",
       `import type { ${rules.type} } from "${rules.typeFrom}";`,
+      ...(side === "admin" ? ['import type { AdminSettingsPage } from "@open-workspace/client-core/admin";'] : []),
       ...imports,
       "",
       `/** ${rules.doc} */`,
       `export const ${rules.name}: ${rules.type}[] = [${list.map((entry) => (entry.many ? `...${entry.export}` : entry.export)).join(", ")}];`,
       "",
+      ...(side === "admin"
+        ? [
+            `export const installedAdminSettings: AdminSettingsPage[] = ${JSON.stringify([...settings.values()], null, 2)};`,
+            "",
+          ]
+        : []),
       ...(side === "server" ? serverLabels(root, selected, list) : []),
     ].join("\n");
     written.push({ file: rules.file, text });

@@ -1,5 +1,6 @@
 // Admin's messages in English, their source (ICU MessageFormat).
 export default {
+  "admin.nav.delivery": "Message delivery",
   "admin.indexing.steps": "Choose a source, wait for automatic indexing, then check a result against its original.",
   "admin.indexing.connect": "1 · Connect a source",
   "admin.indexing.recent": "Recent indexing jobs for content you can read",

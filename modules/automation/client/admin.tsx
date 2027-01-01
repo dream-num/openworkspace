@@ -20,6 +20,8 @@ export const flowsPages: AdminPage[] = [
   {
     id: "automation.flows",
     section: "apps",
+    group: "automation",
+    aliases: "组织的流程 自动化 工作流 流程卡住 workflow",
     name: "Flows of the organization",
     messages: "flows",
     order: 40,
@@ -29,6 +31,8 @@ export const flowsPages: AdminPage[] = [
   {
     id: "automation.connectors",
     section: "connections",
+    topic: 1,
+    aliases: "外部服务和智能体 MCP 服务连接 外部智能体 external agents",
     name: "Outside services and agents",
     messages: "flows",
     order: 20,
@@ -43,6 +47,7 @@ export const flowsPages: AdminPage[] = [
   {
     id: "automation.connections",
     section: "connections",
+    aliases: "流程的连接 HTTP 接口 API webhook",
     name: "Connections for flows",
     messages: "flows",
     order: 42,

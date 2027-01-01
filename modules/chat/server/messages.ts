@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Service account · {name}",
+  "chat.push.body": "{text}",
   "chat.poll.open": "**Poll**: {question}",
   "chat.poll.closed": "**Poll closed**: {question}",
   "chat.poll.option": "{option}: {count, plural, one {# vote} other {# votes}} ({share})",

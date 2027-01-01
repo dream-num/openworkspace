@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "IA i agents",
+  "admin.section.operations": "Operacions del sistema",
+  "admin.nav.delivery": "Enviament de missatges",
   "admin.indexing.steps": "Trieu la font, espereu la indexació i contrasteu el resultat amb l’original.",
   "admin.indexing.connect": "1 · Connectar font",
   "admin.indexing.recent": "Tasques d’indexació recents del contingut que pots llegir",

@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Configurações de fluxos",
   "flows.event.identity.desktop.connected": "App para computador conectado",
   "flows.event.identity.desktop.ended": "Relatório do app para computador enviado",
   "flows.paths.check": "Verificar as regras e os aprovadores sem enviar um pedido.",

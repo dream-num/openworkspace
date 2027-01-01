@@ -200,7 +200,7 @@ test("EAT-01: the customer's IT follows the guides from installing to a drill re
       ).toContainText("Member");
     }
     // The journal is written and whole (operations.md section 1, step 3).
-    await adminPage(hedy, origin, "Reporting", "Backup and restore");
+    await adminPage(hedy, origin, "System operations", "Backup and restore");
     await expect(hedy.getByRole("heading", { name: "Journal of revocations", level: 2 })).toBeVisible();
     await expect(hedy.getByText(places.journal).first()).toBeVisible();
 
@@ -409,7 +409,7 @@ test("EAT-01: the customer's IT follows the guides from installing to a drill re
     const hedyDrill = await browserOf(browser);
     pages.push(hedyDrill);
     await signIn(hedyDrill, drillOrigin, "Hedy Lamarr");
-    await adminPage(hedyDrill, drillOrigin, "Reporting", "Backup and restore");
+    await adminPage(hedyDrill, drillOrigin, "System operations", "Backup and restore");
     await expect(hedyDrill.getByText("Restored apart for a drill and held.", { exact: false })).toBeVisible();
     const facts = hedyDrill.getByRole("table", { name: "What the restore did" });
     await expect(facts).toContainText(drillOrigin);

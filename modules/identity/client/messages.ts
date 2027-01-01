@@ -1,5 +1,12 @@
 // The identity module's Admin page in English, its source (ICU MessageFormat).
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Service accounts",
+  "identity.sa.overview": "Overview",
+  "identity.sa.access": "Access",
+  "identity.sa.delivery": "Message delivery",
+  "identity.sa.manageCredentials": "Credentials",
+  "identity.sa.search": "Search by name, owner, purpose or ID",
+  "identity.sa.push": "Push permissions",
   "identity.request.admin.open": "Review in Admin",
   "identity.request.admin.verify": "Verify result and close",
   "identity.request.admin.verified": "Result verified",
@@ -155,7 +162,6 @@ export default {
   "identity.sa.chooseResponsible": "Choose a member",
   "identity.sa.clientId": "Client ID",
   "identity.sa.clientSecret": "Client secret",
-  "identity.sa.close": "Close",
   "identity.sa.copied": "Copied",
   "identity.sa.copy": "Copy",
   "identity.sa.copyOf": "Copy {what}",
@@ -181,7 +187,7 @@ export default {
     "The public key is registered. The program signs in with an assertion signed by its private key.",
   "identity.sa.lastCalled": "Last called",
   "identity.sa.lead":
-    "A service account is your organization's own caller, for a program that works for the organization and for no person. It takes no member's seat, cannot sign in to the page, and reaches only what it is given by name.",
+    "Choose an account to manage its access, message delivery and credentials. Changes apply only to that account.",
   "identity.sa.loading": "Loading…",
   "identity.sa.may": "May",
   "identity.sa.name": "Name",
@@ -199,10 +205,9 @@ export default {
   "identity.sa.purpose": "What it is for",
   "identity.sa.reachLead":
     "What this service account was given a role on by name. Give or take a role where the file or folder is shared.",
-  "identity.sa.reachNone": "It was given nothing yet, so it reaches nothing.",
+  "identity.sa.reachNone": "This account has no named resource roles.",
   "identity.sa.reachNote":
     "A service account reaches nothing until it is given a role on a file, a folder or another resource by name.",
-  "identity.sa.reachOf": "What {name} reaches",
   "identity.sa.reachTitle": "What {name} reaches",
   "identity.sa.resource": "Resource",
   "identity.sa.responsible": "Answers for it",

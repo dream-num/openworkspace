@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "AI 與智能體",
+  "admin.section.operations": "系統運維",
+  "admin.nav.delivery": "訊息推送",
   "admin.indexing.steps": "選取來源，等待自動建立索引，再對照原文確認結果。",
   "admin.indexing.connect": "1 · 連接來源",
   "admin.indexing.recent": "你有權閱讀的內容 · 最近的索引工作",

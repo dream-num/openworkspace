@@ -802,6 +802,8 @@ export default {
   "copilot.ask.invitation": "This invites the address shown to your organization.",
   "copilot.ask.write": "This changes the workspace.",
   "copilot.ask.external": "This sends information outside the workspace.",
+  "copilot.ask.enablePush": "Enable private notifications",
+  "copilot.ask.removePush": "Remove private notification rule",
   "copilot.ask.allow": "Allow",
   "copilot.ask.deny": "Don't allow",
   "copilot.ask.open": "Open the request",

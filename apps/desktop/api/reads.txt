@@ -110,6 +110,7 @@ chat.message.search
 chat.pin.list
 chat.policy.get
 chat.poll.get
+chat.push.list
 chat.receipt.list
 chat.recipient.search
 chat.section.list

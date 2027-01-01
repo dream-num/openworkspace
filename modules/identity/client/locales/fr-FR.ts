@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Comptes de service",
+  "identity.sa.overview": "Informations générales",
+  "identity.sa.access": "Droits d’accès",
+  "identity.sa.delivery": "Envoi de messages",
+  "identity.sa.manageCredentials": "Identifiants",
+  "identity.sa.search": "Rechercher par nom, responsable, usage ou ID",
+  "identity.sa.push": "Droits d’envoi",
   "identity.request.admin.open": "Ouvrir la console",
   "identity.request.admin.verify": "Vérifier le résultat et clôturer",
   "identity.request.admin.verified": "Résultat vérifié",
@@ -156,7 +163,6 @@ export default {
   "identity.sa.chooseResponsible": "Choisir un membre",
   "identity.sa.clientId": "ID client",
   "identity.sa.clientSecret": "Secret client",
-  "identity.sa.close": "Fermer",
   "identity.sa.copied": "Copié",
   "identity.sa.copy": "Copier",
   "identity.sa.copyOf": "Copier {what}",
@@ -203,7 +209,6 @@ export default {
   "identity.sa.reachNone": "Aucune autorisation n’a encore été accordée. Le compte n’a donc accès à rien.",
   "identity.sa.reachNote":
     "Un compte de service n’a accès à rien tant qu’un rôle ne lui a pas été attribué directement sur un fichier, un dossier ou une autre ressource.",
-  "identity.sa.reachOf": "Ressources accessibles à {name}",
   "identity.sa.reachTitle": "Ressources accessibles à {name}",
   "identity.sa.resource": "Ressource",
   "identity.sa.responsible": "Responsable",

@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "هوش مصنوعی و عامل‌ها",
+  "admin.section.operations": "عملیات سیستم",
+  "admin.nav.delivery": "ارسال پیام",
   "admin.indexing.steps": "منبع را برگزینید، منتظر نمایه‌سازی بمانید و نتیجه را با اصل مقایسه کنید.",
   "admin.indexing.connect": "۱ · اتصال منبع",
   "admin.indexing.recent": "کارهای اخیر نمایه‌سازی برای محتوای قابل خواندن شما",

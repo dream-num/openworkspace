@@ -17,6 +17,15 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
+    "admin": [
+      {
+        "settingsFor": "todos",
+        "section": "apps",
+        "group": "collaboration",
+        "topic": 1,
+        "order": 50
+      }
+    ],
     "server": [
       {
         "export": "todos",

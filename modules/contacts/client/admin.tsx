@@ -13,9 +13,11 @@ export const contactsAdminPages: AdminPage[] = [
   {
     id: "contacts.external",
     section: "apps",
+    group: "collaboration",
+    topic: 1,
     name: "Contacts",
     messages: "contacts",
-    order: 65,
+    order: 20,
     privileges: { organization: [ids.contactsExternalManage] },
     Page: lazy(() => import("./AdminContacts")),
   },

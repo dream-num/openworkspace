@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "تنظیمات گردش کار",
   "flows.event.identity.desktop.connected": "برنامهٔ دسکتاپ متصل شد",
   "flows.event.identity.desktop.ended": "گزارش برنامهٔ دسکتاپ ارسال شد",
   "flows.paths.check": "سیاست فعلی و تأییدکنندگان را بدون ارسال درخواست بررسی کنید.",

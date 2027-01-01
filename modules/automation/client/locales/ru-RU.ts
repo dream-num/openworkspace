@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Настройки процессов",
   "flows.event.identity.desktop.connected": "Подключено приложение для компьютера",
   "flows.event.identity.desktop.ended": "Отправлен отчёт приложения для компьютера",
   "flows.paths.check": "Проверить действующие правила и согласующих без отправки заявки.",

@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "KI und Agenten",
+  "admin.section.operations": "Systembetrieb",
+  "admin.nav.delivery": "Nachrichtenversand",
   "admin.indexing.steps": "Quelle wählen, Indexierung abwarten und Treffer mit dem Original vergleichen.",
   "admin.indexing.connect": "1 · Quelle verbinden",
   "admin.indexing.recent": "Letzte Indexierungen für lesbare Inhalte",

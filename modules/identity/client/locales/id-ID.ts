@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Akun layanan",
+  "identity.sa.overview": "Informasi dasar",
+  "identity.sa.access": "Hak akses",
+  "identity.sa.delivery": "Pengiriman pesan",
+  "identity.sa.manageCredentials": "Kredensial",
+  "identity.sa.search": "Cari nama, penanggung jawab, tujuan, atau ID",
+  "identity.sa.push": "Izin pengiriman",
   "identity.request.admin.open": "Tinjau di konsol",
   "identity.request.admin.verify": "Verifikasi dan tutup",
   "identity.request.admin.verified": "Hasil terverifikasi",
@@ -151,7 +158,6 @@ export default {
   "identity.sa.chooseResponsible": "Pilih anggota",
   "identity.sa.clientId": "ID klien",
   "identity.sa.clientSecret": "Rahasia klien",
-  "identity.sa.close": "Tutup",
   "identity.sa.copied": "Disalin",
   "identity.sa.copy": "Salin",
   "identity.sa.copyOf": "Salin {what}",
@@ -198,7 +204,6 @@ export default {
   "identity.sa.reachNone": "Belum ada izin yang diberikan, jadi akun tidak dapat mengakses apa pun.",
   "identity.sa.reachNote":
     "Akun layanan tidak dapat mengakses apa pun sampai diberi peran secara langsung pada file, folder, atau sumber daya lain.",
-  "identity.sa.reachOf": "Sumber daya yang dapat diakses {name}",
   "identity.sa.reachTitle": "Sumber daya yang dapat diakses {name}",
   "identity.sa.resource": "Sumber daya",
   "identity.sa.responsible": "Penanggung jawab",

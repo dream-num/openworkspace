@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "حسابات الخدمة · أذونات الإرسال",
+  "organization.admin.privilege.chat.push.manage.description":
+    "اختر من يمكن لكل حساب خدمة إشعاره. يدير مالكو المجموعات النشر في محادثاتهم.",
   "organization.trial.domain": "اختبار نطاق خارجي",
   "organization.trial.summary": "الشركاء الموثوقون {count} · النطاقات المؤكدة {own}",
   "organization.trial.hint":

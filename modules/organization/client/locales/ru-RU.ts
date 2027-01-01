@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Сервисные аккаунты · Права на отправку",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Выберите, кого может уведомлять каждый сервисный аккаунт. Отправкой сообщений в группы управляют их владельцы.",
   "organization.trial.domain": "Проверить внешний домен",
   "organization.trial.summary": "Доверенных партнёров {count} · Проверенных доменов {own}",
   "organization.trial.hint":

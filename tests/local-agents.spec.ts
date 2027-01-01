@@ -634,7 +634,7 @@ test("an organization without a model opens it in Admin, and a person's program 
   await removeModel(request);
   try {
     await page.goto("/#/admin");
-    const nav = await expandAdmin(page, "Apps", "AI & knowledge");
+    const nav = await expandAdmin(page, "AI & agents");
     await expect(nav.locator('a[href="#/admin/p/copilot.agents"]')).toHaveCount(0);
     await nav.locator('a[href="#/admin/copilot"]').click();
     await expect(page.getByText("Connect a model to enable Copilot for your organization.")).toBeVisible();

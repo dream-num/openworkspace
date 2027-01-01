@@ -33,6 +33,7 @@ import { ConversationCoverEditor } from "./ConversationCoverEditor";
 import { Avatar, External, personCardOf } from "./Message";
 import { chatExternalPolicy, chatSuggestions } from "./people";
 import type { ChatPickerEntry } from "./people";
+import { GroupPush } from "./ServicePush";
 import { SpaceAgentMember } from "./SpaceAgent";
 import "./chat.css";
 
@@ -757,6 +758,7 @@ export function MembersDialog({
           </li>
         ))}
       </ul>
+      {conversation.may.manageRoles.allowed && !conversation.encrypted && <GroupPush conversation={conversation.id} />}
       {successor && conversation.may.manageRoles.allowed && (
         <div>
           <p>

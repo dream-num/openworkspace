@@ -1,7 +1,7 @@
 import { installAdminPages } from "@open-workspace/client-core/admin";
 import { install } from "@open-workspace/client-core/apps";
 import { setStarterFiles } from "@open-workspace/client-core/storage";
-import { installedAdminPages } from "./admin";
+import { installedAdminPages, installedAdminSettings } from "./admin";
 import { installedApps } from "./modules";
 import { starterFiles } from "./samples";
 
@@ -11,5 +11,5 @@ import { starterFiles } from "./samples";
  * manifest holds. The pages modules add to the Admin console are listed the same way (admin.ts). Modules do not import each other; what two of them both need belongs in platform/client-core/src.
  */
 install(installedApps);
-installAdminPages(installedAdminPages);
+installAdminPages(installedAdminPages, installedAdminSettings);
 setStarterFiles(starterFiles);

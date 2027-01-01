@@ -111,7 +111,7 @@ const summarize = (request: APIRequestContext, text = "The team agreed to ship o
 
 async function openAiModels(page: Page) {
   await page.goto("/#/admin");
-  await openAdminPage(page, "Apps", "AI & knowledge", "AI models and policies");
+  await openAdminPage(page, "AI & agents", "AI models and policies");
   await expect(page.getByRole("heading", { name: "AI models and policies", level: 1 })).toBeVisible();
 }
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });

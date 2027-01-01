@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "AI とエージェント",
+  "admin.section.operations": "システム運用",
+  "admin.nav.delivery": "メッセージ配信",
   "admin.indexing.steps": "ソースを選び、索引の作成後に検索結果と原文を照合します。",
   "admin.indexing.connect": "1 · ソースを接続",
   "admin.indexing.recent": "閲覧できるコンテンツの最近のインデックス処理",

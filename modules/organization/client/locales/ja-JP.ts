@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "サービス アカウント · 送信権限",
+  "organization.admin.privilege.chat.push.manage.description":
+    "サービス アカウントごとに通知先を選びます。グループへの投稿は各オーナーが管理します。",
   "organization.trial.domain": "外部ドメインをテスト",
   "organization.trial.summary": "信頼先 {count} · 確認済みドメイン {own}",
   "organization.trial.hint":

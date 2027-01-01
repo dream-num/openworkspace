@@ -619,7 +619,7 @@ test("Knowledge indexing alone gives no access to private samples or backend ope
     await expect(entry).toHaveText("Content indexing");
     const card = operator.locator(".ad-cards li").filter({ has: operator.locator('a[href="#/admin/knowledge"]') });
     await expect(card).toHaveText("Content indexing");
-    await expandAdmin(operator, "Apps", "AI & knowledge");
+    await expandAdmin(operator, "AI & agents");
     await entry.press("Enter");
     await expect(operator).toHaveURL(/#\/admin\/knowledge/);
     const controls = operator.getByRole("region", { name: "Content indexing" });

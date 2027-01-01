@@ -262,6 +262,8 @@ export default {
   "copilot.app.agent.name": "Профиль агента",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Спросить Copilot",
+  "copilot.ask.enablePush": "Включить личные уведомления",
+  "copilot.ask.removePush": "Удалить правило личных уведомлений",
   "copilot.ask.allow": "Разрешить",
   "copilot.ask.deny": "Не разрешать",
   "copilot.ask.destructive": "Это действие нельзя отменить.",

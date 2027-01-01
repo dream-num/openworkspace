@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Dienstkonten · Sendeberechtigungen",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Empfänger für jedes Dienstkonto auswählen. Gruppeninhaber verwalten die Beiträge in ihrer Gruppe.",
   "organization.trial.domain": "Externe Domain testen",
   "organization.trial.summary": "Vertrauenspartner {count} · Bestätigte Domains {own}",
   "organization.trial.hint":

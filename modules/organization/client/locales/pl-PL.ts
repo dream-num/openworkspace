@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Konta usług · Uprawnienia do wysyłania",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Wybierz, kogo może powiadamiać każde konto usługi. Właściciele grup zarządzają wysyłaniem wiadomości do swoich rozmów.",
   "organization.trial.domain": "Sprawdź domenę zewnętrzną",
   "organization.trial.summary": "Zaufani partnerzy {count} · Potwierdzone domeny {own}",
   "organization.trial.hint": "Test tylko tej reguły. Pozostałe zasady i dostęp pozostają. Bez wysyłki i liczenia osób.",

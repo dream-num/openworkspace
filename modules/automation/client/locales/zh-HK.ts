@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "流程設定",
   "flows.event.identity.desktop.connected": "桌面應用程式已連接",
   "flows.event.identity.desktop.ended": "已傳送桌面應用程式報告",
   "flows.paths.check": "核對現行規定和審批人，不會提交申請。",

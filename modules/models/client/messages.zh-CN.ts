@@ -609,7 +609,7 @@ export default {
   "models.setup.backRoles": "返回上一步",
   "models.setup.features.followsRole": "跟随{role}（{model}）",
   "models.learning.selectConnection": "选择连接",
-  "models.admin.models.processes.name": "流程",
+  "models.admin.models.processes.name": "业务流程分析",
   "models.app.my-learning.name": "我的哪些工作用于学习",
   "models.tab.releases": "发布版本",
   "models.learning.overviewTitle": "学习闭环概览",

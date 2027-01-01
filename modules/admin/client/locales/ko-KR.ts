@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "AI 및 에이전트",
+  "admin.section.operations": "시스템 운영",
+  "admin.nav.delivery": "메시지 전송",
   "admin.indexing.steps": "출처를 선택하고 색인 후 결과와 원문을 비교하세요.",
   "admin.indexing.connect": "1 · 출처 연결",
   "admin.indexing.recent": "읽을 수 있는 콘텐츠의 최근 색인 작업",

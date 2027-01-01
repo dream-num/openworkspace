@@ -242,6 +242,8 @@ export default {
   "copilot.app.agent.name": "助理個人資料",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "詢問 Copilot",
+  "copilot.ask.enablePush": "開啟個人通知",
+  "copilot.ask.removePush": "移除個人通知規則",
   "copilot.ask.allow": "允許",
   "copilot.ask.deny": "不允許",
   "copilot.ask.destructive": "此操作無法復原。",

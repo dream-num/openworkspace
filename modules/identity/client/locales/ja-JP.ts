@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "サービス アカウント",
+  "identity.sa.overview": "基本情報",
+  "identity.sa.access": "アクセス権",
+  "identity.sa.delivery": "メッセージ配信",
+  "identity.sa.manageCredentials": "認証情報の管理",
+  "identity.sa.search": "名前、責任者、用途、ID で検索",
+  "identity.sa.push": "送信権限",
   "identity.request.admin.open": "管理画面で確認",
   "identity.request.admin.verify": "結果を確認して閉じる",
   "identity.request.admin.verified": "結果を確認済み",
@@ -149,7 +156,6 @@ export default {
   "identity.sa.chooseResponsible": "メンバーを選択",
   "identity.sa.clientId": "クライアント ID",
   "identity.sa.clientSecret": "クライアント シークレット",
-  "identity.sa.close": "閉じる",
   "identity.sa.copied": "コピーしました",
   "identity.sa.copy": "コピー",
   "identity.sa.copyOf": "{what} をコピー",
@@ -195,7 +201,6 @@ export default {
   "identity.sa.reachNone": "まだ権限がないため、どのリソースにもアクセスできません。",
   "identity.sa.reachNote":
     "サービス アカウントはファイル、フォルダなどのリソースに対して直接ロールを付与されるまで何にもアクセスできません。",
-  "identity.sa.reachOf": "{name} がアクセスできるリソース",
   "identity.sa.reachTitle": "{name} がアクセスできるリソース",
   "identity.sa.resource": "リソース",
   "identity.sa.responsible": "責任者",

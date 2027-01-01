@@ -126,6 +126,24 @@
 .ad-nav .ad-nav-group a {
   padding-inline-start: 76px;
 }
+.ad-nav a + a[data-divider],
+.ad-cards li[data-divider] {
+  margin-block-start: 12px;
+}
+.ad-nav a + a[data-divider]::after,
+.ad-cards li[data-divider]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline: 56px 12px;
+  border-block-start: 1px solid var(--ow-color-divider-subtle);
+}
+.ad-nav .ad-nav-group a + a[data-divider]::after {
+  inset-inline-start: 76px;
+}
+.ad-cards li[data-divider]::before {
+  inset-inline-start: 12px;
+}
 .ad-nav-section[open] {
   padding-bottom: 4px;
 }
