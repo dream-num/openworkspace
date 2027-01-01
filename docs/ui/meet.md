@@ -318,7 +318,7 @@ The transcript and citations use the workspace person chip for identified speake
 
 An editor can revise a point and download the draft as Markdown, including the summary and source times. **Edit in Docs** opens a private Drive copy. The same control opens that document on later visits and preserves edits. The document’s own **Share** action handles file permissions. The web reader keeps downloads under **More options**.
 
-The single **Share** control in the meeting heading stays in place across all three tabs. The organizer picks an employee and confirms a viewing scope. **Minutes, transcript and recording** is selected initially. **Minutes only** opens the text with no transcript passages, source links or player. A live transcript without a recording offers **Minutes and transcript**. Personal documents, chat and attachments keep their own permissions.
+The single **Share** control in the meeting heading stays in place across all three tabs. The organizer picks an employee and confirms a viewing scope. **Minutes, transcript and recording** is selected initially. **Minutes only** opens the text with no transcript passages, source links or player. A live transcript without a recording offers **Minutes and transcript**. Selecting a cited time opens the Transcript tab and highlights the passage. Personal documents, chat and attachments keep their own permissions.
 
 In the Simplified Chinese reader at 1440 × 900, **Share** was 92 × 40 px, 8 px after the title. Its top left stayed at (223, 80) across Minutes, Transcript and Chat and files. The 390 × 844 Calendar dialog displayed the full default viewing scope on one line.
 

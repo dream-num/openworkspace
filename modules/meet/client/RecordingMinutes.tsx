@@ -37,12 +37,19 @@ export function RecordingTime({
   segment,
   target,
   play,
+  openPassage,
+  live,
 }: {
   segment: TranscriptSegment;
+  openPassage?(id: string): void;
+  live?: boolean;
   target?: ReplayTarget;
   play(object: string, seconds: number): void;
 }) {
   const locale = useLocale();
+  const time = recordingTimeLabel(locale, segment.startMs / 1000);
+  if (openPassage) return <Button onClick={() => openPassage(segment.segmentId)}>{time}</Button>;
+  if (live) return <span>{time}</span>;
   return (
     <Button
       icon={Play}
@@ -51,7 +58,7 @@ export function RecordingTime({
         if (target) play(target.object, target.seconds);
       }}
     >
-      {recordingTimeLabel(locale, segment.startMs / 1000)}
+      {time}
     </Button>
   );
 }
@@ -83,18 +90,21 @@ export function RecordingMinutes({
   recording,
   clocks,
   play,
+  openPassage,
   target,
   children,
 }: {
   children?(panel?: ReactNode, hasSummary?: boolean): ReactNode;
   transcript: Transcript;
   recording?: RecordingView;
+  openPassage?(id: string): void;
   clocks: ReplayClocks;
   play(object: string, seconds: number): void;
   target?: { summary: string; item?: number; revision?: number; segment?: string };
 }) {
   const t = useT(),
     mounted = useRef(false);
+  const sources = t(openPassage ? "meet.transcript.title" : "meet.minutes.sourcePassages");
   const requested = recording?.you.role === "owner" && !transcript.edited && hasMeetingNotes(recording);
   const [available, setAvailable] = useState(!!target),
     [id, setId] = useState(target?.summary);
@@ -345,14 +355,19 @@ export function RecordingMinutes({
             )}
             {passages && passages.cited[index].length > 0 && (
               <div className="mr-citations">
-                <span>{t("meet.minutes.sourcePassages")}</span>
+                <span>{sources}</span>
                 {passages.cited[index].map((segment) => (
                   <span
                     key={segment.segmentId}
                     ref={target?.item === index && target.segment === segment.segmentId ? linkedSegment : undefined}
                     tabIndex={target?.item === index && target.segment === segment.segmentId ? -1 : undefined}
                   >
-                    <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />
+                    <RecordingTime
+                      segment={segment}
+                      target={passageTarget(clocks, segment)}
+                      play={play}
+                      openPassage={openPassage}
+                    />
                     {target?.item === index && (
                       <>
                         <RecordingSpeaker segment={segment} tracks={recording?.tracks ?? []} speakers={speakers} />{" "}
@@ -480,7 +495,13 @@ export function RecordingMinutes({
   const overviewSources = (
     <div className="mr-citations">
       {passages?.overview.map((segment) => (
-        <RecordingTime key={segment.segmentId} segment={segment} target={passageTarget(clocks, segment)} play={play} />
+        <RecordingTime
+          key={segment.segmentId}
+          segment={segment}
+          target={passageTarget(clocks, segment)}
+          play={play}
+          openPassage={openPassage}
+        />
       ))}
     </div>
   );
@@ -558,7 +579,7 @@ export function RecordingMinutes({
                   {passages.overview.length > 3 ? (
                     <details>
                       <summary>
-                        {t("meet.minutes.sourcePassages")} ({passages.overview.length})
+                        {sources} ({passages.overview.length})
                       </summary>
                       {overviewSources}
                     </details>
@@ -618,7 +639,12 @@ export function RecordingMinutes({
                 <ol>
                   {passages.uncited.map((segment) => (
                     <li key={segment.segmentId}>
-                      <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />{" "}
+                      <RecordingTime
+                        segment={segment}
+                        target={passageTarget(clocks, segment)}
+                        play={play}
+                        openPassage={openPassage}
+                      />{" "}
                       <RecordingSpeaker segment={segment} tracks={recording?.tracks ?? []} speakers={speakers} />
                       <p lang={segment.language}>{segment.text}</p>
                     </li>

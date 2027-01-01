@@ -14,6 +14,7 @@ import type { MeetingSummary, RecordingView, Transcript } from "@open-workspace/
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { SessionMessages } from "./Attendance";
+import type { MeetingView } from "./common";
 import { loadTranscriptSegmentAnchor, parseRecordingFileAnchorQuery } from "./knowledge-navigation";
 import type { ResolvedTranscriptSegment, TranscriptAnchorRouteTarget } from "./knowledge-navigation";
 import { MeetingShareTarget } from "./MeetingAccess";
@@ -119,17 +120,41 @@ export function MinutesSource({
   );
 }
 
-function MinutesPage({ children }: { children: ReactNode }) {
+function useMeetingTitle(origin?: { type: string; id: string }) {
+  const meeting = origin?.type === "meet.meeting" ? origin.id : undefined;
+  const [current, setCurrent] = useState<MeetingView>();
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!meeting) return;
+        let active = true;
+        void callCapability<{ meeting: MeetingView }>("meet.meeting.get", { meeting }).then(
+          (answer) => {
+            if (active) setCurrent(answer.meeting);
+          },
+          () => {},
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [meeting],
+  );
+  return current?.id === meeting ? current?.title : undefined;
+}
+
+function MinutesPage({ children, title }: { children: ReactNode; title?: string }) {
   const t = useT();
+  const name = title || t("meet.minutes.title");
   const [heading, setHeading] = useState<HTMLDivElement | null>(null);
   return (
-    <PageSurface mode="file" app={appById("meet")!} title={t("meet.minutes.title")} className="ph mr-file">
+    <PageSurface mode="file" app={appById("meet")!} title={name} className="ph mr-file">
       <main className="mr-file-body">
         <div className="mr-file-head">
           <a className="mr-file-back" href="#/meet" aria-label={t("meet.recordingFile.back")}>
             <ArrowLeft size={20} />
           </a>
-          <h1>{t("meet.minutes.title")}</h1>
+          <h1>{name}</h1>
           <div className="mr-file-share" ref={setHeading} />
         </div>
         <MeetingShareTarget.Provider value={heading}>{children}</MeetingShareTarget.Provider>
@@ -187,14 +212,31 @@ function LiveMinutes({
 }) {
   const t = useT();
   const clocks = new Map();
+  const title = useMeetingTitle(transcript.liveSource?.origin);
+  const [selected, setSelected] = useState("minutes");
+  const [passage, setPassage] = useState<string>();
   return (
-    <MinutesPage>
-      <RecordingMinutes transcript={transcript} target={{ summary, item, revision }} clocks={clocks} play={() => {}}>
+    <MinutesPage title={title}>
+      <RecordingMinutes
+        transcript={transcript}
+        target={{ summary, item, revision }}
+        clocks={clocks}
+        play={() => {}}
+        openPassage={(id) => {
+          setPassage(id);
+          setSelected("transcript");
+        }}
+      >
         {(panel) => (
           <Tabs
             aria-label={t("meet.recording.review")}
             className="mr-reader"
             keepMounted
+            value={selected}
+            onValueChange={(tab) => {
+              setPassage(undefined);
+              setSelected(tab);
+            }}
             items={[
               { value: "minutes", label: t("meet.minutes.title"), panel },
               {
@@ -203,6 +245,8 @@ function LiveMinutes({
                 panel: (
                   <section className="mr-transcript" aria-label={t("meet.transcript.title")}>
                     <TranscriptPassages
+                      key={passage}
+                      highlightedSegmentId={passage}
                       transcript={transcript}
                       clocks={clocks}
                       media={null}
@@ -407,6 +451,7 @@ function RecordingReader({
 
   const [shareTarget, setShareTarget] = useState<HTMLDivElement | null>(null);
   const activeTarget = target ?? queryTarget;
+  const meetingTitle = useMeetingTitle(!recording?.title && target ? recording?.origin : undefined);
   return (
     <PageSurface mode="file" app={appById("meet")!} title={file.name} className="ph mr-file">
       <main className="mr-file-body">
@@ -419,7 +464,7 @@ function RecordingReader({
           >
             <ArrowLeft size={20} />
           </a>
-          <h1>{recording?.title || file.name}</h1>
+          <h1>{recording?.title || meetingTitle || file.name}</h1>
           <div className="mr-file-share" ref={setShareTarget} />
         </div>
         {!found && <LoadingBar label={t("meet.recordingFile.loading")} />}
