@@ -1101,6 +1101,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(overviewHttp.transcripts.length, 1);
     assert.equal(overviewHttp.transcripts[0].driveFile?.file, readyTranscript.driveFile!.file);
 
+    // Neither the invitation nor sharing the transcript document grants access to the recording.
+    assert.equal((await app.capability("meet.media.recording.get", { recording: recordingId }, bob)).status, 404);
+    await ok("recording.recording.share", { recording: recordingId, user: "bob", role: "viewer" }, ada);
     const mediaRecMcp = await mcp("meet.media.recording.get", { recording: recordingId }, bob);
     assert.equal(mediaRecMcp.recording.id, recordingId);
     assert.equal(mediaRecMcp.recording.quality, "screen_hd");

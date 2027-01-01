@@ -10,6 +10,7 @@ import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { MeetingSummary, RecordingView, Transcript } from "@open-workspace/core/call-artifacts";
 import { useEffect, useMemo, useState } from "react";
+import { SessionMessages } from "./Attendance";
 import { loadTranscriptSegmentAnchor, parseRecordingFileAnchorQuery } from "./knowledge-navigation";
 import type { ResolvedTranscriptSegment, TranscriptAnchorRouteTarget } from "./knowledge-navigation";
 import { useRecordingResult } from "./recording-result";
@@ -310,8 +311,13 @@ function RecordingReader({
         )}
         {recording && (
           <>
-            <p className="mr-when">{displayDateTime(recording.timeline.startedAt, locale)}</p>
-            <p className={`mr-state mr-state-${recording.state}`}>{t(`meet.recording.state.${recording.state}`)}</p>
+            <div className="mr-review">
+              <p className="mr-when">{displayDateTime(recording.timeline.startedAt, locale)}</p>
+              {recording.state !== "ready" && (
+                <p className={`mr-state mr-state-${recording.state}`}>{t(`meet.recording.state.${recording.state}`)}</p>
+              )}
+              <SessionMessages call={recording.callId} />
+            </div>
             {recording.state === "partial" && <p className="mr-note">{t("meet.recording.partial")}</p>}
             <RecordingPlayback
               key={recording.id + ":" + recording.revision}

@@ -32,6 +32,7 @@ mod window;
 
 pub use joining::At;
 pub use over::ringing;
+pub(crate) use panels::messages_button;
 pub use room::{Ending, Room, Stand, Wish};
 pub use view::CallView;
 pub use window::{Floats, bring_back, open_apart, returns};

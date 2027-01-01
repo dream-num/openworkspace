@@ -182,6 +182,41 @@ test("following the host reuses a local tunnel, follows port changes and never f
   assert.throws(() => modelNetwork().validate("macos", "https://example.org", false));
 });
 
+test("Bailian keeps the recording clock through pauses without turning live captions into a recording", async (t) => {
+  const network = modelNetwork({});
+  t.after(() => network.close());
+  const address = "https://dashscope.aliyuncs.com/compatible-mode/v1";
+  const route = await network.transport(
+    { private: false, limits: { route: "direct", concurrency: 1, timeoutMs: 1000 } },
+    address,
+  );
+  assert.ok(route);
+  const words = [
+    { text: "预算", begin_time: 500, end_time: 790 },
+    { text: "五十万元", punctuation: "。", begin_time: 790, end_time: 1400 },
+    { text: "Friday", begin_time: 1520, end_time: 2000 },
+    { text: "release", begin_time: 2100, end_time: 2700 },
+    { text: "Agreed", begin_time: 9600, end_time: 9990 },
+  ];
+  const text = "预算五十万元。Friday release Agreed";
+  const send: typeof fetch = async () => Response.json({ output: { text, sentence: { words } } });
+  const engine = speechEngineFor({
+    address,
+    family: "openai-compatible",
+    preset: "qwen",
+    transport: { ...route, send },
+  });
+  const input = { model: "qwen-audio-3.1-asr-flash", signal: AbortSignal.timeout(3000), file: Buffer.from("OggS") };
+  assert.deepEqual(await engine.transcribe({ ...input, live: true }), { text });
+  assert.deepEqual((await engine.transcribe(input)).segments, [
+    { start: 0.5, end: 1.4, text: "预算五十万元。" },
+    { start: 1.52, end: 2.7, text: "Friday release" },
+    { start: 9.6, end: 9.99, text: "Agreed" },
+  ]);
+  words[0].begin_time = -1;
+  await assert.rejects(engine.transcribe(input), { kind: "invalid_output" });
+});
+
 test("Bailian discovers ASR and sends both microphone PCM and call Opus through the selected route", async (t) => {
   const network = modelNetwork({});
   t.after(() => network.close());

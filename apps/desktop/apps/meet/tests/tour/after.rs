@@ -123,13 +123,9 @@ fn reading(style: Style) {
     tour.wait("transcript-empty");
     tour.click("clear-search");
     // Files of the recording, and of what was said.
-    let file = place("microphone.ogg");
+    let file = place("meeting.ogg");
     tour.answer([file.clone()]);
     tour.click("download");
-    moment(&mut tour);
-    tour.shot("files");
-    let audio = tour.names().into_iter().find(|name| name.ends_with(".ogg"));
-    tour.click(&audio.expect("a file of sound"));
     assert_eq!(written(&mut tour, &file)[..4], *b"OggS");
     let file = place("subtitles.vtt");
     tour.answer([file.clone()]);

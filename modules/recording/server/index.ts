@@ -351,7 +351,7 @@ export const recording: ServerModule = {
           if (request.query.download === "1")
             reply.header(
               "Content-Disposition",
-              `attachment; filename="${stored.name.replace(/[^A-Za-z0-9._-]/g, "_")}"`,
+              `attachment; filename="${stored.playback && stored.mediaType === "audio/ogg" ? "meeting.ogg" : stored.name.replace(/[^A-Za-z0-9._-]/g, "_")}"`,
             );
           if (range)
             return reply

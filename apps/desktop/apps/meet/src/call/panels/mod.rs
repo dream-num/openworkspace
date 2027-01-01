@@ -21,7 +21,7 @@ mod rooms;
 mod used;
 
 pub use agenda::Agenda;
-pub use chat::Chat;
+pub use chat::{Chat, messages_button};
 pub use hosting::{Hosting, told};
 pub use people::admit;
 pub use recording::Recording;

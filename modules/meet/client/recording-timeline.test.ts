@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { RecordingObject, RecordingTrack, TranscriptSegment } from "@open-workspace/core/call-artifacts";
-import { currentPassages, meetingTime, microphoneNumbers, passageTarget, replayClocks } from "./recording-timeline.ts";
+import {
+  currentPassages,
+  hasReplayPicture,
+  meetingReplay,
+  meetingTime,
+  microphoneNumbers,
+  passageTarget,
+  replayClocks,
+  replayPeople,
+  voiceKey,
+} from "./recording-timeline.ts";
 
 const part = (index: number, startMs: number, endMs: number, object?: string): RecordingTrack["segments"][number] => ({
   index,
@@ -50,18 +60,74 @@ const passage = (sourceTrack: string, startMs: number, endMs: number, sourceSegm
   language: "en",
 });
 
+test("a legacy citation may cross a verified boundary on its own microphone but never a cut", () => {
+  const tracks = [
+    track("a", "microphone", [part(0, 0, 5000), part(1, 5000, 10000)]),
+    track("b", "microphone", [part(0, 0, 4900), part(1, 5100, 10200)]),
+  ];
+  const replay = meetingReplay({
+    tracks,
+    objects: tracks.map((mic) => object(mic.id, mic.object!, 10000)),
+    timeline: { startedAt: 0, durationMs: 10200, gaps: [] },
+  });
+  assert.deepEqual(passageTarget(replay.clocks, passage("a", 4750, 5250)), { object: "meeting", seconds: 4.75 });
+  assert.equal(passageTarget(replay.clocks, passage("b", 4750, 5250)), undefined);
+});
+
+test("retained cuts remain audible but cannot support citations even alongside another microphone", () => {
+  const mic = track(
+    "voice",
+    "microphone",
+    [{ ...part(0, 0, 5000, "cut.ogg"), state: "interrupted" }, part(1, 6000, 11000, "next.ogg")],
+    [{ startMs: 0, endMs: 6000 }],
+  );
+  const other = track("other", "microphone", [part(0, 0, 11000)]);
+  for (const joined of [false, true]) {
+    const objects = [
+      object("voice", "cut.ogg", 5000),
+      object("voice", "next.ogg", 5000),
+      object("other", "other.joined", 11000),
+    ];
+    if (joined) objects.push(object("voice", "voice.joined", 10000));
+    const replay = meetingReplay({
+      tracks: [mic, other],
+      objects,
+      timeline: { startedAt: 0, durationMs: 11000, gaps: [] },
+    });
+    assert.equal(replay.parts?.[0].name, joined ? "voice.joined" : "cut.ogg");
+    assert.deepEqual(replay.parts?.[0].spans[0], { startMs: 0, endMs: 5000, fileStart: 0 });
+    assert.equal(passageTarget(replay.clocks, passage("voice", 200, 500)), undefined);
+    assert.equal(passageTarget(replay.clocks, passage("voice", 6200, 6400))?.seconds, 6.2);
+    assert.deepEqual(currentPassages(replay.clocks.get("meeting"), 0.3, [passage("voice", 200, 500)]), []);
+  }
+});
+
+test("a truncated joined file cannot hide a short late utterance", () => {
+  const mic = track("voice", "microphone", [part(0, 1000, 1120, "first"), part(1, 2400000, 2400120, "last")]);
+  const replay = meetingReplay({
+    tracks: [mic],
+    objects: ["first", "last", "voice.joined"].map((name) => object("voice", name, 120)),
+    timeline: { startedAt: 0, durationMs: 2400120, gaps: [] },
+  });
+  assert.deepEqual(
+    replay.parts?.map((item) => item.name),
+    ["first", "last"],
+  );
+  assert.equal(passageTarget(replay.clocks, passage("voice", 2400010, 2400080, 1))?.seconds, 2400.01);
+});
+
 test("microphones keep their number across overlapping speech and a restarted track", () => {
   const first = passage("a", 1000, 3000);
   const second = passage("b", 1500, 4000);
   const restarted = passage("c", 5000, 6000);
   first.speaker.endpointId = restarted.speaker.endpointId = "room";
-  const numbers = microphoneNumbers([first, second, restarted]);
+  const another = passage("c", 6500, 7000);
+  another.speaker = { endpointId: "room", label: "other" };
+  const inputs = [first, second, restarted, another];
+  const numbers = microphoneNumbers(inputs);
   assert.deepEqual(
-    [...numbers],
-    [
-      ["room", 1],
-      ["b", 2],
-    ],
+    inputs.map((s) => numbers.get(voiceKey(s))),
+    [1, 2, 1, 3],
   );
 });
 
@@ -162,4 +228,65 @@ test("citations use the only remaining replay at meeting time, respecting gaps a
   }
   const clocks = replayClocks({ tracks: [mic], objects: [object("a", "a.joined", 2000)], timeline });
   assert.deepEqual(passageTarget(clocks, cue), { object: "a.joined", seconds: 0.6 });
+});
+
+test("a single meeting clock covers late arrivals and a cut, and does not play a joined microphone twice", () => {
+  const mic = track("a", "microphone", [part(0, 1000, 3000, "a.ogg")]);
+  const cam = track("b", "camera", [part(0, 2000, 4000), part(1, 4800, 6000)]);
+  const objects = [object("a", "a.joined", 2000), object("a", "a.ogg", 2000), object("b", "b.joined", 3200)];
+  const view = { tracks: [mic, cam], objects, timeline: { startedAt: 0, durationMs: 6100, gaps: [] } };
+  const replay = meetingReplay(view);
+  assert.deepEqual(
+    replay.parts?.map((part) => part.name),
+    ["a.joined", "b.joined"],
+  );
+  assert.equal(meetingTime(replay.clocks.get("meeting"), 4.6), undefined);
+  assert.deepEqual(passageTarget(replay.clocks, passage("a", 1600, 1950)), { object: "meeting", seconds: 1.6 });
+  const mix = { ...object("a", "meeting.webm", 6100), track: undefined, mediaType: "video/webm" };
+  const saved = meetingReplay({
+    ...view,
+    objects: [...objects, mix],
+    timeline: { ...view.timeline, gaps: [{ startMs: 6000, endMs: 6100 }] },
+  });
+  assert.equal(saved.file?.name, mix.name);
+  assert.equal(saved.clocks.size, 1);
+  assert.deepEqual(passageTarget(saved.clocks, passage("a", 5300, 6016)), { object: mix.name, seconds: 5.3 });
+  assert.equal(passageTarget(saved.clocks, passage("a", 6000, 6016)), undefined);
+});
+
+test("voice-only replay groups microphones and follows simultaneous passages, corrections and departures", () => {
+  const first = track("Ada", "microphone", [part(0, 170, 5000)]);
+  const other = track("Bob", "microphone", [part(0, 310, 8500)]);
+  const next = track("Grace", "microphone", [part(0, 6200, 8500)]);
+  const inputs = [first, other, next, { ...first, id: "phone" }, track("audio", "screen-audio", [part(0, 0, 9000)])];
+  const sentence = passage("phone", 2000, 4000);
+  const reply = passage("Bob", 3000, 5000);
+  const people = (ms: number) => replayPeople(inputs, ms, [sentence, reply]).map((p) => [p.name, p.active]);
+  assert.deepEqual(people(0), [
+    ["Ada", false],
+    ["Bob", false],
+  ]);
+  assert.deepEqual(people(3100), [
+    ["Ada", true],
+    ["Bob", true],
+  ]);
+  sentence.speaker.confirmedUserId = "Bob";
+  assert.deepEqual(people(2100), [
+    ["Ada", false],
+    ["Bob", true],
+  ]);
+  assert.deepEqual(people(6250), [
+    ["Bob", false],
+    ["Grace", false],
+  ]);
+});
+
+test("only known visual gaps in a mixed movie are available for portraits", () => {
+  const camera = track("camera", "camera", [part(0, 200, 1800), part(1, 5000, 6500)]);
+  const slide = track("share", "screen", [part(0, 1200, 4000)]);
+  assert.equal(hasReplayPicture([camera, slide], 250), true);
+  assert.equal(hasReplayPicture([camera, slide], 2300), true);
+  assert.equal(hasReplayPicture([camera, slide], 4000), false);
+  assert.equal(hasReplayPicture([camera, slide], 5000), true);
+  assert.equal(hasReplayPicture([track("old", "screen", [])], 4900), true);
 });

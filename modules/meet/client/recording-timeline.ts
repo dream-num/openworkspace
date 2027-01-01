@@ -13,10 +13,16 @@ interface Span {
 }
 export interface TrackClock {
   track?: RecordingTrack;
+  sources?: Map<string, Span[]>;
   part?: number;
   spans: Span[];
 }
 export type ReplayClocks = Map<string, TrackClock>;
+export interface ReplayMedia extends EventTarget {
+  readonly dataset: { object?: string };
+  readonly currentTime: number;
+  readonly paused: boolean;
+}
 export interface ReplayTarget {
   object: string;
   seconds: number;
@@ -26,14 +32,58 @@ export function hasMeetingNotes(recording: RecordingView) {
   return recording.marks.some((mark) => mark.kind === "notes" || mark.kind === "privateNotes");
 }
 
+// A shared microphone may carry several anonymous voices. Never display the model's raw label.
+export function voiceKey(segment: TranscriptSegment) {
+  return JSON.stringify([segment.speaker.endpointId ?? segment.sourceTrack, segment.speaker.label]);
+}
+
 /** Number inputs across the whole transcript so filtering passages never renumbers a microphone. */
 export function microphoneNumbers(segments: TranscriptSegment[]) {
   const numbers = new Map<string, number>();
   for (const segment of segments) {
-    const input = segment.speaker.endpointId ?? segment.sourceTrack;
+    const input = voiceKey(segment);
     if (!numbers.has(input)) numbers.set(input, numbers.size + 1);
   }
   return numbers;
+}
+
+/** A recording describes published media, not the room roster. Use only people
+ * represented in the recording, and combine their microphones across devices. */
+export function replayPeople(tracks: RecordingTrack[], ms: number, passages?: TranscriptSegment[]) {
+  const users = new Map<string, RecordingTrack["user"]>();
+  const active = new Set<string>();
+  const current = passages?.filter((p) => p.startMs <= ms && ms < p.endMs);
+  for (const track of tracks) {
+    if (track.source !== "microphone" || !track.user.name || track.state === "failed") continue;
+    const start = track.offsetMs ?? track.segments[0]?.startMs ?? 0;
+    const end = track.endMs ?? track.segments.at(-1)?.endMs;
+    // Reserve the opening seats while the initial microphones are being negotiated.
+    if ((start > ms && start > 800) || (end !== undefined && ms >= end)) continue;
+    users.set(track.user.id, track.user);
+    if (
+      current?.some((p) =>
+        p.speaker.confirmedUserId
+          ? p.speaker.confirmedUserId === track.user.id
+          : !p.speaker.label && p.sourceTrack === track.id,
+      )
+    )
+      active.add(track.user.id);
+  }
+  return [...users.values()].map(({ id, name }) => ({ id, name, active: active.has(id) }));
+}
+
+export function hasReplayPicture(tracks: RecordingTrack[], ms: number) {
+  // Only cover the empty part of a known video timeline. Leave old movies with
+  // missing timing metadata and uncertain cuts visible.
+  const video = tracks.filter((track) => track.kind === "video" && track.state !== "failed");
+  return (
+    !video.length ||
+    video.some(
+      (track) =>
+        !track.segments.length ||
+        track.segments.some((part) => part.state !== "invalid" && part.startMs <= ms && ms < part.endMs),
+    )
+  );
 }
 
 export function recordingTimeLabel(locale: string, seconds: number) {
@@ -42,14 +92,14 @@ export function recordingTimeLabel(locale: string, seconds: number) {
   return minutes + ":" + remainder;
 }
 
-function spansOf(track: RecordingTrack, object: RecordingObject): { part?: number; spans: Span[] } {
+function spansOf(track: RecordingTrack, object: RecordingObject, playable: boolean): { part?: number; spans: Span[] } {
   const parts = track.segments;
   const named = parts.filter((part) => part.object === object.name);
   if (named.length) {
     const [part] = named;
     if (
       named.length !== 1 ||
-      part.state !== "valid" ||
+      (part.state !== "valid" && !(playable && part.state === "interrupted")) ||
       !Number.isSafeInteger(part.startMs) ||
       !Number.isSafeInteger(part.endMs) ||
       part.startMs < 0 ||
@@ -76,7 +126,7 @@ function spansOf(track: RecordingTrack, object: RecordingObject): { part?: numbe
       return { spans: [] };
     // FFmpeg concatenates the playable parts. A cut with retained bytes consumes file time, but is not verified speech.
     if (part.state === "invalid") continue;
-    if (part.state === "valid" && offset < object.durationMs) {
+    if ((part.state === "valid" || playable) && offset < object.durationMs) {
       spans.push({
         startMs: part.startMs,
         endMs: Math.min(part.endMs, part.startMs + object.durationMs - offset),
@@ -92,7 +142,10 @@ function spansOf(track: RecordingTrack, object: RecordingObject): { part?: numbe
 }
 
 /** Only delivered objects have a clock. Keep media time in the original file separate from elapsed meeting time. */
-export function replayClocks(recording: Pick<RecordingView, "tracks" | "objects" | "timeline">): ReplayClocks {
+export function replayClocks(
+  recording: Pick<RecordingView, "tracks" | "objects" | "timeline">,
+  playable = false,
+): ReplayClocks {
   const clocks: ReplayClocks = new Map();
   for (const object of recording.objects) {
     const owners = recording.tracks.filter(
@@ -105,9 +158,11 @@ export function replayClocks(recording: Pick<RecordingView, "tracks" | "objects"
     if (!mix && owners.length !== 1) continue;
     const [track] = owners;
     // A meeting mix includes silence and empty tiles before late arrivals, so its clock begins at zero.
-    const clock = mix ? { spans: [{ startMs: 0, endMs: object.durationMs, fileStart: 0 }] } : spansOf(track, object);
+    const clock = mix
+      ? { spans: [{ startMs: 0, endMs: object.durationMs, fileStart: 0 }] }
+      : spansOf(track, object, playable);
     let spans = clock.spans;
-    for (const gap of [...recording.timeline.gaps, ...(track?.gaps ?? [])]) {
+    for (const gap of playable ? [] : [...recording.timeline.gaps, ...(track?.gaps ?? [])]) {
       if (gap.endMs <= gap.startMs) continue;
       spans = spans.flatMap((span) => {
         if (gap.endMs <= span.startMs || gap.startMs >= span.endMs) return [span];
@@ -131,9 +186,17 @@ export function meetingTime(clock: TrackClock | undefined, seconds: number) {
 
 function fileSeconds(clock: TrackClock | undefined, passage: TranscriptSegment) {
   if (!clock || passage.endMs <= passage.startMs) return;
+  if (clock.sources) {
+    const source = clock.sources.get(passage.sourceTrack);
+    if (!source?.some((span) => span.startMs <= passage.startMs && passage.endMs <= span.endMs)) return;
+  }
   const start = clock.spans.findIndex((span) => span.startMs <= passage.startMs && passage.startMs < span.endMs);
   if (start < 0) return;
   const first = clock.spans[start];
+  // Word timestamps can include the final padded audio packet. A sentence starting in
+  // the mix remains seekable if just its trailing padding crosses the final cut.
+  if (!clock.track && start === clock.spans.length - 1 && passage.endMs - first.endMs <= 120)
+    return (first.fileStart + passage.startMs - first.startMs) / 1000;
   let end = first.endMs;
   for (let i = start + 1; end < passage.endMs && i < clock.spans.length; i++) {
     const span = clock.spans[i];
@@ -197,8 +260,70 @@ export function currentPassages(clock: TrackClock | undefined, seconds: number, 
     (passage) =>
       passage.startMs <= time &&
       time < passage.endMs &&
+      (!clock.sources ||
+        clock.sources.get(passage.sourceTrack)?.some((span) => span.startMs <= time && time < span.endMs)) &&
       (clock.track?.source !== "microphone" ||
         (passage.sourceTrack === clock.track.id &&
           (clock.part === undefined || passage.sourceSegment === undefined || clock.part === passage.sourceSegment))),
   );
+}
+
+function meetingSpans(intervals: Span[]) {
+  const spans: Span[] = [];
+  for (const interval of intervals.sort((a, b) => a.startMs - b.startMs)) {
+    const last = spans.at(-1);
+    if (last && last.endMs >= interval.startMs) last.endMs = Math.max(last.endMs, interval.endMs);
+    else spans.push({ ...interval, fileStart: interval.startMs });
+  }
+  return spans;
+}
+
+/** A legacy recording may only have the original files. Keep one playhead for all of them.
+ * Never play a microphone twice when the recording also carries its individual parts. */
+export function meetingReplay(recording: Pick<RecordingView, "tracks" | "objects" | "timeline">) {
+  const clocks = replayClocks(recording);
+  const mix = recording.objects.find(
+    (file) =>
+      !file.track &&
+      isMeetingMix(file) &&
+      file.size > 0 &&
+      file.durationMs > 0 &&
+      Math.abs((recording.timeline.durationMs ?? file.durationMs) - file.durationMs) <= 120 &&
+      (file.mediaType.startsWith("video/") ||
+        !recording.objects.some((other) => other.track && other.mediaType.startsWith("video/"))),
+  );
+  if (mix || recording.objects.length === 1) {
+    const file = mix ?? recording.objects[0];
+    const clock = clocks.get(file.name);
+    return { file, clocks: new Map<string, TrackClock>(clock ? [[file.name, clock]] : []) };
+  }
+  // A cut may still have playable bytes. Only verified spans can support a citation.
+  const media = replayClocks(recording, true);
+  const parts = recording.tracks.flatMap((track) => {
+    const individual = track.segments.flatMap((segment) => {
+      const clock = segment.object && media.get(segment.object);
+      return segment.object && clock && clock.spans.length ? [{ name: segment.object, ...clock, track }] : [];
+    });
+    const joined = track.object && media.get(track.object);
+    if (!joined || joined.part !== undefined || !joined.spans.length) return individual;
+    // Packet padding can mask a missing short segment at the end of a joined file.
+    // Use the originals when they cover a later interval. Never play both copies.
+    const end = joined.spans.at(-1)!.endMs;
+    if (individual.some((part) => part.spans.some((span) => span.startMs >= end))) return individual;
+    return [{ name: track.object!, ...joined, track }];
+  });
+  const end = parts.reduce((max, part) => Math.max(max, part.spans.at(-1)?.endMs ?? 0), 0);
+  const durationMs = recording.timeline.durationMs || end;
+  const name = "meeting";
+  const sources = new Map<string, Span[]>();
+  for (const part of parts) {
+    const verified = clocks.get(part.name)?.spans ?? [];
+    const previous = sources.get(part.track.id) ?? [];
+    sources.set(part.track.id, previous.concat(verified));
+  }
+  // Recognition can cross a file boundary on one continuous microphone.
+  // Merge its verified intervals independently before building the room clock.
+  for (const [id, intervals] of sources) sources.set(id, meetingSpans(intervals));
+  const spans = meetingSpans([...sources.values()].flat());
+  return { parts, durationMs, name, clocks: new Map<string, TrackClock>([[name, { spans, sources }]]) };
 }

@@ -163,74 +163,59 @@ test("the recording and transcript follow each other through video, microphone a
     await page.goto(server.origin + "/#/file/" + id);
     const panel = page.getByRole("region", { name: "Transcript" });
     await expect(panel.getByText(date.text, { exact: true })).toBeVisible();
-    const select = page.getByRole("combobox", { name: "Recording track" }),
-      media = page.getByLabel("Play the recording");
+    await expect(page.getByRole("combobox", { name: "Recording track" })).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Listen to original microphone" })).toHaveCount(0);
+    const media = page.getByRole("button", { name: "Play the recording" });
+    const range = page.getByRole("slider", { name: /Meeting time/ });
     const row = (text: string) => panel.getByRole("listitem").filter({ hasText: text });
-    async function seek(seconds: number) {
-      await expect.poll(() => media.evaluate((el: HTMLMediaElement) => el.readyState)).toBeGreaterThan(0);
-      await media.evaluate((el: HTMLMediaElement, time) => {
-        el.pause();
-        el.currentTime = time;
-      }, seconds);
-      await expect.poll(() => media.evaluate((el: HTMLMediaElement) => !el.seeking && el.readyState >= 2)).toBe(true);
-      await expect
-        .poll(() => media.evaluate((el: HTMLMediaElement) => Math.round(el.currentTime * 1000)))
-        .toBe(Math.round(seconds * 1000));
+    async function seek(ms: number) {
+      await range.evaluate((el: HTMLInputElement, value) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, String(value));
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      }, ms);
+      await expect(range).toHaveValue(String(ms));
     }
-    await select.selectOption(screen.object);
-    await seek(4.55);
-    // The native media element dispatches the same seeking/timeupdate events as the playback controls.
+    await seek(12550);
     await expect(row(date.text)).toHaveAttribute("data-current", "true");
     await expect(row(reply.text)).toHaveAttribute("data-current", "true");
     await expect(panel.getByText("2 simultaneous passages")).toBeVisible();
-    await expect(page.getByText("Meeting time 0:12", { exact: true })).toBeVisible();
-    await page.screenshot({ path: info.outputPath("presentation-and-transcript.png") });
-
-    await seek(0);
-    await media.hover();
-    const playerBox = (await media.boundingBox())!;
-    // Click the actual Chromium scrubber at five seconds of this eight-second file.
-    await media.click({ position: { x: 16 + (playerBox.width - 32) * 0.625, y: playerBox.height - 22 } });
-    await expect(row(date.text)).toHaveAttribute("aria-current", "time");
-    await expect(media).toBeFocused();
+    await expect(page.locator(".mr-scenes video:visible")).toHaveCount(2);
+    await expect(page.locator(".mr-people")).toHaveCount(0);
     await row(date.text).getByRole("button", { name: date.text }).click();
-    await expect(select).toHaveValue(screen.object);
+    await expect(media).toHaveAttribute("aria-pressed", "true");
     await expect
       .poll(() =>
-        media.evaluate((el: HTMLMediaElement) => !el.paused && el.currentTime >= 4.19 && el.currentTime < 5.5),
+        page
+          .locator(".mr-scenes audio")
+          .evaluateAll((elements: HTMLMediaElement[]) => elements.filter((e) => !e.paused && e.readyState >= 2).length),
       )
-      .toBe(true);
-
-    await select.selectOption(camera.object);
-    await row(reply.text).getByRole("button", { name: reply.text }).click();
-    await expect(select).toHaveValue(camera.object);
-    await expect
-      .poll(() =>
-        media.evaluate((el: HTMLMediaElement) => !el.paused && el.currentTime >= 0.849 && el.currentTime < 1.5),
-      )
-      .toBe(true);
-    await row(reply.text).getByRole("button", { name: "Listen to original microphone" }).click();
-    await expect(select).toHaveValue(guest.object);
-    await seek(0.5);
-    await expect(row(reply.text)).toHaveAttribute("aria-current", "time");
-    await expect(row(date.text)).not.toHaveAttribute("data-current", "true");
-
-    await select.selectOption(screen.object);
-    await seek(2.9);
+      .toBe(2);
+    await page.screenshot({ path: info.outputPath("presentation-and-transcript.png") });
+    await media.click();
+    await seek(8000);
+    await expect(page.locator(".mr-scenes video:visible")).toHaveCount(0);
+    await expect(page.locator(".mr-person[data-active] .mr-person-name")).toHaveText(early.user.name);
+    await expect(row(gap.text)).toHaveAttribute("aria-current", "time");
+    await seek(10100);
     await expect(panel.getByText("No transcript passage at the playhead")).toBeVisible();
     await row(gap.text).getByRole("button", { name: gap.text }).click();
-    await expect(select).toHaveValue(early.object);
-    await expect.poll(() => media.evaluate((el: HTMLMediaElement) => el.currentTime)).toBeGreaterThanOrEqual(6.79);
-
+    await expect.poll(() => range.evaluate((el: HTMLInputElement) => el.valueAsNumber)).toBeLessThan(9000);
+    await expect
+      .poll(() =>
+        page
+          .locator(".mr-scenes audio")
+          .evaluateAll((elements: HTMLMediaElement[]) => elements.some((e) => !e.paused && e.currentTime >= 6.79)),
+      )
+      .toBe(true);
+    await media.click();
     const follow = panel.getByRole("checkbox", { name: "Follow playback" }),
       list = panel.getByRole("list");
     await list.hover();
     await page.mouse.wheel(0, 600);
     await expect(follow).not.toBeChecked();
-    await select.selectOption(mic.object!);
-    await seek(6.1);
+    await seek(18000);
     const top = await list.evaluate((el) => el.scrollTop);
-    await seek(1.6);
+    await seek(12900);
     await expect(row(date.text)).toHaveAttribute("aria-current", "time");
     expect(await list.evaluate((el) => el.scrollTop)).toBe(top);
     await follow.check();

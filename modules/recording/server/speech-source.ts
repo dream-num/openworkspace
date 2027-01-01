@@ -220,12 +220,12 @@ export function recordingSpeechSource(
         record.startedAt !== undefined && record.originTimeZone
           ? { startedAt: record.startedAt, timeZone: record.originTimeZone }
           : undefined;
-      // A late delivery can still find the organizer's transcript by revision. Temporary tracks are
-      // reserved for that one job, never for a new speaker analysis by a different reader.
+      // A late delivery can still find the organizer's transcript by revision. A partial replay
+      // retains the original audio for the organizer to recover an incomplete transcript.
       if (
         record.objects.some((item) => item.playback && !item.track) &&
         (record.objects.length === 1 ||
-          !expectsSpeech(record) ||
+          (record.state !== "partial" && !expectsSpeech(record)) ||
           context.actor.id !== (record.drive?.owner ?? record.startedBy.id))
       )
         return { recording: id, call: record.call, revision: record.revision, microphones: [] };

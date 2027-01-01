@@ -175,9 +175,15 @@ test("a partial recording can transcribe its intact microphone without moving wo
     state: "partial",
     revision: 6,
     tracks: [damaged, f.track],
-    objects: [...f.record.objects, { ...f.record.objects[0], name: "damaged.ogg", track: damaged.id }],
+    objects: [
+      { ...f.record.objects[0], name: "meeting.ogg", key: "private/mix", track: undefined, playback: true },
+      ...f.record.objects,
+      { ...f.record.objects[0], name: "damaged.ogg", track: damaged.id },
+    ],
   };
   assert.ok(await f.repository.put(partial, 5));
+  const editor = { ...context, actor: { ...context.actor, id: "another-editor" } };
+  assert.deepEqual((await f.source.describe(editor, "rec")).microphones, []);
   const found = await f.source.describe(context, "rec");
   assert.deepEqual(
     found.microphones.map((mic) => [mic.track, mic.offsetMs]),

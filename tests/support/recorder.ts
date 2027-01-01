@@ -38,6 +38,8 @@ const sign = (text: string) => createHmac("sha256", secret).update(text).digest(
 
 type Fault =
   | "composition"
+  | "partial-composition"
+  | "missing-camera"
   | "audio-mix"
   | "retained-windows"
   | "segmented-gap"
@@ -138,8 +140,10 @@ function finish(session: Session) {
   return {
     recordingId: session.recordingId,
     stoppedMs: stopped,
-    ...(fault === "audio-mix" && { composition: object("meeting.ogg", "audio", stopped) }),
-    ...(fault === "composition" && {
+    ...((fault === "audio-mix" || fault === "missing-camera") && {
+      composition: object("meeting.ogg", "audio", stopped),
+    }),
+    ...((fault === "composition" || fault === "partial-composition") && {
       composition: {
         ...object("meeting." + session.outputFormat, "video", stopped),
         mediaType: "video/" + session.outputFormat,
@@ -210,7 +214,7 @@ function finish(session: Session) {
             output: object(track.trackId + ".ogg", track.kind, 2 * ms),
           };
         }
-        if (fault === "no-media")
+        if (fault === "no-media" || (fault === "missing-camera" && track.kind === "video"))
           return {
             trackId: track.trackId,
             kind: track.kind,
@@ -219,7 +223,7 @@ function finish(session: Session) {
             segments: [{ index: 0, startMs: start, endMs: end, state: "invalid", reason: "Nothing in it plays." }],
           };
         const segments =
-          fault === "lose-segment"
+          fault === "lose-segment" || (fault === "partial-composition" && track.kind === "video")
             ? [
                 {
                   index: 0,

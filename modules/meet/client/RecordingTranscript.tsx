@@ -14,7 +14,7 @@ import type { TaskView } from "@open-workspace/core/task";
 import { useEffect, useRef, useState } from "react";
 import { useRecordingResult } from "./recording-result";
 import { hasMeetingNotes } from "./recording-timeline";
-import type { ReplayClocks } from "./recording-timeline";
+import type { ReplayClocks, ReplayMedia } from "./recording-timeline";
 import { RecordingMinutes } from "./RecordingMinutes";
 import { TranscriptPassages } from "./TranscriptPassages";
 
@@ -75,11 +75,13 @@ export function RecordingTranscript({
   media,
   play,
   compact,
+  onPassages,
 }: {
   recording: RecordingView;
   clocks: ReplayClocks;
-  media: HTMLMediaElement | null;
+  media: ReplayMedia | null;
   compact?: boolean;
+  onPassages(passages: Transcript["segments"] | undefined): void;
   play(object: string, seconds: number): void;
 }) {
   const t = useT();
@@ -91,9 +93,16 @@ export function RecordingTranscript({
     owner &&
     hasMicrophone &&
     (recording.transcription === "follows" || notes) &&
-    recording.transcription !== "queue_full";
+    recording.transcription !== "queue_full" &&
+    recording.transcription !== "not_for_partial";
+  // Partial captures retain their original microphone files even when only the mix is public.
   const replayOnly = !recording.tracks.some(
-    (track) => track.source === "microphone" && (track.object || track.segments.some((part) => part.object)),
+    (track) =>
+      track.source === "microphone" &&
+      (track.object ||
+        track.segments.some(
+          (part) => part.object || (owner && recording.state === "partial" && part.state === "valid"),
+        )),
   );
   const [installed, setInstalled] = useState(false),
     [loaded, setLoaded] = useState(false);
@@ -104,6 +113,10 @@ export function RecordingTranscript({
     problem: readProblem,
     refresh,
   } = useRecordingResult<Transcript>("transcription.transcript.get", "transcript", id, revision);
+  useEffect(() => {
+    onPassages(result?.segments);
+    return () => onPassages(undefined);
+  }, [result?.segments, onPassages]);
   const [problem, setProblem] = useState<string>(),
     [operation, setOperation] = useState<string>();
   const pending = !!operation;
@@ -307,7 +320,7 @@ export function RecordingTranscript({
                 transcript={result}
                 clocks={clocks}
                 media={media}
-                singleReplay={notes && recording.objects.length === 1}
+                tracks={recording.tracks}
                 play={play}
                 refresh={refresh}
               />

@@ -52,7 +52,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { FormEvent } from "react";
-import { AttendanceReports } from "./Attendance";
+import { AttendanceReports, SessionMessages } from "./Attendance";
 import { CALL_SLOT, keptCall, roomKey } from "./call/kept";
 import { refreshPhone, takeContactNumber, usePhone } from "./call/phone";
 import { CALL_ORIGIN, CALLS_SERVICE, MEET_EVENTS } from "./common";
@@ -653,6 +653,7 @@ function Meetings({
                   {t(meeting.you === "host" ? "meet.home.manageSchedule" : "meet.home.viewInvitation")}
                 </a>
               )}
+              <SessionMessages meeting={meeting.id} />
               {meeting.you === "host" && <AttendanceReports meeting={meeting.id} />}
               <button
                 type="button"
@@ -1049,6 +1050,7 @@ function Calls({ off }: { off: boolean }) {
                           )}
                         </small>
                       </span>
+                      {call.state === "ended" && <SessionMessages call={call.id} />}
                       {!phone.call && call.state !== "ended" && call.state !== "failed" && (
                         <button
                           type="button"
