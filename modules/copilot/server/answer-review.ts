@@ -172,7 +172,11 @@ export function reviewAnswer(work: Conversation, answer: string, t: Translate, r
     }
     const { amount, limit, reserve, minimum } = capacity;
     const calculation = "\u2308" + amount + " \u00f7 " + limit + "\u2309 + " + reserve + " = " + minimum;
-    return choices(t("copilot.review.capacity", capacity), revise(calculation), t("copilot.review.showInputs"));
+    return choices(
+      t("copilot.review.capacity", { amount, limit, reserve, minimum }),
+      revise(calculation),
+      t("copilot.review.showInputs"),
+    );
   }
   if (equation) {
     const { left, op, right, value, start, length } = equation;

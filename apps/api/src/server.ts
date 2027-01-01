@@ -38,6 +38,7 @@ import { DESKTOP_PROTOCOL, desktopRoutes } from "@open-workspace/core/desktop";
 import type { DesktopInfo } from "@open-workspace/core/desktop";
 import { developerCapabilities } from "@open-workspace/core/developer";
 import { errorForChannel, isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import { knowledgeOcrSettings } from "@open-workspace/core/knowledge";
 import { LIVE_PROTOCOL } from "@open-workspace/core/live";
 import { operationsEvents } from "@open-workspace/core/operations";
 import { administers, consumesSeat } from "@open-workspace/core/organization";
@@ -426,7 +427,11 @@ export async function compose(
   }
   // The workspace's data. A module that stores something is handed the database's answer to its repository
   // interface, so the module itself holds no SQL and another database is another set of answers.
+  let firstInstallation = false;
   const database = await openWorkspaceDatabase(config.database as DatabaseKind, {
+    onCreate() {
+      firstInstallation = true;
+    },
     directory: config.data,
     url: config.databaseUrl,
     replicaUrl: config.databaseReplicaUrl,
@@ -546,6 +551,11 @@ export async function compose(
   try {
     configuration = createConfiguration({
       definitions,
+      // Installing a local service later must leave existing organizations alone, including untouched ones.
+      initialOrganizationSettings:
+        config.localOcr && loaded.some((module) => module.manifest.id === "knowledge")
+          ? [{ key: knowledgeOcrSettings.mode, value: "local" }]
+          : [],
       deployment: loadDeployment(definitions, config.variables, config.deploymentFile),
       repository: database.config,
       secrets,
@@ -572,6 +582,7 @@ export async function compose(
           : lookup();
       },
     });
+    if (firstInstallation) await configuration.initializeOrganization(DEFAULT_WORKSPACE);
   } catch (error) {
     await closeData();
     throw new SettingError(error instanceof DeploymentError || error instanceof Error ? error.message : String(error));

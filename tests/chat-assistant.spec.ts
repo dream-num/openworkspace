@@ -513,7 +513,7 @@ test("CHAT-134, COP-03: a Chat card opens separately and immediately summarizes 
       ).status(),
     ).toBe(200);
     const md = await upload("Notes.MD", "application/octet-stream", Buffer.from("# Markdown plan 615"));
-    await call("admin.setting.change", { key: "knowledge.ocrMode", value: "local", expectedVersion: 0 });
+    expect(await call("knowledge.ocr.test")).toEqual({ state: "ready" });
     const mixed = await upload("Mixed.pdf", "application/pdf", Buffer.from(knowledgePdf()));
     const archive = await upload(
       "Report.zip",
