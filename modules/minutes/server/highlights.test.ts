@@ -15,16 +15,21 @@ test("a brief corrected outcome survives long remarks, with distinct aliases eve
   const input = Array.from({ length: 18 }, (_, i) => passage(i, ("Report " + i).padEnd(1120, "x")));
   input[0].text = "Correction accepted.";
   let requests = 0;
+  const commitments: string[] = [];
   const result = await highlights(input, async (lines) => {
     const group = JSON.parse(lines);
     assert.equal(group[0][0], 1);
     requests++;
     if (requests === 3) return { outcomes: [1], commitments: [], open: [], context: [] };
+    commitments.push(group[3][2]);
     return { outcomes: [1, 2, 3], commitments: [4], open: [5], context: requests === 1 ? [1] : [] };
   });
   assert.equal(requests, 3);
   assert.equal(result.passages[0].text, input[0].text);
-  assert.equal(result.passages.length, 1);
+  assert.deepEqual(
+    result.passages.slice(1).map((p) => p.text),
+    commitments,
+  );
   assert.equal(result.originals?.get("18"), "voice:17");
   assert.ok(result.work?.some((s) => s.text === input[3].text));
   await assert.rejects(
@@ -109,4 +114,24 @@ test("a second correction can change a commitment without repeating the owner", 
     input.slice(0, 3).map((p) => p.text),
   );
   assert.ok(result.passages.some((p) => p.text === input[2].text));
+});
+
+test("the narrative can see a later commitment that resolves a previously unknown date", async () => {
+  const input = [
+    passage(0, "We agreed to meet but the date for the report is open."),
+    passage(1, "Ada will send the report on Friday."),
+    ...Array.from({ length: 20 }, (_, i) => passage(i + 2, ("Other " + i).padEnd(1120, "x"))),
+  ];
+  let first = true;
+  const result = await highlights(input, async (lines) => {
+    if (first) {
+      first = false;
+      return { outcomes: [1], commitments: [2], open: [1], context: [] };
+    }
+    return { outcomes: JSON.parse(lines).length === 2 ? [1] : [], commitments: [], open: [], context: [] };
+  });
+  assert.deepEqual(
+    result.passages.map((p) => p.text),
+    input.slice(0, 2).map((p) => p.text),
+  );
 });

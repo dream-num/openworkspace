@@ -18,6 +18,7 @@ import type { QuotedName } from "./action-todos.ts";
 import { meetingDay, suggestedDeadline } from "./deadline.ts";
 import type { Selection } from "./highlights.ts";
 import {
+  assignmentReviewInstructions,
   reviewClaims,
   reviewInstructions,
   reviewOutput,
@@ -558,7 +559,7 @@ export function meetingMinutes(
                   temperature: 0,
                   output: reviewOutput,
                   messages: [
-                    { role: "system", content: reviewInstructions },
+                    { role: "system", content: pass === "actions" ? assignmentReviewInstructions : reviewInstructions },
                     { role: "user", content: input },
                   ],
                 },
@@ -570,15 +571,15 @@ export function meetingMinutes(
             },
             evidence,
           );
-          // A rejected decision must not survive in an introduction built from the same passage.
-          // The reader can still build a short recap from the surviving points.
+          // The overview is audited independently. Never retain one supported solely
+          // by rejected decisions. A shared quote can also contain unrelated valid facts.
           const rejected = new Set(
             claims
               .filter((item) => item.kind === "decision" && !accepted.includes(item))
               .flatMap((item) => item.segments),
           );
           proposals = proposals.filter((point) => {
-            if (point.kind === "overview" && point.segments.some((id) => rejected.has(id))) return false;
+            if (point.kind === "overview" && point.segments.every((id) => rejected.has(id))) return false;
             return !claims.includes(point) || accepted.includes(point);
           });
         }

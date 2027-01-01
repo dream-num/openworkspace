@@ -16,8 +16,10 @@ export function overviewFromPoints(items: SummaryItem[]): Overview | undefined {
   if (!evidence.length) return;
   const text = unique
     .map((point) => {
-      const split = point.kind === "action" ? -1 : point.text.indexOf("\n\n");
-      return (split > 0 ? point.text.slice(split + 2) : point.text).trim();
+      const split = point.text.indexOf("\n\n");
+      if (split <= 0) return point.text.trim();
+      if (point.kind === "action") return point.text.slice(0, split).trim();
+      return point.text.slice(split + 2).trim();
     })
     .join(" ");
   return { text, evidence: [...new Map(evidence.map((cite) => [cite.segmentId, cite])).values()] };

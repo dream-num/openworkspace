@@ -481,6 +481,13 @@ export function RecordingMinutes({
       </ol>
     );
   }
+  const overviewSources = (
+    <div className="mr-citations">
+      {passages?.overview.map((segment) => (
+        <RecordingTime key={segment.segmentId} segment={segment} target={passageTarget(clocks, segment)} play={play} />
+      ))}
+    </div>
+  );
   const panel = (
     <section aria-label={t("meet.minutes.title")} className="mr-transcript mr-minutes">
       <h2>{t("meet.minutes.title")}</h2>
@@ -535,16 +542,16 @@ export function RecordingMinutes({
                 <section className="mr-overview">
                   <h3>{t("meet.minutes.overview")}</h3>
                   <p>{minutes.overview.text}</p>
-                  <div className="mr-citations">
-                    {passages.overview.map((segment) => (
-                      <RecordingTime
-                        key={segment.segmentId}
-                        segment={segment}
-                        target={passageTarget(clocks, segment)}
-                        play={play}
-                      />
-                    ))}
-                  </div>
+                  {passages.overview.length > 3 ? (
+                    <details>
+                      <summary>
+                        {t("meet.minutes.sourcePassages")} ({passages.overview.length})
+                      </summary>
+                      {overviewSources}
+                    </details>
+                  ) : (
+                    overviewSources
+                  )}
                 </section>
               )}
               {narrative && list(subjects)}
