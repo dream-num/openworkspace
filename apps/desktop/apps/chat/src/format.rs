@@ -99,12 +99,18 @@ impl Composer {
             move |window, cx| {
                 let height = rows.read(cx).value().trim().parse().unwrap_or(0);
                 let width = columns.read(cx).value().trim().parse().unwrap_or(0);
-                let inserted =
-                    view.update(cx, |this, cx| this.put_table(height, width, window, cx));
-                if !inserted {
-                    ows_ui::parts::toast(cx.text("chat.tableSizeError"), window, cx);
-                }
-                inserted
+                view.update(cx, |this, cx| {
+                    if !this.put_table(height, width, window, cx) {
+                        ows_ui::parts::toast(cx.text("chat.tableSizeError"), window, cx);
+                        return false;
+                    }
+                    // Ask restores its opener after the callback returns. Give the
+                    // cell the final focus of this event, before the next keystroke.
+                    cx.defer_in(window, |this, window, cx| {
+                        this.field.update(cx, |field, cx| field.focus(window, cx));
+                    });
+                    true
+                })
             },
             window,
             cx,

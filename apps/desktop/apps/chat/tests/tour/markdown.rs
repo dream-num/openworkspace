@@ -130,6 +130,35 @@ fn markdown(look: &str, language: Language, mark: &str) {
     tour.shot("table-preview");
     tour.keys("escape");
     tour.wait_gone("table-preview");
+    for (heading, confirm) in [("项目验收", "click"), ("研发进度", "enter")] {
+        // The dialog may have been opened without a focused field. Do not
+        // wait for the grid or click it before typing the first characters.
+        tour.update(|window, cx| window.blur(cx));
+        tour.click("table");
+        tour.wait("table-rows");
+        if confirm == "click" {
+            tour.click("confirm");
+        } else {
+            tour.keys("enter");
+        }
+        tour.write(heading);
+        tour.keys("tab");
+        // Clicking the active cell below its text should also restore focus.
+        tour.update(|window, cx| window.blur(cx));
+        let cell = tour.wait("cell 0 1");
+        tour.click_at(gpui::point(cell.center().x, cell.bottom() - gpui::px(2.)));
+        tour.write("Status");
+        tour.click("delete table 0");
+        tour.wait_gone("cell 0 0");
+        tour.keys("secondary-z");
+        tour.wait("cell 0 0");
+        tour.keys("secondary-enter");
+        let expected =
+            format!("| {heading} | Status |  |\n| --- | --- | --- |\n|  |  |  |\n|  |  |  |");
+        tour.until("undo and send keep the first two headers", |_| {
+            (sample.last()["text"] == expected).then_some(())
+        });
+    }
     tour.click("table");
     tour.wait("table-rows");
     tour.click("table-columns");

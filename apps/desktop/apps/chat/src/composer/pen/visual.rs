@@ -753,6 +753,15 @@ impl Composer {
             }
             let mut part = if selected {
                 part.child(active.take().unwrap())
+                    .when(piece.in_table(), |part| {
+                        // The active cell also has space outside its text field. A
+                        // click there should keep the caret, not move it to the end.
+                        part.on_click(cx.listener(|this, _, window, cx| {
+                            if !this.writes(window, cx) {
+                                this.field.update(cx, |field, cx| field.focus(window, cx));
+                            }
+                        }))
+                    })
             } else {
                 let runs = piece
                     .looks
