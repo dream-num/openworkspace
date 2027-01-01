@@ -111,6 +111,7 @@ import { useHomePane } from "./home-pane";
 import type { ChatStorage, VoiceMode } from "./local";
 import { continuesMarkdown, markdownSource } from "./markdown";
 import {
+  blockDeletion,
   blockExit,
   bounds,
   cellAt,
@@ -122,6 +123,7 @@ import {
   tableText,
   visualDraft,
 } from "./markdown-edit";
+import type { DraftBlockRange } from "./markdown-edit";
 import { googleMeeting } from "./meeting-link";
 import { createInputHistory, editMessage, readDraft, replaceText, spokenInto } from "./mentions";
 import type { ComposerDraft, TextSelection } from "./mentions";
@@ -386,8 +388,10 @@ export function Composer({
   const rich = !!visual || (!markdown && (styled(model) || pending !== undefined));
   const multiline = formatting || rich || markdown || continuesMarkdown(writing.text);
   const view = useMemo(() => emojiDraft(model.text, emojiPattern), [model.text]);
-  const undo = useRef<ComposerDraft[]>([]);
-  const redo = useRef<ComposerDraft[]>([]);
+  const [widths, setWidths] = useState<(number[] | undefined)[]>([]);
+  type Step = { draft: ComposerDraft; widths?: typeof widths; after?: ComposerDraft };
+  const undo = useRef<Step[]>([]);
+  const redo = useRef<Step[]>([]);
   function focusEditor() {
     (editor.current ?? field.current)?.focus();
   }
@@ -516,6 +520,7 @@ export function Composer({
     setMention(undefined);
     setLinkPreview(editing?.linkPreview);
     setDismissedPreviewUrl(undefined);
+    setWidths([]);
     setPending(undefined);
   }
   useEffect(() => {
@@ -770,15 +775,32 @@ export function Composer({
     saveEdit(writeRich(next), { start, end, direction });
   }
 
-  function saveEdit(encoded: ComposerDraft, range: EditorRange) {
+  function saveEdit(encoded: ComposerDraft, range: EditorRange, removed?: DraftBlockRange) {
     if (encoded.text.length > MESSAGE_LIMIT) return;
-    undo.current.push(writing);
+    const step: Step = { draft: writing };
+    if (removed) step.after = encoded;
+    if (removed?.table !== undefined) {
+      step.widths = widths;
+      const next = [...widths];
+      next.splice(removed.table, 1);
+      setWidths(next);
+    }
+    undo.current.push(step);
     if (undo.current.length > 100) undo.current.shift();
     redo.current = [];
     nextSelection.current = range;
     write(encoded);
     setMention(undefined);
     completion.close();
+  }
+
+  function removeBlock(block: DraftBlockRange) {
+    if (composingText.current || busy || !postPermission.allowed) return;
+    const { start, end } = blockDeletion(model.text, block);
+    const next = visual ? replaceText(writing, start, end, "") : writeRich(changeRich(model, start, end, "", []));
+    setPending(undefined);
+    setPaste(undefined);
+    saveEdit(next, { start, end: start, direction: "none" }, block);
   }
 
   function editedRange(start: number, end: number, value: string, styles?: string[]) {
@@ -1514,7 +1536,7 @@ export function Composer({
     const after = restore ? paste.before : mode === "plain" && paste.plain ? paste.plain : paste.original;
     setFormatting(paste.previousMode || (paste.formatted && (mode === "original" || mode === "text")));
     if (restore) {
-      if (mode === "undo" && undo.current.at(-1) === paste.before) undo.current.pop();
+      if (mode === "undo" && undo.current.at(-1)?.draft === paste.before) undo.current.pop();
       nextSelection.current = { start: paste.start, end: paste.end, direction: "none" };
     } else {
       const at = mode === "plain" ? paste.position : paste.originalPosition;
@@ -1708,6 +1730,7 @@ export function Composer({
     setPending(undefined);
     undo.current = [];
     redo.current = [];
+    setWidths([]);
     setComposing({ text: "", picked: [] });
     if (autoFormat.current) {
       autoFormat.current = false;
@@ -1814,17 +1837,28 @@ export function Composer({
       if (!event.repeat) onEditLast();
       return;
     }
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z" && (rich || redo.current.length)) {
+    // Removing the last block can switch the field back to a plain textarea.
+    if (
+      (event.metaKey || event.ctrlKey) &&
+      event.key.toLowerCase() === "z" &&
+      (rich || redo.current.length || undo.current.at(-1)?.after === writing)
+    ) {
       const from = event.shiftKey ? redo : undo;
       const to = event.shiftKey ? undo : redo;
       const entry = from.current.pop();
       if (entry) {
         event.preventDefault();
-        to.current.push(writing);
-        const end = readRich(entry).text.length;
+        const back: Step = { draft: writing };
+        if (entry.after) back.after = entry.draft;
+        if (entry.widths) {
+          back.widths = widths;
+          setWidths(entry.widths);
+        }
+        to.current.push(back);
+        const end = readRich(entry.draft).text.length;
         nextSelection.current = { start: end, end, direction: "none" };
         setPending(undefined);
-        write(entry);
+        write(entry.draft);
       }
       return;
     }
@@ -2131,6 +2165,22 @@ export function Composer({
           {rich && (
             <RichEditor
               editor={editor}
+              blocks={
+                formatting
+                  ? {
+                      disabled: !postPermission.allowed || busy,
+                      widths,
+                      resize(table, columns) {
+                        setWidths((current) => {
+                          const next = [...current];
+                          next[table] = columns;
+                          return next;
+                        });
+                      },
+                      remove: removeBlock,
+                    }
+                  : undefined
+              }
               draft={model}
               markdown={visual}
               slots={view.slots}

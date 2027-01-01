@@ -1,4 +1,6 @@
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
+import { DraftBlock } from "./DraftBlock";
+import type { BlockControls } from "./DraftBlock";
 import { DraftTable } from "./DraftTable";
 import { bounds, literal } from "./markdown-edit";
 import type { MarkdownNode, Root, visualDraft } from "./markdown-edit";
@@ -10,15 +12,14 @@ export function MarkdownEditor({
   text,
   revision,
   tableOrder,
+  controls,
 }: {
   root: Root;
   text: string;
   revision?: number;
+  controls?: BlockControls;
   tableOrder?: ReturnType<typeof visualDraft>["tableOrder"];
 }) {
-  // Rebuild the editable DOM after IME composition, keeping the layout of
-  // each table even when edits change the source offsets before it.
-  const [grids, setGrids] = useState<Record<number, number[] | undefined>>({});
   function beforeTable(start: number, next?: MarkdownNode) {
     if (!tableOrder || next?.type !== "table") return;
     // Keep blank lines omitted by the parser editable. Up already creates
@@ -60,15 +61,17 @@ export function MarkdownEditor({
       const [header, ...rows] = node.children;
       const body = rows.map((row, at) => <Fragment key={bounds(row).start}>{render(row, at + 1)}</Fragment>);
       const table = tableOrder?.get(node);
-      if (table !== undefined) {
+      if (controls && table !== undefined) {
         return (
-          <DraftTable
-            headers={header.children.map((cell, at) => ({ start: bounds(cell).start, content: render(cell, at) }))}
-            chosen={grids[table]}
-            setChosen={(widths) => setGrids((current) => ({ ...current, [table]: widths }))}
-          >
-            {body}
-          </DraftTable>
+          <DraftBlock block={{ start, end, table }} controls={controls}>
+            <DraftTable
+              headers={header.children.map((cell, at) => ({ start: bounds(cell).start, content: render(cell, at) }))}
+              chosen={controls.widths[table]}
+              setChosen={(widths) => controls.resize(table, widths)}
+            >
+              {body}
+            </DraftTable>
+          </DraftBlock>
         );
       }
       return (
@@ -124,12 +127,20 @@ export function MarkdownEditor({
         return <s>{children}</s>;
       case "link":
         return <span className="ch-draft-link">{children}</span>;
-      case "code":
-        return (
+      case "code": {
+        const code = (
           <pre className="ch-code-block">
             <code>{children}</code>
           </pre>
         );
+        return controls ? (
+          <DraftBlock block={{ start, end }} controls={controls}>
+            {code}
+          </DraftBlock>
+        ) : (
+          code
+        );
+      }
       case "inlineCode":
         return <code>{children}</code>;
       case "blockquote":

@@ -10,6 +10,27 @@ export type Root = ReturnType<typeof parser.parse>;
 export type MarkdownNode = Root | Root["children"][number];
 type Table = Extract<MarkdownNode, { type: "table" }>;
 
+export interface DraftBlockRange {
+  start: number;
+  end: number;
+  table?: number;
+}
+
+// Remove one separator with the block. Keep the other between the neighbours
+// so a following paragraph cannot turn into a table row or a code line.
+export function blockDeletion(text: string, { start, end }: DraftBlockRange) {
+  const before = text.slice(0, start);
+  const after = text.slice(end);
+  if (!before.trim()) start = 0;
+  if (!after.trim()) end = text.length;
+  if (!start || (end < text.length && after.startsWith("\n"))) {
+    end += text.slice(end).match(/^\n{1,2}/)?.[0].length ?? 0;
+  } else {
+    start -= before.match(/\n{1,2}$/)?.[0].length ?? 0;
+  }
+  return { start, end };
+}
+
 export function bounds(node: MarkdownNode) {
   return { start: node.position!.start.offset!, end: node.position!.end.offset! };
 }

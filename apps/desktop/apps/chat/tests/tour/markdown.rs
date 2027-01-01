@@ -186,5 +186,41 @@ fn markdown(look: &str, language: Language, mark: &str) {
         tour.until("both paragraphs stay outside the block", |_| {
             (sample.last()["text"] == format!("Before\n\n{block}\n\nAfter")).then_some(())
         });
+
+        if tour.sees("formats") {
+            tour.click("format");
+        }
+        let draft = format!("**Ready**\n\n{block}\n\n_Keep_");
+        tour.click("field");
+        tour.write(&draft);
+        tour.click("format");
+        let delete = tour.first(&format!("delete {name} ")).unwrap();
+        let select = tour.first(&format!("select {name} ")).unwrap();
+        tour.click(&select);
+        tour.keys(if name == "table" {
+            "backspace"
+        } else {
+            "delete"
+        });
+        tour.wait_gone(&delete);
+        tour.keys("secondary-z");
+        tour.wait(&delete);
+        if name == "code" {
+            tour.click("block 1");
+            tour.keys("secondary-a backspace");
+            tour.wait_gone(&delete);
+            tour.keys("secondary-z");
+            tour.wait(&delete);
+        }
+        tour.click(&delete);
+        tour.wait_gone(&delete);
+        tour.shot(&format!("{name}-deleted"));
+        tour.keys("secondary-z");
+        tour.wait(&delete);
+        tour.shot(&format!("{name}-restored"));
+        tour.keys("secondary-enter");
+        tour.until("undo restores the block and its neighbours", |_| {
+            (sample.last()["text"] == draft).then_some(())
+        });
     }
 }
