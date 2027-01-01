@@ -409,8 +409,16 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
     await expect(ada.locator("audio,video")).toHaveCount(0);
     await ada.getByRole("button", { name: "0:01", exact: true }).last().click();
     await expect(ada.getByRole("tab", { name: "Transcript", exact: true })).toHaveAttribute("aria-selected", "true");
-    await expect(ada.locator('[data-anchor-highlight="true"]')).toContainText("Ship Q4 release on Friday.");
+    const cited = ada.locator('[data-anchor-highlight="true"]');
+    await expect(cited).toContainText("Ship Q4 release on Friday.");
     await expect(shareMeeting).toBeVisible();
+
+    await cited.getByRole("button", { name: "Correct passage" }).click();
+    const draft = ada.getByRole("textbox", { name: "Passage text" });
+    await draft.fill("Ship the Q4 release on Friday.");
+    await ada.getByRole("tab", { name: "Meeting minutes", exact: true }).click();
+    await ada.getByRole("tab", { name: "Transcript", exact: true }).click();
+    await expect(draft).toHaveValue("Ship the Q4 release on Friday.");
   } finally {
     await adaCtx.close();
     await bobCtx.close();

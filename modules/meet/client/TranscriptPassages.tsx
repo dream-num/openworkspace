@@ -63,7 +63,7 @@ export function TranscriptPassages({
   const selected = media?.dataset.object;
   const speakers = useMemo(() => microphoneNumbers(transcript.segments), [transcript.segments]);
   useEffect(() => {
-    if (!highlightedSegmentId) return;
+    if (!highlightedSegmentId || page) return;
     const panel = list.current;
     const row = panel?.querySelector<HTMLElement>("[data-anchor-highlight='true']");
     if (!panel || !row) return;
@@ -71,7 +71,7 @@ export function TranscriptPassages({
       item = row.getBoundingClientRect();
     if (item.top < box.top || item.bottom > box.bottom) panel.scrollTop += item.top - box.top - 4;
     if (typeof row.scrollIntoView === "function") row.scrollIntoView({ block: "nearest" });
-  }, [highlightedSegmentId, transcript.id, transcript.revision]);
+  }, [highlightedSegmentId, transcript.id, transcript.revision, page, context]);
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- Refresh the highlighted passages when attaching a different playback element or clock.
     setCurrent(undefined);

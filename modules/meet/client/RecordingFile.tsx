@@ -85,6 +85,7 @@ export function MinutesSource({
   if (!source.result.recordingRef)
     return (
       <LiveMinutes
+        key={summary}
         summary={summary}
         transcript={source.result}
         item={item}
@@ -215,6 +216,7 @@ function LiveMinutes({
   const title = useMeetingTitle(transcript.liveSource?.origin);
   const [selected, setSelected] = useState("minutes");
   const [passage, setPassage] = useState<string>();
+  const [citation, setCitation] = useState(0);
   return (
     <MinutesPage title={title}>
       <RecordingMinutes
@@ -224,6 +226,7 @@ function LiveMinutes({
         play={() => {}}
         openPassage={(id) => {
           setPassage(id);
+          setCitation((current) => current + 1);
           setSelected("transcript");
         }}
       >
@@ -245,7 +248,7 @@ function LiveMinutes({
                 panel: (
                   <section className="mr-transcript" aria-label={t("meet.transcript.title")}>
                     <TranscriptPassages
-                      key={passage}
+                      context={citation}
                       highlightedSegmentId={passage}
                       transcript={transcript}
                       clocks={clocks}
