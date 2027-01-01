@@ -1426,6 +1426,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "أرفق تسجيلًا شخصيًا واحدًا مرفوعًا من الكاميرا. حدّد المدة والحجم والتزم بأذونات رسائل الفيديو والمدة القصوى للمرسل.",
   "flows.actionInput.chat.message.send.clip.label": "رسالة فيديو",
+  "flows.actionInput.chat.push.send.conversation.hint": "معرّف المجموعة الداخلية أو المساحة.",
+  "flows.actionInput.chat.push.send.user.hint": "معرّف الموظف النشط الذي سيتلقى إشعارًا خاصًا.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
   "flows.actionInput.chat.message.send.everyone.hint": "يعادل الإشارة إلى الجميع باستخدام @all في النص.",
@@ -3689,6 +3691,7 @@ export default {
   "flows.actionInput.label.segmentId": "معرّف المقطع",
   "flows.actionInput.label.selectedDepartmentId": "معرّف القسم المحدد",
   "flows.actionInput.label.selectedFileIds": "معرّفات الملفات المحددة",
+  "flows.actionInput.label.selectedServiceAccountId": "معرّف حساب الخدمة المحدد",
   "flows.actionInput.label.selectedGroupId": "معرّف المجموعة المحددة",
   "flows.actionInput.label.selectedRoleId": "معرّف الدور المحدد",
   "flows.actionInput.label.selectedRows": "الصفوف المحددة",

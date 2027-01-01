@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Tài khoản dịch vụ",
+  "identity.sa.overview": "Thông tin cơ bản",
+  "identity.sa.access": "Quyền truy cập",
+  "identity.sa.delivery": "Gửi tin nhắn",
+  "identity.sa.manageCredentials": "Thông tin xác thực",
+  "identity.sa.search": "Tìm theo tên, người phụ trách, mục đích hoặc ID",
+  "identity.sa.push": "Quyền gửi",
   "identity.request.admin.open": "Mở trang quản trị",
   "identity.request.admin.verify": "Xác minh và đóng",
   "identity.request.admin.verified": "Đã xác minh kết quả",
@@ -152,7 +159,6 @@ export default {
   "identity.sa.chooseResponsible": "Chọn thành viên",
   "identity.sa.clientId": "Mã ứng dụng khách",
   "identity.sa.clientSecret": "Khoá bí mật của ứng dụng khách",
-  "identity.sa.close": "Đóng",
   "identity.sa.copied": "Đã sao chép",
   "identity.sa.copy": "Sao chép",
   "identity.sa.copyOf": "Sao chép {what}",
@@ -199,7 +205,6 @@ export default {
   "identity.sa.reachNone": "Chưa được cấp quyền nên tài khoản không thể truy cập tài nguyên nào.",
   "identity.sa.reachNote":
     "Tài khoản dịch vụ không thể truy cập gì cho đến khi được gán đích danh một vai trò trên tệp, thư mục hoặc tài nguyên khác.",
-  "identity.sa.reachOf": "Tài nguyên {name} có thể truy cập",
   "identity.sa.reachTitle": "Tài nguyên {name} có thể truy cập",
   "identity.sa.resource": "Tài nguyên",
   "identity.sa.responsible": "Người phụ trách",

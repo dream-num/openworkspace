@@ -18,9 +18,11 @@ export const sitesPages: AdminPage[] = [
   {
     id: "sites.settings",
     section: "apps",
+    group: "documents",
+    topic: 1,
     name: "Sites",
     messages: "sites",
-    order: 45,
+    order: 70,
     privileges: { organization: [ids.sitesHomeManage] },
     Page: lazy(() => import("./AdminSites")),
   },

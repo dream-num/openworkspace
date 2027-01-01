@@ -6,7 +6,7 @@ Open your Workspace Agent and enable **Prepare my meetings**. About thirty minut
 
 ## Set up the workspace
 
-In Admin › Apps › AI models, connect the organization's provider. Assign a chat model that can call tools to the Workspace Agent and a speech recognition model to Copilot voice input. Enable the appropriate features. A text model alone cannot hear the meeting. Calls also need the workspace media service.
+In Admin › AI & agents › AI models and policies, connect the organization's provider. Assign a chat model that can call tools to the Workspace Agent and a speech recognition model to Copilot voice input. Enable the appropriate features. A text model alone cannot hear the meeting. Calls also need the workspace media service.
 
 For a transcript and cited minutes, configure the recording and speech services, permit meeting recordings, and enable the meeting transcription and minutes features. Administrators can set **Transcribe recordings** to start after a completed recording and **Automatically take meeting notes** to generate notes for the organizer. Accepting partial recordings is a separate choice. See the [recording module](../../modules/recording/README.md) and [meeting transcripts](../../modules/transcription/README.md).
 
@@ -47,7 +47,7 @@ To ask a question in the shared space, open **More options → Ask [agent name] 
 
 ## Send your agent from reminders or incoming calls (dual-gated)
 
-When an administrator enables attending agents (`Admin › Apps › Meet`) **and** the organization has configured at least one AI model (`Admin › Apps › AI models`), two additional quick-delegate controls appear automatically:
+When an administrator enables attending agents (`Admin › Apps › Meet`) **and** the organization has configured at least one AI model (`Admin › AI & agents › AI models and policies`), two additional quick-delegate controls appear automatically:
 
 1. **Calendar meeting reminders:** the reminder attention card offers **Send [agent] to attend**, delegating your personal Workspace Agent straight into the linked meeting.
 2. **Incoming call ringing:** the incoming-call overlay (`Ringer`) offers **Send [agent] to attend** (`meet.call.answer.agent`), appointing your personal Workspace Agent into the incoming call and dismissing your personal ring across endpoints **without interrupting any other call you are already in**.

@@ -8,7 +8,7 @@ metadata:
 
 # Voice input and reading aloud
 
-Open Workspace {{version}}. Use this when people should be able to speak into the composers of Chat and Copilot and send voice messages, when an administrator worries where their speech goes, or when answers should be read aloud. Speech can become text in three places: a speech model the workspace calls (`server`), a recognizer on the person's own device (`device`, where no audio leaves it), or the speech service of the browser's or phone's maker (`vendor`, which sends the audio to that company). The settings are in Admin › Apps › Models; the speech models themselves, their connections and each use's model, are the skill `admin-models`.
+Open Workspace {{version}}. Use this when people should be able to speak into the composers of Chat and Copilot and send voice messages, when an administrator worries where their speech goes, or when answers should be read aloud. Speech can become text in three places: a speech model the workspace calls (`server`), a recognizer on the person's own device (`device`, where no audio leaves it), or the speech service of the browser's or phone's maker (`vendor`, which sends the audio to that company). The settings are in Admin › AI & agents › AI models and policies; the speech models themselves, their connections and each use's model, are the skill `admin-models`.
 
 ## Rules
 

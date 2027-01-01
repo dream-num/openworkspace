@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Account di servizio · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Un membro ha segnalato come errata una risposta dell’agente dello spazio. Correggila nella discussione e contrassegnala come corretta.",
   "chat.agentDisputed.title": "La risposta di un agente è stata contestata",

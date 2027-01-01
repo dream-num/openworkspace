@@ -20,7 +20,8 @@ registerMessages(
 export const copilotPages: AdminPage[] = [
   {
     id: "copilot.agents",
-    section: "apps",
+    section: "ai",
+    topic: 1,
     name: "Shared agents",
     messages: "copilot",
     order: 45,
@@ -34,7 +35,8 @@ export const copilotPages: AdminPage[] = [
   // person's own program most (decision 0152).
   {
     id: "copilot.devices",
-    section: "apps",
+    section: "ai",
+    topic: 1,
     name: "Agents on people’s computers",
     messages: "copilot",
     order: 48,
@@ -45,7 +47,8 @@ export const copilotPages: AdminPage[] = [
   },
   {
     id: "copilot.setup",
-    section: "apps",
+    section: "ai",
+    topic: 1,
     name: "Setup help",
     messages: "copilot",
     order: 47,
@@ -58,7 +61,8 @@ export const copilotPages: AdminPage[] = [
   // The organization's published skills (WA6), each taken away from here.
   {
     id: "copilot.skills",
-    section: "apps",
+    section: "ai",
+    topic: 1,
     name: "Skills",
     messages: "copilot",
     order: 46,

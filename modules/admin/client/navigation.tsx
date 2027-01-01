@@ -7,7 +7,9 @@ import {
   ChartColumn,
   ChevronDown,
   DollarSign,
+  HardDrive,
   House,
+  Sparkles,
   LayoutGrid,
   Link,
   Monitor,
@@ -21,40 +23,20 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { sectionName } from "./console";
 import type { Entry } from "./console";
+import type { NavigationItem } from "./navigation-order";
 
 const icons = {
   directory: Users,
   devices: Monitor,
   apps: LayoutGrid,
+  ai: Sparkles,
+  operations: HardDrive,
   connections: Link,
   security: ShieldCheck,
   reporting: ChartColumn,
   billing: DollarSign,
   account: Settings,
 };
-
-// Group only the long sections. Unrecognized contributions stay in their registered section.
-const appGroups = {
-  collaboration: ["mail", "calendar", "contacts", "outbound", "chat", "notifications", "todos"],
-  documents: ["drive", "files", "office", "exchange", "features", "sites", "forms", "nextcloud"],
-  meetings: ["rtc", "meet", "minutes", "recording", "transcription", "translation"],
-  intelligence: ["models", "copilot", "knowledge"],
-  automation: ["automation", "projects"],
-  services: ["identity", "admin", "organization", "authorization"],
-};
-export function navigationGroup(entry: Entry) {
-  const [module, page] = entry.id.split(".");
-  if (entry.section === "apps") {
-    return Object.entries(appGroups).find(([, modules]) => modules.includes(module))?.[0];
-  }
-  if (entry.section === "security") {
-    if (module === "identity") return page === "transport" ? "protection" : "signIn";
-    if (module === "drive" || ["console.retention", "console.dataExport", "console.dataImport"].includes(entry.id))
-      return "protection";
-    if (["authorization", "organization", "security"].includes(module) || entry.id === "console.access")
-      return "access";
-  }
-}
 
 const organizationsLink = "#/admin/p/organization.organizations";
 
@@ -147,21 +129,24 @@ export function NavigationSection({
   );
 }
 
+type MenuEntry = NavigationItem<Entry>;
+
 interface Pages {
-  pages: Entry[];
-  name: (entry: Entry) => string;
+  pages: MenuEntry[];
+  name: (entry: MenuEntry) => string;
 }
 
-export function Navigation({ pages, name, current, home }: Pages & { current?: Entry; home: boolean }) {
+export function Navigation({ pages, name, current, home }: Pages & { current?: MenuEntry; home: boolean }) {
   const t = useT();
   const selected = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     selected.current?.scrollIntoView({ block: "nearest" });
   }, [current?.id]);
-  const link = (entry: Entry) => (
+  const link = (entry: MenuEntry) => (
     <a
       key={entry.id}
       href={entry.href}
+      data-divider={entry.divider || undefined}
       ref={entry === current ? selected : undefined}
       className={entry.planned !== undefined ? "planned" : undefined}
       aria-current={entry === current ? "page" : undefined}
@@ -178,10 +163,10 @@ export function Navigation({ pages, name, current, home }: Pages & { current?: E
       {adminSections.map((section) => {
         const items = pages.filter((entry) => entry.section === section);
         if (!items.length) return null;
-        const groups = new Map<string, Entry[]>();
-        const direct: Entry[] = [];
+        const groups = new Map<string, MenuEntry[]>();
+        const direct: MenuEntry[] = [];
         for (const entry of items) {
-          const group = navigationGroup(entry);
+          const group = entry.group;
           if (!group) direct.push(entry);
           else if (groups.has(group)) groups.get(group)!.push(entry);
           else groups.set(group, [entry]);
@@ -230,7 +215,7 @@ export function SectionCard({
         {(expanded ? pages : pages.slice(0, preview)).map((entry) => {
           const settings = entry.href.startsWith("#/admin/p/") ? 0 : count(entry.href.split("/")[2]);
           return (
-            <li key={entry.id}>
+            <li key={entry.id} data-divider={(expanded && entry.divider) || undefined}>
               <a href={entry.href} className={entry.planned !== undefined ? "planned" : undefined}>
                 {name(entry)}
               </a>

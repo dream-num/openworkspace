@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Conta de serviço · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Um membro marcou uma resposta do agente do espaço como incorreta. Faça a correção na conversa e marque a resposta como corrigida.",
   "chat.agentDisputed.title": "A resposta de um agente foi contestada",

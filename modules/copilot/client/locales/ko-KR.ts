@@ -254,6 +254,8 @@ export default {
   "copilot.app.agent.name": "에이전트 프로필",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Copilot에 질문",
+  "copilot.ask.enablePush": "개인 알림 사용",
+  "copilot.ask.removePush": "개인 알림 규칙 삭제",
   "copilot.ask.allow": "허용",
   "copilot.ask.deny": "허용 안 함",
   "copilot.ask.destructive": "이 작업은 실행 취소할 수 없습니다.",

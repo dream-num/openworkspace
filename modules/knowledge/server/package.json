@@ -16,6 +16,13 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
+    "admin": [
+      {
+        "settingsFor": "knowledge",
+        "section": "ai",
+        "order": 40
+      }
+    ],
     "server": [
       {
         "export": "knowledge",

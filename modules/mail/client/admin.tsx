@@ -23,6 +23,8 @@ export const mailPages: AdminPage[] = [
   {
     id: "mail.settings",
     section: "apps",
+    group: "collaboration",
+    aliases: "员工邮箱 邮件服务器 收件箱 IMAP mailbox",
     name: "Mail",
     messages: "mail",
     order: 30,

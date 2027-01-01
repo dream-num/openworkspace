@@ -1566,6 +1566,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Lampirkan satu rekaman kamera sendiri yang sudah diunggah. Cantumkan durasi dan ukuran serta patuhi izin dan batas durasi pesan video pengirim.",
   "flows.actionInput.chat.message.send.clip.label": "Pesan video",
+  "flows.actionInput.chat.push.send.conversation.hint": "ID grup internal atau ruang.",
+  "flows.actionInput.chat.push.send.user.hint": "ID karyawan aktif yang akan menerima notifikasi pribadi.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Ambil ID percakapan dari daftar percakapan atau hasil pembuatannya.",
   "flows.actionInput.chat.message.send.everyone.hint": "Sama dengan menyebut semua orang lewat @all dalam teks.",
@@ -3947,6 +3949,7 @@ export default {
   "flows.actionInput.label.segmentId": "ID segmen",
   "flows.actionInput.label.selectedDepartmentId": "ID departemen yang dipilih",
   "flows.actionInput.label.selectedFileIds": "ID file yang dipilih",
+  "flows.actionInput.label.selectedServiceAccountId": "ID akun layanan yang dipilih",
   "flows.actionInput.label.selectedGroupId": "ID grup yang dipilih",
   "flows.actionInput.label.selectedRoleId": "ID peran yang dipilih",
   "flows.actionInput.label.selectedRows": "Baris yang dipilih",

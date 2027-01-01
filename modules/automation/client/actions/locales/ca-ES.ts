@@ -446,6 +446,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "Treu el missatge dels teus destacats i conserva l’original.",
   "flows.actionDescription.chat.notification.get": "Obre una notificació per veure el contingut del xat relacionat.",
   "flows.actionDescription.chat.notification.list": "Mostra les teves notificacions de xat, les més recents primer.",
+  "flows.actionDescription.chat.push.send":
+    "Envia text des d’un compte de servei a un sol grup intern, espai o membre autoritzat sense unir-te a la conversa ni llegir-ne l’historial.",
   "flows.actionDescription.chat.pin.list": "Mostra tots els missatges fixats a la conversa.",
   "flows.actionDescription.chat.poll.close": "Tanca l’enquesta i publica els resultats a la conversa.",
   "flows.actionDescription.chat.poll.create": "Inicia una enquesta amb entre 2 i 10 opcions a la conversa.",

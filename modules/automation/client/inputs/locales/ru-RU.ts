@@ -1576,6 +1576,9 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Можно прикрепить только одну загруженную запись со своей камеры. Укажите длительность и размер, соблюдайте права и лимит длительности видеосообщений отправителя.",
   "flows.actionInput.chat.message.send.clip.label": "Видеосообщение",
+  "flows.actionInput.chat.push.send.conversation.hint": "Идентификатор внутренней группы или пространства.",
+  "flows.actionInput.chat.push.send.user.hint":
+    "Идентификатор действующего сотрудника, который получит личное уведомление.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
   "flows.actionInput.chat.message.send.everyone.hint": "Равносильно упоминанию всех через @all в тексте.",
@@ -3965,6 +3968,7 @@ export default {
   "flows.actionInput.label.segmentId": "Идентификатор фрагмента",
   "flows.actionInput.label.selectedDepartmentId": "Идентификатор выбранного отдела",
   "flows.actionInput.label.selectedFileIds": "Идентификаторы выбранных файлов",
+  "flows.actionInput.label.selectedServiceAccountId": "Идентификатор выбранного сервисного аккаунта",
   "flows.actionInput.label.selectedGroupId": "Идентификатор выбранной группы",
   "flows.actionInput.label.selectedRoleId": "Идентификатор выбранной роли",
   "flows.actionInput.label.selectedRows": "Выбранные строки",

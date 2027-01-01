@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "IA y agentes",
+  "admin.section.operations": "Operaciones del sistema",
+  "admin.nav.delivery": "Envío de mensajes",
   "admin.indexing.steps": "Elige la fuente, espera la indexación y compara el resultado con el original.",
   "admin.indexing.connect": "1 · Conectar fuente",
   "admin.indexing.recent": "Indexaciones recientes del contenido que puedes leer",

@@ -444,6 +444,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "Retire le message de vos favoris sans le supprimer.",
   "flows.actionDescription.chat.notification.get": "Ouvre une notification pour afficher la discussion associée.",
   "flows.actionDescription.chat.notification.list": "Liste vos notifications de chat, les plus récentes en premier.",
+  "flows.actionDescription.chat.push.send":
+    "Envoyez un texte depuis un compte de service à un seul groupe interne, espace ou membre autorisé, sans rejoindre la conversation ni lire son historique.",
   "flows.actionDescription.chat.pin.list": "Affiche tous les messages épinglés de la conversation.",
   "flows.actionDescription.chat.poll.close": "Clôt le sondage et publie les résultats dans la conversation.",
   "flows.actionDescription.chat.poll.create": "Lance un sondage avec 2 à 10 options dans la conversation.",

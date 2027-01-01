@@ -24,6 +24,12 @@
     ],
     "admin": [
       {
+        "settingsFor": "organization",
+        "section": "apps",
+        "group": "services",
+        "order": 20
+      },
+      {
         "export": "organizationPages",
         "many": true,
         "order": 10

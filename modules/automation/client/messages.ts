@@ -2,6 +2,7 @@
 import events from "./events/messages.ts";
 
 export default {
+  "flows.admin.settingsTitle": "Flow settings",
   ...events,
   "flows.suggest.ask": "Suggest with AI",
   "flows.suggest.browse": "Browse steps",

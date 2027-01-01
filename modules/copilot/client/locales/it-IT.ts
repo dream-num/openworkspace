@@ -265,6 +265,8 @@ export default {
   "copilot.app.agent.name": "Profilo dell’agente",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Chiedi a Copilot",
+  "copilot.ask.enablePush": "Attiva notifiche private",
+  "copilot.ask.removePush": "Rimuovi la regola delle notifiche private",
   "copilot.ask.allow": "Consenti",
   "copilot.ask.deny": "Non consentire",
   "copilot.ask.destructive": "L’operazione non può essere annullata.",

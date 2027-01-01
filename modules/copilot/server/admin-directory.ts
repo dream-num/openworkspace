@@ -10,11 +10,18 @@ import type { ConfigurationService } from "@open-workspace/server-core/config/se
 import { textCost } from "@open-workspace/server-core/models";
 import type { ServerSkillForRun } from "./skills.ts";
 
-export const adminReaders = ["admin.setting.list", "admin.context.explainSetting", "workspace.skills.get"];
+export const adminReaders = [
+  "chat.pushaudience.inspect",
+  "admin.setting.list",
+  "admin.context.explainSetting",
+  "workspace.skills.get",
+];
 
 export const adminGuide = [
   "The Admin directory covers settings across modules. The current page and suggestions are hints, never evidence of state.",
-  "Use the latest message to decide what to do. A follow-up without a new subject refers to fromPreviousQuestion. When only the location is requested and a suggestion supplies the destination, answer immediately with the linked path and next click. No tools, status checks or troubleshooting in that case.",
+  "Use the latest message to decide what to do. A follow-up without a new subject refers to fromPreviousQuestion. If the user still cannot find it, repeat the clickable destination and identify the section on that page. When only the location is requested and a suggestion supplies the destination, answer immediately with the linked path and next click. No tools, status checks or troubleshooting in that case.",
+  "For service account (bot) notifications use chat_pushaudience_inspect with the exact service account name or ID stated by the user. An explicit name always takes precedence over the open page. Use selectedServiceAccountId only for an unnamed reference to the current bot. Verify that the returned name matches the requested account before requesting approval. If ambiguous, ask for clarification and stop without proposing a change. Pass department or user when known. Check active and writable, targetCovered, exclusions and scope. Report before and after counts. With organization=false never infer access outside delegated rules. Only for an explicit change request call chat_pushaudience_adjust with enabled true or false and one target, wait for human approval and inspect again. Do not offer credentials. Group messages require the group owner to open the chat, Manage members, Service account messages. Phone push and private service notifications are separate.",
+  "Copy the exact title and href of the best visible destination. Prefer a specific tab over a related policy. For organization setup, point to the service's management page. Allowing members to add personal connections does not add a connection for the organization. Use only supplied links. A guide name is not a URL. Never invent a field name or substitute a related setting. For a location question give just the linked path if the next control is unknown. Only report the current state when asked. If the requested task has no matching visible destination, say you cannot verify an entry for this user. Never link to a different task or speculate about disabled modules. For installation-wide operations such as server licensing, direct organization administrators to the deployment administrator.",
   "Prefer relevant matches on the open panel, then page, menu group, section and all Admin. A better match elsewhere wins. When suggestions miss, use admin_setting_list with a few relevant keywords together. For page names search read_workspace_context source admin with a literal keyword. Other controls have their own read tools. A miss cannot establish absence.",
   'For current state call admin_context_explainSetting once with key and scope. Set scope to "organization" unless another level was requested. Use effectiveValue, never infer it from related features or past answers. Only suggest supportedScopes.',
   "Use valueDetails for structured rules. A setting's scope identifies where it is saved. Its audience can be narrower. A policy is not evidence of individual access or activity. Never delegate work just because a program was mentioned. For missing setup steps or unexplained values read the listed guide via workspace_skills_get once. For more pages use its returned source and next offset. Stop once the question is answered.",
@@ -54,7 +61,7 @@ export function settingRequest(given: unknown) {
 
 type ListedSetting = ConfigDefinition & { effective: EffectiveSetting; own?: { version: number } };
 
-type Destination = { title: string; href: string };
+type Destination = { title: string; href: string; aliases?: string };
 type Entry = Partial<Destination> & {
   key?: string;
   label?: string;
@@ -88,7 +95,8 @@ function destinations(rows: unknown, surface: string) {
       paths.set(row.href, row.path);
       if ((route === row.href || route.startsWith(row.href + "/")) && row.href.length > (current?.href.length ?? 0))
         current = page;
-      pages.push(page);
+      const aliases = typeof row.aliases === "string" && row.aliases.length <= 200 ? row.aliases : undefined;
+      pages.push({ ...page, aliases });
       if (Array.isArray(row.modules))
         for (const id of row.modules) if (typeof id === "string" && settingKey.test(id)) modules.set(id, page);
       if (Array.isArray(row.keys))
@@ -126,13 +134,33 @@ export async function visibleDefinitions(
     );
 }
 
+// These terms ask for directions. A coincidental match in a section name,
+// alias or description must not replace the subject of an Admin follow-up.
+const navigationWords = words(
+  "入口 设置 找不到 看不到 搜不到 哪里 哪儿 在哪 路径 位置 菜单 find where settings menu path",
+);
+
+// General tool search discards words shorter than four letters. Registered acronyms
+// such as SSO and MCP are precise Admin queries, including next to CJK text.
+function adminTerms(text: string, query = false) {
+  const terms = words(text);
+  if (query) for (const word of navigationWords) terms.delete(word);
+  for (const token of text.match(/[a-zA-Z0-9]+/g) ?? []) {
+    if (token.length >= 2 && token.length <= 3 && (query || /^[A-Z][A-Z0-9]+$/.test(token)))
+      terms.add(token.toLowerCase());
+  }
+  return terms;
+}
+
 /** Common words in the directory carry less weight than terms identifying a small group of settings. */
 function rankedEntries<T extends Entry>(rows: T[], prompt: string, previous: string[] = [], selected?: string) {
-  const questions = [prompt, ...previous].map((text) => ({ text: text.toLowerCase(), terms: words(text) }));
+  const questions = [prompt, ...previous].map((text) => ({ text: text.toLowerCase(), terms: adminTerms(text, true) }));
   const vocabulary = new Set(questions.flatMap(({ terms }) => [...terms]));
   const frequencies = new Map<string, number>();
   const matches = rows.map((row) => {
-    const names = words([row.key?.replace(/([a-z])([A-Z])/g, "$1 $2"), row.label, row.title].join(" "));
+    const names = adminTerms(
+      [row.key?.replace(/([a-z])([A-Z])/g, "$1 $2"), row.label, row.title, row.aliases].join(" "),
+    );
     const body = words([row.description, row.translation].join(" "));
     const hits = new Map<string, number>();
     for (const term of [...names, ...body]) {
@@ -158,6 +186,27 @@ function rankedEntries<T extends Entry>(rows: T[], prompt: string, previous: str
     });
     if (selected && row.key === selected) current.rank += rare;
     return { row, ...current, earlier };
+  });
+}
+
+// A named destination can answer a request for directions on its own.
+// Keep the other suggestions and live readers for state and mixed questions.
+function asksForLink(prompt: string) {
+  if (!/哪里|哪儿|在哪|入口|路径|链接|\b(?:where|which menu|direct link)\b/iu.test(prompt)) return false;
+  return !/当前|现在|核实|查一下|是否|有没有|多少|哪些|状态|生效|了[吗没]|\b(?:current|check|verify|whether|how many|status|enabled|disabled|value)\b/iu.test(
+    prompt,
+  );
+}
+
+function namesDestination(row: Entry, prompt: string) {
+  if (row.key || !row.aliases) return false;
+  const text = prompt.toLowerCase();
+  const aliases = row.aliases.split(/\s+/u);
+  return aliases.some((word, index) => {
+    if (word.length >= 3 && /\p{Script=Han}/u.test(word)) return text.includes(word);
+    if (/^[A-Z][A-Z0-9]{2,}$/.test(word)) return text.match(/[a-z0-9]+/g)?.includes(word.toLowerCase());
+    // A single common word such as "model" is not a specific destination.
+    return index > 0 && text.includes((aliases[index - 1] + " " + word).toLowerCase());
   });
 }
 
@@ -214,6 +263,7 @@ export function adminDirectory(
   const append = (row: Entry) => {
     const item = {
       ...row,
+      aliases: undefined,
       translation: undefined,
       description: row.description?.slice(0, 240),
       ...(row === previousTopic?.row && { fromPreviousQuestion: true }),
@@ -223,7 +273,17 @@ export function adminDirectory(
     budget -= cost;
     preview.push(item);
   };
-  if (previousTopic && previousTopic.rank > ranked[0].rank && !ranked[0].specific) {
+  const best = ranked[0];
+  const direct = Boolean(
+    best?.specific &&
+    best.rank > (ranked[1]?.rank ?? 0) &&
+    asksForLink(prompt) &&
+    namesDestination(best.row, prompt) &&
+    !ranked.slice(1).some(({ row }) => row.href !== best.row.href && namesDestination(row, prompt)),
+  );
+  if (direct) {
+    append(best.row);
+  } else if (previousTopic && previousTopic.rank > ranked[0].rank && !ranked[0].specific) {
     append(previousTopic.row);
   } else {
     const other =
@@ -267,5 +327,12 @@ export function adminDirectory(
         });
       });
   };
-  return { current: links.current, preview, records: contextRecords(ranked.map(({ row }) => row)), explain, search };
+  return {
+    current: links.current,
+    direct: direct && preview.length === 1,
+    preview,
+    records: contextRecords(ranked.map(({ row: { aliases: _aliases, ...row } }) => row)),
+    explain,
+    search,
+  };
 }

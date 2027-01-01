@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "흐름 설정",
   "flows.event.identity.desktop.connected": "데스크톱 앱 연결됨",
   "flows.event.identity.desktop.ended": "데스크톱 앱 보고서 전송됨",
   "flows.paths.check": "신청 없이 현재 규정과 승인자를 확인합니다.",

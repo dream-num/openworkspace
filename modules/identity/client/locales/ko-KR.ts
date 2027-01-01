@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "서비스 계정",
+  "identity.sa.overview": "기본 정보",
+  "identity.sa.access": "액세스 권한",
+  "identity.sa.delivery": "메시지 전송",
+  "identity.sa.manageCredentials": "인증 정보 관리",
+  "identity.sa.search": "이름, 담당자, 용도 또는 ID 검색",
+  "identity.sa.push": "전송 권한",
   "identity.request.admin.open": "관리자 화면에서 확인",
   "identity.request.admin.verify": "결과 확인 후 종료",
   "identity.request.admin.verified": "결과 확인됨",
@@ -145,7 +152,6 @@ export default {
   "identity.sa.chooseResponsible": "구성원 선택",
   "identity.sa.clientId": "클라이언트 ID",
   "identity.sa.clientSecret": "클라이언트 보안 비밀",
-  "identity.sa.close": "닫기",
   "identity.sa.copied": "복사됨",
   "identity.sa.copy": "복사",
   "identity.sa.copyOf": "{what} 복사",
@@ -191,7 +197,6 @@ export default {
   "identity.sa.reachNone": "아직 권한을 부여받지 않아 어떤 리소스에도 액세스할 수 없습니다.",
   "identity.sa.reachNote":
     "서비스 계정은 파일, 폴더 또는 다른 리소스에 대한 역할을 직접 부여받기 전까지 아무것도 액세스할 수 없습니다.",
-  "identity.sa.reachOf": "{name}의 액세스 가능 리소스",
   "identity.sa.reachTitle": "{name}의 액세스 가능 리소스",
   "identity.sa.resource": "리소스",
   "identity.sa.responsible": "책임자",

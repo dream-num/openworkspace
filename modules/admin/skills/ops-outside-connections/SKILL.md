@@ -12,7 +12,7 @@ Open Workspace {{version}}. Use this operations runbook when a per-connection ci
 
 ## Rules
 
-1. **Never ask for a secret, and never repeat one.** Never ask a steward or administrator to paste API keys, OAuth client secrets, or outside admin credentials into chat; direct them to Admin › Apps › Connections for flows.
+1. **Never ask for a secret, and never repeat one.** Never ask a steward or administrator to paste API keys, OAuth client secrets, or outside admin credentials into chat; direct them to Admin › Connections › Connections for flows.
 2. **Ask before anything that changes how people sign in, or deletes, restores or moves data.** Resetting a circuit breaker manually, changing steward assignments, or rotating credentials must be proposed with an effect preview and run only after human confirmation.
 3. **Say what you could not verify.** Clearly report upstream vendor outages, external network failures, or outside account lockouts that cannot be inspected from the workspace.
 4. **Never repair outside systems.** Open Workspace detects failures, isolates the failing path by holding affected flow runs, and notifies stewards; it never attempts to repair, patch, or reconfigure external systems.
@@ -52,7 +52,7 @@ External SaaS services, vendor APIs, partner webhooks, external OAuth identity p
 | What you see | What it means, and what to do |
 | --- | --- |
 | Probe fails while `half_open` | The external endpoint is still unhealthy; the breaker atomically returns to `open` and held runs remain safely paused. Keep the breaker open and let the steward escalate manually using the display-only outside contact. |
-| `credentialIssueKind` is `refused_signin`, `oauth_refresh_error`, or `aging_key` | The connection's credentials are rejected or stale. Direct the steward or administrator to rotate or reconnect credentials in Admin › Apps › Connections for flows, then run `capability:automation.health.probe`. |
+| `credentialIssueKind` is `refused_signin`, `oauth_refresh_error`, or `aging_key` | The connection's credentials are rejected or stale. Direct the steward or administrator to rotate or reconnect credentials in Admin › Connections › Connections for flows, then run `capability:automation.health.probe`. |
 | Emergency Stop active (`conflict`) | Automated remediation is blocked while Emergency Stop is active (`capability:admin.emergencystop.get`). |
 
 ## Undo

@@ -131,6 +131,24 @@ test("the generated lists import chosen public contributions without editing ent
   assert.doesNotMatch(readFileSync(join(root, "apps/api/package.json"), "utf8"), /office/);
 });
 
+test("generated Admin forms follow installed modules without importing their server code", (context) => {
+  const root = workspace(context);
+  const file = "modules/office/server/package.json";
+  const office = JSON.parse(readFileSync(join(root, file), "utf8"));
+  const form = { settingsFor: "office", section: "apps", group: "documents", topic: 1, order: 20 };
+  office.openWorkspace.admin = [form];
+  write(root, file, office);
+  const registry = (selected) => moduleLists(root, complete(loadFeatures(root), selected));
+  const page = (lists) => lists.written.find((item) => item.file === "apps/web/src/apps/admin.ts").text;
+  assert.doesNotMatch(page(registry([])), /"settingsFor": "office"/);
+  const enabled = page(registry(["office"]));
+  assert.ok(enabled.includes(JSON.stringify([form], null, 2)));
+  assert.doesNotMatch(enabled, /office\/server/);
+  office.openWorkspace.admin.push(form);
+  write(root, file, office);
+  assert.match(registry(["office"]).problems.join(" "), /Two Admin entries place the settings of office/);
+});
+
 test("a description that is wrong stops everything with every reason", (context) => {
   const root = workspace(context);
   write(root, "modules/drive/module.json", {

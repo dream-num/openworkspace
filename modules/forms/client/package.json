@@ -15,6 +15,15 @@
     "@open-workspace/intl": "workspace:*"
   },
   "openWorkspace": {
+    "admin": [
+      {
+        "settingsFor": "forms",
+        "section": "apps",
+        "group": "documents",
+        "topic": 1,
+        "order": 60
+      }
+    ],
     "client": [
       {
         "export": "forms",

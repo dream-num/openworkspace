@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "AI và tác nhân",
+  "admin.section.operations": "Vận hành hệ thống",
+  "admin.nav.delivery": "Gửi tin nhắn",
   "admin.indexing.steps": "Chọn nguồn, chờ lập chỉ mục rồi đối chiếu kết quả với bản gốc.",
   "admin.indexing.connect": "1 · Kết nối nguồn",
   "admin.indexing.recent": "Các tác vụ lập chỉ mục gần đây cho nội dung bạn có thể đọc",

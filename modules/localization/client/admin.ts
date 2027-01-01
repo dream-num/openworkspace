@@ -17,6 +17,7 @@ export const localizationPages: AdminPage[] = [
   {
     id: "localization.packs",
     section: "account",
+    topic: 2,
     name: "Language packs",
     messages: "localization",
     order: 35,

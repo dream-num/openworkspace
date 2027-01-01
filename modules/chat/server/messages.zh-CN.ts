@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "服务账号 · {name}",
+  "chat.push.body": "{text}",
   "chat.poll.open": "**投票**：{question}",
   "chat.poll.closed": "**投票已结束**：{question}",
   "chat.poll.option": "{option}：{count, number} 票（{share}）",

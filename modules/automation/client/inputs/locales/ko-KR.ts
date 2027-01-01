@@ -1474,6 +1474,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "업로드한 셀프 동영상 하나만 첨부할 수 있습니다. 길이와 크기를 지정하고 발신자의 동영상 메시지 권한과 길이 제한을 지키세요.",
   "flows.actionInput.chat.message.send.clip.label": "동영상 메시지",
+  "flows.actionInput.chat.push.send.conversation.hint": "내부 그룹 또는 스페이스 ID입니다.",
+  "flows.actionInput.chat.push.send.user.hint": "개인 알림을 받을 재직 중인 직원의 ID입니다.",
   "flows.actionInput.chat.message.send.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.message.send.everyone.hint": "본문에서 @all로 모두를 멘션하는 것과 같습니다.",
   "flows.actionInput.chat.message.send.expectedUser.hint": "작성 후 로그인한 사용자가 바뀌면 전송을 거부합니다.",
@@ -3753,6 +3755,7 @@ export default {
   "flows.actionInput.label.segmentId": "구간 ID",
   "flows.actionInput.label.selectedDepartmentId": "선택한 부서 ID",
   "flows.actionInput.label.selectedFileIds": "선택한 파일 ID",
+  "flows.actionInput.label.selectedServiceAccountId": "선택한 서비스 계정 ID",
   "flows.actionInput.label.selectedGroupId": "선택한 그룹 ID",
   "flows.actionInput.label.selectedRoleId": "선택한 역할 ID",
   "flows.actionInput.label.selectedRows": "선택한 행",

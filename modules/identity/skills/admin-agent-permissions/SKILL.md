@@ -51,7 +51,7 @@ When the administrator asks you to help with their requests: list them with `rol
 
 **What apps may be granted, and for how long.** Each person grants each app for themselves; admitting an app to the organization gives it nobody's files, mail or calendar.
 
-- `setting:identity.appAccess`: `any` (people may grant any app the administrators did not block) or `trusted` (only apps the administrators trust, in Admin › Security › App access control). Turning it to `trusted` refuses every untrusted app's next call for everyone: ask first.
+- `setting:identity.appAccess`: `any` (people may grant any app the administrators did not block) or `trusted` (only apps the administrators trust, in Admin › Security › Access policies › App access control). Turning it to `trusted` refuses every untrusted app's next call for everyone: ask first.
 - Durations a person chooses from: `setting:identity.grantDefault` (30 days), `setting:identity.grantMaximum` (90 days), `setting:identity.grantUntilRevoked` (off), and per app `setting:identity.grantAppRules`, one entry per app: its client id, its default, its longest and whether "until revoked" is offered, such as `sales P1D P7D false`. The values are `once`, `P1D`, `P7D`, `P30D`, `P90D` and, where allowed, `until_revoked`.
 - Taking one person's grant of an app away: `capability:identity.grant.revoke` with the `grant`, `expectedWorkspace` and `expectedGrantedAt` read from the list. Its tokens stop at once. It changes what that person's app can do: ask first.
 

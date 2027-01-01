@@ -116,7 +116,7 @@ test("an outside agent makes a sheet where no model is configured; only a direct
 
     // Admin › AI models: no call was made, and this month's cost is nothing on every line (AGP-073).
     await visit(hedy, "#/admin");
-    await openAdminPage(hedy, "Apps", "AI & knowledge", "AI models and policies");
+    await openAdminPage(hedy, "AI & agents", "AI models and policies");
     await expect(hedy.getByRole("heading", { name: "AI models and policies", level: 1 })).toBeVisible();
     await hedy.getByRole("tab", { name: "Usage", exact: true }).click();
     await expect(hedy.getByText("No model has been called yet.", { exact: true })).toBeVisible();
@@ -186,7 +186,7 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
 
     // 2. Admin nav hides Processes, Skills, Workspace Agent, Setup help; AI models hides Roles, Learning, Releases tabs.
     await visit(hedy, "#/admin");
-    const adminNav = await expandAdmin(hedy, "Apps", "AI & knowledge");
+    const adminNav = await expandAdmin(hedy, "AI & agents");
     await expect(adminNav.getByRole("link", { name: "AI models and policies", exact: true })).toBeVisible();
     await expect(adminNav.getByRole("link", { name: "Processes", exact: true, includeHidden: true })).toHaveCount(0);
     await expect(adminNav.getByRole("link", { name: "Skills", exact: true, includeHidden: true })).toHaveCount(0);

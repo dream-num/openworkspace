@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Account di servizio · Autorizzazioni di invio",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Scegli i destinatari di ciascun account di servizio. I proprietari dei gruppi gestiscono le pubblicazioni.",
   "organization.trial.domain": "Prova dominio esterno",
   "organization.trial.summary": "Partner attendibili {count} · Domini verificati {own}",
   "organization.trial.hint":

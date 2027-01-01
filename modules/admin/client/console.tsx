@@ -1,5 +1,6 @@
 import { refreshSession, useSession } from "@open-workspace/client-core/account";
-import type { AdminPage, AdminSection } from "@open-workspace/client-core/admin";
+import { adminSettingsPage } from "@open-workspace/client-core/admin";
+import type { AdminPage, AdminPlacement, AdminSection } from "@open-workspace/client-core/admin";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
@@ -7,8 +8,10 @@ import { Search } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { routes } from "@open-workspace/core/api";
+import { serviceAccountPageId, pushPermissionsPageId } from "@open-workspace/core/surface";
 import { useEffect, useRef, useState } from "react";
 import { ImpactDialog } from "./ImpactDialog";
+import { orderNavigation } from "./navigation-order";
 
 /*
  * The console's skeleton, after Google's: the pages each section has there. A page nothing here has built yet is kept
@@ -18,11 +21,9 @@ import { ImpactDialog } from "./ImpactDialog";
  */
 
 /** A page of the console as the navigation shows it. */
-export interface Entry {
+export interface Entry extends AdminPlacement {
   id: string;
-  section: AdminSection;
   name: string;
-  order: number;
   /** Where it opens. */
   href: string;
   /** Not built: the work package that brings it, or "" when none is planned yet. */
@@ -33,19 +34,42 @@ export interface Entry {
 
 /** The pages Google's console has that nothing here has built yet, with the work package that brings each. */
 const placeholders: Omit<Entry, "href" | "messages">[] = [
-  { id: "organization.users", section: "directory", name: "Users", order: 10, planned: "W4" },
-  { id: "organization.groups", section: "directory", name: "Groups", order: 20, planned: "W4" },
+  { id: "organization.users", section: "directory", topic: 1, name: "Users", order: 10, planned: "W4" },
+  { id: "organization.groups", section: "directory", topic: 1, name: "Groups", order: 20, planned: "W4" },
   // Groups are what directories carry, so the organization has no tree of departments (modules/organization).
   { id: "organization.units", section: "directory", name: "Organizational units", order: 30, planned: "" },
-  { id: "calendar.resources", section: "directory", name: "Buildings and resources", order: 40, planned: "P1" },
+  {
+    id: "calendar.resources",
+    section: "directory",
+    group: "collaboration",
+    topic: 1,
+    name: "Buildings and resources",
+    order: 40,
+    planned: "P1",
+  },
   { id: "devices.endpoints", section: "devices", name: "Mobile and endpoints", order: 10, planned: "" },
-  { id: "identity.authentication", section: "security", name: "Authentication", order: 10, planned: "" },
-  { id: "authorization.access", section: "security", name: "Access and data control", order: 20, planned: "W5" },
-  { id: "console.audit", section: "reporting", name: "Audit and investigation", order: 10, planned: "W7" },
+  {
+    id: "identity.authentication",
+    section: "security",
+    group: "signIn",
+    name: "Authentication",
+    order: 10,
+    planned: "",
+  },
+  {
+    id: "authorization.access",
+    section: "security",
+    group: "access",
+    topic: 1,
+    name: "Access and data control",
+    order: 20,
+    planned: "W5",
+  },
+  { id: "console.audit", section: "reporting", topic: 1, name: "Audit and investigation", order: 10, planned: "W7" },
   { id: "console.reports", section: "reporting", name: "Reports", order: 20, planned: "" },
   { id: "console.billing", section: "billing", name: "Subscriptions", order: 10, planned: "" },
-  { id: "console.roles", section: "account", name: "Admin roles", order: 20, planned: "W4" },
-  { id: "localization.settings", section: "account", name: "Language and region", order: 30, planned: "G2" },
+  { id: "console.roles", section: "security", group: "access", name: "Admin roles", order: 20, planned: "W4" },
+  { id: "localization.settings", section: "account", topic: 2, name: "Language and region", order: 30, planned: "G2" },
   { id: "region.settings", section: "account", name: "Data regions", order: 40, planned: "G9" },
 ];
 
@@ -56,6 +80,8 @@ const sectionNames: Record<AdminSection, string> = {
   directory: "Directory",
   devices: "Devices",
   apps: "Apps",
+  ai: "AI & agents",
+  operations: "System operations",
   connections: "Connections",
   security: "Security",
   reporting: "Reporting",
@@ -76,7 +102,7 @@ export function entries(
   contributed: AdminPage[],
   settings: { module: string; name: string }[],
   role?: { overview: boolean },
-): Entry[] {
+) {
   // A module that contributes its settings page itself (`<module>.settings`) has one entry, its own, and the console
   // draws the module's settings under what the page shows.
   const own = new Set(contributed.map((page) => page.id));
@@ -84,34 +110,30 @@ export function entries(
   // When both pages are available the shared profile editor is reached from the agent page.
   const agents = contributed.some((page) => `#/admin/p/${page.id}` === "#/admin/p/copilot.agents");
   const listed = contributed.filter(
-    (page) => !page.unlisted && !(agents && `#/admin/p/${page.id}` === "#/admin/p/identity.sharedagents"),
+    (page) =>
+      !page.unlisted &&
+      !(page.id === pushPermissionsPageId && own.has(serviceAccountPageId)) &&
+      !(agents && `#/admin/p/${page.id}` === "#/admin/p/identity.sharedagents"),
   );
   const all: Entry[] = [
     ...(!role || role.overview ? [{ ...overview, href: `#/admin/p/${overview.id}`, messages: "admin" }] : []),
     ...settings
       .filter(({ module }) => !managed.has(module))
-      .map(({ module, name }, index) =>
-        module === "workspace" || module === "localization"
-          ? {
-              id: `${module}.settings`,
-              section: "account" as const,
-              name,
-              order: module === "workspace" ? 10 : 30,
-              href: `#/admin/${module}`,
-              messages: "admin",
-            }
-          : {
-              id: `${module}.settings`,
-              section: "apps" as const,
-              name,
-              order: module === "copilot" ? 32 : 100 + index,
-              href: `#/admin/${module}`,
-              messages: "admin",
-            },
-      ),
+      .map(({ module, name }, index) => ({
+        section: "apps" as const,
+        order: 100 + index,
+        ...adminSettingsPage(module),
+        id: `${module}.settings`,
+        name,
+        href: `#/admin/${module}`,
+        messages: "admin",
+      })),
     ...listed.map((page) => ({
       id: page.id,
       section: page.section,
+      group: page.group,
+      topic: page.topic,
+      aliases: page.aliases,
       name: page.name,
       order: page.order,
       href: `#/admin/p/${page.id}`,
@@ -122,7 +144,7 @@ export function entries(
     if (!own.has(placeholder.id) && !all.some((entry) => entry.id === placeholder.id))
       all.push({ ...placeholder, href: `#/admin/p/${placeholder.id}`, messages: "admin" });
   }
-  return all.sort((left, right) => left.order - right.order);
+  return orderNavigation(all);
 }
 
 /** The id of the page a module's settings are on, which a module contributes to put something of its own above them. */

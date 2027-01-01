@@ -28,6 +28,8 @@ The desktop conversation contributes a permission-checked timeline to the assist
 
 **Conversation administration (CHAT-072, CAT-42).** In Admin › Apps › Chat › Conversations, search groups and spaces by name or ID and expand one to manage its members. The [browser tests](../../tests/admin-settings.spec.ts) cover private conversations, paging, search and on-demand rosters.
 
+**Service account push (CHAT-015, CHAT-080 to CHAT-084).** An owner can enable text posts from individual service accounts in **View members → Manage members** for an internal group or space. In **Admin → Service accounts → Push permissions**, choose the account and allow private notifications for the organization, departments or individuals. A delegated administrator with `chat.push.manage` can edit rules only within assigned departments. The [MCP examples](../../docs/guides/mcp.md#service-account-push) use the service account’s own identity. Neither permission includes reading the conversation or inbox.
+
 An organization administrator who manages a space can [authorize a service account to publish reviewed announcements](skills/admin-chat/SKILL.md#approve-an-organizations-announcements). The service account receives publication rights only for that space. Members see its name and the organization agent badge.
 
 In an internal space with an enabled organization goal flow, members can select the service account in the mention picker and submit a goal. Only the addressed message goes to that flow. The service's responsible employee reviews the proposed response before it appears in Chat. [Administrator setup](skills/admin-chat/SKILL.md#approve-an-organizations-announcements).

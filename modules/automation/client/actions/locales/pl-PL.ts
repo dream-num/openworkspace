@@ -423,6 +423,8 @@ export default {
     "Usuwa wiadomość z Twojej listy oznaczonych gwiazdką, zachowując oryginał.",
   "flows.actionDescription.chat.notification.get": "Otwiera powiadomienie, aby pokazać powiązaną treść czatu.",
   "flows.actionDescription.chat.notification.list": "Wyświetla Twoje powiadomienia z czatu od najnowszych.",
+  "flows.actionDescription.chat.push.send":
+    "Wyślij tekst z konta usługi do jednej dozwolonej grupy wewnętrznej, przestrzeni lub osoby bez dołączania do rozmowy i dostępu do jej historii.",
   "flows.actionDescription.chat.pin.list": "Pokazuje wszystkie przypięte wiadomości w rozmowie.",
   "flows.actionDescription.chat.poll.close": "Zamyka ankietę i publikuje wyniki w rozmowie.",
   "flows.actionDescription.chat.poll.create": "Rozpoczyna w rozmowie ankietę z 2–10 opcjami.",

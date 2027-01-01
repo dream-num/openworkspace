@@ -1,15 +1,29 @@
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
+import { adminPages, useOrganizationAdminLink } from "@open-workspace/client-core/admin";
+import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
+import "./apps.css";
 import { errorText } from "@open-workspace/client-core/shell";
+import { provideAdminSurface } from "@open-workspace/client-core/surface";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { Tabs } from "@open-workspace/client-core/ui/Tabs";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { firstFace } from "@open-workspace/core/agent-face";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import { serviceAccountCapabilities as ops, serviceScopes } from "@open-workspace/core/service-account";
+import {
+  isServicePushResource,
+  serviceAccountCapabilities as ops,
+  serviceScopes,
+} from "@open-workspace/core/service-account";
 import type { ServiceAccount, ServiceAccountIssue, ServiceScope } from "@open-workspace/core/service-account";
+import { serviceAccountPageId, pushPermissionsPageId } from "@open-workspace/core/surface";
 import { useCallback, useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import "./connect.css";
@@ -18,7 +32,7 @@ import { ActivityList } from "./AgentActivity";
 import type { ReadTasks } from "./AgentActivity";
 
 /*
- * Security › App access control › Service accounts (K6, decision 0056): the organization's own callers, kept apart
+ * Security › Service accounts (K6, decision 0056): the organization's own callers, kept apart
  * from the apps its people gave access to their accounts. An administrator creates one with a name, what it is for
  * and who answers for it, sees what it was given and when it last called, gives it a new credential with an overlap
  * for the old ones, revokes its credentials at once, and disables it. A secret is on the screen once, in the dialog
@@ -60,7 +74,20 @@ function keyOf(text: string): unknown {
   }
 }
 
-export default function ServiceAccounts() {
+function face(account: ServiceAccount) {
+  return (
+    <AgentAvatar
+      agentId={account.id}
+      agentName={account.name}
+      face={firstFace(account.id)}
+      size={40}
+      owner={{ kind: "organization" }}
+      still
+    />
+  );
+}
+export default function ServiceAccounts({ route }: AdminPageProps) {
+  const push = useOrganizationAdminLink("#/admin/p/chat.publishers");
   const t = useT();
   const locale = useLocale();
   const when = (time: number) =>
@@ -72,8 +99,6 @@ export default function ServiceAccounts() {
   const [editing, setEditing] = useState<ServiceAccount | "new">();
   const [rotating, setRotating] = useState<ServiceAccount>();
   const [revoking, setRevoking] = useState<ServiceAccount>();
-  const [reaching, setReaching] = useState<ServiceAccount>();
-  const [watching, setWatching] = useState<ServiceAccount>();
   const [issued, setIssued] = useState<ServiceAccountIssue>();
 
   const load = useCallback(() => {
@@ -105,154 +130,253 @@ export default function ServiceAccounts() {
   }
   const scopes = (account: ServiceAccount) => account.scopes.map((scope) => t(scopeMessage[scope])).join(" · ");
 
+  const [query, setQuery] = useState("");
+  const [linked, section] = route.split("?")[0].split("/");
+  const account = accounts?.find((row) => encodeURIComponent(row.id) === linked);
+  const selectedServiceAccountId = account?.id;
+  useEffect(
+    () =>
+      selectedServiceAccountId
+        ? provideAdminSurface({ app: "admin", page: serviceAccountPageId, selectedServiceAccountId })
+        : undefined,
+    [selectedServiceAccountId, route],
+  );
+  const publisher = adminPages().find((page) => page.id === pushPermissionsPageId);
+  const home = "#/admin/p/identity.serviceaccounts";
+  const href = (row: ServiceAccount) => home + "/" + encodeURIComponent(row.id);
+  const filter = query.trim().toLocaleLowerCase(locale);
+  const visible = accounts?.filter((row) =>
+    [row.name, row.id, row.responsible.name, row.purpose].some((value) =>
+      value.toLocaleLowerCase(locale).includes(filter),
+    ),
+  );
+  const state = (row: ServiceAccount) => (
+    <span className={`ad-status${row.state === "disabled" ? " not_loaded" : ""}`}>
+      {t(row.state === "disabled" ? "identity.sa.disabled" : "identity.sa.active")}
+    </span>
+  );
+  const edit = (row: ServiceAccount) => (
+    <Button variant="outlined" onClick={() => setEditing(row)}>
+      {t("identity.sa.edit")}
+    </Button>
+  );
+  const tabs = account
+    ? [
+        {
+          value: "overview",
+          label: t("identity.sa.overview"),
+          panel: (
+            <>
+              <dl className="id-sa-info">
+                <dt>{t("identity.sa.purpose")}</dt>
+                <dd>{account.purpose}</dd>
+                <dt>{t("identity.sa.responsible")}</dt>
+                <dd>
+                  {account.responsible.name} ·{" "}
+                  <a className="id-link" href={"#/agents/shared/" + encodeURIComponent(account.id)}>
+                    {t("identity.shared.people")}
+                  </a>
+                </dd>
+                <dt>{t("identity.sa.lastCalled")}</dt>
+                <dd>{account.usedAt === undefined ? t("identity.sa.never") : when(account.usedAt)}</dd>
+              </dl>
+              <div className="ad-actions">
+                {edit(account)}
+                <Button
+                  variant="outlined"
+                  aria-label={t(account.state === "active" ? "identity.sa.disableOf" : "identity.sa.enableOf", {
+                    name: account.name,
+                  })}
+                  onClick={() => void toggle(account)}
+                >
+                  {t(account.state === "active" ? "identity.sa.disable" : "identity.sa.enable")}
+                </Button>
+              </div>
+            </>
+          ),
+        },
+        {
+          value: "access",
+          label: t("identity.sa.access"),
+          panel: (
+            <>
+              <div className="id-heading">
+                <div>
+                  <strong>{scopes(account) || t("identity.sa.noScopes")}</strong>
+                  {account.scopes.includes("administer") && !account.administers && (
+                    <p className="id-note">{t("identity.sa.administerClosed")}</p>
+                  )}
+                </div>
+                {edit(account)}
+              </div>
+              <ReachOf key={account.id} account={account} />
+            </>
+          ),
+        },
+        ...(push && publisher
+          ? [
+              {
+                value: "push",
+                label: t("identity.sa.delivery"),
+                panel: <publisher.Page route={linked} panel="account" />,
+              },
+            ]
+          : []),
+        {
+          value: "credentials",
+          label: t("identity.sa.manageCredentials"),
+          panel: (
+            <>
+              {account.credentials.length ? (
+                <ul className="id-credentials" aria-label={t("identity.sa.credentials")}>
+                  {account.credentials.map((credential) => (
+                    <li key={credential.id}>
+                      {t(credential.kind === "key" ? "identity.sa.key" : "identity.sa.secret")} ·{" "}
+                      {when(credential.createdAt)}
+                      {credential.expiresAt !== undefined && (
+                        <span className="id-note">
+                          {" "}
+                          · {t("identity.sa.worksUntil", { date: when(credential.expiresAt) })}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{t("identity.sa.noCredentials")}</p>
+              )}
+              <p className="id-note">{t("identity.sa.howToSignIn")}</p>
+              <div className="ad-actions">
+                <Button
+                  variant="outlined"
+                  aria-label={t("identity.sa.rotateOf", { name: account.name })}
+                  onClick={() => setRotating(account)}
+                >
+                  {t("identity.sa.rotate")}
+                </Button>
+                <Button
+                  variant="text"
+                  aria-label={t("identity.sa.revokeOf", { name: account.name })}
+                  disabled={!account.credentials.length}
+                  onClick={() => setRevoking(account)}
+                >
+                  {t("identity.sa.revoke")}
+                </Button>
+              </div>
+            </>
+          ),
+        },
+        {
+          value: "activity",
+          label: t("identity.agents.sa.activity"),
+          panel: <ActivityOf key={account.id} account={account} />,
+        },
+      ]
+    : [];
   return (
     <section className="ad-section id-accounts" aria-labelledby="id-accounts-title">
-      <div className="id-heading">
-        <div>
-          <h2 id="id-accounts-title">{t("identity.sa.title")}</h2>
-          <p className="ad-lead">{t("identity.sa.lead")}</p>
-        </div>
-        <button type="button" className="ad-button primary" disabled={!accounts} onClick={() => setEditing("new")}>
-          {t("identity.sa.create")}
-        </button>
-      </div>
+      {linked ? (
+        <>
+          <a className="id-link" href={home}>
+            ‹ {t("identity.sa.title")}
+          </a>
+          {account ? (
+            <>
+              <header className="id-sa-header">
+                {face(account)}
+                <div>
+                  <h1 id="id-accounts-title">
+                    <bdi>{account.name}</bdi>
+                  </h1>
+                  <code className="id-code">{account.id}</code>
+                </div>
+                {state(account)}
+              </header>
+              <Tabs
+                key={account.id}
+                aria-label={account.name}
+                value={tabs.some((tab) => tab.value === section) ? section : "overview"}
+                items={tabs}
+                onValueChange={(value) => {
+                  location.hash = href(account) + "/" + value;
+                }}
+              />
+            </>
+          ) : (
+            accounts && <p role="alert">{t("identity.sa.unavailable")}</p>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="id-heading">
+            <div>
+              <h1 id="id-accounts-title">{t("identity.admin.identity.serviceaccounts.name")}</h1>
+              <p className="ad-lead">{t("identity.sa.lead")}</p>
+            </div>
+            <Button variant="filled" disabled={!accounts} onClick={() => setEditing("new")}>
+              {t("identity.sa.create")}
+            </Button>
+          </div>
+          {accounts &&
+            (accounts.length ? (
+              <>
+                <TextField
+                  type="search"
+                  aria-label={t("identity.sa.search")}
+                  placeholder={t("identity.sa.search")}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+                <div className="id-sa-list">
+                  {visible?.map((row) => (
+                    <div className="id-sa-row" key={row.id}>
+                      <a href={href(row)} className="id-sa-who">
+                        {face(row)}
+                        <div>
+                          <strong>
+                            <bdi>{row.name}</bdi>
+                          </strong>
+                          <small>{row.purpose}</small>
+                        </div>
+                      </a>
+                      <div>
+                        <small>{t("identity.sa.responsible")}</small>
+                        {row.responsible.name}
+                      </div>
+                      {state(row)}
+                      <div className="id-actions">
+                        {push && (
+                          <Button variant="text" href={href(row) + "/push"}>
+                            {t("identity.sa.push")}
+                          </Button>
+                        )}
+                        <Button variant="outlined" href={href(row)}>
+                          {t("identity.sa.overview")}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  {!visible?.length && (
+                    <p className="ad-message">{t("workspace.noMatchingKinds", { noun: t("identity.sa.title") })}</p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="ad-message">{t("identity.sa.none")}</p>
+            ))}
+        </>
+      )}
       {failure && (
         <p className="ad-error" role="alert">
           {t(failure)}
         </p>
       )}
       {!accounts && failure && (
-        <button type="button" className="ad-button" onClick={load}>
+        <Button variant="outlined" onClick={load}>
           {t("identity.apps.retry")}
-        </button>
+        </Button>
       )}
       {!accounts && !failure && <LoadingBar label={t("identity.sa.loading")} />}
-      {accounts && !accounts.length && <p className="ad-message">{t("identity.sa.none")}</p>}
-      {accounts && accounts.length > 0 && (
-        <div className="id-scroll">
-          <table className="ad-table" aria-label={t("identity.sa.title")}>
-            <thead>
-              <tr>
-                <th>{t("identity.sa.name")}</th>
-                <th>{t("identity.sa.responsible")}</th>
-                <th>{t("identity.sa.may")}</th>
-                <th>{t("identity.sa.credentials")}</th>
-                <th>{t("identity.sa.lastCalled")}</th>
-                <th>{t("identity.sa.state")}</th>
-                <th>{t("identity.sa.actions")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {accounts.map((account) => (
-                <tr key={account.id}>
-                  <td>
-                    <strong>{account.name}</strong>
-                    <br />
-                    <span className="id-note">{account.purpose}</span>
-                    <br />
-                    <code className="id-code">{account.id}</code>
-                  </td>
-                  <td>
-                    {account.responsible.name}
-                    <br />
-                    <a className="id-link" href={`#/agents/shared/${encodeURIComponent(account.id)}`}>
-                      {t("identity.shared.people")}
-                    </a>
-                  </td>
-                  <td>
-                    {scopes(account) || t("identity.sa.noScopes")}
-                    {account.scopes.includes("administer") && !account.administers && (
-                      <>
-                        <br />
-                        <span className="id-note">{t("identity.sa.administerClosed")}</span>
-                      </>
-                    )}
-                    <br />
-                    <button type="button" className="id-link" onClick={() => setReaching(account)}>
-                      {t("identity.sa.reachOf", { name: account.name })}
-                    </button>
-                  </td>
-                  <td>
-                    {account.credentials.length ? (
-                      <ul className="id-credentials">
-                        {account.credentials.map((credential) => (
-                          <li key={credential.id}>
-                            {t(credential.kind === "key" ? "identity.sa.key" : "identity.sa.secret")} ·{" "}
-                            {when(credential.createdAt)}
-                            {credential.expiresAt !== undefined && (
-                              <>
-                                <br />
-                                <span className="id-note">
-                                  {t("identity.sa.worksUntil", { date: when(credential.expiresAt) })}
-                                </span>
-                              </>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span className="id-note">{t("identity.sa.noCredentials")}</span>
-                    )}
-                  </td>
-                  <td>{account.usedAt === undefined ? t("identity.sa.never") : when(account.usedAt)}</td>
-                  <td>
-                    <span className={`ad-status${account.state === "disabled" ? " not_loaded" : ""}`}>
-                      {t(account.state === "disabled" ? "identity.sa.disabled" : "identity.sa.active")}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="id-actions">
-                      <button
-                        type="button"
-                        className="ad-button"
-                        aria-label={t("identity.agents.sa.activityOf", { name: account.name })}
-                        onClick={() => setWatching(account)}
-                      >
-                        {t("identity.agents.sa.activity")}
-                      </button>
-                      <button
-                        type="button"
-                        className="ad-button"
-                        aria-label={t("identity.sa.editOf", { name: account.name })}
-                        onClick={() => setEditing(account)}
-                      >
-                        {t("identity.sa.edit")}
-                      </button>
-                      <button
-                        type="button"
-                        className="ad-button"
-                        aria-label={t("identity.sa.rotateOf", { name: account.name })}
-                        onClick={() => setRotating(account)}
-                      >
-                        {t("identity.sa.rotate")}
-                      </button>
-                      <button
-                        type="button"
-                        className="ad-button"
-                        aria-label={t("identity.sa.revokeOf", { name: account.name })}
-                        disabled={!account.credentials.length}
-                        onClick={() => setRevoking(account)}
-                      >
-                        {t("identity.sa.revoke")}
-                      </button>
-                      <button
-                        type="button"
-                        className="ad-button"
-                        aria-label={t(account.state === "active" ? "identity.sa.disableOf" : "identity.sa.enableOf", {
-                          name: account.name,
-                        })}
-                        onClick={() => void toggle(account)}
-                      >
-                        {t(account.state === "active" ? "identity.sa.disable" : "identity.sa.enable")}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
       {editing && (
         <Details
           account={editing === "new" ? undefined : editing}
@@ -287,8 +411,6 @@ export default function ServiceAccounts() {
           }}
         />
       )}
-      {reaching && <ReachOf account={reaching} onClose={() => setReaching(undefined)} />}
-      {watching && <ActivityOf account={watching} onClose={() => setWatching(undefined)} />}
       {issued && <Issued issue={issued} when={when} onClose={() => setIssued(undefined)} />}
     </section>
   );
@@ -645,34 +767,23 @@ function Revoke({ account, onClose, onDone }: { account: ServiceAccount; onClose
  * own agents in My agents, read for the account. Nothing is undone from here: an act of the organization's is put
  * right by whoever may do that to the resource.
  */
-function ActivityOf({ account, onClose }: { account: ServiceAccount; onClose(): void }) {
+function ActivityOf({ account }: { account: ServiceAccount }) {
   const t = useT();
   const read = useCallback<ReadTasks>(
     (input) => callCapability("identity.serviceaccount.activity.list", { ...input, account: account.id }),
     [account.id],
   );
   return (
-    <Dialog
-      title={t("identity.agents.sa.activityOf", { name: account.name })}
-      className="id-dialog id-activity"
-      onClose={onClose}
-    >
-      <ActivityList
-        read={read}
-        undo={false}
-        empty={t("identity.agents.sa.none")}
-        label={t("identity.agents.sa.activityOf", { name: account.name })}
-      />
-      <div className="ad-actions">
-        <button type="button" className="ad-button" onClick={onClose}>
-          {t("identity.sa.close")}
-        </button>
-      </div>
-    </Dialog>
+    <ActivityList
+      read={read}
+      undo={false}
+      empty={t("identity.agents.sa.none")}
+      label={t("identity.agents.sa.activityOf", { name: account.name })}
+    />
   );
 }
 
-function ReachOf({ account, onClose }: { account: ServiceAccount; onClose(): void }) {
+function ReachOf({ account }: { account: ServiceAccount }) {
   const t = useT();
   const [reach, setReach] = useState<(Reach & { name?: string })[]>();
   const [failure, setFailure] = useState("");
@@ -683,8 +794,10 @@ function ReachOf({ account, onClose }: { account: ServiceAccount; onClose(): voi
         const { grants } = await callCapability<{ grants: Reach[] }>("authorization.grant.list", {
           subject: { kind: "user", id: account.id },
         });
+        // Send-only grants are shown under Message delivery. They do not give access to the conversation.
+        const resources = grants.filter((grant) => !isServicePushResource(grant.type));
         const named = await Promise.all(
-          grants.map(async (grant) => {
+          resources.map(async (grant) => {
             if (grant.type !== FILE_RESOURCE_TYPE) return grant;
             const found = await callCapability<{ file: { name: string } }>("drive.admin.file.get", {
               id: grant.id,
@@ -704,7 +817,7 @@ function ReachOf({ account, onClose }: { account: ServiceAccount; onClose(): voi
   const role = (name: string) =>
     t(`identity.sa.role.${["viewer", "commenter", "editor", "manager"].includes(name) ? name : "viewer"}`);
   return (
-    <Dialog title={t("identity.sa.reachTitle", { name: account.name })} className="id-dialog" onClose={onClose}>
+    <>
       <p className="id-note">{t("identity.sa.reachLead")}</p>
       {failure && (
         <p role="alert" className="ad-error">
@@ -735,12 +848,7 @@ function ReachOf({ account, onClose }: { account: ServiceAccount; onClose(): voi
           </tbody>
         </table>
       )}
-      <div className="ad-actions">
-        <button type="button" className="ad-button" onClick={onClose}>
-          {t("identity.sa.close")}
-        </button>
-      </div>
-    </Dialog>
+    </>
   );
 }
 

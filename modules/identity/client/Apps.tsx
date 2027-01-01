@@ -1,3 +1,4 @@
+import { useOrganizationAdminLink } from "@open-workspace/client-core/admin";
 import { capabilityAvailability, callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
@@ -9,7 +10,6 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { OAuthClientPolicyRules } from "@open-workspace/core/api";
 import { serviceAccountCapabilities } from "@open-workspace/core/service-account";
 import { useCallback, useEffect, useState } from "react";
-import ServiceAccounts from "./ServiceAccounts";
 import "./apps.css";
 
 interface Client {
@@ -39,6 +39,7 @@ const toCsv = (values?: readonly string[]) => (values ?? []).join(", ");
  */
 export default function Apps() {
   const t = useT();
+  const accountsLink = useOrganizationAdminLink("#/admin/p/identity.serviceaccounts");
   const [available, setAvailable] = useState<{ clients: boolean; accounts: boolean } | null>();
   const [attempt, setAttempt] = useState(0);
 
@@ -93,7 +94,11 @@ export default function Apps() {
       {available?.clients && <AppClients />}
       {available &&
         (available.accounts ? (
-          <ServiceAccounts />
+          accountsLink && (
+            <a className="id-link" href={accountsLink}>
+              {t("identity.sa.title")}
+            </a>
+          )
         ) : (
           <section className="ad-section id-auth-card" aria-labelledby="id-accounts-title">
             <h2 id="id-accounts-title">{t("identity.sa.title")}</h2>

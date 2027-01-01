@@ -1283,6 +1283,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "只允许附一个已上传的自拍视频，须提供时长和大小，并满足发送者的视频消息权限及时长限制。",
   "flows.actionInput.chat.message.send.clip.label": "视频消息",
+  "flows.actionInput.chat.push.send.conversation.hint": "内部群聊或空间的 ID。",
+  "flows.actionInput.chat.push.send.user.hint": "接收个人通知的在职成员 ID。",
   "flows.actionInput.chat.message.send.conversation.hint": "从会话列表或创建结果获取会话标识。",
   "flows.actionInput.chat.message.send.everyone.hint": "相当于在正文中提及所有人。",
   "flows.actionInput.chat.message.send.expectedUser.hint": "若撰写后登录用户已切换则拒绝发送。",
@@ -3345,6 +3347,7 @@ export default {
   "flows.actionInput.label.segmentId": "片段标识",
   "flows.actionInput.label.selectedDepartmentId": "选中部门标识",
   "flows.actionInput.label.selectedFileIds": "选中文件标识",
+  "flows.actionInput.label.selectedServiceAccountId": "选中的服务账号 ID",
   "flows.actionInput.label.selectedGroupId": "选中群组标识",
   "flows.actionInput.label.selectedRoleId": "选中角色标识",
   "flows.actionInput.label.selectedRows": "选中的行",

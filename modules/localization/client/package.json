@@ -23,6 +23,12 @@
     ],
     "admin": [
       {
+        "settingsFor": "localization",
+        "section": "account",
+        "topic": 2,
+        "order": 10
+      },
+      {
         "export": "localizationPages",
         "from": "./admin",
         "many": true,

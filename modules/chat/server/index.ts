@@ -140,6 +140,7 @@ import { chatSearch } from "./search.ts";
 import { openConversation } from "./secretary-material.ts";
 import { personalSecretaries } from "./secretary.ts";
 import type { SecretaryTask } from "./secretary.ts";
+import { servicePush } from "./service-push.ts";
 import { createChat } from "./service.ts";
 import type { ChatDeps } from "./service.ts";
 import settingsTranslations from "./settings.translations.ts";
@@ -308,6 +309,15 @@ export const chat: ServerModule = {
     resourceLinks: [chatResourceLinks],
     privileges: [
       {
+        id: "chat.push.manage",
+        name: "Service account notifications",
+        description:
+          "Manages private notifications from individual service accounts for the organization or assigned departments.",
+        acts: ["read", "manage_access"],
+        resourceKinds: ["chat.pushscope"],
+        departmentScopable: true,
+      },
+      {
         id: "chat.policy.manage",
         name: "Chat policies & settings",
         description:
@@ -328,6 +338,14 @@ export const chat: ServerModule = {
       },
     ],
     resourceRoles: [
+      {
+        resourceKind: "chat.pushscope",
+        label: "Service account notification audience",
+        roles: [
+          { role: "publisher", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
       {
         resourceKind: "chat.conversation",
         label: "Chat space or conversation",
@@ -729,7 +747,7 @@ export const chat: ServerModule = {
     async function admit(input: ChatPostTarget) {
       if (await isOn(input.workspace)) return service.admitApp(input);
     }
-    const reportChatAvailable = async (workspace: string) =>
+    const chatAvailable = async (workspace: string) =>
       (await isOn(workspace, { fresh: true })) && (await settings.configured(workspace));
     services.provide(
       PROGRAM_CONVERSATION,
@@ -742,10 +760,10 @@ export const chat: ServerModule = {
       }),
     );
     services.provide(PERSONAL_REPORT_CHAT, {
-      available: reportChatAvailable,
+      available: chatAvailable,
       send: (context, input, authorize) =>
         service.sendPersonalReport(context, input, async () => {
-          if (!(await reportChatAvailable(context.workspace)))
+          if (!(await chatAvailable(context.workspace)))
             throw new WorkspaceError("not_enabled", "Chat is unavailable.");
           await authorize();
         }),
@@ -828,8 +846,7 @@ export const chat: ServerModule = {
       chat: service,
       repository,
       provider,
-      available: async (workspace) =>
-        (await isOn(workspace, { fresh: true })) && (await settings.configured(workspace)),
+      available: chatAvailable,
       memberships: services.find(MEMBERSHIPS),
       accounts: services.find(SERVICE_ACCOUNTS),
       authorization: services.find(AUTHORIZATION),
@@ -1402,7 +1419,7 @@ export const chat: ServerModule = {
         polls,
         surveys,
         models: services.find(MODELS),
-        enabled: reportChatAvailable,
+        enabled: chatAvailable,
         async links(workspace, text) {
           const enabled = await settings.linkCardsWorkspace(workspace);
           return normalizeMessageLinks(services.find(RESOURCE_LINKS), workspace, text, undefined, enabled).map(
@@ -2225,6 +2242,17 @@ export const chat: ServerModule = {
         }),
         ...flowMessage.capabilities,
         announcements.grant as Capability,
+        ...servicePush({
+          chat: service,
+          privileges: services.find(ADMIN_PRIVILEGES),
+          provider,
+          accounts: services.find(SERVICE_ACCOUNTS),
+          authorization: services.find(AUTHORIZATION),
+          memberships,
+          notifications,
+          perMinute: settings.perMinute,
+          available: chatAvailable,
+        }),
         ...[...spaceAgent.capabilities, ...answers.capabilities].map(
           (capability) => ({ ...capability, availability: chatAvailability(settings) }) as Capability,
         ),

@@ -8,7 +8,7 @@ metadata:
 
 # Knowledge
 
-Open Workspace {{version}}. Use this when an administrator wants the workspace's search and answers to find content, or to keep some of it out: a folder of sensitive files, a confidential space. The content index takes passages from Drive's names, Office documents' text and Chat's messages as they change, and every result is checked against the reader's access at that moment: indexing never shows anyone something they could not open. What is administered is what is indexed at all, and where its text may be sent for search by meaning. Admin › Apps › Knowledge holds both, with **Content indexing** on the same page.
+Open Workspace {{version}}. Use this when an administrator wants the workspace's search and answers to find content, or to keep some of it out: a folder of sensitive files, a confidential space. The content index takes passages from Drive's names, Office documents' text and Chat's messages as they change, and every result is checked against the reader's access at that moment: indexing never shows anyone something they could not open. What is administered is what is indexed at all, and where its text may be sent for search by meaning. Admin › AI & agents › Knowledge holds both, with **Content indexing** on the same page.
 
 ## Page review in a private conversation
 
@@ -68,14 +68,14 @@ Nothing, unless a private model connection is to be added for embeddings: that i
 
 ## Cited meeting decisions and actions
 
-1. In Admin › Apps › AI models, test a chat connection, select a model for `knowledge.extract` and turn on **Decisions and commitments from meetings**.
+1. In Admin › AI & agents › AI models and policies, test a chat connection, select a model for `knowledge.extract` and turn on **Decisions and commitments from meetings**.
 2. Enable `setting:knowledge.expertise` if colleagues should be suggested from readable evidence. An employee can review and withdraw their own evidence through `capability:knowledge.expertise.mine` and `capability:knowledge.expertise.correct`; `capability:knowledge.expertise.search` answers at the requester's access. Read `setting:knowledge.extractChatTopics` before enabling model topic extraction. It also requires the space manager to enable topics in an internal Chat space. Read `setting:knowledge.privateExtraction`. Its default requires a private connection. If the organization chooses an external provider, explain that each request contains the selected minutes passages and apply the organization's decision about where those passages may go.
-3. Enable `setting:knowledge.extractMeetings` in Admin › Apps › Knowledge or use `capability:admin.setting.change` with the current version. The worker indexes existing and edited minutes. Search for a decision in the ontology examples and open its cited point. Check it with an employee who already has access.
+3. Enable `setting:knowledge.extractMeetings` in Admin › AI & agents › Knowledge or use `capability:admin.setting.change` with the current version. The worker indexes existing and edited minutes. Search for a decision in the ontology examples and open its cited point. Check it with an employee who already has access.
 4. Turn `setting:knowledge.extractMeetings` off to withdraw observations. The separate indexing control for Minutes also removes its searchable passages.
 
 ## Text in uploaded scans
 
-In Admin › Apps › Knowledge, set **OCR mode**, `setting:knowledge.ocrMode`. New organizations start with **Off**. An existing organization keeps its old remote choice from `setting:knowledge.ocrEnabled` until its first mode selection. After that, use the mode for all changes. Resetting it returns to the deployment default.
+In Admin › AI & agents › Knowledge, set **OCR mode**, `setting:knowledge.ocrMode`. New organizations start with **Off**. An existing organization keeps its old remote choice from `setting:knowledge.ocrEnabled` until its first mode selection. After that, use the mode for all changes. Resetting it returns to the deployment default.
 
 - **Remote** sends eligible uploads to a Document Intelligence Read API. A deployment administrator enters its origin in `setting:knowledge.ocrUrl`, its processing region in `setting:knowledge.ocrRegion` and the subscription key in `setting:knowledge.ocrCredential`. The credential stays in the masked Admin field. Clear the old credential before changing origins. Switching back to Remote reuses saved settings.
 - **Local** uses the optional OCR service on each machine. Verify its loopback port in `setting:workspace.ocrPort` and processing region in `setting:workspace.ocrRegion`. Select Tiny, Small (default) or Medium in `setting:knowledge.ocrLocalTier`. The reference figures describe the upstream benchmark. Test a sample before relying on it. An unavailable local model never triggers a remote request.

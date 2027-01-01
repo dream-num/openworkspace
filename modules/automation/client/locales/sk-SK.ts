@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Nastavenia tokov",
   "flows.event.identity.desktop.connected": "Aplikácia pre počítač sa pripojila",
   "flows.event.identity.desktop.ended": "Hlásenie aplikácie pre počítač bolo odoslané",
   "flows.paths.check": "Skontrolovať pravidlá a schvaľovateľov bez odoslania žiadosti.",

@@ -259,6 +259,8 @@ export default {
   "copilot.app.agent.name": "Profil agen",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Tanya Copilot",
+  "copilot.ask.enablePush": "Aktifkan notifikasi pribadi",
+  "copilot.ask.removePush": "Hapus aturan notifikasi pribadi",
   "copilot.ask.allow": "Izinkan",
   "copilot.ask.deny": "Jangan izinkan",
   "copilot.ask.destructive": "Tindakan ini tidak dapat diurungkan.",

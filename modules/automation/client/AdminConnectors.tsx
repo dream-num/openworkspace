@@ -1,4 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
+import { PEOPLE_ADD_SERVERS } from "@open-workspace/automation-contracts/connectors";
 import type {
   ConnectorConnectionView,
   ConnectorOperation,
@@ -193,7 +194,6 @@ interface Setting {
   effective: { value: unknown };
   own?: { version: number };
 }
-const PEOPLE_ADD = "automation.peopleAddServers";
 
 function Dialog({
   title,
@@ -285,7 +285,7 @@ function ConnectorList({ returning }: { returning: string | null }) {
   const setting = useLoaded(
     async () =>
       (await callCapability<Setting[]>("admin.setting.list", { scope: "organization" })).find(
-        (entry) => entry.key === PEOPLE_ADD,
+        (entry) => entry.key === PEOPLE_ADD_SERVERS,
       ),
     [],
   );
@@ -400,7 +400,7 @@ function ConnectorList({ returning }: { returning: string | null }) {
               onChange={(event) =>
                 void act(() =>
                   callCapability("admin.setting.change", {
-                    key: PEOPLE_ADD,
+                    key: PEOPLE_ADD_SERVERS,
                     value: event.target.checked,
                     expectedVersion: setting.value?.own?.version ?? 0,
                   }),

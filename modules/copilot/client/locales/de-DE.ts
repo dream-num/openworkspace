@@ -266,6 +266,8 @@ export default {
   "copilot.app.agent.name": "Agentenprofil",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Copilot fragen",
+  "copilot.ask.enablePush": "Private Benachrichtigungen aktivieren",
+  "copilot.ask.removePush": "Regel für private Benachrichtigungen entfernen",
   "copilot.ask.allow": "Zulassen",
   "copilot.ask.deny": "Nicht zulassen",
   "copilot.ask.destructive": "Dieser Vorgang lässt sich nicht rückgängig machen.",

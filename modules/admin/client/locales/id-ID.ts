@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "AI dan agen",
+  "admin.section.operations": "Operasi sistem",
+  "admin.nav.delivery": "Pengiriman pesan",
   "admin.indexing.steps": "Pilih sumber, tunggu pengindeksan dan cocokkan hasil dengan aslinya.",
   "admin.indexing.connect": "1 · Hubungkan sumber",
   "admin.indexing.recent": "Tugas pengindeksan terbaru untuk konten yang dapat Anda baca",

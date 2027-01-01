@@ -1628,6 +1628,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Adjunteu només una gravació pròpia ja pujada. Indiqueu durada i mida i respecteu els permisos de missatges de vídeo i el límit de durada del remitent.",
   "flows.actionInput.chat.message.send.clip.label": "Missatge de vídeo",
+  "flows.actionInput.chat.push.send.conversation.hint": "Identificador del grup intern o de l’espai.",
+  "flows.actionInput.chat.push.send.user.hint": "Identificador de l’empleat actiu que rebrà l’avís privat.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.message.send.everyone.hint": "Equival a esmentar tothom amb @all al text.",
@@ -4070,6 +4072,7 @@ export default {
   "flows.actionInput.label.segmentId": "ID del segment",
   "flows.actionInput.label.selectedDepartmentId": "ID del departament seleccionat",
   "flows.actionInput.label.selectedFileIds": "ID dels fitxers seleccionats",
+  "flows.actionInput.label.selectedServiceAccountId": "Identificador del compte de servei seleccionat",
   "flows.actionInput.label.selectedGroupId": "ID del grup seleccionat",
   "flows.actionInput.label.selectedRoleId": "ID del rol seleccionat",
   "flows.actionInput.label.selectedRows": "Files seleccionades",

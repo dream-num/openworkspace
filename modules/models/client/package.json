@@ -17,6 +17,11 @@
   "openWorkspace": {
     "admin": [
       {
+        "settingsFor": "models",
+        "section": "ai",
+        "order": 30
+      },
+      {
         "export": "modelsPages",
         "many": true,
         "order": 30

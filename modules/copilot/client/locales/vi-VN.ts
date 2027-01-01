@@ -260,6 +260,8 @@ export default {
   "copilot.app.agent.name": "Hồ sơ tác nhân",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Hỏi Copilot",
+  "copilot.ask.enablePush": "Bật thông báo riêng tư",
+  "copilot.ask.removePush": "Xoá quy tắc thông báo riêng tư",
   "copilot.ask.allow": "Cho phép",
   "copilot.ask.deny": "Không cho phép",
   "copilot.ask.destructive": "Không thể hoàn tác thao tác này.",

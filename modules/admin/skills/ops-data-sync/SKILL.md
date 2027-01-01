@@ -12,7 +12,7 @@ Open Workspace {{version}}. Use this operations runbook when daily patrol or flo
 
 ## Rules
 
-1. **Never ask for a secret, and never repeat one.** Never ask an administrator to paste database passwords, API tokens, or OAuth client secrets into chat; direct them to Admin › Apps › Data sync or Connections.
+1. **Never ask for a secret, and never repeat one.** Never ask an administrator to paste database passwords, API tokens, or OAuth client secrets into chat; direct them to Admin › Connections › Data connections & nodes or Admin › Connections › Connections for flows.
 2. **Ask before anything that changes how people sign in, or deletes, restores or moves data.** Pausing organization flows, acknowledging schema drift, or cancelling imports must always be proposed via `ask_for_plan` with an effect preview and run only after human confirmation.
 3. **Say what you could not verify.** Clearly report upstream database downtime, external API rate limits, or firewall rules that cannot be inspected from the workspace.
 4. **Run read-only diagnostics without asking.** Inspect open incidents, flow runs, and connection health before proposing mutations.
@@ -48,7 +48,7 @@ Upstream database credentials, external SaaS API quotas, and network ACLs betwee
 
 | What you see | What it means, and what to do |
 | --- | --- |
-| Connection test still fails after pausing flows | Credentials expired or upstream host blocked access. Fallback: rotate connection credentials in Admin › Apps › Data sync and acknowledge schema drift. |
+| Connection test still fails after pausing flows | Credentials expired or upstream host blocked access. Fallback: rotate connection credentials in Admin › Connections › Data connections & nodes and acknowledge schema drift. |
 | Emergency Stop active (`conflict`) | Remediation is blocked while Emergency Stop is active (`capability:admin.emergencystop.get`). |
 
 ## Undo

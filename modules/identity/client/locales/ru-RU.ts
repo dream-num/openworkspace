@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Сервисные аккаунты",
+  "identity.sa.overview": "Основные сведения",
+  "identity.sa.access": "Права доступа",
+  "identity.sa.delivery": "Отправка сообщений",
+  "identity.sa.manageCredentials": "Учётные данные",
+  "identity.sa.search": "Поиск по имени, ответственному, назначению или ID",
+  "identity.sa.push": "Права на отправку",
   "identity.request.admin.open": "Открыть консоль",
   "identity.request.admin.verify": "Проверить и закрыть",
   "identity.request.admin.verified": "Результат подтверждён",
@@ -153,7 +160,6 @@ export default {
   "identity.sa.chooseResponsible": "Выбрать участника",
   "identity.sa.clientId": "ID клиента",
   "identity.sa.clientSecret": "Секрет клиента",
-  "identity.sa.close": "Закрыть",
   "identity.sa.copied": "Скопировано",
   "identity.sa.copy": "Копировать",
   "identity.sa.copyOf": "Копировать {what}",
@@ -200,7 +206,6 @@ export default {
   "identity.sa.reachNone": "Права ещё не предоставлены, поэтому доступа к ресурсам нет.",
   "identity.sa.reachNote":
     "Сервисный аккаунт не имеет доступа к ресурсам, пока ему напрямую не назначат роль для файла, папки или другого ресурса.",
-  "identity.sa.reachOf": "Ресурсы, доступные для {name}",
   "identity.sa.reachTitle": "Ресурсы, доступные для {name}",
   "identity.sa.resource": "Ресурс",
   "identity.sa.responsible": "Ответственный",

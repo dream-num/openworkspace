@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "AI a agenti",
+  "admin.section.operations": "Prevádzka systému",
+  "admin.nav.delivery": "Odosielanie správ",
   "admin.indexing.steps": "Vyberte zdroj, počkajte na indexovanie a porovnajte výsledok s originálom.",
   "admin.indexing.connect": "1 · Pripojiť zdroj",
   "admin.indexing.recent": "Nedávne indexovanie obsahu, ktorý môžete čítať",

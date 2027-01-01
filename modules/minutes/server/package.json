@@ -15,6 +15,14 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
+    "admin": [
+      {
+        "settingsFor": "minutes",
+        "section": "apps",
+        "group": "meetings",
+        "order": 20
+      }
+    ],
     "server": [
       {
         "export": "minutes",

@@ -15,6 +15,14 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
+    "admin": [
+      {
+        "settingsFor": "translation",
+        "section": "apps",
+        "group": "meetings",
+        "order": 50
+      }
+    ],
     "server": [
       {
         "export": "translation",

@@ -40,6 +40,12 @@ Home and Mentions use the workspace's lazy Hairline illustrations above a 22px/2
 
 The Apps section reuses the drawer's collapsible section and unread badge. Each link opens `#/chat/apps/<app-id>`. The product label comes from its translated manifest. Mentions offers All, Unread and an app filter. See [Notifications](notifications.md) for card behavior, reading, and retention.
 
+### Service account messages
+
+The group or space owner opens **Service account messages** in Manage members. The desktop client offers the same controls in the Members panel. The switch list uses an 8 px gap and 4 px of padding for focus and scrolls at 36% of the viewport height.
+
+In the Admin console, **Service accounts → Push permissions** opens one account’s editor. The name, ID and responsible person identify the account. The shared department and people pickers allow multiple departments, additions and exclusions. The current audience count updates before saving. The group list is read-only. **Security → Access policies → Service accounts** filters by name, responsible person, purpose or ID. Select a row to review the account, access, message delivery, credentials or activity. Narrow screens place the audience below the name. Delegated department administrators see only their editable rules. These permissions are specific to Open Workspace.
+
 ## Search
 
 Google Chat documents a global search field and a search action scoped to the current conversation. Desktop users can refine results by sender, conversation and date. Opening a result goes to its conversation and browser Back returns to the results. [Google Chat search](https://support.google.com/chat/answer/7655805?hl=en) · [Keyboard and screen-reader navigation](https://support.google.com/chat/answer/7652236?hl=en)

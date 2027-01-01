@@ -13,6 +13,8 @@ export const calendarPages: AdminPage[] = [
   {
     id: "calendar.settings",
     section: "apps",
+    group: "collaboration",
+    topic: 1,
     name: "Calendar",
     messages: "calendar",
     order: 31,
@@ -22,6 +24,8 @@ export const calendarPages: AdminPage[] = [
   {
     id: "calendar.resources",
     section: "apps",
+    group: "collaboration",
+    topic: 1,
     name: "Calendar resources",
     messages: "calendar",
     order: 32,

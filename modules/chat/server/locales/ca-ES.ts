@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Compte de servei · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Un membre ha marcat com a incorrecta una resposta de l’agent de l’espai. Corregeix-la al fil i marca-la com a corregida.",
   "chat.agentDisputed.title": "S’ha qüestionat la resposta d’un agent",

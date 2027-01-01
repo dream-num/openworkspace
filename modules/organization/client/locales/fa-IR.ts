@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "حساب‌های سرویس · مجوزهای ارسال",
+  "organization.admin.privilege.chat.push.manage.description":
+    "انتخاب کنید هر حساب سرویس به چه کسانی اعلان بفرستد. مالکان گروه‌ها ارسال پیام به گفتگوی خود را مدیریت می‌کنند.",
   "organization.trial.domain": "آزمایش دامنه بیرونی",
   "organization.trial.summary": "شرکای مطمئن {count} · دامنه‌های تأییدشده {own}",
   "organization.trial.hint":

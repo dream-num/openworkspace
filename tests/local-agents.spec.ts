@@ -150,7 +150,7 @@ test("Admin finds settings beyond the open page and verifies a follow-up in the 
     expect(guide.system).toContain(DEVICE_RULE);
     expect(guide.result).toContain(DEVICE_RULE);
     expect(guide.result).toContain("#/admin/copilot");
-    expect(guide.result).toContain("应用 › AI 与知识 › AI 秘书");
+    expect(guide.result).toContain("AI 与智能体 › AI 秘书");
     expect(guide.result).toContain("admin-copilot");
     expect(guide.result).not.toContain("agent:all");
 
@@ -634,7 +634,7 @@ test("an organization without a model opens it in Admin, and a person's program 
   await removeModel(request);
   try {
     await page.goto("/#/admin");
-    const nav = await expandAdmin(page, "Apps", "AI & knowledge");
+    const nav = await expandAdmin(page, "AI & agents");
     await expect(nav.locator('a[href="#/admin/p/copilot.agents"]')).toHaveCount(0);
     await nav.locator('a[href="#/admin/copilot"]').click();
     await expect(page.getByText("Connect a model to enable Copilot for your organization.")).toBeVisible();

@@ -1626,6 +1626,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Adjunta solo una grabación propia ya subida. Indica duración y tamaño y respeta los permisos de mensajes de vídeo y el límite de duración del remitente.",
   "flows.actionInput.chat.message.send.clip.label": "Videomensaje",
+  "flows.actionInput.chat.push.send.conversation.hint": "ID del grupo interno o espacio.",
+  "flows.actionInput.chat.push.send.user.hint": "ID del empleado activo que recibirá la notificación privada.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Obtén el ID de la conversación de la lista de conversaciones o del resultado de su creación.",
   "flows.actionInput.chat.message.send.everyone.hint": "Equivale a mencionar a todos con @all en el texto.",
@@ -4061,6 +4063,7 @@ export default {
   "flows.actionInput.label.segmentId": "ID del segmento",
   "flows.actionInput.label.selectedDepartmentId": "ID del departamento seleccionado",
   "flows.actionInput.label.selectedFileIds": "ID de los archivos seleccionados",
+  "flows.actionInput.label.selectedServiceAccountId": "ID de la cuenta de servicio seleccionada",
   "flows.actionInput.label.selectedGroupId": "ID del grupo seleccionado",
   "flows.actionInput.label.selectedRoleId": "ID del rol seleccionado",
   "flows.actionInput.label.selectedRows": "Filas seleccionadas",

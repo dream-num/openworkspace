@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Akun layanan · Izin pengiriman",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Pilih siapa yang dapat diberi tahu oleh tiap akun layanan. Pemilik grup mengelola pengiriman ke percakapan mereka.",
   "organization.trial.domain": "Uji domain eksternal",
   "organization.trial.summary": "Mitra tepercaya {count} · Domain terverifikasi {own}",
   "organization.trial.hint":

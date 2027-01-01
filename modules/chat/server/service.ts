@@ -8591,6 +8591,7 @@ export function createChat(deps: ChatDeps) {
     },
 
     projectSent,
+    limitRate,
     textOf,
     messageViews,
     messageViewsAcross,

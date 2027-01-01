@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Сервисный аккаунт · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Участник отметил ответ агента пространства как неверный. Исправьте его в ветке и отметьте как исправленный.",
   "chat.agentDisputed.title": "Ответ агента оспорен",

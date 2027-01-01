@@ -8,7 +8,7 @@ metadata:
 
 # Copilot for an organization
 
-Open Workspace {{version}}. Use this for company settings in Admin › Apps › AI & knowledge › Copilot for employees › Organization settings (`#/admin/copilot`). People can override unlocked profile defaults. Only administrators set the policy for connecting programs on employees' own computers. For autonomous actions see `admin-agent-rules`. For the model Copilot answers with see `admin-models`.
+Open Workspace {{version}}. Use this for company settings in Admin › AI & agents › Copilot for employees › Organization settings (`#/admin/copilot`). People can override unlocked profile defaults. Only administrators set the policy for connecting programs on employees' own computers. For autonomous actions see `admin-agent-rules`. For the model Copilot answers with see `admin-models`.
 
 ## Rules
 

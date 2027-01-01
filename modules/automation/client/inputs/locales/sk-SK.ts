@@ -1558,6 +1558,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Priložte len jednu nahratú vlastnú kamerovú nahrávku. Uveďte trvanie a veľkosť a dodržte práva a časový limit videospráv odosielateľa.",
   "flows.actionInput.chat.message.send.clip.label": "Videospráva",
+  "flows.actionInput.chat.push.send.conversation.hint": "ID internej skupiny alebo priestoru.",
+  "flows.actionInput.chat.push.send.user.hint": "ID aktívneho zamestnanca, ktorý dostane súkromné upozornenie.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "ID konverzácie získate zo zoznamu konverzácií alebo z výsledku vytvorenia.",
   "flows.actionInput.chat.message.send.everyone.hint": "Zodpovedá zmienke o všetkých cez @all v texte.",
@@ -3924,6 +3926,7 @@ export default {
   "flows.actionInput.label.segmentId": "ID úseku",
   "flows.actionInput.label.selectedDepartmentId": "ID vybratého oddelenia",
   "flows.actionInput.label.selectedFileIds": "ID vybratých súborov",
+  "flows.actionInput.label.selectedServiceAccountId": "ID vybratého účtu služby",
   "flows.actionInput.label.selectedGroupId": "ID vybratej skupiny",
   "flows.actionInput.label.selectedRoleId": "ID vybratej roly",
   "flows.actionInput.label.selectedRows": "Vybraté riadky",

@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "AI 與智慧代理",
+  "admin.section.operations": "系統維運",
+  "admin.nav.delivery": "訊息推播",
   "admin.indexing.steps": "選取來源，等待自動建立索引，再對照原文確認結果。",
   "admin.indexing.connect": "1 · 連接來源",
   "admin.indexing.recent": "你有權讀取的內容 · 近期索引工作",

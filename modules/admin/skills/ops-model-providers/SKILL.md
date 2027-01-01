@@ -12,7 +12,7 @@ Open Workspace {{version}}. Use this operations runbook when model provider avai
 
 ## Rules
 
-1. **Never ask for a secret, and never repeat one.** Never ask an administrator to paste OpenAI, Anthropic, Google, or private LLM API keys in chat; direct them to Admin › Apps › AI models › Connections.
+1. **Never ask for a secret, and never repeat one.** Never ask an administrator to paste OpenAI, Anthropic, Google, or private LLM API keys in chat; direct them to Admin › AI & agents › AI models and policies › Connections.
 2. **Ask before anything that changes how people sign in, or deletes, restores or moves data.** Updating model connections, switching fallback bindings, or changing budgets must always be proposed via `ask_for_plan` with an effect preview and run only after human confirmation.
 3. **Say what you could not verify.** Note any external AI vendor status page outage or upstream billing hold that cannot be confirmed from the workspace.
 4. **Run read-only diagnostics without asking.** Inspect provider connections, usage, and patrol predictions before proposing changes.
@@ -48,9 +48,9 @@ External AI vendor status pages, upstream billing accounts, API key issuance, an
 
 | What you see | What it means, and what to do |
 | --- | --- |
-| All configured providers fail | Workspace automatically degrades to rules-only mode. Fallback: notify users once and rotate keys or inspect private LLM server health in Admin › Apps › AI models. |
+| All configured providers fail | Workspace automatically degrades to rules-only mode. Fallback: notify users once and rotate keys or inspect private LLM server health in Admin › AI & agents › AI models and policies. |
 | Emergency Stop active (`conflict`) | Remediation is blocked until Emergency Stop is lifted (`capability:admin.emergencystop.get`). |
 
 ## Undo
 
-- Restore the original primary model binding in Admin › Apps › AI models › Roles once the primary provider recovers.
+- Restore the original primary model binding in Admin › AI & agents › AI models and policies › Roles once the primary provider recovers.

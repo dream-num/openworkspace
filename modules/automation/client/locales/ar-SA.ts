@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "إعدادات التدفقات",
   "flows.event.identity.desktop.connected": "تم ربط تطبيق الكمبيوتر",
   "flows.event.identity.desktop.ended": "أُرسل تقرير تطبيق الكمبيوتر",
   "flows.paths.check": "تحقّق من السياسة الحالية والموافقين دون إرسال الطلب.",

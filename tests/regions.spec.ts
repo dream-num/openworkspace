@@ -254,7 +254,7 @@ test("the operations view says what the server runs on, and which shortcomings o
   page,
 }) => {
   await page.goto("/#/admin");
-  await openAdminPage(page, "Reporting", "Operations");
+  await openAdminPage(page, "System operations", "Operations");
   await expect(page.getByRole("heading", { name: "Operations", exact: true, level: 1 })).toBeVisible();
   const check = (name: string) =>
     page

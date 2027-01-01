@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Flow-Einstellungen",
   "flows.event.identity.desktop.connected": "Desktop-App verbunden",
   "flows.event.identity.desktop.ended": "Bericht der Desktop-App gesendet",
   "flows.paths.check": "Aktuelle Regeln und Genehmiger prüfen, ohne einen Antrag zu senden.",

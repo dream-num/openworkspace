@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "حساب سرویس · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "یکی از اعضا پاسخ عامل فضا را نادرست علامت زده است. پاسخ را در رشته‌گفتگو اصلاح کنید و سپس آن را به‌عنوان اصلاح‌شده علامت بزنید.",
   "chat.agentDisputed.title": "به پاسخ یک عامل اعتراض شده است",

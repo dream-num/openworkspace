@@ -366,6 +366,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "元のメッセージを残して自分のスター付きリストから削除します。",
   "flows.actionDescription.chat.notification.get": "通知を開き、関連するチャットの内容を確認します。",
   "flows.actionDescription.chat.notification.list": "自分宛てのチャット通知を新しい順に表示します。",
+  "flows.actionDescription.chat.push.send":
+    "サービス アカウントから許可された社内グループ、スペース、メンバーのいずれか 1 件にテキストを送信します。会話への参加や履歴の閲覧はできません。",
   "flows.actionDescription.chat.pin.list": "会話に固定されたすべてのメッセージを表示します。",
   "flows.actionDescription.chat.poll.close": "投票を締め切り、結果を会話に投稿します。",
   "flows.actionDescription.chat.poll.create": "会話で 2～10 個の選択肢を持つ投票を開始します。",

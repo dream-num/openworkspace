@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Configuración de flujos",
   "flows.event.identity.desktop.connected": "Aplicación de escritorio conectada",
   "flows.event.identity.desktop.ended": "Informe de la aplicación de escritorio enviado",
   "flows.paths.check": "Comprobar las normas y los aprobadores sin enviar una solicitud.",

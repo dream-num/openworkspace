@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Konto usługi · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Członek pokoju oznaczył odpowiedź agenta jako błędną. Popraw ją w wątku, a potem oznacz jako poprawioną.",
   "chat.agentDisputed.title": "Zakwestionowano odpowiedź agenta",

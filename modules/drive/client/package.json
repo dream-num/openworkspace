@@ -25,6 +25,18 @@
     ],
     "admin": [
       {
+        "settingsFor": "files",
+        "section": "apps",
+        "group": "documents",
+        "order": 20
+      },
+      {
+        "settingsFor": "drive",
+        "section": "apps",
+        "group": "documents",
+        "order": 20
+      },
+      {
         "export": "drivePages",
         "from": "./admin",
         "many": true,

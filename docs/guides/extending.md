@@ -58,7 +58,7 @@ An editor on Univer registers its desktop plugins as usual and, on a phone, has 
 
 ## A page in the Admin console
 
-The console is laid out as Google's: Home, then Directory, Devices, Apps, Security, Reporting, Billing and Account. A module's settings appear under Apps by being declared ([Settings](#a-server-module)); a page of its own is registered like an app:
+Admin shows the sections from [client-core](../../platform/client-core/src/admin.ts). A module registers a page through `openWorkspace.admin` in its package manifest. The page declares its own menu position and access requirements.
 
 ```tsx
 // modules/organization/client/admin.tsx
@@ -67,17 +67,33 @@ import type { AdminPage } from "@open-workspace/client-core/admin";
 
 export const organizationPages: AdminPage[] = [{
   id: "organization.users",   // the address is #/admin/p/organization.users
-  section: "directory", name: "Users", order: 10, messages: "organization",
+  section: "directory", topic: 1, name: "Users", order: 10, messages: "organization",
   // Who else finds it: holders of an admin role with one of these privileges (ids are adminPrivilegeIds from core).
   privileges: { organization: [ids.peopleManage] },
   Page: lazy(() => import("./Users")),   // receives { route }, what follows the id in the address
 }, {
-  id: "organization.organizations", section: "account", name: "Organizations", order: 60, messages: "organization",
+  id: "organization.organizations", section: "account", name: "Organizations", order: 1, messages: "organization",
   deployment: true,   // offered to the deployment's administrators alone
   Page: lazy(() => import("./Organizations")),
 }];
 // and in its package.json: "openWorkspace": { "admin": [{ "export": "organizationPages", "many": true, "order": 10 }] }
 ```
+
+Set `section` and optionally a `group` from `adminGroups`. Direct links come before groups. Use `topic` to separate related links within the same section or group. Topics start at zero by default and appear in ascending order. Within a topic the smaller `order` comes first. Pages and panels may also supply `aliases` for search. The sidebar, Home and the assistant use the same visible destinations after access and feature checks.
+
+A [declared setting](#a-server-module) gets a generated form under Apps by default. Place it alongside related pages with a data-only entry in the owning package. For example, [Office](../../modules/office/client/package.json) places its tools next to its [license and collaboration page](../../modules/office/client/admin.tsx).
+
+```json
+{
+  "openWorkspace": {
+    "admin": [
+      { "settingsFor": "office", "section": "apps", "group": "documents", "topic": 1, "order": 20 }
+    ]
+  }
+}
+```
+
+Use the settings module ID for `settingsFor`. One package can declare placements for several services. Each service has at most one placement. The entry can provide a localized title through `label`. The generated form still requires visible settings. A server-only module can register its placement without importing server code into the browser.
 
 The name is translated under `<messages>.admin.<id>.name`. Admin is offered to the deployment's administrators and to the owners and administrators of the organization one works in; a page marked `deployment` only to the former. A member who was given an admin role is offered the pages whose `privileges` the role holds: one of `organization` over the whole organization, or one of `department` over the departments they administer; `"any"` is for a page anyone with a role may read. A page that declares none is offered to no role, so declare the privileges its capabilities ask for, taken from `adminPrivilegeIds` ([admin-privileges.ts](../../platform/core/src/admin-privileges.ts)). What a page shows beyond those it leaves out for a role that cannot read it, which `useAdminGrants()` tells it. The declaration decides what is offered; the server still decides every call. A page calls capabilities with `callCapability` from `@open-workspace/client-core/capabilities`, which answers with the output or throws a `CapabilityRefusal` with its code; the message check knows a capability's id from a message's by the call it is passed to. The console keeps the pages Google's has and nothing has built yet, greyed, each naming the work package that brings it ([console.tsx](../../modules/admin/client/console.tsx)); a page with the same id takes its place. The page calls the module's capabilities, which the server restricts to administrators. A panel of a page may declare `privileges` of its own, read like the page's. Without them, whoever opens the page sees it.
 
@@ -301,7 +317,7 @@ Then register it in its package.json ([Registering a module](#registering-a-modu
 
 **Tasks.** Work that takes more than a moment runs as a task, never in the request ([decision 0016](../decisions/0016-heavy-work-optional-and-queued.md)). The module requires `TASKS`, defines its queue with its limits (`tasks.defineQueue({ name: "meet.recording", concurrency: 2, timeoutMs: …, maxWaiting: …, maxWaitingPerOrganization: …, organizationShare: 1 })`) and the kinds of task it runs (`tasks.define({ kind: "meet.recording.make", queue: "meet.recording", run })`) while it starts, and enqueues one as the caller with `tasks.enqueue(kind, input, context, { priority: "interactive", idempotencyKey })`, which answers with the task to follow; a capability that does that declares `execution: "task"` and answers with `handleOf(task)`. `run` gets the input, the context of the one who asked as they are now, and a signal that aborts on timeout or cancel. It throws `RetryLater` when its service asks to wait or is out of reach; any other error is tried again with backoff, and a `WorkspaceError` that no attempt can change fails the task at once. The person follows it with `workspace.task.get`; Admin › Reporting › Tasks shows the organization's. A task someone asked for publishes `workspace.task.completed`, `failed` or `cancelled` when it ends, and a caller of a capability that runs as a task can give a `callback` address to be told ([below](#outside-programs-subscriptions-and-callbacks)); the module does nothing for either.
 
-**Models.** A module that asks a model for something never holds a key, names a provider or imports an SDK ([decision 0018](../decisions/0018-models.md)). It declares each place it uses one in its manifest, `models: [{ id: "meet.summary", kind: "chat", needs: ["structured-output"], sends: ["recordings"], label: "Meeting summaries", description: "Summarizes a meeting's transcript." }]` ([platform/server-core/src/models.ts](../../platform/server-core/src/models.ts)): the id starts with the module's, the kind is one of `chat`, `fast`, `vision`, `embedding`, `speech` and `transcription`. Each use says what it `sends` (`messages`, `documents`, `recordings`, `typed`, `files`; [data-policy.ts](../../platform/server-core/src/data-policy.ts)), which an organization's policy may keep on its own servers. It groups its uses into AI features beside them, `aiFeatures: [{ id: "meet.notes", name: "Meeting notes", description: "Writes notes of a meeting from its transcript.", uses: ["meet.summary"], runs: "itself" }]`: each use in exactly one feature, which sends what its uses send and says whether it runs when `asked` or by `itself`, and, with `proposed: true`, that the quick set-up ticks it, which is never allowed for one that runs by itself ([decision 0054](../decisions/0054-ai-features-are-turned-on.md)). Admin › Apps › AI models › Features lists it with nothing to add there; it is off until an administrator turns it on and confirms a model for each use, its kind's default only proposed. The module names `MODELS` under `requires` and calls `models.generate({ use: "meet.summary", messages, output }, context)` or `models.embed(…)` with the caller's context; the models module waits its turn on the connection's queue, falls back, and records the usage. A capability built on a use answers `availability: (context) => models.available("meet.summary", context)`, so that it is not offered where an organization did not turn its feature on, turned the use off, or no model serves it. A module never turns a feature on itself. [The models module's fixture](../../modules/models/server/fixture.ts) is an example.
+**Models.** A module that asks a model for something never holds a key, names a provider or imports an SDK ([decision 0018](../decisions/0018-models.md)). It declares each place it uses one in its manifest, `models: [{ id: "meet.summary", kind: "chat", needs: ["structured-output"], sends: ["recordings"], label: "Meeting summaries", description: "Summarizes a meeting's transcript." }]` ([platform/server-core/src/models.ts](../../platform/server-core/src/models.ts)): the id starts with the module's, the kind is one of `chat`, `fast`, `vision`, `embedding`, `speech` and `transcription`. Each use says what it `sends` (`messages`, `documents`, `recordings`, `typed`, `files`; [data-policy.ts](../../platform/server-core/src/data-policy.ts)), which an organization's policy may keep on its own servers. It groups its uses into AI features beside them, `aiFeatures: [{ id: "meet.notes", name: "Meeting notes", description: "Writes notes of a meeting from its transcript.", uses: ["meet.summary"], runs: "itself" }]`: each use in exactly one feature, which sends what its uses send and says whether it runs when `asked` or by `itself`, and, with `proposed: true`, that the quick set-up ticks it, which is never allowed for one that runs by itself ([decision 0054](../decisions/0054-ai-features-are-turned-on.md)). Admin › AI & agents › AI models and policies › Features lists it with nothing to add there; it is off until an administrator turns it on and confirms a model for each use, its kind's default only proposed. The module names `MODELS` under `requires` and calls `models.generate({ use: "meet.summary", messages, output }, context)` or `models.embed(…)` with the caller's context; the models module waits its turn on the connection's queue, falls back, and records the usage. A capability built on a use answers `availability: (context) => models.available("meet.summary", context)`, so that it is not offered where an organization did not turn its feature on, turned the use off, or no model serves it. A module never turns a feature on itself. [The models module's fixture](../../modules/models/server/fixture.ts) is an example.
 
 An Admin page that supplies its own editor for registered settings can declare their keys in its `managedSettings` array. The console draws the remaining module settings below the page.
 

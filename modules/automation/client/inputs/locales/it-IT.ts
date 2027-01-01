@@ -1655,6 +1655,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Allega una sola autoripresa già caricata. Indica durata e dimensioni e rispetta permessi e durata massima dei videomessaggi del mittente.",
   "flows.actionInput.chat.message.send.clip.label": "Videomessaggio",
+  "flows.actionInput.chat.push.send.conversation.hint": "ID del gruppo interno o dello spazio.",
+  "flows.actionInput.chat.push.send.user.hint": "ID del dipendente attivo che riceve la notifica privata.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Recupera l’ID della conversazione dall’elenco delle conversazioni o dal risultato della creazione.",
   "flows.actionInput.chat.message.send.everyone.hint": "Equivale a menzionare tutti con @all nel testo.",
@@ -4096,6 +4098,7 @@ export default {
   "flows.actionInput.label.segmentId": "ID del segmento",
   "flows.actionInput.label.selectedDepartmentId": "ID del reparto selezionato",
   "flows.actionInput.label.selectedFileIds": "ID dei file selezionati",
+  "flows.actionInput.label.selectedServiceAccountId": "ID dell’account di servizio selezionato",
   "flows.actionInput.label.selectedGroupId": "ID del gruppo selezionato",
   "flows.actionInput.label.selectedRoleId": "ID del ruolo selezionato",
   "flows.actionInput.label.selectedRows": "Righe selezionate",

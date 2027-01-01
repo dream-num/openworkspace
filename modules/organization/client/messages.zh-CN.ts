@@ -489,6 +489,9 @@ export default {
   "organization.admin.privilege.chat.policy.manage.name": "聊天策略",
   "organization.admin.privilege.chat.policy.manage.description":
     "查看和更新组织或部门的聊天记录、消息有效期、外部消息、文件共享和第三方应用策略。",
+  "organization.admin.privilege.chat.push.manage.name": "服务账号推送权限",
+  "organization.admin.privilege.chat.push.manage.description":
+    "为每个服务账号设置可接收个人通知的组织成员或部门，限于获授权的管理范围。",
   "organization.admin.privilege.chat.spaces.manage.name": "聊天空间",
   "organization.admin.privilege.chat.spaces.manage.description":
     "查看、修改和移除聊天空间，管理空间管理员、公告发布者、部门关联和转发监督，并按保留规则清理数据。",
@@ -659,7 +662,7 @@ export default {
   "organization.admin.organization.groups.name": "群组",
   "organization.admin.organization.audiences.name": "目标受众",
   "organization.admin.organization.units.name": "部门",
-  "organization.admin.organization.orgRoles.name": "组织角色",
+  "organization.admin.organization.orgRoles.name": "业务角色",
   "organization.admin.organization.directorySettings.name": "通讯录设置",
   "organization.admin.organization.organizations.name": "组织",
   "organization.admin.organization.users.name": "用户",

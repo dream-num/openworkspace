@@ -486,7 +486,7 @@ export default {
   "mail.admin.testMailboxesHint": "演示邮箱，已绑定到工作区的管理员。默认先打开 Alice 的收件箱。",
   "mail.admin.openWebMail": "在网页邮件中打开",
   "mail.admin.settings": "设置",
-  "mail.admin.mail.settings.name": "邮件",
+  "mail.admin.mail.settings.name": "员工邮箱",
   "mail.app.mail.description": "面向组织的电子邮件：会话、标签与搜索。",
   "mail.app.mail.name": "邮件",
   "mail.admin.people": "成员的邮箱",

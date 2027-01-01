@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "フロー設定",
   "flows.event.identity.desktop.connected": "デスクトップ アプリが接続された",
   "flows.event.identity.desktop.ended": "デスクトップ アプリのレポートが送信された",
   "flows.paths.check": "申請を送らずに現行の規定と承認者を確認します。",

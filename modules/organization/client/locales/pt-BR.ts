@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Contas de serviço · Permissões de envio",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Escolha quem cada conta de serviço pode notificar. Os proprietários dos grupos gerenciam o envio para as próprias conversas.",
   "organization.trial.domain": "Testar domínio externo",
   "organization.trial.summary": "Parceiros confiáveis {count} · Domínios verificados {own}",
   "organization.trial.hint":

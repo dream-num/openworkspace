@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "Účty služieb",
+  "identity.sa.overview": "Základné informácie",
+  "identity.sa.access": "Prístupové práva",
+  "identity.sa.delivery": "Odosielanie správ",
+  "identity.sa.manageCredentials": "Poverenia",
+  "identity.sa.search": "Hľadať podľa názvu, správcu, účelu alebo ID",
+  "identity.sa.push": "Povolenia na odosielanie",
   "identity.request.admin.open": "Otvoriť konzolu",
   "identity.request.admin.verify": "Overiť a uzavrieť",
   "identity.request.admin.verified": "Výsledok overený",
@@ -151,7 +158,6 @@ export default {
   "identity.sa.chooseResponsible": "Vybrať člena",
   "identity.sa.clientId": "ID klienta",
   "identity.sa.clientSecret": "Tajný kľúč klienta",
-  "identity.sa.close": "Zavrieť",
   "identity.sa.copied": "Skopírované",
   "identity.sa.copy": "Kopírovať",
   "identity.sa.copyOf": "Kopírovať {what}",
@@ -198,7 +204,6 @@ export default {
   "identity.sa.reachNone": "Účet zatiaľ nemá žiadne oprávnenia, takže nemá k ničomu prístup.",
   "identity.sa.reachNote":
     "Účet služby nemá k ničomu prístup, kým mu priamo nepridelíte rolu k súboru, priečinku alebo inému zdroju.",
-  "identity.sa.reachOf": "Zdroje dostupné pre účet {name}",
   "identity.sa.reachTitle": "Zdroje dostupné pre účet {name}",
   "identity.sa.resource": "Zdroj",
   "identity.sa.responsible": "Zodpovedná osoba",

@@ -10,7 +10,7 @@ metadata:
 
 Open Workspace {{version}}. Use this when people should be able to ask Slides for a presentation in their own words, or when one asks why they cannot. A person describes the presentation and may name source documents; the model answers a plan, a title and the slides with what each says; the person changes the plan and approves it; then the slides are made, each with its text and speaker notes. Nothing is written before the approval. The model is asked through the organization's connections and nothing else: the instructions and the text of the sources the person named, each read with that person's own access.
 
-The feature is off until an administrator turns it on with a model (Admin › Apps › AI models › Features, "Generated presentations"). The connection and the models themselves are the skill `admin-models`.
+The feature is off until an administrator turns it on with a model (Admin › AI & agents › AI models and policies › Features, "Generated presentations"). The connection and the models themselves are the skill `admin-models`.
 
 ## Rules
 

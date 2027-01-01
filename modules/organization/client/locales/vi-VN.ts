@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "Tài khoản dịch vụ · Quyền gửi",
+  "organization.admin.privilege.chat.push.manage.description":
+    "Chọn người mà từng tài khoản dịch vụ có thể thông báo. Chủ nhóm quản lý việc gửi tin nhắn vào cuộc trò chuyện của nhóm.",
   "organization.trial.domain": "Thử miền ngoài",
   "organization.trial.summary": "Đối tác tin cậy {count} · Miền đã xác minh {own}",
   "organization.trial.hint":

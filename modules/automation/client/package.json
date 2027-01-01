@@ -30,6 +30,13 @@
     ],
     "admin": [
       {
+        "settingsFor": "automation",
+        "section": "apps",
+        "group": "automation",
+        "order": 50,
+        "label": "flows.admin.settingsTitle"
+      },
+      {
         "export": "flowsPages",
         "from": "./admin",
         "many": true,

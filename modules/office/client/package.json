@@ -19,6 +19,20 @@
   "openWorkspace": {
     "admin": [
       {
+        "settingsFor": "office",
+        "section": "apps",
+        "group": "documents",
+        "topic": 1,
+        "order": 20
+      },
+      {
+        "settingsFor": "features",
+        "section": "apps",
+        "group": "documents",
+        "topic": 1,
+        "order": 30
+      },
+      {
         "export": "officePages",
         "from": "./admin",
         "many": true,

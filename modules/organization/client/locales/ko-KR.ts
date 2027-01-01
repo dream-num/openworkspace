@@ -1,4 +1,7 @@
 export default {
+  "organization.admin.privilege.chat.push.manage.name": "서비스 계정 · 전송 권한",
+  "organization.admin.privilege.chat.push.manage.description":
+    "서비스 계정별 알림 수신자를 선택하세요. 그룹 게시 권한은 그룹 소유자가 관리합니다.",
   "organization.trial.domain": "외부 도메인 테스트",
   "organization.trial.summary": "신뢰 파트너 {count} · 인증 도메인 {own}",
   "organization.trial.hint":

@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Paramètres des flux",
   "flows.event.identity.desktop.connected": "Application de bureau connectée",
   "flows.event.identity.desktop.ended": "Rapport de l’application de bureau envoyé",
   "flows.paths.check": "Vérifier les règles et les approbateurs sans envoyer de demande.",

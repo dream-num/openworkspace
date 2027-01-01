@@ -31,13 +31,13 @@ Two kinds of administrator are involved. Connections, models, their prices and t
 ## Steps
 
 1. **A connection** (deployment's administrators). `capability:models.preset.list` names the kinds there are, each with its address when the preset has one and whether it needs a key.
-   - A provider that needs a key: the administrator adds the connection themselves in Admin › Apps › AI models › Connections › **Add connection**, and types the key into the field **API key**. Do not call `capability:models.connection.create` or `capability:models.connection.update` with a `key`.
+   - A provider that needs a key: the administrator adds the connection themselves in Admin › AI & agents › AI models and policies › Connections › **Add connection**, and types the key into the field **API key**. Do not call `capability:models.connection.create` or `capability:models.connection.update` with a `key`.
    - A model server of the company's own that needs no key: `capability:models.connection.create` with `preset: "self-hosted"` (which defaults `private` to true so private-only policies may send it data), a `name`, its `address`, optional `models` where the server does not publish `/v1/models`, and its `region`. For the optional local CPU model service (`services/llm`, installed with `ows add llm`), the default address is `http://127.0.0.1:3060/v1` and the deployment administrator enters the bearer key from `<data>/services/llm/provider.key` directly in Admin.
    Say where the provider keeps and processes data (`region`) only from what the administrator or the provider's console states.
    - In the first set-up the administrator does this on the set-up page, or in their own terminal with `capability:models.setup.connect`, which keeps the connection only once a model answered through it and answers that model's greeting and the models proposed. Then `capability:models.setup.main` confirms the main model (the default for `chat`, and `fast`, `vision`, and optional `reasoningEffort` where given). For speech-to-text, `capability:models.setup.speech` confirms an existing transcription model, or `capability:models.setup.connectspeech` connects a dedicated OpenAI-compatible speech provider in place and verifies `/audio/transcriptions` with a live silent-audio probe before persisting anything. None of these turns a feature on.
 2. **Test it**: `capability:models.connection.test` asks the provider for its models with the connection's key, keeps them with what each can do, and answers ok or why not. Until a connection was tested it offers no models.
 3. **Models**: `capability:models.model.update` turns a model on or off, corrects what it can do (a correction the next test keeps) and sets its price, from which the usage's estimated cost and the budgets are worked out. A budget counts only what has a price: check the prices before setting one.
-4. **Model roles** (organization's administrators; Admin › Apps › AI models › Roles):
+4. **Model roles** (organization's administrators; Admin › AI & agents › AI models and policies › Roles):
    - Configure each role's primary model and optional fallback model with `capability:models.role.update`. Configuring a role turns no feature on.
    - Before changing a role that already has enabled following features, call `capability:models.role.preview` to show the administrator every affected feature and the estimated 30-day cost change from recorded usage.
    - Saving with `capability:models.role.update` updates every following feature in one act with one audit record and one `models.use.changed` event, while explicit overrides keep their own models untouched.
@@ -63,7 +63,7 @@ Two kinds of administrator are involved. Connections, models, their prices and t
 
 ## Outside the workspace
 
-- **At the model provider**, in its own console: an API key for the workspace, with the least it needs (calling models, listing them). The administrator copies it straight into Admin › Apps › AI models › Connections, field **API key**; it is sealed and never shown again.
+- **At the model provider**, in its own console: an API key for the workspace, with the least it needs (calling models, listing them). The administrator copies it straight into Admin › AI & agents › AI models and policies › Connections, field **API key**; it is sealed and never shown again.
 - **For a model server of the company's own**: its address reachable from the workspace's server, and the name of the region it runs in as Admin › Account › Data regions lists it.
 - Nothing else: prices and capabilities are corrected in the workspace.
 

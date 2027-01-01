@@ -2,6 +2,7 @@
 import events from "./events/messages.zh-CN.ts";
 
 export default {
+  "flows.admin.settingsTitle": "流程设置",
   ...events,
   "flows.suggest.ask": "AI 推荐",
   "flows.suggest.browse": "浏览步骤",
@@ -846,8 +847,8 @@ export default {
   "flows.kind.flow.label": "流程",
   "flows.kind.flow.plural": "流程",
   "flows.kind.flow.title": "未命名流程",
-  "flows.admin.automation.flows.name": "组织的流程",
-  "flows.admin.automation.connections.name": "流程的连接",
+  "flows.admin.automation.flows.name": "自动化流程",
+  "flows.admin.automation.connections.name": "流程 HTTP 连接",
   "flows.template.addressed-announcement.name": "审核发给组织智能体的目标",
   "flows.template.addressed-announcement.description":
     "员工可在指定的内部 Chat 空间里选择组织智能体。负责人审核回复后，智能体才会在空间内发布。",
@@ -1507,7 +1508,7 @@ export default {
   "flows.datasync.placeholder.baseUrl": "https://api.example.com",
   "flows.datasync.placeholder.sqlitePath": "/path/to/database.db",
   "flows.app.connections.name": "连接",
-  "flows.admin.automation.connectors.name": "外部服务和智能体",
+  "flows.admin.automation.connectors.name": "MCP 服务与外部智能体",
   "flows.admin.automation.datasync.name": "数据连接与发布节点",
   // BP52 Step C: Incoming-webhook flow starter.
   "flows.starter.incomingWebhook": "收到 HTTP Webhook 时",

@@ -41,7 +41,7 @@ test("an administrator sees the cluster, makes a token for a media machine that 
   const shared = cluster.stores.shared;
   if (shared) expect([cluster.stores.database, cluster.stores.objects]).toEqual(["postgres", "s3"]);
   await page.goto("/#/admin");
-  await openAdminPage(page, "Account", "Cluster");
+  await openAdminPage(page, "System operations", "Cluster");
   await expect(page.getByRole("heading", { name: "Cluster", exact: true, level: 1 })).toBeVisible();
 
   const about = page.getByRole("table", { name: "This cluster" });

@@ -430,6 +430,8 @@ export default {
   "flows.actionDescription.chat.notification.get": "Abre uma notificação para ver o conteúdo de chat relacionado.",
   "flows.actionDescription.chat.notification.list":
     "Mostra suas notificações de chat, das mais recentes às mais antigas.",
+  "flows.actionDescription.chat.push.send":
+    "Envie texto de uma conta de serviço para um único grupo interno, espaço ou membro autorizado sem entrar na conversa nem acessar o histórico.",
   "flows.actionDescription.chat.pin.list": "Mostra todas as mensagens fixadas na conversa.",
   "flows.actionDescription.chat.poll.close": "Encerra a enquete e publica o resultado na conversa.",
   "flows.actionDescription.chat.poll.create": "Cria uma enquete com 2 a 10 opções na conversa.",

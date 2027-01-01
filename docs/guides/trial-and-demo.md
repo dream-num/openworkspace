@@ -8,7 +8,7 @@ To look around alone, without a server or an account, choose **Try it on this co
 
 Choose a layout and switch the interface language if needed. The language switch applies only to you. Set team defaults in **Admin › Account › Language and region**. Each personal setting follows the organization until you change it from **Account › Language and region**. For example, you can use Simplified Chinese with US dates and Los Angeles time while your team uses English.
 
-Create the administrator account. If the model page appears, choose **Skip AI setup for now**. You can try every example without an API key. Connect a model later in **Admin › Apps › AI models and policies**.
+Create the administrator account. If the model page appears, choose **Skip AI setup for now**. You can try every example without an API key. Connect a model later in **Admin › AI & agents › AI models and policies**.
 
 Choose an **Industry example** or keep Northstar. Read the first two messages and check the attached file names. **Pack language** starts with the organization’s language. You can choose any of the 19 interface languages before creating anything.
 
@@ -122,7 +122,7 @@ Projects work with or without a model. Run the same trial in either configuratio
 | Configuration | What to try |
 | --- | --- |
 | No model connection | Create a project, invite people, link messages and files, follow tasks, submit an approval and generate a report or retrospective from a template. |
-| A provider connected in **Admin › Apps › AI models** | Try the same workflow with a model assigned to project reporting. Check the generated draft against the source links before sharing it. |
+| A provider connected in **Admin › AI & agents › AI models and policies** | Try the same workflow with a model assigned to project reporting. Check the generated draft against the source links before sharing it. |
 
 ## 2. Review feature suites
 

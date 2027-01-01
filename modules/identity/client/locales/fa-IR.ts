@@ -1,4 +1,11 @@
 export default {
+  "identity.admin.identity.serviceaccounts.name": "حساب‌های سرویس",
+  "identity.sa.overview": "اطلاعات پایه",
+  "identity.sa.access": "مجوزهای دسترسی",
+  "identity.sa.delivery": "ارسال پیام",
+  "identity.sa.manageCredentials": "مدیریت اعتبارنامه‌ها",
+  "identity.sa.search": "جستجو با نام، مسئول، هدف یا شناسه",
+  "identity.sa.push": "مجوزهای ارسال",
   "identity.request.admin.open": "بررسی در مدیریت",
   "identity.request.admin.verify": "تأیید نتیجه و بستن",
   "identity.request.admin.verified": "نتیجه تأیید شد",
@@ -146,7 +153,6 @@ export default {
   "identity.sa.chooseResponsible": "انتخاب عضو",
   "identity.sa.clientId": "شناسهٔ کارخواه",
   "identity.sa.clientSecret": "رمز محرمانهٔ کارخواه",
-  "identity.sa.close": "بستن",
   "identity.sa.copied": "کپی شد",
   "identity.sa.copy": "کپی",
   "identity.sa.copyOf": "کپی {what}",
@@ -192,7 +198,6 @@ export default {
   "identity.sa.reachNone": "هنوز مجوزی داده نشده است، بنابراین حساب به هیچ منبعی دسترسی ندارد.",
   "identity.sa.reachNote":
     "حساب سرویس تا زمانی که مستقیماً برای فایل، پوشه یا منبع دیگری نقشی نگیرد، به چیزی دسترسی ندارد.",
-  "identity.sa.reachOf": "منابع در دسترس {name}",
   "identity.sa.reachTitle": "منابع در دسترس {name}",
   "identity.sa.resource": "منبع",
   "identity.sa.responsible": "فرد مسئول",

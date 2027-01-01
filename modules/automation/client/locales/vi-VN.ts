@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Cài đặt quy trình",
   "flows.event.identity.desktop.connected": "Đã kết nối ứng dụng máy tính",
   "flows.event.identity.desktop.ended": "Đã gửi báo cáo của ứng dụng máy tính",
   "flows.paths.check": "Kiểm tra quy định và người duyệt mà không gửi yêu cầu.",

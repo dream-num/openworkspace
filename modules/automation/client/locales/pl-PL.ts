@@ -1,4 +1,5 @@
 export default {
+  "flows.admin.settingsTitle": "Ustawienia przepływów",
   "flows.event.identity.desktop.connected": "Połączono aplikację na komputer",
   "flows.event.identity.desktop.ended": "Wysłano raport aplikacji na komputer",
   "flows.paths.check": "Sprawdź aktualne reguły i osoby zatwierdzające bez wysyłania wniosku.",

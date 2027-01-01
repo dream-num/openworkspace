@@ -256,6 +256,8 @@ export default {
   "copilot.app.agent.name": "Profil agenta",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Opýtať sa Copilot",
+  "copilot.ask.enablePush": "Zapnúť súkromné oznámenia",
+  "copilot.ask.removePush": "Odstrániť pravidlo súkromných oznámení",
   "copilot.ask.allow": "Povoliť",
   "copilot.ask.deny": "Nepovoliť",
   "copilot.ask.destructive": "Túto akciu nemožno vrátiť späť.",

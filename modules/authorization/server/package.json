@@ -20,6 +20,14 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
+    "admin": [
+      {
+        "settingsFor": "authorization",
+        "section": "apps",
+        "group": "services",
+        "order": 40
+      }
+    ],
     "server": [
       {
         "export": "authorization",

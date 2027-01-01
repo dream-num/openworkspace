@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "Tài khoản dịch vụ · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "Một thành viên đã đánh dấu câu trả lời của tác nhân trong không gian là sai. Hãy sửa câu trả lời trong chuỗi trò chuyện rồi đánh dấu là đã sửa.",
   "chat.agentDisputed.title": "Có ý kiến phản đối câu trả lời của tác nhân",

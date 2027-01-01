@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "서비스 계정 · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "구성원이 스페이스 에이전트의 답변을 오답으로 표시했습니다. 대화목록에서 답변을 수정한 후 수정됨으로 표시하세요.",
   "chat.agentDisputed.title": "에이전트 답변에 이의가 제기되었습니다",

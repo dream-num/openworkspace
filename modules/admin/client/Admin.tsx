@@ -6,6 +6,7 @@ import {
   adminPages,
   adminPanels,
   adminSections,
+  adminSettingsPage,
   holdsPrivilege,
   holdsPrivilegeSomewhere,
   mayOpenAdminPage,
@@ -63,7 +64,7 @@ import {
 import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
 import { administers } from "@open-workspace/core/organization";
 import type { Group } from "@open-workspace/core/organization";
-import { CONTEXT_MAX_BYTES } from "@open-workspace/core/surface";
+import { serviceAccountPageId, pushPermissionsPageId } from "@open-workspace/core/surface";
 import { transportSettingKeys } from "@open-workspace/core/transport";
 import { trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
 import { currencies } from "@open-workspace/intl/currency";
@@ -83,11 +84,14 @@ import {
   settingsModuleOf,
   settingsPageOf,
 } from "./console";
+import { directoryForSecretary } from "./directory";
+import type { Destination } from "./directory";
 import { ImpactDialog } from "./ImpactDialog";
 import { IncidentsSummary } from "./incidents";
 import Indexing from "./indexing";
 import KnowledgeConflicts from "./knowledge-conflicts";
-import { Navigation, navigationGroup, NavigationSection, OrganizationSwitcher, SectionCard } from "./navigation";
+import { Navigation, NavigationSection, OrganizationSwitcher, SectionCard } from "./navigation";
+import { orderNavigation } from "./navigation-order";
 import { NoticeDraftProvider } from "./NoticeDraft";
 import Ontology from "./ontology";
 import OntologyMappings from "./ontology-mappings";
@@ -1949,6 +1953,14 @@ function PanelHeading({ page, panel, grants }: { page: AdminPage; panel?: string
 }
 
 /** The panel an address names. One the person may not see leads to the first they may. */
+function adminShortcuts(page: AdminPage | undefined, grants: AdminGrants | undefined, modelsConfigured: boolean) {
+  return (page?.shortcuts ?? []).filter(
+    (item) =>
+      (!item.requiresModel || modelsConfigured) &&
+      (!grants || mayOpenAdminPage({ privileges: item.privileges ?? page?.privileges }, grants)),
+  );
+}
+
 function currentPanel(page: AdminPage | undefined, route: string, grants?: AdminGrants) {
   const items = adminPanels(page, grants);
   return (items.find((item) => item.id === route.split("?")[0]) ?? items[0])?.id;
@@ -2140,6 +2152,8 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   const moduleName = useCallback(
     (id: string) => {
       if (id === "identity") return t("admin.identity.title");
+      const label = adminSettingsPage(id)?.label;
+      if (label) return t(label);
       if (id === "knowledge" && delegatedIndexing && !displayByModule.has(id)) return t("admin.indexing.title");
       if (id === "copilot") return t("admin.assistant.title");
       if (id === "nextcloud") return t("admin.externalDrives");
@@ -2261,6 +2275,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   const employeeSettings = pages.find((entry) => entry.href === "#/admin/copilot");
   const current =
     (employeePage && employeeSettings) ||
+    (pageId === pushPermissionsPageId && pages.find((entry) => entry.id === serviceAccountPageId)) ||
     (routePath === "/admin/p/identity.sharedagents" &&
       pages.find((entry) => entry.href === "#/admin/p/copilot.agents")) ||
     (module === "models" && pages.find((entry) => entry.href === "#/admin/p/models.ai")) ||
@@ -2276,7 +2291,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
 
   // Share the same visible destinations as the console. Never copy values, form drafts or people into the index.
   const directory = useMemo(() => {
-    const rows: { path: string[]; href: string; modules?: string[]; keys?: readonly string[] }[] = [];
+    const rows: Destination[] = [];
     const contributions = new Map(contributedPages.map((item) => [item.id, item]));
     const groups = new Map<string, Set<string>>();
     for (const item of settings ?? []) {
@@ -2288,15 +2303,26 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
       if (entry.planned !== undefined) continue;
       const contribution = contributions.get(entry.id);
       const owner = contribution ? settingsModuleOf(contribution) : entry.href.split("/")[2];
-      const group = navigationGroup(entry);
+      const group = entry.group;
       const path = [sectionName(entry.section), ...(group ? [t(`admin.nav.${group}`)] : []), name(entry)];
       const owners = owner && groups.get(owner);
       rows.push({
         path,
         href: entry.href,
+        aliases: entry.aliases,
         ...(owners && { modules: [...owners] }),
         keys: contribution?.managedSettings,
       });
+      if (entry.id === serviceAccountPageId && contributions.has(pushPermissionsPageId)) {
+        rows.push({
+          path: [...path, t("admin.nav.delivery")],
+          href: "#/admin/p/chat.publishers",
+          aliases: contributions.get(pushPermissionsPageId)?.aliases,
+        });
+      }
+      for (const item of adminShortcuts(contribution, grants, modelsConfigured)) {
+        rows.push({ path: [...path, t(item.label)], href: entry.href + "/" + item.id, aliases: item.aliases });
+      }
       for (const item of adminPanels(contribution, grants)) {
         // Panel selectors place generated fields only. Custom controls have their own
         // layout, so keep the owning page unless it declares a more precise destination.
@@ -2310,16 +2336,11 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
               contribution?.panels?.setting(setting.key) === item.id,
           )
           .map((setting) => setting.key);
-        rows.push({ path: [...path, t(item.label)], href: entry.href + "/" + item.id, keys });
+        rows.push({ path: [...path, t(item.label)], href: entry.href + "/" + item.id, aliases: item.aliases, keys });
       }
     }
-    // Leave room in the surface envelope for the active selection even on a large installation.
-    const budget = CONTEXT_MAX_BYTES / 2;
-    const fits = (items: typeof rows) => new TextEncoder().encode(JSON.stringify(items)).length <= budget;
-    if (fits(rows)) return rows;
-    const compact = rows.map(({ path, href, modules: ids }) => ({ path, href, modules: ids }));
-    return fits(compact) ? compact : undefined;
-  }, [pages, contributedPages, settings, settingGroup, name, grants, t]);
+    return rows;
+  }, [pages, contributedPages, settings, settingGroup, name, grants, modelsConfigured, t]);
   useEffect(
     () =>
       provideAdminSurface(
@@ -2338,7 +2359,7 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
         },
         `#${route}`,
         "section",
-        { adminDirectory: directory },
+        { adminDirectory: directoryForSecretary(directory) },
       ),
     [pageId, module, route, focusedSetting, routeDeptId, routeGroupId, directory],
   );
@@ -2377,14 +2398,15 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   }
 
   const matches = words
-    ? pages.filter(
-        (entry) =>
-          name(entry).toLocaleLowerCase(locale).includes(words) ||
-          (entry.href === "#/admin/identity" &&
+    ? directory.filter(
+        ({ path, href, aliases }) =>
+          path.at(-1)?.toLocaleLowerCase(locale).includes(words) ||
+          aliases?.toLocaleLowerCase(locale).includes(words) ||
+          (href === "#/admin/identity" &&
             moduleLabel("identity", displayByModule.get("identity"), locale)
               .toLocaleLowerCase(locale)
               .includes(words)) ||
-          (entry.href === "#/admin/knowledge" && t("admin.indexing.title").toLocaleLowerCase(locale).includes(words)),
+          (href === "#/admin/knowledge" && t("admin.indexing.title").toLocaleLowerCase(locale).includes(words)),
       )
     : [];
   const navigation = (
@@ -2736,10 +2758,10 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
           {matches.length > 0 && (
             <ul className="ad-page-results">
               {matches.map((entry) => (
-                <li key={entry.id}>
+                <li key={entry.href}>
                   <a href={entry.href} onClick={() => setQuery("")}>
-                    <span>{sectionName(entry.section)}</span>
-                    {name(entry)}
+                    <span>{entry.path.slice(0, -1).join(" › ")}</span>
+                    {entry.path.at(-1)}
                     <ChevronRight size={18} />
                   </a>
                 </li>
@@ -2963,7 +2985,11 @@ function DelegatedConsole({
     (!page.requiresModel || Boolean(who?.modelsConfigured)) &&
     (!page.requiresSuite || isSuiteEnabled(who, page.requiresSuite));
   const available = reached.filter(enabled);
-  const offered = available.filter((page) => !page.unlisted);
+  const offered = available.filter(
+    (page) =>
+      !page.unlisted &&
+      !(page.id === pushPermissionsPageId && available.some((other) => other.id === serviceAccountPageId)),
+  );
   const managesDepartments = Boolean(
     grants &&
     (grants.scopes.length ||
@@ -2973,6 +2999,7 @@ function DelegatedConsole({
   const defaultPage = managesDepartments
     ? undefined
     : (offered.find((page) => page.id === auditPageId) ?? offered.find((page) => page.privileges !== "any"));
+  const menu = orderNavigation(offered);
   const activePageId = pageId || defaultPage?.id || departmentPageId;
   const active = available.find((page) => page.id === activePageId);
   const hiddenBySuite = active
@@ -2995,14 +3022,32 @@ function DelegatedConsole({
         },
         `#${route}`,
         "section",
+        {
+          adminDirectory: directoryForSecretary(
+            menu.flatMap((page) => {
+              const path = [sectionName(page.section), entryName(page)];
+              const href = "#/admin/p/" + page.id;
+              return [
+                { path, href, aliases: page.aliases },
+                ...[...adminPanels(page, grants), ...adminShortcuts(page, grants, Boolean(who?.modelsConfigured))].map(
+                  (panel) => ({
+                    path: [...path, t(panel.label)],
+                    href: href + "/" + panel.id,
+                    aliases: panel.aliases,
+                  }),
+                ),
+              ];
+            }),
+          ),
+        },
       ),
-    [activePageId, selectedDeptId, route],
+    [activePageId, selectedDeptId, route, grants, t, menu, who?.modelsConfigured],
   );
 
   const navigation =
     offered.length > 0 &&
     adminSections.map((section) => {
-      const pages = offered.filter((page) => page.section === section);
+      const pages = menu.filter((page) => page.section === section);
       return (
         pages.length > 0 && (
           <NavigationSection key={section} section={section}>
@@ -3010,6 +3055,7 @@ function DelegatedConsole({
               <a
                 key={page.id}
                 href={`#/admin/p/${page.id}`}
+                data-divider={page.divider || undefined}
                 aria-current={activePageId === page.id ? "page" : undefined}
               >
                 {entryName(page)}

@@ -20,6 +20,18 @@ import type { AuthorizationDetail, GrantDuration, TrustDuration } from "./grant.
 /** The type of the resource a service account is, in events and the audit. */
 export const SERVICE_ACCOUNT_RESOURCE = "identity.serviceaccount";
 
+/** Send-only destinations are managed separately from read and edit access to content. */
+export const servicePushResources = {
+  group: "chat.pushconversation",
+  personal: "chat.pushrecipient",
+  scope: "chat.pushscope",
+} as const;
+export function isServicePushResource(type: string) {
+  return (
+    type === servicePushResources.group || type === servicePushResources.personal || type === servicePushResources.scope
+  );
+}
+
 /** What a service account may be given. `administer` is held back until the organization opens administration to programs. */
 export const serviceScopes = ["read", "write", "administer"] as const;
 export type ServiceScope = (typeof serviceScopes)[number];

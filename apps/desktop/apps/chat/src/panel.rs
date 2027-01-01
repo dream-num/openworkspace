@@ -13,13 +13,15 @@ use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Render, SharedString,
     Styled, Subscription, Window, div, px,
 };
-use gpui_component::{Sizable, input::InputState, menu::DropdownMenu, scroll::ScrollableElement};
+use gpui_component::{
+    Disableable, Sizable, input::InputState, menu::DropdownMenu, scroll::ScrollableElement,
+};
 use ows_api::chat;
 use ows_ui::{
-    Calls, Loaded, Named, When, Words, Workspace, open,
+    Calls, Loaded, Named, Sides, When, Words, Workspace, open,
     parts::{
         Parts, Worded, column, empty, failed, glyph, icon_button, menu_words, quiet, row,
-        small_button, toast_problem, waiting,
+        small_button, switch, toast_problem, waiting,
     },
     people::person,
     who::{Card, known},
@@ -84,6 +86,8 @@ pub struct Panel {
     pub link: Entity<InputState>,
     /// A message that was sent for the board and could not be pinned.
     pub unpinned: Option<String>,
+    publishers: Option<Loaded<chat::PushListOutput>>,
+    changing_publisher: bool,
     _follows: Option<Subscription>,
 }
 
@@ -119,6 +123,8 @@ impl Panel {
             what,
             link,
             unpinned: None,
+            publishers: None,
+            changing_publisher: false,
             _follows: None,
         };
         this.read(cx);
@@ -284,9 +290,93 @@ impl Panel {
         column()
             .children(add.map(|add| row().px(px(16.)).pt(px(12.)).pb(px(4.)).child(add)))
             .children(crate::agent::agent_member(&self.room, cx))
+            .children(
+                (self.room.is_group()
+                    && self.room.encrypted != Some(true)
+                    && members
+                        .iter()
+                        .any(|m| m.id == me && m.is_owner == Some(true)))
+                .then(|| self.publishers(cx)),
+            )
             .children(lines)
             .into_any_element()
     }
+    fn read_publishers(&mut self, cx: &mut Context<Self>) {
+        self.publishers = Some(Loaded::Waiting);
+        cx.notify();
+        let input = chat::PushListInput {
+            conversation: Some(self.room.id.clone()),
+            user: None,
+        };
+        cx.call::<chat::PushList>(input, |this, result, _| {
+            if let Some(list) = &mut this.publishers {
+                list.take(result);
+            }
+        });
+    }
+
+    fn publishers(&self, cx: &mut Context<Self>) -> AnyElement {
+        let button = small_button("publishers")
+            .worded(cx.text("chat.push.group"))
+            .disabled(self.changing_publisher)
+            .on_click(cx.listener(|this, _, _, cx| {
+                if this.publishers.take().is_some() {
+                    cx.notify();
+                } else {
+                    this.read_publishers(cx);
+                }
+            }));
+        let panel = column().px(px(16.)).py(px(8.)).gap(px(8.)).child(button);
+        let Some(list) = &self.publishers else {
+            return panel.into_any_element();
+        };
+        let panel = panel.child(quiet(cx.text("chat.push.groupHelp"), cx));
+        match list {
+            Loaded::Waiting => panel.child(waiting(cx)),
+            Loaded::Failed(error) => panel.child(failed(
+                error,
+                cx.listener(|this, _, _, cx| this.read_publishers(cx)),
+                cx,
+            )),
+            Loaded::Ready(list) if list.accounts.is_empty() => {
+                panel.child(quiet(cx.text("chat.push.empty"), cx))
+            }
+            Loaded::Ready(list) => panel.children(list.accounts.iter().map(|account| {
+                let id = account.id.clone();
+                let label = SharedString::from(format!("{} · {}", account.name, id));
+                let toggle = switch(SharedString::from(format!("publisher {id}")), cx)
+                    .accessibility_label(label.clone())
+                    .checked(account.enabled)
+                    .disabled(self.changing_publisher)
+                    .on_click(cx.listener(move |this, enabled: &bool, window, cx| {
+                        if this.changing_publisher {
+                            return;
+                        }
+                        this.changing_publisher = true;
+                        cx.notify();
+                        let input = chat::PushSetInput {
+                            account: id.clone(),
+                            conversation: Some(this.room.id.clone()),
+                            user: None,
+                            enabled: *enabled,
+                        };
+                        cx.call_in::<chat::PushSet>(window, input, |this, answer, window, cx| {
+                            this.changing_publisher = false;
+                            if let Err(error) = answer {
+                                toast_problem(&error, window, cx);
+                            }
+                            this.read_publishers(cx);
+                        });
+                    }));
+                row()
+                    .gap(px(12.))
+                    .child(div().flex_1().min_w_0().says(label))
+                    .child(toggle)
+            })),
+        }
+        .into_any_element()
+    }
+
     fn change(
         &mut self,
         member: &chat::member_list::Member,

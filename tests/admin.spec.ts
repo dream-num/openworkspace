@@ -115,6 +115,50 @@ test("Admin opens the current section and subgroup on direct visits and history 
   await expect(current).toBeVisible();
 });
 
+const hrefs = (links: Locator) => links.evaluateAll((elements) => elements.map((link) => link.getAttribute("href")!));
+
+test("Admin keeps each topic together across generated settings and contributed pages (ADM-02)", async ({ page }) => {
+  await page.goto("/#/admin");
+  const nav = await expandAdmin(page, "Apps", "Files & documents");
+  const groupLinks = (name: string) =>
+    nav
+      .locator(".ad-nav-group")
+      .filter({ has: page.getByText(name, { exact: true }) })
+      .locator("a");
+  const documents = groupLinks("Files & documents");
+  await expect(nav.getByRole("link", { name: "Univer Office settings", exact: true })).toBeVisible();
+  const paths = await hrefs(documents);
+  const office = paths.indexOf("#/admin/p/exchange.settings");
+  expect(paths.slice(0, office)).toEqual([
+    "#/admin/p/drive.files",
+    "#/admin/files",
+    "#/admin/p/drive.team-drives",
+    "#/admin/nextcloud",
+    "#/admin/p/drive.labels",
+  ]);
+  expect(paths.slice(office, office + 3)).toEqual([
+    "#/admin/p/exchange.settings",
+    "#/admin/office",
+    "#/admin/features",
+  ]);
+  await expect(documents.nth(office)).toHaveAttribute("data-divider", "true");
+  const communication = await hrefs(groupLinks("Mail, chat & calendar"));
+  expect(communication.slice(0, 4)).toEqual([
+    "#/admin/p/mail.settings",
+    "#/admin/p/outbound.settings",
+    "#/admin/p/chat.settings",
+    "#/admin/p/notifications.settings",
+  ]);
+  expect(communication.slice(-3)).toEqual([
+    "#/admin/p/calendar.settings",
+    "#/admin/p/calendar.resources",
+    "#/admin/todos",
+  ]);
+  const meetings = await hrefs(groupLinks("Meetings & calls"));
+  expect(meetings[0]).toBe("#/admin/meet");
+  expect(meetings.at(-1)).toBe("#/admin/p/rtc.settings");
+});
+
 test("Admin Home previews each section and keeps the full catalog reachable (ADM-02)", async ({ page }) => {
   await page.goto("/#/admin");
   const nav = page.getByRole("navigation", { name: "Admin", exact: true });
@@ -132,8 +176,8 @@ test("Admin Home previews each section and keeps the full catalog reachable (ADM
   // Each registered destination must be reachable exactly once through the disclosures.
   const cards = page.locator(".ad-cards");
   for (const button of await cards.getByRole("button").all()) await button.click();
-  const hrefs = (links: Locator) => links.evaluateAll((elements) => elements.map((link) => link.getAttribute("href")!));
   const catalog = await hrefs(cards.getByRole("link"));
+  expect(await hrefs(nav.locator(".ad-nav-section a"))).toEqual(catalog);
   const destinations: string[] = [];
   for (const section of await nav.locator(".ad-nav-section").all()) {
     await section.locator(":scope > summary").click();
@@ -235,9 +279,11 @@ test("the console is laid out as Google's, with what is not built yet greyed and
     "Directory",
     "Devices",
     "Apps",
+    "AI & agents",
     "Connections",
     "Security",
     "Reporting",
+    "System operations",
     "Billing",
     "Account",
   ]) {
@@ -281,7 +327,7 @@ test("Developer tools shows the live capability schemas and why a service is una
   request,
 }) => {
   await page.goto("/#/admin");
-  await openAdminPage(page, "Security", "Developer tools");
+  await openAdminPage(page, "Connections", "Developer tools");
   const catalog = page.getByRole("table", { name: "Capabilities" });
   const search = page.getByRole("searchbox", { name: "Search capabilities" });
   await search.fill("drive.folder.create");
@@ -341,7 +387,7 @@ test("Developer tools shows the live capability schemas and why a service is una
     await expect(row).toContainText("On for everyone");
     await review.getByRole("button", { name: `Confirm disabling ${service.label}` }).click();
     await expect(row).toContainText("Off for everyone");
-    await openAdminPage(page, "Security", "Developer tools");
+    await openAdminPage(page, "Connections", "Developer tools");
     await search.fill(service.id);
     const unavailable = catalog.getByRole("row").filter({ has: page.getByText(service.id, { exact: true }) });
     await expect(unavailable).toContainText("Turned off");

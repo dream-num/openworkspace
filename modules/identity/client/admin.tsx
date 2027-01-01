@@ -22,7 +22,8 @@ registerMessages(
 export const identityPages: AdminPage[] = [
   {
     id: "identity.sharedagents",
-    section: "apps",
+    section: "ai",
+    topic: 1,
     name: "Shared agents",
     messages: "identity",
     order: 46,
@@ -38,6 +39,8 @@ export const identityPages: AdminPage[] = [
   {
     id: "identity.authentication",
     section: "security",
+    group: "signIn",
+    aliases: "登录 双重验证 2FA",
     name: "Authentication",
     messages: "identity",
     order: 10,
@@ -49,6 +52,7 @@ export const identityPages: AdminPage[] = [
   {
     id: "identity.passwords",
     section: "security",
+    group: "signIn",
     name: "Password management",
     messages: "identity",
     order: 15,
@@ -59,6 +63,7 @@ export const identityPages: AdminPage[] = [
   {
     id: "identity.sessions",
     section: "security",
+    group: "signIn",
     name: "Session control",
     messages: "identity",
     order: 25,
@@ -70,9 +75,10 @@ export const identityPages: AdminPage[] = [
   {
     id: "identity.transport",
     section: "security",
+    group: "protection",
     name: "Encrypted connections",
     messages: "identity",
-    order: 28,
+    order: 10,
     privileges: { organization: [ids.identityTransportRead] },
     Page: lazy(() => import("./EncryptedConnections")),
     managedSettings: Object.values(transportSettingKeys),
@@ -81,9 +87,11 @@ export const identityPages: AdminPage[] = [
   {
     id: "identity.sso",
     section: "security",
+    aliases: "SSO SAML OIDC 单点登陆 身份提供商",
+    group: "signIn",
     name: "Single sign-on",
     messages: "identity",
-    order: 29,
+    order: 20,
     privileges: { organization: [ids.identitySsoManage] },
     Page: lazy(() => import("./SingleSignOn")),
   },
@@ -91,6 +99,7 @@ export const identityPages: AdminPage[] = [
   {
     id: "identity.scim",
     section: "security",
+    group: "signIn",
     name: "SCIM provisioning",
     messages: "identity",
     order: 32,
@@ -98,8 +107,21 @@ export const identityPages: AdminPage[] = [
     Page: lazy(() => import("./ScimProvisioning")),
   },
   {
+    id: "identity.serviceaccounts",
+    section: "security",
+    group: "access",
+    aliases: "服务号 机器人 Bot 服务账户 service account 客户端密钥 密钥 凭据 轮换 更换密钥 secret credentials",
+    name: "Service accounts",
+    messages: "identity",
+    order: 26,
+    privileges: { organization: [ids.identityServiceAccountsManage] },
+    Page: lazy(() => import("./ServiceAccounts")),
+  },
+  {
     id: "security.apps",
     section: "security",
+    group: "access",
+    topic: 1,
     name: "App access control",
     messages: "identity",
     order: 30,
@@ -121,6 +143,8 @@ export const identityPages: AdminPage[] = [
   {
     id: "identity.platforms",
     section: "connections",
+    topic: 1,
+    aliases: "聊天平台 钉钉 飞书 Slack",
     name: "Chat platforms",
     messages: "identity",
     order: 10,

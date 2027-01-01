@@ -255,6 +255,8 @@ export default {
   "copilot.app.agent.name": "エージェントのプロフィール",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "Copilot に質問",
+  "copilot.ask.enablePush": "個人への通知を有効にする",
+  "copilot.ask.removePush": "個人への通知ルールを削除する",
   "copilot.ask.allow": "許可",
   "copilot.ask.deny": "許可しない",
   "copilot.ask.destructive": "この操作は元に戻せません。",

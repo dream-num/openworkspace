@@ -357,6 +357,8 @@ export function lookupIntent(
     );
   const change =
     (!constraint.test(prompt) && writeSheetRow.test(prompt)) ||
+    // An explicit request to submit for approval can follow a limit on a different target.
+    /(?:^|[，。！；])(?:请)?现在提交审批(?:并|[，。！；]|$)/u.test(prompt) ||
     mutation.test(
       prompt.replace(
         /\b(?:do not|don't|never|without)\s+(?:\w+ing|\w+)|\u4e0d\u8981(?:\u53d1\u9001|\u4fee\u6539|\u6539\u52a8|\u8f6c\u53d1)|\u5148\u522b\u53d1\u9001/giu,

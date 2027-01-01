@@ -18,7 +18,7 @@ import { chooseAdminMember, openAdminPage } from "./support/admin";
 /*
  * Service accounts and consent (K6, decision 0056; AGF-030, AGF-031), on the server with accounts, as a person sees
  * them: the consent page that names the account and the organization and lets Hedy, who is in two organizations,
- * choose (AGT-24), and Admin › Security › App access control, where she creates the service account "Invoices
+ * choose (AGT-24), and Admin › Security › Service accounts, where she creates the service account "Invoices
  * import", sees its secret once, rotates and revokes it (AGT-25). What programs see of both is tested with the server
  * (apps/api/src/service-accounts.test.ts).
  *
@@ -202,8 +202,10 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     await openAdminPage(hedy, "Security", "Access policies", "App access control");
     await expect(hedy.getByRole("heading", { name: "App access control", level: 1 })).toBeVisible();
     await expect(hedy.getByRole("heading", { name: "Apps people use", level: 2 })).toBeVisible();
+    const shortcut = hedy.getByRole("main").getByRole("link", { name: "Service accounts", exact: true });
+    await shortcut.click();
     const section = hedy.getByRole("region", { name: "Service accounts" });
-    await expect(section.getByRole("heading", { name: "Service accounts", level: 2 })).toBeVisible();
+    await expect(section.getByRole("heading", { name: "Service accounts", level: 1 })).toBeVisible();
     await expect(section.getByRole("button", { name: "Create service account" })).toBeEnabled();
     await test
       .info()
@@ -234,12 +236,14 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     await expect(issued).toHaveCount(0);
 
     // It is listed among the service accounts and not among the apps people use; the secret is nowhere on the page.
-    const row = section.getByRole("table", { name: "Service accounts" }).getByRole("row", { name: new RegExp(name) });
+    const row = section.locator(".id-sa-row").filter({ hasText: name });
     await expect(row).toContainText("Hedy Lamarr");
-    await expect(row).toContainText("Read · Write");
-    await expect(row).toContainText("Never");
     await expect(row).toContainText("Active");
     await expect(hedy.getByText(secret)).toHaveCount(0);
+    await row.getByRole("link", { name: "Overview" }).click();
+    await expect(hedy.getByRole("region", { name, exact: true })).toContainText("Never");
+    await openAdminPage(hedy, "Security", "Access policies", "App access control");
+    await expect(shortcut).toBeVisible();
     await expect(
       hedy.getByRole("table", { name: "App access control" }).getByRole("row", { name: new RegExp(name) }),
     ).toHaveCount(0);
@@ -257,14 +261,18 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
         await program.post(api("capabilities/drive.folder.create"), { data: { name: "March", folder: elsewhere } })
       ).status(),
     ).toBe(404);
-    await row.getByRole("button", { name: `What ${name} reaches` }).click();
-    const reach = hedy.getByRole("dialog", { name: `What ${name} reaches` });
+    await openAdminPage(hedy, "Security", "Access policies", "Service accounts");
+    await row.getByRole("link", { name: "Overview" }).click();
+    const detail = hedy.getByRole("region", { name, exact: true });
+    await detail.getByRole("tab", { name: "Access", exact: true }).click();
+    await expect(detail).toContainText("Read · Write");
+    const reach = detail.getByRole("table", { name: `What ${name} reaches` });
     await expect(reach.getByRole("row", { name: new RegExp(`Invoices ${stamp}`) })).toContainText("Editor");
     await expect(reach.getByRole("row")).toHaveCount(2);
-    await reach.getByRole("button", { name: "Close" }).click();
+    await detail.getByRole("tab", { name: "Credentials", exact: true }).click();
 
     // Rotated without an overlap: the page says the previous credentials end now, and they do; the new secret works.
-    await row.getByRole("button", { name: `Rotate the credential of ${name}` }).click();
+    await detail.getByRole("button", { name: `Rotate the credential of ${name}` }).click();
     const rotating = hedy.getByRole("dialog", { name: `Rotate the credential of ${name}` });
     await expect(rotating.getByLabel("Previous credentials keep working")).toHaveValue("longest");
     await rotating.getByLabel("Previous credentials keep working").selectOption({ label: "Not at all: end them now" });
@@ -281,20 +289,21 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     const renewed = await as(second.token);
     expect((await renewed.get(api("files"))).status()).toBe(200);
 
-    // Revoked, after she is told what stops: the next call is refused, and the row says it has no credential.
-    await row.getByRole("button", { name: `Revoke the credentials of ${name}` }).click();
+    // Revoked, after she is told what stops: the next call is refused, and the page says it has no credential.
+    await detail.getByRole("button", { name: `Revoke the credentials of ${name}` }).click();
     const revoking = hedy.getByRole("dialog", { name: `Revoke the credentials of ${name}?` });
     await expect(revoking).toContainText("every token made with them stops working at once");
     await revoking.getByRole("button", { name: "Revoke credentials" }).click();
     await expect(revoking).toHaveCount(0);
-    await expect(row).toContainText("No credential. Rotate to give it one.");
+    await expect(detail).toContainText("No credential. Rotate to give it one.");
     expect((await renewed.get(api("files"))).status()).toBe(401);
     expect((await signIn(id, next)).status).toBe(401);
 
     // Disabled, it says so.
-    await row.getByRole("button", { name: `Disable ${name}` }).click();
-    await expect(row).toContainText("Disabled");
-    await expect(row.getByRole("button", { name: `Enable ${name}` })).toBeVisible();
+    await detail.getByRole("tab", { name: "Overview", exact: true }).click();
+    await detail.getByRole("button", { name: `Disable ${name}` }).click();
+    await expect(detail).toContainText("Disabled");
+    await expect(detail.getByRole("button", { name: `Enable ${name}` })).toBeVisible();
   } finally {
     if (id) {
       const left = (

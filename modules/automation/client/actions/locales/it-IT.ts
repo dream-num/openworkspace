@@ -446,6 +446,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "Rimuove il messaggio dai tuoi preferiti senza eliminarlo.",
   "flows.actionDescription.chat.notification.get": "Apre una notifica per vedere il contenuto della chat associata.",
   "flows.actionDescription.chat.notification.list": "Mostra le notifiche della chat a partire dalle più recenti.",
+  "flows.actionDescription.chat.push.send":
+    "Invia testo da un account di servizio a un solo gruppo interno, spazio o membro autorizzato senza partecipare alla conversazione né leggerne la cronologia.",
   "flows.actionDescription.chat.pin.list": "Mostra tutti i messaggi fissati nella conversazione.",
   "flows.actionDescription.chat.poll.close": "Chiude il sondaggio e pubblica i risultati nella conversazione.",
   "flows.actionDescription.chat.poll.create": "Avvia un sondaggio con 2-10 opzioni nella conversazione.",

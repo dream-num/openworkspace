@@ -14,6 +14,15 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
+    "admin": [
+      {
+        "settingsFor": "nextcloud",
+        "section": "apps",
+        "group": "documents",
+        "order": 40,
+        "feature": "drive"
+      }
+    ],
     "server": [
       {
         "export": "nextcloud",

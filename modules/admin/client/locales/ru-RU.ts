@@ -1,4 +1,7 @@
 export default {
+  "admin.section.ai": "ИИ и агенты",
+  "admin.section.operations": "Обслуживание системы",
+  "admin.nav.delivery": "Отправка сообщений",
   "admin.indexing.steps": "Выберите источник, дождитесь индексации и сравните результат с оригиналом.",
   "admin.indexing.connect": "1 · Подключить источник",
   "admin.indexing.recent": "Недавние задачи индексации доступных материалов",

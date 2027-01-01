@@ -22,6 +22,7 @@ registerMessages(
 export const adminNotifications: AdminPage = {
   id: "notifications.settings",
   section: "apps",
+  group: "collaboration",
   name: "Notifications",
   order: 47,
   messages: "notifications",
@@ -34,6 +35,7 @@ export const adminNotifications: AdminPage = {
       { id: "metrics", label: "notifications.admin.tabs.metrics", help: "notifications.admin.tabs.metricsHelp" },
       {
         id: "push",
+        aliases: "移动推送 手机通知 手机 收不到通知 APNs FCM mobile push",
         label: "notifications.admin.tabs.push",
         help: "notifications.admin.tabs.pushHelp",
         picker: {
@@ -70,6 +72,7 @@ export const adminNotifications: AdminPage = {
 export const pushDiagnostics: AdminPage = {
   id: "notifications.push",
   section: "apps",
+  group: "collaboration",
   name: "Mobile push",
   order: 48,
   unlisted: true,

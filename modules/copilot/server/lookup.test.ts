@@ -86,6 +86,12 @@ test("teaching someone to create a file is read-only even when the prompt contai
   assert.equal(lookupIntent(preference).specific, false);
   assert.equal(lookupIntent(preference).readOnly, true);
   assert.equal(lookupIntent(preference + " Find our latest dispatch report in Drive.").specific, true);
+  assert.equal(
+    lookupIntent("只给一位员工开通个人通知，不要更改部门权限。现在提交审批并在批准后回读。").readOnly,
+    false,
+  );
+  assert.equal(lookupIntent("不要现在提交审批，只查当前权限。").readOnly, true);
+  assert.equal(lookupIntent("如何现在提交审批？").readOnly, true);
   assert.equal(lookupIntent("Create a presentation").readOnly, false);
   assert.equal(lookupIntent("How do I organize my spreadsheet?").tutorial, true);
   assert.equal(lookupIntent("教我用文档起草一份会议记录。").tutorial, true);

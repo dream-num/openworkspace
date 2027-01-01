@@ -449,6 +449,8 @@ export default {
   "flows.actionDescription.chat.message.unstar": "Quita el mensaje de tus destacados y conserva el original.",
   "flows.actionDescription.chat.notification.get": "Abre una notificación para ver el contenido de chat relacionado.",
   "flows.actionDescription.chat.notification.list": "Muestra tus notificaciones de chat, las más recientes primero.",
+  "flows.actionDescription.chat.push.send":
+    "Envía texto desde una cuenta de servicio a un solo grupo interno, espacio o miembro autorizado sin unirte a la conversación ni acceder al historial.",
   "flows.actionDescription.chat.pin.list": "Muestra todos los mensajes fijados en la conversación.",
   "flows.actionDescription.chat.poll.close": "Cierra la encuesta y publica los resultados en la conversación.",
   "flows.actionDescription.chat.poll.create": "Inicia una encuesta con entre 2 y 10 opciones en la conversación.",

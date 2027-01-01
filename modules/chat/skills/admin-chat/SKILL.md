@@ -148,6 +148,14 @@ Configure workspace link cards and server-fetched outside `https` link previews 
 
 When `setting:chat.forward.outsideScope` is set to `groups`, use `setting:chat.forward.allowedDepartments` for the organization groups that may send outside. A room without an eligible binding cannot forward there. Adding or removing participants preserves its department. Clearing a binding or removing the group prevents pending forwards when they recheck before sending. Guest, destination and file-copy policies still apply.
 
+## Allow service account messages
+
+Use an active service account with write scope. For a group or space, the owner opens **View members → Manage members → Service account messages** and enables that account. For private notifications, open **Admin → Service accounts**, choose **Push permissions** on the account’s row, verify the name and ID, then choose the organization, departments or named members. Review the exclusions and current recipient count before saving. To delegate local changes, assign an admin role containing `chat.push.manage` for the relevant departments. Only the group owner controls group delivery.
+
+In the administrator’s own conversation, use `capability:chat.pushaudience.inspect` with the selected service account ID and optional department or member. Distinguish active and write status from audience coverage. Report the current and proposed counts. Delegated counts cover only local rules. Only on an explicit change request, use `capability:chat.pushaudience.adjust` to request approval for one rule. Verify with a fresh inspection after approval. A group owner controls group posts independently.
+
+Administrators use `capability:chat.pushaudience.list` and `capability:chat.pushaudience.set` for account audiences. For individual grants and group switches, use `capability:chat.push.list` and `capability:chat.push.set` over HTTP or the CLI. The program uses its own credential to call `capability:chat.push.send` with text and exactly one conversation or user ID. The account cannot read the destination through this permission. Keep announcements that need review on the separate flow below.
+
 ## Approve an organization's announcements
 
 Choose an active service account for the organization workflow. As an organization administrator who manages the target Chat space, grant the account permission with `capability:chat.announcement.publisher`, giving the space ID, the account ID and `enabled: true`. This grants announcement publishing only. Revoke it with `enabled: false` on the same space and account.

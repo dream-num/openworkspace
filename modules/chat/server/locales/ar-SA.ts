@@ -1,4 +1,6 @@
 export default {
+  "chat.push.sender": "حساب خدمة · {name}",
+  "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "وضع عضو علامة «خطأ» على إجابة وكيل المساحة. صحّحها في سلسلة المحادثة ثم ضع علامة تفيد بتصحيحها.",
   "chat.agentDisputed.title": "تم الاعتراض على إجابة أحد الوكلاء",

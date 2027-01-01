@@ -47,7 +47,7 @@ Offer only accessible pages. If the role or scope is unclear, ask for clarificat
 
 ### Accounts of the workspace's own
 
-1. Set `WORKSPACE_AUTH=accounts` and restart. Check the primary address with `capability:workspace.address.get`. Use Admin › Account › HTTPS and device trust to confirm a proxy address or set `WORKSPACE_URL` at deployment. With the `WORKSPACE_OIDC_` variables beside it, the company's provider is offered as well.
+1. Set `WORKSPACE_AUTH=accounts` and restart. Check the primary address with `capability:workspace.address.get`. Use Admin › System operations › HTTPS and device trust to confirm a proxy address or set `WORKSPACE_URL` at deployment. With the `WORKSPACE_OIDC_` variables beside it, the company's provider is offered as well.
 2. The first administrator: `pnpm admin:first <address>` prints a link that makes their account once, within 24 hours. The link is a secret: it is theirs to open, not yours to see.
 3. Accounts come from invitations. `capability:organization.invitation.create` with the address and role invites someone; where the workspace sends no mail yet (see `admin-workspace-mail`), the administrator takes a link to share in Admin › Directory › Users instead. Do not ask for `link: true` yourself: the answer would carry a single-use link into this conversation.
 4. Someone locked out: an administrator issues a recovery link in Admin › Directory › Users, shown once. The last owner runs `pnpm account:recover <address>` on the server's machine.

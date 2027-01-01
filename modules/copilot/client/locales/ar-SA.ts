@@ -252,6 +252,8 @@ export default {
   "copilot.app.agent.name": "ملف الوكيل",
   "copilot.app.copilot.name": "Copilot",
   "copilot.app.copilot.panel": "اسأل Copilot",
+  "copilot.ask.enablePush": "تفعيل الإشعارات الخاصة",
+  "copilot.ask.removePush": "إزالة قاعدة الإشعارات الخاصة",
   "copilot.ask.allow": "سماح",
   "copilot.ask.deny": "عدم السماح",
   "copilot.ask.destructive": "لا يمكن التراجع عن هذا الإجراء.",

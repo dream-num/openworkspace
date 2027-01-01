@@ -1646,6 +1646,8 @@ export default {
   "flows.actionInput.chat.message.send.clip.hint":
     "Une seule vidéo personnelle filmée et importée. Indiquez durée et taille et respectez les droits vidéo et la durée maximale de l’expéditeur.",
   "flows.actionInput.chat.message.send.clip.label": "Message vidéo",
+  "flows.actionInput.chat.push.send.conversation.hint": "Identifiant du groupe interne ou de l’espace.",
+  "flows.actionInput.chat.push.send.user.hint": "Identifiant du membre actif qui recevra la notification privée.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Récupérez l’ID de la conversation dans la liste des conversations ou le résultat de sa création.",
   "flows.actionInput.chat.message.send.everyone.hint": "Équivaut à mentionner tout le monde avec @all dans le texte.",
@@ -4109,6 +4111,7 @@ export default {
   "flows.actionInput.label.segmentId": "ID du segment",
   "flows.actionInput.label.selectedDepartmentId": "ID du service sélectionné",
   "flows.actionInput.label.selectedFileIds": "ID des fichiers sélectionnés",
+  "flows.actionInput.label.selectedServiceAccountId": "Identifiant du compte de service sélectionné",
   "flows.actionInput.label.selectedGroupId": "ID du groupe sélectionné",
   "flows.actionInput.label.selectedRoleId": "ID du rôle sélectionné",
   "flows.actionInput.label.selectedRows": "Lignes sélectionnées",

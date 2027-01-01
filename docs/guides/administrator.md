@@ -70,7 +70,7 @@ See [HTTPS on a private IPv4 address](installation.md#https-on-a-private-ipv4-ad
 
 4. Optional services — connect only what your organization needs:
    - To route one provider through an approved proxy, follow the [model network guide](../../modules/models/README.md#per-connection-network-routes). Test the saved route in Connections.
-   - **AI models**: configure in **Admin › Apps › AI models › Connections** ([installation.md](installation.md#connect-an-existing-model-for-ai-features)). Nothing is sent to a model until an administrator explicitly enables each feature.
+   - **AI models**: configure in **Admin › AI & agents › AI models and policies › Connections** ([installation.md](installation.md#connect-an-existing-model-for-ai-features)). Nothing is sent to a model until an administrator explicitly enables each feature.
    - **File covers**, and image files exported by programs or made from a TIFF or, with a [reader you add](../../services/covers/README.md#heic), a HEIC: set `WORKSPACE_COVERS_URL` and start the `--profile covers` service ([installation.md](installation.md#running-it-in-a-container)).
    - **Meet audio/video & recording**: set `WORKSPACE_RTC_MEDIA_URL`, `WORKSPACE_RTC_MEDIA_SECRET`, `WORKSPACE_RTC_GRANT_KEY`, and `WORKSPACE_RTC_ANNOUNCED_ADDRESS`, then enable `--profile media` or `--profile recorder` ([installation.md](installation.md#meet-media-and-recording)).
 
@@ -82,7 +82,7 @@ Browsers require a trusted HTTPS origin for passkeys, WebAuthn, cameras, microph
 
 ### Option A: Managed public HTTPS with ACME (Let's Encrypt)
 
-On a single-machine installation bound to `127.0.0.1`, open **Admin › Account › HTTPS and device trust** as a deployment administrator ([installation.md](installation.md#public-https-and-private-device-enrollment)):
+On a single-machine installation bound to `127.0.0.1`, open **Admin › System operations › HTTPS and device trust** as a deployment administrator ([installation.md](installation.md#public-https-and-private-device-enrollment)):
 
 1. Enter your public domain, ACME email, separate public TCP port (for example `443` or `8443`), and DNS provider (`Cloudflare` or `AliDNS`) with its scoped DNS token.
 2. Run **Test DNS challenge** first (uses Let's Encrypt staging) to verify DNS propagation.
@@ -140,7 +140,7 @@ Full protocol details live in [accounts.md](accounts.md).
 - **OpenID Connect (OIDC)**: set `WORKSPACE_OIDC_ISSUER`, `WORKSPACE_OIDC_CLIENT_ID`, `WORKSPACE_OIDC_CLIENT_SECRET`, and optionally `WORKSPACE_OIDC_DOMAINS` alongside `WORKSPACE_AUTH=accounts` (hybrid) or `WORKSPACE_AUTH=oidc` (SSO only). Register `<WORKSPACE_URL>/workspace-api/sign-in/oidc/callback` and `<WORKSPACE_URL>/workspace-api/sign-in/oidc/back-channel-logout` at your provider.
 - **SAML 2.0 Service Provider**: configure SAML 2.0 identity providers (Okta, Microsoft Entra ID, Google Workspace, or a custom IdP) in **Admin › Security › Single sign-on**. Open Workspace acts as a SAML Service Provider; it is not a SAML Identity Provider ([decision 0073](../decisions/0073-business-plus-scope.md)).
 - **Workspace as an OIDC provider**: internal company tools can sign in with workspace accounts via `/.well-known/openid-configuration` by registering the tool in **Admin › Apps › Web and mobile apps**.
-- **Apps, MCP, and service accounts**: connected apps and the CLI use OAuth 2.1 with PKCE or device flow; headless automations use service accounts (**Admin › Security › App access control**). Session lifetimes are controlled in **Admin › Security › Session control** (14 days default for web sessions; 16 hours default for administrative apps).
+- **Apps, MCP, and service accounts**: connected apps and the CLI use OAuth 2.1 with PKCE or device flow; headless automations use service accounts (**Admin › Security › Access policies › Service accounts**). Session lifetimes are controlled in **Admin › Security › Session control** (14 days default for web sessions; 16 hours default for administrative apps).
 
 ### Roles, groups, and departments
 
@@ -364,7 +364,7 @@ All metrics use Prometheus text exposition format 0.0.4 and never include secret
 | Symptom | Diagnosis command | Fix |
 | --- | --- | --- |
 | Browser shows certificate warning or blocks camera/microphone/passkeys | `openssl s_client -connect <host>:<port> -servername <host> </dev/null 2>/dev/null \| openssl x509 -noout -dates -subject -ext subjectAltName` | Confirm the certificate matches the exact domain or private IPv4 address in `WORKSPACE_URL`, is not expired, and (for LAN CA) that the public `root.pem` / `.mobileconfig` is trusted on the device. |
-| `OpenWorkspaceTlsCertificateExpiringSoon` alert firing | `ows workspace https get` (public ACME) or `ows admin monitoring health get` | Check DNS provider credentials in **Admin › Account › HTTPS and device trust** (for ACME), or run `ows https renew --data "$WORKSPACE_DATA"` (for LAN CA). |
+| `OpenWorkspaceTlsCertificateExpiringSoon` alert firing | `ows workspace https get` (public ACME) or `ows admin monitoring health get` | Check DNS provider credentials in **Admin › System operations › HTTPS and device trust** (for ACME), or run `ows https renew --data "$WORKSPACE_DATA"` (for LAN CA). |
 | Organizations requiring HTTPS refuse requests behind a reverse proxy | Inspect `WORKSPACE_TRUSTED_PROXIES` and proxy `X-Forwarded-Proto` header | Add the proxy's IP/CIDR to `WORKSPACE_TRUSTED_PROXIES` and restart. |
 
 ### Meet media and recording issues
@@ -456,7 +456,7 @@ Open Workspace marks AI-generated media, documents, published pages, and AI assi
 
 ### Configuring disclosure policies
 
-1. Open **Admin › Apps › AI disclosure** (`/#/admin/p/models.disclosure`). Requires organization administrator access or the `models.disclosure.manage` privilege.
+1. Open **Admin › AI & agents › AI disclosure** (`/#/admin/p/models.disclosure`). Requires organization administrator access or the `models.disclosure.manage` privilege.
 2. Check the data region and the [disclosure settings](../compliance/ai-disclosure.md#1-regional-disclosure-settings) that apply to it.
    - **Mainland China (`CN`).** The workspace keeps explicit labels, implicit C2PA/GB 45438 metadata and AI interaction disclosures enabled. Enter the organization's **Service provider code** for `ContentProducer` and `ContentPropagator`.
    - **European Union / EEA (`EU`).** The workspace keeps AI interaction disclosures, machine-readable metadata and explicit labels for published synthetic media and text enabled.
