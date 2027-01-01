@@ -837,7 +837,7 @@ fn demo_edits_never_follow_the_next_visit(cx: &mut TestAppContext) {
         )
         .unwrap();
         assert_eq!(messages()["messages"][4]["text"], "Meet at the stage");
-        assert!(api.call_value("workspace.delete", &json!({})).is_err());
+        assert!(api.call_value("admin.setting.change", &json!({})).is_err());
         assert!(api.outside("https://demo.invalid", 1).is_err());
         click(cx, action);
     }
