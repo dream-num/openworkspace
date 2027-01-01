@@ -436,6 +436,8 @@ export interface SharedMail {
 }
 
 export interface AppManifest {
+  /** Additional path prefixes served by this app inside another app's address space. */
+  routeAliases?: readonly string[];
   /** Hand a file or a link to a new, unsent message without putting its contents into the URL. */
   composeShared?: (mail: SharedMail) => Promise<void>;
   /**
@@ -720,6 +722,8 @@ export function notificationFeeds(off?: readonly string[]) {
 }
 
 export const appById = (id: string) => installed.find((app) => app.id === id);
+export const appAtAlias = (path: string) =>
+  installed.find((app) => app.routeAliases?.some((alias) => path === alias || path.startsWith(alias + "/")));
 export const homeApp = () => installed.find((app) => app.home)!;
 /** Installed, built, enabled apps declaring `startPage: true` (`HOME-003`), in launcher order. */
 export function startPageApps(off?: readonly string[]): AppManifest[] {

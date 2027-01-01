@@ -4,7 +4,9 @@ How this part is built. What it owns and where it stands is in [README.md](READM
 
 ## Service availability (EXT-11)
 
-The page combines the session's `servicesOff` and `servicesNotLoaded` for its manifests and contributions. A Live `services` hint prompts a new session read, as does resuming with an event cursor. The page keeps its current URL and mounted services. An unavailable route distinguishes a missing server module from an organization switch. A client can only offer modules included in its build.
+The page combines the session's `servicesOff` and `servicesNotLoaded` for its manifests and contributions. A Live `services` hint and each connection prompt a session read. An unanswered check gets one retry after one second. A reset waits for a confirmed session in the same workspace before refreshing readers. The page keeps its current URL and mounted services. An unavailable route distinguishes a missing server module from an organization switch. A client can only offer modules included in its build.
+
+An app can claim a nested path with `routeAliases`. Matching a complete path segment selects the owning service before checking availability. The page receives the original route including any query and keeps its state when switching views of the same component under that path.
 
 ## Focused live views (RT1)
 
