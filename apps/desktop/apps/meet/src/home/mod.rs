@@ -115,6 +115,10 @@ impl Home {
         Workspace::of(cx).has("rtc")
     }
 
+    pub(crate) fn offers_calls(cx: &App) -> bool {
+        Self::calls_on(cx) || ows_ui::workspace::Online::can_explain(cx)
+    }
+
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
         self.focus.focus(window, cx);
     }
@@ -210,7 +214,10 @@ impl Home {
     /// Joins by what was typed.
     fn enter(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let typed = self.code.read(cx).value().to_string();
-        if typed.trim().is_empty() || !Self::calls_on(cx) {
+        if typed.trim().is_empty() || !Self::offers_calls(cx) {
+            return;
+        }
+        if !ows_ui::workspace::Online::Call.allow(cx) {
             return;
         }
         let Some(code) = code_of(&typed) else {
@@ -275,7 +282,7 @@ impl Home {
     fn draw_new(&self, cx: &mut Context<Self>) -> Div {
         let this = cx.entity();
         let schedules = Workspace::of(cx).has("calendar");
-        let begins = Self::calls_on(cx);
+        let begins = Self::offers_calls(cx);
         div().relative().named("new-meeting").child(
             small_button("new-meeting")
                 .primary()
@@ -335,7 +342,7 @@ impl Home {
             .child(
                 small_button("join-code")
                     .worded(cx.text("meet.home.join"))
-                    .disabled(empty || !Self::calls_on(cx))
+                    .disabled(empty || !Self::offers_calls(cx))
                     .on_click(cx.listener(|this, _, window, cx| this.enter(window, cx)))
                     .named("join-code"),
             )
@@ -365,7 +372,8 @@ fn no_such(error: &CallError, cx: &App) -> SharedString {
 
 impl Render for Home {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let off = (!Self::calls_on(cx)).then(|| banner("info", cx.text("meet.home.callsOff"), cx));
+        let off =
+            (!Self::offers_calls(cx)).then(|| banner("info", cx.text("meet.home.callsOff"), cx));
         let paint = cx.paint();
         let trouble = self.trouble.clone().map(|trouble| {
             row()

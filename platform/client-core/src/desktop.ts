@@ -20,6 +20,23 @@ import type {
  */
 export const inDesktop = () => document.documentElement.dataset.client === "desktop";
 
+const base64url = /^[A-Za-z0-9_-]+$/;
+export function desktopRequest(query: URLSearchParams) {
+  const port = Number(query.get("port")),
+    state = query.get("state") ?? "",
+    challenge = query.get("challenge") ?? "";
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) return undefined;
+  if (
+    !base64url.test(state) ||
+    state.length < 16 ||
+    state.length > 128 ||
+    !base64url.test(challenge) ||
+    challenge.length !== 43
+  )
+    return undefined;
+  return { port, state, challenge };
+}
+
 const CONNECTED = "ow.desktop.connected";
 /** Whether a desktop client was connected from this browser: only then is there one to open a place in. */
 export function desktopConnected() {

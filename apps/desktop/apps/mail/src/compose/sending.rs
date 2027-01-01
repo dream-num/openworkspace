@@ -43,6 +43,9 @@ impl Composer {
         if self.sending || self.done || self.opening {
             return;
         }
+        if !ows_ui::workspace::Online::SendMail.allow(cx) {
+            return;
+        }
         self.problem = None;
         let wrong = match &self.merge {
             Some(merge) => merge.wrong(cx),

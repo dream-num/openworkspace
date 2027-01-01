@@ -159,6 +159,7 @@ pub struct Workspace {
     now: Entity<Now>,
     hub: Entity<Hub>,
     open: Open,
+    online: Option<mpsc::UnboundedSender<Online>>,
     /// Which views have read what: only the first time does a kept answer come before the new one.
     shown: HashSet<(EntityId, String)>,
     /// The pictures that could not be had, and after which return of the connection they were last asked for.
@@ -171,6 +172,44 @@ pub struct Workspace {
     signed_out: bool,
 }
 impl Global for Workspace {}
+
+/// Actions initiated by a person that cannot run without a connected workspace.
+/// Ask before opening a file picker, clearing a field or starting a call. Reads
+/// and background work never ask, even when the same service refuses a request.
+#[derive(Clone, Copy)]
+pub enum Online {
+    Call,
+    SendMail,
+    AskAssistant,
+    Upload,
+    Browser,
+}
+
+impl Online {
+    pub fn allow(self, cx: &App) -> bool {
+        let Some(here) = Workspace::try_of(cx) else {
+            return true;
+        };
+        if !here.api.is_offline() {
+            return true;
+        }
+        if let Some(tell) = &here.online {
+            let _ = tell.unbounded_send(self);
+        }
+        false
+    }
+
+    /// The shell can offer an explanation even for a service with no local implementation.
+    pub fn can_explain(cx: &App) -> bool {
+        Workspace::try_of(cx).is_some_and(|here| here.online.is_some())
+    }
+
+    pub fn requests(cx: &mut App) -> mpsc::UnboundedReceiver<Self> {
+        let (tell, requests) = mpsc::unbounded();
+        cx.global_mut::<Workspace>().online = Some(tell);
+        requests
+    }
+}
 
 impl Workspace {
     pub fn begin(here: Here, open: impl Fn(Route, &mut Window, &mut App) + 'static, cx: &mut App) {
@@ -257,6 +296,7 @@ impl Workspace {
             now,
             hub,
             open: Rc::new(open),
+            online: None,
             shown: HashSet::new(),
             missing: HashMap::new(),
             files: HashMap::new(),
@@ -308,6 +348,7 @@ impl Workspace {
                 return;
             }
             workspace.over = true;
+            workspace.online = None;
             workspace.api = workspace.api.left();
             workspace.left = None;
             workspace.shown.clear();
@@ -443,6 +484,9 @@ pub fn open_in_browser(route: &Route, cx: &App) {
 
 /// Hands an address to the system. The tour, which has no browser, hears it.
 fn browse(address: &str, cx: &App) {
+    if !Online::Browser.allow(cx) {
+        return;
+    }
     #[cfg(feature = "testing")]
     crate::tour::heard(address);
     cx.open_url(address);

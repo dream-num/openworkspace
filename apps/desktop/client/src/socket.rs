@@ -17,6 +17,9 @@ const ANSWER: Duration = Duration::from_secs(10);
 
 /// A stream to the workspace's own host, encrypted as its address says.
 pub(crate) fn connect(api: &Api) -> Result<Stream, Box<dyn std::error::Error>> {
+    if !api.can_connect() {
+        return Err("offline workspace".into());
+    }
     let address = api.address().at("/");
     let url = url::Url::parse(&address)?;
     let (host, port) = (

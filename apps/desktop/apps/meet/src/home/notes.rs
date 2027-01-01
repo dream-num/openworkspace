@@ -73,6 +73,16 @@ impl Notes {
                         .children(speaker),
                 )
         });
+        let minutes = ows_ui::Workspace::of(cx).api.is_offline().then(|| {
+            let route = ows_ui::Route::of(["meet", "minutes", &note.id, "1"]);
+            crate::page::parts::link(
+                SharedString::from(format!("minutes {}", note.id)),
+                cx.text("meet.minutes.title"),
+                move |_, window, cx| ows_ui::open(route.clone(), window, cx),
+                cx,
+            )
+            .named("read-minutes")
+        });
         card(cx)
             .relative()
             .p(px(16.))
@@ -101,6 +111,7 @@ impl Notes {
             )
             .says(note.summary.clone())
             .children(items.collect::<Vec<_>>())
+            .children(minutes)
             .named(format!("note {}", note.id))
             .into_any_element()
     }

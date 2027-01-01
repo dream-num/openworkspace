@@ -9,6 +9,7 @@ import { readCachedPack } from "../boot";
 import { useBrand } from "../brand";
 import { BrandHeadline } from "../BrandHeadline";
 import { callCapability } from "../capabilities";
+import { desktopRequest } from "../desktop";
 import { translateText, useT } from "../i18n";
 import { currentPack, installedPackDescriptors } from "../interface";
 import { WorkspaceMark } from "../shell";
@@ -36,8 +37,20 @@ type SetupAccess = { token: string } | "opened" | "rejected" | undefined;
 function readLink(route: string): string | undefined {
   const prefix = "/setup/";
   if (!route.startsWith(prefix)) return undefined;
-  const token = route.slice(prefix.length);
+  const token = route.slice(prefix.length).split("?")[0] ?? "";
   return TOKEN_PATTERN.test(token) ? token : undefined;
+}
+
+// Retain only the public request through the administrator reload. The private link is consumed separately.
+// Connecting still requires the normal consent screen and the desktop's proof of possession.
+function desktopQuery(route: string) {
+  if (window.location.hostname !== "127.0.0.1") return "";
+  const query = new URLSearchParams(route.split("?")[1]);
+  const request = desktopRequest(query);
+  if (!request) return "";
+  const { port, state, challenge } = request;
+  const device = (query.get("device") ?? "").slice(0, 64);
+  return "?" + new URLSearchParams({ port: String(port), state, challenge, device });
 }
 function readStoredToken(): string | undefined {
   try {
@@ -150,6 +163,7 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
   const product = useBrand()?.productName ?? t("workspace.brand.name");
   const [state, setState] = useState<SetupState | null>();
   const initialized = state?.administrator === true;
+  const desktop = desktopQuery(route);
   const [access, setAccess] = useState<SetupAccess>(() => {
     const token = readLink(route) ?? readStoredToken();
     return token ? { token } : undefined;
@@ -164,9 +178,9 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
       writeStoredToken(fromRoute);
     }
     if (route.startsWith("/setup/") && window.location.hash === "#" + route) {
-      history.replaceState(null, "", `${window.location.pathname}${window.location.search}#/setup`);
+      history.replaceState(null, "", `${window.location.pathname}${window.location.search}#/setup${desktop}`);
     }
-  }, [route, initialized]);
+  }, [route, initialized, desktop]);
   const [accessRoute, setAccessRoute] = useState(route);
   if (accessRoute !== route) {
     setAccessRoute(route);
@@ -279,17 +293,17 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
   const finishAdministrator = useCallback(
     async (workspace: string) => {
       // The account is complete. If the layout save fails, reopen its normal authenticated editor.
-      let target = "#/setup";
+      let target = "#/setup" + desktop;
       try {
         await layout?.save(workspace);
       } catch {
-        target += `?step=${platformSteps.interface}`;
+        target += `${desktop ? "&" : "?"}step=${platformSteps.interface}`;
       }
       // Signed in as the administrator now: the page starts over with the session, where the set-up goes on.
       window.location.replace(`${window.location.pathname}${target}`);
       window.location.reload();
     },
-    [layout],
+    [layout, desktop],
   );
   const later = (step: SetupStepView) => async () => {
     await callCapability(setupCapabilities.defer.id, { step: step.id });
@@ -412,21 +426,33 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
             ),
         )}
         <div className="setup-actions">
-          <a
-            href="#/onboarding"
-            onClick={
-              packChanged
-                ? (event) => {
-                    event.preventDefault();
-                    openTarget("#/onboarding");
-                  }
-                : undefined
-            }
+          {!desktop && (
+            <a
+              href="#/onboarding"
+              onClick={
+                packChanged
+                  ? (event) => {
+                      event.preventDefault();
+                      openTarget("#/onboarding");
+                    }
+                  : undefined
+              }
+            >
+              {t(modelReady ? "workspace.setup.personalize" : "workspace.setup.personalizeProfile")}
+            </a>
+          )}
+          {desktop && (
+            <button type="button" onClick={openWorkspace}>
+              {t("workspace.setup.open")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="primary"
+            ref={focusOnMount}
+            onClick={() => openTarget(desktop ? "#/desktop" + desktop : "#/")}
           >
-            {t(modelReady ? "workspace.setup.personalize" : "workspace.setup.personalizeProfile")}
-          </a>
-          <button type="button" className="primary" ref={focusOnMount} onClick={openWorkspace}>
-            {t("workspace.setup.open")}
+            {t(desktop ? "workspace.desktop.open" : "workspace.setup.open")}
           </button>
         </div>
       </section>
@@ -439,6 +465,7 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
         {/* oxlint-disable-next-line react/refs -- The registered step receives navigation callbacks that access refs only after activation. */}
         {createElement(Step, {
           step: shown,
+          stayInSetup: Boolean(desktop),
           done: () => void next(shown.id),
           alive: () => setAlive(true),
           ...(deferrable ? { later: later(shown) } : {}),

@@ -4,6 +4,7 @@
 
 mod builder;
 mod cover;
+pub use cover::header_bytes;
 mod delivery;
 mod draft;
 mod engine;

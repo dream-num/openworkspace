@@ -8,6 +8,7 @@ use gpui::{
     Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
+    WindowExt,
     button::{Button, ButtonVariants},
     input::{InputEvent, InputState},
     scroll::ScrollableElement,
@@ -21,7 +22,9 @@ use ows_client::{
 };
 use ows_computer::notify::Allowed;
 use ows_shell::{
+    Ended, Shell,
     announce::System,
+    demo::{Finish, Story},
     local::{self, Here, Ready},
 };
 use ows_ui::{
@@ -50,6 +53,9 @@ pub struct Services {
 enum Step {
     /// The person enters the address of their workspace.
     Address,
+    /// An in-memory example has no address, session, or remembered workspace.
+    Demo(Entity<Shell>),
+    AddressHelp,
     /// The address is known, and the person signs in there.
     Known(Address),
     /// Asking the address, or exchanging a code.
@@ -63,6 +69,7 @@ enum Step {
     Browser {
         address: Address,
         page: String,
+        setup: bool,
     },
     /// A link asks. Nothing was sent to its address yet.
     Link(Link),
@@ -120,7 +127,7 @@ impl Services {
         Some(Connected {
             address: session.address().clone(),
             session: Some(session),
-            local: false,
+            local: known.local,
             notice: None,
             lost: stands.is_err(),
         })
@@ -331,6 +338,11 @@ impl FirstRun {
 
     /// Moves on to `step`. Whatever was waited for before no longer counts.
     fn go(&mut self, step: Step, cx: &mut Context<Self>) {
+        if matches!(self.step, Step::Demo(_)) {
+            ows_ui::Workspace::end(cx);
+            ows_ui::speak(self.services.language, cx);
+            ows_shell::signed_out_menus(cx);
+        }
         self.turn += 1;
         if let Some(stop) = self.stop.take() {
             stop.stop();
@@ -436,6 +448,19 @@ impl FirstRun {
     }
 
     fn enter_local(&mut self, address: Address, cx: &mut Context<Self>) {
+        match Here::of(cx).read(cx).access.clone() {
+            local::Access::Setup(token) => return self.ask(address, Some(token), cx),
+            local::Access::SignIn => {
+                if let Some(known) = workspaces::local(&self.services.store)
+                    && known.address == address
+                    && known.account.is_some()
+                {
+                    return self.restore_known(known, cx);
+                }
+                return self.ask(address, None, cx);
+            }
+            local::Access::Personal => {}
+        }
         let connected = Connected {
             address,
             session: None,
@@ -520,8 +545,16 @@ impl FirstRun {
     fn open_known(&mut self, known: Known, cx: &mut Context<Self>) {
         if known.local {
             self.local(cx);
-            return self.resumed(cx);
+            // A running server may already be restoring a saved account. Its async result owns this turn.
+            if !matches!(self.step, Step::Waiting { .. }) {
+                self.resumed(cx);
+            }
+            return;
         }
+        self.restore_known(known, cx);
+    }
+
+    fn restore_known(&mut self, known: Known, cx: &mut Context<Self>) {
         self.go(Step::waiting("working"), cx);
         if known.account.is_none() {
             self.connected(Connected::anonymous(known.address), cx);
@@ -690,7 +723,7 @@ impl FirstRun {
 
     fn found(&mut self, address: Address, sign_in: bool, cx: &mut Context<Self>) {
         if sign_in {
-            return self.ask(address, cx);
+            return self.ask(address, None, cx);
         }
         let connected = Connected {
             address,
@@ -703,9 +736,14 @@ impl FirstRun {
     }
 
     /// Asks the person in their browser, and waits there for the code.
-    fn ask(&mut self, address: Address, cx: &mut Context<Self>) {
-        let begun = Handover::begin(address.clone())
-            .and_then(|handover| Ok((handover.page(&self.services.device)?, handover)));
+    fn ask(&mut self, address: Address, token: Option<String>, cx: &mut Context<Self>) {
+        let begun = Handover::begin(address.clone()).and_then(|handover| {
+            let page = match &token {
+                Some(token) => handover.setup_page(&self.services.device, token)?,
+                None => handover.page(&self.services.device)?,
+            };
+            Ok((page, handover))
+        });
         let Ok((page, handover)) = begun else {
             return self.fail(Problem::new("error.system", String::new()), cx);
         };
@@ -714,6 +752,7 @@ impl FirstRun {
             Step::Browser {
                 address: address.clone(),
                 page,
+                setup: token.is_some(),
             },
             cx,
         );
@@ -739,8 +778,12 @@ impl FirstRun {
                         this.exchange(address, connect, cx)
                     }
                     Answer::Declined => {
+                        if matches!(this.step, Step::Browser { setup: true, .. }) {
+                            Here::of(cx).update(cx, |here, _| here.access = local::Access::SignIn);
+                        }
                         this.fail(Problem::new("error.declined", String::new()), cx)
                     }
+                    // The person may still be working in the browser after the listener times out.
                     Answer::Stopped => this.begin(cx),
                 }
             })
@@ -791,7 +834,15 @@ impl FirstRun {
     }
 
     /// Opens a workspace. Whoever is signed in elsewhere stays so, and goes back there by the menu under their picture.
-    fn connected(&mut self, connected: Connected, cx: &mut Context<Self>) {
+    fn connected(&mut self, mut connected: Connected, cx: &mut Context<Self>) {
+        let here = Here::of(cx);
+        if matches!(&here.read(cx).state, local::State::Runs(address) if *address == connected.address)
+        {
+            connected.local = true;
+            if connected.session.is_some() {
+                here.update(cx, |here, _| here.access = local::Access::SignIn);
+            }
+        }
         cx.emit(connected.clone());
         self.remember(connected, cx);
     }
@@ -805,7 +856,11 @@ impl FirstRun {
         };
         workspaces::opened(&self.services.store, known);
         if !connected.local {
-            Here::of(cx).update(cx, |here, cx| here.stop(cx));
+            Here::of(cx).update(cx, |here, cx| {
+                if matches!(here.access, local::Access::Personal) {
+                    here.stop(cx);
+                }
+            });
         }
         connected.lost = false;
         self.go(Step::Connected(Box::new(connected)), cx);
@@ -832,6 +887,10 @@ impl FirstRun {
         !matches!(self.step, Step::Connected(_))
     }
 
+    pub fn showing_demo(&self) -> bool {
+        matches!(self.step, Step::Demo(_))
+    }
+
     /// The workspace could not be opened, and nothing of it was kept from the last time.
     pub fn not_opened(&mut self, error: &CallError, cx: &mut Context<Self>) {
         match (&mut self.step, error) {
@@ -851,8 +910,16 @@ impl FirstRun {
         }
     }
 
+    /// A cancelled wizard may have consumed the one-time link. Restart to obtain the current setup state.
+    fn stop_setup(&self, cx: &mut App) {
+        if matches!(self.step, Step::Browser { setup: true, .. }) {
+            Here::of(cx).update(cx, |here, cx| here.stop(cx));
+        }
+    }
+
     /// Back to the workspace that is open, or to where the person began.
     fn cancel(&mut self, cx: &mut Context<Self>) {
+        self.stop_setup(cx);
         if matches!(self.step, Step::Local) {
             Here::of(cx).update(cx, |here, cx| here.cancel(cx));
         }
@@ -914,7 +981,7 @@ impl FirstRun {
         };
         let (session, address) = (connected.session.clone(), connected.address.clone());
         workspaces::left(&self.services.store, &address);
-        if connected.local {
+        if connected.local && session.is_none() {
             Here::of(cx).update(cx, |here, cx| here.stop(cx));
         }
         self.go(Step::waiting("working"), cx);
@@ -1076,7 +1143,7 @@ impl FirstRun {
     }
 
     /// The field for the address, and how it is read where it was written another way.
-    fn field(&self, cx: &mut Context<Self>) -> Div {
+    fn field(&self, help: bool, cx: &mut Context<Self>) -> Div {
         let muted = cx.paint().on_surface_variant;
         let field = parts::input(&self.input, cx)
             .aria_label(self.text("address.label"))
@@ -1100,9 +1167,23 @@ impl FirstRun {
             .relative()
             .gap(px(6.))
             .child(
-                div()
-                    .font_weight(ows_ui::MEDIUM)
-                    .says(self.text("address.label")),
+                row()
+                    .justify_between()
+                    .flex_wrap()
+                    .child(
+                        div()
+                            .font_weight(ows_ui::MEDIUM)
+                            .says(self.text("address.label")),
+                    )
+                    .when(help, |line| {
+                        line.child(
+                            self.also("address-help", "none.title", cx)
+                                .h(px(28.))
+                                .on_click(
+                                    cx.listener(|this, _, _, cx| this.go(Step::AddressHelp, cx)),
+                                ),
+                        )
+                    }),
             )
             .child(Styled::h(field, px(40.)))
             .children(read)
@@ -1145,7 +1226,7 @@ impl FirstRun {
             };
             return page
                 .child(self.head(sign, title, lead, cx))
-                .child(self.field(cx))
+                .child(self.field(false, cx))
                 .children(self.problem(cx))
                 .child(self.actions(Some(go), true, cx))
                 .children(local.map(|local| {
@@ -1161,33 +1242,69 @@ impl FirstRun {
         let lead = Self::lead(self.text("welcome.lead"), cx).mx(px(-12.));
         let head = self.head(parts::brand(48.), "welcome.title", None, cx);
         let head = head.child(lead);
-        let copies = cx.listener(|this, _, window, cx| {
-            let words = this.text("none.ask.words").to_string();
-            cx.write_to_clipboard(ClipboardItem::new_string(words));
-            parts::toast(this.text("none.ask.copied"), window, cx);
-        });
-        let ask = ("content_copy", "none.ask", "none.ask.lead");
-        let ask = self.choice("ask-address", ask, cx).on_click(copies);
+        let demo = self
+            .choice(
+                "try-demo",
+                ("space_dashboard-fill", "demo.try", "demo.lead"),
+                cx,
+            )
+            .bg(paint.primary_container)
+            .on_click(cx.listener(|this, _, _, cx| this.demo(cx)));
         let others = column()
             .mx(px(-12.))
             .mb(px(-12.))
-            .child(
-                row()
-                    .gap(px(12.))
-                    .px(px(12.))
-                    .pb(px(6.))
-                    .text_size(px(13.))
-                    .text_color(paint.on_surface_variant)
-                    .says(self.text("none.title"))
-                    .child(div().flex_1().h(px(1.)).bg(paint.divider_soft)),
-            )
-            .child(ask)
+            .gap(px(6.))
+            .child(demo)
             .children(local);
         page.child(head.child(about.mt(px(6.))))
-            .child(self.field(cx))
+            .child(self.field(true, cx))
             .children(self.problem(cx))
             .child(self.actions(Some(go), false, cx))
             .child(others)
+    }
+
+    fn demo(&mut self, cx: &mut Context<Self>) {
+        self.go(Step::waiting("demo.loading"), cx);
+        self.aside(
+            |services| Story::load(&services.client, services.language, ows_forms::header_bytes),
+            |this, answer, cx| {
+                let Ok(story) = answer else {
+                    this.go(Step::Address, cx);
+                    return;
+                };
+                let entries = crate::apps::all();
+                let Ok(demo) = this
+                    .window
+                    .update(cx, |_, window, cx| story.open(entries, window, cx))
+                else {
+                    return;
+                };
+                this.go(Step::Demo(demo.clone()), cx);
+                cx.subscribe(&demo, |first, _, how: &Finish, cx| {
+                    first.finish_demo(*how, cx)
+                })
+                .detach();
+                cx.subscribe(&demo, |first, _, _: &Ended, cx| {
+                    first.finish_demo(Finish::Exit, cx)
+                })
+                .detach();
+            },
+            cx,
+        );
+    }
+
+    fn finish_demo(&mut self, how: Finish, cx: &mut Context<Self>) {
+        self.go(Step::Address, cx);
+        let _ = self.window.update(cx, |_, window, cx| {
+            window.close_all_dialogs(cx);
+            window.clear_notifications(cx);
+            if matches!(how, Finish::Exit) {
+                self.input.update(cx, |input, cx| input.focus(window, cx));
+            }
+        });
+        if matches!(how, Finish::Reset) {
+            self.demo(cx);
+        }
     }
 
     /// Another way on, as a line with its icon.
@@ -1301,7 +1418,7 @@ impl FirstRun {
                     .label(self.text("local.get"))
                     .on_click(move |_, _, cx| {
                         let zone = local::zone();
-                        Here::of(cx).update(cx, |here, cx| here.get(true, true, tag, zone, cx));
+                        Here::of(cx).update(cx, |here, cx| here.get(false, true, tag, zone, cx));
                     });
                 let lead = if had_before {
                     "local.lead.again"
@@ -1458,10 +1575,30 @@ impl FirstRun {
         Self::told("notice", "info", text, colors).role(Role::Status)
     }
 
-    fn body(&self, cx: &mut Context<Self>) -> AnyElement {
-        let page = column().gap(px(24.));
+    fn body(&self, page: Div, cx: &mut Context<Self>) -> AnyElement {
         match &self.step {
             Step::Address => self.newcomer(page, cx),
+            Step::Demo(_) => unreachable!("the demo fills the window"),
+            Step::AddressHelp => {
+                let copy = button("ask-address")
+                    .primary()
+                    .icon(glyph("content_copy"))
+                    .label(self.text("none.ask.lead"))
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        cx.write_to_clipboard(ClipboardItem::new_string(
+                            this.text("none.ask.words").to_string(),
+                        ));
+                        this.go(Step::Address, cx);
+                        parts::toast(this.text("none.ask.copied"), window, cx);
+                    }));
+                page.child(self.head(
+                    self.sign("info", cx),
+                    "none.ask",
+                    Some(self.text("none.ask.words")),
+                    cx,
+                ))
+                .child(self.actions(Some(copy), true, cx))
+            }
             Step::Known(address) => self.known(address, page, cx),
             Step::Local => self.local_body(page, cx),
             Step::Waiting { text, hint } => page
@@ -1477,9 +1614,17 @@ impl FirstRun {
                 page.child(self.head(self.sign("lock_open", cx), "plain.title", Some(lead), cx))
                     .child(self.actions(Some(go), true, cx))
             }
-            Step::Browser { address, page: at } => {
+            Step::Browser {
+                address,
+                page: at,
+                setup,
+            } => {
                 let at = at.clone();
-                let lead = self.text_at("browser.lead", &address.name());
+                let lead = if *setup {
+                    self.text("local.setup")
+                } else {
+                    self.text_at("browser.lead", &address.name())
+                };
                 let again = button("again")
                     .icon(glyph("open_in_new"))
                     .label(self.text("browser.again"))
@@ -1571,7 +1716,10 @@ impl FirstRun {
 }
 
 impl Render for FirstRun {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Step::Demo(demo) = &self.step {
+            return div().size_full().child(demo.clone());
+        }
         let paint = cx.paint();
         // Where nobody is signed in yet, the computer's language is a guess.
         let speaks = matches!(self.step, Step::Address | Step::Known(_) | Step::Local)
@@ -1599,20 +1747,27 @@ impl Render for FirstRun {
             .text_size(px(14.))
             .line_height(px(20.))
             .when(!(self.resuming && self.quiet), |page| {
+                // Keep the demo in sight on a short laptop screen, even with a two-line title.
+                let compact = matches!(self.step, Step::Address)
+                    && self.before.is_none()
+                    && self.offered().is_none()
+                    && window.viewport_size().height < px(680.);
+                let body = column().gap(px(if compact { 12. } else { 24. }));
                 let card = parts::card(cx)
-                    .w(px(440.))
+                    .w(px(if compact { 488. } else { 440. }))
                     .max_w_full()
-                    .p(px(32.))
+                    .px(px(32.))
+                    .py(px(if compact { 18. } else { 32. }))
                     .rounded(px(12.))
                     .shadow(parts::lifted())
-                    .child(self.body(cx));
+                    .child(self.body(body, cx));
                 let middle = div()
                     .min_h_full()
                     .flex()
                     .items_center()
                     .justify_center()
                     .px(px(24.))
-                    .py(px(40.))
+                    .py(px(if compact { 12. } else { 40. }))
                     .child(card);
                 // The smallest window is lower than the first page with a word about what went wrong.
                 page.child(div().size_full().child(middle).overflow_y_scrollbar())

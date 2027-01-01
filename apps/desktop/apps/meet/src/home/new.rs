@@ -21,6 +21,9 @@ use ows_ui::{
 
 impl Home {
     pub(crate) fn make_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !ows_ui::workspace::Online::Call.allow(cx) {
+            return;
+        }
         let input = MeetingCreateInput::default();
         cx.call_in::<MeetingCreate>(window, input, |this, answer, window, cx| match answer {
             Ok(answer) => {
@@ -32,6 +35,9 @@ impl Home {
     }
 
     pub(super) fn start_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !ows_ui::workspace::Online::Call.allow(cx) {
+            return;
+        }
         let input = SessionCreateInput::default();
         cx.call_in::<SessionCreate>(window, input, |this, answer, window, cx| match answer {
             Ok(answer) => {

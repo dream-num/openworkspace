@@ -30,12 +30,21 @@ The menu under your picture lists the workspaces this computer knows and adds an
 
 ## A workspace on your own computer
 
-You can try Open Workspace without a server and without an account. Choose **Try it on this computer first** on the client's first page, or **Add a workspace** later. The client shows how much it downloads and how much room it takes, and does the rest: when it is ready, it opens with a sample company.
+For a quick look, choose **Quick demo**. The desktop app opens an example in the language you selected. You can explore without a download or an account. Reset or exit to discard the changes. **Connect workspace** returns to the address field. Enter the address of an existing team or choose **Create a workspace**.
 
-- It is for you alone. It answers this computer only, and whoever uses this computer under your login can open it, as with your files.
-- It runs while it is open in the client.
-- **Settings › This computer** says how much it holds, updates it, takes the sample company away so that you can go on with content of your own, and deletes it. Deleting keeps your content on the computer unless you choose otherwise.
-- To work with others, [install a workspace](installation.md) that they can reach.
+**Create a workspace** is available when a signed server package is available for this version. Review the download and disk space, then choose **Download and start**.
+
+1. The app opens the setup page on this computer. Choose a layout, name your organization and create its first administrator. Keep the setup link private.
+2. Pick an [industry example](trial-and-demo.md) with a sample team or choose **Clean Slate**. You can configure models later. The offline demo never contributes data to this workspace.
+3. Choose **Open in the desktop app**, check the account, organization and computer, then choose **Connect**. You can also stay in the browser. If you closed setup, open the workspace on this computer again. The server issues a new link on restart until an administrator exists.
+
+The server listens on this computer only. It keeps running when you switch workspaces and stops when you quit the desktop app. **Settings › This computer** manages updates and removal. Your data stays unless you choose to delete it. Older personal workspaces still open without accounts and stop when you switch away.
+
+### Let other computers connect
+
+A loopback address works only on the computer that owns it. To keep this workspace available independently of the desktop app, quit the app, back up the entire `Open Workspace Local/data/team` directory and copy it to a private data directory for a [server installation](installation.md) of the same version. Keep the original offline. Use that copy for the server's `--data` directory. Never run two installations against the same directory.
+
+Set up a [trusted HTTPS address on the local network](installation.md#https-on-a-private-ipv4-address) or use the organization's domain. Start the server as a service, verify the administrator can sign in and check the files before inviting anyone. Enter that HTTPS address on the desktop. Only share addresses and invitations for the reachable installation. [Set up permanent access](trial-and-demo.md) for sample members you want to keep before removing the example.
 
 ## On an organization's computers
 

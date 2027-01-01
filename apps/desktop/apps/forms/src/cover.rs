@@ -24,36 +24,44 @@ macro_rules! pictures {
         [$(($id, include_bytes!(concat!("../covers/", $id, ".jpg")).as_slice())),*]
     };
 }
+const HEADERS: &[(&str, &[u8])] = &pictures![
+    "beta-feedback",
+    "cake-order",
+    "course-evaluation",
+    "creative-workshop",
+    "customer-feedback",
+    "design-brief",
+    "employee-pulse",
+    "event-registration",
+    "expense-request",
+    "flower-order",
+    "it-support",
+    "job-application",
+    "knowledge-quiz",
+    "photo-booking",
+    "restaurant-reservation",
+    "sports-club",
+    "time-off",
+    "travel-signup",
+    "volunteer-signup",
+    "wedding-rsvp",
+];
+/// A bundled header, without decoding the gallery into images.
+pub fn header_bytes(name: &str) -> Option<&'static [u8]> {
+    HEADERS
+        .iter()
+        .find(|(id, _)| *id == name)
+        .map(|(_, bytes)| *bytes)
+}
+
 static PICTURES: LazyLock<Vec<(&str, Arc<Image>)>> = LazyLock::new(|| {
-    let all = pictures![
-        "beta-feedback",
-        "cake-order",
-        "course-evaluation",
-        "creative-workshop",
-        "customer-feedback",
-        "design-brief",
-        "employee-pulse",
-        "event-registration",
-        "expense-request",
-        "flower-order",
-        "it-support",
-        "job-application",
-        "knowledge-quiz",
-        "photo-booking",
-        "restaurant-reservation",
-        "sports-club",
-        "time-off",
-        "travel-signup",
-        "volunteer-signup",
-        "wedding-rsvp",
-    ];
     let read = |(id, bytes): (&'static str, &[u8])| {
         (
             id,
             Arc::new(Image::from_bytes(ImageFormat::Jpeg, bytes.to_vec())),
         )
     };
-    all.into_iter().map(read).collect()
+    HEADERS.iter().copied().map(read).collect()
 });
 
 /// The picture the page has under this name.

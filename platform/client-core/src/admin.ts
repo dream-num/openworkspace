@@ -237,6 +237,8 @@ export function setupStepAvailable(id: string, modelReady: boolean) {
 /** What a set-up step's page is handed by the frame (platform/client-core/src/setup). */
 export interface SetupStepProps {
   step: SetupStepView;
+  /** The caller has a pending return. Finish inside the wizard instead of taking a shortcut into an app. */
+  stayInSetup?: boolean;
   /** Stage the layout locally. The frame runs the save only after sign-in succeeds for the new organization. */
   prepareLayout?(save: (workspace: string) => Promise<void>): void;
   /** The step is done: the frame reads the list again and turns to the next step. */

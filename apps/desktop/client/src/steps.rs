@@ -244,6 +244,18 @@ pub fn version_content_in(
 }
 
 fn asked(api: &Api, path: &str, from: u64, range: Option<String>) -> Answer<Option<Content>> {
+    if api.is_offline() {
+        // Local files are small and supplied whole, like a server ignoring Range.
+        let (length, bytes) = api.open(path)?;
+        return Ok(Some(Content {
+            partial: false,
+            revision: Some(1),
+            length,
+            from: 0,
+            sha256: None,
+            bytes,
+        }));
+    }
     let mut request = api
         .request("GET", path)
         .header("Accept-Encoding", "identity");

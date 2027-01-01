@@ -916,6 +916,7 @@ mod tests {
                 "browser.",
                 "cancel",
                 "connected.",
+                "demo.",
                 "error.",
                 "known.",
                 "link.",

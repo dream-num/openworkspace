@@ -155,6 +155,16 @@ pub fn add_in(language: Language, file: &'static str) {
     all.entry(language).or_default().extend(parse(file));
 }
 
+/// The first window can bring a few more labels along on demand. They never
+/// replace a workspace's translations or mark its full language as learned.
+pub fn add_fallbacks(language: Language, labels: HashMap<String, String>) {
+    let mut all = TEXTS.write().unwrap();
+    let texts = all.entry(language).or_default();
+    for (id, text) in labels {
+        texts.entry(id).or_insert(text);
+    }
+}
+
 /// Adds the texts of a language that came from the workspace, each with the English it was written for. The workspace
 /// may be of another age than the client: a text whose English is not the client's is left out, and one that asks for
 /// other values than the client gives. One without English is of what the client has none for either, since the server

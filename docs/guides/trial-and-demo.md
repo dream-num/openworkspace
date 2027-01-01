@@ -2,7 +2,7 @@
 
 ## Try Northstar Meridian before inviting a team
 
-To look around alone, without a server or an account, choose **Try it on this computer first** in the [desktop client](desktop.md#a-workspace-on-your-own-computer). It opens with the same sample company.
+For an offline visit, choose **Quick demo** in the [desktop client](desktop.md#a-workspace-on-your-own-computer). To keep your work and activate sample members, choose **Create a workspace** and pick an industry during setup.
 
 ### Walk into a working team
 

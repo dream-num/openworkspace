@@ -129,7 +129,7 @@ impl Home {
         let at = At::Meeting(meeting.code.clone());
         let joins = small_button("join")
             .worded(cx.text("meet.home.join"))
-            .disabled(!Self::calls_on(cx))
+            .disabled(!Self::offers_calls(cx))
             .on_click(move |_, window, cx| {
                 cx.stop_propagation();
                 join(&at, window, cx);

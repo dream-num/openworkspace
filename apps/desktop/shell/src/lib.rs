@@ -7,6 +7,7 @@ use ows_ui::inside::{self, Inside};
 mod account;
 pub mod announce;
 mod computer;
+pub mod demo;
 mod feedback;
 pub mod fell;
 mod first;

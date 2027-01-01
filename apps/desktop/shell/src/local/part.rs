@@ -199,7 +199,7 @@ impl LocalPart {
                 line(cx.text("shell.local.gone"), lead, get, name, cx).into_any_element()
             }
             State::Still | State::Offered(_) | State::Runs(_) => {
-                let title = if open {
+                let title = if open || matches!(here.state, State::Runs(_)) {
                     "shell.local.isOpen"
                 } else {
                     "shell.local.isClosed"

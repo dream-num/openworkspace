@@ -126,7 +126,7 @@ pub fn sign(name: &str, kind: &str, size: f32, cx: &App) -> AnyElement {
 
 impl Composer {
     pub fn ask_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        files::choose(true, window, cx, Self::attach);
+        files::choose_upload(window, cx, Self::attach);
     }
 
     /// Files of Drive, chosen in a dialog.
@@ -176,6 +176,9 @@ impl Composer {
     }
 
     pub fn attach(&mut self, paths: Vec<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
+        if !ows_ui::workspace::Online::Upload.allow(cx) {
+            return;
+        }
         let named = paths.into_iter().filter(|path| path.is_file()).map(|path| {
             let name = path.file_name().unwrap_or_default();
             (name.to_string_lossy().into_owned(), path)
@@ -191,6 +194,9 @@ impl Composer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> usize {
+        if !pictures.is_empty() && !ows_ui::workspace::Online::Upload.allow(cx) {
+            return pictures.len();
+        }
         let folder = std::env::temp_dir().join("open-workspace-pasted");
         let label = cx.text("copilot.attachments.pastedImage");
         let stamp = cx.clock().now().strftime("%Y-%m-%d %H.%M.%S").to_string();
