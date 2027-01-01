@@ -739,7 +739,6 @@
   "meet.detail.captions": "자막 언어: {language}",
   "meet.detail.daily": "매일 반복",
   "meet.detail.deleteLead": "녹화와 관련 파일이 모든 사용자에게서 삭제됩니다. 이 작업은 실행취소할 수 없습니다.",
-  "meet.detail.documentMade": "회의록이 드라이브에 문서로 저장되었습니다.",
   "meet.detail.gone": "이 회의가 없거나 초대받지 않았습니다.",
   "meet.detail.good": "유용한 회의록",
   "meet.detail.held": "세션",

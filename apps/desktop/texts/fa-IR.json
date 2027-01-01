@@ -739,7 +739,6 @@
   "meet.detail.captions": "زبان زیرنویس: {language}",
   "meet.detail.daily": "هر روز تکرار می‌شود",
   "meet.detail.deleteLead": "ضبط و همهٔ فایل‌های آن برای همه حذف می‌شود. این عمل برگشت‌پذیر نیست.",
-  "meet.detail.documentMade": "صورت‌جلسه به‌صورت سند در درایو شما ایجاد شد.",
   "meet.detail.gone": "چنین جلسه‌ای وجود ندارد یا به آن دعوت نشده‌اید.",
   "meet.detail.good": "صورت‌جلسهٔ خوب",
   "meet.detail.held": "نوبت‌ها",

@@ -739,7 +739,6 @@
   "meet.detail.captions": "لغة النصوص المصاحبة: {language}",
   "meet.detail.daily": "يتكرّر يوميًا",
   "meet.detail.deleteLead": "سيُحذف التسجيل وكل ملفاته لدى الجميع. لا يمكن التراجع عن ذلك.",
-  "meet.detail.documentMade": "أصبح المحضر مستندًا في Drive الخاص بك.",
   "meet.detail.gone": "لا يوجد هذا الاجتماع، أو لم تتم دعوتك إليه.",
   "meet.detail.good": "محضر مفيد",
   "meet.detail.held": "الجلسات",

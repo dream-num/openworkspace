@@ -739,7 +739,6 @@
   "meet.detail.captions": "字幕の言語：{language}",
   "meet.detail.daily": "毎日繰り返し",
   "meet.detail.deleteLead": "録画とそのすべてのファイルが、全員に対して削除されます。この操作は元に戻せません。",
-  "meet.detail.documentMade": "議事録がドライブのドキュメントになりました。",
   "meet.detail.gone": "この会議は存在しないか、招待されていません。",
   "meet.detail.good": "議事録が役に立った",
   "meet.detail.held": "開催回",
