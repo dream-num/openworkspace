@@ -2658,6 +2658,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "空白のファイルか上のテンプレートを選んで始めましょう。",
   "workspace.serviceOff": "組織で {app} が無効になっています",
   "workspace.serviceOffHint": "有効にするには組織の管理者にご相談ください。",
+  "workspace.serviceNotLoaded": "このサーバーでは {app} を利用できません",
+  "workspace.serviceNotLoadedHint": "サービスが利用可能になると、このページは自動的に更新されます。",
   "workspace.settings": "設定",
   "workspace.share.settings": "設定",
   "workspace.share": "共有",

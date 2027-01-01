@@ -2656,6 +2656,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "برای شروع، فایلی خالی یا یکی از الگوهای بالا را انتخاب کنید.",
   "workspace.serviceOff": "{app} برای سازمان شما غیرفعال است",
   "workspace.serviceOffHint": "از مدیر سازمان بخواهید آن را فعال کند.",
+  "workspace.serviceNotLoaded": "سرویس {app} در این سرور در دسترس نیست",
+  "workspace.serviceNotLoadedHint": "وقتی سرویس در دسترس قرار بگیرد، این صفحه به‌طور خودکار به‌روز می‌شود.",
   "workspace.settings": "تنظیمات",
   "workspace.share.settings": "تنظیمات",
   "workspace.share": "هم‌رسانی",

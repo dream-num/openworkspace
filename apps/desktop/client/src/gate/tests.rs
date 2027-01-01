@@ -787,6 +787,11 @@ fn a_socket_goes_through_and_is_told_when_nobody_is_there() {
     let path = "/universer-api/comb/connect?unitID=d";
     assert!(gate.misses("d"));
     let mut socket = page.socket(path);
+    socket
+        .get_ref()
+        .tcp()
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
     let long = "x".repeat(300_000);
     for text in ["a", &long, "b"] {
         socket.send(Message::text(text)).unwrap();
@@ -794,7 +799,16 @@ fn a_socket_goes_through_and_is_told_when_nobody_is_there() {
     }
     assert!(!gate.misses("d"));
     gate.0.relays.end_all();
-    assert!(socket.read().is_err());
+    let closed = socket.read().unwrap_err();
+    if let tungstenite::Error::Io(error) = closed {
+        assert!(
+            !matches!(
+                error.kind(),
+                io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
+            ),
+            "{error}"
+        );
+    }
     fake.goes_away();
     let headers = format!("{}Upgrade: websocket\r\n", page.headers());
     assert_eq!(page.ask_as("GET", path, &headers, "").0, 503);

@@ -620,7 +620,7 @@ export function useTasksView({
       )}
     </>
   );
-  return { sidebar, sidebarAction, content };
+  return { sidebar, sidebarAction, content, view };
 }
 
 /** The original Chat text and permalink stay in Details. Do not repeat either under the same title. */

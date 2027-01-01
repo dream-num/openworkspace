@@ -237,6 +237,7 @@ impl Calendar {
                 Self::read,
             ),
             cx.follow(&["todos."], Self::read_todos),
+            cx.follow_modules(&["todos"], Self::read_todos),
         ];
         // In a project that itself says what it is linked with, and the rest is not there.
         if !is_within {
@@ -399,6 +400,11 @@ impl Calendar {
 
     fn read_todos(&mut self, cx: &mut Context<Self>) {
         if !Workspace::of(cx).has("todos") {
+            if !self.todos.is_empty() {
+                self.todos.clear();
+                self.arrange(cx);
+                cx.notify();
+            }
             return;
         }
         let (from, to) = self.range(cx);
@@ -414,6 +420,7 @@ impl Calendar {
             input,
             move |this, answer, cx| {
                 if this.asked == asked
+                    && Workspace::of(cx).has("todos")
                     && let Ok(answer) = answer
                 {
                     this.todos = answer.items;

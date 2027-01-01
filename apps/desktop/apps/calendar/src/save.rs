@@ -137,6 +137,9 @@ impl Form {
             return cx.notify();
         }
         if self.kind == Kind::Task {
+            if !Workspace::of(cx).has("todos") {
+                return cx.emit(Said::TasksOff);
+            }
             return self.save_todo(window, cx);
         }
         let now = self.content(cx);

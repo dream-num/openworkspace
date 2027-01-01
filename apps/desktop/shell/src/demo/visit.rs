@@ -191,8 +191,27 @@ impl State {
             "/workspace-api/session" => json!({"principal":{"user":self.people[0],"workspace":{
                 "id":"team","name":s.company,"role":"member"}},"defaultAvatarStyle":"initials"}),
             "workspace.module.list" => {
-                json!([{"id":"workbench"},{"id":"minutes"},{"id":"transcription"},{"id":"chat"},{"id":"todos"},{"id":"approvals"},
-                {"id":"meet"},{"id":"files"},{"id":"drive"},{"id":"calendar"},{"id":"mail"},{"id":"projects"},{"id":"copilot"}])
+                let modules = [
+                    "workbench",
+                    "minutes",
+                    "transcription",
+                    "notifications",
+                    "chat",
+                    "todos",
+                    "approvals",
+                    "meet",
+                    "files",
+                    "drive",
+                    "calendar",
+                    "mail",
+                    "projects",
+                    "copilot",
+                ];
+                Value::Array(
+                    modules
+                        .map(|id| json!({"id": id, "state": "running"}))
+                        .into(),
+                )
             }
             "localization.preferences.get" => {
                 json!({"preferences":{"uiLocale":{"source":"default"},

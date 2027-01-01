@@ -63,7 +63,9 @@ pub(super) fn attach(window: &Window, cx: &mut Context<Shell>) {
 
 pub(super) fn invalidate(cx: &mut App) {
     if cx.has_global::<Client>() {
-        cx.global_mut::<Client>().last = None;
+        let client = cx.global_mut::<Client>();
+        client.last = None;
+        client.rail.clear();
     }
 }
 

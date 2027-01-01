@@ -50,6 +50,8 @@ pub enum Live {
         resumed: bool,
     },
     Event(Box<Event>),
+    /// Recheck the organization's services without disturbing event replay.
+    Services,
     /// More was missed than the server keeps: what is shown is read again.
     Reset,
     /// The channel broke. It comes back by itself.
@@ -120,6 +122,7 @@ enum Said {
         code: String,
     },
     Pong,
+    Services,
     #[serde(other)]
     Later,
 }
@@ -241,6 +244,7 @@ impl Listener {
                 self.cursor = Some(event.id.clone());
                 Live::Event(event)
             }
+            Said::Services => Live::Services,
             Said::Reset => {
                 self.cursor = None;
                 self.seen.clear();
@@ -294,6 +298,11 @@ mod tests {
                 .unwrap();
                 asked.push(socket.read().unwrap().into_text().unwrap().to_string());
                 socket.send(events("one")).unwrap();
+                if turn == 0 {
+                    socket
+                        .send(Message::text(r#"{"type":"services"}"#))
+                        .unwrap();
+                }
                 socket
                     .send(Message::text(r#"{"type":"later","x":1}"#))
                     .unwrap();
@@ -325,6 +334,7 @@ mod tests {
             [
                 "Connected { resumed: false }",
                 "one",
+                "Services",
                 "Lost",
                 "Connected { resumed: true }",
                 "two",

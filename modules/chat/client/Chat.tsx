@@ -12,7 +12,7 @@ import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { appById, appName, notificationStream, turnedOff } from "@open-workspace/client-core/apps";
 import type { AppIdentity, AppPageProps } from "@open-workspace/client-core/apps";
-import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
+import { callCapability, capabilityAvailability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import {
@@ -244,29 +244,36 @@ export default function Chat({ app, route, files }: AppPageProps) {
     currentRef.current = current;
   });
 
+  const statusRequest = useRef(0);
   const refreshStatus = useCallback(() => {
+    const request = ++statusRequest.current;
     void chatApi.status().then(
       (answer) => {
+        if (request !== statusRequest.current) return;
         setStatus(answer);
         setQuickReactions(normalizeQuickReactions(answer.quickReactions));
       },
-      (failure) =>
+      (failure) => {
+        if (request !== statusRequest.current) return;
         setStatus({
           missing:
             failure instanceof CapabilityRefusal && failure.code !== "not_found"
               ? failure.message
               : t("chat.notOnServer"),
-        }),
+        });
+      },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     refreshStatus();
-  }, [refreshStatus]);
+  }, [refreshStatus, who?.servicesOff]);
   const ready = status && "configured" in status && status.configured;
   const ephemeralPolicy = status && "configured" in status ? status.ephemeral : undefined;
-  const hasMailbox = Boolean(status && "hasMailbox" in status && status.hasMailbox);
-  const hasTasks = Boolean(status && "hasTasks" in status && status.hasTasks);
+  const hasMailbox = Boolean(
+    status && "hasMailbox" in status && status.hasMailbox && !who?.servicesOff?.includes("mail"),
+  );
+  const hasTasks = Boolean(status && "hasTasks" in status && status.hasTasks && !who?.servicesOff?.includes("todos"));
   const onQuickReactionUsed = useCallback((emoji: string) => {
     setQuickReactions((current) => normalizeQuickReactions([emoji, ...current]));
   }, []);
@@ -281,9 +288,13 @@ export default function Chat({ app, route, files }: AppPageProps) {
   useEffect(() => {
     if (!ready || !storage) return;
     let live = true;
-    void chatApi.translation().then(
+    const read = async () => {
+      const available = await capabilityAvailability("translation.status.get");
+      if (live && available?.state === "ready") return chatApi.translation();
+    };
+    void read().then(
       (status) => {
-        if (live) setTranslation({ scope: storage.scope, status });
+        if (live) setTranslation(status ? { scope: storage.scope, status } : undefined);
       },
       () => {
         if (live) setTranslation(undefined);
@@ -292,7 +303,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
     return () => {
       live = false;
     };
-  }, [ready, storage]);
+  }, [ready, storage, who?.servicesOff]);
   const offered =
     translation && translation.scope === storage?.scope && translation.status.message.state === "ready"
       ? translation.status

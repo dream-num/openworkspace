@@ -3,12 +3,23 @@ import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
+async function setChatModel(call: (id: string, input: object) => Promise<unknown>, address: string) {
+  const connection = (await call("models.connection.create", {
+    preset: "openai-compatible",
+    name: "Conversation model",
+    address,
+    key: STUB_KEY,
+  })) as { id: string };
+  await call("models.connection.test", { id: connection.id });
+  await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
+}
+
 test("a member's open page offers the assistant at its next page once an administrator turns it on", async ({
   page,
   browser,
 }) => {
   test.setTimeout(150_000);
-  const server = await freshServer(WITH_AI, "embedded");
+  const server = await freshServer(WITH_AI + ",notifications", "embedded");
   const model = await startModelStub();
   const member = await browser.newPage();
   const call = async (id: string, input: object = {}) => {
@@ -20,14 +31,7 @@ test("a member's open page offers the assistant at its next page once an adminis
     await page.goto(server.link);
     await makeAdministrator(page);
     // The model comes first, so that turning the assistant on later changes nothing in the member's session.
-    const connection = await call("models.connection.create", {
-      preset: "openai-compatible",
-      name: "Conversation model",
-      address: model.url,
-      key: STUB_KEY,
-    });
-    await call("models.connection.test", { id: connection.id });
-    await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
+    await setChatModel(call, model.url);
     const { link } = await call("organization.invitation.create", {
       email: "bob@example.test",
       role: "member",
@@ -70,6 +74,44 @@ test("a member's open page offers the assistant at its next page once an adminis
     await expect(panel).toBeVisible();
   } finally {
     await member.close();
+    await model.close();
+    await server.stop();
+  }
+});
+
+test("EXT-11: a private assistant draft survives switching Chat off and on", async ({ page }) => {
+  test.setTimeout(120_000);
+  const server = await freshServer(WITH_AI + ",chat", "embedded", { WORKSPACE_AUTH: "local" });
+  const model = await startModelStub();
+  const call = async (id: string, input: object) => {
+    const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, {
+      headers: { origin: server.origin },
+      data: input,
+    });
+    expect(response.ok(), id + ": " + (await response.text())).toBe(true);
+    return response.json();
+  };
+  try {
+    await setChatModel(call, model.url);
+    await turnOnWithDefaults(call, ["copilot.assistant"]);
+    const projectRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith("/projects.identity.me")) projectRequests.push(request.url());
+    });
+    await page.goto(server.origin + "/#/chat/agent");
+    const draft = page.locator(".cp-agent-thread .cp-composer textarea");
+    const highlights = page.getByText("Chat highlights", { exact: true });
+    await expect(highlights).toBeVisible();
+    await draft.fill("A private draft");
+    for (const on of [false, true]) {
+      await call("workspace.module.turn", { module: "chat", on });
+      await expect(highlights).toBeVisible({ visible: on });
+      await expect(draft).toHaveValue("A private draft");
+    }
+    expect(projectRequests).toEqual([]);
+    await page.reload();
+    await expect(draft).toHaveValue("");
+  } finally {
     await model.close();
     await server.stop();
   }

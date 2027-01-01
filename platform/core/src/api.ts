@@ -382,6 +382,8 @@ export interface Session {
    * the server refuses their capabilities whatever the page shows.
    */
   servicesOff?: string[];
+  /** Services absent from this deployment or not started. Independent of the organization's switches. */
+  servicesNotLoaded?: string[];
   /** Enabled deployment extensions for the signed-in organization. */
   extensions?: ExtensionManifest[];
   /** Effective visible Feature Suites for the signed-in organization (BP93). */

@@ -2655,6 +2655,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "اختر ملفًا فارغًا أو نموذجًا أعلاه للبدء.",
   "workspace.serviceOff": "تم إيقاف {app} لمؤسستك",
   "workspace.serviceOffHint": "اطلب من مشرف مؤسستك تفعيله.",
+  "workspace.serviceNotLoaded": "خدمة {app} غير متاحة على هذا الخادم",
+  "workspace.serviceNotLoadedHint": "سيتم تحديث هذه الصفحة تلقائيًا عند توفّر الخدمة.",
   "workspace.settings": "الإعدادات",
   "workspace.share.settings": "الإعدادات",
   "workspace.share": "مشاركة",

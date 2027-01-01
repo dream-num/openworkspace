@@ -1,6 +1,7 @@
+import { useSession } from "@open-workspace/client-core/account";
 import { AiReportProblemMenu } from "@open-workspace/client-core/AiReportProblemItem";
 import { appById, appName } from "@open-workspace/client-core/apps";
-import { callCapability } from "@open-workspace/client-core/capabilities";
+import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { PassageLinks } from "@open-workspace/client-core/knowledge";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
@@ -16,6 +17,7 @@ import { excludedSources } from "./search";
 const overviewApps = ["drive", "mail", "chat", "calendar"];
 
 export function useSearchSources(scope?: string) {
+  const servicesOff = useSession()?.servicesOff;
   const [available, setAvailable] = useState<string[]>([]);
   const [excluded, setExcluded] = useState<string[]>([]);
   const answerReady = useModelFeature("knowledge.answer");
@@ -28,8 +30,13 @@ export function useSearchSources(scope?: string) {
         setFailed(false);
         if (!scope) return;
         let live = true;
+        const readSources = async () => {
+          const available = await capabilityAvailability("knowledge.source.list");
+          if (!live || available?.state !== "ready") return { sources: [] };
+          return callCapability<{ sources: { module: string }[] }>("knowledge.source.list");
+        };
         void Promise.all([
-          callCapability<{ sources: { module: string }[] }>("knowledge.source.list"),
+          readSources(),
           excludedSources(scope).catch(() => {
             if (live) setFailed(true);
             return overviewApps.slice(1);
@@ -46,7 +53,7 @@ export function useSearchSources(scope?: string) {
           live = false;
         };
       }),
-    [scope],
+    [scope, servicesOff],
   );
 
   function toggle(id: string) {

@@ -2666,6 +2666,8 @@ export default {
   "workspace.selectABlankFileOrChoose": "Začnite výberom prázdneho súboru alebo šablóny vyššie.",
   "workspace.serviceOff": "Aplikácia {app} je v organizácii vypnutá",
   "workspace.serviceOffHint": "O zapnutie požiadajte správcu organizácie.",
+  "workspace.serviceNotLoaded": "Aplikácia {app} nie je na tomto serveri dostupná",
+  "workspace.serviceNotLoadedHint": "Keď bude služba dostupná, táto stránka sa automaticky obnoví.",
   "workspace.settings": "Nastavenia",
   "workspace.share.settings": "Nastavenia",
   "workspace.share": "Zdieľať",
