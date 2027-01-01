@@ -317,6 +317,8 @@ test("AGP-031: recognize a reserve inside a compact total without a prefix", asy
   assert.match(question, /至少需要 6/);
   assert.ok(questionWithControl(question)?.control);
   assert.equal(review("5 辆车（含 1 辆备用车）"), question);
+  assert.equal(review("| 车数 | 5 辆（含 1 辆备用） |\n\n摘要：5辆含1备用"), question);
+  assert.equal(review("| 车数 | 6 辆（含 1 辆备用） |\n\n摘要：6辆含1备用"), undefined);
   assert.equal(review("6辆含1备用"), undefined);
   assert.equal(review("5辆装货，另有1辆备用。"), undefined);
   assert.equal(review("共5辆装货，另有1辆备用。"), undefined);

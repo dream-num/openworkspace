@@ -214,10 +214,13 @@ function capacityMismatch(sources: string[], answer: string) {
         counted +
         "\\s*)?" +
         reserveEnd,
-      "u",
+      "gu",
     );
-    const compact = inclusive.exec(answer);
-    if (compact && !new RegExp(number + counted, "u").test(answer.replace(inclusive, " "))) totals.push(compact);
+    // A table and its summary may repeat the same inclusive count.
+    const compact = [...answer.matchAll(inclusive)];
+    if (compact.length && !new RegExp(number + counted, "u").test(answer.replace(inclusive, " "))) {
+      totals.push(...compact);
+    }
   }
   const count = totals[0];
   if (!count || totals.some((claim) => claim[1] !== count[1])) return;
