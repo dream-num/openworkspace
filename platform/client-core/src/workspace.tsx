@@ -493,7 +493,10 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const unavailableTitle = lost ? "workspace.accessRemoved" : "workspace.fileUnavailable";
   const kind = file && kindById(file.kind);
   const alias = !opening && segment ? appAtAlias(path) : undefined;
-  const app = opening ? file && appOfKind(file.kind) : (alias ?? appById(first) ?? homeApp());
+  // Keep the host's layout while it is available. The owner can serve the nested page on its own.
+  const host = appById(first);
+  const pageApp = alias && (!host || turnedOff(host, servicesOff)) ? alias : host;
+  const app = opening ? file && appOfKind(file.kind) : (pageApp ?? homeApp());
   // The tab names the app, and before it what the app shows: the open file, or the page the app says it is on.
   const subject = opening ? (file?.name ?? t(unavailableTitle)) : app?.title?.(route, all, t);
   // What is open, for a reader such as Copilot: the app and the page, or the file, and nothing of what is inside them.
@@ -810,11 +813,12 @@ function WorkspacePage({ route: requested }: { route: string }) {
     );
   }
   const shown = app ?? homeApp();
-  const refused = off(shown);
+  const refused = off(alias ?? shown);
   if (refused) return refused;
   // A dedicated mobile page has its own component type. A shared page keeps its state on resize.
   const Page = pageFor(shown, form);
-  const inAccountShell = Boolean(shown.account?.(who?.principal?.workspace)) || route === personalSettingsRoute;
+  const inAccountShell =
+    (!alias && Boolean(shown.account?.(who?.principal?.workspace))) || route === personalSettingsRoute;
   const pageProps = { app: shown, route, files: all };
   return (
     <WorkspaceAppShell
