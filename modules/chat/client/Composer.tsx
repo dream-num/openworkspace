@@ -913,6 +913,9 @@ export function Composer({
   }
 
   function typed(element: HTMLTextAreaElement, type: string) {
+    // Chrome can dispatch several input events for one multiline insertion.
+    // After the first switches editors the hidden field holds only the visible words.
+    if (element.hidden) return;
     const input = view.read(element.value, element.selectionStart, beforeInput.current);
     beforeInput.current = undefined;
     if (input.text.length > MESSAGE_LIMIT) return;

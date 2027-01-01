@@ -3223,6 +3223,18 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
     await expect(post.locator("p")).toHaveText(["Before " + selector, "After " + selector]);
     await expect(post.locator(selector)).toHaveCount(1);
   }
+
+  if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+  await box.focus();
+  await ada.keyboard.insertText("```\nBulk code\n```");
+  await expect(box.locator("code")).toHaveText("Bulk code");
+  await formatting.click();
+  await box.press("ArrowDown");
+  await ada.keyboard.insertText("Outside code");
+  await box.press("ControlOrMeta+Enter");
+  const post = message(timeline(grace), "Outside code");
+  await expect(post.locator("pre code")).toHaveText("Bulk code");
+  await expect(post.locator("p")).toHaveText("Outside code");
 });
 
 test("CHAT-010: insert a sized table, edit cells and send only the chosen draft", async () => {
