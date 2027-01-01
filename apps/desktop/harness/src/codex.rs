@@ -656,8 +656,15 @@ impl Codex {
     }
 
     fn turn(&mut self, new: bool, out: &mut Out) {
+        if !new && self.task.thread.as_ref() == Some(&self.thread) {
+            reuse_material(&mut self.task);
+        }
         let history: &[_] = if new { &self.task.history } else { &[] };
-        let mut input = vec![json!({ "type": "text", "text": framed(None, history, &self.task) })];
+        let pictures = (!self.task.images.is_empty() && self.task.material.is_some()).then_some(
+            "Inspect the attached pixels directly in inlineImages order. Drive IDs and file names are not local paths. Do not call view_image for them.",
+        );
+        let mut input =
+            vec![json!({ "type": "text", "text": framed(pictures, history, &self.task) })];
         for (kind, data) in &self.task.images {
             input.push(json!({ "type": "image", "url": format!("data:{kind};base64,{data}") }));
         }
@@ -1075,6 +1082,40 @@ impl Codex {
     }
 }
 
+// The adapter can fall back to starting a new thread. Only compact after a confirmed resume.
+fn reuse_material(task: &mut crate::Task) {
+    if !task.repeated_images && !task.repeated_surroundings {
+        return;
+    }
+    let Some(mut data) = task
+        .material
+        .as_deref()
+        .and_then(|s| serde_json::from_str::<Value>(s).ok())
+    else {
+        return;
+    };
+    let Some(object) = data.as_object_mut() else {
+        return;
+    };
+    if task.repeated_surroundings && object.remove("around").is_some() {
+        object.insert("reusePreviousAround".into(), Value::Bool(true));
+    }
+    // Some providers retain the previous text but drop the image after a clarification.
+    if task.repeated_images
+        && object.remove("refreshImages") != Some(Value::Bool(true))
+        && object
+            .get("inlineImages")
+            .and_then(Value::as_array)
+            .map(Vec::len)
+            == Some(task.images.len())
+        && let Some(images) = object.remove("inlineImages")
+    {
+        object.insert("previousTurnImages".into(), images);
+        task.images.clear();
+    }
+    task.material = Some(data.to_string());
+}
+
 /// A question that is about no command.
 fn asked(id: &str, act: Act, title: &str, detail: Option<String>) -> Event {
     Event::Ask {
@@ -1286,6 +1327,68 @@ impl Talk for Codex {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_resumed_turn_keeps_the_image_mapping_without_new_inputs() {
+        let files = json!([{ "file": "a", "inputImage": 1 }]);
+        let mut task = crate::Task {
+            repeated_images: true,
+            images: vec![("image/png".into(), "picture".into())],
+            ..Default::default()
+        };
+        reuse_material(&mut task);
+        assert_eq!(task.images.len(), 1);
+        task.material = Some(json!({ "inlineImages": files, "place": "chat" }).to_string());
+        reuse_material(&mut task);
+        assert!(task.images.is_empty());
+        let data: Value = serde_json::from_str(task.material.as_deref().unwrap()).unwrap();
+        assert_eq!(
+            data,
+            json!({ "previousTurnImages": files, "place": "chat" })
+        );
+    }
+
+    #[test]
+    fn an_image_named_in_a_deferred_request_still_reaches_the_model() {
+        let mapping = json!([{"file":"id","name":"chart.png","inputImage":1}]);
+        let mut task = crate::Task {
+            prompt: "Tuesday".into(),
+            material: Some(json!({
+                "around": [{"text":"old"}],
+                "inlineImages": mapping,
+                "refreshImages": true,
+                "followUp": {"request":"Describe chart.png after I pick a day", "question":"Which day?"}
+            }).to_string()),
+            repeated_images: true,
+            repeated_surroundings: true,
+            images: vec![("image/png".into(), "pixels".into())],
+            ..Default::default()
+        };
+        reuse_material(&mut task);
+        assert_eq!(task.images.len(), 1);
+        let data: Value = serde_json::from_str(task.material.as_deref().unwrap()).unwrap();
+        assert_eq!(data["inlineImages"], mapping);
+        assert_eq!(data["reusePreviousAround"], true);
+        assert!(data.get("refreshImages").is_none());
+    }
+
+    #[test]
+    fn only_unchanged_surroundings_can_be_omitted() {
+        let material = json!({"around": [{"text":"old"}], "followUp": {"question":"Which?"}, "excerpts": ["current"]});
+        let mut task = crate::Task {
+            material: Some(material.to_string()),
+            ..Default::default()
+        };
+        reuse_material(&mut task);
+        assert_eq!(task.material, Some(material.to_string()));
+        task.repeated_surroundings = true;
+        reuse_material(&mut task);
+        let data: Value = serde_json::from_str(task.material.as_deref().unwrap()).unwrap();
+        assert_eq!(
+            data,
+            json!({"reusePreviousAround":true, "followUp":material["followUp"], "excerpts":material["excerpts"]})
+        );
+    }
 
     #[test]
     fn the_configured_model_takes_precedence_over_the_catalog_default() {

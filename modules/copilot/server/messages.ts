@@ -428,6 +428,8 @@ export default {
   "copilot.review.showInputs": "Show me the inputs and their sources first",
   "copilot.review.file":
     "I could not verify a file you named. Can you share a readable copy or tell me how to proceed?",
+  "copilot.review.narrow":
+    "There is too much material for one reply. Reply with just the filename. Which file should I read first?",
   "copilot.review.missing": "How should I continue? You can also add the missing details here.",
   "copilot.review.readAgain": "Read the shared sources again",
   "copilot.review.partial": "Use only verified details and flag any gaps",

@@ -199,6 +199,8 @@ export function pageResults(
   }
 }
 
+export class ConversationBudgetError extends Error {}
+
 /** Compact only the outbound copy. The original calls, authorizations and audit records stay intact. */
 export function fitConversation(
   messages: Message[],
@@ -285,7 +287,7 @@ export function fitConversation(
     }
   }
   if (requestCost({ messages, tools }) > limit) {
-    throw new Error(
+    throw new ConversationBudgetError(
       "The request and required evidence exceed the context budget. Narrow the search or select a smaller range.",
     );
   }

@@ -418,6 +418,7 @@ export default {
   "copilot.review.recalculate": "{calculation} で修正",
   "copilot.review.showInputs": "先に数値と出典を表示",
   "copilot.review.file": "指定のファイルを確認できません。読めるコピーを共有するか、次の手順を教えてください。",
+  "copilot.review.narrow": "資料が多く、一度に読み切れません。ファイル名だけでお答えください。どれを先に確認しますか？",
   "copilot.review.missing": "どう進めますか？不足している情報をここで補うこともできます。",
   "copilot.review.readAgain": "共有資料を読み直す",
   "copilot.review.partial": "確認できた内容のみを使い、不足箇所を示す",

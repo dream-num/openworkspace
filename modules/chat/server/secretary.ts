@@ -545,6 +545,12 @@ export function personalSecretaries(deps: {
         acting,
       );
       text = format ? unwrapJson(result.text) : result.text.trim();
+      if (!format && !questionOf(text)) {
+        const sources = (focus ? history.filter((item) => item.id === focus) : history.slice(-1)).map(
+          (item) => item.text,
+        );
+        text = (await deps.turns()?.review?.(context, { prompt, feedback, parts, sources, answer: text })) ?? text;
+      }
       const question =
         needsInput(text) ?? (format && !text.startsWith("{") && !text.startsWith("[") ? { text } : undefined);
       if (question) {

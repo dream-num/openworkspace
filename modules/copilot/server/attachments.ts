@@ -10,6 +10,7 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { OfficeUploadPassages, UploadPassages } from "@open-workspace/server-core/knowledge";
+import { excerpts, materialBudget } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import { excerptStart } from "./project-excerpts.ts";
 import type { StoredRun } from "./repository.ts";
@@ -212,6 +213,18 @@ export async function attachmentExcerpts(
       options.signal?.throwIfAborted();
       if (!isWorkspaceError(error)) throw error;
     }
+  }
+  // Bound the cost of mixed scripts across files while retaining the file ids
+  // and an explicit indication that the model only saw a passage.
+  const passages = excerpts(
+    results.map((item) => item.excerpt ?? ""),
+    query,
+    materialBudget / 2,
+  );
+  for (const [index, item] of results.entries()) {
+    if (!item.excerpt || item.excerpt === passages[index]) continue;
+    item.excerpt = passages[index];
+    item.truncated = true;
   }
   return results;
 }

@@ -454,6 +454,8 @@ export default {
   "copilot.review.showInputs": "Zuerst Zahlen und Quellen anzeigen",
   "copilot.review.file":
     "Eine genannte Datei ließ sich nicht prüfen. Können Sie eine lesbare Kopie teilen oder das weitere Vorgehen angeben?",
+  "copilot.review.narrow":
+    "Das Material ist zu umfangreich für eine Antwort. Bitte antworte nur mit dem Dateinamen. Welche Datei soll ich zuerst lesen?",
   "copilot.review.missing": "Wie soll es weitergehen? Fehlende Angaben können Sie hier ergänzen.",
   "copilot.review.readAgain": "Geteilte Quellen erneut lesen",
   "copilot.review.partial": "Nur belegte Angaben nutzen und Lücken markieren",

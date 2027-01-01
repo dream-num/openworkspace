@@ -9,11 +9,12 @@ import type { OfficeUploadPassages } from "@open-workspace/server-core/knowledge
 import type { MessagePart } from "@open-workspace/server-core/models";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { AgentTool } from "./agent.ts";
-import { questionWithControl } from "./answer-review.ts";
+import { questionWithControl, reviewAnswer } from "./answer-review.ts";
 import { attachmentExcerpts, loadAttachmentImages, MAX_ATTACHMENTS, resolveTurnAttachments } from "./attachments.ts";
 import type { AttachmentDocuments } from "./attachments.ts";
 import type { DeviceTurn } from "./devices.ts";
 import type { CopilotRepository, StoredRun } from "./repository.ts";
+import { copilotMessages } from "./run-messages.ts";
 import { APP_PROVIDER } from "./runs.ts";
 import type { createRuns } from "./runs.ts";
 
@@ -68,6 +69,25 @@ export function createAssistantTurns({
 
   return {
     question: questionWithControl,
+
+    async review(context, { prompt, feedback, parts, sources, answer }) {
+      const requests = [prompt, ...feedback.map((item) => item.reply)];
+      const history = feedback.map(({ previous }, i) => ({ prompt: requests[i], answer: previous }));
+      // Only the JSON descriptors produced by read below carry excerpts. Never
+      // serialize image bytes into text or use a prior draft as user evidence.
+      const excerpts = (parts ?? []).flatMap((part) => {
+        if (part.type !== "text") return [];
+        const entry = JSON.parse(part.text);
+        return entry.file ? [entry] : [];
+      });
+      const material = JSON.stringify({ excerpts, pointed: sources.map((text) => ({ text })) });
+      const locale = context.localization ?? (await localization?.(context.workspace, context.actor.id));
+      return reviewAnswer(
+        { prompt: requests.at(-1)!, history, material },
+        answer,
+        await copilotMessages({ localization: locale }),
+      );
+    },
 
     async attachments(context, ids, attached = []) {
       const files: AssistantAttachment[] = [];

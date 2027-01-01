@@ -434,6 +434,8 @@ export default {
   "copilot.review.showInputs": "Najpierw pokaż dane i źródła",
   "copilot.review.file":
     "Nie udało się sprawdzić wskazanego pliku. Możesz udostępnić czytelną kopię lub wskazać dalsze kroki?",
+  "copilot.review.narrow":
+    "Materiału jest za dużo na jedną odpowiedź. Podaj tylko nazwę pliku. Który plik mam przeczytać najpierw?",
   "copilot.review.missing": "Jak kontynuować? Możesz tu uzupełnić brakujące dane.",
   "copilot.review.readAgain": "Przeczytaj ponownie udostępnione materiały",
   "copilot.review.partial": "Użyj tylko sprawdzonych danych i wskaż braki",

@@ -421,6 +421,8 @@ export default {
   "copilot.review.showInputs": "Najprv zobraziť údaje a zdroje",
   "copilot.review.file":
     "Uvedený súbor sa nepodarilo overiť. Môžete zdieľať čitateľnú kópiu alebo uviesť ďalší postup?",
+  "copilot.review.narrow":
+    "Na jednu odpoveď je materiálu priveľa. Napíšte len názov súboru. Ktorý súbor mám prečítať ako prvý?",
   "copilot.review.missing": "Ako pokračovať? Chýbajúce údaje môžete doplniť tu.",
   "copilot.review.readAgain": "Znova prečítať zdieľané zdroje",
   "copilot.review.partial": "Použiť iba overené údaje a označiť medzery",

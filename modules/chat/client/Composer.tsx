@@ -1458,7 +1458,10 @@ export function Composer({
       if (missing) setError(t("chat.paste.missing"));
       return;
     }
+    // Some browsers omit the pre-edit selection on paste. While a mention
+    // is anchored, apply the known range here, just as for a formatted paste.
     if (
+      !writing.picked.length &&
       !rich &&
       !sheet &&
       !imported &&

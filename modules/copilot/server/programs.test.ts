@@ -3,10 +3,82 @@ import { test } from "node:test";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import { textCost } from "@open-workspace/server-core/models";
 import type { OwnProgramItem, OwnProgramMaterial } from "@open-workspace/server-core/own-programs";
-import { conversationMaterial, questionHistory, questionWithControl, reviewAnswer } from "./answer-review.ts";
+import {
+  conversationFiles,
+  conversationMaterial,
+  questionHistory,
+  questionWithControl,
+  retainsEvidence,
+  reviewAnswer,
+} from "./answer-review.ts";
 import { ocrAttachments } from "./attachments.ts";
+import { authoringGuide, officeGuideRequest } from "./authoring.ts";
 import { materialOf } from "./programs.ts";
+import { chatAnswerFormat, withoutSourceNames } from "./prompt.ts";
 import { copilotMessages } from "./run-messages.ts";
+
+test("a filename reply focuses accessible attachments without changing the message window", () => {
+  const material = materialOf({
+    place: "Room",
+    pointed: [],
+    around: [{ ...item("batch", 1), attachments: [file("plan.md"), file("cover.png")] }],
+    more: { tool: "chat_message_list", input: {} },
+  });
+  assert.deepEqual(conversationFiles(material, "plan.md"), ["plan.md"]);
+  assert.deepEqual(conversationFiles(material, "What accompanies plan.md?"), material.attachments);
+  assert.deepEqual(conversationFiles(material, "unknown.md"), material.attachments);
+});
+
+test("image names stay with the ordered inputs when the client reuses the chat window", () => {
+  const source = JSON.stringify({
+    request: { attachments: [{ ...file("a"), name: "cover.png" }] },
+    pointed: [{ ...item("quote", 1), attachments: [{ ...file("b"), name: "chart.png" }] }],
+    around: [{ ...item("batch", 2), attachments: [file("unused")] }],
+  });
+  const answer = "Which day?\n```workspace-choices\nMonday\nTuesday\n```";
+  const previous = { prompt: "Describe chart.png after I pick a day.", answer };
+  const sent = JSON.parse(conversationMaterial(source, undefined, previous, ["b", "a", "other"])!);
+  assert.deepEqual(sent.inlineImages, [
+    { file: "b", name: "chart.png", inputImage: 1 },
+    { file: "a", name: "cover.png", inputImage: 2 },
+    { file: "other", inputImage: 3 },
+  ]);
+  assert.equal(sent.followUp.request, previous.prompt);
+});
+
+test("a deferred visual task and an explicit reread refresh pixels while unrelated replies reuse them", async () => {
+  const t = await copilotMessages({ localization: productLocalization });
+  const readAgain = t("copilot.review.readAgain");
+  const source = JSON.stringify({ around: [{ ...item("batch", 1), attachments: [file("chart.png")] }] });
+  const refresh = (answer: string, prompt: string, first: boolean, request = "Use the picture") => {
+    const previous = { prompt: request, answer };
+    const material = conversationMaterial(source, undefined, previous, ["chart.png"], { prompt, first, readAgain });
+    return JSON.parse(material!).refreshImages;
+  };
+  assert.equal(refresh('{"needsInput":"Which day?"}', "Tuesday", true), true);
+  assert.equal(refresh("Which day?", "Tuesday", true), true);
+  const question = "Which day?\n```workspace-choices\nMonday\nTuesday\n```";
+  assert.equal(refresh(question, "Tuesday", false, "Use chart.png"), true);
+  assert.equal(refresh(question, "Tuesday", false), undefined);
+  assert.equal(refresh("I cannot view the picture.", readAgain, false), true);
+  assert.equal(refresh("Done", "Inspect chart.png", false), true);
+  assert.equal(refresh("Done", "Recalculate the total", true), undefined);
+});
+
+test("a named input is evidence while an explicit output still selects its guide", () => {
+  const files = [{ name: "summary.docx" }];
+  const read = withoutSourceNames("Use summary.docx to answer in chat", files);
+  assert.equal(authoringGuide(read, "chat"), "");
+  assert.equal(officeGuideRequest(read), undefined);
+  const create = withoutSourceNames("Create a spreadsheet based on summary.docx", files);
+  assert.equal(officeGuideRequest(create)?.unit, "sheet");
+});
+
+test("chat evidence has room for both private reply controls within a small format budget", () => {
+  assert.ok(textCost(chatAnswerFormat) < 550);
+  assert.match(chatAnswerFormat, /workspace-choices/);
+  assert.match(chatAnswerFormat, /"kind":"form"/);
+});
 
 const file = (id: string) => ({ id, name: id, kind: "doc", revision: 7 });
 const item = (id: string, minute: number, text = "Text"): OwnProgramItem => ({
@@ -26,6 +98,10 @@ test("of too much a program is not given the oldest, and what the words point to
   const all = materialOf(material);
   assert.deepEqual(JSON.parse(all.text), material);
   assert.deepEqual(all.items, ["old", "quoted", "later", "last"]);
+
+  const crowded = materialOf({ ...material, around: [item("overflow", 1, "量".repeat(5000)), ...material.around] });
+  assert.deepEqual(crowded.items, all.items);
+  assert.ok(textCost(crowded.text) <= 3000);
 
   const less = materialOf(material, 500);
   assert.deepEqual(less.items, ["quoted", "later", "last"]);
@@ -53,6 +129,20 @@ test("only files on the request and the messages that fit go to a program, each 
   assert.deepEqual(kept.items, ["root", "recent"]);
   assert.deepEqual(kept.attachments, ["direct", "quoted", "latest"]);
   assert.doesNotMatch(kept.text, /dropped/);
+});
+
+test("queued chat evidence accepts new arrivals but rejects revoked, edited or replaced sources", () => {
+  const source = { ...item("message", 2), attachments: [file("brief")] };
+  const snapshot = (...around: OwnProgramItem[]) => JSON.stringify({ place: "Team", pointed: [], around });
+  const original = snapshot(source);
+  assert.equal(retainsEvidence(original, snapshot(source, item("new", 3))), true);
+  assert.equal(retainsEvidence(original, snapshot()), false);
+  assert.equal(retainsEvidence(original, snapshot({ ...source, text: "Changed" })), false);
+  assert.equal(retainsEvidence(original, snapshot({ ...source, attachments: [] })), false);
+  assert.equal(
+    retainsEvidence(original, snapshot({ ...source, attachments: [{ ...file("brief"), revision: 8 }] })),
+    false,
+  );
 });
 
 test("only complete choices and forms can fill a private reply, with no action from the model", () => {
@@ -171,6 +261,87 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
   assert.equal(reviewAnswer(resume, "总计 7 辆车。", zh), undefined);
   assert.equal(reviewAnswer(changed, "原总计 6 辆车。新总计 7 辆车。", zh), undefined);
   assert.ok(questionWithControl(reviewAnswer(task, "无法读取附件。", zh)!)?.control);
+  assert.ok(questionWithControl(reviewAnswer(task, "抱歉，我无法查看 chart.png 的内容。", zh)!)?.control);
+  assert.ok(questionWithControl("我无法直接查看图片。"));
+  assert.ok(questionWithControl("Sorry, I cannot view the attached image."));
+  assert.equal(questionWithControl("You can view the image in Drive."), undefined);
+});
+
+test("AGP-031: carry corrections and the chosen reserve past intervening questions, never the draft", async () => {
+  const zh = await copilotMessages({ localization: { ...productLocalization, uiLocale: "zh-CN" } });
+  const work = {
+    history: [
+      { prompt: "另留一辆备用车", answer: "8辆" },
+      { prompt: "改为共49箱，每辆车最多装9箱，其他安排沿用刚才的选择。", answer: "共7辆车" },
+      { prompt: "核对等式", answer: "9 × 6 = 54" },
+      { prompt: "还缺什么？", answer: "司机和时间？每辆车最多装99箱。" },
+    ],
+    prompt: "周五下午，沿用刚才改过的货量、上限和备用车选择。",
+    material: JSON.stringify({ excerpts: [{ file: "original", excerpt: "53箱，每辆车最多装8箱。" }] }),
+  };
+  const narrowed = {
+    prompt: "plan.docx",
+    history: [{ prompt: "改为共49箱，每辆车最多装9箱，另留一辆备用车。", answer: zh("copilot.review.narrow") }],
+  };
+  assert.match(reviewAnswer(narrowed, "总计6辆车。", zh)!, /至少需要 7/);
+  assert.equal(reviewAnswer(narrowed, "总计7辆车。", zh), undefined);
+  const short = {
+    history: [
+      {
+        prompt: "改为共49箱，每辆车最多装9箱，另留一辆备用车。",
+        answer: "出发时间？\n\x60\x60\x60workspace-choices\n周五下午\n周六上午\n\x60\x60\x60",
+      },
+    ],
+    prompt: "周五下午",
+  };
+  assert.match(reviewAnswer(short, "总计6辆车（含1辆备用车）。", zh)!, /至少需要 7/);
+  assert.equal(reviewAnswer({ ...short, prompt: "新任务，核对总数。" }, "总计6辆车。", zh), undefined);
+  short.history[0].answer = "出发时间？";
+  assert.match(reviewAnswer(short, "总计6辆车（含1辆备用车）。", zh)!, /至少需要 7/);
+  short.history[0].answer = JSON.stringify({ needsInput: "出发时间？" });
+  assert.match(reviewAnswer(short, "总计6辆车（含1辆备用车）。", zh)!, /至少需要 7/);
+  const wrong = "共 49 箱分 6 辆车（含 1 辆备用车）。";
+  assert.match(reviewAnswer(work, wrong, zh)!, /49.*9.*至少需要 7/);
+  assert.equal(reviewAnswer(work, "共49箱分7辆车（含1辆备用车）。", zh), undefined);
+  assert.equal(reviewAnswer(work, "分6辆车运送，另留1辆备用车。", zh), undefined);
+  assert.equal(reviewAnswer({ ...work, prompt: "沿用之前的货量，取消备用车。" }, "共6辆车。", zh), undefined);
+  assert.equal(reviewAnswer({ ...work, prompt: "新任务，36箱，每辆车最多装9箱。" }, "共4辆车。", zh), undefined);
+  assert.equal(reviewAnswer({ ...work, prompt: "请写一条问候。" }, wrong, zh), undefined);
+});
+
+test("AGP-031: recognize a reserve inside a compact total without a prefix", async () => {
+  const zh = await copilotMessages({ localization: { ...productLocalization, uiLocale: "zh-CN" } });
+  const task = { history: [], prompt: "共31箱，每车最多7箱，另留1辆备用。" };
+  const review = (answer: string) => reviewAnswer(task, answer, zh);
+  const question = review("31箱 · 5辆含1备用 · 末车3箱")!;
+  assert.match(question, /至少需要 6/);
+  assert.ok(questionWithControl(question)?.control);
+  assert.equal(review("5 辆车（含 1 辆备用车）"), question);
+  assert.equal(review("| 车数 | 5 辆（含 1 辆备用） |\n\n摘要：5辆含1备用"), question);
+  assert.equal(review("| 车数 | 6 辆（含 1 辆备用） |\n\n摘要：6辆含1备用"), undefined);
+  assert.equal(review("6辆含1备用"), undefined);
+  assert.equal(review("5辆装货，另有1辆备用。"), undefined);
+  assert.equal(review("共5辆装货，另有1辆备用。"), undefined);
+  assert.equal(review("需要2辆叉车，配送车6辆，其中1辆备用。"), undefined);
+  assert.equal(review("5台含1备用"), undefined);
+  assert.equal(review("5辆含1备用，调整为6辆含1备用"), undefined);
+  assert.equal(review("原计划5辆（含1辆备用），现改为6辆车。"), undefined);
+  assert.equal(review("旧方案：5辆（含1辆备用），现在需要6辆。"), undefined);
+  assert.equal(review("5辆含1备用轮胎"), undefined);
+  const parts = { history: [], prompt: "共31箱，每车最多7箱，另留1个备用轮胎。" };
+  assert.equal(reviewAnswer(parts, "派5辆车。轮胎2个（含1个备用）。", zh), undefined);
+  const machines = { history: [], prompt: "22件，每台机器最多装6件，另留一台备用。" };
+  assert.match(reviewAnswer(machines, "4台（包括一台备用）", zh)!, /至少需要 5/);
+});
+
+test("AGP-031: a failed read offers a bounded retry and respects a partial-answer choice", async () => {
+  const t = await copilotMessages({ localization: productLocalization });
+  const work = { prompt: "What does the report say?", history: [] };
+  assert.ok(questionWithControl(reviewAnswer(work, t("copilot.chat.repeated"), t)!)?.control);
+  const retry = reviewAnswer(work, "The filename is visible.", t, undefined, true)!;
+  const partial = questionWithControl(retry)!.control!.split("\n")[2];
+  assert.equal(reviewAnswer({ ...work, prompt: partial }, "I cannot read the file.", t, undefined, true), undefined);
+  assert.ok(questionWithControl(reviewAnswer(work, "- I could not open the report.", t)!)?.control);
 });
 
 test("a short reply keeps the last complete control inside the history budget, even after a long answer", () => {

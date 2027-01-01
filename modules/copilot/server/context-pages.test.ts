@@ -11,6 +11,7 @@ import type { ContextSources } from "@open-workspace/server-core/agent-access";
 import { requestCost, textCost } from "@open-workspace/server-core/models";
 import type { Message } from "@open-workspace/server-core/models";
 import {
+  ConversationBudgetError,
   fitConversation,
   methodBudget,
   methodPreview,
@@ -155,7 +156,7 @@ test("overflow from parallel slide reads keeps the latest evidence and exposes a
   assert.deepEqual(Object.keys(sources), ["result/one"]);
   assert.deepEqual(await sources["result/one"](), [{ text: "one".repeat(2200) }]);
   assert.ok(JSON.stringify(copy).includes("two".repeat(2200)));
-  assert.throws(() => fitConversation(messages(), tools, keep, new Set(["one", "two"]), {}), /context budget/);
+  assert.throws(() => fitConversation(messages(), tools, keep, new Set(["one", "two"]), {}), ConversationBudgetError);
 });
 
 test("parallel note receipts retain just the confirmed note for each native page", () => {

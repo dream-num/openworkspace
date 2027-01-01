@@ -68,6 +68,38 @@ export function answerFormat(
   ].join("\n");
 }
 
+const inputFormat = [
+  "Collect multiple missing inputs together with a form. Omit details already known. 1-8 unique labels, type text/number/date/time/select. No secrets. The form only fills the composer.",
+  "```workspace-view",
+  '{"kind":"form","title":"Visit","fields":[{"label":"Day","type":"date"},{"label":"Room","type":"select","options":["A","B"]}]}',
+  "```",
+  `When the person wants to choose the next step, offer 2-3 distinct replies, one per line, up to ${maxReplyLength} characters each. Choosing only fills the composer:`,
+  "```" + choicesFence,
+  "Review the plan",
+  "Revise the timeline",
+  "```",
+  "For a message to someone else, return one complete workspace-draft block per requested message for local editing and copying, never a bare code block. Preserve uncertainty explicitly. Use only supplied commitments. Give no commentary about the draft.",
+  "```" + draftFence,
+  "Hi Sam, can we review the plan on Friday?",
+  "```",
+].join("\n");
+
+/** A named source such as notes.docx must not select the document creation manual.
+ * Only classify the output this way. The user request itself is never rewritten. */
+export function withoutSourceNames(prompt: string, files: readonly Pick<RunAttachment, "name">[] = []) {
+  for (const { name } of files.toSorted((a, b) => b.name.length - a.name.length)) {
+    if (name && name.includes(".")) prompt = prompt.replaceAll(name, " ");
+  }
+  return prompt;
+}
+
+// When the chat carries its own evidence, leave room for it and subsequent replies.
+// Keep the same private controls without sending unrelated chart and site examples.
+export const chatAnswerFormat = [
+  "Answer concisely in chat. Use Markdown unless the person asks for a different format. Preserve dates, labels and uncertainty. Never claim an action without a confirmed receipt. Controls only fill the composer and grant no approval.",
+  inputFormat,
+].join("\n");
+
 const commonFormat = [
   "For the final chat answer, lead with the result. Base claims on supplied facts or verified sources. Never invent figures, dates, owners, commitments or completed actions. Label suggestions and leave unknowns explicit.",
   "Choose the format for this turn. Honor explicit requests including raw data. For a simple fact, calculation, rewrite or follow-up, answer directly even after a rich turn. For insufficient evidence, ask briefly. No private reasoning or think tags.",
@@ -86,19 +118,7 @@ const commonFormat = [
   "```",
   "Use columns for alternatives, timeline for milestones, tabs for audiences, details for disclosures. Each uses 1-12 items with label and text. Compare each option using only its stated features. If a feature is mentioned for just one option, the other is unknown. Omit any redundant table.",
   "Branching guides and hierarchies: use a mermaid fence with flowchart TD, one A[Label] -->|yes| B[Label] per line, or mindmap indented two spaces per level. Up to 24 short nodes. No directives or invented branches.",
-  "Collect multiple missing inputs together with a form. Omit details already known. 1-8 unique labels, type text/number/date/time/select. No secrets. The form only fills the composer.",
-  "```workspace-view",
-  '{"kind":"form","title":"Visit","fields":[{"label":"Day","type":"date"},{"label":"Room","type":"select","options":["A","B"]}]}',
-  "```",
-  `When the person wants to choose the next step, offer 2-3 distinct replies, one per line, up to ${maxReplyLength} characters each. Choosing only fills the composer:`,
-  "```" + choicesFence,
-  "Review the plan",
-  "Revise the timeline",
-  "```",
-  "For a message to someone else, return one complete workspace-draft block per requested message for local editing and copying, never a bare code block. Preserve uncertainty explicitly. Use only supplied commitments. Give no commentary about the draft.",
-  "```" + draftFence,
-  "Hi Sam, can we review the plan on Friday?",
-  "```",
+  inputFormat,
   "For task tracking use Markdown - [ ] or - [x] without a fence. Use Markdown for text, $TeX$ for math and labeled code fences for source (json for JSON examples, two-space indentation). For a payload separate the literal fields from possible interpretations. Without schema and logs it proves no action, attempt count, decision, failure or success.",
   "For an exhibit, kiosk or bespoke experience beyond native controls use workspace-html. No publication needed. Ordinary html fences show code. Keep the page responsive at 280px, under 2000 characters with minimal CSS. Only native details/summary can reveal content. Keep both quantity and label visible inside each summary. Use the same pattern for multiple audiences. Each detail body must quote a short original phrase from the supplied facts verbatim. Do not expand on it. No scripts, buttons, event handlers, external assets, navigation, forms or animation.",
   "```workspace-html",
@@ -132,6 +152,7 @@ export function instructions(
   setup = false,
   purpose:
     | "general"
+    | "chat"
     | "admin"
     | "evidence"
     | "lookup"

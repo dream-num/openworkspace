@@ -35,7 +35,7 @@ import type {
 } from "@open-workspace/server-core/models";
 import type { AgentHooks, AgentProvider, AgentRun, AgentTask, AgentTool } from "../agent.ts";
 import { boardGuide, continuesPresentation } from "../authoring.ts";
-import { fitConversation, pageResults } from "../context-pages.ts";
+import { ConversationBudgetError, fitConversation, pageResults } from "../context-pages.ts";
 import { MEMORY_SAVE } from "../memory-request.ts";
 import { copilotMessages } from "../run-messages.ts";
 import { skillLookup, verifiedLink, isSourceSearch, searchCalls, searchPlan } from "../search-evidence.ts";
@@ -401,6 +401,7 @@ export function streamOver(
     | "lookup"
     | "beforeLookup"
     | "maxTurns"
+    | "chatMaterial"
     | "onModelSource"
     | "officeFiles"
     | "contextSources"
@@ -605,10 +606,22 @@ export function streamOver(
         const batch =
           actions && !unread && !refresh ? toolBatch(transcript.messages, transcript.messages.length) : undefined;
         // An export may still be running when polled. Changing arguments, results or errors also count as progress.
+        // Avoid cycling between the same attachment readers. Only a matching
+        // read-only batch counts, bounded by the latest user turn and any write.
+        const unchangedRead = () => {
+          if (!task.chatMaterial || !batch || !chatTools) return false;
+          let current: ReturnType<typeof toolBatch> = batch;
+          for (let i = 0; current && i < 4; i++) {
+            if (current.steps.some((step) => chatTools.get(step.name)?.effect !== "none")) return false;
+            if (i && isDeepStrictEqual(batch.steps, current.steps)) return true;
+            current = toolBatch(transcript.messages, current.start);
+          }
+          return false;
+        };
         const repeated =
           batch &&
           !batch.steps.some((step) => step.name === "workspace_task_get" && !step.isError) &&
-          isDeepStrictEqual(batch.steps, toolBatch(transcript.messages, batch.start)?.steps);
+          (isDeepStrictEqual(batch.steps, toolBatch(transcript.messages, batch.start)?.steps) || unchangedRead());
         if (repeated && !chatTurnsLeft) throw new Error((await copilotMessages(task.context))("copilot.chat.repeated"));
         const previousActions = batch?.steps.filter((step) => !step.isError && actions?.has(step.name));
         if (task.contextSources) pageResults(messages, task.contextSources, required, chatTools);
@@ -766,7 +779,23 @@ export function streamOver(
             discoverable ? [FIND_TOOLS, READ_CONTEXT, ...nextTools] : tools.map((tool) => tool.name),
           );
           if (task.initialRead) keep.add(task.initialRead.name);
-          fitConversation(messages, tools, keep, required, task.contextSources);
+          try {
+            fitConversation(messages, tools, keep, required, task.contextSources);
+          } catch (error) {
+            // No call has started. Ask for scope instead of retrying an identical oversized request.
+            if (!(
+              error instanceof ConversationBudgetError &&
+              task.chatMaterial &&
+              !modelCalls &&
+              last?.role === "user"
+            ))
+              throw error;
+            const question = (await copilotMessages(task.context))("copilot.review.narrow");
+            add(question);
+            stream.push({ type: "text_end", contentIndex: 0, content: question, partial });
+            stream.push({ type: "done", reason: "stop", message: partial });
+            return;
+          }
         }
         const source = task.sourceRead;
         const reads = source
@@ -2275,8 +2304,11 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
         }
       });
       const answer = () => texts.join("\n\n");
+      const prompt = task.chatMaterial
+        ? JSON.stringify({ chatEvidence: JSON.parse(task.chatMaterial), request: task.prompt })
+        : task.prompt;
       const done: AgentRun["done"] = (
-        task.images?.length ? agent.prompt(task.prompt, task.images) : agent.prompt(task.prompt)
+        task.images?.length ? agent.prompt(prompt, task.images) : agent.prompt(prompt)
       ).then(
         async () => {
           const last = [...agent.state.messages].reverse().find((entry) => entry.role === "assistant") as

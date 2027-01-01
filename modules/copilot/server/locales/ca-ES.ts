@@ -432,6 +432,8 @@ export default {
   "copilot.review.showInputs": "Mostra primer les dades i les fonts",
   "copilot.review.file":
     "No he pogut verificar un fitxer esmentat. Pots compartir una còpia llegible o indicar com continuar?",
+  "copilot.review.narrow":
+    "Hi ha massa material per a una sola resposta. Respon només amb el nom del fitxer. Quin llegeixo primer?",
   "copilot.review.missing": "Com continuo? Pots afegir aquí les dades que falten.",
   "copilot.review.readAgain": "Torna a llegir les fonts compartides",
   "copilot.review.partial": "Utilitza només dades verificades i indica què falta",

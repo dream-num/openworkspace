@@ -50,7 +50,13 @@ export interface ProgramConversation {
   read(
     context: ExecutionContext,
     input: { conversation: string; thread?: string; attached: string[] },
-  ): Promise<OwnProgramMaterial | undefined>;
+  ): Promise<
+    | (OwnProgramMaterial & {
+        /** Re-read the original window under current access rules while the caller waits. */
+        recheck?(): Promise<OwnProgramMaterial | undefined>;
+      })
+    | undefined
+  >;
 }
 export const PROGRAM_CONVERSATION = token<ProgramConversation>(
   "chat.program-conversation",

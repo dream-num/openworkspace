@@ -63,6 +63,9 @@ pub struct Thread {
     pub session: String,
     pub run: String,
     pub thread: String,
+    /// A cache hint for the last successful turn. No image content is persisted here.
+    pub images: Option<u64>,
+    pub surroundings: Option<u64>,
     /// Whether it began as one that may change files, and as one that may ask for a command outside of the sandbox:
     /// what a thread has at hand is settled at its beginning.
     pub changes: bool,

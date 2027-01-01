@@ -447,6 +447,8 @@ export default {
   "copilot.review.showInputs": "Voir les données et leurs sources",
   "copilot.review.file":
     "Impossible de vérifier un fichier cité. Pouvez-vous partager une copie lisible ou indiquer la suite ?",
+  "copilot.review.narrow":
+    "Il y a trop de contenu pour une seule réponse. Répondez avec le nom du fichier uniquement. Lequel dois-je lire en premier ?",
   "copilot.review.missing": "Comment continuer ? Vous pouvez ajouter les précisions ici.",
   "copilot.review.readAgain": "Relire les sources partagées",
   "copilot.review.partial": "Utiliser les faits vérifiés et signaler les lacunes",
