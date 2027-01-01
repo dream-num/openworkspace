@@ -98,12 +98,13 @@ impl Version {
         let binding = of.id.clone();
         let file = of.resource.id.clone();
         let revision = of.pinned_revision.clone();
-        let read = move |api: &Api, offset: Option<i64>| {
+        let read = move |api: &Api, range: Option<(i64, i64)>| {
+            let (offset, length) = range.unzip();
             let value = api.call::<MaterialRead>(&MaterialReadInput {
                 project_id: project.clone(),
                 binding_id: binding.clone(),
                 offset,
-                length: offset.map(|_| RANGE_LENGTH),
+                length,
             })?;
             if value.file_id != file || revision.as_ref().is_some_and(|pin| *pin != value.revision)
             {
@@ -111,7 +112,7 @@ impl Version {
             }
             Ok(value)
         };
-        let Ok(first) = read(api, Some(0)) else {
+        let Ok(first) = read(api, Some((0, RANGE_LENGTH))) else {
             return Self {
                 name: SharedString::default(),
                 seen: None,
@@ -130,8 +131,8 @@ impl Version {
                 Document::ranged(
                     part(first),
                     ows_ui::kind::is_markdown(&media, &name),
-                    move |api, offset| {
-                        let next = read(api, Some(offset))?;
+                    move |api, offset, length| {
+                        let next = read(api, Some((offset, length)))?;
                         if next.revision != pinned {
                             return Err(CallError::Unreadable(next.file_id));
                         }

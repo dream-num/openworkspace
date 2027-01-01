@@ -412,9 +412,9 @@ test("Gmail list IDs download named inline text and unnamed binary parts, omitti
   }
 });
 
-test("scrolling a connected Gmail attachment uses one upstream MIME download", async (t) => {
+test("concurrent Gmail ranges share a MIME download and retry after failure", async (t) => {
   const stand = await launch(t);
-  const { mail, accounts } = setUp(stand);
+  const { mail, accounts, providers } = setUp(stand);
   const actor = as("ada"),
     mailbox = "ada@gmail.test";
   await accounts.finish(actor, await signIn((await accounts.connect(actor, { provider: "gmail" })).authorizationUrl));
@@ -440,11 +440,38 @@ test("scrolling a connected Gmail attachment uses one upstream MIME download", a
   await control(stand, "deliver", { provider: "gmail", to: mailbox, raw: Buffer.from(raw).toString("base64") });
   const [message] = (await mail.search(actor, { mailbox })).messages;
   const attachment = message.attachments![0].blobId;
-  for (const offset of [0, 65530, 131050, 0]) {
-    const part = await mail.attachment(actor, { mailbox, message: message.id, attachment, offset, length: 65536 });
+  const read = (offset: number) =>
+    mail.attachment(actor, { mailbox, message: message.id, attachment, offset, length: 65536 });
+  const download = t.mock.method(providers.gmail, "download");
+  download.mock.mockImplementationOnce(async () => {
+    throw Error("Interrupted download");
+  });
+  await assert.rejects(read(0), /Interrupted download/);
+  const offsets = [0, 65530, 131050];
+  // Let all three membership checks finish together while the attachment cache is cold.
+  const thread = providers.gmail.thread.bind(providers.gmail);
+  let together: ReturnType<typeof thread> | undefined;
+  const checks = t.mock.method(
+    providers.gmail,
+    "thread",
+    (...args: Parameters<typeof thread>) => {
+      together ??= thread(...args);
+      return together;
+    },
+    { times: offsets.length },
+  );
+  const replies = await Promise.all(offsets.map(read));
+  assert.equal(checks.mock.callCount(), offsets.length);
+  for (const [i, part] of replies.entries()) {
+    const offset = offsets[i];
+    assert.equal(part.offset, offset);
     assert.equal(Buffer.from(part.content, "base64").toString(), text.slice(offset, offset + 65536));
   }
+  assert.deepEqual(await read(0), replies[0]);
+  assert.equal(download.mock.callCount(), 2);
   assert.equal(((await (await fetch(stand.http + "/control/stats")).json()) as { gmailRaw: number }).gmailRaw, 1);
+  t.mock.method(providers.gmail, "thread", async () => undefined);
+  await assert.rejects(read(0), { code: "not_found" });
 });
 
 test("IMAP keeps drafts and their files in the provider and counts its folders", async (t) => {

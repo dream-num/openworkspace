@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { promisify } from "node:util";
-import { gzip, gunzip } from "node:zlib";
+import { constants, gzip, gunzip } from "node:zlib";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { attachmentRange, contentRevision } from "@open-workspace/core/files";
@@ -95,12 +95,25 @@ async function uploadBytes(
   if (start === end) return Buffer.alloc(0);
   const chunks = await repository.chunks(row.workspace, row.projectId, row.bindingId, first, count);
   if (chunks.length !== count) throw missing();
-  const bytes = Buffer.alloc(end - start);
-  for (const [i, chunk] of chunks.entries()) {
+  async function verifiedChunk(i: number) {
     const position = first + i;
-    const from = position * chunkSize;
-    const part = await decompress(Buffer.from(chunk, "base64"), { maxOutputLength: chunkSize });
-    if (digest(part) !== hashes[position] || part.length !== Math.min(chunkSize, size - from)) throw missing();
+    const expected = Math.min(chunkSize, size - position * chunkSize);
+    // Leave room for zlib to finish a full frame without another output buffer or worker round trip.
+    const part = await decompress(Buffer.from(chunks[i], "base64"), {
+      chunkSize: Math.max(constants.Z_MIN_CHUNK, expected + 1),
+      maxOutputLength: chunkSize,
+    });
+    if (part.length !== expected || digest(part) !== hashes[position]) throw missing();
+    return part;
+  }
+  if (count === 1) {
+    const from = first * chunkSize;
+    return (await verifiedChunk(0)).subarray(start - from, end - from);
+  }
+  const bytes = Buffer.alloc(end - start);
+  for (let i = 0; i < count; i++) {
+    const from = (first + i) * chunkSize;
+    const part = await verifiedChunk(i);
     part.copy(bytes, Math.max(0, from - start), Math.max(0, start - from));
   }
   return bytes;

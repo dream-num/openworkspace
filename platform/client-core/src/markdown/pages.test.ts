@@ -25,6 +25,50 @@ test("attachment reads reuse the head and reject incomplete or changed responses
   );
 });
 
+test("an unconsumed UTF-8 suffix survives cancellation, a short reply and a cold read", async () => {
+  const line = "x".repeat(16381) + "\r\n";
+  const text = (line.repeat(4) + "ab\u{1F30D}\r\n").repeat(8);
+  const source = sourceFor(text);
+  const signal = AbortSignal.timeout(5000);
+  let received = 0;
+  let short = false;
+  const reader = textReader(
+    {
+      size: source.size,
+      async read(start, end) {
+        if (start === 0 && received) return source.read(start, end);
+        assert.equal(start, received);
+        if (short) return source.read(start, end - 1);
+        received = end;
+        return source.read(start, end);
+      },
+    },
+    false,
+  );
+  await reader.load(0, signal);
+  assert.equal(received, READ_SIZE);
+  const first = reader.block(0);
+  const count = reader.count;
+  short = true;
+  await assert.rejects(reader.load(count, signal), /Incomplete preview range/);
+  await assert.rejects(reader.load(count, AbortSignal.abort()), { name: "AbortError" });
+  assert.equal(reader.count, count);
+  short = false;
+  let result = "";
+  for (let row = 0; row < count; row++) result += reader.block(row)!.text;
+  while (!reader.done) {
+    const from = reader.count;
+    await reader.load(from, signal);
+    for (let i = from; i < reader.count; i++) result += reader.block(i)!.text;
+    if (!reader.done && !reader.block(0)) {
+      await reader.load(0, signal);
+      assert.deepEqual(reader.block(0), first);
+    }
+  }
+  assert.equal(received, source.size);
+  assert.equal(result, text);
+});
+
 function sourceFor(text: string) {
   const file = new Blob([text]);
   const reads: number[] = [];
@@ -61,6 +105,7 @@ for (const markdown of [true, false]) {
         }
       }
       assert.equal(result, text);
+      assert.equal(source.reads[1], READ_SIZE);
       assert.ok(source.reads.at(-1)! > 2 * 1024 * 1024);
       assert.equal(reader.block(0), undefined);
       await reader.load(0, signal);

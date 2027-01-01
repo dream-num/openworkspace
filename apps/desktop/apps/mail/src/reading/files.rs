@@ -53,14 +53,15 @@ impl Wanted {
             kind: file.r#type.to_lowercase(),
         }
     }
-    fn read(&self, api: &Api, offset: Option<i64>) -> Answer<AttachmentGetOutput> {
+    fn read(&self, api: &Api, range: Option<(i64, i64)>) -> Answer<AttachmentGetOutput> {
+        let (offset, length) = range.unzip();
         let input = AttachmentGetInput {
             mailbox: self.mailbox.clone(),
             message: self.message.clone(),
             attachment: self.attachment.clone(),
             part: self.part.clone(),
             offset,
-            length: offset.map(|_| RANGE_LENGTH),
+            length,
         };
         let file = api.call::<AttachmentGet>(&input)?;
         if file.blob_id != self.attachment || file.part != self.part {
@@ -74,11 +75,11 @@ impl Wanted {
             offset: file.offset,
             content: file.content,
         };
-        let first = self.read(api, Some(0))?;
+        let first = self.read(api, Some((0, RANGE_LENGTH)))?;
         let markdown = kind::is_markdown(&self.kind, &self.name)
             || kind::is_markdown(&first.r#type, &self.name);
-        Document::ranged(part(first), markdown, move |api, offset| {
-            self.read(api, Some(offset)).map(part)
+        Document::ranged(part(first), markdown, move |api, offset, length| {
+            self.read(api, Some((offset, length))).map(part)
         })
     }
     fn get(&self, api: &Api) -> Answer<(String, Vec<u8>)> {
