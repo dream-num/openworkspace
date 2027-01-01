@@ -670,6 +670,7 @@
   "meet.minutes.state.ready": "会议纪要已生成",
   "meet.minutes.state.running": "正在起草会议纪要",
   "meet.minutes.tasksProposed": "已处理 {count} 条行动项。",
+  "meet.minutes.overview": "会议总结",
   "meet.minutes.title": "会议纪要",
   "meet.minutes.unavailable": "无法打开引用的会议纪要条目。",
   "meet.minutes.uncited": "纪要未引用的发言（{count}）",

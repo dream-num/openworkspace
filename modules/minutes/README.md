@@ -34,6 +34,12 @@ Run `pnpm test:e2e tests/meeting-action-evidence.spec.ts` against a built worksp
 
 The [documents skill](../../protocols/mcp/skills/documents/SKILL.md) shows a person's agent how to make a separate native action tracker, presentation or whiteboard from minutes the person may export. Run `node --test --test-concurrency=1 tests/verification/meet/office-deliverables.mts` to exercise the employee's MCP connection, the supporting passages, and the resulting file contents and access on SQLite and PostgreSQL. This drill uses synthetic speech and model responses.
 
+## Reading the meeting overview
+
+A summary may include an overview with its own transcript evidence. Each model request can supply one opening paragraph and individual points. For a long recording, the service combines the paragraphs in chronological order and resolves their references to original transcript spans. It verifies segment IDs, revisions and times. People can follow those citations to check the wording.
+
+The overview lives alongside the indexed points. Existing links, corrections and action slots keep their original indices. Older drafts, a corrected point or a resumed live draft can use a short selection of existing points without sending any of them back to the model. Changes to the assignee or due date alone retain the narrative. Markdown and private Docs use the same revision as the reader.
+
 ## Verify private model minutes
 
 Install the [optional model service](../../services/llm/README.md) dependencies, set `WORKSPACE_LLM_DIRECTORY` to the directory containing its pinned Qwen chat weights, and provide the usual disposable PostgreSQL fixture. Run `node --test --test-concurrency=1 tests/verification/meet/native-minutes.mts` from the workspace root. On SQLite and PostgreSQL the drill supplies one known transcript passage, generates minutes with the actual private CPU model, checks the cited recording time over HTTP and MCP, saves a native Doc, and verifies that a second member cannot read either artifact. The [native speech drill](../transcription/README.md) covers audio recognition separately.

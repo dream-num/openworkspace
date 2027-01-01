@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Čet a súbory",
+  "meet.recording.review": "Prehľad stretnutia",
+  "meet.minutes.overview": "Zhrnutie",
+  "meet.minutes.decisions": "Rozhodnutia",
+  "meet.minutes.actions": "Úlohy",
+  "meet.minutes.discussion": "Diskusia ({count})",
+  "meet.transcript.context": "Zobraziť v prepise",
+  "meet.transcript.resume": "Späť na aktuálny prejav",
   "meet.phone.target": "Cieľová klapka",
   "meet.phone.inactiveExtension": "{number} · Neaktívna",
   "meet.phone.inactiveReason": "Skôr ako tomuto členovi zavoláte, správca mu musí povoliť prihlásenie.",

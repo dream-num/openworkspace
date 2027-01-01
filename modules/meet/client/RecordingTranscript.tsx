@@ -7,16 +7,22 @@ import { download, errorText, ShareDialog } from "@open-workspace/client-core/sh
 import { fileAsNow } from "@open-workspace/client-core/storage";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Download, FileText, Users } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { RecordingView, Transcript } from "@open-workspace/core/call-artifacts";
 import { finished } from "@open-workspace/core/task";
 import type { TaskView } from "@open-workspace/core/task";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { SessionMessages } from "./Attendance";
 import { useRecordingResult } from "./recording-result";
 import { hasMeetingNotes } from "./recording-timeline";
 import type { ReplayClocks, ReplayMedia } from "./recording-timeline";
 import { RecordingMinutes } from "./RecordingMinutes";
 import { TranscriptPassages } from "./TranscriptPassages";
+
+const CallMessages = lazy(() => import("./CallMessages"));
 
 function TranscriptStatus({ id, state }: { id: string; state: Transcript["state"] }) {
   const t = useT();
@@ -76,11 +82,19 @@ export function RecordingTranscript({
   play,
   compact,
   onPassages,
+  onCurrent,
+  active,
+  onSelect,
+  context,
 }: {
   recording: RecordingView;
   clocks: ReplayClocks;
   media: ReplayMedia | null;
   compact?: boolean;
+  active?: string;
+  onSelect(tab: string): void;
+  context: number;
+  onCurrent?(segment?: Transcript["segments"][number]): void;
   onPassages(passages: Transcript["segments"] | undefined): void;
   play(object: string, seconds: number): void;
 }) {
@@ -217,39 +231,55 @@ export function RecordingTranscript({
       if (mounted.current) setOperation(undefined);
     }
   }
-  if (!installed) return null;
+  // Reopening chat checks session permissions again. Only its reading position survives the visit.
+  const chatScroll = useRef(0);
+  const archiveRef = useCallback((panel: HTMLDivElement | null) => {
+    if (!panel) return;
+    panel.scrollTop = chatScroll.current;
+    return () => {
+      chatScroll.current = panel.scrollTop;
+    };
+  }, []);
+  const messages = !compact && <SessionMessages call={recording.callId} />;
+  if (!installed) return messages;
   if (!loaded)
-    return waiting ? (
-      <p>
-        <output>{t("meet.recording.preparingNotes")}</output>
-      </p>
-    ) : null;
-  if (!id && !["owner", "manager", "editor"].includes(recording.you.role ?? "")) return null;
+    return (
+      <>
+        {waiting && (
+          <p>
+            <output>{t("meet.recording.preparingNotes")}</output>
+          </p>
+        )}
+        {messages}
+      </>
+    );
+  if (!id && !["owner", "manager", "editor"].includes(recording.you.role ?? "")) return messages;
   if (!id && !hasMicrophone)
-    return owner && notes ? (
-      <p>
-        <output>{t("meet.recording.noMicrophone")}</output>
-      </p>
-    ) : null;
-  if (!id && replayOnly && (!owner || (!waiting && recording.transcription !== "queue_full"))) return null;
+    return (
+      <>
+        {owner && notes && (
+          <p>
+            <output>{t("meet.recording.noMicrophone")}</output>
+          </p>
+        )}
+        {messages}
+      </>
+    );
+  if (!id && replayOnly && (!owner || (!waiting && recording.transcription !== "queue_full"))) return messages;
   const trigger = compact && (
     <Button expanded={expanded} onClick={() => setExpanded(!expanded)}>
       {t("meet.transcript.title")}
     </Button>
   );
   if (!expanded) return trigger;
-  return (
-    <>
-      {trigger}
-      {result?.state === "ready" && (
-        <RecordingMinutes
-          key={result.id + ":" + result.revision}
-          transcript={result}
-          recording={recording}
-          clocks={clocks}
-          play={play}
-        />
-      )}
+  function review(minutes?: ReactNode, hasSummary = false) {
+    const selected =
+      active === "chat" || active === "transcript" || (active === "minutes" && minutes)
+        ? active
+        : hasSummary
+          ? "minutes"
+          : "transcript";
+    const transcript = (
       <section aria-label={t("meet.transcript.title")} className="mr-transcript">
         <h2>{t("meet.transcript.title")}</h2>
         {!id && (
@@ -323,6 +353,9 @@ export function RecordingTranscript({
                 tracks={recording.tracks}
                 play={play}
                 refresh={refresh}
+                visible={!!compact || selected === "transcript"}
+                onCurrent={onCurrent}
+                context={context}
               />
             )}
             {result.state === "ready" && (result.driveFile || driveLink) && (
@@ -378,6 +411,48 @@ export function RecordingTranscript({
           </>
         )}
       </section>
-    </>
+    );
+    if (compact)
+      return (
+        <>
+          {trigger}
+          {minutes}
+          {transcript}
+        </>
+      );
+    return (
+      <Tabs
+        aria-label={t("meet.recording.review")}
+        className="mr-reader"
+        keepMounted
+        value={selected}
+        onValueChange={onSelect}
+        items={[
+          ...(minutes ? [{ value: "minutes", label: t("meet.minutes.title"), panel: minutes }] : []),
+          { value: "transcript", label: t("meet.transcript.title"), panel: transcript },
+          {
+            value: "chat",
+            label: t("meet.recording.chatFiles"),
+            panel: selected === "chat" && (
+              <Suspense fallback={<LoadingBar />}>
+                <CallMessages key={recording.callId} call={recording.callId} archiveRef={archiveRef} />
+              </Suspense>
+            ),
+          },
+        ]}
+      />
+    );
+  }
+  if (result?.state !== "ready") return review();
+  return (
+    <RecordingMinutes
+      key={result.id + ":" + result.revision}
+      transcript={result}
+      recording={recording}
+      clocks={clocks}
+      play={play}
+    >
+      {review}
+    </RecordingMinutes>
   );
 }

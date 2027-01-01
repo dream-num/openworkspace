@@ -218,7 +218,8 @@ test("the recording and transcript follow each other through video, microphone a
     await seek(12900);
     await expect(row(date.text)).toHaveAttribute("aria-current", "time");
     expect(await list.evaluate((el) => el.scrollTop)).toBe(top);
-    await follow.check();
+    await panel.getByRole("button", { name: "Back to current speaker" }).click();
+    await expect(follow).toBeChecked();
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeLessThan(top);
   } finally {
     await db.close();

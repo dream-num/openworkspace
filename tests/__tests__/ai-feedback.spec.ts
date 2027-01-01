@@ -675,6 +675,7 @@ test("BP69: quiet Level 2 feedback controls and Level 3 inline banner work on Me
     await page.goto("about:blank");
     await page.goto(server.origin + "/#/file/" + id);
     await page.getByRole("button", { name: "Generate transcript" }).click();
+    await page.getByRole("tab", { name: "Meeting minutes" }).click();
     const panel = page.getByRole("region", { name: "Meeting minutes" });
     await panel.getByRole("button", { name: "Generate meeting minutes" }).click();
     await expect(panel.getByText("Meeting minutes ready")).toBeVisible();

@@ -316,7 +316,9 @@ function RecordingReader({
               {recording.state !== "ready" && (
                 <p className={`mr-state mr-state-${recording.state}`}>{t(`meet.recording.state.${recording.state}`)}</p>
               )}
-              <SessionMessages call={recording.callId} />
+              {(activeTarget || !recording.objects.length || !["ready", "partial"].includes(recording.state)) && (
+                <SessionMessages call={recording.callId} />
+              )}
             </div>
             {recording.state === "partial" && <p className="mr-note">{t("meet.recording.partial")}</p>}
             <RecordingPlayback

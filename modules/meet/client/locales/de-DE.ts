@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Chat und Dateien",
+  "meet.recording.review": "Besprechungsrückblick",
+  "meet.minutes.overview": "Zusammenfassung",
+  "meet.minutes.decisions": "Entscheidungen",
+  "meet.minutes.actions": "Aufgaben",
+  "meet.minutes.discussion": "Diskussion ({count})",
+  "meet.transcript.context": "Im Transkript anzeigen",
+  "meet.transcript.resume": "Zum aktuellen Beitrag",
   "meet.phone.target": "Zieldurchwahl",
   "meet.phone.inactiveExtension": "{number} · Inaktiv",
   "meet.phone.inactiveReason": "Ein Administrator muss zuerst die Anmeldung für dieses Mitglied aktivieren.",

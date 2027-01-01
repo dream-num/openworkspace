@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Chat et fichiers",
+  "meet.recording.review": "Récapitulatif de la réunion",
+  "meet.minutes.overview": "Résumé",
+  "meet.minutes.decisions": "Décisions",
+  "meet.minutes.actions": "Actions à mener",
+  "meet.minutes.discussion": "Discussion ({count})",
+  "meet.transcript.context": "Voir dans la transcription",
+  "meet.transcript.resume": "Revenir au passage en cours",
   "meet.phone.target": "Poste de destination",
   "meet.phone.inactiveExtension": "{number} · Inactif",
   "meet.phone.inactiveReason":

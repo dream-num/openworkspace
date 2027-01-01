@@ -467,11 +467,18 @@ test("DEC-AT-109 (BP91): Meet transcript segments and minutes stay free of decis
     await page.goto("about:blank");
     await page.goto(`${server.origin}/#/file/${recordingId}`);
 
+    async function expectNoDecisionActions() {
+      await expect(page.locator('[data-testid*="use-as-evidence"]')).toHaveCount(0);
+      await expect(page.locator('[data-testid^="minutes-propose-item-"]')).toHaveCount(0);
+      await expect(page.getByTestId("decision-stance-bar")).toHaveCount(0);
+    }
+    await expect(page.getByRole("region", { name: "Meeting minutes" }).getByText(minutesQuote)).toBeVisible({
+      timeout: 30_000,
+    });
+    await expectNoDecisionActions();
+    await page.getByRole("tab", { name: "Transcript", exact: true }).click();
     await expect(page.locator('[data-segment-id="mic-1:0"]')).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator(".mr-minutes-list > li").first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('[data-testid*="use-as-evidence"]')).toHaveCount(0);
-    await expect(page.locator('[data-testid^="minutes-propose-item-"]')).toHaveCount(0);
-    await expect(page.getByTestId("decision-stance-bar")).toHaveCount(0);
+    await expectNoDecisionActions();
   } finally {
     await db.close();
     await server.stop();

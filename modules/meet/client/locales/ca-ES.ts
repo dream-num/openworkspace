@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Xat i fitxers",
+  "meet.recording.review": "Revisió de la reunió",
+  "meet.minutes.overview": "Resum",
+  "meet.minutes.decisions": "Decisions",
+  "meet.minutes.actions": "Tasques",
+  "meet.minutes.discussion": "Debat ({count})",
+  "meet.transcript.context": "Mostra a la transcripció",
+  "meet.transcript.resume": "Torna a la intervenció actual",
   "meet.phone.target": "Extensió de destinació",
   "meet.phone.inactiveExtension": "{number} · Inactiva",
   "meet.phone.inactiveReason": "Un administrador ha d’activar l’accés d’aquest membre abans que hi puguis trucar.",
