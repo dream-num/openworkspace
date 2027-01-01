@@ -656,6 +656,9 @@ impl Codex {
     }
 
     fn turn(&mut self, new: bool, out: &mut Out) {
+        if !new && self.task.thread.as_ref() == Some(&self.thread) && self.task.repeated_images {
+            reuse_images(&mut self.task);
+        }
         let history: &[_] = if new { &self.task.history } else { &[] };
         let mut input = vec![json!({ "type": "text", "text": framed(None, history, &self.task) })];
         for (kind, data) in &self.task.images {
@@ -1076,6 +1079,32 @@ impl Codex {
 }
 
 /// A question that is about no command.
+// Keep the file-to-image mapping, but don't claim there are new image inputs.
+fn reuse_images(task: &mut crate::Task) {
+    let Some(mut data) = task
+        .material
+        .as_deref()
+        .and_then(|s| serde_json::from_str::<Value>(s).ok())
+    else {
+        return;
+    };
+    let Some(object) = data.as_object_mut() else {
+        return;
+    };
+    if object
+        .get("inlineImages")
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        != Some(task.images.len())
+    {
+        return;
+    }
+    let images = object.remove("inlineImages").unwrap();
+    object.insert("previousTurnImages".into(), images);
+    task.material = Some(data.to_string());
+    task.images.clear();
+}
+
 fn asked(id: &str, act: Act, title: &str, detail: Option<String>) -> Event {
     Event::Ask {
         id: id.into(),
@@ -1286,6 +1315,25 @@ impl Talk for Codex {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_resumed_turn_keeps_the_image_mapping_without_new_inputs() {
+        let files = json!([{ "file": "a", "inputImage": 1 }]);
+        let mut task = crate::Task {
+            images: vec![("image/png".into(), "picture".into())],
+            ..Default::default()
+        };
+        reuse_images(&mut task);
+        assert_eq!(task.images.len(), 1);
+        task.material = Some(json!({ "inlineImages": files, "place": "chat" }).to_string());
+        reuse_images(&mut task);
+        assert!(task.images.is_empty());
+        let data: Value = serde_json::from_str(task.material.as_deref().unwrap()).unwrap();
+        assert_eq!(
+            data,
+            json!({ "previousTurnImages": files, "place": "chat" })
+        );
+    }
 
     #[test]
     fn the_configured_model_takes_precedence_over_the_catalog_default() {

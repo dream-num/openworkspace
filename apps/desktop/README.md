@@ -50,6 +50,10 @@ Once both components are cached, the same account can preview offline even with 
 
 With **Edit documents without a network** enabled, open an uploaded Office file online first. If the workspace allows a local copy, the desktop client caches the original and prepares the same preview components in the background. You can then open that copy read-only without a connection. The Drive preview returns when the workspace is back. Disabling offline editing removes these cached originals. Files opened directly from disk remain available.
 
+## Continuing a conversation
+
+Open an assistant conversation from history to continue with the same connected program. Selecting it here leaves the default unchanged. When Codex resumes its own thread and the ordered images are unchanged, the client refers to the previous inputs. A new thread receives the images again.
+
 ## Packages
 
 ```bash
