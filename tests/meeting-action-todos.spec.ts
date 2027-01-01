@@ -83,6 +83,7 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     const minutes = bob.getByRole("region", { name: "Meeting minutes" });
     const original = minutes.getByRole("listitem").filter({ hasText: "Bob will deliver the weekly report by Friday." });
     await expect(original).toBeFocused();
+    await expect(original.getByText("Awaiting confirmation", { exact: true })).toBeVisible();
     await original.getByRole("button", { name: "0:01", exact: true }).click();
     await expect(bob.getByLabel("Play the recording")).toHaveAttribute("src", /microphone\.ogg$/);
     await info.attach("cited-meeting-action", { body: await original.screenshot(), contentType: "image/png" });
@@ -102,6 +103,8 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     await expect(bob.getByRole("button", { name: /^Prepare weekly report, planned / })).toBeVisible();
     await bob.getByRole("button", { name: "Mark completed: Prepare weekly report", exact: true }).click();
     await expect(bob.getByRole("status").filter({ hasText: "Task completed" })).toBeVisible();
+    const sharedDraft = page.getByRole("region", { name: "Meeting minutes" });
+    await expect(sharedDraft.getByText("Completed", { exact: true })).toBeVisible();
     await bob
       .getByRole("group", { name: "Calendar and Tasks" })
       .getByRole("link", { name: "Tasks", exact: true })

@@ -7,6 +7,11 @@ import type { MeetingSummaryRecord } from "./repository.ts";
 
 export type QuotedName = { phrase: string; segmentId: string };
 
+// Some providers return a pronoun in the owner field even when asked for a name.
+function firstPerson(name: string) {
+  return /^(?:\u6211|\u672c\u4eba|\u6211\u81ea\u5df1|i|me|myself)$/iu.test(name);
+}
+
 /** A model supplies words, never a user ID. Searching must include all exact matches to disambiguate a name. */
 export async function suggestedOwner(
   quote: QuotedName,
@@ -15,7 +20,7 @@ export async function suggestedOwner(
 ): Promise<SummaryItem["suggestedOwner"]> {
   const name = quote.phrase.trim();
   const passage = cited.find((segment) => segment.segmentId === quote.segmentId);
-  if (!name || !passage) return;
+  if (!name || !passage || firstPerson(name)) return;
   // Latin names must be whole words even when the surrounding sentence uses another script.
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const latin = "[\\p{Script=Latin}\\p{N}_]";
@@ -35,6 +40,61 @@ export async function suggestedOwner(
     segmentId: quote.segmentId,
     ...(!matches.more && exact.length === 1 && !exact[0].guest && { user: exact[0].id }),
   };
+}
+
+// A promise is a suggestion to the editor, never input to automatic delivery.
+// Only consider a direct first-person clause that names this deliverable.
+function promises(words: string, title: string) {
+  if (
+    /["\u201c\u201d\u300c\u300d\u300e\u300f?\uff1f]|\u5982\u679c|\u5047\u5982|\u53ef\u80fd|\u6bd4\u5982|\u4f8b\u5982|\u4e3e\u4f8b|\u8f6c\u8ff0|\u4ed6\u8bf4|\u5979\u8bf4|\u4e0d|\u53d6\u6d88|\u6539\u4e3a|\u6539\u7531|\u6362\u6210|\u6539\u6210|\u8f6c\u4ea4|\u53e6\u7531/u.test(
+      words,
+    )
+  )
+    return false;
+  if (
+    /\b(?:if|said|says|example|maybe|might|unless|not|never|no|won['\u2019]t|instead|actually|reassign|cancel)\b/iu.test(
+      words,
+    )
+  )
+    return false;
+
+  // Require the whole deliverable in the same clause. Sharing a noun like "report"
+  // with a subsequent speaker's task is insufficient.
+  const normalize = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/\b(?:the|an|a)\s+/gu, "")
+      .replace(/[.\u3002!\uff01]+$/u, "")
+      .trim();
+  const task = normalize(title);
+  const chinese = /\p{Script=Han}/u.test(task);
+  if (chinese ? task.length < 4 : task.split(/\s+/u).length < 2) return false;
+  for (const part of words.split(/[.\u3002\uff01!\uff1b;\uff0c,\n]/u)) {
+    const clause = part.trim();
+    const pledge = chinese
+      ? clause.match(
+          /^(?:\u7531\u6211|\u6211\u6765|\u6211\u4f1a|\u6211\u8d1f\u8d23|\u6211\u5c06|\u6211\u627f\u8bfa|(?:\u5468[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u65e5]|\u4eca\u5929|\u660e\u5929|\u540e\u5929)(?:\u4e0a\u5348|\u4e0b\u5348|\u4e0b\u73ed\u524d)?\u7531\u6211)(.+)$/u,
+        )
+      : clause.match(/^i(?:['\u2019]ll| will| shall)\s+(.+)$/iu);
+    if (!pledge) continue;
+    const work = normalize(pledge[1]);
+    if (
+      /^(?:\u8ba9|\u8bf7|\u95ee|\u5efa\u8bae|\u8003\u8651|\u5c1d\u8bd5|\u8bd5\u8bd5|ask\b|try\b|consider\b|suggest\b)/u.test(
+        work,
+      )
+    )
+      continue;
+    if (work === task || (!chinese && work.startsWith(task + " by "))) return true;
+  }
+  return false;
+}
+
+export function commitmentSegment(item: SummaryItem, byId: ReadonlyMap<string, TranscriptSegment>) {
+  if (item.kind !== "action" || item.assigneeId || item.ownerCleared || item.evidence.length !== 1) return;
+  if (item.suggestedOwner && (item.suggestedOwner.user || !firstPerson(item.suggestedOwner.name))) return;
+  const segment = byId.get(item.evidence[0].segmentId);
+  if (!segment || (segment.speaker.label && !segment.speaker.confirmedUserId)) return;
+  if (promises(segment.text, item.text)) return segment.segmentId;
 }
 
 export function indexAgendaActions(agenda: AgendaActionItem[], items: SummaryItem[]) {

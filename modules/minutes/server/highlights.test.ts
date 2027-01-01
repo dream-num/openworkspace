@@ -135,3 +135,20 @@ test("the narrative can see a later commitment that resolves a previously unknow
     input.slice(0, 2).map((p) => p.text),
   );
 });
+
+test("a false saving does not erase an independently supported launch budget", async () => {
+  const cited = [passage(0, "We set the budget at 12.5 million.")];
+  const item = {
+    kind: "decision",
+    text: "Budget\n\nThe cap is 12.5 million. The team saved 8 million.",
+    segments: ["voice:0"],
+  };
+  const result = await reviewClaims([item], cited, async (request) => {
+    const { claims } = JSON.parse(request);
+    assert.equal(claims.length, 2);
+    return [2];
+  });
+  assert.equal(result[0].text, "Budget\n\nThe cap is 12.5 million.");
+  assert.equal(result[0].segments, item.segments);
+  assert.equal((await reviewClaims([item], cited, async () => [1])).length, 0);
+});

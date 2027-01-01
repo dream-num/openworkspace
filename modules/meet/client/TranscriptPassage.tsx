@@ -97,11 +97,6 @@ export function TranscriptPassage({
       {segment.evidence?.marks?.map((mark) => (
         <p key={mark}>{t(`meet.transcript.mark.${mark}`)}</p>
       ))}
-      {segment.speaker.confirmedUserId && (
-        <p>
-          {t("meet.transcript.confirmedSpeaker")} <PersonChip id={segment.speaker.confirmedUserId} />
-        </p>
-      )}
       {writable && (
         <Button
           icon={Pencil}

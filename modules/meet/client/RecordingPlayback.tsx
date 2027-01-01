@@ -1,13 +1,13 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { lazy, Suspense, useMemo, useState } from "react";
-import { hasMeetingNotes, meetingReplay, microphoneNumbers, passageTarget, voiceKey } from "./recording-timeline";
+import { hasMeetingNotes, meetingReplay, microphoneNumbers, passageTarget } from "./recording-timeline";
 import type { ReplayMedia } from "./recording-timeline";
 import { RecordingPlayer } from "./RecordingPlayer";
 import type { RecordingPosition } from "./RecordingPlayer";
+import { RecordingSpeaker } from "./RecordingSpeaker";
 import { TranscriptPassages } from "./TranscriptPassages";
 
 const RecordingTranscript = lazy(() =>
@@ -94,17 +94,7 @@ export function RecordingPlayback({
         {review && current && (
           <div className="mr-caption">
             <p lang={current.language}>
-              <strong>
-                {current.speaker.confirmedUserId ? (
-                  <PersonChip id={current.speaker.confirmedUserId} />
-                ) : (
-                  ((current.speaker.label
-                    ? undefined
-                    : recording.tracks.find((track) => track.id === current.sourceTrack)?.user.name) ??
-                  t("meet.transcript.endpoint", { endpoint: String(speakers.get(voiceKey(current)) ?? "") }))
-                )}
-              </strong>{" "}
-              {current.text}
+              <RecordingSpeaker segment={current} tracks={recording.tracks} speakers={speakers} /> {current.text}
             </p>
             <Button
               onClick={() => {

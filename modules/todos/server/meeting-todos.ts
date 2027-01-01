@@ -22,15 +22,26 @@ export function meetingTodos(options: {
 }): Pick<MeetingTodos, "propose" | "visible" | "status"> {
   const { repository, memberships, events } = options;
   return {
-    async status(workspace, id) {
+    async status(workspace, id, proposal) {
       const row = await repository.todo(workspace, id);
       if (!row) return undefined;
       const dueAt = options.dueAt?.(row.due);
+      // Compare with the last delivery. A recipient's own edits or transfer must never prompt a resend.
+      const previous = row.meetingProposal;
+      const needsUpdate =
+        proposal?.owner &&
+        previous &&
+        !previous.confirmed &&
+        row.state === "pending" &&
+        (previous.owner !== proposal.owner ||
+          previous.title !== proposal.title.trim().slice(0, 1024) ||
+          previous.due !== proposal.due);
       return {
         id: row.id,
         owner: row.assignedTo ?? row.owner,
         title: row.title,
         state: row.state,
+        ...(needsUpdate && { needsUpdate: true as const }),
         ...(row.due ? { dueDate: row.due.date } : {}),
         ...(dueAt !== undefined ? { dueAt } : {}),
       };

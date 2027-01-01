@@ -133,6 +133,11 @@ export interface SummaryItem {
   dueCleared?: boolean;
   /** Present in the reader's view only while they may open the proposed to-do. */
   todo?: string;
+  /** The pending proposal differs from its last delivery. */
+  todoNeedsUpdate?: true;
+  todoState?: "pending" | "open" | "done" | "dismissed";
+  /** A first-person pledge. The reader can suggest its speaker, but it never assigns work by itself. */
+  commitmentSegment?: string;
   /** A deadline quoted from a cited passage. Only an editor can set the confirmed dueDate. */
   suggestedDue?: { phrase: string; segmentId: string; date?: string };
   /** True when stated aloud and confirmed during the meeting (AGH-146). */
@@ -179,10 +184,16 @@ export const minutesDocumentCommand = {
 } as const;
 export type MinutesDocumentRequest = { summary: string; expectedRevision: number };
 
-/** The source and revision are the complete input. The server derives every recipient and title. */
+/** Omitting items preserves the original whole-draft operation. Selected indices must have an owner. */
 export const proposeMinutesTodos = {
   id: "minutes.summary.propose",
-  input: minutesDocumentCommand.input,
+  input: {
+    ...minutesDocumentCommand.input,
+    properties: {
+      ...minutesDocumentCommand.input.properties,
+      items: { type: "array", items: number, minItems: 1, uniqueItems: true },
+    },
+  },
   output: object({ summary: id, revision: { type: "integer" }, actions: { type: "integer", minimum: 0 } }),
 } as const;
 
@@ -327,6 +338,9 @@ export const summarySchema = object(
           ownerCleared: { type: "boolean" },
           dueCleared: { type: "boolean" },
           todo: id,
+          todoNeedsUpdate: { type: "boolean" },
+          todoState: { enum: ["pending", "open", "done", "dismissed"] },
+          commitmentSegment: id,
           actionSlot: { type: "integer", minimum: 0 },
           suggestedDue: object(
             {

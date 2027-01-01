@@ -13,7 +13,7 @@ import { compactEvidence } from "@open-workspace/server-core/models";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { RegionPolicyService } from "@open-workspace/server-core/region";
 import type { TaskRun, Tasks } from "@open-workspace/server-core/tasks";
-import { anchorActions, indexAgendaActions, retainOwners, suggestedOwner } from "./action-todos.ts";
+import { anchorActions, commitmentSegment, indexAgendaActions, retainOwners, suggestedOwner } from "./action-todos.ts";
 import type { QuotedName } from "./action-todos.ts";
 import { meetingDay, suggestedDeadline } from "./deadline.ts";
 import type { Selection } from "./highlights.ts";
@@ -47,7 +47,8 @@ const dueQuote = {
   type: "object",
   additionalProperties: false,
   required: ["phrase", "segmentId"],
-  properties: { phrase: { type: "string", minLength: 1, maxLength: 160 }, segmentId: nonempty },
+  // Some providers use two empty strings for an absent optional quote. The source citation remains mandatory.
+  properties: { phrase: { type: "string", maxLength: 160 }, segmentId: { type: "string" } },
 };
 function minutesOutput(segments: { segmentId: string }[], owners: boolean, pass: "draft" | "record" | "actions") {
   const ids = segments.map((segment) => segment.segmentId);
@@ -257,6 +258,12 @@ export function meetingMinutes(
       if (task?.state === "cancelled" || task?.state === "running") state = task.state;
     }
     const enriched = await enrich(context.workspace, row.call, row.structuredResult);
+    // These hints are for the reader only. A microphone alone cannot assign a task.
+    const byId = new Map(transcript.segments.map((segment) => [segment.segmentId, segment]));
+    enriched.structuredResult = enriched.structuredResult.map((item) => {
+      const pledge = commitmentSegment(item, byId);
+      return pledge ? { ...item, commitmentSegment: pledge } : item;
+    });
     const overview = row.overview ?? overviewFromPoints(enriched.structuredResult);
     return {
       id,
@@ -541,6 +548,10 @@ export function meetingMinutes(
           throw new WorkspaceError("invalid_input", "The model did not return evidence-backed meeting notes.");
         const ids = new Set(batch.map((segment) => segment.segmentId));
         let proposals = (answer.output as { items: ProposedItem[] }).items;
+        for (const item of proposals) {
+          if (!item.due?.phrase.trim() || !item.due.segmentId.trim()) item.due = null;
+          if (!item.owner?.phrase.trim() || !item.owner.segmentId.trim()) item.owner = null;
+        }
         if (pass === "record") {
           proposals = proposals.map((item: ProposedItem & { heading?: string }) => {
             const title = item.heading?.trim();
@@ -548,9 +559,8 @@ export function meetingMinutes(
           });
         }
         if (pass !== "draft") {
-          const claims = proposals.filter((point) => point.kind !== "topic" && point.kind !== "disagreement");
           const accepted = await reviewClaims(
-            claims,
+            proposals,
             batch,
             async (input) => {
               const review = await models.generate(
@@ -574,14 +584,13 @@ export function meetingMinutes(
           // The overview is audited independently. Never retain one supported solely
           // by rejected decisions. A shared quote can also contain unrelated valid facts.
           const rejected = new Set(
-            claims
-              .filter((item) => item.kind === "decision" && !accepted.includes(item))
-              .flatMap((item) => item.segments),
+            proposals.filter((item) => item.kind === "decision").flatMap((item) => item.segments),
           );
-          proposals = proposals.filter((point) => {
-            if (point.kind === "overview" && point.segments.every((id) => rejected.has(id))) return false;
-            return !claims.includes(point) || accepted.includes(point);
-          });
+          for (const item of accepted)
+            if (item.kind === "decision") for (const id of item.segments) rejected.delete(id);
+          proposals = accepted.filter(
+            (point) => point.kind !== "overview" || !point.segments.every((id) => rejected.has(id)),
+          );
         }
         const section: ProposedItem[] = [];
         function originalQuote(quote: QuotedName) {
@@ -595,12 +604,15 @@ export function meetingMinutes(
           const segments = [...new Set(item.segments.flatMap((id) => repeated.get(originals?.get(id) ?? id)!))];
           let due = item.due && originalQuote(item.due);
           // A follow-up may repeat the time less precisely than the assignment.
-          // Recover only a verbatim deadline with a single match among this action's own citations.
+          // A correction can be repeated. Use the latest verbatim match within this action's own citations.
           if (pass === "actions" && due && segments.includes(due.segmentId)) {
             const phrase = due.phrase.trim();
             if (phrase && !sources.segments.get(due.segmentId)?.text.includes(phrase)) {
-              const matches = segments.filter((id) => sources.segments.get(id)?.text.includes(phrase));
-              due = matches.length === 1 ? { phrase, segmentId: matches[0] } : null;
+              const latest = segments
+                .map((id) => sources.segments.get(id))
+                .filter((segment) => segment?.text.includes(phrase))
+                .toSorted((a, b) => b!.startMs - a!.startMs)[0];
+              due = latest ? { phrase, segmentId: latest.segmentId } : null;
             }
           }
           const proposal = { ...item, segments, due, owner: item.owner && originalQuote(item.owner) };

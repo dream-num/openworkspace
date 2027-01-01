@@ -84,7 +84,24 @@ copilotScenario(
     await t.waitFor(async () => assert.equal((await ok("minutes.summary.get", { summary })).state, "ready"), {
       timeout: 20000,
     });
-    const { revision } = await ok("minutes.summary.get", { summary });
+    const initial = await ok("minutes.summary.get", { summary });
+    const original = initial.structuredResult[0];
+    const edit = { summary, item: 0, text: original.text, assigneeId: "bob" };
+    const named = await ok("minutes.summary.edit", { ...edit, expectedRevision: initial.revision });
+    await ok("minutes.summary.propose", { summary, expectedRevision: named.revision, items: [0] });
+    const points = async () => (await ok("minutes.summary.get", { summary })).structuredResult;
+    const sent = await points();
+    assert.equal(sent[0].todoState, "pending");
+    assert.equal(sent[0].todoNeedsUpdate, undefined);
+    assert.equal(sent[1].todo, undefined);
+    const changed = await ok("minutes.summary.edit", {
+      ...edit,
+      expectedRevision: named.revision,
+      text: "Revise report",
+    });
+    assert.equal((await points())[0].todoNeedsUpdate, true);
+    const { revision } = await ok("minutes.summary.edit", { ...edit, expectedRevision: changed.revision });
+    assert.equal((await points())[0].todoNeedsUpdate, undefined);
     await ok("minutes.summary.propose", { summary, expectedRevision: revision });
     const share = (user: string, shared: boolean) =>
       ok("minutes.summary.share", { summary, expectedRevision: revision, user, shared });
