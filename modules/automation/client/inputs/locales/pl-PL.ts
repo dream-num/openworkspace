@@ -7882,6 +7882,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID użytkownika, grupy lub rozmowy. Dostęp do rozmowy zależy od członkostwa.",
   "flows.actionInput.todos.list.update.list.hint": "ID listy z wykazu list zadań.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Zachowaj istniejący dokument",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Jeśli transkrypcję zapisano już jako dokument, otwórz go i zachowaj wszystkie ręczne zmiany.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Przyznaj wgląd aktywnym członkom organizacji zaproszonym na spotkanie.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

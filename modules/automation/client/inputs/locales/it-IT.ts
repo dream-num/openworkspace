@@ -8131,6 +8131,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID utente, gruppo o conversazione. I permessi della conversazione seguono le variazioni dei membri.",
   "flows.actionInput.todos.list.update.list.hint": "ID dell’elenco tra gli elenchi di attività.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Mantieni il documento esistente",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Se la trascrizione è già stata salvata come documento, aprilo mantenendo tutte le modifiche manuali.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Concedi la visualizzazione ai membri attivi dell’organizzazione invitati alla riunione.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

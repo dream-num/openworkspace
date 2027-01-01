@@ -7733,6 +7733,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID người dùng, nhóm hoặc cuộc trò chuyện. Quyền truy cập thay đổi theo thành viên cuộc trò chuyện.",
   "flows.actionInput.todos.list.update.list.hint": "ID danh sách từ các danh sách việc cần làm.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Giữ lại tài liệu hiện có",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Nếu bản chép lời đã được lưu thành tài liệu, hãy mở tài liệu đó và giữ nguyên mọi chỉnh sửa thủ công.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Cấp quyền xem cho thành viên đang hoạt động của tổ chức được mời họp.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

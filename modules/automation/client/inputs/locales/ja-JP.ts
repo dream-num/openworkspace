@@ -7567,6 +7567,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ユーザー、グループ、会話の ID を指定します。会話への権限は参加状況に連動します。",
   "flows.actionInput.todos.list.update.list.hint": "タスクリスト一覧からリスト ID を取得します。",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "既存のドキュメントを保持",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "文字起こしが既にドキュメントとして保存されている場合は、手動での編集内容を保持したまま開きます。",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "会議に招待された組織の有効なメンバーに閲覧権限を付与します。",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint": "読み取り時の個人設定の版。未設定なら 0 です。",

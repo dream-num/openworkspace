@@ -8033,6 +8033,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "Benutzer-, Gruppen- oder Chat-ID. Chatberechtigungen folgen der Mitgliedschaft.",
   "flows.actionInput.todos.list.update.list.hint": "Listen-ID aus den Aufgabenlisten.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Vorhandenes Dokument beibehalten",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Wenn das Transkript bereits als Dokument vorliegt, dieses öffnen und alle manuellen Änderungen beibehalten.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Eingeladenen aktiven Organisationsmitgliedern Leserechte geben.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

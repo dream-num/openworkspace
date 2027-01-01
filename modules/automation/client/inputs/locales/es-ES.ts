@@ -8057,6 +8057,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID de usuario, grupo o conversación. El acceso a la conversación depende de sus miembros.",
   "flows.actionInput.todos.list.update.list.hint": "ID de la lista en las listas de tareas.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Conservar el documento existente",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Si ya hay un documento de la transcripción, ábrelo y conserva todos los cambios manuales.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Dar acceso de lectura a los miembros activos de la organización invitados a la reunión.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

@@ -7514,6 +7514,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "사용자, 그룹 또는 채팅 대화 ID를 지정하세요. 대화 권한은 참여자 변경에 따라 달라집니다.",
   "flows.actionInput.todos.list.update.list.hint": "할 일 목록 모음에서 목록 ID를 가져오세요.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "기존 문서 유지",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "스크립트가 이미 문서로 저장되어 있으면 직접 수정한 내용을 모두 유지한 채 해당 문서를 엽니다.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "회의에 초대된 활성 조직 구성원에게 보기 권한을 부여합니다.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

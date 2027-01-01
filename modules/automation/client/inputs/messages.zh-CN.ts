@@ -6518,6 +6518,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint": "指定用户、群组或聊天会话标识，会话权限随成员变化。",
   "flows.actionInput.todos.list.update.list.hint": "从待办清单列表获取清单标识。",
 
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "保留已有文档",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "如果逐字稿已保存为文档，直接打开它，保留所有手动修改。",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint": "向受邀的在用组织成员授予查看权限。",
 
   "flows.actionInput.translation.automatic.set.expectedVersion.hint": "读取时个人设置的版本，之前未设置则填 0。",

@@ -7820,6 +7820,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID pengguna, grup, atau percakapan. Akses percakapan mengikuti keanggotaan.",
   "flows.actionInput.todos.list.update.list.hint": "ID daftar dari kumpulan daftar tugas.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Pertahankan dokumen yang ada",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Jika transkrip sudah disimpan sebagai dokumen, buka dokumen tersebut dan pertahankan semua perubahan manual.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Beri akses lihat kepada anggota aktif organisasi yang diundang ke rapat.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":
