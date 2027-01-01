@@ -25,6 +25,8 @@ Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md
 
 ## Run it
 
+The offline demo requires no account or server. For a persistent workspace, install the server on this computer and complete administrator setup. [Team access](../../docs/guides/desktop.md#let-other-computers-connect) can be enabled later without reinstalling or moving files.
+
 Rust 1.100.1 is needed, which GPUI 0.3 requires; `rust-toolchain.toml` names it, so rustup installs it by itself.
 
 ```bash

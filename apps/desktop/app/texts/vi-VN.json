@@ -126,6 +126,8 @@
   "shell.local.starting": "Đang khởi động",
   "shell.local.startsUp": "Đang khởi động…",
   "shell.local.takes": "Phiên bản {version}. Chương trình chiếm {program}, nội dung của bạn chiếm {data}.",
+  "shell.local.team": "Quyền truy cập của nhóm",
+  "shell.local.team.maintenance": "Tắt quyền truy cập của nhóm trước khi cập nhật hoặc xóa máy chủ.",
   "shell.local.title": "Không gian làm việc trên máy tính này",
   "shell.local.update": "Đã có phiên bản {version}",
   "shell.local.update.get": "Cập nhật",

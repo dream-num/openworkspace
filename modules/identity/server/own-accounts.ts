@@ -158,6 +158,7 @@ export const ownAccountSettings: ConfigDefinition[] = [
 export interface OwnAccountsOptions {
   localization?: LocalizationService;
   page: URL;
+  linkOrigin?: () => string;
   pageOrigin?(request: FastifyRequest["raw"]): string | undefined;
   repository: AccountsRepository;
   apps: AppsRepository;
@@ -1056,7 +1057,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
               text: t("identity.mail.link", {
                 email: account.email,
                 minutes,
-                link: `${page.origin}/#/recover/${token}`,
+                link: `${options.linkOrigin?.() ?? page.origin}/#/recover/${token}`,
               }),
             })
             .catch(() => undefined);
@@ -2245,7 +2246,7 @@ export function ownAccounts(options: OwnAccountsOptions) {
         createdAt: now,
         expiresAt,
       });
-      return { link: `${page.origin}/#/recover/${token}`, expiresAt };
+      return { link: `${options.linkOrigin?.() ?? page.origin}/#/recover/${token}`, expiresAt };
     }),
     capability<Record<string, never>>(passwordReport, async (_input, context) => {
       if (!administers(context.role) && !context.scopes.includes("admin"))

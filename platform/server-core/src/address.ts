@@ -13,6 +13,8 @@ export interface WorkspaceAddress {
   source: WorkspaceAddressStatus["source"];
   listener?: string;
   lan?: string;
+  /** On a desktop the certificate persists when the listener is switched off. */
+  desktop?: boolean;
   aliases: string[];
   proxiesManaged: boolean;
   aliasesManaged: boolean;
@@ -145,6 +147,12 @@ export function workspacePage(config: Pick<Config, "url">) {
   return config.url ? new URL(config.url).origin : undefined;
 }
 
+/** A desktop computer keeps its own loopback sign-in even when links can leave the computer. */
+export function workspaceSharePage(config: Pick<Config, "url" | "address">) {
+  const page = workspacePage(config);
+  return config.address?.desktop ? (config.address.lan ?? page) : page;
+}
+
 export function workspaceLink(config: Base, path: string) {
   const base = workspaceOrigin(config);
   const link = new URL(path, base);
@@ -177,7 +185,6 @@ export function workspaceAccess(config: Site, fixed?: string) {
   const trusted = parseTrustedProxies(config.trustedProxies ?? []);
   const page = fixed ?? workspacePage(config);
   const aliases = new Set(fixed ? [] : config.address?.aliases);
-  const lan = !fixed && config.address?.lan ? new URL(config.address.lan) : undefined;
   if (!fixed && config.address?.source === "listener" && page) {
     const local = new URL(page);
     for (const hostname of ["localhost", "127.0.0.1", "[::1]"]) {
@@ -187,6 +194,8 @@ export function workspaceAccess(config: Site, fixed?: string) {
   }
   function origin(request: TransportRequest) {
     // The built-in LAN gateway preserves Host and terminates TLS on the enrolled address.
+    // A desktop host can open and close its private listener without replacing existing sessions.
+    const lan = !fixed && config.address?.lan ? new URL(config.address.lan) : undefined;
     if (lan && request.headers.host === lan.host) return lan.origin;
     const candidate = requestAddress(request, trusted);
     if (candidate && aliases.has(candidate)) return candidate;

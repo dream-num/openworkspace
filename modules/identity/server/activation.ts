@@ -109,6 +109,7 @@ function summarizeActivation(record: StoredActivationCode, now: number): Activat
 export interface ActivationServiceOptions {
   localization?: LocalizationService;
   page: URL;
+  linkOrigin?: () => string;
   repository: AccountsRepository;
   memberships: Memberships;
   mail?: OutboundMail;
@@ -251,7 +252,7 @@ export function activationService(options: ActivationServiceOptions) {
             userId: item.userId,
             email: item.email,
             code,
-            link: activationLinkUrl(page.origin, linkToken),
+            link: activationLinkUrl(options.linkOrigin?.() ?? page.origin, linkToken),
             requireEmployeeId: item.requireEmployeeId,
             createdAt: now,
             expiresAt,
@@ -285,7 +286,7 @@ export function activationService(options: ActivationServiceOptions) {
                     email: entry.email,
                     hours: expiresInHours,
                     link: entry.link,
-                    origin: page.origin,
+                    origin: options.linkOrigin?.() ?? page.origin,
                     code: entry.code,
                   }),
                 },

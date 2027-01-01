@@ -7,6 +7,7 @@ import { addressAdministration } from "@open-workspace/server-core/address";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Config } from "@open-workspace/server-core/config";
 import type { Events } from "@open-workspace/server-core/events";
+import type { DesktopTeam, TeamSelection } from "./desktop-team.ts";
 
 const fields = {
   version: { type: "integer", minimum: 0 },
@@ -17,7 +18,7 @@ const fields = {
 };
 const flag = { type: "boolean" };
 
-export function addressCapabilities(config: Config, events: Events): Capability[] {
+export function addressCapabilities(config: Config, events: Events, team?: DesktopTeam): Capability[] {
   const manager = addressAdministration(config);
   function operation(read: boolean): Capability {
     const definition: CapabilityDefinition = {
@@ -40,8 +41,25 @@ export function addressCapabilities(config: Config, events: Events): Capability[
       input: {
         type: "object",
         additionalProperties: false,
-        properties: read ? {} : fields,
-        required: read ? [] : ["version", "mode", "aliases", "trustedProxies"],
+        properties: read
+          ? {}
+          : {
+              ...fields,
+              ...(team && {
+                team: {
+                  type: "object",
+                  description: "Open or close this desktop's private HTTPS listener. Send only version and team.",
+                  additionalProperties: false,
+                  required: ["enabled"],
+                  properties: {
+                    enabled: flag,
+                    ip: { type: "string", maxLength: 15 },
+                    port: { type: "integer", minimum: 1024, maximum: 65535 },
+                  },
+                },
+              }),
+            },
+        required: read ? [] : team ? ["version"] : ["version", "mode", "aliases", "trustedProxies"],
       },
       output: {
         type: "object",
@@ -54,6 +72,7 @@ export function addressCapabilities(config: Config, events: Events): Capability[
           aliasesManaged: flag,
           proxiesManaged: flag,
           restartNeeded: flag,
+          ...(team && { team: { type: "object" } }),
         },
       },
     };
@@ -63,7 +82,20 @@ export function addressCapabilities(config: Config, events: Events): Capability[
       run: async (input, context) => {
         if (!context.scopes.includes("admin"))
           throw new WorkspaceError("forbidden", "Only deployment administrators manage workspace addresses.");
-        if (read) return manager.status();
+        if (read) return { ...manager.status(), ...(team && { team: team.status() }) };
+        if (team && input.team) {
+          const status = manager.status();
+          if (Object.keys(input).length !== 2 || input.version !== status.version)
+            throw new WorkspaceError("conflict", "Refresh the workspace address before changing team access.");
+          const current = await team.configure(input.team as TeamSelection);
+          await events.publish(context, operationsEvents.addressConfigured.type, {
+            version: status.version,
+            restartNeeded: false,
+          });
+          return { ...status, team: current };
+        }
+        if (team && (!input.mode || !input.aliases || !input.trustedProxies))
+          throw new WorkspaceError("invalid_input", "Supply the complete workspace address settings.");
         const saved = await manager.save(input as unknown as WorkspaceAddressSettings);
         await events.publish(context, operationsEvents.addressConfigured.type, {
           version: saved.version,

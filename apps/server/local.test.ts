@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { followHost, keepHost } from "./bin/local-host.mjs";
 import { boundedLog, holdFolder, isNewer, localSetup, localWorkspace } from "./bin/local.mjs";
 
 /*
@@ -37,6 +38,26 @@ test("only this server's setup fragment goes to the client", async () => {
   assert.equal(await localSetup({ notes: async () => [] }, address), undefined);
   await assert.rejects(localSetup(server("https://example.org/#/setup/" + token), address), /Invalid setup/);
   await assert.rejects(localSetup(server(address + "/#/setup/" + token + "?port=1"), address), /Invalid setup/);
+});
+
+test("only the same local release and address can reattach, and closing the follower releases the host", async (t) => {
+  const data = folder(t);
+  const address = "http://127.0.0.1:3480";
+  const { promise, resolve } = Promise.withResolvers<void>();
+  const host = await keepHost(data, { address, version: "0.1.0" }, resolve);
+  try {
+    assert.equal(await followHost(data, address, "0.2.0"), undefined);
+    assert.equal(await followHost(data, "http://127.0.0.1:3481", "0.1.0"), undefined);
+    const follower = await followHost(data, address, "0.1.0");
+    assert.ok(follower);
+    assert.ok(host.attached());
+    follower.destroy();
+    await promise;
+    assert.equal(host.attached(), false);
+  } finally {
+    await host.close();
+  }
+  assert.equal(await followHost(data, address, "0.1.0"), undefined);
 });
 
 test("a version knows which one came after it", () => {

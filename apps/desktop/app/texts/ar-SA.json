@@ -126,6 +126,8 @@
   "shell.local.starting": "جارٍ البدء",
   "shell.local.startsUp": "جارٍ البدء…",
   "shell.local.takes": "الإصدار {version}. يشغل البرنامج {program} ويشغل محتواك {data}.",
+  "shell.local.team": "وصول الفريق",
+  "shell.local.team.maintenance": "أوقِف وصول الفريق قبل تحديث الخادم أو إزالته.",
   "shell.local.title": "مساحة العمل على هذا الكمبيوتر",
   "shell.local.update": "يتوفّر الإصدار {version}",
   "shell.local.update.get": "تحديث",

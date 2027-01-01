@@ -126,6 +126,8 @@
   "shell.local.starting": "Memulai",
   "shell.local.startsUp": "Memulai…",
   "shell.local.takes": "Versi {version}. Program memakai {program}, konten Anda {data}.",
+  "shell.local.team": "Akses tim",
+  "shell.local.team.maintenance": "Nonaktifkan akses tim sebelum memperbarui atau menghapus server.",
   "shell.local.title": "Ruang kerja di komputer ini",
   "shell.local.update": "Versi {version} tersedia",
   "shell.local.update.get": "Perbarui",

@@ -126,6 +126,8 @@
   "shell.local.starting": "Iniciando",
   "shell.local.startsUp": "Iniciando…",
   "shell.local.takes": "Versão {version}. O programa ocupa {program}, e seu conteúdo, {data}.",
+  "shell.local.team": "Acesso da equipe",
+  "shell.local.team.maintenance": "Desative o acesso da equipe antes de atualizar ou remover o servidor.",
   "shell.local.title": "Espaço de trabalho neste computador",
   "shell.local.update": "A versão {version} está disponível",
   "shell.local.update.get": "Atualizar",

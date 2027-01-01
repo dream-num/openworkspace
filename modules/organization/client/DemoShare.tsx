@@ -5,6 +5,8 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { accountStep, AccountFailure } from "@open-workspace/client-core/own-account";
+import { serverStatus, workspaceOrigin } from "@open-workspace/client-core/server";
+import { teamAdmin, useDesktopTeam } from "@open-workspace/client-core/team-access";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
@@ -57,6 +59,7 @@ export default function DemoShare({ applied, sharing, adminPage, fromCalls }: Sh
     .map((memberId, index) => ({ memberId, profile: story.people[index] }))
     .filter((account) => account.profile && eligible.includes(account.memberId));
   const local = localDemoHost(location.hostname);
+  const desktop = useDesktopTeam();
   const [query, setQuery] = useState("");
   const search = query.trim().toLowerCase();
   const matches = accounts.filter(({ memberId, profile }) =>
@@ -183,6 +186,15 @@ export default function DemoShare({ applied, sharing, adminPage, fromCalls }: Sh
     setShow(false);
     try {
       let text = details?.id === id ? details.text : undefined;
+      if (desktop && action === "issue") {
+        const status = await serverStatus(true);
+        if (!status?.workspaceOrigin?.startsWith("https://")) {
+          setFailure(t("workspace.teamAccess.lead"));
+          return;
+        }
+        if (!text?.includes(status.workspaceOrigin)) text = undefined;
+      }
+      const page = desktop ? workspaceOrigin() : location.origin;
       setDetails(undefined);
       if (action === "revoke" || !text) {
         const result = await accountStep<SampleAccess>(accountRoutes.sampleAccess, {
@@ -204,14 +216,12 @@ export default function DemoShare({ applied, sharing, adminPage, fromCalls }: Sh
         const { username, password, expiresAt } = result.issued;
         const link = new URL(
           "/#/chat/c/" + encodeURIComponent(team.spaceId!) + "?sample=" + encodeURIComponent(username),
-          location.origin,
+          page,
         ).href;
         const date = displayDate(expiresAt, locale, { dateStyle: "medium", timeStyle: "short" });
         text = t("organization.share.details", { name, organization: workspace.name, link, username, password, date });
         const number = extensions?.get(id);
-        if (number)
-          text +=
-            "\n" + t("organization.share.calls", { number, link: new URL("/#/meet/calls", location.origin).href });
+        if (number) text += "\n" + t("organization.share.calls", { number, link: new URL("/#/meet/calls", page).href });
       }
       let manual = false;
       try {
@@ -383,7 +393,13 @@ export default function DemoShare({ applied, sharing, adminPage, fromCalls }: Sh
           )
         )}
         {access.length > 0 && !details && !confirm && <small>{t("organization.share.replace")}</small>}
-        {local && <small>{t("organization.share.local")}</small>}
+        {desktop ? (
+          <Button href={teamAdmin} target="_blank" rel="noopener">
+            {t("workspace.teamAccess.name")}
+          </Button>
+        ) : (
+          local && <small>{t("organization.share.local")}</small>
+        )}
         {!adminPage && !local && (
           <div className="og-share-choice">
             <label>

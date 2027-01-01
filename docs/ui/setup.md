@@ -90,6 +90,12 @@ With Chrome's fourfold CPU slowdown enabled, the administrator opened the speech
 
 The [browser case](../../tests/__tests__/setup.spec.ts) switches steps through the rail with reduced motion, checks that the incoming step has no animation, then switches back with normal motion and waits for the incoming step to reach its visible resting position. Timing samples are kept out of the pass condition so shared runner load cannot fail the functional check.
 
+## Desktop team access (DT9)
+
+The existing setup card keeps its primary desktop action. A secondary text button opens the shared dialog. At 1440×900 the dialog is 480px wide. At 390×844 it has 16px gutters and the three explanations wrap above the actions. The network selector appears on demand for one adapter or immediately for multiple adapters. The primary action stays disabled until the network and port are valid. The success view uses an isolated left-to-right address and a copy action. No network configuration is needed to complete setup or use the computer privately.
+
+The [browser test](../../tests/__tests__/setup.spec.ts) exercises cancellation, invalid port, confirmation and the original desktop return path. Compare the shared controls and setup stage against the measurements above. There is no equivalent Google Workspace screen for starting a self-hosted network listener.
+
 ## Joining an invited workspace (SUT-08)
 
 At 1440×900, Chrome measured the existing account-panel Join button at 59.5×40px. Accepting a shared document takes the signed-in partner straight into the native editor after the workspace reloads. The inviter kept that document open in a separate browser session. A person without an organization who accepted an invitation to a private document landed on the new organization's home page. These cases use the existing invitation controls. [The organization browser test](../../tests/organizations.spec.ts) captures the account panel before acceptance and the partner's editor afterwards.

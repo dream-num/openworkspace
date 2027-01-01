@@ -126,6 +126,8 @@
   "shell.local.starting": "در حال راه‌اندازی",
   "shell.local.startsUp": "در حال راه‌اندازی…",
   "shell.local.takes": "نسخهٔ {version}. برنامه {program} و محتوای شما {data} فضا می‌گیرد.",
+  "shell.local.team": "دسترسی تیم",
+  "shell.local.team.maintenance": "پیش از به‌روزرسانی یا حذف سرور، دسترسی تیم را خاموش کنید.",
   "shell.local.title": "فضای کاری در این رایانه",
   "shell.local.update": "نسخهٔ {version} در دسترس است",
   "shell.local.update.get": "به‌روزرسانی",

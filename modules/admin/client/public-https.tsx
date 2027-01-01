@@ -3,6 +3,7 @@ import { getLocale, translateParts, useT } from "@open-workspace/client-core/i18
 import { displayDate, displayDateTime } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
+import { useDesktopTeam } from "@open-workspace/client-core/team-access";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useCallback, useEffect, useState } from "react";
@@ -216,6 +217,7 @@ function DeviceTrust({ lan }: { lan?: { ip: string; fingerprint: string } }) {
 }
 
 export default function PublicHttps() {
+  const desktop = useDesktopTeam();
   const t = useT(),
     [state, setState] = useState<Settings>(),
     [error, setError] = useState(""),
@@ -315,7 +317,11 @@ export default function PublicHttps() {
       <h1 id="https-title" ref={focusAdminReview} tabIndex={-1}>
         {t("admin.admin.console.https.name")}
       </h1>
-      <WorkspaceAddress />
+      <WorkspaceAddress
+        onTeamChange={() => {
+          void load().then(setState, (e) => setError(errorText(e)));
+        }}
+      />
       {error && (
         <p className="ad-error" role="alert">
           {error}
@@ -325,6 +331,7 @@ export default function PublicHttps() {
       {state && !state.supported && <p className="ad-lead">{t("admin.https.unsupported")}</p>}
       {state?.supported && (
         <>
+          {desktop && state.lan && <DeviceTrust lan={state.lan} />}
           {state.startupFailure && (
             <p role="alert" className="ad-error">
               {t("admin.https.startup")}
@@ -499,7 +506,7 @@ export default function PublicHttps() {
               )}
             </section>
           )}
-          <DeviceTrust lan={state.lan} />
+          {!desktop && <DeviceTrust lan={state.lan} />}
         </>
       )}
     </div>

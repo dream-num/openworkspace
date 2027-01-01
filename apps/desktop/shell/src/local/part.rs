@@ -201,6 +201,8 @@ impl LocalPart {
             State::Still | State::Offered(_) | State::Runs(_) => {
                 let title = if open || matches!(here.state, State::Runs(_)) {
                     "shell.local.isOpen"
+                } else if here.sharing {
+                    "shell.local.team"
                 } else {
                     "shell.local.isClosed"
                 };
@@ -300,14 +302,30 @@ impl Render for LocalPart {
         }
         let here = self.here.read(cx);
         let (still, is_old) = (!here.is_under_way(), here.is_old());
+        let sharing = here.sharing;
+        let team = match &here.state {
+            State::Runs(address) if !matches!(here.access, super::Access::Personal) => {
+                Some(format!("{address}/#/admin/p/console.https"))
+            }
+            _ => None,
+        };
         let mut lines = vec![self.state_line(cx)];
-        if still && is_old {
+        if let Some(page) = team {
+            let open = small_button("team-access")
+                .worded(cx.text("shell.local.open"))
+                .on_click(move |_, _, cx| cx.open_url(&page));
+            let lead = sharing.then(|| cx.text("shell.local.team.maintenance"));
+            lines.push(
+                line(cx.text("shell.local.team"), lead, open, "team access", cx).into_any_element(),
+            );
+        }
+        if still && is_old && !sharing {
             lines.push(self.update_line(cx));
         }
         if still && here_is_local(cx) && !self.samples.is_empty() {
             lines.push(self.sample_line(cx));
         }
-        if still {
+        if still && !sharing {
             lines.push(self.remove_line(cx));
         }
         let title = Some(cx.text("shell.local.title"));

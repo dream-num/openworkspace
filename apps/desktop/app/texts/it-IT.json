@@ -126,6 +126,8 @@
   "shell.local.starting": "Avvio in corso",
   "shell.local.startsUp": "Avvio in corso…",
   "shell.local.takes": "Versione {version}. Il programma occupa {program}, i tuoi contenuti {data}.",
+  "shell.local.team": "Accesso del team",
+  "shell.local.team.maintenance": "Disattiva l’accesso del team prima di aggiornare o rimuovere il server.",
   "shell.local.title": "Area di lavoro su questo computer",
   "shell.local.update": "È disponibile la versione {version}",
   "shell.local.update.get": "Aggiorna",

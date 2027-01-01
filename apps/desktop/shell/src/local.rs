@@ -1,5 +1,5 @@
 //! The workspace on this computer (docs/decisions/0154) as the person meets it: what it takes, how far it is, whether it
-//! runs, and why it does not. An accounts server can keep serving the browser until the desktop client quits.
+//! runs, and why it does not. Team access can keep an accounts workspace running after the client quits.
 
 use gpui::{App, Context, Entity, EventEmitter, Global, SharedString, Task, prelude::*};
 use ows_client::{Address, CallError, Client};
@@ -72,6 +72,7 @@ pub struct Here {
     /// The version that is here, where there is one.
     version: Option<String>,
     has_data: bool,
+    sharing: bool,
     /// Whether this build of the client can have one.
     offered: bool,
     place: Local,
@@ -144,6 +145,7 @@ impl Here {
                 held: None,
                 version: None,
                 has_data: false,
+                sharing: false,
                 offered: local::offered(),
                 place,
                 client: Client::default(),
@@ -191,11 +193,15 @@ impl Here {
     pub fn is_under_way(&self) -> bool {
         matches!(self.state, State::Asking | State::Under { .. })
     }
+    pub fn sharing(&self) -> bool {
+        self.place.sharing()
+    }
 
     fn look(&mut self) {
         let here = self.place.here();
         self.version = here.map(|here| here.version.to_string());
         self.has_data = self.place.has_data();
+        self.sharing = self.place.sharing();
     }
 
     /// Adds up what it takes, which looks at every file.
@@ -400,7 +406,12 @@ impl Here {
         self.work = Some(cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor().timer(WATCHES).await;
-                let Ok(ended) = this.update(cx, |this, _| {
+                let Ok(ended) = this.update(cx, |this, cx| {
+                    let sharing = this.place.sharing();
+                    if this.sharing != sharing {
+                        this.sharing = sharing;
+                        cx.notify();
+                    }
                     let mut running = this.running.try_lock().ok()?;
                     Some(running.as_mut().is_none_or(Running::has_ended))
                 }) else {

@@ -126,6 +126,8 @@
   "shell.local.starting": "Wird gestartet",
   "shell.local.startsUp": "Wird gestartet…",
   "shell.local.takes": "Version {version}. Das Programm belegt {program}, Ihre Inhalte {data}.",
+  "shell.local.team": "Teamzugriff",
+  "shell.local.team.maintenance": "Deaktivieren Sie den Teamzugriff, bevor Sie den Server aktualisieren oder entfernen.",
   "shell.local.title": "Arbeitsbereich auf diesem Computer",
   "shell.local.update": "Version {version} ist verfügbar",
   "shell.local.update.get": "Aktualisieren",

@@ -999,8 +999,11 @@ impl FirstRun {
     /// Takes everything the client keeps off this computer, and ends it: somebody is about to delete the program. What
     /// is in their folder for syncing are their own files, and stays.
     pub fn remove_all(&mut self, cx: &mut Context<Self>) {
-        let all = workspaces::all(&self.services.store);
         let here = Here::of(cx);
+        if here.read(cx).sharing() {
+            return;
+        }
+        let all = workspaces::all(&self.services.store);
         here.update(cx, |here, cx| here.remove(true, cx));
         self.go(Step::waiting("removing"), cx);
         self.aside(

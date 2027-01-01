@@ -294,6 +294,8 @@
   "shell.local.starting": "Starting",
   "shell.local.startsUp": "Starting…",
   "shell.local.takes": "Version {version}. The program takes {program}, your content {data}.",
+  "shell.local.team": "Team access",
+  "shell.local.team.maintenance": "Turn off team access before updating or removing the server.",
   "shell.local.title": "Workspace on this computer",
   "shell.local.update": "Version {version} is available",
   "shell.local.update.get": "Update",

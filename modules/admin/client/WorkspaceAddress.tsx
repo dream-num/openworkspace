@@ -2,6 +2,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { routes } from "@open-workspace/client-core/server";
 import { errorText } from "@open-workspace/client-core/shell";
+import { TeamAccess, teamInvite } from "@open-workspace/client-core/team-access";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { ChevronDown, ExternalLink, Globe } from "@open-workspace/client-core/ui/icons";
@@ -17,8 +18,9 @@ const entries = (value: string) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
-export function WorkspaceAddress() {
+export function WorkspaceAddress({ onTeamChange }: { onTeamChange?: () => void }) {
   const t = useT();
+  const [sharing, setSharing] = useState(false);
   const [state, setState] = useState<Address>();
   const [mode, setMode] = useState<Address["mode"]>("auto");
   const [address, setAddress] = useState("");
@@ -76,6 +78,50 @@ export function WorkspaceAddress() {
     } finally {
       setBusy(false);
     }
+  }
+  if (state?.team) {
+    const { origin, paused } = state.team;
+    return (
+      <section className="ad-address" aria-labelledby="address-title">
+        <div className="ad-address-heading">
+          <h2 id="address-title">{t("workspace.teamAccess.name")}</h2>
+          <p>
+            {t(
+              origin
+                ? "workspace.teamAccess.power"
+                : paused
+                  ? "workspace.teamAccess.paused"
+                  : "workspace.teamAccess.lead",
+            )}
+          </p>
+        </div>
+        <div className="ad-address-active">
+          <Globe size={24} aria-hidden />
+          <div>
+            <span>{t(origin ? "workspace.teamAccess.ready" : "workspace.teamAccess.local")}</span>
+            <bdi dir="ltr">{origin ?? state.active}</bdi>
+          </div>
+          {location.hostname === "127.0.0.1" && (
+            <Button variant={origin ? "outlined" : "filled"} onClick={() => setSharing(true)}>
+              {t(origin ? "workspace.teamAccess.manage" : "workspace.teamAccess.invite")}
+            </Button>
+          )}
+        </div>
+        {sharing && (
+          <TeamAccess
+            initial={state}
+            onClose={() => setSharing(false)}
+            onChange={(next) => {
+              adopt(next);
+              onTeamChange?.();
+            }}
+            onInvite={() => {
+              location.hash = teamInvite;
+            }}
+          />
+        )}
+      </section>
+    );
   }
   return (
     <section className="ad-address" aria-labelledby="address-title">

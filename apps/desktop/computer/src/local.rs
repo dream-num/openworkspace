@@ -188,6 +188,16 @@ impl Local {
     fn data(&self) -> PathBuf {
         self.root.join("data")
     }
+    fn team_marker(&self) -> PathBuf {
+        self.data().join("team").join("team-access.json")
+    }
+    /// A shared host can outlive the window, including while this workspace is signed out.
+    pub fn sharing(&self) -> bool {
+        self.team_marker().is_file()
+    }
+    fn in_use(&self) -> bool {
+        self.sharing() || self.data().join("local-host.json").is_file()
+    }
     fn about(&self) -> PathBuf {
         self.root.join("local.json")
     }
@@ -220,6 +230,9 @@ impl Local {
 
     /// Takes it off this computer: the program, and with `data` everything the person made in it. It must not run.
     pub fn remove(&self, data: bool) -> io::Result<()> {
+        if self.in_use() {
+            return Err(io::ErrorKind::ResourceBusy.into());
+        }
         if data {
             return gone(fs::remove_dir_all(&self.root));
         }
@@ -303,6 +316,9 @@ impl Local {
         progress: impl FnMut(u64) -> bool,
     ) -> Result<(), Failed> {
         let new = self.root.join("program.new");
+        if self.in_use() {
+            return Err(Failed::Data);
+        }
         gone(fs::remove_dir_all(&new))?;
         fs::create_dir_all(&new)?;
         if let Err(error) = unpack(&self.part(), &new, progress) {
@@ -337,7 +353,12 @@ impl Local {
     ) -> Result<Running, Failed> {
         let mut here = self.here().ok_or(Failed::Missing)?;
         fs::create_dir_all(self.data())?;
-        for port in ports(here.port) {
+        // Ask the launcher to rejoin a background host before looking for another free port.
+        let shared = here.port.filter(|_| here.accounts && self.sharing());
+        for port in shared
+            .into_iter()
+            .chain(ports(here.port).filter(|port| Some(*port) != shared))
+        {
             match self.start_at(port, &here, language, zone, &mut said) {
                 Err(Failed::Computer(error)) if error.kind() == io::ErrorKind::AddrInUse => {}
                 Ok(running) => {
@@ -391,6 +412,7 @@ impl Local {
         let says = BufReader::new(child.stdout.take().expect("it was asked for"));
         let mut running = Running {
             child,
+            team_marker: self.team_marker(),
             address: None,
             access: Access::Personal,
         };
@@ -504,11 +526,11 @@ pub enum Step {
     Sample,
 }
 
-/// The workspace while it runs. It ends with this value, and with the client in any case: it reads from the client, and
-/// ends when nobody is there any more.
+/// The launcher owns the accounts host's lifetime after the administrator opts into team access.
 #[derive(Debug)]
 pub struct Running {
     child: Child,
+    team_marker: PathBuf,
     address: Option<Address>,
     pub access: Access,
 }
@@ -527,6 +549,10 @@ impl Drop for Running {
     /// It may take a while, so this is done off the main thread.
     fn drop(&mut self) {
         drop(self.child.stdin.take());
+        if !matches!(self.access, Access::Personal) && self.team_marker.is_file() {
+            // The launcher either keeps serving the team or detaches from an existing host.
+            return;
+        }
         let until = Instant::now() + ENDS;
         while Instant::now() < until {
             if self.has_ended() {
