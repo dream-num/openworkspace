@@ -139,8 +139,8 @@ impl Picker {
         let query = self.search.read(cx).value().trim().to_lowercase();
         let logic = cx.text(Sort::Logic.label());
         let offered = |entry: &&Entry| match (self.what, &entry.choice) {
-            (What::Steps, Choice::Event(_) | Choice::Webhook(_)) => false,
-            (What::Starters, choice) => matches!(choice, Choice::Event(_) | Choice::Webhook(_)),
+            (What::Steps, _) => entry.sort != Sort::Event,
+            (What::Starters, _) => entry.sort == Sort::Event,
             (What::Events, choice) => matches!(choice, Choice::Event(_)),
             _ => true,
         };
@@ -289,7 +289,7 @@ impl Picker {
                 });
                 apps.len() - 1
             });
-            if matches!(entry.choice, Choice::Event(_) | Choice::Webhook(_)) {
+            if entry.sort == Sort::Event {
                 apps[at].events += 1;
             } else {
                 apps[at].steps += 1;

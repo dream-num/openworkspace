@@ -241,6 +241,9 @@ pub struct Entry {
     terms: String,
 }
 impl Entry {
+    pub fn is_watch(&self) -> bool {
+        self.sort == Sort::Event && self.operation.is_some()
+    }
     pub fn is_ready(&self) -> bool {
         match &self.choice {
             Choice::Call(function) => function.availability.state == "ready",
@@ -248,6 +251,9 @@ impl Entry {
         }
     }
     pub fn icon(&self) -> &'static str {
+        if self.is_watch() {
+            return "notifications";
+        }
         match &self.choice {
             Choice::Control(control, _) => match control {
                 Control::Choice => "call_split",
@@ -557,6 +563,24 @@ impl Catalog {
             );
             offered.operation = Some(Rc::new(operation));
             offered.app = app.to_owned().into();
+            if sort == Sort::Query {
+                let mut watch = entry(
+                    offered.choice.clone(),
+                    &format!("watch:{}", offered.id),
+                    Sort::Event,
+                    "",
+                    Some(offered.group.clone()),
+                    cx.text_with(
+                        "flows.connectors.watch",
+                        &[("operation", offered.label.clone().into())],
+                    ),
+                    cx.text("flows.connectors.watchHint"),
+                    &more,
+                );
+                watch.operation.clone_from(&offered.operation);
+                watch.app.clone_from(&offered.app);
+                entries.push(watch);
+            }
             entries.push(offered);
         }
         for event in self.events.iter().flatten() {

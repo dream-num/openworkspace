@@ -52,6 +52,12 @@ The Studio editor accepts [Drive choices, workspace links and runtime variables]
 
 The editor groups a switch whose cases jump to distinct terminal steps into paths in execution order. Selecting the condition shows the complete guards. For learned approval paths, preview checks a sample against the current policy under the viewer's permissions. It displays reviewers and copy recipients without creating a request. The definition keeps no reviewer names. A real submission still requires the workflow's checks and the Approval Center's decisions.
 
+### Watch the result of a connected read
+
+Choose a read under **App event** or search the library for its operation and choose **When … changes**. Fill in the first step's parameters, choose a check interval and add the steps that should follow a change. Turning on the flow starts the schedule. By default it checks every 15 minutes. Turning it off cancels future checks.
+
+The first successful scheduled read establishes a baseline. A different result runs the following steps with the read's exported data. The comparison ignores JSON object key order and keeps array order. Signing in again or turning the flow back on starts a fresh baseline. Failed reads do not advance it. Manual live runs read without advancing the baseline or firing later steps. Scheduled checks count towards run and connector limits. Choose a stable query, since timestamps and reordered lists can change each time. Changes between checks can be missed.
+
 ## Owns
 
 - The flow definition and its schema; flows as a resource type

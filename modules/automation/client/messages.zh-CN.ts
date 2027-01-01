@@ -44,6 +44,8 @@ export default {
   "flows.webhook.githubIssue": "GitHub · 新建 Issue",
   "flows.webhook.githubPull": "GitHub · 新建拉取请求",
   "flows.webhook.githubPush": "GitHub · 推送代码",
+  "flows.connectors.watch": "当 {operation} 的结果变化时",
+  "flows.connectors.watchHint": "请配置第一步的参数和检查间隔。首次成功读取建立基线，之后仅在结果变化时执行后续步骤。",
   "flows.webhook.githubSetup":
     "传入 Webhook 模板。创建接收端点后，在 GitHub 仓库中选择对应事件，填写公网可达的 HTTPS 地址和签名密钥，使用 JSON 格式。",
   "flows.catalog.query": "查询",

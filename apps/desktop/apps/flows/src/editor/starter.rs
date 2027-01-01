@@ -40,6 +40,19 @@ impl Editor {
         let options = Start::ALL.map(|one| (place(one), cx.text(one.label())));
         let mut options = options.to_vec();
         let mut current = place(start);
+        let watching = self
+            .definition
+            .pointer("/document/metadata/connectorWatch")
+            .and_then(Value::as_str);
+        if let Some(name) = watching {
+            let label = cx.text_with(
+                "flows.connectors.watch",
+                &[("operation", name.to_owned().into())],
+            );
+            options.push((NOW.to_owned(), label));
+            NOW.clone_into(&mut current);
+        }
+        let watching = watching.is_some();
         // The event it starts on is what it holds, beside the choice of an event.
         let known = event.as_deref().and_then(|event| {
             let known = self.catalog.read(cx).event(event).cloned();
@@ -53,7 +66,7 @@ impl Editor {
             options,
             &current,
             cx,
-            |this, chosen, window, cx| {
+            move |this, chosen, window, cx| {
                 if chosen == NOW {
                     return;
                 }
@@ -64,7 +77,7 @@ impl Editor {
                         this.start_on(event, cx);
                     });
                 }
-                if next == Start::of(&this.definition) {
+                if next == Start::of(&this.definition) && !watching {
                     return;
                 }
                 let zone = cx.time_zone();
@@ -77,7 +90,10 @@ impl Editor {
             },
         );
         let mut field = labeled(cx.text("flows.panel.starterKind"), choice);
-        if event.is_some() {
+        if watching {
+            field = field.child(hint(cx.text("flows.connectors.watchHint"), cx));
+        }
+        if event.is_some() || watching {
             let label = cx.text("flows.catalog.changeEvent");
             let change = link("change-event", "", label, cx);
             let change = change.on_click(cx.listener(|this, _, window, cx| {
@@ -185,8 +201,12 @@ impl Editor {
             window,
             move |this, _, picked: &Picked, window, cx| {
                 window.close_dialog(cx);
-                if let crate::catalog::Choice::Webhook(preset) = &picked.0.choice {
-                    this.change("", |definition| preset.start(definition), cx);
+                if picked.0.is_watch()
+                    || matches!(&picked.0.choice, crate::catalog::Choice::Webhook(_))
+                {
+                    let mut next = this.definition.clone();
+                    crate::library::begin(&mut next, &picked.0, cx);
+                    this.change("", |definition| *definition = next, cx);
                     this.webhook = None;
                 } else {
                     chosen(this, picked.0.id.clone(), cx);

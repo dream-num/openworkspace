@@ -45,6 +45,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · Issue opened",
   "flows.webhook.githubPull": "GitHub · Pull request opened",
   "flows.webhook.githubPush": "GitHub · Push",
+  "flows.connectors.watch": "When {operation} changes",
+  "flows.connectors.watchHint":
+    "Set the first step’s inputs and the check interval. The first successful read sets a baseline. Later steps run only when the result changes.",
   "flows.webhook.githubSetup":
     "Incoming webhook template. Create the endpoint, then configure the matching repository event in GitHub with its HTTPS URL, JSON payload and signing secret.",
   "flows.catalog.event": "App event",

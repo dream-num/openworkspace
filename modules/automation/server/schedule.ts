@@ -414,7 +414,7 @@ export function startSchedules(options: ScheduleOptions) {
         current.schedule?.armedAt !== schedule.armedAt
       )
         return false;
-      const { next: _next, task: _task, ...rest } = schedule;
+      const { next: _next, task: _task, ...rest } = current.schedule;
       await wait(store, {
         ...current,
         schedule: {
@@ -674,6 +674,6 @@ export function startSchedules(options: ScheduleOptions) {
 /** A schedule as a flow's readers see it: what it runs by, and its next occurrence while it is on. */
 export function scheduleView(flow: DocumentFlow): FlowSchedule | undefined {
   if (!flow.schedule) return undefined;
-  const { armedAt: _armedAt, task: _task, next, ...shown } = flow.schedule;
+  const { armedAt: _armedAt, task: _task, observation: _observation, next, ...shown } = flow.schedule;
   return { ...shown, ...(next && flow.enabled ? { next } : {}) };
 }

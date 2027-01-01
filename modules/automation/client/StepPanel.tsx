@@ -108,6 +108,8 @@ import {
 } from "./conditions";
 import type { Condition, Operator, RuleGroup } from "./conditions";
 import { AddPersonalDataConnectionDialog, FlowAccounts } from "./Connections";
+import { startWithWatch } from "./discovery";
+import type { Choice } from "./discovery";
 import { driveAttachments, driveLabel, driveTarget } from "./drive-fields";
 import { DriveField } from "./DriveField";
 import { MarkIcon, nodeMark, starterMark } from "./FlowMarks";
@@ -2902,13 +2904,15 @@ type Starter = { condition?: string; window?: { hours?: number; until?: string }
 
 function EventDialog({
   starters,
+  functions,
   includeWebhooks,
   onChange,
   onClose,
 }: {
   starters: FlowStarter[];
+  functions?: FlowFunction[];
   includeWebhooks?: boolean;
-  onChange(type: string): void;
+  onChange(type: string, watch?: Extract<Choice, { kind: "call" }>): void;
   onClose(): void;
 }) {
   const t = useT();
@@ -2925,9 +2929,10 @@ function EventDialog({
       <CapabilityPicker
         searchRef={search}
         starters={starters}
+        functions={includeWebhooks ? functions : undefined}
         includeWebhooks={includeWebhooks}
         onChoose={(entry) => {
-          onChange(entry.id);
+          onChange(entry.id, entry.choice.kind === "call" && entry.choice.watch ? entry.choice : undefined);
           onClose();
         }}
       />
@@ -3768,7 +3773,16 @@ function ScheduleStarterFields({
   );
 }
 
-function StarterPanel({ file, definition, starters, editable, onChange, findings, activeSchedule }: PanelProps) {
+function StarterPanel({
+  file,
+  definition,
+  starters,
+  functions,
+  editable,
+  onChange,
+  findings,
+  activeSchedule,
+}: PanelProps) {
   const t = useT();
   const schedule = definition.schedule as
     | { cron?: string; on?: { one?: { with?: Record<string, unknown> } } }
@@ -3777,7 +3791,16 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
   const timed = isTimed(definition);
   const judged = startsOnAgent(definition);
   const webhook = startsOnIncomingWebhook(definition);
-  const type = judged ? JUDGED : webhook ? INCOMING_WEBHOOK : timed ? TIMED : (filter?.type as string | undefined);
+  const watch = definition.document.metadata?.connectorWatch;
+  const type = judged
+    ? JUDGED
+    : webhook
+      ? INCOMING_WEBHOOK
+      : typeof watch === "string"
+        ? " watch"
+        : timed
+          ? TIMED
+          : (filter?.type as string | undefined);
   const starter = starters.find((entry) => entry.type === type);
   const details = starter && eventDetails(starter, t);
   const input = definition.input?.schema?.document as Schema | undefined;
@@ -3789,6 +3812,7 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
     (finding) =>
       finding.pointer?.startsWith("/schedule") ||
       finding.pointer?.startsWith("/document/metadata/schedule") ||
+      finding.pointer === "/document/metadata/connectorWatch" ||
       finding.pointer?.startsWith(`/document/metadata/${AGENT_STARTER_KEY}`) ||
       finding.pointer?.startsWith(`/document/metadata/${INCOMING_WEBHOOK_STARTER_KEY}`) ||
       finding.pointer === "/input" ||
@@ -3812,17 +3836,33 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
       },
     });
   const [choosing, setChoosing] = useState(false);
-  const selectStarter = (value: string) => {
+  const selectStarter = (value: string, read?: Extract<Choice, { kind: "call" }>) => {
     if (value === " event") {
       setChoosing(true);
       return;
     }
     if (!editable || value === type) return;
     const next = { ...definition };
-    // Only the agent starter keeps a condition beside the events it watches.
+    // Replacing a watch keeps references to its first step and the chosen interval intact.
+    if (read && typeof watch === "string") {
+      const first = definition.do[0]?.[watch];
+      if (first && "call" in first && first.call === read.fn.name) {
+        const previous = first.with;
+        if (
+          previous?.connector === read.operation?.connector &&
+          previous?.operation === read.operation?.operation &&
+          previous?.connection === read.operation?.connection
+        )
+          return;
+        next.do = [{ [watch]: { ...first, with: { ...read.operation } } }, ...definition.do.slice(1)];
+        onChange(next);
+        return;
+      }
+    }
     const {
       [AGENT_STARTER_KEY]: _agent,
       [INCOMING_WEBHOOK_STARTER_KEY]: _webhook,
+      connectorWatch: _watch,
       chatMessage: _chat,
       ownMention: _mention,
       sheetRange: _range,
@@ -3831,6 +3871,10 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
       ...metadata
     } = (definition.document.metadata ?? {}) as Record<string, unknown>;
     next.document = { ...definition.document, metadata };
+    if (read) {
+      onChange(startWithWatch(next, read, t));
+      return;
+    }
     const github = githubStarters.find((item) => item.id === value);
     if (github) {
       onChange(startWithGithub(next, github));
@@ -3884,12 +3928,15 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
           <SelectControl id="fl-starter" value={type ?? ""} onChange={(event) => selectStarter(event.target.value)}>
             <option value="">{t("flows.starter.manual")}</option>
             <option value={TIMED}>{t("flows.starter.schedule")}</option>
+            {typeof watch === "string" && (
+              <option value=" watch">{t("flows.connectors.watch", { operation: watch })}</option>
+            )}
             <option value=" event">{t("flows.catalog.event")}</option>
             <option value={INCOMING_WEBHOOK}>{t("flows.starter.incomingWebhook")}</option>
             <option value={JUDGED}>{t("flows.starter.agent")}</option>
             {type && filter && <option value={type}>{eventName(type, t, starter?.description)}</option>}
           </SelectControl>
-          {filter && (
+          {(filter || typeof watch === "string") && (
             <button type="button" className="fl-text-button" onClick={() => setChoosing(true)}>
               {t("flows.catalog.changeEvent")}
             </button>
@@ -3897,6 +3944,7 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
           {choosing && (
             <EventDialog
               starters={starters}
+              functions={[...functions.values()]}
               includeWebhooks={!webhook}
               onChange={selectStarter}
               onClose={() => setChoosing(false)}
@@ -3916,6 +3964,7 @@ function StarterPanel({ file, definition, starters, editable, onChange, findings
             </details>
           )}
           {timed && <p className="fl-field-hint">{scheduleLine(definition, t)}</p>}
+          {typeof watch === "string" && <p className="fl-field-hint">{t("flows.connectors.watchHint")}</p>}
           {problem && (
             <p className="fl-field-problem" role="note">
               {problem.message} {problem.fix}

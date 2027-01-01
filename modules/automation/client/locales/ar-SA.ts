@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · فتح مشكلة",
   "flows.webhook.githubPull": "GitHub · فتح طلب سحب",
   "flows.webhook.githubPush": "GitHub · دفع تغييرات",
+  "flows.connectors.watch": "عند تغيّر نتيجة {operation}",
+  "flows.connectors.watchHint":
+    "اضبط مدخلات الخطوة الأولى وفترة التحقق. تحدد أول قراءة ناجحة القيمة المرجعية، ولا تُنفذ الخطوات التالية إلا عند تغير النتيجة.",
   "flows.webhook.githubSetup":
     "قالب Webhook وارد. أنشئ نقطة الاستقبال، ثم اختر الحدث المطابق في مستودع GitHub وأدخل عنوان HTTPS وسر التوقيع واختر تنسيق JSON.",
   "flows.admin.settingsTitle": "إعدادات التدفقات",

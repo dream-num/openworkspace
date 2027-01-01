@@ -365,6 +365,16 @@ fn used(definition: &Value, catalog: &Catalog, cx: &App) -> HashSet<String> {
     }
     let nodes = tree::read(definition);
     for node in tree::walk(&nodes) {
+        if definition
+            .pointer("/document/metadata/connectorWatch")
+            .and_then(Value::as_str)
+            == Some(&node.name)
+        {
+            used.insert(format!(
+                "watch:{}",
+                external::operation_id(&node.task["with"])
+            ));
+        }
         let block = match &node.kind {
             tree::Kind::Branch(..) => "checkIf",
             tree::Kind::Loop(_) => "loop",
@@ -414,14 +424,37 @@ pub fn step_of(definition: &Value, entry: &Entry, cx: &App) -> Option<(String, V
     }
 }
 
-/// Puts what was chosen into an empty flow: its start, or its first step.
-fn begin(definition: &mut Value, entry: &Entry, cx: &App) {
+/// Puts the chosen starter or first step into the flow.
+pub(crate) fn begin(definition: &mut Value, entry: &Entry, cx: &App) {
     if let Choice::Webhook(preset) = &entry.choice {
         preset.start(definition);
     } else if let Choice::Event(event) = &entry.choice {
         let zone = cx.time_zone();
         crate::model::schedule::choose(definition, Start::Event, Some(&event.r#type), &zone);
     } else if let Some((name, task)) = step_of(definition, entry, cx) {
+        if entry.is_watch() {
+            if let Some(key) = definition
+                .pointer("/document/metadata/connectorWatch")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+                && let Some(first) = definition["do"]
+                    .get_mut(0)
+                    .and_then(|item| item.get_mut(&key))
+                && first["call"] == task["call"]
+            {
+                if ["connector", "operation", "connection"]
+                    .iter()
+                    .any(|field| first["with"][*field] != task["with"][*field])
+                {
+                    first["with"] = task["with"].clone();
+                }
+                return;
+            }
+            let zone = cx.time_zone();
+            crate::model::schedule::choose(definition, Start::Timed, None, &zone);
+            definition["schedule"] = json!({"every": "PT15M"});
+            definition["document"]["metadata"]["connectorWatch"] = json!(name);
+        }
         tree::insert(definition, &tree::slot(""), &name, task);
     }
 }

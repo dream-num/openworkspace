@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · Ticket ouvert",
   "flows.webhook.githubPull": "GitHub · Pull request ouverte",
   "flows.webhook.githubPush": "GitHub · Envoi de modifications",
+  "flows.connectors.watch": "Quand le résultat de {operation} change",
+  "flows.connectors.watchHint":
+    "Définissez les paramètres de la première étape et la fréquence de vérification. La première lecture réussie sert de référence. Les étapes suivantes ne s’exécutent que si le résultat change.",
   "flows.webhook.githubSetup":
     "Modèle de webhook entrant. Créez le point de terminaison, puis configurez l’événement correspondant dans le dépôt GitHub avec son URL HTTPS, le format JSON et le secret de signature.",
   "flows.admin.settingsTitle": "Paramètres des flux",

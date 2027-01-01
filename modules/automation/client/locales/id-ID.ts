@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · Isu dibuka",
   "flows.webhook.githubPull": "GitHub · Pull request dibuka",
   "flows.webhook.githubPush": "GitHub · Perubahan dikirim",
+  "flows.connectors.watch": "Saat hasil {operation} berubah",
+  "flows.connectors.watchHint":
+    "Atur input langkah pertama dan interval pemeriksaan. Pembacaan pertama yang berhasil menjadi acuan. Langkah berikutnya hanya berjalan jika hasil berubah.",
   "flows.webhook.githubSetup":
     "Templat webhook masuk. Buat titik akhir, lalu pilih peristiwa yang sesuai di repositori GitHub. Masukkan URL HTTPS dan kunci rahasia penandatanganan, lalu pilih format JSON.",
   "flows.admin.settingsTitle": "Setelan alur",

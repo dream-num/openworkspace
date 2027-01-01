@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · باز شدن مسئله",
   "flows.webhook.githubPull": "GitHub · باز شدن درخواست ادغام",
   "flows.webhook.githubPush": "GitHub · ارسال تغییرات",
+  "flows.connectors.watch": "هنگام تغییر نتیجهٔ {operation}",
+  "flows.connectors.watchHint":
+    "ورودی‌های گام اول و فاصلهٔ بررسی را تنظیم کنید. اولین خواندن موفق مبنای مقایسه است. گام‌های بعدی فقط هنگام تغییر نتیجه اجرا می‌شوند.",
   "flows.webhook.githubSetup":
     "الگوی وب‌هوک ورودی. ابتدا نقطهٔ پایانی را بسازید. سپس رویداد مرتبط را در مخزن GitHub انتخاب کنید، نشانی HTTPS و کلید محرمانهٔ امضا را وارد کنید و قالب JSON را برگزینید.",
   "flows.admin.settingsTitle": "تنظیمات گردش کار",

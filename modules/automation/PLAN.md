@@ -116,6 +116,10 @@ The recipient action, preview and ordered rule conversion are implemented. A con
 
 The Connections app contributes its Settings manager to private secretary chats. Members can connect an allowed service, check the selected account's tool catalog and return from OAuth to their unsent question. Replacing credentials issues a fresh grant for that logical connection. Both databases exercise private PKCE onboarding, connection withdrawal and the published connector/connection pair. The browser covers provider presets, account selection, testing, reconnection and removal. A deployment can qualify its own external accounts from the same UI.
 
+### Connected reads in Flows
+
+The web and desktop libraries list allowed reads as change events alongside the available steps. A scheduled flow records the name of its first connector read in `document.metadata.connectorWatch`. The existing runner checks the account and tool, compares the response with the last successful read and saves the decision with that step. The schedule holds only the observation time and digests. Both database engines exercise this path in `apps/api/src/connectors.test.ts` and `apps/api/src/flows-durable.test.ts`. Push delivery still requires a configured incoming webhook.
+
 ## BP52: Data sync in Flows
 
 Needs: BP30 (sensitivity labels), BP36 (Flows parity), BP51 (departments and delegated admin privileges). Issue #1195.

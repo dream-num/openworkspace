@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · 新增 Issue",
   "flows.webhook.githubPull": "GitHub · 新增提取要求",
   "flows.webhook.githubPush": "GitHub · 推送程式碼",
+  "flows.connectors.watch": "當 {operation} 的結果變更時",
+  "flows.connectors.watchHint":
+    "請設定第一步的參數和檢查間隔。首次成功讀取的結果會作為基準，往後只在結果變更時執行後續步驟。",
   "flows.webhook.githubSetup":
     "傳入 Webhook 範本。建立接收端點後，請在 GitHub 儲存庫選擇相應事件，填寫外部可存取的 HTTPS 網址和簽署密鑰，並使用 JSON 格式。",
   "flows.admin.settingsTitle": "流程設定",

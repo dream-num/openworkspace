@@ -10,6 +10,7 @@ import { ADD_RECORD, TABLE_RECORD_ADDED, tableSteps } from "@open-workspace/auto
 import {
   checkIfTask,
   exportAs,
+  insertTask,
   listFilterOf,
   listFilterTask,
   listenTask,
@@ -83,6 +84,7 @@ export type Choice =
       kind: "call";
       fn: FlowFunction;
       operation?: ReturnType<typeof operationInput>;
+      watch?: true;
       parameters?: UsableOperation["input"];
     }
   | { kind: keyof typeof controls; list?: string };
@@ -114,6 +116,16 @@ export function taskFor(definition: FlowDocument, choice: Choice, t: Translate) 
 }
 
 export const isIncomingMail = (capability?: string) => capability === "mail.message.arrived";
+
+/** Leave the read in the chart so its arguments, permissions and exported result work like any other step. */
+export function startWithWatch(definition: FlowDocument, choice: Extract<Choice, { kind: "call" }>, t: Translate) {
+  const { name, task } = taskFor(definition, choice, t);
+  const next = insertTask(definition, "/do", 0, name, task).document;
+  delete next.input;
+  next.schedule = { every: "PT15M" };
+  next.document = { ...next.document, metadata: { ...next.document.metadata, connectorWatch: name } };
+  return next;
+}
 
 /** Search terms use the control or published ID, independently of the Common filter. */
 const searchAliasKeys = new Map<string, string>([
@@ -209,6 +221,7 @@ export function catalog(
   t: Translate,
   connected?: { operations: UsableOperation[]; connectors: OfferedConnector[] },
   includeWebhooks = false,
+  eventsOnly = false,
 ) {
   const entries: Entry[] = [];
   const logic = t(types.logic);
@@ -227,7 +240,7 @@ export function catalog(
     const common = group === logic || type === "ai" || commonChoice(id);
     entries.push({ choice, id, type, app, group, label, hint, common, names, terms });
   }
-  if (functions) {
+  if (functions && !eventsOnly) {
     for (const kind of Object.keys(controls) as (keyof typeof controls)[]) {
       const [type, label, hint] = controls[kind];
       add({ kind }, kind, type, "", logic, t(label), t(hint));
@@ -254,36 +267,49 @@ export function catalog(
         [stepTitle(fn.name), fn.description, description, fieldTerms(fn.input)].join(" "),
       );
     }
-    if (connected) {
-      const read = functions.find((fn) => fn.id === connectorCalls.read.id);
-      const write = functions.find((fn) => fn.id === connectorCalls.write.id);
-      const byId = new Map(connected.connectors.map((item) => [item.id, item]));
-      for (const item of connected.operations) {
-        const fn = item.reads ? read : write;
-        if (!fn || fn.availability.state !== "ready") continue;
-        const connector = byId.get(item.connector);
-        const app = item.connectorName;
-        const account = connector?.organization.find((each) => each.id === item.connection);
-        const group =
-          item.kind === "organization"
-            ? t("flows.connectors.orgChoice", { app, name: account?.name ?? item.connection })
-            : connector?.signIn === "none"
-              ? app
-              : t("flows.connectors.runnerChoice", { app });
-        const operation = operationInput(item);
-        const label =
-          item.title && item.title !== item.operation ? item.title + " · " + item.operation : item.operation;
+  }
+  if (functions && connected) {
+    const read = functions.find((fn) => fn.id === connectorCalls.read.id);
+    const write = functions.find((fn) => fn.id === connectorCalls.write.id);
+    const byId = new Map(connected.connectors.map((item) => [item.id, item]));
+    for (const item of connected.operations) {
+      const fn = item.reads ? read : write;
+      if (!fn || fn.availability.state !== "ready") continue;
+      const connector = byId.get(item.connector);
+      const app = item.connectorName;
+      const account = connector?.organization.find((each) => each.id === item.connection);
+      const group =
+        item.kind === "organization"
+          ? t("flows.connectors.orgChoice", { app, name: account?.name ?? item.connection })
+          : connector?.signIn === "none"
+            ? app
+            : t("flows.connectors.runnerChoice", { app });
+      const operation = operationInput(item);
+      const label = item.title && item.title !== item.operation ? item.title + " · " + item.operation : item.operation;
+      const terms = [group, item.operation.replaceAll("_", " "), fieldTerms(item.input)].join(" ");
+      const choice = { kind: "call" as const, fn, operation, parameters: item.input };
+      if (includeWebhooks && item.reads)
         add(
-          { kind: "call", fn, operation, parameters: item.input },
+          { ...choice, watch: true },
+          "watch:" + operationId(operation),
+          "event",
+          app,
+          group,
+          t("flows.connectors.watch", { operation: label }),
+          t("flows.connectors.watchHint"),
+          terms,
+        );
+      if (!eventsOnly)
+        add(
+          choice,
           operationId(operation),
           item.reads ? "query" : "action",
           app,
           group,
           label,
           item.description || actionDescription(fn),
-          [group, item.operation.replaceAll("_", " "), fieldTerms(item.input)].join(" "),
+          terms,
         );
-      }
     }
   }
   for (const starter of starters) {
@@ -372,6 +398,7 @@ export function describeFlow(definition: FlowDocument, t: Translate, effects?: M
         const input = (node.task as { with?: Record<string, unknown> }).with;
         if (input && typeof input.operation === "string") {
           calls.add(operationId(input));
+          if (definition.document.metadata?.connectorWatch === node.name) events.add("watch:" + operationId(input));
           terms.push(input.operation);
         }
       }

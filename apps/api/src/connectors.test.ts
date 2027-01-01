@@ -487,6 +487,55 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(JSON.stringify(reads).includes("Acme"), false);
   });
 
+  test(`${engine}: a change event reads through the connected account, never polls a write and hides its cursor`, async (context) => {
+    const w = await workspace(context, engine);
+    const { ok, ada, assistant } = w;
+    const added = await w.addSales();
+    await w.signIn(ada, added.id, "ada", assistant.headers);
+    const watch = (name: string, first: FlowDocument["do"][number]) =>
+      ok<FlowView>(
+        "automation.flow.create",
+        {
+          definition: {
+            document: { ...head(name, name), metadata: { schedule: { timeZone: "UTC" }, connectorWatch: "lookup" } },
+            schedule: { after: "PT15M" },
+            do: [first, { task: write(added.id, "create_task", { opportunity: "op-1", title: "Follow up" }) }],
+          },
+        },
+        ada,
+      );
+    const bad = await watch("invalid", {
+      lookup: write(added.id, "create_task", { opportunity: "op-1", title: "Never" }),
+    });
+    const checked = await ok<{ findings: { code: string }[] }>(
+      "automation.flow.verify",
+      { id: bad.id, revision: bad.draftRevision },
+      ada,
+    );
+    assert.ok(checked.findings.some((finding) => finding.code === "connector_watch"));
+    const made = await watch("changes", { lookup: read(added.id, "get_opportunity", { id: "op-1" }) });
+    await ok("automation.flow.turnon", { id: made.id, revision: made.draftRevision }, ada);
+    const [run] = await until(
+      () => ok<{ id: string; state: string }[]>("automation.run.list", { format: "document", flow: made.id }, ada),
+      (runs) => runs[0]?.state === "done",
+      "first observation",
+    );
+    const result = await w.settledRun(run.id, ada);
+    assert.deepEqual(
+      result.steps.map((step) => step.path),
+      ["baseline"],
+    );
+    assert.deepEqual(
+      (await toolCalls()).map((item) => item.tool),
+      ["get_opportunity"],
+    );
+    const views = await ok<FlowView[]>("automation.flow.list", { format: "document" }, ada);
+    const current = views.find((item) => item.id === made.id);
+    assert.ok(current?.schedule);
+    assert.equal("observation" in current.schedule, false);
+    await ok("automation.flow.turnoff", { id: made.id }, ada);
+  });
+
   test(`${engine}: AGT-18 Ada's flow and her agent use her connection: reads run in both, the flow's write runs as its step, the agent's waits as a proposal until she accepts, over HTTP and MCP`, async (context) => {
     const w = await workspace(context, engine);
     const { ok, done, ada, assistant } = w;

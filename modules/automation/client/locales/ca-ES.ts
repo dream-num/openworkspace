@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · Incidència oberta",
   "flows.webhook.githubPull": "GitHub · Sol·licitud d’extracció oberta",
   "flows.webhook.githubPush": "GitHub · Enviament de canvis",
+  "flows.connectors.watch": "Quan canviï el resultat de {operation}",
+  "flows.connectors.watchHint":
+    "Definiu els paràmetres del primer pas i l’interval de comprovació. La primera lectura correcta fixa la referència. Els passos següents només s’executen quan canvia el resultat.",
   "flows.webhook.githubSetup":
     "Plantilla de webhook entrant. Crea el punt de recepció i configura l’esdeveniment corresponent al repositori de GitHub amb l’URL HTTPS, el format JSON i el secret de signatura.",
   "flows.admin.settingsTitle": "Configuració dels fluxos",

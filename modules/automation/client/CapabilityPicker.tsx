@@ -256,7 +256,15 @@ export function CapabilityPicker({
     [canConnect],
   );
   const entries = useMemo(
-    () => catalog(functions, starters, t, canConnect ? connections.value : undefined, library || includeWebhooks),
+    () =>
+      catalog(
+        functions,
+        starters,
+        t,
+        canConnect ? connections.value : undefined,
+        library || includeWebhooks,
+        includeWebhooks && !library,
+      ),
     [functions, starters, t, canConnect, connections.value, library, includeWebhooks],
   );
   const favorites = useShortcuts("capabilities");
@@ -280,7 +288,7 @@ export function CapabilityPicker({
   const words = query.trim().toLowerCase();
   const apps = useMemo(() => {
     const counts = new Map<string, { product?: string; group: string; events: number; steps: number }>();
-    for (const { app, choice } of entries) {
+    for (const { app, choice, type } of entries) {
       if (!app) continue;
       if (!counts.has(app)) {
         const module =
@@ -294,7 +302,7 @@ export function CapabilityPicker({
         });
       }
       const count = counts.get(app)!;
-      if (choice.kind === "event" || choice.kind === "webhook") count.events++;
+      if (type === "event") count.events++;
       else count.steps++;
     }
     return [...counts].sort(([, a], [, b]) => b.events + b.steps - a.events - a.steps);
@@ -344,7 +352,11 @@ export function CapabilityPicker({
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group)!.push(entry);
   }
-  const search = library ? "flows.catalog.search" : functions ? "flows.add.search" : "flows.catalog.searchEvents";
+  const search = library
+    ? "flows.catalog.search"
+    : functions && !includeWebhooks
+      ? "flows.add.search"
+      : "flows.catalog.searchEvents";
   function navigate(event: KeyboardEvent<HTMLElement>) {
     if (
       event.nativeEvent.isComposing ||
@@ -397,7 +409,7 @@ export function CapabilityPicker({
                   setLimit(pageSize);
                 }}
               />
-              {functions && (
+              {functions && !includeWebhooks && (
                 <Filter
                   label={t("flows.catalog.types")}
                   value={type}
@@ -508,13 +520,15 @@ export function CapabilityPicker({
               const Icon =
                 choice.kind !== "call"
                   ? icons[choice.kind]
-                  : entry.type === "ai"
-                    ? AgentEntryMark
-                    : entry.type === "human"
-                      ? Hand
-                      : entry.type === "wait"
-                        ? Clock3
-                        : Bolt;
+                  : choice.watch
+                    ? Bell
+                    : entry.type === "ai"
+                      ? AgentEntryMark
+                      : entry.type === "human"
+                        ? Hand
+                        : entry.type === "wait"
+                          ? Clock3
+                          : Bolt;
               const marked = favorites.ids.includes(id);
               const category = t(types[entry.type]);
               const meta = [

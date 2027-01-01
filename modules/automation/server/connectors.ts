@@ -1388,6 +1388,7 @@ export function startConnectors(options: ConnectorsOptions) {
     maker: Maker,
     kinds: string[],
     dlp?: OutsideDlpContext,
+    onGrant?: (grant: string) => void,
   ) {
     const capability = kind === "read" ? connectorCalls.read.id : connectorCalls.write.id;
     let link: ConnectorLink | undefined;
@@ -1459,6 +1460,7 @@ export function startConnectors(options: ConnectorsOptions) {
       if (!connector.enabled)
         throw new WorkspaceError("not_enabled", `The connector ${connector.name} is turned off.`, { hint: ADMIN_HINT });
       link = await route(connector, context, input.connection, "flow" in maker ? maker.flow : undefined);
+      onGrant?.(grantOf(connector, link));
       const selected = context.privateSource;
       function checkGrant(current: Connector, through?: ConnectorLink) {
         if (
@@ -1796,12 +1798,19 @@ export function startConnectors(options: ConnectorsOptions) {
       const kinds = dataKinds(given.definition, given.pointer, body);
       const callStarted = now();
       try {
+        let grant: string | undefined;
         const output = await call(
           context,
           kind,
           input,
           { flow: run.flow, flowName: flow?.name ?? run.flow, run: run.id },
           kinds,
+          undefined,
+          kind === "read" && given.definition.document.metadata?.connectorWatch === given.name
+            ? (value) => {
+                grant = value;
+              }
+            : undefined,
         );
         if (connector) {
           await options
@@ -1814,7 +1823,7 @@ export function startConnectors(options: ConnectorsOptions) {
             })
             .catch(() => undefined);
         }
-        return { output };
+        return { output, grant };
       } catch (error) {
         if (connector && !(error instanceof Held)) {
           await options

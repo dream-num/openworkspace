@@ -584,6 +584,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const now = () => epochMilliseconds(clock.now());
     const repository = database.automation;
     const notes: string[] = [];
+    let observed = { amount: 1, id: "op-1" };
+    let grant = "first";
     const ada = { id: "ada", name: "Ada" };
     const person: ExecutionContext = {
       workspace: "default",
@@ -611,6 +613,25 @@ for (const engine of ["sqlite", "postgres"] as const) {
       registry.register([
         {
           definition: {
+            id: "automation.connection.read",
+            acts: [],
+            version: 1,
+            module: "automation",
+            kind: "query",
+            description: "Read a sales opportunity through the injected connector.",
+            input: { type: "object" },
+            output: { type: "object" },
+            channels: ["automation"],
+            requires: { scopes: ["read"] },
+            effect: "none",
+            execution: "inline",
+            idempotent: true,
+            openWorld: true,
+          },
+          run: async () => assert.fail("Connector steps run through the engine."),
+        },
+        {
+          definition: {
             acts: [{ act: "edit", resource: "drive.file" }],
             id: "notes.note.add",
             version: 1,
@@ -632,7 +653,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
           },
         },
       ]);
-      const steps: Record<string, EngineStep> = {};
+      const steps: Record<string, EngineStep> = {
+        "automation.connection.read": async () => ({ output: { data: observed }, grant }),
+      };
       let schedules: ReturnType<typeof startSchedules> | undefined;
       const runner = startRunner({
         repository,
@@ -789,5 +812,44 @@ for (const engine of ["sqlite", "postgres"] as const) {
       ["schedule:2026-03-09T10:00:00.000Z", "done"],
     ]);
     assert.equal(notes.filter((note) => note === "after").length, 2);
+
+    // Reordered fields, a new sign-in and a repeated result are not changes. A restart keeps the baseline.
+    const watcher = document("watch", { every: "PT1M" }, [
+      {
+        lookup: {
+          call: "automation.connection.read:1@default",
+          with: { connector: "sales", operation: "get_opportunity" },
+        },
+      },
+      { tick: { call: "notes.note.add:1@default", with: { text: "changed" } } },
+    ]);
+    watcher.document.metadata = { ...watcher.document.metadata, connectorWatch: "lookup" };
+    await turnOn(second, "watch", watcher);
+    const check = async (minute: number, server: ReturnType<typeof process>, path: string) => {
+      clock.set(`2026-03-09T10:0${minute}:00.000Z`);
+      await server.work();
+      const [run] = await repository.documentRuns("default", { flow: "watch", limit: 1 });
+      assert.equal(run.state, "done");
+      const steps = await repository.steps(run.id);
+      assert.equal(steps[0].path, path);
+      assert.equal(steps.length, path === "changed" ? 2 : 1);
+    };
+    await check(1, second, "baseline");
+    const third = process();
+    observed = { id: "op-1", amount: 1 };
+    await check(2, third, "unchanged");
+    observed = { ...observed, amount: 2 };
+    await check(3, third, "changed");
+    await check(4, third, "unchanged");
+    grant = "second";
+    observed = { ...observed, amount: 3 };
+    await check(5, third, "baseline");
+    assert.equal(notes.filter((note) => note === "changed").length, 1);
+    const current = (await repository.documentFlow("default", "watch"))!;
+    await third.schedules.release(current);
+    await repository.putDocumentFlow({ ...current, enabled: false });
+    clock.set("2026-03-09T10:06:00.000Z");
+    await third.work();
+    assert.equal((await runs("watch")).length, 5);
   });
 }

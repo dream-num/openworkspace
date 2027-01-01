@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · Mở vấn đề",
   "flows.webhook.githubPull": "GitHub · Mở yêu cầu kéo",
   "flows.webhook.githubPush": "GitHub · Đẩy mã",
+  "flows.connectors.watch": "Khi kết quả {operation} thay đổi",
+  "flows.connectors.watchHint":
+    "Đặt thông số đầu vào cho bước đầu tiên và khoảng thời gian kiểm tra. Lần đọc thành công đầu tiên làm mốc. Các bước sau chỉ chạy khi kết quả thay đổi.",
   "flows.webhook.githubSetup":
     "Mẫu webhook đến. Tạo điểm cuối rồi chọn sự kiện tương ứng trong kho lưu trữ GitHub. Nhập URL HTTPS và khóa bí mật dùng để ký, sau đó chọn định dạng JSON.",
   "flows.admin.settingsTitle": "Cài đặt quy trình",

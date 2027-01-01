@@ -1,6 +1,7 @@
 import { flowDslVersion } from "@open-workspace/automation-contracts";
 import type { FlowDocument, FlowFinding, FlowTask, FlowTasks } from "@open-workspace/automation-contracts";
 import { personalMentionEvent } from "@open-workspace/automation-contracts/chat";
+import { connectorCalls } from "@open-workspace/automation-contracts/connectors";
 import { durationParts, longestMs } from "@open-workspace/automation-contracts/durable";
 import { expressionBody, isExpression, parse, references } from "@open-workspace/automation-contracts/expression";
 import type { Node } from "@open-workspace/automation-contracts/expression";
@@ -476,6 +477,28 @@ export async function verifyFlow(
   let eventData: Record<string, unknown> | undefined;
   // The agent starter (WA4): the events it watches are the DSL's event consumption, its condition and window are kept beside them.
   const byAgent = startsOnAgent(definition);
+  const watch = definition.document.metadata?.connectorWatch;
+  if (watch !== undefined) {
+    const first = definition.do[0];
+    const task = typeof watch === "string" && first && Object.hasOwn(first, watch) ? first[watch] : undefined;
+    const read = task as { call?: string; with?: { connector?: unknown; operation?: unknown } } | undefined;
+    const fixed = (value: unknown) => typeof value === "string" && value.length > 0 && !isExpression(value);
+    if (
+      !(schedule?.every || schedule?.after || schedule?.cron) ||
+      !task ||
+      task.if !== undefined ||
+      !read?.call ||
+      parseFunction(read.call)?.id !== connectorCalls.read.id ||
+      !fixed(read.with?.connector) ||
+      !fixed(read.with?.operation)
+    )
+      error(
+        "connector_watch",
+        "A change event needs a schedule and its selected connector read as the first, unconditional step.",
+        "Restore the first read or select a new change event.",
+        "/document/metadata/connectorWatch",
+      );
+  }
   if (byAgent) findings.push(...agentStarterFindings(definition, options.events(), blocked));
   if (schedule && !byAgent) {
     const type = (schedule.on as { one?: { with?: { type?: unknown } } } | undefined)?.one?.with?.type;

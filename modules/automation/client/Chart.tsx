@@ -233,6 +233,7 @@ function findingsByCard(nodes: FlowNode[], findings: FlowFinding[]) {
       finding.pointer === "/schedule" ||
       finding.pointer?.startsWith("/schedule/") ||
       finding.pointer?.startsWith("/document/metadata/schedule") ||
+      finding.pointer === "/document/metadata/connectorWatch" ||
       finding.pointer?.startsWith("/document/metadata/agentStarter") ||
       finding.pointer?.startsWith(`/document/metadata/${INCOMING_WEBHOOK_STARTER_KEY}`) ||
       finding.pointer === "/input" ||
@@ -956,6 +957,7 @@ export function Chart(props: ChartProps) {
     | { cron?: string; on?: { one?: { with?: Record<string, unknown> } } }
     | undefined;
   const timed = isTimed(props.definition);
+  const watch = props.definition.document.metadata?.connectorWatch;
   const type = schedule?.on?.one?.with?.type as string | undefined;
   const starter = type ? props.starters.find((entry) => entry.type === type) : undefined;
   const starterProblems = findings.get(STARTER) ?? [];
@@ -1018,7 +1020,9 @@ export function Chart(props: ChartProps) {
                     : webhook
                       ? t("flows.starter.incomingWebhook")
                       : timed
-                        ? t("flows.starter.schedule")
+                        ? typeof watch === "string"
+                          ? t("flows.connectors.watch", { operation: watch })
+                          : t("flows.starter.schedule")
                         : type
                           ? eventName(type, t, starter?.description)
                           : t("flows.starter.manual")}

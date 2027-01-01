@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · Otvorenie problému",
   "flows.webhook.githubPull": "GitHub · Otvorenie žiadosti o zlúčenie",
   "flows.webhook.githubPush": "GitHub · Odoslanie zmien",
+  "flows.connectors.watch": "Keď sa zmení výsledok operácie {operation}",
+  "flows.connectors.watchHint":
+    "Nastavte vstupy prvého kroku a interval kontroly. Prvé úspešné čítanie určí východiskovú hodnotu. Ďalšie kroky sa vykonajú len pri zmene výsledku.",
   "flows.webhook.githubSetup":
     "Šablóna prichádzajúceho webhooku. Vytvorte koncový bod a vyberte príslušnú udalosť v repozitári GitHub. Zadajte adresu HTTPS a tajný kľúč na podpisovanie a vyberte formát JSON.",
   "flows.admin.settingsTitle": "Nastavenia tokov",

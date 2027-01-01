@@ -10,7 +10,7 @@ import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
 import { useState } from "react";
 import { api, useLoaded } from "./api";
 import { CapabilityPicker, useShortcuts } from "./CapabilityPicker";
-import { describeFlow, taskFor, types } from "./discovery";
+import { describeFlow, startWithWatch, taskFor, types } from "./discovery";
 import type { Entry } from "./discovery";
 import { startWithGithub } from "./github-starters";
 import { emptyFlow, open } from "./Home";
@@ -39,9 +39,9 @@ function usageIndex(items: (Reference & { definition?: FlowDocument })[], t: Ret
     add(index.events, events, item);
     add(index.controls, controls, item);
   }
-  function lookup({ choice, id }: Entry) {
+  function lookup({ choice, id, type }: Entry) {
+    if (type === "event") return index.events.get(id);
     if (choice.kind === "call") return index.calls.get(id);
-    if (choice.kind === "event" || choice.kind === "webhook") return index.events.get(id);
     return index.controls.get(id);
   }
   return { lookup };
@@ -142,6 +142,7 @@ function Details({
       let definition = emptyFlow(label);
       if (choice.kind === "event") definition.schedule = { on: { one: { with: { type: id } } } };
       else if (choice.kind === "webhook") definition = startWithGithub(definition, choice.preset);
+      else if (choice.kind === "call" && choice.watch) definition = startWithWatch(definition, choice, t);
       else {
         const { name, task } = taskFor(definition, choice, t);
         definition = insertTask(definition, "/do", 0, name, task).document;

@@ -5,6 +5,9 @@ export default {
   "flows.webhook.githubIssue": "GitHub · Открытие задачи",
   "flows.webhook.githubPull": "GitHub · Открытие запроса на слияние",
   "flows.webhook.githubPush": "GitHub · Отправка изменений",
+  "flows.connectors.watch": "При изменении результата {operation}",
+  "flows.connectors.watchHint":
+    "Задайте параметры первого шага и интервал проверки. Первое успешное считывание задаёт исходное значение. Следующие шаги выполняются только при изменении результата.",
   "flows.webhook.githubSetup":
     "Шаблон входящего вебхука. Создайте конечную точку и выберите соответствующее событие в репозитории GitHub. Укажите HTTPS-адрес и секрет для подписи, выберите формат JSON.",
   "flows.admin.settingsTitle": "Настройки процессов",
