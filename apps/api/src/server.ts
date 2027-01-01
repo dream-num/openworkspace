@@ -270,7 +270,7 @@ import {
   socketCounter,
   workspaceMetrics,
 } from "./metrics.ts";
-import { installed, serviceLabels } from "./modules.ts";
+import { installed, omittedFeatures, serviceLabels } from "./modules.ts";
 import { createMonitoring } from "./monitoring.ts";
 import { certificateCapabilities } from "./public-https.ts";
 import { keepToRoles } from "./roles.ts";
@@ -1575,6 +1575,9 @@ export async function compose(
   });
   identity = heldIdentity(host.find(IDENTITY)!, hold);
   started = host;
+  const runningServices = new Set(host.started.map(({ module }) => module.manifest.id));
+  const knownServices = new Set([...available.map(({ manifest }) => manifest.id), ...omittedFeatures]);
+  const servicesNotLoaded = [...knownServices].filter((id) => !runningServices.has(id));
   featureSuitesModelsConfigured = async (workspace: string) => {
     const off = await modulesOff(workspace);
     if (off.has("models")) return false;
@@ -1714,12 +1717,7 @@ export async function compose(
           version: manifest.version,
           revision,
           ...serviceLabels[manifest.id],
-          state:
-            manifest.state === "planned"
-              ? "planned"
-              : host.started.some(({ module }) => module.manifest.id === manifest.id)
-                ? "running"
-                : "not_loaded",
+          state: manifest.state === "planned" ? "planned" : runningServices.has(manifest.id) ? "running" : "not_loaded",
           requires: (manifest.requires ?? []).map((entry) => entry.key),
           provides: (manifest.provides ?? []).map((entry) => entry.key),
           events: (manifest.events ?? []).map((event) => event.type),
@@ -1995,6 +1993,7 @@ export async function compose(
       return reply.header("Cache-Control", "no-store").send({
         ...session,
         ...(off.length ? { servicesOff: off } : {}),
+        ...(workspace && servicesNotLoaded.length ? { servicesNotLoaded } : {}),
         ...(enabledSuites ? { enabledSuites } : {}),
         ...(avatarStyle ? { defaultAvatarStyle: avatarStyle } : {}),
         ...(visible.length ? { extensions: visible } : {}),
@@ -2108,6 +2107,14 @@ export async function compose(
         localBinding: machine.liveBinding,
       })
     : undefined;
+  // A lost settings notice on the cluster bus invalidates all workspaces. No settings cross the socket.
+  if (live) {
+    notices.on(noticeTopics.settings, (key) => {
+      if (key === undefined) return live.hub.servicesChanged();
+      const changed = readSettingNotice(key);
+      if (changed.key === "workspace.servicesOff") live.hub.servicesChanged(changed.organization);
+    });
+  }
   // The worker, beside the API unless the deployment runs it apart.
   // Held, the worker waits for the release: what it would deliver, send or run waits in the queues.
   let worker: Worker | undefined;

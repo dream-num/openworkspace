@@ -80,6 +80,22 @@ async function client(context: TestContext, url: string, headers: Headers) {
 
 const named = (event: EventEnvelope) => `${event.type} ${event.subject}`;
 
+test("EXT-11: service switches reach members only in the affected workspace, without a subscription", async (t) => {
+  const { url, capability, person, organization } = await listening(t);
+  await organization("other", "Other organization");
+  const admin = await person("ada", "admin");
+  const member = await client(t, url, await person("bob", "member"));
+  const other = await client(t, url, await person("cy", "member", "other"));
+  for (const on of [false, true]) {
+    assert.equal((await capability("workspace.module.turn", { module: "todos", on }, admin)).status, 200);
+    await member.until((frames) => frames.length > 0);
+    assert.deepEqual(member.received.splice(0), [{ type: "services" }]);
+  }
+  other.say({ type: "ping", sequence: 1 });
+  await other.until((frames) => frames.some((frame) => frame.type === "pong"));
+  assert.deepEqual(other.received, [{ type: "pong", sequence: 1 }]);
+});
+
 test("RT1: a focused Chat device receives authorized text without changing the event or another device", async (t) => {
   const { url, capability, person } = await listening(t, { WORKSPACE_TESTING: "1" });
   const ada = await person("ada", "owner");
