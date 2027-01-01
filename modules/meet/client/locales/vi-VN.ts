@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Trò chuyện và tệp",
+  "meet.recording.review": "Xem lại cuộc họp",
+  "meet.minutes.overview": "Tóm tắt",
+  "meet.minutes.decisions": "Quyết định",
+  "meet.minutes.actions": "Việc cần làm",
+  "meet.minutes.discussion": "Thảo luận ({count})",
+  "meet.transcript.context": "Xem trong bản chép lời",
+  "meet.transcript.resume": "Quay lại lời nói hiện tại",
   "meet.phone.target": "Số máy lẻ đích",
   "meet.phone.inactiveExtension": "{number} · Chưa kích hoạt",
   "meet.phone.inactiveReason": "Quản trị viên cần cho phép thành viên này đăng nhập trước khi bạn có thể gọi.",

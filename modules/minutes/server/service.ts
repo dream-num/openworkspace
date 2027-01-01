@@ -18,7 +18,7 @@ import type { QuotedName } from "./action-todos.ts";
 import { meetingDay, suggestedDeadline } from "./deadline.ts";
 import { continuedSection, livePrefix } from "./live-sections.ts";
 import { summaryMarkdown } from "./markdown.ts";
-import { combineOverviews, overviewFromPoints } from "./overview.ts";
+import { combineOverviews, overviewFromPoints, overviewInputs } from "./overview.ts";
 import type { MeetingSummaryRecord, MeetingSummaryRepository } from "./repository.ts";
 
 export const use = "minutes.summary",
@@ -413,7 +413,7 @@ export function meetingMinutes(
       const priority = transcript.liveSource && !eligible ? "interactive" : "batch";
       const sources = sourcesFor(input, transcript.revision);
       const collected: Draft = { items: [] };
-      const sections: NonNullable<MeetingSummary["overview"]>[] = [];
+      const sections: ProposedItem[][] = [];
       // Adjacent copies of the same passage share one model input. Expand citations
       // from the trusted mapping before validating them against the original transcript.
       const passages: (typeof input)[number][] = [];
@@ -497,16 +497,16 @@ export function meetingMinutes(
           throw new WorkspaceError("invalid_input", "The model did not return evidence-backed meeting notes.");
         const ids = new Set(batch.map((segment) => segment.segmentId));
         const proposals = answer.output as { items: ProposedItem[] };
+        const section: ProposedItem[] = [];
         for (const item of proposals.items) {
           if (item.segments.some((id) => !ids.has(id)))
             throw new WorkspaceError("invalid_input", "The model cited a passage outside the source transcript.");
           const segments = [...new Set(item.segments.flatMap((id) => repeated.get(id)!))];
-          if (item.kind === "overview") {
-            sections.push({ text: item.text.trim(), evidence: sources.evidenceFor(item.text, segments) });
-          } else {
-            collected.items.push({ ...item, kind: item.kind, segments });
-          }
+          const proposal = { ...item, segments };
+          section.push(proposal);
+          if (item.kind !== "overview") collected.items.push({ ...proposal, kind: item.kind });
         }
+        sections.push(section);
       }
       // Collapse only identical model repeats. Distinct supporting passages, owner
       // quotes or deadlines must survive even when the model reuses a title.
@@ -537,8 +537,12 @@ export function meetingMinutes(
         carried = continuation.points.length;
         items = continuation.points.concat(items);
       }
-      if (!continuation && sections.length) {
-        overview = await combineOverviews(sections, async (entries) => {
+      if (!continuation) {
+        const inputs = overviewInputs(sections).map(({ text, segments }) => ({
+          text: text.trim(),
+          evidence: sources.evidenceFor(text, segments),
+        }));
+        overview = await combineOverviews(inputs, async (entries) => {
           const answer = await models.generate(
             {
               use,

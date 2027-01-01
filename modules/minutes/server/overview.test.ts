@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SummaryItem } from "@open-workspace/core/call-artifacts";
-import { combineOverviews, overviewFromPoints } from "./overview.ts";
+import { combineOverviews, overviewFromPoints, overviewInputs } from "./overview.ts";
 
 function point(text: string, startMs: number, kind: SummaryItem["kind"] = "decision"): SummaryItem {
   return {
@@ -25,6 +25,22 @@ test("a long recap resolves the final agreement to original passages, even acros
     combineOverviews(parts, async () => ({ text: "No source", sources: ["not-in-this-section"] })),
     /unknown meeting section/,
   );
+});
+
+test("a correction in a later section without an overview still reaches the final summary", async () => {
+  const early = point("The budget is 300,000.", 0);
+  const intro = { ...early, kind: "overview" };
+  const correction = point("Correction accepted. The final budget is 500,000.", 4000);
+  const sources = overviewInputs([[intro, early], [], [correction]]);
+  const recap = await combineOverviews(sources, async (entries) => {
+    assert.deepEqual(
+      entries.map((entry) => entry.text),
+      [intro.text, correction.text],
+    );
+    return { text: correction.text, sources: [entries[1].id] };
+  });
+  assert.deepEqual(recap, { text: correction.text, evidence: correction.evidence });
+  assert.deepEqual(overviewInputs([[early], [correction]]), []);
 });
 
 test("older or edited minutes use distinct conclusions and tasks without requesting a model", async () => {

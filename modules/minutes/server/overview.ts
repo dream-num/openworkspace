@@ -18,6 +18,15 @@ export function overviewFromPoints(items: SummaryItem[]): Overview | undefined {
   return { text, evidence: [...new Map(evidence.map((cite) => [cite.segmentId, cite])).values()] };
 }
 
+/** Mixed model versions can omit an introduction for just the section that corrected an earlier decision. */
+export function overviewInputs<T extends { kind: string }>(sections: T[][]): T[] {
+  if (!sections.some((section) => section.some((item) => item.kind === "overview"))) return [];
+  return sections.flatMap((section) => {
+    const introductions = section.filter((item) => item.kind === "overview");
+    return introductions.length ? introductions : section;
+  });
+}
+
 /** Reduce bounded batches of introductions. Only the original, verified passages can supply timestamps. */
 export async function combineOverviews(
   parts: Overview[],

@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "聊天與檔案",
+  "meet.recording.review": "會議回顧",
+  "meet.minutes.overview": "會議總結",
+  "meet.minutes.decisions": "主要決定",
+  "meet.minutes.actions": "待辦事項",
+  "meet.minutes.discussion": "討論過程（{count}）",
+  "meet.transcript.context": "查看上下文",
+  "meet.transcript.resume": "返回目前發言",
   "meet.phone.target": "目標分機",
   "meet.phone.inactiveExtension": "{number} · 未開通",
   "meet.phone.inactiveReason": "管理員為此成員開通登入後即可撥打分機。",

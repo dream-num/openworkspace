@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Чат и файлы",
+  "meet.recording.review": "Обзор встречи",
+  "meet.minutes.overview": "Краткое содержание",
+  "meet.minutes.decisions": "Решения",
+  "meet.minutes.actions": "Задачи",
+  "meet.minutes.discussion": "Обсуждение ({count})",
+  "meet.transcript.context": "Показать в расшифровке",
+  "meet.transcript.resume": "К текущей реплике",
   "meet.phone.target": "Добавочный номер получателя",
   "meet.phone.inactiveExtension": "{number} · Неактивен",
   "meet.phone.inactiveReason": "Чтобы позвонить этому участнику, дождитесь, пока администратор разрешит ему вход.",

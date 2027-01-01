@@ -119,8 +119,13 @@ test(
       const open = page.getByRole("link", { name: "Open recording, transcript and minutes" });
       await expect(open).toHaveAttribute("href", "#/file/" + recording);
       await open.click();
-      await expect(page.getByRole("heading", { name: "Transcript", exact: true })).toBeVisible();
-      await expect(page.getByRole("heading", { name: "Meeting minutes", exact: true })).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Meeting minutes", exact: true })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      await expect(page.getByRole("region", { name: "Meeting minutes", exact: true })).toBeVisible();
+      await page.getByRole("tab", { name: "Transcript", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Transcript", exact: true })).toBeVisible();
       await page.goBack();
       await expect(original).toBeVisible();
 

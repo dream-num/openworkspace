@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "채팅 및 파일",
+  "meet.recording.review": "회의 다시 보기",
+  "meet.minutes.overview": "회의 요약",
+  "meet.minutes.decisions": "결정 사항",
+  "meet.minutes.actions": "실행 항목",
+  "meet.minutes.discussion": "논의 과정 ({count})",
+  "meet.transcript.context": "스크립트에서 보기",
+  "meet.transcript.resume": "현재 발언으로 돌아가기",
   "meet.phone.target": "연결할 내선 번호",
   "meet.phone.inactiveExtension": "{number} · 비활성",
   "meet.phone.inactiveReason": "관리자가 이 구성원의 로그인을 활성화해야 전화를 걸 수 있습니다.",

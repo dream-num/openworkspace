@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Chat dan file",
+  "meet.recording.review": "Tinjauan rapat",
+  "meet.minutes.overview": "Ringkasan",
+  "meet.minutes.decisions": "Keputusan",
+  "meet.minutes.actions": "Tindak lanjut",
+  "meet.minutes.discussion": "Diskusi ({count})",
+  "meet.transcript.context": "Lihat di transkrip",
+  "meet.transcript.resume": "Kembali ke pembicara saat ini",
   "meet.phone.target": "Ekstensi tujuan",
   "meet.phone.inactiveExtension": "{number} · Tidak aktif",
   "meet.phone.inactiveReason":
