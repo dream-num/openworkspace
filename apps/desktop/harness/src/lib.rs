@@ -126,6 +126,7 @@ pub struct Task {
     pub images: Vec<(String, String)>,
     /// Only usable after the program confirms it resumed this exact thread.
     pub repeated_images: bool,
+    pub repeated_surroundings: bool,
     pub choice: Choice,
     /// Whether it runs as in the person's own terminal. The three below are for one that is held to less.
     pub terminal: bool,

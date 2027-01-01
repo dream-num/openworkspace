@@ -38,6 +38,21 @@ fn image_set(work: &Work) -> Option<u64> {
     Some(hash.finish())
 }
 
+// Keep the window tied to the same conversation and reader. The request,
+// quotes, excerpts and any private question always travel with the new turn.
+fn surroundings(material: &str) -> Option<u64> {
+    let data: serde_json::Value = serde_json::from_str(material).ok()?;
+    let messages = data.get("around")?.as_array()?;
+    if messages.is_empty() {
+        return None;
+    }
+    let mut hash = DefaultHasher::new();
+    data.get("place")?.hash(&mut hash);
+    data.get("more")?.hash(&mut hash);
+    messages.hash(&mut hash);
+    Some(hash.finish())
+}
+
 impl Shared {
     /// The program of a line, once it was looked at, and as the file it is now.
     fn program(self: &Arc<Self>, line: &Arc<Line>) -> Option<Program> {
@@ -127,7 +142,9 @@ impl Shared {
             .zip(work.run.as_ref())
             .filter(|_| work.purpose == "conversation");
         let images = image_set(work);
+        let surroundings = work.material.as_deref().and_then(surroundings);
         let mut repeated_images = false;
+        let mut repeated_surroundings = false;
         let mut thread = place.and_then(|(session, _)| {
             let known = kept
                 .threads
@@ -137,6 +154,7 @@ impl Shared {
                 && (terminal || known.changes == changes && known.outside == outside);
             let goes_on = work.previous.as_ref() == Some(&known.run) && same;
             repeated_images = images.is_some() && images == known.images;
+            repeated_surroundings = surroundings.is_some() && surroundings == known.surroundings;
             goes_on.then(|| known.thread.clone())
         });
         loop {
@@ -154,6 +172,7 @@ impl Shared {
                     .map(|turn| (turn.prompt.clone(), turn.answer.clone()))
                     .collect(),
                 repeated_images: repeated_images && thread.is_some(),
+                repeated_surroundings: repeated_surroundings && thread.is_some(),
                 images: work
                     .images
                     .iter()
@@ -213,6 +232,7 @@ impl Shared {
                         run: run.clone(),
                         thread: thread.unwrap_or_default(),
                         images,
+                        surroundings,
                         changes,
                         outside,
                         terminal,
@@ -649,6 +669,22 @@ impl Outbox {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_surrounding_window_tracks_its_source_and_edits() {
+        let mut data =
+            serde_json::json!({"place":"room", "more":{"thread":"a"}, "around":[{"text":"first"}]});
+        let previous = surroundings(&data.to_string());
+        assert!(previous.is_some());
+        data["followUp"] = serde_json::json!({"question":"When?"});
+        assert_eq!(previous, surroundings(&data.to_string()));
+        data["more"]["thread"] = "b".into();
+        assert_ne!(previous, surroundings(&data.to_string()));
+        data["more"]["thread"] = "a".into();
+        data["around"][0]["text"] = "edited".into();
+        assert_ne!(previous, surroundings(&data.to_string()));
+        assert_eq!(surroundings("{}"), None);
+    }
 
     fn text(message: &str, delta: &str) -> Said {
         Said::Text {

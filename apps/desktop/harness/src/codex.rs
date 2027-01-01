@@ -656,8 +656,8 @@ impl Codex {
     }
 
     fn turn(&mut self, new: bool, out: &mut Out) {
-        if !new && self.task.thread.as_ref() == Some(&self.thread) && self.task.repeated_images {
-            reuse_images(&mut self.task);
+        if !new && self.task.thread.as_ref() == Some(&self.thread) {
+            reuse_material(&mut self.task);
         }
         let history: &[_] = if new { &self.task.history } else { &[] };
         let mut input = vec![json!({ "type": "text", "text": framed(None, history, &self.task) })];
@@ -1078,9 +1078,11 @@ impl Codex {
     }
 }
 
-/// A question that is about no command.
-// Keep the file-to-image mapping, but don't claim there are new image inputs.
-fn reuse_images(task: &mut crate::Task) {
+// The adapter can fall back to starting a new thread. Only compact after a confirmed resume.
+fn reuse_material(task: &mut crate::Task) {
+    if !task.repeated_images && !task.repeated_surroundings {
+        return;
+    }
     let Some(mut data) = task
         .material
         .as_deref()
@@ -1091,20 +1093,24 @@ fn reuse_images(task: &mut crate::Task) {
     let Some(object) = data.as_object_mut() else {
         return;
     };
-    if object
-        .get("inlineImages")
-        .and_then(Value::as_array)
-        .map(Vec::len)
-        != Some(task.images.len())
-    {
-        return;
+    if task.repeated_surroundings && object.remove("around").is_some() {
+        object.insert("reusePreviousAround".into(), Value::Bool(true));
     }
-    let images = object.remove("inlineImages").unwrap();
-    object.insert("previousTurnImages".into(), images);
+    if task.repeated_images
+        && object
+            .get("inlineImages")
+            .and_then(Value::as_array)
+            .map(Vec::len)
+            == Some(task.images.len())
+        && let Some(images) = object.remove("inlineImages")
+    {
+        object.insert("previousTurnImages".into(), images);
+        task.images.clear();
+    }
     task.material = Some(data.to_string());
-    task.images.clear();
 }
 
+/// A question that is about no command.
 fn asked(id: &str, act: Act, title: &str, detail: Option<String>) -> Event {
     Event::Ask {
         id: id.into(),
@@ -1320,18 +1326,37 @@ mod tests {
     fn a_resumed_turn_keeps_the_image_mapping_without_new_inputs() {
         let files = json!([{ "file": "a", "inputImage": 1 }]);
         let mut task = crate::Task {
+            repeated_images: true,
             images: vec![("image/png".into(), "picture".into())],
             ..Default::default()
         };
-        reuse_images(&mut task);
+        reuse_material(&mut task);
         assert_eq!(task.images.len(), 1);
         task.material = Some(json!({ "inlineImages": files, "place": "chat" }).to_string());
-        reuse_images(&mut task);
+        reuse_material(&mut task);
         assert!(task.images.is_empty());
         let data: Value = serde_json::from_str(task.material.as_deref().unwrap()).unwrap();
         assert_eq!(
             data,
             json!({ "previousTurnImages": files, "place": "chat" })
+        );
+    }
+
+    #[test]
+    fn only_unchanged_surroundings_can_be_omitted() {
+        let material = json!({"around": [{"text":"old"}], "followUp": {"question":"Which?"}, "excerpts": ["current"]});
+        let mut task = crate::Task {
+            material: Some(material.to_string()),
+            ..Default::default()
+        };
+        reuse_material(&mut task);
+        assert_eq!(task.material, Some(material.to_string()));
+        task.repeated_surroundings = true;
+        reuse_material(&mut task);
+        let data: Value = serde_json::from_str(task.material.as_deref().unwrap()).unwrap();
+        assert_eq!(
+            data,
+            json!({"reusePreviousAround":true, "followUp":material["followUp"], "excerpts":material["excerpts"]})
         );
     }
 
