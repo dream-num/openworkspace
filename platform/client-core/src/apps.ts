@@ -472,6 +472,8 @@ export interface AppManifest {
   independentOfFiles?: boolean;
   Schedule?: ComponentType<ScheduleSurfaceProps>;
   AvailabilityCard?: ComponentType<AvailabilityCardProps>;
+  /** Meet supplies the same attendee action in the room and on an attached Calendar meeting. */
+  MeetingMinutes?: ComponentType<{ meeting: string; start?: string; end?: string }>;
   meetingScheduler?: { requires: readonly string[]; Dialog: ComponentType<MeetingSchedulerProps> };
   /** Lazy content views offered without the app's own product bar or navigation. */
   embeddedPages?: Readonly<Record<string, ComponentType<EmbeddedPageProps>>>;

@@ -10,6 +10,8 @@ export default {
   "meet.minutesPost.questions": "Pertanyaan terbuka:",
   "meet.minutesPost.ready": "Notulen rapat sudah tersedia di bawah ini.",
   "meet.minutesPost.recap": "Ringkasan {name}: {title}",
+  "meet.minutesAccess.transcript": "Notula dan transkrip · {title}",
+  "meet.minutesAccess.replay": "Notulen, transkrip, dan rekaman · {title}",
   "meet.minutesPost.title": "Notulen rapat “{title}”",
   "meet.minutesPost.untitled": "Ringkasan rapat {name}",
   "meet.narration.empty":

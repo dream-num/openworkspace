@@ -1163,6 +1163,8 @@ export default {
     "Converteix la traducció en una interpretació d’àudio que només tu pots sentir.",
   "flows.actionDescription.meet.translation.set": "Defineix la llengua de destinació dels teus subtítols en directe.",
   "flows.actionDescription.meet.upload.prepare": "Prepara una carpeta per als fitxers que pugis a la reunió.",
+  "flows.actionDescription.minutes.brief.get":
+    "Llegeix només el text de l’acta compartida, sense la transcripció ni l’enregistrament.",
   "flows.actionDescription.minutes.recording.request":
     "Demana notes privades amb citacions textuals a partir de la gravació.",
   "flows.actionDescription.minutes.summary.edit": "Modifica un punt de l’acta privada de la reunió.",

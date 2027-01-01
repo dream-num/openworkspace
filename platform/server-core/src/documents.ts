@@ -62,10 +62,13 @@ export interface Documents {
    * has opened since it was made.
    */
   read(caller: Caller, id: string): Promise<{ snapshot: unknown; revision: number }>;
-  /** Adds the catalog file and its optional module-owned initial content in one transaction. */
+  /**
+   * Adds the file and its initial content in one transaction. For a deterministic ID, ifAbsent refuses
+   * an existing file with conflict inside the write transaction, including a file moved to Trash.
+   */
   create(
     caller: Caller,
-    file: { id: string; kind: string; name: string; parentId: string | null },
+    file: { id: string; kind: string; name: string; parentId: string | null; ifAbsent?: boolean },
     content?: SavedContent,
     initialize?: (entry: WorkspaceFile) => Promise<void>,
     derived?: { source: string; previous(): Promise<string | undefined> },

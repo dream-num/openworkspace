@@ -63,7 +63,7 @@ export function TranscriptPassages({
   const selected = media?.dataset.object;
   const speakers = useMemo(() => microphoneNumbers(transcript.segments), [transcript.segments]);
   useEffect(() => {
-    if (!highlightedSegmentId) return;
+    if (!highlightedSegmentId || page) return;
     const panel = list.current;
     const row = panel?.querySelector<HTMLElement>("[data-anchor-highlight='true']");
     if (!panel || !row) return;
@@ -71,7 +71,7 @@ export function TranscriptPassages({
       item = row.getBoundingClientRect();
     if (item.top < box.top || item.bottom > box.bottom) panel.scrollTop += item.top - box.top - 4;
     if (typeof row.scrollIntoView === "function") row.scrollIntoView({ block: "nearest" });
-  }, [highlightedSegmentId, transcript.id, transcript.revision]);
+  }, [highlightedSegmentId, transcript.id, transcript.revision, page, context]);
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- Refresh the highlighted passages when attaching a different playback element or clock.
     setCurrent(undefined);
@@ -199,23 +199,25 @@ export function TranscriptPassages({
       )}
       {rows.length > 0 && (
         <>
-          <div className="mr-follow">
-            <label>
-              <Checkbox
-                checked={follow && !page}
-                disabled={!!page}
-                onChange={(event) => setFollow(event.target.checked)}
-              />
-              {t("meet.transcript.follow")}
-            </label>
-            <span aria-live="polite">
-              {current?.length === 0
-                ? t("meet.transcript.noPassage")
-                : current && current.length > 1
-                  ? t("meet.transcript.simultaneous", { count: current.length })
-                  : ""}
-            </span>
-          </div>
+          {!transcript.liveSource && (
+            <div className="mr-follow">
+              <label>
+                <Checkbox
+                  checked={follow && !page}
+                  disabled={!!page}
+                  onChange={(event) => setFollow(event.target.checked)}
+                />
+                {t("meet.transcript.follow")}
+              </label>
+              <span aria-live="polite">
+                {current?.length === 0
+                  ? t("meet.transcript.noPassage")
+                  : current && current.length > 1
+                    ? t("meet.transcript.simultaneous", { count: current.length })
+                    : ""}
+              </span>
+            </div>
+          )}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Navigation keys suspend automatic transcript scrolling while a passage control has focus. */}
           <ol
             ref={list}
@@ -244,7 +246,7 @@ export function TranscriptPassages({
                   aria-current={active && current?.length === 1 ? "time" : undefined}
                 >
                   <div className="mr-passage-head">
-                    <RecordingTime segment={segment} target={target} play={play} />
+                    <RecordingTime segment={segment} target={target} play={play} live={!!transcript.liveSource} />
                     <RecordingSpeaker segment={segment} tracks={tracks} speakers={speakers} />
                     {active && <strong>{t("meet.transcript.current")}</strong>}
                   </div>

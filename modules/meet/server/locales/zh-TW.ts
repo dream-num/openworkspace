@@ -10,6 +10,8 @@ export default {
   "meet.minutesPost.questions": "待解決的問題：",
   "meet.minutesPost.ready": "會議記錄已整理完畢，請見下方。",
   "meet.minutesPost.recap": "{name} 摘要：{title}",
+  "meet.minutesAccess.transcript": "會議記錄和逐字稿 · {title}",
+  "meet.minutesAccess.replay": "會議記錄、逐字稿和錄影 · {title}",
   "meet.minutesPost.title": "「{title}」的會議記錄",
   "meet.minutesPost.untitled": "{name} 的會議摘要",
   "meet.narration.empty":

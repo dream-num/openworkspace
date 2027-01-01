@@ -326,7 +326,9 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
         }),
       },
     ]);
-    await call(ada, server.origin, "minutes.summary.generate", { transcript: transcriptId });
+    const { summary } = await call<{ summary: string }>(ada, server.origin, "minutes.summary.generate", {
+      transcript: transcriptId,
+    });
 
     // 7. Ada sees the "Show me first" pending review card in Meet UI and clicks "Approve and post minutes"!
     await ada.reload();
@@ -394,6 +396,29 @@ test("MA9: minutes post-back review & Drive card, absent recap access control, a
     await expect(
       bob.locator(".cal-board").getByRole("button", { name: "Publish rollout checklist", exact: true }),
     ).toBeVisible();
+
+    // Without a recording, the time on a decision opens the cited words in the transcript.
+    await ada.goto(server.origin + "/#/meet/minutes/" + encodeURIComponent(summary));
+    await expect(ada.getByRole("heading", { name: "Launch Sync" })).toBeVisible();
+    const shareMeeting = ada.getByRole("button", { name: "Share", exact: true });
+    await shareMeeting.click();
+    await expect(ada.getByRole("combobox", { name: "Viewing access" }).locator("option:checked")).toHaveText(
+      "Minutes and transcript",
+    );
+    await ada.keyboard.press("Escape");
+    await expect(ada.locator("audio,video")).toHaveCount(0);
+    await ada.getByRole("button", { name: "0:01", exact: true }).last().click();
+    await expect(ada.getByRole("tab", { name: "Transcript", exact: true })).toHaveAttribute("aria-selected", "true");
+    const cited = ada.locator('[data-anchor-highlight="true"]');
+    await expect(cited).toContainText("Ship Q4 release on Friday.");
+    await expect(shareMeeting).toBeVisible();
+
+    await cited.getByRole("button", { name: "Correct passage" }).click();
+    const draft = ada.getByRole("textbox", { name: "Passage text" });
+    await draft.fill("Ship the Q4 release on Friday.");
+    await ada.getByRole("tab", { name: "Meeting minutes", exact: true }).click();
+    await ada.getByRole("tab", { name: "Transcript", exact: true }).click();
+    await expect(draft).toHaveValue("Ship the Q4 release on Friday.");
   } finally {
     await adaCtx.close();
     await bobCtx.close();

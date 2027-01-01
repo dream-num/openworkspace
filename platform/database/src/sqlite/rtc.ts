@@ -192,7 +192,7 @@ export function sqliteRtc(database: SqliteDatabase): RtcRepository {
     sql(`SELECT i.user_id AS user,p.name,i.started_at AS started,i.ended_at AS ended,p.kind AS kind
     FROM rtc_attendance_intervals i JOIN rtc_participants p ON p.workspace_id=i.workspace_id AND p.call_id=i.call_id AND p.user_id=i.user_id
     WHERE i.workspace_id=? AND i.call_id=? AND i.ended_at IS NOT NULL ORDER BY i.user_id,i.started_at,i.ended_at`);
-  return repositoryOf<RtcRepository>(database, {
+  const statements: Parameters<typeof repositoryOf<RtcRepository>>[1] = {
     phoneSettings: () =>
       sql("SELECT workspace_id, settings FROM rtc_phone_settings").all() as {
         workspace_id: string;
@@ -359,7 +359,8 @@ export function sqliteRtc(database: SqliteDatabase): RtcRepository {
     openVoiceSessions: (limit) => (openVoiceSessions.all(limit) as VoiceSessionRow[]).map(voiceSessionRow),
     readRules: (read) => withTransactionReads(database, read),
     ...hearing,
-  });
+  };
+  return repositoryOf<RtcRepository>(database, statements, { readJoins: ["call"] });
 }
 
 /** A call's hearing (MA2): captions' readers, the agents that hear, and final captions while the call runs. */

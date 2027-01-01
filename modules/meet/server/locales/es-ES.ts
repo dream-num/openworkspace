@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Preguntas pendientes:",
   "meet.minutesPost.ready": "El acta de la reunión está disponible a continuación.",
   "meet.minutesPost.recap": "Resumen de {name}: {title}",
+  "meet.minutesAccess.transcript": "Acta y transcripción · {title}",
+  "meet.minutesAccess.replay": "Acta, transcripción y grabación · {title}",
   "meet.minutesPost.title": "Acta de la reunión «{title}»",
   "meet.minutesPost.untitled": "Resumen de la reunión de {name}",
   "meet.narration.empty":

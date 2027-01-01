@@ -105,7 +105,8 @@ export function postgresFiles(database: PostgresDatabase): FilesRepository {
   const minutes = catalog(
     database,
     canSearchUnicode,
-    [...reads, "identity", "minutes", "recording", "transcription"],
+    // Automatic filing rechecks the originating call and the meeting’s current note-taking setting.
+    [...reads, "identity", "meet", "minutes", "recording", "rtc", "transcription"],
     true,
   );
   return { ...files, checklistTransaction: checklist.atomically, minutesDocumentTransaction: minutes.atomically };

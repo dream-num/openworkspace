@@ -1007,6 +1007,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "transcription_transcript_edit",
       "transcription_transcript_search",
       "transcription_transcript_file",
+      "minutes_brief_get",
       "minutes_summary_get",
       "minutes_summary_find",
       "minutes_summary_edit",

@@ -1036,6 +1036,8 @@ export default {
   "flows.actionDescription.meet.translation.interpret": "Tổng hợp bản dịch thành lời phiên dịch mà chỉ bạn nghe được.",
   "flows.actionDescription.meet.translation.set": "Đặt ngôn ngữ đích cho phụ đề trực tiếp của bạn.",
   "flows.actionDescription.meet.upload.prepare": "Chuẩn bị thư mục chứa các tệp bạn tải lên trong cuộc họp.",
+  "flows.actionDescription.minutes.brief.get":
+    "Chỉ đọc nội dung biên bản được chia sẻ, không gồm bản chép lời và bản ghi.",
   "flows.actionDescription.minutes.recording.request": "Yêu cầu ghi chú riêng tư có trích dẫn nguyên văn từ bản ghi.",
   "flows.actionDescription.minutes.summary.edit": "Chỉnh sửa một ý chính trong biên bản cuộc họp riêng tư.",
   "flows.actionDescription.minutes.summary.export": "Xuất biên bản cuộc họp bạn hiện được phép xem dưới dạng Markdown.",

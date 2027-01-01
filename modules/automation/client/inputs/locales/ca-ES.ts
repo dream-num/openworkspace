@@ -8045,6 +8045,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID d’usuari, grup o conversa. L’accés a la conversa depèn dels membres.",
   "flows.actionInput.todos.list.update.list.hint": "ID de la llista a les llistes de tasques.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Conserva el document existent",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Si la transcripció ja té un document, obre’l i conserva totes les modificacions manuals.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Dona accés de lectura als membres actius de l’organització convidats a la reunió.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

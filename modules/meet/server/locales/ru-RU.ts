@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Открытые вопросы:",
   "meet.minutesPost.ready": "Протокол встречи готов и приведён ниже.",
   "meet.minutesPost.recap": "Итоги от {name}: {title}",
+  "meet.minutesAccess.transcript": "Протокол и расшифровка · {title}",
+  "meet.minutesAccess.replay": "Протокол, расшифровка и запись · {title}",
   "meet.minutesPost.title": "Протокол встречи «{title}»",
   "meet.minutesPost.untitled": "Итоги встречи от {name}",
   "meet.narration.empty":

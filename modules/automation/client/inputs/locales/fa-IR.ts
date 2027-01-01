@@ -7583,6 +7583,9 @@ export default {
   "flows.actionInput.todos.list.unshare.list.hint": "شناسهٔ فهرست از فهرست‌های کارها.",
   "flows.actionInput.todos.list.unshare.subject.hint": "شناسهٔ کاربر، گروه یا گفتگو. دسترسی گفتگو با عضویت تغییر می‌کند.",
   "flows.actionInput.todos.list.update.list.hint": "شناسهٔ فهرست از فهرست‌های کارها.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "حفظ سند موجود",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "اگر متن جلسه قبلاً به‌صورت سند ذخیره شده است، آن را با حفظ تمام ویرایش‌های دستی باز کنید.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "دادن دسترسی مشاهده به اعضای فعال سازمان که به جلسه دعوت شده‌اند.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint": "نسخهٔ تنظیم شخصی هنگام خواندن، در صورت نبود 0.",

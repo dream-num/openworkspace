@@ -10,6 +10,8 @@ export default {
   "meet.minutesPost.questions": "미해결 질문:",
   "meet.minutesPost.ready": "회의록이 준비되었습니다. 아래에서 확인하세요.",
   "meet.minutesPost.recap": "{name} 요약: {title}",
+  "meet.minutesAccess.transcript": "회의록 및 대화 내용 · {title}",
+  "meet.minutesAccess.replay": "회의록, 스크립트 및 녹화 · {title}",
   "meet.minutesPost.title": "‘{title}’ 회의록",
   "meet.minutesPost.untitled": "{name} 회의 요약",
   "meet.narration.empty":

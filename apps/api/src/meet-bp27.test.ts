@@ -17,6 +17,7 @@ import { toolName } from "@open-workspace/core/capability";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { Instant } from "@open-workspace/core/localization";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { PLATFORM_API } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
@@ -733,15 +734,36 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const recorder = await recorderStandIn(t, recorderSecret, true);
 
     const observed: EventEnvelope[] = [];
+    const firstEdit = "The organizer edited this document before auto-filing finished.";
+    let opened: string | undefined;
     const observer: ServerModule = {
       manifest: {
         id: "bp27mediaobserver",
         platform: PLATFORM_API,
         version: "1.0.0",
         testing: true,
-        requires: [EVENTS],
+        requires: [EVENTS, DOCUMENTS],
       },
       start(_ctx, services) {
+        const documents = services.get(DOCUMENTS);
+        const create = documents.create;
+        t.mock.method(documents, "create", async (...args: Parameters<typeof create>) => {
+          const [caller, file, content] = args;
+          if (!opened && file.kind === "smartdoc" && file.parentId && content) {
+            // A manual open wins after the automatic worker looked up the ID but before its write transaction.
+            opened = file.id;
+            await create(...args);
+            const { snapshot, revision } = await documents.read(caller, file.id);
+            assert.ok(snapshot && typeof snapshot === "object");
+            await documents.save(
+              caller,
+              file.id,
+              { snapshot: { ...snapshot, title: firstEdit }, preview: firstEdit },
+              revision,
+            );
+          }
+          return create(...args);
+        });
         const stop = services.get(EVENTS).listen((ev) => {
           observed.push(ev);
         });
@@ -861,7 +883,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
       {
         title: "Q4 Launch Sync",
         access: "trusted",
-        start: now - 60_000,
+        start: Math.floor(now / 60_000) * 60_000 - 60_000,
+        recurrence: "FREQ=WEEKLY",
         end: now + 3_600_000,
         invitees: ["bob"],
         autoCapture: { recording: true, transcript: true, notes: true, quality: "screen_hd" },
@@ -1024,6 +1047,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.ok(readyTranscript.driveFile?.file);
     assert.match(readyTranscript.driveFile!.name, /Transcript/i);
+    const fileId = readyTranscript.driveFile.file;
+    const entries = await app.database.files.catalog("default", [fileId]);
+    assert.equal(opened, fileId);
+    const filed = entries.find((entry) => entry.id === fileId);
+    assert.equal(filed?.kind, "smartdoc");
+    assert.equal(filed.preview, firstEdit);
+    assert.ok((await app.database.files.content("default", fileId))?.body?.includes(firstEdit));
 
     // Explicit transcription.transcript.file over MCP is idempotent and returns the same Drive file!
     const refilled = await mcp("transcription.transcript.file", { transcript: transcriptId }, ada);
@@ -1062,6 +1092,91 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.ok(readySummary.structuredResult.length >= 1);
 
+    // Calendar and the ended call lead to the same private minutes. Attendance alone grants no content.
+    const byMeeting = () => ok("meet.minutes.status", { meeting: meeting.id }, bob);
+    const byCall = () => ok("meet.minutes.status", { call: callId }, bob);
+    const summary = foundSummary.summary!;
+    const privateDoc = await eventually(
+      () => ok("minutes.summary.get", { summary }, ada),
+      (result) => !!result.documentRef,
+      "organizer filed the private minutes",
+    );
+    const [link] = (await byMeeting()).summaries;
+    assert.ok(link.endedAt >= link.startedAt);
+    assert.deepEqual(link, {
+      call: callId,
+      startedAt: link.startedAt,
+      endedAt: link.endedAt,
+      occurrenceStart: Math.floor(now / 60_000) * 60_000 - 60_000,
+      summary,
+    });
+    assert.deepEqual((await byCall()).summaries, [link]);
+    assert.equal((await ok("meet.minutes.status", { call: callId }, outsider)).summaries, undefined);
+    const requestAccess = (scope: string) =>
+      ok("meet.minutes.request", { summary, scope, message: "Review the decision" }, bob);
+    assert.notEqual((await app.capability("meet.minutes.request", { summary, scope: "replay" }, outsider)).status, 200);
+    assert.notEqual((await app.capability("meet.minutes.request", { summary, scope: "manager" }, bob)).status, 200);
+    assert.notEqual((await app.capability("minutes.brief.get", { summary }, bob)).status, 200);
+    const { request } = await requestAccess("minutes");
+    assert.equal((await requestAccess("minutes")).request, request);
+    assert.deepEqual((await byMeeting()).summaries, [{ ...link, request }]);
+    assert.notEqual(
+      (await app.capability("workspace.request.decide", { id: request, decision: "approve" }, bob)).status,
+      200,
+    );
+    await ok("workspace.request.decide", { id: request, decision: "approve" }, ada);
+    assert.deepEqual((await byCall()).summaries, [{ ...link, access: "minutes" }]);
+    const brief = await ok("minutes.brief.get", { summary }, bob);
+    assert.equal(brief.items[0].text, readySummary.structuredResult[0].text);
+    assert.doesNotMatch(JSON.stringify(brief), /transcriptRef|documentRef|evidence|segmentId|commitmentSegment/);
+    assert.notEqual((await app.capability("office.doc.read", { id: privateDoc.documentRef.id }, bob)).status, 200);
+    assert.notEqual((await app.capability("minutes.summary.get", { summary }, bob)).status, 200);
+    assert.notEqual(
+      (await app.capability("transcription.transcript.get", { transcript: transcriptId }, bob)).status,
+      200,
+    );
+    assert.notEqual((await app.capability("recording.recording.get", { recording: recordingId }, bob)).status, 200);
+    const share = { summary, expectedRevision: readySummary.revision, user: "bob" };
+    const upgrade = await requestAccess("replay");
+    assert.deepEqual((await byCall()).summaries, [{ ...link, access: "minutes", request: upgrade.request }]);
+    await ok("workspace.request.decide", { id: upgrade.request, decision: "approve" }, ada);
+    assert.deepEqual((await byMeeting()).summaries, [{ ...link, access: "replay" }]);
+    await ok("minutes.summary.get", { summary }, bob);
+    assert.notEqual((await app.capability("office.doc.read", { id: privateDoc.documentRef.id }, bob)).status, 200);
+    assert.deepEqual((await ok("minutes.summary.get", { summary }, ada)).you.replayViewers, ["bob"]);
+    await ok("minutes.summary.share", { ...share, scope: "minutes", shared: true }, ada);
+    assert.deepEqual((await byCall()).summaries, [{ ...link, access: "minutes" }]);
+    assert.notEqual((await app.capability("recording.recording.get", { recording: recordingId }, bob)).status, 200);
+    assert.notEqual(
+      (await app.capability("transcription.transcript.get", { transcript: transcriptId }, bob)).status,
+      200,
+    );
+    assert.deepEqual((await ok("minutes.summary.get", { summary }, ada)).you.minutesViewers, ["bob"]);
+    await ok("minutes.summary.share", { ...share, scope: "replay", shared: false }, ada);
+    assert.notEqual((await app.capability("minutes.brief.get", { summary }, bob)).status, 200);
+    assert.deepEqual((await byCall()).summaries, [link]);
+
+    assert.notEqual((await app.capability("minutes.brief.get", { summary }, ada)).status, 200);
+    await ok("minutes.summary.share", { ...share, user: "outsider", scope: "minutes", shared: true }, ada);
+    assert.deepEqual(await ok("minutes.brief.get", { summary }, outsider), brief);
+    assert.notEqual((await app.capability("minutes.summary.get", { summary }, outsider)).status, 200);
+    await ok("minutes.summary.share", { ...share, user: "outsider", scope: "minutes", shared: false }, ada);
+    const stale = await requestAccess("minutes");
+    await ok(
+      "minutes.summary.edit",
+      { summary, expectedRevision: share.expectedRevision, item: 0, text: "Confirm the rollout budget on Friday." },
+      ada,
+    );
+    assert.deepEqual((await byCall()).summaries, [link]);
+    assert.notEqual(
+      (await app.capability("workspace.request.decide", { id: stale.request, decision: "approve" }, ada)).status,
+      200,
+    );
+    const fresh = await requestAccess("replay");
+    assert.notEqual(fresh.request, stale.request);
+    await ok("workspace.request.decide", { id: fresh.request, decision: "decline" }, ada);
+    assert.deepEqual((await byCall()).summaries, [link]);
+
     // Regression: Drive filing never corrupts transcript revision history — editing, re-filing, and reopening originalRevision works cleanly.
     const originalRevision = readyTranscript.revision;
     const editedTranscript = (await ok(
@@ -1093,6 +1208,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.match(latestAfterRefile.segments[0].text, /425k/);
     const updatedDriveFile = await ok("drive.file.read", { id: readyTranscript.driveFile!.file }, ada);
     assert.match(JSON.stringify(updatedDriveFile), /425k/);
+
+    // A second reader may still see the create action after the first opened and edited the document.
+    const manual = "Review the edited rollout before distribution.";
+    await ok("office.doc.write", { id: refiledAfterEdit.file, text: manual }, ada);
+    const preserve = { transcript: transcriptId, preserveExisting: true };
+    assert.equal((await mcp("transcription.transcript.file", preserve, ada)).file, refiledAfterEdit.file);
+    assert.equal((await ok("transcription.transcript.file", preserve, ada)).file, refiledAfterEdit.file);
+    assert.ok(JSON.stringify(await ok("office.doc.read", { id: refiledAfterEdit.file }, ada)).includes(manual));
+    assert.notEqual((await app.capability("transcription.transcript.file", preserve, outsider)).status, 200);
 
     // Programmatic access to meeting media (`meet.media.get`, `meet.media.recording.get`, `meet.media.transcript.get`) over HTTP, MCP, and CLI!
     const overviewHttp = (await ok("meet.media.get", { meeting: meeting.id }, ada)) as MeetMediaOverview;

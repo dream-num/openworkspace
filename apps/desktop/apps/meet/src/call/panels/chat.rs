@@ -16,7 +16,9 @@ use ows_api::{
 };
 use ows_ui::{
     Calls as _, Loaded, Named, Paints, Route, Sides, When, Words, Workspace, open,
-    parts::{column, failed, icon_button, quiet, row, toast_problem, waiting_rows},
+    parts::{
+        Worded, column, failed, icon_button, quiet, row, small_button, toast_problem, waiting_rows,
+    },
     people::{self, person},
     picture,
 };
@@ -102,6 +104,47 @@ impl Chat {
             input.update(cx, |input, cx| input.focus(window, cx));
         }
         cx.notify();
+    }
+
+    fn export(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Check access again at download time. Keep attachments under their own permissions.
+        let call = self.call(cx);
+        cx.call_in::<MessageList>(
+            window,
+            MessageListInput { call },
+            |_, answer, window, cx| {
+                let messages = match answer {
+                    Ok(answer) => answer.messages,
+                    Err(error) => return toast_problem(&error, window, cx),
+                };
+                let entries = messages
+                    .iter()
+                    .map(|message| {
+                        let name = said(message.author.name.as_deref().unwrap_or_default(), cx);
+                        let agent = if message.by_agent == Some(true) {
+                            format!(" ({})", cx.text("meet.hosting.mark"))
+                        } else {
+                            String::new()
+                        };
+                        let mut lines = vec![format!("[{}] {name}{agent}", cx.long(message.at))];
+                        if !message.text.is_empty() {
+                            lines.push(message.text.clone());
+                        }
+                        if let Some(files) =
+                            message.files.as_ref().filter(|files| !files.is_empty())
+                        {
+                            lines.push(format!(
+                                "[{} · {}]",
+                                cx.text("meet.callFiles"),
+                                files.len()
+                            ));
+                        }
+                        lines.join("\n")
+                    })
+                    .collect::<Vec<_>>();
+                crate::after::save_text("meeting-chat.txt", entries.join("\n\n"), window, cx);
+            },
+        );
     }
 
     pub(super) fn call(&self, cx: &App) -> String {
@@ -303,6 +346,14 @@ impl Render for Chat {
             return column()
                 .size_full()
                 .relative()
+                .children(shown.then(|| {
+                    row().flex_none().child(
+                        small_button("export-chat")
+                            .worded(cx.text("meet.chat.export"))
+                            .on_click(cx.listener(|this, _, window, cx| this.export(window, cx)))
+                            .named("export-chat"),
+                    )
+                }))
                 .child(content)
                 .when(shown, |body| body.named("saved-messages"))
                 .into_any_element();

@@ -739,7 +739,6 @@
   "meet.detail.captions": "Ngôn ngữ phụ đề: {language}",
   "meet.detail.daily": "Lặp lại hằng ngày",
   "meet.detail.deleteLead": "Bản ghi và mọi tệp của bản ghi sẽ bị xóa đối với tất cả mọi người. Không thể hoàn tác thao tác này.",
-  "meet.detail.documentMade": "Biên bản cuộc họp giờ là một tài liệu trong Drive của bạn.",
   "meet.detail.gone": "Cuộc họp này không tồn tại hoặc bạn không được mời.",
   "meet.detail.good": "Biên bản tốt",
   "meet.detail.held": "Các phiên",

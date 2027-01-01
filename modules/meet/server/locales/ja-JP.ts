@@ -10,6 +10,8 @@ export default {
   "meet.minutesPost.questions": "未解決の質問：",
   "meet.minutesPost.ready": "議事録ができました。以下をご確認ください。",
   "meet.minutesPost.recap": "{name} のまとめ：{title}",
+  "meet.minutesAccess.transcript": "議事録と文字起こし · {title}",
+  "meet.minutesAccess.replay": "議事録、文字起こし、録画 · {title}",
   "meet.minutesPost.title": "「{title}」の議事録",
   "meet.minutesPost.untitled": "{name} の会議のまとめ",
   "meet.narration.empty":

@@ -1,3 +1,4 @@
+import type { MeetingAccess, MeetingBrief } from "@open-workspace/core/call-after-meeting";
 import {
   minutesDocumentCommand,
   proposeMinutesTodos,
@@ -42,6 +43,7 @@ import { meetingActionEvidence } from "./knowledge-actions.ts";
 import { minutesPassages } from "./knowledge.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+import { overviewFromPoints } from "./overview.ts";
 import { recordingNotes } from "./recording-notes.ts";
 import { MEETING_SUMMARIES } from "./repository.ts";
 import { kind, meetingMinutes, use } from "./service.ts";
@@ -188,6 +190,11 @@ export const minutes: ServerModule = {
     ],
     resourceRoles: [
       {
+        resourceKind: "minutes.brief",
+        label: "Read-only meeting minutes",
+        roles: [{ role: "viewer", coreRole: "viewer" }],
+      },
+      {
         resourceKind: "minutes.summary",
         label: "Meeting minutes",
         roles: [
@@ -308,6 +315,30 @@ export const minutes: ServerModule = {
       () => services.find(AI_FEEDBACK_PORT),
     );
     services.provide(MEETING_MINUTES_SOURCE, {
+      async forCalls(workspace, owner, calls) {
+        if (!calls.length || !(await server.isOn(workspace, { fresh: true }))) return [];
+        const ready = await services.get(MEETING_SUMMARIES).readyForCalls(workspace, owner, calls);
+        const seen = new Set<string>();
+        const links = [];
+        for (const row of ready) {
+          // The newest ready source revision wins independently of any personal copies.
+          if (seen.has(row.transcript)) continue;
+          seen.add(row.transcript);
+          const recorded = await permissions.hasRecording?.(workspace, row.transcript);
+          links.push({
+            call: row.call,
+            summary: row.id,
+            revision: row.revision,
+            ...(recorded === false && { transcriptOnly: true }),
+          });
+        }
+        return links;
+      },
+      async locate(workspace, summary) {
+        if (!(await server.isOn(workspace, { fresh: true }))) return;
+        const row = await services.get(MEETING_SUMMARIES).get(workspace, summary);
+        if (row?.state === "ready") return { call: row.call, owner: row.owner, revision: row.revision };
+      },
       async withOrganizerExport(context, summary, expectedRevision, deliver) {
         if (!(await server.isOn(context.workspace, { fresh: true })))
           throw new WorkspaceError("not_enabled", "Meeting minutes are turned off.");
@@ -570,7 +601,50 @@ export const minutes: ServerModule = {
         );
       },
     };
-    const share: Capability<{ summary: string; expectedRevision: number; user: string; shared: boolean }> = {
+    const brief: Capability<{ summary: string }, MeetingBrief> = {
+      definition: {
+        ...read,
+        id: "minutes.brief.get",
+        acts: [{ act: "read", resource: "minutes.brief", target: "summary" }],
+        description:
+          "Read the text of independently shared minutes without source passages, transcript, recording or personal documents.",
+        input: object({ summary: id }),
+        output: object(
+          {
+            overview: { type: "string" },
+            items: {
+              type: "array",
+              items: object({ kind: id, text: { type: "string" }, assigneeId: id, dueDate: id }, ["kind", "text"]),
+            },
+          },
+          ["items"],
+        ),
+      },
+      async run({ summary }, ctx) {
+        if (!(await permissions.canReadBrief?.(ctx, summary)))
+          throw new WorkspaceError("not_found", "These minutes are unavailable.");
+        const row = await services.get(MEETING_SUMMARIES).get(ctx.workspace, summary);
+        if (row?.state !== "ready") throw new WorkspaceError("not_found", "These minutes are unavailable.");
+        const { structuredResult } = await service.enrich(ctx.workspace, row.call, row.structuredResult);
+        const overview = row.overview ?? overviewFromPoints(structuredResult);
+        return {
+          ...(overview && { overview: overview.text }),
+          items: structuredResult.map(({ kind, text, assigneeId, dueDate }) => ({
+            kind,
+            text,
+            ...(assigneeId && { assigneeId }),
+            ...(dueDate && { dueDate }),
+          })),
+        };
+      },
+    };
+    const share: Capability<{
+      summary: string;
+      expectedRevision: number;
+      user: string;
+      shared: boolean;
+      scope?: MeetingAccess;
+    }> = {
       definition: {
         ...common,
         id: "minutes.summary.share",
@@ -585,13 +659,17 @@ export const minutes: ServerModule = {
         },
         acts: [{ act: "share", resource: "minutes.summary", target: "summary", reaches: ["people"] }],
         description:
-          "Give one employee direct viewer access to these minutes, their full source transcript and recording, or remove their direct viewer grants on all three. Existing higher roles are preserved.",
-        input: object({
-          summary: id,
-          expectedRevision: { type: "integer", minimum: 1 },
-          user: id,
-          shared: { type: "boolean" },
-        }),
+          "Grant or remove read-only access to the minutes text alone (minutes) or the minutes with transcript and recording (replay, the legacy default). Preserve higher roles and personal documents.",
+        input: object(
+          {
+            summary: id,
+            expectedRevision: { type: "integer", minimum: 1 },
+            user: id,
+            shared: { type: "boolean" },
+            scope: { type: "string", enum: ["minutes", "replay"] },
+          },
+          ["summary", "expectedRevision", "user", "shared"],
+        ),
         output: object({ summary: id }),
       },
       async check({ summary }, ctx) {
@@ -600,12 +678,22 @@ export const minutes: ServerModule = {
         await permissions.shareEvidence(ctx, summary);
         return [];
       },
-      async run({ summary, expectedRevision, user, shared }, ctx) {
+      async run({ summary, expectedRevision, user, shared, scope }, ctx) {
         const row = await services.get(MEETING_SUMMARIES).get(ctx.workspace, summary);
         if (!row || !permissions.shareEvidence) throw new WorkspaceError("not_found", "These minutes are unavailable.");
         if (row.state !== "ready" || row.revision !== expectedRevision)
           throw new WorkspaceError("conflict", "Open the current finished minutes before changing access.");
-        await permissions.shareEvidence(ctx, summary, { user, shared, expectedRevision });
+        await permissions.shareEvidence(ctx, summary, { user, shared, expectedRevision, scope });
+        if (shared && scope && notifications && (await notifications.available?.(ctx.workspace)) !== false)
+          await notifications.notify(ctx, {
+            recipients: [user],
+            app: "minutes",
+            category: "minutes",
+            key: `minutes:${summary}:${expectedRevision}:${user}:${scope}`,
+            title: { id: "minutes.notify.shared" },
+            resource: { type: scope === "minutes" ? "minutes.brief" : "minutes.summary", id: summary },
+            link: "/#/meet/minutes/" + encodeURIComponent(summary),
+          });
         return { summary };
       },
     };
@@ -639,7 +727,7 @@ export const minutes: ServerModule = {
             )
           ).refusal
         )
-          Object.assign(you, { shareEvidence: true });
+          Object.assign(you, { shareEvidence: true, ...(await permissions.meetingViewers?.(ctx, summary)) });
         const todos = meetingTasks();
         const actions = todos && actionProposals(result);
         if (todos && actions?.length) {
@@ -774,7 +862,7 @@ export const minutes: ServerModule = {
       },
     };
     return {
-      capabilities: [requestNotes, generate, get, find, edit, exportText, notify, propose, share],
+      capabilities: [requestNotes, generate, get, find, edit, exportText, notify, propose, share, brief],
       status: () => ({ citations: true }),
     };
   },

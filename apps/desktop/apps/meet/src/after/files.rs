@@ -11,6 +11,11 @@ use ows_ui::{
 };
 use std::path::PathBuf;
 
+/// Open the personal file. Its own Share control manages document permissions.
+pub(super) fn document(id: &str, window: &mut Window, cx: &mut App) {
+    open(Route::of(["file", id]), window, cx);
+}
+
 /// One verified replay can be saved. For older recordings the player synchronizes
 /// the surviving files in the browser. Do not offer individual devices as downloads.
 pub fn download(recording: &Recording) -> Option<&Object> {

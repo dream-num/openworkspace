@@ -10,6 +10,8 @@ export default {
   "meet.minutesPost.questions": "الأسئلة العالقة:",
   "meet.minutesPost.ready": "محضر الاجتماع جاهز أدناه.",
   "meet.minutesPost.recap": "ملخص {name}: {title}",
+  "meet.minutesAccess.transcript": "المحضر والنص المكتوب · {title}",
+  "meet.minutesAccess.replay": "المحضر والنص والتسجيل · {title}",
   "meet.minutesPost.title": "محضر اجتماع «{title}»",
   "meet.minutesPost.untitled": "ملخص اجتماع {name}",
   "meet.narration.empty":

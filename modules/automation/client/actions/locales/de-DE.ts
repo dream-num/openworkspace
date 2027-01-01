@@ -1212,6 +1212,8 @@ export default {
   "flows.actionDescription.meet.translation.set": "Legt die Zielsprache für deine Liveuntertitel fest.",
   "flows.actionDescription.meet.upload.prepare":
     "Bereitet den Ordner für Dateien vor, die du in der Besprechung hochlädst.",
+  "flows.actionDescription.minutes.brief.get":
+    "Nur den Text des geteilten Protokolls ohne Transkript oder Aufzeichnung lesen.",
   "flows.actionDescription.minutes.recording.request":
     "Fordert private Notizen mit Originalzitaten aus der Aufzeichnung an.",
   "flows.actionDescription.minutes.summary.edit": "Bearbeitet einen Punkt im privaten Besprechungsprotokoll.",

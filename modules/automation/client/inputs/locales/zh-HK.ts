@@ -6587,6 +6587,9 @@ export default {
   "flows.actionInput.todos.list.unshare.list.hint": "從待辦清單列表取得清單 ID。",
   "flows.actionInput.todos.list.unshare.subject.hint": "指定用戶、群組或聊天對話 ID。對話權限隨成員變動。",
   "flows.actionInput.todos.list.update.list.hint": "從待辦清單列表取得清單 ID。",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "保留現有文件",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "如果逐字稿已儲存為文件，直接開啟該文件並保留所有手動修改。",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint": "授予獲邀且帳戶有效的機構成員查看權限。",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint": "讀取時的個人設定版本，未設定則填 0。",
   "flows.actionInput.translation.automatic.set.value.hint": "開啟或關閉，填 null 沿用機構預設值。",

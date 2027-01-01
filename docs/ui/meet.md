@@ -316,7 +316,15 @@ In the Chrome scenario at 1440 × 900, the player column measured 826 px and the
 
 The transcript and citations use the workspace person chip for identified speakers. A reader can hover, focus or tap to inspect a profile. Guest and unconfirmed shared-microphone labels stay plain. The organizer can listen to a promise, confirm or change its owner and review the deadline. Sending one action leaves all other proposals alone. On the web, the group control appears for two or more confirmed, unsent actions. A visible task links to Tasks and shows its latest status. [The two-person scenario](../../tests/meeting-action-todos.spec.ts) checks the recipient’s pending task, access to its source and the organizer’s view after completion.
 
-An editor can revise a point and download the current draft as Markdown, including the summary and source times. **Create private Doc** copies that revision. **Open minutes document** opens the native Docs canvas. Returning to the recording keeps the same link.
+An editor can revise a point and download the draft as Markdown, including the summary and source times. **Edit in Docs** opens a private Drive copy. The same control opens that document on later visits and preserves edits. The document’s own **Share** action handles file permissions. The web reader keeps downloads under **More options**.
+
+The single **Share** control in the meeting heading stays in place across all three tabs. The organizer picks an employee and confirms a viewing scope. **Minutes, transcript and recording** is selected initially. **Minutes only** opens the text with no transcript passages, source links or player. A live transcript without a recording offers **Minutes and transcript**. Selecting a cited time opens the Transcript tab and highlights the passage. Personal documents, chat and attachments keep their own permissions.
+
+In the Simplified Chinese reader at 1440 × 900, **Share** was 92 × 40 px, 8 px after the title. Its top left stayed at (223, 80) across Minutes, Transcript and Chat and files. The 390 × 844 Calendar dialog displayed the full default viewing scope on one line.
+
+Employees who joined can open **Meeting minutes** from Meet or the attached Calendar event. **Ask for access** offers the same two scopes as **Share** and an optional message. Both places follow the same request until the organizer decides. A person with minutes alone can request the transcript and recording from the minutes. A document in Drive is never required to ask or read.
+
+**Chat and files** lets a participant export the available chat as plain text. The export includes times, names and attachment counts. Files open under their existing permissions.
 
 An employee with proactive work enabled can open **Open recording, transcript and minutes** from their agent's private Chat. In desktop Chrome at 1440 × 900, the link opened the recording's transcript and minutes. An edit appeared in the open conversation and deleting the recording removed both its decision and the link. Chat rechecks visible minutes on source and access changes, on focus, and every 30 seconds while the page is visible, since a person losing access can also lose the source's live events. [Private Chat browser scenario](../../tests/verification/meet/private-chat-minutes.mts)
 

@@ -7380,6 +7380,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "معرّف مستخدم أو مجموعة أو محادثة. تتغير أذونات المحادثة بتغيّر أعضائها.",
   "flows.actionInput.todos.list.update.list.hint": "معرّف القائمة من قوائم المهام.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "الاحتفاظ بالمستند الحالي",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "إذا سبق حفظ نص الاجتماع كمستند، افتحه مع الاحتفاظ بجميع التعديلات اليدوية.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "منح صلاحية المشاهدة لأعضاء المؤسسة النشطين المدعوين للاجتماع.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

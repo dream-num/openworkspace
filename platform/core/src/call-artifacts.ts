@@ -162,7 +162,15 @@ export interface MeetingSummary {
   /** Public unanswered questions noted during the call (MA6; AGH-153, HAT-49). Never contains private questions (AGH-154). */
   openQuestions?: CallOpenQuestion[];
   documentRef?: ResourceRef;
-  you?: { edit: boolean; export: boolean; createDocument?: boolean; proposeTodos?: boolean; shareEvidence?: boolean };
+  you?: {
+    edit: boolean;
+    export: boolean;
+    createDocument?: boolean;
+    proposeTodos?: boolean;
+    shareEvidence?: boolean;
+    minutesViewers?: string[];
+    replayViewers?: string[];
+  };
 }
 
 const id = { type: "string", minLength: 1 };
@@ -323,6 +331,8 @@ export const summarySchema = object(
         createDocument: { type: "boolean" },
         proposeTodos: { type: "boolean" },
         shareEvidence: { type: "boolean" },
+        minutesViewers: { type: "array", items: id },
+        replayViewers: { type: "array", items: id },
       },
       ["edit", "export"],
     ),

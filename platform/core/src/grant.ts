@@ -186,6 +186,7 @@ const resourceKindFlags = {
   "rtc.call": true, // The live call shared by Chat and Meet, including its participants and host controls.
   "recording.recording": true, // A call recording and its exportable media.
   "transcription.transcript": true, // The transcript of a recording and its source revision.
+  "minutes.brief": true, // Text-only meeting minutes without source access.
   "minutes.summary": true, // A meeting's minutes derived from its transcript.
   "automation.flow": true, // A flow definition, its revisions, triggers and continuous execution setting.
   "automation.run": true, // One execution of a flow, including its steps and waiting state.

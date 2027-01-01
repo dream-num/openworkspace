@@ -470,7 +470,14 @@ export function sqliteMeet(database: SqliteDatabase): MeetRepository {
       putUserPreferences: (entry) => void putUserPreferences.run(...userPreferencesValues(entry)),
     },
     {
-      readJoins: ["meeting", "meetingByCode", "breakoutByRoom", "externalInviteByEmail", "externalInviteById"],
+      readJoins: [
+        "meeting",
+        "meetingByCode",
+        "minutesPosts",
+        "breakoutByRoom",
+        "externalInviteByEmail",
+        "externalInviteById",
+      ],
       joinMethods: ["insertMeeting", "projectSchedule", "putExternalInvite", "revokeExternalInvite"],
     },
   );

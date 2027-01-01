@@ -1119,6 +1119,7 @@ export default {
     "Mengubah terjemahan menjadi audio interpretasi yang hanya dapat Anda dengar.",
   "flows.actionDescription.meet.translation.set": "Menetapkan bahasa target untuk teks otomatis langsung Anda.",
   "flows.actionDescription.meet.upload.prepare": "Menyiapkan folder untuk file yang Anda unggah dalam rapat.",
+  "flows.actionDescription.minutes.brief.get": "Baca hanya teks notula yang dibagikan, tanpa transkrip atau rekaman.",
   "flows.actionDescription.minutes.recording.request": "Meminta catatan pribadi dengan kutipan asli dari rekaman.",
   "flows.actionDescription.minutes.summary.edit": "Mengedit satu poin dalam notulen rapat pribadi.",
   "flows.actionDescription.minutes.summary.export":

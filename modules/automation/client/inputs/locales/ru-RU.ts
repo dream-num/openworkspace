@@ -7901,6 +7901,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID пользователя, группы или чата. Доступ к чату меняется вместе с составом участников.",
   "flows.actionInput.todos.list.update.list.hint": "ID списка из перечня списков задач.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Сохранить существующий документ",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Если расшифровка уже сохранена как документ, откройте его, сохранив все правки, внесённые вручную.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Предоставить просмотр активным участникам организации, приглашённым на встречу.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

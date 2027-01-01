@@ -59,6 +59,7 @@ import { CALL_ORIGIN, CALLS_SERVICE, MEET_EVENTS } from "./common";
 import type { MeetingView } from "./common";
 import { GuestLinkControls } from "./GuestLinkControls";
 import { parseTranscriptSegmentRoute } from "./knowledge-navigation";
+import MeetingMinutes from "./MeetingMinutes";
 import { PhoneHistory, PhonePanel, usePhoneHistory } from "./Phone";
 import { dateText, dayIn, dayNumber, meetingDay, meetingTime, todayIn, weekOf } from "./when";
 import "./meet.css";
@@ -89,12 +90,12 @@ export default function Meet(props: AppPageProps) {
   const code = first ? meetingCodeOf(first) : undefined;
   const transcriptTarget = useMemo(() => parseTranscriptSegmentRoute(props.route), [props.route]);
   let page;
-  if (first === "minutes" && second && third && /^\d+$/.test(third))
+  if (first === "minutes" && second && (third === undefined || /^\d+$/.test(third)))
     page = (
       <MinutesSource
         key={[second, third, revision, evidence].join("/")}
         summary={second}
-        item={Number(third)}
+        item={third === undefined ? undefined : Number(third)}
         revision={revision === undefined ? undefined : Number(revision)}
         evidence={evidence === undefined ? undefined : Number(evidence)}
       />
@@ -653,6 +654,11 @@ function Meetings({
                   {t(meeting.you === "host" ? "meet.home.manageSchedule" : "meet.home.viewInvitation")}
                 </a>
               )}
+              <MeetingMinutes
+                meeting={meeting.id}
+                start={meeting.recurrence ? meeting.occurrence?.start : undefined}
+                end={meeting.recurrence ? meeting.occurrence?.end : undefined}
+              />
               <SessionMessages meeting={meeting.id} />
               {meeting.you === "host" && <AttendanceReports meeting={meeting.id} />}
               <button

@@ -243,6 +243,8 @@ export function documentsOf(
               return entry;
             }
           }
+          if (file.ifAbsent && (await store.taken([file.id])).length)
+            throw new WorkspaceError("conflict", "The new document ID was already taken.");
           // A personal root has no parent chain. A shared drive placement
           // check still needs the entire subtree to enforce its limits.
           const catalog =

@@ -45,6 +45,23 @@ export interface MeetingPostMinutesSettings {
   share?: MinutesShareRole;
 }
 
+/** Meeting access never includes personal Office documents. */
+export type MeetingAccess = "minutes" | "replay";
+export interface MeetingBrief {
+  overview?: string;
+  items: { kind: string; text: string; assigneeId?: string; dueDate?: string }[];
+}
+export interface MeetingMinutesLink {
+  call: string;
+  startedAt: number;
+  endedAt?: number;
+  occurrenceStart?: number;
+  transcriptOnly?: boolean;
+  summary: string;
+  access?: MeetingAccess;
+  request?: string;
+}
+
 export interface MeetingMinutesPostPreview {
   title: string;
   decisions: string[];
@@ -283,6 +300,30 @@ export const callAfterMeetingCapabilities = {
       properties: { post: meetingMinutesPostViewSchema },
     },
   },
+  minutesRequest: {
+    ...allChannels,
+    id: "meet.minutes.request",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["read", "write"] },
+    channels: ["http", "cli"],
+    leftOut: { mcp: "Only attendees may request their own access.", automation: "An attendee must choose the scope." },
+    acts: [{ act: "create", resource: "workspace.request", reaches: ["people"] }],
+    description:
+      "Ask the organizer for read-only minutes or for the minutes, transcript and replay together. Only employees who attended may ask. No Office file is involved.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["summary", "scope"],
+      properties: {
+        summary: id,
+        scope: { type: "string", enum: ["minutes", "replay"] },
+        message: { type: "string", maxLength: 500 },
+      },
+    },
+    output: { type: "object", additionalProperties: false, required: ["request"], properties: { request: id } },
+  },
   minutesStatus: {
     ...allChannels,
     id: "meet.minutes.status",
@@ -292,7 +333,7 @@ export const callAfterMeetingCapabilities = {
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "meet.meeting", target: "meeting", when: "meeting" }],
     description:
-      "Lists the minutes post-back status (pending host review, posted with Drive file card and message id, failed or skipped) for a meeting, call, or summary.",
+      "Lists the minutes post-back status (pending host review, posted with Drive file card and message id, failed or skipped) for a meeting, call, or summary. A meeting or call also returns links to organizer minutes for actual attendees, without granting access.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -306,7 +347,27 @@ export const callAfterMeetingCapabilities = {
       type: "object",
       additionalProperties: false,
       required: ["posts"],
-      properties: { posts: { type: "array", items: meetingMinutesPostViewSchema } },
+      properties: {
+        posts: { type: "array", items: meetingMinutesPostViewSchema },
+        summaries: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["call", "startedAt", "summary"],
+            properties: {
+              call: id,
+              startedAt: time,
+              endedAt: time,
+              occurrenceStart: time,
+              transcriptOnly: { type: "boolean" },
+              access: { type: "string", enum: ["minutes", "replay"] },
+              request: id,
+              summary: id,
+            },
+          },
+        },
+      },
     },
   },
   followupList: {

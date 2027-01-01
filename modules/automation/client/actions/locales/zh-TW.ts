@@ -736,6 +736,7 @@ export default {
   "flows.actionDescription.meet.translation.interpret": "將譯文合成只有你能聽到的口譯語音。",
   "flows.actionDescription.meet.translation.set": "設定你的即時字幕翻譯目標語言。",
   "flows.actionDescription.meet.upload.prepare": "準備資料夾，用來存放你在會議中上傳的檔案。",
+  "flows.actionDescription.minutes.brief.get": "僅閱讀共用的會議記錄本文，不含逐字稿或錄影。",
   "flows.actionDescription.minutes.recording.request": "要求根據錄影產生附原文引用的私人筆記。",
   "flows.actionDescription.minutes.summary.edit": "修改私人會議紀錄中的一項重點。",
   "flows.actionDescription.minutes.summary.export": "將目前有權查看的會議紀錄匯出為 Markdown。",

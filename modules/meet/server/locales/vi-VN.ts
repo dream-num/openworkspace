@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Câu hỏi còn bỏ ngỏ:",
   "meet.minutesPost.ready": "Biên bản cuộc họp đã có ở bên dưới.",
   "meet.minutesPost.recap": "Tóm tắt của {name}: {title}",
+  "meet.minutesAccess.transcript": "Biên bản và bản chép lời · {title}",
+  "meet.minutesAccess.replay": "Biên bản, bản chép lời và bản ghi · {title}",
   "meet.minutesPost.title": "Biên bản cuộc họp “{title}”",
   "meet.minutesPost.untitled": "Tóm tắt cuộc họp của {name}",
   "meet.narration.empty":

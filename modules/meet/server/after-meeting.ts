@@ -3,6 +3,7 @@ import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegatio
 import { AFTER_MEETING_DEFAULTS, callAfterMeetingCapabilities } from "@open-workspace/core/call-after-meeting";
 import type {
   ActionFollowupView,
+  MeetingMinutesLink,
   MeetingMinutesPostPreview,
   MeetingMinutesPostView,
   MinutesShareRole,
@@ -18,7 +19,11 @@ import type { AgentDelegations } from "@open-workspace/server-core/agent-delegat
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { CallMeetingInfo } from "@open-workspace/server-core/call-agents";
-import type { MeetingMinutesSource, MeetingTodos } from "@open-workspace/server-core/call-permissions";
+import type {
+  ArtifactPermissions,
+  MeetingMinutesSource,
+  MeetingTodos,
+} from "@open-workspace/server-core/call-permissions";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { MeetingConversationPosts } from "@open-workspace/server-core/chat-posts";
@@ -29,9 +34,12 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
+import type { Requests } from "@open-workspace/server-core/requests";
 import type { Tasks } from "@open-workspace/server-core/tasks";
+import { minutesAccess, participated } from "./minutes-access.ts";
 import type { ActionFollowupRecord, MeetingRecord, MeetRepository, MinutesPostRecord } from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";
+import type { MeetService } from "./service.ts";
 import { texts } from "./texts.ts";
 import type { Text } from "./texts.ts";
 
@@ -84,6 +92,7 @@ export interface MeetAfterMeetingOptions {
   localization?: LocalizationService;
   repository: MeetRepository;
   calls: Calls;
+  schedule?: MeetService["schedule"];
   events?: Events;
   memberships?: Pick<Memberships, "people" | "roles">;
   notifications?: Notifications;
@@ -91,6 +100,8 @@ export interface MeetAfterMeetingOptions {
   time?: ITimeService;
   accounts(): AgentAccounts | undefined;
   feed?(): InsideAgentFeed | undefined;
+  requests?(): Pick<Requests, "list" | "registerAccess" | "askAccess" | "cancel"> | undefined;
+  permissions?(): Pick<ArtifactPermissions, "shareEvidence" | "canReadBrief"> | undefined;
   minutesSource(): MeetingMinutesSource | undefined;
   meetingTodos(): MeetingTodos | undefined;
   conversationPosts(): MeetingConversationPosts | undefined;
@@ -246,7 +257,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     return false;
   }
 
-  async function canReadMinutesPost(context: ExecutionContext, row: MinutesPostRecord): Promise<boolean> {
+  async function canReadMinutesPost(
+    context: ExecutionContext,
+    row: Pick<MinutesPostRecord, "summary" | "file">,
+  ): Promise<boolean> {
     const source = options.minutesSource();
     if (source?.checkRead) {
       try {
@@ -1150,9 +1164,74 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     },
   };
 
+  // A meeting link, invitation or administrative role alone is not proof of attendance.
+  // Only advertise the organizer's filed copy, or a source the caller already has permission to read.
+  const access = minutesAccess(options, (ctx, summary) => canReadMinutesPost(ctx, { summary }));
+  async function attendeeMinutes(
+    context: ExecutionContext,
+    input: { meeting?: string; call?: string },
+  ): Promise<MeetingMinutesLink[]> {
+    const source = options.minutesSource();
+    if (
+      !source?.forCalls ||
+      (!input.meeting && !input.call) ||
+      !personInPerson(context) ||
+      !context.role ||
+      context.role === "guest"
+    )
+      return [];
+    const { workspace } = context;
+    const call = input.call ? await calls.get(context, input.call) : undefined;
+    if (
+      input.call &&
+      (!call || call.origin.type !== MEETING_ORIGIN || (input.meeting && input.meeting !== call.origin.id))
+    )
+      return [];
+    const id = call?.origin.id ?? input.meeting;
+    if (!id) return [];
+    const meeting = await repository.meeting(workspace, id);
+    if (!meeting || meeting.calendarSchedule?.cancelled) return [];
+    const history = call ? [call] : await calls.history(workspace, { type: MEETING_ORIGIN, id }, 100);
+    const ended = history.filter((entry) => entry.state === "ended");
+    const times = new Map(ended.map((entry) => [entry.id, entry]));
+    const ready = await source.forCalls(workspace, meeting.host, [...times.keys()]);
+    const links: MeetingMinutesLink[] = [];
+    for (const entry of ready) {
+      const session = times.get(entry.call);
+      if (!session) continue;
+      if (!participated(await calls.participant(context, entry.call))) continue;
+      const startedAt = session.startedAt ?? session.createdAt;
+      const link: MeetingMinutesLink = {
+        call: entry.call,
+        startedAt,
+        endedAt: session.endedAt,
+        summary: entry.summary,
+        ...(entry.transcriptOnly && { transcriptOnly: true }),
+      };
+      // Match early arrivals to the scheduled occurrence, without attaching a past call to a future week.
+      if (meeting.recurrence && session.endedAt !== undefined) {
+        const scheduled = (await options.schedule?.(workspace, id, startedAt))?.scheduled;
+        if (scheduled && scheduled.start < session.endedAt && startedAt < scheduled.end)
+          link.occurrenceStart = scheduled.start;
+      }
+      const scope = await access.scope(context, entry.summary);
+      if (scope) link.access = scope;
+      if (scope || options.requests?.()) links.push(link);
+    }
+    const locked = links.filter((entry) => entry.access !== "replay");
+    if (locked.length) {
+      const pending = await access.pending(context, new Map(ready.map((entry) => [entry.summary, entry.revision])));
+      for (const link of locked) {
+        const request = pending?.find((row) => row.resource?.id === link.summary);
+        if (request) link.request = request.id;
+      }
+    }
+    return links.toSorted((a, b) => b.startedAt - a.startedAt);
+  }
+
   const minutesStatusCap: Capability<
     { meeting?: string; call?: string; summary?: string },
-    { posts: MeetingMinutesPostView[] }
+    { posts: MeetingMinutesPostView[]; summaries?: MeetingMinutesLink[] }
   > = {
     definition: callAfterMeetingCapabilities.minutesStatus,
     async run(input, context) {
@@ -1213,7 +1292,8 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
           if (projected) visible.push(projected);
         }
       }
-      return { posts: visible };
+      const summaries = await attendeeMinutes(context, input);
+      return { posts: visible, ...(summaries.length && { summaries }) };
     },
   };
 
@@ -1406,6 +1486,7 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     capabilities: [
       postMinutesCap,
       minutesStatusCap,
+      access.ask,
       followupListCap,
       followupCheckCap,
       followupMuteCap,

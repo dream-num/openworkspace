@@ -1197,6 +1197,8 @@ export default {
     "Synthétise la traduction en une interprétation audio audible par vous seul.",
   "flows.actionDescription.meet.translation.set": "Définit la langue cible de vos sous-titres en direct.",
   "flows.actionDescription.meet.upload.prepare": "Prépare un dossier pour les fichiers que vous importez en réunion.",
+  "flows.actionDescription.minutes.brief.get":
+    "Lire uniquement le texte du compte rendu partagé, sans transcription ni enregistrement.",
   "flows.actionDescription.minutes.recording.request":
     "Demande des notes privées avec citations à partir d’un enregistrement.",
   "flows.actionDescription.minutes.summary.edit": "Modifie un point du compte rendu privé de la réunion.",

@@ -9,12 +9,14 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { download, errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Download, Pencil, Play } from "@open-workspace/client-core/ui/icons";
+import { Pencil, Play } from "@open-workspace/client-core/ui/icons";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { minutesDocumentCommand, proposeMinutesTodos } from "@open-workspace/core/call-artifacts";
 import type { MeetingSummary, RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { MeetingShare } from "./MeetingAccess";
+import { MeetingDocument } from "./MeetingDocument";
 import { useRecordingResult } from "./recording-result";
 import {
   hasMeetingNotes,
@@ -35,12 +37,19 @@ export function RecordingTime({
   segment,
   target,
   play,
+  openPassage,
+  live,
 }: {
   segment: TranscriptSegment;
+  openPassage?(id: string): void;
+  live?: boolean;
   target?: ReplayTarget;
   play(object: string, seconds: number): void;
 }) {
   const locale = useLocale();
+  const time = recordingTimeLabel(locale, segment.startMs / 1000);
+  if (openPassage) return <Button onClick={() => openPassage(segment.segmentId)}>{time}</Button>;
+  if (live) return <span>{time}</span>;
   return (
     <Button
       icon={Play}
@@ -49,7 +58,7 @@ export function RecordingTime({
         if (target) play(target.object, target.seconds);
       }}
     >
-      {recordingTimeLabel(locale, segment.startMs / 1000)}
+      {time}
     </Button>
   );
 }
@@ -76,83 +85,27 @@ function reviewPassages(minutes: MeetingSummary, transcript: Transcript) {
   };
 }
 
-function EvidenceAccess({ minutes }: { minutes: MeetingSummary }) {
-  const t = useT();
-  const [person, setPerson] = useState<{ id: string; name: string }>();
-  const [busy, setBusy] = useState(false),
-    [problem, setProblem] = useState(""),
-    [notice, setNotice] = useState("");
-  async function change(shared: boolean) {
-    if (!person || busy) return;
-    setBusy(true);
-    setProblem("");
-    setNotice("");
-    try {
-      await callCapability("minutes.summary.share", {
-        summary: minutes.id,
-        expectedRevision: minutes.revision,
-        user: person.id,
-        shared,
-      });
-      setNotice(t(shared ? "meet.minutes.evidenceGranted" : "meet.minutes.evidenceRemoved", { name: person.name }));
-    } catch (error) {
-      setProblem(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <details>
-      <summary>{t("meet.minutes.evidenceAccess")}</summary>
-      <p>{t("meet.minutes.evidenceScope")}</p>
-      <PeoplePicker
-        kinds={["person"]}
-        disabled={busy}
-        label={t("meet.minutes.evidenceEmployee")}
-        onPick={(entry) => {
-          setPerson(entry);
-          setNotice("");
-          setProblem("");
-        }}
-      />
-      {person && (
-        <>
-          <Button disabled={busy} onClick={() => void change(true)}>
-            {t("meet.minutes.shareEvidence", { name: person.name })}
-          </Button>
-          <Button disabled={busy} onClick={() => void change(false)}>
-            {t("meet.minutes.unshareEvidence", { name: person.name })}
-          </Button>
-        </>
-      )}
-      {problem && <p role="alert">{problem}</p>}
-      {notice && (
-        <p>
-          <output>{notice}</output>
-        </p>
-      )}
-    </details>
-  );
-}
-
 export function RecordingMinutes({
   transcript,
   recording,
   clocks,
   play,
+  openPassage,
   target,
   children,
 }: {
   children?(panel?: ReactNode, hasSummary?: boolean): ReactNode;
   transcript: Transcript;
-  recording: RecordingView;
+  recording?: RecordingView;
+  openPassage?(id: string): void;
   clocks: ReplayClocks;
   play(object: string, seconds: number): void;
-  target?: { summary: string; item: number; revision?: number; segment?: string };
+  target?: { summary: string; item?: number; revision?: number; segment?: string };
 }) {
   const t = useT(),
     mounted = useRef(false);
-  const requested = recording.you.role === "owner" && !transcript.edited && hasMeetingNotes(recording);
+  const sources = t(openPassage ? "meet.transcript.title" : "meet.minutes.sourcePassages");
+  const requested = recording?.you.role === "owner" && !transcript.edited && hasMeetingNotes(recording);
   const [available, setAvailable] = useState(!!target),
     [id, setId] = useState(target?.summary);
   const linkedItem = useRef<HTMLLIElement>(null),
@@ -278,22 +231,14 @@ export function RecordingMinutes({
       }
     }
   }
-  async function createDocument() {
-    const minutes = read.result;
-    if (!minutes?.you?.createDocument || pending) return;
-    setOperation("create");
-    setProblem(undefined);
-    try {
-      await callCapability(minutesDocumentCommand.id, { summary: minutes.id, expectedRevision: minutes.revision });
-      void recordImplicitFeedbackSignal(minutes.id, "inserted", "meeting_minutes");
-    } catch (error) {
-      if (mounted.current) setProblem(errorText(error));
-    } finally {
-      if (mounted.current) {
-        setOperation(undefined);
-        read.refresh();
-      }
-    }
+  async function createDocument(source: MeetingSummary) {
+    const { file } = await callCapability<{ file: string }>(minutesDocumentCommand.id, {
+      summary: source.id,
+      expectedRevision: source.revision,
+    });
+    void recordImplicitFeedbackSignal(source.id, "inserted", "meeting_minutes");
+    if (mounted.current) read.refresh();
+    return file;
   }
   async function exportText() {
     if (!id || pending) return;
@@ -330,7 +275,7 @@ export function RecordingMinutes({
       const body = headline ? item.text.slice(split + 2).trim() : "";
       const pledge =
         item.commitmentSegment && passages?.cited[index].find((s) => s.segmentId === item.commitmentSegment);
-      const speaker = pledge ? recordedSpeaker(pledge, recording.tracks) : undefined;
+      const speaker = pledge ? recordedSpeaker(pledge, recording?.tracks ?? []) : undefined;
       return { item, index, headline: body && headline, body: body || item.text, speaker };
     }) ?? [];
   const narrative = points.some(({ headline }) => headline);
@@ -410,17 +355,22 @@ export function RecordingMinutes({
             )}
             {passages && passages.cited[index].length > 0 && (
               <div className="mr-citations">
-                <span>{t("meet.minutes.sourcePassages")}</span>
+                <span>{sources}</span>
                 {passages.cited[index].map((segment) => (
                   <span
                     key={segment.segmentId}
                     ref={target?.item === index && target.segment === segment.segmentId ? linkedSegment : undefined}
                     tabIndex={target?.item === index && target.segment === segment.segmentId ? -1 : undefined}
                   >
-                    <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />
+                    <RecordingTime
+                      segment={segment}
+                      target={passageTarget(clocks, segment)}
+                      play={play}
+                      openPassage={openPassage}
+                    />
                     {target?.item === index && (
                       <>
-                        <RecordingSpeaker segment={segment} tracks={recording.tracks} speakers={speakers} />{" "}
+                        <RecordingSpeaker segment={segment} tracks={recording?.tracks ?? []} speakers={speakers} />{" "}
                         <q lang={segment.language}>{segment.text}</q>
                       </>
                     )}
@@ -545,7 +495,13 @@ export function RecordingMinutes({
   const overviewSources = (
     <div className="mr-citations">
       {passages?.overview.map((segment) => (
-        <RecordingTime key={segment.segmentId} segment={segment} target={passageTarget(clocks, segment)} play={play} />
+        <RecordingTime
+          key={segment.segmentId}
+          segment={segment}
+          target={passageTarget(clocks, segment)}
+          play={play}
+          openPassage={openPassage}
+        />
       ))}
     </div>
   );
@@ -570,6 +526,23 @@ export function RecordingMinutes({
           </p>
           {minutes.state === "ready" && (
             <>
+              {minutes.you?.shareEvidence && (
+                <MeetingShare
+                  key={minutes.id + ":" + minutes.revision}
+                  minutes={minutes}
+                  transcriptOnly={!transcript.recordingRef}
+                  refresh={read.refresh}
+                  disabled={pending || !!draft}
+                />
+              )}
+              <MeetingDocument
+                key={minutes.id + ":" + minutes.revision}
+                kind="minutes"
+                file={nativeEditor ? minutes.documentRef?.id : undefined}
+                create={nativeEditor && minutes.you?.createDocument ? () => createDocument(minutes) : undefined}
+                disabled={pending || !!draft}
+                onDownload={minutes.you?.export ? () => void exportText() : undefined}
+              />
               {points.length > 6 &&
                 (narrative
                   ? actions.length > 0
@@ -606,7 +579,7 @@ export function RecordingMinutes({
                   {passages.overview.length > 3 ? (
                     <details>
                       <summary>
-                        {t("meet.minutes.sourcePassages")} ({passages.overview.length})
+                        {sources} ({passages.overview.length})
                       </summary>
                       {overviewSources}
                     </details>
@@ -666,8 +639,13 @@ export function RecordingMinutes({
                 <ol>
                   {passages.uncited.map((segment) => (
                     <li key={segment.segmentId}>
-                      <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />{" "}
-                      <RecordingSpeaker segment={segment} tracks={recording.tracks} speakers={speakers} />
+                      <RecordingTime
+                        segment={segment}
+                        target={passageTarget(clocks, segment)}
+                        play={play}
+                        openPassage={openPassage}
+                      />{" "}
+                      <RecordingSpeaker segment={segment} tracks={recording?.tracks ?? []} speakers={speakers} />
                       <p lang={segment.language}>{segment.text}</p>
                     </li>
                   ))}
@@ -675,27 +653,6 @@ export function RecordingMinutes({
               )}
             </details>
           )}
-          <div className="mr-transcript-actions">
-            {nativeEditor && minutes.documentRef && (
-              <a href={`#/file/${encodeURIComponent(minutes.documentRef.id)}`}>{t("meet.minutes.openDoc")}</a>
-            )}
-            {nativeEditor && minutes.you?.createDocument && (
-              <Button {...pendingButton(operation === "create", pending)} onClick={() => void createDocument()}>
-                {t("meet.minutes.createDoc")}
-              </Button>
-            )}
-            {minutes.you?.export && (
-              <Button
-                variant="outlined"
-                icon={Download}
-                {...pendingButton(operation === "export", pending)}
-                onClick={() => void exportText()}
-              >
-                {t("meet.minutes.download")}
-              </Button>
-            )}
-          </div>
-          {minutes.you?.shareEvidence && <EvidenceAccess key={minutes.id} minutes={minutes} />}
           {minutes.state === "ready" && (
             <>
               <AiFeedbackControls outputId={minutes.id} outputKind="meeting_minutes" />

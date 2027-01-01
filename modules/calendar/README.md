@@ -1,5 +1,7 @@
 # Calendar
 
+When an event links to a meeting, employees who joined can open the minutes or ask the organizer for access from the event details. They can request the minutes, transcript and recording together or choose the minutes alone. Meet and Calendar track the same request. For recurring meetings the link follows the corresponding occurrence even when participants joined early.
+
 Calendar registers `calendar.occurrence.due` for Flow meeting offsets. Its payload identifies the calendar, event, recurrence and timing. The Flow worker schedules only subscribed occurrences and verifies the current Calendar view when each is due.
 
 Employees can set one private advance reminder per event or series, from its start to one week before. Calendar rechecks current access and occurrence time when the workspace worker delivers it. Programs can subscribe to their own `calendar.reminder.changed` events and read the current lead with `calendar.event.get`. Organization administrators configure the default event notification lead with `calendar.defaultReminderMinutes` (10 minutes by default, matching Google Calendar; also used by Chat's space agent thread reminders in CA6) and whether new events with guests automatically attach Open Meet video conferencing with `calendar.defaultConferencing` (`true` by default, exposed to members and programs on `calendar.calendar.list`). Timed events can repeat in minutes or hours. Both timed and all-day events support daily intervals and larger periods, including monthly date and weekday patterns.

@@ -7778,6 +7778,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID používateľa, skupiny alebo konverzácie. Prístup ku konverzácii sa mení podľa členstva.",
   "flows.actionInput.todos.list.update.list.hint": "ID zoznamu z prehľadu zoznamov úloh.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Zachovať existujúci dokument",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Ak už bol prepis uložený ako dokument, otvorte ho a zachovajte všetky ručné úpravy.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Udeliť prístup na čítanie aktívnym členom organizácie pozvaným na schôdzku.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

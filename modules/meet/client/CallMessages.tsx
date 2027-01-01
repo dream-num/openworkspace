@@ -2,7 +2,9 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { DriveLinkCards } from "@open-workspace/client-core/files/DriveLinkCards";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDateFormatter } from "@open-workspace/client-core/model";
-import { errorText } from "@open-workspace/client-core/shell";
+import { download, errorText } from "@open-workspace/client-core/shell";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Download } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useEffect, useState } from "react";
 import type { RefCallback } from "react";
@@ -42,6 +44,8 @@ export function MessageItems({ messages }: { messages: Message[] }) {
 /** Ask for this session when opened. Sharing a recording grants no access to the call's chat. */
 export default function CallMessages({ call, archiveRef }: { call: string; archiveRef?: RefCallback<HTMLDivElement> }) {
   const t = useT();
+  const locale = useLocale();
+  const [exporting, setExporting] = useState(false);
   const [messages, setMessages] = useState<Message[]>();
   const [files, setFiles] = useState<string[]>([]);
   const [problem, setProblem] = useState<string>();
@@ -75,11 +79,36 @@ export default function CallMessages({ call, archiveRef }: { call: string; archi
     void readFiles();
     return () => controller.abort();
   }, [call]);
+  async function exportChat() {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      // The attendee may have lost access since the history was opened.
+      const current = await callCapability<{ messages: Message[] }>("meet.message.list", { call });
+      const time = displayDateFormatter(locale, { dateStyle: "medium", timeStyle: "medium" });
+      const entries = current.messages.map((message) => {
+        const name = saidName(message.author.name, t);
+        const agent = message.byAgent ? " (" + t("meet.hosting.mark") + ")" : "";
+        const attachments = message.files?.length ? "[" + t("meet.callFiles") + " · " + message.files.length + "]" : "";
+        return ["[" + time(message.at) + "] " + name + agent, message.text, attachments].filter(Boolean).join("\n");
+      });
+      download(new Blob([entries.join("\n\n")], { type: "text/plain;charset=utf-8" }), "meeting-chat.txt");
+    } catch (error) {
+      setProblem(errorText(error));
+    } finally {
+      setExporting(false);
+    }
+  }
   if (problem) return <p role="alert">{problem}</p>;
   if (!messages) return <LoadingBar />;
   if (!messages.length && !files.length) return <p>{t("workspace.picker.empty")}</p>;
   const history = (
     <>
+      {messages.length > 0 && (
+        <Button icon={Download} disabled={exporting} onClick={() => void exportChat()}>
+          {t("meet.chat.export")}
+        </Button>
+      )}
       {files.length > 0 && (
         <section>
           <h3>{t("meet.callFiles")}</h3>

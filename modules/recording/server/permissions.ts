@@ -75,6 +75,9 @@ export function createArtifactPermissions(
   memberships: Memberships,
   documents?: Documents,
 ): ArtifactPermissions {
+  // Keep grants for the text separate. Losing access to a source must not turn a former
+  // recording viewer into a minutes-only reader without an explicit grant.
+  const brief = "minutes.brief";
   const jobAuthorities = new Map<string, ArtifactJobAuthority>();
   const authorities = new Map<ArtifactType, ArtifactAuthority>();
   async function placement(resource: ResourceRef): Promise<ArtifactPlacement> {
@@ -143,6 +146,7 @@ export function createArtifactPermissions(
     // A downstream artifact cannot be shared more widely than the sources from which it was made.
     const seen = new Set<string>([JSON.stringify([item.resource.type, item.resource.id])]);
     let source = item.source;
+    let child = item.resource.type;
     for (;;) {
       const key = JSON.stringify([source.type, source.id]);
       if (seen.has(key)) throw denied();
@@ -153,9 +157,17 @@ export function createArtifactPermissions(
         await auth.check(ctx, fileRef(ctx.workspace, parent.file), "share");
         return;
       }
+      // A live transcript comes from a meeting, whose invitation is read-only even for the host.
+      // Only the current host can distribute it, and only with share authority on the transcript itself.
+      if (!parent && source.type === "meet.meeting" && child === transcript) {
+        await auth.check(ctx, source, "read");
+        if ((await auth.access(ctx, source)).owner !== ctx.actor.id) throw denied();
+        return;
+      }
       const sourceReach = await auth.check(ctx, source, "share");
       if (!parent) return;
       if (!atLeast(sourceReach.role, "manager")) throw denied();
+      child = parent.resource.type;
       source = parent.source;
     }
   }
@@ -186,6 +198,21 @@ export function createArtifactPermissions(
       if (!artifactTypes.includes(type) || authorities.has(type))
         throw new Error("Unknown or duplicate artifact permission authority.");
       authorities.set(type, source);
+      if (type === minutes) {
+        auth.register({
+          type: brief,
+          reviewActions: ["read", "share"],
+          async resolve(workspace, ids) {
+            const found = new Map<string, { owner: string; parents: string[] }>();
+            for (const id of ids) {
+              const item = await source.get(workspace, id);
+              if (item && same(item.resource, { workspace, type: minutes, id }))
+                found.set(id, { owner: item.owner, parents: [] });
+            }
+            return found;
+          },
+        });
+      }
       auth.registerSearchTokens?.(type, async ({ workspace, id }) => {
         const item = await source.get(workspace, id);
         if (!item || item.source.workspace !== workspace) return;
@@ -263,7 +290,34 @@ export function createArtifactPermissions(
         await allowed(context, item, action);
       });
     },
-    async shareEvidence(context, summary, change) {
+    async canReadBrief(context, summary) {
+      if (!context.scopes.includes("read") || !context.role || context.role === "guest") return false;
+      try {
+        // The author must still be able to open the original sources, even after a source is withdrawn.
+        const notes = await placement({ workspace: context.workspace, type: minutes, id: summary });
+        if (notes.owner === context.actor.id) return false;
+        const access = await auth.check(context, { workspace: context.workspace, type: brief, id: summary }, "read");
+        return atLeast(access.role, "viewer");
+      } catch (error) {
+        if (error instanceof WorkspaceError && ["forbidden", "not_found"].includes(error.code)) return false;
+        throw error;
+      }
+    },
+    async hasRecording(workspace, id) {
+      const text = await authorities.get(transcript)?.get(workspace, id);
+      return text?.source.type === recording;
+    },
+    async meetingViewers(context, summary) {
+      await evidence(context, summary);
+      async function viewers(type: string) {
+        const access = await auth.access(context, { workspace: context.workspace, type, id: summary });
+        return access.grants.flatMap((grant) =>
+          !grant.inherited && grant.subject.kind === "user" && grant.role === "viewer" ? [grant.subject.id] : [],
+        );
+      }
+      return { minutesViewers: await viewers(brief), replayViewers: await viewers(minutes) };
+    },
+    async shareEvidence(context, summary, change, decide) {
       if (!change) {
         await evidence(context, summary);
         return;
@@ -284,15 +338,32 @@ export function createArtifactPermissions(
         )
           throw new WorkspaceError("invalid_input", "Choose a current employee of this organization.");
         const subject = { kind: "user" as const, id: user };
-        for (const resource of sources) {
+        if (decide && !(await decide())) return;
+        async function update(resource: ResourceRef, grantViewer: boolean) {
           const access = await auth.access(context, resource);
-          if (access.owner === user) continue;
+          if (access.owner === user) return false;
           const direct = access.grants.find(
             (grant) => !grant.inherited && grant.subject.kind === "user" && grant.subject.id === user,
           );
-          if (shared && !direct) await auth.grant(context, resource, subject, "viewer");
-          if (!shared && direct?.role === "viewer") await auth.revoke(context, resource, subject);
+          if (grantViewer && !direct) await auth.grant(context, resource, subject, "viewer");
+          if (!grantViewer && direct?.role === "viewer") await auth.revoke(context, resource, subject);
+          return direct?.role === "viewer";
         }
+        const textOnly = change.scope === "minutes";
+        if (change.scope) {
+          await update({ workspace: context.workspace, type: brief, id: summary }, shared && textOnly);
+          // Approving a pending text request must not narrow an intervening grant.
+          if (decide && textOnly) return;
+        }
+        if (change.scope && (!shared || textOnly)) {
+          // Leave standalone recordings alone if the person only ever received the brief.
+          const hadReplay = await update({ workspace: context.workspace, type: minutes, id: summary }, false);
+          if (hadReplay) {
+            for (const resource of sources) if (resource.type !== minutes) await update(resource, false);
+          }
+          return;
+        }
+        for (const resource of sources) await update(resource, shared);
       });
     },
     async job(context, resource, action) {

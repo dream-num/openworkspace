@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Offene Fragen:",
   "meet.minutesPost.ready": "Das Sitzungsprotokoll steht unten bereit.",
   "meet.minutesPost.recap": "Zusammenfassung von {name}: {title}",
+  "meet.minutesAccess.transcript": "Protokoll und Transkript · {title}",
+  "meet.minutesAccess.replay": "Protokoll, Transkript und Aufzeichnung · {title}",
   "meet.minutesPost.title": "Sitzungsprotokoll zu „{title}“",
   "meet.minutesPost.untitled": "Besprechungsübersicht von {name}",
   "meet.narration.empty":

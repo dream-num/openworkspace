@@ -3,7 +3,7 @@
 
 use super::{
     Recording,
-    files::save_text,
+    files::{document, save_text},
     has_notes, later,
     points::{Draft, headline},
     transcript::Speech,
@@ -49,6 +49,7 @@ pub struct Minutes {
     revision: i64,
     /// Whether they come by themselves, so that waiting for them makes sense.
     come: bool,
+    transcript_only: bool,
     id: Option<String>,
     may_generate: bool,
     looked: bool,
@@ -71,6 +72,7 @@ impl Minutes {
         transcript: &Transcript,
         speech: Entity<Speech>,
         names: Entity<Names>,
+        shared: Option<String>,
         cx: &mut Context<Self>,
     ) -> Self {
         let owns = |it: &Recording| it.you.role.as_deref() == Some("owner") && has_notes(it);
@@ -91,7 +93,8 @@ impl Minutes {
             transcript: transcript.id.clone(),
             revision: transcript.revision,
             come: transcript.edited.is_none() && recording.is_some_and(owns),
-            id: None,
+            transcript_only: transcript.recording_ref.is_none(),
+            id: shared,
             may_generate: false,
             looked: false,
             looks: 0,
@@ -103,7 +106,11 @@ impl Minutes {
             again: None,
             _subscriptions: subscriptions,
         };
-        this.look(cx);
+        if this.id.is_some() {
+            this.read(cx);
+        } else {
+            this.look(cx);
+        }
         this
     }
 
@@ -207,6 +214,9 @@ impl Minutes {
     }
 
     fn create_document(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy {
+            return;
+        }
         let Some(summary) = self.summary.ready() else {
             return;
         };
@@ -215,10 +225,12 @@ impl Minutes {
             expected_revision: summary.revision,
         };
         self.busy = true;
-        cx.call_in::<MinutesCreate>(window, input, |this, answer, window, cx| {
+        cx.call_in::<MinutesCreate>(window, input, move |this, answer, window, cx| {
             this.busy = false;
             match answer {
-                Ok(_) => toast(cx.text("meet.detail.documentMade"), window, cx),
+                Ok(answer) => {
+                    document(&answer.file, window, cx);
+                }
                 Err(error) => toast_problem(&error, window, cx),
             }
             this.read(cx);
@@ -258,7 +270,14 @@ impl Minutes {
     }
 
     /// Asks whom to let read what the minutes rest on, or whom no longer.
-    fn ask_share(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn may_share(&self) -> bool {
+        self.summary.ready().is_some_and(|summary| {
+            summary.state == "ready"
+                && summary.you.as_ref().and_then(|you| you.share_evidence) == Some(true)
+        })
+    }
+
+    pub(super) fn ask_share(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let hint = cx.text("meet.minutes.evidenceEmployee");
         let me = Workspace::of(cx).me.user.id.clone();
         let person = cx.new(|cx| People::new(hint, window, cx).one().without([me]));
@@ -266,15 +285,32 @@ impl Minutes {
         let shown = person.clone();
         let (gave, took) = (this.clone(), this);
         let asked = person.clone();
+        let scope = cx.new(|_| "replay".to_owned());
+        let drawing = scope.clone();
+        let transcript_only = self.transcript_only;
+        let mut viewers = HashSet::new();
+        if let Some(you) = self
+            .summary
+            .ready()
+            .and_then(|summary| summary.you.as_ref())
+        {
+            for list in [&you.minutes_viewers, &you.replay_viewers]
+                .into_iter()
+                .flatten()
+            {
+                viewers.extend(list.iter().cloned());
+            }
+        }
         Ask::new(
-            cx.text("meet.minutes.evidenceAccess"),
+            cx.text("meet.minutes.shareTitle"),
             cx.text("meet.detail.share"),
         )
         .open(
             move |_, cx| {
                 let one = shown.read(cx).chosen().first().cloned();
                 let took = took.clone();
-                let removes = one.map(|one| {
+                let selected = drawing.clone();
+                let removes = one.filter(|one| viewers.contains(&one.id)).map(|one| {
                     let name = [("name", (&one.name).into())];
                     let label = cx.text_with("meet.minutes.unshareEvidence", &name);
                     let this = took.clone();
@@ -284,7 +320,8 @@ impl Minutes {
                         label,
                         move |_, window, cx| {
                             this.update(cx, |this, cx| {
-                                this.share(id.clone(), name.clone(), false, window, cx);
+                                let scope = selected.read(cx).clone();
+                                this.share(id.clone(), name.clone(), false, scope, window, cx);
                             });
                             gpui_component::WindowExt::close_dialog(window, cx);
                         },
@@ -294,7 +331,7 @@ impl Minutes {
                 });
                 column()
                     .gap(px(12.))
-                    .child(quiet(cx.text("meet.minutes.evidenceScope"), cx))
+                    .child(ows_ui::minutes::scope_field(&drawing, transcript_only, cx))
                     .child(
                         div()
                             .relative()
@@ -309,7 +346,8 @@ impl Minutes {
                     return false;
                 };
                 gave.update(cx, |this, cx| {
-                    this.share(one.id, one.name, true, window, cx);
+                    let selected = scope.read(cx).clone();
+                    this.share(one.id, one.name, true, selected, window, cx);
                 });
                 true
             },
@@ -323,6 +361,7 @@ impl Minutes {
         user: String,
         name: String,
         shared: bool,
+        scope: String,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -334,18 +373,36 @@ impl Minutes {
             expected_revision: summary.revision,
             user,
             shared,
+            scope: Some(scope.clone()),
         };
-        cx.call_in::<SummaryShare>(window, input, move |_, answer, window, cx| match answer {
-            Ok(_) => {
-                let id = if shared {
-                    "meet.minutes.evidenceGranted"
-                } else {
-                    "meet.minutes.evidenceRemoved"
-                };
-                toast(cx.text_with(id, &[("name", name.into())]), window, cx);
-            }
-            Err(error) => toast_problem(&error, window, cx),
-        });
+        cx.call_in::<SummaryShare>(
+            window,
+            input,
+            move |this, answer, window, cx| match answer {
+                Ok(_) => {
+                    this.read(cx);
+                    let id = if shared {
+                        "meet.minutes.sharedScope"
+                    } else {
+                        "meet.minutes.evidenceRemoved"
+                    };
+                    let label = if scope == "minutes" {
+                        "meet.minutes.only"
+                    } else if this.transcript_only {
+                        "meet.minutes.withTranscript"
+                    } else {
+                        "meet.minutes.withReplay"
+                    };
+                    let shown = cx.text(label).to_string();
+                    toast(
+                        cx.text_with(id, &[("name", name.into()), ("scope", shown.into())]),
+                        window,
+                        cx,
+                    );
+                }
+                Err(error) => toast_problem(&error, window, cx),
+            },
+        );
     }
 
     /// Says what the person thinks of the minutes. Saying the same again takes it back.
@@ -412,35 +469,18 @@ impl Minutes {
 
     fn draw_menu(&self, summary: &Summary, cx: &mut Context<Self>) -> Option<AnyElement> {
         let you = summary.you.clone().unwrap_or_default();
-        let (exports, shares) = (you.export, you.share_evidence == Some(true));
-        if !exports && !shares {
+        if !you.export {
             return None;
         }
         let this = cx.entity();
         let button = icon_button("minutes-more", "more_vert", cx.text("meet.home.options"));
-        let menu = button.dropdown_menu(move |mut menu, _, cx| {
-            if exports {
-                let this = this.clone();
-                menu = menu.item(
-                    menu_item("markdown", "download", cx.text("meet.minutes.download")).on_click(
-                        move |_, window, cx| this.update(cx, |this, cx| this.export(window, cx)),
-                    ),
-                );
-            }
-            if shares {
-                let this = this.clone();
-                menu = menu.item(
-                    menu_item(
-                        "evidence",
-                        "person_add",
-                        cx.text("meet.minutes.evidenceAccess"),
-                    )
-                    .on_click(move |_, window, cx| {
-                        this.update(cx, |this, cx| this.ask_share(window, cx));
-                    }),
-                );
-            }
-            menu
+        let menu = button.dropdown_menu(move |menu, _, cx| {
+            let this = this.clone();
+            menu.item(
+                menu_item("markdown", "download", cx.text("meet.minutes.download")).on_click(
+                    move |_, window, cx| this.update(cx, |this, cx| this.export(window, cx)),
+                ),
+            )
         });
         let named = div().relative().child(menu).named("minutes-more");
         Some(named.into_any_element())
@@ -449,7 +489,7 @@ impl Minutes {
     fn draw_actions(&self, summary: &Summary, cx: &mut Context<Self>) -> Div {
         let you = summary.you.clone().unwrap_or_default();
         let writes = Workspace::of(cx).has("exchange");
-        let document = summary
+        let existing = summary
             .document_ref
             .as_ref()
             .filter(|_| writes)
@@ -464,11 +504,12 @@ impl Minutes {
         let creates = (writes && you.create_document == Some(true)).then(|| {
             small_button("create-doc")
                 .icon(glyph("note_add").size(px(16.)))
-                .worded(cx.text("meet.minutes.createDoc"))
+                .worded(cx.text("meet.document.edit"))
                 .loading(self.busy)
                 .on_click(cx.listener(|this, _, window, cx| this.create_document(window, cx)))
                 .named("create-doc")
         });
+        let offer_document = existing.is_some() || creates.is_some();
         let ready: Vec<_> = summary
             .structured_result
             .iter()
@@ -489,12 +530,18 @@ impl Minutes {
                     }))
                     .named("propose")
             });
-        row()
-            .flex_wrap()
-            .gap(px(8.))
-            .children(document)
-            .children(creates)
-            .children(proposes)
+        let hint = offer_document.then(|| quiet(cx.text("meet.document.independent"), cx));
+        column()
+            .gap(px(4.))
+            .child(
+                row()
+                    .flex_wrap()
+                    .gap(px(8.))
+                    .children(existing)
+                    .children(creates)
+                    .children(proposes),
+            )
+            .children(hint)
     }
 
     fn draw_judging(&self, cx: &mut Context<Self>) -> Option<Div> {
@@ -605,13 +652,13 @@ impl Minutes {
         });
         column()
             .gap(px(12.))
+            .child(self.draw_actions(summary, cx))
             .children(overview)
             .children(none)
             .children(items)
             .children(left)
             .children(parked)
             .children(asked)
-            .child(self.draw_actions(summary, cx))
             .children(self.draw_judging(cx))
     }
 

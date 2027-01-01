@@ -8151,6 +8151,9 @@ export default {
   "flows.actionInput.todos.list.unshare.subject.hint":
     "ID d’utilisateur, de groupe ou de conversation. Les droits suivent la composition de la conversation.",
   "flows.actionInput.todos.list.update.list.hint": "ID de la liste dans les listes de tâches.",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Conserver le document existant",
+  "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
+    "Si la transcription a déjà été enregistrée dans un document, ouvrez-le en conservant toutes les modifications manuelles.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
     "Accorder la lecture aux membres actifs de l’organisation invités à la réunion.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":

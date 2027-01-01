@@ -35,6 +35,7 @@ export const meet: AppManifest = {
   sessionOverlay: lazy(() => import("./Ringer")),
   // One shared page adapts through useFormFactor so resizing across 600px keeps an active call mounted (RTC-058).
   Page: lazy(() => import("./Meet")),
+  MeetingMinutes: lazy(() => import("./MeetingMinutes")),
   embeddedPages: { call: lazy(() => import("./CallWindow")) },
   publicPage: { path: "meet-guest", Page: lazy(() => import("./GuestMeeting")) },
   // A meeting's recording saved in Drive, as Google Meet saves one in its organizer's Meet Recordings (R5); the recording module makes it.

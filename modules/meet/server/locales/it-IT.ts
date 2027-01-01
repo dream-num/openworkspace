@@ -11,6 +11,8 @@ export default {
   "meet.minutesPost.questions": "Questioni aperte:",
   "meet.minutesPost.ready": "Il verbale della riunione è disponibile qui sotto.",
   "meet.minutesPost.recap": "Riepilogo di {name}: {title}",
+  "meet.minutesAccess.transcript": "Verbale e trascrizione · {title}",
+  "meet.minutesAccess.replay": "Verbale, trascrizione e registrazione · {title}",
   "meet.minutesPost.title": "Verbale della riunione “{title}”",
   "meet.minutesPost.untitled": "Riepilogo della riunione di {name}",
   "meet.narration.empty":

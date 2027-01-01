@@ -25,7 +25,7 @@ export interface CitedSpeech {
 export interface CitedMinutes {
   transcript: Transcript;
   summary: string;
-  item: number;
+  item?: number;
   revision?: number;
   segment?: string;
 }
@@ -63,7 +63,9 @@ export function RecordingPlayback({
   const [context, setContext] = useState(0);
   const [current, setCurrent] = useState<TranscriptSegment>();
   const speakers = useMemo(() => microphoneNumbers(segments ?? []), [segments]);
-  const review = !compact && !target;
+  // A whole shared meeting has no selected point. Open the same tabs as the organizer.
+  const shared = target && "summary" in target && target.item === undefined ? target : undefined;
+  const review = !compact && (!target || !!shared);
   const [position, setPosition] = useState<RecordingPosition | undefined>(() => initialAnchorPosition);
   const [media, setMedia] = useState<ReplayMedia | null>(null);
 
@@ -86,7 +88,7 @@ export function RecordingPlayback({
         <RecordingPlayer
           recording={recording}
           replay={replay}
-          passages={target ? target.transcript?.segments : segments}
+          passages={target && !shared ? target.transcript?.segments : segments}
           position={position}
           onMedia={setMedia}
           preload={compact ? "none" : "metadata"}
@@ -151,7 +153,7 @@ export function RecordingPlayback({
         </section>
       )}
       <Suspense fallback={<LoadingBar />}>
-        {target && "summary" in target ? (
+        {target && "summary" in target && !shared ? (
           <RecordingMinutes
             transcript={target.transcript}
             recording={recording}
@@ -160,8 +162,9 @@ export function RecordingPlayback({
             target={target}
           />
         ) : (
-          !target && (
+          (!target || shared) && (
             <RecordingTranscript
+              shared={shared}
               onPassages={setSegments}
               onCurrent={review ? setCurrent : undefined}
               active={active}

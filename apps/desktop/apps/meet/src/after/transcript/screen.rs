@@ -2,7 +2,7 @@
 
 use super::{Shown, Speech};
 use crate::{
-    after::{being_made, source::How},
+    after::{being_made, files::document, source::How},
     page::{
         names::chip as person_chip,
         parts::{link, note, section, trouble},
@@ -12,15 +12,14 @@ use gpui::{
     AnyElement, Context, Div, IntoElement, ParentElement, Render, SharedString, Styled, Window,
     div, list, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
+use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::transcription::transcript_get::Transcript;
 use ows_ui::{
-    Loaded, Named, Route, When, Words, Workspace, open,
+    Loaded, Named, When, Words, Workspace,
     parts::{
-        button, column, empty, failed, icon_button, menu_item, quiet, row, small_input, symbol,
-        waiting_rows,
+        Worded, button, column, empty, failed, icon_button, quiet, row, small_button, small_input,
+        symbol, waiting_rows,
     },
-    share::{Shared, manage},
 };
 
 impl Speech {
@@ -48,60 +47,37 @@ impl Speech {
         cx.text(&format!("meet.transcript.state.{state}"))
     }
 
-    fn draw_menu(&self, transcript: &Transcript, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let may = transcript.you.as_ref().is_some_and(|you| you.export);
-        let filed = transcript.drive_file.clone();
-        if transcript.state != "ready" || !(may || filed.is_some()) {
+    fn draw_document(&self, transcript: &Transcript, cx: &mut Context<Self>) -> Option<Div> {
+        if !Workspace::of(cx).has("exchange") {
             return None;
         }
-        let this = cx.entity();
-        let button = icon_button("transcript-more", "more_vert", cx.text("meet.home.options"));
-        let menu = button.dropdown_menu(move |mut menu, _, cx| {
-            if may {
-                let (exported, saved) = (this.clone(), this.clone());
-                let save = if filed.is_some() {
-                    "meet.transcript.updateDrive"
+        let may = transcript.you.as_ref().is_some_and(|you| you.export);
+        let file = transcript.drive_file.as_ref().map(|file| file.file.clone());
+        if !may && file.is_none() {
+            return None;
+        }
+        let label = if file.is_some() {
+            "meet.document.openTranscript"
+        } else {
+            "meet.document.edit"
+        };
+        let edit = small_button("edit-transcript-doc")
+            .worded(cx.text(label))
+            .loading(self.busy)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                if let Some(file) = &file {
+                    document(file, window, cx);
                 } else {
-                    "meet.transcript.saveToDrive"
-                };
-                menu = menu
-                    .item(
-                        menu_item("subtitles", "download", cx.text("meet.transcript.download"))
-                            .on_click(move |_, window, cx| {
-                                exported.update(cx, |this, cx| this.export(window, cx));
-                            }),
-                    )
-                    .item(
-                        menu_item("to-drive", "description", cx.text(save)).on_click(
-                            move |_, window, cx| saved.update(cx, |this, cx| this.file(window, cx)),
-                        ),
-                    );
-                // The document is a file of Drive like any other. Whoever is added may read it at first.
-                if let Some(file) = &filed {
-                    let shared = Shared::new(&file.file, "doc", &file.name).role("viewer");
-                    let label = cx.text("meet.transcript.shareDocument");
-                    menu = menu.item(
-                        menu_item("share-document", "group", label)
-                            .on_click(move |_, window, cx| manage(shared.clone(), window, cx)),
-                    );
+                    this.file(window, cx);
                 }
-            }
-            if let Some(file) = &filed {
-                let route = Route::of(["file", &file.file]);
-                let name = [("name", (&file.name).into())];
-                menu = menu.item(
-                    menu_item(
-                        "in-drive",
-                        "open_in_new",
-                        cx.text_with("meet.transcript.openInDrive", &name),
-                    )
-                    .on_click(move |_, window, cx| open(route.clone(), window, cx)),
-                );
-            }
-            menu
-        });
-        let named = div().relative().child(menu).named("transcript-more");
-        Some(named.into_any_element())
+            }))
+            .named("edit-transcript-doc");
+        Some(
+            column()
+                .gap(px(4.))
+                .child(row().flex_wrap().gap(px(8.)).child(edit))
+                .child(quiet(cx.text("meet.document.independent"), cx)),
+        )
     }
 
     fn draw_revisions(&self, transcript: &Transcript, cx: &mut Context<Self>) -> Option<Div> {
@@ -342,7 +318,14 @@ impl Render for Speech {
         let known = self.transcript.ready().cloned();
         let ready = known.as_ref().filter(|it| it.state == "ready");
         let searches = ready.is_some_and(|it| !it.segments.is_empty());
-        let menu = ready.and_then(|it| self.draw_menu(it, cx));
+        let actions = ready.and_then(|it| self.draw_document(it, cx));
+        let download = ready
+            .filter(|it| it.you.as_ref().is_some_and(|you| you.export))
+            .map(|_| {
+                icon_button("subtitles", "download", cx.text("meet.transcript.download"))
+                    .on_click(cx.listener(|this, _, window, cx| this.export(window, cx)))
+                    .named("subtitles")
+            });
         let revisions = ready.and_then(|it| self.draw_revisions(it, cx));
         let notices = ready
             .map(|it| self.draw_notices(it, cx))
@@ -362,8 +345,9 @@ impl Render for Speech {
                                     .flex_1()
                                     .child(section(cx.text("meet.transcript.title"))),
                             )
-                            .children(menu),
+                            .children(download),
                     )
+                    .children(actions)
                     .children(revisions)
                     .children(notices)
                     .children(searches.then(|| self.draw_search(cx))),

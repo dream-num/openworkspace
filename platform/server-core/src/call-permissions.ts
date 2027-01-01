@@ -7,6 +7,7 @@ import type {
   MediaObjectBinding,
   ParticipantRole,
 } from "@open-workspace/core/call";
+import type { MeetingAccess } from "@open-workspace/core/call-after-meeting";
 import type { ParkedItem } from "@open-workspace/core/call-agenda";
 import type { CallOpenQuestion } from "@open-workspace/core/call-agent";
 import type { MinutesDocumentRequest, SummaryItem, Transcript } from "@open-workspace/core/call-artifacts";
@@ -110,11 +111,19 @@ export interface ArtifactPermissions {
   register(type: ArtifactType, source: ArtifactAuthority): void;
   record(context: ExecutionContext, call: string, action: "recording.start" | "recording.stop"): Promise<void>;
   artifact(context: ExecutionContext, resource: ResourceRef, action: ArtifactAction): Promise<void>;
-  /** Check the whole minutes source chain, then optionally grant or withdraw direct viewer access for one employee. */
+  /** Read the separately shared text, never a source passage. */
+  canReadBrief?(context: ExecutionContext, summary: string): Promise<boolean>;
+  hasRecording?(workspace: string, transcript: string): Promise<boolean>;
+  meetingViewers?(
+    context: ExecutionContext,
+    summary: string,
+  ): Promise<{ minutesViewers: string[]; replayViewers: string[] }>;
+  /** Check the source chain. A request decision and its viewer grants commit together. */
   shareEvidence?(
     context: ExecutionContext,
     summary: string,
-    change?: { user: string; shared: boolean; expectedRevision: number },
+    change?: { user: string; shared: boolean; expectedRevision: number; scope?: MeetingAccess },
+    decide?: () => Promise<unknown>,
   ): Promise<void>;
   /** Workers receive this narrow grant with the durable task; the region decision is made for the current operation. */
   job(context: ExecutionContext, resource: ResourceRef, action: ArtifactAction): Promise<void>;
@@ -215,6 +224,14 @@ export const MEETING_TRANSCRIPT_SOURCE = token<MeetingTranscriptSource>(
 
 /** Reads the literal Markdown export of an exact authorized draft for the Office editor. */
 export interface MeetingMinutesSource {
+  /** Locate the organizer's latest ready minutes for each transcript, without reading the meeting content. */
+  forCalls?(
+    workspace: string,
+    organizer: string,
+    calls: string[],
+  ): Promise<{ call: string; summary: string; revision: number; transcriptOnly?: boolean }[]>;
+  /** Bind a request to the organizer, session and exact ready revision without reading the text. */
+  locate?(workspace: string, summary: string): Promise<{ call: string; owner: string; revision: number } | undefined>;
   /** Hold an organizer's current minutes revision and export access through an approved delivery. */
   withOrganizerExport?<T>(
     context: ExecutionContext,

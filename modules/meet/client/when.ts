@@ -1,3 +1,4 @@
+import type { MeetingMinutesLink } from "@open-workspace/core/call-after-meeting";
 import type { Instant, LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { addDays, createTimeService, instant, parsePlainDate, weekDayOf } from "@open-workspace/intl/time";
 
@@ -15,6 +16,16 @@ export interface ScheduledMeeting {
   end?: number;
   timeZone: TimeZoneId;
   occurrence?: { start: Instant; end?: Instant; local: LocalDateTime };
+}
+
+/** Prefer the assigned occurrence. A manually linked event may have only the actual call interval. */
+export function minutesInOccurrence(
+  { startedAt, endedAt, occurrenceStart }: MeetingMinutesLink,
+  from: number,
+  to: number,
+) {
+  if (occurrenceStart !== undefined) return occurrenceStart >= from && occurrenceStart < to;
+  return startedAt < to && (startedAt >= from || (endedAt !== undefined && endedAt > from));
 }
 
 /** The calendar date an instant falls on in a zone. */
