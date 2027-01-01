@@ -238,7 +238,8 @@ async function recordObservation(
       "The connector returned no usable observation for this change event.",
     );
   const digest = fingerprintOf("automation.connection.read", { data: result.data });
-  return repository.atomically(run.workspace, async (store) => {
+  // Steps are keyed by run ID, so this short transaction must include the unpartitioned step store.
+  return repository.atomically(async (store) => {
     const flow = await store.documentFlow(run.workspace, run.flow, "update");
     const schedule = flow?.schedule;
     const previous = schedule?.observation;

@@ -517,9 +517,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("automation.flow.turnon", { id: made.id, revision: made.draftRevision }, ada);
     const [run] = await until(
       () => ok<{ id: string; state: string }[]>("automation.run.list", { format: "document", flow: made.id }, ada),
-      (runs) => runs[0]?.state === "done",
+      (runs) => runs[0]?.state === "done" || runs[0]?.state === "failed",
       "first observation",
     );
+    assert.equal(run.state, "done");
     const result = await w.settledRun(run.id, ada);
     assert.deepEqual(
       result.steps.map((step) => step.path),
