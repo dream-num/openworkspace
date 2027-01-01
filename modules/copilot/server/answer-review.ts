@@ -225,10 +225,14 @@ export function reviewAnswer(
     (entry) => !entry.excerpt && !!entry.name && request.includes(entry.name) && !reads.has(entry.file),
   );
   const acceptedGaps = request === t("copilot.review.partial");
-  if (!acceptedGaps && text === t("copilot.review.stalled"))
+  if (!acceptedGaps && text === t("copilot.lookup.unverified"))
     return choices(text, t("copilot.review.readAgain"), t("copilot.review.partial"));
   if (!acceptedGaps && (missing || failedRead)) {
-    return choices(t("copilot.review.file"), t("copilot.review.readAgain"), t("copilot.review.partial"));
+    return choices(
+      t(missing ? "copilot.review.file" : "copilot.lookup.unverified"),
+      t("copilot.review.readAgain"),
+      t("copilot.review.partial"),
+    );
   }
   // Only consult earlier evidence for an explicit calculation or continuation. A prior task may use similar units.
   const related =

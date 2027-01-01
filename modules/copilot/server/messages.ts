@@ -424,7 +424,6 @@ export default {
     "The calculation does not match. {left} {op} {right} = {value}. Should I recalculate or check the inputs with you?",
   "copilot.review.recalculate": "Revise the answer using {calculation}",
   "copilot.review.showInputs": "Show me the inputs and their sources first",
-  "copilot.review.stalled": "Repeated reads returned no new information. Can you point me to the missing source?",
   "copilot.review.file":
     "I could not verify a file you named. Can you share a readable copy or tell me how to proceed?",
   "copilot.review.missing": "How should I continue? You can also add the missing details here.",

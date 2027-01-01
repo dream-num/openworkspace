@@ -2310,7 +2310,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
           if (incompleteSource) return { answer: "", state: "failed" as const, error: incompleteSource };
           if (stalled) {
             const t = await copilotMessages(task.context);
-            return { answer: t("copilot.review.stalled"), state: "done" as const };
+            return { answer: t("copilot.lookup.unverified"), state: "done" as const };
           }
           if (task.lookup?.noMatches() && !pending.size && last?.stopReason === "stop") {
             const text = (await copilotMessages(task.context))("copilot.lookup.unverified");
