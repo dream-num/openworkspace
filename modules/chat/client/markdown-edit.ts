@@ -111,9 +111,15 @@ export function visualDraft(draft: ComposerDraft) {
   const { text, picked } = draft;
   const root = chatBold(text, parser.parse(text));
   const tables: Table[] = [];
+  // Match desktop's table order. A paragraph, list or quote above the grid
+  // can change its source offsets and tree path without moving a column.
+  const tableOrder = new Map<Table, number>();
   const plain: ComposerDraft = { text: text.match(/^\n*/)?.[0] ?? "", picked: [] };
   function visit(node: MarkdownNode) {
-    if (node.type === "table") tables.push(node);
+    if (node.type === "table") {
+      tableOrder.set(node, tables.length);
+      tables.push(node);
+    }
     if ("children" in node && node.children.length) {
       let last = 0;
       for (const child of node.children) {
@@ -137,7 +143,7 @@ export function visualDraft(draft: ComposerDraft) {
   }
   visit(root);
   plain.text += text.slice(root.children.at(-1)?.position?.end.offset ?? text.length).replace(/[^\n]/g, "");
-  return { root, tables, plain };
+  return { root, tables, tableOrder, plain };
 }
 
 export function tableAt(tables: Table[], at: number) {

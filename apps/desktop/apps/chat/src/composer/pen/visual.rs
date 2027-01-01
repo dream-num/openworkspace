@@ -50,6 +50,7 @@ impl ColumnGrip {
 pub(super) struct Visual {
     pieces: Vec<Piece>,
     active: usize,
+    tables: usize,
 }
 
 #[derive(Default)]
@@ -66,6 +67,7 @@ pub(super) struct Piece {
 
 struct Cell {
     table: Range<usize>,
+    order: usize,
     row: usize,
     column: usize,
     width: usize,
@@ -174,7 +176,23 @@ impl Visual {
         if text.starts_with('\n') {
             visual.pieces.push(Piece::default());
         }
-        for node in root.children()? {
+        let blocks = root.children()?;
+        for (index, node) in blocks.iter().enumerate() {
+            // Markdown drops blank lines between blocks. Without an editable
+            // position there, Enter above a table moves into its first cell.
+            if matches!(node, Node::Table(_))
+                && (index == 0 || matches!(blocks[index - 1], Node::Paragraph(_)))
+                && let Some(piece) = visual.pieces.last_mut()
+            {
+                let end = span(node)?
+                    .start
+                    .saturating_sub(if index == 0 { 2 } else { 1 });
+                let gap = piece.span.end..end;
+                if !gap.is_empty() && display.get(gap.clone())?.bytes().all(|b| b == b'\n') {
+                    piece.append(display, gap, Look::default())?;
+                    piece.span.end = end;
+                }
+            }
             visual.block(display, node)?;
         }
         if let Some((_, added)) = normalized {
@@ -227,6 +245,10 @@ impl Visual {
     fn block(&mut self, text: &str, node: &Node) -> Option<()> {
         let range = span(node)?;
         if let Node::Table(table) = node {
+            // Only tables count. Editing a paragraph can move every source
+            // offset and piece index while the same table stays in the draft.
+            let order = self.tables;
+            self.tables += 1;
             for (y, row) in table.children.iter().enumerate() {
                 let cells = row.children()?;
                 for (x, cell) in cells.iter().enumerate() {
@@ -242,6 +264,7 @@ impl Visual {
                         span: place,
                         cell: Some(Cell {
                             table: range.clone(),
+                            order,
                             row: y,
                             column: x,
                             width: cells.len(),
@@ -499,7 +522,11 @@ impl Composer {
         let Some(piece) = visual.pieces.get(index) else {
             return;
         };
-        let at = piece.looks.text.len();
+        let at = if piece.in_table() || piece.code {
+            piece.looks.text.len()
+        } else {
+            piece.looks.text.trim_end_matches('\n').len()
+        };
         self.pen.chosen = piece.source(at..at);
         visual.active = index;
         self.pen.next = None;
@@ -644,7 +671,6 @@ impl Composer {
         let paint = cx.paint();
         let table_row = || row().w_full().items_stretch().flex_none();
         let mut line = table_row();
-        let mut tables = 0;
         for (index, piece) in visual.pieces.iter().enumerate() {
             let selected = visual.active == index;
             let mut part = div()
@@ -653,15 +679,13 @@ impl Composer {
                 .w_full()
                 .min_h(px(28.))
                 .line_height(px(24.));
-            if let Some(cell) = &piece.cell {
-                if cell.row == 0 && cell.column == 0 {
-                    tables += 1;
-                }
-                let widths = self
-                    .pen
+            let widths = piece.cell.as_ref().and_then(|cell| {
+                self.pen
                     .widths
-                    .get(&tables)
-                    .filter(|w| w.len() == cell.width);
+                    .get(&cell.order)
+                    .filter(|w| w.len() == cell.width)
+            });
+            if let Some(cell) = &piece.cell {
                 part = part
                     .w(gpui::relative(1. / cell.width as f32))
                     .when_some(widths, |part, widths| part.w(widths[cell.column]))
@@ -709,16 +733,11 @@ impl Composer {
                     )
             };
             if let Some(cell) = &piece.cell {
-                let widths = self
-                    .pen
-                    .widths
-                    .get(&tables)
-                    .filter(|w| w.len() == cell.width);
                 if cell.row == 0 {
                     let bounds = Rc::new(std::cell::Cell::default());
                     let measured = bounds.clone();
                     let grip = ColumnGrip {
-                        table: tables,
+                        table: cell.order,
                         column: cell.column,
                         count: cell.width,
                         bounds,
@@ -779,6 +798,35 @@ impl Composer {
             }
         }
         body.into_any_element()
+    }
+}
+
+#[test]
+fn editable_lines_above_a_table_keep_their_source_positions() {
+    for prefix in ["", "Overview"] {
+        let lines = format!("{prefix}\n\n\n\n");
+        let text = format!("{lines}| A | B |\n| --- | --- |\n| 1 | 2 |");
+        let at = prefix.len() + 2;
+        let visual = Visual::read(&Looks::read(&text, &[]), at).unwrap();
+        let piece = visual.active();
+        assert!(!piece.in_table());
+        assert_eq!(piece.source(piece.local(&(at..at))), at..at);
+        assert_eq!(visual.plain(&text).text, format!("{lines}A\tB\n1\t2"));
+    }
+}
+
+#[test]
+fn paragraphs_do_not_renumber_identical_tables() {
+    let table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
+    for prefix in ["", "Before\n\n", "## Status\n\nBefore\n\n", ""] {
+        let text = format!("{prefix}{table}\n\nBetween\n\n{table}");
+        let visual = Visual::read(&Looks::read(&text, &[]), 0).unwrap();
+        let orders: Vec<_> = visual
+            .pieces
+            .iter()
+            .filter_map(|piece| piece.cell.as_ref().map(|cell| cell.order))
+            .collect();
+        assert_eq!(orders, [0, 0, 0, 0, 1, 1, 1, 1]);
     }
 }
 

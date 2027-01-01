@@ -3278,10 +3278,28 @@ test("CHAT-010: resize a draft column and expand a wide table in both accounts",
   }
   await expect(first).toContainText("验");
   expect(await widths()).toEqual(after);
+  await headers.first().click();
+  await ada.keyboard.press("ArrowUp");
+  await ada.keyboard.insertText("Overview");
+  await ada.keyboard.press("Enter");
+  await ada.keyboard.press("Enter");
+  await ada.keyboard.insertText("Before the table");
+  await expect(box.locator(".ch-markdown > div").nth(1)).toHaveText("Before the table");
+  await expect(headers).toHaveText(columns);
+  expect(await widths()).toEqual(after);
+  await ada.keyboard.press("Shift+Home");
+  await ada.keyboard.press("Backspace");
+  await ada.keyboard.press("Backspace");
+  await ada.keyboard.press("Backspace");
+  await expect(box).not.toContainText("Before the table");
+  await expect(headers).toHaveText(columns);
+  expect(await widths()).toEqual(after);
   await ada.keyboard.press("ControlOrMeta+Enter");
   await openConversation(grace, room.id);
   for (const page of [ada, grace]) {
     const post = message(timeline(page), "Release stage 14");
+    await expect(post).toContainText("Overview");
+    await expect(post).not.toContainText("Before the table");
     const expand = post.getByRole("button", { name: "Expand table" });
     await expand.click();
     const preview = page.getByRole("dialog", { name: "Table preview" });

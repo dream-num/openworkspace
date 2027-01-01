@@ -8,6 +8,18 @@ import { blockExit, cellAt, cellInput, sheetTable, tableData, tableText, visualD
 import { continuesMarkdown, markdownSource } from "./markdown.ts";
 import { changeRich, readRich, writeRich } from "./rich-draft.ts";
 
+test("CHAT-010: surrounding paragraphs do not renumber identical draft tables", () => {
+  const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
+  for (const prefix of ["", "Before\n\n", "## Status\n\nBefore\n\n", ""]) {
+    const text = `${prefix}${table}\n\nBetween\n\n${table}`;
+    const { tables, tableOrder } = visualDraft({ text, picked: [] });
+    assert.deepEqual(
+      tables.map((node) => tableOrder.get(node)),
+      [0, 1],
+    );
+  }
+});
+
 test("CHAT-010: punctuation bold preserves the exact cell selection and literal code", () => {
   const text = "| A | B |\n|---|---|\n| 用**C++**写**（测试）**程序 | `a**C++**b` |";
   const { plain, tables } = visualDraft({ text, picked: [] });

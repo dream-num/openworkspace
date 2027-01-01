@@ -3,7 +3,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, RefObject } from "react";
 import { EmojiGlyph } from "./AnimatedEmoji";
 import type { emojiDraft } from "./emoji-draft";
-import type { MarkdownNode } from "./markdown-edit";
+import type { visualDraft } from "./markdown-edit";
 import { MarkdownEditor } from "./MarkdownEditor";
 import type { RichDraft } from "./rich-draft";
 
@@ -154,7 +154,7 @@ export function RichEditor({
 }: {
   editor: RefObject<HTMLDivElement | null>;
   draft: RichDraft;
-  markdown?: MarkdownNode;
+  markdown?: ReturnType<typeof visualDraft>;
   slots: ReturnType<typeof emojiDraft>["slots"];
   label: string;
   disabled: boolean;
@@ -269,7 +269,7 @@ export function RichEditor({
       }}
     >
       {markdown ? (
-        <MarkdownEditor revision={revision} root={markdown} text={draft.text} />
+        <MarkdownEditor revision={revision} root={markdown.root} tableOrder={markdown.tableOrder} text={draft.text} />
       ) : (
         <Fragment key={revision}>
           <span>{contents(draft, slots)}</span>
