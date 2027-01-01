@@ -94,7 +94,9 @@ test("a recording owner requests a private transcript and jumps to the correspon
     expect(await requests()).toHaveLength(0);
     await panel.getByRole("button", { name: "Generate transcript" }).click();
     await expect(panel.getByText("Transcription complete")).toBeVisible();
-    await expect(panel.getByText("Organizer", { exact: true })).toBeVisible();
+    // An estimated voice on a shared microphone cannot be attributed to the device owner.
+    await expect(panel.getByText("Speaker 1", { exact: true })).toBeVisible();
+    await expect(panel.getByText("Organizer", { exact: true })).toHaveCount(0);
     await expect(panel.getByText(/Microphone room-mic|Estimated voice|Original recognition|avg_logprob/)).toHaveCount(
       0,
     );
