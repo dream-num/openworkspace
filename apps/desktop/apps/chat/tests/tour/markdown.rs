@@ -53,14 +53,16 @@ fn markdown(look: &str, language: Language, mark: &str) {
     tour.write("| --- | --- |");
     tour.keys("enter");
     tour.write("| QA | All ready now |");
-    tour.keys(
-        "left left left left left left shift-left shift-left shift-left shift-left shift-left",
-    );
+    tour.keys("left left left left left left");
+    for _ in "QA | All ready".chars() {
+        tour.keys("shift-left");
+    }
     tour.click("bold");
     tour.shot("table-bold-draft");
     tour.keys("secondary-enter");
-    tour.until("bold stays inside the selected table cell", |_| {
-        (sample.last()["text"] == "| Stage | Status |\n| --- | --- |\n| QA | All **ready** now |")
+    tour.until("bold stays inside each selected table cell", |_| {
+        (sample.last()["text"]
+            == "| Stage | Status |\n| --- | --- |\n| **QA** | **All ready** now |")
             .then_some(())
     });
     tour.shot("table-bold");

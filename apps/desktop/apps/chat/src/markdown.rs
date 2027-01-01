@@ -59,19 +59,61 @@ pub fn for_display(text: &str) -> gpui::SharedString {
     if !text.contains('\n') {
         return text;
     }
+    let text = table_source(&text).map(Into::into).unwrap_or(text);
+    preserve_breaks(&text).map(Into::into).unwrap_or(text)
+}
+
+fn parse(text: &str) -> Option<Node> {
     // Match GPUI's fallback for malformed input (wooorm/markdown-rs#275).
-    std::panic::catch_unwind(|| preserve_breaks(&text))
-        .ok()
-        .flatten()
-        .map(Into::into)
-        .unwrap_or(text)
+    std::panic::catch_unwind(|| {
+        let mut options = ParseOptions::gfm();
+        options.constructs.math_flow = true;
+        options.constructs.math_text = true;
+        to_mdast(text, &options).ok()
+    })
+    .ok()?
+}
+
+// markdown-rs gives leading formatting marks precedence over a pipe table.
+// Hide just the first marker of a possible row to locate the cells at their
+// original byte offsets. Never change the source sent or shown in the field.
+fn table_probe(text: &str) -> Option<String> {
+    static ROW: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?m)^ {0,3}(\*\*|~~|_|`)[^\s`~|][^\n|]*\|").unwrap());
+    let mut probe = None;
+    for row in ROW.captures_iter(text) {
+        let at = row.get(1)?.start();
+        let copy = probe.get_or_insert_with(|| text.to_owned());
+        copy.replace_range(at..at + 1, "x");
+    }
+    probe
+}
+
+fn table_source(text: &str) -> Option<String> {
+    let probe = table_probe(text)?;
+    let root = parse(&probe)?;
+    let mut result = String::new();
+    let mut from = 0;
+    for block in root.children()? {
+        let Node::Table(table) = block else { continue };
+        for row in &table.children {
+            let at = row.position()?.start.offset;
+            if probe.as_bytes().get(at) != text.as_bytes().get(at) {
+                result.push_str(text.get(from..at)?);
+                result.push('|');
+                from = at;
+            }
+        }
+    }
+    if result.is_empty() {
+        return None;
+    }
+    result.push_str(&text[from..]);
+    Some(result)
 }
 
 fn preserve_breaks(text: &str) -> Option<String> {
-    let mut options = ParseOptions::gfm();
-    options.constructs.math_flow = true;
-    options.constructs.math_text = true;
-    let root = to_mdast(text, &options).ok()?;
+    let root = parse(text)?;
     let mut display = String::new();
     let mut from = 0;
     let mut pending = vec![&root];
@@ -144,20 +186,108 @@ pub fn in_fence(before: &str) -> bool {
     fence.is_some()
 }
 
+/// Use the inline content of each cell. The pipes, alignment row and
+/// surrounding spaces must stay outside the marks.
+fn selected_cells(text: &str, chosen: &Range<usize>) -> Option<Vec<Range<usize>>> {
+    if chosen.is_empty() || !text.contains('|') {
+        return None;
+    }
+    let probe = table_probe(text);
+    let root = parse(probe.as_deref().unwrap_or(text))?;
+    let selected = &text[chosen.clone()];
+    let chosen = chosen.end - selected.trim_start().len()..chosen.start + selected.trim_end().len();
+    for block in root.children()? {
+        let Node::Table(table) = block else { continue };
+        let span = block.position()?;
+        if chosen.start < span.start.offset || chosen.end > span.end.offset {
+            continue;
+        }
+        let mut cells = Vec::new();
+        for row in &table.children {
+            for cell in row.children()? {
+                let content = cell.children()?;
+                let (Some(first), Some(last)) = (content.first(), content.last()) else {
+                    continue;
+                };
+                let start = chosen.start.max(first.position()?.start.offset);
+                let end = chosen.end.min(last.position()?.end.offset);
+                if start < end {
+                    let selected = text.get(start..end)?;
+                    let from = end - selected.trim_start().len();
+                    let to = start + selected.trim_end().len();
+                    if from < to {
+                        cells.push(from..to);
+                    }
+                }
+            }
+        }
+        return Some(cells);
+    }
+    None
+}
+
+/// When cells share a selection, the closing marks of the first cell
+/// and the opening marks of the last one lie inside the selection.
+fn enclosed(text: &str, span: &Range<usize>, signs: &str) -> Option<Range<usize>> {
+    let start = if text[..span.start].ends_with(signs) {
+        span.start
+    } else if text[span.clone()].starts_with(signs) {
+        span.start + signs.len()
+    } else {
+        return None;
+    };
+    let end = if text[span.end..].starts_with(signs) {
+        span.end
+    } else if text[span.clone()].ends_with(signs) {
+        span.end - signs.len()
+    } else {
+        return None;
+    };
+    (start <= end).then_some(start..end)
+}
+
 /// The selection stays between the delimiters. A second press takes them away.
 pub fn toggle(looks: &mut Looks, chosen: Range<usize>, signs: &str) -> Range<usize> {
-    let Range { start, end } = chosen;
-    let size = signs.len();
+    let cells = selected_cells(&looks.text, &chosen);
+    let spans: Vec<_> = match cells {
+        Some(cells) => cells
+            .into_iter()
+            .map(|span| match enclosed(&looks.text, &span, signs) {
+                Some(inner) => (inner, true),
+                None => (span, false),
+            })
+            .collect(),
+        None => {
+            let marked = looks.text[..chosen.start].ends_with(signs)
+                && looks.text[chosen.end..].starts_with(signs);
+            vec![(chosen.clone(), marked)]
+        }
+    };
+    let remove = spans.iter().all(|(_, marked)| *marked);
     let plain = Look::default();
-    if looks.text[..start].ends_with(signs) && looks.text[end..].starts_with(signs) {
-        looks.replace(end..end + size, "", plain);
-        looks.replace(start - size..start, "", plain);
-        start - size..end - size
-    } else {
-        looks.replace(end..end, signs, plain);
-        looks.replace(start..start, signs, plain);
-        start + size..end + size
+    let original = looks.text.len();
+    let size = signs.len();
+    let mut result = chosen;
+    for (index, (span, marked)) in spans.into_iter().enumerate() {
+        let mut start = span.start + looks.text.len() - original;
+        let mut end = span.end + looks.text.len() - original;
+        if remove {
+            looks.replace(end..end + size, "", plain);
+            looks.replace(start - size..start, "", plain);
+            start -= size;
+            end -= size;
+        } else if !marked {
+            looks.replace(end..end, signs, plain);
+            looks.replace(start..start, signs, plain);
+            start += size;
+            end += size;
+        }
+        if index == 0 {
+            result.start = start;
+        }
+        result.end = end;
     }
+    result
 }
 
 pub fn signs(mark: Mark) -> Option<&'static str> {
@@ -191,6 +321,22 @@ fn the_bubble_keeps_each_line_around_and_inside_bold_text() {
         let shown: String = paragraph.children().iter().map(|run| run.text()).collect();
         assert_eq!(shown, expected);
     }
+}
+
+#[test]
+fn bold_first_cells_keep_rows_in_a_table_without_outer_pipes() {
+    use gpui_base::text::editor_host::{BlockNode, parse_markdown};
+    let source = "Stage | Status\n:-- | --:\n**QA** | **Open**\n**UI** | **Ready**";
+    let display = for_display(source);
+    let blocks = parse_markdown(&display, Default::default()).unwrap();
+    assert!(matches!(blocks.as_slice(), [BlockNode::Table(_)]));
+    let header = "**Stage** | **Status**\n:-- | --:\nQA | Open";
+    let blocks = parse_markdown(&for_display(header), Default::default()).unwrap();
+    assert!(matches!(blocks.as_slice(), [BlockNode::Table(_)]));
+    let separator = "| A | B |\n| --- | --- |\n***\nNext paragraph";
+    assert_eq!(for_display(separator), separator);
+    let code = format!("```text\n{source}\n```");
+    assert_eq!(for_display(&code), code);
 }
 
 #[test]

@@ -306,6 +306,20 @@ fn the_same_messages_use_markdown_on_the_page_and_the_desktop() {
 }
 
 #[test]
+fn bold_stays_in_the_selected_cells_and_a_second_press_removes_it() {
+    let cases = include_str!("../../../../../../modules/chat/client/markdown-cell-cases.json");
+    let cases: Vec<(String, String, String)> = serde_json::from_str(cases).unwrap();
+    for (text, selection, expected) in cases {
+        let mut looks = Looks::read(&text, &[]);
+        let start = text.find(&selection).unwrap();
+        let chosen = crate::markdown::toggle(&mut looks, start..start + selection.len(), "**");
+        assert_eq!(looks.sent().text, expected, "{selection}");
+        crate::markdown::toggle(&mut looks, chosen, "**");
+        assert_eq!(looks.sent().text, text, "{selection}");
+    }
+}
+
+#[test]
 fn typing_preserves_markdown_source_and_caret() {
     for text in [
         "**bold**",

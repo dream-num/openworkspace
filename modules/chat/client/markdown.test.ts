@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { inCodeFence } from "@open-workspace/chat-contracts/text";
 import { formatMarkdown } from "./formatting.ts";
 import cases from "./markdown-cases.json" with { type: "json" };
+import cellCases from "./markdown-cell-cases.json" with { type: "json" };
 import { continuesMarkdown, markdownSource } from "./markdown.ts";
 import { readRich, writeRich } from "./rich-draft.ts";
 
@@ -27,6 +28,28 @@ test("CHAT-011: a picked name in a code example stays literal through a nested f
   assert.ok(inCodeFence("````ts\n```\n@Ada"));
   assert.ok(inCodeFence("~~~py\n```\n@Ada"));
   assert.equal(inCodeFence("~~~py\npass\n~~~~\n@Ada"), false);
+});
+
+test("CHAT-010: bold stays in the selected table cells and a second press removes it", () => {
+  for (const [text, selection, expected] of cellCases) {
+    const start = text.indexOf(selection);
+    const draft = { text, picked: [] };
+    const result = formatMarkdown(draft, start, start + selection.length, "*");
+    assert.equal(result?.draft.text ?? text, expected, selection);
+    if (result) assert.deepEqual(formatMarkdown(result.draft, result.start, result.end, "*")?.draft, draft);
+  }
+});
+
+test("CHAT-010: formatting next to a table pipe toggles without padding", () => {
+  const header = "|A|B|\n|---|---|\n|";
+  const draft = { text: header + "QA|UI|", picked: [] };
+  for (const mark of ["*", "_", "`", "~"] as const) {
+    const signs = mark === "*" || mark === "~" ? mark.repeat(2) : mark;
+    const result = formatMarkdown(draft, header.length, header.length + 5, mark);
+    assert.ok(result);
+    assert.equal(result.draft.text, header + signs + "QA" + signs + "|" + signs + "UI" + signs + "|");
+    assert.deepEqual(formatMarkdown(result.draft, result.start, result.end, mark)?.draft, draft);
+  }
 });
 
 test("CHAT-010: toolbar buttons wrap and unwrap Markdown source without turning bold into italic", () => {
