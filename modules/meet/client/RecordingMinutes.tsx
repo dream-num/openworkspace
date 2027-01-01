@@ -14,7 +14,7 @@ import { minutesDocumentCommand, proposeMinutesTodos } from "@open-workspace/cor
 import type { MeetingSummary, RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { useEffect, useRef, useState } from "react";
 import { useRecordingResult } from "./recording-result";
-import { hasMeetingNotes, passageTarget, recordingTimeLabel } from "./recording-timeline";
+import { hasMeetingNotes, microphoneNumbers, passageTarget, voiceKey, recordingTimeLabel } from "./recording-timeline";
 import type { ReplayClocks, ReplayTarget } from "./recording-timeline";
 
 export function RecordingTime({
@@ -284,6 +284,8 @@ export function RecordingMinutes({
     found.sourceRevision === transcript.revision
       ? found
       : undefined;
+  const speakers = microphoneNumbers(transcript.segments);
+  const names = new Map(recording.tracks.map((track) => [track.id, track.user.name]));
   const passages = minutes?.state === "ready" ? reviewPassages(minutes, transcript) : undefined;
   return (
     <section aria-label={t("meet.minutes.title")} className="mr-transcript mr-minutes">
@@ -469,9 +471,14 @@ export function RecordingMinutes({
                   {passages.uncited.map((segment) => (
                     <li key={segment.segmentId}>
                       <RecordingTime segment={segment} target={passageTarget(clocks, segment)} play={play} />{" "}
-                      <span>
-                        {t("meet.transcript.endpoint", { endpoint: segment.speaker.endpointId ?? segment.sourceTrack })}
-                      </span>
+                      {!segment.speaker.confirmedUserId && (
+                        <span>
+                          {(segment.speaker.label ? undefined : names.get(segment.sourceTrack)) ??
+                            t("meet.transcript.endpoint", {
+                              endpoint: String(speakers.get(voiceKey(segment))),
+                            })}
+                        </span>
+                      )}
                       <p lang={segment.language}>{segment.text}</p>
                       {segment.speaker.confirmedUserId && (
                         <p>

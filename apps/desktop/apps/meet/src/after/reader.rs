@@ -2,12 +2,13 @@
 
 use super::{
     Recording, being_made, clock_of,
-    files::{label_of, play, playable, save},
+    files::{download, play, save},
     later, leave,
     minutes::Minutes,
     source::{Cited, Found, How, Source, find, find_revision},
     transcript::Speech,
 };
+use crate::call::messages_button;
 use crate::page::{
     Go,
     names::Names,
@@ -17,7 +18,7 @@ use gpui::{
     AnyElement, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, InteractiveElement,
     IntoElement, ParentElement, Render, Styled, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{button::ButtonVariants, menu::DropdownMenu};
+use gpui_component::button::ButtonVariants;
 use ows_api::{
     meet::{MeetingGet, MeetingGetInput},
     minutes::{SummaryGet, SummaryGetInput, summary_get::Summary},
@@ -32,7 +33,7 @@ use ows_ui::{
     pane::{Pane, Room},
     parts::{
         Ask, button, chip, column, confirm, empty, failed, field, glyph, heading, icon_button,
-        main_head, menu_item, quiet, row, toast, toast_note, toast_problem, waiting,
+        main_head, quiet, row, toast, toast_note, toast_problem, waiting,
     },
     pick::{People, choice_button},
     tip::Tip,
@@ -367,9 +368,10 @@ impl Reader {
     }
 
     fn draw_actions(&self, recording: &Recording, narrow: bool, cx: &mut Context<Self>) -> Div {
-        let objects = playable(recording);
+        let playable = matches!(recording.state.as_str(), "ready" | "partial")
+            && !recording.objects.is_empty();
         let id = recording.id.clone();
-        let plays = (!objects.is_empty()).then(|| {
+        let plays = playable.then(|| {
             button("play")
                 .primary()
                 .icon(glyph("play_arrow").size(px(18.)))
@@ -379,49 +381,26 @@ impl Reader {
         });
         let this = cx.entity();
         let known = recording.clone();
-        let saves = (recording.you.export && !objects.is_empty()).then(|| {
-            let labelled: Vec<_> = objects
-                .iter()
-                .map(|object| (object.clone(), label_of(recording, object, cx)))
-                .collect();
-            let words = cx.text("meet.recordingFile.download");
-            div().relative().named("download").child(
-                button("download")
-                    .icon(glyph("download").size(px(18.)))
-                    // A narrow window has room for the title or for this word.
-                    .map(|button| {
-                        if narrow {
-                            button.accessibility_label(words.clone()).tip(words)
-                        } else {
-                            button.label(words)
-                        }
-                    })
-                    .dropdown_caret(true)
-                    .dropdown_menu(move |menu, _, _| {
-                        let menu = menu.scrollable(true).max_h(px(360.));
-                        labelled.iter().fold(menu, |menu, (object, label)| {
-                            let (this, known) = (this.clone(), known.clone());
-                            let object = object.clone();
-                            let size = ows_ui::when::size(object.size);
-                            let icon = if object.media_type.starts_with("audio/") {
-                                "audio_file"
+        let saves = download(recording)
+            .filter(|_| playable && recording.you.export)
+            .map(|file| {
+                let object = file.clone();
+                let words = cx.text("meet.recordingFile.download");
+                div().relative().named("download").child(
+                    button("download")
+                        .icon(glyph("download").size(px(18.)))
+                        .map(|button| {
+                            if narrow {
+                                button.accessibility_label(words.clone()).tip(words)
                             } else {
-                                "video_file"
-                            };
-                            menu.item(
-                                menu_item(
-                                    format!("save {}", object.name),
-                                    icon,
-                                    format!("{label} · {size}"),
-                                )
-                                .on_click(move |_, window, cx| {
-                                    this.update(cx, |_, cx| save(&known, &object, window, cx));
-                                }),
-                            )
+                                button.label(words)
+                            }
                         })
-                    }),
-            )
-        });
+                        .on_click(move |_, window, cx| {
+                            this.update(cx, |_, cx| save(&known, &object, window, cx));
+                        }),
+                )
+            });
         let shared = recording.clone();
         let shares = recording.you.share.then(|| {
             icon_button("share", "person_add", cx.text("meet.detail.shareRecording"))
@@ -493,6 +472,7 @@ impl Reader {
                     .children(length.map(|length| quiet(length, cx)))
                     .children(quality)
                     .child(quiet(cx.text_with("meet.detail.startedBy", &by), cx))
+                    .child(messages_button(&recording.call_id, cx))
                     .named("recording-facts"),
             )
             .children(partial)

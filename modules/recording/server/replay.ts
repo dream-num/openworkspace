@@ -2,21 +2,28 @@ import { isMeetingMix } from "@open-workspace/core/recorder-service";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { RecordingRecord, RecordingRepository, StoredObject } from "./repository.ts";
 
-/** A partial capture or a failed composition keeps its playable sources for recovery. */
+/** A verified mix can cover a partial capture. Only complete recordings qualify for source cleanup. */
 export function selectReplay(recording: RecordingRecord) {
-  if (recording.origin.type !== "meet.meeting" || recording.state !== "ready" || !recording.durationMs) return;
+  if (
+    recording.origin.type !== "meet.meeting" ||
+    (recording.state !== "ready" && recording.state !== "partial") ||
+    !recording.durationMs
+  )
+    return;
   const video = recording.tracks.some((track) => track.kind === "video");
   const mix = recording.objects.find((item) => !item.track && isMeetingMix(item));
-  if (
-    mix &&
-    mix.size > 0 &&
-    mix.durationMs > 0 &&
-    Math.abs(mix.durationMs - recording.durationMs) <= 120 &&
-    mix.mediaType.startsWith("video/") === video
-  )
-    return mix;
+  if (mix) {
+    if (!(mix.size > 0 && mix.durationMs > 0 && Math.abs(mix.durationMs - recording.durationMs) <= 120)) return;
+    if (mix.mediaType.startsWith("video/")) return video ? mix : undefined;
+    // A failed camera can leave a perfectly usable audio mix. Never hide a surviving video behind audio.
+    if (!video) return mix;
+    const keptVideo = recording.tracks.some(
+      (track) => track.kind === "video" && (track.object || track.segments.some((part) => part.object)),
+    );
+    return recording.state === "partial" && !keptVideo ? mix : undefined;
+  }
   // The native recorder can join a single microphone without re-encoding it.
-  if (mix || video || recording.tracks.length !== 1) return;
+  if (recording.state !== "ready" || video || recording.tracks.length !== 1) return;
   const [track] = recording.tracks;
   if (!track.segments.length || !track.segments.every((part, i) => !i || part.startMs === track.segments[i - 1].endMs))
     return;

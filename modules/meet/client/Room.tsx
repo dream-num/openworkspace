@@ -12,7 +12,6 @@ import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { release, useKeptPlaced } from "@open-workspace/client-core/kept";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
@@ -99,7 +98,6 @@ import { AgendaPanel, AgendaPill, useCallAgenda } from "./AgendaPanel";
 import {
   AgentFaceOf,
   AgentHostActBanner,
-  AgentMark,
   AgentPerson,
   AgentPill,
   AgentTile,
@@ -112,7 +110,7 @@ import {
 } from "./AgentTile";
 import type { HostingAgent } from "./AgentTile";
 import { AssistantPanel, useAssistantHistory } from "./AssistantPanel";
-import { AttendanceControl } from "./Attendance";
+import { AttendanceControl, SessionMessages } from "./Attendance";
 import { MicrophoneLevel, SpeakerTest } from "./AudioCheck";
 import { BackgroundPanel, BackgroundPreview, BackgroundStatus, useEffects } from "./Backgrounds";
 import { createBackgrounds } from "./call/background";
@@ -140,6 +138,8 @@ import { createRosterRefresh, participantCount, stageTiles } from "./call/roster
 import { diffCallSoundEvents, shouldPlayRingback } from "./call/sound-effects";
 import { speakerTracker } from "./call/speaker";
 import { Track, useCallMedia } from "./CallMedia";
+import { MessageItems } from "./CallMessages";
+import type { Message } from "./CallMessages";
 import { CaptionBand, CaptionTranslationControl, useCallCaptions } from "./Captions";
 import { Avatar, MEET_EVENTS, MEETING_ORIGIN } from "./common";
 import type { MeetingView } from "./common";
@@ -1012,7 +1012,10 @@ function ScopedRoom({
         </button>
       </div>
     );
-  if (ended) return <Ended title={t(ended)} />;
+  if (ended) {
+    const left = ended === "meet.ended.left" || ended === "meet.ended.ended";
+    return <Ended title={t(ended)} call={left && joined?.admission.outcome === "admit" ? call : undefined} />;
+  }
   if (readError && !meeting && !joined) return <Ended title={t("meet.ended.failed")} text={readError} />;
   if (problem && !joined) return <Ended title={t("meet.ended.failed")} text={problem} />;
   if (!joined) {
@@ -2896,7 +2899,7 @@ function GreenRoom({
   );
 }
 
-function Ended({ title, text, again }: { title: string; text?: string; again?: () => void }) {
+function Ended({ title, text, again, call }: { title: string; text?: string; again?: () => void; call?: string }) {
   const t = useT();
   return (
     <PageSurface mode="file" app={appById("meet")} title={title} chrome={{ bar: false }}>
@@ -2915,6 +2918,7 @@ function Ended({ title, text, again }: { title: string; text?: string; again?: (
           <h1>{title}</h1>
           {text && <p>{text}</p>}
           <div className="me-actions">
+            {call && <SessionMessages call={call} />}
             {again && (
               <button type="button" className="me-again" onClick={again}>
                 {t("meet.ended.rejoin")}
@@ -3289,18 +3293,8 @@ function People({
   );
 }
 
-interface Message {
-  files?: string[];
-  id: string;
-  author: { id: string; name: string };
-  byAgent?: boolean;
-  text: string;
-  at: number;
-}
-
 function Chat({ call, workspaceChat }: { call: string; workspaceChat: boolean }) {
   const t = useT();
-  const locale = useLocale();
   const [messages, setMessages] = useState<Message[]>([]);
   const [picking, setPicking] = useState(false);
   const [files, setFiles] = useState<{ id: string; name: string }[]>([]);
@@ -3347,7 +3341,6 @@ function Chat({ call, workspaceChat }: { call: string; workspaceChat: boolean })
       setSending(false);
     }
   };
-  const time = displayDateFormatter(locale, { hour: "numeric", minute: "2-digit" });
   return (
     <div className="mm">
       <p className="mm-note">{t("meet.chat.note")}</p>
@@ -3357,22 +3350,7 @@ function Chat({ call, workspaceChat }: { call: string; workspaceChat: boolean })
         </a>
       )}
       <ol className="mm-list">
-        {messages.map((message) => (
-          <li key={message.id} data-by-agent={message.byAgent ? "true" : undefined}>
-            <strong>
-              {saidName(message.author.name, t)}
-              {message.byAgent && (
-                <>
-                  {" "}
-                  <AgentMark />
-                </>
-              )}
-            </strong>
-            <time>{time(message.at)}</time>
-            <p>{message.text}</p>
-            <DriveLinkCards text={message.text} files={message.files} />
-          </li>
-        ))}
+        <MessageItems messages={messages} />
         <div ref={end} />
       </ol>
       {problem && (

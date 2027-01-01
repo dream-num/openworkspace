@@ -9,7 +9,7 @@ import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
 import { indexedPassage } from "./support/knowledge.ts";
 import { startModelStub } from "./support/model-stub.mjs";
 
-test("a recording owner requests a private transcript and jumps to the recorded microphone on its timeline", async ({
+test("a recording owner requests a private transcript and jumps to the corresponding speech on the meeting timeline", async ({
   page,
 }, info) => {
   test.setTimeout(Math.max(info.timeout, 90_000));
@@ -94,17 +94,15 @@ test("a recording owner requests a private transcript and jumps to the recorded 
     expect(await requests()).toHaveLength(0);
     await panel.getByRole("button", { name: "Generate transcript" }).click();
     await expect(panel.getByText("Transcription complete")).toBeVisible();
-    await expect(panel.getByText("Microphone room-mic")).toBeVisible();
-    await expect(panel.getByText("Estimated voice 1")).toBeVisible();
+    await expect(panel.getByText("Organizer", { exact: true })).toBeVisible();
+    await expect(panel.getByText(/Microphone room-mic|Estimated voice|Original recognition|avg_logprob/)).toHaveCount(
+      0,
+    );
     await expect(panel.getByText("private-provider-label")).toHaveCount(0);
     await expect(panel.getByText("A short meeting.")).toHaveAttribute("lang", "en");
     await expect(panel.getByText("Overlapping speech", { exact: true })).toBeVisible();
     await expect(panel.getByText("Uncertain speaker attribution")).toBeVisible();
     await expect(panel.getByText("Inaudible passage")).toHaveCount(0);
-    const source = panel.getByText("Original recognition from whisper-1");
-    await source.click();
-    await expect(panel.getByText("Whisper average token log probability (avg_logprob) 0")).toBeVisible();
-    await expect(panel.getByText("Whisper probability of no speech (no_speech_prob) 0")).toBeVisible();
     const evidenceImage = test.info().outputPath("original-speech-evidence.png");
     await panel.screenshot({ path: evidenceImage });
     await test.info().attach("original-speech-evidence", { path: evidenceImage, contentType: "image/png" });
@@ -143,9 +141,7 @@ test("a recording owner requests a private transcript and jumps to the recorded 
         URL.revokeObjectURL(url);
       }
     }, vtt);
-    expect(cues).toEqual([
-      { id: "mic-1%3A0", start: 1.01, end: 1.08, text: "A short meeting.", voice: "Microphone room-mic" },
-    ]);
+    expect(cues).toEqual([{ id: "mic-1%3A0", start: 1.01, end: 1.08, text: "A short meeting.", voice: "Speaker 1" }]);
     const seek = panel.getByRole("button", { name: "0:01", exact: true });
     await seek.click();
     const player = page.getByLabel("Play the recording");
@@ -205,7 +201,7 @@ test("a recording owner requests a private transcript and jumps to the recorded 
     expect(citationHref).toBeTruthy();
     await page.goto(server.origin + "/" + citationHref);
     await expect(page.getByText("Revised résumé.", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Listen to original microphone" }).click();
+    await page.getByRole("button", { name: "Revised résumé.", exact: true }).click();
     await expect
       .poll(() => page.getByLabel("Play the recording").evaluate((element: HTMLMediaElement) => element.currentTime))
       .toBeGreaterThanOrEqual(0.009);
@@ -232,7 +228,7 @@ test("a recording owner requests a private transcript and jumps to the recorded 
     ).toBe(true);
     await page.goto("about:blank");
     await page.goto(server.origin + "/#/file/" + partial.id);
-    await expect(page.getByText("Part of this recording was lost.", { exact: false })).toBeVisible();
+    await expect(page.getByText("Some of the meeting could not be saved.", { exact: false })).toBeVisible();
     await panel.getByRole("button", { name: "Generate transcript" }).click();
     await expect(panel.getByText("A short meeting.", { exact: true })).toBeVisible();
     expect(await requests()).toHaveLength(2);
@@ -253,11 +249,12 @@ test("a recording owner requests a private transcript and jumps to the recorded 
     await page.goto(server.origin + "/#/file/" + segmented.id);
     await panel.getByRole("button", { name: "Generate transcript" }).click();
     await panel.getByRole("button", { name: "40:00", exact: true }).click();
-    await expect(player).toHaveAttribute("src", new RegExp("/" + segmented.id + "/objects/microphone\\.1\\.ogg$"));
+    await expect(page.getByRole("combobox", { name: "Recording track" })).toHaveCount(0);
     await expect
-      .poll(() => player.evaluate((element: HTMLMediaElement) => element.currentTime))
-      .toBeGreaterThanOrEqual(0.009);
-    expect(await player.evaluate((element: HTMLMediaElement) => element.currentTime)).toBeLessThan(0.2);
+      .poll(() =>
+        page.getByRole("slider", { name: /Meeting time/ }).evaluate((el: HTMLInputElement) => el.valueAsNumber),
+      )
+      .toBeGreaterThanOrEqual(2_400_009);
     await test.info().attach("late-recording-segment", { body: await panel.screenshot(), contentType: "image/png" });
 
     const marked = await finishedRecording(db, server.blobs, principal.user.id, principal.workspace.id);
@@ -309,9 +306,9 @@ test("a recording owner requests a private transcript and jumps to the recorded 
     await page.goto(server.origin + "/#/file/" + missing.id);
     await expect(panel.getByRole("button", { name: "Generate transcript" })).toBeVisible();
     await panel.getByRole("button", { name: "Generate transcript" }).click();
-    await expect(panel.getByRole("status")).toContainText("The original microphone is missing", { timeout: 20_000 });
+    await expect(panel.getByRole("status")).toContainText("Some audio is missing", { timeout: 20_000 });
     await page.reload();
-    await expect(panel.getByRole("status")).toContainText("Restore the intact original");
+    await expect(panel.getByRole("status")).toContainText("A complete transcript is unavailable.");
   } finally {
     await db.close();
     await stub.close();

@@ -3,12 +3,12 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { Search, Volume2 } from "@open-workspace/client-core/ui/icons";
+import { Search } from "@open-workspace/client-core/ui/icons";
 import { searchTranscript } from "@open-workspace/core/call-artifacts";
-import type { Transcript, TranscriptMatches } from "@open-workspace/core/call-artifacts";
+import type { RecordingTrack, Transcript, TranscriptMatches } from "@open-workspace/core/call-artifacts";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currentPassages, microphoneNumbers, passageTarget } from "./recording-timeline";
-import type { ReplayClocks } from "./recording-timeline";
+import { currentPassages, microphoneNumbers, passageTarget, voiceKey } from "./recording-timeline";
+import type { ReplayClocks, ReplayMedia } from "./recording-timeline";
 import { RecordingTime } from "./RecordingMinutes";
 import { TranscriptPassage } from "./TranscriptPassage";
 
@@ -19,15 +19,15 @@ export function TranscriptPassages({
   play,
   refresh,
   highlightedSegmentId,
-  singleReplay,
+  tracks,
 }: {
   transcript: Transcript;
   clocks: ReplayClocks;
-  media: HTMLMediaElement | null;
+  media: ReplayMedia | null;
   play(object: string, seconds: number): void;
   refresh(): void;
   highlightedSegmentId?: string;
-  singleReplay?: boolean;
+  tracks?: RecordingTrack[];
 }) {
   const t = useT(),
     locale = useLocale();
@@ -39,10 +39,8 @@ export function TranscriptPassages({
   const [follow, setFollow] = useState(!highlightedSegmentId),
     [current, setCurrent] = useState<string[]>();
   const selected = media?.dataset.object;
-  const microphones = useMemo(
-    () => (singleReplay ? microphoneNumbers(transcript.segments) : undefined),
-    [singleReplay, transcript.segments],
-  );
+  const speakers = useMemo(() => microphoneNumbers(transcript.segments), [transcript.segments]);
+  const names = useMemo(() => new Map(tracks?.map((track) => [track.id, track.user.name])), [tracks]);
   useEffect(() => {
     if (!highlightedSegmentId) return;
     const panel = list.current;
@@ -117,7 +115,6 @@ export function TranscriptPassages({
       segments.map((segment) => ({
         segment,
         target: passageTarget(clocks, segment, selected),
-        original: passageTarget(clocks, segment),
       })),
     [clocks, segments, selected],
   );
@@ -201,13 +198,12 @@ export function TranscriptPassages({
               if (event.target.matches("input,textarea,summary")) setFollow(false);
             }}
           >
-            {rows.map(({ segment, target, original }) => {
-              const input = segment.speaker.endpointId ?? segment.sourceTrack;
-              const number = microphones?.get(input);
-              const microphone =
-                microphones?.size === 1
-                  ? t("meet.green.microphone")
-                  : t("meet.transcript.endpoint", { endpoint: number?.toLocaleString(locale) ?? input });
+            {rows.map(({ segment, target }) => {
+              const input = voiceKey(segment);
+              const number = speakers.get(input);
+              const speaker =
+                (segment.speaker.label ? undefined : names.get(segment.sourceTrack)) ??
+                t("meet.transcript.endpoint", { endpoint: number?.toLocaleString(locale) ?? "" });
               const active = current?.includes(segment.segmentId);
               const highlighted = highlightedSegmentId === segment.segmentId;
               return (
@@ -220,9 +216,7 @@ export function TranscriptPassages({
                 >
                   <div className="mr-passage-head">
                     <RecordingTime segment={segment} target={target} play={play} />
-                    <span title={number ? t("meet.transcript.endpoint", { endpoint: input }) : undefined}>
-                      {microphone}
-                    </span>
+                    {!segment.speaker.confirmedUserId && <span>{speaker}</span>}
                     {active && <strong>{t("meet.transcript.current")}</strong>}
                   </div>
                   <TranscriptPassage
@@ -233,17 +227,6 @@ export function TranscriptPassages({
                     refresh={refresh}
                     seek={target && (() => play(target.object, target.seconds))}
                   />
-                  {!singleReplay && (!original || clocks.get(original.object)?.track) && (
-                    <Button
-                      icon={Volume2}
-                      disabled={!original}
-                      onClick={() => {
-                        if (original) play(original.object, original.seconds);
-                      }}
-                    >
-                      {t("meet.transcript.playOriginal")}
-                    </Button>
-                  )}
                 </li>
               );
             })}

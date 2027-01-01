@@ -7,9 +7,8 @@ import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { RecordingView } from "@open-workspace/core/call-artifacts";
-import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
-import { accountsServer } from "./testing.ts";
+import { accountsServerOn } from "./testing.ts";
 import type { Headers } from "./testing.ts";
 
 /*
@@ -18,7 +17,7 @@ import type { Headers } from "./testing.ts";
  * the media service and the recorder, as apps/api/src/recording.test.ts does, on both databases, and then:
  *
  * - the organizer finds it in their Drive's Meet Recordings folder, owns it, and is told;
- * - a colleague the meeting invites plays it, over HTTP and MCP; whoever started it keeps access;
+ * - a colleague the organizer shares with plays it, over HTTP and MCP; whoever started it keeps access;
  * - an invited guest from outside the organization and a member who joined without an invitation cannot;
  * - a recording made outside the meeting's scheduled time is the organizer's alone.
  *
@@ -69,14 +68,12 @@ async function eventually<T>(
 }
 
 for (const engine of ["sqlite", "postgres"] as const)
-  test(`${engine}: a finished recording is saved in its organizer's Meet Recordings in Drive and shared with invited colleagues only, as Google Meet does (R5)`, async (t) => {
-    const pg = engine === "postgres" ? await startTestPostgres() : undefined;
-    if (pg) t.after(() => pg.stop());
+  test(`${engine}: a finished recording is saved in its organizer's Meet Recordings in Drive and shared only by explicit grant (R5)`, async (t) => {
     const mediaSecret = randomBytes(32).toString("hex"),
       recorderSecret = randomBytes(32).toString("hex");
     const media = await mediaStandIn(t, mediaSecret);
     const recorder = await recorderStandIn(t, recorderSecret);
-    const app = await accountsServer(t, {
+    const app = await accountsServerOn(t, engine, {
       WORKSPACE_TESTING: "1",
       WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-recording-tests",
       WORKSPACE_MODULES: "files,drive,organization,authorization,rtc,recording,meet,notifications",
@@ -88,7 +85,6 @@ for (const engine of ["sqlite", "postgres"] as const)
       WORKSPACE_RECORDING_ALLOWED: "true",
       WORKSPACE_WORKER: "embedded",
       WORKSPACE_WORKER_INTERVAL: "50",
-      ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
     });
     await app.server.app.listen({ port: 0, host: "127.0.0.1" });
     const { port } = app.server.app.server.address() as AddressInfo;
@@ -203,7 +199,7 @@ for (const engine of ["sqlite", "postgres"] as const)
       announced
         .map((event) => event.data as { owner: string; scheduled: boolean; shared: number })
         .map(({ owner, scheduled, shared }) => [owner, scheduled, shared]),
-      [["ada", true, 2]],
+      [["ada", true, 1]],
     );
 
     // Whoever started it keeps access as an editor; an invited colleague plays it, over HTTP and MCP, and finds it shared with them in Drive.
@@ -214,6 +210,10 @@ for (const engine of ["sqlite", "postgres"] as const)
       share: true,
       delete: false,
     });
+    assert.equal((await view(filed.id, bob)).status, 404);
+    assert.equal((await play(filed, bob)).status, 404);
+    assert.equal((await tool("recording.recording.get", { recording: filed.id }, bob)).isError, true);
+    await ok("recording.recording.share", { recording: filed.id, user: "bob", role: "viewer" }, ada);
     assert.equal((await view(filed.id, bob)).status, 200);
     assert.equal((await view(filed.id, bob)).body.you.role, "viewer");
     assert.equal((await play(filed, bob)).status, 200);

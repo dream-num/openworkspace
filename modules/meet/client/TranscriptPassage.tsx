@@ -94,27 +94,9 @@ export function TranscriptPassage({
         ) : (
           <p lang={segment.language}>{segment.text}</p>
         ))}
-      {segment.evidence && (
-        <div>
-          {segment.evidence.marks?.map((mark) => (
-            <p key={mark}>{t(`meet.transcript.mark.${mark}`)}</p>
-          ))}
-          {segment.evidence.whisper ? (
-            <details>
-              <summary>{t("meet.transcript.recognitionSource", { model: segment.evidence.model })}</summary>
-              {segment.evidence.whisper?.avg_logprob !== undefined && (
-                <p>{t("meet.transcript.avgLogprob", { value: String(segment.evidence.whisper.avg_logprob) })}</p>
-              )}
-              {segment.evidence.whisper?.no_speech_prob !== undefined && (
-                <p>{t("meet.transcript.noSpeechProb", { value: String(segment.evidence.whisper.no_speech_prob) })}</p>
-              )}
-            </details>
-          ) : (
-            <p>{t("meet.transcript.recognitionSource", { model: segment.evidence.model })}</p>
-          )}
-        </div>
-      )}
-      {segment.speaker.label && <p>{t("meet.transcript.estimatedVoice", { voice: segment.speaker.label })}</p>}
+      {segment.evidence?.marks?.map((mark) => (
+        <p key={mark}>{t(`meet.transcript.mark.${mark}`)}</p>
+      ))}
       {segment.speaker.confirmedUserId && (
         <p>
           {t("meet.transcript.confirmedSpeaker")} <PersonChip id={segment.speaker.confirmedUserId} />

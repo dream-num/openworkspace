@@ -4,10 +4,13 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { CallView } from "@open-workspace/core/call";
 import type { AttendanceReport } from "@open-workspace/core/call-attendance";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+
+const CallMessages = lazy(() => import("./CallMessages"));
 
 function useReport(meeting: string, call: string) {
   const [report, setReport] = useState<AttendanceReport>();
@@ -76,6 +79,18 @@ export function AttendanceControl({ meeting, call }: { meeting: string; call: st
 }
 
 export function AttendanceReports({ meeting }: { meeting: string }) {
+  return <SessionDialog meeting={meeting} attendance />;
+}
+
+export function SessionMessages(target: { meeting: string } | { call: string }) {
+  return "call" in target ? (
+    <SessionDialog key={target.call} call={target.call} />
+  ) : (
+    <SessionDialog key={target.meeting} meeting={target.meeting} />
+  );
+}
+
+function SessionDialog({ meeting, call, attendance }: { meeting?: string; call?: string; attendance?: boolean }) {
   const t = useT(),
     locale = useFormatLocale(),
     zone = useLocalizationPreferences()?.context.timeZone ?? deviceTimeZone();
@@ -86,7 +101,7 @@ export function AttendanceReports({ meeting }: { meeting: string }) {
   useEffect(
     () =>
       scheduleLoad(() => {
-        if (!open) return;
+        if (!open || !meeting) return;
         let active = true;
         setCalls(undefined);
         setError(undefined);
@@ -110,13 +125,15 @@ export function AttendanceReports({ meeting }: { meeting: string }) {
   );
   const timestamp = (ms: number) =>
     new Intl.DateTimeFormat(locale, { timeZone: zone, dateStyle: "medium", timeStyle: "medium" }).format(ms);
+  const title = attendance ? t("meet.attendance.reports") : `${t("meet.bar.chat")} · ${t("meet.callFiles")}`;
+  const session = call ?? selected;
   return (
     <>
       <button type="button" className="mh-pill mh-report" onClick={() => setOpen(true)}>
-        {t("meet.attendance.reports")}
+        {title}
       </button>
       {open && (
-        <Dialog className="mh-report-dialog" title={t("meet.attendance.reports")} onClose={() => setOpen(false)}>
+        <Dialog className="mh-report-dialog" title={title} onClose={() => setOpen(false)}>
           {error && <p role="alert">{error}</p>}
           {calls &&
             (calls.length ? (
@@ -133,7 +150,14 @@ export function AttendanceReports({ meeting }: { meeting: string }) {
             ) : (
               <p>{t("meet.attendance.noCalls")}</p>
             ))}
-          {selected && <Report key={selected} call={selected} meeting={meeting} timestamp={timestamp} />}
+          {session &&
+            (attendance && meeting ? (
+              <Report key={session} call={session} meeting={meeting} timestamp={timestamp} />
+            ) : (
+              <Suspense fallback={<LoadingBar />}>
+                <CallMessages key={session} call={session} />
+              </Suspense>
+            ))}
           <button type="button" className="text-button" onClick={() => setOpen(false)}>
             {t("meet.close")}
           </button>

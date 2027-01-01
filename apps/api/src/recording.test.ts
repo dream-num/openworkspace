@@ -462,6 +462,37 @@ for (const engine of ["sqlite", "postgres"] as const)
         if (mix) assert.equal(saved!.objects[0].name, "meeting.mp4");
         else assert.ok(saved!.tracks.every((track) => track.object));
       }
+
+      for (const fault of ["partial-composition", "missing-camera"] as const) {
+        await recorder.fault(fault);
+        const id = (await ok("recording.recording.start", { call, mode: "tracks" })).recording.id;
+        const read = () => repository.get("default", id);
+        await eventually(
+          read,
+          (row) => row?.tracks.filter((track) => track.state === "receiving").length === 2,
+          "capturing",
+        );
+        await ok("recording.recording.stop", { call });
+        const saved = await eventually(read, (row) => row?.state === "partial", "a cut is still reported");
+        const video = fault === "partial-composition";
+        const replay = video ? "meeting.mp4" : "meeting.ogg";
+        assert.ok(saved!.tracks.find((track) => track.kind === "audio")?.object);
+        assert.equal(!!saved!.tracks.find((track) => track.kind === "video")?.object, video);
+        const partial: RecordingView = await ok("recording.recording.get", { recording: id });
+        assert.equal(partial.state, "partial");
+        const camera = partial.tracks.find((track) => track.kind === "video");
+        assert.equal(camera?.segments.at(-1)?.state, video ? "interrupted" : "invalid");
+        assert.deepEqual(
+          partial.objects.map((file) => file.name),
+          [replay],
+        );
+        assert.ok(partial.tracks.every((track) => !track.object));
+        const exported = await ok("recording.recording.export", { recording: id });
+        assert.deepEqual(
+          exported.objects.map((file: { name: string }) => file.name),
+          [replay],
+        );
+      }
     },
   );
 

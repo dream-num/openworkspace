@@ -7,9 +7,8 @@ import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { RecordingView } from "@open-workspace/core/call-artifacts";
-import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
-import { accountsServer } from "./testing.ts";
+import { accountsServerOn } from "./testing.ts";
 import type { Headers } from "./testing.ts";
 
 /*
@@ -21,7 +20,7 @@ import type { Headers } from "./testing.ts";
  *
  * - the organizer's event that is on when the recording starts gets its Drive file, once, said by calendar.event.updated;
  * - its guests see the attachment over HTTP and MCP, and open the file only as Drive lets them: an invited colleague
- *   plays it, a guest of the event the meeting did not invite does not;
+ *   needs a separate grant to play it;
  * - an event that is not on when it starts, and another person's event that links the meeting, get nothing.
  *
  * Without the calendar nothing is attached and the rest holds: recording-drive.test.ts runs without it.
@@ -72,13 +71,11 @@ async function eventually<T>(
 
 for (const engine of ["sqlite", "postgres"] as const)
   test(`${engine}: a recording started while its meeting's Calendar event is on is attached to the event, for its guests to open as Drive lets them (R5)`, async (t) => {
-    const pg = engine === "postgres" ? await startTestPostgres() : undefined;
-    if (pg) t.after(() => pg.stop());
     const mediaSecret = randomBytes(32).toString("hex"),
       recorderSecret = randomBytes(32).toString("hex");
     const media = await mediaStandIn(t, mediaSecret);
     const recorder = await recorderStandIn(t, recorderSecret);
-    const app = await accountsServer(t, {
+    const app = await accountsServerOn(t, engine, {
       WORKSPACE_TESTING: "1",
       WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-recording-tests",
       WORKSPACE_MODULES: "files,drive,organization,authorization,rtc,recording,meet,calendar",
@@ -90,7 +87,6 @@ for (const engine of ["sqlite", "postgres"] as const)
       WORKSPACE_RECORDING_ALLOWED: "true",
       WORKSPACE_WORKER: "embedded",
       WORKSPACE_WORKER_INTERVAL: "50",
-      ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
     });
     await app.server.app.listen({ port: 0, host: "127.0.0.1" });
     const { port } = app.server.app.server.address() as AddressInfo;
@@ -213,7 +209,7 @@ for (const engine of ["sqlite", "postgres"] as const)
     }));
     assert.deepEqual(new Set(announced.map((entry) => entry.data)), new Set(expected));
 
-    // Its guests see it, over HTTP and MCP; being invited opens nothing: bob, whom the meeting invites, plays it, and dee does not.
+    // Its guests see it, over HTTP and MCP; the attachment itself grants no playback.
     for (const who of [bob, dee]) {
       assert.deepEqual(await attachments(event.id, who), [...linked, file]);
       assert.deepEqual(
@@ -221,6 +217,8 @@ for (const engine of ["sqlite", "postgres"] as const)
         [...linked, file],
       );
     }
+    assert.equal((await play(filed, bob)).status, 404);
+    await ok("recording.recording.share", { recording: filed.id, user: "bob", role: "viewer" }, ada);
     assert.equal((await play(filed, bob)).status, 200);
     assert.equal((await play(filed, dee)).status, 404);
     assert.equal((await app.capability("recording.recording.get", { recording: filed.id }, dee)).status, 404);

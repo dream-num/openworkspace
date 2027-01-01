@@ -449,7 +449,7 @@ export default {
   "meet.recording.take": "{source} · take {number}",
   "meet.recording.segment": "{source} · segment {number}",
   "meet.recording.play": "Play the recording",
-  "meet.recording.partial": "Part of this recording was lost. What was kept plays, and the gaps are marked.",
+  "meet.recording.partial": "Some of the meeting could not be saved. You can play the rest.",
   "meet.recording.state.requested": "Starting",
   "meet.recording.state.starting": "Starting",
   "meet.recording.state.recording": "Recording",
@@ -458,7 +458,7 @@ export default {
   "meet.recording.state.partial": "Partly saved",
   "meet.recording.state.failed": "Not saved",
   "meet.recording.drive":
-    "When it is saved, the recording goes to the meeting organizer's Drive, in Meet Recordings. If it started at the meeting's scheduled time, invited people in your organization can play it; anyone else needs the organizer to share it.",
+    "The recording is saved in the meeting organizer's Drive, in Meet Recordings. Only the organizer and the person who started recording have access until it is shared.",
   "meet.minutes.edit": "Edit point",
   "meet.minutes.editText": "Point text",
   "meet.minutes.save": "Save changes",
@@ -547,7 +547,7 @@ export default {
   "meet.transcript.avgLogprob": "Whisper average token log probability (avg_logprob) {value}",
   "meet.transcript.noSpeechProb": "Whisper probability of no speech (no_speech_prob) {value}",
   "meet.transcript.estimatedVoice": "Estimated voice {voice}",
-  "meet.transcript.endpoint": "Microphone {endpoint}",
+  "meet.transcript.endpoint": "Speaker {endpoint}",
   "meet.transcript.silence": "No speech was recognized.",
   "meet.transcript.queuePosition":
     "{count, plural, =0 {Next in the transcription queue} one {# task ahead in the transcription queue} other {# tasks ahead in the transcription queue}}",
@@ -556,12 +556,10 @@ export default {
   "meet.transcript.state.queued": "Waiting for transcription",
   "meet.transcript.state.running": "Transcribing recording",
   "meet.transcript.state.ready": "Transcription complete",
-  "meet.transcript.state.partial": "Only some microphone tracks could be transcribed.",
-  "meet.transcript.historicalIncomplete":
-    "The original microphone is missing or its audio does not match the recording timeline. Restore the intact original to transcribe it.",
-  "meet.transcript.historicalRecorder":
-    "This historical microphone needs the private recorder. Check the recorder connection in deployment settings.",
-  "meet.transcript.state.failed": "Transcription failed. Check the speech model and source permissions.",
+  "meet.transcript.state.partial": "Only part of the meeting could be transcribed.",
+  "meet.transcript.historicalIncomplete": "Some audio is missing. A complete transcript is unavailable.",
+  "meet.transcript.historicalRecorder": "This recording cannot be transcribed right now. Try again later.",
+  "meet.transcript.state.failed": "Could not generate the transcript. Try again later.",
   "meet.transcript.state.cancelled": "Transcription cancelled",
   "meet.recordingFile.back": "Back",
   "meet.recordingFile.loading": "Opening the recording",
