@@ -1,7 +1,7 @@
 import type { RunAttachment } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { attachmentReadCapability } from "@open-workspace/core/drive-ai";
+import { attachmentReadCapability, ocrImageType } from "@open-workspace/core/drive-ai";
 import type { PdfReadResult } from "@open-workspace/core/drive-ai";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { contentRevision, isContainer } from "@open-workspace/core/files";
@@ -9,7 +9,7 @@ import { words } from "@open-workspace/server-core/agent-access";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents } from "@open-workspace/server-core/documents";
-import type { OfficeUploadPassages } from "@open-workspace/server-core/knowledge";
+import type { OfficeUploadPassages, UploadPassages } from "@open-workspace/server-core/knowledge";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import { excerptStart } from "./project-excerpts.ts";
 import type { StoredRun } from "./repository.ts";
@@ -54,6 +54,19 @@ export function isRasterImageType(mediaType?: string): boolean {
 }
 
 export { attachmentReadCapability };
+
+/** Only consult Knowledge for image turns. Drive still checks the live policy on every read. */
+export async function ocrAttachments(workspace: string, files: readonly RunAttachment[], reader?: UploadPassages) {
+  const candidates = files.filter((file) => attachmentReadCapability(file) === "drive.image.read");
+  if (!candidates.length) return;
+  const recognizes = await reader?.ocrPolicy?.(workspace).catch(() => undefined);
+  const eligible = new Set<string>();
+  for (const file of candidates) {
+    const type = ocrImageType(file.mediaType);
+    if (type && recognizes?.(type, file.size ?? 0)) eligible.add(file.id);
+  }
+  return eligible;
+}
 
 /** Keep a deck's text in page order. Decorative shapes and coordinates can exhaust the tool budget before page two. */
 function summaryMaterial(capability: string, output: unknown) {

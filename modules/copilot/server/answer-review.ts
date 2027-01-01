@@ -12,13 +12,19 @@ export function conversationMaterial(
   source: string | undefined,
   excerpts: AttachmentExcerpt[] | undefined,
   previous?: { prompt: string; answer: string },
+  inlineImages?: string[],
 ) {
   const followUp =
     source && previous && /^\x60\x60\x60workspace-(choices|form|view)\s*$/m.test(previous.answer)
       ? { request: previous.prompt.slice(-2_000), question: previous.answer.slice(-2_000) }
       : undefined;
-  if (!excerpts && !followUp) return source;
-  return JSON.stringify({ ...JSON.parse(source ?? "{}"), excerpts, followUp });
+  if (!excerpts && !followUp && !inlineImages?.length) return source;
+  return JSON.stringify({
+    ...JSON.parse(source ?? "{}"),
+    excerpts,
+    inlineImages: inlineImages?.map((file, index) => ({ file, inputImage: index + 1 })),
+    followUp,
+  });
 }
 
 // A request for evidence in ordinary prose must not turn into an approvable group post.
@@ -51,7 +57,7 @@ function equationMismatch(text: string) {
 }
 
 /** Compare like units only. A per-unit limit is a lower bound, not a reason to reject extra capacity. */
-function shortfall(source: string, answer: string, prompt: string) {
+function capacityMismatch(source: string, answer: string, prompt: string) {
   const per =
     /\u6bcf(?<classifier>[\u8f86\u53f0\u4e2a\u53ea])?(?<group>\p{Script=Han}{1,4}?)\u7684?(?:\u6700\u591a|\u4e0a\u9650|\u9650|\u4ec5|\u53ef|\u80fd|\u81f3\u591a|\u88c5|\u8f7d|\u653e|\u5bb9\u7eb3|\u4e3a|\u6539\u4e3a|\u662f|[ :\uff1a]){0,6}(?<limit>\d{1,7})\s*(?<item>\p{Script=Han})|(?<![\d.,+-])(?<per>\d{1,7})\s+(?<items>[a-z]+)\s+per\s+(?<unit>[a-z]+)\b/giu;
   const explicit = [...prompt.matchAll(per)];
@@ -85,6 +91,12 @@ function shortfall(source: string, answer: string, prompt: string) {
   const count = totals[0];
   if (!count || totals.some((claim) => claim[1] !== count[1])) return;
   if (/\b(?:first|another|more|additional|remaining)\b|\u5148\u7528|\u9996\u6279|\u518d\u52a0/iu.test(answer)) return;
+  // A sufficient total can still claim more full groups than the available stock can fill.
+  const full = units.group
+    ? new RegExp("(?:^|[\\u3002\\uff0c,\\n])\\s*\\u6ee1\\u8f7d\\s*(\\d{1,7})\\s*" + label, "iu")
+    : new RegExp("(?:^|[.,\\n])\\s*(\\d{1,7})\\s+full\\s+" + label, "iu");
+  const loaded = Number(full.exec(answer)?.[1]);
+  if (loaded <= Number(count[1]) && loaded * limit > amount) return { loaded, amount, limit };
   const spare = units.group
     ? new RegExp(
         "(?<![\\d.,])(\\d{1,4})\\s*(?:" +
@@ -146,9 +158,18 @@ export function reviewAnswer(work: Conversation, answer: string, t: Translate, r
       ]
     : [];
   const sources = [...evidence, request].join("\n");
-  const capacity = shortfall(sources, clean, request);
+  const capacity = capacityMismatch(sources, clean, request);
   const revise = (calculation: string) => t("copilot.review.recalculate", { calculation });
   if (capacity) {
+    if (capacity.loaded !== undefined) {
+      const { loaded, limit, amount } = capacity;
+      const calculation = loaded + " \u00d7 " + limit + " = " + loaded * limit + " > " + amount;
+      return choices(
+        calculation + "\n" + t("copilot.review.missing"),
+        revise(calculation),
+        t("copilot.review.showInputs"),
+      );
+    }
     const { amount, limit, reserve, minimum } = capacity;
     const calculation = "\u2308" + amount + " \u00f7 " + limit + "\u2309 + " + reserve + " = " + minimum;
     return choices(t("copilot.review.capacity", capacity), revise(calculation), t("copilot.review.showInputs"));

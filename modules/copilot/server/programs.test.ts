@@ -133,6 +133,13 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
   };
   assert.match(reviewAnswer(task, "共需5辆车。", zh)!, /至少需要 6/);
   assert.equal(reviewAnswer(task, "共需6辆车。", zh), undefined);
+  assert.match(reviewAnswer(task, "共 7 辆车，满载 6 辆即可运完 46 箱。", zh)!, /6 × 9 = 54 > 46/);
+  assert.equal(reviewAnswer(task, "共 7 辆车，满载 5 辆，另 1 辆只装 1 箱，1 辆备用。", zh), undefined);
+  assert.equal(reviewAnswer(task, "共 7 辆车，不能满载 6 辆。", zh), undefined);
+  assert.match(
+    reviewAnswer({ prompt: "46 crates, 9 crates per truck", history: [] }, "Total 7 trucks, 6 full trucks.", t)!,
+    /54 > 46/,
+  );
   const change = { ...task, prompt: "每辆车的上限改为 8 箱，另留 1 辆空车备用。" };
   assert.match(reviewAnswer(change, "总计 6 辆，末车装 6 箱", zh)!, /至少需要 7/);
   assert.equal(reviewAnswer(change, "总计 7 辆，末车装 6 箱", zh), undefined);

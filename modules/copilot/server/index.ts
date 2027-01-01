@@ -64,6 +64,7 @@ import {
   AUDIENCE_ANSWERS,
   BITEMPORAL_KNOWLEDGE_PORT,
   OFFICE_UPLOAD_PASSAGES,
+  UPLOAD_PASSAGES,
 } from "@open-workspace/server-core/knowledge";
 import { LEARNING_CAPTURE, LEARNING_GOVERNANCE } from "@open-workspace/server-core/learning";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
@@ -359,6 +360,7 @@ export const copilot: ServerModule = {
       SETUP,
       AUDIENCES,
       OFFICE_UPLOAD_PASSAGES,
+      UPLOAD_PASSAGES,
       { ...AUDIENCE_ANSWERS, lookup: "on-use" },
       PROGRAM_CONVERSATION,
       MEETING_SERIES_MEMORY_POLICY,
@@ -1139,6 +1141,7 @@ export const copilot: ServerModule = {
       documents: services.find(DOCUMENTS),
       blobs: storage?.area("blobs"),
       officeUploads: () => services.find(OFFICE_UPLOAD_PASSAGES),
+      uploadReader: () => services.find(UPLOAD_PASSAGES),
       supportsImages: (context) =>
         models.supports ? models.supports(CHAT_USE, "images-in", context) : Promise.resolve(false),
       fileLabels,
