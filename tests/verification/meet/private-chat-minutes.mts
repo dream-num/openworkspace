@@ -127,6 +127,7 @@ test(
       await page.getByRole("tab", { name: "Transcript", exact: true }).click();
       await expect(page.getByRole("region", { name: "Transcript", exact: true })).toBeVisible();
       await page.goBack();
+      await expect(open).toBeVisible();
       await expect(original).toBeVisible();
 
       const edited = "Use the west entrance instead.";
