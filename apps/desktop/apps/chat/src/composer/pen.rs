@@ -2,6 +2,7 @@
 //! signs that are sent for a look are never seen. What was changed can be taken back, a look as well as a word.
 
 use super::Composer;
+mod visual;
 use crate::{
     draft::Pick,
     looks::{Drawn, Line, Look, Looks, Sent},
@@ -20,6 +21,7 @@ use std::{
     ops::Range,
     time::{Duration, Instant},
 };
+use visual::Visual;
 
 /// Typing that goes on without a pause is taken back in one step.
 const PAUSE: Duration = Duration::from_millis(700);
@@ -39,6 +41,10 @@ struct Step {
 pub(super) struct Paste {
     pub plain: Option<String>,
     pub picture: Option<ClipboardItem>,
+    original: Step,
+    previous_mode: bool,
+    formatted: bool,
+    added: Vec<u64>,
 }
 
 #[derive(Clone, Copy)]
@@ -50,6 +56,8 @@ pub(super) enum PasteAs {
 
 #[derive(Default)]
 pub struct Pen {
+    visual: Option<Visual>,
+    alternate: Option<Step>,
     looks: Looks,
     /// What it is sent as.
     source: String,
@@ -157,6 +165,28 @@ impl Composer {
     fn ahead(&self, cx: &App) -> Option<(Looks, (Range<usize>, usize))> {
         let field = self.field.read(cx);
         let names = names(field);
+        if let Some(visual) = &self.pen.visual {
+            let piece = visual.active();
+            if *field.text() == *piece.looks.text && names == piece.looks.picks {
+                return None;
+            }
+            let mut local = piece.looks.clone();
+            let (gone, came) = local.follow(&field.value(), field.cursor(), None);
+            let mut inserted = local.text[gone.start..gone.start + came].to_owned();
+            if piece.in_table() {
+                inserted = inserted.replace('|', "\\|").replace(['\r', '\n'], " ");
+            }
+            let mut looks = self.pen.looks.clone();
+            let place = piece.source(gone.clone());
+            looks.replace(place.clone(), &inserted, Look::default());
+            for mut name in names {
+                if name.start >= gone.start && name.start + name.length <= gone.start + came {
+                    name.start = name.start - gone.start + place.start;
+                    looks.picks.push(name);
+                }
+            }
+            return Some((looks, (place, inserted.len())));
+        }
         let same = *field.text() == *self.pen.looks.text;
         if same && names == self.pen.looks.picks {
             return None;
@@ -176,7 +206,12 @@ impl Composer {
         let Some((looks, (gone, came))) = self.ahead(cx) else {
             return;
         };
-        let chosen = self.field.read(cx).selected_range();
+        let chosen = if self.pen.visual.is_some() {
+            let at = gone.start + came;
+            at..at
+        } else {
+            self.field.read(cx).selected_range()
+        };
         let adds = gone.is_empty();
         let small = gone.len().max(came) <= 8;
         let follows = self.pen.typed.is_some_and(|(added, when)| {
@@ -234,7 +269,34 @@ impl Composer {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let content = content(&looks);
+        self.pen.paste = None;
+        self.pen.alternate = None;
+        self.pen.looks = looks;
+        self.pen.source = sent.text;
+        self.pen.picks = sent.picks;
+        self.pen.chosen = chosen;
+        self.pen.visual = if self.formats && crate::markdown::source(&self.pen.looks.text) {
+            Visual::read(&self.pen.looks, self.pen.chosen.end)
+        } else {
+            None
+        };
+        self.show_field(window, cx);
+    }
+
+    fn shown(&self) -> &Looks {
+        self.pen
+            .visual
+            .as_ref()
+            .map_or(&self.pen.looks, |visual| &visual.active().looks)
+    }
+
+    fn show_field(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let looks = self.shown();
+        let chosen = self.pen.visual.as_ref().map_or_else(
+            || self.pen.chosen.clone(),
+            |visual| visual.active().local(&self.pen.chosen),
+        );
+        let content = content(looks);
         // The cursor never stands inside of a piece.
         let within = content.tokens().iter().map(|token| token.range());
         let cut = |at: usize| {
@@ -255,22 +317,55 @@ impl Composer {
             // It takes none while a word is put together. That comes here again.
             field.set_tokens(content, cx).ok();
         });
-        self.pen.paste = None;
-        self.pen.looks = looks;
-        self.pen.source = sent.text;
-        self.pen.picks = sent.picks;
-        self.pen.chosen = chosen;
+        if self.pen.visual.is_none() {
+            self.pen.chosen = chosen;
+        }
         self.dress(cx);
         cx.notify();
     }
 
+    pub fn switch_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(window, cx);
+        self.moved(cx);
+        self.formats = !self.formats;
+        self.pen.next = None;
+        self.pen.typed = None;
+        if self.formats {
+            let step = self.pen.alternate.take().unwrap_or_else(|| Step {
+                looks: self.pen.looks.clone(),
+                chosen: self.pen.chosen.clone(),
+            });
+            let sent = step.looks.sent();
+            self.present(step.looks, sent, step.chosen, window, cx);
+        } else {
+            let step = Step {
+                looks: self.pen.looks.clone(),
+                chosen: self.pen.chosen.clone(),
+            };
+            let plain = if let Some(visual) = &self.pen.visual {
+                visual.plain(&step.looks.text)
+            } else {
+                let mut plain = Looks::of(&step.looks.text, Look::default());
+                plain.picks = step.looks.picks.clone();
+                plain
+            };
+            let end = plain
+                .text
+                .floor_char_boundary(step.chosen.end.min(plain.text.len()));
+            let sent = plain.sent();
+            self.present(plain, sent, end..end, window, cx);
+            self.pen.alternate = Some(step);
+        }
+        self.changed(window, cx);
+    }
+
     /// Has the words look as they are to, in the colors there are now.
     pub fn dress(&self, cx: &mut Context<Self>) {
-        let runs = self.pen.looks.runs().into_iter();
+        let runs = self.shown().runs().into_iter();
         let runs = runs.map(|(place, look)| TextDecoration::new(place, dressed(look, cx)));
         let runs: Vec<_> = runs.collect();
         self.field.update(cx, |field, cx| {
-            if *field.text() == *self.pen.looks.text {
+            if *field.text() == *self.shown().text {
                 field.set_decorations(runs, cx);
             }
         });
@@ -280,7 +375,15 @@ impl Composer {
     pub fn moved(&mut self, cx: &mut Context<Self>) {
         let field = self.field.read(cx);
         let chosen = field.selected_range();
-        if chosen != self.pen.chosen && *field.text() == *self.pen.looks.text {
+        if *field.text() != *self.shown().text {
+            return;
+        }
+        let chosen = if let Some(visual) = &self.pen.visual {
+            visual.active().source(chosen)
+        } else {
+            chosen
+        };
+        if chosen != self.pen.chosen {
             self.pen.chosen = chosen;
             self.pen.next = None;
             self.pen.typed = None;
@@ -319,6 +422,12 @@ impl Composer {
     /// Takes the last step back, or does it again.
     pub fn step(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.settle(window, cx);
+        if back && let Some(paste) = self.pen.paste.take() {
+            self.formats = paste.previous_mode;
+            for key in paste.added {
+                self.take_out(key, window, cx);
+            }
+        }
         let now = Step {
             looks: self.pen.looks.clone(),
             chosen: self.pen.chosen.clone(),
@@ -374,6 +483,9 @@ impl Composer {
         });
     }
     pub fn break_line(&mut self, soft: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.move_cell(false, window, cx) {
+            return;
+        }
         self.change(window, cx, |looks, chosen| {
             let cursor = looks.break_line(chosen, soft);
             (cursor..cursor, None)
@@ -397,7 +509,14 @@ impl Composer {
     /// How what is selected looks, or what is typed next.
     pub fn look(&self) -> Look {
         let next = self.pen.next;
-        next.unwrap_or_else(|| self.pen.looks.look_at(&self.pen.chosen))
+        next.unwrap_or_else(|| {
+            if let Some(visual) = &self.pen.visual {
+                let piece = visual.active();
+                piece.looks.look_at(&piece.local(&self.pen.chosen))
+            } else {
+                self.pen.looks.look_at(&self.pen.chosen)
+            }
+        })
     }
     /// What the line is that the cursor stands in.
     pub fn line(&self) -> Option<Line> {
@@ -489,11 +608,41 @@ impl Composer {
         } else {
             Looks::of(&plain, Look::default())
         };
+        let mut part = part;
+        if formatted
+            && plain.contains('\t')
+            && let Some(grid) = visual::sheet(&plain)
+            && part.text == plain
+            && words.is_some()
+            && super::HtmlClipboard::read(cx).is_some()
+        {
+            let start = self.pen.chosen.start;
+            let end = self.pen.chosen.end;
+            let before = if start != 0 && !self.pen.looks.text[..start].ends_with('\n') {
+                "\n\n"
+            } else {
+                ""
+            };
+            let after = if end != self.pen.looks.text.len()
+                && !self.pen.looks.text[end..].starts_with('\n')
+            {
+                "\n\n"
+            } else {
+                ""
+            };
+            part = Looks::of(&format!("{before}{grid}{after}"), Look::default());
+        }
+        let previous_mode = self.formats;
+        let automatic = formatted && (part.is_styled() || part.text != plain);
+        self.formats |= automatic;
         let inserted = self.change(window, cx, |looks, chosen| {
             let end = chosen.start + part.text.len();
             looks.put(chosen, &part);
             (end..end, None)
         });
+        if !inserted {
+            self.formats = previous_mode;
+        }
         if !inserted || !formatted {
             return;
         }
@@ -512,6 +661,13 @@ impl Composer {
                 .any(|entry| matches!(entry, ClipboardEntry::Image(_)));
         if plain.is_some() || picture {
             self.pen.paste = Some(Paste {
+                original: Step {
+                    looks: self.pen.looks.clone(),
+                    chosen: self.pen.chosen.clone(),
+                },
+                previous_mode,
+                formatted: automatic,
+                added: Vec::new(),
                 plain,
                 picture: picture.then_some(item),
             });
@@ -521,44 +677,71 @@ impl Composer {
     /// Reapply the chosen flavor to the original selection, keeping a single undo step.
     pub(super) fn paste_as(&mut self, mode: PasteAs, window: &mut Window, cx: &mut Context<Self>) {
         self.settle(window, cx);
-        let Some(paste) = self.pen.paste.take() else {
+        let Some(mut paste) = self.pen.paste.take() else {
             return;
         };
+        if matches!(mode, PasteAs::Picture) && !paste.added.is_empty() {
+            self.pen.paste = Some(paste);
+            return;
+        }
+        for key in std::mem::take(&mut paste.added) {
+            self.take_out(key, window, cx);
+        }
         match mode {
-            PasteAs::Original => {}
+            PasteAs::Original => {
+                self.formats = paste.previous_mode || paste.formatted;
+                let step = &paste.original;
+                self.present(
+                    step.looks.clone(),
+                    step.looks.sent(),
+                    step.chosen.clone(),
+                    window,
+                    cx,
+                );
+            }
             PasteAs::Plain => {
-                let (Some(plain), Some(before)) = (paste.plain, self.pen.past.last()) else {
+                let (Some(plain), Some(before)) = (&paste.plain, self.pen.past.last()) else {
                     return;
                 };
                 let mut looks = before.looks.clone();
                 let end = before.chosen.start + plain.len();
-                looks.replace(before.chosen.clone(), &plain, Look::default());
+                looks.replace(before.chosen.clone(), plain, Look::default());
                 let (looks, chosen, sent) = looks.settled(&(end..end));
                 if units(&sent.text) > LIMIT {
                     toast(cx.text("chat.tooLong"), window, cx);
                 } else {
+                    self.formats = paste.previous_mode;
                     self.present(looks, sent, chosen, window, cx);
                 }
             }
             PasteAs::Picture => {
-                let Some(item) = paste.picture else { return };
+                let Some(item) = &paste.picture else { return };
                 let count = self.files.len();
-                self.attach_pictures(&ows_ui::picture::pasted(&item), window, cx);
+                self.attach_pictures(&ows_ui::picture::pasted(item), window, cx);
                 if self.files.len() > count
-                    && let Some(before) = self.pen.past.pop()
+                    && let Some(before) = self.pen.past.last()
                 {
+                    self.formats = paste.previous_mode;
+                    paste.added = self.files[count..].iter().map(|file| file.key).collect();
                     let sent = before.looks.sent();
-                    self.present(before.looks, sent, before.chosen, window, cx);
+                    self.present(
+                        before.looks.clone(),
+                        sent,
+                        before.chosen.clone(),
+                        window,
+                        cx,
+                    );
                 }
             }
         }
+        self.pen.paste = Some(paste);
         self.field.update(cx, |field, cx| field.focus(window, cx));
         self.changed(window, cx);
     }
 
     /// The grounds of code, drawn behind the field: it draws none itself where a piece of the text is drawn as one.
     pub fn grounds(&self, cx: &App) -> impl IntoElement + use<> {
-        let code = self.pen.looks.runs().into_iter();
+        let code = self.shown().runs().into_iter();
         let code = code.filter_map(|(place, look)| look.is_code().then_some((place, look.block)));
         let code: Vec<_> = code.collect();
         let field = self.field.clone();

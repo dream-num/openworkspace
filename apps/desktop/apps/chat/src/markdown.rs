@@ -63,7 +63,7 @@ pub fn for_display(text: &str) -> gpui::SharedString {
     preserve_breaks(&text).map(Into::into).unwrap_or(text)
 }
 
-fn parse(text: &str) -> Option<Node> {
+pub(crate) fn parse(text: &str) -> Option<Node> {
     // Match GPUI's fallback for malformed input (wooorm/markdown-rs#275).
     std::panic::catch_unwind(|| {
         let mut options = ParseOptions::gfm();
@@ -77,7 +77,7 @@ fn parse(text: &str) -> Option<Node> {
 // markdown-rs gives leading formatting marks precedence over a pipe table.
 // Hide just the first marker of a possible row to locate the cells at their
 // original byte offsets. Never change the source sent or shown in the field.
-fn table_probe(text: &str) -> Option<String> {
+pub(crate) fn table_probe(text: &str) -> Option<String> {
     static ROW: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"(?m)^ {0,3}(\*\*|~~|_|`)[^\s`~|][^\n|]*\|").unwrap());
     let mut probe = None;

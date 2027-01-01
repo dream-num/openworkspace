@@ -13,6 +13,7 @@ import {
   List,
   ListOrdered,
   Strikethrough,
+  Table,
   Underline,
 } from "@open-workspace/client-core/ui/icons";
 import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
@@ -31,6 +32,8 @@ export function Formatting({
   wrap,
   format,
   link,
+  table,
+  inTable,
 }: {
   id: string;
   markdown: boolean;
@@ -39,6 +42,8 @@ export function Formatting({
   wrap(mark: InlineMark): void;
   format(type: LineFormat): void;
   link(): void;
+  table(): void;
+  inTable: boolean;
 }) {
   const t = useT();
   const literal = line === "pre";
@@ -107,10 +112,68 @@ export function Formatting({
       <hr />
       {tool(t("chat.blockQuote"), FormatQuote, () => format("quote"), line === "quote", formatting.blockQuote.key)}
       {tool(t("chat.insertLink"), Link, link, undefined, formatting.insertLink.key)}
+      {tool(t(inTable ? "chat.resizeTable" : "chat.insertTable"), Table, table)}
       <hr />
       {tool(t("chat.code"), Code, () => wrap("`"), style.includes("`"), formatting.code.key)}
       {tool(t("chat.codeBlock"), FileCode, () => format("pre"), literal, undefined, false)}
     </div>
+  );
+}
+
+export function TableSize({
+  initial,
+  onClose,
+  onInsert,
+}: {
+  initial?: [number, number];
+  onClose(): void;
+  onInsert(rows: number, columns: number): boolean;
+}) {
+  const t = useT();
+  const [rows, setRows] = useState(String(initial?.[0] ?? 3));
+  const [columns, setColumns] = useState(String(initial?.[1] ?? 3));
+  const [invalid, setInvalid] = useState(false);
+  return (
+    <Dialog title={t(initial ? "chat.resizeTable" : "chat.insertTable")} onClose={onClose}>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          setInvalid(!onInsert(Number(rows), Number(columns)));
+        }}
+      >
+        <div className="ch-table-size">
+          <label className="ch-label">
+            {t("chat.tableRows")}
+            <TextField
+              type="number"
+              min={1}
+              required
+              inputRef={focusOnMount}
+              value={rows}
+              onChange={(event) => setRows(event.target.value)}
+            />
+          </label>
+          <span aria-hidden="true">×</span>
+          <label className="ch-label">
+            {t("chat.tableColumns")}
+            <TextField
+              type="number"
+              min={1}
+              required
+              value={columns}
+              onChange={(event) => setColumns(event.target.value)}
+            />
+          </label>
+        </div>
+        {invalid && <p role="alert">{t("chat.tableSizeError")}</p>}
+        <div className="dialog-actions">
+          <button type="button" className="text-button" onClick={onClose}>
+            {t("chat.cancel")}
+          </button>
+          <button className="text-button">{t(initial ? "chat.resizeTable" : "chat.insert")}</button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 

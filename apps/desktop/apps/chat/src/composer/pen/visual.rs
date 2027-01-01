@@ -1,0 +1,510 @@
+//! The message owns its source. Only the block being edited uses the native
+//! text field. Its offsets refer back to the same bytes as the Markdown reader.
+use super::{Composer, Look, Looks, Mark, dressed};
+use crate::{
+    draft::Pick,
+    markdown::{parse, table_probe},
+    text::{LIMIT, units},
+};
+use gpui::{
+    AnyElement, Context, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, StyledText, Window, div, prelude::FluentBuilder, px,
+};
+use markdown::mdast::Node;
+use ows_ui::{
+    Named, Paints,
+    parts::{column, row},
+};
+use std::ops::Range;
+
+#[derive(Default)]
+pub(super) struct Visual {
+    pieces: Vec<Piece>,
+    active: usize,
+}
+
+#[derive(Default)]
+pub(super) struct Piece {
+    span: Range<usize>,
+    pub looks: Looks,
+    // For each visible byte, its position before hiding Markdown markers.
+    places: Vec<usize>,
+    empty: usize,
+    heading: u8,
+    code: bool,
+    cell: Option<Cell>,
+}
+
+struct Cell {
+    table: Range<usize>,
+    row: usize,
+    column: usize,
+    width: usize,
+}
+
+fn span(node: &Node) -> Option<Range<usize>> {
+    let position = node.position()?;
+    Some(position.start.offset..position.end.offset)
+}
+
+impl Piece {
+    fn append(&mut self, raw: &str, range: Range<usize>, look: Look) -> Option<()> {
+        self.looks.append(raw.get(range.clone())?, look);
+        self.places.extend(range);
+        Some(())
+    }
+
+    fn inline(&mut self, raw: &str, node: &Node, look: Look) -> Option<()> {
+        let range = span(node)?;
+        let source = raw.get(range.clone())?;
+        let look = match node {
+            Node::Strong(_) => look.with(Mark::Bold),
+            Node::Emphasis(_) => look.with(Mark::Italic),
+            Node::Delete(_) => look.with(Mark::Strike),
+            Node::InlineCode(code) => {
+                let start = range.start + source.find(&code.value).unwrap_or_default();
+                return self.append(raw, start..start + code.value.len(), look.with(Mark::Code));
+            }
+            Node::Code(code) => {
+                self.code = true;
+                let from = source.find('\n').map_or(0, |at| at + 1);
+                self.empty =
+                    range.start + source[from..].find(&code.value).map_or(0, |at| from + at);
+                return self.append(raw, self.empty..self.empty + code.value.len(), Look::BLOCK);
+            }
+            Node::Image(image) => {
+                let start = range.start + 2;
+                return self.append(raw, start..start + image.alt.len(), look);
+            }
+            Node::Break(_) => return self.append(raw, range.end - 1..range.end, look),
+            Node::Heading(h) => {
+                self.heading = h.depth;
+                self.empty = range.end;
+                look.with(Mark::Bold)
+            }
+            Node::Text(_) if source.contains("\\|") => {
+                let mut start = range.start;
+                for (at, _) in source.match_indices("\\|") {
+                    self.append(raw, start..range.start + at, look)?;
+                    start = range.start + at + 1;
+                }
+                return self.append(raw, start..range.end, look);
+            }
+            _ => look,
+        };
+        if let Some(children) = node.children() {
+            for child in children {
+                self.inline(raw, child, look)?;
+            }
+        } else {
+            self.append(raw, range, look)?;
+        }
+        Some(())
+    }
+
+    pub fn local(&self, chosen: &Range<usize>) -> Range<usize> {
+        let at = |i| self.places.partition_point(|p| *p < i);
+        at(chosen.start)..at(chosen.end)
+    }
+
+    pub fn source(&self, chosen: Range<usize>) -> Range<usize> {
+        let start = self
+            .places
+            .get(chosen.start)
+            .copied()
+            .unwrap_or_else(|| self.places.last().map_or(self.empty, |p| p + 1));
+        let end = if chosen.is_empty() {
+            start
+        } else {
+            self.places[chosen.end - 1] + 1
+        };
+        start..end
+    }
+
+    pub fn in_table(&self) -> bool {
+        self.cell.is_some()
+    }
+}
+
+impl Visual {
+    pub fn read(looks: &Looks, at: usize) -> Option<Self> {
+        let text = &looks.text;
+        let probe = table_probe(text);
+        let root = parse(probe.as_deref().unwrap_or(text))?;
+        let mut visual = Self::default();
+        for node in root.children()? {
+            visual.block(text, node)?;
+        }
+        if text.ends_with('\n') {
+            visual.pieces.push(Piece {
+                span: text.len()..text.len(),
+                empty: text.len(),
+                ..Default::default()
+            });
+        }
+        for piece in &mut visual.pieces {
+            for pick in &looks.picks {
+                let local = piece.local(&(pick.start..pick.start + pick.length));
+                if local.len() == pick.length {
+                    piece.looks.picks.push(Pick {
+                        start: local.start,
+                        ..pick.clone()
+                    });
+                }
+            }
+        }
+        visual.active = visual
+            .pieces
+            .iter()
+            .position(|p| at <= p.span.end)
+            .or_else(|| visual.pieces.len().checked_sub(1))?;
+        Some(visual)
+    }
+
+    fn block(&mut self, text: &str, node: &Node) -> Option<()> {
+        let range = span(node)?;
+        if let Node::Table(table) = node {
+            for (y, row) in table.children.iter().enumerate() {
+                let cells = row.children()?;
+                for (x, cell) in cells.iter().enumerate() {
+                    let place = span(cell)?;
+                    let raw = text.get(place.clone())?;
+                    let mut piece = Piece {
+                        empty: place.start
+                            + if raw.starts_with("| ") {
+                                2
+                            } else {
+                                usize::from(raw.starts_with('|'))
+                            },
+                        span: place,
+                        cell: Some(Cell {
+                            table: range.clone(),
+                            row: y,
+                            column: x,
+                            width: cells.len(),
+                        }),
+                        ..Default::default()
+                    };
+                    piece.inline(text, cell, Look::default())?;
+                    self.pieces.push(piece);
+                }
+            }
+        } else if matches!(
+            node,
+            Node::List(_) | Node::ListItem(_) | Node::Blockquote(_)
+        ) {
+            for child in node.children()? {
+                self.block(text, child)?;
+            }
+        } else {
+            let mut piece = Piece {
+                empty: range.start,
+                span: range,
+                ..Default::default()
+            };
+            piece.inline(text, node, Look::default())?;
+            self.pieces.push(piece);
+        }
+        Some(())
+    }
+
+    pub fn active(&self) -> &Piece {
+        &self.pieces[self.active]
+    }
+
+    pub fn plain(&self, text: &str) -> Looks {
+        let mut plain = Looks::default();
+        let mut last = 0;
+        for piece in &self.pieces {
+            if last != 0 {
+                if let Some(cell) = &piece.cell
+                    && cell.column > 0
+                {
+                    plain.text.push('\t');
+                } else if let Some(cell) = &piece.cell
+                    && cell.row > 0
+                {
+                    plain.text.push('\n');
+                } else {
+                    plain
+                        .text
+                        .extend(text[last..piece.span.start].chars().filter(|c| *c == '\n'));
+                }
+            }
+            for pick in &piece.looks.picks {
+                plain.picks.push(Pick {
+                    start: plain.text.len() + pick.start,
+                    ..pick.clone()
+                });
+            }
+            plain.text.push_str(&piece.looks.text);
+            last = piece.span.end;
+        }
+        let mut result = Looks::of(&plain.text, Look::default());
+        result.picks = plain.picks;
+        result
+    }
+}
+
+/// Rows include the header. Never truncate a filled cell when resizing.
+pub(super) fn table(
+    rows: usize,
+    columns: usize,
+    data: &[Vec<String>],
+    alignment: Option<&str>,
+) -> Option<String> {
+    if rows == 0 || columns == 0 || rows.checked_mul(columns)? > LIMIT / 3 {
+        return None;
+    }
+    for (y, row) in data.iter().enumerate() {
+        if row
+            .iter()
+            .enumerate()
+            .any(|(x, value)| (y >= rows || x >= columns) && !value.is_empty())
+        {
+            return None;
+        }
+    }
+    let mut result = String::new();
+    let alignment: Vec<_> = alignment
+        .unwrap_or_default()
+        .trim()
+        .trim_matches('|')
+        .split('|')
+        .map(str::trim)
+        .collect();
+    for y in 0..rows {
+        if y > 0 {
+            result.push('\n');
+        }
+        result.push('|');
+        for x in 0..columns {
+            result.push(' ');
+            if let Some(cell) = data.get(y).and_then(|row| row.get(x)) {
+                result.push_str(cell);
+            }
+            result.push_str(" |");
+        }
+        if y == 0 {
+            result.push_str("\n|");
+            for x in 0..columns {
+                result.push(' ');
+                result.push_str(
+                    alignment
+                        .get(x)
+                        .copied()
+                        .filter(|sign| !sign.is_empty())
+                        .unwrap_or("---"),
+                );
+                result.push_str(" |");
+            }
+        }
+    }
+    (units(&result) <= LIMIT).then_some(result)
+}
+
+pub(super) fn sheet(plain: &str) -> Option<String> {
+    let data: Vec<Vec<_>> = plain
+        .lines()
+        .map(|row| {
+            row.split('\t')
+                .map(|cell| {
+                    let mut escaped = String::new();
+                    for c in cell.chars() {
+                        if "\\|*_~`[]".contains(c) {
+                            escaped.push('\\');
+                        }
+                        escaped.push(c);
+                    }
+                    escaped
+                })
+                .collect()
+        })
+        .collect();
+    let width = data.first()?.len();
+    if width < 2 || data.iter().any(|row| row.len() != width) {
+        return None;
+    }
+    table(data.len(), width, &data, None)
+}
+
+impl Composer {
+    pub fn table_size(&self) -> Option<(usize, usize)> {
+        let visual = self.pen.visual.as_ref()?;
+        let cell = visual.active().cell.as_ref()?;
+        let last = visual
+            .pieces
+            .iter()
+            .rev()
+            .filter_map(|p| p.cell.as_ref())
+            .find(|c| c.table == cell.table)?;
+        Some((last.row + 1, cell.width))
+    }
+
+    pub fn put_table(
+        &mut self,
+        rows: usize,
+        columns: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let mut data: Vec<Vec<String>> = Vec::new();
+        let mut place = self.pen.chosen.clone();
+        let text = &self.pen.looks.text;
+        let mut alignment = None;
+        if let Some(visual) = &self.pen.visual
+            && let Some(cell) = &visual.active().cell
+        {
+            place = cell.table.clone();
+            alignment = text[place.clone()].lines().nth(1);
+            for piece in &visual.pieces {
+                if let Some(current) = &piece.cell
+                    && current.table == place
+                {
+                    if current.column == 0 {
+                        data.push(Vec::new());
+                    }
+                    let raw = text[piece.span.clone()].trim();
+                    let raw = raw.strip_prefix('|').unwrap_or(raw);
+                    data[current.row].push(raw.strip_suffix('|').unwrap_or(raw).trim().to_string());
+                }
+            }
+        }
+        let Some(mut grid) = table(rows, columns, &data, alignment) else {
+            return false;
+        };
+        if !text[place.end..].is_empty() && !text[place.end..].starts_with('\n') {
+            grid.push_str("\n\n");
+        }
+        let mut at = place.start + 2;
+        if place.start > 0 && !text[..place.start].ends_with('\n') {
+            grid.insert_str(0, "\n\n");
+            at += 2;
+        }
+        self.change(window, cx, |looks, _| {
+            looks.replace(place, &grid, Look::default());
+            (at..at, None)
+        })
+    }
+
+    fn focus_piece(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(window, cx);
+        let Some(visual) = self.pen.visual.as_mut() else {
+            return;
+        };
+        let Some(piece) = visual.pieces.get(index) else {
+            return;
+        };
+        let at = piece.looks.text.len();
+        self.pen.chosen = piece.source(at..at);
+        visual.active = index;
+        self.pen.next = None;
+        self.show_field(window, cx);
+        self.field.update(cx, |field, cx| field.focus(window, cx));
+    }
+
+    pub fn move_cell(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        self.settle(window, cx);
+        let Some(visual) = &self.pen.visual else {
+            return false;
+        };
+        let Some(cell) = &visual.active().cell else {
+            return false;
+        };
+        let index = visual.active.checked_add_signed(if back { -1 } else { 1 });
+        if let Some(next) = index
+            && next < visual.pieces.len()
+        {
+            self.focus_piece(next, window, cx);
+        } else if !back {
+            let end = cell.table.end;
+            self.write_at(end..end, "\n", window, cx);
+        } else {
+            return false;
+        }
+        true
+    }
+
+    pub fn editor(&self, field: AnyElement, cx: &mut Context<Self>) -> AnyElement {
+        let Some(visual) = &self.pen.visual else {
+            return field;
+        };
+        let mut active = Some(field);
+        let mut body = column()
+            .id("visual-draft")
+            .w_full()
+            .max_h(px(244.))
+            .overflow_y_scroll()
+            .gap(px(6.));
+        let paint = cx.paint();
+        let mut line = row().w_full();
+        for (index, piece) in visual.pieces.iter().enumerate() {
+            let selected = visual.active == index;
+            let mut part = div()
+                .id(("draft-block", index))
+                .relative()
+                .w_full()
+                .min_h(px(28.))
+                .line_height(px(24.));
+            if let Some(cell) = &piece.cell {
+                part = part
+                    .flex_1()
+                    .min_w(px(84.))
+                    .border_1()
+                    .border_color(if selected {
+                        paint.primary
+                    } else {
+                        paint.outline_variant
+                    })
+                    .when(cell.row == 0, |cell| {
+                        cell.bg(paint.surface_container)
+                            .font_weight(gpui::FontWeight::BOLD)
+                    });
+            }
+            if piece.heading > 0 {
+                part = part
+                    .text_size(px(match piece.heading {
+                        1 => 24.,
+                        2 => 21.,
+                        3 => 18.,
+                        _ => 16.,
+                    }))
+                    .line_height(px(30.));
+            }
+            if piece.code {
+                part = part.bg(paint.surface_container).rounded(px(6.));
+            }
+            let part = if selected {
+                part.child(active.take().unwrap())
+            } else {
+                let runs = piece
+                    .looks
+                    .runs()
+                    .into_iter()
+                    .map(|(range, look)| (range, dressed(look, cx)));
+                let words = StyledText::new(piece.looks.text.clone()).with_highlights(runs);
+                part.cursor_text()
+                    .px(px(8.))
+                    .py(px(3.))
+                    .child(words)
+                    .on_click(
+                        cx.listener(move |this, _, window, cx| this.focus_piece(index, window, cx)),
+                    )
+            };
+            if let Some(cell) = &piece.cell {
+                line = line.child(part.named(format!("cell {} {}", cell.row, cell.column)));
+                if cell.column + 1 == cell.width {
+                    body = body.child(std::mem::replace(&mut line, row().w_full()).flex_none());
+                }
+            } else {
+                body = body.child(part.flex_none().named(format!("block {index}")));
+            }
+        }
+        div()
+            .id("draft-columns")
+            .w_full()
+            .overflow_x_scroll()
+            .child(body)
+            .into_any_element()
+    }
+}

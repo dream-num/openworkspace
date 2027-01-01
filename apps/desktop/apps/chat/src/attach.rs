@@ -65,7 +65,7 @@ enum Sent {
     There(String),
 }
 pub struct Attached {
-    key: u64,
+    pub(crate) key: u64,
     name: String,
     /// What it is in Drive, where it comes from there.
     kind: String,
@@ -491,7 +491,7 @@ impl Composer {
         cx.notify();
     }
 
-    fn take_out(&mut self, key: u64, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn take_out(&mut self, key: u64, window: &mut Window, cx: &mut Context<Self>) {
         let Some(at) = self.files.iter().position(|file| file.key == key) else {
             return;
         };
