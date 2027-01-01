@@ -481,6 +481,10 @@ export default {
   "chat.expandTable": "Perbesar tabel",
   "chat.tablePreview": "Pratinjau tabel",
   "chat.resizeColumn": "Ubah lebar kolom",
+  "chat.selectTable": "Pilih tabel",
+  "chat.deleteTable": "Hapus tabel",
+  "chat.selectCodeBlock": "Pilih blok kode",
+  "chat.deleteCodeBlock": "Hapus blok kode",
   "chat.tableColumns": "Kolom",
   "chat.tableSizeError":
     "Gunakan bilangan bulat positif, patuhi batas panjang pesan, dan pertahankan semua sel yang terisi.",

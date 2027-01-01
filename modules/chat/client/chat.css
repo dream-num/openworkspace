@@ -3557,6 +3557,49 @@ h2.ch-section-title {
   align-items: center;
   gap: 12px;
 }
+.ch-draft-block {
+  border-radius: var(--ow-radius-4);
+}
+.ch-draft-block[data-selected] {
+  outline: 2px solid var(--ow-color-primary);
+  background: var(--ow-color-secondary-container);
+}
+.ch-rich .ch-block-controls[contenteditable="false"] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  user-select: none;
+}
+/* Keep toolbar code on the same text line as its editable run. */
+.ch-rich span.ch-draft-block .ch-block-controls {
+  float: inline-end;
+  margin-inline-start: 4px;
+}
+.ch-block-controls button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: var(--ow-color-on-surface-variant);
+  cursor: pointer;
+}
+.ch-block-controls button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: var(--ow-color-on-secondary-container);
+  background: var(--ow-color-secondary-container);
+}
+.ch-block-controls button:last-child:hover {
+  color: var(--ow-color-error);
+}
+@media (pointer: coarse) {
+  .ch-block-controls button {
+    width: 44px;
+    height: 44px;
+  }
+}
 .ch-rich .ch-table :is(th, td) {
   min-width: 64px;
   overflow-wrap: anywhere;

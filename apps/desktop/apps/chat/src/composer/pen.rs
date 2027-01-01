@@ -2,6 +2,7 @@
 //! signs that are sent for a look are never seen. What was changed can be taken back, a look as well as a word.
 
 use super::Composer;
+mod blocks;
 mod visual;
 use crate::{
     draft::Pick,
@@ -31,10 +32,14 @@ const DRAWN: &str = "look:";
 /// What stands before a message's own text beside the words on the clipboard.
 const COPIED: &str = "ows-chat-message:";
 
+type Widths = std::collections::BTreeMap<usize, Vec<Pixels>>;
+
 /// How the message stood before a change.
 struct Step {
     looks: Looks,
     chosen: Range<usize>,
+    // Only a change to table order needs a layout snapshot.
+    widths: Option<Widths>,
 }
 
 /// Keep the alternatives for just the last paste. Changing the clipboard must not change them.
@@ -59,7 +64,8 @@ pub struct Pen {
     automatic: bool,
     visual: Option<Visual>,
     // A fresh draft gets a new grid. Widths never become part of the message.
-    widths: std::collections::BTreeMap<usize, Vec<Pixels>>,
+    widths: Widths,
+    pub(super) selected: Option<blocks::Block>,
     alternate: Option<Step>,
     looks: Looks,
     /// What it is sent as.
@@ -236,11 +242,16 @@ impl Composer {
         self.present(looks, sent, chosen, window, cx);
     }
 
-    fn remember(&mut self) {
-        self.pen.past.push(Step {
+    fn snapshot(&self) -> Step {
+        Step {
             looks: self.pen.looks.clone(),
             chosen: self.pen.chosen.clone(),
-        });
+            widths: None,
+        }
+    }
+
+    fn remember(&mut self) {
+        self.pen.past.push(self.snapshot());
         if self.pen.past.len() > STEPS {
             self.pen.past.remove(0);
         }
@@ -276,6 +287,7 @@ impl Composer {
         cx: &mut Context<Self>,
     ) {
         self.pen.paste = None;
+        self.pen.selected = None;
         self.pen.alternate = None;
         self.pen.looks = looks;
         if self.pen.looks.text.is_empty() {
@@ -341,17 +353,11 @@ impl Composer {
         self.pen.next = None;
         self.pen.typed = None;
         if self.formats {
-            let step = self.pen.alternate.take().unwrap_or_else(|| Step {
-                looks: self.pen.looks.clone(),
-                chosen: self.pen.chosen.clone(),
-            });
+            let step = self.pen.alternate.take().unwrap_or_else(|| self.snapshot());
             let sent = step.looks.sent();
             self.present(step.looks, sent, step.chosen, window, cx);
         } else {
-            let step = Step {
-                looks: self.pen.looks.clone(),
-                chosen: self.pen.chosen.clone(),
-            };
+            let step = self.snapshot();
             let plain = if let Some(visual) = &self.pen.visual {
                 visual.plain(&step.looks.text)
             } else {
@@ -438,16 +444,16 @@ impl Composer {
                 self.take_out(key, window, cx);
             }
         }
-        let now = Step {
-            looks: self.pen.looks.clone(),
-            chosen: self.pen.chosen.clone(),
-        };
+        let mut now = self.snapshot();
         let pen = &mut self.pen;
         let (from, to) = match back {
             true => (&mut pen.past, &mut pen.future),
             false => (&mut pen.future, &mut pen.past),
         };
         let Some(step) = from.pop() else { return };
+        if let Some(widths) = step.widths {
+            now.widths = Some(std::mem::replace(&mut pen.widths, widths));
+        }
         to.push(now);
         pen.next = None;
         pen.typed = None;
@@ -675,10 +681,7 @@ impl Composer {
                 .any(|entry| matches!(entry, ClipboardEntry::Image(_)));
         if plain.is_some() || picture {
             self.pen.paste = Some(Paste {
-                original: Step {
-                    looks: self.pen.looks.clone(),
-                    chosen: self.pen.chosen.clone(),
-                },
+                original: self.snapshot(),
                 previous_mode,
                 formatted: automatic,
                 added: Vec::new(),
@@ -760,6 +763,8 @@ impl Composer {
         let code: Vec<_> = code.collect();
         let field = self.field.clone();
         let ground = cx.paint().surface_container;
+        let highlight = cx.paint().secondary_container;
+        let selected = self.pen.selected.as_ref().map(|block| block.span.clone());
         // The field has its place by the time this is drawn.
         let draw = move |seen, (), window: &mut Window, cx: &mut App| {
             let field = field.read(cx);
@@ -771,7 +776,12 @@ impl Composer {
                     for line in lines(field, place.clone(), height) {
                         let from = line.origin - point(beside, px(-1.));
                         let size = size(line.size.width + beside * 2., height - px(2.));
-                        let ground = fill(Bounds::new(from, size), ground);
+                        let color = if selected.as_ref() == Some(place) {
+                            highlight
+                        } else {
+                            ground
+                        };
+                        let ground = fill(Bounds::new(from, size), color);
                         window.paint_quad(ground.corner_radii(px(4.)));
                     }
                 }

@@ -3238,6 +3238,66 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
   await expect(post.locator("p")).toHaveText("Outside code");
 });
 
+test("CHAT-010: delete and restore whole tables and code without changing the surrounding text", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Draft blocks ${Date.now()}`,
+    people: [ids.grace],
+  });
+  await openConversation(ada, room.id);
+  const box = ada.getByRole("textbox", { name: "Message", exact: true });
+  const formatting = ada.getByRole("button", { name: "Formatting options" });
+  if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+  const table = "| Team | Status |\n| --- | --- |\n| Design | Ready |";
+  const code = "```ts\nconst n = 2;\n```";
+  await box.fill(["**Release**", table, code, table, "_Keep_"].join("\n\n"));
+  await formatting.click();
+  const tables = box.locator("table");
+  await expect(tables).toHaveCount(2);
+  const width = (index: number) =>
+    tables
+      .nth(index)
+      .locator("th")
+      .first()
+      .evaluate((cell) => cell.getBoundingClientRect().width);
+  const before = await width(1);
+  await tables.nth(1).getByRole("separator").first().press("ArrowRight");
+  const resized = await width(1);
+  expect(resized).toBeGreaterThan(before);
+  for (const [name, key] of [
+    ["table", "Backspace"],
+    ["code block", "Delete"],
+  ]) {
+    const select = box.getByRole("button", { name: `Select ${name}`, exact: true });
+    const remove = box.getByRole("button", { name: `Delete ${name}`, exact: true });
+    const count = name === "table" ? 2 : 1;
+    await select.first().click();
+    await ada.keyboard.press(key);
+    await expect(remove).toHaveCount(count - 1);
+    expect(await width(name === "table" ? 0 : 1)).toEqual(resized);
+    await ada.keyboard.press("ControlOrMeta+z");
+    await expect(remove).toHaveCount(count);
+    await remove.first().click();
+    await expect(remove).toHaveCount(count - 1);
+    await ada.keyboard.press("ControlOrMeta+z");
+    await expect(remove).toHaveCount(count);
+    expect(await width(1)).toEqual(resized);
+  }
+  await ada.keyboard.press("ControlOrMeta+Enter");
+  await openConversation(grace, room.id);
+  for (const page of [ada, grace]) {
+    const post = message(timeline(page), "Release");
+    await expect(post.locator("table")).toHaveCount(2);
+    await expect(post.locator("strong")).toContainText("Release");
+    await expect(post.locator("pre")).toContainText("const n = 2;");
+    await expect(post.locator("em")).toContainText("Keep");
+    await expect(post.getByRole("button", { name: "Delete table" })).toHaveCount(0);
+  }
+  await formatting.click();
+  await expect(box).toHaveValue("");
+});
+
 test("CHAT-010: resize a draft column and expand a wide table in both accounts", async () => {
   const [, ada, grace] = accounts;
   const room = await call<Conversation>(ada, "chat.conversation.create", {

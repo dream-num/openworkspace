@@ -4,9 +4,66 @@ import { inCodeFence } from "@open-workspace/chat-contracts/text";
 import { formatMarkdown } from "./formatting.ts";
 import cases from "./markdown-cases.json" with { type: "json" };
 import cellCases from "./markdown-cell-cases.json" with { type: "json" };
-import { blockExit, cellAt, cellInput, sheetTable, tableData, tableText, visualDraft } from "./markdown-edit.ts";
+import {
+  blockDeletion,
+  blockExit,
+  bounds,
+  cellAt,
+  cellInput,
+  sheetTable,
+  tableData,
+  tableText,
+  visualDraft,
+} from "./markdown-edit.ts";
 import { continuesMarkdown, markdownSource } from "./markdown.ts";
 import { changeRich, readRich, writeRich } from "./rich-draft.ts";
+
+test("CHAT-010: removing the first, middle, last or only block keeps neighbouring markup", () => {
+  for (const block of ["| A | B |\n| --- | --- |\n| 1 | 2 |", "```ts\nconst n = 1;\n```"]) {
+    for (const before of ["", "**👩‍💻 Ready**\n\n"]) {
+      for (const after of ["", "\n\n_Keep_"]) {
+        const text = before + block + after;
+        const { root } = visualDraft({ text, picked: [] });
+        const node = root.children.find((part) => part.type === "table" || part.type === "code")!;
+        const { start, end } = blockDeletion(text, bounds(node));
+        const remaining = text.slice(0, start) + text.slice(end);
+        assert.equal(remaining, [before.trim(), after.trim()].filter(Boolean).join("\n\n"));
+      }
+    }
+  }
+});
+
+test("CHAT-010: deleting fenced code leaves the next paragraph outside the preceding table", () => {
+  const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
+  for (const gap of ["\n", "\n\n"]) {
+    const text = table + "\n```ts\nx\n```" + gap + "Keep";
+    const { root } = visualDraft({ text, picked: [] });
+    const { start, end } = blockDeletion(text, bounds(root.children[1]));
+    const remaining = text.slice(0, start) + text.slice(end);
+    assert.equal(remaining, table + "\n\nKeep");
+    const result = visualDraft({ text: remaining, picked: [] });
+    assert.deepEqual(
+      result.root.children.map((node) => node.type),
+      ["table", "paragraph"],
+    );
+  }
+});
+
+test("CHAT-010: a removed block leaves no quote or list marker on a sibling", () => {
+  for (const [container, expected] of [
+    ["> ```ts\n> x\n> ```\n\nKeep", "Keep"],
+    ["> | A | B |\n> | --- | --- |\n> | 1 | 2 |\n\nKeep", "Keep"],
+    ["- ```ts\n  x\n  ```\n\nKeep", "Keep"],
+    ["- ```ts\n  x\n  ```\n  Keep", "- Keep"],
+  ]) {
+    const { root } = visualDraft({ text: container, picked: [] });
+    const parent = root.children[0];
+    assert.ok(parent.type === "blockquote" || parent.type === "list");
+    const child = parent.type === "list" ? parent.children[0].children[0] : parent.children[0];
+    const { start, end } = blockDeletion(container, bounds(child));
+    assert.equal(container.slice(0, start) + container.slice(end), expected);
+  }
+});
 
 test("CHAT-010: surrounding paragraphs do not renumber identical draft tables", () => {
   const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";

@@ -493,6 +493,10 @@ export default {
   "chat.expandTable": "Powiększ tabelę",
   "chat.tablePreview": "Podgląd tabeli",
   "chat.resizeColumn": "Zmień szerokość kolumny",
+  "chat.selectTable": "Zaznacz tabelę",
+  "chat.deleteTable": "Usuń tabelę",
+  "chat.selectCodeBlock": "Zaznacz blok kodu",
+  "chat.deleteCodeBlock": "Usuń blok kodu",
   "chat.tableColumns": "Kolumny",
   "chat.tableSizeError":
     "Użyj dodatnich liczb całkowitych, nie przekraczaj limitu wiadomości i zachowaj wszystkie wypełnione komórki.",

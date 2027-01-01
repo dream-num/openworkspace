@@ -26,8 +26,8 @@ use gpui_component::{
     ActiveTheme, Disableable, Selectable, Sizable,
     button::ButtonVariants,
     input::{
-        Copy, Cut, Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp, Paste, Redo,
-        Textarea, TextareaState, Undo,
+        Backspace, Copy, Cut, Delete, Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp,
+        Paste, Redo, Textarea, TextareaState, Undo,
     },
     menu::DropdownMenu,
     popover::Popover,
@@ -90,6 +90,7 @@ pub struct Composer {
     pub thread: Option<String>,
     pub field: Entity<TextareaState>,
     pen: Pen,
+    block_focus: gpui::FocusHandle,
     hint: SharedString,
     quote: Option<Quoted>,
     /// The answer of the assistant that was put into the empty field.
@@ -149,6 +150,11 @@ impl Composer {
             _ => {}
         });
         let moved = cx.observe(&field, |this, _, cx| this.moved(cx));
+        let block_focus = cx.focus_handle();
+        let deselect = cx.on_blur(&block_focus, window, |this, _, cx| {
+            this.pen.selected = None;
+            cx.notify();
+        });
         let rolls = ows_ui::capture::roll::rolls(cx);
         let recorded = cx.observe(&rolls, |_, _, cx| cx.notify());
         cx.set_global(Latest(cx.weak_entity()));
@@ -166,6 +172,7 @@ impl Composer {
             thread,
             field,
             pen: Pen::default(),
+            block_focus,
             hint,
             quote: None,
             origin: None,
@@ -185,7 +192,7 @@ impl Composer {
             speech,
             recording: None,
             height: Rc::default(),
-            _subscriptions: vec![typed, moved, left, recorded],
+            _subscriptions: vec![typed, moved, left, recorded, deselect],
         };
         drafts::settle(&this.place(), cx);
         let kept: Option<Draft> = Workspace::of(cx).own(&this.place());
@@ -938,6 +945,14 @@ impl Render for Composer {
             .named("composer");
         frame
             .key_context(format::CONTEXT)
+            .track_focus(&self.block_focus)
+            .capture_key_down(cx.listener(Self::block_key))
+            .capture_action(cx.listener(|this, _: &Backspace, window, cx| {
+                this.delete_selected_code(window, cx);
+            }))
+            .capture_action(cx.listener(|this, _: &Delete, window, cx| {
+                this.delete_selected_code(window, cx);
+            }))
             .capture_action(cx.listener(|this, _: &MoveUp, window, cx| {
                 if this.offers.is_some() {
                     this.walk(-1, cx);

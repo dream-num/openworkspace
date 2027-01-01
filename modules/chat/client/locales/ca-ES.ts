@@ -487,6 +487,10 @@ export default {
   "chat.expandTable": "Amplia la taula",
   "chat.tablePreview": "Previsualització de la taula",
   "chat.resizeColumn": "Canvia l’amplada de la columna",
+  "chat.selectTable": "Selecciona la taula",
+  "chat.deleteTable": "Suprimeix la taula",
+  "chat.selectCodeBlock": "Selecciona el bloc de codi",
+  "chat.deleteCodeBlock": "Suprimeix el bloc de codi",
   "chat.tableColumns": "Columnes",
   "chat.tableSizeError":
     "Utilitza enters positius, respecta el límit del missatge i conserva totes les cel·les amb contingut.",

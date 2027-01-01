@@ -1,6 +1,6 @@
 //! The message owns its source. Only the block being edited uses the native
 //! text field. Its offsets refer back to the same bytes as the Markdown reader.
-use super::{Composer, Look, Looks, Mark, dressed};
+use super::{Composer, Look, Looks, Mark, blocks::Block, dressed};
 use crate::{
     draft::Pick,
     markdown::{parse_draft, table_source},
@@ -296,6 +296,11 @@ impl Visual {
 
     pub fn active(&self) -> &Piece {
         &self.pieces[self.active]
+    }
+
+    pub(super) fn selected_code(&self, range: Range<usize>) -> Option<Range<usize>> {
+        let piece = self.active();
+        (piece.code && range == (0..piece.looks.text.len())).then(|| piece.span.clone())
     }
 
     pub fn plain(&self, text: &str) -> Looks {
@@ -647,7 +652,7 @@ impl Composer {
 
     pub fn editor(&self, field: AnyElement, cx: &mut Context<Self>) -> AnyElement {
         let Some(visual) = &self.pen.visual else {
-            return field;
+            return self.styled_editor(field, cx);
         };
         let mut active = Some(field);
         let mut body = column()
@@ -673,6 +678,26 @@ impl Composer {
         let mut line = table_row();
         for (index, piece) in visual.pieces.iter().enumerate() {
             let selected = visual.active == index;
+            let block = match &piece.cell {
+                Some(cell) if cell.row == 0 && cell.column == 0 => Some(Block {
+                    span: cell.table.clone(),
+                    table: Some(cell.order),
+                }),
+                None if piece.code => Some(Block {
+                    span: piece.span.clone(),
+                    table: None,
+                }),
+                _ => None,
+            };
+            if let Some(block) = block {
+                body = body.child(
+                    row()
+                        .flex_none()
+                        .w_full()
+                        .justify_to_end()
+                        .child(self.block_controls(block, cx)),
+                );
+            }
             let mut part = div()
                 .id(("draft-block", index))
                 .relative()
@@ -714,6 +739,17 @@ impl Composer {
             }
             if piece.code {
                 part = part.bg(paint.surface_container).rounded(px(6.));
+            }
+            if self
+                .pen
+                .selected
+                .as_ref()
+                .is_some_and(|block| block.span.contains(&piece.span.start))
+            {
+                part = part
+                    .bg(paint.secondary_container)
+                    .border_1()
+                    .border_color(paint.primary);
             }
             let mut part = if selected {
                 part.child(active.take().unwrap())

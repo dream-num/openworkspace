@@ -493,6 +493,10 @@ export default {
   "chat.expandTable": "Tabelle vergrößern",
   "chat.tablePreview": "Tabellenvorschau",
   "chat.resizeColumn": "Spaltenbreite ändern",
+  "chat.selectTable": "Tabelle auswählen",
+  "chat.deleteTable": "Tabelle löschen",
+  "chat.selectCodeBlock": "Codeblock auswählen",
+  "chat.deleteCodeBlock": "Codeblock löschen",
   "chat.tableColumns": "Spalten",
   "chat.tableSizeError":
     "Verwende positive ganze Zahlen, halte die Nachrichtenlänge ein und behalte alle ausgefüllten Zellen bei.",

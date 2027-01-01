@@ -479,6 +479,10 @@ export default {
   "chat.expandTable": "بزرگ کردن جدول",
   "chat.tablePreview": "پیش‌نمایش جدول",
   "chat.resizeColumn": "تغییر عرض ستون",
+  "chat.selectTable": "انتخاب جدول",
+  "chat.deleteTable": "حذف جدول",
+  "chat.selectCodeBlock": "انتخاب بلوک کد",
+  "chat.deleteCodeBlock": "حذف بلوک کد",
   "chat.tableColumns": "ستون‌ها",
   "chat.tableSizeError":
     "از اعداد صحیح مثبت استفاده کنید، محدودیت طول پیام را رعایت کنید و همهٔ خانه‌های پر را نگه دارید.",
