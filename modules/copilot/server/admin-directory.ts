@@ -134,10 +134,17 @@ export async function visibleDefinitions(
     );
 }
 
+// These terms ask for directions. A coincidental match in a section name,
+// alias or description must not replace the subject of an Admin follow-up.
+const navigationWords = words(
+  "入口 设置 找不到 看不到 搜不到 哪里 哪儿 在哪 路径 位置 菜单 find where settings menu path",
+);
+
 // General tool search discards words shorter than four letters. Registered acronyms
 // such as SSO and MCP are precise Admin queries, including next to CJK text.
 function adminTerms(text: string, query = false) {
   const terms = words(text);
+  if (query) for (const word of navigationWords) terms.delete(word);
   for (const token of text.match(/[a-zA-Z0-9]+/g) ?? []) {
     if (token.length >= 2 && token.length <= 3 && (query || /^[A-Z][A-Z0-9]+$/.test(token)))
       terms.add(token.toLowerCase());

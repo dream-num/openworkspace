@@ -3030,6 +3030,24 @@ test("Admin resolves short acronyms and model tabs across a change of subject", 
   }
 });
 
+test("A generic follow-up does not inherit a fragment of an unrelated alert alias", () => {
+  const navigation = [
+    { href: "#/admin/p/notifications.settings/push", path: ["通知", "移动推送"], aliases: "手机 收不到通知" },
+    { href: "#/admin/p/identity.sso", path: ["安全", "单点登录"], aliases: "SSO" },
+    { href: "#/admin/workspace", path: ["组织设置", "服务器"] },
+  ];
+  const lookup = (prompt: string) =>
+    adminDirectory([], [], {
+      navigation,
+      surface: "#/admin/p/notifications.settings/push",
+      locale: "zh-CN",
+      prompt,
+      previous: ["找不到入口设置", "如何配置 SSO"],
+    }).preview;
+  assert.equal(lookup("这个开了吗")[0].href, navigation[1].href);
+  assert.equal(lookup("手机收不到通知")[0].href, navigation[0].href);
+});
+
 test("Admin discovers a new setting from its registered description across pages without reading values", async (t) => {
   const owner = { ...ada, role: "owner" as const };
   const config = memoryConfig();

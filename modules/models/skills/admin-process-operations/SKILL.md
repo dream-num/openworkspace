@@ -41,7 +41,7 @@ Open Workspace {{version}}. Use this skill when an administrator asks which busi
    - Create or update a task card and its specialist override or constraints with `capability:models.task.upsert`, or remove an obsolete card with `capability:models.task.delete`.
    - Answer "which tasks cost most" and "is this task ready for a specialist" using `capability:models.learning.readiness.list`.
    - Scan for fast-loop skill or flow proposals with `capability:models.learning.proposals.scan` and review organization proposals with `capability:models.learning.proposals.decide`.
-3. **Propose and sandbox-replay an AI configuration release** (Admin › Apps › AI models › Releases):
+3. **Propose and sandbox-replay an AI configuration release** (Admin › AI & agents › AI models and policies › Releases):
    - Snapshot current Part R roles, use/task overrides, skills, prompts, and policies with proposed changes via `capability:models.release.propose`.
    - Preview the replay budget first with `capability:models.release.replay` (`previewOnly: true`, checked against the dedicated `setting:models.budget.replay` cap), then execute the isolated sandbox replay (`previewOnly: false`). All side-effect capabilities are replaced by recording stubs (zero real mails, approvals, or writes), and regressions past tolerance fail the gate with exact failing case diffs.
 4. **Roll out by department with guardrails, or run an advanced A/B test**:

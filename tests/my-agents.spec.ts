@@ -287,19 +287,23 @@ test("an administrator reads what a service account did from where service accou
 
   await hedy.setViewportSize({ width: 1440, height: 900 });
   await visit(hedy, "#/admin");
-  await openAdminPage(hedy, "Security", "Access policies", "App access control");
-  await hedy.getByRole("button", { name: `Activity of ${name}`, exact: true }).click();
-  const dialog = hedy.getByRole("dialog", { name: `Activity of ${name}` });
-  const tasks = dialog.getByRole("list", { name: `Activity of ${name}`, exact: true });
+  await openAdminPage(hedy, "Security", "Access policies", "Service accounts");
+  const accountsPage = hedy.getByRole("region", { name: "Service accounts", exact: true });
+  const row = accountsPage.locator(".id-sa-row").filter({ hasText: name });
+  await row.getByRole("link", { name: "Overview", exact: true }).click();
+  const detail = hedy.getByRole("region", { name, exact: true });
+  await detail.getByRole("tab", { name: "Activity", exact: true }).click();
+  const tasks = detail.getByRole("list", { name: `Activity of ${name}`, exact: true });
   await expect(tasks.locator(".ma-task").first().locator("summary")).toContainText(
     `${name} did this for the organization`,
   );
   await tasks.locator(".ma-task").first().locator("summary").click();
   await expect(tasks.locator(".ma-task").first().locator(".ma-facts")).toContainText("The organization");
   // Nothing is undone from an administrator's view of the organization's own agent.
-  await expect(dialog.getByRole("button", { name: /^Undo/ })).toHaveCount(0);
-  await dialog.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(dialog).toHaveCount(0);
+  await expect(detail.getByRole("button", { name: /^Undo/ })).toHaveCount(0);
+  await detail.getByRole("link", { name: /Service accounts/ }).click();
+  await expect(row).toBeVisible();
+  await expect(detail).toHaveCount(0);
 });
 
 test("Grace sees where her agent is appointed, with what it does there and when it ends, and revokes it (AX1; AGH-005, AGP-041)", async () => {

@@ -16,7 +16,7 @@ The local-network trial server has **no public inbound domain**, but its private
 | Internal team mail | Works on an internal mail domain chosen at setup | Works on an internal mail domain chosen at setup | Add DNS records (MX, SPF, DKIM, DMARC, MTA-STS, rDNS) for internet mail (`BP42`) |
 | Browser camera, microphone & passkeys | Works once devices trust the local CA root | Works once devices trust the local CA root | Automatic via Let's Encrypt ACME |
 | **Push notifications (phones & desktops)** | Unavailable (needs browser push services) | **Works** via browsers' push services once HTTPS is trusted (**on iPhone / iOS, add the workspace page to the Home Screen first**) | Same |
-| **AI features (Copilot, Docs/Sheets/Slides/Mail/Calendar/Meet AI)** | Works only with a LAN self-hosted model server | **Works** via configured external or self-hosted model providers (`Admin › Apps › AI models`) | Same |
+| **AI features (Copilot, Docs/Sheets/Slides/Mail/Calendar/Meet AI)** | Works only with a LAN self-hosted model server | **Works** via configured external or self-hosted model providers (`Admin › AI & agents › AI models and policies`) | Same |
 | External internet mail (sending to/from outside domains) | Waits for a public domain | Waits for a public domain | Works once domain DNS & deliverability (`BP42`) are configured |
 | External mail deliverability checks (`BP42`) | Waits for a public domain | Waits for a public domain | Works on your public mail domain |
 | TURN relay for remote/NAT/443-only corporate networks (`BP43`) | Waits for a public domain | Waits for a public domain | Works with public `coturn` + TLS hostname |
@@ -25,7 +25,7 @@ The local-network trial server has **no public inbound domain**, but its private
 ### Enabling push notifications and AI during the trial
 
 - **Push notifications:** Once devices trust the local HTTPS root CA (Step 4), desktop browsers (Chrome, Edge, Firefox, Safari) and Android browsers can subscribe to Web Push immediately because the trial network reaches browser push services (FCM, Apple Push, Mozilla autopush) outbound. **On an iPhone (iOS / iPadOS Safari), Web Push works only after opening the trusted HTTPS workspace URL in Safari and choosing Share › Add to Home Screen, then opening the app from the Home Screen icon.**
-- **AI features:** In **Admin › Apps › AI models › Connections**, configure any reachable external model provider (OpenAI, Anthropic, Google, OpenAI-compatible) or LAN self-hosted model server, test the connection, and switch on the features you want under **Features** ([installation.md](installation.md#connect-an-existing-model-for-ai-features)).
+- **AI features:** In **Admin › AI & agents › AI models and policies › Connections**, configure any reachable external model provider (OpenAI, Anthropic, Google, OpenAI-compatible) or LAN self-hosted model server, test the connection, and switch on the features you want under **Features** ([installation.md](installation.md#connect-an-existing-model-for-ai-features)).
 
 ## 1. Prepare the host and initialize local HTTPS
 
@@ -67,7 +67,7 @@ By default the repository's development license works on `localhost` and `127.0.
 ows license set --data ./workspace-data --file ./license-univer.zip
 ```
 
-The command writes `<data>/license.json` with mode `0600` and never echoes its contents. You can also upload the same `.zip` archive in **Admin › Apps › Office import and export** for zero-downtime hot reload, or run `pnpm license:set ./license-univer.zip` (`pnpm license:status` / `pnpm license:clear`) in a source checkout. Signed-in browsers receive the active browser license token from the server at runtime (never `licenseKey`), so editors on your `192.168.x.x` LAN address run licensed without rebuilding the web bundle.
+The command writes `<data>/license.json` with mode `0600` and never echoes its contents. You can also upload the same `.zip` archive in **Admin › Apps › Files & documents › Univer Office settings** for zero-downtime hot reload, or run `pnpm license:set ./license-univer.zip` (`pnpm license:status` / `pnpm license:clear`) in a source checkout. Signed-in browsers receive the active browser license token from the server at runtime (never `licenseKey`), so editors on your `192.168.x.x` LAN address run licensed without rebuilding the web bundle.
 
 ## 2. Open the host firewall for HTTPS and Meet media
 
@@ -82,12 +82,12 @@ Apply the printed rules (or, on a host with the native server package, run `sudo
 ## 3. Complete first-run setup
 
 1. Open the one-time setup link printed by the server on the host or a LAN browser.
-2. If you open the setup page over plain HTTP on a LAN address (not `localhost` and not HTTPS), the setup page shows a banner warning that the browser blocks camera and microphone access (`getUserMedia`) and links straight to **Admin › Account › HTTPS and device trust** (`#/admin/p/console.https`).
+2. If you open the setup page over plain HTTP on a LAN address (not `localhost` and not HTTPS), the setup page shows a banner warning that the browser blocks camera and microphone access (`getUserMedia`) and links straight to **Admin › System operations › HTTPS and device trust** (`#/admin/p/console.https`).
 3. Create the first administrator account and your organization, then configure an AI model if desired (or skip for later).
 
 ## 4. Trust the local CA on desktops and phones
 
-Open **Admin › Account › HTTPS and device trust** (`#/admin/p/console.https`) as the deployment administrator, or use the CLI on the server machine. Always compare the **SHA-256 fingerprint** shown on the receiving device with the fingerprint printed by the server.
+Open **Admin › System operations › HTTPS and device trust** (`#/admin/p/console.https`) as the deployment administrator, or use the CLI on the server machine. Always compare the **SHA-256 fingerprint** shown on the receiving device with the fingerprint printed by the server.
 
 ### macOS
 
@@ -118,7 +118,7 @@ Open **Admin › Account › HTTPS and device trust** (`#/admin/p/console.https`
 
 ### iOS and Android phones (QR code)
 
-1. In **Admin › Account › HTTPS and device trust**, under **Phone enrollment QR code**, choose:
+1. In **Admin › System operations › HTTPS and device trust**, under **Phone enrollment QR code**, choose:
    - **Apple configuration profile** (`.mobileconfig`) for **iPhone / iPad**
    - **Public certificate** (`.cer`) for **Android**
 2. Click **Create enrollment QR code** (or run `ows https enroll --data ./workspace-data --format mobileconfig --out enroll.svg` on the server).
@@ -167,7 +167,7 @@ ows backup --to ./backup-pre-upgrade
 When you are ready to expose the trial to the internet with a real domain (for example `work.example.com`):
 
 1. Point your domain's DNS record at the server and open the public HTTPS TCP port (default `443` or `8443`) in your router/firewall.
-2. Open **Admin › Account › HTTPS and device trust**, enter your **Public domain**, **ACME account email**, **DNS provider** (Cloudflare or AliDNS), and zone-scoped credential, then click **Save settings**.
+2. Open **Admin › System operations › HTTPS and device trust**, enter your **Public domain**, **ACME account email**, **DNS provider** (Cloudflare or AliDNS), and zone-scoped credential, then click **Save settings**.
 3. Run **Test DNS challenge** (Let's Encrypt staging) first, then click **Issue or renew certificate** (production).
 4. Restart the workspace service once Admin indicates a restart is needed so sign-in, OAuth callbacks, and MCP switch to `https://work.example.com`.
 5. Remove the temporary local CA root from trial devices using each OS script's `--remove` / `-Uninstall` option or Device Management settings.

@@ -631,6 +631,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "chat_poll_remind",
       "chat_poll_vote",
       "chat_preference_update",
+      "chat_push_send",
       "chat_reaction_add",
       "chat_reaction_remove",
       "chat_read_mark",

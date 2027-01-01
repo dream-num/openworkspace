@@ -150,7 +150,7 @@ test("Admin finds settings beyond the open page and verifies a follow-up in the 
     expect(guide.system).toContain(DEVICE_RULE);
     expect(guide.result).toContain(DEVICE_RULE);
     expect(guide.result).toContain("#/admin/copilot");
-    expect(guide.result).toContain("应用 › AI 与知识 › AI 秘书");
+    expect(guide.result).toContain("AI 与智能体 › AI 秘书");
     expect(guide.result).toContain("admin-copilot");
     expect(guide.result).not.toContain("agent:all");
 

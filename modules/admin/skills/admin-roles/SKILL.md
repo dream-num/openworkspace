@@ -8,7 +8,7 @@ metadata:
 
 # Administrator roles and privileges
 
-Open Workspace {{version}}. Use this when an administrator inspects the declared privilege catalog, reviews the eight read-only prebuilt administrator roles (`Super administrator`, `User management`, `Groups`, `Help desk`, `Security`, `Services`, `Audit reader`, `Department administrator`), creates or edits custom administrator roles, or assigns and revokes role assignments scoped either organization-wide or to specific departments. Admin roles are managed in Admin › Directory › Admin roles.
+Open Workspace {{version}}. Use this when an administrator inspects the declared privilege catalog, reviews the eight read-only prebuilt administrator roles (`Super administrator`, `User management`, `Groups`, `Help desk`, `Security`, `Services`, `Audit reader`, `Department administrator`), creates or edits custom administrator roles, or assigns and revokes role assignments scoped either organization-wide or to specific departments. Admin roles are managed in Admin › Security › Access policies › Admin roles.
 
 ## Rules
 
