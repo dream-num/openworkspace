@@ -3,6 +3,7 @@ import type { ApprovalRequestDetail, ApprovalTemplateView } from "@open-workspac
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Desk } from "@open-workspace/core/desk";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import { defaultCurrencyOf } from "@open-workspace/core/localization";
 import { mentionHoldCapabilities } from "@open-workspace/core/mention";
 import type { PendingMentions } from "@open-workspace/core/mention";
 import { isStarterTeamMember } from "@open-workspace/core/organization";
@@ -276,6 +277,8 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
 
     /** Something for the administrator to decide, sent in as anyone would, on a form the pack has just brought. */
     const templates = new Map<string, ApprovalTemplateView>();
+    // Starter templates and approval limits use the organization's currency, independent of the story language.
+    const currency = defaultCurrencyOf(context.localization);
     const ask = async (
       { speaker, title, kind = title, reason, amount, vendor, quantity, purchaseCategory }: StarterTeamRequest,
       form: StarterTeamRequest["forms"][number],
@@ -289,14 +292,14 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
       const formValues = {
         "expense-claim": {
           title,
-          currency: "USD",
+          currency,
           items: [{ description: title, category: kind, date: today, amount }],
           notes: reason,
         },
         "purchase-request": {
           vendor,
           category: option("category", purchaseCategory === "Hardware" ? 1 : 2),
-          currency: "USD",
+          currency,
           items: [{ item: title, quantity, subtotal: amount }],
           justification: reason,
         },
@@ -304,14 +307,14 @@ export function starterTeams({ repository, provisioning, localChat, registry, au
           destination: story.visit.title,
           startDate: visit,
           endDate: visit,
-          currency: "USD",
+          currency,
           estimatedCost: amount,
           purpose: reason,
         },
         "contract-review": {
           counterparty: vendor,
           contractType: option("contractType", 4),
-          currency: "USD",
+          currency,
           contractValue: amount,
           effectiveDate: from,
           summary: reason,
