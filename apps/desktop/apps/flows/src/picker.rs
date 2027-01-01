@@ -432,7 +432,7 @@ impl Picker {
         let category = cx.text(entry.sort.label());
         let is_call = matches!(entry.choice, Choice::Call(_));
         let of = [
-            Some(entry.app.clone()).filter(|app| alone && !app.is_empty()),
+            Some(entry.source_label()).filter(|app| alone && !app.is_empty()),
             Some(category.clone()).filter(|of| is_call && (reason.is_some() || entry.group != *of)),
         ];
         let of: Vec<_> = of.into_iter().flatten().map(|of| of.to_string()).collect();
@@ -455,7 +455,11 @@ impl Picker {
         column()
             .id(SharedString::from(format!("entry {}", entry.id)))
             .role(Role::Button)
-            .aria_label(entry.label.clone())
+            .aria_label(if entry.operation.is_some() {
+                SharedString::from(format!("{} · {}", entry.label, entry.group))
+            } else {
+                entry.label.clone()
+            })
             .relative()
             .min_w_0()
             .min_h(px(72.))

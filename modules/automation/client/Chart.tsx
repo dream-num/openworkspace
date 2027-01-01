@@ -62,6 +62,7 @@ import { driveAttachments, driveLabel, driveTarget } from "./drive-fields";
 import { callMark, MarkIcon, moduleLabel, starterMark } from "./FlowMarks";
 import { displayProperties, eventName, inputChoices, inputOption, inputText } from "./labels";
 import type { InputSchema } from "./labels";
+import { watchedOperation } from "./operation-fields";
 import { terminalPaths } from "./terminal-paths";
 import { pathTitle, stageSummary } from "./TerminalPaths";
 
@@ -1021,7 +1022,7 @@ export function Chart(props: ChartProps) {
                       ? t("flows.starter.incomingWebhook")
                       : timed
                         ? typeof watch === "string"
-                          ? t("flows.connectors.watch", { operation: watch })
+                          ? t("flows.connectors.watch", { operation: watchedOperation(props.definition, watch) })
                           : t("flows.starter.schedule")
                         : type
                           ? eventName(type, t, starter?.description)

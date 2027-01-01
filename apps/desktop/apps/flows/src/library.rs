@@ -194,7 +194,7 @@ impl Render for Details {
         };
         let effect = function.as_ref();
         let kinds = [
-            Some(entry.app.clone()).filter(|app| !app.is_empty()),
+            Some(entry.source_label()).filter(|app| !app.is_empty()),
             Some(cx.text(entry.sort.label())),
             effect.map(|function| cx.text(&format!("flows.add.effect.{}", function.effect))),
         ];

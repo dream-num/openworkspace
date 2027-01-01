@@ -131,9 +131,11 @@ export function IncomingWebhookPanel({
 
   const syncDefinition = (savedWebhookId: string | undefined, payloadSchema: Record<string, unknown>) => {
     const metadata = { ...definition.document.metadata } as Record<string, unknown>;
-    metadata[INCOMING_WEBHOOK_STARTER_KEY] = savedWebhookId
-      ? { enabled: true, webhookId: savedWebhookId }
-      : { enabled: true };
+    metadata[INCOMING_WEBHOOK_STARTER_KEY] = {
+      enabled: true,
+      ...(preset && { preset: preset.id }),
+      ...(savedWebhookId && { webhookId: savedWebhookId }),
+    };
     const next: FlowDocument = {
       ...definition,
       document: { ...definition.document, metadata },

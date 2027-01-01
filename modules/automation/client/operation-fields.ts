@@ -1,3 +1,4 @@
+import type { FlowDocument } from "@open-workspace/automation-contracts";
 import type { UsableOperation } from "@open-workspace/automation-contracts/connectors";
 import type { JsonSchema } from "@open-workspace/core/capability";
 
@@ -12,6 +13,13 @@ export function operationInput(item: UsableOperation) {
 
 export function operationId(input: Record<string, unknown>) {
   return JSON.stringify([input.connector, input.connection, input.operation]);
+}
+
+/** The step name is stable for expressions. Its operation may have changed since insertion. */
+export function watchedOperation(definition: FlowDocument, name: string) {
+  const first = definition.do[0]?.[name];
+  const operation = first && "with" in first && first.with?.operation;
+  return typeof operation === "string" ? operation : name;
 }
 
 /** Index declared fields only. Schemas from a service may be deep and need not be complete. */

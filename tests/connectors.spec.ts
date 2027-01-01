@@ -381,6 +381,11 @@ test.describe("Connections for people and agents", () => {
       await expect(page.locator(".fl-option")).toContainText("When");
       await page.locator(".fl-option").click();
       await expect(page.locator('[data-pointer^="/do/"]')).toHaveCount(1);
+      await page.getByRole("button", { name: "Change event" }).click();
+      await page.getByRole("searchbox", { name: "Search events" }).fill("Workspace sales list_opportunities");
+      await page.locator(".fl-option").click();
+      await expect(page.locator('[data-pointer="starter"]')).toContainText("When list_opportunities changes");
+      await expect(page.locator('[data-pointer="/do/0/getOpportunity"]')).toBeVisible();
       await page.goto("/#/flows/catalog");
       await search.fill("github issue.number");
       await page.locator(".fl-option").click();
@@ -390,6 +395,11 @@ test.describe("Connections for people and agents", () => {
       await page.locator('[data-pointer="starter"]').click();
       await expect(page.locator(".fl-wh-panel")).toContainText("Incoming webhook template");
       await expect(page.locator('input[value="X-GitHub-Delivery"]')).toHaveCount(1);
+      await page.getByRole("button", { name: "Create webhook endpoint" }).click();
+      await page.getByRole("button", { name: "Dismiss signing secret" }).click();
+      await page.getByRole("button", { name: "Save webhook settings" }).click();
+      await expect(page.locator(".fl-wh-panel")).toContainText("Webhook settings saved.");
+      await expect(page.locator(".fl-wh-panel")).toContainText("Incoming webhook template");
       await page.getByRole("button", { name: "Choose a step" }).click();
       await page.getByRole("searchbox", { name: "Search steps" }).fill("Workspace sales get_opportunity");
       await page.locator(".fl-option").click();

@@ -127,6 +127,7 @@ import {
   inputText,
 } from "./labels";
 import type { InputSchema as Schema } from "./labels";
+import { watchedOperation } from "./operation-fields";
 import { SheetFields } from "./SheetFields";
 import { SkillChoice } from "./SkillChoice";
 import { terminalPaths } from "./terminal-paths";
@@ -3929,7 +3930,9 @@ function StarterPanel({
             <option value="">{t("flows.starter.manual")}</option>
             <option value={TIMED}>{t("flows.starter.schedule")}</option>
             {typeof watch === "string" && (
-              <option value=" watch">{t("flows.connectors.watch", { operation: watch })}</option>
+              <option value=" watch">
+                {t("flows.connectors.watch", { operation: watchedOperation(definition, watch) })}
+              </option>
             )}
             <option value=" event">{t("flows.catalog.event")}</option>
             <option value={INCOMING_WEBHOOK}>{t("flows.starter.incomingWebhook")}</option>

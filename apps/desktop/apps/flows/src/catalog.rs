@@ -14,7 +14,7 @@ use crate::{
 };
 use gpui::{App, AppContext, Context, Entity, Global, SharedString, WeakEntity};
 use ows_api::automation::{
-    ConnectionOperations, FunctionList, StarterList, function_list::Function,
+    ConnectionOperations, ConnectorList, FunctionList, StarterList, function_list::Function,
     starter_list::Starter as Event,
 };
 use ows_ui::{CallError, Language, Words, workspace::Calls};
@@ -241,6 +241,13 @@ pub struct Entry {
     terms: String,
 }
 impl Entry {
+    pub fn source_label(&self) -> SharedString {
+        if self.operation.is_some() {
+            self.group.clone()
+        } else {
+            self.app.clone()
+        }
+    }
     pub fn is_watch(&self) -> bool {
         self.sort == Sort::Event && self.operation.is_some()
     }
@@ -302,6 +309,8 @@ pub struct Catalog {
     functions: Option<Vec<Rc<Function>>>,
     events: Option<Vec<Rc<Event>>>,
     operations: Value,
+    connectors: Value,
+    generation: u64,
     pub operation_problem: Option<CallError>,
     named: HashMap<String, usize>,
     pub entries: Rc<Vec<Entry>>,
@@ -311,6 +320,7 @@ pub struct Catalog {
     recent: Vec<String>,
     favorites: Vec<String>,
     _back: Option<gpui::Subscription>,
+    _connections: Option<gpui::Subscription>,
 }
 
 fn shortcuts(list: &str, cx: &App) -> String {
@@ -355,6 +365,10 @@ impl Catalog {
                 recent,
                 favorites,
                 _back: Some(back),
+                _connections: Some(cx.follow(
+                    &["automation.connection.", "automation.connector."],
+                    Self::read,
+                )),
                 ..Self::default()
             };
             this.read(cx);
@@ -363,41 +377,70 @@ impl Catalog {
     }
 
     pub fn read(&mut self, cx: &mut Context<Self>) {
+        self.generation += 1;
+        let generation = self.generation;
         self.problem = None;
         self.operation_problem = None;
         self.operations = Value::Null;
-        cx.call::<FunctionList>(Default::default(), |this, answer, cx| match answer {
-            Ok(functions) => {
-                this.functions = Some(functions.into_iter().map(Rc::new).collect());
-                this.arrange(cx);
-                if this.functions().any(|f| {
-                    matches!(
-                        f.id.as_str(),
-                        "automation.connection.read" | "automation.connection.write"
-                    ) && f.availability.state == "ready"
-                }) {
-                    cx.call::<Plain<ConnectionOperations>>(json!({}), |this, answer, cx| {
-                        match answer {
-                            Ok(items) => this.operations = items,
-                            Err(error) => this.operation_problem = Some(error),
-                        }
-                        this.arrange(cx);
-                    });
+        self.connectors = Value::Null;
+        self.arrange(cx);
+        cx.call::<FunctionList>(Default::default(), move |this, answer, cx| {
+            if this.generation != generation {
+                return;
+            }
+            match answer {
+                Ok(functions) => {
+                    this.functions = Some(functions.into_iter().map(Rc::new).collect());
+                    this.arrange(cx);
+                    if this.functions().any(|f| {
+                        matches!(
+                            f.id.as_str(),
+                            "automation.connection.read" | "automation.connection.write"
+                        ) && f.availability.state == "ready"
+                    }) {
+                        cx.call::<Plain<ConnectorList>>(json!({}), move |this, answer, cx| {
+                            if this.generation != generation {
+                                return;
+                            }
+                            if let Ok(list) = answer {
+                                this.connectors = list["connectors"].clone();
+                                this.arrange(cx);
+                            }
+                        });
+                        cx.call::<Plain<ConnectionOperations>>(
+                            json!({}),
+                            move |this, answer, cx| {
+                                if this.generation != generation {
+                                    return;
+                                }
+                                match answer {
+                                    Ok(items) => this.operations = items,
+                                    Err(error) => this.operation_problem = Some(error),
+                                }
+                                this.arrange(cx);
+                            },
+                        );
+                    }
+                }
+                Err(error) => {
+                    this.problem = Some(error);
+                    cx.notify();
                 }
             }
-            Err(error) => {
-                this.problem = Some(error);
-                cx.notify();
-            }
         });
-        cx.call::<StarterList>(Default::default(), |this, answer, cx| match answer {
-            Ok(events) => {
-                this.events = Some(events.into_iter().map(Rc::new).collect());
-                this.arrange(cx);
+        cx.call::<StarterList>(Default::default(), move |this, answer, cx| {
+            if this.generation != generation {
+                return;
             }
-            Err(error) => {
-                this.problem = Some(error);
-                cx.notify();
+            match answer {
+                Ok(events) => {
+                    this.events = Some(events.into_iter().map(Rc::new).collect());
+                    this.arrange(cx);
+                }
+                Err(error) => {
+                    this.problem = Some(error);
+                    cx.notify();
+                }
             }
         });
     }
@@ -525,8 +568,22 @@ impl Catalog {
                 continue;
             };
             let app = item["connectorName"].as_str().unwrap_or_default();
+            let connector = self
+                .connectors
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|known| known["id"] == item["connector"])
+                .unwrap_or(&Value::Null);
             let group = if item["kind"] == "organization" {
-                let account = item["connection"].as_str().unwrap_or_default();
+                let account = connector["organization"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .find(|known| known["id"] == item["connection"])
+                    .and_then(|known| known["name"].as_str())
+                    .or_else(|| item["connection"].as_str())
+                    .unwrap_or_default();
                 cx.text_with(
                     "flows.connectors.orgChoice",
                     &[
@@ -534,6 +591,8 @@ impl Catalog {
                         ("name", account.to_owned().into()),
                     ],
                 )
+            } else if connector["signIn"] == "none" {
+                app.to_owned().into()
             } else {
                 cx.text_with(
                     "flows.connectors.runnerChoice",

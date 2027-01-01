@@ -45,9 +45,12 @@ impl Editor {
             .pointer("/document/metadata/connectorWatch")
             .and_then(Value::as_str);
         if let Some(name) = watching {
+            let operation = self.definition["do"][0][name]["with"]["operation"]
+                .as_str()
+                .unwrap_or(name);
             let label = cx.text_with(
                 "flows.connectors.watch",
-                &[("operation", name.to_owned().into())],
+                &[("operation", operation.to_owned().into())],
             );
             options.push((NOW.to_owned(), label));
             NOW.clone_into(&mut current);

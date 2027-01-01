@@ -95,11 +95,14 @@ impl Editor {
                 .iter()
                 .any(|entry| preset == entry.id.as_str());
             let webhook = cx.new(|cx| Webhook::new(&id, &asked, editable, github, window, cx));
-            let heard = cx.subscribe(&webhook, |this, _, changed: &Changed, cx| {
+            let heard = cx.subscribe(&webhook, move |this, _, changed: &Changed, cx| {
                 this.change(
                     "",
                     |definition| {
                         let mut kept = json!({ "enabled": true });
+                        if github {
+                            kept["preset"] = preset.clone();
+                        }
                         if let Some(id) = &changed.id {
                             kept["webhookId"] = id.clone().into();
                         }

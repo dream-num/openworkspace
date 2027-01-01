@@ -584,7 +584,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const now = () => epochMilliseconds(clock.now());
     const repository = database.automation;
     const notes: string[] = [];
-    let observed = { amount: 1, id: "op-1" };
+    let observed: Record<string, unknown> | null = { amount: 1, id: "op-1" };
     let grant = "first";
     const ada = { id: "ada", name: "Ada" };
     const person: ExecutionContext = {
@@ -614,7 +614,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         {
           definition: {
             id: "automation.connection.read",
-            acts: [],
+            acts: [{ act: "read", resource: "automation.connection" }],
             version: 1,
             module: "automation",
             kind: "query",
@@ -845,11 +845,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
     observed = { ...observed, amount: 3 };
     await check(5, third, "baseline");
     assert.equal(notes.filter((note) => note === "changed").length, 1);
+    observed = null;
+    await check(6, third, "changed");
+    observed = {};
+    await check(7, third, "changed");
+    observed = null;
+    await check(8, third, "changed");
+    assert.equal(notes.filter((note) => note === "changed").length, 4);
     const current = (await repository.documentFlow("default", "watch"))!;
     await third.schedules.release(current);
     await repository.putDocumentFlow({ ...current, enabled: false });
-    clock.set("2026-03-09T10:06:00.000Z");
+    clock.set("2026-03-09T10:09:00.000Z");
     await third.work();
-    assert.equal((await runs("watch")).length, 5);
+    assert.equal((await runs("watch")).length, 8);
   });
 }
