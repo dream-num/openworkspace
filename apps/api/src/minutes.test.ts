@@ -384,20 +384,23 @@ for (const engine of ["sqlite", "postgres"] as const)
         responses: [
           { outcomes: [1], commitments: [], open: [], context: [] },
           { outcomes: [1], commitments: [2], open: [], context: [1] },
-          { outcomes: [2], commitments: [], open: [], context: [2] },
+          { outcomes: [1, 2], commitments: [], open: [], context: [2] },
           {
             items: [
-              { ...final, kind: "overview", heading: "", due: null },
+              { kind: "overview", text: "Monday was approved.", segments: ["1"], heading: "", due: null },
+              { kind: "decision", text: "Monday was approved.", segments: ["1"], heading: "Monday", due: null },
               { ...final, kind: "decision", heading: "The date moved to Friday", due: null },
             ],
           },
-          { unsupported: [] },
+          { unsupported: [2] },
           { items: [action] },
+          { unsupported: [] },
         ].map((entry) => ({ text: JSON.stringify(entry) })),
       });
       const long = await ok("minutes.summary.generate", { transcript: longTranscript });
       const recap = await terminal("minutes.summary.get", { summary: long.summary });
       assert.equal(recap.state, "ready", JSON.stringify((await app.database.work.tasks.get(long.summary))?.error));
+      assert.doesNotMatch(recap.overview.text, /Monday/);
       assert.equal(recap.overview.evidence[0].segmentId, "mic-1:2");
       assert.equal(recap.structuredResult[0].evidence[0].startMs, 40);
       assert.equal(recap.structuredResult[1].suggestedDue.segmentId, "mic-1:3");

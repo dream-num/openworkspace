@@ -131,7 +131,8 @@ test("RAT-27: a person opens cited minutes and reviews their proposed calendar b
     const content = await capability("office.doc.read", { id: href!.split("/").at(-1) });
     expect(content.status).toBe(200);
     expect(String(content.body)).toContain(item.text);
-    expect(String(content.body)).toContain("mic-1:0");
+    expect(String(content.body)).toContain("0:01.010–0:01.080");
+    expect(String(content.body)).not.toContain("mic-1:0");
     await page.goto(server.origin + "/#/flows");
     await bell.click();
     await page

@@ -90,3 +90,23 @@ test("a tutorial can keep steps and examples across sections without drafting as
   );
   assert.deepEqual(result.work, []);
 });
+
+test("a second correction can change a commitment without repeating the owner", async () => {
+  const input = [
+    passage(0, "Ada will send the report by Monday."),
+    passage(1, "Cost corrected to 5k."),
+    passage(2, "Correction to its deadline. Friday."),
+    ...Array.from({ length: 20 }, (_, i) => passage(i + 3, ("Appendix " + i).padEnd(1120, "x"))),
+  ];
+  const result = await highlights(input, async (lines) => {
+    const first = JSON.parse(lines)[0][2];
+    return first === input[0].text
+      ? { outcomes: [], commitments: [1], open: [], context: [2, 3] }
+      : { outcomes: [], commitments: [], open: [], context: [] };
+  });
+  assert.deepEqual(
+    result.work?.map((p) => p.text),
+    input.slice(0, 3).map((p) => p.text),
+  );
+  assert.ok(result.passages.some((p) => p.text === input[2].text));
+});

@@ -502,22 +502,6 @@ export function RecordingMinutes({
           </p>
           {minutes.state === "ready" && (
             <>
-              {minutes.overview && !!passages?.overview.length && (
-                <section className="mr-overview">
-                  <h3>{t("meet.minutes.overview")}</h3>
-                  <p>{minutes.overview.text}</p>
-                  <div className="mr-citations">
-                    {passages.overview.map((segment) => (
-                      <RecordingTime
-                        key={segment.segmentId}
-                        segment={segment}
-                        target={passageTarget(clocks, segment)}
-                        play={play}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
               {points.length > 6 &&
                 (narrative
                   ? actions.length > 0
@@ -547,6 +531,22 @@ export function RecordingMinutes({
                     )}
                   </nav>
                 )}
+              {minutes.overview && !!passages?.overview.length && (
+                <section className="mr-overview">
+                  <h3>{t("meet.minutes.overview")}</h3>
+                  <p>{minutes.overview.text}</p>
+                  <div className="mr-citations">
+                    {passages.overview.map((segment) => (
+                      <RecordingTime
+                        key={segment.segmentId}
+                        segment={segment}
+                        target={passageTarget(clocks, segment)}
+                        play={play}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
               {narrative && list(subjects)}
               {decisions.length > 0 && (
                 <>
