@@ -101,6 +101,8 @@ test("a project checks delegated export rights and bounds uploads before reading
   size = 4;
   await materials.preserve(context, binding);
   assert.equal((await materials.read(context, binding)).dataBase64, "MTIzNA==");
+  assert.equal((await materials.read(context, binding, { offset: 1, length: 2 })).dataBase64, "MjM=");
+  assert.equal((await materials.read(context, binding, { offset: size, length: 1 })).dataBase64, "");
   content = Buffer.from("abc\u{1F30D}".repeat(128 * 1024));
   size = content.length;
   await materials.preserve(context, binding);
@@ -117,10 +119,17 @@ test("a project checks delegated export rights and bounds uploads before reading
     content.subarray(-2).toString("base64"),
   );
   assert.equal(fetched, 3);
+  const inside = { offset: 128 * 1024 + 7, length: 65536 };
+  assert.equal(
+    (await materials.read(context, binding, inside)).dataBase64,
+    content.subarray(inside.offset, inside.offset + inside.length).toString("base64"),
+  );
+  assert.equal(fetched, 4);
   assert.equal((await materials.read(context, binding)).dataBase64, content.toString("base64"));
   for (const bad of [{ offset: 1 }, { length: 10 }, { offset: -1, length: 2 }, { offset: 0, length: 65538 }])
     await assert.rejects(materials.read(context, binding, bad), { code: "invalid_input" });
   chunks[0] = chunks[1];
+  await assert.rejects(materials.read(context, binding, { offset: 0, length: 1 }), { code: "not_found" });
   await assert.rejects(materials.read(context, binding, range), { code: "not_found" });
   assert.ok(saved);
   const legacy = Buffer.from(
