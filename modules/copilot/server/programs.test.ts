@@ -91,7 +91,16 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
     history: [],
     material: JSON.stringify({ excerpts: [{ file: "a", name: "notes.docx", excerpt: null }] }),
   };
-  assert.match(reviewAnswer(attached, "Everything is fine.", t)!, /readable copy/);
+  const retry = reviewAnswer(attached, "Everything is fine.", t)!;
+  assert.match(retry, /readable copy/);
+  const [, again, partial] = questionWithControl(retry)!.control!.split("\n");
+  const attempts = [
+    { prompt: attached.prompt, answer: retry },
+    { prompt: again, answer: retry },
+  ];
+  const retried = { ...attached, history: attempts, prompt: again };
+  assert.equal(reviewAnswer(retried, "Everything is fine.", t), retry);
+  assert.equal(reviewAnswer({ ...retried, prompt: partial }, "Only the summary is available.", t), undefined);
   assert.equal(review("2 + 4 * 7 = 30"), undefined);
   const correction = review("8 * 7 = 58")!;
   assert.match(correction, /56/);
@@ -128,7 +137,13 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
   assert.match(reviewAnswer(change, "总计 6 辆，末车装 6 箱", zh)!, /至少需要 7/);
   assert.equal(reviewAnswer(change, "总计 7 辆，末车装 6 箱", zh), undefined);
   const spare = { history: [{ prompt: "42箱，每车最多8箱。", answer: "5辆车" }], prompt: "另留1辆备用" };
-  assert.match(reviewAnswer(spare, "总计6辆车。", zh)!, /至少需要 7/);
+  const askSpare = reviewAnswer(spare, "总计6辆车。", zh)!;
+  assert.match(askSpare, /至少需要 7/);
+  const spareRetry = {
+    history: [...spare.history, { prompt: spare.prompt, answer: askSpare }],
+    prompt: questionWithControl(askSpare)!.control!.split("\n")[1],
+  };
+  assert.equal(reviewAnswer(spareRetry, "总计6辆车。", zh), askSpare);
   assert.equal(reviewAnswer(spare, "总计7辆车。", zh), undefined);
   const changed = {
     ...task,
@@ -142,6 +157,8 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
     prompt: questionWithControl(check)!.control!.split("\n")[1],
     history: [{ prompt: changed.prompt, answer: check }],
   };
+  assert.equal(reviewAnswer(resume, "总计 6 辆车。", zh), check);
+  resume.history.push({ prompt: resume.prompt, answer: check });
   assert.equal(reviewAnswer(resume, "总计 6 辆车。", zh), check);
   assert.equal(reviewAnswer(resume, "总计 7 辆车。", zh), undefined);
   assert.equal(reviewAnswer(changed, "原总计 6 辆车。新总计 7 辆车。", zh), undefined);

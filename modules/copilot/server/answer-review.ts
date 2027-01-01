@@ -105,40 +105,47 @@ function choices(question: string, first: string, second: string) {
   return [question, "\x60\x60\x60workspace-choices", first, second, "\x60\x60\x60"].join("\n");
 }
 
+// Repeated retries still address the original request. Stop at an edit or any other reply.
+function reviewRequest(work: Conversation, t: Translate) {
+  let request = work.prompt;
+  let index = work.history.length;
+  while (index > 0) {
+    const prior = work.history[index - 1];
+    const alternative =
+      request === t("copilot.review.readAgain") ? t("copilot.review.partial") : t("copilot.review.showInputs");
+    if (request.includes("\n") || !prior.answer.endsWith(choices("", request, alternative))) break;
+    request = prior.prompt;
+    index--;
+  }
+  return { request, previous: work.history[index - 1]?.prompt };
+}
+
 export function reviewAnswer(work: Conversation, answer: string, t: Translate, reads: ReadonlySet<string> = new Set()) {
   const text = answer.trim();
   if (/^\x60\x60\x60workspace-(choices|form|view)\s*$/m.test(text) || /"needsInput"\s*:/.test(text)) return;
   const clean = text.replaceAll("**", "");
   const equation = equationMismatch(text);
   const material: Partial<OwnProgramMaterial> & { excerpts?: AttachmentExcerpt[] } = JSON.parse(work.material ?? "{}");
+  const { request, previous } = reviewRequest(work, t);
   const missing = material.excerpts?.some(
-    (entry) =>
-      !entry.excerpt &&
-      !!entry.name &&
-      (work.prompt.includes(entry.name) ||
-        (work.prompt === t("copilot.review.readAgain") && work.history.at(-1)?.prompt.includes(entry.name))) &&
-      !reads.has(entry.file),
+    (entry) => !entry.excerpt && !!entry.name && request.includes(entry.name) && !reads.has(entry.file),
   );
   if (missing) {
     return choices(t("copilot.review.file"), t("copilot.review.readAgain"), t("copilot.review.partial"));
   }
   // Only consult earlier evidence for an explicit calculation or continuation. A prior task may use similar units.
-  const prior = work.history.at(-1);
-  const request = prior?.answer.includes("\n\x60\x60\x60workspace-choices\n" + work.prompt + "\n")
-    ? prior.prompt
-    : work.prompt;
   const related =
     /(?:\b(?:total|calculate|recalculate|how many|spare|capacity)\b|\u603b\u6570|\u5907\u7528|\u91cd\u7b97|\u6838\u7b97|\u8ba1\u7b97|\u591a\u5c11|\u51e0\u8f86)/iu.test(
       request,
     );
-  const previous = related
+  const evidence = related
     ? [
         ...(material.excerpts ?? []).map((file) => file.excerpt),
         ...(material.pointed?.length ? material.pointed : (material.around ?? []).slice(-1)).map((item) => item.text),
-        prior?.prompt,
+        previous,
       ]
     : [];
-  const sources = [...previous, work.prompt].join("\n");
+  const sources = [...evidence, request].join("\n");
   const capacity = shortfall(sources, clean, request);
   const revise = (calculation: string) => t("copilot.review.recalculate", { calculation });
   if (capacity) {
