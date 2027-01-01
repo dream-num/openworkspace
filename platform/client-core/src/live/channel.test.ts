@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 import type { EventEnvelope } from "@open-workspace/core/event";
+import { currentSession } from "../account.ts";
+import { liveChannel } from "../live.ts";
 import { connectLive } from "./channel.ts";
 
 const fileChanged = (id: string, workspace = "one"): EventEnvelope => ({
@@ -54,7 +56,7 @@ function browser(context: TestContext) {
   context.mock.method(Math, "random", () => 0);
   for (const [name, value] of Object.entries({
     WebSocket: TestSocket,
-    window: Object.assign(new EventTarget(), { setTimeout, clearTimeout }),
+    window: Object.assign(new EventTarget(), { setTimeout, clearTimeout, location: new URL("https://workspace.test") }),
     document: Object.assign(new EventTarget(), { visibilityState: "visible" }),
   })) {
     const previous = Object.getOwnPropertyDescriptor(globalThis, name);
@@ -73,6 +75,37 @@ const options = {
   backoff: { first: 100, longest: 400 },
 };
 const types = ["files.file.*"];
+
+test("EXT-11: a reconnect without a cursor retries a failed session read before resetting views", async (t) => {
+  const sockets = browser(t);
+  const who = { methods: [], principal: { workspace: { id: "one" }, user: { id: "person" } } };
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    calls++;
+    if (calls === 3) return Response.json({}, { status: 503 });
+    return Response.json(calls > 3 ? { ...who, servicesNotLoaded: ["todos"] } : who);
+  });
+  const channel = await liveChannel();
+  const resets: string[][] = [];
+  const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+  channel.listen(
+    types,
+    () => {},
+    () => resets.push(currentSession()?.servicesOff ?? []),
+  );
+  sockets[0].onopen!();
+  await settle();
+  sockets[0].onclose!();
+  t.mock.timers.tick(500);
+  sockets[1].onopen!();
+  await settle();
+  assert.deepEqual(resets, [[]]);
+  t.mock.timers.tick(1000);
+  await settle();
+  assert.deepEqual(resets, [[], ["todos"]]);
+  assert.equal(calls, 4);
+  channel.close();
+});
 
 test("EXT-11: service changes and resumed connections recheck services without resetting readers", (t) => {
   const sockets = browser(t);

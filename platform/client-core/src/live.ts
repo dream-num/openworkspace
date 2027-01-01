@@ -27,18 +27,25 @@ function channelFor(scope: string | undefined, workspace: string | undefined) {
         }
         return matches;
       };
-      let servicesRevision = 0;
-      const onServices = () => {
-        // The server already batches switches. Invalidate now, before pending data reads run.
-        const revision = ++servicesRevision;
-        void refresh().then((confirmed) => {
-          if (confirmed) return;
-          window.setTimeout(() => {
-            if (shared?.channel === channel && revision === servicesRevision) void refresh();
-          }, 1000);
+      let latest: Promise<boolean>;
+      const confirm = () => {
+        // A restart can leave the first session read unanswered. A newer switch supersedes the
+        // pending check, but readers waiting for a reset still need its confirmed result.
+        const checking: Promise<boolean> = refresh().then(async (confirmed): Promise<boolean> => {
+          if (confirmed || shared?.channel !== channel) return confirmed;
+          if (latest === checking) await new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
+          if (shared?.channel !== channel) return false;
+          return latest === checking ? refresh() : latest;
         });
+        latest = checking;
+        return checking;
       };
-      const connected = connectLive({ workspace, onRefused: () => void refresh(), onReset: refresh, onServices });
+      const connected = connectLive({
+        workspace,
+        onRefused: () => void refresh(),
+        onReset: confirm,
+        onServices: () => void confirm(),
+      });
       if (shared?.channel !== channel) connected.close();
       return connected;
     })
