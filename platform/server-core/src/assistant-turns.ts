@@ -51,6 +51,17 @@ export interface AssistantTurn {
 export interface AssistantTurns {
   /** A private question with one of the assistant's own interactive reply controls. */
   question(answer: string): { text: string; control?: string } | undefined;
+  /** Check a private draft against the author's replies and the evidence already read for this turn. */
+  review?(
+    context: ExecutionContext,
+    draft: {
+      prompt: string;
+      feedback: { previous: string; reply: string }[];
+      parts?: MessagePart[];
+      sources: string[];
+      answer: string;
+    },
+  ): Promise<string | undefined>;
   /** Check the caller's attachment policy, keeping the first eligible references in priority order. */
   attachments(context: ExecutionContext, ids: string[], attached?: string[]): Promise<AssistantAttachment[]>;
   /** Read only the selected attachments, as bounded excerpts or vision parts for the current model. */
