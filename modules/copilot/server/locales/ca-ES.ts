@@ -423,6 +423,16 @@ export default {
   "copilot.device.refused.administrator": "Només els administradors poden veure quines versions s’estan fent servir.",
   "copilot.device.refused.task": "Aquesta feina ja no es conserva.",
   "copilot.device.offline": "{device} no té connexió. Obre-hi Open Workspace i torna-ho a provar.",
+  "copilot.review.capacity":
+    "Per a {amount}, amb un màxim de {limit} per grup i {reserve} grups de reserva, calen almenys {minimum} grups. Ho torno a calcular?",
+  "copilot.review.equation": "El càlcul no quadra. {left} {op} {right} = {value}. Ho torno a calcular?",
+  "copilot.review.recalculate": "Corregeix amb {calculation}",
+  "copilot.review.showInputs": "Mostra primer les dades i les fonts",
+  "copilot.review.file":
+    "No he pogut verificar un fitxer esmentat. Pots compartir una còpia llegible o indicar com continuar?",
+  "copilot.review.missing": "Com continuo? Pots afegir aquí les dades que falten.",
+  "copilot.review.readAgain": "Torna a llegir les fonts compartides",
+  "copilot.review.partial": "Utilitza només dades verificades i indica què falta",
   "copilot.device.failed": "{name} a {device} no ha pogut acabar.",
   "copilot.device.removed": "{name} a {device} ja no està connectat.",
   "copilot.device.lost": "S’ha perdut la connexió amb {device} i {name} s’ha aturat.",

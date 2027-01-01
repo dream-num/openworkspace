@@ -54,6 +54,16 @@ test("AGP-031: use the connected program beside Chat with no organization model 
     expect((await call("chat.conversation.get", { conversation })).secretary).toBeUndefined();
     await page.goto(server.origin + "/#/chat/c/" + conversation);
     await expect(page.locator(".ch-conversation-head h1")).toHaveText("Delivery");
+    await call("chat.conversation.update", { conversation, settings: { personalSecretaries: true } });
+    const message = page.getByRole("textbox", { name: "Message", exact: true });
+    const candidate = page.getByRole("option").filter({ hasText: "My secretary" });
+    await message.fill("@");
+    await expect(candidate).toHaveCount(0);
+    await computer.allow({ handover: true });
+    await expect(candidate).toBeVisible();
+    await computer.allow({ handover: false });
+    await expect(candidate).toHaveCount(0);
+    await message.press("Backspace");
     await page.locator('button[data-panel="copilot"]').click();
     const panel = page.locator('aside.side-panel[data-panel="copilot"]');
     const field = panel.locator(".cp-composer textarea");
@@ -61,6 +71,9 @@ test("AGP-031: use the connected program beside Chat with no organization model 
     await field.press("Enter");
     const turn = await computer.take();
     const material = JSON.parse(turn.work.material!);
+    expect(material.excerpts).toContainEqual(
+      expect.objectContaining({ file: plan.id, excerpt: expect.stringContaining("4172") }),
+    );
     expect(material.around).toContainEqual(
       expect.objectContaining({
         links: [url],

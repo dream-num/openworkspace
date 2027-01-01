@@ -54,6 +54,13 @@ impl Timeline {
             }
             return;
         }
+        // The private mention candidate can change without a change to the room.
+        if event.kind == "copilot.device.changed"
+            || event.kind.starts_with("copilot.agent.")
+            || event.kind.starts_with("copilot.profile.")
+        {
+            return self.read_room(cx);
+        }
         let Some(kind) = event.kind.strip_prefix("chat.") else {
             return;
         };
@@ -155,14 +162,24 @@ impl Timeline {
             conversation: self.room.id.clone(),
             ..Default::default()
         };
-        cx.call::<GetRoom>(input, |this, answer, cx| {
+        self.room_revision += 1;
+        let revision = self.room_revision;
+        cx.call::<GetRoom>(input, move |this, answer, cx| {
+            if revision != this.room_revision {
+                return;
+            }
             let Ok(room) = answer else { return };
             this.room = room.clone();
             this.composer.update(cx, |composer, cx| {
                 composer.room = room;
+                if composer.offers.is_some() {
+                    composer.offer(cx);
+                }
                 cx.notify();
             });
             this.follow_work(cx);
+            this.drafts_changed(cx);
+            cx.notify();
         });
     }
 

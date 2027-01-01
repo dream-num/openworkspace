@@ -423,6 +423,7 @@ export function streamOver(
     required,
     inspectDocuments,
     chatTurnsLeft,
+    chatTools,
     actions,
   }: {
     visible?: ReadonlySet<string>;
@@ -430,6 +431,7 @@ export function streamOver(
     required?: ReadonlySet<string>;
     inspectDocuments?: boolean;
     chatTurnsLeft?: () => number;
+    chatTools?: ReadonlyMap<string, AgentTool>;
     actions?: ReadonlySet<string>;
   } = {},
 ): StreamFn {
@@ -609,7 +611,7 @@ export function streamOver(
           isDeepStrictEqual(batch.steps, toolBatch(transcript.messages, batch.start)?.steps);
         if (repeated && !chatTurnsLeft) throw new Error((await copilotMessages(task.context))("copilot.chat.repeated"));
         const previousActions = batch?.steps.filter((step) => !step.isError && actions?.has(step.name));
-        if (task.contextSources) pageResults(messages, task.contextSources, required);
+        if (task.contextSources) pageResults(messages, task.contextSources, required, chatTools);
         // A creation receipt is an empty container for these kinds. Give population tools the
         // first share of the next request's schema budget, without adding a tool to the grant.
         const nextTools = new Set<string>();
@@ -2119,6 +2121,7 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
             pending,
             required,
             inspectDocuments,
+            chatTools: ordinaryChat ? byName : undefined,
             actions,
             chatTurnsLeft: ordinaryChat || task.toolSlots ? () => task.maxTurns - turns : undefined,
           },

@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { productLocalization } from "@open-workspace/server-core/localization";
+import { textCost } from "@open-workspace/server-core/models";
 import type { OwnProgramItem, OwnProgramMaterial } from "@open-workspace/server-core/own-programs";
+import { conversationMaterial, questionHistory, questionWithControl, reviewAnswer } from "./answer-review.ts";
+import { ocrAttachments } from "./attachments.ts";
 import { materialOf } from "./programs.ts";
-import { questionWithControl } from "./turns.ts";
+import { copilotMessages } from "./run-messages.ts";
 
 const file = (id: string) => ({ id, name: id, kind: "doc", revision: 7 });
 const item = (id: string, minute: number, text = "Text"): OwnProgramItem => ({
@@ -62,4 +66,148 @@ test("only complete choices and forms can fill a private reply, with no action f
     assert.deepEqual(ask(broken), { text: question });
   assert.equal(ask("```workspace-html\n<button>Send</button>\n```"), undefined);
   assert.equal(ask("```workspace-draft\nCycle\n```"), undefined);
+});
+
+test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the existing turn", async () => {
+  const t = await copilotMessages({ localization: productLocalization });
+  const work = { history: [], prompt: "Pack 58 samples at most 7 samples per rack." };
+  const review = (answer: string) => reviewAnswer(work, answer, t);
+  assert.match(review("We need 8 racks.")!, /minimum is 9/);
+  assert.equal(review("We need 9 racks."), undefined);
+  assert.equal(review("We need 10 racks."), undefined);
+  assert.equal(review("Use 8 trays."), undefined);
+  assert.equal(questionWithControl("Please re-upload the report."), undefined);
+  assert.equal(questionWithControl("请重新上传附件。"), undefined);
+  assert.equal(review("Use 8 racks for the first 56 and one more for the last 2."), undefined);
+  assert.equal(
+    reviewAnswer(
+      { prompt: "Another project", history: [{ prompt: work.prompt, answer: "9 racks" }] },
+      "We need 3 racks.",
+      t,
+    ),
+    undefined,
+  );
+  const attached = {
+    prompt: "Read notes.docx",
+    history: [],
+    material: JSON.stringify({ excerpts: [{ file: "a", name: "notes.docx", excerpt: null }] }),
+  };
+  const retry = reviewAnswer(attached, "Everything is fine.", t)!;
+  assert.match(retry, /readable copy/);
+  const [, again, partial] = questionWithControl(retry)!.control!.split("\n");
+  const attempts = [
+    { prompt: attached.prompt, answer: retry },
+    { prompt: again, answer: retry },
+  ];
+  const retried = { ...attached, history: attempts, prompt: again };
+  assert.equal(reviewAnswer(retried, "Everything is fine.", t), retry);
+  assert.equal(reviewAnswer({ ...retried, prompt: partial }, "Only the summary is available.", t), undefined);
+  assert.equal(review("2 + 4 * 7 = 30"), undefined);
+  const correction = review("8 * 7 = 58")!;
+  assert.match(correction, /56/);
+  const previous = { prompt: work.prompt, answer: correction };
+  const selected = questionWithControl(correction)!.control!.split("\n")[1];
+  assert.ok(selected.includes("8 * 7 = 56"));
+  const accepted = { prompt: selected, history: [previous] };
+  assert.equal(reviewAnswer(accepted, "Subtotal\n8 * 7 = 58", t), "Subtotal\n8 * 7 = 56");
+  assert.notEqual(reviewAnswer(accepted, "7 * 7 = 58", t), "7 * 7 = 49");
+  for (const [prompt, result] of [
+    ["Store 25 litres at most 10.2 litres per container.", "We need 3 containers."],
+    ["2050 files, at most 1,024 files per folder.", "We need 3 folders."],
+    ["45 litres, at most 10 litres per container, leave 4 spare lids.", "We need 5 containers."],
+  ])
+    assert.equal(reviewAnswer({ prompt, history: [] }, result, t), undefined);
+  const continued = JSON.parse(conversationMaterial("{}", undefined, previous)!);
+  assert.equal(continued.followUp.question, correction);
+  assert.equal(continued.followUp.request, work.prompt);
+  assert.equal(conversationMaterial(undefined, undefined, previous), undefined);
+  assert.equal(review("8 * 7 = 56"), undefined);
+  assert.ok(questionWithControl(review("I couldn't read the attached manifest.")!)?.control);
+  assert.equal(review('{"needsInput":"Which rack?"}'), undefined);
+  assert.equal(review("Which size?\n```workspace-choices\nLarge\nSmall\n```"), undefined);
+
+  const zh = await copilotMessages({ localization: { ...productLocalization, uiLocale: "zh-CN" } });
+  const task = {
+    prompt: "请核算总数",
+    history: [],
+    material: JSON.stringify({ around: [{ text: "46箱，每辆车最多装9箱。" }] }),
+  };
+  assert.match(reviewAnswer(task, "共需5辆车。", zh)!, /至少需要 6/);
+  assert.equal(reviewAnswer(task, "共需6辆车。", zh), undefined);
+  assert.match(reviewAnswer(task, "共 7 辆车，满载 6 辆即可运完 46 箱。", zh)!, /6 × 9 = 54 > 46/);
+  assert.equal(reviewAnswer(task, "共 7 辆车，满载 5 辆，另 1 辆只装 1 箱，1 辆备用。", zh), undefined);
+  assert.equal(reviewAnswer(task, "共 7 辆车，不能满载 6 辆。", zh), undefined);
+  assert.match(
+    reviewAnswer({ prompt: "46 crates, 9 crates per truck", history: [] }, "Total 7 trucks, 6 full trucks.", t)!,
+    /54 > 46/,
+  );
+  const change = { ...task, prompt: "每辆车的上限改为 8 箱，另留 1 辆空车备用。" };
+  assert.match(reviewAnswer(change, "总计 6 辆，末车装 6 箱", zh)!, /至少需要 7/);
+  assert.equal(reviewAnswer(change, "总计 7 辆，末车装 6 箱", zh), undefined);
+  const spare = { history: [{ prompt: "42箱，每车最多8箱。", answer: "5辆车" }], prompt: "另留1辆备用" };
+  const askSpare = reviewAnswer(spare, "总计6辆车。", zh)!;
+  assert.match(askSpare, /至少需要 7/);
+  const spareRetry = {
+    history: [...spare.history, { prompt: spare.prompt, answer: askSpare }],
+    prompt: questionWithControl(askSpare)!.control!.split("\n")[1],
+  };
+  assert.equal(reviewAnswer(spareRetry, "总计6辆车。", zh), askSpare);
+  assert.equal(reviewAnswer(spare, "总计7辆车。", zh), undefined);
+  const changed = {
+    ...task,
+    prompt: "共 42 箱，每辆车最多装 8 箱，另加 1 辆备用车，请核算总数。",
+    material: JSON.stringify({ excerpts: [{ file: "old", excerpt: "46箱，每辆车最多装9箱。" }] }),
+  };
+  const check = reviewAnswer(changed, "总计 6 辆车。是否修改总计 6 辆的草稿？", zh)!;
+  assert.match(check, /42.*至少需要 7/);
+  const resume = {
+    ...changed,
+    prompt: questionWithControl(check)!.control!.split("\n")[1],
+    history: [{ prompt: changed.prompt, answer: check }],
+  };
+  assert.equal(reviewAnswer(resume, "总计 6 辆车。", zh), check);
+  resume.history.push({ prompt: resume.prompt, answer: check });
+  assert.equal(reviewAnswer(resume, "总计 6 辆车。", zh), check);
+  assert.equal(reviewAnswer(resume, "总计 7 辆车。", zh), undefined);
+  assert.equal(reviewAnswer(changed, "原总计 6 辆车。新总计 7 辆车。", zh), undefined);
+  assert.ok(questionWithControl(reviewAnswer(task, "无法读取附件。", zh)!)?.control);
+});
+
+test("a short reply keeps the last complete control inside the history budget, even after a long answer", () => {
+  for (const control of [
+    "```workspace-choices\nEast\nWest\n```",
+    '```workspace-form\n{"title":"Trip","fields":[{"label":"When","type":"date"}]}\n```',
+  ]) {
+    const prompt = "Book a trip.";
+    const answer = "Which route?\n" + control + "\n" + "Details. ".repeat(2000);
+    const last = { prompt, answer };
+    const preview = questionHistory(last, "West", 1200)!;
+    assert.equal(preview.prompt, prompt);
+    assert.ok(preview.answer.startsWith("[excerpt] Which route?"));
+    assert.equal(questionWithControl(preview.answer)?.control, control);
+    assert.ok(textCost(preview.prompt) + textCost(preview.answer) <= 1200);
+    assert.equal(last.answer, answer);
+    assert.equal(JSON.parse(conversationMaterial("{}", undefined, last)!).followUp.question, preview.answer);
+    assert.equal(questionHistory(last, "West", 20), undefined);
+    assert.equal(questionHistory({ prompt, answer: control.slice(0, -3) }, "West", 1200), undefined);
+  }
+});
+
+test("direct image input bypasses the OCR policy and omits the OCR tool even when the reader is installed", async () => {
+  const images = ["image/png", "image/webp"].map((mediaType) => ({
+    id: mediaType,
+    name: "Image",
+    kind: "upload",
+    mediaType,
+    size: 128,
+  }));
+  const inline = new Set(images.map(({ id }) => id));
+  const all = await ocrAttachments("default", images, inline, () => assert.fail("all images are already inline"));
+  assert.equal(all?.size, 0);
+  assert.equal(await ocrAttachments("default", [], inline), undefined);
+  const extra = { ...images[0], id: "extra" };
+  const rest = await ocrAttachments("default", [...images, extra], inline, () => ({
+    ocrPolicy: async () => (type) => type === "image/png",
+  }));
+  assert.deepEqual([...(rest ?? [])], ["extra"]);
 });

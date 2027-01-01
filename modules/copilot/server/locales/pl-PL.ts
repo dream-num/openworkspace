@@ -424,6 +424,16 @@ export default {
   "copilot.device.refused.administrator": "Tylko administratorzy mogą zobaczyć, które wersje są w użyciu.",
   "copilot.device.refused.task": "Ta praca nie jest już przechowywana.",
   "copilot.device.offline": "{device} jest offline. Otwórz tam Open Workspace i spróbuj ponownie.",
+  "copilot.review.capacity":
+    "Łącznie {amount}, najwyżej {limit} na grupę, grup w rezerwie {reserve}. Minimalna liczba grup to {minimum}. Przeliczyć?",
+  "copilot.review.equation": "Wynik się nie zgadza. {left} {op} {right} = {value}. Przeliczyć?",
+  "copilot.review.recalculate": "Popraw według {calculation}",
+  "copilot.review.showInputs": "Najpierw pokaż dane i źródła",
+  "copilot.review.file":
+    "Nie udało się sprawdzić wskazanego pliku. Możesz udostępnić czytelną kopię lub wskazać dalsze kroki?",
+  "copilot.review.missing": "Jak kontynuować? Możesz tu uzupełnić brakujące dane.",
+  "copilot.review.readAgain": "Przeczytaj ponownie udostępnione materiały",
+  "copilot.review.partial": "Użyj tylko sprawdzonych danych i wskaż braki",
   "copilot.device.failed": "{name} na {device} nie może dokończyć pracy.",
   "copilot.device.removed": "{name} na {device} nie jest już połączony.",
   "copilot.device.lost": "Utracono połączenie z {device}, więc {name} przerywa pracę.",

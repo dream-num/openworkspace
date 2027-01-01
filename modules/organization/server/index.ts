@@ -1220,6 +1220,7 @@ export function organizationCapabilities(
         const organization = { id: randomUUID(), name: named(name), joinPolicy: "invitation" as const, createdAt: now };
         await repository.atomically(async (store) => {
           await store.putOrganization({ ...organization, createdBy: context.actor.id });
+          await options.configuration?.initializeOrganization(organization.id);
           await store.putMember(organization.id, context.actor.id, "owner", "active", "created", now);
           await news({ ...context, workspace: organization.id }, "organization.member.joined", {
             userId: context.actor.id,

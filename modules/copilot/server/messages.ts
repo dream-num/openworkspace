@@ -418,6 +418,17 @@ export default {
   "copilot.device.problem.missing": "{name} is no longer installed on {device}.",
   "copilot.device.problem.failed": "{name} on {device} does not start. Check it in Settings there.",
   "copilot.device.problem.stopped": "Your organization stopped this version of {name}. Update it on {device}.",
+  "copilot.review.capacity":
+    "For {amount} at most {limit} per group, including {reserve} in reserve, the minimum is {minimum}. Should I recalculate or check the inputs with you?",
+  "copilot.review.equation":
+    "The calculation does not match. {left} {op} {right} = {value}. Should I recalculate or check the inputs with you?",
+  "copilot.review.recalculate": "Revise the answer using {calculation}",
+  "copilot.review.showInputs": "Show me the inputs and their sources first",
+  "copilot.review.file":
+    "I could not verify a file you named. Can you share a readable copy or tell me how to proceed?",
+  "copilot.review.missing": "How should I continue? You can also add the missing details here.",
+  "copilot.review.readAgain": "Read the shared sources again",
+  "copilot.review.partial": "Use only verified details and flag any gaps",
   "copilot.device.failed": "{name} on {device} could not finish.",
   "copilot.device.removed": "{name} on {device} is no longer connected.",
   "copilot.device.lost": "{device} could not be reached any more, so {name} stopped.",

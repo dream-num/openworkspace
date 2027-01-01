@@ -416,6 +416,16 @@ export default {
   "copilot.device.refused.administrator": "Только администраторы могут видеть, какие версии используются.",
   "copilot.device.refused.task": "Эта работа больше не хранится.",
   "copilot.device.offline": "{device} не в сети. Откройте там Open Workspace и повторите попытку.",
+  "copilot.review.capacity":
+    "Всего {amount}, не более {limit} в группе, в резерве групп — {reserve}. Минимум групп — {minimum}. Пересчитать?",
+  "copilot.review.equation": "Ошибка в расчёте. {left} {op} {right} = {value}. Пересчитать?",
+  "copilot.review.recalculate": "Исправить с учётом {calculation}",
+  "copilot.review.showInputs": "Сначала показать данные и источники",
+  "copilot.review.file":
+    "Не удалось проверить указанный файл. Можете поделиться читаемой копией или подсказать, как продолжить?",
+  "copilot.review.missing": "Как продолжить? Здесь можно добавить недостающие сведения.",
+  "copilot.review.readAgain": "Перечитать общие материалы",
+  "copilot.review.partial": "Использовать проверенные данные и отметить пробелы",
   "copilot.device.failed": "{name} на {device} не удалось завершить работу.",
   "copilot.device.removed": "{name} на {device} больше не подключён.",
   "copilot.device.lost": "Связь с {device} потеряна, поэтому работа {name} остановлена.",

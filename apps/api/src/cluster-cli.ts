@@ -18,8 +18,6 @@ import {
 import type { ClusterRole, EnableCheck, JoinAnswer, JoinRequest } from "@open-workspace/core/cluster";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { openWorkspaceDatabase } from "@open-workspace/database/open";
-import type { DatabaseKind } from "@open-workspace/database/open";
 import { createNotices } from "@open-workspace/server-core/bus/notices";
 import { createRedisBus } from "@open-workspace/server-core/bus/redis";
 import { createClusterService } from "@open-workspace/server-core/cluster";
@@ -36,6 +34,7 @@ import { createEvents } from "@open-workspace/server-core/events";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { handOver } from "./cluster.ts";
 import { checkTarget, enableCluster, targetEnvironment } from "./enable.ts";
+import { openInstallationDatabase } from "./installation-database.ts";
 import { chatInstance, localChatBinding, localChatOrganizations } from "./local-chat.ts";
 import { installed } from "./modules.ts";
 import { version } from "./server.ts";
@@ -166,10 +165,7 @@ const operator = (): ExecutionContext => ({
  * on the bus WORKSPACE_BUS names, as a command that follows the roster does.
  */
 async function openCluster(config: Config, options: { bus?: boolean } = {}) {
-  const database = await openWorkspaceDatabase(config.database as DatabaseKind, {
-    directory: config.data,
-    url: config.databaseUrl,
-  });
+  const database = await openInstallationDatabase(config);
   const bus =
     options.bus && config.bus.kind === "redis"
       ? await createRedisBus({ urls: config.bus.urls, log: () => undefined }).catch(async (error: unknown) => {

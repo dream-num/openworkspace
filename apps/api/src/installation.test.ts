@@ -10,9 +10,39 @@ import { removeTestDirectory } from "@open-workspace/database/testing/directory"
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { readConfig } from "@open-workspace/server-core/config";
 import { nameFirstAdministrator } from "./first-administrator.ts";
+import { openInstallationDatabase } from "./installation-database.ts";
 import { compose } from "./server.ts";
 
 for (const database of ["sqlite", "postgres"] as const) {
+  test(`${database}: naming the first administrator initializes local OCR only at creation`, async () => {
+    const postgres = database === "postgres" ? await startTestPostgres() : undefined;
+    const root = await mkdtemp(join(tmpdir(), "workspace-first-admin-"));
+    try {
+      for (const enabled of [true, false]) {
+        const config = readConfig({
+          WORKSPACE_DATA: join(root, String(enabled)),
+          WORKSPACE_AUTH: "accounts",
+          WORKSPACE_URL: "http://127.0.0.1:3010",
+          WORKSPACE_MODULES: "organization,knowledge",
+          WORKSPACE_DATABASE: database,
+          WORKSPACE_DATABASE_URL: await postgres?.database(),
+          WORKSPACE_OCR_PORT: enabled ? "8791" : undefined,
+        });
+        await nameFirstAdministrator(config, "first@example.com");
+        const reopened = await openInstallationDatabase({ ...config, localOcr: { port: 8791 } });
+        try {
+          const mode = await reopened.config.get("organization", "default", "knowledge.ocrMode");
+          assert.equal(mode?.value, enabled ? JSON.stringify("local") : undefined);
+        } finally {
+          await reopened.close();
+        }
+      }
+    } finally {
+      await postgres?.stop();
+      await removeTestDirectory(root);
+    }
+  });
+
   test(`CL-11 ${database}: the console link claims the first administrator once and standard sessions survive a restart`, async () => {
     const postgres = database === "postgres" ? await startTestPostgres() : undefined;
     const data = await mkdtemp(join(tmpdir(), "workspace-setup-"));

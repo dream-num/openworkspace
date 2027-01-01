@@ -885,6 +885,8 @@ test("a connected program reads the open Chat thread without a secretary or an o
   assert.equal(material.pointed[0].attachments?.[0]?.id, notes);
   assert.equal(material.more.input.thread, thread);
   assert.equal(turn.work.images?.[0].data, png);
+  assert.deepEqual(JSON.parse(turn.work.material!).inlineImages, [{ file: image, inputImage: 1 }]);
+  assert.ok(!turn.work.tools.some((tool) => tool.name === "drive_image_read"));
   assert.deepEqual(
     started.attachments?.map((file) => file.id),
     [...attached, notes, image],
@@ -928,6 +930,7 @@ test("a connected program reads the open Chat thread without a secretary or an o
   const main = await mac.claim();
   assert.deepEqual((JSON.parse(main.work.material!) as OwnProgramMaterial).pointed[0].links, [url]);
   assert.equal(main.work.images?.[0].data, png);
+  assert.ok(!main.work.tools.some((tool) => tool.name === "drive_image_read"));
   await main.say({ type: "done", state: "done", answer: "37 crates." });
   let draft = "";
   await t.waitFor(

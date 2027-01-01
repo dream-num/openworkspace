@@ -66,6 +66,7 @@ pub enum Row {
 pub struct Timeline {
     pub book: Entity<Book>,
     pub room: Room,
+    room_revision: u64,
     pub thread: Option<String>,
     pub root: Option<Post>,
     state: Loaded<()>,
@@ -189,6 +190,7 @@ impl Timeline {
         let mut this = Self {
             book,
             room,
+            room_revision: 0,
             thread,
             root: None,
             state: Loaded::Waiting,

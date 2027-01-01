@@ -410,6 +410,15 @@ export default {
   "copilot.device.refused.task": "この作業の記録は残っていません。",
   "copilot.device.offline":
     "{device} はオフラインです。そのパソコンで Open Workspace を開いて、もう一度お試しください。",
+  "copilot.review.capacity":
+    "合計 {amount}、1 組あたり最大 {limit}、予備 {reserve} 組なら、少なくとも {minimum} 組が必要です。再計算しますか？",
+  "copilot.review.equation": "計算が合いません。{left} {op} {right} = {value} です。再計算しますか？",
+  "copilot.review.recalculate": "{calculation} で修正",
+  "copilot.review.showInputs": "先に数値と出典を表示",
+  "copilot.review.file": "指定のファイルを確認できません。読めるコピーを共有するか、次の手順を教えてください。",
+  "copilot.review.missing": "どう進めますか？不足している情報をここで補うこともできます。",
+  "copilot.review.readAgain": "共有資料を読み直す",
+  "copilot.review.partial": "確認できた内容のみを使い、不足箇所を示す",
   "copilot.device.failed": "{device} の {name} は完了できませんでした。",
   "copilot.device.removed": "{device} の {name} は接続されていません。",
   "copilot.device.lost": "{device} に接続できなくなったため、{name} は停止しました。",

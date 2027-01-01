@@ -12,7 +12,7 @@ import type { Migration } from "../schema/migration.ts";
  * SQLite and for PostgreSQL: each runs once, in order, and a step that has shipped is never edited.
  */
 
-export function openDatabase(directory: string, migrations: Migration[]) {
+export function openDatabase(directory: string, migrations: Migration[], onCreate?: () => void) {
   mkdirSync(directory, { recursive: true });
   // A separate worker can hold the writer during an API statement. Bound the native wait on this synchronous connection.
   const database = new Database(resolve(directory, "workspace.sqlite"), { timeout: 250 });
@@ -33,6 +33,7 @@ export function openDatabase(directory: string, migrations: Migration[]) {
       record.run(step.id, step.name, Date.now());
     })();
   }
+  if (!applied.size && migrations.length) onCreate?.();
   return database;
 }
 

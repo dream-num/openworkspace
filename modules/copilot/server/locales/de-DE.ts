@@ -443,6 +443,16 @@ export default {
   "copilot.device.refused.administrator": "Nur Administratoren können sehen, welche Versionen genutzt werden.",
   "copilot.device.refused.task": "Diese Arbeit wird nicht mehr aufbewahrt.",
   "copilot.device.offline": "{device} ist offline. Öffnen Sie dort Open Workspace und versuchen Sie es erneut.",
+  "copilot.review.capacity":
+    "Für {amount} mit höchstens {limit} pro Gruppe und {reserve} Gruppen als Reserve sind mindestens {minimum} Gruppen nötig. Neu berechnen?",
+  "copilot.review.equation": "Die Rechnung stimmt nicht. {left} {op} {right} = {value}. Neu berechnen?",
+  "copilot.review.recalculate": "Mit {calculation} korrigieren",
+  "copilot.review.showInputs": "Zuerst Zahlen und Quellen anzeigen",
+  "copilot.review.file":
+    "Eine genannte Datei ließ sich nicht prüfen. Können Sie eine lesbare Kopie teilen oder das weitere Vorgehen angeben?",
+  "copilot.review.missing": "Wie soll es weitergehen? Fehlende Angaben können Sie hier ergänzen.",
+  "copilot.review.readAgain": "Geteilte Quellen erneut lesen",
+  "copilot.review.partial": "Nur belegte Angaben nutzen und Lücken markieren",
   "copilot.device.failed": "{name} auf {device} konnte die Arbeit nicht abschließen.",
   "copilot.device.removed": "{name} auf {device} ist nicht mehr verbunden.",
   "copilot.device.lost": "{device} war nicht mehr erreichbar, daher wurde {name} beendet.",

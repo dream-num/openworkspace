@@ -86,10 +86,14 @@ for (const kind of ["sqlite", "postgres"] as const) {
       ...(source.url ? { WORKSPACE_DATABASE_URL: source.url } : {}),
       WORKSPACE_JOURNAL: journalDirectory,
     });
+    let creations = 0;
+    const onCreate = () => creations++;
     const database = await openWorkspaceDatabase(kind as DatabaseKind, {
+      onCreate,
       directory: source.data,
       ...(source.url ? { url: source.url } : {}),
     });
+    assert.equal(creations, 1);
     const now = Date.now();
     await database.accounts.putUser({ id: "ada", name: "Ada", email: "ada@example.com" }, now, true);
     await database.accounts.putUser({ id: "grace", name: "Grace", email: "grace@example.com" }, now, true);
@@ -263,10 +267,12 @@ for (const kind of ["sqlite", "postgres"] as const) {
     assert.ok(existsSync(join(target.data, "secret.key")));
 
     const restored = await openWorkspaceDatabase(kind, {
+      onCreate,
       directory: target.data,
       ...(target.url ? { url: target.url } : {}),
     });
     try {
+      assert.equal(creations, 1, "restoring an existing installation must not repeat first-run setup");
       assert.deepEqual(await restored.access.grants("default", "drive.file", ["budget"]), []);
       // The appointment stopped after the backup is ended again; the one that stood stands.
       const hosting = await restored.apps.delegations!.get("hosting");

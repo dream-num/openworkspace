@@ -422,6 +422,16 @@ export default {
   "copilot.device.refused.administrator": "Somente administradores podem ver quais versões estão em uso.",
   "copilot.device.refused.task": "Este trabalho não é mais mantido.",
   "copilot.device.offline": "{device} está off-line. Abra o Open Workspace nele e tente de novo.",
+  "copilot.review.capacity":
+    "Para {amount}, com no máximo {limit} por grupo e {reserve} grupos de reserva, são necessários pelo menos {minimum} grupos. Devo recalcular?",
+  "copilot.review.equation": "O cálculo não confere. {left} {op} {right} = {value}. Devo recalcular?",
+  "copilot.review.recalculate": "Corrigir com {calculation}",
+  "copilot.review.showInputs": "Mostrar primeiro os dados e as fontes",
+  "copilot.review.file":
+    "Não consegui verificar um arquivo mencionado. Pode compartilhar uma cópia legível ou indicar como prosseguir?",
+  "copilot.review.missing": "Como devo continuar? Você pode informar aqui os dados que faltam.",
+  "copilot.review.readAgain": "Reler as fontes compartilhadas",
+  "copilot.review.partial": "Usar apenas dados verificados e indicar o que falta",
   "copilot.device.failed": "{name} em {device} não conseguiu terminar.",
   "copilot.device.removed": "{name} em {device} não está mais conectado.",
   "copilot.device.lost": "Não foi mais possível acessar {device}, por isso {name} parou.",

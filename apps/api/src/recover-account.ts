@@ -1,12 +1,11 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openWorkspaceDatabase } from "@open-workspace/database/open";
-import type { DatabaseKind } from "@open-workspace/database/open";
 import { machineRecoveryLink } from "@open-workspace/identity-server/own-accounts";
 import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { readConfig } from "@open-workspace/server-core/config";
 import type { Config } from "@open-workspace/server-core/config";
 import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
+import { openInstallationDatabase } from "./installation-database.ts";
 
 /*
  * Recovery from the server's machine (ACC-005, ENV-05): the last owner of a deployment, or one of its administrators,
@@ -29,10 +28,7 @@ export async function recoverAccount(config: Config, address: string, now = Date
     );
   const email = address.trim().toLowerCase();
   config = await publicOriginForStartup(config);
-  const database = await openWorkspaceDatabase(config.database as DatabaseKind, {
-    directory: config.data,
-    url: config.databaseUrl,
-  });
+  const database = await openInstallationDatabase(config);
   try {
     const account = await database.accounts.ownAccount(email);
     // An address that is nobody's, or not an owner's or an administrator's, gets the same refusal: the machine

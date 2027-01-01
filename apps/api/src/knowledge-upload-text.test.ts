@@ -83,12 +83,13 @@ for (const engine of ["sqlite", "postgres"] as const)
       );
       return row.body.id;
     };
+    assert.deepEqual(await ok("knowledge.ocr.test"), { state: "ready" }, "new installation uses its local service");
     await configure("ocrUrl", "http://127.0.0.1:" + (local.address() as AddressInfo).port);
     await configure("ocrCredential", "fixture-remote-only");
     await ok("admin.setting.change", { key: "models.policy.privateData", value: ["files"], expectedVersion: 0 });
-    await configure("ocrEnabled", true);
+    await configure("ocrMode", "remote", 1);
     assert.deepEqual(await ok("knowledge.ocr.test"), { state: "unavailable" });
-    await configure("ocrMode", "local");
+    await configure("ocrMode", "local", 2);
     assert.deepEqual(await ok("knowledge.ocr.test"), { state: "ready" });
     const id = await upload(
       "Document.png",
@@ -146,28 +147,32 @@ for (const engine of ["sqlite", "postgres"] as const)
     assert.deepEqual((await ok("knowledge.search", historical)).passages, []);
     await t.waitFor(() => assert.ok(calls.includes("/ocr/medium")), { timeout: 20000 });
     assert.deepEqual(await search("Receipttiny"), []);
-    await configure("ocrMode", "off", 1);
+    await configure("ocrMode", "off", 3);
     assert.equal((await site.capability("drive.image.read", { id }, owner)).body.code, "not_enabled");
     assert.doesNotMatch(JSON.stringify(await ok("drive.pdf.read", { id: mixed })), /Scanned/);
     assert.deepEqual((await ok("knowledge.search", historical)).passages, []);
     assert.deepEqual(await ok("knowledge.ocr.test"), { state: "not_configured" });
-    await configure("ocrMode", undefined, 2);
+    await configure("ocrMode", undefined, 4);
     assert.deepEqual(
       await ok("knowledge.ocr.test"),
       { state: "not_configured" },
-      "reset cannot revive the old remote switch",
+      "reset does not restore a previously selected service",
     );
     assert.equal(
       (
         await site.capability(
           "admin.setting.change",
-          { key: "knowledge.ocrEnabled", value: true, expectedVersion: 1 },
+          { key: "knowledge.ocrEnabled", value: true, expectedVersion: 0 },
           owner,
         )
       ).status,
       409,
     );
     await t.waitFor(async () => assert.ok((await search("February")).length), { timeout: 20000 });
+    const other = await ok("organization.organization.create", { name: "Second organization" });
+    const switched = await site.call("PUT", "/workspace-api/session/workspace", { workspace: other.id }, owner);
+    assert.equal(switched.status, 200);
+    assert.deepEqual(await ok("knowledge.ocr.test"), { state: "ready" });
   });
 
 for (const engine of ["sqlite", "postgres"] as const)

@@ -9,6 +9,7 @@ import type {
   StoredSettingState,
 } from "@open-workspace/core/configuration";
 import { configScopes } from "@open-workspace/core/configuration";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { noticeTopics, settingNotice } from "../bus/notices.ts";
@@ -86,6 +87,8 @@ export interface ExceptionOrderRequest {
 }
 
 export interface ConfigurationService extends ConfigReader {
+  /** Only during creation. A later reset returns to the declared default. */
+  initializeOrganization(organization: string): Promise<void>;
   definitions(): ConfigDefinition[];
   definition(key: string): ConfigDefinition | undefined;
   /** The value in effect, for the module that owns the setting. A secret's is read with `secret`. */
@@ -193,6 +196,7 @@ function withDepartmentScope(definition: ServerConfigDefinition): ServerConfigDe
 
 export function createConfiguration(options: {
   definitions: ServerConfigDefinition[];
+  initialOrganizationSettings?: readonly { key: string; value: ConfigValue }[];
   deployment: DeploymentValues;
   repository: ConfigRepository;
   secrets: SecretStore;
@@ -814,6 +818,14 @@ export function createConfiguration(options: {
   }: ServerConfigDefinition): ConfigDefinition => definition;
   const service: ConfigurationService = {
     ...readerOf(repository),
+    async initializeOrganization(organization) {
+      const initial = (options.initialOrganizationSettings ?? []).filter(({ key }) => !deployment.values.has(key));
+      await service.changeMany(
+        "organization",
+        { organization },
+        initial.map((setting) => ({ ...setting, expectedVersion: 0, actor: SYSTEM_ACTOR.id })),
+      );
+    },
     definitions: () => [...byKey.values()].map(publicDefinition),
     definition: (key) => {
       const definition = byKey.get(key);

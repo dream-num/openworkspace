@@ -1,13 +1,17 @@
 import type { RunAttachment } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { attachmentReadCapability } from "@open-workspace/core/drive-ai";
+import { attachmentReadCapability, ocrImageType } from "@open-workspace/core/drive-ai";
 import type { PdfReadResult } from "@open-workspace/core/drive-ai";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { contentRevision, isContainer } from "@open-workspace/core/files";
+import { words } from "@open-workspace/server-core/agent-access";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Documents } from "@open-workspace/server-core/documents";
+import type { OfficeUploadPassages, UploadPassages } from "@open-workspace/server-core/knowledge";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
+import { excerptStart } from "./project-excerpts.ts";
 import type { StoredRun } from "./repository.ts";
 
 /*
@@ -51,6 +55,28 @@ export function isRasterImageType(mediaType?: string): boolean {
 
 export { attachmentReadCapability };
 
+/** Only consult Knowledge for image turns. Drive still checks the live policy on every read. */
+export async function ocrAttachments(
+  workspace: string,
+  files: readonly RunAttachment[],
+  inline: ReadonlySet<string>,
+  reader?: () => Pick<UploadPassages, "ocrPolicy"> | undefined,
+) {
+  const images = files.filter((file) => inline.has(file.id) || attachmentReadCapability(file) === "drive.image.read");
+  if (!images.length) return;
+  const eligible = new Set<string>();
+  const candidates = images.filter((file) => !inline.has(file.id));
+  if (!candidates.length) return eligible;
+  const recognizes = await reader?.()
+    ?.ocrPolicy?.(workspace)
+    .catch(() => undefined);
+  for (const file of candidates) {
+    const type = ocrImageType(file.mediaType);
+    if (type && recognizes?.(type, file.size ?? 0)) eligible.add(file.id);
+  }
+  return eligible;
+}
+
 /** Keep a deck's text in page order. Decorative shapes and coordinates can exhaust the tool budget before page two. */
 function summaryMaterial(capability: string, output: unknown) {
   if (capability === "office.slide.read") {
@@ -74,6 +100,17 @@ function summaryMaterial(capability: string, output: unknown) {
   return output;
 }
 
+/** Tool results in a device turn are serialized. A successful, empty OCR or PDF result proves nothing. */
+export function hasReading(capability: string, text: string) {
+  if (!/^(drive|office)\..+\.read$/.test(capability) || !text.trim()) return false;
+  if (capability === "drive.file.read") return true;
+  try {
+    return !!summaryMaterial(capability, JSON.parse(text));
+  } catch {
+    return false;
+  }
+}
+
 /** A card summary can read only the server-resolved file with the reader for its actual kind. */
 export function selectedAttachment(file: RunAttachment) {
   const capability = attachmentReadCapability(file);
@@ -95,6 +132,88 @@ export function selectedAttachment(file: RunAttachment) {
       return input;
     },
   };
+}
+
+export interface AttachmentExcerpt {
+  file: string;
+  name: string;
+  excerpt: string | null;
+  truncated: boolean;
+}
+
+interface Readers {
+  documents?: AttachmentDocuments;
+  blobs?: Pick<BlobStorage, "read">;
+  registry: CapabilityRegistry;
+  officeUploads?(): OfficeUploadPassages | undefined;
+}
+
+/** Read the original only through Drive's export grant. Never import it into the person's Drive. */
+async function officeText(deps: Readers, context: ExecutionContext, file: RunAttachment) {
+  if (file.kind !== "upload" || !deps.documents?.bytes || !deps.blobs) return;
+  const office = deps.officeUploads?.();
+  const format = office?.format(file.name, file.mediaType);
+  if (!office || !format) return;
+  const limit = 10 * 1024 * 1024;
+  const source = await deps.documents.bytes(callerOf(context), file.id);
+  if (!source || (source.size ?? 0) > limit) return;
+  const bytes = await readBlobBounded(deps.blobs, source.key, limit);
+  if (!bytes) return;
+  return (await office.read(bytes, format, file.id)).map((part) => part.text).join("\n");
+}
+
+/** Both a mention and a private program turn use the same bounded, read-only evidence.
+ * Null distinguishes an unreadable attachment from one that was not supplied. */
+export async function attachmentExcerpts(
+  deps: Readers,
+  context: ExecutionContext,
+  files: readonly RunAttachment[],
+  inline: ReadonlySet<string>,
+  query: string,
+  options: { signal?: AbortSignal; did?(id: string): void; program?: boolean },
+) {
+  const terms = words(query);
+  const results: AttachmentExcerpt[] = [];
+  let remaining = 16_000;
+  for (const file of files) {
+    options.signal?.throwIfAborted();
+    if (inline.has(file.id)) continue;
+    const result: AttachmentExcerpt = { file: file.id, name: file.name, excerpt: null, truncated: false };
+    results.push(result);
+    const limit = Math.min(4_000, remaining);
+    if (!limit) {
+      result.truncated = true;
+      continue;
+    }
+    try {
+      const capability = attachmentReadCapability(file);
+      let text: string | undefined;
+      if (capability) {
+        // Do not start OCR, expand archives or call external services just because a program sees a room.
+        if (options.program && capability !== "drive.file.read" && !capability.startsWith("office.")) continue;
+        const selection = selectedAttachment(file);
+        const rule = await deps.registry.agentDecision(context, { id: capability, effect: "none" });
+        if (rule.decision !== "allowed") continue;
+        const output = await deps.registry.execute(capability, selection.read.input, context, options.signal);
+        options.did?.(capability);
+        const material = selection.material(output);
+        text = typeof material === "string" ? material : JSON.stringify(material);
+      } else {
+        const rule = await deps.registry.agentDecision(context, { id: "drive.file.read", effect: "none" });
+        if (rule.decision !== "allowed") continue;
+        text = await officeText(deps, context, file);
+      }
+      if (!text?.trim()) continue;
+      const start = excerptStart(text, terms, limit);
+      result.excerpt = text.slice(start, start + limit);
+      result.truncated = text.length > limit;
+      remaining -= result.excerpt.length;
+    } catch (error) {
+      options.signal?.throwIfAborted();
+      if (!isWorkspaceError(error)) throw error;
+    }
+  }
+  return results;
 }
 
 /** Extracts stored turn attachments from `StoredRun.context` (zero-migration JSON storage). */
