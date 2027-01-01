@@ -3,6 +3,8 @@ import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, RefObject } from "react";
 import { EmojiGlyph } from "./AnimatedEmoji";
 import type { emojiDraft } from "./emoji-draft";
+import type { MarkdownNode } from "./markdown-edit";
+import { MarkdownEditor } from "./MarkdownEditor";
 import type { RichDraft } from "./rich-draft";
 
 export interface EditorRange {
@@ -51,7 +53,8 @@ export function placeRange(root: HTMLElement, range: EditorRange) {
         const parent = leaf.parentNode!;
         return [parent, Array.prototype.indexOf.call(parent.childNodes, leaf) + Number(at > start)];
       }
-      return [leaf.firstChild!, Math.max(0, at - start)];
+      if (leaf.firstChild?.nodeType !== Node.TEXT_NODE) return [leaf, 0];
+      return [leaf.firstChild, Math.max(0, at - start)];
     }
     return [root, root.childNodes.length];
   }
@@ -134,6 +137,7 @@ function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"
 export function RichEditor({
   editor,
   draft,
+  markdown,
   slots,
   label,
   disabled,
@@ -150,6 +154,7 @@ export function RichEditor({
 }: {
   editor: RefObject<HTMLDivElement | null>;
   draft: RichDraft;
+  markdown?: MarkdownNode;
   slots: ReturnType<typeof emojiDraft>["slots"];
   label: string;
   disabled: boolean;
@@ -214,7 +219,10 @@ export function RichEditor({
       );
     }
     event.preventDefault();
-    event.clipboardData.setData("text/plain", draft.text.slice(range.start, range.end));
+    event.clipboardData.setData(
+      "text/plain",
+      markdown ? selection.toString() : draft.text.slice(range.start, range.end),
+    );
     box.style.whiteSpace = "pre-wrap";
     event.clipboardData.setData("text/html", box.outerHTML);
     if (event.type === "cut") onEdit(range.start, range.end, "");
@@ -259,8 +267,14 @@ export function RichEditor({
         if (range) onEdit(range.start, range.end, event.data);
       }}
     >
-      <span key={revision}>{contents(draft, slots)}</span>
-      {draft.text.endsWith("\n") && <br />}
+      {markdown ? (
+        <MarkdownEditor key={revision} root={markdown} text={draft.text} />
+      ) : (
+        <Fragment key={revision}>
+          <span>{contents(draft, slots)}</span>
+          {draft.text.endsWith("\n") && <br />}
+        </Fragment>
+      )}
     </div>
   );
 }

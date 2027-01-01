@@ -3162,7 +3162,9 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
   await expect(box).toHaveValue(lines.join("\n"));
   for (let i = 0; i < "Ready".length; i++) await box.press("Shift+ArrowLeft");
   await box.press("ControlOrMeta+b");
-  await expect(box).toHaveValue(lines.slice(0, -1).concat("**Ready**").join("\n"));
+  await expect(box.locator("h2")).toHaveText("Review");
+  await expect(box.locator("strong")).toHaveText(["QA", "Ready"]);
+  await expect(box.locator("pre code")).toHaveText([lines[5], "- literal\n> not a quote"]);
   await box.press("ControlOrMeta+Enter");
   for (const page of [ada, grace]) {
     if (page === grace) await openConversation(page, room.id);
@@ -3175,7 +3177,7 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
   }
 
   const formatting = ada.getByRole("button", { name: "Formatting options" });
-  if ((await formatting.getAttribute("aria-expanded")) !== "true") await formatting.click();
+  if ((await formatting.getAttribute("aria-expanded")) === "true") await formatting.click();
   await box.pressSequentially("| Stage | Status |");
   await box.press("Enter");
   await box.pressSequentially("| --- | --- |");
@@ -3183,12 +3185,89 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
   await box.pressSequentially("| QA | All ready now |");
   for (let i = 0; i < " now |".length; i++) await box.press("ArrowLeft");
   for (let i = 0; i < "QA | All ready".length; i++) await box.press("Shift+ArrowLeft");
+  await formatting.click();
   await ada.getByRole("button", { name: "Bold", exact: true }).click();
-  await expect(box).toHaveValue("| Stage | Status |\n| --- | --- |\n| **QA** | **All ready** now |");
+  await expect(box.locator("td strong")).toHaveText(["QA", "All ready"]);
+  await formatting.click();
+  await expect(box).toHaveValue("Stage\tStatus\nQA\tAll ready now");
+  await formatting.click();
+  await expect(box.locator("td strong")).toHaveText(["QA", "All ready"]);
   await box.press("ControlOrMeta+Enter");
   const table = message(timeline(grace), "All ready now").getByRole("table");
   await expect(table.locator("td")).toHaveText(["QA", "All ready now"]);
   await expect(table.locator("td strong")).toHaveText(["QA", "All ready"]);
+
+  for (const [selector, source] of [
+    ["table", "| Stage | Status |\n| --- | --- |\n| QA | Ready |"],
+    ["pre", "```ts\nconst n = 2;\n```"],
+  ]) {
+    if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+    await box.fill(source);
+    await formatting.click();
+    await box
+      .locator(selector === "table" ? "td" : "pre code")
+      .last()
+      .click();
+    await box.press("ArrowDown");
+    await box.press("ArrowDown");
+    await ada.keyboard.insertText("After " + selector);
+    await box
+      .locator(selector === "table" ? "th" : "pre code")
+      .first()
+      .click();
+    await box.press("ArrowUp");
+    await box.press("ArrowUp");
+    await ada.keyboard.insertText("Before " + selector);
+    await box.press("ControlOrMeta+Enter");
+    const post = message(timeline(grace), "After " + selector);
+    await expect(post.locator("p")).toHaveText(["Before " + selector, "After " + selector]);
+    await expect(post.locator(selector)).toHaveCount(1);
+  }
+
+  if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+  await box.focus();
+  await ada.keyboard.insertText("```\nBulk code\n```");
+  await expect(box.locator("code")).toHaveText("Bulk code");
+  await formatting.click();
+  await box.press("ArrowDown");
+  await ada.keyboard.insertText("Outside code");
+  await box.press("ControlOrMeta+Enter");
+  const post = message(timeline(grace), "Outside code");
+  await expect(post.locator("pre code")).toHaveText("Bulk code");
+  await expect(post.locator("p")).toHaveText("Outside code");
+});
+
+test("CHAT-010: insert a sized table, edit cells and send only the chosen draft", async () => {
+  const [, ada, grace] = accounts;
+  const room = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Table ${Date.now()}`,
+    people: [ids.grace],
+  });
+  await openConversation(ada, room.id);
+  const box = ada.getByRole("textbox", { name: "Message", exact: true });
+  const formatting = ada.getByRole("button", { name: "Formatting options" });
+  await formatting.click();
+  await ada.getByRole("button", { name: "Insert table" }).click();
+  const dialog = ada.getByRole("dialog", { name: "Insert table" });
+  await dialog.getByLabel("Rows (including header)").fill("3");
+  await dialog.getByLabel("Columns").fill("4");
+  await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+  await expect(box.locator("th")).toHaveCount(4);
+  await expect(box.locator("td")).toHaveCount(8);
+  await ada.keyboard.insertText("Stage");
+  await box.press("Tab");
+  await ada.keyboard.insertText("Status");
+  await formatting.click();
+  await expect(box).toHaveValue("Stage\tStatus\t\t\n\t\t\t\n\t\t\t");
+  await box.fill("New version");
+  await formatting.click();
+  await expect(box.locator("table")).toHaveCount(0);
+  await box.press("ControlOrMeta+Enter");
+  await openConversation(grace, room.id);
+  await expect(message(timeline(grace), "New version")).toBeVisible();
+  await formatting.click();
+  await expect(box).toHaveValue("");
 });
 
 test("CHAT-010: quotes, colored underlines, links and code blocks reach the reader", async () => {

@@ -401,7 +401,7 @@ impl Composer {
 
     pub fn changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.settle(window, cx);
-        if self.field.read(cx).value().is_empty() {
+        if self.source().is_empty() {
             self.origin = None;
         }
         self.offer(cx);
@@ -481,7 +481,8 @@ impl Composer {
     }
     fn can_send(&self, cx: &gpui::App) -> bool {
         // The first letters of a word that is being put together are something already.
-        let nothing = self.field.read(cx).value().trim().is_empty();
+        let nothing =
+            self.source().trim().is_empty() && self.field.read(cx).value().trim().is_empty();
         let more = self.editing.is_none() && (!self.files.is_empty() || self.meeting);
         let settled = self.editing.is_some() || self.files.iter().all(Attached::is_ready);
         !self.busy && settled && (!nothing || more) && !self.is_over() && self.room.allows("post")
@@ -792,7 +793,7 @@ impl Composer {
             .selected(self.formats)
             .when(self.formats, |button| button.bg(cx.theme().button_active))
             .on_click(cx.listener(|this, _, window, cx| {
-                this.formats = !this.formats;
+                this.switch_format(window, cx);
                 this.field.update(cx, |field, cx| field.focus(window, cx));
                 cx.notify();
             }));
@@ -856,7 +857,11 @@ impl Composer {
 impl Render for Composer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // The conversation may have another name by now.
-        let words = hint(&self.room, self.thread.is_some(), cx);
+        let words = if self.formats && !self.source().is_empty() {
+            SharedString::default()
+        } else {
+            hint(&self.room, self.thread.is_some(), cx)
+        };
         if words != self.hint {
             self.hint = words.clone();
             self.field
@@ -913,13 +918,17 @@ impl Render for Composer {
             .children(self.formats.then(|| self.formats(cx)))
             .children(self.attached(window, cx))
             .child(
-                div()
-                    .relative()
-                    .w_full()
-                    .line_height(px(20.))
-                    .child(self.grounds(cx))
-                    .child(field)
-                    .named(name),
+                self.editor(
+                    div()
+                        .relative()
+                        .w_full()
+                        .line_height(px(20.))
+                        .child(self.grounds(cx))
+                        .child(field)
+                        .named(name)
+                        .into_any_element(),
+                    cx,
+                ),
             )
             .children(self.cards(cx))
             .children(self.recording_panel(cx))
@@ -932,18 +941,27 @@ impl Render for Composer {
             .capture_action(cx.listener(|this, _: &MoveUp, window, cx| {
                 if this.offers.is_some() {
                     this.walk(-1, cx);
+                } else if this.vertical(false, window, cx) {
+                    cx.stop_propagation();
                 } else if this.writes(window, cx)
                     && !this.is_editing()
                     && this.quote.is_none()
                     && this.files.is_empty()
                     && !this.meeting
+                    && this.source().is_empty()
                     && this.field.read(cx).value().is_empty()
                 {
                     cx.emit(Extra::EditLast);
                     cx.stop_propagation();
                 }
             }))
-            .capture_action(cx.listener(|this, _: &MoveDown, _, cx| this.walk(1, cx)))
+            .capture_action(cx.listener(|this, _: &MoveDown, window, cx| {
+                if this.offers.is_some() {
+                    this.walk(1, cx);
+                } else if this.vertical(true, window, cx) {
+                    cx.stop_propagation();
+                }
+            }))
             .capture_action(cx.listener(|this, enter: &Enter, window, cx| {
                 // Enter goes no further: the field would hand it on, and the system write a line break of its own.
                 // In the search of the emoji it is not the message's.
@@ -997,7 +1015,7 @@ impl Render for Composer {
             }))
             .capture_action(cx.listener(|this, _: &IndentInline, window, cx| {
                 // Tab goes on to the buttons, as everywhere else.
-                if !this.take(window, cx) {
+                if !this.take(window, cx) && !this.move_cell(false, window, cx) {
                     window.focus_next(cx);
                 }
                 cx.stop_propagation();

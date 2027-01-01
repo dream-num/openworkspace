@@ -1,5 +1,7 @@
 # Licenses
 
+The Chat editor uses unified 11.0.5 and remark-parse 11.0.0 (both MIT) to read source positions for editable Markdown. Both already ship with react-markdown at these versions. There are no additional transitive packages.
+
 What the project uses from others, under which license, and what it plans to. The rule is [decision 0019](decisions/0019-licenses.md): nothing under terms that forbid commercial use or are only source-available, no copyleft in the workspace's code or images, Univer's packages under Univer's own terms. `pnpm check` runs `scripts/licenses.mjs`, which refuses a package whose license is not allowed, and `pnpm build` writes the notices of every package a deployment runs with to `dist/third-party-licenses.txt`, which the server hands out at `/third-party-licenses.txt`.
 
 Keep this page true: a new dependency, service, image, model catalog or font is added here, with its license, in the change that brings it.

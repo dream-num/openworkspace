@@ -59,11 +59,13 @@ pub fn for_display(text: &str) -> gpui::SharedString {
     if !text.contains('\n') {
         return text;
     }
-    let text = table_source(&text).map(Into::into).unwrap_or(text);
+    let text = table_source(&text)
+        .map(|(copy, _)| copy.into())
+        .unwrap_or(text);
     preserve_breaks(&text).map(Into::into).unwrap_or(text)
 }
 
-fn parse(text: &str) -> Option<Node> {
+pub(crate) fn parse(text: &str) -> Option<Node> {
     // Match GPUI's fallback for malformed input (wooorm/markdown-rs#275).
     std::panic::catch_unwind(|| {
         let mut options = ParseOptions::gfm();
@@ -89,10 +91,12 @@ fn table_probe(text: &str) -> Option<String> {
     probe
 }
 
-fn table_source(text: &str) -> Option<String> {
+/// Positions of the added pipes let the editor map the parsed copy back to the draft.
+pub(crate) fn table_source(text: &str) -> Option<(String, Vec<usize>)> {
     let probe = table_probe(text)?;
     let root = parse(&probe)?;
     let mut result = String::new();
+    let mut added = Vec::new();
     let mut from = 0;
     for block in root.children()? {
         let Node::Table(table) = block else { continue };
@@ -100,6 +104,7 @@ fn table_source(text: &str) -> Option<String> {
             let at = row.position()?.start.offset;
             if probe.as_bytes().get(at) != text.as_bytes().get(at) {
                 result.push_str(text.get(from..at)?);
+                added.push(result.len());
                 result.push('|');
                 from = at;
             }
@@ -109,7 +114,7 @@ fn table_source(text: &str) -> Option<String> {
         return None;
     }
     result.push_str(&text[from..]);
-    Some(result)
+    Some((result, added))
 }
 
 fn preserve_breaks(text: &str) -> Option<String> {

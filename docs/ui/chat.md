@@ -141,6 +141,12 @@ OWS places a person’s own text bubble at the trailing edge and an incoming bub
 
 A highlighted message keeps its usual bubble color. Its rounded backdrop uses 6% of the pack's tertiary color over the surface, with a 2px leading edge at 36% opacity. The backdrop ends 3px before the next compact message. This also marks the original message when following a link. In Chrome the Google light backdrop measured `#f6f5fa` beside the sender's `#d3e3fd` bubble. The [thread test](../../tests/__tests__/scrollbars.spec.ts) covers both packs in light and dark mode.
 
+**Visual drafts (CHAT-010, CHAT-151, DAT-12).** The OWS table control sits beside Insert link in the existing formatting bar. It opens the standard dialog with row and column counts, initially 3 × 3. The first row is the header. A selected table offers resizing with the same counts. A filled cell cannot be removed by shrinking its table. Cells are at least 84px wide and use the pack outline and surface tokens. Wider tables scroll inside the field. The desktop field caps the visual document at 244px. The page keeps its 33vh field limit. Tab advances through cells and Enter continues the draft. The usual send button and Ctrl or Command + Enter submit it.
+
+In a visual draft, Up from the first table row or code line and Down from the last move into the adjacent paragraph. At the beginning or end of the draft, the arrow creates a text line outside the block. Repeated presses leave that line empty until the writer types. Down adds the missing blank separator after a table or closes an unfinished code fence so the new words stay outside the block.
+
+Ordinary input accepts Markdown. Opening formatting renders the draft in place. Closing it exposes the words, with tabs between cells and newlines between rows. An unchanged plain draft can recover its formatting until another edit or submission. Pasting a supported rich selection opens formatting automatically. Paste options replay the original selection until the next edit. Choosing the plain or image representation returns to the previous mode. A manually opened toolbar stays open after sending. These table and mode-switch controls extend the Google Chat composer reference.
+
 ## A space and its threads, measured on 2026-11-23
 
 A native poll shows its question and options once in the voting card (AGH-260). The original text remains available to readers without a card. An edited message or a translation the reader is viewing gets its own bubble.

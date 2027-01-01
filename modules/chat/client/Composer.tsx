@@ -106,10 +106,22 @@ import { ConversationFileAccess } from "./Dialogs";
 import { draftPattern, emojiDraft, emojiSpace } from "./emoji-draft";
 import { useEmojiCompletion } from "./EmojiCompletion";
 import { formatMarkdown, formatSelection } from "./formatting";
-import { Formatting, InsertLink } from "./FormattingToolbar";
+import { Formatting, InsertLink, TableSize } from "./FormattingToolbar";
 import { useHomePane } from "./home-pane";
 import type { ChatStorage, VoiceMode } from "./local";
 import { continuesMarkdown, markdownSource } from "./markdown";
+import {
+  blockExit,
+  bounds,
+  cellAt,
+  cellInput,
+  insertBlock,
+  sheetTable,
+  tableAt,
+  tableData,
+  tableText,
+  visualDraft,
+} from "./markdown-edit";
 import { googleMeeting } from "./meeting-link";
 import { createInputHistory, editMessage, readDraft, replaceText, spokenInto } from "./mentions";
 import type { ComposerDraft, TextSelection } from "./mentions";
@@ -258,6 +270,11 @@ export function Composer({
   const [paste, setPaste] = useState<{
     before: ComposerDraft;
     after: ComposerDraft;
+    original: ComposerDraft;
+    originalPosition: number;
+    previousMode: boolean;
+    files: File[];
+    mode: "original" | "plain" | "text" | "picture";
     plain?: ComposerDraft;
     position: number;
     keys: string[];
@@ -306,6 +323,7 @@ export function Composer({
   const [linkPreview, setLinkPreview] = useState<OutsideLinkPreview | null | undefined>(editing?.linkPreview);
   const [dismissedPreviewUrl, setDismissedPreviewUrl] = useState<string>();
   const [formatting, setFormatting] = useState(false);
+  const autoFormat = useRef(false);
   const emojiTrigger = useRef<HTMLButtonElement>(null);
   const [emoji, setEmoji] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -355,15 +373,42 @@ export function Composer({
   const [pending, setPending] = useState<string>();
 
   const [linkRange, setLinkRange] = useState<EditorRange>();
+  const [tableRange, setTableRange] = useState<EditorRange>();
+  const [alternate, setAlternate] = useState<{ plain: ComposerDraft; formatted: ComposerDraft; range: EditorRange }>();
+  if (alternate && writing !== alternate.plain) setAlternate(undefined);
   const model = useMemo(() => readRich(writing), [writing]);
   const markdown = markdownSource(writing.text);
-  const rich = !markdown && (styled(model) || pending !== undefined);
+  const visual = useMemo(
+    () => (formatting && markdown ? visualDraft(writing) : undefined),
+    [writing, formatting, markdown],
+  );
+  const activeTable = tableAt(visual?.tables ?? [], tableRange?.start ?? cursor.start);
+  const rich = !!visual || (!markdown && (styled(model) || pending !== undefined));
   const multiline = formatting || rich || markdown || continuesMarkdown(writing.text);
   const view = useMemo(() => emojiDraft(model.text, emojiPattern), [model.text]);
   const undo = useRef<ComposerDraft[]>([]);
   const redo = useRef<ComposerDraft[]>([]);
   function focusEditor() {
     (editor.current ?? field.current)?.focus();
+  }
+  function switchFormat() {
+    const range = selection();
+    autoFormat.current = false;
+    setPending(undefined);
+    setFormatting(!formatting);
+    if (formatting) {
+      const plain = visual?.plain ?? { text: model.text, picked: model.picked };
+      setAlternate({ plain, formatted: writing, range });
+      const at = Math.min(range.end, plain.text.length);
+      nextSelection.current = { start: at, end: at, direction: "none" };
+      write(plain);
+    } else if (alternate?.plain === writing) {
+      nextSelection.current = alternate.range;
+      write(alternate.formatted);
+    } else {
+      nextSelection.current = range;
+    }
+    focusEditor();
   }
   const completion = useEmojiCompletion(insert);
   function selection(): EditorRange {
@@ -720,7 +765,7 @@ export function Composer({
     if (range.nativeValue === view.value) return;
     field.current.focus();
     field.current.setSelectionRange(view.toField(range.start), view.toField(range.end), range.direction);
-  }, [view, writing, rich, pending]);
+  }, [view, writing, rich, pending, formatting]);
   function commit(next: RichDraft, start: number, end = start, direction: EditorRange["direction"] = "none") {
     saveEdit(writeRich(next), { start, end, direction });
   }
@@ -742,6 +787,21 @@ export function Composer({
   }
 
   function editRich(start: number, end: number, value: string) {
+    if (visual) {
+      const table = tableAt(visual.tables, start);
+      if (table) value = cellInput(value).text;
+      // Clicking the trailing line of a pasted table can bypass keyboard navigation.
+      const last = visual.tables.at(-1);
+      if (value && last && start === text.length && text.slice(bounds(last).end) === "\n") value = "\n" + value;
+      if (!value && start !== end) {
+        if (start <= (visual.root.children[0]?.position?.start.offset ?? 0) && end >= text.length) {
+          saveEdit({ text: "", picked: [] }, { start: 0, end: 0, direction: "none" });
+          return;
+        }
+        // Browser deletion ranges can cross invisible cell separators.
+        if (table && cellAt(text, table, start) !== cellAt(text, table, end)) return;
+      }
+    }
     if (model.text.length - (end - start) + value.length > MESSAGE_LIMIT) return;
     const next = editedRange(start, end, value);
     if (!next.text) setPending(undefined);
@@ -782,6 +842,10 @@ export function Composer({
   }
 
   function newLine(start: number, end: number, soft: boolean) {
+    if (visual && tableAt(visual.tables, start)) {
+      moveCell(start, false);
+      return;
+    }
     const { next, caret } = breakLine(model, start, end, soft);
     setPending(undefined);
     commit(next, caret);
@@ -790,6 +854,48 @@ export function Composer({
   function openLink() {
     const range = selection();
     if (lineFormat(model, range.start) !== "pre" && pending !== "pre") setLinkRange(range);
+  }
+
+  function leaveBlock(at: number, down: boolean) {
+    if (!editor.current || !formatting) return false;
+    if (visual) {
+      const target = blockExit(text, visual.root, at, down);
+      if (!target) return false;
+      const start = target.at + (down ? target.insert.length : 0);
+      const range = { start, end: start, direction: "none" } as const;
+      if (target.insert) saveEdit(replaceText(writing, target.at, target.at, target.insert), range);
+      else placeRange(editor.current, range);
+    } else {
+      // The formatting bar's own code blocks use styled lines without Markdown offsets.
+      const edge = down ? model.text.length : 0;
+      if (model.styles[down ? edge - 1 : 0] !== "pre") return false;
+      if (down ? model.text.slice(at).includes("\n") : model.text.slice(0, at).includes("\n")) return false;
+      commit(changeRich(model, edge, edge, "\n", [""]), down ? edge + 1 : 0);
+    }
+    setPending(undefined);
+    return true;
+  }
+
+  function moveCell(at: number, back: boolean) {
+    const table = tableAt(visual?.tables ?? [], at);
+    if (!table || !editor.current) return false;
+    const next = cellAt(text, table, at, back ? -1 : 1);
+    if (next !== undefined) placeRange(editor.current, { start: next, end: next, direction: "none" });
+    else return !back && leaveBlock(bounds(table).end, true);
+    return true;
+  }
+
+  function putTable(rows: number, columns: number) {
+    const { start, end } = activeTable ? bounds(activeTable) : tableRange!;
+    const grid = tableText(rows, columns, activeTable && tableData(text, activeTable), activeTable?.align);
+    if (!grid) return false;
+    const block = activeTable ? grid : insertBlock(model.text, start, end, grid);
+    const next = writeRich(editedRange(start, end, block, Array<string>(block.length).fill("")));
+    if (next.text.length > MESSAGE_LIMIT) return false;
+    const at = next.text.indexOf(grid, start) + 2;
+    saveEdit(next, { start: at, end: at, direction: "none" });
+    setTableRange(undefined);
+    return true;
   }
 
   function insert(value: string, start = selection().start, end = selection().end) {
@@ -807,6 +913,9 @@ export function Composer({
   }
 
   function typed(element: HTMLTextAreaElement, type: string) {
+    // Chrome can dispatch several input events for one multiline insertion.
+    // After the first switches editors the hidden field holds only the visible words.
+    if (element.hidden) return;
     const input = view.read(element.value, element.selectionStart, beforeInput.current);
     beforeInput.current = undefined;
     if (input.text.length > MESSAGE_LIMIT) return;
@@ -969,13 +1078,18 @@ export function Composer({
     });
   }
 
-  function enqueueFiles(files: File[], captured?: QueuedAttachment["captured"], replaces?: string): string[] {
+  function enqueueFiles(
+    files: File[],
+    captured?: QueuedAttachment["captured"],
+    replaces?: string,
+    removed = 0,
+  ): string[] {
     if (!files.length || isEphemeral || editing || busy) return [];
     if (!shareFiles.allowed) {
       setError(shareFilesReason ?? shareFiles.reason);
       return [];
     }
-    if (!replaces && attached.length + files.length > MAX_ATTACHMENTS) {
+    if (!replaces && attached.length - removed + files.length > MAX_ATTACHMENTS) {
       setError(t("chat.upload.tooMany", { max: MAX_ATTACHMENTS }));
       return [];
     }
@@ -1306,11 +1420,15 @@ export function Composer({
       return;
     }
     // Office's tab-separated flavor preserves blank cells, including trailing ones, across styled headings.
-    const sheet = plain.includes("\t") && fragment.querySelector("table");
     const { start, end } = selection();
-    const content = isEphemeral || sheet || inCodeFence(text.slice(0, start)) ? undefined : pastedRich(fragment);
+    const literal = isEphemeral || inCodeFence(text.slice(0, start));
+    const inCell = tableAt(visual?.tables ?? [], start);
+    const sheet =
+      !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
+    const content = literal || sheet ? undefined : pastedRich(fragment);
     const imported = content && (styled(content) || !plain || /https?:\/\//i.test(content.text)) ? content : undefined;
-    const value = imported?.text ?? plain;
+    const cell = inCell && cellInput(imported?.text ?? plain, imported?.styles);
+    const value = sheet ? insertBlock(model.text, start, end, sheet) : (cell?.text ?? imported?.text ?? plain);
     setPaste(undefined);
     if (!value && !files.length) {
       // Do not let contenteditable insert clipboard markup the importer rejected.
@@ -1318,7 +1436,15 @@ export function Composer({
       if (missing) setError(t("chat.paste.missing"));
       return;
     }
-    if (!rich && !imported && !files.length && !rendition && !missing && text.length + plain.length <= MESSAGE_LIMIT)
+    if (
+      !rich &&
+      !sheet &&
+      !imported &&
+      !files.length &&
+      !rendition &&
+      !missing &&
+      text.length + plain.length <= MESSAGE_LIMIT
+    )
       return;
     event.preventDefault();
     if (busy) return;
@@ -1329,7 +1455,7 @@ export function Composer({
     }
     const insert = (next: string, styles?: string[]) =>
       next ? writeRich(editedRange(start, end, next, styles ?? Array<string>(next.length).fill(""))) : writing;
-    const after = insert(value, imported?.styles);
+    const after = insert(value, cell?.styles ?? imported?.styles);
     if (after.text.length > MESSAGE_LIMIT) {
       setError(t("chat.tooLong"));
       return;
@@ -1338,14 +1464,24 @@ export function Composer({
     if (files.length && !canAttachFiles) setError(shareFilesReason ?? t("chat.attachment.unavailable"));
     else if (missing) setError(t("chat.paste.missing"));
     else setError("");
-    if (value) saveEdit(after, { start: start + value.length, end: start + value.length, direction: "none" });
-    const unformatted = plain || value;
+    const position = markdown ? after.text.length - (text.length - end) : start + value.length;
+    if (value) saveEdit(after, { start: position, end: position, direction: "none" });
+    const unformatted = plain ? (inCell ? cellInput(plain).text : plain) : value;
     const stripped = unformatted.length > available ? undefined : insert(unformatted);
-    const formatted = stripped?.text !== after.text;
+    const formatted = !!sheet || !!imported || stripped?.text !== after.text;
+    if (formatted) {
+      if (!formatting) autoFormat.current = true;
+      setFormatting(true);
+    }
     const picture = canAttachFiles ? rendition : undefined;
     setPaste({
       before: writing,
       after,
+      original: after,
+      originalPosition: position,
+      previousMode: formatting,
+      files: keys.length ? files : [],
+      mode: "original",
       plain: stripped,
       position: start + unformatted.length,
       start,
@@ -1359,8 +1495,7 @@ export function Composer({
 
   function changePaste(mode: "original" | "plain" | "text" | "picture" | "undo") {
     if (!paste || paste.after !== writing || busy) return;
-    setShowPaste(false);
-    if (mode === "original") {
+    if (mode === paste.mode) {
       focusEditor();
       return;
     }
@@ -1368,23 +1503,27 @@ export function Composer({
       setError(t("chat.tooLong"));
       return;
     }
-    if (mode === "picture" && attached.length >= MAX_ATTACHMENTS) {
+    const files = mode === "picture" && paste.rendition ? [paste.rendition] : mode === "original" ? paste.files : [];
+    const removed = attached.filter((item) => paste.keys.includes(item.key)).length;
+    if (attached.length - removed + files.length > MAX_ATTACHMENTS) {
       setError(t("chat.upload.tooMany", { max: MAX_ATTACHMENTS }));
       return;
     }
     for (const key of paste.keys) removeAttachment(key);
     const restore = mode === "undo" || mode === "picture";
-    const after = restore ? paste.before : mode === "plain" && paste.plain ? paste.plain : paste.after;
+    const after = restore ? paste.before : mode === "plain" && paste.plain ? paste.plain : paste.original;
+    setFormatting(paste.previousMode || (paste.formatted && (mode === "original" || mode === "text")));
     if (restore) {
-      if (undo.current.at(-1) === paste.before) undo.current.pop();
+      if (mode === "undo" && undo.current.at(-1) === paste.before) undo.current.pop();
       nextSelection.current = { start: paste.start, end: paste.end, direction: "none" };
-    } else if (mode === "plain") {
-      nextSelection.current = { start: paste.position, end: paste.position, direction: "none" };
+    } else {
+      const at = mode === "plain" ? paste.position : paste.originalPosition;
+      nextSelection.current = { start: at, end: at, direction: "none" };
     }
     if (mode === "undo") setPaste(undefined);
     else {
-      const keys = mode === "picture" && paste.rendition ? enqueueFiles([paste.rendition], "clipboard") : [];
-      setPaste({ ...paste, after, keys, rendition: undefined });
+      const keys = enqueueFiles(files, "clipboard", undefined, removed);
+      setPaste({ ...paste, after, keys, mode });
     }
     write(after);
     setPending(undefined);
@@ -1570,6 +1709,10 @@ export function Composer({
     undo.current = [];
     redo.current = [];
     setComposing({ text: "", picked: [] });
+    if (autoFormat.current) {
+      autoFormat.current = false;
+      setFormatting(false);
+    }
     completion.close();
     setMention(undefined);
     setAttached([]);
@@ -1636,6 +1779,24 @@ export function Composer({
     if (event.key !== "Tab" && !["Shift", "Control", "Meta"].includes(event.key)) setShowPaste(false);
     if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) return;
     if (completion.keyDown(event)) return;
+    if (
+      formatting &&
+      !mention &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      (event.key === "ArrowUp" || event.key === "ArrowDown")
+    ) {
+      const { start, end } = selection();
+      if (start === end && leaveBlock(start, event.key === "ArrowDown")) {
+        event.preventDefault();
+        return;
+      }
+    }
+    if (event.key === "Tab" && !mention && moveCell(selection().start, event.shiftKey)) {
+      event.preventDefault();
+      return;
+    }
     if (
       event.key === "ArrowUp" &&
       !event.ctrlKey &&
@@ -1821,6 +1982,18 @@ export function Composer({
             wrap={wrap}
             format={format}
             link={openLink}
+            table={() => setTableRange(selection())}
+            inTable={!!activeTable}
+          />
+        )}
+        {tableRange && (
+          <TableSize
+            initial={activeTable ? [activeTable.children.length, activeTable.children[0].children.length] : undefined}
+            onClose={() => {
+              setTableRange(undefined);
+              focusEditor();
+            }}
+            onInsert={putTable}
           />
         )}
         {linkRange && (
@@ -1932,15 +2105,15 @@ export function Composer({
               >
                 <button type="button" onClick={() => changePaste("original")}>
                   <Check size={18} />
-                  {t(paste.keys.length ? "chat.paste.all" : "chat.paste.keep")}
+                  {t(paste.files.length ? "chat.paste.all" : "chat.paste.keep")}
                 </button>
-                {!!paste.keys.length && paste.formatted && (
+                {!!paste.files.length && paste.formatted && (
                   <button type="button" onClick={() => changePaste("text")}>
                     <Type size={18} />
                     {t("chat.paste.formatted")}
                   </button>
                 )}
-                {(paste.formatted || !!paste.keys.length) && (
+                {(paste.formatted || !!paste.files.length) && (
                   <button type="button" onClick={() => changePaste("plain")}>
                     <ClipboardType size={18} />
                     {t("chat.paste.plain")}
@@ -1959,6 +2132,7 @@ export function Composer({
             <RichEditor
               editor={editor}
               draft={model}
+              markdown={visual?.root}
               slots={view.slots}
               label={label}
               disabled={!postPermission.allowed || busy}
@@ -2164,10 +2338,7 @@ export function Composer({
             aria-label={t("chat.formatting")}
             title={t("chat.formatting")}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              setFormatting(!formatting);
-              focusEditor();
-            }}
+            onClick={switchFormat}
           >
             <Type size={24} />
           </button>

@@ -3491,6 +3491,32 @@ h2.ch-section-title {
 .ch-draft {
   position: relative;
 }
+.ch-table-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ch-rich .ch-table :is(th, td) {
+  min-width: 84px;
+  text-align: start;
+  cursor: text;
+}
+.ch-rich .ch-table table {
+  width: 100%;
+}
+.ch-rich .ch-table th {
+  background: var(--ow-color-surface-container);
+}
+.ch-rich .ch-table [data-at]:only-child {
+  display: inline-block;
+  min-width: 1px;
+}
+.ch-rich .ch-markdown pre {
+  white-space: pre-wrap;
+  margin-block-end: 0;
+  border-radius: var(--ow-radius-4);
+  background: var(--ow-color-surface-container);
+}
 .ch-field textarea:not([hidden]),
 .ch-draft-art,
 .ch-rich {

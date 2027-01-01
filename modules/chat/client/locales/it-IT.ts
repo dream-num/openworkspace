@@ -482,6 +482,12 @@ export default {
   "chat.color.blue": "Blu",
   "chat.blockQuote": "Citazione in blocco",
   "chat.insertLink": "Inserisci link",
+  "chat.insertTable": "Inserisci tabella",
+  "chat.resizeTable": "Ridimensiona tabella",
+  "chat.tableRows": "Righe (intestazione inclusa)",
+  "chat.tableColumns": "Colonne",
+  "chat.tableSizeError":
+    "Usa numeri interi positivi, rispetta il limite del messaggio e mantieni tutte le celle compilate.",
   "chat.webAddress": "Indirizzo web (HTTP o HTTPS)",
   "chat.codeBlock": "Blocco di codice",
   "chat.formatting": "Opzioni di formattazione",

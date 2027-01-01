@@ -7,8 +7,20 @@ import { lazy, Suspense } from "react";
 import type { ReactNode } from "react";
 import { animatedEmoji, emojiText } from "./AnimatedEmoji";
 import { markdownSource } from "./markdown";
+import { visualDraft } from "./markdown-edit";
+import { MarkdownEditor } from "./MarkdownEditor";
 
 const MarkdownMessage = lazy(() => import("./MarkdownMessage"));
+
+// Keep the same blocks on screen while the code highlighter loads on first send.
+function Reading({ text }: { text: string }) {
+  const { root } = visualDraft({ text, picked: [] });
+  return (
+    <div className="ch-text">
+      <MarkdownEditor root={root} text={text} />
+    </div>
+  );
+}
 
 /*
  * A message's text, drawn from the fixed set of marks (CHAT-015): elements of the page's own, never HTML from the
@@ -79,13 +91,7 @@ export function MessageText({
   // A picked identity must be resolved against the room, even after a rename.
   if (!mentions.length && !(everyone && text.includes(EVERYONE)) && markdownSource(text)) {
     return (
-      <Suspense
-        fallback={
-          <div className="ch-text">
-            <p>{text}</p>
-          </div>
-        }
-      >
+      <Suspense fallback={<Reading text={text} />}>
         <MarkdownMessage text={text} />
       </Suspense>
     );

@@ -611,7 +611,10 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await box.press("ControlOrMeta+z");
       await expect(queue).toHaveCount(0);
       await paste("sheet");
-      await expect(box).toHaveValue(/Delta\t\t45%/);
+      const header = ["Orbit", "Date", "Ratio"];
+      const cells = ["Delta", "", "45%", "Alpha", "Today", ""];
+      await expect(box.locator("th")).toHaveText(header);
+      await expect(box.locator("td")).toHaveText(cells);
       await expect(queue).toHaveCount(0);
       await ada.getByRole("button", { name: "Paste options" }).click();
       await ada.getByRole("button", { name: "Paste as image" }).click();
@@ -645,8 +648,8 @@ test.describe("Chat inline media and multi-file upload queue (CL2: CHAT-AT-151, 
       await ada.getByRole("button", { name: "Send message", exact: true }).click();
       await ada.getByRole("button", { name: "Share and send" }).click();
       await openConversation(grace, room.id);
-      const cells = timeline(grace).locator("td");
-      await expect(cells).toHaveText(["Orbit", "Date", "Ratio", "Delta", "", "45%", "Alpha", "Today", ""]);
+      await expect(timeline(grace).locator("th")).toHaveText(header);
+      await expect(timeline(grace).locator("td")).toHaveText(cells);
       const player = timeline(grace).locator("audio");
       await expect(player).toHaveAttribute("preload", "none");
       await player.evaluate((element) => (element as HTMLAudioElement).play());

@@ -475,6 +475,12 @@ export default {
   "chat.color.blue": "Biru",
   "chat.blockQuote": "Blok kutipan",
   "chat.insertLink": "Sisipkan link",
+  "chat.insertTable": "Sisipkan tabel",
+  "chat.resizeTable": "Ubah ukuran tabel",
+  "chat.tableRows": "Baris (termasuk header)",
+  "chat.tableColumns": "Kolom",
+  "chat.tableSizeError":
+    "Gunakan bilangan bulat positif, patuhi batas panjang pesan, dan pertahankan semua sel yang terisi.",
   "chat.webAddress": "Alamat web (HTTP atau HTTPS)",
   "chat.codeBlock": "Blok kode",
   "chat.formatting": "Opsi pemformatan",

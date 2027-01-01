@@ -4,8 +4,79 @@ import { inCodeFence } from "@open-workspace/chat-contracts/text";
 import { formatMarkdown } from "./formatting.ts";
 import cases from "./markdown-cases.json" with { type: "json" };
 import cellCases from "./markdown-cell-cases.json" with { type: "json" };
+import { blockExit, cellAt, cellInput, sheetTable, tableData, tableText, visualDraft } from "./markdown-edit.ts";
 import { continuesMarkdown, markdownSource } from "./markdown.ts";
-import { readRich, writeRich } from "./rich-draft.ts";
+import { changeRich, readRich, writeRich } from "./rich-draft.ts";
+
+test("CHAT-010: vertical arrows leave only the outer lines and reuse nearby paragraphs", () => {
+  for (const block of ["|A|B|\n|---|---|\n|C|D|", "```ts\nA\nD\n```"]) {
+    for (const pad of ["", "\n\n", "Hello\n\n"]) {
+      const text = pad + block + (pad ? "\n\n" + pad.trim() : "");
+      const { root } = visualDraft({ text, picked: [] });
+      const first = text.indexOf("A"),
+        last = text.indexOf("D");
+      assert.equal(blockExit(text, root, first, true), undefined);
+      assert.equal(blockExit(text, root, last, false), undefined);
+      const size = pad.trim().length;
+      assert.deepEqual(blockExit(text, root, first, false), { at: size, insert: pad ? "" : "\n\n" });
+      assert.deepEqual(blockExit(text, root, last, true), { at: text.length - size, insert: pad ? "" : "\n\n" });
+    }
+  }
+});
+
+test("CHAT-010: finish a partial separator or an open fence before typing below it", () => {
+  for (const [text, insert] of [
+    ["|A|B|\n|---|---|\n|C|D|\n", "\n"],
+    ["```ts\nD", "\n```\n\n"],
+    ["~~~~js\nD\n", "~~~~\n\n"],
+  ]) {
+    const { root } = visualDraft({ text, picked: [] });
+    assert.deepEqual(blockExit(text, root, text.indexOf("D"), true), { at: text.length, insert });
+    const result = visualDraft({ text: text + insert + "After", picked: [] });
+    assert.equal(result.root.children[1].type, "paragraph");
+  }
+});
+
+test("CHAT-151: a paste in one cell preserves its neighbors and Markdown marks", () => {
+  const text = "|A|B|\n|---|---|\n|QA|UI|";
+  const draft = { text, picked: [] };
+  const [table] = visualDraft(draft).tables;
+  const at = text.indexOf("QA") + 1;
+  assert.equal(cellAt(text, table, at + 1, 1), text.indexOf("UI"));
+  for (const bold of [false, true]) {
+    const words = "a|b\nc";
+    const part = cellInput(words, bold ? Array<string>(words.length).fill("*") : undefined);
+    const sent = writeRich(changeRich(readRich(draft), at, at, part.text, part.styles));
+    assert.ok(sent.text.includes(bold ? "Q**a\\|b c**A|UI|" : "Qa\\|b cA|UI|"));
+    assert.equal(visualDraft(sent).plain.text, "A\tB\nQa|b cA\tUI");
+  }
+});
+
+test("CHAT-010: visual drafts flatten headings and tables, keeping line breaks, code and mentions", () => {
+  const text = "## Plan\n**Done**\n**Next**\n| A | B |\n| --- | --- |\n| @Ada |  |\n```ts\nlet n = 1;\n```";
+  const { plain, tables } = visualDraft({ text, picked: [{ start: text.indexOf("@Ada"), length: 4 }] });
+  assert.equal(plain.text, "Plan\nDone\nNext\nA\tB\n@Ada\t\nlet n = 1;");
+  assert.equal(plain.picked[0].start, plain.text.indexOf("@Ada"));
+  assert.equal(cellAt(text, tables[0], text.indexOf("@Ada"), 1), text.indexOf("  |") + 1);
+  assert.deepEqual(tableData(text, tables[0]), [
+    ["A", "B"],
+    ["@Ada", ""],
+  ]);
+});
+
+test("CHAT-151: sheet data and custom sizes preserve empty and escaped cells", () => {
+  const text = sheetTable("A\tB\tC\r\n1\t\t**two**|three\r\n")!;
+  const { plain, tables } = visualDraft({ text, picked: [] });
+  assert.equal(plain.text, "A\tB\tC\n1\t\t**two**|three");
+  const data = tableData(text, tables[0]);
+  assert.equal(tableText(1, 3, data), undefined);
+  assert.equal(tableText(3, 2, data), undefined);
+  assert.equal(tableText(0, 4), undefined);
+  assert.equal(tableText(2.5, 4), undefined);
+  assert.equal(tableText(1e9, 1e9), undefined);
+  assert.equal(tableText(2, 3, data), text);
+  assert.equal(visualDraft({ text: tableText(3, 4)!, picked: [] }).plain.text, "\t\t\t\n\t\t\t\n\t\t\t");
+});
 
 test("CHAT-010: Markdown source survives a draft round trip, including code and table spacing", () => {
   for (const [source, markdown] of cases) {

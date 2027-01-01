@@ -530,7 +530,8 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       );
       await expect(box.locator("strong")).toHaveText("Launch notes");
       await expect(box.locator("em")).toHaveText("for review");
-      await ada.getByRole("button", { name: "Formatting options" }).click();
+      const formatting = ada.getByRole("button", { name: "Formatting options" });
+      await expect(formatting).toHaveAttribute("aria-pressed", "true");
       await ada.locator('input[type="file"][aria-label="Upload from device"]').setInputFiles([
         { name: "Launch notes.txt", mimeType: "text/plain", buffer: Buffer.from("Review checklist") },
         {
@@ -549,6 +550,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(ada.locator(".ch-queue-item")).toHaveCount(1);
       await box.press("ControlOrMeta+Enter");
       await ada.getByRole("button", { name: "Share and send", exact: true }).click({ timeout: 15000 });
+      await expect(formatting).toHaveAttribute("aria-pressed", "false");
       await openConversation(grace, room.id);
       const received = message(timeline(grace), "Launch notes");
       await expect(received.locator(".ch-text strong")).toHaveText("Launch notes");
