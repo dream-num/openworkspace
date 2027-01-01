@@ -15,11 +15,12 @@ use gpui::{
 use gpui_component::{ActiveTheme, scroll::ScrollableElement};
 use ows_client::{Api, steps};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs::File,
     io::{Read, Seek, SeekFrom},
     path::Path,
     sync::{Arc, Mutex},
+    time::Duration,
 };
 
 /// The extra byte lets the splitter distinguish an exact final window from a continuing block.
@@ -343,6 +344,7 @@ struct Viewport {
     list: ListState,
     windows: Vec<(usize, Cursor)>,
     cache: HashMap<usize, Arc<Batch>>,
+    measured: HashSet<usize>,
     loading: Option<usize>,
     errors: HashMap<usize, CallError>,
     count: usize,
@@ -364,6 +366,7 @@ impl Viewport {
             list,
             windows,
             cache: HashMap::from([(0, document.first.clone())]),
+            measured: HashSet::new(),
             loading: None,
             errors: HashMap::new(),
             count,
@@ -376,6 +379,29 @@ impl Viewport {
             return;
         }
         self.loading = Some(index);
+        if self.document.markdown || self.document.code.is_some() {
+            // TextView parses asynchronously. A row measured before that finishes
+            // can bring the sentinel into view for just the first layout pass.
+            cx.spawn(async move |view, cx| {
+                cx.background_executor()
+                    .timer(Duration::from_millis(16))
+                    .await;
+                let _ = view.update(cx, |this, cx| {
+                    if this.measured.contains(&index) {
+                        this.fetch(index, cx);
+                    } else {
+                        this.loading = None;
+                        cx.notify();
+                    }
+                });
+            })
+            .detach();
+        } else {
+            self.fetch(index, cx);
+        }
+    }
+
+    fn fetch(&mut self, index: usize, cx: &mut Context<Self>) {
         let cursor = self.windows[index].1.clone();
         let source = self.document.source.clone();
         let markdown = self.document.markdown;
@@ -383,34 +409,39 @@ impl Viewport {
             move |api| source.batch(&api, &cursor, markdown),
             move |this, answer, cx| {
                 this.loading = None;
-                let first = this.windows[index].0;
                 match answer {
                     Err(error) => {
                         this.errors.insert(index, error);
                     }
-                    Ok(batch) => {
-                        let len = batch.blocks.len();
-                        if first == this.count {
-                            this.count += len;
-                            if let Some(next) = &batch.next {
-                                this.windows.push((this.count, next.clone()));
-                            }
-                            this.list
-                                .splice(first..first + 1, len + usize::from(batch.next.is_some()));
-                        } else {
-                            this.list.remeasure_items(first..first + len);
-                        }
-                        this.cache.retain(|key, _| key.abs_diff(index) <= 1);
-                        this.cache.insert(index, Arc::new(batch));
-                    }
+                    Ok(batch) => this.remember(index, batch),
                 }
                 cx.notify();
             },
         );
     }
 
+    fn remember(&mut self, index: usize, batch: Batch) {
+        let first = self.windows[index].0;
+        let len = batch.blocks.len();
+        if first == self.count {
+            self.count += len;
+            if let Some(next) = &batch.next {
+                self.windows.push((self.count, next.clone()));
+            }
+            self.list
+                .splice(first..first + 1, len + usize::from(batch.next.is_some()));
+        } else {
+            self.list.remeasure_items(first..first + len);
+        }
+        // Evicting a window still being measured makes the list fetch it in a loop.
+        self.cache
+            .retain(|key, _| key.abs_diff(index) <= 1 || self.measured.contains(key));
+        self.cache.insert(index, Arc::new(batch));
+    }
+
     fn row(&mut self, row: usize, cx: &mut Context<Self>) -> AnyElement {
         let index = self.windows.partition_point(|(first, _)| *first <= row) - 1;
+        self.measured.insert(index);
         let first = self.windows[index].0;
         let Some(batch) = self.cache.get(&index) else {
             if let Some(error) = self.errors.get(&index) {
@@ -462,6 +493,7 @@ impl Viewport {
 
 impl Render for Viewport {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.measured.clear();
         let view = cx.entity();
         div()
             .relative()
@@ -574,6 +606,27 @@ mod tests {
         assert_eq!(received, size);
         assert!(requested.try_recv().is_err());
         assert_eq!(result, text);
+    }
+
+    #[test]
+    fn a_layout_spanning_three_windows_keeps_the_first_until_it_leaves_view() {
+        use ows_client::{Client, testing};
+        let (address, _) = testing::workspace(vec![]);
+        let api = Api::with_cookie(&Client::default(), address, "", "en-US");
+        let text = "# Report\n\nA paragraph.\n\n".repeat(12000);
+        let mut view = Viewport::open(Document::attachment(text.into_bytes(), true));
+        view.measured.extend([0, 1, 2]);
+        for index in 1..=3 {
+            let cursor = &view.windows[index].1;
+            let batch = view.document.source.batch(&api, cursor, true).unwrap();
+            view.remember(index, batch);
+            if index == 2 {
+                assert!(view.cache.contains_key(&0));
+                view.measured.clear();
+            }
+        }
+        assert!(!view.cache.contains_key(&0));
+        assert_eq!(view.cache.len(), 2);
     }
 
     #[test]
