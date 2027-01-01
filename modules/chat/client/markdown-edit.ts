@@ -16,17 +16,33 @@ export interface DraftBlockRange {
   table?: number;
 }
 
-// Remove one separator with the block. Keep the other between the neighbours
-// so a following paragraph cannot turn into a table row or a code line.
-export function blockDeletion(text: string, { start, end }: DraftBlockRange) {
-  const before = text.slice(0, start);
+// A block's source position skips its quote or list marker. Remove the
+// whole line, unless a continuation still needs the same list marker.
+export function blockDeletion(text: string, { start, end }: DraftBlockRange, markdown = true) {
   const after = text.slice(end);
+  if (markdown && start) {
+    const line = text.lastIndexOf("\n", start - 1) + 1;
+    const prefix = text.slice(line, start);
+    if (prefix.trim()) {
+      const indent = " ".repeat(prefix.length);
+      const gap = after.match(/^\n+/)?.[0].length ?? 0;
+      if (gap && after.startsWith(indent, gap) && !prefix.includes(">")) {
+        return { start, end: end + gap + indent.length };
+      }
+    }
+    start = line;
+  }
+  const before = text.slice(0, start);
+  const left = before.match(/\n{1,2}$/)?.[0].length ?? 0;
+  const right = after.match(/^\n{1,2}/)?.[0].length ?? 0;
   if (!before.trim()) start = 0;
   if (!after.trim()) end = text.length;
-  if (!start || (end < text.length && after.startsWith("\n"))) {
-    end += text.slice(end).match(/^\n{1,2}/)?.[0].length ?? 0;
-  } else {
-    start -= before.match(/\n{1,2}$/)?.[0].length ?? 0;
+  if (!start) end = Math.min(text.length, end + right);
+  else if (end === text.length) start -= left;
+  else {
+    // Without a blank line GFM may consume the next paragraph as a table row.
+    const keep = markdown ? 2 : 1;
+    end += Math.min(right, Math.max(0, left + right - keep));
   }
   return { start, end };
 }

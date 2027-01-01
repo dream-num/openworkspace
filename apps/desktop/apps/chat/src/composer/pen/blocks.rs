@@ -19,30 +19,44 @@ pub(in crate::composer) struct Block {
     pub table: Option<usize>,
 }
 
-// Keep the separator between neighbouring paragraphs, removing only the
-// separator belonging to the deleted block. Match the page's blockDeletion.
-fn deletion(text: &str, mut span: Range<usize>) -> Range<usize> {
-    let before = &text[..span.start];
+// Match the page's blockDeletion. A Markdown node's range skips any
+// quote or list marker on its first line.
+fn deletion(text: &str, mut span: Range<usize>, markdown: bool) -> Range<usize> {
     let after = &text[span.end..];
+    if markdown {
+        let line = text[..span.start].rfind('\n').map_or(0, |at| at + 1);
+        let prefix = &text[line..span.start];
+        if !prefix.trim().is_empty() && !prefix.contains('>') {
+            // An indented continuation still needs the same list marker.
+            let rest = after.trim_start_matches('\n');
+            if rest.len() < after.len() && rest.starts_with(&" ".repeat(prefix.len())) {
+                return span.start..text.len() - rest.len() + prefix.len();
+            }
+        }
+        span.start = line;
+    }
+    let before = &text[..span.start];
+    let left = before
+        .bytes()
+        .rev()
+        .take(2)
+        .take_while(|b| *b == b'\n')
+        .count();
+    let right = after.bytes().take(2).take_while(|b| *b == b'\n').count();
     if before.trim().is_empty() {
         span.start = 0;
     }
     if after.trim().is_empty() {
         span.end = text.len();
     }
-    if span.start == 0 || (span.end < text.len() && after.starts_with('\n')) {
-        span.end += text[span.end..]
-            .bytes()
-            .take(2)
-            .take_while(|b| *b == b'\n')
-            .count();
+    if span.start == 0 {
+        span.end = (span.end + right).min(text.len());
+    } else if span.end == text.len() {
+        span.start -= left;
     } else {
-        span.start -= before
-            .bytes()
-            .rev()
-            .take(2)
-            .take_while(|b| *b == b'\n')
-            .count();
+        // A single newline can turn the next paragraph into a table row.
+        let keep = if markdown { 2 } else { 1 };
+        span.end += right.min((left + right).saturating_sub(keep));
     }
     span
 }
@@ -53,7 +67,7 @@ impl Composer {
         if !self.formats || self.pen.looks.text.get(block.span.clone()).is_none() {
             return;
         }
-        let range = deletion(&self.pen.looks.text, block.span);
+        let range = deletion(&self.pen.looks.text, block.span, self.pen.visual.is_some());
         let at = range.start;
         let old = block.table.map(|index| (index, self.pen.widths.clone()));
         let accepted = self.change(window, cx, |looks, _| {
@@ -221,13 +235,18 @@ impl Composer {
 fn removing_a_block_keeps_the_other_paragraphs_separate() {
     for (text, expected) in [
         ("A\n\n#\n\nB", "A\n\nB"),
+        ("| 1 | 2 |\n#\n\nKeep", "| 1 | 2 |\n\nKeep"),
+        ("| 1 | 2 |\n#\nKeep", "| 1 | 2 |\n\nKeep"),
+        ("> #\n\nKeep", "Keep"),
+        ("- #\n\nKeep", "Keep"),
+        ("- #\n  Keep", "- Keep"),
         ("#\n\nB", "B"),
         ("A\n\n#", "A"),
         ("\n#\n", ""),
     ] {
         let at = text.find('#').unwrap();
         let mut draft = text.to_owned();
-        draft.replace_range(deletion(text, at..at + 1), "");
+        draft.replace_range(deletion(text, at..at + 1, true), "");
         assert_eq!(draft, expected);
     }
 }

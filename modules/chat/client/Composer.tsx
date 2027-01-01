@@ -796,7 +796,7 @@ export function Composer({
 
   function removeBlock(block: DraftBlockRange) {
     if (composingText.current || busy || !postPermission.allowed) return;
-    const { start, end } = blockDeletion(model.text, block);
+    const { start, end } = blockDeletion(model.text, block, !!visual);
     const next = visual ? replaceText(writing, start, end, "") : writeRich(changeRich(model, start, end, "", []));
     setPending(undefined);
     setPaste(undefined);

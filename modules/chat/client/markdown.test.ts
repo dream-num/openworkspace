@@ -33,6 +33,38 @@ test("CHAT-010: removing the first, middle, last or only block keeps neighbourin
   }
 });
 
+test("CHAT-010: deleting fenced code leaves the next paragraph outside the preceding table", () => {
+  const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
+  for (const gap of ["\n", "\n\n"]) {
+    const text = table + "\n```ts\nx\n```" + gap + "Keep";
+    const { root } = visualDraft({ text, picked: [] });
+    const { start, end } = blockDeletion(text, bounds(root.children[1]));
+    const remaining = text.slice(0, start) + text.slice(end);
+    assert.equal(remaining, table + "\n\nKeep");
+    const result = visualDraft({ text: remaining, picked: [] });
+    assert.deepEqual(
+      result.root.children.map((node) => node.type),
+      ["table", "paragraph"],
+    );
+  }
+});
+
+test("CHAT-010: a removed block leaves no quote or list marker on a sibling", () => {
+  for (const [container, expected] of [
+    ["> ```ts\n> x\n> ```\n\nKeep", "Keep"],
+    ["> | A | B |\n> | --- | --- |\n> | 1 | 2 |\n\nKeep", "Keep"],
+    ["- ```ts\n  x\n  ```\n\nKeep", "Keep"],
+    ["- ```ts\n  x\n  ```\n  Keep", "- Keep"],
+  ]) {
+    const { root } = visualDraft({ text: container, picked: [] });
+    const parent = root.children[0];
+    assert.ok(parent.type === "blockquote" || parent.type === "list");
+    const child = parent.type === "list" ? parent.children[0].children[0] : parent.children[0];
+    const { start, end } = blockDeletion(container, bounds(child));
+    assert.equal(container.slice(0, start) + container.slice(end), expected);
+  }
+});
+
 test("CHAT-010: surrounding paragraphs do not renumber identical draft tables", () => {
   const table = "| A | B |\n| --- | --- |\n| 1 | 2 |";
   for (const prefix of ["", "Before\n\n", "## Status\n\nBefore\n\n", ""]) {
