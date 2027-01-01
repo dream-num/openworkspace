@@ -63,12 +63,10 @@ function shortfall(source: string, answer: string, prompt: string) {
   const item = units.item ?? units.items;
   const limit = Number(units.limit ?? units.per);
   if (!limit || group === item) return;
-  // Unit strings come only from the letter classes above. Ignore the limit itself as a possible total.
-  const amounts = [
-    ...source
-      .replace(per, " ")
-      .matchAll(new RegExp("(?<![\\d.,])(\\d{1,7})\\s*" + item + (units.group ? "" : "s?\\b"), "giu")),
-  ];
+  // An explicit quantity supersedes the old one in an attachment. Ignore the limit itself as a possible total.
+  const quantity = new RegExp("(?<![\\d.,])(\\d{1,7})\\s*" + item + (units.group ? "" : "s?\\b"), "giu");
+  const current = [...prompt.replace(per, " ").matchAll(quantity)];
+  const amounts = current.length ? current : [...source.replace(per, " ").matchAll(quantity)];
   const quantities = new Set(amounts.map((match) => Number(match[1])));
   if (quantities.size !== 1) return;
   const amount = Number(amounts[0][1]);
@@ -84,9 +82,9 @@ function shortfall(source: string, answer: string, prompt: string) {
       answer.slice(Math.max(0, claim.index - 24), claim.index),
     ),
   );
-  const count = totals.length === 1 ? totals[0] : undefined;
+  const count = totals[0];
+  if (!count || totals.some((claim) => claim[1] !== count[1])) return;
   if (/\b(?:first|another|more|additional|remaining)\b|\u5148\u7528|\u9996\u6279|\u518d\u52a0/iu.test(answer)) return;
-  if (!count) return;
   const spare = units.group
     ? new RegExp(
         "(?<![\\d.,])(\\d{1,4})\\s*(?:" +
@@ -97,7 +95,8 @@ function shortfall(source: string, answer: string, prompt: string) {
         "iu",
       )
     : new RegExp("(?<![\\d.,])(\\d{1,4})\\s+(?:empty\\s+)?spare\\s+" + label, "iu");
-  const reserve = Number(spare.exec(prompt)?.[1] ?? spare.exec(source)?.[1] ?? 0);
+  const fallback = current.length && explicit.length ? "" : source;
+  const reserve = Number(spare.exec(prompt)?.[1] ?? spare.exec(fallback)?.[1] ?? 0);
   const minimum = Math.ceil(amount / limit) + reserve;
   if (Number(count[1]) < minimum) return { amount, limit, reserve, minimum };
 }
@@ -124,19 +123,23 @@ export function reviewAnswer(work: Conversation, answer: string, t: Translate, r
     return choices(t("copilot.review.file"), t("copilot.review.readAgain"), t("copilot.review.partial"));
   }
   // Only consult earlier evidence for an explicit calculation or continuation. A prior task may use similar units.
+  const prior = work.history.at(-1);
+  const request = prior?.answer.includes("\n\x60\x60\x60workspace-choices\n" + work.prompt + "\n")
+    ? prior.prompt
+    : work.prompt;
   const related =
     /(?:\b(?:total|calculate|recalculate|how many|spare|capacity)\b|\u603b\u6570|\u5907\u7528|\u91cd\u7b97|\u6838\u7b97|\u8ba1\u7b97|\u591a\u5c11|\u51e0\u8f86)/iu.test(
-      work.prompt,
+      request,
     );
   const previous = related
     ? [
         ...(material.excerpts ?? []).map((file) => file.excerpt),
         ...(material.pointed?.length ? material.pointed : (material.around ?? []).slice(-1)).map((item) => item.text),
-        work.history.at(-1)?.prompt,
+        prior?.prompt,
       ]
     : [];
   const sources = [...previous, work.prompt].join("\n");
-  const capacity = shortfall(sources, clean, work.prompt);
+  const capacity = shortfall(sources, clean, request);
   const revise = (calculation: string) => t("copilot.review.recalculate", { calculation });
   if (capacity) {
     const { amount, limit, reserve, minimum } = capacity;

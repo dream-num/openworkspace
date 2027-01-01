@@ -130,5 +130,20 @@ test("AGP-031: a capacity shortfall or unreadable evidence asks privately in the
   const spare = { history: [{ prompt: "42箱，每车最多8箱。", answer: "5辆车" }], prompt: "另留1辆备用" };
   assert.match(reviewAnswer(spare, "总计6辆车。", zh)!, /至少需要 7/);
   assert.equal(reviewAnswer(spare, "总计7辆车。", zh), undefined);
+  const changed = {
+    ...task,
+    prompt: "共 42 箱，每辆车最多装 8 箱，另加 1 辆备用车，请核算总数。",
+    material: JSON.stringify({ excerpts: [{ file: "old", excerpt: "46箱，每辆车最多装9箱。" }] }),
+  };
+  const check = reviewAnswer(changed, "总计 6 辆车。是否修改总计 6 辆的草稿？", zh)!;
+  assert.match(check, /42.*至少需要 7/);
+  const resume = {
+    ...changed,
+    prompt: questionWithControl(check)!.control!.split("\n")[1],
+    history: [{ prompt: changed.prompt, answer: check }],
+  };
+  assert.equal(reviewAnswer(resume, "总计 6 辆车。", zh), check);
+  assert.equal(reviewAnswer(resume, "总计 7 辆车。", zh), undefined);
+  assert.equal(reviewAnswer(changed, "原总计 6 辆车。新总计 7 辆车。", zh), undefined);
   assert.ok(questionWithControl(reviewAnswer(task, "无法读取附件。", zh)!)?.control);
 });
