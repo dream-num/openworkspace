@@ -269,7 +269,7 @@ export function RichEditor({
       }}
     >
       {markdown ? (
-        <MarkdownEditor key={revision} root={markdown} text={draft.text} editing />
+        <MarkdownEditor revision={revision} root={markdown} text={draft.text} />
       ) : (
         <Fragment key={revision}>
           <span>{contents(draft, slots)}</span>

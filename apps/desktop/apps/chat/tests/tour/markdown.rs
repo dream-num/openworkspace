@@ -91,9 +91,9 @@ fn markdown(look: &str, language: Language, mark: &str) {
     tour.click("field");
     let wide = format!(
         "|{}\n|{}\n|{}",
-        " Release stage |".repeat(14),
-        " --- |".repeat(14),
-        " Ready |".repeat(14),
+        " A |".repeat(20),
+        " --- |".repeat(20),
+        " 1 |".repeat(20),
     );
     tour.write(&wide);
     tour.click("format");

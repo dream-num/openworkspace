@@ -1,19 +1,15 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { DraftTable } from "./DraftTable";
 import { bounds, literal } from "./markdown-edit";
 import type { MarkdownNode } from "./markdown-edit";
 
 // Editable leaves refer to the draft, not to offsets in the rendered DOM.
 // Links are inert and HTML remains text, just as in the message reader.
-export function MarkdownEditor({
-  root,
-  text,
-  editing = false,
-}: {
-  root: MarkdownNode;
-  text: string;
-  editing?: boolean;
-}) {
+export function MarkdownEditor({ root, text, revision }: { root: MarkdownNode; text: string; revision?: number }) {
+  // Rebuild the editable DOM after IME composition, keeping the layout of
+  // each table even when edits change the source offsets before it.
+  const [grids, setGrids] = useState<Record<number, number[] | undefined>>({});
+  let table = 0;
   function render(node: MarkdownNode, index: number): React.ReactNode {
     const { start, end } = bounds(node);
     function leaf() {
@@ -38,7 +34,18 @@ export function MarkdownEditor({
     if (node.type === "table") {
       const [header, ...rows] = node.children;
       const body = rows.map((row, at) => <Fragment key={bounds(row).start}>{render(row, at + 1)}</Fragment>);
-      if (editing) return <DraftTable headers={header.children.map(render)}>{body}</DraftTable>;
+      if (revision !== undefined) {
+        const id = table++;
+        return (
+          <DraftTable
+            headers={header.children.map(render)}
+            chosen={grids[id]}
+            setChosen={(widths) => setGrids((current) => ({ ...current, [id]: widths }))}
+          >
+            {body}
+          </DraftTable>
+        );
+      }
       return (
         <div className="ch-table">
           <table>
@@ -55,7 +62,7 @@ export function MarkdownEditor({
     switch (node.type) {
       case "root":
         return (
-          <div className="ch-markdown">
+          <div key={revision} className="ch-markdown">
             {text.startsWith("\n") && (
               <div data-at={0} data-end={0}>
                 <br />

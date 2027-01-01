@@ -3264,6 +3264,17 @@ test("CHAT-010: resize a draft column and expand a wide table in both accounts",
   const after = await widths();
   expect(after[0] - before[0]).toBeCloseTo(80, 0);
   expect(after[1]).toBeCloseTo(before[1], 0);
+  const first = box.locator("td").first();
+  await first.click();
+  const ime = await ada.context().newCDPSession(ada);
+  try {
+    await ime.send("Input.imeSetComposition", { text: "yan", selectionStart: 3, selectionEnd: 3 });
+    await ime.send("Input.insertText", { text: "验" });
+  } finally {
+    await ime.detach();
+  }
+  await expect(first).toContainText("验");
+  expect(await widths()).toEqual(after);
   await ada.keyboard.press("ControlOrMeta+Enter");
   await openConversation(grace, room.id);
   for (const page of [ada, grace]) {
@@ -3272,6 +3283,7 @@ test("CHAT-010: resize a draft column and expand a wide table in both accounts",
     await expand.click();
     const preview = page.getByRole("dialog", { name: "Table preview" });
     await expect(preview.locator("th")).toHaveText(columns);
+    await expect(preview.locator("td").first()).toContainText("验");
     await expect(preview.locator("td").last().locator("strong")).toHaveText("Complete");
     await page.keyboard.press("Escape");
     await expect(preview).toHaveCount(0);

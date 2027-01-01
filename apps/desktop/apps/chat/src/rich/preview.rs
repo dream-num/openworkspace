@@ -16,6 +16,34 @@ struct Preview {
     width: Pixels,
 }
 
+// Keep the outer quote or list intact. The first row's byte offset alone
+// excludes its prefix while subsequent rows still contain theirs.
+fn table_blocks(text: &str, mut measure: impl FnMut(&markdown::mdast::Table)) -> Vec<SharedString> {
+    let Some(Node::Root(root)) = crate::markdown::parse(text) else {
+        return vec![];
+    };
+    let mut blocks = vec![];
+    for block in &root.children {
+        let mut pending = vec![block];
+        let mut found = false;
+        while let Some(node) = pending.pop() {
+            if let Node::Table(grid) = node {
+                measure(grid);
+                found = true;
+            } else if let Some(children) = node.children() {
+                pending.extend(children);
+            }
+        }
+        if found
+            && let Some(span) = block.position()
+            && let Some(raw) = text.get(span.start.offset..span.end.offset)
+        {
+            blocks.push(SharedString::from(raw.to_owned()));
+        }
+    }
+    blocks
+}
+
 impl Preview {
     fn read(source: &Block, window: &Window) -> Self {
         let mut preview = Self {
@@ -24,34 +52,21 @@ impl Preview {
             width: px(0.),
         };
         if let Block::Markdown(text) = source {
-            let Some(root) = crate::markdown::parse(text) else {
-                return preview;
-            };
-            let mut pending = vec![&root];
-            while let Some(node) = pending.pop() {
-                if let Node::Table(grid) = node {
-                    let Some(span) = node.position() else {
-                        continue;
-                    };
-                    let Some(raw) = text.get(span.start.offset..span.end.offset) else {
-                        continue;
-                    };
-                    preview.tables.push(raw.to_owned().into());
-                    let rows = grid
-                        .children
-                        .iter()
-                        .filter_map(Node::children)
-                        .map(|cells| cells.iter().map(ToString::to_string));
-                    preview.width = preview.width.max(grid_width(rows, 24., window));
-                } else if let Some(children) = node.children() {
-                    pending.extend(children.iter().rev());
-                }
-            }
+            preview.tables = table_blocks(text, |grid| {
+                let rows = grid
+                    .children
+                    .iter()
+                    .filter_map(Node::children)
+                    .map(|cells| cells.iter().map(ToString::to_string));
+                // Match the Markdown reader's 48 px floor, including for empty cells.
+                preview.width = preview.width.max(grid_width(rows, 24., 48., window));
+            });
         } else if let Some(rows) = text::table(std::slice::from_ref(source)) {
             preview.width = grid_width(
                 rows.into_iter()
                     .map(|row| row.into_iter().map(str::to_owned)),
                 20.,
+                0.,
                 window,
             );
         }
@@ -90,13 +105,14 @@ impl Preview {
 fn grid_width(
     rows: impl Iterator<Item = impl Iterator<Item = String>>,
     padding: f32,
+    minimum: f32,
     window: &Window,
 ) -> Pixels {
     let mut widths = Vec::new();
     for row in rows {
         for (column, text) in row.enumerate() {
             if column >= widths.len() {
-                widths.push(px(0.));
+                widths.push(px(minimum));
             }
             let run = window.text_style().to_run(text.len());
             let wide = window
@@ -148,4 +164,23 @@ pub fn with_preview(
                 .child(expand.named("expand-table")),
         )
         .child(words)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::table_blocks;
+
+    #[test]
+    fn a_wide_table_inside_a_quote_keeps_the_prefix_on_every_row() {
+        let quote = format!(
+            "> |{}\n> |{}\n> |{}",
+            " Stage |".repeat(20),
+            " --- |".repeat(20),
+            " Ready |".repeat(20),
+        );
+        let text = format!("Intro\n\n{quote}\n\nEnd");
+        let blocks = table_blocks(&text, |_| {});
+        assert_eq!(blocks.len(), 1);
+        assert_eq!(&*blocks[0], quote);
+    }
 }

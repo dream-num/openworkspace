@@ -1,5 +1,5 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import type { ReactNode } from "react";
 
 const least = 64;
@@ -11,9 +11,18 @@ function measure(handle: HTMLElement) {
 
 // Freeze the measured grid on first drag so only the chosen column moves.
 // Markdown has no column widths. These measurements live with the draft.
-export function DraftTable({ headers, children }: { headers: ReactNode[]; children: ReactNode }) {
+export function DraftTable({
+  headers,
+  chosen,
+  setChosen,
+  children,
+}: {
+  headers: ReactNode[];
+  chosen?: number[];
+  setChosen(widths: number[] | undefined): void;
+  children: ReactNode;
+}) {
   const t = useT();
-  const [chosen, setChosen] = useState<number[]>();
   const widths = chosen?.length === headers.length ? chosen : undefined;
   const drag = useRef<{ pointer: number; start: number; grid: number[]; direction: number } | undefined>(undefined);
   function resize(grid: number[], column: number, delta: number) {
