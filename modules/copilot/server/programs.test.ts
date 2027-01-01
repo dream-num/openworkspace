@@ -309,6 +309,29 @@ test("AGP-031: carry corrections and the chosen reserve past intervening questio
   assert.equal(reviewAnswer({ ...work, prompt: "请写一条问候。" }, wrong, zh), undefined);
 });
 
+test("AGP-031: recognize a reserve inside a compact total without a prefix", async () => {
+  const zh = await copilotMessages({ localization: { ...productLocalization, uiLocale: "zh-CN" } });
+  const task = { history: [], prompt: "共31箱，每车最多7箱，另留1辆备用。" };
+  const review = (answer: string) => reviewAnswer(task, answer, zh);
+  const question = review("31箱 · 5辆含1备用 · 末车3箱")!;
+  assert.match(question, /至少需要 6/);
+  assert.ok(questionWithControl(question)?.control);
+  assert.equal(review("5 辆车（含 1 辆备用车）"), question);
+  assert.equal(review("6辆含1备用"), undefined);
+  assert.equal(review("5辆装货，另有1辆备用。"), undefined);
+  assert.equal(review("共5辆装货，另有1辆备用。"), undefined);
+  assert.equal(review("需要2辆叉车，配送车6辆，其中1辆备用。"), undefined);
+  assert.equal(review("5台含1备用"), undefined);
+  assert.equal(review("5辆含1备用，调整为6辆含1备用"), undefined);
+  assert.equal(review("原计划5辆（含1辆备用），现改为6辆车。"), undefined);
+  assert.equal(review("旧方案：5辆（含1辆备用），现在需要6辆。"), undefined);
+  assert.equal(review("5辆含1备用轮胎"), undefined);
+  const parts = { history: [], prompt: "共31箱，每车最多7箱，另留1个备用轮胎。" };
+  assert.equal(reviewAnswer(parts, "派5辆车。轮胎2个（含1个备用）。", zh), undefined);
+  const machines = { history: [], prompt: "22件，每台机器最多装6件，另留一台备用。" };
+  assert.match(reviewAnswer(machines, "4台（包括一台备用）", zh)!, /至少需要 5/);
+});
+
 test("AGP-031: a failed read offers a bounded retry and respects a partial-answer choice", async () => {
   const t = await copilotMessages({ localization: productLocalization });
   const work = { prompt: "What does the report say?", history: [] };

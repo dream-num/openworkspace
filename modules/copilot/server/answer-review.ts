@@ -163,33 +163,20 @@ function capacityMismatch(sources: string[], answer: string) {
     : units.group
       ? "(?:\\u8f86|\\u53f0|\\u4e2a|\\u53ea)?" + group
       : group + "s?\\b";
-  const groups = new RegExp("(?<![\\d.,])(\\d{1,7})\\s*" + label, "giu");
-  const claims = [...answer.matchAll(groups)];
-  const totals = claims.filter((claim) =>
-    /(?:\u603b\u8ba1|\u5408\u8ba1|\u5171\u9700|\u4e00\u5171|\u5171|\u603b\u5171|\u81f3\u5c11|\u9700\u8981|\u5206(?:\u4e3a|\u6210)?|\u603b\u6570|total|need|requires?)\s*[:\uff1a]?\s*$/iu.test(
-      answer.slice(Math.max(0, claim.index - 24), claim.index),
-    ),
-  );
-  const count = totals[0];
-  if (!count || totals.some((claim) => claim[1] !== count[1])) return;
-  if (/\b(?:first|another|more|additional|remaining)\b|\u5148\u7528|\u9996\u6279|\u518d\u52a0/iu.test(answer)) return;
-  // A sufficient total can still claim more full groups than the available stock can fill.
-  const full = units.group
-    ? new RegExp("(?:^|[\\u3002\\uff0c,\\n])\\s*\\u6ee1\\u8f7d\\s*(\\d{1,7})\\s*" + label, "iu")
-    : new RegExp("(?:^|[.,\\n])\\s*(\\d{1,7})\\s+full\\s+" + label, "iu");
-  const loaded = Number(full.exec(answer)?.[1]);
-  if (loaded <= Number(count[1]) && loaded * limit > amount) return { loaded, amount, limit };
+  const reserveEnd = "\\u5907\\u7528(?:" + group + ")?(?!\\p{Script=Han})";
   const spare = units.group
     ? new RegExp(
         "(?<![\\d.,])(\\d{1,4}|\\u4e00)\\s*(?:" +
           label +
           "|[\\u8f86\\u53f0\\u4e2a\\u53ea]?\\u7a7a" +
           group +
-          "|[\\u8f86\\u53f0\\u4e2a\\u53ea])\\u5907\\u7528",
+          "|[\\u8f86\\u53f0\\u4e2a\\u53ea])" +
+          reserveEnd,
         "iu",
       )
     : new RegExp("(?<![\\d.,])(\\d{1,4}|one)\\s+(?:empty\\s+)?spare\\s+" + label, "iu");
   let reserve = 0;
+  let classifier: string | undefined = units.classifier;
   for (const source of sources) {
     if (
       /(?:\u53d6\u6d88|\u4e0d\u7559|\u4e0d\u8981|\u65e0\u9700|\u4e0d\u9700).{0,5}\u5907\u7528|\b(?:no|without|cancel the) spare/iu.test(
@@ -200,12 +187,47 @@ function capacityMismatch(sources: string[], answer: string) {
     const match = spare.exec(source);
     if (match) {
       if (spare.test(source.slice(match.index + match[0].length))) return;
+      classifier ??= match[0].match(/[\u8f86\u53f0\u4e2a\u53ea]/u)?.[0];
       reserve = /^(?:\u4e00|one)$/iu.test(match[1]) ? 1 : Number(match[1]);
       break;
     }
     // Starting a complete calculation does not carry over a previous reserve.
     if (source.match(per) && source.replace(per, " ").match(quantity) && !continues(source)) break;
   }
+  const number = "(?<![\\d.,])(\\d{1,7})\\s*";
+  const groups = new RegExp(number + label, "giu");
+  const claims = [...answer.matchAll(groups)];
+  const totals = claims.filter((claim) =>
+    /(?:\u603b\u8ba1|\u5408\u8ba1|\u5171\u9700|\u4e00\u5171|\u5171|\u603b\u5171|\u81f3\u5c11|\u9700\u8981|\u5206(?:\u4e3a|\u6210)?|\u603b\u6570|total|need|requires?)\s*[:\uff1a]?\s*$/iu.test(
+      answer.slice(Math.max(0, claim.index - 24), claim.index),
+    ),
+  );
+  // A phrase like "five including one spare" states a total without a prefix.
+  // Infer a missing classifier only for one unambiguous count. An earlier
+  // proposal and its replacement can use different styles in the same answer.
+  if (!totals.length && units.group && reserve) {
+    const counted = classifier ? "(?:" + label + "|" + classifier + ")" : label;
+    const inclusive = new RegExp(
+      number +
+        counted +
+        "\\s*(?:[(\\uff08]\\s*)?(?:\\u542b|\\u5305\\u62ec)\\s*(?:(?:\\d{1,4}|\\u4e00)\\s*)?(?:" +
+        counted +
+        "\\s*)?" +
+        reserveEnd,
+      "u",
+    );
+    const compact = inclusive.exec(answer);
+    if (compact && !new RegExp(number + counted, "u").test(answer.replace(inclusive, " "))) totals.push(compact);
+  }
+  const count = totals[0];
+  if (!count || totals.some((claim) => claim[1] !== count[1])) return;
+  if (/\b(?:first|another|more|additional|remaining)\b|\u5148\u7528|\u9996\u6279|\u518d\u52a0/iu.test(answer)) return;
+  // A sufficient total can still claim more full groups than the available stock can fill.
+  const full = units.group
+    ? new RegExp("(?:^|[\\u3002\\uff0c,\\n])\\s*\\u6ee1\\u8f7d\\s*(\\d{1,7})\\s*" + label, "iu")
+    : new RegExp("(?:^|[.,\\n])\\s*(\\d{1,7})\\s+full\\s+" + label, "iu");
+  const loaded = Number(full.exec(answer)?.[1]);
+  if (loaded <= Number(count[1]) && loaded * limit > amount) return { loaded, amount, limit };
   // A count of loaded units may exclude a separate reserve.
   if (
     reserve &&
