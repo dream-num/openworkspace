@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, sessionUserId, visit, workIn } from "./support/accounts";
 import { trackPosition } from "./support/track-position";
@@ -533,6 +534,13 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     await expect(history.getByText("First in-call message", { exact: true })).toBeVisible();
     await expect(history.getByText("Second in-call message", { exact: true })).toBeVisible();
     await expect(history.getByRole("textbox")).toHaveCount(0);
+    const download = host.waitForEvent("download");
+    await history.getByRole("button", { name: "Export chat (.txt)" }).click();
+    const chat = await download;
+    expect(chat.suggestedFilename()).toBe("meeting-chat.txt");
+    const text = await readFile(await chat.path(), "utf8");
+    expect(text).toMatch(/First in-call message[\s\S]+Second in-call message/);
+    expect(text).not.toContain(first.id);
     await host.keyboard.press("Escape");
     await expect(history).toHaveCount(0);
     const next = await call<{ join: { call: { id: string } } }>(host, "meet.session.join", { code: meeting.code });

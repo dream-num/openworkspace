@@ -15,6 +15,7 @@ use crate::page::Go;
 use gpui::{Context, EventEmitter, KeyDownEvent, SharedString, Task, Window};
 use std::time::Duration;
 
+pub(crate) use files::save_text;
 pub use ows_api::recording::recording_get::Recording;
 pub use sources::Sources;
 

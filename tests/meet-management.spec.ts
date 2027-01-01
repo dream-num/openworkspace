@@ -348,7 +348,7 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
   const recorder = await startRecorderStandIn(recorderSecret);
   const stub = await startModelStub();
   const server = await freshServer(
-    CORE + ",files,drive,office,rtc,meet,recording,transcription,models,minutes",
+    CORE + ",files,drive,office,exchange,rtc,meet,recording,transcription,models,minutes",
     "embedded",
     {
       WORKSPACE_RECORDING_URL: recorder.url,
@@ -508,15 +508,26 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
       })
       .toBe("ready");
 
-    // Open the recording in Drive viewer and click "Save transcript to Drive" -> clickable Drive link appears!
     await page.goto("about:blank");
-    await page.goto(`${server.origin}/#/file/${recordingId}`);
+    const recordingUrl = server.origin + "/#/file/" + recordingId;
+    await page.goto(recordingUrl);
     await expect(page.getByText(spoken)).toBeVisible({ timeout: 15_000 });
-    await page.getByTestId("transcript-file-drive").click();
-    const driveLink = page.getByTestId("transcript-drive-link");
+    await page.getByRole("button", { name: "Edit in Docs" }).click();
+    await page.waitForURL((url) => url.href !== recordingUrl && url.hash.startsWith("#/file/"));
+    const documentUrl = page.url();
+    await expect(page.locator("canvas:visible").first()).toBeVisible({ timeout: 30_000 });
+    await page.goBack();
+    const driveLink = page.getByRole("link", { name: "Open transcript document" });
     await expect(driveLink).toBeVisible({ timeout: 10_000 });
-    const href = await driveLink.getAttribute("href");
-    expect(href).toMatch(/^#\/file\/.+/);
+    await page.getByRole("button", { name: "Share transcript document" }).click();
+    const sharing = page.getByRole("dialog", { name: /Share.*Transcript/i });
+    await expect(sharing).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sharing).toHaveCount(0);
+    await driveLink.click();
+    await expect(page).toHaveURL(documentUrl);
+    await page.goBack();
+    await expect(driveLink).toBeVisible();
     await info.attach("bp27-transcript-filed-drive", { body: await page.screenshot(), contentType: "image/png" });
 
     // Programmatic meeting media API returns recording quality + Drive-filed transcript!

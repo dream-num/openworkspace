@@ -1024,6 +1024,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.ok(readyTranscript.driveFile?.file);
     assert.match(readyTranscript.driveFile!.name, /Transcript/i);
+    const fileId = readyTranscript.driveFile.file;
+    const entries = await app.database.files.catalog("default", [fileId]);
+    assert.equal(entries.find((entry) => entry.id === fileId)?.kind, "smartdoc");
 
     // Explicit transcription.transcript.file over MCP is idempotent and returns the same Drive file!
     const refilled = await mcp("transcription.transcript.file", { transcript: transcriptId }, ada);

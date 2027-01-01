@@ -1,4 +1,11 @@
 export default {
+  "meet.chat.export": "Exporter le chat (.txt)",
+  "meet.document.edit": "Modifier dans Docs",
+  "meet.document.independent":
+    "Les modifications restent dans le document. Son partage ne donne pas accès à l’enregistrement.",
+  "meet.document.openTranscript": "Ouvrir la transcription",
+  "meet.document.shareMinutes": "Partager le compte rendu",
+  "meet.document.unavailable": "Document indisponible. Vérifiez votre accès à Drive.",
   "meet.recording.chatFiles": "Chat et fichiers",
   "meet.recording.review": "Récapitulatif de la réunion",
   "meet.minutes.overview": "Résumé",
@@ -490,7 +497,6 @@ export default {
   "meet.minutes.chooseOwner": "Choisir un responsable",
   "meet.minutes.clearOwner": "Retirer le responsable",
   "meet.minutes.useDate": "Utiliser la date suggérée",
-  "meet.minutes.createDoc": "Créer un document privé",
   "meet.minutes.openDoc": "Ouvrir le compte rendu",
   "meet.minutes.proposedOwner": "Personne citée en réunion :",
   "meet.minutes.speakerHint": "Responsable suggéré",
@@ -513,8 +519,6 @@ export default {
   "meet.minutes.evidenceRemoved": "Accès direct en lecture retiré pour {name}.",
   "meet.minutes.tasksProposed": "{count, plural, one {# action traitée.} other {# actions traitées.}}",
   "meet.transcript.playReplay": "Lire dans l’enregistrement de la réunion",
-  "meet.transcript.fileUnavailable":
-    "Document de transcription indisponible. Vérifiez votre accès à Drive et réessayez.",
   "meet.transcript.citationUnavailable": "Le passage cité est indisponible ou a changé.",
   "meet.transcript.passageMoved": "Ce passage a été déplacé.",
   "meet.transcript.passageChanged": "Ce passage a changé depuis.",
@@ -1067,12 +1071,7 @@ export default {
   "meet.recording.quality.standard": "Standard (720p)",
   "meet.recording.quality.high": "Haute (1080p)",
   "meet.recording.quality.screen_hd": "Écran partagé très détaillé (1080p)",
-  "meet.transcript.openInDrive": "Ouvrir dans Drive : {name}",
   "meet.transcript.shareDocument": "Partager le document de transcription",
-  "meet.transcript.saveAudience":
-    "L’enregistrement n’ajoute aucun lecteur. Utilisez « Partager le document de transcription » pour vérifier les accès et choisir les destinataires.",
-  "meet.transcript.saveToDrive": "Enregistrer la transcription dans Drive",
-  "meet.transcript.updateDrive": "Mettre à jour la transcription dans Drive",
   "meet.people.inviteExternal": "Inviter une personne externe",
   "meet.people.externalEmailPlaceholder": "guest@partner.example",
   "meet.people.inviteSend": "Inviter",

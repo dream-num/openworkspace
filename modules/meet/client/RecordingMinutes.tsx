@@ -15,6 +15,7 @@ import { minutesDocumentCommand, proposeMinutesTodos } from "@open-workspace/cor
 import type { MeetingSummary, RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { MeetingDocument } from "./MeetingDocument";
 import { useRecordingResult } from "./recording-result";
 import {
   hasMeetingNotes,
@@ -278,22 +279,14 @@ export function RecordingMinutes({
       }
     }
   }
-  async function createDocument() {
-    const minutes = read.result;
-    if (!minutes?.you?.createDocument || pending) return;
-    setOperation("create");
-    setProblem(undefined);
-    try {
-      await callCapability(minutesDocumentCommand.id, { summary: minutes.id, expectedRevision: minutes.revision });
-      void recordImplicitFeedbackSignal(minutes.id, "inserted", "meeting_minutes");
-    } catch (error) {
-      if (mounted.current) setProblem(errorText(error));
-    } finally {
-      if (mounted.current) {
-        setOperation(undefined);
-        read.refresh();
-      }
-    }
+  async function createDocument(source: MeetingSummary) {
+    const { file } = await callCapability<{ file: string }>(minutesDocumentCommand.id, {
+      summary: source.id,
+      expectedRevision: source.revision,
+    });
+    void recordImplicitFeedbackSignal(source.id, "inserted", "meeting_minutes");
+    if (mounted.current) read.refresh();
+    return file;
   }
   async function exportText() {
     if (!id || pending) return;
@@ -570,6 +563,24 @@ export function RecordingMinutes({
           </p>
           {minutes.state === "ready" && (
             <>
+              <MeetingDocument
+                key={minutes.id + ":" + minutes.revision}
+                kind="minutes"
+                file={nativeEditor ? minutes.documentRef?.id : undefined}
+                create={nativeEditor && minutes.you?.createDocument ? () => createDocument(minutes) : undefined}
+                disabled={pending || !!draft}
+              >
+                {minutes.you?.export && (
+                  <Button
+                    variant="outlined"
+                    icon={Download}
+                    {...pendingButton(operation === "export", pending)}
+                    onClick={() => void exportText()}
+                  >
+                    {t("meet.minutes.download")}
+                  </Button>
+                )}
+              </MeetingDocument>
               {points.length > 6 &&
                 (narrative
                   ? actions.length > 0
@@ -675,26 +686,6 @@ export function RecordingMinutes({
               )}
             </details>
           )}
-          <div className="mr-transcript-actions">
-            {nativeEditor && minutes.documentRef && (
-              <a href={`#/file/${encodeURIComponent(minutes.documentRef.id)}`}>{t("meet.minutes.openDoc")}</a>
-            )}
-            {nativeEditor && minutes.you?.createDocument && (
-              <Button {...pendingButton(operation === "create", pending)} onClick={() => void createDocument()}>
-                {t("meet.minutes.createDoc")}
-              </Button>
-            )}
-            {minutes.you?.export && (
-              <Button
-                variant="outlined"
-                icon={Download}
-                {...pendingButton(operation === "export", pending)}
-                onClick={() => void exportText()}
-              >
-                {t("meet.minutes.download")}
-              </Button>
-            )}
-          </div>
           {minutes.you?.shareEvidence && <EvidenceAccess key={minutes.id} minutes={minutes} />}
           {minutes.state === "ready" && (
             <>

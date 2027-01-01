@@ -2,7 +2,12 @@
 
 mod screen;
 
-use super::{Recording, being_made, files::save_text, has_notes, later, source::How};
+use super::{
+    Recording, being_made,
+    files::{document, save_text},
+    has_notes, later,
+    source::How,
+};
 use crate::page::names::Names;
 use gpui::{AppContext, Context, Entity, ListAlignment, ListState, Subscription, Window, px};
 use gpui_component::input::{InputEvent, InputState};
@@ -15,10 +20,7 @@ use ows_api::{
     },
     workspace::{TaskGet, TaskGetInput, task_get::Task},
 };
-use ows_ui::{
-    Calls, Loaded, Words, Workspace,
-    parts::{toast, toast_problem},
-};
+use ows_ui::{Calls, Loaded, Words, Workspace, parts::toast_problem, share::Shared};
 use std::collections::HashSet;
 
 /// How often notes that are on their way are looked for, and how long between.
@@ -403,7 +405,10 @@ impl Speech {
         });
     }
 
-    fn file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn file(&mut self, share: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy {
+            return;
+        }
         let Some(transcript) = self.transcript.ready() else {
             return;
         };
@@ -413,13 +418,23 @@ impl Speech {
             share_with_invitees: Some(false),
             preserve_existing: Some(true),
         };
-        cx.call_in::<TranscriptFile>(window, input, |this, answer, window, cx| match answer {
-            Ok(answer) => {
-                let name = [("name", answer.name.into())];
-                toast(cx.text_with("meet.detail.saved", &name), window, cx);
-                this.read(cx);
+        self.busy = true;
+        cx.notify();
+        cx.call_in::<TranscriptFile>(window, input, move |this, answer, window, cx| {
+            this.busy = false;
+            match answer {
+                Ok(answer) => {
+                    document(
+                        Shared::new(answer.file, "smartdoc", answer.name),
+                        share,
+                        window,
+                        cx,
+                    );
+                    this.read(cx);
+                }
+                Err(error) => toast_problem(&error, window, cx),
             }
-            Err(error) => toast_problem(&error, window, cx),
+            cx.notify();
         });
     }
 }

@@ -3,7 +3,7 @@
 
 use super::{
     Recording,
-    files::save_text,
+    files::{document, save_text},
     has_notes, later,
     points::{Draft, headline},
     transcript::Speech,
@@ -35,6 +35,7 @@ use ows_ui::{
         small_button, symbol, toast, toast_problem, waiting_rows,
     },
     pick::People,
+    share::Shared,
 };
 use std::collections::HashSet;
 
@@ -206,7 +207,10 @@ impl Minutes {
         });
     }
 
-    fn create_document(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn create_document(&mut self, share: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy {
+            return;
+        }
         let Some(summary) = self.summary.ready() else {
             return;
         };
@@ -215,10 +219,17 @@ impl Minutes {
             expected_revision: summary.revision,
         };
         self.busy = true;
-        cx.call_in::<MinutesCreate>(window, input, |this, answer, window, cx| {
+        cx.call_in::<MinutesCreate>(window, input, move |this, answer, window, cx| {
             this.busy = false;
             match answer {
-                Ok(_) => toast(cx.text("meet.detail.documentMade"), window, cx),
+                Ok(answer) => {
+                    let file = Shared::new(
+                        answer.file,
+                        "smartdoc",
+                        cx.text("meet.minutes.title").to_string(),
+                    );
+                    document(file, share, window, cx);
+                }
                 Err(error) => toast_problem(&error, window, cx),
             }
             this.read(cx);
@@ -449,7 +460,7 @@ impl Minutes {
     fn draw_actions(&self, summary: &Summary, cx: &mut Context<Self>) -> Div {
         let you = summary.you.clone().unwrap_or_default();
         let writes = Workspace::of(cx).has("exchange");
-        let document = summary
+        let existing = summary
             .document_ref
             .as_ref()
             .filter(|_| writes)
@@ -464,10 +475,33 @@ impl Minutes {
         let creates = (writes && you.create_document == Some(true)).then(|| {
             small_button("create-doc")
                 .icon(glyph("note_add").size(px(16.)))
-                .worded(cx.text("meet.minutes.createDoc"))
+                .worded(cx.text("meet.document.edit"))
                 .loading(self.busy)
-                .on_click(cx.listener(|this, _, window, cx| this.create_document(window, cx)))
+                .on_click(
+                    cx.listener(|this, _, window, cx| this.create_document(false, window, cx)),
+                )
                 .named("create-doc")
+        });
+        let sharing = (existing.is_some() || creates.is_some()).then(|| {
+            let file = summary.document_ref.as_ref().map(|file| {
+                Shared::new(
+                    &file.id,
+                    "smartdoc",
+                    cx.text("meet.minutes.title").to_string(),
+                )
+            });
+            small_button("share-minutes-doc")
+                .icon(glyph("group").size(px(16.)))
+                .worded(cx.text("meet.document.shareMinutes"))
+                .loading(self.busy)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    if let Some(file) = file.clone() {
+                        document(file, true, window, cx);
+                    } else {
+                        this.create_document(true, window, cx);
+                    }
+                }))
+                .named("share-minutes-doc")
         });
         let ready: Vec<_> = summary
             .structured_result
@@ -489,12 +523,21 @@ impl Minutes {
                     }))
                     .named("propose")
             });
-        row()
-            .flex_wrap()
-            .gap(px(8.))
-            .children(document)
-            .children(creates)
-            .children(proposes)
+        let hint = sharing
+            .is_some()
+            .then(|| quiet(cx.text("meet.document.independent"), cx));
+        column()
+            .gap(px(4.))
+            .child(
+                row()
+                    .flex_wrap()
+                    .gap(px(8.))
+                    .children(existing)
+                    .children(creates)
+                    .children(sharing)
+                    .children(proposes),
+            )
+            .children(hint)
     }
 
     fn draw_judging(&self, cx: &mut Context<Self>) -> Option<Div> {
@@ -605,13 +648,13 @@ impl Minutes {
         });
         column()
             .gap(px(12.))
+            .child(self.draw_actions(summary, cx))
             .children(overview)
             .children(none)
             .children(items)
             .children(left)
             .children(parked)
             .children(asked)
-            .child(self.draw_actions(summary, cx))
             .children(self.draw_judging(cx))
     }
 

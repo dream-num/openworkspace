@@ -1,5 +1,12 @@
 // Meet's messages in English, their source (ICU MessageFormat).
 export default {
+  "meet.chat.export": "Export chat (.txt)",
+  "meet.document.edit": "Edit in Docs",
+  "meet.document.independent":
+    "This Drive document is an independent copy. Sharing it doesn’t grant access to the recording.",
+  "meet.document.openTranscript": "Open transcript document",
+  "meet.document.shareMinutes": "Share minutes document",
+  "meet.document.unavailable": "This document is unavailable. Check your Drive access.",
   "meet.phone.target": "Destination extension",
   "meet.phone.inactiveExtension": "{number} · Inactive",
   "meet.phone.inactiveReason": "An administrator needs to enable sign-in for this member before you can call.",
@@ -463,7 +470,6 @@ export default {
   "meet.minutes.chooseOwner": "Choose an owner",
   "meet.minutes.clearOwner": "Clear owner",
   "meet.minutes.useDate": "Use suggested date",
-  "meet.minutes.createDoc": "Create private Doc",
   "meet.minutes.openDoc": "Open minutes document",
   "meet.minutes.proposedOwner": "Named in the meeting:",
   "meet.minutes.speakerHint": "Suggested owner",
@@ -486,7 +492,6 @@ export default {
   "meet.minutes.evidenceRemoved": "Direct viewer access removed for {name}.",
   "meet.minutes.tasksProposed": "{count, plural, one {# action processed.} other {# actions processed.}}",
   "meet.transcript.playReplay": "Play in meeting replay",
-  "meet.transcript.fileUnavailable": "The transcript document is unavailable. Check your Drive access and try again.",
   "meet.transcript.citationUnavailable": "This cited transcript passage is unavailable or has changed.",
   "meet.transcript.passageMoved": "This passage moved.",
   "meet.transcript.passageChanged": "This passage has changed since.",
@@ -1035,12 +1040,7 @@ export default {
   "meet.recording.quality.standard": "Standard (720p)",
   "meet.recording.quality.high": "High (1080p)",
   "meet.recording.quality.screen_hd": "High-detail shared screen (1080p)",
-  "meet.transcript.openInDrive": "Open in Drive: {name}",
   "meet.transcript.shareDocument": "Share transcript document",
-  "meet.transcript.saveAudience":
-    "Saving does not add viewers. Use Share transcript document to review access and choose recipients.",
-  "meet.transcript.saveToDrive": "Save transcript to Drive",
-  "meet.transcript.updateDrive": "Update transcript in Drive",
   "meet.people.inviteExternal": "Invite external guest",
   "meet.people.externalEmailPlaceholder": "guest@partner.example",
   "meet.people.inviteSend": "Invite",

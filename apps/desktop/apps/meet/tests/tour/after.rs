@@ -129,9 +129,8 @@ fn reading(style: Style) {
     assert_eq!(written(&mut tour, &file)[..4], *b"OggS");
     let file = place("subtitles.vtt");
     tour.answer([file.clone()]);
-    tour.click("transcript-more");
     tour.wait("subtitles");
-    tour.shot("transcript-menu");
+    tour.shot("transcript-actions");
     tour.click("subtitles");
     assert!(written(&mut tour, &file).starts_with(b"WEBVTT"));
     // The app with the files is not here, so that the address shows itself.
@@ -235,6 +234,8 @@ fn minutes(style: Style) {
     end(&mut tour);
     tour.shot("minutes-end");
     for name in ["propose", "create-doc"] {
+        tour.scroll("minutes", -4000.);
+        moment(&mut tour);
         if tour.sees(name) {
             tour.click(name);
             tour.shot(name);
@@ -242,7 +243,9 @@ fn minutes(style: Style) {
             end(&mut tour);
         }
     }
-    tour.wait("open-doc");
+    reach(&mut tour, "minutes", "open-doc");
+    tour.wait("share-minutes-doc");
+    end(&mut tour);
     tour.click("good");
     tour.shot("judged");
     tour.pass(Duration::from_secs(6));

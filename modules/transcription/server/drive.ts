@@ -16,7 +16,7 @@ import { speakerLabels } from "./subtitles.ts";
  * - Saved in the owner's My Drive › "Meet Recordings" folder (same deterministic folder as Meet Recordings).
  * - Contains timestamped speaker lines in a valid Univer Doc snapshot and searchable preview.
  * - Optionally shares viewer access with invited active organization members (never guests automatically).
- * - Idempotent: repeating returns the existing Drive file (updating its snapshot if the transcript was revised).
+ * - The reader preserves edits. Explicit refiling can replace the snapshot with the corrected transcript.
  */
 
 const RECORDINGS_FOLDER = "Meet Recordings";
@@ -188,7 +188,8 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
         fileId = stableId("transcription.drive", context.workspace, transcript.id, String(now()));
       await documents.create(
         caller,
-        { id: fileId, kind: "doc", name: baseTitle, parentId: folder },
+        // The transcript snapshot is pageless, like the editable minutes.
+        { id: fileId, kind: "smartdoc", name: baseTitle, parentId: folder },
         { snapshot: docSnapshot(fileId, baseTitle, text), preview },
       );
       existingEntry = await documents.entry(context.workspace, fileId);

@@ -1,12 +1,10 @@
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { serverStatus } from "@open-workspace/client-core/server";
-import { download, errorText, ShareDialog } from "@open-workspace/client-core/shell";
-import { fileAsNow } from "@open-workspace/client-core/storage";
+import { download, errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Download, FileText, Users } from "@open-workspace/client-core/ui/icons";
+import { Download } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
@@ -16,6 +14,7 @@ import type { TaskView } from "@open-workspace/core/task";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { SessionMessages } from "./Attendance";
+import { MeetingDocument } from "./MeetingDocument";
 import { useRecordingResult } from "./recording-result";
 import { hasMeetingNotes } from "./recording-timeline";
 import type { ReplayClocks, ReplayMedia } from "./recording-timeline";
@@ -118,6 +117,7 @@ export function RecordingTranscript({
           (part) => part.object || (owner && recording.state === "partial" && part.state === "valid"),
         )),
   );
+  const [nativeEditor, setNativeEditor] = useState(false);
   const [installed, setInstalled] = useState(false),
     [loaded, setLoaded] = useState(false);
   const [id, setId] = useState<string>();
@@ -156,6 +156,7 @@ export function RecordingTranscript({
       .then(async (status) => {
         if (!live || !status?.modules || !("transcription" in status.modules)) return;
         setInstalled(true);
+        setNativeEditor("exchange" in status.modules);
         await find(0);
       })
       .catch(() => {
@@ -180,39 +181,15 @@ export function RecordingTranscript({
       if (mounted.current) setOperation(undefined);
     }
   }
-  const [driveLink, setDriveLink] = useState<{ file: string; name: string }>();
-  const [sharingFile, setSharingFile] = useState<WorkspaceFile>();
-  const filedId = driveLink?.file ?? result?.driveFile?.file;
-  async function shareDocument() {
-    if (!filedId) return;
-    try {
-      const file = await fileAsNow(filedId);
-      if (!mounted.current) return;
-      if (file) setSharingFile(file);
-      else setProblem(t("meet.transcript.fileUnavailable"));
-    } catch (error) {
-      if (mounted.current) setProblem(errorText(error));
-    }
-  }
-  async function fileInDrive() {
-    if (!result?.you?.export) return;
-    setOperation("file");
-    setProblem(undefined);
-    try {
-      const filed = await callCapability<{ file: string; name: string }>("transcription.transcript.file", {
-        transcript: result.id,
-        expectedRevision: result.revision,
-        shareWithInvitees: false,
-      });
-      if (mounted.current) {
-        setDriveLink({ file: filed.file, name: filed.name });
-        refresh();
-      }
-    } catch (error) {
-      if (mounted.current) setProblem(errorText(error));
-    } finally {
-      if (mounted.current) setOperation(undefined);
-    }
+  async function createDocument(transcript: Transcript) {
+    const { file } = await callCapability<{ file: string }>("transcription.transcript.file", {
+      transcript: transcript.id,
+      expectedRevision: transcript.revision,
+      preserveExisting: true,
+      shareWithInvitees: false,
+    });
+    if (mounted.current) refresh();
+    return file;
   }
   async function exportSubtitles() {
     if (!result?.you?.export) return;
@@ -307,6 +284,26 @@ export function RecordingTranscript({
                 )}
               </output>
             </p>
+            {result.state === "ready" && (
+              <MeetingDocument
+                key={result.id + ":" + result.revision}
+                kind="transcript"
+                file={nativeEditor ? result.driveFile?.file : undefined}
+                create={nativeEditor && result.you?.export ? () => createDocument(result) : undefined}
+                disabled={pending}
+              >
+                {result.you?.export && (
+                  <Button
+                    variant="outlined"
+                    icon={Download}
+                    {...pendingButton(operation === "export", pending)}
+                    onClick={() => void exportSubtitles()}
+                  >
+                    {t("meet.transcript.download")}
+                  </Button>
+                )}
+              </MeetingDocument>
+            )}
             {result.state === "ready" &&
               result.originalRevision !== undefined &&
               result.latestRevision !== undefined && (
@@ -356,55 +353,6 @@ export function RecordingTranscript({
                 visible={!!compact || selected === "transcript"}
                 onCurrent={onCurrent}
                 context={context}
-              />
-            )}
-            {result.state === "ready" && (result.driveFile || driveLink) && (
-              <p className="mr-transcript-drive">
-                <a
-                  data-testid="transcript-drive-link"
-                  href={`#/file/${(driveLink ?? result.driveFile)!.file}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("meet.transcript.openInDrive", { name: (driveLink ?? result.driveFile)!.name })}
-                </a>
-              </p>
-            )}
-            {result.state === "ready" && result.you?.export && (
-              <div className="mr-transcript-actions">
-                <Button
-                  data-testid="transcript-file-drive"
-                  variant="tonal"
-                  icon={FileText}
-                  {...pendingButton(operation === "file", pending)}
-                  onClick={() => void fileInDrive()}
-                >
-                  {t(result.driveFile || driveLink ? "meet.transcript.updateDrive" : "meet.transcript.saveToDrive")}
-                </Button>
-                {filedId && (
-                  <Button variant="outlined" icon={Users} onClick={() => void shareDocument()}>
-                    {t("meet.transcript.shareDocument")}
-                  </Button>
-                )}
-                <Button
-                  variant="outlined"
-                  icon={Download}
-                  {...pendingButton(operation === "export", pending)}
-                  onClick={() => void exportSubtitles()}
-                >
-                  {t("meet.transcript.download")}
-                </Button>
-              </div>
-            )}
-            {result.state === "ready" && result.you?.export && (
-              <p className="mr-note">{t("meet.transcript.saveAudience")}</p>
-            )}
-            {sharingFile && (
-              <ShareDialog
-                initialRole="viewer"
-                file={sharingFile}
-                files={[sharingFile]}
-                onClose={() => setSharingFile(undefined)}
               />
             )}
             {result.state === "ready" && !result.segments.length && <p>{t("meet.transcript.silence")}</p>}

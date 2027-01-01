@@ -32,6 +32,8 @@ For recordings started outside the notes flow, the organizer can request private
 
 Meet details and the Drive recording reader can follow the current transcript while a person plays or seeks. Select a passage to stay on its video, or choose **Listen to original microphone**. [Playback and transcript](client/RecordingPlayback.tsx)
 
+In **Meeting minutes** or **Transcript**, **Edit in Docs** opens a separate Drive document. Each tab shares its own document. Edits to that copy stay in Docs, and sharing it leaves replay access unchanged. **Chat and files** offers a text download of the available messages with timestamps, names and attachment counts. Open shared files in place under their existing permissions.
+
 During a discussion, **Present a file** lets participants search by name and filter by file type together. The [presentation picker](../../docs/ui/meet.md#presenting-a-workspace-file-ma4) shows Drive covers when available. Participants select a file and review the options before **Start presenting** shares it with the call (AGH-130, AGH-131).
 
 ## Inviting visitors
