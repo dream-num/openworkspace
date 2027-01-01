@@ -8,7 +8,7 @@ test("a member's open page offers the assistant at its next page once an adminis
   browser,
 }) => {
   test.setTimeout(150_000);
-  const server = await freshServer(WITH_AI, "embedded");
+  const server = await freshServer(WITH_AI + ",notifications", "embedded");
   const model = await startModelStub();
   const member = await browser.newPage();
   const call = async (id: string, input: object = {}) => {

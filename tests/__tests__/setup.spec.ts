@@ -936,11 +936,11 @@ test("SET-023: a Drive-only server finishes setup without querying Office sample
     await page.goto(server.link, { waitUntil: "domcontentloaded" });
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
-    const listed = page.waitForResponse(
-      (response) => response.url().endsWith("/workspace.module.list") && response.ok(),
-    );
+    // The session already rules out Office, so the samples panel need not request a module list.
+    const session = await page.request.get(server.origin + "/workspace-api/session");
+    expect((await session.json()).servicesNotLoaded).toContain("office");
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
-    await listed;
+    await expect(page.getByRole("button", { name: "Open the workspace" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Samples in My Drive" })).toHaveCount(0);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     await expect(page).toHaveURL(`${server.origin}/#/`);
