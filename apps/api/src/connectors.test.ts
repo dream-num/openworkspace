@@ -493,6 +493,27 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const added = await w.addSales();
     await w.signIn(ada, added.id, "ada", assistant.headers);
 
+    const incomplete = await w.flow(ada, "incomplete-follow-up", [
+      { lookup: read(added.id, "get_opportunity", { id: 42 }) },
+      { task: write(added.id, "create_task", { opportunity: "op-1" }) },
+    ]);
+    const invalid = await done<{ findings: { severity: string; code: string; pointer: string }[] }>(
+      "automation_flow_verify",
+      { id: incomplete.id, revision: incomplete.draftRevision },
+      assistant.headers,
+    );
+    assert.deepEqual(
+      invalid.findings
+        .filter((finding) => finding.severity === "error")
+        .map(({ code, pointer }) => [code, pointer])
+        .toSorted(),
+      [
+        ["input_invalid", "/do/0/lookup/with/arguments/id"],
+        ["input_missing", "/do/1/task/with/arguments/title"],
+      ],
+    );
+    assert.equal((await toolCalls()).length, 0);
+
     // Her flow reads and writes through her connection: the write is a step that writes, said before it is turned on.
     const made = await w.flow(ada, "follow-up", [
       { list: { ...read(added.id, "list_opportunities"), export: exported("list") } },

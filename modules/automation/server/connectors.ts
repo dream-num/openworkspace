@@ -71,6 +71,7 @@ import { recordCrossSystemSpan, resolveOutboundTrace } from "@open-workspace/ser
 import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import { agentCardRules, fetchAgentCard } from "./agent-card.ts";
 import type { Connections } from "./connections.ts";
+import { connectorArgumentFindings } from "./connector-arguments.ts";
 import { workspaceReturn } from "./connector-return.ts";
 import { dataKinds, notAllowed } from "./kinds.ts";
 import { createMcpClient, fingerprint, oauthSdk, SignInNeeded } from "./mcp-client.ts";
@@ -1576,6 +1577,8 @@ export function startConnectors(options: ConnectorsOptions) {
         );
       }
       const args = input.arguments ?? {};
+      const [invalid] = connectorArgumentFindings(operation.input, args, "run");
+      if (invalid) throw new WorkspaceError("invalid_input", invalid.message, { hint: invalid.fix });
       sentArguments = await enforceOutboundDlp({
         workspace: context.workspace,
         connectionName: connector.name,
@@ -1891,6 +1894,8 @@ export function startConnectors(options: ConnectorsOptions) {
             ? `${operation.name} only reads: use Read through a connection.`
             : `${operation.name} writes: use Write through a connection.`,
         );
+      if (connector.kind === "mcp")
+        findings.push(...connectorArgumentFindings(operation.input, input.arguments ?? {}, "draft"));
     } catch (error) {
       if (!isWorkspaceError(error)) throw error;
       findings.push({
