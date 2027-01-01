@@ -49,6 +49,11 @@ export function MarkdownEditor({ root, text }: { root: MarkdownNode; text: strin
       case "root":
         return (
           <div className="ch-markdown">
+            {text.startsWith("\n") && (
+              <div data-at={0} data-end={0}>
+                <br />
+              </div>
+            )}
             {children}
             {text.endsWith("\n") && (
               <div data-at={end} data-end={end}>

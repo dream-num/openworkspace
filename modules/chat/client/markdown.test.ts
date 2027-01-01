@@ -4,9 +4,25 @@ import { inCodeFence } from "@open-workspace/chat-contracts/text";
 import { formatMarkdown } from "./formatting.ts";
 import cases from "./markdown-cases.json" with { type: "json" };
 import cellCases from "./markdown-cell-cases.json" with { type: "json" };
-import { cellAt, cellInput, sheetTable, tableData, tableText, visualDraft } from "./markdown-edit.ts";
+import { blockExit, cellAt, cellInput, sheetTable, tableData, tableText, visualDraft } from "./markdown-edit.ts";
 import { continuesMarkdown, markdownSource } from "./markdown.ts";
 import { changeRich, readRich, writeRich } from "./rich-draft.ts";
+
+test("CHAT-010: vertical arrows leave only the outer lines and reuse nearby paragraphs", () => {
+  for (const block of ["|A|B|\n|---|---|\n|C|D|", "```ts\nA\nD\n```"]) {
+    for (const pad of ["", "\n\n", "Hello\n\n"]) {
+      const text = pad + block + (pad ? "\n\n" + pad.trim() : "");
+      const { root } = visualDraft({ text, picked: [] });
+      const first = text.indexOf("A"),
+        last = text.indexOf("D");
+      assert.equal(blockExit(text, root, first, true), undefined);
+      assert.equal(blockExit(text, root, last, false), undefined);
+      const size = pad.trim().length;
+      assert.deepEqual(blockExit(text, root, first, false), { at: size, insert: pad ? "" : "\n\n" });
+      assert.deepEqual(blockExit(text, root, last, true), { at: text.length - size, insert: pad ? "" : "\n\n" });
+    }
+  }
+});
 
 test("CHAT-151: a paste in one cell preserves its neighbors and Markdown marks", () => {
   const text = "|A|B|\n|---|---|\n|QA|UI|";

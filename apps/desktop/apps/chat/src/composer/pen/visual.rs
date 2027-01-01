@@ -142,6 +142,9 @@ impl Visual {
             .map_or(text.as_str(), |(copy, _)| copy.as_str());
         let root = parse(display)?;
         let mut visual = Self::default();
+        if text.starts_with('\n') {
+            visual.pieces.push(Piece::default());
+        }
         for node in root.children()? {
             visual.block(display, node)?;
         }
@@ -240,7 +243,7 @@ impl Visual {
         let mut plain = Looks::default();
         let mut last = 0;
         for piece in &self.pieces {
-            if last != 0 {
+            if last != 0 || piece.span.start > 0 {
                 if let Some(cell) = &piece.cell
                     && cell.column > 0
                 {
@@ -448,6 +451,77 @@ impl Composer {
         self.field.update(cx, |field, cx| field.focus(window, cx));
     }
 
+    pub fn vertical(&mut self, down: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if !self.formats || !self.writes(window, cx) {
+            return false;
+        }
+        self.settle(window, cx);
+        let chosen = self.field.read(cx).selected_range();
+        if !chosen.is_empty() {
+            return false;
+        }
+        let text = &self.shown().text;
+        let line = if down {
+            &text[chosen.end..]
+        } else {
+            &text[..chosen.start]
+        };
+        if line.contains('\n') {
+            return false;
+        }
+        let breaks = if let Some(visual) = &self.pen.visual {
+            let piece = visual.active();
+            let step = if down { 1 } else { -1 };
+            if let Some(cell) = &piece.cell {
+                let row = cell.row.checked_add_signed(step);
+                let next = visual.pieces.iter().position(|other| {
+                    other.cell.as_ref().is_some_and(|c| {
+                        c.table == cell.table
+                            && Some(c.row) == row
+                            && c.column == cell.column.min(c.width - 1)
+                    })
+                });
+                if let Some(index) = next {
+                    self.focus_piece(index, window, cx);
+                    return true;
+                }
+            }
+            // A cell owns just its text. Skip the rest of the row at a table edge.
+            let span = piece.cell.as_ref().map_or(&piece.span, |cell| &cell.table);
+            let next = if down {
+                visual.pieces.iter().position(|p| p.span.start > span.end)
+            } else {
+                visual.pieces.iter().rposition(|p| p.span.end < span.start)
+            };
+            if let Some(index) = next {
+                self.focus_piece(index, window, cx);
+                return true;
+            }
+            if piece.cell.is_none() && !piece.code {
+                return false;
+            }
+            // Keep the paragraph outside the GFM table when the next character arrives.
+            "\n\n"
+        } else {
+            let edge = if down {
+                text.len().saturating_sub(1)
+            } else {
+                0
+            };
+            if text.is_empty() || !self.pen.looks.look_of(edge).block {
+                return false;
+            }
+            "\n"
+        };
+        self.change(window, cx, |looks, _| {
+            let at = if down { looks.text.len() } else { 0 };
+            looks.replace(at..at, breaks, Look::default());
+            let caret = if down { looks.text.len() } else { 0 };
+            (caret..caret, None)
+        });
+        true
+    }
+
     pub fn move_cell(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         self.settle(window, cx);
         let Some(visual) = &self.pen.visual else {
@@ -463,7 +537,7 @@ impl Composer {
             self.focus_piece(next, window, cx);
         } else if !back {
             let end = cell.table.end;
-            self.write_at(end..end, "\n", window, cx);
+            self.write_at(end..end, "\n\n", window, cx);
         } else {
             return false;
         }

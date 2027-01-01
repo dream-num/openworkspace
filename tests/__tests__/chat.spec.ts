@@ -3196,6 +3196,33 @@ test("CHAT-010: type Markdown with Enter and read the same blocks in both accoun
   const table = message(timeline(grace), "All ready now").getByRole("table");
   await expect(table.locator("td")).toHaveText(["QA", "All ready now"]);
   await expect(table.locator("td strong")).toHaveText(["QA", "All ready"]);
+
+  for (const [selector, source] of [
+    ["table", "| Stage | Status |\n| --- | --- |\n| QA | Ready |"],
+    ["pre", "```ts\nconst n = 2;\n```"],
+  ]) {
+    if ((await formatting.getAttribute("aria-pressed")) === "true") await formatting.click();
+    await box.fill(source);
+    await formatting.click();
+    await box
+      .locator(selector === "table" ? "td" : "pre code")
+      .last()
+      .click();
+    await box.press("ArrowDown");
+    await box.press("ArrowDown");
+    await ada.keyboard.insertText("After " + selector);
+    await box
+      .locator(selector === "table" ? "th" : "pre code")
+      .first()
+      .click();
+    await box.press("ArrowUp");
+    await box.press("ArrowUp");
+    await ada.keyboard.insertText("Before " + selector);
+    await box.press("ControlOrMeta+Enter");
+    const post = message(timeline(grace), "After " + selector);
+    await expect(post.locator("p")).toHaveText(["Before " + selector, "After " + selector]);
+    await expect(post.locator(selector)).toHaveCount(1);
+  }
 });
 
 test("CHAT-010: insert a sized table, edit cells and send only the chosen draft", async () => {

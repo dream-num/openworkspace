@@ -41,7 +41,7 @@ export function visualDraft(draft: ComposerDraft) {
   const { text, picked } = draft;
   const root = parser.parse(text);
   const tables: Table[] = [];
-  const plain: ComposerDraft = { text: "", picked: [] };
+  const plain: ComposerDraft = { text: text.match(/^\n*/)?.[0] ?? "", picked: [] };
   function visit(node: MarkdownNode) {
     if (node.type === "table") tables.push(node);
     if ("children" in node && node.children.length) {
@@ -72,6 +72,30 @@ export function visualDraft(draft: ComposerDraft) {
 
 export function tableAt(tables: Table[], at: number) {
   return tables.find((node) => bounds(node).start <= at && at <= bounds(node).end);
+}
+
+/** Only leave a block at its outer row or line. Let the browser move within it. */
+export function blockExit(text: string, root: Root, at: number, down: boolean) {
+  const i = root.children.findIndex((node) => bounds(node).start <= at && at <= bounds(node).end);
+  const block = root.children[i];
+  if (block?.type === "table") {
+    const row = bounds(down ? block.children.at(-1)! : block.children[0]);
+    if (down ? at < row.start : at > row.end) return;
+  } else if (block?.type === "code") {
+    const { start, end } = literal(text, block);
+    if (down ? text.slice(at, end).includes("\n") : text.slice(start, at).includes("\n")) return;
+  } else return;
+
+  const next = root.children[i + (down ? 1 : -1)];
+  if (next) {
+    let leaf: MarkdownNode = next;
+    while ("children" in leaf && leaf.children.length) leaf = down ? leaf.children[0] : leaf.children.at(-1)!;
+    const range = literal(text, leaf);
+    return { at: down ? range.start : range.end, insert: "" };
+  }
+  // A single line break would make the next words another GFM table row.
+  const gap = down ? text.length - bounds(block).end : bounds(block).start;
+  return { at: down ? text.length : 0, insert: "\n".repeat(Math.max(0, 2 - gap)) };
 }
 
 export function cellAt(text: string, table: Table, at: number, shift = 0) {

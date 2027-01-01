@@ -111,6 +111,7 @@ import { useHomePane } from "./home-pane";
 import type { ChatStorage, VoiceMode } from "./local";
 import { continuesMarkdown, markdownSource } from "./markdown";
 import {
+  blockExit,
   bounds,
   cellAt,
   cellInput,
@@ -852,16 +853,32 @@ export function Composer({
     if (lineFormat(model, range.start) !== "pre" && pending !== "pre") setLinkRange(range);
   }
 
+  function leaveBlock(at: number, down: boolean) {
+    if (!editor.current || !formatting) return false;
+    if (visual) {
+      const target = blockExit(text, visual.root, at, down);
+      if (!target) return false;
+      const start = target.at + (down ? target.insert.length : 0);
+      const range = { start, end: start, direction: "none" } as const;
+      if (target.insert) saveEdit(replaceText(writing, target.at, target.at, target.insert), range);
+      else placeRange(editor.current, range);
+    } else {
+      // The formatting bar's own code blocks use styled lines without Markdown offsets.
+      const edge = down ? model.text.length : 0;
+      if (model.styles[down ? edge - 1 : 0] !== "pre") return false;
+      if (down ? model.text.slice(at).includes("\n") : model.text.slice(0, at).includes("\n")) return false;
+      commit(changeRich(model, edge, edge, "\n", [""]), down ? edge + 1 : 0);
+    }
+    setPending(undefined);
+    return true;
+  }
+
   function moveCell(at: number, back: boolean) {
     const table = tableAt(visual?.tables ?? [], at);
     if (!table || !editor.current) return false;
     const next = cellAt(text, table, at, back ? -1 : 1);
     if (next !== undefined) placeRange(editor.current, { start: next, end: next, direction: "none" });
-    else if (!back) {
-      const { end } = bounds(table);
-      if (text[end] === "\n") placeRange(editor.current, { start: end + 1, end: end + 1, direction: "none" });
-      else insert("\n", end, end);
-    } else return false;
+    else return !back && leaveBlock(bounds(table).end, true);
     return true;
   }
 
@@ -1756,6 +1773,20 @@ export function Composer({
     if (event.key !== "Tab" && !["Shift", "Control", "Meta"].includes(event.key)) setShowPaste(false);
     if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) return;
     if (completion.keyDown(event)) return;
+    if (
+      formatting &&
+      !mention &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      (event.key === "ArrowUp" || event.key === "ArrowDown")
+    ) {
+      const { start, end } = selection();
+      if (start === end && leaveBlock(start, event.key === "ArrowDown")) {
+        event.preventDefault();
+        return;
+      }
+    }
     if (event.key === "Tab" && !mention && moveCell(selection().start, event.shiftKey)) {
       event.preventDefault();
       return;

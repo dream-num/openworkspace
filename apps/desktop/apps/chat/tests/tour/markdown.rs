@@ -93,4 +93,32 @@ fn markdown(look: &str, language: Language, mark: &str) {
     tour.until("new plain text takes precedence over the old table", |_| {
         (sample.last()["text"] == "New version").then_some(())
     });
+    for (name, source) in [
+        ("table", "| Stage | Status |\n| --- | --- |\n| QA | Ready |"),
+        ("code", "```ts\nconst n = 2;\n```"),
+    ] {
+        if tour.sees("formats") {
+            tour.click("format");
+        }
+        tour.click("field");
+        tour.write(source);
+        tour.click("format");
+        if name == "table" {
+            tour.click("cell 1 1");
+        }
+        tour.keys("down down");
+        tour.write("After");
+        tour.shot(&format!("{name}-after"));
+        tour.keys("up");
+        if name == "table" {
+            tour.keys("up");
+        }
+        tour.keys("up up");
+        tour.write("Before");
+        tour.shot(&format!("{name}-before"));
+        tour.keys("secondary-enter");
+        tour.until("both paragraphs stay outside the block", |_| {
+            (sample.last()["text"] == format!("Before\n\n{source}\n\nAfter")).then_some(())
+        });
+    }
 }

@@ -857,7 +857,7 @@ impl Composer {
 impl Render for Composer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // The conversation may have another name by now.
-        let words = if self.table_size().is_some() {
+        let words = if self.formats && !self.source().is_empty() {
             SharedString::default()
         } else {
             hint(&self.room, self.thread.is_some(), cx)
@@ -941,6 +941,8 @@ impl Render for Composer {
             .capture_action(cx.listener(|this, _: &MoveUp, window, cx| {
                 if this.offers.is_some() {
                     this.walk(-1, cx);
+                } else if this.vertical(false, window, cx) {
+                    cx.stop_propagation();
                 } else if this.writes(window, cx)
                     && !this.is_editing()
                     && this.quote.is_none()
@@ -953,7 +955,13 @@ impl Render for Composer {
                     cx.stop_propagation();
                 }
             }))
-            .capture_action(cx.listener(|this, _: &MoveDown, _, cx| this.walk(1, cx)))
+            .capture_action(cx.listener(|this, _: &MoveDown, window, cx| {
+                if this.offers.is_some() {
+                    this.walk(1, cx);
+                } else if this.vertical(true, window, cx) {
+                    cx.stop_propagation();
+                }
+            }))
             .capture_action(cx.listener(|this, enter: &Enter, window, cx| {
                 // Enter goes no further: the field would hand it on, and the system write a line break of its own.
                 // In the search of the emoji it is not the message's.
