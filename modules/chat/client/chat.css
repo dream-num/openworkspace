@@ -3570,6 +3570,11 @@ h2.ch-section-title {
   gap: 2px;
   user-select: none;
 }
+/* Keep toolbar code on the same text line as its editable run. */
+.ch-rich span.ch-draft-block .ch-block-controls {
+  float: inline-end;
+  margin-inline-start: 4px;
+}
 .ch-block-controls button {
   display: grid;
   place-items: center;

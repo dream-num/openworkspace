@@ -133,7 +133,7 @@ function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"
     if (code) node = <code className={style === "pre" ? "ch-code-block" : undefined}>{node}</code>;
     if (style === "pre" && blocks) {
       return (
-        <DraftBlock key={start} block={{ start, end }} controls={blocks}>
+        <DraftBlock inline key={start} block={{ start, end }} controls={blocks}>
           {node}
         </DraftBlock>
       );
@@ -312,7 +312,8 @@ export function RichEditor({
         />
       ) : (
         <Fragment key={revision}>
-          <div>{contents(draft, slots, blocks)}</div>
+          {/* Keep the trailing break in the same line box as the last text run. */}
+          <span>{contents(draft, slots, blocks)}</span>
           {draft.text.endsWith("\n") && <br />}
         </Fragment>
       )}

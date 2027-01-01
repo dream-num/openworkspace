@@ -35,10 +35,12 @@ export function selectedDraftBlock(
 }
 
 export function DraftBlock({
+  inline,
   block,
   controls,
   children,
 }: {
+  inline?: boolean;
   block: DraftBlockRange;
   controls: BlockControls;
   children: ReactNode;
@@ -48,8 +50,9 @@ export function DraftBlock({
   const table = block.table !== undefined;
   const select = table ? t("chat.selectTable") : t("chat.selectCodeBlock");
   const remove = table ? t("chat.deleteTable") : t("chat.deleteCodeBlock");
+  const Wrapper = inline ? "span" : "div";
   return (
-    <div
+    <Wrapper
       className="ch-draft-block"
       data-selected={selected || undefined}
       data-block-start={block.start}
@@ -92,6 +95,6 @@ export function DraftBlock({
         </button>
       </span>
       {children}
-    </div>
+    </Wrapper>
   );
 }
