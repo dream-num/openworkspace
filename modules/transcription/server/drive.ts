@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Transcript, TranscriptDriveFile } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { fileRef } from "@open-workspace/core/files";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { Authorization } from "@open-workspace/server-core/authorization";
@@ -104,7 +104,7 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
         continue;
       }
       try {
-        await documents.create(owner, { id, kind: "folder", name: RECORDINGS_FOLDER, parentId: null });
+        await documents.create(owner, { id, kind: "folder", name: RECORDINGS_FOLDER, parentId: null, ifAbsent: true });
         return id;
       } catch (error) {
         if (raced++ < 3 && (await documents.entry(owner.workspace, id))) {
@@ -159,7 +159,7 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
     let fileId = transcript.driveFile?.file ?? original;
     let existingEntry = await documents.entry(context.workspace, fileId);
     // Filing may have succeeded before the transcript recorded the file link.
-    if ((!existingEntry || existingEntry.inTrash) && fileId !== original) {
+    if (!opts.preserveExisting && (!existingEntry || existingEntry.inTrash) && fileId !== original) {
       fileId = original;
       existingEntry = await documents.entry(context.workspace, fileId);
     }
@@ -186,14 +186,20 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
       const folder = await folderOf(documents, caller);
       if (existingEntry?.inTrash)
         fileId = stableId("transcription.drive", context.workspace, transcript.id, String(now()));
-      await documents.create(
-        caller,
-        // The transcript snapshot is pageless, like the editable minutes.
-        { id: fileId, kind: "smartdoc", name: baseTitle, parentId: folder },
-        { snapshot: docSnapshot(fileId, baseTitle, text), preview },
-      );
-      existingEntry = await documents.entry(context.workspace, fileId);
-      resolvedFolder = folder;
+      try {
+        // Automatic filing and the first manual open can both reach this point before either writes.
+        existingEntry = await documents.create(
+          caller,
+          { id: fileId, kind: "smartdoc", name: baseTitle, parentId: folder, ifAbsent: true },
+          { snapshot: docSnapshot(fileId, baseTitle, text), preview },
+        );
+      } catch (error) {
+        if (!isWorkspaceError(error) || error.code !== "conflict") throw error;
+        const winner = await documents.find(caller, fileId);
+        if (!winner || (winner.kind !== "doc" && winner.kind !== "smartdoc")) throw error;
+        existingEntry = winner;
+      }
+      resolvedFolder = existingEntry.parentId ?? undefined;
     }
 
     const shared: { user: string; role: "viewer" | "editor" }[] = [];

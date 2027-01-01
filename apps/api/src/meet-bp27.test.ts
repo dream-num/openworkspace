@@ -17,6 +17,7 @@ import { toolName } from "@open-workspace/core/capability";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import type { Instant } from "@open-workspace/core/localization";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { PLATFORM_API } from "@open-workspace/server-core/module";
 import type { ServerModule } from "@open-workspace/server-core/module";
@@ -733,15 +734,36 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const recorder = await recorderStandIn(t, recorderSecret, true);
 
     const observed: EventEnvelope[] = [];
+    const firstEdit = "The organizer edited this document before auto-filing finished.";
+    let opened: string | undefined;
     const observer: ServerModule = {
       manifest: {
         id: "bp27mediaobserver",
         platform: PLATFORM_API,
         version: "1.0.0",
         testing: true,
-        requires: [EVENTS],
+        requires: [EVENTS, DOCUMENTS],
       },
       start(_ctx, services) {
+        const documents = services.get(DOCUMENTS);
+        const create = documents.create;
+        t.mock.method(documents, "create", async (...args: Parameters<typeof create>) => {
+          const [caller, file, content] = args;
+          if (!opened && file.kind === "smartdoc" && file.parentId && content) {
+            // A manual open wins after the automatic worker looked up the ID but before its write transaction.
+            opened = file.id;
+            await create(...args);
+            const { snapshot, revision } = await documents.read(caller, file.id);
+            assert.ok(snapshot && typeof snapshot === "object");
+            await documents.save(
+              caller,
+              file.id,
+              { snapshot: { ...snapshot, title: firstEdit }, preview: firstEdit },
+              revision,
+            );
+          }
+          return create(...args);
+        });
         const stop = services.get(EVENTS).listen((ev) => {
           observed.push(ev);
         });
@@ -1026,7 +1048,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.match(readyTranscript.driveFile!.name, /Transcript/i);
     const fileId = readyTranscript.driveFile.file;
     const entries = await app.database.files.catalog("default", [fileId]);
-    assert.equal(entries.find((entry) => entry.id === fileId)?.kind, "smartdoc");
+    assert.equal(opened, fileId);
+    const filed = entries.find((entry) => entry.id === fileId);
+    assert.equal(filed?.kind, "smartdoc");
+    assert.equal(filed.preview, firstEdit);
+    assert.ok((await app.database.files.content("default", fileId))?.body?.includes(firstEdit));
 
     // Explicit transcription.transcript.file over MCP is idempotent and returns the same Drive file!
     const refilled = await mcp("transcription.transcript.file", { transcript: transcriptId }, ada);
