@@ -5,7 +5,7 @@ export default {
   "meet.document.independent":
     "This Drive document is an independent copy. Sharing it doesn’t grant access to the recording.",
   "meet.document.openTranscript": "Open transcript document",
-  "meet.document.shareMinutes": "Share minutes document",
+  "meet.document.shareMinutes": "Share minutes document only",
   "meet.document.unavailable": "This document is unavailable. Check your Drive access.",
   "meet.phone.target": "Destination extension",
   "meet.phone.inactiveExtension": "{number} · Inactive",
@@ -482,7 +482,7 @@ export default {
   "meet.minutes.task.done": "Completed",
   "meet.minutes.task.dismissed": "Dismissed",
   "meet.minutes.openTask": "Open task",
-  "meet.minutes.evidenceAccess": "Share meeting evidence",
+  "meet.minutes.evidenceAccess": "Share minutes, transcript and recording",
   "meet.minutes.evidenceScope":
     "The employee can open the entire recording, transcript and minutes. Removing direct viewer access keeps other roles and access through groups or folders.",
   "meet.minutes.evidenceEmployee": "Choose an employee",

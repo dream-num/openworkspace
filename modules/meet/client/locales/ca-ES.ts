@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "Edita a Documents",
   "meet.document.independent": "Els canvis es desen al document. Compartir-lo no dona accés a la gravació.",
   "meet.document.openTranscript": "Obre la transcripció",
-  "meet.document.shareMinutes": "Comparteix l’acta",
+  "meet.document.shareMinutes": "Comparteix només el document de l’acta",
   "meet.document.unavailable": "Document no disponible. Comprova l’accés a Drive.",
   "meet.recording.chatFiles": "Xat i fitxers",
   "meet.recording.review": "Revisió de la reunió",
@@ -505,7 +505,7 @@ export default {
   "meet.minutes.task.done": "Completada",
   "meet.minutes.task.dismissed": "Descartada",
   "meet.minutes.openTask": "Obre la tasca",
-  "meet.minutes.evidenceAccess": "Comparteix evidències de la reunió",
+  "meet.minutes.evidenceAccess": "Comparteix l’acta, la transcripció i la gravació",
   "meet.minutes.evidenceScope":
     "L’empleat pot obrir la gravació, la transcripció i l’acta completes. Treure l’accés directe de lectura manté els altres rols i l’accés per grups o carpetes.",
   "meet.minutes.evidenceEmployee": "Tria un empleat",

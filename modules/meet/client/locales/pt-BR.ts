@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "Editar no Documentos",
   "meet.document.independent": "As alterações ficam no documento. Compartilhá-lo não dá acesso à gravação.",
   "meet.document.openTranscript": "Abrir transcrição",
-  "meet.document.shareMinutes": "Compartilhar ata",
+  "meet.document.shareMinutes": "Compartilhar apenas o documento da ata",
   "meet.document.unavailable": "Documento indisponível. Verifique o acesso ao Drive.",
   "meet.recording.chatFiles": "Chat e arquivos",
   "meet.recording.review": "Revisão da reunião",
@@ -505,7 +505,7 @@ export default {
   "meet.minutes.task.done": "Concluída",
   "meet.minutes.task.dismissed": "Dispensada",
   "meet.minutes.openTask": "Abrir tarefa",
-  "meet.minutes.evidenceAccess": "Compartilhar evidências da reunião",
+  "meet.minutes.evidenceAccess": "Compartilhar a ata, a transcrição e a gravação",
   "meet.minutes.evidenceScope":
     "O funcionário pode abrir a gravação, a transcrição e a ata completas. Remover o acesso direto de leitor mantém outros papéis e o acesso por grupos ou pastas.",
   "meet.minutes.evidenceEmployee": "Escolher um funcionário",

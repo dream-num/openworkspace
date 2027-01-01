@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "Edit di Dokumen",
   "meet.document.independent": "Perubahan hanya disimpan di dokumen. Membagikannya tidak memberi akses ke rekaman.",
   "meet.document.openTranscript": "Buka dokumen transkrip",
-  "meet.document.shareMinutes": "Bagikan notula",
+  "meet.document.shareMinutes": "Bagikan dokumen notulen saja",
   "meet.document.unavailable": "Dokumen tidak tersedia. Periksa akses Drive Anda.",
   "meet.recording.chatFiles": "Chat dan file",
   "meet.recording.review": "Tinjauan rapat",
@@ -495,7 +495,7 @@ export default {
   "meet.minutes.task.done": "Selesai",
   "meet.minutes.task.dismissed": "Diabaikan",
   "meet.minutes.openTask": "Buka tugas",
-  "meet.minutes.evidenceAccess": "Bagikan bukti rapat",
+  "meet.minutes.evidenceAccess": "Bagikan notulen, transkrip, dan rekaman",
   "meet.minutes.evidenceScope":
     "Karyawan dapat membuka seluruh rekaman, transkrip, dan notula. Mencabut akses pelihat langsung tidak menghapus peran lain atau akses melalui grup atau folder.",
   "meet.minutes.evidenceEmployee": "Pilih karyawan",

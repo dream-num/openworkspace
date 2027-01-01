@@ -4,7 +4,7 @@ export default {
   "meet.document.independent":
     "Les modifications restent dans le document. Son partage ne donne pas accès à l’enregistrement.",
   "meet.document.openTranscript": "Ouvrir la transcription",
-  "meet.document.shareMinutes": "Partager le compte rendu",
+  "meet.document.shareMinutes": "Partager uniquement le compte rendu",
   "meet.document.unavailable": "Document indisponible. Vérifiez votre accès à Drive.",
   "meet.recording.chatFiles": "Chat et fichiers",
   "meet.recording.review": "Récapitulatif de la réunion",
@@ -509,7 +509,7 @@ export default {
   "meet.minutes.task.done": "Terminée",
   "meet.minutes.task.dismissed": "Ignorée",
   "meet.minutes.openTask": "Ouvrir la tâche",
-  "meet.minutes.evidenceAccess": "Partager les justificatifs de réunion",
+  "meet.minutes.evidenceAccess": "Partager le compte rendu, la transcription et l’enregistrement",
   "meet.minutes.evidenceScope":
     "L’employé peut ouvrir l’enregistrement, la transcription et le compte rendu complets. Retirer l’accès direct en lecture conserve les autres rôles et les accès via des groupes ou dossiers.",
   "meet.minutes.evidenceEmployee": "Choisir un employé",

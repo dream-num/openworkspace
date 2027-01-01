@@ -4,7 +4,7 @@ export default {
   "meet.document.independent":
     "수정 내용은 문서에만 저장됩니다. 문서를 공유해도 녹화본 액세스 권한은 부여되지 않습니다.",
   "meet.document.openTranscript": "스크립트 문서 열기",
-  "meet.document.shareMinutes": "회의록 문서 공유",
+  "meet.document.shareMinutes": "회의록 문서만 공유",
   "meet.document.unavailable": "문서를 열 수 없습니다. 드라이브 액세스 권한을 확인하세요.",
   "meet.recording.chatFiles": "채팅 및 파일",
   "meet.recording.review": "회의 다시 보기",
@@ -489,7 +489,7 @@ export default {
   "meet.minutes.task.done": "완료됨",
   "meet.minutes.task.dismissed": "무시됨",
   "meet.minutes.openTask": "작업 열기",
-  "meet.minutes.evidenceAccess": "회의 근거 자료 공유",
+  "meet.minutes.evidenceAccess": "회의록, 스크립트 및 녹화·녹음 공유",
   "meet.minutes.evidenceScope":
     "직원은 전체 녹음·녹화본, 스크립트와 회의록을 열 수 있습니다. 직접 부여한 뷰어 권한을 삭제해도 다른 역할과 그룹 또는 폴더를 통한 액세스 권한은 유지됩니다.",
   "meet.minutes.evidenceEmployee": "직원 선택",

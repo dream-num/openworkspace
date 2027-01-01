@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "Edytuj w Dokumentach",
   "meet.document.independent": "Zmiany pozostają w dokumencie. Udostępnienie go nie daje dostępu do nagrania.",
   "meet.document.openTranscript": "Otwórz transkrypcję",
-  "meet.document.shareMinutes": "Udostępnij protokół",
+  "meet.document.shareMinutes": "Udostępnij tylko dokument z protokołem",
   "meet.document.unavailable": "Dokument niedostępny. Sprawdź dostęp do Dysku.",
   "meet.recording.chatFiles": "Czat i pliki",
   "meet.recording.review": "Przegląd spotkania",
@@ -499,7 +499,7 @@ export default {
   "meet.minutes.task.done": "Ukończono",
   "meet.minutes.task.dismissed": "Odrzucono",
   "meet.minutes.openTask": "Otwórz zadanie",
-  "meet.minutes.evidenceAccess": "Udostępnij materiały ze spotkania",
+  "meet.minutes.evidenceAccess": "Udostępnij protokół, transkrypcję i nagranie",
   "meet.minutes.evidenceScope":
     "Pracownik może otworzyć całe nagranie, transkrypcję i protokół. Odebranie bezpośredniego prawa do wyświetlania zachowa inne role i dostęp przez grupy lub foldery.",
   "meet.minutes.evidenceEmployee": "Wybierz pracownika",

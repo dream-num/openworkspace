@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "ویرایش در سند",
   "meet.document.independent": "ویرایش‌ها فقط در سند ذخیره می‌شوند. هم‌رسانی سند اجازه دسترسی به ویدیو را نمی‌دهد.",
   "meet.document.openTranscript": "باز کردن رونوشت",
-  "meet.document.shareMinutes": "هم‌رسانی صورت‌جلسه",
+  "meet.document.shareMinutes": "فقط سند صورت‌جلسه را به اشتراک بگذارید",
   "meet.document.unavailable": "سند در دسترس نیست. دسترسی به Drive را بررسی کنید.",
   "meet.recording.chatFiles": "گفتگو و فایل‌ها",
   "meet.recording.review": "مرور جلسه",
@@ -486,7 +486,7 @@ export default {
   "meet.minutes.task.done": "انجام‌شده",
   "meet.minutes.task.dismissed": "نادیده گرفته شد",
   "meet.minutes.openTask": "باز کردن کار",
-  "meet.minutes.evidenceAccess": "اشتراک‌گذاری شواهد جلسه",
+  "meet.minutes.evidenceAccess": "صورت‌جلسه، متن گفتگو و فایل ضبط‌شده را به اشتراک بگذارید",
   "meet.minutes.evidenceScope":
     "کارمند می‌تواند کل ضبط، رونوشت و صورت‌جلسه را باز کند. با لغو دسترسی مستقیم مشاهده، نقش‌های دیگر و دسترسی از طریق گروه یا پوشه حفظ می‌شود.",
   "meet.minutes.evidenceEmployee": "انتخاب کارمند",

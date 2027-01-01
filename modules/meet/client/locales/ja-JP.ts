@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "ドキュメントで編集",
   "meet.document.independent": "編集内容は文書にのみ保存されます。文書を共有しても録画の閲覧権限は付与されません。",
   "meet.document.openTranscript": "文字起こしの文書を開く",
-  "meet.document.shareMinutes": "議事録の文書を共有",
+  "meet.document.shareMinutes": "議事録のドキュメントのみを共有",
   "meet.document.unavailable": "文書を開けません。ドライブのアクセス権を確認してください。",
   "meet.recording.chatFiles": "チャットとファイル",
   "meet.recording.review": "会議の振り返り",
@@ -489,7 +489,7 @@ export default {
   "meet.minutes.task.done": "完了",
   "meet.minutes.task.dismissed": "辞退済み",
   "meet.minutes.openTask": "タスクを開く",
-  "meet.minutes.evidenceAccess": "会議の根拠資料を共有",
+  "meet.minutes.evidenceAccess": "議事録、文字起こし、録画・録音を共有",
   "meet.minutes.evidenceScope":
     "従業員は記録、文字起こし、議事録の全体を開けます。直接付与した閲覧権限を削除しても、他のロールやグループ、フォルダ経由のアクセス権は残ります。",
   "meet.minutes.evidenceEmployee": "従業員を選択",

@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "تعديل في المستندات",
   "meet.document.independent": "تبقى التعديلات في المستند. لا تمنح مشاركته إذنًا بعرض التسجيل.",
   "meet.document.openTranscript": "فتح مستند النص",
-  "meet.document.shareMinutes": "مشاركة مستند المحضر",
+  "meet.document.shareMinutes": "مشاركة مستند المحضر فقط",
   "meet.document.unavailable": "المستند غير متاح. تحقّق من إذن الوصول إلى Drive.",
   "meet.recording.chatFiles": "الدردشة والملفات",
   "meet.recording.review": "مراجعة الاجتماع",
@@ -480,7 +480,7 @@ export default {
   "meet.minutes.task.done": "مكتملة",
   "meet.minutes.task.dismissed": "تم التجاهل",
   "meet.minutes.openTask": "فتح المهمة",
-  "meet.minutes.evidenceAccess": "مشاركة أدلة الاجتماع",
+  "meet.minutes.evidenceAccess": "مشاركة المحضر والنص المفرّغ والتسجيل",
   "meet.minutes.evidenceScope":
     "يمكن للموظف فتح التسجيل والنص والمحضر بالكامل. تبقى الأدوار الأخرى وصلاحيات المجموعات والمجلدات عند إلغاء حق العرض المباشر.",
   "meet.minutes.evidenceEmployee": "اختيار موظف",

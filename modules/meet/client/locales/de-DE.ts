@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "In Docs bearbeiten",
   "meet.document.independent": "Änderungen bleiben im Dokument. Die Freigabe gilt nur für das Dokument.",
   "meet.document.openTranscript": "Transkript öffnen",
-  "meet.document.shareMinutes": "Protokoll teilen",
+  "meet.document.shareMinutes": "Nur das Protokolldokument teilen",
   "meet.document.unavailable": "Dokument nicht verfügbar. Überprüfen Sie den Zugriff auf Drive.",
   "meet.recording.chatFiles": "Chat und Dateien",
   "meet.recording.review": "Besprechungsrückblick",
@@ -510,7 +510,7 @@ export default {
   "meet.minutes.task.done": "Erledigt",
   "meet.minutes.task.dismissed": "Verworfen",
   "meet.minutes.openTask": "Aufgabe öffnen",
-  "meet.minutes.evidenceAccess": "Besprechungsnachweise teilen",
+  "meet.minutes.evidenceAccess": "Protokoll, Transkript und Aufzeichnung teilen",
   "meet.minutes.evidenceScope":
     "Der Mitarbeiter kann die gesamte Aufzeichnung, das Transkript und das Protokoll öffnen. Andere Rollen und Zugriffe über Gruppen oder Ordner bleiben beim Entzug des direkten Lesezugriffs erhalten.",
   "meet.minutes.evidenceEmployee": "Mitarbeiter auswählen",

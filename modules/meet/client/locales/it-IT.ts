@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "Modifica in Documenti",
   "meet.document.independent": "Le modifiche restano nel documento. La condivisione non dà accesso alla registrazione.",
   "meet.document.openTranscript": "Apri la trascrizione",
-  "meet.document.shareMinutes": "Condividi il verbale",
+  "meet.document.shareMinutes": "Condividi solo il documento del verbale",
   "meet.document.unavailable": "Documento non disponibile. Controlla l’accesso a Drive.",
   "meet.recording.chatFiles": "Chat e file",
   "meet.recording.review": "Riepilogo della riunione",
@@ -509,7 +509,7 @@ export default {
   "meet.minutes.task.done": "Completata",
   "meet.minutes.task.dismissed": "Ignorata",
   "meet.minutes.openTask": "Apri attività",
-  "meet.minutes.evidenceAccess": "Condividi i riscontri della riunione",
+  "meet.minutes.evidenceAccess": "Condividi verbale, trascrizione e registrazione",
   "meet.minutes.evidenceScope":
     "Il dipendente può aprire l’intera registrazione, la trascrizione e il verbale. La revoca dell’accesso diretto in lettura mantiene gli altri ruoli e l’accesso tramite gruppi o cartelle.",
   "meet.minutes.evidenceEmployee": "Scegli un dipendente",

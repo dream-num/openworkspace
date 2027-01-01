@@ -4,7 +4,7 @@ export default {
   "meet.document.edit": "在文档中编辑",
   "meet.document.independent": "文档独立保存在云端硬盘。编辑不影响会议记录，分享不含回放。",
   "meet.document.openTranscript": "打开逐字稿文档",
-  "meet.document.shareMinutes": "分享纪要文档",
+  "meet.document.shareMinutes": "仅分享纪要文档",
   "meet.document.unavailable": "无法打开文档，请检查云端硬盘访问权限。",
   "meet.phone.target": "目标分机",
   "meet.phone.inactiveExtension": "{number} · 未开通",

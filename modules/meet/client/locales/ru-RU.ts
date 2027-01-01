@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "Изменить в Документах",
   "meet.document.independent": "Изменения сохраняются в документе. Доступ к нему не даёт права на просмотр записи.",
   "meet.document.openTranscript": "Открыть расшифровку",
-  "meet.document.shareMinutes": "Поделиться протоколом",
+  "meet.document.shareMinutes": "Поделиться только документом с протоколом",
   "meet.document.unavailable": "Документ недоступен. Проверьте доступ к Диску.",
   "meet.recording.chatFiles": "Чат и файлы",
   "meet.recording.review": "Обзор встречи",
@@ -497,7 +497,7 @@ export default {
   "meet.minutes.task.done": "Выполнена",
   "meet.minutes.task.dismissed": "Отклонена",
   "meet.minutes.openTask": "Открыть задачу",
-  "meet.minutes.evidenceAccess": "Поделиться материалами встречи",
+  "meet.minutes.evidenceAccess": "Поделиться протоколом, расшифровкой и записью",
   "meet.minutes.evidenceScope":
     "Сотрудник сможет открыть запись, расшифровку и протокол целиком. Отзыв прямого доступа на просмотр сохранит другие роли и доступ через группы или папки.",
   "meet.minutes.evidenceEmployee": "Выбрать сотрудника",

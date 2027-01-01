@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "Upraviť v Dokumentoch",
   "meet.document.independent": "Zmeny zostanú v dokumente. Jeho zdieľanie neumožní prístup k nahrávke.",
   "meet.document.openTranscript": "Otvoriť prepis",
-  "meet.document.shareMinutes": "Zdieľať zápisnicu",
+  "meet.document.shareMinutes": "Zdieľať iba dokument so zápisnicou",
   "meet.document.unavailable": "Dokument nie je dostupný. Skontrolujte prístup na Disk.",
   "meet.recording.chatFiles": "Čet a súbory",
   "meet.recording.review": "Prehľad stretnutia",
@@ -492,7 +492,7 @@ export default {
   "meet.minutes.task.done": "Dokončená",
   "meet.minutes.task.dismissed": "Zamietnutá",
   "meet.minutes.openTask": "Otvoriť úlohu",
-  "meet.minutes.evidenceAccess": "Zdieľať podklady zo stretnutia",
+  "meet.minutes.evidenceAccess": "Zdieľať zápisnicu, prepis a nahrávku",
   "meet.minutes.evidenceScope":
     "Zamestnanec môže otvoriť celý záznam, prepis aj zápisnicu. Odobratie priameho prístupu na zobrazenie zachová ostatné roly a prístup cez skupiny alebo priečinky.",
   "meet.minutes.evidenceEmployee": "Vybrať zamestnanca",

@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "Chỉnh sửa trong Tài liệu",
   "meet.document.independent": "Các thay đổi chỉ lưu trong tài liệu. Chia sẻ tài liệu không cấp quyền xem bản ghi.",
   "meet.document.openTranscript": "Mở tài liệu bản chép lời",
-  "meet.document.shareMinutes": "Chia sẻ biên bản",
+  "meet.document.shareMinutes": "Chỉ chia sẻ tài liệu biên bản",
   "meet.document.unavailable": "Không mở được tài liệu. Hãy kiểm tra quyền truy cập Drive.",
   "meet.recording.chatFiles": "Trò chuyện và tệp",
   "meet.recording.review": "Xem lại cuộc họp",
@@ -490,7 +490,7 @@ export default {
   "meet.minutes.task.done": "Đã hoàn thành",
   "meet.minutes.task.dismissed": "Đã bỏ qua",
   "meet.minutes.openTask": "Mở nhiệm vụ",
-  "meet.minutes.evidenceAccess": "Chia sẻ bằng chứng cuộc họp",
+  "meet.minutes.evidenceAccess": "Chia sẻ biên bản, bản chép lời và bản ghi",
   "meet.minutes.evidenceScope":
     "Nhân viên có thể mở toàn bộ bản ghi, bản chép lời và biên bản. Khi xóa quyền xem trực tiếp, các vai trò khác và quyền qua nhóm hoặc thư mục vẫn được giữ lại.",
   "meet.minutes.evidenceEmployee": "Chọn nhân viên",

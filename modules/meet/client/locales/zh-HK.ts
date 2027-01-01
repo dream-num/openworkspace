@@ -3,7 +3,7 @@ export default {
   "meet.document.edit": "在文件中編輯",
   "meet.document.independent": "編輯文件不會變更會議記錄。分享文件不會授予重播權限。",
   "meet.document.openTranscript": "開啟逐字稿文件",
-  "meet.document.shareMinutes": "分享會議記錄文件",
+  "meet.document.shareMinutes": "只分享會議紀錄文件",
   "meet.document.unavailable": "無法開啟文件，請檢查雲端硬碟存取權。",
   "meet.recording.chatFiles": "聊天與檔案",
   "meet.recording.review": "會議回顧",
@@ -474,7 +474,7 @@ export default {
   "meet.minutes.task.done": "已完成",
   "meet.minutes.task.dismissed": "已略過",
   "meet.minutes.openTask": "開啟任務",
-  "meet.minutes.evidenceAccess": "分享會議證據",
+  "meet.minutes.evidenceAccess": "分享會議紀錄、逐字稿和重播",
   "meet.minutes.evidenceScope":
     "員工可開啟完整錄製內容、轉錄稿及會議紀錄。移除直接授予的檢視權後，仍會保留其他角色及透過群組或資料夾取得的權限。",
   "meet.minutes.evidenceEmployee": "選擇員工",
