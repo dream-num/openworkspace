@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Chat e file",
+  "meet.recording.review": "Riepilogo della riunione",
+  "meet.minutes.overview": "Sintesi",
+  "meet.minutes.decisions": "Decisioni",
+  "meet.minutes.actions": "Attività",
+  "meet.minutes.discussion": "Discussione ({count})",
+  "meet.transcript.context": "Mostra nella trascrizione",
+  "meet.transcript.resume": "Torna alla frase corrente",
   "meet.phone.target": "Interno di destinazione",
   "meet.phone.inactiveExtension": "{number} · Inattivo",
   "meet.phone.inactiveReason": "Prima di poter chiamare questo membro, un amministratore deve abilitarne l’accesso.",

@@ -20,7 +20,7 @@ use gpui_component::{
 use jiff::civil::Date;
 use ows_api::minutes::{
     SummaryEdit, SummaryEditInput,
-    summary_get::{StructuredResultItem, Summary},
+    summary_get::{EvidenceItem, StructuredResultItem, Summary},
 };
 use ows_ui::{
     Calls, Named, Paints, Route, Sides, Words, open,
@@ -193,7 +193,7 @@ impl Minutes {
                 .gap(px(8.))
                 .says(item.text.clone())
                 .children(acts.then(|| self.draw_doing(item, cx)))
-                .children(self.draw_cited(item, cx)),
+                .children(self.draw_cited(&item.evidence, cx)),
         };
         card(cx)
             .id(("point", at))
@@ -264,8 +264,12 @@ impl Minutes {
     }
 
     /// The passages a point rests on. Each leads to its place in the transcript.
-    fn draw_cited(&self, item: &StructuredResultItem, cx: &mut Context<Self>) -> Option<Div> {
-        let cited = self.cited(item, cx);
+    pub(super) fn draw_cited(
+        &self,
+        sources: &[EvidenceItem],
+        cx: &mut Context<Self>,
+    ) -> Option<Div> {
+        let cited = self.cited(sources, cx);
         if cited.is_empty() {
             return None;
         }

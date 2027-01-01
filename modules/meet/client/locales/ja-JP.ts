@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "チャットとファイル",
+  "meet.recording.review": "会議の振り返り",
+  "meet.minutes.overview": "会議の要約",
+  "meet.minutes.decisions": "決定事項",
+  "meet.minutes.actions": "対応事項",
+  "meet.minutes.discussion": "議論の流れ（{count}）",
+  "meet.transcript.context": "文字起こしで確認",
+  "meet.transcript.resume": "現在の発言に戻る",
   "meet.phone.target": "転送先の内線番号",
   "meet.phone.inactiveExtension": "{number} · 未開通",
   "meet.phone.inactiveReason": "管理者がこのメンバーのログインを有効にすると、内線に発信できます。",

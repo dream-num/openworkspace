@@ -197,6 +197,12 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
       file = server.origin + "/#/file/" + recording.drive!.file;
     await organizer.goto("about:blank");
     await organizer.goto(file);
+    await expect(
+      organizer.getByRole("region", { name: "Meeting minutes" }).getByText(item.text, { exact: true }),
+    ).toBeVisible({
+      timeout: 60_000,
+    });
+    await organizer.getByRole("tab", { name: "Transcript", exact: true }).click();
     const panel = organizer.getByRole("region", { name: "Transcript" });
     await expect(panel.getByText("A short meeting.", { exact: true })).toBeVisible({ timeout: 30_000 });
     if (requested) {

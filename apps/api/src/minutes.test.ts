@@ -127,10 +127,16 @@ for (const engine of ["sqlite", "postgres"] as const)
         const result = {
           items: [
             {
+              kind: "overview",
+              text: "The team will bring budget figures and review the results.",
+              due: null,
+              segments: valid ? ["mic-1:0"] : ["not-from-this-meeting"],
+            },
+            {
               kind: "topic",
               text: "Budget discussion",
               due: null,
-              segments: valid ? ["mic-1:0"] : ["not-from-this-meeting"],
+              segments: ["mic-1:0"],
             },
             {
               kind: "action",
@@ -166,6 +172,9 @@ for (const engine of ["sqlite", "postgres"] as const)
         }
         assert.equal(minutes.state, "ready", JSON.stringify((await app.database.work.tasks.get(summary))?.error));
         const evidence = [{ segmentId: "mic-1:0", transcriptRevision: source.revision, startMs: 1010, endMs: 1080 }];
+        assert.deepEqual(minutes.overview, { text: result.items[0].text, evidence });
+        const initial = await ok("minutes.summary.export", { summary });
+        assert.match(initial.markdown, /## Overview\s+The team will bring budget figures/);
         assert.deepEqual(minutes.structuredResult, [
           { kind: "topic", text: "Budget discussion", evidence },
           {
@@ -217,6 +226,7 @@ for (const engine of ["sqlite", "postgres"] as const)
           { name: toolName("minutes.summary.get"), arguments: { summary } },
           program.headers,
         );
+        assert.deepEqual(JSON.parse(mcp.body.result.content[0].text).overview, minutes.overview);
         assert.deepEqual(JSON.parse(mcp.body.result.content[0].text).structuredResult, minutes.structuredResult);
         assert.notEqual((await app.capability("minutes.summary.get", { summary }, viewer)).status, 200);
         const edits = ["Launch <draft> [view](https://example.invalid)", "Another draft"];
@@ -235,6 +245,8 @@ for (const engine of ["sqlite", "postgres"] as const)
         assert.deepEqual(await ok("minutes.summary.generate", { transcript }), { summary });
         const edited = await ok("minutes.summary.get", { summary });
         assert.equal(edited.structuredResult[0].text, winner);
+        assert.ok(edited.overview.text.includes(winner));
+        assert.notEqual(edited.overview.text, minutes.overview.text);
         const action = { summary, expectedRevision: edited.revision, item: 1, text: "Bring figures" };
         assert.equal((await call("minutes.summary.edit", { ...action, assigneeId: "not-a-member" })).status, 400);
         assert.equal((await call("minutes.summary.edit", { ...action, dueDate: "2026-02-30" })).status, 400);

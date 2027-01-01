@@ -13,6 +13,8 @@ export interface TabsProps {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   items: readonly TabItem[];
+  /** Preserve scroll positions and unfinished input when switching panels. */
+  keepMounted?: boolean;
   "aria-label"?: string;
   className?: string;
 }
@@ -23,6 +25,7 @@ export function Tabs({
   defaultValue,
   onValueChange,
   items,
+  keepMounted,
   "aria-label": ariaLabel,
   className = "",
 }: TabsProps) {
@@ -49,7 +52,7 @@ export function Tabs({
       {items.map(
         (item) =>
           item.panel !== undefined && (
-            <BaseTabs.Panel key={item.value} value={item.value} className="ow-ui-tabs-panel">
+            <BaseTabs.Panel keepMounted={keepMounted} key={item.value} value={item.value} className="ow-ui-tabs-panel">
               {item.panel}
             </BaseTabs.Panel>
           ),

@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "گفتگو و فایل‌ها",
+  "meet.recording.review": "مرور جلسه",
+  "meet.minutes.overview": "خلاصه",
+  "meet.minutes.decisions": "تصمیم‌ها",
+  "meet.minutes.actions": "کارها",
+  "meet.minutes.discussion": "گفت‌وگو ({count})",
+  "meet.transcript.context": "نمایش در متن جلسه",
+  "meet.transcript.resume": "بازگشت به گوینده فعلی",
   "meet.phone.target": "شماره داخلی مقصد",
   "meet.phone.inactiveExtension": "{number} · غیرفعال",
   "meet.phone.inactiveReason": "برای تماس با این عضو، مدیر باید امکان ورود او را فعال کند.",

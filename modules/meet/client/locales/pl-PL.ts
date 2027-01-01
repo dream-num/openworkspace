@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "Czat i pliki",
+  "meet.recording.review": "Przegląd spotkania",
+  "meet.minutes.overview": "Podsumowanie",
+  "meet.minutes.decisions": "Decyzje",
+  "meet.minutes.actions": "Zadania",
+  "meet.minutes.discussion": "Dyskusja ({count})",
+  "meet.transcript.context": "Pokaż w transkrypcji",
+  "meet.transcript.resume": "Wróć do bieżącej wypowiedzi",
   "meet.phone.target": "Docelowy numer wewnętrzny",
   "meet.phone.inactiveExtension": "{number} · Nieaktywny",
   "meet.phone.inactiveReason": "Administrator musi włączyć logowanie dla tej osoby, aby można było do niej zadzwonić.",

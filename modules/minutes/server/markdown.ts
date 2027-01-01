@@ -19,6 +19,11 @@ export function summaryMarkdown(summary: MeetingSummary): string {
     `Transcript ${literal(summary.transcriptRef.id)}, revision ${summary.sourceRevision}`,
     "",
   ];
+  if (summary.overview) {
+    lines.push("## Overview", "", literal(summary.overview.text), "");
+    for (const cite of summary.overview.evidence) lines.push(`- \`${time(cite.startMs)}–${time(cite.endMs)}\``);
+    lines.push("");
+  }
   for (const section of ["Summary", "Next steps"] as const) {
     const items = summary.structuredResult.filter((item) =>
       section === "Next steps" ? item.kind === "action" : item.kind !== "action",
@@ -53,7 +58,12 @@ export function summaryMarkdown(summary: MeetingSummary): string {
     }
     lines.push("");
   }
-  if (!summary.structuredResult.length && !summary.parkedItems?.length && !summary.openQuestions?.length)
+  if (
+    !summary.overview &&
+    !summary.structuredResult.length &&
+    !summary.parkedItems?.length &&
+    !summary.openQuestions?.length
+  )
     lines.push("No supported points were found in this transcript.");
   return lines.join("\n") + "\n";
 }

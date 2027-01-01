@@ -1,4 +1,12 @@
 export default {
+  "meet.recording.chatFiles": "الدردشة والملفات",
+  "meet.recording.review": "مراجعة الاجتماع",
+  "meet.minutes.overview": "الملخص",
+  "meet.minutes.decisions": "القرارات",
+  "meet.minutes.actions": "المهام",
+  "meet.minutes.discussion": "النقاش ({count})",
+  "meet.transcript.context": "عرض في النص",
+  "meet.transcript.resume": "العودة إلى المتحدث الحالي",
   "meet.phone.target": "الرقم الداخلي للوجهة",
   "meet.phone.inactiveExtension": "{number} · غير مفعّل",
   "meet.phone.inactiveReason": "يجب أن يفعّل المشرف تسجيل الدخول لهذا العضو قبل الاتصال به.",
