@@ -221,10 +221,13 @@ export const transcription: ServerModule = {
       memberships: services.find(MEMBERSHIPS),
       meetingInfo: () => services.find(CALL_MEETING_INFO),
     });
-    async function fileTranscriptInDrive(
-      context: ExecutionContext,
-      input: { transcript: string; expectedRevision?: number; shareWithInvitees?: boolean },
-    ) {
+    type Filing = {
+      transcript: string;
+      expectedRevision?: number;
+      shareWithInvitees?: boolean;
+      preserveExisting?: boolean;
+    };
+    async function fileTranscriptInDrive(context: ExecutionContext, input: Filing) {
       await permissions.artifact(
         context,
         { workspace: context.workspace, type: "transcription.transcript", id: input.transcript },
@@ -238,6 +241,7 @@ export const transcription: ServerModule = {
       }
       const filed = await driveFiling.fileTranscript(context, loaded.transcript, loaded.call, {
         shareWithInvitees: input.shareWithInvitees,
+        preserveExisting: input.preserveExisting,
       });
       await service.recordDriveFile(context, input.transcript, filed.driveFile);
       return {
@@ -325,7 +329,7 @@ export const transcription: ServerModule = {
               ?.forCall(context.workspace, loaded.call)
               .catch(() => undefined);
             if (orgFile || info?.autoCapture?.transcript) {
-              await fileTranscriptInDrive(context, { transcript }).catch((error) =>
+              await fileTranscriptInDrive(context, { transcript, preserveExisting: true }).catch((error) =>
                 server.app.log.warn(error, "Automatic transcript Drive filing failed"),
               );
             }
@@ -560,7 +564,7 @@ export const transcription: ServerModule = {
       },
       run: (input, context) => service.find(context, input),
     };
-    const fileInDrive: Capability<{ transcript: string; expectedRevision?: number; shareWithInvitees?: boolean }> = {
+    const fileInDrive: Capability<Filing> = {
       definition: {
         ...read,
         id: "transcription.transcript.file",
@@ -578,6 +582,10 @@ export const transcription: ServerModule = {
           {
             transcript: id,
             expectedRevision: revision,
+            preserveExisting: {
+              type: "boolean",
+              description: "Open a previously filed document without replacing its contents, including manual edits.",
+            },
             shareWithInvitees: {
               type: "boolean",
               description: "Share viewer access with active organization invitees of the meeting.",

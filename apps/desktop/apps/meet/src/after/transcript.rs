@@ -411,6 +411,7 @@ impl Speech {
             transcript: transcript.id.clone(),
             expected_revision: Some(transcript.revision),
             share_with_invitees: Some(false),
+            preserve_existing: Some(true),
         };
         cx.call_in::<TranscriptFile>(window, input, |this, answer, window, cx| match answer {
             Ok(answer) => {

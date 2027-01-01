@@ -1094,6 +1094,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const updatedDriveFile = await ok("drive.file.read", { id: readyTranscript.driveFile!.file }, ada);
     assert.match(JSON.stringify(updatedDriveFile), /425k/);
 
+    // A second reader may still see the create action after the first opened and edited the document.
+    const manual = "Review the edited rollout before distribution.";
+    await ok("office.doc.write", { id: refiledAfterEdit.file, text: manual }, ada);
+    const preserve = { transcript: transcriptId, preserveExisting: true };
+    assert.equal((await mcp("transcription.transcript.file", preserve, ada)).file, refiledAfterEdit.file);
+    assert.equal((await ok("transcription.transcript.file", preserve, ada)).file, refiledAfterEdit.file);
+    assert.ok(JSON.stringify(await ok("office.doc.read", { id: refiledAfterEdit.file }, ada)).includes(manual));
+    assert.notEqual((await app.capability("transcription.transcript.file", preserve, outsider)).status, 200);
+
     // Programmatic access to meeting media (`meet.media.get`, `meet.media.recording.get`, `meet.media.transcript.get`) over HTTP, MCP, and CLI!
     const overviewHttp = (await ok("meet.media.get", { meeting: meeting.id }, ada)) as MeetMediaOverview;
     assert.equal(overviewHttp.recordings.length, 1);

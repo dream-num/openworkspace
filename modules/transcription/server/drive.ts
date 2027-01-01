@@ -56,16 +56,23 @@ export function formatTranscriptDocument(title: string, transcript: Transcript, 
 }
 
 function docSnapshot(id: string, title: string, text: string) {
-  const paragraphs: { startIndex: number }[] = [];
+  // Native paragraph edits need an identity and an initial style, including blank lines.
+  const paragraphs = [];
   const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
   const dataStream = `${normalized.replace(/\n/g, "\r")}\r\n`;
   for (let i = 0; i < dataStream.length; i++) {
-    if (dataStream[i] === "\r") paragraphs.push({ startIndex: i });
+    if (dataStream[i] === "\r")
+      paragraphs.push({ startIndex: i, paragraphId: `para_${paragraphs.length}`, paragraphStyle: { lineSpacing: 1 } });
   }
   return {
     id,
     title,
-    body: { dataStream, textRuns: [], paragraphs, sectionBreaks: [{ startIndex: dataStream.length - 1 }] },
+    body: {
+      dataStream,
+      textRuns: [],
+      paragraphs,
+      sectionBreaks: [{ startIndex: dataStream.length - 1, sectionId: "section_0" }],
+    },
     documentStyle: {},
   };
 }
@@ -125,7 +132,7 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
     context: ExecutionContext,
     transcript: Transcript,
     callId: string,
-    opts: { shareWithInvitees?: boolean } = {},
+    opts: { shareWithInvitees?: boolean; preserveExisting?: boolean } = {},
   ): Promise<FiledTranscriptResult> {
     const { documents, authorization, memberships } = options;
     if (!documents)
@@ -148,65 +155,44 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
     const caller = callerOf(context);
     let resolvedFolder = transcript.driveFile?.folder;
 
-    let fileId = transcript.driveFile?.file;
-    let existingEntry = fileId ? await documents.entry(context.workspace, fileId) : undefined;
-    if (existingEntry && !existingEntry.inTrash && (await documents.allowed(caller, existingEntry.id, "read"))) {
-      // Update snapshot if caller has edit access so later proofreading corrections are reflected.
-      if (await documents.allowed(caller, existingEntry.id, "edit")) {
-        const current = await documents.read(caller, existingEntry.id).catch(() => undefined);
-        if (current) {
-          await documents
-            .save(
-              caller,
-              existingEntry.id,
-              { snapshot: docSnapshot(existingEntry.id, existingEntry.name, text), preview },
-              current.revision,
-            )
-            .catch(() => undefined);
-        }
+    const original = stableId("transcription.drive", context.workspace, transcript.id);
+    let fileId = transcript.driveFile?.file ?? original;
+    let existingEntry = await documents.entry(context.workspace, fileId);
+    // Filing may have succeeded before the transcript recorded the file link.
+    if ((!existingEntry || existingEntry.inTrash) && fileId !== original) {
+      fileId = original;
+      existingEntry = await documents.entry(context.workspace, fileId);
+    }
+    if (existingEntry && !existingEntry.inTrash) {
+      if (!(await documents.allowed(caller, fileId, "read")))
+        throw new WorkspaceError(
+          "forbidden",
+          "You do not have permission to access the existing Drive file for this transcript.",
+        );
+      // An editor opening a document, or an automatic retry, must not publish a new snapshot.
+      if (!opts.preserveExisting && (await documents.allowed(caller, fileId, "edit"))) {
+        const current = await documents.read(caller, fileId);
+        await documents.save(
+          caller,
+          fileId,
+          { snapshot: docSnapshot(fileId, existingEntry.name, text), preview },
+          current.revision,
+        );
       }
-      fileId = existingEntry.id;
       resolvedFolder = existingEntry.parentId ?? resolvedFolder;
     } else {
-      fileId = stableId("transcription.drive", context.workspace, transcript.id);
-      const entryById = await documents.entry(context.workspace, fileId);
-      if (entryById && !entryById.inTrash) {
-        if (!(await documents.allowed(caller, entryById.id, "read"))) {
-          throw new WorkspaceError(
-            "forbidden",
-            "You do not have permission to access the existing Drive file for this transcript.",
-          );
-        }
-        if (await documents.allowed(caller, entryById.id, "edit")) {
-          const current = await documents.read(caller, entryById.id).catch(() => undefined);
-          if (current) {
-            await documents
-              .save(
-                caller,
-                entryById.id,
-                { snapshot: docSnapshot(entryById.id, entryById.name, text), preview },
-                current.revision,
-              )
-              .catch(() => undefined);
-          }
-        }
-        existingEntry = entryById;
-        resolvedFolder = entryById.parentId ?? resolvedFolder;
-      } else {
-        const folder = await folderOf(documents, caller);
-        if (entryById?.inTrash)
-          fileId = stableId("transcription.drive", context.workspace, transcript.id, String(now()));
-        await documents.create(
-          caller,
-          { id: fileId, kind: "doc", name: baseTitle, parentId: folder },
-          {
-            snapshot: docSnapshot(fileId, baseTitle, text),
-            preview,
-          },
-        );
-        existingEntry = await documents.entry(context.workspace, fileId);
-        resolvedFolder = folder;
-      }
+      if (opts.preserveExisting && (transcript.driveFile || existingEntry?.inTrash))
+        throw new WorkspaceError("not_found", "The transcript document is unavailable.");
+      const folder = await folderOf(documents, caller);
+      if (existingEntry?.inTrash)
+        fileId = stableId("transcription.drive", context.workspace, transcript.id, String(now()));
+      await documents.create(
+        caller,
+        { id: fileId, kind: "doc", name: baseTitle, parentId: folder },
+        { snapshot: docSnapshot(fileId, baseTitle, text), preview },
+      );
+      existingEntry = await documents.entry(context.workspace, fileId);
+      resolvedFolder = folder;
     }
 
     const shared: { user: string; role: "viewer" | "editor" }[] = [];
