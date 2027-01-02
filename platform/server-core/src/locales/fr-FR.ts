@@ -1,8 +1,8 @@
 export default {
   "workspace.models.configure":
-    "Configurez d’abord une connexion à un modèle dans Console d’administration › Applications › Modèles d’IA.",
+    "Configurez d’abord une connexion à un modèle dans Administration › Applications › Modèles d’IA.",
   "workspace.retention.clear":
-    "Aucune obligation ni règle de conservation active ne bloque la suppression prévue par la règle.",
+    "Aucune obligation ni règle de conservation active ne bloque la suppression prévue par la politique.",
   "workspace.retention.expired":
     "La règle « {name} » autorise la suppression après {days, plural, one {# jour} other {# jours}} de conservation.",
   "workspace.retention.hold": "L’obligation de conservation « {name} » bloque la suppression. Motif : {reason}",

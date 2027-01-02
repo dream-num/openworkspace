@@ -13,8 +13,8 @@ export default {
     "有効期間が重なる {count, number} 件の情報源で {factKey} の値が異なります。［管理コンソール › アプリ › ナレッジ］で確認し、正式な値を選択してください。",
   "knowledge.notify.conflict.title": "ナレッジの情報が矛盾しています：{entityType}（{predicate}）",
   "knowledge.notify.sourceReview.body":
-    "利用者のフィードバックで {count, number} 件の情報源が「{reason}」として報告されました。古い情報や矛盾は {conflicts, number} 件です。モデルの調整前に［管理コンソール › アプリ › ナレッジ］で情報源の有効性を確認してください。",
-  "knowledge.notify.sourceReview.missingSources": "出典がない",
+    "ユーザーのフィードバックにより、{count, plural, other {# 件の情報源}}が「{reason}」として報告されました（古い情報や矛盾の指摘：{conflicts, plural, other {# 件}}）。モデルの調整前に［管理コンソール › アプリ › ナレッジ］で情報源の有効性を確認してください。",
+  "knowledge.notify.sourceReview.missingSources": "出典なし",
   "knowledge.notify.sourceReview.outOfDate": "情報が古い",
   "knowledge.notify.sourceReview.title": "ナレッジの情報源の確認依頼（{reason}）",
   "knowledge.notify.conflict.accept": "選択肢 {number} を採用",

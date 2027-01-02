@@ -69,7 +69,7 @@ export default {
   },
   "ru-RU": {
     "forms.assistant": {
-      name: "ИИ-помощник для форм",
+      name: "ИИ-ассистент для форм",
       description: "Создаёт черновики форм по описанию, предлагает вопросы и обобщает ответы в свободной форме.",
     },
   },
@@ -88,7 +88,7 @@ export default {
   },
   "id-ID": {
     "forms.assistant": {
-      name: "Asisten AI untuk formulir",
+      name: "Asisten AI Formulir",
       description: "Menyusun draf formulir dari deskripsi, menyarankan pertanyaan, dan merangkum jawaban terbuka.",
     },
   },
@@ -101,7 +101,7 @@ export default {
   "ar-SA": {
     "forms.assistant": {
       name: "مساعد الذكاء الاصطناعي للنماذج",
-      description: "يُعدّ مسودات النماذج من وصف ويقترح أسئلة ويلخّص الإجابات المفتوحة.",
+      description: "يُعدّ مسودات النماذج استنادًا إلى وصف، ويقترح أسئلة، ويلخّص الإجابات المفتوحة.",
     },
   },
   "fa-IR": {

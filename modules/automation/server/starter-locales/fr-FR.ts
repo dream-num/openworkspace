@@ -43,7 +43,7 @@ export default {
       "Aucun créneau libre pendant les heures de travail. Choisissez une autre date dans Agenda, puis confirmez ici le traitement de cette action.",
     timeChanged:
       "Le créneau examiné n’est plus libre. Choisissez une autre heure dans Agenda, puis confirmez ici le traitement de cette action.",
-    saveDraft: "Enregistrer un brouillon sans destinataire dans cette boîte mail ?",
+    saveDraft: "Enregistrer un brouillon sans destinataire dans cette boîte de messagerie ?",
     subject: "Objet",
     longDraft:
       "Vérifiez les décisions et actions à l’étape du compte rendu de cette exécution. Le brouillon les reprend intégralement.",
@@ -79,9 +79,9 @@ export default {
       ],
     },
     "new-file": {
-      name: "Avertir une conversation à la création d’une feuille de calcul",
+      name: "Notifier une conversation à la création d’une feuille de calcul",
       description:
-        "Lorsqu’une personne crée une feuille de calcul dans Drive, publiez son nom dans la conversation Chat de votre choix.",
+        "Lorsqu’une personne crée une feuille de calcul dans Drive, son nom est publié dans la conversation Chat de votre choix.",
       steps: ["À la création d’une feuille de calcul dans Drive", "Publier son nom dans une conversation Chat"],
     },
     "reviewed-announcement": {
@@ -99,15 +99,15 @@ export default {
       description:
         "Permettez aux employés de sélectionner l’agent de l’organisation dans un espace Chat interne. La personne responsable examine la réponse avant sa publication dans l’espace.",
       steps: [
-        "Un employé sélectionne l’agent dans son espace",
+        "Un employé sélectionne l’agent de l’organisation dans l’espace",
         "Rédiger une réponse à partir du message reçu",
-        "Demander l’avis de la personne responsable avant publication",
+        "Faire examiner la réponse par la personne responsable avant publication",
       ],
     },
     "meeting-minutes": {
       name: "Rédiger un compte rendu dès que la transcription de ma réunion est prête",
       description:
-        "À chaque nouvelle transcription demandée, le modèle choisi par l’organisation rédige un compte rendu privé en citant cette version de la transcription.",
+        "Dès qu’une transcription de réunion que vous avez demandée est prête, le modèle choisi par l’organisation rédige un compte rendu privé en citant cette version.",
       steps: [
         "La transcription de votre réunion est prête",
         "Rédiger un compte rendu privé à partir de la version terminée",
@@ -116,10 +116,10 @@ export default {
     "meeting-notes-doc": {
       name: "Conserver mon compte rendu dans un document privé",
       description:
-        "Une fois le compte rendu prêt, enregistrez son texte avec les citations dans Drive et recevez une notification contenant le lien vers le document.",
+        "Une fois le compte rendu prêt, son contenu avec les citations est enregistré dans votre Drive et vous recevez une notification contenant le lien vers le document.",
       steps: [
         "Votre compte rendu privé est prêt",
-        "Créer un document personnel pour cette version",
+        "Créer un document privé pour cette version",
         "Recevoir une notification dès que le document est disponible",
       ],
     },
@@ -129,7 +129,7 @@ export default {
         "Lorsqu’une action est ajoutée ou modifiée dans votre compte rendu, une tâche en attente est proposée à la personne désignée. Les actions non attribuées vous reviennent. Chacun décide d’accepter ou non.",
       steps: [
         "Votre compte rendu contient des actions à mener",
-        "Proposer chaque action une fois à son responsable ou à vous",
+        "Proposer chaque action à la personne responsable ou à vous-même",
       ],
     },
     "org-database-sync": {
@@ -153,7 +153,7 @@ export default {
     "watch-sources-weekly": {
       name: "Suivre ces sources chaque semaine",
       description:
-        "Chaque lundi matin, consultez les nouveautés via un service de recherche ou d’extraction de contenu connecté, résumez les principaux changements avec leurs sources et enregistrez la synthèse dans un document sur Drive.",
+        "Chaque lundi matin, ce flux consulte les nouveautés via un service de recherche ou d’extraction de contenu connecté, résume les principaux changements avec leurs sources et enregistre la synthèse dans un document sur Drive.",
       steps: [
         "Démarrer chaque lundi à 09:00",
         "Consulter la source externe de recherche ou de lecture connectée",
@@ -173,7 +173,7 @@ export default {
     "meeting-followup-calendar": {
       name: "Examiner le créneau prévu pour les actions de ma réunion",
       description:
-        "Pour une action datée dans votre compte rendu privé, examinez le premier créneau libre de 30 minutes de vos heures de travail ce jour-là. Votre approbation le réserve dans votre agenda sans inviter personne.",
+        "Pour une action datée dans votre compte rendu privé, examinez le premier créneau libre de 30 minutes pendant vos heures de travail ce jour-là. Votre approbation le réserve dans votre agenda sans inviter personne.",
       steps: [
         "Votre compte rendu privé est prêt",
         "Examiner l’action, la date et le créneau proposé",

@@ -1,23 +1,23 @@
 export default {
   "notifications.digest.account":
-    "{count, plural, one {# مورد اطلاعی یا جمع‌شده گردآوری شد} other {# مورد اطلاعی یا جمع‌شده گردآوری شد}}.",
+    "{count, plural, one {# مورد اطلاع‌رسانی یا جمع‌شده گردآوری شد} other {# مورد اطلاع‌رسانی یا جمع‌شده گردآوری شد}}.",
   "notifications.notice.delivery.upgrade":
-    "ارسال پس از ارتقا متوقف شد چون فهرست اصلی گیرندگان قابل تأیید نیست. پیش از ارسال مجدد بررسی کنید چه کسانی اطلاعیه را دریافت کرده‌اند.",
+    "ارسال در حین ارتقا متوقف شد چون فهرست اصلی گیرندگان قابل تأیید نیست. پیش از ارسال مجدد، بررسی کنید چه کسانی اطلاعیه را دریافت کرده‌اند.",
   "notifications.notice.delivery.audience": "فهرست گیرندگان تغییر کرد. اطلاعیه را دوباره بررسی کنید.",
   "notifications.notice.delivery.author": "نویسنده دیگر مجاز به ارسال اطلاعیه نیست.",
   "notifications.notice.delivery.cancelled": "ارسال لغو شد.",
   "notifications.notice.delivery.stopped": "ارسال متوقف شد. پیش از تلاش دوباره مجوزها و اطلاعیه را بررسی کنید.",
   "notifications.request.fileReview": "{who} از شما خواسته است فایل «{name}» (نسخهٔ {version}) را تأیید کنید",
-  "notifications.request.review": "{who} درخواست بررسی تغییرات «{name}» را فرستاد",
+  "notifications.request.review": "{who} برای «{name}» درخواست بررسی ارسال کرد",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "واگذار شد: {title}",
   "notifications.call.missed": "تماس بی‌پاسخ از {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} در حال تماس با شماست",
   "notifications.chat.title":
-    "{reason, select, direct {{actor} برایتان پیام فرستاد} mention {{actor} در گپ به شما اشاره کرد} thread {{actor} در رشته‌گفتگویی که دنبال می‌کنید پاسخ داد} other {{actor} پیامی منتشر کرد}}",
+    "{reason, select, direct {{actor} برایتان پیام فرستاد} mention {{actor} در گپ به شما اشاره کرد} thread {{actor} در رشتهٔ گفتگویی که دنبال می‌کنید پاسخ داد} other {{actor} پیامی فرستاد}}",
   "notifications.chat.unnamed":
-    "{reason, select, direct {پیام خصوصی جدید} mention {در گپ به شما اشاره شد} thread {پاسخ جدید در رشته‌گفتگویی که دنبال می‌کنید} other {پیام جدید در گپ}}",
+    "{reason, select, direct {پیام خصوصی جدید} mention {در گپ به شما اشاره شد} thread {پاسخ جدید در رشتهٔ گفتگویی که دنبال می‌کنید} other {پیام جدید در گپ}}",
   "notifications.commentAdded": "{actor} برای فایلی که دنبال می‌کنید نظر گذاشت",
   "notifications.commentReply": "{actor} به نظر شما پاسخ داد",
   "notifications.delegateNeedsAccess": "همکاری را انتخاب کنید که اجازهٔ رسیدگی به این مورد را دارد.",
@@ -36,14 +36,15 @@ export default {
   "notifications.notice.body": "{text}",
   "notifications.notice.title": "{organization}: {title}",
   "notifications.outbound.problem.address":
-    "نشانی فرستنده وجود ندارد. دامنه سازمان را تأیید یا نشانی فرستنده را تنظیم کنید.",
-  "notifications.outbound.problem.host": "میزبان رله SMTP تنظیم نشده است.",
+    "نشانی فرستنده وجود ندارد. دامنهٔ سازمان را تأیید یا نشانی فرستنده را تنظیم کنید.",
+  "notifications.outbound.problem.host": "میزبان رلهٔ SMTP تنظیم نشده است.",
   "notifications.outbound.problem.notReady": "سرور ایمیل سازمان آماده نیست.",
-  "notifications.outbound.problem.off": "روش ارسال انتخاب نشده است. سرور ایمیل سازمان یا رله SMTP را انتخاب کنید.",
-  "notifications.outbound.problem.password": "گذرواژه رله SMTP تنظیم نشده است.",
-  "notifications.outbound.problem.tls": "بدون TLS فقط رله محلی در دسترس است. STARTTLS یا TLS را انتخاب کنید.",
+  "notifications.outbound.problem.off": "روش ارسال انتخاب نشده است. سرور ایمیل سازمان یا رلهٔ SMTP را انتخاب کنید.",
+  "notifications.outbound.problem.password": "گذرواژهٔ رلهٔ SMTP تنظیم نشده است.",
+  "notifications.outbound.problem.tls":
+    "بدون TLS، رله فقط روی همین دستگاه در دسترس است. STARTTLS یا TLS را انتخاب کنید.",
   "notifications.outbound.problem.unavailable":
-    "هیچ برنامه‌ای سرور ایمیل اختصاصی سازمان را فراهم نمی‌کند. رله SMTP را انتخاب کنید.",
+    "هنوز هیچ برنامه‌ای سرور ایمیل اختصاصی سازمان را فراهم نمی‌کند. رلهٔ SMTP را انتخاب کنید.",
   "notifications.outbound.test.subject": "پیام آزمایشی از {organization}",
   "notifications.outbound.test.text":
     "این پیام برای آزمایش ارسال ایمیل از فضای کاری {organization} است. پیام از نشانی {from} {route, select, server {از طریق سرور ایمیل خود سازمان} other {از طریق رلهٔ SMTP به نشانی {host}}} فرستاده شد.\n\nاگر این پیام را دریافت کرده‌اید، دعوت‌نامه‌ها، اعلان‌های ایمیلی و اطلاعیه‌ها نیز به همین روش می‌رسند. نیازی به کار دیگری نیست.",
@@ -60,8 +61,8 @@ export default {
   "notifications.unavailable": "جزئیات اعلان در دسترس نیست.",
   "notifications.attention.reason.delegated": "شما به‌جای همکاری که حضور ندارد رسیدگی می‌کنید.",
   "notifications.attention.reason.delegatedWith": "شما به‌جای همکاری که حضور ندارد رسیدگی می‌کنید. {reason}",
-  "notifications.attention.reason.handedOver": "{person} این را به شما واگذار کرد.",
-  "notifications.attention.reason.handedOverNote": "{person} این را به شما واگذار کرد: {note}",
+  "notifications.attention.reason.handedOver": "{person} این مورد را به شما واگذار کرد.",
+  "notifications.attention.reason.handedOverNote": "{person} این مورد را به شما واگذار کرد: {note}",
   "notifications.attention.reason.escalated":
-    "هیچ‌کس تا {minutes, plural, one {# دقیقه} other {# دقیقه}} به این مورد رسیدگی نکرد.",
+    "هیچ‌کس ظرف {minutes, plural, one {# دقیقه} other {# دقیقه}} به این مورد رسیدگی نکرد.",
 };

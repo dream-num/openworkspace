@@ -243,7 +243,7 @@ for (const viewport of [
       await expect(sealed).toBeDisabled();
       await expect(sealed).toHaveAttribute(
         "title",
-        "An encrypted space has no agent: the workspace cannot read what is written here for one.",
+        "An encrypted space can't have an agent because the workspace can't read its messages.",
       );
       await page.keyboard.press("Escape");
       const group = await call<ConversationView>(page, "chat.conversation.create", {

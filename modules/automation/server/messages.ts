@@ -10,7 +10,7 @@ export default {
   "automation.notify.review": "Your personal flow is waiting for your review",
   "automation.notify.answerKept": "{app} answered you privately",
   "automation.notify.answerKeptBody":
-    "Someone in the conversation may not see this answer, so it is in the task's page.",
+    "Someone in the conversation may not see this answer, so it is on the task's page.",
   "automation.datasync.schemadrift": "Flow paused due to schema drift",
   "automation.datasync.schemadriftBody":
     "{flow} was paused because the source schema changed. Review and confirm the new schema before resuming.",

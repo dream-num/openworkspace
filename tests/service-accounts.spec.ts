@@ -224,7 +224,7 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     await creating.getByRole("button", { name: "Create service account" }).click();
 
     // The secret is on the screen this once, with the id to sign in with and where.
-    const issued = hedy.getByRole("dialog", { name: `Credential of ${name}` });
+    const issued = hedy.getByRole("dialog", { name: `Credential for ${name}` });
     await expect(issued.getByRole("alert")).toContainText("It is shown only this once");
     const secret = (await issued.getByText(/^ows_[\w-]{43}$/).textContent())!;
     await expect(issued.getByText(`${PAGE}/workspace-api/oauth/token`, { exact: true })).toBeVisible();
@@ -272,12 +272,12 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     await detail.getByRole("tab", { name: "Credentials", exact: true }).click();
 
     // Rotated without an overlap: the page says the previous credentials end now, and they do; the new secret works.
-    await detail.getByRole("button", { name: `Rotate the credential of ${name}` }).click();
-    const rotating = hedy.getByRole("dialog", { name: `Rotate the credential of ${name}` });
+    await detail.getByRole("button", { name: `Rotate credential for ${name}` }).click();
+    const rotating = hedy.getByRole("dialog", { name: `Rotate credential for ${name}` });
     await expect(rotating.getByLabel("Previous credentials keep working")).toHaveValue("longest");
     await rotating.getByLabel("Previous credentials keep working").selectOption({ label: "Not at all: end them now" });
     await rotating.getByRole("button", { name: "Rotate credential" }).click();
-    const again = hedy.getByRole("dialog", { name: `Credential of ${name}` });
+    const again = hedy.getByRole("dialog", { name: `Credential for ${name}` });
     await expect(again.getByText(/^The previous credentials work until /)).toBeVisible();
     const next = (await again.getByText(/^ows_[\w-]{43}$/).textContent())!;
     expect(next).not.toBe(secret);
@@ -290,9 +290,9 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     expect((await renewed.get(api("files"))).status()).toBe(200);
 
     // Revoked, after she is told what stops: the next call is refused, and the page says it has no credential.
-    await detail.getByRole("button", { name: `Revoke the credentials of ${name}` }).click();
-    const revoking = hedy.getByRole("dialog", { name: `Revoke the credentials of ${name}?` });
-    await expect(revoking).toContainText("every token made with them stops working at once");
+    await detail.getByRole("button", { name: `Revoke credentials for ${name}` }).click();
+    const revoking = hedy.getByRole("dialog", { name: `Revoke credentials for ${name}?` });
+    await expect(revoking).toContainText("all tokens created with them stop working immediately");
     await revoking.getByRole("button", { name: "Revoke credentials" }).click();
     await expect(revoking).toHaveCount(0);
     await expect(detail).toContainText("No credential. Rotate to give it one.");

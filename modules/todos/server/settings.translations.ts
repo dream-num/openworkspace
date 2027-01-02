@@ -4,62 +4,62 @@ export default {
   "zh-CN": zhCN,
   "zh-TW": {
     "todos.personalTaskRules": {
-      label: "我的自動任務規則",
-      description: "選擇是否在工作時間安排將到期的任務，或確認您主持的會議中有日期的待辦事項。",
+      label: "我的工作自動化規則",
+      description: "選擇是否在工作時間內安排設有期限的工作，或確認你舉辦的會議中已定日期的待辦事項。",
     },
     "todos.allowPersonalTaskRules": {
-      label: "允許的個人任務規則",
-      description: "員工可為自己的任務選擇哪些排程或會議事項確認規則。",
+      label: "允許使用的個人工作規則",
+      description: "選擇員工可為自己的工作啟用哪些時間安排或會議確認規則。",
     },
     "todos.reminderMinutes": {
       label: "到期前提醒",
-      description: "在待辦事項到期前幾分鐘提醒擁有者。Google Calendar 預設提前 30 分鐘。設為 0 則在到期時提醒。",
+      description: "在工作到期前幾分鐘提醒負責人。預設為 30 分鐘，設為 0 表示到期時提醒。",
     },
   },
   "zh-HK": {
     "todos.personalTaskRules": {
-      label: "我的自動任務規則",
-      description: "選擇是否在辦公時間安排即將到期的工作，或確認您主持的會議中有日期的待辦事項。",
+      label: "我的自動工作規則",
+      description: "選擇是否在辦公時間安排即將到期的工作，或確認你主持的會議中已定日期的待辦事項。",
     },
     "todos.allowPersonalTaskRules": {
       label: "允許的個人工作規則",
-      description: "員工可為自己的工作選擇哪些排程或會議事項確認規則。",
+      description: "選擇員工可為自己的工作啟用哪些排程或會議事項確認規則。",
     },
     "todos.reminderMinutes": {
       label: "到期前提醒",
-      description: "在待辦事項到期前幾分鐘提醒擁有者。Google Calendar 預設提前 30 分鐘。設為 0 則在到期時提醒。",
+      description: "設定在待辦事項到期前多少分鐘提醒擁有者。Google Calendar 預設提前 30 分鐘，設為 0 則在到期時提醒。",
     },
   },
   "ja-JP": {
     "todos.personalTaskRules": {
       label: "自分のタスク自動化ルール",
       description:
-        "期限のあるタスクを勤務時間内に予定するか、自分が主催した会議の期日付きの対応事項を確認するかを選びます。",
+        "期限のあるタスクを勤務時間内に予定するかどうか、また自分が主催した会議の期日付きアクション項目を確認するかどうかを選択します。",
     },
     "todos.allowPersonalTaskRules": {
       label: "許可する個人用タスクルール",
-      description: "従業員が自分のタスクに選べる予定作成ルールや会議の対応事項の確認ルールを指定します。",
+      description: "従業員が自分のタスクで有効にできるスケジュール作成ルールや会議確認ルールを選択します。",
     },
     "todos.reminderMinutes": {
       label: "期限前のリマインダー",
       description:
-        "期限の何分前に担当者へ通知するかを指定します。Google Calendar の既定値は 30 分前です。0 なら期限の時刻に通知します。",
+        "タスクの期限の何分前に担当者へ通知するかを指定します。既定は 30 分前で、0 にすると期限の時刻に通知します。",
     },
   },
   "ko-KR": {
     "todos.personalTaskRules": {
-      label: "내 자동 작업 규칙",
+      label: "내 할 일 자동화 규칙",
       description:
-        "기한이 있는 작업을 근무 시간에 배정하거나 직접 주최한 회의의 날짜가 지정된 후속 작업을 확인하도록 선택합니다.",
+        "기한이 있는 할 일을 근무 시간에 배정하거나 직접 주최한 회의의 날짜가 지정된 후속 작업을 확인하도록 설정합니다.",
     },
     "todos.allowPersonalTaskRules": {
-      label: "허용된 개인 작업 규칙",
-      description: "직원이 자신의 작업에 선택할 수 있는 일정 계획 및 회의 후속 작업 확인 규칙을 지정합니다.",
+      label: "허용할 개인 할 일 규칙",
+      description: "직원이 자신의 할 일에 사용할 수 있는 일정 계획 및 회의 후속 작업 확인 규칙을 선택합니다.",
     },
     "todos.reminderMinutes": {
       label: "기한 전 알림",
       description:
-        "할 일 기한 몇 분 전에 담당자에게 알릴지 정합니다. Google Calendar의 기본값은 30분 전입니다. 0이면 기한에 알립니다.",
+        "할 일 기한 몇 분 전에 담당자에게 알릴지 설정합니다. 기본값은 30분 전이며, 0으로 설정하면 마감 시간에 알립니다.",
     },
   },
   "fr-FR": {
@@ -83,24 +83,24 @@ export default {
     "todos.personalTaskRules": {
       label: "Meine automatischen Aufgabenregeln",
       description:
-        "Legen Sie fest, ob fällige Aufgaben in der Arbeitszeit eingeplant oder terminierte Maßnahmen aus Ihren eigenen Besprechungen bestätigt werden sollen.",
+        "Legen Sie fest, ob fällige Aufgaben innerhalb der Arbeitszeit eingeplant oder terminierte Aktionspunkte aus Ihren eigenen Besprechungen bestätigt werden sollen.",
     },
     "todos.allowPersonalTaskRules": {
       label: "Zulässige persönliche Aufgabenregeln",
       description:
-        "Welche Regeln Beschäftigte für die Planung eigener Aufgaben oder die Bestätigung von Maßnahmen aus Besprechungen wählen können.",
+        "Welche Regeln Beschäftigte für die Planung eigener Aufgaben oder die Bestätigung von Aktionspunkten aus Besprechungen wählen können.",
     },
     "todos.reminderMinutes": {
       label: "Erinnerung vor Fälligkeit",
       description:
-        "Minuten vor Fälligkeit, zu denen die zuständige Person erinnert wird. Bei Google Calendar sind es standardmäßig 30 Minuten. 0 erinnert bei Fälligkeit.",
+        "Minuten vor Fälligkeit, zu denen die zuständige Person erinnert wird. Standardmäßig 30 Minuten (entspricht Google Kalender); 0 erinnert bei Fälligkeit.",
     },
   },
   "es-ES": {
     "todos.personalTaskRules": {
       label: "Mis reglas automáticas de tareas",
       description:
-        "Elige si quieres programar tareas con vencimiento en horario laboral o confirmar las acciones con fecha de las reuniones que organizaste.",
+        "Elige si quieres programar tareas con vencimiento en horario laboral o confirmar las acciones con fecha de las reuniones que organizas.",
     },
     "todos.allowPersonalTaskRules": {
       label: "Reglas de tareas personales permitidas",
@@ -156,12 +156,12 @@ export default {
     "todos.allowPersonalTaskRules": {
       label: "Regras de tarefas pessoais permitidas",
       description:
-        "Regras que os funcionários podem escolher para planejar tarefas próprias ou confirmar ações das reuniões.",
+        "Escolha quais regras os funcionários podem ativar para agendar suas tarefas ou confirmar ações de reuniões.",
     },
     "todos.reminderMinutes": {
       label: "Lembrete antes do vencimento",
       description:
-        "Minutos de antecedência para avisar o responsável. O padrão do Google Calendar é 30 minutos. Com 0, o aviso ocorre no vencimento.",
+        "Minutos de antecedência para lembrar o responsável. O padrão é 30 minutos; com 0, o lembrete ocorre no vencimento.",
     },
   },
   "ru-RU": {
@@ -173,19 +173,19 @@ export default {
     "todos.allowPersonalTaskRules": {
       label: "Разрешённые личные правила для задач",
       description:
-        "Какие правила планирования своих задач или подтверждения действий после встреч могут выбирать сотрудники.",
+        "Выберите, какие правила планирования задач и подтверждения действий после встреч сотрудники могут включать для себя.",
     },
     "todos.reminderMinutes": {
       label: "Напоминание до срока",
       description:
-        "За сколько минут до срока напомнить владельцу задачи. В Google Calendar по умолчанию 30 минут. При 0 напоминание придёт в момент срока.",
+        "За сколько минут до срока напоминать исполнителю задачи. По умолчанию — 30 минут; значение 0 означает напоминание в момент наступления срока.",
     },
   },
   "pl-PL": {
     "todos.personalTaskRules": {
       label: "Moje reguły automatyzacji zadań",
       description:
-        "Wybierz, czy planować zadania z terminem w godzinach pracy lub potwierdzać działania z datą ze spotkań, które organizujesz.",
+        "Wybierz, czy planować zadania z terminem w godzinach pracy lub potwierdzać działania z wyznaczonym terminem ze spotkań, które organizujesz.",
     },
     "todos.allowPersonalTaskRules": {
       label: "Dozwolone reguły zadań osobistych",
@@ -195,24 +195,24 @@ export default {
     "todos.reminderMinutes": {
       label: "Przypomnienie przed terminem",
       description:
-        "Ile minut przed terminem przypomnieć właścicielowi zadania. Google Calendar domyślnie używa 30 minut. Przy 0 przypomnienie przyjdzie w chwili upływu terminu.",
+        "Ile minut przed terminem przypomnieć osobie odpowiedzialnej za zadanie. Domyślnie 30 minut; wartość 0 oznacza przypomnienie w momencie upływu terminu.",
     },
   },
   "sk-SK": {
     "todos.personalTaskRules": {
       label: "Moje pravidlá automatizácie úloh",
       description:
-        "Vyberte, či plánovať úlohy s termínom v pracovnom čase alebo potvrdzovať kroky s dátumom zo stretnutí, ktoré ste zorganizovali.",
+        "Vyberte, či chcete plánovať úlohy s termínom v pracovnom čase alebo potvrdzovať kroky s dátumom zo stretnutí, ktoré ste zorganizovali.",
     },
     "todos.allowPersonalTaskRules": {
       label: "Povolené pravidlá osobných úloh",
       description:
-        "Ktoré pravidlá plánovania vlastných úloh alebo potvrdzovania krokov zo stretnutí môžu zamestnanci zvoliť.",
+        "Vyberte, ktoré pravidlá plánovania vlastných úloh alebo potvrdzovania krokov zo stretnutí si zamestnanci môžu zapnúť.",
     },
     "todos.reminderMinutes": {
       label: "Pripomienka pred termínom",
       description:
-        "Koľko minút pred termínom pripomenúť úlohu vlastníkovi. Google Calendar používa predvolene 30 minút. Pri 0 príde pripomienka v čase termínu.",
+        "Koľko minút pred termínom pripomenúť úlohu vlastníkovi. Predvolene 30 minút; hodnota 0 znamená pripomienku v čase termínu.",
     },
   },
   "id-ID": {
@@ -234,14 +234,14 @@ export default {
   },
   "vi-VN": {
     "todos.personalTaskRules": {
-      label: "Quy tắc tác vụ tự động của tôi",
+      label: "Quy tắc tự động hóa việc cần làm của tôi",
       description:
-        "Chọn lên lịch nhiệm vụ có hạn chót trong giờ làm việc hoặc xác nhận việc có ngày cụ thể từ cuộc họp do bạn tổ chức.",
+        "Chọn tự động xếp lịch trong giờ làm việc cho các việc có hạn, hoặc xác nhận đầu việc có ngày cụ thể từ cuộc họp do bạn tổ chức.",
     },
     "todos.allowPersonalTaskRules": {
-      label: "Quy tắc nhiệm vụ cá nhân được phép",
+      label: "Quy tắc việc cần làm cá nhân được phép",
       description:
-        "Các quy tắc lên lịch hoặc xác nhận việc sau cuộc họp mà nhân viên có thể chọn cho nhiệm vụ của mình.",
+        "Chọn các quy tắc lên lịch hoặc xác nhận việc sau cuộc họp mà nhân viên có thể bật cho việc cần làm của mình.",
     },
     "todos.reminderMinutes": {
       label: "Lời nhắc trước hạn",
@@ -253,16 +253,16 @@ export default {
     "todos.personalTaskRules": {
       label: "قواعد مهامي التلقائية",
       description:
-        "اختر جدولة المهام ذات المواعيد النهائية خلال ساعات العمل أو تأكيد الإجراءات المؤرّخة من الاجتماعات التي نظّمتها.",
+        "اختر ما إذا كنت تريد جدولة المهام ذات المواعيد النهائية خلال ساعات العمل، أو تأكيد بنود العمل المؤرّخة في الاجتماعات التي تنظّمها.",
     },
     "todos.allowPersonalTaskRules": {
       label: "قواعد المهام الشخصية المسموح بها",
-      description: "قواعد التخطيط أو تأكيد إجراءات الاجتماعات التي يمكن للموظفين اختيارها لمهامهم.",
+      description: "اختر قواعد الجدولة أو تأكيد بنود الاجتماعات التي يمكن للموظفين تفعيلها لمهامهم.",
     },
     "todos.reminderMinutes": {
       label: "تذكير قبل موعد الاستحقاق",
       description:
-        "عدد الدقائق قبل الاستحقاق لتذكير صاحب المهمة. القيمة التلقائية في Google Calendar هي 30 دقيقة. اختر 0 للتذكير عند الاستحقاق.",
+        "عدد الدقائق التي يُذكَّر فيها المسؤول قبل موعد استحقاق المهمة. القيمة الافتراضية هي 30 دقيقة، وعيّنها على 0 للتذكير عند الاستحقاق.",
     },
   },
   "fa-IR": {
@@ -278,7 +278,7 @@ export default {
     "todos.reminderMinutes": {
       label: "یادآوری پیش از سررسید",
       description:
-        "چند دقیقه پیش از سررسید به صاحب کار یادآوری شود. پیش‌فرض Google Calendar برابر ۳۰ دقیقه است. با ۰، یادآوری در لحظهٔ سررسید انجام می‌شود.",
+        "چند دقیقه پیش از سررسید به مسئول کار یادآوری شود. پیش‌فرض Google Calendar برابر ۳۰ دقیقه است. با ۰، یادآوری در لحظهٔ سررسید انجام می‌شود.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

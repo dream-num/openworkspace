@@ -8,7 +8,7 @@
       "description": "人和智能体记下的待办：清单、截止日期与计划时间、重复、子任务、相关成员及来源。"
     },
     "zh-TW": {
-      "name": "工作事項",
+      "name": "工作",
       "description": "使用者和代理程式可管理清單、期限、預定時間、重複排程、子步驟、相關成員及每項工作的來源。"
     },
     "ja-JP": {
@@ -17,11 +17,11 @@
     },
     "ko-KR": {
       "name": "할 일",
-      "description": "사람과 에이전트가 목록, 기한, 예정 시간, 반복 일정, 단계, 관련 구성원과 각 할 일의 출처를 관리합니다."
+      "description": "사용자와 에이전트가 목록, 마감일 및 예정 시간, 반복, 하위 단계, 관련 구성원, 출처와 함께 할 일을 관리합니다."
     },
     "de-DE": {
       "name": "Aufgaben",
-      "description": "Menschen und Agenten verwalten Listen, Fristen, geplante Zeiten, Wiederholungen, Teilschritte, beteiligte Personen und die Herkunft jeder Aufgabe."
+      "description": "Aufgaben für Personen und Agenten: Listen, Fälligkeiten, geplante Zeiten, Wiederholungen, Teilschritte, beteiligte Personen und die Herkunft jeder Aufgabe."
     },
     "fr-FR": {
       "name": "Tâches",
@@ -37,11 +37,11 @@
     },
     "ar-SA": {
       "name": "المهام",
-      "description": "يدير الأشخاص والوكلاء قوائم المهام ومواعيد استحقاقها وأوقاتها المقررة وتكرارها وخطواتها وأعضاءها المعنيين ومصدر كل مهمة."
+      "description": "يدير الأشخاص والوكلاء قوائم المهام ومواعيد استحقاقها وأوقاتها المقررة وتكرارها وخطواتها والأعضاء المرتبطين بها ومصدر كل مهمة."
     },
     "zh-HK": {
       "name": "工作",
-      "description": "管理使用者和智能體的待辦事項，包括清單、限期、預定時間、重複設定、步驟、相關成員和來源。"
+      "description": "管理用戶和代理程式的待辦事項，包括清單、限期、預定時間、重複設定、步驟、相關成員和來源。"
     },
     "ca-ES": {
       "name": "Tasques",
@@ -53,7 +53,7 @@
     },
     "ru-RU": {
       "name": "Задачи",
-      "description": "Задачи людей и агентов со списками, сроками, плановым временем, повторами, этапами, участниками и источниками."
+      "description": "Задачи пользователей и агентов: списки, сроки и запланированное время, повторы, шаги, участники и источники."
     },
     "pl-PL": {
       "name": "Zadania",

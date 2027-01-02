@@ -7,7 +7,7 @@ export default {
     title: "Raport roczny",
     subtitle: "Budynki znów służą ludziom",
     summary:
-      "Rok odnowy w trzech miastach. Wykorzystaliśmy istniejącą przestrzeń, by mogło z niej korzystać więcej osób.",
+      "Rok odnowy w trzech miastach. Przywróciliśmy do użytku istniejącą przestrzeń, by mogło z niej korzystać więcej osób.",
     highlights: "18 budynków    /    34 800 m² znów w użyciu    /    89% zajęte",
     resultsLabel: "AXIS    /    WYNIKI        02",
     resultsTitle: "Więcej miejsca, mniej wyburzeń",
@@ -59,7 +59,7 @@ export default {
     schedule: "Harmonogram dostawy",
     approval: "19 sie    /    Zatwierdzenie listy ujęć i rezerwacja dwóch dni sesji.",
     selection: "27 sie    /    Wybór 24 kadrów ze stykówek i przesłanie uwag w jednym zestawie.",
-    transfer: "4 wrz    /    Odbiór pełnowymiarowych plików TIFF i internetowych JPEG prywatnym kanałem.",
+    transfer: "4 wrz    /    Odbiór pełnowymiarowych plików TIFF i wersji JPEG do internetu prywatnym transferem.",
     book: "Rezerwacja",
     booking:
       "Prosimy o adres pracowni, kontakt do osoby zapewniającej dostęp i ostateczną listę szkliw. Potwierdzimy próbę oświetlenia i liczbę potrzebnych naczyń.",
@@ -81,7 +81,7 @@ export default {
     video: "Krótki film",
     search: "Wyszukiwarka",
     all: "Wszystkie kanały",
-    attribution: "CZERWIEC–SIERPIEŃ    /    Zamówienia przypisano pierwszej zarejestrowanej wizycie.",
+    attribution: "CZERWIEC–SIERPIEŃ    /    Zamówienia przypisane do pierwszej śledzonej wizyty.",
     repeatLabel: "CITRA    /    KOLEJNE ZAMÓWIENIA        02",
     repeatTitle: "Kto wrócił?",
     repeat:
@@ -107,7 +107,7 @@ export default {
     subtitle: "Projekt obsługi dla Dockside Clinics",
     summary:
       "Rano kolejka tworzy się przed otwarciem rejestracji. W ciągu sześciu tygodni sprawdzimy prostszą rejestrację w dwóch przychodniach i zmierzymy czas oczekiwania na kontakt z pielęgniarką.",
-    duration: "Czas",
+    duration: "Czas trwania",
     sites: "Miejsca próby",
     fee: "Stała opłata",
     weeks: "6 tygodni",
@@ -120,7 +120,7 @@ export default {
     shifts:
       "Obserwować cztery poranne zmiany. Zapisać czas przybycia, rejestracji i pierwszego kontaktu bez nazwisk ani danych medycznych.",
     test: "02    Próba    /    Tygodnie 3–4",
-    host: "Przeszkolić po jednej osobie w sprawdzaniu wizyt przy wejściu. Rozdawać numerki i obserwować, gdzie pacjenci nadal potrzebują pomocy.",
+    host: "Przeszkolić po jednej osobie w każdej placówce ze sprawdzania wizyt przy wejściu. Rozdawać numerki i obserwować, gdzie pacjenci nadal potrzebują pomocy.",
     handover: "03    Przekazanie    /    Tygodnie 5–6",
     report:
       "Przekazać mapę obsługi, grafik i krótkie porównanie median czasu oczekiwania. Omówić wyniki z obiema rejestracjami.",
@@ -135,14 +135,14 @@ export default {
     title: "Z życia studia",
     desks: "Długie stoły w nowym studiu projektowym",
     lunch: "Dłuższy stół na lunch",
-    move: "W zeszłym tygodniu modelarnia przeniosła się na piętro. Zapytaliśmy autorkę nowego planu, Lila Chen, co chciała zostawić na dole.",
+    move: "W zeszłym tygodniu modelarnia przeniosła się na piętro. Zapytaliśmy Lilę Chen, autorkę nowego planu, co chciała zostawić na dole.",
     quote:
       "„Najpierw zmierzyliśmy stary stół. Zrobiliśmy jeszcze dwa tej samej wysokości, żeby cały zespół mógł razem usiąść”.",
     people: "Nowe twarze",
     call: "Nabór pomysłów",
     welcome: "Witamy Jo i An w drukarni. Znajdziecie ich przy suszarkach na drugim poziomie.",
     sketch: "Prześlij szkic dziedzińca do 18 września. Grupa ogrodnicza wybierze trzy pomysły do sprawdzenia.",
-    next: "NASTĘPNY NUMER    /    Pomysły prosimy wysłać na inside@common.example do 24 września.",
+    next: "NASTĘPNY NUMER    /    Wyślij pomysły na inside@common.example do 24 września.",
   },
   casebook: {
     masthead: "NOTATKI Z TERENU    /    HISTORIA KLIENTA        01 / 02",
@@ -188,7 +188,7 @@ export default {
     hall: "Hala kas",
     underway: "W toku",
     east: "Brama wschodnia",
-    waiting: "Czekamy na wstęp",
+    waiting: "Oczekuje na dostęp",
     risks: "Możliwe opóźnienia",
     delay:
       "Na czas przeglądu dźwigu wschodnia brama pozostaje zamknięta. Jeśli wejdziemy po 11 czerwca, monterzy najpierw dokończą cztery znaki w hali kas.",
@@ -248,10 +248,10 @@ export default {
     vendors: "Za mało stoisk w poniedziałki",
     recommendation: "03    Zalecenie",
     trial:
-      "Zacząć od czwartków. Przy siedmiu stoiskach koszt po zaokrągleniu w górę wyniesie 46 USD za stoisko na wieczór. Liczyć wejścia od 18 do 20 i zebrać minutową ankietę z każdego stoiska.",
+      "Zacząć od czwartków. Przy siedmiu stoiskach koszt po zaokrągleniu w górę wyniesie 46 USD za stoisko na wieczór. Liczyć wejścia od 18:00 do 20:00 i zebrać minutową ankietę z każdego stoiska.",
     criteria:
       "Kontynuować tylko przy co najmniej 40 gościach co wieczór i pięciu sprzedawcach chętnych do wydłużenia pracy.",
-    decision: "Decyzja    □ Tak    □ Poprawić    □ Nie        Prowadzi    Lee Chen",
+    decision: "Decyzja    □ Zatwierdzić    □ Poprawić    □ Odrzucić        Prowadzi    Lee Chen",
   },
   forest: {
     masthead: "BASIN    /    FUNDACJA OCHRONY DORZECZA        EFEKTY 2026",
@@ -312,7 +312,7 @@ export default {
     courtyard: "18:30    Dziedziniec",
     boiler: "19:00    Kotłownia",
     hall: "19:40    Sala główna",
-    prelude: "Preludium w G",
+    prelude: "Preludium w tonacji G",
     songs: "Pieśni do małej sali",
     meet: "Spotkanie z artystką",
     arrival:
@@ -373,13 +373,13 @@ export default {
       "Dziś rano zrobiliśmy pierwsze espresso na nowym ekspresie. Spróbuj tej samej kawy parzonej na trzy sposoby. Przy ladzie mamy sześć miejsc i notes dla każdego gościa.",
     shop: "W kawiarni",
     home: "W domu",
-    next: "Za miesiąc",
-    blend: "Spróbuj przy bocznym barze mieszanki z nutą śliwki i kakao.",
-    card: "Do kolejnej paczki ziaren dobierz kartę ustawień młynka.",
+    next: "W przyszłym miesiącu",
+    blend: "Spróbuj mieszanki z nutą śliwki i kakao przy bocznym barze.",
+    card: "Do kolejnej paczki ziaren weź kartę ustawień młynka.",
     workshop: "Przynieś własny młynek na październikowe warsztaty.",
-    reserve: "Rezerwacja miejsca",
+    reserve: "Zarezerwuj miejsce",
     booking:
-      "Wyślij datę wybranej soboty i liczbę gości na cup@counter.example. Degustacja zaczyna się o 10 i trwa 45 minut.",
+      "Wyślij wybraną sobotę i liczbę gości na cup@counter.example. Degustacje zaczynają się o 10:00 i trwają 45 minut.",
   },
   operating: {
     masthead: "NORTHLINE    /    OBSŁUGA        09 / 2026",
@@ -387,20 +387,20 @@ export default {
     subtitle: "Obsługa klienta    /    Trzy centra",
     response: "12 min",
     closed: "Zamknięte sprawy",
-    resolved: "Załatwione w dzień",
+    resolved: "Rozwiązane w jeden dzień",
     reply: "Pierwsza odpowiedź",
     trend: "Więcej spraw zakończonych pierwszego dnia",
     coverage:
-      "Na porannej zmianie w North Quay jest teraz druga osoba. W trzech centrach odsetek spraw rozwiązanych tego samego dnia wzrósł z 89% do 94%.",
+      "Na porannej zmianie w North Quay pracuje teraz druga osoba. We wszystkich trzech centrach odsetek spraw rozwiązanych w jeden dzień wzrósł z 89% do 94%.",
     centre: "Centrum",
     cases: "Sprawy",
-    sameDay: "Tego dnia",
+    sameDay: "Tego samego dnia",
     quayTime: "10 min",
     parkTime: "11 min",
     hillTime: "15 min",
     capacity: "Obsada w październiku",
-    plan: "Hill Street obsłużyło 38% zgłoszeń między 12 a 14. Przez pierwsze dwa tygodnie października przesuniemy jedną późną zmianę o dwie godziny wcześniej.",
-    goal: "Cel    Pierwsza odpowiedź w mniej niż 12 minut we wszystkich centrach.",
+    plan: "Centrum Hill Street obsłużyło 38% zgłoszeń między 12:00 a 14:00. Przez pierwsze dwa tygodnie października przesuniemy jedną późną zmianę o dwie godziny wcześniej.",
+    goal: "Cel    Pierwsza odpowiedź poniżej 12 minut we wszystkich centrach.",
     review: "AUTORKA    /    FAYE LIN        PRZEGLĄD    15 PAŹ",
   },
   invitation: {
@@ -410,10 +410,10 @@ export default {
     date: "Piątek, 12 czerwca 2026 r.    /    10:00–12:00",
     greeting: "Droga Kiro,",
     invitation:
-      "Zapraszamy Cię na pierwszy pokaz nowych czytelni w West Bay. Twoje wczesne szkice portu pomogły nam wybrać miejsce każdego biurka. Chcemy Ci osobiście pokazać widok.",
+      "Zapraszamy Cię na pierwszą wizytę w nowych czytelniach w West Bay. Twoje wstępne szkice portu pomogły nam wybrać miejsce dla każdego biurka. Bardzo chcemy pokazać Ci ten widok osobiście.",
     programme:
       "O dziesiątej spotkajmy się na kawie na tarasie. O wpół do jedenastej architekci oprowadzą nas po budynku, a potem zjemy obiad na dziedzińcu.",
-    closing: "Z podziękowaniami, Jo Hart    /    Dyrekcja studia",
+    closing: "Z podziękowaniami, Jo Hart    /    Dyrektor studia",
     rsvp: "Odpowiedź do 2 czerwca    /    hello@vista.example    /    6 West Bay Walk",
   },
   graduatecv: {
@@ -421,12 +421,12 @@ export default {
     discipline: "WZORNICTWO PRZEMYSŁOWE    /    ROCZNIK 2026",
     contact: "Szanghaj    •    lin@example.com    •    lin.design.example",
     profile:
-      "Projektuję sprzęty do małych kuchni. Mój dyplom to miarka z podziałką czytelną od góry, sprawdzona w sześciu współdzielonych mieszkaniach.",
+      "Projektuję przybory do małych kuchni. Mój projekt dyplomowy to miarka z podziałką czytelną od góry, przetestowana w sześciu mieszkaniach współdzielonych.",
     projects: "Wybrane projekty",
     project: "Projekt",
     work: "Mój wkład",
     handle:
-      "Test czterech kątów uchwytu z 18 osobami gotującymi w domu. Budowa działającego prototypu i wykonanie rysunku produkcyjnego.",
+      "Testy czterech kątów uchwytu z udziałem 18 osób gotujących w domu. Wykonanie działającego prototypu i rysunku produkcyjnego.",
     tray: "Projekt składanej tacy dla kawiarni na kampusie. Po próbie w warsztacie liczba części spadła z dziewięciu do pięciu.",
     experience: "Doświadczenie",
     internship: "Staż produktowy    /    Acre Home        Czerwiec–sierpień 2025",
@@ -439,7 +439,7 @@ export default {
   finance: {
     masthead: "HARBOR WORKS    /    FINANSE        III KW.    •    2026",
     title: "Wyniki kwartalne",
-    margin: "Marża brutto wzrosła o trzy punkty do 42%.",
+    margin: "Marża brutto wzrosła o trzy punkty procentowe do 42%.",
     salesValue: "1,50 mln USD",
     grossValue: "630 tys. USD",
     operatingValue: "275 tys. USD",
@@ -458,7 +458,7 @@ export default {
       "Ponowne zamówienia stanowiły 60% sprzedaży. Dłuższe serie skróciły czas przezbrojenia, równoważąc wzrost kosztów transportu.",
     cash: "Stan środków",
     balance:
-      "Początkowe 420 tys. USD plus wpływy 1345 tys. USD po odjęciu wydatków 1220 tys. USD dały na koniec kwartału 545 tys. USD. Największa otwarta faktura jest płatna 12 października.",
-    review: "Kolejny przegląd    Potwierdzić październikowy wpływ przed zaliczką na sprzęt.",
+      "Saldo początkowe 420 tys. USD, wpływy 1345 tys. USD i wydatki 1220 tys. USD dały na koniec kwartału 545 tys. USD. Termin płatności największej nieopłaconej faktury przypada na 12 października.",
+    review: "Kolejny przegląd    Potwierdź październikowy wpływ przed wpłatą zaliczki na sprzęt.",
   },
 } satisfies DocTexts;

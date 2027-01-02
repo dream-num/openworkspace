@@ -84,7 +84,7 @@
   "groups.joinDate": "Join date",
   "groups.joinPolicy.ask": "Ask to join",
   "groups.joinPolicy.invited_only": "Invited only",
-  "groups.joinPolicy.open": "Anyone in organization can join",
+  "groups.joinPolicy.open": "Anyone in the organization can join",
   "groups.joinSettings": "Membership and posting",
   "groups.kind": "Type",
   "groups.kind.group": "Group",

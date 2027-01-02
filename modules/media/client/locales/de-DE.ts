@@ -4,7 +4,7 @@ export default {
   "images.area.corner.nw": "Obere linke Ecke des Bereichs",
   "images.area.corner.se": "Untere rechte Ecke des Bereichs",
   "images.area.corner.sw": "Untere linke Ecke des Bereichs",
-  "images.area.frame": "Ausgewählter Bereich. Mit Pfeiltasten verschieben, mit Escape entfernen.",
+  "images.area.frame": "Ausgewählter Bereich. Mit den Pfeiltasten verschieben, mit Escape entfernen.",
   "images.change.area": "Bereich auswählen",
   "images.change.background": "Hintergrund entfernen",
   "images.change.background.working": "Hintergrund wird entfernt…",
@@ -25,10 +25,10 @@ export default {
   "images.change.title": "Bild mit KI bearbeiten",
   "images.change.unread": "Das Bild konnte nicht gelesen werden. Versuchen Sie es erneut.",
   "images.change.unusable":
-    "Die Antwort des Modells war unbrauchbar. Es wurde nichts geändert. Versuchen Sie es erneut.",
+    "Die Antwort des Modells konnte nicht verwendet werden. Es wurde nichts geändert. Versuchen Sie es erneut.",
   "images.import.animated":
     "Animierte Bilder können hier nicht bearbeitet werden, da nur das erste Einzelbild erhalten bliebe.",
-  "images.import.bytes": "Ohne Arbeitsbereichsserver lassen sich Bilder bis 24 MB bearbeiten.",
+  "images.import.bytes": "Ohne den Server des Arbeitsbereichs lassen sich Bilder bis 24 MB bearbeiten.",
   "images.import.decode": "Dieses Bild konnte nicht gelesen werden.",
   "images.import.heic":
     "Der Arbeitsbereich kann keine HEIC-Bilder lesen. Ein Administrator kann die Unterstützung hinzufügen. Alternativ können Sie das Bild als JPEG oder PNG speichern und hochladen.",

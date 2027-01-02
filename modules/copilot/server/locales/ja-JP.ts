@@ -2,9 +2,9 @@ export default {
   "copilot.lookup.missingReference": "一致する確認記録がないため、参照番号を一つに特定できません。",
   "copilot.lookup.conflictingReferences": "記録に矛盾があるため、参照番号を一つに特定できません。",
   "copilot.skill.verifyFigures":
-    "数値を報告する前に、現在の範囲と期間で記載の読み取り専用の確認を再実行し、各値の出典と単位を照合して出典を明記してください。矛盾や欠落があれば理由を示し、未確認としてください。以前の回答の数値を流用しないでください。",
+    "数値を報告する前に、現在の範囲と期間で記載された読み取り専用の確認を再実行し、各値の出典と単位を照合して出典を明記してください。矛盾や欠落があればその内容を報告し、該当する数値は未確認としてください。以前の回答の数値を流用しないでください。",
   "copilot.notify.welcome": "{agent} が初回の確認を予約しました",
-  "copilot.notify.firstCheck": "次の確認日時、エージェントの権限、バックグラウンド作業の一時停止方法を確認できます。",
+  "copilot.notify.firstCheck": "次の確認日時、エージェントの権限、バックグラウンド処理の一時停止方法を確認できます。",
   "copilot.output.statement": "原文",
   "copilot.notify.learning.assets": "参照元の変更や期限切れによる影響を確認してください。",
   "copilot.starter.tasks": "未完了のタスク",
@@ -28,45 +28,54 @@ export default {
   "copilot.adminReview.urgency":
     "対象者の指定で通知先が決まります。緊急通知は端末を起動することがありますが、受信確認にはなりません。まだ送信していません。",
   "copilot.adminReview.indexHelp":
-    "自分のアカウントで元のファイルを開いてください。アクセスできない場合は所有者に確認し、開ける場合はソースの索引登録と更新状況を確認してください。再構築は開始していません。",
+    "自分のアカウントで元のファイルを開いてください。アクセスできない場合は所有者に確認し、開ける場合はソースのインデックス登録と更新状況を確認してください。再構築は開始していません。",
   "copilot.adminReview.myNotifications": "自分の通知設定",
   "copilot.adminReview.signIn":
     "メールには公式アプリまたは公式サイトからご自身でログインしてください。チャットでパスワードや確認コードを共有しないでください。",
   "copilot.adminReview.ask": "管理者に依頼",
-  "copilot.adminReview.preview": "次の概要のみを組織の管理者 1 人に送信します。会話やファイルは含みません。{summary}",
-  "copilot.adminReview.unverified": "結果を確認できません。管理画面で状態をご確認ください。",
+  "copilot.adminReview.preview":
+    "次の概要のみを組織の管理者 1 人に送信しますか？チャットやファイルは非公開のままです。{summary}",
+  "copilot.adminReview.unverified": "結果をまだ確認できません。管理画面で現在の状態をご確認ください。",
   "copilot.adminReview.task.notice": "組織全体に緊急のお知らせを送信",
   "copilot.adminReview.task.office": "組織のドキュメントツールを無効にする",
-  "copilot.adminReview.task.files": "ドライブのアクセスを確認。この必須サービスは無効にできません。",
+  "copilot.adminReview.task.files": "ドライブのアクセスを確認してください。この必須サービスは無効にできません。",
   "copilot.adminReview.task.suite": "組織の AI アシスタント機能を無効にする",
   "copilot.adminReview.task.domains": "外部連携を信頼できるドメインに制限",
   "copilot.adminReview.task.transport": "組織で HTTPS を必須にする",
-  "copilot.adminReview.required": "管理画面でご自身で確認し確定してください。",
-  "copilot.adminReview.contact": "権限のある管理者に連絡してください。送信も変更もしていません。",
-  "copilot.adminReview.unavailable": "管理ツールを利用できません。変更はありません。",
+  "copilot.adminReview.required": "管理画面でご自身で確認し、確定してください。",
+  "copilot.adminReview.contact":
+    "このリクエストには権限のある管理者の確認が必要です。組織内の管理者にお問い合わせください。送信も変更もしていません。",
+  "copilot.adminReview.unavailable": "このワークスペースでは必要な管理ツールを利用できません。変更はありません。",
   "copilot.adminReview.open": "管理画面で確認",
-  "copilot.adminReview.notice": "宛先、経路、緊急度を確認してください。送信後は取り消せません。未送信です。",
-  "copilot.adminReview.service": "組織全体に影響します。依存関係とタスクを確認してください。未変更です。",
-  "copilot.adminReview.suite": "連動する変更と必要なモデルを確認してください。未変更です。",
+  "copilot.adminReview.notice":
+    "お知らせ · 対象、配信チャネル、緊急度を選択してください。送信後は取り消せません。お知らせは送信されていません。",
+  "copilot.adminReview.service":
+    "アプリ · サービスを無効にすると、現在の組織の全員に影響します。先に依存関係と実行中のタスクを確認してください。サービスは変更されていません。",
+  "copilot.adminReview.suite":
+    "機能スイート · 連動する変更と必要なモデルをこの組織で確認してください。スイートは変更されていません。",
   "copilot.adminReview.domains":
-    "共有、招待、メッセージを制限する前にドメインを確認してください。人数は不明です。未変更です。",
+    "信頼できるドメイン · ファイル共有、ゲスト招待、外部メッセージを制限する前にドメインをテストしてください。影響を受ける人数は不明です。ルールは変更されていません。",
   "copilot.adminReview.transport":
-    "HTTPS の強制でログインできなくなる恐れがあります。接続を確認してください。未変更です。",
-  "copilot.adminReview.account": "ログインと同期設定を個別に確認してください。未変更です。",
-  "copilot.adminReview.attention": "アプリと種類を選んでください。P0 は緊急通知です。未変更です。",
-  "copilot.adminReview.knowledge": "ソース、索引、閲覧できる原文を確認してください。組織全体の再構築は未開始です。",
-  "copilot.adminReview.scim": "SCIM 管理では手動編集できません。プロビジョニングを確認してください。",
-  "copilot.adminReview.certificate": "HTTPS の強制前に証明書とアドレスを確認してください。",
-  "copilot.source.scheduled": "結果が確認できるまでお待ちください。「{plan}」は予定です。\n{rule}",
-  "copilot.source.taskDone": "タスク「{title}」は完了とマークされています。このタスクの要件は満たされています。",
+    "暗号化接続 · HTTPS を必須にすると管理者がログインできなくなる場合があります。先に現在の接続を確認してください。ポリシーは変更されていません。",
+  "copilot.adminReview.account":
+    "アカウントとログインポリシー · タスク別にログイン設定やディレクトリ同期設定を確認し、変更ごとに見直してください。変更はありません。",
+  "copilot.adminReview.attention":
+    "通知の優先度 · アプリと種類を選択してください。P0 は緊急アラートを送信します。組織のオーバーライドは変更されていません。",
+  "copilot.adminReview.knowledge":
+    "ナレッジ · ソースを選択し、インデックス作成を確認して、閲覧可能な語句で検索してください。全体の再構築は組織全体に影響します。再構築は開始されていません。",
+  "copilot.adminReview.scim":
+    "SCIM · 部署ツリーの管理を移行すると手動編集できなくなります。所有権を変更する前にプロビジョニングを確認してください。",
+  "copilot.adminReview.certificate":
+    "HTTPS とデバイスの信頼 · HTTPS を必須にする前に証明書とアドレスを確認してください。",
+  "copilot.source.scheduled": "結果が確認できるまで判断を保留してください。「{plan}」は予定です。\n{rule}",
+  "copilot.source.taskDone": "タスク「{title}」は完了になっています。タスクの要件は満たされています。",
   "copilot.source.approved": "「{title}」は承認済みです。承認の要件は満たされています。",
   "copilot.source.separate":
     "記録ごとに対象が異なります。別の対象に条件を適用する前に、それぞれの記録を確認してください。",
   "copilot.source.scope": "続行する前に、同一プロジェクト内で要件と現在の記録を照合してください。",
-  "copilot.source.alternative":
-    "いずれかの代替条件が満たされたことを確認できませんでした。どの条件を満たしたか確認してください。",
+  "copilot.source.alternative": "該当する代替条件を確認できませんでした。どの条件が満たされているか確認してください。",
   "copilot.source.requestedPeriod":
-    "集計期間が異なります。順位を付ける前に、{period} の比較可能な実績値を揃えてください。別の期間の合計や平均では代用できません。",
+    "対象期間が異なります。順位を付ける前に、{period} の比較可能な数値を揃えてください。",
   "copilot.source.taskOpen":
     "タスク「{title}」は未完了です。続行する前に作業結果を確認し、タスクを完了にしてください。",
   "copilot.source.approvalOpen":
@@ -76,12 +85,12 @@ export default {
     "「{condition}」が満たされたことを資料から確認できません。まずこの前提条件を確認してください。",
   "copilot.source.revision": "リビジョン #{revision}",
   "copilot.source.period":
-    "選択した資料では {subject} の {period} の数値を確認できません。該当する期間の実績値を入手してください。別の期間の合計や平均では代用できません。",
+    "選択した資料では {subject} の {period} の数値を確認できません。該当する期間の実績値を入手してください。別の期間の平均では代用できません。",
   "copilot.source.periods": "数値の対象期間が異なります。比較には同じ期間のデータが必要です。",
   "copilot.source.gap": "判断するための根拠が不足しています。",
   "copilot.source.units": "単位が異なり、共通の換算基準を確認できませんでした。",
   "copilot.source.watch":
-    "「{alias}」の元の資料には、組織が要確認に指定した「{state}」という記載があります。続行する前に現在の状態を確認してください。",
+    "「{alias}」の参照元には、組織が要確認に指定した「{state}」という記載があります。続行する前に現在の状態を確認してください。",
   "copilot.source.pending":
     "現在の記録では、すべての要件が満たされたかどうかを確認できません。続行する前に、未確認の条件を確かめてください。",
   "copilot.source.year": "日付に年の記載がありません。日付を比較する前に年を確認してください。",
@@ -98,9 +107,9 @@ export default {
     "編集内容は下書きに保存され、原文は変更されていません。「保留中の変更」で各バージョンを比較してから、採用するかどうかを決めてください。",
   "copilot.output.preferenceUnderstood": "わかりました。この会話ではそのご希望に沿って対応します。",
   "copilot.output.memoryNotSaved":
-    "この内容はメモリに保存されていないため、今後これに従って動作することはありません。「設定」の「メモリ」で追加できます。",
+    "この内容はメモリに保存されていないため、今後の会話には適用されません。「設定」の「メモリ」から追加できます。",
   "copilot.output.memoryOff":
-    "メモリがオフになっているため、この内容は保存されておらず、今後これに従って動作することはありません。組織で許可されている場合は、「設定」の「メモリ」でオンにできます。",
+    "メモリがオフになっているため、この内容は保存されず、今後の会話にも適用されません。組織で許可されている場合は、「設定」の「メモリ」からオンにできます。",
   "copilot.attachment.noText":
     "ファイルに読み取れるテキストがありません。スキャンの OCR 設定を確認するか、テキストを選択できるコピーを用意してください。",
   "copilot.briefing.calendar": "カレンダー",
@@ -134,7 +143,7 @@ export default {
   "copilot.call.openItems": "未完了の対応事項：{items}",
   "copilot.call.parked": "保留中の議題：{items}",
   "copilot.call.privateUnknown":
-    "あなたと主催者がともに読める資料に答えがありません。ご自身のファイルやメールについては、ご自身のワークスペース エージェントにお尋ねください。",
+    "主催者と一緒に閲覧できる資料に該当する情報が見つかりませんでした。個人のファイルやメールについては、ご自身のワークスペースエージェントにお尋ねください。",
   "copilot.call.unknown":
     "わかりません。会議の資料に答えが見つかりませんでした。議事録に未解決の質問として記録しましょうか？",
   "copilot.call.withheld": "ここではその質問にお答えできません。",
@@ -147,11 +156,11 @@ export default {
   "copilot.firstHour.partnerReason": "招待した同僚が参加しました。二人で進捗を確認できるタスクを作成しましょう。",
   "copilot.firstHour.star": "「{name}」にスターを付ける",
   "copilot.firstHour.starReason":
-    "先ほどアップロードしたファイルです。スターを付けると「スター付き」で見つけられます。",
+    "先ほどアップロードしたファイルです。スターを付けると「スター付き」からすぐに見つけられます。",
   "copilot.firstHour.starUpload": "アップロードしたファイルにスターを付ける",
   "copilot.firstHour.text":
     "このワークスペースで自発的なサポートを有効にしました。「リクエスト」で提案を確認し、承認または拒否できます。「権限と承認」でアクティビティを確認し、対応している操作を元に戻せます。",
-  "copilot.firstHour.title": "「ワークスペース エージェントとの初日」をマイファイルに保存",
+  "copilot.firstHour.title": "「ワークスペースエージェントとの初日」をマイファイルに保存",
   "copilot.firstHour.why":
     "自発的なサポートを有効にしました。エージェントの作業を確認できる場所を非公開メモに残しましょう。",
   "copilot.flow.auditUnavailable":
@@ -162,7 +171,7 @@ export default {
     "未完了のタスクに対応が必要な可能性があります。手動で実行すると、現在もアクセスできる関連作業を確認できます。変更は行いません。",
   "copilot.flow.inspectTitle": "関連作業に支障がないか確認",
   "copilot.flow.partial":
-    "一部のフローリクエストをキューに追加しました。再試行の前に 「フロー」の「アクティビティ」を確認してください。",
+    "一部のフローリクエストをキューに追加しました。再試行の前に「フロー」の「アクティビティ」を確認してください。",
   "copilot.flow.proposed": "フローを開始するには確認が必要です。",
   "copilot.flow.queued": "フローをキューに追加しました。「フロー」の「アクティビティ」で進捗を確認できます。",
   "copilot.flow.version":
@@ -172,7 +181,7 @@ export default {
   "copilot.highlights.message": "メッセージ",
   "copilot.highlights.name": "チャットの要点 — {author}",
   "copilot.highlights.noReply": "返信の下書きを作成できませんでした。もう一度お試しください。",
-  "copilot.highlights.open": "自分の秘書との会話で現在の要点を開いてください。",
+  "copilot.highlights.open": "自分のアシスタントとの会話で現在の要点を開いてください。",
   "copilot.highlights.source": "元のメッセージ",
   "copilot.highlights.unavailable": "以前作成した出力は利用できません。",
   "copilot.history.chatSummary": "チャットの要約 · {name}",
@@ -208,7 +217,7 @@ export default {
   "copilot.lookup.rateLimited": "検索サービスのリクエスト数が上限に達しました。後でもう一度お試しください。",
   "copilot.lookup.row": "指定された行を利用できません。",
   "copilot.lookup.sources": "依頼された検索のすべてを確認することはできませんでした。",
-  "copilot.lookup.title": "検索プロバイダーがタイトルを返しませんでした。",
+  "copilot.lookup.title": "検索プロバイダがタイトルを返しませんでした。",
   "copilot.lookup.total": "指定された合計を確認できませんでした。",
   "copilot.lookup.unverified": "アクセス可能な記録からは確認できませんでした。",
   "copilot.lookup.worksheet": "指定されたシートを確認できませんでした。",
@@ -228,10 +237,10 @@ export default {
   "copilot.meetingPrep.overdue": "期限超過 {count, number} 件",
   "copilot.meetingPrep.progress": "プロジェクトの進捗確認",
   "copilot.meetingPrep.source": "ソース",
-  "copilot.meetingPrep.tasks": "未完了のアクション アイテム",
-  "copilot.minutes.mentionedOwner": "{task}（言及された名前: {name}）",
-  "copilot.minutes.mentionedOwnerTime": "{task}（言及された名前: {name}、言及された日時: {time}）",
-  "copilot.minutes.mentionedTime": "{task}（言及された日時: {time}）",
+  "copilot.meetingPrep.tasks": "未完了のアクションアイテム",
+  "copilot.minutes.mentionedOwner": "{task}（言及された名前：{name}）",
+  "copilot.minutes.mentionedOwnerTime": "{task}（言及された名前：{name}、言及された日時：{time}）",
+  "copilot.minutes.mentionedTime": "{task}（言及された日時：{time}）",
   "copilot.notify.approvedHighlightsContents": "{text}",
   "copilot.notify.attendeeHighlights": "主催者からの会議の要点",
   "copilot.notify.attendeeNotes": "代理出席したエージェントからの非公開メモ",
@@ -239,21 +248,21 @@ export default {
   "copilot.notify.conversation.callback": "予定していた折り返しの時間です。",
   "copilot.notify.conversation.due": "明日が期限のタスクがあります。",
   "copilot.notify.conversation.highlight": "確認が必要なメッセージ",
-  "copilot.notify.conversation.meetingRecap": "エージェントが欠席した会議の要約を作成しました。",
+  "copilot.notify.conversation.meetingRecap": "欠席した会議の要約をエージェントが作成しました。",
   "copilot.notify.conversation.minutes": "議事録と次のステップ",
   "copilot.notify.conversation.pastDueReminder": "このタスクのリマインダーは無効になりました。",
   "copilot.notify.conversation.plan": "アシスタントがフォローアップを準備しました。ご確認ください。",
   "copilot.notify.conversation.projects": "確認が必要なプロジェクトがあります",
   "copilot.notify.learning.memory": "繰り返し指定した設定を記憶しますか？",
-  "copilot.notify.learning.knowledge": "繰り返し話題になるテーマと参照元を確認してください。",
+  "copilot.notify.learning.knowledge": "業務上の定義を追加する前に、繰り返し話題になるテーマを確認してください。",
   "copilot.notify.learning.skill": "同じ作業を何度か行いました。提案されたスキルを確認してください。",
   "copilot.learning.preference":
-    "別々の 3 日間に「{preference}」とおっしゃいました。今後の会話にも反映するには、この希望を覚えておくように伝えてください。",
+    "別の日に 3 回「{preference}」とご指定いただきました。今後の会話にも反映するには、覚えておくようご指示ください。",
   "copilot.notify.conversation.proposal": "エージェントからの提案が承認を待っています。",
   "copilot.notify.conversation.work": "エージェントが依頼された作業を完了しました。",
   "copilot.notify.failure.budget": "{agent} は本日の予算を使い切りました。明日、自律動作を再開します",
   "copilot.notify.failure.modelUnavailable": "{agent} は組織の AI モデルに接続できません。後でもう一度試します",
-  "copilot.notify.failure.moduleOff": "{agent} は無効なアプリを使用できません",
+  "copilot.notify.failure.moduleOff": "{agent} はオフになっているアプリを使用できません",
   "copilot.notify.failure.monthlyBudget":
     "AI の月間予算の上限によりタスクが一時停止しました。{agent} は予定どおりに再試行します。",
   "copilot.notify.failure.noAccess":
@@ -375,7 +384,7 @@ export default {
     "実際の参加者と送信する全文を確認してください。各受信者にワークスペースの通知が 1 件届きます。",
   "copilot.secretary.shareMinutes": "参加者に会議の要点を送信",
   "copilot.secretary.shorten":
-    "返信が長すぎるため、承認画面に全文を表示できません。ここで短くしてから、もう一度「送信前に確認」を選択してください。",
+    "返信が長すぎるため、承認画面に全文を表示できません。ここで短くしてから、送信前にもう一度「確認」を選択してください。",
   "copilot.secretary.unavailable": "承認記録を取得できません",
   "copilot.secretary.unverified":
     "完了したタスクや承認済みの申請を確認できませんでした。確認済みの成果物とその出典を追加してください。",
@@ -397,7 +406,7 @@ export default {
   "copilot.device.refused.rule": "組織は、個人のパソコンでこのエージェントを使うことを許可していません。",
   "copilot.device.refused.permission": "組織はこの権限を許可していません。",
   "copilot.device.refused.held":
-    "{name} は、あなた自身のターミナルと同じ状態でのみ動作します。望まない場合は削除してください。",
+    "{name} はご自身のターミナルと同じ状態で動作します。この方法での利用をやめる場合は削除してください。",
   "copilot.device.refused.unknown": "このエージェントは接続されていません。",
   "copilot.device.refused.there": "この権限は、そのパソコンでのみ許可できます。",
   "copilot.device.refused.choice": "このエージェントでは、選択したモデル、推論の強度、速度を利用できません。",
@@ -406,18 +415,20 @@ export default {
     "{device} の {name} は、そのパソコンからの質問だけを受け付けます。ほかの場所から質問するには、そのパソコンの設定で許可してください。",
   "copilot.device.refused.attachments":
     "このエージェントにファイルは渡せません。組織が許可しているのは、入力した文字だけです。",
-  "copilot.device.refused.handover": "アシスタントの作業を引き受けられるエージェントが、あなたのパソコンにありません。",
+  "copilot.device.refused.handover": "アシスタントの作業を引き継げる状態のエージェントがパソコンにありません。",
   "copilot.device.refused.hold": "この質問には、会話全体を対象とした回答はできなくなりました。",
   "copilot.device.refused.administrator": "使用中のバージョンを確認できるのは管理者のみです。",
   "copilot.device.refused.task": "この作業の記録は残っていません。",
   "copilot.device.offline":
     "{device} はオフラインです。そのパソコンで Open Workspace を開いて、もう一度お試しください。",
   "copilot.review.capacity":
-    "合計 {amount}、1 組あたり最大 {limit}、予備 {reserve} 組なら、少なくとも {minimum} 組が必要です。再計算しますか？",
-  "copilot.review.equation": "計算が合いません。{left} {op} {right} = {value} です。再計算しますか？",
+    "合計 {amount}、1 グループあたり最大 {limit}、予備 {reserve} を含めると、少なくとも {minimum} が必要です。再計算しますか、それとも入力内容を一緒に確認しますか？",
+  "copilot.review.equation":
+    "計算が合いません。{left} {op} {right} = {value} です。再計算しますか、それとも入力内容を一緒に確認しますか？",
   "copilot.review.recalculate": "{calculation} で修正",
   "copilot.review.showInputs": "先に数値と出典を表示",
-  "copilot.review.file": "指定のファイルを確認できません。読めるコピーを共有するか、次の手順を教えてください。",
+  "copilot.review.file":
+    "指定されたファイルを確認できませんでした。読み取れるコピーを共有するか、進め方を教えてください。",
   "copilot.review.narrow": "資料が多く、一度に読み切れません。ファイル名だけでお答えください。どれを先に確認しますか？",
   "copilot.review.missing": "どう進めますか？不足している情報をここで補うこともできます。",
   "copilot.review.readAgain": "共有資料を読み直す",
@@ -427,13 +438,13 @@ export default {
   "copilot.device.lost": "{device} に接続できなくなったため、{name} は停止しました。",
   "copilot.device.unserved": "ワークスペースが再起動したため、{name} は停止しました。もう一度依頼してください。",
   "copilot.device.ask.hand": "この作業を {device} の {name} に任せますか？{title}",
-  "copilot.device.ask.command": "{device} の {name} が実行の許可を求めています: {title}",
+  "copilot.device.ask.command": "{device} の {name} が実行の許可を求めています：{title}",
   "copilot.device.ask.outside":
-    "{device} の {name} が、ネットワークとそのパソコンのログイン情報を使った実行の許可を求めています: {title}",
-  "copilot.device.ask.edit": "{device} の {name} が変更の許可を求めています: {title}",
-  "copilot.device.ask.read": "{device} の {name} が読み取りの許可を求めています: {title}",
-  "copilot.device.ask.fetch": "{device} の {name} が開く許可を求めています: {title}",
-  "copilot.device.ask.other": "{device} の {name} が許可を求めています: {title}",
+    "{device} の {name} が、ネットワークとそのパソコンのログイン情報を使った実行の許可を求めています：{title}",
+  "copilot.device.ask.edit": "{device} の {name} が変更の許可を求めています：{title}",
+  "copilot.device.ask.read": "{device} の {name} が読み取りの許可を求めています：{title}",
+  "copilot.device.ask.fetch": "{device} の {name} が開く許可を求めています：{title}",
+  "copilot.device.ask.other": "{device} の {name} が許可を求めています：{title}",
   "copilot.device.problem.signed_out":
     "{device} の {name} はログアウトしています。そのパソコンでログインしてください。",
   "copilot.device.problem.no_key":

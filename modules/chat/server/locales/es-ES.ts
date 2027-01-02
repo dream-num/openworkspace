@@ -8,7 +8,7 @@ export default {
     "El agente del espacio ha marcado un mensaje para que los administradores comprueben si cumple las reglas del espacio.",
   "chat.agentFlag.title": "Es posible que un mensaje infrinja una regla del espacio",
   "chat.agentInactive.body":
-    "El agente del espacio ha detectado miembros inactivos que los administradores deben revisar. Total: {count, number}.",
+    "El agente del espacio ha detectado {count, plural, one {# miembro inactivo} other {# miembros inactivos}} que los administradores deben revisar.",
   "chat.agentInactive.title": "Revisa los miembros inactivos del espacio",
   "chat.agentLimit.body":
     "Ha alcanzado el límite de publicaciones autónomas en el espacio. Las preguntas pendientes quedan para que las respondan los miembros.",
@@ -32,7 +32,7 @@ export default {
   "chat.answer.unknown": "No encuentro la respuesta en las fuentes de este espacio.",
   "chat.approvalCard.message": "Aprobación solicitada: {title}\n{summary}\nAbrir en Aprobaciones: {link}",
   "chat.approvalCard.sender": "Aprobaciones",
-  "chat.cardKind.base": "Tablas inteligentes",
+  "chat.cardKind.base": "Base",
   "chat.cardKind.board": "Pizarras",
   "chat.cardKind.doc": "Documentos",
   "chat.cardKind.event": "Evento",
@@ -75,7 +75,7 @@ export default {
   "chat.meeting.decisions": "Decisiones:",
   "chat.meeting.defaultTitle": "Reunión del espacio",
   "chat.meeting.discuss": "Debatir «{title}»",
-  "chat.meeting.link": "Enlace de Meet: {link}",
+  "chat.meeting.link": "Enlace de la reunión: {link}",
   "chat.meeting.minutesHeader": "Acta de la reunión «{title}»",
   "chat.meeting.minutesTitle": "Acta · {title}",
   "chat.meeting.next": "Revisar las cuestiones pendientes del hilo y acordar los próximos pasos",
@@ -84,7 +84,7 @@ export default {
     "No hay horas libres que coincidan con el horario laboral de todos. Amplía el periodo o acorta la reunión.",
   "chat.meeting.now": "«{title}» empieza ahora.",
   "chat.meeting.poll":
-    "Horarios propuestos para «{title}» ({minutes, number} min). Vota por los que te convengan para que el organizador pueda confirmar:",
+    "Horarios propuestos para «{title}» ({minutes, number} min). Vota por los que te convengan para que el organizador pueda confirmar la reunión:",
   "chat.meeting.reminder": "Recordatorio: «{title}» comienza en {minutes, plural, one {# minuto} other {# minutos}}.",
   "chat.poll.anonymousTotal": "Votantes en la votación anónima: {count, number}",
   "chat.poll.closed": "**Votación cerrada**: {question}",
@@ -116,7 +116,7 @@ export default {
   "chat.secretary.details": "¿Puedes completar los datos que faltan?",
   "chat.secretary.question": "Pregunta de {name}",
   "chat.secretary.omitSecret":
-    "No introduzcas contraseñas ni códigos de acceso. ¿Dejo un espacio en el borrador u omito este dato?",
+    "No compartas contraseñas ni códigos de acceso. ¿Dejo un espacio reservado u omito este dato?",
   "chat.secretary.retry":
     "No he podido completar la tarea. ¿Qué debería cambiar? ¿Quieres que vuelva a intentarlo igual?",
   "chat.secretary.send": "Enviar una respuesta de {name} a {destination}",
@@ -140,16 +140,19 @@ export default {
   "chat.summary.access": "Tu acceso a esta conversación cambió al generar el resumen. Vuelve a solicitarlo.",
   "chat.summary.attachment": "El acceso a un adjunto cambió al generar el resumen. Vuelve a solicitarlo.",
   "chat.summary.conversation":
-    "Resumir conversaciones requiere el servicio de modelos de IA, que no está en este servidor.",
-  "chat.summary.digest": "Los resúmenes requieren el servicio de modelos de IA, que no está en este servidor.",
+    "Resumir conversaciones requiere el servicio de modelos de IA, que no está disponible en este servidor.",
+  "chat.summary.digest":
+    "Los resúmenes requieren el servicio de modelos de IA, que no está disponible en este servidor.",
   "chat.summary.duty":
     "El agente de este espacio no genera resúmenes. Un administrador puede activarlos en la configuración del agente del espacio.",
   "chat.summary.encrypted": "El servidor no puede resumir conversaciones cifradas.",
-  "chat.summary.ephemeral": "El servidor no puede resumir conversaciones temporales.",
+  "chat.summary.ephemeral": "El servidor no puede resumir conversaciones efímeras.",
   "chat.summary.file": "Tu acceso a un adjunto cambió al generar el resumen de novedades. Vuelve a solicitarlo.",
   "chat.summary.membership": "Tu pertenencia al espacio cambió al generar el resumen. Vuelve a solicitarlo.",
-  "chat.summary.models": "El resumen de novedades requiere el servicio de modelos de IA, que no está en este servidor.",
-  "chat.summary.space": "Hay resúmenes en los espacios sin cifrar cuyo agente los crea.",
+  "chat.summary.models":
+    "El resumen de novedades requiere el servicio de modelos de IA, que no está disponible en este servidor.",
+  "chat.summary.space":
+    "El resumen de novedades está disponible en los espacios sin cifrar cuyo agente genera resúmenes.",
   "chat.survey.anonymous": "**Encuesta anónima**: {title}",
   "chat.survey.anonymousCount": "Respuestas anónimas: {count, number}",
   "chat.survey.choice": "{option}: {count, number} ({share})",
@@ -165,12 +168,12 @@ export default {
   "chat.tasks.late": "Recordatorio para {mention}: «{title}» ha vencido.",
   "chat.tasks.overdue": "Vencida",
   "chat.tasks.proposed":
-    "He propuesto «{title}» a {owner}. Cuando {owner} confirme, aparecerá en el tablero de tareas de este espacio.",
+    "He propuesto «{title}» a {owner}. Cuando {owner} la confirme, aparecerá en el tablero de tareas de este espacio.",
   "chat.tasks.reply": "hecho",
   "chat.tasks.weekly": "Tareas pendientes · {period}",
   "chat.todoReminder.before": "Recordatorio: «{title}» vence pronto",
   "chat.todoReminder.overdue": "Plazo vencido: {title}",
-  "chat.welcome.greeting": "¡Te damos la bienvenida a {space}, {names}!",
+  "chat.welcome.greeting": "¡Damos la bienvenida a {space} a {names}!",
   "chat.welcome.rules": "Reglas del espacio:",
   "chat.welcome.start": "Por dónde empezar:",
   "chat.refusal.joinDirectly": "Puedes unirte a este espacio sin solicitarlo antes.",

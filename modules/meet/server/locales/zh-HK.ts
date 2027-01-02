@@ -4,7 +4,7 @@ export default {
   "meet.guestMail.passcode": "會議密碼：{password}",
   "meet.guestMail.title": "會議邀請",
   "meet.minutesPost.accepted": "已在會議中接納",
-  "meet.minutesPost.actions": "跟進事項：",
+  "meet.minutesPost.actions": "待辦事項：",
   "meet.minutesPost.decisions": "決定事項：",
   "meet.minutesPost.parked": "擱置事項：",
   "meet.minutesPost.questions": "待解決的問題：",
@@ -15,7 +15,7 @@ export default {
   "meet.minutesPost.title": "「{title}」的會議紀錄",
   "meet.minutesPost.untitled": "{name} 的會議摘要",
   "meet.narration.empty":
-    "這是《{fileName}》的第 {number, number} {kind, select, slide {張投影片，共 {totalPages, number} 張} sheet {個工作表，共 {totalPages, number} 個} other {頁，共 {totalPages, number} 頁}}。",
+    "這是「{fileName}」的第 {number, number} {kind, select, slide {張投影片，共 {totalPages, number} 張} sheet {個工作表，共 {totalPages, number} 個} other {頁，共 {totalPages, number} 頁}}。",
   "meet.narration.page":
     "第 {number, number} {kind, select, slide {張投影片} sheet {個工作表} other {頁}}{hasTitle, select, yes {：{title}} other {}}。",
   "meet.notify.agentMuted": "{agent} 已將你的咪高峰設為靜音（{reason}）。你可隨時自行取消靜音。",

@@ -2,12 +2,12 @@ export default {
   "blank.name": "Partir de zéro",
   "blank.tagline": "Créez votre propre structure dans un espace de travail vide.",
   "blank.description":
-    "N’ajoute ni service, ni Drive, ni compétence, ni approbation, ni fichier exemple. Idéal pour migrer un annuaire existant via SCIM ou CSV.",
+    "N’ajoute ni service, ni Drive, ni compétence, ni approbation, ni fichier d’exemple. Idéal pour migrer un annuaire existant via SCIM ou CSV.",
   "blank.audience": "Configurations personnalisées et imports d’annuaires",
   "small-team.name": "Petite équipe agile",
   "small-team.tagline": "Équipes légères, approbations essentielles et manuel d’entreprise partagé.",
   "small-team.description":
-    "Crée quatre équipes de même niveau et un Drive partagé « Politiques » avec un manuel du travail à distance et hybride, les règles de frais et un guide de sécurité. Les politiques, modèles et normes sont en lecture seule pour tous, avec publication contrôlée. Inclut des compétences de suivi hebdomadaire et les approbations de base.",
+    "Crée quatre équipes de même niveau et un Drive partagé « Politiques » avec un manuel du travail à distance et hybride, les règles de frais et un guide de sécurité. Les politiques, modèles et normes sont en lecture seule pour tous, avec publication contrôlée. Inclut des compétences de suivi hebdomadaire et les approbations de base.",
   "small-team.audience": "Start-up et équipes en croissance (10 à 50 personnes)",
   "policies.name": "Politiques",
   "small-team.department.product-tech": "Produit et ingénierie",
@@ -23,20 +23,20 @@ export default {
   "small-team.policy.team-handbook.summary":
     "Communication asynchrone fondée sur le manuel, plages communes, responsabilité des décisions et bonnes pratiques de réunion.",
   "small-team.policy.team-handbook.body":
-    "# Manuel de fonctionnement à distance et en mode hybride\n\n## 1. Priorité au manuel et communication asynchrone\n- Avant de programmer une réunion en direct, privilégiez les mises à jour écrites dans les documents partagés du Drive et les espaces de projet.\n- Chaque réunion récurrente exige un ordre du jour écrit 24 h avant et un relevé des décisions avec un responsable direct unique (DRI) dans les 24 h suivantes.\n- Le chat peut être interrompu. Conservez règles durables, plans de projet et politiques dans le Drive contrôlé des politiques.\n\n## 2. Plage commune et flexibilité\n- Collaborez de 10:00 à 16:00 les jours ouvrés, heure locale de l’équipe. En dehors de cette plage, répondez de manière asynchrone sous 1 jour ouvré.\n- En déplacement ou en cas de changement d’horaires, actualisez vos heures de travail et votre statut d’absence dans l’agenda.\n\n## 3. Congés et remplacement\n- Demandez les congés prévus dans Approbations au moins 3 jours ouvrés à l’avance pour 1 à 3 jours, ou 10 jours ouvrés à l’avance avec un remplaçant nommé dès 4 jours.\n- La direction revoit ce manuel chaque semestre.",
+    "# Manuel de fonctionnement à distance et en mode hybride\n\n## 1. Priorité au manuel et communication asynchrone\n- Avant de programmer une réunion en direct, privilégiez les mises à jour écrites dans les documents partagés du Drive et les espaces de projet.\n- Chaque réunion récurrente exige un ordre du jour écrit 24 h avant et un relevé des décisions avec un responsable direct unique (DRI) dans les 24 h suivantes.\n- Le chat est source d’interruptions. Conservez règles durables, plans de projet et politiques dans le Drive contrôlé « Politiques ».\n\n## 2. Plage commune et flexibilité\n- Collaborez de 10 h 00 à 16 h 00 les jours ouvrés, heure locale de l’équipe. En dehors de cette plage, répondez de manière asynchrone sous 1 jour ouvré.\n- En déplacement ou en cas de changement d’horaires, actualisez vos heures de travail et votre statut d’absence dans l’agenda.\n\n## 3. Congés et remplacement\n- Demandez les congés prévus dans Approbations au moins 3 jours ouvrés à l’avance pour 1 à 3 jours, ou 10 jours ouvrés à l’avance pour 4 jours ou plus, en désignant un remplaçant.\n- La direction revoit ce manuel chaque semestre.",
   "small-team.policy.simple-expense-guide.title": "Politique de remboursement des frais et déplacements",
   "small-team.policy.simple-expense-guide.summary":
     "Seuils des reçus détaillés, autorisation préalable des logiciels et équipements, plafonds de déplacement et cycle de règlement.",
   "small-team.policy.simple-expense-guide.body":
-    "# Politique de remboursement des frais et déplacements\n\n## 1. Principe directeur\nDépensez les fonds de l’entreprise comme les vôtres, en privilégiant la mission, la transparence et les justes prix du marché.\n\n## 2. Autorisation préalable et plafonds\n- Jusqu’à 500 $ de fournitures courantes ou de repas clients, le chef d’équipe vérifie la demande au dépôt.\n- Au-delà de 500 $ pour un abonnement logiciel, un prestataire ou du matériel, obtenez un accord écrit dans Approbations avant l’achat.\n- Hébergement limité à 220 $ par nuit en métropole ou 150 $ ailleurs. Classe économique pour les vols de moins de 6 h.\n\n## 3. Reçus et règlement mensuel\n- Pour chaque dépense au-delà de 25 $, joignez un reçu détaillé indiquant fournisseur, date et devise.\n- Déposez la demande dans les 30 jours suivant la dépense. Les demandes approuvées déposées au plus tard le 25 sont réglées en fin de mois.\n- Le responsable des opérations tient cette politique à jour.",
+    "# Politique de remboursement des frais et déplacements\n\n## 1. Principe directeur\nDépensez les fonds de l’entreprise comme les vôtres, en privilégiant la mission, la transparence et les justes prix du marché.\n\n## 2. Autorisation préalable et plafonds\n- Jusqu’à 500 $ de fournitures courantes ou de repas clients, le responsable d’équipe vérifie la demande au dépôt.\n- Au-delà de 500 $ pour un abonnement logiciel, un prestataire ou du matériel, obtenez un accord écrit dans Approbations avant l’achat.\n- Hébergement limité à 220 $ par nuit dans les grandes métropoles ou 150 $ ailleurs. Classe économique pour les vols de moins de 6 h.\n\n## 3. Reçus et règlement mensuel\n- Pour chaque dépense au-delà de 25 $, joignez un reçu détaillé indiquant fournisseur, date et devise.\n- Déposez la demande dans les 30 jours suivant la dépense. Les demandes approuvées déposées au plus tard le 25 sont réglées en fin de mois.\n- Le responsable des opérations tient cette politique à jour.",
   "small-team.policy.infosec-acceptable-use.title": "Politique de sécurité de l’information et d’usage acceptable",
   "small-team.policy.infosec-acceptable-use.summary":
     "Socle MFA et chiffrement des appareils, niveaux de données, règles des outils d’IA et déclaration de perte.",
   "small-team.policy.infosec-acceptable-use.body":
-    "# Politique de sécurité de l’information et d’usage acceptable\n\n## 1. Comptes et terminaux\n- Activez la MFA ou les clés d’accès sur tous les comptes de travail, de code, de cloud et de finances. Ne partagez jamais vos identifiants.\n- Sur chaque appareil professionnel, activez le chiffrement intégral du disque et le verrouillage automatique sous 5 minutes. Appliquez rapidement les correctifs de sécurité du système.\n\n## 2. Classification et partage\n- **Public** pour les documents marketing ou publics approuvés. **Interne** pour les plans et manuels d’équipe. **Confidentiel** pour les données clients, la paie, les contrats et les identifiants.\n- Ne transférez jamais de fichiers confidentiels ni de dossiers clients bruts vers un cloud personnel non approuvé ou un service d’IA externe.\n\n## 3. Signalement des incidents\n- Signalez sous 2 heures les appareils perdus ou volés, soupçons d’hameçonnage et partages externes accidentels aux opérations et à la sécurité pour révoquer rapidement les sessions.",
+    "# Politique de sécurité de l’information et d’usage acceptable\n\n## 1. Comptes et terminaux\n- Activez la MFA ou les clés d’accès sur tous les comptes professionnels, de développement, cloud et financiers. Ne partagez jamais vos identifiants.\n- Sur chaque appareil professionnel, activez le chiffrement intégral du disque et le verrouillage automatique sous 5 minutes. Appliquez rapidement les correctifs de sécurité du système.\n\n## 2. Classification et partage\n- **Public** pour les documents marketing ou publics approuvés. **Interne** pour les plans et manuels d’équipe. **Confidentiel** pour les données clients, la paie, les contrats et les identifiants.\n- Ne transférez jamais de fichiers confidentiels ni de dossiers clients bruts vers un cloud personnel non approuvé ou un service d’IA externe.\n\n## 3. Signalement des incidents\n- Signalez sous 2 heures les appareils perdus ou volés, soupçons d’hameçonnage et partages externes accidentels aux équipes Opérations et Sécurité pour révoquer rapidement les sessions.",
   "small-team.skill.weekly-team-digest.name": "Synthèse hebdomadaire de l’équipe",
   "small-team.skill.weekly-team-digest.description":
-    "Pour résumer la progression hebdomadaire de l’équipe à partir de nouvelles, de notes ou de discussions en ligne.",
+    "Pour résumer la progression hebdomadaire de l’équipe à partir de points d’avancement, de notes ou de fils de discussion.",
   "small-team.skill.weekly-team-digest.instructions":
     "Rédigez un bref bilan en quatre parties. Présentez les résultats livrés, les travaux en cours avec leurs responsables, les blocages à trancher et les priorités de la semaine prochaine. Limitez chaque puce à moins de 20 mots et conservez les dates et chiffres exacts.",
   "small-team.skill.decision-memo.name": "Note de décision en une page",
@@ -47,7 +47,7 @@ export default {
   "finance.name": "Finance, frais et conformité",
   "finance.tagline": "Délégations de pouvoirs, règles de déplacement et de frais, circuits prêts pour l’audit.",
   "finance.description":
-    "Configure la planification financière (FP&A), la comptabilité, la trésorerie et l’audit interne, les rôles par plafond d’approbation et les compétences de contrôle financier. Le Drive partagé « Politiques » couvre frais de déplacement, délégations et clôture mensuelle. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Configure la planification financière (FP&A), la comptabilité, la trésorerie et l’audit interne, les rôles par plafond d’approbation et les compétences de contrôle financier. Le Drive partagé « Politiques » couvre frais de déplacement, délégations et clôture mensuelle. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "finance.audience": "Équipes financières, contrôleurs et audit interne",
   "finance.department.fin-root": "Finance",
   "finance.department.fin-fpa": "Planification financière et budget",
@@ -67,22 +67,22 @@ export default {
   "finance.policy.te-policy.summary":
     "Plafonds journaliers, catégories d’hébergement, seuils de justificatifs, cartes d’entreprise et contrôle des doublons.",
   "finance.policy.te-policy.body":
-    "# Politique mondiale de remboursement des déplacements et frais\n\n## 1. Hébergement, vols et repas\n- Plafond hors taxes de 250 $ par nuit dans les villes de premier rang et de 160 $ ailleurs.\n- Repas jusqu’à 75 $ par jour sur reçus détaillés. Classez l’alcool en réception de clients.\n- Si possible, réservez en classe économique au moins 14 jours avant le départ. Privilégiez le train sous 4 heures.\n\n## 2. Pièces et transmission\n- Reçu détaillé obligatoire pour chaque dépense de plus de 25 $.\n- Au-delà de 2 000 $, hors plafond de catégorie ou sans demande de déplacement préapprouvée, transmission automatique au contrôleur financier.\n- Le précontrôle fournisseurs (AP) signale les numéros de reçu en double, dépenses personnelles du week-end et transactions fractionnées.\n\n## 3. Règlement et audit\n- Déposez les notes sous 30 jours calendaires après le retour. L’audit interne contrôle 10 % des demandes approuvées chaque trimestre.",
+    "# Politique mondiale de remboursement des déplacements et frais\n\n## 1. Hébergement, vols et repas\n- Plafond hors taxes de 250 $ par nuit dans les grandes métropoles et de 160 $ ailleurs.\n- Repas jusqu’à 75 $ par jour sur reçus détaillés. Classez l’alcool en frais de réception clients.\n- Si possible, réservez en classe économique au moins 14 jours avant le départ. Privilégiez le train pour les trajets de moins de 4 heures.\n\n## 2. Pièces et transmission\n- Reçu détaillé obligatoire pour chaque dépense de plus de 25 $.\n- Au-delà de 2 000 $, hors plafond de catégorie ou sans demande de déplacement préapprouvée, transmission automatique au contrôleur financier.\n- Le précontrôle de la comptabilité fournisseurs (AP) signale les numéros de reçu en double, dépenses personnelles du week-end et transactions fractionnées.\n\n## 3. Règlement et audit\n- Déposez les notes sous 30 jours calendaires après le retour. L’audit interne contrôle 10 % des demandes approuvées chaque trimestre.",
   "finance.policy.doa-matrix.title": "Délégation de pouvoirs (DoA) et matrice des contrôles",
   "finance.policy.doa-matrix.summary":
     "Tranches d’autorisation, double contrôle des fiches fournisseurs et séparation des fonctions.",
   "finance.policy.doa-matrix.body":
-    "# Délégation de pouvoirs (DoA) et matrice des contrôles\n\n## 1. Tranches d’approbation des dépenses\n- Jusqu’à 5 000 $ budgétés, accord du responsable du centre de coûts.\n- De 5 001 à 50 000 $ ou hors budget, accord du responsable du centre de coûts et du contrôleur financier.\n- Au-delà de 50 000 $ ou pour plusieurs années, signature du comité exécutif financier et examen du contrat par le service juridique.\n\n## 2. Séparation des fonctions (SoD)\n- Nul ne peut approuver ses propres notes de frais, demandes d’achat ou écritures comptables.\n- Toute création ou modification d’un compte bancaire fournisseur exige une double vérification hors courriel par la trésorerie et la comptabilité.\n\n## 3. Fréquence des contrôles\n- Chaque trimestre, le contrôleur financier et l’audit interne vérifient les titulaires des rôles et les plafonds d’approbation.",
+    "# Délégation de pouvoirs (DoA) et matrice des contrôles\n\n## 1. Tranches d’approbation des dépenses\n- Jusqu’à 5 000 $ budgétés, accord du responsable du centre de coûts.\n- De 5 001 à 50 000 $ ou hors budget, accord du responsable du centre de coûts et du contrôleur financier.\n- Au-delà de 50 000 $ ou pour plusieurs années, validation de la direction financière et examen du contrat par le service juridique.\n\n## 2. Séparation des fonctions (SoD)\n- Nul ne peut approuver ses propres notes de frais, demandes d’achat ou écritures comptables.\n- Toute création ou modification d’un compte bancaire fournisseur exige une double vérification hors e-mail par la trésorerie et la comptabilité.\n\n## 3. Fréquence des contrôles\n- Chaque trimestre, le contrôleur financier et l’audit interne vérifient les titulaires des rôles et les plafonds d’approbation.",
   "finance.policy.close-audit-policy.title": "Politique de clôture mensuelle et de justificatifs financiers",
   "finance.policy.close-audit-policy.summary":
-    "Échéances BD+1 à BD+5, seuils significatifs des charges à payer et conservation d’audit sur 7 ans.",
+    "Échéances JO+1 à JO+5, seuils significatifs des charges à payer et conservation d’audit sur 7 ans.",
   "finance.policy.close-audit-policy.body":
-    "# Politique de clôture mensuelle et de justificatifs financiers\n\n## 1. Calendrier standard\n- BD+1 Clôture du grand livre auxiliaire fournisseurs (AP), des éléments de paie et des frais à 18:00 UTC.\n- BD+2 Comptabilisation avec annexes des produits non facturés, amortissements de charges anticipées et charges fournisseurs à payer dès 2 500 $.\n- BD+3 Rapprochements bancaires, cartes d’entreprise et intragroupe terminés et vérifiés par une seconde personne.\n- BD+5 Le contrôleur financier valide la balance et diffuse le dossier d’écarts à la direction.\n\n## 2. Conservation\n- Gardez rapprochements signés, justificatifs d’écritures manuelles et rapports au conseil dans des dossiers de clôture immuables pendant au moins 7 ans.",
+    "# Politique de clôture mensuelle et de justificatifs financiers\n\n## 1. Calendrier standard\n- JO+1 : Clôture du grand livre auxiliaire fournisseurs (AP), des éléments de paie et des frais à 18:00 UTC.\n- JO+2 : Comptabilisation avec annexes des produits à recevoir, étalement des charges constatées d’avance et charges fournisseurs à payer dès 2 500 $.\n- JO+3 : Rapprochements bancaires, cartes d’entreprise et intragroupe terminés et vérifiés par une seconde personne.\n- JO+5 : Le contrôleur financier valide la balance et diffuse le dossier d’écarts à la direction.\n\n## 2. Conservation\n- Conservez les rapprochements signés, justificatifs d’écritures manuelles et rapports au conseil dans des dossiers de clôture immuables pendant au moins 7 ans.",
   "finance.skill.expense-policy-check.name": "Précontrôle des frais",
   "finance.skill.expense-policy-check.description":
     "Pour vérifier au préalable une note de frais ou un reçu selon les règles de déplacement et de dépenses de l’entreprise.",
   "finance.skill.expense-policy-check.instructions":
-    "Vérifiez chaque ligne selon la politique de déplacements et frais. Contrôlez les justificatifs, plafonds d’hébergement et de repas, catégories et éventuels doublons. Dressez une liste structurée avec les mentions « Conforme », « À vérifier » ou « À transmettre au niveau supérieur » et citez les clauses applicables.",
+    "Vérifiez chaque ligne selon la politique de déplacements et frais. Contrôlez les justificatifs, plafonds d’hébergement et de repas, catégories et éventuels doublons. Dressez une liste structurée avec les mentions « Conforme », « À vérifier » ou « À transmettre au niveau supérieur » et citez les clauses applicables.",
   "finance.skill.budget-variance-brief.name": "Synthèse mensuelle des écarts budgétaires",
   "finance.skill.budget-variance-brief.description":
     "Pour expliquer les écarts entre le budget et le réalisé à partir d’une feuille de calcul financière.",
@@ -90,13 +90,13 @@ export default {
     "Résumez le budget et le réalisé par centre de coûts. Signalez les écarts hors de la fourchette de ±10 %, distinguez les décalages de calendrier des dépassements structurels, conservez les montants exacts et proposez 3 actions concrètes pour la prochaine clôture.",
   "finance.skill.close-readiness-summary.name": "Synthèse des contrôles de clôture mensuelle",
   "finance.skill.close-readiness-summary.description":
-    "Pour rendre compte des préparatifs de clôture mensuelle, des rapprochements ouverts et des charges à payer.",
+    "Pour rendre compte des préparatifs de clôture mensuelle, des rapprochements en attente et des charges à payer.",
   "finance.skill.close-readiness-summary.instructions":
-    "Présentez les préparatifs de clôture par rubrique. Indiquez les tâches terminées, les rapprochements ouverts avec responsable et ancienneté, les charges à payer en attente et les risques d’audit. Signalez les blocages de plus de 48 heures.",
+    "Présentez les préparatifs de clôture par rubrique. Indiquez les tâches terminées, les rapprochements en attente avec responsable et ancienneté, les charges à payer en attente et les risques d’audit. Signalez les blocages de plus de 48 heures.",
   "manufacturing.name": "Production et chaîne logistique",
   "manufacturing.tagline": "Exploitation d’usine, assurance qualité, contrôle des fournisseurs et documentation CAPA.",
   "manufacturing.description":
-    "Organise les équipes production, assurance qualité, logistique et EHS, avec compétences CAPA et audit fournisseur et approbations d’achat. Le Drive partagé « Politiques » réunit les procédures de sécurité, de qualité et de gestion des fournisseurs. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Organise les équipes production, assurance qualité, logistique et EHS, avec des compétences CAPA et d’audit fournisseur, ainsi que des approbations d’achat. Le Drive partagé « Politiques » réunit les procédures de sécurité, de qualité et de gestion des fournisseurs. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "manufacturing.audience": "Usines, fabricants de matériel et équipes logistiques",
   "manufacturing.department.mfg-ops": "Exploitation d’usine",
   "manufacturing.department.mfg-prod": "Production et maintenance",
@@ -113,7 +113,7 @@ export default {
   "manufacturing.policy.quality-escalation-sop.summary":
     "SLA de confinement, étiquetage de quarantaine, délais d’analyse 8D et autorité de libération des lots.",
   "manufacturing.policy.quality-escalation-sop.body":
-    "# Procédure de remontée des non-conformités et CAPA (SOP)\n\n## 1. Confinement et quarantaine\n- Confinez immédiatement tout défaut critique touchant la sécurité, la conformité réglementaire ou les livraisons clients. Isolez-le sous étiquette rouge en 4 heures.\n- Avant le transfert en zone grillagée MRB, notez numéro de lot, identifiant machine, équipe et quantité suspecte.\n\n## 2. Cause racine et correction\n- Remettez le bilan de confinement D1–D3 sous 24 heures et le plan complet d’analyse 5-Why / 8D sous 5 jours ouvrés.\n- Vérifiez l’efficacité des corrections sur 3 lots consécutifs avant de clore la CAPA.\n\n## 3. Autorité de libération\n- Seule l’autorité de libération qualité peut débloquer un lot de production ou autoriser retouche ou dérogation.",
+    "# Procédure de remontée des non-conformités et CAPA (SOP)\n\n## 1. Confinement et quarantaine\n- Confinez immédiatement tout défaut critique touchant la sécurité, la conformité réglementaire ou les livraisons clients. Isolez-le sous étiquette rouge sous 4 heures.\n- Avant le transfert en zone grillagée MRB, notez numéro de lot, identifiant machine, équipe et quantité suspecte.\n\n## 2. Cause racine et correction\n- Remettez le bilan de confinement D1–D3 sous 24 heures et le plan complet d’analyse 5 Pourquoi / 8D sous 5 jours ouvrés.\n- Vérifiez l’efficacité des corrections sur 3 lots consécutifs avant de clore la CAPA.\n\n## 3. Autorité de libération\n- Seul le responsable de la libération qualité peut débloquer un lot de production ou autoriser retouche ou dérogation.",
   "manufacturing.policy.ehs-safety-rules.title": "Politique EHS d’atelier et de consignation",
   "manufacturing.policy.ehs-safety-rules.summary":
     "Zones à EPI obligatoires, vérification de consignation, permis de feu et signalement des quasi-accidents.",
@@ -123,7 +123,7 @@ export default {
   "manufacturing.policy.supplier-quality-standard.summary":
     "Échantillonnage AQL, validation du premier article, tableaux OTIF/PPM et déclencheurs SCAR.",
   "manufacturing.policy.supplier-quality-standard.body":
-    "# Norme de qualité fournisseur et de contrôle à réception\n\n## 1. Réception et premier article\n- Contrôlez les composants critiques selon ISO 2859-1 AQL 0,65 (majeur) / 2,5 (mineur). Exigez un certificat d’analyse (CoA) par lot.\n- Toute modification technique ou d’outillage exige l’accord écrit du contrôle du premier article (FAI) avant expédition en série.\n\n## 2. Bilan trimestriel et remontée\n- Visez au moins 96 % de livraisons complètes à temps (OTIF) et au plus 500 PPM de défauts à réception.\n- Émettez une demande corrective formelle au fournisseur (SCAR) dès le rejet d’un lot ou après deux mois consécutifs hors cible.",
+    "# Norme de qualité fournisseur et de contrôle à réception\n\n## 1. Réception et premier article\n- Contrôlez les composants critiques selon ISO 2859-1 AQL 0,65 (majeur) / 2,5 (mineur). Exigez un certificat d’analyse (CoA) par lot.\n- Toute modification technique ou d’outillage exige la validation écrite du premier article (FAI) avant expédition en série.\n\n## 2. Bilan trimestriel et remontée\n- Visez au moins 96 % de livraisons complètes à temps (OTIF) et au plus 500 PPM de défauts à réception.\n- Émettez une demande corrective formelle au fournisseur (SCAR) dès le rejet d’un lot ou après deux mois consécutifs hors cible.",
   "manufacturing.skill.eight-d-capa-draft.name": "Rapport d’incident qualité 8D",
   "manufacturing.skill.eight-d-capa-draft.description":
     "Pour rédiger ou examiner un rapport 8D / CAPA à partir des défauts relevés en atelier.",
@@ -137,7 +137,7 @@ export default {
   "engineering.name": "Ingénierie logicielle et produit",
   "engineering.tagline": "Revues de RFC, bilans d’incidents, règles de sécurité et listes de contrôle des versions.",
   "engineering.description":
-    "Crée les équipes produit, ingénierie, infrastructure/SRE et sécurité avec des compétences pour les RFC, les bilans d’incidents et les notes de version. Le Drive partagé « Politiques » couvre les incidents, le SDLC sécurisé et la gestion des RFC. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Crée les équipes produit, ingénierie, infrastructure/SRE et sécurité avec des compétences pour les RFC, les bilans d’incidents et les notes de version. Le Drive partagé « Politiques » couvre les incidents, le SDLC sécurisé et la gestion des RFC. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "engineering.audience": "R&D logicielle, SaaS et équipes produit",
   "engineering.department.eng-root": "Ingénierie",
   "engineering.department.eng-platform": "Plateforme et SRE",
@@ -151,25 +151,25 @@ export default {
     "Valide les changements d’architecture impliquant des données sensibles ou des prestataires externes.",
   "engineering.policy.incident-response-policy.title": "Politique de réponse et de retour sur incidents de production",
   "engineering.policy.incident-response-policy.summary":
-    "Gravités SEV1–SEV3, commandement, fréquence des nouvelles et analyse sans blâme.",
+    "Gravités SEV1–SEV3, commandement, fréquence des points de situation et analyse sans blâme.",
   "engineering.policy.incident-response-policy.body":
-    "# Politique de réponse et de retour sur incidents de production\n\n## 1. Gravité et SLA de réponse\n- **SEV1 (critique)** Panne générale, risque de perte de données ou incident de sécurité actif. Accusé sous 15 min et point aux parties prenantes toutes les 30 min.\n- **SEV2 (majeur)** Parcours clé dégradé sans contournement. Accusé sous 30 min et point toutes les 2 h.\n- **SEV3 (mineur)** Défaut local avec contournement. Tri sous 1 jour ouvré.\n\n## 2. Commandement et atténuation sûre\n- Pour SEV1/SEV2, nommez immédiatement un commandant d’incident (IC) et un responsable communication.\n- Rétablissez les clients par arrêt via indicateur de fonctionnalité ou retour arrière avant l’investigation approfondie. Tout correctif de production exige une revue par un pair ou un audit juste après fusion.\n\n## 3. Bilan sans blâme\n- Publiez sous 3 jours ouvrés un bilan sans blâme avec cause racine, chronologie (UTC) et mesures préventives attribuées.",
+    "# Politique de réponse et de retour sur incidents de production\n\n## 1. Gravité et SLA de réponse\n- **SEV1 (critique)** Panne générale, risque de perte de données ou incident de sécurité actif. Accusé de réception sous 15 min et point aux parties prenantes toutes les 30 min.\n- **SEV2 (majeur)** Parcours clé dégradé sans contournement. Accusé de réception sous 30 min et point toutes les 2 h.\n- **SEV3 (mineur)** Défaut local avec contournement. Tri sous 1 jour ouvré.\n\n## 2. Commandement et atténuation sûre\n- Pour SEV1/SEV2, nommez immédiatement un commandant d’incident (IC) et un responsable communication.\n- Rétablissez le service pour les clients en désactivant l’indicateur de fonctionnalité concerné ou en effectuant un retour arrière avant l’investigation approfondie. Tout correctif de production exige une revue par un pair ou un audit juste après fusion.\n\n## 3. Bilan sans blâme\n- Publiez sous 3 jours ouvrés un bilan sans blâme avec cause racine, chronologie (UTC) et mesures préventives attribuées.",
   "engineering.policy.secure-sdlc-guide.title": "Politique de sécurité, de SDLC sécurisé et de secrets",
   "engineering.policy.secure-sdlc-guide.summary":
     "Aucun secret versionné, moindre privilège en production, licences des dépendances et SLA des correctifs.",
   "engineering.policy.secure-sdlc-guide.body":
-    "# Politique de sécurité, de SDLC sécurisé et de secrets\n\n## 1. Secrets et identifiants\n- N’inscrivez jamais clés API, certificats privés, jetons ou dossiers clients dans le dépôt, les journaux ou les tickets.\n- Renouvelez immédiatement les identifiants divulgués. Ne stockez les secrets de déploiement que dans les gestionnaires approuvés.\n\n## 2. Dépendances et code\n- Tout changement en production exige des contrôles CI automatiques et la revue d’au moins un pair qualifié.\n- Vérifiez les licences et analysez les vulnérabilités des nouvelles bibliothèques tierces avant publication.\n\n## 3. Accès en production et SLA des vulnérabilités\n- Limitez dans le temps l’accès aux données, assurez sa traçabilité et appliquez strictement le moindre privilège.\n- Corrigez les CVE critiques sous 72 heures et les CVE élevées sous 14 jours.",
+    "# Politique de sécurité, de SDLC sécurisé et de secrets\n\n## 1. Secrets et identifiants\n- N’inscrivez jamais de clés API, certificats privés, jetons ou dossiers clients dans le dépôt, les journaux ou les tickets.\n- Renouvelez immédiatement les identifiants divulgués. Ne stockez les secrets de déploiement que dans les gestionnaires approuvés.\n\n## 2. Dépendances et code\n- Tout changement en production exige des contrôles CI automatiques et la revue d’au moins un pair qualifié.\n- Vérifiez les licences et analysez les vulnérabilités des nouvelles bibliothèques tierces avant publication.\n\n## 3. Accès en production et SLA des vulnérabilités\n- Limitez dans le temps l’accès aux données, assurez sa traçabilité et appliquez strictement le moindre privilège.\n- Corrigez les CVE critiques sous 72 heures et les CVE de gravité élevée sous 14 jours.",
   "engineering.policy.decision-rfc-governance.title": "Guide de gouvernance des décisions et RFC",
   "engineering.policy.decision-rfc-governance.summary":
     "Obligation de RFC, décision du DRI, revue asynchrone de 72 heures et préparation au retour arrière.",
   "engineering.policy.decision-rfc-governance.body":
-    "# Guide de gouvernance des décisions et RFC\n\n## 1. Quand rédiger une RFC\nAvant de coder, rédigez une brève RFC pour tout nouveau contrat d’API publique, migration destructive, changement d’architecture intermodule ou de frontière de sécurité, ou dépendance à un prestataire tiers.\n\n## 2. Revue asynchrone et DRI\n- Chaque RFC désigne un responsable direct unique (DRI) chargé des avis et de la décision finale.\n- Laissez 72 heures ouvrées de revue asynchrone aux équipes dispersées pour éviter les retards de réunion.\n- Consignez les options étudiées, les exclusions explicites et les coûts d’exploitation.\n\n## 3. Déploiement et retour arrière\n- Toute RFC approuvée inclut un déploiement progressif, des métriques d’observabilité et une procédure de retour testée.",
+    "# Guide de gouvernance des décisions et RFC\n\n## 1. Quand rédiger une RFC\nAvant de coder, rédigez une brève RFC pour tout nouveau contrat d’API publique, migration destructive, changement d’architecture intermodule ou de frontière de sécurité, ou dépendance à un prestataire tiers.\n\n## 2. Revue asynchrone et DRI\n- Chaque RFC désigne un responsable direct unique (DRI) chargé de recueillir les avis et de prendre la décision finale.\n- Laissez 72 heures ouvrées de revue asynchrone aux équipes dispersées pour éviter les délais liés aux réunions.\n- Consignez les options étudiées, les exclusions explicites et les coûts d’exploitation.\n\n## 3. Déploiement et retour arrière\n- Toute RFC approuvée inclut un déploiement progressif, des métriques d’observabilité et une procédure de retour arrière testée.",
   "engineering.skill.blameless-postmortem.name": "Retour d’incident sans blâme",
   "engineering.skill.blameless-postmortem.description":
     "Pour rédiger un retour d’incident à partir de journaux chronologiques, de discussions ou de notes d’alerte.",
   "engineering.skill.blameless-postmortem.instructions":
     "Rédigez un bilan sans blâme couvrant l’impact client et sa durée, la chronologie (UTC), la cause racine et les facteurs contributifs, les réussites, les échecs et les actions (responsable, priorité, date cible). Concentrez-vous sur les failles du système sans accuser les personnes.",
-  "engineering.skill.rfc-design-review.name": "Révision de RFC techniques",
+  "engineering.skill.rfc-design-review.name": "Revue de RFC techniques",
   "engineering.skill.rfc-design-review.description":
     "Pour relever les lacunes et risques d’une RFC d’architecture ou d’un document de conception technique.",
   "engineering.skill.rfc-design-review.instructions":
@@ -182,7 +182,7 @@ export default {
   "sales-support.name": "Ventes, CRM et réussite client",
   "sales-support.tagline": "Tenue du pipeline, règles de remise, guides de renouvellement et relais au support client.",
   "sales-support.description":
-    "Configure ventes, ingénierie des solutions, réussite client et support avec des compétences pour les revues d’affaires et QBR et des approbations de contrats et déplacements. Le Drive partagé « Politiques » couvre remises, SLA et tenue du CRM. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Configure ventes, ingénierie des solutions, réussite client et support avec des compétences pour les revues d’affaires et QBR et des approbations de contrats et déplacements. Le Drive partagé « Politiques » couvre remises, SLA et tenue du CRM. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "sales-support.audience": "Équipes revenus, ventes B2B et support client",
   "sales-support.department.rev-sales": "Ventes",
   "sales-support.department.rev-se": "Ingénierie des solutions",
@@ -198,22 +198,22 @@ export default {
   "sales-support.policy.discount-approval-policy.summary":
     "Tranches de remise, délais de paiement, majorations de renouvellement et transmission au bureau des offres.",
   "sales-support.policy.discount-approval-policy.body":
-    "# Politique de prix, remises et approbation des offres\n\n## 1. Pouvoir de remise\n- De 0 à 10 % sur les formules annuelles standard, le chargé de compte applique seul le tarif publié.\n- De 11 à 20 % ou paiement Net-60, accord écrit de la direction commerciale avant envoi du devis.\n- Au-delà de 20 %, prix bloqués sur plusieurs années ou clauses SLA ou de sortie personnalisées, revue du contrat par le bureau des offres, le juridique et les finances.\n\n## 2. Intégrité du devis\n- Ne promettez aucune date spécifique de feuille de route produit sur un bon de commande sans accord écrit des équipes produit et ingénierie.\n- Émettez le devis de renouvellement au moins 60 jours avant l’anniversaire du contrat.",
+    "# Politique de prix, remises et approbation des offres\n\n## 1. Pouvoir de remise\n- De 0 à 10 % sur les formules annuelles standard, le chargé de compte applique seul le tarif publié.\n- De 11 à 20 % ou paiement Net-60, accord écrit de la direction commerciale avant envoi du devis.\n- Au-delà de 20 %, prix bloqués sur plusieurs années ou clauses SLA ou de sortie personnalisées, revue du contrat par le bureau des offres, le juridique et les finances.\n\n## 2. Intégrité du devis\n- Ne promettez aucune date spécifique de feuille de route produit sur un bon de commande sans accord écrit des équipes produit et ingénierie.\n- Émettez le devis de renouvellement au moins 60 jours avant la date anniversaire du contrat.",
   "sales-support.policy.support-sla-policy.title": "Guide SLA et remontée du support client",
   "sales-support.policy.support-sla-policy.summary":
     "Première réponse par gravité, dossier de transfert technique et remontée à la direction.",
   "sales-support.policy.support-sla-policy.body":
-    "# Guide SLA et remontée du support client\n\n## 1. Délais de réponse et de suivi\n- **P1 (production arrêtée)** Réponse sous 1 h, point toutes les 4 h jusqu’à atténuation.\n- **P2 (dégradation majeure)** Réponse sous 4 h, point quotidien.\n- **P3/P4 (questions et améliorations)** Réponse sous 1 jour ouvré.\n\n## 2. Dossier pour l’ingénierie\n- Incluez toujours l’ID du locataire touché, les horodatages exacts, les étapes de reproduction, les comportements attendu et observé et l’impact métier.\n- Prévenez immédiatement le responsable de la réussite client pour tout P1 touchant un compte stratégique à renouveler.",
+    "# Guide SLA et remontée du support client\n\n## 1. Délais de réponse et de suivi\n- **P1 (production arrêtée)** Réponse sous 1 h, point toutes les 4 h jusqu’à atténuation.\n- **P2 (dégradation majeure)** Réponse sous 4 h, point quotidien.\n- **P3/P4 (questions et améliorations)** Réponse sous 1 jour ouvré.\n\n## 2. Dossier pour l’ingénierie\n- Incluez toujours l’ID du locataire touché, les horodatages exacts, les étapes de reproduction, les comportements attendu et observé et l’impact métier.\n- Prévenez immédiatement le responsable de la réussite client pour tout incident P1 touchant un compte stratégique à renouveler.",
   "sales-support.policy.customer-data-handling.title": "Norme de gestion des données clients et du CRM",
   "sales-support.policy.customer-data-handling.summary":
     "Critères de sortie des étapes, relais commercial vers la réussite client, consentement aux appels et sécurité des listes.",
   "sales-support.policy.customer-data-handling.body":
-    "# Norme de gestion des données clients et du CRM\n\n## 1. Suivi des ventes et transfert\n- Actualisez dates de clôture, ARR et prochaine action commune chaque vendredi avant 16:00 locales.\n- Après une vente gagnée, transmettez sous 2 jours ouvrés le bon signé, les objectifs de réussite et le nom du dirigeant parrain à l’équipe de réussite client.\n\n## 2. Confidentialité et sécurité\n- Obtenez un accord explicite avant d’enregistrer les appels clients.\n- N’exportez jamais les listes brutes de contacts vers des appareils personnels ou des feuilles de calcul non approuvées.",
+    "# Norme de gestion des données clients et du CRM\n\n## 1. Suivi des ventes et transfert\n- Actualisez dates de clôture, ARR et prochaine action commune chaque vendredi avant 16 h 00, heure locale.\n- Après une vente gagnée, transmettez sous 2 jours ouvrés le bon signé, les objectifs de réussite et le nom du sponsor exécutif à l’équipe de réussite client.\n\n## 2. Confidentialité et sécurité\n- Obtenez un accord explicite avant d’enregistrer les appels clients.\n- N’exportez jamais les listes brutes de contacts vers des appareils personnels ou des feuilles de calcul non approuvées.",
   "sales-support.skill.account-qbr-brief.name": "Bilan trimestriel et renouvellement client",
   "sales-support.skill.account-qbr-brief.description":
     "Pour préparer un bilan d’activité trimestriel ou résumer les perspectives de renouvellement d’un client.",
   "sales-support.skill.account-qbr-brief.instructions":
-    "Préparez une fiche client couvrant l’adoption et la valeur apportée, les risques d’assistance non résolus, les dirigeants concernés, la date de renouvellement, les pistes d’expansion et un plan d’action sur 30 jours. Citez les indicateurs d’usage et dates exacts des notes fournies.",
+    "Préparez une fiche client couvrant l’adoption et la valeur apportée, les problèmes de support non résolus, les dirigeants concernés, la date de renouvellement, les pistes d’expansion et un plan d’action sur 30 jours. Citez les indicateurs d’usage et les dates exactes des notes fournies.",
   "sales-support.skill.deal-qualification-review.name": "Évaluation d’une affaire grands comptes",
   "sales-support.skill.deal-qualification-review.description":
     "Pour qualifier une opportunité commerciale ou résumer les notes d’un appel de découverte.",
@@ -222,7 +222,7 @@ export default {
   "hr-admin.name": "RH et gestion du lieu de travail",
   "hr-admin.tagline": "Recrutement, listes d’intégration, politique de congés et gestion des locaux.",
   "hr-admin.description":
-    "Configure les services RH, recrutement, informatique et locaux, les compétences de rédaction RH et les approbations de congés et d’achats. Le Drive partagé « Politiques » réunit les guides des congés, de l’intégration et du travail à distance et hybride. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Configure les services RH, recrutement, informatique et locaux, les compétences de rédaction RH et les approbations de congés et d’achats. Le Drive partagé « Politiques » réunit les guides des congés, de l’intégration et du travail à distance et hybride. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "hr-admin.audience": "Équipes RH, gestion du personnel et services généraux",
   "hr-admin.department.hr-people": "Gestion du personnel",
   "hr-admin.department.hr-recruiting": "Recrutement",
@@ -238,17 +238,17 @@ export default {
   "hr-admin.policy.leave-attendance-policy.summary":
     "Acquisition des congés, maladie, parentalité, préavis et passation.",
   "hr-admin.policy.leave-attendance-policy.body":
-    "# Politique de congés, jours fériés et présence\n\n## 1. Congés annuels prévus\n- Pour 1 à 3 jours ouvrés, déposez la demande dans Approbations au moins 3 jours ouvrés avant.\n- À partir de 4 jours ouvrés consécutifs, prévoyez 10 jours ouvrés de préavis minimum avec note de passation et remplaçant.\n\n## 2. Maladie, parentalité et événements familiaux\n- Prévenez votre responsable le matin même en cas de maladie et déclarez le congé dans Approbations au retour. Certificat requis au-delà de 3 jours consécutifs.\n- Pour les congés parentaux ou familiaux, appliquez les droits locaux ou les dispositions plus favorables avec le HRBP.\n\n## 3. Jours fériés\n- Observez ceux de la juridiction du lieu de travail principal.",
+    "# Politique de congés, jours fériés et présence\n\n## 1. Congés annuels prévus\n- Pour 1 à 3 jours ouvrés, déposez la demande dans Approbations au moins 3 jours ouvrés à l’avance.\n- À partir de 4 jours ouvrés consécutifs, prévoyez 10 jours ouvrés de préavis minimum avec note de passation et remplaçant.\n\n## 2. Maladie, parentalité et événements familiaux\n- Prévenez votre responsable le matin même en cas de maladie et déclarez le congé dans Approbations au retour. Certificat requis au-delà de 3 jours consécutifs.\n- Pour les congés parentaux ou familiaux, appliquez les droits locaux ou les dispositions plus favorables avec votre partenaire RH.\n\n## 3. Jours fériés\n- Appliquez le calendrier des jours fériés de la juridiction de votre lieu de travail principal.",
   "hr-admin.policy.onboarding-checklist-policy.title": "Guide d’intégration à 30, 60 et 90 jours",
   "hr-admin.policy.onboarding-checklist-policy.summary":
     "Préparation informatique, activation au jour 1, binôme et points à 30/60/90 jours.",
   "hr-admin.policy.onboarding-checklist-policy.body":
-    "# Guide d’intégration à 30, 60 et 90 jours\n\n## Avant l’arrivée (J-5)\n- L’informatique envoie un portable et prépare le compte de l’espace. Le responsable désigne un binôme et rédige le plan 30-60-90.\n\n## Jours 1 à 30 (apprendre et échanger)\n- Activez le compte, complétez le profil dans l’annuaire, lisez les principaux manuels du Drive des politiques et terminez la formation sécurité.\n- Livrez un premier résultat délimité et faites un point de retour au jour 30.\n\n## Jours 60 à 90 (assumer et livrer)\n- Reprenez les processus récurrents de l’équipe, terminez la revue de période d’essai au jour 90 et convenez d’un plan de progression de 6 mois.",
+    "# Guide d’intégration à 30, 60 et 90 jours\n\n## Avant l’arrivée (J-5)\n- L’informatique envoie un ordinateur portable et prépare le compte de l’espace de travail. Le responsable désigne un binôme et rédige le plan 30-60-90.\n\n## Jours 1 à 30 (apprendre et échanger)\n- Activez le compte, complétez le profil dans l’annuaire, lisez les principaux manuels du Drive des politiques et terminez la formation à la sécurité.\n- Livrez un premier résultat délimité et faites un point d’étape au jour 30.\n\n## Jours 60 à 90 (assumer et livrer)\n- Reprenez les processus récurrents de l’équipe, terminez la revue de période d’essai au jour 90 et convenez d’un plan de progression de 6 mois.",
   "hr-admin.policy.remote-hybrid-work-guide.title": "Manuel de travail à distance et hybride",
   "hr-admin.policy.remote-hybrid-work-guide.summary":
     "Aide ergonomique à domicile, collaboration asynchrone, sécurité du poste et retour du matériel.",
   "hr-admin.policy.remote-hybrid-work-guide.body":
-    "# Manuel de travail à distance et hybride\n\n## 1. Modes de travail et ergonomie\n- Les équipes hybrides fixent les jours communs au bureau chaque trimestre. À distance, une aide unique de 600 $ pour l’ergonomie à domicile passe par l’approbation des frais.\n\n## 2. Réunions hybrides inclusives\n- Dès qu’une personne est à distance, chacun utilise sa propre liaison audio et vidéo et note les échanges dans un document partagé pour garder aussi les décisions informelles.\n\n## 3. Gestion du matériel\n- Portables et écrans restent propriété de l’entreprise, suivis par l’informatique et rendus au départ par transport prépayé.",
+    "# Manuel de travail à distance et hybride\n\n## 1. Modes de travail et ergonomie\n- Les équipes hybrides fixent les jours communs au bureau chaque trimestre. À distance, une aide unique de 600 $ pour l’ergonomie à domicile passe par le circuit d’approbation des frais.\n\n## 2. Réunions hybrides inclusives\n- Dès qu’une personne est à distance, chacun utilise sa propre connexion audio et vidéo et note les échanges dans un document partagé pour garder aussi les décisions informelles.\n\n## 3. Gestion du matériel\n- Les ordinateurs portables et écrans restent propriété de l’entreprise, suivis par l’informatique et rendus au départ par colis prépayé.",
   "hr-admin.skill.job-description-writer.name": "Fiche de poste inclusive",
   "hr-admin.skill.job-description-writer.description":
     "Pour rédiger ou affiner une fiche de poste à partir des notes du responsable du recrutement.",
@@ -263,7 +263,7 @@ export default {
   "legal-procurement.tagline":
     "Suivi des modifications de contrats, contrôle des risques fournisseurs et étapes d’approbation des achats.",
   "legal-procurement.description":
-    "Crée les services juridique, conformité et vie privée, achats stratégiques, les compétences de revue des clauses et de RFP et les approbations de contrats et achats. Le Drive partagé « Politiques » régit contrats, référencement des fournisseurs et sécurité de l’information. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Crée les services juridique, conformité et vie privée, achats stratégiques, les compétences de revue des clauses et de RFP et les approbations de contrats et achats. Le Drive partagé « Politiques » régit contrats, référencement des fournisseurs et sécurité de l’information. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "legal-procurement.audience": "Juristes, équipes achats et GRC",
   "legal-procurement.department.leg-legal": "Conseil juridique",
   "legal-procurement.department.leg-compliance": "Conformité et vie privée",
@@ -276,21 +276,21 @@ export default {
     "Approuve le référencement des fournisseurs, les appels d’offres et les demandes d’achat.",
   "legal-procurement.policy.contract-playbook.title": "Guide de revue et de modification des contrats commerciaux",
   "legal-procurement.policy.contract-playbook.summary":
-    "Plafonds de responsabilité, exigences de propriété intellectuelle et de DPA, replis et validation juridique.",
+    "Plafonds de responsabilité, exigences de propriété intellectuelle et de DPA, clauses de repli et validation juridique.",
   "legal-procurement.policy.contract-playbook.body":
-    "# Guide de revue et de modification des contrats commerciaux\n\n## 1. Positions commerciales standard\n- Responsabilité plafonnée à 12 mois de frais payés ou dus, hors dommages consécutifs et indirects.\n- Droit du siège par défaut. Le conseiller juridique confirme tout ressort neutre agréé.\n- Paiement Net-30 usuel, préavis de reconduction automatique de 30 jours minimum.\n\n## 2. Saisine juridique obligatoire\n- Indemnité illimitée, propriété intellectuelle atypique, exclusivité, clause de la nation la plus favorisée (MFN) ou contrat d’au moins 50 000 $ exigent l’accord écrit du conseiller juridique.\n- Tout fournisseur traitant des données personnelles de salariés ou clients signe l’avenant de traitement des données (DPA) avant mise en service.",
+    "# Guide de revue et de modification des contrats commerciaux\n\n## 1. Positions commerciales standard\n- Responsabilité plafonnée à 12 mois de frais payés ou dus, hors dommages consécutifs et indirects.\n- Droit du siège social applicable par défaut. Le conseiller juridique confirme toute juridiction neutre agréée.\n- Paiement Net-30 usuel, préavis de reconduction automatique de 30 jours minimum.\n\n## 2. Saisine juridique obligatoire\n- Indemnisation illimitée, propriété intellectuelle atypique, exclusivité, clause de la nation la plus favorisée (MFN) ou contrat d’au moins 50 000 $ exigent l’accord écrit du conseiller juridique.\n- Tout fournisseur traitant des données personnelles de salariés ou clients signe l’avenant de traitement des données (DPA) avant mise en service.",
   "legal-procurement.policy.vendor-sourcing-policy.title":
     "Politique d’intégration des fournisseurs et de mise en concurrence",
   "legal-procurement.policy.vendor-sourcing-policy.summary":
     "Seuil des trois devis, dérogation au fournisseur unique, sanctions, sécurité et conflits d’intérêts.",
   "legal-procurement.policy.vendor-sourcing-policy.body":
-    "# Politique d’intégration des fournisseurs et de mise en concurrence\n\n## 1. Seuils de concurrence\n- Dès 10 000 $, exigez au moins trois devis écrits comparables, sauf justification écrite de source unique approuvée par le responsable achats et les finances.\n- Fractionner un besoin en petites commandes pour éviter les seuils est strictement interdit.\n\n## 2. Vigilance et éthique\n- Avant signature, tout nouveau fournisseur termine son immatriculation fiscale, le contrôle des sanctions et les questionnaires de sécurité et confidentialité.\n- Déclarez tout intérêt financier personnel ou familial chez le fournisseur potentiel avant évaluation.",
+    "# Politique d’intégration des fournisseurs et de mise en concurrence\n\n## 1. Seuils de concurrence\n- Dès 10 000 $, exigez au moins trois devis écrits comparables, sauf justification écrite de source unique approuvée par le responsable des achats et les finances.\n- Fractionner un besoin en petites commandes pour éviter les seuils est strictement interdit.\n\n## 2. Vigilance et éthique\n- Avant signature, tout nouveau fournisseur fournit ses justificatifs d’immatriculation fiscale, passe le contrôle des sanctions et complète les questionnaires de sécurité et de confidentialité.\n- Déclarez tout intérêt financier personnel ou familial chez le fournisseur potentiel avant évaluation.",
   "legal-procurement.policy.infosec-acceptable-use-grc.title":
     "Politique de sécurité de l’information et de gouvernance des données",
   "legal-procurement.policy.infosec-acceptable-use-grc.summary":
     "Quatre niveaux, limites d’usage de l’IA, conservation légale et SLA de notification.",
   "legal-procurement.policy.infosec-acceptable-use-grc.body":
-    "# Politique de sécurité de l’information et de gouvernance des données\n\n## 1. Classification\n- Classez les dossiers en publics, internes, confidentiels ou restreints (PII, santé ou finances réglementées, secret juridique).\n- Les dossiers restreints exigent accès par rôle, chiffrement au repos et en transit et revue annuelle des accès.\n\n## 2. Conservation légale et violations\n- Dès notification de conservation légale, suspendez immédiatement la suppression courante des fichiers et communications visés.\n- Signalez toute violation présumée de données personnelles à Conformité et Vie privée sous 2 h pour respecter le délai réglementaire de 72 h.",
+    "# Politique de sécurité de l’information et de gouvernance des données\n\n## 1. Classification\n- Classez les dossiers en publics, internes, confidentiels ou restreints (PII, santé ou finances réglementées, secret juridique).\n- Les dossiers restreints exigent un accès par rôle, chiffrement au repos et en transit et revue annuelle des accès.\n\n## 2. Conservation légale et violations\n- Dès notification de conservation légale, suspendez immédiatement la suppression courante des fichiers et communications visés.\n- Signalez toute violation présumée de données personnelles à Conformité et Vie privée sous 2 h pour respecter le délai réglementaire de 72 h.",
   "legal-procurement.skill.contract-risk-summary.name": "Synthèse des risques contractuels",
   "legal-procurement.skill.contract-risk-summary.description":
     "Pour résumer les obligations clés et clauses à risque d’un projet de contrat.",
@@ -305,7 +305,7 @@ export default {
   "retail-ops.tagline":
     "Procédures en magasin, préparation des promotions, inventaires et approbations sur le terrain.",
   "retail-ops.description":
-    "Organise les équipes marchandisage, vente en ligne, magasins régionaux et traitement des commandes avec compétences de campagne et d’audit et approbations en magasin. Le Drive partagé « Politiques » regroupe procédures en magasin, promotions et retours. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Organise les équipes marchandisage, vente en ligne, magasins régionaux et traitement des commandes avec des compétences de campagne et d’audit, ainsi que des approbations en magasin. Le Drive partagé « Politiques » regroupe procédures en magasin, promotions et retours. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "retail-ops.audience": "Chaînes de magasins, marques DTC et opérateurs omnicanaux",
   "retail-ops.department.ret-stores": "Gestion des magasins",
   "retail-ops.department.ret-ecom": "Vente en ligne et numérique",
@@ -319,7 +319,7 @@ export default {
     "Approuve les remises promotionnelles, les réassorts et les avoirs fournisseurs.",
   "retail-ops.policy.store-opening-sop.title": "Procédure d’ouverture, de caisse et de stock (SOP)",
   "retail-ops.policy.store-opening-sop.summary":
-    "Rapprochement POS quotidien, écarts, inventaire tournant des 50 premiers SKU et sécurité.",
+    "Rapprochement POS quotidien, écarts, inventaire tournant des 50 principaux SKU et sécurité.",
   "retail-ops.policy.store-opening-sop.body":
     "# Procédure d’ouverture, de caisse et de stock (SOP)\n\n## 1. Ouverture et sécurité\n- Déverrouillez 30 min avant l’ouverture. Vérifiez issues de secours, terminaux POS, éclairage et affiches promotionnelles selon le plan d’implantation en vigueur.\n\n## 2. Caisse et démarque\n- Rapprochez le tiroir POS sous double signature à chaque fin de poste. Signalez tout écart supérieur à 20 $ au responsable régional le jour même.\n- Comptez les 50 SKU à rotation la plus rapide chaque lundi avant ouverture et analysez les écarts supérieurs à 1,5 %.",
   "retail-ops.policy.promo-campaign-rules.title": "Politique de lancement promotionnel et d’exactitude des prix",
@@ -331,7 +331,7 @@ export default {
   "retail-ops.policy.customer-service-returns-policy.summary":
     "Délai de 30 jours, remplacement des défauts, geste commercial et remontée VIP.",
   "retail-ops.policy.customer-service-returns-policy.body":
-    "# Norme de retour omnicanal et de remontée\n\n## 1. Délai standard\n- Articles non portés avec étiquette, reçu ou numéro de commande, repris ou échangés en ligne ou en magasin sous 30 jours.\n- Article défectueux remplacé immédiatement ou intégralement remboursé, retour prépayé.\n\n## 2. Geste commercial et remontée\n- Le responsable du magasin peut offrir jusqu’à 50 $ de bons sur place pour un souci de service. Remontez les avoirs supérieurs ou plaintes médiatiques ou réglementaires au responsable régional sous 4 h.",
+    "# Norme de retour omnicanal et de remontée\n\n## 1. Délai standard\n- Articles non portés avec étiquette, reçu ou numéro de commande, repris ou échangés en ligne ou en magasin sous 30 jours.\n- Article défectueux remplacé immédiatement ou intégralement remboursé, retour prépayé.\n\n## 2. Geste commercial et remontée\n- Le responsable du magasin peut offrir jusqu’à 50 $ de bons d’achat sur place pour un souci de service. Remontez les avoirs supérieurs ou plaintes médiatiques ou réglementaires au responsable régional sous 4 h.",
   "retail-ops.skill.promo-post-review.name": "Bilan de campagne",
   "retail-ops.skill.promo-post-review.description":
     "Pour analyser les promotions en magasin ou en ligne par canal et par SKU.",
@@ -346,7 +346,7 @@ export default {
   "consulting-agency.tagline":
     "Missions clients, gestion des énoncés de travaux (SOW), suivi de la charge et validation des associés.",
   "consulting-agency.description":
-    "Configure associés et stratégie, livraison client, comptes et croissance, facturation et opérations, délégations des associés et responsables, compétences SOW et suivi, approbations de missions et modèles de livraison. Le Drive partagé « Politiques » couvre SOW, confidentialité et facturation. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Configure associés et stratégie, livraison client, comptes et croissance, facturation et opérations, délégations des associés et responsables, compétences SOW et suivi, approbations de missions et modèles de livraison. Le Drive partagé « Politiques » couvre SOW, confidentialité et facturation. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "consulting-agency.audience": "Cabinets de conseil en gestion, agences et sociétés de conseil client",
   "consulting-agency.department.cons-partners": "Associés et stratégie",
   "consulting-agency.department.cons-delivery": "Livraison client",
@@ -365,19 +365,19 @@ export default {
   "consulting-agency.policy.sow-delivery-standard.summary":
     "Éléments du SOW, acceptation des jalons, changements de périmètre et pilotage client hebdomadaire.",
   "consulting-agency.policy.sow-delivery-standard.body":
-    "# Norme de réalisation des missions et SOW\n\n## 1. SOW obligatoire\n- Aucun travail facturable avant signature conjointe de l’énoncé des travaux (SOW) détaillant livrables, critères d’acceptation, hypothèses, jalons de paiement et exclusions.\n- Au-delà de 15 % de remise ou de 50 000 $ au forfait, l’associé responsable signe avant envoi au client.\n\n## 2. Rythme et périmètre\n- Envoyez chaque vendredi un bilan client écrit des jalons atteints, risques et points RAID et dépendances client.\n- Toute extension majeure exige un ordre de modification écrit signé du sponsor client avant les travaux.\n\n## 3. Clôture\n- Archivez livrables finaux, acceptation signée du client et enseignements anonymisés sous 5 jours ouvrés après clôture.",
+    "# Norme de réalisation des missions et SOW\n\n## 1. SOW obligatoire\n- Aucun travail facturable avant signature conjointe de l’énoncé des travaux (SOW) détaillant livrables, critères d’acceptation, hypothèses, jalons de paiement et exclusions.\n- Au-delà de 15 % de remise ou de 50 000 $ au forfait, l’associé responsable signe avant envoi au client.\n\n## 2. Rythme et périmètre\n- Envoyez chaque vendredi un bilan client écrit des jalons atteints, risques, points RAID et dépendances client.\n- Toute extension majeure exige un avenant de modification écrit signé du sponsor client avant les travaux.\n\n## 3. Clôture\n- Archivez livrables finaux, acceptation signée du client et enseignements anonymisés sous 5 jours ouvrés après clôture.",
   "consulting-agency.policy.client-confidentiality-policy.title":
     "Politique de confidentialité client et de conflits d’intérêts",
   "consulting-agency.policy.client-confidentiality-policy.summary":
     "Contrôle avant mission, cloisons éthiques, partage isolé et gestion des NDA.",
   "consulting-agency.policy.client-confidentiality-policy.body":
-    "# Politique de confidentialité client et de conflits d’intérêts\n\n## 1. Contrôle obligatoire\n- Vérifiez les conflits dans tout le cabinet avant tout mandat ou accès aux données d’un concurrent.\n- Si un conflit autorisé exige une séparation, facturation et opérations instaurent une cloison explicite réservant dossiers Drive et espaces Chat au personnel habilité.\n\n## 2. Traitement des informations\n- Gardez les documents dans le dossier de chaque mission. Ne réutilisez jamais diapositives ou feuilles identifiant un client pour un autre.\n- Anonymisez les comparatifs avant de déposer les modèles dans les bases internes.",
+    "# Politique de confidentialité client et de conflits d’intérêts\n\n## 1. Contrôle obligatoire\n- Vérifiez les conflits dans tout le cabinet avant tout mandat ou accès aux données d’un concurrent.\n- Si un conflit autorisé exige une séparation, l’équipe Facturation et opérations instaure une cloison explicite réservant dossiers Drive et espaces Chat au personnel habilité.\n\n## 2. Traitement des informations\n- Gardez les documents dans le dossier de chaque mission. Ne réutilisez jamais diapositives ou feuilles identifiant un client pour un autre.\n- Anonymisez les comparatifs avant de déposer les modèles dans les bases internes.",
   "consulting-agency.policy.consulting-time-billing-guide.title":
-    "Politique de suivi du temps, d’utilisation et de facturation des frais",
+    "Politique de suivi du temps, du taux d’activité et de facturation des frais",
   "consulting-agency.policy.consulting-time-billing-guide.summary":
     "Échéance hebdomadaire, codes facturables et internes, débours et cycle de facturation.",
   "consulting-agency.policy.consulting-time-billing-guide.body":
-    "# Politique de suivi du temps, d’utilisation et de facturation des frais\n\n## 1. Saisie des temps\n- Chaque vendredi avant 17:00 locales, saisissez les heures facturables ou non sous le code exact de la mission.\n- Les chefs de projet vérifient et approuvent avant lundi 12:00 pour le rapprochement précis des travaux en cours (WIP) par la facturation et les opérations.\n\n## 2. Débours client\n- Les déplacements et ateliers refacturés exigent une autorisation préalable sous le plafond SOW et les reçus détaillés sous 10 jours ouvrés.",
+    "# Politique de suivi du temps, du taux d’activité et de facturation des frais\n\n## 1. Saisie des temps\n- Chaque vendredi avant 17 h 00, heure locale, saisissez les heures facturables ou non sous le code exact de la mission.\n- Les chefs de projet vérifient et approuvent avant lundi 12 h 00 pour le rapprochement précis des travaux en cours (WIP) par l’équipe Facturation et opérations.\n\n## 2. Débours client\n- Les déplacements et ateliers refacturés exigent une autorisation préalable sous le plafond SOW et les reçus détaillés sous 10 jours ouvrés.",
   "consulting-agency.skill.sow-engagement-brief.name": "Énoncé des travaux (SOW) et fiche de mission",
   "consulting-agency.skill.sow-engagement-brief.description":
     "Pour rédiger une fiche de mission client ou un énoncé des travaux à partir de notes de découverte.",
@@ -387,11 +387,11 @@ export default {
   "consulting-agency.skill.client-status-report.description":
     "Pour préparer un rapport hebdomadaire destiné au client à partir des notes de livraison du projet.",
   "consulting-agency.skill.client-status-report.instructions":
-    "Rédigez un bilan concis pour la direction cliente. Incluez le statut RAG (vert, orange, rouge) et la synthèse, les réalisations de la semaine, le programme suivant, le registre RAID (risques, actions, problèmes et décisions nécessitant un avis client) et le budget et les heures consommés par rapport au plan. Gardez un ton objectif adapté au client.",
+    "Rédigez un bilan concis pour la direction du client. Incluez le statut RAG (vert, orange, rouge) et la synthèse, les réalisations de la semaine, les prochaines étapes, le registre RAID (risques, actions, problèmes et décisions nécessitant un avis client) et le budget et les heures consommés par rapport au plan. Gardez un ton objectif adapté au client.",
   "marketing-brand.name": "Marketing, marque et croissance",
   "marketing-brand.tagline": "Charte de marque, budgets de campagne, contrôle des relations presse et suivi du ROI.",
   "marketing-brand.description":
-    "Configure marque et création, génération de demande, contenus et presse, opérations marketing, direction de marque et responsables de campagne, compétences de cadrage et d’analyse concurrentielle, approbations des budgets et publications et modèles de lancement. Le Drive partagé « Politiques » régit marque, presse et dépenses. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Configure marque et création, génération de demande, contenus et presse, opérations marketing, direction de marque et responsables de campagne, compétences de cadrage et d’analyse concurrentielle, approbations des budgets et publications et modèles de lancement. Le Drive partagé « Politiques » régit marque, presse et dépenses. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "marketing-brand.audience": "Marketing de marque, génération de demande et studios créatifs",
   "marketing-brand.department.mkt-brand": "Marque et création",
   "marketing-brand.department.mkt-demand": "Génération de demande",
@@ -407,17 +407,17 @@ export default {
   "marketing-brand.policy.brand-identity-guidelines.summary":
     "Logo, jetons typographiques et de palette, voix et contrastes accessibles.",
   "marketing-brand.policy.brand-identity-guidelines.body":
-    "# Guide d’identité et de ton de marque\n\n## 1. Normes visuelles\n- Prenez les logos SVG, jetons de couleur et masques approuvés dans le dossier Marque. Ne déformez, recolorez ou recréez jamais une marque.\n- Respectez WCAG AA pour le contraste du texte (au moins 4,5:1) des pages de destination, bannières et visuels sociaux.\n\n## 2. Voix et messages\n- Écrivez clairement, concrètement et avec respect. Commencez par les résultats clients, sans emphase ni superlatifs.\n- Citez une référence vérifiée ou des données internes datées pour chaque affirmation chiffrée sur le produit.",
+    "# Guide d’identité et de ton de marque\n\n## 1. Normes visuelles\n- Utilisez les logos SVG, jetons de couleur et masques approuvés dans le dossier Marque. Ne déformez, ne recolorez et ne recréez jamais un logo ou une marque.\n- Respectez WCAG AA pour le contraste du texte (au moins 4,5:1) des pages de destination, bannières et visuels sociaux.\n\n## 2. Voix et messages\n- Écrivez clairement, concrètement et avec respect. Commencez par les résultats clients, sans emphase ni superlatifs.\n- Citez une référence vérifiée ou des données internes datées pour chaque affirmation chiffrée sur le produit.",
   "marketing-brand.policy.external-pr-social-policy.title": "Politique de relations presse et réseaux sociaux",
   "marketing-brand.policy.external-pr-social-policy.summary":
     "Porte-parole, autorisations de logos clients, communiqués et protocole de crise.",
   "marketing-brand.policy.external-pr-social-policy.body":
-    "# Politique de relations presse et réseaux sociaux\n\n## 1. Publication et références clients\n- Avant publication, la direction de marque et les équipes juridique et produit vérifient communiqués, présentations aux analystes et annonces produit majeures.\n- Ne publiez aucun nom, propos ou logo client sans son accord écrit conservé dans Drive.\n\n## 2. Crises et demandes sensibles\n- Transmettez les demandes spontanées de journalistes et déclarations publiques d’incident à l’équipe Contenu et presse. Ne spéculez pas sur les pannes en cours ou projections financières sur les réseaux.",
+    "# Politique de relations presse et réseaux sociaux\n\n## 1. Publication et références clients\n- Avant publication, la direction de marque et les équipes juridique et produit vérifient communiqués, présentations aux analystes et annonces produit majeures.\n- Ne publiez aucun nom, propos ou logo client sans son accord écrit conservé dans Drive.\n\n## 2. Crises et demandes sensibles\n- Transmettez les demandes spontanées de journalistes et déclarations publiques d’incident à l’équipe Contenu et presse. Ne spéculez pas sur les pannes en cours ou les projections financières sur les réseaux.",
   "marketing-brand.policy.marketing-spend-attribution.title": "Gouvernance du budget et de l’attribution des campagnes",
   "marketing-brand.policy.marketing-spend-attribution.summary":
     "Nommage UTM, KPI avant lancement, rythme de dépense et bilan du ROI.",
   "marketing-brand.policy.marketing-spend-attribution.body":
-    "# Gouvernance du budget et de l’attribution des campagnes\n\n## 1. Suivi et rythme\n- Tout lien payant, inscription à un webinaire ou placement partenaire inclut les paramètres UTM standard (`utm_source`, `utm_medium`, `utm_campaign`) enregistrés aux opérations marketing.\n- Au-delà de 10 000 $, exigez un suivi hebdomadaire du rythme et un seuil CAC d’arrêt des pertes.\n\n## 2. Bilan\n- Publiez une page de bilan du ROI et de l’attribution des opportunités sous 10 jours ouvrés après la campagne.",
+    "# Gouvernance du budget et de l’attribution des campagnes\n\n## 1. Suivi et rythme\n- Tout lien payant, inscription à un webinaire ou placement partenaire inclut les paramètres UTM standard (`utm_source`, `utm_medium`, `utm_campaign`) enregistrés auprès des opérations marketing.\n- Au-delà de 10 000 $, exigez un suivi hebdomadaire du rythme et un seuil maximal de CAC.\n\n## 2. Bilan\n- Publiez une page de bilan du ROI et de l’attribution des opportunités sous 10 jours ouvrés après la campagne.",
   "marketing-brand.skill.campaign-brief-writer.name": "Rédaction de brief de campagne",
   "marketing-brand.skill.campaign-brief-writer.description":
     "Pour structurer un brief de campagne marketing à partir des objectifs et des informations produit.",
@@ -432,7 +432,7 @@ export default {
   "logistics-supply.tagline":
     "Procédures d’entrepôt, SLA des transporteurs, contrôles douaniers et approbation du fret.",
   "logistics-supply.description":
-    "Configure entrepôt, flotte et répartition, achats et douane, stocks, direction logistique et supervision d’entrepôt, compétences d’escalade et de SLA, approbations du fret et modèles d’expédition. Le Drive partagé « Politiques » couvre réception, SLA des transporteurs et douane. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
+    "Configure entrepôt, flotte et répartition, achats et douane, stocks, direction logistique et supervision d’entrepôt, compétences de signalement hiérarchique et de SLA, approbations du fret et modèles d’expédition. Le Drive partagé « Politiques » couvre réception, SLA des transporteurs et douane. Politiques, modèles et normes sont en lecture seule pour tous avec publication contrôlée.",
   "logistics-supply.audience": "Entrepôts 3PL, transporteurs et réseaux de distribution",
   "logistics-supply.department.log-warehouse": "Gestion de l’entrepôt",
   "logistics-supply.department.log-fleet": "Flotte et répartition",
@@ -454,7 +454,7 @@ export default {
   "logistics-supply.policy.carrier-sla-claims-policy.summary":
     "Ponctualité, alertes de température et de traçabilité, délais de réclamation et bilans transporteurs.",
   "logistics-supply.policy.carrier-sla-claims-policy.body":
-    "# Politique SLA transporteurs et réclamations fret\n\n## 1. Références de service\n- SLA d’enlèvement et livraison ponctuels d’au moins 97 % sur ligne standard et 99 % en express.\n- Transmettez chaque scan (enlèvement, transit, tournée de livraison, PoD) dans les 4 h de l’événement.\n\n## 2. Réclamations et réacheminement urgent\n- Réclamez formellement pour perte ou dommage sous 5 jours ouvrés après livraison avec photos, facture commerciale et PoD annotée.\n- Au-delà de 5 000 $, toute urgence par avion ou camion dédié exige l’accord du directeur logistique avant départ.",
+    "# Politique SLA transporteurs et réclamations fret\n\n## 1. Références de service\n- SLA d’enlèvement et livraison ponctuels d’au moins 97 % sur ligne standard et 99 % en express.\n- Transmettez chaque scan (enlèvement, transit, tournée de livraison, PoD) dans les 4 h suivant l’événement.\n\n## 2. Réclamations et réacheminement urgent\n- Réclamez formellement pour perte ou dommage sous 5 jours ouvrés après livraison avec photos, facture commerciale et PoD annotée.\n- Au-delà de 5 000 $, toute urgence par avion ou camion dédié exige l’accord du directeur logistique avant départ.",
   "logistics-supply.policy.cold-chain-customs-compliance.title":
     "Norme d’inventaire tournant et de documentation douanière",
   "logistics-supply.policy.cold-chain-customs-compliance.summary":
@@ -494,7 +494,7 @@ export default {
   "construction-engineering.policy.jobsite-hse-manual.summary":
     "Causeries quotidiennes, permis de travail, protection antichute et fouilles, droit d’arrêt.",
   "construction-engineering.policy.jobsite-hse-manual.body":
-    "# Manuel de sécurité HSE du chantier\n\n## 1. Accueil et contrôles\n- Accès interdit sans formation HSE, casque, gilet haute visibilité et chaussures à embout acier.\n- En début de poste, le chef anime et consigne 10 min sur les levages en cours, les fouilles et les risques météo.\n\n## 2. Permis de travail (PTW) à haut risque\n- Fouilles de plus de 1,5 m, hauteur supérieure à 2 m, travaux à chaud et levages lourds exigent un PTW quotidien contresigné par le responsable HSE du site.\n- Tout ouvrier ou superviseur peut arrêter immédiatement en cas de danger. Signalez tout quasi-accident ou blessure sous 1 h.",
+    "# Manuel de sécurité HSE du chantier\n\n## 1. Accueil et contrôles\n- Accès interdit sans formation HSE, casque, gilet haute visibilité et chaussures à embout acier.\n- En début de poste, le chef anime et consigne une causerie de 10 min sur les levages en cours, les fouilles et les risques météo.\n\n## 2. Permis de travail (PTW) à haut risque\n- Fouilles de plus de 1,5 m, hauteur supérieure à 2 m, travaux à chaud et levages lourds exigent un PTW quotidien contresigné par le responsable HSE du site.\n- Tout ouvrier ou superviseur peut arrêter immédiatement les travaux en cas de danger. Signalez tout quasi-accident ou blessure sous 1 h.",
   "construction-engineering.policy.variation-order-policy.title":
     "Politique des ordres de modification et du contrôle des changements",
   "construction-engineering.policy.variation-order-policy.summary":
@@ -807,7 +807,7 @@ export default {
   "hr-admin.case.title": "Préparation du premier jour",
   "hr-admin.case.question": "Les recrues de lundi pourront-elles commencer à l’heure ?",
   "hr-admin.case.evidence":
-    "La liste d’arrivée est complète mais six portables d’ingénierie sont en transit. Les appareils prêtés et attribués doivent porter des étiquettes distinctes.",
+    "La liste d’arrivée est complète mais six ordinateurs portables pour l’ingénierie sont en transit. Les appareils prêtés et attribués doivent porter des étiquettes distinctes.",
   "hr-admin.case.decision": "Récupérer quatre appareils sur place et garder deux appareils de prêt.",
   "hr-admin.case.owner":
     "L’informatique scanne les quatre étiquettes locales d’ici vendredi. Les RH vérifient les affectations des mentors et envoient les horaires de retrait en privé.",
@@ -1049,68 +1049,68 @@ export default {
   "small-team.decision.finding":
     "Trois invitations n’ont pas pu être remises. Les trois autres sont arrivées, mais les collaborateurs ont ouvert un espace de travail personnel.",
   "small-team.decision.arguments.0":
-    "J'ai les nouvelles adresses email. Demain, ces trois équipes n'auront plus accès à leurs espaces de travail d'essai.",
+    "J’ai les nouvelles adresses e-mail. Demain, ces trois équipes n’auront plus accès à leurs espaces de travail d’essai.",
   "small-team.decision.arguments.1":
-    "Je peux maintenant appeler les trois autres collaborateurs et savoir quand ils perdent l'accès au fichier partagé.",
+    "Je peux appeler les trois autres collaborateurs dès maintenant pour savoir quand ils perdront l’accès au fichier partagé.",
   "small-team.decision.check":
-    "Recevoir une invitation n’est que la première étape. Je vérifierai les modifications de la deuxième personne dans l'historique des versions.",
-  "small-team.decision.steps.0": "Tracez six liens d'invitation",
-  "small-team.decision.steps.1": "Définir l'ordre des deux sessions",
+    "Recevoir une invitation n’est que la première étape. Je vérifierai les modifications de la deuxième personne dans l’historique des versions.",
+  "small-team.decision.steps.0": "Suivre six liens d’invitation",
+  "small-team.decision.steps.1": "Définir l’ordre des deux séances",
   "small-team.decision.steps.2": "Vérifier les modifications de six collaborateurs",
   "small-team.decision.service": "Assistance en direct pour une deuxième séance de formation",
   "small-team.decision.terms":
-    "L'entraîneur peut couvrir le deuxième groupe ce soir. Ne payez que pour les équipes présentes.",
-  "small-team.portfolio.inbox": "Équipe d'intégration des clients",
+    "Le formateur peut prendre en charge le deuxième groupe ce soir. Ne payez que pour les équipes présentes.",
+  "small-team.portfolio.inbox": "Équipe d’intégration des clients",
   "small-team.portfolio.blocked.title": "Atlas · Importation de contacts",
   "small-team.portfolio.blocked.update":
-    "Nous avons importé 980 contacts sur 1 000. Les 20 derniers partagent une adresse email.",
+    "Nous avons importé 980 contacts sur 1 000. Les 20 derniers partagent la même adresse e-mail.",
   "small-team.portfolio.blocked.reply":
     "Ce sont des succursales de la même entreprise. Pouvons-nous utiliser les numéros de magasin pour conserver les deux noms de contacts ?",
   "small-team.portfolio.blocked.steps.0": "Exécuter une importation test",
   "small-team.portfolio.blocked.steps.1": "Faire correspondre 20 enregistrements de succursale",
-  "small-team.portfolio.blocked.steps.2": "Vérifiez les 1000 contacts",
+  "small-team.portfolio.blocked.steps.2": "Vérifier les 1 000 contacts",
   "small-team.portfolio.trial.title": "Guide de configuration en libre-service",
   "small-team.portfolio.trial.update":
     "Huit testeurs sur dix ont terminé la configuration sans nous appeler. La semaine dernière, seuls trois l’ont fait.",
   "small-team.portfolio.trial.reply":
-    "Les deux qui ont appelé étaient sur leur portable. J'ai enregistré l'étape manquante sur un téléphone.",
-  "small-team.portfolio.trial.steps.0": "Documentez les cinq premières minutes de configuration",
-  "small-team.portfolio.trial.steps.1": "Regardez dix tests",
-  "small-team.portfolio.trial.steps.2": "Publier le guide de configuration pour les téléphones",
+    "Les deux qui ont appelé étaient sur mobile. J’ai enregistré l’étape manquante sur un téléphone.",
+  "small-team.portfolio.trial.steps.0": "Documenter les cinq premières minutes de configuration",
+  "small-team.portfolio.trial.steps.1": "Observer dix séances de test",
+  "small-team.portfolio.trial.steps.2": "Publier le guide de configuration sur téléphone",
   "finance.decision.title": "S-418 · Solde inexpliqué",
   "finance.decision.question":
     "Après rapprochement de S-418, il nous reste encore une différence de 700 USD. Quel document devons-nous demander en premier ?",
   "finance.decision.options.0": "Confirmation bancaire pour la paie · 500 USD",
   "finance.decision.options.1": "Détails du lot de remboursement · 200 USD",
   "finance.decision.finding":
-    "J'ai vérifié le deuxième relevé bancaire. La masse salariale manque de 500 USD et les remboursements dépassent le total de 200 USD. Nous devons étudier les deux différences séparément.",
+    "J’ai vérifié le deuxième relevé bancaire. Il manque 500 USD sur la paie et les remboursements dépassent le total de 200 USD. Nous devons examiner les deux écarts séparément.",
   "finance.decision.arguments.0":
     "La banque acceptera une dernière demande avant midi. L’écart de paie est plus important.",
   "finance.decision.arguments.1":
-    "Le prestataire de remboursement démarre un nouveau lot à midi. Nous pouvons toujours récupérer les numéros de transaction originaux.",
-  "finance.decision.check": "J'attendrai des documents séparés pour les deux écritures avant de clôturer les comptes.",
-  "finance.decision.steps.0": "Isoler les deux comptes sans correspondance",
-  "finance.decision.steps.1": "Décidez quel document demander en premier",
-  "finance.decision.steps.2": "Rapprochez les deux comptes jusqu'à ce que la différence soit nulle",
+    "Le prestataire de remboursement démarre un nouveau lot à midi. Nous pouvons encore récupérer les numéros de transaction d’origine.",
+  "finance.decision.check": "J’attendrai des documents séparés pour les deux écritures avant de clôturer les comptes.",
+  "finance.decision.steps.0": "Isoler les deux écritures non rapprochées",
+  "finance.decision.steps.1": "Décider quel document demander en premier",
+  "finance.decision.steps.2": "Rapprocher les deux comptes jusqu’à ce que l’écart soit nul",
   "finance.decision.service": "Confirmation bancaire urgente pour la paie",
   "finance.decision.terms":
     "La banque ne facture des frais que si elle renvoie la confirmation de paie signée avant la date limite. La copie standard arrive demain.",
-  "finance.portfolio.inbox": "Équipe de réconciliation des comptes",
-  "finance.portfolio.blocked.title": "Riverside · Paiement non alloué",
+  "finance.portfolio.inbox": "Équipe de rapprochement des comptes",
+  "finance.portfolio.blocked.title": "Riverside · Paiement non affecté",
   "finance.portfolio.blocked.update":
     "La banque a reçu 42 000 USD de Riverside. Leur avis de paiement ne mentionne que 36 000 USD.",
   "finance.portfolio.blocked.reply":
     "La différence de 6 000 USD correspond à un dépôt. L’équipe commerciale peut-elle obtenir la commande signée avant la clôture des comptes ?",
   "finance.portfolio.blocked.steps.0": "Vérifier la transaction bancaire",
   "finance.portfolio.blocked.steps.1": "Obtenir une preuve de dépôt",
-  "finance.portfolio.blocked.steps.2": "Vider le compte d'attente",
+  "finance.portfolio.blocked.steps.2": "Solder le compte d’attente",
   "finance.portfolio.trial.title": "Clôture mensuelle · Factures en double",
   "finance.portfolio.trial.update":
     "Nous avons vérifié 320 factures et signalé sept paires. Cinq sont des reçus réémis.",
   "finance.portfolio.trial.reply":
-    "J'ai fait correspondre les deux paires restantes aux revendications initiales. Les deux doublons sont en attente.",
+    "J’ai fait correspondre les deux paires restantes aux demandes initiales. Les deux doublons sont en attente.",
   "finance.portfolio.trial.steps.0": "Charger le registre des dépenses",
-  "finance.portfolio.trial.steps.1": "Tracez sept paires de factures",
+  "finance.portfolio.trial.steps.1": "Retracer les sept paires de factures",
   "finance.portfolio.trial.steps.2": "Approuver la liste des écarts",
   "manufacturing.decision.title": "Lot 412 · Suivi du numéro de série",
   "manufacturing.decision.question":
@@ -1122,211 +1122,211 @@ export default {
   "manufacturing.decision.arguments.0":
     "On peut lire les numéros de série gravés. Deux personnes peuvent les comparer aux bons de travail et il leur reste encore trois minutes.",
   "manufacturing.decision.arguments.1":
-    "Un nouveau scan nous donnerait un enregistrement de chaque pièce. Le prochain quart de travail devra terminer les sept dernières minutes.",
+    "Un nouveau scan nous donnerait un enregistrement de chaque pièce. L’équipe suivante devra terminer les sept dernières minutes.",
   "manufacturing.decision.check":
-    "Ne publiez pas le lot 412 tant que l'équipe qualité n'a pas approuvé chaque numéro de série.",
-  "manufacturing.decision.steps.0": "Isolez les six étiquettes illisibles",
-  "manufacturing.decision.steps.1": "Choisissez la méthode de traçage pour le bac B3",
+    "Ne libérez pas le lot 412 tant que l’équipe qualité n’a pas approuvé chaque numéro de série.",
+  "manufacturing.decision.steps.0": "Isoler les six étiquettes illisibles",
+  "manufacturing.decision.steps.1": "Choisir la méthode de suivi pour le bac B3",
   "manufacturing.decision.steps.2": "Archiver la liste signée des numéros de série",
   "manufacturing.decision.service": "Lot 412 · Location de scanner mobile",
   "manufacturing.decision.terms":
-    "Le scanner mobile peut lire l'intégralité du plateau en 25 minutes. Le prix comprend le rapport du numéro de série et la passation de poste.",
-  "manufacturing.portfolio.inbox": "Equipe qualité et équipement",
+    "Le scanner mobile peut lire l’intégralité du plateau en 25 minutes. Le prix comprend le rapport des numéros de série et la passation de poste.",
+  "manufacturing.portfolio.inbox": "Équipe qualité et équipements",
   "manufacturing.portfolio.blocked.title": "Ligne de production 2 · Vibration de la broche",
   "manufacturing.portfolio.blocked.update":
-    "Après le changement d'outil, les vibrations sont passées de 2,1 à 4,8 mm/s. Nous avons arrêté la chaîne de production.",
+    "Après le changement d’outil, les vibrations sont passées de 2,1 à 4,8 mm/s. Nous avons arrêté la chaîne de production.",
   "manufacturing.portfolio.blocked.reply":
-    "La broche de rechange est ici. La maintenance peut-elle rapporter le journal des vibrations du quart de travail précédent ?",
-  "manufacturing.portfolio.blocked.steps.0": "Enregistrez l’augmentation soudaine des vibrations",
-  "manufacturing.portfolio.blocked.steps.1": "Comparez les deux quarts de travail avec l'équipe de maintenance",
-  "manufacturing.portfolio.blocked.steps.2": "Obtenir l'autorisation de reprendre la production",
+    "La broche de rechange est sur place. La maintenance peut-elle apporter le journal des vibrations du poste précédent ?",
+  "manufacturing.portfolio.blocked.steps.0": "Enregistrer l’augmentation soudaine des vibrations",
+  "manufacturing.portfolio.blocked.steps.1": "Comparer les deux postes avec l’équipe de maintenance",
+  "manufacturing.portfolio.blocked.steps.2": "Obtenir l’autorisation de reprendre la production",
   "manufacturing.portfolio.trial.title": "Deuxième fournisseur · Test des joints",
   "manufacturing.portfolio.trial.update":
-    "Les 200 joints ont réussi le test d'étanchéité. Nous avons utilisé le même équipement de test que le fournisseur d'origine.",
+    "Les 200 joints ont réussi le test d’étanchéité. Nous avons utilisé le même équipement de test que le fournisseur d’origine.",
   "manufacturing.portfolio.trial.reply":
-    "J'ai marqué chaque échantillon avec son numéro de cavité de moule. L'acheteur a besoin du rapport signé avant de passer la commande test.",
-  "manufacturing.portfolio.trial.steps.0": "Valider l'équipement de test",
-  "manufacturing.portfolio.trial.steps.1": "Vérifiez 200 échantillons pour détecter les fuites",
+    "J’ai marqué chaque échantillon avec son numéro d’empreinte du moule. L’acheteur a besoin du rapport signé avant de passer la commande test.",
+  "manufacturing.portfolio.trial.steps.0": "Valider l’équipement de test",
+  "manufacturing.portfolio.trial.steps.1": "Contrôler l’étanchéité des 200 échantillons",
   "manufacturing.portfolio.trial.steps.2": "Signer le rapport du lot de test",
   "engineering.decision.title": "Paiement · Test avec un cache vide",
   "engineering.decision.question":
     "La mise à jour réduit les erreurs supplémentaires de 320 à 40. Quel test devons-nous exécuter dans les 15 prochaines minutes ?",
-  "engineering.decision.options.0": "Répéter le démarrage à froid avec 5% du trafic",
+  "engineering.decision.options.0": "Répéter le démarrage à froid avec 5 % du trafic",
   "engineering.decision.options.1": "Isoler les requêtes répétées sur une réplique distincte",
   "engineering.decision.finding":
     "Le test a réussi avec un cache plein. Après un redémarrage, le premier paiement échoue encore occasionnellement.",
   "engineering.decision.arguments.0":
     "Je peux vider le cache de test et rejouer les mêmes requêtes. Nous pouvons alors comparer les deux périodes de test.",
   "engineering.decision.arguments.1":
-    "Les demandes répétées ont le même identifiant. Une réplique distincte nous dirait si nous comptions deux fois le même panier.",
+    "Les requêtes répétées ont le même identifiant. Une réplique distincte nous indiquerait si nous comptons deux fois le même panier.",
   "engineering.decision.check":
-    "Nous maintiendrons le trafic à 5 % jusqu'à ce que chaque point de terminaison réussisse deux tests consécutifs.",
+    "Nous maintiendrons le trafic à 5 % jusqu’à ce que chaque point de terminaison réussisse deux tests consécutifs.",
   "engineering.decision.steps.0": "Enregistrer le premier échec de paiement",
-  "engineering.decision.steps.1": "Sélectionnez l'environnement de test",
-  "engineering.decision.steps.2": "Comparez deux tests réussis pour chaque point final",
+  "engineering.decision.steps.1": "Sélectionner l’environnement de test",
+  "engineering.decision.steps.2": "Comparer deux tests réussis pour chaque point de terminaison",
   "engineering.decision.service": "Environnement de test isolé pour les paiements",
   "engineering.decision.terms":
     "Le prix comprend une réplique dédiée pour deux tests avec des journaux anonymisés. Nous supprimons la réplique après le test.",
-  "engineering.portfolio.inbox": "Équipe de publication de logiciels",
+  "engineering.portfolio.inbox": "Équipe de mise en production",
   "engineering.portfolio.blocked.title": "Mobile · Synchronisation hors ligne",
   "engineering.portfolio.blocked.update":
-    "Deux des 50 modifications hors ligne sont apparues deux fois après que le train ait quitté le tunnel.",
+    "Deux des 50 modifications hors ligne sont apparues deux fois après que le train a quitté le tunnel.",
   "engineering.portfolio.blocked.reply":
-    "Les deux modifications ont été renvoyées avant l'arrivée de la première confirmation. Peut-on reproduire le retard sur Android ?",
-  "engineering.portfolio.blocked.steps.0": "Enregistrez le journal lors de la reconnexion",
+    "Les deux modifications ont été renvoyées avant l’arrivée de la première confirmation. Peut-on reproduire le retard sur Android ?",
+  "engineering.portfolio.blocked.steps.0": "Enregistrer le journal à la reconnexion",
   "engineering.portfolio.blocked.steps.1": "Reproduire la confirmation différée",
   "engineering.portfolio.blocked.steps.2": "Vérifier une écriture par modification",
-  "engineering.portfolio.trial.title": "Constructions de logiciels · Tests parallèles",
+  "engineering.portfolio.trial.title": "Builds logiciels · Tests parallèles",
   "engineering.portfolio.trial.update":
-    "Après avoir divisé les tests, le temps médian de construction est passé de 18 minutes à 11 minutes sur 40 exécutions.",
+    "Après avoir divisé les tests, le temps médian de build est passé de 18 minutes à 11 minutes sur 40 exécutions.",
   "engineering.portfolio.trial.reply":
-    "Les quatre processus sont restés en dessous de la limite de mémoire. J'ai enregistré le journal du test le plus lent.",
+    "Les quatre processus sont restés en dessous de la limite de mémoire. J’ai enregistré le journal du test le plus lent.",
   "engineering.portfolio.trial.steps.0": "Équilibrer les groupes de tests",
   "engineering.portfolio.trial.steps.1": "Mesurer les performances de 40 builds",
-  "engineering.portfolio.trial.steps.2": "Déployer la nouvelle file d'attente de build",
-  "sales-support.decision.title": "Bluepeak · Validation des exportations",
+  "engineering.portfolio.trial.steps.2": "Déployer la nouvelle file d’attente de build",
+  "sales-support.decision.title": "Bluepeak · Validation de l’export",
   "sales-support.decision.question":
-    "Bluepeak a le temps de faire un test avant de revoir les 200 licences. Quelle exportation confirmera le correctif ?",
-  "sales-support.decision.options.0": "Le rapport original qui a échoué · 80 000 lignes",
+    "Bluepeak a le temps de faire un test avant de revoir les 200 licences. Quel export confirmera le correctif ?",
+  "sales-support.decision.options.0": "Le rapport initial qui a échoué · 80 000 lignes",
   "sales-support.decision.options.1": "Le mois le plus chargé · 120 000 lignes",
   "sales-support.decision.finding":
-    "L'export de 80000 lignes fonctionne désormais. Le client a envoyé un échantillon plus important pour la fin du mois.",
+    "L’export de 80 000 lignes fonctionne désormais. Le client a envoyé un échantillon plus important pour la fin du mois.",
   "sales-support.decision.arguments.0":
-    "Le service des achats souhaite une comparaison signée avec le rapport d'incident original. Nous pouvons vérifier chaque ligne individuellement.",
+    "Le service des achats souhaite une comparaison signée avec le rapport d’incident initial. Nous pouvons vérifier chaque ligne individuellement.",
   "sales-support.decision.arguments.1":
-    "Le prochain rapport mensuel sera plus volumineux. Je préférerais trouver la limite lors d'un test supervisé avant que le client ne l'utilise.",
+    "Le prochain rapport mensuel sera plus volumineux. Je préférerais trouver la limite lors d’un test supervisé avant que le client ne l’utilise.",
   "sales-support.decision.check":
-    "Je maintiendrai la probabilité de renouvellement à 40 % jusqu'à ce que le client approuve l'exportation.",
-  "sales-support.decision.steps.0": "Récupérez les deux échantillons d'exportation",
-  "sales-support.decision.steps.1": "Se mettre d'accord sur les données pour le test d'acceptation",
+    "Je maintiendrai la probabilité de renouvellement à 40 % jusqu’à ce que le client approuve l’export.",
+  "sales-support.decision.steps.0": "Récupérer les deux échantillons d’export",
+  "sales-support.decision.steps.1": "Se mettre d’accord sur les données du test d’acceptation",
   "sales-support.decision.steps.2": "Joindre les résultats signés aux documents de renouvellement",
   "sales-support.decision.service": "Bluepeak · Test de charge supervisé",
   "sales-support.decision.terms":
-    "Le laboratoire supervisera l'export de 120 000 lignes et confirmera le décompte. Le client doit encore signer le procès-verbal de réception.",
+    "Le laboratoire supervisera l’export de 120 000 lignes et confirmera le décompte. Le client doit encore signer le procès-verbal de réception.",
   "sales-support.portfolio.inbox": "Problèmes clients remontés",
   "sales-support.portfolio.blocked.title": "Harbor · Renouvellement en péril",
   "sales-support.portfolio.blocked.update":
     "Harbor souhaite supprimer 40 licences. Les deux bureaux régionaux ne figurent pas dans le rapport d’utilisation.",
   "sales-support.portfolio.blocked.reply":
-    "J'y ai trouvé 31 utilisateurs actifs. Pouvons-nous les inclure avant l’appel avec l’acheteur ?",
-  "sales-support.portfolio.blocked.steps.0": "Enregistrez la demande de réduction",
-  "sales-support.portfolio.blocked.steps.1": "Réconcilier les usages régionaux",
-  "sales-support.portfolio.blocked.steps.2": "Confirmez le nombre de licences à renouveler",
+    "J’y ai trouvé 31 utilisateurs actifs. Pouvons-nous les inclure avant l’appel avec l’acheteur ?",
+  "sales-support.portfolio.blocked.steps.0": "Enregistrer la demande de réduction",
+  "sales-support.portfolio.blocked.steps.1": "Rapprocher les usages régionaux",
+  "sales-support.portfolio.blocked.steps.2": "Confirmer le nombre de licences à renouveler",
   "sales-support.portfolio.trial.title": "Essai du service d’assistance prioritaire",
   "sales-support.portfolio.trial.update":
-    "Nous avons répondu à 18 des 20 demandes urgentes dans un délai de 15 minutes. La semaine dernière, nous avons répondu à 12.",
+    "Nous avons répondu à 18 des 20 demandes urgentes dans un délai de 15 minutes. La semaine dernière, nous avions répondu à 12 demandes.",
   "sales-support.portfolio.trial.reply":
-    "Les deux demandes tardives sont arrivées au changement d’équipe. L'équipe du soir a accepté de commencer dix minutes plus tôt.",
+    "Les deux demandes tardives sont arrivées au changement d’équipe. L’équipe du soir a accepté de commencer dix minutes plus tôt.",
   "sales-support.portfolio.trial.steps.0": "Acheminer les demandes urgentes vers l’équipe d’assistance",
-  "sales-support.portfolio.trial.steps.1": "Consultez les premières réponses à 20 demandes",
-  "sales-support.portfolio.trial.steps.2": "Publier l'horaire de travail révisé",
+  "sales-support.portfolio.trial.steps.1": "Examiner les premières réponses aux 20 demandes",
+  "sales-support.portfolio.trial.steps.2": "Publier le planning de travail révisé",
   "hr-admin.decision.title": "Équipement pour le premier jour",
   "hr-admin.decision.question":
     "Après le transfert, il manque encore un ordinateur portable. Comment équiper l’équipe du matin ?",
-  "hr-admin.decision.options.0": "Louez un ordinateur portable configuré pour une journée",
-  "hr-admin.decision.options.1": "Changer la séance pratique du matin et l'introduction",
+  "hr-admin.decision.options.0": "Louer un ordinateur portable configuré pour la journée",
+  "hr-admin.decision.options.1": "Inverser la séance pratique du matin et l’introduction",
   "hr-admin.decision.finding":
-    "Les quatre ordinateurs portables que nous avons reçus portent des étiquettes d'inventaire. Un nouvel employé a encore besoin d'un appareil pour la séance du matin.",
+    "Les quatre ordinateurs portables que nous avons reçus portent des étiquettes d’inventaire. Un nouvel employé a encore besoin d’un appareil pour la séance du matin.",
   "hr-admin.decision.arguments.0":
-    "Tous les mentors sont réservés pour la matinée. Une location maintient le groupe ensemble.",
+    "Tous les mentors sont réservés pour la matinée. Une location permet de garder le groupe réuni.",
   "hr-admin.decision.arguments.1":
-    "Un ordinateur portable emprunté sera de retour à midi. Je peux échanger les sessions si l'équipe informatique le vérifie à temps.",
+    "Un ordinateur portable emprunté sera de retour à midi. Je peux inverser les séances si l’équipe informatique le vérifie à temps.",
   "hr-admin.decision.check":
-    "Avant la formation, je vérifierai chaque reçu par rapport au nom de l'employé et au numéro d'équipement.",
-  "hr-admin.decision.steps.0": "Vérifiez les quatre étiquettes de l'équipement",
-  "hr-admin.decision.steps.1": "Equiper le dernier poste de travail",
+    "Avant la formation, je vérifierai chaque reçu par rapport au nom de l’employé et au numéro d’équipement.",
+  "hr-admin.decision.steps.0": "Vérifier les quatre étiquettes d’équipement",
+  "hr-admin.decision.steps.1": "Équiper le dernier poste de travail",
   "hr-admin.decision.steps.2": "Vérifier le registre des équipements signé",
-  "hr-admin.decision.service": "Location et configuration d'un ordinateur portable pour une journée",
+  "hr-admin.decision.service": "Location et configuration d’un ordinateur portable pour une journée",
   "hr-admin.decision.terms":
-    "La location comprend l'installation et la collecte. Annulez avant l’expédition si l’ordinateur portable emprunté réussit l’inspection.",
+    "La location comprend l’installation et la collecte. Annulez avant l’expédition si l’ordinateur portable emprunté réussit l’inspection.",
   "hr-admin.portfolio.inbox": "Services aux employés",
   "hr-admin.portfolio.blocked.title": "Aile Nord · Déménagement de bureaux",
   "hr-admin.portfolio.blocked.update":
     "Nous déplaçons 36 employés, mais seuls 32 bureaux sont connectés. Quatre ports réseau sont toujours hors ligne.",
   "hr-admin.portfolio.blocked.reply":
-    "Les bureaux peuvent ouvrir demain. L'équipe informatique peut-elle tester les quatre ports avant de déménager ?",
-  "hr-admin.portfolio.blocked.steps.0": "Préparer un plan de salle",
-  "hr-admin.portfolio.blocked.steps.1": "Testez à nouveau quatre ports réseau",
+    "Les bureaux peuvent ouvrir demain. L’équipe informatique peut-elle tester les quatre ports avant le déménagement ?",
+  "hr-admin.portfolio.blocked.steps.0": "Préparer le plan des bureaux",
+  "hr-admin.portfolio.blocked.steps.1": "Retester les quatre ports réseau",
   "hr-admin.portfolio.blocked.steps.2": "Envoyer le planning du déménagement",
-  "hr-admin.portfolio.trial.title": "Programme de mentorat pour les gestionnaires",
+  "hr-admin.portfolio.trial.title": "Programme de mentorat pour les managers",
   "hr-admin.portfolio.trial.update":
-    "Les 12 paires se sont rencontrées ce mois-ci. Neuf ont demandé un deuxième tour pour donner leur avis.",
+    "Les 12 binômes se sont rencontrés ce mois-ci. Neuf ont demandé un deuxième tour de retours.",
   "hr-admin.portfolio.trial.reply":
-    "Trois mentors se sont portés volontaires pour animer un jeu de rôle. J'ai réservé la salle de formation.",
-  "hr-admin.portfolio.trial.steps.0": "Formez 12 binômes de mentorat",
+    "Trois mentors se sont portés volontaires pour animer un jeu de rôle. J’ai réservé la salle de formation.",
+  "hr-admin.portfolio.trial.steps.0": "Former 12 binômes de mentorat",
   "hr-admin.portfolio.trial.steps.1": "Recueillir les notes de la première session",
-  "hr-admin.portfolio.trial.steps.2": "Planifier un exercice de rétroaction",
+  "hr-admin.portfolio.trial.steps.2": "Planifier un exercice de feedback",
   "legal-procurement.decision.title": "Renouvellement · Comptes de service",
   "legal-procurement.decision.question":
-    "L'offre de 300 licences en laisse 20 inutilisées. Nous avons trouvé 24 comptes de service. Que devons-nous négocier ?",
-  "legal-procurement.decision.options.0": "Conserver 300 et définir des exemptions",
-  "legal-procurement.decision.options.1": "Ajoutez quatre licences mensuelles",
+    "L’offre de 300 licences en laisse 20 inutilisées. Nous avons trouvé 24 comptes de service. Que devons-nous négocier ?",
+  "legal-procurement.decision.options.0": "Conserver 300 licences et définir des exemptions",
+  "legal-procurement.decision.options.1": "Ajouter quatre licences mensuelles",
   "legal-procurement.decision.finding":
     "Le rapport couvre 280 utilisateurs. Les 24 tâches automatisées apparaissent dans un fichier séparé.",
   "legal-procurement.decision.arguments.0":
-    "Quatre tâches s'exécutent uniquement dans l'environnement de test. Le fournisseur peut les nommer dans l’avenant au contrat.",
+    "Quatre tâches s’exécutent uniquement dans l’environnement de test. Le fournisseur peut les nommer dans l’avenant au contrat.",
   "legal-procurement.decision.arguments.1":
-    "Ces tâches s'exécutent également lors des exercices de récupération. Une licence mensuelle couvre cette période sans engagement annuel.",
+    "Ces tâches s’exécutent également lors des exercices de récupération. Une licence mensuelle couvre cette période sans engagement annuel.",
   "legal-procurement.decision.check":
     "Je comparerai la liste d’exceptions signées avec les identifiants de compte avant l’envoi de l’avis de renouvellement.",
-  "legal-procurement.decision.steps.0": "Identifier les comptes sans surveillance",
-  "legal-procurement.decision.steps.1": "Préparez une alternative pour quatre comptes",
-  "legal-procurement.decision.steps.2": "Consultez la liste des licences signées",
-  "legal-procurement.decision.service": "Quatre licences temporaires pour l'exercice de récupération",
+  "legal-procurement.decision.steps.0": "Identifier les comptes automatisés",
+  "legal-procurement.decision.steps.1": "Préparer une solution de repli pour quatre comptes",
+  "legal-procurement.decision.steps.2": "Vérifier la liste des licences signée",
+  "legal-procurement.decision.service": "Quatre licences temporaires pour l’exercice de récupération",
   "legal-procurement.decision.terms":
-    "Le devis couvre quatre licences pour un mois sans renouvellement automatique. Utilisez-le uniquement si l'exemption est refusée.",
-  "legal-procurement.portfolio.inbox": "Équipe d'examen des fournisseurs",
+    "Le devis couvre quatre licences pour un mois sans renouvellement automatique. Utilisez-le uniquement si l’exemption est refusée.",
+  "legal-procurement.portfolio.inbox": "Équipe d’évaluation des fournisseurs",
   "legal-procurement.portfolio.blocked.title": "Orchard · Annexe au contrat manquante",
   "legal-procurement.portfolio.blocked.update":
     "Le transporteur a promis de répondre dans les deux heures. Le contrat signé précise toujours quatre heures.",
   "legal-procurement.portfolio.blocked.reply":
-    "L'acheteur a trouvé l'annexe révisée sans signature. Qui peut obtenir une copie signée par les deux parties ?",
-  "legal-procurement.portfolio.blocked.steps.0": "Comparez les contrats de service",
+    "L’acheteur a trouvé l’annexe révisée sans signature. Qui peut obtenir une copie signée par les deux parties ?",
+  "legal-procurement.portfolio.blocked.steps.0": "Comparer les contrats de service",
   "legal-procurement.portfolio.blocked.steps.1": "Demander une annexe signée par les deux parties",
-  "legal-procurement.portfolio.blocked.steps.2": "Déposer le délai de réponse convenu",
-  "legal-procurement.portfolio.trial.title": "Emballage · Appel d'offres commun",
+  "legal-procurement.portfolio.blocked.steps.2": "Enregistrer le délai de réponse convenu",
+  "legal-procurement.portfolio.trial.title": "Emballage · Appel d’offres commun",
   "legal-procurement.portfolio.trial.update":
-    "Trois offres couvrent désormais les cinq mêmes spécifications. Le spread est passé de 19% à 6%.",
+    "Trois offres couvrent désormais les cinq mêmes spécifications. L’écart de prix est passé de 19 % à 6 %.",
   "legal-procurement.portfolio.trial.reply":
-    "Les trois soumissionnaires ont confirmé que le prix comprend le transport. J'ai enregistré leurs réponses avec la comparaison.",
+    "Les trois soumissionnaires ont confirmé que le prix comprend le transport. J’ai enregistré leurs réponses avec la comparaison.",
   "legal-procurement.portfolio.trial.steps.0": "Aligner cinq spécifications",
-  "legal-procurement.portfolio.trial.steps.1": "Vérifiez les prix, livraison comprise",
+  "legal-procurement.portfolio.trial.steps.1": "Vérifier les prix, livraison comprise",
   "legal-procurement.portfolio.trial.steps.2": "Soumettre la liste des fournisseurs sélectionnés",
   "retail-ops.decision.title": "Magasin Est · 30 dernières commandes",
   "retail-ops.decision.question":
     "Après le transfert de stock, le magasin Est a encore besoin de 30 unités. Comment les clients peuvent-ils récupérer leurs commandes à temps ?",
-  "retail-ops.decision.options.0": "Un van supplémentaire avant 18h00",
+  "retail-ops.decision.options.0": "Un fourgon supplémentaire avant 18 h",
   "retail-ops.decision.options.1": "Proposer le retrait au magasin de la gare",
   "retail-ops.decision.finding":
-    "Le magasin Est compte 480 commandes confirmées et 450 unités après le transfert. Le magasin de la gare dispose d'exactement 30 unités disponibles.",
+    "Le magasin Est compte 480 commandes confirmées et 450 unités après le transfert. Le magasin de la gare dispose d’exactement 30 unités disponibles.",
   "retail-ops.decision.arguments.0":
-    "Le van peut partir à 16h20. Une seule livraison permet aux 30 clients de conserver leur lieu de retrait.",
+    "Le fourgon peut partir à 16 h 20. Une seule livraison permet aux 30 clients de conserver leur point de retrait.",
   "retail-ops.decision.arguments.1":
-    "De nombreux clients passent devant la gare en rentrant chez eux. Nous pourrions leur offrir le choix et déplacer uniquement les unités restantes.",
+    "De nombreux clients passent devant la gare en rentrant chez eux. Nous pourrions leur proposer le choix et déplacer uniquement les unités restantes.",
   "retail-ops.decision.check":
-    "Je limiterai les nouvelles commandes jusqu'à ce que chaque ramassage ait exactement une réservation de stock.",
-  "retail-ops.decision.steps.0": "Localisez 30 unités non réservées",
-  "retail-ops.decision.steps.1": "Planifiez les 30 derniers ramassages",
+    "Je limiterai les nouvelles commandes jusqu’à ce que chaque retrait ait exactement une réservation de stock.",
+  "retail-ops.decision.steps.0": "Localiser 30 unités non réservées",
+  "retail-ops.decision.steps.1": "Planifier les 30 derniers retraits",
   "retail-ops.decision.steps.2": "Vérifier les réservations avec les reçus",
   "retail-ops.decision.service": "Magasin Est · Fourgon supplémentaire pour 30 unités",
   "retail-ops.decision.terms":
     "Les 30 articles tiennent dans une camionnette. Pour arriver au magasin Est avant 18 h, il faut confirmer le départ avant 16 h 20.",
-  "retail-ops.portfolio.inbox": "Équipe d'exploitation du magasin",
+  "retail-ops.portfolio.inbox": "Équipe d’exploitation des magasins",
   "retail-ops.portfolio.blocked.title": "Magasin Sud · Retours manquants",
   "retail-ops.portfolio.blocked.update":
-    "La caisse enregistreuse affiche 18 retours. Seuls 15 articles sont arrivés à l'entrepôt.",
+    "La caisse enregistreuse affiche 18 retours. Seuls 15 articles sont arrivés à l’entrepôt.",
   "retail-ops.portfolio.blocked.reply":
-    "Trois articles échangés sont allés au présentoir. L’équipe du soir peut-elle scanner ses étiquettes ?",
-  "retail-ops.portfolio.blocked.steps.0": "Compter les retours de stock",
-  "retail-ops.portfolio.blocked.steps.1": "Tracez trois balises d'échange",
-  "retail-ops.portfolio.blocked.steps.2": "Fermer le grand livre des retours",
-  "retail-ops.portfolio.trial.title": "Riverside · Ouverture temporaire du magasin",
+    "Trois articles échangés sont allés au présentoir. L’équipe du soir peut-elle scanner leurs étiquettes ?",
+  "retail-ops.portfolio.blocked.steps.0": "Compter les retours en stock",
+  "retail-ops.portfolio.blocked.steps.1": "Retracer les trois étiquettes d’échange",
+  "retail-ops.portfolio.blocked.steps.2": "Clôturer le registre des retours",
+  "retail-ops.portfolio.trial.title": "Riverside · Ouverture du magasin éphémère",
   "retail-ops.portfolio.trial.update":
-    "L'ouverture du test a attiré 260 visiteurs. Le déplacement de la caisse enregistreuse a réduit le temps d'attente à quatre minutes.",
+    "L’ouverture test a attiré 260 visiteurs. Le déplacement de la caisse enregistreuse a réduit le temps d’attente à quatre minutes.",
   "retail-ops.portfolio.trial.reply":
-    "Les nouveaux panneaux sont en place. J'ai réservé une deuxième caisse pour le week-end.",
-  "retail-ops.portfolio.trial.steps.0": "Préparer le magasin temporaire",
-  "retail-ops.portfolio.trial.steps.1": "Mesurer les temps d'attente à la caisse",
+    "Les nouveaux panneaux sont en place. J’ai réservé une deuxième caisse pour le week-end.",
+  "retail-ops.portfolio.trial.steps.0": "Préparer le magasin éphémère",
+  "retail-ops.portfolio.trial.steps.1": "Mesurer les temps d’attente à la caisse",
   "retail-ops.portfolio.trial.steps.2": "Confirmer le personnel du week-end",
   "consulting-agency.decision.title": "Helios · Modification du périmètre",
   "consulting-agency.decision.question":
@@ -1334,7 +1334,7 @@ export default {
   "consulting-agency.decision.options.0": "Maintenir les deux ateliers et ajouter 18 heures au devis",
   "consulting-agency.decision.options.1": "Remplacer un atelier par une évaluation écrite",
   "consulting-agency.decision.finding":
-    "Nous estimons désormais 338 heures au lieu des 320 convenues. Tout le temps supplémentaire est consacré à l'animation des ateliers et au suivi.",
+    "Nous estimons désormais 338 heures au lieu des 320 convenues. Tout le temps supplémentaire est consacré à l’animation des ateliers et au suivi.",
   "consulting-agency.decision.arguments.0":
     "Les deux régions souhaitent discuter en personne des priorités. Je peux soumettre une demande distincte pour les heures supplémentaires.",
   "consulting-agency.decision.arguments.1":
@@ -1342,89 +1342,89 @@ export default {
   "consulting-agency.decision.check":
     "Je confirmerai les livrables par écrit avant de réserver l’un ou l’autre des animateurs.",
   "consulting-agency.decision.steps.0": "Lister séparément les 18 heures supplémentaires",
-  "consulting-agency.decision.steps.1": "Choisissez quoi offrir au client",
-  "consulting-agency.decision.steps.2": "Obtenir l'accord de modification signé",
+  "consulting-agency.decision.steps.1": "Choisir quoi proposer au client",
+  "consulting-agency.decision.steps.2": "Obtenir l’avenant signé",
   "consulting-agency.decision.service": "Helios · Contrat pour un second animateur",
   "consulting-agency.decision.terms":
-    "Réservez le facilitateur uniquement contre un ordre de modification signé. La critique écrite ne nécessite aucun soutien extérieur.",
+    "Ne réservez l’animateur que sur présentation d’un avenant signé. L’évaluation écrite ne nécessite aucun intervenant extérieur.",
   "consulting-agency.portfolio.inbox": "Équipe de réalisation de projets clients",
-  "consulting-agency.portfolio.blocked.title": "Lumen · Interviews manquantes",
+  "consulting-agency.portfolio.blocked.title": "Lumen · Entretiens manquants",
   "consulting-agency.portfolio.blocked.update":
     "Nous avons réalisé 16 des 20 entretiens. Les quatre participants restants sont des gérants de magasin.",
   "consulting-agency.portfolio.blocked.reply":
-    "Deux magasins proposaient des rendez-vous avant l'ouverture. Pouvons-nous envoyer un intervieweur dans chaque magasin ?",
-  "consulting-agency.portfolio.blocked.steps.0": "Index 16 transcriptions",
+    "Deux magasins ont proposé des créneaux avant l’ouverture. Pouvons-nous envoyer un enquêteur dans chaque magasin ?",
+  "consulting-agency.portfolio.blocked.steps.0": "Indexer les 16 transcriptions",
   "consulting-agency.portfolio.blocked.steps.1": "Planifier des entretiens avec quatre gérants de magasin",
-  "consulting-agency.portfolio.blocked.steps.2": "Vérifier les résultats de la recherche sur le terrain",
+  "consulting-agency.portfolio.blocked.steps.2": "Vérifier les résultats de l’étude de terrain",
   "consulting-agency.portfolio.trial.title": "Summit · Atelier de tarification",
   "consulting-agency.portfolio.trial.update":
-    "Six équipes ont testé trois offres. Four a choisi l’option intermédiaire pour ses heures d’assistance.",
+    "Six équipes ont testé trois offres. Quatre ont choisi l’option intermédiaire pour les heures d’assistance.",
   "consulting-agency.portfolio.trial.reply":
-    "J'ai séparé les deux autres réponses. Les deux équipes voulaient des contrats plus courts.",
+    "J’ai séparé les deux autres réponses. Les deux équipes voulaient des contrats plus courts.",
   "consulting-agency.portfolio.trial.steps.0": "Préparer trois résumés d’offre",
   "consulting-agency.portfolio.trial.steps.1": "Organiser six séances avec les clients",
   "consulting-agency.portfolio.trial.steps.2": "Présenter les options de tarification",
-  "marketing-brand.decision.title": "Publicité sur les recherches · Audit de remboursement",
+  "marketing-brand.decision.title": "Publicité Search · Audit des remboursements",
   "marketing-brand.decision.question":
     "Le test a généré 340 commandes, mais 28 remboursements sont en attente. Quand devons-nous annoncer la variante gagnante ?",
-  "marketing-brand.decision.options.0": "Signalez maintenant les 312 commandes terminées",
-  "marketing-brand.decision.options.1": "Attendez 48 heures pour la confirmation du remboursement",
+  "marketing-brand.decision.options.0": "Valider maintenant les 312 commandes finalisées",
+  "marketing-brand.decision.options.1": "Attendre 48 heures la confirmation des remboursements",
   "marketing-brand.decision.finding":
     "Les annulations ont été exclues avant le test. Les 28 nouvelles demandes de remboursement sont arrivées après paiement.",
   "marketing-brand.decision.arguments.0":
-    "La date limite de publicité est ce soir. Nous pouvons annoncer un chiffre conservateur sans augmenter le budget.",
+    "La date limite de diffusion est ce soir. Nous pouvons retenir un chiffre prudent sans augmenter le budget.",
   "marketing-brand.decision.arguments.1":
     "Le groupe témoin a bénéficié de la période de remboursement complète. Si nous nous arrêtons maintenant, nous comparerons des périodes de durées différentes.",
   "marketing-brand.decision.check":
     "Je ferai correspondre chaque remboursement à son numéro de commande avant de comparer la contribution nette.",
-  "marketing-brand.decision.steps.0": "Taguez les 28 remboursements ouverts",
-  "marketing-brand.decision.steps.1": "Définir la fin de l'expérience",
+  "marketing-brand.decision.steps.0": "Marquer les 28 remboursements en cours",
+  "marketing-brand.decision.steps.1": "Définir la fin de l’expérience",
   "marketing-brand.decision.steps.2": "Recalculer la contribution après les remboursements",
-  "marketing-brand.decision.service": "Audit indépendant de l'attribution des ventes",
+  "marketing-brand.decision.service": "Audit indépendant de l’attribution des ventes",
   "marketing-brand.decision.terms":
-    "L'examinateur réconciliera les deux groupes de test au cours des mêmes 48 heures. Aucune dépense publicitaire supplémentaire n’est incluse.",
+    "L’auditeur rapprochera les deux groupes de test au cours des mêmes 48 heures. Aucune dépense publicitaire supplémentaire n’est incluse.",
   "marketing-brand.portfolio.inbox": "Équipe de campagne",
-  "marketing-brand.portfolio.blocked.title": "Vidéo de la campagne d'été · Droits d'utilisation",
+  "marketing-brand.portfolio.blocked.title": "Vidéo de la campagne d’été · Droits d’utilisation",
   "marketing-brand.portfolio.blocked.update":
-    "Sur les 12 scènes, trois sont autorisées uniquement pour les réseaux sociaux. Ils apparaissent également dans la version destinée aux magasins.",
+    "Sur les 12 scènes, trois sont autorisées uniquement pour les réseaux sociaux. Elles apparaissent également dans la version destinée aux magasins.",
   "marketing-brand.portfolio.blocked.reply":
-    "J'ai des enregistrements alternatifs pour deux scènes. Le studio peut-il à nouveau filmer le gros plan ?",
-  "marketing-brand.portfolio.blocked.steps.0": "Vérifiez 12 licences vidéo",
+    "J’ai des prises alternatives pour deux scènes. Le studio peut-il tourner à nouveau le gros plan ?",
+  "marketing-brand.portfolio.blocked.steps.0": "Vérifier les 12 licences vidéo",
   "marketing-brand.portfolio.blocked.steps.1": "Remplacer trois scènes restreintes",
   "marketing-brand.portfolio.blocked.steps.2": "Approuver la version pour les magasins",
-  "marketing-brand.portfolio.trial.title": "Expérience d'e-mail de bienvenue",
+  "marketing-brand.portfolio.trial.title": "Expérience d’e-mail de bienvenue",
   "marketing-brand.portfolio.trial.update":
-    "Nous avons envoyé 8 000 e-mails. La ligne d'objet plus courte a augmenté le taux d'ouverture de 24 % à 31 %.",
+    "Nous avons envoyé 8 000 e-mails. L’objet plus court a augmenté le taux d’ouverture de 24 % à 31 %.",
   "marketing-brand.portfolio.trial.reply":
-    "Le taux de désabonnement est resté à 0,2% dans les deux groupes. J'ai également vérifié l'aperçu mobile.",
+    "Le taux de désabonnement est resté à 0,2 % dans les deux groupes. J’ai également vérifié l’aperçu mobile.",
   "marketing-brand.portfolio.trial.steps.0": "Diviser la liste des abonnés",
   "marketing-brand.portfolio.trial.steps.1": "Comparer les taux d’ouverture et de désabonnement",
   "marketing-brand.portfolio.trial.steps.2": "Mettre à jour les e-mails de bienvenue",
-  "logistics-supply.decision.title": "Quai 3 · Camions de réserve",
+  "logistics-supply.decision.title": "Quai 3 · Camions de secours",
   "logistics-supply.decision.question":
-    "Seuls 16 des 32 emplacements palettes sont confirmés pour le voyage retour. Combien de camions supplémentaires devons-nous réserver pour 17h30 ?",
-  "logistics-supply.decision.options.0": "Réservez six camions et annulez-en un à l'arrivée du chauffeur",
-  "logistics-supply.decision.options.1": "Réservez cinq camions et déplacez 16 palettes pendant la nuit",
+    "Seuls 16 des 32 emplacements palettes sont confirmés pour le trajet retour. Combien de camions supplémentaires devons-nous réserver pour 17 h 30 ?",
+  "logistics-supply.decision.options.0": "Réserver six camions et en annuler un à l’arrivée du chauffeur",
+  "logistics-supply.decision.options.1": "Réserver cinq camions et déplacer 16 palettes pendant la nuit",
   "logistics-supply.decision.finding":
-    "Les 16 premiers espaces se trouvent à la porte deux. Le deuxième conducteur attend toujours d'entrer.",
+    "Les 16 premiers emplacements sont au quai deux. Le deuxième chauffeur attend toujours d’entrer.",
   "logistics-supply.decision.arguments.0":
-    "Nous pouvons annuler le sixième camion jusqu'à 17h00. Après cela, nous payons le voyage complet.",
+    "Nous pouvons annuler le sixième camion jusqu’à 17 h. Après cela, nous payons le trajet complet.",
   "logistics-supply.decision.arguments.1":
-    "Le camion de nuit dispose de 16 places libres. Les palettes arrivaient une heure plus tard, toujours dans les heures de réception.",
+    "Le camion de nuit dispose de 16 places libres. Les palettes arriveraient une heure plus tard, toujours dans les heures de réception.",
   "logistics-supply.decision.check":
-    "Je comparerai les scans de porte avec la liste de fret avant d'annuler un camion de secours.",
-  "logistics-supply.decision.steps.0": "Vérifiez les 16 premiers espaces de palettes",
-  "logistics-supply.decision.steps.1": "Réservez les 16 dernières positions de palettes",
-  "logistics-supply.decision.steps.2": "Comparez le journal de porte avec la liste de fret",
+    "Je comparerai les scans de quai avec la liste de fret avant d’annuler un camion de secours.",
+  "logistics-supply.decision.steps.0": "Vérifier les 16 premiers emplacements de palettes",
+  "logistics-supply.decision.steps.1": "Réserver les 16 derniers emplacements de palettes",
+  "logistics-supply.decision.steps.2": "Comparer le journal de quai avec la liste de fret",
   "logistics-supply.decision.service": "Quai 3 · Réservation du sixième camion",
   "logistics-supply.decision.terms":
-    "Un véhicule de 16 palettes est disponible. L'annulation est gratuite jusqu'à 17h00, puis la totalité du voyage est payable.",
+    "Un véhicule de 16 palettes est disponible. L’annulation est gratuite jusqu’à 17 h, après quoi la totalité du trajet est due.",
   "logistics-supply.portfolio.inbox": "Coordination des transports",
-  "logistics-supply.portfolio.blocked.title": "Itinéraire 7 · Accusés de livraison manquants",
+  "logistics-supply.portfolio.blocked.title": "Tournée 7 · Bons de livraison manquants",
   "logistics-supply.portfolio.blocked.update":
-    "Sur 64 livraisons, cinq ne sont toujours pas accompagnées d'un reçu signé. Le même camion a effectué les cinq livraisons.",
+    "Sur 64 livraisons, cinq ne sont toujours pas accompagnées d’un reçu signé. Le même camion a effectué les cinq livraisons.",
   "logistics-supply.portfolio.blocked.reply":
-    "Le scanner du conducteur était hors ligne. Le dépôt peut-il vérifier la file d'attente de téléchargement avant de facturer ?",
+    "Le scanner du conducteur était hors ligne. Le dépôt peut-il vérifier la file d’attente d’envoi avant de facturer ?",
   "logistics-supply.portfolio.blocked.steps.0": "Vérifier les lieux de livraison",
   "logistics-supply.portfolio.blocked.steps.1": "Récupérer cinq signatures",
   "logistics-supply.portfolio.blocked.steps.2": "Libérer le fichier de facturation",
@@ -1432,45 +1432,45 @@ export default {
   "logistics-supply.portfolio.trial.update":
     "Le nouveau tracé a réduit la distance de marche de 820 à 610 mètres par lot de commandes.",
   "logistics-supply.portfolio.trial.reply":
-    "Nous avons contrôlé 30 lots sans augmentation des erreurs de picking. L'équipe de nuit veut la même carte du plateau.",
-  "logistics-supply.portfolio.trial.steps.0": "Cartographie des croisements d'allées",
+    "Nous avons contrôlé 30 lots sans augmentation des erreurs de picking. L’équipe de nuit veut le même plan du plateau.",
+  "logistics-supply.portfolio.trial.steps.0": "Cartographier les croisements d’allées",
   "logistics-supply.portfolio.trial.steps.1": "Valider 30 lots de commandes",
-  "logistics-supply.portfolio.trial.steps.2": "Partager l'itinéraire avec l'équipe de nuit",
+  "logistics-supply.portfolio.trial.steps.2": "Partager l’itinéraire avec l’équipe de nuit",
   "construction-engineering.decision.title": "BOQ-07 · Coin ouest",
   "construction-engineering.decision.question":
-    "Il nous manque encore des signatures pour 40 m² après l'inspection conjointe. Comment pouvons-nous vérifier la réclamation de 3 400 USD ?",
+    "Il nous manque encore des signatures pour 40 m² après l’inspection conjointe. Comment pouvons-nous vérifier la réclamation de 3 400 USD ?",
   "construction-engineering.decision.options.0":
-    "Louez dès aujourd'hui une autre plate-forme élévatrice pour les mesures",
-  "construction-engineering.decision.options.1": "Mesurer après avoir retiré l'échafaudage",
+    "Louer dès aujourd’hui une autre plateforme élévatrice pour les mesures",
+  "construction-engineering.decision.options.1": "Mesurer après le retrait de l’échafaudage",
   "construction-engineering.decision.finding":
-    "Les deux parties ont signé pour 1240 sur 1280 m². Les 40 derniers m² se trouvent derrière l'échafaudage côté ouest.",
+    "Les deux parties ont signé pour 1 240 sur 1 280 m². Les 40 derniers m² se trouvent derrière l’échafaudage côté ouest.",
   "construction-engineering.decision.arguments.0":
     "Les géomètres sont toujours sur place. Une autre plateforme élévatrice peut atteindre le coin avant leur départ.",
   "construction-engineering.decision.arguments.1":
-    "L'échafaudage sera retiré dans deux jours. Nous pouvons certifier la superficie convenue maintenant et éviter une autre location.",
+    "L’échafaudage sera retiré dans deux jours. Nous pouvons certifier la superficie convenue maintenant et éviter une autre location.",
   "construction-engineering.decision.check":
-    "J'exclurai le coin ouest du certificat jusqu'à ce que les deux parties signent la feuille de mesure.",
-  "construction-engineering.decision.steps.0": "Marquez les 40 m² sur le dessin de la façade",
+    "J’exclurai le coin ouest du certificat jusqu’à ce que les deux parties signent la feuille de mesure.",
+  "construction-engineering.decision.steps.0": "Marquer les 40 m² sur le plan de façade",
   "construction-engineering.decision.steps.1": "Planifier les mesures au coin ouest",
   "construction-engineering.decision.steps.2": "Joindre les mesures signées au BOQ-07",
   "construction-engineering.decision.service": "Coin ouest · Location de plateforme supplémentaire",
   "construction-engineering.decision.terms":
-    "Le prix couvre une après-midi avec un opérateur. Ne prolongez pas la location si nous reportons les mesures.",
+    "Le prix couvre un après-midi avec un opérateur. Ne prolongez pas la location si nous reportons les mesures.",
   "construction-engineering.portfolio.inbox": "Coordination de chantier",
-  "construction-engineering.portfolio.blocked.title": "Tour B · Conflit d'installation au plafond",
+  "construction-engineering.portfolio.blocked.title": "Tour B · Conflit d’installation au plafond",
   "construction-engineering.portfolio.blocked.update":
-    "L'enquête a révélé un chevauchement de 60 mm entre le conduit et le chemin de câbles au niveau six.",
+    "Le relevé a révélé un chevauchement de 60 mm entre le conduit et le chemin de câbles au niveau six.",
   "construction-engineering.portfolio.blocked.reply":
-    "L'équipe du plafond attend. Les deux équipes peuvent-elles marquer la même section transversale ?",
+    "L’équipe du plafond attend. Les deux équipes peuvent-elles marquer la même coupe transversale ?",
   "construction-engineering.portfolio.blocked.steps.0": "Mesurer le chevauchement",
-  "construction-engineering.portfolio.blocked.steps.1": "Coordonner le dessin de la section transversale",
-  "construction-engineering.portfolio.blocked.steps.2": "Obtenir l'approbation de la conception",
+  "construction-engineering.portfolio.blocked.steps.1": "Coordonner le plan de coupe transversale",
+  "construction-engineering.portfolio.blocked.steps.2": "Obtenir l’approbation de la conception",
   "construction-engineering.portfolio.trial.title": "Hall · Échantillons de pierre",
   "construction-engineering.portfolio.trial.update":
     "Le propriétaire a sélectionné le panneau B après avoir vu les trois échantillons sous un éclairage du soir.",
   "construction-engineering.portfolio.trial.reply":
     "Le fournisseur et moi avons scellé un échantillon de référence. Le numéro de lot est au dos.",
-  "construction-engineering.portfolio.trial.steps.0": "Installer trois exemples",
+  "construction-engineering.portfolio.trial.steps.0": "Installer trois échantillons",
   "construction-engineering.portfolio.trial.steps.1": "Enregistrer la sélection du propriétaire",
   "construction-engineering.portfolio.trial.steps.2": "Émettre la liste des matériaux de finition",
   "healthcare-clinic.decision.title": "Gants · Livraison partielle",
@@ -1501,14 +1501,14 @@ export default {
   "healthcare-clinic.portfolio.blocked.steps.0": "Signaler la double réservation",
   "healthcare-clinic.portfolio.blocked.steps.1": "Confirmer la salle de remplacement",
   "healthcare-clinic.portfolio.blocked.steps.2": "Publier le planning révisé",
-  "healthcare-clinic.portfolio.trial.title": "Accueil · Tester de nouvelles signalisations",
+  "healthcare-clinic.portfolio.trial.title": "Accueil · Test de la nouvelle signalétique",
   "healthcare-clinic.portfolio.trial.update":
-    "Depuis que nous avons déplacé les panneaux, les demandes quotidiennes d'itinéraire sont passées de 36 à 14.",
+    "Depuis que nous avons déplacé les panneaux, les demandes quotidiennes d’itinéraire sont passées de 36 à 14.",
   "healthcare-clinic.portfolio.trial.reply":
-    "Les bénévoles ont également vérifié la sortie de l'ascenseur. La nouvelle carte comporte de grandes lettres et est visible depuis les deux portes.",
-  "healthcare-clinic.portfolio.trial.steps.0": "Identifiez où les visiteurs se perdent",
-  "healthcare-clinic.portfolio.trial.steps.1": "Testez les nouveaux panneaux",
-  "healthcare-clinic.portfolio.trial.steps.2": "Remettre le plan à l'accueil",
+    "Les bénévoles ont également vérifié la sortie de l’ascenseur. Le nouveau plan comporte de grands caractères et est visible depuis les deux portes.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Identifier où les visiteurs se perdent",
+  "healthcare-clinic.portfolio.trial.steps.1": "Tester les nouveaux panneaux",
+  "healthcare-clinic.portfolio.trial.steps.2": "Remettre le plan à l’accueil",
   "education-training.decision.title": "Analyse des données · Horaire des cours pratiques",
   "education-training.decision.question":
     "Deux des quatre étudiants qui changent de groupe ont désormais un cours obligatoire en même temps. Comment les 54 étudiants peuvent-ils y assister ?",
@@ -1517,13 +1517,13 @@ export default {
   "education-training.decision.finding":
     "Nous avons 50 places et deux transferts confirmés. Les deux autres étudiants ne peuvent pas manquer leur séminaire obligatoire.",
   "education-training.decision.arguments.0":
-    "Deux ordinateurs sont disponibles à 18h00. Un tuteur pourrait superviser le même exercice ce soir-là.",
+    "Deux ordinateurs sont disponibles à 18 h. Un tuteur pourrait superviser le même exercice ce soir-là.",
   "education-training.decision.arguments.1":
     "Deux étudiants du groupe principal ont posé des questions sur le changement. Je peux vérifier les deux horaires avant d’ajouter un cours.",
   "education-training.decision.check":
-    "Je vérifierai que chaque élève apparaît une fois sur la liste finale et dispose d'un poste de travail attribué.",
-  "education-training.decision.steps.0": "Rechercher des conflits d'horaires",
-  "education-training.decision.steps.1": "Réservez deux places alternatives",
+    "Je vérifierai que chaque étudiant apparaît une fois sur la liste finale et dispose d’un poste de travail attribué.",
+  "education-training.decision.steps.0": "Rechercher des conflits d’horaires",
+  "education-training.decision.steps.1": "Réserver deux places alternatives",
   "education-training.decision.steps.2": "Vérifier 54 affectations de postes de travail individuels",
   "education-training.decision.service": "Analyse des données · Séance de tutorat du soir",
   "education-training.decision.terms":
@@ -1537,54 +1537,54 @@ export default {
   "education-training.portfolio.blocked.steps.0": "Compter les créneaux de soutenance disponibles",
   "education-training.portfolio.blocked.steps.1": "Réserver une deuxième salle de soutenance",
   "education-training.portfolio.blocked.steps.2": "Informer les 24 équipes",
-  "education-training.portfolio.trial.title": "Cours d'écriture · Feedback par les pairs",
+  "education-training.portfolio.trial.title": "Cours d’écriture · Feedback par les pairs",
   "education-training.portfolio.trial.update":
     "Les 32 projets ont reçu deux avis. Les étudiants ont cité des exemples dans 56 des 64 commentaires.",
   "education-training.portfolio.trial.reply":
     "J’ai anonymisé six exemples. Les tuteurs pourront les utiliser lors du prochain cours.",
   "education-training.portfolio.trial.steps.0": "Assigner les réviseurs par paires",
   "education-training.portfolio.trial.steps.1": "Lire 64 commentaires",
-  "education-training.portfolio.trial.steps.2": "Partagez six exemples pédagogiques",
-  "simulated-company.decision.title": "Globex · Réservation de licence",
+  "education-training.portfolio.trial.steps.2": "Partager six exemples pédagogiques",
+  "simulated-company.decision.title": "Globex · Réservation de licences",
   "simulated-company.decision.question":
     "Globex confirme 250 licences et souhaite en réserver 50 de plus. Comment assurer le démarrage en novembre ?",
-  "simulated-company.decision.options.0": "Réservez 250 licences et ajoutez-en d'autres si nécessaire",
-  "simulated-company.decision.options.1": "Réservez 300 licences et gardez-en 50 inactives",
+  "simulated-company.decision.options.0": "Réserver 250 licences et en ajouter d’autres si nécessaire",
+  "simulated-company.decision.options.1": "Réserver 300 licences et en garder 50 inactives",
   "simulated-company.decision.finding":
-    "La liste compte 250 noms. Un deuxième bureau pourrait le rejoindre le jour du lancement, mais la commande de 50 licences supplémentaires n'est toujours pas signée.",
+    "La liste compte 250 noms. Un deuxième bureau pourrait s’y joindre le jour du lancement, mais la commande de 50 licences supplémentaires n’est toujours pas signée.",
   "simulated-company.decision.arguments.0":
-    "Le client peut attendre un jour pour obtenir plus de licences. J'éviterais de payer pour une capacité que nous n'utiliserons peut-être jamais.",
+    "Le client peut attendre un jour pour obtenir plus de licences. J’éviterais de payer pour une capacité que nous n’utiliserons peut-être jamais.",
   "simulated-company.decision.arguments.1":
-    "Les deux bureaux ont une formation en même temps. Une réservation nous permet d'activer les licences supplémentaires dès réception de la commande.",
+    "Les deux bureaux ont une formation en même temps. Une réservation nous permet d’activer les licences supplémentaires dès réception de la commande.",
   "simulated-company.decision.check":
-    "J'exclurai les 50 licences optionnelles de la facture. Une réservation n'est pas une commande signée.",
+    "J’exclurai les 50 licences optionnelles de la facture. Une réservation n’est pas une commande signée.",
   "simulated-company.decision.steps.0": "Vérifier la liste des 250 utilisateurs",
-  "simulated-company.decision.steps.1": "Choisissez le nombre de licences à réserver",
-  "simulated-company.decision.steps.2": "Vérifiez les licences activées par rapport à la commande signée",
+  "simulated-company.decision.steps.1": "Choisir le nombre de licences à réserver",
+  "simulated-company.decision.steps.2": "Vérifier les licences activées par rapport à la commande signée",
   "simulated-company.decision.service": "Globex · Réservation de 50 licences supplémentaires",
   "simulated-company.decision.terms":
     "Le fournisseur peut réserver 50 licences inactives pendant 48 heures. Nous payons les frais de réservation même si Globex refuse.",
   "simulated-company.portfolio.inbox": "Service client entreprise",
-  "simulated-company.portfolio.blocked.title": "Meridian · Déploiement de l'authentification unique",
+  "simulated-company.portfolio.blocked.title": "Meridian · Déploiement de l’authentification unique",
   "simulated-company.portfolio.blocked.update":
-    "Sur 400 comptes, 380 sont prêts. Les 20 autres utilisent toujours l'ancien domaine de la filiale.",
+    "Sur 400 comptes, 380 sont prêts. Les 20 autres utilisent toujours l’ancien domaine de la filiale.",
   "simulated-company.portfolio.blocked.reply":
-    "J'ai séparé les comptes concernés. L'équipe de l'annuaire peut-elle confirmer les nouvelles adresses avant le lancement ?",
-  "simulated-company.portfolio.blocked.steps.0": "Exécutez le pilote de 400 comptes",
-  "simulated-company.portfolio.blocked.steps.1": "Réconcilier 20 adresses",
-  "simulated-company.portfolio.blocked.steps.2": "Confirmer l'accès pour chaque bureau",
+    "J’ai séparé les comptes concernés. L’équipe de l’annuaire peut-elle confirmer les nouvelles adresses avant le lancement ?",
+  "simulated-company.portfolio.blocked.steps.0": "Exécuter le pilote sur 400 comptes",
+  "simulated-company.portfolio.blocked.steps.1": "Rapprocher les 20 adresses",
+  "simulated-company.portfolio.blocked.steps.2": "Confirmer l’accès pour chaque bureau",
   "simulated-company.portfolio.trial.title": "Beacon · Revue trimestrielle",
   "simulated-company.portfolio.trial.update":
-    "Après les ateliers, l'utilisation hebdomadaire est passée de 54 % à 81 %. Les trois bureaux organisent désormais leurs propres sessions.",
+    "Après les ateliers, l’utilisation hebdomadaire est passée de 54 % à 81 %. Les trois bureaux organisent désormais leurs propres sessions.",
   "simulated-company.portfolio.trial.reply":
-    "Le client a accepté de partager le plan de formation en interne. J'ai ajouté les notes des responsables régionaux.",
-  "simulated-company.portfolio.trial.steps.0": "Mesurer l'utilisation initiale",
-  "simulated-company.portfolio.trial.steps.1": "Examinez les trois bureaux",
+    "Le client a accepté de partager le plan de formation en interne. J’ai ajouté les notes des responsables régionaux.",
+  "simulated-company.portfolio.trial.steps.0": "Mesurer l’utilisation initiale",
+  "simulated-company.portfolio.trial.steps.1": "Examiner les trois bureaux",
   "simulated-company.portfolio.trial.steps.2": "Présenter le plan du prochain trimestre",
   "team.marker": "Démo",
   "team.greeting": "Bienvenue ! {brief}",
   "team.spreadsheet":
-    "Voici la feuille de calcul. « {focus} » se trouve à la ligne 3. Modifiez F3 et comparez les totaux.",
+    "Voici la feuille de calcul. « {focus} » se trouve à la ligne 3. Modifiez F3 et comparez les totaux.",
   "team.slides": "{title} · Diapositives pour la discussion",
   "team.assign": "{task} — Je m’en charge.",
   "team.compare": "J’ai testé les deux options. {metric}  {before} → {after}",
@@ -1736,7 +1736,7 @@ export default {
   "sales-support.team.task.2": "Actualiser l’ARR pondéré",
   "sales-support.team.comment.0":
     "Faut-il exclure Bluepeak des prévisions fermes jusqu’à confirmation du correctif par le support ?",
-  "sales-support.team.comment.2": "Le courriel d’acceptation de l’acheteur justifierait-il une probabilité de 80 % ?",
+  "sales-support.team.comment.2": "L’e-mail d’acceptation de l’acheteur justifierait-il une probabilité de 80 % ?",
   "sales-support.team.comment.1":
     "Pouvez-vous m’envoyer le résultat du test d’export avant mon rendez-vous avec les achats ?",
   "sales-support.team.comment.5":
@@ -1795,9 +1795,9 @@ export default {
   "retail-ops.team.task.1": "Libérer le stock du Centre",
   "retail-ops.team.task.2": "Vérifier les plafonds de commande",
   "retail-ops.team.comment.0": "Le magasin Est peut-il maintenir l’offre pendant le transfert ?",
-  "retail-ops.team.comment.2": "Dois-je compter les 150 unités seulement après le scan de livraison au magasin Est ?",
+  "retail-ops.team.comment.2": "Ne dois-je compter les 150 unités qu’après le scan de livraison au magasin Est ?",
   "retail-ops.team.comment.1":
-    "Il y a 480 commandes confirmées. Suspendre les nouvelles jusqu’à couvrir les 30 dernières ?",
+    "Il y a 480 commandes confirmées. Suspendre les nouvelles jusqu’à couvrir les 30 unités manquantes ?",
   "retail-ops.team.comment.3": "Quels magasins contribuent encore aux 1 090 $ US de marge à risque ?",
   "retail-ops.team.comment.4": "Où la réception doit-elle noter les articles endommagés ?",
   "retail-ops.team.comment.5": "Cette réduction exclut-elle les retours encore à contrôler ?",
@@ -1808,18 +1808,18 @@ export default {
   "retail-ops.team.colleague.2.title": "Spécialiste des retours",
   "retail-ops.team.colleague.2.line":
     "J’ai transféré les retours au stock à contrôler. Ils sont exclus des unités vendables.",
-  "retail-ops.team.colleague.3.title": "Opérateur de boutique en ligne",
+  "retail-ops.team.colleague.3.title": "Gestionnaire de boutique en ligne",
   "retail-ops.team.colleague.3.line":
-    "Je peux limiter les nouvelles commandes par lieu sans mettre fin à l’offre nationale.",
+    "Je peux limiter les nouvelles commandes par magasin sans mettre fin à l’offre nationale.",
   "retail-ops.team.colleague.4.title": "Responsable des retraits",
-  "retail-ops.team.colleague.4.line": "La file de retrait est triée par heure de collecte promise.",
+  "retail-ops.team.colleague.4.line": "La file de retrait est triée par heure de retrait promise.",
   "retail-ops.team.colleague.5.title": "Responsable des expéditions",
   "retail-ops.team.colleague.5.line": "Après transfert, il manquera encore 30 unités pour les commandes confirmées.",
   "consulting-agency.team.brief":
     "Chiffrer deux ateliers supplémentaires pour Helios en préservant la marge du projet.",
   "consulting-agency.team.share":
     "Le périmètre, l’estimation des heures et les options client sont joints. Quelle offre envoyer à Helios ?",
-  "consulting-agency.team.workflow": "Préparer l’ordre de modification Helios",
+  "consulting-agency.team.workflow": "Préparer l’avenant Helios",
   "consulting-agency.team.meeting.0": "Estimation des ateliers",
   "consulting-agency.team.meeting.1": "Appel sur le périmètre Helios",
   "consulting-agency.team.task.0": "Lire le périmètre signé",
@@ -1828,8 +1828,7 @@ export default {
   "consulting-agency.team.comment.0": "Helios acceptera-t-elle un atelier maintenant et un suivi payant ?",
   "consulting-agency.team.comment.2":
     "Pouvez-vous vérifier que la réutilisation de l’étude économise 40 heures, préparation comprise ?",
-  "consulting-agency.team.comment.1":
-    "Puis-je envoyer l’ordre de modification pour les 18 heures hors périmètre signé ?",
+  "consulting-agency.team.comment.1": "Puis-je envoyer l’avenant pour les 18 heures hors périmètre signé ?",
   "consulting-agency.team.comment.5": "Sur les 7 320 $ US restants, combien peut-on facturer ce mois-ci ?",
   "consulting-agency.team.colleague.0.title": "Consultant en recherche",
   "consulting-agency.team.colleague.0.line":
@@ -1837,29 +1836,29 @@ export default {
   "consulting-agency.team.colleague.1.title": "Planificateur de ressources",
   "consulting-agency.team.colleague.1.line": "Même après réutilisation, 18 heures restent hors périmètre signé.",
   "consulting-agency.team.colleague.2.title": "Associé client",
-  "consulting-agency.team.colleague.2.line":
-    "Helios peut choisir entre un programme réduit et un ordre de modification.",
-  "marketing-brand.team.brief": "Tester la nouvelle page de paiement avant d’augmenter les dépenses de recherche.",
+  "consulting-agency.team.colleague.2.line": "Helios peut choisir entre un programme réduit et un avenant.",
+  "marketing-brand.team.brief":
+    "Tester la nouvelle page de paiement avant d’augmenter les dépenses en référencement payant.",
   "marketing-brand.team.share":
     "Le descriptif du test, le modèle de commandes et la présentation de lancement sont prêts. Changeriez-vous l’enchère ou la page ?",
   "marketing-brand.team.workflow": "Recueillir les conversions de la campagne",
-  "marketing-brand.team.meeting.0": "Critique de la page de destination",
+  "marketing-brand.team.meeting.0": "Revue de la page de destination",
   "marketing-brand.team.meeting.1": "Bilan des commandes payées",
   "marketing-brand.team.task.0": "Exclure les annulations",
   "marketing-brand.team.task.1": "Lancer le test de page",
   "marketing-brand.team.task.2": "Comparer les commandes attribuées",
   "marketing-brand.team.comment.0":
-    "Peut-on maintenir les dépenses de recherche jusqu’à la fin du test de la page de destination ?",
+    "Peut-on maintenir les dépenses en référencement payant jusqu’à la fin du test de la page de destination ?",
   "marketing-brand.team.comment.2": "L’objectif de 340 commandes est-il net des annulations ?",
   "marketing-brand.team.comment.1":
-    "Vers quelle version du paiement diriger d’abord les visiteurs issus des annonces payantes ?",
+    "Vers quelle version de la page de paiement diriger d’abord les visiteurs issus des annonces payantes ?",
   "marketing-brand.team.comment.5":
     "Pouvez-vous confirmer que la contribution de 13 040 $ US utilise la même fenêtre d’attribution ?",
   "marketing-brand.team.colleague.0.title": "Designer visuel",
-  "marketing-brand.team.colleague.0.line": "Sur mobile, la nouvelle page montre l’offre sans défilement.",
+  "marketing-brand.team.colleague.0.line": "Sur mobile, la nouvelle page affiche l’offre sans défilement.",
   "marketing-brand.team.colleague.1.title": "Spécialiste de l’attribution",
-  "marketing-brand.team.colleague.1.line": "J’ai retiré les commandes annulées et marqué la nouvelle page séparément.",
-  "logistics-supply.team.brief": "Trouver 32 places palettes avant la fermeture du quai 3 à 17 h 30.",
+  "marketing-brand.team.colleague.1.line": "J’ai retiré les commandes annulées et balisé la nouvelle page séparément.",
+  "logistics-supply.team.brief": "Trouver 32 emplacements palette avant la fermeture du quai 3 à 17 h 30.",
   "logistics-supply.team.share":
     "Le descriptif des lignes, le plan de chargement et les transporteurs possibles sont joints. Faut-il garder le créneau express ?",
   "logistics-supply.team.workflow": "Préparer la réservation du transporteur",
@@ -1869,8 +1868,9 @@ export default {
   "logistics-supply.team.task.1": "Confirmer le camion de retour",
   "logistics-supply.team.task.2": "Libérer la capacité de réserve",
   "logistics-supply.team.comment.0": "Jusqu’à quelle heure peut-on garder la réservation express pour le Nord ?",
-  "logistics-supply.team.comment.1": "Le camion de retour peut-il vraiment libérer 32 places palettes avant 17 h 30 ?",
-  "logistics-supply.team.comment.2": "Qui appellera l’expédition quand le camion passera le portail ?",
+  "logistics-supply.team.comment.1":
+    "Le camion de retour peut-il vraiment libérer 32 emplacements palette avant 17 h 30 ?",
+  "logistics-supply.team.comment.2": "Qui préviendra le service expéditions quand le camion passera le portail ?",
   "logistics-supply.team.comment.3": "Pouvez-vous réserver cinq camions express en attendant le scan au portail ?",
   "logistics-supply.team.comment.5":
     "Si nous manquons la clôture, qui peut approuver les deux camions supplémentaires ?",
@@ -1897,22 +1897,22 @@ export default {
   "construction-engineering.team.task.2": "Isoler les quantités litigieuses",
   "construction-engineering.team.comment.0": "Quelles quantités peut-on certifier aujourd’hui sur la demande 07 ?",
   "construction-engineering.team.comment.2":
-    "Vérifiez les 140 m² supplémentaires sur le relevé commun avant de retenir 1 240 m².",
+    "Vérifiez les 140 m² supplémentaires sur le relevé conjoint avant de retenir 1 240 m².",
   "construction-engineering.team.comment.1":
     "Peut-on délivrer un certificat partiel pendant que l’équipe façade vérifie le solde ?",
   "construction-engineering.team.comment.3": "Quels postes non signés composent les 5 280 $ US restants ?",
-  "construction-engineering.team.comment.4": "Pouvez-vous joindre le dessin d’élévation annoté à cette exception ?",
+  "construction-engineering.team.comment.4": "Pouvez-vous joindre le plan d’élévation annoté à cette exception ?",
   "construction-engineering.team.comment.5":
     "La réduction correspond-elle à la surface vérifiée au prix unitaire contractuel ?",
   "construction-engineering.team.colleague.0.title": "Ingénieur façade",
   "construction-engineering.team.colleague.0.line":
-    "La façade est est terminée. Le retour ouest reste derrière l’échafaudage.",
+    "La façade Est est terminée. Le retour Ouest reste derrière l’échafaudage.",
   "construction-engineering.team.colleague.1.title": "Géomètre",
   "construction-engineering.team.colleague.1.line":
     "La deuxième mesure couvre jusqu’à 140 m². Il me faut une contresignature.",
   "construction-engineering.team.colleague.2.title": "Responsable sécurité du chantier",
   "construction-engineering.team.colleague.2.line":
-    "La plateforme d’accès est disponible pour l’inspection commune de demain.",
+    "La plateforme d’accès est disponible pour l’inspection conjointe de demain.",
   "construction-engineering.team.colleague.3.title": "Coordinateur des corps de métier",
   "construction-engineering.team.colleague.3.line":
     "Le sous-traitant façade enverra un représentant avec les plans annotés.",
@@ -1922,7 +1922,7 @@ export default {
   "construction-engineering.team.colleague.5.line": "Même si les 140 m² sont confirmés, 40 m² resteront en litige.",
   "construction-engineering.team.colleague.6.title": "Coordinateur des inspections",
   "construction-engineering.team.colleague.6.line": "Je classerai les photos par façade pour le certificat.",
-  "healthcare-clinic.team.brief": "Rapprocher la livraison scellée de gants du stock de la clinique.",
+  "healthcare-clinic.team.brief": "Rapprocher la livraison de gants scellée du stock de la clinique.",
   "healthcare-clinic.team.share":
     "Voici le bon de réception, l’estimation des cartons et la note d’achat. Peut-on valider la commande ?",
   "healthcare-clinic.team.workflow": "Préparer la commande de réapprovisionnement",
@@ -1962,7 +1962,7 @@ export default {
     "Peut-on confirmer une place en TP pour chaque élève avant d’envoyer l’emploi du temps ?",
   "education-training.team.comment.2": "L’assistant a-t-il confirmé les dix places supplémentaires ?",
   "education-training.team.comment.1":
-    "Pouvez-vous demander aux quatre élèves de confirmer leur transfert dans la classe parallèle ?",
+    "Pouvez-vous demander aux quatre élèves de confirmer leur transfert dans l’autre groupe ?",
   "education-training.team.comment.5": "Quels sont les trois élèves encore sans place, tous cours confondus ?",
   "education-training.team.colleague.0.title": "Assistant pédagogique",
   "education-training.team.colleague.0.line": "Je peux encadrer le groupe de dix jeudi après-midi.",
@@ -1972,7 +1972,7 @@ export default {
   "education-training.team.colleague.2.line":
     "Quatre élèves acceptent de changer de groupe si les horaires restent les mêmes.",
   "simulated-company.team.brief":
-    "Déterminer la date de début de Globex avec les ventes, les finances et l’ingénierie.",
+    "Déterminer la date de début de Globex avec les équipes commerciales, financières et d’ingénierie.",
   "simulated-company.team.share":
     "Voici les conditions signées, les prévisions du T4 et la présentation du renouvellement. Quelle date de facturation indiquer à Globex ?",
   "simulated-company.team.workflow": "Préparer la revue de facturation Globex",
@@ -2080,9 +2080,9 @@ export default {
   "sim-u-fin-head.title": "Direction financière",
   "sim-u-eng-head.title": "Direction de l’ingénierie",
   "sim-u-hr-head.title": "Responsable RH",
-  "sim-doc-travel-policy.title": "Politique mondiale des voyages et frais",
+  "sim-doc-travel-policy.title": "Politique mondiale de déplacements et notes de frais",
   "sim-doc-travel-policy.summary":
-    "Justificatif obligatoire au-delà de 25 USD, hébergement plafonné à 250 USD par nuit et accord du partenaire financier au-delà de 2 000 USD.",
+    "Justificatif obligatoire au-delà de 25 USD, hébergement plafonné à 250 USD par nuit et accord du référent financier au-delà de 2 000 USD.",
   "sim-doc-sales-report.title": "Opportunités commerciales hebdomadaires",
   "sim-doc-sales-report.summary":
     "Synthèse hebdomadaire des affaires régionales, dates de renouvellement et prévisions d’ARR.",
@@ -2103,7 +2103,7 @@ export default {
   "sim-case-expense-2.prompt":
     "Préexaminer EXP-1002 pour 2 nuits d’hôtel à 920 USD (460 par nuit, plafond 250 USD). Le reçu correspond à la demande antérieure EXP-0988.",
   "sim-case-expense-3.prompt":
-    "Préexaminer EXP-1003 pour un stand à une conférence de développeurs de 3 400 USD, facture détaillée jointe, ingénierie.",
+    "Préexaminer EXP-1003 pour un stand de 3 400 USD à une conférence de développeurs, facture détaillée jointe, ingénierie.",
   "sim-case-contract-1.prompt":
     "Acheminer le contrat CTR-2001, MSA entreprise de 120 000 USD avec clause d’indemnisation spécifique non plafonnée demandée par l’acheteur.",
   "sim-case-contract-2.prompt":

@@ -15,7 +15,7 @@ export default {
   "organization.trial.message": "External messages",
   "organization.trial.enable": "Restrict external collaboration",
   "organization.trial.disable": "Remove the domain restriction",
-  "organization.trial.invalid": "Enter one exact domain without wildcards or an email address.",
+  "organization.trial.invalid": "Enter a single exact domain (no wildcards or email addresses).",
   "organization.previousStep": "Back",
   "organization.orgRoles.importAssign": "Assign",
   "organization.adminscopes.eligibleGroups":
@@ -35,7 +35,7 @@ export default {
   "organization.share.title": "Share demo accounts",
   "organization.share.people": "{count} sample teammates",
   "organization.share.scope":
-    "Send a login link, username and temporary password to someone you trust. They’ll have member access to {organization} for 24 hours, including shared chats and files. If phone is on, they can call extensions within the organization. Outside lines are unavailable.",
+    "Send a login link, username, and temporary password to someone you trust. They’ll have member access to {organization} for 24 hours, including shared chats and files. If calling is enabled, they can call extensions within the organization. Outside lines are unavailable.",
   "organization.share.searchExtension": "Search by name, role, department or extension",
   "organization.share.search": "Search by name, role or department",
   "organization.share.noMatch": "No matching demo accounts.",
@@ -44,8 +44,8 @@ export default {
   "organization.share.again": "Copy again",
   "organization.share.copyAs": "Copy login details for {name}",
   "organization.share.copiedFor":
-    "Login copied for {name}. Send it privately. The recipient opens the link and enters the temporary password.",
-  "organization.share.manualFor": "Select and copy the login for {name}",
+    "Login details copied for {name}. Send them privately. The recipient can open the link and enter the temporary password.",
+  "organization.share.manualFor": "Select and copy the login details for {name}",
   "organization.share.calls": "Your extension is {number}. After signing in, open Calls at {link}.",
   "organization.share.details":
     "{organization} · {name}\nSign in at {link}\nUsername: {username}\nTemporary password: {password}\nAccess ends {date}.",
@@ -65,7 +65,7 @@ export default {
     "This account already has a password. Reopen the dialog and revoke access to issue a new one.",
   "organization.share.denied": "This member or the organization’s sign-in policy doesn’t allow a temporary password.",
   "organization.share.local":
-    "This address opens on this device only. To share with others, open OWS at an address they can reach.",
+    "This address opens on this device only. To share with others, open Open Workspace at an address they can reach.",
   "organization.share.hide": "Don’t show again",
   "organization.share.recover": "You can still share accounts in Admin › Account › Starter packs.",
   "organization.share.minimize": "Close to keep a shortcut in the top right of Workbench.",
@@ -407,7 +407,7 @@ export default {
   "organization.domains.record": "TXT record",
   "organization.domains.remove": "Remove",
   "organization.domains.removeLead":
-    "People at this domain no longer join by it. Those who joined already stay members.",
+    "People at this domain can no longer join through it. Those who already joined stay members.",
   "organization.domains.removeTitle": "Remove {domain}?",
   "organization.domains.title": "Domains",
   "organization.domains.unverified": "Not verified",
@@ -464,7 +464,7 @@ export default {
   "organization.organizations.created": "Created",
   "organization.organizations.deploymentOnly": "Only the deployment's administrators can see its organizations.",
   "organization.organizations.lead":
-    "Every organization of this deployment. You're the first owner of an organization you create, and can hand it to someone by inviting them as an owner.",
+    "All organizations in this deployment. You're the first owner of an organization you create, and you can hand it over by inviting someone else as an owner.",
   "organization.organizations.members": "Active members",
   "organization.organizations.current": "Current organization",
   "organization.organizations.noMembership": "No active membership",
@@ -488,7 +488,7 @@ export default {
   "organization.roles.may": "Can",
   "organization.roles.member": "Work in the organization: create and share files, and see its people and groups.",
   "organization.roles.owner":
-    "Everything an administrator can, and also make or change owners. An organization always keeps one owner.",
+    "Everything an administrator can, plus add or change owners. An organization always keeps at least one owner.",
   "organization.roles.title": "Admin roles",
   "organization.save": "Save",
   "organization.saved": "Saved",
@@ -507,11 +507,11 @@ export default {
   "organization.users.inviteLead":
     "Whoever signs in with this address, verified by their sign-in provider, joins the organization with the role you choose. The invitation lasts 30 days.",
   "organization.users.lead":
-    "The people in your organization. A suspended user can't work here and keeps their files; removing someone ends their membership and every access it gave them.",
+    "The people in your organization. A suspended user can't work here and keeps their files; removing someone ends their membership and all access it gave them.",
   "organization.users.reactivate": "Reactivate",
   "organization.users.remove": "Remove from organization",
   "organization.users.removeLead":
-    "They lose every access their membership gave them. Their account stays, and so do the files they own here.",
+    "They lose all access their membership gave them. Their account stays, and so do the files they own here.",
   "organization.users.removeName": "Remove {name} from the organization",
   "organization.users.removeTitle": "Remove {name}?",
   "organization.users.transferChoose": "Choose a member",
@@ -535,7 +535,7 @@ export default {
   "organization.users.createLink": "Create link",
   "organization.users.inviteLinkTitle": "Share this invitation link",
   "organization.users.inviteLinkLead":
-    "Send this link to the person you invited. It works once and makes their account. You won't see it again.",
+    "Send this link to the person you invited. It works once and creates their account. You won't see it again.",
   "organization.users.recoveryLink": "Recovery link",
   "organization.users.recoveryTitle": "Recovery link for {name}",
   "organization.users.recoveryLead":
@@ -551,7 +551,7 @@ export default {
   "organization.trustedDomains.title": "Trusted domains",
   "organization.trustedDomains.lead":
     "Allowlist external partner domains for file sharing, guest invitations and outside messaging.",
-  "organization.trustedDomains.saved": "Saved. It holds from the next request.",
+  "organization.trustedDomains.saved": "Saved. Changes take effect on the next request.",
   "organization.trustedDomains.policy": "External collaboration policy",
   "organization.trustedDomains.policyLead":
     "Control whether external sharing, guest invitations and outside messaging are limited to trusted domains.",
@@ -739,7 +739,7 @@ export default {
     "Select one owner. If members must accept invitations first, assign roles after they join.",
   "organization.departments.keepOwner": "Keep the current owner",
   "organization.departments.chooseOwner": "Choose an owner",
-  "organization.departments.appointHeads": "On this sync, make current department heads in the space managers",
+  "organization.departments.appointHeads": "On this sync, appoint current department heads in the space as managers",
   "organization.departments.chatSpaceLead":
     "Optionally link a Chat space whose membership follows this department automatically.",
   "organization.departments.chatSpaceEnable": "Enable Chat space",
@@ -793,7 +793,7 @@ export default {
   "organization.groups.role.owner": "Owner",
   "organization.groups.role.manager": "Manager",
   "organization.groups.role.member": "Member",
-  "organization.groups.joinPolicy.open": "Anyone in organization can join",
+  "organization.groups.joinPolicy.open": "Anyone in the organization can join",
   "organization.groups.joinPolicy.ask": "Ask to join",
   "organization.groups.joinPolicy.invited_only": "Invited only",
   "organization.groups.postPolicy.owners": "Group owners",
@@ -919,7 +919,7 @@ export default {
   "organization.seats.enforcement.soft": "Soft limit",
   "organization.seats.enforcement.soft.lead": "Allow exceeding the limit while surfacing capacity warnings and events.",
   "organization.seats.warningLabel": "Warning threshold (%)",
-  "organization.seats.warningLead": "Percentage of licensed seats used (50–99) before capacity enters warning state.",
+  "organization.seats.warningLead": "Percentage of licensed seats used (50–99) before capacity enters a warning state.",
   "organization.seats.save": "Update seat settings",
   "organization.users.directoryProfile": "Directory profile",
   "organization.users.directoryProfileOf": "Directory profile: {name}",
@@ -1019,7 +1019,7 @@ export default {
   "organization.adminroles.orgOnlyHint":
     "This role includes organization-wide privileges and can only be assigned over the entire organization.",
   "organization.adminroles.filterPrivileges": "Filter privileges",
-  "organization.adminroles.filterPrivilegesPlaceholder": "Search by module, name or id",
+  "organization.adminroles.filterPrivilegesPlaceholder": "Search by module, name or ID",
   "organization.adminroles.selectedPrivileges": "Privileges ({count} selected)",
   "organization.adminroles.deptScopable": "Department-scopable",
   "organization.adminroles.assignments.title": "Administrator role assignments",
@@ -1071,7 +1071,7 @@ export default {
   "organization.orgRoles.source.none": "Unassigned",
   "organization.orgRoles.sodTitle": "Separation of duties (SoD)",
   "organization.orgRoles.sodLead":
-    "Prevent any single person from holding two conflicting roles effectively in the same department.",
+    "Prevent any single person from effectively holding two conflicting roles in the same department.",
   "organization.orgRoles.sodAdd": "Add conflict rule",
   "organization.orgRoles.sodNone": "No separation of duties conflict rules defined yet.",
   "organization.orgRoles.sodRoleA": "First role",

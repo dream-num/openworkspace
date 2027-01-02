@@ -2,33 +2,33 @@ export default {
   "flows.actionDescription.copilot.assets.check":
     "Comprova si les dependències personals bloquegen el flux sense retornar fonts ni continguts de la memòria.",
   "flows.actionDescription.projects.progress.draft":
-    "Prepareu un esborrany privat per al responsable amb el recompte actual de tasques.",
+    "Prepara un esborrany privat per al responsable amb el recompte actual de tasques.",
   "flows.actionDescription.projects.progress.get":
-    "Llegiu només les actualitzacions publicades, sense tasques, persones, fonts ni esborranys.",
+    "Llegeix només les actualitzacions publicades, sense tasques, persones, fonts ni esborranys.",
   "flows.actionDescription.projects.progress.change":
-    "Envieu o retireu una tasca. El responsable tria l’equip i l’espai i confirma personalment la publicació.",
+    "Envia o retira una tasca. El responsable tria l’equip i l’espai i confirma personalment la publicació.",
   "flows.actionDescription.projects.thread.attach":
-    "Enllaceu un fil visible de l’espai del projecte a una tasca. Les respostes es mantenen al fil.",
+    "Enllaça un fil visible de l’espai del projecte a una tasca. Les respostes es mantenen al fil.",
   "flows.actionDescription.projects.work.query":
-    "Cerca feina en fins a 50 projectes. Fes servir @me per a les teves tasques. Compta cada tasca una vegada i previsualitza l'impacte d'un canvi en les tasques dependents sense moure-les.",
+    "Cerca feina en fins a 50 projectes. Fes servir @me per a les teves tasques. Compta cada tasca una vegada i previsualitza l’impacte d’un canvi en les tasques dependents sense moure-les.",
   "flows.actionDescription.projects.work.change":
     "Actualitza alhora la fase, la prioritat o els camps personalitzats. Envia el valor anterior de cada camp per conservar els canvis no relacionats.",
   "flows.actionDescription.projects.work.check":
     "Comprova el contacte, els bloquejos visibles i els requisits que falten abans de moure una tasca a una fase.",
   "flows.actionDescription.projects.preferences.get":
-    "Llegeix les teves vistes privades i pestanyes fixades d'un projecte o les teves col·leccions i seguiments de la pàgina d'inici.",
+    "Llegeix les teves vistes privades i pestanyes fixades d’un projecte o les teves col·leccions i seguiments de la pàgina d’inici.",
   "flows.actionDescription.projects.preferences.save":
-    "Desa les vistes personals i les pestanyes fixades, o les col·leccions i els seguiments de la pàgina d'inici, fent servir la darrera versió. Això no concedeix accés.",
+    "Desa les vistes personals i les pestanyes fixades, o les col·leccions i els seguiments de la pàgina d’inici, fent servir la darrera versió. Això no concedeix accés.",
   "flows.actionDescription.projects.project.actions":
     "Suggereix tasques en privat a partir de debats, correus fixats i un resum de reunió opcional. Revisa-les abans de crear-les.",
   "flows.actionDescription.workbench.desk.get":
-    "Mostra els ginys del teu espai de treball, el seu ordre i mida, i els que hi pots afegir.",
+    "Mostra els ginys del teu tauler de treball, el seu ordre i mida, i els que hi pots afegir.",
   "flows.actionDescription.workbench.desk.restore":
-    "Torna el teu espai de treball a una versió anterior o a la disposició predeterminada.",
+    "Restaura el teu tauler de treball a una versió anterior o a la disposició predeterminada.",
   "flows.actionDescription.workbench.desk.update":
-    "Afegeix o treu ginys, o en canvia l'ordre i la mida, sense tocar el contingut de les aplicacions.",
+    "Afegeix o treu ginys, o en canvia l’ordre i la mida, sense afectar el contingut de les aplicacions.",
   "flows.actionDescription.workbench.upload.prepare":
-    "Prepara la carpeta de Drive on es desen les imatges de fons de l’espai de treball.",
+    "Prepara la carpeta de Drive on es desen les imatges de fons del tauler de treball.",
   "flows.actionDescription.notifications.notice.preview":
     "Comprova l’esborrany i compta els destinataris sense enviar l’avís.",
   "flows.actionDescription.rtc.phone.history":
@@ -125,7 +125,7 @@ export default {
   "flows.actionDescription.automation.announcement.review":
     "Demana al responsable, des del compte de servei de l’organització, que revisi l’anunci i els espais interns de destinació i n’espera l’aprovació.",
   "flows.actionDescription.automation.connection.call":
-    "Crida un servei extern per la connexió seleccionada i passa el resultat als passos següents.",
+    "Crida un servei extern mitjançant la connexió seleccionada i passa el resultat als passos següents.",
   "flows.actionDescription.automation.connection.read":
     "Obté dades externes amb una operació de només lectura definida a la connexió.",
   "flows.actionDescription.automation.connection.wait":
@@ -364,7 +364,7 @@ export default {
     "Obre la teva conversa privada amb tu mateix per desar notes i missatges reenviats.",
   "flows.actionDescription.chat.conversation.update":
     "Modifica el nom, la descripció i altres dades bàsiques de l’espai.",
-  "flows.actionDescription.chat.digest.get": "Mostra als gestors els ajustos de publicació del resum de l’espai.",
+  "flows.actionDescription.chat.digest.get": "Mostra als gestors la configuració de publicació del resum de l’espai.",
   "flows.actionDescription.chat.digest.set": "Programa la publicació diària o setmanal del resum o la desactiva.",
   "flows.actionDescription.chat.digest.subscribe": "Activa o cancel·la la subscripció privada al resum de l’espai.",
   "flows.actionDescription.chat.direct.find": "Cerca la teva conversa directa existent amb un altre membre.",
@@ -390,7 +390,7 @@ export default {
   "flows.actionDescription.chat.forwardrule.members":
     "Mostra per pàgines els destinataris que l’aplicació identifica per a la regla de reenviament.",
   "flows.actionDescription.chat.forwardrule.pause":
-    "Atura temporalment el reenviament automàtic i conserva els ajustos.",
+    "Atura temporalment el reenviament automàtic i en conserva la configuració.",
   "flows.actionDescription.chat.forwardrule.preview":
     "Previsualitza el reenviament amb un missatge accessible i els seus fitxers o amb un exemple.",
   "flows.actionDescription.chat.forwardrule.remove": "Elimina la regla de l’espai i atura els reenviaments futurs.",
@@ -473,7 +473,7 @@ export default {
   "flows.actionDescription.chat.spacegroup.apply":
     "Crea, actualitza o desfà l’enllaç entre grup i espai. Cal gestionar tots dos, usar l’última previsualització i confirmar la llista abans de treure membres o revocar invitacions.",
   "flows.actionDescription.chat.spacegroup.list":
-    "Llista els espais que gestiones i pots enllaçar, amb els ajustos de sincronització del grup triat.",
+    "Llista els espais que gestiones i pots enllaçar, amb la configuració de sincronització del grup triat.",
   "flows.actionDescription.chat.spacegroup.preview":
     "Previsualitza els canvis en membres i invitacions en enllaçar el grup a un espai nou o existent.",
   "flows.actionDescription.chat.standup.compile": "Resumeix els avenços enviats per a la reunió breu actual.",
@@ -507,7 +507,7 @@ export default {
   "flows.actionDescription.chat.style.get":
     "Consulta l’estil dels missatges de la persona actual: bafarades, costat dels seus missatges, posició del menú, com es mostren noms i hores, qui l’ha definit i si la persona el pot canviar.",
   "flows.actionDescription.chat.style.update":
-    "Canvia l’estil dels missatges de la persona actual a tots els dispositius: un estil complet, opcions soltes o de nou l’estil heretat. Es rebutja si l’organització no permet la tria personal.",
+    "Canvia l’estil dels missatges de la persona actual a tots els dispositius: tria un estil complet, modifica opcions individuals o recupera l’estil heretat. Es rebutja si l’organització no permet la tria personal.",
   "flows.actionDescription.contacts.addressbook.resolve":
     "Obté les dades de contacte completes a partir de persones, grups, agents, etiquetes o adreces de correu.",
   "flows.actionDescription.contacts.addressbook.search":
@@ -724,7 +724,7 @@ export default {
   "flows.actionDescription.drive.file.label.set":
     "Aplica al fitxer una etiqueta de classificació activa de l’organització.",
   "flows.actionDescription.drive.file.list":
-    "Enumera els fitxers que et pertanyen o pots obrir amb les dades bàsiques.",
+    "Enumera els fitxers de la teva propietat o que pots obrir, amb la informació bàsica.",
   "flows.actionDescription.drive.file.lock":
     "Bloqueja el fitxer per impedir que se’n continuï editant o desant el contingut.",
   "flows.actionDescription.drive.file.lookup":
@@ -745,7 +745,8 @@ export default {
     "Allibera espai suprimint definitivament imatges i altres recursos que ja no fan servir ni el contingut actual del fitxer ni els esborranys oberts.",
   "flows.actionDescription.drive.file.space.get": "Mostra l’espai que ocupa el fitxer i quant se’n pot alliberar.",
   "flows.actionDescription.drive.file.trash": "Mou a la paperera un fitxer o una carpeta amb tot el contingut.",
-  "flows.actionDescription.drive.file.unlock": "Desbloqueja el fitxer per continuar editant-lo i registra l’operació.",
+  "flows.actionDescription.drive.file.unlock":
+    "Desbloqueja el fitxer, registra l’operació i permet continuar editant-lo.",
   "flows.actionDescription.drive.file.update":
     "Canvia el nom, la ubicació o la marca de destacat d’un fitxer o carpeta.",
   "flows.actionDescription.drive.file.versions": "Mostra la versió actual i l’historial de versions del fitxer.",
@@ -757,12 +758,12 @@ export default {
     "Enumera les etiquetes de classificació de fitxers de l’organització i les definicions corresponents.",
   "flows.actionDescription.drive.pdf.ask": "Respon preguntes a partir del contingut d’un PDF de Drive.",
   "flows.actionDescription.drive.pdf.read":
-    "Extreu el text del PDF per pàgines i processa les pàgines escanejades aptes segons la política d’OCR de l’administrador.",
+    "Extreu el text del PDF pàgina per pàgina i reconeix les pàgines escanejades que compleixin els requisits segons la política d’OCR de l’administrador.",
   "flows.actionDescription.drive.pdf.spoken": "Genera un resum d’àudio del contingut d’un PDF.",
   "flows.actionDescription.drive.policy.approvals.get":
     "Mostra les regles vigents de l’organització per aprovar fitxers.",
   "flows.actionDescription.drive.policy.creation.get":
-    "Mostra les regles que s’apliquen quan crees fitxers o documents de l’Office.",
+    "Mostra les regles que s’apliquen quan crees fitxers o documents ofimàtics.",
   "flows.actionDescription.drive.policy.shareddrive.get":
     "Mostra les restriccions aplicables en crear i utilitzar unitats compartides.",
   "flows.actionDescription.drive.publish.get":
@@ -777,11 +778,11 @@ export default {
     "Enumera les fonts de fitxers externes connectades a l’espai de treball.",
   "flows.actionDescription.drive.source.mount":
     "Munta un fitxer extern a Drive i en conserva el contingut a la ubicació original.",
-  "flows.actionDescription.drive.source.unmount": "Desmunta el fitxer a Drive i conserva l’original extern.",
+  "flows.actionDescription.drive.source.unmount": "Desmunta el fitxer de Drive i en conserva l’original extern.",
   "flows.actionDescription.drive.storage.summary":
     "Resumeix l’ús que fas de l’emmagatzematge per aplicació i mostra el límit aplicable.",
   "flows.actionDescription.forms.ai.draft":
-    "Genera segons les teves indicacions un esborrany complet de formulari amb títol, seccions i preguntes.",
+    "Genera un esborrany complet de formulari amb títol, seccions i preguntes segons les teves indicacions.",
   "flows.actionDescription.forms.ai.suggest":
     "Suggereix preguntes per continuar el formulari o opcions per a una pregunta concreta. Requereix permís d’edició i no modifica el formulari.",
   "flows.actionDescription.forms.ai.summarize":
@@ -847,7 +848,7 @@ export default {
   "flows.actionDescription.identity.platform.mentionsource.get":
     "Consulta la configuració de la conversa externa indicada com a font de mencions.",
   "flows.actionDescription.identity.platform.mentionsource.list":
-    "Cerca converses externes en què una menció a tu pot iniciar un flux.",
+    "Cerca converses externes que puguin servir d’activador quan t’hi mencionin.",
   "flows.actionDescription.identity.platform.mentionsource.match":
     "Comprova si la menció verificada prové de la conversa triada i va dirigida a tu.",
   "flows.actionDescription.knowledge.answer": "Respon a partir de fragments que pots llegir i n’aporta les proves.",
@@ -862,7 +863,7 @@ export default {
   "flows.actionDescription.knowledge.expertise.search":
     "Cerca companys que coneixen un àmbit a partir de treballs que pots consultar.",
   "flows.actionDescription.knowledge.fact.history":
-    "Mostra totes les versions d’un fet amb les dates de registre i entrada en vigor.",
+    "Mostra totes les versions d’un fet amb les dates de registre i d’entrada en vigor.",
   "flows.actionDescription.knowledge.fact.record":
     "Registra o corregeix un fet i conserva les versions anteriors i els períodes de validesa.",
   "flows.actionDescription.knowledge.facts.list":
@@ -1173,7 +1174,7 @@ export default {
     "Cerca la teva acta o la compartida per l’organitzador per a la versió indicada.",
   "flows.actionDescription.minutes.summary.generate":
     "Genera una acta privada a partir de la transcripció de la reunió.",
-  "flows.actionDescription.minutes.summary.get": "Llegeix el resum de reunió al qual tens accés i les citacions.",
+  "flows.actionDescription.minutes.summary.get": "Llegeix el resum de la reunió al qual tens accés i les citacions.",
   "flows.actionDescription.minutes.summary.notify": "T’avisa una sola vegada quan l’acta està a punt.",
   "flows.actionDescription.minutes.summary.propose":
     "Permet a l’organitzador convertir cada acció de l’acta en una tasca pendent de confirmació.",
@@ -1224,7 +1225,7 @@ export default {
   "flows.actionDescription.models.learning.outcomes.table":
     "Mostra el pes de cada etiqueta de resultat d’aprenentatge.",
   "flows.actionDescription.models.learning.policy.list":
-    "Consulta les regles de recollida de dades d’aprenentatge vigents a l’organització i els departaments.",
+    "Consulta les regles de recollida de dades d’aprenentatge vigents a l’organització i als departaments.",
   "flows.actionDescription.models.learning.policy.set":
     "Defineix quines dades es poden recollir i amb quin abast en una organització o departament.",
   "flows.actionDescription.models.learning.release.approve":
@@ -1343,14 +1344,14 @@ export default {
     "Marca el fil de comentaris com a resolt amb els ID del fitxer i del fil i retorna l’estat de resolució.",
   "flows.actionDescription.office.comment.translate":
     "Tradueix un comentari que pots veure a la llengua de destinació.",
-  "flows.actionDescription.office.doc.condense": "Resumeix breument el document o el fragment seleccionat.",
+  "flows.actionDescription.office.doc.condense":
+    "Condensa el document o el fragment seleccionat en un text més concís.",
   "flows.actionDescription.office.doc.draft":
-    "Redacta un esborrany de document amb encapçalaments i paràgrafs segons les instruccions.",
+    "Redacta un esborrany de document amb títols i paràgrafs segons les instruccions.",
   "flows.actionDescription.office.doc.illustrate": "Genera una il·lustració per a un document normal o intel·ligent.",
   "flows.actionDescription.office.doc.image.place":
     "Insereix la imatge PNG, JPEG o WebP revisada abans del paràgraf indicat o al final del document si no se n’especifica cap.",
-  "flows.actionDescription.office.doc.place":
-    "Insereix al document els encapçalaments i els paràgrafs de l’esborrany revisat.",
+  "flows.actionDescription.office.doc.place": "Insereix al document els títols i els paràgrafs de l’esborrany revisat.",
   "flows.actionDescription.office.doc.proofread":
     "Revisa tot el document o el text seleccionat i suggereix correccions.",
   "flows.actionDescription.office.doc.read":

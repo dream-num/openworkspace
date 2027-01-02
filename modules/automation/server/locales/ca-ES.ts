@@ -12,7 +12,7 @@ export default {
     "S’han detectat patrons d’injecció d’instruccions ({rules}). S’ha suspès l’ús de {tools} a {connector} fins que es revisin.",
   "automation.datasync.schemadrift": "Flux en pausa per un canvi d’esquema",
   "automation.datasync.schemadriftBody":
-    "S’ha aturat «{flow}» perquè ha canviat l’esquema d’origen. Revisa i confirma l’esquema nou abans de continuar.",
+    "S’ha posat en pausa «{flow}» perquè ha canviat l’esquema d’origen. Revisa i confirma l’esquema nou abans de reprendre’l.",
   "automation.notify.announcement": "Hi ha un anunci de la teva organització pendent de revisió",
   "automation.notify.answerKept": "{app} t’ha respost en privat",
   "automation.notify.answerKeptBody":
@@ -42,7 +42,7 @@ export default {
   "automation.refusal.personalWriteApproval":
     "Per enviar dades fora de l’espai de treball mitjançant «{name}» cal la teva aprovació cada vegada.",
   "automation.refusal.personalWriteEnded":
-    "No s’ha enviat res mitjançant «{name}». La sol·licitud d’aprovació s’ha rebutjat o ja no és oberta.",
+    "No s’ha enviat res mitjançant «{name}». La sol·licitud d’aprovació s’ha rebutjat o ja no està oberta.",
   "automation.request.personalWrite.title": "Vols enviar dades mitjançant «{name}»?",
   "automation.request.personalWrite.message":
     "La teva connexió personal «{name}» enviaria dades fora de l’espai de treball, a {address}.",

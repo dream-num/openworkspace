@@ -1,7 +1,7 @@
 export default {
   "organization.csv.accounts": "Dienst zur Kontobereitstellung nicht verfügbar.",
   "organization.csv.admin":
-    "Nur ein Eigentümer der Organisation oder ein Superadministrator darf die Administratorrolle zuweisen oder ändern.",
+    "Nur ein Inhaber der Organisation oder ein Superadministrator darf die Administratorrolle zuweisen oder ändern.",
   "organization.csv.autoGroup":
     "Die Gruppe „{name}“ wird automatisch über den Abteilungsbaum verwaltet und kann nicht manuell bearbeitet werden.",
   "organization.csv.changeName": "Name: {before} → {after}",
@@ -31,7 +31,7 @@ export default {
   "organization.csv.lastOwner":
     "Der letzte aktive Eigentümer der Organisation kann nicht gesperrt oder herabgestuft werden.",
   "organization.csv.length": "{label} überschreitet die maximale Länge von {limit} Zeichen.",
-  "organization.csv.limit": "Platzlimit der Organisation erreicht ({limit} lizenzierte Plätze).",
+  "organization.csv.limit": "Lizenzlimit der Organisation erreicht ({limit} lizenzierte Plätze).",
   "organization.csv.managedGroup":
     "Die Gruppe „{name}“ wird automatisch über den Abteilungsbaum verwaltet und kann nicht manuell bearbeitet werden.",
   "organization.csv.manager": "Führungskraft: {value}",
@@ -68,7 +68,8 @@ export default {
     "Zeile {row}: Sie dürfen keine Nebenabteilung außerhalb Ihres delegierten Bereichs hinzufügen.",
   "organization.departmentCsv.admin":
     "Zeile {row}: Abteilungsadministratoren dürfen Organisationsadministratoren nicht ändern.",
-  "organization.departmentCsv.archived": "Zeile {row}: Abteilungscode „{code}“ gehört zu einer archivierten Abteilung.",
+  "organization.departmentCsv.archived":
+    "Zeile {row}: Der Abteilungscode „{code}“ gehört zu einer archivierten Abteilung.",
   "organization.departmentCsv.broader":
     "Zeile {row}: Sie dürfen „{member}“ nicht in eine Abteilung verschieben, in der Sie mehr Verwaltungsrechte haben als in der bisherigen Abteilung des Mitglieds.",
   "organization.departmentCsv.code": "Zeile {row}: Ungültiger Abteilungscode „{code}“.",
@@ -106,7 +107,8 @@ export default {
     "Zeile {row}: „{member}“ können ohne Hauptabteilung keine Nebenabteilungen zugewiesen werden.",
   "organization.departmentCsv.profile":
     "Zeile {row}: Die Aktualisierung des Profils von „{member}“ liegt außerhalb der Ihnen übertragenen Abteilungen.",
-  "organization.departmentCsv.refused": "CSV-Import abgelehnt. Anzahl der Validierungsfehler: {count}. {first}",
+  "organization.departmentCsv.refused":
+    "CSV-Import abgelehnt ({count, plural, one {# Validierungsfehler} other {# Validierungsfehler}}). {first}",
   "organization.departmentCsv.remove":
     "Zeile {row}: Abteilungsadministratoren dürfen ein Mitglied nicht aus allen Abteilungen entfernen.",
   "organization.departmentCsv.removeSecondary":
@@ -132,10 +134,10 @@ export default {
   "organization.groupMail.body": "(leere Nachricht)",
   "organization.groupMail.subject": "(kein Betreff)",
   "organization.inviteMail.body":
-    "{name} lädt Sie ein, {organization} auf Open Workspace beizutreten.\n\nÖffnen Sie diesen Link, um beizutreten. Er kann bis {expiry} einmal verwendet werden:\n{link}\n",
+    "{name} lädt Sie ein, {organization} in Open Workspace beizutreten.\n\nÖffnen Sie diesen Link, um beizutreten. Er ist einmalig bis {expiry} gültig:\n{link}\n",
   "organization.inviteMail.subject": "{name} lädt Sie zu {organization} ein",
   "organization.parse.empty": "Die CSV-Datei muss eine Kopfzeile und mindestens eine Datenzeile enthalten.",
-  "organization.parse.quote": "Unerwartetes Anführungszeichen in einem nicht in Anführungszeichen gesetzten CSV-Feld.",
+  "organization.parse.quote": "Unerwartetes Anführungszeichen in einem CSV-Feld ohne Anführungszeichen.",
   "organization.parse.unterminated": "Schließendes Anführungszeichen in einem CSV-Feld fehlt.",
   "organization.roleCsv.department": "Unbekannte Abteilung „{path}“.",
   "organization.roleCsv.empty": "Der CSV-Inhalt darf nicht leer sein.",
@@ -149,16 +151,16 @@ export default {
     "Ungültiger Bereich „{scope}“. Verwenden Sie department_only oder department_and_below.",
   "organization.roleCsv.size": "Der CSV-Inhalt überschreitet die maximale Größe von {limit} Byte.",
   "organization.sod.nested":
-    "Konflikt bei der Funktionstrennung: Der Geltungsbereich von „{first}“ dieser Person in {parent} überschneidet sich mit „{second}“ in {place}{suffix}.",
+    "Konflikt bei der Funktionstrennung: Der Geltungsbereich dieser Person für „{first}“ in {parent} überschneidet sich mit „{second}“ in {place}{suffix}.",
   "organization.sod.root": "Stammverzeichnis der Organisation (/)",
   "organization.sod.same":
     "Konflikt bei der Funktionstrennung: Diese Person darf in {place} nicht zugleich „{first}“ und „{second}“ innehaben{suffix}.",
   "organization.sod.wide":
-    "Konflikt bei der Funktionstrennung: Der organisationsweite Geltungsbereich von „{first}“ dieser Person überschneidet sich mit „{second}“ in {place}{suffix}.",
+    "Konflikt bei der Funktionstrennung: Der organisationsweite Geltungsbereich dieser Person für „{first}“ überschneidet sich mit „{second}“ in {place}{suffix}.",
   "organization.refusal.lockedGroup":
     "Diese Gruppe hat Administratorrollen. Nur ein Administrator mit den Berechtigungen dieser Rollen kann ihre Mitglieder ändern.",
   "organization.refusal.selfEditable":
-    "Personen können {attribute, select, title {ihre Stellenbezeichnung} other {ihren Standort}} selbst bearbeiten. Darum kann dieses Feld nicht über die Gruppenzugehörigkeit entscheiden. Schalten Sie zuerst die eigene Bearbeitung aus.",
+    "Personen können {attribute, select, title {ihre Stellenbezeichnung} other {ihren Standort}} selbst bearbeiten. Darum kann dieses Feld nicht über die Gruppenzugehörigkeit entscheiden. Deaktivieren Sie zuerst die Selbstbearbeitung.",
   "organization.refusal.groupCreation": "In Ihrer Organisation können nur Administratoren Gruppen erstellen.",
   "organization.refusal.alreadyMember":
     "Diese Person ist bereits in der Gruppe. Ändern Sie stattdessen ihre Rolle in der Mitgliederliste.",

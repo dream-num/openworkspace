@@ -139,7 +139,7 @@ export default {
   "models.connections.models": "Models (optional)",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.modelsHint":
-    "Optional comma-separated model ids for servers that do not publish /v1/models. Testing refreshes the list from the server.",
+    "Optional comma-separated model IDs for servers that do not publish /v1/models. Testing refreshes the list from the server.",
   "models.connections.concurrency": "Calls at once",
   "models.connections.data": "Data",
   "models.connections.editName": "Edit {name}",
@@ -153,7 +153,7 @@ export default {
   "models.connections.keySet": "Set",
   "models.connections.kind": "Provider",
   "models.connections.lead":
-    "The model providers, relays and model servers of your own this workspace can call. Only the deployment's administrators add or change them.",
+    "The model providers, relays and model servers of your own that this workspace can call. Only the deployment's administrators add or change them.",
   "models.connections.leaves": "Leaves the company",
   "models.connections.newKey": "New API key",
   "models.connections.start": "Set up AI",
@@ -163,7 +163,7 @@ export default {
   "models.connections.none": "No model provider is connected yet.",
   "models.connections.startHint": "Set up AI to test a provider, review suggested models and choose features.",
   "models.connections.testHint":
-    "Test the connection to load its models. Then open Quick set-up to choose models and features.",
+    "Test the connection to load its models. Then open Quick setup to choose models and features.",
   "models.connections.perMinute": "Calls a minute",
   "models.connections.private": "Runs on our own machines",
   "models.network.label": "Proxy settings",
@@ -189,7 +189,7 @@ export default {
   "models.network.test": "{route} · model list in {ms} ms",
   "models.connections.region": "Region",
   "models.connections.removeLead":
-    "Its models and its key are removed. Uses that named its models go on to their fallbacks.",
+    "Its models and key are removed. Uses that specified its models switch to their fallbacks.",
   "models.connections.removeName": "Remove {name}",
   "models.connections.removeTitle": "Remove {name}?",
   "models.connections.status": "Status",
@@ -216,7 +216,7 @@ export default {
   "models.models.connection": "Connection",
   "models.models.corrected": "Set by an administrator",
   "models.models.editLead":
-    "Say what this model can do, if the catalog got it wrong, and its price for the usage's estimated cost. A test of the connection keeps what you set.",
+    "Set what this model can do if the catalog got it wrong, and its price to estimate usage costs. Testing the connection keeps what you set.",
   "models.models.editName": "Edit {name}",
   "models.models.editTitle": "Edit {name}",
   "models.models.lead":
@@ -231,7 +231,7 @@ export default {
   "models.models.resting": "Rate-limited until {time}",
   "models.models.turn": "Use {name}",
   "models.name": "Name",
-  "models.noServer": "The workspace server does not answer.",
+  "models.noServer": "The workspace server is not responding.",
   "models.notAdministrator": "Only your organization's administrators manage its AI models.",
   "models.off": "Off",
   "models.on": "On",
@@ -354,9 +354,9 @@ export default {
   "models.setup.confirm": "Turn on the ticked features",
   "models.setup.allOn": "Every feature is on.",
   "models.setup.offer":
-    "Adding a connection turns no AI feature on. Choose which features to turn on, with their models, in the quick set-up.",
+    "Adding a connection turns no AI feature on. Choose which features to turn on, with their models, in the quick setup.",
   "models.policies.lead":
-    "What your organization allows of AI models: which models, whether people choose their own, which data stays on the company's own servers, and what may be spent each month. Each part is a setting of the organization, shown with its source in Admin › Apps › Models.",
+    "What your organization allows for AI models: which models, whether people choose their own, which data stays on the company's own servers, and what may be spent each month. Each part is a setting of the organization, shown with its source in Admin › Apps › Models.",
   "models.policies.models": "Models allowed",
   "models.policies.modelsLead":
     "Uses, their fallbacks and people's own choices take only the models allowed here. A use whose models are all left out is not offered, and says why.",
@@ -371,10 +371,10 @@ export default {
   "models.policies.locked": "Set by the deployment: {reason}",
   "models.policies.data": "Where data may go",
   "models.policies.dataLead":
-    "The kinds of data ticked go only to connections marked private, on the company's own machines. A call that sends them never falls back to an outside provider: it waits or fails with the reason.",
+    "The selected kinds of data go only to connections marked private, on the company's own machines. A call that sends them never falls back to an outside provider: it waits or fails with the reason.",
   "models.policies.dataKinds": "Kept on the company's own servers",
   "models.policies.regions":
-    "Where data may be processed and sent by region is the organization's residency policy (Admin › Account › Data regions); every call of a model is checked against it.",
+    "Where data may be processed and sent by region is set by the organization's residency policy (Admin › Account › Data regions); every model call is checked against it.",
   "models.data.messages": "Messages",
   "models.data.documents": "Documents",
   "models.data.recordings": "Recordings",
@@ -395,8 +395,8 @@ export default {
   "models.policies.agentLimits":
     "Each agent line stops at its own limit. Set a price on the model to use a capped line. Autonomous work also follows the daily call limit.",
   "models.policies.warn": "Warn at (% of the budget)",
-  "models.policies.interactive": "Work people wait for, at the budget",
-  "models.policies.interactive.warn": "Warn and go on",
+  "models.policies.interactive": "Interactive work at budget limit",
+  "models.policies.interactive.warn": "Warn and continue",
   "models.policies.interactive.refuse": "Refuse",
   "models.policies.none": "None",
   "models.policies.budgetLead":
@@ -412,7 +412,7 @@ export default {
   "models.policies.allowance.pdfSpokenSummary": "Spoken summary of a PDF (per day)",
   "models.policies.allowance.driveOrganize": "Organize Drive files with a model (per month)",
   "models.policies.diagnosis":
-    "Prompts and answers are kept nowhere. Keeping them for a limited time for diagnosis is not available yet.",
+    "Prompts and answers are not kept anywhere. Temporary retention for diagnosis is not available yet.",
   "models.setup.connection.title": "A model that works",
   "models.setup.connection.description":
     "Have a provider key or a local model? Connect it below. We save the connection only after a model answers.",
@@ -463,7 +463,7 @@ export default {
   "models.setup.speech.title": "Speech-to-text model",
   "models.setup.speech.description":
     "Turn voice input and meeting recordings into text. Choose a model from an existing connection or connect a dedicated speech-to-text provider. It can wait.",
-  "models.setup.speech.meanwhile": "Voice input is absent and says it waits for a model for speech.",
+  "models.setup.speech.meanwhile": "Voice input is unavailable and shows that it is waiting for a speech model.",
   "models.setup.speech.none":
     "None of your current connections offer a speech-to-text model (for example, DeepSeek and Anthropic do not provide /audio/transcriptions). Connect a dedicated speech provider below, or leave this for later.",
   "models.setup.speech.model": "Speech-to-text model",

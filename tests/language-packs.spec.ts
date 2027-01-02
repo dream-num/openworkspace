@@ -82,7 +82,7 @@ test("publishes an organization's text, refuses a stale version and publishes an
     // The second administrator's version is older now: theirs is refused, nothing of it is published.
     await addText(second, LEAD, "Words that arrive too late.");
     await second.getByRole("button", { name: "Publish", exact: true }).click();
-    await expect(second.getByRole("alert")).toContainText("Read it again before publishing");
+    await expect(second.getByRole("alert")).toContainText("Reload it before publishing");
   } finally {
     await second.close();
   }

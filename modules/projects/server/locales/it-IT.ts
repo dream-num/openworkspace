@@ -33,7 +33,7 @@ export default {
   "projects.report.kind.smart_table_field": "Campo della tabella intelligente",
   "projects.report.kind.outside_record_field": "Campo del record esterno",
   "projects.report.kind.review_due": "Revisione in scadenza",
-  "projects.report.footer": "Rapporto di progetto Open Workspace · ID obiettivo {id} · Generato il {date}",
+  "projects.report.footer": "Report di progetto Open Workspace · ID obiettivo {id} · Generato il {date}",
   "projects.report.summary": "Sintesi per la direzione",
   "projects.report.highlights": "Punti chiave",
   "projects.report.findings": "Osservazioni del consulente e promemoria",
@@ -43,7 +43,7 @@ export default {
   "projects.report.materials": "Materiali informativi allegati",
   "projects.report.noFindings": "Nessuna osservazione del consulente registrata.",
   "projects.report.companions": "Materiali allegati",
-  "projects.report.open": "Apri nell’area di lavoro",
+  "projects.report.open": "Apri nello spazio di lavoro",
   "projects.report.inspect": "Esamina la fonte",
   "projects.report.brief": "Presentazione del progetto",
   "projects.report.goal": "Obiettivo:",
@@ -54,20 +54,20 @@ export default {
   "projects.report.advisor": "Consulente di progetto e promemoria",
   "projects.report.steps": "Prossimi passi",
   "projects.report.access":
-    "Le citazioni si aprono con le autorizzazioni attuali del visitatore nell’area di lavoro. Le istantanee storiche fissate si aprono in sola lettura.",
+    "Le citazioni si aprono con le autorizzazioni attuali del visitatore nello spazio di lavoro. Le istantanee storiche fissate si aprono in sola lettura.",
   "projects.report.tailored": "Preparato su misura per: {audience}.",
   "projects.report.trigger": "[AVVISO DI MONITORAGGIO] {summary}",
   "projects.report.clear": "Nessuna osservazione del consulente in sospeso né promemoria attivati.",
   "projects.report.monitor":
-    "Controlla i promemoria attivi ({count, number}) per individuare scostamenti o necessità di riesame.",
+    "Controlla {count, plural, one {# promemoria attivo} other {# promemoria attivi}} per individuare scostamenti o necessità di riesame.",
   "projects.report.review":
     "Controlla i link ai riscontri verificati nelle fonti di progetto allegate e condividili con le parti interessate secondo le autorizzazioni attuali.",
   "projects.report.meta": "Obiettivo: {goal} · Stato: {state} · Responsabile: {owner} · Generato il {date}",
   "projects.report.audience": "Destinatari: {audience}",
   "projects.report.snapshot": "Istantanea archiviata: {date}",
   "projects.report.sourceInfo":
-    "Ogni voce rimanda alla fonte ufficiale dell’area di lavoro o a un’istantanea storica. All’apertura si applicano i permessi attuali del visitatore.",
-  "projects.report.noBound": "Alla generazione del rapporto non erano allegate risorse collegate né riscontri.",
+    "Ogni voce rimanda alla fonte ufficiale dello spazio di lavoro o a un’istantanea storica. All’apertura si applicano le autorizzazioni attuali del visitatore.",
+  "projects.report.noBound": "Alla generazione del report non erano allegate risorse collegate né riscontri.",
   "projects.report.slideTitle": "Progetto: {goal} ({state})",
   "projects.report.owner": "Responsabile: {owner} · Data: {date}",
   "projects.report.overview": "Sintesi per la direzione e punti chiave",
@@ -76,7 +76,7 @@ export default {
   "projects.report.counts": "Osservazioni del consulente: {findings} · Promemoria: {watches}.",
   "projects.report.empty": "Nessun riscontro ancora allegato.",
   "projects.report.drawer":
-    "Per i link diretti apri il pannello delle fonti del rapporto nella barra superiore dell’editor:",
+    "Per i link diretti apri il pannello delle fonti del report nella barra superiore dell’editor:",
   "projects.report.link": "Materiale associato ({format}) — {title}: {href}",
   "projects.report.sources": "Fonti del progetto",
   "projects.watch.due": "Scadenza del controllo del progetto",
@@ -126,10 +126,10 @@ export default {
   "projects.review.gaps":
     "Cosa è andato secondo i piani? Cosa è cambiato? Cosa faresti diversamente la prossima volta?",
   "projects.review.pending": "In attesa di approvazione",
-  "projects.review.returned": "Restituita per modifiche",
+  "projects.review.returned": "Restituito per modifiche",
   "projects.review.approved": "Approvato",
   "projects.review.declined": "Rifiutato",
-  "projects.review.withdrawn": "Ritirata",
+  "projects.review.withdrawn": "Ritirato",
   "projects.review.expired": "Scaduto",
   "projects.review.task.pending": "In attesa di conferma",
   "projects.review.task.open": "Da fare",
@@ -142,7 +142,7 @@ export default {
   "projects.notify.policyUpdated": "Criterio aggiornato: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "In vigore dal {effectiveFrom}: {summary}",
   "projects.availability.guest":
-    "Gli ospiti non possono accedere ai flussi di lavoro dei progetti dell’area di lavoro.",
+    "Gli ospiti non possono accedere ai flussi di lavoro dei progetti dello spazio di lavoro.",
   "projects.availability.service":
     "Gli account di servizio non possono accedere ai flussi di lavoro dei progetti dei membri.",
 };

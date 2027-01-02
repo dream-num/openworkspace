@@ -10,12 +10,12 @@ export default {
     },
     "rtc.callVoiceSecret": {
       label: "通話語音服務密鑰",
-      description: "工作區與通話語音服務間驗證要求和串流所用的共用密鑰，至少 32 位元組。",
+      description: "工作區與通話語音服務之間驗證要求與資料串流所用的共用密鑰，至少 32 位元組。",
     },
     "rtc.callVoiceUrl": {
       label: "通話語音服務位址",
       description:
-        "選用通話語音服務的私人位址。字幕功能和受指派的代理程式透過此服務接收通話語音。由於串流包含發言內容，請使用 HTTPS，僅限回送位址可用 HTTP。",
+        "選用通話語音服務的專用位址，字幕和受指派的代理程式會透過它接收通話語音。由於串流內容包含與會者的發言，請使用 HTTPS，僅限本機迴圈位址可使用 HTTP。",
     },
     "rtc.grantKey": {
       label: "加入通話的簽署金鑰",
@@ -28,7 +28,7 @@ export default {
     "rtc.mediaLeaseSeconds": {
       label: "媒體授權租期",
       description:
-        "工作區未續期時，媒體服務允許裝置繼續傳輸音訊和視訊的秒數。工作區無法連線至媒體服務時，這也是移除成員後停止其媒體傳輸的最長時間。",
+        "工作區未續約時，媒體服務允許裝置繼續傳輸音訊和視訊的秒數。工作區無法連線至媒體服務時，這也是移除成員後停止其媒體傳輸的最長時間。",
     },
     "rtc.mediaRegion": {
       label: "媒體服務所在區域",
@@ -45,11 +45,11 @@ export default {
     },
     "rtc.mediaCluster": {
       label: "使用叢集媒體節點",
-      description: "在叢集可用的媒體節點上建立新房間。切換叢集模式和單一媒體服務位址前，請等待所有通話結束。",
+      description: "在叢集可用的媒體節點上建立新會議室。切換叢集模式和單一媒體服務位址前，請等待所有通話結束。",
     },
     "rtc.mediaUrl": {
       label: "媒體服務位址",
-      description: "工作區選用媒體服務的私人 HTTP 或 HTTPS 位址。",
+      description: "工作區選用媒體服務的專用 HTTP 或 HTTPS 位址。",
     },
     "rtc.provider": {
       label: "媒體服務提供者",
@@ -67,7 +67,7 @@ export default {
       options: { everyone: "所有人", hosts: "僅限主辦人" },
     },
     "rtc.maxCallDurationMinutes": {
-      label: "會議時長上限（分鐘）",
+      label: "會議時間上限（分鐘）",
       description:
         "單場會議通話的時間上限預設為 1440 分鐘（24 小時），最高為 1800 分鐘（30 小時）。通話達到上限時會自動結束。",
     },
@@ -99,7 +99,7 @@ export default {
     },
     "rtc.meetingParticipants": {
       label: "每場會議人數上限",
-      description: "同一人使用多部裝置參會只占一個名額。請依媒體服務容量設定上限。",
+      description: "同一人使用多部裝置參加會議時僅佔一個名額。請依媒體服務容量設定上限。",
     },
   },
   "zh-HK": {
@@ -115,7 +115,7 @@ export default {
     "rtc.callVoiceUrl": {
       label: "通話語音服務地址",
       description:
-        "選用通話語音服務的私人地址。字幕功能和獲指派的代理程式透過此服務接收通話語音。由於串流包含發言內容，請使用 HTTPS，僅限回環地址可用 HTTP。",
+        "選用通話語音服務的私人地址。字幕功能和獲指派的代理程式透過此服務接收通話語音。由於串流包含發言內容，請使用 HTTPS，僅限迴環地址可用 HTTP。",
     },
     "rtc.grantKey": {
       label: "加入通話的簽署密鑰",
@@ -206,7 +206,7 @@ export default {
     "rtc.callVoiceAddresses": {
       label: "通話音声サービスのアドレス一覧",
       description:
-        "メディア サービスが通話のマイク音声を音声サービスに送信できる IP アドレスと IPv4 ネットワークです。音声サービスが指定した他のアドレスは拒否され、何も送信されません。",
+        "メディアサービスが通話のマイク音声を音声サービスに送信できる IP アドレスと IPv4 ネットワークです。音声サービスが指定した他のアドレスは拒否され、何も送信されません。",
     },
     "rtc.callVoiceSecret": {
       label: "通話音声サービスのシークレット",
@@ -216,11 +216,11 @@ export default {
     "rtc.callVoiceUrl": {
       label: "通話音声サービスのアドレス",
       description:
-        "字幕と指名されたエージェントが通話音声を受け取るオプションの音声サービスのプライベート アドレスです。発言を配信するため HTTPS を使います。HTTP はループバック アドレスでのみ使用できます。",
+        "字幕と指名されたエージェントが通話音声を受け取るオプションの音声サービスのプライベートアドレスです。発言を配信するため HTTPS を使います。HTTP はループバックアドレスでのみ使用できます。",
     },
     "rtc.grantKey": {
       label: "通話参加許可の署名鍵",
-      description: "通話への参加許可を発行または検証するワークスペース インスタンスが共有する署名鍵です。",
+      description: "通話への参加許可を発行または検証するワークスペースインスタンスが共有する署名鍵です。",
     },
     "rtc.joinGrantSeconds": {
       label: "通話参加許可の有効期間",
@@ -229,21 +229,21 @@ export default {
     "rtc.mediaLeaseSeconds": {
       label: "メディア認可のリース期間",
       description:
-        "ワークスペースが更新しなくてもメディア サービスがデバイスの音声と映像の継続を許可する秒数です。サービスに接続できないとき、メンバーを削除してから配信が止まるまでの最長時間でもあります。",
+        "ワークスペースが更新しなくてもメディアサービスがデバイスの音声と映像の継続を許可する秒数です。サービスに接続できないとき、メンバーを削除してから配信が止まるまでの最長時間でもあります。",
     },
     "rtc.mediaRegion": {
-      label: "メディア サービスのリージョン",
+      label: "メディアサービスのリージョン",
       description:
-        "メディア サービスを実行するリージョンを「管理コンソール › アカウント › データ リージョン」の名前で指定します。空欄の場合、データの処理場所を制限する組織では通話の音声と映像を利用できません。",
+        "メディアサービスを実行するリージョンを「管理コンソール › アカウント › データリージョン」の名前で指定します。空欄の場合、データの処理場所を制限する組織では通話の音声と映像を利用できません。",
     },
     "rtc.mediaSecret": {
-      label: "メディア サービスのシークレット",
-      description: "ワークスペースとメディア サービス間のリクエスト認証に使う共有シークレットです。",
+      label: "メディアサービスのシークレット",
+      description: "ワークスペースとメディアサービス間のリクエスト認証に使う共有シークレットです。",
     },
     "rtc.mediaTimeoutSeconds": {
-      label: "メディア サービスの応答待ち時間",
+      label: "メディアサービスの応答待ち時間",
       description:
-        "ワークスペースがメディア サービスの応答を待つ秒数です。経過後はリクエストの処理結果を問い合わせます。",
+        "ワークスペースがメディアサービスの応答を待つ秒数です。経過後はリクエストの処理結果を問い合わせます。",
     },
     "rtc.mediaCluster": {
       label: "クラスタのメディアノードを使用",
@@ -251,14 +251,14 @@ export default {
         "クラスタ内の稼働中のメディアノードに新しいルームを作成します。クラスタと単一のサービスアドレスを切り替える前に、すべての通話が終了するのを待ってください。",
     },
     "rtc.mediaUrl": {
-      label: "メディア サービスのアドレス",
-      description: "ワークスペースのオプションのメディア サービス用プライベート HTTP または HTTPS アドレスです。",
+      label: "メディアサービスのアドレス",
+      description: "ワークスペースのオプションのメディアサービス用プライベート HTTP または HTTPS アドレスです。",
     },
     "rtc.provider": {
-      label: "メディア プロバイダ",
+      label: "メディアプロバイダ",
       description:
-        "通話のメディアを伝送する登録済みの実装です。ワークスペース独自のメディア プロトコルでメディア サービスのアドレスに接続します。",
-      options: { mediasoup: "メディア サービス（mediasoup）" },
+        "通話のメディアを伝送する登録済みの実装です。ワークスペース独自のメディアプロトコルでメディアサービスのアドレスに接続します。",
+      options: { mediasoup: "メディアサービス（mediasoup）" },
     },
     "rtc.reconnectGraceSeconds": {
       label: "再接続の猶予期間",
@@ -299,14 +299,14 @@ export default {
         "メディア接続用のアドレスです。例は stun:stun.example.com:3478 や turns:turn.example.com:443?transport=tcp です。",
     },
     "rtc.voiceLeaseSeconds": {
-      label: "エージェント セッションのリース期間",
+      label: "エージェントセッションのリース期間",
       description:
         "ワーカーが更新なしで通話中のエージェントを保持する秒数です。リース期間ごとに 3 回更新します。期限切れ時に別のワーカーが引き継ぐまでの最長時間は、リース期間と更新間隔の合計です。上限を 7 秒にするとユーザーが待つ 10 秒以内に引き継げます。",
     },
     "rtc.meetingParticipants": {
       label: "会議ごとの参加人数の上限",
       description:
-        "同じ人が複数のデバイスで参加しても 1 人と数えます。メディア サービスの処理能力に合わせて上限を設定してください。",
+        "同じ人が複数のデバイスで参加しても 1 人と数えます。メディアサービスの処理能力に合わせて上限を設定してください。",
     },
   },
   "ko-KR": {
@@ -443,7 +443,7 @@ export default {
     "rtc.mediaLeaseSeconds": {
       label: "Durée du bail d’autorisation multimédia",
       description:
-        "Secondes pendant lesquelles le service maintient l’audio et la vidéo d’un appareil sans renouvellement par l’espace de travail. C’est le délai maximal d’arrêt des flux après exclusion d’un membre si le service est injoignable.",
+        "Durée (en secondes) pendant laquelle le service multimédia maintient l’audio et la vidéo d’un appareil sans renouvellement par l’espace de travail. C’est le délai maximal avant l’arrêt des flux d’un membre exclu si le service est injoignable.",
     },
     "rtc.mediaRegion": {
       label: "Région du service multimédia",
@@ -457,7 +457,7 @@ export default {
     "rtc.mediaTimeoutSeconds": {
       label: "Délai de réponse du service multimédia",
       description:
-        "Secondes d’attente d’une réponse du service multimédia avant que l’espace de travail ne vérifie le résultat de la requête.",
+        "Durée (en secondes) pendant laquelle l’espace de travail attend la réponse du service multimédia avant de vérifier le résultat de la requête.",
     },
     "rtc.mediaCluster": {
       label: "Utiliser les nœuds multimédias du cluster",
@@ -477,7 +477,7 @@ export default {
     "rtc.reconnectGraceSeconds": {
       label: "Délai de grâce de reconnexion",
       description:
-        "Secondes de réservation de la place d’un appareil déconnecté avant de le considérer comme ayant quitté l’appel.",
+        "Durée (en secondes) pendant laquelle la place d’un appareil déconnecté est conservée avant qu’il ne soit considéré comme ayant quitté l’appel.",
     },
     "rtc.screenSharing": {
       label: "Partage d’écran dans les nouveaux appels",
@@ -488,12 +488,12 @@ export default {
     "rtc.maxCallDurationMinutes": {
       label: "Durée maximale des réunions (minutes)",
       description:
-        "Durée limite par appel de réunion. Par défaut 1440 minutes (24 heures), au maximum 1800 (30 heures). Les appels s’arrêtent automatiquement à la limite.",
+        "Durée maximale d’une réunion. Par défaut : 1 440 minutes (24 heures), maximum : 1 800 minutes (30 heures). Les appels en cours s’arrêtent automatiquement une fois cette limite atteinte.",
     },
     "rtc.signalingBurst": {
       label: "Requêtes de signalisation par rafale",
       description:
-        "Nombre de requêtes de signalisation qu’un appareil en appel peut envoyer d’un coup. Il en faut environ 60 pour rejoindre un appel à 16.",
+        "Nombre de requêtes de signalisation qu’un appareil en appel peut envoyer en une rafale. Il en faut environ 60 pour rejoindre un appel à 16 participants.",
     },
     "rtc.signalingPerSecond": {
       label: "Requêtes de signalisation par seconde",
@@ -567,7 +567,7 @@ export default {
     "rtc.mediaTimeoutSeconds": {
       label: "Wartezeit auf den Mediendienst",
       description:
-        "Sekunden, die der Arbeitsbereich auf die Antwort des Mediendienstes wartet, bevor er das Ergebnis der Anfrage abfragt.",
+        "Sekunden, die der Arbeitsbereich auf die Antwort des Mediendienstes wartet, bevor er das tatsächliche Ergebnis der Anfrage prüft.",
     },
     "rtc.mediaCluster": {
       label: "Medienknoten des Clusters verwenden",
@@ -591,7 +591,7 @@ export default {
     "rtc.screenSharing": {
       label: "Bildschirmfreigabe in neuen Anrufen",
       description:
-        "Beim Anrufstart dürfen alle (Standard in Google Meet) oder nur Gastgeber ihren Bildschirm teilen. Gastgeber können die Einstellung für ihren Anruf ändern.",
+        "Legt fest, wer in neuen Anrufen den Bildschirm teilen darf: alle (Standard in Google Meet) oder nur Gastgeber. Gastgeber können diese Einstellung für ihren eigenen Anruf ändern.",
       options: { everyone: "Alle", hosts: "Nur Gastgeber" },
     },
     "rtc.maxCallDurationMinutes": {
@@ -600,14 +600,14 @@ export default {
         "Zeitlimit je Besprechung. Standardmäßig 1440 Minuten (24 Stunden), höchstens 1800 (30 Stunden). Anrufe enden beim Erreichen der Grenze automatisch.",
     },
     "rtc.signalingBurst": {
-      label: "Signalisierungsanfragen auf einmal",
+      label: "Signalisierungsanfragen in Folge",
       description:
-        "Anzahl der Signalisierungsanfragen, die ein Gerät im Anruf auf einmal senden darf. Zum Beitritt bei 16 Personen sind etwa 60 nötig.",
+        "Anzahl der Signalisierungsanfragen, die ein Gerät im Anruf direkt in Folge senden darf. Für den Beitritt bei 16 Personen sind etwa 60 nötig.",
     },
     "rtc.signalingPerSecond": {
       label: "Signalisierungsanfragen pro Sekunde",
       description:
-        "Signalisierungsanfragen pro Sekunde, die ein Gerät im Anruf nach Ausschöpfen des Kontingents für eine Serie noch senden darf.",
+        "Signalisierungsanfragen pro Sekunde, die ein Gerät im Anruf nach Ausschöpfen des Kontingents für Anfragen in Folge noch senden darf.",
     },
     "rtc.turnCredentialSeconds": {
       label: "Gültigkeitsdauer der TURN-Zugangsdaten",
@@ -624,7 +624,7 @@ export default {
         "Adressen für Medienverbindungen wie stun:stun.example.com:3478 oder turns:turn.example.com:443?transport=tcp.",
     },
     "rtc.voiceLeaseSeconds": {
-      label: "Lease-Dauer der Agentensitzung",
+      label: "Laufzeit der Agentensitzung",
       description:
         "Sekunden, die ein Worker den Agenten im Anruf ohne Verlängerung behält. Pro Laufzeit erfolgen 3 Verlängerungen. Bei Ablauf übernimmt ein anderer Worker spätestens nach einer Laufzeit plus einem Verlängerungsintervall. Höchstens 7 Sekunden halten die Übernahme unter der Wartezeit von 10 Sekunden.",
     },
@@ -864,7 +864,7 @@ export default {
     "rtc.callVoiceSecret": {
       label: "Segreto del servizio vocale per le chiamate",
       description:
-        "Segreto condiviso di almeno 32 byte per autenticare richieste e flussi tra l’area di lavoro e il servizio vocale per le chiamate.",
+        "Segreto condiviso di almeno 32 byte per autenticare richieste e flussi tra lo spazio di lavoro e il servizio vocale per le chiamate.",
     },
     "rtc.callVoiceUrl": {
       label: "Indirizzo del servizio vocale per le chiamate",
@@ -874,7 +874,7 @@ export default {
     "rtc.grantKey": {
       label: "Chiave di firma delle autorizzazioni di accesso alle chiamate",
       description:
-        "Chiave di firma condivisa dalle istanze dell’area di lavoro che emettono o verificano le autorizzazioni di accesso alle chiamate.",
+        "Chiave di firma condivisa dalle istanze dello spazio di lavoro che emettono o verificano le autorizzazioni di accesso alle chiamate.",
     },
     "rtc.joinGrantSeconds": {
       label: "Validità dell’autorizzazione di accesso alla chiamata",
@@ -883,21 +883,21 @@ export default {
     "rtc.mediaLeaseSeconds": {
       label: "Durata dell’autorizzazione multimediale",
       description:
-        "Secondi per cui il servizio mantiene audio e video di un dispositivo senza rinnovo da parte dell’area di lavoro. È il tempo massimo per arrestarli dopo la rimozione di un membro se il servizio è irraggiungibile.",
+        "Secondi per cui il servizio mantiene audio e video di un dispositivo senza rinnovo da parte dello spazio di lavoro. È il tempo massimo per arrestarli dopo la rimozione di un membro se il servizio è irraggiungibile.",
     },
     "rtc.mediaRegion": {
       label: "Regione del servizio multimediale",
       description:
-        "Regione del servizio multimediale indicata in Console di amministrazione › Account › Regioni dei dati. Se il campo è vuoto, le organizzazioni che limitano i luoghi di trattamento dei dati non avranno audio né video nelle chiamate.",
+        "Regione del servizio multimediale indicata in Amministrazione › Account › Regioni dei dati. Se il campo è vuoto, le organizzazioni che limitano i luoghi di trattamento dei dati non avranno audio né video nelle chiamate.",
     },
     "rtc.mediaSecret": {
       label: "Segreto del servizio multimediale",
-      description: "Segreto condiviso per autenticare le richieste tra l’area di lavoro e il servizio multimediale.",
+      description: "Segreto condiviso per autenticare le richieste tra lo spazio di lavoro e il servizio multimediale.",
     },
     "rtc.mediaTimeoutSeconds": {
       label: "Tempo di attesa del servizio multimediale",
       description:
-        "Secondi di attesa della risposta del servizio multimediale prima che l’area di lavoro verifichi l’esito della richiesta.",
+        "Secondi di attesa della risposta del servizio multimediale prima che lo spazio di lavoro verifichi l’esito della richiesta.",
     },
     "rtc.mediaCluster": {
       label: "Usa i nodi multimediali del cluster",
@@ -906,12 +906,12 @@ export default {
     },
     "rtc.mediaUrl": {
       label: "Indirizzo del servizio multimediale",
-      description: "Indirizzo HTTP o HTTPS privato del servizio multimediale facoltativo dell’area di lavoro.",
+      description: "Indirizzo HTTP o HTTPS privato del servizio multimediale facoltativo dello spazio di lavoro.",
     },
     "rtc.provider": {
       label: "Fornitore multimediale",
       description:
-        "Implementazione registrata che trasporta i flussi delle chiamate, raggiungibile all’indirizzo del servizio multimediale tramite il protocollo multimediale dell’area di lavoro.",
+        "Implementazione registrata che trasporta i flussi delle chiamate, raggiungibile all’indirizzo del servizio multimediale tramite il protocollo multimediale dello spazio di lavoro.",
       options: { mediasoup: "Servizio multimediale (mediasoup)" },
     },
     "rtc.reconnectGraceSeconds": {
@@ -1079,7 +1079,7 @@ export default {
     "rtc.callVoiceAddresses": {
       label: "Адреса голосового сервиса звонков",
       description:
-        "IP-адреса и сети IPv4, куда медиасервис может передавать звук микрофонов для голосового сервиса. Другие запрошенные голосовым сервисом адреса отклоняются, и на них ничего не отправляется.",
+        "IP-адреса и подсети IPv4, куда медиасервис может передавать звук с микрофонов для прослушивания голосовым сервисом. Любые другие адреса, запрошенные голосовым сервисом, отклоняются без передачи данных.",
     },
     "rtc.callVoiceSecret": {
       label: "Секретный ключ голосового сервиса звонков",
@@ -1089,7 +1089,7 @@ export default {
     "rtc.callVoiceUrl": {
       label: "Адрес голосового сервиса звонков",
       description:
-        "Частный адрес дополнительного голосового сервиса, через который звук звонка получают служба субтитров и назначенный агент. Поток содержит речь участников, поэтому используйте HTTPS. HTTP допустим только для адреса обратной петли.",
+        "Закрытый адрес дополнительного голосового сервиса, через который звук звонка получают субтитры и назначенный агент. Поток передаёт речь участников, поэтому используйте HTTPS; протокол HTTP допустим только для loopback-адреса.",
     },
     "rtc.grantKey": {
       label: "Ключ подписи разрешений на подключение к звонку",
@@ -1108,7 +1108,7 @@ export default {
     "rtc.mediaRegion": {
       label: "Регион медиасервиса",
       description:
-        "Регион медиасервиса из раздела «Консоль администратора › Аккаунт › Регионы хранения данных». Если поле пустое, в организациях с ограничениями на место обработки данных звонки проходят без звука и видео.",
+        "Регион медиасервиса из раздела «Администрирование › Аккаунт › Регионы хранения данных». Если оставить поле пустым, в организациях с ограничениями на место обработки данных звонки проходят без звука и видео.",
     },
     "rtc.mediaSecret": {
       label: "Секретный ключ медиасервиса",
@@ -1126,7 +1126,7 @@ export default {
     },
     "rtc.mediaUrl": {
       label: "Адрес медиасервиса",
-      description: "Частный адрес HTTP или HTTPS дополнительного медиасервиса рабочего пространства.",
+      description: "Закрытый HTTP- или HTTPS-адрес дополнительного медиасервиса рабочего пространства.",
     },
     "rtc.provider": {
       label: "Поставщик медиасервиса",
@@ -1142,13 +1142,13 @@ export default {
     "rtc.screenSharing": {
       label: "Демонстрация экрана в новых звонках",
       description:
-        "В начале звонка показывать экран могут все (как по умолчанию в Google Meet) или только ведущие. Ведущие могут изменить настройку для своего звонка.",
+        "Кто может показывать экран в новых звонках: все участники (как по умолчанию в Google Meet) или только ведущие. Ведущие могут изменить эту настройку для своего звонка.",
       options: { everyone: "Все", hosts: "Только ведущие" },
     },
     "rtc.maxCallDurationMinutes": {
       label: "Максимальная длительность встречи (минуты)",
       description:
-        "Лимит одного звонка встречи. По умолчанию 1440 минут (24 часа), максимум 1800 (30 часов). По достижении лимита звонок автоматически завершается.",
+        "Максимальная длительность одного звонка в минутах. По умолчанию — 1440 минут (24 часа), максимум — 1800 минут (30 часов). По достижении лимита звонок автоматически завершается.",
     },
     "rtc.signalingBurst": {
       label: "Число сигнальных запросов за раз",
@@ -1163,7 +1163,7 @@ export default {
     "rtc.turnCredentialSeconds": {
       label: "Срок действия учётных данных TURN",
       description:
-        "Срок действия в секундах учётных данных TURN, выдаваемых устройству при подключении или перезапуске соединения. REST API серверов TURN рекомендует одни сутки.",
+        "Срок действия (в секундах) учётных данных TURN, выдаваемых устройству при подключении или перезапуске соединения. В TURN REST API рекомендуется срок в одни сутки.",
     },
     "rtc.turnSecret": {
       label: "Секретный ключ TURN",
@@ -1218,7 +1218,7 @@ export default {
     "rtc.mediaRegion": {
       label: "Region usługi multimedialnej",
       description:
-        "Region działania usługi według nazwy w sekcji Konsola administracyjna › Konto › Regiony danych. Puste pole oznacza brak dźwięku i obrazu w połączeniach organizacji ograniczających miejsce przetwarzania danych.",
+        "Region działania usługi według nazwy z sekcji Administracja › Konto › Regiony danych. Pozostawienie pustego pola spowoduje brak dźwięku i obrazu w rozmowach organizacji ograniczających miejsce przetwarzania danych.",
     },
     "rtc.mediaSecret": {
       label: "Tajny klucz usługi multimedialnej",
@@ -1251,7 +1251,7 @@ export default {
     "rtc.screenSharing": {
       label: "Udostępnianie ekranu w nowych rozmowach",
       description:
-        "Na początku rozmowy ekran mogą udostępniać wszyscy (domyślnie w Google Meet) lub tylko prowadzący. Prowadzący mogą zmienić to ustawienie dla swojej rozmowy.",
+        "Kto może udostępniać ekran w nowych rozmowach: wszyscy uczestnicy (domyślnie w Google Meet) czy tylko prowadzący. Prowadzący mogą zmienić to ustawienie dla swojej rozmowy.",
       options: { everyone: "Wszyscy", hosts: "Tylko prowadzący" },
     },
     "rtc.maxCallDurationMinutes": {
@@ -1286,7 +1286,7 @@ export default {
     "rtc.voiceLeaseSeconds": {
       label: "Dzierżawa sesji agenta",
       description:
-        "Ile sekund proces roboczy utrzymuje agenta w rozmowie bez odnowienia dzierżawy. Odnawia ją 3 razy na okres. Po wygaśnięciu inny proces przejmuje agenta w czasie nie dłuższym niż okres dzierżawy i jeden odstęp między odnowieniami. Limit 7 sekund zapewnia przejęcie przed upływem 10 sekund oczekiwania.",
+        "Ile sekund proces roboczy utrzymuje agenta w rozmowie bez odnowienia dzierżawy. Odnawia ją 3 razy w każdym okresie. Po wygaśnięciu inny proces przejmuje agenta w czasie nie dłuższym niż okres dzierżawy i jeden odstęp między odnowieniami. Limit 7 sekund zapewnia przejęcie przed upływem 10 sekund oczekiwania.",
     },
     "rtc.meetingParticipants": {
       label: "Limit uczestników spotkania",
@@ -1303,7 +1303,7 @@ export default {
     "rtc.callVoiceSecret": {
       label: "Tajný kľúč hlasovej služby hovorov",
       description:
-        "Zdieľaný tajný kľúč s aspoň 32 bajtmi na overenie požiadaviek a prúdov medzi pracovným priestorom a hlasovou službou hovorov.",
+        "Zdieľaný tajný kľúč s dĺžkou najmenej 32 bajtov na overenie požiadaviek a dátových prúdov medzi pracovným priestorom a hlasovou službou hovorov.",
     },
     "rtc.callVoiceUrl": {
       label: "Adresa hlasovej služby hovorov",
@@ -1322,7 +1322,7 @@ export default {
     "rtc.mediaLeaseSeconds": {
       label: "Platnosť oprávnenia na prenos médií",
       description:
-        "Koľko sekúnd služba povolí prenos zvuku a videa zariadenia bez obnovenia pracovným priestorom. Pri nedostupnosti služby je to najdlhší čas do zastavenia prenosu po odstránení člena.",
+        "Počet sekúnd, počas ktorých mediálna služba povolí prenos zvuku a videa zariadenia bez obnovenia zo strany pracovného priestoru. Ak pracovný priestor nemá spojenie s mediálnou službou, ide o najdlhší čas do zastavenia prenosu po odstránení člena.",
     },
     "rtc.mediaRegion": {
       label: "Oblasť mediálnej služby",
@@ -1341,7 +1341,7 @@ export default {
     "rtc.mediaCluster": {
       label: "Použiť mediálne uzly klastra",
       description:
-        "Vytvára miestnosti na aktívnych mediálnych uzloch klastra. Pred prepnutím medzi klastrom a jednou adresou služby počkajte na skončenie hovorov.",
+        "Vytvára nové miestnosti na dostupných mediálnych uzloch v klastri. Pred prepnutím medzi režimom klastra a jednou adresou mediálnej služby počkajte na ukončenie hovorov.",
     },
     "rtc.mediaUrl": {
       label: "Adresa mediálnej služby",
@@ -1361,13 +1361,13 @@ export default {
     "rtc.screenSharing": {
       label: "Zdieľanie obrazovky v nových hovoroch",
       description:
-        "Na začiatku hovoru môžu obrazovku zdieľať všetci (predvolené v Google Meet) alebo len hostitelia. Hostitelia to môžu pre svoj hovor zmeniť.",
+        "Kto môže zdieľať obrazovku v novo začatých hovoroch: všetci účastníci (predvolené v službe Google Meet) alebo iba hostitelia. Hostitelia môžu toto nastavenie pre svoj hovor zmeniť.",
       options: { everyone: "Všetci", hosts: "Iba hostitelia" },
     },
     "rtc.maxCallDurationMinutes": {
       label: "Maximálne trvanie stretnutia (minúty)",
       description:
-        "Časový limit jedného hovoru stretnutia. Predvolene 1440 minút (24 hodín), najviac 1800 (30 hodín). Po dosiahnutí limitu sa hovor automaticky ukončí.",
+        "Maximálny počet minút trvania jedného stretnutia. Predvolene 1440 minút (24 hodín), najviac 1800 minút (30 hodín). Prebiehajúci hovor sa po dosiahnutí limitu automaticky ukončí.",
     },
     "rtc.signalingBurst": {
       label: "Počet signalizačných požiadaviek naraz",
@@ -1396,28 +1396,29 @@ export default {
     "rtc.voiceLeaseSeconds": {
       label: "Prenájom relácie agenta",
       description:
-        "Počet sekúnd, počas ktorých pracovný proces drží agenta v hovore bez obnovenia prenájmu. Obnovuje ho 3 razy za obdobie. Po uplynutí prenájmu iný proces prevezme agenta najneskôr za čas prenájmu plus jeden interval obnovy. Horná hranica 7 sekúnd zabezpečí prevzatie pred uplynutím 10 sekúnd čakania.",
+        "Počet sekúnd, počas ktorých pracovný proces udržiava agenta v hovore bez obnovenia prenájmu (obnovuje sa trikrát za obdobie). Po uplynutí prenájmu ho prevezme iný pracovný proces najneskôr za čas jedného prenájmu a jedného obnovenia; maximum 7 sekúnd zaručí prevzatie do 10 sekúnd čakania.",
     },
     "rtc.meetingParticipants": {
       label: "Limit účastníkov stretnutia",
-      description: "Osoba na viacerých zariadeniach zaberie jedno miesto. Limit prispôsobte kapacite mediálnej služby.",
+      description:
+        "Jedna osoba na viacerých zariadeniach zaberá iba jedno miesto. Limit nastavte podľa kapacity mediálnej služby.",
     },
   },
   "id-ID": {
     "rtc.callVoiceAddresses": {
       label: "Daftar alamat layanan suara panggilan",
       description:
-        "Alamat IP dan jaringan IPv4 tujuan pengiriman audio mikrofon panggilan dari layanan media ke layanan suara. Alamat lain yang diminta layanan suara ditolak dan tidak dikirimi apa pun.",
+        "Alamat IP dan subnet IPv4 tempat layanan media dapat mengirim audio mikrofon panggilan ke layanan suara panggilan. Alamat lain yang diminta layanan suara panggilan akan ditolak tanpa kiriman data.",
     },
     "rtc.callVoiceSecret": {
       label: "Kunci rahasia layanan suara panggilan",
       description:
-        "Kunci rahasia bersama minimal 32 byte untuk mengautentikasi permintaan dan aliran antara ruang kerja dan layanan suara panggilan.",
+        "Kunci rahasia bersama minimal 32 byte untuk mengautentikasi permintaan dan aliran data antara ruang kerja dan layanan suara panggilan.",
     },
     "rtc.callVoiceUrl": {
       label: "Alamat layanan suara panggilan",
       description:
-        "Alamat privat layanan suara opsional yang menyalurkan audio panggilan ke fitur teks layar dan agen yang ditunjuk. Gunakan HTTPS karena aliran membawa ucapan peserta. HTTP hanya untuk alamat loopback.",
+        "Alamat privat layanan suara panggilan opsional yang digunakan fitur teks langsung dan agen yang didelegasikan untuk mendengarkan panggilan. Gunakan HTTPS karena aliran datanya membawa ucapan peserta; HTTP hanya boleh digunakan pada alamat loopback.",
     },
     "rtc.grantKey": {
       label: "Kunci penandatanganan izin bergabung ke panggilan",
@@ -1431,7 +1432,7 @@ export default {
     "rtc.mediaLeaseSeconds": {
       label: "Masa izin media",
       description:
-        "Jumlah detik layanan media mengizinkan audio dan video perangkat berlanjut tanpa perpanjangan dari ruang kerja. Jika layanan tidak terjangkau, ini batas waktu penghentian media setelah anggota dikeluarkan.",
+        "Jumlah detik layanan media mengizinkan audio dan video perangkat berlanjut tanpa perpanjangan dari ruang kerja. Jika ruang kerja tidak dapat terhubung ke layanan media, ini adalah waktu tunggu maksimum hingga media anggota yang dikeluarkan dihentikan.",
     },
     "rtc.mediaRegion": {
       label: "Wilayah layanan media",
@@ -1449,11 +1450,11 @@ export default {
     "rtc.mediaCluster": {
       label: "Gunakan node media klaster",
       description:
-        "Membuat ruang di node media aktif dalam klaster. Tunggu hingga panggilan berakhir sebelum beralih antara klaster dan alamat layanan tunggal.",
+        "Membuat ruang baru di node media yang tersedia dalam klaster. Tunggu hingga panggilan berakhir sebelum beralih antara mode klaster dan alamat layanan media tunggal.",
     },
     "rtc.mediaUrl": {
       label: "Alamat layanan media",
-      description: "Alamat HTTP atau HTTPS privat layanan media opsional ruang kerja.",
+      description: "Alamat HTTP atau HTTPS privat untuk layanan media opsional yang digunakan ruang kerja.",
     },
     "rtc.provider": {
       label: "Penyedia media",
@@ -1464,12 +1465,12 @@ export default {
     "rtc.reconnectGraceSeconds": {
       label: "Masa tenggang koneksi ulang",
       description:
-        "Jumlah detik tempat perangkat yang terputus tetap dicadangkan sebelum dianggap keluar dari panggilan.",
+        "Jumlah detik slot perangkat yang terputus tetap dipertahankan dalam panggilan sebelum dianggap keluar.",
     },
     "rtc.screenSharing": {
       label: "Berbagi layar dalam panggilan baru",
       description:
-        "Saat panggilan dimulai, semua orang (default Google Meet) atau hanya host yang dapat berbagi layar. Host dapat mengubahnya untuk panggilan mereka.",
+        "Menentukan siapa yang dapat berbagi layar pada panggilan baru: semua peserta (default Google Meet) atau hanya host. Host dapat mengubahnya untuk panggilan masing-masing.",
       options: { everyone: "Semua orang", hosts: "Hanya host" },
     },
     "rtc.maxCallDurationMinutes": {
@@ -1516,68 +1517,70 @@ export default {
     "rtc.callVoiceAddresses": {
       label: "Danh sách địa chỉ dịch vụ thoại cuộc gọi",
       description:
-        "Địa chỉ IP và mạng IPv4 mà dịch vụ truyền thông được phép gửi âm thanh micrô cuộc gọi đến cho dịch vụ thoại. Mọi địa chỉ khác do dịch vụ thoại yêu cầu đều bị từ chối và không nhận dữ liệu.",
+        "Địa chỉ IP và dải mạng IPv4 mà dịch vụ đa phương tiện được phép gửi âm thanh micrô cuộc gọi đến cho dịch vụ thoại. Mọi địa chỉ khác do dịch vụ thoại yêu cầu đều bị từ chối và không nhận dữ liệu.",
     },
     "rtc.callVoiceSecret": {
       label: "Khóa bí mật của dịch vụ thoại cuộc gọi",
       description:
-        "Khóa bí mật dùng chung có ít nhất 32 byte để xác thực yêu cầu và luồng giữa không gian làm việc và dịch vụ thoại cuộc gọi.",
+        "Khóa bí mật dùng chung có độ dài ít nhất 32 byte để xác thực yêu cầu và luồng dữ liệu giữa không gian làm việc và dịch vụ thoại cuộc gọi.",
     },
     "rtc.callVoiceUrl": {
       label: "Địa chỉ dịch vụ thoại cuộc gọi",
       description:
-        "Địa chỉ riêng của dịch vụ thoại tùy chọn truyền âm thanh cuộc gọi cho tính năng phụ đề và tác nhân được chỉ định. Dùng HTTPS vì luồng chứa lời nói của người tham gia. Chỉ dùng HTTP với địa chỉ vòng lặp.",
+        "Địa chỉ riêng của dịch vụ thoại cuộc gọi tùy chọn để phụ đề và các tác nhân được ủy quyền nghe cuộc gọi: dùng HTTPS, hoặc chỉ dùng HTTP trên địa chỉ vòng lặp vì luồng dữ liệu chứa lời nói của mọi người.",
     },
     "rtc.grantKey": {
       label: "Khóa ký giấy phép tham gia cuộc gọi",
       description:
-        "Khóa ký dùng chung cho các phiên bản không gian làm việc cấp hoặc xác minh giấy phép tham gia cuộc gọi.",
+        "Khóa dùng chung giữa các phiên bản không gian làm việc để cấp hoặc xác minh giấy phép tham gia cuộc gọi.",
     },
     "rtc.joinGrantSeconds": {
       label: "Thời hạn giấy phép tham gia cuộc gọi",
       description: "Số giây giấy phép tham gia cuộc gọi có hiệu lực kể từ lúc cấp.",
     },
     "rtc.mediaLeaseSeconds": {
-      label: "Thời hạn cấp quyền truyền thông",
+      label: "Thời hạn cấp quyền đa phương tiện",
       description:
-        "Số giây dịch vụ cho phép thiết bị tiếp tục truyền âm thanh và hình ảnh khi không gian làm việc không gia hạn. Đây cũng là thời gian tối đa để dừng truyền sau khi loại thành viên nếu không thể kết nối dịch vụ.",
+        "Số giây dịch vụ đa phương tiện cho phép thiết bị tiếp tục truyền âm thanh và hình ảnh khi không gian làm việc chưa gia hạn: đây cũng là thời gian tối đa để dừng truyền sau khi loại thành viên nếu không thể kết nối tới dịch vụ.",
     },
     "rtc.mediaRegion": {
-      label: "Khu vực của dịch vụ truyền thông",
+      label: "Khu vực của dịch vụ đa phương tiện",
       description:
-        "Khu vực chạy dịch vụ truyền thông theo tên trong Bảng điều khiển quản trị › Tài khoản › Khu vực dữ liệu. Nếu để trống, cuộc gọi của tổ chức giới hạn nơi xử lý dữ liệu sẽ không có âm thanh và hình ảnh.",
+        "Khu vực chạy dịch vụ đa phương tiện, sử dụng tên trong Quản trị › Tài khoản › Khu vực dữ liệu. Nếu để trống, cuộc gọi của tổ chức giới hạn nơi xử lý dữ liệu sẽ không có âm thanh và hình ảnh.",
     },
     "rtc.mediaSecret": {
-      label: "Khóa bí mật của dịch vụ truyền thông",
-      description: "Khóa bí mật dùng chung để xác thực yêu cầu giữa không gian làm việc và dịch vụ truyền thông.",
+      label: "Khóa bí mật của dịch vụ đa phương tiện",
+      description: "Khóa bí mật dùng chung để xác thực yêu cầu giữa không gian làm việc và dịch vụ đa phương tiện.",
     },
     "rtc.mediaTimeoutSeconds": {
-      label: "Thời gian chờ dịch vụ truyền thông",
-      description: "Số giây không gian làm việc chờ dịch vụ truyền thông phản hồi trước khi truy vấn kết quả yêu cầu.",
+      label: "Thời gian chờ dịch vụ đa phương tiện",
+      description:
+        "Số giây không gian làm việc chờ dịch vụ đa phương tiện phản hồi trước khi chuyển sang truy vấn kết quả thực tế của yêu cầu.",
     },
     "rtc.mediaCluster": {
-      label: "Dùng nút truyền thông trong cụm",
+      label: "Dùng nút đa phương tiện trong cụm",
       description:
-        "Tạo phòng trên các nút truyền thông đang hoạt động trong cụm. Chờ kết thúc các cuộc gọi trước khi chuyển giữa cụm và một địa chỉ dịch vụ duy nhất.",
+        "Tạo phòng mới trên các nút đa phương tiện khả dụng trong cụm. Hãy chờ các cuộc gọi kết thúc trước khi chuyển đổi giữa chế độ cụm và địa chỉ dịch vụ đơn lẻ.",
     },
     "rtc.mediaUrl": {
-      label: "Địa chỉ dịch vụ truyền thông",
-      description: "Địa chỉ HTTP hoặc HTTPS riêng của dịch vụ truyền thông tùy chọn của không gian làm việc.",
+      label: "Địa chỉ dịch vụ đa phương tiện",
+      description: "Địa chỉ HTTP hoặc HTTPS riêng của dịch vụ đa phương tiện tùy chọn cho không gian làm việc.",
     },
     "rtc.provider": {
-      label: "Nhà cung cấp dịch vụ truyền thông",
+      label: "Nhà cung cấp đa phương tiện",
       description:
-        "Thành phần đã đăng ký để truyền âm thanh và hình ảnh cuộc gọi, được truy cập tại địa chỉ dịch vụ qua giao thức truyền thông của không gian làm việc.",
-      options: { mediasoup: "Dịch vụ truyền thông (mediasoup)" },
+        "Thành phần đã đăng ký đảm nhận truyền tải đa phương tiện cuộc gọi, được không gian làm việc truy cập tại địa chỉ dịch vụ đa phương tiện qua giao thức đa phương tiện riêng.",
+      options: { mediasoup: "Dịch vụ đa phương tiện (mediasoup)" },
     },
     "rtc.reconnectGraceSeconds": {
       label: "Thời gian chờ kết nối lại",
-      description: "Số giây thiết bị mất kết nối được giữ chỗ trước khi được coi là đã rời cuộc gọi.",
+      description:
+        "Số giây giữ chỗ trong cuộc gọi cho thiết bị bị ngắt kết nối trước khi coi như đã rời khỏi cuộc gọi.",
     },
     "rtc.screenSharing": {
       label: "Chia sẻ màn hình trong cuộc gọi mới",
       description:
-        "Khi cuộc gọi bắt đầu, mọi người (mặc định của Google Meet) hoặc chỉ người tổ chức được chia sẻ màn hình. Người tổ chức có thể đổi cài đặt cho cuộc gọi của mình.",
+        "Ai có thể chia sẻ màn hình trong cuộc gọi mới bắt đầu: mọi người trong cuộc gọi (mặc định của Google Meet) hoặc chỉ người tổ chức. Người tổ chức có thể thay đổi cài đặt cho cuộc gọi của mình.",
       options: { everyone: "Mọi người", hosts: "Chỉ người tổ chức" },
     },
     "rtc.maxCallDurationMinutes": {
@@ -1598,7 +1601,7 @@ export default {
     "rtc.turnCredentialSeconds": {
       label: "Thời hạn hiệu lực thông tin xác thực TURN",
       description:
-        "Số giây hiệu lực của thông tin xác thực TURN mà thiết bị nhận khi tham gia hoặc khởi động lại kết nối. REST API của máy chủ TURN đề xuất một ngày.",
+        "Số giây hiệu lực của thông tin xác thực TURN mà thiết bị nhận được khi tham gia hoặc khởi động lại kết nối. REST API của máy chủ TURN khuyến nghị đặt là một ngày.",
     },
     "rtc.turnSecret": {
       label: "Khóa bí mật TURN",
@@ -1607,17 +1610,17 @@ export default {
     "rtc.turnUrls": {
       label: "Máy chủ STUN và TURN",
       description:
-        "Địa chỉ dùng để kết nối truyền thông, chẳng hạn như stun:stun.example.com:3478 hoặc turns:turn.example.com:443?transport=tcp.",
+        "Địa chỉ dùng để thiết lập kết nối đa phương tiện, chẳng hạn như stun:stun.example.com:3478 hoặc turns:turn.example.com:443?transport=tcp.",
     },
     "rtc.voiceLeaseSeconds": {
       label: "Thời hạn thuê phiên tác nhân",
       description:
-        "Số giây tiến trình giữ tác nhân trong cuộc gọi nếu không gia hạn. Tiến trình gia hạn 3 lần mỗi kỳ thuê. Khi hết hạn, tiến trình khác tiếp quản trong tối đa một kỳ thuê cộng một khoảng gia hạn. Giới hạn 7 giây bảo đảm tiếp quản trước khi hết 10 giây chờ.",
+        "Số giây tiến trình xử lý giữ tác nhân trong cuộc gọi nếu không gia hạn; tiến trình gia hạn 3 lần mỗi kỳ thuê. Khi hết hạn, tiến trình khác sẽ tiếp quản trong tối đa một kỳ thuê cộng một lần gia hạn; giới hạn tối đa 7 giây đảm bảo quá trình tiếp quản không vượt quá 10 giây chờ của người dùng.",
     },
     "rtc.meetingParticipants": {
       label: "Số người tối đa mỗi cuộc họp",
       description:
-        "Mỗi người chỉ chiếm một chỗ dù dùng nhiều thiết bị. Đặt giới hạn theo khả năng của dịch vụ truyền thông.",
+        "Một người tham gia bằng nhiều thiết bị chỉ tính một suất. Hãy đặt giới hạn theo năng lực của dịch vụ đa phương tiện.",
     },
   },
   "ar-SA": {
@@ -1629,12 +1632,12 @@ export default {
     "rtc.callVoiceSecret": {
       label: "المفتاح السري للخدمة الصوتية للمكالمات",
       description:
-        "مفتاح سري مشترك لا يقل عن 32 بايت للتحقق من الطلبات والتدفقات بين مساحة العمل والخدمة الصوتية للمكالمات.",
+        "مفتاح سري مشترك بطول لا يقل عن 32 بايت للتحقق من الطلبات والتدفقات بين مساحة العمل والخدمة الصوتية للمكالمات.",
     },
     "rtc.callVoiceUrl": {
       label: "عنوان الخدمة الصوتية للمكالمات",
       description:
-        "العنوان الخاص لخدمة الصوت الاختيارية التي تنقل صوت المكالمة إلى ميزة الشرح النصي والوكيل المعيّن. استخدم HTTPS لأن البث يحمل كلام المشاركين. يُسمح باستخدام HTTP لعناوين الاسترجاع المحلي فقط.",
+        "العنوان الخاص للخدمة الصوتية الاختيارية التي تنقل صوت المكالمة إلى ميزة الشرح النصي والوكيل المفوّض. استخدم HTTPS لأن البث يحمل كلام المشاركين، ويُسمح باستخدام HTTP لعناوين الاسترجاع المحلي فقط.",
     },
     "rtc.grantKey": {
       label: "مفتاح توقيع أذونات الانضمام إلى المكالمات",
@@ -1647,7 +1650,7 @@ export default {
     "rtc.mediaLeaseSeconds": {
       label: "مدة تفويض الوسائط",
       description:
-        "عدد الثواني التي تسمح فيها الخدمة باستمرار صوت الجهاز وفيديوه دون تجديد من مساحة العمل. وهي أقصى مهلة لإيقافهما بعد إزالة عضو عند تعذّر الاتصال بالخدمة.",
+        "عدد الثواني التي تسمح فيها الخدمة باستمرار الصوت والفيديو للجهاز دون تجديد من مساحة العمل. وهي أقصى مهلة لإيقافهما بعد إزالة عضو عند تعذّر الاتصال بالخدمة.",
     },
     "rtc.mediaRegion": {
       label: "منطقة خدمة الوسائط",
@@ -1684,7 +1687,7 @@ export default {
     "rtc.screenSharing": {
       label: "مشاركة الشاشة في المكالمات الجديدة",
       description:
-        "عند بدء المكالمة يستطيع الجميع (الإعداد التلقائي في Google Meet) أو المضيفون فقط مشاركة الشاشة. يمكن للمضيفين تغيير الإعداد لمكالمتهم.",
+        "من يمكنه مشاركة الشاشة في المكالمات الجديدة: الجميع في المكالمة (الإعداد التلقائي في Google Meet) أو المضيفون فقط. يمكن للمضيفين تغيير هذا الإعداد لمكالماتهم.",
       options: { everyone: "الجميع", hosts: "المضيفون فقط" },
     },
     "rtc.maxCallDurationMinutes": {
@@ -1739,7 +1742,7 @@ export default {
     "rtc.callVoiceUrl": {
       label: "نشانی سرویس صوتی تماس",
       description:
-        "نشانی خصوصی سرویس صوتی اختیاری که صدای تماس را به زیرنویس و عامل تعیین‌شده می‌رساند. چون جریان حاوی گفتار افراد است از HTTPS استفاده کنید. HTTP فقط برای نشانی حلقهٔ بازگشت مجاز است.",
+        "نشانی خصوصی سرویس صوتی اختیاری که صدای تماس را به زیرنویس و عامل تعیین‌شده می‌رساند. چون این جریان حاوی گفتار افراد است، از HTTPS استفاده کنید؛ HTTP فقط برای نشانی حلقهٔ بازگشتی مجاز است.",
     },
     "rtc.grantKey": {
       label: "کلید امضای مجوز پیوستن به تماس",
@@ -1757,7 +1760,7 @@ export default {
     "rtc.mediaRegion": {
       label: "منطقهٔ سرویس رسانه",
       description:
-        "منطقهٔ اجرای سرویس رسانه با نام درج‌شده در «کنسول مدیریت › حساب › مناطق داده». اگر خالی بماند، سازمان‌هایی که محل پردازش داده را محدود می‌کنند در تماس‌ها صدا و تصویر نخواهند داشت.",
+        "منطقهٔ اجرای سرویس رسانه با نام درج‌شده در «مدیریت › حساب › مناطق داده». اگر خالی بماند، سازمان‌هایی که محل پردازش داده را محدود می‌کنند، در تماس‌ها صدا و تصویر نخواهند داشت.",
     },
     "rtc.mediaSecret": {
       label: "کلید محرمانهٔ سرویس رسانه",
@@ -1785,7 +1788,7 @@ export default {
     "rtc.reconnectGraceSeconds": {
       label: "مهلت اتصال دوباره",
       description:
-        "تعداد ثانیه‌هایی که جای دستگاه پس از قطع اتصال در تماس حفظ می‌شود تا زمانی که خارج‌شده در نظر گرفته شود.",
+        "تعداد ثانیه‌هایی که جایگاه دستگاه پس از قطع اتصال در تماس حفظ می‌شود و پس از آن خارج‌شده در نظر گرفته می‌شود.",
     },
     "rtc.screenSharing": {
       label: "اشتراک‌گذاری صفحه در تماس‌های جدید",
@@ -1796,12 +1799,12 @@ export default {
     "rtc.maxCallDurationMinutes": {
       label: "حداکثر مدت جلسه (دقیقه)",
       description:
-        "سقف مدت هر تماس جلسه به‌طور پیش‌فرض 1440 دقیقه (24 ساعت) و حداکثر 1800 دقیقه (30 ساعت) است. با رسیدن به سقف، تماس خودکار پایان می‌یابد.",
+        "سقف مدت هر تماس جلسه به‌طور پیش‌فرض 1440 دقیقه (24 ساعت) و حداکثر 1800 دقیقه (30 ساعت) است. با رسیدن به این سقف، تماس به‌طور خودکار پایان می‌یابد.",
     },
     "rtc.signalingBurst": {
       label: "تعداد درخواست‌های سیگنال‌دهی در هر نوبت",
       description:
-        "تعداد درخواست‌های سیگنال‌دهی که هر دستگاه در تماس می‌تواند یک‌جا بفرستد. پیوستن به تماس 16 نفره حدود 60 درخواست نیاز دارد.",
+        "تعداد درخواست‌های سیگنال‌دهی که هر دستگاه در تماس می‌تواند یک‌جا بفرستد. پیوستن به یک تماس 16نفره به حدود 60 درخواست نیاز دارد.",
     },
     "rtc.signalingPerSecond": {
       label: "درخواست‌های سیگنال‌دهی در ثانیه",

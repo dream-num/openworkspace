@@ -541,7 +541,7 @@ test("BP34: Calendar AI scheduling assistant stays hidden without a model and re
     await dlg.getByLabel("Time zone", { exact: true }).selectOption("Atlantic/Reykjavik");
     await dlg.getByLabel("Add guests").fill("Grace Scheduler");
     await dlg.getByLabel("Add guests").press("Enter");
-    await dlg.getByRole("button", { name: "AI schedule assistant" }).click();
+    await dlg.getByRole("button", { name: "AI scheduling assistant" }).click();
     await dlg.getByLabel("Scheduling request").fill("1 hour roadmap alignment");
     await dlg.getByLabel("Find an available conference room").check();
     await dlg.getByRole("button", { name: "Find optimal times" }).click();

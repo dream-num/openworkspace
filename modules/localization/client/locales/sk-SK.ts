@@ -13,7 +13,7 @@ export default {
   "localization.suggestion": "Toto zariadenie navrhuje {values}.",
   "localization.useSuggestion": "Použiť návrhy zariadenia",
   "localization.locked":
-    "{by, select, department {Zablokované vaším oddelením.} group {Zablokované pravidlami skupiny.} other {Zablokované vašou organizáciou.}} {reason}",
+    "{by, select, department {Uzamknuté vaším oddelením.} group {Uzamknuté pravidlami skupiny.} other {Uzamknuté vašou organizáciou.}} {reason}",
   "localization.inherit": "Použiť predvolené nastavenie organizácie",
   "localization.source.default": "Prevzaté z produktu",
   "localization.source.language": "Podľa jazyka rozhrania",
@@ -32,7 +32,7 @@ export default {
   "localization.reload": "Znova načítať nastavenia",
   "localization.packs.title": "Jazykové balíky",
   "localization.packs.lead":
-    "Členovia vidia texty rozhrania vašej organizácie prednostne pred textami vydania. Zmeňte pár textov, napríklad názvy produktov, alebo pridajte celý jazyk, ak sa balíky spravujú v nasadení.",
+    "Členovia vidia texty rozhrania vašej organizácie prednostne pred textami vydania. Zmeňte niekoľko textov, napríklad názvy produktov, alebo pridajte celý jazyk, ak sa balíky spravujú v nasadení.",
   "localization.packs.loading": "Načítavajú sa jazykové balíky.",
   "localization.packs.mode.bundled":
     "Pri vstavaných balíkoch môže vaša organizácia upravovať preklady pre už skontrolované jazyky.",
@@ -67,18 +67,21 @@ export default {
   "localization.packs.unknownId": "V tomto vydaní nie je správa s týmto ID.",
   "localization.packs.upload": "Nahrať balík",
   "localization.packs.download": "Stiahnuť všetky texty",
-  "localization.packs.badFile": "Súbor nie je balíkom pre jazyk {language}.",
+  "localization.packs.badFile": "Súbor nie je jazykovým balíkom pre jazyk {language}.",
   "localization.packs.sourceColumn": "Angličtina",
   "localization.packs.outdated": "(originál sa zmenil)",
   "localization.packs.draft": "(koncept)",
   "localization.packs.remove": "Odstrániť",
   "localization.packs.removeText": "Odstrániť text pre {id}",
-  "localization.packs.more": "Ďalšie texty v balíku: {count}.",
+  "localization.packs.more":
+    "{count, plural, one {V balíku je ešte # ďalší text.} few {V balíku sú ešte # ďalšie texty.} many {V balíku je ešte # ďalšieho textu.} other {V balíku je ešte # ďalších textov.}}",
   "localization.packs.glossary": "ID slovníka (nepovinné)",
   "localization.packs.check": "Skontrolovať",
   "localization.packs.publish": "Zverejniť",
-  "localization.packs.valid": "Pripravené na zverejnenie. Počet textov: {entries}, skontrolované: {reviewed}.",
-  "localization.packs.invalid": "Počet problémov brániacich zverejneniu balíka: {count}.",
+  "localization.packs.valid":
+    "Pripravené na zverejnenie: {entries, plural, one {# text} few {# texty} many {# textu} other {# textov}}, skontrolované: {reviewed}.",
+  "localization.packs.invalid":
+    "{count, plural, one {Zverejneniu balíka bráni # problém.} few {Zverejneniu balíka bránia # problémy.} many {Zverejneniu balíka bráni # problému.} other {Zverejneniu balíka bráni # problémov.}}",
   "localization.packs.finding.locale": "Tento jazyk rozhrania nie je podporovaný.",
   "localization.packs.finding.mode": "Na zverejnenie tohto balíka je potrebný spravovaný režim.",
   "localization.packs.finding.id": "Neplatné ID správy. Použite názov ako drive.moveToTrash.",
@@ -112,7 +115,7 @@ export default {
   "localization.learning.optOutContent": "Odmietnuť zber obsahu na trénovanie modelov",
   "localization.learning.optOutStructure": "Odmietnuť aj zber samotnej štruktúry postupov",
   "localization.learning.requestErasure": "Vymazať moje údaje na učenie",
-  "localization.learning.saved": "Nastavenie súkromia údajov na učenie sa uložilo.",
+  "localization.learning.saved": "Nastavenie súkromia údajov na učenie bolo uložené.",
   "localization.learning.erased": "Vaša žiadosť o vymazanie údajov na učenie bola zaznamenaná.",
   "localization.startPage.sectionTitle": "Všeobecné",
   "localization.startPage.title": "Úvodná stránka",

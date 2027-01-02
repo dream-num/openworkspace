@@ -21,20 +21,20 @@ export default {
     "Týždenný prehľad, {start}–{end}. Pridané súbory: {added}. Zmenené súbory: {changed}.",
   "identity.platformSchedule.quiet":
     "Týždenný prehľad, {start}–{end}. V danom týždni nebol pridaný ani zmenený žiadny zo súborov, ktoré tu zostali.",
-  "identity.platformSchedule.more": "a ďalších {count}",
+  "identity.platformSchedule.more": "a ešte {count}",
   "identity.platformSchedule.stillPresent":
     "Prehľad uvádza súbory pridané alebo zmenené v priebehu týždňa, ktoré tu stále sú.",
   "identity.platformSchedule.refused": "Účet prehľadov nemá prístup k týždennému prehľadu.",
   "identity.platformLink.invitation":
-    "Ak chcete používať zmienky, prepojte svoj účet četu s Open Workspace. Prepojenie skontrolujte a potvrďte tu: {url}",
+    "Prihláste sa do Open Workspace, skontrolujte oba účty a prepojte svoj účet četu. Potom správu odošlite znova. {url}",
   "identity.platformLink.privateRefused":
-    "Bot vám nemohol súkromne napísať kvôli prepojeniu účtu. Povoľte mu súkromné správy (v Teams si pridajte jeho aplikáciu) a znova ho spomeňte.",
+    "Bot vám nemohol poslať súkromnú správu na prepojenie účtu. Povoľte mu súkromné správy (v Teams si pridajte jeho aplikáciu) a znova ho spomeňte.",
   "identity.platformLink.privateRefused.googlechat":
-    "Aplikácia vám nemohla súkromne napísať kvôli prepojeniu účtu. Pošlite jej priamu správu a znova ju spomeňte.",
+    "Aplikácia vám nemohla poslať súkromnú správu na prepojenie účtu. Pošlite jej priamu správu a znova ju spomeňte.",
   "identity.platformLink.privateRefused.dingtalk":
-    "Robot vám nemohol súkromne napísať kvôli prepojeniu účtu. Požiadajte správcu o kontrolu prístupu k aplikácii DingTalk a znova robota spomeňte.",
+    "Robot vám nemohol poslať súkromnú správu na prepojenie účtu. Požiadajte správcu, aby skontroloval, či máte prístup k aplikácii DingTalk, a znova robota spomeňte.",
   "identity.platformLink.privateRefused.wecom":
-    "Aplikácia vám nemohla súkromne napísať kvôli prepojeniu účtu. Požiadajte správcu o kontrolu, či patríte do rozsahu viditeľnosti aplikácie WeCom, a znova ju spomeňte.",
+    "Aplikácia vám nemohla poslať súkromnú správu na prepojenie účtu. Požiadajte správcu, aby skontroloval, či ste v rozsahu viditeľnosti aplikácie WeCom, a znova ju spomeňte.",
   "identity.platformAgent.defaultName": "Váš agent pracovného priestoru",
   "identity.platformAgent.queued": "{agent} čaká v poradí.",
   "identity.platformAgent.running": "{agent} pracuje.",

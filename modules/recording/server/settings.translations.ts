@@ -5,11 +5,12 @@ export default {
   "zh-TW": {
     "recording.allowed": {
       label: "允許錄製",
-      description: "允許獲授權的主辦人錄製通話。即使部署設定允許錄製，機構仍可關閉這項功能。",
+      description: "允許獲授權的主辦人錄製通話。即使部署設定允許錄製，組織仍可關閉這項功能。",
     },
     "recording.outputFormat": {
       label: "會議錄製格式",
-      description: "為所有機構的新錄製內容選擇合成影片格式。處理後只保留一份驗證過的會議回放。純音訊合成使用 Ogg。",
+      description:
+        "為所有組織的新錄製內容選擇合成影片格式。處理完成後只保留一份經過驗證的會議回放。純音訊合成使用 Ogg 格式。",
       options: { mp4: "MP4（H.264 + Opus）", webm: "WebM（VP8 + Opus）" },
     },
     "recording.autoStart": {
@@ -19,21 +20,21 @@ export default {
     },
     "recording.quality": {
       label: "共用螢幕錄製畫質",
-      description: "影片和共用螢幕的預設錄製畫質，可選標準 720p、高清 1080p，或適合投影片和文字的高細節共用螢幕。",
-      options: { standard: "標準（720p）", high: "高清（1080p）", screen_hd: "高細節共用螢幕（1080p）" },
+      description: "影片和共用螢幕的預設錄製畫質：標準 720p、高畫質 1080p，或高細節共用螢幕（適合投影片和文字）。",
+      options: { standard: "標準（720p）", high: "高畫質（1080p）", screen_hd: "高細節共用螢幕（1080p）" },
     },
     "recording.recorderRegion": {
       label: "錄製服務所在區域",
       description:
-        "請使用「管理控制台 › 帳戶 › 資料區域」中的名稱指定錄製服務執行的區域。若留空，限制資料處理或儲存地點的機構將無法錄製。",
+        "請使用「管理控制台 › 帳號 › 資料區域」中的名稱指定錄製服務執行的區域。若留空，限制資料處理或儲存地點的組織將無法錄製。",
     },
     "recording.retentionDays": {
       label: "錄製內容保留天數",
-      description: "錄製內容最多保留的天數。機構可縮短部署設定的期限。留空表示此處不設期限。",
+      description: "錄製內容最多保留的天數。組織可縮短部署設定的期限。留空表示此處不設期限。",
     },
     "recording.recorderUrl": {
       label: "錄製服務位址",
-      description: "錄製服務的內部 HTTP 或 HTTPS 位址。留空時會提示尚未設定錄製，通話不受影響。",
+      description: "錄製服務的內部 HTTP 或 HTTPS 位址。留空時無法錄製，通話不受影響。",
     },
     "recording.recorderSecret": {
       label: "錄製服務密鑰",
@@ -71,7 +72,7 @@ export default {
     },
     "recording.quality": {
       label: "分享畫面錄製畫質",
-      description: "影片和分享畫面的預設錄製畫質，可選標準 720p、高清 1080p，或適合投影片和文字的高細節分享畫面。",
+      description: "影片和分享畫面的預設錄製畫質，可選標準 720p、高清 1080p，或適合簡報和文字的高細節分享畫面。",
       options: { standard: "標準（720p）", high: "高清（1080p）", screen_hd: "高細節分享畫面（1080p）" },
     },
     "recording.recorderRegion": {
@@ -85,7 +86,7 @@ export default {
     },
     "recording.recorderUrl": {
       label: "錄製服務地址",
-      description: "錄製服務的內部 HTTP 或 HTTPS 地址。留空時會提示尚未設定錄製，通話不受影響。",
+      description: "錄製服務的內部 HTTP 或 HTTPS 地址。留空時無法錄製，通話不受影響。",
     },
     "recording.recorderSecret": {
       label: "錄製服務密鑰",
@@ -120,7 +121,7 @@ export default {
     "recording.autoStart": {
       label: "会議を自動録画",
       description:
-        "録画が許可されている場合、主催者または共同主催者がメディアに接続すると、マイク、カメラ、共有画面の録画が始まります。停止後の再開は主催者の手動操作が必要です。",
+        "録画が許可されている場合、主催者または共同主催者がメディアに接続すると、マイク、カメラ、共有画面の録画が自動で始まります。停止後の再開は主催者の手動操作が必要です。",
     },
     "recording.quality": {
       label: "共有画面の録画画質",
@@ -131,7 +132,7 @@ export default {
     "recording.recorderRegion": {
       label: "録画サービスのリージョン",
       description:
-        "録画サービスの稼働リージョンを「管理コンソール › アカウント › データ リージョン」の名前で指定します。空欄の場合、データの処理場所や保存場所を制限する組織では録画できません。",
+        "録画サービスの稼働リージョンを「管理コンソール › アカウント › データリージョン」の名前で指定します。空欄の場合、データの処理場所や保存場所を制限する組織では録画できません。",
     },
     "recording.retentionDays": {
       label: "録画の保持日数",
@@ -153,7 +154,7 @@ export default {
     "recording.exitAddresses": {
       label: "録画ストリームの送信許可先",
       description:
-        "録画サービスがメディア サービスに送信先として指定できる IP アドレスと IPv4 ネットワーク（例 10.0.4.0/24）です。別のホストへの送信には SRTP を使います。",
+        "録画サービスがメディアサービスに送信先として指定できる IP アドレスと IPv4 ネットワーク（例: 10.0.4.0/24）です。別のホストへの送信には SRTP を使います。",
     },
     "recording.transcription": {
       label: "録画の自動文字起こし",
@@ -171,7 +172,7 @@ export default {
     "recording.outputFormat": {
       label: "회의 녹화 형식",
       description:
-        "모든 조직의 새 녹화에 사용할 합성 동영상 형식을 선택합니다. 처리 후 검증된 다시보기 한 개만 보관합니다. 오디오만 합성할 때는 Ogg를 사용합니다.",
+        "모든 조직의 새 녹화에 사용할 합성 동영상 형식을 선택합니다. 처리 후 검증된 녹화 파일 한 개만 보관합니다. 오디오만 합성할 때는 Ogg를 사용합니다.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
@@ -211,7 +212,7 @@ export default {
     "recording.exitAddresses": {
       label: "녹화 미디어 스트림 수신 허용 주소",
       description:
-        "녹화 서비스가 미디어 서비스에 전송 대상으로 요청할 수 있는 IP 주소 또는 IPv4 네트워크(예 10.0.4.0/24)입니다. 호스트 간 전송에는 SRTP를 사용합니다.",
+        "녹화 서비스가 미디어 서비스에 전송 대상으로 요청할 수 있는 IP 주소 또는 IPv4 네트워크(예: 10.0.4.0/24)입니다. 호스트 간 전송에는 SRTP를 사용합니다.",
     },
     "recording.transcription": {
       label: "녹화 자동 텍스트 변환",
@@ -266,7 +267,7 @@ export default {
     "recording.recorderTimeoutSeconds": {
       label: "Délai d’attente du service d’enregistrement (secondes)",
       description:
-        "Durée maximale en secondes d’attente de la réponse du service d’enregistrement par requête de l’espace de travail.",
+        "Durée maximale (en secondes) pendant laquelle l’espace de travail attend la réponse du service d’enregistrement pour une requête.",
     },
     "recording.exitAddresses": {
       label: "Adresses autorisées à recevoir les flux d’enregistrement",
@@ -288,18 +289,18 @@ export default {
     "recording.allowed": {
       label: "Aufzeichnungen erlauben",
       description:
-        "Berechtigte Gastgeber dürfen Anrufe aufzeichnen. Organisationen können die Aufzeichnung trotz Freigabe in der Installation deaktivieren.",
+        "Berechtigte Gastgeber dürfen Anrufe aufzeichnen. Organisationen können diese Funktion auch dann deaktivieren, wenn sie für die Bereitstellung zugelassen ist.",
     },
     "recording.outputFormat": {
       label: "Aufzeichnungsformat für Besprechungen",
       description:
-        "Videoformat für neu zusammengeführte Aufnahmen aller Organisationen. Nach der Verarbeitung bleibt eine geprüfte Wiedergabeversion erhalten. Reine Audiomischungen verwenden Ogg.",
+        "Videoformat für zusammengesetzte Aufzeichnungen, die in beliebigen Organisationen neu gestartet werden. Nach der Verarbeitung bleibt nur eine geprüfte Wiedergabeversion erhalten. Reine Audiomischungen verwenden Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
       label: "Besprechungen automatisch aufzeichnen",
       description:
-        "Falls erlaubt, beginnt die Aufzeichnung von Mikrofonen, Kameras und geteilten Bildschirmen, sobald ein Gastgeber oder Co-Gastgeber eine Medienverbindung herstellt. Nach einem Stopp kann nur ein Gastgeber sie manuell neu starten.",
+        "Falls erlaubt, beginnt die Aufzeichnung von Mikrofonen, Kameras und geteilten Bildschirmen, sobald ein Gastgeber oder Co-Gastgeber eine Medienverbindung herstellt. Nach dem Beenden kann nur ein Gastgeber sie manuell neu starten.",
     },
     "recording.quality": {
       label: "Aufzeichnungsqualität geteilter Bildschirme",
@@ -324,7 +325,7 @@ export default {
     "recording.recorderUrl": {
       label: "Adresse des Aufzeichnungsdienstes",
       description:
-        "Interne HTTP- oder HTTPS-Adresse des Aufzeichnungsdienstes. Fehlt sie, erscheint ein Hinweis zur fehlenden Einrichtung der Aufzeichnung. Anrufe laufen weiter.",
+        "Interne HTTP- oder HTTPS-Adresse des Aufzeichnungsdienstes. Bleibt das Feld leer, sind keine Aufzeichnungen möglich; Anrufe bleiben unberührt.",
     },
     "recording.recorderSecret": {
       label: "Geheimer Schlüssel des Aufzeichnungsdienstes",
@@ -344,7 +345,7 @@ export default {
     "recording.transcription": {
       label: "Aufzeichnungen automatisch transkribieren",
       description:
-        "Nach dem Ende nie automatisch transkribieren, nur vollständige oder auch teilweise Aufzeichnungen transkribieren. Standardmäßig deaktiviert.",
+        "Wählen Sie aus, ob Aufzeichnungen nie automatisch, nur wenn sie vollständig sind oder auch bei teilweisen Aufzeichnungen transkribiert werden sollen. Standardmäßig deaktiviert.",
       options: {
         off: "Deaktiviert",
         ready: "Nur vollständige Aufzeichnungen",
@@ -361,13 +362,13 @@ export default {
     "recording.outputFormat": {
       label: "Formato de grabación de reuniones",
       description:
-        "Formato de vídeo combinado para las nuevas grabaciones de todas las organizaciones. Tras el procesamiento se conserva una única reproducción verificada. Las mezclas de solo audio usan Ogg.",
+        "Formato de vídeo combinado para las nuevas grabaciones de todas las organizaciones. Tras el procesamiento se conserva una única grabación verificada. Las mezclas de solo audio usan Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
       label: "Grabar reuniones automáticamente",
       description:
-        "Si se permite grabar, se graban los micrófonos, cámaras y pantallas compartidas al conectar el anfitrión o coanfitrión al servicio multimedia. Una vez detenida, solo un anfitrión puede reiniciar la grabación manualmente.",
+        "Si se permite grabar, se graban los micrófonos, las cámaras y las pantallas compartidas cuando el anfitrión o coanfitrión establece la conexión multimedia. Una vez detenida, solo un anfitrión puede reiniciar la grabación manualmente.",
     },
     "recording.quality": {
       label: "Calidad de grabación de pantallas compartidas",
@@ -387,7 +388,7 @@ export default {
     "recording.retentionDays": {
       label: "Conservación de grabaciones (días)",
       description:
-        "Máximo de días de conservación. La organización puede acortar el plazo del despliegue. En blanco no se fija aquí ningún plazo.",
+        "Máximo de días de conservación. La organización puede acortar el plazo del despliegue. Si se deja en blanco, no se establece aquí ningún plazo.",
     },
     "recording.recorderUrl": {
       label: "Dirección del servicio de grabación",
@@ -422,23 +423,23 @@ export default {
   },
   "ca-ES": {
     "recording.allowed": {
-      label: "Permet la gravació",
+      label: "Permet l’enregistrament",
       description:
-        "Permet als amfitrions autoritzats gravar trucades. L’organització pot desactivar la gravació encara que el desplegament la permeti.",
+        "Permet als amfitrions autoritzats enregistrar trucades. L’organització pot desactivar l’enregistrament encara que el desplegament el permeti.",
     },
     "recording.outputFormat": {
-      label: "Format de gravació de reunions",
+      label: "Format d’enregistrament de reunions",
       description:
-        "Format de vídeo combinat per a les gravacions noves de totes les organitzacions. Després del processament es conserva una única reproducció verificada. Les mescles només d’àudio fan servir Ogg.",
+        "Format de vídeo combinat per als enregistraments nous de totes les organitzacions. Després del processament es conserva una única reproducció verificada. Les mescles només d’àudio fan servir Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
-      label: "Grava reunions automàticament",
+      label: "Enregistra reunions automàticament",
       description:
-        "Si es permet gravar, es graven els micròfons, les càmeres i les pantalles compartides quan l’amfitrió o coamfitrió es connecta al servei multimèdia. Un cop aturada, només un amfitrió pot reiniciar la gravació manualment.",
+        "Si es permet enregistrar, s’enregistren els micròfons, les càmeres i les pantalles compartides quan l’amfitrió o coamfitrió es connecta al servei multimèdia. Un cop aturat, només un amfitrió pot reiniciar l’enregistrament manualment.",
     },
     "recording.quality": {
-      label: "Qualitat de gravació de les pantalles compartides",
+      label: "Qualitat d’enregistrament de les pantalles compartides",
       description:
         "Qualitat predeterminada per a vídeos i pantalles compartides. Estàndard 720p, alta 1080p o pantalla compartida amb més detall per a diapositives i text nítids.",
       options: {
@@ -448,42 +449,43 @@ export default {
       },
     },
     "recording.recorderRegion": {
-      label: "Regió del servei de gravació",
+      label: "Regió del servei d’enregistrament",
       description:
-        "Regió del servei de gravació segons Consola d’administració › Compte › Regions de dades. Si es deixa en blanc, les organitzacions que limiten on es processen o s’emmagatzemen les dades no podran gravar.",
+        "Regió del servei d’enregistrament segons Consola d’administració › Compte › Regions de dades. Si es deixa en blanc, les organitzacions que limiten on es processen o s’emmagatzemen les dades no podran enregistrar.",
     },
     "recording.retentionDays": {
-      label: "Conservació de gravacions (dies)",
+      label: "Conservació dels enregistraments (dies)",
       description:
-        "Màxim de dies de conservació. L’organització pot escurçar el termini del desplegament. En blanc no s’hi fixa cap termini.",
+        "Màxim de dies que es conserven els enregistraments. L’organització pot escurçar el termini del desplegament. Si es deixa en blanc, no s’hi fixa cap termini.",
     },
     "recording.recorderUrl": {
-      label: "Adreça del servei de gravació",
+      label: "Adreça del servei d’enregistrament",
       description:
-        "Adreça HTTP o HTTPS privada del servei de gravació. Si és buida, s’indica que la gravació no està configurada i les trucades continuen.",
+        "Adreça HTTP o HTTPS interna del servei d’enregistrament. Si es deixa en blanc, no es podrà enregistrar i les trucades no es veuran afectades.",
     },
     "recording.recorderSecret": {
-      label: "Secret del servei de gravació",
+      label: "Secret del servei d’enregistrament",
       description:
-        "Secret compartit d’almenys 32 bytes per autenticar sol·licituds entre l’espai de treball i el servei de gravació.",
+        "Secret compartit d’almenys 32 bytes per autenticar les sol·licituds entre l’espai de treball i el servei d’enregistrament.",
     },
     "recording.recorderTimeoutSeconds": {
-      label: "Temps d’espera del servei de gravació (segons)",
-      description: "Segons màxims que l’espai de treball espera la resposta del servei de gravació per sol·licitud.",
+      label: "Temps d’espera del servei d’enregistrament (segons)",
+      description:
+        "Temps màxim que l’espai de treball espera la resposta del servei d’enregistrament per a cada sol·licitud.",
     },
     "recording.exitAddresses": {
-      label: "Adreces autoritzades a rebre fluxos de gravació",
+      label: "Adreces autoritzades a rebre fluxos d’enregistrament",
       description:
-        "Adreces IP o xarxes IPv4, com ara 10.0.4.0/24, a les quals el gravador pot demanar al servei multimèdia que enviï fluxos. Entre amfitrions s’utilitza SRTP.",
+        "Adreces IP o xarxes IPv4, com ara 10.0.4.0/24, a les quals el servei d’enregistrament pot demanar al servei multimèdia que enviï fluxos. Entre amfitrions s’utilitza SRTP.",
     },
     "recording.transcription": {
-      label: "Transcriu les gravacions automàticament",
+      label: "Transcriu els enregistraments automàticament",
       description:
-        "En acabar la gravació, no transcriure automàticament, transcriure només gravacions completes o incloure també les parcials. Desactivat per defecte.",
+        "Tria si vols que no es transcrigui automàticament, que només es transcriguin enregistraments complets o que s’incloguin també els parcials. Desactivat per defecte.",
       options: {
         off: "Desactivat",
-        ready: "Només gravacions completes",
-        "ready-or-partial": "Gravacions completes o parcials",
+        ready: "Només enregistraments complets",
+        "ready-or-partial": "Enregistraments complets o parcials",
       },
     },
   },
@@ -517,12 +519,12 @@ export default {
     "recording.recorderRegion": {
       label: "Regione del servizio di registrazione",
       description:
-        "Regione del servizio di registrazione indicata in Console di amministrazione › Account › Regioni dei dati. Se il campo è vuoto, le organizzazioni che limitano i luoghi di trattamento o archiviazione dei dati non possono registrare.",
+        "Regione del servizio di registrazione indicata in Amministrazione › Account › Regioni dei dati. Se il campo è vuoto, le organizzazioni che limitano i luoghi di trattamento o archiviazione dei dati non possono registrare.",
     },
     "recording.retentionDays": {
       label: "Conservazione delle registrazioni (giorni)",
       description:
-        "Numero massimo di giorni di conservazione. L’organizzazione può ridurre il limite dell’installazione. Il campo vuoto non impone limiti qui.",
+        "Numero massimo di giorni di conservazione. L’organizzazione può ridurre il limite dell’installazione. Se lasciato vuoto, non impone limiti.",
     },
     "recording.recorderUrl": {
       label: "Indirizzo del servizio di registrazione",
@@ -532,12 +534,12 @@ export default {
     "recording.recorderSecret": {
       label: "Segreto del servizio di registrazione",
       description:
-        "Segreto condiviso di almeno 32 byte per autenticare le richieste tra l’area di lavoro e il servizio di registrazione.",
+        "Segreto condiviso di almeno 32 byte per autenticare le richieste tra lo spazio di lavoro e il servizio di registrazione.",
     },
     "recording.recorderTimeoutSeconds": {
       label: "Timeout del servizio di registrazione (secondi)",
       description:
-        "Secondi massimi di attesa dell’area di lavoro per la risposta del servizio di registrazione a una richiesta.",
+        "Secondi massimi di attesa dello spazio di lavoro per la risposta del servizio di registrazione a una richiesta.",
     },
     "recording.exitAddresses": {
       label: "Indirizzi autorizzati a ricevere i flussi di registrazione",
@@ -564,13 +566,13 @@ export default {
     "recording.outputFormat": {
       label: "Formato de gravação das reuniões",
       description:
-        "Formato de vídeo combinado para novas gravações de todas as organizações. Após o processamento, apenas uma versão verificada é mantida para reprodução. Mixagens só de áudio usam Ogg.",
+        "Formato de vídeo combinado para novas gravações de todas as organizações. Após o processamento, apenas uma versão verificada é mantida para reprodução. Gravações somente de áudio usam o formato Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
       label: "Gravar reuniões automaticamente",
       description:
-        "Se a gravação for permitida, microfones, câmeras e telas compartilhadas são gravados quando um organizador ou coorganizador conecta a mídia. Após a interrupção, só um organizador pode reiniciar a gravação manualmente.",
+        "Se a gravação estiver ativada, microfones, câmeras e telas compartilhadas serão gravados automaticamente assim que um organizador ou coorganizador conectar a mídia. Depois de interrompida, apenas um organizador pode reiniciar a gravação manualmente.",
     },
     "recording.quality": {
       label: "Qualidade de gravação de telas compartilhadas",
@@ -585,17 +587,17 @@ export default {
     "recording.recorderRegion": {
       label: "Região do serviço de gravação",
       description:
-        "Região do serviço de gravação conforme Console do administrador › Conta › Regiões de dados. Em branco, as organizações que restringem o local de processamento ou armazenamento de dados não podem gravar.",
+        "Região do serviço de gravação conforme Console do administrador › Conta › Regiões de dados. Se ficar em branco, organizações que restringem onde os dados são processados ou armazenados não poderão gravar.",
     },
     "recording.retentionDays": {
       label: "Retenção de gravações (dias)",
       description:
-        "Máximo de dias de retenção. A organização pode reduzir o prazo da implantação. Em branco, nenhum limite é definido aqui.",
+        "Número máximo de dias que as gravações podem ser mantidas. A organização pode reduzir o prazo definido na implantação. Se ficar em branco, nenhum limite é aplicado aqui.",
     },
     "recording.recorderUrl": {
       label: "Endereço do serviço de gravação",
       description:
-        "Endereço HTTP ou HTTPS privado do serviço de gravação. Em branco, aparece um aviso de que a gravação não está configurada e as chamadas continuam.",
+        "Endereço HTTP ou HTTPS interno do serviço de gravação. Se ficar em branco, a gravação não fica disponível e as chamadas continuam normalmente.",
     },
     "recording.recorderSecret": {
       label: "Segredo do serviço de gravação",
@@ -603,9 +605,9 @@ export default {
         "Segredo compartilhado de pelo menos 32 bytes para autenticar solicitações entre o espaço de trabalho e o serviço de gravação.",
     },
     "recording.recorderTimeoutSeconds": {
-      label: "Tempo de espera do serviço de gravação (segundos)",
+      label: "Tempo limite do serviço de gravação (segundos)",
       description:
-        "Máximo de segundos que o espaço de trabalho aguarda a resposta do serviço de gravação por solicitação.",
+        "Tempo máximo, em segundos, que o espaço de trabalho aguarda a resposta do serviço de gravação por solicitação.",
     },
     "recording.exitAddresses": {
       label: "Endereços permitidos para receber fluxos de gravação",
@@ -632,7 +634,7 @@ export default {
     "recording.outputFormat": {
       label: "Формат записи встреч",
       description:
-        "Формат итогового видео новых записей всех организаций. После обработки остаётся одна проверенная копия для воспроизведения. Для сведения только звука используется Ogg.",
+        "Формат итогового видео для новых записей во всех организациях. После обработки остаётся одна проверенная копия для воспроизведения. Если записывается только звук, используется формат Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
@@ -643,7 +645,7 @@ export default {
     "recording.quality": {
       label: "Качество записи демонстрации экрана",
       description:
-        "Качество записи видео и демонстрации экрана по умолчанию. Стандартное 720p, высокое 1080p или детальная запись экрана для чётких слайдов и текста.",
+        "Качество записи видео и демонстрации экрана по умолчанию: стандартное (720p), высокое (1080p) или детальная запись экрана для чётких слайдов и текста.",
       options: {
         standard: "Стандартное (720p)",
         high: "Высокое (1080p)",
@@ -653,17 +655,17 @@ export default {
     "recording.recorderRegion": {
       label: "Регион сервиса записи",
       description:
-        "Регион сервиса записи из раздела «Консоль администратора › Аккаунт › Регионы хранения данных». Если поле пустое, организации с ограничениями на место обработки или хранения данных не смогут вести запись.",
+        "Регион сервиса записи из раздела «Администрирование › Аккаунт › Регионы хранения данных». Если оставить поле пустым, организации с ограничениями на место обработки или хранения данных не смогут вести запись.",
     },
     "recording.retentionDays": {
       label: "Срок хранения записей (дни)",
       description:
-        "Максимальный срок хранения в днях. Организация может сократить срок, установленный при развёртывании. Пустое поле здесь не задаёт срока.",
+        "Максимальный срок хранения записей в днях. Организация может сократить срок, заданный для развёртывания. Если оставить поле пустым, срок здесь не ограничивается.",
     },
     "recording.recorderUrl": {
       label: "Адрес сервиса записи",
       description:
-        "Внутренний адрес HTTP или HTTPS сервиса записи. Если поле пустое, появится сообщение о ненастроенной записи, а звонки продолжатся.",
+        "Внутренний HTTP- или HTTPS-адрес сервиса записи. Если оставить поле пустым, запись будет недоступна, но на звонки это не повлияет.",
     },
     "recording.recorderSecret": {
       label: "Секретный ключ сервиса записи",
@@ -677,7 +679,7 @@ export default {
     "recording.exitAddresses": {
       label: "Разрешённые адреса для передачи потоков записи",
       description:
-        "IP-адреса или сети IPv4, например 10.0.4.0/24, куда медиасервис может отправлять потоки по запросу сервиса записи. Между хостами используется SRTP.",
+        "IP-адреса и подсети IPv4 (например, 10.0.4.0/24), куда медиасервис может отправлять потоки по запросу сервиса записи. При передаче между хостами используется SRTP.",
     },
     "recording.transcription": {
       label: "Автоматическая расшифровка записей",
@@ -695,7 +697,7 @@ export default {
     "recording.outputFormat": {
       label: "Format nagrania spotkania",
       description:
-        "Format połączonego wideo nowych nagrań we wszystkich organizacjach. Po przetworzeniu pozostaje jedna sprawdzona wersja do odtworzenia. Sam dźwięk jest miksowany w formacie Ogg.",
+        "Format wynikowego wideo dla nowych nagrań we wszystkich organizacjach. Po przetworzeniu pozostaje jedna zweryfikowana wersja do odtworzenia. Nagrania samego dźwięku są zapisywane w formacie Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
@@ -716,7 +718,7 @@ export default {
     "recording.recorderRegion": {
       label: "Region usługi nagrywania",
       description:
-        "Region usługi nagrywania według nazwy w sekcji Konsola administracyjna › Konto › Regiony danych. Przy pustym polu organizacje ograniczające miejsce przetwarzania lub przechowywania danych nie mogą nagrywać.",
+        "Region działania usługi nagrywania zgodnie z nazwą w sekcji Administracja › Konto › Regiony danych. Jeśli pole pozostanie puste, organizacje ograniczające miejsce przetwarzania lub przechowywania danych nie będą mogły nagrywać.",
     },
     "recording.retentionDays": {
       label: "Czas przechowywania nagrań (dni)",
@@ -726,7 +728,7 @@ export default {
     "recording.recorderUrl": {
       label: "Adres usługi nagrywania",
       description:
-        "Prywatny adres HTTP lub HTTPS usługi nagrywania. Jeśli go brak, pojawia się informacja o nieskonfigurowanym nagrywaniu, a połączenia trwają nadal.",
+        "Wewnętrzny adres HTTP lub HTTPS usługi nagrywania. Jeśli pole pozostanie puste, nagrywanie nie będzie dostępne, ale połączenia będą działać bez zakłóceń.",
     },
     "recording.recorderSecret": {
       label: "Tajny klucz usługi nagrywania",
@@ -735,7 +737,8 @@ export default {
     },
     "recording.recorderTimeoutSeconds": {
       label: "Limit czasu usługi nagrywania (sekundy)",
-      description: "Ile sekund obszar roboczy może czekać na odpowiedź usługi nagrywania na jedno żądanie.",
+      description:
+        "Maksymalny czas (w sekundach) oczekiwania obszaru roboczego na odpowiedź usługi nagrywania na pojedyncze żądanie.",
     },
     "recording.exitAddresses": {
       label: "Adresy uprawnione do odbierania strumieni nagrań",
@@ -745,7 +748,7 @@ export default {
     "recording.transcription": {
       label: "Automatyczna transkrypcja nagrań",
       description:
-        "Po zakończeniu nagrywania nie twórz automatycznie transkrypcji, transkrybuj tylko pełne nagrania lub także częściowe. Domyślnie wyłączone.",
+        "Określa, czy po zakończeniu nagrywania nie tworzyć transkrypcji automatycznie, transkrybować tylko pełne nagrania, czy również nagrania częściowe. Domyślnie wyłączona.",
       options: { off: "Wyłączona", ready: "Tylko pełne nagrania", "ready-or-partial": "Pełne lub częściowe nagrania" },
     },
   },
@@ -758,7 +761,7 @@ export default {
     "recording.outputFormat": {
       label: "Formát nahrávky stretnutia",
       description:
-        "Formát zlúčeného videa nových nahrávok všetkých organizácií. Po spracovaní sa uchová jedna overená verzia na prehrávanie. Pri zmiešaní samotného zvuku sa použije Ogg.",
+        "Vyberte formát zlúčeného videa pre nové nahrávky všetkých organizácií. Po spracovaní sa uchová len jeden overený záznam na prehrávanie. Čisto zvukové nahrávky používajú formát Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
@@ -779,26 +782,27 @@ export default {
     "recording.recorderRegion": {
       label: "Oblasť nahrávacej služby",
       description:
-        "Oblasť nahrávacej služby podľa názvu v časti Správcovská konzola › Účet › Oblasti údajov. Ak je pole prázdne, organizácie obmedzujúce miesto spracovania alebo uloženia údajov nemôžu nahrávať.",
+        "Oblasť nahrávacej služby podľa názvu v časti Správa › Účet › Oblasti údajov. Ak je pole prázdne, organizácie, ktoré obmedzujú miesto spracovania alebo uloženia údajov, nemôžu nahrávať.",
     },
     "recording.retentionDays": {
       label: "Uchovávanie nahrávok (dni)",
       description:
-        "Najvyšší počet dní uchovávania. Organizácia môže skrátiť lehotu nasadenia. Prázdne pole tu neurčuje žiadnu lehotu.",
+        "Najvyšší počet dní uchovávania nahrávok. Organizácia môže lehotu nastavenú pre nasadenie skrátiť. Ak pole zostane prázdne, táto lehota sa neuplatní.",
     },
     "recording.recorderUrl": {
       label: "Adresa nahrávacej služby",
       description:
-        "Súkromná adresa HTTP alebo HTTPS nahrávacej služby. Ak chýba, zobrazí sa oznam, že nahrávanie nie je nastavené, a hovory pokračujú.",
+        "Interná adresa HTTP alebo HTTPS nahrávacej služby. Ak zostane prázdna, nahrávanie nebude dostupné, ale hovory budú pokračovať bez obmedzenia.",
     },
     "recording.recorderSecret": {
       label: "Tajný kľúč nahrávacej služby",
       description:
-        "Zdieľaný tajný kľúč s aspoň 32 bajtmi na overenie požiadaviek medzi pracovným priestorom a nahrávacou službou.",
+        "Zdieľaný tajný kľúč (najmenej 32 bajtov) na overovanie požiadaviek medzi pracovným priestorom a nahrávacou službou.",
     },
     "recording.recorderTimeoutSeconds": {
       label: "Časový limit nahrávacej služby (sekundy)",
-      description: "Najviac sekúnd, ktoré pracovný priestor čaká na odpoveď nahrávacej služby na jednu požiadavku.",
+      description:
+        "Maximálny čas (v sekundách), počas ktorého pracovný priestor čaká na odpoveď nahrávacej služby na jednu požiadavku.",
     },
     "recording.exitAddresses": {
       label: "Povolené adresy na príjem prúdov nahrávok",
@@ -808,7 +812,7 @@ export default {
     "recording.transcription": {
       label: "Automatický prepis nahrávok",
       description:
-        "Po skončení nahrávania automaticky neprepisovať nič, iba úplné nahrávky alebo aj čiastočné. Predvolene vypnuté.",
+        "Vyberte, či sa nahrávky nemajú automaticky prepisovať, majú sa prepisovať iba úplné nahrávky, alebo aj čiastočné nahrávky. Predvolene vypnuté.",
       options: { off: "Vypnutý", ready: "Iba úplné nahrávky", "ready-or-partial": "Úplné alebo čiastočné nahrávky" },
     },
   },
@@ -821,7 +825,7 @@ export default {
     "recording.outputFormat": {
       label: "Format rekaman rapat",
       description:
-        "Format video gabungan untuk rekaman baru semua organisasi. Setelah diproses, hanya satu versi terverifikasi yang disimpan untuk diputar ulang. Campuran audio saja menggunakan Ogg.",
+        "Format video gabungan untuk rekaman baru di semua organisasi. Setelah diproses, hanya satu versi terverifikasi yang disimpan untuk diputar ulang. Gabungan audio saja menggunakan format Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
@@ -879,39 +883,39 @@ export default {
     "recording.allowed": {
       label: "Cho phép ghi lại",
       description:
-        "Cho phép người tổ chức có quyền ghi lại cuộc gọi. Tổ chức có thể tắt tính năng này dù hệ thống triển khai cho phép ghi.",
+        "Cho phép người tổ chức có quyền ghi lại cuộc gọi. Tổ chức vẫn có thể tắt tính năng này ngay cả khi hệ thống triển khai cho phép.",
     },
     "recording.outputFormat": {
       label: "Định dạng bản ghi cuộc họp",
       description:
-        "Định dạng video tổng hợp cho bản ghi mới của mọi tổ chức. Sau khi xử lý chỉ giữ một bản phát lại đã xác minh. Bản trộn chỉ có âm thanh dùng Ogg.",
+        "Định dạng video tổng hợp cho các bản ghi mới của mọi tổ chức. Sau khi xử lý, chỉ một bản phát lại đã xác minh được giữ lại. Bản ghi chỉ có âm thanh dùng định dạng Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
       label: "Tự động ghi lại cuộc họp",
       description:
-        "Nếu cho phép ghi, hệ thống tự ghi micrô, camera và màn hình chia sẻ khi người tổ chức hoặc đồng tổ chức kết nối dịch vụ truyền thông. Sau khi dừng, chỉ người tổ chức mới có thể bật lại theo cách thủ công.",
+        "Nếu cho phép ghi, hệ thống tự động ghi micrô, camera và màn hình chia sẻ khi người tổ chức hoặc đồng tổ chức thiết lập kết nối đa phương tiện. Sau khi dừng, chỉ người tổ chức mới có thể bật lại thủ công.",
     },
     "recording.quality": {
       label: "Chất lượng ghi màn hình chia sẻ",
       description:
-        "Chất lượng ghi mặc định cho video và màn hình chia sẻ. Chọn chuẩn 720p, cao 1080p hoặc màn hình chia sẻ chi tiết cao để trang chiếu và chữ rõ nét.",
+        "Chất lượng ghi mặc định cho video và màn hình chia sẻ: chuẩn 720p, cao 1080p hoặc màn hình chia sẻ chi tiết cao (phù hợp cho trang trình bày và văn bản).",
       options: { standard: "Chuẩn (720p)", high: "Cao (1080p)", screen_hd: "Màn hình chia sẻ chi tiết cao (1080p)" },
     },
     "recording.recorderRegion": {
       label: "Khu vực dịch vụ ghi",
       description:
-        "Khu vực chạy dịch vụ ghi theo tên trong Bảng điều khiển quản trị › Tài khoản › Khu vực dữ liệu. Nếu để trống, tổ chức giới hạn nơi xử lý hoặc lưu trữ dữ liệu sẽ không thể ghi.",
+        "Khu vực chạy dịch vụ ghi, sử dụng tên trong Quản trị › Tài khoản › Khu vực dữ liệu. Nếu để trống, tổ chức giới hạn nơi xử lý hoặc lưu trữ dữ liệu sẽ không thể ghi.",
     },
     "recording.retentionDays": {
       label: "Thời gian lưu bản ghi (ngày)",
       description:
-        "Số ngày lưu tối đa. Tổ chức có thể rút ngắn thời hạn của hệ thống triển khai. Để trống nếu không đặt thời hạn tại đây.",
+        "Số ngày lưu trữ tối đa cho bản ghi. Tổ chức có thể rút ngắn thời hạn do hệ thống triển khai đặt. Để trống nếu không giới hạn tại đây.",
     },
     "recording.recorderUrl": {
       label: "Địa chỉ dịch vụ ghi",
       description:
-        "Địa chỉ HTTP hoặc HTTPS nội bộ của dịch vụ ghi. Nếu để trống, hệ thống báo chưa cấu hình tính năng ghi và cuộc gọi vẫn tiếp tục.",
+        "Địa chỉ HTTP hoặc HTTPS nội bộ của dịch vụ ghi. Nếu để trống, tính năng ghi sẽ không hoạt động nhưng cuộc gọi vẫn diễn ra bình thường.",
     },
     "recording.recorderSecret": {
       label: "Khóa bí mật của dịch vụ ghi",
@@ -925,12 +929,12 @@ export default {
     "recording.exitAddresses": {
       label: "Địa chỉ được phép nhận luồng ghi",
       description:
-        "Địa chỉ IP hoặc mạng IPv4, như 10.0.4.0/24, mà dịch vụ ghi có thể yêu cầu dịch vụ truyền thông gửi luồng đến. Truyền giữa các máy chủ dùng SRTP.",
+        "Địa chỉ IP hoặc dải mạng IPv4 (ví dụ: 10.0.4.0/24) mà dịch vụ ghi có thể yêu cầu dịch vụ đa phương tiện gửi luồng đến. Truyền tải giữa các máy chủ sử dụng SRTP.",
     },
     "recording.transcription": {
       label: "Tự động chép lời bản ghi",
       description:
-        "Sau khi ghi, chọn không tự động chép lời, chỉ chép lời bản ghi đầy đủ hoặc cả bản ghi một phần. Mặc định tắt.",
+        "Chọn không tự động chép lời, chỉ chép lời bản ghi đầy đủ hoặc chép lời cả bản ghi một phần. Mặc định tắt.",
       options: { off: "Tắt", ready: "Chỉ bản ghi đầy đủ", "ready-or-partial": "Bản ghi đầy đủ hoặc một phần" },
     },
   },
@@ -942,34 +946,33 @@ export default {
     "recording.outputFormat": {
       label: "تنسيق تسجيل الاجتماع",
       description:
-        "تنسيق الفيديو المدمج للتسجيلات الجديدة في جميع المؤسسات. بعد المعالجة تُحفظ نسخة واحدة موثّقة لإعادة التشغيل. يستخدم المزج الصوتي فقط تنسيق Ogg.",
+        "اختر تنسيق الفيديو المدمج للتسجيلات الجديدة في جميع المؤسسات. بعد اكتمال المعالجة، تُحفظ نسخة واحدة موثّقة فقط لإعادة تشغيل الاجتماع. يستخدم الدمج الصوتي فقط تنسيق Ogg.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
       label: "تسجيل الاجتماعات تلقائيًا",
       description:
-        "عند السماح بالتسجيل، تُسجَّل الميكروفونات والكاميرات والشاشات المشتركة تلقائيًا بمجرد اتصال مضيف أو مضيف مشارك بالوسائط. بعد الإيقاف لا يستأنف التسجيل إلا إذا شغّله مضيف يدويًا.",
+        "عند السماح بالتسجيل، تُسجَّل الميكروفونات والكاميرات والشاشات المشتركة تلقائيًا بمجرد اتصال المضيف أو المضيف المشارك بالوسائط. بعد الإيقاف، لا يُستأنف التسجيل إلا إذا شغّله المضيف يدويًا.",
     },
     "recording.quality": {
-      label: "جودة تسجيل الشاشات المشتركة",
+      label: "جودة تسجيل الشاشة المشتركة",
       description:
-        "جودة التسجيل التلقائية للفيديو والشاشات المشتركة. اختر 720p القياسية أو 1080p العالية أو الشاشة المشتركة عالية التفاصيل لوضوح الشرائح والنصوص.",
+        "دقة التسجيل الافتراضية للفيديو ومشاركة الشاشة: 720p القياسية، أو 1080p العالية، أو شاشة مشتركة عالية التفاصيل (مناسبة للشرائح والنصوص).",
       options: { standard: "قياسية (720p)", high: "عالية (1080p)", screen_hd: "شاشة مشتركة عالية التفاصيل (1080p)" },
     },
     "recording.recorderRegion": {
       label: "منطقة خدمة التسجيل",
       description:
-        "منطقة تشغيل خدمة التسجيل باسمها في «وحدة تحكم المشرف › الحساب › مناطق البيانات». إذا تُرك الحقل فارغًا، فلن تتمكن المؤسسات التي تقيّد موقع معالجة البيانات أو تخزينها من التسجيل.",
+        "منطقة تشغيل خدمة التسجيل باسمها في «الإدارة › الحساب › مناطق البيانات». إذا تُرك الحقل فارغًا، فلن تتمكن المؤسسات التي تقيّد موقع معالجة البيانات أو تخزينها من التسجيل.",
     },
     "recording.retentionDays": {
       label: "مدة الاحتفاظ بالتسجيلات (بالأيام)",
       description:
-        "أقصى عدد أيام للاحتفاظ بالتسجيل. يمكن للمؤسسة تقصير مدة بيئة النشر. اترك الحقل فارغًا لعدم وضع حد هنا.",
+        "أقصى عدد أيام للاحتفاظ بالتسجيلات. يمكن للمؤسسة تقصير المدة المحددة في بيئة النشر. اترك الحقل فارغًا لعدم تحديد مدة هنا.",
     },
     "recording.recorderUrl": {
       label: "عنوان خدمة التسجيل",
-      description:
-        "عنوان HTTP أو HTTPS الداخلي لخدمة التسجيل. إذا تُرك فارغًا يظهر تنبيه بعدم إعداد التسجيل وتستمر المكالمات.",
+      description: "عنوان HTTP أو HTTPS الداخلي لخدمة التسجيل. إذا تُرك فارغًا، يتعذّر التسجيل ولا تتأثر المكالمات.",
     },
     "recording.recorderSecret": {
       label: "المفتاح السري لخدمة التسجيل",
@@ -982,12 +985,12 @@ export default {
     "recording.exitAddresses": {
       label: "العناوين المسموح لها بتلقّي تدفقات التسجيل",
       description:
-        "عناوين IP أو شبكات IPv4 مثل 10.0.4.0/24 التي يمكن للمسجّل أن يطلب من خدمة الوسائط إرسال التدفقات إليها. يُستخدم SRTP للنقل بين المضيفين.",
+        "عناوين IP أو نطاقات IPv4 مثل 10.0.4.0/24 التي يمكن لخدمة التسجيل أن تطلب من خدمة الوسائط إرسال تدفقات الوسائط إليها. يُستخدم SRTP للنقل بين المضيفين.",
     },
     "recording.transcription": {
       label: "تفريغ التسجيلات تلقائيًا",
       description:
-        "بعد انتهاء التسجيل، اختر عدم التفريغ التلقائي أو تفريغ التسجيلات الكاملة فقط أو تضمين الجزئية أيضًا. متوقف تلقائيًا.",
+        "اختر عدم التفريغ التلقائي، أو تفريغ التسجيلات الكاملة فقط، أو تفريغ التسجيلات الجزئية أيضًا. التفريغ التلقائي متوقف افتراضيًا.",
       options: { off: "متوقف", ready: "التسجيلات الكاملة فقط", "ready-or-partial": "التسجيلات الكاملة أو الجزئية" },
     },
   },
@@ -1000,34 +1003,38 @@ export default {
     "recording.outputFormat": {
       label: "قالب ضبط جلسه",
       description:
-        "قالب ویدیوی ترکیبی ضبط‌های جدید همهٔ سازمان‌ها. پس از پردازش فقط یک نسخهٔ تأییدشده برای پخش دوباره نگه داشته می‌شود. ترکیب صرفاً صوتی با Ogg انجام می‌شود.",
+        "قالب ویدیوی ترکیبی برای ضبط‌های جدید همهٔ سازمان‌ها. پس از پردازش، فقط یک نسخهٔ تأییدشده برای پخش دوباره نگه داشته می‌شود. ترکیب صرفاً صوتی با قالب Ogg انجام می‌شود.",
       options: { mp4: "MP4 (H.264 + Opus)", webm: "WebM (VP8 + Opus)" },
     },
     "recording.autoStart": {
       label: "ضبط خودکار جلسه‌ها",
       description:
-        "اگر ضبط مجاز باشد، با اتصال میزبان یا هم‌میزبان به رسانه، ضبط میکروفون‌ها، دوربین‌ها و صفحه‌های مشترک خودکار آغاز می‌شود. پس از توقف فقط میزبان می‌تواند آن را دستی از نو آغاز کند.",
+        "اگر ضبط مجاز باشد، با اتصال میزبان یا هم‌میزبان به رسانه، ضبط میکروفون‌ها، دوربین‌ها و صفحه‌های به‌اشتراک‌گذاشته‌شده به‌طور خودکار آغاز می‌شود. پس از توقف، فقط میزبان می‌تواند آن را به‌صورت دستی دوباره شروع کند.",
     },
     "recording.quality": {
-      label: "کیفیت ضبط صفحهٔ مشترک",
+      label: "کیفیت ضبط اشتراک‌گذاری صفحه",
       description:
-        "کیفیت پیش‌فرض ضبط ویدیو و صفحهٔ مشترک. استاندارد 720p، بالا 1080p یا صفحهٔ مشترک با جزئیات زیاد برای وضوح اسلایدها و متن.",
-      options: { standard: "استاندارد (720p)", high: "بالا (1080p)", screen_hd: "صفحهٔ مشترک با جزئیات زیاد (1080p)" },
+        "کیفیت پیش‌فرض ضبط ویدیو و اشتراک‌گذاری صفحه: استاندارد (720p)، بالا (1080p) یا اشتراک‌گذاری صفحه با جزئیات زیاد (مناسب برای اسلایدها و متن).",
+      options: {
+        standard: "استاندارد (720p)",
+        high: "بالا (1080p)",
+        screen_hd: "اشتراک‌گذاری صفحه با جزئیات زیاد (1080p)",
+      },
     },
     "recording.recorderRegion": {
       label: "منطقهٔ سرویس ضبط",
       description:
-        "منطقهٔ سرویس ضبط با نام درج‌شده در «کنسول مدیریت › حساب › مناطق داده». اگر خالی بماند، سازمان‌هایی که محل پردازش یا ذخیرهٔ داده را محدود می‌کنند نمی‌توانند ضبط کنند.",
+        "منطقه‌ای که سرویس ضبط در آن اجرا می‌شود، با نام درج‌شده در «مدیریت › حساب › مناطق داده». اگر خالی بماند، سازمان‌هایی که محل پردازش یا ذخیرهٔ داده را محدود می‌کنند، نمی‌توانند ضبط کنند.",
     },
     "recording.retentionDays": {
       label: "مدت نگهداری ضبط‌ها (روز)",
       description:
-        "حداکثر روزهای نگهداری ضبط. سازمان می‌تواند مدت تعیین‌شده در محیط استقرار را کوتاه‌تر کند. اگر خالی باشد اینجا محدودیت تعیین نمی‌شود.",
+        "حداکثر تعداد روزهای نگهداری محتوای ضبط‌شده. سازمان می‌تواند مدت تعیین‌شده در محیط استقرار را کوتاه‌تر کند. اگر خالی باشد، اینجا محدودیتی تعیین نمی‌شود.",
     },
     "recording.recorderUrl": {
       label: "نشانی سرویس ضبط",
       description:
-        "نشانی داخلی HTTP یا HTTPS سرویس ضبط. اگر خالی باشد پیام پیکربندی نشدن ضبط نمایش داده می‌شود و تماس‌ها ادامه می‌یابند.",
+        "نشانی داخلی HTTP یا HTTPS سرویس ضبط. اگر خالی بماند امکان ضبط وجود ندارد، اما تماس‌ها بدون اختلال ادامه می‌یابند.",
     },
     "recording.recorderSecret": {
       label: "کلید محرمانهٔ سرویس ضبط",
@@ -1038,14 +1045,14 @@ export default {
       description: "حداکثر زمان انتظار فضای کاری به ثانیه برای پاسخ سرویس ضبط به هر درخواست.",
     },
     "recording.exitAddresses": {
-      label: "نشانی‌های مجاز برای دریافت جریان ضبط",
+      label: "نشانی‌های مجاز برای دریافت جریان رسانهٔ ضبط",
       description:
         "نشانی‌های IP یا شبکه‌های IPv4 مانند 10.0.4.0/24 که سرویس ضبط می‌تواند از سرویس رسانه بخواهد جریان‌ها را به آن‌ها بفرستد. انتقال بین میزبان‌ها با SRTP است.",
     },
     "recording.transcription": {
       label: "رونویسی خودکار ضبط‌ها",
       description:
-        "پس از پایان ضبط، رونویسی خودکار را خاموش کنید یا فقط ضبط‌های کامل یا ضبط‌های کامل و ناقص را برگزینید. پیش‌فرض خاموش است.",
+        "انتخاب کنید که رونویسی خودکار انجام نشود، فقط برای ضبط‌های کامل انجام شود، یا برای ضبط‌های ناقص هم انجام شود. پیش‌فرض خاموش است.",
       options: { off: "خاموش", ready: "فقط ضبط‌های کامل", "ready-or-partial": "ضبط‌های کامل یا ناقص" },
     },
   },

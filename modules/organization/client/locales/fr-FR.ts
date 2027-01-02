@@ -3,7 +3,7 @@ export default {
   "organization.admin.privilege.chat.push.manage.description":
     "Choisissez les destinataires de chaque compte de service. Les propriétaires des groupes gèrent les publications.",
   "organization.trial.domain": "Tester un domaine externe",
-  "organization.trial.summary": "Partenaires approuvés {count} · Domaines vérifiés {own}",
+  "organization.trial.summary": "Partenaires approuvés : {count} · Domaines vérifiés : {own}",
   "organization.trial.hint":
     "Test limité à cette règle. Les autres règles restent applicables. Aucun envoi, aucun décompte et aucun changement des accès existants.",
   "organization.trial.open": "Domaine libre",
@@ -11,48 +11,54 @@ export default {
   "organization.trial.verified": "Autorisé · domaine vérifié",
   "organization.trial.partner": "Autorisé · partenaire approuvé",
   "organization.trial.before": "Actuel",
-  "organization.trial.after": "Prévu",
+  "organization.trial.after": "Proposé",
   "organization.trial.share": "Partage de fichiers",
   "organization.trial.invite": "Invitations de visiteurs",
   "organization.trial.message": "Messages externes",
   "organization.trial.enable": "Limiter la collaboration externe",
   "organization.trial.disable": "Lever la restriction de domaine",
-  "organization.trial.invalid": "Entrez le domaine exact, sans joker ni adresse électronique.",
+  "organization.trial.invalid": "Saisissez un domaine exact, sans caractère générique ni adresse e-mail.",
   "organization.share.entry": "Partager la démo",
   "organization.share.title": "Partager les comptes de démonstration",
-  "organization.share.people": "{count} membres",
+  "organization.share.people": "{count} membres de démonstration",
   "organization.share.scope":
     "Partagez en privé avec une personne de confiance. Elle accède pendant 24 h aux discussions et fichiers partagés de {organization} comme membre. Si la téléphonie est activée, les appels sont limités aux postes internes de l’organisation.",
-  "organization.share.searchExtension": "Nom, poste, service ou numéro de poste",
-  "organization.share.search": "Nom, poste ou service",
+  "organization.share.searchExtension": "Nom, fonction, service ou numéro de poste",
+  "organization.share.search": "Nom, fonction ou service",
   "organization.share.noMatch": "Aucun compte correspondant.",
   "organization.share.copy": "Copier les identifiants",
-  "organization.share.copyHint": "Copier le lien, le nom et le mot de passe temporaire de {name}.",
-  "organization.share.again": "Recopier",
+  "organization.share.copyHint": "Copier le lien de connexion, l’identifiant et le mot de passe temporaire de {name}.",
+  "organization.share.again": "Copier à nouveau",
   "organization.share.copyAs": "Copier les identifiants de {name}",
-  "organization.share.copiedFor": "Identifiants de {name} copiés. Envoyez-les en privé.",
+  "organization.share.copiedFor":
+    "Identifiants de {name} copiés. Envoyez-les en privé afin que le destinataire ouvre le lien et saisisse le mot de passe temporaire.",
   "organization.share.manualFor": "Sélectionner et copier les identifiants de {name}",
   "organization.share.calls": "Votre numéro de poste est le {number}. Après connexion, ouvrez les appels via {link}.",
   "organization.share.details":
-    "{organization} · {name}\nConnexion {link}\nIdentifiant {username}\nMot de passe temporaire {password}\nExpiration le {date}",
+    "{organization} · {name}\nConnexion : {link}\nIdentifiant : {username}\nMot de passe temporaire : {password}\nExpiration le {date}.",
   "organization.share.showDetails": "Afficher les identifiants",
   "organization.share.hideDetails": "Masquer les identifiants",
   "organization.share.replace":
     "Le mot de passe ne s’affiche qu’une fois. Révoquez l’accès avant de partager à nouveau.",
   "organization.share.revokeFor": "Révoquer l’accès de {name}",
-  "organization.share.confirmMember": "Déconnecter {name} et révoquer le mot de passe ? Le travail est conservé.",
+  "organization.share.confirmMember":
+    "Déconnecter {name} et révoquer ce mot de passe ? Son travail est conservé dans l’organisation.",
   "organization.share.revokedFor": "Accès de {name} révoqué.",
   "organization.share.revokeMember": "Révoquer l’accès",
   "organization.share.expires": "Expiration le {date}",
   "organization.share.close": "Fermer",
-  "organization.share.failure": "Échec de la mise à jour. Rouvrez la fenêtre.",
-  "organization.share.conflict": "Révoquez d’abord le mot de passe actuel.",
-  "organization.share.denied": "La politique de connexion interdit ce mot de passe temporaire.",
+  "organization.share.failure":
+    "Impossible de mettre à jour les identifiants. Rouvrez la boîte de dialogue et réessayez.",
+  "organization.share.conflict":
+    "Ce compte possède déjà un mot de passe. Rouvrez la boîte de dialogue et révoquez l’accès pour en générer un nouveau.",
+  "organization.share.denied":
+    "Ce membre ou la politique de connexion de l’organisation n’autorise pas les mots de passe temporaires.",
   "organization.share.local": "Adresse locale. Ouvrez une adresse accessible aux autres pour partager.",
   "organization.share.hide": "Ne plus afficher",
   "organization.share.recover":
-    "Le partage reste disponible dans les kits de démarrage de la console d’administration.",
-  "organization.share.minimize": "Un raccourci restera en haut à droite du tableau de bord.",
+    "Vous pouvez toujours partager des comptes dans Administration › Compte › Kits de démarrage.",
+  "organization.share.minimize":
+    "Fermez cette fenêtre pour conserver un raccourci en haut à droite du tableau de bord.",
   "organization.seats.unlimited": "{active, number} membres actifs · Sans limite",
   "organization.seats.enable": "Limiter le nombre de membres",
   "organization.admin.privilegeModule.rtc": "Appels en temps réel",
@@ -67,7 +73,7 @@ export default {
     "Les membres de ce groupe recevront les autorisations choisies à l’étape suivante. Vérifiez la liste des membres avant d’enregistrer.",
   "organization.adminscopes.scopeHelp":
     "À l’étape suivante, choisissez ce que cette personne pourra gérer. Son rôle est limité aux services sélectionnés et ne donne aucun accès à l’échelle de l’organisation.",
-  "organization.adminscopes.selected": "Autorisations du service (sélection : {count})",
+  "organization.adminscopes.selected": "Autorisations du service (sélection : {count})",
   "organization.adminscopes.subtree": "Sous-services inclus",
   "organization.adminscopes.single": "Ce service uniquement",
   "organization.adminscopes.next": "Suivant",
@@ -92,9 +98,9 @@ export default {
   "organization.departments.directColumn": "Membres directs",
   "organization.departments.manageAdmins": "Consulter les rôles d’administration",
   "organization.departments.noAdmins": "Aucun administrateur de service n’a été désigné.",
-  "organization.departments.addManagers": "Gestionnaires de l’espace Chat (facultatif, sélection : {count})",
+  "organization.departments.addManagers": "Gestionnaires de l’espace Chat (facultatif, sélection : {count})",
   "organization.departments.rolesHelp":
-    "Sélectionnez « Synchroniser les membres » pour transférer la propriété ou ajouter des gestionnaires. Retirez les gestionnaires actuels dans Chat.",
+    "Sélectionnez « Synchroniser les membres » pour transférer la propriété ou ajouter des gestionnaires. Retirez les gestionnaires actuels dans Chat.",
   "organization.departments.spaceRolesLead":
     "Sélectionnez un seul propriétaire. Si les membres doivent d’abord accepter une invitation, attribuez les rôles une fois qu’ils ont rejoint l’espace.",
   "organization.departments.chooseOwner": "Choisir un propriétaire",
@@ -102,8 +108,8 @@ export default {
   "organization.adminroles.review": "Afficher uniquement les privilèges sélectionnés",
   "organization.adminroles.noPrivileges": "Aucun privilège ne correspond à cette recherche.",
   "organization.adminroles.selection": "{count} / {total}",
-  "organization.adminroles.selectMatches": "Sélectionner les privilèges correspondant à la recherche dans « {name} »",
-  "organization.adminroles.selectAll": "Sélectionner tous les privilèges dans « {name} »",
+  "organization.adminroles.selectMatches": "Sélectionner les privilèges correspondant à la recherche dans « {name} »",
+  "organization.adminroles.selectAll": "Sélectionner tous les privilèges dans « {name} »",
   "organization.departments.spaceRoles": "Désigner le propriétaire et les gestionnaires de l’espace",
   "organization.accessReview.action.comment": "Commenter",
   "organization.accessReview.action.copy": "Copier le contenu",
@@ -118,7 +124,7 @@ export default {
   "organization.accessReview.action.move": "Déplacer",
   "organization.accessReview.action.print": "Imprimer",
   "organization.accessReview.action.protect": "Protéger le contenu",
-  "organization.accessReview.action.read": "Lire",
+  "organization.accessReview.action.read": "Consulter",
   "organization.accessReview.action.read_history": "Voir l’historique des versions",
   "organization.accessReview.action.restore": "Restaurer",
   "organization.accessReview.action.restore_version": "Restaurer une version",
@@ -151,7 +157,7 @@ export default {
   "organization.accessReview.grantsHeading": "Ressources accordées à ce bénéficiaire",
   "organization.accessReview.individual": "Attribution individuelle",
   "organization.accessReview.inherited": "Hérité de",
-  "organization.accessReview.inspect": "Vérifier les accès",
+  "organization.accessReview.inspect": "Examiner les accès",
   "organization.accessReview.kind.adminRole": "Rôle d’administrateur",
   "organization.accessReview.kind.department": "Service",
   "organization.accessReview.kind.group": "Groupe (standard, de service ou dynamique)",
@@ -250,7 +256,7 @@ export default {
   "organization.account.nameLead": "Visible par toute l’organisation dans le menu du compte et les invitations.",
   "organization.account.noHeads": "Aucun responsable métier désigné",
   "organization.account.removeHead": "Retirer à {name} le rôle de responsable métier",
-  "organization.account.title": "Paramètres du compte",
+  "organization.account.title": "Paramètres de compte",
   "organization.actions": "Actions",
   "organization.activation.batchLead":
     "Générez des codes d’activation à usage unique de 8 caractères et des liens directs pour {count, plural, one {# membre qui n’a pas activé son compte} other {# membres qui n’ont pas activé leur compte}}.",
@@ -258,9 +264,9 @@ export default {
   "organization.activation.copyMessageBody":
     "Votre compte « {organization} » ({email}) est prêt sur Open Workspace.\n\nActivez-le via ce lien à usage unique valable jusqu’au {expires} :\n{link}\n\nVous pouvez aussi choisir « Activer un nouveau compte » sur la page de connexion et saisir votre adresse e-mail avec le code suivant : {code}",
   "organization.activation.emailFailed":
-    "Échec de l’envoi de {count, plural, one {# e-mail d’activation} other {# e-mails d’activation}}. Transmettez directement à chaque membre ses données d’activation ci-dessous.",
+    "Échec de l’envoi de {count, plural, one {# e-mail d’activation} other {# e-mails d’activation}}. Transmettez directement à chaque membre ses informations d’activation ci-dessous.",
   "organization.activation.emailPartial":
-    "E-mails d’activation envoyés : {sent, number}. Échecs de livraison : {failed, number}. Communiquez directement aux membres concernés leur code ou leur lien à partir de la liste ci-dessous.",
+    "{sent, plural, one {# e-mail d’activation envoyé.} other {# e-mails d’activation envoyés.}} Échec d’envoi pour {failed, plural, one {# membre} other {# membres}}. Communiquez directement aux membres concernés leur code ou leur lien à partir de la liste ci-dessous.",
   "organization.activation.emailSentCount":
     "{count, plural, one {E-mail d’activation envoyé à # membre.} other {E-mails d’activation envoyés à # membres.}}",
   "organization.activation.emailSentOne": "E-mail d’activation envoyé à {email}.",
@@ -359,7 +365,7 @@ export default {
     "Examine, reporte, ignore et rouvre les étapes de configuration de l’espace de travail.",
   "organization.admin.privilege.admin.setup.manage.name": "Liste de contrôle de la configuration initiale",
   "organization.admin.privilege.admin.storage.manage.description":
-    "Vérifie l’utilisation du stockage par l’organisation, les utilisateurs et les Drives partagés et configure les limites.",
+    "Vérifie l’utilisation du stockage par l’organisation, les utilisateurs et les Drive partagés et configure les limites.",
   "organization.admin.privilege.admin.storage.manage.name": "Quotas et utilisation du stockage",
   "organization.admin.privilege.admin.tasks.manage.description":
     "Liste, annule et relance les tâches en arrière-plan et examine les files de tâches.",
@@ -429,8 +435,8 @@ export default {
     "Délègue l’accès aux nœuds de données publiés aux membres des services attribués dans la limite de ses droits.",
   "organization.admin.privilege.departments.nodeGrants.name": "Droits sur les nœuds de données des services",
   "organization.admin.privilege.drive.drives.manage.description":
-    "Liste et gère les Drives partagés, leurs membres, leurs rôles et leurs paramètres d’accès.",
-  "organization.admin.privilege.drive.drives.manage.name": "Administration des Drives partagés",
+    "Liste et gère les Drive partagés, leurs membres, leurs rôles et leurs paramètres d’accès.",
+  "organization.admin.privilege.drive.drives.manage.name": "Administration des Drive partagés",
   "organization.admin.privilege.drive.labels.manage.description":
     "Crée, modifie et archive les définitions des libellés de classification et de sensibilité de Drive.",
   "organization.admin.privilege.drive.labels.manage.name": "Libellés de classification Drive",
@@ -453,7 +459,7 @@ export default {
     "Émet, répertorie et révoque les codes et liens d’activation à usage unique des comptes des membres pour l’intégration groupée du personnel.",
   "organization.admin.privilege.identity.activations.manage.name": "Codes d’activation des comptes",
   "organization.admin.privilege.identity.apps.manage.description":
-    "Gère les applications enregistrées, les règles des clients OAuth, les autorisations des utilisateurs, les installations de plateformes de chat, les cibles, les calendriers et les paramètres d’identité.",
+    "Gère les applications enregistrées, les règles des clients OAuth, les autorisations des utilisateurs, les installations de plateformes de chat, les cibles, les planifications et les paramètres d’identité.",
   "organization.admin.privilege.identity.apps.manage.name": "Applications, autorisations et plateformes de chat",
   "organization.admin.privilege.identity.scim.manage.description":
     "Crée, liste et révoque les jetons Bearer de provisionnement de l’annuaire SCIM 2.0 et gère la propriété de l’arborescence des services SCIM.",
@@ -465,7 +471,7 @@ export default {
     "Liste et ferme les sessions actives des membres de toute l’organisation ou des membres non administrateurs des services attribués.",
   "organization.admin.privilege.identity.sessions.manage.name": "Contrôle des sessions utilisateur",
   "organization.admin.privilege.identity.sharedagents.manage.description":
-    "Crée et gère les agents partagés et leurs responsables dans les unités attribuées, sans accès aux identifiants.",
+    "Crée et gère les agents partagés et leurs responsables dans les services attribués, sans accès aux identifiants.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Agents partagés",
   "organization.admin.privilege.identity.sso.manage.description":
     "Crée, modifie et supprime les fournisseurs d’identité SSO et les applications de service IdP de l’organisation et renouvelle leurs identifiants.",
@@ -486,7 +492,7 @@ export default {
     "Crée des boîtes aux lettres, gère les alias, les boîtes partagées, les associations de comptes et la conservation, et déconnecte les comptes liés.",
   "organization.admin.privilege.mail.mailboxes.manage.name": "Boîtes aux lettres, alias et boîtes partagées",
   "organization.admin.privilege.mail.policy.manage.description":
-    "Gère les passerelles et règles de messagerie de l’organisation, les contrôles de délivrabilité, les règles d’accès, de sécurité et d’échanges externes, la recherche des livraisons et les paramètres du courrier entrant.",
+    "Gère les passerelles et règles de messagerie de l’organisation, les contrôles de délivrabilité, les règles d’accès, de sécurité et d’échanges externes, la recherche des remises et les paramètres du courrier entrant.",
   "organization.admin.privilege.mail.policy.manage.name": "Règles, routage et délivrabilité des e-mails",
   "organization.admin.privilege.models.assets.manage.description":
     "Enregistre les modèles spécialisés entraînés et les adaptateurs de l’organisation, vérifie leurs licences et assure leur promotion, leur exportation et leur retrait.",
@@ -553,7 +559,7 @@ export default {
     "Dans l’organisation ou les services attribués, met à jour les profils des membres, gère les rôles, suspensions, retraits, départs, réembauches et effacements de données, importe des membres par CSV et gère les invitations.",
   "organization.admin.privilege.people.manage.name": "Gestion des personnes et des membres",
   "organization.admin.privilege.projects.policies.draft.description":
-    "Prépare ses propres brouillons pour les services sélectionnés, sans pouvoir les publier ni lire les brouillons privés d’autrui.",
+    "Prépare ses propres brouillons de règles pour les services sélectionnés, sans pouvoir les publier ni lire les brouillons privés d’autrui.",
   "organization.admin.privilege.projects.policies.draft.name": "Brouillons de règles de service",
   "organization.admin.privilege.region.operations.read.description":
     "Consulte l’état des opérations régionales de stockage et de transfert au niveau du déploiement.",
@@ -607,7 +613,7 @@ export default {
     "Consulte et exporte les journaux d’audit, les tendances, les rapports d’adoption des applications et d’activité et les événements de l’espace de travail, sans pouvoir modifier la configuration.",
   "organization.admin.role.audit_reader.name": "Lecteur des journaux d’audit",
   "organization.admin.role.department_admin.description":
-    "Administration déléguée du service couvrant les neuf privilèges de BP51 applicables par service et les droits de décision du service.",
+    "Gère les neuf privilèges délégables applicables par service ainsi que les droits de décision du service attribué.",
   "organization.admin.role.department_admin.name": "Administrateur du service",
   "organization.admin.role.groups.description":
     "Crée, modifie, supprime et gère les groupes de l’organisation, leurs membres et les audiences de partage prédéfinies.",
@@ -634,23 +640,23 @@ export default {
   "organization.adminroles.assignments.none": "Aucun rôle d’administration attribué avec un périmètre défini.",
   "organization.adminroles.assignments.revokeLead":
     "Seule cette attribution sera retirée. Les autres droits resteront actifs. La modification sera inscrite au journal d’audit.",
-  "organization.adminroles.assignments.revokeTitle": "Révoquer le rôle attribué à {name} ?",
+  "organization.adminroles.assignments.revokeTitle": "Révoquer le rôle attribué à {name} ?",
   "organization.adminroles.assignments.title": "Attributions de rôles d’administration",
   "organization.adminroles.create": "Créer un rôle personnalisé",
   "organization.adminroles.customBadge": "Personnalisé",
   "organization.adminroles.delete": "Supprimer",
   "organization.adminroles.deleteLead":
     "La suppression de ce rôle personnalisé retire immédiatement toutes ses attributions.",
-  "organization.adminroles.deleteTitle": "Supprimer le rôle personnalisé « {name} » ?",
+  "organization.adminroles.deleteTitle": "Supprimer le rôle personnalisé « {name} » ?",
   "organization.adminroles.deptScopable": "Limitation possible par service",
   "organization.adminroles.edit": "Modifier",
-  "organization.adminroles.editTitle": "Modifier le rôle personnalisé « {name} »",
+  "organization.adminroles.editTitle": "Modifier le rôle personnalisé « {name} »",
   "organization.adminroles.entireOrg": "Toute l’organisation",
   "organization.adminroles.filterPrivileges": "Filtrer les privilèges",
   "organization.adminroles.filterPrivilegesPlaceholder": "Rechercher par module, nom ou identifiant",
   "organization.adminroles.lead":
     "Rôles prédéfinis en lecture seule et rôles personnalisés composés de privilèges déclarés par les modules.",
-  "organization.adminroles.morePrivileges": "+{count, number} autres",
+  "organization.adminroles.morePrivileges": "+{count, plural, one {# autre} other {# autres}}",
   "organization.adminroles.orgOnlyHint":
     "Ce rôle contient des privilèges à l’échelle de l’organisation. Il ne peut être attribué que pour l’ensemble de l’organisation.",
   "organization.adminroles.prebuiltBadge": "Prédéfini",
@@ -658,9 +664,9 @@ export default {
   "organization.adminroles.scope": "Portée",
   "organization.adminroles.scopeOrgOnly": "Toute l’organisation",
   "organization.adminroles.scopeOrgOrDept": "Organisation ou service",
-  "organization.adminroles.selectedPrivileges": "Privilèges (sélection : {count, number})",
+  "organization.adminroles.selectedPrivileges": "Privilèges (sélection : {count, number})",
   "organization.adminroles.specificDepartment": "Service spécifique",
-  "organization.adminroles.title": "Liste des rôles d’administration",
+  "organization.adminroles.title": "Rôles d’administration",
   "organization.adminscopes.andBelow": "et sous-services",
   "organization.adminscopes.assign": "Désigner un administrateur de service",
   "organization.adminscopes.chooseDepartment": "Choisir un service",
@@ -689,7 +695,7 @@ export default {
   "organization.adminscopes.revoke": "Révoquer",
   "organization.adminscopes.revokeLead":
     "L’attribution sélectionnée sera supprimée immédiatement. Les autres autorisations directes ou héritées resteront en vigueur.",
-  "organization.adminscopes.revokeTitle": "Révoquer le périmètre délégué à {name} ?",
+  "organization.adminscopes.revokeTitle": "Révoquer le périmètre délégué à {name} ?",
   "organization.adminscopes.title": "Administrateurs de service délégués",
   "organization.app.groups.description":
     "Parcourez les groupes, les discussions et les boîtes de réception collaboratives de l’organisation et gérez les groupes dont vous êtes propriétaire.",
@@ -700,7 +706,7 @@ export default {
   "organization.audiences.delete": "Supprimer",
   "organization.audiences.deleteLead":
     "Les ressources partagées avec cette audience ne seront plus accessibles par son intermédiaire.",
-  "organization.audiences.deleteTitle": "Supprimer l’audience cible « {name} » ?",
+  "organization.audiences.deleteTitle": "Supprimer l’audience cible « {name} » ?",
   "organization.audiences.edit": "Modifier l’audience cible",
   "organization.audiences.entireOrg": "Toute l’organisation",
   "organization.audiences.lead":
@@ -726,7 +732,7 @@ export default {
   "organization.csv.activation.copyCode": "Copier le code",
   "organization.csv.activation.copyError": "Impossible de copier dans le presse-papiers.",
   "organization.csv.activation.copyLink": "Copier le lien",
-  "organization.csv.activation.downloadCsv": "Télécharger le CSV de distribution des données à usage unique",
+  "organization.csv.activation.downloadCsv": "Télécharger le CSV de distribution à usage unique",
   "organization.csv.activation.generateButton": "Générer des liens et codes d’activation à usage unique",
   "organization.csv.activation.generating": "Génération…",
   "organization.csv.activation.lead":
@@ -744,27 +750,27 @@ export default {
     "Seuls les administrateurs de l’organisation peuvent effectuer une importation groupée par CSV.",
   "organization.csv.appliedHeading": "Importation appliquée",
   "organization.csv.appliedSummary":
-    "Lignes traitées : {total, number}. Créations : {created, number}, mises à jour : {updated, number}, suspensions : {suspended, number}, réactivations : {reactivated, number}, erreurs : {errors, number}.",
+    "Lignes traitées : {total, number}. Créations : {created, number}, mises à jour : {updated, number}, suspensions : {suspended, number}, réactivations : {reactivated, number}, erreurs : {errors, number}.",
   "organization.csv.applyButton": "Appliquer {count, plural, one {# modification} other {# modifications}}",
   "organization.csv.backToUsers": "Retour aux utilisateurs",
   "organization.csv.colAction": "Action",
   "organization.csv.colDetails": "Modifications / erreur",
   "organization.csv.colRow": "Ligne",
   "organization.csv.columnsHint":
-    "Colonnes acceptées : email (obligatoire), name, role, status, title, department (ex. : /Engineering/Platform), groups (séparés par des points-virgules), employee_id, cost_center, manager_email.",
+    "Colonnes acceptées : email (obligatoire), name, role, status, title, department (ex. : /Engineering/Platform), groups (séparés par des points-virgules), employee_id, cost_center, manager_email.",
   "organization.csv.createDepartments": "Créer automatiquement les services manquants",
   "organization.csv.createGroups": "Créer automatiquement les groupes manquants",
   "organization.csv.downloadTemplate": "Télécharger le modèle CSV",
   "organization.csv.lead":
     "Importez ou collez un fichier CSV pour ajouter ou modifier les membres, postes, services, groupes, rôles et statuts de l’organisation. Simulez l’importation pour vérifier les changements avant de les appliquer.",
   "organization.csv.loadSample": "Charger un exemple CSV",
-  "organization.csv.newDepartments": "Nouveaux services : {list}.",
-  "organization.csv.newGroups": "Nouveaux groupes : {list}.",
+  "organization.csv.newDepartments": "Nouveaux services : {list}.",
+  "organization.csv.newGroups": "Nouveaux groupes : {list}.",
   "organization.csv.pasteLabel": "Contenu CSV",
   "organization.csv.previewButton": "Simuler l’importation",
   "organization.csv.previewHeading": "Aperçu de la simulation",
   "organization.csv.previewSummary":
-    "Aperçu des lignes ({total, number}) : créations prévues {created, number}, mises à jour {updated, number}, suspensions {suspended, number}, réactivations {reactivated, number}, erreurs {errors, number}. Aucune modification enregistrée.",
+    "Aperçu des lignes ({total, number}). Créations prévues : {created, number}, mises à jour : {updated, number}, suspensions : {suspended, number}, réactivations : {reactivated, number}, erreurs : {errors, number}. Aucune modification enregistrée.",
   "organization.csv.readError": "Impossible de lire le fichier CSV sélectionné.",
   "organization.csv.statCreated": "Créations : {count, number}",
   "organization.csv.statErrors": "Erreurs : {count, number}",
@@ -806,7 +812,7 @@ export default {
   "organization.demo.invoice": "Facturer octobre",
   "organization.demo.joint": "Examen juridique et financier conjoint",
   "organization.demo.lead":
-    "{people, number} collègues fictifs, {cases, number} décisions à prendre. Essayez un cas sans créer de comptes, modifier de données ni connecter de modèle.",
+    "{people, number} collègues fictifs, {cases, number} décisions à prendre. Essayez un cas sans créer de compte, modifier de données ni connecter de modèle.",
   "organization.demo.manage": "Gérer les kits de démarrage",
   "organization.demo.manager": "Approbation du responsable",
   "organization.demo.match": "Conforme à l’analyse du cas",
@@ -849,15 +855,15 @@ export default {
   "organization.demo.start": "Essayer un cas",
   "organization.demo.suggest": "Action recommandée · {action}",
   "organization.demo.teamCleanup":
-    "Les membres fictifs et leurs notifications de chat seront aussi supprimés. Vos messages directs seront masqués et vous quitterez les discussions. Les projets seront archivés. Les réunions et les processus seront supprimés, modifications comprises. L’historique du chat peut être conservé. La boîte de réception d’exemple sera supprimée si elle est intacte et conservée si elle contient de nouvelles réponses.",
+    "Les membres fictifs et leurs notifications de chat seront aussi supprimés. Vos messages directs seront masqués et vous quitterez les discussions. Les projets seront archivés. Les réunions et les flux de travail seront supprimés, modifications comprises. L’historique du chat peut être conservé. La boîte de réception d’exemple sera supprimée si elle est intacte et conservée si elle contient de nouvelles réponses.",
   "organization.demo.teamDirect": "Écrire à {name}",
-  "organization.demo.teamFlow": "Brouillon de workflow",
+  "organization.demo.teamFlow": "Brouillon de flux de travail",
   "organization.demo.teamGroup": "Discussion de groupe",
   "organization.demo.teamHeading": "Rejoindre l’équipe Northstar",
   "organization.demo.teamIntro":
     "Participez à la discussion de Northstar sur le renouvellement ou choisissez un autre secteur. Essayez un cas pour explorer les décisions sans rien enregistrer.",
   "organization.demo.teamLead":
-    "Les {count} employés rejoignent l’organisation comme membres. Selon les applications activées, des réunions privées, des projets, des discussions d’équipe et un brouillon de processus sont également ajoutés.",
+    "Ces {count} employés rejoignent l’organisation comme membres. Selon les applications activées, des réunions privées, des projets, des discussions d’équipe et un brouillon de flux de travail sont également ajoutés.",
   "organization.demo.teamMeetings": "Réunions",
   "organization.demo.teamMembers": "Personnes",
   "organization.demo.teamProject": "Projet",
@@ -871,7 +877,7 @@ export default {
     "Le train et le bus sont deux frais de transport distincts. Conservez les deux lignes et leur total de 60,50 $. Demandez la date manquante.",
   "organization.demo.try": "Essayez les deux scénarios ici. Vos fichiers restent inchangés.",
   "organization.departments.addSub": "Ajouter un sous-service",
-  "organization.departments.addSubTitle": "Ajouter un sous-service à « {name} »",
+  "organization.departments.addSubTitle": "Ajouter un sous-service à « {name} »",
   "organization.departments.adminInheritedFrom": "Hérité de {path}",
   "organization.departments.adminsHeading": "Administrateurs du service",
   "organization.departments.appointHeads":
@@ -880,7 +886,7 @@ export default {
   "organization.departments.archived": "Archivé",
   "organization.departments.archiveLead":
     "L’historique est conservé pour les rapports et journaux d’audit. Déplacez tous les membres et sous-services actifs avant d’archiver un service.",
-  "organization.departments.archiveTitle": "Archiver « {name} » ?",
+  "organization.departments.archiveTitle": "Archiver « {name} » ?",
   "organization.departments.assignMember": "Affecter un membre",
   "organization.departments.autoGroups": "Groupes de services automatiques",
   "organization.departments.autoGroupsLead":
@@ -897,7 +903,7 @@ export default {
   "organization.departments.chatSpaceOff": "Aucun espace Chat activé pour le service.",
   "organization.departments.chatSpaceSync": "Synchroniser les membres",
   "organization.departments.code": "Code du service (facultatif)",
-  "organization.departments.codePlaceholder": "Ex. : ENG-01",
+  "organization.departments.codePlaceholder": "Ex. : ENG-01",
   "organization.departments.collapse": "Réduire {name}",
   "organization.departments.costCenter": "Centre de coûts",
   "organization.departments.create": "Ajouter un service",
@@ -905,7 +911,7 @@ export default {
   "organization.departments.details": "Détails du service",
   "organization.departments.directCount": "{count, plural, one {# membre direct} other {# membres directs}}",
   "organization.departments.disconnectHelp":
-    "Arrêter la synchronisation des membres de « {name} » ? L’espace Chat actuel sera conservé.",
+    "Arrêter la synchronisation des membres de « {name} » ? L’espace Chat actuel sera conservé.",
   "organization.departments.dropTopLevel": "Déposez ici pour déplacer au premier niveau",
   "organization.departments.edit": "Modifier",
   "organization.departments.editMemberDepartments": "Services",
@@ -918,13 +924,13 @@ export default {
   "organization.departments.heads": "Responsables de service",
   "organization.departments.headsLead":
     "Le rôle de responsable de service sert à l’organigramme, aux approbations et aux notifications. Il ne confère aucun droit d’administration.",
-  "organization.departments.headsTitle": "Responsables de « {name} »",
+  "organization.departments.headsTitle": "Responsables de « {name} »",
   "organization.departments.importAction.create": "Créer",
   "organization.departments.importAction.move": "Déplacer",
   "organization.departments.importAction.unchanged": "Inchangé",
   "organization.departments.importAction.update": "Mettre à jour",
   "organization.departments.importApplied":
-    "Importation terminée : services créés {created, number}, modifiés {updated, number}, déplacés {moved, number}. Membres mis à jour : {members, number}.",
+    "Importation terminée : services créés {created, number}, modifiés {updated, number}, déplacés {moved, number}. Membres mis à jour : {members, number}.",
   "organization.departments.importApply": "Appliquer l’importation",
   "organization.departments.importChanges": "Modifications prévues",
   "organization.departments.importCsv": "Importer un fichier CSV",
@@ -937,7 +943,7 @@ export default {
   "organization.departments.importPlaceholder":
     "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Chargée de clientèle,bob@example.com,E-101,CC-20",
   "organization.departments.importSummary":
-    "Simulation : services à créer {created, number}, à modifier {updated, number}, à déplacer {moved, number}, inchangés {unchanged, number}. Membres à modifier : {members, number}. Erreurs : {errors, number}. Avertissements : {warnings, number}.",
+    "Simulation : services à créer {created, number}, à modifier {updated, number}, à déplacer {moved, number}, inchangés {unchanged, number}. Membres à modifier : {members, number}. Erreurs : {errors, number}. Avertissements : {warnings, number}.",
   "organization.departments.importTitle": "Importer des services et des membres (CSV)",
   "organization.departments.importWarnings": "Avertissements",
   "organization.departments.includeDescendants": "Inclure les sous-services",
@@ -956,7 +962,7 @@ export default {
   "organization.departments.move": "Déplacer",
   "organization.departments.moveLead":
     "Choisissez le nouveau service parent. Tous les sous-services sont déplacés avec le service et les chemins hiérarchiques sont mis à jour.",
-  "organization.departments.moveTitle": "Déplacer « {name} »",
+  "organization.departments.moveTitle": "Déplacer « {name} »",
   "organization.departments.noHeads": "Aucun responsable de service désigné.",
   "organization.departments.noManager": "Sans responsable",
   "organization.departments.noMatches": "Aucun service ne correspond à votre recherche.",
@@ -990,9 +996,9 @@ export default {
   "organization.dirAdmin.attributes.add": "Ajouter ou modifier un attribut personnalisé",
   "organization.dirAdmin.attributes.delete": "Supprimer",
   "organization.dirAdmin.attributes.key": "Clé",
-  "organization.dirAdmin.attributes.keyPlaceholder": "Ex. : badge_number",
+  "organization.dirAdmin.attributes.keyPlaceholder": "Ex. : badge_number",
   "organization.dirAdmin.attributes.label": "Libellé affiché",
-  "organization.dirAdmin.attributes.labelPlaceholder": "Ex. : numéro de badge",
+  "organization.dirAdmin.attributes.labelPlaceholder": "Ex. : numéro de badge",
   "organization.dirAdmin.attributes.lead":
     "Définissez des champs propres à l’organisation pour les profils du personnel et les fiches de l’annuaire.",
   "organization.dirAdmin.attributes.none": "Aucun attribut personnalisé de l’annuaire défini.",
@@ -1016,7 +1022,7 @@ export default {
   "organization.dirAdmin.avatarStyle.title": "Avatar par défaut des membres",
   "organization.dirAdmin.departmentScope": "Visibilité des services dans l’annuaire",
   "organization.dirAdmin.departmentScopeLead":
-    "Choisissez les services visibles par les membres ordinaires dans l’annuaire et l’organigramme.",
+    "Choisissez les services que les membres non administrateurs peuvent consulter dans l’annuaire et l’organigramme.",
   "organization.dirAdmin.deptScope.everyone": "Tous les services de l’organisation",
   "organization.dirAdmin.deptScope.own_and_descendants": "Services d’appartenance et leurs sous-services uniquement",
   "organization.dirAdmin.deptScope.selected_departments": "Services sélectionnés uniquement",
@@ -1026,7 +1032,7 @@ export default {
   "organization.dirAdmin.external": "Partage externe de l’annuaire",
   "organization.dirAdmin.external.all_contacts": "Tous les champs de profil visibles",
   "organization.dirAdmin.external.all_contacts.lead":
-    "Afficher tous les champs de profil des collaborateurs visibles dans l’organisation.",
+    "Afficher tous les champs de profil visibles dans l’organisation pour les collaborateurs.",
   "organization.dirAdmin.external.none": "Nom uniquement",
   "organization.dirAdmin.external.none.lead": "Masquer les adresses e-mail et les champs de profil aux invités.",
   "organization.dirAdmin.external.organization_users": "Membres de l’organisation dans les espaces partagés",
@@ -1078,15 +1084,15 @@ export default {
   "organization.domains.copy": "Copier l’enregistrement",
   "organization.domains.domain": "Domaine",
   "organization.domains.lead":
-    "Domaines de votre organisation. Vérifiez un domaine en ajoutant son enregistrement TXT au DNS. Si les paramètres du compte le permettent, les personnes dont l’adresse est vérifiée sur un domaine validé pourront vous rejoindre.",
+    "Domaines de votre organisation. Vérifiez un domaine en ajoutant son enregistrement TXT au DNS. Si les paramètres du compte le permettent, les personnes dont l’adresse est vérifiée sur un domaine vérifié pourront vous rejoindre.",
   "organization.domains.none": "Votre organisation n’a encore aucun domaine.",
   "organization.domains.record": "Enregistrement TXT",
   "organization.domains.remove": "Supprimer",
   "organization.domains.removeLead":
     "Il ne sera plus possible de rejoindre l’organisation via ce domaine. Les membres actuels le resteront.",
-  "organization.domains.removeTitle": "Supprimer {domain} ?",
+  "organization.domains.removeTitle": "Supprimer {domain} ?",
   "organization.domains.title": "Domaines",
-  "organization.domains.unverified": "Non validé",
+  "organization.domains.unverified": "Non vérifié",
   "organization.domains.verifiedOn": "Vérifié le {date}",
   "organization.domains.verify": "Vérifier",
   "organization.dynamic.addCondition": "Ajouter une condition",
@@ -1119,12 +1125,12 @@ export default {
   "organization.dynamic.inPlaceholder": "Valeurs séparées par des virgules",
   "organization.dynamic.lead":
     "La liste des membres est mise à jour automatiquement selon les règles du groupe et les attributs de l’annuaire que les membres ne peuvent pas modifier eux-mêmes. Vous ne pouvez pas ajouter ni retirer de membres manuellement.",
-  "organization.dynamic.matchAll": "Remplir toutes les conditions (AND)",
-  "organization.dynamic.matchAny": "Remplir au moins une condition (OR)",
+  "organization.dynamic.matchAll": "Remplir toutes les conditions (ET)",
+  "organization.dynamic.matchAny": "Remplir au moins une condition (OU)",
   "organization.dynamic.matchLogic": "Combinaison des conditions",
   "organization.dynamic.modeCel": "Expression (CEL)",
   "organization.dynamic.modeVisual": "Éditeur visuel",
-  "organization.dynamic.negateRule": "Inverser la règle entière (NOT)",
+  "organization.dynamic.negateRule": "Inverser la règle entière (NON)",
   "organization.dynamic.noValueNeeded": "Vérifie uniquement la présence",
   "organization.dynamic.op.contains": "contient",
   "organization.dynamic.op.eq": "est égal à",
@@ -1215,7 +1221,7 @@ export default {
   "organization.groups.app.directMembers": "Membres directs",
   "organization.groups.app.emailPlaceholder": "team@example.com",
   "organization.groups.app.empty": "Aucun groupe correspondant.",
-  "organization.groups.app.expandedMembers": "Membres après expansion",
+  "organization.groups.app.expandedMembers": "Membres effectifs",
   "organization.groups.app.filter.all": "Tous les groupes",
   "organization.groups.app.filter.favorite": "Groupes favoris",
   "organization.groups.app.filter.managed": "Groupes que je gère",
@@ -1224,12 +1230,12 @@ export default {
   "organization.groups.app.filter.stars": "Conversations favorites",
   "organization.groups.app.filterLabel": "Filtrer les groupes",
   "organization.groups.app.join": "Rejoindre le groupe",
-  "organization.groups.app.joinedNotice": "Vous avez rejoint « {name} ».",
+  "organization.groups.app.joinedNotice": "Vous avez rejoint « {name} ».",
   "organization.groups.app.joinRequests": "Demandes d’adhésion en attente",
   "organization.groups.app.leave": "Quitter le groupe",
-  "organization.groups.app.leftNotice": "Vous avez quitté « {name} ».",
+  "organization.groups.app.leftNotice": "Vous avez quitté « {name} ».",
   "organization.groups.app.memberCount": "{count, plural, one {# membre} other {# membres}}",
-  "organization.groups.app.membershipSource": "Source des adhésions",
+  "organization.groups.app.membershipSource": "Source de l’adhésion",
   "organization.groups.app.message": "Message",
   "organization.groups.app.newTopic": "Nouvelle conversation",
   "organization.groups.app.noPendingModeration": "Aucun message en attente de modération.",
@@ -1244,7 +1250,7 @@ export default {
   "organization.groups.app.postTopic": "Publier le message",
   "organization.groups.app.reject": "Rejeter",
   "organization.groups.app.reply": "Répondre",
-  "organization.groups.app.requestedNotice": "Demande d’adhésion envoyée à « {name} ».",
+  "organization.groups.app.requestedNotice": "Demande d’adhésion envoyée à « {name} ».",
   "organization.groups.app.requestJoin": "Demander à rejoindre",
   "organization.groups.app.resolutionNote": "Note de résolution",
   "organization.groups.app.searchPlaceholder": "Rechercher des groupes",
@@ -1277,7 +1283,7 @@ export default {
   "organization.groups.clearSelection": "Désélectionner",
   "organization.groups.collaboration": "Groupes de collaboration",
   "organization.groups.collapse": "Réduire",
-  "organization.groups.confirmLeave": "Quitter « {name} » ? Vous risquez de perdre l’accès aux fichiers partagés.",
+  "organization.groups.confirmLeave": "Quitter « {name} » ? Vous risquez de perdre l’accès aux fichiers partagés.",
   "organization.groups.create": "Créer un groupe",
   "organization.groups.default": "Par défaut",
   "organization.groups.delete": "Supprimer le groupe",
@@ -1290,12 +1296,12 @@ export default {
   "organization.groups.departmentManaged":
     "Ce groupe est synchronisé avec l’arborescence des services. Sa liste de membres, en lecture seule, se met à jour à chaque arrivée, mutation ou départ.",
   "organization.groups.departments": "Groupes de services",
-  "organization.groups.disableMail": "Désactiver la liste de diffusion ?",
+  "organization.groups.disableMail": "Désactiver la liste de diffusion ?",
   "organization.groups.disableMailDetail":
     "L’adresse {address} sera retirée du groupe du service. Les membres ne recevront plus les messages du groupe à cette adresse.",
-  "organization.groups.discard": "Ignorer",
+  "organization.groups.discard": "Abandonner",
   "organization.groups.discardMessage": "L’objet et le message seront perdus.",
-  "organization.groups.discardTitle": "Abandonner cette conversation ?",
+  "organization.groups.discardTitle": "Abandonner cette conversation ?",
   "organization.groups.dynamicBadge": "Groupe dynamique",
   "organization.groups.dynamicManaged":
     "Les membres sont déterminés automatiquement par la règle du groupe dynamique et ne peuvent pas être modifiés manuellement :",
@@ -1308,7 +1314,7 @@ export default {
   "organization.groups.emptyView.recent": "Les groupes que vous consultez apparaîtront ici.",
   "organization.groups.emptyView.stars": "Ajoutez une conversation aux favoris pour la retrouver ici.",
   "organization.groups.environment": "Variables d’environnement",
-  "organization.groups.expandedCount": "Membres après expansion ({count, number})",
+  "organization.groups.expandedCount": "Membres effectifs ({count, number})",
   "organization.groups.favorite": "Favori",
   "organization.groups.file": "Fichier de configuration",
   "organization.groups.filterTopics": "Filtrer les conversations",
@@ -1329,7 +1335,7 @@ export default {
   "organization.groups.installation": "Installation",
   "organization.groups.itLockedBadge": "Verrouillage par règle informatique",
   "organization.groups.joinDate": "Date d’adhésion",
-  "organization.groups.joinPolicy.ask": "Demander à participer",
+  "organization.groups.joinPolicy.ask": "Demander à rejoindre le groupe",
   "organization.groups.joinPolicy.invited_only": "Sur invitation uniquement",
   "organization.groups.joinPolicy.open": "Toute personne de l’organisation peut rejoindre le groupe",
   "organization.groups.joinSettings": "Adhésion et publication",
@@ -1337,7 +1343,7 @@ export default {
   "organization.groups.kind.group": "Groupe",
   "organization.groups.kind.user": "Utilisateur",
   "organization.groups.lead":
-    "Réunissez des personnes et d’autres groupes pour partager du contenu avec tous à la fois.",
+    "Regroupez des personnes et d’autres groupes pour partager du contenu avec tout le monde en une seule fois.",
   "organization.groups.mailSaved": "Liste de diffusion mise à jour",
   "organization.groups.manageDepartments": "Gérer les services",
   "organization.groups.managedMembers": "Les adhésions sont gérées par votre organisation.",
@@ -1372,30 +1378,30 @@ export default {
   "organization.groups.postPolicy.members": "Membres du groupe",
   "organization.groups.postPolicy.organization": "Toute l’organisation",
   "organization.groups.postPolicy.owners": "Propriétaires du groupe",
-  "organization.groups.preview": "Aperçu du groupe « {name} »",
+  "organization.groups.preview": "Aperçu du groupe « {name} »",
   "organization.groups.previous": "Retour",
-  "organization.groups.privateArchive": "Qui peut lire ces conversations ?",
+  "organization.groups.privateArchive": "Qui peut lire ces conversations ?",
   "organization.groups.purpose": "Finalité",
   "organization.groups.range": "{start, number}–{end, number} sur {count, number}",
   "organization.groups.rank": "Priorité {rank}",
   "organization.groups.readMessage": "Lire le message",
   "organization.groups.readOnly":
-    "Vous pouvez lire les conversations. Ce groupe limite la publication de messages et de réponses.",
+    "Vous pouvez lire les conversations. La publication et les réponses sont restreintes dans ce groupe.",
   "organization.groups.rejectImpact": "Le message sera retiré de la file d’attente sans être publié.",
-  "organization.groups.rejectRequest": "Refuser la demande de {name} ?",
-  "organization.groups.rejectTitle": "Refuser le message de {name} ?",
+  "organization.groups.rejectRequest": "Refuser la demande de {name} ?",
+  "organization.groups.rejectTitle": "Refuser le message de {name} ?",
   "organization.groups.remove": "Retirer du groupe",
   "organization.groups.removeImpact":
-    "Retirer cette personne du groupe peut lui faire perdre l’accès aux fichiers et espaces partagés avec « {group} ».",
+    "La suppression de cette adhésion peut révoquer l’accès aux fichiers et aux espaces partagés avec « {group} ».",
   "organization.groups.removeName": "Retirer {name} du groupe",
   "organization.groups.replyPlaceholder": "Rédiger une réponse…",
   "organization.groups.replySent": "Réponse envoyée.",
   "organization.groups.replyTo": "Répondre à {name}",
-  "organization.groups.requestImpact": "Cette demande d’adhésion à « {group} » sera clôturée.",
+  "organization.groups.requestImpact": "Cette demande d’adhésion à « {group} » sera clôturée.",
   "organization.groups.resetAvatar": "Utiliser les avatars des membres",
   "organization.groups.resetFilters": "Effacer la recherche et les filtres",
   "organization.groups.resultCount": "{count, plural, one {# groupe} other {# groupes}}",
-  "organization.groups.role.manager": "Administrateur",
+  "organization.groups.role.manager": "Gestionnaire",
   "organization.groups.role.member": "Membre",
   "organization.groups.role.owner": "Propriétaire",
   "organization.groups.rule": "Règle dynamique",
@@ -1406,7 +1412,7 @@ export default {
   "organization.groups.selected": "{count, plural, one {# groupe sélectionné} other {# groupes sélectionnés}}",
   "organization.groups.settings.archiveVisibility": "Qui peut voir les conversations",
   "organization.groups.settings.collaborativeInbox": "Activer la boîte de réception collaborative",
-  "organization.groups.settings.discoverable": "Afficher dans l’annuaire « Tous les groupes »",
+  "organization.groups.settings.discoverable": "Afficher dans l’annuaire « Tous les groupes »",
   "organization.groups.settings.distributionEnabled": "Activer la liste de diffusion par e-mail",
   "organization.groups.settings.joinPolicy": "Qui peut rejoindre le groupe",
   "organization.groups.settings.moderationPolicy": "Modération des messages",
@@ -1417,7 +1423,7 @@ export default {
   "organization.groups.status.duplicate": "Doublon",
   "organization.groups.status.in_progress": "En cours",
   "organization.groups.status.mine": "Attribuées à moi",
-  "organization.groups.status.open": "En cours",
+  "organization.groups.status.open": "Ouvert",
   "organization.groups.status.resolved": "Résolu",
   "organization.groups.status.unassigned": "Non attribuées",
   "organization.groups.subscribed": "Abonnements mis à jour pour {count, plural, one {# groupe} other {# groupes}}.",
@@ -1427,17 +1433,16 @@ export default {
   "organization.groups.subscription.each": "Chaque e-mail",
   "organization.groups.subscription.none": "Aucun e-mail",
   "organization.groups.subscriptionHint":
-    "Avec « Aucun e-mail », vous restez membre du groupe et gardez l’accès aux fichiers partagés.",
+    "Avec « Aucun e-mail », vous restez membre du groupe et conservez l’accès aux fichiers partagés.",
   "organization.groups.sync": "Synchronisation des services",
   "organization.groups.title": "Groupes",
   "organization.groups.transfer": "Prévisualiser la mutation",
   "organization.groups.transferNote":
     "L’aperçu couvre les adhésions, les valeurs des règles et les droits sur les ressources. Vérifiez séparément les attributions de rôles d’administration.",
   "organization.groups.transferPartial": "Seule une partie des droits sur les ressources est affichée.",
-  "organization.groups.transferShort":
-    "Modifications des adhésions : {groups, number} · Des règles : {settings, number}",
+  "organization.groups.transferShort": "Adhésions modifiées : {groups, number} · Règles modifiées : {settings, number}",
   "organization.groups.transferSummary":
-    "Modifications des adhésions : {groups, number} · Des règles : {settings, number} · Des rôles sur les ressources : {resources, number}",
+    "Adhésions modifiées : {groups, number} · Règles modifiées : {settings, number} · Rôles sur les ressources modifiés : {resources, number}",
   "organization.groups.uploadAvatar": "Importer une image",
   "organization.groups.user": "Utilisateur",
   "organization.groups.visited": "Dernière visite",
@@ -1469,7 +1474,7 @@ export default {
   "organization.mail.everywhere": "En interne et en externe",
   "organization.mail.groupBlock": "Envoi externe bloqué pour cette adresse de groupe",
   "organization.mail.inbound": "Courrier entrant",
-  "organization.mail.internal": "Organisation uniquement",
+  "organization.mail.internal": "En interne uniquement",
   "organization.mail.managers": "Propriétaire ou gestionnaire",
   "organization.mail.members": "Appartenance au groupe",
   "organization.mail.outbound": "Envoyer hors de l’organisation",
@@ -1504,8 +1509,8 @@ export default {
   "organization.orgchart.empty": "Aucun membre actif à afficher dans l’organigramme.",
   "organization.orgchart.expandReports": "Afficher les subordonnés directs",
   "organization.orgchart.filterDepartment": "Filtrer par service",
-  "organization.orgchart.headBadge": "Chef de service",
-  "organization.orgchart.jumpPerson": "Afficher un membre",
+  "organization.orgchart.headBadge": "Responsable de service",
+  "organization.orgchart.jumpPerson": "Centrer sur un membre",
   "organization.orgchart.lead":
     "Explorez les liens hiérarchiques, les collègues de même niveau, les subordonnés directs et les responsables de service de l’organisation.",
   "organization.orgchart.noDirectReports": "Aucun subordonné direct.",
@@ -1524,18 +1529,18 @@ export default {
   "organization.orgRoles.csvLabel": "Contenu CSV",
   "organization.orgRoles.csvLead":
     "Collez des lignes CSV avec les colonnes role, email, department_path (/ pour la racine) et scope (department_and_below ou department_only). L’aperçu vérifie la séparation des tâches avant l’enregistrement.",
-  "organization.orgRoles.csvPreview": "Aperçu de l’importation",
+  "organization.orgRoles.csvPreview": "Prévisualiser l’importation",
   "organization.orgRoles.csvSummary":
-    "Lignes : {total, number} · À attribuer : {assigned, number} · Inchangées : {unchanged, number} · Erreurs : {errors, number}",
+    "Lignes : {total, number} · À attribuer : {assigned, number} · Inchangées : {unchanged, number} · Erreurs : {errors, number}",
   "organization.orgRoles.csvTitle": "Importer les titulaires de rôles d’organisation (CSV)",
   "organization.orgRoles.definitionsTitle": "Définitions des rôles",
   "organization.orgRoles.delete": "Supprimer",
   "organization.orgRoles.deleteLead":
     "Supprimer ce rôle d’organisation retire toutes ses attributions et ses règles de conflit de séparation des tâches (SoD).",
-  "organization.orgRoles.deleteTitle": "Supprimer le rôle d’organisation « {name} » ?",
+  "organization.orgRoles.deleteTitle": "Supprimer le rôle d’organisation « {name} » ?",
   "organization.orgRoles.department": "Service",
   "organization.orgRoles.edit": "Modifier",
-  "organization.orgRoles.editTitle": "Modifier le rôle d’organisation « {name} »",
+  "organization.orgRoles.editTitle": "Modifier le rôle d’organisation « {name} »",
   "organization.orgRoles.holderPerson": "Personne",
   "organization.orgRoles.holdersCount": "Titulaires actifs",
   "organization.orgRoles.holdersLead":
@@ -1546,12 +1551,12 @@ export default {
   "organization.orgRoles.inheritanceScope": "Héritage",
   "organization.orgRoles.lead":
     "Définissez des rôles fonctionnels (finance, RH, juridique, achats), attribuez-les par service avec héritage et imposez la séparation des tâches. Utilisez ces rôles pour le partage dans Drive, les nœuds de données et les approbations.",
-  "organization.orgRoles.namePlaceholder": "Ex. : partenaire financier",
+  "organization.orgRoles.namePlaceholder": "Ex. : partenaire financier",
   "organization.orgRoles.none": "Aucun rôle fonctionnel défini pour l’organisation.",
-  "organization.orgRoles.removeHolder": "Supprimer",
+  "organization.orgRoles.removeHolder": "Retirer",
   "organization.orgRoles.removeHolderLead":
     "Cette personne perdra immédiatement les accès aux ressources accordés uniquement par ce rôle.",
-  "organization.orgRoles.removeHolderTitle": "Retirer le rôle attribué à {name} ?",
+  "organization.orgRoles.removeHolderTitle": "Retirer le rôle attribué à {name} ?",
   "organization.orgRoles.resolveAction": "Résoudre",
   "organization.orgRoles.resolveLead":
     "Vérifiez les titulaires actifs pour un rôle et un service selon l’attribution directe, le service parent le plus proche transmettant le rôle ou la valeur par défaut à la racine.",
@@ -1566,10 +1571,10 @@ export default {
     "Empêchez une même personne de cumuler deux rôles incompatibles dans un même service.",
   "organization.orgRoles.sodNone": "Aucune règle de conflit définie pour la séparation des tâches.",
   "organization.orgRoles.sodReason": "Motif",
-  "organization.orgRoles.sodReasonPlaceholder": "Ex. : double contrôle des approbations financières",
+  "organization.orgRoles.sodReasonPlaceholder": "Ex. : double contrôle des approbations financières",
   "organization.orgRoles.sodRemoveLead":
     "Une fois la règle supprimée, les deux rôles pourront être attribués à la même personne dans le même service.",
-  "organization.orgRoles.sodRemoveTitle": "Supprimer la règle de conflit ?",
+  "organization.orgRoles.sodRemoveTitle": "Supprimer la règle de conflit ?",
   "organization.orgRoles.sodRoleA": "Premier rôle",
   "organization.orgRoles.sodRoleB": "Rôle incompatible",
   "organization.orgRoles.sodTitle": "Séparation des tâches (SoD)",
@@ -1598,16 +1603,16 @@ export default {
     "Travailler sur les contenus partagés avec eux. Les invités ne voient ni les personnes ni les groupes de l’organisation.",
   "organization.roles.held": "Titulaires",
   "organization.roles.lead":
-    "Consultez les rôles de l’organisation et leurs titulaires. Attribuez les rôles dans « Organisation et membres › Utilisateurs ».",
+    "Consultez les rôles de l’organisation et leurs titulaires. Attribuez les rôles dans « Organisation et membres › Utilisateurs ».",
   "organization.roles.may": "Actions autorisées",
   "organization.roles.member":
     "Créer et partager des fichiers dans l’organisation et en consulter les membres et les groupes.",
   "organization.roles.owner":
     "Effectuer toutes les actions d’un administrateur et ajouter ou changer les propriétaires. L’organisation conserve toujours au moins un propriétaire.",
-  "organization.roles.title": "Rôles d’administration",
+  "organization.roles.title": "Rôles d’administrateur",
   "organization.save": "Enregistrer",
   "organization.saved": "Enregistré",
-  "organization.seats.available": "Places disponibles : {count, number}",
+  "organization.seats.available": "Places disponibles : {count, number}",
   "organization.seats.enforcement.hard": "Limite stricte",
   "organization.seats.enforcement.hard.lead":
     "Une fois la limite atteinte, bloquer les invitations, importations et réactivations de membres hors invités.",
@@ -1616,22 +1621,23 @@ export default {
     "Autoriser le dépassement et afficher les avertissements et événements de capacité.",
   "organization.seats.enforcementLabel": "Mode d’application",
   "organization.seats.enforcementLead":
-    "À la limite de places, choisissez de bloquer les nouvelles attributions ou d’avertir les administrateurs.",
-  "organization.seats.guests": "Invités : {count, number}",
-  "organization.seats.lead": "Tous les membres actifs sont comptés, sauf les invités et les comptes suspendus.",
+    "Choisissez s’il faut bloquer les nouvelles attributions ou avertir les administrateurs lorsque la limite de places est atteinte.",
+  "organization.seats.guests": "Invités : {count, number}",
+  "organization.seats.lead":
+    "Tous les membres actifs sont comptabilisés, y compris les employés modèles. Les invités et les membres suspendus sont exclus.",
   "organization.seats.limitLabel": "Limite de places sous licence (1 à 300)",
   "organization.seats.limitLead": "Nombre maximal de membres sous licence dans cette organisation.",
   "organization.seats.manage": "Paramètres des places",
-  "organization.seats.pending": "Invitations en attente pour une place : {count, number}",
+  "organization.seats.pending": "Invitations en attente pour une place : {count, number}",
   "organization.seats.save": "Mettre à jour les paramètres des places",
   "organization.seats.status.at_limit": "Limite de places atteinte",
   "organization.seats.status.ok": "Capacité respectée",
   "organization.seats.status.over_limit": "Limite de places dépassée",
   "organization.seats.status.warning": "Limite presque atteinte",
-  "organization.seats.suspended": "Membres suspendus : {count, number}",
+  "organization.seats.suspended": "Membres suspendus : {count, number}",
   "organization.seats.title": "Capacité de l’équipe",
   "organization.seats.usage":
-    "Places sous licence utilisées : {active, number} sur {limit, number} ({percent, number} %)",
+    "Places sous licence utilisées : {active, number} sur {limit, number} ({percent, number} %)",
   "organization.seats.warningLabel": "Seuil d’avertissement (%)",
   "organization.seats.warningLead":
     "Pourcentage de places sous licence utilisées (50 à 99) déclenchant l’avertissement.",
@@ -1647,14 +1653,14 @@ export default {
   "organization.spaces.confirmRemoval": "J’ai vérifié les retraits et les annulations",
   "organization.spaces.count": "{count, number}",
   "organization.spaces.denied":
-    "Vérifiez que vous gérez à la fois le groupe et l’espace et que tous les membres remplissent les conditions requises pour les rejoindre.",
+    "Vérifiez que vous gérez à la fois le groupe et l’espace et que tous les membres remplissent les conditions requises pour rejoindre l’espace.",
   "organization.spaces.description":
     "Synchronisez les membres avec les espaces que vous gérez. L’association est facultative.",
   "organization.spaces.destination": "Espace",
   "organization.spaces.existing": "Associer un espace existant",
   "organization.spaces.failed": "Impossible de synchroniser les membres. Vérifiez les paramètres et réessayez.",
   "organization.spaces.history":
-    "Les règles d’invitation et d’historique du chat s’appliquent aux nouveaux membres. Les membres actuels conservent leur accès à l’historique.",
+    "Les règles d’invitation et d’historique de Chat s’appliquent aux nouveaux membres. Les membres actuels conservent leur accès à l’historique.",
   "organization.spaces.incremental": "Conserver les autres membres",
   "organization.spaces.incrementalHint":
     "Les membres actuels du groupe seront ajoutés. Les personnes ajoutées directement ou via d’autres groupes resteront dans l’espace.",
@@ -1676,7 +1682,7 @@ export default {
   "organization.spaces.removing": "À retirer",
   "organization.spaces.retry": "Réessayer",
   "organization.spaces.reviewRemoval": "Membres à retirer ou invitations à annuler",
-  "organization.spaces.reviewTitle": "Synchroniser avec « {name} »",
+  "organization.spaces.reviewTitle": "Synchroniser avec « {name} »",
   "organization.spaces.saved": "Synchronisation de l’espace mise à jour",
   "organization.spaces.sharedHint":
     "D’autres groupes utilisent aussi cet espace. Leurs membres et les personnes ajoutées directement resteront dans l’espace. La synchronisation exclusive est indisponible.",
@@ -1690,7 +1696,7 @@ export default {
   "organization.spaces.unlinked": "Espace dissocié",
   "organization.spaces.unlinkHint":
     "La synchronisation s’arrêtera. L’espace et l’historique des messages seront conservés.",
-  "organization.spaces.unlinkTitle": "Dissocier « {name} » ?",
+  "organization.spaces.unlinkTitle": "Dissocier « {name} » ?",
   "organization.starterPack.addTo": "Choisissez les éléments à ajouter à « {name} »",
   "organization.starterPack.appliedHeading": "Kits de démarrage appliqués",
   "organization.starterPack.appliedMeta":
@@ -1752,24 +1758,24 @@ export default {
   "organization.starterPack.preparingCovers": "Préparation de l’aperçu {index, number} sur {total, number}…",
   "organization.starterPack.quickFiles":
     "Ajoutez à « {name} » des fichiers, des services, des rôles, des compétences et des modèles d’approbation. Vous pouvez retirer le kit dans la console d’administration.",
-  "organization.starterPack.quickTeam": "Ajoute {count} employés, des discussions et des fichiers à {name}.",
+  "organization.starterPack.quickTeam":
+    "Ajoute {count, plural, one {# employé} other {# employés}}, des discussions et des fichiers à « {name} ». Vous pouvez retirer le kit dans la console d’administration.",
   "organization.starterPack.removeAction": "Retirer le kit de démarrage",
   "organization.starterPack.removedNotice":
     "Kit de démarrage « {name} » retiré. Vous pouvez le réappliquer ou en choisir un autre.",
-  "organization.starterPack.removing": "Suppression…",
+  "organization.starterPack.removing": "Retrait en cours…",
   "organization.starterPack.safetyNote":
     "Retirez un kit dans Console d’administration › Compte › Kits de démarrage. Copiez d’abord les exemples modifiés que vous souhaitez conserver.",
   "organization.starterPack.scope": "Organisation actuelle · {name}",
-  "organization.starterPack.scopeBadge":
-    "Configuration de l’organisation · Facultatif, suppression possible à tout moment",
+  "organization.starterPack.scopeBadge": "Configuration de l’organisation · Facultatif, retrait possible à tout moment",
   "organization.starterPack.searchLabel": "Rechercher des kits de démarrage",
-  "organization.starterPack.searchPlaceholder": "Rechercher par secteur, équipe ou workflow…",
+  "organization.starterPack.searchPlaceholder": "Rechercher par secteur, équipe ou flux de travail…",
   "organization.starterPack.showFiles": "Afficher les fichiers d’exemple",
   "organization.starterPack.statusApplied": "Appliqué",
   "organization.starterPack.switch":
     "Passez d’une organisation dont vous êtes membre à une autre via le menu de votre compte. Chacune conserve ses propres données.",
   "organization.starterPack.switchFailed":
-    "L’organisation « {name} » a été créée, mais la bascule a échoué. Ouvrez « Organisations » pour réessayer.",
+    "L’organisation « {name} » a été créée, mais le changement d’organisation a échoué. Ouvrez « Organisations » pour réessayer.",
   "organization.starterPack.target": "Ajoutez de nouveaux éléments à « {name} » dans la langue suivante : {language}.",
   "organization.starterPack.team": "Équipe fictive",
   "organization.state.active": "Actif",
@@ -1782,23 +1788,23 @@ export default {
     "Saisissez le domaine externe à autoriser lorsque la restriction aux domaines de confiance est active.",
   "organization.trustedDomains.domain": "Domaine",
   "organization.trustedDomains.lead":
-    "Autorisez les domaines partenaires pour le partage de fichiers, les invitations d’invités et les messages externes.",
+    "Autorisez les domaines partenaires externes pour le partage de fichiers, les invitations de comptes invités et les messages externes.",
   "organization.trustedDomains.list": "Domaines partenaires de confiance",
   "organization.trustedDomains.none": "Aucun domaine partenaire de confiance répertorié.",
   "organization.trustedDomains.note": "Note",
   "organization.trustedDomains.only":
-    "Limiter le partage externe, les invitations d’invités et les messages externes aux domaines de confiance",
+    "Limiter le partage externe, les invitations de comptes invités et les messages externes aux domaines de confiance",
   "organization.trustedDomains.onlyNote":
-    "Cette option autorise uniquement les adresses des domaines validés de l’organisation, les membres internes et les domaines partenaires ci-dessous.",
+    "Lorsque cette option est activée, seuls les membres internes ainsi que les adresses des domaines validés de l’organisation et des domaines partenaires ci-dessous sont autorisés.",
   "organization.trustedDomains.placeholder": "partner.example",
   "organization.trustedDomains.policy": "Règle de collaboration externe",
   "organization.trustedDomains.policyLead":
-    "Décidez si le partage externe, les invitations d’invités et les messages externes sont limités aux domaines de confiance.",
-  "organization.trustedDomains.remove": "Supprimer",
+    "Indiquez si le partage externe, les invitations de comptes invités et les messages externes sont limités aux domaines de confiance.",
+  "organization.trustedDomains.remove": "Retirer",
   "organization.trustedDomains.removeLead":
-    "Si la restriction est active, les nouveaux partages de fichiers, invitations d’invités et messages externes vers ce domaine seront refusés. Les droits et adhésions existants resteront valides jusqu’à révocation.",
-  "organization.trustedDomains.removeTitle": "Retirer {domain} des domaines de confiance ?",
-  "organization.trustedDomains.saved": "Enregistré. Prend effet à la prochaine requête.",
+    "Si la restriction est active, les nouveaux partages de fichiers, invitations de comptes invités et messages externes vers ce domaine seront refusés. Les droits et adhésions existants resteront valides jusqu’à leur révocation.",
+  "organization.trustedDomains.removeTitle": "Retirer {domain} des domaines de confiance ?",
+  "organization.trustedDomains.saved": "Enregistré. La modification prendra effet dès la prochaine requête.",
   "organization.trustedDomains.title": "Domaines de confiance",
   "organization.users.activationCode": "Code d’activation",
   "organization.users.activationExpired": "Code expiré",
@@ -1812,7 +1818,7 @@ export default {
   "organization.users.copyMessage": "Copier le message",
   "organization.users.createLink": "Créer un lien",
   "organization.users.directoryProfile": "Profil dans l’annuaire",
-  "organization.users.directoryProfileOf": "Profil dans l’annuaire : {name}",
+  "organization.users.directoryProfileOf": "Profil dans l’annuaire : {name}",
   "organization.users.done": "Terminé",
   "organization.users.filterAll": "Tous les utilisateurs ({count, number})",
   "organization.users.filterByManager": "Filtrer les membres par responsable",
@@ -1842,7 +1848,7 @@ export default {
   "organization.users.inviteMailSetupHint":
     "Configurez la messagerie de l’espace de travail pour envoyer les invitations automatiquement.",
   "organization.users.inviteNoMailSso":
-    "Aucun e-mail ne sera envoyé. La personne invitée rejoindra automatiquement l’organisation en se connectant via le service de son entreprise.",
+    "Aucun e-mail ne sera envoyé. La personne invitée rejoindra automatiquement l’organisation en se connectant via le service de connexion de son entreprise.",
   "organization.users.inviteNoMailWarning":
     "La messagerie de l’espace de travail n’est pas configurée. Aucun e-mail ne sera envoyé. Cochez « Créer un lien à partager » ou configurez d’abord l’envoi d’e-mails.",
   "organization.users.inviteOwnEmailLead":
@@ -1853,13 +1859,13 @@ export default {
   "organization.users.issueBatchActivation": "Générer des codes d’activation",
   "organization.users.lastOwner": "Seul propriétaire actif du groupe",
   "organization.users.lead":
-    "Membres de votre organisation. Un utilisateur suspendu ne peut plus travailler ici mais conserve ses fichiers. Le retrait met fin à l’adhésion et à tous les accès associés.",
+    "Membres de votre organisation. Un utilisateur suspendu ne peut plus y travailler, mais conserve ses fichiers ; retirer un membre met fin à son adhésion et à tous les accès associés.",
   "organization.users.link": "Lien",
   "organization.users.markDeparted": "Marquer comme parti",
   "organization.users.moreActions": "Autres actions pour {name}",
   "organization.users.noneMatching": "Aucun utilisateur ne correspond à ce filtre.",
   "organization.users.offboardLead":
-    "Le départ du membre est enregistré. Ses sessions actives sont fermées, les délégations à son agent personnel révoquées et sa licence libérée. Son nom et un instantané de son profil restent dans l’historique.",
+    "Enregistre le départ de ce membre, révoque ses sessions actives et les délégations à son agent personnel, et libère sa licence tout en conservant son nom et un instantané de son profil dans l’historique.",
   "organization.users.offboardReason": "Note de départ (facultatif)",
   "organization.users.offboardReasonPlaceholder": "Ex. : départ de l’entreprise, fin de contrat",
   "organization.users.offboardTitle": "Marquer le départ de {name} ?",
@@ -1881,7 +1887,7 @@ export default {
   "organization.users.removeLead":
     "La personne perd tous les accès liés à son adhésion. Son compte et les fichiers qu’elle possède ici sont conservés.",
   "organization.users.removeName": "Retirer {name} de l’organisation",
-  "organization.users.removeTitle": "Supprimer « {name} » ?",
+  "organization.users.removeTitle": "Retirer {name} ?",
   "organization.users.searchLabel": "Filtrer les utilisateurs par nom ou e-mail",
   "organization.users.searchPlaceholder": "Filtrer par nom, e-mail ou matricule",
   "organization.users.send": "Envoyer l’invitation",
@@ -1898,7 +1904,7 @@ export default {
   "organization.users.title": "Utilisateurs",
   "organization.users.transferChoose": "Choisir un membre",
   "organization.users.transferDrive":
-    "Drive et Documents : fichiers, dossiers, sites, flux et Drive partagés que cette personne gère seule",
+    "Drive et Documents : fichiers, dossiers, Sites, flux et Drive partagés que cette personne gère seule",
   "organization.users.transferLead":
     "Les liens et partages restent inchangés et passent au nouveau propriétaire. Chaque fichier transféré figure dans le journal d’audit. Les copies déjà téléchargées ou imprimées ne peuvent pas être récupérées.",
   "organization.users.transferNotYours":

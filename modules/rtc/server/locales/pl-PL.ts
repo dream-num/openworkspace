@@ -3,7 +3,7 @@ export default {
   "rtc.invite.present": "Ta osoba już uczestniczy w spotkaniu lub czeka na dołączenie.",
   "rtc.hearing.media": "W obszarze roboczym brakuje usługi multimediów. Nie słychać rozmów.",
   "rtc.hearing.transcription":
-    "Napisy na żywo i słuchanie rozmów w pokoju wymagają modułu transkrypcji, który nie działa w tym obszarze.",
+    "Napisy na żywo i słuchanie rozmów w pokoju wymagają modułu transkrypcji, który nie działa w tym obszarze roboczym.",
   "rtc.hearing.voice":
     "W obszarze roboczym brakuje usługi głosowej do połączeń. Nie słychać rozmów. Administrator musi ustawić jej adres i klucz tajny.",
   "rtc.media.forbidden":
@@ -52,7 +52,7 @@ export default {
     "Brak odpowiedzi przez {way} w ciągu {seconds, number} s. Ruch może blokować zapora lub żadna usługa nie nasłuchuje.",
   "rtc.probe.timeout": "Nie udało się połączyć przez {way} w ciągu {seconds, number} s.",
   "rtc.status.allAddresses":
-    "Usługa nasłuchuje na wszystkich adresach, ale żadnego nie ogłasza (WORKSPACE_RTC_ANNOUNCED_ADDRESS). Przeglądarki otrzymują adresy usługi, które mogą być niedostępne spoza sieci. Otwórz {open}.",
+    "Usługa multimediów nasłuchuje na wszystkich adresach, ale żadnego nie ogłasza (WORKSPACE_RTC_ANNOUNCED_ADDRESS). Przeglądarki otrzymują adresy usługi, które mogą być niedostępne spoza jej sieci. Otwórz {open}.",
   "rtc.status.and": " i ",
   "rtc.status.clients": "Dozwoleni klienci zewnętrzni: {clients}.",
   "rtc.status.connected":
@@ -63,27 +63,27 @@ export default {
   "rtc.status.hours": "{count} godz.",
   "rtc.status.invalid": "Nieprawidłowe adresy STUN lub TURN: {addresses}.",
   "rtc.status.lease":
-    "Jeśli obszar nie odnowi dostępu w ciągu {seconds} s, usługa odłączy multimedia urządzenia. W tym czasie usunięta osoba straci dźwięk i obraz nawet przy braku łączności z usługą.",
+    "Jeśli obszar roboczy nie odnowi dostępu w ciągu {seconds} s, usługa multimediów odłączy multimedia urządzenia. W tym czasie usunięta osoba straci dźwięk i obraz nawet przy braku łączności z usługą.",
   "rtc.status.mediaMissing":
     "Nie skonfigurowano usługi multimediów (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). Połączenia dzwonią i można do nich dołączać, ale bez dźwięku i obrazu.",
   "rtc.status.minutes": "{count} min",
   "rtc.status.missingRegion":
-    "Nie określono regionu usługi multimediów (WORKSPACE_RTC_MEDIA_REGION). Organizacje ograniczające miejsca przetwarzania danych prowadzą rozmowy bez dźwięku i obrazu.",
+    "Nie określono regionu usługi multimediów (WORKSPACE_RTC_MEDIA_REGION). W organizacjach, których zasady ograniczają miejsce przetwarzania danych, połączenia nie mają dźwięku ani obrazu.",
   "rtc.status.network":
-    "Usługa nie podaje adresu portów multimediów dla przeglądarek. Nie można ich sprawdzić. Otwórz porty dla uczestników, najpierw UDP, a awaryjnie TCP.",
+    "Usługa multimediów nie podaje adresu, pod którym przeglądarki łączą się z jej portami multimediów, więc nie można tego sprawdzić. Otwórz porty dla uczestników rozmów – najpierw UDP, a awaryjnie TCP.",
   "rtc.status.noClients":
-    "Klienci zewnętrzni nie mogą dołączać do rozmów, także przez Matrix, SIP ani sieć telefoniczną.",
+    "Żaden klient zewnętrzny nie może dołączać do rozmów: ani klienci Matrix, ani SIP, ani sieć telefoniczna.",
   "rtc.status.noGrant":
     "Brak klucza dostępu o długości co najmniej 32 bajtów (WORKSPACE_RTC_GRANT_KEY). Żadne urządzenie nie ma dostępu do multimediów połączenia.",
   "rtc.status.noLease":
-    "Usługa nie potwierdza egzekwowania terminu ważności uprawnień. Jeśli obszar utraci z nią kontakt, usunięta osoba zachowa dźwięk i obraz do czasu ponownego połączenia.",
+    "Usługa multimediów nie potwierdza egzekwowania ważności autoryzacji multimediów: jeśli obszar roboczy utraci z nią połączenie, osoba usunięta z rozmowy zachowa dźwięk i obraz do czasu jego przywrócenia.",
   "rtc.status.noTurn":
     "Nie skonfigurowano serwerów STUN ani TURN (WORKSPACE_RTC_TURN_URLS). Urządzenia w sieci blokującej UDP nie mają dostępu do multimediów.",
   "rtc.status.port": "port {port}",
   "rtc.status.ports": "porty od {first} do {last}",
   "rtc.status.private":
-    "Adres {addresses} jest dostępny tylko w sieci usługi. Poza nią dźwięk i obraz wymagają przekazywania przez TURN. Ogłoś adres publiczny (WORKSPACE_RTC_ANNOUNCED_ADDRESS). Otwórz {open}.",
-  "rtc.status.protocol": "Usługa multimediów używa protokołu {media}, a obszar roboczy — {workspace}.",
+    "Usługa multimediów ogłasza adres {addresses}, osiągalny tylko z jej własnej sieci: osoby spoza niej nie otrzymają dźwięku ani obrazu, jeśli nie przekaże ich TURN. Ogłoś adres publiczny (WORKSPACE_RTC_ANNOUNCED_ADDRESS) i otwórz {open}.",
+  "rtc.status.protocol": "Usługa multimediów używa protokołu {media}, a obszar roboczy – {workspace}.",
   "rtc.status.provider":
     "Połączenia obsługuje {name} za pomocą protokołów sygnalizacji {signaling} i multimediów {media} obszaru roboczego. {clients}",
   "rtc.status.reachable":
@@ -107,7 +107,7 @@ export default {
   "rtc.status.udp":
     "TURN używa tylko UDP. Sieci zezwalające tylko na ruch wychodzący TCP lub TLS nie mają dostępu do multimediów. Dodaj turn:…?transport=tcp lub turns:…. Ważność poświadczeń urządzeń: {lifetime}.",
   "rtc.status.worker": "{protocols} {ports}, jeden port na proces roboczy",
-  "rtc.voice.media": "W obszarze roboczym brakuje usługi multimediów. Agent nie może mówić podczas połączenia.",
+  "rtc.voice.media": "Ten obszar roboczy nie ma usługi multimediów, więc agent nie może mówić podczas rozmowy.",
   "rtc.voice.missing":
-    "W obszarze roboczym brakuje usługi głosowej do połączeń. Agent nie może mówić podczas połączenia. Administrator musi ustawić jej adres i klucz tajny.",
+    "Ten obszar roboczy nie ma usługi głosowej połączeń, więc agent nie może mówić podczas rozmowy. Jej adres i klucz tajny ustawia administrator.",
 };

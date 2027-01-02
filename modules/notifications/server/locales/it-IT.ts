@@ -2,14 +2,14 @@ export default {
   "notifications.digest.account":
     "{count, plural, one {Raccolto # elemento informativo o compresso} other {Raccolti # elementi informativi o compressi}}.",
   "notifications.notice.delivery.upgrade":
-    "Invio interrotto dopo l’aggiornamento. Impossibile verificare l’elenco originale. Prima di riprovare, controlla chi ha già ricevuto l’avviso.",
+    "Invio interrotto durante un aggiornamento perché non è possibile verificare l’elenco originale dei destinatari. Prima di riprovare, controlla chi ha già ricevuto l’avviso.",
   "notifications.notice.delivery.audience": "I destinatari sono cambiati. Ricontrolla l’avviso.",
   "notifications.notice.delivery.author": "L’autore non può più inviare avvisi.",
   "notifications.notice.delivery.cancelled": "Invio annullato.",
   "notifications.notice.delivery.stopped":
     "Invio interrotto. Verifica le autorizzazioni e l’avviso prima di riprovare.",
-  "notifications.request.fileReview": "{who} ti ha chiesto di approvare “{name}” (versione {version})",
-  "notifications.request.review": "{who} ha richiesto la revisione delle modifiche a «{name}»",
+  "notifications.request.fileReview": "{who} ti ha chiesto di approvare «{name}» (versione {version})",
+  "notifications.request.review": "{who} ha richiesto la revisione di «{name}»",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Trasferito: {title}",
   "notifications.call.missed": "Chiamata persa da {actor}",
@@ -28,7 +28,7 @@ export default {
   "notifications.fileShared": "{actor} ha condiviso un file o una cartella con te",
   "notifications.labelCount": "{label} ({count, number})",
   "notifications.mail.footer":
-    "Ricevi questa email in base alle impostazioni dell’area di lavoro. Puoi modificare le preferenze in Notifiche.",
+    "Ricevi questa email in base alle impostazioni dello spazio di lavoro. Puoi modificare le preferenze in Notifiche.",
   "notifications.mail.open": "Apri: {link}",
   "notifications.mention.hidden":
     "Non puoi ancora aprire il contenuto in cui ti hanno menzionato. Chiedi a {actor} di condividerlo con te.",
@@ -48,7 +48,7 @@ export default {
     "Nessuna app offre un server di posta per l’organizzazione. Scegli un relay SMTP.",
   "notifications.outbound.test.subject": "Messaggio di prova da {organization}",
   "notifications.outbound.test.text":
-    "Questo messaggio verifica l’invio delle email dall’area di lavoro di {organization}. È stato inviato da {from} {route, select, server {tramite il server di posta dell’organizzazione} other {tramite il relay SMTP {host}}}.\n\nSe lo hai ricevuto, gli inviti, le notifiche email e gli avvisi arriveranno allo stesso modo. Non devi fare altro.",
+    "Questo messaggio verifica l’invio delle email dallo spazio di lavoro di {organization}. È stato inviato da {from} {route, select, server {tramite il server di posta dell’organizzazione} other {tramite il relay SMTP {host}}}.\n\nSe lo hai ricevuto, gli inviti, le notifiche email e gli avvisi arriveranno allo stesso modo. Non devi fare altro.",
   "notifications.request.about": "{text}",
   "notifications.request.asked":
     "{kind, select, confirmation {{who} ti chiede di confermare un’azione} access {{named, select, yes {{who} chiede l’accesso a {name}} other {{who} chiede l’accesso a un file}}} grant {{who} ti chiede un’autorizzazione} exception {{who} chiede un’eccezione a una regola} other {{who} ti chiede di decidere}}",

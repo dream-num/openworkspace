@@ -33,10 +33,10 @@ export default {
   "region.operations.residencyFailure":
     "データ所在地を確認できないため、組織のデータを保存、処理、送信する作業を停止します。{reason}",
   "region.operations.timeZones":
-    "IANA タイムゾーン データベース {version} 版の {count, number} 件のタイムゾーンを使用しています。",
+    "IANA タイムゾーンデータベース {version} 版の {count, number} 件のタイムゾーンを使用しています。",
   "region.operations.unknown": "不明",
   "region.operations.unknownZone":
-    "タイムゾーン データベースのバージョンが不明なため、スケジュールの作成には使用しません。",
+    "タイムゾーンデータベースのバージョンが不明なため、スケジュールの作成には使用しません。",
   "region.operations.zoneFailure":
     "タイムゾーン情報を信頼できません（{reason}）。これに依存するスケジュールと期限の処理を停止します。",
   "region.policy.home":

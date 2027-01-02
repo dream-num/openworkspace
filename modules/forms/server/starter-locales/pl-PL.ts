@@ -7,7 +7,7 @@ export default {
   confirmation: "Zapisano Twoją odpowiedź.",
   responses: (title: string) => `${title} (odpowiedzi)`,
   noQuestions: "Model nie zwrócił użytecznych nowych pytań. Spróbuj dokładniejszego polecenia.",
-  choiceRequired: "Wybierz istniejące pytanie z jednokrotnym wyborem, polami wyboru lub listą rozwijaną.",
+  choiceRequired: "Wybierz istniejące pytanie jednokrotnego wyboru, z polami wyboru lub z listą rozwijaną.",
   modelUnavailable: "W tym obszarze roboczym nie ma dostępnej usługi modeli AI.",
   writtenResponseRequired: "Podsumowanie wymaga co najmniej jednej odpowiedzi pisemnej.",
   missingSummary: "Model nie zwrócił podsumowania odpowiedzi. Spróbuj ponownie.",
@@ -17,7 +17,7 @@ export default {
   invalidStyle: "Nieprawidłowy styl tekstu formularza.",
   titleRequired: "Tytuł formularza jest wymagany.",
   fieldAccess: "Wybierz inteligentną tabelę, którą możesz edytować.",
-  fieldChanged: "Połączone pole się zmieniło. Edytor formularza musi wybrać je ponownie.",
-  invalidBinding: "Wybierz każde pole tylko raz z tej samej tabeli. Sprawdź typy i opcje pól.",
+  fieldChanged: "Połączone pole uległo zmianie. Osoba edytująca formularz musi wybrać je ponownie.",
+  invalidBinding: "Wybierz każde pole z tej samej tabeli tylko raz. Sprawdź typy i opcje pól.",
   options: ["Opcja 1", "Opcja 2"],
 };

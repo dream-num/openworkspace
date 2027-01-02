@@ -1,24 +1,24 @@
 export default {
   "admin.alertText.attempts":
-    "{name} ({id}): неудачных попыток аутентификации за {minutes, number} мин: {count, number}.",
+    "У {name} ({id}) за {minutes, number} мин зафиксировано неудачных попыток аутентификации: {count, number}.",
   "admin.alertText.downloaded":
-    "{name} ({id}): скачано или экспортировано файлов за {minutes, number} мин: {count, number}.",
+    "{name} ({id}) — за {minutes, number} мин скачано или экспортировано файлов: {count, number}.",
   "admin.alertText.downloads": "Необычный объём скачивания (файлов: {count, number})",
   "admin.alertText.export": "Запрошен экспорт данных организации",
   "admin.alertText.grant": "Предоставлены права администратора",
   "admin.alertText.granted": "{actor} назначил участнику {user} роль «{role}» в организации.",
   "admin.alertText.policy":
-    "{name} ({id}): отклонённых политикой попыток поделиться или пригласить внешних пользователей: {count, number}.",
+    "{name} ({id}) — отклонённых политикой попыток открыть доступ или пригласить внешних пользователей: {count, number}.",
   "admin.alertText.provider": "Не удалось войти через SAML с помощью поставщика {provider} ({reason}).",
   "admin.alertText.refused": "Внешний доступ или приглашение отклонены",
-  "admin.alertText.request": "{actor} запросил экспорт {id} для области {scope}.",
+  "admin.alertText.request": "{actor} запросил экспорт {id}: {scope}.",
   "admin.alertText.requested": "{name} ({id}) запросил экспорт данных организации {exportId}.",
   "admin.alertText.role": "Предоставлены права администратора ({role})",
   "admin.alertText.saml": "Ошибка входа через SAML 2.0",
   "admin.alertText.samlFailures": "Ошибок входа через SAML у поставщика {provider}: {count, number}.",
   "admin.alertText.scope": "данные организации",
   "admin.alertText.signin": "Повторяющиеся ошибки входа ({count, number})",
-  "admin.alertText.updated": "{name} обновил участника {id} с ролью «{role}» в организации.",
+  "admin.alertText.updated": "{name} обновил данные участника {id} с ролью «{role}» в организации.",
   "admin.explain.active": "Источник действующего значения: {layer}.",
   "admin.explain.blocked":
     "Параметр {key} заблокирован на уровне «{lock}». На уровне «{scope}» нельзя переопределить значение {value} с уровня «{source}».",
@@ -33,7 +33,7 @@ export default {
   "admin.explain.layer.installation": "Установка",
   "admin.explain.layer.organization": "Организация",
   "admin.explain.layer.user": "Пользователь",
-  "admin.explain.limit": "Ограничение можно только ужесточить",
+  "admin.explain.limit": "Запрет ослабления",
   "admin.explain.lock": "Блокировка на уровне «{layer}»: {reason}",
   "admin.explain.locked":
     "Параметр {key} заблокирован на уровне «{lock}». На нижестоящих уровнях нельзя переопределить значение {value} с уровня «{source}».",
@@ -46,13 +46,13 @@ export default {
   "admin.exportSource.admin.description": "Настройки организации без секретов и последние записи журнала аудита.",
   "admin.exportSource.calendar": "Календарь",
   "admin.exportSource.calendar.description":
-    "Календари организации, события и деловые календари без токенов управления гостями.",
+    "Календари организации, события и рабочие календари без токенов управления гостями.",
   "admin.exportSource.chat": "Чат",
   "admin.exportSource.chat.description":
-    "Пространства чата, групповые беседы, личные сообщения, участие и история сообщений.",
+    "Пространства чата, групповые беседы, личные сообщения, списки участников и история сообщений.",
   "admin.exportSource.contacts": "Контакты",
   "admin.exportSource.contacts.description":
-    "Контакты личной адресной книги, ярлыки, другие контакты и общие внешние контакты организации.",
+    "Контакты личной адресной книги, ярлыки, «Другие контакты» и общие внешние контакты организации.",
   "admin.exportSource.drive": "Диск",
   "admin.exportSource.drive.description":
     "Метаданные каталога Диска, общие диски и их участники, снимки документов Office, загруженные файлы и компоненты файлов.",
@@ -63,40 +63,42 @@ export default {
   "admin.exportSource.organization.description":
     "Профиль организации, каталог участников, группы, подтверждённые домены, домены доверенных партнёров и приглашения без токенов ссылок.",
   "admin.incidentText.component": "Компонент: {component}",
-  "admin.incidentText.correlated": "К инциденту привязаны дополнительные сигналы: {count, number} ({titles}).",
+  "admin.incidentText.correlated":
+    "К инциденту {count, plural, one {привязан # дополнительный сигнал} few {привязаны # дополнительных сигнала} many {привязано # дополнительных сигналов} other {привязано # дополнительного сигнала}} ({titles}).",
   "admin.incidentText.count": "Связанные сигналы: {count, number}",
   "admin.incidentText.date": "Ожидаемая дата: {date, date, medium}",
   "admin.incidentText.days": "Осталось дней: {days, number}",
   "admin.incidentText.diagnose": "Провести диагностику",
   "admin.incidentText.drift": "Обнаружено расхождение схемы синхронизации данных ({id})",
-  "admin.incidentText.failure": "Процесс {id} перешёл в состояние ошибки ({code}).",
+  "admin.incidentText.failure": "Поток {id} перешёл в состояние ошибки ({code}).",
   "admin.incidentText.fallback": "Все поставщики для {use} недоступны. Включён режим работы только по правилам.",
-  "admin.incidentText.flow": "Сбой процесса автоматизации ({id})",
+  "admin.incidentText.flow": "Сбой потока автоматизации ({id})",
   "admin.incidentText.mail": "Сбой доставки почты · Связанные сигналы: {count, number}",
   "admin.incidentText.multiple": "Сбой в работе {component} · Связанные сигналы: {count, number}",
   "admin.incidentText.open": "Проверить инцидент в центре оповещений администратора",
   "admin.incidentText.opened":
-    "Создан инцидент {severity} по связанным сигналам ({count, number}) и направлен пользователям с правом {privilege}.",
+    "Создан инцидент ({severity}) на основе {count, plural, one {# связанного сигнала} few {# связанных сигналов} many {# связанных сигналов} other {# связанного сигнала}}; уведомление направлено пользователям с правом {privilege}.",
   "admin.incidentText.paused":
-    "Синхронизация {id} приостановлена из-за расхождения схемы (отсутствует столбцов: {missing, number}, добавлено: {added, number}).",
+    "Поток синхронизации данных {id} приостановлен из-за расхождения схемы (отсутствует столбцов: {missing, number}, добавлено: {added, number}).",
   "admin.incidentText.predicted.budget_exhaustion":
     "Прогноз ежедневной проверки: бюджет на модели закончится {date, date, medium}.",
   "admin.incidentText.predicted.certificate_expiry":
     "Прогноз ежедневной проверки: срок действия сертификата TLS истечёт {date, date, medium}.",
   "admin.incidentText.predicted.disk_full": "Прогноз ежедневной проверки: диск заполнится {date, date, medium}.",
   "admin.incidentText.predicted.queue_backlog":
-    "Прогноз ежедневной проверки: очередь задач вырастет {date, date, medium}.",
+    "Прогноз ежедневной проверки: скопление задач в очереди ожидается {date, date, medium}.",
   "admin.incidentText.predictions": "Проверить прогнозы в центре оповещений администратора",
   "admin.incidentText.privilege": "Требуемое право: {privilege}",
   "admin.incidentText.provider": "Сбои у поставщиков моделей для {use}",
-  "admin.incidentText.reason": "Инцидент AIOps {severity} в {component}",
-  "admin.incidentText.resolve": "Отметить как решённое",
+  "admin.incidentText.reason": "Инцидент AIOps ({severity}): {component}",
+  "admin.incidentText.resolve": "Отметить как решённый",
   "admin.incidentText.retries": "Фоновая задача {id} ({label}) завершилась ошибкой после всех повторных попыток.",
   "admin.incidentText.runbook": "Регламент: {skill}",
-  "admin.incidentText.security": "Центр оповещений безопасности: {kind} (событий: {count, number}).",
+  "admin.incidentText.security":
+    "Центр оповещений безопасности: {kind} ({count, plural, one {# событие} few {# события} many {# событий} other {# события}}).",
   "admin.incidentText.stewards":
-    "Создан инцидент {severity} по связанным сигналам ({count, number}) и направлен пользователям с правом {privilege} и ответственным лицам ({stewards, number}).",
-  "admin.incidentText.task": "Фоновая задача перенесена в очередь необработанных сообщений ({label})",
+    "Создан инцидент ({severity}) на основе {count, plural, one {# связанного сигнала} few {# связанных сигналов} many {# связанных сигналов} other {# связанного сигнала}}; уведомление направлено пользователям с правом {privilege} и {stewards, plural, one {# ответственному} few {# ответственным} many {# ответственным} other {# ответственного}}.",
+  "admin.incidentText.task": "Фоновая задача перемещена в очередь необработанных задач ({label})",
   "admin.notify.emergencyStop.activated": "P0: включена аварийная остановка для всей организации",
   "admin.notify.emergencyStop.activatedBody":
     "Остановку включил пользователь {actor}. Причина: {reason}. Проактивные запуски агента рабочего пространства и автоматические исправления AIOps приостановлены.",
@@ -106,7 +108,7 @@ export default {
     "Остановку отменил пользователь {actor}{note}. Проактивные запуски агента рабочего пространства и проверки AIOps можно возобновить.",
   "admin.notify.incident.opened": "Сбой в работе ({severity}): {title}",
   "admin.notify.incident.openedBody":
-    "Сбой компонента {component} направлен пользователям с правом {privilege}. Для диагностики откройте центр оповещений в консоли администратора.",
+    "Сбой компонента {component} — уведомление направлено пользователям с правом {privilege}. Для диагностики откройте центр оповещений в консоли администратора.",
   "admin.notify.patrol.budget_exhaustion":
     "Прогноз работы системы ({severity}): месячный бюджет моделей почти исчерпан",
   "admin.notify.patrol.budget_exhaustion.body":
@@ -122,7 +124,7 @@ export default {
   "admin.notify.patrol.prediction": "Прогноз работы системы ({severity}): {title}",
   "admin.notify.patrol.predictionBody": "{summary}",
   "admin.notify.patrol.queue_backlog": "Прогноз работы системы ({severity}): скопление задач в очереди",
-  "admin.notify.patrol.queue_backlog.body": "Ожидается скопление задач в очереди {date}.",
+  "admin.notify.patrol.queue_backlog.body": "Скопление задач в очереди ожидается {date}.",
   "admin.patrol.age": "Последнее проверенное резервное копирование завершено {hours, number} ч назад.",
   "admin.patrol.approaching": "Скоро истечёт срок действия сертификата TLS",
   "admin.patrol.backlog": "Обнаружено скопление задач (в очереди: {queued, number}, с ошибками: {failed, number})",
@@ -131,8 +133,8 @@ export default {
     "Проверенные резервные копии не найдены. Настройте автоматическое резервное копирование или выполните ows backup.",
   "admin.patrol.backupRecent": "Последнее проверенное резервное копирование завершено {hours, number} ч назад.",
   "admin.patrol.backupStale":
-    "Последнее проверенное резервное копирование завершено {hours, number} ч назад (больше целевых 24 ч).",
-  "admin.patrol.backups": "Проверенные недавние резервные копии",
+    "Последняя проверенная резервная копия создана {hours, number} ч назад (превышает целевые 24 ч).",
+  "admin.patrol.backups": "Недавние проверенные резервные копии",
   "admin.patrol.budget": "На модели потрачено {percent, number, ::percent scale/0.01} месячного бюджета.",
   "admin.patrol.budgetAlert": "Расходы на модели достигли {percent, number, ::percent scale/0.01} бюджета",
   "admin.patrol.budgetDegraded":
@@ -147,15 +149,15 @@ export default {
   "admin.patrol.degraded":
     "Поставщиков со сбоями: {count, number}. Расходы на модели за месяц: {amount, number, ::.00} USD (месячный лимит не задан).",
   "admin.patrol.diagnosis":
-    "Диагностика с помощником недоступна, так как модель ИИ не настроена. Чтобы включить диагностику с ИИ, настройте подключение к модели в разделе «Консоль администратора › Приложения › Модели ИИ и политики». Проверки по правилам инструкции по-прежнему доступны.",
-  "admin.patrol.disk": "Свободное место на диске и прогноз роста",
+    "Диагностика с ассистентом недоступна, так как модель ИИ не настроена. Чтобы включить диагностику с ИИ, настройте подключение к модели в разделе «Администрирование › Приложения › Модели ИИ и политики». Стандартные проверки по регламенту по-прежнему доступны.",
+  "admin.patrol.disk": "Свободное место на диске и прогноз заполнения",
   "admin.patrol.expiry":
     "Срок действия сертификата TLS истекает через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
   "admin.patrol.failures":
-    "Сбои синхронизации данных или процессов (сбойных процессов: {flows, number}, ошибок синхронизации: {errors, number})",
-  "admin.patrol.flows": "Запуски автоматизированных процессов",
-  "admin.patrol.flowsFailed": "Неудачных запусков процессов: {count, number}.",
-  "admin.patrol.flowsOk": "Сбоев при выполнении процессов не обнаружено.",
+    "Сбои синхронизации данных и потоков (сбойных потоков: {flows, number}, ошибок синхронизации: {errors, number})",
+  "admin.patrol.flows": "Запуски потоков автоматизации",
+  "admin.patrol.flowsFailed": "Неудачных запусков потоков: {count, number}.",
+  "admin.patrol.flowsOk": "Сбоев при выполнении потоков не обнаружено.",
   "admin.patrol.full":
     "При таких темпах диск заполнится примерно через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} (прогноз на {date, date, medium}).",
   "admin.patrol.growth":
@@ -167,12 +169,12 @@ export default {
   "admin.patrol.overdue": "Проверка резервной копии просрочена ({hours, number} ч)",
   "admin.patrol.prediction":
     "Срок действия сертификата TLS истечёт примерно через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} ({date, date, medium}).",
-  "admin.patrol.providerWarning": "Подключения к поставщикам моделей ИИ со сбоями: {count, number}",
-  "admin.patrol.queueSummary": "Очереди: в очереди: {queued, number}, с ошибками: {failed, number}.",
+  "admin.patrol.providerWarning": "Подключений к поставщикам моделей ИИ со сбоями: {count, number}",
+  "admin.patrol.queueSummary": "Очереди: {queued, number} в ожидании, {failed, number} с ошибками.",
   "admin.patrol.queues": "Длина очередей задач и состояние обработчиков",
   "admin.patrol.restore": "Восстановленный сервер заблокирован до проверки резервной копии",
   "admin.patrol.result":
-    "Инструкция {skill}: {causes} (не пройдено проверок: {failed, number}, предложено мер для подтверждения: {count, number}).",
+    "Регламент {skill}: {causes} (не пройдено проверок: {failed, number}, предложено мер для подтверждения: {count, number}).",
   "admin.patrol.short":
     "Срок действия сертификата TLS истекает через {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} (меньше порога в 14 дней).",
   "admin.patrol.sync": "Конвейеры синхронизации и импорта данных",
@@ -181,16 +183,16 @@ export default {
   "admin.patrol.uncapped": "Расходы на модели за месяц: {amount, number, ::.00} USD (месячный лимит не задан).",
   "admin.patrol.usage": "Использовано {percent, number, ::percent scale/0.01} места на диске.",
   "admin.patrol.verify": "После восстановления сервер запущен в режиме блокировки. Требуется проверка администратором.",
-  "admin.posture.auth.mfa.current": "Двухэтапная аутентификация: {step}, Ключи безопасности: {keys}",
+  "admin.posture.auth.mfa.current": "Двухэтапная аутентификация: {step}, ключи безопасности: {keys}",
   "admin.posture.auth.mfa.fail": "Участники могут войти только по паролю без второго фактора аутентификации.",
-  "admin.posture.auth.mfa.pass": "Двухэтапная аутентификация: {step}, Ключи безопасности: {keys}.",
+  "admin.posture.auth.mfa.pass": "Двухэтапная аутентификация: {step}, ключи безопасности: {keys}.",
   "admin.posture.auth.mfa.recommendation":
     "Требуйте от всех участников двухэтапную аутентификацию или аппаратные ключи безопасности для защиты от подстановки украденных паролей и фишинга.",
   "admin.posture.auth.mfa.title": "Требовать двухэтапную аутентификацию или аппаратные ключи безопасности",
   "admin.posture.auth.password_policy.current":
-    "Минимальная длина: {length, number}, Проверка надёжности: {strong}, разрешение повторного использования: {reuse}",
+    "Минимальная длина: {length, number}, проверка надёжности: {strong}, повторное использование: {reuse}",
   "admin.posture.auth.password_policy.fail":
-    "Минимальная длина: {length, number} (рекомендуется не менее 12 символов). Проверка надёжности: {strong}, разрешение повторного использования: {reuse}.",
+    "Минимальная длина: {length, number} (рекомендуется не менее 12 символов). Проверка надёжности: {strong}, повторное использование: {reuse}.",
   "admin.posture.auth.password_policy.pass":
     "Минимальная длина: {length, number}. Проверка надёжности включена, повторное использование запрещено.",
   "admin.posture.auth.password_policy.recommendation":
@@ -206,7 +208,7 @@ export default {
   "admin.posture.auth.session_lifetime.title": "Ограничить длительность сеансов в браузере и подключённых приложениях",
   "admin.posture.auth.sso.fail": "В этой организации не включены внешние поставщики удостоверений SAML 2.0 или OIDC.",
   "admin.posture.auth.sso.pass":
-    "Активных провайдеров единого входа (SSO) в организации: {count, number}{deployment, select, yes {, также включён OIDC для развёртывания} other {}}.",
+    "{count, plural, one {Включён # поставщик SSO организации} few {Включены # поставщика SSO организации} many {Включено # поставщиков SSO организации} other {Включено # поставщика SSO организации}}{deployment, select, yes { и OIDC для развёртывания} other {}}.",
   "admin.posture.auth.sso.recommendation":
     "В настройках единого входа подключите Okta, Microsoft Entra ID или Google Workspace через SAML 2.0 или OIDC для централизованного управления жизненным циклом учётных записей.",
   "admin.posture.auth.sso.title": "Настроить корпоративный единый вход (OIDC или SAML 2.0)",
@@ -221,10 +223,12 @@ export default {
   "admin.posture.directory.admin_hygiene.recommendation":
     "Разрешайте вступление только по приглашению или через подтверждённый домен. Предоставляйте роли администратора организации только ответственным ИТ-специалистам.",
   "admin.posture.directory.admin_hygiene.title": "Минимизировать права администраторов и ограничить вступление",
-  "admin.posture.directory.scim.current": "Активные токены: {count, number}",
+  "admin.posture.directory.scim.current":
+    "{count, plural, one {# активный токен} few {# активных токена} many {# активных токенов} other {# активного токена}}",
   "admin.posture.directory.scim.fail":
     "Нет активных токенов входящей синхронизации SCIM 2.0. При увольнении сотрудников их учётные записи нужно блокировать вручную.",
-  "admin.posture.directory.scim.pass": "Настроено активных токенов синхронизации SCIM 2.0: {count, number}.",
+  "admin.posture.directory.scim.pass":
+    "{count, plural, one {Настроен # активный токен} few {Настроены # активных токена} many {Настроено # активных токенов} other {Настроено # активного токена}} синхронизации SCIM 2.0.",
   "admin.posture.directory.scim.recommendation":
     "Создайте Bearer-токен SCIM 2.0 с ограниченными правами и подключите Okta, Microsoft Entra ID или Google Cloud Identity, чтобы сразу завершать сеансы сотрудников при отключении их учётных записей.",
   "admin.posture.directory.scim.title": "Автоматизировать отключение пользователей через входящие запросы SCIM 2.0",
@@ -234,25 +238,24 @@ export default {
   "admin.posture.governance.retention.pass":
     "Правила хранения: {rules, number}. Действующие правовые блокировки удаления: {holds, number}.",
   "admin.posture.governance.retention.recommendation":
-    "В разделе «Консоль администратора › Безопасность › Хранение данных» задайте правила хранения или правовые блокировки удаления данных организации для соблюдения норм и требований к раскрытию доказательств.",
-  "admin.posture.governance.retention.title":
-    "Настроить правила хранения данных или блокировки удаления в правовых целях",
+    "В разделе «Администрирование › Безопасность › Хранение данных» задайте правила хранения или правовые блокировки удаления данных организации для соблюдения норм и требований к раскрытию доказательств.",
+  "admin.posture.governance.retention.title": "Настроить правила хранения данных или правовые блокировки удаления",
   "admin.posture.mail.security.current":
     "Фильтр спама: {spam}, проверка на вирусы: {virus}, блокировка исполняемых файлов: {block}",
   "admin.posture.mail.security.fail":
-    "Выявлены пробелы в защите почты (Фильтр спама: {spam}, проверка на вирусы: {virus}, блокировка исполняемых файлов: {block}).",
+    "Выявлены пробелы в защите почты (фильтр спама: {spam}, проверка на вирусы: {virus}, блокировка исполняемых файлов: {block}).",
   "admin.posture.mail.security.pass":
-    "Включены фильтрация спама, проверка на вирусы и блокировка исполняемых вложений{domains, plural, =0 {} other { (проверено доменов: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
+    "Включены фильтрация спама, проверка на вирусы и блокировка исполняемых вложений{domains, plural, =0 {} one { (подтверждённые домены: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)} few { (подтверждённые домены: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)} many { (подтверждённые домены: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)} other { (подтверждённые домены: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
-    "Не отключайте фильтр спама, поиск вредоносных программ и блокировку исполняемых вложений. Проверьте записи SPF, DKIM и DMARC всех почтовых доменов.",
+    "Не отключайте фильтр спама, проверку на вирусы и блокировку исполняемых вложений. Проверьте записи SPF, DKIM и DMARC для всех почтовых доменов.",
   "admin.posture.mail.security.title": "Проверить фильтры безопасности почты и защиту SPF/DKIM/DMARC",
   "admin.posture.sharing.trusted_domains.current": "Только доверенные домены (в списке: {count, number})",
   "admin.posture.sharing.trusted_domains.fail":
     "Участники могут делиться файлами, приглашать гостей и отправлять сообщения в любые внешние домены.",
   "admin.posture.sharing.trusted_domains.pass":
-    "Внешний доступ ограничен проверенными доверенными доменами партнёров ({count, number}).",
+    "Внешний доступ ограничен подтверждёнными и доверенными доменами партнёров ({count, number}).",
   "admin.posture.sharing.trusted_domains.recommendation":
-    "Включите доверенные домены партнёров, чтобы избежать случайной утечки данных на неодобренные внешние домены.",
+    "Включите параметр «Доверенные домены партнёров», чтобы предотвратить случайную утечку данных в неодобренные внешние домены.",
   "admin.posture.sharing.trusted_domains.title": "Ограничить внешний доступ и приглашения гостей доверенными доменами",
   "admin.posture.sharing.trusted_domains.unrestricted": "Внешние домены без ограничений",
   "admin.posture.transport.https.current": "Обязательно: {enabled}, URL развёртывания: {scheme}",
@@ -261,26 +264,26 @@ export default {
   "admin.posture.transport.https.recommendation":
     "Переведите рабочее пространство на HTTPS и включите обязательное шифрование, чтобы при входе, вызовах API и запросах SCIM всегда использовался TLS.",
   "admin.posture.transport.https.title": "Требовать зашифрованные соединения HTTPS/TLS",
-  "admin.posture.transport.https.url": "Шифрование обязательно, но адрес рабочего пространства не использует HTTPS.",
-  "admin.posture.value.anyone": "Все",
+  "admin.posture.transport.https.url":
+    "Обязательное шифрование соединений включено, но адрес рабочего пространства не использует HTTPS.",
+  "admin.posture.value.anyone": "любой пользователь",
   "admin.posture.value.configured": "Настроено",
-  "admin.posture.value.disabled": "Отключено",
+  "admin.posture.value.disabled": "отключено",
   "admin.posture.value.domain": "подтверждённый домен",
-  "admin.posture.value.invitation": "Только по приглашению",
+  "admin.posture.value.invitation": "только по приглашению",
   "admin.posture.value.notConfigured": "Не настроено",
   "admin.posture.value.off": "выкл.",
   "admin.posture.value.on": "вкл.",
-  "admin.posture.value.optional": "Необязательно",
-  "admin.posture.value.required": "Обязательно",
+  "admin.posture.value.optional": "необязательно",
+  "admin.posture.value.required": "обязательно",
   "admin.runbook.accepted":
     "Сейчас нет отказов в приёме учётных данных. Возможна проблема с передачей данных или вышестоящим сервисом.",
   "admin.runbook.auth": "Проверить всплески неудачных входов, ошибки SAML и активные сеансы",
   "admin.runbook.authCause":
-    "Атака с подстановкой украденных данных, просроченный сертификат SAML IdP или захват активного сеанса.",
-  "admin.runbook.authState":
-    "Замечены аномальные ошибки аутентификации, отказы SSO или повышение критических привилегий.",
+    "Атака с подстановкой украденных данных, просроченный сертификат SAML IdP или компрометация активного сеанса.",
+  "admin.runbook.authState": "Замечены аномальные ошибки аутентификации, отказы SSO или критическое повышение прав.",
   "admin.runbook.backlog": "Данные инцидента указывают на переполнение очереди или сбой обработчика.",
-  "admin.runbook.backup": "Проверить завершение последних резервных копий и статус проверки восстановления",
+  "admin.runbook.backup": "Проверить завершение последнего резервного копирования и статус проверки восстановления",
   "admin.runbook.backupCause":
     "Хранилище копий недоступно, срок действия учётных данных истёк или при выгрузке закончилось место на диске.",
   "admin.runbook.backupFallback":
@@ -290,7 +293,7 @@ export default {
   "admin.runbook.backupRun": "Запустить резервное копирование с проверкой целостности архива",
   "admin.runbook.backupState": "Плановая проверка выявила устаревшие, отсутствующие или сбойные резервные копии.",
   "admin.runbook.backupVerify":
-    "Убедитесь, что копирование завершилось без ошибок и контрольная сумма архива совпадает.",
+    "Убедитесь, что резервное копирование завершилось без ошибок и контрольная сумма архива верна.",
   "admin.runbook.bounceCause":
     "Доля возвратов резко выросла сразу после сбоев аутентификации или передачи исходящих писем.",
   "admin.runbook.bounces": "Участились возвраты или задержки доставки исходящих писем.",
@@ -300,21 +303,21 @@ export default {
     "Не удалось автоматически продлить сертификат через ACME или истекает срок действия вручную установленного сертификата TLS.",
   "admin.runbook.certCount": "Сертификатов с истекающим в течение 14 дней сроком действия: {count, number}.",
   "admin.runbook.certificate": "Проверить сроки действия сертификатов TLS для HTTPS, LAN и шлюза",
-  "admin.runbook.cleanup": "Удалить просроченные экспорты и файлы из корзины, изменить лимиты хранилища",
+  "admin.runbook.cleanup": "Удалить просроченные экспорты и файлы из корзины и скорректировать лимиты хранилища",
   "admin.runbook.cleanupFallback":
     "Увеличьте том хоста или настройте совместимое с S3 объектное хранилище (`WORKSPACE_STORAGE=s3`).",
   "admin.runbook.cleanupInfo":
-    "Удаляет просроченные временные архивы экспорта без юридического запрета на удаление и снижает пороги использования места для каждого пользователя.",
+    "Удаляет просроченные временные архивы экспорта, на которые не действует правовая блокировка удаления, и снижает лимиты места для пользователей.",
   "admin.runbook.cleanupVerify":
     "Проверьте, что места на диске стало больше и по прогнозу его хватит более чем на 60 дней.",
   "admin.runbook.collab": "Проверить комнаты WebSocket для совместной работы и готовность базы данных",
   "admin.runbook.collabCause":
     "Перезапуск службы совместной работы, конкуренция за подключения к базе данных или тайм-аут простоя WebSocket на прокси.",
-  "admin.runbook.collabState": "Данные инцидента указывают на снижение качества сеансов совместной работы.",
+  "admin.runbook.collabState": "Данные инцидента указывают на сбои в сеансах совместной работы.",
   "admin.runbook.contact":
     "Внешний контакт для справки: {contact}. Связаться с ним может только ответственный вручную. Автоматическая отправка писем отключена.",
-  "admin.runbook.credential.aging_key": "Истекает срок действия ключа API",
-  "admin.runbook.credential.oauth_refresh_error": "Ошибка обновления OAuth",
+  "admin.runbook.credential.aging_key": "Устаревающий ключ API",
+  "admin.runbook.credential.oauth_refresh_error": "Ошибка обновления токена OAuth",
   "admin.runbook.credential.refused_signin": "Во входе отказано",
   "admin.runbook.credentialCause":
     "Повторные сбои вызваны проблемой с учётными данными внешнего подключения ({issue}).",
@@ -333,14 +336,14 @@ export default {
   "admin.runbook.expiring": "Срок действия сертификата TLS для передачи почты истекает менее чем через 14 дней.",
   "admin.runbook.fallback": "Проверить подключение к поставщику и переключить затронутую роль на резервную модель",
   "admin.runbook.fallbackAction":
-    "Включите уведомление о переходе в режим только с правилами или настройте месячные лимиты в разделе «Администрирование › Приложения › Модели ИИ».",
+    "Включите уведомление о переходе в режим работы только по правилам или настройте месячные лимиты в разделе «Администрирование › Приложения › Модели ИИ».",
   "admin.runbook.fallbackInfo":
     "Проверяет сбойное подключение к поставщику и привязывает затронутую роль к настроенной резервной модели.",
   "admin.runbook.fallbackVerify":
     "Проверьте, что `models.connection.test` проходит успешно, а запросы к Copilot и ИИ завершаются без ошибок поставщика.",
   "admin.runbook.held":
-    "Защитный механизм изолировал {name} для защиты процессов рабочего пространства (приостановлено запусков: {count, number}).",
-  "admin.runbook.isolated": "Защитный механизм изолировал {name} для защиты процессов рабочего пространства.",
+    "Защитный механизм изолировал {name} для защиты потоков рабочего пространства ({count, plural, one {приостановлен # запуск} few {приостановлены # запуска} many {приостановлено # запусков} other {приостановлено # запуска}}).",
+  "admin.runbook.isolated": "Защитный механизм изолировал {name} для защиты потоков рабочего пространства.",
   "admin.runbook.mailCause": "Нужно проверить ретранслятор исходящей почты или подтверждение домена.",
   "admin.runbook.mailDelivery": "Проверить показатели доставки и возврата исходящих писем",
   "admin.runbook.mailTls": "Проверить срок действия сертификата TLS почтового транспорта",
@@ -353,17 +356,17 @@ export default {
   "admin.runbook.outside": "внешнее подключение",
   "admin.runbook.outsideCause":
     "Число последовательных ошибок внешней конечной точки {name} превысило порог срабатывания защиты.",
-  "admin.runbook.pause": "Проверить проблемное подключение к данным и приостановить сбойные процессы",
+  "admin.runbook.pause": "Проверить проблемное подключение к данным и приостановить сбойные потоки",
   "admin.runbook.pauseFallback":
     "Замените учётные данные подключения в разделе «Администрирование › Приложения › Синхронизация данных» и подтвердите расхождение схемы.",
   "admin.runbook.pauseInfo":
-    "Приостанавливает сбойную автосинхронизацию, чтобы избежать потока ошибок, и проверяет подключение без удаления синхронизированных записей.",
+    "Приостанавливает сбойную автосинхронизацию, чтобы избежать лавины ошибок, и проверяет подключение без удаления синхронизированных записей.",
   "admin.runbook.pauseVerify": "Убедитесь, что подключение проходит проверку и время синхронизации обновляется.",
   "admin.runbook.probe": "Проверить {name} и при восстановлении возобновить приостановленные запуски",
   "admin.runbook.probeFallback":
-    "Оставьте защиту открытой для изоляции сбойных вызовов и попросите ответственного лично связаться с внешним контактом. Не отправляйте письма автоматически. Никогда не запрашивайте учётные данные внешнего администратора.",
+    "Оставьте защитный механизм включённым для изоляции сбойных вызовов и уведомите ответственного, чтобы он связался с внешним контактом вручную. Не отправляйте письма автоматически и никогда не запрашивайте учётные данные внешнего администратора.",
   "admin.runbook.probeInfo":
-    "Переводит защиту подключения в полуоткрытый режим и отправляет один запрос на чтение. При успехе закрывает защиту и возобновляет процессы. Не восстанавливает внешние системы и не отправляет письма внешним контактам.",
+    "Переводит защитный механизм подключения в режим пробной проверки и отправляет один запрос на чтение. При успехе снимает блокировку и возобновляет приостановленные потоки. Не восстанавливает внешние системы и не отправляет письма внешним контактам.",
   "admin.runbook.probeVerify":
     "Убедитесь, что automation.health.get сообщает breakerState === 'closed' и приостановленные запуски возобновлены.",
   "admin.runbook.queueCause":
@@ -387,7 +390,7 @@ export default {
     "Убедитесь, что `/workspace-api/health/ready` возвращает 200 и версии всех узлов кластера совпадают.",
   "admin.runbook.renew": "Продлить истекающий сертификат TLS и перезагрузить конечную точку",
   "admin.runbook.renewFallback":
-    "Проверьте доступность проверки ACME по DNS или HTTP. Загрузите новый сертификат вручную в разделе «Администрирование › Аккаунт › HTTPS и доверие к устройствам».",
+    "Проверьте доступность ACME по DNS или HTTP и загрузите сертификат вручную в разделе «Администрирование › Аккаунт › HTTPS и доверие к устройствам».",
   "admin.runbook.renewInfo":
     "Обновляет сертификат TLS и перезагружает конечную точку HTTPS без перезапуска активных подключений к базе данных.",
   "admin.runbook.renewVerify":
@@ -397,14 +400,14 @@ export default {
     "Проверьте состояние обработчика, перезапустите его службу или проверьте загрузку пула подключений к базе данных.",
   "admin.runbook.retryInfo":
     "Повторно ставит восстанавливаемые задачи в очередь с растущей задержкой и изолирует постоянно сбойные задачи без потери исходящих событий.",
-  "admin.runbook.retryVerify": "Проверьте, что очередь сокращается, а задержка отправки меньше 10 секунд.",
-  "admin.runbook.revoke": "Отозвать подозрительные сеансы и сделать двухэтапную проверку обязательной",
+  "admin.runbook.retryVerify": "Проверьте, что очередь сокращается, а задержка отправки стала меньше 10 секунд.",
+  "admin.runbook.revoke": "Отозвать подозрительные сеансы и сделать двухэтапную аутентификацию обязательной",
   "admin.runbook.revokeFallback":
     "При подозрении на продолжающийся взлом включите аварийную остановку для всей организации и замените ключи подписи SSO.",
   "admin.runbook.revokeInfo":
-    "Немедленно завершает выбранные сеансы и усиливает политику входа, сохраняя аккаунты пользователей.",
+    "Немедленно завершает выбранные сеансы и ужесточает политику входа, не удаляя учётные записи пользователей.",
   "admin.runbook.revokeVerify":
-    "Убедитесь, что доля неудачных входов снизилась и в затронутых аккаунтах нет несанкционированных сеансов.",
+    "Убедитесь, что доля неудачных входов снизилась и в затронутых аккаунтах нет несанкционированных активных сеансов.",
   "admin.runbook.rooms":
     "Активных комнат: {rooms, number}, участников: {people, number}, активных сокетов: {sockets, number}.",
   "admin.runbook.rotate": "Заменить истекающий сертификат TLS для передачи почты",
@@ -418,14 +421,14 @@ export default {
   "admin.runbook.saveFallback":
     "Проверьте тайм-аут WebSocket на обратном прокси и перезапустите процесс `apps/collab`.",
   "admin.runbook.saveInfo":
-    "Проверяет хранилище совместной работы и переподключение редакторов с несохранёнными изменениями без потери данных.",
+    "Проверяет состояние хранилища совместной работы и обеспечивает корректное переподключение редакторов с несохранёнными изменениями без потери данных.",
   "admin.runbook.saveVerify": "Проверьте готовность службы совместной работы и сохранение правок на всех клиентах.",
   "admin.runbook.state.degraded": "Работает с ограничениями",
   "admin.runbook.state.disabled": "Отключено",
   "admin.runbook.state.held": "Приостановлено",
   "admin.runbook.state.ok": "Работает",
   "admin.runbook.state.running": "Выполняется",
-  "admin.runbook.sync": "Проверить сбои процессов, подключения синхронизации и расхождения схемы",
+  "admin.runbook.sync": "Проверить сбои потоков, подключения синхронизации данных и расхождения схемы",
   "admin.runbook.syncCause":
     "Изменилась схема источника, истёк срок действия учётных данных внешнего подключения или превышен лимит запросов.",
   "admin.runbook.syncState": "В последних запусках обнаружены ошибки синхронизации или импорта данных.",
@@ -435,7 +438,7 @@ export default {
   "admin.runbook.upgradeCause":
     "Сбой проверки миграции после обновления, приостановка обработчика после восстановления или разные версии на узлах кластера.",
   "admin.runbook.upgradeState": "Данные инцидента указывают на проблему с обновлением или миграцией.",
-  "admin.runbook.usage": "Диск занят на {percent, number, ::percent scale/0.01} (свободно {available, number} GiB).",
+  "admin.runbook.usage": "Диск занят на {percent, number, ::percent scale/0.01} (свободно {available, number} ГиБ).",
   "admin.runbook.valid": "Ни один активный сертификат TLS не истекает в ближайшие 14 дней.",
   "admin.runbook.version": "Версия {version} · Состояние: {status} · Обработчик: {worker}",
   "admin.stop.activated": "Состояние: действует",
@@ -447,12 +450,12 @@ export default {
   "admin.stop.open": "Открыть центр оповещений администратора",
   "admin.stop.reason": "Причина: {reason}",
   "admin.verify.breaker": "Автомат защиты замкнут. Возобновлено приостановленных запусков: {count, number}.",
-  "admin.verify.breakerOpen": "Автомат защиты остаётся разомкнутым для защиты процессов.",
+  "admin.verify.breakerOpen": "Автомат защиты остаётся разомкнутым для защиты потоков.",
   "admin.verify.collaboration": "Служба совместной работы готова, база данных подключена.",
   "admin.verify.confirmed": "Проверка в реальном времени подтвердила восстановление. {detail}",
   "admin.verify.disk": "Не удалось получить данные об использовании диска.",
   "admin.verify.executed": "Выполнен подтверждённый шаг исправления «{title}»{note}.",
-  "admin.verify.expiring": "Сертификатов TLS с истечением срока действия в течение 14 дней: {count, number}.",
+  "admin.verify.expiring": "Сертификатов TLS, истекающих в ближайшие 14 дней: {count, number}.",
   "admin.verify.failed": "Не удалось выполнить операцию исправления {capability}.",
   "admin.verify.next": "Следующий шаг инструкции ({id}): {title}. Запасной вариант: {fallback}",
   "admin.verify.no": "Нет",
@@ -470,13 +473,13 @@ export default {
     "Очередь: ошибок — {failed, number} (было {before, number}), ожидают — {queued, number}, задержка отправки — {lag, number} с. Обработчик: {worker}.",
   "admin.verify.recommend": "{summary} Рекомендуемый следующий шаг: {next}",
   "admin.verify.risk":
-    "Требуют действий проверки безопасности с высоким уровнем риска: {count, number}. Примените соответствующую политику входа или включите аварийную остановку.",
-  "admin.verify.secure": "Нет требующих действий проверок входа с высоким уровнем риска.",
+    "Проверок безопасности с высоким уровнем риска, требующих действий: {count, number}. Примените соответствующую политику входа или включите аварийную остановку.",
+  "admin.verify.secure": "Нет проверок входа с высоким уровнем риска, требующих действий.",
   "admin.verify.sender":
-    "Служба отправки готова. Тестовое письмо поставлено в очередь, за ближайшие 14 дней не истечёт срок ни одного сертификата TLS.",
+    "Служба отправки готова. Тестовое письмо поставлено в очередь, и ни один сертификат TLS не истекает в ближайшие 14 дней.",
   "admin.verify.senderReady": "Служба отправки готова.",
   "admin.verify.senderUnavailable": "Служба отправки не готова.",
-  "admin.verify.sync": "Неудачных процессов: {failed, number}. Ошибок синхронизации: {errors, number}.",
+  "admin.verify.sync": "Потоков со сбоями: {failed, number}. Ошибок синхронизации: {errors, number}.",
   "admin.verify.testFail": "Проверка после действия не пройдена (тестовый запрос): {check}",
   "admin.verify.testPass": "Проверка после действия пройдена (тестовый запрос): {check}",
   "admin.verify.tls": "Все отслеживаемые сертификаты TLS действительны ещё более 14 дней.",

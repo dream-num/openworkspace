@@ -1,5 +1,5 @@
 export default {
-  "recording.disabled": "貴組織不允許錄製。管理員可以在「管理控制台 › 應用程式 › 錄製」中允許錄製。",
+  "recording.disabled": "你的組織不允許錄製。管理員可以在「管理控制台 › 應用程式 › 錄製」中允許錄製。",
   "recording.encrypted": "這通電話的媒體採用端對端加密，伺服器錄製程式無法讀取，因此無法錄製。",
   "recording.hosts": "只有會議主持人可以錄製。",
   "recording.idle": "這通電話目前沒有在錄製。",

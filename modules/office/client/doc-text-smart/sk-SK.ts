@@ -58,7 +58,7 @@ export default {
     before: "Pred rozhovorom",
     questions: "Dnešné otázky",
     preparation: "Drew prinesie ukážku nedávnej práce. Max prinesie príklad spätnej väzby od partnerského tímu.",
-    prompts: "Čo ti na poslednej kontrole išlo ľahko? Kde sme stratili čas? Čo chceš viesť samostatne?",
+    prompts: "Čo vám na poslednej kontrole išlo ľahko? Kde sme stratili čas? Čo by ste chceli viesť samostatne?",
     success: "01   Čo sa podarilo",
     workshop:
       "Prvú polovicu dielne s klientom viedol Drew. Náčrt prihlasovania pomohol skupine dohodnúť sa, kedy má prácu prevziať ďalší tím.",
@@ -255,7 +255,7 @@ export default {
     shortlist: "Užší výber",
     fabric: "Príliv    /    Porovnať veľkú vzorku s plátnom stanu.",
     plate: "Ruža    /    Vyrobiť jednu tabuľku s číslom v skutočnej veľkosti.",
-    sample: "Hlina    /    Odložiť vzorku papiera do zložky pre tlačiareň.",
+    sample: "Hlina    /    Odložiť vzorku papiera do priečinka pre tlačiareň.",
     critique: "Poznámky z hodnotenia",
     notes:
       "Ruža pri západe slnka vyzerala červeno. Pred objednaním všetkých tabuliek ďalšiu skúšku odfotíme napoludnie aj o šiestej.",
@@ -279,7 +279,7 @@ export default {
     names: "Na dvoch pohároch sú podobné mená.",
     scene: "Čo zmeníme",
     screen:
-      "02   /   Vedľa mlynčeka dáme malú obrazovku s číslom objednávky. Rovnaké číslo uvedieme na účtenke a na pohári.",
+      "02   /   Vedľa mlynčeka dáme malú obrazovku s číslom objednávky. Rovnaké číslo uvedieme na bločku a na pohári.",
     test: "Ďalšia skúška",
     states: "Nakresliť tri stavy obrazovky a overiť čitateľnosť z diaľky.",
     travellers: "Požiadať piatich cestujúcich, aby našli objednávku bez slovnej nápovede.",
@@ -317,7 +317,7 @@ export default {
     cat: "Ryšavý kocúr na slnečnom žltom pozadí",
     title: "Víkend s Pipom",
     dates: "DOMÁCE POKYNY    /    12. – 13. SEPTEMBRA                            OPATRUJE     /     SAM",
-    warning: "Pip čakáva pri dverách. Skôr než otvoríš vchodové dvere, zavri dvere na chodbe.",
+    warning: "Pip čakáva pri dverách. Skôr než otvoríte vchodové dvere, zavrite dvere na chodbe.",
     routine: "Zvyčajný režim",
     time: "Čas",
     action: "Čo urobiť",
@@ -336,11 +336,11 @@ export default {
     sunday: "Nedeľa   /   Dolej vodu do misky a vráť kľúč.",
     contacts: "Kontakty",
     backup:
-      "Jo   /   jo@example.com        •        V zálohe   /   Kim v byte 3B. Kartička kliniky aj prepravka sú pri vešiaku.",
+      "Jo   /   jo@example.com        •        Záložný kontakt   /   Kim v byte 3B. Kartička kliniky aj prepravka sú pri vešiaku.",
   },
   folioindex: {
     linen: "Jemné tkané pruhy",
-    portrait: "Lin, produktový dizajn",
+    portrait: "Lin, produktový dizajnér",
     masthead: "PREDMETY    /    OBRAZY    /    ŠANGHAJ",
     profile:
       "Vytváram predmety do kuchyne a obrázky, ktoré ukazujú, ako ich ľudia používajú. Začínam návštevou domácnosti alebo dielne.",
@@ -351,7 +351,7 @@ export default {
     design: "Priemyselný dizajn   /   Kiln House",
     direction: "Výtvarné vedenie   /   Orchard Drinks",
     prototypes: "Nižšie osadené ucho uľahčuje stabilné nalievanie. V kaviarni prešli skúškou tri prototypy.",
-    cards: "Na ružovom pozadí v ostrom slnku vznikla séria šiestich kartičiek do regálov pre letnú premiéru.",
+    cards: "Na ružovom pozadí v ostrom slnku vznikla séria šiestich kartičiek do regálov na letnú premiéru.",
     available: "Možnosti spolupráce",
     contact:
       "Každý mesiac prijímam jeden nový projekt. Stručný opis, navrhované termíny a rozpočet pošlite na lin@studio.example.",
@@ -538,7 +538,7 @@ export default {
     crossing: "II     Plavba",
     darkroom: "III     Tmavá komora",
     coat: "Mara na fotografii zazrie na móle známy modrý kabát.",
-    printed: "Ivo priznáva, že fotku vytlačili včera. Plavba trvá hodinu.",
+    printed: "Ivo priznáva, že fotku vyvolali včera. Plavba trvá hodinu.",
     negative: "Pôvodný negatív ukáže, kto stál tesne za okrajom výrezu.",
     scene: "Scéna 04    /    Strojovňa",
     engine:
@@ -550,7 +550,7 @@ export default {
   timetable: {
     masthead: "ŠKOLA DIZAJNU    /    SEPTEMBER    •    4. TÝŽDEŇ",
     title: "Môj rozvrh",
-    start: "Ranné hodiny sa začínajú o 9.00. Na presun medzi severnou budovou a dielňou si nechaj desať minút.",
+    start: "Ranné hodiny sa začínajú o 9.00. Na presun medzi severnou budovou a dielňou si treba nechať desať minút.",
     time: "Čas",
     mon: "Pondelok",
     tue: "Utorok",

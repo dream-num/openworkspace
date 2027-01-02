@@ -3,16 +3,16 @@ export default {
   "region.finding.elsewhere":
     "조직 데이터는 {source}에 있고 이 환경은 {home}에 있습니다. 데이터를 보관하는 배포 환경에서 이전을 요청하세요.",
   "region.finding.idle": "조직에서 진행 중인 작업이 없습니다.",
-  "region.finding.missing": "{target} 리전에 필수 저장소 기능 {storage}이 등록되지 않았습니다.",
+  "region.finding.missing": "{target} 리전에 필수 저장소 기능({storage})이 등록되지 않았습니다.",
   "region.finding.none": "데이터 저장 또는 처리 위치를 명시한 제공업체가 없습니다.",
   "region.finding.outside": "이전 후에는 상주 정책에 따라 다음 제공업체가 허용되지 않습니다: {providers}.",
   "region.finding.policy": "조직의 데이터 상주 정책에 따라 {target} 리전에 저장할 수 있습니다.",
   "region.finding.providers": "이전 후에도 모든 제공업체가 조직의 데이터 상주 정책을 준수합니다.",
   "region.finding.same": "조직이 이미 {target} 리전에 속해 있습니다.",
-  "region.finding.source": "조직 데이터는 현재 리전 {source}에 있습니다.",
+  "region.finding.source": "조직 데이터는 현재 {source} 리전에 있습니다.",
   "region.finding.target": "{target} 리전은 {storage} 저장을 지원합니다.",
   "region.finding.tasks":
-    "진행 중인 작업은 {count, plural, other {#}}개입니다. 전환 중에는 일시중지되고 전환 후에 재개됩니다.",
+    "진행 중인 작업은 {count, plural, other {#}}개입니다. 전환 중에는 일시 중지되고 전환 후에 재개됩니다.",
   "region.finding.transport":
     "이 환경은 단일 리전이라 다른 리전으로 데이터를 전송할 수 없습니다. 여러 리전에는 각각 독립 저장소를 갖춘 셀이 필요합니다.",
   "region.finding.unregistered": "{target} 리전이 등록되지 않았습니다. 배포 관리자가 먼저 등록해야 합니다.",
@@ -26,13 +26,13 @@ export default {
     "인터페이스 언어 {count, number}개 중 {missing, number}개의 번역이 검토 대기 중입니다.",
   "region.operations.moves": "조직을 다른 리전으로 이동할 수 있습니다.",
   "region.operations.noMoves": "이 배포 환경은 한 리전에서만 실행됩니다. 이동을 계획할 수는 있지만 시작할 수 없습니다.",
-  "region.operations.none": "워크스페이스 자체 저장소 외부의 제공업체를 신고한 모듈이 없습니다.",
+  "region.operations.none": "워크스페이스 자체 저장소 외부의 제공업체를 명시한 모듈이 없습니다.",
   "region.operations.providerFailure":
     "{modules}에서 제공업체가 데이터를 저장하고 처리하는 위치를 확인할 수 없습니다. {reason}",
-  "region.operations.providers": "제공업체 {count, number}곳이 데이터 저장 및 처리 위치를 신고했습니다.",
-  "region.operations.residency": "데이터 보존 위치 확인이 응답합니다. 정책은 {keys}에서 읽습니다.",
+  "region.operations.providers": "제공업체 {count, number}곳이 데이터 저장 및 처리 위치를 명시했습니다.",
+  "region.operations.residency": "데이터 상주 확인 기능이 정상 응답합니다. 정책은 {keys}에서 읽습니다.",
   "region.operations.residencyFailure":
-    "데이터 보존 위치를 확인할 수 없어 조직 데이터를 저장, 처리 또는 전송하는 작업이 중단됩니다. {reason}",
+    "데이터 상주 확인을 수행할 수 없어 조직 데이터를 저장, 처리 또는 전송하는 작업이 중단됩니다. {reason}",
   "region.operations.timeZones": "IANA 데이터베이스 {version} 버전의 시간대 {count, number}개를 사용합니다.",
   "region.operations.unknown": "알 수 없음",
   "region.operations.unknownZone": "시간대 데이터베이스 버전을 알 수 없어 일정 계획에 사용하지 않습니다.",
@@ -49,7 +49,7 @@ export default {
   "region.policy.unavailable":
     "조직 데이터의 {action, select, store {저장} process {처리} other {전송}} 허용 위치를 확인할 수 없어 작업을 중단했습니다. {reason}",
   "region.policy.unknown":
-    "조직의 리전 {region}이 이 배포 환경에 등록되지 않았습니다. 운영자가 등록할 때까지 조직 데이터를 다루는 작업이 중단됩니다.",
+    "조직의 {region} 리전이 이 배포 환경에 등록되지 않았습니다. 운영자가 등록할 때까지 조직 데이터를 다루는 작업이 중단됩니다.",
   "region.policy.unspecified": "조직의 데이터 상주 정책에서 전송 대상을 제한하지만 대상이 지정되지 않았습니다.",
   "region.refusal.region": "{region} 리전이 없습니다.",
   "region.refusal.move": "이 조직에 해당 이동 작업이 없습니다.",

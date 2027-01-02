@@ -7,22 +7,23 @@ export default {
   "workspace.androidApps": {
     label: "Android 应用",
     description:
-      "打开工作区链接的 Android 应用，每个写作包名加签名证书的 SHA-256 指纹：com.example.workspace@AB:CD:…。",
+      "打开工作区链接的 Android 应用，每项按“包名@签名证书 SHA-256 指纹”格式填写，例如：com.example.workspace@AB:CD:…。",
   },
   "workspace.appleApps": {
     label: "iOS 应用",
-    description: "打开工作区链接的 iOS 应用，每个写作团队 ID 加 Bundle ID：ABCDE12345.com.example.workspace。",
+    description:
+      "打开工作区链接的 iOS 应用，每项按“团队 ID.Bundle ID”格式填写，例如：ABCDE12345.com.example.workspace。",
   },
   "workspace.auth": {
     label: "登录方式",
     description:
-      "用户的登录方式：local 表示个人工作区，oidc 表示由公司的身份提供方登录的账号，accounts 表示工作区自己保管的账号。",
+      "用户的登录方式：local 表示个人工作区，oidc 表示通过公司身份提供方登录的账号，accounts 表示由工作区自行管理的账号。",
     options: { local: "个人工作区", oidc: "公司登录服务（OIDC）", accounts: "工作区账号" },
   },
   "workspace.brand.color": {
     label: "品牌颜色",
     description:
-      "组织的颜色，以 #rrggbb 表示。它将成为界面的主色，与它相邻的较浅和较深色阶由它推算得出。如果文字用这种颜色或显示在这种颜色上无法看清，则会被拒绝，并给出测得的对比度（4.5:1，WCAG 2.2）。未设置时，界面保留自身的颜色。",
+      "组织的品牌色，以 #rrggbb 格式表示。它将作为界面主色，并据此推算相邻的浅色与深色阶。若文字使用该颜色或显示在该颜色背景上时无法清晰辨认，设置将被拒绝并提示实测对比度（4.5:1，WCAG 2.2）。未设置时保留界面默认配色。",
   },
   "workspace.brand.font": {
     label: "字体",
@@ -80,7 +81,7 @@ export default {
   "workspace.brand.logo": {
     label: "徽标",
     description:
-      "组织的徽标，显示在每个页眉中账号的旁边。它是对工作区所保存图片的引用，由 admin.brand.image.set 写入：位图（静态 SVG 上传后转为 PNG），并受下方限制约束。部署无法通过环境变量设置它。",
+      "组织的徽标，显示在各页面页眉的账号旁。该项引用工作区保存的图片（由 admin.brand.image.set 写入）：仅支持位图（静态 SVG 上传后会转为 PNG），且受下方尺寸与大小限制。部署时无法通过环境变量设置。",
   },
   "workspace.brand.mark": {
     label: "标记",
@@ -94,7 +95,7 @@ export default {
   "workspace.brand.navigation": {
     label: "导航链接",
     description:
-      "组织添加到应用启动器的链接，按顺序排列，每个链接写成标签、竖线和地址：Intranet|https://intranet.example。地址可以是工作区中的页面（#/…）或 https 地址。最多 12 个，这是工作区自己规定的数量。",
+      "组织添加到应用启动器的链接，按顺序排列。每项按“标签|地址”格式填写，例如：Intranet|https://intranet.example。地址支持工作区内部页面（#/…）或 HTTPS 地址。最多可添加 12 个（工作区上限）。",
   },
   "workspace.brand.shape": {
     label: "圆角形状",
@@ -201,7 +202,7 @@ export default {
   },
   "workspace.databaseFailoverWait": {
     label: "故障切换等待时间",
-    description: "PostgreSQL 主库故障切换期间，一次调用等待主库的时长（秒），超时后作为可重试的调用被拒绝。",
+    description: "PostgreSQL 主库故障切换期间，单次调用等待主库就绪的时长（秒），超时后将拒绝该调用并允许重试。",
   },
   "workspace.databasePool": {
     label: "PostgreSQL 连接数",
@@ -226,7 +227,7 @@ export default {
   },
   "workspace.drainSeconds": {
     label: "排空时间",
-    description: "进程被要求停止时，让正在处理的请求和任务完成的时长（秒），之后把剩余任务交还给其他 worker。",
+    description: "进程收到停止信号时，等待正在处理的请求和任务完成的时长（秒），超时后将剩余任务交还给其他 worker。",
   },
   "workspace.embedOrigins": {
     label: "嵌入到门户的来源",
@@ -300,7 +301,7 @@ export default {
   },
   "workspace.metricsToken": {
     label: "指标令牌",
-    description: "Prometheus 读取指标时作为 bearer 携带的令牌。未设置时，任何能访问该监听器的人都能读取。",
+    description: "Prometheus 读取指标时作为 Bearer 凭据携带的令牌。未设置时，任何能访问该监听端口的人均可读取。",
   },
   "workspace.modules": {
     label: "模块",
@@ -391,12 +392,12 @@ export default {
   },
   "workspace.renderPage": {
     label: "渲染页面",
-    description: "绘制文件封面的已构建页面。",
+    description: "用于绘制文件封面的已构建页面。",
   },
   "workspace.requestLifeDays": {
     label: "申请的有效期",
     description:
-      "一项关于授权、确认、访问权限或例外的申请等待其决定人的天数，到期后会转给下一批决定人或失效。这是申请本身的期限，与所申请内容的有效时长无关（AGP-032）。",
+      "授权、确认、访问权限或例外申请等待决策人处理的天数，到期后将转交下一批决策人或自动失效。该期限仅针对申请本身，与所申请内容的有效时长无关（AGP-032）。",
   },
   "workspace.roles": {
     label: "角色",
@@ -447,7 +448,7 @@ export default {
   "workspace.startPage": {
     label: "起始页",
     description:
-      "成员登录后进入的页面：应用 ID（如 drive、chat、mail、calendar、tasks、meet 或 sites），或填写 company 表示公司主页。留空时保持默认（若已指定并发布公司主页且开启了 sites.home.landing，则进入公司主页，否则进入云盘）。",
+      "成员登录后进入的页面：应用 ID（如 drive、chat、mail、calendar、tasks、meet 或 sites），或填写 company 表示公司主页。留空时保持默认（若已指定并发布公司主页且开启了 sites.home.landing，则进入公司主页，否则进入云端硬盘）。",
   },
   "workspace.startPage.personal": {
     label: "允许成员自行选择起始页",

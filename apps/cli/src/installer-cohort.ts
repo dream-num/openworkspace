@@ -34,7 +34,8 @@ export const cohortTerminal = {
     core: (names) =>
       `インストールする機能を選んでください。次の基本機能は必ずインストールされます：${wideItems(names)}。`,
     option: wideOption,
-    choose: "選択を切り替える番号をスペースで区切って入力してください。Enter キーで選択中の機能をインストールします：",
+    choose:
+      "選択を切り替えるには、番号をスペース区切りで入力してください。Enter キーで選択中の機能をインストールします：",
     invalid: (value) => `${value} は一覧にある番号ではありません。`,
     unknown: (ids, available) =>
       `該当する機能がありません：${wideItems(ids)}。利用可能な機能：${wideItems(available)}。`,
@@ -134,7 +135,7 @@ export const cohortTerminal = {
     installing: (ids, path) => `S’estan instal·lant ${ids.length} funcions a ${path}: ${items(ids)}.`,
   },
   "it-IT": {
-    data: (path) => `Dove vuoi salvare i dati dell’area di lavoro? [${path}] `,
+    data: (path) => `Dove vuoi salvare i dati dello spazio di lavoro? [${path}] `,
     core: (names) => `Scegli le funzionalità. Queste funzionalità di base vengono installate sempre: ${items(names)}.`,
     option,
     choose:
@@ -145,8 +146,8 @@ export const cohortTerminal = {
     installing: (ids, path) => `Installazione di ${ids.length} funzionalità in ${path}: ${items(ids)}.`,
   },
   "ru-RU": {
-    data: (path) => `Где хранить данные рабочей области? [${path}] `,
-    core: (names) => `Выберите функции рабочей области. Базовые функции устанавливаются всегда: ${items(names)}.`,
+    data: (path) => `Где хранить данные рабочего пространства? [${path}] `,
+    core: (names) => `Выберите функции рабочего пространства. Базовые функции устанавливаются всегда: ${items(names)}.`,
     option,
     choose:
       "Введите номера через пробел, чтобы выбрать функции или снять выбор. Нажмите Enter, чтобы установить выбранные функции: ",

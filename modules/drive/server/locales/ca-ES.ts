@@ -6,12 +6,12 @@ export default {
   "drive.creation.kind.smartdoc": "Documents intel·ligents",
   "drive.creation.kind.sheet": "Fulls de càlcul",
   "drive.creation.kind.slide": "Presentacions",
-  "drive.creation.kind.base": "Taules intel·ligents",
+  "drive.creation.kind.base": "Bases",
   "drive.creation.kind.board": "Pissarres",
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Carpeta",
-  "drive.creation.kind.upload": "Penja un fitxer",
-  "drive.nearby.off": "La teva organització no permet obtenir fitxers d'ordinadors propers.",
+  "drive.creation.kind.upload": "Pujada de fitxers",
+  "drive.nearby.off": "La teva organització no permet obtenir fitxers d’ordinadors propers.",
   "drive.approvals.completed":
     "{outcome, select, approved {Fitxer aprovat} declined {Fitxer rebutjat} other {Revisió del fitxer finalitzada}}: {name} (versió {version})",
   "drive.governance.departmentGone":

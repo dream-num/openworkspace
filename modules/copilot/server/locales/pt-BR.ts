@@ -3,7 +3,7 @@ export default {
     "Falta uma confirmação correspondente. Não consigo verificar uma única referência.",
   "copilot.lookup.conflictingReferences": "Os registros são conflitantes. Não consigo verificar uma única referência.",
   "copilot.skill.verifyFigures":
-    "Antes de informar um número, repita as verificações de somente leitura para o escopo e o período atuais. Confira a fonte e a unidade de cada valor e cite a fonte. Explique divergências ou dados ausentes e indique que o valor não foi confirmado. Não reutilize números de respostas anteriores.",
+    "Antes de informar um número, repita as verificações somente leitura listadas para o escopo e o período atuais. Confira a fonte e a unidade de cada valor e cite a fonte. Se houver divergência ou dados ausentes, relate a discrepância e deixe o valor como não confirmado. Nunca reutilize valores de respostas anteriores.",
   "copilot.notify.welcome": "{agent} agendou a primeira verificação",
   "copilot.notify.firstCheck":
     "Veja o horário da próxima verificação, o que o agente pode fazer e como pausar o trabalho em segundo plano.",
@@ -37,8 +37,9 @@ export default {
   "copilot.adminReview.signIn":
     "Acesse seu e-mail pelo aplicativo ou site oficial. Não compartilhe senhas nem códigos de verificação no chat.",
   "copilot.adminReview.ask": "Pedir ao administrador",
-  "copilot.adminReview.preview": "Só um administrador receberá este resumo, sem conversas ou arquivos. {summary}",
-  "copilot.adminReview.unverified": "Resultado não verificado. Confira no console.",
+  "copilot.adminReview.preview":
+    "Enviar apenas este resumo para um administrador desta organização? Suas conversas e arquivos permanecem privados. {summary}",
+  "copilot.adminReview.unverified": "Ainda não foi possível verificar o resultado. Confira na Administração.",
   "copilot.adminReview.task.notice": "Enviar aviso urgente para toda a organização",
   "copilot.adminReview.task.office": "Desativar as ferramentas de documentos",
   "copilot.adminReview.task.files": "Revisar o acesso ao Drive. Este serviço obrigatório não pode ser desativado.",
@@ -69,11 +70,11 @@ export default {
   "copilot.source.alternative":
     "Não consegui verificar se alguma das condições alternativas foi atendida. Confirme qual foi cumprida.",
   "copilot.source.requestedPeriod":
-    "Os períodos são diferentes. Antes de classificar, obtenha dados reais comparáveis de {period}. Totais ou médias de outros períodos não servem como substitutos.",
+    "Os períodos são diferentes. Obtenha dados comparáveis de {period} antes de ordená-los.",
   "copilot.source.taskOpen":
     "A tarefa “{title}” ainda está aberta. Antes de prosseguir, verifique o trabalho e marque a tarefa como concluída.",
   "copilot.source.approvalOpen":
-    "Não há aprovação registrada para “{title}”. Confira a solicitação e o resultado antes de prosseguir.",
+    "Não há aprovação registrada para “{title}”. Confira a solicitação antes de prosseguir.",
   "copilot.source.ambiguous": "Vários registros têm esse nome. Confirme qual se aplica antes de prosseguir.",
   "copilot.source.verify": "As evidências não permitem confirmar “{condition}”. Verifique primeiro esse pré-requisito.",
   "copilot.source.revision": "Revisão nº {revision}",
@@ -101,11 +102,11 @@ export default {
     "A edição foi salva em um rascunho. O original não foi alterado. Compare as versões em “Alterações pendentes” antes de decidir.",
   "copilot.output.preferenceUnderstood": "Entendi. Vou levar isso em conta nesta conversa.",
   "copilot.output.memoryNotSaved":
-    "Isto não foi salvo na minha memória, então não vou seguir depois. Você pode adicionar em “Configurações”, na seção “Memória”.",
+    "Isso não foi salvo na minha memória, então não vou considerá-lo depois. Você pode adicioná-lo em “Configurações”, na seção “Memória”.",
   "copilot.output.memoryOff":
-    "Minha memória está desativada. Isto não foi salvo, então não vou seguir depois. Se a sua organização permitir, você pode ativar em “Configurações”, na seção “Memória”.",
+    "Minha memória está desativada. Isso não foi salvo, então não vou considerá-lo depois. Se a sua organização permitir, você pode ativá-la em “Configurações”, na seção “Memória”.",
   "copilot.attachment.noText":
-    "Nenhum texto legível neste arquivo. Confira as configurações de OCR das digitalizações ou forneça uma cópia com texto selecionável.",
+    "Nenhum texto legível foi encontrado neste arquivo. Confira as configurações de OCR das digitalizações ou forneça uma cópia com texto selecionável.",
   "copilot.briefing.calendar": "Agenda",
   "copilot.briefing.clear":
     "Resumo diário de {day}: nada pendente na sua agenda ou na caixa de entrada do espaço de trabalho.",
@@ -118,7 +119,7 @@ export default {
   "copilot.briefing.intro": "Este é o resumo do seu espaço de trabalho de {day}.",
   "copilot.briefing.item": "{app}: {title}. {detail}.",
   "copilot.briefing.mail": "E-mail",
-  "copilot.briefing.office": "Documentos, planilhas e apresentações",
+  "copilot.briefing.office": "Documentos, Planilhas e Apresentações",
   "copilot.briefing.recent": "Mensagem recente",
   "copilot.briefing.sites": "Sites",
   "copilot.briefing.speechFailed": "Não foi possível criar o resumo em áudio. O texto continua disponível.",
@@ -130,10 +131,10 @@ export default {
   "copilot.briefing.today": "Agendado para hoje",
   "copilot.briefing.todos": "Tarefas",
   "copilot.call.budget":
-    "O orçamento do agente para esta reunião acabou. O modelo parou de responder nesta chamada. As legendas e os controles do anfitrião continuam disponíveis.",
+    "O orçamento do agente para esta reunião foi atingido. O modelo parou de responder nesta chamada. As legendas e os controles do anfitrião continuam disponíveis.",
   "copilot.call.decisions": "Últimas decisões: {items}",
   "copilot.call.limit":
-    "O limite por hora foi atingido. O agente pausou as intervenções espontâneas pelo restante da hora. Chame-o pelo nome para receber uma resposta.",
+    "O limite da chamada foi atingido; o agente pausou os comentários espontâneos nesta hora. Chame-o pelo nome se precisar de uma resposta.",
   "copilot.call.notes": "Notas da série: {items}",
   "copilot.call.openItems": "Ações pendentes: {items}",
   "copilot.call.parked": "Tópicos adiados: {items}",
@@ -164,12 +165,12 @@ export default {
   "copilot.flow.failed": "O fluxo não foi iniciado. Confira os dados e se o fluxo está ativado.",
   "copilot.flow.inputs": "O fluxo não foi iniciado. Preencha ou confirme os campos obrigatórios ({fields}).",
   "copilot.flow.inspectReason":
-    "Uma tarefa em aberto pode precisar da sua atenção. Execute a verificação manualmente para consultar o trabalho relacionado ao qual ainda tem acesso. Nada será alterado.",
+    "Uma tarefa em aberto pode precisar da sua atenção. Execute a verificação manualmente para consultar o trabalho relacionado ao qual você ainda tem acesso. Nada será alterado.",
   "copilot.flow.inspectTitle": "Verificar possíveis bloqueios no trabalho relacionado",
   "copilot.flow.partial":
     "Algumas solicitações de fluxo estão na fila. Confira Atividade em “Fluxos” antes de tentar de novo.",
   "copilot.flow.proposed": "Confirme o fluxo para iniciá-lo.",
-  "copilot.flow.queued": "Fluxo na fila. Confira o progresso em Atividade em “Fluxos”.",
+  "copilot.flow.queued": "O fluxo foi colocado na fila. Confira o progresso em Atividade, em “Fluxos”.",
   "copilot.flow.version": "O fluxo não foi iniciado. Selecione a versão manual ativa em “Fluxos” e tente novamente.",
   "copilot.highlights.author": "Remetente",
   "copilot.highlights.changed": "As mensagens mudaram. Abra o destaque atualizado antes de criar o conteúdo.",
@@ -182,7 +183,7 @@ export default {
   "copilot.history.chatSummary": "Resumo da conversa · {name}",
   "copilot.history.chatWithDocuments": "Resumo da conversa e dos documentos · {name}",
   "copilot.history.fileSummary": "Resumo do arquivo · {name}",
-  "copilot.history.threadSummary": "Resumo da conversa em sequência · {name}",
+  "copilot.history.threadSummary": "Resumo do tópico · {name}",
   "copilot.history.unreadSummary": "Resumo das mensagens não lidas · {name}",
   "copilot.invalidSkill.description": "Indique quando usar a habilidade.",
   "copilot.invalidSkill.descriptionLength": "A descrição da habilidade pode ter até {limit, number} caracteres.",
@@ -194,7 +195,7 @@ export default {
   "copilot.lookup.cells": "Não foi possível verificar as células solicitadas. Confira a planilha e o intervalo.",
   "copilot.lookup.chat": "Chat",
   "copilot.lookup.clockComparison":
-    "No horário local de {date}, a hora de origem {point} {same, select, true {coincide com} other {difere de}} {start}, o início no calendário. Ela está {inside, select, true {dentro} other {fora}} do intervalo {start}–{end} ({zone}).",
+    "No horário local de {date}, o horário de origem ({point}) {same, select, true {coincide com o} other {difere do}} início na agenda ({start}). Ele está {inside, select, true {dentro} other {fora}} do intervalo {start}–{end} ({zone}).",
   "copilot.lookup.confirmExternal": "Confirme antes que esta ação envie dados para fora do espaço de trabalho.",
   "copilot.lookup.drive": "Drive",
   "copilot.lookup.editRequired":
@@ -210,7 +211,7 @@ export default {
   "copilot.lookup.mail": "E-mail",
   "copilot.lookup.operation": "Falha na operação no espaço de trabalho.",
   "copilot.lookup.partial": "Não foi possível ler o resultado inteiro. Selecione um intervalo menor.",
-  "copilot.lookup.rateLimited": "O serviço de pesquisa atingiu o limite de solicitações. Tente mais tarde.",
+  "copilot.lookup.rateLimited": "O serviço de pesquisa atingiu o limite de solicitações. Tente novamente mais tarde.",
   "copilot.lookup.row": "A linha solicitada não está disponível.",
   "copilot.lookup.sources": "Não foi possível verificar todas as pesquisas solicitadas.",
   "copilot.lookup.title": "O provedor de pesquisa não retornou um título.",
@@ -221,7 +222,7 @@ export default {
   "copilot.meeting.discuss": "Discutir “{title}”",
   "copilot.meeting.next": "Revisar as questões em aberto da conversa e definir os próximos passos",
   "copilot.meetingPrep.agenda": "Pauta",
-  "copilot.meetingPrep.brief": "Preparação de reuniões",
+  "copilot.meetingPrep.brief": "Preparação da reunião",
   "copilot.meetingPrep.chat": "Conversas relacionadas",
   "copilot.meetingPrep.decisions": "Decisões anteriores",
   "copilot.meetingPrep.due": "Revisar marco: {title}",
@@ -250,10 +251,10 @@ export default {
   "copilot.notify.conversation.plan": "Seu assistente preparou um acompanhamento para sua revisão.",
   "copilot.notify.conversation.projects": "Seus projetos precisam de atenção",
   "copilot.notify.learning.memory": "Salvar esta preferência recorrente?",
-  "copilot.notify.learning.knowledge": "Revise os temas recorrentes e suas fontes.",
+  "copilot.notify.learning.knowledge": "Revise os temas recorrentes antes de adicionar uma definição de negócio.",
   "copilot.notify.learning.skill": "Você repetiu uma tarefa. Confira a habilidade sugerida.",
   "copilot.learning.preference":
-    "Você disse “{preference}” em três dias diferentes. Se quiser que eu leve isso em conta nas próximas conversas, peça para eu me lembrar.",
+    "Você disse “{preference}” em três dias diferentes. Se quiser que eu leve isso em conta nas próximas conversas, peça para eu lembrar disso.",
   "copilot.notify.conversation.proposal": "Seu agente tem uma proposta para sua aprovação.",
   "copilot.notify.conversation.work": "Seu agente terminou o trabalho solicitado.",
   "copilot.notify.failure.budget": "{agent} esgotou o orçamento de hoje e voltará a atuar de forma autônoma amanhã.",
@@ -385,7 +386,7 @@ export default {
     "Confira quem participou e o texto exato. Cada destinatário receberá uma notificação no espaço de trabalho.",
   "copilot.secretary.shareMinutes": "Enviar destaques da reunião aos participantes",
   "copilot.secretary.shorten":
-    "A resposta é longa demais para ser exibida por inteiro na aprovação. Encurte-a aqui e selecione “Revisar antes de enviar” novamente.",
+    "A resposta é longa demais para ser exibida por inteiro na aprovação. Encurte-a aqui e selecione “Revisar” antes de enviar novamente.",
   "copilot.secretary.unavailable": "Registros de aprovação indisponíveis",
   "copilot.secretary.unverified":
     "Não foi possível verificar tarefas concluídas nem solicitações aprovadas. Adicione as entregas confirmadas e as fontes.",
@@ -396,7 +397,7 @@ export default {
     "A organização desativou as habilidades pessoais. Elas não podem ser usadas até que um administrador as reative.",
   "copilot.skill.shared": "{owner} compartilhou esta habilidade com você. Faça uma cópia para ativá-la na sua conta.",
   "copilot.refusal.proactive":
-    "Seu agente não pode trabalhar por conta própria. Ative isso antes de ativar uma ação agendada.",
+    "Seu agente não pode trabalhar por conta própria. Ative essa opção antes de ativar uma ação agendada.",
   "copilot.refusal.tool": "Seu agente não pode usar uma destas ferramentas. {reason}",
   "copilot.refusal.memory": "A memória do seu agente está desativada, então ele não guarda notas.",
   "copilot.notify.feedback.open": "Abrir feedback sobre a IA",
@@ -410,15 +411,16 @@ export default {
     "Só você pode usar os agentes nos seus computadores, e apenas como membro da organização.",
   "copilot.device.refused.rule": "Sua organização não permite este agente em computadores pessoais.",
   "copilot.device.refused.permission": "Sua organização não permite conceder esta permissão.",
-  "copilot.device.refused.held": "{name} só funciona como no seu próprio terminal. Remova-o se não quiser isso.",
+  "copilot.device.refused.held":
+    "{name} só funciona como no seu próprio terminal. Remova-o se não quiser mais usá-lo assim.",
   "copilot.device.refused.unknown": "Este agente não está mais conectado.",
   "copilot.device.refused.there": "Esta permissão só pode ser concedida no próprio computador.",
-  "copilot.device.refused.choice": "O agente não oferece este modelo, este esforço ou esta velocidade.",
+  "copilot.device.refused.choice": "O agente não oferece este modelo, nível de esforço ou velocidade.",
   "copilot.device.refused.many": "Não é possível conectar mais agentes. Remova um primeiro.",
   "copilot.device.refused.remote":
-    "{name} em {device} aceita somente perguntas feitas nesse computador. Para perguntar de outro lugar, permita isso nas configurações de lá.",
+    "{name} em {device} aceita somente perguntas feitas nesse computador. Para perguntar de outro lugar, permita essa opção nas Configurações desse computador.",
   "copilot.device.refused.attachments":
-    "Não é possível entregar arquivos a este agente. Sua organização permite que ele receba apenas o que você digita.",
+    "Não é possível enviar arquivos para este agente. Sua organização permite que ele receba apenas o que você digita.",
   "copilot.device.refused.handover":
     "Nenhum agente nos seus computadores está pronto para assumir o trabalho do seu assistente.",
   "copilot.device.refused.hold": "Não é mais possível responder a esta pergunta para a conversa inteira.",
@@ -426,8 +428,9 @@ export default {
   "copilot.device.refused.task": "Este trabalho não é mais mantido.",
   "copilot.device.offline": "{device} está off-line. Abra o Open Workspace nele e tente de novo.",
   "copilot.review.capacity":
-    "Para {amount}, com no máximo {limit} por grupo e {reserve} grupos de reserva, são necessários pelo menos {minimum} grupos. Devo recalcular?",
-  "copilot.review.equation": "O cálculo não confere. {left} {op} {right} = {value}. Devo recalcular?",
+    "Para {amount}, com no máximo {limit} por grupo e {reserve} de reserva, o mínimo é {minimum}. Devo recalcular ou conferir os dados com você?",
+  "copilot.review.equation":
+    "O cálculo não confere. {left} {op} {right} = {value}. Devo recalcular ou conferir os dados com você?",
   "copilot.review.recalculate": "Corrigir com {calculation}",
   "copilot.review.showInputs": "Mostrar primeiro os dados e as fontes",
   "copilot.review.file":
@@ -444,7 +447,7 @@ export default {
   "copilot.device.ask.hand": "Passar este trabalho para {name} em {device}? {title}",
   "copilot.device.ask.command": "{name} em {device} quer executar: {title}",
   "copilot.device.ask.outside":
-    "{name} em {device} quer executar isto com acesso à rede e os seus logins nesse computador: {title}",
+    "{name} em {device} quer executar isto com acesso à rede e aos seus logins nesse computador: {title}",
   "copilot.device.ask.edit": "{name} em {device} quer alterar: {title}",
   "copilot.device.ask.read": "{name} em {device} quer ler: {title}",
   "copilot.device.ask.fetch": "{name} em {device} quer abrir: {title}",
@@ -452,6 +455,6 @@ export default {
   "copilot.device.problem.signed_out": "{name} está desconectado em {device}. Faça login por lá.",
   "copilot.device.problem.no_key": "{name} não tem uma chave de API válida em {device}. Adicione uma por lá.",
   "copilot.device.problem.missing": "{name} não está mais instalado em {device}.",
-  "copilot.device.problem.failed": "{name} não inicia em {device}. Verifique nas configurações de lá.",
+  "copilot.device.problem.failed": "{name} não inicia em {device}. Verifique nas Configurações desse computador.",
   "copilot.device.problem.stopped": "Sua organização bloqueou esta versão de {name}. Atualize-o em {device}.",
 };

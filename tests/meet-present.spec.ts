@@ -836,7 +836,7 @@ test("presenting with an appointed hosting agent shows spoken narration controls
     });
     await callAt(page, server.origin, "meet.agent.hold", { call: info.meeting.call.id });
     await expect(page.getByTestId("presentation-narrate")).toBeDisabled({ timeout: 15_000 });
-    await expect(page.getByTestId("presentation-narrate")).toHaveAttribute("title", /held/i);
+    await expect(page.getByTestId("presentation-narrate")).toHaveAttribute("title", /on hold/i);
   } finally {
     await server.stop();
     await speech.close();

@@ -342,7 +342,7 @@ test("CHAT-174: a narrow receipt card loads more on scroll and retries without l
     const marker = ada.locator(`[data-receipt="${post.id}"]`).getByRole("button");
     await marker.click();
     const card = ada.getByRole("dialog", { name: /已读/ });
-    await expect(card.getByText("暂时没有人分享已读回执。")).toBeVisible();
+    await expect(card.getByText("暂时没有人发送已读回执。")).toBeVisible();
     await card.getByRole("tab", { name: /51\s*未读/ }).click();
     await expect(card.getByRole("listitem")).toHaveCount(50);
     await expect(card.getByRole("listitem").first().getByText("外部")).toBeVisible();

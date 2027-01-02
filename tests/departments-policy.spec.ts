@@ -238,7 +238,7 @@ test("DAT-05, DAT-06, DAT-07: department policy inheritance/lock, IT group excep
     }
     await call(hedy, "organization.department.update", { id: emea.id, headIds: [owner.userId] });
     await visit(grace.page, `#/admin/p/organization.units/${encodeURIComponent(emea.id)}`);
-    const appoint = grace.page.getByRole("checkbox", { name: /make current department heads/ });
+    const appoint = grace.page.getByRole("checkbox", { name: /appoint current department heads/ });
     await expect(appoint).toBeVisible();
     await expect(appoint).not.toBeChecked();
     const managers = grace.page.locator(".og-space-managers");

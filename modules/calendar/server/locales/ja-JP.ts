@@ -1,5 +1,5 @@
 export default {
-  "calendar.bookMail.account": "確認済みのワークスペース アカウントで管理：",
+  "calendar.bookMail.account": "確認済みのワークスペースアカウントで管理：",
   "calendar.bookMail.by": "予約者",
   "calendar.bookMail.cancel": "予約がキャンセルされました",
   "calendar.bookMail.cancelled": "{title} — 予約のキャンセル",
@@ -10,7 +10,7 @@ export default {
   "calendar.bookMail.join": "ログインして Open Meet で参加：",
   "calendar.bookMail.passcode": "会議のパスコード：{password}",
   "calendar.bookMail.privacy":
-    "このメールを共有しないでください。ゲスト用リンクを知っている人は誰でも予約をキャンセルできます。",
+    "このメールを共有しないでください。ゲストリンクを知っている人は誰でも予約をキャンセルできます。",
   "calendar.bookMail.reminder": "{title} — 予約のリマインダー",
   "calendar.bookMail.visitorReminder":
     "予約確認メールに記載の専用リンクとパスコードを使うと、ログインせずに会議に参加できます。",
@@ -24,17 +24,17 @@ export default {
   "calendar.import.reservation": "予約",
   "calendar.import.stay": "{hotel} に宿泊",
   "calendar.insightsDisabled":
-    "組織で時間の分析が無効になっています。管理者は［管理コンソール › アプリ › カレンダー］で有効にできます。",
+    "組織で時間の分析が無効になっています。管理者は「管理コンソール › アプリ › カレンダー」で有効にできます。",
   "calendar.invitation.cancelled":
     "{actor} さんが{hasTitle, select, yes {「{title}」} other {予定}}をキャンセルしました",
   "calendar.invitation.cancelledOccurrence":
-    "{actor} さんが{hasTitle, select, yes {「{title}」} other {予定}}の繰り返しのうち 1 回をキャンセルしました",
+    "{actor} さんが繰り返しの予定{hasTitle, select, yes {「{title}」} other {}}のうち 1 回をキャンセルしました",
   "calendar.invitation.changed": "{actor} さんが{hasTitle, select, yes {「{title}」} other {予定}}の時間を変更しました",
   "calendar.invitation.changedOccurrence":
-    "{actor} さんが{hasTitle, select, yes {「{title}」} other {予定}}の繰り返しのうち 1 回の時間を変更しました",
-  "calendar.invitation.new": "{actor} さんがあなたを{hasTitle, select, yes {「{title}」} other {予定}}に招待しました",
+    "{actor} さんが繰り返しの予定{hasTitle, select, yes {「{title}」} other {}}のうち 1 回の時間を変更しました",
+  "calendar.invitation.new": "{actor} さんが{hasTitle, select, yes {「{title}」} other {予定}}に招待しました",
   "calendar.invitation.newOccurrence":
-    "{actor} さんがあなたを{hasTitle, select, yes {「{title}」} other {予定}}の繰り返しのうち 1 回に招待しました",
+    "{actor} さんが繰り返しの予定{hasTitle, select, yes {「{title}」} other {}}のうち 1 回に招待しました",
   "calendar.invitation.when":
     "{allDay, select, yes {{start} 終日} other {{start}}}{repeats, select, yes {、繰り返し} other {}}",
   "calendar.invitationMail.cancelled": "キャンセル済み：{title}",
@@ -54,7 +54,7 @@ export default {
   "calendar.syncConflict.roster":
     "{dated, select, yes {対象の予定：{occurrence}。} other {}}Google から取得したゲストリストが不完全です。Google カレンダーでゲストを更新してください。",
   "calendar.syncConflict.title": "カレンダーの同期が競合しています · {named, select, yes {{title}} other {無題の会議}}",
-  "calendar.refusal.calendar": "このカレンダーは存在しないか、あなたと共有されていません。",
+  "calendar.refusal.calendar": "このカレンダーは存在しないか、共有されていません。",
   "calendar.refusal.event": "この予定は存在しないか、表示する権限がありません。",
   "calendar.refusal.resource": "この会議室またはリソースは予約できなくなりました。別のものを選んでください。",
   "calendar.refusal.external": "外部カレンダーがまだ接続されていません。",

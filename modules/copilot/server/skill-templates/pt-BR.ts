@@ -56,7 +56,7 @@ export default {
     examplePrompt:
       "@Comunicado interno e informe para toda a equipe redija um informe para a reunião geral anunciando as novas metas do terceiro trimestre",
     instructions:
-      "Escreva um comunicado interno claro e acessível à equipe seguindo esta estrutura.\n\n## Título e resumo\nUm título curto e duas frases para transmitir a notícia em dez segundos.\n\n## O que muda e por quê\nExplique a mudança sem jargão e relacione-a às prioridades da empresa ou da equipe.\n\n## Quem é afetado e a partir de quando\nIndique equipes, locais ou funções afetadas, datas exatas de vigência e marcos da transição.\n\n## O que você precisa fazer\nNumere os passos com prazos e links ou responsáveis. Se não houver tarefas, escreva “Você não precisa fazer nada”.\n\n## Perguntas frequentes (FAQ)\nResponda com franqueza a 3 a 5 dúvidas práticas da equipe e informe o canal para outras perguntas. Não invente datas ou compromissos sobre políticas.",
+      "Escreva um comunicado interno claro e acessível à equipe seguindo esta estrutura.\n\n## Título e resumo\nUm título curto e duas frases para transmitir a notícia em dez segundos.\n\n## O que muda e por quê\nExplique a mudança sem jargão e relacione-a às prioridades da empresa ou da equipe.\n\n## Quem é afetado e a partir de quando\nIndique equipes, locais ou funções afetadas, datas exatas de vigência e marcos da transição.\n\n## O que você precisa fazer\nNumere os passos com prazos e links ou responsáveis. Se não houver tarefas, escreva “Você não precisa fazer nada”.\n\n## Perguntas frequentes (FAQ)\nResponda com franqueza a 3–5 dúvidas práticas da equipe e informe o canal para outras perguntas. Não invente datas ou compromissos sobre políticas.",
   },
   "expense-quote-check": {
     name: "Conferência de despesas e cotações",
@@ -76,7 +76,7 @@ export default {
       "Resume condições, destaca riscos de responsabilidade, propriedade intelectual, renovação e rescisão e lista perguntas para o jurídico.",
     examplePrompt: "@Resumo de riscos contratuais destaque as principais condições comerciais e os riscos deste acordo",
     instructions:
-      "Prepare um resumo estruturado para as áreas de negócios e jurídica.\n\n## Condições comerciais\nPartes, escopo, valores, cronograma de pagamentos, vigência e mecanismos de renovação.\n\n## Cláusulas de risco a revisar\nDestaque cláusulas relevantes com referências exatas às seções quando disponíveis. Inclua limites de responsabilidade, indenização, titularidade da propriedade intelectual, confidencialidade e tratamento de dados, alterações unilaterais, exclusividade e direitos de rescisão.\n\n## Perguntas ao jurídico e à contraparte\nClassifique por impacto os pedidos específicos de alteração ou esclarecimento.\n\nTermine com uma linha informando que o resumo da análise operacional não constitui parecer jurídico formal.",
+      "Prepare um resumo estruturado para as áreas de negócios e jurídica.\n\n## Condições comerciais\nPartes, escopo, valores, cronograma de pagamentos, vigência e mecanismos de renovação.\n\n## Cláusulas de risco a revisar\nDestaque cláusulas relevantes com referências exatas às seções quando disponíveis. Inclua limites de responsabilidade, indenização, titularidade da propriedade intelectual, confidencialidade e tratamento de dados, alterações unilaterais, exclusividade e direitos de rescisão.\n\n## Perguntas ao jurídico e à contraparte\nClassifique por impacto os pedidos específicos de alteração ou esclarecimento.\n\nTermine com uma linha informando que este resumo operacional não constitui parecer jurídico formal.",
   },
   "monthly-close-reconciliation": {
     name: "Fechamento mensal e conciliação",
@@ -243,7 +243,7 @@ export default {
       "PRD completo com problema, histórias, critérios testáveis, exclusões, casos extremos, métricas e implantação.",
     examplePrompt: "@PRD e especificação funcional crie um PRD de delegação de aprovações por função com estas notas",
     instructions:
-      "Escreva um documento de requisitos de produto (PRD) conciso e pronto para a engenharia.\n\n## Problema e objetivo\nQuem enfrenta o problema, evidências do impacto e resultado mensurável esperado para o usuário ou negócio.\n\n## Histórias de usuário e requisitos funcionais\nPriorize os fluxos (“Como [função], quero … para …”) com critérios de aceitação claros e testáveis (Given / When / Then ou verificações numeradas).\n\n## Exclusões explícitas\nListe o que fica fora para delimitar design e engenharia.\n\n## Casos extremos, permissões e falhas\nInclua estados vazios, concorrência, verificação de permissões, tratamento de erros e retrocompatibilidade.\n\n## Métricas de sucesso e implantação\nDefina KPI principais, limites de proteção, eventos de telemetria, fases e gatilhos de reversão. Indique questões de produto ou técnicas em aberto.",
+      "Escreva um documento de requisitos de produto (PRD) conciso e pronto para a engenharia.\n\n## Problema e objetivo\nQuem enfrenta o problema, evidências do impacto e resultado mensurável esperado para o usuário ou negócio.\n\n## Histórias de usuário e requisitos funcionais\nPriorize os fluxos (“Como [função], quero … para …”) com critérios de aceitação claros e testáveis (Given / When / Then ou verificações numeradas).\n\n## Exclusões explícitas\nListe o que fica fora para delimitar design e engenharia.\n\n## Casos extremos, permissões e falhas\nInclua estados vazios, concorrência, verificação de permissões, tratamento de erros e retrocompatibilidade.\n\n## Métricas de sucesso e implantação\nDefina os principais KPIs, limites de proteção, eventos de telemetria, fases e gatilhos de reversão. Indique questões de produto ou técnicas em aberto.",
   },
   "adr-rfc-review": {
     name: "Decisão de arquitetura e revisão de RFC",
@@ -261,7 +261,7 @@ export default {
     description:
       "Para criar briefing de campanha, posicionamento de lançamento, plano de mensagens GTM ou entregas por canal.",
     outcomeSummary:
-      "Briefing GTM com público, posicionamento, pilares da mensagem, canais, KPI, entregas e cronograma.",
+      "Briefing GTM com público, posicionamento, pilares da mensagem, canais, KPIs, entregas e cronograma.",
     examplePrompt:
       "@Briefing e posicionamento de campanha prepare o lançamento da nossa versão de segurança empresarial do quarto trimestre",
     instructions:

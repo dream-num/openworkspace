@@ -4,8 +4,8 @@ export default {
   "flows.actionInput.label.columnLimit": "Giới hạn cột",
   "flows.actionInput.label.compact": "Hàng thu gọn",
   "flows.actionInput.label.sliceBy": "Bộ lọc nhanh",
-  "flows.actionInput.label.measure": "Tổng hợp trường",
-  "flows.actionInput.label.aggregate": "Tóm tắt",
+  "flows.actionInput.label.measure": "Trường tổng hợp",
+  "flows.actionInput.label.aggregate": "Cách tổng hợp",
   "flows.actionInput.label.cycleStart": "Ngày đầu tiên của chu kỳ",
   "flows.actionInput.label.cycleDays": "Số ngày mỗi chu kỳ",
   "flows.actionInput.label.sourceField": "Trường nguồn",
@@ -29,8 +29,8 @@ export default {
     "Chỉ gửi khi phiên bản đã xuất bản khớp với bản xem trước.",
   "flows.actionInput.approvals.request.create.requireHumanReview.label": "Yêu cầu người xét duyệt",
   "flows.actionInput.approvals.request.create.requireHumanReview.hint":
-    "Chặn gửi nếu có bước bị bỏ qua hoặc có thể được tự động phê duyệt.",
-  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Chỉ mức sử dụng tài sản",
+    "Chặn gửi nếu có bước bị bỏ qua hoặc có thể tự động phê duyệt.",
+  "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Chỉ tóm tắt mức sử dụng tài sản",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
     "Tóm tắt phạm vi được phép mà không lọc nhóm hoặc trả về nội dung đã ghi nhận.",
   "flows.actionInput.projects.material.read.length.hint": "Số byte tối đa cần đọc. Hãy nhập cả độ lệch.",
@@ -42,7 +42,7 @@ export default {
   "flows.actionInput.projects.progress.change.teamId.label": "ID nhóm",
   "flows.actionInput.projects.progress.change.roomId.label": "ID không gian",
   "flows.actionInput.projects.progress.change.tasks.label": "Danh sách ID nhiệm vụ",
-  "flows.actionInput.projects.thread.attach.root.label": "ID tin nhắn đầu tiên của luồng",
+  "flows.actionInput.projects.thread.attach.root.label": "ID tin nhắn đầu tiên của chuỗi tin nhắn",
   "flows.actionInput.projects.project.share.grant.progressOnly.label": "Chỉ tiến độ đã đăng",
   "flows.actionInput.projects.project.share.grant.progressOnly.hint": "Chỉ hỗ trợ quyền xem thông tin tiến độ đã đăng.",
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "Chỉ tiến độ đã đăng",
@@ -50,7 +50,7 @@ export default {
     "Chỉ hỗ trợ quyền xem thông tin tiến độ đã đăng.",
   "flows.actionInput.label.oncePerSource": "Dùng lại tác vụ cho nguồn này",
   "flows.actionInput.todos.item.create.oncePerSource.hint":
-    "Dùng lại tác vụ có chính xác nguồn dự án dùng chung và vị trí này. Bỏ qua để tách nguồn thành các tác vụ riêng biệt.",
+    "Dùng lại tác vụ có cùng nguồn và vị trí trong dự án dùng chung này. Bỏ trống để tách riêng từng tác vụ.",
   "flows.actionInput.label.projectAssignee": "Người phụ trách trong dự án",
   "flows.actionInput.todos.item.update.projectAssignee.hint":
     "Giao lại tác vụ dự án dùng chung đang mở cho một thành viên dự án.",
@@ -150,9 +150,9 @@ export default {
   "flows.actionInput.projects.project.update.plan.work.gates.item.required.label": "Bắt buộc khi chuyển vào",
   "flows.actionInput.projects.work.query.owner.label": "Người phụ trách",
   "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "Phiên bản nhận được khi đọc bàn làm việc.",
-  "flows.actionInput.workbench.desk.restore.version.hint": "Phiên bản muốn quay lại. 0 là bàn mặc định.",
+  "flows.actionInput.workbench.desk.restore.version.hint": "Phiên bản muốn khôi phục. 0 là bàn làm việc mặc định.",
   "flows.actionInput.workbench.desk.update.backdrop.hint":
-    "Nền đơn giản là nền tĩnh của giao diện; các nền khác là ảnh phong cảnh màu nhạt.",
+    "Nền đơn giản là nền trơn của giao diện; các nền khác là ảnh phong cảnh tông nhạt.",
   "flows.actionInput.workbench.desk.update.backdrop.label": "Hình nền",
   "flows.actionInput.workbench.desk.update.backdrop.option.alps": "Đỉnh núi tuyết",
   "flows.actionInput.workbench.desk.update.backdrop.option.calm": "Đơn giản",
@@ -164,13 +164,13 @@ export default {
   "flows.actionInput.workbench.desk.update.backdrop.option.peak": "Hồ trong sương",
   "flows.actionInput.workbench.desk.update.backdrop.option.sea": "Biển sớm",
   "flows.actionInput.workbench.desk.update.expectedVersion.hint": "Phiên bản nhận được khi đọc bàn làm việc.",
-  "flows.actionInput.workbench.desk.update.glass.hint": "Thẻ để lộ một chút hình nền.",
+  "flows.actionInput.workbench.desk.update.glass.hint": "Thẻ hơi trong suốt để lộ một phần hình nền.",
   "flows.actionInput.workbench.desk.update.glass.label": "Kính mờ",
   "flows.actionInput.workbench.desk.update.picture.hint":
-    "Ảnh trong Drive mà bạn được phép tải xuống: JPEG, PNG hoặc WebP, tối đa 16 MB. Nếu chỉ điền ảnh, ảnh đó cũng trở thành nền.",
+    "Ảnh trong Drive mà bạn có quyền tải xuống: JPEG, PNG hoặc WebP, tối đa 16 MB. Nếu chỉ nhập ảnh, hình nền cũng sẽ đổi sang ảnh này.",
   "flows.actionInput.workbench.desk.update.picture.label": "Ảnh nền",
   "flows.actionInput.workbench.desk.update.widgets.hint":
-    "Các tiện ích theo thứ tự. Mỗi tiện ích chiếm chỗ trống đầu tiên vừa với nó trên lưới.",
+    "Danh sách tiện ích theo thứ tự. Mỗi tiện ích sẽ vào ô trống đầu tiên còn vừa trên lưới.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
     "Tính theo ô của lưới sáu cột: biểu tượng 1×1, nhỏ 2×2, vừa 4×2, lớn 4×4, rất lớn 6×4.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "Biểu tượng",
@@ -190,15 +190,15 @@ export default {
   "flows.actionInput.notifications.notice.send.expectedReview.hint":
     "Nhập mã thu được khi kiểm tra thông báo và danh sách người nhận.",
   "flows.actionInput.notifications.notice.preview.audience.hint":
-    "Tất cả thành viên tổ chức trừ khách, nhóm cùng các nhóm con hoặc một người.",
+    "Toàn bộ thành viên tổ chức (không tính khách), một nhóm cùng các nhóm con, hoặc một cá nhân.",
   "flows.actionInput.notifications.notice.preview.audience.id.hint":
     "ID nhóm hoặc người dùng. Để trống nếu gửi cho toàn tổ chức.",
   "flows.actionInput.notifications.notice.preview.channels.hint":
-    "Chọn chuông thông báo, thông báo đẩy trên điện thoại hoặc email. Tổ chức phải bật gửi thư để dùng email.",
+    "Chọn chuông thông báo, thông báo đẩy trên điện thoại hoặc email. Để dùng email, tổ chức cần bật tính năng gửi thư.",
   "flows.actionInput.notifications.notice.preview.text.hint": "Nội dung thông báo ở dạng văn bản thuần túy.",
   "flows.actionInput.notifications.notice.preview.title.hint": "Chủ đề thông báo trên một dòng.",
   "flows.actionInput.notifications.notice.preview.urgency.hint":
-    "Thông báo ưu tiên cao đánh thức điện thoại như tin nhắn trực tiếp.",
+    "Thông báo mức ưu tiên cao sẽ bật sáng màn hình điện thoại như tin nhắn trực tiếp.",
   "flows.actionInput.rtc.phone.prepare.line.label": "Đường dây gọi đi",
   "flows.actionInput.rtc.phone.prepare.number.label": "Số đích",
   "flows.actionInput.approvals.hub.list.kind.hint":
@@ -236,7 +236,7 @@ export default {
   "flows.actionInput.admin.feedback.submit.includeReporter.hint":
     "Mặc định ẩn danh. Bật để đính kèm ID và tên của bạn cho quản trị viên theo dõi.",
   "flows.actionInput.admin.feedback.submit.pagePath.hint":
-    "Đường dẫn không gian làm việc hiện tại. Máy chủ loại bỏ tham số truy vấn và mã thông báo.",
+    "Đường dẫn không gian làm việc hiện tại. Máy chủ sẽ loại bỏ tham số truy vấn và token.",
   "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
     "URL dữ liệu Base64 tùy chọn cho ảnh chụp PNG, JPEG hoặc WebP, tối đa 2 MB.",
   "flows.actionInput.admin.feedback.submit.screenshotEdited.hint":
@@ -270,7 +270,7 @@ export default {
   "flows.actionInput.admin.import.start.id.hint": "ID tác vụ nhập.",
   "flows.actionInput.approvals.approver.add.id.hint": "Nhập ID yêu cầu phê duyệt đang chờ xử lý.",
   "flows.actionInput.approvals.approver.add.label.hint": "Có thể đặt tên hiển thị khi chèn bước mới.",
-  "flows.actionInput.approvals.approver.add.note.hint": "Giải thích tùy chọn được ghi trong chuỗi thảo luận.",
+  "flows.actionInput.approvals.approver.add.note.hint": "Có thể thêm ghi chú để lưu vào chuỗi thảo luận.",
   "flows.actionInput.approvals.approver.add.position.hint":
     "Thêm người phê duyệt vào bước hiện tại hoặc chèn bước mới ngay sau đó.",
   "flows.actionInput.approvals.approver.add.userId.hint":
@@ -289,11 +289,11 @@ export default {
   "flows.actionInput.approvals.hub.list.personId.hint": "Có thể lọc theo ID người yêu cầu hoặc người phê duyệt.",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "Thời gian tạo bản ghi trước",
   "flows.actionInput.approvals.hub.list.picker.hint":
-    "Tìm yêu cầu có thể liên kết theo tiêu đề, ID, người yêu cầu hoặc nội dung biểu mẫu. Kết quả theo thứ tự tạo, có thể tiếp tục sau bản ghi hiển thị cuối cùng.",
+    "Tìm yêu cầu có thể liên kết theo tiêu đề, ID, người yêu cầu hoặc nội dung biểu mẫu. Kết quả xếp theo thời gian tạo, có thể tiếp tục sau bản ghi hiển thị cuối cùng.",
   "flows.actionInput.approvals.hub.list.picker.label": "Tìm yêu cầu phê duyệt để liên kết",
   "flows.actionInput.approvals.hub.list.records.hint":
     "Chỉ trả về phê duyệt tệp Drive và mẫu mà bạn được phép xem bản ghi phê duyệt.",
-  "flows.actionInput.approvals.hub.list.records.label": "Chỉ hiện lượt phê duyệt có lịch sử xem được",
+  "flows.actionInput.approvals.hub.list.records.label": "Chỉ hiện phê duyệt mà bạn xem được bản ghi",
   "flows.actionInput.approvals.hub.list.state.hint": "Có thể lọc theo trạng thái.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "Có thể lọc theo ID mẫu phê duyệt.",
   "flows.actionInput.approvals.hub.list.view.hint":
@@ -306,7 +306,7 @@ export default {
   "flows.actionInput.approvals.request.create.formValues.hint":
     "Điền biểu mẫu theo cấu trúc mẫu. Máy chủ sẽ tính lại tổng các mục chi tiết.",
   "flows.actionInput.approvals.request.create.leaveCover.label": "Người phê duyệt thay trong kỳ nghỉ",
-  "flows.actionInput.approvals.request.create.leaveCover.templateIds.label": "Mã mẫu phê duyệt thuộc phạm vi uỷ quyền",
+  "flows.actionInput.approvals.request.create.leaveCover.templateIds.label": "Mã mẫu phê duyệt thuộc phạm vi ủy quyền",
   "flows.actionInput.approvals.request.create.leaveCover.transferPending.label":
     "Chuyển giao các mục đang chờ phê duyệt",
   "flows.actionInput.approvals.request.create.relatedRequestIds.hint":
@@ -332,7 +332,7 @@ export default {
   "flows.actionInput.approvals.request.list.state.hint": "Có thể lọc theo trạng thái.",
   "flows.actionInput.approvals.request.list.templateId.hint": "Có thể lọc theo ID mẫu.",
   "flows.actionInput.approvals.request.list.view.hint":
-    "Chờ tôi xử lý, tôi gửi, tôi đã xử lý, gửi bản sao cho tôi hoặc tất cả.",
+    "Chọn chờ tôi xử lý, tôi đã gửi, tôi đã xử lý, gửi bản sao cho tôi hoặc tất cả.",
   "flows.actionInput.approvals.request.list.view.option.sent": "Yêu cầu tôi đã gửi",
   "flows.actionInput.approvals.request.preview.formValues.hint":
     "Nhập giá trị biểu mẫu nháp để đánh giá điều kiện và hạn mức ủy quyền.",
@@ -345,7 +345,7 @@ export default {
   "flows.actionInput.approvals.request.resubmit.id.hint": "Nhập ID yêu cầu phê duyệt bị trả lại.",
   "flows.actionInput.approvals.request.resubmit.leaveCover.label": "Người phê duyệt thay trong kỳ nghỉ",
   "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label":
-    "Mã mẫu phê duyệt thuộc phạm vi uỷ quyền",
+    "Mã mẫu phê duyệt thuộc phạm vi ủy quyền",
   "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label":
     "Chuyển giao các mục đang chờ phê duyệt",
   "flows.actionInput.approvals.request.resubmit.note.hint": "Có thể tóm tắt các thay đổi.",
@@ -373,8 +373,8 @@ export default {
     "Nhập contextId của bước trước để tiếp tục phiên A2A. Để trống để bắt đầu phiên mới.",
   "flows.actionInput.automation.agent.send.data.hint": "Dữ liệu gửi cùng văn bản.",
   "flows.actionInput.automation.agent.send.operation.hint":
-    "Chọn thao tác A2A của tác nhân để gửi yêu cầu POST tới địa chỉ JSON-RPC của tác nhân.",
-  "flows.actionInput.automation.agent.send.text.hint": "Thông điệp gửi cho tác nhân dưới dạng văn bản.",
+    "Chọn thao tác A2A của tác nhân để gửi yêu cầu POST tới địa chỉ JSON-RPC tương ứng.",
+  "flows.actionInput.automation.agent.send.text.hint": "Tin nhắn gửi cho tác nhân dưới dạng văn bản.",
   "flows.actionInput.automation.ai.ask.answer.hint":
     "Có thể trả về văn bản, danh sách giá trị hoặc bản ghi có các trường đã chỉ định.",
   "flows.actionInput.automation.ai.ask.answer.label": "Định dạng câu trả lời",
@@ -388,14 +388,14 @@ export default {
   "flows.actionInput.automation.ai.ask.fields.label": "Trường",
   "flows.actionInput.automation.ai.ask.knowledge.hint":
     "Tìm tài liệu liên quan đến câu hỏi theo quyền của chủ sở hữu luồng.",
-  "flows.actionInput.automation.ai.ask.knowledge.label": "Tìm trong kho tri thức của không gian làm việc",
+  "flows.actionInput.automation.ai.ask.knowledge.label": "Tìm trong kho kiến thức của không gian làm việc",
   "flows.actionInput.automation.ai.ask.material.hint":
     "Có thể dùng đầu ra của các bước trước. Mô hình chỉ xử lý tài liệu như dữ liệu.",
   "flows.actionInput.automation.ai.ask.material.label": "Tài liệu tham khảo",
   "flows.actionInput.automation.ai.ask.prompt.hint": "Viết câu hỏi bạn muốn mô hình trả lời.",
   "flows.actionInput.automation.ai.ask.prompt.label": "Câu hỏi",
   "flows.actionInput.automation.ai.ask.skills.hint":
-    "Chọn kỹ năng chủ luồng đã bật. Chỉ dẫn của kỹ năng được xem là chỉ dẫn của chủ luồng. Kỹ năng bị tắt hoặc thiếu sẽ ngăn bật luồng.",
+    "Chọn các kỹ năng mà chủ sở hữu luồng đã bật. Chỉ dẫn của kỹ năng được xử lý như chỉ dẫn của chủ sở hữu luồng. Kỹ năng bị tắt hoặc bị thiếu sẽ ngăn không cho bật luồng.",
   "flows.actionInput.automation.ai.classify.categories.hint": "Nhập các danh mục được phép chọn.",
   "flows.actionInput.automation.ai.classify.categories.label": "Danh mục đề xuất",
   "flows.actionInput.automation.ai.classify.instructions.hint": "Nêu cách chọn danh mục phù hợp nhất.",
@@ -477,7 +477,7 @@ export default {
   "flows.actionInput.automation.connection.wait.schema.hint":
     "Nhập JSON Schema mà nội dung gọi lại phải tuân theo. Để trống để chấp nhận mọi JSON.",
   "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
-    "Thời gian chờ gọi lại không được vượt giới hạn của tổ chức. Mặc định dùng giới hạn này, thường là 24 giờ.",
+    "Thời gian chờ gọi lại không được vượt quá giới hạn của tổ chức. Mặc định dùng giới hạn này, thường là 24 giờ.",
   "flows.actionInput.automation.connection.write.arguments.hint": "Nhập dữ liệu theo cấu trúc của thao tác.",
   "flows.actionInput.automation.connection.write.connection.hint":
     "Nhập ID kết nối cá nhân hoặc tổ chức từ danh sách thao tác. Với dịch vụ công khai, dùng ID trình kết nối. Để trống để dùng kết nối mặc định của bạn.",
@@ -487,8 +487,8 @@ export default {
     "Lấy tên thao tác do máy chủ khai báo từ danh sách thao tác kết nối.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "Tên cột số",
   "flows.actionInput.automation.datanode.read.aggregate.hint":
-    "Tổng hợp mọi hàng được phép đọc trên tất cả các trang. Chỉ định cột số trừ khi đếm hàng.",
-  "flows.actionInput.automation.datanode.read.aggregate.label": "Tóm tắt",
+    "Tổng hợp mọi hàng được phép đọc trên tất cả các trang. Trừ khi đếm số hàng, cần chỉ định cột số.",
+  "flows.actionInput.automation.datanode.read.aggregate.label": "Tổng hợp",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "Trung bình",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "Số hàng",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.max": "Giá trị tối đa",
@@ -501,14 +501,14 @@ export default {
   "flows.actionInput.automation.datanode.read.nodeVersion.hint":
     "Có thể ghim phiên bản bất biến của nút đã xuất bản. Mặc định dùng phiên bản hiện tại.",
   "flows.actionInput.automation.datanode.read.parameters.hint":
-    "Điền các trường người dùng được phép nhập. Máy chủ điền trường gắn với người gọi và không cho phép ghi đè.",
+    "Nhập các trường người dùng được phép điền. Trường gắn với người gọi do máy chủ điền và không thể ghi đè.",
   "flows.actionInput.automation.datanode.read.queryTemplate.hint":
     "Truy vấn SQL chỉ đọc có tham số cho kết nối cơ sở dữ liệu cá nhân.",
   "flows.actionInput.automation.datanode.read.rowLimit.hint":
     "Có thể giới hạn số hàng trả về trong mức tối đa của nút hoặc hệ thống.",
   "flows.actionInput.automation.datanode.read.snapshot.hint":
     "Để đọc trang tiếp theo, truyền ID ảnh chụp nhanh do trang trước trả về.",
-  "flows.actionInput.automation.datanode.read.snapshot.label": "Mã ảnh chụp nhanh",
+  "flows.actionInput.automation.datanode.read.snapshot.label": "ID ảnh chụp nhanh",
   "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
     "Khi thử lại thao tác ghi ra ngoài bằng kết nối cá nhân, nhập ID yêu cầu xác nhận đã được duyệt.",
   "flows.actionInput.automation.datanode.write.connectionId.hint":
@@ -534,7 +534,7 @@ export default {
   "flows.actionInput.automation.datasync.sync.parameters.hint":
     "Nhập tham số người dùng. Máy chủ điền các tham số gắn với người gọi.",
   "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
-    "Truy vấn SQL có tham số chỉ đọc cho kết nối cơ sở dữ liệu cá nhân.",
+    "Truy vấn SQL chỉ đọc có tham số cho kết nối cơ sở dữ liệu cá nhân.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "Có thể giới hạn số hàng tối đa cần đồng bộ.",
   "flows.actionInput.automation.datasync.sync.sheet.hint": "Có thể chỉ định tên trang tính khi ghi vào bảng tính.",
   "flows.actionInput.automation.datasync.sync.table.hint": "Có thể chỉ định tên bảng khi ghi vào bảng thông minh.",
@@ -559,7 +559,7 @@ export default {
     "Phải nhập tên hệ thống nếu luồng do hệ thống bên ngoài điều khiển.",
   "flows.actionInput.automation.driver.declare.targetId.hint": "Nhập ID luồng, luồng con hoặc hành động quyết định.",
   "flows.actionInput.automation.driver.declare.targetKind.hint": "Chọn luồng, luồng con hoặc hành động quyết định.",
-  "flows.actionInput.automation.driver.get.id.hint": "Nhập ID bên điều khiển quy trình đã khai báo.",
+  "flows.actionInput.automation.driver.get.id.hint": "Nhập ID bên điều khiển luồng đã khai báo.",
   "flows.actionInput.automation.driver.get.targetId.hint": "Nhập ID đích khi tra cứu theo đích.",
   "flows.actionInput.automation.driver.get.targetKind.hint": "Chỉ định loại đích khi tra cứu theo đích.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "Lọc theo ID kết nối liên quan.",
@@ -579,7 +579,7 @@ export default {
     "Có thể liệt kê tham chiếu đến bản ghi ngoài trong giai đoạn được ủy quyền, không kèm nội dung nghiệp vụ.",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
     "ID tùy chọn của lượt chạy luồng hoàn tất giai đoạn được giao cho không gian làm việc.",
-  "flows.actionInput.automation.driver.reportHandover.id.hint": "Nhập ID bên điều khiển quy trình đã khai báo.",
+  "flows.actionInput.automation.driver.reportHandover.id.hint": "Nhập ID bên điều khiển luồng đã khai báo.",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint":
     "Nhập biên nhận hoàn tất có cấu trúc được trả về khi kết thúc bàn giao.",
   "flows.actionInput.automation.driver.reportHandover.targetId.hint": "Nhập ID đích khi tra cứu theo đích.",
@@ -719,7 +719,7 @@ export default {
     "Mỗi bản ghi phải đáp ứng mọi điều kiện. Để trống nếu không giới hạn.",
   "flows.actionInput.automation.table.find.where.item.header.hint": "Nhập tiêu đề cột cần so sánh.",
   "flows.actionInput.automation.table.find.where.item.operator.hint":
-    "So sánh bằng và khác không phân biệt hoa thường, số được so theo giá trị. Chứa dùng cho văn bản. Lớn hơn và nhỏ hơn so số hoặc thứ tự văn bản. Kiểm tra trống không cần giá trị.",
+    "So sánh bằng và khác không phân biệt hoa thường, số được so sánh theo giá trị. Chứa dùng cho văn bản. Lớn hơn và nhỏ hơn so sánh số hoặc thứ tự văn bản. Kiểm tra trống không cần giá trị.",
   "flows.actionInput.automation.table.find.where.item.value.hint": "Nhập giá trị để so sánh với cột.",
   "flows.actionInput.automation.table.find.where.label": "Bộ lọc",
   "flows.actionInput.automation.time.until.at.hint":
@@ -742,13 +742,13 @@ export default {
   "flows.actionInput.automation.trace.timeline.traceId.hint": "Nhập ID truy vết W3C gồm 32 chữ số thập lục phân.",
   "flows.actionInput.automation.trace.timeline.traceparent.hint":
     "Nhập tiêu đề W3C traceparent đầy đủ theo định dạng 00-<32hex>-<16hex>-<2hex>.",
-  "flows.actionInput.calendar.access.list.calendar.hint": "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
-  "flows.actionInput.calendar.access.remove.calendar.hint": "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
+  "flows.actionInput.calendar.access.list.calendar.hint": "ID lịch cá nhân là primary: theo sau là ID người dùng.",
+  "flows.actionInput.calendar.access.remove.calendar.hint": "ID lịch cá nhân là primary: theo sau là ID người dùng.",
   "flows.actionInput.calendar.access.remove.subject.hint":
     "Chỉ định người, nhóm hoặc đối tượng mục tiêu đã định sẵn của tổ chức.",
-  "flows.actionInput.calendar.access.share.calendar.hint": "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
+  "flows.actionInput.calendar.access.share.calendar.hint": "ID lịch cá nhân là primary: theo sau là ID người dùng.",
   "flows.actionInput.calendar.access.share.level.hint":
-    "Quyền theo thứ tự là chỉ xem bận/rảnh, đọc chi tiết, sửa sự kiện, quản lý sự kiện và chia sẻ.",
+    "Quyền theo thứ tự là chỉ xem rảnh/bận, đọc chi tiết, sửa sự kiện, quản lý sự kiện và chia sẻ.",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "Chỉ xem trạng thái rảnh/bận",
   "flows.actionInput.calendar.access.share.level.option.manage": "Quản lý sự kiện và chia sẻ",
   "flows.actionInput.calendar.access.share.level.option.read": "Xem tất cả thông tin sự kiện",
@@ -820,7 +820,7 @@ export default {
     "Nhập múi giờ IANA, chẳng hạn như UTC hoặc Asia/Tokyo.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.workingDays.hint": "Thứ Hai là 1, Chủ Nhật là 7.",
   "flows.actionInput.calendar.businesscalendar.compare.until.hint":
-    "Không so sánh ngày kết thúc. Mặc định là hai năm sau ngày bắt đầu.",
+    "Phạm vi so sánh không bao gồm ngày kết thúc. Mặc định là hai năm sau ngày bắt đầu.",
   "flows.actionInput.calendar.businesscalendar.compare.version.hint": "Phiên bản làm cơ sở so sánh.",
   "flows.actionInput.calendar.businesscalendar.compare.with.hint":
     "Phiên bản để so sánh. Nếu không có quy tắc, mặc định dùng phiên bản mới nhất.",
@@ -830,7 +830,7 @@ export default {
   "flows.actionInput.calendar.calendar.create.members.hint":
     "Có thể chỉ định người hoặc nhóm được chia sẻ ngay từ đầu.",
   "flows.actionInput.calendar.calendar.create.members.item.level.hint":
-    "Quyền theo thứ tự là chỉ xem bận/rảnh, đọc chi tiết, sửa sự kiện, quản lý sự kiện và chia sẻ.",
+    "Quyền theo thứ tự là chỉ xem rảnh/bận, đọc chi tiết, sửa sự kiện, quản lý sự kiện và chia sẻ.",
   "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
     "Chỉ định người, nhóm hoặc đối tượng mục tiêu đã định sẵn của tổ chức.",
   "flows.actionInput.calendar.calendar.create.organization.hint":
@@ -839,14 +839,14 @@ export default {
   "flows.actionInput.calendar.calendar.create.organization.option.none": "Không hiển thị",
   "flows.actionInput.calendar.calendar.create.organization.option.read": "Xem tất cả thông tin sự kiện",
   "flows.actionInput.calendar.calendar.create.timeZone.hint": "Nhập múi giờ IANA, chẳng hạn như UTC hoặc Asia/Tokyo.",
-  "flows.actionInput.calendar.calendar.delete.calendar.hint": "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
+  "flows.actionInput.calendar.calendar.delete.calendar.hint": "ID lịch cá nhân là primary: theo sau là ID người dùng.",
   "flows.actionInput.calendar.calendar.discover.kind.hint": "Có thể lọc theo loại lịch.",
   "flows.actionInput.calendar.calendar.discover.query.hint": "Lọc theo một phần tên hoặc mô tả.",
   "flows.actionInput.calendar.calendar.subscribe.calendar.hint":
-    "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
+    "ID lịch cá nhân là primary: theo sau là ID người dùng.",
   "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint":
-    "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
-  "flows.actionInput.calendar.calendar.update.calendar.hint": "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
+    "ID lịch cá nhân là primary: theo sau là ID người dùng.",
+  "flows.actionInput.calendar.calendar.update.calendar.hint": "ID lịch cá nhân là primary: theo sau là ID người dùng.",
   "flows.actionInput.calendar.calendar.update.color.hint": "Dùng màu theo định dạng #rrggbb.",
   "flows.actionInput.calendar.calendar.update.expectedVersion.hint":
     "Nhập phiên bản lịch trước khi sửa, hoặc 0 nếu là lịch cá nhân chưa từng thay đổi.",
@@ -910,7 +910,7 @@ export default {
   "flows.actionInput.calendar.event.create.guestPermissions.label": "Quyền của khách mời",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "Chỉnh sửa thông tin sự kiện",
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "Xem danh sách khách mời",
-  "flows.actionInput.calendar.event.create.location.label": "Vị trí",
+  "flows.actionInput.calendar.event.create.location.label": "Địa điểm",
   "flows.actionInput.calendar.event.create.recurrence.hint":
     "Dùng quy tắc lặp iCalendar theo múi giờ của sự kiện, ví dụ FREQ=WEEKLY;BYDAY=MO cho mỗi thứ Hai.",
   "flows.actionInput.calendar.event.create.recurrence.label": "Quy tắc lặp lại",
@@ -953,7 +953,7 @@ export default {
   "flows.actionInput.calendar.event.create.visibility.option.public": "Công khai",
   "flows.actionInput.calendar.event.create.writeToExternal.hint":
     "Có thể đồng bộ sang lịch bên ngoài đã kết nối khi cả bạn và tổ chức đều cho phép ghi.",
-  "flows.actionInput.calendar.event.create.writeToExternal.label": "Đồng bộ hoá với lịch bên ngoài",
+  "flows.actionInput.calendar.event.create.writeToExternal.label": "Đồng bộ hóa với lịch bên ngoài",
   "flows.actionInput.calendar.event.delete.event.hint": "Lấy ID sự kiện từ danh sách sự kiện hoặc kết quả tạo.",
   "flows.actionInput.calendar.event.delete.recurrenceId.hint":
     "Xác định lần lặp theo giờ bắt đầu do quy tắc gốc tạo ra.",
@@ -962,13 +962,13 @@ export default {
   "flows.actionInput.calendar.event.delete.scope.option.all": "Toàn bộ chuỗi",
   "flows.actionInput.calendar.event.delete.scope.option.following": "Lần này và các lần sau",
   "flows.actionInput.calendar.event.delete.scope.option.this": "Chỉ lần này",
-  "flows.actionInput.calendar.event.export.calendar.hint": "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
+  "flows.actionInput.calendar.event.export.calendar.hint": "ID lịch cá nhân là primary: theo sau là ID người dùng.",
   "flows.actionInput.calendar.event.get.event.hint": "Lấy ID sự kiện từ danh sách sự kiện hoặc kết quả tạo.",
   "flows.actionInput.calendar.event.import.calendar.hint": "Mặc định dùng lịch của bạn.",
   "flows.actionInput.calendar.event.import.ics.hint": "Nhập văn bản ở định dạng iCalendar.",
   "flows.actionInput.calendar.event.list.calendars.hint":
     "Để trống để tìm trong mọi lịch có thể đọc và lời mời đã nhận.",
-  "flows.actionInput.calendar.event.list.calendars.itemHint": "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
+  "flows.actionInput.calendar.event.list.calendars.itemHint": "ID lịch cá nhân là primary: theo sau là ID người dùng.",
   "flows.actionInput.calendar.event.list.calendars.label": "Lịch cần đọc",
   "flows.actionInput.calendar.event.list.from.hint": "Tìm từ thời điểm này.",
   "flows.actionInput.calendar.event.list.from.label": "Giờ bắt đầu",
@@ -977,9 +977,9 @@ export default {
   "flows.actionInput.calendar.event.list.ids.itemHint": "Nhập ID sự kiện.",
   "flows.actionInput.calendar.event.list.search.hint":
     "Tìm chi tiết sự kiện có thể đọc trong tối đa 11 năm, bỏ qua sự kiện riêng tư chỉ hiển thị trạng thái bận.",
-  "flows.actionInput.calendar.event.list.search.label": "Từ khoá",
+  "flows.actionInput.calendar.event.list.search.label": "Từ khóa",
   "flows.actionInput.calendar.event.list.timeZone.hint":
-    "Múi giờ cho sự kiện cả ngày và sự kiện có giờ thả nổi. Để trống để dùng múi giờ của bạn.",
+    "Múi giờ cho sự kiện cả ngày và sự kiện không gắn múi giờ. Để trống để dùng múi giờ của bạn.",
   "flows.actionInput.calendar.event.list.timeZone.label": "Múi giờ",
   "flows.actionInput.calendar.event.list.to.hint":
     "Không gồm thời điểm kết thúc. Tối đa 400 ngày hoặc 11 năm khi tìm theo từ khóa.",
@@ -992,8 +992,8 @@ export default {
     "Chỉ định một lần lặp theo giờ bắt đầu gốc. Mặc định là cả chuỗi.",
   "flows.actionInput.calendar.event.respond.response.hint":
     "Chọn tham dự, không tham dự, có thể hoặc cử tác nhân không gian làm việc tham dự thay.",
-  "flows.actionInput.calendar.event.respond.response.option.accepted": "Có",
-  "flows.actionInput.calendar.event.respond.response.option.agent": "Uỷ quyền cho tác nhân tham dự",
+  "flows.actionInput.calendar.event.respond.response.option.accepted": "Tham dự",
+  "flows.actionInput.calendar.event.respond.response.option.agent": "Ủy quyền cho tác nhân tham dự",
   "flows.actionInput.calendar.event.respond.response.option.declined": "Không tham dự",
   "flows.actionInput.calendar.event.respond.response.option.tentative": "Có thể",
   "flows.actionInput.calendar.event.respond.update.hint":
@@ -1056,7 +1056,7 @@ export default {
   "flows.actionInput.calendar.event.update.time.end.hint":
     "Tùy loại, nhập ngày kết thúc không tính vào lịch, giờ địa phương hoặc thời điểm tuyệt đối.",
   "flows.actionInput.calendar.event.update.time.hint":
-    "Cả ngày dùng ngày, không tính ngày kết thúc. Có múi giờ thì dùng giờ địa phương, giờ thả nổi giống nhau ở mọi nơi, giờ tuyệt đối dùng UTC.",
+    "Cả ngày dùng ngày, không tính ngày kết thúc. Có múi giờ thì dùng giờ địa phương, giờ không gắn múi giờ giống nhau ở mọi nơi, giờ tuyệt đối dùng UTC.",
   "flows.actionInput.calendar.event.update.time.start.hint":
     "Nhập ngày, giờ địa phương hoặc thời điểm tuyệt đối tùy loại.",
   "flows.actionInput.calendar.event.update.time.timeZone.hint": "Nhập tên múi giờ IANA. Mặc định dùng múi giờ của bạn.",
@@ -1087,7 +1087,7 @@ export default {
   "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint":
     "Cho biết bạn có đồng ý ghi lại sự kiện không gian làm việc vào lịch bên ngoài này không.",
   "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
-    "ID lịch cá nhân là primary: theo sau bởi ID người dùng.",
+    "ID lịch cá nhân là primary: theo sau là ID người dùng.",
   "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
     "Bỏ qua sự kiện đang đổi lịch. Cần quyền chỉnh sửa lịch đó.",
   "flows.actionInput.calendar.freebusy.query.from.hint": "Thời điểm bắt đầu khoảng thời gian.",
@@ -1110,7 +1110,7 @@ export default {
   "flows.actionInput.calendar.mail.sync.limit.hint": "Mặc định kiểm tra 20 thư mới nhất trong mỗi hộp thư đến.",
   "flows.actionInput.calendar.mail.sync.mailbox.hint": "Mặc định quét mọi hộp thư cá nhân bạn có thể đọc.",
   "flows.actionInput.calendar.mail.sync.message.hint": "Có thể chỉ định ID một thư cụ thể trong hộp thư.",
-  "flows.actionInput.calendar.mail.sync.timeZone.hint": "Múi giờ IANA cho giờ địa phương không có độ lệch.",
+  "flows.actionInput.calendar.mail.sync.timeZone.hint": "Múi giờ IANA dùng khi giờ địa phương không kèm độ lệch.",
   "flows.actionInput.calendar.provider.list.includeDisabled.hint":
     "Quản trị viên có thể bao gồm các kết nối lịch đã tắt.",
   "flows.actionInput.calendar.provider.list.kind.hint": "Chọn dịch vụ Google, Microsoft hoặc CalDAV.",
@@ -1131,7 +1131,7 @@ export default {
   "flows.actionInput.calendar.scheduling.reserve.start.hint": "Nhập giờ UTC, ví dụ 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.suggest.date.hint": "Nhập ngày, ví dụ 2026-11-20.",
   "flows.actionInput.calendar.scheduling.suggest.guest.hint":
-    "ID cá nhân của thành viên còn lại trong không gian làm việc.",
+    "ID người dùng của thành viên còn lại trong không gian làm việc.",
   "flows.actionInput.calendar.scheduling.suggest.preference.hint":
     "Có thể cho mô hình biết thời gian mong muốn, như sau bữa trưa.",
   "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
@@ -1154,7 +1154,8 @@ export default {
   "flows.actionInput.calendar.workingday.add.start.hint": "Nhập ngày, ví dụ 2026-11-20.",
   "flows.actionInput.calendar.worklocation.clear.date.hint": "Nhập ngày, ví dụ 2026-11-20.",
   "flows.actionInput.calendar.worklocation.list.from.hint": "Gồm ngày đầu tiên, định dạng YYYY-MM-DD.",
-  "flows.actionInput.calendar.worklocation.list.people.hint": "Nhập ID thành viên cần kiểm tra. Mặc định chỉ bạn.",
+  "flows.actionInput.calendar.worklocation.list.people.hint":
+    "Nhập ID thành viên cần kiểm tra. Mặc định chỉ kiểm tra bạn.",
   "flows.actionInput.calendar.worklocation.list.to.hint":
     "Gồm ngày cuối, định dạng YYYY-MM-DD, tối đa 90 ngày sau ngày đầu.",
   "flows.actionInput.calendar.worklocation.set.buildingId.hint": "Bắt buộc khi chọn tòa nhà.",
@@ -1194,7 +1195,7 @@ export default {
   "flows.actionInput.chat.agent.appoint.rules.hint":
     "Quy tắc không gian dùng khi chào thành viên mới và báo vi phạm cho người quản lý.",
   "flows.actionInput.chat.agent.appoint.skill.hint":
-    "Chỉ định ID kỹ năng quản lý của tổ chức. Chuỗi trống dùng mặc định của tổ chức hoặc kỹ năng quản lý không gian tích hợp.",
+    "Chỉ định ID kỹ năng quản lý của tổ chức. Chuỗi trống sẽ dùng mặc định của tổ chức hoặc kỹ năng quản lý không gian tích hợp.",
   "flows.actionInput.chat.agent.appoint.sources.hint": "Nguồn được phép dùng ngoài tin nhắn và tệp của không gian.",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "Tên hiển thị cho người đọc có quyền mở.",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "Chỉ hiển thị cho người đọc không có quyền mở.",
@@ -1236,7 +1237,7 @@ export default {
     "Lấy ID cuộc trò chuyện của không gian từ danh sách trò chuyện.",
   "flows.actionInput.chat.agent.update.displayName.hint":
     "Chỉ dành cho trợ lý chuyên biệt. Để trống để khôi phục tên mặc định theo ngôn ngữ.",
-  "flows.actionInput.chat.agent.update.duration.hint": "Thời hạn gia hạn ủy nhiệm kể từ bây giờ.",
+  "flows.actionInput.chat.agent.update.duration.hint": "Thời lượng gia hạn ủy nhiệm tính từ bây giờ.",
   "flows.actionInput.chat.agent.update.duties.hint": "Chỉ bật các nhiệm vụ được liệt kê và tắt các nhiệm vụ còn lại.",
   "flows.actionInput.chat.agent.update.instructions.hint":
     "Người quản lý không gian có thể thêm hướng dẫn nhưng không thể mở rộng quyền của tác nhân.",
@@ -1244,11 +1245,11 @@ export default {
     "Khi câu hỏi lạc đề, tác nhân có thể gợi ý một lần các không gian khác phù hợp.",
   "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
     "Lấy ID cuộc trò chuyện của không gian từ danh sách trò chuyện.",
-  "flows.actionInput.chat.agent.update.revision.hint": "Nhập bản sửa đổi của ủy nhiệm được đọc lần cuối.",
+  "flows.actionInput.chat.agent.update.revision.hint": "Nhập phiên bản sửa đổi của ủy nhiệm đã đọc lần cuối.",
   "flows.actionInput.chat.agent.update.rules.hint":
     "Quy tắc không gian dùng khi chào thành viên mới và báo vi phạm cho người quản lý.",
   "flows.actionInput.chat.agent.update.skill.hint":
-    "Chỉ định ID kỹ năng quản lý của tổ chức. Chuỗi trống dùng mặc định của tổ chức hoặc kỹ năng quản lý không gian tích hợp.",
+    "Chỉ định ID kỹ năng quản lý của tổ chức. Chuỗi trống sẽ dùng mặc định của tổ chức hoặc kỹ năng quản lý không gian tích hợp.",
   "flows.actionInput.chat.agent.update.sources.hint": "Nguồn được phép dùng ngoài tin nhắn và tệp của không gian.",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "Tên hiển thị cho người đọc có quyền mở.",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "Chỉ hiển thị cho người đọc không có quyền mở.",
@@ -1283,7 +1284,7 @@ export default {
   "flows.actionInput.chat.conversation.create.allowExternal.hint":
     "Cho phép khách bên ngoài tham gia không gian hoặc nhóm này.",
   "flows.actionInput.chat.conversation.create.allowsGuests.hint":
-    "Chỉ khi tạo mới có thể đặt việc cho phép khách của tổ chức vào không gian hoặc nhóm bên ngoài.",
+    "Chỉ có thể thiết lập cho phép khách của tổ chức tham gia không gian hoặc nhóm bên ngoài khi tạo.",
   "flows.actionInput.chat.conversation.create.description.hint": "Mô tả mục đích của không gian.",
   "flows.actionInput.chat.conversation.create.discoverable.hint":
     "Cho phép thành viên tổ chức tìm và tham gia không gian. Không dùng được khi có khách.",
@@ -1302,7 +1303,7 @@ export default {
   "flows.actionInput.chat.conversation.get.conversation.hint":
     "Lấy mã cuộc trò chuyện từ danh sách cuộc trò chuyện hoặc kết quả tạo.",
   "flows.actionInput.chat.conversation.get.omitPreview.hint":
-    "Bỏ qua bản xem trước tin nhắn cuối khi đọc dòng thời gian riêng.",
+    "Bỏ qua bản xem trước tin nhắn cuối khi chỉ đọc dòng thời gian.",
   "flows.actionInput.chat.conversation.get.omitPreview.label": "Bỏ qua bản xem trước tin nhắn",
   "flows.actionInput.chat.conversation.history.set.conversation.hint":
     "Lấy mã cuộc trò chuyện từ danh sách cuộc trò chuyện hoặc kết quả tạo.",
@@ -1318,7 +1319,7 @@ export default {
   "flows.actionInput.chat.conversation.list.ids.itemHint":
     "Lấy mã cuộc trò chuyện từ danh sách cuộc trò chuyện hoặc kết quả tạo.",
   "flows.actionInput.chat.conversation.list.idsOnly.hint":
-    "Không có bộ lọc thì chỉ trả về ID nhìn thấy theo thứ tự hiển thị để tải từng đợt.",
+    "Khi không có bộ lọc, chỉ trả về các ID hiển thị theo thứ tự để tải từng đợt.",
   "flows.actionInput.chat.conversation.list.kind.option.direct": "Trò chuyện riêng",
   "flows.actionInput.chat.conversation.list.limit.hint":
     "Trả về các mục đầu theo thứ tự hiển thị. Để trống để lấy tất cả.",
@@ -1336,7 +1337,7 @@ export default {
   "flows.actionInput.chat.digest.set.at.hint": "Nhập giờ tạo theo múi giờ của tổ chức, định dạng HH:MM.",
   "flows.actionInput.chat.digest.set.conversation.hint": "Nhập ID cuộc trò chuyện của không gian.",
   "flows.actionInput.chat.digest.subscribe.conversation.hint": "Nhập ID cuộc trò chuyện của không gian.",
-  "flows.actionInput.chat.direct.find.user.hint": "Nhập ID người dùng của đối phương.",
+  "flows.actionInput.chat.direct.find.user.hint": "Nhập ID người dùng của người kia.",
   "flows.actionInput.chat.faq.list.conversation.hint": "Nhập ID cuộc trò chuyện của không gian.",
   "flows.actionInput.chat.faq.update.conversation.hint": "Nhập ID cuộc trò chuyện của không gian.",
   "flows.actionInput.chat.file.check.conversation.hint":
@@ -1351,7 +1352,7 @@ export default {
     "Chọn người xem, người nhận xét hoặc người chỉnh sửa. Có thể bỏ trống khi thu hồi quyền.",
   "flows.actionInput.chat.file.grant.scope.hint":
     "Mặc định cấp quyền cho cả cuộc trò chuyện hoặc chỉ cấp cho thành viên hiện không mở được tệp.",
-  "flows.actionInput.chat.file.grant.to.hint": "Chọn đối tượng được cấp quyền. Tương đương scope.",
+  "flows.actionInput.chat.file.grant.to.hint": "Chọn đối tượng được cấp quyền. Tương đương phạm vi cấp quyền.",
   "flows.actionInput.chat.file.grant.to.label": "Đối tượng được cấp quyền",
   "flows.actionInput.chat.file.list.conversation.hint":
     "Lấy mã cuộc trò chuyện từ danh sách cuộc trò chuyện hoặc kết quả tạo.",
@@ -1376,12 +1377,12 @@ export default {
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label":
     "Nhận văn bản gốc của cuộc trò chuyện riêng bên ngoài",
   "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
-    "Cần người quản lý đồng ý rõ ràng để gửi văn bản cả qua bot kênh riêng đã xác minh độc lập.",
+    "Người quản lý cần đồng ý rõ ràng mới được gửi văn bản qua cả bot kênh riêng đã xác minh độc lập.",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "Chỉ trả về các liên kết kênh riêng đang hoạt động.",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "Chỉ trả về quy tắc này nếu thuộc cuộc trò chuyện.",
   "flows.actionInput.chat.inactive.scan.days.hint": "Có thể đặt ngưỡng số ngày không hoạt động.",
   "flows.actionInput.chat.invitation.respond.accept.hint":
-    "Chọn Có để nhận lời mời và tham gia cuộc trò chuyện, chọn Không để từ chối.",
+    "Chọn Có để chấp nhận lời mời và tham gia cuộc trò chuyện, chọn Không để từ chối.",
   "flows.actionInput.chat.invitation.respond.invitation.hint": "Lấy ID lời mời đang chờ từ danh sách lời mời.",
   "flows.actionInput.chat.join.request.conversation.hint": "Lấy ID không gian từ danh sách không gian có thể tìm thấy.",
   "flows.actionInput.chat.join.request.message.hint": "Có thể nhắn cho người quản lý không gian.",
@@ -1416,7 +1417,7 @@ export default {
     "Có thể nhập chương trình họp. Mặc định soạn từ tin nhắn trong chuỗi đã kiểm tra phạm vi hiển thị.",
   "flows.actionInput.chat.meeting.propose.conversation.hint": "Nhập ID không gian trò chuyện.",
   "flows.actionInput.chat.meeting.propose.durationMinutes.hint": "Cuộc họp mặc định kéo dài 30 phút.",
-  "flows.actionInput.chat.meeting.propose.from.hint": "Mặc định tìm từ bây giờ.",
+  "flows.actionInput.chat.meeting.propose.from.hint": "Mặc định tìm từ thời điểm hiện tại.",
   "flows.actionInput.chat.meeting.propose.people.hint":
     "Mặc định mời mọi thành viên đang hoạt động trong không gian trừ khách.",
   "flows.actionInput.chat.meeting.propose.thread.hint":
@@ -1491,7 +1492,7 @@ export default {
   "flows.actionInput.chat.message.list.deferCards.hint":
     "Dòng thời gian chính trả về số tệp và liên kết không gian làm việc chờ tải trước. Dùng chat.message.cards để lấy chi tiết sau.",
   "flows.actionInput.chat.message.list.deferCards.label": "Trì hoãn tải thẻ",
-  "flows.actionInput.chat.message.list.forAssistant.hint": "Từ chối cuộc trò chuyện mã hóa khi đọc cho mô hình.",
+  "flows.actionInput.chat.message.list.forAssistant.hint": "Từ chối cuộc trò chuyện đã mã hóa khi đọc cho mô hình.",
   "flows.actionInput.chat.message.list.knownVersions.hint":
     "Khi đọc 50 tin mới nhất với thẻ tải sau, lần đầu gửi [], sau đó gửi số phiên bản không trống đã lưu cục bộ. Phản hồi không có phiên bản là toàn bộ trang.",
   "flows.actionInput.chat.message.list.knownVersions.label": "Phiên bản tin nhắn trong bộ nhớ đệm",
@@ -1499,7 +1500,7 @@ export default {
   "flows.actionInput.chat.message.list.unreadOnly.hint":
     "Chỉ đọc tin nhắn chưa đọc và trả lời chưa đọc trong chuỗi đang theo dõi mà không đánh dấu đã đọc. Bỏ qua chuỗi và vị trí phân trang.",
   "flows.actionInput.chat.message.list.windowToken.hint":
-    "Với 50 tin mới nhất có thẻ tải sau, có thể dùng mã thay danh sách phiên bản. Gửi chuỗi trống lần đầu, sau đó gửi mã của tin đã lưu đệm. Nếu thiếu mã hợp lệ, trả về cả trang.",
+    "Với 50 tin mới nhất có thẻ tải sau, có thể dùng mã thông báo thay cho danh sách phiên bản. Gửi chuỗi trống lần đầu, sau đó gửi mã thông báo của tin đã lưu trong bộ nhớ đệm. Nếu thiếu mã hợp lệ, hệ thống trả về cả trang.",
   "flows.actionInput.chat.message.list.windowToken.label": "Mã thông báo bộ nhớ đệm tin nhắn",
   "flows.actionInput.chat.message.locate.conversation.hint":
     "Lấy mã cuộc trò chuyện từ danh sách cuộc trò chuyện hoặc kết quả tạo.",
@@ -1527,7 +1528,7 @@ export default {
     "Chỉ đính kèm một video tự quay đã tải lên. Nêu thời lượng và kích thước, tuân thủ quyền và giới hạn thời lượng tin nhắn video của người gửi.",
   "flows.actionInput.chat.message.send.clip.label": "Tin nhắn video",
   "flows.actionInput.chat.push.send.conversation.hint": "Mã nhóm nội bộ hoặc không gian.",
-  "flows.actionInput.chat.push.send.user.hint": "Mã nhân viên đang làm việc sẽ nhận thông báo riêng tư.",
+  "flows.actionInput.chat.push.send.user.hint": "Mã thành viên đang hoạt động sẽ nhận thông báo cá nhân.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Lấy mã cuộc trò chuyện từ danh sách cuộc trò chuyện hoặc kết quả tạo.",
   "flows.actionInput.chat.message.send.everyone.hint": "Tương đương nhắc mọi người bằng @all trong nội dung.",
@@ -1601,7 +1602,7 @@ export default {
   "flows.actionInput.chat.poll.vote.options.hint": "Nhập chỉ số các lựa chọn đã chọn, bắt đầu từ 0.",
   "flows.actionInput.chat.poll.vote.poll.hint": "Nhập ID cuộc thăm dò.",
   "flows.actionInput.chat.preference.update.blocked.hint":
-    "Chặn hoặc bỏ chặn người kia trong cuộc trò chuyện riêng. Khi chặn, hai bên không thể nhắn riêng và bài của họ trong không gian chung sẽ thu gọn.",
+    "Chặn hoặc bỏ chặn người kia trong cuộc trò chuyện riêng. Khi chặn, hai bên không thể nhắn riêng và tin nhắn của họ trong không gian chung sẽ được thu gọn.",
   "flows.actionInput.chat.preference.update.blocked.label": "Chặn người kia",
   "flows.actionInput.chat.preference.update.conversation.hint":
     "Lấy mã cuộc trò chuyện từ danh sách cuộc trò chuyện hoặc kết quả tạo.",
@@ -1645,7 +1646,7 @@ export default {
   "flows.actionInput.chat.receipt.list.summary.hint":
     "Chỉ trả về số đếm cho tin nhắn nhóm bạn đã gửi. Bỏ qua vị trí phân trang.",
   "flows.actionInput.chat.recipient.search.from.hint":
-    "Nhập cuộc trò chuyện nguồn. Quy tắc của nó xác định các đích có thể chọn.",
+    "Nhập cuộc trò chuyện nguồn; hệ thống cung cấp các đích có thể chọn theo quy tắc của cuộc trò chuyện đó.",
   "flows.actionInput.chat.recipient.search.from.label": "Cuộc trò chuyện nguồn",
   "flows.actionInput.chat.recipient.search.kinds.hint":
     "Chọn loại đối tượng được chấp nhận tại đây. Mặc định là tất cả.",
@@ -1674,14 +1675,14 @@ export default {
   "flows.actionInput.chat.spacegroup.apply.add.label": "Tự động mời thành viên mới của nhóm",
   "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint":
     "Trước khi xác nhận, hãy kiểm tra danh sách xóa và thu hồi trong bản xem trước.",
-  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label": "Xác nhận xoá thành viên hoặc thu hồi lời mời",
+  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label": "Xác nhận xóa thành viên hoặc thu hồi lời mời",
   "flows.actionInput.chat.spacegroup.apply.conversation.hint":
     "Nhập ID không gian hiện có mà bạn quản lý. Để trống khi tạo mới.",
   "flows.actionInput.chat.spacegroup.apply.groupId.hint": "Nhập ID nhóm cộng tác mà bạn quản lý.",
-  "flows.actionInput.chat.spacegroup.apply.mode.label": "Chế độ đồng bộ hoá thành viên",
+  "flows.actionInput.chat.spacegroup.apply.mode.label": "Chế độ đồng bộ hóa thành viên",
   "flows.actionInput.chat.spacegroup.apply.mode.option.incremental": "Giữ lại các thành viên khác",
   "flows.actionInput.chat.spacegroup.apply.mode.option.strict": "Chỉ thành viên nhóm",
-  "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "Huỷ liên kết",
+  "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "Hủy liên kết",
   "flows.actionInput.chat.spacegroup.apply.name.hint": "Nhập tên không gian cần tạo.",
   "flows.actionInput.chat.spacegroup.apply.remove.hint":
     "Tự động xóa thành viên rời nhóm khỏi không gian chỉ khi họ không còn nguồn tham gia khác.",
@@ -1692,10 +1693,10 @@ export default {
   "flows.actionInput.chat.spacegroup.preview.conversation.hint":
     "Nhập ID không gian hiện có mà bạn quản lý. Để trống khi tạo mới.",
   "flows.actionInput.chat.spacegroup.preview.groupId.hint": "Nhập ID nhóm cộng tác mà bạn quản lý.",
-  "flows.actionInput.chat.spacegroup.preview.mode.label": "Chế độ đồng bộ hoá thành viên",
+  "flows.actionInput.chat.spacegroup.preview.mode.label": "Chế độ đồng bộ hóa thành viên",
   "flows.actionInput.chat.spacegroup.preview.mode.option.incremental": "Giữ lại các thành viên khác",
   "flows.actionInput.chat.spacegroup.preview.mode.option.strict": "Chỉ thành viên nhóm",
-  "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "Huỷ liên kết",
+  "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "Hủy liên kết",
   "flows.actionInput.chat.spacegroup.preview.name.hint": "Nhập tên không gian cần tạo.",
   "flows.actionInput.chat.spacegroup.preview.remove.hint":
     "Tự động xóa thành viên rời nhóm khỏi không gian chỉ khi họ không còn nguồn tham gia khác.",
@@ -1770,13 +1771,13 @@ export default {
   "flows.actionInput.chat.voice.send.waveform.hint":
     "Nhập chuỗi mức âm lượng từ 0 đến 1024. Nếu có hơn 64 giá trị thì rút gọn còn 64.",
   "flows.actionInput.chat.style.update.menu.hint":
-    "Vị trí trình đơn khi trỏ vào tin nhắn: phía trên bong bóng, cuối hàng hoặc bên cạnh bong bóng. Lựa chọn cuối cần tin nhắn của chính mình ở bên trái.",
+    "Vị trí trình đơn khi trỏ vào tin nhắn: phía trên bong bóng, cuối hàng hoặc bên cạnh bong bóng. Khi chọn bên cạnh bong bóng, tin nhắn của bạn phải nằm ở bên trái.",
   "flows.actionInput.chat.style.update.menu.label": "Trình đơn tin nhắn",
   "flows.actionInput.chat.style.update.menu.option.above": "Phía trên bong bóng",
   "flows.actionInput.chat.style.update.menu.option.beside": "Bên cạnh bong bóng",
   "flows.actionInput.chat.style.update.menu.option.row": "Cuối hàng",
   "flows.actionInput.chat.style.update.names.hint":
-    "Tiêu chuẩn: tên và thời gian phía trên tin nhắn đầu tiên của mỗi người. Thu gọn: chỉ hiện tên trong nhóm và không gian, hiện thời gian khi trỏ vào tin nhắn.",
+    "Tiêu chuẩn: hiện tên và thời gian phía trên tin nhắn đầu tiên của mỗi người. Thu gọn: chỉ hiện tên trong nhóm và không gian, hiện thời gian khi trỏ vào tin nhắn.",
   "flows.actionInput.chat.style.update.names.label": "Tên và thời gian",
   "flows.actionInput.chat.style.update.names.option.compact": "Thu gọn",
   "flows.actionInput.chat.style.update.names.option.full": "Tiêu chuẩn",
@@ -1784,13 +1785,13 @@ export default {
   "flows.actionInput.chat.style.update.others.label": "Bong bóng của người khác",
   "flows.actionInput.chat.style.update.others.option.neutral": "Xám",
   "flows.actionInput.chat.style.update.others.option.none": "Không có",
-  "flows.actionInput.chat.style.update.own.hint": "Màu bong bóng của chính mình: màu nhấn nhạt, xám hoặc không có.",
+  "flows.actionInput.chat.style.update.own.hint": "Màu bong bóng của bạn: màu nhấn nhạt, xám hoặc không có.",
   "flows.actionInput.chat.style.update.own.label": "Bong bóng của bạn",
   "flows.actionInput.chat.style.update.own.option.accent": "Màu nhấn",
   "flows.actionInput.chat.style.update.own.option.neutral": "Xám",
   "flows.actionInput.chat.style.update.own.option.none": "Không có",
   "flows.actionInput.chat.style.update.preset.hint":
-    "Áp dụng cả bộ kiểu. Google: tin nhắn của mình ở bên phải, bong bóng nhạt, trình đơn phía trên. Slack: không có bong bóng, trình đơn ở cuối hàng. Lark: mọi bong bóng ở bên trái, trình đơn bên cạnh, hiện thời gian khi trỏ vào.",
+    "Áp dụng trọn bộ kiểu. Google: tin nhắn của bạn ở bên phải, bong bóng nhạt, trình đơn phía trên. Slack: không có bong bóng, trình đơn ở cuối hàng. Lark: mọi bong bóng ở bên trái, trình đơn bên cạnh, hiện thời gian khi trỏ vào.",
   "flows.actionInput.chat.style.update.preset.label": "Kiểu",
   "flows.actionInput.chat.style.update.preset.option.google": "Google",
   "flows.actionInput.chat.style.update.preset.option.lark": "Lark",
@@ -1798,8 +1799,7 @@ export default {
   "flows.actionInput.chat.style.update.reset.hint":
     "Xóa kiểu đã lưu ở đây và kế thừa lại kiểu của cấp trên. Không dùng cùng các trường kiểu khác.",
   "flows.actionInput.chat.style.update.reset.label": "Dùng kiểu mặc định",
-  "flows.actionInput.chat.style.update.side.hint":
-    "Hiện tin nhắn của chính mình ở bên phải, hoặc ở bên trái như của mọi người.",
+  "flows.actionInput.chat.style.update.side.hint": "Hiện tin nhắn của bạn ở bên phải, hoặc ở bên trái như người khác.",
   "flows.actionInput.chat.style.update.side.label": "Tin nhắn của bạn",
   "flows.actionInput.chat.style.update.side.option.end": "Phải",
   "flows.actionInput.chat.style.update.side.option.start": "Trái",
@@ -1826,22 +1826,22 @@ export default {
   "flows.actionInput.copilot.agent.face.face.shape.hint": "Chọn trong các hình do không gian làm việc cung cấp.",
   "flows.actionInput.copilot.agent.face.mood.hint": "Mặc định dùng nét mặt trung tính.",
   "flows.actionInput.copilot.agent.face.size.hint":
-    "Nhập chiều rộng và chiều cao theo pixel. Nếu trống, SVG vừa với vùng chứa.",
+    "Nhập chiều rộng và chiều cao theo pixel. Để trống để SVG tự vừa với vùng chứa.",
   "flows.actionInput.copilot.agent.face.state.hint": "Mặc định ở trạng thái chờ.",
   "flows.actionInput.copilot.agent.step.data.hint":
-    "Dữ liệu cho tác nhân như đầu ra bước trước. Không được coi là chỉ dẫn.",
+    "Dữ liệu dành cho tác nhân, như đầu ra của bước trước. Không xem là chỉ dẫn.",
   "flows.actionInput.copilot.agent.step.maxCalls.hint":
     "Số lần gọi mô hình tối đa. Giá trị copilot.maxTurns của tổ chức vừa là mặc định vừa là giới hạn trên.",
   "flows.actionInput.copilot.agent.step.output.hint":
     "Nhập đối tượng JSON Schema của câu trả lời, khai báo loại trường, trường bắt buộc và giới hạn độ dài mảng.",
   "flows.actionInput.copilot.agent.step.task.hint":
-    "Mô tả việc của tác nhân, ví dụ “Viết báo cáo tuần gồm tiêu đề và ba ý chính từ bảng tính và các chuỗi trò chuyện”.",
+    "Mô tả việc tác nhân cần làm, ví dụ: “Viết báo cáo tuần gồm tiêu đề và ba ý chính từ trang tính và các chuỗi trò chuyện”.",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "Mặc định tác nhân chạy tối đa 120 giây.",
   "flows.actionInput.copilot.agent.step.tools.hint":
     "Liệt kê ID các thao tác tác nhân được gọi. Các thao tác khác không khả dụng.",
   "flows.actionInput.copilot.agent.stop.all.hint": "Quản trị viên có thể chọn mọi tác nhân của tổ chức.",
   "flows.actionInput.copilot.agent.stop.person.hint":
-    "Quản trị viên có thể chỉ định tác nhân của người khác. Mặc định là tác nhân của mình.",
+    "Quản trị viên có thể chỉ định tác nhân của người khác. Mặc định là tác nhân của bạn.",
   "flows.actionInput.copilot.agent.wake.task.hint":
     "Mô tả việc giao cho tác nhân bằng ngôn ngữ tự nhiên, như “Chuẩn bị tóm tắt cho cuộc họp với Acme”.",
   "flows.actionInput.copilot.briefing.daily.day.hint": "Ngày theo định dạng YYYY-MM-DD, mặc định là hôm nay theo UTC.",
@@ -1849,7 +1849,7 @@ export default {
   "flows.actionInput.copilot.briefing.daily.voice.hint": "Có thể nhập tên giọng cho mô hình giọng nói.",
   "flows.actionInput.copilot.briefing.list.limit.hint": "Mặc định trả về tối đa 10 bản tin.",
   "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
-    "Nhập trang hiện tại trên bảng quản trị và thông tin chủ thể, cài đặt, sự cố, cảnh báo và các hàng đã chọn.",
+    "Nhập trang hiện tại trên bảng điều khiển quản trị cùng thông tin chủ thể, cài đặt, sự cố, cảnh báo và các hàng đã chọn.",
   "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
     "Nhập tên mô-đun, dấu chấm rồi đến loại, ví dụ drive.file.",
   "flows.actionInput.copilot.context.resolve.context.hint":
@@ -1878,14 +1878,14 @@ export default {
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "Số trường hợp đề xuất tối đa cần trả về.",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "Có thể lọc theo ID kỹ năng.",
   "flows.actionInput.copilot.feedback.candidates.list.state.hint":
-    "Lọc theo trạng thái ứng viên. Mặc định chỉ hiện mục đã đề xuất.",
+    "Lọc theo trạng thái đề xuất. Mặc định chỉ hiện các mục đã đề xuất.",
   "flows.actionInput.copilot.feedback.candidates.list.taskId.hint": "Có thể lọc theo ID tác vụ AI.",
   "flows.actionInput.copilot.feedback.delete.id.hint": "Nhập ID bản ghi phản hồi của bạn cần xóa.",
   "flows.actionInput.copilot.feedback.list.includeImplicit.hint":
     "Bao gồm cả tín hiệu phản hồi ngầm cấp 1 đã ghi nhận cho bạn.",
   "flows.actionInput.copilot.feedback.list.limit.hint": "Số phản hồi tối đa cần trả về.",
   "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint":
-    "Cho phép gửi yêu cầu phản hồi cấp 3 nhắm đến người này.",
+    "Cho phép gửi yêu cầu phản hồi cấp 3 trực tiếp cho người này.",
   "flows.actionInput.copilot.feedback.signal.app.hint": "Có thể nhập ID ứng dụng nguồn.",
   "flows.actionInput.copilot.feedback.signal.channel.hint": "Kênh dùng để gửi phản hồi.",
   "flows.actionInput.copilot.feedback.signal.channel.label": "Kênh phản hồi",
@@ -1894,15 +1894,15 @@ export default {
   "flows.actionInput.copilot.feedback.signal.signal.hint":
     "Nhập tín hiệu phản hồi ngầm quan sát được trong công việc hằng ngày.",
   "flows.actionInput.copilot.feedback.stats.departmentId.hint":
-    "Có thể lọc theo ID phòng ban. Kết quả bị ẩn khi không đủ người.",
+    "Có thể lọc theo ID phòng ban. Kết quả sẽ ẩn khi không đủ người.",
   "flows.actionInput.copilot.feedback.stats.from.hint":
-    "Tính cả thời điểm bắt đầu, dùng dấu thời gian Unix bằng mili giây.",
+    "Thời điểm bắt đầu (tính cả mốc này), dùng dấu thời gian Unix theo mili giây.",
   "flows.actionInput.copilot.feedback.stats.releaseId.hint": "Có thể lọc theo ID phiên bản AI.",
   "flows.actionInput.copilot.feedback.stats.requestId.hint": "Có thể lọc theo ID yêu cầu phản hồi cấp 3.",
   "flows.actionInput.copilot.feedback.stats.skillId.hint": "Có thể lọc theo ID kỹ năng.",
   "flows.actionInput.copilot.feedback.stats.taskId.hint": "Có thể lọc theo ID tác vụ AI.",
   "flows.actionInput.copilot.feedback.stats.to.hint":
-    "Tính cả thời điểm kết thúc, dùng dấu thời gian Unix bằng mili giây.",
+    "Thời điểm kết thúc (tính cả mốc này), dùng dấu thời gian Unix theo mili giây.",
   "flows.actionInput.copilot.feedback.submit.channel.hint": "Kênh dùng để gửi phản hồi.",
   "flows.actionInput.copilot.feedback.submit.channel.label": "Kênh phản hồi",
   "flows.actionInput.copilot.feedback.submit.level.hint": "Cấp phân loại phản hồi từ 0 đến 3.",
@@ -1922,11 +1922,11 @@ export default {
     "Có thể nhập ID yêu cầu phản hồi cấp 3 khi trả lời câu hỏi có đối tượng cụ thể.",
   "flows.actionInput.copilot.feedback.submit.verdict.hint": "Chọn tốt, kém hoặc có vấn đề.",
   "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
-    "Tên bên xin phản hồi, như Phòng vận hành, hiển thị nguyên văn trong lời nhắc.",
+    "Tên bên yêu cầu phản hồi, như Phòng Vận hành, hiển thị nguyên văn trong lời nhắc.",
   "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint":
     "Bắt buộc. Chỉ định thời điểm tự kết thúc bằng dấu thời gian Unix theo mili giây.",
   "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint":
-    "Mặc định nhắc tối đa 3 lần mỗi người. Tổng mọi yêu cầu vẫn tối đa 1 lần mỗi ngày mỗi người.",
+    "Mặc định nhắc tối đa 3 lần mỗi người. Tổng mọi yêu cầu vẫn không quá 1 lần mỗi người mỗi ngày.",
   "flows.actionInput.copilot.feedbackRequest.create.questionText.hint":
     "Có thể nhập câu hỏi ngắn hiển thị trong lời nhắc.",
   "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint":
@@ -2006,30 +2006,30 @@ export default {
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint":
     "Thời điểm hết hạn theo dấu thời gian Unix bằng mili giây.",
   "flows.actionInput.copilot.place.memory.add.placeId.hint":
-    "Nhập ID cuộc họp của chuỗi họp hoặc ID cuộc trò chuyện của không gian trò chuyện.",
+    "Nhập ID cuộc họp của chuỗi cuộc họp hoặc ID cuộc trò chuyện của không gian trò chuyện.",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "Chọn chuỗi cuộc họp hoặc không gian trò chuyện.",
   "flows.actionInput.copilot.place.memory.add.sourceId.hint":
     "Có thể nhập ID cuộc gọi, tin nhắn hoặc biên bản nguồn tại đây.",
   "flows.actionInput.copilot.place.memory.add.sourceKind.hint":
     "Chọn cuộc gọi, tin nhắn, biên bản hoặc ghi chép thủ công.",
   "flows.actionInput.copilot.place.memory.add.text.hint":
-    "Nhập sự kiện, quyết định, quy tắc hoặc việc còn mở có thể hiển thị an toàn cho người xem ở đây.",
+    "Nhập dữ kiện, quyết định, quy tắc hoặc đầu việc còn mở có thể hiển thị an toàn cho người xem tại đây.",
   "flows.actionInput.copilot.place.memory.get.id.hint": "Nhập ID ghi chú bộ nhớ địa điểm cần xem.",
   "flows.actionInput.copilot.place.memory.get.placeId.hint":
-    "Nhập ID cuộc họp của chuỗi họp hoặc ID cuộc trò chuyện của không gian trò chuyện.",
+    "Nhập ID cuộc họp của chuỗi cuộc họp hoặc ID cuộc trò chuyện của không gian trò chuyện.",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "Chọn chuỗi cuộc họp hoặc không gian trò chuyện.",
   "flows.actionInput.copilot.place.memory.list.category.hint":
     "Chọn loại nội dung cần nhớ, như quyết định, việc cần làm, tùy chọn, quy tắc hoặc ghi chú.",
   "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "Mặc định loại trừ ghi chú đã lưu trữ.",
   "flows.actionInput.copilot.place.memory.list.placeId.hint":
-    "Nhập ID cuộc họp của chuỗi họp hoặc ID cuộc trò chuyện của không gian trò chuyện.",
+    "Nhập ID cuộc họp của chuỗi cuộc họp hoặc ID cuộc trò chuyện của không gian trò chuyện.",
   "flows.actionInput.copilot.place.memory.list.placeKind.hint": "Chọn chuỗi cuộc họp hoặc không gian trò chuyện.",
   "flows.actionInput.copilot.policy.explain.capability.hint": "Nhập ID thao tác cần gọi như mail.message.send.",
   "flows.actionInput.copilot.process.context.currentStep.hint":
     "Nhập ID hoặc tên bước hiện tại để suy ra các bước thường làm tiếp theo.",
   "flows.actionInput.copilot.process.context.departmentId.hint": "Có thể giới hạn theo phòng ban.",
   "flows.actionInput.copilot.process.context.limit.hint":
-    "Số trường hợp trước đây đã xác nhận thành công tối đa cần trả về.",
+    "Số lượng tối đa các trường hợp trước đây đã xác nhận thành công cần trả về.",
   "flows.actionInput.copilot.process.context.processId.hint":
     "Nhập ID hoặc tên rút gọn của quy trình nghiệp vụ trong danh mục.",
   "flows.actionInput.copilot.process.context.processSlug.hint":
@@ -2056,17 +2056,17 @@ export default {
     "Đối chiếu các tệp hiện có thể truy cập với xác nhận đã lưu. Bỏ qua nếu chỉ kiểm tra tiến độ.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "Số mục tối thiểu",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
-    "Số phần tử trên bảng trắng, trang chiếu có nội dung hoặc bản ghi trong bảng thông minh. Mặc định là 1 cho bảng trắng và bản trình bày. Nhập 0 để chấp nhận tệp trống khi kiểm tra.",
+    "Số lượng tối thiểu phần tử trên bảng trắng, trang trình bày có nội dung hoặc bản ghi trong bảng thông minh. Mặc định là 1 cho bảng trắng và bản trình bày. Nhập 0 để chấp nhận tệp trống khi kiểm tra.",
   "flows.actionInput.copilot.run.read.id.hint": "Nhập ID trả về khi bắt đầu chạy.",
   "flows.actionInput.copilot.run.speak.id.hint": "Nhập ID trả về khi bắt đầu chạy.",
   "flows.actionInput.copilot.run.start.attachments.hint":
-    "Đính kèm tối đa 10 tệp khác nhau, đọc được và không được bảo vệ. Ảnh gửi đến mô hình thị giác, tệp khác đọc khi cần. Không dùng cùng nguồn đã chọn, lối tắt ứng dụng, trợ giúp thiết lập hoặc lượt nhắc tên.",
+    "Đính kèm tối đa 10 tệp khác nhau, đọc được và không bị bảo vệ. Ảnh gửi đến mô hình thị giác, tệp khác đọc khi cần. Không dùng cùng nguồn đã chọn, lối tắt ứng dụng, trợ giúp thiết lập hoặc lượt nhắc tên.",
   "flows.actionInput.copilot.run.start.businessCalendar.hint":
     "Chỉ định lịch làm việc có thể đọc, mặc định là phiên bản mới nhất. Để trống thì không tính ngày làm việc.",
   "flows.actionInput.copilot.run.start.chatAction.hint":
-    "Chỉ đọc cuộc trò chuyện hoặc chuỗi không mã hóa đã chọn. Có thể kèm tệp đính kèm đọc được hoặc chỉ tóm tắt tin bạn chưa đọc. Không gửi trả lời.",
+    "Chỉ đọc cuộc trò chuyện hoặc chuỗi chưa mã hóa đã chọn. Có thể kèm tệp đính kèm đọc được hoặc chỉ tóm tắt tin nhắn bạn chưa đọc. Không gửi phản hồi.",
   "flows.actionInput.copilot.run.start.context.adminContext.hint":
-    "Nhập trang hiện tại trên bảng quản trị và thông tin chủ thể, cài đặt, sự cố, cảnh báo và các hàng đã chọn.",
+    "Nhập trang hiện tại trên bảng điều khiển quản trị cùng thông tin chủ thể, cài đặt, sự cố, cảnh báo và các hàng đã chọn.",
   "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
     "Nhập tên mô-đun, dấu chấm rồi đến loại, ví dụ drive.file.",
   "flows.actionInput.copilot.run.start.context.hint":
@@ -2078,11 +2078,11 @@ export default {
   "flows.actionInput.copilot.run.start.context.viewState.hint":
     "Nhập nội dung màn hình hiện tại theo định dạng ứng dụng nguồn.",
   "flows.actionInput.copilot.run.start.docAction.hint":
-    "Tóm tắt tài liệu, hiệu đính hoặc viết lại vùng chọn. Khi tham chiếu nhiều tài liệu, chỉ định theo thứ tự các tài liệu định dạng gốc đọc được, chọn 2 đến 20 tài liệu trên Drive. Tóm tắt nội dòng dựa trên bản sửa đổi đã xác nhận. Xác nhận riêng khi chèn.",
+    "Tóm tắt tài liệu, hiệu đính hoặc viết lại vùng chọn. Khi tham chiếu nhiều tài liệu, hãy chỉ định theo thứ tự các tài liệu định dạng gốc đọc được; chọn từ 2 đến 20 tài liệu trên Drive. Tóm tắt nội dòng dựa trên bản sửa đổi đã xác nhận và cần xác nhận riêng khi chèn.",
   "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
-    "Ngày đầu tuần chỉ cho tác vụ này, từ thứ Hai (1) đến Chủ Nhật (7). Mặc định theo cài đặt khu vực của bạn.",
+    "Ngày đầu tuần chỉ áp dụng cho tác vụ này, từ thứ Hai (1) đến Chủ Nhật (7). Mặc định theo cài đặt khu vực của bạn.",
   "flows.actionInput.copilot.run.start.input.hint":
-    "Mặc định nhập văn bản. Lời nói đã chép được xử lý như văn bản nhập, chỉ ghi dấu nguồn.",
+    "Mặc định là nhập văn bản. Bản chép lời từ giọng nói được xử lý như văn bản nhập, chỉ đánh dấu nguồn.",
   "flows.actionInput.copilot.run.start.input.label": "Phương thức nhập",
   "flows.actionInput.copilot.run.start.language.hint":
     "Nhập thẻ BCP 47 của ngôn ngữ trả lời. Mặc định dùng ngôn ngữ hồ sơ, sau đó là ngôn ngữ câu hỏi.",
@@ -2091,7 +2091,7 @@ export default {
   "flows.actionInput.copilot.run.start.pinContext.hint":
     "Giữ tham chiếu nguồn đã xác minh của lượt này cho câu hỏi tiếp theo mà không lưu vùng chọn hay trạng thái trình chỉnh sửa.",
   "flows.actionInput.copilot.run.start.session.hint":
-    "Nhập ID trả về lần trước để tiếp tục trò chuyện. Nếu ID trống hoặc không tồn tại, tạo cuộc trò chuyện mới.",
+    "Nhập ID trả về lần trước để tiếp tục cuộc trò chuyện. Nếu để trống hoặc ID không tồn tại, hệ thống sẽ tạo cuộc trò chuyện mới.",
   "flows.actionInput.copilot.run.start.starterAction.label": "Lối tắt trên trang",
   "flows.actionInput.copilot.run.start.starterAction.hint": "Hướng dẫn hoặc truy vấn chỉ đọc cho trang này.",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "Trợ giúp về ứng dụng hiện tại",
@@ -2105,7 +2105,7 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.waitingApprovals": "Yêu cầu nào đang chờ tôi phê duyệt?",
   "flows.actionInput.copilot.run.start.starterAction.option.projectOverview":
     "Hiện các dự án đang hoạt động và thời hạn",
-  "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "Giải thích các chế độ cài đặt trên trang này.",
+  "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "Giải thích các cài đặt trên trang này.",
   "flows.actionInput.copilot.run.start.starterAction.option.adminAi": "Những tính năng AI nào vẫn cần mô hình?",
   "flows.actionInput.copilot.run.start.starterAction.option.adminReview":
     "Tôi nên xem lại những cài đặt nào của tổ chức trước?",
@@ -2118,9 +2118,9 @@ export default {
   "flows.actionInput.copilot.run.start.skills.hint":
     "Nhập ID kỹ năng bạn đã bật hoặc nhắc kỹ năng bằng @ trong câu lệnh. Bỏ qua kỹ năng khác.",
   "flows.actionInput.copilot.run.start.slideAction.hint":
-    "Chỉ dùng trang chiếu hiện tại, tiêu đề đã lưu hoặc hộp văn bản đã chọn để tóm tắt, gợi ý viết lại hoặc lập một ý mỗi đoạn. Không sửa trực tiếp.",
+    "Chỉ dùng trang trình bày hiện tại, tiêu đề đã lưu hoặc hộp văn bản đã chọn để tóm tắt, gợi ý viết lại hoặc nêu ý chính theo từng đoạn. Không chỉnh sửa trực tiếp.",
   "flows.actionInput.copilot.run.start.sourceSelection.hint":
-    "Câu hỏi riêng chỉ tra cứu dự án, tài khoản ngoài và loại nguồn không gian làm việc đã chọn. Dùng ID chính xác từ automation.connection.operations và knowledge.source.list.",
+    "Câu hỏi riêng tư chỉ tra cứu dự án, tài khoản ngoài và loại nguồn không gian làm việc đã chọn. Dùng ID chính xác từ automation.connection.operations và knowledge.source.list.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
     "Nhập phiên bản ủy quyền hiển thị khi chọn tài khoản. Nếu đã thay đổi, thao tác sẽ bị từ chối.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
@@ -2128,7 +2128,8 @@ export default {
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "Liên kết từ thời điểm",
   "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
     "Tóm tắt một tệp đính kèm bằng trình đọc đúng định dạng. Không kèm ngữ cảnh ứng dụng hay lối tắt khác.",
-  "flows.actionInput.copilot.run.start.timeZone.hint": "Múi giờ IANA chỉ cho tác vụ này. Mặc định là múi giờ của bạn.",
+  "flows.actionInput.copilot.run.start.timeZone.hint":
+    "Múi giờ IANA chỉ áp dụng cho tác vụ này. Mặc định là múi giờ của bạn.",
   "flows.actionInput.copilot.session.list.limit.hint": "Mặc định tối đa 30 mục.",
   "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
     "Lượt có nguồn đã chọn chỉ trả về câu lệnh và trạng thái. Có thể đọc riêng câu trả lời hiện tại và trích dẫn.",
@@ -2139,18 +2140,18 @@ export default {
   "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
     "Chỉ định lịch làm việc có thể đọc, mặc định là phiên bản mới nhất. Để trống thì không tính ngày làm việc.",
   "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
-    "Ngày đầu tuần chỉ cho tác vụ này, từ thứ Hai (1) đến Chủ Nhật (7). Mặc định theo cài đặt khu vực của bạn.",
+    "Ngày đầu tuần chỉ áp dụng cho tác vụ này, từ thứ Hai (1) đến Chủ Nhật (7). Mặc định theo cài đặt khu vực của bạn.",
   "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
-    "Đặt số ngày tối thiểu trong tuần đầu năm chỉ cho câu trả lời này.",
+    "Đặt số ngày tối thiểu trong tuần đầu năm, chỉ áp dụng cho câu trả lời này.",
   "flows.actionInput.copilot.time.resolve.text.hint": "Nhập văn bản cần đọc, ví dụ câu lệnh.",
   "flows.actionInput.copilot.time.resolve.timeZone.hint":
-    "Múi giờ IANA chỉ cho tác vụ này. Mặc định là múi giờ của bạn.",
+    "Múi giờ IANA chỉ áp dụng cho tác vụ này. Mặc định là múi giờ của bạn.",
   "flows.actionInput.copilot.wake.preview.concurrency.hint":
     "Có thể đặt số tác vụ đồng thời trong hàng đợi của mỗi tổ chức từ 1 đến 64.",
   "flows.actionInput.copilot.wake.preview.scope.hint": "Chọn phạm vi xem trước, mặc định là tổ chức.",
   "flows.actionInput.copilot.wake.preview.targetId.hint": "Với phạm vi phòng ban hoặc nhóm, cần nhập ID tương ứng.",
   "flows.actionInput.copilot.wake.preview.wakeMinutes.hint":
-    "Khoảng thời gian chủ động đánh thức được đề xuất, từ 1 đến 1440 phút.",
+    "Khoảng thời gian đánh thức chủ động đề xuất, từ 1 đến 1440 phút.",
   "flows.actionInput.drive.access.request.id.hint": "Lấy ID tệp, thư mục hoặc bộ nhớ dùng chung từ liên kết.",
   "flows.actionInput.drive.access.request.message.hint": "Lời nhắn ngắn cho người phê duyệt.",
   "flows.actionInput.drive.access.request.role.hint": "Quyền yêu cầu, mặc định là người xem.",
@@ -2175,7 +2176,7 @@ export default {
   "flows.actionInput.drive.approval.get.id.hint": "ID yêu cầu phê duyệt tệp.",
   "flows.actionInput.drive.approval.list.fileId.hint": "Lọc hồ sơ phê duyệt theo ID tệp.",
   "flows.actionInput.drive.approval.list.limit.hint": "Số yêu cầu phê duyệt tối đa cần trả về.",
-  "flows.actionInput.drive.approval.list.role.hint": "Chọn yêu cầu do tôi tạo, chờ tôi xử lý hoặc tôi đã xử lý.",
+  "flows.actionInput.drive.approval.list.role.hint": "Chọn yêu cầu của tôi, chờ tôi xem xét hoặc tôi đã xử lý.",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "Chờ tôi xem xét",
   "flows.actionInput.drive.approval.list.role.option.decided": "Tôi đã xử lý",
   "flows.actionInput.drive.approval.list.role.option.requested": "Yêu cầu của tôi",
@@ -2236,8 +2237,7 @@ export default {
   "flows.actionInput.drive.file.copy.expectedKind.hint":
     "Khi xác nhận bản sao, loại tệp nguồn phải khớp với giá trị này.",
   "flows.actionInput.drive.file.copy.id.hint": "Mã tệp cần sao chép.",
-  "flows.actionInput.drive.file.copy.name.hint":
-    "Mặc định, một dấu hiệu nhận biết bản sao được thêm trước tên tệp gốc.",
+  "flows.actionInput.drive.file.copy.name.hint": "Mặc định thêm ký hiệu bản sao vào trước tên tệp gốc.",
   "flows.actionInput.drive.file.label.list.id.hint": "Mã tệp hoặc thư mục trên Drive.",
   "flows.actionInput.drive.file.label.remove.id.hint": "Mã tệp hoặc thư mục trên Drive.",
   "flows.actionInput.drive.file.label.remove.labelId.hint": "Mã định nghĩa nhãn phân loại cần gỡ.",
@@ -2287,8 +2287,7 @@ export default {
   "flows.actionInput.drive.file.search.modifiedBefore.hint":
     "Đã sửa trước ngày này theo múi giờ đã chọn, định dạng YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.notOwner.hint": "Loại trừ các tệp của chủ sở hữu đã chỉ định.",
-  "flows.actionInput.drive.file.search.order.hint":
-    "Mặc định, tên được sắp xếp tăng dần và thời gian sửa từ mới đến cũ.",
+  "flows.actionInput.drive.file.search.order.hint": "Mặc định sắp xếp tên tăng dần và thời gian sửa từ mới đến cũ.",
   "flows.actionInput.drive.file.search.order.label": "Thứ tự sắp xếp",
   "flows.actionInput.drive.file.search.owner.hint": "Nhập mã chủ sở hữu hoặc me để chỉ bạn.",
   "flows.actionInput.drive.file.search.q.hint":
@@ -2304,7 +2303,7 @@ export default {
     "Dùng múi giờ IANA. Mặc định dùng múi giờ cá nhân, nếu chưa có thì dùng UTC.",
   "flows.actionInput.drive.file.search.trashed.hint": "Chỉ xem tệp trong thùng rác. Mặc định bỏ qua thùng rác.",
   "flows.actionInput.drive.file.search.type.hint":
-    "Lọc theo loại. Tệp tải lên được phân loại theo trình chỉnh sửa dùng để mở tệp. Ví dụ, XLSX là bảng tính.",
+    "Lọc theo loại. Tệp tải lên phân loại theo trình chỉnh sửa dùng để mở tệp. Ví dụ: XLSX là trang tính.",
   "flows.actionInput.drive.file.sent.list.id.hint": "Lấy mã tệp từ danh sách tệp.",
   "flows.actionInput.drive.file.space.free.id.hint": "Lấy mã tệp từ danh sách tệp.",
   "flows.actionInput.drive.file.space.get.id.hint": "Lấy mã tệp từ danh sách tệp.",
@@ -2341,11 +2340,11 @@ export default {
     "Nhập đường dẫn thư mục nguồn, ví dụ Reports/2026. Mặc định dùng thư mục gốc bạn có thể truy cập.",
   "flows.actionInput.drive.source.browse.provider.hint": "Nhập mã Nextcloud trong danh sách nguồn (nextcloud).",
   "flows.actionInput.drive.source.mount.openWith.hint":
-    "Chọn trình chỉnh sửa để mở tệp ở chế độ chỉ đọc. Mặc định tệp được hiển thị như tệp tải lên thông thường.",
+    "Chọn trình chỉnh sửa để mở tệp ở chế độ chỉ đọc. Mặc định tệp hiển thị như tệp tải lên thông thường.",
   "flows.actionInput.drive.source.mount.path.hint": "Nhập đường dẫn tệp trả về khi duyệt nguồn.",
   "flows.actionInput.drive.source.mount.provider.hint": "Nhập mã Nextcloud trong danh sách nguồn (nextcloud).",
   "flows.actionInput.drive.source.unmount.id.hint": "Lấy mã tệp đã gắn từ danh sách tệp.",
-  "flows.actionInput.forms.ai.draft.create.hint": "Tạo ngay biểu mẫu và bảng thông minh được liên kết trong Drive.",
+  "flows.actionInput.forms.ai.draft.create.hint": "Tạo ngay biểu mẫu và bảng thông minh liên kết trong Drive.",
   "flows.actionInput.forms.ai.draft.folder.hint": "Khi tạo ngay, bạn có thể chỉ định mã thư mục trên Drive.",
   "flows.actionInput.forms.ai.draft.language.hint": "Bạn có thể nhập thẻ ngôn ngữ đích, ví dụ zh-CN.",
   "flows.actionInput.forms.ai.draft.prompt.hint": "Mô tả biểu mẫu hoặc bài kiểm tra cần soạn.",
@@ -2371,14 +2370,14 @@ export default {
   "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
     "Thành viên đã đăng nhập trả lời ẩn danh. HMAC-SHA256 ngăn gửi trùng lặp.",
   "flows.actionInput.forms.form.create.publishing.audience.departments.hint":
-    "Nếu chọn phòng ban, hãy chỉ định các phòng ban cần thiết.",
+    "Nếu chọn phòng ban, hãy chỉ định các phòng ban mục tiêu.",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "Nhập ID nhóm khi chọn nhóm.",
   "flows.actionInput.forms.form.create.publishing.audience.kind.hint":
     "Chọn tổ chức, người dùng, nhóm, vai trò trong tổ chức, phòng ban hoặc công khai.",
   "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint":
-    "Nếu chọn vai trò trong tổ chức, hãy nhập mã các vai trò chức năng.",
+    "Nếu chọn vai trò trong tổ chức, hãy nhập ID các vai trò chức năng.",
   "flows.actionInput.forms.form.create.publishing.audience.userIds.hint":
-    "Nếu chọn người dùng, hãy nhập mã thành viên.",
+    "Nếu chọn người dùng, hãy nhập ID thành viên.",
   "flows.actionInput.forms.form.create.publishing.closingAt.hint":
     "Dấu thời gian Unix tính bằng mili giây khi tự động đóng biểu mẫu và khóa bản ghi.",
   "flows.actionInput.forms.form.create.publishing.collectIdentity.hint":
@@ -2443,12 +2442,12 @@ export default {
     "Chọn có xáo trộn thứ tự lựa chọn cho người trả lời hay không.",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "Nhập nội dung câu hỏi.",
   "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
-    "Nhập vị trí kết thúc từng đoạn văn bản theo dòng bằng đơn vị mã UTF-16, không tính vị trí kết thúc. Có thể dùng chữ đậm, nghiêng, gạch chân và liên kết HTTP(S).",
+    "Nhập vị trí kết thúc từng đoạn văn bản theo dòng (tính bằng đơn vị mã UTF-16, không bao gồm vị trí đó). Hỗ trợ in đậm, in nghiêng, gạch chân và liên kết HTTP(S).",
   "flows.actionInput.forms.form.create.questions.item.type.hint": "Chọn một trong 19 loại câu hỏi được hỗ trợ.",
   "flows.actionInput.forms.form.create.questions.item.validation.hint":
-    "Bạn có thể giới hạn giá trị số, độ dài, định dạng, số lựa chọn hoặc tệp và dùng biểu thức chính quy.",
+    "Có thể đặt giới hạn cho giá trị số, độ dài, định dạng, biểu thức chính quy, số lựa chọn hoặc tệp.",
   "flows.actionInput.forms.form.create.quizConfig.hint":
-    "Bạn có thể bật bài kiểm tra, chọn cách công bố điểm và hiển thị câu làm sai, đáp án đúng và số điểm.",
+    "Bạn có thể bật/tắt bài kiểm tra, chọn cách công bố điểm cũng như tùy chọn hiển thị câu sai, đáp án đúng và số điểm.",
   "flows.actionInput.forms.form.create.sections.hint": "Bạn có thể thiết lập trước các phần và quy tắc phân nhánh.",
   "flows.actionInput.forms.form.create.sections.item.attachments.hint":
     "Nhập mã và tên tệp trên Drive. Việc đính kèm không thay đổi quyền chia sẻ tệp.",
@@ -2464,20 +2463,20 @@ export default {
   "flows.actionInput.forms.form.create.sections.item.order.hint": "Thứ tự hiển thị bắt đầu từ 0.",
   "flows.actionInput.forms.form.create.sections.item.title.hint": "Tiêu đề phần hiện ở đầu trang.",
   "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
-    "Nhập vị trí kết thúc từng đoạn văn bản theo dòng bằng đơn vị mã UTF-16, không tính vị trí kết thúc. Có thể dùng chữ đậm, nghiêng, gạch chân và liên kết HTTP(S).",
-  "flows.actionInput.forms.form.create.tableId.hint": "Bạn có thể chỉ định mã hoặc tên bảng trong bảng thông minh.",
+    "Nhập vị trí kết thúc từng đoạn văn bản theo dòng (tính bằng đơn vị mã UTF-16, không bao gồm vị trí đó). Hỗ trợ in đậm, in nghiêng, gạch chân và liên kết HTTP(S).",
+  "flows.actionInput.forms.form.create.tableId.hint": "Bạn có thể chỉ định mã hoặc tên bảng trong tệp Base này.",
   "flows.actionInput.forms.form.create.templateId.hint": "Bạn có thể chọn mã mẫu khởi đầu từ danh sách mẫu.",
   "flows.actionInput.forms.form.create.theme.hint":
     "Đặt màu chủ đề, ảnh đầu trang, định dạng văn bản và tệp đính kèm. Có thể đặt riêng phông và cỡ chữ cho tiêu đề, câu hỏi và nội dung.",
   "flows.actionInput.forms.form.create.title.hint": "Nhập tiêu đề biểu mẫu mới.",
   "flows.actionInput.forms.form.delete.id.hint": "Mã biểu mẫu cần xóa.",
-  "flows.actionInput.forms.form.fields.baseFileId.hint": "Nhập mã tệp bảng thông minh mà bạn có thể chỉnh sửa.",
+  "flows.actionInput.forms.form.fields.baseFileId.hint": "Nhập mã tệp Base mà bạn có thể chỉnh sửa.",
   "flows.actionInput.forms.form.fields.tableId.hint": "Nhập mã bảng. Để trống để dùng bảng đầu tiên.",
   "flows.actionInput.forms.form.get.id.hint": "Lấy mã biểu mẫu hoặc tệp từ danh sách tương ứng.",
   "flows.actionInput.forms.form.list.status.hint": "Có thể lọc theo bản nháp, đã xuất bản hoặc đã đóng.",
   "flows.actionInput.forms.form.publish.audience.departments.hint":
-    "Nếu chọn phòng ban, hãy chỉ định các phòng ban cần thiết.",
-  "flows.actionInput.forms.form.publish.audience.groupIds.hint": "Nhập ID nhóm khi chọn nhóm.",
+    "Nếu chọn phòng ban, hãy chỉ định các phòng ban đích.",
+  "flows.actionInput.forms.form.publish.audience.groupIds.hint": "Nhập mã nhóm khi chọn nhóm.",
   "flows.actionInput.forms.form.publish.audience.kind.hint":
     "Chọn tổ chức, người dùng, nhóm, vai trò trong tổ chức, phòng ban hoặc công khai.",
   "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint":
@@ -2490,8 +2489,8 @@ export default {
   "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
     "Thành viên đã đăng nhập trả lời ẩn danh. HMAC-SHA256 ngăn gửi trùng lặp.",
   "flows.actionInput.forms.form.publish.publishing.audience.departments.hint":
-    "Nếu chọn phòng ban, hãy chỉ định các phòng ban cần thiết.",
-  "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "Nhập ID nhóm khi chọn nhóm.",
+    "Nếu chọn phòng ban, hãy chỉ định các phòng ban đích.",
+  "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "Nhập mã nhóm khi chọn nhóm.",
   "flows.actionInput.forms.form.publish.publishing.audience.kind.hint":
     "Chọn tổ chức, người dùng, nhóm, vai trò trong tổ chức, phòng ban hoặc công khai.",
   "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint":
@@ -2513,21 +2512,21 @@ export default {
     "Xáo trộn thứ tự câu hỏi cho từng người trả lời.",
   "flows.actionInput.forms.form.unpublish.id.hint": "Mã biểu mẫu cần hủy xuất bản hoặc đóng.",
   "flows.actionInput.forms.form.unpublish.lockRecords.hint":
-    "Khi đóng, mặc định khóa các bản ghi bảng thông minh đã gửi ở chế độ chỉ đọc.",
+    "Khi đóng, mặc định khóa các bản ghi Base đã gửi ở chế độ chỉ đọc.",
   "flows.actionInput.forms.form.unpublish.status.hint": "Mặc định chuyển sang “Đã đóng”.",
   "flows.actionInput.forms.form.update.description.hint": "Nhập mô tả biểu mẫu đã cập nhật.",
   "flows.actionInput.forms.form.update.expectedVersion.hint":
     "Bạn có thể nhập phiên bản đọc lần cuối để phát hiện chỉnh sửa đồng thời.",
   "flows.actionInput.forms.form.update.id.hint": "Nhập mã biểu mẫu cần cập nhật.",
-  "flows.actionInput.forms.form.update.postSubmit.hint": "Nhập chế độ xác nhận sau khi gửi đã cập nhật.",
+  "flows.actionInput.forms.form.update.postSubmit.hint": "Nhập cài đặt xác nhận sau khi gửi đã cập nhật.",
   "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "Chọn có nhận câu trả lời mới hay không.",
   "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
     "Cho phép người đã đăng nhập sửa câu trả lời của mình trước khi đóng biểu mẫu hoặc khóa điểm.",
   "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
     "Thành viên đã đăng nhập trả lời ẩn danh. HMAC-SHA256 ngăn gửi trùng lặp.",
   "flows.actionInput.forms.form.update.publishing.audience.departments.hint":
-    "Nếu chọn phòng ban, hãy chỉ định các phòng ban cần thiết.",
-  "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "Nhập ID nhóm khi chọn nhóm.",
+    "Nếu chọn phòng ban, hãy chỉ định các phòng ban đích.",
+  "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "Nhập mã nhóm khi chọn nhóm.",
   "flows.actionInput.forms.form.update.publishing.audience.kind.hint":
     "Chọn tổ chức, người dùng, nhóm, vai trò trong tổ chức, phòng ban hoặc công khai.",
   "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint":
@@ -2548,12 +2547,11 @@ export default {
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint":
     "Xáo trộn thứ tự câu hỏi cho từng người trả lời.",
   "flows.actionInput.forms.form.update.questions.hint":
-    "Các câu hỏi đã cập nhật tương ứng một đối một với các trường trong bảng thông minh.",
+    "Các câu hỏi đã cập nhật tương ứng một-một với các trường trong Base.",
   "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "Cho phép chọn “Khác” và nhập văn bản tùy ý.",
   "flows.actionInput.forms.form.update.questions.item.attachments.hint":
     "Nhập mã và tên tệp trên Drive. Việc đính kèm không thay đổi quyền chia sẻ tệp.",
-  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint":
-    "Nhập mã trường liên kết trong bảng thông minh.",
+  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "Nhập mã trường Base được liên kết.",
   "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
     "Dùng mã tiền tệ ISO gồm 3 chữ cái cho câu hỏi về tiền tệ.",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "Bạn có thể thêm hướng dẫn.",
@@ -2599,10 +2597,10 @@ export default {
     "Chọn có xáo trộn thứ tự lựa chọn cho người trả lời hay không.",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "Nhập nội dung câu hỏi.",
   "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
-    "Nhập vị trí kết thúc từng đoạn văn bản theo dòng bằng đơn vị mã UTF-16, không tính vị trí kết thúc. Có thể dùng chữ đậm, nghiêng, gạch chân và liên kết HTTP(S).",
+    "Nhập vị trí kết thúc từng đoạn văn bản theo dòng (tính bằng đơn vị mã UTF-16, không bao gồm vị trí đó). Hỗ trợ in đậm, in nghiêng, gạch chân và liên kết HTTP(S).",
   "flows.actionInput.forms.form.update.questions.item.type.hint": "Chọn một trong 19 loại câu hỏi được hỗ trợ.",
   "flows.actionInput.forms.form.update.questions.item.validation.hint":
-    "Bạn có thể giới hạn giá trị số, độ dài, định dạng, số lựa chọn hoặc tệp và dùng biểu thức chính quy.",
+    "Có thể đặt giới hạn cho giá trị số, độ dài, định dạng, biểu thức chính quy, số lựa chọn hoặc tệp.",
   "flows.actionInput.forms.form.update.quizConfig.hint": "Nhập cấu hình bài kiểm tra đã cập nhật.",
   "flows.actionInput.forms.form.update.sections.hint": "Nhập các phần và quy tắc phân nhánh theo thứ tự mới.",
   "flows.actionInput.forms.form.update.sections.item.attachments.hint":
@@ -2621,8 +2619,8 @@ export default {
   "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
     "Nhập vị trí kết thúc từng đoạn văn bản theo dòng bằng đơn vị mã UTF-16, không tính vị trí kết thúc. Có thể dùng chữ đậm, nghiêng, gạch chân và liên kết HTTP(S).",
   "flows.actionInput.forms.form.update.theme.hint":
-    "Đặt màu giao diện, ảnh đầu trang, định dạng chữ và tệp đính kèm. Chọn phông và cỡ chữ riêng cho tiêu đề, câu hỏi và nội dung.",
-  "flows.actionInput.forms.form.update.title.hint": "Tiêu đề mới của biểu mẫu.",
+    "Đặt màu chủ đề, ảnh đầu trang, định dạng văn bản và tệp đính kèm. Có thể đặt riêng phông và cỡ chữ cho tiêu đề, câu hỏi và nội dung.",
+  "flows.actionInput.forms.form.update.title.hint": "Nhập tiêu đề biểu mẫu mới.",
   "flows.actionInput.forms.quiz.grade.grades.hint":
     "Nhập điểm và nhận xét tùy chọn theo mã câu hỏi. Điểm không được vượt quá điểm tối đa của câu.",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint": "Công bố điểm ngay cho người trả lời và gửi thông báo.",
@@ -2648,10 +2646,10 @@ export default {
   "flows.actionInput.forms.response.update.id.hint": "Nhập mã câu trả lời cần cập nhật.",
   "flows.actionInput.forms.response.update.respondentInputEmail.hint":
     "Bạn có thể cập nhật địa chỉ email đã nhập thủ công.",
-  "flows.actionInput.forms.sheet.link.id.hint": "Mã biểu mẫu cần liên kết với bảng tính.",
-  "flows.actionInput.forms.sheet.link.name.hint": "Bạn có thể đặt tiêu đề cho bảng tính liên kết mới tạo.",
+  "flows.actionInput.forms.sheet.link.id.hint": "Mã biểu mẫu cần liên kết với trang tính.",
+  "flows.actionInput.forms.sheet.link.name.hint": "Bạn có thể đặt tiêu đề cho trang tính liên kết mới tạo.",
   "flows.actionInput.forms.sheet.link.sheetFileId.hint":
-    "Bạn có thể nhập mã tệp bảng tính hiện có. Mặc định tạo bảng tính mới trong cùng thư mục với biểu mẫu.",
+    "Bạn có thể nhập mã tệp trang tính hiện có. Mặc định tạo trang tính mới trong cùng thư mục với biểu mẫu.",
   "flows.actionInput.identity.account.avatar.set.dataBase64.hint":
     "Nhập dữ liệu ảnh Base64, tối đa 2 MiB sau khi giải mã.",
   "flows.actionInput.identity.account.avatar.set.mediaType.hint": "Hỗ trợ PNG, JPEG, GIF và WebP. Không hỗ trợ SVG.",
@@ -2714,7 +2712,7 @@ export default {
     "Nhập tiểu sử ngắn hoặc chữ ký. Dùng chuỗi rỗng để xóa.",
   "flows.actionInput.identity.account.profile.update.name.hint": "Nhập tên hiển thị mới.",
   "flows.actionInput.identity.activity.list.agent.hint": "Lấy mã tác nhân hoặc ứng dụng từ danh sách tác nhân.",
-  "flows.actionInput.identity.activity.list.before.hint": "Dùng con trỏ next do trang trước trả về.",
+  "flows.actionInput.identity.activity.list.before.hint": "Dùng con trỏ trang tiếp theo do trang trước trả về.",
   "flows.actionInput.identity.activity.list.delegation.hint": "Xem hoạt động theo mã chỉ định hoặc ủy quyền.",
   "flows.actionInput.identity.activity.list.limit.hint": "Mặc định trả về 20 tác vụ.",
   "flows.actionInput.identity.activity.list.placeId.hint":
@@ -2725,22 +2723,22 @@ export default {
   "flows.actionInput.identity.onboarding.step.complete.step.hint":
     "Chọn bước trong hướng dẫn bắt đầu cá nhân để đánh dấu hoàn tất.",
   "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
-    "Nhập mã chuyển phát đã ký của bản cài đặt này. Khi thử lại, tác vụ và luồng trả lời ban đầu được giữ nguyên.",
+    "Nhập mã lần gửi đã ký của bản cài đặt này. Khi thử lại, tác vụ và chuỗi trả lời ban đầu sẽ được giữ nguyên.",
   "flows.actionInput.identity.platform.agent.run.installationId.hint":
-    "Nhập mã cài đặt cục bộ từ đối tượng của sự kiện nhắc đến.",
+    "Nhập mã bản cài đặt cục bộ trong nội dung sự kiện nhắc đến.",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "Mã sự kiện nhắc đến",
   "flows.actionInput.knowledge.answer.asOf.hint":
-    "Nhập thời gian ISO 8601 hoặc dấu thời gian tính bằng mili giây để tìm các đoạn văn và sự kiện có hiệu lực tại thời điểm đó.",
+    "Nhập thời gian ISO 8601 hoặc dấu thời gian mili giây để tìm các đoạn nội dung và dữ kiện có hiệu lực tại thời điểm đó.",
   "flows.actionInput.knowledge.answer.entity.hint":
     "Dùng mã thực thể để giới hạn kết quả ở tài nguyên tương ứng và các nguồn dẫn chứng.",
   "flows.actionInput.knowledge.answer.entityType.hint":
-    "Chỉ tìm các đoạn văn thuộc loại bản thể học hiển thị đã chỉ định.",
+    "Chỉ tìm các đoạn nội dung thuộc loại bản thể học hiển thị đã chỉ định.",
   "flows.actionInput.knowledge.answer.expandEntities.hint":
     "Đưa các manh mối hiển thị có liên hệ trực tiếp vào trang đầu tiên. Mặc định tắt.",
   "flows.actionInput.knowledge.answer.knownAt.hint":
-    "Nhập thời gian ISO 8601 hoặc dấu thời gian tính bằng mili giây để tìm các đoạn văn và sự kiện mà không gian làm việc đã biết vào thời điểm đó.",
-  "flows.actionInput.knowledge.answer.limit.hint": "Số đoạn tối đa gửi cho mô hình, mặc định là 8.",
-  "flows.actionInput.knowledge.answer.person.hint": "ID người dùng hoặc email đã được nguồn xác nhận.",
+    "Nhập thời gian ISO 8601 hoặc dấu thời gian mili giây để tìm các đoạn nội dung và dữ kiện mà không gian làm việc đã biết vào thời điểm đó.",
+  "flows.actionInput.knowledge.answer.limit.hint": "Số đoạn nội dung tối đa gửi cho mô hình, mặc định là 8.",
+  "flows.actionInput.knowledge.answer.person.hint": "Mã người dùng hoặc email đã được nguồn xác nhận.",
   "flows.actionInput.knowledge.entity.get.asOf.hint":
     "Thời điểm có hiệu lực trong đồ thị hai chiều thời gian, theo ISO 8601 hoặc mili giây từ mốc Unix.",
   "flows.actionInput.knowledge.entity.get.id.hint": "Chỉ nhập mã thực thể hoặc nhập loại kèm tài nguyên hay chủ thể.",
@@ -2768,7 +2766,7 @@ export default {
   "flows.actionInput.knowledge.entity.search.knownAt.hint":
     "Thời điểm ghi nhận theo ISO 8601 hoặc mili giây từ mốc Unix.",
   "flows.actionInput.knowledge.fact.history.factId.hint": "Có thể nhập mã phiên bản dữ kiện để xem lịch sử dữ kiện đó.",
-  "flows.actionInput.knowledge.fact.history.factKey.hint": "Nhập khoá chuẩn định danh dữ kiện.",
+  "flows.actionInput.knowledge.fact.history.factKey.hint": "Nhập khóa chuẩn định danh dữ kiện.",
   "flows.actionInput.knowledge.fact.history.predicate.hint": "Vị từ đi kèm mã chủ thể.",
   "flows.actionInput.knowledge.fact.history.subjectId.hint": "Mã thực thể chủ thể đi kèm vị từ.",
   "flows.actionInput.knowledge.fact.record.confidence.hint": "Độ tin cậy khi trích xuất, từ 0 đến 1.",
@@ -2782,7 +2780,7 @@ export default {
   "flows.actionInput.knowledge.fact.record.mode.option.supersede_valid": "Thay thế dữ kiện có hiệu lực",
   "flows.actionInput.knowledge.fact.record.predicate.hint": "Nhập vị từ chỉ thuộc tính hoặc quan hệ của chủ thể.",
   "flows.actionInput.knowledge.fact.record.principalId.hint":
-    "Có thể liên kết mã người dùng để xoá dữ liệu theo yêu cầu.",
+    "Có thể liên kết mã người dùng để xóa dữ liệu theo yêu cầu.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "Có thể trích nguyên văn từ nguồn bằng chứng.",
   "flows.actionInput.knowledge.fact.record.source.hint":
     "Nhập tài nguyên làm bằng chứng mà bạn hiện có quyền đọc trong không gian làm việc.",
@@ -2821,16 +2819,16 @@ export default {
   "flows.actionInput.knowledge.ontology.graph.version.hint":
     "Chỉ định phiên bản bản thể học đã xuất bản. Mặc định hiển thị các thuật ngữ và bản nháp hiện tại.",
   "flows.actionInput.knowledge.search.asOf.hint":
-    "Nhập thời gian ISO 8601 hoặc dấu thời gian tính bằng mili giây để tìm các đoạn văn và sự kiện có hiệu lực tại thời điểm đó.",
+    "Nhập thời gian ISO 8601 hoặc dấu thời gian mili giây để tìm các đoạn nội dung và dữ kiện có hiệu lực tại thời điểm đó.",
   "flows.actionInput.knowledge.search.entity.hint":
     "Dùng mã thực thể để giới hạn kết quả ở tài nguyên tương ứng và các nguồn dẫn chứng.",
   "flows.actionInput.knowledge.search.entityType.hint":
-    "Chỉ tìm các đoạn văn thuộc loại bản thể học hiển thị đã chỉ định.",
+    "Chỉ tìm các đoạn nội dung thuộc loại bản thể học hiển thị đã chỉ định.",
   "flows.actionInput.knowledge.search.expandEntities.hint":
     "Đưa các manh mối hiển thị có liên hệ trực tiếp vào trang đầu tiên. Mặc định tắt.",
   "flows.actionInput.knowledge.search.knownAt.hint":
-    "Nhập thời gian ISO 8601 hoặc dấu thời gian tính bằng mili giây để tìm các đoạn văn và sự kiện mà không gian làm việc đã biết vào thời điểm đó.",
-  "flows.actionInput.knowledge.search.person.hint": "ID người dùng hoặc email đã được nguồn xác nhận.",
+    "Nhập thời gian ISO 8601 hoặc dấu thời gian mili giây để tìm các đoạn nội dung và dữ kiện mà không gian làm việc đã biết vào thời điểm đó.",
+  "flows.actionInput.knowledge.search.person.hint": "Mã người dùng hoặc email đã được nguồn xác nhận.",
   "flows.actionInput.label.accentColor": "Màu nhấn",
   "flows.actionInput.label.accept": "Chấp nhận lời mời",
   "flows.actionInput.label.accepted": "Đã chấp nhận",
@@ -2843,9 +2841,9 @@ export default {
   "flows.actionInput.label.accountId": "Mã tài khoản",
   "flows.actionInput.label.actRules": "Quy tắc thao tác",
   "flows.actionInput.label.action": "Thao tác",
-  "flows.actionInput.label.actionId": "Mã hành động",
-  "flows.actionInput.label.actionItems": "Nhiệm vụ",
-  "flows.actionInput.label.actions": "Danh sách hành động",
+  "flows.actionInput.label.actionId": "Mã thao tác",
+  "flows.actionInput.label.actionItems": "Việc cần làm",
+  "flows.actionInput.label.actions": "Danh sách thao tác",
   "flows.actionInput.label.active": "Đã bật",
   "flows.actionInput.label.activityOnly": "Chỉ trả về thông tin hoạt động",
   "flows.actionInput.label.actorId": "Mã chủ thể thực hiện",
@@ -2855,7 +2853,7 @@ export default {
   "flows.actionInput.label.address": "Địa chỉ",
   "flows.actionInput.label.addresses": "Danh sách địa chỉ",
   "flows.actionInput.label.adjustments": "Điều chỉnh khung giờ theo ngày",
-  "flows.actionInput.label.adminContext": "Ngữ cảnh bảng điều khiển quản trị",
+  "flows.actionInput.label.adminContext": "Ngữ cảnh quản trị viên",
   "flows.actionInput.label.admit": "Cho phép tham gia",
   "flows.actionInput.label.admitGroups": "Nhóm được phép tham gia",
   "flows.actionInput.label.admitRule": "Quy tắc cho phép tham gia",
@@ -2926,7 +2924,7 @@ export default {
   "flows.actionInput.label.assignedTo": "Giao cho",
   "flows.actionInput.label.assignedToMe": "Chỉ mục được giao cho tôi",
   "flows.actionInput.label.assigneeId": "Mã người phụ trách",
-  "flows.actionInput.label.assignments": "Phân người tham gia vào phòng thảo luận",
+  "flows.actionInput.label.assignments": "Phân bổ người tham gia phòng thảo luận",
   "flows.actionInput.label.at": "Thời gian",
   "flows.actionInput.label.attachment": "Tệp đính kèm",
   "flows.actionInput.label.attachments": "Danh sách tệp đính kèm",
@@ -2942,8 +2940,8 @@ export default {
   "flows.actionInput.label.autoDecline": "Tự động từ chối",
   "flows.actionInput.label.backoffMs": "Khoảng chờ thử lại (ms)",
   "flows.actionInput.label.base": "Bản sửa đổi cơ sở",
-  "flows.actionInput.label.baseFieldId": "Mã trường bảng thông minh được liên kết",
-  "flows.actionInput.label.baseFileId": "Mã tệp bảng thông minh",
+  "flows.actionInput.label.baseFieldId": "Mã trường Base được liên kết",
+  "flows.actionInput.label.baseFileId": "Mã tệp Base",
   "flows.actionInput.label.baseVersion": "Phiên bản cơ sở",
   "flows.actionInput.label.baselineModel": "Mô hình cơ sở",
   "flows.actionInput.label.basis": "Cơ sở",
@@ -2955,24 +2953,24 @@ export default {
   "flows.actionInput.label.bindingId": "Mã liên kết",
   "flows.actionInput.label.bindingRole": "Vai trò liên kết",
   "flows.actionInput.label.bindings": "Danh sách liên kết",
-  "flows.actionInput.label.bio": "Mô tả",
+  "flows.actionInput.label.bio": "Tiểu sử",
   "flows.actionInput.label.birthday": "Sinh nhật",
   "flows.actionInput.label.blockers": "Trở ngại",
   "flows.actionInput.label.blocks": "Khối nội dung",
   "flows.actionInput.label.body": "Nội dung",
-  "flows.actionInput.label.bold": "Đậm",
+  "flows.actionInput.label.bold": "In đậm",
   "flows.actionInput.label.booking": "Đặt chỗ",
   "flows.actionInput.label.breakerState": "Trạng thái bộ ngắt mạch",
   "flows.actionInput.label.briefId": "Mã bản tin",
   "flows.actionInput.label.briefSummary": "Tóm tắt bản tin",
-  "flows.actionInput.label.broughtForwardReason": "Lý do đẩy sớm",
+  "flows.actionInput.label.broughtForwardReason": "Lý do dời sớm",
   "flows.actionInput.label.bucket": "Bộ chứa S3",
   "flows.actionInput.label.bufferMinutes": "Thời gian đệm (phút)",
-  "flows.actionInput.label.buildingId": "Mã toà nhà",
+  "flows.actionInput.label.buildingId": "Mã tòa nhà",
   "flows.actionInput.label.bullets": "Dấu đầu dòng",
   "flows.actionInput.label.businessCalendar": "Lịch làm việc",
   "flows.actionInput.label.busy": "Bận",
-  "flows.actionInput.label.by": "Người đã quyết định",
+  "flows.actionInput.label.by": "Người quyết định",
   "flows.actionInput.label.byDepartment": "Nhóm theo phòng ban",
   "flows.actionInput.label.cadence": "Tần suất",
   "flows.actionInput.label.calculationLocale": "Định dạng khu vực để tính toán",
@@ -2998,7 +2996,7 @@ export default {
   "flows.actionInput.label.cell": "Ô",
   "flows.actionInput.label.cellsAdded": "Số ô đã thêm",
   "flows.actionInput.label.cellsChanged": "Số ô đã thay đổi",
-  "flows.actionInput.label.cellsRemoved": "Số ô đã xoá",
+  "flows.actionInput.label.cellsRemoved": "Số ô đã xóa",
   "flows.actionInput.label.challenge": "Yêu cầu xác minh",
   "flows.actionInput.label.change": "Thay đổi",
   "flows.actionInput.label.changes": "Danh sách thay đổi",
@@ -3010,10 +3008,10 @@ export default {
   "flows.actionInput.label.choiceIndices": "Chỉ mục các lựa chọn",
   "flows.actionInput.label.choices": "Tùy chọn",
   "flows.actionInput.label.chosenOptionIndex": "Chỉ mục của lựa chọn đã chọn",
-  "flows.actionInput.label.citations": "Tham chiếu",
-  "flows.actionInput.label.clearConversation": "Xoá nhật ký cuộc trò chuyện",
-  "flows.actionInput.label.clearDueDate": "Xoá ngày đến hạn",
-  "flows.actionInput.label.clearOwner": "Xoá người phụ trách",
+  "flows.actionInput.label.citations": "Trích dẫn",
+  "flows.actionInput.label.clearConversation": "Xóa nội dung cuộc trò chuyện",
+  "flows.actionInput.label.clearDueDate": "Xóa ngày đến hạn",
+  "flows.actionInput.label.clearOwner": "Xóa người phụ trách",
   "flows.actionInput.label.clientInfo": "Thông tin ứng dụng khách",
   "flows.actionInput.label.closeInMinutes": "Số phút trước khi đóng",
   "flows.actionInput.label.closesAt": "Thời điểm đóng",
@@ -3084,12 +3082,12 @@ export default {
   "flows.actionInput.label.currentDraft": "Bản nháp hiện tại",
   "flows.actionInput.label.currentStep": "Bước hiện tại",
   "flows.actionInput.label.cursor": "Con trỏ phân trang",
-  "flows.actionInput.label.customAttributes": "Thuộc tính tuỳ chỉnh",
-  "flows.actionInput.label.customDomain": "Miền tuỳ chỉnh",
-  "flows.actionInput.label.customTypes": "Loại tuỳ chỉnh",
+  "flows.actionInput.label.customAttributes": "Thuộc tính tùy chỉnh",
+  "flows.actionInput.label.customDomain": "Tên miền tùy chỉnh",
+  "flows.actionInput.label.customTypes": "Loại tùy chỉnh",
   "flows.actionInput.label.cutoffMinutes": "Số phút từ lúc bắt đầu đến khi đăng bản tổng hợp",
-  "flows.actionInput.label.cx": "Toạ độ X của tâm",
-  "flows.actionInput.label.cy": "Toạ độ Y của tâm",
+  "flows.actionInput.label.cx": "Tọa độ X của tâm",
+  "flows.actionInput.label.cy": "Tọa độ Y của tâm",
   "flows.actionInput.label.dailyLimit": "Giới hạn hằng ngày",
   "flows.actionInput.label.data": "Dữ liệu",
   "flows.actionInput.label.dataBase64": "Dữ liệu (Base64)",
@@ -3119,10 +3117,10 @@ export default {
   "flows.actionInput.label.defaultLabelId": "Mã nhãn mặc định",
   "flows.actionInput.label.deferSourceAnswers": "Tải câu trả lời có nguồn sau",
   "flows.actionInput.label.deidentificationRules": "Quy tắc khử nhận dạng",
-  "flows.actionInput.label.delegateUserId": "Mã người được uỷ quyền",
-  "flows.actionInput.label.delegatingUserId": "Mã người uỷ quyền",
-  "flows.actionInput.label.delegation": "Uỷ quyền",
-  "flows.actionInput.label.delegationId": "Mã uỷ quyền",
+  "flows.actionInput.label.delegateUserId": "Mã người được ủy quyền",
+  "flows.actionInput.label.delegatingUserId": "Mã người ủy quyền",
+  "flows.actionInput.label.delegation": "Ủy quyền",
+  "flows.actionInput.label.delegationId": "Mã ủy quyền",
   "flows.actionInput.label.delete": "Xóa",
   "flows.actionInput.label.delimiter": "Dấu phân cách",
   "flows.actionInput.label.delivery": "Phương thức gửi",
@@ -3137,15 +3135,15 @@ export default {
   "flows.actionInput.label.description": "Mô tả",
   "flows.actionInput.label.descriptionFormat": "Định dạng nội dung mô tả",
   "flows.actionInput.label.descriptionLines": "Các dòng mô tả",
-  "flows.actionInput.label.desktopKinds": "Loại thông báo trên màn hình máy tính",
+  "flows.actionInput.label.desktopKinds": "Loại thông báo trên máy tính",
   "flows.actionInput.label.destination": "Đích",
   "flows.actionInput.label.destinationFolderId": "Mã thư mục đích",
   "flows.actionInput.label.destinationFolderName": "Tên thư mục đích",
-  "flows.actionInput.label.destructive": "Thao tác có tính phá huỷ",
+  "flows.actionInput.label.destructive": "Thao tác có tính phá hủy",
   "flows.actionInput.label.device": "Thiết bị",
   "flows.actionInput.label.deviceTimeZone": "Múi giờ thiết bị",
   "flows.actionInput.label.digestMail": "Gửi bản tổng hợp qua email",
-  "flows.actionInput.label.digestTimes": "Lịch tổng hợp",
+  "flows.actionInput.label.digestTimes": "Thời gian gửi bản tổng hợp",
   "flows.actionInput.label.direction": "Chiều sắp xếp",
   "flows.actionInput.label.discoverable": "Có thể tìm thấy",
   "flows.actionInput.label.displayLabel": "Nhãn hiển thị",
@@ -3160,7 +3158,7 @@ export default {
   "flows.actionInput.label.domain": "Tên miền",
   "flows.actionInput.label.download": "Tải xuống",
   "flows.actionInput.label.draft": "Bản nháp",
-  "flows.actionInput.label.draftComment": "Kèm nhận xét xét duyệt được đề xuất",
+  "flows.actionInput.label.draftComment": "Gồm ý kiến xét duyệt đề xuất",
   "flows.actionInput.label.draftedByModel": "Mô hình soạn bản nháp",
   "flows.actionInput.label.driftSummary": "Tóm tắt thay đổi",
   "flows.actionInput.label.driveFile": "Tệp trên Drive",
@@ -3178,7 +3176,7 @@ export default {
   "flows.actionInput.label.duplicate": "Sao chép",
   "flows.actionInput.label.duplicateVersion": "Số phiên bản của liên hệ trùng lặp",
   "flows.actionInput.label.duration": "Thời lượng",
-  "flows.actionInput.label.durationMinutes": "Phút",
+  "flows.actionInput.label.durationMinutes": "Thời lượng (phút)",
   "flows.actionInput.label.durationMs": "Thời lượng (ms)",
   "flows.actionInput.label.durationSeconds": "Thời lượng (giây)",
   "flows.actionInput.label.duties": "Nhiệm vụ",
@@ -3191,7 +3189,7 @@ export default {
   "flows.actionInput.label.effect": "Tác động của thao tác",
   "flows.actionInput.label.effectiveAt": "Thời điểm có hiệu lực",
   "flows.actionInput.label.effectiveFrom": "Có hiệu lực từ",
-  "flows.actionInput.label.effectiveUntil": "Ngày hết hiệu lực",
+  "flows.actionInput.label.effectiveUntil": "Thời điểm hết hiệu lực",
   "flows.actionInput.label.element": "Phần tử",
   "flows.actionInput.label.elementId": "Mã phần tử",
   "flows.actionInput.label.elevateToP0Hours": "Số giờ trước hạn để chuyển thành thông báo khẩn",
@@ -3201,7 +3199,7 @@ export default {
   "flows.actionInput.label.employeeNotice": "Thông báo cho nhân viên",
   "flows.actionInput.label.enabled": "Đã bật",
   "flows.actionInput.label.enabledOnly": "Chỉ mục đã bật",
-  "flows.actionInput.label.encoding": "Mã hoá",
+  "flows.actionInput.label.encoding": "Mã hóa",
   "flows.actionInput.label.end": "Kết thúc",
   "flows.actionInput.label.endColumn": "Cột cuối",
   "flows.actionInput.label.endHandover": "Bàn giao khi kết thúc",
@@ -3230,7 +3228,7 @@ export default {
   "flows.actionInput.label.evidence": "Bằng chứng",
   "flows.actionInput.label.evidenceId": "Mã bằng chứng",
   "flows.actionInput.label.exact": "Nguyên văn trích dẫn",
-  "flows.actionInput.label.example": "Mẫu",
+  "flows.actionInput.label.example": "Ví dụ",
   "flows.actionInput.label.exceptionReason": "Lý do ngoại lệ",
   "flows.actionInput.label.exceptionScope": "Phạm vi ngoại lệ",
   "flows.actionInput.label.exceptions": "Danh sách ngày ngoại lệ",
@@ -3244,7 +3242,7 @@ export default {
   "flows.actionInput.label.expectedKind": "Loại dự kiến",
   "flows.actionInput.label.expectedMember": "Thành viên dự kiến",
   "flows.actionInput.label.expectedOutcome": "Kết quả dự kiến",
-  "flows.actionInput.label.expectedOutcomeLagDays": "Độ trễ dự kiến của kết quả theo ngày",
+  "flows.actionInput.label.expectedOutcomeLagDays": "Độ trễ kết quả dự kiến (ngày)",
   "flows.actionInput.label.expectedRevision": "Bản sửa đổi dự kiến",
   "flows.actionInput.label.expectedState": "Trạng thái dự kiến",
   "flows.actionInput.label.expectedUser": "Người dùng dự kiến",
@@ -3252,7 +3250,7 @@ export default {
   "flows.actionInput.label.expectedVersions": "Danh sách phiên bản dự kiến",
   "flows.actionInput.label.expectedWorkspace": "Không gian làm việc dự kiến",
   "flows.actionInput.label.expiresAt": "Thời điểm hết hạn",
-  "flows.actionInput.label.explanation": "Mô tả",
+  "flows.actionInput.label.explanation": "Giải thích",
   "flows.actionInput.label.exportToDoc": "Xuất sang tài liệu",
   "flows.actionInput.label.extend": "Gia hạn",
   "flows.actionInput.label.extensions": "Tiện ích mở rộng",
@@ -3264,7 +3262,7 @@ export default {
   "flows.actionInput.label.eyes": "Màu mắt",
   "flows.actionInput.label.face": "Hình đại diện",
   "flows.actionInput.label.factId": "Mã dữ kiện",
-  "flows.actionInput.label.factKey": "Khoá dữ kiện",
+  "flows.actionInput.label.factKey": "Khóa dữ kiện",
   "flows.actionInput.label.facts": "Danh sách dữ kiện",
   "flows.actionInput.label.failureClass": "Loại lỗi",
   "flows.actionInput.label.family": "Họ",
@@ -3284,7 +3282,7 @@ export default {
   "flows.actionInput.label.fileIds": "Danh sách mã tệp",
   "flows.actionInput.label.fileName": "Tên tệp",
   "flows.actionInput.label.filename": "Tên tệp",
-  "flows.actionInput.label.files": "Tệp",
+  "flows.actionInput.label.files": "Danh sách tệp",
   "flows.actionInput.label.filledBy": "Nội dung điền tự động",
   "flows.actionInput.label.filter": "Bộ lọc",
   "flows.actionInput.label.filters": "Danh sách điều kiện lọc",
@@ -3302,7 +3300,7 @@ export default {
   "flows.actionInput.label.followedFirst": "Hiện chuỗi trò chuyện đang theo dõi trước",
   "flows.actionInput.label.followedOnly": "Chỉ hiện mục đang theo dõi",
   "flows.actionInput.label.following": "Đang theo dõi",
-  "flows.actionInput.label.followup": "Mục theo dõi",
+  "flows.actionInput.label.followup": "Việc cần theo dõi tiếp",
   "flows.actionInput.label.font": "Phông chữ",
   "flows.actionInput.label.forAssistant": "Dành cho trợ lý",
   "flows.actionInput.label.force": "Buộc thực thi",
@@ -3315,7 +3313,7 @@ export default {
   "flows.actionInput.label.formulasChanged": "Số công thức đã sửa",
   "flows.actionInput.label.free": "Rảnh",
   "flows.actionInput.label.frequency": "Tần suất",
-  "flows.actionInput.label.freshnessMaxAgeDays": "Tuổi tối đa của dữ liệu (ngày)",
+  "flows.actionInput.label.freshnessMaxAgeDays": "Thời hạn hiệu lực của dữ liệu (ngày)",
   "flows.actionInput.label.from": "Giờ bắt đầu",
   "flows.actionInput.label.fromCalendar": "Nhập chương trình họp từ sự kiện trên lịch",
   "flows.actionInput.label.full": "Họ và tên",
@@ -3376,7 +3374,7 @@ export default {
   "flows.actionInput.label.idsOnly": "Chỉ trả về mã định danh",
   "flows.actionInput.label.ifUnanswered": "Chỉ khi chưa trả lời",
   "flows.actionInput.label.image": "Hình ảnh",
-  "flows.actionInput.label.imageKey": "Khoá hình ảnh",
+  "flows.actionInput.label.imageKey": "Khóa hình ảnh",
   "flows.actionInput.label.imap": "Cài đặt IMAP",
   "flows.actionInput.label.imapProvider": "Nhà cung cấp IMAP",
   "flows.actionInput.label.in": "Vùng chứa cấp trên",
@@ -3402,7 +3400,7 @@ export default {
   "flows.actionInput.label.includeLatestReply": "Bao gồm phản hồi mới nhất",
   "flows.actionInput.label.includeMemberCounts": "Bao gồm số thành viên",
   "flows.actionInput.label.includeMessages": "Bao gồm tin nhắn",
-  "flows.actionInput.label.includeObjects": "Bao gồm đường liên kết tải âm thanh và video",
+  "flows.actionInput.label.includeObjects": "Bao gồm liên kết tải âm thanh và video",
   "flows.actionInput.label.includePendingReviews": "Bao gồm mục chờ xét duyệt",
   "flows.actionInput.label.includePreview": "Bao gồm bản xem trước",
   "flows.actionInput.label.includePrivate": "Bao gồm câu trả lời riêng tư của tôi",
@@ -3411,7 +3409,7 @@ export default {
   "flows.actionInput.label.includeScreenshotData": "Bao gồm dữ liệu ảnh chụp màn hình",
   "flows.actionInput.label.includeSheets": "Bao gồm trang tính",
   "flows.actionInput.label.includeSuggestions": "Bao gồm đề xuất",
-  "flows.actionInput.label.includeSuperseded": "Bao gồm mục đã được thay thế",
+  "flows.actionInput.label.includeSuperseded": "Bao gồm mục bị thay thế",
   "flows.actionInput.label.includeTime": "Bao gồm giờ",
   "flows.actionInput.label.includeUnrecorded": "Bao gồm mục chưa có bản ghi",
   "flows.actionInput.label.includeYear": "Bao gồm năm",
@@ -3423,24 +3421,24 @@ export default {
   "flows.actionInput.label.instruction": "Chỉ dẫn",
   "flows.actionInput.label.instructions": "Hướng dẫn",
   "flows.actionInput.label.interpretation": "Nghe phiên dịch bằng giọng nói",
-  "flows.actionInput.label.intro": "Mô tả",
+  "flows.actionInput.label.intro": "Giới thiệu",
   "flows.actionInput.label.invitation": "Lời mời",
   "flows.actionInput.label.invited": "Cho phép người được mời tham gia trực tiếp",
   "flows.actionInput.label.invitees": "Người được mời",
   "flows.actionInput.label.irreversible": "Không thể hoàn tác",
   "flows.actionInput.label.isException": "Là ngoại lệ",
-  "flows.actionInput.label.italic": "Nghiêng",
+  "flows.actionInput.label.italic": "In nghiêng",
   "flows.actionInput.label.item": "Mã việc cần làm",
   "flows.actionInput.label.itemId": "Mã mục",
   "flows.actionInput.label.items": "Danh sách mục trong chương trình họp",
-  "flows.actionInput.label.jobId": "Mã tác vụ nhập",
+  "flows.actionInput.label.jobId": "Mã tác vụ",
   "flows.actionInput.label.joinApproval": "Phê duyệt tham gia",
   "flows.actionInput.label.joinPolicy": "Quy tắc tham gia",
   "flows.actionInput.label.jpAppiNoticeConfirmed":
     "Đã hoàn tất nghĩa vụ thông báo cho nhân viên theo APPI của Nhật Bản",
   "flows.actionInput.label.keep": "Sự kiện cần giữ lại",
   "flows.actionInput.label.keepVersion": "Phiên bản liên hệ cần giữ lại",
-  "flows.actionInput.label.key": "Khoá luỹ đẳng",
+  "flows.actionInput.label.key": "Khóa lũy đẳng",
   "flows.actionInput.label.kind": "Loại",
   "flows.actionInput.label.kinds": "Danh sách loại",
   "flows.actionInput.label.knowledgeTopics": "Chủ đề kiến thức",
@@ -3453,9 +3451,9 @@ export default {
   "flows.actionInput.label.language": "Ngôn ngữ",
   "flows.actionInput.label.languages": "Danh sách ngôn ngữ",
   "flows.actionInput.label.lastResponsibleMomentAt": "Hạn cuối để quyết định",
-  "flows.actionInput.label.lastSeenAt": "Thời điểm ghi nhận gần nhất",
-  "flows.actionInput.label.lastSeenStatus": "Trạng thái ghi nhận gần nhất",
-  "flows.actionInput.label.latencyMs": "Độ trễ (ms)",
+  "flows.actionInput.label.lastSeenAt": "Thời điểm xem gần nhất",
+  "flows.actionInput.label.lastSeenStatus": "Trạng thái khi xem gần nhất",
+  "flows.actionInput.label.latencyMs": "Độ trễ (mili giây)",
   "flows.actionInput.label.layout": "Bố cục",
   "flows.actionInput.label.layoutBlocks": "Khối bố cục",
   "flows.actionInput.label.leadingZeros": "Xử lý số 0 ở đầu",
@@ -3473,12 +3471,12 @@ export default {
   "flows.actionInput.label.lineItemQuantityColumn": "Cột số lượng",
   "flows.actionInput.label.lineItemUnitPriceColumn": "Cột đơn giá",
   "flows.actionInput.label.lines": "Dòng địa chỉ",
-  "flows.actionInput.label.link": "Đường liên kết",
+  "flows.actionInput.label.link": "Liên kết",
   "flows.actionInput.label.linkLabel": "Văn bản liên kết",
-  "flows.actionInput.label.linkPreview": "Bản xem trước đường liên kết",
+  "flows.actionInput.label.linkPreview": "Bản xem trước liên kết",
   "flows.actionInput.label.linkUrl": "URL liên kết",
   "flows.actionInput.label.linkedField": "Liên kết trường hiện có",
-  "flows.actionInput.label.links": "Danh sách đường liên kết",
+  "flows.actionInput.label.links": "Danh sách liên kết",
   "flows.actionInput.label.list": "Danh sách",
   "flows.actionInput.label.listId": "Mã danh sách",
   "flows.actionInput.label.lists": "Danh sách quyền thao tác",
@@ -3486,10 +3484,10 @@ export default {
   "flows.actionInput.label.local": "Giờ địa phương",
   "flows.actionInput.label.locale": "Ngôn ngữ giao diện",
   "flows.actionInput.label.locality": "Thành phố",
-  "flows.actionInput.label.location": "Vị trí",
-  "flows.actionInput.label.lockOnPublish": "Khoá khi xuất bản",
-  "flows.actionInput.label.lockOnRequest": "Khoá khi gửi yêu cầu",
-  "flows.actionInput.label.lockRecords": "Khoá bản ghi",
+  "flows.actionInput.label.location": "Địa điểm",
+  "flows.actionInput.label.lockOnPublish": "Khóa khi xuất bản",
+  "flows.actionInput.label.lockOnRequest": "Khóa khi gửi yêu cầu",
+  "flows.actionInput.label.lockRecords": "Khóa bản ghi",
   "flows.actionInput.label.locked": "Đã khóa",
   "flows.actionInput.label.logo": "Biểu trưng",
   "flows.actionInput.label.mailAction": "Thao tác email",
@@ -3510,7 +3508,7 @@ export default {
   "flows.actionInput.label.maxSlots": "Số khung giờ tối đa",
   "flows.actionInput.label.maxSuggestions": "Số đề xuất tối đa",
   "flows.actionInput.label.maxWords": "Số từ tối đa",
-  "flows.actionInput.label.meName": "Tên bản địa hoá của “Tôi”",
+  "flows.actionInput.label.meName": "Tên bản địa hóa của “Tôi”",
   "flows.actionInput.label.mediaType": "Loại nội dung đa phương tiện",
   "flows.actionInput.label.meeting": "Cuộc họp",
   "flows.actionInput.label.member": "Thành viên",
@@ -3520,7 +3518,7 @@ export default {
   "flows.actionInput.label.membersCanEdit": "Cho phép thành viên chỉnh sửa",
   "flows.actionInput.label.membersMayAdd": "Cho phép thành viên thêm người khác",
   "flows.actionInput.label.mention": "Lượt đề cập",
-  "flows.actionInput.label.mentions": "Danh sách lượt nhắc đến",
+  "flows.actionInput.label.mentions": "Danh sách lượt đề cập",
   "flows.actionInput.label.message": "Tin nhắn",
   "flows.actionInput.label.messageId": "Mã tin nhắn",
   "flows.actionInput.label.messages": "Danh sách tin nhắn",
@@ -3532,7 +3530,7 @@ export default {
   "flows.actionInput.label.mine": "Chỉ mục của tôi",
   "flows.actionInput.label.minimalDaysInFirstWeek": "Số ngày tối thiểu trong tuần đầu",
   "flows.actionInput.label.minimumLeadMinutes": "Thời gian đặt trước tối thiểu (phút)",
-  "flows.actionInput.label.minutes": "Phút",
+  "flows.actionInput.label.minutes": "Số phút",
   "flows.actionInput.label.minutesShare": "Quyền chia sẻ biên bản",
   "flows.actionInput.label.mode": "Chế độ",
   "flows.actionInput.label.model": "Mô hình",
@@ -3572,12 +3570,12 @@ export default {
   "flows.actionInput.label.notes": "Ghi chú",
   "flows.actionInput.label.notification": "Thông báo",
   "flows.actionInput.label.notify": "Mức thông báo",
-  "flows.actionInput.label.notifyApplicable": "Thông báo cho những người liên quan",
+  "flows.actionInput.label.notifyApplicable": "Thông báo cho người liên quan",
   "flows.actionInput.label.notifyOwners": "Thông báo cho chủ sở hữu",
   "flows.actionInput.label.oauthGrantId": "Mã cấp quyền OAuth",
   "flows.actionInput.label.object": "Đối tượng",
   "flows.actionInput.label.objectType": "Loại đối tượng",
-  "flows.actionInput.label.objectTypes": "Loại đối tượng",
+  "flows.actionInput.label.objectTypes": "Danh sách loại đối tượng",
   "flows.actionInput.label.occurrence": "Lần diễn ra sự kiện lặp lại",
   "flows.actionInput.label.offTopic": "Lạc đề",
   "flows.actionInput.label.offset": "Độ lệch",
@@ -3596,7 +3594,7 @@ export default {
   "flows.actionInput.label.optionId": "Mã lựa chọn",
   "flows.actionInput.label.optionVersion": "Phiên bản lựa chọn",
   "flows.actionInput.label.options": "Tùy chọn",
-  "flows.actionInput.label.optionsAndTradeoffs": "Phương án và sự đánh đổi",
+  "flows.actionInput.label.optionsAndTradeoffs": "Phương án và đánh đổi",
   "flows.actionInput.label.order": "Thứ tự hiển thị",
   "flows.actionInput.label.orgRoleId": "Mã vai trò trong tổ chức",
   "flows.actionInput.label.orgRoleIds": "Danh sách mã vai trò trong tổ chức",
@@ -3605,13 +3603,13 @@ export default {
   "flows.actionInput.label.original": "Văn bản gốc",
   "flows.actionInput.label.outcome": "Kết quả",
   "flows.actionInput.label.outcomeId": "Mã kết quả",
-  "flows.actionInput.label.outcomeStepKey": "Khoá bước đạt kết quả",
+  "flows.actionInput.label.outcomeStepKey": "Khóa bước đạt kết quả",
   "flows.actionInput.label.outline": "Dàn ý",
   "flows.actionInput.label.output": "JSON Schema đầu ra",
   "flows.actionInput.label.outputId": "Mã đầu ra",
   "flows.actionInput.label.outputKind": "Loại đầu ra",
   "flows.actionInput.label.outsideContent": "Nội dung bên ngoài",
-  "flows.actionInput.label.outsideLinkPreviews": "Bản xem trước đường liên kết bên ngoài",
+  "flows.actionInput.label.outsideLinkPreviews": "Bản xem trước liên kết bên ngoài",
   "flows.actionInput.label.outsideOrg": "Bên ngoài tổ chức của bạn",
   "flows.actionInput.label.outsideRecipients": "Người nhận bên ngoài",
   "flows.actionInput.label.outside_call": "Lệnh gọi bên ngoài",
@@ -3632,7 +3630,7 @@ export default {
   "flows.actionInput.label.paragraphs": "Danh sách đoạn văn",
   "flows.actionInput.label.paragraphsAdded": "Số đoạn văn đã thêm",
   "flows.actionInput.label.paragraphsChanged": "Số đoạn văn đã thay đổi",
-  "flows.actionInput.label.paragraphsRemoved": "Số đoạn văn đã xoá",
+  "flows.actionInput.label.paragraphsRemoved": "Số đoạn văn đã xóa",
   "flows.actionInput.label.parameters": "Tham số",
   "flows.actionInput.label.params": "Tham số",
   "flows.actionInput.label.parent": "Việc cần làm cấp trên",
@@ -3644,7 +3642,7 @@ export default {
   "flows.actionInput.label.password": "Mật khẩu",
   "flows.actionInput.label.path": "Đường dẫn",
   "flows.actionInput.label.pausedUntil": "Tạm dừng đến",
-  "flows.actionInput.label.payloadSchema": "Lược đồ tải trọng",
+  "flows.actionInput.label.payloadSchema": "Lược đồ dữ liệu",
   "flows.actionInput.label.people": "Mọi người",
   "flows.actionInput.label.percentage": "Tỷ lệ phần trăm",
   "flows.actionInput.label.period": "Kỳ",
@@ -3715,7 +3713,7 @@ export default {
   "flows.actionInput.label.providerId": "Mã nhà cung cấp",
   "flows.actionInput.label.publicAccess": "Quyền truy cập công khai",
   "flows.actionInput.label.publicId": "Mã công khai",
-  "flows.actionInput.label.publication": "Xem trước chế độ cài đặt xuất bản",
+  "flows.actionInput.label.publication": "Xem trước cài đặt xuất bản",
   "flows.actionInput.label.publish": "Xuất bản",
   "flows.actionInput.label.publishApproval": "Phê duyệt xuất bản",
   "flows.actionInput.label.publishing": "Cài đặt xuất bản",
@@ -3743,7 +3741,7 @@ export default {
   "flows.actionInput.label.ratingIcon": "Biểu tượng đánh giá",
   "flows.actionInput.label.ratingMax": "Điểm tối đa",
   "flows.actionInput.label.ratio": "Tỷ lệ khung hình",
-  "flows.actionInput.label.rationale": "Cơ sở lập luận",
+  "flows.actionInput.label.rationale": "Lý do",
   "flows.actionInput.label.rationaleDraftedByAi": "Lý do do AI soạn thảo",
   "flows.actionInput.label.rationaleEditedByUser": "Người dùng đã chỉnh sửa lý do",
   "flows.actionInput.label.rationaleOutputId": "Mã đầu ra của lý do",
@@ -3817,7 +3815,7 @@ export default {
   "flows.actionInput.label.response": "Phản hồi",
   "flows.actionInput.label.responseId": "Mã phản hồi",
   "flows.actionInput.label.responseIds": "Danh sách mã phản hồi",
-  "flows.actionInput.label.responsibility": "Nhiệm vụ",
+  "flows.actionInput.label.responsibility": "Trách nhiệm",
   "flows.actionInput.label.restricted": "Bị hạn chế",
   "flows.actionInput.label.resultSummary": "Tóm tắt kết quả",
   "flows.actionInput.label.resumeAfterQuestions": "Tiếp tục sau khi trả lời câu hỏi",
@@ -3885,7 +3883,7 @@ export default {
   "flows.actionInput.label.selectedGroupId": "Mã nhóm đã chọn",
   "flows.actionInput.label.selectedRoleId": "Mã vai trò đã chọn",
   "flows.actionInput.label.selectedRows": "Các hàng đã chọn",
-  "flows.actionInput.label.selectedSettingKey": "Khóa của chế độ cài đặt đã chọn",
+  "flows.actionInput.label.selectedSettingKey": "Khóa cài đặt đã chọn",
   "flows.actionInput.label.selectedUserId": "Mã người dùng đã chọn",
   "flows.actionInput.label.selection": "Nội dung đã chọn",
   "flows.actionInput.label.send": "Gửi",
@@ -3898,7 +3896,7 @@ export default {
   "flows.actionInput.label.service": "Dịch vụ",
   "flows.actionInput.label.session": "Cuộc trò chuyện",
   "flows.actionInput.label.settingLocked": "Cài đặt đã khóa",
-  "flows.actionInput.label.settingSource": "Nguồn của chế độ cài đặt",
+  "flows.actionInput.label.settingSource": "Nguồn cài đặt",
   "flows.actionInput.label.settings": "Cài đặt",
   "flows.actionInput.label.sha256": "Giá trị băm SHA-256",
   "flows.actionInput.label.shape": "Hình dạng",
@@ -3931,7 +3929,7 @@ export default {
   "flows.actionInput.label.skip": "Bỏ qua",
   "flows.actionInput.label.skipExisting": "Bỏ qua các mục hiện có",
   "flows.actionInput.label.skipped": "Đã bỏ qua",
-  "flows.actionInput.label.slide": "Trang chiếu",
+  "flows.actionInput.label.slide": "Trang trình bày",
   "flows.actionInput.label.slideAction": "Thao tác trên trang trình bày",
   "flows.actionInput.label.slideId": "Mã trang trình bày",
   "flows.actionInput.label.slides": "Danh sách trang trình bày",
@@ -3992,7 +3990,7 @@ export default {
   "flows.actionInput.label.states": "Danh sách trạng thái",
   "flows.actionInput.label.status": "Trạng thái",
   "flows.actionInput.label.statuses": "Danh sách trạng thái",
-  "flows.actionInput.label.step": "Các bước",
+  "flows.actionInput.label.step": "Bước",
   "flows.actionInput.label.stepId": "Mã bước",
   "flows.actionInput.label.stepKey": "Khóa bước",
   "flows.actionInput.label.stepOrder": "Thứ tự các bước",
@@ -4039,7 +4037,7 @@ export default {
   "flows.actionInput.label.target": "Mục tiêu",
   "flows.actionInput.label.targetAddress": "Địa chỉ email đích",
   "flows.actionInput.label.targetDepartments": "Phòng ban mục tiêu",
-  "flows.actionInput.label.targetDriveId": "Mã ổ đĩa đích",
+  "flows.actionInput.label.targetDriveId": "Mã Drive đích",
   "flows.actionInput.label.targetFileId": "Mã tệp đích",
   "flows.actionInput.label.targetFolder": "Thư mục đích",
   "flows.actionInput.label.targetFolderId": "Mã thư mục đích",
@@ -4064,8 +4062,8 @@ export default {
   "flows.actionInput.label.textSuffix": "Hậu tố văn bản",
   "flows.actionInput.label.theme": "Giao diện",
   "flows.actionInput.label.thousandsSeparator": "Dấu phân cách hàng nghìn",
-  "flows.actionInput.label.thread": "Luồng",
-  "flows.actionInput.label.threadId": "Mã chuỗi thảo luận",
+  "flows.actionInput.label.thread": "Chuỗi tin nhắn",
+  "flows.actionInput.label.threadId": "Mã chuỗi tin nhắn",
   "flows.actionInput.label.threshold": "Ngưỡng",
   "flows.actionInput.label.time": "Thời gian",
   "flows.actionInput.label.timeZone": "Múi giờ",
@@ -4087,7 +4085,7 @@ export default {
   "flows.actionInput.label.traceId": "Mã theo dõi",
   "flows.actionInput.label.traceparent": "Tiêu đề traceparent",
   "flows.actionInput.label.transcript": "Bản chép lời",
-  "flows.actionInput.label.transcriptRevision": "Bản sửa đổi lời chép",
+  "flows.actionInput.label.transcriptRevision": "Bản sửa đổi bản chép lời",
   "flows.actionInput.label.transcription": "Ngôn ngữ chép lời",
   "flows.actionInput.label.trashed": "Đã chuyển vào thùng rác",
   "flows.actionInput.label.triggerKind": "Loại điều kiện kích hoạt",
@@ -4130,7 +4128,7 @@ export default {
   "flows.actionInput.label.values": "Danh sách giá trị",
   "flows.actionInput.label.vcard": "Danh thiếp điện tử (vCard)",
   "flows.actionInput.label.verdict": "Đánh giá",
-  "flows.actionInput.label.verify": "Kiểm tra kết nối",
+  "flows.actionInput.label.verify": "Xác minh",
   "flows.actionInput.label.version": "Phiên bản",
   "flows.actionInput.label.versionNumber": "Số phiên bản",
   "flows.actionInput.label.via": "Kênh",
@@ -4139,7 +4137,7 @@ export default {
   "flows.actionInput.label.viewOnly": "Chỉ xem",
   "flows.actionInput.label.viewState": "Trạng thái chế độ xem",
   "flows.actionInput.label.viewport": "Khung nhìn",
-  "flows.actionInput.label.visibility": "Hiển thị với",
+  "flows.actionInput.label.visibility": "Phạm vi hiển thị",
   "flows.actionInput.label.visible": "Hiển thị",
   "flows.actionInput.label.voice": "Giọng nói",
   "flows.actionInput.label.voipToken": "Mã thông báo VoIP",
@@ -4192,7 +4190,7 @@ export default {
   "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
     "Nhập múi giờ IANA, chẳng hạn như UTC hoặc Asia/Tokyo.",
   "flows.actionInput.mail.access.policy.get.enforce.hint":
-    "Khi bật, quyền truy cập bị từ chối nếu quản trị viên đã tắt giao thức đã chọn.",
+    "Khi bật, hệ thống sẽ từ chối truy cập nếu quản trị viên đã tắt giao thức được chọn.",
   "flows.actionInput.mail.access.policy.get.mailbox.hint": "Có thể dùng địa chỉ hộp thư làm tên người dùng kết nối.",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "Có thể chọn giao thức cần kiểm tra quyền truy cập.",
   "flows.actionInput.mail.account.imap.add.address.hint": "Nhập địa chỉ hộp thư.",
@@ -4201,7 +4199,7 @@ export default {
   "flows.actionInput.mail.account.imap.add.imap.port.hint":
     "993 cho IMAP qua TLS, 465 cho SMTP qua TLS, 587 cho SMTP với STARTTLS.",
   "flows.actionInput.mail.account.imap.add.imap.security.hint":
-    "Chọn TLS hoặc STARTTLS. Chỉ máy chủ trên cùng máy với không gian làm việc mới được phép bỏ mã hoá.",
+    "Chọn TLS hoặc STARTTLS. Chỉ máy chủ trên cùng máy với không gian làm việc mới được phép không mã hóa.",
   "flows.actionInput.mail.account.imap.add.name.hint": "Tên hiển thị trong trình đơn hộp thư.",
   "flows.actionInput.mail.account.imap.add.password.hint":
     "Nhập mật khẩu ứng dụng. Mật khẩu được lưu ở dạng mã hoá và không bao giờ được trả về.",
@@ -4210,7 +4208,7 @@ export default {
   "flows.actionInput.mail.account.imap.add.smtp.port.hint":
     "993 cho IMAP qua TLS, 465 cho SMTP qua TLS, 587 cho SMTP với STARTTLS.",
   "flows.actionInput.mail.account.imap.add.smtp.security.hint":
-    "Chọn TLS hoặc STARTTLS. Chỉ máy chủ trên cùng máy với không gian làm việc mới được phép bỏ mã hoá.",
+    "Chọn TLS hoặc STARTTLS. Chỉ máy chủ trên cùng máy với không gian làm việc mới được phép không mã hóa.",
   "flows.actionInput.mail.account.imap.add.user.hint":
     "Tên người dùng chung cho hai máy chủ, mặc định là địa chỉ hộp thư.",
   "flows.actionInput.mail.account.remove.address.hint": "Địa chỉ hộp thư đã kết nối.",
@@ -4221,7 +4219,7 @@ export default {
   "flows.actionInput.mail.account.shared.find.mailbox.hint":
     "Dùng hộp thư Microsoft 365 đã kết nối của bạn để truy cập hộp thư dùng chung.",
   "flows.actionInput.mail.ai.ask.includeCrmContext.hint":
-    "Dùng thông tin CRM theo thời gian thực nếu đã định cấu hình trình kết nối CRM.",
+    "Dùng thông tin CRM theo thời gian thực nếu đã cấu hình trình kết nối.",
   "flows.actionInput.mail.ai.ask.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
   "flows.actionInput.mail.ai.ask.message.hint":
@@ -4238,7 +4236,7 @@ export default {
   "flows.actionInput.mail.ai.crm.context.query.hint": "Nhập từ khoá tìm kiếm CRM.",
   "flows.actionInput.mail.ai.draft.action.hint":
     "Mặc định là soạn nháp. Bạn cũng có thể viết trang trọng hơn, chi tiết hơn, rút gọn hoặc trau chuốt.",
-  "flows.actionInput.mail.ai.draft.action.option.draft": "Bản nháp",
+  "flows.actionInput.mail.ai.draft.action.option.draft": "Soạn nháp",
   "flows.actionInput.mail.ai.draft.body.hint": "Để viết lại, hãy nhập nội dung bản nháp hiện có ở dạng văn bản thuần.",
   "flows.actionInput.mail.ai.draft.includeCrmContext.hint":
     "Tra cứu thông tin người nhận qua trình kết nối CRM của không gian làm việc.",
@@ -4249,7 +4247,7 @@ export default {
   "flows.actionInput.mail.ai.draft.recipients.itemHint": "Nhập địa chỉ email.",
   "flows.actionInput.mail.ai.draft.subject.hint": "Có thể cung cấp tiêu đề thư hiện tại làm ngữ cảnh.",
   "flows.actionInput.mail.ai.draft.tone.hint":
-    "Có thể chọn giọng văn chuyên nghiệp, thân thiện, ngắn gọn hoặc trực tiếp.",
+    "Có thể chọn giọng văn chuyên nghiệp, thân thiện, ngắn gọn hoặc thẳng thắn.",
   "flows.actionInput.mail.ai.reply.currentDraft.hint": "Có thể cung cấp bản nháp trả lời hiện có để viết lại.",
   "flows.actionInput.mail.ai.reply.includeCrmContext.hint":
     "Khi đã cấu hình trình kết nối CRM, mặc định dùng thông tin theo thời gian thực của người tham gia chuỗi thư.",
@@ -4258,8 +4256,8 @@ export default {
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
   "flows.actionInput.mail.ai.reply.message.hint": "Nhập mã thư trong hộp thư từ kết quả tìm kiếm.",
   "flows.actionInput.mail.ai.reply.mode.hint":
-    "Mặc định có 3 gợi ý nhanh. Bạn cũng có thể soạn nháp hoặc viết lại câu trả lời.",
-  "flows.actionInput.mail.ai.reply.mode.option.draft": "Bản nháp",
+    "Mặc định có 3 gợi ý nhanh. Bạn cũng có thể soạn nháp hoặc viết lại thư trả lời.",
+  "flows.actionInput.mail.ai.reply.mode.option.draft": "Soạn nháp",
   "flows.actionInput.mail.ai.reply.saveDraft.hint": "Lưu thư trả lời vào Thư nháp mà không gửi.",
   "flows.actionInput.mail.ai.reply.tone.hint": "Có thể chỉ định giọng văn trả lời.",
   "flows.actionInput.mail.ai.summarize.mailbox.hint":
@@ -4301,7 +4299,7 @@ export default {
   "flows.actionInput.mail.attachment.preview.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
   "flows.actionInput.mail.attachment.preview.message.hint": "Nhập mã thư trong hộp thư từ kết quả tìm kiếm.",
-  "flows.actionInput.mail.bulk.send.attachments.hint": "Có thể đính kèm cùng các tệp vào mỗi thư cá nhân hoá.",
+  "flows.actionInput.mail.bulk.send.attachments.hint": "Có thể đính kèm các tệp giống nhau vào mỗi thư cá nhân hóa.",
   "flows.actionInput.mail.bulk.send.draft.hint":
     "Chọn bản nháp trong hộp thư gửi để sao chép tệp đính kèm. Có thể dùng lại bản nháp.",
   "flows.actionInput.mail.bulk.send.keep.hint":
@@ -4324,11 +4322,11 @@ export default {
   "flows.actionInput.mail.bulk.send.text.hint":
     "Mẫu nội dung văn bản thuần hỗ trợ phần giữ chỗ cho trường trong hai cặp ngoặc nhọn.",
   "flows.actionInput.mail.bulk.send.textSuffix.hint":
-    "Văn bản cố định thêm sau khi cá nhân hoá, như tên và đường liên kết tệp Drive.",
+    "Văn bản cố định thêm vào sau khi cá nhân hóa, như tên và liên kết tệp Drive.",
   "flows.actionInput.mail.card.check.file.hint": "ID tệp trên Drive.",
   "flows.actionInput.mail.card.check.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
-  "flows.actionInput.mail.card.check.recipients.hint": "Bao gồm người nhận ở Đến, Cc và Bcc.",
+  "flows.actionInput.mail.card.check.recipients.hint": "Bao gồm người nhận ở mục Đến, Cc và Bcc.",
   "flows.actionInput.mail.card.check.recipients.itemHint": "Nhập địa chỉ email.",
   "flows.actionInput.mail.delivery.get.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
@@ -4378,7 +4376,7 @@ export default {
   "flows.actionInput.mail.draft.send.send.hint":
     "Có thể tự đặt mã gửi, mặc định mã được tạo tự động. Dùng lại cùng mã sau khi hết thời gian chờ để tránh gửi trùng.",
   "flows.actionInput.mail.draft.send.undo.hint":
-    "Cho phép huỷ gửi trong thời gian mặc định 15 giây và trả về hạn chót cùng nhiệm vụ. Luồng của tổ chức gửi ngay.",
+    "Cho phép hủy gửi trong khoảng thời gian mặc định 15 giây, trả về thời hạn và tác vụ. Luồng của tổ chức sẽ gửi ngay.",
   "flows.actionInput.mail.draft.suggest.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
   "flows.actionInput.mail.draft.suggest.prompt.hint": "Nhập chỉ dẫn cho mô hình viết của tổ chức.",
@@ -4405,7 +4403,7 @@ export default {
     "Có thể chọn cấu hình sẵn cho Gmail, Microsoft hoặc IMAP chung.",
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "Mặc định chạy ngay.",
   "flows.actionInput.mail.import.personal.job.start.security.hint":
-    "Chọn TLS hoặc STARTTLS. Chỉ cho phép bỏ mã hoá với địa chỉ vòng lặp trong chế độ thử nghiệm.",
+    "Chọn TLS hoặc STARTTLS. Chỉ cho phép không mã hóa với địa chỉ vòng lặp trong chế độ thử nghiệm.",
   "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "Với IMAP, nhập địa chỉ email nguồn.",
   "flows.actionInput.mail.import.personal.job.start.sourceKind.hint": "Chọn IMAP, MBOX hoặc EML.",
   "flows.actionInput.mail.import.personal.job.start.sourceUser.hint": "Mặc định đăng nhập bằng địa chỉ email nguồn.",
@@ -4458,7 +4456,7 @@ export default {
   "flows.actionInput.mail.message.forward.to.itemHint": "Nhập địa chỉ email.",
   "flows.actionInput.mail.message.forward.to.label": "Người nhận",
   "flows.actionInput.mail.message.forward.undo.hint":
-    "Cho phép huỷ gửi trong thời gian mặc định 15 giây và trả về hạn chót cùng nhiệm vụ. Luồng của tổ chức gửi ngay.",
+    "Cho phép hủy gửi trong khoảng thời gian mặc định 15 giây, trả về thời hạn và tác vụ. Luồng của tổ chức sẽ gửi ngay.",
   "flows.actionInput.mail.message.label.add.hint": "Chọn nhãn cần thêm.",
   "flows.actionInput.mail.message.label.add.itemHint": "Lấy mã nhãn từ danh sách thư mục.",
   "flows.actionInput.mail.message.label.mailbox.hint":
@@ -4481,7 +4479,7 @@ export default {
   "flows.actionInput.mail.message.move.messages.itemHint": "Nhập mã thư trong hộp thư từ kết quả tìm kiếm.",
   "flows.actionInput.mail.message.move.messages.label": "Danh sách mã email",
   "flows.actionInput.mail.message.move.to.hint":
-    "Chọn lưu trữ, chuyển vào thùng rác hoặc hộp thư đến. Cách cuối cũng khôi phục thư đã xoá.",
+    "Chọn lưu trữ, chuyển vào Thùng rác hoặc chuyển vào Hộp thư đến (cách này cũng khôi phục thư đã xóa).",
   "flows.actionInput.mail.message.move.to.label": "Thư mục đích",
   "flows.actionInput.mail.message.original.get.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
@@ -4501,7 +4499,7 @@ export default {
   "flows.actionInput.mail.message.reply.html.hint":
     "Nội dung HTML tuỳ chọn. Máy chủ lọc và gửi cùng văn bản thuần trong thư nhiều phần.",
   "flows.actionInput.mail.message.reply.ifUnanswered.hint":
-    "Chỉ trả lời nếu thư gốc vẫn là thư được chuyển đến gần nhất trong chuỗi. Kiểm tra trước khi phê duyệt và khi gửi.",
+    "Chỉ trả lời nếu thư gốc vẫn là thư mới nhất trong chuỗi. Hệ thống sẽ kiểm tra trước khi phê duyệt và khi gửi.",
   "flows.actionInput.mail.message.reply.keep.hint":
     "Chỉ định tệp trong bản nháp cần đính kèm theo blobId. Mặc định là tất cả.",
   "flows.actionInput.mail.message.reply.keep.itemHint": "Nhập blobId của tệp đính kèm trong chuỗi thư.",
@@ -4521,7 +4519,7 @@ export default {
   "flows.actionInput.mail.message.reply.to.itemHint": "Nhập địa chỉ email.",
   "flows.actionInput.mail.message.reply.to.label": "Người nhận",
   "flows.actionInput.mail.message.reply.undo.hint":
-    "Cho phép huỷ gửi trong thời gian mặc định 15 giây và trả về hạn chót cùng nhiệm vụ. Luồng của tổ chức gửi ngay.",
+    "Cho phép hủy gửi trong khoảng thời gian mặc định 15 giây, trả về thời hạn và tác vụ. Luồng của tổ chức sẽ gửi ngay.",
   "flows.actionInput.mail.message.search.after.hint":
     "Tìm thư nhận từ thời điểm này trở đi. Nhập thời gian Unix theo mili giây.",
   "flows.actionInput.mail.message.search.before.hint":
@@ -4530,12 +4528,12 @@ export default {
   "flows.actionInput.mail.message.search.folder.hint":
     "Mặc định tìm trong Hộp thư đến. Tất cả thư không gồm thùng rác và thư rác.",
   "flows.actionInput.mail.message.search.from.hint": "Một phần địa chỉ hoặc tên người gửi.",
-  "flows.actionInput.mail.message.search.from.label": "Từ",
+  "flows.actionInput.mail.message.search.from.label": "Người gửi",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Chọn có hoặc không có tệp đính kèm.",
   "flows.actionInput.mail.message.search.label.hint": "Giới hạn tìm kiếm theo mã nhãn thay cho thư mục.",
   "flows.actionInput.mail.message.search.knownVersions.hint":
     "Lần đầu, hãy gửi một mảng trống. Sau đó, gửi tối đa 100 phiên bản thư trong bộ nhớ đệm. Bỏ qua trường này để nhận toàn bộ kết quả.",
-  "flows.actionInput.mail.message.search.knownVersions.label": "Phiên bản tin nhắn trong bộ nhớ đệm",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Phiên bản thư trong bộ nhớ đệm",
   "flows.actionInput.mail.message.search.limit.hint": "Mặc định trả về 50 kết quả.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
@@ -4573,7 +4571,7 @@ export default {
   "flows.actionInput.mail.message.send.messages.itemHint": "Nhập mã thư trong hộp thư từ kết quả tìm kiếm.",
   "flows.actionInput.mail.message.send.messages.label": "Thư cần đính kèm",
   "flows.actionInput.mail.message.send.send.hint":
-    "Khi thử lại sau khi hết thời gian chờ, dùng cùng mã để kiểm tra kết quả gửi trước đó trước tiên.",
+    "Khi thử lại sau khi hết thời gian chờ, hãy dùng lại mã này để kiểm tra kết quả của lần gửi trước.",
   "flows.actionInput.mail.message.send.send.label": "Mã lần gửi",
   "flows.actionInput.mail.message.send.subject.hint": "Nhập tiêu đề thư.",
   "flows.actionInput.mail.message.send.subject.label": "Chủ đề",
@@ -4583,7 +4581,7 @@ export default {
   "flows.actionInput.mail.message.send.to.itemHint": "Nhập địa chỉ email.",
   "flows.actionInput.mail.message.send.to.label": "Người nhận",
   "flows.actionInput.mail.message.send.undo.hint":
-    "Dùng thời hạn huỷ cá nhân, mặc định 15 giây. Cần có mã gửi. Luồng của tổ chức gửi ngay.",
+    "Dùng thời gian cho phép hủy gửi theo cài đặt cá nhân, mặc định 15 giây. Cần có mã gửi. Luồng của tổ chức sẽ gửi ngay.",
   "flows.actionInput.mail.message.send.undo.label": "Cho phép huỷ gửi",
   "flows.actionInput.mail.message.star.mailbox.hint":
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
@@ -4623,7 +4621,7 @@ export default {
     "Nhập địa chỉ email của bạn hoặc hộp thư dùng chung mà bạn có quyền sử dụng.",
   "flows.actionInput.mail.thread.get.knownVersions.hint":
     "Lần đầu, hãy gửi một mảng trống. Sau đó, gửi tối đa 100 phiên bản thư trong bộ nhớ đệm. Bỏ qua trường này để nhận toàn bộ kết quả.",
-  "flows.actionInput.mail.thread.get.knownVersions.label": "Phiên bản tin nhắn trong bộ nhớ đệm",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Phiên bản thư trong bộ nhớ đệm",
   "flows.actionInput.mail.thread.get.message.hint": "Nhập mã thư trong hộp thư từ kết quả tìm kiếm.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Thời hạn huỷ gửi (giây)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 giây",
@@ -4646,9 +4644,10 @@ export default {
     "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị huỷ. Khoá ký chỉ được trả về một lần.",
   "flows.actionInput.media.image.create.data.hint":
     "Nhập dữ liệu ảnh dạng Base64. Với ảnh lớn, hãy tải lên trước rồi chỉ định tệp.",
-  "flows.actionInput.media.image.create.file.hint": "Chỉ nhập mã tệp ảnh đã tải lên hoặc dữ liệu ảnh.",
+  "flows.actionInput.media.image.create.file.hint":
+    "Nhập mã tệp ảnh đã tải lên (chọn một trong hai: mã tệp hoặc dữ liệu ảnh).",
   "flows.actionInput.media.image.create.folder.hint":
-    "Mặc định dùng thư mục gốc ban đầu hoặc thư mục cấp cao nhất của Tệp của tôi. Nhập null để chọn cấp cao nhất.",
+    "Mặc định dùng thư mục ban đầu hoặc thư mục gốc của Drive của tôi. Nhập null để chọn thư mục gốc.",
   "flows.actionInput.media.image.create.name.hint":
     "Mặc định dùng tên tệp tải lên không có phần mở rộng hoặc “Hình ảnh chưa có tiêu đề”.",
   "flows.actionInput.media.image.edit.area.height.hint": "Chiều cao ít nhất 16 pixel.",
@@ -4666,7 +4665,7 @@ export default {
   "flows.actionInput.media.image.export.callback.hint":
     "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị huỷ. Khoá ký chỉ được trả về một lần.",
   "flows.actionInput.media.image.export.folder.hint":
-    "Mặc định lưu trong thư mục chứa ảnh. Nhập null để lưu ở cấp cao nhất của Tệp của tôi.",
+    "Mặc định lưu trong thư mục chứa ảnh. Nhập null để lưu ở thư mục gốc của Drive của tôi.",
   "flows.actionInput.media.image.export.format.hint": "Mặc định là PNG để giữ độ trong suốt.",
   "flows.actionInput.media.image.export.id.hint": "Chọn mã tệp ảnh từ danh sách tệp hoặc kết quả tìm kiếm.",
   "flows.actionInput.media.image.export.name.hint": "Mặc định là tên ảnh kèm phần mở rộng của định dạng.",
@@ -4685,10 +4684,10 @@ export default {
   "flows.actionInput.media.image.text.set.callback.hint":
     "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị huỷ. Khoá ký chỉ được trả về một lần.",
   "flows.actionInput.media.image.text.set.find.hint":
-    "Nhập nguyên văn phần cần thay hoặc xoá. Để trống để thêm chữ trong vùng đã chỉ định.",
+    "Nhập nguyên văn phần cần thay hoặc xóa. Để trống nếu muốn thêm chữ trong vùng đã chỉ định.",
   "flows.actionInput.media.image.text.set.id.hint": "Chọn mã tệp ảnh từ danh sách tệp hoặc kết quả tìm kiếm.",
   "flows.actionInput.media.image.text.set.text.hint":
-    "Nhập văn bản mới. Để trống để xoá văn bản khớp hoặc chữ trong vùng đã chỉ định.",
+    "Nhập văn bản mới. Để trống nếu muốn xóa văn bản khớp hoặc chữ trong vùng đã chỉ định.",
   "flows.actionInput.media.image.transform.angle.hint":
     "Góc xoay theo chiều kim đồng hồ quanh tâm khung, tính bằng độ.",
   "flows.actionInput.media.image.transform.base.hint":
@@ -4702,7 +4701,7 @@ export default {
   "flows.actionInput.media.image.transform.frame.width.hint": "Chiều rộng kết quả theo pixel của ảnh gốc.",
   "flows.actionInput.media.image.transform.id.hint": "Chọn mã tệp ảnh từ danh sách tệp hoặc kết quả tìm kiếm.",
   "flows.actionInput.media.image.transform.ratio.hint":
-    "Chiều rộng chia chiều cao, ví dụ 1.7778 cho 16:9. Không đặt cùng khung.",
+    "Chiều rộng chia chiều cao, ví dụ 1.7778 cho 16:9. Không dùng đồng thời với khung cắt.",
   "flows.actionInput.media.image.transform.turns.hint": "Số lần xoay ảnh gốc 90° ngược chiều kim đồng hồ, từ 0 đến 3.",
   "flows.actionInput.meet.agenda.advance.action.hint":
     "Mặc định mở chương trình nếu chưa bắt đầu, nếu không thì chuyển sang mục tiếp theo.",
@@ -4779,7 +4778,7 @@ export default {
   "flows.actionInput.meet.agenda.update.meeting.hint":
     "Nhập ID cuộc họp để xem hoặc sửa chương trình trước hoặc trong cuộc họp.",
   "flows.actionInput.meet.agenda.update.offTopic.hint":
-    "Chọn Có khi bắt đầu lạc đề và Không khi quay lại chủ đề để tạm gác vấn đề theo thời lượng.",
+    "Chọn Có để đánh dấu khi bắt đầu lạc đề và Không khi quay lại chủ đề để tính thời gian tạm gác.",
   "flows.actionInput.meet.agent.appoint.admitRule.hint":
     "Chỉ định những người tác nhân điều hành có thể cho vào ngay. Người chủ trì quyết định với những người còn lại.",
   "flows.actionInput.meet.agent.appoint.admitRule.invited.hint": "Theo mặc định, người được mời có thể vào họp ngay.",
@@ -4803,7 +4802,7 @@ export default {
   "flows.actionInput.meet.agent.appoint.minutesShare.hint":
     "Mặc định, thành viên cuộc trò chuyện có thể xem biên bản đã đăng. Bạn cũng có thể cho phép chỉnh sửa.",
   "flows.actionInput.meet.agent.appoint.notes.hint":
-    "Giữ bản chép lời trực tiếp làm ghi chép cuộc họp cá nhân và nêu rõ trong thông báo nghe.",
+    "Giữ bản chép lời trực tiếp làm ghi chú cuộc họp cá nhân và nêu rõ trong thông báo đang nghe.",
   "flows.actionInput.meet.agent.appoint.notes.label": "Giữ ghi chú cuộc họp cá nhân",
   "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint":
     "Để người chủ trì duyệt biên bản trước khi đăng vào cuộc trò chuyện của cuộc họp.",
@@ -4811,7 +4810,7 @@ export default {
     "Mặc định chỉ định tác nhân điều hành duy nhất. Cũng có thể chỉ định tác nhân dự họp thay người được mời.",
   "flows.actionInput.meet.agent.appoint.role.option.host": "Người chủ trì",
   "flows.actionInput.meet.agent.appoint.series.hint":
-    "Với cuộc họp định kỳ, mỗi lần họp có chỉ định riêng có hiệu lực khi cuộc gọi bắt đầu.",
+    "Với cuộc họp định kỳ, bạn có thể chỉ định riêng cho từng buổi họp và áp dụng khi cuộc gọi bắt đầu.",
   "flows.actionInput.meet.agent.appoint.skill.hint":
     "ID kỹ năng điều hành do tổ chức phát hành. Để trống để dùng kỹ năng mặc định của tổ chức hoặc kỹ năng tích hợp.",
   "flows.actionInput.meet.agent.appoint.update.hint":
@@ -4819,7 +4818,7 @@ export default {
   "flows.actionInput.meet.agent.ask.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.agent.ask.files.hint":
-    "Có thể thêm ID tệp Drive ngoài tài liệu họp và cơ sở tri thức. Quyền truy cập của người nghe vẫn được kiểm tra.",
+    "Có thể thêm ID tệp Drive ngoài tài liệu họp và kho kiến thức. Quyền truy cập của người nghe vẫn được kiểm tra.",
   "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
     "Nếu thiếu căn cứ cho câu hỏi công khai, hãy ghi cả vào biên bản dưới dạng câu hỏi chưa giải đáp.",
   "flows.actionInput.meet.agent.ask.private.hint":
@@ -4834,23 +4833,23 @@ export default {
   "flows.actionInput.meet.agent.floor.release.label": "Trả lại quyền phát biểu",
   "flows.actionInput.meet.agent.get.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
-  "flows.actionInput.meet.agent.get.meeting.hint": "ID cuộc họp của chỉ định đang chờ cuộc gọi tiếp theo.",
+  "flows.actionInput.meet.agent.get.meeting.hint": "ID cuộc họp của ủy quyền đang chờ cuộc gọi tiếp theo.",
   "flows.actionInput.meet.agent.hold.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.agent.instruct.call.hint":
     "Lấy mã cuộc gọi đang diễn ra từ kết quả tham gia, danh sách hoặc sự kiện cuộc gọi.",
-  "flows.actionInput.meet.agent.instruct.instruction.hint": "Chỉ thị của người chủ trì cho tác nhân điều hành.",
+  "flows.actionInput.meet.agent.instruct.instruction.hint": "Chỉ thị của người tổ chức cho tác nhân điều hành.",
   "flows.actionInput.meet.agent.resume.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.agent.stop.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.agent.stop.delegation.hint":
     "Có thể chỉ định ID ủy quyền cần dừng, chẳng hạn của một tác nhân dự họp cụ thể.",
-  "flows.actionInput.meet.agent.stop.meeting.hint": "ID cuộc họp của chỉ định đang chờ cuộc gọi tiếp theo.",
+  "flows.actionInput.meet.agent.stop.meeting.hint": "ID cuộc họp của ủy quyền đang chờ cuộc gọi tiếp theo.",
   "flows.actionInput.meet.agent.stop.role.hint": "Chọn “Tham dự thay” để dừng tác nhân dự họp thay bạn.",
-  "flows.actionInput.meet.agent.stop.role.option.host": "Người chủ trì",
+  "flows.actionInput.meet.agent.stop.role.option.host": "Người tổ chức",
   "flows.actionInput.meet.agent.update.admitRule.hint":
-    "Chỉ định những người tác nhân điều hành có thể cho vào ngay. Người chủ trì quyết định với những người còn lại.",
+    "Chỉ định những người tác nhân điều hành có thể cho vào ngay; những người còn lại do người tổ chức quyết định.",
   "flows.actionInput.meet.agent.update.admitRule.invited.hint": "Theo mặc định, người được mời có thể vào họp ngay.",
   "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint":
     "ID người dùng hoặc tên hiển thị của khách được phép vào họp ngay.",
@@ -4860,23 +4859,23 @@ export default {
   "flows.actionInput.meet.agent.update.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.agent.update.instructions.hint":
-    "Hướng dẫn điều hành bổ sung. Dùng chuỗi rỗng để xóa. Hướng dẫn không mở rộng quyền.",
+    "Hướng dẫn điều hành bổ sung. Nhập chuỗi rỗng để xóa. Không làm mở rộng quyền.",
   "flows.actionInput.meet.agent.update.language.hint": "Thẻ ngôn ngữ phát biểu. Mặc định là ngôn ngữ cuộc họp.",
   "flows.actionInput.meet.agent.update.lists.ask.hint":
-    "ID thao tác mà tác nhân phải hỏi người chỉ định trước mỗi lần thực hiện.",
+    "ID thao tác mà tác nhân phải hỏi người ủy quyền trước mỗi lần thực hiện.",
   "flows.actionInput.meet.agent.update.lists.free.hint": "ID thao tác tác nhân có thể thực hiện mà không cần hỏi.",
   "flows.actionInput.meet.agent.update.lists.never.hint": "ID các thao tác tác nhân không được thực hiện.",
   "flows.actionInput.meet.agent.update.minutesShare.hint":
     "Mặc định, thành viên cuộc trò chuyện có thể xem biên bản đã đăng. Bạn cũng có thể cho phép chỉnh sửa.",
   "flows.actionInput.meet.agent.update.notes.hint":
-    "Giữ bản chép lời trực tiếp làm ghi chép cuộc họp cá nhân và nêu rõ trong thông báo nghe.",
+    "Giữ bản chép lời trực tiếp làm ghi chú cuộc họp cá nhân và nêu rõ trong thông báo nghe.",
   "flows.actionInput.meet.agent.update.notes.label": "Giữ ghi chú cuộc họp cá nhân",
   "flows.actionInput.meet.agent.update.quiet.hint": "Tác nhân chỉ phát biểu khi được gọi tên.",
   "flows.actionInput.meet.agent.update.reviewBeforePost.hint":
-    "Để người chủ trì duyệt biên bản trước khi đăng vào cuộc trò chuyện của cuộc họp.",
-  "flows.actionInput.meet.agent.update.revision.hint": "Bản sửa đổi của chỉ định do meet.agent.get trả về.",
+    "Để người tổ chức duyệt biên bản trước khi đăng vào cuộc trò chuyện của cuộc họp.",
+  "flows.actionInput.meet.agent.update.revision.hint": "Bản sửa đổi của ủy quyền do meet.agent.get trả về.",
   "flows.actionInput.meet.agent.update.skill.hint":
-    "ID kỹ năng điều hành của tổ chức. Chuỗi rỗng dùng giá trị mặc định của tổ chức.",
+    "ID kỹ năng điều hành của tổ chức. Nhập chuỗi rỗng để dùng mặc định của tổ chức.",
   "flows.actionInput.meet.agent.update.voice.hint": "Tên giọng do mô hình giọng nói của tổ chức cung cấp.",
   "flows.actionInput.meet.assistant.ask.call.hint": "ID cuộc gọi đang diễn ra.",
   "flows.actionInput.meet.assistant.ask.files.hint":
@@ -4888,9 +4887,9 @@ export default {
   "flows.actionInput.meet.assistant.ask.private.hint":
     "Chỉ bạn thấy câu trả lời. Mặc định bật trong các chế độ hỗ trợ.",
   "flows.actionInput.meet.assistant.ask.question.hint":
-    "Trong chế độ hỏi, bạn phải nhập câu hỏi về cuộc họp đang diễn ra.",
+    "Ở chế độ đặt câu hỏi, bạn phải nhập câu hỏi về cuộc họp đang diễn ra.",
   "flows.actionInput.meet.attendee.agent.availability.meeting.hint":
-    "Có thể nhập ID cuộc họp để kiểm tra cả sự cho phép của người chủ trì.",
+    "Có thể nhập ID cuộc họp để kiểm tra cả quyền cho phép của người tổ chức.",
   "flows.actionInput.meet.attendee.agent.set.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.attendee.agent.set.enabled.hint":
@@ -4910,7 +4909,7 @@ export default {
   "flows.actionInput.meet.breakout.assign.includeHosts.hint":
     "Mặc định loại trừ người tổ chức và người đồng tổ chức khi chia lại nhóm.",
   "flows.actionInput.meet.breakout.assign.shuffle.hint":
-    "Chia ngẫu nhiên lại những người đã vào họp vào các phòng thảo luận hiện có.",
+    "Chia lại ngẫu nhiên những người đã vào họp vào các phòng thảo luận hiện có.",
   "flows.actionInput.meet.breakout.broadcast.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.breakout.broadcast.text.hint": "Thông báo gửi đến tất cả phòng thảo luận.",
@@ -4923,8 +4922,10 @@ export default {
   "flows.actionInput.meet.breakout.create.count.hint": "Số phòng thảo luận cần tạo (từ 1 đến 100).",
   "flows.actionInput.meet.breakout.create.includeHosts.hint":
     "Mặc định loại trừ người tổ chức và người đồng tổ chức khi chia nhóm ngẫu nhiên.",
-  "flows.actionInput.meet.breakout.create.names.hint": "Danh sách tên phòng được ưu tiên hơn số lượng đã đặt.",
-  "flows.actionInput.meet.breakout.create.shuffle.hint": "Chia ngẫu nhiên người đã vào họp vào các phòng.",
+  "flows.actionInput.meet.breakout.create.names.hint":
+    "Có thể liệt kê trực tiếp tên các phòng thảo luận; tùy chọn này được ưu tiên hơn số lượng đã đặt.",
+  "flows.actionInput.meet.breakout.create.shuffle.hint":
+    "Chia ngẫu nhiên những người tham gia đã vào họp vào các phòng.",
   "flows.actionInput.meet.breakout.get.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.breakout.help.call.hint":
@@ -4938,14 +4939,14 @@ export default {
   "flows.actionInput.meet.call.answer.agent.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.call.answer.agent.update.hint":
-    "Có thể soạn sẵn cập nhật ngắn để tác nhân dự thay bạn chia sẻ.",
+    "Có thể soạn sẵn thông tin cập nhật ngắn để tác nhân dự thay bạn chia sẻ.",
   "flows.actionInput.meet.call.start.users.hint": "ID người dùng của các thành viên cần gọi.",
   "flows.actionInput.meet.external.invite.email.hint": "Địa chỉ email của người dự họp bên ngoài.",
   "flows.actionInput.meet.external.invite.meeting.hint":
     "Lấy mã cuộc họp từ danh sách cuộc họp hoặc kết quả tạo cuộc họp.",
   "flows.actionInput.meet.external.invite.name.hint": "Có thể nhập tên hiển thị của người dự họp bên ngoài.",
   "flows.actionInput.meet.external.invite.sendPasscode.hint":
-    "Gửi qua email đường liên kết riêng và mã để khách dự họp mà không cần đăng nhập.",
+    "Gửi liên kết riêng và mã qua email để khách vào họp mà không cần đăng nhập.",
   "flows.actionInput.meet.external.invite.sendPasscode.label": "Gửi mã tham gia cuộc họp",
   "flows.actionInput.meet.external.revoke.meeting.hint":
     "Lấy mã cuộc họp từ danh sách cuộc họp hoặc kết quả tạo cuộc họp.",
@@ -4957,7 +4958,7 @@ export default {
   "flows.actionInput.meet.followup.list.state.option.following": "Đang theo dõi",
   "flows.actionInput.meet.followup.mute.followup.hint": "ID mục theo dõi cần tắt tiếng hoặc dừng.",
   "flows.actionInput.meet.followup.mute.meeting.hint":
-    "ID cuộc họp để tắt tiếng mọi lời nhắc của bạn. Người chủ trì còn có thể dừng mọi mục theo dõi.",
+    "ID cuộc họp để tắt tiếng mọi lời nhắc của bạn. Người tổ chức còn có thể dừng mọi mục theo dõi.",
   "flows.actionInput.meet.guestlink.revoke.meeting.hint":
     "Lấy mã cuộc họp từ danh sách cuộc họp hoặc kết quả tạo cuộc họp.",
   "flows.actionInput.meet.hand.next.call.hint":
@@ -4968,7 +4969,7 @@ export default {
     "Lấy mã cuộc họp từ danh sách cuộc họp hoặc kết quả tạo cuộc họp.",
   "flows.actionInput.meet.host.delegate.role.hint":
     "Chỉ định người đồng tổ chức, chuyển quyền tổ chức hoặc đổi người đồng tổ chức thành người tham gia.",
-  "flows.actionInput.meet.host.delegate.role.option.host": "Người chủ trì",
+  "flows.actionInput.meet.host.delegate.role.option.host": "Người tổ chức",
   "flows.actionInput.meet.host.delegate.user.hint": "ID người dùng của thành viên tổ chức.",
   "flows.actionInput.meet.listening.set.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
@@ -4977,12 +4978,12 @@ export default {
   "flows.actionInput.meet.media.get.call.hint": "ID cuộc gọi từ rtc.call.list hoặc meet.session.join.",
   "flows.actionInput.meet.media.get.meeting.hint": "ID hoặc mã cuộc họp. Dùng cuộc gọi hiện tại hoặc gần nhất.",
   "flows.actionInput.meet.media.recording.get.includeObjects.hint":
-    "Kèm liên kết tải âm thanh và video. Cần quyền xuất.",
+    "Kèm liên kết tải xuống âm thanh và video. Cần quyền xuất.",
   "flows.actionInput.meet.media.transcript.get.format.hint":
     "Mặc định trả về các đoạn có cấu trúc. WebVTT còn kèm nội dung phụ đề và yêu cầu quyền xuất.",
   "flows.actionInput.meet.meeting.create.access.hint":
     "Ở chế độ mở, thành viên tổ chức có thể vào bằng liên kết. Chế độ tin cậy cho thành viên vào thẳng, còn chế độ hạn chế chỉ cho người được mời vào thẳng. Người khác phải xin phép.",
-  "flows.actionInput.meet.meeting.create.access.option.open": "Thành viên tổ chức có thể tham gia qua đường liên kết",
+  "flows.actionInput.meet.meeting.create.access.option.open": "Thành viên tổ chức có thể tham gia qua liên kết",
   "flows.actionInput.meet.meeting.create.access.option.restricted": "Chỉ khách mời mới được tham gia trực tiếp",
   "flows.actionInput.meet.meeting.create.access.option.trusted": "Thành viên đáng tin cậy được tham gia trực tiếp",
   "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint":
@@ -5023,7 +5024,7 @@ export default {
     "ID thành viên được mời có thể vào thẳng mà không cần xin phép.",
   "flows.actionInput.meet.meeting.create.languages.caption.hint": "Thẻ ngôn ngữ phụ đề, ví dụ en-US.",
   "flows.actionInput.meet.meeting.create.languages.hint":
-    "Đặt riêng ngôn ngữ phụ đề và bản chép lời. Mỗi lần sửa thay thế cả hai giá trị. Đối tượng rỗng xóa cả hai.",
+    "Đặt riêng ngôn ngữ phụ đề và bản chép lời. Mỗi lần sửa thay thế cả hai giá trị. Nhập đối tượng rỗng để xóa cả hai.",
   "flows.actionInput.meet.meeting.create.languages.transcription.hint":
     "Thẻ ngôn ngữ bản chép lời cuộc họp, ví dụ zh-CN.",
   "flows.actionInput.meet.meeting.create.postMinutes.hint": "Cách đăng biên bản vào cuộc trò chuyện đã liên kết.",
@@ -5042,11 +5043,11 @@ export default {
   "flows.actionInput.meet.meeting.create.title.hint": "Chủ đề cuộc họp.",
   "flows.actionInput.meet.meeting.get.code.hint": "Mã cuộc họp dạng abc-defg-hij hoặc liên kết kết thúc bằng mã đó.",
   "flows.actionInput.meet.meeting.get.lobby.hint":
-    "Trước khi tham gia, hiển thị số người cùng tên và ảnh đại diện của tối đa 3 người nếu có.",
+    "Hiển thị số người đang chờ, cùng tên và ảnh đại diện của tối đa 3 người trước khi tham gia (nếu có).",
   "flows.actionInput.meet.meeting.get.meeting.hint": "Lấy mã cuộc họp từ danh sách cuộc họp hoặc kết quả tạo cuộc họp.",
   "flows.actionInput.meet.meeting.update.access.hint":
     "Ở chế độ mở, thành viên tổ chức có thể vào bằng liên kết. Chế độ tin cậy cho thành viên vào thẳng, còn chế độ hạn chế chỉ cho người được mời vào thẳng. Người khác phải xin phép.",
-  "flows.actionInput.meet.meeting.update.access.option.open": "Thành viên tổ chức có thể tham gia qua đường liên kết",
+  "flows.actionInput.meet.meeting.update.access.option.open": "Thành viên tổ chức có thể tham gia qua liên kết",
   "flows.actionInput.meet.meeting.update.access.option.restricted": "Chỉ khách mời mới được tham gia trực tiếp",
   "flows.actionInput.meet.meeting.update.access.option.trusted": "Thành viên đáng tin cậy được tham gia trực tiếp",
   "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint":
@@ -5088,7 +5089,7 @@ export default {
     "ID thành viên được mời có thể vào thẳng mà không cần xin phép.",
   "flows.actionInput.meet.meeting.update.languages.caption.hint": "Thẻ ngôn ngữ phụ đề, ví dụ en-US.",
   "flows.actionInput.meet.meeting.update.languages.hint":
-    "Đặt riêng ngôn ngữ phụ đề và bản chép lời. Mỗi lần sửa thay thế cả hai giá trị. Đối tượng rỗng xóa cả hai.",
+    "Đặt riêng ngôn ngữ phụ đề và bản chép lời. Mỗi lần sửa thay thế cả hai giá trị. Nhập đối tượng rỗng để xóa cả hai.",
   "flows.actionInput.meet.meeting.update.languages.transcription.hint":
     "Thẻ ngôn ngữ bản chép lời cuộc họp, ví dụ zh-CN.",
   "flows.actionInput.meet.meeting.update.meeting.hint":
@@ -5119,7 +5120,7 @@ export default {
   "flows.actionInput.meet.minutes.status.meeting.hint": "ID cuộc họp.",
   "flows.actionInput.meet.minutes.status.summary.hint": "Có thể lọc theo ID bản tóm tắt biên bản.",
   "flows.actionInput.meet.openquestion.add.answerId.hint":
-    "Có thể chỉ định ID câu trả lời công khai đề xuất ghi nhận câu hỏi chưa giải đáp này.",
+    "Có thể chỉ định ID câu trả lời công khai đã gợi ý ghi nhận câu hỏi chưa giải đáp này.",
   "flows.actionInput.meet.openquestion.add.call.hint":
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.openquestion.add.question.hint": "Câu hỏi chưa giải đáp cần ghi vào biên bản.",
@@ -5133,7 +5134,8 @@ export default {
     "Lấy mã cuộc gọi từ kết quả tham gia, danh sách cuộc gọi hoặc sự kiện cuộc gọi.",
   "flows.actionInput.meet.poll.create.correctOptions.hint":
     "Chỉ số đáp án đúng bắt đầu từ 0. Bắt buộc với bài kiểm tra.",
-  "flows.actionInput.meet.poll.create.explanation.hint": "Có thể nhập lời giải sẽ công bố khi kết thúc bài kiểm tra.",
+  "flows.actionInput.meet.poll.create.explanation.hint":
+    "Có thể nhập phần giải thích sẽ công bố sau khi kết thúc bài kiểm tra.",
   "flows.actionInput.meet.poll.create.kind.hint": "Cuộc thăm dò (mặc định) hoặc bài kiểm tra.",
   "flows.actionInput.meet.poll.create.multipleChoice.hint":
     "Mặc định chỉ chọn một. Chọn Có để cho phép chọn nhiều đáp án.",
@@ -5160,31 +5162,30 @@ export default {
   "flows.actionInput.meet.present.narrate.call.hint":
     "ID cuộc gọi đang diễn ra từ meet.session.join hoặc rtc.call.list.",
   "flows.actionInput.meet.present.narrate.file.hint":
-    "ID tệp Drive của bản trình bày, bảng tính, tài liệu, tài liệu thông minh hoặc PDF.",
+    "ID tệp Drive của trang trình bày, trang tính, tài liệu, tài liệu thông minh hoặc PDF.",
   "flows.actionInput.meet.present.narrate.language.hint":
-    "Thẻ ngôn ngữ thuyết minh. Mặc định là ngôn ngữ khi chỉ định hoặc của cuộc họp.",
+    "Thẻ ngôn ngữ thuyết minh. Mặc định là ngôn ngữ khi ủy quyền hoặc của cuộc họp.",
   "flows.actionInput.meet.present.narrate.pageId.hint":
     "ID gốc của trang chiếu, trang tính hoặc trang PDF. Mặc định là trang hiện tại.",
   "flows.actionInput.meet.present.narrate.pageNumber.hint": "Có thể nhập số trang chiếu hoặc số trang, bắt đầu từ 1.",
   "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint":
     "Tiếp tục phần thuyết minh bị gián đoạn sau khi trả lời đầy đủ bằng lời? Mặc định tắt.",
   "flows.actionInput.meet.present.narrate.script.hint":
-    "Kịch bản người tổ chức soạn cho trang này được ưu tiên hơn ghi chú của diễn giả và lời giải thích được tạo.",
+    "Kịch bản người tổ chức soạn cho trang này được ưu tiên hơn ghi chú của diễn giả và phần giải thích tự động tạo.",
   "flows.actionInput.meet.present.start.call.hint": "ID cuộc gọi đang diễn ra từ meet.session.join hoặc rtc.call.list.",
   "flows.actionInput.meet.present.start.file.hint":
-    "ID tệp Drive của bản trình bày, bảng tính, tài liệu, tài liệu thông minh hoặc PDF.",
+    "ID tệp Drive của trang trình bày, trang tính, tài liệu, tài liệu thông minh hoặc PDF.",
   "flows.actionInput.meet.present.start.takeover.hint":
     "Người tổ chức có tiếp quản quyền điều khiển từ người trình bày hiện tại không?",
   "flows.actionInput.meet.present.start.view.hint":
     "Chỉ cho phép thao tác xem Univer dùng tọa độ hiển thị tuyệt đối. Không được sửa nội dung.",
   "flows.actionInput.meet.present.start.view.id.hint": "ID thao tác Univer được phép.",
   "flows.actionInput.meet.present.start.view.params.hint": "Tham số thao tác được máy chủ kiểm tra nghiêm ngặt.",
-  "flows.actionInput.meet.present.start.viewOnly.hint":
-    "Chỉ cho phép mọi người theo dõi bản trình bày này xem nội dung?",
+  "flows.actionInput.meet.present.start.viewOnly.hint": "Tất cả người theo dõi bản trình bày này chỉ được phép xem?",
   "flows.actionInput.meet.present.stop.call.hint": "ID cuộc gọi đang diễn ra từ meet.session.join hoặc rtc.call.list.",
   "flows.actionInput.meet.present.view.call.hint": "ID cuộc gọi đang diễn ra từ meet.session.join hoặc rtc.call.list.",
   "flows.actionInput.meet.present.view.file.hint":
-    "ID tệp Drive của bản trình bày, bảng tính, tài liệu, tài liệu thông minh hoặc PDF.",
+    "ID tệp Drive của trang trình bày, trang tính, tài liệu, tài liệu thông minh hoặc PDF.",
   "flows.actionInput.meet.present.view.initial.hint":
     "Chỉ đặt vị trí ban đầu nếu chưa chia sẻ vị trí nào để tránh ghi đè trang người trình bày vừa chuyển đến.",
   "flows.actionInput.meet.present.view.initial.label": "Chỉ đặt vị trí ban đầu của bản trình bày",
@@ -5277,11 +5278,11 @@ export default {
   "flows.actionInput.models.learning.capture.record.audience.hint": "Chọn người có thể xem tài liệu gốc.",
   "flows.actionInput.models.learning.capture.record.capabilityIds.hint": "ID thao tác được gọi trong quy trình.",
   "flows.actionInput.models.learning.capture.record.kind.hint":
-    "Chọn kết quả AI, quỹ đạo thao tác, hỏi đáp có trích dẫn hoặc phong cách của tổ chức.",
+    "Chọn kết quả AI, chuỗi thao tác, hỏi đáp có trích dẫn hoặc phong cách của tổ chức.",
   "flows.actionInput.models.learning.capture.record.modelId.hint": "ID mô hình đã tạo kết quả.",
-  "flows.actionInput.models.learning.capture.record.objectTypes.hint": "Các loại đối tượng bản thể học được thao tác.",
+  "flows.actionInput.models.learning.capture.record.objectTypes.hint": "Các loại đối tượng bản thể học có liên quan.",
   "flows.actionInput.models.learning.capture.record.outcome.hint":
-    "Kết quả của đầu ra AI hoặc quỹ đạo thao tác đã xác nhận.",
+    "Kết quả của đầu ra AI hoặc chuỗi thao tác đã xác nhận.",
   "flows.actionInput.models.learning.capture.record.outcome.option.declined": "Không phê duyệt thực thi",
   "flows.actionInput.models.learning.capture.record.outcome.option.rejected": "Kết quả bị từ chối",
   "flows.actionInput.models.learning.capture.record.provider.hint":
@@ -5313,7 +5314,7 @@ export default {
   "flows.actionInput.models.learning.export.create.token.hint":
     "Mã thông báo tải lên chỉ được lưu ở dạng mã hóa và không bao giờ được trả về.",
   "flows.actionInput.models.learning.optout.set.contentOptOut.hint":
-    "Không thu thập nội dung của tôi ngay cả khi phòng ban đã bật tính năng này.",
+    "Không thu thập nội dung của bạn ngay cả khi phòng ban đã bật tính năng này.",
   "flows.actionInput.models.learning.optout.set.reason.hint": "Có thể nêu lý do chọn tùy chọn này.",
   "flows.actionInput.models.learning.optout.set.structureOptOut.hint": "Cũng từ chối chế độ chỉ thu thập cấu trúc?",
   "flows.actionInput.models.learning.policy.set.app.hint":
@@ -5342,7 +5343,7 @@ export default {
     "Mặc định gồm cả phòng ban cấp dưới khi lọc theo phòng ban.",
   "flows.actionInput.models.learning.stats.role.hint": "Tất cả, quản trị viên hoặc thành viên.",
   "flows.actionInput.models.learning.stats.to.hint": "Thời gian kết thúc theo dấu thời gian Unix tính bằng mili giây.",
-  "flows.actionInput.models.voice.tidy.language.hint": "Thẻ ngôn ngữ được nói, ví dụ en-US hoặc zh-CN.",
+  "flows.actionInput.models.voice.tidy.language.hint": "Thẻ ngôn ngữ nói, ví dụ en-US hoặc zh-CN.",
   "flows.actionInput.models.voice.tidy.text.hint": "Chỉ nhập bản chép lời, không kèm văn bản gõ trước hoặc sau.",
   "flows.actionInput.models.voice.tidy.use.hint": "Mục đích dùng giọng nói do mô-đun khai báo, ví dụ copilot.voice.",
   "flows.actionInput.notifications.attention.act.actionId.hint":
@@ -5378,9 +5379,9 @@ export default {
   "flows.actionInput.notifications.attention.create.facts.capability.hint":
     "ID thao tác cho yêu cầu không liên quan đến tài liệu.",
   "flows.actionInput.notifications.attention.create.facts.documentKind.hint":
-    "Chọn loại, như bảng tính, tài liệu hoặc bản trình bày.",
+    "Chọn loại tài liệu, như trang tính, tài liệu hoặc trang trình bày.",
   "flows.actionInput.notifications.attention.create.facts.irreversible.hint":
-    "Thao tác có phải là không thể hoàn tác sau khi xác nhận không?",
+    "Không thể hoàn tác thao tác này sau khi xác nhận?",
   "flows.actionInput.notifications.attention.create.facts.kind.hint": "Chọn thay đổi tài liệu hoặc yêu cầu khác.",
   "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint":
     "Có liên quan đến người ngoài tổ chức không?",
@@ -5448,7 +5449,7 @@ export default {
   "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
     "Cho phép thông báo khẩn (P0) ngoài giờ làm việc?",
   "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
-    "Mặc định, thẻ P1/P2 không được tương tác sẽ thu vào trung tâm thông báo sau 30 giây.",
+    "Mặc định, thẻ P1/P2 sẽ thu vào trung tâm thông báo sau 30 giây nếu không có tương tác.",
   "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
     "ID thành viên nhận thay mục chuyển cấp hoặc khi bạn vắng mặt. Nhập null để xóa.",
   "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
@@ -5471,7 +5472,7 @@ export default {
   "flows.actionInput.notifications.attention.snooze.until.label": "Thời gian nhắc lại",
   "flows.actionInput.notifications.device.register.appId.hint": "ID gói hoặc tên gói ứng dụng.",
   "flows.actionInput.notifications.device.register.environment.hint":
-    "Chọn môi trường phát triển cho bản dựng iOS dùng môi trường thử nghiệm của Apple.",
+    "Chọn môi trường phát triển cho bản dựng iOS dùng sandbox của Apple.",
   "flows.actionInput.notifications.device.register.name.hint": "Tên thiết bị tùy chỉnh.",
   "flows.actionInput.notifications.device.register.service.hint":
     "Dùng APNs của Apple cho iOS và FCM của Google cho Android. Nếu không có FCM, hãy chọn dịch vụ của hãng điện thoại.",
@@ -5495,7 +5496,7 @@ export default {
   "flows.actionInput.notifications.notice.send.urgency.hint":
     "Thông báo ưu tiên cao đánh thức điện thoại như tin nhắn trực tiếp.",
   "flows.actionInput.notifications.notification.count.bySource.hint":
-    "Đếm thêm theo ứng dụng và danh mục các thông báo chưa đọc chưa bị bỏ qua.",
+    "Thống kê thêm thông báo chưa đọc (chưa bị bỏ qua) theo ứng dụng và danh mục.",
   "flows.actionInput.notifications.notification.count.bySource.label": "Đếm theo nguồn",
   "flows.actionInput.notifications.notification.list.app.hint":
     "Chỉ xem thông báo từ ứng dụng đã chọn, như Trò chuyện.",
@@ -5512,7 +5513,7 @@ export default {
   "flows.actionInput.notifications.notification.read.read.hint": "Chọn Không để đánh dấu lại là chưa đọc.",
   "flows.actionInput.notifications.preference.update.app.hint": "Chọn ứng dụng trong tùy chọn thông báo.",
   "flows.actionInput.notifications.status.get.test.hint": "ID thông báo thử nghiệm.",
-  "flows.actionInput.notifications.subscription.changed.comments.label": "Thông báo về bình luận",
+  "flows.actionInput.notifications.subscription.changed.comments.label": "Thông báo về nhận xét",
   "flows.actionInput.notifications.subscription.changed.edits.label": "Thông báo về chỉnh sửa",
   "flows.actionInput.notifications.subscription.list.resourceType.hint":
     "Có thể lọc theo loại tài nguyên, ví dụ drive.file.",
@@ -5532,11 +5533,11 @@ export default {
   "flows.actionInput.office.base.reshape.field.hint": "Tên hoặc ID trường cần sửa.",
   "flows.actionInput.office.base.reshape.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.base.reshape.name.hint": "Tên mới khi tạo hoặc đổi tên bảng hay trường.",
-  "flows.actionInput.office.base.reshape.options.hint": "Tên các tùy chọn khi thêm trường lựa chọn hoặc tùy chọn.",
+  "flows.actionInput.office.base.reshape.options.hint": "Tên các tùy chọn khi thêm trường lựa chọn hoặc thêm tùy chọn.",
   "flows.actionInput.office.base.reshape.table.hint": "Tên hoặc ID bảng. Mặc định là bảng đầu tiên.",
   "flows.actionInput.office.base.reshape.type.hint": "Trường mới mặc định có kiểu văn bản.",
   "flows.actionInput.office.base.write.hint":
-    "Nhập giá trị theo tên trường và dùng tên của tùy chọn. Không hỗ trợ hàng, ô hoặc phạm vi đã hợp nhất.",
+    "Nhập giá trị theo tên trường và dùng tên tùy chọn cho trường lựa chọn. Không hỗ trợ hàng, ô hoặc vùng gộp.",
   "flows.actionInput.office.base.write.delete.hint": "Danh sách ID bản ghi cần xóa.",
   "flows.actionInput.office.base.write.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.base.write.records.hint": "Bản ghi cần thêm hoặc sửa.",
@@ -5545,7 +5546,7 @@ export default {
   "flows.actionInput.office.base.write.table.hint": "Tên hoặc ID bảng. Mặc định là bảng đầu tiên.",
   "flows.actionInput.office.board.add.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.board.add.items.item.color.hint":
-    "Ghi chú dán mặc định có màu xanh lam. Với hình, có thể nhập màu tô như #fbbc04.",
+    "Ghi chú dán mặc định màu xanh dương. Với hình dạng, có thể nhập mã màu như #fbbc04.",
   "flows.actionInput.office.board.add.items.item.feedback.hint":
     "Bật khi đường nối quay về bước trước, như gửi lại sau khi bị từ chối.",
   "flows.actionInput.office.board.add.items.item.from.hint":
@@ -5555,11 +5556,11 @@ export default {
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.oneOrMany": "Một hoặc nhiều",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrMany": "Không hoặc nhiều",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrOne": "Không hoặc một",
-  "flows.actionInput.office.board.add.items.item.height.hint": "Tính theo đơn vị bảng từ gốc tọa độ của bảng.",
+  "flows.actionInput.office.board.add.items.item.height.hint": "Tính theo đơn vị của bảng trắng từ gốc tọa độ.",
   "flows.actionInput.office.board.add.items.item.key.hint":
-    "Tên để đường nối sau trong lần gọi này tham chiếu ở from và to.",
+    "Tên để các đường nối sau trong thao tác này tham chiếu ở from và to.",
   "flows.actionInput.office.board.add.items.item.key.label": "Tên tham chiếu cho đường nối",
-  "flows.actionInput.office.board.add.items.item.left.hint": "Tính theo đơn vị bảng từ gốc tọa độ của bảng.",
+  "flows.actionInput.office.board.add.items.item.left.hint": "Tính theo đơn vị của bảng trắng từ gốc tọa độ.",
   "flows.actionInput.office.board.add.items.item.relation.hint":
     "Có thể chọn ký hiệu đường nối cho sơ đồ lớp hoặc thực thể–quan hệ.",
   "flows.actionInput.office.board.add.items.item.relation.label": "Loại quan hệ",
@@ -5568,12 +5569,12 @@ export default {
   "flows.actionInput.office.board.add.items.item.relation.option.composition": "Hợp thành",
   "flows.actionInput.office.board.add.items.item.relation.option.dependency": "Phụ thuộc",
   "flows.actionInput.office.board.add.items.item.relation.option.directedAssociation": "Liên kết có hướng",
-  "flows.actionInput.office.board.add.items.item.relation.option.generalization": "Khái quát hoá",
+  "flows.actionInput.office.board.add.items.item.relation.option.generalization": "Khái quát hóa",
   "flows.actionInput.office.board.add.items.item.relation.option.identifying": "Quan hệ định danh",
   "flows.actionInput.office.board.add.items.item.relation.option.nonIdentifying": "Quan hệ không định danh",
-  "flows.actionInput.office.board.add.items.item.relation.option.realization": "Hiện thực hoá",
+  "flows.actionInput.office.board.add.items.item.relation.option.realization": "Hiện thực hóa",
   "flows.actionInput.office.board.add.items.item.rows.hint":
-    "Với lớp, tách thuộc tính và phương thức. Với thực thể, mỗi hàng lần lượt ghi khóa, trường và kiểu. Với sơ đồ tư duy, mỗi hàng ghi một đường nhánh không gồm nút gốc.",
+    "Với lớp, tách riêng thuộc tính và phương thức. Với thực thể, mỗi hàng lần lượt ghi khóa, trường và kiểu. Với sơ đồ tư duy, mỗi hàng là một nhánh không bao gồm nút gốc.",
   "flows.actionInput.office.board.add.items.item.shape.hint": "Hình mặc định là hình chữ nhật bo góc (roundRect).",
   "flows.actionInput.office.board.add.items.item.text.hint":
     "Lớp, thực thể và sơ đồ tư duy bắt buộc có tiêu đề. Đường nối có thể ghi tên quan hệ.",
@@ -5583,33 +5584,33 @@ export default {
   "flows.actionInput.office.board.add.items.item.toCardinality.option.oneOrMany": "Một hoặc nhiều",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.zeroOrMany": "Không hoặc nhiều",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.zeroOrOne": "Không hoặc một",
-  "flows.actionInput.office.board.add.items.item.top.hint": "Tính theo đơn vị bảng từ gốc tọa độ của bảng.",
+  "flows.actionInput.office.board.add.items.item.top.hint": "Tính theo đơn vị của bảng trắng từ gốc tọa độ.",
   "flows.actionInput.office.board.add.items.item.type.option.class": "Lớp",
   "flows.actionInput.office.board.add.items.item.type.option.connector": "Đường nối",
   "flows.actionInput.office.board.add.items.item.type.option.entity": "Thực thể",
   "flows.actionInput.office.board.add.items.item.type.option.mindmap": "Sơ đồ tư duy",
-  "flows.actionInput.office.board.add.items.item.width.hint": "Tính theo đơn vị bảng từ gốc tọa độ của bảng.",
+  "flows.actionInput.office.board.add.items.item.width.hint": "Tính theo đơn vị của bảng trắng từ gốc tọa độ.",
   "flows.actionInput.office.board.add.items.label": "Danh sách phần tử bảng trắng",
   "flows.actionInput.office.board.change.color.hint": "Tên màu ghi chú dán hoặc mã màu như #fbbc04.",
   "flows.actionInput.office.board.change.element.hint": "ID phần tử trên bảng trắng.",
-  "flows.actionInput.office.board.change.height.hint": "Tính theo đơn vị bảng từ gốc tọa độ của bảng.",
+  "flows.actionInput.office.board.change.height.hint": "Tính theo đơn vị của bảng trắng từ gốc tọa độ.",
   "flows.actionInput.office.board.change.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
-  "flows.actionInput.office.board.change.left.hint": "Tính theo đơn vị bảng từ gốc tọa độ của bảng.",
-  "flows.actionInput.office.board.change.top.hint": "Tính theo đơn vị bảng từ gốc tọa độ của bảng.",
-  "flows.actionInput.office.board.change.width.hint": "Tính theo đơn vị bảng từ gốc tọa độ của bảng.",
+  "flows.actionInput.office.board.change.left.hint": "Tính theo đơn vị của bảng trắng từ gốc tọa độ.",
+  "flows.actionInput.office.board.change.top.hint": "Tính theo đơn vị của bảng trắng từ gốc tọa độ.",
+  "flows.actionInput.office.board.change.width.hint": "Tính theo đơn vị của bảng trắng từ gốc tọa độ.",
   "flows.actionInput.office.board.read.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.comment.add.attachments.hint":
-    "Nhập theo thứ tự ID các tệp Drive bạn có thể đọc. Mỗi người đọc vẫn cần có quyền phù hợp.",
+    "Nhập theo thứ tự ID các tệp Drive bạn có quyền đọc. Người đọc vẫn cần có quyền phù hợp.",
   "flows.actionInput.office.comment.add.cell.hint": "Địa chỉ ô, ví dụ B2.",
   "flows.actionInput.office.comment.add.elementId.hint": "ID phần tử trong bản trình bày hoặc trên bảng trắng.",
   "flows.actionInput.office.comment.add.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.comment.add.mentions.hint":
-    "Mỗi người được nhắc nhận một thông báo sau thời gian chờ do tổ chức đặt.",
+    "Mỗi người được nhắc đến sẽ nhận một thông báo sau thời gian chờ do tổ chức đặt.",
   "flows.actionInput.office.comment.add.mentions.item.person.hint": "ID danh bạ từ kết quả tìm người.",
   "flows.actionInput.office.comment.add.mentions.item.replace.hint":
     "Lượt nhắc thay thế đoạn văn bản khớp đầu tiên. Để trống để thêm vào cuối.",
   "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint":
-    "Nhắc đến người này nhưng không bao giờ gửi thông báo cho họ.",
+    "Nhắc đến người này nhưng không gửi thông báo cho họ.",
   "flows.actionInput.office.comment.add.pageId.hint":
     "Với bản trình bày, nhập ID trang chiếu. Với bảng trắng, nhập ID trang, mặc định là trang đầu.",
   "flows.actionInput.office.comment.add.quote.hint":
@@ -5618,23 +5619,23 @@ export default {
   "flows.actionInput.office.comment.add.sheetId.hint": "ID trang tính. Mặc định là trang đầu tiên.",
   "flows.actionInput.office.comment.add.tableId.hint": "ID bảng trong bảng thông minh. Mặc định là bảng đầu tiên.",
   "flows.actionInput.office.comment.add.text.hint":
-    "Xuống dòng để bắt đầu đoạn mới. Nhập người cần nhắc trong danh sách lượt nhắc riêng.",
+    "Xuống dòng để bắt đầu đoạn mới. Nhập người cần nhắc đến trong danh sách lượt nhắc riêng.",
   "flows.actionInput.office.comment.delete.commentId.hint": "ID bình luận cần xóa. Để trống sẽ xóa cả chuỗi bình luận.",
   "flows.actionInput.office.comment.delete.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.comment.delete.threadId.hint": "ID chuỗi trong danh sách bình luận.",
   "flows.actionInput.office.comment.edit.attachments.hint":
-    "Nhập theo thứ tự ID các tệp Drive bạn có thể đọc. Mỗi người đọc vẫn cần có quyền phù hợp.",
+    "Nhập theo thứ tự ID các tệp Drive bạn có quyền đọc. Người đọc vẫn cần có quyền phù hợp.",
   "flows.actionInput.office.comment.edit.commentId.hint": "ID bình luận trong danh sách bình luận.",
   "flows.actionInput.office.comment.edit.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.comment.edit.mentions.hint":
-    "Mỗi người được nhắc nhận một thông báo sau thời gian chờ do tổ chức đặt.",
+    "Mỗi người được nhắc đến sẽ nhận một thông báo sau thời gian chờ do tổ chức đặt.",
   "flows.actionInput.office.comment.edit.mentions.item.person.hint": "ID danh bạ từ kết quả tìm người.",
   "flows.actionInput.office.comment.edit.mentions.item.replace.hint":
     "Lượt nhắc thay thế đoạn văn bản khớp đầu tiên. Để trống để thêm vào cuối.",
   "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint":
-    "Nhắc đến người này nhưng không bao giờ gửi thông báo cho họ.",
+    "Nhắc đến người này nhưng không gửi thông báo cho họ.",
   "flows.actionInput.office.comment.edit.text.hint":
-    "Xuống dòng để bắt đầu đoạn mới. Nhập người cần nhắc trong danh sách lượt nhắc riêng.",
+    "Xuống dòng để bắt đầu đoạn mới. Nhập người cần nhắc đến trong danh sách lượt nhắc riêng.",
   "flows.actionInput.office.comment.edit.threadId.hint": "ID chuỗi trong danh sách bình luận.",
   "flows.actionInput.office.comment.list.commentId.hint": "ID bình luận trong danh sách bình luận.",
   "flows.actionInput.office.comment.list.cursor.hint": "Nhập vị trí tiếp tục từ kết quả trước.",
@@ -5645,19 +5646,19 @@ export default {
   "flows.actionInput.office.comment.reaction.set.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "ID chuỗi trong danh sách bình luận.",
   "flows.actionInput.office.comment.reply.attachments.hint":
-    "Nhập theo thứ tự ID các tệp Drive bạn có thể đọc. Mỗi người đọc vẫn cần có quyền phù hợp.",
+    "Nhập theo thứ tự ID các tệp Drive bạn có quyền đọc. Người đọc vẫn cần có quyền phù hợp.",
   "flows.actionInput.office.comment.reply.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.comment.reply.mentions.hint":
-    "Mỗi người được nhắc nhận một thông báo sau thời gian chờ do tổ chức đặt.",
+    "Mỗi người được nhắc đến sẽ nhận một thông báo sau thời gian chờ do tổ chức đặt.",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "ID danh bạ từ kết quả tìm người.",
   "flows.actionInput.office.comment.reply.mentions.item.replace.hint":
     "Lượt nhắc thay thế đoạn văn bản khớp đầu tiên. Để trống để thêm vào cuối.",
   "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint":
-    "Nhắc đến người này nhưng không bao giờ gửi thông báo cho họ.",
+    "Nhắc đến người này nhưng không gửi thông báo cho họ.",
   "flows.actionInput.office.comment.reply.replyToCommentId.hint":
     "ID bình luận cần trả lời trong cùng chuỗi. Để trống để trả lời cả chuỗi.",
   "flows.actionInput.office.comment.reply.text.hint":
-    "Xuống dòng để bắt đầu đoạn mới. Nhập người cần nhắc trong danh sách lượt nhắc riêng.",
+    "Xuống dòng để bắt đầu đoạn mới. Nhập người cần nhắc đến trong danh sách lượt nhắc riêng.",
   "flows.actionInput.office.comment.reply.threadId.hint": "ID chuỗi trong danh sách bình luận.",
   "flows.actionInput.office.comment.resolve.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.comment.resolve.threadId.hint": "ID chuỗi trong danh sách bình luận.",
@@ -5672,13 +5673,13 @@ export default {
   "flows.actionInput.office.doc.condense.blocks.item.level.hint": "Cấp từ 1 đến 6, chỉ dành cho tiêu đề.",
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "Cấp tiêu đề",
   "flows.actionInput.office.doc.condense.blocks.item.text.hint": "Văn bản thuần túy của tiêu đề hoặc đoạn văn.",
-  "flows.actionInput.office.doc.condense.expectedRevision.hint": "Phiên bản đã lưu chính xác của tài liệu.",
+  "flows.actionInput.office.doc.condense.expectedRevision.hint": "Đúng phiên bản đã lưu của tài liệu.",
   "flows.actionInput.office.doc.condense.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.doc.condense.instructions.hint": "Có thể nêu nội dung cần giữ khi rút gọn.",
   "flows.actionInput.office.doc.condense.maxWords.hint": "Có thể chỉ định số từ tối đa mong muốn.",
   "flows.actionInput.office.doc.condense.mode.hint": "Mặc định thay thế vùng chọn hoặc chèn nếu không có vùng chọn.",
   "flows.actionInput.office.doc.condense.range.hint":
-    "Có thể dùng độ lệch UTF-16 trong bản đã lưu để chọn vùng, gồm điểm đầu nhưng không gồm điểm cuối.",
+    "Có thể dùng độ lệch UTF-16 trong bản đã lưu để chọn vùng, bao gồm điểm đầu, không bao gồm điểm cuối.",
   "flows.actionInput.office.doc.condense.range.segment.hint": "Có thể chỉ định ID đoạn đầu trang hoặc chân trang.",
   "flows.actionInput.office.doc.condense.style.hint":
     "Tóm tắt ngắn gọn (mặc định), dạng gạch đầu dòng hoặc dành cho lãnh đạo.",
@@ -5689,10 +5690,10 @@ export default {
   "flows.actionInput.office.doc.draft.instructions.hint":
     "Mô tả chủ đề, đối tượng đọc và các yêu cầu khác của tài liệu.",
   "flows.actionInput.office.doc.draft.sample.hint":
-    "ID tài liệu hoặc tài liệu thông minh bạn có thể đọc để tham khảo cấu trúc tiêu đề và giọng văn. Bản gốc không thay đổi.",
+    "ID tài liệu hoặc tài liệu thông minh bạn có quyền đọc để tham khảo cấu trúc tiêu đề và giọng văn. Bản gốc không thay đổi.",
   "flows.actionInput.office.doc.draft.sample.label": "Tài liệu tham khảo về phong cách",
   "flows.actionInput.office.doc.draft.sources.hint":
-    "ID tài liệu, tài liệu thông minh hoặc bản trình bày bạn có thể đọc. Không dùng nội dung được bảo vệ. Mặc định tối đa 5 tệp. Tổ chức giới hạn lượng đọc mỗi tệp.",
+    "ID tài liệu, tài liệu thông minh hoặc bản trình bày bạn có quyền đọc. Không dùng nội dung được bảo vệ. Mặc định tối đa 5 tệp. Tổ chức giới hạn lượng đọc mỗi tệp.",
   "flows.actionInput.office.doc.draft.style.hint":
     "Có thể chọn giọng điệu hoặc văn phong, như ngắn gọn và trang trọng.",
   "flows.actionInput.office.doc.draft.style.label": "Phong cách viết",
@@ -5734,21 +5735,21 @@ export default {
   "flows.actionInput.office.doc.place.blocks.item.level.hint": "Cấp từ 1 đến 6, chỉ dành cho tiêu đề.",
   "flows.actionInput.office.doc.place.blocks.item.level.label": "Cấp tiêu đề",
   "flows.actionInput.office.doc.place.blocks.item.text.hint": "Văn bản thuần túy của tiêu đề hoặc đoạn văn.",
-  "flows.actionInput.office.doc.place.expectedRevision.hint": "Phiên bản đã lưu chính xác của tài liệu bạn đã xem.",
+  "flows.actionInput.office.doc.place.expectedRevision.hint": "Đúng phiên bản đã lưu của tài liệu mà bạn đã xem.",
   "flows.actionInput.office.doc.place.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
-  "flows.actionInput.office.doc.place.mode.hint": "Chọn chèn bản nháp hoặc dùng nó thay toàn bộ nội dung chính.",
+  "flows.actionInput.office.doc.place.mode.hint": "Chọn chèn bản nháp hoặc thay thế toàn bộ nội dung chính.",
   "flows.actionInput.office.doc.proofread.accepted.hint":
-    "Áp dụng các cặp văn bản gốc và thay thế đã chấp nhận mà không gọi lại mô hình.",
+    "Áp dụng các cặp văn bản gốc và văn bản thay thế đã chấp nhận mà không cần gọi lại mô hình.",
   "flows.actionInput.office.doc.proofread.apply.hint":
     "Mặc định chỉ trả về đề xuất để xem xét. Có thể áp dụng vào tài liệu.",
   "flows.actionInput.office.doc.proofread.correctedText.hint":
-    "Ghi văn bản thay thế đã duyệt vào phiên bản chỉ định mà không gọi lại mô hình.",
-  "flows.actionInput.office.doc.proofread.expectedRevision.hint": "Phiên bản đã lưu chính xác của tài liệu.",
+    "Ghi văn bản thay thế đã duyệt vào phiên bản đã chỉ định mà không cần gọi lại mô hình.",
+  "flows.actionInput.office.doc.proofread.expectedRevision.hint": "Đúng phiên bản đã lưu của tài liệu.",
   "flows.actionInput.office.doc.proofread.focus.hint":
     "Có thể nêu trọng tâm hiệu đính, như giọng văn trang trọng hoặc dấu câu.",
   "flows.actionInput.office.doc.proofread.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.doc.proofread.range.hint":
-    "Có thể dùng độ lệch UTF-16 trong bản đã lưu để chọn vùng, gồm điểm đầu nhưng không gồm điểm cuối.",
+    "Có thể dùng độ lệch UTF-16 trong bản đã lưu để chọn vùng, bao gồm điểm đầu, không bao gồm điểm cuối.",
   "flows.actionInput.office.doc.proofread.range.segment.hint": "Có thể chỉ định ID đoạn đầu trang hoặc chân trang.",
   "flows.actionInput.office.doc.read.expectedDigest.hint":
     "Toàn bộ văn bản UTF-8 hiển thị trong tài liệu phải khớp với mã băm SHA-256 đã kiểm tra.",
@@ -5757,35 +5758,36 @@ export default {
     "Khi đọc toàn bộ tài liệu, liệt kê trước phiên bản, bố cục và số bảng gốc, nhóm cột, danh sách và hộp kiểm.",
   "flows.actionInput.office.doc.read.includeStructure.label": "Bao gồm cấu trúc tài liệu",
   "flows.actionInput.office.doc.read.range.hint":
-    "Độ lệch UTF-16 của vùng chọn trong bản đã lưu, gồm điểm đầu nhưng không gồm điểm cuối.",
+    "Độ lệch UTF-16 của vùng chọn trong bản đã lưu, bao gồm điểm đầu, không bao gồm điểm cuối.",
   "flows.actionInput.office.doc.read.range.segment.hint":
     "ID đầu trang hoặc chân trang. Để trống để dùng nội dung chính.",
   "flows.actionInput.office.doc.read.summaryRevision.hint":
     "Bản sửa đổi gốc đã xác nhận làm cơ sở cho tóm tắt nội dòng.",
   "flows.actionInput.office.doc.speak.callback.hint":
-    "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị huỷ. Khoá ký chỉ được trả về một lần.",
+    "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị hủy. Khóa ký chỉ được trả về một lần.",
   "flows.actionInput.office.doc.speak.expectedRevision.hint":
     "Có thể chỉ định phiên bản tài liệu phải khớp trước khi tổng hợp giọng nói.",
-  "flows.actionInput.office.doc.speak.folder.hint": "Mặc định lưu cùng tài liệu. null chỉ thư mục gốc của Tệp của tôi.",
+  "flows.actionInput.office.doc.speak.folder.hint":
+    "Mặc định lưu cùng tài liệu. Dùng null để chọn thư mục gốc của Tệp của tôi.",
   "flows.actionInput.office.doc.speak.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.doc.speak.language.hint": "Có thể nhập thẻ ngôn ngữ BCP 47, ví dụ en-US.",
   "flows.actionInput.office.doc.speak.name.hint": "Mặc định thêm nhãn âm thanh và phần mở rộng sau tên tài liệu.",
   "flows.actionInput.office.doc.speak.voice.hint": "Có thể nhập tên giọng do mô hình đã cấu hình cung cấp.",
   "flows.actionInput.office.doc.spoken.get.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.doc.write.expectedWorktree.hint":
-    "Chỉ ghi vào cây làm việc đang mở đã chỉ định. Dừng nếu đích là tệp chính hoặc cây khác.",
+    "Chỉ ghi vào bản sao làm việc đang mở đã chỉ định. Dừng nếu đích là tệp chính hoặc bản sao khác.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "Mã bản sao làm việc được chỉ định",
   "flows.actionInput.office.doc.write.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.doc.write.mode.hint": "Mặc định ghi vào vùng chọn hoặc thêm vào cuối nếu không chọn.",
   "flows.actionInput.office.doc.write.range.hint":
-    "Độ lệch UTF-16 của vùng chọn trong bản đã lưu, gồm điểm đầu nhưng không gồm điểm cuối.",
+    "Độ lệch UTF-16 của vùng chọn trong bản đã lưu, bao gồm điểm đầu, không bao gồm điểm cuối.",
   "flows.actionInput.office.doc.write.range.segment.hint":
     "ID đầu trang hoặc chân trang. Để trống để dùng nội dung chính.",
   "flows.actionInput.office.doc.write.summaryRevision.hint":
     "Bản sửa đổi gốc đã xác nhận làm cơ sở cho tóm tắt nội dòng.",
   "flows.actionInput.office.doc.write.text.hint": "Văn bản cần ghi.",
   "flows.actionInput.office.document.create.hint":
-    "Chọn trình chỉnh sửa theo loại tệp. Dùng trường và bản ghi cho bảng thông minh. Chỉ bảng tính mới nhận các hàng ô.",
+    "Chọn trình chỉnh sửa theo loại tệp. Dùng trường và bản ghi cho bảng thông minh. Chỉ bảng tính mới nhận dữ liệu theo hàng ô.",
   "flows.actionInput.office.document.create.base.hint":
     "Tạo trường và bản ghi cùng lúc. Trường đầu tiên là trường văn bản chính. Dùng đúng tên từng trường.",
   "flows.actionInput.office.document.create.base.fields.item.type.hint":
@@ -5817,16 +5819,16 @@ export default {
   "flows.actionInput.office.document.create.slides.item.body.hint": "Mỗi dòng một đoạn, hiển thị dạng gạch đầu dòng.",
   "flows.actionInput.office.document.create.slides.item.layout.hint":
     "Nếu trang chiếu đầu chỉ có tiêu đề, bố cục mặc định là Tiêu đề. Các trường hợp khác dùng Tiêu đề và nội dung.",
-  "flows.actionInput.office.document.create.slides.item.notes.hint": "Ghi chú của diễn giả.",
+  "flows.actionInput.office.document.create.slides.item.notes.hint": "Ghi chú của người thuyết trình.",
   "flows.actionInput.office.document.create.slides.item.notes.label": "Ghi chú của người thuyết trình",
   "flows.actionInput.office.document.create.slides.label": "Trang chiếu",
   "flows.actionInput.office.document.create.text.hint":
     "Cả tài liệu thường và thông minh đều hỗ trợ Markdown. Tách các đoạn bằng dòng trống. Chỉ tài liệu thông minh hỗ trợ nhóm cột.",
   "flows.actionInput.office.document.create.text.label": "Nội dung",
   "flows.actionInput.office.document.export.callback.hint":
-    "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị huỷ. Khoá ký chỉ được trả về một lần.",
+    "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị hủy. Khóa ký chỉ được trả về một lần.",
   "flows.actionInput.office.document.export.folder.hint":
-    "Mặc định lưu trong thư mục của tài liệu. null chỉ thư mục gốc của Tệp của tôi.",
+    "Mặc định lưu trong thư mục của tài liệu. Dùng null để chọn thư mục gốc của Tệp của tôi.",
   "flows.actionInput.office.document.export.format.hint":
     "Mặc định xuất bảng tính và bảng thông minh sang XLSX, tài liệu sang DOCX, bản trình bày và bảng trắng sang PPTX. Tệp PDF giữ nguyên định dạng.",
   "flows.actionInput.office.document.export.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
@@ -5837,7 +5839,7 @@ export default {
   "flows.actionInput.office.document.locale.get.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.document.locale.update.calculationLocale.hint": "Thẻ khu vực BCP 47, ví dụ de-DE.",
   "flows.actionInput.office.document.locale.update.calculationTimeZone.hint":
-    "Bộ máy hiện tại không hỗ trợ đổi múi giờ. Chỉ chấp nhận múi giờ đang dùng.",
+    "Hệ thống hiện tại không hỗ trợ đổi múi giờ. Chỉ chấp nhận múi giờ đang dùng.",
   "flows.actionInput.office.document.locale.update.contentLanguage.hint":
     "Thẻ ngôn ngữ BCP 47 như zh-CN. Nhập und nếu không xác định được ngôn ngữ.",
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "Phiên bản cần sửa.",
@@ -5846,13 +5848,13 @@ export default {
   "flows.actionInput.office.image.isolate.data.hint":
     "Ảnh gốc PNG, JPEG hoặc WebP mã hóa Base64. Bỏ qua nếu đã nhập sourceFileId.",
   "flows.actionInput.office.image.isolate.expectedRevision.hint":
-    "Phiên bản đã lưu chính xác của tài liệu hoặc bản trình bày đích.",
+    "Đúng phiên bản đã lưu của tài liệu hoặc bản trình bày đích.",
   "flows.actionInput.office.image.isolate.id.hint":
     "Có thể nhập ID tài liệu, tài liệu thông minh hoặc bản trình bày để kiểm tra quyền và phiên bản trước khi tách nền.",
   "flows.actionInput.office.image.isolate.mediaType.hint": "Loại phương tiện khớp với dữ liệu ảnh.",
   "flows.actionInput.office.image.isolate.shape.hint": "Mặc định là hình vuông, có thể chọn ngang hoặc dọc.",
   "flows.actionInput.office.image.isolate.sourceFileId.hint":
-    "Có thể nhập ID tệp PNG, JPEG hoặc WebP trên Drive mà bạn có thể đọc.",
+    "Có thể nhập ID tệp PNG, JPEG hoặc WebP trên Drive mà bạn có quyền đọc.",
   "flows.actionInput.office.image.isolate.subject.hint":
     "Có thể mô tả chủ thể tiền cảnh cần giữ, như cốc cà phê màu đỏ.",
   "flows.actionInput.office.mention.create.cell.hint": "Địa chỉ ô, ví dụ B2.",
@@ -5864,13 +5866,13 @@ export default {
   "flows.actionInput.office.mention.create.replace.hint":
     "Nhập nguyên văn phần cần thay bằng lượt nhắc hoặc nhập văn bản mới. Chỉ điền một trong hai.",
   "flows.actionInput.office.mention.create.share.hint":
-    "Nếu người được nhắc không thể đọc tệp, họ sẽ nhận vai trò này khi lượt nhắc được đăng. Bản nháp chờ duyệt không cấp quyền.",
+    "Nếu người được nhắc không có quyền đọc tệp, họ sẽ được cấp vai trò này khi lượt nhắc được đăng. Bản nháp chờ duyệt không cấp quyền.",
   "flows.actionInput.office.mention.create.sheetId.hint":
-    "ID trang tính từ danh sách phạm vi. Mặc định là trang đầu tiên.",
+    "ID trang tính từ danh sách dải ô. Mặc định là trang đầu tiên.",
   "flows.actionInput.office.mention.create.text.hint":
     "Một dòng trước lượt nhắc ở cuối. Không dùng cùng thao tác thay văn bản.",
   "flows.actionInput.office.mention.create.withoutNotifying.hint":
-    "Nhắc đến người này nhưng không bao giờ gửi thông báo cho họ.",
+    "Nhắc đến người này nhưng không gửi thông báo cho họ.",
   "flows.actionInput.office.mention.list.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.mention.preference.set.quiet.hint":
     "Tắt thông báo khi có lượt nhắc mới trong trình chỉnh sửa Office.",
@@ -5884,7 +5886,7 @@ export default {
     "Chọn người dùng, nhóm, tất cả thành viên, vai trò hoặc đối tượng của tổ chức hay cuộc trò chuyện.",
   "flows.actionInput.office.part.list.file.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.part.protect.edit.hint":
-    "Cho phép mọi người chỉnh sửa hoặc chỉ người đặt chế độ bảo vệ, người được chỉ định và chủ sở hữu tệp có quyền chỉnh sửa.",
+    "Cho phép tất cả người chỉnh sửa, hoặc chỉ người thiết lập bảo vệ, người được chỉ định và chủ sở hữu tệp được chỉnh sửa.",
   "flows.actionInput.office.part.protect.file.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.part.protect.name.hint": "Tên hiển thị trong danh sách phần được bảo vệ.",
   "flows.actionInput.office.part.protect.object.entity.hint":
@@ -5903,7 +5905,7 @@ export default {
   "flows.actionInput.office.part.protect.people.itemHint":
     "Chọn người dùng, tài khoản dịch vụ, nhóm, toàn bộ thành viên tổ chức hoặc tập hợp người do mô-đun quản lý.",
   "flows.actionInput.office.part.protect.range.hint":
-    "Phạm vi ô như A1:C10. Nếu chỉ nêu trang tính, toàn bộ trang tính sẽ được bảo vệ.",
+    "Phạm vi ô như A1:C10. Nếu chỉ nhập tên trang tính, toàn bộ trang tính sẽ được bảo vệ.",
   "flows.actionInput.office.part.protect.sheet.hint": "Nhập tên trang tính.",
   "flows.actionInput.office.part.request.file.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.part.request.part.hint": "Lấy ID từ danh sách phần được bảo vệ.",
@@ -5916,7 +5918,7 @@ export default {
   "flows.actionInput.office.part.unprotect.file.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.part.unprotect.part.hint": "Lấy ID từ danh sách phần được bảo vệ.",
   "flows.actionInput.office.part.update.edit.hint":
-    "Cho phép mọi người chỉnh sửa hoặc chỉ người đặt chế độ bảo vệ, người được chỉ định và chủ sở hữu tệp có quyền chỉnh sửa.",
+    "Cho phép tất cả người chỉnh sửa, hoặc chỉ người thiết lập bảo vệ, người được chỉ định và chủ sở hữu tệp được chỉnh sửa.",
   "flows.actionInput.office.part.update.file.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.part.update.part.hint": "Lấy ID từ danh sách phần được bảo vệ.",
   "flows.actionInput.office.presentation.generate.at.hint":
@@ -5937,7 +5939,7 @@ export default {
     "Mỗi dòng ghi ngắn gọn một ý của trang trình bày.",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "Tiêu đề bản trình bày.",
   "flows.actionInput.office.presentation.generate.sources.hint":
-    "ID tài liệu, tài liệu thông minh hoặc bản trình bày bạn có thể đọc. Không dùng nội dung được bảo vệ. Mặc định tối đa 5 tệp. Tổ chức giới hạn lượng đọc mỗi tệp.",
+    "ID tài liệu, tài liệu thông minh hoặc bản trình bày bạn có quyền đọc. Không dùng nội dung được bảo vệ. Mặc định tối đa 5 tệp. Tổ chức giới hạn lượng đọc mỗi tệp.",
   "flows.actionInput.office.presentation.outline.instructions.hint":
     "Mô tả chủ đề, đối tượng và các yêu cầu khác của bản trình bày.",
   "flows.actionInput.office.presentation.outline.outline.hint": "Dàn ý hiện có để lập lại theo yêu cầu mới.",
@@ -5950,12 +5952,12 @@ export default {
     "Mặc định, số trang theo hướng dẫn hoặc do mô hình chọn. Giới hạn mặc định của tổ chức là 20 trang.",
   "flows.actionInput.office.presentation.outline.slides.label": "Số trang trình bày",
   "flows.actionInput.office.presentation.outline.sources.hint":
-    "ID tài liệu, tài liệu thông minh hoặc bản trình bày bạn có thể đọc. Không dùng nội dung được bảo vệ. Mặc định tối đa 5 tệp. Tổ chức giới hạn lượng đọc mỗi tệp.",
+    "ID tài liệu, tài liệu thông minh hoặc bản trình bày bạn có quyền đọc. Không dùng nội dung được bảo vệ. Mặc định tối đa 5 tệp. Tổ chức giới hạn lượng đọc mỗi tệp.",
   "flows.actionInput.office.range.append.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.range.append.name.hint":
-    "ID phạm vi được đặt tên vẫn có hiệu lực sau khi đổi tên. Dùng ID này hoặc ID bảng.",
+    "ID dải ô được đặt tên vẫn có hiệu lực sau khi đổi tên. Dùng ID này hoặc ID bảng.",
   "flows.actionInput.office.range.append.record.hint":
-    "Nhập văn bản, số hoặc giá trị logic theo tiêu đề cột. Cột bỏ qua vẫn trống.",
+    "Nhập văn bản, số hoặc giá trị logic theo tiêu đề cột. Các cột không nhập sẽ để trống.",
   "flows.actionInput.office.range.append.sheet.hint":
     "Lấy ID trang tính từ danh sách dải ô. ID vẫn hợp lệ sau khi đổi tên.",
   "flows.actionInput.office.range.append.stamp.hint":
@@ -5970,16 +5972,16 @@ export default {
   "flows.actionInput.office.range.name.sheet.hint": "Tên trang tính. Mặc định là trang đầu tiên.",
   "flows.actionInput.office.range.read.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.range.read.name.hint":
-    "ID phạm vi được đặt tên vẫn có hiệu lực sau khi đổi tên. Dùng ID này hoặc ID bảng.",
+    "ID dải ô được đặt tên vẫn có hiệu lực sau khi đổi tên. Dùng ID này hoặc ID bảng.",
   "flows.actionInput.office.range.read.sheet.hint":
     "Lấy ID trang tính từ danh sách dải ô. ID vẫn hợp lệ sau khi đổi tên.",
   "flows.actionInput.office.range.read.table.hint":
     "Lấy ID bảng từ danh sách dải ô. Chỉ nhập ID này hoặc ID dải ô có tên.",
   "flows.actionInput.office.range.remove.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
-  "flows.actionInput.office.range.remove.name.hint": "ID phạm vi được đặt tên trong danh sách phạm vi.",
+  "flows.actionInput.office.range.remove.name.hint": "ID dải ô được đặt tên trong danh sách dải ô.",
   "flows.actionInput.office.range.try.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.range.try.name.hint":
-    "ID phạm vi được đặt tên vẫn có hiệu lực sau khi đổi tên. Dùng ID này hoặc ID bảng.",
+    "ID dải ô được đặt tên vẫn có hiệu lực sau khi đổi tên. Dùng ID này hoặc ID bảng.",
   "flows.actionInput.office.range.try.record.hint":
     "Nhập văn bản, số hoặc giá trị logic theo tiêu đề cột. Văn bản được giữ nguyên kể cả khi bắt đầu bằng =.",
   "flows.actionInput.office.range.try.sheet.hint":
@@ -5989,10 +5991,10 @@ export default {
     "Lấy ID bảng từ danh sách dải ô. Chỉ nhập ID này hoặc ID dải ô có tên.",
   "flows.actionInput.office.review.get.id.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.review.update.expectedVersion.hint":
-    "Phiên bản cần sửa. Nhập 0 nếu chưa từng thay đổi chế độ cài đặt.",
+    "Phiên bản cần sửa. Nhập 0 nếu chưa từng thay đổi cài đặt.",
   "flows.actionInput.office.review.update.id.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.review.update.reviewers.hint":
-    "ID những người được hợp nhất ngoài quản trị viên tài liệu. Khi hợp nhất vẫn cần quyền chỉnh sửa.",
+    "ID những người có quyền hợp nhất ngoài quản trị viên tài liệu. Vẫn cần quyền chỉnh sửa để hợp nhất.",
   "flows.actionInput.office.sheet.ai.cell.apply.hint": "Mặc định ghi kết quả tính vào trang tính.",
   "flows.actionInput.office.sheet.ai.cell.cell.hint": "Một ô đích như C2 hoặc một phạm vi.",
   "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
@@ -6032,7 +6034,7 @@ export default {
   "flows.actionInput.office.sheet.canvas.instructions.hint": "Mô tả canvas bảng tính cần tạo hoặc yêu cầu cải thiện.",
   "flows.actionInput.office.sheet.canvas.name.hint": "Tên tệp của sổ làm việc mới.",
   "flows.actionInput.office.sheet.canvas.sources.hint":
-    "Có thể dùng ID tài liệu Drive, tài liệu thông minh hoặc bản trình bày bạn được đọc làm nguồn.",
+    "Có thể dùng ID tài liệu Drive, tài liệu thông minh hoặc bản trình bày bạn có quyền đọc làm nguồn.",
   "flows.actionInput.office.sheet.cell.get.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.sheet.cell.set.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.sheet.generate.apply.hint":
@@ -6056,7 +6058,7 @@ export default {
   "flows.actionInput.office.sheet.generate.plan.title.hint": "Tiêu đề bảng tính hoặc bảng đã tạo.",
   "flows.actionInput.office.sheet.generate.sheet.hint": "Tên trang tính đích khi ghi vào sổ làm việc hiện có.",
   "flows.actionInput.office.sheet.generate.sources.hint":
-    "Có thể dùng ID tài liệu Drive, tài liệu thông minh hoặc bản trình bày bạn được đọc làm nguồn.",
+    "Có thể dùng ID tài liệu Drive, tài liệu thông minh hoặc bản trình bày bạn có quyền đọc làm nguồn.",
   "flows.actionInput.office.sheet.import.currency.hint": "Mã ISO 4217 khi nhiều loại tiền tệ dùng chung ký hiệu.",
   "flows.actionInput.office.sheet.import.data.hint": "Chọn dữ liệu tệp ở dạng Base64 hoặc văn bản.",
   "flows.actionInput.office.sheet.import.dateOrder.hint":
@@ -6122,7 +6124,7 @@ export default {
   "flows.actionInput.office.sheet.reshape.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.sheet.reshape.name.hint": "Tên mới khi thêm hoặc đổi tên trang tính.",
   "flows.actionInput.office.sheet.reshape.sheet.hint": "Mặc định dùng trang tính đầu tiên.",
-  "flows.actionInput.office.sheet.revise.apply.hint": "Mặc định áp dụng các thay đổi đề xuất cho sổ làm việc.",
+  "flows.actionInput.office.sheet.revise.apply.hint": "Mặc định áp dụng các thay đổi đề xuất vào sổ làm việc.",
   "flows.actionInput.office.sheet.revise.edits.hint": "Có thể áp dụng ngay các khối chỉnh sửa đã duyệt khi xem trước.",
   "flows.actionInput.office.sheet.revise.edits.item.cell.hint": "Địa chỉ ô trên cùng bên trái của vùng sửa, như B2.",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "Các hàng thay thế bắt đầu từ ô đã chỉ định.",
@@ -6136,7 +6138,7 @@ export default {
   "flows.actionInput.office.sheet.revise.summary.hint": "Có thể kèm bản tóm tắt các thay đổi đã duyệt.",
   "flows.actionInput.office.sheet.write.cell.hint": "Ô trên cùng bên trái như B2. Mặc định là A1.",
   "flows.actionInput.office.sheet.write.expectedWorktree.hint":
-    "Chỉ ghi vào cây làm việc đang mở đã chỉ định. Dừng nếu đích là tệp chính hoặc cây khác.",
+    "Chỉ ghi vào bản sao làm việc đang mở đã chỉ định. Dừng nếu đích là tệp chính hoặc bản sao khác.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "Mã bản sao làm việc được chỉ định",
   "flows.actionInput.office.sheet.write.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.sheet.write.rows.hint": "Hàng từ trên xuống dưới, ô từ trái sang phải.",
@@ -6154,14 +6156,14 @@ export default {
   "flows.actionInput.office.slide.add.at.hint":
     "Vị trí trang trình bày mới đầu tiên, tính từ 1. Mặc định thêm vào cuối.",
   "flows.actionInput.office.slide.add.expectedWorktree.hint":
-    "Chỉ ghi vào cây làm việc đang mở đã chỉ định. Dừng nếu đích là tệp chính hoặc cây khác.",
+    "Chỉ ghi vào bản sao làm việc đang mở đã chỉ định. Dừng nếu đích là tệp chính hoặc bản sao khác.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "Mã bản sao làm việc được chỉ định",
   "flows.actionInput.office.slide.add.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.slide.add.slides.hint": "Liệt kê các trang trình bày cần thêm theo thứ tự.",
   "flows.actionInput.office.slide.add.slides.item.body.hint": "Mỗi dòng một đoạn, hiển thị dạng gạch đầu dòng.",
   "flows.actionInput.office.slide.add.slides.item.layout.hint":
     "Nếu trang chiếu đầu chỉ có tiêu đề, bố cục mặc định là Tiêu đề. Các trường hợp khác dùng Tiêu đề và nội dung.",
-  "flows.actionInput.office.slide.add.slides.item.notes.hint": "Ghi chú của diễn giả.",
+  "flows.actionInput.office.slide.add.slides.item.notes.hint": "Ghi chú của người thuyết trình.",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "Ghi chú của người thuyết trình",
   "flows.actionInput.office.slide.change.bullets.hint":
     "Chuyển từng đoạn đã duyệt thành mục có dấu đầu dòng, giữ nguyên danh sách hiện có.",
@@ -6193,26 +6195,28 @@ export default {
     "Mô tả nội dung trang trình bày hoặc thay đổi cần làm trên trang hiện tại.",
   "flows.actionInput.office.slide.draft.slideId.hint": "ID gốc của trang cần sửa. Để trống để soạn nháp trang mới.",
   "flows.actionInput.office.slide.draft.sources.hint":
-    "ID tài liệu, tài liệu thông minh hoặc bản trình bày bạn có thể đọc. Không dùng nội dung được bảo vệ. Mặc định tối đa 5 tệp. Tổ chức giới hạn lượng đọc mỗi tệp.",
+    "ID tài liệu, tài liệu thông minh hoặc bản trình bày bạn có quyền đọc. Không dùng nội dung được bảo vệ. Mặc định tối đa 5 tệp. Tổ chức giới hạn lượng đọc mỗi tệp.",
   "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
     "Khi chỉ định bản trình bày, hãy nhập đúng bản sửa đổi đã lưu.",
   "flows.actionInput.office.slide.illustrate.id.hint": "ID tùy chọn của bản trình bày dùng hình minh họa.",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "Mô tả nội dung cần thể hiện trong hình minh họa.",
   "flows.actionInput.office.slide.illustrate.shape.hint":
-    "Trang trình bày mặc định nằm ngang. Có thể chọn hình vuông hoặc chiều dọc.",
-  "flows.actionInput.office.slide.illustrate.slideId.hint": "ID gốc của trang đích khi chỉ định bản trình bày.",
+    "Trang trình bày mặc định khổ ngang, cũng có thể chọn hình vuông hoặc khổ dọc.",
+  "flows.actionInput.office.slide.illustrate.slideId.hint":
+    "ID gốc của trang trình bày đích khi chỉ định bản trình bày.",
   "flows.actionInput.office.slide.illustrate.style.hint":
     "Có thể chọn phong cách minh họa phẳng, màu nước hoặc chân thực như ảnh.",
   "flows.actionInput.office.slide.illustrate.useSlideContext.hint":
     "Khi chỉ định bản trình bày và trang, bạn có thể dùng văn bản trên trang làm ngữ cảnh để tạo hình.",
   "flows.actionInput.office.slide.image.place.alt.hint": "Có thể nhập văn bản thay thế hoặc tên phần tử đã làm sạch.",
   "flows.actionInput.office.slide.image.place.data.hint": "Ảnh PNG, JPEG hoặc WebP mã hóa Base64.",
-  "flows.actionInput.office.slide.image.place.expectedRevision.hint": "Đúng bản sửa đổi đã lưu của bản trình bày.",
+  "flows.actionInput.office.slide.image.place.expectedRevision.hint": "Bản sửa đổi đã lưu chính xác của bản trình bày.",
   "flows.actionInput.office.slide.image.place.height.hint": "Chiều cao tính bằng điểm.",
   "flows.actionInput.office.slide.image.place.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.slide.image.place.left.hint": "Vị trí mép trái tính bằng điểm.",
   "flows.actionInput.office.slide.image.place.mediaType.hint": "Chọn loại phương tiện khớp với dữ liệu ảnh.",
-  "flows.actionInput.office.slide.image.place.slideId.hint": "ID gốc của trang đích. Mặc định là trang đầu tiên.",
+  "flows.actionInput.office.slide.image.place.slideId.hint":
+    "ID gốc của trang trình bày đích. Mặc định là trang đầu tiên.",
   "flows.actionInput.office.slide.image.place.top.hint": "Vị trí mép trên tính bằng điểm.",
   "flows.actionInput.office.slide.image.place.width.hint": "Chiều rộng tính bằng điểm.",
   "flows.actionInput.office.slide.narrate.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
@@ -6221,13 +6225,13 @@ export default {
   "flows.actionInput.office.slide.narrate.language.hint": "Có thể nhập thẻ ngôn ngữ BCP 47, ví dụ en-US.",
   "flows.actionInput.office.slide.narrate.slideId.hint":
     "Để thuyết minh một trang, nhập ID gốc hoặc số trang tính từ 1.",
-  "flows.actionInput.office.slide.narrate.voice.hint": "Có thể nhập tên giọng do mô hình đã cấu hình cung cấp.",
-  "flows.actionInput.office.slide.place.expectedRevision.hint": "Đúng bản sửa đổi đã lưu của bản trình bày.",
+  "flows.actionInput.office.slide.narrate.voice.hint": "Có thể nhập tên giọng đọc do mô hình đã cấu hình cung cấp.",
+  "flows.actionInput.office.slide.place.expectedRevision.hint": "Bản sửa đổi đã lưu chính xác của bản trình bày.",
   "flows.actionInput.office.slide.place.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.slide.place.slide.body.hint": "Mỗi dòng một đoạn, hiển thị dạng gạch đầu dòng.",
   "flows.actionInput.office.slide.place.slide.layout.hint":
-    "Nếu trang chiếu đầu chỉ có tiêu đề, bố cục mặc định là Tiêu đề. Các trường hợp khác dùng Tiêu đề và nội dung.",
-  "flows.actionInput.office.slide.place.slide.notes.hint": "Ghi chú của diễn giả.",
+    "Nếu trang trình bày đầu tiên chỉ có tiêu đề, bố cục mặc định là Tiêu đề. Các trường hợp khác dùng Tiêu đề và nội dung.",
+  "flows.actionInput.office.slide.place.slide.notes.hint": "Ghi chú của người thuyết trình.",
   "flows.actionInput.office.slide.place.slide.notes.label": "Ghi chú của người thuyết trình",
   "flows.actionInput.office.slide.place.slideId.hint":
     "ID gốc của trang cần thay thế hoặc chèn thêm trang ngay sau đó.",
@@ -6235,15 +6239,15 @@ export default {
     "Áp dụng các thay thế đã duyệt cho văn bản gốc trên trang trình bày mà không cần gọi lại mô hình.",
   "flows.actionInput.office.slide.proofread.apply.hint":
     "Mặc định chỉ trả về đề xuất để xem xét. Có thể chọn ghi vào bản trình bày.",
-  "flows.actionInput.office.slide.proofread.expectedRevision.hint": "Đúng bản sửa đổi đã lưu của bản trình bày.",
+  "flows.actionInput.office.slide.proofread.expectedRevision.hint": "Bản sửa đổi đã lưu chính xác của bản trình bày.",
   "flows.actionInput.office.slide.proofread.focus.hint": "Có thể nêu trọng tâm hiệu đính như chính tả hoặc giọng văn.",
   "flows.actionInput.office.slide.proofread.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.slide.proofread.slideId.hint": "Nhập ID gốc của trang để chỉ kiểm tra trang đó.",
-  "flows.actionInput.office.slide.read.expectedRevision.hint": "Đúng bản sửa đổi đã lưu của bản trình bày.",
+  "flows.actionInput.office.slide.read.expectedRevision.hint": "Bản sửa đổi đã lưu chính xác của bản trình bày.",
   "flows.actionInput.office.slide.read.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.slide.read.slideId.hint":
     "Bắt buộc dùng ID gốc của trang trình bày. Không chấp nhận số trang.",
-  "flows.actionInput.office.slide.read.titleRevision.hint": "Đúng bản sửa đổi đã lưu của bản trình bày.",
+  "flows.actionInput.office.slide.read.titleRevision.hint": "Bản sửa đổi đã lưu chính xác của bản trình bày.",
   "flows.actionInput.office.template.builtin.gallery.kind.hint": "Chọn ứng dụng đích.",
   "flows.actionInput.office.template.builtin.gallery.kind.option.base": "Bảng thông minh",
   "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Bảng trắng",
@@ -6253,7 +6257,7 @@ export default {
   "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Bảng trắng",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "Biểu mẫu",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
-    "Chỉ trả về các lần gỡ mà bạn có thể quản lý cùng đối tượng áp dụng.",
+    "Chỉ trả về các bản ghi đã gỡ mà bạn có thể quản lý kèm phạm vi tương ứng.",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.label": "Chỉ hiện bản ghi tôi có thể quản lý",
   "flows.actionInput.office.template.org.cover.id.hint": "ID mẫu.",
   "flows.actionInput.office.template.org.cover.managedOnly.hint":
@@ -6270,7 +6274,7 @@ export default {
     "Chỉ liệt kê mẫu bạn có thể quản lý, kể cả ở phòng ban khác đã cấp quyền.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "Chỉ hiện mẫu tôi có thể quản lý",
   "flows.actionInput.office.template.org.list.typeId.hint": "Có thể lọc theo ID loại mẫu.",
-  "flows.actionInput.office.template.org.use.folder.hint": "ID tùy chọn của thư mục hoặc bộ nhớ dùng chung đích.",
+  "flows.actionInput.office.template.org.use.folder.hint": "ID thư mục hoặc bộ nhớ dùng chung đích (không bắt buộc).",
   "flows.actionInput.office.template.org.use.id.hint": "ID mẫu đã xuất bản của tổ chức.",
   "flows.actionInput.office.template.org.use.name.hint": "Tên tệp mới mặc định là tiêu đề mẫu.",
   "flows.actionInput.office.tool.result.id.hint": "ID nhiệm vụ được trả về khi gửi nhiệm vụ Office.",
@@ -6278,11 +6282,11 @@ export default {
   "flows.actionInput.office.tool.submit.input.hint": "Tham số theo định dạng thông thường của thao tác đích.",
   "flows.actionInput.office.version.current.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.version.snapshot.docVersion.hint":
-    "Số phiên bản Drive, ví dụ phiên bản 2 thấy khi phê duyệt tệp.",
+    "Số phiên bản Drive, ví dụ phiên bản 2 hiển thị khi phê duyệt tệp.",
   "flows.actionInput.office.version.snapshot.id.hint": "Lấy mã tệp đích từ danh sách tệp.",
   "flows.actionInput.office.version.snapshot.inlineParts.hint":
     "Nhúng nội dung tệp được tham chiếu vào bản sao độc lập. Cần quyền xuất tệp nguồn.",
-  "flows.actionInput.office.version.snapshot.inlineParts.label": "Bao gồm tệp được nhúng",
+  "flows.actionInput.office.version.snapshot.inlineParts.label": "Bao gồm tệp nhúng",
   "flows.actionInput.office.version.snapshot.nativeRevision.hint": "Số bản sửa đổi cộng tác gốc của Univer cần tạo.",
   "flows.actionInput.office.version.snapshot.revision.hint":
     "Bản sửa đổi nội dung cố định, ID phiên bản hoặc collab:<N>.",
@@ -6295,7 +6299,7 @@ export default {
     "Bản sửa đổi tài liệu chính dùng làm cơ sở xét duyệt.",
   "flows.actionInput.office.worktree.merge.id.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.worktree.merge.worktree.hint": "ID cây làm việc từ danh sách cây làm việc.",
-  "flows.actionInput.office.worktree.open.fresh.hint": "Dừng nếu bạn đã có một bản đang chỉnh sửa.",
+  "flows.actionInput.office.worktree.open.fresh.hint": "Dừng nếu bạn đã có bản đang chỉnh sửa.",
   "flows.actionInput.office.worktree.open.fresh.label": "Chỉ tạo bản sao làm việc mới",
   "flows.actionInput.office.worktree.open.id.hint": "Lấy mã tài liệu từ danh sách tệp.",
   "flows.actionInput.office.worktree.preview.content.hint":
@@ -6325,14 +6329,14 @@ export default {
   "flows.actionInput.option.P90D": "90 ngày",
   "flows.actionInput.option.YMD": "Năm/tháng/ngày",
   "flows.actionInput.option.a2a": "Giao tiếp giữa các tác nhân (A2A)",
-  "flows.actionInput.option.abandoned": "Đã từ bỏ",
+  "flows.actionInput.option.abandoned": "Đã bỏ dở",
   "flows.actionInput.option.above": "Lớn hơn",
   "flows.actionInput.option.abstain": "Bỏ phiếu trắng",
   "flows.actionInput.option.accept": "Chấp nhận",
   "flows.actionInput.option.accepted": "Đã chấp nhận",
   "flows.actionInput.option.access": "Quyền truy cập",
   "flows.actionInput.option.acknowledge": "Xác nhận đã nhận",
-  "flows.actionInput.option.acknowledged": "Đã xác nhận nhận được",
+  "flows.actionInput.option.acknowledged": "Đã xác nhận đã nhận",
   "flows.actionInput.option.action": "Thao tác",
   "flows.actionInput.option.action_item": "Việc cần làm",
   "flows.actionInput.option.actions": "Việc cần làm",
@@ -6347,8 +6351,8 @@ export default {
   "flows.actionInput.option.after_current": "Sau mục hiện tại",
   "flows.actionInput.option.ag_ui": "Giao diện tác nhân (AG-UI)",
   "flows.actionInput.option.agent": "Tác nhân",
-  "flows.actionInput.option.aging_key": "Khoá sắp hết hạn",
-  "flows.actionInput.option.agree": "Phê duyệt",
+  "flows.actionInput.option.aging_key": "Khóa sắp hết hạn",
+  "flows.actionInput.option.agree": "Đồng ý",
   "flows.actionInput.option.agree_with_conditions": "Đồng ý có điều kiện",
   "flows.actionInput.option.ai_outcome": "Kết quả AI",
   "flows.actionInput.option.ai_release": "Bản phát hành AI",
@@ -6367,7 +6371,7 @@ export default {
   "flows.actionInput.option.approve": "Phê duyệt",
   "flows.actionInput.option.approved": "Đã phê duyệt",
   "flows.actionInput.option.ar-SA": "Tiếng Ả Rập (Ả Rập Xê Út)",
-  "flows.actionInput.option.archive": "Tệp lưu trữ",
+  "flows.actionInput.option.archive": "Lưu trữ",
   "flows.actionInput.option.archived": "Đã lưu trữ",
   "flows.actionInput.option.asc": "Tăng dần",
   "flows.actionInput.option.ascending": "Tăng dần",
@@ -6377,7 +6381,7 @@ export default {
   "flows.actionInput.option.auto": "Tự động",
   "flows.actionInput.option.auto_summary": "Tóm tắt tự động",
   "flows.actionInput.option.awaitingReply": "Đang chờ trả lời",
-  "flows.actionInput.option.awaiting_me": "Chờ tôi xem xét",
+  "flows.actionInput.option.awaiting_me": "Chờ tôi xử lý",
   "flows.actionInput.option.bad": "Kém",
   "flows.actionInput.option.barbell": "Tạ đòn",
   "flows.actionInput.option.base.dashboard": "Trang tổng quan của bảng thông minh",
@@ -6385,7 +6389,7 @@ export default {
   "flows.actionInput.option.base.record": "Bản ghi trong bảng thông minh",
   "flows.actionInput.option.base.table": "Bảng dữ liệu trong bảng thông minh",
   "flows.actionInput.option.base.view": "Chế độ xem bảng thông minh",
-  "flows.actionInput.option.base64": "Mã hoá Base64",
+  "flows.actionInput.option.base64": "Mã hóa Base64",
   "flows.actionInput.option.baseRecord": "Bản ghi bảng thông minh",
   "flows.actionInput.option.before_due": "Trước hạn",
   "flows.actionInput.option.bell": "Chuông thông báo",
@@ -6403,21 +6407,21 @@ export default {
   "flows.actionInput.option.breached": "Đã vi phạm",
   "flows.actionInput.option.briefing": "Bản tin",
   "flows.actionInput.option.bug": "Lỗi",
-  "flows.actionInput.option.building": "Toà nhà",
+  "flows.actionInput.option.building": "Tòa nhà",
   "flows.actionInput.option.bull": "Bò đực",
   "flows.actionInput.option.bullet": "Dấu đầu dòng",
   "flows.actionInput.option.bulletSlideText": "Ý chính của trang trình bày",
   "flows.actionInput.option.bullets": "Danh sách dấu đầu dòng",
   "flows.actionInput.option.bunny": "Thỏ",
   "flows.actionInput.option.ca-ES": "Tiếng Catalan (Tây Ban Nha)",
-  "flows.actionInput.option.caldav": "Đồng bộ hoá lịch (CalDAV)",
+  "flows.actionInput.option.caldav": "Đồng bộ hóa lịch (CalDAV)",
   "flows.actionInput.option.calendar": "Lịch",
   "flows.actionInput.option.calendarEvent": "Sự kiện trên lịch",
   "flows.actionInput.option.call": "Gọi",
   "flows.actionInput.option.callback": "Lệnh gọi lại",
   "flows.actionInput.option.camera": "Máy ảnh",
   "flows.actionInput.option.can": "Hình trụ",
-  "flows.actionInput.option.cancelled": "Đã huỷ",
+  "flows.actionInput.option.cancelled": "Đã hủy",
   "flows.actionInput.option.capability": "Chức năng",
   "flows.actionInput.option.caption": "Phụ đề",
   "flows.actionInput.option.card": "Thẻ",
@@ -6451,7 +6455,7 @@ export default {
   "flows.actionInput.option.cohost": "Đồng chủ trì",
   "flows.actionInput.option.comment": "Nhận xét",
   "flows.actionInput.option.commenter": "Người nhận xét",
-  "flows.actionInput.option.complete": "Xong",
+  "flows.actionInput.option.complete": "Hoàn tất",
   "flows.actionInput.option.completed": "Đã hoàn tất",
   "flows.actionInput.option.completed_in_business_terms": "Đã hoàn tất nghiệp vụ",
   "flows.actionInput.option.completed_reported": "Đã báo cáo hoàn thành",
@@ -6493,18 +6497,18 @@ export default {
   "flows.actionInput.option.decided_by_me": "Tôi đã xử lý",
   "flows.actionInput.option.decider": "Người chỉnh sửa",
   "flows.actionInput.option.decision": "Quyết định",
-  "flows.actionInput.option.decision_action": "Hành động ra quyết định",
+  "flows.actionInput.option.decision_action": "Thao tác quyết định",
   "flows.actionInput.option.decline": "Từ chối",
   "flows.actionInput.option.declined": "Đã từ chối",
-  "flows.actionInput.option.declined_by_person": "Đã bị chính người đó từ chối",
+  "flows.actionInput.option.declined_by_person": "Chính người đó đã từ chối",
   "flows.actionInput.option.default": "Mặc định",
   "flows.actionInput.option.delete": "Xóa",
   "flows.actionInput.option.delete_columns": "Xóa cột",
-  "flows.actionInput.option.delete_element": "Xoá phần tử",
-  "flows.actionInput.option.delete_field": "Xoá trường",
+  "flows.actionInput.option.delete_element": "Xóa phần tử",
+  "flows.actionInput.option.delete_field": "Xóa trường",
   "flows.actionInput.option.delete_rows": "Xóa hàng",
-  "flows.actionInput.option.delete_sheet": "Xoá trang tính",
-  "flows.actionInput.option.delete_table": "Xoá bảng",
+  "flows.actionInput.option.delete_sheet": "Xóa trang tính",
+  "flows.actionInput.option.delete_table": "Xóa bảng",
   "flows.actionInput.option.department": "Phòng ban",
   "flows.actionInput.option.department_head": "Trưởng phòng",
   "flows.actionInput.option.department_heads": "Trưởng phòng ban",
@@ -6512,7 +6516,7 @@ export default {
   "flows.actionInput.option.desc": "Giảm dần",
   "flows.actionInput.option.descending": "Giảm dần",
   "flows.actionInput.option.designated": "Người được chỉ định",
-  "flows.actionInput.option.destructive": "Thao tác có tính phá huỷ",
+  "flows.actionInput.option.destructive": "Thao tác có tính phá hủy",
   "flows.actionInput.option.development": "Môi trường phát triển",
   "flows.actionInput.option.diamond": "Hình thoi",
   "flows.actionInput.option.diff": "Khác biệt",
@@ -6606,7 +6610,7 @@ export default {
   "flows.actionInput.option.free": "Không cần hỏi",
   "flows.actionInput.option.freeBusy": "Thông tin rảnh/bận",
   "flows.actionInput.option.friendly": "Thân thiện",
-  "flows.actionInput.option.gem": "Trợ lý tuỳ chỉnh Gem",
+  "flows.actionInput.option.gem": "Trợ lý tùy chỉnh Gem",
   "flows.actionInput.option.generated_doc": "Tài liệu đã tạo",
   "flows.actionInput.option.generated_image": "Hình ảnh đã tạo",
   "flows.actionInput.option.generated_slide": "Trang trình bày đã tạo",
@@ -6632,7 +6636,7 @@ export default {
   "flows.actionInput.option.home": "Trang chủ",
   "flows.actionInput.option.honor": "HONOR",
   "flows.actionInput.option.host": "Người chủ trì",
-  "flows.actionInput.option.hosts": "Người tổ chức",
+  "flows.actionInput.option.hosts": "Người chủ trì",
   "flows.actionInput.option.housekeeping": "Giữ không gian ngăn nắp",
   "flows.actionInput.option.http": "HTTP",
   "flows.actionInput.option.huawei": "HUAWEI",
@@ -6665,9 +6669,9 @@ export default {
   "flows.actionInput.option.ja-JP": "Tiếng Nhật (Nhật Bản)",
   "flows.actionInput.option.jpg": "Ảnh JPG",
   "flows.actionInput.option.kept": "Đã giữ lại",
-  "flows.actionInput.option.keyword": "Từ khoá",
+  "flows.actionInput.option.keyword": "Từ khóa",
   "flows.actionInput.option.knowledge.source": "Nguồn kiến thức",
-  "flows.actionInput.option.knowledge_fact": "Dữ kiện trong cơ sở kiến thức",
+  "flows.actionInput.option.knowledge_fact": "Dữ kiện trong kho kiến thức",
   "flows.actionInput.option.ko-KR": "Tiếng Hàn (Hàn Quốc)",
   "flows.actionInput.option.label": "Nhãn",
   "flows.actionInput.option.landscape": "Khổ ngang",
@@ -6682,7 +6686,7 @@ export default {
   "flows.actionInput.option.lightbulb": "Bóng đèn",
   "flows.actionInput.option.line_items": "Các mục chi tiết",
   "flows.actionInput.option.linear_scale": "Thang đo tuyến tính",
-  "flows.actionInput.option.link": "Đường liên kết",
+  "flows.actionInput.option.link": "Liên kết",
   "flows.actionInput.option.list": "Danh sách",
   "flows.actionInput.option.live_translation": "Dịch trực tiếp",
   "flows.actionInput.option.magnifier": "Kính lúp",
@@ -6734,12 +6738,12 @@ export default {
   "flows.actionInput.option.my_groups": "Nhóm tôi đã tham gia",
   "flows.actionInput.option.name": "Tên",
   "flows.actionInput.option.named": "Người được chỉ định",
-  "flows.actionInput.option.namedRange": "Dải ô được đặt tên",
-  "flows.actionInput.option.narrate": "Thuyết minh một trang",
+  "flows.actionInput.option.namedRange": "Dải ô đã đặt tên",
+  "flows.actionInput.option.narrate": "Thuyết minh",
   "flows.actionInput.option.navigation": "Điều hướng",
   "flows.actionInput.option.negative": "Tiêu cực",
   "flows.actionInput.option.neutral": "Trung lập",
-  "flows.actionInput.option.never": "Không bao giờ cho phép",
+  "flows.actionInput.option.never": "Không bao giờ",
   "flows.actionInput.option.new_members": "Thành viên mới",
   "flows.actionInput.option.newest": "Mới nhất trước",
   "flows.actionInput.option.next": "Mục tiếp theo",
@@ -6805,7 +6809,7 @@ export default {
   "flows.actionInput.option.pending": "Đang chờ",
   "flows.actionInput.option.pending_change": "Thay đổi chờ xác nhận",
   "flows.actionInput.option.person": "Người dùng",
-  "flows.actionInput.option.person_act": "Thao tác của con người",
+  "flows.actionInput.option.person_act": "Thao tác của người dùng",
   "flows.actionInput.option.personal": "Cá nhân",
   "flows.actionInput.option.phone": "Điện thoại",
   "flows.actionInput.option.pl-PL": "Tiếng Ba Lan (Ba Lan)",
@@ -6832,7 +6836,7 @@ export default {
   "flows.actionInput.option.primary_artifact": "Sản phẩm chính",
   "flows.actionInput.option.private": "Riêng tư",
   "flows.actionInput.option.proactive_message": "Tin nhắn chủ động",
-  "flows.actionInput.option.problem": "Câu hỏi",
+  "flows.actionInput.option.problem": "Vấn đề",
   "flows.actionInput.option.process": "Xử lý",
   "flows.actionInput.option.production": "Môi trường sản xuất",
   "flows.actionInput.option.professional": "Chuyên nghiệp",
@@ -6847,7 +6851,7 @@ export default {
   "flows.actionInput.option.pt-BR": "Tiếng Bồ Đào Nha (Brazil)",
   "flows.actionInput.option.public": "Công khai",
   "flows.actionInput.option.published": "Đã xuất bản",
-  "flows.actionInput.option.purge": "Xoá vĩnh viễn",
+  "flows.actionInput.option.purge": "Xóa vĩnh viễn",
   "flows.actionInput.option.push": "Thông báo đẩy trên điện thoại",
   "flows.actionInput.option.question": "Câu hỏi",
   "flows.actionInput.option.questions": "Câu hỏi",
@@ -6870,7 +6874,7 @@ export default {
   "flows.actionInput.option.rect": "Hình chữ nhật",
   "flows.actionInput.option.referenceDocuments": "Tham khảo tài liệu",
   "flows.actionInput.option.refused": "Đã từ chối",
-  "flows.actionInput.option.refused_by_policy": "Bị chính sách từ chối",
+  "flows.actionInput.option.refused_by_policy": "Từ chối theo chính sách",
   "flows.actionInput.option.refused_signin": "Đăng nhập bị từ chối",
   "flows.actionInput.option.regenerated": "Đã tạo lại",
   "flows.actionInput.option.reject": "Từ chối",
@@ -6932,7 +6936,7 @@ export default {
   "flows.actionInput.option.set_notes": "Đặt ghi chú",
   "flows.actionInput.option.set_text": "Đặt văn bản",
   "flows.actionInput.option.set_title": "Đặt tiêu đề",
-  "flows.actionInput.option.setting": "Chế độ cài đặt",
+  "flows.actionInput.option.setting": "Cài đặt",
   "flows.actionInput.option.shape": "Hình dạng",
   "flows.actionInput.option.shared": "Dự án được chia sẻ với tôi",
   "flows.actionInput.option.shared-drives": "Bộ nhớ dùng chung",
@@ -6954,7 +6958,7 @@ export default {
   "flows.actionInput.option.skip": "Bỏ qua",
   "flows.actionInput.option.skipped": "Đã bỏ qua",
   "flows.actionInput.option.slack": "Slack",
-  "flows.actionInput.option.slide": "Trang chiếu",
+  "flows.actionInput.option.slide": "Trang trình bày",
   "flows.actionInput.option.slide.element": "Phần tử trang trình bày",
   "flows.actionInput.option.slide.master": "Trang trình bày cái",
   "flows.actionInput.option.slide.page": "Trang trình bày",
@@ -6974,7 +6978,7 @@ export default {
   "flows.actionInput.option.star": "Ngôi sao",
   "flows.actionInput.option.star5": "Ngôi sao năm cánh",
   "flows.actionInput.option.starred": "Có gắn dấu sao",
-  "flows.actionInput.option.starttls": "Nâng cấp lên kết nối mã hoá (STARTTLS)",
+  "flows.actionInput.option.starttls": "Nâng cấp lên kết nối mã hóa (STARTTLS)",
   "flows.actionInput.option.stated": "Đã nêu",
   "flows.actionInput.option.sticky": "Giấy ghi chú",
   "flows.actionInput.option.stop": "Dừng",
@@ -6989,7 +6993,7 @@ export default {
   "flows.actionInput.option.submit": "Gửi",
   "flows.actionInput.option.submitter": "Người gửi",
   "flows.actionInput.option.subtle": "Nhẹ",
-  "flows.actionInput.option.suggest": "Đề xuất câu trả lời",
+  "flows.actionInput.option.suggest": "Đề xuất",
   "flows.actionInput.option.suggestRewrite": "Đề xuất cách viết lại",
   "flows.actionInput.option.suggestSlideTitle": "Đề xuất tiêu đề trang trình bày",
   "flows.actionInput.option.suggestion": "Gợi ý",
@@ -7014,7 +7018,7 @@ export default {
   "flows.actionInput.option.text": "Văn bản",
   "flows.actionInput.option.thinking": "Đang suy nghĩ",
   "flows.actionInput.option.this_case_only": "Chỉ lần này",
-  "flows.actionInput.option.thread": "Luồng",
+  "flows.actionInput.option.thread": "Chủ đề",
   "flows.actionInput.option.thumb": "Ngón tay cái giơ lên",
   "flows.actionInput.option.time": "Thời gian",
   "flows.actionInput.option.timeline": "Dòng thời gian",
@@ -7025,7 +7029,7 @@ export default {
   "flows.actionInput.option.tls": "Bảo mật tầng truyền tải (TLS)",
   "flows.actionInput.option.today": "Hôm nay",
   "flows.actionInput.option.todo": "Việc cần làm",
-  "flows.actionInput.option.todos": "Nhiệm vụ",
+  "flows.actionInput.option.todos": "Việc cần làm",
   "flows.actionInput.option.tonal": "Tông màu dịu",
   "flows.actionInput.option.tone_or_style": "Giọng điệu hoặc phong cách",
   "flows.actionInput.option.topic": "Chủ đề",
@@ -7059,7 +7063,7 @@ export default {
   "flows.actionInput.option.usability": "Tính dễ sử dụng",
   "flows.actionInput.option.user": "Người dùng",
   "flows.actionInput.option.users": "Người dùng",
-  "flows.actionInput.option.utf8": "Mã hoá UTF-8",
+  "flows.actionInput.option.utf8": "Mã hóa UTF-8",
   "flows.actionInput.option.vcard": "Danh thiếp điện tử (vCard)",
   "flows.actionInput.option.verified": "Đã xác minh",
   "flows.actionInput.option.vi-VN": "Tiếng Việt (Việt Nam)",
@@ -7080,7 +7084,7 @@ export default {
   "flows.actionInput.option.wecom": "WeCom",
   "flows.actionInput.option.weekly": "Hằng tuần",
   "flows.actionInput.option.welcoming": "Chào mừng",
-  "flows.actionInput.option.witch-hat": "Mũ phù thuỷ",
+  "flows.actionInput.option.witch-hat": "Mũ phù thủy",
   "flows.actionInput.option.withdrawal": "Rút lại",
   "flows.actionInput.option.withdrawn": "Đã rút lại",
   "flows.actionInput.option.work": "Công việc",
@@ -7120,11 +7124,11 @@ export default {
   "flows.actionInput.organization.directory.export.departmentId.hint":
     "Lọc thành viên cần xuất theo ID phòng ban có thể xem.",
   "flows.actionInput.organization.directory.export.includeDescendants.hint":
-    "Lọc theo phòng ban mặc định gồm cả đơn vị cấp dưới.",
+    "Khi lọc theo phòng ban, mặc định bao gồm cả các phòng ban cấp dưới.",
   "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
-    "Cặp khóa và giá trị thuộc tính thư mục tùy chỉnh. Giá trị null sẽ xóa khóa.",
+    "Cặp khóa và giá trị thuộc tính danh bạ tùy chỉnh. Giá trị null sẽ xóa khóa.",
   "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
-    "Chỉ quản trị viên mới có thể đặt việc thành viên thường có thấy người này trong kết quả tìm kiếm và thẻ danh bạ hay không.",
+    "Chỉ quản trị viên mới có thể thiết lập xem thành viên thông thường có thấy người này trong tìm kiếm và thẻ danh bạ hay không.",
   "flows.actionInput.organization.directory.profile.update.location.hint":
     "Văn phòng hoặc nơi làm việc. Để trống hoặc nhập null để xóa.",
   "flows.actionInput.organization.directory.profile.update.phone.hint":
@@ -7133,14 +7137,14 @@ export default {
     "Cách đọc tên bằng bính âm, kana hoặc chữ Latinh. Để trống hoặc nhập null để xóa.",
   "flows.actionInput.organization.directory.profile.update.title.hint": "Chức danh. Để trống hoặc nhập null để xóa.",
   "flows.actionInput.organization.directory.profile.update.userId.hint":
-    "ID người dùng của thành viên đích. Mặc định là của bạn.",
+    "ID người dùng của thành viên đích. Mặc định là bạn.",
   "flows.actionInput.organization.group.browse.filter.hint":
     "Xem nhóm có thể tìm thấy, nhóm đã tham gia hoặc nhóm bạn quản lý.",
   "flows.actionInput.organization.group.browse.filter.option.managed": "Nhóm tôi quản lý",
   "flows.actionInput.organization.group.browse.query.hint": "Tìm theo tên, email hoặc mô tả nhóm.",
   "flows.actionInput.organization.group.create.avatarPng.hint": "Ảnh đại diện nhóm PNG 96 × 96 pixel mã hóa Base64.",
   "flows.actionInput.organization.group.create.avatarPng.label": "Ảnh đại diện nhóm",
-  "flows.actionInput.organization.group.create.email.hint": "Email tùy chọn, được ưu tiên hơn tên viết tắt.",
+  "flows.actionInput.organization.group.create.email.hint": "Email tùy chọn, ưu tiên dùng thay cho tên viết tắt.",
   "flows.actionInput.organization.group.create.initialMembers.label": "Thành viên ban đầu",
   "flows.actionInput.organization.group.create.settings.archiveVisibility.hint":
     "Chọn người được xem kho lưu trữ tin nhắn của nhóm.",
@@ -7149,7 +7153,7 @@ export default {
   "flows.actionInput.organization.group.create.settings.discoverable.hint":
     "Người không phải thành viên có thể tìm thấy nhóm này trong Tất cả nhóm không?",
   "flows.actionInput.organization.group.create.settings.distributionEnabled.hint":
-    "Phân phối thư cho người nhận của địa chỉ email nhóm?",
+    "Có phân phối thư đến người nhận của địa chỉ email nhóm không?",
   "flows.actionInput.organization.group.create.settings.joinPolicy.hint":
     "Chọn tham gia tự do, cần duyệt yêu cầu hoặc chỉ theo lời mời.",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.ask": "Yêu cầu tham gia",
@@ -7159,7 +7163,7 @@ export default {
     "Không kiểm duyệt, chỉ duyệt tin của thành viên mới hoặc duyệt mọi tin nhắn.",
   "flows.actionInput.organization.group.create.settings.postPolicy.hint": "Chọn người được đăng bài trong nhóm.",
   "flows.actionInput.organization.group.create.slug.hint":
-    "Nếu bỏ qua email, địa chỉ được tạo từ tên viết tắt này và miền đã xác minh.",
+    "Nếu để trống email, hệ thống sẽ ghép tên viết tắt này với miền đã xác minh.",
   "flows.actionInput.organization.group.create.subscription.label": "Cách đăng ký nhận thư",
   "flows.actionInput.organization.group.create.subscription.option.abridged": "Bản tóm tắt hằng ngày",
   "flows.actionInput.organization.group.create.subscription.option.digest": "Bản tổng hợp hằng ngày",
@@ -7197,7 +7201,7 @@ export default {
   "flows.actionInput.organization.group.settings.update.settings.discoverable.hint":
     "Người không phải thành viên có thể tìm thấy nhóm này trong Tất cả nhóm không?",
   "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint":
-    "Phân phối thư cho người nhận của địa chỉ email nhóm?",
+    "Có phân phối thư đến người nhận của địa chỉ email nhóm không?",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint":
     "Chọn tham gia tự do, cần duyệt yêu cầu hoặc chỉ theo lời mời.",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.ask": "Yêu cầu tham gia",
@@ -7208,7 +7212,7 @@ export default {
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint":
     "Chọn người được đăng bài trong nhóm.",
   "flows.actionInput.organization.invitation.enter.destination.id.hint":
-    "Tài liệu hoặc không gian Chat trong tổ chức bạn sẽ tham gia.",
+    "Tài liệu hoặc không gian trò chuyện trong tổ chức bạn sẽ tham gia.",
   "flows.actionInput.organization.member.list.activeOnly.label": "Chỉ hiện thành viên đang hoạt động",
   "flows.actionInput.organization.member.list.department.label": "Mã phòng ban",
   "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
@@ -7222,14 +7226,14 @@ export default {
   "flows.actionInput.organization.people.search.among.hint":
     "Ưu tiên người đã có mặt ở đây mà không mở rộng phạm vi hiển thị.",
   "flows.actionInput.organization.people.search.ids.hint":
-    "Chỉ khớp các mục có thể xem với ID đã cho. Danh sách trống không khớp mục nào.",
+    "Chỉ khớp các mục có thể xem thuộc những ID đã chỉ định. Danh sách trống không khớp mục nào.",
   "flows.actionInput.organization.people.search.kinds.hint":
     "Chọn loại đối tượng được chấp nhận tại đây. Mặc định là tất cả.",
   "flows.actionInput.organization.people.search.limit.hint": "Số kết quả tối đa, mặc định là 20.",
   "flows.actionInput.organization.people.search.offset.hint":
-    "Bỏ qua số kết quả hiển thị này theo cùng thứ tự. Mặc định là 0.",
+    "Bỏ qua số lượng kết quả có thể xem theo cùng thứ tự sắp xếp. Mặc định là 0.",
   "flows.actionInput.organization.people.search.query.hint":
-    "Nếu trống, lần lượt hiện thành viên ở đây, người liên hệ gần đây và danh bạ.",
+    "Nếu để trống, lần lượt hiện thành viên tại đây, người liên hệ gần đây và danh bạ.",
   "flows.actionInput.organization.people.search.recent.hint":
     "Tiếp theo là người đã cộng tác theo thứ tự gần nhất trước, không mở rộng phạm vi hiển thị.",
   "flows.actionInput.organization.people.update.reading.hint": "Cách đọc tên, ví dụ Wang Xiaoming. Để trống để xóa.",
@@ -7248,7 +7252,7 @@ export default {
   "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
     "Tên hiển thị không bắt buộc. Khi gửi sẽ dùng tên tệp trên Drive.",
   "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint":
-    "Số lần lưu trong danh sách phiên bản tệp trên Drive.",
+    "Số bản lưu trong danh sách phiên bản tệp trên Drive.",
   "flows.actionInput.projects.project.bind.communication.item.label": "Số thứ tự mục trong biên bản",
   "flows.actionInput.projects.project.create.plan.baselines.label": "Kế hoạch cơ sở của nhiệm vụ",
   "flows.actionInput.projects.project.create.plan.criteria.label": "Tiêu chí nghiệm thu",
@@ -7272,15 +7276,15 @@ export default {
     "Trả về tiêu đề, tóm tắt và ngày mà không mở nguồn liên kết. Ưu tiên gợi ý dự án nếu đã bật.",
   "flows.actionInput.projects.project.list.cards.label": "Chỉ trả về thẻ dự án",
   "flows.actionInput.projects.project.list.query.hint":
-    "Tìm theo tiêu đề dự án hoặc theo tên hiển thị của người phụ trách với gợi ý thông thường.",
+    "Tìm theo tiêu đề dự án. Với gợi ý dự án thông thường, cũng có thể tìm theo tên hiển thị của người phụ trách.",
   "flows.actionInput.projects.project.list.recentIds.hint":
     "Nhập tối đa 6 ID dự án. Ưu tiên hiển thị dự án được phép xem theo thứ tự đã cho.",
   "flows.actionInput.projects.project.list.recentIds.label": "Dự án dùng gần đây",
   "flows.actionInput.projects.project.list.relatedTo.hint":
-    "Nhập ID dự án để chỉ gợi ý các dự án có liên kết trực tiếp nhìn thấy được, tài nguyên chung hoặc người tham gia khác chung.",
+    "Nhập ID dự án để chỉ gợi ý các dự án có liên kết trực tiếp được phép xem, tài nguyên dùng chung hoặc có chung người tham gia khác.",
   "flows.actionInput.projects.project.list.relatedTo.label": "Tìm dự án liên quan",
   "flows.actionInput.projects.project.list.suggest.hint": "Chỉ trả về thông tin ngắn gọn cần để chọn dự án.",
-  "flows.actionInput.projects.project.list.suggest.label": "Trả về dự án được gợi ý",
+  "flows.actionInput.projects.project.list.suggest.label": "Trả về gợi ý dự án",
   "flows.actionInput.projects.project.list.suggestionCursor.hint":
     "Dùng cùng bộ lọc và nextCursor của trang trước để lấy tiếp gợi ý dự án thông thường.",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "Vị trí trang tiếp theo",
@@ -7341,7 +7345,7 @@ export default {
   "flows.actionInput.recording.recording.start.quality.option.high": "Chất lượng cao (1080p)",
   "flows.actionInput.recording.recording.start.quality.option.standard": "Tiêu chuẩn (720p)",
   "flows.actionInput.recording.recording.start.upgradeRecording.hint":
-    "Chọn chế độ ghi hình và nhập ID bản ghi âm đang chạy. Video được thêm từ bây giờ và âm thanh trước đó được giữ lại.",
+    "Chọn chế độ ghi hình và nhập ID bản ghi âm hiện tại. Hình ảnh sẽ được thêm từ thời điểm này, đồng thời vẫn giữ lại phần âm thanh trước đó.",
   "flows.actionInput.recording.recording.start.upgradeRecording.label": "Mã bản ghi âm cần thêm video",
   "flows.actionInput.recording.recording.stop.call.hint":
     "ID cuộc gọi từ chi tiết, danh sách cuộc gọi hoặc kết quả tham gia cuộc họp.",
@@ -7473,7 +7477,7 @@ export default {
   "flows.actionInput.sites.draft.update.settings.hint": "Cách hiển thị trang web ở phiên bản này.",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "Chọn một ngôn ngữ được hỗ trợ.",
   "flows.actionInput.sites.draft.update.settings.languages.hint":
-    "Ưu tiên lựa chọn của khách, rồi tùy chọn ngôn ngữ, sau cùng là ngôn ngữ mặc định. Chế độ prefix dùng thư mục theo ngôn ngữ và hiển thị trang còn thiếu bằng ngôn ngữ mặc định. single dùng chung trang. null xóa khai báo.",
+    "Ưu tiên lựa chọn của khách, tùy chọn ngôn ngữ rồi đến ngôn ngữ mặc định. Chế độ prefix phân trang theo thư mục ngôn ngữ và dùng ngôn ngữ mặc định cho trang còn thiếu; chế độ single dùng chung trang. Nhập null để xóa khai báo.",
   "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "Thẻ BCP 47 như en-US, fr-FR hoặc ar-SA.",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "Đường dẫn tệp trong trang web hoặc địa chỉ HTTPS.",
   "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
@@ -7511,7 +7515,7 @@ export default {
     "Khi gửi, nội dung tệp trên Drive phải khớp hoàn toàn.",
   "flows.actionInput.sites.project.create.folder.hint": "Thư mục tạo trang web. Mặc định là thư mục gốc Tệp của tôi.",
   "flows.actionInput.sites.project.create.name.hint": "Tên trang web.",
-  "flows.actionInput.sites.project.create.template.hint": "Mẫu khi không có tệp. Mặc định để trống.",
+  "flows.actionInput.sites.project.create.template.hint": "Mẫu khởi đầu khi không có tệp. Mặc định là trang trống.",
   "flows.actionInput.sites.project.create.template.option.advisor": "Tư vấn viên độc lập",
   "flows.actionInput.sites.project.create.template.option.blueprint": "Công cụ cho nhà phát triển",
   "flows.actionInput.sites.project.create.template.option.cinema": "Sản xuất phim",
@@ -7524,11 +7528,11 @@ export default {
   "flows.actionInput.sites.project.create.template.option.lightbox": "Phòng tranh nghệ sĩ",
   "flows.actionInput.sites.project.create.template.option.mood": "Đội ngũ sáng tạo",
   "flows.actionInput.sites.project.create.template.option.negative": "Nhật ký ảnh",
-  "flows.actionInput.sites.project.create.template.option.projects": "Mục lục dự án",
+  "flows.actionInput.sites.project.create.template.option.projects": "Danh mục dự án",
   "flows.actionInput.sites.project.create.template.option.puppet": "Xưởng phim hoạt hình",
   "flows.actionInput.sites.project.create.template.option.revenue": "Báo cáo doanh thu",
   "flows.actionInput.sites.project.create.template.option.services": "Dịch vụ nhân viên",
-  "flows.actionInput.sites.project.create.template.option.studio": "Xưởng kiến trúc",
+  "flows.actionInput.sites.project.create.template.option.studio": "Studio kiến trúc",
   "flows.actionInput.sites.project.create.template.option.tower": "Bất động sản",
   "flows.actionInput.sites.project.create.template.option.type": "Hồ sơ nhà thiết kế",
   "flows.actionInput.sites.project.create.template.option.valley": "Sản phẩm khí hậu",
@@ -7557,7 +7561,7 @@ export default {
     "Mặc định hiển thị mọi cột dưới dạng văn bản. Khi chọn cột, giữ nguyên tiêu đề hàng đầu, không dịch.",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "Các giá trị có thể chọn.",
   "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
-    "Khi thêm, máy chủ điền người gửi hoặc thời gian. Trang không thể đặt trường này.",
+    "Khi thêm bản ghi, máy chủ điền người gửi hoặc thời gian; trang không thể đặt trường này.",
   "flows.actionInput.sites.proposal.create.content.fields.item.header.hint":
     "Tiêu đề xác định trường ngay cả sau khi chèn hoặc di chuyển cột.",
   "flows.actionInput.sites.proposal.create.content.fields.item.required.hint":
@@ -7633,7 +7637,7 @@ export default {
   "flows.actionInput.todos.item.create.parent.hint": "Chọn việc cần làm cấp trên. Chỉ cho phép một cấp bước con.",
   "flows.actionInput.todos.item.create.planned.end.hint": "Thời gian kết thúc phải sau thời gian bắt đầu.",
   "flows.actionInput.todos.item.create.planned.hint":
-    "Khung giờ trên lịch độc lập với hạn chót. Dùng null để xóa khung giờ.",
+    "Khung giờ trên lịch độc lập với thời hạn. Dùng null để xóa khung giờ.",
   "flows.actionInput.todos.item.create.planned.start.hint": "Giờ bắt đầu theo giờ địa phương, ví dụ 2026-11-26T14:00.",
   "flows.actionInput.todos.item.create.planned.timeZone.hint":
     "Múi giờ bắt đầu và kết thúc. Mặc định dùng múi giờ của bạn.",
@@ -7666,18 +7670,19 @@ export default {
   "flows.actionInput.todos.item.get.item.hint": "ID việc cần làm trong danh sách.",
   "flows.actionInput.todos.item.get.timeZone.hint": "Múi giờ để xác định quá hạn.",
   "flows.actionInput.todos.item.list.from.hint":
-    "Kết hợp mốc cuối để lọc việc đã lên lịch hoặc đến hạn từ thời điểm này.",
+    "Kết hợp với mốc cuối để lọc các việc đã lên lịch hoặc đến hạn từ thời điểm này.",
   "flows.actionInput.todos.item.list.ids.hint":
     "Đọc tối đa 1.000 nhiệm vụ được phép xem theo ID. Chỉ có thể chỉ định thêm múi giờ.",
   "flows.actionInput.todos.item.list.ids.itemHint": "Nhập ID nhiệm vụ.",
-  "flows.actionInput.todos.item.list.list.hint": "Chỉ việc trong danh sách này.",
-  "flows.actionInput.todos.item.list.starred.hint": "Có chỉ hiện việc gắn sao, Không chỉ hiện việc chưa gắn sao.",
+  "flows.actionInput.todos.item.list.list.hint": "Chỉ liệt kê việc trong danh sách này.",
+  "flows.actionInput.todos.item.list.starred.hint":
+    "Chọn Có để chỉ hiện việc gắn sao, Không để chỉ hiện việc chưa gắn sao.",
   "flows.actionInput.todos.item.list.timeZone.hint":
-    "Múi giờ để xác định hôm nay, quá hạn và ngày đến hạn. Mặc định là của bạn.",
+    "Múi giờ để xác định hôm nay, quá hạn và ngày đến hạn. Mặc định là múi giờ của bạn.",
   "flows.actionInput.todos.item.list.to.hint":
-    "Kết hợp mốc đầu để lọc việc đã lên lịch hoặc đến hạn trước thời điểm này.",
+    "Kết hợp với mốc đầu để lọc các việc đã lên lịch hoặc đến hạn trước thời điểm này.",
   "flows.actionInput.todos.item.list.view.hint":
-    "Mặc định hiện mọi việc chưa bị bỏ qua. Lọc theo xác nhận, ngày, phân công, chia sẻ, gắn sao hoặc hoàn thành.",
+    "Mặc định hiện mọi việc chưa bị bỏ qua. Lọc theo trạng thái xác nhận, ngày, người được giao, chia sẻ, gắn sao hoặc trạng thái hoàn thành.",
   "flows.actionInput.todos.item.list.view.option.assigned": "Được giao cho tôi",
   "flows.actionInput.todos.item.list.view.option.open": "Chưa hoàn thành",
   "flows.actionInput.todos.item.list.view.option.pending": "Cần xác nhận",
@@ -7694,7 +7699,7 @@ export default {
     "Phiên bản đọc gần nhất. Từ chối sửa khi có bản mới hơn. Để trống để bỏ qua kiểm tra.",
   "flows.actionInput.todos.item.schedule.item.hint": "ID việc cần làm trong danh sách.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
-    "Chỉ nhận khung giờ đầu tiên được gợi ý cho việc của bạn chưa xong, chưa lên lịch, nếu vẫn trống trong giờ làm việc. Cần expectedVersion.",
+    "Chỉ nhận khung giờ gợi ý đầu tiên cho việc chưa hoàn thành và chưa lên lịch của bạn, nếu khung giờ đó vẫn trống trong giờ làm việc. Cần cung cấp expectedVersion.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "Chỉ lên lịch nếu khung giờ còn trống",
   "flows.actionInput.todos.item.schedule.start.hint": "Giờ bắt đầu theo giờ địa phương, ví dụ 2026-11-26T14:00.",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "Múi giờ bắt đầu và kết thúc. Mặc định dùng múi giờ của bạn.",
@@ -7713,7 +7718,7 @@ export default {
     "Chỉ chủ sở hữu mới có thể cho phép thành viên liên quan chỉnh sửa.",
   "flows.actionInput.todos.item.update.notes.hint": "Thêm chi tiết việc cần làm.",
   "flows.actionInput.todos.item.update.parent.hint":
-    "Đặt làm bước con của việc khác. Dùng null để khôi phục thành việc riêng.",
+    "Đặt làm bước con của một việc khác. Dùng null để khôi phục thành việc độc lập.",
   "flows.actionInput.todos.item.update.position.hint":
     "Thứ tự trong danh sách hoặc việc cấp trên, giá trị nhỏ đứng trước.",
   "flows.actionInput.todos.item.update.position.label": "Giá trị sắp xếp",
@@ -7721,7 +7726,7 @@ export default {
     "Nhập tất cả thành viên liên quan. Thành viên mới sẽ nhận thông báo.",
   "flows.actionInput.todos.item.update.repeat.hint":
     "RRULE tính từ ngày đến hạn, kết thúc bằng UNTIL hoặc COUNT. Dùng null để ngừng lặp.",
-  "flows.actionInput.todos.item.update.starred.hint": "Gắn hoặc bỏ dấu sao.",
+  "flows.actionInput.todos.item.update.starred.hint": "Gắn hoặc bỏ sao.",
   "flows.actionInput.todos.item.update.title.hint": "Mô tả việc cần làm bằng một dòng.",
   "flows.actionInput.todos.list.access.list.hint": "ID danh sách từ các danh sách việc cần làm.",
   "flows.actionInput.todos.list.create.title.hint": "Tên danh sách.",
@@ -7737,12 +7742,12 @@ export default {
   "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
     "Nếu bản chép lời đã được lưu thành tài liệu, hãy mở tài liệu đó và giữ nguyên mọi chỉnh sửa thủ công.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
-    "Cấp quyền xem cho thành viên đang hoạt động của tổ chức được mời họp.",
+    "Cấp quyền xem cho các thành viên tổ chức đang hoạt động đã được mời họp.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":
     "Phiên bản cài đặt cá nhân khi đọc, nhập 0 nếu chưa đặt.",
   "flows.actionInput.translation.automatic.set.value.hint": "Bật hoặc tắt. Dùng null để theo mặc định của tổ chức.",
   "flows.actionInput.translation.document.create.callback.hint":
-    "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị huỷ. Khoá ký chỉ được trả về một lần.",
+    "Gửi một thông báo đã ký đến địa chỉ HTTPS này khi tác vụ hoàn tất, thất bại hoặc bị hủy. Khóa ký chỉ được trả về một lần.",
   "flows.actionInput.translation.document.create.folder.hint":
     "Mặc định là thư mục nguồn. Dùng null cho Drive của tôi.",
   "flows.actionInput.translation.document.create.from.hint": "Để trống để tự phát hiện ngôn ngữ nguồn.",
@@ -7761,7 +7766,7 @@ export default {
     "Chọn bảng thuật ngữ của tổ chức cho cặp ngôn ngữ này.",
   "flows.actionInput.translation.message.translate.message.hint": "Chọn một tin nhắn hoặc danh sách tin nhắn.",
   "flows.actionInput.translation.message.translate.messages.hint":
-    "Tự dịch nhiều tin trong cùng cuộc trò chuyện. Không cung cấp thêm tin nhắn đơn.",
+    "Tự động dịch nhiều tin nhắn trong cùng cuộc trò chuyện. Không dùng đồng thời với tin nhắn đơn.",
   "flows.actionInput.translation.message.translate.to.hint": "Thẻ ngôn ngữ BCP 47 như fr, pt-BR hoặc zh-Hant.",
   "flows.actionInput.translation.message.translate.to.label": "Ngôn ngữ đích",
   "flows.actionInput.translation.status.get.conversation.hint":
@@ -7771,7 +7776,7 @@ export default {
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "Phê duyệt",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "Nhiệm vụ",
   "flows.actionInput.workbench.activity.list.to.hint":
-    "Thời điểm kết thúc, không tính mốc này, theo mili giây từ mốc Unix. Phần vượt quá thời hạn lưu giữ của tổ chức bị cắt và dữ liệu được đánh dấu không đầy đủ.",
+    "Thời điểm kết thúc, không tính mốc này, theo mili giây từ mốc Unix. Phần vượt quá thời hạn lưu giữ của tổ chức sẽ bị cắt bỏ và đánh dấu là dữ liệu không đầy đủ.",
   "flows.actionInput.workbench.activity.summary.end.hint":
     "Ngày sau ngày cuối cùng. Với tuần bắt đầu từ 2026-11-30, hãy nhập 2026-12-07.",
   "flows.actionInput.workbench.activity.summary.sources.hint": "Nội dung cần đưa vào. Để trống thì bao gồm tất cả.",
@@ -7796,21 +7801,21 @@ export default {
   "flows.actionInput.workspace.request.cancel.id.label": "Mã yêu cầu",
   "flows.actionInput.workspace.request.get.id.label": "Mã yêu cầu",
   "flows.actionInput.workspace.request.list.inPlace.hint":
-    "Khi chọn chờ tôi xử lý, chỉ hiện yêu cầu cần xác nhận tại nguồn. Các yêu cầu này không có trong danh sách phê duyệt chung.",
-  "flows.actionInput.workspace.request.list.inPlace.label": "Chỉ hiện yêu cầu cần xác nhận tại nguồn",
+    'Khi chọn "Chờ tôi xử lý", chỉ hiện các yêu cầu cần xác nhận tại nguồn. Các yêu cầu này không xuất hiện trong danh sách phê duyệt chung.',
+  "flows.actionInput.workspace.request.list.inPlace.label": "Chỉ hiển thị yêu cầu cần xác nhận tại chỗ",
   "flows.actionInput.workspace.request.list.limit.label": "Số kết quả tối đa",
   "flows.actionInput.workspace.request.list.role.hint": "Yêu cầu bạn gửi, chờ bạn xử lý hoặc do chính bạn xử lý.",
   "flows.actionInput.workspace.request.list.role.label": "Phạm vi",
-  "flows.actionInput.workspace.request.list.role.option.asker": "Yêu cầu của tôi",
+  "flows.actionInput.workspace.request.list.role.option.asker": "Tôi đã gửi",
   "flows.actionInput.workspace.request.list.role.option.decided": "Tôi đã xử lý",
-  "flows.actionInput.workspace.request.list.role.option.decider": "Chờ tôi xem xét",
+  "flows.actionInput.workspace.request.list.role.option.decider": "Chờ tôi xử lý",
   "flows.actionInput.workspace.request.list.states.label": "Trạng thái yêu cầu",
   "flows.actionInput.workspace.startpage.set.groupId.hint": "ID nhóm đích khi đặt trang bắt đầu cho nhóm.",
   "flows.actionInput.workspace.startpage.set.groupId.label": "Mã nhóm",
   "flows.actionInput.workspace.startpage.set.groupOrder.hint":
-    "Liệt kê mọi ID nhóm theo mức ưu tiên từ cao xuống thấp.",
+    "Liệt kê tất cả ID nhóm theo thứ tự ưu tiên từ cao xuống thấp.",
   "flows.actionInput.workspace.startpage.set.groupOrder.label": "Thứ tự nhóm",
-  "flows.actionInput.workspace.startpage.set.order.hint": "Từ 0, giá trị càng nhỏ càng ưu tiên.",
+  "flows.actionInput.workspace.startpage.set.order.hint": "Bắt đầu từ 0, giá trị càng nhỏ càng ưu tiên.",
   "flows.actionInput.workspace.startpage.set.order.label": "Thứ tự ưu tiên",
   "flows.actionInput.workspace.startpage.set.personalAllowed.hint":
     "Ở cấp tổ chức, cho phép thành viên tự đặt trang bắt đầu.",
@@ -7822,14 +7827,14 @@ export default {
   "flows.actionInput.workspace.startpage.set.scope.option.organization": "Tổ chức",
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "Cá nhân",
   "flows.actionInput.workspace.startpage.set.target.hint": "ID ứng dụng. Dùng null để xóa và kế thừa cài đặt cấp trên.",
-  "flows.actionInput.workspace.startpage.set.target.label": "Ứng dụng khởi đầu",
+  "flows.actionInput.workspace.startpage.set.target.label": "Ứng dụng bắt đầu",
   "flows.actionInput.workspace.subscription.create.address.hint":
     "Địa chỉ HTTPS máy chủ có thể truy cập. Môi trường triển khai phải cho phép địa chỉ nội bộ.",
   "flows.actionInput.workspace.subscription.create.address.label": "Địa chỉ nhận",
-  "flows.actionInput.workspace.subscription.create.description.hint": "Mô tả mục đích đăng ký để nhóm nhận biết.",
+  "flows.actionInput.workspace.subscription.create.description.hint": "Mô tả mục đích đăng ký để nhóm dễ nhận biết.",
   "flows.actionInput.workspace.subscription.create.description.label": "Mô tả đăng ký",
   "flows.actionInput.workspace.subscription.create.resource.hint":
-    "Chỉ sự kiện liên quan đến tài nguyên đã chọn, như tạo tệp trong thư mục.",
+    "Chỉ gồm sự kiện liên quan đến tài nguyên cụ thể, như tạo tệp trong thư mục.",
   "flows.actionInput.workspace.subscription.create.resource.id.label": "Mã tài nguyên",
   "flows.actionInput.workspace.subscription.create.resource.label": "Tài nguyên liên kết",
   "flows.actionInput.workspace.subscription.create.resource.type.label": "Loại tài nguyên",
@@ -7838,10 +7843,10 @@ export default {
   "flows.actionInput.workspace.subscription.create.types.label": "Loại sự kiện",
   "flows.actionInput.workspace.subscription.delete.id.label": "Mã đăng ký",
   "flows.actionInput.workspace.subscription.get.id.label": "Mã đăng ký",
-  "flows.actionInput.workspace.subscription.list.before.hint": "ID đăng ký cuối trên trang trước.",
+  "flows.actionInput.workspace.subscription.list.before.hint": "ID đăng ký cuối cùng của trang trước.",
   "flows.actionInput.workspace.subscription.list.before.label": "Đăng ký cuối trang trước",
   "flows.actionInput.workspace.subscription.list.kind.label": "Loại đăng ký",
-  "flows.actionInput.workspace.subscription.list.kind.option.callback": "Lệnh gọi lại",
+  "flows.actionInput.workspace.subscription.list.kind.option.callback": "Callback",
   "flows.actionInput.workspace.subscription.list.kind.option.subscription": "Đăng ký sự kiện",
   "flows.actionInput.workspace.subscription.list.limit.label": "Số kết quả tối đa",
   "flows.actionInput.workspace.subscription.list.state.label": "Trạng thái đăng ký",
@@ -7850,7 +7855,7 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.paused": "Đã tạm dừng",
   "flows.actionInput.workspace.subscription.rotate.id.label": "Mã đăng ký",
   "flows.actionInput.workspace.subscription.test.callback.hint":
-    "Gửi một thông báo đã ký tới địa chỉ HTTPS này khi tác vụ kết thúc. Khóa ký chỉ trả về một lần.",
+    "Gửi một thông báo đã ký tới địa chỉ HTTPS này khi tác vụ kết thúc. Khóa chữ ký chỉ trả về một lần.",
   "flows.actionInput.workspace.subscription.test.callback.label": "URL gọi lại",
   "flows.actionInput.workspace.subscription.test.id.label": "Mã đăng ký",
   "flows.actionInput.workspace.subscription.update.address.hint":
@@ -7859,7 +7864,7 @@ export default {
   "flows.actionInput.workspace.subscription.update.description.label": "Mô tả đăng ký",
   "flows.actionInput.workspace.subscription.update.id.label": "Mã đăng ký",
   "flows.actionInput.workspace.subscription.update.resource.hint":
-    "Chỉ sự kiện liên quan đến tài nguyên đã chọn, như tạo tệp trong thư mục.",
+    "Giới hạn ở sự kiện liên quan đến tài nguyên cụ thể, như tạo tệp trong thư mục.",
   "flows.actionInput.workspace.subscription.update.resource.label": "Tài nguyên liên kết",
   "flows.actionInput.workspace.subscription.update.state.label": "Trạng thái đăng ký",
   "flows.actionInput.workspace.subscription.update.state.option.active": "Đã bật",

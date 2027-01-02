@@ -442,7 +442,7 @@ test.describe("CHAT-175: the message style", () => {
       await expect(ada.getByRole("heading", { name: "消息样式" })).toBeVisible();
       await expect(choice(panel(ada), "样式", /^自定义/)).toBeChecked();
       await expect(choice(panel(ada), "姓名和时间", "简约")).toBeChecked();
-      await expect(panel(ada)).toContainText("您自己的样式。");
+      await expect(panel(ada)).toContainText("你自己的样式。");
       await expect(panel(ada)).not.toContainText(/chat\.style|\b(Gray|None|Left|Above)\b/);
       await choice(panel(ada), "样式", /^飞书/).check();
       await expect(panel(ada).getByRole("radiogroup")).toHaveCount(1);

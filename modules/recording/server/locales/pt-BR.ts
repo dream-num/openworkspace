@@ -1,9 +1,9 @@
 export default {
   "recording.disabled":
-    "A organização não permite gravar. Um administrador pode permitir a gravação em Administração › Apps › Gravação.",
+    "Sua organização não permite gravações. Um administrador pode ativar o recurso em Administração › Apps › Gravação.",
   "recording.encrypted":
-    "A mídia desta chamada tem criptografia de ponta a ponta. O gravador do servidor não consegue lê-la e por isso não pode gravar.",
-  "recording.hosts": "Somente os anfitriões da reunião podem gravar.",
+    "A mídia desta chamada tem criptografia de ponta a ponta. O gravador do servidor não consegue lê-la, por isso a chamada não pode ser gravada.",
+  "recording.hosts": "Somente os organizadores da reunião podem gravar.",
   "recording.idle": "Esta chamada não está sendo gravada.",
   "recording.media":
     "Este espaço de trabalho não tem serviço de mídia, então as chamadas não transmitem áudio nem vídeo para gravar.",
@@ -14,5 +14,5 @@ export default {
   "recording.recorder":
     "A gravação precisa de um serviço de gravação. Um administrador configura o endereço e o segredo (recording.recorderUrl, recording.recorderSecret).",
   "recording.recording": "Esta chamada está sendo gravada.",
-  "recording.stop": "Somente os anfitriões da reunião podem parar a gravação.",
+  "recording.stop": "Somente os organizadores da reunião podem parar a gravação.",
 };

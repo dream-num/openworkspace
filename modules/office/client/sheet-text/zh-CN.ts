@@ -98,7 +98,7 @@ export default {
     dailyRate: "每日转化率",
     basket: "平均订单金额",
     calculation: "转化率 = 订单数 ÷ 访问量",
-    day: "天数",
+    day: "日期",
   },
   aging: {
     balance: "应收余额",

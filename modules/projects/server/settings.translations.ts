@@ -34,63 +34,63 @@ export default {
     "projects.managerVisibility": {
       label: "Consultation des projets de l’équipe par les responsables (lecture seule)",
       description:
-        "Autorise les responsables directs et indirects de l’organigramme (managerId) à consulter les projets sans les modifier. Les fichiers Drive, instantanés et approbations restent soumis aux droits actuels du lecteur.",
+        "Autorise les responsables directs et indirects dans l’organigramme à consulter les projets de leur équipe en lecture seule. Les fichiers Drive, les instantanés et les approbations associés restent soumis aux droits d’accès actuels du lecteur.",
     },
   },
   "de-DE": {
     "projects.managerVisibility": {
       label: "Teamprojekte für Vorgesetzte anzeigen (schreibgeschützt)",
       description:
-        "Erlaubt direkten und indirekten Vorgesetzten laut Organigramm (managerId) Lesezugriff auf Teamprojekte. Für Drive-Dateien, Momentaufnahmen und Genehmigungen gelten immer die aktuellen Rechte der aufrufenden Person.",
+        "Erlaubt direkten und indirekten Vorgesetzten laut Organigramm Lesezugriff auf Teamprojekte. Für verknüpfte Drive-Dateien, frühere Stände und Genehmigungen gelten weiterhin die aktuellen Rechte der aufrufenden Person.",
     },
   },
   "es-ES": {
     "projects.managerVisibility": {
       label: "Permitir que los responsables vean proyectos del equipo (solo lectura)",
       description:
-        "Permite a los superiores directos e indirectos del organigrama (managerId) consultar los proyectos en modo de solo lectura. Los archivos de Drive, las instantáneas y las aprobaciones respetan siempre los permisos actuales del lector.",
+        "Permite a los superiores directos e indirectos del organigrama consultar los proyectos en modo de solo lectura. Los archivos de Drive, las instantáneas y las aprobaciones respetan siempre los permisos actuales del lector.",
     },
   },
   "ca-ES": {
     "projects.managerVisibility": {
       label: "Permet que els responsables vegin els projectes de l’equip (només lectura)",
       description:
-        "Permet als superiors directes i indirectes de l’organigrama (managerId) consultar els projectes en mode de només lectura. Els fitxers de Drive, les instantànies i les aprovacions sempre respecten els permisos actuals del lector.",
+        "Permet als superiors directes i indirectes de l’organigrama consultar els projectes dels membres de l’equip en mode de només lectura. Tots els fitxers de Drive vinculats, les instantànies històriques i les aprovacions sempre respecten els permisos actuals del lector.",
     },
   },
   "it-IT": {
     "projects.managerVisibility": {
       label: "Visualizzazione dei progetti del team per i responsabili (sola lettura)",
       description:
-        "Consente ai superiori diretti e indiretti nell’organigramma (managerId) di consultare i progetti in sola lettura. File di Drive, istantanee e approvazioni rispettano sempre i permessi correnti di chi consulta.",
+        "Consente ai superiori diretti e indiretti nell’organigramma di consultare i progetti dei membri del team in sola lettura. File di Drive, istantanee e approvazioni rispettano sempre le autorizzazioni di accesso correnti di chi consulta.",
     },
   },
   "pt-BR": {
     "projects.managerVisibility": {
       label: "Permitir que gestores vejam projetos da equipe (somente leitura)",
       description:
-        "Permite aos gestores diretos e indiretos no organograma (managerId) consultar projetos em modo somente leitura. Arquivos do Drive, instantâneos e aprovações sempre respeitam as permissões atuais de quem consulta.",
+        "Permite que gestores diretos e indiretos no organograma consultem os projetos da equipe em modo somente leitura. Arquivos do Drive, instantâneos e aprovações continuam seguindo as permissões atuais de quem acessa.",
     },
   },
   "ru-RU": {
     "projects.managerVisibility": {
       label: "Просмотр проектов команды руководителями (только чтение)",
       description:
-        "Разрешает прямым и вышестоящим руководителям по оргструктуре (managerId) просматривать проекты команды без изменений. Для файлов на Диске, снимков и согласований всегда действуют текущие права читателя.",
+        "Если включено, прямые и вышестоящие руководители по оргструктуре могут просматривать проекты участников команды в режиме только для чтения. Для связанных файлов на Диске, снимков версий и согласований всегда действуют текущие права доступа пользователя.",
     },
   },
   "pl-PL": {
     "projects.managerVisibility": {
-      label: "Wyświetlanie projektów zespołu przez przełożonych (tylko odczyt)",
+      label: "Wyświetlanie projektów zespołu przez przełożonych (tylko do odczytu)",
       description:
-        "Pozwala bezpośrednim i pośrednim przełożonym ze schematu organizacji (managerId) przeglądać projekty bez edycji. Pliki na Dysku, migawki i zatwierdzenia zawsze podlegają bieżącym uprawnieniom czytelnika.",
+        "Pozwala bezpośrednim i pośrednim przełożonym ze schematu organizacyjnego przeglądać projekty członków zespołu w trybie tylko do odczytu. Powiązane pliki na Dysku, migawki historyczne i zatwierdzenia zawsze podlegają bieżącym uprawnieniom przeglądającego.",
     },
   },
   "sk-SK": {
     "projects.managerVisibility": {
-      label: "Zobrazenie projektov tímu nadriadeným (iba na čítanie)",
+      label: "Povoliť nadriadeným zobrazovať projekty tímu iba na čítanie",
       description:
-        "Umožní priamym aj nepriamym nadriadeným v organizačnej štruktúre (managerId) čítať projekty tímu bez úprav. Súbory na Disku, snímky a schválenia vždy rešpektujú aktuálne oprávnenia čitateľa.",
+        "Po zapnutí môžu priami aj nepriami nadriadení v organizačnej štruktúre prezerať projekty členov tímu iba na čítanie. Prepojené súbory na Disku, historické snímky a schválenia vždy rešpektujú aktuálne oprávnenia čitateľa.",
     },
   },
   "id-ID": {
@@ -102,23 +102,23 @@ export default {
   },
   "vi-VN": {
     "projects.managerVisibility": {
-      label: "Cho phép quản lý xem dự án nhóm (chỉ đọc)",
+      label: "Cho phép quản lý xem dự án của thành viên (chỉ đọc)",
       description:
-        "Cho phép quản lý trực tiếp và gián tiếp trong sơ đồ tổ chức (managerId) xem dự án nhóm ở chế độ chỉ đọc. Tệp Drive, ảnh chụp nhanh và phê duyệt luôn áp dụng quyền hiện tại của người xem.",
+        "Cho phép quản lý trực tiếp và gián tiếp trong sơ đồ tổ chức xem dự án của thành viên nhóm ở chế độ chỉ đọc để theo dõi tiến độ và đánh giá. Mọi tệp Drive, ảnh chụp phiên bản cũ và phê duyệt liên quan vẫn tuân theo quyền truy cập hiện tại của người xem.",
     },
   },
   "ar-SA": {
     "projects.managerVisibility": {
       label: "السماح للمديرين بعرض مشاريع الفريق (للقراءة فقط)",
       description:
-        "يسمح للمديرين المباشرين وغير المباشرين في الهيكل التنظيمي (managerId) بقراءة مشاريع الفريق فقط. تخضع ملفات Drive واللقطات والموافقات دائمًا لصلاحيات القارئ الحالية.",
+        "عند التفعيل، يمكن للمديرين المباشرين وغير المباشرين في الهيكل التنظيمي عرض مشاريع أعضاء الفريق للقراءة فقط لتنسيق التقدم والمراجعة. تخضع جميع ملفات Drive المرتبطة واللقطات التاريخية والموافقات لأذونات الوصول الحالية للعارض.",
     },
   },
   "fa-IR": {
     "projects.managerVisibility": {
       label: "مشاهدهٔ پروژه‌های تیم توسط مدیران (فقط خواندنی)",
       description:
-        "به مدیران مستقیم و غیرمستقیم نمودار سازمانی (managerId) فقط اجازهٔ مشاهدهٔ پروژه‌های تیم را می‌دهد. مجوزهای فعلی بیننده همیشه برای فایل‌های Drive، نماگرفت‌ها و تأییدها اعمال می‌شود.",
+        "با فعال شدن این گزینه، مدیران مستقیم و غیرمستقیم در نمودار سازمانی می‌توانند پروژه‌های اعضای تیم را به‌صورت فقط خواندنی مشاهده کنند. برای فایل‌های درایو، نسخه‌های بایگانی‌شده و تأییدها همچنان مجوزهای لحظه‌ای خود بیننده اعمال می‌شود.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

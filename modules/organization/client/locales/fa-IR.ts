@@ -2,55 +2,60 @@ export default {
   "organization.admin.privilege.chat.push.manage.name": "حساب‌های سرویس · مجوزهای ارسال",
   "organization.admin.privilege.chat.push.manage.description":
     "انتخاب کنید هر حساب سرویس به چه کسانی اعلان بفرستد. مالکان گروه‌ها ارسال پیام به گفتگوی خود را مدیریت می‌کنند.",
-  "organization.trial.domain": "آزمایش دامنه بیرونی",
-  "organization.trial.summary": "شرکای مطمئن {count} · دامنه‌های تأییدشده {own}",
+  "organization.trial.domain": "آزمایش دامنهٔ بیرونی",
+  "organization.trial.summary": "شرکای مطمئن: {count} · دامنه‌های تأییدشده: {own}",
   "organization.trial.hint":
-    "فقط این قانون آزمایش می‌شود. سیاست‌های دیگر و دسترسی‌های فعلی باقی می‌مانند. دعوت یا پیامی ارسال نمی‌شود و افراد شمارش نمی‌شوند.",
-  "organization.trial.open": "دامنه آزاد",
-  "organization.trial.blocked": "مسدود · نامنطبق",
-  "organization.trial.verified": "مجاز · دامنه تأییدشده",
+    "فقط این قاعده آزمایش می‌شود. سایر خط‌مشی‌ها همچنان اعمال می‌شوند. هیچ دعوت‌نامه یا پیامی ارسال نمی‌شود، افراد تحت تأثیر شمارش نمی‌شوند و دسترسی‌های فعلی پابرجا می‌مانند.",
+  "organization.trial.open": "بدون محدودیت دامنه",
+  "organization.trial.blocked": "مسدود · بدون تطابق",
+  "organization.trial.verified": "مجاز · دامنهٔ تأییدشده",
   "organization.trial.partner": "مجاز · شریک مطمئن",
   "organization.trial.before": "فعلی",
   "organization.trial.after": "پیشنهادی",
-  "organization.trial.share": "اشتراک پرونده",
+  "organization.trial.share": "اشتراک‌گذاری فایل",
   "organization.trial.invite": "دعوت مهمان",
-  "organization.trial.message": "پیام بیرونی",
+  "organization.trial.message": "پیام‌های بیرونی",
   "organization.trial.enable": "محدود کردن همکاری بیرونی",
   "organization.trial.disable": "برداشتن محدودیت دامنه",
-  "organization.trial.invalid": "دامنه دقیق را بدون نویسه عام یا نشانی ایمیل وارد کنید.",
-  "organization.share.entry": "اشتراک نسخه نمایشی",
-  "organization.share.title": "اشتراک حساب‌های نمایشی",
-  "organization.share.people": "{count} عضو",
+  "organization.trial.invalid": "یک دامنهٔ دقیق را بدون نویسهٔ عام یا نشانی ایمیل وارد کنید.",
+  "organization.share.entry": "اشتراک‌گذاری نسخهٔ نمایشی",
+  "organization.share.title": "اشتراک‌گذاری حساب‌های نمایشی",
+  "organization.share.people": "{count} هم‌تیمی نمونه",
   "organization.share.scope":
-    "اطلاعات را خصوصی برای فرد مورد اعتماد بفرستید. او به مدت ۲۴ ساعت به عنوان عضو {organization} به گفتگوها و فایل‌های مشترک دسترسی دارد. در صورت فعال بودن تلفن، فقط تماس با داخلی‌های سازمان امکان‌پذیر است.",
+    "پیوند ورود، نام کاربری و گذرواژهٔ موقت را خصوصی برای فرد مورد اعتماد بفرستید. او به مدت ۲۴ ساعت به‌عنوان عضو {organization} به گفتگوها و فایل‌های اشتراکی دسترسی خواهد داشت. در صورت فعال بودن تلفن، می‌تواند با داخلی‌های سازمان تماس بگیرد، اما خط‌های بیرونی در دسترس نیستند.",
   "organization.share.searchExtension": "جستجو بر اساس نام، سمت، بخش یا داخلی",
   "organization.share.search": "جستجوی نام، سمت یا بخش",
-  "organization.share.noMatch": "حسابی پیدا نشد.",
+  "organization.share.noMatch": "حساب نمایشی منطبقی پیدا نشد.",
   "organization.share.copy": "کپی اطلاعات ورود",
-  "organization.share.copyHint": "کپی پیوند، نام کاربری و گذرواژه موقت {name}.",
+  "organization.share.copyHint": "کپی پیوند ورود، نام کاربری و گذرواژهٔ موقت برای {name}.",
   "organization.share.again": "کپی دوباره",
   "organization.share.copyAs": "کپی اطلاعات ورود {name}",
-  "organization.share.copiedFor": "اطلاعات {name} کپی شد. خصوصی بفرستید.",
-  "organization.share.manualFor": "انتخاب و کپی اطلاعات {name}",
-  "organization.share.calls": "شماره داخلی شما {number} است. پس از ورود، تماس‌ها را در {link} باز کنید.",
+  "organization.share.copiedFor":
+    "اطلاعات ورود {name} کپی شد. آن را خصوصی بفرستید؛ گیرنده پیوند را باز می‌کند و گذرواژهٔ موقت را وارد می‌کند.",
+  "organization.share.manualFor": "انتخاب و کپی اطلاعات ورود {name}",
+  "organization.share.calls": "شمارهٔ داخلی شما {number} است. پس از ورود، بخش تماس‌ها را در {link} باز کنید.",
   "organization.share.details":
-    "{organization} · {name}\nورود {link}\nنام کاربری {username}\nگذرواژه موقت {password}\nپایان دسترسی {date}",
+    "{organization} · {name}\nورود در {link}\nنام کاربری: {username}\nگذرواژهٔ موقت: {password}\nپایان دسترسی: {date}",
   "organization.share.showDetails": "نمایش اطلاعات ورود",
   "organization.share.hideDetails": "پنهان کردن اطلاعات ورود",
-  "organization.share.replace": "گذرواژه یک بار نمایش داده می‌شود. پیش از اشتراک دوباره، دسترسی را لغو کنید.",
+  "organization.share.replace":
+    "گذرواژه فقط هنگام صدور نمایش داده می‌شود. برای اشتراک‌گذاری دوبارهٔ یک حساب فعال، ابتدا دسترسی آن را لغو کنید.",
   "organization.share.revokeFor": "لغو دسترسی {name}",
-  "organization.share.confirmMember": "نشست {name} پایان یابد و گذرواژه لغو شود؟ کارها حفظ می‌شوند.",
+  "organization.share.confirmMember":
+    "نشست {name} پایان یابد و این گذرواژه لغو شود؟ کارهای او در سازمان باقی می‌ماند و بعداً می‌توانید گذرواژهٔ جدیدی صادر کنید.",
   "organization.share.revokedFor": "دسترسی {name} لغو شد.",
   "organization.share.revokeMember": "لغو دسترسی",
-  "organization.share.expires": "پایان دسترسی {date}",
+  "organization.share.expires": "پایان دسترسی: {date}",
   "organization.share.close": "بستن",
-  "organization.share.failure": "به‌روزرسانی انجام نشد. دوباره باز کنید.",
-  "organization.share.conflict": "ابتدا گذرواژه فعلی را لغو کنید.",
-  "organization.share.denied": "این عضو نمی‌تواند گذرواژه موقت داشته باشد.",
-  "organization.share.local": "این نشانی فقط در این دستگاه باز می‌شود. از نشانی قابل دسترس برای دیگران استفاده کنید.",
-  "organization.share.hide": "دیگر نشان نده",
-  "organization.share.recover": "اشتراک از بسته‌های آغازین در مدیریت هم ممکن است.",
-  "organization.share.minimize": "میانبر در سمت راست بالای میز کار باقی می‌ماند.",
+  "organization.share.failure": "به‌روزرسانی اطلاعات ورود انجام نشد. پنجره را دوباره باز کنید و تلاش کنید.",
+  "organization.share.conflict":
+    "این حساب از قبل گذرواژه دارد. برای صدور گذرواژهٔ جدید، پنجره را دوباره باز و دسترسی را لغو کنید.",
+  "organization.share.denied": "این عضو یا خط‌مشی ورود سازمان اجازهٔ استفاده از گذرواژهٔ موقت را نمی‌دهد.",
+  "organization.share.local":
+    "این نشانی فقط روی همین دستگاه باز می‌شود. برای اشتراک‌گذاری با دیگران، Open Workspace را از نشانی‌ای باز کنید که برای آن‌ها در دسترس باشد.",
+  "organization.share.hide": "دیگر نشان داده نشود",
+  "organization.share.recover": "همچنان می‌توانید حساب‌ها را از مسیر «مدیریت › حساب › بسته‌های آغازین» به اشتراک بگذارید.",
+  "organization.share.minimize": "با بستن پنجره، میان‌بری در بالا سمت راست میز کار باقی می‌ماند.",
   "organization.seats.unlimited": "{active, number} عضو فعال · نامحدود",
   "organization.seats.enable": "محدود کردن تعداد اعضا",
   "organization.admin.privilegeModule.rtc": "تماس‌های بی‌درنگ",
@@ -59,26 +64,26 @@ export default {
     "شماره‌های داخلی، اتصال‌های SIP و مجوزهای تماس خروجی سازمان را مدیریت می‌کند.",
   "organization.previousStep": "بازگشت",
   "organization.adminscopes.eligibleGroups":
-    "فقط گروه‌هایی که دستی مدیریت می‌شوند نمایش داده می‌شوند. عضویت در این گروه و تمام زیرگروه‌هایش باید فقط با دعوت ممکن باشد.",
+    "فقط گروه‌هایی که به‌صورت دستی مدیریت می‌شوند فهرست شده‌اند. عضویت در این گروه و همهٔ زیرگروه‌های آن باید فقط با دعوت‌نامه امکان‌پذیر باشد.",
   "organization.adminscopes.groupRecipient": "گروه · {name}",
   "organization.adminscopes.groupHelp":
-    "اعضای این گروه مجوزهایی را می‌گیرند که در مرحلهٔ بعد انتخاب می‌کنید. پیش از ذخیره فهرست اعضا را بررسی کنید.",
+    "اعضای این گروه مجوزهایی را دریافت می‌کنند که در مرحلهٔ بعد انتخاب می‌کنید. پیش از ذخیره، عضویت آن را بررسی کنید.",
   "organization.adminscopes.scopeHelp":
-    "در مرحلهٔ بعد مشخص کنید این فرد چه مواردی را می‌تواند مدیریت کند. نقش او به محدودهٔ بخش‌های انتخابی محدود است و به کل سازمان دسترسی نمی‌دهد.",
-  "organization.adminscopes.selected": "مجوزهای بخش ({count} مورد انتخاب شده)",
+    "در مرحلهٔ بعد انتخاب کنید این فرد چه مواردی را می‌تواند مدیریت کند. نقش او در بخش، هیچ دسترسی در سطح کل سازمان اعطا نمی‌کند.",
+  "organization.adminscopes.selected": "مجوزهای بخش ({count} مورد انتخاب‌شده)",
   "organization.adminscopes.subtree": "شامل زیربخش‌ها",
   "organization.adminscopes.single": "فقط همین بخش",
   "organization.adminscopes.next": "بعدی",
   "organization.adminscopes.permissions": "مجوزها",
   "organization.adminscopes.target": "دریافت‌کننده و محدوده",
-  "organization.groups.stopMailHint": "برای غیرفعال کردن فهرست پستی، نشانی را پاک و تغییرات را ذخیره کنید.",
+  "organization.groups.stopMailHint": "برای غیرفعال کردن فهرست پستی، نشانی را پاک کنید و تغییرات را ذخیره کنید.",
   "organization.groups.viewRule": "مشاهدهٔ قاعده",
   "organization.groups.departmentExample": "team@example.com",
   "organization.groups.allSources": "همهٔ منابع عضویت",
   "organization.groups.filterSource": "فیلتر گروه‌ها بر اساس منبع عضویت",
   "organization.groups.departmentMail": "نشانی فهرست پستی بخش",
   "organization.groups.departmentHelp":
-    "پیام‌ها به گفتگوهای گروهی این بخش و زیربخش‌هایش فرستاده می‌شوند. اعضا بر اساس تنظیمات اشتراکشان ایمیل می‌گیرند. صندوق ورودی مشترکی وجود ندارد.",
+    "پیام‌ها به گفتگوهای گروهی این بخش و زیربخش‌هایش ارسال می‌شوند. اعضا بر اساس اشتراک‌های خود ایمیل دریافت می‌کنند. صندوق ورودی مشترکی وجود ندارد.",
   "organization.organizations.search": "جستجو بر اساس نام سازمان",
   "organization.departments.removeManager": "لغو انتخاب {name} به‌عنوان مدیر فضای گپ",
   "organization.departments.managerHelp":
@@ -91,12 +96,12 @@ export default {
   "organization.departments.noAdmins": "هنوز مدیری برای بخش تعیین نشده است.",
   "organization.departments.addManagers": "مدیران فضای گپ (اختیاری، {count} نفر انتخاب شده‌اند)",
   "organization.departments.rolesHelp":
-    "برای انتقال مالکیت یا افزودن مدیران، «همگام‌سازی اعضا» را انتخاب کنید. مدیران فعلی را در «گپ» حذف کنید.",
+    "برای انتقال مالکیت یا افزودن مدیران، اعضا را همگام‌سازی کنید. مدیران فعلی را در «گپ» بردارید.",
   "organization.departments.spaceRolesLead":
     "یک مالک انتخاب کنید. اگر اعضا ابتدا باید دعوت را بپذیرند، نقش‌ها را پس از پیوستن آن‌ها تعیین کنید.",
   "organization.departments.chooseOwner": "انتخاب مالک",
   "organization.adminroles.showAll": "نمایش همهٔ اختیارات",
-  "organization.adminroles.review": "نمایش فقط موارد انتخاب‌شده",
+  "organization.adminroles.review": "فقط موارد انتخاب‌شده",
   "organization.adminroles.noPrivileges": "هیچ اختیاری با این جستجو مطابقت ندارد.",
   "organization.adminroles.selection": "{count} / {total}",
   "organization.adminroles.selectMatches": "انتخاب اختیارات مطابق با جستجو در «{name}»",
@@ -119,10 +124,10 @@ export default {
   "organization.accessReview.action.read_history": "مشاهدهٔ سابقهٔ نسخه‌ها",
   "organization.accessReview.action.restore": "بازیابی",
   "organization.accessReview.action.restore_version": "بازیابی نسخه",
-  "organization.accessReview.action.share": "هم‌رسانی",
-  "organization.accessReview.action.trash": "انتقال به حذف‌شده‌ها",
+  "organization.accessReview.action.share": "اشتراک‌گذاری",
+  "organization.accessReview.action.trash": "انتقال به زباله‌دان",
   "organization.accessReview.actions": "مشاهدهٔ اقدام‌ها",
-  "organization.accessReview.adminRoleCount": "{count, number} نقش مدیر",
+  "organization.accessReview.adminRoleCount": "{count, plural, one {# نقش مدیر} other {# نقش مدیر}}",
   "organization.accessReview.adminRolesHeading": "نقش‌های مدیر",
   "organization.accessReview.byResource": "بر اساس منبع",
   "organization.accessReview.choosePerson": "انتخاب عضو…",
@@ -130,7 +135,7 @@ export default {
   "organization.accessReview.colAdminRole": "نقش مدیر",
   "organization.accessReview.colResourceId": "شناسهٔ منبع",
   "organization.accessReview.colResourceType": "نوع منبع",
-  "organization.accessReview.colRole": "نقش‌های سیستم اصلی و برنامه‌ها",
+  "organization.accessReview.colRole": "نقش‌های اصلی و برنامه‌ها",
   "organization.accessReview.dimensions": "نمای بازبینی دسترسی‌ها",
   "organization.accessReview.explanation": "دلیل داشتن دسترسی",
   "organization.accessReview.explicit":
@@ -141,12 +146,12 @@ export default {
   "organization.accessReview.filterResourceTypePlaceholder": "همهٔ انواع منابع",
   "organization.accessReview.finalRole": "دسترسی مؤثر",
   "organization.accessReview.freeBusy": "فقط وضعیت آزاد یا مشغول",
-  "organization.accessReview.grantCount": "{count, number} مجوز دسترسی به منابع",
-  "organization.accessReview.grantOnly": "فقط ثبت اعطای مجوز",
-  "organization.accessReview.grantsHeading": "منابعی که دسترسی به آن‌ها به این دریافت‌کننده داده شده است",
+  "organization.accessReview.grantCount": "{count, plural, one {# مجوز دسترسی به منبع} other {# مجوز دسترسی به منبع}}",
+  "organization.accessReview.grantOnly": "فقط اعطای مجوز",
+  "organization.accessReview.grantsHeading": "منابعی که به این دریافت‌کننده اعطا شده است",
   "organization.accessReview.individual": "اعطای مجوز فردی",
   "organization.accessReview.inherited": "به ارث رسیده از",
-  "organization.accessReview.inspect": "بررسی دسترسی",
+  "organization.accessReview.inspect": "بازبینی دسترسی",
   "organization.accessReview.kind.adminRole": "نقش مدیر",
   "organization.accessReview.kind.department": "بخش",
   "organization.accessReview.kind.group": "گروه (معمولی، وابسته به بخش یا پویا)",
@@ -164,24 +169,24 @@ export default {
   "organization.accessReview.link.view": "مشاهدهٔ سایت منتشرشده",
   "organization.accessReview.link.view_closed_form": "فقط مشاهدهٔ فرم · دریافت پاسخ بسته شده است",
   "organization.accessReview.linkHint":
-    "هرکسی پیوند را داشته باشد می‌تواند از صفحهٔ منتشرشده استفاده کند. این پیوند به فایل‌های منبع یا پاسخ‌ها دسترسی نمی‌دهد.",
+    "هر کس پیوند را داشته باشد، می‌تواند از صفحهٔ منتشرشده استفاده کند. این پیوند دسترسی به فایل‌های منبع یا پاسخ‌ها را نمی‌دهد.",
   "organization.accessReview.links": "پیوندهای عمومی",
   "organization.accessReview.more": "نمایش بیشتر ({count, number} از {total, number})",
-  "organization.accessReview.no": "مسدود شد",
-  "organization.accessReview.noGrants": "به این دریافت‌کننده دسترسی مستقیم به هیچ منبعی داده نشده است.",
+  "organization.accessReview.no": "مسدود",
+  "organization.accessReview.noGrants": "این دریافت‌کننده هیچ دسترسی مستقیمی به منابع ندارد.",
   "organization.accessReview.noLinks": "پیوند عمومی فعالی برای این انتخاب پیدا نشد.",
-  "organization.accessReview.noPeople": "در حال حاضر هیچ عضو فعالی از طریق این دریافت‌کننده دسترسی ندارد.",
-  "organization.accessReview.noResources": "برای این انتخاب هیچ دسترسی به منابع پس از ورود به سیستم پیدا نشد.",
+  "organization.accessReview.noPeople": "در حال حاضر هیچ فرد فعالی از طریق این دریافت‌کننده دسترسی نمی‌گیرد.",
+  "organization.accessReview.noResources": "برای این انتخاب، هیچ دسترسی از طریق ورود به حساب به منابع پیدا نشد.",
   "organization.accessReview.owner": "مالک",
   "organization.accessReview.partInside": "در",
-  "organization.accessReview.peopleCount": "{count, number} عضو فعال",
+  "organization.accessReview.peopleCount": "{count, plural, one {# فرد فعال} other {# فرد فعال}}",
   "organization.accessReview.peopleHeading": "افرادی که دسترسی می‌گیرند",
-  "organization.accessReview.protected": "برای مشاهدهٔ محتوا مرورگر تأییدشده لازم است",
+  "organization.accessReview.protected": "برای مشاهدهٔ محتوا، مرورگر تأییدشده لازم است",
   "organization.accessReview.resource": "منبع",
-  "organization.accessReview.resourceCount": "{count, number} منبع در دسترس",
+  "organization.accessReview.resourceCount": "{count, plural, one {# منبع در دسترس} other {# منبع در دسترس}}",
   "organization.accessReview.resourcesHeading": "منابع در دسترس در برنامه‌های مختلف",
   "organization.accessReview.scope": "دامنه",
-  "organization.accessReview.selectPerson": "شخص",
+  "organization.accessReview.selectPerson": "فرد",
   "organization.accessReview.selectSubject": "دریافت‌کنندهٔ دسترسی",
   "organization.accessReview.shortSubject": "بر اساس دریافت‌کنندهٔ دسترسی",
   "organization.accessReview.sources": "منابع مجوزها",
@@ -195,7 +200,7 @@ export default {
   "organization.accessReview.type.calendar.event": "رویداد",
   "organization.accessReview.type.calendar.freebusy": "زمان‌های آزاد",
   "organization.accessReview.type.chat.conversation": "گفتگو",
-  "organization.accessReview.type.drive.file": "Drive",
+  "organization.accessReview.type.drive.file": "درایو",
   "organization.accessReview.type.forms.form": "فرم",
   "organization.accessReview.type.forms.response": "پاسخ فرم",
   "organization.accessReview.type.minutes.summary": "یادداشت‌های جلسه",
@@ -207,10 +212,10 @@ export default {
   "organization.accessReview.type.todos.list": "فهرست کارها",
   "organization.accessReview.type.transcription.transcript": "متن پیاده‌شده",
   "organization.accessReview.unnamedPart": "بخش محافظت‌شدهٔ بدون نام",
-  "organization.accessReview.via.approver": "گردش کار تأیید",
+  "organization.accessReview.via.approver": "گردش‌کار تأیید",
   "organization.accessReview.via.assignment": "تخصیص کار",
   "organization.accessReview.via.audience": "مخاطبان هدف",
-  "organization.accessReview.via.container": "دسترسی به محفظه",
+  "organization.accessReview.via.container": "دسترسی بخش دربرگیرنده",
   "organization.accessReview.via.creator": "دسترسی ایجادکننده",
   "organization.accessReview.via.department_group": "گروه بخش",
   "organization.accessReview.via.direct": "اعطای مستقیم",
@@ -230,7 +235,7 @@ export default {
   "organization.account.created": "تاریخ ایجاد: {date}",
   "organization.account.groupMembers": "چه کسانی اعضای گروه را می‌بینند",
   "organization.account.groupMembersLead":
-    "هرکس گروه را پیدا کند نام، توضیحات و شمار اعضایش را می‌بیند. انتخاب کنید چه کسانی فهرست اعضا را هم ببینند. مدیران سازمان و گروه همیشه آن را می‌بینند.",
+    "هر کس گروه را پیدا کند، نام، توضیحات و تعداد اعضایش را می‌بیند. انتخاب کنید چه کسانی فهرست اعضا را هم ببینند. مدیران سازمان و گروه همیشه آن را می‌بینند.",
   "organization.account.heads": "مسئولان کسب‌وکار سازمان",
   "organization.account.headsLead":
     "می‌توان این افراد را در الگوهای تأیید به‌عنوان امضاکننده تعیین کرد. این انتصاب دسترسی مدیریتی نمی‌دهد.",
@@ -241,53 +246,56 @@ export default {
   "organization.account.name": "نام سازمان",
   "organization.account.nameLead": "در منوی حساب و دعوت‌نامه‌ها برای همهٔ اعضای سازمان نمایش داده می‌شود.",
   "organization.account.noHeads": "مسئولی برای کسب‌وکار تعیین نشده است",
-  "organization.account.removeHead": "حذف {name} از نقش مسئول کسب‌وکار",
+  "organization.account.removeHead": "برداشتن {name} از نقش مسئول کسب‌وکار",
   "organization.account.title": "تنظیمات حساب",
   "organization.actions": "اقدام‌ها",
   "organization.activation.batchLead":
-    "برای {count, number} عضوی که حساب خود را فعال نکرده‌اند کد فعال‌سازی ۸ نویسه‌ای یک‌بارمصرف و پیوند مستقیم ایجاد کنید.",
+    "برای {count, plural, one {# عضوی که حساب خود را فعال نکرده است} other {# عضوی که حساب خود را فعال نکرده‌اند}} کد فعال‌سازی ۸ نویسه‌ای یک‌بارمصرف و پیوند مستقیم ایجاد کنید.",
   "organization.activation.batchTitle": "صدور کدهای فعال‌سازی",
   "organization.activation.copyMessageBody":
-    "حساب شما در «{organization}» با نشانی {email} در Open Workspace آماده است.\n\nبا این پیوند یک‌بارمصرف حساب را مستقیم فعال کنید (معتبر تا {expires}):\n{link}\n\nیا در صفحهٔ ورود «فعال‌سازی حساب جدید» را انتخاب و ایمیل خود را همراه با این کد وارد کنید: {code}",
+    "حساب شما در «{organization}» با نشانی {email} در Open Workspace آماده است.\n\nبا این پیوند یک‌بارمصرف حساب را مستقیم فعال کنید (معتبر تا {expires}):\n{link}\n\nیا در صفحهٔ ورود «فعال‌سازی حساب جدید» را انتخاب کنید و ایمیل خود را همراه با این کد وارد کنید: {code}",
   "organization.activation.emailFailed":
-    "ارسال {count, number} ایمیل فعال‌سازی ناموفق بود. اطلاعات فعال‌سازی زیر را مستقیماً برای هر عضو بفرستید.",
+    "ارسال {count, plural, one {# ایمیل فعال‌سازی} other {# ایمیل فعال‌سازی}} ناموفق بود. اطلاعات فعال‌سازی زیر را مستقیماً با هر عضو به اشتراک بگذارید.",
   "organization.activation.emailPartial":
-    "{sent, number} ایمیل فعال‌سازی فرستاده شد، اما ارسال به {failed, number} عضو ناموفق بود. کد یا پیوند هر یک از این اعضا را از فهرست زیر مستقیماً برای او بفرستید.",
-  "organization.activation.emailSentCount": "ایمیل فعال‌سازی برای {count, number} عضو فرستاده شد.",
-  "organization.activation.emailSentOne": "ایمیل فعال‌سازی به {email} فرستاده شد.",
+    "{sent, plural, one {# ایمیل فعال‌سازی ارسال شد.} other {# ایمیل فعال‌سازی ارسال شد.}} تحویل به {failed, plural, one {# عضو} other {# عضو}} ناموفق بود. کد یا پیوند آن‌ها را مستقیماً با استفاده از فهرست زیر برایشان بفرستید.",
+  "organization.activation.emailSentCount":
+    "{count, plural, one {ایمیل فعال‌سازی برای # عضو ارسال شد.} other {ایمیل فعال‌سازی برای # عضو ارسال شد.}}",
+  "organization.activation.emailSentOne": "ایمیل فعال‌سازی به {email} ارسال شد.",
   "organization.activation.emailUnconfigured":
     "ایمیل خروجی پیکربندی نشده است. کد یا پیوند را مستقیماً به اشتراک بگذارید یا ارسال ایمیل را راه‌اندازی کنید.",
   "organization.activation.empIdCheckedBadge": "شناسهٔ کارمند الزامی است",
   "organization.activation.existingHiddenHint":
-    "کدها هرگز به‌صورت متن آشکار ذخیره نمی‌شوند. کد استفاده‌نشده را لغو کنید یا در زیر کد تازه‌ای ایجاد کنید.",
-  "organization.activation.existingPending": "{count, number} کد فعال‌سازی در انتظار استفاده",
+    "کدها هرگز به‌صورت متن ساده ذخیره نمی‌شوند. کد استفاده‌نشده را لغو کنید یا در پایین کد جدیدی ایجاد کنید.",
+  "organization.activation.existingPending":
+    "{count, plural, one {# کد فعال‌سازی در انتظار استفاده} other {# کد فعال‌سازی در انتظار استفاده}}",
   "organization.activation.expiresMeta": "تا {date} معتبر است.",
   "organization.activation.expiry.24h": "۲۴ ساعت",
   "organization.activation.expiry.30d": "۳۰ روز",
   "organization.activation.expiry.72h": "۷۲ ساعت (توصیه‌شده)",
   "organization.activation.expiry.7d": "۷ روز",
   "organization.activation.expiryLabel": "مدت اعتبار پیوند و کد فعال‌سازی",
-  "organization.activation.generateForCount": "ایجاد برای {count, number} عضو",
+  "organization.activation.generateForCount": "{count, plural, one {ایجاد برای # عضو} other {ایجاد برای # عضو}}",
   "organization.activation.generateOne": "ایجاد کد فعال‌سازی",
-  "organization.activation.includeAlreadyIssued": "کدهای در انتظار استفادهٔ {count, number} عضو نیز جایگزین شود",
+  "organization.activation.includeAlreadyIssued":
+    "کدهای در انتظار استفاده برای {count, plural, one {# عضو} other {# عضو}} نیز جایگزین شود",
   "organization.activation.mailNotReadyHint": "برای ارسال خودکار ایمیل‌های فعال‌سازی، ایمیل خروجی را راه‌اندازی کنید.",
   "organization.activation.permanent": "تنظیم دسترسی دائمی",
   "organization.activation.permanentHint":
-    "ایمیل کارمند را وارد کنید و پیوند فعال‌سازی را خصوصی بفرستید. با تنظیم گذرواژه یا کلید عبور، دسترسی موقت پایان می‌یابد و با حذف الگو حساب حفظ می‌شود.",
+    "ایمیل کارمند را وارد کنید و پیوند فعال‌سازی را خصوصی بفرستید. با تنظیم گذرواژه یا کلید عبور، دسترسی موقت پایان می‌یابد و با حذف الگو، حساب کاربری آن‌ها حفظ می‌شود.",
   "organization.activation.memberLead":
     "یک کد فعال‌سازی ۸ نویسه‌ای یک‌بارمصرف و پیوند مستقیم ایجاد کنید تا این عضو بتواند کلید عبور یا گذرواژه تنظیم کند.",
   "organization.activation.memberTitle": "کد فعال‌سازی برای {name}",
   "organization.activation.noEmployeeIdHint": "هنوز شناسهٔ کارمند برای این عضو ثبت نشده است.",
   "organization.activation.noneHaveEmployeeId": "برای هیچ‌یک از اعضای انتخاب‌شده شناسهٔ کارمند ثبت نشده است.",
   "organization.activation.partialEmployeeIdWarning":
-    "از {total, number} عضو انتخاب‌شده، {missing, number} نفر شناسهٔ کارمند ندارند. فقط اعضای دارای شناسه باید آن را تأیید کنند.",
-  "organization.activation.pendingRecordMeta": "تاریخ صدور {created} · انقضا {expires}",
+    "از {total, number} عضو انتخاب‌شده، {missing, plural, one {# نفر شناسهٔ کارمند ندارد} other {# نفر شناسهٔ کارمند ندارند}}. فقط اعضای دارای شناسهٔ کارمند باید آن را تأیید کنند.",
+  "organization.activation.pendingRecordMeta": "صدور: {created} · انقضا: {expires}",
   "organization.admin.console.roles.name": "نقش‌های مدیریتی",
   "organization.admin.organization.accessReview.name": "بازبینی دسترسی‌ها",
   "organization.admin.organization.account.name": "تنظیمات حساب",
   "organization.admin.organization.audiences.name": "مخاطبان هدف",
   "organization.admin.organization.csvImport.name": "درون‌ریزی گروهی CSV",
-  "organization.admin.organization.directorySettings.name": "تنظیمات فهرست",
+  "organization.admin.organization.directorySettings.name": "تنظیمات فهرست سازمانی",
   "organization.admin.organization.domains.name": "دامنه‌ها",
   "organization.admin.organization.groups.name": "گروه‌ها",
   "organization.admin.organization.organizations.name": "سازمان‌ها",
@@ -298,19 +306,19 @@ export default {
   "organization.admin.organization.units.name": "بخش‌ها",
   "organization.admin.organization.users.name": "کاربران",
   "organization.admin.privilege.admin.access.read.description":
-    "دسترسی مؤثر هر عضو سازمان به منابع را توضیح می‌دهد و دارندگان اختیارات را شناسایی می‌کند.",
+    "دسترسی مؤثر اعضای سازمان به منابع را توضیح می‌دهد و اعضای دارای اختیارات مشخص را می‌یابد.",
   "organization.admin.privilege.admin.access.read.name": "توضیحات دسترسی",
   "organization.admin.privilege.admin.brand.manage.description":
-    "نام سازمان، نشان‌ها و تنظیمات برند را مشاهده و به‌روز می‌کند.",
-  "organization.admin.privilege.admin.brand.manage.name": "هویت بصری فضای کاری",
+    "نام سازمان، نشان و تنظیمات برند را مشاهده و به‌روزرسانی می‌کند.",
+  "organization.admin.privilege.admin.brand.manage.name": "هویت برند سازمان",
   "organization.admin.privilege.admin.emergencystop.manage.description":
-    "توقف اضطراری سراسری سازمان را بررسی، فعال و لغو می‌کند. این توقف تمام اجراهای پیش‌دستانهٔ عامل‌های فضای کاری و اصلاحات خودکار AIOps را به حالت تعلیق درمی‌آورد.",
+    "توقف اضطراری سراسری سازمان را بررسی، فعال‌سازی و لغو می‌کند. این توقف تمام اجراهای پیش‌دستانهٔ عامل‌های فضای کاری و اصلاحات خودکار AIOps را به حالت تعلیق درمی‌آورد.",
   "organization.admin.privilege.admin.emergencystop.manage.name": "توقف اضطراری در سراسر سازمان",
   "organization.admin.privilege.admin.events.read.description":
     "رویدادهای سازمان، صف‌های کار و کارهای پس‌زمینه را بررسی می‌کند.",
   "organization.admin.privilege.admin.events.read.name": "بررسی رویدادها، صف‌ها و کارها",
   "organization.admin.privilege.admin.export.manage.description":
-    "خروجی‌های دادهٔ سازمان را ایجاد، پایش، لغو و حذف و تنظیمات خروجی را مدیریت می‌کند.",
+    "خروجی‌های دادهٔ سازمان را ایجاد، پایش، لغو و حذف می‌کند و تنظیمات خروجی را مدیریت می‌کند.",
   "organization.admin.privilege.admin.export.manage.name": "خروجی داده‌های سازمان",
   "organization.admin.privilege.admin.incidents.manage.description":
     "رخدادهای عملیاتی را بررسی، مرتبط، عیب‌یابی، اصلاح و رفع می‌کند و بررسی‌های روزانهٔ AIOps را انجام می‌دهد.",
@@ -319,7 +327,7 @@ export default {
     "ماژول‌ها و مکان‌های فضای کاری را که برای جستجو و پایگاه دانش نمایه‌سازی می‌شوند تعیین می‌کند.",
   "organization.admin.privilege.admin.indexing.manage.name": "نمایه‌سازی جستجو و دانش",
   "organization.admin.privilege.admin.interface.manage.description":
-    "بستهٔ چیدمان رابط و پالت رنگ پیش‌فرض سازمان را مشاهده و به‌روز می‌کند.",
+    "بستهٔ چیدمان رابط و پالت رنگ پیش‌فرض سازمان را مشاهده و به‌روزرسانی می‌کند.",
   "organization.admin.privilege.admin.interface.manage.name": "بستهٔ رابط فضای کاری",
   "organization.admin.privilege.admin.monitoring.read.description": "وضعیت سلامت و پایش استقرار را مشاهده می‌کند.",
   "organization.admin.privilege.admin.monitoring.read.name": "پایش سلامت استقرار",
@@ -327,34 +335,34 @@ export default {
     "تنظیمات پروژه و خط‌مشی‌های فضای کاری را مدیریت می‌کند.",
   "organization.admin.privilege.admin.projects.manage.name": "پیکربندی پروژه‌ها",
   "organization.admin.privilege.admin.reports.read.description":
-    "گزارش‌های میزان به‌کارگیری، فعالیت و روندها را در سراسر سازمان یا بخش‌های واگذارشده می‌خواند.",
+    "گزارش‌های میزان استفاده، فعالیت و روندها را در سراسر سازمان یا بخش‌های واگذارشده مشاهده می‌کند.",
   "organization.admin.privilege.admin.reports.read.name": "گزارش‌ها و تحلیل‌های مدیریتی",
   "organization.admin.privilege.admin.retention.manage.description":
-    "قواعد نگهداری داده‌ها را پیکربندی، وضعیت نگهداری را بررسی و دستورهای قانونی حفظ داده‌ها را اعمال یا لغو می‌کند.",
+    "قواعد نگهداری داده‌ها را پیکربندی می‌کند، وضعیت نگهداری را می‌بیند و دستورهای قانونی حفظ داده‌ها را اعمال یا لغو می‌کند.",
   "organization.admin.privilege.admin.retention.manage.name": "قواعد نگهداری و دستورهای قانونی حفظ داده‌ها",
   "organization.admin.privilege.admin.roles.manage.description":
-    "فهرست اختیارات را می‌بیند، نقش‌های سفارشی مدیر را ایجاد و ویرایش می‌کند و در حدود اختیارات خود نقش‌های مدیریتی با دامنهٔ مشخص را واگذار یا لغو می‌کند.",
+    "فهرست اختیارات را مشاهده می‌کند، نقش‌های سفارشی مدیر را ایجاد و ویرایش می‌کند و در محدودهٔ اختیارات خود، نقش‌های مدیریتی را واگذار یا لغو می‌کند.",
   "organization.admin.privilege.admin.roles.manage.name": "نقش‌های مدیر و واگذاری آن‌ها",
   "organization.admin.privilege.admin.security.manage.description":
-    "نشانه‌های وضعیت امنیت را بررسی و هشدارهای امنیتی را ارزیابی، فهرست و اولویت‌بندی می‌کند.",
+    "شاخص‌های وضعیت امنیت را بررسی می‌کند و هشدارهای امنیتی را ارزیابی، فهرست و اولویت‌بندی می‌کند.",
   "organization.admin.privilege.admin.security.manage.name": "هشدارها و وضعیت امنیت",
   "organization.admin.privilege.admin.settings.manage.description":
-    "تنظیمات خط‌مشی سازمان، بخش‌ها و گروه‌ها و اولویت استثناهای گروهی را می‌بیند، پیش‌نمایش می‌کند و به‌روز می‌کند.",
+    "تنظیمات خط‌مشی سازمان، بخش‌ها و گروه‌ها و همچنین اولویت استثناهای گروهی را مشاهده، پیش‌نمایش و به‌روزرسانی می‌کند.",
   "organization.admin.privilege.admin.settings.manage.name": "تنظیمات سازمان و استثناهای خط‌مشی",
   "organization.admin.privilege.admin.setup.manage.description":
-    "مراحل راه‌اندازی فضای کاری را بررسی می‌کند، به تعویق می‌اندازد، می‌بندد و دوباره باز می‌کند.",
+    "مراحل راه‌اندازی فضای کاری را بررسی می‌کند، به تعویق می‌اندازد، نادیده می‌گیرد یا دوباره باز می‌کند.",
   "organization.admin.privilege.admin.setup.manage.name": "فهرست بررسی راه‌اندازی اولیه",
   "organization.admin.privilege.admin.storage.manage.description":
-    "مصرف فضای ذخیره‌سازی سازمان، کاربران و درایوهای مشترک را بررسی می‌کند و محدودیت‌های آن را تعیین می‌کند.",
+    "مصرف فضای ذخیره‌سازی سازمان، کاربران و درایوهای اشتراکی را بررسی می‌کند و محدودیت‌های آن را تعیین می‌کند.",
   "organization.admin.privilege.admin.storage.manage.name": "سهمیه و میزان استفاده از فضای ذخیره‌سازی",
   "organization.admin.privilege.admin.tasks.manage.description":
     "کارهای پس‌زمینه را فهرست، لغو و دوباره اجرا می‌کند و صف‌های کار را بررسی می‌کند.",
   "organization.admin.privilege.admin.tasks.manage.name": "کنترل کارهای پس‌زمینه",
   "organization.admin.privilege.adminscopes.manage.description":
-    "مجوزهای تفویض‌شده مدیریت بخش‌ها را در محدوده اختیارات و بخش‌های خود اعطا و لغو می‌کند.",
+    "مجوزهای تفویض‌شدهٔ مدیریت بخش‌ها را در محدودهٔ اختیارات و بخش‌های خود اعطا و لغو می‌کند.",
   "organization.admin.privilege.adminscopes.manage.name": "تفویض مجدد مدیریت بخش‌ها",
   "organization.admin.privilege.approvals.analytics.read.description":
-    "آمار تجمیعی تأییدها را برای سازمان یا بخش‌های درخواست‌کنندهٔ واگذارشده می‌بیند. دسترسی به تک‌تک درخواست‌ها نمی‌دهد.",
+    "آمار تجمیعی تأییدها را برای سازمان یا بخش‌های درخواست‌کنندهٔ واگذارشده مشاهده می‌کند. این اختیار دسترسی به تک‌تک درخواست‌ها را نمی‌دهد.",
   "organization.admin.privilege.approvals.analytics.read.name": "تحلیل تأییدها",
   "organization.admin.privilege.approvals.categories.manage.description":
     "دسته‌های کاری تأییدها در درایو و تأییدهای مبتنی بر الگو را در سراسر سازمان مدیریت می‌کند.",
@@ -363,7 +371,7 @@ export default {
     "در سازمان یا بخش‌های تعیین‌شده الگوهای تأیید را ایجاد، ویرایش، منتشر و بایگانی می‌کند، همگام‌سازی گزارش‌های فقط‌خواندنی را تنظیم می‌کند و داده‌ها را طبق قواعد نگهداری پاک‌سازی می‌کند.",
   "organization.admin.privilege.approvals.templates.manage.name": "الگوهای تأیید",
   "organization.admin.privilege.audit.read.description":
-    "گزارش‌های حسابرسی فضای کاری و بازبینی دسترسی در برنامه‌های مختلف را برای کل سازمان یا بخش‌های واگذارشده می‌خواند و از آن‌ها خروجی می‌گیرد.",
+    "گزارش‌های حسابرسی فضای کاری و بازبینی دسترسی در برنامه‌های مختلف را برای کل سازمان یا بخش‌های واگذارشده مشاهده می‌کند و از آن‌ها خروجی می‌گیرد.",
   "organization.admin.privilege.audit.read.name": "گزارش‌های حسابرسی",
   "organization.admin.privilege.authorization.decisionRights.manage.description":
     "تعیین می‌کند چه کسانی می‌توانند در سازمان پروژه ایجاد کنند.",
@@ -375,10 +383,10 @@ export default {
     "نتایج بازبینی دسترسی در برنامه‌های مختلف را بر اساس فرد، گروه، نقش سازمانی، بخش یا نقش مدیر بررسی می‌کند و از آن‌ها خروجی می‌گیرد.",
   "organization.admin.privilege.authorization.review.read.name": "بازبینی دسترسی در برنامه‌های مختلف",
   "organization.admin.privilege.automation.connections.manage.description":
-    "اتصال‌های خودکارسازی، رابط‌ها، اتصال‌های داده، سیاست‌های اتصال شخصی و گره‌های دادهٔ منتشرشده و مجوزهایشان را در سازمان مدیریت می‌کند.",
+    "اتصال‌های خودکارسازی، رابط‌ها، اتصال‌های داده، خط‌مشی‌های اتصال شخصی، گره‌های دادهٔ منتشرشده و مجوزهای آن‌ها را در سازمان مدیریت می‌کند.",
   "organization.admin.privilege.automation.connections.manage.name": "اتصال‌ها، رابط‌ها و گره‌های داده",
   "organization.admin.privilege.automation.flows.manage.description":
-    "بر گردش‌کارهای سازمان نظارت می‌کند، آن‌ها را موقتاً متوقف می‌کند، سوابق اجرا را پاک‌سازی و محرک‌های وب‌هوک ورودی را مدیریت می‌کند، الگوهای همگام‌سازی داده می‌سازد و دربارهٔ تأییدهای مدیریتی گردش‌کارها تصمیم می‌گیرد.",
+    "بر گردش‌کارهای سازمان نظارت می‌کند، آن‌ها را موقتاً متوقف می‌کند، سوابق اجرا را پاک‌سازی می‌کند، محرک‌های وب‌هوک ورودی را مدیریت می‌کند، الگوهای همگام‌سازی داده می‌سازد و دربارهٔ تأییدهای مدیریتی گردش‌کارها تصمیم می‌گیرد.",
   "organization.admin.privilege.automation.flows.manage.name": "مدیریت گردش‌کارها، وب‌هوک‌های ورودی و تأییدها",
   "organization.admin.privilege.calendar.providers.manage.description":
     "ارائه‌دهندگان تقویم خارجی (Google Calendar، Microsoft 365، CalDAV) را تنظیم می‌کند و تعیین می‌کند آیا اعضا می‌توانند رویدادهای فضای کاری را در تقویم‌های خارجی ثبت کنند.",
@@ -387,40 +395,40 @@ export default {
     "ساختمان‌ها، اتاق‌های جلسه، منابع و تقویم‌های کاری سازمان را ایجاد، ویرایش و حذف می‌کند.",
   "organization.admin.privilege.calendar.resources.manage.name": "منابع تقویم و تقویم‌های کاری",
   "organization.admin.privilege.chat.policy.manage.description":
-    "تنظیمات خط‌مشی گپ را برای سازمان یا بخش‌ها مشاهده و به‌روز می‌کند، از جمله سابقهٔ پیش‌فرض، انقضای پیام‌ها، پیام‌رسانی خارجی، اشتراک فایل و برنامه‌های شخص ثالث.",
+    "تنظیمات خط‌مشی گپ را برای سازمان یا بخش‌ها مشاهده و به‌روزرسانی می‌کند، از جمله سابقهٔ پیش‌فرض، انقضای پیام‌ها، پیام‌رسانی خارجی، اشتراک‌گذاری فایل و برنامه‌های شخص ثالث.",
   "organization.admin.privilege.chat.policy.manage.name": "خط‌مشی‌ها و تنظیمات گپ",
   "organization.admin.privilege.chat.spaces.manage.description":
-    "فضاهای گپ سازمان را فهرست، ویرایش و حذف می‌کند و مدیران فضا، منتشرکنندگان اطلاعیه، پیوندهای فضای بخش، نظارت بر بازفرستادن و پاک‌سازی طبق مدت نگهداری را مدیریت می‌کند.",
+    "فضاهای گپ سازمان را مشاهده، ویرایش و حذف می‌کند و مدیران فضا، ناشران اطلاعیه، اتصال فضای بخش، نظارت بر بازارسال و پاک‌سازی طبق مدت نگهداری را مدیریت می‌کند.",
   "organization.admin.privilege.chat.spaces.manage.name": "فضاهای گپ و نظارت",
   "organization.admin.privilege.contacts.external.manage.description":
-    "مخاطبان خارجی راهنمای مشترک سراسر سازمان را ایجاد، ویرایش و حذف می‌کند.",
+    "مخاطبان خارجی دایرکتوری مشترک سراسر سازمان را ایجاد، ویرایش و حذف می‌کند.",
   "organization.admin.privilege.contacts.external.manage.name": "مخاطبان خارجی مشترک",
   "organization.admin.privilege.copilot.agents.manage.description":
-    "عامل‌های فضای کاری سازمان را بررسی و راه‌اندازی آن‌ها را تکمیل می‌کند، هشدارهای تزریق دستور را بازبینی و تنظیمات Copilot را مدیریت می‌کند.",
+    "عامل‌های فضای کاری سازمان را بررسی و راه‌اندازی آن‌ها را تکمیل می‌کند، هشدارهای تزریق دستور را بازبینی می‌کند و تنظیمات Copilot را مدیریت می‌کند.",
   "organization.admin.privilege.copilot.agents.manage.name": "مدیریت عامل‌های فضای کاری",
   "organization.admin.privilege.copilot.skills.manage.description":
-    "مهارت‌های عامل‌ها را برای سراسر سازمان منتشر یا انتشارشان را لغو می‌کند.",
+    "مهارت‌های عامل‌ها را در سراسر سازمان منتشر می‌کند یا انتشار آن‌ها را لغو می‌کند.",
   "organization.admin.privilege.copilot.skills.manage.name": "فهرست مهارت‌های سازمان",
   "organization.admin.privilege.departments.connections.description":
     "در بخش‌های تعیین‌شده اتصال‌های داده را ایجاد، به‌روزرسانی، آزمایش و حذف می‌کند، گره‌های داده را منتشر، به‌روزرسانی و حذف می‌کند و به آن‌ها دسترسی می‌دهد.",
-  "organization.admin.privilege.departments.connections.name": "اتصال‌های داده بخش‌ها",
+  "organization.admin.privilege.departments.connections.name": "اتصال‌های دادهٔ بخش‌ها",
   "organization.admin.privilege.departments.manage.description":
-    "بخش‌ها را ایجاد، تغییرنام، جابه‌جا، بایگانی و وارد می‌کند و پیوند آن‌ها با فضاهای گپ را مدیریت می‌کند.",
+    "بخش‌ها را ایجاد، جابه‌جا، بایگانی و وارد می‌کند، نام آن‌ها را تغییر می‌دهد و اتصالشان با فضاهای گپ را مدیریت می‌کند.",
   "organization.admin.privilege.departments.manage.name": "مدیریت درخت بخش‌ها",
   "organization.admin.privilege.departments.membership.description":
     "بخش‌های اصلی و فرعی افراد تحت اختیار خود را تعیین و به‌روزرسانی می‌کند.",
   "organization.admin.privilege.departments.membership.name": "تخصیص اعضا به بخش‌ها",
   "organization.admin.privilege.departments.nodeGrants.description":
-    "در محدوده مجوزهای خود، دسترسی به گره‌های داده منتشرشده را به اعضای بخش‌های تعیین‌شده تفویض می‌کند.",
-  "organization.admin.privilege.departments.nodeGrants.name": "مجوزهای گره‌های داده بخش‌ها",
+    "در محدودهٔ مجوزهای خود، دسترسی به گره‌های دادهٔ منتشرشده را به اعضای بخش‌های تعیین‌شده تفویض می‌کند.",
+  "organization.admin.privilege.departments.nodeGrants.name": "مجوزهای گره‌های دادهٔ بخش‌ها",
   "organization.admin.privilege.drive.drives.manage.description":
     "درایوهای مشترک، عضویت‌ها، نقش‌ها و تنظیمات دسترسی آن‌ها را فهرست و مدیریت می‌کند.",
   "organization.admin.privilege.drive.drives.manage.name": "مدیریت درایوهای مشترک",
   "organization.admin.privilege.drive.labels.manage.description":
-    "تعریف برچسب‌های دسته‌بندی و حساسیت درایو را ایجاد، ویرایش و بایگانی می‌کند.",
+    "برچسب‌های دسته‌بندی و حساسیت درایو را ایجاد، ویرایش و بایگانی می‌کند.",
   "organization.admin.privilege.drive.labels.manage.name": "برچسب‌های دسته‌بندی درایو",
   "organization.admin.privilege.drive.sharing.manage.description":
-    "فایل‌های سازمان را جستجو، خط‌مشی‌های اشتراک‌گذاری و تأیید فایل در درایو و دسترسی‌های اعطاشده را مدیریت و مالکیت فایل‌ها را منتقل می‌کند و از وجود فایل‌های آغازین مطمئن می‌شود.",
+    "فایل‌های سازمان را جستجو می‌کند، خط‌مشی‌های اشتراک‌گذاری و تأیید فایل در درایو و دسترسی‌های اعطاشده را مدیریت می‌کند، مالکیت فایل‌ها را منتقل می‌کند و فایل‌های آغازین را آماده می‌سازد.",
   "organization.admin.privilege.drive.sharing.manage.name": "اشتراک‌گذاری، تأییدها و راهبری فایل‌ها در درایو",
   "organization.admin.privilege.exchange.collaboration.read.description":
     "سلامت و وضعیت اجرای سرویس همکاری روی سندها را بررسی می‌کند.",
@@ -441,16 +449,16 @@ export default {
     "برنامه‌های ثبت‌شده، خط‌مشی‌های کارخواه OAuth، مجوزهای کاربران، نصب‌های پلتفرم گپ، مقصدها، زمان‌بندی‌ها و تنظیمات هویت را مدیریت می‌کند.",
   "organization.admin.privilege.identity.apps.manage.name": "برنامه‌ها، مجوزها و پلتفرم‌های گپ",
   "organization.admin.privilege.identity.scim.manage.description":
-    "توکن‌های Bearer برای تأمین حساب‌های راهنما با SCIM 2.0 را ایجاد، فهرست و لغو می‌کند و مالکیت درخت بخش‌های SCIM را مدیریت می‌کند.",
+    "توکن‌های Bearer برای تأمین حساب‌های دایرکتوری با SCIM 2.0 را ایجاد، فهرست و لغو می‌کند و مالکیت درخت بخش‌های SCIM را مدیریت می‌کند.",
   "organization.admin.privilege.identity.scim.manage.name": "توکن‌های تأمین حساب با SCIM",
   "organization.admin.privilege.identity.serviceaccounts.manage.description":
-    "حساب‌های سرویس و اطلاعات احراز هویت سازمان را ایجاد، به‌روز، تعویض، لغو و حسابرسی می‌کند.",
+    "حساب‌های سرویس و اطلاعات احراز هویت سازمان را ایجاد، به‌روزرسانی، تعویض، لغو و حسابرسی می‌کند.",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "حساب‌های سرویس",
   "organization.admin.privilege.identity.sessions.manage.description":
     "نشست‌های فعال اعضای کل سازمان یا اعضای غیرمدیر بخش‌های واگذارشده را فهرست می‌کند و به آن‌ها پایان می‌دهد.",
   "organization.admin.privilege.identity.sessions.manage.name": "کنترل نشست‌های کاربران",
   "organization.admin.privilege.identity.sharedagents.manage.description":
-    "عامل‌های مشترک و نگهدارندگان آن‌ها را در واحدهای واگذارشده ایجاد و مدیریت می‌کند و به اطلاعات احراز هویت دسترسی ندارد.",
+    "عامل‌های مشترک و نگهدارندگان آن‌ها را در بخش‌های واگذارشده ایجاد و مدیریت می‌کند و به اطلاعات احراز هویت دسترسی ندارد.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "عامل‌های مشترک",
   "organization.admin.privilege.identity.sso.manage.description":
     "ارائه‌دهندگان هویت SSO و برنامه‌های سرویس IdP سازمان را ایجاد، ویرایش و حذف می‌کند و اطلاعات احراز هویتشان را به‌تناوب تغییر می‌دهد.",
@@ -459,7 +467,7 @@ export default {
     "وضعیت اتصال‌های رمزگذاری‌شدهٔ سازمان (HTTPS/TLS) و پیکربندی پراکسی‌های مورد اعتماد را بررسی می‌کند.",
   "organization.admin.privilege.identity.transport.read.name": "وضعیت امنیت انتقال",
   "organization.admin.privilege.knowledge.ontology.manage.description":
-    "نمودار هستی‌شناسی سازمان را می‌بیند، نگاشت‌های هستی‌شناسی دانش را تنظیم می‌کند، تعارض‌های دانش را بررسی و برطرف می‌کند، دانش مرتبط با فرد را پاک می‌کند، پیش‌نمایش استخراج موجودیت‌ها را می‌بیند و اتصال OCR را می‌آزماید.",
+    "نمودار هستی‌شناسی سازمان را مشاهده می‌کند، نگاشت‌های هستی‌شناسی دانش را تنظیم می‌کند، تعارض‌های دانش را بررسی و برطرف می‌کند، دانش مرتبط با فرد را پاک می‌کند، پیش‌نمایش استخراج موجودیت‌ها را مشاهده می‌کند و اتصال OCR را آزمایش می‌کند.",
   "organization.admin.privilege.knowledge.ontology.manage.name": "هستی‌شناسی دانش، تعارض‌ها و OCR",
   "organization.admin.privilege.localization.packs.manage.description":
     "بسته‌های زبان را اعتبارسنجی، منتشر و به نسخهٔ پیشین بازمی‌گرداند و واژه‌نامه‌های ترجمهٔ سازمان را مدیریت می‌کند.",
@@ -468,93 +476,93 @@ export default {
     "کارهای وارد کردن ایمیل و منابع همگام‌سازی خارجی سازمان را ایجاد، پایش، دوباره اجرا، متوقف و لغو می‌کند.",
   "organization.admin.privilege.mail.import.manage.name": "انتقال و وارد کردن ایمیل‌ها",
   "organization.admin.privilege.mail.mailboxes.manage.description":
-    "صندوق پستی می‌سازد، نام‌های مستعار، صندوق‌های مشترک، پیوند حساب‌ها و نگهداری را مدیریت می‌کند و اتصال حساب‌های متصل را قطع می‌کند.",
+    "صندوق پستی می‌سازد، نام‌های مستعار، صندوق‌های مشترک، اتصال حساب‌ها و نگهداری داده‌ها را مدیریت می‌کند و اتصال حساب‌های مرتبط را قطع می‌کند.",
   "organization.admin.privilege.mail.mailboxes.manage.name": "صندوق‌های پستی، نام‌های مستعار و صندوق‌های مشترک",
   "organization.admin.privilege.mail.policy.manage.description":
-    "دروازه‌های ایمیل، قواعد سازمان، بررسی قابلیت تحویل، خط‌مشی‌های دسترسی، امنیت و ایمیل خارجی، جستجوی تحویل و تنظیمات ایمیل ورودی را مدیریت می‌کند.",
+    "درگاه‌های ایمیل، قواعد سازمان، بررسی قابلیت تحویل، خط‌مشی‌های دسترسی، امنیت و ایمیل خارجی، جستجوی تحویل و تنظیمات ایمیل ورودی را مدیریت می‌کند.",
   "organization.admin.privilege.mail.policy.manage.name": "خط‌مشی‌ها، مسیریابی و قابلیت تحویل ایمیل",
   "organization.admin.privilege.models.assets.manage.description":
     "مدل‌های تخصصی آموزش‌دیده و آداپتورهای متعلق به سازمان را ثبت می‌کند، اعتبار مجوزهایشان را می‌سنجد و این دارایی‌ها را ارتقا می‌دهد، صادر می‌کند و از رده خارج می‌کند.",
   "organization.admin.privilege.models.assets.manage.name": "دارایی‌های مدل‌های تخصصی آموزش‌دیده",
   "organization.admin.privilege.models.budget.manage.description":
-    "نقش‌های مدل، تخصیص مدل پیش‌فرض، مسیریابی بر اساس کاربرد، گزارش‌های استفاده از مدل و خط‌مشی‌های بودجه هوش مصنوعی را تنظیم می‌کند.",
+    "نقش‌های مدل، تخصیص مدل پیش‌فرض، مسیریابی بر اساس کاربرد، گزارش‌های استفاده از مدل و خط‌مشی‌های بودجهٔ هوش مصنوعی را تنظیم می‌کند.",
   "organization.admin.privilege.models.budget.manage.name": "خط‌مشی‌ها و بودجه‌های مدل‌های هوش مصنوعی",
   "organization.admin.privilege.models.connections.manage.description":
     "اتصال به ارائه‌دهندگان مدل‌های هوش مصنوعی و مدخل‌های مدل‌ها را ایجاد، به‌روزرسانی، آزمایش و حذف می‌کند.",
   "organization.admin.privilege.models.connections.manage.name": "اتصال‌های مدل‌های هوش مصنوعی",
   "organization.admin.privilege.models.disclosure.manage.description":
-    "خط‌مشی‌ها و سبک‌های برچسب‌گذاری محتوای تولیدشده با هوش مصنوعی را طبق قوانین محلی تنظیم و فراداده‌های منشأ و گزارش‌های حسابرسی برچسب‌گذاری را بررسی می‌کند.",
+    "خط‌مشی‌ها و سبک‌های برچسب‌گذاری محتوای تولیدشده با هوش مصنوعی را طبق قوانین محلی تنظیم می‌کند و فراداده‌های منشأ و گزارش‌های حسابرسی برچسب‌گذاری را بررسی می‌کند.",
   "organization.admin.privilege.models.disclosure.manage.name": "برچسب‌گذاری و منشأ محتوای هوش مصنوعی",
   "organization.admin.privilege.models.features.manage.description":
     "قابلیت‌های هوش مصنوعی سازمان را فعال، غیرفعال و تأیید می‌کند.",
   "organization.admin.privilege.models.features.manage.name": "مدیریت قابلیت‌های هوش مصنوعی",
   "organization.admin.privilege.models.learning.manage.description":
-    "خط‌مشی جمع‌آوری داده‌های یادگیری را تنظیم، نسخه‌های مجموعه داده را آماده و تأیید و بسته‌های آموزش را صادر می‌کند. درخواست‌های بازخورد درباره خروجی هوش مصنوعی و نامزدهای ارزیابی را مدیریت می‌کند، شاخص‌های تجمیعی بازخورد را می‌سنجد، مدل‌ها را ارزیابی و عرضه تدریجی آن‌ها را مدیریت می‌کند.",
+    "خط‌مشی جمع‌آوری داده‌های یادگیری را تنظیم می‌کند، نسخه‌های مجموعهٔ داده را آماده و تأیید می‌کند و بسته‌های آموزش را صادر می‌کند. درخواست‌های بازخورد دربارهٔ خروجی هوش مصنوعی و نامزدهای ارزیابی را مدیریت می‌کند، شاخص‌های تجمیعی بازخورد را بررسی می‌کند، ارزیابی‌ها را اجرا و عرضهٔ تدریجی مدل‌ها را مدیریت می‌کند.",
   "organization.admin.privilege.models.learning.manage.name":
-    "داده‌های یادگیری، ارزیابی‌ها، بازخورد هوش مصنوعی و عرضه مدل‌ها",
+    "داده‌های یادگیری، ارزیابی‌ها، بازخورد هوش مصنوعی و عرضهٔ مدل‌ها",
   "organization.admin.privilege.models.process.manage.description":
-    "فرایندهای کسب‌وکار را شناسایی و ثبت می‌کند، SLO آن‌ها را تنظیم می‌کند، نقشه‌های فرایند را می‌بیند، داده‌های OCEL 2.0 و XES و BPMN 2.0 را وارد و صادر می‌کند و کارت‌های وظایف هوش مصنوعی و تنظیمات جایگزین مدل‌های تخصصی را مدیریت می‌کند.",
+    "فرایندهای کسب‌وکار را شناسایی و ثبت می‌کند، SLO آن‌ها را تنظیم می‌کند، نقشه‌های فرایند را مشاهده می‌کند، داده‌های OCEL 2.0 و XES و BPMN 2.0 را وارد و صادر می‌کند و کارت‌های وظایف هوش مصنوعی و تنظیمات جایگزین مدل‌های تخصصی را مدیریت می‌کند.",
   "organization.admin.privilege.models.process.manage.name": "فهرست فرایندها، SLO و کارت‌های وظایف هوش مصنوعی",
   "organization.admin.privilege.models.release.promote.description":
-    "نسخه‌های پیکربندی هوش مصنوعی را پیشنهاد می‌دهد، بازپخش را در محیط آزمایشی ایزوله اجرا می‌کند، عرضه در بخش‌ها و عرضه A/B را با ضوابط حفاظتی مدیریت می‌کند، نسخه‌ها را در سراسر سازمان عرضه می‌کند و تغییرات را برمی‌گرداند.",
-  "organization.admin.privilege.models.release.promote.name": "انتشار و عرضه پیکربندی‌های هوش مصنوعی",
+    "نسخه‌های پیکربندی هوش مصنوعی را پیشنهاد می‌دهد، بازپخش را در محیط آزمایشی ایزوله اجرا می‌کند، عرضه در بخش‌ها و عرضهٔ A/B را با ضوابط حفاظتی مدیریت می‌کند، نسخه‌ها را در سراسر سازمان عرضه می‌کند و تغییرات را به حالت قبل بازمی‌گرداند.",
+  "organization.admin.privilege.models.release.promote.name": "انتشار و عرضهٔ پیکربندی‌های هوش مصنوعی",
   "organization.admin.privilege.models.trace.read.description":
-    "برای عیب‌یابی فرایند و ارزیابی وظایف تخصصی، ردگیری فراخوانی مدل را که داده‌هایش خودکار بر اساس هستی‌شناسی پوشیده شده می‌خواند. دسترسی حسابرسی می‌شود و جستجو بر اساس فرد مجاز نیست.",
-  "organization.admin.privilege.models.trace.read.name": "بررسی ردگیری فراخوانی‌های هوش مصنوعی با داده‌های پوشیده",
+    "برای عیب‌یابی فرایند و ارزیابی وظایف تخصصی، گزارش ردگیری فراخوانی مدل را که داده‌هایش به‌صورت خودکار بر اساس هستی‌شناسی ناشناس شده است مشاهده می‌کند. دسترسی حسابرسی می‌شود و جستجو بر اساس فرد مجاز نیست.",
+  "organization.admin.privilege.models.trace.read.name": "بررسی ردگیری فراخوانی‌های هوش مصنوعی با داده‌های ناشناس‌شده",
   "organization.admin.privilege.notifications.attention.admin.description":
-    "سقف روزانه P0، تناوب ارجاع به سطح بالاتر، شاخص‌های تجمیعی توجه و هشدارهای تنظیم سقف P0 را مدیریت می‌کند.",
+    "سقف روزانهٔ P0، تناوب ارجاع به سطح بالاتر، شاخص‌های تجمیعی توجه و هشدارهای تنظیم سقف P0 را مدیریت می‌کند.",
   "organization.admin.privilege.notifications.attention.admin.name": "تناوب و تنظیم هشدارها",
   "organization.admin.privilege.notifications.gateway.read.description":
     "اتصال به درگاه اعلان‌های فشاری موبایل را در سطح استقرار بررسی می‌کند.",
   "organization.admin.privilege.notifications.gateway.read.name": "عیب‌یابی درگاه اعلان‌های فشاری",
   "organization.admin.privilege.office.library.manage.description":
     "انواع الگو و الگوها را در بخش‌های تعیین‌شده یا کل سازمان نگهداری می‌کند.",
-  "organization.admin.privilege.office.library.manage.name": "کتابخانه الگوها",
+  "organization.admin.privilege.office.library.manage.name": "کتابخانهٔ الگوها",
   "organization.admin.privilege.office.templates.manage.description":
     "الگوهای Office سازمان را منتشر، ویرایش و حذف می‌کند و هویت بصری پیش‌فرض Office را تنظیم می‌کند.",
   "organization.admin.privilege.office.templates.manage.name": "الگوها و هویت بصری Office",
   "organization.admin.privilege.office.worktrees.manage.description":
-    "درخت‌های کاری منسوخ را جستجو و کل فضای ذخیره‌سازی مصرفی درخت‌های کاری سازمان را بررسی می‌کند.",
+    "درخت‌های کاری منقضی‌شده را بررسی و کل فضای ذخیره‌سازی مصرفی درخت‌های کاری سازمان را مشاهده می‌کند.",
   "organization.admin.privilege.office.worktrees.manage.name": "عملیات درخت‌های کاری Office",
   "organization.admin.privilege.organization.directory.manage.description":
     "تنظیمات سازمان، بسته‌های آغازین فضای کاری، سقف ظرفیت، دامنه‌های تأییدشده، ویژگی‌های سفارشی و تنظیمات فهرست را مدیریت می‌کند.",
   "organization.admin.privilege.organization.directory.manage.name": "نمایه، دامنه‌ها و فهرست سازمان",
   "organization.admin.privilege.organization.groups.manage.description":
-    "همه گروه‌های استاندارد و پویای سازمان، عضویت‌ها و مخاطبان هدف از پیش تعیین‌شده برای اشتراک‌گذاری را ایجاد، ویرایش، حذف، پیش‌نمایش و مدیریت می‌کند.",
+    "همهٔ گروه‌های استاندارد و پویای سازمان، عضویت‌ها و مخاطبان هدف ازپیش‌تعیین‌شده برای اشتراک‌گذاری را ایجاد، ویرایش، حذف، پیش‌نمایش و مدیریت می‌کند.",
   "organization.admin.privilege.organization.groups.manage.name": "گروه‌ها و مخاطبان هدف سازمان",
   "organization.admin.privilege.organization.privacy.manage.description":
-    "کنترل‌های حریم خصوصی کل سازمان، مانند حداقل اندازه گروه در داشبوردها و گزارش‌های کارکنان را مشاهده و تنظیم می‌کند.",
+    "کنترل‌های حریم خصوصی کل سازمان، مانند حداقل اندازهٔ گروه در داشبوردها و گزارش‌های کارکنان را مشاهده و تنظیم می‌کند.",
   "organization.admin.privilege.organization.privacy.manage.name": "آستانه‌های حریم خصوصی سازمان",
   "organization.admin.privilege.organization.roles.manage.description":
-    "نقش‌های کارکردی، سقف تأیید، دارندگان نقش در بخش‌ها، وارد کردن CSV و قواعد تعارض در تفکیک وظایف را ایجاد و مدیریت می‌کند.",
+    "نقش‌های کارکردی، سقف تأیید، دارندگان نقش در بخش‌ها، درون‌ریزی CSV و قواعد تعارض در تفکیک وظایف را ایجاد و مدیریت می‌کند.",
   "organization.admin.privilege.organization.roles.manage.name": "نقش‌های کارکردی سازمان و تفکیک وظایف (SoD)",
   "organization.admin.privilege.organization.trusteddomains.manage.description":
     "دامنه‌های شرکای مورد اعتماد سازمان را برای همکاری بیرونی فهرست، اضافه و حذف می‌کند.",
   "organization.admin.privilege.organization.trusteddomains.manage.name": "دامنه‌های شرکای مورد اعتماد",
   "organization.admin.privilege.outbound.mail.manage.description":
-    "تنظیمات فرستنده ایمیل‌های تراکنشی خروجی را بررسی می‌کند و برای عیب‌یابی پیام آزمایشی می‌فرستد.",
-  "organization.admin.privilege.outbound.mail.manage.name": "فرستنده ایمیل‌های خروجی",
+    "تنظیمات فرستندهٔ ایمیل‌های تراکنشی خروجی را بررسی می‌کند و برای عیب‌یابی پیام آزمایشی می‌فرستد.",
+  "organization.admin.privilege.outbound.mail.manage.name": "فرستندهٔ ایمیل‌های خروجی",
   "organization.admin.privilege.people.manage.description":
-    "در سازمان یا بخش‌های تعیین‌شده نمایه اعضا را به‌روزرسانی می‌کند، نقش‌ها، تعلیق، حذف عضو، خروج از خدمت، استخدام مجدد و پاک‌سازی داده‌ها را مدیریت می‌کند، اعضا را از CSV وارد می‌کند و دعوت‌ها را مدیریت می‌کند.",
+    "در سازمان یا بخش‌های تعیین‌شده نمایهٔ اعضا را به‌روزرسانی می‌کند، نقش‌ها، تعلیق، حذف عضو، خروج از خدمت، استخدام مجدد و پاک‌سازی داده‌ها را مدیریت می‌کند، اعضا را از طریق CSV وارد می‌کند و دعوت‌ها را مدیریت می‌کند.",
   "organization.admin.privilege.people.manage.name": "مدیریت افراد و اعضا",
   "organization.admin.privilege.projects.policies.draft.description":
     "پیش‌نویس‌های خود را برای بخش‌های انتخابی آماده می‌کند و مجوز انتشار آن‌ها یا خواندن پیش‌نویس خصوصی دیگران را ندارد.",
   "organization.admin.privilege.projects.policies.draft.name": "پیش‌نویس خط‌مشی‌های بخش‌ها",
   "organization.admin.privilege.region.operations.read.description":
-    "وضعیت عملیات ذخیره‌سازی و انتقال منطقه‌ای را در سطح استقرار می‌خواند.",
+    "وضعیت عملیات ذخیره‌سازی و انتقال منطقه‌ای را در سطح استقرار مشاهده می‌کند.",
   "organization.admin.privilege.region.operations.read.name": "عیب‌یابی استقرار منطقه‌ای",
   "organization.admin.privilege.region.residency.manage.description":
     "منطقه‌های داده، استثناهای محل نگهداری داده در بخش‌ها و انتقال سازمان بین منطقه‌ها را تنظیم می‌کند.",
   "organization.admin.privilege.region.residency.manage.name": "منطقه‌های داده و انتقال‌ها",
   "organization.admin.privilege.reports.read.description":
-    "گزارش‌های حسابرسی، میزان پذیرش و فعالیت اعضای بخش‌های تعیین‌شده را می‌خواند.",
+    "گزارش‌های حسابرسی، میزان استفاده و فعالیت اعضای بخش‌های تعیین‌شده را مشاهده می‌کند.",
   "organization.admin.privilege.reports.read.name": "حسابرسی و گزارش‌های بخش‌ها",
   "organization.admin.privilege.rtc.deployment.manage.description":
     "رله RTC و سرورهای TURN را در سطح استقرار بررسی و تنظیم می‌کند.",
   "organization.admin.privilege.rtc.deployment.manage.name": "استقرار RTC و TURN",
   "organization.admin.privilege.settings.department.description":
     "تنظیمات قفل‌نشده در سطح بخش را در بخش‌های تعیین‌شده مشاهده، پیش‌نمایش و تغییر می‌دهد.",
-  "organization.admin.privilege.settings.department.name": "تنظیمات قفل‌نشده بخش‌ها",
+  "organization.admin.privilege.settings.department.name": "تنظیمات قفل‌نشدهٔ بخش‌ها",
   "organization.admin.privilege.sites.home.manage.description":
     "صفحهٔ اصلی شرکت را تعیین می‌کند و مخاطبان، پیمایش، ناشران و تنظیمات سایت‌ها را پیکربندی می‌کند.",
   "organization.admin.privilege.sites.home.manage.name": "مدیریت صفحهٔ اصلی شرکت و سایت‌ها",
@@ -589,10 +597,10 @@ export default {
   "organization.admin.privilegeModule.sites": "سایت‌ها",
   "organization.admin.privilegeModule.workspace": "فضای کاری",
   "organization.admin.role.audit_reader.description":
-    "گزارش‌های حسابرسی، روندها، گزارش‌های به‌کارگیری برنامه‌ها و فعالیت‌ها و رویدادهای فضای کاری را بدون تغییر تنظیمات می‌خواند و از آن‌ها خروجی می‌گیرد.",
+    "گزارش‌های حسابرسی، روندها، گزارش‌های به‌کارگیری برنامه‌ها و فعالیت‌ها و رویدادهای فضای کاری را بدون امکان تغییر تنظیمات مشاهده می‌کند و از آن‌ها خروجی می‌گیرد.",
   "organization.admin.role.audit_reader.name": "مشاهده‌کنندهٔ گزارش حسابرسی",
   "organization.admin.role.department_admin.description":
-    "مدیریت تفویض‌شدهٔ بخش شامل نُه اختیار BP51 با قابلیت محدود شدن به بخش و حقوق تصمیم‌گیری همان بخش است.",
+    "نُه اختیار قابل‌محدودسازی به بخش و مجوزهای تصمیم‌گیری همان بخش را در بخش‌های واگذارشده مدیریت می‌کند.",
   "organization.admin.role.department_admin.name": "مدیر بخش",
   "organization.admin.role.groups.description":
     "گروه‌های سازمان، عضویت‌ها و مخاطبان ازپیش‌تعیین‌شدهٔ اشتراک‌گذاری را ایجاد، ویرایش، حذف و مدیریت می‌کند.",
@@ -610,7 +618,7 @@ export default {
     "همهٔ اختیارات مدیریتی سازمان را برای تمام ماژول‌ها، تنظیمات، نقش‌ها و داده‌ها دارد.",
   "organization.admin.role.super_admin.name": "مدیر ارشد",
   "organization.admin.role.user_management.description":
-    "اعضا، دعوت‌نامه‌ها، نمایه‌ها، بخش‌ها، نقش‌های سازمان و تنظیمات راهنما را مدیریت می‌کند.",
+    "اعضا، دعوت‌نامه‌ها، نمایه‌ها، بخش‌ها، نقش‌های سازمان و تنظیمات دایرکتوری را مدیریت می‌کند.",
   "organization.admin.role.user_management.name": "مدیریت کاربران",
   "organization.adminroles.allPrivileges": "همهٔ اختیارات",
   "organization.adminroles.assignments.assign": "تخصیص نقش مدیریتی",
@@ -618,7 +626,7 @@ export default {
     "نقش‌های مدیریتی آماده یا سفارشی را برای کل سازمان یا بخش‌های مشخص به افراد یا گروه‌ها تخصیص دهید.",
   "organization.adminroles.assignments.none": "هنوز نقش مدیریتی با محدودهٔ مشخص تخصیص نیافته است.",
   "organization.adminroles.assignments.revokeLead":
-    "فقط این تخصیص حذف می‌شود. سایر مجوزها معتبر می‌مانند و تغییر در گزارش ممیزی ثبت می‌شود.",
+    "فقط این تخصیص حذف می‌شود. سایر مجوزها معتبر می‌مانند و این تغییر در گزارش حسابرسی ثبت می‌شود.",
   "organization.adminroles.assignments.revokeTitle": "تخصیص نقش به {name} لغو شود؟",
   "organization.adminroles.assignments.title": "تخصیص نقش‌های مدیریتی",
   "organization.adminroles.create": "ایجاد نقش سفارشی",
@@ -637,13 +645,13 @@ export default {
   "organization.adminroles.orgOnlyHint":
     "این نقش شامل اختیارات سراسری است و فقط می‌توان آن را در محدودهٔ کل سازمان تخصیص داد.",
   "organization.adminroles.prebuiltBadge": "آماده",
-  "organization.adminroles.readOnly": "فقط خواندنی",
-  "organization.adminroles.scope": "دامنه",
+  "organization.adminroles.readOnly": "فقط‌خواندنی",
+  "organization.adminroles.scope": "محدوده",
   "organization.adminroles.scopeOrgOnly": "کل سازمان",
   "organization.adminroles.scopeOrgOrDept": "سازمان یا بخش",
-  "organization.adminroles.selectedPrivileges": "اختیارات ({count, number} مورد انتخاب شده)",
+  "organization.adminroles.selectedPrivileges": "اختیارات ({count, number} مورد انتخاب‌شده)",
   "organization.adminroles.specificDepartment": "بخش مشخص",
-  "organization.adminroles.title": "فهرست نقش‌های مدیریتی",
+  "organization.adminroles.title": "نقش‌های مدیریتی",
   "organization.adminscopes.andBelow": "و زیربخش‌ها",
   "organization.adminscopes.assign": "تعیین مدیر بخش",
   "organization.adminscopes.chooseDepartment": "انتخاب بخش",
@@ -665,7 +673,7 @@ export default {
   "organization.adminscopes.priv.identity.sharedagents.manage": "مدیریت عامل‌های مشترک (بدون اطلاعات ورود)",
   "organization.adminscopes.priv.people.manage": "مدیریت افراد",
   "organization.adminscopes.priv.projects.policies.draft": "تهیهٔ پیش‌نویس خط‌مشی بخش (بدون انتشار)",
-  "organization.adminscopes.priv.reports.read": "ممیزی و گزارش‌های محدوده",
+  "organization.adminscopes.priv.reports.read": "حسابرسی و گزارش‌های محدوده",
   "organization.adminscopes.priv.settings.department": "خط‌مشی‌های بخش",
   "organization.adminscopes.privileges": "اختیارات واگذارشده",
   "organization.adminscopes.revoke": "لغو",
@@ -673,7 +681,7 @@ export default {
   "organization.adminscopes.revokeTitle": "اختیار واگذارشده به {name} در این محدوده لغو شود؟",
   "organization.adminscopes.title": "مدیران تفویض‌شدهٔ بخش‌ها",
   "organization.app.groups.description":
-    "گروه‌ها، گفتگوها و صندوق‌های ورودی مشترک سازمان را مرور و گروه‌های خود را مدیریت کنید.",
+    "گروه‌ها، گفتگوها و صندوق‌های ورودی مشترک سازمان را مرور کنید و گروه‌های خود را مدیریت کنید.",
   "organization.app.groups.name": "گروه‌ها",
   "organization.audiences.andBelow": "و زیربخش‌ها",
   "organization.audiences.create": "ایجاد مخاطبان هدف",
@@ -687,7 +695,7 @@ export default {
   "organization.audiences.lead":
     "مخاطبان نام‌گذاری‌شده بر پایهٔ گروه‌ها یا بخش‌ها که در پنجره‌های اشتراک‌گذاری درایو و تقویم نمایش داده می‌شوند.",
   "organization.audiences.members": "گروه‌ها و بخش‌های مشمول",
-  "organization.audiences.none": "هنوز مخاطبان هدف ایجاد نشده‌اند.",
+  "organization.audiences.none": "هنوز مخاطب هدفی ایجاد نشده است.",
   "organization.audiences.recommendPreset": "نمایش به‌عنوان گزینهٔ ازپیش‌تنظیم‌شدهٔ پیشنهادی در پنجره‌های اشتراک‌گذاری",
   "organization.audiences.selectDepartments": "بخش‌ها",
   "organization.audiences.selectGroups": "گروه‌ها",
@@ -717,9 +725,9 @@ export default {
   "organization.csv.activation.openUsers": "سازمان و اعضا › کاربران",
   "organization.csv.activation.requireEmployeeId": "الزام بررسی شناسهٔ کارمند هنگام فعال‌سازی",
   "organization.csv.activation.securityWarning":
-    "این اطلاعات فقط یک بار نمایش داده می‌شوند. کدها و پیوندهای فعال‌سازی هرگز به‌صورت متن آشکار روی سرور ذخیره نمی‌شوند. پیش از ترک صفحه، فایل CSV توزیع را بارگیری کنید یا اطلاعات را در جایی امن کپی کنید.",
+    "این اطلاعات فقط یک بار نمایش داده می‌شوند. کدها و پیوندهای فعال‌سازی هرگز به‌صورت متن ساده روی سرور ذخیره نمی‌شوند. پیش از ترک صفحه، فایل CSV توزیع را بارگیری کنید یا این اطلاعات را در جای امنی کپی کنید.",
   "organization.csv.activation.sendEmail": "ارسال خودکار ایمیل‌های فعال‌سازی (در صورت پیکربندی ایمیل)",
-  "organization.csv.activation.title": "فعال‌سازی اعضای تازه واردشده",
+  "organization.csv.activation.title": "فعال‌سازی اعضای تازه‌واردشده",
   "organization.csv.adminOnly": "فقط مدیران سازمان می‌توانند درون‌ریزی گروهی CSV را اجرا کنند.",
   "organization.csv.appliedHeading": "درون‌ریزی اعمال شد",
   "organization.csv.appliedSummary":
@@ -753,7 +761,7 @@ export default {
   "organization.csv.stepInput": "۱. بارگذاری یا جای‌گذاری CSV",
   "organization.csv.title": "درون‌ریزی گروهی CSV",
   "organization.csv.uploadFile": "انتخاب فایل CSV",
-  "organization.demo.allProjects": "همه پروژه‌ها",
+  "organization.demo.allProjects": "همهٔ پروژه‌ها",
   "organization.demo.audit": "علامت‌گذاری برای حسابرسی",
   "organization.demo.booth": "غرفهٔ همایش",
   "organization.demo.boothReason":
@@ -785,7 +793,7 @@ export default {
   "organization.demo.invoice": "صدور صورت‌حساب اکتبر",
   "organization.demo.joint": "بررسی مشترک حقوقی و مالی",
   "organization.demo.lead":
-    "{people, number} همکار خیالی، {cases, number} تصمیم. بدون ایجاد حساب، تغییر داده‌ها یا اتصال مدل، یک نمونه را امتحان کنید.",
+    "{people, number} همکار فرضی، {cases, number} تصمیم. بدون ایجاد حساب، تغییر داده‌ها یا اتصال مدل، یک نمونه را امتحان کنید.",
   "organization.demo.manage": "مدیریت بسته‌های آغازین",
   "organization.demo.manager": "تأیید مدیر",
   "organization.demo.match": "با نتیجهٔ بازبینی نمونه مطابقت دارد",
@@ -799,7 +807,7 @@ export default {
   "organization.demo.open": "باز کردن نمونه",
   "organization.demo.outage": "اختلال در ورود",
   "organization.demo.outageReason":
-    "هیچ‌یک از اعضای تیم مشتری نمی‌توانند وارد شوند. فوراً مهندس کشیک را خبر کنید و زمان شروع اختلال و تعداد کاربران متأثر را بفرستید.",
+    "هیچ‌یک از اعضای تیم مشتری نمی‌توانند وارد شوند. فوراً مهندس کشیک را خبر کنید و زمان شروع اختلال و تعداد کاربران تحت‌تأثیر را بفرستید.",
   "organization.demo.overview": "نمای کلی پروژه",
   "organization.demo.page": "فراخوانی مهندس کشیک · P0",
   "organization.demo.preview": "پیش‌نمایش بستهٔ Northstar",
@@ -828,20 +836,20 @@ export default {
   "organization.demo.start": "امتحان یک نمونه",
   "organization.demo.suggest": "اقدام پیشنهادی · {action}",
   "organization.demo.teamCleanup":
-    "اعضای نمونه و اعلان‌های گفتگوی آن‌ها حذف می‌شوند. پیام‌های مستقیم شما پنهان می‌شوند و از گفتگوها خارج می‌شوید. پروژه‌ها بایگانی می‌شوند و جلسه‌ها و گردش‌های کار همراه با تغییرات حذف می‌شوند. ممکن است سابقه گفتگو باقی بماند. صندوق ورودی نمونه در صورت تغییر نکردن حذف می‌شود و اگر پاسخ تازه‌ای داشته باشد باقی می‌ماند.",
+    "اعضای نمونه و اعلان‌های گفتگوی آن‌ها حذف می‌شوند. پیام‌های مستقیم شما پنهان می‌شوند و از گفتگوها خارج می‌شوید. پروژه‌ها بایگانی می‌شوند و جلسه‌ها و گردش‌کارها همراه با تغییرات حذف می‌شوند. ممکن است سابقهٔ گفتگو باقی بماند. صندوق ورودی نمونه در صورت تغییر نکردن حذف می‌شود و اگر پاسخ تازه‌ای داشته باشد باقی می‌ماند.",
   "organization.demo.teamDirect": "ارسال پیام به {name}",
-  "organization.demo.teamFlow": "پیش‌نویس گردش کار",
+  "organization.demo.teamFlow": "پیش‌نویس گردش‌کار",
   "organization.demo.teamGroup": "گفتگوی گروهی",
   "organization.demo.teamHeading": "پیوستن به تیم Northstar",
   "organization.demo.teamIntro":
     "در گفتگوی تیم Northstar دربارهٔ تمدید قرارداد شرکت کنید یا حوزهٔ دیگری را انتخاب کنید. برای بررسی تصمیم‌ها بدون ذخیرهٔ اطلاعات، نمونه‌ای را امتحان کنید.",
   "organization.demo.teamLead":
-    "این {count} کارمند به‌عنوان عضو می‌پیوندند. بسته به برنامه‌های فعال، جلسه‌های خصوصی، پروژه‌ها، گفتگوهای تیمی و پیش‌نویس گردش کار نیز اضافه می‌شوند.",
+    "این {count} کارمند به‌عنوان عضو می‌پیوندند. بسته به برنامه‌های فعال، جلسه‌های خصوصی، پروژه‌ها، گفتگوهای تیمی و پیش‌نویس گردش‌کار نیز اضافه می‌شوند.",
   "organization.demo.teamMeetings": "جلسه‌ها",
   "organization.demo.teamMembers": "افراد",
   "organization.demo.teamProject": "پروژه",
   "organization.demo.teamRequirement":
-    "برای امتحان کردن تیم، از سازمانی استفاده کنید که تنها عضو آن هستید، برنامه‌های داخلی گپ، درایو و Office در آن فعال‌اند و همگام‌سازی راهنما غیرفعال است.",
+    "برای امتحان کردن تیم، از سازمانی استفاده کنید که تنها عضو آن هستید، برنامه‌های داخلی گپ، درایو و Office در آن فعال‌اند و همگام‌سازی دایرکتوری غیرفعال است.",
   "organization.demo.teamSpace": "گفتگوی تیم",
   "organization.demo.teamStart": "باز کردن فضای کاری نمونه",
   "organization.demo.train": "فقط ثبت کرایهٔ قطار",
@@ -856,9 +864,9 @@ export default {
   "organization.departments.appointHeads":
     "در این همگام‌سازی، مدیران فعلی بخش را که عضو فضا هستند به مدیریت فضا منصوب کنید",
   "organization.departments.archive": "بایگانی",
-  "organization.departments.archived": "بایگانی شد",
+  "organization.departments.archived": "بایگانی‌شده",
   "organization.departments.archiveLead":
-    "سابقهٔ بخش‌های بایگانی‌شده برای گزارش‌ها و ممیزی حفظ می‌شود. پیش از بایگانی، همهٔ اعضا و زیربخش‌های فعال را به جای دیگری منتقل کنید.",
+    "سابقهٔ بخش‌های بایگانی‌شده برای گزارش‌ها و گزارش‌های حسابرسی حفظ می‌شود. پیش از بایگانی، همهٔ اعضا و زیربخش‌های فعال را به جای دیگری منتقل کنید.",
   "organization.departments.archiveTitle": "«{name}» بایگانی شود؟",
   "organization.departments.assignMember": "تخصیص عضو",
   "organization.departments.autoGroups": "گروه‌های خودکار بخش‌ها",
@@ -908,7 +916,7 @@ export default {
   "organization.departments.importCsv": "درون‌ریزی CSV",
   "organization.departments.importDryRun": "پیش‌نمایش اجرای آزمایشی",
   "organization.departments.importErrors": "خطاهای اعتبارسنجی",
-  "organization.departments.importFile": "بارگیری فایل CSV",
+  "organization.departments.importFile": "بارگذاری فایل CSV",
   "organization.departments.importInput": "محتوای CSV",
   "organization.departments.importLead":
     "از مسیرهایی به سبک Google مانند /Sales/East استفاده کنید. تغییرات را پیش از اعمال با اجرای آزمایشی ببینید.",
@@ -933,16 +941,16 @@ export default {
   "organization.departments.memberTitle": "عنوان شغلی",
   "organization.departments.move": "انتقال",
   "organization.departments.moveLead":
-    "بخش بالادستی جدیدی انتخاب کنید. همهٔ زیربخش‌ها نیز جابه‌جا و مسیرهای سلسله‌مراتبی به‌روز می‌شوند.",
+    "بخش بالادستی جدیدی انتخاب کنید. با انتقال بخش، کل زیرمجموعهٔ آن نیز جابه‌جا و مسیرهای بالادستی به‌روزرسانی می‌شوند.",
   "organization.departments.moveTitle": "انتقال «{name}»",
   "organization.departments.noHeads": "مدیری برای بخش تعیین نشده است.",
-  "organization.departments.noManager": "بدون سرپرست",
+  "organization.departments.noManager": "بدون مدیر مستقیم",
   "organization.departments.noMatches": "هیچ بخشی با جستجو مطابقت ندارد.",
   "organization.departments.noMembers": "در این نما عضوی وجود ندارد.",
   "organization.departments.none":
-    "هنوز بخشی وجود ندارد. تا زمانی که بخش اضافه نکنید، همه در سطح ریشهٔ سازمان قرار دارند.",
+    "هنوز بخشی وجود ندارد. تا زمانی که بخشی اضافه نکنید، همه در سطح ریشهٔ سازمان قرار دارند.",
   "organization.departments.noSpaceMembers": "برای تعیین مالک فضا به این بخش عضو اضافه کنید.",
-  "organization.departments.onlyNoManager": "فقط بدون سرپرست ({count, number})",
+  "organization.departments.onlyNoManager": "فقط بدون مدیر مستقیم ({count, number})",
   "organization.departments.openOrgChart": "نمودار سازمانی",
   "organization.departments.parent": "بخش بالادستی",
   "organization.departments.policies": "خط‌مشی‌ها",
@@ -954,7 +962,7 @@ export default {
   "organization.departments.searchPlaceholder": "جستجوی بخش بر اساس نام، کد یا مسیر",
   "organization.departments.secondary": "فرعی",
   "organization.departments.secondaryDepartments": "بخش‌های فرعی",
-  "organization.departments.selectPrompt": "بخشی از درخت انتخاب کنید تا مدیران و اعضایش را ببینید.",
+  "organization.departments.selectPrompt": "بخشی را از درخت انتخاب کنید تا مدیران و اعضای آن را ببینید.",
   "organization.departments.showArchived": "نمایش بخش‌های بایگانی‌شده",
   "organization.departments.sortOrder": "ترتیب مرتب‌سازی",
   "organization.departments.title": "بخش‌ها",
@@ -973,19 +981,19 @@ export default {
   "organization.dirAdmin.attributes.none": "هنوز ویژگی سفارشی برای فهرست تعریف نشده است.",
   "organization.dirAdmin.attributes.save": "ذخیرهٔ ویژگی",
   "organization.dirAdmin.attributes.selfEditable": "قابل‌ویرایش توسط خود فرد",
-  "organization.dirAdmin.attributes.selfEditableHint": "اعضا بتوانند این ویژگی سفارشی را در نمایهٔ خود ویرایش کنند",
+  "organization.dirAdmin.attributes.selfEditableHint": "اجازه به اعضا برای ویرایش این ویژگی سفارشی در نمایهٔ خود",
   "organization.dirAdmin.attributes.title": "ویژگی‌های سفارشی فهرست",
   "organization.dirAdmin.attributes.type": "نوع مقدار",
-  "organization.dirAdmin.attributes.visibility": "نمایانی",
+  "organization.dirAdmin.attributes.visibility": "سطح نمایش",
   "organization.dirAdmin.attrType.boolean": "بله / خیر",
   "organization.dirAdmin.attrType.date": "تاریخ",
   "organization.dirAdmin.attrType.number": "عدد",
   "organization.dirAdmin.attrType.text": "متن",
-  "organization.dirAdmin.attrVis.admins_only": "فقط مدیران سیستم",
+  "organization.dirAdmin.attrVis.admins_only": "فقط مدیران",
   "organization.dirAdmin.attrVis.organization": "قابل‌مشاهده برای سازمان",
   "organization.dirAdmin.avatarStyle.initials": "حروف اول نام",
   "organization.dirAdmin.avatarStyle.lead":
-    "انتخاب کنید برای اعضای بدون تصویر نمایه چه نمایش داده شود. تصویر سه‌بعدی هر عضو در سراسر فضای کاری یکسان می‌ماند.",
+    "انتخاب کنید برای اعضای بدون تصویر نمایه چه چیزی نمایش داده شود. تصویر سه‌بعدی هر عضو در سراسر فضای کاری یکسان می‌ماند.",
   "organization.dirAdmin.avatarStyle.portraits": "تصاویر سه‌بعدی",
   "organization.dirAdmin.avatarStyle.title": "تصویر پیش‌فرض اعضا",
   "organization.dirAdmin.departmentScope": "نمایش بخش‌ها در فهرست",
@@ -1021,7 +1029,7 @@ export default {
   "organization.dirAdmin.identityEditing.lead":
     "مشخص کنید اعضای سازمان می‌توانند نام نمایشی و تصویر نمایهٔ خود را ویرایش کنند یا خیر.",
   "organization.dirAdmin.identityEditing.nameLead":
-    "اگر این گزینه خاموش باشد، نام‌ها با راهنمای سازمان یا ارائه‌دهندهٔ ورود یکپارچه (SSO) همگام می‌مانند.",
+    "اگر این گزینه خاموش باشد، نام‌ها با فهرست سازمان یا ارائه‌دهندهٔ ورود یکپارچه (SSO) همگام می‌مانند.",
   "organization.dirAdmin.identityEditing.nameTitle": "نام نمایشی",
   "organization.dirAdmin.identityEditing.nameToggle": "اجازه به اعضا برای ویرایش نام نمایشی خود",
   "organization.dirAdmin.identityEditing.title": "ویرایش مشخصات حساب",
@@ -1030,10 +1038,10 @@ export default {
   "organization.dirAdmin.no": "خیر",
   "organization.dirAdmin.sharing": "اشتراک‌گذاری فهرست",
   "organization.dirAdmin.sharing.disabled": "غیرفعال",
-  "organization.dirAdmin.sharing.disabled.lead": "افراد غیرمدیر فقط می‌توانند ورودی خود را در فهرست ببینند.",
+  "organization.dirAdmin.sharing.disabled.lead": "افراد غیرمدیر فقط می‌توانند اطلاعات خود را در فهرست ببینند.",
   "organization.dirAdmin.sharing.enabled": "فعال",
   "organization.dirAdmin.sharing.enabled.lead":
-    "اعضا می‌توانند همکاران فعال، گروه‌ها و بخش‌هایی را بیابند که طبق قواعد نمایش مجازند.",
+    "اعضا می‌توانند همکاران فعال، گروه‌ها و بخش‌هایی را پیدا کنند که طبق قواعد نمایش مجازند.",
   "organization.dirAdmin.sharingLead":
     "تعیین کنید اعضای غیرمدیر بتوانند فهرست سازمان را مرور و در آن جستجو کنند یا خیر.",
   "organization.dirAdmin.title": "تنظیمات فهرست",
@@ -1043,7 +1051,7 @@ export default {
   "organization.dirAdmin.yes": "بله",
   "organization.domains.add": "افزودن دامنه",
   "organization.domains.addLead":
-    "دامنه‌ای متعلق به سازمان، مانند example.com، اضافه کنید. رکورد TXT برای افزودن به DNS دامنه دریافت خواهید کرد.",
+    "دامنه‌ای متعلق به سازمان، مانند example.com، اضافه کنید. یک رکورد TXT برای افزودن به DNS دامنه دریافت خواهید کرد.",
   "organization.domains.copy": "کپی رکورد",
   "organization.domains.domain": "دامنه",
   "organization.domains.lead":
@@ -1086,7 +1094,7 @@ export default {
   "organization.dynamic.expressionPreview": "عبارت قاعده",
   "organization.dynamic.inPlaceholder": "مقادیر جداشده با ویرگول انگلیسی (,)",
   "organization.dynamic.lead":
-    "فهرست اعضا بر اساس قواعد گروه و ویژگی‌های راهنما که خود اعضا نمی‌توانند ویرایش کنند، به‌طور خودکار به‌روز می‌شود. تغییر دستی عضویت غیرفعال است.",
+    "فهرست اعضا بر اساس قواعد گروه و ویژگی‌های فهرست که خود اعضا نمی‌توانند ویرایش کنند، به‌طور خودکار به‌روز می‌شود. تغییر دستی عضویت غیرفعال است.",
   "organization.dynamic.matchAll": "برقراری همهٔ شرط‌ها (AND)",
   "organization.dynamic.matchAny": "برقراری دست‌کم یک شرط (OR)",
   "organization.dynamic.matchLogic": "منطق شرط‌ها",
@@ -1127,7 +1135,7 @@ export default {
   "organization.former.noneMatching": "هیچ عضو پیشینی با جستجوی شما مطابقت ندارد.",
   "organization.former.restore": "بازیابی عضو",
   "organization.former.restoreLead":
-    "این عضو پیشین با نقش انتخاب‌شده دوباره فعال می‌شود و در صورت لزوم یک سهمیهٔ مجوز مصرف می‌کند.",
+    "این عضو پیشین با نقش انتخاب‌شده دوباره فعال می‌شود و در صورت لزوم یک سهمیهٔ مجوز مصرف می‌شود.",
   "organization.former.restoreTitle": "عضویت {name} بازیابی شود؟",
   "organization.former.searchPlaceholder": "جستجوی اعضای پیشین بر اساس نام، ایمیل، سمت یا بخش",
   "organization.former.showAvatar": "نمایش آخرین تصویر نمایهٔ اعضای پیشین",
@@ -1160,7 +1168,8 @@ export default {
   "organization.grants.title": "مجوزهای اعضا",
   "organization.grants.unavailable": "این عضو در دسترس نیست.",
   "organization.groupMembers.members": "فقط اعضای گروه",
-  "organization.groupMembers.members.lead": "فقط کسانی که مستقیم یا از طریق زیرگروه عضو شده‌اند سایر اعضا را می‌بینند.",
+  "organization.groupMembers.members.lead":
+    "فقط افرادی که مستقیماً یا از طریق یک زیرگروه عضو هستند، سایر اعضا را می‌بینند.",
   "organization.groupMembers.organization": "همهٔ افراد سازمان",
   "organization.groupMembers.organization.lead": "همهٔ اعضای سازمان فهرست اعضای گروه را در کارت و صفحهٔ آن می‌بینند.",
   "organization.groups.about": "درباره",
@@ -1172,15 +1181,15 @@ export default {
   "organization.groups.app.approve": "تأیید",
   "organization.groups.app.assignedTo": "واگذارشده به {name}",
   "organization.groups.app.assignee": "مسئول",
-  "organization.groups.app.backToAll": "همه گروه‌ها",
+  "organization.groups.app.backToAll": "همهٔ گروه‌ها",
   "organization.groups.app.collaborativeBadge": "صندوق ورودی مشترک",
-  "organization.groups.app.direct": "صریح",
+  "organization.groups.app.direct": "مستقیم",
   "organization.groups.app.directMembers": "اعضای مستقیم",
   "organization.groups.app.emailPlaceholder": "team@example.com",
   "organization.groups.app.empty": "گروه منطبقی پیدا نشد.",
   "organization.groups.app.expandedMembers": "اعضا با احتساب زیرگروه‌ها",
-  "organization.groups.app.filter.all": "همه گروه‌ها",
-  "organization.groups.app.filter.favorite": "گروه‌های دلخواه",
+  "organization.groups.app.filter.all": "همهٔ گروه‌ها",
+  "organization.groups.app.filter.favorite": "گروه‌های موردعلاقه",
   "organization.groups.app.filter.managed": "تحت مدیریت من",
   "organization.groups.app.filter.my_groups": "گروه‌های من",
   "organization.groups.app.filter.recent": "گروه‌های اخیر",
@@ -1249,13 +1258,13 @@ export default {
   "organization.groups.department": "بخش",
   "organization.groups.departmentBadge": "بخش",
   "organization.groups.departmentManaged":
-    "این گروه خودکار از درخت بخش‌ها همگام می‌شود. فهرست اعضا فقط‌خواندنی است و با عضویت، جابه‌جایی یا خروج افراد به‌روز می‌شود.",
+    "این گروه به‌طور خودکار از روی درخت بخش‌ها همگام‌سازی می‌شود. فهرست اعضا فقط‌خواندنی است و با عضویت، جابه‌جایی یا خروج افراد به‌روز می‌شود.",
   "organization.groups.departments": "گروه‌های بخش‌ها",
   "organization.groups.disableMail": "فهرست پستی غیرفعال شود؟",
   "organization.groups.disableMailDetail":
     "نشانی {address} از گروه بخش حذف می‌شود و اعضا دیگر ایمیل‌های گروه را از طریق این نشانی دریافت نمی‌کنند.",
   "organization.groups.discard": "صرف‌نظر",
-  "organization.groups.discardMessage": "موضوع و پیام از دست می‌روند.",
+  "organization.groups.discardMessage": "موضوع و پیام از بین می‌روند.",
   "organization.groups.discardTitle": "از این گفتگو صرف‌نظر شود؟",
   "organization.groups.dynamicBadge": "گروه پویا",
   "organization.groups.dynamicManaged":
@@ -1283,7 +1292,7 @@ export default {
   "organization.groups.guide.departments":
     "عضویت با توجه به بخش افراد به‌روز می‌شود. برای ایمیل و گفتگو، نشانی بخش و زیربخش‌های آن را فعال کنید.",
   "organization.groups.guide.policy":
-    "فقط مدیران این گروه‌ها را می‌بینند. با آن‌ها بدون انتشار فهرست پستی یا مقصد اشتراک‌گذاری، برای خط‌مشی‌ها استثنا تعیین کنید.",
+    "فقط مدیران این گروه‌ها را می‌بینند. از آن‌ها برای تعیین استثنای خط‌مشی‌ها، بدون انتشار فهرست پستی یا مقصد اشتراک‌گذاری استفاده کنید.",
   "organization.groups.inboxHint": "گفتگوها را به اعضا تخصیص دهید و وضعیت و نتیجهٔ رسیدگی را پیگیری کنید.",
   "organization.groups.initialSubscription": "اشتراک اعضای جدید",
   "organization.groups.insertEmoji": "درج شکلک",
@@ -1307,9 +1316,9 @@ export default {
   "organization.groups.membersCount": "اعضا ({count, number})",
   "organization.groups.membershipLocked":
     "این گروه استثناهایی در خط‌مشی فناوری اطلاعات دارد ({settings})، بنابراین فقط مدیران فناوری اطلاعات می‌توانند اعضای آن را مدیریت کنند.",
-  "organization.groups.moderation.approved": "تأیید شد",
+  "organization.groups.moderation.approved": "تأییدشده",
   "organization.groups.moderation.pending": "در انتظار بازبینی",
-  "organization.groups.moderation.rejected": "رد شد",
+  "organization.groups.moderation.rejected": "ردشده",
   "organization.groups.moderationCount": "بازبینی ({count, number})",
   "organization.groups.moderationPolicy.all_messages": "بازبینی همهٔ پیام‌ها",
   "organization.groups.moderationPolicy.new_members": "بازبینی پیام‌های اعضای جدید",
@@ -1403,15 +1412,15 @@ export default {
   "organization.groups.yes": "روشن",
   "organization.invitations.ends": "انقضا",
   "organization.invitations.newLink": "پیوند جدید",
-  "organization.invitations.none": "دعوت‌نامهٔ در انتظاری نیست.",
+  "organization.invitations.none": "دعوت‌نامه‌ای در انتظار نیست.",
   "organization.invitations.resendEmail": "ارسال مجدد ایمیل",
-  "organization.invitations.resentNotice": "ایمیل دعوت دوباره به {email} فرستاده شد.",
+  "organization.invitations.resentNotice": "ایمیل دعوت دوباره به {email} ارسال شد.",
   "organization.invitations.revoke": "لغو",
   "organization.invitations.sent": "زمان ارسال",
   "organization.invitations.title": "دعوت‌نامه‌ها",
   "organization.join.anyone": "هرکسی که می‌تواند وارد شود",
   "organization.join.anyone.lead":
-    "هرکس مجاز به ورود به این استقرار باشد عضو می‌شود. فقط مدیران استقرار می‌توانند این گزینه را انتخاب کنند.",
+    "هرکسی که اجازهٔ ورود به این استقرار را داشته باشد، عضو می‌شود. فقط مدیران استقرار می‌توانند این گزینه را انتخاب کنند.",
   "organization.join.domain": "افراد دامنه‌های تأییدشدهٔ شما",
   "organization.join.domain.lead": "هرکس با نشانی تأییدشده در یکی از دامنه‌های تأییدشدهٔ شما وارد شود، عضو می‌شود.",
   "organization.join.invitation": "فقط دعوت‌شدگان",
@@ -1420,7 +1429,7 @@ export default {
   "organization.loading": "در حال بارگیری…",
   "organization.mail.all": "همهٔ فرستندگان",
   "organization.mail.allowed": "مجاز",
-  "organization.mail.denied": "مسدود شد",
+  "organization.mail.denied": "مسدود",
   "organization.mail.domains": "دامنه‌های مجاز",
   "organization.mail.effect": "دسترسی مؤثر",
   "organization.mail.everywhere": "داخل و خارج سازمان",
@@ -1446,13 +1455,13 @@ export default {
   "organization.organizations.deploymentOnly": "فقط مدیران استقرار می‌توانند سازمان‌های آن را ببینند.",
   "organization.organizations.failed": "تغییر سازمان ممکن نشد. برای بررسی دسترسی صفحه را بازخوانی کنید.",
   "organization.organizations.lead":
-    "همهٔ سازمان‌های این استقرار. نخستین مالک سازمانی هستید که ایجاد می‌کنید و با دعوت از فرد دیگری به‌عنوان مالک می‌توانید آن را واگذار کنید.",
+    "همهٔ سازمان‌های این استقرار. نخستین مالک هر سازمانی هستید که ایجاد می‌کنید و با دعوت از فرد دیگری به‌عنوان مالک می‌توانید آن را واگذار کنید.",
   "organization.organizations.members": "اعضای فعال",
   "organization.organizations.noMembership": "عضویت فعالی وجود ندارد",
   "organization.organizations.open": "رفتن به این سازمان",
   "organization.organizations.owner": "دعوت از مالک (اختیاری)",
   "organization.organizations.title": "سازمان‌ها",
-  "organization.orgchart.allDepartments": "همهٔ بخش‌های قابل مشاهده",
+  "organization.orgchart.allDepartments": "همهٔ بخش‌های قابل‌مشاهده",
   "organization.orgchart.collapseReports": "پنهان کردن زیردستان مستقیم",
   "organization.orgchart.departmentHeads": "مدیران بخش‌ها",
   "organization.orgchart.directReports": "زیردستان مستقیم",
@@ -1478,7 +1487,7 @@ export default {
   "organization.orgRoles.csvImport": "درون‌ریزی CSV",
   "organization.orgRoles.csvLabel": "محتوای CSV",
   "organization.orgRoles.csvLead":
-    "ردیف‌های CSV را با ستون‌های role، email، department_path (برای ریشه /) و scope (مقدار department_and_below یا department_only) جای‌گذاری کنید. پیش‌نمایش قبل از ذخیره تفکیک وظایف را بررسی می‌کند.",
+    "ردیف‌های CSV را با ستون‌های role، email، department_path («/» برای ریشه) و scope (مقدار department_and_below یا department_only) جای‌گذاری کنید. پیش‌نمایش قبل از ذخیره، تفکیک وظایف را بررسی می‌کند.",
   "organization.orgRoles.csvPreview": "پیش‌نمایش درون‌ریزی",
   "organization.orgRoles.csvSummary":
     "{total, number} ردیف · {assigned, number} تخصیص · {unchanged, number} بدون تغییر · {errors, number} خطا",
@@ -1510,7 +1519,7 @@ export default {
   "organization.orgRoles.resolveAction": "تعیین",
   "organization.orgRoles.resolveLead":
     "دارندگان فعال نقش را در هر بخش بر اساس تخصیص مستقیم، نزدیک‌ترین بخش بالادستی با ارث‌بری فعال یا پیش‌فرض ریشه بررسی کنید.",
-  "organization.orgRoles.resolveNone": "دارندهٔ فعالی برای این نقش در بخش پیدا نشد.",
+  "organization.orgRoles.resolveNone": "دارندهٔ فعالی برای این نقش در این بخش پیدا نشد.",
   "organization.orgRoles.resolveResult": "{role} · {source} ({path})",
   "organization.orgRoles.resolveTitle": "آزمایش تعیین نقش",
   "organization.orgRoles.rootDefault": "ریشهٔ سازمان (/)",
@@ -1520,7 +1529,7 @@ export default {
   "organization.orgRoles.sodLead": "از داشتن دو نقش متعارض توسط یک نفر در یک بخش جلوگیری کنید.",
   "organization.orgRoles.sodNone": "هنوز قاعده‌ای برای تعارض در تفکیک وظایف تعریف نشده است.",
   "organization.orgRoles.sodReason": "دلیل",
-  "organization.orgRoles.sodReasonPlaceholder": "مثلاً خط‌مشی کنترل دو نفره برای تأیید مالی",
+  "organization.orgRoles.sodReasonPlaceholder": "مثلاً خط‌مشی کنترل دونفره برای تأیید مالی",
   "organization.orgRoles.sodRemoveLead": "با حذف این قاعده می‌توان هر دو نقش را به یک نفر در همان بخش تخصیص داد.",
   "organization.orgRoles.sodRemoveTitle": "قاعدهٔ تعارض حذف شود؟",
   "organization.orgRoles.sodRoleA": "نقش اول",
@@ -1532,7 +1541,7 @@ export default {
   "organization.orgRoles.source.root_default": "پیش‌فرض ریشهٔ سازمان",
   "organization.orgRoles.title": "نقش‌های سازمانی",
   "organization.privacy.lead":
-    "اگر تعداد افراد گروه کمتر از آستانه باشد، شاخص‌های تجمیعی را در همهٔ داشبوردها و گزارش‌های نیروی انسانی پنهان کنید (پیش‌فرض {defaultSize, number}، حداقل مطلق {floor, number}).",
+    "اگر تعداد افراد گروه کمتر از آستانه باشد، شاخص‌های تجمیعی در همهٔ داشبوردها و گزارش‌های نیروی انسانی پنهان می‌شوند (پیش‌فرض {defaultSize, number}، حداقل مطلق {floor, number}).",
   "organization.privacy.minimumGroupSize": "حداقل اندازهٔ گروه",
   "organization.privacy.minimumGroupSizeLabel": "حداقل تعداد افراد در هر گروه",
   "organization.privacy.minimumGroupSizeLead":
@@ -1568,7 +1577,8 @@ export default {
   "organization.seats.enforcementLead":
     "انتخاب کنید با رسیدن به سقف، جایگاه جدید مسدود شود یا به مدیران هشدار داده شود.",
   "organization.seats.guests": "مهمانان: {count, number}",
-  "organization.seats.lead": "همه اعضای فعال به جز مهمانان و حساب‌های تعلیق‌شده شمرده می‌شوند.",
+  "organization.seats.lead":
+    "همهٔ اعضای فعال، از جمله کارمندان الگو، شمرده می‌شوند. مهمانان و اعضای تعلیق‌شده محاسبه نمی‌شوند.",
   "organization.seats.limitLabel": "سقف جایگاه‌های دارای مجوز (۱ تا ۳۰۰)",
   "organization.seats.limitLead": "حداکثر تعداد اعضای دارای مجوز در این سازمان.",
   "organization.seats.manage": "تنظیمات جایگاه‌ها",
@@ -1579,7 +1589,7 @@ export default {
   "organization.seats.status.over_limit": "از سقف جایگاه‌ها گذشته‌اید",
   "organization.seats.status.warning": "نزدیک سقف",
   "organization.seats.suspended": "تعلیق‌شده: {count, number}",
-  "organization.seats.title": "تعداد اعضا",
+  "organization.seats.title": "ظرفیت اعضا",
   "organization.seats.usage":
     "جایگاه‌های دارای مجوز استفاده‌شده: {active, number} از {limit, number} ({percent, number}٪)",
   "organization.seats.warningLabel": "آستانهٔ هشدار (٪)",
@@ -1595,10 +1605,10 @@ export default {
   "organization.spaces.confirmRemoval": "موارد حذف و لغو را بررسی کرده‌ام",
   "organization.spaces.count": "{count, number}",
   "organization.spaces.denied": "بررسی کنید که هم گروه و هم فضا را مدیریت می‌کنید و همهٔ اعضا شرایط پیوستن را دارند.",
-  "organization.spaces.description": "اعضا را با فضاهایی که مدیریت می‌کنید همگام کنید. پیوند دادن اختیاری است.",
+  "organization.spaces.description": "اعضا را با فضاهایی که مدیریت می‌کنید همگام‌سازی کنید. پیوند دادن اختیاری است.",
   "organization.spaces.destination": "فضا",
   "organization.spaces.existing": "پیوند به فضای موجود",
-  "organization.spaces.failed": "اعضا همگام نشدند. تنظیمات را بررسی کنید و دوباره تلاش کنید.",
+  "organization.spaces.failed": "همگام‌سازی اعضا انجام نشد. تنظیمات را بررسی کنید و دوباره تلاش کنید.",
   "organization.spaces.history":
     "خط‌مشی‌های دعوت و سابقهٔ گپ برای اعضای جدید اعمال می‌شود. دسترسی اعضای فعلی به سابقه تغییری نمی‌کند.",
   "organization.spaces.incremental": "حفظ سایر اعضا",
@@ -1612,7 +1622,7 @@ export default {
   "organization.spaces.mode": "همگام‌سازی اعضا",
   "organization.spaces.name": "نام فضا",
   "organization.spaces.new": "ایجاد فضای جدید",
-  "organization.spaces.none": "به فضایی پیوند نده",
+  "organization.spaces.none": "بدون پیوند به فضا",
   "organization.spaces.noOptions":
     "فضای دیگری در دسترس نیست. فقط فضاهایی نمایش داده می‌شوند که مدیریت می‌کنید و اجازهٔ پیوند می‌دهند.",
   "organization.spaces.pausedHint":
@@ -1621,7 +1631,7 @@ export default {
   "organization.spaces.remove": "حذف افرادی که گروه را ترک می‌کنند، مگر اینکه به روش دیگری هم اضافه شده باشند",
   "organization.spaces.removing": "برای حذف",
   "organization.spaces.retry": "تلاش مجدد",
-  "organization.spaces.reviewRemoval": "اعضایی که حذف یا دعوت‌نامه‌هایی که لغو می‌شوند",
+  "organization.spaces.reviewRemoval": "اعضایی که حذف می‌شوند یا دعوت‌نامه‌هایی که لغو می‌شوند",
   "organization.spaces.reviewTitle": "همگام‌سازی با «{name}»",
   "organization.spaces.saved": "تنظیمات همگام‌سازی فضا به‌روز شد",
   "organization.spaces.sharedHint":
@@ -1653,7 +1663,7 @@ export default {
   "organization.starterPack.category.industry": "حوزهٔ کاری",
   "organization.starterPack.category.operations": "عملیات و رشد",
   "organization.starterPack.cleanup":
-    "این بسته {count, number} مورد را پیگیری می‌کند. فایل‌های آن با همهٔ ویرایش‌ها به سطل زباله منتقل می‌شوند. ابتدا فایل‌های لازم را کپی کنید. الگوها و بخش‌های خالی بایگانی می‌شوند. نقش‌های واگذارشده، بخش‌های دارای عضو و سایر فایل‌ها باقی می‌مانند.",
+    "این بسته {count, number} مورد را پیگیری می‌کند. فایل‌های آن با همهٔ ویرایش‌ها به زباله‌دان منتقل می‌شوند. ابتدا فایل‌های لازم را کپی کنید. الگوها و بخش‌های خالی بایگانی می‌شوند. نقش‌های واگذارشده، بخش‌های دارای عضو و سایر فایل‌ها باقی می‌مانند.",
   "organization.starterPack.clearFilters": "پاک کردن فیلترها",
   "organization.starterPack.component.approvals": "الگوهای تأیید",
   "organization.starterPack.component.approvals.lead":
@@ -1661,14 +1671,14 @@ export default {
   "organization.starterPack.component.departments": "بخش‌ها و نقش‌ها",
   "organization.starterPack.component.departments.lead":
     "ساختار ازپیش‌تنظیم‌شدهٔ بخش‌ها و نقش‌های سازمانی بر اساس وظیفه، با امکان تعیین سقف تأیید.",
-  "organization.starterPack.component.policiesDrive": "درایو مشترک خط‌مشی‌ها",
+  "organization.starterPack.component.policiesDrive": "درایو اشتراکی خط‌مشی‌ها",
   "organization.starterPack.component.policiesDrive.lead":
-    "درایو مشترک حاوی اسناد اولیهٔ خط‌مشی‌ها که همهٔ اعضا می‌توانند بخوانند و مدیران می‌توانند ویرایش کنند.",
+    "درایو اشتراکی خط‌مشی‌ها با اسناد اولیهٔ خط‌مشی که برای همهٔ اعضا قابل خواندن و برای مدیران قابل ویرایش است.",
   "organization.starterPack.component.samples": "فایل‌های نمونه",
   "organization.starterPack.component.samples.lead": "سندها، صفحه‌گسترده‌ها یا ارائه‌های قابل ویرایش در «درایو من».",
   "organization.starterPack.component.skills": "مهارت‌های سازمان",
   "organization.starterPack.component.skills.lead":
-    "مهارت‌های منتشرشدهٔ سازمان به راهنمای خوشامدگویی اعضای تازه اضافه می‌شوند.",
+    "مهارت‌های منتشرشدهٔ سازمان به راهنمای خوشامدگویی اعضای جدید اضافه می‌شوند.",
   "organization.starterPack.componentsHeading": "انتخاب اجزای مورد نظر",
   "organization.starterPack.confirm": "«{name}» حذف شود؟",
   "organization.starterPack.continueNow": "اکنون ادامه دهید",
@@ -1687,23 +1697,24 @@ export default {
   "organization.starterPack.needsFiles": "به فایل‌های نمونه نیاز دارد",
   "organization.starterPack.new": "شروع در سازمانی جدید",
   "organization.starterPack.newLead":
-    "مالک سازمان جدید شما خواهید بود. این سازمان بدون بستهٔ آغازین شروع می‌کند. هر زمان بخواهید می‌توانید برگردید. چیزی کپی یا حذف نمی‌شود.",
+    "مالک سازمان جدید شما خواهید بود. این سازمان بدون بستهٔ آغازین راه‌اندازی می‌شود. هر زمان بخواهید می‌توانید برگردید. چیزی کپی یا حذف نمی‌شود.",
   "organization.starterPack.noMatches": "هیچ بستهٔ آغازینی با فیلتر فعلی مطابقت ندارد.",
   "organization.starterPack.people": "{count} نفر",
   "organization.starterPack.preparingCovers": "در حال آماده‌سازی پیش‌نمایش {index, number} از {total, number}…",
   "organization.starterPack.quickFiles":
-    "فایل‌ها، بخش‌ها، نقش‌ها، مهارت‌ها و الگوهای تأیید را به «{name}» اضافه کنید. بسته را می‌توانید در پنل مدیریت حذف کنید.",
-  "organization.starterPack.quickTeam": "افزودن {count} کارمند، گفتگوها و فایل‌ها به {name}.",
+    "فایل‌ها، بخش‌ها، نقش‌ها، مهارت‌ها و الگوهای تأیید را به «{name}» اضافه کنید. بسته را می‌توانید در بخش مدیریت حذف کنید.",
+  "organization.starterPack.quickTeam":
+    "{count} کارمند، گپ و فایل را به «{name}» اضافه می‌کند. بسته را می‌توانید در بخش مدیریت حذف کنید.",
   "organization.starterPack.removeAction": "حذف بستهٔ آغازین",
   "organization.starterPack.removedNotice":
-    "بستهٔ آغازین «{name}» حذف شد. می‌توانید دوباره آن را اعمال کنید یا بستهٔ دیگری را برگزینید.",
+    "بستهٔ آغازین «{name}» حذف شد. می‌توانید دوباره آن را اعمال کنید یا بستهٔ دیگری را انتخاب کنید.",
   "organization.starterPack.removing": "در حال حذف…",
   "organization.starterPack.safetyNote":
     "بسته را از «کنسول مدیریت › حساب › بسته‌های آغازین» حذف کنید. پیش از حذف، نمونه‌های ویرایش‌شده‌ای را که می‌خواهید نگه دارید کپی کنید.",
   "organization.starterPack.scope": "سازمان کنونی · {name}",
   "organization.starterPack.scopeBadge": "راه‌اندازی سازمان · اختیاری و قابل حذف در هر زمان",
   "organization.starterPack.searchLabel": "جستجوی بسته‌های آغازین",
-  "organization.starterPack.searchPlaceholder": "جستجو بر اساس حوزهٔ کاری، تیم یا گردش کار…",
+  "organization.starterPack.searchPlaceholder": "جستجو بر اساس حوزهٔ کاری، تیم یا گردش‌کار…",
   "organization.starterPack.showFiles": "نمایش فایل‌های نمونه",
   "organization.starterPack.statusApplied": "اعمال شد",
   "organization.starterPack.switch":
@@ -1722,18 +1733,18 @@ export default {
     "نام دامنهٔ خارجی مجاز هنگام فعال بودن محدودیت دامنه‌های مورد اعتماد را وارد کنید.",
   "organization.trustedDomains.domain": "دامنه",
   "organization.trustedDomains.lead":
-    "برای اشتراک‌گذاری فایل، دعوت از مهمان و پیام‌رسانی خارج از سازمان، دامنه‌های شرکای بیرونی را به فهرست مجاز اضافه کنید.",
+    "برای اشتراک‌گذاری فایل، دعوت از مهمانان و پیام‌رسانی خارج از سازمان، دامنه‌های شرکای خارجی را به فهرست مجاز اضافه کنید.",
   "organization.trustedDomains.list": "دامنه‌های مورد اعتماد شرکا",
   "organization.trustedDomains.none": "هنوز دامنه‌ای از شرکای مورد اعتماد در فهرست نیست.",
   "organization.trustedDomains.note": "یادداشت",
   "organization.trustedDomains.only":
-    "محدود کردن اشتراک‌گذاری بیرونی، دعوت مهمان و پیام‌رسانی خارجی به دامنه‌های مورد اعتماد",
+    "محدود کردن اشتراک‌گذاری خارجی، دعوت مهمانان و پیام‌رسانی خارج از سازمان به دامنه‌های مورد اعتماد",
   "organization.trustedDomains.onlyNote":
     "در صورت فعال‌سازی، فقط نشانی‌های دامنه‌های تأییدشدهٔ سازمان، اعضای داخلی و دامنه‌های شرکای فهرست زیر مجازند.",
   "organization.trustedDomains.placeholder": "partner.example",
   "organization.trustedDomains.policy": "خط‌مشی همکاری خارج از سازمان",
   "organization.trustedDomains.policyLead":
-    "تعیین کنید اشتراک‌گذاری بیرونی، دعوت مهمان و پیام‌رسانی خارجی به دامنه‌های مورد اعتماد محدود شود یا خیر.",
+    "تعیین کنید اشتراک‌گذاری خارجی، دعوت مهمانان و پیام‌رسانی خارج از سازمان به دامنه‌های مورد اعتماد محدود شود یا خیر.",
   "organization.trustedDomains.remove": "حذف",
   "organization.trustedDomains.removeLead":
     "در صورت فعال بودن محدودیت، درخواست‌های جدید اشتراک فایل، دعوت مهمان و پیام‌های خارجی به این دامنه رد می‌شوند. مجوزها و عضویت‌های فعلی تا زمان لغو باقی می‌مانند.",
@@ -1789,7 +1800,7 @@ export default {
     "پیوندی یک‌بارمصرف با اعتبار ۳۰ روز ایجاد می‌شود. آن را مستقیماً برای فرد دعوت‌شده بفرستید تا با تعیین نام و کلید عبور یا گذرواژه به سازمان بپیوندد.",
   "organization.users.inviteSentEmailNotice": "ایمیل دعوت به {email} فرستاده شد.",
   "organization.users.issueBatchActivation": "صدور کدهای فعال‌سازی",
-  "organization.users.lastOwner": "تنها مالک فعال گروه",
+  "organization.users.lastOwner": "تنها مالک فعال",
   "organization.users.lead":
     "افراد سازمان. کاربر تعلیق‌شده نمی‌تواند اینجا کار کند اما فایل‌هایش را نگه می‌دارد. با حذف فرد، عضویت و همهٔ دسترسی‌های ناشی از آن پایان می‌یابد.",
   "organization.users.link": "پیوند",
@@ -1797,14 +1808,15 @@ export default {
   "organization.users.moreActions": "اقدام‌های بیشتر برای {name}",
   "organization.users.noneMatching": "هیچ کاربری با این فیلتر مطابقت ندارد.",
   "organization.users.offboardLead":
-    "خروج این عضو ثبت، نشست‌های فعالش بسته، اختیارهای واگذارشده به عامل شخصی لغو و سهمیهٔ مجوزش آزاد می‌شود. نام و نسخه‌ای از نمایهٔ او در سوابق گذشته باقی می‌ماند.",
+    "خروج این عضو ثبت، نشست‌های فعالش بسته، اختیارات واگذارشده به عامل شخصی لغو و جایگاه او آزاد می‌شود. نام و نسخه‌ای از نمایهٔ او در سوابق گذشته باقی می‌ماند.",
   "organization.users.offboardReason": "یادداشت خروج (اختیاری)",
   "organization.users.offboardReasonPlaceholder": "مثلاً ترک شرکت یا پایان قرارداد",
   "organization.users.offboardTitle": "خروج {name} از سازمان ثبت شود؟",
   "organization.users.pendingBannerLabel": "حساب‌های در انتظار فعال‌سازی",
   "organization.users.pendingBannerLead":
     "کدها و پیوندهای فعال‌سازی یک‌بارمصرف صادر کنید تا اعضایی که حسابشان از پیش ساخته شده است بتوانند کلید عبور یا گذرواژه تنظیم کنند.",
-  "organization.users.pendingBannerTitle": "{count, number} عضو هنوز حساب خود را فعال نکرده‌اند",
+  "organization.users.pendingBannerTitle":
+    "{count, plural, one {# عضو هنوز حساب خود را فعال نکرده است} other {# عضو هنوز حساب خود را فعال نکرده‌اند}}",
   "organization.users.reactivate": "فعال‌سازی مجدد",
   "organization.users.reading": "تلفظ",
   "organization.users.readingLead":
@@ -1835,17 +1847,17 @@ export default {
   "organization.users.title": "کاربران",
   "organization.users.transferChoose": "انتخاب عضو",
   "organization.users.transferDrive":
-    "درایو و سندها: فایل‌ها، پوشه‌ها، سایت‌ها، گردش‌کارها و درایوهای مشترکی که فرد به‌تنهایی مدیریت می‌کند",
+    "درایو و سندها: فایل‌ها، پوشه‌ها، سایت‌ها، گردش‌کارها و درایوهای اشتراکی که فرد به‌تنهایی مدیریت می‌کند",
   "organization.users.transferLead":
     "پیوندها و تنظیمات اشتراک‌گذاری بدون تغییر به مالک جدید منتقل می‌شوند. هر فایل منتقل‌شده در گزارش ممیزی ثبت می‌شود. نسخه‌های بارگیری یا چاپ‌شده را نمی‌توان پس گرفت.",
   "organization.users.transferNotYours":
     "نقش مدیریتی شما اجازهٔ واگذاری فایل‌ها را نمی‌دهد. برای واگذاری به شخص دیگر، پیش از حذف این فرد از مدیر سازمان بخواهید فایل‌ها را منتقل کند.",
-  "organization.users.transferred": "{files, number} فایل و {drives, number} درایو مشترک منتقل شد.",
+  "organization.users.transferred": "{files, number} فایل و {drives, number} درایو اشتراکی منتقل شد.",
   "organization.users.transferredMore":
     "{count, number} گردش‌کار یا مورد دیگر نیز منتقل شد. گردش‌کارهایی که به نام مالک قبلی اجرا می‌شدند تا زمان فعال‌سازی توسط مالک جدید خاموش می‌مانند.",
   "organization.users.transferTitle": "انتقال داده‌ها",
   "organization.users.transferTo": "انتقال به",
-  "organization.users.viewTabs": "نماهای اعضای راهنما",
+  "organization.users.viewTabs": "نماهای اعضای فهرست",
   "organization.users.workspaceMail": "ایمیل فضای کاری",
   "organization.you": "شما",
 };

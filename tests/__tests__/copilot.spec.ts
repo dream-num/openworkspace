@@ -1327,7 +1327,7 @@ test("saved Sites and Forms link their own Drive covers in a private answer", as
     await expect(card.getByRole("button", { name: "Download" })).toHaveCount(0);
     await card.hover();
     await expect(card.locator(".ow-copy-action")).toHaveCSS("opacity", "1");
-    await expect(card.getByRole("button", { name: "Copy the link of " + file.name })).toBeVisible();
+    await expect(card.getByRole("button", { name: "Copy link to " + file.name })).toBeVisible();
     if ((await (await request.get("/workspace-api/server")).json()).modules.covers?.ready) {
       await expect(card.locator("img.file-cover")).toHaveCSS("opacity", "1", { timeout: 30_000 });
     }

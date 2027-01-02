@@ -3,7 +3,8 @@ export default {
   "notifications.admin.noOverrideAccess": "Você não pode editar a prioridade da organização.",
   "notifications.admin.urgentRisk": "P0 gera um alerta urgente e conta no limite diário.",
   "notifications.admin.rebase": "Manter meu rascunho com o valor atual",
-  "notifications.admin.concurrent": "{kind} não verificado. Reveja as regras e salve novamente.",
+  "notifications.admin.concurrent":
+    "{kind} não foi verificado. Revise as regras mais recentes e salve seu rascunho novamente.",
   "notifications.admin.resetKind": "Restaurar padrão de {kind}",
   "notifications.admin.onlyOverrides": "Só exceções",
   "notifications.admin.groupCount": "{total} tipos · {edited} editados",
@@ -14,8 +15,8 @@ export default {
   "notifications.admin.capAlertsEmpty": "Nenhum alerta de limite P0 excedido foi registrado.",
   "notifications.admin.capAlertsHeading": "Alertas de limite P0 excedido",
   "notifications.admin.capAlertsLead":
-    "O alerta é gerado sempre que alguém recebe mais itens P0 que o limite diário, para que os administradores possam tornar os critérios P0 mais rigorosos.",
-  "notifications.admin.cardCollapseSeconds": "Tempo padrão para recolher cartões em segundos (5–300)",
+    "O alerta é gerado sempre que alguém recebe mais itens P0 em um dia do que o limite diário, para que os administradores possam tornar os critérios de P0 mais rigorosos.",
+  "notifications.admin.cardCollapseSeconds": "Tempo padrão para recolher cartões automaticamente em segundos (5–300)",
   "notifications.admin.cardsEnabled": "Mostrar cartões no canto inferior direito da página",
   "notifications.admin.cardsNote": "Se desativado, ninguém verá cartões. Tudo continuará no sino e nos celulares.",
   "notifications.admin.channel": "Canal de entrega",
@@ -119,7 +120,7 @@ export default {
   "notifications.attention.delegatePlaceholder": "Pesquisar um colega…",
   "notifications.attention.desktopKinds": "Outros tipos de notificação na área de trabalho",
   "notifications.attention.desktopKindsHint":
-    "Itens P0 geram notificações na área de trabalho automaticamente. Selecione outros tipos que deseja receber nela.",
+    "Itens P0 geram notificações na área de trabalho automaticamente. Selecione os outros tipos que você quer receber na área de trabalho.",
   "notifications.attention.digestCreated": "Resumo criado. Itens: {count}.",
   "notifications.attention.digestEmpty": "Não há itens informativos ou recolhidos aguardando o resumo.",
   "notifications.attention.digestMail": "Enviar resumo por e-mail",
@@ -132,7 +133,7 @@ export default {
   "notifications.attention.factsCellsDeleted": "Células excluídas: {count}",
   "notifications.attention.factsExternal": "Alcança pessoas ou sistemas externos à organização",
   "notifications.attention.factsParagraphsDeleted": "Parágrafos excluídos: {count}",
-  "notifications.attention.filterDone": "Concluída",
+  "notifications.attention.filterDone": "Concluído",
   "notifications.attention.filterKind": "Filtrar por tipo",
   "notifications.attention.filterKinds": "Filtrar tipos de notificação",
   "notifications.attention.filterTodo": "A fazer",
@@ -160,21 +161,21 @@ export default {
   "notifications.attention.snooze15m": "15 min",
   "notifications.attention.snooze1h": "1 hora",
   "notifications.attention.snoozeTomorrow": "Amanhã",
-  "notifications.attention.snoozed": "Lembrete adiado.",
+  "notifications.attention.snoozed": "Adiado para mais tarde.",
   "notifications.attention.state.decided": "Decidido",
   "notifications.attention.state.dismissed": "Dispensado",
   "notifications.attention.state.expired": "Expirado",
   "notifications.attention.state.new": "Novo",
   "notifications.attention.state.presented": "Exibido",
   "notifications.attention.state.seen": "Visualizado",
-  "notifications.attention.state.snoozed": "Adiados",
+  "notifications.attention.state.snoozed": "Adiado",
   "notifications.attention.stopSuggesting": "Parar de sugerir este tipo",
   "notifications.attention.undo": "Desfazer",
   "notifications.attention.unmuteKind": "Restaurar {kind}",
   "notifications.attention.urgent": "Urgente",
   "notifications.attention.viewDetails": "Ver detalhes",
   "notifications.attention.viewResult": "Ver resultado",
-  "notifications.bellUnread": "Notificações não lidas: {count, number}",
+  "notifications.bellUnread": "{count, plural, one {Notificações: # não lida} other {Notificações: # não lidas}}",
   "notifications.channel.apns": "Apple (APNs)",
   "notifications.channel.calls": "Gateway de chamadas do Android",
   "notifications.channel.fcm": "Android (FCM)",
@@ -239,7 +240,7 @@ export default {
   "notifications.desk.sample.quote": "Enviar o orçamento à Globex agora?",
   "notifications.desk.sample.quoteLabel": "Total do orçamento",
   "notifications.desk.sample.quoteText":
-    "Seu agente sugere enviar a versão 3. Ela sai da empresa e não pode ser recolhida.",
+    "Seu agente sugere enviar a versão 3. Ela sai da empresa e o envio não pode ser desfeito.",
   "notifications.desk.sample.sales": "Vendas",
   "notifications.desk.sample.send": "Sim, enviar",
   "notifications.desk.sample.use": "Usar",
@@ -248,7 +249,7 @@ export default {
   "notifications.desk.waiting": "{count, plural, one {# decisão espera por você} other {# decisões esperam por você}}",
   "notifications.desktop.ask": "Seu navegador perguntará se este site pode mostrar notificações.",
   "notifications.desktop.blocked":
-    "Este navegador bloqueia as notificações do site. Primeiro permita-as nas configurações do site no navegador.",
+    "Este navegador bloqueia as notificações deste site. Primeiro, permita as notificações nas configurações do site no navegador.",
   "notifications.desktop.label": "Mostrar notificações na área de trabalho",
   "notifications.desktop.note":
     "Este navegador mostra cada nova notificação enquanto o espaço de trabalho estiver aberto nele.",
@@ -293,14 +294,14 @@ export default {
   "notifications.push.disabled": "O push no celular está desativado nesta organização.",
   "notifications.push.enabled": "O push no celular está ativado nesta organização.",
   "notifications.push.gateway.checking": "Verificando gateway…",
-  "notifications.push.gateway.incomplete": "Configure o URL do gateway e o token Bearer e verifique de novo.",
+  "notifications.push.gateway.incomplete": "Configure a URL do gateway e o token Bearer e verifique de novo.",
   "notifications.push.gateway.ready":
     "O gateway aceitou as credenciais e é compatível com o protocolo nativo de chamadas.",
   "notifications.push.gateway.rejected": "O gateway recusou as credenciais ou o protocolo. Confira a configuração.",
   "notifications.push.gateway.unavailable": "O gateway está ocupado ou inacessível. Tente de novo.",
   "notifications.push.gatewayCheck": "Verificar gateway de chamadas",
   "notifications.push.gatewayMissing":
-    "As chamadas do fabricante estão ativadas, mas falta o URL do gateway ou o token Bearer.",
+    "As chamadas do fabricante estão ativadas, mas falta a URL do gateway ou o token Bearer.",
   "notifications.push.gatewayOff":
     "As chamadas do fabricante usam o push comum. Ative um gateway dedicado para os canais nativos de chamada aprovados.",
   "notifications.push.gatewayOn":
@@ -320,7 +321,7 @@ export default {
     "O status das credenciais mostra os provedores com todas as configurações obrigatórias. Envie um teste para verificar a conexão.",
   "notifications.push.testHeading": "Testar entrega nos seus celulares",
   "notifications.push.testNotCreated":
-    "Ative as notificações de teste no app nas configurações de notificações e tente de novo.",
+    "Ative as notificações de teste no app em Configurações de notificações e tente novamente.",
   "notifications.push.testNote":
     "O processo em segundo plano registra a resposta de cada provedor. Confira no celular o recebimento e o comportamento das chamadas recebidas.",
   "notifications.push.title": "Push no celular",
@@ -350,6 +351,6 @@ export default {
     "O que espera sua decisão: o número principal, a pergunta e os botões para decidir aqui.",
   "notifications.widget.decisions.label": "Decisões",
   "notifications.widget.statistics.description":
-    "Quantas vezes as notificações interromperam você hoje, por hora e por app, e uma sugestão para reduzir.",
+    "Quantas notificações chegaram hoje, quantas interromperam você e a opção de enviar o tipo mais frequente só para a lista.",
   "notifications.widget.statistics.label": "Estatísticas de notificações",
 };

@@ -14,7 +14,7 @@ export default {
     reviewTask: "Revisar tarefas atrasadas e registros comerciais monitorados",
     reviewSchedule: "Às segundas-feiras, às 9h",
     reviewCheck: "Verificar sinais de risco no trabalho acessível",
-    text: "Texto a resumir.",
+    text: "Texto para resumir.",
     title: "Nome do novo documento.",
     topic: "Tema e pontos que o resumo deve abordar.",
     question: "O que você quer descobrir.",
@@ -47,7 +47,7 @@ export default {
     subject: "Assunto",
     longDraft: "Revise as decisões e ações na etapa da ata desta execução. O rascunho inclui o texto completo.",
     reportLink:
-      "Cole o link da versão revisada da tarefa do funcionário ou da janela de compartilhamento de relatório.",
+      "Cole o link da versão revisada da tarefa do funcionário ou da janela de compartilhamento do relatório.",
     reportSender: "Endereço interno atribuído ao agente da organização.",
     reportRecipient: "E-mail de quem receberá o relatório.",
     reportSubject: "Assunto que o destinatário verá.",
@@ -62,7 +62,7 @@ export default {
     },
     brief: {
       name: "Escrever um resumo de uma página",
-      description: "Indique um tema para um modelo redigir um resumo de uma página e salvá-lo como documento no Drive.",
+      description: "Indique um tema para o modelo redigir um resumo de uma página e salvá-lo como documento no Drive.",
       steps: ["Indicar um tema para começar", "Escrever o resumo em um documento"],
     },
     research: {
@@ -76,7 +76,7 @@ export default {
       ],
     },
     "new-file": {
-      name: "Avisar uma conversa quando uma planilha for criada",
+      name: "Notificar uma conversa quando uma planilha for criada",
       description:
         "Quando alguém criar uma planilha no Drive, publique o nome dela em uma conversa do Chat à sua escolha.",
       steps: ["Quando uma planilha é criada no Drive", "Publicar o nome em uma conversa do Chat"],
@@ -113,15 +113,15 @@ export default {
         "Quando a ata estiver pronta, salve o texto com citações no Drive e receba uma notificação com o link para o documento.",
       steps: [
         "Sua ata particular está pronta",
-        "Criar um documento pessoal para essa versão",
+        "Criar um documento particular para essa versão",
         "Receber um aviso quando o documento estiver disponível",
       ],
     },
     "meeting-action-tasks": {
       name: "Sugerir tarefas a partir das reuniões que organizo",
       description:
-        "Quando a ata tem ações novas ou editadas, tarefas pendentes são propostas aos funcionários indicados. As ações sem responsável vão para você. Cada funcionário decide se aceita.",
-      steps: ["A ata da sua reunião contém ações", "Propor cada ação uma vez ao responsável ou a você"],
+        "Quando a ata tiver ações novas ou editadas, serão sugeridas tarefas aos funcionários indicados. As ações sem responsável vão para você, e cada funcionário decide se aceita.",
+      steps: ["A ata da sua reunião contém ações", "Sugerir cada ação ao responsável ou a você"],
     },
     "org-database-sync": {
       name: "Sincronizar um nó de banco de dados publicado com uma planilha (conta de serviço)",
@@ -147,7 +147,7 @@ export default {
         "Toda segunda-feira de manhã, leia as novidades de um serviço conectado de pesquisa ou extração de conteúdo, resuma as principais mudanças com citações e salve o resumo como documento no Drive.",
       steps: [
         "Iniciar toda segunda-feira às 09:00",
-        "Ler a fonte externa de pesquisa ou leitura conectada",
+        "Consultar o serviço externo conectado de pesquisa ou leitura",
         "Resumir os resultados com citações em um documento no Drive",
       ],
     },
@@ -157,7 +157,7 @@ export default {
         "Insira o objetivo da reunião na descrição da Agenda. Ao criar uma reunião com convidados, revise a pauta sugerida e salve o resumo no seu Drive particular.",
       steps: [
         "Você cria uma reunião com objetivo e convidados na Agenda",
-        "Rascunhar uma pauta com base no objetivo e horário",
+        "Rascunhar uma pauta com base no objetivo e no horário",
         "Revisar o resumo e aprovar o salvamento no Drive",
       ],
     },
@@ -178,7 +178,7 @@ export default {
       steps: [
         "Sua ata particular está pronta",
         "Revisar o texto do e-mail e a caixa de destino",
-        "Aprovar para salvar um rascunho em E-mail",
+        "Aprovar para salvar um rascunho no E-mail",
       ],
     },
     "meeting-report-delivery": {
@@ -194,13 +194,13 @@ export default {
     "personal-weekly-report": {
       name: "Rascunhar meu relatório semanal",
       description:
-        "Escolha quando seu agente prepara um relatório editável do trabalho da semana e envia para você em uma conversa particular do Chat.",
+        "Escolha quando seu agente prepara um relatório editável do trabalho da semana e o envia para você em uma conversa particular do Chat.",
       steps: ["Escolher o horário semanal", "Reunir meu trabalho desta semana", "Revisar o relatório particular"],
     },
     "personal-mail-followups": {
       name: "Encontrar e-mails que preciso acompanhar",
       description:
-        "No horário escolhido, encontre solicitações que você não respondeu e compromissos que assumiu. Revise em particular a tarefa pendente e a resposta sugerida.",
+        "No horário escolhido, encontre solicitações que você ainda não respondeu e compromissos que assumiu. Revise em particular a tarefa pendente e a resposta sugerida.",
       steps: [
         "Escolher quando verificar meu e-mail pessoal",
         "Encontrar solicitações sem resposta e compromissos",

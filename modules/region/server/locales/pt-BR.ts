@@ -1,9 +1,10 @@
 export default {
   "region.finding.blocked": "Não é possível iniciar o plano: {findings}",
   "region.finding.elsewhere":
-    "Os dados estão em {source} e esta implantação em {home}. Solicite a migração na implantação que mantém os dados.",
+    "Os dados desta organização estão na região {source}, e esta implantação está na região {home}. A migração deve ser solicitada à implantação que armazena os dados.",
   "region.finding.idle": "Não há tarefas em andamento na organização.",
-  "region.finding.missing": "Armazenamento necessário não registrado em {target}: {storage}.",
+  "region.finding.missing":
+    "A região {target} não está registrada para manter {storage}, recurso necessário à organização em qualquer local.",
   "region.finding.none": "Nenhum provedor informou onde armazena ou processa os dados.",
   "region.finding.outside": "Após a migração, a política de residência não permitiria estes provedores: {providers}.",
   "region.finding.policy": "A política de residência permite armazenar dados na região {target}.",
@@ -13,7 +14,7 @@ export default {
   "region.finding.source": "Os dados da organização estão aqui, em {source}.",
   "region.finding.target": "Armazenamento na região {target}: {storage}.",
   "region.finding.tasks":
-    "Tarefas em andamento: {count, plural, other {#}}. Serão pausadas durante a transição e retomadas depois.",
+    "{count, plural, one {Há # tarefa da organização em andamento. Ela será pausada durante a transição e retomada depois.} other {Há # tarefas da organização em andamento. Elas serão pausadas durante a transição e retomadas depois.}}",
   "region.finding.transport":
     "Esta implantação de uma só região não permite transferências entre regiões. Cada região exige uma célula com armazenamento próprio.",
   "region.finding.unregistered": "Um administrador da implantação precisa registrar a região {target} primeiro.",
@@ -28,13 +29,13 @@ export default {
     "As traduções de {missing, number} dos {count, number} idiomas da interface aguardam revisão.",
   "region.operations.moves": "As organizações podem ser movidas para outra região.",
   "region.operations.noMoves":
-    "Esta implantação usa uma única região. É possível planejar uma mudança, mas não iniciá-la.",
+    "Esta implantação usa uma única região. É possível planejar uma migração, mas não iniciá-la.",
   "region.operations.none": "Nenhum módulo declarou provedores externos ao armazenamento do espaço de trabalho.",
   "region.operations.providerFailure":
     "{modules} não pôde informar onde seus provedores armazenam e processam dados. {reason}",
   "region.operations.providers":
     "{count, plural, one {# provedor declarou onde armazena e processa dados.} other {# provedores declararam onde armazenam e processam dados.}}",
-  "region.operations.residency": "A verificação de residência de dados responde. A política é lida de {keys}.",
+  "region.operations.residency": "A verificação de residência de dados está respondendo. A política é lida de {keys}.",
   "region.operations.residencyFailure":
     "Não é possível verificar a residência dos dados. As tarefas que armazenam, processam ou enviam dados da organização são suspensas. {reason}",
   "region.operations.timeZones": "Banco de fusos horários IANA, versão {version}, com {count, number} fusos.",
@@ -57,5 +58,5 @@ export default {
     "Esta implantação não reconhece a região {region} da organização. Nenhuma operação será feita com os dados até que um operador registre a região.",
   "region.policy.unspecified": "A política de residência de dados limita os destinos, mas nenhum foi informado.",
   "region.refusal.region": "Não há nenhuma região {region}.",
-  "region.refusal.move": "Não existe essa transferência nesta organização.",
+  "region.refusal.move": "Não existe essa migração nesta organização.",
 };

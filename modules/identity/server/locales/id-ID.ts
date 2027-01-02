@@ -12,7 +12,7 @@ export default {
     "Seseorang mengubah akun layanan ini setelah Anda membukanya. Muat ulang untuk melihat perubahan.",
   "identity.shared.handover":
     "Transfer akun layanan anggota ini sebelum menjadikannya tamu atau menghapusnya dari organisasi.",
-  "identity.shared.input": "Masukkan nama dan tujuan atau ubah satu setelan pengelolaan setiap kali.",
+  "identity.shared.input": "Masukkan nama dan tujuan, atau lakukan satu perubahan pengelolaan pada satu waktu.",
   "identity.shared.unavailable": "Pengelolaan agen bersama tidak tersedia.",
   "identity.shared.inactive": "Tunjuk penanggung jawab dengan akun aktif sebelum mengaktifkan agen ini.",
   "identity.platform.revoked":
@@ -20,13 +20,13 @@ export default {
   "identity.platformSchedule.summary":
     "Laporan mingguan, {start}–{end}. File ditambahkan: {added}. File diubah: {changed}.",
   "identity.platformSchedule.quiet":
-    "Laporan mingguan, {start}–{end}. Tidak ada file yang masih ada di sini yang ditambahkan atau diubah pada minggu itu.",
+    "Laporan mingguan, {start}–{end}. Tidak ada file yang masih tersisa di sini yang ditambahkan atau diubah pada minggu tersebut.",
   "identity.platformSchedule.more": "dan {count} lainnya",
   "identity.platformSchedule.stillPresent":
-    "Laporan ini mencantumkan file yang masih ada di sini dan ditambahkan atau diubah selama minggu tersebut.",
+    "Laporan ini mencantumkan file yang masih tersisa dan ditambahkan atau diubah selama minggu tersebut.",
   "identity.platformSchedule.refused": "Akun pelaporan tidak memiliki akses ke laporan mingguan.",
   "identity.platformLink.invitation":
-    "Tautkan akun chat Anda ke Open Workspace untuk menggunakan sebutan. Tinjau dan konfirmasikan tautan di {url}",
+    "Login ke Open Workspace, periksa kedua akun, lalu tautkan akun chat Anda. Setelah itu, kirim ulang pesan Anda. {url}",
   "identity.platformLink.privateRefused":
     "Bot tidak dapat mengirim pesan pribadi untuk menautkan akun Anda. Izinkan pesan pribadi dari bot (di Teams, tambahkan aplikasinya untuk Anda sendiri), lalu sebut lagi bot tersebut.",
   "identity.platformLink.privateRefused.googlechat":
@@ -48,7 +48,7 @@ export default {
   "identity.platformAgent.no_model": "{agent} tidak tersedia.",
   "identity.platformAgent.private": "{agent} menjawab secara pribadi.",
   "identity.platformAgent.privateAnswer":
-    "{answer}\n\n{named, select, yes {Hanya Anda yang melihat jawaban dari {agent} ini.} other {Hanya Anda yang melihat jawaban ini.}} Untuk mempostingnya ke percakapan, buka {url}",
+    "{answer}\n\n{named, select, yes {Hanya Anda yang melihat jawaban ini dari {agent}.} other {Hanya Anda yang melihat jawaban ini.}} Untuk mempostingnya ke percakapan, buka {url}",
   "identity.platformTarget.test":
     "Ini pesan uji dari Open Workspace. Pesan yang dikirim dari ruang kerja ke {target} akan tiba di sini.",
 };

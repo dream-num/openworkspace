@@ -394,7 +394,7 @@ export default {
     away: "Absència",
     focus: "Concentració",
     rate: "% ocupat",
-    hint: "El temps disponible exclou permisos, reunions i blocs de concentració. El corall indica els dies amb excés de reserves.",
+    hint: "El temps disponible exclou permisos, reunions i blocs de concentració. El color corall indica els dies amb excés de reserves.",
   },
   pulse: {
     tab: "14 dies",

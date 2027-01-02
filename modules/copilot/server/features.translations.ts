@@ -6,7 +6,7 @@ export default {
     "copilot.agentWork": {
       name: "工作區代理程式自主執行",
       description:
-        "個人代理程式會在工作時間內依排程自主執行，也會在發生與本人相關的事項時執行，並傳送變更內容及工作區工具為本人傳回的結果。",
+        "個人代理程式會在工作時間依排程自主執行，也會在發生與使用者相關的事項時觸發，並傳送變更內容及工作區工具為使用者傳回的結果。",
       off: "組織尚未啟用自主工作。管理員可在「AI 模型與政策 › 功能」中啟用。",
       noModel: "組織尚未為自主工作選擇模型。管理員可在「AI 模型與政策 › 功能」中選擇。",
     },
@@ -16,7 +16,7 @@ export default {
     },
     "copilot.assistant": {
       name: "Copilot",
-      description: "側邊欄助理會回答問題並代為操作，將您的要求及工作區工具為您傳回的內容傳送給模型。",
+      description: "側邊欄助理會回答問題並代為操作，並將你的要求及工作區工具為你傳回的內容傳送給模型。",
       off: "組織尚未啟用 Copilot。管理員可前往「管理控制台 › 應用程式 › AI 與知識 › AI 模型與政策 › 功能」啟用。",
       noModel: "組織尚未為 Copilot 選擇模型。管理員可在「AI 模型與政策 › 功能」中選擇。",
     },
@@ -36,9 +36,9 @@ export default {
   },
   "zh-HK": {
     "copilot.agentWork": {
-      name: "工作區代理自主執行",
+      name: "工作區代理程式自主執行",
       description:
-        "個人代理會在工作時間內按排程自主執行，亦會在發生與本人相關的事項時執行，並傳送變更內容及工作區工具為本人傳回的結果。",
+        "代理程式會在工作時間內按排程自主執行，亦會在發生與用戶相關的事項時執行，並傳送變更內容及工作區工具為用戶傳回的結果。",
       off: "機構尚未啟用自主工作。管理員可在「AI 模型及政策 › 功能」中啟用。",
       noModel: "機構尚未為自主工作選擇模型。管理員可在「AI 模型及政策 › 功能」中選擇。",
     },
@@ -53,8 +53,8 @@ export default {
       noModel: "機構尚未為 Copilot 選擇模型。管理員可在「AI 模型及政策 › 功能」中選擇。",
     },
     "copilot.callHosting": {
-      name: "代理主持會議",
-      description: "獲委任的工作區代理會在即時通話中輪流發言，根據共享資料回答問題，並透過通話語音播放回覆。",
+      name: "代理程式主持會議",
+      description: "獲委任的工作區代理程式會在即時通話中輪流發言，根據共用資料回答問題，並透過通話語音播放回覆。",
     },
     "copilot.dictation": {
       name: "Copilot 語音輸入",
@@ -68,9 +68,9 @@ export default {
   },
   "ja-JP": {
     "copilot.agentWork": {
-      name: "ワークスペース エージェントの自律実行",
+      name: "ワークスペースエージェントの自律実行",
       description:
-        "各自のエージェントが勤務時間内の予定に従い、また本人に関係する出来事があると自律的に動作します。変更内容と本人向けのツールの結果を送信します。",
+        "各自のエージェントが勤務時間内のスケジュールに従ってタスクを実行し、本人に関係する出来事が発生した際にも自律的に対応します。変更内容と、ツールから本人に返された結果を送信します。",
       off: "組織で自律タスクが無効です。管理者は［AI モデルとポリシー › 機能］で有効にできます。",
       noModel: "組織で自律タスク用のモデルが未選択です。管理者は［AI モデルとポリシー › 機能］で選択できます。",
     },
@@ -88,7 +88,7 @@ export default {
     "copilot.callHosting": {
       name: "エージェントによる会議の進行",
       description:
-        "指名されたワークスペース エージェントが通話に参加し、順番に発言して、共有資料に基づき音声で質問に答えます。",
+        "指名されたワークスペースエージェントが通話に参加し、順番に発言して、参加者全員が閲覧できる資料に基づき音声で質問に答えます。",
     },
     "copilot.dictation": {
       name: "Copilot の音声入力",
@@ -104,12 +104,12 @@ export default {
     "copilot.agentWork": {
       name: "워크스페이스 에이전트 자율 실행",
       description:
-        "개인 에이전트가 근무 시간 내 일정에 따라 또는 본인과 관련된 일이 생길 때 자율적으로 작업합니다. 변경 내용과 워크스페이스 도구가 본인에게 반환한 결과를 전송합니다.",
+        "워크스페이스 에이전트가 근무 시간 중 일정에 따라 작업하거나 사용자와 관련된 사항이 발생할 때 자율적으로 처리합니다. 변경 내용과 워크스페이스 도구가 사용자에게 반환한 결과를 전송합니다.",
       off: "조직에서 자율 작업을 사용 설정하지 않았습니다. 관리자가 AI 모델 및 정책 › 기능에서 켤 수 있습니다.",
       noModel: "조직에서 자율 작업 모델을 선택하지 않았습니다. 관리자가 AI 모델 및 정책 › 기능에서 선택할 수 있습니다.",
     },
     "copilot.answersAloud": {
-      name: "Copilot 답변 읽어주기",
+      name: "Copilot 답변 읽어 주기",
       description: "요청 시 Copilot의 답변 텍스트를 음성 모델로 보내 읽어 줍니다.",
     },
     "copilot.assistant": {
@@ -122,7 +122,7 @@ export default {
     "copilot.callHosting": {
       name: "에이전트의 회의 진행",
       description:
-        "지정된 워크스페이스 에이전트가 실시간 통화에서 차례로 발언하며 공유 자료를 바탕으로 질문에 음성으로 답합니다.",
+        "지정된 워크스페이스 에이전트가 실시간 통화에서 차례로 발언하며, 모든 참석자가 볼 수 있는 자료를 바탕으로 질문에 음성으로 답합니다.",
     },
     "copilot.dictation": {
       name: "Copilot 음성 입력",
@@ -138,7 +138,7 @@ export default {
     "copilot.agentWork": {
       name: "Exécution autonome de l’agent de l’espace de travail",
       description:
-        "L’agent personnel agit seul selon un planning pendant les heures de travail et lors d’événements concernant la personne. Il envoie les changements et les résultats des outils de l’espace de travail pour cette personne.",
+        "L’agent de l’espace de travail agit de façon autonome selon un planning pendant les heures de travail et lors d’événements concernant l’utilisateur. Il transmet les modifications et les résultats des outils de l’espace de travail pour cet utilisateur.",
       off: "Les tâches autonomes sont désactivées dans votre organisation. Un administrateur peut les activer dans Modèles et règles d’IA › Fonctionnalités.",
       noModel:
         "Votre organisation n’a pas choisi de modèle pour les tâches autonomes. Un administrateur peut en choisir un dans Modèles et règles d’IA › Fonctionnalités.",
@@ -172,7 +172,7 @@ export default {
   },
   "de-DE": {
     "copilot.agentWork": {
-      name: "Selbstständiger Arbeitsbereichsagent",
+      name: "Selbstständiger Arbeitsbereich-Agent",
       description:
         "Der persönliche Agent arbeitet selbstständig nach Zeitplan während der Arbeitszeit und bei relevanten Ereignissen. Er sendet Änderungen und die für die Person bereitgestellten Ergebnisse der Werkzeuge im Arbeitsbereich.",
       off: "Autonome Aufgaben sind für Ihre Organisation deaktiviert. Die Administration kann sie unter KI-Modelle und Richtlinien › Funktionen aktivieren.",
@@ -194,7 +194,7 @@ export default {
     "copilot.callHosting": {
       name: "Besprechungsleitung durch einen Agenten",
       description:
-        "Der benannte Arbeitsbereichsagent beteiligt sich abwechselnd am laufenden Gespräch und beantwortet Fragen per Sprache anhand gemeinsamer Quellen.",
+        "Der beauftragte Arbeitsbereich-Agent beteiligt sich reihum am laufenden Gespräch und beantwortet Fragen per Sprache anhand gemeinsamer Quellen.",
     },
     "copilot.dictation": {
       name: "Spracheingabe in Copilot",
@@ -211,7 +211,7 @@ export default {
     "copilot.agentWork": {
       name: "Ejecución autónoma del agente del espacio de trabajo",
       description:
-        "El agente personal actúa por su cuenta según un horario laboral y cuando ocurre algo que afecta a la persona. Envía los cambios y los resultados de las herramientas del espacio de trabajo para ella.",
+        "El agente actúa por su cuenta en horario laboral y cuando ocurre algo relacionado contigo. Envía los cambios y los resultados de las herramientas del espacio de trabajo.",
       off: "Tu organización no ha activado las tareas autónomas. Un administrador puede activarlas en Modelos y políticas de IA › Funciones.",
       noModel:
         "Tu organización no ha elegido un modelo para tareas autónomas. Un administrador puede elegir uno en Modelos y políticas de IA › Funciones.",
@@ -232,7 +232,7 @@ export default {
     "copilot.callHosting": {
       name: "Reuniones dirigidas por un agente",
       description:
-        "El agente designado del espacio participa por turnos en la llamada y responde en voz alta a preguntas a partir de fuentes compartidas.",
+        "El agente del espacio de trabajo designado interviene por turnos en la llamada en directo y responde por voz a partir de información que todos los participantes pueden leer.",
     },
     "copilot.dictation": {
       name: "Entrada de voz en Copilot",
@@ -248,7 +248,7 @@ export default {
     "copilot.agentWork": {
       name: "Execució autònoma de l’agent de l’espai de treball",
       description:
-        "L’agent personal actua sol segons un horari dins la jornada laboral i quan passa alguna cosa que afecta la persona. Envia els canvis i els resultats de les eines de l’espai de treball per a ella.",
+        "L’agent de l’espai de treball executa tasques programades en horari laboral i actua quan hi ha novetats que t’afecten. Envia els canvis i els resultats de les eines de l’espai de treball en nom teu.",
       off: "L’organització no ha activat les tasques autònomes. Un administrador les pot activar a Models i polítiques d’IA › Funcions.",
       noModel:
         "L’organització no ha triat cap model per a tasques autònomes. Un administrador en pot triar un a Models i polítiques d’IA › Funcions.",
@@ -256,20 +256,20 @@ export default {
     "copilot.answersAloud": {
       name: "Lectura de respostes de Copilot",
       description:
-        "Envia el text de la resposta de Copilot a un model de veu perquè el llegeixi en veu alta quan es demana.",
+        "Envia el text de la resposta de Copilot a un model de veu perquè el llegeixi en veu alta quan ho demanis.",
     },
     "copilot.assistant": {
       name: "Copilot",
       description:
         "L’assistent del tauler lateral respon i actua en nom teu. Envia la petició i els resultats que et retornen les eines de l’espai de treball.",
-      off: "L’organització no ha activat Copilot. Un administrador el pot activar a Administració › Aplicacions › IA i coneixement › Models i polítiques d’IA › Funcions.",
+      off: "L’organització no ha activat Copilot. Un administrador el pot activar a Consola d’administració › Aplicacions › IA i coneixement › Models i polítiques d’IA › Funcions.",
       noModel:
         "L’organització no ha triat cap model per a Copilot. Un administrador en pot triar un a Models i polítiques d’IA › Funcions.",
     },
     "copilot.callHosting": {
       name: "Reunions dirigides per un agent",
       description:
-        "L’agent designat de l’espai participa per torns a la trucada i respon en veu alta les preguntes a partir de fonts compartides.",
+        "L’agent de l’espai de treball designat intervé per torns a la trucada i respon en veu alta les preguntes a partir de materials accessibles per a tots els participants.",
     },
     "copilot.dictation": {
       name: "Entrada de veu a Copilot",
@@ -283,9 +283,9 @@ export default {
   },
   "it-IT": {
     "copilot.agentWork": {
-      name: "Esecuzione autonoma dell’agente dell’area di lavoro",
+      name: "Esecuzione autonoma dell’agente dello spazio di lavoro",
       description:
-        "L’agente personale agisce in autonomia in base a una pianificazione in orario di lavoro e quando accade qualcosa che riguarda la persona. Invia le modifiche e i risultati degli strumenti dell’area di lavoro per lei.",
+        "L’agente esegue attività in autonomia secondo una pianificazione durante l’orario di lavoro e quando si verificano eventi che ti riguardano. Invia le modifiche e i risultati degli strumenti dello spazio di lavoro per tuo conto.",
       off: "Le attività autonome sono disattivate nella tua organizzazione. Un amministratore può attivarle in Modelli e criteri IA › Funzionalità.",
       noModel:
         "La tua organizzazione non ha scelto un modello per le attività autonome. Un amministratore può sceglierne uno in Modelli e criteri IA › Funzionalità.",
@@ -298,15 +298,15 @@ export default {
     "copilot.assistant": {
       name: "Copilot",
       description:
-        "L’assistente nel pannello laterale risponde e agisce per tuo conto. Invia la richiesta e i risultati restituiti per te dagli strumenti dell’area di lavoro.",
-      off: "Copilot è disattivato nella tua organizzazione. Un amministratore può attivarlo in Amministrazione › App › IA e conoscenza › Modelli e criteri IA › Funzionalità.",
+        "L’assistente nel pannello laterale risponde e agisce per tuo conto. Invia la richiesta e i risultati restituiti per te dagli strumenti dello spazio di lavoro.",
+      off: "Copilot è disattivato nella tua organizzazione. Un amministratore può attivarlo in Console di amministrazione › App › IA e Conoscenze › Modelli e criteri IA › Funzionalità.",
       noModel:
         "La tua organizzazione non ha scelto un modello per Copilot. Un amministratore può sceglierne uno in Modelli e criteri IA › Funzionalità.",
     },
     "copilot.callHosting": {
       name: "Riunioni moderate da un agente",
       description:
-        "L’agente incaricato dell’area di lavoro interviene a turno nella chiamata e risponde a voce alle domande in base alle fonti condivise.",
+        "L’agente dello spazio di lavoro incaricato interviene a turno nella chiamata e risponde a voce alle domande in base alle fonti condivise.",
     },
     "copilot.dictation": {
       name: "Digitazione vocale in Copilot",
@@ -322,7 +322,7 @@ export default {
     "copilot.agentWork": {
       name: "Execução autônoma do agente do espaço de trabalho",
       description:
-        "O agente pessoal atua sozinho conforme uma agenda no horário de trabalho e quando algo diz respeito à pessoa. Envia as alterações e os resultados que as ferramentas do espaço de trabalho retornam para ela.",
+        "Seu agente atua de forma autônoma conforme uma agenda no horário de trabalho e quando algo diz respeito a você. Envia as alterações e os resultados retornados pelas ferramentas do espaço de trabalho.",
       off: "As tarefas autônomas estão desativadas na sua organização. Um administrador pode ativá-las em Modelos e políticas de IA › Recursos.",
       noModel:
         "Sua organização não escolheu um modelo para tarefas autônomas. Um administrador pode escolher um em Modelos e políticas de IA › Recursos.",
@@ -334,7 +334,7 @@ export default {
     "copilot.assistant": {
       name: "Copilot",
       description:
-        "O assistente no painel lateral responde e age em seu nome. Envia sua solicitação e os resultados que as ferramentas do espaço de trabalho retornam para você.",
+        "O assistente no painel lateral responde e age em seu nome. Envia sua solicitação e os resultados retornados pelas ferramentas do espaço de trabalho.",
       off: "O Copilot está desativado na sua organização. Um administrador pode ativá-lo em Administração › Apps › IA e conhecimento › Modelos e políticas de IA › Recursos.",
       noModel:
         "Sua organização não escolheu um modelo para o Copilot. Um administrador pode escolher um em Modelos e políticas de IA › Recursos.",
@@ -342,7 +342,7 @@ export default {
     "copilot.callHosting": {
       name: "Reuniões conduzidas por um agente",
       description:
-        "O agente designado do espaço participa da chamada ao vivo na sua vez e responde por voz às perguntas com base nas fontes compartilhadas.",
+        "O agente designado do espaço de trabalho participa da chamada ao vivo por turnos e responde por voz às perguntas com base nas fontes compartilhadas.",
     },
     "copilot.dictation": {
       name: "Digitação por voz no Copilot",
@@ -356,7 +356,7 @@ export default {
   },
   "ru-RU": {
     "copilot.agentWork": {
-      name: "Автономная работа агента пространства",
+      name: "Автономная работа агента рабочего пространства",
       description:
         "Личный агент работает самостоятельно по расписанию в рабочее время и при событиях, касающихся пользователя. Отправляет изменения и результаты, полученные для пользователя от инструментов рабочего пространства.",
       off: "В организации отключены автономные задачи. Администратор может включить их в разделе «Модели и политики ИИ › Функции».",
@@ -370,8 +370,8 @@ export default {
     "copilot.assistant": {
       name: "Copilot",
       description:
-        "Помощник на боковой панели отвечает и действует от вашего имени. Отправляет запрос и результаты, которые инструменты рабочего пространства вернули для вас.",
-      off: "В организации отключён Copilot. Администратор может включить его в разделе «Управление › Приложения › ИИ и знания › Модели и политики ИИ › Функции».",
+        "Ассистент на боковой панели отвечает и действует от вашего имени. Отправляет запрос и результаты, которые инструменты рабочего пространства вернули для вас.",
+      off: "В организации отключён Copilot. Администратор может включить его в разделе «Консоль администратора › Приложения › ИИ и знания › Модели и политики ИИ › Функции».",
       noModel:
         "В организации не выбрана модель для Copilot. Администратор может выбрать её в разделе «Модели и политики ИИ › Функции».",
     },
@@ -394,7 +394,7 @@ export default {
     "copilot.agentWork": {
       name: "Samodzielne działanie agenta obszaru roboczego",
       description:
-        "Osobisty agent działa samodzielnie według harmonogramu w godzinach pracy oraz w sytuacjach dotyczących użytkownika. Wysyła zmiany i wyniki zwrócone użytkownikowi przez narzędzia obszaru roboczego.",
+        "Osobisty agent działa samodzielnie według harmonogramu w godzinach pracy oraz w sprawach dotyczących użytkownika. Wysyła zmiany i wyniki zwracane dla użytkownika przez narzędzia obszaru roboczego.",
       off: "Zadania autonomiczne są wyłączone w organizacji. Administrator może je włączyć w sekcji Modele i zasady AI › Funkcje.",
       noModel:
         "Organizacja nie wybrała modelu do zadań autonomicznych. Administrator może go wybrać w sekcji Modele i zasady AI › Funkcje.",
@@ -406,7 +406,7 @@ export default {
     "copilot.assistant": {
       name: "Copilot",
       description:
-        "Asystent w panelu bocznym odpowiada i działa w Twoim imieniu. Wysyła Twoją prośbę i wyniki zwrócone dla Ciebie przez narzędzia obszaru roboczego.",
+        "Asystent w panelu bocznym odpowiada i działa w Twoim imieniu. Wysyła Twoje polecenie oraz wyniki zwracane przez narzędzia obszaru roboczego.",
       off: "Copilot jest wyłączony w organizacji. Administrator może go włączyć w sekcji Administracja › Aplikacje › AI i wiedza › Modele i zasady AI › Funkcje.",
       noModel:
         "Organizacja nie wybrała modelu dla Copilot. Administrator może go wybrać w sekcji Modele i zasady AI › Funkcje.",
@@ -466,20 +466,20 @@ export default {
     "copilot.agentWork": {
       name: "Agen ruang kerja mandiri",
       description:
-        "Agen pribadi bekerja mandiri sesuai jadwal pada jam kerja dan saat ada hal yang menyangkut pengguna. Agen mengirim perubahan dan hasil alat ruang kerja untuk pengguna tersebut.",
+        "Agen ruang kerja bekerja mandiri sesuai jadwal pada jam kerja dan saat ada hal yang menyangkut pengguna. Agen mengirim perubahan dan hasil alat ruang kerja untuk pengguna tersebut.",
       off: "Organisasi Anda belum mengaktifkan tugas mandiri. Administrator dapat mengaktifkannya di Model dan kebijakan AI › Fitur.",
       noModel:
         "Organisasi Anda belum memilih model untuk tugas mandiri. Administrator dapat memilihnya di Model dan kebijakan AI › Fitur.",
     },
     "copilot.answersAloud": {
       name: "Pembacaan jawaban Copilot",
-      description: "Atas permintaan, mengirim teks jawaban Copilot ke model suara untuk dibacakan.",
+      description: "Saat diminta, teks jawaban Copilot dikirim ke model suara untuk dibacakan.",
     },
     "copilot.assistant": {
       name: "Copilot",
       description:
-        "Asisten panel samping menjawab dan bertindak atas nama Anda. Permintaan Anda dan hasil yang diberikan alat ruang kerja kepada Anda akan dikirim.",
-      off: "Organisasi Anda belum mengaktifkan Copilot. Administrator dapat mengaktifkannya di Admin › Aplikasi › AI dan pengetahuan › Model dan kebijakan AI › Fitur.",
+        "Asisten di panel samping menjawab dan bertindak atas nama Anda. Permintaan Anda serta hasil dari alat ruang kerja akan dikirim.",
+      off: "Organisasi Anda belum mengaktifkan Copilot. Administrator dapat mengaktifkannya di Konsol admin › Aplikasi › AI dan pengetahuan › Model dan kebijakan AI › Fitur.",
       noModel:
         "Organisasi Anda belum memilih model untuk Copilot. Administrator dapat memilihnya di Model dan kebijakan AI › Fitur.",
     },
@@ -490,19 +490,19 @@ export default {
     },
     "copilot.dictation": {
       name: "Input suara di Copilot",
-      description: "Mengirim audio ke model ucapan saat Anda berbicara untuk mengubahnya menjadi perintah Copilot.",
+      description: "Saat Anda berbicara, audio dikirim ke model ucapan untuk diubah menjadi perintah Copilot.",
     },
     "copilot.images": {
       name: "Pembuatan gambar di Copilot",
       description:
-        "Membuat dan mengedit gambar di Copilot dengan model gambar standar organisasi. Mengirim perintah gambar dan petunjuk gaya. Saat mengedit, gambar asli yang diberikan juga dikirim.",
+        "Membuat dan mengedit gambar di Copilot menggunakan model gambar standar organisasi. Deskripsi gambar, petunjuk gaya, serta gambar asli (saat mengedit) akan dikirim.",
     },
   },
   "vi-VN": {
     "copilot.agentWork": {
       name: "Tác nhân không gian làm việc tự hoạt động",
       description:
-        "Tác nhân cá nhân tự làm việc theo lịch trong giờ làm việc và khi có sự việc liên quan đến người dùng. Tác nhân gửi nội dung thay đổi và kết quả công cụ trong không gian làm việc trả về cho người đó.",
+        "Tác nhân tự thực hiện nhiệm vụ theo lịch trong giờ làm việc và khi có việc liên quan đến bạn, đồng thời gửi các thay đổi cùng kết quả công cụ trong không gian làm việc trả về.",
       off: "Tổ chức chưa bật tác vụ tự chủ. Quản trị viên có thể bật trong Mô hình và chính sách AI › Tính năng.",
       noModel:
         "Tổ chức chưa chọn mô hình cho tác vụ tự chủ. Quản trị viên có thể chọn trong Mô hình và chính sách AI › Tính năng.",
@@ -514,7 +514,7 @@ export default {
     "copilot.assistant": {
       name: "Copilot",
       description:
-        "Trợ lý trong bảng bên trả lời và thao tác thay bạn. Trợ lý gửi yêu cầu của bạn và kết quả các công cụ trong không gian làm việc trả về cho bạn.",
+        "Trợ lý ở thanh bên trả lời và thao tác thay bạn. Trợ lý gửi yêu cầu của bạn cùng kết quả mà các công cụ trong không gian làm việc trả về.",
       off: "Tổ chức chưa bật Copilot. Quản trị viên có thể bật ở Quản trị › Ứng dụng › AI và kiến thức › Mô hình và chính sách AI › Tính năng.",
       noModel:
         "Tổ chức chưa chọn mô hình cho Copilot. Quản trị viên có thể chọn trong Mô hình và chính sách AI › Tính năng.",
@@ -531,14 +531,14 @@ export default {
     "copilot.images": {
       name: "Tạo hình ảnh trong Copilot",
       description:
-        "Tạo và chỉnh sửa ảnh trong Copilot bằng mô hình hình ảnh tiêu chuẩn của tổ chức. Gửi câu lệnh hình ảnh và hướng dẫn về phong cách. Khi chỉnh sửa, ảnh gốc được cung cấp cũng sẽ được gửi đi.",
+        "Tạo và chỉnh sửa ảnh trong Copilot bằng mô hình hình ảnh tiêu chuẩn của tổ chức, gửi kèm mô tả hình ảnh, yêu cầu phong cách và ảnh gốc (khi chỉnh sửa).",
     },
   },
   "ar-SA": {
     "copilot.agentWork": {
       name: "عمل وكيل مساحة العمل بشكل مستقل",
       description:
-        "يعمل الوكيل الشخصي تلقائيًا وفق جدول ضمن ساعات العمل وعند وقوع أمر يخص المستخدم. يرسل التغييرات والنتائج التي تعيدها أدوات مساحة العمل للمستخدم.",
+        "يعمل وكيل مساحة العمل تلقائيًا وفق جدول ضمن ساعات العمل، ويعالج التغييرات وما تعيده أدوات مساحة العمل عند وقوع أمر يخص المستخدم.",
       off: "لم تفعّل مؤسستك المهام المستقلة. يمكن للمشرف تفعيلها ضمن نماذج الذكاء الاصطناعي وسياساته › الميزات.",
       noModel:
         "لم تختر مؤسستك نموذجًا للمهام المستقلة. يمكن للمشرف اختيار نموذج ضمن نماذج الذكاء الاصطناعي وسياساته › الميزات.",
@@ -549,15 +549,16 @@ export default {
     },
     "copilot.assistant": {
       name: "Copilot",
-      description: "يجيب مساعد اللوحة الجانبية ويتصرّف نيابةً عنك. يرسل طلبك والنتائج التي تعيدها لك أدوات مساحة العمل.",
-      off: "لم تفعّل مؤسستك Copilot. يمكن للمشرف تفعيله ضمن الإدارة › التطبيقات › الذكاء الاصطناعي والمعرفة › نماذج الذكاء الاصطناعي وسياساته › الميزات.",
+      description:
+        "المساعد في الشريط الجانبي: يجيبك ويتصرّف نيابةً عنك، ويرسل طلبك والنتائج التي تعيدها أدوات مساحة العمل.",
+      off: "لم تفعّل مؤسستك Copilot. يمكن للمشرف تفعيله ضمن وحدة تحكم المشرف › التطبيقات › الذكاء الاصطناعي والمعرفة › نماذج الذكاء الاصطناعي وسياساته › الميزات.",
       noModel:
         "لم تختر مؤسستك نموذجًا لـ Copilot. يمكن للمشرف اختيار نموذج ضمن نماذج الذكاء الاصطناعي وسياساته › الميزات.",
     },
     "copilot.callHosting": {
       name: "استضافة الاجتماعات بواسطة وكيل",
       description:
-        "يشارك وكيل مساحة العمل المعيّن في المكالمة المباشرة بالتناوب ويجيب صوتيًا عن الأسئلة استنادًا إلى المصادر المشتركة.",
+        "يشغّل وكيل مساحة العمل المكلّف في المكالمة المباشرة، حيث يأخذ دوره في الحديث ويجيب صوتيًا عن الأسئلة استنادًا إلى المواد التي يمكن لجميع المشاركين قراءتها.",
     },
     "copilot.dictation": {
       name: "الإدخال الصوتي في Copilot",
@@ -573,10 +574,10 @@ export default {
     "copilot.agentWork": {
       name: "اجرای مستقل عامل فضای کاری",
       description:
-        "عامل شخصی طبق برنامه در ساعات کاری و هنگام رخدادهای مرتبط با کاربر مستقل کار می‌کند. تغییرات و نتایج ابزارهای فضای کاری برای آن کاربر را می‌فرستد.",
-      off: "سازمان شما وظایف مستقل را فعال نکرده است. مدیر می‌تواند در «مدل‌ها و سیاست‌های هوش مصنوعی › قابلیت‌ها» آن‌ها را فعال کند.",
+        "عامل به‌طور مستقل و طبق برنامه در ساعات کاری و هنگام رویدادهای مرتبط با کاربر کار می‌کند. تغییرات و نتایج ابزارهای فضای کاری مربوط به آن کاربر را ارسال می‌کند.",
+      off: "سازمان شما کارهای مستقل را فعال نکرده است. مدیر می‌تواند در «مدل‌ها و سیاست‌های هوش مصنوعی › قابلیت‌ها» آن‌ها را فعال کند.",
       noModel:
-        "سازمان شما برای وظایف مستقل مدل انتخاب نکرده است. مدیر می‌تواند در «مدل‌ها و سیاست‌های هوش مصنوعی › قابلیت‌ها» مدل انتخاب کند.",
+        "سازمان شما برای کارهای مستقل مدل انتخاب نکرده است. مدیر می‌تواند در «مدل‌ها و سیاست‌های هوش مصنوعی › قابلیت‌ها» مدل انتخاب کند.",
     },
     "copilot.answersAloud": {
       name: "خواندن پاسخ‌های Copilot با صدای بلند",
@@ -585,7 +586,7 @@ export default {
     "copilot.assistant": {
       name: "Copilot",
       description:
-        "دستیار پنل کناری پاسخ می‌دهد و از طرف شما اقدام می‌کند. درخواست شما و نتایجی را که ابزارهای فضای کاری برایتان برمی‌گردانند ارسال می‌کند.",
+        "دستیار پنل کناری: پاسخ می‌دهد و از طرف شما اقدام می‌کند. درخواست شما و نتایجی را که ابزارهای فضای کاری برایتان برمی‌گردانند ارسال می‌کند.",
       off: "سازمان شما Copilot را فعال نکرده است. مدیر می‌تواند آن را در «مدیریت › برنامه‌ها › هوش مصنوعی و دانش › مدل‌ها و سیاست‌های هوش مصنوعی › قابلیت‌ها» فعال کند.",
       noModel:
         "سازمان شما مدلی برای Copilot انتخاب نکرده است. مدیر می‌تواند در «مدل‌ها و سیاست‌های هوش مصنوعی › قابلیت‌ها» مدل انتخاب کند.",
@@ -593,7 +594,7 @@ export default {
     "copilot.callHosting": {
       name: "میزبانی جلسه توسط عامل",
       description:
-        "عامل تعیین‌شدهٔ فضای کاری در تماس زنده به‌نوبت صحبت می‌کند و بر اساس منابع مشترک به پرسش‌ها پاسخ صوتی می‌دهد.",
+        "عامل تعیین‌شدهٔ فضای کاری در تماس زنده به‌نوبت صحبت می‌کند و بر اساس منابعی که برای همهٔ شرکت‌کنندگان قابل‌خواندن است به پرسش‌ها پاسخ صوتی می‌دهد.",
     },
     "copilot.dictation": {
       name: "ورودی صوتی در Copilot",

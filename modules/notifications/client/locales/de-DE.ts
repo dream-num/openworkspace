@@ -1,11 +1,12 @@
 export default {
   "notifications.admin.compare": "Standard {base} · Aktuell {current} · Eskalation (Min.) {minutes}",
   "notifications.admin.noOverrideAccess": "Sie dürfen die Organisationspriorität nicht ändern.",
-  "notifications.admin.urgentRisk": "Dringende P0-Warnungen zählen zum Tageslimit.",
-  "notifications.admin.rebase": "Entwurf mit aktuellem Wert behalten",
-  "notifications.admin.concurrent": "{kind} nicht bestätigt. Neue Regeln prüfen und erneut speichern.",
-  "notifications.admin.resetKind": "{kind} zurücksetzen",
-  "notifications.admin.onlyOverrides": "Nur Ausnahmen",
+  "notifications.admin.urgentRisk": "P0 sendet eine dringende Warnung und zählt zum Tageslimit.",
+  "notifications.admin.rebase": "Entwurf auf Basis des aktuellen Werts behalten",
+  "notifications.admin.concurrent":
+    "{kind} wurde nicht bestätigt. Prüfen Sie die aktuellen Regeln und speichern Sie Ihren Entwurf erneut.",
+  "notifications.admin.resetKind": "Standard für {kind} wiederherstellen",
+  "notifications.admin.onlyOverrides": "Nur Abweichungen",
   "notifications.admin.groupCount": "{total} Typen · {edited} bearbeitet",
   "notifications.admin.noKinds": "Keine passenden Typen",
   "notifications.admin.ackedAt": "Bestätigt: {when}",
@@ -46,7 +47,7 @@ export default {
     "Verzögerung für Erwähnungen in Sekunden (0–{most}, 0 für sofortige Zustellung)",
   "notifications.admin.mentionsHeading": "Erwähnungen und Karten",
   "notifications.admin.mentionsLead":
-    "Erwähnungen werden verzögert zugestellt, damit der Verfasser sie zurücknehmen kann. Anschließend erscheinen sie unter der Glocke und bei aktivierten Karten auch als Karte.",
+    "Erwähnungen werden verzögert zugestellt, damit sie vorher noch zurückgenommen werden können. Anschließend erscheinen sie unter der Glocke und bei aktivierten Karten auch als Karte.",
   "notifications.admin.metricsEmpty": "Noch keine aggregierten Hinweiskennzahlen erfasst.",
   "notifications.admin.metricsHeading": "Aggregierte Hinweiskennzahlen",
   "notifications.admin.metricsLead":
@@ -80,7 +81,7 @@ export default {
     "Legen Sie die Zustellung von Erwähnungen, Hinweiskarten und Benachrichtigungs-E-Mails fest.",
   "notifications.admin.tabs.metrics": "Messwerte",
   "notifications.admin.tabs.metricsHelp":
-    "Sehen Sie, wie die Organisation Benachrichtigungen bearbeitet und wie schnell Personen reagieren.",
+    "Hier sehen Sie, wie die Organisation Benachrichtigungen bearbeitet und wie schnell Personen reagieren.",
   "notifications.admin.tabs.push": "Mobile Push-Nachrichten",
   "notifications.admin.tabs.pushHelp":
     "Push setzt eine installierte App und ein registriertes Gerät voraus. Richten Sie nur die von Ihren Apps verwendeten Zustelldienste ein.",
@@ -94,7 +95,7 @@ export default {
   "notifications.apps.inApp": "In der Liste",
   "notifications.apps.inAppFor": "{app}: in der Liste",
   "notifications.apps.note":
-    "Wenn Sie eine App in der Liste ausschalten, erhalten Sie weder hier noch auf Ihren Smartphones Benachrichtigungen von ihr.",
+    "Wenn Sie eine App in der Liste deaktivieren, erhalten Sie von dieser App weder hier noch auf Ihren Smartphones Benachrichtigungen.",
   "notifications.apps.push": "Auf meinen Smartphones",
   "notifications.apps.pushFor": "{app}: auf meinen Smartphones",
   "notifications.apps.pushNeedsList": "Aktivieren Sie die App zuerst in der Liste.",
@@ -106,7 +107,7 @@ export default {
   "notifications.attention.allKinds": "Alle Typen",
   "notifications.attention.allowP0OutsideHours": "P0-Unterbrechungen außerhalb der Arbeitszeit zulassen",
   "notifications.attention.allowP0OutsideHoursHint":
-    "Standardmäßig aus. Aktivieren Sie diese Option, damit dringende P0-Einträge Sie außerhalb der im Kalender festgelegten Arbeitszeiten unterbrechen dürfen.",
+    "Standardmäßig deaktiviert. Aktivieren Sie diese Option, damit dringende P0-Einträge Sie außerhalb der im Kalender festgelegten Arbeitszeiten unterbrechen dürfen.",
   "notifications.attention.buildDigest": "Zusammenfassung erstellen",
   "notifications.attention.cannotUndo": "Nach der Bestätigung nicht mehr rückgängig zu machen.",
   "notifications.attention.cardCollapseSeconds": "Zeit bis zum automatischen Einklappen der Karten (Sekunden)",
@@ -119,13 +120,13 @@ export default {
   "notifications.attention.delegateHint":
     "Kollegin oder Kollege, die oder der eskalierte P0-Einträge oder Hinweise bei Abwesenheit für Sie erhält.",
   "notifications.attention.delegatePickerLabel": "Vertretung für Hinweise auswählen",
-  "notifications.attention.delegatePlaceholder": "Nach Kollegen suchen…",
-  "notifications.attention.desktopKinds": "Weitere Desktopbenachrichtigungstypen",
+  "notifications.attention.delegatePlaceholder": "Nach Kolleginnen und Kollegen suchen…",
+  "notifications.attention.desktopKinds": "Zusätzliche Typen für Desktopbenachrichtigungen",
   "notifications.attention.desktopKindsHint":
     "P0-Einträge werden automatisch auf dem Desktop angezeigt. Wählen Sie weitere Typen für Desktopbenachrichtigungen aus.",
   "notifications.attention.digestCreated": "Zusammenfassung erstellt. Anzahl der Einträge: {count}.",
   "notifications.attention.digestEmpty":
-    "Keine Informationen oder eingeklappten Einträge warten auf eine Zusammenfassung.",
+    "Keine informativen oder eingeklappten Einträge für eine Zusammenfassung vorhanden.",
   "notifications.attention.digestMail": "Zusammenfassung per E-Mail senden",
   "notifications.attention.digestMailHint":
     "Die geplante Zusammenfassung von P3- und eingeklappten Einträgen auch per E-Mail erhalten.",
@@ -160,7 +161,7 @@ export default {
   "notifications.attention.openConversation": "Unterhaltung öffnen",
   "notifications.attention.prefsTitle": "Hinweishäufigkeit und Zusammenfassung",
   "notifications.attention.removeDigestTime": "{time} entfernen",
-  "notifications.attention.reviewRequired": "Öffnen und prüfen Sie vor dem Bestätigen die Details.",
+  "notifications.attention.reviewRequired": "Öffnen Sie die Details, um sie vor dem Bestätigen zu prüfen.",
   "notifications.attention.settingsSaved": "Hinweiseinstellungen gespeichert.",
   "notifications.attention.snooze15m": "15 Min.",
   "notifications.attention.snooze1h": "1 Stunde",
@@ -199,9 +200,9 @@ export default {
   "notifications.desk.day.interrupted":
     "{count, plural, =0 {Heute nicht unterbrochen} one {Einmal unterbrochen} other {# Mal unterbrochen}}",
   "notifications.desk.day.listOnly": "Nur Liste",
-  "notifications.desk.day.loud": "Haben unterbrochen",
+  "notifications.desk.day.loud": "Mit Unterbrechung",
   "notifications.desk.day.means": "Als Karte angezeigt oder auf Ihr Smartphone geschickt",
-  "notifications.desk.day.noneQuiet": "Alles, was kam, hat Sie unterbrochen",
+  "notifications.desk.day.noneQuiet": "Jede eingegangene Benachrichtigung hat Sie unterbrochen",
   "notifications.desk.day.quiet":
     "{count, plural, one {# weitere ging nur in die Liste} other {# weitere gingen nur in die Liste}}",
   "notifications.desk.day.requests": "Anfragen",
@@ -210,7 +211,7 @@ export default {
   "notifications.desk.day.suggest":
     "{kind}: {count, plural, one {einmal} other {# Mal}} unterbrochen, {ignored} davon haben Sie nicht beachtet",
   "notifications.desk.day.suggestAll":
-    "{kind}: {count, plural, one {einmal} other {# Mal}} unterbrochen, keine davon haben Sie beachtet",
+    "{kind}: {count, plural, one {einmal unterbrochen, und diese haben Sie nicht beachtet} other {# Mal unterbrochen, keine davon haben Sie beachtet}}",
   "notifications.desk.day.times": "{count, plural, one {Unterbrechung} other {Unterbrechungen}}",
   "notifications.desk.day.total": "{count, plural, one {# Benachrichtigung} other {# Benachrichtigungen}} heute",
   "notifications.desk.decided": "{action}: {title}",
@@ -220,7 +221,7 @@ export default {
   "notifications.desk.inHour": "In einer Stunde",
   "notifications.desk.more": "{count, plural, one {# weitere} other {# weitere}}",
   "notifications.desk.none": "Alles entschieden",
-  "notifications.desk.noneText": "Was Ihre Entscheidung braucht, erscheint hier.",
+  "notifications.desk.noneText": "Was Ihre Entscheidung erfordert, erscheint hier.",
   "notifications.desk.note": "Notiz hinzufügen: {action}",
   "notifications.desk.open": "Alles dazu ansehen",
   "notifications.desk.overdue": "Überfällig",
@@ -228,7 +229,7 @@ export default {
   "notifications.desk.sample.agree": "Verschieben",
   "notifications.desk.sample.budget": "Budget für den Launch genehmigen?",
   "notifications.desk.sample.budgetLabel": "Beantragtes Budget",
-  "notifications.desk.sample.budgetText": "2.700 mehr als im letzten Quartal. Der Unterschied ist das Testen.",
+  "notifications.desk.sample.budgetText": "2.700 mehr als im letzten Quartal. Die Differenz entfällt auf Tests.",
   "notifications.desk.sample.calendar": "Kalender",
   "notifications.desk.sample.change": "Ändern",
   "notifications.desk.sample.design": "Design",
@@ -312,7 +313,7 @@ export default {
   "notifications.push.gatewayMissing":
     "Herstelleranrufe sind aktiviert, aber die Gateway-URL oder das Bearer-Token fehlt.",
   "notifications.push.gatewayOff":
-    "Herstelleranrufe verwenden normales Push. Aktivieren Sie für genehmigte native Anrufkanäle ein dediziertes Gateway.",
+    "Herstelleranrufe verwenden normale Push-Benachrichtigungen. Aktivieren Sie für genehmigte native Anrufkanäle ein dediziertes Gateway.",
   "notifications.push.gatewayOn":
     "Herstelleranrufe nutzen das dedizierte Gateway. Prüfen Sie den nativen Anrufkanal auf jedem Smartphone.",
   "notifications.push.less": "Ungenutzte Dienste ausblenden",

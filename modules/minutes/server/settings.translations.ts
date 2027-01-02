@@ -6,19 +6,19 @@ export default {
     "minutes.automatic": {
       label: "自動記錄會議內容",
       description:
-        "主辦人的會議自動轉錄完成後，產生附引用的會議記錄。若已安裝 Office，則儲存為私人智慧文件。需要自動轉錄及設定好的會議記錄模型。",
+        "主辦人的會議自動轉錄完成後，產生附引用的會議紀錄。若已安裝 Office，則儲存為私人智慧文件。需啟用自動轉錄並設定會議紀錄模型。",
     },
   },
   "zh-HK": {
     "minutes.automatic": {
-      label: "自動記錄會議內容",
+      label: "自動產生會議紀錄",
       description:
         "主辦人的會議自動轉錄完成後，產生附引用的會議紀錄。如已安裝 Office，則儲存為私人智能文件。須啟用自動轉錄及設定會議紀錄模型。",
     },
   },
   "ja-JP": {
     "minutes.automatic": {
-      label: "会議のメモを自動作成",
+      label: "会議の議事録を自動作成",
       description:
         "主催者の自動文字起こしが完了すると引用付きの議事録を作成し、Office があれば非公開のスマートドキュメントに保存します。自動文字起こしと議事録用モデルの設定が必要です。",
     },
@@ -39,9 +39,9 @@ export default {
   },
   "de-DE": {
     "minutes.automatic": {
-      label: "Automatisch Besprechungsnotizen erstellen",
+      label: "Besprechungsprotokolle automatisch erstellen",
       description:
-        "Erstellt nach der automatischen Transkription für den Organisator ein Protokoll mit Quellenangaben. Wenn Office installiert ist, wird es als privates Smart Doc gespeichert. Erfordert automatische Transkription und ein konfiguriertes Protokollmodell.",
+        "Erstellt nach der automatischen Transkription für den Organisator ein Protokoll mit Quellenangaben. Wenn Office installiert ist, wird es als privates Smart-Dokument gespeichert. Erfordert automatische Transkription und ein konfiguriertes Protokollmodell.",
     },
   },
   "es-ES": {
@@ -60,9 +60,9 @@ export default {
   },
   "it-IT": {
     "minutes.automatic": {
-      label: "Prendi appunti automatici sulla riunione",
+      label: "Verbali automatici delle riunioni",
       description:
-        "Al termine della trascrizione automatica dell’organizzatore, crea un verbale con citazioni e lo salva come documento intelligente privato se Office è installato. Richiede la trascrizione automatica e un modello per i verbali configurato.",
+        "Al termine della trascrizione automatica dell’organizzatore, crea un verbale con citazioni e, se Office è installato, lo salva come documento intelligente privato. Richiede la trascrizione automatica e la configurazione di un modello per i verbali.",
     },
   },
   "pt-BR": {
@@ -81,44 +81,44 @@ export default {
   },
   "pl-PL": {
     "minutes.automatic": {
-      label: "Automatycznie sporządzaj notatki ze spotkania",
+      label: "Automatyczne tworzenie protokołów spotkań",
       description:
         "Po zakończeniu automatycznej transkrypcji organizatora tworzy protokół z cytatami i zapisuje go jako prywatny inteligentny dokument, jeśli zainstalowano Office. Wymaga automatycznej transkrypcji i skonfigurowanego modelu protokołów.",
     },
   },
   "sk-SK": {
     "minutes.automatic": {
-      label: "Automaticky zapisovať poznámky zo stretnutia",
+      label: "Automaticky vytvárať zápisnice zo stretnutí",
       description:
         "Po dokončení automatického prepisu organizátora vytvorí zápisnicu s citáciami. Ak je nainštalovaný Office, uloží ju ako súkromný inteligentný dokument. Vyžaduje automatický prepis a nastavený model zápisníc.",
     },
   },
   "id-ID": {
     "minutes.automatic": {
-      label: "Buat catatan rapat secara otomatis",
+      label: "Buat notula rapat secara otomatis",
       description:
-        "Setelah transkrip otomatis penyelenggara selesai, buat notulen dengan kutipan dan simpan sebagai dokumen pintar pribadi jika Office terpasang. Memerlukan transkripsi otomatis dan model notulen yang telah dikonfigurasi.",
+        "Setelah transkrip otomatis penyelenggara selesai, buat notula dengan kutipan dan simpan sebagai dokumen pintar pribadi jika Office terpasang. Memerlukan transkripsi otomatis dan model notula yang telah dikonfigurasi.",
     },
   },
   "vi-VN": {
     "minutes.automatic": {
-      label: "Tự động ghi chú cuộc họp",
+      label: "Tự động tạo biên bản cuộc họp",
       description:
         "Khi bản chép lời tự động của người tổ chức hoàn tất, tạo biên bản có trích dẫn và lưu thành tài liệu thông minh riêng tư nếu đã cài Office. Cần bật chép lời tự động và cấu hình mô hình tạo biên bản.",
     },
   },
   "ar-SA": {
     "minutes.automatic": {
-      label: "تدوين ملاحظات الاجتماع تلقائيًا",
+      label: "إنشاء محاضر الاجتماعات تلقائيًا",
       description:
-        "بعد اكتمال النسخ التلقائي للمنظّم، ينشئ محضرًا باقتباسات ويحفظه كمستند ذكي خاص إذا كان Office مثبّتًا. يتطلّب النسخ التلقائي وإعداد نموذج للمحاضر.",
+        "بعد اكتمال التفريغ النصي التلقائي للمنظّم، ينشئ محضرًا مع مراجع ويحفظه مستندًا ذكيًا خاصًا إذا كان Office مثبّتًا. يتطلّب تفعيل التفريغ التلقائي وإعداد نموذج للمحاضر.",
     },
   },
   "fa-IR": {
     "minutes.automatic": {
-      label: "یادداشت‌برداری خودکار از جلسه",
+      label: "ایجاد خودکار صورت‌جلسه",
       description:
-        "پس از تکمیل رونویسی خودکار برگزارکننده، صورت‌جلسه‌ای با ارجاع ایجاد می‌کند و اگر Office نصب باشد آن را در یک سند هوشمند خصوصی ذخیره می‌کند. رونویسی خودکار و مدل پیکربندی‌شدهٔ صورت‌جلسه لازم است.",
+        "پس از تکمیل رونویسی خودکار برگزارکننده، صورت‌جلسه‌ای با ارجاع ایجاد می‌کند و اگر Office نصب باشد، آن را به‌صورت یک سند هوشمند خصوصی ذخیره می‌کند. فعال بودن رونویسی خودکار و تنظیم مدل صورت‌جلسه لازم است.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

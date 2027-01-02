@@ -38,11 +38,11 @@
     },
     "ar-SA": {
       "name": "Copilot",
-      "description": "استخدم مساعد مساحة العمل المدمج في أي تطبيق."
+      "description": "مساعد مساحة العمل المدمج بجانب كل تطبيق."
     },
     "zh-HK": {
       "name": "Copilot",
-      "description": "每個應用程式旁邊都有工作區專屬的助理。"
+      "description": "每個應用程式旁的工作區專屬助理。"
     },
     "ca-ES": {
       "name": "Copilot",
@@ -50,11 +50,11 @@
     },
     "it-IT": {
       "name": "Copilot",
-      "description": "L’assistente dell’area di lavoro accanto a ogni app."
+      "description": "L’assistente dello spazio di lavoro accanto a ogni app."
     },
     "ru-RU": {
       "name": "Copilot",
-      "description": "Помощник рабочей области в каждом приложении."
+      "description": "Ассистент рабочего пространства в каждом приложении."
     },
     "pl-PL": {
       "name": "Copilot",

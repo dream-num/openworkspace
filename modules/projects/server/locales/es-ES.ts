@@ -59,14 +59,14 @@ export default {
   "projects.report.trigger": "[ALERTA DE SEGUIMIENTO] {summary}",
   "projects.report.clear": "No hay observaciones del asesor pendientes ni recordatorios activados.",
   "projects.report.monitor":
-    "Vigila los recordatorios activos ({count, number}) para detectar desviaciones o la necesidad de otra revisión.",
+    "Vigila {count, plural, one {# recordatorio activo} other {# recordatorios activos}} para detectar desviaciones o la necesidad de otra revisión.",
   "projects.report.review":
     "Revisa los enlaces a evidencias verificadas en las fuentes adjuntas del proyecto y compártelos con los interesados según los permisos actuales.",
   "projects.report.meta": "Objetivo: {goal} · Estado: {state} · Responsable: {owner} · Generado el {date}",
   "projects.report.audience": "Destinatarios: {audience}",
   "projects.report.snapshot": "Captura archivada: {date}",
   "projects.report.sourceInfo":
-    "Cada elemento enlaza con su fuente oficial del espacio de trabajo o una captura histórica. Al abrirlo se aplican los permisos actuales del visitante.",
+    "Cada elemento enlaza con su fuente oficial del espacio de trabajo o con una captura histórica. Al abrirlo se aplican los permisos actuales del visitante.",
   "projects.report.noBound": "Al generar el informe no se adjuntaron recursos vinculados ni evidencias.",
   "projects.report.slideTitle": "Proyecto: {goal} ({state})",
   "projects.report.owner": "Responsable: {owner} · Fecha: {date}",
@@ -127,10 +127,10 @@ export default {
   "projects.review.next": "Qué cambiar la próxima vez",
   "projects.review.gaps": "¿Qué salió según lo previsto? ¿Qué cambió? ¿Qué harías de otra manera la próxima vez?",
   "projects.review.pending": "Pendiente de aprobación",
-  "projects.review.returned": "Devuelta para cambios",
+  "projects.review.returned": "Devuelto para cambios",
   "projects.review.approved": "Aprobado",
   "projects.review.declined": "Rechazado",
-  "projects.review.withdrawn": "Retirada",
+  "projects.review.withdrawn": "Retirado",
   "projects.review.expired": "Caducado",
   "projects.review.task.pending": "Pendiente de confirmación",
   "projects.review.task.open": "Pendiente",
@@ -143,7 +143,7 @@ export default {
   "projects.notify.policyUpdated": "Política actualizada: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "En vigor desde {effectiveFrom}: {summary}",
   "projects.availability.guest":
-    "Los invitados no pueden acceder a los flujos de trabajo de los proyectos del espacio.",
+    "Los invitados no pueden acceder a los flujos de trabajo de los proyectos del espacio de trabajo.",
   "projects.availability.service":
     "Las cuentas de servicio no pueden acceder a los flujos de trabajo de los proyectos de los miembros.",
 };

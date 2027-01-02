@@ -40,7 +40,7 @@ export default {
     },
     "models.budget.interactive": {
       label: "達到 AI 模型預算後的互動式工作",
-      description: "達到預算或配額時，可像批次工作一樣拒絕使用者正在等候的呼叫，也可警告後繼續。拒絕是較嚴格的限制。",
+      description: "達到預算或配額時，可像背景工作一樣拒絕使用者正在等候的呼叫，也可警告後繼續。拒絕是較嚴格的限制。",
       options: { refuse: "拒絕", warn: "警告後繼續" },
     },
     "models.budget.meetingLimit": {
@@ -51,20 +51,20 @@ export default {
     "models.budget.monthlyLimit": {
       label: "AI 模型每月預算（美元）",
       description:
-        "依模型價格估算機構在一個曆月（UTC）內呼叫模型的費用。達到預算後，批次工作會遭拒並說明原因。互動式工作則依下方設定顯示警告或拒絕執行。未設定表示不設預算。",
+        "依模型價格估算機構在一個曆月（UTC）內呼叫模型的費用。達到預算後，背景工作會遭拒並說明原因。互動式工作則依下方設定顯示警告或拒絕執行。未設定表示不設預算。",
     },
     "models.budget.personMonthlyLimit": {
       label: "AI 模型每人每月配額（美元）",
       description: "以相同方式計算每個人自己的呼叫費用。一人用完配額不會影響其他人。未設定表示不設配額。",
     },
     "models.budget.spaceMonthlyLimit": {
-      label: "每個空間的每月 AI 預算（美元）",
-      description: "管理空間的代理程式在單一空間內每月可使用的費用上限。留空則套用委任者的代理程式預算。",
+      label: "每個聊天室的每月 AI 預算（美元）",
+      description: "管理聊天室的代理程式在單一聊天室內每月可使用的費用上限。留空則套用委任者的代理程式預算。",
     },
     "models.budget.replay": {
       label: "AI 模型每月沙箱重播預算（美元）",
       description:
-        "專供 AI 設定版本在沙箱中重播的每月費用上限（第 M.4 節）。每次預覽重播費用時都會顯示，並在重播呼叫開始前及執行期間強制套用。未設定時，重播不另設上限。",
+        "專供 AI 設定版本在沙箱中重播的每月費用上限。每次預覽重播費用時都會顯示，並在重播呼叫開始前及執行期間強制套用。未設定時，重播不另設上限。",
     },
     "models.budget.warnPercent": {
       label: "AI 模型費用警告門檻（預算百分比）",
@@ -97,12 +97,12 @@ export default {
     },
     "models.policy.memberKeys": {
       label: "AI 模型的個人 API 金鑰",
-      description: "允許指定成員在與 Copilot 交談時使用指定供應商的個人金鑰。留空即可停用。",
+      description: "允許指定成員在與 Copilot 交談時使用已核准供應商的個人金鑰。留空即可停用。",
     },
     "models.policy.privateData": {
       label: "僅保留在公司自有伺服器上的 AI 模型資料",
       description:
-        "僅傳送至標示為私人且在公司自有設備上執行的連線的資料類型包括 messages、documents、recordings、typed、files。傳送這些資料的呼叫絕不會使用或改用外部供應商，只會等候或失敗並說明原因。",
+        "僅傳送至標示為私有（在公司自有設備上執行）之連線的資料類型：messages、documents、recordings、typed、files。傳送這些資料的呼叫絕不會傳往或改用外部供應商，只會等候或失敗並說明原因。",
     },
     "models.speech.maxCharacters": {
       label: "單次朗讀的文字長度上限",
@@ -117,11 +117,11 @@ export default {
     "models.voice.companyOnly": {
       label: "語音輸入僅限公司內部處理",
       description:
-        "語音只會傳至標記為私人且在公司自有機器上執行的連線，或留在裝置上。絕不呼叫雲端語音模型，也不提供廠商服務。",
+        "語音只會傳送至標記為私有且在公司自有機器上執行的連線，或留在裝置上。絕不呼叫雲端語音模型，也不提供廠商服務。",
     },
     "models.voice.ending": {
       label: "語音輸入結束時的動作",
-      description: "結束時，send 會立即傳送所說的內容，review 會將內容留在輸入框中供您編輯。",
+      description: "結束時，send 會立即傳送所說的內容，review 會將內容留在輸入框中供你編輯。",
       options: { review: "檢查後再傳送", send: "傳送" },
     },
     "models.voice.engine": {
@@ -154,7 +154,7 @@ export default {
     "models.voice.monthlySeconds": {
       label: "每月語音輸入時間預算（秒）",
       description:
-        "機構每個日曆月（UTC）可透過語音模型轉成文字的音訊秒數。設為 0 表示不限。用完後，系統會拒絕語音輸入並說明原因，直到月底。裝置端辨識不計入。",
+        "機構每個曆月（UTC）可透過語音模型轉成文字的音訊秒數。設為 0 表示不限。用完後，系統會拒絕語音輸入並說明原因，直到月底。裝置端辨識不計入。",
     },
     "models.voice.onDevice": {
       label: "語音輸入的裝置端辨識",
@@ -174,7 +174,7 @@ export default {
     "models.voice.vendorService": {
       label: "語音輸入使用的瀏覽器或手機廠商服務",
       description:
-        "允許使用瀏覽器或手機廠商的語音服務，音訊會傳送給該廠商。機構未設定這項服務，也沒有人選定服務區域。此功能預設關閉。只有部署的引擎清單（models.voice.engines）包含 vendor 且在這裡開啟時才可使用。端對端加密對話或要求語音留在公司內部時一律不使用。",
+        "允許使用瀏覽器或手機廠商的語音服務，音訊會傳送給該廠商。組織未設定這項服務，也沒有人選定服務區域。此功能預設關閉。只有部署的引擎清單（models.voice.engines）包含 vendor 且在這裡開啟時才可使用。端對端加密對話或要求語音留在公司內部時一律不使用。",
     },
     "models.live.maxSeconds": {
       label: "即時語音的單次發言時間上限（秒）",
@@ -228,7 +228,8 @@ export default {
     },
     "models.budget.interactive": {
       label: "達到 AI 模型預算後的互動式工作",
-      description: "達到預算或配額時，可像批次工作一樣拒絕用戶正在等候的呼叫，也可發出警告並繼續。拒絕是較嚴格的限制。",
+      description:
+        "達到預算或配額後，系統應如何處理用戶正在等候的呼叫：像背景工作一樣拒絕，或發出警告並繼續。這是上限設定，拒絕較為嚴格。",
       options: { refuse: "拒絕", warn: "發出警告並繼續" },
     },
     "models.budget.meetingLimit": {
@@ -239,7 +240,7 @@ export default {
     "models.budget.monthlyLimit": {
       label: "AI 模型每月預算（美元）",
       description:
-        "按模型價格估算機構在一個曆月（UTC）內呼叫模型的費用。達到預算後，批次工作會被拒絕並說明原因。互動式工作則按下方設定顯示警告或拒絕執行。未設定表示不設預算。",
+        "按模型價格估算機構在一個曆月（UTC）內呼叫模型的費用。達到預算後，背景工作會被拒絕並說明原因，互動式工作則按下方設定顯示警告或拒絕執行。未設定表示不設預算。",
     },
     "models.budget.personMonthlyLimit": {
       label: "AI 模型每人每月配額（美元）",
@@ -252,7 +253,7 @@ export default {
     "models.budget.replay": {
       label: "AI 模型每月沙盒重播預算（美元）",
       description:
-        "專供 AI 設定版本在沙盒中重播的每月費用上限（第 M.4 節）。每次預覽重播費用時均會顯示，並在重播呼叫開始前及執行期間強制執行。未設定時，重播不另設上限。",
+        "專供 AI 設定發佈版本在沙盒中重播的每月費用上限。每次預覽重播費用時均會顯示，並在重播開始前及執行期間強制執行。未設定時，重播不另設上限。",
     },
     "models.budget.warnPercent": {
       label: "AI 模型費用警告門檻（預算百分比）",
@@ -267,17 +268,17 @@ export default {
     "models.traces.retentionDays": {
       label: "模型呼叫追蹤記錄保留天數",
       description:
-        "模型呼叫追蹤記錄自動遮蔽敏感資料後保留的天數。記錄用於診斷流程和評估專業任務，不提供個人層面的查詢。",
+        "模型呼叫追蹤記錄自動遮蓋敏感資料後保留的天數。記錄用於診斷流程和評估專業任務，不提供個人層面的查詢。",
     },
     "models.personal.model": {
       label: "我的 AI 模型",
       description:
-        "以 <連線>/<模型> 格式指定 Copilot 和寫作輔助使用的模型。只有在機構允許自行選擇且允許此模型時才會使用。否則會由機構的模型回覆，並通知你已改用該模型。",
+        "以 <連接>/<模型> 格式指定 Copilot 和寫作輔助使用的模型。只有在機構允許自行選擇且允許此模型時才會使用；否則會使用機構的模型，並說明原因。",
     },
     "models.policy.allowedModels": {
       label: "允許的 AI 模型",
       description:
-        "列出機構各用途、後備方案及成員可用的模型，每項格式為 <連線>/<模型>。如未設定，則允許使用此部署提供的所有模型。機構只可批准使用此部署清單內的模型。",
+        "列出機構各用途、備用模型及成員可用的模型，每項格式為 <連接>/<模型>。如未設定，則允許使用此部署提供的所有模型。機構只可批准使用此部署清單內的模型。",
     },
     "models.policy.personalChoice": {
       label: "允許用戶自行選擇 AI 模型",
@@ -285,13 +286,13 @@ export default {
         "每個人可從允許的模型中自行選擇 Copilot 和寫作輔助使用的模型。關閉後，所有人都使用機構的模型。個人選擇會保留，重新啟用後再次生效。",
     },
     "models.policy.memberKeys": {
-      label: "AI 模型的個人 API 密鑰",
-      description: "允許指定成員在與 Copilot 對話時使用指定供應商的個人密鑰。留空即可停用。",
+      label: "AI 模型的個人 API 金鑰",
+      description: "允許指定成員在與秘書對話時使用獲准供應商的個人金鑰。留空即可停用。",
     },
     "models.policy.privateData": {
       label: "僅保留在公司自有伺服器上的 AI 模型資料",
       description:
-        "只發送至標示為私人並在公司自有設備上運行的連線的資料類型包括 messages、documents、recordings、typed、files。發送這些資料的呼叫絕不會使用或改用外部供應商，只會等候或失敗並說明原因。",
+        "只傳送至標示為私人（在公司自有機器上運行）的連接的資料類型：messages、documents、recordings、typed、files。傳送這些資料的呼叫絕不會傳送至或改用外部供應商，只會等候或失敗並說明原因。",
     },
     "models.speech.maxCharacters": {
       label: "單次朗讀的文字長度上限",
@@ -306,7 +307,7 @@ export default {
     "models.voice.companyOnly": {
       label: "語音輸入僅限公司內部處理",
       description:
-        "語音只會傳送至標示為私人且在公司自有機器上運行的連接，或留在裝置上。絕不調用雲端語音模型，也不提供廠商服務。",
+        "語音只會傳送至標示為私人且在公司自有機器上運行的連接，或留在裝置上。絕不呼叫雲端語音模型，也不提供廠商服務。",
     },
     "models.voice.ending": {
       label: "語音輸入結束時的動作",
@@ -321,14 +322,14 @@ export default {
     "models.voice.engines": {
       label: "語音輸入允許的引擎",
       description:
-        "設定可在哪裏將語音轉為文字。server 使用工作區調用的語音模型。device 在用戶裝置上識別，音訊不會離開裝置。vendor 使用瀏覽器或手機廠商的服務，會將音訊傳送給廠商。這份清單界定部署允許的最大範圍，機構可進一步收窄。裝置識別和廠商服務另有獨立開關。",
+        "設定可在哪裡將語音轉為文字。server 使用工作區呼叫的語音模型；device 在用戶裝置上識別，音訊不會離開裝置；vendor 使用瀏覽器或手機廠商的服務，會將音訊傳送給廠商。這份清單界定部署允許的最大範圍，機構可進一步收窄。裝置識別和廠商服務另有獨立開關。",
     },
     "models.voice.language": {
       label: "語音輸入語言",
       description: "在輸入框口述時使用的語言，以 en-US 或 zh-CN 等標籤表示。未設定時使用介面語言。",
     },
     "models.voice.shortcut": {
-      label: "語音輸入：按住說話快捷鍵",
+      label: "語音輸入：按住說話快速鍵",
       description:
         "按住此鍵或組合鍵即可直接對工作區秘書說話（例如 AltRight、ShiftRight、Alt+Space，或設為 off 關閉）。",
     },
@@ -376,80 +377,80 @@ export default {
     },
     "models.budget.conversationMonthlyLimit": {
       label: "每人每月代理程式對話預算（美元）",
-      description: "每個人每月與代理程式對話的費用不得超過此金額，包含對話期間呼叫工具的費用。留空表示不限制此項費用。",
+      description: "每個人每月與代理程式對話的費用不得超過此金額，包括對話期間呼叫工具的費用。留空表示不限制此項費用。",
     },
   },
   "ja-JP": {
     "models.allowance.docStyleImitation": {
       label: "AI 利用枠：文書の書式や文体の模倣（月間）",
       description:
-        "各自が見本の構成や文体をまねて文書を下書きできる暦月（UTC）ごとの回数です。既定値は Google Workspace Business Plus が公表する月間枠と同じ 30 回です。0 にすると一時停止します。",
+        "1 ユーザーあたり暦月（UTC）ごとに、見本の構成や文体を模倣して文書を下書きできる回数です。既定値は Google Workspace Business Plus で公表されている月間枠と同じ 30 回です。0 にすると一時停止します。",
     },
     "models.allowance.imageGeneration": {
       label: "AI 利用枠：画像生成（月間）",
       description:
-        "各自が画像モデルで生成できる暦月（UTC）ごとの画像数です。既定値は Google Workspace Business Plus が公表するプレミアム画像生成の月間共有枠と同じ 30 枚です。0 にすると一時停止します。",
+        "1 ユーザーあたり暦月（UTC）ごとに、画像モデルで画像を生成できる回数です。既定値は Google Workspace Business Plus で公表されているプレミアム画像生成の月間共有枠と同じ 30 回です。0 にすると一時停止します。",
     },
     "models.allowance.presentationGeneration": {
       label: "AI 利用枠：プレゼンテーション生成（1 日あたり）",
       description:
-        "各自が承認済みの構成案から 1 日（UTC）に生成できるプレゼンテーションの数です。既定値は Google Workspace Business Plus が公表する 1 日の利用枠と同じ 20 件です。0 にすると一時停止します。",
+        "1 ユーザーあたり 1 日（UTC）ごとに、承認済みの構成案からプレゼンテーションを生成できる回数です。既定値は Google Workspace Business Plus で公表されている 1 日の利用枠と同じ 20 回です。0 にすると一時停止します。",
     },
     "models.allowance.sheetGeneration": {
       label: "AI 利用枠：スプレッドシートの生成と修正（月間）",
       description:
-        "各自がモデルでスプレッドシートを生成または修正できる暦月（UTC）ごとの回数です。既定値は Google Workspace Business Plus が公表する月間枠と同じ 100 回です。0 にすると一時停止します。",
+        "1 ユーザーあたり暦月（UTC）ごとに、モデルでスプレッドシートを生成または修正できる回数です。既定値は Google Workspace Business Plus で公表されている月間枠と同じ 100 回です。0 にすると一時停止します。",
     },
     "models.allowance.sheetCanvas": {
       label: "AI 利用枠：スプレッドシートのキャンバス作成（月間）",
       description:
-        "各自がモデルでスプレッドシートのキャンバスを生成または改善できる暦月（UTC）ごとの回数です。既定値は Google Workspace Business Plus が公表する月間枠と同じ 60 回です。0 にすると一時停止します。",
+        "1 ユーザーあたり暦月（UTC）ごとに、モデルでスプレッドシートのキャンバスを生成または改善できる回数です。既定値は Google Workspace Business Plus で公表されている月間枠と同じ 60 回です。0 にすると一時停止します。",
     },
     "models.allowance.pdfSpokenSummary": {
       label: "AI 利用枠：PDF の音声要約（1 日あたり）",
       description:
-        "各自が 1 日（UTC）に生成できる PDF ファイルの音声要約の数です。既定値は Google Workspace Business Plus が公表する 1 日の利用枠と同じ 20 件です。0 にすると一時停止します。",
+        "1 ユーザーあたり 1 日（UTC）ごとに、PDF ファイルの音声要約を生成できる回数です。既定値は Google Workspace Business Plus で公表されている 1 日の利用枠と同じ 20 回です。0 にすると一時停止します。",
     },
     "models.allowance.driveOrganize": {
-      label: "AI 利用枠：モデルによるドライブのファイル整理（月間）",
+      label: "AI 利用枠：AI によるドライブのファイル整理（月間）",
       description:
-        "各自が AI によるドライブのファイル整理案をプレビューできる暦月（UTC）ごとの回数です。既定値は Google Workspace Business Plus が公表する月間枠と同じ 30 回です。0 にすると一時停止します。",
+        "1 ユーザーあたり暦月（UTC）ごとに、AI によるドライブのファイル整理案をプレビューできる回数です。既定値は Google Workspace Business Plus で公表されている月間枠と同じ 30 回です。0 にすると一時停止します。",
     },
     "models.budget.interactive": {
       label: "AI モデルの予算到達後の対話型処理",
       description:
-        "予算または割り当てに達したとき、利用者が待っている呼び出しをバッチ処理と同様に拒否するか、警告して続行するかを選びます。拒否の方が厳しい制限です。",
+        "予算または割り当てに達したとき、ユーザーが待機している呼び出しをバックグラウンド処理と同様に拒否するか、警告を表示して続行するかを選択します。上限設定であり、「拒否」の方が厳しい制限です。",
       options: { refuse: "拒否", warn: "警告して続行" },
     },
     "models.budget.meetingLimit": {
       label: "会議ごとの AI 予算（米ドル）",
       description:
-        "会議を主催するエージェントが 1 回の会議でモデル、リアルタイム文字起こし、音声に使える金額の上限です。空欄なら任命した人のエージェント予算が適用されます。",
+        "会議を主催するエージェントが 1 回の会議でモデル、リアルタイム文字起こし、音声に使える金額の上限です。空欄の場合は、委任者のエージェント予算が適用されます。",
     },
     "models.budget.monthlyLimit": {
       label: "AI モデルの月間予算（米ドル）",
       description:
-        "モデルの料金から組織の暦月（UTC）ごとの呼び出し費用を見積もります。予算に達するとバッチ処理は理由を示して拒否し、対話型処理は下の設定に従って警告または拒否します。未設定なら予算なしです。",
+        "モデルの料金に基づいて、組織における暦月（UTC）ごとの呼び出し費用を見積もります。予算に達すると、バックグラウンド処理は理由を示して拒否され、対話型処理は下の設定に従って警告または拒否されます。未設定の場合、予算制限はありません。",
     },
     "models.budget.personMonthlyLimit": {
       label: "AI モデルの 1 人あたりの月間割り当て（米ドル）",
       description:
-        "各自の呼び出し費用を同じ方法で計算します。1 人が割り当てを使い切っても他の人には影響しません。未設定なら割り当てによる制限はありません。",
+        "ユーザーごとの呼び出し費用も同様に計算されます。1 人が割り当てに達しても他のユーザーには影響しません。未設定の場合、割り当てによる制限はありません。",
     },
     "models.budget.spaceMonthlyLimit": {
       label: "スペースごとの AI 月間予算（米ドル）",
       description:
-        "管理を担当するエージェントが 1 つのスペースで使える月額の上限です。空欄なら任命した人のエージェント予算が適用されます。",
+        "管理を担当するエージェントが 1 つのスペースで使える月額の上限です。空欄の場合は、委任者のエージェント予算が適用されます。",
     },
     "models.budget.replay": {
       label: "AI モデルのサンドボックス再現実行の月間予算（米ドル）",
       description:
-        "AI 設定のリリースをサンドボックスで再現実行するための専用の月額上限です（M.4 節）。費用プレビューに毎回表示し、呼び出しの開始前と実行中に適用します。未設定なら再現実行専用の上限はありません。",
+        "AI 設定のリリースをサンドボックスで再現実行するための専用月額上限です。再現実行のプレビュー前に毎回表示され、実行前および実行中に適用されます。未設定の場合、再現実行専用の上限はありません。",
     },
     "models.budget.warnPercent": {
       label: "AI モデルの費用の警告しきい値（予算に対する割合）",
       description:
-        "予算または割り当てのこの割合に達すると、呼び出しは続行し、呼び出した人に通知します。90 は Google Cloud Billing が予算到達前に推奨する最後の警告しきい値です。",
+        "ソフト上限です。予算または割り当てのこの割合に達すると、呼び出しは続行されますが、呼び出したユーザーに通知されます。90 は Google Cloud Billing が予算到達前に推奨する最後のしきい値です。",
     },
     "models.features.withheld": {
       label: "提供しない AI 機能",
@@ -464,27 +465,27 @@ export default {
     "models.personal.model": {
       label: "自分の AI モデル",
       description:
-        "Copilot と文章作成支援用に選んだモデルを <接続>/<モデル> の形式で指定します。組織が個人の選択とそのモデルの両方を許可した場合に使われます。それ以外は組織のモデルが回答し、その旨をお知らせします。",
+        "Copilot と文章作成支援用に選択したモデルを <接続>/<モデル> の形式で指定します。組織が個人による選択とそのモデルの使用を両方許可している場合に使われます。それ以外の場合は組織のモデルが使用され、理由が通知されます。",
     },
     "models.policy.allowedModels": {
       label: "利用を許可する AI モデル",
       description:
-        "組織の各用途、代替手段、メンバーに許可するモデルを <接続>/<モデル> の形式で指定します。未設定の場合、この環境で提供される全モデルを許可します。組織が許可できるのはこの環境の一覧にあるモデルのみです。",
+        "組織の各用途、代替モデル、メンバーに許可するモデルを <接続>/<モデル> の形式で指定します。未設定の場合、この環境で提供される全モデルを許可します。組織が許可できるのはこの環境の一覧にあるモデルのみです。",
     },
     "models.policy.personalChoice": {
       label: "AI モデルの個人選択を許可",
       description:
-        "Copilot と文章作成支援に使うモデルを、許可された中から各自で選べます。オフにすると全員が組織のモデルを使用します。個人の選択は保存され、再びオンにすると適用されます。",
+        "許可されたモデルの中から、ユーザーが Copilot と文章作成支援に使うモデルを選択できます。オフにすると全員が組織のモデルを使用します。選択内容は保持され、再びオンにすると適用されます。",
     },
     "models.policy.memberKeys": {
       label: "AI モデルの個人用 API キー",
       description:
-        "指定したメンバーが Copilot との対話で指定プロバイダーの個人用キーを使用できるようにします。空欄にすると無効になります。",
+        "指定したメンバーが Copilot との会話で、許可されたプロバイダの個人用キーを使用できるようにします。空欄にすると無効になります。",
     },
     "models.policy.privateData": {
       label: "自社サーバー内に限定する AI モデルのデータ",
       description:
-        "自社の機器で動作する非公開指定の接続のみに送るデータの種類です（messages、documents、recordings、typed、files）。これらを送る呼び出しでは代替先を含めて外部プロバイダーを使わず、待機するか、理由を示して失敗します。",
+        "自社の機器で動作する非公開指定の接続のみに送るデータの種類です（messages、documents、recordings、typed、files）。これらを送る呼び出しでは代替先を含めて外部プロバイダを使わず、待機するか、理由を示して失敗します。",
     },
     "models.speech.maxCharacters": {
       label: "1 回の読み上げの最大文字数",
@@ -494,7 +495,7 @@ export default {
     "models.speech.voice": {
       label: "読み上げ用音声モデルの声",
       description:
-        "読み上げに使うプロバイダーの声です。未設定なら Gemini の音声モデルは Zephyr、その他のモデルは alloy を使います。端末は独自に声を選びます。",
+        "読み上げに使うプロバイダの声です。未設定の場合、Gemini の音声モデルは Zephyr、その他のモデルは alloy を使います。端末は独自に声を選びます。",
     },
     "models.voice.companyOnly": {
       label: "音声入力を社内に限定",
@@ -503,40 +504,41 @@ export default {
     },
     "models.voice.ending": {
       label: "音声入力終了時の動作",
-      description: "終了時に send は話した内容をすぐ送信し、review は編集できるよう入力欄に残します。",
+      description: "終了時の処理を選択します。send は話した内容をすぐ送信し、review は編集できるよう入力欄に残します。",
       options: { review: "送信前に確認", send: "送信" },
     },
     "models.voice.engine": {
       label: "優先する音声入力エンジン",
-      description: "許可されたエンジンの中で最初に試すものです。組織がロックすると各ユーザーは選択できません。",
+      description:
+        "許可されたエンジンの中で最初に試すエンジンです。組織でロックすると、ユーザーは選択できなくなります。",
       options: { device: "端末", server: "サーバー", vendor: "メーカーのサービス" },
     },
     "models.voice.engines": {
       label: "音声入力に許可するエンジン",
       description:
-        "音声をテキストに変換できる場所を指定します。server はワークスペースが呼び出す音声モデル、device は利用者の端末上の認識機能で、音声は端末外に出ません。vendor はブラウザやスマートフォンのメーカーに音声を送るサービスです。この環境で許可される範囲を組織がさらに絞れます。端末での認識とメーカーのサービスには個別のスイッチもあります。",
+        "音声をテキストに変換できる場所を指定します。server はワークスペースが呼び出す音声モデル、device はユーザーの端末上の認識機能で、音声は端末外に出ません。vendor はブラウザやスマートフォンのメーカーに音声を送るサービスです。この環境で許可される範囲を組織がさらに制限できます。端末での認識とメーカーのサービスには個別のスイッチもあります。",
     },
     "models.voice.language": {
       label: "音声入力の言語",
       description: "入力欄に話す言語を en-US や zh-CN などのタグで指定します。未設定の場合は画面の表示言語を使います。",
     },
     "models.voice.shortcut": {
-      label: "音声入力：長押し通話ショートカット",
+      label: "音声入力：長押しで話すショートカット",
       description:
-        "ワークスペースの秘書に直接話しかけるために長押しするキーまたは組み合わせです（例：AltRight、ShiftRight、Alt+Space、無効にする場合は off）。",
+        "個人アシスタントに話しかけるために長押しするキーまたはキーの組み合わせです（例：AltRight、ShiftRight、Alt+Space。無効にする場合は off）。",
     },
     "models.voice.maxSeconds": {
       label: "1 回の音声入力の最長時間",
-      description: "入力欄で 1 回に話せる最長時間（秒）。上限に達すると、確認できるよう入力欄に内容が残ります。",
+      description: "入力欄で 1 回に話せる最長時間（秒）です。上限に達すると、確認できるよう入力欄に内容が残ります。",
     },
     "models.voice.messageMaxSeconds": {
       label: "ボイスメッセージの最長録音時間",
-      description: "ボイスメッセージの最長時間（秒）。Google Chat の上限は 10 分です。",
+      description: "ボイスメッセージの最長時間（秒）です。Google Chat の上限は 10 分です。",
     },
     "models.voice.monthlySeconds": {
       label: "音声入力の月間上限（秒）",
       description:
-        "組織が暦月（UTC）ごとに音声モデルで文字起こしできる秒数です。0 は無制限です。使い切ると月末まで理由を示して音声入力を拒否します。端末内の認識は対象外です。",
+        "組織が暦月（UTC）ごとに音声モデルで文字起こしできる秒数です。0 は無制限です。使い切ると、月末まで理由を示して音声入力が拒否されます。端末内での認識はカウントされません。",
     },
     "models.voice.onDevice": {
       label: "端末上での音声入力の認識",
@@ -546,12 +548,12 @@ export default {
     "models.voice.silence": {
       label: "発話が止まったら音声入力を送信",
       description:
-        "音声入力を終了し、話した内容を送信するまでの無音時間（秒）です。0 では無音で終了しません。Google の Gemini は 2026 年に無音での終了を廃止したため、既定ではオフです。よく使われる設定は 2 秒です。",
+        "音声入力を終了し、話した内容を送信するまでの無音時間（秒）です。0 にすると無音では終了しません。Google の Gemini は 2026 年に無音での終了を廃止したため、既定ではオフです。よく使われる設定は 2 秒です。",
     },
     "models.voice.tidy": {
       label: "音声入力の文章を整える",
       description:
-        "送信前に高速なテキストモデルで文字起こしを整える音声用途の ID（例 copilot.voice）です。モデルには発話内容だけが渡されます。つなぎ言葉や言い直しを除き、句読点を修正します。語句は追加せず、意味を保ちます。結果は候補として表示され、元の発話に戻せます。既定では空欄で、整形はオフです。",
+        "送信前に高速なテキストモデルで文字起こしを整える音声用途の ID（例：copilot.voice）です。モデルには発話内容だけが渡されます。つなぎ言葉や言い直しを除き、句読点を修正します。語句は追加せず、意味を保ちます。結果は候補として表示され、元の発話に戻せます。既定では空欄で、整形はオフです。",
     },
     "models.voice.vendorService": {
       label: "音声入力に使うブラウザや端末メーカーのサービス",
@@ -566,65 +568,65 @@ export default {
     "models.budget.ownWorkMonthlyLimit": {
       label: "1 人あたりのエージェント自律作業の月間予算（米ドル）",
       description:
-        "各自のエージェントの自律作業に使える月額の上限です。1 日の呼び出し回数の上限も適用されます。空欄にするとこの項目は無制限です。",
+        "1 人あたりのエージェント自律作業に使える月間費用の制限です。1 日の呼び出し回数上限も適用されます。空欄にするとこの項目による制限はありません。",
     },
     "models.budget.conversationMonthlyLimit": {
       label: "1 人あたりのエージェントとの会話の月間予算（米ドル）",
       description:
-        "各自がエージェントとの会話に使える月額の上限です。会話中のツール呼び出しも含まれます。空欄にするとこの項目は無制限です。",
+        "1 人あたりのエージェントとの会話に使える月間費用の制限です。会話中のツール呼び出しも含まれます。空欄にするとこの項目による制限はありません。",
     },
   },
   "ko-KR": {
     "models.allowance.docStyleImitation": {
       label: "문서 서식 또는 문체 모방 AI 할당량(월별)",
       description:
-        "한 사람당 한 달(UTC 기준 역월)에 예시 문서의 구조나 문체를 본떠 초안을 작성할 수 있는 횟수입니다. 기본값은 Google Workspace Business Plus가 공지한 월 할당량과 같은 30회입니다. 0으로 설정하면 일시 중지됩니다.",
+        "사용자당 매월(UTC 기준) 예시 문서의 구조나 문체를 본떠 초안을 작성할 수 있는 횟수입니다. 기본값은 Google Workspace Business Plus에서 공지한 월 할당량과 동일한 30회입니다. 0으로 설정하면 일시 중지됩니다.",
     },
     "models.allowance.imageGeneration": {
       label: "이미지 생성 AI 할당량(월별)",
       description:
-        "한 사람당 한 달(UTC 기준 역월)에 이미지 모델로 생성할 수 있는 이미지 수입니다. 기본값은 Google Workspace Business Plus가 공지한 프리미엄 이미지 생성 월 공유 할당량과 같은 30장입니다. 0으로 설정하면 일시 중지됩니다.",
+        "사용자당 매월(UTC 기준) 이미지 모델로 생성할 수 있는 이미지 수입니다. 기본값은 Google Workspace Business Plus에서 공지한 프리미엄 이미지 생성 월 공유 할당량과 동일한 30장입니다. 0으로 설정하면 일시 중지됩니다.",
     },
     "models.allowance.presentationGeneration": {
       label: "프레젠테이션 생성 AI 할당량(일별)",
       description:
-        "한 사람당 하루(UTC 기준)에 승인된 개요로 생성할 수 있는 프레젠테이션 수입니다. 기본값은 Google Workspace Business Plus가 공지한 일일 할당량과 같은 20개입니다. 0으로 설정하면 일시 중지됩니다.",
+        "사용자당 매일(UTC 기준) 승인된 개요로 생성할 수 있는 프레젠테이션 수입니다. 기본값은 Google Workspace Business Plus에서 공지한 일일 할당량과 동일한 20개입니다. 0으로 설정하면 일시 중지됩니다.",
     },
     "models.allowance.sheetGeneration": {
       label: "스프레드시트 생성 및 수정 AI 할당량(월별)",
       description:
-        "한 사람당 한 달(UTC 기준 역월)에 모델로 스프레드시트를 생성하거나 수정할 수 있는 횟수입니다. 기본값은 Google Workspace Business Plus가 공지한 월 할당량과 같은 100회입니다. 0으로 설정하면 일시 중지됩니다.",
+        "사용자당 매월(UTC 기준) 모델로 스프레드시트를 생성하거나 수정할 수 있는 횟수입니다. 기본값은 Google Workspace Business Plus에서 공지한 월 할당량과 동일한 100회입니다. 0으로 설정하면 일시 중지됩니다.",
     },
     "models.allowance.sheetCanvas": {
       label: "스프레드시트 캔버스 만들기 AI 할당량(월별)",
       description:
-        "한 사람당 한 달(UTC 기준 역월)에 모델로 스프레드시트 캔버스를 생성하거나 개선할 수 있는 횟수입니다. 기본값은 Google Workspace Business Plus가 공지한 월 할당량과 같은 60회입니다. 0으로 설정하면 일시 중지됩니다.",
+        "사용자당 매월(UTC 기준) 모델로 스프레드시트 캔버스를 생성하거나 개선할 수 있는 횟수입니다. 기본값은 Google Workspace Business Plus에서 공지한 월 할당량과 동일한 60회입니다. 0으로 설정하면 일시 중지됩니다.",
     },
     "models.allowance.pdfSpokenSummary": {
       label: "PDF 음성 요약 AI 할당량(일별)",
       description:
-        "한 사람당 하루(UTC 기준)에 PDF 파일에서 생성할 수 있는 음성 요약 수입니다. 기본값은 Google Workspace Business Plus가 공지한 일일 할당량과 같은 20개입니다. 0으로 설정하면 일시 중지됩니다.",
+        "사용자당 매일(UTC 기준) PDF 파일에서 생성할 수 있는 음성 요약 수입니다. 기본값은 Google Workspace Business Plus에서 공지한 일일 할당량과 동일한 20개입니다. 0으로 설정하면 일시 중지됩니다.",
     },
     "models.allowance.driveOrganize": {
-      label: "모델로 드라이브 파일 정리 AI 할당량(월별)",
+      label: "드라이브 파일 AI 정리 할당량(월별)",
       description:
-        "한 사람당 한 달(UTC 기준 역월)에 AI가 제안한 드라이브 파일 정리 계획을 미리 볼 수 있는 횟수입니다. 기본값은 Google Workspace Business Plus가 공지한 월 할당량과 같은 30회입니다. 0으로 설정하면 일시 중지됩니다.",
+        "사용자당 매월(UTC 기준) AI가 제안한 드라이브 파일 정리 계획을 미리 볼 수 있는 횟수입니다. 기본값은 Google Workspace Business Plus에서 공지한 월 할당량과 동일한 30회입니다. 0으로 설정하면 일시 중지됩니다.",
     },
     "models.budget.interactive": {
-      label: "AI 모델 예산 소진 후 대화형 작업",
+      label: "AI 모델: 예산 도달 시 대화형 작업",
       description:
-        "예산 또는 할당량을 소진하면 사용자가 기다리는 호출을 일괄 작업처럼 거부하거나 경고 후 계속합니다. 거부가 더 엄격한 제한입니다.",
+        "예산 또는 할당량에 도달했을 때 사용자가 응답을 기다리는 호출을 백그라운드 작업처럼 거부할지, 경고 후 계속할지 정합니다. 거부가 더 엄격한 제한입니다.",
       options: { refuse: "거부", warn: "경고 후 계속" },
     },
     "models.budget.meetingLimit": {
       label: "회의당 AI 예산(USD)",
       description:
-        "회의를 주최하는 에이전트가 회의 한 건에서 모델, 실시간 텍스트 변환, 음성에 쓸 수 있는 최대 금액입니다. 비워 두면 지정한 사람의 에이전트 예산이 적용됩니다.",
+        "회의를 진행하는 에이전트가 단일 회의에서 모델, 실시간 텍스트 변환, 음성에 사용할 수 있는 최대 금액입니다. 비워 두면 위임자의 에이전트 예산이 적용됩니다.",
     },
     "models.budget.monthlyLimit": {
       label: "AI 모델 월 예산(USD)",
       description:
-        "모델 요금으로 조직의 한 달(UTC 기준 역월) 모델 호출 비용을 추산합니다. 예산에 도달하면 일괄 작업은 사유와 함께 거부하고 대화형 작업은 아래 설정에 따라 경고하거나 거부합니다. 미설정 시 예산 제한이 없습니다.",
+        "모델 요금을 기준으로 조직의 월간(UTC 기준) 모델 호출 비용을 추산합니다. 예산에 도달하면 백그라운드 작업은 사유와 함께 거부되고, 대화형 작업은 아래 설정에 따라 경고하거나 거부됩니다. 설정하지 않으면 예산 제한이 적용되지 않습니다.",
     },
     "models.budget.personMonthlyLimit": {
       label: "1인당 AI 모델 월 할당량(USD)",
@@ -634,12 +636,12 @@ export default {
     "models.budget.spaceMonthlyLimit": {
       label: "스페이스별 AI 월 예산(USD)",
       description:
-        "관리 에이전트가 한 스페이스에서 매월 쓸 수 있는 최대 금액입니다. 비워 두면 지정한 사람의 에이전트 예산이 적용됩니다.",
+        "관리 에이전트가 단일 스페이스에서 매월 사용할 수 있는 최대 금액입니다. 비워 두면 위임자의 에이전트 예산이 적용됩니다.",
     },
     "models.budget.replay": {
       label: "AI 모델 샌드박스 재실행 월 예산(USD)",
       description:
-        "샌드박스에서 AI 설정 릴리스를 재실행하는 데만 적용되는 월 지출 상한입니다(M.4절). 모든 재실행 비용 미리보기에 표시되며 재실행 호출 전과 도중에 적용됩니다. 미설정 시 재실행 비용을 별도로 제한하지 않습니다.",
+        "AI 설정 릴리스의 샌드박스 재실행에만 적용되는 월 지출 상한입니다. 모든 재실행 비용 미리보기에 표시되며, 재실행 전과 진행 중에 적용됩니다. 설정하지 않으면 재실행 비용을 별도로 제한하지 않습니다.",
     },
     "models.budget.warnPercent": {
       label: "AI 모델 비용 경고 기준(예산 대비 백분율)",
@@ -659,7 +661,7 @@ export default {
     "models.personal.model": {
       label: "내 AI 모델",
       description:
-        "Copilot과 글쓰기 도우미에 쓸 모델을 <연결>/<모델> 형식으로 지정합니다. 조직이 개인 선택과 해당 모델을 모두 허용한 경우에만 사용합니다. 그 외에는 조직의 모델이 답변하고 이를 알립니다.",
+        "Copilot과 글쓰기 지원에 사용할 모델을 <연결>/<모델> 형식으로 지정합니다. 조직에서 개인 선택과 해당 모델을 모두 허용한 경우에만 사용되며, 그렇지 않으면 조직의 모델을 사용하고 그 사유를 알립니다.",
     },
     "models.policy.allowedModels": {
       label: "허용된 AI 모델",
@@ -669,12 +671,12 @@ export default {
     "models.policy.personalChoice": {
       label: "사용자의 AI 모델 선택 허용",
       description:
-        "각 사용자가 허용된 모델 중에서 Copilot과 글쓰기 도우미에 쓸 모델을 선택할 수 있습니다. 끄면 모두 조직의 모델을 사용합니다. 개인 선택은 저장되며 다시 켜면 적용됩니다.",
+        "각 사용자가 허용된 모델 중에서 Copilot과 글쓰기 지원에 사용할 모델을 선택할 수 있습니다. 끄면 모두 조직의 모델을 사용합니다. 개인 선택은 저장되며 다시 켜면 적용됩니다.",
     },
     "models.policy.memberKeys": {
       label: "AI 모델용 개인 API 키",
       description:
-        "지정한 구성원이 Copilot과 대화할 때 선택한 제공업체의 개인 키를 사용하도록 허용합니다. 비워 두면 사용할 수 없습니다.",
+        "지정한 구성원이 Copilot과의 대화에서 승인된 제공업체의 개인 키를 사용하도록 허용합니다. 비워 두면 사용할 수 없습니다.",
     },
     "models.policy.privateData": {
       label: "회사 자체 서버에만 보관할 AI 모델 데이터",
@@ -687,7 +689,7 @@ export default {
         "음성 모델이나 기기가 한 번에 읽는 최대 글자 수입니다. 긴 텍스트는 한도에 가까운 문장 끝까지 읽습니다. OpenAI 음성 API는 요청당 최대 4096자를 허용합니다.",
     },
     "models.speech.voice": {
-      label: "소리 내어 읽기에 쓸 음성 모델의 목소리",
+      label: "소리 내어 읽기에 사용할 음성 모델의 목소리",
       description:
         "소리 내어 읽기에 사용할 제공업체 음성입니다. 미설정 시 Gemini 음성 모델은 Zephyr, 다른 음성 모델은 alloy를 사용합니다. 기기는 자체 음성을 선택합니다.",
     },
@@ -719,7 +721,7 @@ export default {
     "models.voice.shortcut": {
       label: "음성 입력: 눌러서 말하기 단축키",
       description:
-        "워크스페이스 비서에게 직접 말하기 위해 길게 누르는 키 또는 조합입니다(예: AltRight, ShiftRight, Alt+Space 또는 off).",
+        "개인 비서에게 말할 때 길게 누르는 키 또는 키 조합입니다(예: AltRight, ShiftRight, Alt+Space). off로 설정하면 단축키를 끌 수 있습니다.",
     },
     "models.voice.maxSeconds": {
       label: "한 번에 음성 입력할 수 있는 최대 시간",
@@ -773,7 +775,7 @@ export default {
   },
   "fr-FR": {
     "models.allowance.docStyleImitation": {
-      label: "Quota IA pour imiter la mise en forme ou le style rédactionnel (par mois)",
+      label: "Quota IA pour l’imitation de la mise en forme ou du style de documents (par mois)",
       description:
         "Nombre de fois par mois civil (UTC) où chaque personne peut rédiger un brouillon en imitant la structure ou le style d’un document exemple. Par défaut, 30, selon le quota mensuel publié pour Google Workspace Business Plus. Réglez sur 0 pour suspendre.",
     },
@@ -810,7 +812,7 @@ export default {
     "models.budget.interactive": {
       label: "Tâches interactives après épuisement du budget des modèles d’IA",
       description:
-        "Une fois le budget ou le quota épuisé, refusez les appels en attente comme les traitements par lots ou avertissez la personne et continuez. Le refus est plus strict.",
+        "Une fois le budget ou le quota épuisé, indique si les appels interactifs sont refusés comme les tâches en arrière-plan ou s’ils continuent avec un avertissement. Il s’agit d’un plafond : le refus est plus strict.",
       options: { refuse: "Refuser", warn: "Avertir et continuer" },
     },
     "models.budget.meetingLimit": {
@@ -821,7 +823,7 @@ export default {
     "models.budget.monthlyLimit": {
       label: "Budget mensuel des modèles d’IA (USD)",
       description:
-        "Coût estimé des appels de l’organisation sur un mois civil (UTC), selon les tarifs des modèles. Au plafond, les traitements par lots sont refusés avec explication. Les tâches interactives déclenchent un avertissement ou un refus selon le réglage ci-dessous. Vide, aucun budget ne s’applique.",
+        "Coût estimé des appels de l’organisation sur un mois civil (UTC), selon les tarifs des modèles. Une fois le plafond atteint, les tâches en arrière-plan sont refusées avec explication, et les tâches interactives déclenchent un avertissement ou un refus selon le réglage ci-dessous. Laissez vide pour ne pas fixer de budget.",
     },
     "models.budget.personMonthlyLimit": {
       label: "Quota mensuel des modèles d’IA par personne (USD)",
@@ -836,7 +838,7 @@ export default {
     "models.budget.replay": {
       label: "Budget mensuel des réexécutions de modèles d’IA en bac à sable (USD)",
       description:
-        "Plafond mensuel réservé aux réexécutions des versions de configuration IA en bac à sable (section M.4). Affiché dans chaque aperçu des coûts, il est imposé avant et pendant les appels de réexécution. Laissez vide pour ne pas fixer de plafond distinct.",
+        "Plafond mensuel strict réservé aux réexécutions des versions de configuration IA en bac à sable. Affiché avant chaque aperçu de réexécution, il est appliqué avant et pendant les appels de réexécution. Laissez vide pour ne pas fixer de plafond distinct.",
     },
     "models.budget.warnPercent": {
       label: "Seuil d’alerte des modèles d’IA (% du budget)",
@@ -861,7 +863,7 @@ export default {
     "models.policy.allowedModels": {
       label: "Modèles d’IA autorisés",
       description:
-        "Modèles autorisés pour les usages, les solutions de repli et les membres de l’organisation, au format <connexion>/<modèle>. Par défaut, tous les modèles du déploiement sont permis. L’organisation ne peut en autoriser aucun autre.",
+        "Modèles autorisés pour les usages, les modèles de secours et les membres de l’organisation, chacun au format <connexion>/<modèle>. Par défaut, tous les modèles du déploiement sont autorisés. Il s’agit d’un plafond : la liste du déploiement fixe le maximum que l’organisation peut autoriser.",
     },
     "models.policy.personalChoice": {
       label: "Choix individuel du modèle d’IA",
@@ -871,7 +873,7 @@ export default {
     "models.policy.memberKeys": {
       label: "Clés API personnelles pour les modèles d’IA",
       description:
-        "Permet aux membres sélectionnés d’utiliser leurs clés personnelles des fournisseurs choisis dans les discussions avec Copilot. Laissez vide pour désactiver cet accès.",
+        "Permet aux membres désignés d’utiliser leurs clés personnelles auprès des fournisseurs autorisés dans les conversations avec Copilot. Laissez vide pour désactiver cet accès.",
     },
     "models.policy.privateData": {
       label: "Données des modèles d’IA conservées sur les serveurs de l’entreprise",
@@ -908,17 +910,17 @@ export default {
     "models.voice.engines": {
       label: "Moteurs autorisés pour la saisie vocale",
       description:
-        "Définit où la parole peut être transcrite. server utilise un modèle vocal appelé par l’espace de travail. Avec device, la reconnaissance s’effectue sur l’appareil et l’audio y reste. vendor envoie l’audio au fournisseur du navigateur ou du téléphone pour utiliser son service. L’organisation peut restreindre la liste autorisée par le déploiement. La reconnaissance locale et le service du fournisseur ont aussi chacun leur propre interrupteur.",
+        "Définit où la parole peut être transcrite : server (modèle vocal appelé par l’espace de travail), device (reconnaissance sur l’appareil, l’audio ne le quitte pas) et vendor (service du fournisseur du navigateur ou du téléphone, qui reçoit l’audio). Il s’agit de la limite du déploiement, que l’organisation peut restreindre. La reconnaissance sur l’appareil et le service du fournisseur disposent chacun d’une option dédiée.",
     },
     "models.voice.language": {
       label: "Langue de saisie vocale",
       description:
-        "Langue de dictée dans les zones de saisie, sous forme de balise comme en-US ou zh-CN. Par défaut, langue de l’interface.",
+        "Langue de dictée dans les zones de saisie, sous forme d’étiquette comme en-US ou zh-CN. Par défaut, celle de l’interface.",
     },
     "models.voice.shortcut": {
-      label: "Saisie vocale : raccourci appuyer pour parler",
+      label: "Saisie vocale : raccourci « appuyer pour parler »",
       description:
-        "Touche ou combinaison de touches à maintenir pour parler directement à son secrétaire d’espace de travail (par exemple AltRight, ShiftRight, Alt+Space ou off).",
+        "Touche ou combinaison de touches à maintenir pour parler à votre assistant personnel, par exemple AltRight, ShiftRight ou Alt+Space. Définissez sur off pour désactiver le raccourci.",
     },
     "models.voice.maxSeconds": {
       label: "Durée maximale d’une saisie vocale",
@@ -932,7 +934,7 @@ export default {
     "models.voice.monthlySeconds": {
       label: "Budget mensuel de saisie vocale en secondes",
       description:
-        "Secondes d’audio que l’organisation peut transcrire par modèle vocal chaque mois civil (UTC). 0 supprime la limite. Une fois le budget épuisé, la saisie vocale est refusée avec motif jusqu’à la fin du mois. La reconnaissance locale ne compte pas.",
+        "Nombre de secondes d’audio que l’organisation peut transcrire via un modèle vocal chaque mois civil (UTC). 0 supprime la limite. Une fois le budget épuisé, la saisie vocale est refusée avec un motif jusqu’à la fin du mois. La reconnaissance sur l’appareil n’est pas décomptée.",
     },
     "models.voice.onDevice": {
       label: "Reconnaissance sur l’appareil pour la saisie vocale",
@@ -940,9 +942,9 @@ export default {
         "Autorise la reconnaissance locale du navigateur ou celle intégrée au téléphone. Ni l’audio ni le texte ne quittent l’appareil. C’est donc le seul moteur utilisable dans une conversation chiffrée de bout en bout. Le serveur enregistre uniquement qu’une session a eu lieu. Si cette option est désactivée, les conversations chiffrées n’ont pas de saisie vocale.",
     },
     "models.voice.silence": {
-      label: "Envoyer la saisie vocale quand je cesse de parler",
+      label: "Envoyer la saisie vocale à l’arrêt de la parole",
       description:
-        "Durée de silence en secondes avant de terminer la saisie et d’envoyer le texte dicté. Avec 0, une pause ne termine jamais la saisie. En 2026, Gemini de Google a cessé de s’arrêter lors des pauses. Cette option est donc désactivée par défaut. La durée habituelle est de 2 secondes.",
+        "Durée de silence en secondes avant de terminer la saisie et d’envoyer le texte dicté. Avec 0, une pause ne termine jamais la saisie. Depuis 2026, Gemini de Google ne s’interrompt plus lors des pauses ; cette option est donc désactivée par défaut. La durée habituelle est de 2 secondes.",
     },
     "models.voice.tidy": {
       label: "Nettoyage du texte dicté",
@@ -957,7 +959,7 @@ export default {
     "models.live.maxSeconds": {
       label: "Durée maximale d’une prise de parole en direct (secondes)",
       description:
-        "Durée maximale en secondes d’une intervention envoyée en entier au modèle vocal pendant un appel. Au-delà, elle est refusée avant la fin de sa lecture. La fenêtre maximale pour une piste enregistrée est de 30 minutes.",
+        "Durée maximale en secondes d’une intervention envoyée en entier au modèle vocal. Au-delà, la lecture s’interrompt prématurément et le traitement est refusé. Chaque piste enregistrée est limitée à 30 minutes.",
     },
     "models.budget.ownWorkMonthlyLimit": {
       label: "Budget mensuel par personne pour le travail autonome de l’agent (USD)",
@@ -1009,7 +1011,7 @@ export default {
     "models.budget.interactive": {
       label: "Interaktive Aufgaben bei ausgeschöpftem KI-Modellbudget",
       description:
-        "Ist das Budget oder Kontingent erschöpft, werden Aufrufe, auf die jemand wartet, wie Stapelaufträge abgelehnt oder nach einer Warnung fortgesetzt. Ablehnen ist die strengere Vorgabe.",
+        "Ist das Budget oder Kontingent erschöpft, werden Aufrufe, auf die jemand wartet, wie Hintergrundaufgaben abgelehnt oder nach einer Warnung fortgesetzt. Ablehnen ist die strengere Vorgabe.",
       options: { refuse: "Ablehnen", warn: "Warnen und fortfahren" },
     },
     "models.budget.meetingLimit": {
@@ -1020,7 +1022,7 @@ export default {
     "models.budget.monthlyLimit": {
       label: "Monatsbudget für KI-Modelle (USD)",
       description:
-        "Geschätzte Kosten der Modellaufrufe der Organisation pro Kalendermonat (UTC) laut Modellpreisen. Ist das Budget erreicht, werden Stapelaufträge mit Begründung abgelehnt. Bei interaktiven Aufgaben folgt je nach Einstellung unten eine Warnung oder Ablehnung. Ohne Angabe gilt kein Budget.",
+        "Geschätzte Kosten der Modellaufrufe der Organisation pro Kalendermonat (UTC) laut Modellpreisen. Ist das Budget erreicht, werden Hintergrundaufgaben mit Begründung abgelehnt. Bei interaktiven Aufgaben folgt je nach Einstellung unten eine Warnung oder Ablehnung. Ohne Angabe gilt kein Budget.",
     },
     "models.budget.personMonthlyLimit": {
       label: "Monatliches Kontingent für KI-Modelle pro Person (USD)",
@@ -1035,7 +1037,7 @@ export default {
     "models.budget.replay": {
       label: "Monatsbudget für Sandbox-Wiedergaben von KI-Modellen (USD)",
       description:
-        "Verbindliche monatliche Ausgabengrenze für Sandbox-Wiedergaben von KI-Konfigurationsversionen (Abschnitt M.4). Sie erscheint in jeder Kostenvorschau und gilt vor und während der Wiedergabeaufrufe. Ohne Angabe gibt es keine separate Wiedergabegrenze.",
+        "Verbindliche monatliche Ausgabengrenze für Sandbox-Wiedergaben von KI-Konfigurationsversionen. Sie erscheint in jeder Kostenvorschau und gilt vor und während der Wiedergabeaufrufe. Ohne Angabe gibt es keine separate Wiedergabegrenze.",
     },
     "models.budget.warnPercent": {
       label: "Warnschwelle für KI-Modelle (% des Budgets)",
@@ -1055,7 +1057,7 @@ export default {
     "models.personal.model": {
       label: "Mein KI-Modell",
       description:
-        "Gewähltes Modell für Copilot und die Schreibhilfe im Format <Verbindung>/<Modell>. Es wird verwendet, wenn die Organisation die eigene Wahl und das Modell zulässt. Sonst antwortet das Organisationsmodell mit einem entsprechenden Hinweis.",
+        "Gewähltes Modell für Copilot und die Schreibhilfe im Format <Verbindung>/<Modell>. Es wird verwendet, wenn die Organisation die eigene Wahl und das Modell zulässt. Sonst wird mit einem entsprechenden Hinweis das Organisationsmodell verwendet.",
     },
     "models.policy.allowedModels": {
       label: "Zugelassene KI-Modelle",
@@ -1070,7 +1072,7 @@ export default {
     "models.policy.memberKeys": {
       label: "Persönliche API-Schlüssel für KI-Modelle",
       description:
-        "Ausgewählte Mitglieder dürfen in Chats mit Copilot persönliche Schlüssel der gewählten Anbieter verwenden. Leer lassen, um den Zugriff zu deaktivieren.",
+        "Ausgewählte Mitglieder dürfen in Chats mit Copilot persönliche Schlüssel zugelassener Anbieter verwenden. Leer lassen, um den Zugriff zu deaktivieren.",
     },
     "models.policy.privateData": {
       label: "Auf firmeneigene Server beschränkte Daten für KI-Modelle",
@@ -1100,7 +1102,7 @@ export default {
     "models.voice.engine": {
       label: "Bevorzugte Engine für die Spracheingabe",
       description:
-        "Diese der erlaubten Engines wird zuerst versucht. Die Organisation kann die Auswahl sperren, um individuelle Einstellungen zu verhindern.",
+        "Die Engine aus den zulässigen Optionen, die zuerst versucht wird. Die Organisation kann die Auswahl sperren, um individuelle Einstellungen zu verhindern.",
       options: { device: "Gerät", server: "Server", vendor: "Herstellerdienst" },
     },
     "models.voice.engines": {
@@ -1114,9 +1116,9 @@ export default {
         "Diktiersprache für Eingabefelder als Tag wie en-US oder zh-CN. Ohne Angabe gilt die Sprache der Benutzeroberfläche.",
     },
     "models.voice.shortcut": {
-      label: "Spracheingabe: Tastenkürzel für Drücken zum Sprechen",
+      label: "Spracheingabe: Tastenkürzel für „Zum Sprechen gedrückt halten“",
       description:
-        "Die Taste oder Tastenkombination, die zum direkten Sprechen mit der Arbeitsbereichs-Assistenz gedrückt gehalten wird (z. B. AltRight, ShiftRight, Alt+Space oder off).",
+        "Die Taste oder Tastenkombination, die Sie gedrückt halten, um mit dem persönlichen Assistenten zu sprechen, z. B. AltRight, ShiftRight oder Alt+Space. Mit off deaktivieren Sie das Tastenkürzel.",
     },
     "models.voice.maxSeconds": {
       label: "Höchstdauer einer Spracheingabe",
@@ -1200,14 +1202,14 @@ export default {
         "Resúmenes en audio de archivos PDF que cada persona puede generar por día natural (UTC). El valor predeterminado es 20, la cuota diaria publicada para Google Workspace Business Plus. Usa 0 para pausar.",
     },
     "models.allowance.driveOrganize": {
-      label: "Cuota de IA para organizar archivos de Drive con un modelo (al mes)",
+      label: "Cuota de IA para organizar archivos de Drive con IA (al mes)",
       description:
         "Veces por mes natural (UTC) que cada persona puede previsualizar un plan de organización de archivos de Drive con ayuda de IA. El valor predeterminado es 30, la cuota mensual publicada para Google Workspace Business Plus. Usa 0 para pausar.",
     },
     "models.budget.interactive": {
       label: "Tareas interactivas al agotar el presupuesto de modelos de IA",
       description:
-        "Al agotar el presupuesto o la cuota, rechaza las llamadas que alguien espera como las tareas por lotes o avisa y continúa. Rechazar es la opción más estricta.",
+        "Al agotar el presupuesto o la cuota, rechaza las llamadas que esperan respuesta del usuario igual que las tareas en segundo plano, o avisa y continúa. Rechazar es la opción más estricta.",
       options: { refuse: "Rechazar", warn: "Avisar y continuar" },
     },
     "models.budget.meetingLimit": {
@@ -1218,7 +1220,7 @@ export default {
     "models.budget.monthlyLimit": {
       label: "Presupuesto mensual para modelos de IA (USD)",
       description:
-        "Coste estimado de las llamadas de la organización por mes natural (UTC) según las tarifas de los modelos. Al alcanzar el presupuesto se rechazan las tareas por lotes indicando el motivo. Para las interactivas se avisa o se rechazan según el ajuste inferior. En blanco, no hay límite de presupuesto.",
+        "Coste estimado de las llamadas de la organización por mes natural (UTC) según las tarifas de los modelos. Al alcanzar el presupuesto, se rechazan las tareas en segundo plano indicando el motivo y, en las interactivas, se avisa o se rechazan según la opción inferior. Si se deja en blanco, no hay límite de presupuesto.",
     },
     "models.budget.personMonthlyLimit": {
       label: "Cuota mensual de modelos de IA por persona (USD)",
@@ -1233,7 +1235,7 @@ export default {
     "models.budget.replay": {
       label: "Presupuesto mensual para reproducir modelos de IA en un entorno aislado (USD)",
       description:
-        "Límite mensual estricto para reproducir versiones de la configuración de IA en un entorno aislado (apartado M.4). Se muestra en cada vista previa del coste y se aplica antes y durante las llamadas de reproducción. En blanco, no hay un límite específico para las reproducciones.",
+        "Límite mensual estricto para reproducir versiones de la configuración de IA en un entorno aislado. El estado de este presupuesto se muestra antes de cada vista previa y se aplica antes y durante la reproducción. Si se deja en blanco, no hay un límite específico para las reproducciones.",
     },
     "models.budget.warnPercent": {
       label: "Umbral de aviso de modelos de IA (% del presupuesto)",
@@ -1243,7 +1245,7 @@ export default {
     "models.features.withheld": {
       label: "Funciones de IA no disponibles",
       description:
-        "ID de las funciones de IA que ninguna organización de este despliegue puede activar (por ejemplo, copilot.assistant). Si están activas, se detienen. Cada organización puede activar las demás en Consola de administración › Aplicaciones › Modelos y políticas de IA › Funciones.",
+        "ID de las funciones de IA que ninguna organización de este despliegue puede activar (por ejemplo, copilot.assistant). Si están activas, se detienen. Cada organización puede activar las demás en Administración › Aplicaciones › Modelos y políticas de IA › Funciones.",
     },
     "models.traces.retentionDays": {
       label: "Conservación de trazas de llamadas a modelos (días)",
@@ -1253,7 +1255,7 @@ export default {
     "models.personal.model": {
       label: "Mi modelo de IA",
       description:
-        "Modelo elegido para Copilot y la ayuda de escritura, en formato <conexión>/<modelo>. Se usa si la organización permite la elección individual y el modelo. De lo contrario responde el modelo de la organización y se te avisa.",
+        "Modelo elegido para Copilot y la ayuda de escritura, en formato <conexión>/<modelo>. Se usa si la organización permite la elección individual y el modelo. De lo contrario, responde el modelo de la organización y se te avisa del motivo.",
     },
     "models.policy.allowedModels": {
       label: "Modelos de IA permitidos",
@@ -1268,7 +1270,7 @@ export default {
     "models.policy.memberKeys": {
       label: "Claves de API personales para modelos de IA",
       description:
-        "Permite a los miembros seleccionados usar claves personales de los proveedores elegidos en chats con Copilot. Déjalo en blanco para desactivar el acceso.",
+        "Permite a los miembros seleccionados usar claves personales de los proveedores autorizados en conversaciones con Copilot. Déjalo en blanco para desactivar el acceso.",
     },
     "models.policy.privateData": {
       label: "Datos de modelos de IA restringidos a los servidores de la empresa",
@@ -1305,7 +1307,7 @@ export default {
     "models.voice.engines": {
       label: "Motores permitidos para la entrada de voz",
       description:
-        "Define dónde se puede transcribir la voz. server usa un modelo de voz que invoca el espacio de trabajo. Con device, el reconocimiento se hace en el dispositivo y el audio no sale de él. vendor envía el audio al servicio del fabricante del navegador o del teléfono. La organización puede reducir la lista permitida en el despliegue. El reconocimiento local y el servicio del fabricante también tienen interruptores independientes.",
+        "Define dónde se puede transcribir la voz: server usa un modelo de voz invocado por el espacio de trabajo; device realiza el reconocimiento en el dispositivo sin que el audio salga de él; vendor envía el audio al servicio del fabricante del navegador o del teléfono. Este es el límite máximo del despliegue, que la organización puede restringir. El reconocimiento en el dispositivo y el servicio del fabricante tienen además sus propios interruptores.",
     },
     "models.voice.language": {
       label: "Idioma de la entrada de voz",
@@ -1315,7 +1317,7 @@ export default {
     "models.voice.shortcut": {
       label: "Entrada de voz: atajo de pulsar para hablar",
       description:
-        "Tecla o combinación que se mantiene pulsada para hablar directamente con el asistente del espacio de trabajo (por ejemplo AltRight, ShiftRight, Alt+Space o off).",
+        "Tecla o combinación que debes mantener pulsada para hablar con tu agente del espacio de trabajo (por ejemplo, AltRight, ShiftRight o Alt+Space). Usa off para desactivar el atajo.",
     },
     "models.voice.maxSeconds": {
       label: "Duración máxima de una entrada de voz",
@@ -1337,7 +1339,7 @@ export default {
         "Permite el reconocimiento local del navegador o el integrado en el teléfono. Ni el audio ni el texto salen del dispositivo, por lo que es el único motor que se puede usar en conversaciones cifradas de extremo a extremo. El servidor solo registra que hubo una sesión. Si se desactiva, las conversaciones cifradas no tienen entrada de voz.",
     },
     "models.voice.silence": {
-      label: "Enviar la entrada de voz cuando deje de hablar",
+      label: "Enviar la entrada de voz al dejar de hablar",
       description:
         "Segundos de silencio antes de terminar la entrada de voz y enviar lo dictado. Con 0, las pausas nunca terminan la entrada. En 2026, Gemini de Google dejó de finalizar la entrada al detectar pausas, por lo que esta opción está desactivada por defecto. Lo habitual son 2 segundos.",
     },
@@ -1371,42 +1373,42 @@ export default {
     "models.allowance.docStyleImitation": {
       label: "Quota d’IA per imitar el format o l’estil d’un document (al mes)",
       description:
-        "Vegades per mes natural (UTC) que cada persona pot redactar un esborrany imitant l’estructura o l’estil d’un document de mostra. El valor predeterminat és 30, la quota mensual publicada per a Google Workspace Business Plus. Posa-hi 0 per posar-ho en pausa.",
+        "Vegades per mes natural (UTC) que cada persona pot redactar un esborrany imitant l’estructura o l’estil d’un document de mostra. El valor predeterminat és 30, la quota mensual publicada per a Google Workspace Business Plus. Estableix-lo a 0 per pausar-ho.",
     },
     "models.allowance.imageGeneration": {
       label: "Quota d’IA per generar imatges (al mes)",
       description:
-        "Imatges que cada persona pot generar amb models d’imatge per mes natural (UTC). El valor predeterminat és 30, la quota mensual compartida publicada per a la generació d’imatges prèmium a Google Workspace Business Plus. Posa-hi 0 per posar-ho en pausa.",
+        "Imatges que cada persona pot generar amb models d’imatge per mes natural (UTC). El valor predeterminat és 30, la quota mensual compartida publicada per a la generació d’imatges prèmium a Google Workspace Business Plus. Estableix-lo a 0 per pausar-ho.",
     },
     "models.allowance.presentationGeneration": {
       label: "Quota d’IA per generar presentacions (al dia)",
       description:
-        "Presentacions que cada persona pot generar a partir d’un esquema aprovat per dia natural (UTC). El valor predeterminat és 20, la quota diària publicada per a Google Workspace Business Plus. Posa-hi 0 per posar-ho en pausa.",
+        "Presentacions que cada persona pot generar a partir d’un esquema aprovat per dia natural (UTC). El valor predeterminat és 20, la quota diària publicada per a Google Workspace Business Plus. Estableix-lo a 0 per pausar-ho.",
     },
     "models.allowance.sheetGeneration": {
       label: "Quota d’IA per generar i revisar fulls de càlcul (al mes)",
       description:
-        "Vegades per mes natural (UTC) que cada persona pot generar o revisar fulls de càlcul amb un model. El valor predeterminat és 100, la quota mensual publicada per a Google Workspace Business Plus. Posa-hi 0 per posar-ho en pausa.",
+        "Vegades per mes natural (UTC) que cada persona pot generar o revisar fulls de càlcul amb un model. El valor predeterminat és 100, la quota mensual publicada per a Google Workspace Business Plus. Estableix-lo a 0 per pausar-ho.",
     },
     "models.allowance.sheetCanvas": {
       label: "Quota d’IA per crear llenços de fulls de càlcul (al mes)",
       description:
-        "Vegades per mes natural (UTC) que cada persona pot generar o millorar un llenç de full de càlcul amb un model. El valor predeterminat és 60, la quota mensual publicada per a Google Workspace Business Plus. Posa-hi 0 per posar-ho en pausa.",
+        "Vegades per mes natural (UTC) que cada persona pot generar o millorar un llenç de full de càlcul amb un model. El valor predeterminat és 60, la quota mensual publicada per a Google Workspace Business Plus. Estableix-lo a 0 per pausar-ho.",
     },
     "models.allowance.pdfSpokenSummary": {
       label: "Quota d’IA per a resums de PDF en àudio (al dia)",
       description:
-        "Resums en àudio de fitxers PDF que cada persona pot generar per dia natural (UTC). El valor predeterminat és 20, la quota diària publicada per a Google Workspace Business Plus. Posa-hi 0 per posar-ho en pausa.",
+        "Resums en àudio de fitxers PDF que cada persona pot generar per dia natural (UTC). El valor predeterminat és 20, la quota diària publicada per a Google Workspace Business Plus. Estableix-lo a 0 per pausar-ho.",
     },
     "models.allowance.driveOrganize": {
       label: "Quota d’IA per organitzar fitxers de Drive amb un model (al mes)",
       description:
-        "Vegades per mes natural (UTC) que cada persona pot previsualitzar un pla d’organització de fitxers de Drive amb l’ajuda de la IA. El valor predeterminat és 30, la quota mensual publicada per a Google Workspace Business Plus. Posa-hi 0 per posar-ho en pausa.",
+        "Vegades per mes natural (UTC) que cada persona pot previsualitzar un pla d’organització de fitxers de Drive amb l’ajuda de la IA. El valor predeterminat és 30, la quota mensual publicada per a Google Workspace Business Plus. Estableix-lo a 0 per pausar-ho.",
     },
     "models.budget.interactive": {
       label: "Tasques interactives en esgotar el pressupost dels models d’IA",
       description:
-        "En esgotar el pressupost o la quota, rebutja les crides que algú espera com les tasques per lots o avisa i continua. Rebutjar és l’opció més estricta.",
+        "En esgotar el pressupost o la quota, rebutja les crides que esperen resposta, igual que les tasques per lots, o avisa i continua. Rebutjar és l’opció més estricta.",
       options: { refuse: "Rebutja", warn: "Avisa i continua" },
     },
     "models.budget.meetingLimit": {
@@ -1417,7 +1419,7 @@ export default {
     "models.budget.monthlyLimit": {
       label: "Pressupost mensual per a models d’IA (USD)",
       description:
-        "Cost estimat de les crides de l’organització per mes natural (UTC) segons les tarifes dels models. En arribar al pressupost es rebutgen les tasques per lots indicant-ne el motiu. Per a les interactives s’avisa o es rebutgen segons l’opció de sota. En blanc, no hi ha límit de pressupost.",
+        "Cost estimat de les crides de l’organització per mes natural (UTC) segons les tarifes dels models. En arribar al pressupost es rebutgen les tasques per lots indicant-ne el motiu. Les tasques interactives generen un avís o es rebutgen segons l’opció de sota. Si es deixa en blanc, no hi ha límit de pressupost.",
     },
     "models.budget.personMonthlyLimit": {
       label: "Quota mensual de models d’IA per persona (USD)",
@@ -1432,7 +1434,7 @@ export default {
     "models.budget.replay": {
       label: "Pressupost mensual per reproduir models d’IA en un entorn aïllat (USD)",
       description:
-        "Límit mensual estricte per reproduir versions de la configuració d’IA en un entorn aïllat (apartat M.4). Es mostra a cada previsualització del cost i s’aplica abans i durant les crides de reproducció. En blanc, no hi ha un límit específic per a les reproduccions.",
+        "Límit mensual estricte per reproduir versions de la configuració d’IA en un entorn aïllat. Es mostra a cada previsualització i s’aplica abans i durant la reproducció. Si es deixa en blanc, no hi ha un límit específic per a les reproduccions.",
     },
     "models.budget.warnPercent": {
       label: "Llindar d’avís dels models d’IA (% del pressupost)",
@@ -1452,7 +1454,7 @@ export default {
     "models.personal.model": {
       label: "El meu model d’IA",
       description:
-        "Model triat per a Copilot i l’ajuda a la redacció, en format <connexió>/<model>. Es fa servir si l’organització permet la tria individual i el model. En cas contrari respon el model de l’organització i se t’avisa.",
+        "Model triat per a Copilot i l’ajuda a la redacció, en format <connexió>/<model>. Només es fa servir si l’organització permet la tria personal i aquest model. En cas contrari, s’utilitza el model de l’organització i se n’indica el motiu.",
     },
     "models.policy.allowedModels": {
       label: "Models d’IA permesos",
@@ -1467,7 +1469,7 @@ export default {
     "models.policy.memberKeys": {
       label: "Claus d’API personals per als models d’IA",
       description:
-        "Permet als membres seleccionats fer servir claus personals dels proveïdors triats als xats amb Copilot. Deixa-ho en blanc per desactivar l’accés.",
+        "Permet als membres seleccionats fer servir claus personals dels proveïdors autoritzats a les converses amb Copilot. Deixa-ho en blanc per desactivar-ho.",
     },
     "models.policy.privateData": {
       label: "Dades dels models d’IA restringides als servidors de l’empresa",
@@ -1513,7 +1515,7 @@ export default {
     "models.voice.shortcut": {
       label: "Entrada de veu: drecera de prem per parlar",
       description:
-        "La tecla o combinació de tecles que es manté premuda per parlar directament amb l’assistent de l’espai de treball (per exemple AltRight, ShiftRight, Alt+Space o off).",
+        "Tecla o combinació de tecles que mantens premuda per parlar amb l’assistent de l’espai de treball (per exemple, AltRight, ShiftRight o Alt+Space). Indica off per desactivar la drecera.",
     },
     "models.voice.maxSeconds": {
       label: "Durada màxima d’una entrada de veu",
@@ -1535,7 +1537,7 @@ export default {
         "Permet el reconeixement local del navegador o l’integrat al telèfon. Ni l’àudio ni el text surten del dispositiu, de manera que és l’únic motor que es pot usar en converses xifrades d’extrem a extrem. El servidor només registra que hi ha hagut una sessió. Si es desactiva, les converses xifrades no tenen entrada de veu.",
     },
     "models.voice.silence": {
-      label: "Envia l’entrada de veu quan deixi de parlar",
+      label: "Envia l’entrada de veu en deixar de parlar",
       description:
         "Segons de silenci abans d’acabar l’entrada de veu i enviar el dictat. Amb 0, cap pausa no acaba l’entrada. El 2026, Gemini de Google va deixar d’acabar l’entrada durant les pauses. Per això, l’opció està desactivada per defecte. El valor habitual és de 2 segons.",
     },
@@ -1582,14 +1584,14 @@ export default {
         "Numero di presentazioni che ogni persona può generare da uno schema approvato per giorno di calendario (UTC). Il valore predefinito è 20, la quota giornaliera pubblicata per Google Workspace Business Plus. Imposta 0 per sospendere.",
     },
     "models.allowance.sheetGeneration": {
-      label: "Quota IA per generare e rivedere fogli di lavoro (al mese)",
+      label: "Quota IA per generare e rivedere fogli di calcolo (al mese)",
       description:
-        "Numero di volte per mese di calendario (UTC) in cui ogni persona può generare o rivedere fogli di lavoro con un modello. Il valore predefinito è 100, la quota mensile pubblicata per Google Workspace Business Plus. Imposta 0 per sospendere.",
+        "Numero di volte per mese di calendario (UTC) in cui ogni persona può generare o rivedere fogli di calcolo con un modello. Il valore predefinito è 100, la quota mensile pubblicata per Google Workspace Business Plus. Imposta 0 per sospendere.",
     },
     "models.allowance.sheetCanvas": {
-      label: "Quota IA per la creazione di aree per fogli di lavoro (al mese)",
+      label: "Quota IA per la creazione di aree per fogli di calcolo (al mese)",
       description:
-        "Numero di volte per mese di calendario (UTC) in cui ogni persona può creare o perfezionare un’area per fogli di lavoro con un modello. Il valore predefinito è 60, la quota mensile pubblicata per Google Workspace Business Plus. Imposta 0 per sospendere.",
+        "Numero di volte per mese di calendario (UTC) in cui ogni persona può creare o perfezionare un’area per fogli di calcolo con un modello. Il valore predefinito è 60, la quota mensile pubblicata per Google Workspace Business Plus. Imposta 0 per sospendere.",
     },
     "models.allowance.pdfSpokenSummary": {
       label: "Quota IA per riepiloghi audio di PDF (al giorno)",
@@ -1630,7 +1632,7 @@ export default {
     "models.budget.replay": {
       label: "Budget mensile per riproduzioni di modelli di IA in sandbox (USD)",
       description:
-        "Limite mensile tassativo dedicato alla riproduzione delle versioni di configurazione IA in sandbox (sezione M.4). Appare in ogni anteprima dei costi e si applica prima e durante le chiamate di riproduzione. Se vuoto, nessun limite specifico per le riproduzioni.",
+        "Limite mensile tassativo dedicato alla riproduzione in sandbox dei rilasci di configurazione IA. Viene mostrato prima di ogni anteprima di riproduzione e applicato prima e durante le chiamate. Se vuoto, nessun limite specifico per le riproduzioni.",
     },
     "models.budget.warnPercent": {
       label: "Soglia di avviso per i modelli di IA (% del budget)",
@@ -1640,7 +1642,7 @@ export default {
     "models.features.withheld": {
       label: "Funzionalità di IA non disponibili",
       description:
-        "ID delle funzionalità di IA che nessuna organizzazione di questa installazione può attivare (ad esempio copilot.assistant). Se già attive, vengono interrotte. Ogni organizzazione può attivare le altre in Console di amministrazione › App › Modelli e criteri di IA › Funzionalità.",
+        "ID delle funzionalità di IA che nessuna organizzazione di questa installazione può attivare (ad esempio copilot.assistant). Se già attive, vengono interrotte. Ogni organizzazione può attivare le altre in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",
     },
     "models.traces.retentionDays": {
       label: "Conservazione delle tracce delle chiamate ai modelli (giorni)",
@@ -1655,7 +1657,7 @@ export default {
     "models.policy.allowedModels": {
       label: "Modelli di IA consentiti",
       description:
-        "Modelli ammessi per gli usi, le alternative e i membri dell’organizzazione, nel formato <connessione>/<modello>. Per impostazione predefinita sono consentiti tutti i modelli dell’installazione. L’organizzazione può autorizzare solo quelli in elenco.",
+        "Modelli ammessi per gli usi, le alternative e i membri dell’organizzazione, nel formato <connessione>/<modello>. Se non impostato, sono consentiti tutti i modelli offerti dall’installazione. È un limite massimo: l’organizzazione può autorizzare al più i modelli di questo elenco.",
     },
     "models.policy.personalChoice": {
       label: "Scelta individuale del modello di IA",
@@ -1665,12 +1667,12 @@ export default {
     "models.policy.memberKeys": {
       label: "Chiavi API personali per i modelli di IA",
       description:
-        "Consente ai membri selezionati di usare le chiavi personali dei fornitori scelti nelle chat con Copilot. Lascia vuoto per disabilitare l’accesso.",
+        "Consente ai membri selezionati di usare chiavi personali di fornitori approvati nelle chat con Copilot. Lascia vuoto per disattivare.",
     },
     "models.policy.privateData": {
       label: "Dati dei modelli di IA riservati ai server aziendali",
       description:
-        "Tipi di dati inviati solo a connessioni contrassegnate come private sui computer aziendali (messages, documents, recordings, typed, files). Queste chiamate non usano mai fornitori esterni, nemmeno come alternativa. Attendono o falliscono indicando il motivo.",
+        "Tipi di dati inviati solo a connessioni contrassegnate come private sui server dell’azienda (messages, documents, recordings, typed, files). Queste chiamate non usano mai fornitori esterni, nemmeno come alternativa. Attendono o falliscono indicando il motivo.",
     },
     "models.speech.maxCharacters": {
       label: "Lunghezza massima del testo letto ad alta voce",
@@ -1685,7 +1687,7 @@ export default {
     "models.voice.companyOnly": {
       label: "Elabora l’input vocale solo in azienda",
       description:
-        "L’audio resta sul dispositivo o viene inviato solo a connessioni contrassegnate come private su macchine dell’azienda. Non si richiama mai un modello vocale cloud e non viene offerto il servizio del produttore.",
+        "L’audio resta sul dispositivo o viene inviato solo a connessioni contrassegnate come private sui server dell’azienda. Non si richiama mai un modello vocale cloud e non viene offerto il servizio del produttore.",
     },
     "models.voice.ending": {
       label: "Al termine dell’input vocale",
@@ -1702,7 +1704,7 @@ export default {
     "models.voice.engines": {
       label: "Motori consentiti per l’input vocale",
       description:
-        "Definisce dove trascrivere la voce. server usa un modello vocale richiamato dall’area di lavoro. Con device il riconoscimento avviene sul dispositivo e l’audio non lo lascia. vendor invia l’audio al servizio del produttore del browser o del telefono. L’organizzazione può restringere l’elenco consentito dalla distribuzione. Il riconoscimento locale e il servizio del produttore hanno anche interruttori separati.",
+        "Definisce dove trascrivere la voce: server usa un modello vocale richiamato dallo spazio di lavoro; device esegue il riconoscimento sul dispositivo senza che l’audio lo lasci; vendor invia l’audio al servizio del produttore del browser o del telefono. È il limite massimo dell’installazione, che l’organizzazione può restringere; il riconoscimento sul dispositivo e il servizio del produttore hanno anche interruttori separati.",
     },
     "models.voice.language": {
       label: "Lingua dell’input vocale",
@@ -1712,7 +1714,7 @@ export default {
     "models.voice.shortcut": {
       label: "Input vocale: scorciatoia premi per parlare",
       description:
-        "Il tasto o la combinazione da tenere premuti per parlare direttamente al segretario dell’area di lavoro (ad esempio AltRight, ShiftRight, Alt+Space oppure off).",
+        "Tasto o combinazione di tasti da tenere premuti per parlare al tuo assistente personale, ad esempio AltRight, ShiftRight o Alt+Space. Imposta su off per disattivare la scorciatoia.",
     },
     "models.voice.maxSeconds": {
       label: "Durata massima di un input vocale",
@@ -1736,7 +1738,7 @@ export default {
     "models.voice.silence": {
       label: "Invia l’input vocale quando smetto di parlare",
       description:
-        "Secondi di silenzio prima di terminare l’input vocale e inviare il dettato. Con 0, le pause non interrompono mai l’input. Nel 2026 Gemini di Google ha smesso di terminare l’input dopo una pausa, quindi questa opzione è disattivata di default. Il valore tipico è 2 secondi.",
+        "Secondi di silenzio prima di terminare l’input vocale e inviare il dettato. Con 0, le pause non interrompono mai l’input. Nel 2026 Gemini di Google ha smesso di terminare l’input dopo una pausa, quindi questa opzione è disattivata per impostazione predefinita. Il valore tipico è 2 secondi.",
     },
     "models.voice.tidy": {
       label: "Rifinisci il testo dettato",
@@ -1746,12 +1748,12 @@ export default {
     "models.voice.vendorService": {
       label: "Servizio di input vocale del produttore del browser o del telefono",
       description:
-        "Consente il servizio vocale del produttore del browser o del telefono, a cui viene inviato l’audio. L’organizzazione non ha configurato il servizio e nessuno ne ha scelto l’area geografica. Rimane disattivato salvo attivazione qui ed è disponibile solo se la distribuzione include vendor in models.voice.engines. Non si usa mai nelle conversazioni con crittografia end-to-end o se l’audio deve restare in azienda.",
+        "Consente il servizio vocale del produttore del browser o del telefono, a cui viene inviato l’audio. L’organizzazione non ha configurato il servizio e nessuno ne ha scelto l’area geografica. Rimane disattivato salvo attivazione qui ed è disponibile solo se l’installazione include vendor in models.voice.engines. Non si usa mai nelle conversazioni con crittografia end-to-end o se l’audio deve restare in azienda.",
     },
     "models.live.maxSeconds": {
       label: "Durata massima di un intervento in diretta (secondi)",
       description:
-        "Durata massima in secondi di un intervento inviato per intero al modello vocale durante una chiamata. Se supera il limite, viene rifiutato prima di completarne la lettura. La finestra massima di una traccia registrata è di 30 minuti.",
+        "Durata massima in secondi di un intervento vocale in diretta inviato per intero al modello vocale. Se supera il limite, la lettura viene interrotta in anticipo e l’intervento è rifiutato. Ogni segmento di traccia audio registrata dura al massimo 30 minuti.",
     },
     "models.budget.ownWorkMonthlyLimit": {
       label: "Budget mensile a persona per il lavoro autonomo dell’agente (USD)",
@@ -1768,53 +1770,53 @@ export default {
     "models.allowance.docStyleImitation": {
       label: "Cota de IA para imitar formatação ou estilo de escrita de documentos (por mês)",
       description:
-        "Quantas vezes por mês civil (UTC) cada pessoa pode criar um rascunho imitando a estrutura ou o estilo de um documento de exemplo. O padrão é 30, a cota mensal publicada para o Google Workspace Business Plus. Defina 0 para pausar.",
+        "Quantas vezes por mês civil (UTC) cada pessoa pode criar um rascunho imitando a estrutura ou o estilo de um documento de exemplo. O padrão é 30, a cota mensal publicada para o Google Workspace Business Plus. Defina como 0 para pausar.",
     },
     "models.allowance.imageGeneration": {
       label: "Cota de IA para gerar imagens (por mês)",
       description:
-        "Quantidade de imagens que cada pessoa pode gerar com modelos de imagem por mês civil (UTC). O padrão é 30, a cota mensal compartilhada publicada para geração de imagens premium no Google Workspace Business Plus. Defina 0 para pausar.",
+        "Quantidade de imagens que cada pessoa pode gerar com modelos de imagem por mês civil (UTC). O padrão é 30, a cota mensal compartilhada publicada para geração de imagens premium no Google Workspace Business Plus. Defina como 0 para pausar.",
     },
     "models.allowance.presentationGeneration": {
       label: "Cota de IA para gerar apresentações (por dia)",
       description:
-        "Quantidade de apresentações que cada pessoa pode gerar a partir de um roteiro aprovado por dia civil (UTC). O padrão é 20, a cota diária publicada para o Google Workspace Business Plus. Defina 0 para pausar.",
+        "Quantidade de apresentações que cada pessoa pode gerar a partir de um roteiro aprovado por dia civil (UTC). O padrão é 20, a cota diária publicada para o Google Workspace Business Plus. Defina como 0 para pausar.",
     },
     "models.allowance.sheetGeneration": {
       label: "Cota de IA para gerar e revisar planilhas (por mês)",
       description:
-        "Quantas vezes por mês civil (UTC) cada pessoa pode gerar ou revisar planilhas com um modelo. O padrão é 100, a cota mensal publicada para o Google Workspace Business Plus. Defina 0 para pausar.",
+        "Quantas vezes por mês civil (UTC) cada pessoa pode gerar ou revisar planilhas com um modelo. O padrão é 100, a cota mensal publicada para o Google Workspace Business Plus. Defina como 0 para pausar.",
     },
     "models.allowance.sheetCanvas": {
       label: "Cota de IA para criar telas de planilha (por mês)",
       description:
-        "Quantas vezes por mês civil (UTC) cada pessoa pode gerar ou aprimorar uma tela de planilha com um modelo. O padrão é 60, a cota mensal publicada para o Google Workspace Business Plus. Defina 0 para pausar.",
+        "Quantas vezes por mês civil (UTC) cada pessoa pode gerar ou aprimorar uma tela de planilha com um modelo. O padrão é 60, a cota mensal publicada para o Google Workspace Business Plus. Defina como 0 para pausar.",
     },
     "models.allowance.pdfSpokenSummary": {
       label: "Cota de IA para resumos de PDF em áudio (por dia)",
       description:
-        "Quantidade de resumos em áudio de arquivos PDF que cada pessoa pode gerar por dia civil (UTC). O padrão é 20, a cota diária publicada para o Google Workspace Business Plus. Defina 0 para pausar.",
+        "Quantidade de resumos em áudio de arquivos PDF que cada pessoa pode gerar por dia civil (UTC). O padrão é 20, a cota diária publicada para o Google Workspace Business Plus. Defina como 0 para pausar.",
     },
     "models.allowance.driveOrganize": {
       label: "Cota de IA para organizar arquivos do Drive com um modelo (por mês)",
       description:
-        "Quantas vezes por mês civil (UTC) cada pessoa pode visualizar a prévia de um plano de organização de arquivos do Drive com ajuda da IA. O padrão é 30, a cota mensal publicada para o Google Workspace Business Plus. Defina 0 para pausar.",
+        "Quantas vezes por mês civil (UTC) cada pessoa pode visualizar a prévia de um plano de organização de arquivos do Drive com ajuda da IA. O padrão é 30, a cota mensal publicada para o Google Workspace Business Plus. Defina como 0 para pausar.",
     },
     "models.budget.interactive": {
       label: "Tarefas interativas após esgotar o orçamento dos modelos de IA",
       description:
-        "Quando o orçamento ou a cota acabar, recuse as chamadas que alguém está aguardando como nas tarefas em lote ou avise e continue. Recusar é a opção mais restritiva.",
+        "Define como tratar as chamadas em que alguém está aguardando quando o orçamento ou a cota acabar: recusar, como nas tarefas em segundo plano, ou avisar e continuar. Recusar é a opção mais restritiva.",
       options: { refuse: "Recusar", warn: "Avisar e continuar" },
     },
     "models.budget.meetingLimit": {
       label: "Orçamento de IA por reunião (USD)",
       description:
-        "Limite obrigatório de gastos do agente anfitrião por reunião com modelos, transcrição ao vivo e voz. Em branco, vale o orçamento de agente de quem o designou.",
+        "Limite máximo de gastos do agente anfitrião por reunião com modelos, transcrição ao vivo e voz. Deixe em branco para usar o orçamento de agente de quem o designou.",
     },
     "models.budget.monthlyLimit": {
       label: "Orçamento mensal dos modelos de IA (USD)",
       description:
-        "Custo estimado das chamadas da organização por mês civil (UTC), conforme os preços dos modelos. Ao atingir o orçamento, as tarefas em lote são recusadas com uma explicação. As interativas geram um aviso ou são recusadas conforme a opção abaixo. Em branco, não há limite de orçamento.",
+        "Custo estimado das chamadas da organização por mês civil (UTC), conforme os preços dos modelos. Ao atingir o orçamento, as tarefas em segundo plano são recusadas com uma explicação. As interativas geram um aviso ou são recusadas conforme a opção abaixo. Deixe em branco para não definir limite de orçamento.",
     },
     "models.budget.personMonthlyLimit": {
       label: "Cota mensal de modelos de IA por pessoa (USD)",
@@ -1824,12 +1826,12 @@ export default {
     "models.budget.spaceMonthlyLimit": {
       label: "Orçamento mensal de IA por espaço (USD)",
       description:
-        "Limite mensal obrigatório de gastos do agente gestor em um único espaço. Em branco, vale o orçamento de agente de quem o designou.",
+        "Limite máximo mensal de gastos do agente gestor em um único espaço. Deixe em branco para usar o orçamento de agente de quem o designou.",
     },
     "models.budget.replay": {
       label: "Orçamento mensal para reproduções de modelos de IA em ambiente isolado (USD)",
       description:
-        "Limite mensal obrigatório para reproduzir versões da configuração de IA em ambiente isolado (seção M.4). Aparece em cada prévia de custo e é aplicado antes e durante as chamadas de reprodução. Em branco, não há limite específico para reproduções.",
+        "Limite máximo mensal para reproduzir versões da configuração de IA em ambiente isolado. Aparece em cada prévia de custo e é aplicado antes e durante as chamadas de reprodução. Deixe em branco para não definir um limite específico para reproduções.",
     },
     "models.budget.warnPercent": {
       label: "Limite de aviso para modelos de IA (% do orçamento)",
@@ -1839,7 +1841,7 @@ export default {
     "models.features.withheld": {
       label: "Recursos de IA não oferecidos",
       description:
-        "IDs dos recursos de IA que nenhuma organização desta implantação pode ativar (por exemplo, copilot.assistant). Se estiverem ativos, esses recursos param de funcionar. Cada organização pode ativar os demais em Console do administrador › Apps › Modelos e políticas de IA › Recursos.",
+        "IDs dos recursos de IA que nenhuma organização desta implantação pode ativar (por exemplo, copilot.assistant). Se estiverem ativos, esses recursos param de funcionar. Cada organização pode ativar os demais em Administração › Apps › Modelos e políticas de IA › Recursos.",
     },
     "models.traces.retentionDays": {
       label: "Retenção dos rastros de chamadas de modelos (dias)",
@@ -1849,7 +1851,7 @@ export default {
     "models.personal.model": {
       label: "Meu modelo de IA",
       description:
-        "Modelo escolhido para o Copilot e a assistência à escrita, no formato <conexão>/<modelo>. É usado se a organização permitir a escolha individual e o modelo. Caso contrário, o modelo da organização responde e avisa sobre a mudança.",
+        "Modelo escolhido para o Copilot e a assistência à escrita, no formato <conexão>/<modelo>. É usado se a organização permitir a escolha individual e o modelo. Caso contrário, o sistema usa o modelo da organização e informa o motivo.",
     },
     "models.policy.allowedModels": {
       label: "Modelos de IA permitidos",
@@ -1864,7 +1866,7 @@ export default {
     "models.policy.memberKeys": {
       label: "Chaves de API pessoais para modelos de IA",
       description:
-        "Permite que membros selecionados usem chaves pessoais dos provedores escolhidos em conversas com o Copilot. Deixe em branco para desativar o acesso.",
+        "Permite que membros selecionados usem chaves pessoais dos provedores autorizados em conversas com o Copilot. Deixe em branco para desativar o acesso.",
     },
     "models.policy.privateData": {
       label: "Dados de modelos de IA restritos aos servidores da empresa",
@@ -1874,7 +1876,7 @@ export default {
     "models.speech.maxCharacters": {
       label: "Tamanho máximo do texto lido em voz alta",
       description:
-        "Máximo de caracteres lidos de uma vez pelo modelo de voz ou dispositivo. Textos mais longos são lidos até o fim de uma frase perto do limite. A API de voz da OpenAI aceita até 4096 caracteres por solicitação.",
+        "Máximo de caracteres lidos de uma vez pelo modelo de voz ou pela voz do dispositivo. Textos mais longos são lidos até o fim de uma frase perto do limite. A API de voz da OpenAI aceita até 4096 caracteres por solicitação.",
     },
     "models.speech.voice": {
       label: "Voz do modelo para leitura em voz alta",
@@ -1884,7 +1886,7 @@ export default {
     "models.voice.companyOnly": {
       label: "Processar a entrada de voz só na empresa",
       description:
-        "O áudio fica no dispositivo ou só é enviado a conexões marcadas como privadas em máquinas próprias da empresa. Nunca se chama um modelo de voz na nuvem nem se oferece o serviço do fabricante.",
+        "O áudio fica no dispositivo ou só é enviado a conexões marcadas como privadas em máquinas próprias da empresa. Modelos de voz na nuvem nunca são chamados, e o serviço do fabricante não é oferecido.",
     },
     "models.voice.ending": {
       label: "Ao terminar a entrada de voz",
@@ -1901,17 +1903,17 @@ export default {
     "models.voice.engines": {
       label: "Mecanismos permitidos para entrada de voz",
       description:
-        "Define onde a fala pode virar texto. server usa um modelo de fala chamado pelo espaço de trabalho. Com device, o reconhecimento ocorre no dispositivo e o áudio não sai dele. vendor envia o áudio ao serviço do fabricante do navegador ou do celular. A organização pode restringir a lista permitida na implantação. O reconhecimento local e o serviço do fabricante também têm controles independentes.",
+        "Define onde a fala pode ser convertida em texto: server usa um modelo de fala chamado pelo espaço de trabalho; device faz o reconhecimento no dispositivo, sem que o áudio saia dele; vendor envia o áudio ao serviço do fabricante do navegador ou do celular. Este é o limite da implantação, que a organização pode restringir. O reconhecimento no dispositivo e o serviço do fabricante também têm controles independentes.",
     },
     "models.voice.language": {
       label: "Idioma da entrada de voz",
       description:
-        "Idioma do ditado nos campos de texto, como tag en-US ou zh-CN. Se não definido, usa o idioma da interface.",
+        "Idioma do ditado nos campos de texto, indicado por uma tag como en-US ou zh-CN. Se não for definido, usa o idioma da interface.",
     },
     "models.voice.shortcut": {
-      label: "Entrada de voz: atalho apertar para falar",
+      label: "Entrada de voz: atalho segurar para falar",
       description:
-        "A tecla ou combinação mantida pressionada para falar diretamente com o secretário do espaço de trabalho (por exemplo AltRight, ShiftRight, Alt+Space ou off).",
+        "Mantenha esta tecla ou combinação pressionada para falar com o agente do espaço de trabalho, como AltRight, ShiftRight ou Alt+Space. Defina como off para desativar o atalho.",
     },
     "models.voice.maxSeconds": {
       label: "Duração máxima de uma entrada de voz",
@@ -1925,7 +1927,7 @@ export default {
     "models.voice.monthlySeconds": {
       label: "Orçamento mensal de entrada de voz em segundos",
       description:
-        "Segundos de áudio que a organização pode transcrever com modelos de fala por mês civil (UTC). 0 remove o limite. Ao esgotar, a entrada de voz é recusada com o motivo até o fim do mês. O reconhecimento no dispositivo não conta.",
+        "Segundos de áudio que a organização pode transcrever com modelos de fala por mês civil (UTC); 0 remove o limite. Ao esgotar, a entrada de voz é recusada com a explicação do motivo até o fim do mês. O reconhecimento no dispositivo não conta.",
     },
     "models.voice.onDevice": {
       label: "Reconhecimento no dispositivo para entrada de voz",
@@ -1933,14 +1935,14 @@ export default {
         "Permite o reconhecimento local do navegador ou o integrado ao celular. Nem o áudio nem o texto saem do dispositivo. Por isso, é o único mecanismo que pode ser usado em conversas com criptografia de ponta a ponta. O servidor registra apenas que houve uma sessão. Se desativado, as conversas criptografadas ficam sem entrada de voz.",
     },
     "models.voice.silence": {
-      label: "Enviar a entrada de voz quando eu parar de falar",
+      label: "Enviar entrada de voz ao parar de falar",
       description:
-        "Segundos de silêncio para encerrar a entrada de voz e enviar o texto ditado. Com 0, uma pausa nunca encerra a entrada. Em 2026, o Gemini do Google deixou de encerrar a entrada em pausas. Por isso, a opção fica desativada por padrão. O valor habitual é de 2 segundos.",
+        "Segundos de silêncio para encerrar a entrada de voz e enviar o texto ditado. Com 0, uma pausa nunca encerra a entrada. Em 2026, o Gemini do Google deixou de encerrar a entrada em pausas. Por isso, a opção fica desativada por padrão. Um valor comum é 2 segundos.",
     },
     "models.voice.tidy": {
       label: "Revisar o texto ditado",
       description:
-        "IDs dos usos de voz, como copilot.voice, cujas transcrições um modelo de texto rápido revisa antes do envio. Ele só recebe o que foi dito, remove vícios de linguagem e falsos começos e corrige a pontuação sem acrescentar palavras nem alterar o sentido. A pessoa vê uma sugestão e pode voltar ao original. O campo vem vazio e a revisão fica desativada.",
+        "IDs dos usos de voz, como copilot.voice, cujas transcrições um modelo de texto rápido revisa antes do envio. Ele recebe apenas o que foi dito, remove vícios de linguagem e repetições iniciais e corrige a pontuação sem acrescentar palavras nem alterar o sentido. A pessoa vê o resultado como sugestão e pode voltar ao texto original. Por padrão, fica vazio e a revisão permanece desativada.",
     },
     "models.voice.vendorService": {
       label: "Serviço de entrada de voz do fabricante do navegador ou do celular",
@@ -1950,54 +1952,54 @@ export default {
     "models.live.maxSeconds": {
       label: "Duração máxima de uma fala ao vivo (segundos)",
       description:
-        "Duração máxima em segundos de uma fala enviada inteira ao modelo de voz durante uma chamada. Se ultrapassar o limite, é recusada antes do fim da leitura. A janela máxima de uma faixa gravada é de 30 minutos.",
+        "Duração máxima em segundos de uma fala enviada inteira ao modelo de voz. Se ultrapassar o limite, a leitura é interrompida e o envio é recusado. A janela máxima de uma faixa gravada é de 30 minutos.",
     },
     "models.budget.ownWorkMonthlyLimit": {
       label: "Orçamento mensal por pessoa para o trabalho autônomo do agente (USD)",
       description:
-        "Limite mensal obrigatório para o trabalho autônomo do agente de cada pessoa. O limite diário de chamadas também se aplica. Deixe em branco para não limitar este item.",
+        "Limite máximo mensal para o trabalho autônomo do agente de cada pessoa. O limite diário de chamadas também se aplica. Deixe em branco para não limitar este item.",
     },
     "models.budget.conversationMonthlyLimit": {
       label: "Orçamento mensal por pessoa para conversas com o agente (USD)",
       description:
-        "Limite mensal obrigatório para conversas de cada pessoa com seu agente, incluindo chamadas de ferramentas durante a conversa. Deixe em branco para não limitar este item.",
+        "Limita o gasto mensal por pessoa em conversas com o agente, incluindo chamadas de ferramentas durante a conversa. Deixe em branco para não definir esse limite.",
     },
   },
   "ru-RU": {
     "models.allowance.docStyleImitation": {
       label: "Квота ИИ на имитацию оформления или стиля документа (в месяц)",
       description:
-        "Сколько раз за календарный месяц (UTC) каждый может создать черновик по образцу структуры или стиля другого документа. По умолчанию 30, как в опубликованной месячной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
+        "Сколько раз за календарный месяц (UTC) каждый пользователь может создать черновик по образцу структуры или стиля другого документа. По умолчанию 30, как в опубликованной месячной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
     },
     "models.allowance.imageGeneration": {
       label: "Квота ИИ на генерацию изображений (в месяц)",
       description:
-        "Сколько изображений каждый может создать с помощью моделей генерации изображений за календарный месяц (UTC). По умолчанию 30, как в опубликованной общей месячной квоте Google Workspace Business Plus на премиум-генерацию изображений. Для приостановки укажите 0.",
+        "Сколько изображений каждый пользователь может создать с помощью моделей генерации изображений за календарный месяц (UTC). По умолчанию 30, как в опубликованной общей месячной квоте Google Workspace Business Plus на премиум-генерацию изображений. Для приостановки укажите 0.",
     },
     "models.allowance.presentationGeneration": {
       label: "Квота ИИ на создание презентаций (в день)",
       description:
-        "Сколько презентаций каждый может создать по утверждённому плану за календарный день (UTC). По умолчанию 20, как в опубликованной дневной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
+        "Сколько презентаций каждый пользователь может создать по утверждённому плану за календарный день (UTC). По умолчанию 20, как в опубликованной дневной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
     },
     "models.allowance.sheetGeneration": {
       label: "Квота ИИ на создание и правку таблиц (в месяц)",
       description:
-        "Сколько раз за календарный месяц (UTC) каждый может создать или отредактировать таблицу с помощью модели. По умолчанию 100, как в опубликованной месячной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
+        "Сколько раз за календарный месяц (UTC) каждый пользователь может создать или отредактировать таблицу с помощью модели. По умолчанию 100, как в опубликованной месячной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
     },
     "models.allowance.sheetCanvas": {
       label: "Квота ИИ на создание холста таблицы (в месяц)",
       description:
-        "Сколько раз за календарный месяц (UTC) каждый может создать или доработать холст таблицы с помощью модели. По умолчанию 60, как в опубликованной месячной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
+        "Сколько раз за календарный месяц (UTC) каждый пользователь может создать или доработать холст таблицы с помощью модели. По умолчанию 60, как в опубликованной месячной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
     },
     "models.allowance.pdfSpokenSummary": {
       label: "Квота ИИ на аудиосводки по PDF (в день)",
       description:
-        "Сколько аудиосводок по файлам PDF каждый может создать за календарный день (UTC). По умолчанию 20, как в опубликованной дневной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
+        "Сколько аудиосводок по файлам PDF каждый пользователь может создать за календарный день (UTC). По умолчанию 20, как в опубликованной дневной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
     },
     "models.allowance.driveOrganize": {
-      label: "Квота ИИ на упорядочивание файлов на Диске с помощью модели (в месяц)",
+      label: "Квота ИИ на упорядочивание файлов на Диске (в месяц)",
       description:
-        "Сколько раз за календарный месяц (UTC) каждый может просмотреть предложенный ИИ план упорядочивания файлов на Диске. По умолчанию 30, как в опубликованной месячной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
+        "Сколько раз за календарный месяц (UTC) каждый пользователь может просмотреть предложенный ИИ план упорядочивания файлов на Диске. По умолчанию 30, как в опубликованной месячной квоте Google Workspace Business Plus. Для приостановки укажите 0.",
     },
     "models.budget.interactive": {
       label: "Интерактивные задачи после исчерпания бюджета на модели ИИ",
@@ -2028,7 +2030,7 @@ export default {
     "models.budget.replay": {
       label: "Месячный бюджет на воспроизведение моделей ИИ в изолированной среде (USD)",
       description:
-        "Отдельный строгий месячный лимит расходов на воспроизведение выпусков конфигурации ИИ в изолированной среде (раздел M.4). Он отображается при каждом просмотре оценки затрат и применяется до и во время вызовов воспроизведения. Если поле пусто, отдельного лимита нет.",
+        "Отдельный строгий месячный лимит расходов на воспроизведение выпусков конфигурации ИИ в изолированной среде. Состояние бюджета отображается перед каждым предпросмотром воспроизведения, а сам лимит применяется до и во время воспроизведения. Если поле пусто, отдельного лимита нет.",
     },
     "models.budget.warnPercent": {
       label: "Порог предупреждения для моделей ИИ (% бюджета)",
@@ -2038,7 +2040,7 @@ export default {
     "models.features.withheld": {
       label: "Недоступные функции ИИ",
       description:
-        "Идентификаторы функций ИИ, которые не может включить ни одна организация в этой установке (например, copilot.assistant). Уже включённые функции из списка перестанут работать. Остальные каждая организация может включить в разделе «Консоль администратора › Приложения › Модели ИИ и политики › Функции».",
+        "Идентификаторы функций ИИ, которые не может включить ни одна организация в этой установке (например, copilot.assistant). Уже включённые функции из списка перестанут работать. Остальные каждая организация может включить в разделе «Администрирование › Приложения › Модели ИИ и политики › Функции».",
     },
     "models.traces.retentionDays": {
       label: "Срок хранения трассировок вызовов моделей (дней)",
@@ -2063,7 +2065,7 @@ export default {
     "models.policy.memberKeys": {
       label: "Личные ключи API для моделей ИИ",
       description:
-        "Выбранные участники смогут использовать личные ключи указанных поставщиков в чатах с Copilot. Оставьте поле пустым, чтобы отключить доступ.",
+        "Выбранные участники смогут использовать личные ключи одобренных поставщиков в беседах с Copilot. Оставьте поле пустым, чтобы отключить.",
     },
     "models.policy.privateData": {
       label: "Данные моделей ИИ только на серверах компании",
@@ -2110,7 +2112,7 @@ export default {
     "models.voice.shortcut": {
       label: "Голосовой ввод: клавиша удержания для речи",
       description:
-        "Клавиша или сочетание клавиш, при удержании которых можно говорить напрямую с секретарём рабочей области (например, AltRight, ShiftRight, Alt+Space или off).",
+        "Клавиша или сочетание клавиш, при удержании которых можно говорить с ассистентом (например, AltRight, ShiftRight или Alt+Space). Укажите off, чтобы отключить.",
     },
     "models.voice.maxSeconds": {
       label: "Максимальная длительность голосового ввода",
@@ -2133,7 +2135,7 @@ export default {
         "Разрешает встроенное в браузер или телефон распознавание на устройстве. Ни звук, ни текст не покидают устройство, поэтому только этот движок доступен для бесед со сквозным шифрованием. Сервер записывает лишь факт сеанса. Если отключить, голосовой ввод в зашифрованных беседах станет недоступен.",
     },
     "models.voice.silence": {
-      label: "Отправлять голосовой ввод, когда я замолкаю",
+      label: "Отправлять голосовой ввод после паузы в речи",
       description:
         "Через сколько секунд тишины завершить ввод и отправить продиктованный текст. При 0 паузы не завершают ввод. В 2026 году Google Gemini перестал завершать ввод при паузах, поэтому эта функция по умолчанию выключена. Обычно выбирают 2 секунды.",
     },
@@ -2167,7 +2169,7 @@ export default {
     "models.allowance.docStyleImitation": {
       label: "Limit AI na naśladowanie formatowania lub stylu dokumentu (miesięcznie)",
       description:
-        "Ile razy w miesiącu kalendarzowym (UTC) każda osoba może utworzyć szkic, naśladując strukturę lub styl przykładowego dokumentu. Domyślnie 30, zgodnie z opublikowanym limitem miesięcznym Google Workspace Business Plus. Ustaw 0, aby wstrzymać.",
+        "Ile razy w miesiącu kalendarzowym (UTC) każda osoba może utworzyć wersję roboczą dokumentu, naśladując strukturę lub styl przykładowego dokumentu. Domyślnie 30, zgodnie z opublikowanym limitem miesięcznym Google Workspace Business Plus. Ustaw 0, aby wstrzymać.",
     },
     "models.allowance.imageGeneration": {
       label: "Limit AI na generowanie obrazów (miesięcznie)",
@@ -2185,9 +2187,9 @@ export default {
         "Ile razy w miesiącu kalendarzowym (UTC) każda osoba może utworzyć lub poprawić arkusz za pomocą modelu. Domyślnie 100, zgodnie z opublikowanym limitem miesięcznym Google Workspace Business Plus. Ustaw 0, aby wstrzymać.",
     },
     "models.allowance.sheetCanvas": {
-      label: "Limit AI na tworzenie obszaru roboczego arkusza (miesięcznie)",
+      label: "Limit AI na tworzenie kanwy arkusza (miesięcznie)",
       description:
-        "Ile razy w miesiącu kalendarzowym (UTC) każda osoba może utworzyć lub udoskonalić obszar roboczy arkusza za pomocą modelu. Domyślnie 60, zgodnie z opublikowanym limitem miesięcznym Google Workspace Business Plus. Ustaw 0, aby wstrzymać.",
+        "Ile razy w miesiącu kalendarzowym (UTC) każda osoba może utworzyć lub udoskonalić kanwę arkusza za pomocą modelu. Domyślnie 60, zgodnie z opublikowanym limitem miesięcznym Google Workspace Business Plus. Ustaw 0, aby wstrzymać.",
     },
     "models.allowance.pdfSpokenSummary": {
       label: "Limit AI na podsumowania głosowe plików PDF (dziennie)",
@@ -2228,7 +2230,7 @@ export default {
     "models.budget.replay": {
       label: "Miesięczny budżet na odtworzenia modeli AI w izolacji (USD)",
       description:
-        "Osobny, nieprzekraczalny miesięczny limit wydatków na odtwarzanie wersji konfiguracji AI w izolacji (sekcja M.4). Widać go w każdym podglądzie kosztów. Obowiązuje przed wywołaniami odtworzenia i w ich trakcie. Puste pole oznacza brak osobnego limitu.",
+        "Osobny, nieprzekraczalny miesięczny limit wydatków na odtwarzanie wydań konfiguracji AI w izolacji. Stan budżetu jest widoczny przed każdym podglądem odtworzenia i egzekwowany przed jego rozpoczęciem oraz w trakcie. Puste pole oznacza brak osobnego limitu.",
     },
     "models.budget.warnPercent": {
       label: "Próg ostrzegania dla modeli AI (% budżetu)",
@@ -2238,7 +2240,7 @@ export default {
     "models.features.withheld": {
       label: "Niedostępne funkcje AI",
       description:
-        "Identyfikatory funkcji AI, których nie może włączyć żadna organizacja w tym wdrożeniu (np. copilot.assistant). Aktywne funkcje z listy przestaną działać. Każda organizacja może włączyć pozostałe w sekcji Konsola administracyjna › Aplikacje › Modele i zasady AI › Funkcje.",
+        "Identyfikatory funkcji AI, których nie może włączyć żadna organizacja w tym wdrożeniu (np. copilot.assistant). Aktywne funkcje z listy przestaną działać. Każda organizacja może włączyć pozostałe w sekcji Administracja › Aplikacje › Modele i zasady AI › Funkcje.",
     },
     "models.traces.retentionDays": {
       label: "Okres przechowywania śladów wywołań modeli (dni)",
@@ -2308,7 +2310,7 @@ export default {
     "models.voice.shortcut": {
       label: "Wprowadzanie głosowe: skrót „naciśnij i mów”",
       description:
-        "Klawisz lub kombinacja klawiszy przytrzymywana, aby mówić bezpośrednio do sekretarza obszaru roboczego (np. AltRight, ShiftRight, Alt+Space lub off).",
+        "Klawisz lub kombinacja klawiszy przytrzymywana, aby mówić do agenta obszaru roboczego, np. AltRight, ShiftRight lub Alt+Space. Ustaw off, aby wyłączyć skrót.",
     },
     "models.voice.maxSeconds": {
       label: "Maksymalny czas jednorazowego wprowadzania głosowego",
@@ -2332,32 +2334,32 @@ export default {
     "models.voice.silence": {
       label: "Wyślij tekst, gdy przestanę mówić",
       description:
-        "Liczba sekund ciszy do zakończenia wprowadzania głosowego i wysłania tekstu. Przy 0 pauza nigdy nie kończy dyktowania. W 2026 roku Google Gemini przestał kończyć dyktowanie przy pauzie, więc opcja jest domyślnie wyłączona. Zwykle wybiera się 2 sekundy.",
+        "Liczba sekund ciszy, po których wprowadzanie głosowe się kończy i wysyła wypowiedź. Wartość 0 oznacza, że pauza nigdy nie kończy dyktowania. W 2026 roku model Google Gemini przestał kończyć dyktowanie przy pauzie, więc opcja jest domyślnie wyłączona. Zwykle wybiera się 2 sekundy.",
     },
     "models.voice.tidy": {
       label: "Porządkowanie podyktowanego tekstu",
       description:
-        "ID zastosowań głosu, np. copilot.voice, których transkrypcje szybki model tekstowy poprawia przed wysłaniem. Dostaje tylko wypowiedziane słowa, usuwa wypełniacze i urwane początki zdań oraz poprawia interpunkcję bez dodawania słów i zmiany znaczenia. Użytkownik widzi propozycję i może przywrócić oryginał. Domyślnie lista jest pusta, a poprawianie wyłączone.",
+        "ID zastosowań głosowych, np. copilot.voice, których transkrypcje szybki model tekstowy porządkuje przed wysłaniem. Model otrzymuje wyłącznie wypowiedziane słowa, usuwa wtrącenia i powtórzenia oraz poprawia interpunkcję bez dodawania słów i zmiany znaczenia. Użytkownik widzi propozycję i może przywrócić oryginał. Domyślnie lista jest pusta, a porządkowanie wyłączone.",
     },
     "models.voice.vendorService": {
-      label: "Usługa głosowa dostawcy przeglądarki lub telefonu",
+      label: "Usługa głosowa producenta przeglądarki lub telefonu",
       description:
-        "Zezwala na usługę mowy producenta przeglądarki lub telefonu, do którego trafia dźwięk. Organizacja nie skonfigurowała tej usługi i nikt nie wybrał jej regionu. Domyślnie wyłączona, jest dostępna tylko po włączeniu tutaj i gdy wdrożenie zawiera vendor na liście models.voice.engines. Nie jest nigdy używana w rozmowach szyfrowanych end-to-end ani gdy dźwięk musi pozostać w firmie.",
+        "Zezwala na korzystanie z usługi głosowej producenta przeglądarki lub telefonu (dźwięk jest wtedy przesyłany do tej firmy). To usługa nieskonfigurowana przez organizację i bez wybranego regionu. Jest domyślnie wyłączona i dostępna tylko po jej włączeniu tutaj oraz jeśli na liście models.voice.engines wdrożenia znajduje się opcja vendor. Nigdy nie jest używana w rozmowach szyfrowanych end-to-end ani wtedy, gdy głos musi pozostać wewnątrz firmy.",
     },
     "models.live.maxSeconds": {
       label: "Maksymalny czas jednej wypowiedzi na żywo (sekundy)",
       description:
-        "Maksymalna liczba sekund jednej wypowiedzi wysyłanej w całości do modelu mowy podczas rozmowy. Dłuższa zostanie odrzucona przed końcem odczytu. Maksymalne okno nagranej ścieżki to 30 minut.",
+        "Maksymalna liczba sekund jednej wypowiedzi wysyłanej w całości do modelu mowy. Przekroczenie limitu przerywa odczyt i odrzuca wypowiedź. Każdy segment nagranej ścieżki może mieć maksymalnie 30 minut.",
     },
     "models.budget.ownWorkMonthlyLimit": {
       label: "Miesięczny budżet na samodzielną pracę agenta na osobę (USD)",
       description:
-        "Nieprzekraczalny miesięczny limit wydatków na samodzielną pracę agenta każdej osoby. Obowiązuje też dzienny limit wywołań. Pozostaw puste, aby nie ograniczać tej pozycji.",
+        "Ogranicza miesięczne wydatki na samodzielną pracę agenta na osobę. Dzienny limit wywołań nadal obowiązuje. Pozostaw puste, aby nie ustawiać tego limitu.",
     },
     "models.budget.conversationMonthlyLimit": {
       label: "Miesięczny budżet na rozmowy z agentem na osobę (USD)",
       description:
-        "Nieprzekraczalny miesięczny limit wydatków na rozmowy każdej osoby z jej agentem, w tym wywołania narzędzi w trakcie rozmowy. Pozostaw puste, aby nie ograniczać tej pozycji.",
+        "Ogranicza miesięczne wydatki na rozmowy z agentem na osobę, w tym wywołania narzędzi w trakcie rozmowy. Pozostaw puste, aby nie ustawiać tego limitu.",
     },
   },
   "sk-SK": {
@@ -2399,7 +2401,7 @@ export default {
     "models.budget.interactive": {
       label: "Interaktívne úlohy po vyčerpaní rozpočtu na modely AI",
       description:
-        "Po vyčerpaní rozpočtu alebo kvóty odmietnite volania, na ktoré niekto čaká, rovnako ako dávkové úlohy, alebo upozornite a pokračujte. Odmietnutie je prísnejšie.",
+        "Ako spracovať volania, na ktoré používateľ čaká po dosiahnutí rozpočtu alebo kvóty: odmietnuť rovnako ako úlohy na pozadí, alebo upozorniť a pokračovať. Ide o hornú hranicu: odmietnutie je prísnejšie.",
       options: { refuse: "Odmietnuť", warn: "Upozorniť a pokračovať" },
     },
     "models.budget.meetingLimit": {
@@ -2410,7 +2412,7 @@ export default {
     "models.budget.monthlyLimit": {
       label: "Mesačný rozpočet na modely AI (USD)",
       description:
-        "Odhad nákladov organizácie na volania za kalendárny mesiac (UTC) podľa cien modelov. Po vyčerpaní rozpočtu sa dávkové úlohy odmietnu s odôvodnením. Pri interaktívnych sa zobrazí upozornenie alebo sa odmietnu podľa nastavenia nižšie. Prázdne pole znamená neobmedzený rozpočet.",
+        "Odhadované náklady organizácie na volania modelov za kalendárny mesiac (UTC) podľa ich cien. Po dosiahnutí rozpočtu sa úlohy na pozadí odmietnu s uvedením dôvodu. Pri interaktívnych sa zobrazí upozornenie alebo sa odmietnu podľa nastavenia nižšie. Prázdne pole znamená neobmedzený rozpočet.",
     },
     "models.budget.personMonthlyLimit": {
       label: "Mesačná kvóta na modely AI na osobu (USD)",
@@ -2425,7 +2427,7 @@ export default {
     "models.budget.replay": {
       label: "Mesačný rozpočet na prehratia modelov AI v izolovanom prostredí (USD)",
       description:
-        "Osobitný pevný mesačný limit výdavkov na prehratia verzií konfigurácie AI v izolovanom prostredí (časť M.4). Zobrazuje sa v každom náhľade nákladov a uplatňuje sa pred volaniami prehratia aj počas nich. Prázdne pole znamená, že osobitný limit neplatí.",
+        "Osobitný pevný mesačný limit výdavkov na prehratia vydaní konfigurácie AI v izolovanom prostredí. Stav tohto rozpočtu sa zobrazuje pred každým náhľadom prehratia a uplatňuje sa pred prehratím aj počas neho. Prázdne pole znamená, že osobitný limit neplatí.",
     },
     "models.budget.warnPercent": {
       label: "Prah upozornenia pre modely AI (% rozpočtu)",
@@ -2435,7 +2437,7 @@ export default {
     "models.features.withheld": {
       label: "Nedostupné funkcie AI",
       description:
-        "Identifikátory funkcií AI, ktoré nesmie zapnúť žiadna organizácia v tomto nasadení (napr. copilot.assistant). Zapnuté funkcie zo zoznamu prestanú fungovať. Ostatné si každá organizácia môže zapnúť v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI › Funkcie.",
+        "Identifikátory funkcií AI, ktoré nesmie zapnúť žiadna organizácia v tomto nasadení (napr. copilot.assistant). Zapnuté funkcie zo zoznamu prestanú fungovať. Ostatné si každá organizácia môže zapnúť v časti Správa › Aplikácie › Modely a pravidlá AI › Funkcie.",
     },
     "models.traces.retentionDays": {
       label: "Uchovávanie záznamov sledovania volaní modelov (dni)",
@@ -2445,7 +2447,7 @@ export default {
     "models.personal.model": {
       label: "Môj model AI",
       description:
-        "Model vybraný pre Copilot a pomoc s písaním vo formáte <pripojenie>/<model>. Použije sa, ak organizácia povoľuje vlastný výber aj daný model. V opačnom prípade odpovie model organizácie a oznámi to.",
+        "Model vybraný pre Copilot a pomoc s písaním vo formáte <pripojenie>/<model>. Použije sa, ak organizácia povoľuje vlastný výber aj daný model. V opačnom prípade sa použije model organizácie s uvedením dôvodu.",
     },
     "models.policy.allowedModels": {
       label: "Povolené modely AI",
@@ -2460,17 +2462,17 @@ export default {
     "models.policy.memberKeys": {
       label: "Osobné kľúče API pre modely AI",
       description:
-        "Vybraní členovia môžu v četoch s Copilot používať osobné kľúče vybraných poskytovateľov. Prázdne pole vypne prístup.",
+        "Vybraní členovia môžu v konverzáciách s Copilotom používať osobné kľúče schválených poskytovateľov. Prázdne pole funkciu vypne.",
     },
     "models.policy.privateData": {
       label: "Údaje modelov AI uložené iba na firemných serveroch",
       description:
-        "Typy údajov odosielaných iba cez pripojenia označené ako súkromné na zariadeniach firmy (messages, documents, recordings, typed, files). Takéto volania nikdy nepoužijú externého poskytovateľa ani ako zálohu. Počkajú alebo zlyhajú s uvedením dôvodu.",
+        "Typy údajov odosielaných iba cez pripojenia označené ako súkromné na vlastných serveroch firmy (messages, documents, recordings, typed, files). Takéto volania nikdy nepoužijú externého poskytovateľa ani ako zálohu. Počkajú alebo zlyhajú s uvedením dôvodu.",
     },
     "models.speech.maxCharacters": {
       label: "Maximálna dĺžka textu na čítanie nahlas",
       description:
-        "Maximálny počet znakov, ktoré naraz prečíta rečový model alebo zariadenie. Dlhší text sa číta po koniec vety blízko limitu. Rečové API OpenAI prijíma najviac 4096 znakov na žiadosť.",
+        "Maximálny počet znakov, ktoré naraz prečíta rečový model alebo zariadenie. Dlhší text sa číta po koniec vety blízko limitu. Rečové API OpenAI prijíma najviac 4096 znakov na jednu požiadavku.",
     },
     "models.speech.voice": {
       label: "Hlas modelu na čítanie nahlas",
@@ -2484,18 +2486,20 @@ export default {
     },
     "models.voice.ending": {
       label: "Po skončení hlasového vstupu",
-      description: "Po skončení send odošle diktovaný text ihneď a review ho nechá v poli na úpravu.",
+      description:
+        "Správanie po skončení: send ihneď odošle nadiktovaný text, review ho ponechá v textovom poli na úpravu.",
       options: { review: "Skontrolovať pred odoslaním", send: "Odoslať" },
     },
     "models.voice.engine": {
       label: "Preferovaný nástroj hlasového vstupu",
-      description: "Tento povolený nástroj sa skúsi ako prvý. Organizácia môže znemožniť individuálny výber.",
+      description:
+        "Nástroj spomedzi povolených, ktorý sa vyskúša ako prvý. Organizácia ho môže uzamknúť, aby si ho používatelia nemohli meniť.",
       options: { device: "Zariadenie", server: "Server", vendor: "Služba výrobcu" },
     },
     "models.voice.engines": {
       label: "Povolené nástroje hlasového vstupu",
       description:
-        "Určuje, kde sa môže reč prepísať na text. server používa rečový model volaný pracovným priestorom. Pri device prebieha rozpoznávanie na zariadení používateľa a zvuk ho neopustí. vendor odosiela zvuk službe výrobcu prehliadača alebo telefónu. Organizácia môže zúžiť zoznam povolený pri nasadení. Rozpoznávanie na zariadení aj služba výrobcu majú aj samostatné prepínače.",
+        "Kde sa môže reč prepísať na text: server (rečový model volaný pracovným priestorom), device (rozpoznávanie na zariadení používateľa, zvuk ho neopustí), vendor (služba výrobcu prehliadača alebo telefónu, ktorá odošle zvuk výrobcovi). Toto je limit nasadenia, ktorý organizácia môže zúžiť. Rozpoznávanie na zariadení a služba výrobcu majú aj samostatné prepínače.",
     },
     "models.voice.language": {
       label: "Jazyk hlasového vstupu",
@@ -2503,9 +2507,9 @@ export default {
         "Jazyk diktovania do textových polí vo forme značky, napr. en-US alebo zh-CN. Predvolene jazyk rozhrania.",
     },
     "models.voice.shortcut": {
-      label: "Hlasový vstup: skratka podržania pre reč",
+      label: "Hlasový vstup: skratka na diktovanie podržaním",
       description:
-        "Kláves alebo kombinácia klávesov, ktoré osoba podrží, aby mohla hovoriť priamo so sekretárom pracovného priestoru (napríklad AltRight, ShiftRight, Alt+Space alebo off).",
+        "Kláves alebo kombinácia klávesov, ktorých podržaním môžete hovoriť s osobným asistentom, napríklad AltRight, ShiftRight alebo Alt+Space. Nastavením na off skratku vypnete.",
     },
     "models.voice.maxSeconds": {
       label: "Maximálna dĺžka jedného hlasového vstupu",
@@ -2527,9 +2531,9 @@ export default {
         "Povoľuje miestne rozpoznávanie v prehliadači alebo telefóne. Zvuk ani text neopustia zariadenie, preto je to jediný nástroj pre konverzácie so šifrovaním medzi koncovými bodmi. Server zaznamená len to, že prebehla relácia. Po vypnutí nebude v šifrovaných konverzáciách hlasový vstup.",
     },
     "models.voice.silence": {
-      label: "Odoslať hlasový vstup, keď prestanem hovoriť",
+      label: "Hlasový vstup: odoslať po skončení reči",
       description:
-        "Počet sekúnd ticha pred ukončením hlasového vstupu a odoslaním diktovaného textu. Pri 0 pauza nikdy neukončí vstup. Google Gemini v roku 2026 prestal pri pauze ukončovať vstup, preto je voľba predvolene vypnutá. Bežne sa volia 2 sekundy.",
+        "Počet sekúnd ticha pred ukončením hlasového vstupu a odoslaním diktovaného textu. Pri 0 pauza nikdy neukončí vstup. Google Gemini v roku 2026 prestal pri pauze ukončovať vstup, preto je voľba predvolene vypnutá. Bežne sa nastavujú 2 sekundy.",
     },
     "models.voice.tidy": {
       label: "Úprava diktovaného textu",
@@ -2542,9 +2546,9 @@ export default {
         "Povoľuje rečovú službu výrobcu prehliadača alebo telefónu, ktorému sa odošle zvuk. Organizácia službu nenastavila a nikto nevybral jej región. Je vypnutá, kým ju tu nezapnete, a dostupná len vtedy, keď nasadenie uvádza vendor v models.voice.engines. Nikdy sa nepoužije pri šifrovaní medzi koncovými bodmi ani ak musí zvuk zostať vo firme.",
     },
     "models.live.maxSeconds": {
-      label: "Maximálna dĺžka jednej živej výpovede (sekundy)",
+      label: "Maximálna dĺžka jedného živého prehovoru (sekundy)",
       description:
-        "Maximálna dĺžka výpovede z hovoru odoslanej vcelku rečovému modelu v sekundách. Dlhšia výpoveď sa odmietne ešte pred dočítaním. Najdlhší úsek nahratej stopy je 30 minút.",
+        "Jednotlivý prehovor odosielaný vcelku rečovému modelu nesmie presiahnuť túto dĺžku. Pri jej prekročení sa čítanie predčasne zastaví a spracovanie sa odmietne. Najdlhší úsek nahratej zvukovej stopy je 30 minút.",
     },
     "models.budget.ownWorkMonthlyLimit": {
       label: "Mesačný rozpočet na samostatnú prácu agenta na osobu (USD)",
@@ -2596,18 +2600,18 @@ export default {
     "models.budget.interactive": {
       label: "Tugas interaktif setelah anggaran model AI habis",
       description:
-        "Saat anggaran atau kuota habis, tolak panggilan yang ditunggu pengguna seperti tugas batch atau beri peringatan lalu lanjutkan. Penolakan adalah batas yang lebih ketat.",
+        "Saat anggaran atau kuota tercapai, tentukan cara menangani panggilan yang ditunggu pengguna: tolak seperti tugas latar belakang, atau beri peringatan lalu lanjutkan. Ini adalah batas atas: penolakan lebih ketat.",
       options: { refuse: "Tolak", warn: "Peringatkan dan lanjutkan" },
     },
     "models.budget.meetingLimit": {
       label: "Anggaran AI per rapat (USD)",
       description:
-        "Batas mutlak pengeluaran agen tuan rumah untuk model, transkripsi langsung, dan suara dalam satu rapat. Jika kosong, berlaku anggaran agen milik orang yang menunjuknya.",
+        "Batas mutlak pengeluaran agen penyelenggara untuk model, transkripsi langsung, dan suara dalam satu rapat. Jika kosong, berlaku anggaran agen milik orang yang menunjuknya.",
     },
     "models.budget.monthlyLimit": {
       label: "Anggaran bulanan model AI (USD)",
       description:
-        "Perkiraan biaya panggilan organisasi per bulan kalender (UTC) berdasarkan harga model. Saat anggaran tercapai, tugas batch ditolak dengan alasan. Tugas interaktif memicu peringatan atau ditolak sesuai pengaturan di bawah. Jika kosong, anggaran tidak dibatasi.",
+        "Perkiraan biaya panggilan organisasi per bulan kalender (UTC) berdasarkan harga model. Saat anggaran tercapai, tugas latar belakang ditolak dengan alasan, sedangkan tugas interaktif memicu peringatan atau ditolak sesuai setelan di bawah. Jika tidak diatur, tidak ada batas anggaran.",
     },
     "models.budget.personMonthlyLimit": {
       label: "Kuota bulanan model AI per orang (USD)",
@@ -2622,7 +2626,7 @@ export default {
     "models.budget.replay": {
       label: "Anggaran bulanan pemutaran ulang model AI di lingkungan terisolasi (USD)",
       description:
-        "Batas mutlak biaya bulanan khusus untuk memutar ulang rilis konfigurasi AI di lingkungan terisolasi (bagian M.4). Batas tampil di setiap pratinjau biaya dan berlaku sebelum serta selama panggilan pemutaran ulang. Jika kosong, tidak ada batas khusus pemutaran ulang.",
+        "Batas mutlak biaya bulanan khusus untuk pemutaran ulang rilis konfigurasi AI di lingkungan terisolasi. Status anggaran ini ditampilkan sebelum setiap pratinjau pemutaran ulang, dan berlaku sebelum serta selama pemutaran ulang. Jika kosong, tidak ada batas khusus untuk pemutaran ulang.",
     },
     "models.budget.warnPercent": {
       label: "Ambang peringatan model AI (% anggaran)",
@@ -2642,7 +2646,7 @@ export default {
     "models.personal.model": {
       label: "Model AI saya",
       description:
-        "Model pilihan untuk Copilot dan bantuan menulis dalam format <koneksi>/<model>. Digunakan jika organisasi mengizinkan pilihan pribadi dan model tersebut. Jika tidak, model organisasi akan menjawab dan memberi tahu Anda.",
+        "Model pilihan Anda untuk Copilot dan bantuan menulis, dalam format <koneksi>/<model>. Hanya digunakan jika organisasi mengizinkan pilihan pribadi dan mengizinkan model tersebut; jika tidak, model organisasi yang digunakan beserta penjelasannya.",
     },
     "models.policy.allowedModels": {
       label: "Model AI yang diizinkan",
@@ -2657,17 +2661,17 @@ export default {
     "models.policy.memberKeys": {
       label: "Kunci API pribadi untuk model AI",
       description:
-        "Izinkan anggota terpilih menggunakan kunci pribadi dari penyedia yang dipilih dalam obrolan dengan Copilot. Kosongkan untuk menonaktifkan akses.",
+        "Izinkan anggota terpilih menggunakan kunci pribadi dari penyedia yang disetujui dalam percakapan dengan Copilot. Kosongkan untuk menonaktifkan.",
     },
     "models.policy.privateData": {
-      label: "Data model AI yang hanya disimpan di server perusahaan sendiri",
+      label: "Data model AI yang tetap berada di server milik perusahaan",
       description:
-        "Jenis data yang hanya dikirim ke koneksi bertanda privat pada perangkat milik perusahaan (messages, documents, recordings, typed, files). Panggilan ini tidak pernah memakai penyedia eksternal, bahkan sebagai cadangan. Panggilan menunggu atau gagal dengan penjelasan alasannya.",
+        "Jenis data yang hanya dikirim ke koneksi bertanda privat pada perangkat milik perusahaan: messages, documents, recordings, typed, files. Panggilan untuk data ini tidak pernah dikirim atau dialihkan ke penyedia eksternal, melainkan menunggu atau gagal disertai alasannya.",
     },
     "models.speech.maxCharacters": {
       label: "Panjang maksimum teks yang dibacakan",
       description:
-        "Jumlah maksimum karakter yang dibaca sekaligus oleh model suara atau perangkat. Teks lebih panjang dibaca hingga akhir kalimat dekat batas itu. API suara OpenAI menerima maksimal 4096 karakter per permintaan.",
+        "Jumlah maksimum karakter yang dibacakan sekaligus, baik oleh model suara maupun perangkat. Teks yang lebih panjang akan dibacakan hingga akhir kalimat yang mendekati batas tersebut. API suara OpenAI membatasi maksimal 4096 karakter per permintaan.",
     },
     "models.speech.voice": {
       label: "Suara model untuk pembacaan nyaring",
@@ -2677,7 +2681,7 @@ export default {
     "models.voice.companyOnly": {
       label: "Proses input suara hanya di perusahaan",
       description:
-        "Audio tetap di perangkat atau hanya dikirim ke koneksi bertanda pribadi yang berjalan di mesin milik perusahaan. Model suara cloud tidak pernah dipanggil dan layanan produsen tidak ditawarkan.",
+        "Audio tetap di perangkat atau hanya dikirim ke koneksi bertanda privat yang berjalan di perangkat milik perusahaan. Model suara cloud tidak pernah dipanggil dan layanan produsen tidak disediakan.",
     },
     "models.voice.ending": {
       label: "Saat input suara selesai",
@@ -2694,17 +2698,17 @@ export default {
     "models.voice.engines": {
       label: "Mesin yang diizinkan untuk input suara",
       description:
-        "Menentukan tempat ucapan dapat diubah menjadi teks. server memakai model suara yang dipanggil ruang kerja. Dengan device, pengenalan berjalan di perangkat pengguna dan audio tetap di sana. vendor mengirim audio ke layanan pembuat browser atau ponsel. Organisasi dapat mempersempit daftar yang diizinkan dalam penerapan. Pengenalan di perangkat dan layanan produsen juga memiliki sakelar masing-masing.",
+        "Menentukan tempat ucapan diubah menjadi teks: server menggunakan model suara yang dipanggil ruang kerja; device menjalankan pengenalan di perangkat pengguna sehingga audio tidak keluar dari perangkat; vendor mengirim audio ke layanan pembuat browser atau ponsel. Ini adalah batas maksimum penerapan yang dapat diperketat oleh organisasi. Pengenalan di perangkat dan layanan produsen juga memiliki opsi masing-masing.",
     },
     "models.voice.language": {
       label: "Bahasa input suara",
       description:
-        "Bahasa dikte di kotak penulisan berupa tag seperti en-US atau zh-CN. Jika tidak disetel, gunakan bahasa antarmuka.",
+        "Bahasa dikte di kotak penulisan berupa tag seperti en-US atau zh-CN. Jika tidak disetel, bahasa antarmuka pengguna akan digunakan.",
     },
     "models.voice.shortcut": {
       label: "Input suara: pintasan tahan untuk bicara",
       description:
-        "Tombol atau kombinasi papan ketik yang ditahan untuk berbicara langsung kepada sekretaris ruang kerja (misalnya AltRight, ShiftRight, Alt+Space, atau off).",
+        "Tombol atau kombinasi keyboard yang ditahan untuk berbicara langsung kepada asisten pribadi (misalnya AltRight, ShiftRight, atau Alt+Space). Atur ke off untuk menonaktifkan pintasan.",
     },
     "models.voice.maxSeconds": {
       label: "Durasi maksimum sekali input suara",
@@ -2723,27 +2727,27 @@ export default {
     "models.voice.onDevice": {
       label: "Pengenalan input suara di perangkat",
       description:
-        "Mengizinkan pengenalan lokal oleh browser atau fitur bawaan ponsel. Audio dan teks tetap di perangkat sehingga hanya mesin ini yang dapat digunakan dalam percakapan terenkripsi menyeluruh. Server hanya mencatat bahwa sesi berlangsung. Jika dinonaktifkan, percakapan terenkripsi tidak memiliki input suara.",
+        "Mengizinkan pengenalan lokal oleh browser atau fitur bawaan ponsel. Audio dan teks tetap di perangkat sehingga hanya mesin ini yang dapat digunakan dalam percakapan terenkripsi end-to-end. Server hanya mencatat bahwa sesi telah berlangsung. Jika dinonaktifkan, percakapan terenkripsi tidak memiliki input suara.",
     },
     "models.voice.silence": {
-      label: "Kirim input suara saat saya berhenti bicara",
+      label: "Kirim input suara setelah berhenti bicara",
       description:
-        "Durasi hening dalam detik sebelum input suara berakhir dan hasil dikte dikirim. Nilai 0 berarti jeda tidak pernah mengakhiri input. Pada 2026, Gemini dari Google berhenti mengakhiri input saat jeda, sehingga opsi ini nonaktif secara default. Biasanya dipilih 2 detik.",
+        "Durasi hening dalam detik sebelum input suara berakhir dan hasil dikte dikirim. Nilai 0 berarti jeda tidak akan mengakhiri input. Mulai 2026, Gemini dari Google tidak lagi mengakhiri input saat jeda, sehingga opsi ini nonaktif secara default. Pilihan yang umum adalah 2 detik.",
     },
     "models.voice.tidy": {
       label: "Rapikan hasil dikte",
       description:
-        "ID penggunaan suara, seperti copilot.voice, yang transkripnya dirapikan model teks cepat sebelum dikirim. Model hanya menerima ucapan, menghapus kata pengisi dan awalan yang terputus, serta memperbaiki tanda baca tanpa menambah kata atau mengubah makna. Pengguna melihat hasil sebagai saran dan bisa kembali ke teks semula. Secara default, daftar kosong dan perapian nonaktif.",
+        "ID penggunaan suara (misalnya copilot.voice) yang transkripnya dirapikan oleh model teks cepat sebelum dikirim. Model hanya menerima ucapan tersebut, menghapus kata pengisi dan pengulangan awal, serta memperbaiki tanda baca tanpa menambah kata atau mengubah makna. Pengguna melihat hasilnya sebagai saran dan dapat kembali ke teks asli. Secara default, daftar ini kosong sehingga fitur ini nonaktif.",
     },
     "models.voice.vendorService": {
       label: "Layanan input suara dari pembuat browser atau ponsel",
       description:
-        "Mengizinkan layanan suara pembuat browser atau ponsel yang mengirim audio ke perusahaan itu. Organisasi Anda tidak mengonfigurasi layanan ini dan tidak ada yang memilih wilayahnya. Layanan nonaktif kecuali diaktifkan di sini dan hanya tersedia jika penerapan mencantumkan vendor di models.voice.engines. Tidak pernah digunakan untuk percakapan terenkripsi menyeluruh atau bila audio harus tetap di perusahaan.",
+        "Mengizinkan layanan suara pembuat browser atau ponsel yang mengirim audio ke perusahaan tersebut. Organisasi Anda tidak mengonfigurasi layanan ini dan tidak ada wilayah yang dipilih. Layanan ini nonaktif kecuali jika diaktifkan di sini, dan hanya tersedia jika vendor tercantum di models.voice.engines. Tidak pernah digunakan untuk percakapan terenkripsi end-to-end atau jika audio harus tetap berada di perusahaan.",
     },
     "models.live.maxSeconds": {
       label: "Durasi maksimum satu ucapan langsung (detik)",
       description:
-        "Durasi maksimum dalam detik untuk satu ucapan dalam panggilan yang dikirim utuh ke model suara. Ucapan yang lebih panjang ditolak sebelum selesai dibaca. Rentang terpanjang trek rekaman adalah 30 menit.",
+        "Durasi maksimum dalam detik untuk satu ucapan yang dikirim utuh ke model suara. Ucapan yang melebihi batas akan dihentikan lebih awal dan ditolak. Durasi maksimal setiap segmen trek rekaman adalah 30 menit.",
     },
     "models.budget.ownWorkMonthlyLimit": {
       label: "Anggaran bulanan kerja mandiri agen per orang (USD)",
@@ -2788,25 +2792,25 @@ export default {
         "Số bản tóm tắt bằng giọng nói cho tệp PDF mỗi người có thể tạo trong một ngày theo lịch (UTC). Mặc định là 20 theo hạn mức hằng ngày được công bố cho Google Workspace Business Plus. Đặt thành 0 để tạm dừng.",
     },
     "models.allowance.driveOrganize": {
-      label: "Hạn mức AI sắp xếp tệp trên Drive bằng mô hình (mỗi tháng)",
+      label: "Hạn mức AI sắp xếp tệp trên Drive (mỗi tháng)",
       description:
         "Số lần mỗi người có thể xem trước phương án sắp xếp tệp trên Drive do AI hỗ trợ trong một tháng dương lịch (UTC). Mặc định là 30 theo hạn mức hằng tháng được công bố cho Google Workspace Business Plus. Đặt thành 0 để tạm dừng.",
     },
     "models.budget.interactive": {
       label: "Tác vụ tương tác khi hết ngân sách mô hình AI",
       description:
-        "Khi hết ngân sách hoặc hạn mức, từ chối lệnh gọi mà người dùng đang chờ như với tác vụ hàng loạt, hoặc cảnh báo rồi tiếp tục. Từ chối là lựa chọn nghiêm ngặt hơn.",
+        "Khi hết ngân sách hoặc hạn mức, từ chối lệnh gọi mà người dùng đang chờ như với tác vụ nền, hoặc cảnh báo rồi tiếp tục. Từ chối là lựa chọn nghiêm ngặt hơn.",
       options: { refuse: "Từ chối", warn: "Cảnh báo và tiếp tục" },
     },
     "models.budget.meetingLimit": {
       label: "Ngân sách AI cho mỗi cuộc họp (USD)",
       description:
-        "Mức trần chi phí cho mô hình, phiên âm trực tiếp và giọng nói của tác nhân chủ trì trong một cuộc họp. Nếu để trống, áp dụng ngân sách tác nhân của người chỉ định.",
+        "Mức trần chi phí cho mô hình, chép lời trực tiếp và giọng nói của tác nhân chủ trì trong một cuộc họp. Nếu để trống, áp dụng ngân sách tác nhân của người chỉ định.",
     },
     "models.budget.monthlyLimit": {
       label: "Ngân sách mô hình AI hằng tháng (USD)",
       description:
-        "Chi phí gọi mô hình ước tính của tổ chức trong một tháng dương lịch (UTC) theo giá mô hình. Khi hết ngân sách, tác vụ hàng loạt bị từ chối kèm lý do. Tác vụ tương tác sẽ có cảnh báo hoặc bị từ chối theo thiết lập bên dưới. Để trống thì không giới hạn ngân sách.",
+        "Chi phí gọi mô hình ước tính của tổ chức trong một tháng dương lịch (UTC) theo giá mô hình. Khi hết ngân sách, tác vụ nền bị từ chối kèm lý do; tác vụ tương tác sẽ cảnh báo hoặc bị từ chối theo thiết lập bên dưới. Để trống nếu không giới hạn ngân sách.",
     },
     "models.budget.personMonthlyLimit": {
       label: "Hạn mức mô hình AI mỗi tháng cho mỗi người (USD)",
@@ -2821,7 +2825,7 @@ export default {
     "models.budget.replay": {
       label: "Ngân sách hằng tháng để chạy lại mô hình AI trong môi trường cách ly (USD)",
       description:
-        "Mức trần chi phí hằng tháng dành riêng cho việc chạy lại các bản phát hành cấu hình AI trong môi trường cách ly (mục M.4). Hiển thị trong mỗi bản xem trước chi phí và áp dụng trước cũng như trong khi gọi chạy lại. Để trống để không giới hạn riêng khoản này.",
+        "Mức trần chi phí hằng tháng dành riêng cho việc chạy lại các bản phát hành cấu hình AI trong môi trường cách ly. Trạng thái ngân sách này hiển thị trước mỗi lần xem trước chạy lại và được áp dụng trước cũng như trong khi chạy lại. Để trống để không giới hạn riêng khoản này.",
     },
     "models.budget.warnPercent": {
       label: "Ngưỡng cảnh báo mô hình AI (% ngân sách)",
@@ -2831,7 +2835,7 @@ export default {
     "models.features.withheld": {
       label: "Tính năng AI không được cung cấp",
       description:
-        "ID các tính năng AI mà không tổ chức nào trong bản triển khai này được phép bật (ví dụ copilot.assistant). Tính năng trong danh sách đã bật sẽ ngừng hoạt động. Mỗi tổ chức có thể bật các tính năng còn lại trong Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI › Tính năng.",
+        "ID các tính năng AI mà không tổ chức nào trong bản triển khai này được phép bật (ví dụ copilot.assistant). Các tính năng này nếu đang bật sẽ ngừng hoạt động. Mỗi tổ chức có thể bật các tính năng còn lại trong Quản trị › Ứng dụng › Mô hình và chính sách AI › Tính năng.",
     },
     "models.traces.retentionDays": {
       label: "Thời gian lưu dấu vết lệnh gọi mô hình (ngày)",
@@ -2841,12 +2845,12 @@ export default {
     "models.personal.model": {
       label: "Mô hình AI của tôi",
       description:
-        "Mô hình đã chọn cho Copilot và trợ lý viết, theo dạng <kết nối>/<mô hình>. Chỉ dùng khi tổ chức cho phép tự chọn và cho phép dùng mô hình này. Nếu không, mô hình của tổ chức sẽ trả lời và thông báo cho bạn.",
+        "Mô hình đã chọn cho Copilot và hỗ trợ viết, theo dạng <kết nối>/<mô hình>. Chỉ dùng khi tổ chức cho phép tự chọn và cho phép dùng mô hình này. Nếu không, hệ thống sẽ dùng mô hình của tổ chức và nêu rõ lý do.",
     },
     "models.policy.allowedModels": {
       label: "Mô hình AI được phép dùng",
       description:
-        "Các mô hình được phép dùng cho từng mục đích, phương án dự phòng và thành viên của tổ chức, theo dạng <kết nối>/<mô hình>. Mặc định cho phép mọi mô hình của bản triển khai. Tổ chức chỉ được phép chọn trong danh sách này.",
+        "Các mô hình được phép dùng cho từng mục đích, mô hình dự phòng và thành viên của tổ chức, theo dạng <kết nối>/<mô hình>. Nếu chưa đặt, cho phép mọi mô hình của bản triển khai. Đây là giới hạn tối đa mà tổ chức có thể cho phép.",
     },
     "models.policy.personalChoice": {
       label: "Cho phép người dùng tự chọn mô hình AI",
@@ -2856,7 +2860,7 @@ export default {
     "models.policy.memberKeys": {
       label: "Khóa API cá nhân cho mô hình AI",
       description:
-        "Cho phép các thành viên đã chọn dùng khóa cá nhân của nhà cung cấp được chọn khi trò chuyện với Copilot. Để trống để tắt quyền truy cập.",
+        "Cho phép các thành viên được chỉ định dùng khóa cá nhân của nhà cung cấp được phê duyệt khi trò chuyện với Copilot. Để trống để tắt.",
     },
     "models.policy.privateData": {
       label: "Dữ liệu mô hình AI chỉ lưu trên máy chủ riêng của công ty",
@@ -2876,7 +2880,7 @@ export default {
     "models.voice.companyOnly": {
       label: "Chỉ xử lý giọng nói trong công ty",
       description:
-        "Âm thanh ở lại trên thiết bị hoặc chỉ được gửi đến kết nối đánh dấu là riêng tư chạy trên máy của công ty. Không bao giờ gọi mô hình giọng nói đám mây hay cung cấp dịch vụ của nhà sản xuất.",
+        "Âm thanh ở lại trên thiết bị hoặc chỉ được gửi đến kết nối đánh dấu là riêng tư chạy trên máy của công ty. Không bao giờ gọi mô hình giọng nói đám mây hoặc bật dịch vụ của nhà sản xuất.",
     },
     "models.voice.ending": {
       label: "Khi kết thúc nhập liệu bằng giọng nói",
@@ -2892,7 +2896,7 @@ export default {
     "models.voice.engines": {
       label: "Bộ máy được phép dùng để nhập liệu bằng giọng nói",
       description:
-        "Xác định nơi chuyển lời nói thành văn bản. server dùng mô hình giọng nói do không gian làm việc gọi. Với device, thiết bị của người dùng tự nhận dạng và âm thanh không rời khỏi thiết bị. vendor gửi âm thanh đến dịch vụ của nhà sản xuất trình duyệt hoặc điện thoại. Tổ chức có thể thu hẹp danh sách được phép khi triển khai. Nhận dạng trên thiết bị và dịch vụ của nhà sản xuất còn có công tắc riêng.",
+        "Xác định nơi chuyển lời nói thành văn bản. server dùng mô hình giọng nói do không gian làm việc gọi. Với device, thiết bị của người dùng tự nhận dạng và âm thanh không rời khỏi thiết bị. vendor gửi âm thanh đến dịch vụ của nhà sản xuất trình duyệt hoặc điện thoại. Đây là giới hạn của bản triển khai; tổ chức có thể thu hẹp thêm. Nhận dạng trên thiết bị và dịch vụ của nhà sản xuất còn có công tắc riêng.",
     },
     "models.voice.language": {
       label: "Ngôn ngữ nhập liệu bằng giọng nói",
@@ -2902,7 +2906,7 @@ export default {
     "models.voice.shortcut": {
       label: "Nhập bằng giọng nói: phím tắt nhấn giữ để nói",
       description:
-        "Phím hoặc tổ hợp phím được giữ để nói trực tiếp với thư ký không gian làm việc (ví dụ: AltRight, ShiftRight, Alt+Space hoặc off).",
+        "Nhấn giữ phím hoặc tổ hợp phím này để nói với trợ lý cá nhân, ví dụ: AltRight, ShiftRight hoặc Alt+Space. Đặt thành off để tắt phím tắt.",
     },
     "models.voice.maxSeconds": {
       label: "Thời lượng tối đa mỗi lần nhập bằng giọng nói",
@@ -2923,34 +2927,34 @@ export default {
         "Cho phép dùng tính năng nhận dạng trên thiết bị của trình duyệt hoặc tính năng tích hợp của điện thoại. Cả âm thanh và văn bản đều không rời thiết bị nên chỉ bộ máy này dùng được trong cuộc trò chuyện mã hóa đầu cuối. Máy chủ chỉ ghi nhận đã có một phiên. Nếu tắt, không thể nhập bằng giọng nói trong cuộc trò chuyện mã hóa.",
     },
     "models.voice.silence": {
-      label: "Gửi nội dung nhập bằng giọng nói khi tôi ngừng nói",
+      label: "Gửi nội dung nhập bằng giọng nói khi ngừng nói",
       description:
         "Số giây im lặng trước khi kết thúc nhập bằng giọng nói và gửi nội dung đã đọc. Với 0, khoảng lặng không bao giờ kết thúc nhập liệu. Năm 2026, Gemini của Google đã bỏ hành vi kết thúc khi tạm ngừng nói nên tùy chọn này mặc định tắt. Mức thường dùng là 2 giây.",
     },
     "models.voice.tidy": {
-      label: "Chỉnh lý nội dung nhập bằng giọng nói",
+      label: "Chỉnh sửa nội dung nhập bằng giọng nói",
       description:
-        "ID mục đích dùng giọng nói, như copilot.voice, có bản chép lời được mô hình văn bản nhanh chỉnh lý trước khi gửi. Mô hình chỉ nhận lời đã nói, bỏ từ đệm và phần mở đầu nói dở, sửa dấu câu, không thêm từ hay đổi nghĩa. Người dùng thấy bản đề xuất và có thể trở lại lời gốc. Mặc định để trống nên tính năng này tắt.",
+        "Các mục đích dùng giọng nói (nhập theo ID, ví dụ: copilot.voice) có bản chép lời được mô hình văn bản nhanh làm gọn trước khi gửi: loại bỏ từ đệm và đoạn mở đầu lặp lại, sửa dấu câu, không thêm từ hay đổi nghĩa. Mô hình chỉ nhận phần lời đã nói, không nhận nội dung khác. Người dùng sẽ thấy bản gợi ý và có thể khôi phục nguyên văn. Mặc định để trống (tắt).",
     },
     "models.voice.vendorService": {
       label: "Dịch vụ nhập liệu bằng giọng nói của nhà sản xuất trình duyệt hoặc điện thoại",
       description:
-        "Cho phép dịch vụ giọng nói gửi âm thanh đến nhà sản xuất trình duyệt hoặc điện thoại. Tổ chức chưa cấu hình dịch vụ này và chưa ai chọn khu vực xử lý. Dịch vụ mặc định tắt, chỉ khả dụng khi bật tại đây và bản triển khai có vendor trong models.voice.engines. Không bao giờ dùng cho trò chuyện mã hóa đầu cuối hoặc khi âm thanh phải ở trong công ty.",
+        "Cho phép sử dụng dịch vụ giọng nói của nhà sản xuất trình duyệt hoặc điện thoại (dịch vụ này sẽ gửi âm thanh về hãng đó): đây là dịch vụ mà tổ chức chưa cấu hình và chưa chọn khu vực xử lý. Mặc định tắt trừ khi bật tại đây, và chỉ khả dụng khi mục models.voice.engines có liệt kê vendor. Tuyệt đối không dùng cho cuộc trò chuyện mã hóa đầu cuối hoặc khi yêu cầu giữ giọng nói trong nội bộ công ty.",
     },
     "models.live.maxSeconds": {
       label: "Thời lượng tối đa mỗi lượt nói trực tiếp (giây)",
       description:
-        "Số giây tối đa của một lượt nói trong cuộc gọi được gửi nguyên đoạn tới mô hình giọng nói. Lượt nói dài hơn sẽ bị từ chối trước khi đọc hết. Khoảng dài nhất của một bản ghi âm là 30 phút.",
+        "Thời lượng tối đa cho một lượt nói được gửi nguyên đoạn tới mô hình giọng nói. Lượt nói vượt giới hạn sẽ dừng đọc sớm và bị từ chối xử lý. Mỗi đoạn âm thanh ghi lại dài tối đa 30 phút.",
     },
     "models.budget.ownWorkMonthlyLimit": {
-      label: "Ngân sách hằng tháng cho tác nhân tự làm việc của mỗi người (USD)",
+      label: "Ngân sách hằng tháng của mỗi người cho tác nhân tự làm việc (USD)",
       description:
-        "Mức trần chi phí hằng tháng cho tác nhân tự làm việc của từng người. Giới hạn số lần gọi hằng ngày vẫn áp dụng. Để trống để không giới hạn khoản này.",
+        "Mức trần chi phí hằng tháng cho tác nhân tự làm việc của từng người. Giới hạn số lần gọi hằng ngày vẫn áp dụng. Để trống nếu không giới hạn mục này.",
     },
     "models.budget.conversationMonthlyLimit": {
-      label: "Ngân sách hằng tháng cho mỗi người trò chuyện với tác nhân (USD)",
+      label: "Ngân sách trò chuyện với tác nhân hằng tháng của mỗi người (USD)",
       description:
-        "Mức trần chi phí hằng tháng cho các cuộc trò chuyện của từng người với tác nhân của mình, kể cả việc gọi công cụ trong lúc trò chuyện. Để trống để không giới hạn khoản này.",
+        "Mức trần chi phí hằng tháng cho các cuộc trò chuyện của từng người với tác nhân, kể cả việc gọi công cụ trong lúc trò chuyện. Để trống nếu không giới hạn mục này.",
     },
   },
   "ar-SA": {
@@ -2985,25 +2989,25 @@ export default {
         "عدد الملخصات الصوتية لملفات PDF التي يمكن لكل شخص توليدها في يوم تقويمي (UTC). القيمة الافتراضية 20 وفق الحصة اليومية المعلنة لخدمة Google Workspace Business Plus. اضبط القيمة على 0 للإيقاف مؤقتًا.",
     },
     "models.allowance.driveOrganize": {
-      label: "حصة الذكاء الاصطناعي لتنظيم ملفات Drive باستخدام نموذج (شهريًا)",
+      label: "حصة الذكاء الاصطناعي لتنظيم ملفات Drive (شهريًا)",
       description:
         "عدد المرات التي يمكن فيها لكل شخص معاينة خطة لتنظيم ملفات Drive بمساعدة الذكاء الاصطناعي في شهر تقويمي (UTC). القيمة الافتراضية 30 وفق الحصة الشهرية المعلنة لخدمة Google Workspace Business Plus. اضبط القيمة على 0 للإيقاف مؤقتًا.",
     },
     "models.budget.interactive": {
       label: "المهام التفاعلية عند نفاد ميزانية نماذج الذكاء الاصطناعي",
       description:
-        "عند نفاد الميزانية أو الحصة، ارفض الاستدعاءات التي ينتظرها المستخدم مثل المهام الدفعية، أو نبّهه وتابع. الرفض هو الخيار الأكثر تقييدًا.",
+        "عند بلوغ الميزانية أو الحصة، تُرفض الاستدعاءات التي ينتظرها المستخدم كما في المهام الخلفية، أو يُنبَّه المستخدم وتستمر العملية. الرفض هو الخيار الأكثر تقييدًا.",
       options: { refuse: "رفض", warn: "التنبيه والمتابعة" },
     },
     "models.budget.meetingLimit": {
       label: "ميزانية الذكاء الاصطناعي لكل اجتماع (دولار أمريكي)",
       description:
-        "سقف ملزم لإنفاق الوكيل المضيف في اجتماع واحد على النماذج والنسخ المباشر والصوت. إذا تُرك فارغًا، تسري ميزانية الوكيل الخاصة بمن كلّفه.",
+        "سقف ملزم لإنفاق الوكيل المضيف في اجتماع واحد على النماذج والتفريغ المباشر والصوت. إذا تُرك فارغًا، تسري ميزانية الوكيل الخاصة بمن كلّفه.",
     },
     "models.budget.monthlyLimit": {
       label: "الميزانية الشهرية لنماذج الذكاء الاصطناعي (دولار أمريكي)",
       description:
-        "التكلفة المقدّرة لاستدعاءات المؤسسة خلال شهر تقويمي (UTC) بحسب أسعار النماذج. عند بلوغ الميزانية تُرفض المهام الدفعية مع ذكر السبب، وتظهر للمهام التفاعلية رسالة تحذير أو تُرفض حسب الإعداد أدناه. اترك الحقل فارغًا لعدم تقييد الميزانية.",
+        "التكلفة المقدّرة لاستدعاءات المؤسسة خلال شهر تقويمي (UTC) بحسب أسعار النماذج. عند بلوغ الميزانية تُرفض المهام الخلفية مع ذكر السبب، وتظهر للمهام التفاعلية رسالة تحذير أو تُرفض حسب الإعداد أدناه. اترك الحقل فارغًا لعدم تقييد الميزانية.",
     },
     "models.budget.personMonthlyLimit": {
       label: "الحصة الشهرية لنماذج الذكاء الاصطناعي لكل شخص (دولار أمريكي)",
@@ -3013,12 +3017,12 @@ export default {
     "models.budget.spaceMonthlyLimit": {
       label: "الميزانية الشهرية للذكاء الاصطناعي لكل مساحة (دولار أمريكي)",
       description:
-        "سقف شهري ملزم لإنفاق الوكيل المسؤول عن إدارة مساحة واحدة فيها. إذا تُرك فارغًا، تسري ميزانية الوكيل الخاصة بمن كلّفه.",
+        "سقف شهري ملزم لإنفاق الوكيل الذي يدير مساحة واحدة. إذا تُرك فارغًا، تسري ميزانية الوكيل الخاصة بمن كلّفه.",
     },
     "models.budget.replay": {
       label: "الميزانية الشهرية لإعادة تشغيل نماذج الذكاء الاصطناعي في بيئة معزولة (دولار أمريكي)",
       description:
-        "سقف شهري ملزم مخصص لإعادة تشغيل إصدارات إعدادات الذكاء الاصطناعي في بيئة معزولة (القسم M.4). يظهر في كل معاينة للتكلفة ويُطبّق قبل استدعاءات إعادة التشغيل وأثناءها. اترك الحقل فارغًا لعدم فرض سقف منفصل.",
+        "سقف شهري ملزم مخصص لإعادة تشغيل إصدارات إعدادات الذكاء الاصطناعي في بيئة معزولة. يظهر في كل معاينة للتكلفة ويُطبّق قبل استدعاءات إعادة التشغيل وأثناءها. اترك الحقل فارغًا لعدم فرض سقف منفصل.",
     },
     "models.budget.warnPercent": {
       label: "عتبة التنبيه لنماذج الذكاء الاصطناعي (% من الميزانية)",
@@ -3028,7 +3032,7 @@ export default {
     "models.features.withheld": {
       label: "ميزات الذكاء الاصطناعي غير المتاحة",
       description:
-        "معرّفات ميزات الذكاء الاصطناعي التي لا يمكن لأي مؤسسة في هذا النشر تفعيلها (مثل copilot.assistant). تتوقف الميزات المفعّلة من هذه القائمة. يمكن لكل مؤسسة تفعيل الباقي من وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته › الميزات.",
+        "معرّفات ميزات الذكاء الاصطناعي التي لا يمكن لأي مؤسسة في هذا النشر تفعيلها (مثل copilot.assistant). تتوقف الميزات المفعّلة من هذه القائمة. يمكن لكل مؤسسة تفعيل الباقي من الإدارة › التطبيقات › نماذج الذكاء الاصطناعي وسياساته › الميزات.",
     },
     "models.traces.retentionDays": {
       label: "مدة الاحتفاظ بآثار استدعاءات النماذج (بالأيام)",
@@ -3038,12 +3042,12 @@ export default {
     "models.personal.model": {
       label: "نموذج الذكاء الاصطناعي الخاص بي",
       description:
-        "النموذج المختار لاستخدامه مع Copilot ومساعدة الكتابة، بصيغة <اتصال>/<نموذج>. يُستخدم إذا سمحت المؤسسة بالاختيار الشخصي وبهذا النموذج. وإلا يردّ نموذج المؤسسة ويُبلغك بذلك.",
+        "النموذج المختار لاستخدامه مع Copilot ومساعدة الكتابة، بصيغة <اتصال>/<نموذج>. يُستخدم إذا سمحت المؤسسة بالاختيار الشخصي وبهذا النموذج، وإلا فيُستخدم نموذج المؤسسة مع توضيح السبب.",
     },
     "models.policy.allowedModels": {
       label: "نماذج الذكاء الاصطناعي المسموح بها",
       description:
-        "النماذج المسموح بها لاستخدامات المؤسسة وخياراتها الاحتياطية وأعضائها، بصيغة <اتصال>/<نموذج>. يُسمح افتراضيًا بكل النماذج المتاحة في هذا النشر. لا يمكن للمؤسسة السماح بنماذج من خارج قائمته.",
+        "النماذج المسموح بها لاستخدامات المؤسسة وخياراتها الاحتياطية وأعضائها، بصيغة <اتصال>/<نموذج>. يُسمح افتراضيًا بكل النماذج المتاحة في هذا النشر. لا يمكن للمؤسسة السماح بنماذج من خارج قائمة النشر.",
     },
     "models.policy.personalChoice": {
       label: "السماح لكل مستخدم باختيار نموذج الذكاء الاصطناعي",
@@ -3053,7 +3057,7 @@ export default {
     "models.policy.memberKeys": {
       label: "مفاتيح API الشخصية لنماذج الذكاء الاصطناعي",
       description:
-        "يتيح للأعضاء المحددين استخدام مفاتيحهم الشخصية لدى المزوّدين المختارين في المحادثات مع Copilot. اترك الحقل فارغًا لتعطيل الوصول.",
+        "يتيح للأعضاء المحددين استخدام مفاتيحهم الشخصية لدى المزوّدين المعتمَدين في المحادثات مع Copilot. اترك الحقل فارغًا لتعطيل الوصول.",
     },
     "models.policy.privateData": {
       label: "بيانات نماذج الذكاء الاصطناعي المحفوظة على خوادم الشركة فقط",
@@ -3073,7 +3077,7 @@ export default {
     "models.voice.companyOnly": {
       label: "حصر معالجة الإدخال الصوتي داخل الشركة",
       description:
-        "يبقى الصوت على الجهاز أو يُرسَل فقط إلى اتصالات موسومة بأنها خاصة وتعمل على أجهزة الشركة نفسها. لا يُستدعى أي نموذج كلام سحابي ولا تُعرض خدمة المصنّع.",
+        "يبقى الصوت على الجهاز أو يُرسَل فقط إلى اتصالات موسومة بأنها خاصة وتعمل على أجهزة الشركة نفسها. لا يُستدعى أي نموذج كلام سحابي ولا تُعرض خدمة الشركة المصنّعة.",
     },
     "models.voice.ending": {
       label: "عند انتهاء الإدخال الصوتي",
@@ -3083,12 +3087,12 @@ export default {
     "models.voice.engine": {
       label: "محرّك الإدخال الصوتي المفضّل",
       description: "أول محرّك تتم تجربته من بين المحرّكات المسموح بها. يمكن للمؤسسة قفل الاختيار لمنع تغييره فرديًا.",
-      options: { device: "الجهاز", server: "الخادم", vendor: "خدمة المصنّع" },
+      options: { device: "الجهاز", server: "الخادم", vendor: "خدمة الشركة المصنّعة" },
     },
     "models.voice.engines": {
       label: "المحرّكات المسموح بها للإدخال الصوتي",
       description:
-        "يحدّد أين يمكن تحويل الكلام إلى نص. يستخدم server نموذج كلام تستدعيه مساحة العمل. يجري التعرّف مع device على جهاز المستخدم ولا يغادره الصوت. يرسل vendor الصوت إلى خدمة الشركة المصنّعة للمتصفح أو الهاتف. يمكن للمؤسسة تضييق القائمة المسموح بها في النشر. وللتعرّف على الجهاز وخدمة المصنّع مفتاحان مستقلان أيضًا.",
+        "يحدّد أين يمكن تحويل الكلام إلى نص. يستخدم server نموذج كلام تستدعيه مساحة العمل. يجري التعرّف مع device على جهاز المستخدم ولا يغادره الصوت. يرسل vendor الصوت إلى خدمة الشركة المصنّعة للمتصفح أو الهاتف. يمكن للمؤسسة تضييق القائمة المسموح بها في النشر. وللتعرّف على الجهاز وخدمة الشركة المصنّعة مفتاحان مستقلان أيضًا.",
     },
     "models.voice.language": {
       label: "لغة الإدخال الصوتي",
@@ -3097,7 +3101,7 @@ export default {
     "models.voice.shortcut": {
       label: "الإدخال الصوتي: اختصار الضغط للتحدث",
       description:
-        "مفتاح لوحة المفاتيح أو مجموعة المفاتيح التي يتم الضغط عليها باستمرار للتحدث مباشرة إلى سكرتير مساحة العمل (مثل AltRight أو ShiftRight أو Alt+Space أو off).",
+        "مفتاح أو مجموعة مفاتيح يُضغط عليها باستمرار للتحدث إلى المساعد الشخصي، مثل AltRight أو ShiftRight أو Alt+Space. اضبطه على off لتعطيل الاختصار.",
     },
     "models.voice.maxSeconds": {
       label: "أقصى مدة للإدخال الصوتي في المرة الواحدة",
@@ -3110,7 +3114,7 @@ export default {
     "models.voice.monthlySeconds": {
       label: "ميزانية الإدخال الصوتي الشهرية بالثواني",
       description:
-        "عدد ثواني الصوت التي يمكن للمؤسسة نسخها بنماذج الكلام في كل شهر تقويمي (UTC). يزيل 0 الحد. عند نفاد الميزانية يُرفض الإدخال الصوتي مع بيان السبب حتى نهاية الشهر. لا يُحتسب التعرّف على الجهاز.",
+        "عدد ثواني الصوت التي يمكن للمؤسسة تفريغها بنماذج الكلام في كل شهر تقويمي (UTC). يزيل 0 الحد. عند نفاد الميزانية يُرفض الإدخال الصوتي مع بيان السبب حتى نهاية الشهر. لا يُحتسب التعرّف على الجهاز.",
     },
     "models.voice.onDevice": {
       label: "التعرّف على الكلام على الجهاز للإدخال الصوتي",
@@ -3150,44 +3154,44 @@ export default {
   },
   "fa-IR": {
     "models.allowance.docStyleImitation": {
-      label: "سهمیهٔ هوش مصنوعی برای تقلید قالب‌بندی یا سبک نگارش سند (ماهانه)",
+      label: "سهمیهٔ هوش مصنوعی برای الگوگیری از قالب‌بندی یا سبک نگارش سند (ماهانه)",
       description:
-        "تعداد دفعاتی که هر نفر در یک ماه تقویمی (UTC) می‌تواند با تقلید از ساختار یا سبک نگارش سند نمونه پیش‌نویس بسازد. مقدار پیش‌فرض 30 است، طبق سهمیهٔ ماهانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت مقدار را 0 بگذارید.",
+        "تعداد دفعاتی که هر نفر در یک ماه تقویمی (UTC) می‌تواند با الگوگیری از ساختار یا سبک نگارش سند نمونه، پیش‌نویس بسازد. مقدار پیش‌فرض ۳۰ است، طبق سهمیهٔ ماهانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت، مقدار را ۰ بگذارید.",
     },
     "models.allowance.imageGeneration": {
       label: "سهمیهٔ هوش مصنوعی برای تولید تصویر (ماهانه)",
       description:
-        "تعداد تصویرهایی که هر نفر در یک ماه تقویمی (UTC) می‌تواند با مدل‌های تصویر تولید کند. مقدار پیش‌فرض 30 است، طبق سهمیهٔ ماهانهٔ مشترک تولید تصویر پیشرفته که برای Google Workspace Business Plus اعلام شده است. برای توقف موقت مقدار را 0 بگذارید.",
+        "تعداد تصویرهایی که هر نفر در یک ماه تقویمی (UTC) می‌تواند با مدل‌های تصویر تولید کند. مقدار پیش‌فرض ۳۰ است، طبق سهمیهٔ ماهانهٔ مشترک تولید تصویر پیشرفته که برای Google Workspace Business Plus اعلام شده است. برای توقف موقت، مقدار را ۰ بگذارید.",
     },
     "models.allowance.presentationGeneration": {
       label: "سهمیهٔ هوش مصنوعی برای تولید ارائه (روزانه)",
       description:
-        "تعداد ارائه‌هایی که هر نفر در یک روز تقویمی (UTC) می‌تواند از روی طرح کلی تأییدشده تولید کند. مقدار پیش‌فرض 20 است، طبق سهمیهٔ روزانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت مقدار را 0 بگذارید.",
+        "تعداد ارائه‌هایی که هر نفر در یک روز تقویمی (UTC) می‌تواند از روی طرح کلی تأییدشده تولید کند. مقدار پیش‌فرض ۲۰ است، طبق سهمیهٔ روزانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت، مقدار را ۰ بگذارید.",
     },
     "models.allowance.sheetGeneration": {
       label: "سهمیهٔ هوش مصنوعی برای تولید و ویرایش صفحه‌گسترده (ماهانه)",
       description:
-        "تعداد دفعاتی که هر نفر در یک ماه تقویمی (UTC) می‌تواند با مدل، صفحه‌گسترده تولید یا ویرایش کند. مقدار پیش‌فرض 100 است، طبق سهمیهٔ ماهانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت مقدار را 0 بگذارید.",
+        "تعداد دفعاتی که هر نفر در یک ماه تقویمی (UTC) می‌تواند با مدل، صفحه‌گسترده تولید یا ویرایش کند. مقدار پیش‌فرض ۱۰۰ است، طبق سهمیهٔ ماهانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت، مقدار را ۰ بگذارید.",
     },
     "models.allowance.sheetCanvas": {
       label: "سهمیهٔ هوش مصنوعی برای ایجاد بوم صفحه‌گسترده (ماهانه)",
       description:
-        "تعداد دفعاتی که هر نفر در یک ماه تقویمی (UTC) می‌تواند با مدل، بوم صفحه‌گسترده را بسازد یا بهبود دهد. مقدار پیش‌فرض 60 است، طبق سهمیهٔ ماهانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت مقدار را 0 بگذارید.",
+        "تعداد دفعاتی که هر نفر در یک ماه تقویمی (UTC) می‌تواند با مدل، بوم صفحه‌گسترده را بسازد یا بهبود دهد. مقدار پیش‌فرض ۶۰ است، طبق سهمیهٔ ماهانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت، مقدار را ۰ بگذارید.",
     },
     "models.allowance.pdfSpokenSummary": {
       label: "سهمیهٔ هوش مصنوعی برای خلاصهٔ صوتی PDF (روزانه)",
       description:
-        "تعداد خلاصه‌های صوتی فایل‌های PDF که هر نفر در یک روز تقویمی (UTC) می‌تواند تولید کند. مقدار پیش‌فرض 20 است، طبق سهمیهٔ روزانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت مقدار را 0 بگذارید.",
+        "تعداد خلاصه‌های صوتی فایل‌های PDF که هر نفر در یک روز تقویمی (UTC) می‌تواند تولید کند. مقدار پیش‌فرض ۲۰ است، طبق سهمیهٔ روزانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت، مقدار را ۰ بگذارید.",
     },
     "models.allowance.driveOrganize": {
-      label: "سهمیهٔ هوش مصنوعی برای مرتب‌سازی فایل‌های Drive با مدل (ماهانه)",
+      label: "سهمیهٔ هوش مصنوعی برای مرتب‌سازی هوشمند فایل‌های درایو (ماهانه)",
       description:
-        "تعداد دفعاتی که هر نفر در یک ماه تقویمی (UTC) می‌تواند پیش‌نمایش طرح مرتب‌سازی فایل‌های Drive با کمک هوش مصنوعی را ببیند. مقدار پیش‌فرض 30 است، طبق سهمیهٔ ماهانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت مقدار را 0 بگذارید.",
+        "تعداد دفعاتی که هر نفر در یک ماه تقویمی (UTC) می‌تواند پیش‌نمایش طرح مرتب‌سازی فایل‌های درایو با کمک هوش مصنوعی را ببیند. مقدار پیش‌فرض ۳۰ است، طبق سهمیهٔ ماهانهٔ اعلام‌شده برای Google Workspace Business Plus. برای توقف موقت، مقدار را ۰ بگذارید.",
     },
     "models.budget.interactive": {
       label: "کارهای تعاملی پس از اتمام بودجهٔ مدل‌های هوش مصنوعی",
       description:
-        "وقتی بودجه یا سهمیه تمام شد، فراخوانی‌هایی را که کاربر منتظرشان است مانند کارهای دسته‌ای رد کنید یا هشدار دهید و ادامه دهید. رد کردن محدودیت سخت‌گیرانه‌تری است.",
+        "پس از اتمام بودجه یا سهمیه، با فراخوانی‌هایی که کاربر منتظر پاسخ آن‌هاست چگونه رفتار شود: مانند کارهای پس‌زمینه رد شوند یا با نمایش هشدار ادامه یابند. «رد کردن» گزینهٔ سخت‌گیرانه‌تری است.",
       options: { refuse: "رد کردن", warn: "هشدار و ادامه" },
     },
     "models.budget.meetingLimit": {
@@ -3198,7 +3202,7 @@ export default {
     "models.budget.monthlyLimit": {
       label: "بودجهٔ ماهانهٔ مدل‌های هوش مصنوعی (دلار آمریکا)",
       description:
-        "هزینهٔ برآوردی فراخوانی‌های سازمان در یک ماه تقویمی (UTC) بر پایهٔ قیمت مدل‌ها. با رسیدن به سقف بودجه، کارهای دسته‌ای با ذکر دلیل رد می‌شوند و برای کارهای تعاملی بسته به تنظیم زیر هشداری نمایش داده می‌شود یا کار رد می‌شود. اگر خالی بماند بودجه محدود نیست.",
+        "هزینهٔ برآوردی فراخوانی‌های سازمان در یک ماه تقویمی (UTC) بر پایهٔ قیمت مدل‌ها. با رسیدن به سقف بودجه، کارهای پس‌زمینه با ذکر دلیل رد می‌شوند و برای کارهای تعاملی، بسته به تنظیم زیر، هشدار نمایش داده می‌شود یا درخواست رد می‌شود. اگر خالی بماند، سقف بودجه‌ای وجود ندارد.",
     },
     "models.budget.personMonthlyLimit": {
       label: "سهمیهٔ ماهانهٔ مدل‌های هوش مصنوعی برای هر نفر (دلار آمریکا)",
@@ -3213,17 +3217,17 @@ export default {
     "models.budget.replay": {
       label: "بودجهٔ ماهانهٔ بازاجرای مدل‌های هوش مصنوعی در محیط ایزوله (دلار آمریکا)",
       description:
-        "سقف قطعی ماهانه مخصوص بازاجرای نسخه‌های تنظیمات هوش مصنوعی در محیط ایزوله (بخش M.4). در هر پیش‌نمایش هزینه نشان داده می‌شود و پیش از فراخوانی‌های بازاجرا و هنگام آن‌ها اعمال می‌شود. اگر خالی بماند، بازاجرا سقف جداگانه‌ای ندارد.",
+        "سقف قطعی ماهانه مخصوص بازاجرای نسخه‌های تنظیمات هوش مصنوعی در محیط ایزوله. پیش از هر پیش‌نمایش بازاجرا وضعیت بودجه نمایش داده می‌شود و پیش از بازاجرا و در حین آن اعمال می‌شود. اگر خالی بماند، بازاجرا سقف جداگانه‌ای ندارد.",
     },
     "models.budget.warnPercent": {
       label: "آستانهٔ هشدار مدل‌های هوش مصنوعی (درصد بودجه)",
       description:
-        "پس از مصرف این درصد از بودجه یا سهمیه، فراخوانی‌ها ادامه می‌یابند و به درخواست‌کنندگان هشدار داده می‌شود. 90 آخرین آستانه‌ای است که Google Cloud Billing پیش از اتمام بودجه پیشنهاد می‌کند.",
+        "پس از مصرف این درصد از بودجه یا سهمیه، فراخوانی‌ها ادامه می‌یابند و به درخواست‌کنندگان هشدار داده می‌شود. ۹۰ آخرین آستانه‌ای است که Google Cloud Billing پیش از اتمام بودجه پیشنهاد می‌کند.",
     },
     "models.features.withheld": {
       label: "قابلیت‌های ارائه‌نشدهٔ هوش مصنوعی",
       description:
-        "شناسهٔ قابلیت‌های هوش مصنوعی که هیچ سازمانی در این استقرار نمی‌تواند فعال کند (مانند copilot.assistant). قابلیت‌های فعال این فهرست متوقف می‌شوند. هر سازمان می‌تواند بقیه را در کنسول مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی › قابلیت‌ها فعال کند.",
+        "شناسهٔ قابلیت‌های هوش مصنوعی‌ای که هیچ سازمانی در این استقرار نمی‌تواند فعال کند (مانند copilot.assistant). قابلیت‌های فعال این فهرست متوقف می‌شوند. هر سازمان می‌تواند بقیه را در «مدیریت › برنامه‌ها › مدل‌ها و خط‌مشی‌های هوش مصنوعی › قابلیت‌ها» فعال کند.",
     },
     "models.traces.retentionDays": {
       label: "مدت نگهداری ردگیری فراخوانی مدل‌ها (روز)",
@@ -3233,27 +3237,27 @@ export default {
     "models.personal.model": {
       label: "مدل هوش مصنوعی من",
       description:
-        "مدل انتخابی برای Copilot و کمک‌نگارش با قالب <اتصال>/<مدل>. وقتی به کار می‌رود که سازمان هم انتخاب شخصی و هم این مدل را مجاز بداند. در غیر این صورت مدل سازمان پاسخ می‌دهد و این موضوع را به شما اطلاع می‌دهد.",
+        "مدل انتخابی برای Copilot و کمک به نگارش با قالب <اتصال>/<مدل>. وقتی به کار می‌رود که سازمان هم انتخاب شخصی و هم این مدل را مجاز بداند. در غیر این صورت مدل سازمان پاسخ می‌دهد و این موضوع را به شما اطلاع می‌دهد.",
     },
     "models.policy.allowedModels": {
       label: "مدل‌های مجاز هوش مصنوعی",
       description:
-        "مدل‌های مجاز برای کاربردها، گزینه‌های جایگزین و اعضای سازمان، با قالب <اتصال>/<مدل>. به‌طور پیش‌فرض همهٔ مدل‌های این استقرار مجازند. سازمان فقط می‌تواند مدل‌های همین فهرست را مجاز کند.",
+        "مدل‌های مجاز برای کاربردها، مدل‌های پشتیبان و اعضای سازمان، با قالب <اتصال>/<مدل>. در صورت تنظیم نشدن، همهٔ مدل‌های ارائه‌شده در این استقرار مجازند. این فهرست حداکثر مدل‌هایی است که سازمان می‌تواند مجاز کند.",
     },
     "models.policy.personalChoice": {
       label: "اجازهٔ انتخاب مدل هوش مصنوعی به کاربران",
       description:
-        "هر فرد می‌تواند از میان مدل‌های مجاز برای Copilot و کمک‌نگارش مدلی انتخاب کند. با غیرفعال شدن این گزینه همه از مدل سازمان استفاده می‌کنند. انتخاب شخصی ذخیره می‌شود و با فعال‌سازی دوباره به کار می‌رود.",
+        "هر فرد می‌تواند از میان مدل‌های مجاز، مدلی را برای Copilot و کمک‌نگارش انتخاب کند. با غیرفعال شدن این گزینه، همه از مدل سازمان استفاده می‌کنند. انتخاب هر فرد ذخیره می‌شود و با فعال‌سازی دوباره، اعمال می‌شود.",
     },
     "models.policy.memberKeys": {
       label: "کلیدهای API شخصی برای مدل‌های هوش مصنوعی",
       description:
-        "اعضای منتخب می‌توانند در گفتگو با Copilot از کلیدهای شخصی ارائه‌دهندگان منتخب استفاده کنند. برای قطع دسترسی این قسمت را خالی بگذارید.",
+        "اعضای مشخص‌شده می‌توانند در گفتگو با Copilot از کلیدهای شخصی ارائه‌دهندگان مجاز استفاده کنند. برای غیرفعال کردن، این قسمت را خالی بگذارید.",
     },
     "models.policy.privateData": {
       label: "داده‌های مدل‌های هوش مصنوعی محدود به سرورهای خود شرکت",
       description:
-        "انواع داده‌ای که فقط به اتصال‌های دارای برچسب خصوصی روی دستگاه‌های خود شرکت فرستاده می‌شوند (messages، documents، recordings، typed، files). این فراخوانی‌ها حتی به‌عنوان جایگزین از ارائه‌دهندهٔ بیرونی استفاده نمی‌کنند و منتظر می‌مانند یا با ذکر دلیل ناموفق می‌شوند.",
+        "انواع داده‌ای که فقط به اتصال‌های دارای برچسب خصوصی (در حال اجرا روی دستگاه‌های خود شرکت) ارسال می‌شوند: messages، documents، recordings، typed، files. فراخوانی‌های شامل این داده‌ها هرگز به ارائه‌دهندهٔ بیرونی ارسال یا منتقل نمی‌شوند و به‌جای آن منتظر می‌مانند یا با ذکر دلیل با خطا متوقف می‌شوند.",
     },
     "models.speech.maxCharacters": {
       label: "حداکثر طول متن برای بلندخوانی",
@@ -3284,7 +3288,7 @@ export default {
     "models.voice.engines": {
       label: "موتورهای مجاز ورودی صوتی",
       description:
-        "محل مجاز تبدیل گفتار به متن را تعیین می‌کند. server از مدل گفتاری استفاده می‌کند که فضای کاری فراخوانی می‌کند. با device تشخیص روی دستگاه کاربر انجام می‌شود و صدا از آن خارج نمی‌شود. vendor صدا را به سرویس سازندهٔ مرورگر یا تلفن می‌فرستد. سازمان می‌تواند فهرست مجاز هنگام استقرار را محدودتر کند. تشخیص روی دستگاه و سرویس سازنده هرکدام کلید جداگانه هم دارند.",
+        "محل تبدیل گفتار به متن را تعیین می‌کند: server از مدل گفتار فراخوانی‌شده توسط فضای کاری استفاده می‌کند، device تشخیص را روی دستگاه کاربر انجام می‌دهد و صدا از دستگاه خارج نمی‌شود، و vendor صدا را به سرویس سازندهٔ مرورگر یا تلفن می‌فرستد. این سقف مجاز استقرار است و سازمان می‌تواند آن را محدودتر کند. تشخیص روی دستگاه و سرویس سازنده هرکدام کلید جداگانه‌ای هم دارند.",
     },
     "models.voice.language": {
       label: "زبان ورودی صوتی",
@@ -3294,11 +3298,12 @@ export default {
     "models.voice.shortcut": {
       label: "ورودی صوتی: میان‌بر نگه‌داشتن برای صحبت",
       description:
-        "کلید یا ترکیب کلیدی که فرد برای صحبت مستقیم با منشی فضای کاری نگه می‌دارد (برای نمونه AltRight، ShiftRight، Alt+Space یا off).",
+        "کلید یا ترکیب کلیدی که کاربر برای صحبت مستقیم با دستیار شخصی نگه می‌دارد (برای نمونه AltRight، ShiftRight یا Alt+Space). برای غیرفعال کردن میان‌بر، مقدار را روی off بگذارید.",
     },
     "models.voice.maxSeconds": {
       label: "حداکثر زمان هر ورودی صوتی",
-      description: "حداکثر زمان هر بار گفتن در کادر نوشتن به ثانیه. با رسیدن به حد، متن برای بازبینی در کادر می‌ماند.",
+      description:
+        "حداکثر زمان هر بار صحبت در کادر نوشتن (به ثانیه). با رسیدن به این سقف، متن برای بازبینی در کادر می‌ماند.",
     },
     "models.voice.messageMaxSeconds": {
       label: "حداکثر مدت ضبط پیام صوتی",
@@ -3312,12 +3317,12 @@ export default {
     "models.voice.onDevice": {
       label: "تشخیص ورودی صوتی روی دستگاه",
       description:
-        "تشخیص محلی مرورگر یا قابلیت داخلی تلفن را مجاز می‌کند. صدا و متن از دستگاه خارج نمی‌شوند، بنابراین فقط این موتور در گفت‌وگوهای با رمزگذاری سرتاسری قابل استفاده است. سرور فقط وقوع نشست را ثبت می‌کند. با خاموش کردن این گزینه، ورودی صوتی در گفت‌وگوهای رمزگذاری‌شده در دسترس نیست.",
+        "تشخیص محلی مرورگر یا قابلیت داخلی تلفن را مجاز می‌کند. صدا و متن از دستگاه خارج نمی‌شوند، بنابراین این تنها موتوری است که در گفتگوهای دارای رمزگذاری سرتاسری می‌توان از آن استفاده کرد. سرور فقط وقوع نشست را ثبت می‌کند. با خاموش کردن این گزینه، ورودی صوتی در گفتگوهای رمزگذاری‌شده در دسترس نخواهد بود.",
     },
     "models.voice.silence": {
       label: "ارسال ورودی صوتی هنگام توقف گفتار",
       description:
-        "مدت سکوت به ثانیه تا پایان ورودی صوتی و ارسال متن گفته‌شده. با 0 مکث هرگز ورودی را پایان نمی‌دهد. از سال 2026 مکث دیگر ورودی را در Gemini شرکت Google پایان نمی‌دهد، بنابراین این گزینه پیش‌فرض خاموش است. معمولاً 2 ثانیه انتخاب می‌شود.",
+        "مدت سکوت (به ثانیه) تا پایان ورودی صوتی و ارسال متن گفته‌شده. مقدار 0 یعنی مکث هرگز ورودی را پایان نمی‌دهد. از سال 2026، مکث دیگر ورودی را در Gemini شرکت Google پایان نمی‌دهد، بنابراین این گزینه به‌طور پیش‌فرض خاموش است. مقدار رایج 2 ثانیه است.",
     },
     "models.voice.tidy": {
       label: "ویرایش متن گفته‌شده",
@@ -3327,12 +3332,12 @@ export default {
     "models.voice.vendorService": {
       label: "سرویس ورودی صوتی سازندهٔ مرورگر یا تلفن",
       description:
-        "سرویس گفتار سازندهٔ مرورگر یا تلفن را مجاز می‌کند که صدا را به همان شرکت می‌فرستد. سازمان این سرویس را تنظیم نکرده و کسی منطقهٔ آن را انتخاب نکرده است. فقط اگر اینجا روشن شود و در استقرار، vendor در models.voice.engines باشد در دسترس است. در گفت‌وگوی با رمزگذاری سرتاسری یا وقتی صدا باید در شرکت بماند هرگز استفاده نمی‌شود.",
+        "سرویس گفتار سازندهٔ مرورگر یا تلفن را مجاز می‌کند که صدا را به همان شرکت می‌فرستد. سازمان این سرویس را پیکربندی نکرده و کسی منطقهٔ آن را انتخاب نکرده است. این گزینه به‌طور پیش‌فرض خاموش است و فقط در صورتی در دسترس خواهد بود که اینجا روشن شود و vendor در models.voice.engines فهرست شده باشد. در گفتگوهای دارای رمزگذاری سرتاسری یا زمانی که صدا باید در شرکت بماند، هرگز استفاده نمی‌شود.",
     },
     "models.live.maxSeconds": {
       label: "حداکثر مدت هر نوبت گفتار زنده (ثانیه)",
       description:
-        "حداکثر طول یک نوبت گفتار در تماس که یکجا به مدل گفتار فرستاده می‌شود، به ثانیه. اگر طولانی‌تر باشد پیش از پایان خواندن رد می‌شود. طولانی‌ترین بازهٔ یک مسیر صوتی ضبط‌شده 30 دقیقه است.",
+        "حداکثر طول یک نوبت گفتار (به ثانیه) که یکجا به مدل گفتار ارسال می‌شود. اگر از این مقدار بیشتر شود، خواندن آن متوقف و پردازش رد می‌شود. حداکثر مدت هر قطعهٔ صوتی ضبط‌شده 30 دقیقه است.",
     },
     "models.budget.ownWorkMonthlyLimit": {
       label: "بودجهٔ ماهانهٔ کار خودکار عامل برای هر نفر (دلار آمریکا)",

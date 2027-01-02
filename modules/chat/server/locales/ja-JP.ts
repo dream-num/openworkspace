@@ -1,9 +1,9 @@
 export default {
-  "chat.push.sender": "サービス アカウント · {name}",
+  "chat.push.sender": "サービスアカウント · {name}",
   "chat.push.body": "{text}",
   "chat.agentDisputed.body":
     "メンバーがスペースのエージェントの回答を誤りとして報告しました。スレッドで訂正してから、訂正済みとしてマークしてください。",
-  "chat.agentDisputed.title": "エージェントの回答に異議がありました",
+  "chat.agentDisputed.title": "エージェントの回答に誤りが指摘されました",
   "chat.agentFlag.body":
     "スペースのエージェントがメッセージにフラグを付けました。管理者はスペースのルールに照らして確認してください。",
   "chat.agentFlag.title": "スペースのルールに違反している可能性があるメッセージ",
@@ -13,11 +13,11 @@ export default {
   "chat.agentLimit.body": "スペースで自動投稿できる上限に達しました。未回答の質問にはメンバーが回答してください。",
   "chat.agentLimit.title": "スペースのエージェントが自動回答を一時停止しました",
   "chat.agentStopped.appointerLeft":
-    "{agent} を指定した人が退出したか管理者ではなくなったため、スペースでの操作を終了しました。別の管理者がエージェントを指定できます。",
+    "指定した人が退出したか管理者ではなくなったため、{agent} はスペースでの動作を終了しました。別の管理者がエージェントを指定できます。",
   "chat.agentStopped.expired": "スペースでの {agent} の任期が終了しました。管理者はエージェントを再度指定できます。",
-  "chat.agentStopped.other": "{agent} はスペースでの操作を終了しました。管理者はエージェントを再度指定できます。",
+  "chat.agentStopped.other": "{agent} はスペースでの動作を終了しました。管理者はエージェントを再度指定できます。",
   "chat.agentStopped.stopped":
-    "{agent} が停止し、スペースでの操作を終了しました。管理者はエージェントを再度指定できます。",
+    "{agent} が停止したため、スペースでの動作を終了しました。管理者はエージェントを再度指定できます。",
   "chat.agentStopped.title": "スペースのエージェントが停止しました",
   "chat.answer.cannot": "回答に必要な資料をこのスペースの全員が読めるわけではないため、ここではお答えできません。",
   "chat.answer.duplicate": "この質問は以前にも取り上げられ、議論されています：{link}",
@@ -59,13 +59,13 @@ export default {
   "chat.digest.section.decision": "決定事項",
   "chat.digest.section.file": "新しいファイル",
   "chat.digest.section.question": "未解決の質問",
-  "chat.digest.weekly": "週間ダイジェスト · {period}",
-  "chat.digestReady.body": "スペースを開いてエージェントのダイジェストをご覧ください。閲覧できるのはあなただけです。",
+  "chat.digest.weekly": "週次ダイジェスト · {period}",
+  "chat.digestReady.body": "スペースを開いてエージェントのダイジェストをご覧ください。閲覧できるのは本人のみです。",
   "chat.digestReady.title": "スペースのダイジェストができました",
   "chat.faqProposed.body":
     "スペースのエージェントが解決済みのスレッドをよくある質問に追加するよう提案しています。スペースのエージェント設定で承認または削除してください。",
   "chat.faqProposed.title": "よくある質問の追加が提案されました",
-  "chat.meeting.actions": "アクション アイテム：",
+  "chat.meeting.actions": "アクションアイテム：",
   "chat.meeting.agenda": "議題：\n{agenda}",
   "chat.meeting.confirmed": "会議「{title}」を {when} に確定しました。",
   "chat.meeting.decisions": "決定事項：",
@@ -74,13 +74,13 @@ export default {
   "chat.meeting.link": "Meet リンク：{link}",
   "chat.meeting.minutesHeader": "「{title}」の議事録",
   "chat.meeting.minutesTitle": "議事録 · {title}",
-  "chat.meeting.next": "スレッドの未解決の問題を確認し、次の対応を決める",
+  "chat.meeting.next": "スレッドの未解決の質問を確認し、次の対応を決める",
   "chat.meeting.noHighlights": "議事録ができました。以下の文書をご覧ください。",
   "chat.meeting.noSlots":
     "指定期間の勤務時間内に全員が空いている時間がありません。期間を広げるか、会議を短くしてください。",
   "chat.meeting.now": "「{title}」が始まります。",
   "chat.meeting.poll":
-    "「{title}」（{minutes, number} 分）の候補です。都合のよい時間に投票すると、主催者が確定できます。",
+    "「{title}」（{minutes, number} 分）の候補日時です。都合のよい日時に投票すると、主催者が確定できます。",
   "chat.meeting.reminder": "リマインダー：「{title}」は {minutes, number} 分後に始まります。",
   "chat.poll.anonymousTotal": "匿名投票の投票者数：{count, number}",
   "chat.poll.closed": "**投票終了**：{question}",
@@ -118,8 +118,8 @@ export default {
   "chat.server.notConfigured":
     "この組織にはメッセージサーバーがありません。管理者が「管理 › アプリ › チャット」で設定できます。",
   "chat.spaceAgent.defaultName": "グループ アシスタント",
-  "chat.standup.blockerQuestion": "何か障害はありますか？",
-  "chat.standup.blockers": "**障害**",
+  "chat.standup.blockerQuestion": "ブロッカーはありますか？",
+  "chat.standup.blockers": "**ブロッカー**",
   "chat.standup.empty": "今日のスタンドアップの報告はありません。",
   "chat.standup.missing": "**未提出**：{names}",
   "chat.standup.prompt.body": "{date} のデイリースタンドアップの進捗を締め切りまでに共有してください。",
@@ -129,8 +129,8 @@ export default {
   "chat.standup.title": "**デイリースタンドアップ · {date}**",
   "chat.standup.today": "今日は何に取り組んでいますか？",
   "chat.standup.yesterday": "昨日完了したことは何ですか？",
-  "chat.summary.access": "要約中にこの会話へのアクセス権が変わりました。もう一度依頼してください。",
-  "chat.summary.attachment": "要約中に添付ファイルへのアクセス権が変わりました。もう一度依頼してください。",
+  "chat.summary.access": "要約の作成中にこの会話へのアクセス権が変わりました。もう一度依頼してください。",
+  "chat.summary.attachment": "要約の作成中に添付ファイルへのアクセス権が変わりました。もう一度依頼してください。",
   "chat.summary.conversation": "会話の要約に必要な AI モデルサービスがこのサーバーにはありません。",
   "chat.summary.digest": "要約に必要な AI モデルサービスがこのサーバーにはありません。",
   "chat.summary.duty":

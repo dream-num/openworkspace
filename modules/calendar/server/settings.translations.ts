@@ -35,7 +35,7 @@ export default {
     },
     "calendar.workingLocationEnabled": {
       label: "工作地點",
-      description: "允許成員在日曆中設定及分享每日或每週重複的工作地點。",
+      description: "允許成員在日曆中設定及共用每日及每週重複的工作地點。",
     },
     "calendar.timeInsightsEnabled": {
       label: "時間分析",
@@ -48,12 +48,12 @@ export default {
   },
   "ja-JP": {
     "calendar.defaultReminderMinutes": {
-      label: "予定の既定の通知",
+      label: "予定のデフォルトリマインダー",
       description:
-        "予定の何分前に通知するかの既定値です。スペースのエージェントによるスレッド内のリマインダーも含みます。Google カレンダーの既定値は 10 分です。",
+        "予定の何分前にリマインダーを通知するかのデフォルト値です。スペースのエージェントによるスレッド内のリマインダーも含みます（Google カレンダーのデフォルトは 10 分）。",
     },
     "calendar.defaultConferencing": {
-      label: "既定のビデオ会議",
+      label: "デフォルトのビデオ会議",
       description: "ゲストを招待した新しい予定に Open Meet のビデオ会議を自動で追加します。",
     },
     "calendar.workingLocationEnabled": {
@@ -85,19 +85,20 @@ export default {
       description: "구성원이 캘린더에서 일별 근무 위치와 매주 반복되는 근무 위치를 설정하고 공유하도록 허용합니다.",
     },
     "calendar.timeInsightsEnabled": {
-      label: "시간 통계",
-      description: "구성원이 본인의 회의 시간 분포, 집중 시간, 가장 바쁜 날과 주요 협업자를 볼 수 있도록 합니다.",
+      label: "시간 분석",
+      description:
+        "구성원이 개인 회의 시간 분포, 집중 시간, 가장 바쁜 날과 주요 협업자 통계를 볼 수 있도록 허용합니다.",
     },
     "calendar.eventsFromMail": {
-      label: "메일에서 가져온 일정",
+      label: "메일에서 일정 자동 추가",
       description: "읽을 수 있는 메일에서 항공편, 호텔, 예약, 초대를 자동으로 추출해 캘린더에 추가하도록 허용합니다.",
     },
   },
   "fr-FR": {
     "calendar.defaultReminderMinutes": {
-      label: "Notification d’événement par défaut",
+      label: "Rappel d’événement par défaut",
       description:
-        "Délai par défaut en minutes avant l’événement, y compris pour les rappels de l’agent de l’espace dans un fil. Google Agenda utilise 10 minutes par défaut.",
+        "Délai par défaut en minutes avant l’événement, y compris pour les rappels de l’agent de l’espace de travail dans un fil de discussion. Google Agenda utilise 10 minutes par défaut.",
     },
     "calendar.defaultConferencing": {
       label: "Visioconférence par défaut",
@@ -127,7 +128,7 @@ export default {
     },
     "calendar.defaultConferencing": {
       label: "Standardvideokonferenz",
-      description: "Fügt neuen Terminen mit Gästen automatisch eine Open Meet-Videokonferenz hinzu.",
+      description: "Fügt neuen Terminen mit Gästen automatisch eine Videokonferenz mit Open Meet hinzu.",
     },
     "calendar.workingLocationEnabled": {
       label: "Arbeitsort",
@@ -161,7 +162,7 @@ export default {
         "Permite definir y compartir en el calendario el lugar de trabajo de cada día o con repetición semanal.",
     },
     "calendar.timeInsightsEnabled": {
-      label: "Estadísticas de tiempo",
+      label: "Análisis del tiempo",
       description:
         "Permite ver la distribución del tiempo personal en reuniones, el tiempo de concentración, los días más ocupados y los colaboradores principales.",
     },
@@ -173,9 +174,9 @@ export default {
   },
   "ca-ES": {
     "calendar.defaultReminderMinutes": {
-      label: "Notificació d’esdeveniment predeterminada",
+      label: "Recordatori d’esdeveniment predeterminat",
       description:
-        "Minuts d’antelació per als avisos predeterminats de l’esdeveniment, inclosos els de l’agent de l’espai en un fil. El valor predeterminat de Google Calendar és de 10 minuts.",
+        "Minuts d’antelació per als recordatoris predeterminats de l’esdeveniment, inclosos els de l’agent de l’espai en un fil. El valor predeterminat de Google Calendar és de 10 minuts.",
     },
     "calendar.defaultConferencing": {
       label: "Videoconferència predeterminada",
@@ -209,7 +210,7 @@ export default {
     "calendar.workingLocationEnabled": {
       label: "Luogo di lavoro",
       description:
-        "Consente ai membri di impostare e condividere nel calendario la sede di lavoro giornaliera o ricorrente ogni settimana.",
+        "Consente ai membri di impostare e condividere nel calendario il luogo di lavoro giornaliero o settimanale ricorrente.",
     },
     "calendar.timeInsightsEnabled": {
       label: "Analisi del tempo",
@@ -234,18 +235,17 @@ export default {
     },
     "calendar.workingLocationEnabled": {
       label: "Local de trabalho",
-      description:
-        "Permite definir e compartilhar no calendário o local de trabalho de cada dia ou com repetição semanal.",
+      description: "Permite definir e compartilhar na agenda o local de trabalho de cada dia ou com repetição semanal.",
     },
     "calendar.timeInsightsEnabled": {
-      label: "Estatísticas de tempo",
+      label: "Análise de tempo",
       description:
         "Permite ver a distribuição do tempo em reuniões, o tempo de foco, os dias mais ocupados e os principais colaboradores.",
     },
     "calendar.eventsFromMail": {
       label: "Eventos do e-mail",
       description:
-        "Permite adicionar automaticamente ao calendário voos, hotéis, reservas e convites extraídos dos e-mails acessíveis.",
+        "Permite adicionar automaticamente à agenda voos, hotéis, reservas e convites extraídos dos e-mails acessíveis.",
     },
   },
   "ru-RU": {
@@ -266,7 +266,7 @@ export default {
     "calendar.timeInsightsEnabled": {
       label: "Статистика времени",
       description:
-        "Разрешить участникам смотреть распределение своего времени на встречах, время для сосредоточенной работы, самые загруженные дни и частых партнёров по работе.",
+        "Разрешить участникам просматривать распределение своего времени на встречах, время для сосредоточенной работы, самые загруженные дни и список коллег, с которыми они чаще всего встречаются.",
     },
     "calendar.eventsFromMail": {
       label: "События из почты",
@@ -278,7 +278,7 @@ export default {
     "calendar.defaultReminderMinutes": {
       label: "Domyślne powiadomienie o wydarzeniu",
       description:
-        "Ile minut przed wydarzeniem wysłać domyślne powiadomienie, w tym przypomnienie agenta pokoju w wątku. W Kalendarzu Google domyślnie 10 minut.",
+        "Ile minut przed rozpoczęciem wydarzenia wysyłać domyślne powiadomienie (w tym przypomnienie agenta pokoju w wątku). W Kalendarzu Google to domyślnie 10 minut.",
     },
     "calendar.defaultConferencing": {
       label: "Domyślna wideokonferencja",
@@ -329,32 +329,32 @@ export default {
     "calendar.defaultReminderMinutes": {
       label: "Notifikasi acara default",
       description:
-        "Berapa menit sebelum acara notifikasi default dikirim, termasuk pengingat agen ruang dalam rangkaian percakapan. Default Google Kalender adalah 10 menit.",
+        "Jumlah menit sebelum acara dimulai untuk mengirim notifikasi default, termasuk pengingat agen ruang di dalam utas. Default Google Kalender adalah 10 menit.",
     },
     "calendar.defaultConferencing": {
       label: "Konferensi video default",
-      description: "Otomatis tambahkan konferensi video Open Meet ke acara baru dengan tamu.",
+      description: "Tambahkan konferensi video Open Meet secara otomatis ke acara baru yang memiliki tamu.",
     },
     "calendar.workingLocationEnabled": {
       label: "Lokasi kerja",
       description: "Izinkan anggota mengatur dan membagikan lokasi kerja harian atau mingguan berulang di Kalender.",
     },
     "calendar.timeInsightsEnabled": {
-      label: "Statistik waktu",
+      label: "Analisis waktu",
       description:
-        "Izinkan anggota melihat perincian waktu rapat pribadi, waktu fokus, hari tersibuk, dan rekan yang paling sering bekerja sama.",
+        "Izinkan anggota melihat rincian waktu rapat pribadi, waktu fokus, hari tersibuk, dan rekan kerja utama.",
     },
     "calendar.eventsFromMail": {
       label: "Acara dari email",
       description:
-        "Izinkan penerbangan, hotel, reservasi, dan undangan dari email yang dapat dibaca otomatis ditambahkan ke Kalender.",
+        "Izinkan penambahan otomatis acara penerbangan, hotel, reservasi, dan undangan ke Kalender dari email yang dapat dibaca.",
     },
   },
   "vi-VN": {
     "calendar.defaultReminderMinutes": {
       label: "Thông báo sự kiện mặc định",
       description:
-        "Số phút thông báo trước sự kiện, kể cả lời nhắc của tác nhân không gian trong chuỗi trò chuyện. Mặc định của Lịch Google là 10 phút.",
+        "Số phút thông báo mặc định trước sự kiện, kể cả lời nhắc của tác nhân không gian trong chuỗi tin nhắn. Mặc định của Lịch Google là 10 phút.",
     },
     "calendar.defaultConferencing": {
       label: "Hội nghị truyền hình mặc định",
@@ -377,9 +377,9 @@ export default {
   },
   "ar-SA": {
     "calendar.defaultReminderMinutes": {
-      label: "إشعار الحدث التلقائي",
+      label: "التذكير التلقائي للأحداث",
       description:
-        "عدد الدقائق قبل الحدث لإرسال الإشعارات التلقائية، بما فيها تذكير وكيل المساحة في سلسلة محادثات. القيمة التلقائية في تقويم Google هي 10 دقائق.",
+        "عدد الدقائق قبل بدء الحدث لإرسال التذكير التلقائي، بما في ذلك تذكير وكيل الدردشة في سلاسل المحادثات (القيمة التلقائية في «تقويم Google» هي 10 دقائق).",
     },
     "calendar.defaultConferencing": {
       label: "مؤتمرات الفيديو التلقائية",
@@ -407,20 +407,20 @@ export default {
     },
     "calendar.defaultConferencing": {
       label: "کنفرانس ویدیویی پیش‌فرض",
-      description: "به رویدادهای جدید دارای مهمان، کنفرانس ویدیویی Open Meet را خودکار اضافه می‌کند.",
+      description: "کنفرانس ویدیویی Open Meet را به‌طور خودکار به رویدادهای جدید دارای مهمان اضافه می‌کند.",
     },
     "calendar.workingLocationEnabled": {
       label: "محل کار",
-      description: "به اعضا اجازه می‌دهد محل کار روزانه یا تکرارشوندهٔ هفتگی را در تقویم تعیین و هم‌رسانی کنند.",
+      description: "به اعضا اجازه می‌دهد محل کار روزانه یا تکرارشوندهٔ هفتگی را در تقویم تعیین کنند و به اشتراک بگذارند.",
     },
     "calendar.timeInsightsEnabled": {
       label: "آمار زمان",
-      description: "به اعضا اجازه می‌دهد توزیع زمان جلسات خود، زمان تمرکز، شلوغ‌ترین روزها و همکاران اصلی را ببینند.",
+      description: "به اعضا اجازه می‌دهد توزیع زمان جلسه‌های خود، زمان تمرکز، شلوغ‌ترین روزها و همکاران اصلی را ببینند.",
     },
     "calendar.eventsFromMail": {
       label: "رویدادهای ایمیل",
       description:
-        "اجازه می‌دهد پروازها، هتل‌ها، رزروها و دعوت‌ها از ایمیل‌های قابل خواندن استخراج و خودکار به تقویم اضافه شوند.",
+        "اجازه می‌دهد پروازها، هتل‌ها، رزروها و دعوت‌ها از ایمیل‌های قابل خواندن استخراج شوند و به‌طور خودکار به تقویم اضافه شوند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

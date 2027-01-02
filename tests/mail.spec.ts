@@ -2380,7 +2380,7 @@ for (const pack of ["google", "slack"]) {
       const communication = page.getByRole("navigation", { name: "Communication apps" });
       const rail = pack === "google" ? communication : page.getByTestId("slack-rail");
       const drawer = page.getByRole("navigation", { name: "Chat", exact: true });
-      const inbox = page.getByRole("main", { name: "Mail of " + ALICE });
+      const inbox = page.getByRole("main", { name: "Mail for " + ALICE });
       await expect(drawer).toBeVisible();
       const { ids } = await call<{ ids: string[] }>(admin, "notifications.attention.create", {
         recipients: [await sessionUserId(page)],

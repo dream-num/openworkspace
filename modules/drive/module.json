@@ -6,7 +6,7 @@
   "translations": {
     "zh-CN": {
       "name": "云端硬盘",
-      "description": "文件和文件夹：上传、整理、用编辑器打开、回收站。"
+      "description": "文件和文件夹：上传、整理、用编辑器打开、管理回收站。"
     },
     "zh-TW": {
       "name": "雲端硬碟",
@@ -14,7 +14,7 @@
     },
     "ja-JP": {
       "name": "ドライブ",
-      "description": "ファイルやフォルダをアップロード、整理し、ファイルをエディタで開いたり、ゴミ箱に移動したりできます。"
+      "description": "ファイルやフォルダをアップロードして整理し、エディタで開いたりゴミ箱に移動したりできます。"
     },
     "ko-KR": {
       "name": "드라이브",
@@ -58,7 +58,7 @@
     },
     "pl-PL": {
       "name": "Dysk",
-      "description": "Przesyłaj i porządkuj pliki i foldery, otwieraj pliki w edytorach i przenoś elementy do kosza."
+      "description": "Przesyłaj i porządkuj pliki oraz foldery, otwieraj je w edytorach i przenoś do kosza."
     },
     "sk-SK": {
       "name": "Disk",
@@ -66,7 +66,7 @@
     },
     "id-ID": {
       "name": "Drive",
-      "description": "Upload dan atur file serta folder, buka file di editor, dan pindahkan item ke sampah."
+      "description": "Unggah dan atur file serta folder, buka file di editor, dan pindahkan item ke sampah."
     },
     "vi-VN": {
       "name": "Drive",
@@ -74,7 +74,7 @@
     },
     "fa-IR": {
       "name": "درایو",
-      "description": "بارگذاری و سازمان‌دهی فایل‌ها و پوشه‌ها، باز کردن فایل‌ها در ویرایشگرها و انتقال موارد به سطل زباله."
+      "description": "بارگذاری و سازمان‌دهی فایل‌ها و پوشه‌ها، باز کردن فایل‌ها در ویرایشگرها و انتقال موارد به زباله‌دان."
     }
   }
 }

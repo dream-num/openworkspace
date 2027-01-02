@@ -3,17 +3,17 @@ export default {
   "models.learning.proposal.enable": "Prijať a zapnúť",
   "models.learning.proposal.decline": "Odmietnuť",
   "models.learning.proposal.weekly":
-    "Navrhovaný čas každý týždeň je {weekday} o 09:00 ({zone}). Pred aktiváciou môžete čas zmeniť. Samotné prijatie uloží neaktívny koncept. Odmietnutím sa postup nevytvorí.",
+    "Odporúčame spúšťanie každý týždeň ({weekday} o 09:00, {zone}). Pred zapnutím môžete čas zmeniť v návrhoch práce. Možnosť „Prijať a zapnúť“ použije zvolený čas. Možnosť „Prijať“ uloží neaktívny koncept na neskôr v aplikácii Toky práce. Možnosť „Odmietnuť“ nevytvorí žiadny tok.",
   "models.learning.proposal.weeklyTime": "Každý týždeň · {weekday}, {time} ({zone}).",
   "models.learning.proposal.saveDraft": "Uložiť koncept",
   "models.learning.proposal.enableWeekly": "Zapnúť týždenne",
-  "models.learning.proposal.varying": "Čas sa mení. Uložte koncept alebo pred zapnutím vyberte čas.",
+  "models.learning.proposal.varying": "Hodiny sa líšia. Uložte koncept alebo pred zapnutím vyberte čas.",
   "models.learning.proposal.manual":
     "Ukážka nič nemení. Každé ručné spustenie môže podať jednu žiadosť a upozorniť schvaľovateľov a príjemcov kópie. Rozhodujú ľudia.\n{paths}",
-  "models.learning.proposal.preview": "Ukážka",
+  "models.learning.proposal.preview": "Náhľad",
   "models.learning.proposal.saved": "Otvoriť uložený tok",
-  "models.learning.proposal.inactive": "Uložené bez spustenia. Skontrolujte kroky a plán v aplikácii Toky.",
-  "models.learning.proposal.active": "Tok zapnutý. Skontrolujte spúšťač a kroky v aplikácii Toky.",
+  "models.learning.proposal.inactive": "Uložené bez zapnutia. Skontrolujte kroky a plán v aplikácii Toky práce.",
+  "models.learning.proposal.active": "Tok zapnutý. Skontrolujte spúšťač a kroky v aplikácii Toky práce.",
   "models.learning.proposal.route": "Skontrolujte schvaľovacie postupy podľa žiadostí ({count})",
   "models.learning.proposal.pair": "Vyberte manuálnu zručnosť, plán alebo oboje. Každú možnosť potvrďte.",
   "models.connect.key": "Poskytovateľ odmietol kľúč (401). Nič sa neuložilo. Skontrolujte kľúč API a skúste to znova.",
@@ -28,27 +28,26 @@ export default {
     "Poskytovateľ {provider} neponúka žiadny model na čet. Nič sa neuložilo. Vyberte iného poskytovateľa alebo pridajte pripojenie manuálne.",
   "models.connect.noAnswer":
     "Model {model} vrátil prázdnu odpoveď. Nič sa neuložilo. Skúste iného poskytovateľa alebo pridajte pripojenie manuálne.",
-  "models.feature.allOff": "Všetky použitia modelu {name} sú vypnuté.",
-  "models.feature.changed": "Odporúčania sa zmenili. Znova skontrolujte dostupné funkcie umelej inteligencie.",
+  "models.feature.allOff": "Všetky použitia pre {name} sú vypnuté.",
+  "models.feature.changed": "Odporúčania sa zmenili. Znova skontrolujte dostupné funkcie AI.",
   "models.feature.noModel":
-    "Nie je vybratý model podporujúci funkciu {name}. Správca ho vyberie v časti Správa › Aplikácie › Modely a pravidlá AI › Funkcie.",
+    "Pre funkciu {name} nie je vybraný žiadny vhodný model. Správca ho vyberie v časti Správa › Aplikácie › Modely a pravidlá AI › Funkcie.",
   "models.feature.off":
     "Funkcia {name} je vo vašej organizácii vypnutá. Správca ju môže zapnúť v časti Správa › Aplikácie › Modely a pravidlá AI › Funkcie.",
   "models.feature.queues": "Tento server nespracúva fronty (WORKSPACE_WORKER je vypnutý), z ktorých sa volajú modely.",
   "models.feature.withheld":
     "Toto nasadenie neponúka funkciu {name}. Správcovia ju môžu sprístupniť odstránením {id} z {setting}.",
   "models.learning.erasure.notify.body":
-    "Prispievateľ požiadal o vymazanie svojich údajov na učenie. Počet dotknutých exportovaných verzií: {count, number} ({releases}). Budúce verzie tieto údaje vynechajú. Externé modely, ktoré ich použili, treba znova natrénovať.",
-  "models.learning.erasure.notify.title": "Vymazanie údajov na učenie ovplyvní exportované verzie množín údajov",
+    "Prispievateľ požiadal o vymazanie údajov na učenie zahrnutých v {count, plural, one {# exportovanom vydaní} few {# exportovaných vydaniach} other {# exportovaných vydaniach}} ({releases}). Budúce vydania ich vynechajú; externé natrénované modely treba znova natrénovať.",
+  "models.learning.erasure.notify.title": "Vymazanie údajov na učenie ovplyvní exportované vydania množín údajov",
   "models.learning.proposal.flow.body":
-    "Úloha „{label}“ sa opakovala každý týždeň v ten istý deň ({weekday}). Počet týždňov za sebou: {count, number}. Skontrolujte a prijmite návrh v časti Vaše údaje na učenie a vytvorte koncept naplánovaného postupu.",
+    "Úloha „{label}“ sa opakovala každý týždeň v rovnaký deň ({weekday}). Počet týždňov za sebou: {count}. Skontrolujte a prijmite návrh v časti Vaše údaje na učenie a vytvorte koncept naplánovaného toku.",
   "models.learning.proposal.flow.friday": "piatok",
   "models.learning.proposal.flow.monday": "pondelok",
   "models.learning.proposal.flow.saturday": "sobota",
   "models.learning.proposal.flow.sunday": "nedeľa",
   "models.learning.proposal.flow.thursday": "štvrtok",
-  "models.learning.proposal.flow.title":
-    "Každý týždeň pripravujete „{label}“ v rovnaký deň ({weekday}). Vytvoriť postup?",
+  "models.learning.proposal.flow.title": "Každý týždeň pripravujete „{label}“ v rovnaký deň ({weekday}). Vytvoriť tok?",
   "models.learning.proposal.flow.tuesday": "utorok",
   "models.learning.proposal.flow.wednesday": "streda",
   "models.member.denied":
@@ -75,5 +74,5 @@ export default {
   "models.release.guardrail.breach.number":
     "{measure, select, cycleTime {Čas cyklu v minútach} costPerCase {Náklady na prípad v USD} satisfaction {Skóre spokojnosti} throughput {Prípady na osobu za týždeň} p0Alerts {Upozornenia P0 na osobu denne} timeToDecision {Čas na rozhodnutie v minútach} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limit {limit, number})",
   "models.refusal.replayBudget":
-    "Toto prehratie by stálo približne {cost} a z rozpočtu prehratí na tento mesiac zostáva {left}. Správca môže rozpočet zvýšiť.",
+    "Toto prehratie by stálo približne {cost} a z tohtomesačného rozpočtu na prehratia zostáva {left}. Správca môže rozpočet zvýšiť.",
 };

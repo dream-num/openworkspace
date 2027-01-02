@@ -3,14 +3,14 @@ export default {
   "mail.ability.offline": "Der Mailserver Ihrer Organisation ist nicht eingerichtet oder antwortet nicht.",
   "mail.ability.noHosting": "Diese Installation unterstützt keinen eigenen Mailserver.",
   "mail.ability.retained": "Dieses aufbewahrte Postfach ist schreibgeschützt.",
-  "mail.access.blocked": "Ihre Organisation hat den externen Zugriff über {protocol} deaktiviert.",
+  "mail.access.blocked": "Der Administrator Ihrer Organisation hat den externen Zugriff über {protocol} deaktiviert.",
   "mail.access.guidance":
     "Verwenden Sie {protocol} über TLS (Port {port}) mit Ihrer vollständigen E-Mail-Adresse und einem App-Passwort.",
-  "mail.ai.enableAssistant": "Installieren Sie KI-Modelle und aktivieren Sie den KI-Assistenten in Mail.",
-  "mail.ai.enableWriting": "Installieren Sie KI-Modelle und aktivieren Sie die Schreibhilfe in Mail.",
+  "mail.ai.enableAssistant": "Installieren Sie KI-Modelle und aktivieren Sie den KI-Assistenten in E-Mail.",
+  "mail.ai.enableWriting": "Installieren Sie KI-Modelle und aktivieren Sie die Schreibhilfe in E-Mail.",
   "mail.gmail.sendAs": "Richten Sie weitere Absenderadressen in Gmail ein.",
   "mail.gmail.push":
-    "Solange Mail geöffnet ist, ruft es neue Gmail-Nachrichten regelmäßig ab. Cloud Pub/Sub wird nicht verwendet.",
+    "Solange E-Mail geöffnet ist, werden neue Gmail-Nachrichten regelmäßig abgerufen. Cloud Pub/Sub wird nicht verwendet.",
   "mail.gmail.manageAccounts": "Verwalten Sie Gmail-Konten bei Google.",
   "mail.gmail.body":
     "Gmail kann nicht allein den Nachrichtentext durchsuchen. Mit „Enthält die Wörter“ durchsuchen Sie die gesamte Nachricht.",
@@ -19,7 +19,7 @@ export default {
   "mail.imap.threadHistory":
     "IMAP liest einzelne Nachrichten und kann nicht feststellen, ob es schon eine Antwort in der Unterhaltung gibt.",
   "mail.imap.push": "Dieser Server unterstützt IMAP IDLE nicht. Neue Nachrichten werden regelmäßig abgerufen.",
-  "mail.imap.manageAccounts": "Die Serververwaltung verwaltet diese Konten.",
+  "mail.imap.manageAccounts": "Der Serveradministrator verwaltet diese Konten.",
   "mail.imap.drafts": "Auf dem IMAP-Server fehlt der Ordner für Entwürfe.",
   "mail.imap.labels": "IMAP verwendet Ordner und unterstützt keine Labels.",
   "mail.imap.archive": "Zum Archivieren sind IMAP MOVE und ein Archivordner erforderlich.",
@@ -28,7 +28,7 @@ export default {
   "mail.imap.reconnect":
     "Wählen Sie „Weiteres Postfach hinzufügen“ und dann „Anderer E-Mail-Dienst (IMAP)“, um die Verbindung zu erneuern und die Serverfunktionen zu prüfen.",
   "mail.microsoft.push":
-    "Solange Mail geöffnet ist, ruft es neue Nachrichten regelmäßig ab. Microsoft Graph-Benachrichtigungen werden nicht verwendet.",
+    "Solange E-Mail geöffnet ist, werden neue Nachrichten regelmäßig abgerufen. Microsoft-Graph-Benachrichtigungen werden nicht verwendet.",
   "mail.microsoft.manageAccounts": "Verwalten Sie Postfächer und Freigaben in Microsoft 365.",
   "mail.microsoft.labels":
     "Microsoft 365 verwendet Ordner und Kategorien. Kategorien lassen sich hier nicht als Labels verwenden.",
@@ -69,19 +69,19 @@ export default {
     "Nutzen Sie für eine Instanz auf einem anderen Rechner HTTPS oder einen unix://-Socket.",
   "mail.outbound.problem.socket":
     "Eine unix://-Adresse muss einen absoluten Socket-Pfad wie unix:///var/run/open-workspace-mail.sock angeben.",
-  "mail.outbound.problem.space": "Die Adresse des integrierten Mailservers darf keine Leerraumzeichen enthalten.",
+  "mail.outbound.problem.space": "Die Adresse des integrierten Mailservers darf keine Leerzeichen enthalten.",
   "mail.outbound.problem.syntax": "Die Adresse des integrierten Mailservers ist ungültig.",
   "mail.outbound.problem.unset":
     "Die Mailserveradresse fehlt. Administratoren legen sie unter Verwaltung › Apps › E-Mail fest.",
-  "mail.sync.arrival": "Sie haben neue E-Mail.",
+  "mail.sync.arrival": "Sie haben neue E-Mails.",
   "mail.welcome.guide": "Einführungsleitfaden lesen",
-  "mail.welcome.hello": "Ich bin Ihr Arbeitsbereichsagent.",
+  "mail.welcome.hello": "Ich bin Ihr Arbeitsbereich-Agent.",
   "mail.welcome.invite": "Kollegen einladen",
   "mail.welcome.people": "Kollegen finden",
   "mail.welcome.phone": "Arbeitsbereich auf dem Smartphone öffnen",
   "mail.welcome.subject": "Willkommen in Ihrem Open Workspace",
   "mail.welcome.work":
-    "Sobald die Administration ein Modell verbunden hat, öffnen Sie „Agent“. Ich kann eine hochgeladene Datei lesen, Ihre Woche planen oder eine Einladung ans Team entwerfen.",
+    "Sobald die Administration ein Modell verbunden hat, öffnen Sie „Agent“. Ich kann eine hochgeladene Datei lesen, Ihre Woche planen oder eine Einladung für Ihr Team entwerfen.",
   "mail.refusal.notConnected": "Sie haben das Postfach {address} nicht verbunden.",
   "mail.refusal.gmailShared":
     "Gmail listet die für Sie freigegebenen Postfächer nicht auf. Geben Sie stattdessen die Adresse des Postfachs ein.",

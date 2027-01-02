@@ -3,18 +3,18 @@ export default {
   "models.learning.proposal.enable": "Aceitar e ativar",
   "models.learning.proposal.decline": "Recusar",
   "models.learning.proposal.weekly":
-    "Horário semanal sugerido para {weekday} às 09:00 ({zone}). Você pode alterar a hora antes da ativação. Aceitar sem ativar salva um rascunho inativo. Recusar não cria um fluxo.",
+    "Sugerimos executar semanalmente ({weekday}) às 09:00 ({zone}). Você pode alterar o horário nas propostas de trabalho antes de ativar. “Aceitar e ativar” usa o horário escolhido. “Aceitar” salva um rascunho inativo em Fluxos de trabalho. “Recusar” não cria nenhum fluxo.",
   "models.learning.proposal.weeklyTime": "Toda semana · {weekday}, {time} ({zone}).",
   "models.learning.proposal.saveDraft": "Salvar rascunho",
   "models.learning.proposal.enableWeekly": "Ativar semanalmente",
   "models.learning.proposal.varying": "Os horários variam. Salve um rascunho ou escolha um horário antes de ativar.",
   "models.learning.proposal.manual":
-    "A prévia não altera nada. Cada execução manual pode enviar uma solicitação e notificar aprovadores e destinatários em cópia. As decisões são humanas.\n{paths}",
+    "A prévia não altera nada. Cada execução manual pode enviar uma solicitação e notificar aprovadores e destinatários em cópia. Quem decide são as pessoas.\n{paths}",
   "models.learning.proposal.preview": "Prévia",
   "models.learning.proposal.saved": "Abrir fluxo salvo",
-  "models.learning.proposal.inactive": "Salvo sem ativação. Confira as etapas e a programação em Fluxos.",
-  "models.learning.proposal.active": "Fluxo ativado. Confira o gatilho e as etapas em Fluxos.",
-  "models.learning.proposal.route": "Revise os caminhos de aprovação de {count} solicitações",
+  "models.learning.proposal.inactive": "Salvo sem ativação. Confira as etapas e a programação em Fluxos de trabalho.",
+  "models.learning.proposal.active": "Fluxo ativado. Confira o gatilho e as etapas em Fluxos de trabalho.",
+  "models.learning.proposal.route": "Revise os caminhos de aprovação aprendidos em {count} solicitações",
   "models.learning.proposal.pair": "Escolha uma habilidade manual, um agendamento ou ambos. Confirme cada opção.",
   "models.connect.key": "O provedor recusou a chave (401). Nada foi salvo. Confira a chave de API e tente novamente.",
   "models.connect.denied": "O provedor negou o acesso (403). Nada foi salvo. Confira se a chave permite usar o modelo.",
@@ -39,7 +39,7 @@ export default {
   "models.feature.withheld":
     "Esta implantação não oferece {name}. Os administradores podem disponibilizar o recurso removendo {id} de {setting}.",
   "models.learning.erasure.notify.body":
-    "Uma pessoa solicitou a exclusão dos dados de aprendizado que forneceu. Versões exportadas afetadas: {count, number} ({releases}). As próximas versões excluirão esses dados. É preciso treinar novamente os modelos externos que os utilizaram.",
+    "Um colaborador solicitou a exclusão dos dados de aprendizado incluídos em {count, plural, one {# versão exportada} other {# versões exportadas}} ({releases}). As próximas versões excluirão esses dados; modelos treinados externamente precisam ser retreinados.",
   "models.learning.erasure.notify.title":
     "A exclusão de dados de aprendizado afeta versões exportadas dos conjuntos de dados",
   "models.learning.proposal.flow.body":
@@ -64,7 +64,7 @@ export default {
   "models.release.guardrail.breach.body":
     "Um limite de processo ou atenção foi ultrapassado e toda a implantação do departamento foi revertida de uma só vez. Veja os detalhes no histórico de versões de IA.",
   "models.release.guardrail.breach.title": "P0: a versão de IA {release} foi revertida automaticamente",
-  "models.refusal.choice": "Você não pode mais escolher {model}. Escolha outro modelo.",
+  "models.refusal.choice": "Você não pode mais escolher {model}. Selecione outro modelo.",
   "models.refusal.evaluateFirst": "Avalie este modelo antes de promovê-lo.",
   "models.refusal.tidy": "Sua organização não ativou o ajuste do texto ditado para nenhuma entrada de voz.",
   "models.learning.proposal.open": "Abrir seus dados de aprendizado",
@@ -76,5 +76,5 @@ export default {
   "models.release.guardrail.breach.number":
     "{measure, select, cycleTime {Tempo do ciclo em minutos} costPerCase {Custo por caso em USD} satisfaction {Pontuação de satisfação} throughput {Casos por pessoa por semana} p0Alerts {Alertas P0 por pessoa por dia} timeToDecision {Tempo até a decisão em minutos} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limite {limit, number})",
   "models.refusal.replayBudget":
-    "Esta repetição custaria cerca de {cost}, e restam {left} do orçamento de repetições deste mês. Um administrador pode aumentar o orçamento.",
+    "Esta reprodução custaria cerca de {cost}, e restam {left} do orçamento de reproduções deste mês. Um administrador pode aumentar o orçamento.",
 };

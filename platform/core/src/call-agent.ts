@@ -1112,9 +1112,9 @@ const passOn: Record<string, { named: string; unnamed: string }> = {
     named: "I will pass that question on to {person}.",
     unnamed: "I will pass that question on to my person.",
   },
-  "zh-CN": { named: "我会把这个问题转达给{person}。", unnamed: "我会把这个问题转达给委托人。" },
-  "zh-TW": { named: "我會把這個問題轉達給{person}。", unnamed: "我會把這個問題轉達給委託人。" },
-  "zh-HK": { named: "我會將這個問題轉達給{person}。", unnamed: "我會將這個問題轉達給委託人。" },
+  "zh-CN": { named: "我会把这个问题转达给 {person}。", unnamed: "我会把这个问题转达给委托人。" },
+  "zh-TW": { named: "我會把這個問題轉達給 {person}。", unnamed: "我會把這個問題轉達給委託人。" },
+  "zh-HK": { named: "我會將這個問題轉達給 {person}。", unnamed: "我會將這個問題轉達給委託人。" },
   "ja-JP": { named: "その質問を{person}さんにお伝えします。", unnamed: "その質問をご本人にお伝えします。" },
   "ko-KR": { named: "그 질문을 {person} 님께 전달하겠습니다.", unnamed: "그 질문을 당사자에게 전달하겠습니다." },
   "fr-FR": {
@@ -1143,7 +1143,7 @@ const passOn: Record<string, { named: string; unnamed: string }> = {
     named: "Przekażę to pytanie osobie o imieniu {person}.",
     unnamed: "Przekażę to pytanie osobie, którą reprezentuję.",
   },
-  "sk-SK": { named: "Otázku odovzdám osobe s menom {person}.", unnamed: "Otázku odovzdám osobe, ktorú zastupujem." },
+  "sk-SK": { named: "Túto otázku odovzdám osobe {person}.", unnamed: "Otázku odovzdám osobe, ktorú zastupujem." },
   "id-ID": {
     named: "Saya akan menyampaikan pertanyaan itu kepada {person}.",
     unnamed: "Saya akan menyampaikan pertanyaan itu kepada orang yang saya wakili.",

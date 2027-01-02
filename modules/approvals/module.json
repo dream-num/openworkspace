@@ -13,19 +13,19 @@
     },
     "ja-JP": {
       "name": "承認",
-      "description": "統合承認ハブ、バージョン管理された承認テンプレート、条件付き・権限委譲（DoA）承認チェーン、厳格なレコード単位の可視性制御。"
+      "description": "統合承認ハブ、バージョン管理された承認テンプレート、条件分岐および権限委譲（DoA）の承認経路、厳格なレコード単位の閲覧制御。"
     },
     "ko-KR": {
       "name": "승인",
-      "description": "통합 승인 허브, 버전 관리 승인 템플릿, 조건부 및 권한 위임(DoA) 승인 체인, 엄격한 레코드 수준 가시성 제어."
+      "description": "통합 승인 허브, 버전이 관리되는 승인 템플릿, 조건부 및 권한 위임(DoA) 승인 단계, 엄격한 레코드 단위 공개 범위 제어."
     },
     "de-DE": {
       "name": "Genehmigungen",
-      "description": "Zentrale Genehmigungsübersicht, versionierte Vorlagen, bedingte und Vollmacht-Genehmigungsketten (DoA) sowie strenge Sichtbarkeit pro Datensatz."
+      "description": "Zentrale Genehmigungsübersicht, versionierte Vorlagen, bedingte Genehmigungs- und Vollmachtsketten (DoA) sowie strenge Sichtbarkeit pro Datensatz."
     },
     "fr-FR": {
       "name": "Approbations",
-      "description": "Centre d'approbations unifié, modèles versionnés, chaînes conditionnelles et de délégation d'autorité (DoA), et visibilité stricte par enregistrement."
+      "description": "Centre d’approbation unifié, modèles versionnés, chaînes conditionnelles et de délégation d’autorité (DoA), et visibilité stricte par enregistrement."
     },
     "es-ES": {
       "name": "Aprobaciones",
@@ -41,7 +41,7 @@
     },
     "zh-HK": {
       "name": "審批",
-      "description": "統一管理審批、附版本的審批範本、條件式及按授權層級設定的審批流程，並嚴格控制每筆紀錄的可見範圍。"
+      "description": "統一管理審批、附版本的審批範本、條件式及按授權層級設定的審批流程，並嚴格控制每筆記錄的可見範圍。"
     },
     "ca-ES": {
       "name": "Aprovacions",
@@ -53,27 +53,27 @@
     },
     "ru-RU": {
       "name": "Согласования",
-      "description": "Единый центр согласований с версиями шаблонов, цепочками по условиям и делегированным полномочиям и строгим контролем доступа к каждой записи."
+      "description": "Единый центр согласований: версионируемые шаблоны, цепочки по условиям и лимитам полномочий (DoA), а также строгий контроль доступа на уровне записей."
     },
     "pl-PL": {
       "name": "Zatwierdzenia",
-      "description": "Centrum zatwierdzeń z wersjonowaniem szablonów, ścieżkami warunkowymi i opartymi na delegowaniu uprawnień oraz ścisłą kontrolą widoczności rekordów."
+      "description": "Zintegrowane centrum zatwierdzeń z wersjonowaniem szablonów, ścieżkami warunkowymi i progami uprawnień (DoA) oraz ścisłą kontrolą widoczności rekordów."
     },
     "sk-SK": {
       "name": "Schválenia",
-      "description": "Centrum schvaľovania s verziami šablón, podmienenými reťazcami a delegovaním právomocí, s prísnou kontrolou viditeľnosti každého záznamu."
+      "description": "Jednotné centrum schvaľovania s verziami šablón, podmienenými reťazcami a delegovaním právomocí a s prísnou kontrolou viditeľnosti záznamov."
     },
     "id-ID": {
       "name": "Persetujuan",
-      "description": "Pusat persetujuan dengan versi template, rantai bersyarat dan berdasarkan delegasi wewenang, serta kontrol ketat atas visibilitas tiap data."
+      "description": "Pusat persetujuan dengan versi templat, rantai bersyarat dan berdasarkan delegasi wewenang, serta kontrol ketat atas visibilitas tiap data."
     },
     "vi-VN": {
       "name": "Phê duyệt",
-      "description": "Trung tâm phê duyệt với mẫu có phiên bản, chuỗi phê duyệt theo điều kiện và phân quyền, cùng kiểm soát chặt chẽ khả năng xem từng bản ghi."
+      "description": "Trung tâm phê duyệt hợp nhất với mẫu có phiên bản, chuỗi phê duyệt theo điều kiện và hạn mức ủy quyền (DoA), cùng kiểm soát chặt chẽ quyền xem từng bản ghi."
     },
     "fa-IR": {
       "name": "تأییدها",
-      "description": "مرکز یکپارچهٔ تأیید با نسخه‌بندی الگوها، زنجیره‌های شرطی و تفویض اختیار و کنترل دقیق دسترسی به هر رکورد."
+      "description": "مرکز یکپارچهٔ تأییدها، الگوهای تأیید نسخه‌بندی‌شده، زنجیره‌های تأیید شرطی و تفویض اختیار و کنترل دقیق دسترسی در سطح هر رکورد."
     }
   }
 }

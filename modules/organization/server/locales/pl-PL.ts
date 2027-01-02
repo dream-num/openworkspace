@@ -46,7 +46,7 @@ export default {
   "organization.csv.rolePath": "Nieprawidłowa ścieżka działu „{path}” dla roli organizacyjnej.",
   "organization.csv.roles": "role organizacyjne: {value}",
   "organization.csv.roleUnknown": "Nieznana rola organizacyjna „{name}”.",
-  "organization.csv.rows": "Plik CSV zawiera {rows} wierszy i przekracza limit {limit} na import.",
+  "organization.csv.rows": "Liczba wierszy w pliku CSV ({rows}) przekracza limit {limit} na import.",
   "organization.csv.scim": "Drzewem działów zarządza usługa aprowizacji SCIM.",
   "organization.csv.self": "Członek nie może być swoim przełożonym.",
   "organization.csv.size": "Zawartość pliku CSV przekracza maksymalny rozmiar {limit} bajtów.",
@@ -98,7 +98,8 @@ export default {
     "Wiersz {row}: nie można przypisać osobie „{member}” dodatkowych działów bez działu głównego.",
   "organization.departmentCsv.profile":
     "Wiersz {row}: aktualizacja profilu osoby „{member}” wykracza poza zakres powierzonych Ci działów.",
-  "organization.departmentCsv.refused": "Import CSV odrzucony. Liczba błędów walidacji: {count}. {first}",
+  "organization.departmentCsv.refused":
+    "Import CSV odrzucony ({count, plural, one {# błąd walidacji} few {# błędy walidacji} many {# błędów walidacji} other {# błędu walidacji}}). {first}",
   "organization.departmentCsv.remove":
     "Wiersz {row}: administratorzy działu nie mogą usunąć członka ze wszystkich działów.",
   "organization.departmentCsv.removeSecondary":
@@ -107,7 +108,7 @@ export default {
     "Wiersz {row}: członek „{member}” już występuje w wierszu {previous}. Pierwszeństwo ma późniejszy wiersz.",
   "organization.departmentCsv.reportCycle":
     "Wiersz {row}: przypisanie przełożonego utworzyłoby pętlę w hierarchii służbowej osoby „{member}”.",
-  "organization.departmentCsv.rows": "Plik CSV zawiera {rows} wierszy i przekracza limit {limit}.",
+  "organization.departmentCsv.rows": "Liczba wierszy w pliku CSV ({rows}) przekracza limit ({limit}).",
   "organization.departmentCsv.scim": "Drzewem działów zarządza usługa aprowizacji SCIM.",
   "organization.departmentCsv.secondary":
     "Wiersz {row}: pominięto dodatkowy dział „{path}”, ponieważ jest taki sam jak dział główny.",
@@ -134,12 +135,12 @@ export default {
   "organization.roleCsv.member": "Nie znaleziono aktywnego członka bez roli gościa o adresie „{email}”.",
   "organization.roleCsv.path": "Nieprawidłowa ścieżka działu „{path}”.",
   "organization.roleCsv.role": "Nieznana rola organizacyjna „{role}”.",
-  "organization.roleCsv.rows": "Plik CSV zawiera {rows} wierszy i przekracza limit {limit}.",
+  "organization.roleCsv.rows": "Liczba wierszy w pliku CSV ({rows}) przekracza limit ({limit}).",
   "organization.roleCsv.scope": "Nieprawidłowy zakres „{scope}”. Użyj department_only lub department_and_below.",
   "organization.roleCsv.size": "Zawartość pliku CSV przekracza maksymalny rozmiar {limit} bajtów.",
   "organization.sod.nested":
     "Konflikt rozdziału obowiązków: zakres roli „{first}” tej osoby w {parent} pokrywa się z zakresem roli „{second}” w {place}{suffix}.",
-  "organization.sod.root": "katalog główny organizacji (/)",
+  "organization.sod.root": "katalogu głównym organizacji (/)",
   "organization.sod.same":
     "Konflikt rozdziału obowiązków: ta osoba nie może jednocześnie pełnić ról „{first}” i „{second}” w {place}{suffix}.",
   "organization.sod.wide":

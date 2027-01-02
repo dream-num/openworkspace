@@ -19,19 +19,19 @@ export default {
     },
     "drive.approvals.allowExternalApprovers": {
       label: "允許外部人士審批檔案",
-      description: "允許指定機構外部人士（訪客或外部電郵地址）審批雲端硬碟檔案。預設關閉。",
+      description: "允許機構外部人士（訪客或外部電郵地址）審批雲端硬碟檔案。預設關閉。",
     },
   },
   "ja-JP": {
     "drive.approvals.requestAllowed": {
       label: "ファイルの承認申請を許可",
       description:
-        "この組織、部門、グループのメンバーにドライブのファイルの承認申請を許可します。オフでも既存の承認記録は表示されます。",
+        "この組織、部門、またはグループのメンバーがドライブのファイルに対して承認申請を行えるようにします。オフにしても既存の承認記録は引き続き閲覧できます。",
     },
     "drive.approvals.allowExternalApprovers": {
       label: "組織外のユーザーによるファイル承認を許可",
       description:
-        "組織外の人（ゲストまたは外部メールアドレス）をドライブのファイルの承認者に指定できます。既定ではオフです。",
+        "組織外のユーザー（ゲストまたは外部メールアドレス）をドライブのファイルの承認者に指定できるようにします。既定ではオフです。",
     },
   },
   "ko-KR": {
@@ -62,10 +62,10 @@ export default {
     "drive.approvals.requestAllowed": {
       label: "Genehmigungsanfragen für Dateien erlauben",
       description:
-        "Mitgliedern dieser Organisation, Abteilung oder Gruppe erlauben, Genehmigungen für Drive-Dateien anzufordern. Vorhandene Genehmigungseinträge bleiben sichtbar.",
+        "Mitgliedern dieser Organisation, Abteilung oder Gruppe erlauben, Genehmigungen für Drive-Dateien anzufordern. Bei Deaktivierung bleiben vorhandene Genehmigungseinträge sichtbar.",
     },
     "drive.approvals.allowExternalApprovers": {
-      label: "Externe als Genehmigende für Dateien zulassen",
+      label: "Externe Genehmigende zulassen",
       description:
         "Personen außerhalb der Organisation (Gäste oder externe E-Mail-Adressen) für Genehmigungen von Drive-Dateien zulassen. Standardmäßig deaktiviert.",
     },
@@ -98,10 +98,10 @@ export default {
     "drive.approvals.requestAllowed": {
       label: "Consenti richieste di approvazione dei file",
       description:
-        "Consenti ai membri di questa organizzazione, reparto o gruppo di richiedere l’approvazione dei file di Drive. Le approvazioni già registrate restano visibili.",
+        "Consenti ai membri dell’organizzazione, del reparto o del gruppo di richiedere l’approvazione dei file di Drive. Le approvazioni già registrate restano visibili.",
     },
     "drive.approvals.allowExternalApprovers": {
-      label: "Consenti approvatori esterni per i file",
+      label: "Consenti approvatori esterni",
       description:
         "Consenti di assegnare l’approvazione dei file di Drive a persone esterne all’organizzazione (ospiti o indirizzi email esterni). Opzione disattivata per impostazione predefinita.",
     },
@@ -110,7 +110,7 @@ export default {
     "drive.approvals.requestAllowed": {
       label: "Permitir solicitações de aprovação de arquivos",
       description:
-        "Permita que os membros desta organização, departamento ou grupo solicitem aprovações de arquivos do Drive. Os registros de aprovação existentes continuam visíveis.",
+        "Permita que os membros da organização, departamento ou grupo solicitem aprovações de arquivos do Drive. Quando desativado, os registros de aprovação existentes continuam visíveis.",
     },
     "drive.approvals.allowExternalApprovers": {
       label: "Permitir aprovadores externos de arquivos",
@@ -134,7 +134,7 @@ export default {
     "drive.approvals.requestAllowed": {
       label: "Zezwalaj na wnioski o zatwierdzenie plików",
       description:
-        "Pozwól członkom tej organizacji, działu lub grupy wnioskować o zatwierdzenie plików na Dysku. Istniejące wpisy zatwierdzeń pozostaną widoczne.",
+        "Pozwól członkom tej organizacji, działu lub grupy wnioskować o zatwierdzenie plików na Dysku. Po wyłączeniu istniejące zapisy zatwierdzeń pozostaną widoczne.",
     },
     "drive.approvals.allowExternalApprovers": {
       label: "Zezwalaj na zatwierdzanie plików przez osoby z zewnątrz",
@@ -146,7 +146,7 @@ export default {
     "drive.approvals.requestAllowed": {
       label: "Povoliť žiadosti o schválenie súborov",
       description:
-        "Povoľte členom tejto organizácie, oddelenia alebo skupiny žiadať o schválenie súborov na Disku. Existujúce záznamy o schválení zostanú viditeľné.",
+        "Povoľte členom organizácie, oddelenia alebo skupiny žiadať o schválenie súborov na Disku. Po vypnutí zostanú existujúce záznamy o schváleniach naďalej dostupné na zobrazenie.",
     },
     "drive.approvals.allowExternalApprovers": {
       label: "Povoliť externých schvaľovateľov súborov",
@@ -158,22 +158,22 @@ export default {
     "drive.approvals.requestAllowed": {
       label: "Izinkan permintaan persetujuan file",
       description:
-        "Izinkan anggota organisasi, departemen, atau grup ini meminta persetujuan file Drive. Catatan persetujuan yang ada tetap terlihat.",
+        "Izinkan anggota organisasi, departemen, atau grup ini meminta persetujuan file Drive. Catatan persetujuan yang ada tetap dapat dilihat.",
     },
     "drive.approvals.allowExternalApprovers": {
-      label: "Izinkan pemberi persetujuan file dari luar",
+      label: "Izinkan pemberi persetujuan file eksternal",
       description:
-        "Izinkan orang di luar organisasi (tamu atau alamat email eksternal) ditunjuk untuk menyetujui file Drive. Secara default dinonaktifkan.",
+        "Izinkan orang di luar organisasi (tamu atau alamat email eksternal) ditunjuk sebagai pemberi persetujuan file Drive. Nonaktif secara default.",
     },
   },
   "vi-VN": {
     "drive.approvals.requestAllowed": {
       label: "Cho phép yêu cầu phê duyệt tệp",
       description:
-        "Cho phép thành viên tổ chức, phòng ban hoặc nhóm này yêu cầu phê duyệt tệp trên Drive. Các bản ghi phê duyệt hiện có vẫn xem được.",
+        "Cho phép thành viên tổ chức, phòng ban hoặc nhóm này yêu cầu phê duyệt tệp trên Drive. Khi tắt, các bản ghi phê duyệt hiện có vẫn xem được.",
     },
     "drive.approvals.allowExternalApprovers": {
-      label: "Cho phép người ngoài phê duyệt tệp",
+      label: "Cho phép người phê duyệt bên ngoài",
       description:
         "Cho phép chỉ định người ngoài tổ chức (khách hoặc địa chỉ email bên ngoài) phê duyệt tệp trên Drive. Mặc định tắt.",
     },
@@ -182,7 +182,7 @@ export default {
     "drive.approvals.requestAllowed": {
       label: "السماح بطلب الموافقة على الملفات",
       description:
-        "اسمح لأعضاء هذه المؤسسة أو القسم أو المجموعة بطلب الموافقة على ملفات Drive. تبقى سجلات الموافقات الحالية ظاهرة.",
+        "اسمح لأعضاء المؤسسة أو القسم أو المجموعة بطلب الموافقة على ملفات Drive. وعند إيقاف هذا الخيار، تظل سجلات الموافقات الحالية متاحة للعرض.",
     },
     "drive.approvals.allowExternalApprovers": {
       label: "السماح لمعتمدين خارجيين بالموافقة على الملفات",
@@ -194,12 +194,12 @@ export default {
     "drive.approvals.requestAllowed": {
       label: "اجازه درخواست تأیید فایل",
       description:
-        "به اعضای این سازمان، بخش یا گروه اجازه دهید برای فایل‌های Drive درخواست تأیید کنند. سوابق تأیید موجود همچنان قابل مشاهده‌اند.",
+        "به اعضای سازمان، بخش یا گروه اجازه دهید برای فایل‌های درایو درخواست تأیید کنند. در صورت خاموش بودن، سوابق تأیید موجود همچنان قابل مشاهده‌اند.",
     },
     "drive.approvals.allowExternalApprovers": {
       label: "اجازه تأیید فایل توسط افراد خارج از سازمان",
       description:
-        "افراد خارج از سازمان (مهمانان یا نشانی‌های ایمیل بیرونی) را برای تأیید فایل‌های Drive مجاز کنید. به‌طور پیش‌فرض خاموش است.",
+        "افراد خارج از سازمان (مهمانان یا نشانی‌های ایمیل خارجی) را برای تأیید فایل‌های درایو مجاز کنید. به‌طور پیش‌فرض خاموش است.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

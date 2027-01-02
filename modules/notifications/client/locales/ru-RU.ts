@@ -1,12 +1,13 @@
 export default {
   "notifications.admin.compare": "По умолчанию {base} · Сейчас {current} · Эскалация (мин) {minutes}",
-  "notifications.admin.noOverrideAccess": "Вы не можете менять приоритет организации.",
-  "notifications.admin.urgentRisk": "Срочное оповещение P0 учитывается в дневном лимите.",
+  "notifications.admin.noOverrideAccess": "Вы не можете менять приоритет уведомлений организации.",
+  "notifications.admin.urgentRisk":
+    "При уровне P0 отправляется срочное оповещение, которое учитывается в дневном лимите.",
   "notifications.admin.rebase": "Оставить черновик с учётом нового значения",
-  "notifications.admin.concurrent": "Не удалось проверить {kind}. Сверьте новые правила и сохраните ещё раз.",
+  "notifications.admin.concurrent": "Не удалось проверить {kind}. Сверьте новые правила и сохраните черновик ещё раз.",
   "notifications.admin.resetKind": "Сбросить {kind}",
   "notifications.admin.onlyOverrides": "Только переопределённые",
-  "notifications.admin.groupCount": "Типов {total} · изменено {edited}",
+  "notifications.admin.groupCount": "Типов: {total} · изменено: {edited}",
   "notifications.admin.noKinds": "Совпадений нет",
   "notifications.admin.ackedAt": "Подтверждено: {when}",
   "notifications.admin.acknowledge": "Подтвердить получение",
@@ -18,7 +19,7 @@ export default {
   "notifications.admin.cardCollapseSeconds": "Задержка автосворачивания карточек по умолчанию в секундах (5–300)",
   "notifications.admin.cardsEnabled": "Показывать карточки в правом нижнем углу страницы",
   "notifications.admin.cardsNote":
-    "При отключении карточки не будут видны никому. Все уведомления останутся под колокольчиком и на телефонах.",
+    "При отключении карточки не будут показываться никому — все уведомления останутся в колокольчике и на телефонах.",
   "notifications.admin.channel": "Канал доставки",
   "notifications.admin.colAction": "Действие",
   "notifications.admin.colAvgDecision": "Среднее время решения",
@@ -44,7 +45,7 @@ export default {
   "notifications.admin.mentionDelaySeconds": "Задержка оповещения об упоминании в секундах (0–{most}, 0 — сразу)",
   "notifications.admin.mentionsHeading": "Упоминания и карточки",
   "notifications.admin.mentionsLead":
-    "Уведомление об упоминании приходит с задержкой, чтобы автор мог отменить его. Затем оно появляется под колокольчиком и на карточке, если карточки включены.",
+    "Уведомление об упоминании приходит с задержкой, чтобы автор мог отменить его. Затем оно появляется в колокольчике, а если карточки включены — и в виде карточки.",
   "notifications.admin.metricsEmpty": "Сводных показателей оповещений пока нет.",
   "notifications.admin.metricsHeading": "Сводные показатели оповещений",
   "notifications.admin.metricsLead":
@@ -53,7 +54,7 @@ export default {
   "notifications.admin.notifications.settings.name": "Уведомления",
   "notifications.admin.orgUnassigned": "Вся организация",
   "notifications.admin.overrideEscalationFor": "Изменить время эскалации в минутах для «{kind}»",
-  "notifications.admin.overrideLevelFor": "Изменить приоритет «{kind}»",
+  "notifications.admin.overrideLevelFor": "Изменить приоритет для «{kind}»",
   "notifications.admin.overridesSaved": "Настройки по типам сохранены.",
   "notifications.admin.p0DailyCap": "Дневной лимит оповещений P0 (1–50)",
   "notifications.admin.p0EscalationMinutes": "Интервал эскалации P0 в минутах (1–240)",
@@ -75,7 +76,7 @@ export default {
     "Задайте дневные ограничения на отвлекающие уведомления и правила эскалации для каждого типа.",
   "notifications.admin.tabs.general": "Доставка",
   "notifications.admin.tabs.generalHelp":
-    "Выберите способ доставки упоминаний, карточек внимания и уведомлений по почте.",
+    "Выберите способ доставки упоминаний, карточек оповещений и уведомлений по почте.",
   "notifications.admin.tabs.metrics": "Показатели",
   "notifications.admin.tabs.metricsHelp":
     "Узнайте, как в организации обрабатывают уведомления и как быстро на них отвечают.",
@@ -124,7 +125,7 @@ export default {
   "notifications.attention.digestEmpty": "Нет информационных или свёрнутых уведомлений для сводки.",
   "notifications.attention.digestMail": "Отправлять сводку по почте",
   "notifications.attention.digestMailHint":
-    "Получать сводку по расписанию с элементами P3 и свёрнутыми уведомлениями также по почте.",
+    "Также отправлять по почте плановую сводку с уведомлениями P3 и свёрнутыми элементами.",
   "notifications.attention.digestTimes": "Расписание сводок",
   "notifications.attention.digestTimesHint":
     "Местное время, когда элементы P3 и свёрнутые уведомления объединяются в сводку.",
@@ -165,10 +166,10 @@ export default {
   "notifications.attention.state.decided": "Решение принято",
   "notifications.attention.state.dismissed": "Скрыто",
   "notifications.attention.state.expired": "Срок истёк",
-  "notifications.attention.state.new": "Создать",
+  "notifications.attention.state.new": "Новое",
   "notifications.attention.state.presented": "Показано",
   "notifications.attention.state.seen": "Просмотрено",
-  "notifications.attention.state.snoozed": "Отложенные",
+  "notifications.attention.state.snoozed": "Отложено",
   "notifications.attention.stopSuggesting": "Не предлагать этот тип",
   "notifications.attention.undo": "Отменить",
   "notifications.attention.unmuteKind": "Восстановить «{kind}»",
@@ -185,7 +186,7 @@ export default {
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
   "notifications.desk.day.allQuiet":
-    "{count, plural, one {Всего # — и оно попало только в список} few {Все # попали только в список} many {Все # попали только в список} other {Все # попали только в список}}",
+    "{count, plural, =1 {Всего # — и оно попало только в список} one {Все # попали только в список} few {Все # попали только в список} many {Все # попали только в список} other {Все # попали только в список}}",
   "notifications.desk.day.app":
     "{app}: {count, plural, one {# отвлекло вас} few {# отвлекли вас} many {# отвлекли вас} other {# отвлекли вас}}, {quiet, plural, one {# только в список} few {# только в список} many {# только в список} other {# только в список}}. Открыть уведомления",
   "notifications.desk.day.chart":
@@ -224,7 +225,7 @@ export default {
   "notifications.desk.overdue": "Просрочено",
   "notifications.desk.read": "Прочитать и решить",
   "notifications.desk.sample.agree": "Перенести",
-  "notifications.desk.sample.budget": "Одобрить бюджет запуска?",
+  "notifications.desk.sample.budget": "Утвердить бюджет на запуск?",
   "notifications.desk.sample.budgetLabel": "Запрошенный бюджет",
   "notifications.desk.sample.budgetText": "На 2700 больше, чем в прошлом квартале. Разница — тестирование.",
   "notifications.desk.sample.calendar": "Календарь",
@@ -298,16 +299,16 @@ export default {
   "notifications.push.enabled": "В этой организации включены мобильные push-уведомления.",
   "notifications.push.gateway.checking": "Проверка шлюза…",
   "notifications.push.gateway.incomplete": "Укажите URL шлюза и токен Bearer, затем повторите проверку.",
-  "notifications.push.gateway.ready": "Шлюз принял учётные данные и поддерживает встроенный протокол вызовов.",
+  "notifications.push.gateway.ready": "Шлюз принял учётные данные и поддерживает системный протокол вызовов.",
   "notifications.push.gateway.rejected": "Шлюз отклонил учётные данные или протокол. Проверьте его настройки.",
   "notifications.push.gateway.unavailable": "Шлюз занят или недоступен. Повторите попытку.",
   "notifications.push.gatewayCheck": "Проверить шлюз вызовов",
   "notifications.push.gatewayMissing":
     "Вызовы через сервисы производителя включены, но не указан URL шлюза или токен Bearer.",
   "notifications.push.gatewayOff":
-    "Вызовы производителя используют обычные push-уведомления. Для одобренных встроенных каналов вызовов включите выделенный шлюз.",
+    "Вызовы через сервисы производителя используют обычные push-уведомления. Для одобренных системных каналов вызова включите выделенный шлюз.",
   "notifications.push.gatewayOn":
-    "Вызовы через сервисы производителя идут через выделенный шлюз. Проверьте встроенный канал вызовов на каждом телефоне.",
+    "Вызовы через сервисы производителя идут через выделенный шлюз. Проверьте системный канал вызовов на каждом телефоне.",
   "notifications.push.less": "Скрыть неиспользуемые службы",
   "notifications.push.missing": "Настроено не полностью",
   "notifications.push.more": "Показать другие службы Android",
@@ -345,7 +346,7 @@ export default {
   "notifications.test.send": "Отправить тестовое уведомление",
   "notifications.test.sent": "Отправлено. Уведомление появится в списке.",
   "notifications.test.sentDevices":
-    "Добавлено в список. В очереди на отправку на {count, plural, one {# телефон} few {# телефона} many {# телефонов} other {# телефона}}.",
+    "Добавлено в список. В очереди для отправки на {count, plural, one {# телефон} few {# телефона} many {# телефонов} other {# телефона}}.",
   "notifications.title": "Уведомления",
   "notifications.unread": "Непрочитанные",
   "notifications.unreadOnly": "Непрочитанные",

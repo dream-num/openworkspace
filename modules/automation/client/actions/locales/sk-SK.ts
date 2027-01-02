@@ -1,35 +1,37 @@
 export default {
   "flows.actionDescription.copilot.assets.check":
-    "Skontrolovať, či osobné závislosti blokujú postup, bez vrátenia zdrojov alebo obsahu pamäte.",
+    "Skontroluje, či osobné závislosti aktuálneho používateľa blokujú spustenie tohto toku, bez vrátenia zdrojov alebo obsahu pamäte.",
   "flows.actionDescription.projects.progress.draft":
-    "Pripravte súkromný koncept pre vedúceho podľa aktuálneho počtu úloh.",
-  "flows.actionDescription.projects.progress.get": "Čítajte len zverejnené správy bez úloh, ľudí, zdrojov a konceptov.",
+    "Pripraví súkromný koncept pre vedúceho podľa aktuálneho počtu úloh bez automatického zverejnenia.",
+  "flows.actionDescription.projects.progress.get":
+    "Načíta iba zverejnené správy o pokroku bez úloh, osôb, zdrojov a konceptov.",
   "flows.actionDescription.projects.progress.change":
-    "Odošlite alebo stiahnite úlohu. Vedúci vyberie tím a priestor a osobne potvrdí zverejnenie.",
+    "Odošle alebo stiahne úlohu. Vedúci vyberie tím a priestor a osobne potvrdí zverejnenie.",
   "flows.actionDescription.projects.thread.attach":
-    "Prepojte viditeľnú diskusiu v priestore projektu s úlohou. Odpovede zostanú v diskusii.",
+    "Prepojí viditeľné vlákno v priestore projektu s úlohou. Odpovede zostanú v pôvodnom vlákne.",
   "flows.actionDescription.projects.work.query":
-    "Nájdite prácu až v 50 projektoch. Pre svoje úlohy použite @me. Každú úlohu započítajte raz a zobrazte náhľad vplyvu zmeny na závislé úlohy bez ich presunutia.",
+    "Vyhľadá prácu až v 50 projektoch. Na filtrovanie vlastných úloh použite @me. Každú úlohu započíta raz a zobrazí náhľad vplyvu zmeny na závislé úlohy bez ich presunutia.",
   "flows.actionDescription.projects.work.change":
-    "Aktualizujte fázu, prioritu alebo vlastné polia naraz. Pre každé pole odošlite predchádzajúcu hodnotu, aby sa zachovali nesúvisiace zmeny.",
+    "Aktualizuje fázu, prioritu alebo vlastné polia naraz. Ak pre každé pole zadáte predchádzajúcu hodnotu, zachovajú sa nesúvisiace zmeny ostatných osôb.",
   "flows.actionDescription.projects.work.check":
-    "Pred presunutím úlohy do fázy skontrolujte kontakt, viditeľné prekážky a chýbajúce požiadavky.",
+    "Pred presunutím úlohy do cieľovej fázy skontroluje kontaktnú osobu, viditeľné blokujúce úlohy a nesplnené požiadavky.",
   "flows.actionDescription.projects.preferences.get":
-    "Načítajte svoje súkromné zobrazenia a pripnuté karty pre jeden projekt alebo svoje kolekcie a sledované položky na domovskej stránke.",
+    "Načíta vaše zobrazenia a pripnuté karty pre daný projekt alebo vaše kolekcie a sledované položky na domovskej stránke.",
   "flows.actionDescription.projects.preferences.save":
-    "Uložte osobné zobrazenia a pripnuté karty alebo kolekcie a sledované položky domovskej stránky pomocou poslednej verzie. Týmto sa neudeľuje prístup.",
+    "Uloží osobné zobrazenia a pripnuté karty alebo kolekcie a sledované položky domovskej stránky pomocou poslednej načítanej verzie. Prístup sa tým neudeľuje.",
   "flows.actionDescription.projects.project.actions":
-    "Súkromne navrhnite úlohy z diskusií, pripnutých e-mailov a voliteľného súhrnu stretnutia. Pred vytvorením úloh návrhy skontrolujte.",
+    "Vytvorí súkromné návrhy úloh z prepojených diskusií, pripnutých e-mailov a voliteľného súhrnu stretnutia. Úlohy sa vytvoria až po potvrdení.",
   "flows.actionDescription.workbench.desk.get":
-    "Zobrazí miniaplikácie vo vašom pracovnom priestore, ich poradie a veľkosť a tie, ktoré môžete pridať.",
+    "Zobrazí miniaplikácie na vašej pracovnej ploche, ich poradie a veľkosť, ako aj tie, ktoré môžete pridať.",
   "flows.actionDescription.workbench.desk.restore":
-    "Vráti váš pracovný priestor na skoršiu verziu alebo na predvolené rozloženie.",
+    "Obnoví vašu pracovnú plochu do skoršej verzie alebo do predvoleného rozloženia.",
   "flows.actionDescription.workbench.desk.update":
-    "Pridá alebo odoberie miniaplikácie alebo zmení ich poradie a veľkosť bez zásahu do obsahu aplikácií.",
+    "Pridá alebo odoberie miniaplikácie, prípadne zmení ich poradie a veľkosť bez zásahu do obsahu aplikácií.",
   "flows.actionDescription.workbench.upload.prepare":
-    "Pripraví priečinok na Disku pre obrázky pozadia pracovného priestoru.",
-  "flows.actionDescription.notifications.notice.preview": "Overí koncept a počet príjemcov bez odoslania oznamu.",
-  "flows.actionDescription.rtc.phone.history": "Zobrazí vám dostupné nedávne telefonické hovory pred zadaným časom.",
+    "Pripraví priečinok na Disku pre obrázky pozadia pracovnej plochy.",
+  "flows.actionDescription.notifications.notice.preview":
+    "Overí koncept oznamu a aktuálny počet príjemcov bez jeho odoslania.",
+  "flows.actionDescription.rtc.phone.history": "Zobrazí vaše nedávne telefonické hovory pred zadaným časom.",
   "flows.actionDescription.rtc.phone.prepare":
     "Zobrazí povolené cieľové číslo a číslo volajúceho na kontrolu bez uskutočnenia hovoru.",
   "flows.actionDescription.rtc.phone.status":
@@ -53,7 +55,7 @@ export default {
     "Zobrazí odoslané pripomienky k produktu v organizácii a stav ich spracovania.",
   "flows.actionDescription.admin.feedback.submit":
     "Odošle pripomienku k produktu s možnosťou priložiť upravenú snímku obrazovky.",
-  "flows.actionDescription.admin.import.cancel": "Zastaví import v ukážke, vo fronte alebo počas spracovania.",
+  "flows.actionDescription.admin.import.cancel": "Zastaví import počas ukážky, čakania vo fronte alebo spracovania.",
   "flows.actionDescription.admin.import.get": "Zobrazí priebeh, výsledok a chyby importu.",
   "flows.actionDescription.admin.import.list": "Vypíše importy údajov organizácie a ich stav.",
   "flows.actionDescription.admin.import.preview":
@@ -72,7 +74,7 @@ export default {
   "flows.actionDescription.approvals.request.create":
     "Odošle formulár vyplnený podľa zverejnenej šablóny a spustí schvaľovanie.",
   "flows.actionDescription.approvals.request.decide":
-    "Zaznamená vaše schválenie alebo zamietnutie v kroku, ktorý je teraz na vás.",
+    "Zaznamená vaše schválenie alebo zamietnutie v kroku, ktorý čaká na vaše rozhodnutie.",
   "flows.actionDescription.approvals.request.get":
     "Zobrazí obsah žiadosti, kroky schvaľovania, účastníkov a históriu spracovania.",
   "flows.actionDescription.approvals.request.list": "Filtruje žiadosti o schválenie zo šablón, ktoré môžete zobraziť.",
@@ -93,15 +95,15 @@ export default {
     "Vypíše dostupné šablóny schvaľovania a informácie o ich zverejnení.",
   "flows.actionDescription.approvals.template.starters":
     "Načíta jednokrokové aj pokročilé šablóny schvaľovania pripravené na zverejnenie alebo úpravu.",
-  "flows.actionDescription.authorization.project.policy.get": "Zobrazí, kto môže v organizácii začínať projekty.",
+  "flows.actionDescription.authorization.project.policy.get": "Zobrazí, kto môže v organizácii zakladať projekty.",
   "flows.actionDescription.authorization.project.policy.set":
-    "Povolí začínať projekty všetkým členom alebo vybratým osobám.",
+    "Povolí zakladať projekty všetkým členom alebo vybratým osobám.",
   "flows.actionDescription.authorization.resourceroles.list":
     "Zobrazí prístupové práva priradené k rolám zdrojov v jednotlivých moduloch.",
   "flows.actionDescription.automation.agent.send":
     "Odošle správu zadanému externému agentovi cez nastavené pripojenie.",
   "flows.actionDescription.automation.ai.ask":
-    "Odovzdá modelu otázku a údaje z predošlých krokov na použitie odpovede v ďalších krokoch.",
+    "Odovzdá modelu otázku a údaje z predchádzajúcich krokov a vráti odpoveď pre ďalšie kroky.",
   "flows.actionDescription.automation.ai.classify": "Zo zadaných kategórií vyberie tú, ktorá najlepšie vystihuje text.",
   "flows.actionDescription.automation.ai.decide": "Vyhodnotí podmienku, odpovie áno alebo nie a uvedie dôvod.",
   "flows.actionDescription.automation.ai.document":
@@ -311,7 +313,7 @@ export default {
   "flows.actionDescription.chat.conversation.clear":
     "Vymaže históriu konverzácie na všetkých vašich zariadeniach bez vplyvu na ostatných členov.",
   "flows.actionDescription.chat.conversation.common":
-    "Vypíše skupiny a priestory spoločné s iným aktívnym členom od poslednej aktivity, najviac 10 na stranu. Na pokračovanie použite pozíciu vrátenú predošlou stranou.",
+    "Vypíše skupiny a priestory spoločné s iným aktívnym členom zoradené od najnovšej aktivity, najviac 10 na stranu. Na pokračovanie použite pozíciu vrátenú predchádzajúcou stranou.",
   "flows.actionDescription.chat.conversation.create":
     "Začne súkromnú či skupinovú konverzáciu alebo vytvorí priestor četu.",
   "flows.actionDescription.chat.conversation.delete": "Odstráni priestor aj jeho obsah pre všetkých členov.",
@@ -347,7 +349,7 @@ export default {
   "flows.actionDescription.chat.forwardrule.list":
     "Zobrazí nastavené pravidlá automatického preposielania v konverzácii.",
   "flows.actionDescription.chat.forwardrule.members":
-    "Po stranách zobrazí príjemcov, ktorých aplikácia rozpozná pre pravidlo preposielania.",
+    "Po stránkach zobrazí príjemcov, ktorých aplikácia rozpozná pre pravidlo preposielania.",
   "flows.actionDescription.chat.forwardrule.pause": "Pozastaví automatické preposielanie a ponechá nastavenia.",
   "flows.actionDescription.chat.forwardrule.preview":
     "Zobrazí ukážku preposlania dostupnej správy so súbormi alebo vzorového obsahu.",
@@ -384,7 +386,7 @@ export default {
   "flows.actionDescription.chat.message.forward": "Prepošle jednu dostupnú správu do vybratých konverzácií.",
   "flows.actionDescription.chat.message.get": "Načíta jednu správu, ktorú máte právo zobraziť.",
   "flows.actionDescription.chat.message.list":
-    "Po stranách načíta správy hlavnej časovej osi alebo vlákna konverzácie.",
+    "Po stránkach načíta správy z hlavnej časovej osi alebo vlákna konverzácie.",
   "flows.actionDescription.chat.message.locate": "Nájde konverzáciu, vlákno alebo správu podľa odkazu.",
   "flows.actionDescription.chat.message.pin": "Pripne dôležitú správu v konverzácii, aby ju členovia ľahko našli.",
   "flows.actionDescription.chat.message.remove": "Odstráni alebo odvolá správu pre všetkých účastníkov.",
@@ -398,7 +400,7 @@ export default {
   "flows.actionDescription.chat.notification.get": "Otvorí oznámenie a zobrazí súvisiaci obsah četu.",
   "flows.actionDescription.chat.notification.list": "Zobrazí vaše oznámenia z četu od najnovších.",
   "flows.actionDescription.chat.push.send":
-    "Odošlite text z účtu služby do jednej povolenej internej skupiny, priestoru alebo jednému členovi bez pripojenia ku konverzácii a prístupu k histórii.",
+    "Odošle textovú správu z účtu služby do jednej povolenej internej skupiny, priestoru alebo jednému členovi bez pripojenia ku konverzácii a prístupu k histórii.",
   "flows.actionDescription.chat.pin.list": "Zobrazí všetky pripnuté správy v konverzácii.",
   "flows.actionDescription.chat.poll.close": "Ukončí anketu a uverejní výsledky v konverzácii.",
   "flows.actionDescription.chat.poll.create": "Spustí v konverzácii anketu s 2 až 10 možnosťami.",
@@ -453,7 +455,7 @@ export default {
   "flows.actionDescription.chat.style.get":
     "Zobrazí štýl správ aktuálnej osoby: bubliny, stranu vlastných správ, umiestnenie ponuky, zobrazenie mien a časov, kto ho nastavil a či ho osoba môže zmeniť.",
   "flows.actionDescription.chat.style.update":
-    "Zmení štýl správ aktuálnej osoby vo všetkých zariadeniach: celý štýl, jednotlivé voľby alebo návrat k zdedenému štýlu. Odmietne sa, ak organizácia nepovoľuje vlastný výber.",
+    "Zmení štýl správ aktuálnej osoby na všetkých zariadeniach: celý štýl, jednotlivé voľby alebo návrat k nastaveniu organizácie. Odmietne sa, ak organizácia nepovoľuje vlastný výber.",
   "flows.actionDescription.contacts.addressbook.resolve":
     "Načíta úplné kontaktné údaje podľa osôb, skupín, agentov, štítkov alebo e-mailových adries.",
   "flows.actionDescription.contacts.addressbook.search":
@@ -657,10 +659,10 @@ export default {
   "flows.actionDescription.drive.file.trash": "Presunie súbor alebo priečinok aj s obsahom do koša.",
   "flows.actionDescription.drive.file.unlock": "Odomkne súbor na ďalšie úpravy a zaznamená túto akciu.",
   "flows.actionDescription.drive.file.update":
-    "Zmení názov, umiestnenie alebo označenie hviezdičkou súboru či priečinka.",
+    "Zmení názov, umiestnenie alebo označenie súboru či priečinka hviezdičkou.",
   "flows.actionDescription.drive.file.versions": "Zobrazí aktuálnu verziu súboru a históriu verzií.",
   "flows.actionDescription.drive.folder.create":
-    "Vytvorí priečinok na vybranom mieste. Zdieľaný disk sa vytvorí na najvyššej úrovni na spoločnú správu tímom.",
+    "Vytvorí priečinok na vybranom mieste. Pri výbere Zdieľaných diskov sa vytvorí na najvyššej úrovni na spoločnú správu tímom.",
   "flows.actionDescription.drive.image.read":
     "Rozpozná text na obrázkoch nahraných na Disk podľa pravidiel OCR nastavených správcom.",
   "flows.actionDescription.drive.label.definition.list":
@@ -676,10 +678,11 @@ export default {
   "flows.actionDescription.drive.policy.shareddrive.get":
     "Zobrazí obmedzenia, ktoré pre vás platia pri vytváraní a používaní zdieľaných diskov.",
   "flows.actionDescription.drive.publish.get":
-    "Načíta údaje o súbore a priebeh spracovania zadanej žiadosti o zverejnenie.",
-  "flows.actionDescription.drive.publish.list": "Vyhľadá žiadosti o riadené zverejnenie, ktoré smiete zobraziť.",
+    "Načíta údaje o súbore a priebeh spracovania zadanej žiadosti o publikovanie.",
+  "flows.actionDescription.drive.publish.list":
+    "Vyhľadá žiadosti o riadené publikovanie, ktoré máte oprávnenie zobraziť.",
   "flows.actionDescription.drive.publish.request":
-    "Odošle súbor na kontrolu podľa postupu riadeného zverejňovania v organizácii.",
+    "Odošle súbor na kontrolu podľa postupu riadeného publikovania v organizácii.",
   "flows.actionDescription.drive.samples.get": "Zobrazí vaše úvodné vzorové súbory a ich aktuálny stav.",
   "flows.actionDescription.drive.samples.remove": "Odoberie z vášho Disku vzorové súbory poskytnuté pri prvom použití.",
   "flows.actionDescription.drive.source.browse": "Zobrazí obsah zadaného priečinka v externom zdroji.",
@@ -692,21 +695,20 @@ export default {
   "flows.actionDescription.forms.ai.draft":
     "Podľa pokynov vytvorí úplný koncept formulára s názvom, sekciami a otázkami.",
   "flows.actionDescription.forms.ai.suggest":
-    "Navrhne ďalšie otázky do formulára alebo možnosti odpovedí na zadanú otázku. Vyžaduje právo na úpravy, ale formulár nezmení.",
+    "Navrhne ďalšie otázky do formulára alebo možnosti odpovedí na zadanú otázku. Vyžaduje oprávnenie na úpravy, formulár však nezmení.",
   "flows.actionDescription.forms.ai.summarize":
     "Zhrnie odpovede vo formulári a zoskupí odpovede na otvorené otázky podľa tém.",
-  "flows.actionDescription.forms.form.create":
-    "Vytvorí formulár a prepojí ho s novou alebo existujúcou inteligentnou tabuľkou.",
+  "flows.actionDescription.forms.form.create": "Vytvorí formulár a prepojí ho s novou alebo existujúcou databázou.",
   "flows.actionDescription.forms.form.delete": "Odstráni definíciu formulára a údaje o odpovediach.",
   "flows.actionDescription.forms.form.fields":
-    "Zobrazí tabuľky v upraviteľnej inteligentnej tabuľke a polia a možnosti vybranej tabuľky. Nevráti žiadne záznamy.",
+    "Zobrazí tabuľky v upraviteľnej databáze, ako aj polia a možnosti vybranej tabuľky. Nevráti žiadne záznamy.",
   "flows.actionDescription.forms.form.get":
     "Načíta otázky a nastavenia podľa identifikátora formulára alebo súboru na Disku.",
-  "flows.actionDescription.forms.form.list": "Vyhľadá formuláre, ktoré smiete zobraziť v aktuálnej organizácii.",
-  "flows.actionDescription.forms.form.publish":
-    "Zverejní formulár pre vybraných respondentov a začne zbierať odpovede.",
+  "flows.actionDescription.forms.form.list":
+    "Vyhľadá formuláre v aktuálnej organizácii, ktoré máte oprávnenie zobraziť.",
+  "flows.actionDescription.forms.form.publish": "Publikuje formulár vybraným respondentom a začne zbierať odpovede.",
   "flows.actionDescription.forms.form.unpublish":
-    "Zastaví prijímanie odpovedí alebo vráti zverejnený formulár do stavu konceptu.",
+    "Zastaví prijímanie nových odpovedí alebo vráti publikovaný formulár do stavu konceptu.",
   "flows.actionDescription.forms.form.update": "Zmení názov, opis, motív alebo otázky formulára.",
   "flows.actionDescription.forms.policy.get": "Zobrazí platné pravidlá správy a používania formulárov.",
   "flows.actionDescription.forms.quiz.grade": "Umožní ručne ohodnotiť otvorené alebo odsekové odpovede v kvíze.",
@@ -715,11 +717,11 @@ export default {
   "flows.actionDescription.forms.response.get": "Načíta podrobnosti odoslanej odpovede podľa jej identifikátora.",
   "flows.actionDescription.forms.response.list": "Zobrazí odpovede prijaté v zadanom formulári.",
   "flows.actionDescription.forms.response.mine": "Vyhľadá odpovede, ktoré ste odoslali pod svojím menom.",
-  "flows.actionDescription.forms.response.submit": "Odošle odpoveď na zverejnený formulár.",
+  "flows.actionDescription.forms.response.submit": "Odošle odpoveď do publikovaného formulára.",
   "flows.actionDescription.forms.response.summary": "Zhrnie odpovede podľa otázok a pripraví štatistiky pre grafy.",
   "flows.actionDescription.forms.response.update":
     "Ak sú úpravy povolené, aktualizuje odpoveď odoslanú pod vaším menom.",
-  "flows.actionDescription.forms.sheet.link": "Pripojí tabuľkový hárok na Disku na prijímanie odpovedí.",
+  "flows.actionDescription.forms.sheet.link": "Pripojí tabuľku na Disku na prijímanie odpovedí.",
   "flows.actionDescription.forms.templates.list": "Zobrazí vstavané šablóny a ich využitie na výber základu formulára.",
   "flows.actionDescription.forms.templates.search": "Vyhľadá dostupné šablóny formulárov podľa kľúčového slova.",
   "flows.actionDescription.identity.account.avatar.remove":
@@ -727,20 +729,22 @@ export default {
   "flows.actionDescription.identity.account.avatar.set": "Vyberie vstavaný avatar alebo nahrá vašu profilovú fotku.",
   "flows.actionDescription.identity.account.profile.update":
     "Aktualizuje vaše zobrazované meno a profil v rozsahu povolenom organizáciou.",
-  "flows.actionDescription.identity.activity.list": "Zobrazí podľa času úlohy a akcie vykonané agentmi vo vašom mene.",
+  "flows.actionDescription.identity.activity.list":
+    "Zobrazí úlohy a akcie vykonané agentmi vo vašom mene zoradené podľa času.",
   "flows.actionDescription.identity.agent.list":
-    "Zobrazí vašich agentov, ich stav a pripojené aplikácie v každej vašej organizácii.",
+    "Zobrazí vašich agentov, ich stav a pripojené aplikácie v jednotlivých organizáciách.",
   "flows.actionDescription.identity.agent.pause": "Pozastaví vášho agenta pracovného priestoru až do obnovenia.",
   "flows.actionDescription.identity.delegation.list":
-    "Zobrazí roly, ktoré ste zverili agentom v aktuálnej organizácii.",
-  "flows.actionDescription.identity.onboarding.defer": "Preskočí úvodného sprievodcu, aby ste mohli pokračovať neskôr.",
+    "Zobrazí poverenia, ktoré ste udelili agentom v aktuálnej organizácii.",
+  "flows.actionDescription.identity.onboarding.defer":
+    "Dočasne preskočí úvodného sprievodcu, aby ste v ňom mohli pokračovať neskôr.",
   "flows.actionDescription.identity.onboarding.finish":
     "Označí celého úvodného sprievodcu aktuálnej organizácie ako dokončeného.",
   "flows.actionDescription.identity.onboarding.get": "Zobrazí váš postup v úvodnom sprievodcovi aktuálnej organizácie.",
   "flows.actionDescription.identity.onboarding.step.complete":
     "Označí krok sprievodcu profilom, agentom alebo zručnosťami ako dokončený.",
   "flows.actionDescription.identity.platform.agent.run":
-    "Po overení zmienky ju odovzdá na spracovanie agentovi pracovného priestoru prepojeného účtu.",
+    "Po prijatí overenej zmienky ju odovzdá na spracovanie agentovi pracovného priestoru priradenému k prepojenému účtu.",
   "flows.actionDescription.identity.platform.link.list":
     "Zobrazí vaše externé účty četu prepojené v aktuálnej organizácii.",
   "flows.actionDescription.identity.platform.link.remove": "Odpojí zadanú identitu četu od aktuálneho účtu.",
@@ -751,15 +755,16 @@ export default {
   "flows.actionDescription.identity.platform.mentionsource.list":
     "Vyhľadá externé konverzácie, v ktorých môže zmienka o vás spustiť tok.",
   "flows.actionDescription.identity.platform.mentionsource.match":
-    "Overí, či potvrdená zmienka pochádza z vybranej konverzácie a týka sa vás.",
-  "flows.actionDescription.knowledge.answer": "Odpovie podľa pasáží, ktoré smiete čítať, a uvedie podklady.",
+    "Skontroluje, či overená zmienka pochádza z vybranej konverzácie a týka sa vás.",
+  "flows.actionDescription.knowledge.answer":
+    "Odpovie na základe pasáží, ku ktorým máte prístup na čítanie, a uvedie podklady.",
   "flows.actionDescription.knowledge.conflict.list": "Vyhľadá rozpory medzi zdrojmi o tom istom fakte.",
   "flows.actionDescription.knowledge.entity.get": "Načíta entitu znalostného grafu podľa identifikátora alebo zdroja.",
   "flows.actionDescription.knowledge.entity.related":
     "Nájde susedné entity podľa vzťahov zadanej entity s možnosťou filtrovať podľa typu vzťahu.",
   "flows.actionDescription.knowledge.entity.search": "Vyhľadá entity v znalostnom grafe podľa kľúčového slova.",
   "flows.actionDescription.knowledge.expertise.mine":
-    "Umožní skontrolovať viditeľné podklady dokladajúce vaše odborné skúsenosti.",
+    "Umožní skontrolovať viditeľné podklady preukazujúce vaše odborné skúsenosti.",
   "flows.actionDescription.knowledge.expertise.search":
     "Nájde kolegov so znalosťami v danej oblasti podľa vám dostupných výsledkov práce.",
   "flows.actionDescription.knowledge.fact.history":
@@ -779,12 +784,12 @@ export default {
   "flows.actionDescription.knowledge.notebook.list":
     "Zobrazí výskumné zápisníky, ktoré ste vytvorili v aktuálnej organizácii.",
   "flows.actionDescription.knowledge.notebook.source.add":
-    "Pridá medzi zdroje dostupný zdroj pracovného priestoru alebo vloženú poznámku.",
+    "Pridá medzi zdroje dostupnú položku pracovného priestoru alebo vloženú poznámku.",
   "flows.actionDescription.knowledge.notebook.source.remove":
     "Odstráni zo zápisníka odkaz na zdroj alebo vloženú poznámku.",
   "flows.actionDescription.knowledge.notebook.update": "Zmení názov alebo opis vášho zápisníka.",
   "flows.actionDescription.knowledge.ontology.apply":
-    "Priradí entite znalostného grafu termín organizácie zo zadanej zverejnenej verzie.",
+    "Priradí entite znalostného grafu termín organizácie zo zadanej publikovanej verzie.",
   "flows.actionDescription.knowledge.ontology.describe": "Zobrazí typy entít a vzťahov podporované znalostným grafom.",
   "flows.actionDescription.knowledge.ontology.graph":
     "Zobrazí termíny organizácie a ich vzájomné vzťahy podľa kategórie.",
@@ -824,7 +829,7 @@ export default {
   "flows.actionDescription.mail.ai.draft":
     "Podľa vašich pokynov pripraví nový e-mail alebo vylepší koncept a predloží ho na kontrolu.",
   "flows.actionDescription.mail.ai.reply": "Navrhne odpovede podľa obsahu aktuálneho vlákna.",
-  "flows.actionDescription.mail.ai.summarize": "Stručne zhrnie e-mailovú konverzáciu, ktorú smiete čítať.",
+  "flows.actionDescription.mail.ai.summarize": "Stručne zhrnie e-mailové vlákno, ktoré máte oprávnenie čítať.",
   "flows.actionDescription.mail.ai.times.suggest":
     "Rozpozná v e-mailoch zámer naplánovať stretnutie a navrhne voľné termíny.",
   "flows.actionDescription.mail.alias.list": "Zobrazí alternatívne adresy nastavené pre schránku.",
@@ -834,7 +839,7 @@ export default {
   "flows.actionDescription.mail.app.password.revoke":
     "Zruší heslo aplikácie a zabráni ďalšiemu prístupu s týmto heslom.",
   "flows.actionDescription.mail.attachment.get": "Načíta obsah prílohy zadaného e-mailu.",
-  "flows.actionDescription.mail.attachment.preview": "Otvorí e-mail prijatý ako príloha a zobrazí ukážku obsahu.",
+  "flows.actionDescription.mail.attachment.preview": "Otvorí e-mail prijatý v prílohe a zobrazí ukážku obsahu.",
   "flows.actionDescription.mail.bulk.send":
     "Zlúči údaje príjemcov so šablónou a odošle im samostatné prispôsobené e-maily.",
   "flows.actionDescription.mail.card.check":
@@ -867,13 +872,13 @@ export default {
   "flows.actionDescription.mail.import.personal.list":
     "Overí možnosť importu staršej pošty do aktuálnej osobnej schránky a zobrazí vaše úlohy.",
   "flows.actionDescription.mail.import.personal.retry":
-    "Znova skúsi skopírovať len správy, ktoré sa pri poslednej migrácii nepodarilo skopírovať.",
+    "Znova sa pokúsi preniesť len správy, ktoré sa pri poslednej migrácii nepodarilo skopírovať.",
   "flows.actionDescription.mail.import.personal.run":
     "Spustí migráciu na pozadí alebo pokračuje od posledného pozastavenia.",
   "flows.actionDescription.mail.import.personal.stop": "Pozastaví kopírovanie a uloží postup na obnovenie migrácie.",
   "flows.actionDescription.mail.label.create": "Vytvorí štítok na usporiadanie správ vo vybranej schránke.",
   "flows.actionDescription.mail.label.delete": "Odstráni štítok zo schránky a ponechá ním označené správy.",
-  "flows.actionDescription.mail.label.rename": "Zmení zobrazovaný názov existujúceho poštového štítka.",
+  "flows.actionDescription.mail.label.rename": "Zmení zobrazovaný názov existujúceho štítka pošty.",
   "flows.actionDescription.mail.mailbox.list": "Zobrazí dostupné schránky a vaše prístupové práva ku každej z nich.",
   "flows.actionDescription.mail.mailbox.watch": "Nasledujúcich 5 minút sleduje nové správy v zadanej doručenej pošte.",
   "flows.actionDescription.mail.message.forward": "Prepošle vybraný e-mail novým príjemcom.",
@@ -926,12 +931,12 @@ export default {
   "flows.actionDescription.meet.agenda.get": "Načíta program stretnutia alebo prebiehajúceho hovoru.",
   "flows.actionDescription.meet.agenda.park": "Zaznamená bod mimo aktuálnej témy na neskoršiu diskusiu.",
   "flows.actionDescription.meet.agenda.update": "Nastaví alebo zmení body programu a časový plán.",
-  "flows.actionDescription.meet.agent.appoint": "Poverí vášho agenta pracovného priestoru pomocou pri vedení hovoru.",
+  "flows.actionDescription.meet.agent.appoint": "Poverí vášho agenta pracovného priestoru, aby pomáhal viesť hovor.",
   "flows.actionDescription.meet.agent.ask": "Položí otázku agentovi, ktorý vedie aktuálny hovor.",
   "flows.actionDescription.meet.agent.floor":
     "Koordinuje poradie vystúpení agentov a uprednostní agenta vedúceho hovor.",
   "flows.actionDescription.meet.agent.get": "Zobrazí, ktorý agent pomáha viesť tento hovor.",
-  "flows.actionDescription.meet.agent.hold": "Odovzdá vedenie hovoru hostiteľovi a pozastaví prejavy aj akcie agenta.",
+  "flows.actionDescription.meet.agent.hold": "Odovzdá vedenie hovoru hostiteľovi a pozastaví reč aj akcie agenta.",
   "flows.actionDescription.meet.agent.instruct": "Odovzdá pokyny hostiteľa agentovi, ktorý pomáha viesť stretnutie.",
   "flows.actionDescription.meet.agent.resume":
     "Vráti vedenie hovoru agentovi, aby mohol pokračovať v plánovaných činnostiach.",
@@ -942,7 +947,7 @@ export default {
     "Exportuje záverečnú správu o účasti na tomto stretnutí vo formáte CSV.",
   "flows.actionDescription.meet.attendance.get":
     "Načíta nastavenia sledovania účasti organizátora a záverečnú správu pre zadaný termín.",
-  "flows.actionDescription.meet.attendance.set": "Umožní organizátorovi zapnúť alebo pozastaviť sledovanie účasti.",
+  "flows.actionDescription.meet.attendance.set": "Umožní organizátorovi zapnúť alebo vypnúť sledovanie účasti.",
   "flows.actionDescription.meet.attendee.agent.availability":
     "Overí, či aktuálny člen môže namiesto seba poslať na stretnutie osobného agenta.",
   "flows.actionDescription.meet.attendee.agent.set":
@@ -956,7 +961,7 @@ export default {
   "flows.actionDescription.meet.breakout.close": "Zatvorí všetky skupinové miestnosti ihneď alebo po odpočítavaní.",
   "flows.actionDescription.meet.breakout.create": "Vytvorí pre stretnutie najviac 100 skupinových miestností.",
   "flows.actionDescription.meet.breakout.get": "Zobrazí skupinové miestnosti, rozdelenie členov a aktuálny priebeh.",
-  "flows.actionDescription.meet.breakout.help": "Požiada hostiteľa o pomoc z vašej skupinovej miestnosti.",
+  "flows.actionDescription.meet.breakout.help": "Z vašej skupinovej miestnosti požiada hostiteľa o pomoc.",
   "flows.actionDescription.meet.breakout.open": "Spustí samostatný živý hovor v každej skupinovej miestnosti.",
   "flows.actionDescription.meet.call.answer.agent":
     "Pošle osobného agenta, aby za vás prijal prichádzajúci hovor alebo pozvanie na stretnutie.",
@@ -966,10 +971,11 @@ export default {
   "flows.actionDescription.meet.file.list": "Zobrazí identifikátory súborov z Disku odoslaných počas hovoru.",
   "flows.actionDescription.meet.followup.check": "Skontroluje priebeh úloh a určí, ktoré treba ďalej sledovať.",
   "flows.actionDescription.meet.followup.list": "Zobrazí sledované úlohy zo stretnutia.",
-  "flows.actionDescription.meet.followup.mute": "Vypne pripomenutia ďalšieho sledovania zadanej úlohy.",
+  "flows.actionDescription.meet.followup.mute": "Vypne pripomienky na ďalšie sledovanie zadanej úlohy.",
   "flows.actionDescription.meet.guestlink.revoke":
-    "Vypnúť zdieľaný odkaz pre hostí a odstrániť hostí, ktorí sa cez neho pripojili k stretnutiu. Individuálne pozvánky zostanú platné.",
-  "flows.actionDescription.meet.hand.next": "Dá slovo ďalšiemu účastníkovi presne v poradí prihlásenia sa o slovo.",
+    "Vypne zdieľaný odkaz pre hostí a odstráni hostí, ktorí sa cez tento odkaz pripojili k stretnutiu. Individuálne pozvánky zostanú platné.",
+  "flows.actionDescription.meet.hand.next":
+    "Dá slovo ďalšiemu účastníkovi presne v poradí, v akom sa prihlásil o slovo.",
   "flows.actionDescription.meet.host.delegate":
     "Umožní hostiteľovi určiť alebo odvolať spoluhostiteľa či odovzdať svoju rolu.",
   "flows.actionDescription.meet.listening.set": "Nastaví, či poverený agent môže počúvať stretnutie.",
@@ -980,7 +986,7 @@ export default {
   "flows.actionDescription.meet.meeting.create": "Vytvorí stretnutie s odkazom na pripojenie teraz alebo neskôr.",
   "flows.actionDescription.meet.meeting.get": "Podľa kódu stretnutia vyhľadá podrobnosti a možnosti pripojenia.",
   "flows.actionDescription.meet.meeting.list":
-    "Zobrazí stretnutia, ktoré vediete, spoluvediete alebo na ktoré máte pozvanie.",
+    "Zobrazí stretnutia, ktoré vediete, spoluorganizujete alebo na ktoré máte pozvanie.",
   "flows.actionDescription.meet.meeting.update":
     "Umožní hostiteľovi alebo spoluhostiteľovi zmeniť nastavenia stretnutia.",
   "flows.actionDescription.meet.message.list": "Zobrazí správy odoslané v čete počas hovoru.",
@@ -1030,17 +1036,17 @@ export default {
   "flows.actionDescription.minutes.summary.export":
     "Exportuje aktuálne dostupnú zápisnicu zo stretnutia vo formáte Markdown.",
   "flows.actionDescription.minutes.summary.find":
-    "Vyhľadá vašu zápisnicu alebo zápisnicu zdieľanú organizátorom pre zadanú verziu.",
+    "Vyhľadá zadanú verziu vašej zápisnice alebo zápisnice zdieľanej organizátorom.",
   "flows.actionDescription.minutes.summary.generate": "Vytvorí súkromnú zápisnicu z prepisu stretnutia.",
   "flows.actionDescription.minutes.summary.get": "Načíta dostupný súhrn stretnutia aj s citáciami.",
-  "flows.actionDescription.minutes.summary.notify": "Raz vás upozorní, keď bude zápisnica hotová.",
+  "flows.actionDescription.minutes.summary.notify": "Odošle vám jedno upozornenie, keď bude zápisnica hotová.",
   "flows.actionDescription.minutes.summary.propose":
-    "Umožní organizátorovi zmeniť každý akčný bod zápisnice na úlohu čakajúcu na potvrdenie.",
+    "Umožní organizátorovi zmeniť jednotlivé body na vykonanie zo zápisnice na úlohy čakajúce na potvrdenie.",
   "flows.actionDescription.models.allowances.get": "Zobrazí vaše dostupné funkcie AI a kvóty v aktuálnej organizácii.",
   "flows.actionDescription.models.disclosure.inspect":
     "Skontroluje označenia obsahu vytvoreného AI v dostupnom súbore alebo nahranom obsahu.",
   "flows.actionDescription.models.disclosure.preferences.get":
-    "Zobrazí vaše nastavenia zobrazenia označení obsahu vytvoreného AI.",
+    "Zobrazí, ako sa vám zobrazujú označenia obsahu vytvoreného AI.",
   "flows.actionDescription.models.disclosure.preferences.set": "Zmení zobrazenie označení obsahu AI len pre vás.",
   "flows.actionDescription.models.learning.capture.list":
     "Zobrazí záznamy o zbere údajov na učenie v organizácii a súvisiace metaúdaje.",
@@ -1077,7 +1083,7 @@ export default {
   "flows.actionDescription.models.learning.policy.list":
     "Zobrazí platné pravidlá zberu údajov na učenie v organizácii aj oddeleniach.",
   "flows.actionDescription.models.learning.policy.set":
-    "Určí, ktoré údaje a v akom rozsahu sa smú zbierať v organizácii alebo oddelení.",
+    "Určí, ktoré údaje a v akom rozsahu sa môžu zbierať v organizácii alebo oddelení.",
   "flows.actionDescription.models.learning.release.approve": "Schváli skontrolované vydanie súboru údajov na export.",
   "flows.actionDescription.models.learning.release.build":
     "Vytvorí nové vydanie súboru údajov z vyhovujúcich záznamov.",
@@ -1116,7 +1122,7 @@ export default {
   "flows.actionDescription.notifications.attention.list":
     "Zobrazí doručené oznámenia podľa času s filtrami pre neprečítané, čakajúce, dokončené či odmietnuté položky.",
   "flows.actionDescription.notifications.attention.mutekind":
-    "Obmedzí upozornenia zadaného typu, ktoré zostanú dostupné v centre oznámení.",
+    "Obmedzí aktívne upozornenia zadaného typu, naďalej však zostanú dostupné v centre oznámení.",
   "flows.actionDescription.notifications.attention.nextcard":
     "Vyberie ďalšiu kartu oznámenia podľa pracovného času, stretnutí a stavu sústredenia.",
   "flows.actionDescription.notifications.attention.open":
@@ -1127,12 +1133,11 @@ export default {
     "Upraví upozornenia mimo pracovného času a dĺžku zobrazenia kariet.",
   "flows.actionDescription.notifications.attention.present":
     "Zaznamená zobrazenie oznámenia v pravom dolnom rohu obrazovky.",
-  "flows.actionDescription.notifications.attention.restore":
-    "Obnoví odmietnuté oznámenie medzi doručenými ako prečítané.",
+  "flows.actionDescription.notifications.attention.restore": "Obnoví odmietnuté oznámenie do doručených ako prečítané.",
   "flows.actionDescription.notifications.attention.snooze":
     "Dočasne skryje oznámenie a znova vás upozorní v zadanom čase.",
   "flows.actionDescription.notifications.attention.summary":
-    "Spočíta vaše dnešné upozornenia: koľko prišlo za hodinu a z ktorej aplikácie a koľko vás vyrušilo.",
+    "Spočíta vaše dnešné upozornenia podľa hodín a aplikácií a zistí, koľko z nich vás vyrušilo.",
   "flows.actionDescription.notifications.device.list":
     "Zobrazí telefóny zaregistrované na príjem vašich push oznámení.",
   "flows.actionDescription.notifications.device.register":
@@ -1157,7 +1162,7 @@ export default {
     "Natrvalo odstráni zadané položky z vášho zoznamu oznámení.",
   "flows.actionDescription.notifications.notification.test": "Pošle vám skúšobné oznámenie na overenie doručenia.",
   "flows.actionDescription.notifications.preference.get":
-    "Zobrazí, či vám každá aplikácia môže posielať oznámenia v aplikácii a push oznámenia do telefónu.",
+    "Zobrazí, ktoré aplikácie vám môžu posielať oznámenia v aplikácii a push oznámenia do telefónu.",
   "flows.actionDescription.notifications.preference.update":
     "Upraví oznámenia v aplikácii a mobilné push oznámenia pre zadanú aplikáciu.",
   "flows.actionDescription.notifications.status.get":
@@ -1168,9 +1173,9 @@ export default {
     "Zobrazí zdroje pracovného priestoru, pre ktoré ste prispôsobili oznámenia o komentároch alebo úpravách.",
   "flows.actionDescription.notifications.subscription.set":
     "Nastaví úrovne oznámení o komentároch a úpravách obsahu zadaného zdroja pracovného priestoru.",
-  "flows.actionDescription.office.base.read": "Načíta tabuľky, polia a záznamy inteligentnej tabuľky.",
-  "flows.actionDescription.office.base.reshape": "Zmení štruktúru tabuliek a polí inteligentnej tabuľky.",
-  "flows.actionDescription.office.base.write": "Pridá alebo upraví záznamy inteligentnej tabuľky podľa polí.",
+  "flows.actionDescription.office.base.read": "Načíta tabuľky, polia a záznamy databázy.",
+  "flows.actionDescription.office.base.reshape": "Zmení štruktúru tabuliek a polí databázy.",
+  "flows.actionDescription.office.base.write": "Pridá alebo upraví záznamy databázy podľa polí.",
   "flows.actionDescription.office.board.add": "Postupne pridá na tabuľu prvky, napríklad lepiace poznámky.",
   "flows.actionDescription.office.board.change": "Zmení text alebo iné vlastnosti zadaného prvku na tabuli.",
   "flows.actionDescription.office.board.read": "Načíta prvky na tabuli, ich obsah a polohu.",
@@ -1307,7 +1312,7 @@ export default {
   "flows.actionDescription.organization.directory.attribute.list":
     "Zobrazí vlastné polia dostupné v profiloch zamestnancov a pravidlá ich vypĺňania.",
   "flows.actionDescription.organization.directory.export":
-    "Exportuje vám viditeľný adresár členov do súboru CSV a zabráni tomu, aby tabuľkový procesor považoval obsah za vzorce.",
+    "Exportuje adresár členov, ktorý vidíte, do súboru CSV a zabráni tomu, aby tabuľkový procesor považoval obsah za vzorce.",
   "flows.actionDescription.organization.directory.profile.update":
     "Zmení údaje profilu člena v adresári zamestnancov, napríklad výslovnosť mena a pracovnú pozíciu.",
   "flows.actionDescription.organization.directory.settings.get":
@@ -1379,12 +1384,12 @@ export default {
   "flows.actionDescription.organization.seats.get":
     "Spočíta celkový počet licencií Business Plus organizácie, použité aj voľné licencie.",
   "flows.actionDescription.organization.welcome.get":
-    "Načíta uvítaciu správu organizácie a zverejnené zručnosti odporúčané novým členom.",
+    "Načíta uvítaciu správu organizácie a publikované zručnosti odporúčané novým členom.",
   "flows.actionDescription.projects.identity.me": "Zobrazí vaše povolenia a povinnosti v projektoch.",
   "flows.actionDescription.projects.material.read":
-    "Otvorí verziu súboru uloženú pri prepojení, ak máte stále prístup k projektu aj pôvodnému súboru.",
+    "Načíta verziu súboru uloženú pri prepojení, ak máte stále prístup k projektu aj k pôvodnému súboru.",
   "flows.actionDescription.projects.policy.answerForDate":
-    "Odpovie len na základe vám dostupných pravidiel platných v zadaný deň.",
+    "Odpovie len na základe pravidiel platných v zadaný deň, ku ktorým máte prístup.",
   "flows.actionDescription.projects.policy.approveAndLock":
     "Schváli a uzamkne verziu pravidiel, aby sa už nedala priamo upravovať.",
   "flows.actionDescription.projects.policy.createDraft":
@@ -1434,7 +1439,7 @@ export default {
     "Nastaví pripomenutie projektu na konkrétny dátum alebo pri zmene súboru.",
   "flows.actionDescription.projects.project.watch.dismiss": "Vypne pripomenutie projektu, ktoré už nie je potrebné.",
   "flows.actionDescription.projects.project.watch.evaluate":
-    "Skontroluje splatné pripomenutia aktívneho projektu a zobrazí tie, ktoré sa pri kontrole spustili.",
+    "Skontroluje, ktorým pripomenutiam prebiehajúceho projektu už nastal termín, a zobrazí tie, ktoré sa pri kontrole spustili.",
   "flows.actionDescription.projects.project.watch.list": "Zobrazí pripomenutia nastavené na sledovanie projektu.",
   "flows.actionDescription.recording.call.get": "Zobrazí, či sa začalo nahrávanie hovoru, na ktorom sa zúčastňujete.",
   "flows.actionDescription.recording.permission.check":
@@ -1458,13 +1463,13 @@ export default {
   "flows.actionDescription.region.region.list":
     "Zobrazí oblasť aktuálneho nasadenia a ďalšie oblasti, ku ktorým sa možno pripojiť.",
   "flows.actionDescription.region.residency.check":
-    "Pred prenosom údajov overí, či cieľová oblasť spĺňa pravidlá organizácie pre umiestnenie údajov.",
+    "Pred prenosom údajov overí, či cieľová oblasť spĺňa pravidlá umiestnenia údajov organizácie.",
   "flows.actionDescription.rtc.call.end": "Ukončí hovor pre všetkých účastníkov a zastaví prenos zvuku a videa.",
   "flows.actionDescription.rtc.call.get":
     "Načíta podrobnosti o hovore, na ktorom sa zúčastňujete alebo na ktorý máte pozvánku.",
   "flows.actionDescription.rtc.call.invite":
-    "Hostiteľ alebo spoluhostiteľ zavolá členovi pracovného priestoru, aby sa pripojil k prebiehajúcej schôdzi. Ak už hovor zvoní, použije sa pôvodná pozvánka. Po prijatí hovoru platia pravidlá vstupu.",
-  "flows.actionDescription.rtc.call.leave": "Opustí hovor v jednom alebo vo všetkých vašich zariadeniach.",
+    "Hostiteľ alebo spoluhostiteľ môže zavolať členovi pracovného priestoru, aby sa pripojil k prebiehajúcemu stretnutiu. Ak už zvoní, použije sa pôvodná pozvánka. Po prijatí hovoru naďalej platia pravidlá vstupu na stretnutie.",
+  "flows.actionDescription.rtc.call.leave": "Opustí hovor na jednom alebo na všetkých vašich zariadeniach.",
   "flows.actionDescription.rtc.call.list":
     "Zobrazí hovory, na ktorých ste sa zúčastnili alebo na ktoré vás pozvali, od najnovšieho.",
   "flows.actionDescription.rtc.call.ringing": "Zobrazí platné pozvánky na hovory, ktoré vám práve zvonia.",
@@ -1478,18 +1483,18 @@ export default {
   "flows.actionDescription.rtc.participant.hand": "Zdvihne vašu ruku počas hovoru, ak chcete hovoriť, alebo ju spustí.",
   "flows.actionDescription.rtc.participant.remove": "Umožní hostiteľovi odstrániť vybraného účastníka z hovoru.",
   "flows.actionDescription.rtc.participant.restrict":
-    "Umožní hostiteľovi vypnúť mikrofón, kameru alebo zdieľanie obrazovky účastníka.",
+    "Umožní hostiteľovi obmedziť účastníkovi používanie mikrofónu, kamery alebo zdieľania obrazovky.",
   "flows.actionDescription.rtc.service.get":
     "Zobrazí aktuálne podporované funkcie hovorov v organizácii a stav služby.",
   "flows.actionDescription.sites.analytics.get": "Zhrnie zobrazenia webu so zachovaním súkromia návštevníkov.",
   "flows.actionDescription.sites.binding.cell.read": "Načíta jednu bunku, ku ktorej má web povolený prístup.",
   "flows.actionDescription.sites.binding.cell.write": "Uloží zadanú hodnotu do bunky, ktorú môže web upravovať.",
   "flows.actionDescription.sites.binding.describe":
-    "Zobrazí dátové pripojenia dostupné návštevníkom zverejneného webu.",
+    "Zobrazí dátové pripojenia dostupné návštevníkom publikovaného webu.",
   "flows.actionDescription.sites.binding.export": "Stiahne záznamy prepojené so zoznamom webu, ktoré možno exportovať.",
   "flows.actionDescription.sites.binding.list": "Zobrazí zošity, hárky a rozsahy údajov prepojené s webom.",
   "flows.actionDescription.sites.binding.mutate": "Pridá záznam do tabuľky cez formulár nastavený na webe.",
-  "flows.actionDescription.sites.binding.query": "Po stranách načíta záznamy, ktoré sa môžu zobraziť v zozname webu.",
+  "flows.actionDescription.sites.binding.query": "Po stránkach načíta záznamy, ktoré sa smú zobraziť v zozname webu.",
   "flows.actionDescription.sites.binding.try": "Skúšobne vypočíta záznam z formulára webu bez zápisu do tabuľky.",
   "flows.actionDescription.sites.binding.validate": "Postupne overí, či dátové pripojenia v koncepte naďalej fungujú.",
   "flows.actionDescription.sites.draft.update":
@@ -1498,24 +1503,25 @@ export default {
   "flows.actionDescription.sites.file.read": "Načíta zadaný súbor z konceptu webu.",
   "flows.actionDescription.sites.home.check": "Overí, či má aktuálna organizácia nastavenú firemnú domovskú stránku.",
   "flows.actionDescription.sites.home.get": "Načíta firemnú domovskú stránku viditeľnú pre aktuálneho člena.",
-  "flows.actionDescription.sites.part.read": "Zobrazí voliteľné prvky stránky alebo načíta HTML prvku podľa polohy.",
+  "flows.actionDescription.sites.part.read":
+    "Zobrazí prvky stránky dostupné na výber alebo načíta HTML zadaného prvku podľa polohy.",
   "flows.actionDescription.sites.part.replace": "Nahradí iba vybraný prvok webovej stránky a zvyšok ponechá nezmenený.",
-  "flows.actionDescription.sites.preview.create": "Vytvorí adresu ukážky konceptu na kontrolu webu pred zverejnením.",
+  "flows.actionDescription.sites.preview.create": "Vytvorí adresu ukážky konceptu na kontrolu webu pred publikovaním.",
   "flows.actionDescription.sites.project.create":
     "Vytvorí koncept webu zo šablóny alebo existujúcich súborov webových stránok.",
-  "flows.actionDescription.sites.project.get": "Načíta názov, adresu zverejnenia a aktuálne nastavenia webu.",
+  "flows.actionDescription.sites.project.get": "Načíta názov, adresu publikovania a aktuálne nastavenia webu.",
   "flows.actionDescription.sites.project.list":
-    "Zobrazí weby, na ktorých môžete upravovať koncept alebo prezerať zverejnený obsah.",
-  "flows.actionDescription.sites.project.update": "Zmení adresu zverejnenia, vzhľad alebo iné nastavenia webu.",
+    "Zobrazí weby, na ktorých môžete upravovať koncept alebo prezerať publikovaný obsah.",
+  "flows.actionDescription.sites.project.update": "Zmení adresu publikovania, vzhľad alebo iné nastavenia webu.",
   "flows.actionDescription.sites.proposal.accept":
     "Overí a použije navrhovanú zmenu s oprávneniami osoby, ktorá ju prijíma.",
   "flows.actionDescription.sites.proposal.create": "Navrhne zmenu webu na kontrolu oprávnenou osobou.",
   "flows.actionDescription.sites.proposal.list": "Zobrazí návrhy zmien webu a stav ich spracovania.",
   "flows.actionDescription.sites.proposal.reject": "Zamietne návrh a zaznamená rozhodnutie bez zmeny obsahu webu.",
-  "flows.actionDescription.sites.release.list": "Zobrazí históriu zverejnení webu od najnovšej verzie.",
-  "flows.actionDescription.sites.release.publish": "Zverejní vybranú verziu konceptu na adrese webu.",
-  "flows.actionDescription.sites.release.restore": "Znova zverejní staršiu verziu a obnoví vtedajší obsah webu.",
-  "flows.actionDescription.sites.release.unpublish": "Okamžite zruší zverejnenie webu.",
+  "flows.actionDescription.sites.release.list": "Zobrazí históriu publikovania webu od najnovšej verzie.",
+  "flows.actionDescription.sites.release.publish": "Publikuje vybranú verziu konceptu na adrese webu.",
+  "flows.actionDescription.sites.release.restore": "Znova publikuje staršiu verziu a obnoví vtedajší obsah webu.",
+  "flows.actionDescription.sites.release.unpublish": "Okamžite zruší publikovanie webu.",
   "flows.actionDescription.todos.item.assign": "Priradí jednu z vašich úloh inému členovi organizácie.",
   "flows.actionDescription.todos.item.complete": "Označí úlohu ako dokončenú a naraz aktualizuje všetky zobrazenia.",
   "flows.actionDescription.todos.item.confirm":
@@ -1553,7 +1559,7 @@ export default {
     "Zobrazí obsah, verziu a stav spracovania súkromného prepisu.",
   "flows.actionDescription.transcription.transcript.search":
     "Vyhľadá príslušné pasáže v hotovom prepise a určí ich polohu.",
-  "flows.actionDescription.translation.automatic.set": "Zapne alebo vypne automatický preklad správ četu pre vás.",
+  "flows.actionDescription.translation.automatic.set": "Zapne alebo vypne váš automatický preklad správ v čete.",
   "flows.actionDescription.translation.document.create":
     "Vytvorí kópiu dokumentu, tabuľky alebo prezentácie preloženú do cieľového jazyka.",
   "flows.actionDescription.translation.glossary.list":
@@ -1569,9 +1575,10 @@ export default {
   "flows.actionDescription.workspace.event.list":
     "Pokračuje v načítaní udalostí organizácie od poslednej pozície, predvolene od najstarších.",
   "flows.actionDescription.workspace.request.cancel": "Stiahne vašu čakajúcu žiadosť a zastaví ďalšie schvaľovanie.",
-  "flows.actionDescription.workspace.request.get": "Zobrazí, kto vybavuje žiadosť, dokedy a aké rozhodnutia už padli.",
+  "flows.actionDescription.workspace.request.get":
+    "Zobrazí, kto vybavuje žiadosť, dokedy a aké rozhodnutia už boli prijaté.",
   "flows.actionDescription.workspace.request.list":
-    "Filtruje podľa roly a stavu žiadosti, ktoré ste podali, máte vybaviť alebo ste už vybavili. Predvolene zobrazí 50 najnovších.",
+    "Filtruje žiadosti, ktoré ste podali, máte vybaviť alebo ste už vybavili, podľa roly a stavu. Predvolene zobrazí 50 najnovších.",
   "flows.actionDescription.workspace.startpage.get":
     "Podľa osobných, skupinových a organizačných nastavení určí stránku a cestu po prihlásení.",
   "flows.actionDescription.workspace.startpage.set":
@@ -1585,7 +1592,7 @@ export default {
   "flows.actionDescription.workspace.subscription.list":
     "Zobrazí dostupné odbery podľa dátumu vytvorenia od najnovšieho.",
   "flows.actionDescription.workspace.subscription.rotate":
-    "Vygeneruje nový podpisový kľúč odberu a zobrazí ho iba raz. Počas nasledujúceho dňa budú zásielky obsahovať aj podpis pôvodným kľúčom.",
+    "Vygeneruje nový podpisový kľúč odberu a zobrazí ho iba raz. Počas nasledujúceho dňa budú doručenia obsahovať aj podpis pôvodným kľúčom.",
   "flows.actionDescription.workspace.subscription.test":
     "Odošle podpísanú testovaciu udalosť na adresu príjemcu a overí prijatie.",
   "flows.actionDescription.workspace.subscription.update":

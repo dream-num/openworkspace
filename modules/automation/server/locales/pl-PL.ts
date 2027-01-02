@@ -21,9 +21,9 @@ export default {
     "Nie wszyscy uczestnicy rozmowy mogą mieć dostęp do odpowiedzi, dlatego zapisano ją na stronie zadania.",
   "automation.notify.review": "Twój osobisty przepływ czeka na sprawdzenie",
   "automation.review.announcement":
-    "Opublikować jako {service} w pokoju „{space}” ({id}) dla obecnych członków ({count, number})?",
+    "Opublikować jako {service} w pokoju „{space}” ({id}) dla {count, plural, one {# obecnego członka} few {# obecnych członków} many {# obecnych członków} other {# obecnego członka}}?",
   "flows.missingEvent": "Zdarzenie {event} nie jest tu publikowane.",
-  "flows.missingStep": "Tutaj {step} nie jest zainstalowany lub dostępny dla przepływów.",
+  "flows.missingStep": "{step} nie jest tu zainstalowany ani dostępny dla przepływów.",
   "flows.restart":
     "Upłynął czas logowania lub nie można odczytać danych. Zaloguj się ponownie w sekcji Ustawienia › Połączenia.",
   "flows.timeout": "Upłynął limit czasu logowania. Zaloguj się ponownie.",

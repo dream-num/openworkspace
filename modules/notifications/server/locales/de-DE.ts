@@ -2,14 +2,14 @@ export default {
   "notifications.digest.account":
     "{count, plural, one {# informativer oder eingeklappter Eintrag gesammelt} other {# informative oder eingeklappte Einträge gesammelt}}.",
   "notifications.notice.delivery.upgrade":
-    "Zustellung nach dem Update gestoppt. Die ursprüngliche Empfängerliste lässt sich nicht prüfen. Vor erneutem Versand bisherige Empfänger prüfen.",
-  "notifications.notice.delivery.audience": "Der Empfängerkreis hat sich geändert. Mitteilung erneut prüfen.",
+    "Zustellung während eines Updates gestoppt, da die ursprüngliche Empfängerliste nicht überprüft werden kann. Prüfen Sie vor dem erneuten Senden, wer die Mitteilung bereits erhalten hat.",
+  "notifications.notice.delivery.audience": "Der Empfängerkreis hat sich geändert. Prüfen Sie die Mitteilung erneut.",
   "notifications.notice.delivery.author": "Der Absender darf keine Mitteilungen mehr senden.",
   "notifications.notice.delivery.cancelled": "Die Zustellung wurde abgebrochen.",
   "notifications.notice.delivery.stopped":
-    "Zustellung gestoppt. Vor dem erneuten Senden Berechtigungen und Mitteilung prüfen.",
+    "Zustellung gestoppt. Prüfen Sie vor dem erneuten Senden die Berechtigungen und die Mitteilung.",
   "notifications.request.fileReview": "{who} bittet Sie um die Freigabe von „{name}“ (Version {version})",
-  "notifications.request.review": "{who} hat die Prüfung der Änderungen an „{name}“ beantragt",
+  "notifications.request.review": "{who} hat eine Prüfung von „{name}“ angefordert",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Übergeben: {title}",
   "notifications.call.missed": "Verpasster Anruf von {actor}",
@@ -45,10 +45,10 @@ export default {
   "notifications.outbound.problem.password": "Das Passwort des SMTP-Relays ist nicht festgelegt.",
   "notifications.outbound.problem.tls": "Ohne TLS ist nur ein lokales Relay erreichbar. Wählen Sie STARTTLS oder TLS.",
   "notifications.outbound.problem.unavailable":
-    "Keine App stellt der Organisation einen eigenen Mailserver bereit. Wählen Sie ein SMTP-Relay.",
+    "Derzeit stellt keine App einen eigenen Mailserver für E-Mails des Arbeitsbereichs bereit. Wählen Sie stattdessen ein SMTP-Relay.",
   "notifications.outbound.test.subject": "Testnachricht von {organization}",
   "notifications.outbound.test.text":
-    "Diese Nachricht prüft den E-Mail-Versand im Arbeitsbereich von {organization}. Sie wurde von {from} {route, select, server {über den eigenen Mailserver der Organisation} other {über das SMTP-Relay {host}}} gesendet.\n\nWenn Sie diese Nachricht erhalten haben, werden Einladungen, Benachrichtigungen und Mitteilungen genauso zugestellt. Sie müssen nichts weiter tun.",
+    "Diese Nachricht wurde gesendet, um den E-Mail-Versand im Arbeitsbereich von {organization} zu testen. Sie wurde von {from} {route, select, server {über den eigenen Mailserver der Organisation} other {über das SMTP-Relay {host}}} gesendet.\n\nWenn Sie diese Nachricht erhalten haben, werden Einladungen, Benachrichtigungen und Mitteilungen genauso zugestellt. Sie müssen nichts weiter tun.",
   "notifications.request.about": "{text}",
   "notifications.request.asked":
     "{kind, select, confirmation {{who} bittet Sie, eine Aktion zu bestätigen} access {{named, select, yes {{who} bittet um Zugriff auf „{name}“} other {{who} bittet um Zugriff auf eine Datei}}} grant {{who} bittet Sie um eine Berechtigung} exception {{who} bittet um eine Ausnahme von einer Regel} other {{who} bittet Sie um eine Entscheidung}}",

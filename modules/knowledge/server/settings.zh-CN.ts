@@ -9,7 +9,7 @@ export default {
     description: "只用提问者可读的原文给出同事建议。每位员工可隐藏或恢复自己的贡献。",
   },
   "knowledge.extractChatTopics": {
-    label: "从共享 Chat 空间提取主题",
+    label: "从共享聊天空间提取主题",
     description: "在空间管理员允许的内部空间，从消息中提取带原文引用的项目、客户和主题。",
   },
   "knowledge.extractMeetings": {
@@ -73,7 +73,7 @@ export default {
   },
   "knowledge.suggestOntologyTypes": {
     label: "推荐反复出现的主题为组织类型",
-    description: "至少三条管理员目前可读的共享消息提到同一未分类主题时，允许将它保存为可编辑的类型草稿。",
+    description: "当管理员目前可读的共享消息中至少有三条提到同一未分类主题时，允许将其保存为可编辑的类型草稿。",
   },
   "knowledge.uploadTextMaxMiB": {
     label: "上传文件的文本提取上限（MiB）",

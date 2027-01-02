@@ -89,10 +89,10 @@ test("a restore report translates actions and skipped steps without changing jou
     await expect(page.getByRole("table", { name: "復元の内容" })).toContainText("セッション：\u0662\u0663");
     await expect(page.getByText("項目 11 ～ 12 がありません。")).toBeVisible();
     const applied = page.getByRole("table", { name: "再適用した項目" });
-    await expect(applied).toContainText("OpenAI の drive.file 234 へのアクセス権を取り消す。");
+    await expect(applied).toContainText("OpenAI の drive.file 234 へのアクセス権を取り消します。");
     await expect(applied).toContainText("authorization.access.changed");
     const skipped = page.getByRole("table", { name: "スキップした項目" });
-    await expect(skipped).toContainText("Microsoft の利用を停止する。");
+    await expect(skipped).toContainText("Microsoft の利用を停止します。");
     await expect(skipped).toContainText("バックアップにこのメンバー登録がありません。");
     await expect(page.locator("body")).not.toContainText("diagnostic");
   } finally {

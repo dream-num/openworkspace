@@ -10,8 +10,8 @@ export default {
   "drive.creation.kind.board": "Whiteboards",
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Ordner",
-  "drive.creation.kind.upload": "Datei hochladen",
-  "drive.nearby.off": "Ihre Organisation erlaubt es nicht, Dateien von Computern in der Nähe zu holen.",
+  "drive.creation.kind.upload": "Dateiupload",
+  "drive.nearby.off": "Ihre Organisation erlaubt es nicht, Dateien von Computern in der Nähe abzurufen.",
   "drive.approvals.completed":
     "{outcome, select, approved {Datei genehmigt} declined {Datei abgelehnt} other {Dateiprüfung beendet}}: {name} (Version {version})",
   "drive.governance.departmentGone":

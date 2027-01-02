@@ -20,13 +20,13 @@ export default {
   "identity.platformSchedule.summary":
     "Informe setmanal, {start}–{end}. Fitxers afegits: {added}. Fitxers modificats: {changed}.",
   "identity.platformSchedule.quiet":
-    "Informe setmanal, {start}–{end}. Cap fitxer que encara sigui aquí es va afegir o modificar aquella setmana.",
+    "Informe setmanal, {start}–{end}. Cap dels fitxers que encara hi ha aquí no es va afegir ni modificar aquella setmana.",
   "identity.platformSchedule.more": "i {count} més",
   "identity.platformSchedule.stillPresent":
     "L’informe enumera els fitxers que encara són aquí i que es van afegir o modificar durant la setmana.",
   "identity.platformSchedule.refused": "El compte d’informes no té accés a l’informe setmanal.",
   "identity.platformLink.invitation":
-    "Enllaça el compte de xat amb Open Workspace per fer servir mencions. Revisa i confirma l’enllaç a {url}",
+    "Inicia la sessió a Open Workspace, comprova tots dos comptes i enllaça el compte de xat. Després torna a enviar el missatge. {url}",
   "identity.platformLink.privateRefused":
     "El bot no t’ha pogut escriure en privat per enllaçar el compte. Permet-li enviar missatges privats (a Teams, afegeix la seva aplicació per a tu) i torna’l a mencionar.",
   "identity.platformLink.privateRefused.googlechat":

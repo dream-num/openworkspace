@@ -4,14 +4,14 @@ export default {
   "drive.creation.kind": "La tua organizzazione ha disattivato la creazione di file di tipo «{kind}».",
   "drive.creation.kind.doc": "Documenti",
   "drive.creation.kind.smartdoc": "Documenti intelligenti",
-  "drive.creation.kind.sheet": "Fogli di lavoro",
+  "drive.creation.kind.sheet": "Fogli di calcolo",
   "drive.creation.kind.slide": "Presentazioni",
-  "drive.creation.kind.base": "Tabelle intelligenti",
+  "drive.creation.kind.base": "Base",
   "drive.creation.kind.board": "Lavagne",
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Cartella",
   "drive.creation.kind.upload": "Caricamento di file",
-  "drive.nearby.off": "La tua organizzazione non consente di prendere file dai computer vicini.",
+  "drive.nearby.off": "La tua organizzazione non consente di ricevere file dai computer vicini.",
   "drive.approvals.completed":
     "{outcome, select, approved {File approvato} declined {File rifiutato} other {Revisione del file conclusa}}: {name} (versione {version})",
   "drive.governance.departmentGone":

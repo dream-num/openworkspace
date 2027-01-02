@@ -38,7 +38,7 @@ export default {
     "{allDay, select, yes {{start}, todo el día} other {{start}}}{repeats, select, yes {, se repite} other {}}",
   "calendar.invitationMail.cancelled": "Cancelación: {title}",
   "calendar.invitationMail.subject": "Invitación: {title}",
-  "calendar.locationDisabled": "Las ubicaciones de trabajo están desactivadas en tu organización.",
+  "calendar.locationDisabled": "Los lugares de trabajo están desactivados en tu organización.",
   "calendar.reconnect.body": "Se ha pausado la sincronización de {account}. Vuelve a iniciar sesión para reanudarla.",
   "calendar.reconnect.title": "Volver a conectar {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Evento del calendario}}",

@@ -13,7 +13,7 @@
     },
     "ja-JP": {
       "name": "AI モデル",
-      "description": "モデル提供元、利用できるモデル、各モジュールの用途を管理します。すべての呼び出しに共通のサービスで組織のポリシーと予算を適用します。"
+      "description": "モデルプロバイダへの接続、提供されるモデル、各モジュールが宣言した用途を管理します。すべての呼び出しは単一のサービスを経由し、組織のポリシーと予算が適用されます。"
     },
     "ko-KR": {
       "name": "AI 모델",
@@ -33,11 +33,11 @@
     },
     "pt-BR": {
       "name": "Modelos de IA",
-      "description": "Gerencie provedores, modelos disponíveis e usos declarados pelos módulos. Um serviço comum aplica as políticas e os orçamentos da organização a cada chamada."
+      "description": "Gerencie provedores de modelos, os modelos disponíveis e os usos declarados pelos módulos. Um único serviço aplica as políticas e os orçamentos da organização a cada chamada."
     },
     "ar-SA": {
       "name": "نماذج الذكاء الاصطناعي",
-      "description": "أدِر موفري النماذج والنماذج المتاحة والاستخدامات التي تحددها الوحدات. تمر جميع الاستدعاءات عبر خدمة واحدة تطبّق سياسات المؤسسة وميزانياتها."
+      "description": "أدِر مزوّدي النماذج والنماذج المتاحة والاستخدامات التي تحددها الوحدات، بحيث تمر جميع الاستدعاءات عبر خدمة واحدة تطبّق سياسات المؤسسة وميزانياتها."
     },
     "zh-HK": {
       "name": "AI 模型",
@@ -49,7 +49,7 @@
     },
     "it-IT": {
       "name": "Modelli IA",
-      "description": "Connessioni ai fornitori, modelli disponibili e utilizzi dichiarati dai moduli in un unico servizio, nel rispetto delle regole e dei budget dell’organizzazione."
+      "description": "Connessioni ai fornitori di modelli, modelli disponibili e utilizzi dichiarati dai moduli in un unico servizio, nel rispetto dei criteri e dei budget dell’organizzazione."
     },
     "ru-RU": {
       "name": "Модели ИИ",
@@ -61,7 +61,7 @@
     },
     "sk-SK": {
       "name": "Modely AI",
-      "description": "Pripojenia k poskytovateľom, dostupné modely a použitia určené modulmi v jednej službe podľa pravidiel a rozpočtov organizácie."
+      "description": "Pripojenia k poskytovateľom modelov, ponúkané modely a použitia deklarované modulmi, volané cez jednu službu podľa pravidiel a rozpočtov organizácie."
     },
     "id-ID": {
       "name": "Model AI",
@@ -69,11 +69,11 @@
     },
     "vi-VN": {
       "name": "Mô hình AI",
-      "description": "Kết nối nhà cung cấp, các mô hình và mục đích sử dụng do mô-đun khai báo trong một dịch vụ tuân thủ chính sách và ngân sách của tổ chức."
+      "description": "Kết nối đến các nhà cung cấp mô hình, các mô hình được cung cấp và mục đích sử dụng do mô-đun khai báo, được gọi qua một dịch vụ duy nhất theo chính sách và ngân sách của tổ chức."
     },
     "fa-IR": {
       "name": "مدل‌های هوش مصنوعی",
-      "description": "اتصال به ارائه‌دهندگان، مدل‌های موجود و کاربردهای اعلام‌شدهٔ ماژول‌ها در یک سرویس مشترک، مطابق سیاست‌ها و بودجهٔ سازمان."
+      "description": "اتصال به ارائه‌دهندگان مدل، مدل‌های موجود و کاربردهای اعلام‌شدهٔ ماژول‌ها از طریق یک سرویس واحد و مطابق با خط‌مشی‌ها و بودجهٔ سازمان."
     }
   }
 }

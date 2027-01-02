@@ -32,7 +32,7 @@ export default {
   "localization.reload": "Wczytaj ustawienia ponownie",
   "localization.packs.title": "Pakiety językowe",
   "localization.packs.lead":
-    "Członkowie widzą teksty interfejsu organizacji zamiast standardowych. Zmień wybrane teksty, np. nazwy produktów, lub dodaj cały język, jeśli pakietami zarządza się we wdrożeniu.",
+    "Własne teksty interfejsu organizacji wyświetlane członkom zamiast domyślnych tekstów wydania. Zmień wybrane komunikaty, np. nazwy produktów, lub dodaj cały język, jeśli wdrożenie zarządza pakietami.",
   "localization.packs.loading": "Wczytywanie pakietów językowych.",
   "localization.packs.mode.bundled":
     "W przypadku pakietów wbudowanych organizacja może edytować tłumaczenia w językach, które przeszły weryfikację.",
@@ -52,7 +52,7 @@ export default {
   "localization.packs.open": "Zarządzaj pakietem „{language}”",
   "localization.packs.needsManaged": "Wymaga zarządzanych pakietów językowych",
   "localization.packs.languageLead":
-    "Członkowie korzystający z tego języka widzą w pierwszej kolejności opublikowane tu teksty. Każde tłumaczenie zachowuje angielski oryginał. Jeśli zmieni się on w nowym wydaniu, tłumaczenie zniknie do czasu aktualizacji.",
+    "Teksty opublikowane tutaj wyświetlają się członkom Twojej organizacji w tym języku przed tekstami z wydania. Każde tłumaczenie zachowuje przypisany angielski oryginał – gdy zmieni się on w nowym wydaniu, tekst przestanie się wyświetlać do czasu aktualizacji.",
   "localization.packs.coverage": "Pokrycie",
   "localization.packs.current": "Wersja {version}, opublikowano {when}",
   "localization.packs.notPublished": "Organizacja nie opublikowała pakietu dla tego języka.",
@@ -73,12 +73,15 @@ export default {
   "localization.packs.draft": "(wersja robocza)",
   "localization.packs.remove": "Usuń",
   "localization.packs.removeText": "Usuń tekst {id}",
-  "localization.packs.more": "Dodatkowe teksty w pakiecie: {count}.",
+  "localization.packs.more":
+    "W pakiecie {count, plural, one {jest jeszcze # tekst} few {są jeszcze # teksty} many {jest jeszcze # tekstów} other {jest jeszcze # tekstu}}.",
   "localization.packs.glossary": "Identyfikator glosariusza (opcjonalny)",
   "localization.packs.check": "Sprawdź",
   "localization.packs.publish": "Opublikuj",
-  "localization.packs.valid": "Można opublikować. Teksty: {entries}, sprawdzono: {reviewed}.",
-  "localization.packs.invalid": "Liczba problemów uniemożliwiających publikację pakietu: {count}.",
+  "localization.packs.valid":
+    "Gotowe do publikacji: {entries, plural, one {# tekst} few {# teksty} many {# tekstów} other {# tekstu}}, sprawdzono: {reviewed}.",
+  "localization.packs.invalid":
+    "{count, plural, one {# problem uniemożliwia} few {# problemy uniemożliwiają} many {# problemów uniemożliwia} other {# problemu uniemożliwia}} publikację pakietu.",
   "localization.packs.finding.locale": "Nieobsługiwany język interfejsu.",
   "localization.packs.finding.mode": "Publikowanie tego pakietu wymaga trybu zarządzanego.",
   "localization.packs.finding.id": "Nieprawidłowy identyfikator komunikatu. Użyj nazwy takiej jak drive.moveToTrash.",
@@ -107,9 +110,9 @@ export default {
   "localization.learning.title": "Informacja o danych do uczenia AI",
   "localization.learning.contentOn": "W Twoim dziale włączono zbieranie treści w tych aplikacjach: {apps}.",
   "localization.learning.contentOff":
-    "W Twoim dziale zbieranie treści jest wyłączone. Jeśli się nie sprzeciwisz, zbierane będą tylko dane o strukturze przepływów pracy.",
+    "W Twoim dziale zbieranie treści jest wyłączone. Jeśli nie zrezygnujesz, zbierane będą tylko dane o strukturze przepływów pracy.",
   "localization.learning.optOutContent": "Nie zezwalaj na zbieranie treści do trenowania modeli",
-  "localization.learning.optOutStructure": "Nie zezwalaj nawet na zbieranie samej struktury przepływów pracy",
+  "localization.learning.optOutStructure": "Nie zezwalaj na zbieranie samej struktury przepływów pracy",
   "localization.learning.requestErasure": "Usuń moje dane do uczenia",
   "localization.learning.saved": "Zapisano ustawienie prywatności danych do uczenia.",
   "localization.learning.erased": "Zarejestrowano prośbę o usunięcie danych do uczenia.",

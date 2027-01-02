@@ -3,10 +3,13 @@
   "description": "Search what you can currently read, and explore how people, documents and messages connect.",
   "order": 100,
   "translations": {
-    "zh-CN": { "name": "知识", "description": "搜索当前有权阅读的内容，并了解人员、文档和消息之间的关联。" },
+    "zh-CN": {
+      "name": "知识库",
+      "description": "搜索当前有权阅读的内容，并了解人员、文档和消息之间的关联。"
+    },
     "zh-TW": {
-      "name": "知識",
-      "description": "搜尋您目前有權閱讀的內容，並探索人員、文件及訊息之間的關聯。"
+      "name": "知識庫",
+      "description": "搜尋你目前有權閱讀的內容，並探索人員、文件及訊息之間的關聯。"
     },
     "ja-JP": {
       "name": "ナレッジ",
@@ -45,7 +48,7 @@
       "description": "Cerca el contingut que pots llegir ara i explora les relacions entre persones, documents i missatges."
     },
     "it-IT": {
-      "name": "Conoscenza",
+      "name": "Conoscenze",
       "description": "Cerca nei contenuti che puoi leggere ed esplora le relazioni tra persone, documenti e messaggi."
     },
     "ru-RU": {
@@ -62,7 +65,7 @@
     },
     "id-ID": {
       "name": "Pengetahuan",
-      "description": "Telusuri konten yang dapat Anda baca saat ini dan jelajahi hubungan antara orang, dokumen, dan pesan."
+      "description": "Cari konten yang dapat Anda baca saat ini dan jelajahi hubungan antara orang, dokumen, dan pesan."
     },
     "vi-VN": {
       "name": "Kiến thức",
@@ -70,7 +73,7 @@
     },
     "fa-IR": {
       "name": "دانش",
-      "description": "در محتوایی که اکنون می‌توانید بخوانید جستجو کنید و ارتباط افراد، سندها و پیام‌ها را ببینید."
+      "description": "در محتوایی که اکنون می‌توانید بخوانید جست‌وجو کنید و ارتباط افراد، سندها و پیام‌ها را ببینید."
     }
   }
 }

@@ -10,7 +10,7 @@ export default {
   "mail.access.appPasswords.help":
     "Créez un mot de passe dédié à Apple Mail, Thunderbird ou une autre application de messagerie externe. Il ne s’affiche qu’une fois.",
   "mail.access.appPasswords.nameLabel": "Libellé du client ou de l’appareil",
-  "mail.access.appPasswords.namePlaceholder": "MacBook Mail, Thunderbird…",
+  "mail.access.appPasswords.namePlaceholder": "Mail sur MacBook, Thunderbird…",
   "mail.access.appPasswords.prefix": "Préfixe : {prefix}",
   "mail.access.appPasswords.revoke": "Révoquer",
   "mail.access.appPasswords.secretBanner": "Copiez ce mot de passe d’application maintenant. Il ne sera plus affiché.",
@@ -24,7 +24,7 @@ export default {
   "mail.access.popDisabledNote": "L’administrateur de l’organisation a désactivé l’accès POP externe.",
   "mail.access.popHeading": "POP3 (courrier entrant)",
   "mail.access.smtpHeading": "SMTP (courrier sortant)",
-  "mail.access.title": "Configuration du client POP et IMAP",
+  "mail.access.title": "Configuration des clients POP et IMAP",
   "mail.add.add": "Ajouter une boîte aux lettres",
   "mail.add.address": "Adresse e-mail",
   "mail.add.back": "Retour",
@@ -100,7 +100,7 @@ export default {
   "mail.admin.alreadyMember":
     "Cette personne fait déjà partie de la boîte aux lettres. Modifiez ses autorisations dans la liste des membres.",
   "mail.admin.appleGuide":
-    "Autorisez {imap} et {smtp}. Dans Messagerie, choisissez « Autre messagerie (IMAP) », sélectionnez iCloud Mail et saisissez un mot de passe pour application.",
+    "Autorisez {imap} et {smtp}. Dans Messagerie, choisissez « Autre messagerie (IMAP) », sélectionnez iCloud Mail et saisissez un mot de passe d’application.",
   "mail.admin.askForDomain":
     "Demandez à un administrateur des domaines d’ajouter le domaine et de vous communiquer l’enregistrement TXT.",
   "mail.admin.check.domains": "Domaine de démonstration uniquement",
@@ -208,7 +208,7 @@ export default {
   "mail.admin.gateway.enable": "Acheminer le courrier destiné à l’extérieur via cette passerelle SMTP",
   "mail.admin.gateway.from": "Adresse de l’expéditeur (facultatif)",
   "mail.admin.gateway.fromName": "Nom de l’expéditeur (facultatif)",
-  "mail.admin.gateway.fromNamePlaceholder": "Workspace Mail",
+  "mail.admin.gateway.fromNamePlaceholder": "Messagerie de l’espace de travail",
   "mail.admin.gateway.fromPlaceholder": "no-reply@example.com",
   "mail.admin.gateway.hint":
     "Acheminez tout le courrier destiné à l’extérieur via une passerelle relais SMTP commune à l’organisation.",
@@ -231,14 +231,14 @@ export default {
   "mail.admin.imapServers": "Serveurs IMAP et SMTP autorisés : {servers}",
   "mail.admin.imapSettings": "Comptes iCloud et autres comptes IMAP",
   "mail.admin.importScopes":
-    "Pour importer d’anciens messages, autorisez {google} dans l’application Google ou l’autorisation déléguée {microsoft} avec accès hors connexion dans Microsoft Entra.",
+    "Pour importer d’anciens messages, accordez l’accès {google} dans l’application Google ou l’autorisation déléguée {microsoft} avec accès hors connexion dans Microsoft Entra.",
   "mail.admin.incomplete": "Configuration incomplète",
   "mail.admin.lead":
     "Le serveur de messagerie de l’organisation utilise le service de messagerie natif d’Open Workspace, accessible uniquement depuis le serveur de l’espace de travail.",
   "mail.admin.loading": "Chargement…",
   "mail.admin.mail.settings.name": "Messagerie",
   "mail.admin.mailbox": "Boîte aux lettres",
-  "mail.admin.mailboxCreated": "Boîte aux lettres {address} provisionnée.",
+  "mail.admin.mailboxCreated": "Boîte aux lettres {address} créée.",
   "mail.admin.manage": "Gérer",
   "mail.admin.manageDomains": "Gérer les domaines de l’entreprise",
   "mail.admin.membersOf": "Membres de {address}",
@@ -276,7 +276,7 @@ export default {
   "mail.admin.providerNeedsServer": "Autorisez les serveurs IMAP entrant et SMTP sortant ci-dessous.",
   "mail.admin.providers": "Services autorisés pour connecter une boîte",
   "mail.admin.providerSettings": "Paramètres du fournisseur",
-  "mail.admin.provisionNew": "Créer une boîte aux lettres d’organisation",
+  "mail.admin.provisionNew": "Créer une boîte aux lettres de l’organisation",
   "mail.admin.read": "Lire",
   "mail.admin.redirectUri": "URI de redirection à enregistrer auprès de Google et Microsoft :",
   "mail.admin.region": "courrier conservé dans la région {region}",
@@ -324,13 +324,13 @@ export default {
   "mail.admin.security.action.spam": "Distribuer dans le dossier Spam",
   "mail.admin.security.blockExecutables": "Bloquer les pièces jointes exécutables (.exe, .bat, .vbs)",
   "mail.admin.security.hint":
-    "Configurez le filtrage du spam, le blocage des pièces jointes infectées, leur taille maximale (par défaut 25 MB à l’envoi et 50 MB à la réception) et les mentions légales obligatoires ajoutées au bas de chaque message sortant.",
+    "Configurez le filtrage du spam, le blocage des pièces jointes infectées, leur taille maximale (par défaut 25 Mo à l’envoi et 50 Mo à la réception) et les mentions légales obligatoires ajoutées au bas de chaque message sortant.",
   "mail.admin.security.legalHint":
     "Le serveur l’ajoute automatiquement aux messages sortants en texte brut et en HTML. Les expéditeurs ne peuvent pas la supprimer.",
   "mail.admin.security.legalPlaceholder": "Avis de confidentialité ajouté à tous les messages sortants…",
   "mail.admin.security.legalSignature": "Mentions légales obligatoires",
-  "mail.admin.security.maxInboundMb": "Taille maximale des pièces jointes entrantes (MB)",
-  "mail.admin.security.maxOutboundMb": "Taille maximale des pièces jointes sortantes (MB)",
+  "mail.admin.security.maxInboundMb": "Taille maximale des pièces jointes entrantes (Mo)",
+  "mail.admin.security.maxOutboundMb": "Taille maximale des pièces jointes sortantes (Mo)",
   "mail.admin.security.save": "Enregistrer la politique de sécurité",
   "mail.admin.security.spamAction": "Traitement du spam",
   "mail.admin.security.spamFilter": "Filtrer les spams",
@@ -344,8 +344,9 @@ export default {
   "mail.admin.senders": "Adresses d’envoi de l’organisation",
   "mail.admin.sendersHint":
     "Choisissez une boîte dédiée sur ce serveur. Le compte de service peut envoyer de nouveaux messages après approbation par la personne chargée de la validation du flux de travail.",
-  "mail.admin.server": "Statut",
-  "mail.admin.serverHint": "Vérifiez si l’organisation dispose d’un serveur de messagerie et s’il répond actuellement.",
+  "mail.admin.server": "Statut du serveur de messagerie OWS",
+  "mail.admin.serverHint":
+    "Les organisations qui connectent uniquement des boîtes existantes peuvent laisser le serveur de messagerie OWS non configuré.",
   "mail.admin.settings": "Paramètres",
   "mail.admin.setupDomain": "Validez un domaine de votre organisation et vérifiez la distribution des messages.",
   "mail.admin.setupExternal": "Connectez Gmail, Microsoft 365 ou une boîte IMAP comme iCloud.",
@@ -359,7 +360,7 @@ export default {
   "mail.admin.startTestHint":
     "Testez le courrier sur cette machine avec Alice et Bob dans le domaine de démonstration openworkspace.test. Rien n’est envoyé sur Internet.",
   "mail.admin.startTestThen":
-    "Exécutez la commande dans un terminal sur la machine qui héberge l’espace de travail, puis redémarrez l’espace. Une nouvelle exécution conserve les comptes et les messages existants.",
+    "Exécutez la commande dans un terminal sur la machine qui héberge l’espace de travail, puis redémarrez l’espace de travail. Une nouvelle exécution conserve les comptes et les messages existants.",
   "mail.admin.state": "Statut",
   "mail.admin.successorMailbox": "Boîte du successeur",
   "mail.admin.tabs.delivery": "Distribution",
@@ -370,7 +371,7 @@ export default {
     "Validez la propriété du domaine, puis vérifiez que le serveur de messagerie accepte les messages destinés à ce domaine.",
   "mail.admin.tabs.external": "Services de messagerie",
   "mail.admin.tabs.externalHelp":
-    "Choisissez les fournisseurs que les membres peuvent connecter. Chacun se connecte à sa boîte aux lettres dans Messagerie.",
+    "Gérez les domaines de messagerie, l’accès aux fournisseurs et les connexions aux serveurs.",
   "mail.admin.tabs.mailboxes": "Boîtes aux lettres",
   "mail.admin.tabs.mailboxesHelp":
     "Recherchez un membre pour lui attribuer une boîte, gérer des adresses partagées ou transférer la gestion du courrier.",
@@ -379,7 +380,7 @@ export default {
     "Copiez les anciens messages dans les boîtes de l’organisation. La connexion d’un compte personnel se fait séparément.",
   "mail.admin.tabs.overview": "Configuration",
   "mail.admin.tabs.overviewHelp":
-    "Choisissez comment recevoir les messages. Utilisez votre domaine pour les boîtes de l’organisation ou autorisez les membres à connecter des comptes existants.",
+    "Les collaborateurs peuvent utiliser des boîtes d’entreprise existantes ou des boîtes hébergées par OWS. Configurez les notifications système séparément.",
   "mail.admin.tabs.rules": "Routage et sécurité",
   "mail.admin.tabs.rulesHelp":
     "Définissez les règles de distribution, les clients autorisés et les politiques de filtrage et de passerelle de l’organisation.",
@@ -404,7 +405,7 @@ export default {
   "mail.ai.ask.scope": "Portée de la question",
   "mail.ai.ask.scopeMailbox": "Cette boîte aux lettres",
   "mail.ai.ask.scopeThread": "Cette conversation",
-  "mail.ai.ask.submit": "Poser une question",
+  "mail.ai.ask.submit": "Demander",
   "mail.starters.compose": "Comment souhaitez-vous améliorer ce brouillon ?",
   "mail.starters.search": "Comment souhaitez-vous affiner cette recherche ?",
   "mail.starters.inbox": "Que souhaitez-vous faire de vos e-mails ?",
@@ -575,7 +576,7 @@ export default {
   "mail.compose.redo": "Rétablir la modification",
   "mail.compose.removeCard": "Retirer {name}",
   "mail.compose.removeFile": "Retirer {name}",
-  "mail.compose.removeFormatting": "Effacer la mise en forme",
+  "mail.compose.removeFormatting": "Supprimer la mise en forme",
   "mail.compose.restore": "Restaurer",
   "mail.compose.saveClose": "Enregistrer et fermer",
   "mail.compose.saved": "Brouillon enregistré",
@@ -611,7 +612,7 @@ export default {
   "mail.delivery.unavailable": "Informations de distribution indisponibles",
   "mail.desk.archive": "Archiver {subject}",
   "mail.desk.archived": "Archivé : {subject}",
-  "mail.desk.drafted": "Une réponse est prête. Modifiez ce que vous voulez.",
+  "mail.desk.drafted": "Une réponse est prête. Modifiez ce que vous souhaitez.",
   "mail.desk.headline": "{count, plural, one {# e-mail non lu} other {# e-mails non lus}}",
   "mail.desk.latest":
     "{count, plural, =0 {{name} : {subject}} one {# e-mail non lu. {name} : {subject}} other {# e-mails non lus. {name} : {subject}}}",
@@ -642,8 +643,8 @@ export default {
   "mail.desk.text": "L’e-mail",
   "mail.desk.to": "Répondre à {name}",
   "mail.desk.toMe": "À moi, {time}",
-  "mail.desk.unread": "{count, plural, other {# non lus}}",
-  "mail.desk.unsent": "La réponse à {name} n’est pas partie. Vérifiez dans la messagerie.",
+  "mail.desk.unread": "{count, plural, one {# non lu} other {# non lus}}",
+  "mail.desk.unsent": "La réponse à {name} n’a pas été envoyée. Vérifiez dans Messagerie.",
   "mail.desk.goes": "Cette réponse sera envoyée à {name}. Envoyez-la à nouveau pour confirmer.",
   "mail.desk.already":
     "Une réponse précédente à {name} a déjà été envoyée. Envoyez à nouveau pour envoyer aussi celle-ci.",
@@ -660,7 +661,7 @@ export default {
   "mail.files.noPreview": "L’aperçu de ce fichier n’est pas disponible.",
   "mail.files.select": "Sélectionner « {subject} »",
   "mail.files.selectPage": "Sélectionner tous les messages de cette page",
-  "mail.files.textTruncated": "Seuls les 2 premiers MiB sont affichés. Téléchargez le fichier pour lire la suite.",
+  "mail.files.textTruncated": "Seuls les 2 premiers Mio sont affichés. Téléchargez le fichier pour lire la suite.",
   "mail.folder.all": "Tous les messages",
   "mail.folder.drafts": "Brouillons",
   "mail.folder.inbox": "Boîte de réception",
@@ -742,7 +743,7 @@ export default {
   "mail.import.personal.workerToggle": "Options avancées : enregistrement d’un processus d’importation privé",
   "mail.import.personalTitle": "Importer d’anciens messages",
   "mail.import.personalUnavailable":
-    "Votre organisation n’autorise pas de nouveaux imports personnels pour cette boîte aux lettres.",
+    "Votre organisation n’autorise pas de nouvelles importations personnelles pour cette boîte aux lettres.",
   "mail.import.port": "Port IMAP",
   "mail.import.prepare": "Saisir les identifiants dédiés",
   "mail.import.providerToken":
@@ -801,7 +802,7 @@ export default {
   "mail.import.wizard.queue": "Enregistrer dans la file d’attente",
   "mail.import.wizard.refresh": "Actualiser les tâches",
   "mail.import.wizard.removeRow": "Supprimer",
-  "mail.import.wizard.retry": "Reprendre / réessayer les échecs",
+  "mail.import.wizard.retry": "Reprendre / réessayer les éléments en échec",
   "mail.import.wizard.sourcePlaceholder": "user@legacy.example",
   "mail.import.wizard.start": "Démarrer la migration groupée",
   "mail.import.wizard.started": "Tâche de migration « {name} » mise à jour.",
@@ -912,7 +913,7 @@ export default {
   "mail.read.someImagesFailed": "Impossible de récupérer {count, plural, one {# image} other {# images}}.",
   "mail.read.tries": "{count, plural, one {# tentative} other {# tentatives}}",
   "mail.routing.accessHelp":
-    "Développez les autorisations des membres pour vérifier le rôle et la boîte de la personne. Choisissez « Personne » pour trouver l’origine d’une restriction d’envoi.",
+    "Développez les autorisations des membres pour vérifier leur rôle et leur boîte. Choisissez « Personne » pour trouver l’origine d’une restriction d’envoi.",
   "mail.routing.accessTitle": "Vérifier pourquoi un membre ne peut pas envoyer de messages",
   "mail.routing.active": "Actif",
   "mail.routing.activeHint":
@@ -1058,7 +1059,7 @@ export default {
   "mail.services.allProviders": "Tous les fournisseurs",
   "mail.services.allStates": "Tous les états",
   "mail.services.allow": "Autoriser les envois externes",
-  "mail.services.bound": "Déconnectez les comptes avant de supprimer le service ou de changer de fournisseur.",
+  "mail.services.bound": "Déconnectez les comptes associés avant de supprimer ce service ou de changer de fournisseur.",
   "mail.services.cancel": "Annuler",
   "mail.services.check": "Vérifier les MX actuels",
   "mail.services.checkMx": "Courrier externe autorisé. Vérifiez les MX et la livraison.",
@@ -1080,7 +1081,7 @@ export default {
   "mail.services.match": "MX conformes. Confirmez la réception dans la boîte de test.",
   "mail.services.mismatch": "Vérifiez les cibles MX et la propagation DNS avant de retirer l’ancien service.",
   "mail.services.name": "Nom du service",
-  "mail.services.observed": "Enregistrements MX actuels {records}",
+  "mail.services.observed": "Enregistrements MX actuels : {records}",
   "mail.services.pause": "Bloquer les envois externes",
   "mail.services.pending": "Vérifier la configuration",
   "mail.services.primary": "Principal",
@@ -1090,19 +1091,19 @@ export default {
   "mail.services.scope": "Accès au service",
   "mail.services.missingDepartment": "Service indisponible ({id})",
   "mail.services.scopeHint":
-    "Tous par défaut. Pour limiter l’accès, sélectionnez des services avec leurs sous-services ou des membres.",
+    "Tout le monde par défaut. Sélectionnez des services (sous-services compris) ou des membres pour limiter l’accès.",
   "mail.services.scopeSend":
-    "Change le réglage par défaut de l’organisation. Les exceptions par service et par membre restent en vigueur.",
+    "Cela modifie le paramètre par défaut de l’organisation. Les exceptions par service et par membre continuent de s’appliquer.",
   "mail.services.sesApply": "Utiliser le point de terminaison SMTP de SES",
   "mail.services.sesHint":
-    "Vérifiez le domaine et DKIM dans SES. Utilisez les identifiants SMTP régionaux et demandez l’accès à la production avant tout envoi à une adresse non vérifiée.",
+    "Vérifiez votre domaine d’envoi et DKIM dans SES. Utilisez les identifiants SMTP de cette région et demandez l’accès en production avant d’envoyer des messages à des destinataires non vérifiés.",
   "mail.services.sesReceive":
-    "Utilisez le point d’entrée Amazon SES Mail Manager comme cible MX. Configurez un relais vers un hôte OWS distinct et testez-le avant de modifier le DNS.",
+    "Avec Amazon SES Mail Manager, utilisez le point d’entrée comme cible MX. Créez une règle de relais vers un hôte OWS distinct et testez la distribution avant de modifier le DNS.",
   "mail.services.sesRegion": "Région Amazon SES",
   "mail.services.setPrimary": "Définir comme principal",
   "mail.services.target": "Hôte MX attendu",
   "mail.services.totals":
-    "Services {services, number} · Hébergés {native, number} · Connectés {connected, number} · Partagés {shared, number} · À reconnecter {reconnect, number}",
+    "Services gérés {services, number} · Comptes hébergés {native, number} · Comptes connectés {connected, number} · Partagés {shared, number} · À reconnecter {reconnect, number}",
   "mail.services.unfinished": "Configuration en cours",
   "mail.setup.accepted": "Le relais SMTP a accepté le message. Vérifiez la boîte de réception de {to}.",
   "mail.setup.access": "Autoriser l’accès des clients de messagerie",
@@ -1112,16 +1113,16 @@ export default {
   "mail.setup.allowBoth": "Autorisez les employés à envoyer, recevoir et importer des messages via ces serveurs.",
   "mail.setup.allowed": "Serveurs autorisés · {hosts}",
   "mail.setup.allowGateway":
-    "Utilisez TLS et n’autorisez que les adresses IP de la passerelle. Testez le transfert avant de modifier les MX.",
+    "Utilisez TLS et n’autorisez que les adresses IP de la passerelle. Testez le transfert avant de modifier les enregistrements MX.",
   "mail.setup.allowHint": "Autorisez les employés à se connecter à {hosts} et à importer les messages.",
   "mail.setup.allowPublic": "Activez TLS et autorisez le trafic TCP entrant sur le port 25.",
-  "mail.setup.allowServers": "Ajouter les hôtes à la liste d’autorisation",
+  "mail.setup.allowServers": "Ajouter des hôtes à la liste d’autorisation",
   "mail.setup.applyInternal": "Accepter uniquement le courrier interne pour cette organisation",
   "mail.setup.appPassword": "Mot de passe d’application",
-  "mail.setup.askOwner": "Demandez à un administrateur de l’espace de configurer l’envoi des notifications.",
-  "mail.setup.assign": "Attribuer une boîte à un membre",
+  "mail.setup.askOwner": "Demandez à un administrateur de l’espace de travail de configurer l’envoi des notifications.",
+  "mail.setup.assign": "Attribuer une boîte aux lettres à un membre",
   "mail.setup.assignHint":
-    "Commencez par un membre. Créez une adresse ou attribuez une boîte existante sur le serveur de messagerie.",
+    "Commencez par un membre. Créez une adresse ou attribuez une boîte aux lettres existante sur le serveur de messagerie.",
   "mail.setup.at.dns": "Fournisseur DNS",
   "mail.setup.at.filter": "Passerelle de sécurité",
   "mail.setup.at.network": "Déploiement de la messagerie",
@@ -1141,7 +1142,7 @@ export default {
   "mail.setup.copyFailed": "Sélectionnez la valeur et copiez-la manuellement.",
   "mail.setup.cutover":
     "N’utilisez la passerelle ou l’hôte de messagerie comme cible MX qu’une fois le routage opérationnel. Conservez les enregistrements d’expéditeur existants et intégrez les modifications requises par le fournisseur d’envoi.",
-  "mail.setup.defaults": "Recommander une boîte aux employés",
+  "mail.setup.defaults": "Recommander une boîte aux lettres aux employés",
   "mail.setup.direct": "Recevoir directement",
   "mail.setup.directHelp":
     "OWS accepte les e-mails provenant d’Internet. Vérifiez d’abord la protection contre les spams et les logiciels malveillants.",
@@ -1158,7 +1159,7 @@ export default {
   "mail.setup.employee.code": "Confirmez votre adresse professionnelle et saisissez votre mot de passe d’application.",
   "mail.setup.employee.existing": "Ouvrez la Messagerie et autorisez l’accès à votre boîte aux lettres.",
   "mail.setup.employee.hosted":
-    "Une fois votre boîte attribuée, ouvrez la Messagerie dans OWS. Aucun mot de passe supplémentaire n’est nécessaire.",
+    "Une fois votre boîte aux lettres attribuée, ouvrez la Messagerie dans OWS. Aucun mot de passe supplémentaire n’est nécessaire.",
   "mail.setup.employee.notices": "Aucune configuration. Chaque personne reçoit les notifications à son adresse e-mail.",
   "mail.setup.employee.relay":
     "Envoyez vos messages depuis OWS. Consultez votre boîte de réception actuelle pour les messages adressés à ce domaine.",
@@ -1167,7 +1168,7 @@ export default {
   "mail.setup.example":
     "Remplacez les hôtes d’exemple par les adresses de vos services. Appliquez uniquement les paramètres nécessaires au service de messagerie OWS, puis redémarrez-le et vérifiez ses journaux.",
   "mail.setup.exceptions": "Vérifier les exceptions",
-  "mail.setup.existing": "Connecter des boîtes existantes",
+  "mail.setup.existing": "Connecter des boîtes aux lettres existantes",
   "mail.setup.existingHint":
     "Votre fournisseur continue de recevoir les messages. Les employés les lisent et les envoient dans OWS.",
   "mail.setup.expectedMx": "Hôte MX attendu (facultatif)",
@@ -1178,7 +1179,7 @@ export default {
   "mail.setup.finish": "Retour à la vue d’ensemble",
   "mail.setup.flow": "Flux de messagerie",
   "mail.setup.forward": "Transférer les messages acceptés vers OWS",
-  "mail.setup.forwardHint": "Utilisez l’hôte SMTP dédié à OWS. Transférer vers le MX public peut créer une boucle.",
+  "mail.setup.forwardHint": "Utilisez l’hôte SMTP OWS dédié. Un transfert vers le MX public peut créer une boucle.",
   "mail.setup.fromHint":
     "Laissez l’adresse vide pour conserver celle de chaque expéditeur. Une adresse fixe s’applique à tous les messages envoyés via le relais.",
   "mail.setup.gateway": "Utiliser une passerelle de sécurité",
@@ -1192,8 +1193,9 @@ export default {
   "mail.setup.heading.receive": "Comment OWS doit-il recevoir les messages ?",
   "mail.setup.heading.review": "Vérification et test",
   "mail.setup.heading.send": "Comment OWS doit-il envoyer les messages externes ?",
-  "mail.setup.hosted": "Héberger les boîtes dans OWS",
-  "mail.setup.hostedHint": "Attribuez les boîtes, puis choisissez le mode de réception et d’envoi via SMTP.",
+  "mail.setup.hosted": "Héberger les boîtes aux lettres dans OWS",
+  "mail.setup.hostedHint":
+    "Attribuez les boîtes aux lettres, puis choisissez le mode de réception et d’envoi via SMTP.",
   "mail.setup.identity": "Autoriser l’expéditeur des notifications",
   "mail.setup.identityHint":
     "Si vous utilisez un relais SMTP distinct, validez l’adresse ou le domaine de l’expéditeur et obtenez les paramètres de connexion. Ignorez cette étape si vous utilisez le serveur de messagerie OWS.",
@@ -1203,11 +1205,11 @@ export default {
   "mail.setup.internal": "Recevoir uniquement le courrier interne",
   "mail.setup.internalActive": "Réception limitée au courrier interne",
   "mail.setup.internalHelp":
-    "Seuls les membres de l’organisation peuvent écrire à ces boîtes. Vous pouvez toujours envoyer des messages via un relais SMTP.",
+    "Seuls les membres de l’organisation peuvent écrire à ces boîtes aux lettres. Vous pouvez toujours envoyer des messages via un relais SMTP.",
   "mail.setup.internalHint":
     "Aucune modification MX nécessaire. Les autorisations d’envoi et les exceptions individuelles restent en vigueur.",
-  "mail.setup.internalTitle": "Valeur par défaut de l’organisation",
-  "mail.setup.intro": "Configurez les boîtes aux lettres des employés ou les notifications système.",
+  "mail.setup.internalTitle": "Paramètre par défaut de l’organisation",
+  "mail.setup.intro": "Connectez des boîtes aux lettres existantes ou hébergez la messagerie des employés dans OWS.",
   "mail.setup.invalidPreset": "Vérifiez que les deux hôtes sont autorisés et utilisent TLS ou STARTTLS.",
   "mail.setup.keep":
     "Votre fournisseur continue de recevoir les messages. Aucun changement des enregistrements MX n’est nécessaire.",
@@ -1233,7 +1235,7 @@ export default {
   "mail.setup.node.recipient": "Destinataire",
   "mail.setup.node.relay": "Relais SMTP",
   "mail.setup.node.scan": "Résultat de l’analyse",
-  "mail.setup.noPermission": "Demandez à l’administrateur de la messagerie de mettre à jour les serveurs autorisés.",
+  "mail.setup.noPermission": "Demandez à un administrateur de la messagerie de mettre à jour les serveurs autorisés.",
   "mail.setup.not_configured": "Non configuré",
   "mail.setup.notices": "Envoyer uniquement les notifications système",
   "mail.setup.noticesHint":
@@ -1241,14 +1243,14 @@ export default {
   "mail.setup.nowAllowed": "Serveurs autorisés. Enregistrez pour les recommander aux employés.",
   "mail.setup.oauth": "Connexion via le fournisseur (OAuth)",
   "mail.setup.oauthSettings": "Enregistrez l’ID client et le secret dans les paramètres du fournisseur.",
-  "mail.setup.openSender": "Ouvrir « Messagerie de l’espace »",
+  "mail.setup.openSender": "Ouvrir « Messagerie de l’espace de travail »",
   "mail.setup.other": "Autre fournisseur",
   "mail.setup.outgoing": "Distribution externe",
   "mail.setup.pending": "Appliquer la règle de courrier interne",
   "mail.setup.pickHint": "Choisissez par où commencer. Ces options peuvent être combinées.",
   "mail.setup.pilot": "Essayer avec un compte d’employé",
   "mail.setup.pilotHint":
-    "Demandez à un employé d’ajouter sa boîte, d’envoyer un message et de vérifier la réponse. Il n’a pas besoin de partager son mot de passe d’application.",
+    "Demandez à un employé d’ajouter sa boîte aux lettres, d’envoyer un message et de vérifier la réponse. Il n’a pas besoin de partager son mot de passe d’application.",
   "mail.setup.policy": "Vérifier les accès de l’organisation",
   "mail.setup.publish": "Enregistrer les serveurs suggérés",
   "mail.setup.ready": "Prêt",
@@ -1263,18 +1265,18 @@ export default {
   "mail.setup.relayDns":
     "Vérifiez les enregistrements MX, SPF et DMARC actuels. Confirmez la signature et le DNS inverse avec le fournisseur du relais.",
   "mail.setup.relayHelp":
-    "Le relais envoie les messages pour les employés. Même si l’adresse From est celle de l’employé, le destinataire peut voir « via » et le domaine du fournisseur. Vérifiez la signature du domaine (DKIM) et l’adresse de retour (MAIL FROM) auprès du fournisseur.",
+    "Le relais envoie les messages au nom des employés. Même si l’adresse d’expéditeur (From) est celle de l’employé, les destinataires peuvent voir « via » suivi du domaine du fournisseur. Vérifiez la signature du domaine (DKIM) et l’adresse de retour (MAIL FROM) auprès du fournisseur.",
   "mail.setup.relayRecords":
     "Avant toute modification, comparez ces exemples aux enregistrements de votre fournisseur.",
   "mail.setup.relayTest":
-    "Ce test utilise toujours le relais. Pour vérifier le routage du domaine, envoyez un message depuis la boîte d’un employé.",
+    "Ce test utilise toujours le relais. Pour vérifier le routage du domaine, envoyez un message depuis la boîte aux lettres d’un employé.",
   "mail.setup.remove": "Supprimer la suggestion",
   "mail.setup.removed": "Suggestion supprimée. Les comptes connectés restent inchangés.",
   "mail.setup.replace":
-    "L’enregistrement remplace la suggestion pour {name}. Les boîtes connectées conservent leurs paramètres.",
+    "L’enregistrement remplace la suggestion pour {name}. Les boîtes aux lettres connectées conservent leurs paramètres.",
   "mail.setup.restricted":
-    "L’organisation n’accepte toujours que le courrier interne. Vérifiez « Routage et sécurité » avant de modifier les MX.",
-  "mail.setup.reviewHint": "Confirmez le routage entrant et faites un test avec une boîte externe.",
+    "L’organisation n’accepte toujours que le courrier interne. Vérifiez « Routage et sécurité » avant de modifier les enregistrements MX.",
+  "mail.setup.reviewHint": "Confirmez le routage entrant et effectuez un test avec une boîte aux lettres externe.",
   "mail.setup.route.off": "Désactivé",
   "mail.setup.route.server": "Serveur de messagerie OWS",
   "mail.setup.route.smtp": "Relais SMTP",
@@ -1284,11 +1286,11 @@ export default {
     "OWS demande à vos services d’analyser le courrier entrant. Rspamd détecte les spams et ClamAV les logiciels malveillants.",
   "mail.setup.scanHint": "Connectez vos outils d’analyse via un réseau privé.",
   "mail.setup.scannerConfig": "Paramètres avancés · Configuration de l’analyse",
-  "mail.setup.sender": "Choisir un expéditeur et un itinéraire",
+  "mail.setup.sender": "Choisir un expéditeur et un routage",
   "mail.setup.senderHint":
-    "Dans « Messagerie de l’espace », choisissez le serveur OWS ou un relais SMTP distinct, puis indiquez le nom et l’adresse de l’expéditeur. Les paramètres de distribution des employés restent inchangés.",
+    "Dans « Messagerie de l’espace de travail », choisissez le serveur OWS ou un relais SMTP distinct, puis indiquez le nom et l’adresse de l’expéditeur. Les paramètres de distribution des employés restent inchangés.",
   "mail.setup.sendTest":
-    "Dans « Messagerie de l’espace », envoyez un test à une adresse que vous contrôlez et vérifiez sa réception. Actualisez cette page pour vérifier l’état de l’expéditeur.",
+    "Dans « Messagerie de l’espace de travail », envoyez un message de test à une adresse que vous contrôlez et vérifiez sa réception. Actualisez cette page pour vérifier l’état de l’expéditeur.",
   "mail.setup.smtp": "Paramètres SMTP",
   "mail.setup.smtpExample": "smtp.example.com",
   "mail.setup.smtpHost": "Hôte SMTP",
@@ -1320,11 +1322,11 @@ export default {
   "mail.setup.verifyHint":
     "Confirmez la propriété du domaine avant de le valider. Les administrateurs du déploiement peuvent le valider sans requête DNS. Le domaine peut aussi servir à déterminer l’appartenance à l’organisation.",
   "mail.setup.virus": "Recherche de logiciels malveillants",
-  "mail.setup.work": "Connecter ma boîte professionnelle",
+  "mail.setup.work": "Connecter ma boîte aux lettres professionnelle",
   "mail.setup.workHint": "Recommandé par votre organisation · {host}",
   "mail.setup.zoho": "Zoho Mail",
   "mail.signature.help":
-    "La messagerie Web ajoute ce texte aux nouveaux messages, réponses et transferts envoyés depuis {mailbox}. Videz le champ pour supprimer la signature.",
+    "La messagerie Web ajoute ce texte aux nouveaux messages, aux réponses et aux transferts envoyés depuis {mailbox}. Videz le champ pour supprimer votre signature.",
   "mail.signature.missing": "Le brouillon s’est ouvert sans signature. {reason}",
   "mail.signature.text": "Texte de la signature",
   "mail.signature.title": "Signature",
@@ -1337,10 +1339,10 @@ export default {
     "La recherche de nouveaux messages ne se fait que lorsque la Messagerie est ouverte. Les notifications en arrière-plan et le cache sont désactivés.",
   "mail.sync.smart": "Synchronisation intelligente",
   "mail.sync.smartHint":
-    "Seuls les résumés récents et les messages que vous ouvrez sont mis temporairement en cache. Les anciens e-mails restent consultables par recherche. Les pièces jointes ne sont pas mises en cache.",
+    "Seuls les résumés récents et les messages que vous ouvrez sont mis temporairement en cache. Les anciens e-mails restent accessibles via la recherche. Les pièces jointes ne sont pas mises en cache.",
   "mail.sync.window": "Mettre en cache les e-mails récents",
   "mail.undo.help": "La Messagerie attend ce délai avant d’envoyer le message.",
-  "mail.undo.inherit": "Suivre l’organisation ({seconds} s)",
+  "mail.undo.inherit": "Paramètre de l’organisation ({seconds} s)",
   "mail.undo.locked": "Défini par votre organisation : {reason}",
   "mail.undo.period": "Délai d’annulation",
   "mail.undo.seconds": "{seconds, plural, one {# seconde} other {# secondes}}",
@@ -1352,14 +1354,14 @@ export default {
   "mail.vacation.first": "Premier jour (facultatif)",
   "mail.vacation.last": "Dernier jour (facultatif)",
   "mail.vacation.message": "Message",
-  "mail.vacation.off": "Désactiver la réponse automatique d’absence",
-  "mail.vacation.on": "Activer la réponse automatique d’absence",
+  "mail.vacation.off": "Réponse automatique désactivée",
+  "mail.vacation.on": "Réponse automatique activée",
   "mail.vacation.recipient": "Les personnes qui écrivent à {mailbox} peuvent recevoir cette réponse.",
   "mail.vacation.reload": "Recharger les paramètres",
   "mail.vacation.rich":
     "Cette boîte aux lettres utilise une réponse en texte enrichi. Vous pouvez l’activer ou la désactiver ici.",
   "mail.vacation.save": "Enregistrer les modifications",
-  "mail.vacation.title": "Réponse automatique d’absence",
+  "mail.vacation.title": "Réponse automatique",
   "mail.vacation.zone":
     "Les dates utilisent le fuseau {zone}. Laissez le dernier jour vide pour continuer jusqu’à ce que vous désactiviez les réponses.",
   "mail.web.addMailbox": "Ajouter une autre boîte aux lettres",
@@ -1375,11 +1377,11 @@ export default {
     "Le fournisseur de messagerie n’a pas confirmé la distribution. Vérifiez à nouveau depuis le message d’origine.",
   "mail.web.clearSearch": "Effacer la recherche",
   "mail.web.compose": "Nouveau message",
-  "mail.web.connect.denied": "Boîte non connectée : la connexion a été annulée ou refusée.",
-  "mail.web.connect.expired": "Boîte non connectée : le délai de connexion a expiré. Réessayez.",
+  "mail.web.connect.denied": "Boîte aux lettres non connectée : la connexion a été annulée ou refusée.",
+  "mail.web.connect.expired": "Boîte aux lettres non connectée : le délai de connexion a expiré. Réessayez.",
   "mail.web.connect.failed": "Impossible de connecter la boîte aux lettres. Réessayez ou contactez un administrateur.",
   "mail.web.connect.unknown":
-    "Boîte non connectée : la connexion était déjà terminée ou avait été lancée par une autre personne.",
+    "Boîte aux lettres non connectée : la connexion était déjà terminée ou avait été lancée par une autre personne.",
   "mail.web.connectedAt": "Connecté à {provider}",
   "mail.web.delete": "Supprimer",
   "mail.web.deliveryUnavailable": "Informations de distribution indisponibles",
@@ -1423,7 +1425,7 @@ export default {
   "mail.web.noMailboxConnect":
     "Ajoutez une boîte aux lettres existante chez Gmail, Microsoft 365 ou un autre service de messagerie.",
   "mail.web.noMailboxHint":
-    "Un administrateur peut vous attribuer une boîte aux lettres dans Administration › Applications › Messagerie ou vous ajouter à une boîte partagée.",
+    "Un administrateur peut vous attribuer une boîte aux lettres dans Administration › Applications › Messagerie ou vous ajouter à une boîte aux lettres partagée.",
   "mail.web.noRecipients": "aucun destinataire",
   "mail.web.noSubject": "(sans objet)",
   "mail.web.nothingFound": "Aucun message ne correspond à votre recherche.",
@@ -1432,7 +1434,8 @@ export default {
   "mail.web.notSyncedYet": "Pas encore synchronisé",
   "mail.web.older": "Plus anciens",
   "mail.web.range": "{first}–{last} sur {total}",
-  "mail.web.readOnly": "Vous pouvez lire les messages de cette boîte, mais pas en envoyer depuis cette adresse.",
+  "mail.web.readOnly":
+    "Vous pouvez lire les messages de cette boîte aux lettres, mais pas en envoyer depuis cette adresse.",
   "mail.web.receivedAt": "Reçu le {time}",
   "mail.web.reconnect": "Reconnecter",
   "mail.web.reconnectNeeded": "Reconnecter",
@@ -1455,24 +1458,25 @@ export default {
     "Impossible de distribuer le message à {addresses} : {reason} Il a été conservé dans les brouillons.",
   "mail.web.sent": "Message envoyé.",
   "mail.web.sentAt": "Envoyé le {time}",
-  "mail.web.sentAtSender": "Envoyé le {time} ({sender} chez l’expéditeur)",
+  "mail.web.sentAtSender": "Envoyé le {time} ({sender} selon l’horloge de l’expéditeur)",
   "mail.web.sentExcept": "Message envoyé, sauf aux adresses refusées par le serveur de messagerie : {addresses}.",
   "mail.web.serverMissing":
     "L’organisation n’a pas de serveur de messagerie. Un administrateur peut en configurer un dans Administration › Applications › Messagerie.",
   "mail.web.settings": "Paramètres de messagerie",
   "mail.web.setupRequirements": "Voir les prérequis de configuration",
-  "mail.web.sharedByProvider": "partagé avec vous",
+  "mail.web.sharedByProvider": "partagée avec vous",
   "mail.web.sharedRead": "Partagée : lecture autorisée",
   "mail.web.sharedSend": "Partagée : lecture et envoi depuis cette adresse",
   "mail.web.spamCount": "Spams : {count}",
   "mail.web.spamNote":
     "Les messages signalés comme spam ou provenant d’expéditeurs bloqués restent ici jusqu’à ce que vous les replaciez dans la boîte de réception.",
   "mail.web.star": "Ajouter le message aux favoris",
-  "mail.web.starred": "Dans les favoris",
+  "mail.web.starred": "Suivis",
   "mail.web.subject": "Objet",
   "mail.web.syncDisabledPolicy":
     "L’administrateur de votre organisation a désactivé les comptes de messagerie externes.",
-  "mail.web.syncedNotice": "Synchronisation terminée (messages : {count}, non lus : {unread}).",
+  "mail.web.syncedNotice":
+    "Synchronisation terminée ({count, plural, one {# message} other {# messages}}, {unread, plural, one {# non lu} other {# non lus}}).",
   "mail.web.syncing": "Synchronisation…",
   "mail.web.syncNow": "Synchroniser maintenant",
   "mail.web.to": "À",
@@ -1485,7 +1489,7 @@ export default {
   "mail.web.unstarred": "Hors des favoris",
   "mail.web.withAttachment": "Avec pièce jointe",
   "mail.widget.inbox.description":
-    "Le dernier e-mail, ou les trois derniers, pour répondre, archiver et marquer comme lu sur place.",
+    "Le dernier e-mail, ou les trois derniers, pour répondre, archiver et marquer comme lu directement.",
   "mail.widget.inbox.label": "Messagerie",
   "mail.writing.addWord": "Insérer « {after} »",
   "mail.writing.apply": "Appliquer les corrections",

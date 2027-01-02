@@ -1,33 +1,34 @@
 export default {
   "flows.actionDescription.copilot.assets.check":
     "ソースやメモリの内容を返さずに、個人の依存関係がフローの実行を妨げていないか確認します。",
-  "flows.actionDescription.projects.progress.draft": "現在のタスク集計から管理者用の非公開の下書きを作成します。",
+  "flows.actionDescription.projects.progress.draft":
+    "現在のタスク集計から管理者用の非公開の下書きを作成します。自動公開はされません。",
   "flows.actionDescription.projects.progress.get":
-    "公開済みの報告のみを取得します。タスク、メンバー、出典、下書きは含みません。",
+    "公開済みの進捗報告のみを取得します。タスク、メンバー、出典、下書きは含みません。",
   "flows.actionDescription.projects.progress.change":
-    "タスクを提出または取り下げます。管理者がチームとスペースを指定し、公開前に自ら確認します。",
+    "タスクを提出または取り下げます。管理者がチームとスペースを指定でき、公開には本人の確認が必要です。",
   "flows.actionDescription.projects.thread.attach":
     "プロジェクトのスペースで閲覧できるスレッドをタスクにリンクします。返信先は同じスレッドです。",
   "flows.actionDescription.projects.work.query":
-    "最大50件のプロジェクトから作業を検索します。自分のタスクには @me を使用してください。各タスクは1回だけカウントされ、依存タスクを移動せずに変更の影響をプレビューできます。",
+    "最大 50 件のプロジェクトから作業を検索します。自分のタスクの絞り込みには @me を使用します。各タスクは 1 回だけカウントされ、依存タスクを移動せずに変更の影響をプレビューできます。",
   "flows.actionDescription.projects.work.change":
-    "ステージ、優先度、カスタムフィールドをまとめて更新します。関係のない変更を保持するため、各フィールドの変更前の値を送信してください。",
+    "ステージ、優先度、カスタムフィールドをまとめて更新します。他のフィールドへの変更を保持するため、各フィールドの変更前の値を指定してください。",
   "flows.actionDescription.projects.work.check":
-    "タスクをステージへ移動する前に、連絡先、表示中のブロッカー、不足している要件を確認します。",
+    "タスクをステージへ移動する前に、対象ステージの連絡先、確認できるブロッカー、不足している要件を確認します。",
   "flows.actionDescription.projects.preferences.get":
-    "1つのプロジェクトの非公開ビューとピン留めタブ、またはホームページのコレクションとフォローを取得します。",
+    "1 つのプロジェクトの個人ビューとピン留めタブ、またはホームのコレクションとフォローを取得します。",
   "flows.actionDescription.projects.preferences.save":
-    "直前のバージョンを使用して、個人ビューとピン留めタブ、またはホームページのコレクションとフォローを保存します。これによりアクセス権が付与されることはありません。",
+    "直前のバージョンを使用して、個人ビューとピン留めタブ、またはホームのコレクションとフォローを保存します。これによりアクセス権が付与されることはありません。",
   "flows.actionDescription.projects.project.actions":
     "ディスカッション、ピン留めされたメール、任意の会議サマリーからタスクを非公開で提案します。タスクを作成する前に内容を確認してください。",
   "flows.actionDescription.workbench.desk.get":
-    "ワークベンチにあるウィジェットの順序とサイズ、追加できるウィジェットを表示します。",
+    "ワークベンチ上のウィジェット、順序、サイズ、および追加できるウィジェットを表示します。",
   "flows.actionDescription.workbench.desk.restore": "ワークベンチを以前のバージョンまたは既定の配置に戻します。",
   "flows.actionDescription.workbench.desk.update":
     "ウィジェットを追加、削除したり、順序やサイズを変更したりします。アプリの内容には影響しません。",
   "flows.actionDescription.workbench.upload.prepare":
     "ワークベンチの背景画像を保存するドライブのフォルダを用意します。",
-  "flows.actionDescription.notifications.notice.preview": "送信せずに下書きと宛先の人数を確認します。",
+  "flows.actionDescription.notifications.notice.preview": "送信せずにお知らせの下書きと宛先の人数を確認します。",
   "flows.actionDescription.rtc.phone.history":
     "指定した日時より前の最近の通話履歴のうち、自分が閲覧できるものを表示します。",
   "flows.actionDescription.rtc.phone.prepare":
@@ -41,7 +42,7 @@ export default {
   "flows.actionDescription.admin.export.personal.cancel":
     "待機中または実行中の自分の個人データのエクスポートをキャンセルします。",
   "flows.actionDescription.admin.export.personal.create":
-    "選択したアプリの個人データをエクスポートするバックグラウンド ジョブを作成します。",
+    "選択したアプリの個人データをエクスポートするバックグラウンドジョブを作成します。",
   "flows.actionDescription.admin.export.personal.get":
     "個人データのエクスポートの状態と生成されたファイルを確認します。",
   "flows.actionDescription.admin.export.personal.list": "自分の個人データのエクスポート履歴と進捗状況を確認します。",
@@ -52,11 +53,11 @@ export default {
     "必要に応じて編集済みのスクリーンショットを添付し、製品のフィードバックを送信します。",
   "flows.actionDescription.admin.import.cancel": "プレビュー中、待機中、実行中のインポートを停止します。",
   "flows.actionDescription.admin.import.get": "インポートの進捗、結果、エラーメッセージを表示します。",
-  "flows.actionDescription.admin.import.list": "組織のデータ インポート ジョブとその状態を確認します。",
+  "flows.actionDescription.admin.import.list": "組織のデータインポートジョブとその状態を確認します。",
   "flows.actionDescription.admin.import.preview":
-    "アップロードしたエクスポート アーカイブを確認し、インポート可能な内容をプレビューします。",
+    "アップロードしたエクスポートアーカイブを確認し、インポート可能な内容をプレビューします。",
   "flows.actionDescription.admin.import.start":
-    "プレビュー結果を確定し、選択したデータをインポート キューに追加します。",
+    "プレビュー結果を確定し、選択したデータをインポートキューに追加します。",
   "flows.actionDescription.admin.interface.get": "現在のアカウントに組織が提供するインターフェース設定を確認します。",
   "flows.actionDescription.admin.me": "現在の自分の管理権限と管理範囲を確認します。",
   "flows.actionDescription.approvals.approver.add":
@@ -77,7 +78,7 @@ export default {
     "まだ申請を処理していない現在の承認者にリマインダーを送信します。",
   "flows.actionDescription.approvals.request.resubmit": "自分に差し戻された申請を修正して承認を再申請します。",
   "flows.actionDescription.approvals.request.return":
-    "修正指示を必須とし、承認履歴を保持したまま申請者に差し戻します。",
+    "修正指示の入力を必須とし、承認履歴を保持したまま申請を申請者に差し戻します。",
   "flows.actionDescription.approvals.request.summarize":
     "参加者やそのエージェント向けに確認済みの金額、リスク、承認の進捗を要約します。",
   "flows.actionDescription.approvals.request.withdraw": "承認待ちまたは差し戻された自分の申請を取り下げます。",
@@ -85,10 +86,10 @@ export default {
     "指定したテンプレートのフォーム構造と承認フローの定義を取得します。",
   "flows.actionDescription.approvals.template.list": "使用できる承認テンプレートと公開情報を取得します。",
   "flows.actionDescription.approvals.template.starters":
-    "公開やカスタマイズができる単一ステップと高度な承認のテンプレートを取得します。",
-  "flows.actionDescription.authorization.project.policy.get": "組織内でプロジェクトを開始できる人を確認します。",
+    "そのまま公開またはカスタマイズできる、単一ステップ承認および高度な承認のテンプレートを取得します。",
+  "flows.actionDescription.authorization.project.policy.get": "組織内でプロジェクトを開始できるユーザーを確認します。",
   "flows.actionDescription.authorization.project.policy.set":
-    "全メンバーまたは指定した人にプロジェクトの開始を許可します。",
+    "全メンバーまたは指定したユーザーにプロジェクトの開始を許可します。",
   "flows.actionDescription.authorization.resourceroles.list":
     "各モジュールのリソースロールとアクセス権の対応を確認します。",
   "flows.actionDescription.automation.agent.send":
@@ -106,7 +107,7 @@ export default {
   "flows.actionDescription.automation.ai.summarize": "長文の要点を残して短くまとめます。",
   "flows.actionDescription.automation.ai.write": "執筆の指示と前のステップの結果を基に文章を作成します。",
   "flows.actionDescription.automation.announcement.review":
-    "組織のサービス アカウントで担当者にお知らせの原文と送信先の内部スペースの確認を依頼し、承認を待ちます。",
+    "組織のサービスアカウントで担当者にお知らせの原文と送信先の内部スペースの確認を依頼し、承認を待ってから続行します。",
   "flows.actionDescription.automation.connection.call":
     "選択した接続で外部サービスを呼び出し、戻り値を後続のステップに渡します。",
   "flows.actionDescription.automation.connection.read":
@@ -135,7 +136,8 @@ export default {
   "flows.actionDescription.automation.externalRef.list": "元の業務データを含めずに外部レコードの関連情報を取得します。",
   "flows.actionDescription.automation.externalRef.refreshStatus":
     "外部レコードで最後に確認した状態と日時を更新します。",
-  "flows.actionDescription.automation.externalRef.resolveAnchor": "外部レコードの参照を使って元の内容を再特定します。",
+  "flows.actionDescription.automation.externalRef.resolveAnchor":
+    "外部レコードの参照を使って元の内容を再度特定します。",
   "flows.actionDescription.automation.externalRef.upsert":
     "業務データをコピーせずに外部レコードの参照を保存または更新します。",
   "flows.actionDescription.automation.health.get": "外部接続の健全性と稼働指標を確認します。",
@@ -145,7 +147,7 @@ export default {
   "flows.actionDescription.automation.health.recordObservation":
     "サービスの健全性を判定するため、外部接続の稼働状況を 1 件記録します。",
   "flows.actionDescription.automation.mentiontask.dispatch":
-    "許可されたエージェント コネクタにメンションを送り、タスクの進捗を追跡します。",
+    "許可されたエージェントコネクタにメンションを送り、タスクの進捗を追跡します。",
   "flows.actionDescription.automation.outcomes.list": "記録済みの外部書き込み結果と確認レベルを調べます。",
   "flows.actionDescription.automation.outcomes.record":
     "外部システムへの書き込み結果を記録するか、確認の進捗を更新します。",
@@ -164,7 +166,7 @@ export default {
   "flows.actionDescription.automation.trace.list": "最近のシステム間の実行トレースと関連ステップを検索します。",
   "flows.actionDescription.automation.trace.timeline": "閲覧可能なシステム間の実行記録を時系列でまとめます。",
   "flows.actionDescription.calendar.access.list": "カレンダーの共有相手と各自の権限を確認します。",
-  "flows.actionDescription.calendar.access.remove": "指定したユーザーまたはグループとのカレンダーの共有を停止します。",
+  "flows.actionDescription.calendar.access.remove": "指定したユーザーまたはグループとのカレンダーの共有を解除します。",
   "flows.actionDescription.calendar.access.share":
     "ユーザーまたはグループとカレンダーを共有し、閲覧や編集の権限を設定します。",
   "flows.actionDescription.calendar.ai.schedule": "自然言語での要望と参加者の空き時間を考慮して会議を設定します。",
@@ -201,7 +203,7 @@ export default {
   "flows.actionDescription.calendar.conflict.resolve":
     "ワークスペースと Google のどちらの時刻を残すか選んで、今回の予定の競合を解消します。",
   "flows.actionDescription.calendar.event.create":
-    "予定のタイトルと日時を設定し、参加者の招待や繰り返しを指定できます。カレンダーを省略すると自分のものを使います。",
+    "予定のタイトルと日時を設定し、参加者の招待や繰り返しを指定できます。カレンダーを省略すると自分のカレンダーを使用します。",
   "flows.actionDescription.calendar.event.delete":
     "予定を削除します。繰り返しの場合は今回のみ、または今回以降を指定できます。",
   "flows.actionDescription.calendar.event.export":
@@ -216,14 +218,13 @@ export default {
   "flows.actionDescription.calendar.external.write":
     "書き込み可能な外部カレンダーにワークスペースの会議または指定の予定を書き込みます。",
   "flows.actionDescription.calendar.externalAccount.connect":
-    "自分の外部カレンダー アカウントを現在のワークスペースに接続します。",
+    "自分の外部カレンダーアカウントを現在のワークスペースに接続します。",
   "flows.actionDescription.calendar.externalAccount.disconnect":
-    "指定した外部カレンダー アカウントをワークスペースから切断します。",
-  "flows.actionDescription.calendar.externalAccount.list":
-    "接続済みの外部カレンダー アカウントと同期状態を確認します。",
+    "指定した外部カレンダーアカウントをワークスペースから切断します。",
+  "flows.actionDescription.calendar.externalAccount.list": "接続済みの外部カレンダーアカウントと同期状態を確認します。",
   "flows.actionDescription.calendar.externalAccount.sync":
     "指定期間にある 1 つ以上の外部カレンダーの予定ありの時間帯を更新します。",
-  "flows.actionDescription.calendar.externalAccount.update": "接続済みの外部カレンダー アカウントの設定を更新します。",
+  "flows.actionDescription.calendar.externalAccount.update": "接続済みの外部カレンダーアカウントの設定を更新します。",
   "flows.actionDescription.calendar.freebusy.query":
     "指定期間内にユーザーまたはカレンダーに予定がある時間帯を調べます。",
   "flows.actionDescription.calendar.google.list":
@@ -231,7 +232,7 @@ export default {
   "flows.actionDescription.calendar.google.sync":
     "個人カレンダーと明示的にリンクした Google の会議の間で変更を同期します。",
   "flows.actionDescription.calendar.ics.import":
-    "ICS ファイルの予定を読み取り、書き込み可能なカレンダーに取り込みます。",
+    "ICS ファイルの予定を読み取り、書き込み可能なカレンダーにインポートします。",
   "flows.actionDescription.calendar.insights.get": "指定期間内に会議などの予定に費やした時間を集計します。",
   "flows.actionDescription.calendar.mail.preference.get": "メールからの予定の自動抽出が有効か確認します。",
   "flows.actionDescription.calendar.mail.preference.set":
@@ -247,17 +248,17 @@ export default {
   "flows.actionDescription.calendar.scheduling.reserve":
     "選択した空き枠を再確認し、メインカレンダーにゲストなしの非公開予定を作成します。",
   "flows.actionDescription.calendar.scheduling.suggest":
-    "自分ともう 1 人のメンバーの共通の空き時間から面会時刻を提案します。",
+    "自分ともう 1 人のメンバーの共通の空き時間から打ち合わせの候補時間を提案します。",
   "flows.actionDescription.calendar.time.resolve": "指定タイムゾーンでローカル日時と絶対時刻を相互に変換します。",
   "flows.actionDescription.calendar.timezone.list":
-    "サーバーが対応する IANA タイムゾーン、データベースのバージョン、予定作成に利用できる信頼性を示します。",
+    "サーバーが対応する IANA タイムゾーン、データベースのバージョン、予定作成に確実に利用できるかどうかを示します。",
   "flows.actionDescription.calendar.workingday.add": "指定日から休業日を除いて営業日を数え、対象日を計算します。",
   "flows.actionDescription.calendar.worklocation.clear": "指定日の勤務場所の個別設定を消去し、既定の予定に戻します。",
   "flows.actionDescription.calendar.worklocation.list": "指定期間の各日に適用される勤務場所を表示します。",
   "flows.actionDescription.calendar.worklocation.set":
     "指定日の勤務場所を自宅、オフィス、またはその他の場所に設定します。",
   "flows.actionDescription.chat.agent.answer":
-    "スペースのエージェントが全員の閲覧できる資料に基づき、元のスレッドで質問に答えます。",
+    "スペースのエージェントが、メンバー全員が閲覧できる資料に基づいて元のスレッドで質問に答えます。",
   "flows.actionDescription.chat.agent.appoint": "チャットスペースにエージェントを割り当て、役割を設定します。",
   "flows.actionDescription.chat.agent.ask":
     "共有スペースで組織のエージェントに非公開で質問します。回答には閲覧可能なファイルを引用できます。",
@@ -268,7 +269,7 @@ export default {
   "flows.actionDescription.chat.agent.feedback": "エージェントの回答を評価します。",
   "flows.actionDescription.chat.agent.get": "スペースに現在割り当てられているエージェントと設定を確認します。",
   "flows.actionDescription.chat.agent.home": "組織が設定したエージェントとアクセス先を表示します。",
-  "flows.actionDescription.chat.agent.mode.set": "スペースのエージェントの管理モードをオンまたはオフにします。",
+  "flows.actionDescription.chat.agent.mode.set": "スペースのエージェント管理モードをオンまたはオフにします。",
   "flows.actionDescription.chat.agent.sources": "組織のエージェントと共有された資料を検索します。",
   "flows.actionDescription.chat.agent.stop": "スペースのエージェントの割り当てを解除し、以降の作業を停止します。",
   "flows.actionDescription.chat.agent.todos.propose":
@@ -285,29 +286,29 @@ export default {
   "flows.actionDescription.chat.conversation.clear":
     "他のメンバーに影響を与えず、自分のすべてのデバイスで会話履歴を消去します。",
   "flows.actionDescription.chat.conversation.common":
-    "別の有効なメンバーと共通のグループやスペースを最近のアクティビティ順に 1 ページ最大 10 件表示します。続きは前のページで返された位置から取得します。",
+    "他の有効なメンバーと共通で参加しているグループやスペースを、最近のアクティビティ順に 1 ページ最大 10 件表示します。続きを取得するには、前のページで返された位置を使用します。",
   "flows.actionDescription.chat.conversation.create":
-    "ダイレクト メッセージやグループでの会話を開始するか、スペースを作成します。",
+    "ダイレクトメッセージやグループでの会話を開始するか、スペースを作成します。",
   "flows.actionDescription.chat.conversation.delete": "スペースとその内容を全メンバーに対して削除します。",
   "flows.actionDescription.chat.conversation.get": "会話の情報、メンバー、個人設定を取得します。",
   "flows.actionDescription.chat.conversation.history.set": "指定した会話のメッセージ履歴を残すかどうか設定します。",
   "flows.actionDescription.chat.conversation.join": "組織のメンバーが自由に参加できるスペースに参加します。",
   "flows.actionDescription.chat.conversation.leave": "参加しているグループでの会話やスペースから退出します。",
   "flows.actionDescription.chat.conversation.list":
-    "自分のダイレクト メッセージ、グループでの会話、スペースを表示します。",
+    "自分のダイレクトメッセージ、グループでの会話、スペースを表示します。",
   "flows.actionDescription.chat.conversation.self": "自分専用の非公開の会話を開き、メモや転送メッセージを保存します。",
   "flows.actionDescription.chat.conversation.update": "スペースの名前や説明などの基本情報を変更します。",
   "flows.actionDescription.chat.digest.get": "管理者がスペースのダイジェスト配信設定を確認できます。",
   "flows.actionDescription.chat.digest.set": "ダイジェストの配信を毎日、毎週、またはオフに設定します。",
   "flows.actionDescription.chat.digest.subscribe": "スペースのダイジェストの個別配信を登録または解除します。",
-  "flows.actionDescription.chat.direct.find": "別のメンバーとの既存のダイレクト メッセージを探します。",
+  "flows.actionDescription.chat.direct.find": "別のメンバーとの既存のダイレクトメッセージを探します。",
   "flows.actionDescription.chat.emoji.list": "チャットやリアクションに使える組織の絵文字を探します。",
   "flows.actionDescription.chat.emoji.upload":
     "256 KB 以下、各辺 1024 ピクセル以下の絵文字画像を送信します。承認後に使用できます。",
   "flows.actionDescription.chat.faq.list": "スペースでまとめたよくある質問と回答を表示します。",
   "flows.actionDescription.chat.faq.update": "よくある質問を承認、編集、または削除します。",
   "flows.actionDescription.chat.file.check": "送信前に会話のメンバーが選択したファイルを開けるか確認します。",
-  "flows.actionDescription.chat.file.grant": "ドライブで会話の受信者にファイルへのアクセス権を付与します。",
+  "flows.actionDescription.chat.file.grant": "ドライブで会話の参加者にファイルへのアクセス権を付与します。",
   "flows.actionDescription.chat.file.list": "会話で共有されたドライブのファイルを一覧表示します。",
   "flows.actionDescription.chat.flag.list": "エージェントがルール違反の疑いで非公開に報告した内容を確認します。",
   "flows.actionDescription.chat.flag.resolve": "非公開で報告されたルール違反の警告を確認または無視します。",
@@ -331,15 +332,15 @@ export default {
   "flows.actionDescription.chat.invitation.respond": "選択したチャットへの招待を承諾または辞退します。",
   "flows.actionDescription.chat.join.admit": "組織メンバーのスペースへの参加申請を承認します。",
   "flows.actionDescription.chat.join.request": "検索可能なスペースへの参加を申請します。",
-  "flows.actionDescription.chat.link.preview": "リンク先のタイトルと概要を取得し、プレビュー カードを作成します。",
+  "flows.actionDescription.chat.link.preview": "リンク先のタイトルと概要を取得し、プレビューカードを作成します。",
   "flows.actionDescription.chat.link.read":
-    "チャットのリンクアクセス ポリシーに従い、公開 HTTPS ページの本文を抽出します。",
+    "チャットのリンクアクセスポリシーに従い、公開 HTTPS ページの本文を抽出します。",
   "flows.actionDescription.chat.link.resolve": "ワークスペースのリンクを解析し、アクセス可能なリソースを特定します。",
   "flows.actionDescription.chat.meeting.confirm": "候補日時を 1 つ選んで会議の予定を確定します。",
   "flows.actionDescription.chat.meeting.get": "チャットから提案された会議の詳細と日程を確認します。",
   "flows.actionDescription.chat.meeting.list": "現在の会話で提案または設定された会議を一覧表示します。",
   "flows.actionDescription.chat.meeting.minutes.post":
-    "決定事項やアクション アイテムなどを含む議事録を会話に投稿します。",
+    "決定事項やアクションアイテムなどを含む議事録を会話に投稿します。",
   "flows.actionDescription.chat.meeting.propose": "全員が空いている時間帯を最大 3 件探して会議の候補日時を提案します。",
   "flows.actionDescription.chat.meeting.vote": "候補の時間帯に対する自分の投票を登録または取り消します。",
   "flows.actionDescription.chat.member.add": "組織のメンバーをグループでの会話やスペースに招待します。",
@@ -361,35 +362,35 @@ export default {
   "flows.actionDescription.chat.message.send": "選択した会話またはスレッドにメッセージを投稿します。",
   "flows.actionDescription.chat.message.star": "自分だけが見られるスター付きリストにメッセージを追加します。",
   "flows.actionDescription.chat.message.to.inbox": "閲覧可能なメッセージを自分のメールの受信トレイに転送します。",
-  "flows.actionDescription.chat.message.to.task": "チャット メッセージからフォローアップ用の個人 ToDo を作成します。",
-  "flows.actionDescription.chat.message.unpin": "元のメッセージを残して固定を解除します。",
+  "flows.actionDescription.chat.message.to.task": "チャットメッセージからフォローアップ用の個人用 ToDo を作成します。",
+  "flows.actionDescription.chat.message.unpin": "選択したメッセージの固定を解除し、元のメッセージは残します。",
   "flows.actionDescription.chat.message.unstar": "元のメッセージを残して自分のスター付きリストから削除します。",
   "flows.actionDescription.chat.notification.get": "通知を開き、関連するチャットの内容を確認します。",
   "flows.actionDescription.chat.notification.list": "自分宛てのチャット通知を新しい順に表示します。",
   "flows.actionDescription.chat.push.send":
-    "サービス アカウントから許可された社内グループ、スペース、メンバーのいずれか 1 件にテキストを送信します。会話への参加や履歴の閲覧はできません。",
+    "サービスアカウントから許可された社内グループ、スペース、メンバーのいずれか 1 件にテキストメッセージを送信します。会話への参加や履歴の閲覧はできません。",
   "flows.actionDescription.chat.pin.list": "会話に固定されたすべてのメッセージを表示します。",
   "flows.actionDescription.chat.poll.close": "投票を締め切り、結果を会話に投稿します。",
-  "flows.actionDescription.chat.poll.create": "会話で 2～10 個の選択肢を持つ投票を開始します。",
+  "flows.actionDescription.chat.poll.create": "会話で 2～10 個の選択肢がある投票を開始します。",
   "flows.actionDescription.chat.poll.get": "投票の選択肢と現在の得票数を取得します。",
   "flows.actionDescription.chat.poll.list": "現在の会話で閲覧できる投票を表示します。",
   "flows.actionDescription.chat.poll.remind": "投票のスレッドでメンバーに参加を呼びかけます。",
-  "flows.actionDescription.chat.poll.vote": "開催中の投票に自分の選択を送信します。",
+  "flows.actionDescription.chat.poll.vote": "実施中の投票に自分の選択を送信します。",
   "flows.actionDescription.chat.preference.update": "自分の会話の表示設定と通知設定を変更します。",
   "flows.actionDescription.chat.reaction.add": "指定したメッセージに絵文字でリアクションします。",
   "flows.actionDescription.chat.reaction.remove": "メッセージに付けた自分の絵文字リアクションを取り消します。",
   "flows.actionDescription.chat.read.mark": "会話のメインタイムラインで自分の既読位置を更新します。",
   "flows.actionDescription.chat.receipt.list":
-    "グループのメッセージの既読者、未読者、既読人数、またはダイレクト メッセージの既読状態を表示します。",
+    "グループのメッセージの既読者、未読者、既読人数、またはダイレクトメッセージの既読状態を表示します。",
   "flows.actionDescription.chat.recipient.search": "メッセージを送信できる相手や会話を検索します。",
   "flows.actionDescription.chat.section.assign": "参加している会話を指定したセクションに移動します。",
   "flows.actionDescription.chat.section.create": "自分のサイドバーに会話を整理するセクションを追加します。",
   "flows.actionDescription.chat.section.delete": "サイドバーのセクションを削除し、中の会話は残します。",
-  "flows.actionDescription.chat.section.list": "自分のチャットサイドバーのカスタム セクションを取得します。",
+  "flows.actionDescription.chat.section.list": "自分のチャットサイドバーのカスタムセクションを取得します。",
   "flows.actionDescription.chat.section.reorder": "自分のサイドバーのセクションの表示順を変更します。",
   "flows.actionDescription.chat.section.update": "自分のチャットセクションの名前を変更します。",
   "flows.actionDescription.chat.spacegroup.apply":
-    "グループとスペースの連携を作成、更新、解除します。両方の管理権限と最新のプレビューが必要です。メンバーの削除や招待の取り消しの前に対象者を確認します。",
+    "グループとスペースの連携を作成、更新、解除します。両方の管理権限と最新のプレビューが必要です。メンバーの削除や招待の取り消しの前には対象者の確認が必要です。",
   "flows.actionDescription.chat.spacegroup.list":
     "自分が管理する連携可能なスペースと、選択したグループの同期設定を表示します。",
   "flows.actionDescription.chat.spacegroup.preview":
@@ -403,7 +404,7 @@ export default {
   "flows.actionDescription.chat.status.get": "組織のチャットサービスと利用可能な機能を確認します。",
   "flows.actionDescription.chat.summary.create": "暗号化されていない会話の最近のメッセージを要約します。",
   "flows.actionDescription.chat.survey.answer": "アンケートの回答を会話に投稿せず非公開で送信します。",
-  "flows.actionDescription.chat.survey.close": "回答の受け付けを終了し、アンケート結果を集計します。",
+  "flows.actionDescription.chat.survey.close": "回答の受付を終了し、アンケート結果を集計します。",
   "flows.actionDescription.chat.survey.create":
     "選択式または記述式の質問を 1～10 問含むアンケートを作成します。既定では匿名です。",
   "flows.actionDescription.chat.survey.get": "アンケートの質問、回答状況、閲覧可能な結果を確認します。",
@@ -422,16 +423,16 @@ export default {
   "flows.actionDescription.chat.voice.get": "閲覧できる音声メッセージの録音を取得します。",
   "flows.actionDescription.chat.voice.send": "録音を音声メッセージとして会話に送信します。",
   "flows.actionDescription.chat.style.get":
-    "現在のユーザーのメッセージのスタイルを取得します。吹き出し、自分のメッセージの位置、メニューの位置、名前と時刻の表示のほか、だれが設定したか、本人が変更できるかも含まれます。",
+    "現在のユーザーのメッセージのスタイルを取得します。吹き出し、自分のメッセージの位置、メニューの位置、名前と時刻の表示のほか、誰が設定したか、本人が変更できるかも含まれます。",
   "flows.actionDescription.chat.style.update":
-    "現在のユーザーのメッセージのスタイルを、すべてのデバイスで変更します。スタイル全体の選択、項目ごとの変更、上位の設定の継承に戻すことができます。組織が個人の変更を許可していない場合は拒否されます。",
+    "現在のユーザーのメッセージスタイルをすべてのデバイスで変更します。スタイル全体を選択したり、項目ごとに変更したり、組織の設定の継承に戻したりできます。組織が個人での変更を許可していない場合は拒否されます。",
   "flows.actionDescription.contacts.addressbook.resolve":
     "ユーザー、グループ、エージェント、ラベル、メールアドレスから詳しい連絡先情報を取得します。",
   "flows.actionDescription.contacts.addressbook.search":
     "組織のディレクトリと連絡先をまとめて検索し、入力候補を表示します。",
   "flows.actionDescription.contacts.batch.create": "確認済みの複数の連絡先をアドレス帳に一括追加します。",
   "flows.actionDescription.contacts.contact.combine":
-    "確認済みの連絡先を複数のグループごとに一括統合し、各グループの先頭の連絡先を残します。",
+    "確認済みの複数の連絡先グループをまとめて統合し、各グループの先頭の連絡先を残します。",
   "flows.actionDescription.contacts.contact.create": "名前やメールアドレスなどを個人の連絡先として保存します。",
   "flows.actionDescription.contacts.contact.delete":
     "バージョンを確認してから自分のアドレス帳の指定した連絡先を削除します。",
@@ -439,19 +440,19 @@ export default {
   "flows.actionDescription.contacts.contact.duplicates.all": "アドレス帳で重複の可能性がある連絡先をすべて表示します。",
   "flows.actionDescription.contacts.contact.get": "自分のアドレス帳から指定した連絡先の詳細を取得します。",
   "flows.actionDescription.contacts.contact.hide":
-    "バージョンを確認して「マイコンタクト」から「その他の連絡先」に移動し、元の ID と移動後の連絡先を返します。",
+    "バージョンを確認したうえで、指定した連絡先を「マイコンタクト」から「その他の連絡先」に移動し、元の ID と移動後の連絡先を返します。",
   "flows.actionDescription.contacts.contact.list": "名前などの情報で個人の連絡先を検索します。",
   "flows.actionDescription.contacts.contact.merge": "候補の連絡先 2 件が同一人物であることを確認して統合します。",
   "flows.actionDescription.contacts.contact.trash":
     "確認済みのバージョンを照合し、選択した連絡先をゴミ箱に移動します。",
   "flows.actionDescription.contacts.contact.update": "既存の連絡先の編集可能なフィールドを新しい情報で置き換えます。",
   "flows.actionDescription.contacts.csv.import": "CSV 形式のアドレス帳から連絡先を最大 500 件一括インポートします。",
-  "flows.actionDescription.contacts.directory.list": "組織のメンバー ディレクトリを読み取り専用で参照します。",
+  "flows.actionDescription.contacts.directory.list": "組織のメンバーディレクトリを読み取り専用で参照します。",
   "flows.actionDescription.contacts.duplicates.dismiss": "指定した連絡先のペアについて重複候補の提案を無視します。",
   "flows.actionDescription.contacts.external.get": "共有された外部連絡先 1 件の詳細を取得します。",
   "flows.actionDescription.contacts.external.list": "管理者が一元管理する共有の外部連絡先を参照します。",
   "flows.actionDescription.contacts.frequent.list":
-    "未登録の人も含め、やり取りやスターに基づいてよく連絡する相手を表示します。名前、メール、電話、役職、会社で絞り込めます。",
+    "未保存の相手も含め、やり取りやスターに基づいてよく連絡する相手を表示します。名前、メール、電話、役職、会社で絞り込めます。",
   "flows.actionDescription.contacts.label.assign": "指定したラベルに連絡先を追加するか、ラベルから削除します。",
   "flows.actionDescription.contacts.label.create": "個人の連絡先を分類するラベルを作成します。",
   "flows.actionDescription.contacts.label.delete": "ラベルを削除し、そのラベルの連絡先は残します。",
@@ -469,8 +470,8 @@ export default {
   "flows.actionDescription.contacts.source.list": "現在利用できる個人アドレス帳のソースを表示します。",
   "flows.actionDescription.contacts.trash.change": "選択した連絡先を復元または完全に削除します。",
   "flows.actionDescription.contacts.trash.list": "自分のアドレス帳からゴミ箱に移動した連絡先を表示します。",
-  "flows.actionDescription.copilot.agent.face": "自分のエージェントの現在の外見を静止 SVG 画像として描画します。",
-  "flows.actionDescription.copilot.agent.get": "自分のワークスペース エージェントの識別情報と設定を表示します。",
+  "flows.actionDescription.copilot.agent.face": "自分のエージェントの現在の外見を静的な SVG 画像として描画します。",
+  "flows.actionDescription.copilot.agent.get": "自分のワークスペースエージェントの識別情報と設定を表示します。",
   "flows.actionDescription.copilot.agent.status": "自分のエージェントが処理中の作業と稼働状況を確認します。",
   "flows.actionDescription.copilot.agent.step":
     "フロー所有者の個人エージェントにタスクを渡し、このステップで指定したツールだけを許可します。",
@@ -496,7 +497,7 @@ export default {
   "flows.actionDescription.copilot.feedbackRequest.create":
     "対象と期限を指定して AI に関するフィードバックを募集します。",
   "flows.actionDescription.copilot.feedbackRequest.dismiss": "表示されたフィードバックの依頼を回答せずに閉じます。",
-  "flows.actionDescription.copilot.feedbackRequest.get": "フィードバックの依頼の対象と要件を確認します。",
+  "flows.actionDescription.copilot.feedbackRequest.get": "フィードバック依頼の対象と要件を確認します。",
   "flows.actionDescription.copilot.feedbackRequest.list": "特定の対象に送ったフィードバックの依頼を一覧表示します。",
   "flows.actionDescription.copilot.feedbackRequest.next":
     "現在のユーザーと AI の出力に該当するフィードバックの依頼があるか確認します。",
@@ -514,10 +515,9 @@ export default {
     "閲覧権限のある過去のメールに基づき、原文の引用と出典を添えて質問に答えます。",
   "flows.actionDescription.copilot.meeting.distribute":
     "承認済みの会議の要点を、出席が確認された従業員にそのまま送信します。",
-  "flows.actionDescription.copilot.memory.list": "エージェントがあなたのために保存したメモリの項目を表示します。",
+  "flows.actionDescription.copilot.memory.list": "エージェントが自分用に保存したメモリ項目を表示します。",
   "flows.actionDescription.copilot.pendingchange.get": "確認待ちの変更の内容と処理状況を表示します。",
-  "flows.actionDescription.copilot.pendingchange.list":
-    "ワークスペースであなたの確認を待っている変更を一覧表示します。",
+  "flows.actionDescription.copilot.pendingchange.list": "ワークスペースで自分の確認を待っている変更を一覧表示します。",
   "flows.actionDescription.copilot.place.memory.add":
     "共同作業スペースに全メンバーが閲覧しても差し支えないメモリを追加します。",
   "flows.actionDescription.copilot.place.memory.get": "共有メモリの内容と所属する共同作業スペースを表示します。",
@@ -532,11 +532,11 @@ export default {
   "flows.actionDescription.copilot.research.get": "以前に作成して保存した調査レポートを開きます。",
   "flows.actionDescription.copilot.research.list": "自分が以前に作成した調査レポートを検索します。",
   "flows.actionDescription.copilot.routine.daily":
-    "個人のスケジュールに従い、確認済みの日報を本人にダイレクトメッセージで送ります。フローで宛先は変更できません。",
+    "個人のスケジュールに従い、確認済みの日報を本人にダイレクトメッセージで送信します。フローで宛先は変更できません。",
   "flows.actionDescription.copilot.routine.mail":
     "自分のメールから未回答の依頼や約束を探し、本人だけにタスクを提案します。",
   "flows.actionDescription.copilot.routine.weekly":
-    "勤務時間内に編集可能な個人用の週報を作成し、ドライブに保存して本人にダイレクトメッセージで送ります。",
+    "勤務時間内に編集可能な個人用の週報を作成し、ドライブに保存して本人にダイレクトメッセージで送信します。",
   "flows.actionDescription.copilot.run.cancel": "実行中のアシスタントのタスクを停止し、以降の処理をキャンセルします。",
   "flows.actionDescription.copilot.run.read": "自分の質問の処理状況、手順、回答を確認します。",
   "flows.actionDescription.copilot.run.speak": "組織が選択した音声モデルで指定した回答を読み上げます。",
@@ -550,7 +550,8 @@ export default {
     "アシスタントの時刻ルールに従い、文中の日付や時刻を具体的な日時に変換します。",
   "flows.actionDescription.copilot.wake.get": "自動起動の間隔、設定元、許容される最短間隔を確認します。",
   "flows.actionDescription.copilot.wake.preview": "現在の設定でエージェントが月に何回自動起動するかを見積もります。",
-  "flows.actionDescription.drive.access.request": "権限を付与できる人に指定ファイルへのアクセスをリクエストします。",
+  "flows.actionDescription.drive.access.request":
+    "権限を付与できるユーザーに指定ファイルへのアクセスをリクエストします。",
   "flows.actionDescription.drive.ai.organize.apply": "プレビュー済みの整理案に従ってファイルを移動します。",
   "flows.actionDescription.drive.ai.organize.preview": "ファイルを移動せずに AI が提案する整理案をプレビューします。",
   "flows.actionDescription.drive.approval.cancel": "保留中のファイル承認申請をキャンセルします。",
@@ -558,7 +559,7 @@ export default {
   "flows.actionDescription.drive.approval.get": "ファイル承認申請のステータス、バージョン、承認者の情報を取得します。",
   "flows.actionDescription.drive.approval.list": "閲覧権限のあるファイル承認申請を検索します。",
   "flows.actionDescription.drive.approval.request":
-    "指定バージョンのファイルの審査を承認者に依頼し、結果をそのバージョンに紐付けます。",
+    "指定バージョンのファイルの審査を承認者に依頼し、結果をそのバージョンに関連付けます。",
   "flows.actionDescription.drive.archive.read":
     "ドライブの ZIP 内のファイルを一覧表示し、テキストと PDF の抜粋を取得します。ファイルパスも指定できます。",
   "flows.actionDescription.drive.draft.copy": "元のファイルを上書きせず、下書きを別のファイルとして保存します。",
@@ -575,8 +576,7 @@ export default {
   "flows.actionDescription.drive.drive.member.add":
     "共有ドライブにユーザーまたは組織のサービスアカウントを追加し、ロールを割り当てます。",
   "flows.actionDescription.drive.drive.member.remove": "共有ドライブから退出するか、指定したメンバーを削除します。",
-  "flows.actionDescription.drive.drive.member.update":
-    "共有ドライブで指定したメンバーのアクセス権限のロールを変更します。",
+  "flows.actionDescription.drive.drive.member.update": "共有ドライブで指定したメンバーのアクセスロールを変更します。",
   "flows.actionDescription.drive.drive.serviceaccount.list":
     "共有ドライブに追加できる組織の有効なサービスアカウントを一覧表示します。",
   "flows.actionDescription.drive.drive.storage.get": "指定した共有ドライブの現在のストレージ使用量を表示します。",
@@ -589,7 +589,7 @@ export default {
   "flows.actionDescription.drive.file.label.set": "組織で有効な分類ラベルをファイルに適用します。",
   "flows.actionDescription.drive.file.list":
     "自分が所有するファイルや開く権限のあるファイルを基本情報とともに一覧表示します。",
-  "flows.actionDescription.drive.file.lock": "ファイルをロックし、内容の編集や保存を禁止します。",
+  "flows.actionDescription.drive.file.lock": "ファイルをロックし、以降の編集や保存ができないようにします。",
   "flows.actionDescription.drive.file.lookup":
     "キーワードとファイル形式でアクセス可能なファイルを検索し、結果をページごとに表示します。",
   "flows.actionDescription.drive.file.move.batch": "最大 100 件のファイルまたはフォルダを指定先に移動します。",
@@ -610,7 +610,7 @@ export default {
   "flows.actionDescription.drive.file.update": "ファイルやフォルダの名前、場所、スターの有無を変更します。",
   "flows.actionDescription.drive.file.versions": "ファイルの現在のバージョンと変更履歴を表示します。",
   "flows.actionDescription.drive.folder.create":
-    "選択した場所にフォルダを作成します。共有ドライブを選ぶと、チームで管理するドライブを最上位に作成します。",
+    "選択した場所にフォルダを作成します。共有ドライブを選ぶと、チームで共同管理できるよう共有ドライブの最上位にフォルダが作成されます。",
   "flows.actionDescription.drive.image.read":
     "管理者の OCR ポリシーに従い、ドライブにアップロードした画像の文字を認識します。",
   "flows.actionDescription.drive.label.definition.list":
@@ -669,13 +669,14 @@ export default {
   "flows.actionDescription.identity.account.avatar.remove":
     "選択またはアップロードしたプロフィール画像を削除し、初期表示に戻します。",
   "flows.actionDescription.identity.account.avatar.set":
-    "用意されたアバターを選択するか、自分のプロフィール写真をアップロードします。",
+    "組み込みのアバターを選択するか、自分のプロフィール画像をアップロードします。",
   "flows.actionDescription.identity.account.profile.update":
     "組織が許可する範囲で自分の表示名とプロフィールを更新します。",
   "flows.actionDescription.identity.activity.list": "エージェントが代行したタスクと操作履歴を時系列で表示します。",
   "flows.actionDescription.identity.agent.list":
     "所属する各組織で利用中のエージェント、その状態、接続済みのアプリを表示します。",
-  "flows.actionDescription.identity.agent.pause": "自分のワークスペース エージェントを再開するまで一時停止します。",
+  "flows.actionDescription.identity.agent.pause":
+    "再開するまで自分のワークスペースエージェントの動作を一時停止します。",
   "flows.actionDescription.identity.delegation.list": "現在の組織で自分がエージェントに委任した役割を表示します。",
   "flows.actionDescription.identity.onboarding.defer": "初回ガイドを一旦スキップし、後から再開できるようにします。",
   "flows.actionDescription.identity.onboarding.finish": "現在の組織の初回ガイドをすべて完了としてマークします。",
@@ -683,7 +684,7 @@ export default {
   "flows.actionDescription.identity.onboarding.step.complete":
     "プロフィール、エージェント、スキルのいずれかのガイド手順を完了としてマークします。",
   "flows.actionDescription.identity.platform.agent.run":
-    "メンションを検証後、リンク済みアカウントのワークスペース エージェントに処理を依頼します。",
+    "メンションを検証後、リンク済みアカウントのワークスペースエージェントに処理を依頼します。",
   "flows.actionDescription.identity.platform.link.list":
     "現在の組織で自分がリンクした外部チャットアカウントを一覧表示します。",
   "flows.actionDescription.identity.platform.link.remove":
@@ -701,7 +702,7 @@ export default {
   "flows.actionDescription.knowledge.entity.related":
     "指定したエンティティの関係をたどって隣接するエンティティを検索し、関係の種類で絞り込めます。",
   "flows.actionDescription.knowledge.entity.search": "キーワードでナレッジグラフのエンティティを検索します。",
-  "flows.actionDescription.knowledge.expertise.mine": "自分の専門経験を示すために使われる閲覧可能な資料を確認します。",
+  "flows.actionDescription.knowledge.expertise.mine": "自分の専門知識を示すために使われる閲覧可能な資料を確認します。",
   "flows.actionDescription.knowledge.expertise.search":
     "閲覧可能な業務成果を基に、特定の分野に詳しい同僚を検索します。",
   "flows.actionDescription.knowledge.fact.history":
@@ -801,10 +802,11 @@ export default {
     "現在の個人用メールボックスに過去のメールを移行できるか確認し、自分のジョブを表示します。",
   "flows.actionDescription.mail.import.personal.retry": "前回の移行でコピーに失敗したメールだけを再試行します。",
   "flows.actionDescription.mail.import.personal.run":
-    "バックグラウンドで移行を開始するか、前回の停止位置から再開します。",
+    "バックグラウンドで移行を開始するか、前回一時停止した箇所から再開します。",
   "flows.actionDescription.mail.import.personal.stop": "コピーを一時停止し、移行を再開できるように進捗を保存します。",
   "flows.actionDescription.mail.label.create": "選択したメールボックスにメール整理用のラベルを作成します。",
-  "flows.actionDescription.mail.label.delete": "ラベル付きのメールを残してメールボックスからラベルを削除します。",
+  "flows.actionDescription.mail.label.delete":
+    "ラベルが付いたメールは残したまま、メールボックスからラベルを削除します。",
   "flows.actionDescription.mail.label.rename": "既存のメールラベルの表示名を変更します。",
   "flows.actionDescription.mail.mailbox.list":
     "利用可能なメールボックスと各メールボックスへのアクセス権を一覧表示します。",
@@ -820,7 +822,7 @@ export default {
   "flows.actionDescription.mail.message.send":
     "選択したメールボックスから新しいメールを送信します。Cc や添付ファイルも追加できます。",
   "flows.actionDescription.mail.message.star": "変更可能なメールにスターを付けたり外したりします。",
-  "flows.actionDescription.mail.outbox.get": "自分が送信を依頼したメールが待機中か送信済みかを確認します。",
+  "flows.actionDescription.mail.outbox.get": "自分が送信をリクエストしたメールが待機中か送信済みかを確認します。",
   "flows.actionDescription.mail.outbox.retry":
     "結果が不明な送信リクエストを確認してから、再試行するかどうかを判断します。",
   "flows.actionDescription.mail.outbox.undo": "送信取り消し期限までに待機中のメールの送信をキャンセルします。",
@@ -843,7 +845,7 @@ export default {
   "flows.actionDescription.mail.upload.prepare":
     "現在のメールボックスからアップロードした添付ファイルの保存先フォルダをドライブで検索または作成します。",
   "flows.actionDescription.mail.vacation.get": "メールボックスの現在の自動返信内容と有効期間を表示します。",
-  "flows.actionDescription.mail.vacation.update": "不在時の自動返信を有効にするか、期間を設定するか、終了します。",
+  "flows.actionDescription.mail.vacation.update": "不在時の自動返信を有効化、期間設定、または終了します。",
   "flows.actionDescription.media.image.background.remove": "画像の被写体を切り抜き、背景を削除します。",
   "flows.actionDescription.media.image.create": "画像エディタで引き続き編集できるファイルを作成します。",
   "flows.actionDescription.media.image.edit": "テキストの説明に従って指定した画像を編集します。",
@@ -853,11 +855,11 @@ export default {
   "flows.actionDescription.media.image.text.set": "画像内のテキストを置換、削除、追加します。",
   "flows.actionDescription.media.image.transform": "画像の切り抜き範囲や回転角度などの表示を調整します。",
   "flows.actionDescription.meet.agenda.advance": "次の議題に進みます。",
-  "flows.actionDescription.meet.agenda.decide": "議題について下した決定を記録、訂正、確認します。",
+  "flows.actionDescription.meet.agenda.decide": "議題の決定事項を記録、訂正、または確認します。",
   "flows.actionDescription.meet.agenda.get": "会議または進行中の通話の議題を取得します。",
   "flows.actionDescription.meet.agenda.park": "現在の議題から外れた話題を後で議論できるように記録します。",
   "flows.actionDescription.meet.agenda.update": "議題と時間配分を設定または変更します。",
-  "flows.actionDescription.meet.agent.appoint": "自分のワークスペース エージェントに通話の進行を任せます。",
+  "flows.actionDescription.meet.agent.appoint": "自分のワークスペースエージェントに通話の進行を任せます。",
   "flows.actionDescription.meet.agent.ask": "現在の通話を進行するエージェントに質問します。",
   "flows.actionDescription.meet.agent.floor": "複数のエージェントが交代で発言できるように調整し、進行役を優先します。",
   "flows.actionDescription.meet.agent.get": "この通話の進行を担当しているエージェントを確認します。",
@@ -878,15 +880,15 @@ export default {
   "flows.actionDescription.meet.attendee.notes.list":
     "代理出席したエージェントによる自分専用の会議メモを一覧表示します。",
   "flows.actionDescription.meet.breakout.assign":
-    "通話への参加が許可された参加者をグループ討議のルームに割り当てます。",
+    "通話への参加が許可された参加者をブレイクアウトルームに割り当てます。",
   "flows.actionDescription.meet.breakout.broadcast":
-    "開いているすべてのグループ討議ルームにメッセージを一斉送信します。",
+    "開いているすべてのブレイクアウトルームにメッセージを一斉送信します。",
   "flows.actionDescription.meet.breakout.close":
-    "すべてのグループ討議ルームをすぐに、またはカウントダウン後に閉じます。",
-  "flows.actionDescription.meet.breakout.create": "会議に最大 100 室のグループ討議ルームを作成します。",
-  "flows.actionDescription.meet.breakout.get": "グループ討議ルーム、メンバーの割り当て、現在の進捗を表示します。",
-  "flows.actionDescription.meet.breakout.help": "参加中のグループ討議ルームから主催者に助けを求めます。",
-  "flows.actionDescription.meet.breakout.open": "各グループ討議ルームで個別のリアルタイム通話を開始します。",
+    "すべてのブレイクアウトルームをすぐに、またはカウントダウン後に閉じます。",
+  "flows.actionDescription.meet.breakout.create": "会議に最大 100 室のブレイクアウトルームを作成します。",
+  "flows.actionDescription.meet.breakout.get": "ブレイクアウトルーム、メンバーの割り当て、現在の進捗を表示します。",
+  "flows.actionDescription.meet.breakout.help": "参加中のブレイクアウトルームから主催者にサポートを依頼します。",
+  "flows.actionDescription.meet.breakout.open": "各ブレイクアウトルームで個別のリアルタイム通話を開始します。",
   "flows.actionDescription.meet.call.answer.agent": "着信や会議への招待に個人用エージェントを代理で応答させます。",
   "flows.actionDescription.meet.call.start": "会議アプリから 1 人または複数の相手に発信します。",
   "flows.actionDescription.meet.external.invite": "他の組織に所属する外部参加者に招待を送信します。",
@@ -898,7 +900,7 @@ export default {
   "flows.actionDescription.meet.followup.mute": "指定したアクションアイテムのフォローアップ通知を停止します。",
   "flows.actionDescription.meet.guestlink.revoke":
     "共有ゲストリンクを無効にし、そのリンクで会議に参加したゲストを退出させます。個別の招待は維持されます。",
-  "flows.actionDescription.meet.hand.next": "挙手順を厳守して次の参加者に発言を促します。",
+  "flows.actionDescription.meet.hand.next": "挙手した順番どおりに次の参加者に発言を促します。",
   "flows.actionDescription.meet.host.delegate": "主催者が共同主催者の指定、解除、主催権の譲渡を行います。",
   "flows.actionDescription.meet.listening.set":
     "指定したエージェントに会議の音声を聞くことを許可するかどうかを設定します。",
@@ -922,10 +924,10 @@ export default {
   "flows.actionDescription.meet.poll.vote": "投票またはクイズに自分の回答を送信します。",
   "flows.actionDescription.meet.preferences.get": "保存した会議用のデバイス、音声、映像の設定を表示します。",
   "flows.actionDescription.meet.preferences.update": "マイクのノイズ抑制などの音声と映像の設定を保存します。",
-  "flows.actionDescription.meet.present.get": "通話中に提示されているファイルと現在の表示を確認します。",
+  "flows.actionDescription.meet.present.get": "通話中に発表中のファイルと現在の表示を確認します。",
   "flows.actionDescription.meet.present.narrate": "進行役のエージェントに現在の発表内容を音声で説明させます。",
-  "flows.actionDescription.meet.present.start": "通話の参加者にワークスペースのファイルを提示し始めます。",
-  "flows.actionDescription.meet.present.stop": "現在のファイルの提示を終了し、元の内容はそのまま残します。",
+  "flows.actionDescription.meet.present.start": "通話の参加者にワークスペースのファイルを発表します。",
+  "flows.actionDescription.meet.present.stop": "現在のファイルの発表を終了し、元の内容はそのまま残します。",
   "flows.actionDescription.meet.present.view":
     "ファイルを変更せずにページ移動、ポインタ、スクロール、拡大縮小などの表示を同期します。",
   "flows.actionDescription.meet.question.answer": "質疑応答の質問を回答済みとしてマークします。",
@@ -990,7 +992,7 @@ export default {
     "学習データの利用方法について組織が従業員に出した通知を表示します。",
   "flows.actionDescription.models.learning.optout.set": "自分の学習データの収集を拒否するかどうかを設定します。",
   "flows.actionDescription.models.learning.outcomes.attribute":
-    "確認済みの業務成果を学習記録に関連付け、重複送信は 1 回だけ数えます。",
+    "確認済みの業務成果を学習記録に関連付けます。重複送信は 1 回のみカウントされます。",
   "flows.actionDescription.models.learning.outcomes.list": "関連付けられた業務成果のラベルを重み順に表示します。",
   "flows.actionDescription.models.learning.outcomes.table": "各学習結果ラベルの重みを表示します。",
   "flows.actionDescription.models.learning.policy.list": "組織と各部署に適用される学習データの収集ルールを確認します。",
@@ -1010,7 +1012,7 @@ export default {
   "flows.actionDescription.models.learning.rollout.update":
     "新しいモデルに送るリクエストの割合を 0～100% の範囲で変更します。",
   "flows.actionDescription.models.learning.sample.list":
-    "人によるレビューを待っている識別情報削除済みのサンプルを表示します。",
+    "人によるレビュー待ちの、識別情報を削除したサンプルを表示します。",
   "flows.actionDescription.models.learning.sample.review":
     "指定したサンプルへのレビュー担当者の承認または却下を記録します。",
   "flows.actionDescription.models.learning.stats": "組織内の学習データの収集状況を集計します。",
@@ -1031,7 +1033,7 @@ export default {
   "flows.actionDescription.notifications.attention.kinds":
     "各アプリでサポートされる通知の種類、既定の優先度、利用可能な操作を表示します。",
   "flows.actionDescription.notifications.attention.list":
-    "受信トレイの通知を時系列で表示し、未読、要対応、完了、無視した項目で絞り込めます。",
+    "受信トレイの通知を時系列で表示します。未読、要対応、完了、無視した項目で絞り込めます。",
   "flows.actionDescription.notifications.attention.mutekind":
     "指定した種類の通知の表示を減らします。通知センターでは引き続き確認できます。",
   "flows.actionDescription.notifications.attention.nextcard":
@@ -1044,9 +1046,9 @@ export default {
     "勤務時間外の通知方法とカードの表示時間を変更します。",
   "flows.actionDescription.notifications.attention.present": "指定した通知が画面右下に表示されたことを記録します。",
   "flows.actionDescription.notifications.attention.restore": "無視した通知を既読のまま受信トレイに戻します。",
-  "flows.actionDescription.notifications.attention.snooze": "通知を一時的に閉じ、指定した時刻に再度知らせます。",
+  "flows.actionDescription.notifications.attention.snooze": "通知を一時的に非表示にし、指定した時刻に再通知します。",
   "flows.actionDescription.notifications.attention.summary":
-    "本人の今日の通知を集計します。時間別とアプリ別の件数、そのうち作業を中断した件数が分かります。",
+    "今日の自分の通知を集計します。時間帯別・アプリ別の件数と、そのうち作業を中断させた件数が分かります。",
   "flows.actionDescription.notifications.device.list": "プッシュ通知の受信用に登録したスマートフォンを表示します。",
   "flows.actionDescription.notifications.device.register":
     "現在のアプリを実行している端末のプッシュ通知先を登録します。",
@@ -1059,7 +1061,7 @@ export default {
   "flows.actionDescription.notifications.notice.list": "組織の管理者が送信したお知らせとその配信状況を表示します。",
   "flows.actionDescription.notifications.notice.send":
     "管理者として全メンバー、グループ、または個人にお知らせを送信します。",
-  "flows.actionDescription.notifications.notification.count": "現在のアカウントの未読通知を数えます。",
+  "flows.actionDescription.notifications.notification.count": "現在のアカウントの未読通知数をカウントします。",
   "flows.actionDescription.notifications.notification.list": "受信者の言語で新しい順に通知を一覧表示します。",
   "flows.actionDescription.notifications.notification.read": "指定した通知を既読にするか、未読に戻します。",
   "flows.actionDescription.notifications.notification.remove": "自分の通知リストから指定した項目を完全に削除します。",
@@ -1094,7 +1096,8 @@ export default {
   "flows.actionDescription.office.comment.translate": "自分が閲覧できるコメントを 1 件、指定の言語に翻訳します。",
   "flows.actionDescription.office.doc.condense": "ドキュメントまたは選択した文章を簡潔に要約します。",
   "flows.actionDescription.office.doc.draft": "指示に沿って見出しと段落のあるドキュメントの下書きを作成します。",
-  "flows.actionDescription.office.doc.illustrate": "通常のドキュメントまたはスマートドキュメント用の挿絵を生成します。",
+  "flows.actionDescription.office.doc.illustrate":
+    "通常のドキュメントまたはスマートドキュメント用のイラストを生成します。",
   "flows.actionDescription.office.doc.image.place":
     "確認済みの PNG、JPEG、WebP 画像を指定の段落の前に挿入します。段落を指定しない場合は文末に挿入します。",
   "flows.actionDescription.office.doc.place": "確認済みの下書きの見出しと段落をドキュメントに書き込みます。",
@@ -1123,7 +1126,7 @@ export default {
   "flows.actionDescription.office.mention.preference.get":
     "ドキュメントで他の人にメンションするときの既定の通知設定を確認します。",
   "flows.actionDescription.office.mention.preference.set":
-    "新しいメンションで既定では相手に通知しないかどうかを設定します。",
+    "新しいメンション時に、既定で相手への通知をオフにするかどうかを設定します。",
   "flows.actionDescription.office.minutes.create":
     "議事録を自分で編集できる非公開のスマートドキュメントとして保存します。",
   "flows.actionDescription.office.part.explain":
@@ -1182,9 +1185,9 @@ export default {
     "プレゼンテーションのスライドのテキストとスピーカーノートを確認し、スペルの修正や校正を提案します。",
   "flows.actionDescription.office.slide.read": "プレゼンテーションの各スライドとその内容を順番に読み取ります。",
   "flows.actionDescription.office.template.builtin.gallery":
-    "アプリで自分に非表示の組み込みテンプレートと、自分に適用されるカテゴリ変更を表示します。他のテンプレートは既定のカテゴリを維持します。",
+    "アプリで非表示に設定された組み込みテンプレートと、適用されるカテゴリ変更を表示します。その他のテンプレートは既定のカテゴリが維持されます。",
   "flows.actionDescription.office.template.builtin.hidden":
-    "自分に非表示の組み込みテンプレートを表示します。管理者は復元権限のあるテンプレートも確認できます。",
+    "非表示に設定された組み込みテンプレートを表示します。管理者は復元権限のあるテンプレートも確認できます。",
   "flows.actionDescription.office.template.org.cover":
     "指定したバージョンのテンプレートの表紙を取得するか、生成の進行状況を確認します。",
   "flows.actionDescription.office.template.org.list":
@@ -1195,7 +1198,7 @@ export default {
   "flows.actionDescription.office.tool.submit":
     "ドキュメントのバックグラウンド処理をキューに追加し、結果の照会に使うタスク ID を返します。",
   "flows.actionDescription.office.version.current":
-    "後の変更を確認するため、ファイルの現在のコンテンツの版を読み取ります。",
+    "後の変更を照合するため、ファイルの現在のコンテンツバージョンを読み取ります。",
   "flows.actionDescription.office.version.snapshot":
     "指定した過去の版の読み取り専用スナップショットを作成し、現在の版は変更しません。",
   "flows.actionDescription.office.worktree.discard": "編集中またはレビュー待ちの作業コピーを破棄します。",
@@ -1234,7 +1237,8 @@ export default {
     "公開グループには直接参加し、承認が必要なグループには参加を申請します。",
   "flows.actionDescription.organization.group.joinrequest.decide":
     "保留中の参加申請を承認または拒否します。承認すると申請者はメンバーになります。",
-  "flows.actionDescription.organization.group.joinrequest.list": "グループの管理者が参加申請と処理状況を確認できます。",
+  "flows.actionDescription.organization.group.joinrequest.list":
+    "グループの管理者向けに、参加申請と処理状況を表示します。",
   "flows.actionDescription.organization.group.leave":
     "直接参加しているグループから退出します。管理者がロックしたグループからは退出できない場合があります。",
   "flows.actionDescription.organization.group.list": "組織のグループを名前順に並べ、メールアドレスと用途を表示します。",
@@ -1249,7 +1253,7 @@ export default {
   "flows.actionDescription.organization.group.members.expanded":
     "サブグループを階層ごとに展開し、直接と間接のメンバーをまとめます。",
   "flows.actionDescription.organization.group.moderation.decide":
-    "審査待ちのトピックや返信の公開を許可するかどうかを決めます。",
+    "審査待ちのトピックや返信の公開を許可するかどうかを決定します。",
   "flows.actionDescription.organization.group.post.create":
     "グループの投稿ルールに従って承認済みのトピックに返信します。",
   "flows.actionDescription.organization.group.preference.update":
@@ -1287,7 +1291,7 @@ export default {
   "flows.actionDescription.organization.seats.get": "組織の Business Plus ライセンスの総数、使用数、残数を集計します。",
   "flows.actionDescription.organization.welcome.get":
     "組織が設定した歓迎メッセージと新メンバーに推奨する公開済みスキルを読み取ります。",
-  "flows.actionDescription.projects.identity.me": "自分のプロジェクトに関する権限と責任を確認します。",
+  "flows.actionDescription.projects.identity.me": "自分のプロジェクトに関する権限と役割を確認します。",
   "flows.actionDescription.projects.material.read":
     "プロジェクトと元ファイルの両方に引き続きアクセスできる場合、リンク時に保存した版を開きます。",
   "flows.actionDescription.projects.policy.answerForDate":
@@ -1362,7 +1366,7 @@ export default {
   "flows.actionDescription.region.compliance.report":
     "組織の保存データの分布を集計し、リージョンの要件を満たしているか確認します。",
   "flows.actionDescription.region.department.list":
-    "有効な部門で直接設定または継承されたデータ所在地のルールと遵守状況を表示します。",
+    "有効な部門に設定または継承されたデータ所在地のルールと遵守状況を表示します。",
   "flows.actionDescription.region.region.list":
     "現在のデプロイ先のリージョンと接続先にできる他のリージョンを一覧表示します。",
   "flows.actionDescription.region.residency.check":
@@ -1374,13 +1378,13 @@ export default {
   "flows.actionDescription.rtc.call.leave": "自分のデバイス 1 台またはすべてのデバイスで通話から退出します。",
   "flows.actionDescription.rtc.call.list": "参加した通話や招待された通話を新しい順に表示します。",
   "flows.actionDescription.rtc.call.ringing": "現在着信中で有効期限内の通話への招待を検索します。",
-  "flows.actionDescription.rtc.call.update": "主催者が通話のロックや参加などのルールを変更できます。",
-  "flows.actionDescription.rtc.hand.lower": "主催者または共同主催者が 1 人以上の参加者の挙手を取り消せます。",
+  "flows.actionDescription.rtc.call.update": "主催者が通話のロックや参加などのルールを変更します。",
+  "flows.actionDescription.rtc.hand.lower": "主催者または共同主催者が 1 人以上の参加者の手を下げます。",
   "flows.actionDescription.rtc.network.check": "現在のデバイスで通話前のネットワーク接続チェックを準備します。",
   "flows.actionDescription.rtc.participant.admit": "待機中のユーザーの通話への参加を許可または拒否します。",
   "flows.actionDescription.rtc.participant.hand": "通話中に発言を求めて手を挙げるか、自分の手を下げます。",
-  "flows.actionDescription.rtc.participant.remove": "主催者が選択した参加者を通話から退出させることができます。",
-  "flows.actionDescription.rtc.participant.restrict": "主催者が参加者のマイク、カメラ、画面共有を停止できます。",
+  "flows.actionDescription.rtc.participant.remove": "主催者が選択した参加者を通話から退出させます。",
+  "flows.actionDescription.rtc.participant.restrict": "主催者が参加者のマイク、カメラ、画面共有の使用を制限します。",
   "flows.actionDescription.rtc.service.get": "組織で現在利用可能な通話機能とサービスの状態を表示します。",
   "flows.actionDescription.sites.analytics.get": "訪問者のプライバシーを保護しながらサイトの閲覧数を集計します。",
   "flows.actionDescription.sites.binding.cell.read": "サイトがアクセスを許可された 1 つのセルを読み取ります。",
@@ -1466,7 +1470,7 @@ export default {
   "flows.actionDescription.translation.status.get": "ワークスペースの翻訳サービスを利用できるか確認します。",
   "flows.actionDescription.workbench.activity.list": "指定した期間の自分の作業履歴と統計情報を表示します。",
   "flows.actionDescription.workbench.activity.summary":
-    "2 つの日付の間の自分の仕事を要約します。完了したタスク、作成・編集したファイル、申請・判断した承認、発言したチャットが対象です。",
+    "指定した期間の作業を要約します。完了したタスク、作成・編集したファイル、申請・処理した承認、発言したチャットが対象です。",
   "flows.actionDescription.workspace.delivery.list":
     "サブスクリプションのイベント、配信試行回数、結果を最新の配信から順に表示します。",
   "flows.actionDescription.workspace.event.list":

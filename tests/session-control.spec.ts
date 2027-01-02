@@ -227,8 +227,8 @@ test("an administrator signs a member out of one device and then of the organiza
     // Out of the organization: the laptop is asked to sign in, and the app is refused.
     await hedy.getByRole("button", { name: "Sign out of this organization", exact: true }).click();
     const dialog = hedy.getByRole("dialog", { name: "Sign Katherine Johnson out of this organization?" });
-    await expect(dialog).toContainText("Their sessions in other organizations are not touched.");
-    await expect(dialog).toContainText("What they allowed those apps stands.");
+    await expect(dialog).toContainText("Sessions in other organizations are not affected.");
+    await expect(dialog).toContainText("existing app permissions remain intact.");
     await dialog.getByRole("button", { name: "Sign out of this organization", exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(

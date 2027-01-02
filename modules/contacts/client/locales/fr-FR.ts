@@ -1,5 +1,5 @@
 export default {
-  "contacts.callInMeet": "Appeler dans Meet",
+  "contacts.callInMeet": "Appeler dans Réunions",
   "contacts.addAddress": "Ajouter une adresse",
   "contacts.addEmail": "Ajouter une adresse e-mail",
   "contacts.addField": "Ajouter un champ personnalisé",
@@ -8,7 +8,7 @@ export default {
   "contacts.admin.allOrg": "Toute l’organisation",
   "contacts.admin.ask": "Demander à mon assistant",
   "contacts.admin.askPrompt":
-    "Aide-moi à organiser les contacts externes partagés. Demande-moi la liste et qui peut la consulter, vérifie les doublons et montre-moi un aperçu. Attends ma confirmation avant tout ajout.",
+    "Aidez-moi à organiser les contacts externes partagés. Demandez-moi la liste et qui peut la consulter, vérifiez les doublons et montrez-moi un aperçu. Attendez ma confirmation avant tout ajout.",
   "contacts.admin.contacts.external.name": "Contacts",
   "contacts.admin.create": "Ajouter un contact externe",
   "contacts.admin.csv": "Importer un fichier CSV",
@@ -24,16 +24,17 @@ export default {
   "contacts.admin.csvSummary":
     "À ajouter : {count}. Doublons à ignorer : {duplicates}. L’aperçu affiche cinq entrées au maximum.",
   "contacts.admin.delete": "Supprimer le contact externe",
-  "contacts.admin.deleteConfirm": "Supprimer le contact externe partagé « {name} » ?",
+  "contacts.admin.deleteConfirm": "Supprimer le contact externe partagé « {name} » ?",
   "contacts.admin.deleted": "Contact externe partagé supprimé.",
   "contacts.admin.departments": "Services autorisés à voir le contact (ne rien cocher pour toute l’organisation)",
   "contacts.admin.edit": "Modifier le contact externe",
   "contacts.admin.lead":
-    "Gérez les contacts externes (fournisseurs, partenaires, clients) disponibles pour toute l’organisation dans PeoplePicker et Contacts.",
+    "Gérez les contacts externes (fournisseurs, partenaires, clients) disponibles pour toute l’organisation dans le sélecteur de personnes et dans Contacts.",
   "contacts.admin.moreContacts": "Charger plus de contacts",
   "contacts.admin.saved": "Contact externe partagé enregistré.",
   "contacts.admin.title": "Contacts externes partagés",
-  "contacts.app.contacts.description": "Gérez vos contacts personnels et les carnets d’adresses importés.",
+  "contacts.app.contacts.description":
+    "Gérez vos contacts personnels, l’annuaire de l’organisation, les contacts externes partagés, ainsi que l’importation et l’exportation.",
   "contacts.app.contacts.name": "Contacts",
   "contacts.assign": "Gérer les libellés",
   "contacts.back": "Retour aux contacts",
@@ -87,7 +88,7 @@ export default {
   "contacts.email": "E-mail",
   "contacts.empty": "Aucun contact pour le moment",
   "contacts.emptyTrash": "Vider la corbeille maintenant",
-  "contacts.enterNames": "Saisissez un nom, une adresse e-mail ou un nom <email> par ligne.",
+  "contacts.enterNames": "Saisissez un nom, une adresse e-mail ou un nom <e-mail> par ligne.",
   "contacts.export": "Exporter des contacts",
   "contacts.exportDownload": "Exporter",
   "contacts.exportFormat": "Format d’exportation",
@@ -120,7 +121,7 @@ export default {
   "contacts.importFormatVcard": "vCard (.vcf)",
   "contacts.imported": "Contacts importés : {created}. Déjà présents : {existing}.",
   "contacts.importedCsv":
-    "Importés depuis le CSV : {created}. Déjà présents : {existing}. Libellés créés : {labelsCreated}.",
+    "Contacts importés depuis le CSV : {created}. Déjà présents : {existing}. Libellés créés : {labelsCreated}.",
   "contacts.jobTitle": "Fonction",
   "contacts.keepEditing": "Continuer la modification",
   "contacts.labels.assign": "Libellés",
@@ -140,7 +141,7 @@ export default {
   "contacts.merge": "Fusionner les contacts",
   "contacts.mergeAll": "Tout fusionner",
   "contacts.mergeConfirm":
-    "Conserver {name} et y fusionner {duplicate} ? Les coordonnées et les sources des deux contacts seront conservées.",
+    "Conserver {name} et fusionner {duplicate} dans cette fiche ? Les coordonnées et les sources des deux contacts seront conservées.",
   "contacts.mergeFix.empty": "Aucun contact en double trouvé.",
   "contacts.mergeFix.merge": "Fusionner",
   "contacts.mergeFix.title": "Fusionner et corriger",

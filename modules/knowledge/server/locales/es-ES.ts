@@ -15,7 +15,7 @@ export default {
     "Hay discrepancias entre {count, number} fuentes sobre {factKey} en fechas de validez coincidentes. Revisa y elige el valor de referencia en Administración › Aplicaciones › Conocimiento.",
   "knowledge.notify.conflict.title": "Datos contradictorios para {entityType} ({predicate})",
   "knowledge.notify.sourceReview.body":
-    "Fuentes señaladas por los usuarios por «{reason}»: {count, number}. Datos obsoletos o contradictorios: {conflicts, number}. Verifica las fuentes en Administración › Aplicaciones › Conocimiento antes de ajustar los modelos.",
+    "Los comentarios de los usuarios han marcado {count, plural, one {# fuente de conocimiento} other {# fuentes de conocimiento}} por «{reason}» ({conflicts, plural, one {# dato obsoleto o contradictorio} other {# datos obsoletos o contradictorios}}). Revisa la validez de las fuentes en Administración › Aplicaciones › Conocimiento antes de ajustar los modelos.",
   "knowledge.notify.sourceReview.missingSources": "faltan fuentes",
   "knowledge.notify.sourceReview.outOfDate": "información obsoleta",
   "knowledge.notify.sourceReview.title": "Se solicita revisar una fuente de conocimiento ({reason})",

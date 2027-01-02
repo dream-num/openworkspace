@@ -1,15 +1,15 @@
 export default {
   "office.admin.advanced": "Erweiterte Einstellungen",
   "office.admin.collaboration.beyond":
-    "Die Serverzahl überschreitet das Lizenzlimit. Reduzieren Sie die Anzahl oder aktualisieren Sie Ihre Lizenz.",
+    "Die Anzahl der Server überschreitet das Lizenzlimit. Reduzieren Sie die Anzahl oder aktualisieren Sie Ihre Lizenz.",
   "office.admin.collaboration.check": "Lizenz prüfen",
   "office.admin.collaboration.hint":
     "Mehrere Personen können gemeinsam auf einem Server bearbeiten. Aktivieren Sie den LAN-Zugriff und teilen Sie die LAN-Adresse mit Personen in Ihrem Netzwerk. localhost und 127.* funktionieren nur auf Ihrem Gerät.",
-  "office.admin.collaboration.limit": "Die Univer-Lizenz erlaubt {count, plural, other {# Knoten}}.",
+  "office.admin.collaboration.limit": "Die Univer-Lizenz erlaubt {count, plural, one {# Knoten} other {# Knoten}}.",
   "office.admin.collaboration.localHint":
-    "Für gemeinsames Bearbeiten im Netzwerk benötigen Sie zunächst eine Lizenz für die LAN-Adresse. Aktivieren Sie dann den LAN-Zugriff und teilen Sie die Adresse.",
+    "Für die gemeinsame Bearbeitung in Ihrem Netzwerk benötigen Sie zunächst eine Lizenz, die die LAN-Adresse abdeckt. Aktivieren Sie anschließend den LAN-Zugriff und teilen Sie diese Adresse.",
   "office.admin.collaboration.missing":
-    "Noch kein Kollaborationsserver hat sich gemeldet. Prüfen Sie, ob der Kollaborationsdienst läuft.",
+    "Es hat sich noch kein Kollaborationsserver gemeldet. Prüfen Sie, ob der Kollaborationsdienst läuft.",
   "office.admin.collaboration.noLimit": "Die Univer-Lizenz begrenzt die Knotenzahl nicht.",
   "office.admin.collaboration.one": "Ein Rechner",
   "office.admin.collaboration.oneHint":
@@ -21,7 +21,7 @@ export default {
     "Alle sollten denselben Kollaborationsserver verwenden, damit Änderungen synchron bleiben. Für weitere Server laden Sie unten eine Mehrknotenlizenz hoch.",
   "office.admin.collaboration.several": "Serverübergreifende Bearbeitung",
   "office.admin.collaboration.severalHint":
-    "Personen auf verschiedenen Servern können dasselbe Dokument gemeinsam bearbeiten.",
+    "Personen, die mit verschiedenen Servern verbunden sind, können dasselbe Dokument gemeinsam bearbeiten.",
   "office.admin.collaboration.title": "Kollaborationsserver",
   "office.admin.docMgmt.accentColor": "Primäre Akzentfarbe",
   "office.admin.docMgmt.accentPlaceholder": "inherit oder #1a73e8",
@@ -29,10 +29,10 @@ export default {
   "office.admin.docMgmt.brandingLead":
     "Schriftart, Akzentfarbe, Kopfzeilentext und Foliendesign der Organisation automatisch auf neue Dokumente der Mitglieder anwenden.",
   "office.admin.docMgmt.brandingSaved": "Markenvorgaben für Dokumente gespeichert.",
-  "office.admin.docMgmt.brandingTitle": "Dokumentbranding",
+  "office.admin.docMgmt.brandingTitle": "Dokument-Branding",
   "office.admin.docMgmt.defaultCategory": "Allgemein",
   "office.admin.docMgmt.deleteTemplate": "Löschen",
-  "office.admin.docMgmt.effectivePreview": "Wirksame Standardwerte",
+  "office.admin.docMgmt.effectivePreview": "Geltende Standardwerte",
   "office.admin.docMgmt.effectiveSummary":
     "Schrift: {font} · Akzent: {color} · Kopfzeile: {header} · Foliendesign: {theme}",
   "office.admin.docMgmt.enableBranding": "Markenvorgaben für Dokumente automatisch anwenden",
@@ -46,7 +46,7 @@ export default {
   "office.admin.docMgmt.restoreTemplate": "Veröffentlichen",
   "office.admin.docMgmt.saveBranding": "Markenvorgaben speichern",
   "office.admin.docMgmt.sheetHeaderStyle":
-    "In neuen Tabellen die Kopfzellen der ersten Zeile und die Farbe der Blattregister gestalten",
+    "In neuen Tabellen die Kopfzellen in Zeile 1 und die Farbe der Blattregisterkarten formatieren",
   "office.admin.docMgmt.slideTheme": "Standardfoliendesign",
   "office.admin.docMgmt.slideTheme.dark": "Dunkel",
   "office.admin.docMgmt.slideTheme.light": "Hell",
@@ -56,7 +56,7 @@ export default {
   "office.admin.docMgmt.templateActions": "Aktionen",
   "office.admin.docMgmt.templateCategory": "Kategorie",
   "office.admin.docMgmt.templateContent": "Startinhalt (optional)",
-  "office.admin.docMgmt.templateContentPlaceholder": "Dokumentabsätze, CSV-Zeilen für Tabellen oder Folientext",
+  "office.admin.docMgmt.templateContentPlaceholder": "Absätze für Dokumente, CSV-Zeilen für Tabellen oder Folientext",
   "office.admin.docMgmt.templateDeleted": "Organisationsvorlage gelöscht.",
   "office.admin.docMgmt.templateDescription": "Beschreibung",
   "office.admin.docMgmt.templateKind": "Dokumenttyp",
@@ -78,16 +78,16 @@ export default {
     "Ein Konvertierungsserver hat ein Lizenzproblem gemeldet. Details finden Sie unter „Erweiterte Einstellungen“.",
   "office.admin.exchange.missing": "Kein Dienst erkannt",
   "office.admin.exchange.missingHint":
-    "Prüfen Sie, ob der Hintergrunddienst (worker) läuft. Importe und Exporte müssen eventuell warten.",
+    "Prüfen Sie, ob der Hintergrunddienst (Worker) läuft. Importe und Exporte müssen möglicherweise warten.",
   "office.admin.exchange.offline": "Dedizierter Server nicht verfügbar",
   "office.admin.exchange.offlineHint":
-    "Importe und Exporte warten. Starten Sie diesen Server neu oder entfernen Sie ihn aus dem Cluster, damit Hintergrunddienste übernehmen.",
+    "Importe und Exporte warten. Starten Sie diesen Server neu oder entfernen Sie ihn aus dem Cluster, damit Hintergrunddienste die Aufgaben übernehmen.",
   "office.admin.exchange.online": "Dedizierter Server online",
   "office.admin.exchange.onlineHint": "Dieser Server übernimmt nur Office-Importe und -Exporte.",
   "office.admin.exchange.settings.name": "Univer Office-Einstellungen",
   "office.admin.exchange.shared": "Verarbeitung im Hintergrund",
   "office.admin.exchange.sharedHint":
-    "Ein weiterer Server ist nicht nötig. Für einen dedizierten Server erstellen Sie unter „Cluster“ ein Beitrittstoken für exchange.",
+    "Ein weiterer Server ist nicht erforderlich. Um einen Server fest zuzuweisen, erstellen Sie unter „Cluster“ ein Beitrittstoken für „exchange“.",
   "office.admin.exchange.title": "Office-Import und -Export",
   "office.admin.exchange.waiting": "Warten auf Statusbericht",
   "office.admin.exchange.waitingHint":
@@ -122,9 +122,9 @@ export default {
   "office.admin.library.editTitle": "Vorlage bearbeiten",
   "office.admin.library.empty":
     "Erstellen Sie vor der Veröffentlichung von Vorlagen eine Kategorie für Ihre Abteilung.",
-  "office.admin.library.emptyHint": "Keine Vorlagen verfügbar. Diese Kategorie erscheint nur im Adminbereich.",
+  "office.admin.library.emptyHint": "Keine Vorlagen verfügbar. Diese Kategorie erscheint nur in der Verwaltung.",
   "office.admin.library.fileHelp":
-    "Wählen Sie eine oder mehrere Dateien für diesen Editor aus. Nach der Veröffentlichung wird die Erstellung der Deckblätter automatisch eingereiht.",
+    "Wählen Sie eine oder mehrere Dateien für diesen Editor aus. Nach der Veröffentlichung wird die Erstellung der Deckblätter automatisch in die Warteschlange gestellt.",
   "office.admin.library.fileTitle": "Titel für {name}",
   "office.admin.library.help":
     "Jede Kategorie legt den Editor und die Zielgruppe ihrer Vorlagen fest. So können Sie Monatstabellen für die Finanzabteilung freigeben. Wenn Sie eine Kategorie deaktivieren, werden ihre Vorlagen ausgeblendet. Bestehende Dateien bleiben unverändert.",
@@ -164,7 +164,7 @@ export default {
   "office.admin.library.retireTitle": "„{name}“ deaktivieren?",
   "office.admin.library.retired": "Deaktiviert",
   "office.admin.library.retiredHint": "Diese Kategorie ist deaktiviert. Mitglieder sehen diese Vorlagen nicht.",
-  "office.admin.library.retry": "Fehlgeschlagene Dateien erneut versuchen",
+  "office.admin.library.retry": "Fehlgeschlagene Dateien erneut verarbeiten",
   "office.admin.library.rights": "Ich darf diesen Inhalt mit der ausgewählten Zielgruppe teilen.",
   "office.admin.library.save": "Änderungen speichern",
   "office.admin.library.scopeHint":
@@ -174,11 +174,11 @@ export default {
   "office.admin.library.selectedCount": "{count} ausgewählt",
   "office.admin.library.shared": "Geteilt",
   "office.admin.library.siteHelp":
-    "Wählen Sie für eine Website index.html und die zugehörigen Ressourcen aus, für mehrere eigenständige HTML-Dateien ohne index.html. Verknüpfte Drive-Medien und Bindungen werden nicht übernommen.",
+    "Wählen Sie für eine einzelne Website index.html mit den zugehörigen Assets aus oder für einen Stapel mehrere eigenständige HTML-Dateien ohne index.html. Verknüpfte Drive-Medien und Bindungen werden nicht übernommen.",
   "office.admin.library.source": "Quelldatei-ID oder Upload",
   "office.admin.library.sources": "Alle Vorlagen",
   "office.admin.library.starterHint":
-    "Wählen Sie die Vorlagen aus, die hier für diese Zielgruppe erscheinen sollen. Entfernen Sie die Auswahl, um die normale Kategorie wiederherzustellen. Leere Kategorien bleiben im Adminbereich.",
+    "Wählen Sie Vorlagen aus, um sie hier für diese Zielgruppe zusammenzufassen. Heben Sie die Auswahl auf, um die ursprüngliche Kategorie wiederherzustellen. Leere Kategorien bleiben in der Verwaltung.",
   "office.admin.library.starters": "Integrierte Vorlagen ({count} ausgewählt)",
   "office.admin.library.success": "Vorlagenkategorie gespeichert.",
   "office.admin.library.templates": "Vorlagen",
@@ -203,8 +203,8 @@ export default {
   "office.admin.license.development": "Mitgelieferte Entwicklungslizenz",
   "office.admin.license.editor": "Der Editor verwendet eine andere Lizenz ({source}).",
   "office.admin.license.expired": "Diese Lizenz ist abgelaufen.",
-  "office.admin.license.expires": "Die kostenlose Lizenz läuft am {time} ab.",
-  "office.admin.license.expiry": "Die Lizenz läuft am {time} ab.",
+  "office.admin.license.expires": "Die kostenlose Lizenz läuft {time} ab.",
+  "office.admin.license.expiry": "Die Lizenz läuft {time} ab.",
   "office.admin.license.file": "Univer-Lizenzdatei (.zip oder .json)",
   "office.admin.license.fileError":
     "Wählen Sie ein Univer-ZIP-Archiv (license.txt und licenseKey.txt) oder eine JSON-Datei mit license und licenseKey aus.",
@@ -230,7 +230,7 @@ export default {
     "Dieser Server meldet direkt. Bei anderen Servern sehen Sie die letzte Aktualisierung.",
   "office.admin.license.restart": "Neustart zum Laden der gespeicherten Lizenz erforderlich",
   "office.admin.license.retry":
-    "Univer konnte die kostenlose Lizenz nicht aktualisieren. Office versucht es am {time} erneut.",
+    "Univer konnte die kostenlose Lizenz nicht aktualisieren. Office versucht es {time} erneut.",
   "office.admin.license.save": "Lizenz prüfen und speichern",
   "office.admin.license.saved": "Lizenz gespeichert. Dieser Server verwendet weiterhin seine eigene Lizenz.",
   "office.admin.license.savedLive": "Lizenz geprüft und angewendet. Kein Neustart erforderlich.",
@@ -248,7 +248,7 @@ export default {
   "office.admin.license.upload": "Mehrknotenlizenz hochladen",
   "office.admin.license.valid": "Gültig",
   "office.admin.loading": "Wird geladen…",
-  "office.admin.office.document-branding.name": "Dokumentbranding",
+  "office.admin.office.document-branding.name": "Dokument-Branding",
   "office.admin.office.document-management.name": "Vorlagenbibliothek",
   "office.admin.reportedAt": "Status zuletzt aktualisiert: {time}",
   "office.admin.title": "Univer Office-Einstellungen",
@@ -350,7 +350,7 @@ export default {
   "office.comments.removeAttachment": "{name} entfernen",
   "office.comments.reopen": "Wieder öffnen",
   "office.comments.reply": "Antworten",
-  "office.comments.reset": "Filter löschen",
+  "office.comments.reset": "Filter zurücksetzen",
   "office.comments.resolve": "Als erledigt markieren und Diskussion ausblenden",
   "office.comments.resolved": "Erledigt",
   "office.comments.sameLanguage": "Keine Übersetzung erforderlich",
@@ -390,7 +390,7 @@ export default {
   "office.kind.doc.plural": "Dokumente",
   "office.kind.doc.title": "Unbenanntes Dokument",
   "office.kind.pdf.label": "PDF",
-  "office.kind.pdf.plural": "PDF",
+  "office.kind.pdf.plural": "PDFs",
   "office.kind.pdf.title": "Unbenannte PDF-Datei",
   "office.kind.sheet.label": "Tabelle",
   "office.kind.sheet.plural": "Tabellen",
@@ -401,18 +401,18 @@ export default {
   "office.kind.smartdoc.label": "Intelligentes Dokument",
   "office.kind.smartdoc.plural": "Intelligente Dokumente",
   "office.kind.smartdoc.title": "Unbenanntes intelligentes Dokument",
-  "office.loadFailure.base": "Der Arbeitsbereichsserver konnte diese intelligente Tabelle nicht bereitstellen.",
-  "office.loadFailure.board": "Der Arbeitsbereichsserver konnte dieses Whiteboard nicht bereitstellen.",
-  "office.loadFailure.doc": "Der Arbeitsbereichsserver konnte dieses Dokument nicht bereitstellen.",
-  "office.loadFailure.pdf": "Der Arbeitsbereichsserver konnte diese PDF-Datei nicht bereitstellen.",
+  "office.loadFailure.base": "Der Arbeitsbereich-Server konnte diese intelligente Tabelle nicht bereitstellen.",
+  "office.loadFailure.board": "Der Arbeitsbereich-Server konnte dieses Whiteboard nicht bereitstellen.",
+  "office.loadFailure.doc": "Der Arbeitsbereich-Server konnte dieses Dokument nicht bereitstellen.",
+  "office.loadFailure.pdf": "Der Arbeitsbereich-Server konnte diese PDF-Datei nicht bereitstellen.",
   "office.pdf.exportFailedPrint":
     "PDF-Export fehlgeschlagen. Versuchen Sie, die Datei über den Druckdialog als PDF zu speichern.",
   "office.starter.failed": "Die Vorlage konnte nicht vorbereitet werden. Versuchen Sie es erneut.",
   "office.sheetAi.emptyPrompt": "KI: Prompt eingeben",
   "office.sheetAi.functionHelp":
     "Das KI-Modell des Arbeitsbereichs aus einer Zelle aufrufen. Die Berechnung über den Tabellenassistenten starten.",
-  "office.loadFailure.sheet": "Der Arbeitsbereichsserver konnte diese Tabelle nicht bereitstellen.",
-  "office.loadFailure.slide": "Der Arbeitsbereichsserver konnte diese Präsentation nicht bereitstellen.",
+  "office.loadFailure.sheet": "Der Arbeitsbereich-Server konnte diese Tabelle nicht bereitstellen.",
+  "office.loadFailure.slide": "Der Arbeitsbereich-Server konnte diese Präsentation nicht bereitstellen.",
   "office.mention.inFormula":
     "Eine Formel darf keine Erwähnung enthalten. Entfernen Sie die Erwähnung oder geben Sie den Zellinhalt als Text ein.",
   "office.mention.located": "Stelle der Erwähnung geöffnet.",
@@ -423,7 +423,7 @@ export default {
   "office.mention.share": "Freigeben und erwähnen",
   "office.mention.withoutNotifying": "Ohne Benachrichtigung erwähnen",
   "office.menu.insert.image.drive": "Bild aus Drive einfügen",
-  "office.new.helpCreateStarter": "Hilf mir, eine neue Datei vom Typ {noun} zu erstellen zum Thema ",
+  "office.new.helpCreateStarter": "Helfen Sie mir, eine neue Datei vom Typ {lowerNoun} zu erstellen zum Thema ",
   "office.parts.addPeople": "Personen oder Gruppen hinzufügen",
   "office.parts.by": "Geschützt von",
   "office.parts.change": "Schützen oder ändern",
@@ -528,17 +528,17 @@ export default {
     "Wenn diese Option aktiv ist, gelangen alle Änderungen am Inhalt durch Agenten, Apps oder Dienstkonten in einen Arbeitsbaum, den eine Person prüft und zusammenführt. Personen mit Bearbeitungszugriff bearbeiten weiterhin direkt das Dokument.",
   "office.review.join": "Öffnen",
   "office.review.limitOrganization":
-    "Ihre Organisation bietet keine Arbeitsbäume an. Ein Administrator kann sie unter „Funktionen“ in der Admin-Konsole aktivieren.",
+    "Nicht verfügbar: Ihre Organisation bietet keine Arbeitsbäume an. Ein Administrator kann sie in der Verwaltung unter „Funktionen“ aktivieren.",
   "office.review.limitPdf":
     "Nicht verfügbar. Der Editor erstellt keine Zweige für PDF-Dateien. Änderungen eines Agenten können daher nicht separat zur Prüfung gespeichert werden.",
   "office.review.limitService":
-    "Auf diesem Server läuft kein Dienst für die Zusammenarbeit, der die Arbeitsbäume der Dokumente verwaltet. Änderungen des Agenten können daher nicht separat zur Prüfung gespeichert werden.",
+    "Nicht verfügbar: Auf diesem Server läuft kein Dienst für die Zusammenarbeit, der die Arbeitsbäume von Dokumenten verwaltet.",
   "office.review.loading": "Einstellung wird geladen…",
   "office.review.local":
     "Dieser Arbeitsbereich hat keine Konten. Ein über MCP oder die Befehlszeile verbundenes Programm handelt in Ihrem Namen und ändert das Dokument direkt, ohne Arbeitsbaum.",
   "office.review.merge": "Zusammenführen",
   "office.review.merged": "Zusammengeführt von",
-  "office.review.noWorktrees": "Noch kein Agent hat für dieses Dokument einen Arbeitsbaum erstellt.",
+  "office.review.noWorktrees": "Für dieses Dokument hat noch kein Agent einen Arbeitsbaum erstellt.",
   "office.review.none": "—",
   "office.review.openHidden":
     "Nur Personen mit Bearbeitungsrecht, Prüfer des Dokuments und der erstellende Agent dürfen den Arbeitsbaum öffnen, da er noch nicht zusammengeführte Änderungen enthält.",
@@ -552,7 +552,7 @@ export default {
   "office.review.reviewAfter": "Nach dem Zusammenführen",
   "office.review.reviewBack": "Zurück zur Liste",
   "office.review.reviewBehind":
-    "Das Dokument wurde seit Arbeitsbeginn des Agenten geändert. Seine Änderungen bauen auf den zwischenzeitlichen Bearbeitungen der Nutzer auf. Der Editor zeigt das Ergebnis. Erst beim Zusammenführen ändert sich das Dokument.",
+    "Das Dokument wurde seit Arbeitsbeginn des Agenten geändert. Seine Änderungen werden auf den zwischenzeitlichen Bearbeitungen anderer angewendet. Der Editor zeigt das Ergebnis; am Dokument ändert sich erst beim Zusammenführen etwas.",
   "office.review.reviewChanges": "Änderungen durch die Zusammenführung",
   "office.review.reviewConflict":
     "Diese Änderungen passen nicht mehr zum aktuellen Dokument und können nicht zusammengeführt werden. Bitten Sie den Agenten um Anpassungen oder verwerfen Sie die Änderungen.",
@@ -575,7 +575,7 @@ export default {
   "office.review.reviewWritten": "Verfasst von {who}",
   "office.review.reviewed": "Geprüft von",
   "office.review.revisionNote": "Hinweis zur Überarbeitung (optional)",
-  "office.review.revisionNotePlaceholder": "Teilen Sie dem Agenten mit, was er im Entwurf anpassen soll",
+  "office.review.revisionNotePlaceholder": "Teilen Sie dem Agenten mit, was an diesem Entwurf angepasst werden soll",
   "office.review.sendFeedback": "Feedback senden",
   "office.review.siblingConflict": "Konflikt nach Zusammenführung eines parallelen Arbeitsbaums",
   "office.review.state": "Status",
@@ -592,7 +592,7 @@ export default {
     "Dieser Entwurf kann nur vollständig zusammengeführt werden. Fordern Sie Änderungen an, um nur einen Teil zu behalten.",
   "office.review.worktrees": "Arbeitsbäume dieses Dokuments",
   "office.review.wrote": "Verfasst von",
-  "office.settings.base": "Einstellungen dieser intelligenten Tabelle",
+  "office.settings.base": "Einstellungen dieser Smart-Tabelle",
   "office.settings.conflict":
     "Jemand hat diese Einstellungen inzwischen geändert. Schließen und öffnen Sie den Dialog erneut, um die neuen Werte zu sehen.",
   "office.settings.contentLanguage": "Sprache des Inhalts",
@@ -607,7 +607,7 @@ export default {
   "office.settings.limitDirection":
     "Nicht verfügbar. Bis Univer Text von rechts nach links darstellen kann, ordnet der Editor Inhalte von links nach rechts an.",
   "office.settings.limitLocale":
-    "Der Editor verwendet diese Einstellung noch nicht für Funktionsnamen. Bis Univer das Gebietsschema der Tabelle liest, gelten die jeweiligen Oberflächensprachen.",
+    "Der Editor verwendet diese Einstellung noch nicht für Funktionsnamen: Bis Univer das Gebietsschema der Tabelle liest, richten sie sich nach der jeweiligen Sprache der Benutzeroberfläche.",
   "office.settings.limitTimeZone":
     "Nicht verfügbar. Bis Univer die eigene Zeitzone der Tabelle nutzt, verwenden NOW() und TODAY() die Zeitzone des berechnenden Browsers oder Servers. Die Zeitzone der Tabelle bleibt von Anfang an gespeichert.",
   "office.settings.loading": "Einstellungen werden geladen…",
@@ -627,7 +627,7 @@ export default {
   "office.snapshot.viewingVersion": "Frühere Momentaufnahme · Version {version} (schreibgeschützt)",
   "office.sourceLocationUnavailable": "Quellposition nicht verfügbar.",
   "office.sourceLocationUnavailable.deleted": "Quellposition nicht verfügbar, da sie gelöscht wurde.",
-  "office.sourceLocationUnavailable.unreadable": "Quellposition nicht mehr lesbar.",
+  "office.sourceLocationUnavailable.unreadable": "Quellposition nicht verfügbar, da sie nicht mehr lesbar ist.",
   "office.sourceLocationUnavailable.versionNotRetained":
     "Quellposition nicht verfügbar, da die Version nicht aufbewahrt wurde.",
   "office.tablePicker.label": "Tabelle einfügen",
@@ -760,7 +760,7 @@ export default {
   "office.template.doc.inside.name": "Mitarbeiterzeitung",
   "office.template.doc.inside.subtitle": "Monatsnachrichten aus dem Studio",
   "office.template.doc.invitation.name": "Geschäftliche Einladung",
-  "office.template.doc.invitation.subtitle": "Einladung zu einer privaten Veranstaltung",
+  "office.template.doc.invitation.subtitle": "Einladung zu einer exklusiven Veranstaltung",
   "office.template.doc.letter.line.0": "Ihr Name",
   "office.template.doc.letter.line.1": "Ihre Straße 123, Ihre Stadt",
   "office.template.doc.letter.line.2": "Liebe Leserin, lieber Leser,",
@@ -831,7 +831,7 @@ export default {
   "office.template.pdf.milestones.subtitle": "Illustrierte Geschichte eines Studios",
   "office.template.pdf.nocturne.name": "Partnerschaftsangebot",
   "office.template.pdf.nocturne.subtitle": "Abendveranstaltung und Sponsoringstufen",
-  "office.template.pdf.orchard.name": "Gartenmenü",
+  "office.template.pdf.orchard.name": "Gartenspeisekarte",
   "office.template.pdf.orchard.subtitle": "Beidseitige Saisonkarte",
   "office.template.pdf.postmark.name": "Stadtführer",
   "office.template.pdf.postmark.subtitle": "Ein Tag zu Fuß und praktische Tipps",
@@ -965,7 +965,7 @@ export default {
   "office.template.sheet.todo.subtitle": "Aufgaben verfolgen",
   "office.template.sheet.wallet.name": "Monatsausgaben",
   "office.template.sheet.wallet.subtitle": "Persönliches Budget aufteilen",
-  "office.template.sheet.year.name": "Jahresausgaben",
+  "office.template.sheet.year.name": "Jahresfinanzen",
   "office.template.sheet.year.subtitle": "Einnahmen, Ausgaben und Ersparnisse",
   "office.template.slide.album.name": "Fotoalbum",
   "office.template.slide.album.slide.0.subtitle": "Ein Jahr in Bildern",
@@ -1130,7 +1130,7 @@ export default {
   "office.translation.stopped": "Übersetzung gestoppt.",
   "office.translation.submit": "Übersetzen",
   "office.translation.title": "Neuer Dateiname",
-  "office.translation.unavailable": "In diesem Arbeitsbereich ist keine Übersetzung verfügbar.",
+  "office.translation.unavailable": "Die Übersetzungsfunktion ist in diesem Arbeitsbereich nicht verfügbar.",
   "office.watermark.confidential": "Vertraulich",
   "office.watermark.doNotCopy": "Nicht kopieren",
   "office.watermark.draft": "Entwurf",

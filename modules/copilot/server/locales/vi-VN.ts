@@ -9,7 +9,7 @@ export default {
     "Xem thời điểm kiểm tra tiếp theo, quyền của trợ lý và cách tạm dừng công việc chạy nền.",
   "copilot.output.statement": "Văn bản gốc",
   "copilot.notify.learning.assets": "Nguồn đã thay đổi hoặc hết hạn. Hãy xem lại công việc bị ảnh hưởng.",
-  "copilot.starter.tasks": "Nhiệm vụ chưa xong",
+  "copilot.starter.tasks": "Nhiệm vụ chưa hoàn thành",
   "copilot.starter.calendar": "Lịch",
   "copilot.starter.approvals": "Chờ phê duyệt",
   "copilot.starter.unread": "Thư chưa đọc",
@@ -17,12 +17,13 @@ export default {
   "copilot.starter.files": "Tệp",
   "copilot.starter.missing": "Thiếu mô hình",
   "copilot.starter.disabled": "Tính năng đã tắt",
-  "copilot.starter.settings": "Chế độ cài đặt của tổ chức",
+  "copilot.starter.settings": "Cài đặt của tổ chức",
   "copilot.starter.set": "Đã đặt",
   "copilot.starter.unset": "Chưa đặt",
   "copilot.starter.more": "Còn {count} bản ghi trong các nguồn đã kiểm tra.",
   "copilot.starter.empty": "Không có mục phù hợp trong các bản ghi đã kiểm tra.",
-  "copilot.starter.noSettings": "Không xác minh được chế độ cài đặt trên trang này. Hãy chọn một mục để xem chi tiết.",
+  "copilot.starter.noSettings":
+    "Không xác minh được cài đặt của tổ chức cho trang này. Hãy chọn một cài đặt để xem chi tiết.",
   "copilot.starter.unavailable": "Không thể kiểm tra {sources}.",
   "copilot.adminReview.ownership": "Miền · Xác minh quyền sở hữu qua DNS. Thao tác này không thêm đối tác tin cậy.",
   "copilot.adminReview.shortcut":
@@ -36,7 +37,7 @@ export default {
     "Hãy tự đăng nhập vào hộp thư qua ứng dụng hoặc trang web chính thức. Không chia sẻ mật khẩu hoặc mã xác minh trong cuộc trò chuyện.",
   "copilot.adminReview.ask": "Nhờ quản trị viên",
   "copilot.adminReview.preview":
-    "Chỉ một quản trị viên nhận bản tóm tắt này, không kèm cuộc trò chuyện hay tệp. {summary}",
+    "Chỉ gửi bản tóm tắt này cho một quản trị viên của tổ chức? Cuộc trò chuyện và tệp vẫn được giữ riêng tư. {summary}",
   "copilot.adminReview.unverified": "Chưa xác minh kết quả. Hãy kiểm tra trong trang quản trị.",
   "copilot.adminReview.task.notice": "Gửi thông báo khẩn cho toàn tổ chức",
   "copilot.adminReview.task.office": "Tắt công cụ tài liệu",
@@ -48,29 +49,37 @@ export default {
   "copilot.adminReview.contact": "Liên hệ quản trị viên có quyền. Chưa gửi hay thay đổi gì.",
   "copilot.adminReview.unavailable": "Thiếu công cụ quản trị. Chưa thay đổi.",
   "copilot.adminReview.open": "Xem trong trang quản trị",
-  "copilot.adminReview.notice": "Kiểm tra người nhận, kênh và độ khẩn. Không thể thu hồi. Chưa gửi.",
-  "copilot.adminReview.service": "Ảnh hưởng cả tổ chức. Kiểm tra phụ thuộc và tác vụ. Chưa thay đổi.",
-  "copilot.adminReview.suite": "Kiểm tra liên kết và yêu cầu mô hình. Chưa thay đổi.",
+  "copilot.adminReview.notice":
+    "Thông báo · Chọn đối tượng nhận, kênh gửi và mức độ khẩn. Không thể thu hồi sau khi gửi. Chưa gửi thông báo nào.",
+  "copilot.adminReview.service":
+    "Ứng dụng · Việc tắt dịch vụ sẽ ảnh hưởng đến mọi người trong tổ chức hiện tại. Hãy kiểm tra các phần phụ thuộc và tác vụ đang chạy trước. Chưa thay đổi dịch vụ nào.",
+  "copilot.adminReview.suite":
+    "Bộ tính năng · Xem lại các thay đổi liên quan và yêu cầu về mô hình cho tổ chức này. Chưa thay đổi bộ tính năng nào.",
   "copilot.adminReview.domains":
-    "Thử miền trước khi giới hạn chia sẻ, lời mời và tin nhắn. Chưa rõ số người. Chưa thay đổi.",
-  "copilot.adminReview.transport": "Bắt buộc HTTPS có thể chặn truy cập. Kiểm tra kết nối. Chưa thay đổi.",
-  "copilot.adminReview.account": "Kiểm tra từng quy tắc đăng nhập hoặc đồng bộ. Chưa thay đổi.",
-  "copilot.adminReview.attention": "Chọn ứng dụng và loại. P0 gửi cảnh báo khẩn. Chưa thay đổi.",
-  "copilot.adminReview.knowledge": "Kiểm tra nguồn, chỉ mục và văn bản đọc được. Chưa tạo lại chỉ mục toàn tổ chức.",
-  "copilot.adminReview.scim": "SCIM quản lý sẽ chặn sửa thủ công. Kiểm tra cấp phát.",
-  "copilot.adminReview.certificate": "Kiểm tra chứng chỉ và địa chỉ trước khi bắt buộc HTTPS.",
+    "Miền tin cậy · Hãy kiểm tra miền trước khi giới hạn chia sẻ tệp, lời mời khách và tin nhắn ra bên ngoài. Chưa rõ số lượng bị ảnh hưởng. Chưa thay đổi quy tắc nào.",
+  "copilot.adminReview.transport":
+    "Kết nối được mã hóa · Bắt buộc HTTPS có thể khiến quản trị viên bị khóa truy cập. Hãy xác minh kết nối hiện tại trước. Chính sách chưa thay đổi.",
+  "copilot.adminReview.account":
+    "Tài khoản và chính sách đăng nhập · Tìm cài đặt đăng nhập hoặc đồng bộ danh bạ theo tác vụ. Hãy xem xét riêng từng thay đổi. Chưa có gì thay đổi.",
+  "copilot.adminReview.attention":
+    "Mức ưu tiên thông báo · Chọn ứng dụng và loại thông báo. P0 sẽ gửi cảnh báo khẩn. Chưa thay đổi thiết lập ghi đè nào của tổ chức.",
+  "copilot.adminReview.knowledge":
+    "Kiến thức · Chọn một nguồn, kiểm tra lập chỉ mục và tìm một cụm từ bạn có thể đọc. Việc tạo lại toàn bộ chỉ mục sẽ ảnh hưởng đến cả tổ chức. Chưa bắt đầu tạo lại.",
+  "copilot.adminReview.scim":
+    "SCIM · Chuyển quyền quản lý cây phòng ban sang SCIM sẽ tắt tính năng chỉnh sửa thủ công. Hãy kiểm tra cấu hình cấp phát trước khi đổi quyền sở hữu.",
+  "copilot.adminReview.certificate":
+    "HTTPS và độ tin cậy thiết bị · Kiểm tra chứng chỉ và địa chỉ trước khi bắt buộc dùng HTTPS.",
   "copilot.source.scheduled": "Hãy chờ xác nhận kết quả. “{plan}” chỉ là lịch dự kiến.\n{rule}",
-  "copilot.source.taskDone": "Tác vụ “{title}” đã được đánh dấu hoàn tất. Yêu cầu về tác vụ này đã được đáp ứng.",
+  "copilot.source.taskDone": "Nhiệm vụ “{title}” đã được đánh dấu hoàn tất. Yêu cầu của nhiệm vụ này đã được đáp ứng.",
   "copilot.source.approved": "“{title}” đã được phê duyệt. Yêu cầu phê duyệt đã được đáp ứng.",
   "copilot.source.separate":
     "Các bản ghi đề cập đến những đối tượng khác nhau. Hãy kiểm tra riêng từng đối tượng trước khi áp dụng điều kiện cho đối tượng khác.",
   "copilot.source.scope": "Hãy đối chiếu các yêu cầu và bản ghi hiện tại trong cùng một dự án trước khi tiếp tục.",
   "copilot.source.alternative":
     "Tôi chưa thể xác minh có điều kiện thay thế nào đã được đáp ứng. Hãy xác nhận điều kiện đã đáp ứng.",
-  "copilot.source.requestedPeriod":
-    "Các kỳ khác nhau. Hãy lấy số liệu thực tế có thể so sánh cho kỳ {period} trước khi xếp hạng. Không thể dùng tổng hoặc trung bình của kỳ khác để thay thế.",
+  "copilot.source.requestedPeriod": "Các kỳ khác nhau. Hãy lấy số liệu tương đương cho {period} trước khi xếp hạng.",
   "copilot.source.taskOpen":
-    "Tác vụ “{title}” vẫn chưa hoàn tất. Trước khi tiếp tục, hãy kiểm tra kết quả và đánh dấu tác vụ là đã hoàn tất.",
+    "Nhiệm vụ “{title}” vẫn chưa hoàn tất. Trước khi tiếp tục, hãy kiểm tra kết quả và đánh dấu hoàn tất nhiệm vụ này.",
   "copilot.source.approvalOpen":
     "Chưa có bản ghi phê duyệt cho “{title}”. Hãy kiểm tra yêu cầu và kết quả phê duyệt trước khi tiếp tục.",
   "copilot.source.ambiguous": "Có nhiều bản ghi trùng tên. Hãy xác nhận bản ghi áp dụng trước khi tiếp tục.",
@@ -78,7 +87,7 @@ export default {
     "Bằng chứng hiện có chưa xác nhận “{condition}”. Hãy kiểm tra điều kiện tiên quyết này trước.",
   "copilot.source.revision": "Bản sửa đổi #{revision}",
   "copilot.source.period":
-    "Các nguồn đã chọn không xác nhận được số liệu của {subject} trong kỳ {period}. Hãy lấy số liệu thực tế. Không thể dùng tổng hoặc trung bình của kỳ khác để thay thế.",
+    "Các nguồn đã chọn không xác nhận được số liệu của {subject} trong {period}. Hãy lấy số liệu thực tế. Không thể dùng giá trị trung bình của kỳ khác để thay thế.",
   "copilot.source.periods": "Các số liệu thuộc các kỳ khác nhau. Cần có dữ liệu cùng kỳ để so sánh.",
   "copilot.source.gap": "Chưa có đủ căn cứ để quyết định.",
   "copilot.source.units": "Đơn vị khác nhau. Không thể xác minh cơ sở quy đổi chung.",
@@ -90,7 +99,7 @@ export default {
   "copilot.source.outside":
     "Ngày {estimate} muộn hơn {days} ngày so với ngày kết thúc giai đoạn là {end}. Hãy kiểm tra thỏa thuận hiện tại trước khi kết luận.",
   "copilot.source.window":
-    "Ngày dự kiến {estimate} muộn hơn {days} ngày so với thời hạn đã thỏa thuận là {end}. Kết quả vẫn chưa chắc chắn. Hãy xác nhận mọi thay đổi trước khi dựa vào đó để quyết định.",
+    "Ngày dự kiến {estimate} muộn hơn {days} ngày so với thời hạn quy định kết thúc vào {end}. Kết quả vẫn chưa chắc chắn. Hãy xác nhận mọi thay đổi trước khi dựa vào đó để quyết định.",
   "copilot.source.forecast": "Kết quả vẫn chưa chắc chắn. Cần xác nhận số liệu ước tính.",
   "copilot.source.delta": " Mức chênh lệch dự kiến là {delta}.",
   "copilot.source.unverified":
@@ -118,18 +127,18 @@ export default {
   "copilot.briefing.intro": "Sau đây là bản tin không gian làm việc ngày {day}.",
   "copilot.briefing.item": "{app}: {title}. {detail}.",
   "copilot.briefing.mail": "Thư điện tử",
-  "copilot.briefing.office": "Tài liệu, bảng tính và bản trình bày",
-  "copilot.briefing.recent": "Thư gần đây",
+  "copilot.briefing.office": "Tài liệu, Trang tính và Trang trình bày",
+  "copilot.briefing.recent": "Tin nhắn gần đây",
   "copilot.briefing.sites": "Trang web",
   "copilot.briefing.speechFailed": "Không tạo được bản tóm tắt âm thanh. Bạn vẫn có thể đọc văn bản.",
   "copilot.briefing.speechMissing": "Chưa thiết lập mô hình giọng nói cho Copilot.",
   "copilot.briefing.starts": "Bắt đầu lúc {time}",
   "copilot.briefing.summary": "Bản tin ngày {day}: {count, number} điểm nổi bật từ {apps}.",
-  "copilot.briefing.task": "Việc chưa hoàn thành",
+  "copilot.briefing.task": "Nhiệm vụ chưa hoàn thành",
   "copilot.briefing.today": "Đã lên lịch cho hôm nay",
-  "copilot.briefing.todos": "Nhiệm vụ",
+  "copilot.briefing.todos": "Việc cần làm",
   "copilot.call.budget":
-    "Đã hết ngân sách tác nhân cho cuộc họp này. Mô hình đã ngừng trả lời trong cuộc gọi. Phụ đề và các điều khiển của chủ trì vẫn hoạt động.",
+    "Đã hết ngân sách cho tác nhân trong cuộc họp này. Mô hình đã ngừng trả lời trong cuộc gọi. Phụ đề và các nút điều khiển của người chủ trì vẫn hoạt động.",
   "copilot.call.decisions": "Quyết định lần trước: {items}",
   "copilot.call.limit":
     "Đã đạt giới hạn theo giờ. Tác nhân tạm ngừng chủ động phát biểu đến hết giờ này. Hãy gọi tên tác nhân nếu bạn cần câu trả lời.",
@@ -147,7 +156,7 @@ export default {
   "copilot.context.unavailable": "Nguồn đã ghim không còn khả dụng.",
   "copilot.firstHour.name": "Ngày đầu tiên với tác nhân không gian làm việc của tôi",
   "copilot.firstHour.partner": "Cùng chọn bước đầu tiên",
-  "copilot.firstHour.partnerReason": "Đồng nghiệp bạn mời đã tham gia. Tạo một việc mà cả hai có thể cùng theo dõi.",
+  "copilot.firstHour.partnerReason": "Đồng nghiệp bạn mời đã tham gia. Hãy tạo việc cần làm để cả hai cùng theo dõi.",
   "copilot.firstHour.star": "Gắn dấu sao cho “{name}”",
   "copilot.firstHour.starReason": "Bạn vừa tải tệp này lên. Gắn dấu sao để giữ tệp trong mục “Có gắn dấu sao”.",
   "copilot.firstHour.starUpload": "Gắn dấu sao cho tệp đã tải lên",
@@ -160,7 +169,7 @@ export default {
   "copilot.flow.failed": "Luồng chưa khởi chạy. Kiểm tra dữ liệu đầu vào và xem luồng đã bật chưa.",
   "copilot.flow.inputs": "Luồng chưa khởi chạy. Điền hoặc xác nhận các trường bắt buộc ({fields}).",
   "copilot.flow.inspectReason":
-    "Một nhiệm vụ chưa xong có thể cần bạn chú ý. Chạy thủ công để kiểm tra công việc liên quan mà bạn vẫn có quyền truy cập. Không có thay đổi nào được thực hiện.",
+    "Có nhiệm vụ chưa hoàn thành có thể cần bạn chú ý. Hãy chạy thủ công để kiểm tra các công việc liên quan mà bạn vẫn có quyền truy cập. Thao tác này không làm thay đổi dữ liệu.",
   "copilot.flow.inspectTitle": "Kiểm tra trở ngại trong công việc liên quan",
   "copilot.flow.partial":
     "Một số yêu cầu chạy luồng đã được thêm vào hàng đợi. Kiểm tra phần Hoạt động trong mục Luồng trước khi thử lại.",
@@ -212,9 +221,9 @@ export default {
   "copilot.lookup.total": "Không thể xác minh tổng được yêu cầu.",
   "copilot.lookup.unverified": "Tôi không thể xác minh điều này từ các bản ghi bạn có quyền truy cập.",
   "copilot.lookup.worksheet": "Không thể xác minh trang tính được yêu cầu.",
-  "copilot.meeting.defaultTitle": "Cuộc họp trong không gian",
+  "copilot.meeting.defaultTitle": "Cuộc họp của không gian",
   "copilot.meeting.discuss": "Thảo luận về “{title}”",
-  "copilot.meeting.next": "Xem lại câu hỏi còn bỏ ngỏ trong luồng và thống nhất bước tiếp theo",
+  "copilot.meeting.next": "Xem lại các câu hỏi còn bỏ ngỏ trong chuỗi tin nhắn và thống nhất các bước tiếp theo",
   "copilot.meetingPrep.agenda": "Chương trình họp",
   "copilot.meetingPrep.brief": "Chuẩn bị cuộc họp",
   "copilot.meetingPrep.chat": "Cuộc trò chuyện liên quan",
@@ -224,7 +233,7 @@ export default {
   "copilot.meetingPrep.follow": "Kiểm tra {title}",
   "copilot.meetingPrep.mail": "Thư liên quan",
   "copilot.meetingPrep.milestone": "Cột mốc tiếp theo: {title}",
-  "copilot.meetingPrep.open": "Việc chưa hoàn thành: {count, number}",
+  "copilot.meetingPrep.open": "Nhiệm vụ chưa hoàn thành: {count, number}",
   "copilot.meetingPrep.overdue": "Quá hạn: {count, number}",
   "copilot.meetingPrep.progress": "Theo dõi dự án",
   "copilot.meetingPrep.source": "Nguồn",
@@ -245,7 +254,7 @@ export default {
   "copilot.notify.conversation.plan": "Trợ lý đã chuẩn bị nội dung theo dõi để bạn xem xét.",
   "copilot.notify.conversation.projects": "Các dự án của bạn cần được chú ý",
   "copilot.notify.learning.memory": "Lưu tùy chọn thường dùng này?",
-  "copilot.notify.learning.knowledge": "Xem lại các chủ đề lặp lại và nguồn liên quan.",
+  "copilot.notify.learning.knowledge": "Xem lại các chủ đề lặp lại trước khi thêm định nghĩa nghiệp vụ.",
   "copilot.notify.learning.skill": "Bạn đã lặp lại một tác vụ. Hãy xem kỹ năng được đề xuất.",
   "copilot.learning.preference":
     "Bạn đã nói “{preference}” vào ba ngày khác nhau. Nếu muốn tôi áp dụng điều này trong các cuộc trò chuyện sau, hãy yêu cầu tôi ghi nhớ.",
@@ -300,26 +309,26 @@ export default {
   "copilot.notify.pendingChange.slidesRemoved": "Trang trình bày đã xóa: {count, number}",
   "copilot.notify.pendingChange.tablesDeleted": "Bảng đã xóa: {count, number}",
   "copilot.notify.pendingChange.title": "{summary}",
-  "copilot.notify.sampledReview.body": "Xác nhận chỉ qua thẻ này được chọn để nhân viên kiểm tra.",
+  "copilot.notify.sampledReview.body": "Yêu cầu xác nhận chỉ qua thẻ này đã được chọn mẫu để nhân sự xác minh.",
   "copilot.notify.sampledReview.title": "Kiểm tra mẫu: {summary}",
   "copilot.output.circular":
-    "Tổng ở hàng {row}, cột {column} bao gồm chính ô đó. Chưa lưu tệp nào. Đếm hàng từ 1 gồm cả tiêu đề, sửa phạm vi rồi thử lại.",
-  "copilot.output.creating": "Đang tạo. Hãy đợi kết quả. Chỉ dùng tên khác khi cần tạo một sản phẩm riêng.",
+    "Tổng ở hàng {row}, cột {column} bao gồm chính ô đó. Chưa lưu tệp nào. Hãy đếm hàng từ 1 (tính cả tiêu đề), sửa phạm vi rồi thử lại.",
+  "copilot.output.creating": "Đang tạo. Hãy đợi kết quả. Chỉ dùng tên khác khi cần tạo sản phẩm riêng.",
   "copilot.output.exists":
-    "Đã lưu dưới dạng tệp {id}. Đọc và sửa trực tiếp tệp đó. Chỉ dùng tên khác khi cần tạo một sản phẩm riêng.",
+    "Đã lưu dưới dạng tệp {id}. Đọc và sửa trực tiếp tệp đó. Chỉ dùng tên khác khi cần tạo sản phẩm riêng.",
   "copilot.output.newSite":
     "Đã có yêu cầu tạo trang web mới. Dùng sites_project_create và chỉ chỉnh sửa ID trả về trong lần chạy này.",
   "copilot.output.reviewRequired":
-    "Tệp này cần được xét duyệt nhưng tổ chức đã tắt cây làm việc. Không có thay đổi nào được lưu. Dừng chỉnh sửa tệp này. Không thử lại bằng công cụ khác, thay đổi cài đặt hoặc tạo bản sao. Báo cáo riêng phần chỉnh sửa bị chặn và các thay đổi thành công.",
+    "Tệp này cần xét duyệt nhưng tổ chức đã tắt cây làm việc. Chưa lưu thay đổi nào. Hãy dừng chỉnh sửa tệp này. Không thử lại bằng công cụ khác, không thay đổi cài đặt hay tạo bản sao. Báo cáo riêng phần chỉnh sửa bị chặn với các thay đổi thành công.",
   "copilot.output.incompleteCall":
-    "Yêu cầu dùng công cụ cuối cùng chưa đầy đủ nên không được thực hiện. Hãy kiểm tra các bước trước khi tiếp tục.",
+    "Yêu cầu công cụ vừa rồi chưa đầy đủ nên không chạy. Hãy kiểm tra các bước trước đó rồi tiếp tục.",
   "copilot.output.unverified":
     "Đã lưu bản nháp. Tôi đã đạt giới hạn trước khi xác minh được mọi thay đổi theo yêu cầu.",
   "copilot.policy.asks":
-    "{effect, select, external {Thao tác này ra ngoài không gian làm việc. } destructive {Không thể hoàn tác thao tác này. } other {}}Tác nhân hỏi trước. {basis}",
+    "{effect, select, external {Thao tác này tác động ra ngoài không gian làm việc. } destructive {Không thể hoàn tác thao tác này. } other {}}Tác nhân sẽ hỏi trước. {basis}",
   "copilot.policy.basis": "“{rule}” đang là “{value}”. Nguồn: {level}{locked, select, yes { (đã khóa)} other {}}.",
   "copilot.policy.explains":
-    "{decision, select, allowed {Tác nhân có thể dùng.} ask {Tác nhân hỏi người dùng của mình trước.} other {Tác nhân không thể dùng.}} {basis}",
+    "{decision, select, allowed {Tác nhân được phép dùng.} ask {Tác nhân cần hỏi chủ sở hữu trước.} other {Tác nhân không được phép dùng.}} {basis}",
   "copilot.policy.forbidden": "{level} không cho phép.",
   "copilot.policy.forbids": "Quy tắc của tác nhân không cho phép việc này. {basis} Đừng thử lại.",
   "copilot.policy.group": "nhóm",
@@ -330,10 +339,10 @@ export default {
   "copilot.policy.level.organization": "Tổ chức",
   "copilot.policy.level.person": "Cài đặt cá nhân",
   "copilot.policy.limit": "{level} chỉ cho phép tối đa “{value}”.",
-  "copilot.policy.locked": "Đã khóa bởi {level}: {reason}",
+  "copilot.policy.locked": "Do {level} khóa: {reason}",
   "copilot.policy.refused": "Không thể đặt {key} thành {value} cho tác nhân này. {reason}",
   "copilot.policy.refuses":
-    "{what, select, appointing {Không thể chỉ định tác nhân cho vai trò này ở đây.} hearing {Tác nhân không thể nghe cuộc họp ở đây.} guests {Tác nhân không thể nghe cuộc họp khi có khách.} managed {Tác nhân của không gian trò chuyện không thể chạy ở chế độ được quản lý tại đây.} other {Không thể chỉ định tác nhân của tổ chức vào không gian trò chuyện tại đây.}} {basis}",
+    "{what, select, appointing {Không thể chỉ định tác nhân cho vai trò này tại đây.} hearing {Tác nhân không được phép nghe cuộc họp tại đây.} guests {Tác nhân không được phép nghe cuộc họp khi có khách tham dự.} managed {Tác nhân không gian không được chạy ở chế độ quản lý tại đây.} other {Không thể chỉ định tác nhân của tổ chức vào không gian tại đây.}} {basis}",
   "copilot.policy.unknown": "{key} không phải là quy tắc của tác nhân.",
   "copilot.policy.value.ask": "Hỏi trước",
   "copilot.policy.value.change": "Có thể thay đổi",
@@ -347,7 +356,7 @@ export default {
   "copilot.research.contact": "Liên hệ",
   "copilot.research.documents": "Dịch vụ truy cập tài liệu không khả dụng.",
   "copilot.research.findings": "Kết quả nghiên cứu",
-  "copilot.research.notFound": "Không tìm thấy báo cáo này trong các báo cáo nghiên cứu của bạn.",
+  "copilot.research.notFound": "Không tìm thấy báo cáo nghiên cứu này của bạn.",
   "copilot.research.protected": "Không thể gửi tệp được bảo vệ cho Copilot để lập báo cáo nghiên cứu.",
   "copilot.research.question": "Nhập câu hỏi hoặc chủ đề nghiên cứu.",
   "copilot.research.sources": "Nguồn",
@@ -371,11 +380,11 @@ export default {
   "copilot.secretary.report": "Báo cáo hằng tuần",
   "copilot.secretary.review": "Xem lại câu trả lời bạn đã soạn.",
   "copilot.secretary.reviewMinutes":
-    "Kiểm tra người thực sự tham dự và nội dung chính xác. Mỗi người nhận sẽ nhận được một thông báo trong không gian làm việc.",
+    "Kiểm tra lại người tham dự thực tế và nội dung chính xác. Mỗi người nhận sẽ nhận một thông báo trong không gian làm việc.",
   "copilot.secretary.shareMinutes": "Gửi các điểm chính của cuộc họp cho người tham dự",
   "copilot.secretary.shorten":
-    "Câu trả lời quá dài để hiển thị đầy đủ khi phê duyệt. Hãy rút ngắn tại đây rồi chọn lại “Xem lại trước khi gửi”.",
-  "copilot.secretary.unavailable": "Không thể xem hồ sơ phê duyệt",
+    "Câu trả lời quá dài để hiển thị đầy đủ khi phê duyệt. Hãy rút ngắn tại đây rồi chọn “Xem lại” trước khi gửi lại.",
+  "copilot.secretary.unavailable": "Hồ sơ phê duyệt không khả dụng",
   "copilot.secretary.unverified":
     "Chưa xác minh được việc đã hoàn thành hay yêu cầu đã được duyệt. Hãy thêm kết quả đã xác nhận và nguồn tương ứng.",
   "copilot.secretary.workingDays": "Ngày làm việc của tôi trên Lịch",
@@ -394,9 +403,10 @@ export default {
   "copilot.notify.device.body": "{text}",
   "copilot.device.refused.person":
     "Chỉ chính bạn mới dùng được tác nhân trên máy tính của mình, và chỉ khi là thành viên của tổ chức.",
-  "copilot.device.refused.rule": "Tổ chức của bạn không cho phép tác nhân này trên máy tính cá nhân.",
+  "copilot.device.refused.rule": "Tổ chức của bạn không cho phép chạy tác nhân này trên máy tính cá nhân.",
   "copilot.device.refused.permission": "Tổ chức của bạn không cho phép quyền này.",
-  "copilot.device.refused.held": "{name} chỉ hoạt động như trong terminal của bạn. Hãy xóa nếu bạn không muốn như vậy.",
+  "copilot.device.refused.held":
+    "{name} chỉ hoạt động như trong terminal của bạn. Nếu không muốn dùng theo cách đó nữa, hãy gỡ bỏ.",
   "copilot.device.refused.unknown": "Tác nhân này không còn được kết nối.",
   "copilot.device.refused.there": "Chỉ có thể cho phép quyền này trên chính máy tính đó.",
   "copilot.device.refused.choice": "Tác nhân không cung cấp mô hình, mức suy luận hoặc tốc độ này.",
@@ -404,22 +414,23 @@ export default {
   "copilot.device.refused.remote":
     "{name} trên {device} chỉ nhận câu hỏi từ máy tính đó. Để hỏi từ nơi khác, hãy cho phép trong phần cài đặt trên máy tính đó.",
   "copilot.device.refused.attachments":
-    "Không thể giao tệp cho tác nhân này. Tổ chức của bạn chỉ cho phép tác nhân nhận những gì bạn nhập.",
+    "Không thể gửi tệp cho tác nhân này. Tổ chức của bạn chỉ cho phép tác nhân nhận nội dung bạn nhập.",
   "copilot.device.refused.handover": "Không có tác nhân nào trên máy tính của bạn sẵn sàng nhận việc từ trợ lý.",
-  "copilot.device.refused.hold": "Không còn có thể trả lời câu hỏi này cho cả cuộc trò chuyện.",
+  "copilot.device.refused.hold": "Không thể trả lời câu hỏi này cho cả cuộc trò chuyện được nữa.",
   "copilot.device.refused.administrator": "Chỉ quản trị viên mới xem được phiên bản nào đang được dùng.",
   "copilot.device.refused.task": "Công việc này không còn được lưu giữ.",
   "copilot.device.offline": "{device} đang ngoại tuyến. Hãy mở Open Workspace trên máy tính đó rồi thử lại.",
   "copilot.review.capacity":
-    "Với tổng số {amount}, mỗi nhóm tối đa {limit} và {reserve} nhóm dự phòng, cần ít nhất {minimum} nhóm. Tính lại nhé?",
-  "copilot.review.equation": "Kết quả chưa khớp. {left} {op} {right} = {value}. Tính lại nhé?",
+    "Với tổng số {amount}, mỗi nhóm tối đa {limit} và {reserve} nhóm dự phòng, cần ít nhất {minimum} nhóm. Bạn muốn tôi tính lại hay cùng kiểm tra lại số liệu?",
+  "copilot.review.equation":
+    "Kết quả chưa khớp. {left} {op} {right} = {value}. Bạn muốn tôi tính lại hay cùng kiểm tra lại số liệu?",
   "copilot.review.recalculate": "Sửa theo {calculation}",
   "copilot.review.showInputs": "Xem số liệu và nguồn trước",
   "copilot.review.file":
     "Không xác minh được tệp bạn nêu. Bạn có thể chia sẻ bản đọc được hoặc cho biết cách tiếp tục không?",
   "copilot.review.narrow":
     "Có quá nhiều tài liệu cho một lần trả lời. Vui lòng chỉ nhập tên tệp. Bạn muốn tôi đọc tệp nào trước?",
-  "copilot.review.missing": "Tiếp tục thế nào? Bạn cũng có thể bổ sung thông tin tại đây.",
+  "copilot.review.missing": "Tôi nên tiếp tục thế nào? Bạn cũng có thể bổ sung thông tin còn thiếu tại đây.",
   "copilot.review.readAgain": "Đọc lại nguồn đã chia sẻ",
   "copilot.review.partial": "Chỉ dùng dữ liệu đã xác minh và nêu phần còn thiếu",
   "copilot.device.failed": "{name} trên {device} không thể hoàn tất.",

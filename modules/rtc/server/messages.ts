@@ -14,21 +14,22 @@ export default {
   "rtc.probe.answers":
     "It answers over {way}{mapped, select, yes {, and sees the workspace's server at {address}} other {}}.",
   "rtc.probe.open":
-    "It gave a relay without any credentials: anyone who finds it can use it. Turn on its authentication (coturn: use-auth-secret).",
+    "It allocated a relay without any credentials: anyone who finds it can use it. Turn on authentication (coturn: use-auth-secret).",
   "rtc.probe.allocation":
     "It refused an allocation{coded, select, yes { with {status}} other {}} before asking for credentials.",
-  "rtc.probe.secret": "It asks for credentials, and no TURN secret is set to make them (WORKSPACE_RTC_TURN_SECRET).",
+  "rtc.probe.secret":
+    "It asks for credentials, and no TURN secret is set to generate them (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.mismatch":
-    "It refused the credentials the workspace makes: its secret (coturn: static-auth-secret) is not the workspace's (WORKSPACE_RTC_TURN_SECRET).",
+    "It refused the credentials the workspace generates: its secret (coturn: static-auth-secret) does not match the workspace's (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.quota":
-    "It refused to relay{coded, select, yes {: {status}} other {}}. A quota or its capacity may be reached.",
+    "It refused to relay{coded, select, yes {: {status}} other {}}. A quota or capacity limit may have been reached.",
   "rtc.probe.relays":
     "It relays over {way} with the workspace's credentials{mapped, select, yes {, from {address}} other {}}.",
   "rtc.probe.silent":
-    "It does not answer over {way} within {seconds, number} s: a firewall may block it, or nothing listens there.",
-  "rtc.probe.failed": "It could not be asked over {way}.",
-  "rtc.probe.admin": "Only deployment administrators test TURN relays.",
-  "rtc.probe.configure": "Only deployment administrators configure the installation's call relays.",
+    "It does not answer over {way} within {seconds, number} s: a firewall may be blocking it, or nothing is listening there.",
+  "rtc.probe.failed": "It could not be queried over {way}.",
+  "rtc.probe.admin": "Only deployment administrators can test TURN relays.",
+  "rtc.probe.configure": "Only deployment administrators can configure the installation's call relays.",
   "rtc.probe.distinct": "Use distinct STUN or TURN URLs.",
   "rtc.probe.required": "Supply the relay addresses and lifetime, or choose to inherit the host settings.",
   "rtc.probe.newKey": "Supply a shared secret when setting a new TURN host.",
@@ -43,8 +44,8 @@ export default {
   "rtc.media.restricted":
     "Media processing is unavailable under the current data region policy. Calls go on without audio or video.",
   "rtc.voice.missing":
-    "This workspace has no call voice service, so an agent cannot speak into a call. An administrator sets its address and secret.",
-  "rtc.voice.media": "This workspace has no media service, so an agent cannot speak into a call.",
+    "This workspace has no call voice service, so an agent cannot speak in a call. An administrator sets its address and secret.",
+  "rtc.voice.media": "This workspace has no media service, so an agent cannot speak in a call.",
   "rtc.hearing.voice":
     "This workspace has no call voice service, so nothing in a call can be heard. An administrator sets its address and secret.",
   "rtc.hearing.transcription":
@@ -60,7 +61,7 @@ export default {
     "The media service's secret is missing or shorter than {length} bytes (WORKSPACE_RTC_MEDIA_SECRET): no call can have audio or video.",
   "rtc.status.protocol": "The media service speaks protocol {media}, and this workspace speaks {workspace}.",
   "rtc.status.connected":
-    "The media service answers, signed with the secret: {engine} {version}, {rooms} rooms now, {workers} workers of {consumers} consumers each.",
+    "The media service answers, signed with the secret: {engine} {version}, {rooms} rooms now, {workers} workers with {consumers} consumers each.",
   "rtc.status.refused": "The media service refused the workspace's secret: both must be set to the same one.",
   "rtc.status.timeout":
     "The media service did not answer in time, or not with the workspace's secret. People stay in their calls without audio or video until it does.",

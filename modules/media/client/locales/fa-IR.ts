@@ -50,7 +50,7 @@ export default {
   "images.menu.file.download.png": "تصویر PNG (.png)",
   "images.menu.file.move": "انتقال",
   "images.menu.file.rename": "تغییر نام",
-  "images.menu.file.trash": "انتقال به حذف‌شده‌ها",
+  "images.menu.file.trash": "انتقال به زباله‌دان",
   "images.menu.image": "تصویر",
   "images.menu.image.background": "حذف پس‌زمینه",
   "images.menu.image.reset": "بازگرداندن تصویر اصلی",
@@ -81,5 +81,5 @@ export default {
   "images.transform.subtitle": "تنظیم کادر",
   "images.transform.title": "تبدیل",
   "images.transform.turn": "چرخش ۹۰ درجه پادساعت‌گرد",
-  "images.unreadable": "این فایل تصویری ساخته‌شده با این ویرایشگر ندارد و نمایش داده نمی‌شود.",
+  "images.unreadable": "این فایل نمایش داده نمی‌شود؛ محتوای آن تصویری نیست که با این ویرایشگر ساخته شده باشد.",
 };

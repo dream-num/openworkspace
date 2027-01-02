@@ -48,7 +48,7 @@ export default {
   "images.menu.file.details": "詳細",
   "images.menu.file.download": "ダウンロード",
   "images.menu.file.download.jpg": "JPEG 画像（.jpg）",
-  "images.menu.file.download.png": "PNG 画像 (.png)",
+  "images.menu.file.download.png": "PNG 画像（.png）",
   "images.menu.file.move": "移動",
   "images.menu.file.rename": "名前を変更",
   "images.menu.file.trash": "ゴミ箱に移動",

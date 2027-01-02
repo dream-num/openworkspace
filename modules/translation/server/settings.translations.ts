@@ -6,11 +6,11 @@ export default {
     "translation.automatic": {
       label: "Chat 自動翻譯",
       description:
-        "將外語訊息翻成讀者的語言，按一下即可查看原文。組織預設沿用部署設定，成員預設沿用組織設定。上層未鎖定時可自行開關。僅在 Chat 翻譯服務可用時提供。",
+        "將以其他語言撰寫的 Chat 訊息翻譯為讀者的語言，按一下即可查看原文。組織預設值沿用部署設定，成員預設值沿用組織設定；除非上層已鎖定，否則每個人都可自行開啟或關閉。僅在有翻譯服務提供 Chat 翻譯時顯示。",
     },
     "translation.automaticLock": {
       label: "鎖定自動翻譯",
-      description: "部署環境強制所有組織與成員沿用 Chat 自動翻譯設定的原因。留空即可自行選擇。",
+      description: "部署環境強制所有組織與成員沿用 Chat 自動翻譯設定的原因。留空則由組織與個人自行選擇。",
     },
   },
   "zh-HK": {
@@ -28,18 +28,19 @@ export default {
     "translation.automatic": {
       label: "チャットの自動翻訳",
       description:
-        "他言語のメッセージを読む人の言語で表示し、ワンクリックで原文に戻せます。既定値は環境から組織、組織からメンバーに引き継がれます。上位でロックされていなければ個人で変更できます。チャット用の翻訳機能が必要です。",
+        "他言語のチャットメッセージを読む人の言語に翻訳して表示し、ワンクリックで原文を確認できます。既定値は環境から組織、組織からメンバーに引き継がれます。上位でロックされていなければ個人でオン・オフを切り替えられます。チャット用の翻訳機能が有効な場合にのみ利用できます。",
     },
     "translation.automaticLock": {
       label: "自動翻訳のロック",
-      description: "全組織とメンバーに環境のチャット自動翻訳設定を強制する理由です。空欄なら各自で選べます。",
+      description:
+        "チャットの自動翻訳設定を環境の設定値に固定し、すべての組織と個人に適用する理由です。空欄にすると、組織や個人で個別に選択できます。",
     },
   },
   "ko-KR": {
     "translation.automatic": {
       label: "채팅 자동 번역",
       description:
-        "외국어 메시지를 읽는 사람의 언어로 표시하며 한 번 클릭하면 원문을 볼 수 있습니다. 배포 설정은 조직의 기본값이 되고 조직 설정은 구성원의 기본값이 됩니다. 상위에서 잠그지 않으면 개인이 켜거나 끌 수 있습니다. 채팅 번역기가 필요합니다.",
+        "다른 언어로 작성된 채팅 메시지를 읽는 사람의 언어로 번역해 표시하며, 한 번 클릭하면 원문을 볼 수 있습니다. 배포 설정은 조직의 기본값이 되고 조직 설정은 구성원의 기본값이 됩니다. 상위 수준에서 잠그지 않으면 개인이 켜거나 끌 수 있습니다. 채팅 번역 기능이 필요합니다.",
     },
     "translation.automaticLock": {
       label: "자동 번역 잠금",
@@ -51,24 +52,24 @@ export default {
     "translation.automatic": {
       label: "Traduction automatique dans Chat",
       description:
-        "Affiche les messages étrangers dans la langue du lecteur. Un clic affiche l’original. La valeur du déploiement s’applique par défaut aux organisations et la leur aux membres. Chacun peut la modifier sauf verrouillage supérieur. Nécessite un traducteur pour Chat.",
+        "Traduit les messages Chat rédigés dans une autre langue dans celle du lecteur. Un clic affiche l’original. La valeur du déploiement s’applique par défaut aux organisations et la leur aux membres. Chacun peut la modifier sauf verrouillage supérieur. Nécessite un service de traduction pour Chat.",
     },
     "translation.automaticLock": {
       label: "Verrouillage de la traduction automatique",
       description:
-        "Motif imposant le réglage du déploiement pour la traduction automatique dans Chat à tous. Si le champ est vide, organisations et utilisateurs choisissent.",
+        "Motif imposant à tous le réglage du déploiement pour la traduction automatique dans Chat. Si le champ est vide, les organisations et les utilisateurs peuvent choisir.",
     },
   },
   "de-DE": {
     "translation.automatic": {
       label: "Automatische Übersetzung im Chat",
       description:
-        "Zeigt fremdsprachige Nachrichten in der Sprache des Lesers an. Ein Klick zeigt das Original. Der Bereitstellungswert ist Standard für Organisationen, deren Wert für Mitglieder. Ohne übergeordnete Sperre kann jeder selbst umschalten. Erfordert einen Übersetzer für Chat.",
+        "Zeigt fremdsprachige Nachrichten in der Sprache der lesenden Person an. Ein Klick zeigt das Original. Der Bereitstellungswert dient als Standard für Organisationen und deren Wert wiederum für die Mitglieder. Ohne übergeordnete Sperre können alle selbst umschalten. Nur verfügbar, wenn ein Übersetzungsdienst für Chat eingerichtet ist.",
     },
     "translation.automaticLock": {
       label: "Sperre für automatische Übersetzung",
       description:
-        "Grund für die verbindliche Chat-Übersetzungseinstellung der Bereitstellung für alle. Leer lassen, damit Organisationen und Personen selbst wählen.",
+        "Grund, warum die Bereitstellung die automatische Übersetzung im Chat für alle Organisationen und Personen fest vorgibt. Leer lassen, damit Organisationen und Personen selbst wählen können.",
     },
   },
   "es-ES": {
@@ -80,7 +81,7 @@ export default {
     "translation.automaticLock": {
       label: "Bloqueo de traducción automática",
       description:
-        "Motivo para imponer a todos la traducción automática de Chat definida en la instalación. En blanco, cada organización y persona elige.",
+        "Motivo para imponer a todos la traducción automática de Chat definida en la instalación. Si se deja en blanco, cada organización y cada persona pueden elegir.",
     },
   },
   "ca-ES": {
@@ -99,79 +100,79 @@ export default {
     "translation.automatic": {
       label: "Traduzione automatica in Chat",
       description:
-        "Mostra i messaggi in altre lingue nella lingua di chi legge, con l’originale a un clic. Le organizzazioni ereditano il valore della distribuzione e i membri quello dell’organizzazione. Ognuno può cambiarlo salvo blocchi superiori. Richiede un traduttore per Chat.",
+        "Mostra i messaggi di Chat in altre lingue nella lingua di chi legge, con l’originale a un clic. Le organizzazioni ereditano il valore della distribuzione e i membri quello dell’organizzazione. Ognuno può attivarlo o disattivarlo per sé, salvo blocchi a livello superiore. Richiede un servizio di traduzione per Chat.",
     },
     "translation.automaticLock": {
       label: "Blocco della traduzione automatica",
       description:
-        "Motivo per imporre a tutti la traduzione automatica di Chat impostata nella distribuzione. Se vuoto, organizzazioni e persone scelgono.",
+        "Motivo per applicare a tutte le organizzazioni e le persone il valore di traduzione automatica in Chat della distribuzione. Se vuoto, organizzazioni e persone possono scegliere.",
     },
   },
   "pt-BR": {
     "translation.automatic": {
       label: "Tradução automática no Chat",
       description:
-        "Mostra mensagens de outros idiomas na língua do leitor, com o original a um clique. As organizações herdam o padrão da implantação e os membros o da organização. Cada pessoa pode alterá-lo se não houver bloqueio superior. Exige um tradutor para o Chat.",
+        "Mostra mensagens de outros idiomas no idioma de quem lê, com o original a um clique. As organizações herdam o padrão da implantação e os membros, o da organização; cada pessoa pode ativar ou desativar para si, salvo bloqueio superior. Requer um serviço de tradução para o Chat.",
     },
     "translation.automaticLock": {
-      label: "Bloqueio de tradução automática",
+      label: "Bloqueio da tradução automática",
       description:
-        "Motivo para impor a todos a configuração de tradução automática do Chat da implantação. Em branco, organizações e pessoas escolhem.",
+        "Motivo pelo qual a implantação fixa a tradução automática no Chat para todas as organizações e pessoas. Deixe em branco para que cada organização e pessoa possa escolher.",
     },
   },
   "ru-RU": {
     "translation.automatic": {
       label: "Автоперевод в чате",
       description:
-        "Показывает иностранные сообщения на языке читателя. Оригинал открывается одним нажатием. Организации наследуют настройку установки, участники — настройку организации. Её можно изменить, если нет запрета сверху. Нужен переводчик для чата.",
+        "Показывает сообщения на других языках в переводе на язык читателя; оригинал открывается одним нажатием. Организации наследуют настройку экземпляра, участники — настройку организации и могут менять её, если она не заблокирована выше. Доступно только при наличии сервиса перевода для чата.",
     },
     "translation.automaticLock": {
       label: "Блокировка автоперевода",
       description:
-        "Причина, по которой настройка автоперевода чата в установке обязательна для всех. Если оставить пустым, организации и пользователи выбирают сами.",
+        "Причина, по которой значение автоперевода в чате закреплено для всех организаций и пользователей. Оставьте пустым, чтобы организации и пользователи выбирали сами.",
     },
   },
   "pl-PL": {
     "translation.automatic": {
       label: "Automatyczne tłumaczenie na czacie",
       description:
-        "Wyświetla obcojęzyczne wiadomości w języku czytelnika. Oryginał jest dostępny jednym kliknięciem. Organizacje dziedziczą ustawienie wdrożenia, a członkowie ustawienie organizacji. Każdy może je zmienić, jeśli nie ma blokady wyżej. Wymaga tłumacza czatu.",
+        "Wyświetla wiadomości w innych językach przetłumaczone na język odbiorcy, z podglądem oryginału jednym kliknięciem. Organizacje dziedziczą ustawienie wdrożenia, a członkowie – ustawienie organizacji; każdy może je włączyć lub wyłączyć dla siebie, chyba że zostało zablokowane na wyższym poziomie. Dostępne tylko wtedy, gdy włączono usługę tłumaczenia na czacie.",
     },
     "translation.automaticLock": {
       label: "Blokada automatycznego tłumaczenia",
       description:
-        "Powód narzucenia wszystkim ustawienia automatycznego tłumaczenia czatu z wdrożenia. Puste pole pozwala organizacjom i użytkownikom wybrać samodzielnie.",
+        "Powód, dla którego wartość automatycznego tłumaczenia na czacie na poziomie wdrożenia obowiązuje wszystkie organizacje i użytkowników. Pozostaw puste, aby organizacje i użytkownicy mogli wybierać samodzielnie.",
     },
   },
   "sk-SK": {
     "translation.automatic": {
       label: "Automatický preklad v čete",
       description:
-        "Zobrazuje cudzojazyčné správy v jazyku čitateľa. Originál je dostupný jedným kliknutím. Organizácie preberajú nastavenie nasadenia a členovia nastavenie organizácie. Každý ho môže zmeniť, ak nie je zamknuté vyššie. Vyžaduje prekladač četu.",
+        "Zobrazuje správy v čete napísané v inom jazyku v jazyku čitateľa, pričom pôvodný text je dostupný jedným kliknutím. Organizácie preberajú predvolenú hodnotu nasadenia a členovia hodnotu organizácie; každý si ju môže zapnúť alebo vypnúť, pokiaľ nie je zamknutá na vyššej úrovni. Dostupné len pri aktívnej službe prekladu v čete.",
     },
     "translation.automaticLock": {
       label: "Zámok automatického prekladu",
       description:
-        "Dôvod vynútenia nastavenia automatického prekladu četu z nasadenia pre všetkých. Prázdne pole ponechá voľbu organizáciám aj používateľom.",
+        "Dôvod vynútenia hodnoty automatického prekladu v čete z nasadenia pre všetkých. Prázdne pole ponechá voľbu organizáciám aj používateľom.",
     },
   },
   "id-ID": {
     "translation.automatic": {
       label: "Terjemahan otomatis di Chat",
       description:
-        "Menampilkan pesan berbahasa lain dalam bahasa pembaca. Klik sekali untuk melihat aslinya. Organisasi mewarisi setelan penerapan dan anggota mewarisi setelan organisasi. Setiap orang dapat mengubahnya jika tidak dikunci di tingkat atas. Memerlukan penerjemah Chat.",
+        "Menampilkan pesan Chat berbahasa lain dalam bahasa masing-masing pembaca; teks aslinya dapat dilihat dengan satu klik. Nilai penerapan menjadi default organisasi, dan nilai organisasi menjadi default anggota. Setiap orang dapat mengaktifkan atau menonaktifkannya jika tidak dikunci di tingkat atas. Hanya tersedia jika ada layanan terjemahan Chat.",
     },
     "translation.automaticLock": {
-      label: "Kunci terjemahan otomatis",
+      label: "Penguncian terjemahan otomatis",
       description:
-        "Alasan mewajibkan setelan terjemahan otomatis Chat dari penerapan untuk semua. Kosongkan agar organisasi dan pengguna dapat memilih.",
+        "Alasan penerapan mewajibkan nilai setelan terjemahan otomatis Chat miliknya untuk semua organisasi dan pengguna. Kosongkan agar organisasi dan pengguna dapat memilih sendiri.",
     },
   },
   "vi-VN": {
     "translation.automatic": {
       label: "Dịch tự động trong Chat",
       description:
-        "Hiển thị tin nhắn tiếng nước ngoài bằng ngôn ngữ người đọc. Nhấp một lần để xem bản gốc. Tổ chức kế thừa mặc định của hệ thống và thành viên kế thừa mặc định của tổ chức. Có thể tự bật tắt nếu cấp trên không khóa. Cần có trình dịch cho Chat.",
+        "Hiển thị tin nhắn tiếng nước ngoài bằng ngôn ngữ của người đọc; nhấp một lần để xem bản gốc. Tổ chức kế thừa mặc định của hệ thống và thành viên kế thừa mặc định của tổ chức. Mỗi người có thể tự bật hoặc tắt nếu không bị khóa ở cấp cao hơn. Cần có dịch vụ dịch cho Chat.",
     },
     "translation.automaticLock": {
       label: "Khóa dịch tự động",
@@ -183,7 +184,7 @@ export default {
     "translation.automatic": {
       label: "الترجمة التلقائية في الدردشة",
       description:
-        "يعرض الرسائل الأجنبية بلغة القارئ ويتيح الأصل بنقرة واحدة. ترث المؤسسات إعداد النشر ويرث الأعضاء إعداد المؤسسة افتراضيًا. يمكن لكل شخص تغييره ما لم يُقفل على مستوى أعلى. يتطلّب مترجمًا للدردشة.",
+        "يعرض رسائل الدردشة المكتوبة بلغة أخرى بلغة كل قارئ مع إتاحة النص الأصلي بنقرة واحدة. تمثّل قيمة النشر الإعداد الافتراضي للمؤسسات، وتمثّل قيمة المؤسسة الإعداد الافتراضي لأعضائها؛ ويمكن لكل شخص تفعيلها أو إيقافها ما لم تُقفل في مستوى أعلى. يتوفّر فقط عند تفعيل خدمة ترجمة للدردشة.",
     },
     "translation.automaticLock": {
       label: "قفل الترجمة التلقائية",
@@ -193,14 +194,14 @@ export default {
   },
   "fa-IR": {
     "translation.automatic": {
-      label: "ترجمهٔ خودکار در گفتگو",
+      label: "ترجمهٔ خودکار در گپ",
       description:
-        "پیام‌های زبان‌های دیگر را به زبان خواننده نشان می‌دهد و متن اصلی با یک کلیک در دسترس است. سازمان‌ها پیش‌فرض نصب و اعضا پیش‌فرض سازمان را به ارث می‌برند. اگر سطح بالاتر آن را قفل نکرده باشد، هر فرد می‌تواند تغییرش دهد. مترجم گفتگو لازم است.",
+        "پیام‌های گپ به زبان‌های دیگر را به زبان خواننده ترجمه می‌کند و متن اصلی با یک کلیک در دسترس است. سازمان‌ها پیش‌فرض نصب و اعضا پیش‌فرض سازمان را به ارث می‌برند. اگر سطح بالاتر آن را قفل نکرده باشد، هر فرد می‌تواند تغییرش دهد. مترجم گپ لازم است.",
     },
     "translation.automaticLock": {
       label: "قفل ترجمهٔ خودکار",
       description:
-        "دلیل اعمال اجباری تنظیم ترجمهٔ خودکار گفتگو در نصب برای همه. اگر خالی باشد، سازمان‌ها و افراد خودشان انتخاب می‌کنند.",
+        "دلیل قفل کردن تنظیم ترجمهٔ خودکار در گپ برای همهٔ سازمان‌ها و افراد در سطح نصب. اگر خالی باشد، سازمان‌ها و افراد خودشان انتخاب می‌کنند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

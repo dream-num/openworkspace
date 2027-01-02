@@ -264,7 +264,7 @@ test("BP38 ORG-BP-AT-03: Organization-wide at-rest data region compliance, depar
     });
     await page.reload();
     await expect(page.locator("#rg-compliance + p")).toContainText("監査とエクスポート");
-    await expect(page.getByText("全١٠サービス中١٠件が準拠 · 部門の個別設定٠件")).toBeVisible();
+    await expect(page.getByText("全 ١٠ サービス中 ١٠ 件が準拠 · 部門の個別設定 ٠ 件")).toBeVisible();
     await expect(page.getByRole("row").filter({ hasText: deptName })).toContainText("local-primary");
   } finally {
     if (deptId) {
@@ -385,7 +385,7 @@ test("BP38 ORG-BP-AT-04: Sites public publishing, custom domain, indexing, annou
     await page.getByRole("button", { name: "设置" }).click();
     const zhSettings = page.getByRole("dialog", { name: "设置" });
     await expect(zhSettings).toBeVisible();
-    await expect(zhSettings.getByRole("button", { name: "自定义网域", exact: true })).toBeVisible();
+    await expect(zhSettings.getByRole("button", { name: "自定义域名", exact: true })).toBeVisible();
     await expect(zhSettings.getByRole("button", { name: "公告横幅", exact: true })).toBeVisible();
   } finally {
     await anonContext?.close().catch(() => undefined);

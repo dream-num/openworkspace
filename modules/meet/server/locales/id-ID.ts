@@ -1,6 +1,6 @@
 export default {
-  "meet.answer.withheld": "Saya tidak bisa menjawab pertanyaan itu di sini.",
-  "meet.guestMail.instructions": "Buka link lalu masukkan nama tampilan dan kode akses untuk bergabung tanpa login.",
+  "meet.answer.withheld": "Saya tidak dapat menjawab hal itu di sini.",
+  "meet.guestMail.instructions": "Buka tautan, lalu masukkan nama tampilan dan kode akses untuk bergabung tanpa masuk.",
   "meet.guestMail.passcode": "Kode akses rapat: {password}",
   "meet.guestMail.title": "Undangan rapat",
   "meet.minutesPost.accepted": "diterima dalam rapat",
@@ -8,11 +8,11 @@ export default {
   "meet.minutesPost.decisions": "Keputusan:",
   "meet.minutesPost.parked": "Topik yang ditunda:",
   "meet.minutesPost.questions": "Pertanyaan terbuka:",
-  "meet.minutesPost.ready": "Notulen rapat sudah tersedia di bawah ini.",
+  "meet.minutesPost.ready": "Notula rapat sudah tersedia di bawah ini.",
   "meet.minutesPost.recap": "Ringkasan {name}: {title}",
   "meet.minutesAccess.transcript": "Notula dan transkrip · {title}",
   "meet.minutesAccess.replay": "Notulen, transkrip, dan rekaman · {title}",
-  "meet.minutesPost.title": "Notulen rapat “{title}”",
+  "meet.minutesPost.title": "Notula rapat “{title}”",
   "meet.minutesPost.untitled": "Ringkasan rapat {name}",
   "meet.narration.empty":
     "Ini {kind, select, slide {slide} sheet {lembar} other {halaman}} {number, number} dari {totalPages, number} di “{fileName}”.",
@@ -24,7 +24,7 @@ export default {
   "meet.notify.followupDue": "Pengingat dari {agent}: “{title}” jatuh tempo pada {due}",
   "meet.notify.followupMuted": "{owner} meminta {agent} berhenti mengirim pengingat untuk “{title}”",
   "meet.notify.followupOverdue": "{agent}: “{title}” ({owner}) sudah lewat tenggat ({due})",
-  "meet.notify.minutesReview": "Notulen rapat “{title}” siap ditinjau sebelum dipublikasikan",
+  "meet.notify.minutesReview": "Notula rapat “{title}” siap ditinjau sebelum dikirim",
   "meet.notify.waitingGuest":
     "{name} menunggu untuk bergabung ke rapat. Tinjau permintaan {agent} untuk mengizinkannya masuk.",
   "meet.speech.introduction": "Saya {name}, asisten AI milik {owner}.",

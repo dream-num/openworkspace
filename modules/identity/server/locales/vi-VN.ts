@@ -1,13 +1,13 @@
 export default {
   "identity.mail.activate": "Kích hoạt tài khoản Open Workspace",
   "identity.mail.instructions":
-    "Tổ chức đã chuẩn bị tài khoản Open Workspace của bạn ({email}).\n\nHãy mở đường liên kết kích hoạt dùng một lần này trong vòng {hours} giờ:\n{link}\n\nHoặc mở {origin}, chọn “Kích hoạt tài khoản mới” rồi nhập email và mã kích hoạt dùng một lần sau:\n{code}\n\nNếu không rõ vì sao nhận được thư này, hãy liên hệ quản trị viên của tổ chức.",
+    "Tổ chức đã chuẩn bị tài khoản Open Workspace của bạn ({email}).\n\nHãy mở liên kết kích hoạt dùng một lần này trong vòng {hours} giờ:\n{link}\n\nHoặc mở {origin}, chọn “Kích hoạt tài khoản mới” rồi nhập email và mã kích hoạt dùng một lần sau:\n{code}\n\nNếu không rõ vì sao nhận được thư này, hãy liên hệ quản trị viên của tổ chức.",
   "identity.mail.recover": "Khôi phục quyền truy cập tài khoản Open Workspace",
   "identity.mail.link":
-    "Có người yêu cầu khôi phục tài khoản Open Workspace của {email}. Nếu là bạn, hãy mở đường liên kết dùng một lần này trong vòng {minutes} phút:\n{link}\n\nNếu không phải bạn, hãy bỏ qua thư này. Sẽ không có gì thay đổi.",
+    "Có người yêu cầu khôi phục tài khoản Open Workspace của {email}. Nếu là bạn, hãy mở liên kết dùng một lần này trong vòng {minutes} phút:\n{link}\n\nNếu không phải bạn, hãy bỏ qua thư này. Sẽ không có gì thay đổi.",
   "identity.shared.forbidden": "Bạn không có quyền quản lý tác nhân dùng chung này.",
   "identity.shared.missing": "Tác nhân dùng chung này không khả dụng.",
-  "identity.shared.invalid": "Chọn một thành viên nội bộ đang hoạt động của tổ chức này.",
+  "identity.shared.invalid": "Chọn thành viên nội bộ đang hoạt động của tổ chức này.",
   "identity.shared.conflict": "Có người đã thay đổi tài khoản dịch vụ này sau khi bạn mở. Tải lại để xem thay đổi.",
   "identity.shared.handover":
     "Hãy chuyển giao tài khoản dịch vụ của thành viên này trước khi đổi họ thành khách hoặc xóa khỏi tổ chức.",
@@ -24,7 +24,7 @@ export default {
   "identity.platformSchedule.stillPresent": "Báo cáo này liệt kê các tệp còn ở đây được thêm hoặc thay đổi trong tuần.",
   "identity.platformSchedule.refused": "Tài khoản báo cáo không có quyền truy cập báo cáo tuần.",
   "identity.platformLink.invitation":
-    "Liên kết tài khoản trò chuyện với Open Workspace để dùng lượt đề cập. Mở địa chỉ sau để xem và xác nhận liên kết: {url}",
+    "Đăng nhập vào Open Workspace, kiểm tra cả hai tài khoản và liên kết tài khoản trò chuyện của bạn. Sau đó gửi lại tin nhắn. {url}",
   "identity.platformLink.privateRefused":
     "Bot không thể nhắn riêng để liên kết tài khoản. Hãy cho phép bot nhắn riêng (trong Teams, thêm ứng dụng của bot cho bạn) rồi đề cập lại đến bot.",
   "identity.platformLink.privateRefused.googlechat":

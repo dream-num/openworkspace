@@ -29,11 +29,11 @@ export default {
     "automation.loopItems": {
       label: "迴圈處理的項目數",
       description:
-        "一次執行中單個迴圈可處理的項目數上限。Power Automate 在低效能設定下的「套用至每一個」上限為 5,000。",
+        "一次執行中單一迴圈可處理的項目數上限。Power Automate 在低效能設定下的「套用至每一個」上限為 5,000。",
     },
     "automation.pauseAfterFailedRuns": {
       label: "連續失敗幾次後暫停",
-      description: "流程正式執行連續失敗達到此數時會暫停，並顯示原因。設為 0 則依下方的天數決定。",
+      description: "流程正式執行連續失敗達到此次數時會暫停，並顯示原因。設為 0 則依下方的天數決定。",
     },
     "automation.pauseAfterFailingDays": {
       label: "持續失敗幾天後暫停",
@@ -120,9 +120,9 @@ export default {
   },
   "zh-HK": {
     "automation.aiStepsPerRun": {
-      label: "每次運行的 AI 步驟數",
+      label: "每次執行的 AI 步驟數",
       description:
-        "每次運行的 AI 步驟（提問、提取、總結、分類、撰寫、判斷）數上限。目前沒有公開的預設值，設為 50 可限制單次運行的模型調用次數。",
+        "每次執行的 AI 步驟（提問、提取、總結、分類、撰寫、判斷）數上限。目前沒有公開的預設值，設為 50 可限制單次執行的模型呼叫次數。",
     },
     "automation.branchesPerFlow": {
       label: "流程分支數",
@@ -135,7 +135,7 @@ export default {
     },
     "automation.allowFlows": {
       label: "允許成員建立流程",
-      description: "允許機構成員建立流程。已啟用的流程會繼續運行，管理員可從流程列表暫停。",
+      description: "允許機構成員建立流程。已啟用的流程會繼續執行，管理員可從流程清單中暫停。",
     },
     "automation.blockedModules": {
       label: "流程無法使用的模組",
@@ -145,31 +145,31 @@ export default {
     "automation.loopItems": {
       label: "循環處理的項目數",
       description:
-        "一次運行中單個循環可處理的項目數上限。Power Automate 在低效能設定下的「套用至每個項目」上限為 5,000。",
+        "單次執行中，單一循環可處理的項目數上限。Power Automate 在低效能設定下的「套用至每個項目」上限為 5,000。",
     },
     "automation.pauseAfterFailedRuns": {
       label: "連續失敗幾次後暫停",
-      description: "流程正式運行連續失敗達到此次數時會暫停，並顯示原因。設為 0 則按下方的天數決定。",
+      description: "流程實際執行連續失敗達到此次數時會暫停，並顯示原因。設為 0 則按下方的天數決定。",
     },
     "automation.pauseAfterFailingDays": {
       label: "持續失敗幾天後暫停",
       description:
-        "正式運行持續失敗達到此天數，且期間沒有成功過，流程便會暫停。Power Automate 會關閉持續失敗 14 天的流程。0 表示不按時間暫停。",
+        "實際執行持續失敗達到此天數，且期間沒有成功過，流程便會暫停。Power Automate 會關閉持續失敗 14 天的流程。設為 0 表示不按時間暫停。",
     },
     "automation.runsPerDay": {
-      label: "流程每日運行次數",
+      label: "流程每日執行次數",
       description:
-        "每個流程在 24 小時內可啟動的次數上限。超出的事件只作紀錄，不運行。Power Platform 為 Microsoft 365 授權設定的每日請求上限是 6,000 次。",
+        "每個流程在 24 小時內可啟動的次數上限。超出的事件只作記錄，不會執行。Power Platform 為 Microsoft 365 授權設定的每日請求上限為 6,000 次。",
     },
     "automation.stepsPerRun": {
       label: "流程步驟數上限",
       description:
-        "單一流程可包含、一次運行可執行的步驟數上限。Microsoft Power Automate 每個工作流程最多允許 500 個操作。",
+        "單一流程可包含或單次執行可執行的步驟數上限。Microsoft Power Automate 每個工作流程最多允許 500 個操作。",
     },
     "automation.personalConnections.policy": {
       label: "可加入個人數據連接的人士",
       description:
-        "指定誰能在設定中加入個人資料庫或 API 連接，可選無人、指定部門或群組、所有人。可按部門設定，預設為所有人（唯讀）。",
+        "指定誰能在設定中加入個人數據庫或 API 連接，可選無人、指定部門或群組、所有人。可按部門設定，預設為所有人（唯讀）。",
       options: { nobody: "無人", selected: "指定成員", everyone: "所有人" },
     },
     "automation.personalConnections.departmentIds": {
@@ -187,9 +187,9 @@ export default {
       options: { forbidden: "禁止", ask_first: "先詢問" },
     },
     "automation.runDetailsRetentionDays": {
-      label: "流程運行詳情保留天數",
+      label: "流程執行詳情保留天數",
       description:
-        "保留已完成流程步驟的輸入和抽樣輸出詳情的天數，到期自動清除。預設 30 天，參考 Microsoft Power Automate 的 28 天和 Zapier 的 30 天運行紀錄保留期。",
+        "保留已完成流程步驟的輸入和抽樣輸出詳情的天數，到期自動清除。預設 30 天，參考 Microsoft Power Automate 的 28 天和 Zapier 的 30 天執行紀錄保留期。",
     },
     "automation.incomingWebhooks.enabled": {
       label: "允許外部 Webhook 觸發流程",
@@ -214,14 +214,14 @@ export default {
       description: "流程步驟等候外部服務回調的最長時間。逾時後會進入逾時分支。86,400 秒等於 24 小時，個別步驟可縮短。",
     },
     "automation.connectionsPrivateOnly": {
-      label: "流程只可調用機構自有服務",
+      label: "流程只可呼叫機構自有服務",
       description:
         "為免數據傳出機構，流程只可使用標示為在機構自有設備上運行的外部連接。使用其他連接的步驟會停止並指出此設定。",
     },
     "automation.waitDays": {
       label: "流程單步最長等候天數",
       description:
-        "單一步驟等候指定時間、事件或審批的最長天數。若期限內未收到事件或審批回覆，等候便會結束。Power Automate 的流程運行和審批時限為 30 天。",
+        "單一步驟等候指定時間、事件或審批的最長天數。若期限內未收到事件或審批回覆，等候便會結束。Power Automate 的流程執行和審批時限為 30 天。",
     },
     "automation.peopleAddServers": {
       label: "允許成員加入個人 MCP 伺服器",
@@ -248,7 +248,7 @@ export default {
     "automation.activeScheduledActionsPerPerson": {
       label: "ユーザーごとの有効なアシスタントの定期アクション数",
       description:
-        "AI またはワークスペース エージェントのステップを含む定期フローを各ユーザーが同時に有効にできる上限です。既定は Google Workspace の定期アクションと同じ 10 件です。",
+        "AI またはワークスペースエージェントのステップを含む定期フローを各ユーザーが同時に有効にできる上限です。既定は Google Workspace の定期アクションと同じ 10 件です。",
     },
     "automation.allowFlows": {
       label: "メンバーによるフロー作成を許可",
@@ -263,7 +263,7 @@ export default {
     "automation.loopItems": {
       label: "ループの処理項目数",
       description:
-        "1 回の実行で 1 つのループが処理できる項目数の上限です。Power Automate の低パフォーマンス プロファイルでは「それぞれに適用する」の上限は 5,000 です。",
+        "1 回の実行で 1 つのループが処理できる項目数の上限です。Power Automate の低パフォーマンスプロファイルでは「それぞれに適用する」の上限は 5,000 です。",
     },
     "automation.pauseAfterFailedRuns": {
       label: "連続失敗による一時停止までの回数",
@@ -288,7 +288,7 @@ export default {
     "automation.personalConnections.policy": {
       label: "個人用データ接続を追加できるユーザー",
       description:
-        "設定で個人用データベースまたは API 接続を追加できる人を、なし、指定の部門やグループ、全員から選びます。部門ごとに設定でき、既定は全員（読み取り専用）です。",
+        "設定で個人用データベースまたは API 接続を追加できるユーザーを「なし」「指定の部門やグループ」「全員」から選択します。部門ごとに設定でき、既定は「全員」（読み取り専用）です。",
       options: { nobody: "なし", selected: "指定したメンバー", everyone: "全員" },
     },
     "automation.personalConnections.departmentIds": {
@@ -302,7 +302,7 @@ export default {
     "automation.personalConnections.outboundWrite": {
       label: "個人用接続によるワークスペース外への書き込み",
       description:
-        "決定 0042 により、個人用接続でワークスペース外に書き込むには事前の明示的な承認が必要（ask_first）か、禁止（forbidden）です。下位の設定では緩和できません。",
+        "決定 0042 により、個人用接続からワークスペース外への書き込みは、事前の明示的な承認が必要（ask_first）または禁止（forbidden）のいずれかにする必要があります。下位の設定では緩和できません。",
       options: { forbidden: "禁止", ask_first: "事前に確認" },
     },
     "automation.runDetailsRetentionDays": {
@@ -322,7 +322,7 @@ export default {
     "automation.mentionInputHours": {
       label: "チャットのメンションで返信を待つ時間",
       description:
-        "メンションの作成者が外部エージェントの質問に答えるまでタスクが待つ時間です。待機中はエージェントの計時を停止します。Google Chat の公表値はなく、既定は 24 時間です。",
+        "メンションの作成者が外部エージェントの質問に答えるまでタスクが待つ時間です。待機中はエージェントのタイムアウトの計測を一時停止します。Google Chat の公表値はなく、既定は 24 時間です。",
     },
     "automation.mentionTimeoutMs": {
       label: "外部エージェントのタスクの制限時間（ミリ秒）",
@@ -347,7 +347,7 @@ export default {
     "automation.peopleAddServers": {
       label: "個人用 MCP サーバーの追加を許可",
       description:
-        "「設定 › 接続」で組織のデータ ポリシーに従う本人専用の MCP サーバーを追加できます。管理者は「管理コンソール › 接続 › 外部サービスとエージェント」で確認、無効化できます。既定はオフです。",
+        "「設定 › 接続」で組織のデータポリシーに従う本人専用の MCP サーバーを追加できます。管理者は「管理コンソール › 接続 › 外部サービスとエージェント」で確認・無効化できます。既定はオフです。",
     },
     "automation.researchWeb": {
       label: "フローの調査でウェブ検索を許可",
@@ -362,24 +362,24 @@ export default {
         "실행당 최대 AI 단계 수입니다(질문하기, 추출, 요약, 분류, 작성, 판단). 공개된 기본값은 없으며 50으로 설정하면 실행당 모델 호출 수를 제한할 수 있습니다.",
     },
     "automation.branchesPerFlow": {
-      label: "흐름당 분기 수",
+      label: "워크플로당 분기 수",
       description:
-        "흐름에 포함할 수 있는 최대 조건 분기(조건 확인) 단계 수입니다. 20으로 설정하면 흐름이 너무 커지지 않고 읽기 쉽습니다.",
+        "워크플로에 포함할 수 있는 최대 조건 분기(조건 확인) 단계 수입니다. 20으로 설정하면 워크플로가 너무 커지지 않고 읽기 쉽습니다.",
     },
     "automation.activeScheduledActionsPerPerson": {
       label: "개인별 활성 예약 어시스턴트 작업 수",
       description:
-        "개인별로 동시에 켤 수 있는 AI 또는 워크스페이스 에이전트 단계가 포함된 예약 흐름 수입니다. 기본값은 Google Workspace의 예약 작업 한도와 같은 10개입니다.",
+        "개인별로 동시에 켤 수 있는 AI 또는 워크스페이스 에이전트 단계가 포함된 예약 워크플로 수입니다. 기본값은 Google Workspace의 예약 작업 한도와 같은 10개입니다.",
     },
     "automation.allowFlows": {
-      label: "구성원의 흐름 만들기 허용",
+      label: "구성원의 워크플로 만들기 허용",
       description:
-        "조직 구성원이 흐름을 만들도록 허용합니다. 이미 켜진 흐름은 계속 실행되며 관리자가 목록에서 일시중지할 수 있습니다.",
+        "조직 구성원이 워크플로를 만들도록 허용합니다. 이미 켜진 워크플로는 계속 실행되며 관리자가 목록에서 일시중지할 수 있습니다.",
     },
     "automation.blockedModules": {
-      label: "흐름에서 차단된 모듈",
+      label: "워크플로에서 차단된 모듈",
       description:
-        "흐름에서 트리거와 단계를 사용할 수 없는 모듈 ID(예: mail, chat)입니다. 해당 모듈을 쓰는 흐름은 다시 허용할 때까지 검사를 통과하지 못합니다.",
+        "워크플로에서 트리거와 단계를 사용할 수 없는 모듈 ID(예: mail, chat)입니다. 해당 모듈을 쓰는 워크플로는 다시 허용할 때까지 검사를 통과하지 못합니다.",
     },
     "automation.loopItems": {
       label: "루프에서 처리하는 항목 수",
@@ -389,22 +389,22 @@ export default {
     "automation.pauseAfterFailedRuns": {
       label: "일시중지할 연속 실패 횟수",
       description:
-        "실제 실행이 이 횟수만큼 연속 실패하면 흐름을 일시중지하고 이유를 표시합니다. 0이면 아래 일수를 따릅니다.",
+        "실제 실행이 이 횟수만큼 연속 실패하면 워크플로를 일시중지하고 이유를 표시합니다. 0이면 아래 일수를 따릅니다.",
     },
     "automation.pauseAfterFailingDays": {
       label: "일시중지할 연속 실패 일수",
       description:
-        "이 기간 동안 실제 실행이 한 번도 성공하지 못하고 계속 실패하면 흐름을 일시중지합니다. Power Automate는 14일간 실패한 흐름을 끕니다. 0이면 기간에 따라 중지하지 않습니다.",
+        "이 기간 동안 실제 실행이 한 번도 성공하지 못하고 계속 실패하면 워크플로를 일시중지합니다. Power Automate는 14일간 실패한 워크플로를 끕니다. 0이면 기간에 따라 중지하지 않습니다.",
     },
     "automation.runsPerDay": {
-      label: "흐름별 일일 실행 횟수",
+      label: "워크플로별 일일 실행 횟수",
       description:
-        "흐름 하나가 24시간 동안 시작할 수 있는 최대 실행 횟수입니다. 초과 이벤트는 기록만 합니다. Power Platform의 Microsoft 365 라이선스당 일일 요청 한도는 6,000개입니다.",
+        "워크플로 하나가 24시간 동안 시작할 수 있는 최대 실행 횟수입니다. 초과 이벤트는 기록만 합니다. Power Platform의 Microsoft 365 라이선스당 일일 요청 한도는 6,000개입니다.",
     },
     "automation.stepsPerRun": {
-      label: "흐름 단계 수 한도",
+      label: "워크플로 단계 수 한도",
       description:
-        "흐름에 포함하거나 한 번에 실행할 수 있는 최대 단계 수입니다. Microsoft Power Automate는 워크플로당 작업을 500개로 제한합니다.",
+        "워크플로에 포함하거나 한 번에 실행할 수 있는 최대 단계 수입니다. Microsoft Power Automate는 워크플로당 작업을 500개로 제한합니다.",
     },
     "automation.personalConnections.policy": {
       label: "개인 데이터 연결을 추가할 수 있는 사용자",
@@ -427,23 +427,23 @@ export default {
       options: { forbidden: "금지", ask_first: "먼저 묻기" },
     },
     "automation.runDetailsRetentionDays": {
-      label: "흐름 실행 세부정보 보관 일수",
+      label: "워크플로 실행 세부정보 보관 일수",
       description:
-        "완료된 흐름 단계의 입력과 출력 샘플을 자동 삭제하기 전까지 보관할 일수입니다. Microsoft Power Automate의 실행 기록 보관 기간 28일과 Zapier의 30일을 참고해 기본값은 30일입니다.",
+        "완료된 워크플로 단계의 입력과 출력 샘플을 자동 삭제하기 전까지 보관할 일수입니다. Microsoft Power Automate의 실행 기록 보관 기간 28일과 Zapier의 30일을 참고해 기본값은 30일입니다.",
     },
     "automation.incomingWebhooks.enabled": {
-      label: "외부 Webhook으로 흐름 트리거 허용",
+      label: "외부 웹훅으로 워크플로 트리거 허용",
       description:
-        "로그인 없이 서명된 HTTP Webhook 요청으로 흐름을 시작할 수 있습니다. 조직이나 부서에서 끄면 수신 Webhook 생성과 기존 Webhook을 통한 흐름 실행이 즉시 차단됩니다.",
+        "로그인 없이 서명된 HTTP 웹훅 요청으로 워크플로를 시작할 수 있습니다. 조직이나 부서에서 끄면 수신 웹훅 생성과 기존 웹훅을 통한 워크플로 실행이 즉시 차단됩니다.",
     },
     "automation.mentionGrantDays": {
       label: "채팅 멘션 승인 기한(일)",
       description: "새 멘션으로 생성된 승인 요청의 유효 일수입니다. 기본값은 7일입니다.",
     },
     "automation.mentionInputHours": {
-      label: "채팅 멘션 작업의 응답 대기 시간",
+      label: "채팅 멘션 작업의 응답 대기 시간(시간)",
       description:
-        "멘션 작업이 작성자의 외부 에이전트 질문 답변을 기다리는 시간입니다. 대기 중 에이전트 타이머는 멈춥니다. Google Chat은 값을 공개하지 않으며 여기서는 기본 24시간입니다.",
+        "멘션 작업에서 외부 에이전트의 질문에 대한 작성자의 답변을 기다리는 시간입니다. 대기 중에는 에이전트 타이머가 일시중지됩니다. Google Chat은 해당 값을 공개하지 않으며, 기본값은 24시간입니다.",
     },
     "automation.mentionTimeoutMs": {
       label: "외부 에이전트 작업 제한 시간(ms)",
@@ -453,17 +453,17 @@ export default {
     "automation.callbackSeconds": {
       label: "콜백 최대 대기 시간(초)",
       description:
-        "흐름 단계가 외부 서비스 콜백을 기다린 뒤 시간 초과 분기로 넘어가기까지의 최대 시간입니다. 86,400초는 24시간이며 단계별로 줄일 수 있습니다.",
+        "워크플로 단계가 외부 서비스 콜백을 기다린 뒤 시간 초과 분기로 넘어가기까지의 최대 시간입니다. 86,400초는 24시간이며 단계별로 줄일 수 있습니다.",
     },
     "automation.connectionsPrivateOnly": {
-      label: "조직 자체 서비스만 흐름에서 호출",
+      label: "조직 자체 서비스만 워크플로에서 호출",
       description:
         "데이터가 조직 밖으로 나가지 않도록 조직 소유 기기에서 실행된다고 표시된 외부 연결만 허용합니다. 다른 연결을 사용하는 단계는 중지되고 이 설정이 표시됩니다.",
     },
     "automation.waitDays": {
-      label: "흐름 단계별 최대 대기 일수",
+      label: "워크플로 단계별 최대 대기 일수",
       description:
-        "한 단계에서 시각, 이벤트, 승인을 기다릴 수 있는 최대 일수입니다. 기한 내 이벤트나 승인 응답이 없으면 대기가 끝납니다. Power Automate의 흐름 실행 및 승인 제한은 30일입니다.",
+        "한 단계에서 시각, 이벤트, 승인을 기다릴 수 있는 최대 일수입니다. 기한 내 이벤트나 승인 응답이 없으면 대기가 끝납니다. Power Automate의 워크플로 실행 및 승인 제한은 30일입니다.",
     },
     "automation.peopleAddServers": {
       label: "구성원의 개인 MCP 서버 추가 허용",
@@ -471,7 +471,7 @@ export default {
         "구성원이 설정 › 연결에서 조직의 데이터 정책이 적용되는 개인 전용 MCP 서버를 추가할 수 있습니다. 관리자는 관리 콘솔 › 연결 › 외부 서비스 및 에이전트에서 확인하거나 끌 수 있습니다. 기본적으로 꺼져 있습니다.",
     },
     "automation.researchWeb": {
-      label: "흐름 조사 단계에서 웹 검색 허용",
+      label: "워크플로 조사 단계에서 웹 검색 허용",
       description:
         "조사 단계에서 워크스페이스 지식과 웹을 함께 검색할 수 있습니다. 꺼져 있거나 웹 검색이 연결되지 않으면 워크스페이스 지식만으로 보고서를 작성하고 이유를 표시합니다.",
     },
@@ -530,7 +530,7 @@ export default {
     "automation.personalConnections.policy": {
       label: "Personnes autorisées à ajouter des connexions de données personnelles",
       description:
-        "Choisissez qui peut ajouter des connexions personnelles à une base de données ou une API dans les paramètres. Personne, certains services ou groupes, ou tout le monde. Configurable par service, par défaut tout le monde en lecture seule.",
+        "Choisissez qui peut ajouter des connexions personnelles à une base de données ou une API dans les paramètres : personne, certains services ou groupes, ou tout le monde. Configurable par service ; par défaut, tout le monde en lecture seule.",
       options: { nobody: "Personne", selected: "Membres sélectionnés", everyone: "Tout le monde" },
     },
     "automation.personalConnections.departmentIds": {
@@ -557,7 +557,7 @@ export default {
     "automation.incomingWebhooks.enabled": {
       label: "Webhooks entrants pour les flux",
       description:
-        "Permet de déclencher les flux par requêtes HTTP signées via Webhook sans connexion. La désactivation pour l’organisation ou le service bloque immédiatement la création de webhooks entrants et les déclenchements par ceux qui existent déjà.",
+        "Permet aux flux de recevoir des déclenchements externes via des requêtes HTTP webhook signées sans connexion. La désactivation au niveau de l’organisation ou du service bloque immédiatement la création de webhooks et empêche ceux déjà en place de déclencher des flux.",
     },
     "automation.mentionGrantDays": {
       label: "Délai d’approbation des mentions dans Chat (jours)",
@@ -595,7 +595,7 @@ export default {
         "Dans Paramètres › Connexions, les membres peuvent ajouter des serveurs MCP à usage personnel soumis aux règles de données de l’organisation. Les administrateurs peuvent les consulter et les désactiver dans Console d’administration › Connexions › Services externes et agents. Désactivé par défaut.",
     },
     "automation.researchWeb": {
-      label: "Autoriser la recherche Web dans les études des flux",
+      label: "Autoriser les flux à effectuer des recherches sur le Web",
       description:
         "Permet de consulter le Web en plus des connaissances de l’espace de travail. Si la recherche Web est désactivée ou non connectée, le rapport utilise uniquement ces connaissances et en précise la raison.",
     },
@@ -604,17 +604,17 @@ export default {
     "automation.aiStepsPerRun": {
       label: "KI-Schritte pro Ausführung",
       description:
-        "Maximale KI-Schritte pro Ausführung (Fragen, Extrahieren, Zusammenfassen, Klassifizieren, Schreiben, Entscheiden). Es gibt keinen veröffentlichten Standardwert. 50 begrenzt die Modellaufrufe pro Ausführung.",
+        "Maximale Anzahl an KI-Schritten pro Ausführung (Fragen, Extrahieren, Zusammenfassen, Klassifizieren, Schreiben, Entscheiden). Es gibt keinen veröffentlichten Standardwert; 50 begrenzt die Modellaufrufe pro Ausführung.",
     },
     "automation.branchesPerFlow": {
       label: "Verzweigungen pro Ablauf",
       description:
-        "Maximale Schritte für bedingte Verzweigungen (Bedingung prüfen) pro Ablauf. 20 begrenzt den Umfang und hält den Ablauf übersichtlich.",
+        "Maximale Anzahl an Schritten für bedingte Verzweigungen (Bedingung prüfen) pro Ablauf. 20 begrenzt den Umfang und hält den Ablauf übersichtlich.",
     },
     "automation.activeScheduledActionsPerPerson": {
       label: "Aktive geplante Assistentenaktionen pro Person",
       description:
-        "Höchstzahl gleichzeitig aktiver geplanter Abläufe mit KI- oder Arbeitsbereichsagenten-Schritt pro Person. Standardmäßig 10 wie bei geplanten Aktionen in Google Workspace.",
+        "Höchstzahl gleichzeitig aktiver geplanter Abläufe mit einem KI- oder Arbeitsbereich-Agent-Schritt pro Person. Der Standardwert 10 entspricht dem Limit von 10 geplanten Aktionen in Google Workspace.",
     },
     "automation.allowFlows": {
       label: "Mitgliedern das Erstellen von Abläufen erlauben",
@@ -639,22 +639,22 @@ export default {
     "automation.pauseAfterFailingDays": {
       label: "Fehlertage bis zur Pause",
       description:
-        "Nach so vielen Tagen mit Fehlern und ohne erfolgreiche Ausführung im Echtbetrieb pausiert der Ablauf. Power Automate deaktiviert Abläufe nach 14 Tagen mit Fehlern. 0 schaltet die zeitabhängige Pause aus.",
+        "Nach so vielen Tagen mit Fehlern und ohne erfolgreiche Ausführung im Echtbetrieb pausiert der Ablauf. Power Automate deaktiviert Abläufe nach 14 Tagen mit Fehlern. 0 deaktiviert die zeitabhängige Pause.",
     },
     "automation.runsPerDay": {
       label: "Ausführungen pro Ablauf und Tag",
       description:
-        "Maximale Starts eines Ablaufs in 24 Stunden. Weitere Ereignisse werden nur protokolliert. Power Platform erlaubt pro Microsoft 365-Lizenz täglich 6.000 Anfragen.",
+        "Maximale Anzahl an Starts eines Ablaufs innerhalb von 24 Stunden. Weitere Ereignisse werden nur protokolliert. Power Platform erlaubt täglich 6.000 Anfragen pro Lizenz für Microsoft 365.",
     },
     "automation.stepsPerRun": {
-      label: "Maximale Schritte pro Ablauf",
+      label: "Schritte pro Ablauf",
       description:
         "Höchstzahl der Schritte in einem Ablauf und pro Ausführung. Microsoft Power Automate erlaubt 500 Aktionen pro Workflow.",
     },
     "automation.personalConnections.policy": {
       label: "Wer persönliche Datenverbindungen hinzufügen darf",
       description:
-        "Wer in den Einstellungen persönliche Datenbank- oder API-Verbindungen hinzufügen darf. Niemand, bestimmte Abteilungen oder Gruppen oder alle. Je Abteilung einstellbar, standardmäßig alle mit Lesezugriff.",
+        "Legt fest, wer in den Einstellungen persönliche Datenbank- oder API-Verbindungen hinzufügen darf: niemand, bestimmte Abteilungen oder Gruppen oder alle. Je Abteilung konfigurierbar, standardmäßig alle (nur Lesezugriff).",
       options: { nobody: "Niemand", selected: "Ausgewählte Mitglieder", everyone: "Alle" },
     },
     "automation.personalConnections.departmentIds": {
@@ -675,26 +675,26 @@ export default {
     "automation.runDetailsRetentionDays": {
       label: "Aufbewahrung von Ausführungsdetails (Tage)",
       description:
-        "Tage bis zum automatischen Löschen der Eingaben und Beispielausgaben abgeschlossener Schritte. Standardmäßig 30 Tage, angelehnt an den Ausführungsverlauf von Microsoft Power Automate (28 Tage) und Zapier (30 Tage).",
+        "Anzahl der Tage, wie lange Eingaben und Stichprobenausgaben abgeschlossener Schritte aufbewahrt werden, bevor sie automatisch gelöscht werden. Standardmäßig 30 Tage (angelehnt an den Ausführungsverlauf von Microsoft Power Automate mit 28 Tagen und Zapier mit 30 Tagen).",
     },
     "automation.incomingWebhooks.enabled": {
-      label: "Eingehende Webhooks für Abläufe",
+      label: "Eingehende Webhooks für Abläufe erlauben",
       description:
         "Erlaubt signierte HTTP-Anfragen an Webhooks ohne Anmeldung als Auslöser. Das Deaktivieren für eine Organisation oder Abteilung sperrt sofort neue eingehende Webhooks und verhindert, dass bestehende Webhooks Abläufe auslösen.",
     },
     "automation.mentionGrantDays": {
-      label: "Genehmigungsfrist für Erwähnungen in Chat (Tage)",
-      description: "Gültigkeitsdauer einer Zustimmungsanfrage für eine neue Erwähnung. Standardmäßig 7 Tage.",
+      label: "Freigabegültigkeit für Chat-Erwähnungen (Tage)",
+      description: "Gültigkeitsdauer einer Genehmigungsanfrage für eine neue Erwähnung. Standardmäßig 7 Tage.",
     },
     "automation.mentionInputHours": {
       label: "Wartezeit auf Antwort bei Chat-Erwähnungen (Stunden)",
       description:
-        "Zeit, die eine Aufgabe auf die Antwort des Verfassers einer Erwähnung an den externen Agenten wartet. Dessen Zeitlimit pausiert dabei. Google Chat nennt keinen Wert. Hier gelten standardmäßig 24 Stunden.",
+        "Zeit, die eine Aufgabe auf die Antwort des Initiators auf Rückfragen des externen Agenten wartet. Währenddessen pausiert das Zeitlimit des Agenten. Google Chat gibt keinen Wert vor; hier gelten standardmäßig 24 Stunden.",
     },
     "automation.mentionTimeoutMs": {
       label: "Zeitlimit für Aufgaben externer Agenten (ms)",
       description:
-        "Millisekunden vom Versand der Aufgabe bis zur endgültigen Antwort des externen Agenten. Standardmäßig 30 Sekunden wie bei externen Verbindungen.",
+        "Dauer in Millisekunden vom Zuweisen der Aufgabe bis zur endgültigen Antwort des externen Agenten. Standardmäßig 30 Sekunden wie bei externen Verbindungen.",
     },
     "automation.callbackSeconds": {
       label: "Maximale Wartezeit auf einen Callback (Sekunden)",
@@ -704,12 +704,12 @@ export default {
     "automation.connectionsPrivateOnly": {
       label: "Abläufe auf eigene Dienste beschränken",
       description:
-        "Damit Daten in der Organisation bleiben, sind nur externe Verbindungen erlaubt, die als auf eigenen Geräten betrieben markiert sind. Andere Verbindungen stoppen den Schritt mit Verweis auf diese Einstellung.",
+        "Damit Daten in der Organisation bleiben, sind nur externe Verbindungen erlaubt, die auf eigenen Rechnern der Organisation betrieben werden. Andere Verbindungen stoppen den Schritt mit Verweis auf diese Einstellung.",
     },
     "automation.waitDays": {
       label: "Maximale Wartezeit pro Schritt (Tage)",
       description:
-        "Maximale Tage, die ein Schritt auf einen Zeitpunkt, ein Ereignis oder eine Genehmigung wartet. Ohne Ereignis oder Antwort endet die Wartezeit. Power Automate begrenzt Ausführungen und Genehmigungen auf 30 Tage.",
+        "Maximale Anzahl an Tagen, die ein Schritt auf einen Zeitpunkt, ein Ereignis oder eine Genehmigung wartet. Bleiben Ereignis oder Antwort aus, endet die Wartezeit. Power Automate begrenzt Ausführungen und Genehmigungen auf 30 Tage.",
     },
     "automation.peopleAddServers": {
       label: "Hinzufügen eigener MCP-Server erlauben",
@@ -719,7 +719,7 @@ export default {
     "automation.researchWeb": {
       label: "Websuche bei Recherchen in Abläufen erlauben",
       description:
-        "Erlaubt dem Rechercheschritt, neben dem Wissen des Arbeitsbereichs das Web zu durchsuchen. Bei deaktivierter oder nicht angebundener Websuche nutzt der Bericht nur dieses Wissen und nennt den Grund.",
+        "Erlaubt dem Rechercheschritt, neben dem Wissen des Arbeitsbereichs auch das Web zu durchsuchen. Ist die Websuche deaktiviert oder nicht verbunden, nutzt der Bericht nur dieses Wissen und nennt den Grund.",
     },
   },
   "es-ES": {
@@ -756,7 +756,7 @@ export default {
     "automation.pauseAfterFailedRuns": {
       label: "Fallos consecutivos antes de pausar",
       description:
-        "El flujo se pausa con el motivo tras este número de fallos consecutivos en ejecuciones reales. Con 0 se usan los días indicados abajo.",
+        "El flujo se pausa indicando el motivo tras este número de fallos consecutivos en ejecuciones reales. Con 0 se usan los días indicados abajo.",
     },
     "automation.pauseAfterFailingDays": {
       label: "Días de fallos antes de pausar",
@@ -776,7 +776,7 @@ export default {
     "automation.personalConnections.policy": {
       label: "Quién puede añadir conexiones de datos personales",
       description:
-        "Elige quién puede añadir conexiones personales a bases de datos o API en la configuración. Nadie, determinados departamentos o grupos, o todos. Configurable por departamento, por defecto todos con acceso de solo lectura.",
+        "Elige quién puede añadir conexiones personales a bases de datos o API en Configuración: nadie, determinados departamentos o grupos, o todos. Configurable por departamento; por defecto, todos tienen acceso de solo lectura.",
       options: { nobody: "Nadie", selected: "Miembros seleccionados", everyone: "Todos" },
     },
     "automation.personalConnections.departmentIds": {
@@ -791,18 +791,18 @@ export default {
     "automation.personalConnections.outboundWrite": {
       label: "Escritura externa mediante conexiones personales",
       description:
-        "Según la decisión 0042, escribir fuera del espacio de trabajo mediante una conexión personal exige aprobación explícita previa (ask_first) o se prohíbe (forbidden). Los niveles inferiores no pueden relajar esta regla.",
+        "Según la decisión 0042, escribir fuera del espacio de trabajo mediante una conexión personal exige aprobación explícita previa (ask_first) o se prohíbe (forbidden). Los niveles inferiores no pueden flexibilizar esta regla.",
       options: { forbidden: "Prohibida", ask_first: "Preguntar antes" },
     },
     "automation.runDetailsRetentionDays": {
       label: "Conservación de detalles de ejecución (días)",
       description:
-        "Días de conservación de las entradas y muestras de salida de pasos finalizados antes del borrado automático. Por defecto, 30 días, según los historiales de Microsoft Power Automate (28 días) y Zapier (30 días).",
+        "Días que se conservan las entradas y muestras de salida de los pasos finalizados antes del borrado automático. Por defecto, 30 días (en línea con la retención de Microsoft Power Automate, 28 días, y Zapier, 30 días).",
     },
     "automation.incomingWebhooks.enabled": {
       label: "Webhooks entrantes para flujos",
       description:
-        "Permite activar flujos con solicitudes HTTP firmadas de Webhook sin iniciar sesión. Desactivarlo para la organización o el departamento impide de inmediato crear webhooks entrantes y que los existentes activen flujos.",
+        "Permite activar flujos con solicitudes HTTP de webhook firmadas sin iniciar sesión. Desactivarlo para la organización o el departamento impide de inmediato crear webhooks entrantes y que los existentes activen flujos.",
     },
     "automation.mentionGrantDays": {
       label: "Plazo para aprobar menciones en Chat (días)",
@@ -819,7 +819,7 @@ export default {
         "Milisegundos desde el envío de la tarea hasta la respuesta final del agente externo. Por defecto, 30 segundos, como en las conexiones externas.",
     },
     "automation.callbackSeconds": {
-      label: "Espera máxima de devolución de llamada (segundos)",
+      label: "Espera máxima de callback (segundos)",
       description:
         "Espera máxima de la respuesta del servicio externo antes de pasar a la rama de tiempo agotado. 86.400 segundos son 24 horas. Cada paso puede esperar menos.",
     },
@@ -841,7 +841,7 @@ export default {
     "automation.researchWeb": {
       label: "Permitir búsquedas web en la investigación de los flujos",
       description:
-        "Permite investigar en la web además de consultar el conocimiento del espacio de trabajo. Si la búsqueda web está desactivada o sin conectar, el informe solo usa ese conocimiento e indica el motivo.",
+        "Permite investigar en la web además de consultar el conocimiento del espacio de trabajo. Si la búsqueda web está desactivada o no hay conexión, el informe solo usa ese conocimiento e indica el motivo.",
     },
   },
   "ca-ES": {
@@ -853,7 +853,7 @@ export default {
     "automation.branchesPerFlow": {
       label: "Branques per flux",
       description:
-        "Màxim de passos de ramificació condicional (Comprova la condició) per flux. El límit de 20 manté el flux acotat i llegible.",
+        "Màxim de passos de ramificació condicional (Comprova la condició) per flux. El límit de 20 manté el flux delimitat i llegible.",
     },
     "automation.activeScheduledActionsPerPerson": {
       label: "Accions programades actives de l’assistent per persona",
@@ -878,7 +878,7 @@ export default {
     "automation.pauseAfterFailedRuns": {
       label: "Errors consecutius abans de posar en pausa",
       description:
-        "El flux es posa en pausa amb el motiu després d’aquest nombre d’errors consecutius en execucions reals. Amb 0 s’usen els dies indicats a sota.",
+        "El flux es posa en pausa i se n’indica el motiu després d’aquest nombre d’errors consecutius en execucions reals. Amb 0 s’apliquen els dies indicats a sota.",
     },
     "automation.pauseAfterFailingDays": {
       label: "Dies d’errors abans de posar en pausa",
@@ -923,7 +923,7 @@ export default {
     "automation.incomingWebhooks.enabled": {
       label: "Webhooks entrants per als fluxos",
       description:
-        "Permet activar fluxos amb sol·licituds HTTP signades de Webhook sense iniciar sessió. Desactivar-ho a l’organització o al departament impedeix immediatament crear webhooks entrants i que els existents activin fluxos.",
+        "Permet activar fluxos amb sol·licituds HTTP de webhook signades sense iniciar sessió. Desactivar-ho a l’organització o al departament impedeix immediatament crear webhooks entrants i que els existents activin fluxos.",
     },
     "automation.mentionGrantDays": {
       label: "Termini per aprovar mencions al Xat (dies)",
@@ -947,7 +947,7 @@ export default {
     "automation.connectionsPrivateOnly": {
       label: "Limita els fluxos als serveis propis",
       description:
-        "Per evitar que les dades surtin de l’organització, només es permeten connexions externes marcades com a allotjades en equips propis. Els passos amb altres connexions s’aturen i indiquen aquest ajust.",
+        "Per evitar que les dades surtin de l’organització, només es permeten connexions externes marcades com a allotjades en equips propis. Els passos amb altres connexions s’aturen i indiquen aquesta configuració.",
     },
     "automation.waitDays": {
       label: "Espera màxima per pas (dies)",
@@ -962,7 +962,7 @@ export default {
     "automation.researchWeb": {
       label: "Permet cerques web en la recerca dels fluxos",
       description:
-        "Permet cercar al web a més de consultar el coneixement de l’espai de treball. Si la cerca web està desactivada o sense connectar, l’informe només fa servir aquest coneixement i n’indica el motiu.",
+        "Permet cercar al web a més de consultar el coneixement de l’espai de treball. Si la cerca web està desactivada o no està connectada, l’informe només fa servir aquest coneixement i n’indica el motiu.",
     },
   },
   "it-IT": {
@@ -979,7 +979,7 @@ export default {
     "automation.activeScheduledActionsPerPerson": {
       label: "Azioni pianificate attive dell’assistente per persona",
       description:
-        "Massimo di flussi pianificati attivi contemporaneamente per persona con un passaggio IA o dell’agente dell’area di lavoro. Il valore predefinito di 10 coincide con il limite di Google Workspace.",
+        "Massimo di flussi pianificati attivi contemporaneamente per persona con un passaggio IA o dell’agente dello spazio di lavoro. Il valore predefinito di 10 coincide con il limite di Google Workspace.",
     },
     "automation.allowFlows": {
       label: "Consenti ai membri di creare flussi",
@@ -1033,7 +1033,7 @@ export default {
     "automation.personalConnections.outboundWrite": {
       label: "Scrittura esterna tramite connessioni personali",
       description:
-        "Secondo la decisione 0042, scrivere fuori dall’area di lavoro tramite una connessione personale richiede un’approvazione esplicita preventiva (ask_first) oppure è vietato (forbidden). I livelli inferiori non possono allentare la regola.",
+        "Secondo la decisione 0042, scrivere fuori dallo spazio di lavoro tramite una connessione personale richiede un’approvazione esplicita preventiva (ask_first) oppure è vietato (forbidden). I livelli inferiori non possono allentare la regola.",
       options: { forbidden: "Vietata", ask_first: "Chiedi prima" },
     },
     "automation.runDetailsRetentionDays": {
@@ -1049,7 +1049,7 @@ export default {
     "automation.mentionGrantDays": {
       label: "Tempo per approvare le menzioni in Chat (giorni)",
       description:
-        "Giorni di validità della richiesta di consenso per una nuova menzione. Valore predefinito 7 giorni.",
+        "Giorni di validità della richiesta di consenso per una nuova menzione. Valore predefinito: 7 giorni.",
     },
     "automation.mentionInputHours": {
       label: "Attesa di risposta per le attività da menzioni in Chat (ore)",
@@ -1084,7 +1084,7 @@ export default {
     "automation.researchWeb": {
       label: "Consenti la ricerca sul Web nelle ricerche dei flussi",
       description:
-        "Permette di cercare sul Web oltre che nelle conoscenze dell’area di lavoro. Se la ricerca Web è disattivata o non collegata, il rapporto usa solo tali conoscenze e indica il motivo.",
+        "Permette di cercare sul Web oltre che nelle conoscenze dello spazio di lavoro. Se la ricerca Web è disattivata o non collegata, il rapporto usa solo tali conoscenze e indica il motivo.",
     },
   },
   "pt-BR": {
@@ -1139,17 +1139,17 @@ export default {
         "Máximo de etapas em um fluxo e por execução. O Microsoft Power Automate limita cada fluxo de trabalho a 500 ações.",
     },
     "automation.personalConnections.policy": {
-      label: "Quem pode adicionar conexões de dados pessoais",
+      label: "Quem pode adicionar conexões pessoais de dados",
       description:
         "Escolha quem pode adicionar conexões pessoais a bancos de dados ou APIs nas configurações. Ninguém, departamentos ou grupos selecionados ou todos. Configurável por departamento, por padrão todos com acesso somente leitura.",
       options: { nobody: "Ninguém", selected: "Membros selecionados", everyone: "Todos" },
     },
     "automation.personalConnections.departmentIds": {
-      label: "Departamentos que podem adicionar conexões de dados pessoais",
+      label: "Departamentos que podem adicionar conexões pessoais de dados",
       description: "IDs dos departamentos que podem adicionar conexões pessoais com a política “Membros selecionados”.",
     },
     "automation.personalConnections.groupIds": {
-      label: "Grupos que podem adicionar conexões de dados pessoais",
+      label: "Grupos que podem adicionar conexões pessoais de dados",
       description: "IDs dos grupos que podem adicionar conexões pessoais com a política “Membros selecionados”.",
     },
     "automation.personalConnections.outboundWrite": {
@@ -1215,24 +1215,24 @@ export default {
         "Максимум шагов ИИ за запуск (Спросить, Извлечь, Составить сводку, Классифицировать, Написать, Принять решение). Опубликованного значения по умолчанию нет. Предел 50 ограничивает число обращений к модели за запуск.",
     },
     "automation.branchesPerFlow": {
-      label: "Ветви процесса",
+      label: "Ветви потока",
       description:
-        "Максимум шагов условного ветвления («Проверить условие») в процессе. Предел 20 ограничивает размер процесса и сохраняет его понятным.",
+        "Максимум шагов условного ветвления («Проверить условие») в потоке. Предел 20 ограничивает размер потока и сохраняет его понятным.",
     },
     "automation.activeScheduledActionsPerPerson": {
-      label: "Активные действия помощника по расписанию на человека",
+      label: "Активные действия ассистента по расписанию на человека",
       description:
-        "Сколько процессов по расписанию с шагом ИИ или агента рабочего пространства один человек может включить одновременно. По умолчанию 10, как для действий по расписанию в Google Workspace.",
+        "Сколько потоков по расписанию с шагом ИИ или агента рабочего пространства один человек может включить одновременно. По умолчанию 10, как для действий по расписанию в Google Workspace.",
     },
     "automation.allowFlows": {
-      label: "Разрешить участникам создавать процессы",
+      label: "Разрешить участникам создавать потоки",
       description:
-        "Разрешает участникам организации создавать процессы. Активные процессы продолжают работать. Администратор может приостановить их в списке.",
+        "Разрешает участникам организации создавать потоки. Активные потоки продолжают работать. Администратор может приостановить их в списке.",
     },
     "automation.blockedModules": {
-      label: "Модули, запрещённые в процессах",
+      label: "Модули, запрещённые в потоках",
       description:
-        "Идентификаторы модулей (mail, chat), чьи триггеры и шаги запрещены в процессах. Такие процессы не пройдут проверку, пока модули снова не разрешат.",
+        "Идентификаторы модулей (mail, chat), чьи триггеры и шаги запрещены в потоках. Такие потоки не пройдут проверку, пока модули снова не разрешат.",
     },
     "automation.loopItems": {
       label: "Число элементов в цикле",
@@ -1242,22 +1242,22 @@ export default {
     "automation.pauseAfterFailedRuns": {
       label: "Число сбоев подряд до приостановки",
       description:
-        "После этого числа сбоев подряд при реальных запусках процесс приостанавливается с указанием причины. При значении 0 применяется срок в днях ниже.",
+        "После этого числа сбоев подряд при реальных запусках поток приостанавливается с указанием причины. При значении 0 применяется срок в днях ниже.",
     },
     "automation.pauseAfterFailingDays": {
       label: "Число дней со сбоями до приостановки",
       description:
-        "После этого числа дней со сбоями без единого успешного реального запуска процесс приостанавливается. Power Automate отключает процессы после 14 дней сбоев. При 0 срок не учитывается.",
+        "После этого числа дней со сбоями без единого успешного реального запуска поток приостанавливается. Power Automate отключает потоки после 14 дней сбоев. При 0 срок не учитывается.",
     },
     "automation.runsPerDay": {
-      label: "Запуски процесса за день",
+      label: "Запуски потока за день",
       description:
-        "Максимум запусков процесса за 24 часа. Сверх лимита события только регистрируются. В Power Platform на лицензию Microsoft 365 разрешено 6 000 запросов в день.",
+        "Максимум запусков потока за 24 часа. Сверх лимита события только регистрируются. В Power Platform на лицензию Microsoft 365 разрешено 6 000 запросов в день.",
     },
     "automation.stepsPerRun": {
-      label: "Лимит шагов процесса",
+      label: "Лимит шагов потока",
       description:
-        "Предел числа шагов в процессе и за один запуск. В Microsoft Power Automate на один рабочий процесс допускается 500 действий.",
+        "Предел числа шагов в потоке и за один запуск. В Microsoft Power Automate на один рабочий процесс допускается 500 действий.",
     },
     "automation.personalConnections.policy": {
       label: "Кто может добавлять личные подключения к данным",
@@ -1287,9 +1287,9 @@ export default {
         "Сколько дней до автоудаления хранить входные данные и примеры результатов выполненных шагов. По умолчанию 30 дней с учётом сроков хранения истории запусков в Microsoft Power Automate (28 дней) и Zapier (30 дней).",
     },
     "automation.incomingWebhooks.enabled": {
-      label: "Входящие вебхуки для процессов",
+      label: "Входящие вебхуки для потоков",
       description:
-        "Позволяет запускать процессы подписанными HTTP-запросами вебхуков без входа в аккаунт. Отключение для организации или отдела немедленно запрещает создавать входящие вебхуки и запускать процессы через существующие.",
+        "Позволяет запускать потоки подписанными HTTP-запросами вебхуков без входа в аккаунт. Отключение для организации или отдела немедленно запрещает создавать входящие вебхуки и запускать потоки через существующие.",
     },
     "automation.mentionGrantDays": {
       label: "Срок подтверждения упоминания в чате (дни)",
@@ -1311,9 +1311,9 @@ export default {
         "Сколько шаг ждёт обратного вызова внешнего сервиса до перехода на ветвь тайм-аута. 86 400 секунд — это 24 часа. Для отдельного шага можно задать меньший срок.",
     },
     "automation.connectionsPrivateOnly": {
-      label: "Разрешить процессам только собственные сервисы организации",
+      label: "Разрешить потокам только собственные сервисы организации",
       description:
-        "Чтобы данные не покидали организацию, разрешены только внешние подключения с отметкой о работе на её оборудовании. Шаги с другими подключениями останавливаются со ссылкой на эту настройку.",
+        "Чтобы данные не покидали организацию, потокам разрешены только внешние подключения с отметкой о работе на её оборудовании. Шаги с другими подключениями останавливаются со ссылкой на эту настройку.",
     },
     "automation.waitDays": {
       label: "Предельное ожидание на шаге (дни)",
@@ -1326,7 +1326,7 @@ export default {
         "В разделе «Настройки › Подключения» участники могут добавить серверы MCP для личного использования с соблюдением политики данных организации. Администраторы могут просмотреть и отключить их в разделе «Консоль администратора › Подключения › Внешние службы и агенты». По умолчанию отключено.",
     },
     "automation.researchWeb": {
-      label: "Разрешить поиск в интернете при исследованиях в процессах",
+      label: "Разрешить поиск в интернете при исследованиях в потоках",
       description:
         "Шаг исследования может искать в интернете и базе знаний рабочего пространства. Если веб-поиск отключён или не подключён, отчёт опирается только на базу знаний и указывает причину.",
     },
@@ -1385,7 +1385,7 @@ export default {
     "automation.personalConnections.policy": {
       label: "Kto może dodawać osobiste połączenia danych",
       description:
-        "Kto może dodawać w ustawieniach osobiste połączenia z bazą danych lub API. Nikt, wybrane działy lub grupy albo wszyscy. Można ustawiać według działu, domyślnie wszyscy tylko do odczytu.",
+        "Kto może dodawać w ustawieniach osobiste połączenia z bazą danych lub API: nikt, wybrane działy lub grupy albo wszyscy. Można konfigurować dla poszczególnych działów; domyślnie wszyscy (tylko do odczytu).",
       options: { nobody: "Nikt", selected: "Wybrani członkowie", everyone: "Wszyscy" },
     },
     "automation.personalConnections.departmentIds": {
@@ -1439,7 +1439,7 @@ export default {
         "Aby dane nie opuszczały organizacji, dozwolone są tylko połączenia zewnętrzne oznaczone jako działające na jej sprzęcie. Kroki z innymi połączeniami zatrzymują się ze wskazaniem tego ustawienia.",
     },
     "automation.waitDays": {
-      label: "Maksymalny czas oczekiwania na kroku (dni)",
+      label: "Maksymalny czas oczekiwania kroku (dni)",
       description:
         "Ile dni krok może czekać na określony czas, zdarzenie lub zatwierdzenie. Przy braku zdarzenia lub odpowiedzi oczekiwanie wygasa. Power Automate ogranicza wykonania i zatwierdzenia do 30 dni.",
     },
@@ -1580,7 +1580,7 @@ export default {
     "automation.aiStepsPerRun": {
       label: "Langkah AI per eksekusi",
       description:
-        "Jumlah maksimum langkah AI per eksekusi (Tanya, Ekstrak, Ringkas, Klasifikasikan, Tulis, Putuskan). Tidak ada nilai default yang dipublikasikan. Nilai 50 membatasi panggilan model per eksekusi.",
+        "Jumlah maksimum langkah AI per eksekusi (Tanya, Ekstrak, Ringkas, Klasifikasikan, Tulis, Putuskan). Tidak ada nilai default yang diterbitkan. Nilai 50 membatasi panggilan model per eksekusi.",
     },
     "automation.branchesPerFlow": {
       label: "Cabang per alur",
@@ -1600,7 +1600,7 @@ export default {
     "automation.blockedModules": {
       label: "Modul yang diblokir dalam alur",
       description:
-        "ID modul (mail, chat) yang pemicu dan langkahnya tidak boleh digunakan alur. Alur terkait gagal diperiksa sampai modul diizinkan lagi.",
+        "ID modul (mail, chat) yang pemicu dan langkahnya tidak boleh digunakan alur. Alur yang menggunakannya tidak akan lolos pemeriksaan hingga modul diizinkan kembali.",
     },
     "automation.loopItems": {
       label: "Item per perulangan",
@@ -1610,7 +1610,7 @@ export default {
     "automation.pauseAfterFailedRuns": {
       label: "Jumlah kegagalan beruntun sebelum dijeda",
       description:
-        "Alur dijeda dengan alasan setelah eksekusi nyata gagal berturut-turut sebanyak ini. Nilai 0 mengikuti jumlah hari di bawah.",
+        "Alur dijeda disertai alasan setelah eksekusi nyata gagal berturut-turut sebanyak ini. Nilai 0 mengikuti jumlah hari di bawah.",
     },
     "automation.pauseAfterFailingDays": {
       label: "Jumlah hari gagal sebelum dijeda",
@@ -1630,7 +1630,7 @@ export default {
     "automation.personalConnections.policy": {
       label: "Siapa yang dapat menambahkan koneksi data pribadi",
       description:
-        "Pilih siapa yang dapat menambahkan koneksi pribadi ke database atau API di setelan. Tidak ada, departemen atau grup tertentu, atau semua orang. Dapat diatur per departemen, default semua orang hanya baca.",
+        "Mengatur siapa yang dapat menambahkan koneksi database atau API pribadi di setelan: tidak ada, departemen atau grup tertentu, atau semua orang. Dapat diatur per departemen; secara default semua orang (hanya baca).",
       options: { nobody: "Tidak ada", selected: "Anggota tertentu", everyone: "Semua orang" },
     },
     "automation.personalConnections.departmentIds": {
@@ -1656,10 +1656,10 @@ export default {
     "automation.incomingWebhooks.enabled": {
       label: "Webhook masuk untuk alur",
       description:
-        "Mengizinkan alur dipicu oleh permintaan HTTP webhook bertanda tangan tanpa login. Menonaktifkannya di organisasi atau departemen langsung memblokir pembuatan webhook masuk dan mencegah webhook lama memicu alur.",
+        "Mengizinkan alur dipicu oleh permintaan HTTP webhook bertanda tangan tanpa perlu masuk. Menonaktifkannya di tingkat organisasi atau departemen langsung memblokir pembuatan webhook baru dan mencegah webhook yang sudah ada memicu alur.",
     },
     "automation.mentionGrantDays": {
-      label: "Batas persetujuan sebutan di Chat (hari)",
+      label: "Masa berlaku persetujuan sebutan di Chat (hari)",
       description: "Masa berlaku permintaan persetujuan untuk sebutan baru. Default 7 hari.",
     },
     "automation.mentionInputHours": {
@@ -1670,7 +1670,7 @@ export default {
     "automation.mentionTimeoutMs": {
       label: "Batas waktu tugas agen eksternal (ms)",
       description:
-        "Milidetik sejak tugas dikirim hingga jawaban akhir agen eksternal diterima. Default 30 detik, sama dengan batas koneksi eksternal.",
+        "Durasi maksimum (dalam milidetik) sejak tugas dikirim hingga jawaban akhir agen eksternal diterima. Default 30 detik, sama dengan batas waktu koneksi eksternal.",
     },
     "automation.callbackSeconds": {
       label: "Waktu tunggu maksimum panggilan balik (detik)",
@@ -1685,7 +1685,7 @@ export default {
     "automation.waitDays": {
       label: "Batas tunggu per langkah (hari)",
       description:
-        "Jumlah hari maksimum satu langkah menunggu waktu, peristiwa, atau persetujuan. Jika tidak ada peristiwa atau jawaban, penantian berakhir. Power Automate membatasi eksekusi dan persetujuan hingga 30 hari.",
+        "Jumlah hari maksimum satu langkah menunggu waktu, peristiwa, atau persetujuan. Jika tidak ada peristiwa atau jawaban, waktu tunggu berakhir. Power Automate membatasi eksekusi dan persetujuan hingga 30 hari.",
     },
     "automation.peopleAddServers": {
       label: "Izinkan penambahan server MCP pribadi",
@@ -1722,7 +1722,7 @@ export default {
     "automation.blockedModules": {
       label: "Mô-đun bị chặn trong luồng",
       description:
-        "ID mô-đun (mail, chat) có điều kiện kích hoạt và bước bị cấm trong luồng. Luồng sử dụng chúng không vượt qua kiểm tra cho đến khi mô-đun được phép trở lại.",
+        "ID của các mô-đun (mail, chat) mà luồng không được phép dùng điều kiện kích hoạt và bước. Luồng sử dụng chúng không vượt qua kiểm tra cho đến khi được cho phép trở lại.",
     },
     "automation.loopItems": {
       label: "Số mục mỗi vòng lặp",
@@ -1781,7 +1781,7 @@ export default {
     },
     "automation.mentionGrantDays": {
       label: "Thời hạn phê duyệt lượt đề cập trong Trò chuyện (ngày)",
-      description: "Số ngày yêu cầu đồng ý từ lượt đề cập mới có hiệu lực. Mặc định 7 ngày.",
+      description: "Số ngày yêu cầu phê duyệt từ lượt đề cập mới có hiệu lực. Mặc định 7 ngày.",
     },
     "automation.mentionInputHours": {
       label: "Thời gian chờ trả lời cho nhiệm vụ từ lượt đề cập trong Trò chuyện (giờ)",
@@ -1816,7 +1816,7 @@ export default {
     "automation.researchWeb": {
       label: "Cho phép tìm kiếm trên web khi nghiên cứu trong luồng",
       description:
-        "Bước nghiên cứu có thể tìm trên web và trong tri thức của không gian làm việc. Khi tìm kiếm web bị tắt hoặc chưa kết nối, báo cáo chỉ dùng tri thức nội bộ và nêu lý do.",
+        "Bước nghiên cứu có thể tìm trên web và trong Kho kiến thức của không gian làm việc. Khi tìm kiếm web bị tắt hoặc chưa kết nối, báo cáo chỉ dùng Kho kiến thức và nêu lý do.",
     },
   },
   "ar-SA": {
@@ -1826,23 +1826,24 @@ export default {
         "أقصى عدد لخطوات الذكاء الاصطناعي في التشغيل (طرح سؤال، استخراج، تلخيص، تصنيف، كتابة، اتخاذ قرار). لا توجد قيمة تلقائية منشورة. تحدّ القيمة 50 من استدعاءات النموذج في كل تشغيل.",
     },
     "automation.branchesPerFlow": {
-      label: "الفروع في كل تدفّق",
-      description: "أقصى عدد خطوات تفرّع شرطي (التحقّق من الشرط) في التدفّق. يحافظ الحد 20 على حجم مناسب وسهولة القراءة.",
+      label: "الفروع في كل مسار عمل",
+      description:
+        "أقصى عدد من خطوات التفرّع الشرطي (التحقّق من الشرط) في مسار العمل. يحافظ الحدّ 20 على وضوح البنية وبقائها ضمن نطاق محدود.",
     },
     "automation.activeScheduledActionsPerPerson": {
       label: "إجراءات المساعد المجدولة النشطة لكل شخص",
       description:
-        "أقصى عدد تدفّقات مجدولة تتضمن خطوة ذكاء اصطناعي أو وكيل مساحة العمل يمكن لشخص تفعيلها معًا. القيمة التلقائية 10، مثل حد الإجراءات المجدولة في Google Workspace.",
+        "أقصى عدد من مسارات العمل المجدولة التي تتضمّن خطوة ذكاء اصطناعي أو وكيل مساحة العمل ويمكن لشخص تفعيلها معًا. القيمة التلقائية 10، وهي مطابقة لحد الإجراءات المجدولة في Google Workspace.",
     },
     "automation.allowFlows": {
-      label: "السماح للأعضاء بإنشاء تدفّقات",
+      label: "السماح للأعضاء بإنشاء مسارات عمل",
       description:
-        "يتيح لأعضاء المؤسسة إنشاء تدفّقات. تستمر التدفّقات المفعّلة بالعمل ويمكن للمشرف إيقافها مؤقتًا من القائمة.",
+        "يحدّد ما إذا كان بإمكان أعضاء المؤسسة إنشاء مسارات عمل. تستمر مسارات العمل المفعّلة في العمل، ويمكن للمشرف إيقافها مؤقتًا من قائمة مسارات العمل.",
     },
     "automation.blockedModules": {
-      label: "الوحدات المحظورة في التدفّقات",
+      label: "الوحدات المحظورة في مسارات العمل",
       description:
-        "معرّفات الوحدات (mail، chat) التي يُحظر استخدام مشغّلاتها وخطواتها في التدفّقات. تفشل التدفّقات المتأثرة في الفحص حتى يُسمح بالوحدات مجددًا.",
+        "معرّفات الوحدات (مثل mail، chat) التي يُحظر استخدام مشغّلاتها وخطواتها في مسارات العمل. تفشل مسارات العمل المتأثرة في الفحص حتى يُسمح بهذه الوحدات مجددًا.",
     },
     "automation.loopItems": {
       label: "العناصر في كل حلقة",
@@ -1852,27 +1853,27 @@ export default {
     "automation.pauseAfterFailedRuns": {
       label: "مرات الفشل المتتالية قبل الإيقاف المؤقت",
       description:
-        "يتوقف التدفّق مؤقتًا مع ذكر السبب بعد هذا العدد من الإخفاقات المتتالية في التشغيل الفعلي. عند ضبطه على 0 يُعتمد عدد الأيام أدناه.",
+        "يتوقف مسار العمل مؤقتًا مع ذكر السبب بعد هذا العدد من الإخفاقات المتتالية في التشغيل الفعلي. عند ضبطه على 0، يُعتمد عدد الأيام أدناه.",
     },
     "automation.pauseAfterFailingDays": {
-      label: "أيام الفشل قبل الإيقاف المؤقت",
+      label: "أيام الفشل المتواصل قبل الإيقاف المؤقت",
       description:
-        "يتوقف التدفّق مؤقتًا بعد هذا العدد من أيام الفشل دون تشغيل فعلي ناجح. يعطّل Power Automate التدفّق بعد 14 يومًا من الفشل. تلغي القيمة 0 الإيقاف حسب المدة.",
+        "يتوقف مسار العمل مؤقتًا بعد هذا العدد من أيام الفشل المتواصل دون تشغيل فعلي ناجح، على غرار تعطيل Power Automate لمسار العمل بعد 14 يومًا من الفشل. تعني القيمة 0 عدم الإيقاف حسب المدة.",
     },
     "automation.runsPerDay": {
-      label: "عدد مرات تشغيل التدفّق يوميًا",
+      label: "عدد مرات تشغيل مسار العمل يوميًا",
       description:
-        "أقصى عدد مرات تشغيل التدفّق خلال 24 ساعة. تُسجّل الأحداث الإضافية دون تشغيل. يسمح Power Platform بعدد 6,000 طلب يوميًا لكل ترخيص Microsoft 365.",
+        "أقصى عدد مرات تشغيل مسار العمل خلال 24 ساعة. تُسجّل الأحداث الإضافية دون تشغيل. يتيح Power Platform حدّ 6,000 طلب يوميًا لترخيص Microsoft 365.",
     },
     "automation.stepsPerRun": {
-      label: "الحد الأقصى للخطوات في كل تدفّق",
+      label: "عدد الخطوات في مسار العمل",
       description:
-        "أقصى عدد خطوات في تدفّق واحد وفي كل تشغيل. يحدّد Microsoft Power Automate سقفًا قدره 500 إجراء لكل سير عمل.",
+        "أقصى عدد خطوات في مسار عمل واحد وفي كل تشغيل. يحدّد Microsoft Power Automate سقفًا قدره 500 إجراء لكل سير عمل.",
     },
     "automation.personalConnections.policy": {
       label: "من يمكنه إضافة اتصالات بيانات شخصية",
       description:
-        "حدّد من يمكنه إضافة اتصالات شخصية بقواعد البيانات أو API في الإعدادات. لا أحد أو أقسام ومجموعات محدّدة أو الجميع. يمكن الضبط لكل قسم، والتلقائي هو الجميع للقراءة فقط.",
+        "يتحكّم في الأعضاء الذين يمكنهم إضافة اتصالات شخصية بقواعد البيانات أو واجهات API في الإعدادات (لا أحد، أو أقسام أو مجموعات محدّدة، أو الجميع). يمكن ضبطه حسب القسم، والإعداد الافتراضي هو الجميع (للقراءة فقط).",
       options: { nobody: "لا أحد", selected: "الأعضاء المحدّدون", everyone: "الجميع" },
     },
     "automation.personalConnections.departmentIds": {
@@ -1890,53 +1891,53 @@ export default {
       options: { forbidden: "محظور", ask_first: "السؤال أولًا" },
     },
     "automation.runDetailsRetentionDays": {
-      label: "مدة الاحتفاظ بتفاصيل التشغيل (بالأيام)",
+      label: "مدة الاحتفاظ بتفاصيل تشغيل مسار العمل (بالأيام)",
       description:
-        "عدد أيام الاحتفاظ بمدخلات الخطوات المكتملة وعيّنات مخرجاتها قبل الحذف التلقائي. المدة التلقائية 30 يومًا استنادًا إلى سجل التشغيل في Microsoft Power Automate (28 يومًا) وZapier (30 يومًا).",
+        "عدد أيام الاحتفاظ بمدخلات خطوات مسار العمل المكتملة وعيّنات مخرجاتها قبل الحذف التلقائي. المدة الافتراضية 30 يومًا استنادًا إلى سجل التشغيل في Microsoft Power Automate (28 يومًا) وZapier (30 يومًا).",
     },
     "automation.incomingWebhooks.enabled": {
-      label: "طلبات Webhook الواردة للتدفّقات",
+      label: "السماح لمسارات العمل باستقبال طلبات Webhook الخارجية",
       description:
-        "يسمح بتشغيل التدفّقات عبر طلبات HTTP موقّعة باستخدام Webhook دون تسجيل دخول. يؤدي إيقافه للمؤسسة أو القسم فورًا إلى منع إنشاء نقاط Webhook واردة جديدة ومنع النقاط الحالية من تشغيل التدفّقات.",
+        "يسمح بتشغيل مسارات العمل عبر طلبات HTTP موقّعة باستخدام Webhook دون تسجيل دخول. يؤدي تعطيله على مستوى المؤسسة أو القسم فورًا إلى منع إنشاء نقاط Webhook خارجية جديدة ومنع النقاط الحالية من تشغيل مسارات العمل.",
     },
     "automation.mentionGrantDays": {
-      label: "مهلة الموافقة على الإشارات في الدردشة (بالأيام)",
-      description: "مدة صلاحية طلب الموافقة الناتج عن إشارة جديدة. المدة التلقائية 7 أيام.",
+      label: "مدة صلاحية إذن الإشارة في الدردشة (بالأيام)",
+      description: "عدد أيام صلاحية طلب الإذن الناتج عن إشارة جديدة. المدة الافتراضية 7 أيام.",
     },
     "automation.mentionInputHours": {
-      label: "انتظار الرد في مهام إشارات الدردشة (بالساعات)",
+      label: "مدة انتظار الرد في مهام إشارات الدردشة (بالساعات)",
       description:
-        "مدة انتظار المهمة لردّ صاحب الإشارة على سؤال الوكيل الخارجي. يتوقف مؤقّت الوكيل أثناء الانتظار. لا ينشر Google Chat قيمة كهذه والمدة التلقائية هنا 24 ساعة.",
+        "مدة انتظار المهمة لردّ صاحب الإشارة على سؤال الوكيل الخارجي. يتوقف مؤقّت الوكيل أثناء الانتظار. لا ينشر Google Chat قيمة مماثلة، والمدة الافتراضية هنا 24 ساعة.",
     },
     "automation.mentionTimeoutMs": {
       label: "مهلة مهمة الوكيل الخارجي (مللي ثانية)",
       description:
-        "المهلة بالمللي ثانية من إرسال المهمة إلى الرد النهائي للوكيل الخارجي. المدة التلقائية 30 ثانية مثل مهلة الاتصالات الخارجية.",
+        "المهلة بالمللي ثانية من إرسال المهمة حتى تلقّي الرد النهائي من الوكيل الخارجي. المدة الافتراضية 30 ثانية، على غرار مهلة الاتصالات الخارجية.",
     },
     "automation.callbackSeconds": {
-      label: "أقصى انتظار للاستدعاء العكسي (بالثواني)",
+      label: "أقصى مدة انتظار للاستدعاء العكسي (بالثواني)",
       description:
-        "أقصى مهلة لانتظار الاستدعاء العكسي من خدمة خارجية قبل الانتقال إلى فرع انتهاء المهلة. تعادل 86,400 ثانية 24 ساعة ويمكن للخطوة اختيار مدة أقصر.",
+        "أقصى مهلة لانتظار الاستدعاء العكسي من خدمة خارجية قبل الانتقال إلى فرع انتهاء المهلة. تعادل 86,400 ثانية 24 ساعة، ويمكن للخطوة اختيار مدة أقصر.",
     },
     "automation.connectionsPrivateOnly": {
-      label: "قصر التدفّقات على خدمات المؤسسة الخاصة",
+      label: "قصر مسارات العمل على خدمات المؤسسة الخاصة",
       description:
-        "لإبقاء البيانات داخل المؤسسة لا يُسمح إلا بالاتصالات الخارجية المحدّدة على أنها تعمل على أجهزتها. تتوقف الخطوات التي تستخدم اتصالات أخرى وتشير إلى هذا الإعداد.",
+        "لإبقاء البيانات داخل المؤسسة، لا يُسمح لمسارات العمل إلا باستخدام الاتصالات الخارجية المحدّدة على أنها تعمل على أجهزتها. تتوقف الخطوات التي تستخدم اتصالات أخرى وتُشير إلى هذا الإعداد.",
     },
     "automation.waitDays": {
-      label: "أقصى مدة انتظار في الخطوة (بالأيام)",
+      label: "أقصى مدة انتظار لخطوة مسار العمل (بالأيام)",
       description:
         "أقصى عدد أيام تنتظر فيها الخطوة موعدًا أو حدثًا أو موافقة. ينتهي الانتظار بانقضاء المهلة دون حدث أو رد. يحدّد Power Automate مهلة التشغيل والموافقات بـ 30 يومًا.",
     },
     "automation.peopleAddServers": {
-      label: "السماح بإضافة خوادم MCP شخصية",
+      label: "السماح للأعضاء بإضافة خوادم MCP شخصية",
       description:
-        "يمكن للأعضاء إضافة خوادم MCP لاستخدامهم الشخصي من «الإعدادات › الاتصالات» وفق سياسة بيانات المؤسسة. يمكن للمشرفين عرضها وتعطيلها من «وحدة تحكم المشرف › الاتصالات › الخدمات الخارجية والوكلاء». متوقف تلقائيًا.",
+        "يمكن للأعضاء إضافة خوادم MCP لاستخدامهم الشخصي من «الإعدادات › الاتصالات» وفق سياسة الاتصالات في المؤسسة. يمكن للمشرفين عرضها وتعطيلها من «وحدة تحكم المشرف › الاتصالات › الخدمات الخارجية والوكلاء». معطّل افتراضيًا.",
     },
     "automation.researchWeb": {
-      label: "السماح بالبحث على الويب في أبحاث التدفّقات",
+      label: "السماح بالبحث على الويب في أبحاث مسارات العمل",
       description:
-        "يتيح لخطوة البحث الاستعانة بالويب ومعارف مساحة العمل. إذا كان بحث الويب معطّلًا أو غير متصل، يقتصر التقرير على معارف مساحة العمل ويذكر السبب.",
+        "يتيح لخطوة البحث الاستعانة بالويب ومعرفة مساحة العمل. عند تعطيل بحث الويب أو عدم توفره، يقتصر التقرير على معرفة مساحة العمل ويذكر السبب.",
     },
   },
   "fa-IR": {
@@ -1946,24 +1947,24 @@ export default {
         "حداکثر مراحل هوش مصنوعی در هر اجرا (پرسیدن، استخراج، خلاصه‌سازی، دسته‌بندی، نوشتن، تصمیم‌گیری). پیش‌فرض منتشرشده‌ای وجود ندارد. مقدار 50 تعداد فراخوانی مدل در هر اجرا را محدود می‌کند.",
     },
     "automation.branchesPerFlow": {
-      label: "تعداد شاخه‌های هر جریان",
+      label: "تعداد شاخه‌های هر گردش‌کار",
       description:
-        "حداکثر مراحل انشعاب شرطی (بررسی شرط) در هر جریان. سقف 20 اندازهٔ جریان را محدود و آن را خوانا نگه می‌دارد.",
+        "حداکثر مراحل انشعاب شرطی (بررسی شرط) در هر گردش‌کار. سقف 20 ساختار گردش‌کار را محدود و خوانا نگه می‌دارد.",
     },
     "automation.activeScheduledActionsPerPerson": {
       label: "اقدام‌های زمان‌بندی‌شدهٔ فعال دستیار برای هر نفر",
       description:
-        "حداکثر جریان‌های زمان‌بندی‌شدهٔ دارای مرحلهٔ هوش مصنوعی یا عامل فضای کاری که هر فرد می‌تواند هم‌زمان فعال کند. پیش‌فرض 10 است، مطابق سقف اقدام‌های زمان‌بندی‌شدهٔ Google Workspace.",
+        "حداکثر گردش‌کارهای زمان‌بندی‌شدهٔ دارای مرحلهٔ هوش مصنوعی یا دستیار فضای کاری که هر فرد می‌تواند هم‌زمان فعال کند. پیش‌فرض 10 است، مطابق با سقف اقدام‌های زمان‌بندی‌شدهٔ Google Workspace.",
     },
     "automation.allowFlows": {
-      label: "اجازهٔ ایجاد جریان به اعضا",
+      label: "اجازهٔ ایجاد گردش‌کار به اعضا",
       description:
-        "اعضای سازمان می‌توانند جریان بسازند. جریان‌های فعال همچنان اجرا می‌شوند و مدیر می‌تواند آن‌ها را از فهرست موقتاً متوقف کند.",
+        "تعیین می‌کند آیا اعضای سازمان می‌توانند گردش‌کار بسازند یا نه. گردش‌کارهای فعال همچنان اجرا می‌شوند و مدیر می‌تواند آن‌ها را از فهرست گردش‌کارها موقتاً متوقف کند.",
     },
     "automation.blockedModules": {
-      label: "ماژول‌های ممنوع در جریان‌ها",
+      label: "ماژول‌های غیرمجاز در گردش‌کارها",
       description:
-        "شناسهٔ ماژول‌هایی (mail، chat) که استفاده از فعال‌سازها و مراحلشان در جریان‌ها ممنوع است. جریان‌های مربوط تا مجاز شدن دوبارهٔ ماژول‌ها از بررسی عبور نمی‌کنند.",
+        "شناسهٔ ماژول‌هایی (مانند mail، chat) که استفاده از فعال‌سازها و مراحلشان در گردش‌کارها مجاز نیست. گردش‌کارهای دارای این ماژول‌ها تا زمان مجاز شدن دوباره، از بررسی عبور نمی‌کنند.",
     },
     "automation.loopItems": {
       label: "تعداد موارد در هر حلقه",
@@ -1971,29 +1972,29 @@ export default {
         "حداکثر مواردی که یک حلقه در هر اجرا پردازش می‌کند. سقف «اعمال بر هر مورد» در نمایهٔ کم‌توان Power Automate برابر 5٬000 است.",
     },
     "automation.pauseAfterFailedRuns": {
-      label: "تعداد شکست‌های پیاپی پیش از توقف موقت",
+      label: "تعداد اجراهای ناموفق پیاپی پیش از توقف موقت",
       description:
-        "پس از این تعداد شکست پیاپی در اجرای واقعی، جریان با ذکر دلیل موقتاً متوقف می‌شود. مقدار 0 یعنی تعداد روزهای زیر ملاک است.",
+        "پس از این تعداد اجرای ناموفق پیاپی در اجرای واقعی، گردش‌کار با ذکر دلیل موقتاً متوقف می‌شود. مقدار 0 یعنی تعداد روزهای زیر ملاک است.",
     },
     "automation.pauseAfterFailingDays": {
-      label: "تعداد روزهای شکست پیش از توقف موقت",
+      label: "تعداد روزهای اجرای ناموفق پیش از توقف موقت",
       description:
-        "اگر این تعداد روز اجرای واقعی شکست بخورد و هیچ اجرایی موفق نشود، جریان موقتاً متوقف می‌شود. Power Automate پس از 14 روز شکست جریان را خاموش می‌کند. مقدار 0 توقف بر اساس زمان را لغو می‌کند.",
+        "اگر اجرای واقعی به مدت این تعداد روز پیاپی ناموفق باشد و هیچ اجرایی موفق نشود، گردش‌کار موقتاً متوقف می‌شود. Power Automate پس از 14 روز اجرای ناموفق، گردش‌کار را خاموش می‌کند. مقدار 0 توقف بر اساس زمان را غیرفعال می‌کند.",
     },
     "automation.runsPerDay": {
-      label: "دفعات اجرای روزانهٔ جریان",
+      label: "دفعات اجرای روزانهٔ گردش‌کار",
       description:
-        "حداکثر دفعات اجرای جریان در 24 ساعت. رویدادهای اضافی فقط ثبت می‌شوند. سقف روزانهٔ Power Platform برای هر مجوز Microsoft 365 برابر 6٬000 درخواست است.",
+        "حداکثر دفعات اجرای گردش‌کار در 24 ساعت. رویدادهای اضافی ثبت می‌شوند اما اجرا نمی‌شوند. سقف روزانهٔ Power Platform برای هر مجوز Microsoft 365 برابر 6٬000 درخواست است.",
     },
     "automation.stepsPerRun": {
-      label: "حداکثر مراحل هر جریان",
+      label: "حداکثر مراحل هر گردش‌کار",
       description:
-        "حداکثر تعداد مراحل در یک جریان و در هر اجرا. سقف Microsoft Power Automate برای هر گردش کار 500 اقدام است.",
+        "حداکثر تعداد مراحل در یک گردش‌کار و در هر اجرا. سقف Microsoft Power Automate برای هر گردش‌کار 500 اقدام است.",
     },
     "automation.personalConnections.policy": {
       label: "افراد مجاز به افزودن اتصال دادهٔ شخصی",
       description:
-        "تعیین کنید چه کسی می‌تواند در تنظیمات اتصال شخصی پایگاه داده یا API اضافه کند. هیچ‌کس، بخش‌ها یا گروه‌های منتخب یا همه. برای هر بخش قابل تنظیم است و پیش‌فرض همه با دسترسی فقط خواندن است.",
+        "تعیین کنید چه کسی می‌تواند در تنظیمات، اتصال شخصی پایگاه داده یا API اضافه کند: هیچ‌کس، بخش‌ها یا گروه‌های منتخب، یا همه. برای هر بخش قابل تنظیم است و به‌طور پیش‌فرض برای همه به‌صورت فقط‌خواندنی فعال است.",
       options: { nobody: "هیچ‌کس", selected: "اعضای منتخب", everyone: "همه" },
     },
     "automation.personalConnections.departmentIds": {
@@ -2007,7 +2008,7 @@ export default {
     "automation.personalConnections.outboundWrite": {
       label: "نوشتن بیرون از فضای کاری با اتصال‌های شخصی",
       description:
-        "طبق تصمیم 0042، نوشتن بیرون از فضای کاری با اتصال شخصی نیازمند تأیید صریح قبلی (ask_first) یا ممنوع (forbidden) است. سطوح پایین‌تر نمی‌توانند این قاعده را آسان‌تر کنند.",
+        "طبق تصمیم 0042، نوشتن بیرون از فضای کاری با اتصال شخصی نیازمند تأیید صریح قبلی (ask_first) یا ممنوع (forbidden) است. سطوح پایین‌تر نمی‌توانند این محدودیت را کاهش دهند.",
       options: { forbidden: "ممنوع", ask_first: "ابتدا پرسیده شود" },
     },
     "automation.runDetailsRetentionDays": {
@@ -2016,33 +2017,33 @@ export default {
         "تعداد روزهای نگهداری ورودی‌ها و نمونهٔ خروجی مراحل تمام‌شده پیش از حذف خودکار. پیش‌فرض 30 روز است، بر اساس نگهداری سابقهٔ اجرا در Microsoft Power Automate (28 روز) و Zapier (30 روز).",
     },
     "automation.incomingWebhooks.enabled": {
-      label: "وب‌هوک‌های ورودی جریان‌ها",
+      label: "وب‌هوک‌های ورودی گردش‌کارها",
       description:
-        "جریان‌ها می‌توانند بدون ورود به حساب با درخواست‌های HTTP امضاشدهٔ وب‌هوک آغاز شوند. خاموش کردن در سطح سازمان یا بخش فوراً ایجاد وب‌هوک ورودی جدید و آغاز جریان توسط وب‌هوک‌های موجود را مسدود می‌کند.",
+        "گردش‌کارها می‌توانند بدون نیاز به ورود به حساب، با درخواست‌های HTTP امضاشدهٔ وب‌هوک آغاز شوند. خاموش کردن این گزینه در سطح سازمان یا بخش، فوراً ایجاد وب‌هوک ورودی جدید و آغاز گردش‌کار توسط وب‌هوک‌های موجود را مسدود می‌کند.",
     },
     "automation.mentionGrantDays": {
-      label: "مهلت تأیید اشاره در گپ (روز)",
-      description: "مدت اعتبار درخواست رضایت برای اشارهٔ جدید. پیش‌فرض 7 روز است.",
+      label: "مدت اعتبار مجوز اشاره در گپ (روز)",
+      description: "مدت اعتبار درخواست مجوز برای اشارهٔ جدید. پیش‌فرض 7 روز است.",
     },
     "automation.mentionInputHours": {
       label: "مدت انتظار پاسخ در کار ناشی از اشاره در گپ (ساعت)",
       description:
-        "مدت انتظار کار برای پاسخ نویسندهٔ اشاره به پرسش عامل بیرونی. در زمان انتظار شمارشگر عامل متوقف می‌شود. Google Chat مقداری منتشر نکرده و پیش‌فرض اینجا 24 ساعت است.",
+        "مدت انتظار کار برای پاسخ فرد اشاره‌کننده به پرسش عامل خارجی. در زمان انتظار، شمارشگر عامل متوقف می‌شود. Google Chat مقداری منتشر نکرده و پیش‌فرض اینجا 24 ساعت است.",
     },
     "automation.mentionTimeoutMs": {
-      label: "مهلت کار عامل بیرونی (میلی‌ثانیه)",
+      label: "مهلت کار عامل خارجی (میلی‌ثانیه)",
       description:
-        "مهلت به میلی‌ثانیه از ارسال کار تا پاسخ نهایی عامل بیرونی. پیش‌فرض 30 ثانیه مانند مهلت اتصال بیرونی است.",
+        "مهلت به میلی‌ثانیه از زمان ارسال کار تا دریافت پاسخ نهایی عامل خارجی. پیش‌فرض 30 ثانیه، مشابه مهلت اتصال خارجی است.",
     },
     "automation.callbackSeconds": {
       label: "حداکثر انتظار برای فراخوانی بازگشتی (ثانیه)",
       description:
-        "حداکثر انتظار برای فراخوانی بازگشتی سرویس بیرونی پیش از رفتن به شاخهٔ پایان مهلت. 86٬400 ثانیه برابر 24 ساعت است و هر مرحله می‌تواند کمتر منتظر بماند.",
+        "حداکثر زمان انتظار برای فراخوانی بازگشتی سرویس خارجی پیش از رفتن به شاخهٔ پایان مهلت. 86٬400 ثانیه برابر 24 ساعت است و هر مرحله می‌تواند زمان کمتری منتظر بماند.",
     },
     "automation.connectionsPrivateOnly": {
-      label: "محدودسازی جریان‌ها به سرویس‌های خود سازمان",
+      label: "محدودسازی گردش‌کارها به سرویس‌های خود سازمان",
       description:
-        "برای جلوگیری از خروج داده، فقط اتصال‌های بیرونی که اجرای آن‌ها روی دستگاه‌های خود سازمان علامت خورده مجازند. مراحل دارای اتصال دیگر متوقف می‌شوند و این تنظیم را نشان می‌دهند.",
+        "برای جلوگیری از خروج داده، فقط اتصال‌های خارجی که اجرای آن‌ها روی دستگاه‌های خود سازمان علامت خورده باشد مجازند. مراحل دارای اتصال‌های دیگر متوقف می‌شوند و این تنظیم را نمایش می‌دهند.",
     },
     "automation.waitDays": {
       label: "حداکثر انتظار در هر مرحله (روز)",
@@ -2055,7 +2056,7 @@ export default {
         "اعضا در «تنظیمات › اتصال‌ها» می‌توانند سرورهای MCP را فقط برای خود و طبق سیاست دادهٔ سازمان اضافه کنند. مدیران می‌توانند در «کنسول مدیریت › اتصال‌ها › سرویس‌های خارجی و عامل‌ها» آن‌ها را ببینند و غیرفعال کنند. پیش‌فرض خاموش است.",
     },
     "automation.researchWeb": {
-      label: "اجازهٔ جست‌وجوی وب در پژوهش جریان‌ها",
+      label: "اجازهٔ جست‌وجوی وب در پژوهش گردش‌کارها",
       description:
         "مرحلهٔ پژوهش می‌تواند افزون بر دانش فضای کاری، وب را جست‌وجو کند. اگر جست‌وجوی وب خاموش یا متصل نباشد، گزارش فقط از دانش فضای کاری استفاده می‌کند و دلیل را می‌گوید.",
     },

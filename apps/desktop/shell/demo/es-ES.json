@@ -17,7 +17,7 @@
   "stream": "Emisión en directo",
   "summary": "¿Puedes aprobar el presupuesto? En cuanto lo apruebes, reservo la sala.",
   "banner": "Demo sin conexión · Los cambios no se guardan",
-  "reset": "Reiniciar",
+  "reset": "Restablecer",
   "exit": "Salir de la demo",
   "minutes": "Acta de preparación del lanzamiento",
   "rehearsal": "Ensayo general",
@@ -39,7 +39,7 @@
   "timeline": "Programa",
   "media": "Invitados de prensa",
   "design": "Guía de estilo",
-  "declined": "Se rechazó el presupuesto. El espacio sigue sin reservar.",
+  "declined": "Se rechazó el presupuesto. La sala sigue en espera.",
   "guidance": {
     "title": "Conecta un espacio de trabajo",
     "call": "Las llamadas no están disponibles en la demo. Puedes consultar el orden del día, las actas y los archivos de cada reunión.",

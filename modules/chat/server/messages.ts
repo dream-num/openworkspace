@@ -26,7 +26,7 @@ export default {
   "chat.tasks.proposed":
     "I proposed “{title}” for {owner}. It will appear on this space’s Tasks board once {owner} confirms it.",
   "chat.tasks.before": "Reminder for {mention}: “{title}” is due soon.",
-  "chat.tasks.late": "Overdue reminder for {mention}: “{title}” is overdue.",
+  "chat.tasks.late": "Reminder for {mention}: “{title}” is overdue.",
   "chat.tasks.finish": "React with ✅ or reply “{reply}” when finished.",
   "chat.tasks.reply": "done",
   "chat.tasks.weekly": "Open tasks · {period}",
@@ -34,7 +34,7 @@ export default {
   "chat.tasks.due": "Due: {date}",
   "chat.tasks.dueOverdue": "Overdue since {date}",
   "chat.meeting.noSlots":
-    "I could not find a common free time inside everyone's working hours in that window. Try a wider window or shorter duration.",
+    "I could not find a common free time within everyone's working hours in that window. Try a wider window or shorter duration.",
   "chat.meeting.poll":
     "Proposed times for “{title}” ({minutes, number} min) — vote for what works and the organizer can confirm:",
   "chat.meeting.confirmed": "Meeting confirmed: “{title}” on {when}.",
@@ -63,7 +63,7 @@ export default {
   "chat.approvalCard.sender": "Approvals",
   "chat.decisionLog.title": "Decision log · {space}",
   "chat.decisionLog.card":
-    "The decision log of this space: each decision with its date, who decided and its thread. Members can edit it.",
+    "This space's decision log: each decision with its date, who made it, and its thread. Members can edit it.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Decided by {by}} other {}} · {link}",
   "chat.welcome.greeting": "Welcome to {space}, {names}!",
   "chat.welcome.rules": "Space rules:",
@@ -115,13 +115,13 @@ export default {
   "chat.secretary.invalidPost":
     "Your secretary could not create the card. Reply under the original message to continue.",
   "chat.server.notConfigured":
-    "Chat has no message server in this organization. An administrator sets one in Admin › Apps › Chat.",
-  "chat.summary.membership": "Your place in this space changed while the catch-up was made. Ask again.",
-  "chat.summary.space": "A catch-up is offered in a space that is not encrypted, whose agent makes summaries.",
+    "Chat has no message server configured in this organization. An administrator can set one up in Admin › Apps › Chat.",
+  "chat.summary.membership": "Your membership in this space changed while the catch-up was being generated. Ask again.",
+  "chat.summary.space": "Catch-up is only available in unencrypted spaces whose agent generates summaries.",
   "chat.summary.duty":
-    "This space's agent does not make summaries. A manager turns summaries on in the space's agent settings.",
+    "This space's agent does not generate summaries. A manager can turn on summaries in the space's agent settings.",
   "chat.summary.models": "A catch-up needs the AI models service, which this server does not have.",
-  "chat.summary.file": "Your access to an attached file changed while the catch-up was made. Ask again.",
+  "chat.summary.file": "Your access to an attached file changed while the catch-up was being generated. Ask again.",
   "chat.summary.access": "Your access to this conversation changed while the summary was being generated. Ask again.",
   "chat.summary.attachment": "Access to an attached file changed while the summary was being generated. Ask again.",
   "chat.summary.ephemeral": "Ephemeral conversations cannot be summarized on the server.",
@@ -142,19 +142,19 @@ export default {
     "{agent} was stopped and no longer acts in the space. A manager can appoint an agent again.",
   "chat.agentStopped.appointerLeft":
     "{agent} no longer acts in the space: whoever appointed it left or is no longer a manager. Another manager can appoint an agent.",
-  "chat.agentStopped.expired": "{agent}'s appointment to the space ran out. A manager can appoint it again.",
+  "chat.agentStopped.expired": "{agent}'s appointment to this space expired. A manager can appoint it again.",
   "chat.agentStopped.other": "{agent} no longer acts in the space. A manager can appoint an agent again.",
-  "chat.digestReady.title": "Your digest of a space is ready",
+  "chat.digestReady.title": "Your space digest is ready",
   "chat.digestReady.body": "Open the space and its agent's digest to read it. Only you can see it.",
   "chat.faqProposed.title": "A frequent question is proposed",
   "chat.faqProposed.body":
     "A space's agent proposes a resolved thread as a frequent question. Accept or remove it in the space's agent settings.",
   "chat.agentDisputed.title": "An agent's answer is disputed",
   "chat.agentDisputed.body":
-    "A member marked an answer of a space's agent as wrong. Correct it in the thread, then mark it corrected.",
+    "A member marked a space agent's answer as wrong. Correct it in the thread, then mark it as corrected.",
   "chat.agentLimit.title": "A space's agent stopped answering for now",
   "chat.agentLimit.body":
-    "It reached the most it may post by itself in the space. Questions waiting were left for people to answer.",
+    "It reached the limit for how much it can post on its own in the space. Remaining questions were left for people to answer.",
   "chat.todoReminder.before": "Reminder: {title} is due soon",
   "chat.todoReminder.overdue": "Overdue: {title}",
   "chat.agentFlag.title": "A message may break a space rule",
@@ -162,9 +162,9 @@ export default {
   "chat.agentInactive.title": "Inactive space members to review",
   "chat.agentInactive.body": "The space's agent found {count} inactive member(s) for managers to review.",
   "chat.standup.prompt.title": "Daily stand-up check-in",
-  "chat.standup.prompt.body": "Share your daily stand-up update for {date} before cut-off.",
+  "chat.standup.prompt.body": "Share your daily stand-up update for {date} before the cutoff.",
   "chat.standup.remind.title": "Stand-up reminder",
-  "chat.standup.remind.body": "Reminder: please share your daily stand-up update for {date} before cut-off.",
+  "chat.standup.remind.body": "Reminder: please share your daily stand-up update for {date} before the cutoff.",
   "chat.refusal.joinDirectly": "You can join this space without asking first.",
   "chat.refusal.standup": "Set up a stand-up for this space first.",
 };

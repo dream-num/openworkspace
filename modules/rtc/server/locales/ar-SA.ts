@@ -1,9 +1,9 @@
 export default {
-  "rtc.invite.meeting": "يمكنك الاتصال فقط أثناء اجتماع جارٍ.",
+  "rtc.invite.meeting": "يمكنك الاتصال بشخص فقط أثناء اجتماع جارٍ.",
   "rtc.invite.present": "هذا الشخص في الاجتماع بالفعل أو ينتظر الانضمام.",
   "rtc.hearing.media": "لا تتوفر خدمة وسائط في مساحة العمل. لا يمكن سماع صوت المكالمة.",
   "rtc.hearing.transcription":
-    "تتطلب الترجمة النصية المباشرة والاستماع في الغرفة وحدة النسخ الصوتي، وهي لا تعمل في مساحة العمل هذه.",
+    "يتطلب الشرح النصي المباشر والاستماع في الغرفة وحدة النسخ الصوتي، وهي غير مشغّلة في مساحة العمل هذه.",
   "rtc.hearing.voice":
     "لا تتوفر خدمة الصوت للمكالمات في مساحة العمل. لا يمكن سماع صوت المكالمة. على المشرف ضبط عنوانها ومفتاحها السري.",
   "rtc.media.forbidden": "لا تسمح مؤسستك بمعالجة بياناتها في {region}. تستمر المكالمات دون صوت أو فيديو.",
@@ -13,11 +13,11 @@ export default {
   "rtc.media.restricted": "تمنع سياسة مناطق البيانات الحالية معالجة الوسائط. تستمر المكالمات دون صوت أو فيديو.",
   "rtc.media.unavailable": "لا يتوفر خادم وسائط نشط لمكالمة جديدة.",
   "rtc.media.undeclared":
-    "لم تُحدَّد منطقة خدمة الوسائط ومؤسستك تقيّد مواقع معالجة البيانات. تبقى المكالمات بلا صوت أو فيديو إلى أن يضبط مشرف النشر WORKSPACE_RTC_MEDIA_REGION.",
+    "لم تُحدَّد منطقة خدمة الوسائط، ومؤسستك تقيّد مواقع معالجة البيانات. تبقى المكالمات بلا صوت أو فيديو إلى أن يضبط مشرف النشر WORKSPACE_RTC_MEDIA_REGION.",
   "rtc.probe.admin": "لا يمكن إلا لمشرفي النشر اختبار مرحّلات TURN.",
   "rtc.probe.allocation": "رُفض التخصيص قبل طلب بيانات الاعتماد{coded, select, yes { ({status})} other {}}.",
   "rtc.probe.answers":
-    "يستجيب عبر {way}{mapped, select, yes { ويرصد خادم مساحة العمل على العنوان {address}} other {}}.",
+    "يستجيب عبر {way}{mapped, select, yes {، ويرصد خادم مساحة العمل على العنوان {address}} other {}}.",
   "rtc.probe.binding": "ورد خطأ ردًا على طلب Binding.",
   "rtc.probe.blocked":
     "لا تقبل المرحّلات عناوين الرابط المحلي أو البيانات الوصفية السحابية أو العناوين غير المحدّدة أو عناوين الاسترجاع.",
@@ -26,7 +26,7 @@ export default {
   "rtc.probe.distinct": "استخدم عناوين URL مختلفة لـ STUN أو TURN.",
   "rtc.probe.dns": "يتعذّر تحليل اسم المضيف.",
   "rtc.probe.failed": "تعذّر إرسال الطلب عبر {way}.",
-  "rtc.probe.format": "استخدم عنوان URL صالحًا لـ STUN أو TURN وفق RFC 7064/7065 ‏(stun:, stuns:, turn:, turns:).",
+  "rtc.probe.format": "استخدم عنوان URL صالحًا لـ STUN أو TURN وفق RFC 7064/7065 (stun: أو stuns: أو turn: أو turns:).",
   "rtc.probe.host": "لا يمكن أن يشير عنوان الترحيل إلى عنوان رابط محلي أو بيانات وصفية سحابية أو عنوان غير محدّد.",
   "rtc.probe.invalid": "هذا ليس عنوان STUN أو TURN.",
   "rtc.probe.loopback": "لا يمكن أن يشير عنوان الترحيل إلى مضيف استرجاع محلي.",
@@ -40,8 +40,8 @@ export default {
   "rtc.probe.required": "أدخل عناوين الترحيل ومدة الصلاحية أو اختر وراثة إعدادات المضيف.",
   "rtc.probe.secret": "بيانات الاعتماد مطلوبة ولم يُضبط سر TURN اللازم لإنشائها (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.silent":
-    "لا استجابة عبر {way} خلال {seconds, number} ثانية. قد يحجب جدار الحماية الاتصال أو لا توجد خدمة تستمع إليه.",
-  "rtc.probe.timeout": "تعذّر الاتصال عبر {way} خلال {seconds, number} ثانية.",
+    "لا استجابة عبر {way} خلال {seconds, number} ث. قد يحجب جدار الحماية الاتصال أو لا توجد خدمة تستمع إليه.",
+  "rtc.probe.timeout": "تعذّر الاتصال عبر {way} خلال {seconds, number} ث.",
   "rtc.status.allAddresses":
     "تستمع الخدمة على كل العناوين دون أن تعلن أيًا منها (WORKSPACE_RTC_ANNOUNCED_ADDRESS). تتلقى المتصفحات عناوين الخدمة نفسها وقد يتعذّر الوصول إليها من خارج الشبكة. افتح {open}.",
   "rtc.status.and": " و",
@@ -51,17 +51,17 @@ export default {
   "rtc.status.connection": "{protocols} {ports}، منفذ لكل اتصال",
   "rtc.status.grant": "توقَّع أذونات الانضمام بمفتاح النشر نفسه على جميع خوادم مساحة العمل.",
   "rtc.status.hours": "{count} س",
-  "rtc.status.invalid": "عناوين STUN أو TURN غير صالحة: {addresses}.",
+  "rtc.status.invalid": "هذه ليست عناوين STUN أو TURN: {addresses}.",
   "rtc.status.lease":
     "توقف الخدمة وسائط الجهاز إن لم تجدّد مساحة العمل الإذن خلال {seconds} ثانية. يفقد من تمت إزالته الصوت والفيديو خلال هذه المهلة حتى إن تعذّر الاتصال بالخدمة.",
   "rtc.status.mediaMissing":
-    "لم يتم إعداد خدمة وسائط (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). ترنّ المكالمات ويمكن الانضمام إليها، لكن دون صوت أو فيديو.",
+    "لم يتم إعداد خدمة وسائط (WORKSPACE_RTC_MEDIA_URL وWORKSPACE_RTC_MEDIA_SECRET). ترنّ المكالمات ويمكن الانضمام إليها، لكن دون صوت أو فيديو.",
   "rtc.status.minutes": "{count} د",
   "rtc.status.missingRegion":
     "لم تُحدَّد منطقة خدمة الوسائط (WORKSPACE_RTC_MEDIA_REGION). تُجرى المكالمات بلا صوت أو فيديو في المؤسسات التي تقيّد مواقع معالجة البيانات.",
   "rtc.status.network":
     "لم تحدّد الخدمة عنوان منافذ الوسائط للمتصفحات، لذا يتعذّر التحقق. افتح المنافذ للمشاركين عبر UDP أولًا وTCP احتياطيًا.",
-  "rtc.status.noClients": "لا يمكن لأي عميل خارجي الانضمام إلى المكالمات، بما في ذلك عبر Matrix أو SIP أو شبكة الهاتف.",
+  "rtc.status.noClients": "لا يمكن لأي عميل خارجي الانضمام إلى المكالمات، سواء عبر عملاء Matrix أو SIP أو شبكة الهاتف.",
   "rtc.status.noGrant":
     "لم يُضبط مفتاح إذن انضمام بطول 32 بايت على الأقل (WORKSPACE_RTC_GRANT_KEY). لا يمكن لأي جهاز الوصول إلى وسائط المكالمة.",
   "rtc.status.noLease":

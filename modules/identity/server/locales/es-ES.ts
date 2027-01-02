@@ -12,7 +12,7 @@ export default {
     "Alguien ha cambiado esta cuenta de servicio desde que la abriste. Vuelve a cargarla para ver los cambios.",
   "identity.shared.handover":
     "Transfiere las cuentas de servicio de este miembro antes de convertirlo en invitado o quitarlo de la organización.",
-  "identity.shared.input": "Indica un nombre y un propósito o cambia un solo ajuste de gestión a la vez.",
+  "identity.shared.input": "Indica un nombre y un propósito o realiza un solo cambio de gestión cada vez.",
   "identity.shared.unavailable": "La gestión de agentes compartidos no está disponible.",
   "identity.shared.inactive": "Asigna a un responsable con cuenta activa antes de activar este agente.",
   "identity.platform.revoked":
@@ -26,7 +26,7 @@ export default {
     "El informe enumera los archivos que siguen aquí y que se añadieron o modificaron durante la semana.",
   "identity.platformSchedule.refused": "La cuenta de informes no tiene acceso al informe semanal.",
   "identity.platformLink.invitation":
-    "Vincula tu cuenta de chat a Open Workspace para usar menciones. Revisa y confirma el vínculo en {url}",
+    "Inicia sesión en Open Workspace, comprueba ambas cuentas y vincula tu cuenta de chat. Después, vuelve a enviar tu mensaje. {url}",
   "identity.platformLink.privateRefused":
     "El bot no pudo enviarte un mensaje privado para vincular tu cuenta. Permítele escribirte en privado (en Teams, añade su aplicación para ti) y vuelve a mencionarlo.",
   "identity.platformLink.privateRefused.googlechat":

@@ -2,38 +2,39 @@ export default {
   "identity.admin.identity.serviceaccounts.name": "Účty služieb",
   "identity.sa.overview": "Základné informácie",
   "identity.sa.access": "Prístupové práva",
-  "identity.sa.delivery": "Odosielanie správ",
+  "identity.sa.delivery": "Doručovanie správ",
   "identity.sa.manageCredentials": "Poverenia",
   "identity.sa.search": "Hľadať podľa názvu, správcu, účelu alebo ID",
   "identity.sa.push": "Povolenia na odosielanie",
-  "identity.request.admin.open": "Otvoriť konzolu",
+  "identity.request.admin.open": "Skontrolovať v Správe",
   "identity.request.admin.verify": "Overiť a uzavrieť",
   "identity.request.admin.verified": "Výsledok overený",
-  "identity.request.admin.effect": "Zmeny vykonajte v konzole. Uzavretie iba overí výsledok a neudelí povolenia.",
+  "identity.request.admin.effect": "Zmeny vykonajte v Správe. Uzavretie iba overí výsledok a neudelí prístup.",
   "identity.request.admin.notice": "Vyberte doručený oznam",
-  "identity.transport.solo": "Vyžadujú sa účty pracovného priestoru. Nastavte HTTPS a dôveru zariadení na serveri.",
+  "identity.transport.solo":
+    "Politika prihlasovania organizácie vyžaduje účty pracovného priestoru. Nastavte v nasadení HTTPS a dôveryhodnosť zariadení.",
   "identity.transport.browser": "Prehliadač · {protocol}",
   "identity.transport.recheck":
     "Aktuálnu politiku nebolo možné potvrdiť. Pred ďalším pokusom znova skontrolujte pripojenie správcu.",
   "identity.transport.verify": "Overiť pripojenie správcu",
-  "identity.transport.verified": "HTTPS overené",
+  "identity.transport.verified": "Overené cez HTTPS",
   "identity.transport.blocked": "Bez overeného prístupu HTTPS",
   "identity.transport.reconnect":
-    "Nechajte stránku otvorenú. Prihláste sa cez adresu HTTPS od správcu a overte stránku pred vynútením HTTPS.",
+    "Nechajte túto stránku otvorenú. Prihláste sa znova cez adresu HTTPS od správcu nasadenia a pred vynútením HTTPS túto stránku skontrolujte.",
   "identity.transport.certificates": "HTTPS a dôveryhodné zariadenia",
   "identity.transport.enable": "Vyžadovať HTTPS v organizácii",
   "identity.transport.disable": "Povoliť nešifrované spojenia",
   "identity.request.definition.waiting": "Čaká na posúdenie",
-  "identity.request.definition.version": "Verzia zverejnená v čase podania žiadosti",
+  "identity.request.definition.version": "Publikovaná verzia",
   "identity.request.definition.title": "Aktualizovať obchodnú definíciu · {name}",
-  "identity.request.definition.approve": "Schváliť a zverejniť",
-  "identity.request.definition.approved": "Zverejnené",
+  "identity.request.definition.approve": "Schváliť a publikovať",
+  "identity.request.definition.approved": "Publikované",
   "identity.request.definition.back": "Centrum schvaľovania",
   "identity.request.definition.effect":
-    "Po schválení sa zmeny zverejnia v celej organizácii. Prístupové práva k pôvodným záznamom sa nezmenia.",
+    "Po schválení sa zmeny publikujú v celej organizácii. Prístupové práva k pôvodným záznamom sa nezmenia.",
   "identity.request.definition.pending":
     "Čaká sa na posúdenie správcom organizácie. Aktuálna definícia zostáva v platnosti.",
-  "identity.request.definition.done": "Zverejnené v celej organizácii. Prístupové práva sa nezmenili.",
+  "identity.request.definition.done": "Publikované v celej organizácii. Prístupové práva sa nezmenili.",
   "identity.request.definition.ended": "Táto žiadosť nezmenila obchodnú definíciu organizácie.",
   "identity.request.definition.description": "Obchodná definícia",
   "identity.request.definition.aliases": "Ďalšie názvy",
@@ -51,7 +52,7 @@ export default {
   "identity.request.file.declineTitle": "Zamietnuť túto žiadosť?",
   "identity.request.file.approveTitle": "Schváliť túto žiadosť?",
   "identity.admin.identity.sharedagents.name": "Zdieľaní agenti",
-  "identity.shared.warm": "Srdečný",
+  "identity.shared.warm": "Prívetivý",
   "identity.shared.title": "Zdieľaní agenti",
   "identity.shared.profile": "Profil",
   "identity.shared.status": "Stav služby",
@@ -183,12 +184,12 @@ export default {
     "Verejný kľúč je zaregistrovaný. Program sa prihlasuje tvrdením podpísaným svojím súkromným kľúčom.",
   "identity.sa.lastCalled": "Posledné volanie",
   "identity.sa.lead":
-    "Účet služby umožňuje programu volať systém v mene organizácie, nie jednotlivca. Nezaberá miesto člena, nemôže sa prihlásiť na stránku a má prístup len k výslovne prideleným zdrojom.",
+    "Vyberte účet, ktorého prístup, doručovanie správ a poverenia chcete spravovať. Zmeny sa vzťahujú iba na daný účet.",
   "identity.sa.loading": "Načítava sa…",
   "identity.sa.may": "Povolenia",
   "identity.sa.name": "Názov",
   "identity.sa.never": "Nikdy",
-  "identity.sa.noCredentials": "Chýba poverenie. Vytvorte ho rotáciou.",
+  "identity.sa.noCredentials": "Chýba poverenie. Vytvorte ho obmenou.",
   "identity.sa.noScopes": "Žiadne",
   "identity.sa.none": "Vaša organizácia zatiaľ nemá žiadne účty služieb.",
   "identity.sa.overlap": "Platnosť predchádzajúcich poverení",
@@ -201,7 +202,7 @@ export default {
   "identity.sa.purpose": "Účel",
   "identity.sa.reachLead":
     "Zdroje, ku ktorým bola tomuto účtu služby priamo pridelená rola. Rolu pridáte alebo odoberiete v nastaveniach zdieľania súboru alebo priečinka.",
-  "identity.sa.reachNone": "Účet zatiaľ nemá žiadne oprávnenia, takže nemá k ničomu prístup.",
+  "identity.sa.reachNone": "Tento účet nemá priamo pridelené žiadne roly k zdrojom.",
   "identity.sa.reachNote":
     "Účet služby nemá k ničomu prístup, kým mu priamo nepridelíte rolu k súboru, priečinku alebo inému zdroju.",
   "identity.sa.reachTitle": "Zdroje dostupné pre účet {name}",
@@ -209,7 +210,7 @@ export default {
   "identity.sa.responsible": "Zodpovedná osoba",
   "identity.sa.revoke": "Odvolať poverenia",
   "identity.sa.revokeNotice":
-    "Všetky poverenia účtu {name} a tokeny vytvorené pomocou nich okamžite prestanú fungovať. Oprávnenia zostanú v platnosti. Nové poverenie vydáte rotáciou.",
+    "Všetky poverenia účtu {name} a tokeny vytvorené pomocou nich okamžite prestanú fungovať. Oprávnenia zostanú v platnosti. Nové poverenie vydáte obmenou.",
   "identity.sa.revokeOf": "Odvolať poverenia účtu {name}",
   "identity.sa.revokeTitle": "Odvolať poverenia účtu {name}?",
   "identity.sa.role.commenter": "Komentátor",
@@ -237,7 +238,7 @@ export default {
   "identity.sa.tokenEndpoint": "Koncový bod tokenov",
   "identity.sa.worksUntil": "Platí do {date}",
   "identity.platformSetup.title": "Četové platformy",
-  "identity.platformSetup.registered": "Registrované platformy",
+  "identity.platformSetup.registered": "Dostupné platformy",
   "identity.platformSetup.noPlatforms": "V tomto pracovnom priestore nie sú zaregistrované žiadne četové platformy.",
   "identity.platformSetup.installations": "Inštalácie organizácie",
   "identity.platformSetup.empty": "Vaša organizácia nemá nainštalované žiadne četové platformy.",
@@ -256,16 +257,16 @@ export default {
   "identity.platformSetup.links": "Odkazy v odpovediach",
   "identity.platformSetup.setUp": "Nastaviť",
   "identity.platformSetup.setupFor": "Nastaviť {platform}",
-  "identity.platformSetup.nameApp": "Pomenovať aplikáciu",
+  "identity.platformSetup.nameApp": "Nastavenia aplikácie",
   "identity.platformSetup.appName": "Názov aplikácie",
-  "identity.platformSetup.installationLater": "Po vygenerovaní konfigurácie zadajte „{field}“ spolu s povereniami.",
+  "identity.platformSetup.installationLater": "Po vygenerovaní konfigurácie zadáte pole „{field}“ spolu s povereniami.",
   "identity.platformSetup.addressLater": "Adresa požiadavky sa zobrazí tu po zadaní hodnoty „{field}“ nižšie.",
   "identity.platformSetup.create": "Vygenerovať konfiguráciu",
   "identity.platformSetup.configuration": "Konfigurácia aplikácie",
   "identity.platformSetup.copyInstructions":
     "Pomocou tohto manifestu vytvorte aplikáciu na platforme. Ak platforma vyžiada webovú adresu udalostí, skopírujte adresu požiadavky.",
   "identity.platformSetup.privateChannelMessages":
-    "Prijímajte správy zo spárovaných súkromných kanálov {platform}. Pred spárovaním kanála použite aktualizované povolenia aplikácie na platforme {platform}.",
+    "Prijímajte správy zo spárovaných súkromných kanálov platformy {platform} vrátane správ bez zmienky. Pred spárovaním skontrolujte dodatočné povolenia a aktualizujte aplikáciu v platforme {platform}.",
   "identity.platformSetup.manifest": "Manifest aplikácie",
   "identity.platformSetup.address": "Adresa požiadavky",
   "identity.platformSetup.copyOf": "Kopírovať {label}",
@@ -332,7 +333,8 @@ export default {
   "identity.platformSetup.reason.rate_limited": "platforma požiadala o čakanie.",
   "identity.platformSetup.reason.session_limit": "dosiahol sa denný limit nových pripojení platformy.",
   "identity.platformSetup.reason.another_application": "token bota patrí inej aplikácii ako tejto inštalácii.",
-  "identity.platformSetup.reason.rejected": "platforma odmietla pripojenie.",
+  "identity.platformSetup.reason.rejected":
+    "platforma odmietla pripojenie. Skontrolujte poverenia aplikácie a spôsob pripojenia v jej vývojárskej konzole.",
   "identity.platformSetup.identifyOnSave": "Po uložení poverení poskytne platforma {platform} ID používateľa bota.",
   "identity.platformSetup.setTo": "Nastavené: {value}",
   "identity.platformSetup.turnOn": "Zapnúť",
@@ -352,7 +354,7 @@ export default {
   "identity.platformSetup.remove": "Odstrániť",
   "identity.platformSetup.removeNamed": "Odstrániť „{name}“?",
   "identity.platformSetup.removeNote":
-    "Odstránením tejto inštalácie sa odstránia jej poverenia a uložené doručenia. Adresa požiadavky prestane prijímať udalosti.",
+    "Odstránením tejto inštalácie sa vymažú jej poverenia a uložené doručenia. Jej adresa požiadavky prestane prijímať udalosti.",
   "identity.platformSetup.cancel": "Zrušiť",
   "identity.platformSetup.loading": "Načítavajú sa četové platformy…",
   "identity.platformSetup.missing": "Táto inštalácia alebo platforma nie je dostupná.",
@@ -370,7 +372,7 @@ export default {
   "identity.connect.claudeCode": "Claude Code · terminál",
   "identity.connect.address": "Adresa",
   "identity.connect.cliLead":
-    "Pre programovacích agentov, skripty a systémy CI, ktoré spúšťajú príkazy. Príkazový riadok neuchováva zoznam nástrojov v kontexte agenta a pomocníka zobrazuje iba na požiadanie.",
+    "Pre programovacích agentov, skripty a systémy CI, ktoré spúšťajú príkazy. Príkazový riadok neuchováva zoznam nástrojov v kontexte agenta a pomoc zobrazuje iba na požiadanie.",
   "identity.connect.cliTitle": "Cez príkazový riadok",
   "identity.connect.copyFailed": "Kopírovanie zlyhalo. Označte text a skopírujte ho ručne.",
   "identity.connect.copied": "Skopírované",
@@ -380,7 +382,7 @@ export default {
   "identity.connect.deviceCode":
     'Otvorte odkaz z terminálu, zadajte kód a potvrďte organizáciu. Tento príkaz žiada o prístup na čítanie. Ak chcete upravovať súbory, prihláste sa znova s parametrom --scope "read write".',
   "identity.connect.localCli":
-    "Prihlásenie nie je potrebné. Nižšie uvedený príkaz spustite v termináli odhlásenom z iných pracovných priestorov. V PowerShell najprv nastavte $env:WORKSPACE_SERVER na adresu pracovného priestoru a potom spustite pnpm cli skills get core.",
+    "Prihlásenie nie je potrebné. Nižšie uvedený príkaz spustite v termináli odhlásenom z iných pracovných priestorov. V prostredí PowerShell najprv nastavte $env:WORKSPACE_SERVER na adresu pracovného priestoru a potom spustite pnpm cli skills get core.",
   "identity.connect.install": "Inštalovať",
   "identity.connect.installLater":
     "Nástroj príkazového riadka ešte nie je vo verejnom registri. V repozitári dream-num/openworkspace použite Node.js 24.7.0 alebo novší a pnpm. Raz spustite pnpm install --frozen-lockfile a potom používajte pnpm cli.",
@@ -406,7 +408,7 @@ export default {
   "identity.connect.toolsCore": "Základné nástroje: súbory, dokumenty a tabuľky (odporúčané)",
   "identity.security.title": "Prihlásenie a zabezpečenie",
   "identity.security.lead":
-    "Vyberte spôsob prihlásenia do Open Workspace. Najbezpečnejší je prístupový kľúč. K heslu môžete pridať druhý krok.",
+    "Spôsob prihlásenia do účtu Open Workspace. Najbezpečnejší je prístupový kľúč; k heslu môžete pridať druhý krok.",
   "identity.security.notOwn":
     "Tento účet nemá heslo ani prístupový kľúč pracovného priestoru. Používa iný spôsob, napríklad prihlasovaciu službu organizácie.",
   "identity.security.boundTo":
@@ -417,8 +419,8 @@ export default {
   "identity.security.passkeyName": "Názov",
   "identity.security.save": "Uložiť",
   "identity.security.cancel": "Zrušiť",
-  "identity.security.created": "Vytvorené {date}",
-  "identity.security.lastUsed": "Naposledy použité {date}",
+  "identity.security.created": "Vytvorený {date}",
+  "identity.security.lastUsed": "Naposledy použitý {date}",
   "identity.security.rename": "Premenovať",
   "identity.security.renameOf": "Premenovať {name}",
   "identity.security.remove": "Odstrániť",
@@ -437,7 +439,8 @@ export default {
   "identity.security.newPassword": "Nové heslo",
   "identity.security.passwordChanged": "Heslo sa zmenilo. Všetky ostatné relácie boli ukončené.",
   "identity.security.twoStep": "Dvojstupňové overenie",
-  "identity.security.twoStepOn": "Zapnuté od {date}. Zostávajúce záložné kódy: {count}.",
+  "identity.security.twoStepOn":
+    "Zapnuté od {date}. {count, plural, one {Zostáva # záložný kód.} few {Zostávajú # záložné kódy.} many {Zostáva # záložného kódu.} other {Zostáva # záložných kódov.}}",
   "identity.security.twoStepOff": "Vypnuté. K heslu pridajte kód z overovacej aplikácie.",
   "identity.security.twoStepNeedsPassword": "Dvojstupňové overenie sa týka hesla. Prístupový kľúč ho nevyžaduje.",
   "identity.security.setUp": "Nastaviť",
@@ -474,7 +477,7 @@ export default {
   "identity.sso.confidentialNote":
     "Pre nástroj, ktorý beží na serveri a uchováva tam tajný kľúč klienta. Odporúčaná možnosť.",
   "identity.sso.kind": "Typ aplikácie",
-  "identity.sso.on": "Prostriedok",
+  "identity.sso.on": "Zapnuté",
   "identity.sso.off": "Vypnuté",
   "identity.sso.turnOn": "Zapnúť",
   "identity.sso.turnOff": "Vypnúť",
@@ -533,7 +536,7 @@ export default {
   "identity.browsers.verify": "Overiť znova",
   "identity.browsers.verifiedNow": "Overenie prebehlo úspešne. Opäť tu môžete otvárať chránené súbory.",
   "identity.browsers.revoke": "Odhlásiť sa",
-  "identity.browsers.revokeOf": "Odhlásiť sa z {name} v systéme {system}",
+  "identity.browsers.revokeOf": "Odhlásiť {name} v systéme {system}",
   "identity.browsers.revokedNow":
     "Odhlásenie prebehlo úspešne. V danom prehliadači už nemožno otvárať chránené súbory.",
   "identity.browsers.howToAsk":
@@ -584,7 +587,7 @@ export default {
   "identity.platformTask.input": "Obsah, ktorý sa použije",
   "identity.platformTask.answer": "Odpoveď vášho agenta",
   "identity.platformTask.private":
-    "Váš agent tu odpovedal iba vám. Ostatní účastníci konverzácie odpoveď uvidia len vtedy, ak ju zverejníte.",
+    "Túto odpoveď vidíte iba vy. Zverejnením sa celý text sprístupní všetkým v konverzácii vrátane ľudí, ktorí nemajú prístup k zdroju. Pred zdieľaním ju skontrolujte.",
   "identity.platformTask.post": "Zverejniť v konverzácii",
   "identity.platformTask.posted": "Vaša odpoveď sa zverejňuje v konverzácii.",
   "identity.request.heading": "Žiadosti",
@@ -616,8 +619,7 @@ export default {
     "{who} žiada o povolenie {access, select, edit {upraviť} comment {komentovať} other {otvoriť}} {named, select, yes {súbor „{name}“} other {súbor}}",
   "identity.request.message": "Správa žiadateľa",
   "identity.request.reply.body": "Odpoveď na odoslanie",
-  "identity.request.reply.revise":
-    "Otvorte súkromný čet s asistentom, skráťte odpoveď a znova požiadajte o schválenie.",
+  "identity.request.reply.revise": "Otvorte súkromný Čet, skráťte túto odpoveď a znova požiadajte o schválenie.",
   "identity.request.openFile": "Otvoriť súbor",
   "identity.request.fact.for": "V mene",
   "identity.request.fact.resource": "Prostriedok",
@@ -661,8 +663,8 @@ export default {
   "identity.request.fact.attachments": "Prílohy",
   "identity.request.fact.attachmentVersion": "{name} (verzia {version})",
   "identity.request.fact.audience": "Publikum",
-  "identity.request.site.publish": "Zverejniť web",
-  "identity.request.site.address": "Adresa zverejneného webu",
+  "identity.request.site.publish": "Publikovať web",
+  "identity.request.site.address": "Adresa publikovaného webu",
   "identity.request.site.media": "Médiá z Disku",
   "identity.request.site.members": "Členovia organizácie",
   "identity.request.site.group": "Skupina {id}",
@@ -695,7 +697,7 @@ export default {
   "identity.request.state.lapsed": "Nikto nerozhodol včas, preto žiadosť stratila platnosť.",
   "identity.request.state.cancelled": "Stiahnuté",
   "identity.request.effect.confirmation":
-    "Schválenie umožní vykonať iba túto akciu raz. Pri každej zmene sa znova vyžiada schválenie.",
+    "Schválenie umožní vykonať túto jednu akciu iba raz. Pri každej zmene sa znova vyžiada schválenie.",
   "identity.request.effect.mail":
     "Po schválení sa e-mail zobrazený vyššie odošle raz. Zmena obsahu alebo príjemcov vyžaduje nové schválenie.",
   "identity.request.effect.exception": "Schválenie umožní vykonať túto akciu raz ako výnimku z pravidla.",
@@ -711,7 +713,8 @@ export default {
   "identity.request.decline": "Odmietnuť",
   "identity.request.cancel": "Stiahnuť túto žiadosť",
   "identity.request.approve.once": "Povoliť len tentoraz",
-  "identity.request.approve.mail": "Schváliť odoslanie {count, plural, =1 {{recipient}} other {# príjemcom}}",
+  "identity.request.approve.mail":
+    "Schváliť odoslanie {count, plural, one {príjemcovi {recipient}} few {# príjemcom} many {# príjemcom} other {# príjemcom}}",
   "identity.request.approve.once.to": "Povoliť jednorazové odoslanie pre {recipients}",
   "identity.request.approve.plan":
     "Povoliť {count, plural, one {túto akciu} few {tieto # akcie} other {týchto # akcií}}",
@@ -789,7 +792,8 @@ export default {
   "identity.agents.narrowConfirm": "Opýtať sa ma pred každým použitím",
   "identity.agents.save": "Uložiť",
   "identity.agents.cancel": "Zrušiť",
-  "identity.agents.ended": "Počet povolení, ktoré vypršali alebo boli odobraté: {count, number}",
+  "identity.agents.ended":
+    "{count, plural, one {# povolenie vypršalo alebo bolo odobraté} few {# povolenia vypršali alebo boli odobraté} many {# povolenia vypršalo alebo bolo odobratého} other {# povolení vypršalo alebo bolo odobratých}}",
   "identity.agents.takenBack": "Odobraté {date}",
   "identity.agents.expired": "Platnosť vypršala {date}",
   "identity.agents.disconnect": "Odpojiť",
@@ -914,7 +918,7 @@ export default {
     "Akcie vašich agentov vo vašom mene v organizácii {organization}. Ak chcete zobraziť aktivitu v inej organizácii, prepnite sa na ňu v ponuke účtu.",
   "identity.agents.step.resource": "Zdroj",
   "identity.platformSetup.lead":
-    "Pripojte četovacie služby vašej firmy. Webhook odosiela správy do jednej konverzácie. Aplikácia nainštalovaná vo firemnom účte môže písať do viacerých konverzácií a prijímať zmienky.",
+    "Nastavte aplikáciu, aby členovia mohli písať svojmu agentovi alebo ho spomenúť v skupine. Každý člen si prepojí vlastný účet. Na jednosmerné upozornenia do jednej konverzácie pridajte webhook.",
   "identity.platformTarget.title": "Ciele",
   "identity.platformTarget.lead":
     "Konverzácie na četovacích platformách, do ktorých môžu členovia posielať správy. Vidia iba názvy, nikdy adresy ani ID.",
@@ -953,7 +957,7 @@ export default {
     "Doručenie sa nepodarilo potvrdiť. Pred ďalším postupom skontrolujte pôvodnú konverzáciu.",
   "identity.platformTarget.secret.signingSecret": "Tajný podpisový kľúč",
   "identity.platformTarget.webhookLead":
-    "Prilepte adresu prichádzajúceho webhooku z platformy a pomenujte cieľovú konverzáciu. Webhook môže správy iba odosielať.",
+    "Vložte adresu prichádzajúceho webhooku z platformy a pomenujte cieľovú konverzáciu. Webhook môže správy iba odosielať.",
   "identity.platformTarget.address": "Adresa webhooku",
   "identity.platformTarget.addressNote": "Adresa sa uloží ako tajná a už sa nikomu nezobrazí, ani vám.",
   "identity.platformTarget.secretRequired": "{name}",
@@ -962,7 +966,7 @@ export default {
   "identity.platformTarget.workspaceName": "Názov pracovného priestoru (nepovinné)",
   "identity.platformTarget.add": "Pridať",
   "identity.platformTarget.installation": "Inštalácia",
-  "identity.platformTarget.byLink": "Prilepiť odkaz",
+  "identity.platformTarget.byLink": "Vložiť odkaz",
   "identity.platformTarget.link": "Odkaz na konverzáciu",
   "identity.platformTarget.linkNote": "Skopírujte na platforme odkaz na kanál alebo skupinu.",
   "identity.platformTarget.byName": "Nájsť podľa názvu",
@@ -1000,12 +1004,12 @@ export default {
   "identity.platformTarget.writeDisable": "Vypnúť odosielanie botom",
   "identity.platformTarget.writeUpdate": "Skontrolovať aktivitu bota",
   "identity.platformTarget.writeError":
-    "Nepodarilo sa overiť súkromný kanál, príslušnosť k firme a pôvodnú správu bota. Skontrolujte inštaláciu a oprávnenia a skúste to znova.",
+    "Nepodarilo sa overiť súkromný kanál, príslušnosť k firme a pôvodnú správu bota. Skontrolujte inštaláciu a povolenia a skúste to znova.",
   "identity.platformTarget.sourceCheck": "Overiť prístup na čítanie",
   "identity.platformTarget.sourceScopes":
     "Správca platformy musí schváliť tieto povolenia a pridať aplikáciu do tohto súkromného priestoru.",
   "identity.platformTarget.sourceReady":
-    "Aplikácia môže čítať tento súkromný priestor a jeho udalosti. Správca ho môže spárovať s priestorom OWS.",
+    "Aplikácia môže čítať tento súkromný priestor a jeho udalosti. Správca priestoru ho môže spárovať s priestorom OWS.",
   "identity.platformTarget.testNote": "Odošle krátku správu, ktorú účastníci konverzácie rozpoznajú.",
   "identity.platformTarget.sent": "Skúšobná správa bola odoslaná.",
   "identity.platformTarget.notSent": "Neodoslané: {reason}",
@@ -1062,7 +1066,7 @@ export default {
     "Aplikácie označené ako dôveryhodné v riadení prístupu aplikácií fungujú do skončenia povolenia.",
   "identity.sessions.members.title": "Prihlásené zariadenia",
   "identity.sessions.members.lead":
-    "Pozrite sa, kde je člen prihlásený do tejto organizácie. Odhláste ho z jedného prehliadača alebo zo všetkých prehliadačov a aplikácií pripojených v tejto organizácii. Relácie v iných organizáciách sa nezobrazujú ani nemenia. Člen sa môže hneď prihlásiť znova. Ak tomu chcete zabrániť, v časti Používatelia ho pozastavte alebo odstráňte.",
+    "Prehľad zariadení, na ktorých je člen prihlásený do tejto organizácie. Odhláste ho z jedného prehliadača alebo zo všetkých prehliadačov a pripojených aplikácií v tejto organizácii. Relácie v iných organizáciách sa nezobrazujú ani nemenia. Člen sa môže hneď prihlásiť znova – ak tomu chcete zabrániť, v časti Používatelia ho pozastavte alebo odstráňte.",
   "identity.sessions.members.member": "Člen",
   "identity.sessions.members.choose": "Vybrať člena",
   "identity.sessions.members.none": "Používateľ {name} nie je prihlásený do tejto organizácie na žiadnom zariadení.",
@@ -1073,24 +1077,24 @@ export default {
   "identity.sessions.members.signedIn": "Čas prihlásenia",
   "identity.sessions.members.lastUsed": "Posledné použitie",
   "identity.sessions.members.ends": "Koniec",
-  "identity.sessions.members.signOut": "Odhlásiť sa",
+  "identity.sessions.members.signOut": "Odhlásiť",
   "identity.sessions.members.signOutOf": "Odhlásiť používateľa {name} zo zariadenia {device}",
   "identity.sessions.members.signOutAll": "Odhlásiť z tejto organizácie",
   "identity.sessions.members.apps":
-    "{count, plural, =0 {Žiadne pripojené aplikácie} one {# pripojená aplikácia} few {# pripojené aplikácie} other {# pripojených aplikácií}} v tejto organizácii.",
+    "{count, plural, =0 {Žiadne pripojené aplikácie} one {# pripojená aplikácia} few {# pripojené aplikácie} many {# pripojenej aplikácie} other {# pripojených aplikácií}} v tejto organizácii.",
   "identity.sessions.members.allTitle": "Odhlásiť používateľa {name} z tejto organizácie?",
   "identity.sessions.members.allNotice":
-    "Používateľ {name} sa bude musieť znova prihlásiť v každom prehliadači pripojenom k tejto organizácii. Zo starších relácií iných organizácií sa sem už nebude môcť prepnúť. Tu pripojené aplikácie a ich čakajúce úlohy sa zastavia až do opätovného prihlásenia. Povolenia zostanú platné a relácie iných organizácií sa nezmenia.",
+    "Používateľ {name} sa bude musieť znova prihlásiť v každom prehliadači pripojenom k tejto organizácii a zo starších relácií v iných organizáciách sa sem už nebude môcť prepnúť. Aplikácie pripojené v tejto organizácii a ich čakajúce úlohy sa zastavia až do opätovného prihlásenia. Udelené povolenia zostanú platné a relácie v iných organizáciách sa nezmenia.",
   "identity.sessions.deviceOn": "{browser} v systéme {system}",
   "identity.sessions.deviceUnknown": "Neznáme zariadenie",
   "identity.sessions.endedOne": "Používateľ {name} bol z daného zariadenia odhlásený.",
   "identity.sessions.endedAll":
-    "Používateľ {name} bol odhlásený z tejto organizácie. Počet relácií: {sessions, number}, počet aplikácií: {apps, number}.",
+    "Používateľ {name} bol odhlásený z tejto organizácie: {sessions, plural, one {# relácia} few {# relácie} many {# relácie} other {# relácií}} a {apps, plural, one {# aplikácia} few {# aplikácie} many {# aplikácie} other {# aplikácií}}.",
   "identity.auth.title": "Overenie totožnosti",
   "identity.auth.saved": "Uložené. Zmena sa prejaví pri ďalšej požiadavke každého používateľa.",
   "identity.auth.twoStep": "Dvojstupňové overenie",
   "identity.auth.twoStepLead":
-    "Od členov prihlasujúcich sa heslom pracovného priestoru žiadajte druhý krok — kód z overovacej aplikácie alebo prístupový kľúč. Kto ho nemá nastavený, musí to urobiť ako prvé pri ďalšom prihlásení. Prihlásenia cez firemnú službu sa to netýka.",
+    "Od členov prihlasujúcich sa heslom pracovného priestoru vyžadujte druhý krok: kód z overovacej aplikácie alebo prístupový kľúč. Kto ho nemá nastavený, musí si ho nastaviť pri ďalšom prihlásení ešte pred pokračovaním. Členov prihlasujúcich sa cez firemnú službu sa to netýka.",
   "identity.auth.enforcement": "Vynútenie",
   "identity.auth.off": "Vypnuté",
   "identity.auth.required": "Zapnuté",
@@ -1138,13 +1142,13 @@ export default {
     "Prístupový kľúč „{name}“ používateľa {member} sa odstránil a používateľ bol odhlásený.",
   "identity.auth.keylessTitle": "Vyžadovať bezpečnostné kľúče od všetkých?",
   "identity.auth.keylessNotice":
-    "Správcovia bez bezpečnostného kľúča ({count, number}): {names}. Po zavedení povinnosti budú mať prístup iba ku kroku pridania kľúča. Stratený kľúč musí odstrániť iný správca.",
+    "{count, plural, one {Tento správca nemá} few {Títo správcovia nemajú} many {Títo správcovia nemajú} other {Títo správcovia nemajú}} bezpečnostný kľúč: {names}. Po zavedení tejto požiadavky budú mať prístup iba ku kroku pridania kľúča a ak kľúč stratia, bude ho musieť odstrániť iný správca.",
   "identity.auth.requireAnyway": "Napriek tomu vyžadovať",
   "identity.passwords.title": "Správa hesiel",
   "identity.passwords.saved": "Uložené. Zmena sa prejaví pri ďalšom prihlásení alebo zmene hesla každého člena.",
   "identity.passwords.policy": "Pravidlá hesiel",
   "identity.passwords.policyLead":
-    "Platí pre členov s heslom pracovného priestoru. Prihlásenia cez firemnú službu sa to netýka. Pre členov viacerých organizácií platia najprísnejšie pravidlá.",
+    "Platí pre členov prihlasujúcich sa heslom pracovného priestoru. Členov prihlasujúcich sa cez firemnú službu sa to netýka. Pre členov viacerých organizácií platia najprísnejšie pravidlá.",
   "identity.passwords.minLength": "Minimálna dĺžka",
   "identity.passwords.maxLength": "Maximálna dĺžka",
   "identity.passwords.lengthNote": "Od 8 do 128 znakov, predvolene 8.",
@@ -1168,7 +1172,7 @@ export default {
   "identity.passwords.length.compliant": "Spĺňa pravidlá",
   "identity.passwords.length.short": "Príliš krátke",
   "identity.passwords.length.long": "Príliš dlhé",
-  "identity.passwords.length.unknown": "Nie je známe do ďalšieho prihlásenia",
+  "identity.passwords.length.unknown": "Neznáme do ďalšieho prihlásenia",
   "identity.passwords.yes": "Áno",
   "identity.passwords.no": "Nie",
   "identity.passwords.on": "Zapnuté",
@@ -1178,7 +1182,7 @@ export default {
     "Bez ohľadu na dĺžku sa odmietnu bežné alebo ľahko uhádnuteľné heslá a heslá tvorené menom či adresou člena.",
   "identity.passwords.history": "Zapamätané heslá",
   "identity.passwords.historyCount":
-    "{count, plural, one {Aktuálne heslo} few {Posledné # heslá} other {Posledných # hesiel}}",
+    "{count, plural, one {Aktuálne heslo} few {Posledné # heslá} many {Posledného # hesla} other {Posledných # hesiel}}",
   "identity.transport.title": "Šifrované pripojenia",
   "identity.transport.saved": "Uložené. Platí od ďalšej požiadavky.",
   "identity.transport.policy": "Pravidlá prenosu",
@@ -1232,16 +1236,16 @@ export default {
   "identity.ssoPage.callbackUrl": "Adresa URL presmerovania (spätného volania)",
   "identity.ssoPage.downloadMetadata": "Otvoriť metadáta XML poskytovateľa SP",
   "identity.ssoPage.clientSecretOptional": "Tajný kľúč klienta (nepovinné)",
-  "identity.ssoPage.secretKeepHint": "Nechajte prázdne na zachovanie zapečateného tajného kľúča klienta",
+  "identity.ssoPage.secretKeepHint": "Ak chcete zachovať zapečatený tajný kľúč klienta, nechajte pole prázdne",
   "identity.ssoPage.clearSecret": "Odstrániť uložený tajný kľúč klienta (použiť verejného klienta PKCE)",
   "identity.ssoPage.scopes": "Rozsahy (oddelené medzerami)",
   "identity.ssoPage.idpEntityId": "ID entity IdP (vydavateľ)",
   "identity.ssoPage.ssoUrl": "Adresa URL jednotného prihlásenia IdP (HTTP-Redirect)",
   "identity.ssoPage.certificate": "Podpisový certifikát X.509 poskytovateľa IdP (PEM)",
-  "identity.ssoPage.certKeepHint": "Nechajte prázdne na zachovanie aktuálneho certifikátu",
+  "identity.ssoPage.certKeepHint": "Ak chcete zachovať aktuálny certifikát, nechajte pole prázdne",
   "identity.ssoPage.enableNow": "Povoliť prihlásenie cez tohto poskytovateľa",
   "identity.ssoPage.removeProviderNotice":
-    "Poskytovateľ {name} aj prípadný zapečatený tajný kľúč klienta sa odstránia. Členovia sa už nebudú môcť cez neho prihlásiť.",
+    "Poskytovateľ {name} aj prípadný zapečatený tajný kľúč klienta sa odstránia. Členovia sa cez neho už nebudú môcť prihlásiť.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1276,7 +1280,7 @@ export default {
   "identity.scim.colState": "Stav",
   "identity.scim.never": "Nikdy",
   "identity.scim.state.active": "Platný",
-  "identity.scim.state.revoked": "Odvolané",
+  "identity.scim.state.revoked": "Odvolaný",
   "identity.scim.state.expired": "Platnosť vypršala",
   "identity.scim.revoke": "Odvolať",
   "identity.scim.revokeOf": "Zrušiť platnosť {name}",
@@ -1319,7 +1323,7 @@ export default {
   "identity.agents.pending.cellsRemoved": "Počet odstránených buniek: {count}",
   "identity.agents.pending.reachesExternal": "Dostane sa aj k ľuďom mimo organizácie",
   "identity.admin.security.apps.name": "Riadenie prístupu aplikácií",
-  "identity.admin.identity.platforms.name": "Četové platformy",
+  "identity.admin.identity.platforms.name": "Externé četové platformy",
   "identity.app.connect.name": "Nastavenia MCP / CLI",
   "identity.app.security.name": "Prihlásenie a zabezpečenie",
   "identity.admin.apps.web.name": "Webové a mobilné aplikácie",
@@ -1336,9 +1340,9 @@ export default {
   "identity.setup.administrator.title": "Správca a organizácia",
   "identity.setup.administrator.description":
     "Nastavte správcu pracovného priestoru a spôsob prihlásenia, názov organizácie, jazyk, formáty a časové pásmo.",
-  "identity.platformSetup.choose": "Vyberte platformu",
+  "identity.platformSetup.choose": "Vybrať platformu",
   "identity.platformSetup.createApp": "Vytvoriť aplikáciu",
-  "identity.platformSetup.enterCredentials": "Zadajte poverenia",
+  "identity.platformSetup.enterCredentials": "Zadať poverenia",
   "identity.platformSetup.verify": "Overiť pripojenie",
   "identity.platformSetup.progress": "Priebeh nastavenia bota",
   "identity.platformSetup.prepare": "Pred pripojením k platforme {platform}",
@@ -1349,7 +1353,7 @@ export default {
   "identity.platformSetup.feishuPrepare":
     "Nájdite App ID a App Secret v časti Credentials & Basic Info. Zadajte ich tu v ďalšom kroku.",
   "identity.platformSetup.network":
-    "Udržujte spustený pracovný proces s odchádzajúcim prístupom cez HTTPS a WebSocket. Členovia musia mať možnosť otvoriť webovú adresu pracovného priestoru.",
+    "Udržiavajte spustený pracovný proces s odchádzajúcim prístupom cez HTTPS a WebSocket. Členovia musia mať možnosť otvoriť webovú adresu pracovného priestoru.",
   "identity.platformSetup.callbackHelp":
     "Vyberte túto možnosť, ak platforma dokáže kontaktovať váš verejný koncový bod HTTPS.",
   "identity.platformSetup.import": "Importovať do Slacku",
@@ -1358,7 +1362,7 @@ export default {
   "identity.platformSetup.feishuKeys":
     "Skopírujte App ID a App Secret z časti Credentials & Basic Info pre tú istú vlastnú aplikáciu.",
   "identity.platformSetup.secretHint":
-    "Po zadaní požadovaných poverení uloženie overí totožnosť bota. Uložené tajné kľúče sa už nikdy znova nezobrazia.",
+    "Po zadaní požadovaných poverení sa pri uložení overí totožnosť bota. Uložené tajné kľúče sa už nikdy znova nezobrazia.",
   "identity.platformSetup.apply": "Požiadať o povolenia",
   "identity.platformSetup.applyHint":
     "V časti Permissions vyberte povolenia nájomcu (tenant permissions) a vyhľadajte každý z nižšie uvedených kódov. Ak sa to vyžaduje, odošlite žiadosť na schválenie.",
@@ -1366,7 +1370,7 @@ export default {
   "identity.platformSetup.botScopes": "Rozsahy tokenu bota ({count})",
   "identity.platformSetup.events": "Odbery udalostí",
   "identity.platformSetup.slackEvents":
-    "V časti Event Subscriptions povoľte udalosti a skontrolujte Subscribe to bot events. Ponechajte Socket Mode zapnutý.",
+    "V časti Event Subscriptions povoľte udalosti a začiarknite Subscribe to bot events. Ponechajte Socket Mode zapnutý.",
   "identity.platformSetup.viewManifest": "Zobraziť JSON konfigurácie",
   "identity.platformSetup.mentions": "Čítať zmienky o botovi",
   "identity.platformSetup.direct": "Čítať správy odoslané priamo botovi",
@@ -1434,13 +1438,13 @@ export default {
   "identity.platformSetup.feishuInstall":
     "Vytvorte verziu, nastavte, kto môže aplikáciu používať, a odošlite ju na zverejnenie.",
   "identity.platformSetup.tryBot": "Otestovať v čete",
-  "identity.platformSetup.reference": "Skontrolovať povolenia a udalosti ({count} rozsahov bota)",
+  "identity.platformSetup.reference": "Skontrolovať povolenia a udalosti (rozsahy bota: {count})",
   "identity.platformSetup.checkCredentials":
     "Skontrolujte, či poverenia aplikácie a bota patria do vybraného pracovného priestoru, a skúste to znova.",
   "identity.platformCredential.slack.appToken": "Token na úrovni aplikácie (xapp-)",
   "identity.platformLink.accounts": "Prepojené účty četu",
   "identity.platformLink.start":
-    "Ak chcete prepojiť účet, napíšte botovi vašej organizácie alebo ho spomeňte v internom kanáli. Otvorte jednorazový odkaz odoslaný iba vám. Ak vypršal, požiadajte bota znova.",
+    "Ak chcete prepojiť účet, napíšte botovi svojej organizácie alebo ho spomeňte v internom kanáli. Otvorte jednorazový odkaz odoslaný iba vám. Ak vypršal, požiadajte bota znova.",
   "identity.platformLink.remove": "Zrušiť prepojenie",
   "identity.platformLink.stop":
     "Tento účet četu stratí prístup k vášmu agentovi. Ak ho chcete znova pripojiť, opäť spomeňte bota.",

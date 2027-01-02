@@ -133,7 +133,7 @@ test("correlated incidents appear on Admin Home and Alert Center with diagnosis,
     await setLanguage(request, "ja-JP");
     await page.reload();
     await expect(section.locator(`tr[data-incident-id="${batch.body.incident.id}"]`)).toContainText(
-      "メール配信インシデント（関連シグナル: 2 件）",
+      "メール配信インシデント（関連シグナル：2 件）",
     );
     await expect(qRow).toContainText("Transient worker backlog");
   } finally {

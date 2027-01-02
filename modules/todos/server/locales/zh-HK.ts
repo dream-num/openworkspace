@@ -21,5 +21,5 @@ export default {
   "todos.notify.reopened": "{actor} 已重新開啟「{title}」",
   "todos.notify.spaceProposed": "請確認待辦事項：{title}",
   "todos.error.members": "只能將本機構的成員加入待辦事項。",
-  "todos.error.move": "待辦事項只能在其擁有者的清單之間移動。要交給其他人，請將其指派給對方。",
+  "todos.error.move": "待辦事項只可在擁有者自己的清單之間移動。如要交給其他人，請指派給對方。",
 };

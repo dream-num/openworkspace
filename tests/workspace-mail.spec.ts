@@ -91,7 +91,7 @@ test("Apps › Workspace mail: nothing leaves until a way is chosen, the domain'
       records.getByRole("row").filter({ has: hedy.getByRole("rowheader", { name, exact: true }) });
     await expect(record("DMARC")).toContainText("_dmarc.example.com");
     await expect(record("DMARC")).toContainText("v=DMARC1; p=none; rua=mailto:dmarc-reports@example.com");
-    await expect(record("SPF")).toContainText("Your relay's provider names what to include");
+    await expect(record("SPF")).toContainText("Your relay provider specifies what to include");
     await expect(record("DKIM")).toContainText("selector._domainkey.example.com");
 
     // A test to an address: queued, tried once, and the relay out of reach is shown with the reason.

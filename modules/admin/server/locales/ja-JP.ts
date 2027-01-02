@@ -1,17 +1,17 @@
 export default {
-  "admin.alertText.attempts": "{name}（{id}） の認証が {minutes, number} 分間に {count, number} 回失敗しました。",
+  "admin.alertText.attempts": "{name}（{id}）の認証が {minutes, number} 分間に {count, number} 回失敗しました。",
   "admin.alertText.downloaded":
-    "{name}（{id}） が {minutes, number} 分間に {count, number} 件のファイルをダウンロードまたはエクスポートしました。",
+    "{name}（{id}）が {minutes, number} 分間に {count, number} 件のファイルをダウンロードまたはエクスポートしました。",
   "admin.alertText.downloads": "異常なダウンロード数（{count, number} ファイル）",
   "admin.alertText.export": "組織データのエクスポートをリクエストしました",
-  "admin.alertText.grant": "管理者権限を付与しました",
+  "admin.alertText.grant": "管理者権限が付与されました",
   "admin.alertText.granted": "{actor} がメンバー {user} に組織のロール「{role}」を割り当てました。",
-  "admin.alertText.policy": "{name}（{id}） の共有または外部招待がポリシーにより {count, number} 回拒否されました。",
+  "admin.alertText.policy": "{name}（{id}）の共有または外部招待がポリシーにより {count, number} 回拒否されました。",
   "admin.alertText.provider": "プロバイダ {provider} 経由の SAML ログインに失敗しました（{reason}）。",
   "admin.alertText.refused": "外部共有または招待が拒否されました",
   "admin.alertText.request": "{actor} が {scope} のエクスポート {id} をリクエストしました。",
-  "admin.alertText.requested": "{name}（{id}） が組織データのエクスポート {exportId} をリクエストしました。",
-  "admin.alertText.role": "管理者権限を付与しました（{role}）",
+  "admin.alertText.requested": "{name}（{id}）が組織データのエクスポート {exportId} をリクエストしました。",
+  "admin.alertText.role": "管理者権限が付与されました（{role}）",
   "admin.alertText.saml": "SAML 2.0 ログイン失敗",
   "admin.alertText.samlFailures": "プロバイダ {provider} で SAML ログインの失敗を {count, number} 件検出しました。",
   "admin.alertText.scope": "組織データ",
@@ -24,7 +24,7 @@ export default {
   "admin.explain.floor": "セキュリティの下限",
   "admin.explain.inherited": "{key} は「{source}」の値 {value} を継承しています。",
   "admin.explain.layer.default": "デフォルト",
-  "admin.explain.layer.department": "部署",
+  "admin.explain.layer.department": "部門",
   "admin.explain.layer.environment": "サーバー環境",
   "admin.explain.layer.file": "デプロイファイル",
   "admin.explain.layer.group": "グループ",
@@ -46,22 +46,22 @@ export default {
   "admin.exportSource.calendar.description": "組織のカレンダー、予定、業務用カレンダー（ゲスト管理用トークンを除く）。",
   "admin.exportSource.chat": "チャット",
   "admin.exportSource.chat.description":
-    "チャット スペース、グループの会話、ダイレクト メッセージ、メンバー情報、メッセージ履歴。",
+    "チャットスペース、グループ会話、ダイレクトメッセージ、メンバー情報、メッセージ履歴。",
   "admin.exportSource.contacts": "連絡先",
   "admin.exportSource.contacts.description":
     "個人のアドレス帳の連絡先、ラベル、その他の連絡先、組織で共有する外部の連絡先。",
   "admin.exportSource.drive": "ドライブ",
   "admin.exportSource.drive.description":
-    "ドライブのカタログ メタデータ、共有ドライブとメンバー情報、Office ドキュメントのスナップショット、アップロードしたファイルと各ファイルの構成要素。",
+    "ドライブのカタログメタデータ、共有ドライブとメンバー情報、Office ドキュメントのスナップショット、アップロードしたファイルと各ファイルの構成要素。",
   "admin.exportSource.mail": "メール",
   "admin.exportSource.mail.description":
-    "メールボックスの割り当て、メール エイリアス、配信メタデータ、組織のメールルール（認証情報とトークンを除く）。",
+    "メールボックスの割り当て、メールエイリアス、配信メタデータ、組織のメールルール（すべての認証情報とトークンを除く）。",
   "admin.exportSource.organization": "組織",
   "admin.exportSource.organization.description":
-    "組織のプロフィール、メンバー ディレクトリ、グループ、確認済みドメイン、信頼できるパートナー ドメイン、招待（招待リンクのトークンを除く）。",
-  "admin.incidentText.component": "コンポーネント: {component}",
+    "組織のプロフィール、メンバーディレクトリ、グループ、確認済みドメイン、信頼できるパートナードメイン、招待（招待リンクのトークンを除く）。",
+  "admin.incidentText.component": "コンポーネント：{component}",
   "admin.incidentText.correlated": "インシデントにさらに {count, number} 件のシグナルを関連付けました（{titles}）。",
-  "admin.incidentText.count": "関連シグナル: {count, number} 件",
+  "admin.incidentText.count": "関連シグナル：{count, number} 件",
   "admin.incidentText.date": "予測日：{date, date, medium}",
   "admin.incidentText.days": "残り日数：{days, number}",
   "admin.incidentText.diagnose": "診断",
@@ -69,40 +69,42 @@ export default {
   "admin.incidentText.failure": "フロー {id} が失敗状態になりました（{code}）。",
   "admin.incidentText.fallback": "{use} のすべてのプロバイダで障害が発生したため、ルールのみのモードに切り替えました。",
   "admin.incidentText.flow": "自動化フローの失敗（{id}）",
-  "admin.incidentText.mail": "メール配信インシデント（関連シグナル: {count, number} 件）",
-  "admin.incidentText.multiple": "{component} の運用インシデント（関連シグナル: {count, number} 件）",
-  "admin.incidentText.open": "管理コンソールのアラート センターでインシデントを確認",
+  "admin.incidentText.mail": "メール配信インシデント（関連シグナル：{count, number} 件）",
+  "admin.incidentText.multiple": "{component} の運用インシデント（関連シグナル：{count, number} 件）",
+  "admin.incidentText.open": "管理コンソールのアラートセンターでインシデントを確認",
   "admin.incidentText.opened":
     "関連シグナル {count, number} 件から {severity} のインシデントを作成し、{privilege} 権限の保有者に割り当てました。",
   "admin.incidentText.paused":
-    "スキーマ変更のためデータ同期フロー {id} を一時停止しました（不足列: {missing, number}、追加列: {added, number}）。",
+    "スキーマ変更のためデータ同期フロー {id} を一時停止しました（不足列：{missing, number}、追加列：{added, number}）。",
   "admin.incidentText.predicted.budget_exhaustion":
-    "日次点検の予測: {date, date, medium} にモデルの予算を使い切ります。",
+    "日次点検の予測：{date, date, medium} にモデル予算を使い切る見込みです。",
   "admin.incidentText.predicted.certificate_expiry":
-    "日次点検の予測: {date, date, medium} に TLS 証明書の有効期限が切れます。",
-  "admin.incidentText.predicted.disk_full": "日次点検の予測: {date, date, medium} にディスクの空き容量がなくなります。",
-  "admin.incidentText.predicted.queue_backlog": "日次点検の予測: {date, date, medium} にタスクキューが滞留します。",
-  "admin.incidentText.predictions": "管理コンソールのアラート センターで点検予測を確認",
-  "admin.incidentText.privilege": "必要な権限: {privilege}",
-  "admin.incidentText.provider": "{use} のモデル プロバイダのサービスが低下",
+    "日次点検の予測：{date, date, medium} に TLS 証明書の有効期限が切れる見込みです。",
+  "admin.incidentText.predicted.disk_full":
+    "日次点検の予測：{date, date, medium} にディスクがいっぱいになる見込みです。",
+  "admin.incidentText.predicted.queue_backlog":
+    "日次点検の予測：{date, date, medium} にタスクキューが滞留する見込みです。",
+  "admin.incidentText.predictions": "管理コンソールのアラートセンターで点検予測を確認",
+  "admin.incidentText.privilege": "必要な権限：{privilege}",
+  "admin.incidentText.provider": "{use} のモデルプロバイダの品質が低下",
   "admin.incidentText.reason": "{component} の AIOps インシデント（{severity}）",
   "admin.incidentText.resolve": "解決済みにする",
-  "admin.incidentText.retries": "バックグラウンド タスク {id}（{label}）は再試行の上限に達し、失敗しました。",
-  "admin.incidentText.runbook": "運用手順書: {skill}",
-  "admin.incidentText.security": "セキュリティ アラート センター: {kind}（イベント {count, number} 件）。",
+  "admin.incidentText.retries": "バックグラウンドタスク {id}（{label}）は再試行の上限に達し、失敗しました。",
+  "admin.incidentText.runbook": "運用手順書：{skill}",
+  "admin.incidentText.security": "セキュリティアラートセンター：{kind}（イベント {count, number} 件）。",
   "admin.incidentText.stewards":
     "関連シグナル {count, number} 件から {severity} のインシデントを作成し、{privilege} 権限の保有者と管理担当者 {stewards, number} 名に割り当てました。",
-  "admin.incidentText.task": "バックグラウンド タスクをデッドレター キューに移動（{label}）",
+  "admin.incidentText.task": "バックグラウンドタスクをデッドレターキューに移動（{label}）",
   "admin.notify.emergencyStop.activated": "P0：組織全体の緊急停止が有効になりました",
   "admin.notify.emergencyStop.activatedBody":
-    "{actor} が緊急停止を有効にしました。理由：{reason}。ワークスペース エージェントの自動起動と AIOps の自動修復を一時停止しました。",
+    "{actor} が緊急停止を有効にしました。理由：{reason}。ワークスペースエージェントの自動起動と AIOps の自動修復を一時停止しました。",
   "admin.notify.emergencyStop.lifted": "組織全体の緊急停止が解除されました",
   "admin.notify.emergencyStop.liftNote": "（{note}）",
   "admin.notify.emergencyStop.liftedBody":
-    "{actor} が緊急停止を解除しました{note}。ワークスペース エージェントの自動起動と AIOps の巡回チェックを再開できます。",
+    "{actor} が緊急停止を解除しました{note}。ワークスペースエージェントの自動起動と AIOps の巡回チェックを再開できます。",
   "admin.notify.incident.opened": "運用インシデント（{severity}）：{title}",
   "admin.notify.incident.openedBody":
-    "コンポーネント {component} の問題を権限 {privilege} の所有者に通知しました。管理コンソールのアラート センターで診断してください。",
+    "コンポーネント {component} の問題を {privilege} 権限の保有者に通知しました。管理コンソールのアラートセンターで診断してください。",
   "admin.notify.patrol.budget_exhaustion": "運用予測（{severity}）：モデルの月間予算が残りわずかです",
   "admin.notify.patrol.budget_exhaustion.body":
     "モデルの支出が予算の {percent, number, ::percent scale/0.01} に達しました。約 {days, number} 日後に予算を使い切る見込みです。",
@@ -128,7 +130,7 @@ export default {
   "admin.patrol.budget": "現在のモデル支出は月間予算の {percent, number, ::percent scale/0.01} です。",
   "admin.patrol.budgetAlert": "モデル支出が予算の {percent, number, ::percent scale/0.01} に到達",
   "admin.patrol.budgetDegraded":
-    "現在のモデル支出は月間予算の {percent, number, ::percent scale/0.01} です。サービス品質が低下したプロバイダ: {count, number} 件。",
+    "現在のモデル支出は月間予算の {percent, number, ::percent scale/0.01} です。サービス品質が低下したプロバイダ：{count, number} 件。",
   "admin.patrol.budgetLow": "モデルの月間予算が残りわずかです",
   "admin.patrol.budgetWarning":
     "モデルの支出が予算の {percent, number, ::percent scale/0.01} に達しました。約 {days, number} 日後に予算を使い切る見込みです。",
@@ -136,7 +138,7 @@ export default {
   "admin.patrol.date": "証明書の有効期限は {date, date, medium} です。",
   "admin.patrol.days": "約 {days, number} 日後にディスクがいっぱいになります",
   "admin.patrol.degraded":
-    "サービス品質が低下したプロバイダ: {count, number} 件。今月のモデル支出: {amount, number, ::.00} 米ドル（月間予算の上限なし）。",
+    "サービス品質が低下したプロバイダ：{count, number} 件。今月のモデル支出：{amount, number, ::.00} 米ドル（月間予算の上限なし）。",
   "admin.patrol.diagnosis":
     "AI モデルが未設定のため、アシスタントの診断は利用できません。「管理コンソール › アプリ › AI モデルとポリシー」でモデル接続を設定すると、AI による診断が有効になります。手順書に基づくルールチェックは引き続き利用できます。",
   "admin.patrol.disk": "ディスクの空き容量と使用量の増加予測",
@@ -150,12 +152,12 @@ export default {
     "現在のペースでは約 {days, number} 日後にディスクがいっぱいになります（予測日：{date, date, medium}）。",
   "admin.patrol.growth":
     "ディスク使用率は {percent, number, ::percent scale/0.01} です。このペースでは約 {days, number} 日後に満杯になります。",
-  "admin.patrol.models": "モデル プロバイダへの支出と月間予算の比較",
-  "admin.patrol.nearest": "次の TLS 証明書の有効期限まであと {days, number} 日です。",
+  "admin.patrol.models": "モデルプロバイダへの支出と月間予算の比較",
+  "admin.patrol.nearest": "最も期限が近い TLS 証明書の有効期限まであと {days, number} 日です。",
   "admin.patrol.noCert": "このノードで監視しているローカルの TLS 証明書ファイルはありません。",
   "admin.patrol.overdue": "バックアップの検証期限を超過（{hours, number} 時間）",
   "admin.patrol.prediction": "TLS 証明書の有効期限は約 {days, number} 日後（{date, date, medium}）です。",
-  "admin.patrol.providerWarning": "品質が低下した AI モデル プロバイダ接続: {count, number} 件",
+  "admin.patrol.providerWarning": "品質が低下した AI モデルプロバイダ接続：{count, number} 件",
   "admin.patrol.queueSummary": "キュー：待機中 {queued, number} 件、失敗 {failed, number} 件。",
   "admin.patrol.queues": "タスクキューの長さとワーカーの健全性",
   "admin.patrol.restore": "復元したサーバーはバックアップ検証待ちで保留中",
@@ -165,15 +167,15 @@ export default {
   "admin.patrol.sync": "データ同期とインポートのパイプライン",
   "admin.patrol.syncFailed": "データ同期エラー：{count, number} 件。",
   "admin.patrol.syncOk": "すべてのデータ同期パイプラインが正常です。",
-  "admin.patrol.uncapped": "今月のモデル支出: {amount, number, ::.00} 米ドル（月間予算の上限なし）。",
+  "admin.patrol.uncapped": "今月のモデル支出：{amount, number, ::.00} 米ドル（月間予算の上限なし）。",
   "admin.patrol.usage": "ディスク使用率は {percent, number, ::percent scale/0.01} です。",
   "admin.patrol.verify": "復元後にサーバーが保留状態で起動しました。管理者の検証が必要です。",
-  "admin.posture.auth.mfa.current": "2 段階認証：{step}、セキュリティ キー：{keys}",
+  "admin.posture.auth.mfa.current": "2 段階認証：{step}、セキュリティキー：{keys}",
   "admin.posture.auth.mfa.fail": "メンバーは第 2 の認証要素なしで、パスワードだけでログインできます。",
-  "admin.posture.auth.mfa.pass": "2 段階認証：{step}、セキュリティ キー：{keys}。",
+  "admin.posture.auth.mfa.pass": "2 段階認証：{step}、セキュリティキー：{keys}。",
   "admin.posture.auth.mfa.recommendation":
-    "流出した認証情報の悪用やフィッシングを防ぐため、全メンバーに 2 段階認証またはハードウェア セキュリティ キーを義務付けてください。",
-  "admin.posture.auth.mfa.title": "2 段階認証またはハードウェア セキュリティ キーを必須にする",
+    "流出した認証情報の悪用やフィッシングを防ぐため、全メンバーに 2 段階認証またはハードウェアセキュリティキーを義務付けてください。",
+  "admin.posture.auth.mfa.title": "2 段階認証またはハードウェアセキュリティキーを必須にする",
   "admin.posture.auth.password_policy.current":
     "最小文字数：{length, number} 文字、強度チェック：{strong}、再利用の許可：{reuse}",
   "admin.posture.auth.password_policy.fail":
@@ -181,8 +183,8 @@ export default {
   "admin.posture.auth.password_policy.pass":
     "最小文字数：{length, number} 文字。強度チェックが有効で、再利用は禁止されています。",
   "admin.posture.auth.password_policy.recommendation":
-    "パスワードの最小文字数を 12 以上に設定し、強力なパスワードを必須にして、再利用を禁止してください。",
-  "admin.posture.auth.password_policy.title": "組織のパスワード ポリシーを強化",
+    "パスワードの最小文字数を 12 文字以上に設定し、強力なパスワードを必須にして、再利用を禁止してください。",
+  "admin.posture.auth.password_policy.title": "組織のパスワードポリシーを強化",
   "admin.posture.auth.session_lifetime.current": "ウェブ：{web, number} 時間、接続済みアプリ：{apps, number} 時間",
   "admin.posture.auth.session_lifetime.fail":
     "ウェブ：{web, number} 時間、接続済みアプリ：{apps, number} 時間。推奨上限はそれぞれ 168 時間と 24 時間です。",
@@ -195,8 +197,8 @@ export default {
   "admin.posture.auth.sso.pass":
     "組織で有効な SSO プロバイダは {count, number} 件です。{deployment, select, yes {デプロイ環境の OIDC も有効です。} other {}}",
   "admin.posture.auth.sso.recommendation":
-    "シングル サインオンで SAML 2.0 または OIDC を使って Okta、Microsoft Entra ID、Google Workspace のいずれかに接続し、ID のライフサイクルを一元管理します。",
-  "admin.posture.auth.sso.title": "企業向けシングル サインオンを設定（OIDC または SAML 2.0）",
+    "「シングルサインオン」で SAML 2.0 または OIDC を使って Okta、Microsoft Entra ID、Google Workspace のいずれかに接続し、ID ライフサイクルを一元管理してください。",
+  "admin.posture.auth.sso.title": "企業向けシングルサインオンを設定（OIDC または SAML 2.0）",
   "admin.posture.directory.admin_hygiene.current": "参加ポリシー：{policy}、管理者：{admins, number}/{members, number}",
   "admin.posture.directory.admin_hygiene.excess":
     "アクティブなメンバー {members, number} 人のうち {admins, number} 人が組織の管理者です。",
@@ -208,10 +210,10 @@ export default {
   "admin.posture.directory.admin_hygiene.title": "管理者の権限を最小限にし、参加ポリシーを制限",
   "admin.posture.directory.scim.current": "有効なトークン：{count, number} 件",
   "admin.posture.directory.scim.fail":
-    "受信用の SCIM 2.0 プロビジョニング トークンが有効になっていません。退職時にはアカウントを手動で停止する必要があります。",
-  "admin.posture.directory.scim.pass": "有効な SCIM 2.0 プロビジョニング トークンを {count, number} 件設定済みです。",
+    "受信用の SCIM 2.0 プロビジョニングトークンが有効になっていません。退職時にはアカウントを手動で停止する必要があります。",
+  "admin.posture.directory.scim.pass": "有効な SCIM 2.0 プロビジョニングトークンを {count, number} 件設定済みです。",
   "admin.posture.directory.scim.recommendation":
-    "スコープを限定した SCIM 2.0 ベアラートークンを作成し、Okta、Microsoft Entra ID、Google Cloud Identity のいずれかに接続して、従業員アカウントの無効化と同時にセッションを終了します。",
+    "スコープを限定した SCIM 2.0 ベアラートークンを作成し、Okta、Microsoft Entra ID、Google Cloud Identity のいずれかに接続して、アカウントを無効化した従業員のセッションを即座に終了できるようにしてください。",
   "admin.posture.directory.scim.title": "受信 SCIM 2.0 でユーザーの退職処理を自動化",
   "admin.posture.governance.retention.current": "ルール：{rules, number}、ホールド：{holds, number}",
   "admin.posture.governance.retention.fail": "この組織には保持ルールも訴訟ホールドも設定されていません。",
@@ -232,9 +234,9 @@ export default {
   "admin.posture.sharing.trusted_domains.fail":
     "メンバーは任意の外部ドメインとファイルを共有し、ゲストを招待したりメッセージを送ったりできます。",
   "admin.posture.sharing.trusted_domains.pass":
-    "外部共有は確認済みの信頼できるパートナー ドメイン（{count, number} 件）に限定されています。",
+    "外部共有は確認済みの信頼できるパートナードメイン（{count, number} 件）に限定されています。",
   "admin.posture.sharing.trusted_domains.recommendation":
-    "「信頼できるパートナー ドメイン」を有効にして、未承認の外部ドメインへの意図しないデータ流出を防ぎます。",
+    "「信頼できるパートナードメイン」を有効にして、未承認の外部ドメインへの意図しないデータ流出を防いでください。",
   "admin.posture.sharing.trusted_domains.title": "外部共有とゲストの招待を信頼できるドメインに限定",
   "admin.posture.sharing.trusted_domains.unrestricted": "外部ドメインの制限なし",
   "admin.posture.transport.https.current": "必須：{enabled}、デプロイ先 URL：{scheme}",
@@ -243,7 +245,8 @@ export default {
   "admin.posture.transport.https.recommendation":
     "ワークスペースを HTTPS で提供し、「暗号化接続を必須にする」を有効にして、すべてのログイン、API 呼び出し、SCIM リクエストに TLS を適用してください。",
   "admin.posture.transport.https.title": "HTTPS/TLS 暗号化接続を必須にする",
-  "admin.posture.transport.https.url": "暗号化接続は必須ですが、ワークスペースのアドレスが HTTPS ではありません。",
+  "admin.posture.transport.https.url":
+    "「暗号化接続を必須にする」がオンになっていますが、ワークスペースのアドレスが HTTPS ではありません。",
   "admin.posture.value.anyone": "全員",
   "admin.posture.value.configured": "設定済み",
   "admin.posture.value.disabled": "無効",
@@ -260,50 +263,50 @@ export default {
   "admin.runbook.authCause":
     "漏えいした認証情報による攻撃、SAML IdP 証明書の期限切れ、またはセッションの乗っ取りが考えられます。",
   "admin.runbook.authState": "異常な認証失敗、SSO 拒否、または機密性の高い権限への昇格が検出されました。",
-  "admin.runbook.backlog": "インシデントの証拠にキューの滞留またはワーカーの障害が報告されています。",
+  "admin.runbook.backlog": "インシデント情報でキューの滞留またはワーカーの障害が報告されています。",
   "admin.runbook.backup": "最近のバックアップの完了状況と復元の検証状況を確認",
   "admin.runbook.backupCause":
     "バックアップ先に接続できない、認証情報が期限切れ、またはダンプ中にディスク容量が不足した可能性があります。",
   "admin.runbook.backupFallback":
-    "再実行前にオブジェクト ストレージの認証情報とバックアップ先の空き容量を確認してください。",
+    "再実行前にオブジェクトストレージの認証情報とバックアップ先の空き容量を確認してください。",
   "admin.runbook.backupInfo":
-    "バックアップ スナップショットをすぐに作成し、既存のスナップショットを上書きせずに SHA-256 マニフェストを検証します。",
+    "バックアップスナップショットをすぐに作成し、既存のスナップショットを上書きせずに SHA-256 マニフェストを検証します。",
   "admin.runbook.backupRun": "検証付きバックアップを実行してアーカイブの整合性を確認",
   "admin.runbook.backupState":
     "定期バックアップの検証で、古いバックアップ、ファイルの欠落、または作成失敗が報告されました。",
   "admin.runbook.backupVerify":
-    "バックアップ ジョブが正常に完了し、アーカイブのチェックサムが一致することを確認してください。",
+    "バックアップジョブが正常に完了し、アーカイブのチェックサムが一致することを確認してください。",
   "admin.runbook.bounceCause": "認証または転送の品質低下直後に、送信メールのバウンス率が急増しました。",
   "admin.runbook.bounces": "最近の送信メールでバウンスや配信延期が増えています。",
-  "admin.runbook.breaker": "{name} のサーキット ブレーカーと直近の稼働状況を確認",
-  "admin.runbook.certAlert": "関連するインシデントの証拠に証明書の期限切れアラートがあります。",
+  "admin.runbook.breaker": "{name} のサーキットブレーカーと直近の稼働状況を確認",
+  "admin.runbook.certAlert": "関連するインシデント情報に証明書の期限切れアラートがあります。",
   "admin.runbook.certCause": "ACME による自動更新に失敗したか、手動で設定した TLS 証明書の期限が近づいています。",
   "admin.runbook.certCount": "14 日以内に {count, number} 件の証明書の有効期限が切れます。",
   "admin.runbook.certificate": "使用中の HTTPS、LAN、ゲートウェイ用 TLS 証明書の有効期限を確認",
   "admin.runbook.cleanup": "期限切れのエクスポートとゴミ箱の項目を削除し、容量制限を調整",
   "admin.runbook.cleanupFallback":
-    "ホストのボリュームを拡張するか、S3 互換オブジェクト ストレージを設定してください (`WORKSPACE_STORAGE=s3`)。",
+    "ホストのボリュームを拡張するか、S3 互換オブジェクトストレージを設定してください (`WORKSPACE_STORAGE=s3`)。",
   "admin.runbook.cleanupInfo":
     "法的保全の対象外で期限切れの一時エクスポートを削除し、ユーザーごとのストレージのしきい値を引き下げます。",
   "admin.runbook.cleanupVerify":
     "ディスクの空き容量が増え、満杯になるまでの予測日数が 60 日を超えることを確認してください。",
   "admin.runbook.collab": "リアルタイム共同編集の WebSocket ルームとデータベースの準備状況を確認",
   "admin.runbook.collabCause":
-    "共同編集サービスの再起動、データベース接続プールの競合、またはプロキシの WebSocket アイドル タイムアウトが考えられます。",
-  "admin.runbook.collabState": "インシデントの証拠に共同編集セッションの品質低下が報告されています。",
+    "共同編集サービスの再起動、データベース接続プールの競合、またはプロキシの WebSocket アイドルタイムアウトが考えられます。",
+  "admin.runbook.collabState": "インシデント情報で共同編集セッションの品質低下が報告されています。",
   "admin.runbook.contact":
-    "登録された外部連絡先: {contact}。担当者が直接連絡するための表示です。メールは自動送信されません。",
-  "admin.runbook.credential.aging_key": "API キーの有効期限が近づいています",
+    "登録された外部連絡先：{contact}。担当者が直接連絡するための表示用です。メールは自動送信されません。",
+  "admin.runbook.credential.aging_key": "有効期限が近い API キー",
   "admin.runbook.credential.oauth_refresh_error": "OAuth 更新エラー",
   "admin.runbook.credential.refused_signin": "ログイン拒否",
   "admin.runbook.credentialCause": "外部接続の認証情報に問題があり（{issue}）、失敗が繰り返されています。",
   "admin.runbook.credentialIssue":
     "認証情報に問題があります（{issue}）。担当者が管理コンソールで認証情報を更新してください。外部管理者の認証情報を求めないでください。",
   "admin.runbook.credentials": "認証情報、コールバック、同期遅延の指標を確認",
-  "admin.runbook.disk": "ホストのディスク容量とストレージ プールの使用量を確認",
+  "admin.runbook.disk": "ホストのディスク容量とストレージプールの使用量を確認",
   "admin.runbook.diskCause":
-    "バイナリ オブジェクト、エクスポート、録画の急増や、保持期限を過ぎたゴミ箱の項目や作業コピーがストレージを消費しています。",
-  "admin.runbook.diskState": "インシデントの証拠からディスク容量の不足または枯渇の予測が確認されました。",
+    "バイナリオブジェクト、エクスポート、録画の急増や、保持期限を過ぎたゴミ箱の項目や作業コピーがストレージを消費しています。",
+  "admin.runbook.diskState": "インシデント情報からディスク容量の不足または枯渇の予測が確認されました。",
   "admin.runbook.dns": "ドメインの DNS、SPF、DKIM、DMARC レコードを検証",
   "admin.runbook.dnsCause": "DNS または DKIM レコードの変更により、受信メールサーバーでの認証に失敗しました。",
   "admin.runbook.drift": "DNS または DKIM の認証レコードにずれがあり、受信サーバーが未認証のメールを拒否しています。",
@@ -314,40 +317,39 @@ export default {
   "admin.runbook.fallbackInfo":
     "障害のあるプロバイダ接続をテストし、対象ロールの割り当てを設定済みの代替モデルに変更します。",
   "admin.runbook.fallbackVerify":
-    "`models.connection.test` が成功し、Copilot と AI の呼び出しがプロバイダ エラーなしで完了することを確認してください。",
+    "`models.connection.test` が成功し、Copilot と AI の呼び出しがプロバイダエラーなしで完了することを確認してください。",
   "admin.runbook.held":
-    "ワークスペースのフローを保護するため、サーキット ブレーカーが {name} を隔離しました（保留した実行: {count, number} 件）。",
-  "admin.runbook.isolated": "ワークスペースのフローを保護するため、サーキット ブレーカーが {name} を隔離しました。",
+    "ワークスペースのフローを保護するため、サーキットブレーカーが {name} を隔離しました（保留中の実行：{count, number} 件）。",
+  "admin.runbook.isolated": "ワークスペースのフローを保護するため、サーキットブレーカーが {name} を隔離しました。",
   "admin.runbook.mailCause": "送信メールのリレーまたはドメイン認証を確認する必要があります。",
   "admin.runbook.mailDelivery": "送信メールの配信とバウンスの計測データを確認",
   "admin.runbook.mailTls": "メール転送用 TLS 証明書の有効期限を確認",
   "admin.runbook.modelCause":
     "上流のモデル API の障害やレート制限、API キーの失効、または組織の月間支出が上限に近づいている可能性があります。",
-  "admin.runbook.modelState": "モデル プロバイダのエラー、遅延の増加、または月間予算のしきい値超過が発生しています。",
-  "admin.runbook.models": "モデル プロバイダの稼働状況、エラー率、予算消化額を確認",
-  "admin.runbook.noBounces": "インシデントの証拠にバウンス急増の兆候はありません。",
+  "admin.runbook.modelState": "モデルプロバイダのエラー、遅延の増加、または月間予算のしきい値超過が発生しています。",
+  "admin.runbook.models": "モデルプロバイダの稼働状況、エラー率、予算消化額を確認",
+  "admin.runbook.noBounces": "インシデント情報にバウンス急増の兆候はありません。",
   "admin.runbook.noDrift": "調査データに DNS または DKIM レコードの変更は見られません。",
   "admin.runbook.outside": "外部接続",
-  "admin.runbook.outsideCause":
-    "{name} の外部エンドポイントで連続エラーがサーキット ブレーカーのしきい値を超えました。",
+  "admin.runbook.outsideCause": "{name} の外部エンドポイントで連続エラーがサーキットブレーカーのしきい値を超えました。",
   "admin.runbook.pause": "不具合のあるデータ接続をテストし、失敗しているフローを一時停止",
   "admin.runbook.pauseFallback":
     "管理コンソールの「アプリ › データ同期」で外部接続の認証情報を更新し、スキーマの変更を確認してください。",
   "admin.runbook.pauseInfo":
-    "エラーの連発を防ぐため、失敗している自動同期を一時停止し、同期済みレコードを削除せずに接続をテストします。",
+    "大量のエラー発生を防ぐため、失敗している自動同期を一時停止し、同期済みレコードを削除せずに接続をテストします。",
   "admin.runbook.pauseVerify": "接続テストに合格し、最終同期時刻が正常に更新されることを確認してください。",
   "admin.runbook.probe": "{name} を確認し、復旧していれば保留中の実行を再開",
   "admin.runbook.probeFallback":
     "失敗する呼び出しを隔離するためブレーカーは開いたままにし、指定の担当者に外部連絡先と直接調整するよう通知してください。自動メール送信は禁止です。外部管理者の認証情報を求めないでください。",
   "admin.runbook.probeInfo":
-    "接続のサーキット ブレーカーを半開にして読み取り専用の確認を 1 回行います。正常ならブレーカーを閉じて保留中のフローを再開します。外部システムの修復や外部へのメール送信は行いません。",
+    "接続のサーキットブレーカーを半開にして読み取り専用の確認を 1 回行います。正常ならブレーカーを閉じて保留中のフローを再開します。外部システムの修復や外部へのメール送信は行いません。",
   "admin.runbook.probeVerify":
     "automation.health.get で breakerState === 'closed' が返され、保留中の実行が再開したことを確認してください。",
   "admin.runbook.queueCause":
-    "ワーカーの停止や保留、依存先のサーキット ブレーカーの作動、または失敗を繰り返すタスクの蓄積が考えられます。",
+    "ワーカーの停止や保留、依存先のサーキットブレーカーの作動、または失敗を繰り返すタスクの蓄積が考えられます。",
   "admin.runbook.queueState":
-    "キュー: 待機 {queued, number} 件、再試行中 {retrying, number} 件、失敗 {failed, number} 件。送信トレイの遅延: {lag, number} 秒。",
-  "admin.runbook.queues": "バックグラウンド タスクのキューの深さ、再試行、送信トレイの遅延を確認",
+    "キュー：待機中 {queued, number} 件、再試行中 {retrying, number} 件、失敗 {failed, number} 件。送信トレイの遅延：{lag, number} 秒。",
+  "admin.runbook.queues": "バックグラウンドタスクのキューの深さ、再試行、送信トレイの遅延を確認",
   "admin.runbook.recheck": "ドメインの DNS と DKIM のレコードを再検証し、メール送信をテスト",
   "admin.runbook.recheckFallback":
     "メールゲートウェイのルーティング規則を確認し、一時的に予備の SMTP リレーに切り替えてください。",
@@ -357,14 +359,14 @@ export default {
     "現在の DNS と DKIM の検証に合格し、バウンスなしでテスト配信が成功することを確認してください。",
   "admin.runbook.release": "クラスターノードのバージョンを確認し、正常なら復元後の保留を解除",
   "admin.runbook.releaseFallback":
-    "BP44 のロールバック手順に従い、アップグレード前に検証済みのバックアップ スナップショットを復元してください。",
+    "BP44 のロールバック手順に従い、アップグレード前に検証済みのバックアップスナップショットを復元してください。",
   "admin.runbook.releaseInfo":
     "各ノードのスキーマの整合性を検証し、すべての準備状況チェックに合格すると復元後の保留を解除します。",
   "admin.runbook.releaseVerify":
     "`/workspace-api/health/ready` が 200 を返し、すべてのクラスターノードのバージョンが一致することを確認してください。",
   "admin.runbook.renew": "期限が近い TLS 証明書を更新してエンドポイントを再読み込み",
   "admin.runbook.renewFallback":
-    "ACME チャレンジで DNS または HTTP に接続できるか確認してください。管理コンソールの「アカウント › HTTPS とデバイスの信頼」で代わりの証明書を手動でアップロードしてください。",
+    "ACME チャレンジで DNS または HTTP に接続できるか確認し、管理コンソールの「アカウント › HTTPS とデバイスの信頼」から手動で証明書をアップロードしてください。",
   "admin.runbook.renewInfo":
     "現在のデータベース接続を維持したまま、TLS 証明書を更新して HTTPS エンドポイントを再読み込みします。",
   "admin.runbook.renewVerify":
@@ -379,21 +381,21 @@ export default {
   "admin.runbook.revokeFallback":
     "侵入が続いている疑いがある場合、組織全体の緊急停止を有効にし、SSO 署名鍵をローテーションしてください。",
   "admin.runbook.revokeInfo":
-    "対象セッションを直ちにログアウトし、ユーザー アカウントを削除せずにログイン ポリシーを強化します。",
+    "対象セッションを直ちにログアウトし、ユーザーアカウントを削除せずにログインポリシーを強化します。",
   "admin.runbook.revokeVerify":
-    "ログイン失敗率が下がり、対象アカウントに不正なアクティブ セッションがないことを確認してください。",
+    "ログイン失敗率が下がり、対象アカウントに不正なアクティブセッションがないことを確認してください。",
   "admin.runbook.rooms":
-    "アクティブな共同編集ルーム: {rooms, number}、参加者: {people, number}、有効な接続: {sockets, number}。",
+    "アクティブな共同編集ルーム：{rooms, number}、参加者：{people, number}、有効な接続：{sockets, number}。",
   "admin.runbook.rotate": "期限が近いメール転送用 TLS 証明書を入れ替える",
   "admin.runbook.rotateFallback":
-    "管理コンソールの「アカウント › HTTPS とデバイスの信頼」で代わりの証明書を手動でアップロードしてください。",
+    "管理コンソールの「アカウント › HTTPS とデバイスの信頼」で交換用の証明書を手動でアップロードしてください。",
   "admin.runbook.rotateInfo":
     "メール転送用 TLS 証明書の更新を開始し、待機中のメールを破棄せずにリスナーの証明書を再読み込みします。",
   "admin.runbook.rotateVerify":
     "更新後の TLS 証明書の有効期間が 30 日を超え、STARTTLS ハンドシェイクが成功することを確認してください。",
   "admin.runbook.save": "共同編集データベースへの接続を確認して未保存の変更をすべて書き込む",
   "admin.runbook.saveFallback":
-    "リバース プロキシの WebSocket タイムアウト設定を確認し、`apps/collab` プロセスを再起動してください。",
+    "リバースプロキシの WebSocket タイムアウト設定を確認し、`apps/collab` プロセスを再起動してください。",
   "admin.runbook.saveInfo":
     "共同編集ストレージの状態を確認し、未保存の編集セッションがデータを失わずに再接続できるようにします。",
   "admin.runbook.saveVerify":
@@ -411,21 +413,21 @@ export default {
   "admin.runbook.upgrade": "デプロイの準備状況、バージョン、復元後の保留状態を確認",
   "admin.runbook.upgradeCause":
     "アップグレード後の移行チェック失敗、復元後のワーカー保留、またはクラスターノード間のバージョン不一致が考えられます。",
-  "admin.runbook.upgradeState": "インシデントの証拠にアップグレードまたは移行の問題が示されています。",
+  "admin.runbook.upgradeState": "インシデント情報でアップグレードまたは移行の問題が示されています。",
   "admin.runbook.usage":
     "ディスク使用率は {percent, number, ::percent scale/0.01} です（空き容量 {available, number} GiB）。",
   "admin.runbook.valid": "有効な TLS 証明書に 14 日以内に期限が切れるものはありません。",
-  "admin.runbook.version": "バージョン {version} · 状態: {status} · ワーカー: {worker}",
+  "admin.runbook.version": "バージョン {version} · 状態：{status} · ワーカー：{worker}",
   "admin.stop.activated": "状態：有効",
   "admin.stop.by": "有効にした人：{actor}",
   "admin.stop.lifted": "状態：解除済み",
   "admin.stop.liftedBy": "解除した人：{actor}",
-  "admin.stop.manage": "管理コンソールのアラート センターで緊急停止を管理",
+  "admin.stop.manage": "管理コンソールのアラートセンターで緊急停止を管理",
   "admin.stop.note": "メモ：{note}",
-  "admin.stop.open": "管理コンソールのアラート センターを開く",
+  "admin.stop.open": "管理コンソールのアラートセンターを開く",
   "admin.stop.reason": "理由：{reason}",
-  "admin.verify.breaker": "サーキット ブレーカーが閉じました。保留中の実行を {count, number} 件再開しました。",
-  "admin.verify.breakerOpen": "フローを保護するため、サーキット ブレーカーは開いたままです。",
+  "admin.verify.breaker": "サーキットブレーカーが閉じました。保留中の実行を {count, number} 件再開しました。",
+  "admin.verify.breakerOpen": "フローを保護するため、サーキットブレーカーは開いたままです。",
   "admin.verify.collaboration": "共同編集の準備が整い、データベースに接続されています。",
   "admin.verify.confirmed": "ライブチェックで復旧を確認しました。{detail}",
   "admin.verify.disk": "ディスク使用量を取得できませんでした。",
@@ -434,7 +436,7 @@ export default {
   "admin.verify.failed": "修復機能 {capability} の実行に失敗しました。",
   "admin.verify.next": "手順書の次のステップ（{id}）：{title}。代替手順：{fallback}",
   "admin.verify.no": "いいえ",
-  "admin.verify.noConnection": "インシデントの証拠にチェック対象の connectionId がありません。",
+  "admin.verify.noConnection": "インシデント情報にチェック対象の connectionId がありません。",
   "admin.verify.noModel": "テストできる有効な AI モデル接続がありません。",
   "admin.verify.noProviders": "モデルプロバイダの稼働状況を取得できません。",
   "admin.verify.noSecurity": "ログインの安全性を確認できませんでした。",
@@ -448,7 +450,7 @@ export default {
     "キュー：失敗 {failed, number} 件（前回 {before, number} 件）、待機中 {queued, number} 件、送信トレイの遅延 {lag, number} 秒。ワーカー：{worker}。",
   "admin.verify.recommend": "{summary} 推奨する次の手順：{next}",
   "admin.verify.risk":
-    "重大度の高いセキュリティ チェックが {count, number} 件未対応です。対象のログイン ポリシーを適用するか、緊急停止を有効にしてください。",
+    "重大度の高いセキュリティチェックが {count, number} 件未対応です。対象のログインポリシーを適用するか、緊急停止を有効にしてください。",
   "admin.verify.secure": "対処が必要な重大度の高いログインチェックはありません。",
   "admin.verify.sender":
     "送信サービスの準備ができています。テストメールがキューに追加され、14 日以内に期限が切れる TLS 証明書はありません。",

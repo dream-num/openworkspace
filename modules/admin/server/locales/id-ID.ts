@@ -2,8 +2,8 @@ export default {
   "admin.alertText.attempts":
     "{name} ({id}) gagal melakukan autentikasi {count, number} kali dalam {minutes, number} menit.",
   "admin.alertText.downloaded":
-    "{name} ({id}) mendownload atau mengekspor {count, number} file dalam {minutes, number} menit.",
-  "admin.alertText.downloads": "Volume download tidak biasa ({count, number} file)",
+    "{name} ({id}) mengunduh atau mengekspor {count, number} file dalam {minutes, number} menit.",
+  "admin.alertText.downloads": "Volume unduhan tidak biasa ({count, number} file)",
   "admin.alertText.export": "Ekspor data organisasi diminta",
   "admin.alertText.grant": "Hak administrator diberikan",
   "admin.alertText.granted": "{actor} menetapkan peran organisasi “{role}” kepada anggota {user}.",
@@ -21,7 +21,7 @@ export default {
   "admin.alertText.updated": "{name} memperbarui anggota {id} dengan peran organisasi “{role}”.",
   "admin.explain.active": "Sumber nilai aktif: {layer}.",
   "admin.explain.blocked":
-    "{key} dikunci oleh {lock}. Pengaturan di tingkat {scope} tidak dapat mengganti nilai {value} dari {source}.",
+    "{key} dikunci oleh {lock}. Setelan di tingkat {scope} tidak dapat mengganti nilai {value} dari {source}.",
   "admin.explain.direct": "{key} menggunakan nilai {value} yang diatur langsung di {source}.",
   "admin.explain.floor": "Batas minimum keamanan",
   "admin.explain.inherited": "{key} mewarisi nilai {value} dari {source}.",
@@ -38,12 +38,13 @@ export default {
   "admin.explain.locked":
     "{key} dikunci oleh {lock}. Tingkat yang lebih rendah tidak dapat mengganti nilai {value} dari {source}.",
   "admin.explain.narrowed":
-    "{key} ({rule}): {scope} ({own}) tidak dapat melonggarkan batas yang lebih ketat {value} dari {source}.",
+    "{key} ({rule}): {scope} ({own}) tidak dapat melonggarkan nilai {value} yang lebih ketat dari {source}.",
   "admin.explain.notSet": "[belum diatur]",
   "admin.explain.secretSet": "[rahasia diatur]",
   "admin.explain.stored": "Nilai diatur pada tingkat ini ({layer}).",
   "admin.exportSource.admin": "Administrasi",
-  "admin.exportSource.admin.description": "Pengaturan organisasi tanpa rahasia dan entri log audit terbaru.",
+  "admin.exportSource.admin.description":
+    "Setelan konfigurasi organisasi (tanpa rahasia) dan catatan log audit terbaru.",
   "admin.exportSource.calendar": "Kalender",
   "admin.exportSource.calendar.description":
     "Kalender organisasi, acara, dan kalender bisnis tanpa token pengelolaan tamu.",
@@ -54,7 +55,7 @@ export default {
     "Kontak buku alamat pribadi, label, kontak lainnya, dan kontak eksternal bersama organisasi.",
   "admin.exportSource.drive": "Drive",
   "admin.exportSource.drive.description":
-    "Metadata katalog Drive, drive bersama dan keanggotaannya, snapshot dokumen Office, file yang diunggah, dan komponen file.",
+    "Metadata katalog Drive, Drive bersama dan keanggotaannya, snapshot dokumen Office, file yang diunggah, dan komponen file.",
   "admin.exportSource.mail": "Email",
   "admin.exportSource.mail.description":
     "Penetapan kotak surat, alias email, metadata pengiriman, dan aturan email organisasi tanpa kredensial atau token.",
@@ -69,11 +70,11 @@ export default {
   "admin.incidentText.diagnose": "Diagnosis",
   "admin.incidentText.drift": "Perubahan skema sinkronisasi data terdeteksi ({id})",
   "admin.incidentText.failure": "Alur {id} beralih ke status gagal ({code}).",
-  "admin.incidentText.fallback": "Semua penyedia untuk {use} gagal. Kini hanya aturan yang digunakan.",
+  "admin.incidentText.fallback": "Semua penyedia untuk {use} gagal; beralih ke mode khusus aturan.",
   "admin.incidentText.flow": "Alur otomatisasi gagal ({id})",
   "admin.incidentText.mail": "Insiden pengiriman email · Sinyal terkait: {count, number}",
   "admin.incidentText.multiple": "Insiden operasional pada {component} · Sinyal terkait: {count, number}",
-  "admin.incidentText.open": "Periksa insiden di pusat notifikasi Admin",
+  "admin.incidentText.open": "Periksa insiden di Pusat Peringatan Admin",
   "admin.incidentText.opened":
     "Insiden {severity} dibuka berdasarkan {count, number} sinyal terkait dan diteruskan kepada pemegang hak {privilege}.",
   "admin.incidentText.paused":
@@ -81,18 +82,18 @@ export default {
   "admin.incidentText.predicted.budget_exhaustion":
     "Prediksi pemeriksaan harian: anggaran model habis pada {date, date, medium}.",
   "admin.incidentText.predicted.certificate_expiry":
-    "Prediksi pemeriksaan harian: sertifikat TLS berakhir pada {date, date, medium}.",
+    "Prediksi pemeriksaan harian: sertifikat TLS kedaluwarsa pada {date, date, medium}.",
   "admin.incidentText.predicted.disk_full": "Prediksi pemeriksaan harian: disk penuh pada {date, date, medium}.",
   "admin.incidentText.predicted.queue_backlog":
     "Prediksi pemeriksaan harian: antrean tugas menumpuk pada {date, date, medium}.",
-  "admin.incidentText.predictions": "Periksa prediksi di pusat notifikasi Admin",
+  "admin.incidentText.predictions": "Periksa prediksi di Pusat Peringatan Admin",
   "admin.incidentText.privilege": "Hak yang diperlukan: {privilege}",
   "admin.incidentText.provider": "Layanan penyedia model untuk {use} menurun",
   "admin.incidentText.reason": "Insiden AIOps {severity} pada {component}",
   "admin.incidentText.resolve": "Selesaikan",
   "admin.incidentText.retries": "Tugas latar belakang {id} ({label}) gagal setelah semua percobaan ulang.",
   "admin.incidentText.runbook": "Panduan operasi: {skill}",
-  "admin.incidentText.security": "Pusat peringatan keamanan: {kind} ({count, number} peristiwa).",
+  "admin.incidentText.security": "Pusat Peringatan Keamanan: {kind} ({count, number} peristiwa).",
   "admin.incidentText.stewards":
     "Insiden {severity} dibuka berdasarkan {count, number} sinyal terkait dan diteruskan kepada pemegang hak {privilege} dan {stewards, number} pengelola.",
   "admin.incidentText.task": "Tugas latar belakang dipindahkan ke antrean pesan gagal ({label})",
@@ -105,7 +106,7 @@ export default {
     "Dicabut oleh {actor}{note}. Aktivasi proaktif agen ruang kerja dan pemeriksaan AIOps dapat dilanjutkan.",
   "admin.notify.incident.opened": "Insiden operasional ({severity}): {title}",
   "admin.notify.incident.openedBody":
-    "Insiden komponen {component} diteruskan ke pemegang hak {privilege}. Buka Pusat Notifikasi di konsol Admin untuk mendiagnosisnya.",
+    "Insiden komponen {component} diteruskan ke pemegang hak {privilege}. Buka Pusat Peringatan Admin untuk mendiagnosisnya.",
   "admin.notify.patrol.budget_exhaustion": "Prediksi operasional ({severity}): anggaran bulanan model hampir habis",
   "admin.notify.patrol.budget_exhaustion.body":
     "Pengeluaran model mencapai {percent, number, ::percent scale/0.01} dari anggaran. Anggaran diperkirakan habis dalam sekitar {days, number} hari.",
@@ -122,7 +123,7 @@ export default {
   "admin.patrol.age": "Cadangan terverifikasi terakhir selesai {hours, number} jam yang lalu.",
   "admin.patrol.approaching": "Sertifikat TLS akan segera kedaluwarsa",
   "admin.patrol.backlog": "Penumpukan antrean terdeteksi (mengantre: {queued, number}, gagal: {failed, number})",
-  "admin.patrol.backupHeld": "Server ditangguhkan setelah pemulihan. Lakukan verifikasi dan batalkan penangguhan.",
+  "admin.patrol.backupHeld": "Server saat ini ditangguhkan setelah pemulihan; verifikasi dan cabut penangguhan.",
   "admin.patrol.backupMissing":
     "Cadangan terverifikasi belum ditemukan. Atur pencadangan otomatis atau jalankan ows backup.",
   "admin.patrol.backupRecent": "Cadangan terverifikasi terakhir selesai {hours, number} jam yang lalu.",
@@ -141,9 +142,9 @@ export default {
   "admin.patrol.date": "Sertifikat kedaluwarsa pada {date, date, medium}.",
   "admin.patrol.days": "Disk penuh dalam sekitar {days, number} hari",
   "admin.patrol.degraded":
-    "Penyedia dengan layanan menurun: {count, number}. Pengeluaran model bulan ini: {amount, number, ::.00} USD (tanpa batas anggaran bulanan).",
+    "Penyedia model dengan layanan menurun: {count, number}. Pengeluaran model bulan ini: {amount, number, ::.00} USD (tanpa batas anggaran).",
   "admin.patrol.diagnosis":
-    "Diagnosis asisten tidak tersedia karena belum ada model AI yang dikonfigurasi. Atur koneksi model di Konsol admin › Aplikasi › Model dan kebijakan AI untuk mengaktifkan diagnosis berbantuan AI. Pemeriksaan berdasarkan aturan panduan operasi tetap tersedia.",
+    "Diagnosis asisten tidak tersedia karena belum ada model AI yang dikonfigurasi. Atur koneksi model di Admin › Aplikasi › Model dan kebijakan AI untuk mengaktifkan diagnosis dengan bantuan AI. Pemeriksaan berdasarkan aturan panduan operasi tetap tersedia.",
   "admin.patrol.disk": "Ruang disk kosong dan proyeksi pertumbuhan",
   "admin.patrol.expiry": "Sertifikat TLS kedaluwarsa dalam {days, number} hari",
   "admin.patrol.failures":
@@ -161,7 +162,7 @@ export default {
   "admin.patrol.overdue": "Verifikasi cadangan terlambat ({hours, number} jam)",
   "admin.patrol.prediction": "Sertifikat TLS kedaluwarsa dalam sekitar {days, number} hari ({date, date, medium}).",
   "admin.patrol.providerWarning": "Koneksi penyedia model AI yang menurun: {count, number}",
-  "admin.patrol.queueSummary": "Antrean: mengantre: {queued, number}, gagal: {failed, number}.",
+  "admin.patrol.queueSummary": "Antrean: {queued, number} mengantre, {failed, number} gagal.",
   "admin.patrol.queues": "Panjang antrean tugas dan kondisi proses pekerja",
   "admin.patrol.restore": "Server yang dipulihkan ditangguhkan hingga cadangan diverifikasi",
   "admin.patrol.result":
@@ -181,9 +182,9 @@ export default {
     "Wajibkan semua anggota menggunakan verifikasi 2 langkah atau kunci keamanan fisik untuk memblokir serangan dengan kredensial bocor dan phishing.",
   "admin.posture.auth.mfa.title": "Wajibkan verifikasi 2 langkah atau kunci keamanan fisik",
   "admin.posture.auth.password_policy.current":
-    "Panjang minimum: {length, number} karakter, Pemeriksaan kekuatan: {strong}, izinkan penggunaan ulang: {reuse}",
+    "Panjang minimum: {length, number} karakter, Pemeriksaan kekuatan: {strong}, Penggunaan ulang: {reuse}",
   "admin.posture.auth.password_policy.fail":
-    "Panjang minimum: {length, number} karakter (disarankan minimal 12). Pemeriksaan kekuatan: {strong}, izinkan penggunaan ulang: {reuse}.",
+    "Panjang minimum: {length, number} karakter (disarankan minimal 12). Pemeriksaan kekuatan: {strong}. Penggunaan ulang: {reuse}.",
   "admin.posture.auth.password_policy.pass":
     "Panjang minimum: {length, number} karakter. Pemeriksaan kekuatan aktif dan penggunaan ulang diblokir.",
   "admin.posture.auth.password_policy.recommendation":
@@ -191,7 +192,7 @@ export default {
   "admin.posture.auth.password_policy.title": "Perketat kebijakan sandi organisasi",
   "admin.posture.auth.session_lifetime.current": "Web: {web, number} jam, aplikasi terhubung: {apps, number} jam",
   "admin.posture.auth.session_lifetime.fail":
-    "Web: {web, number} jam, aplikasi terhubung: {apps, number} jam. Batas yang disarankan masing-masing 168 jam dan 24 jam.",
+    "Sesi web berlaku {web, number} jam (disarankan maksimal 168 jam) dan sesi aplikasi terhubung {apps, number} jam (disarankan maksimal 24 jam).",
   "admin.posture.auth.session_lifetime.pass":
     "Sesi web berakhir setelah {web, number} jam dan sesi aplikasi terhubung setelah {apps, number} jam.",
   "admin.posture.auth.session_lifetime.recommendation":
@@ -226,24 +227,24 @@ export default {
   "admin.posture.governance.retention.pass":
     "Aturan retensi: {rules, number}. Penangguhan hukum aktif: {holds, number}.",
   "admin.posture.governance.retention.recommendation":
-    "Di Konsol admin › Keamanan › Retensi, tetapkan kebijakan retensi atau penangguhan penghapusan untuk keperluan hukum agar organisasi memenuhi persyaratan kepatuhan dan pengungkapan bukti.",
+    "Di Admin › Keamanan › Retensi, tetapkan kebijakan retensi atau penangguhan penghapusan untuk keperluan hukum agar organisasi memenuhi persyaratan kepatuhan dan pengungkapan bukti.",
   "admin.posture.governance.retention.title": "Atur retensi data atau penangguhan penghapusan untuk keperluan hukum",
   "admin.posture.mail.security.current":
     "Filter spam: {spam}, pemindaian virus: {virus}, blokir file eksekusi: {block}",
   "admin.posture.mail.security.fail":
-    "Perlindungan email belum lengkap (Filter spam: {spam}, pemindaian virus: {virus}, blokir file eksekusi: {block}).",
+    "Perlindungan email belum lengkap (filter spam: {spam}, pemindaian virus: {virus}, blokir file eksekusi: {block}).",
   "admin.posture.mail.security.pass":
     "Filter spam, pemindaian virus, dan pemblokiran lampiran yang dapat dieksekusi aktif{domains, plural, =0 {} other { (domain terverifikasi: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
-    "Biarkan filter spam, pemindaian malware, dan pemblokiran lampiran yang dapat dieksekusi tetap aktif. Verifikasi data SPF, DKIM, dan DMARC semua domain email.",
+    "Pastikan filter spam, pemindaian malware, dan pemblokiran lampiran yang dapat dieksekusi tetap aktif, serta verifikasi data SPF, DKIM, dan DMARC untuk semua domain email.",
   "admin.posture.mail.security.title": "Periksa filter keamanan email dan perlindungan SPF/DKIM/DMARC",
   "admin.posture.sharing.trusted_domains.current": "Hanya domain tepercaya ({count, number} dalam daftar)",
   "admin.posture.sharing.trusted_domains.fail":
     "Anggota dapat berbagi file, mengundang tamu, dan mengirim pesan ke domain eksternal mana pun.",
   "admin.posture.sharing.trusted_domains.pass":
-    "Berbagi eksternal dibatasi ke domain partner terverifikasi dan tepercaya ({count, number}).",
+    "Berbagi eksternal dibatasi ke domain mitra terverifikasi dan tepercaya ({count, number}).",
   "admin.posture.sharing.trusted_domains.recommendation":
-    "Aktifkan domain partner tepercaya untuk mencegah kebocoran data yang tidak disengaja ke domain eksternal yang belum disetujui.",
+    "Aktifkan domain mitra tepercaya untuk mencegah kebocoran data yang tidak disengaja ke domain eksternal yang belum disetujui.",
   "admin.posture.sharing.trusted_domains.title": "Batasi berbagi eksternal dan undangan tamu ke domain tepercaya",
   "admin.posture.sharing.trusted_domains.unrestricted": "Domain eksternal tanpa batasan",
   "admin.posture.transport.https.current": "Diwajibkan: {enabled}, URL penerapan: {scheme}",
@@ -256,7 +257,7 @@ export default {
   "admin.posture.value.anyone": "Siapa saja",
   "admin.posture.value.configured": "Dikonfigurasi",
   "admin.posture.value.disabled": "Nonaktif",
-  "admin.posture.value.domain": "domain terverifikasi",
+  "admin.posture.value.domain": "Domain terverifikasi",
   "admin.posture.value.invitation": "Hanya undangan",
   "admin.posture.value.notConfigured": "Belum dikonfigurasi",
   "admin.posture.value.off": "nonaktif",
@@ -349,7 +350,7 @@ export default {
   "admin.runbook.pauseVerify": "Pastikan uji koneksi berhasil dan waktu sinkronisasi diperbarui dengan benar.",
   "admin.runbook.probe": "Uji {name} dan lanjutkan eksekusi tertunda jika sudah pulih",
   "admin.runbook.probeFallback":
-    "Biarkan pemutus terbuka untuk mengisolasi panggilan gagal dan minta pengelola berkoordinasi langsung dengan kontak eksternal. Jangan kirim email otomatis. Jangan pernah meminta kredensial admin eksternal.",
+    "Biarkan pemutus sirkuit tetap terbuka untuk mengisolasi panggilan gagal dan minta pengelola berkoordinasi langsung dengan kontak eksternal. Jangan kirim email otomatis. Jangan pernah meminta kredensial admin eksternal.",
   "admin.runbook.probeInfo":
     "Mengubah pemutus sirkuit ke posisi setengah terbuka dan mengirim satu permintaan baca. Jika sehat, pemutus ditutup dan alur dilanjutkan. Sistem eksternal tidak diperbaiki dan kontak eksternal tidak dikirimi email.",
   "admin.runbook.probeVerify":
@@ -357,7 +358,7 @@ export default {
   "admin.runbook.queueCause":
     "Proses pekerja macet atau ditahan, pemutus sirkuit layanan hilir terbuka, atau tugas yang terus gagal menumpuk.",
   "admin.runbook.queueState":
-    "Antrean: {queued, number}, mencoba lagi: {retrying, number}, gagal: {failed, number}. Keterlambatan kotak keluar: {lag, number} detik.",
+    "Antrean: {queued, number} mengantre, {retrying, number} mencoba ulang, {failed, number} gagal. Keterlambatan kotak keluar: {lag, number} detik.",
   "admin.runbook.queues":
     "Periksa panjang antrean tugas latar belakang, percobaan ulang, dan keterlambatan kotak keluar",
   "admin.runbook.recheck": "Verifikasi ulang data DNS dan DKIM domain dan uji pengiriman email",
@@ -376,7 +377,7 @@ export default {
     "Pastikan `/workspace-api/health/ready` mengembalikan 200 dan versi semua simpul klaster sama.",
   "admin.runbook.renew": "Perpanjang sertifikat TLS yang hampir kedaluwarsa dan muat ulang endpoint",
   "admin.runbook.renewFallback":
-    "Periksa akses DNS atau HTTP untuk tantangan ACME. Upload sertifikat pengganti secara manual di Admin › Akun › HTTPS dan kepercayaan perangkat.",
+    "Periksa keterjangkauan DNS atau HTTP untuk tantangan ACME, lalu unggah sertifikat secara manual di Admin › Akun › HTTPS dan kepercayaan perangkat.",
   "admin.runbook.renewInfo":
     "Memperbarui sertifikat TLS dan memuat ulang endpoint HTTPS tanpa memulai ulang koneksi basis data aktif.",
   "admin.runbook.renewVerify":
@@ -384,13 +385,13 @@ export default {
   "admin.runbook.retry":
     "Coba lagi tugas yang dapat dipulihkan dan batalkan tugas yang macet karena gagal berulang kali",
   "admin.runbook.retryFallback":
-    "Periksa kondisi proses pekerja, mulai ulang layanannya, atau periksa apakah kumpulan koneksi basis data penuh.",
+    "Periksa kondisi proses pekerja, mulai ulang layanan pekerja, atau periksa apakah kumpulan koneksi basis data penuh.",
   "admin.runbook.retryInfo":
     "Mengantrekan ulang tugas yang dapat dipulihkan dengan jeda bertambah dan mengisolasi tugas yang terus gagal tanpa kehilangan peristiwa kotak keluar.",
   "admin.runbook.retryVerify": "Pastikan antrean berkurang dan keterlambatan kotak keluar turun di bawah 10 detik.",
-  "admin.runbook.revoke": "Cabut sesi mencurigakan dan wajibkan verifikasi dua langkah",
+  "admin.runbook.revoke": "Cabut sesi mencurigakan dan wajibkan verifikasi 2 langkah",
   "admin.runbook.revokeFallback":
-    "Jika dicurigai ada penyusupan aktif, nyalakan penghentian darurat seluruh organisasi dan ganti kunci penandatanganan SSO.",
+    "Jika dicurigai ada penyusupan aktif, aktifkan penghentian darurat seluruh organisasi dan ganti kunci penandatanganan SSO.",
   "admin.runbook.revokeInfo":
     "Segera mengakhiri sesi yang dituju dan memperketat kebijakan login tanpa menghapus akun.",
   "admin.runbook.revokeVerify":
@@ -399,7 +400,7 @@ export default {
     "Ruang kolaborasi aktif: {rooms, number}, peserta: {people, number}, soket aktif: {sockets, number}.",
   "admin.runbook.rotate": "Ganti sertifikat TLS untuk pengiriman email yang hampir kedaluwarsa",
   "admin.runbook.rotateFallback":
-    "Upload sertifikat pengganti secara manual di Admin › Akun › HTTPS dan kepercayaan perangkat.",
+    "Unggah sertifikat pengganti secara manual di Admin › Akun › HTTPS dan kepercayaan perangkat.",
   "admin.runbook.rotateInfo":
     "Memulai perpanjangan sertifikat TLS untuk pengiriman email dan memuat ulang sertifikat layanan penerima tanpa membuang email dalam antrean.",
   "admin.runbook.rotateVerify":
@@ -432,9 +433,9 @@ export default {
   "admin.stop.by": "Diaktifkan oleh: {actor}",
   "admin.stop.lifted": "Status: dicabut",
   "admin.stop.liftedBy": "Dicabut oleh: {actor}",
-  "admin.stop.manage": "Kelola penghentian darurat di pusat peringatan admin",
+  "admin.stop.manage": "Kelola penghentian darurat di Pusat Peringatan Admin",
   "admin.stop.note": "Catatan: {note}",
-  "admin.stop.open": "Buka pusat peringatan admin",
+  "admin.stop.open": "Buka Pusat Peringatan Admin",
   "admin.stop.reason": "Alasan: {reason}",
   "admin.verify.breaker": "Pemutus sirkuit ditutup. Eksekusi tertunda yang dilanjutkan: {count, number}.",
   "admin.verify.breakerOpen": "Pemutus sirkuit tetap terbuka untuk melindungi alur.",
@@ -452,7 +453,7 @@ export default {
   "admin.verify.noSecurity": "Keamanan login tidak dapat diverifikasi.",
   "admin.verify.noSync": "Data kondisi otomatisasi tidak tersedia.",
   "admin.verify.noTls": "Tidak ada sertifikat TLS aktif atau layanan transfer email yang siap.",
-  "admin.verify.notReady": "Siap: {ready}. Basis data terhubung: {database}.",
+  "admin.verify.notReady": "Siap: {ready}. Basis data: {database}.",
   "admin.verify.notVerified": "Pemeriksaan setelah tindakan tidak dapat mengonfirmasi pemulihan.",
   "admin.verify.paused": "Dijeda oleh tindakan perbaikan AIOps yang dikonfirmasi",
   "admin.verify.providers": "Koneksi model: {count, number}. Penyedia dengan kinerja menurun: {degraded, number}.",

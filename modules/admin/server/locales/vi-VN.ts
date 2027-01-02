@@ -20,9 +20,9 @@ export default {
   "admin.alertText.updated": "{name} đã cập nhật thành viên {id} có vai trò “{role}” trong tổ chức.",
   "admin.explain.active": "Nguồn giá trị đang áp dụng: {layer}.",
   "admin.explain.blocked":
-    "{key} bị khoá ở cấp {lock}. Thiết lập ở cấp {scope} không thể ghi đè giá trị {value} từ {source}.",
+    "{key} bị khóa ở cấp {lock}. Thiết lập ở cấp {scope} không thể ghi đè giá trị {value} từ {source}.",
   "admin.explain.direct": "{key} dùng giá trị {value} được đặt trực tiếp ở cấp {source}.",
-  "admin.explain.floor": "Ngưỡng bảo mật tối thiểu",
+  "admin.explain.floor": "Ngưỡng an toàn",
   "admin.explain.inherited": "{key} kế thừa giá trị {value} từ {source}.",
   "admin.explain.layer.default": "Mặc định",
   "admin.explain.layer.department": "Phòng ban",
@@ -33,8 +33,8 @@ export default {
   "admin.explain.layer.organization": "Tổ chức",
   "admin.explain.layer.user": "Người dùng",
   "admin.explain.limit": "Giới hạn chỉ có thể siết chặt",
-  "admin.explain.lock": "Bị khoá bởi {layer}: {reason}",
-  "admin.explain.locked": "{key} bị khoá ở cấp {lock}. Các cấp thấp hơn không thể ghi đè giá trị {value} từ {source}.",
+  "admin.explain.lock": "Bị khóa bởi {layer}: {reason}",
+  "admin.explain.locked": "{key} bị khóa ở cấp {lock}. Các cấp thấp hơn không thể ghi đè giá trị {value} từ {source}.",
   "admin.explain.narrowed":
     "{key} ({rule}): {scope} ({own}) không thể nới lỏng giới hạn nghiêm ngặt hơn {value} từ {source}.",
   "admin.explain.notSet": "[chưa đặt]",
@@ -60,7 +60,7 @@ export default {
     "Phân bổ hộp thư, bí danh email, siêu dữ liệu gửi thư và quy tắc thư của tổ chức (không gồm thông tin xác thực và mã thông báo).",
   "admin.exportSource.organization": "Tổ chức",
   "admin.exportSource.organization.description":
-    "Hồ sơ tổ chức, danh bạ thành viên, nhóm, miền đã xác minh, miền đối tác tin cậy và lời mời (không gồm mã thông báo liên kết mời).",
+    "Hồ sơ tổ chức, danh bạ thành viên, nhóm, miền đã xác minh, miền đối tác đáng tin cậy và lời mời (không gồm mã thông báo liên kết mời).",
   "admin.incidentText.component": "Thành phần: {component}",
   "admin.incidentText.correlated": "Đã liên kết thêm {count, number} tín hiệu với sự cố ({titles}).",
   "admin.incidentText.count": "Tín hiệu liên quan: {count, number}",
@@ -74,7 +74,7 @@ export default {
   "admin.incidentText.flow": "Luồng tự động hóa gặp lỗi ({id})",
   "admin.incidentText.mail": "Sự cố gửi thư · Tín hiệu liên quan: {count, number}",
   "admin.incidentText.multiple": "Sự cố vận hành ở {component} · Tín hiệu liên quan: {count, number}",
-  "admin.incidentText.open": "Kiểm tra sự cố trong trung tâm cảnh báo quản trị",
+  "admin.incidentText.open": "Kiểm tra sự cố trong Trung tâm cảnh báo quản trị",
   "admin.incidentText.opened":
     "Đã mở sự cố {severity} từ {count, number} tín hiệu liên quan và chuyển đến người có quyền {privilege}.",
   "admin.incidentText.paused":
@@ -86,32 +86,32 @@ export default {
   "admin.incidentText.predicted.disk_full": "Dự báo từ lần kiểm tra hằng ngày: ổ đĩa sẽ đầy vào {date, date, medium}.",
   "admin.incidentText.predicted.queue_backlog":
     "Dự báo từ lần kiểm tra hằng ngày: hàng đợi tác vụ sẽ bị tồn đọng vào {date, date, medium}.",
-  "admin.incidentText.predictions": "Xem dự báo trong trung tâm cảnh báo quản trị",
+  "admin.incidentText.predictions": "Xem dự báo trong Trung tâm cảnh báo quản trị",
   "admin.incidentText.privilege": "Quyền cần có: {privilege}",
   "admin.incidentText.provider": "Nhà cung cấp mô hình cho {use} bị giảm hiệu năng",
   "admin.incidentText.reason": "Sự cố AIOps {severity} ở {component}",
   "admin.incidentText.resolve": "Giải quyết",
   "admin.incidentText.retries": "Tác vụ nền {id} ({label}) không thành công sau khi hết lượt thử lại.",
-  "admin.incidentText.runbook": "Quy trình vận hành: {skill}",
+  "admin.incidentText.runbook": "Sổ tay vận hành: {skill}",
   "admin.incidentText.security": "Trung tâm cảnh báo bảo mật: {kind} ({count, number} sự kiện).",
   "admin.incidentText.stewards":
-    "Đã mở sự cố {severity} từ {count, number} tín hiệu liên quan và chuyển đến người có quyền {privilege} và {stewards, number} người phụ trách.",
-  "admin.incidentText.task": "Tác vụ nền đã chuyển vào hàng đợi thư không gửi được ({label})",
+    "Đã mở sự cố {severity} từ {count, number} tín hiệu liên quan, chuyển đến người có quyền {privilege} và {stewards, number} người phụ trách.",
+  "admin.incidentText.task": "Tác vụ nền đã chuyển vào hàng đợi lỗi ({label})",
   "admin.notify.emergencyStop.activated": "P0: Đã kích hoạt dừng khẩn cấp toàn tổ chức",
   "admin.notify.emergencyStop.activatedBody":
-    "{actor} đã kích hoạt với lý do: {reason}. Tạm dừng việc chủ động kích hoạt tác nhân không gian làm việc và các biện pháp tự động khắc phục của AIOps.",
+    "{actor} đã kích hoạt với lý do: {reason}. Đã tạm dừng việc chủ động đánh thức tác nhân không gian làm việc và tự động khắc phục của AIOps.",
   "admin.notify.emergencyStop.lifted": "Đã gỡ lệnh dừng khẩn cấp toàn tổ chức",
   "admin.notify.emergencyStop.liftNote": " ({note})",
   "admin.notify.emergencyStop.liftedBody":
-    "{actor} đã gỡ lệnh dừng{note}. Có thể tiếp tục chủ động kích hoạt tác nhân không gian làm việc và chạy các đợt kiểm tra AIOps.",
+    "{actor} đã gỡ lệnh dừng{note}. Có thể tiếp tục chủ động đánh thức tác nhân không gian làm việc và chạy các đợt kiểm tra AIOps.",
   "admin.notify.incident.opened": "Sự cố vận hành ({severity}): {title}",
   "admin.notify.incident.openedBody":
-    "Sự cố của thành phần {component} đã được chuyển đến người có đặc quyền {privilege}. Mở Trung tâm cảnh báo trong bảng điều khiển quản trị để chẩn đoán.",
+    "Thành phần {component} — đã chuyển đến người có quyền {privilege}. Mở Trung tâm cảnh báo quản trị để chẩn đoán.",
   "admin.notify.patrol.budget_exhaustion": "Dự báo vận hành ({severity}): ngân sách hằng tháng cho mô hình sắp hết",
   "admin.notify.patrol.budget_exhaustion.body":
     "Chi phí mô hình đã đạt {percent, number, ::percent scale/0.01} ngân sách. Dự kiến ngân sách sẽ hết sau khoảng {days, number} ngày.",
   "admin.notify.patrol.certificate_expiry": "Dự báo vận hành ({severity}): chứng chỉ TLS sắp hết hạn",
-  "admin.notify.patrol.certificate_expiry.body": "Chứng chỉ TLS hết hạn sau khoảng {days, number} ngày ({date}).",
+  "admin.notify.patrol.certificate_expiry.body": "Chứng chỉ TLS sẽ hết hạn sau khoảng {days, number} ngày ({date}).",
   "admin.notify.patrol.disk_full": "Dự báo vận hành ({severity}): ổ đĩa sẽ đầy sau khoảng {days, number} ngày",
   "admin.notify.patrol.disk_full.body":
     "Với tốc độ hiện tại, ổ đĩa sẽ đầy sau khoảng {days, number} ngày (dự kiến {date}).",
@@ -128,7 +128,7 @@ export default {
   "admin.patrol.backupRecent": "Bản sao lưu đã xác minh gần nhất hoàn tất cách đây {hours, number} giờ.",
   "admin.patrol.backupStale":
     "Bản sao lưu đã xác minh gần nhất hoàn tất cách đây {hours, number} giờ (vượt mục tiêu 24 giờ).",
-  "admin.patrol.backups": "Bản sao lưu gần đây đã xác minh",
+  "admin.patrol.backups": "Bản sao lưu đã xác minh gần đây",
   "admin.patrol.budget": "Chi phí mô hình hiện chiếm {percent, number, ::percent scale/0.01} ngân sách tháng.",
   "admin.patrol.budgetAlert": "Chi phí mô hình đã đạt {percent, number, ::percent scale/0.01} ngân sách",
   "admin.patrol.budgetDegraded":
@@ -142,14 +142,14 @@ export default {
   "admin.patrol.degraded":
     "Số nhà cung cấp bị giảm hiệu năng: {count, number}. Chi phí mô hình tháng này: {amount, number, ::.00} USD (chưa đặt hạn mức tháng).",
   "admin.patrol.diagnosis":
-    "Trợ lý chưa thể chẩn đoán vì chưa cấu hình mô hình AI. Hãy thiết lập kết nối mô hình trong Bảng điều khiển quản trị › Ứng dụng › Mô hình và chính sách AI để bật chẩn đoán có AI hỗ trợ. Bạn vẫn có thể kiểm tra theo quy tắc trong sổ tay vận hành.",
+    "Trợ lý chưa thể chẩn đoán vì chưa cấu hình mô hình AI. Hãy thiết lập kết nối mô hình trong Quản trị › Ứng dụng › Mô hình và chính sách AI để bật chẩn đoán có AI hỗ trợ. Bạn vẫn có thể kiểm tra theo quy tắc trong sổ tay vận hành.",
   "admin.patrol.disk": "Dung lượng đĩa trống và dự báo tăng trưởng",
   "admin.patrol.expiry": "Chứng chỉ TLS sẽ hết hạn sau {days, number} ngày",
   "admin.patrol.failures":
-    "Lỗi đồng bộ dữ liệu hoặc quy trình (quy trình thất bại: {flows, number}, lỗi đồng bộ: {errors, number})",
-  "admin.patrol.flows": "Lượt chạy quy trình tự động",
-  "admin.patrol.flowsFailed": "Số lượt chạy quy trình thất bại: {count, number}.",
-  "admin.patrol.flowsOk": "Không phát hiện lượt chạy quy trình nào thất bại.",
+    "Lỗi đồng bộ dữ liệu hoặc luồng (luồng thất bại: {flows, number}, lỗi đồng bộ: {errors, number})",
+  "admin.patrol.flows": "Lượt chạy luồng tự động hóa",
+  "admin.patrol.flowsFailed": "Số lượt chạy luồng thất bại: {count, number}.",
+  "admin.patrol.flowsOk": "Không phát hiện lượt chạy luồng nào thất bại.",
   "admin.patrol.full":
     "Với tốc độ hiện tại, ổ đĩa sẽ đầy sau khoảng {days, number} ngày (dự kiến {date, date, medium}).",
   "admin.patrol.growth":
@@ -158,9 +158,9 @@ export default {
   "admin.patrol.nearest": "Chứng chỉ TLS có hạn gần nhất sẽ hết hạn sau {days, number} ngày.",
   "admin.patrol.noCert": "Nút này không theo dõi tệp chứng chỉ TLS cục bộ nào.",
   "admin.patrol.overdue": "Đã quá hạn xác minh bản sao lưu ({hours, number} giờ)",
-  "admin.patrol.prediction": "Chứng chỉ TLS hết hạn sau khoảng {days, number} ngày ({date, date, medium}).",
+  "admin.patrol.prediction": "Chứng chỉ TLS sẽ hết hạn sau khoảng {days, number} ngày ({date, date, medium}).",
   "admin.patrol.providerWarning": "Số kết nối tới nhà cung cấp mô hình AI bị giảm hiệu năng: {count, number}",
-  "admin.patrol.queueSummary": "Hàng đợi: đang đợi: {queued, number}, thất bại: {failed, number}.",
+  "admin.patrol.queueSummary": "Hàng đợi: {queued, number} đang đợi, {failed, number} thất bại.",
   "admin.patrol.queues": "Độ dài hàng đợi tác vụ và tình trạng tiến trình xử lý",
   "admin.patrol.restore": "Máy chủ đã khôi phục đang tạm dừng để chờ xác minh bản sao lưu",
   "admin.patrol.result":
@@ -172,22 +172,22 @@ export default {
   "admin.patrol.uncapped": "Chi phí mô hình tháng này: {amount, number, ::.00} USD (chưa đặt hạn mức tháng).",
   "admin.patrol.usage": "Đã dùng {percent, number, ::percent scale/0.01} dung lượng đĩa.",
   "admin.patrol.verify": "Máy chủ khởi động ở trạng thái tạm dừng sau khi khôi phục và cần quản trị viên xác minh.",
-  "admin.posture.auth.mfa.current": "Xác minh 2 bước: {step}, Khoá bảo mật: {keys}",
+  "admin.posture.auth.mfa.current": "Xác minh 2 bước: {step}, Khóa bảo mật: {keys}",
   "admin.posture.auth.mfa.fail": "Thành viên có thể đăng nhập chỉ bằng mật khẩu mà không cần yếu tố xác thực thứ hai.",
-  "admin.posture.auth.mfa.pass": "Xác minh 2 bước: {step}, Khoá bảo mật: {keys}.",
+  "admin.posture.auth.mfa.pass": "Xác minh 2 bước: {step}, Khóa bảo mật: {keys}.",
   "admin.posture.auth.mfa.recommendation":
-    "Yêu cầu mọi thành viên sử dụng xác minh 2 bước hoặc khoá bảo mật phần cứng để chặn tấn công bằng thông tin đăng nhập bị lộ và lừa đảo trực tuyến.",
-  "admin.posture.auth.mfa.title": "Yêu cầu xác minh 2 bước hoặc khoá bảo mật phần cứng",
+    "Yêu cầu mọi thành viên sử dụng xác minh 2 bước hoặc khóa bảo mật phần cứng để chặn tấn công bằng thông tin đăng nhập bị lộ và lừa đảo trực tuyến.",
+  "admin.posture.auth.mfa.title": "Yêu cầu xác minh 2 bước hoặc khóa bảo mật phần cứng",
   "admin.posture.auth.password_policy.current":
-    "Độ dài tối thiểu: {length, number} ký tự, Kiểm tra độ mạnh: {strong}, cho phép dùng lại: {reuse}",
+    "Độ dài tối thiểu: {length, number} ký tự, Kiểm tra độ mạnh: {strong}, Cho phép dùng lại: {reuse}",
   "admin.posture.auth.password_policy.fail":
-    "Độ dài tối thiểu: {length, number} ký tự (khuyến nghị ít nhất 12). Kiểm tra độ mạnh: {strong}, cho phép dùng lại: {reuse}.",
+    "Độ dài tối thiểu: {length, number} ký tự (khuyến nghị ít nhất 12). Kiểm tra độ mạnh: {strong}. Cho phép dùng lại: {reuse}.",
   "admin.posture.auth.password_policy.pass":
     "Độ dài tối thiểu: {length, number} ký tự. Đã bật kiểm tra độ mạnh và chặn dùng lại mật khẩu.",
   "admin.posture.auth.password_policy.recommendation":
     "Đặt độ dài tối thiểu từ 12 ký tự trở lên, yêu cầu mật khẩu mạnh và cấm sử dụng lại mật khẩu.",
   "admin.posture.auth.password_policy.title": "Tăng cường chính sách mật khẩu của tổ chức",
-  "admin.posture.auth.session_lifetime.current": "Web: {web, number} giờ, ứng dụng đã kết nối: {apps, number} giờ",
+  "admin.posture.auth.session_lifetime.current": "Web: {web, number} giờ, Ứng dụng đã kết nối: {apps, number} giờ",
   "admin.posture.auth.session_lifetime.fail":
     "Web: {web, number} giờ, ứng dụng đã kết nối: {apps, number} giờ. Thời lượng tối đa đề xuất lần lượt là 168 giờ và 24 giờ.",
   "admin.posture.auth.session_lifetime.pass":
@@ -202,7 +202,7 @@ export default {
     "Trong phần Đăng nhập một lần, kết nối Okta, Microsoft Entra ID hoặc Google Workspace qua SAML 2.0 hoặc OIDC để quản lý tập trung vòng đời danh tính.",
   "admin.posture.auth.sso.title": "Thiết lập đăng nhập một lần cho doanh nghiệp (OIDC hoặc SAML 2.0)",
   "admin.posture.directory.admin_hygiene.current":
-    "Chính sách tham gia: {policy}, quản trị viên: {admins, number}/{members, number}",
+    "Chính sách tham gia: {policy}, Quản trị viên: {admins, number}/{members, number}",
   "admin.posture.directory.admin_hygiene.excess":
     "Trong số {members, number} thành viên đang hoạt động, có {admins, number} quản trị viên tổ chức.",
   "admin.posture.directory.admin_hygiene.open": "Mọi tài khoản đã xác thực đều có thể tự động tham gia.",
@@ -214,23 +214,22 @@ export default {
     "Áp dụng đặc quyền tối thiểu cho quản trị viên và kiểm soát việc tham gia",
   "admin.posture.directory.scim.current": "Mã thông báo đang hoạt động: {count, number}",
   "admin.posture.directory.scim.fail":
-    "Không có mã thông báo cấp phát SCIM 2.0 đến nào hoạt động. Phải tạm ngưng tài khoản thủ công khi nhân viên nghỉ việc.",
-  "admin.posture.directory.scim.pass":
-    "Số mã thông báo cấp phát SCIM 2.0 đang hoạt động đã thiết lập: {count, number}.",
+    "Không có mã thông báo cấp phát SCIM 2.0 đầu vào nào đang hoạt động. Phải tạm ngưng tài khoản thủ công khi nhân viên nghỉ việc.",
+  "admin.posture.directory.scim.pass": "Đã thiết lập {count, number} mã thông báo cấp phát SCIM 2.0 đang hoạt động.",
   "admin.posture.directory.scim.recommendation":
-    "Tạo mã thông báo Bearer SCIM 2.0 có giới hạn phạm vi và kết nối Okta, Microsoft Entra ID hoặc Google Cloud Identity để kết thúc ngay các phiên khi tài khoản nhân viên bị vô hiệu hoá.",
-  "admin.posture.directory.scim.title": "Tự động thu hồi quyền truy cập khi người dùng nghỉ việc bằng SCIM 2.0 đến",
-  "admin.posture.governance.retention.current": "Quy tắc: {rules, number}, lệnh bảo toàn: {holds, number}",
+    "Tạo mã thông báo Bearer SCIM 2.0 có giới hạn phạm vi và kết nối Okta, Microsoft Entra ID hoặc Google Cloud Identity để kết thúc ngay các phiên khi tài khoản nhân viên bị vô hiệu hóa.",
+  "admin.posture.directory.scim.title": "Tự động thu hồi quyền truy cập khi người dùng nghỉ việc bằng SCIM 2.0 đầu vào",
+  "admin.posture.governance.retention.current": "Quy tắc: {rules, number}, Lệnh bảo toàn: {holds, number}",
   "admin.posture.governance.retention.fail":
     "Tổ chức chưa thiết lập quy tắc lưu giữ hoặc lệnh bảo toàn dữ liệu pháp lý.",
   "admin.posture.governance.retention.pass":
     "Quy tắc lưu giữ: {rules, number}. Lệnh bảo toàn dữ liệu pháp lý đang hiệu lực: {holds, number}.",
   "admin.posture.governance.retention.recommendation":
-    "Trong Bảng điều khiển quản trị › Bảo mật › Lưu giữ, đặt chính sách lưu giữ hoặc lệnh bảo toàn dữ liệu pháp lý cho tổ chức để đáp ứng yêu cầu tuân thủ và cung cấp chứng cứ.",
+    "Trong Quản trị › Bảo mật › Lưu giữ, đặt chính sách lưu giữ hoặc lệnh bảo toàn dữ liệu pháp lý cho tổ chức để đáp ứng yêu cầu tuân thủ và cung cấp chứng cứ.",
   "admin.posture.governance.retention.title": "Thiết lập quy tắc lưu giữ hoặc lệnh bảo toàn dữ liệu pháp lý",
-  "admin.posture.mail.security.current": "Lọc thư rác: {spam}, quét vi-rút: {virus}, chặn tệp thực thi: {block}",
+  "admin.posture.mail.security.current": "Lọc thư rác: {spam}, Quét vi-rút: {virus}, Chặn tệp thực thi: {block}",
   "admin.posture.mail.security.fail":
-    "Phát hiện thiếu sót trong tính năng bảo vệ thư (Lọc thư rác: {spam}, quét vi-rút: {virus}, chặn tệp thực thi: {block}).",
+    "Phát hiện thiếu sót trong tính năng bảo vệ thư (lọc thư rác: {spam}, quét vi-rút: {virus}, chặn tệp thực thi: {block}).",
   "admin.posture.mail.security.pass":
     "Đã bật lọc thư rác, quét vi-rút và chặn tệp đính kèm thực thi được{domains, plural, =0 {} other { (miền đã xác minh: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
@@ -243,15 +242,16 @@ export default {
     "Chỉ có thể chia sẻ ra ngoài với các miền đối tác đáng tin cậy đã xác minh ({count, number}).",
   "admin.posture.sharing.trusted_domains.recommendation":
     "Bật miền đối tác đáng tin cậy để tránh vô tình làm lộ dữ liệu cho các miền bên ngoài chưa được phê duyệt.",
-  "admin.posture.sharing.trusted_domains.title": "Chỉ cho phép chia sẻ ra ngoài và mời khách từ miền đáng tin cậy",
+  "admin.posture.sharing.trusted_domains.title": "Chỉ cho phép chia sẻ ra ngoài và mời khách với các miền đáng tin cậy",
   "admin.posture.sharing.trusted_domains.unrestricted": "Không hạn chế miền bên ngoài",
   "admin.posture.transport.https.current": "Bắt buộc: {enabled}, URL triển khai: {scheme}",
-  "admin.posture.transport.https.off": "Tổ chức chưa bắt buộc kết nối mã hoá (TLS/HSTS).",
-  "admin.posture.transport.https.pass": "Đã bật HTTPS và HSTS, các yêu cầu không mã hoá bị từ chối.",
+  "admin.posture.transport.https.off": "Tổ chức chưa bắt buộc kết nối mã hóa (TLS/HSTS).",
+  "admin.posture.transport.https.pass": "Đã bật HTTPS và HSTS, các yêu cầu không mã hóa bị từ chối.",
   "admin.posture.transport.https.recommendation":
-    "Cung cấp không gian làm việc qua HTTPS và bắt buộc kết nối mã hoá để áp dụng TLS cho mọi lần đăng nhập, lệnh gọi API và yêu cầu SCIM.",
-  "admin.posture.transport.https.title": "Yêu cầu kết nối HTTPS/TLS được mã hoá",
-  "admin.posture.transport.https.url": "Đã yêu cầu mã hoá nhưng địa chỉ không gian làm việc không dùng HTTPS.",
+    "Cung cấp không gian làm việc qua HTTPS và bật Yêu cầu kết nối mã hóa để áp dụng TLS cho mọi lần đăng nhập, lệnh gọi API và yêu cầu SCIM.",
+  "admin.posture.transport.https.title": "Yêu cầu kết nối HTTPS/TLS được mã hóa",
+  "admin.posture.transport.https.url":
+    "Đã bật Yêu cầu kết nối mã hóa nhưng địa chỉ không gian làm việc không dùng HTTPS.",
   "admin.posture.value.anyone": "Bất kỳ ai",
   "admin.posture.value.configured": "Đã thiết lập",
   "admin.posture.value.disabled": "Đã tắt",
@@ -266,14 +266,14 @@ export default {
     "Hiện không ghi nhận việc từ chối thông tin xác thực. Lỗi có thể do truyền dữ liệu hoặc dịch vụ nguồn.",
   "admin.runbook.auth": "Kiểm tra số lần đăng nhập thất bại tăng đột biến, lỗi SAML và phiên hoạt động",
   "admin.runbook.authCause":
-    "Tấn công nhồi thông tin xác thực, chứng chỉ IdP SAML hết hạn hoặc phiên hoạt động bị xâm phạm.",
+    "Tấn công bằng thông tin đăng nhập bị lộ, chứng chỉ IdP SAML hết hạn hoặc phiên hoạt động bị xâm phạm.",
   "admin.runbook.authState": "Phát hiện lỗi xác thực bất thường, từ chối SSO hoặc nâng quyền nhạy cảm.",
   "admin.runbook.backlog": "Dữ liệu sự cố cho thấy hàng đợi tồn đọng hoặc tiến trình xử lý bị lỗi.",
   "admin.runbook.backup": "Kiểm tra việc hoàn tất sao lưu gần đây và trạng thái xác minh khôi phục",
   "admin.runbook.backupCause":
-    "Không truy cập được nơi lưu bản sao, thông tin xác thực hết hạn hoặc hết dung lượng đĩa khi kết xuất.",
+    "Không truy cập được nơi lưu bản sao lưu, thông tin xác thực hết hạn hoặc hết dung lượng đĩa khi kết xuất.",
   "admin.runbook.backupFallback":
-    "Trước khi chạy lại, hãy kiểm tra thông tin xác thực kho đối tượng và dung lượng trống tại nơi sao lưu.",
+    "Trước khi chạy lại, hãy kiểm tra thông tin xác thực kho lưu trữ đối tượng và dung lượng trống tại nơi lưu bản sao lưu.",
   "admin.runbook.backupInfo":
     "Tạo ngay ảnh chụp sao lưu và xác minh tệp kê khai SHA-256 mà không ghi đè các ảnh trước.",
   "admin.runbook.backupRun": "Chạy sao lưu có xác minh và kiểm tra tính toàn vẹn của tệp lưu trữ",
@@ -299,7 +299,7 @@ export default {
   "admin.runbook.collabState": "Dữ liệu sự cố cho thấy chất lượng phiên cộng tác suy giảm.",
   "admin.runbook.contact":
     "Thông tin liên hệ bên ngoài để tham khảo: {contact}. Chỉ người phụ trách liên hệ thủ công. Không gửi email tự động.",
-  "admin.runbook.credential.aging_key": "Khoá API sắp hết hạn",
+  "admin.runbook.credential.aging_key": "Khóa API sắp hết hạn",
   "admin.runbook.credential.oauth_refresh_error": "Lỗi làm mới OAuth",
   "admin.runbook.credential.refused_signin": "Đăng nhập bị từ chối",
   "admin.runbook.credentialCause": "Sự cố thông tin xác thực kết nối ngoài ({issue}) gây lỗi lặp lại.",
@@ -339,20 +339,20 @@ export default {
   "admin.runbook.pauseFallback":
     "Thay thông tin xác thực kết nối ngoài trong Quản trị › Ứng dụng › Đồng bộ dữ liệu và xác nhận sai lệch lược đồ.",
   "admin.runbook.pauseInfo":
-    "Tạm dừng đồng bộ tự động bị lỗi để tránh lỗi hàng loạt và kiểm tra kết nối mà không xóa bản ghi đã đồng bộ.",
+    "Tạm dừng các lượt chạy đồng bộ tự động bị lỗi để tránh lỗi hàng loạt và kiểm tra kết nối mà không xóa bản ghi đã đồng bộ.",
   "admin.runbook.pauseVerify": "Xác nhận kiểm tra kết nối thành công và thời gian đồng bộ được cập nhật đúng.",
   "admin.runbook.probe": "Kiểm tra {name} và tiếp tục các lượt chạy tạm dừng nếu đã khôi phục",
   "admin.runbook.probeFallback":
-    "Giữ bộ ngắt mở để cô lập lệnh gọi lỗi và báo người phụ trách trực tiếp phối hợp với liên hệ bên ngoài. Không gửi email tự động. Không bao giờ yêu cầu thông tin xác thực của quản trị viên bên ngoài.",
+    "Giữ bộ ngắt mạch mở để cô lập lệnh gọi lỗi và báo người phụ trách trực tiếp phối hợp với liên hệ bên ngoài. Không gửi email tự động. Không bao giờ yêu cầu thông tin xác thực của quản trị viên bên ngoài.",
   "admin.runbook.probeInfo":
-    "Chuyển bộ ngắt kết nối sang trạng thái nửa mở và gửi một yêu cầu chỉ đọc. Nếu kết nối tốt, đóng bộ ngắt và tiếp tục các luồng tạm dừng. Không sửa hệ thống ngoài hoặc gửi email cho liên hệ bên ngoài.",
+    "Chuyển bộ ngắt mạch sang trạng thái nửa mở và gửi một yêu cầu kiểm tra chỉ đọc. Nếu kết nối tốt, đóng bộ ngắt mạch và tiếp tục các lượt chạy tạm dừng. Không sửa hệ thống ngoài hoặc gửi email cho liên hệ bên ngoài.",
   "admin.runbook.probeVerify":
     "Xác nhận automation.health.get báo breakerState === 'closed' và các lượt chạy tạm dừng đã tiếp tục.",
   "admin.runbook.queueCause":
-    "Tiến trình xử lý bị kẹt hoặc tạm dừng, bộ ngắt của dịch vụ hạ nguồn đã mở hoặc tác vụ liên tục lỗi đang tích tụ.",
+    "Tiến trình xử lý bị kẹt hoặc tạm dừng, bộ ngắt mạch của dịch vụ hạ nguồn đã mở hoặc tác vụ liên tục lỗi đang tích tụ.",
   "admin.runbook.queueState":
-    "Đang chờ: {queued, number}, đang thử lại: {retrying, number}, thất bại: {failed, number}. Độ trễ hộp thư đi: {lag, number} giây.",
-  "admin.runbook.queues": "Kiểm tra độ dài hàng đợi tác vụ nền, số lần thử lại và độ trễ hộp thư đi",
+    "Đang chờ: {queued, number}, đang thử lại: {retrying, number}, thất bại: {failed, number}. Độ trễ hàng đợi gửi: {lag, number} giây.",
+  "admin.runbook.queues": "Kiểm tra độ dài hàng đợi tác vụ nền, số lần thử lại và độ trễ hàng đợi gửi",
   "admin.runbook.recheck": "Xác minh lại bản ghi DNS và DKIM của miền và thử gửi thư",
   "admin.runbook.recheckFallback":
     "Kiểm tra quy tắc định tuyến của cổng thư và tạm chuyển sang máy chủ chuyển tiếp SMTP dự phòng.",
@@ -377,9 +377,9 @@ export default {
   "admin.runbook.retryFallback":
     "Kiểm tra tiến trình xử lý, khởi động lại dịch vụ xử lý hoặc kiểm tra xem nhóm kết nối cơ sở dữ liệu có bị bão hòa không.",
   "admin.runbook.retryInfo":
-    "Đưa tác vụ có thể khôi phục trở lại hàng đợi với độ trễ tăng dần và cô lập tác vụ lỗi lặp lại mà không mất sự kiện đi.",
-  "admin.runbook.retryVerify": "Xác nhận hàng đợi giảm dần và độ trễ hộp thư đi xuống dưới 10 giây.",
-  "admin.runbook.revoke": "Thu hồi phiên đáng ngờ và bắt buộc xác minh hai bước",
+    "Đưa tác vụ có thể khôi phục trở lại hàng đợi với độ trễ tăng dần và cô lập tác vụ lỗi lặp lại mà không làm mất sự kiện gửi đi.",
+  "admin.runbook.retryVerify": "Xác nhận hàng đợi giảm dần và độ trễ hàng đợi gửi xuống dưới 10 giây.",
+  "admin.runbook.revoke": "Thu hồi phiên đáng ngờ và bắt buộc xác minh 2 bước",
   "admin.runbook.revokeFallback":
     "Nếu nghi ngờ đang bị xâm nhập, hãy bật chế độ dừng khẩn cấp toàn tổ chức và thay khóa ký SSO.",
   "admin.runbook.revokeInfo":
@@ -401,11 +401,11 @@ export default {
   "admin.runbook.saveInfo":
     "Kiểm tra kho cộng tác và đảm bảo các phiên chỉnh sửa chưa lưu kết nối lại mà không mất dữ liệu.",
   "admin.runbook.saveVerify":
-    "Xác nhận kiểm tra sẵn sàng cộng tác thành công và các chỉnh sửa được giữ trên mọi máy khách.",
+    "Xác nhận kiểm tra sẵn sàng cộng tác thành công và các chỉnh sửa được lưu giữ trên mọi máy khách.",
   "admin.runbook.state.degraded": "Hoạt động hạn chế",
   "admin.runbook.state.disabled": "Đã tắt",
   "admin.runbook.state.held": "Đã tạm dừng",
-  "admin.runbook.state.ok": "Hoạt động",
+  "admin.runbook.state.ok": "Đang hoạt động",
   "admin.runbook.state.running": "Đang chạy",
   "admin.runbook.sync": "Kiểm tra luồng gặp lỗi, kết nối đồng bộ dữ liệu và sai lệch lược đồ",
   "admin.runbook.syncCause":
@@ -420,16 +420,16 @@ export default {
     "Đã dùng {percent, number, ::percent scale/0.01} dung lượng đĩa (còn {available, number} GiB).",
   "admin.runbook.valid": "Không có chứng chỉ TLS đang dùng nào hết hạn trong 14 ngày tới.",
   "admin.runbook.version": "Phiên bản {version} · Trạng thái: {status} · Tiến trình xử lý: {worker}",
-  "admin.stop.activated": "Trạng thái: đang bật",
+  "admin.stop.activated": "Trạng thái: Đang bật",
   "admin.stop.by": "Người bật: {actor}",
-  "admin.stop.lifted": "Trạng thái: đã gỡ",
+  "admin.stop.lifted": "Trạng thái: Đã gỡ",
   "admin.stop.liftedBy": "Người gỡ: {actor}",
-  "admin.stop.manage": "Quản lý chế độ dừng khẩn cấp trong trung tâm cảnh báo quản trị",
+  "admin.stop.manage": "Quản lý chế độ dừng khẩn cấp trong Trung tâm cảnh báo quản trị",
   "admin.stop.note": "Ghi chú: {note}",
-  "admin.stop.open": "Mở trung tâm cảnh báo quản trị",
+  "admin.stop.open": "Mở Trung tâm cảnh báo quản trị",
   "admin.stop.reason": "Lý do: {reason}",
   "admin.verify.breaker": "Bộ ngắt mạch đã đóng. Lượt chạy tạm dừng đã tiếp tục: {count, number}.",
-  "admin.verify.breakerOpen": "Bộ ngắt mạch vẫn mở để bảo vệ quy trình.",
+  "admin.verify.breakerOpen": "Bộ ngắt mạch vẫn mở để bảo vệ các luồng.",
   "admin.verify.collaboration": "Dịch vụ cộng tác đã sẵn sàng và cơ sở dữ liệu đã kết nối.",
   "admin.verify.confirmed": "Kiểm tra trực tiếp đã xác nhận việc khôi phục. {detail}",
   "admin.verify.disk": "Không đọc được mức sử dụng đĩa.",
@@ -438,18 +438,18 @@ export default {
   "admin.verify.failed": "Không thực hiện được chức năng khắc phục {capability}.",
   "admin.verify.next": "Bước tiếp theo trong sổ tay vận hành ({id}): {title}. Phương án dự phòng: {fallback}",
   "admin.verify.no": "Không",
-  "admin.verify.noConnection": "Không có connectionId để kiểm tra trong bằng chứng sự cố.",
+  "admin.verify.noConnection": "Không tìm thấy connectionId để kiểm tra trong dữ liệu sự cố.",
   "admin.verify.noModel": "Không có kết nối mô hình AI nào đang bật để kiểm tra.",
   "admin.verify.noProviders": "Không có dữ liệu về tình trạng nhà cung cấp mô hình.",
   "admin.verify.noSecurity": "Không xác minh được tính bảo mật khi đăng nhập.",
-  "admin.verify.noSync": "Không có dữ liệu về tình trạng tự động hoá.",
+  "admin.verify.noSync": "Không có dữ liệu về tình trạng tự động hóa.",
   "admin.verify.noTls": "Không tìm thấy chứng chỉ TLS đang hoạt động hoặc dịch vụ chuyển thư sẵn sàng.",
   "admin.verify.notReady": "Sẵn sàng: {ready}. Đã kết nối cơ sở dữ liệu: {database}.",
   "admin.verify.notVerified": "Kiểm tra sau thao tác chưa xác nhận việc khôi phục.",
   "admin.verify.paused": "Đã tạm dừng do thao tác khắc phục AIOps đã xác nhận",
-  "admin.verify.providers": "Kết nối mô hình: {count, number}. Nhà cung cấp giảm hiệu suất: {degraded, number}.",
+  "admin.verify.providers": "Kết nối mô hình: {count, number}. Nhà cung cấp giảm hiệu năng: {degraded, number}.",
   "admin.verify.queues":
-    "Hàng đợi: {failed, number} thất bại (trước đó {before, number}), {queued, number} đang đợi, độ trễ gửi {lag, number} giây. Tiến trình xử lý: {worker}.",
+    "Hàng đợi: {failed, number} thất bại (trước đó {before, number}), {queued, number} đang đợi, độ trễ hàng đợi gửi {lag, number} giây. Tiến trình xử lý: {worker}.",
   "admin.verify.recommend": "{summary} Bước tiếp theo đề xuất: {next}",
   "admin.verify.risk":
     "Số mục kiểm tra bảo mật mức độ nghiêm trọng cao vẫn cần xử lý: {count, number}. Hãy áp dụng chính sách đăng nhập phù hợp hoặc bật chế độ dừng khẩn cấp.",
@@ -458,7 +458,7 @@ export default {
     "Dịch vụ gửi thư đã sẵn sàng. Thư thử đã được xếp hàng và không có chứng chỉ TLS nào hết hạn trong 14 ngày tới.",
   "admin.verify.senderReady": "Dịch vụ gửi thư đã sẵn sàng.",
   "admin.verify.senderUnavailable": "Dịch vụ gửi thư chưa sẵn sàng.",
-  "admin.verify.sync": "Quy trình thất bại: {failed, number}. Lỗi đồng bộ: {errors, number}.",
+  "admin.verify.sync": "Luồng thất bại: {failed, number}. Lỗi đồng bộ: {errors, number}.",
   "admin.verify.testFail": "Xác minh sau thao tác thất bại (kiểm tra thử): {check}",
   "admin.verify.testPass": "Xác minh sau thao tác thành công (kiểm tra thử): {check}",
   "admin.verify.tls": "Mọi chứng chỉ TLS được theo dõi còn hạn hơn 14 ngày.",

@@ -1,7 +1,7 @@
 export default {
   "office.author.agent": "{name} (IA)",
   "office.starter.pending":
-    "Une personne ayant accès en écriture doit terminer la création du fichier à partir du modèle. Réessayez dans un instant.",
+    "Une personne autorisée à modifier ce fichier doit d’abord terminer sa création à partir du modèle. Réessayez dans un instant.",
   "office.author.app": "{name} (application)",
   "office.author.delegated": "{person} via {app} (IA)",
   "office.covers.browser": "Le service de couvertures nécessite un navigateur Chromium (`pnpm covers`).",
@@ -18,7 +18,7 @@ export default {
     "Un arbre de travail non fusionné de l’agent a été supprimé après {days, number} jours sans confirmation.",
   "office.review.staleDiscardedTitle": "Brouillon obsolète de l’agent supprimé",
   "office.review.staleReminderBody":
-    "L’arbre de travail d’un agent attend depuis plus de {days, number} jours. Il a été comparé de nouveau au dernier document.",
+    "L’arbre de travail d’un agent attend depuis plus de {days, number} jours. Il a été revérifié par rapport à la dernière version du document.",
   "office.review.staleReminderTitle": "Brouillon d’agent non fusionné en attente de révision",
   "office.refusal.file": "Ce fichier n’existe pas ou n’est pas partagé avec vous.",
   "office.refusal.worktree": "Cet arbre de travail n’existe plus ou vous ne pouvez pas le voir.",
@@ -31,6 +31,6 @@ export default {
   "office.review.staleDiscardRule":
     "Il est supprimé au bout de {days, plural, one {# jour} other {# jours}} si personne ne le confirme.",
   "office.review.staleDiscarded":
-    "Le brouillon de {agent} a été supprimé, car personne ne l’a confirmé en {days, plural, one {# jour} other {# jours}}. Le document n’a pas changé.",
-  "office.review.openDraft": "Vérifier le brouillon",
+    "Le brouillon de {agent} a été supprimé, car personne ne l’a confirmé dans un délai de {days, plural, one {# jour} other {# jours}}. Le document n’a pas été modifié.",
+  "office.review.openDraft": "Examiner le brouillon",
 };

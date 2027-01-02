@@ -2,7 +2,7 @@ export default {
   "organization.admin.privilege.chat.push.manage.name": "Comptes de servei · Permisos d’enviament",
   "organization.admin.privilege.chat.push.manage.description":
     "Tria a qui pot notificar cada compte de servei. Els propietaris dels grups gestionen els enviaments a les seves converses.",
-  "organization.trial.domain": "Provar un domini extern",
+  "organization.trial.domain": "Prova un domini extern",
   "organization.trial.summary": "Socis de confiança {count} · Dominis verificats {own}",
   "organization.trial.hint":
     "Només es prova aquesta norma. Es mantenen les altres polítiques i els accessos actuals. Cap enviament ni recompte de persones.",
@@ -15,16 +15,16 @@ export default {
   "organization.trial.share": "Compartir fitxers",
   "organization.trial.invite": "Invitacions de convidats",
   "organization.trial.message": "Missatges externs",
-  "organization.trial.enable": "Limitar la col·laboració externa",
-  "organization.trial.disable": "Treure la restricció de domini",
-  "organization.trial.invalid": "Introduïu el domini exacte sense comodins ni adreça electrònica.",
+  "organization.trial.enable": "Restringeix la col·laboració externa",
+  "organization.trial.disable": "Treu la restricció de domini",
+  "organization.trial.invalid": "Introdueix un domini exacte sense comodins ni cap adreça electrònica.",
   "organization.share.entry": "Comparteix la demo",
   "organization.share.title": "Comparteix comptes de demostració",
   "organization.share.people": "{count} membres",
   "organization.share.scope":
     "Envia les dades en privat a algú de confiança. Durant 24 hores tindrà accés com a membre de {organization}, inclosos xats i fitxers compartits. Si s’activa la telefonia, només es poden fer trucades internes a l’organització.",
   "organization.share.searchExtension": "Cerca per nom, càrrec, departament o extensió",
-  "organization.share.search": "Cerca nom, càrrec o departament",
+  "organization.share.search": "Cerca per nom, càrrec o departament",
   "organization.share.noMatch": "No s’ha trobat cap compte.",
   "organization.share.copy": "Copia les dades d’accés",
   "organization.share.copyHint": "Copia l’enllaç, l’usuari i la contrasenya temporal de {name}.",
@@ -34,7 +34,7 @@ export default {
   "organization.share.manualFor": "Selecciona i copia les dades de {name}",
   "organization.share.calls": "La teva extensió és {number}. Un cop iniciada la sessió, obre Trucades a {link}.",
   "organization.share.details":
-    "{organization} · {name}\nAccés {link}\nUsuari {username}\nContrasenya temporal {password}\nAccés fins al {date}",
+    "{organization} · {name}\nAccés: {link}\nUsuari: {username}\nContrasenya temporal: {password}\nAccés fins al {date}.",
   "organization.share.showDetails": "Mostra les dades d’accés",
   "organization.share.hideDetails": "Amaga les dades d’accés",
   "organization.share.replace": "La contrasenya es mostra un cop. Revoca l’accés abans de tornar a compartir.",
@@ -48,10 +48,10 @@ export default {
   "organization.share.failure": "No s’ha pogut actualitzar. Torna a obrir la finestra.",
   "organization.share.conflict": "Revoca primer la contrasenya actual.",
   "organization.share.denied": "Aquest membre no pot tenir una contrasenya temporal.",
-  "organization.share.local": "Adreça local. Obre una adreça accessible per als altres.",
+  "organization.share.local": "Adreça local. Accedeix-hi des d’una adreça accessible per als altres.",
   "organization.share.hide": "No ho tornis a mostrar",
   "organization.share.recover": "Pots compartir des dels paquets inicials de la consola d’administració.",
-  "organization.share.minimize": "Quedarà una drecera a dalt a la dreta del tauler.",
+  "organization.share.minimize": "Quedarà una drecera a dalt a la dreta del Tauler de treball.",
   "organization.seats.unlimited": "{active, number} membres actius · Sense límit",
   "organization.seats.enable": "Limita el nombre de membres",
   "organization.admin.privilegeModule.rtc": "Trucades en temps real",
@@ -169,15 +169,15 @@ export default {
     "Qualsevol persona amb l’enllaç pot fer servir la pàgina publicada. L’enllaç no dona accés als fitxers d’origen ni a les respostes.",
   "organization.accessReview.links": "Enllaços públics",
   "organization.accessReview.more": "Mostra’n més ({count, number} de {total, number})",
-  "organization.accessReview.no": "Blocat",
+  "organization.accessReview.no": "Bloquejat",
   "organization.accessReview.noGrants": "No s’ha concedit accés directe a cap recurs a aquest destinatari.",
   "organization.accessReview.noLinks": "No s’han trobat enllaços públics actius per a aquesta selecció.",
-  "organization.accessReview.noPeople": "Actualment cap membre actiu obté accés a través d’aquest destinatari.",
+  "organization.accessReview.noPeople": "Actualment cap persona activa obté accés a través d’aquest destinatari.",
   "organization.accessReview.noResources":
     "No s’han trobat permisos d’accés a recursos amb la sessió iniciada per a aquesta selecció.",
   "organization.accessReview.owner": "Propietari",
   "organization.accessReview.partInside": "a",
-  "organization.accessReview.peopleCount": "{count, plural, one {# membre actiu} other {# membres actius}}",
+  "organization.accessReview.peopleCount": "{count, plural, one {# persona activa} other {# persones actives}}",
   "organization.accessReview.peopleHeading": "Persones que obtenen accés",
   "organization.accessReview.protected": "Cal un navegador aprovat per veure el contingut",
   "organization.accessReview.resource": "Recurs",
@@ -254,7 +254,7 @@ export default {
   "organization.activation.copyMessageBody":
     "El teu compte de «{organization}» ({email}) ja està a punt a Open Workspace.\n\nActiva’l amb aquest enllaç d’un sol ús (vàlid fins al {expires}):\n{link}\n\nTambé pots triar «Activa un compte nou» a la pàgina d’inici de sessió i introduir el correu i aquest codi: {code}",
   "organization.activation.emailFailed":
-    "{count, plural, one {No s’ha pogut enviar # correu d’activació.} other {No s’han pogut enviar # correus d’activació.}} Comparteix directament amb cada membre les seves dades d’activació que apareixen a continuació.",
+    "{count, plural, one {No s’ha pogut enviar # correu d’activació.} other {No s’han pogut enviar # correus d’activació.}} Comparteix les dades d’activació següents directament amb cada membre.",
   "organization.activation.emailPartial":
     "Correus d’activació enviats: {sent, number}. Lliuraments fallits: {failed, number}. Comparteix directament amb els membres afectats els seus codis o enllaços de la llista següent.",
   "organization.activation.emailSentCount":
@@ -367,7 +367,7 @@ export default {
     "Consulta estadístiques agregades d’aprovacions de l’organització o dels departaments sol·licitants assignats. No dona accés a sol·licituds individuals.",
   "organization.admin.privilege.approvals.analytics.read.name": "Anàlisi d’aprovacions",
   "organization.admin.privilege.approvals.categories.manage.description":
-    "Gestiona les categories empresarials de les aprovacions de Drive i basades en plantilles a tota l’organització.",
+    "Gestiona les categories empresarials per a les aprovacions de Drive i les basades en plantilles a tota l’organització.",
   "organization.admin.privilege.approvals.categories.manage.name": "Categories d’aprovació",
   "organization.admin.privilege.approvals.templates.manage.description":
     "Crea, edita, publica i arxiva plantilles d’aprovació, configura la sincronització d’informes de només lectura i executa la neteja segons les regles de conservació a l’organització o als departaments indicats.",
@@ -385,7 +385,7 @@ export default {
     "Consulta i exporta revisions d’accés entre aplicacions per persona, grup, rol de l’organització, departament o rol d’administrador.",
   "organization.admin.privilege.authorization.review.read.name": "Revisió d’accessos entre aplicacions",
   "organization.admin.privilege.automation.connections.manage.description":
-    "Gestiona les connexions d’automatització, els connectors, les connexions de dades, les polítiques de connexions personals i els nodes de dades publicats amb els permisos de l’organització.",
+    "Gestiona les connexions d’automatització, els connectors, les connexions de dades, les polítiques de connexions personals, els nodes de dades publicats i els seus permisos a l’organització.",
   "organization.admin.privilege.automation.connections.manage.name": "Connexions, connectors i nodes de dades",
   "organization.admin.privilege.automation.flows.manage.description":
     "Supervisa i posa en pausa fluxos de l’organització, depura execucions, gestiona activadors de webhooks entrants, crea plantilles de sincronització de dades i decideix les aprovacions administratives de fluxos.",
@@ -401,7 +401,7 @@ export default {
     "Consulta i actualitza polítiques de Xat per a l’organització o per departament sobre historial predeterminat, caducitat dels missatges, missatgeria externa, compartició de fitxers i aplicacions de tercers.",
   "organization.admin.privilege.chat.policy.manage.name": "Polítiques i configuració de Xat",
   "organization.admin.privilege.chat.spaces.manage.description":
-    "Enumera, modifica i treu espais de Xat de l’organització i gestiona els administradors, els autors d’anuncis, els vincles amb departaments, la supervisió dels reenviaments i la neteja segons la retenció.",
+    "Enumera, modifica i treu espais de Xat de l’organització i gestiona els administradors, els autors d’anuncis, els vincles amb departaments, la supervisió dels reenviaments i la neteja segons les regles de conservació.",
   "organization.admin.privilege.chat.spaces.manage.name": "Espais de Xat i supervisió",
   "organization.admin.privilege.contacts.external.manage.description":
     "Crea, edita i suprimeix contactes externs del directori compartits amb tota l’organització.",
@@ -461,7 +461,7 @@ export default {
     "Enumera i tanca sessions actives de tota l’organització o de membres sense rol d’administrador dels departaments assignats.",
   "organization.admin.privilege.identity.sessions.manage.name": "Control de sessions d’usuari",
   "organization.admin.privilege.identity.sharedagents.manage.description":
-    "Crea i gestiona agents compartits i els seus responsables a les unitats assignades sense accés a les credencials.",
+    "Crea i gestiona agents compartits i els seus responsables als departaments assignats sense accés a les credencials.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Agents compartits",
   "organization.admin.privilege.identity.sso.manage.description":
     "Crea, edita i suprimeix proveïdors d’identitat d’SSO i aplicacions de servei de l’IdP de l’organització i en rota les credencials.",
@@ -551,7 +551,7 @@ export default {
     "A l’organització o als departaments assignats, actualitza perfils de membres, gestiona rols, suspensions, eliminacions, baixes, reincorporacions i esborrament de dades, importa membres per CSV i gestiona invitacions.",
   "organization.admin.privilege.people.manage.name": "Gestió de persones i membres",
   "organization.admin.privilege.projects.policies.draft.description":
-    "Prepara els seus esborranys per als departaments seleccionats, sense permís per publicar-los ni llegir esborranys privats d’altres persones.",
+    "Prepara esborranys de polítiques propis per als departaments seleccionats, sense permís per publicar-los ni per llegir els esborranys privats d’altres persones.",
   "organization.admin.privilege.projects.policies.draft.name": "Esborranys de polítiques de departament",
   "organization.admin.privilege.region.operations.read.description":
     "Consulta l’estat de les operacions regionals d’emmagatzematge i transferència del desplegament.",
@@ -605,7 +605,7 @@ export default {
     "Consulta i exporta registres d’auditoria, tendències, informes d’adopció d’aplicacions i d’activitat i esdeveniments de l’espai de treball sense modificar la configuració.",
   "organization.admin.role.audit_reader.name": "Lector d’auditoria",
   "organization.admin.role.department_admin.description":
-    "Administració delegada del departament amb els nou permisos de BP51 aplicables per departament i els drets de decisió del departament.",
+    "Administració delegada del departament amb els nou privilegis aplicables per departament i els drets de decisió del departament.",
   "organization.admin.role.department_admin.name": "Administrador del departament",
   "organization.admin.role.groups.description":
     "Crea, edita, suprimeix i gestiona grups de l’organització, pertinences i públics predefinits per compartir.",
@@ -658,7 +658,7 @@ export default {
   "organization.adminroles.scopeOrgOrDept": "Organització o departament",
   "organization.adminroles.selectedPrivileges": "Privilegis (seleccionats: {count, number})",
   "organization.adminroles.specificDepartment": "Departament concret",
-  "organization.adminroles.title": "Llista de rols d’administrador",
+  "organization.adminroles.title": "Rols d’administrador",
   "organization.adminscopes.andBelow": "i subdepartaments",
   "organization.adminscopes.assign": "Assigna un administrador de departament",
   "organization.adminscopes.chooseDepartment": "Tria un departament",
@@ -674,7 +674,7 @@ export default {
   "organization.adminscopes.priv.approvals.templates.manage": "Gestiona les plantilles d’aprovació del departament",
   "organization.adminscopes.priv.departments.connections": "Connexions de dades i nodes del departament",
   "organization.adminscopes.priv.departments.manage": "Gestiona els subdepartaments",
-  "organization.adminscopes.priv.departments.membership": "Gestiona les pertinences",
+  "organization.adminscopes.priv.departments.membership": "Gestiona la pertinença",
   "organization.adminscopes.priv.departments.nodeGrants": "Delega l’accés als nodes de l’organització",
   "organization.adminscopes.priv.groups.department": "Grups i espais del departament",
   "organization.adminscopes.priv.identity.sharedagents.manage": "Gestiona els agents compartits (sense credencials)",
@@ -723,7 +723,7 @@ export default {
   "organization.csv.activation.copyCode": "Copia el codi",
   "organization.csv.activation.copyError": "No s’ha pogut copiar al porta-retalls.",
   "organization.csv.activation.copyLink": "Copia l’enllaç",
-  "organization.csv.activation.downloadCsv": "Baixa el CSV per distribuir les dades d’un sol ús",
+  "organization.csv.activation.downloadCsv": "Baixa el CSV de distribució d’un sol ús",
   "organization.csv.activation.generateButton": "Genera enllaços i codis d’activació d’un sol ús",
   "organization.csv.activation.generating": "S’està generant…",
   "organization.csv.activation.lead":
@@ -919,7 +919,7 @@ export default {
   "organization.departments.importAction.unchanged": "Sense canvis",
   "organization.departments.importAction.update": "Actualitza",
   "organization.departments.importApplied":
-    "Importació aplicada: departaments creats {created, number}, actualitzats {updated, number}, moguts {moved, number}. Membres actualitzats: {members, number}.",
+    "Importació aplicada: departaments creats: {created, number}, actualitzats: {updated, number}, moguts: {moved, number}. Membres actualitzats: {members, number}.",
   "organization.departments.importApply": "Aplica la importació",
   "organization.departments.importChanges": "Canvis previstos",
   "organization.departments.importCsv": "Importa CSV",
@@ -932,7 +932,7 @@ export default {
   "organization.departments.importPlaceholder":
     "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Executiva de comptes,bob@example.com,E-101,CC-20",
   "organization.departments.importSummary":
-    "Simulació: departaments per crear {created, number}, per actualitzar {updated, number}, per moure {moved, number}, sense canvis {unchanged, number}. Membres per actualitzar: {members, number}. Errors: {errors, number}. Avisos: {warnings, number}.",
+    "Simulació: departaments per crear: {created, number}, per actualitzar: {updated, number}, per moure: {moved, number}, sense canvis: {unchanged, number}. Membres per actualitzar: {members, number}. Errors: {errors, number}. Avisos: {warnings, number}.",
   "organization.departments.importTitle": "Importa departaments i membres (CSV)",
   "organization.departments.importWarnings": "Avisos",
   "organization.departments.includeDescendants": "Inclou els subdepartaments",
@@ -952,9 +952,9 @@ export default {
   "organization.departments.moveLead":
     "Tria un nou departament superior. També es mouran tots els subdepartaments i s’actualitzaran els camins de la jerarquia.",
   "organization.departments.moveTitle": "Mou «{name}»",
-  "organization.departments.noHeads": "El departament encara no té cap responsable.",
+  "organization.departments.noHeads": "No hi ha caps de departament assignats.",
   "organization.departments.noManager": "Sense responsable",
-  "organization.departments.noMatches": "Cap departament coincideix amb la cerca.",
+  "organization.departments.noMatches": "Cap departament no coincideix amb la cerca.",
   "organization.departments.noMembers": "No hi ha membres en aquesta vista.",
   "organization.departments.none":
     "Encara no hi ha departaments. Fins que n’afegeixis un, tothom serà a l’arrel de l’organització.",
@@ -972,8 +972,7 @@ export default {
   "organization.departments.searchPlaceholder": "Cerca departaments per nom, codi o camí",
   "organization.departments.secondary": "Secundari",
   "organization.departments.secondaryDepartments": "Departaments secundaris",
-  "organization.departments.selectPrompt":
-    "Selecciona un departament de l’arbre per veure’n els responsables i els membres.",
+  "organization.departments.selectPrompt": "Selecciona un departament de l’arbre per veure’n els caps i els membres.",
   "organization.departments.showArchived": "Mostra els departaments arxivats",
   "organization.departments.sortOrder": "Ordre de classificació",
   "organization.departments.title": "Departaments",
@@ -1020,7 +1019,7 @@ export default {
   "organization.dirAdmin.external": "Compartició externa del directori",
   "organization.dirAdmin.external.all_contacts": "Tots els camps visibles del perfil",
   "organization.dirAdmin.external.all_contacts.lead":
-    "Mostra tots els camps del perfil dels col·laboradors visibles a l’organització.",
+    "Mostra tots els camps del perfil visibles per a l’organització dels col·laboradors compartits.",
   "organization.dirAdmin.external.none": "Només el nom",
   "organization.dirAdmin.external.none.lead": "Amaga als convidats les adreces de correu i els camps del perfil.",
   "organization.dirAdmin.external.organization_users": "Usuaris de l’organització en espais compartits",
@@ -1038,9 +1037,9 @@ export default {
   "organization.dirAdmin.field.reading": "Pronunciació del nom",
   "organization.dirAdmin.field.title": "Càrrec",
   "organization.dirAdmin.identityEditing.avatarLead":
-    "Els membres poden triar un retrat integrat o penjar una foto PNG, JPEG, GIF o WebP. L’opció està activada per defecte.",
+    "Els membres poden triar un retrat integrat o pujar una foto PNG, JPEG, GIF o WebP. L’opció està activada per defecte.",
   "organization.dirAdmin.identityEditing.avatarTitle": "Foto de perfil",
-  "organization.dirAdmin.identityEditing.avatarToggle": "Permet que els membres pengin o canviïn la foto de perfil",
+  "organization.dirAdmin.identityEditing.avatarToggle": "Permet que els membres pugin o canviïn la foto de perfil",
   "organization.dirAdmin.identityEditing.lead":
     "Controla si els membres de l’organització poden editar el seu nom visible i la foto de perfil.",
   "organization.dirAdmin.identityEditing.nameLead":
@@ -1204,7 +1203,7 @@ export default {
   "organization.groups.app.direct": "Directe",
   "organization.groups.app.directMembers": "Membres directes",
   "organization.groups.app.emailPlaceholder": "team@example.com",
-  "organization.groups.app.empty": "No hi ha grups coincidents.",
+  "organization.groups.app.empty": "No hi ha cap grup coincident.",
   "organization.groups.app.expandedMembers": "Membres inclosos els subgrups",
   "organization.groups.app.filter.all": "Tots els grups",
   "organization.groups.app.filter.favorite": "Grups preferits",
@@ -1282,7 +1281,7 @@ export default {
   "organization.groups.departments": "Grups de departament",
   "organization.groups.disableMail": "Vols desactivar la llista de correu?",
   "organization.groups.disableMailDetail":
-    "Es traurà {address} del grup del departament. Els membres deixaran de rebre correu del grup a través d’aquesta adreça.",
+    "Es traurà {address} del grup del departament. Els membres deixaran de rebre correu del grup en aquesta adreça.",
   "organization.groups.discard": "Descarta",
   "organization.groups.discardMessage": "Es perdran l’assumpte i el missatge.",
   "organization.groups.discardTitle": "Vols descartar aquesta conversa?",
@@ -1385,7 +1384,7 @@ export default {
   "organization.groups.resetAvatar": "Utilitza els avatars dels membres",
   "organization.groups.resetFilters": "Esborra la cerca i els filtres",
   "organization.groups.resultCount": "{count, plural, one {# grup} other {# grups}}",
-  "organization.groups.role.manager": "Administrador",
+  "organization.groups.role.manager": "Gestor",
   "organization.groups.role.member": "Membre",
   "organization.groups.role.owner": "Propietari",
   "organization.groups.rule": "Regla dinàmica",
@@ -1404,7 +1403,7 @@ export default {
   "organization.groups.source": "Origen de la pertinença",
   "organization.groups.starredUnavailable": "No s’han pogut carregar algunes converses destacades.",
   "organization.groups.starTopic": "Destaca la conversa",
-  "organization.groups.status.duplicate": "Duplicada",
+  "organization.groups.status.duplicate": "Duplicat",
   "organization.groups.status.in_progress": "En curs",
   "organization.groups.status.mine": "Assignades a mi",
   "organization.groups.status.open": "Obert",
@@ -1429,7 +1428,7 @@ export default {
     "Canvis de pertinença: {groups, number} · Canvis de polítiques: {settings, number}",
   "organization.groups.transferSummary":
     "Canvis de pertinença: {groups, number} · Canvis de polítiques: {settings, number} · Canvis de rols de recursos: {resources, number}",
-  "organization.groups.uploadAvatar": "Penja una imatge",
+  "organization.groups.uploadAvatar": "Puja una imatge",
   "organization.groups.user": "Usuari",
   "organization.groups.visited": "Última visita",
   "organization.groups.webOnly": "Només web",
@@ -1454,13 +1453,13 @@ export default {
   "organization.loading": "S’està carregant…",
   "organization.mail.all": "Tots els remitents",
   "organization.mail.allowed": "Permès",
-  "organization.mail.denied": "Blocat",
+  "organization.mail.denied": "Bloquejat",
   "organization.mail.domains": "Dominis permesos",
   "organization.mail.effect": "Accés efectiu",
   "organization.mail.everywhere": "Intern i extern",
   "organization.mail.groupBlock": "Enviament extern bloquejat per a aquesta adreça de grup",
   "organization.mail.inbound": "Correu entrant",
-  "organization.mail.internal": "Només l’organització",
+  "organization.mail.internal": "Només intern",
   "organization.mail.managers": "Propietari o gestor",
   "organization.mail.members": "Pertinença al grup",
   "organization.mail.outbound": "Envia fora de l’organització",
@@ -1536,10 +1535,10 @@ export default {
   "organization.orgRoles.importAssign": "Assigna",
   "organization.orgRoles.inheritanceScope": "Herència",
   "organization.orgRoles.lead":
-    "Defineix rols funcionals (finances, recursos humans, serveis jurídics, compres), assigna titulars per departament amb herència i aplica la separació de funcions. Utilitza aquests rols en compartir a Drive, en nodes de dades i en aprovacions.",
+    "Defineix rols funcionals (finances, recursos humans, serveis jurídics, compres), assigna titulars per departament amb herència, aplica la separació de funcions i fes-los servir per compartir a Drive, en nodes de dades i en aprovacions.",
   "organization.orgRoles.namePlaceholder": "P. ex., soci financer",
   "organization.orgRoles.none": "Encara no s’han definit rols funcionals de l’organització.",
-  "organization.orgRoles.removeHolder": "Suprimeix",
+  "organization.orgRoles.removeHolder": "Treu",
   "organization.orgRoles.removeHolderLead":
     "Aquesta persona perdrà immediatament l’accés als recursos concedit només per aquest rol.",
   "organization.orgRoles.removeHolderTitle": "Vols treure el rol assignat a {name}?",
@@ -1606,7 +1605,8 @@ export default {
   "organization.seats.enforcementLead":
     "Tria si en arribar al límit es bloquegen les places noves o s’avisa els administradors.",
   "organization.seats.guests": "Convidats: {count, number}",
-  "organization.seats.lead": "Es compten tots els membres actius, excepte convidats i suspesos.",
+  "organization.seats.lead":
+    "Es compten tots els membres actius, inclosos els empleats de plantilla. S’exclouen els convidats i els membres suspesos.",
   "organization.seats.limitLabel": "Límit de places amb llicència (1–300)",
   "organization.seats.limitLead": "Nombre màxim de membres amb llicència en aquesta organització.",
   "organization.seats.manage": "Configuració de places",
@@ -1617,7 +1617,7 @@ export default {
   "organization.seats.status.over_limit": "S’ha superat el límit de places",
   "organization.seats.status.warning": "A prop del límit",
   "organization.seats.suspended": "Suspesos: {count, number}",
-  "organization.seats.title": "Nombre de membres",
+  "organization.seats.title": "Capacitat de membres",
   "organization.seats.usage":
     "Places amb llicència utilitzades: {active, number} de {limit, number} ({percent, number} %)",
   "organization.seats.warningLabel": "Llindar d’avís (%)",
@@ -1737,7 +1737,8 @@ export default {
     "S’està preparant la previsualització {index, number} de {total, number}…",
   "organization.starterPack.quickFiles":
     "Afegeix fitxers, departaments, rols, habilitats i plantilles d’aprovació a «{name}». Pots treure el paquet des de la consola d’administració.",
-  "organization.starterPack.quickTeam": "Afegeix {count} empleats, xats i fitxers a {name}.",
+  "organization.starterPack.quickTeam":
+    "Afegeix {count} empleats, xats i fitxers a «{name}». Pots treure el paquet des de la consola d’administració.",
   "organization.starterPack.removeAction": "Treu el paquet inicial",
   "organization.starterPack.removedNotice":
     "S’ha tret el paquet inicial «{name}». Pots tornar a aplicar-lo o triar un altre paquet.",
@@ -1754,7 +1755,7 @@ export default {
     "Canvia entre les teves organitzacions des del menú del compte. Cadascuna conserva les seves dades.",
   "organization.starterPack.switchFailed":
     "S’ha creat «{name}», però no s’hi ha pogut canviar. Obre «Organitzacions» per tornar-ho a provar.",
-  "organization.starterPack.target": "Afegeix elements nous a «{name}» en aquest idioma: {language}.",
+  "organization.starterPack.target": "Afegeix elements nous a «{name}» en {language}.",
   "organization.starterPack.team": "Equip d’exemple",
   "organization.state.active": "Actiu",
   "organization.state.departed": "Baixa definitiva",
@@ -1766,7 +1767,7 @@ export default {
     "Introdueix el domini extern que es permetrà quan s’activi la restricció de dominis de confiança.",
   "organization.trustedDomains.domain": "Domini",
   "organization.trustedDomains.lead":
-    "Permet dominis de socis externs per compartir fitxers, convidar persones i enviar missatges externs.",
+    "Permet dominis de socis externs per compartir fitxers, enviar invitacions a convidats i enviar missatges externs.",
   "organization.trustedDomains.list": "Dominis de socis de confiança",
   "organization.trustedDomains.none": "Encara no hi ha dominis de socis de confiança a la llista.",
   "organization.trustedDomains.note": "Nota",
@@ -1778,7 +1779,7 @@ export default {
   "organization.trustedDomains.policy": "Política de col·laboració externa",
   "organization.trustedDomains.policyLead":
     "Decideix si vols limitar la compartició externa, les invitacions a convidats i els missatges externs als dominis de confiança.",
-  "organization.trustedDomains.remove": "Suprimeix",
+  "organization.trustedDomains.remove": "Treu",
   "organization.trustedDomains.removeLead":
     "Si la restricció està activa, es rebutjaran les noves comparticions de fitxers, invitacions a convidats i missatges externs a aquest domini. Els permisos i les pertinences actuals es mantindran fins que es revoquin.",
   "organization.trustedDomains.removeTitle": "Vols treure {domain} dels dominis de confiança?",
@@ -1808,14 +1809,14 @@ export default {
     "Assigna primer un altre propietari actiu a cada grup marcat. Per revocar l’accés immediatament, suspèn el compte.",
   "organization.users.hiddenBadge": "Ocult",
   "organization.users.hideFromDirectory":
-    "Amaga aquesta persona a les cerques del directori dels qui no són administradors",
+    "Amaga aquesta persona de les cerques del directori dels qui no són administradors",
   "organization.users.invite": "Convida un usuari nou",
   "organization.users.inviteByLink": "Crea un enllaç per compartir en lloc d’enviar un correu",
   "organization.users.inviteCopyMessageBody":
     "T’han convidat a unir-te a «{organization}» a Open Workspace ({email}).\n\nObre aquest enllaç d’un sol ús per configurar el compte:\n{link}",
   "organization.users.inviteCreatedNotice": "S’ha creat una invitació per a {email}.",
   "organization.users.inviteLead":
-    "Qui iniciï la sessió amb aquesta adreça verificada pel proveïdor d’identitat s’unirà a l’organització amb el rol triat. La invitació dura 30 dies.",
+    "Qui iniciï la sessió amb aquesta adreça verificada pel proveïdor d’inici de sessió s’unirà a l’organització amb el rol que triïs. La invitació és vàlida durant 30 dies.",
   "organization.users.inviteLinkLead":
     "Envia aquest enllaç a la persona convidada. Només funciona un cop i crea el seu compte. No el tornaràs a veure.",
   "organization.users.inviteLinkRenewedLead":
@@ -1826,7 +1827,7 @@ export default {
   "organization.users.inviteMailSetupHint":
     "Configura el correu de l’espai de treball per enviar invitacions automàticament.",
   "organization.users.inviteNoMailSso":
-    "No s’enviarà cap correu. La persona convidada s’hi unirà automàticament quan iniciï sessió amb el servei de l’empresa.",
+    "No s’enviarà cap correu. La persona convidada s’hi unirà automàticament quan iniciï la sessió amb el servei d’inici de sessió de l’empresa.",
   "organization.users.inviteNoMailWarning":
     "El correu de l’espai de treball no està configurat i no s’enviarà cap correu. Marca «Crea un enllaç per compartir» o configura primer l’enviament de correus.",
   "organization.users.inviteOwnEmailLead":

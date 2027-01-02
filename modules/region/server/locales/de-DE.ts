@@ -1,21 +1,22 @@
 export default {
   "region.finding.blocked": "Der Plan kann nicht gestartet werden: {findings}",
   "region.finding.elsewhere":
-    "Die Daten liegen in {source}, diese Bereitstellung in {home}. Beantragen Sie den Umzug in der Bereitstellung, die die Daten enthält.",
+    "Die Daten dieser Organisation liegen in Region {source}, diese Bereitstellung läuft in Region {home}. Beantragen Sie den Umzug in der Bereitstellung, die die Daten verwaltet.",
   "region.finding.idle": "In der Organisation laufen keine Aufgaben.",
   "region.finding.missing": "In der Region {target} fehlt die Registrierung für den erforderlichen Speicher {storage}.",
   "region.finding.none": "Kein Anbieter hat angegeben, wo er Daten speichert oder verarbeitet.",
   "region.finding.outside": "Nach dem Umzug wären folgende Anbieter gemäß der Richtlinie unzulässig: {providers}.",
-  "region.finding.policy": "Die Richtlinie zur Datenresidenz erlaubt die Speicherung in {target}.",
+  "region.finding.policy": "Die Richtlinie zur Datenresidenz erlaubt die Speicherung der Daten in Region {target}.",
   "region.finding.providers": "Alle Anbieter erfüllen auch nach dem Umzug die Richtlinie zur Datenresidenz.",
   "region.finding.same": "Die Organisation gehört bereits zur Region {target}.",
-  "region.finding.source": "Die Daten der Organisation liegen hier in {source}.",
+  "region.finding.source": "Die Daten der Organisation liegen hier in Region {source}.",
   "region.finding.target": "Speicher in der Region {target}: {storage}.",
   "region.finding.tasks":
-    "Laufende Aufgaben: {count, plural, other {#}}. Sie pausieren während der Umstellung und werden danach fortgesetzt.",
+    "{count, plural, one {# Aufgabe der Organisation läuft gerade.} other {# Aufgaben der Organisation laufen gerade.}} Bei der Umstellung pausieren sie und werden danach fortgesetzt.",
   "region.finding.transport":
-    "Diese Bereitstellung hat nur eine Region und keinen Transport in andere Regionen. Jede Region braucht eine eigene Zelle mit eigenem Speicher.",
-  "region.finding.unregistered": "Die Bereitstellungsverwaltung muss die Region {target} zuerst registrieren.",
+    "Diese Bereitstellung umfasst nur eine Region und kann keine Daten in andere Regionen übertragen. Mehrere Regionen entsprechen mehreren Zellen mit jeweils eigenem Speicher.",
+  "region.finding.unregistered":
+    "Die Region {target} ist nicht registriert. Die Bereitstellungsverwaltung muss sie zuerst registrieren.",
   "region.operations.complete": "Für jede Oberflächensprache sind eigene Texte vorhanden.",
   "region.operations.fallback":
     "Die Laufzeitumgebung unterstützt die Formate für {tags} nicht. Zahlen und Datumsangaben verwenden Ersatzformate. Starten Sie Node.js mit vollständigem ICU.",
@@ -27,13 +28,13 @@ export default {
     "Bei {missing, number} von {count, number} Sprachen der Benutzeroberfläche steht die Prüfung der Übersetzung noch aus.",
   "region.operations.moves": "Organisationen können in eine andere Region verschoben werden.",
   "region.operations.noMoves":
-    "Diese Bereitstellung nutzt eine Region. Ein Umzug kann geplant, aber nicht gestartet werden.",
+    "Diese Bereitstellung betreibt nur eine Region. Ein Umzug kann geplant, aber nicht gestartet werden.",
   "region.operations.none": "Kein Modul hat Anbieter außerhalb der eigenen Speicher des Arbeitsbereichs angegeben.",
   "region.operations.providerFailure":
     "{modules} konnte nicht angeben, wo die Anbieter Daten speichern und verarbeiten. {reason}",
   "region.operations.providers":
     "{count, plural, one {# Anbieter hat angegeben, wo er Daten speichert und verarbeitet.} other {# Anbieter haben angegeben, wo sie Daten speichern und verarbeiten.}}",
-  "region.operations.residency": "Die Prüfung des Datenstandorts antwortet. Die Richtlinie wird aus {keys} gelesen.",
+  "region.operations.residency": "Die Datenresidenzprüfung ist erreichbar. Die Richtlinie wird aus {keys} gelesen.",
   "region.operations.residencyFailure":
     "Der Datenstandort kann nicht geprüft werden. Vorgänge, die Daten der Organisation speichern, verarbeiten oder senden, werden angehalten. {reason}",
   "region.operations.timeZones": "IANA-Zeitzonendatenbank, Version {version}, mit {count, number} Zeitzonen.",
@@ -43,15 +44,15 @@ export default {
   "region.operations.zoneFailure":
     "Die Zeitzonen sind hier unzuverlässig ({reason}). Davon abhängige Zeitpläne und Fristen werden angehalten.",
   "region.policy.home":
-    "Die Daten liegen in {region}, diese Bereitstellung in {home}. Hier dürfen die Daten nicht {action, select, store {gespeichert} other {verarbeitet}} werden.",
+    "Die Daten dieser Organisation liegen in Region {region}, diese Bereitstellung läuft in Region {home}. Hier dürfen keine Daten {action, select, store {gespeichert} other {verarbeitet}} werden.",
   "region.policy.moving":
-    "Die Organisation zieht in die Region {region} um. Bis zur Umstellung werden keine Daten gespeichert, verarbeitet oder gesendet.",
+    "Die Organisation zieht in die Region {region} um. Bis zum Abschluss der Umstellung werden keine Daten gespeichert, verarbeitet oder gesendet.",
   "region.policy.restricted":
-    "In {region} dürfen die Daten der Organisation nicht {action, select, store {gespeichert} other {verarbeitet}} werden. Die Richtlinie erlaubt nur {own}{otherRegions, select, yes { und {permitted}} other {}}.",
+    "In Region {region} dürfen die Daten der Organisation nicht {action, select, store {gespeichert} other {verarbeitet}} werden. Die Richtlinie erlaubt nur {own}{otherRegions, select, yes { und {permitted}} other {}}.",
   "region.policy.send":
     "Die Daten der Organisation dürfen nicht an {kind, select, region {die Region {target}} other {{target}}} gesendet werden. Erlaubte externe Ziele laut Richtlinie: {outside, select, yes {{permitted}} other {keine}}.",
   "region.policy.unavailable":
-    "Es konnte nicht geprüft werden, wo die Daten {action, select, store {gespeichert} process {verarbeitet} other {gesendet}} werden dürfen. Vorgang angehalten. {reason}",
+    "Es konnte nicht geprüft werden, wo die Daten {action, select, store {gespeichert} process {verarbeitet} other {gesendet}} werden dürfen. Vorgang angehalten: {reason}",
   "region.policy.unknown":
     "Die Region {region} der Organisation ist hier unbekannt. Bis der Betreiber sie registriert, finden keine Vorgänge mit diesen Daten statt.",
   "region.policy.unspecified":

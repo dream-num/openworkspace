@@ -3,7 +3,7 @@ export default {
   "models.learning.proposal.enable": "Accepter et activer",
   "models.learning.proposal.decline": "Refuser",
   "models.learning.proposal.weekly":
-    "Horaire hebdomadaire proposé le {weekday} à 09:00 ({zone}). Vous pouvez modifier l’heure avant l’activation. Accepter sans activer enregistre un brouillon inactif. Refuser ne crée aucun flux.",
+    "Exécution hebdomadaire proposée chaque {weekday} à 09:00 ({zone}). Vous pouvez modifier l’heure dans vos propositions avant l’activation. « Accepter et activer » utilise l’heure choisie. « Accepter » enregistre un brouillon inactif dans Flux de travail. « Refuser » ne crée aucun flux.",
   "models.learning.proposal.weeklyTime": "Chaque {weekday} à {time} ({zone}).",
   "models.learning.proposal.saveDraft": "Enregistrer le brouillon",
   "models.learning.proposal.enableWeekly": "Activer chaque semaine",
@@ -13,9 +13,10 @@ export default {
     "L’aperçu ne modifie rien. Chaque exécution manuelle peut soumettre une demande et avertir les approbateurs et destinataires en copie. Les décisions restent humaines.\n{paths}",
   "models.learning.proposal.preview": "Aperçu",
   "models.learning.proposal.saved": "Ouvrir le flux enregistré",
-  "models.learning.proposal.inactive": "Enregistré sans activation. Vérifiez les étapes et la planification dans Flux.",
-  "models.learning.proposal.active": "Flux activé. Vérifiez le déclencheur et les étapes dans Flux.",
-  "models.learning.proposal.route": "Vérifier les circuits de validation de {count} demandes",
+  "models.learning.proposal.inactive":
+    "Enregistré sans activation. Vérifiez les étapes et la planification dans Flux de travail.",
+  "models.learning.proposal.active": "Flux activé. Vérifiez le déclencheur et les étapes dans Flux de travail.",
+  "models.learning.proposal.route": "Vérifier les circuits d’approbation issus de {count} demandes",
   "models.learning.proposal.pair":
     "Choisissez une compétence manuelle, une planification ou les deux. Confirmez chaque choix.",
   "models.connect.key":
@@ -43,7 +44,7 @@ export default {
   "models.feature.withheld":
     "{name} n’est pas proposé dans ce déploiement. Ses administrateurs peuvent le proposer en retirant {id} de {setting}.",
   "models.learning.erasure.notify.body":
-    "Une personne demande la suppression de ses données d’apprentissage. Versions exportées concernées : {count, number} ({releases}). Ces données seront exclues des prochaines versions. Il faut réentraîner les modèles externes qui les ont utilisées.",
+    "Une personne demande la suppression de données d’apprentissage incluses dans {count, plural, one {# version exportée} other {# versions exportées}} ({releases}). Les prochaines versions les excluront ; les modèles externes déjà entraînés doivent être réentraînés.",
   "models.learning.erasure.notify.title":
     "La suppression de données d’apprentissage affecte des versions de jeux de données exportées",
   "models.learning.proposal.flow.body":
@@ -67,7 +68,7 @@ export default {
   "models.provider.limited.title": "Débit du modèle d’IA temporairement limité",
   "models.release.guardrail.breach.body":
     "Une limite de processus ou d’attention a été franchie. Le déploiement du service a été annulé en une seule opération. Consultez l’historique des versions IA pour en savoir plus.",
-  "models.release.guardrail.breach.title": "P0 : retour automatique à la version antérieure à la version IA {release}",
+  "models.release.guardrail.breach.title": "P0 : annulation automatique de la version IA {release}",
   "models.refusal.choice": "Vous ne pouvez plus choisir {model}. Sélectionnez un autre modèle.",
   "models.refusal.evaluateFirst": "Évaluez ce modèle avant de le promouvoir.",
   "models.refusal.tidy": "Votre organisation n’a activé la mise au propre du texte dicté pour aucune saisie vocale.",
@@ -76,9 +77,9 @@ export default {
   "models.release.open": "Ouvrir les versions IA",
   "models.provider.open": "Ouvrir les connexions d’IA",
   "models.release.guardrail.breach.share":
-    "{measure, select, firstPassYield {Taux de réussite au premier passage} overdueShare {Part en retard} discardRate {Taux de rejet} cardConfirmRate {Taux de confirmation des fiches} escalationRate {Taux d’escalade P0} detailOpenRate {Taux d’ouverture des détails} badFeedbackRate {Taux d’avis « Mauvais »} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limite {limit, number, ::percent .#})",
+    "{measure, select, firstPassYield {Taux de réussite au premier passage} overdueShare {Part en retard} discardRate {Taux de rejet} cardConfirmRate {Taux de confirmation des fiches} escalationRate {Taux d’escalade P0} detailOpenRate {Taux d’ouverture des détails} badFeedbackRate {Taux d’avis « Mauvais »} other {{measure}}}{scope, select, process { · {process}} other {}} : {value, number, ::percent .#} (limite {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number":
-    "{measure, select, cycleTime {Durée du cycle en minutes} costPerCase {Coût par cas en USD} satisfaction {Score de satisfaction} throughput {Cas par personne et par semaine} p0Alerts {Alertes P0 par personne et par jour} timeToDecision {Délai de décision en minutes} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limite {limit, number})",
+    "{measure, select, cycleTime {Durée du cycle en minutes} costPerCase {Coût par cas en USD} satisfaction {Score de satisfaction} throughput {Cas par personne et par semaine} p0Alerts {Alertes P0 par personne et par jour} timeToDecision {Délai de décision en minutes} other {{measure}}}{scope, select, process { · {process}} other {}} : {value, number} (limite {limit, number})",
   "models.refusal.replayBudget":
-    "Cette relecture coûterait environ {cost}, et il reste {left} du budget de relecture de ce mois. Un administrateur peut augmenter ce budget.",
+    "Cette réexécution coûterait environ {cost}, et il reste {left} sur le budget de réexécution de ce mois. Un administrateur peut augmenter ce budget.",
 };

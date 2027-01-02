@@ -26,7 +26,7 @@ export default {
     "Este relatório lista os arquivos ainda presentes aqui que foram adicionados ou alterados durante a semana.",
   "identity.platformSchedule.refused": "A conta de relatórios não tem acesso ao relatório semanal.",
   "identity.platformLink.invitation":
-    "Vincule a conta de chat ao Open Workspace para usar menções. Confira e confirme a vinculação em {url}",
+    "Faça login no Open Workspace, confira as duas contas e vincule sua conta de chat. Depois, envie sua mensagem novamente. {url}",
   "identity.platformLink.privateRefused":
     "O bot não conseguiu enviar uma mensagem privada para vincular sua conta. Permita mensagens privadas dele (no Teams, adicione o app para você) e mencione-o novamente.",
   "identity.platformLink.privateRefused.googlechat":

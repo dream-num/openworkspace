@@ -6,7 +6,7 @@ export default {
     'Rule "{name}" blocks deletion because the resource age cannot be checked against the {days, number}-day minimum.',
   "workspace.retention.minimum": 'Rule "{name}" blocks deletion. Minimum retention in days: {days, number}.',
   "workspace.retention.unknownExpiry":
-    'Rule "{name}" blocks deletion because the resource age cannot be checked against the {days, number}-day expiry period.',
+    'Rule "{name}" blocks deletion because the resource age cannot be checked against the {days, number}-day expiration period.',
   "workspace.retention.young":
     'Rule "{name}" blocks deletion because the {days, number}-day retention period has not ended.',
   "workspace.retention.expired": 'Rule "{name}" permits deletion after the {days, number}-day retention period.',

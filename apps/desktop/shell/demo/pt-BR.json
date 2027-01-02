@@ -10,7 +10,7 @@
   "ask": "Podemos reservar a sala hoje? A oferta vence ao meio-dia.",
   "reply": "Conferi as duas propostas. Estamos dentro do orçamento.",
   "posted": "Orçamento aprovado. Sala reservada para o lançamento do Atlas.",
-  "review": "Ver orçamento",
+  "review": "Revisar orçamento",
   "confirm": "Revisar os slides",
   "publish": "Publicar a gravação",
   "venue": "Aluguel da sala",
@@ -39,7 +39,7 @@
   "timeline": "Cronograma",
   "media": "Convidados da imprensa",
   "design": "Guia visual",
-  "declined": "O orçamento foi recusado. O local ainda não foi reservado.",
+  "declined": "O orçamento foi recusado. O local ainda está pré-reservado.",
   "guidance": {
     "title": "Conecte um espaço de trabalho",
     "call": "Não é possível iniciar ou atender chamadas na demonstração. Você pode ver pautas, atas e arquivos das reuniões.",

@@ -32,7 +32,7 @@ export default {
     "Organizácia nenastavila aplikáciu u poskytovateľa {provider}. Správca ju nastaví v časti Správa › Aplikácie › Pošta.",
   "mail.accounts.disabled": "Správca organizácie vypol externé e-mailové účty.",
   "mail.accounts.imap":
-    "Organizácia zatiaľ nepovoľuje žiadny server IMAP. Správca ich určí v časti Správa › Aplikácie › Pošta.",
+    "Organizácia zatiaľ nepovoľuje žiadne servery IMAP. Správca ich určí v časti Správa › Aplikácie › Pošta.",
   "mail.accounts.providerDisabled": "Organizácia tu nepovoľuje pripájanie poštových schránok.",
   "mail.accounts.secrets": "Tento server neukladá šifrované tajomstvá.",
   "mail.delivery.gmail": "Gmail neuvádza, čo sa so správou stane po jej prijatí.",
@@ -75,7 +75,7 @@ export default {
   "mail.welcome.phone": "Otvoriť pracovný priestor v telefóne",
   "mail.welcome.subject": "Vitajte v Open Workspace",
   "mail.welcome.work":
-    "Keď správca pripojí model, otvorte časť Agent. Môžem prečítať nahraný súbor, naplánovať týždeň alebo pripraviť pozvánku pre tím.",
+    "Keď správca pripojí model, otvorte Agenta – môžem prečítať nahraný súbor, naplánovať vám týždeň v kalendári alebo pripraviť správu s pozvánkou pre tím.",
   "mail.refusal.notConnected": "Schránku {address} ste nepripojili.",
   "mail.refusal.gmailShared": "Gmail nezobrazuje zoznam schránok, ktoré sú vám sprístupnené. Zadajte adresu schránky.",
   "mail.refusal.mailbox": "Nemáte prístup k schránke {address}.",

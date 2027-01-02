@@ -92,7 +92,7 @@ export default {
   },
   "copilot.agentSpaceSummaries": {
     label: "空间智能体：发布摘要与讨论结论",
-    description: "空间智能体发布空间摘要与讨论串结论的最高权限：从不、先询问，或允许。",
+    description: "空间智能体发布空间摘要与话题结论的最高权限：从不、先询问，或允许。",
     options: { ask: "先询问", free: "允许（由管理员决定）", never: "从不" },
   },
   "copilot.agentSpaceTodos": {
@@ -101,7 +101,7 @@ export default {
     options: { ask: "先询问", free: "允许（由管理员决定）", never: "从不" },
   },
   "copilot.agentWakeConcurrency": {
-    label: "每组织并发主动唤醒数",
+    label: "组织并发主动唤醒数",
     description:
       "本组织在 copilot.agents 队列上可同时运行的主动唤醒任务上限（默认 4，最高 64）。当团队采用 1 分钟唤醒频率时可按需提高。",
   },
@@ -142,7 +142,7 @@ export default {
   "copilot.devices.rule": {
     label: "员工电脑上的智能体",
     description:
-      "在「公司设置」中允许所有员工或指定群组和部门的员工把自己电脑上的本地智能体（例如 Codex 或 Claude Code）接到 AI 秘书。可选允许的程序和可交给它的工作区内容。员工在桌面客户端的「设置 › 模型服务 › 你电脑上的智能体」中连接程序。程序使用本人在其厂商处的账号运行。留空表示关闭。",
+      "在“公司设置”中允许所有员工或指定群组和部门的员工把自己电脑上的本地智能体（例如 Codex 或 Claude Code）连接到 AI 秘书。可选择允许的程序以及可交给它的工作区内容。员工在桌面客户端的“设置 › 模型服务 › 你电脑上的智能体”中连接程序。程序使用本人在其厂商处的账号运行。留空表示关闭。",
   },
   "copilot.maxTurns": {
     label: "每次回答的模型调用次数",
@@ -179,7 +179,7 @@ export default {
   "copilot.readAloud": {
     label: "朗读 Copilot 的回答",
     description:
-      "是否在 Copilot 的每条新回答到达时为使用者朗读，由组织的语音模型朗读，或在允许设备端引擎时由设备自己的声音朗读。除非本人为自己开启，否则保持关闭；回答下方的按钮无论如何都可以朗读那一条回答。",
+      "是否在 Copilot 生成新回答时自动朗读（使用组织的语音模型，或在允许时使用设备本地语音）。除非本人开启，否则保持关闭；点击回答下方的朗读按钮仍可随时收听该条回答。",
   },
   "copilot.retentionDays": {
     label: "对话保留天数",
@@ -195,7 +195,7 @@ export default {
   "copilot.pendingChanges.autonomous": {
     label: "智能体自主运行的文档修改方式",
     description:
-      "个人秘书或个人工作流对个人文档的自主修改，默认写入工作树等待确认（pending），或在规则允许时直接修改（direct）。外部 MCP/OAuth/浏览器智能体以及组织云盘修改始终进入工作树（pending）。组织以下级别只能更严格。",
+      "个人秘书或个人工作流对个人文档的自主修改，默认写入工作树等待确认（pending），或在规则允许时直接修改（direct）。外部 MCP/OAuth/浏览器智能体以及组织云端硬盘修改始终进入工作树（pending）。组织以下级别只能更严格。",
     options: { pending: "待确认更改（工作树）", direct: "规则允许时直接修改" },
   },
   "copilot.pendingChanges.detailDeleteCells": {
@@ -357,6 +357,6 @@ export default {
   "copilot.agentApprovalFlows": {
     label: "允许智能体代我审批的流程",
     description:
-      "填写流程 ID，或用 * 表示所有流程。智能体会代为处理分配给您的审批并注明代办身份，组织的智能体规则仍然适用。",
+      "填写流程 ID，或用 * 表示所有流程。智能体会代为处理分配给你的审批并注明代办身份，组织的智能体规则仍然适用。",
   },
 } satisfies Record<string, SettingTranslation>;

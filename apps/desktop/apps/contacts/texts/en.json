@@ -114,7 +114,7 @@
   "contacts.noFrequent": "No frequent contacts yet.",
   "contacts.noMembers": "No directory members found",
   "contacts.noOthers": "No other contacts yet",
-  "contacts.noPicture": "This file is no picture that can be read.",
+  "contacts.noPicture": "This file is not a readable picture.",
   "contacts.noSearch": "No matching contacts",
   "contacts.notSaved": "The file could not be saved there.",
   "contacts.notes": "Notes",

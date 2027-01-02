@@ -17,7 +17,7 @@ export default {
   "ja-JP": {
     "projects.assistant": {
       name: "プロジェクトの要約とレポート",
-      description: "閲覧者がアクセスできる資料のみを使って、進捗を要約し、プロジェクト報告書を下書きします。",
+      description: "閲覧者がアクセスできる資料のみを使って、進捗を要約し、レポートの下書きを作成します。",
     },
   },
   "ko-KR": {
@@ -50,14 +50,13 @@ export default {
   "ca-ES": {
     "projects.assistant": {
       name: "Resums i informes de projectes",
-      description:
-        "Resumeix el progrés i prepara informes del projecte només amb les fonts a què té accés qui llegeix.",
+      description: "Resumeix el progrés i prepara informes del projecte només amb les fonts a què té accés el lector.",
     },
   },
   "it-IT": {
     "projects.assistant": {
-      name: "Riepiloghi e rapporti di progetto",
-      description: "Riassume i progressi e prepara bozze di rapporti usando solo le fonti accessibili a chi legge.",
+      name: "Riepiloghi e report di progetto",
+      description: "Riassume i progressi e prepara bozze di report usando solo le fonti accessibili a chi legge.",
     },
   },
   "pt-BR": {
@@ -75,14 +74,13 @@ export default {
   "pl-PL": {
     "projects.assistant": {
       name: "Podsumowania i raporty projektów",
-      description:
-        "Podsumowuje postępy i przygotowuje raporty projektu wyłącznie na podstawie źródeł dostępnych czytelnikowi.",
+      description: "Podsumowuje postępy i przygotowuje raporty na podstawie aktualnie widocznych materiałów projektu.",
     },
   },
   "sk-SK": {
     "projects.assistant": {
       name: "Súhrny a správy o projektoch",
-      description: "Zhrnie priebeh a pripraví návrhy správ o projekte iba zo zdrojov prístupných čitateľovi.",
+      description: "Zhrnie postup a pripraví návrh správy na základe aktuálne viditeľných podkladov projektu.",
     },
   },
   "id-ID": {
@@ -100,13 +98,13 @@ export default {
   "ar-SA": {
     "projects.assistant": {
       name: "ملخصات المشاريع وتقاريرها",
-      description: "يلخّص التقدّم ويُعدّ مسودات تقارير المشاريع من المصادر المتاحة للقارئ فقط.",
+      description: "يلخّص التقدّم ويُعدّ مسودات التقارير استنادًا إلى مواد المشروع المرئية حاليًا.",
     },
   },
   "fa-IR": {
     "projects.assistant": {
       name: "خلاصه‌ها و گزارش‌های پروژه",
-      description: "فقط با استفاده از منابع در دسترس خواننده، پیشرفت را خلاصه و گزارش پروژه را پیش‌نویس می‌کند.",
+      description: "پیشرفت را خلاصه و پیش‌نویس گزارش پروژه را فقط بر اساس منابع در دسترس خواننده تهیه می‌کند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

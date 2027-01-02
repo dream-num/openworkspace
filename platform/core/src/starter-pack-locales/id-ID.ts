@@ -27,26 +27,26 @@ export default {
   "small-team.policy.simple-expense-guide.summary":
     "Ambang kuitansi terperinci, persetujuan awal perangkat lunak dan peralatan, batas perjalanan, serta siklus pembayaran.",
   "small-team.policy.simple-expense-guide.body":
-    "# Kebijakan penggantian biaya dan perjalanan\n\n## 1. Prinsip panduan\nGunakan dana perusahaan seperti uang sendiri. Utamakan dampak pada misi, transparansi, dan harga pasar wajar.\n\n## 2. Persetujuan awal dan batas\n- Ketua tim meninjau kebutuhan rutin atau makan dengan klien hingga US$500 saat pengajuan.\n- Untuk langganan perangkat lunak, kontraktor, atau perangkat keras di atas US$500, dapatkan izin tertulis di Persetujuan sebelum membeli.\n- Penginapan maksimal US$220 per malam di metropolitan besar atau US$150 di kota biasa. Gunakan kelas ekonomi untuk penerbangan di bawah 6 jam.\n\n## 3. Kuitansi dan pembayaran bulanan\n- Lampirkan kuitansi terperinci dengan penjual, tanggal, dan mata uang untuk tiap biaya di atas US$25.\n- Ajukan dalam 30 hari sejak pengeluaran. Klaim disetujui yang diajukan paling lambat tanggal 25 dibayar akhir bulan.\n- Penanggung jawab operasi memelihara kebijakan ini.",
+    "# Kebijakan penggantian biaya dan perjalanan\n\n## 1. Prinsip panduan\nGunakan dana perusahaan seperti uang sendiri. Utamakan dampak pada misi, transparansi, dan harga pasar wajar.\n\n## 2. Persetujuan awal dan batas\n- Pemimpin tim meninjau kebutuhan rutin atau makan dengan klien hingga US$500 saat pengajuan.\n- Untuk langganan perangkat lunak, kontraktor, atau perangkat keras di atas US$500, dapatkan izin tertulis di Persetujuan sebelum membeli.\n- Penginapan maksimal US$220 per malam di kota metropolitan besar atau US$150 di kota lain. Gunakan kelas ekonomi untuk penerbangan di bawah 6 jam.\n\n## 3. Kuitansi dan pembayaran bulanan\n- Lampirkan kuitansi terperinci dengan penjual, tanggal, dan mata uang untuk tiap biaya di atas US$25.\n- Ajukan dalam 30 hari sejak pengeluaran. Klaim yang disetujui dan diajukan paling lambat tanggal 25 akan dibayarkan pada akhir bulan.\n- Penanggung jawab operasional memelihara kebijakan ini.",
   "small-team.policy.infosec-acceptable-use.title": "Kebijakan keamanan informasi dan penggunaan yang dapat diterima",
   "small-team.policy.infosec-acceptable-use.summary":
     "Standar MFA dan enkripsi perangkat, klasifikasi data, aturan alat AI, dan pelaporan kehilangan perangkat.",
   "small-team.policy.infosec-acceptable-use.body":
-    "# Kebijakan keamanan informasi dan penggunaan yang dapat diterima\n\n## 1. Akun dan perangkat\n- Aktifkan MFA atau kunci sandi di semua akun ruang kerja, kode, cloud, dan keuangan. Jangan pernah bagikan kredensial.\n- Aktifkan enkripsi seluruh disk dan kunci layar otomatis dalam 5 menit atau kurang di semua perangkat kerja. Terapkan pembaruan keamanan OS tepat waktu.\n\n## 2. Klasifikasi dan pembagian data\n- **Publik** untuk materi pemasaran atau dokumen publik yang disetujui. **Internal** untuk rencana dan panduan tim. **Rahasia** untuk data pelanggan, gaji, kontrak, dan kredensial.\n- Jangan unggah berkas rahasia atau data mentah pelanggan ke cloud pribadi yang belum disetujui atau layanan AI eksternal.\n\n## 3. Pelaporan insiden\n- Laporkan perangkat hilang atau dicuri, dugaan phishing, atau berbagi eksternal tak disengaja kepada operasi dan keamanan dalam 2 jam agar sesi segera dicabut.",
+    "# Kebijakan keamanan informasi dan penggunaan yang dapat diterima\n\n## 1. Akun dan perangkat\n- Aktifkan MFA atau kunci sandi di semua akun ruang kerja, kode, cloud, dan keuangan. Jangan pernah bagikan kredensial.\n- Aktifkan enkripsi seluruh disk dan kunci layar otomatis dalam 5 menit atau kurang di semua perangkat kerja. Terapkan pembaruan keamanan OS tepat waktu.\n\n## 2. Klasifikasi dan berbagi data\n- **Publik** untuk materi pemasaran atau dokumen publik yang disetujui. **Internal** untuk rencana dan panduan tim. **Rahasia** untuk data pelanggan, gaji, kontrak, dan kredensial.\n- Jangan unggah berkas rahasia atau data mentah pelanggan ke cloud pribadi yang belum disetujui atau layanan AI eksternal.\n\n## 3. Pelaporan insiden\n- Laporkan perangkat hilang atau dicuri, dugaan phishing, atau berbagi ke pihak eksternal secara tidak sengaja kepada tim operasi dan keamanan dalam 2 jam agar sesi segera dicabut.",
   "small-team.skill.weekly-team-digest.name": "Ringkasan mingguan tim",
   "small-team.skill.weekly-team-digest.description":
     "Untuk merangkum progres mingguan tim dari pembaruan, catatan, atau utas chat.",
   "small-team.skill.weekly-team-digest.instructions":
-    "Susun ringkasan mingguan tim dalam empat bagian. Cantumkan hasil yang diserahkan, pekerjaan berjalan beserta penanggung jawab, hambatan yang perlu keputusan, dan prioritas minggu depan. Gunakan kurang dari 20 kata per butir dan pertahankan tanggal serta angka persis seperti aslinya.",
+    "Susun ringkasan mingguan tim dalam empat bagian. Cantumkan hasil kerja yang telah diselesaikan, pekerjaan yang sedang berjalan beserta penanggung jawab, hambatan yang memerlukan keputusan, dan prioritas minggu depan. Gunakan kurang dari 20 kata per butir dan pertahankan tanggal serta angka persis seperti aslinya.",
   "small-team.skill.decision-memo.name": "Memo keputusan satu halaman",
   "small-team.skill.decision-memo.description":
-    "Untuk menyajikan usulan atau pertimbangan pilihan dalam memo keputusan tim yang jelas.",
+    "Untuk menyajikan usulan atau perbandingan opsi dalam memo keputusan tim yang jelas.",
   "small-team.skill.decision-memo.instructions":
     "Susun memo keputusan satu halaman berisi konteks dan tujuan, opsi yang dipertimbangkan (tabel kelebihan, kekurangan, dan upaya), opsi yang disarankan, penanggung jawab, tanggal target, serta risiko yang belum teratasi. Hindari basa-basi dan nyatakan asumsi dengan jelas.",
   "finance.name": "Keuangan, biaya, dan kepatuhan",
   "finance.tagline": "Delegasi wewenang, kebijakan perjalanan dan biaya, serta alur siap audit.",
   "finance.description":
-    "Menyiapkan FP&A, akuntansi, perbendaharaan, audit internal, peran dengan batas persetujuan bertingkat, dan keterampilan pemeriksaan keuangan. Drive bersama “Kebijakan” mencakup perjalanan, biaya, delegasi, dan tutup buku bulanan. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan FP&A, akuntansi, perbendaharaan, audit internal, peran dengan batas persetujuan bertingkat, dan keterampilan pemeriksaan keuangan. Drive bersama “Kebijakan” mencakup perjalanan, biaya, delegasi, dan tutup buku bulanan. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "finance.audience": "Tim keuangan, pengendali keuangan, dan audit internal",
   "finance.department.fin-root": "Keuangan",
   "finance.department.fin-fpa": "Perencanaan keuangan dan anggaran",
@@ -65,36 +65,36 @@ export default {
   "finance.policy.te-policy.summary":
     "Batas harian, tingkat penginapan, ambang kuitansi, kartu perusahaan, dan kontrol klaim ganda.",
   "finance.policy.te-policy.body":
-    "# Kebijakan global penggantian biaya dan perjalanan\n\n## 1. Penginapan, penerbangan, dan makan\n- Batas per malam sebelum pajak US$250 di kota tingkat pertama dan US$160 di kota biasa.\n- Makan hingga US$75 sehari dengan kuitansi terperinci. Tandai alkohol sebagai jamuan klien.\n- Jika memungkinkan, pesan kelas ekonomi minimal 14 hari sebelum berangkat. Utamakan kereta untuk perjalanan di bawah 4 jam.\n\n## 2. Dokumen dan eskalasi\n- Kuitansi terperinci wajib untuk setiap biaya di atas US$25.\n- Klaim di atas US$2.000, melampaui batas kategori, atau tanpa izin perjalanan sebelumnya otomatis diteruskan ke pengendali keuangan.\n- Pratinjau utang usaha (AP) menandai nomor kuitansi ganda, tagihan pribadi akhir pekan, dan transaksi terpecah.\n\n## 3. Pembayaran dan audit\n- Ajukan laporan biaya dalam 30 hari kalender setelah kembali. Audit internal mengambil sampel 10% klaim yang disetujui tiap kuartal.",
+    "# Kebijakan global penggantian biaya dan perjalanan\n\n## 1. Penginapan, penerbangan, dan makan\n- Batas per malam sebelum pajak US$250 di kota tingkat utama dan US$160 di kota lainnya.\n- Makan hingga US$75 sehari dengan kuitansi terperinci. Tandai alkohol sebagai jamuan klien.\n- Jika memungkinkan, pesan kelas ekonomi minimal 14 hari sebelum berangkat. Utamakan kereta untuk perjalanan di bawah 4 jam.\n\n## 2. Dokumen dan eskalasi\n- Kuitansi terperinci wajib dilampirkan untuk setiap pengeluaran di atas US$25.\n- Klaim di atas US$2.000, melampaui batas kategori, atau tanpa persetujuan perjalanan sebelumnya otomatis diteruskan ke pengendali keuangan.\n- Pemeriksaan awal utang usaha (AP) menandai nomor kuitansi ganda, tagihan pribadi akhir pekan, dan transaksi terpecah.\n\n## 3. Pembayaran dan audit\n- Ajukan laporan biaya dalam 30 hari kalender setelah kembali. Audit internal mengambil sampel 10% klaim yang disetujui tiap kuartal.",
   "finance.policy.doa-matrix.title": "Delegasi wewenang (DoA) dan matriks kontrol",
   "finance.policy.doa-matrix.summary":
     "Jenjang persetujuan nominal, kontrol ganda data induk vendor, dan batas pemisahan tugas.",
   "finance.policy.doa-matrix.body":
-    "# Delegasi wewenang (DoA) dan matriks kontrol\n\n## 1. Jenjang persetujuan pengeluaran\n- Hingga US$5.000 dalam anggaran disetujui pemilik pusat biaya.\n- US$5.001–US$50.000 atau di luar anggaran disetujui pemilik pusat biaya dan pengendali keuangan.\n- Di atas US$50.000 atau komitmen lintas tahun perlu tanda tangan komite keuangan eksekutif dan tinjauan kontrak tim hukum.\n\n## 2. Pemisahan tugas (SoD)\n- Pemohon dilarang menyetujui klaim, permintaan pembelian, atau entri jurnalnya sendiri.\n- Pembuatan atau perubahan rekening bank vendor perlu verifikasi ganda tim perbendaharaan dan akuntansi di luar email.\n\n## 3. Frekuensi tinjauan\n- Pengendali keuangan dan audit internal memeriksa pemegang peran dan batas persetujuan tiap kuartal.",
+    "# Delegasi wewenang (DoA) dan matriks kontrol\n\n## 1. Jenjang persetujuan pengeluaran\n- Hingga US$5.000 dalam anggaran disetujui penanggung jawab pusat biaya.\n- US$5.001–US$50.000 atau di luar anggaran disetujui penanggung jawab pusat biaya dan pengendali keuangan.\n- Di atas US$50.000 atau komitmen lintas tahun memerlukan persetujuan komite keuangan eksekutif dan tinjauan kontrak oleh tim hukum.\n\n## 2. Pemisahan tugas (SoD)\n- Pemohon dilarang menyetujui klaim, permintaan pembelian, atau entri jurnalnya sendiri.\n- Pembuatan atau perubahan rekening bank vendor memerlukan verifikasi ganda oleh tim perbendaharaan dan akuntansi di luar email.\n\n## 3. Frekuensi tinjauan\n- Pengendali keuangan dan audit internal memeriksa pemegang peran dan batas persetujuan tiap kuartal.",
   "finance.policy.close-audit-policy.title": "Kebijakan tutup buku bulanan dan bukti keuangan",
   "finance.policy.close-audit-policy.summary":
     "Tenggat BD+1 hingga BD+5, ambang materialitas akrual, dan retensi audit 7 tahun.",
   "finance.policy.close-audit-policy.body":
-    "# Kebijakan tutup buku bulanan dan bukti keuangan\n\n## 1. Kalender standar\n- BD+1 Buku pembantu utang (AP), masukan gaji, dan pengeluaran ditutup pukul 18:00 UTC.\n- BD+2 Catat pendapatan belum ditagih, amortisasi biaya dibayar di muka, dan akrual vendor mulai US$2.500 dengan rincian pendukung.\n- BD+3 Selesaikan rekonsiliasi bank, kartu perusahaan, dan antarperusahaan dengan tinjauan penyusun kedua.\n- BD+5 Pengendali keuangan mengesahkan neraca saldo dan membagikan paket selisih kepada eksekutif.\n\n## 2. Retensi bukti\n- Simpan rekonsiliasi bertanda tangan, bukti jurnal manual, dan laporan dewan dalam folder tutup buku yang tak dapat diubah minimal 7 tahun.",
-  "finance.skill.expense-policy-check.name": "Pratinjau kepatuhan biaya",
+    "# Kebijakan tutup buku bulanan dan bukti keuangan\n\n## 1. Kalender standar\n- BD+1 Buku pembantu utang (AP), data penggajian, dan pengeluaran ditutup pukul 18:00 UTC.\n- BD+2 Catat pendapatan belum ditagih, amortisasi biaya dibayar di muka, dan akrual vendor mulai US$2.500 dengan rincian pendukung.\n- BD+3 Selesaikan rekonsiliasi bank, kartu perusahaan, dan antarperusahaan dengan tinjauan pemeriksa kedua.\n- BD+5 Pengendali keuangan mengesahkan neraca saldo dan membagikan laporan analisis selisih kepada eksekutif.\n\n## 2. Retensi bukti\n- Simpan rekonsiliasi bertanda tangan, bukti jurnal manual, dan laporan direksi dalam folder tutup buku yang tidak dapat diubah minimal 7 tahun.",
+  "finance.skill.expense-policy-check.name": "Pemeriksaan awal kepatuhan biaya",
   "finance.skill.expense-policy-check.description":
-    "Untuk meninjau awal klaim biaya atau kuitansi sesuai aturan perjalanan dan biaya perusahaan.",
+    "Untuk melakukan pemeriksaan awal atas klaim biaya atau kuitansi sesuai kebijakan perjalanan dan biaya perusahaan.",
   "finance.skill.expense-policy-check.instructions":
-    "Periksa setiap butir sesuai kebijakan perjalanan dan biaya. Cek keberadaan kuitansi, batas penginapan dan makan, ketepatan kategori, serta kemungkinan tagihan ganda. Buat daftar periksa terstruktur bertanda “Lolos”, “Periksa”, atau “Eskalasi” dengan kutipan pasal terkait.",
+    "Periksa setiap butir sesuai kebijakan perjalanan dan biaya. Pastikan kelengkapan kuitansi, batas penginapan dan makan, ketepatan kategori, serta kemungkinan tagihan ganda. Buat daftar periksa terstruktur bertanda “Lolos”, “Periksa”, atau “Eskalasi” dengan kutipan pasal terkait.",
   "finance.skill.budget-variance-brief.name": "Ringkasan selisih anggaran bulanan",
   "finance.skill.budget-variance-brief.description":
     "Untuk menjelaskan selisih antara anggaran dan realisasi berdasarkan spreadsheet keuangan.",
   "finance.skill.budget-variance-brief.instructions":
-    "Rangkum anggaran dan realisasi per pusat biaya. Soroti selisih di luar ±10%, bedakan perbedaan waktu dari pembengkakan struktural, pertahankan jumlah uang secara tepat, dan sebutkan 3 tindakan nyata untuk tutup buku berikutnya.",
+    "Rangkum anggaran dan realisasi per pusat biaya. Soroti selisih di luar ±10%, bedakan pergeseran waktu dari pembengkakan struktural, pertahankan angka nominal secara tepat, dan sebutkan 3 tindakan nyata untuk tutup buku berikutnya.",
   "finance.skill.close-readiness-summary.name": "Ringkasan daftar periksa tutup buku bulanan",
   "finance.skill.close-readiness-summary.description":
-    "Untuk melaporkan kesiapan tutup buku bulanan, rekonsiliasi terbuka, dan akrual.",
+    "Untuk melaporkan kesiapan tutup buku bulanan, rekonsiliasi yang belum selesai, dan akrual.",
   "finance.skill.close-readiness-summary.instructions":
-    "Bagi laporan kesiapan tutup buku menjadi tugas selesai, rekonsiliasi terbuka beserta penanggung jawab dan durasi, akrual tertunda, serta risiko audit. Tandai hambatan yang berlangsung lebih dari 48 jam.",
+    "Bagi laporan kesiapan tutup buku menjadi tugas yang telah selesai, rekonsiliasi yang belum selesai beserta penanggung jawab dan lamanya, akrual yang tertunda, serta risiko audit. Tandai hambatan yang berlangsung lebih dari 48 jam.",
   "manufacturing.name": "Manufaktur dan rantai pasok",
   "manufacturing.tagline": "Operasi pabrik, jaminan mutu, pengendalian pemasok, dan dokumentasi CAPA.",
   "manufacturing.description":
-    "Menyiapkan tim produksi, mutu, rantai pasok, dan EHS, keterampilan CAPA dan audit pemasok, serta persetujuan pembelian. Drive bersama “Kebijakan” memuat SOP keselamatan, mutu, dan pemasok. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan tim produksi, mutu, rantai pasok, dan EHS, keterampilan CAPA dan audit pemasok, serta persetujuan pembelian. Drive bersama “Kebijakan” memuat SOP keselamatan, mutu, dan pemasok. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "manufacturing.audience": "Pabrik, produsen perangkat keras, dan tim rantai pasok",
   "manufacturing.department.mfg-ops": "Operasional pabrik",
   "manufacturing.department.mfg-prod": "Produksi dan pemeliharaan",
@@ -104,29 +104,29 @@ export default {
   "manufacturing.role.plant-manager.name": "Manajer pabrik",
   "manufacturing.role.plant-manager.description":
     "Menyetujui pemeliharaan lini produksi, perubahan giliran kerja, dan pengeluaran pabrik.",
-  "manufacturing.role.quality-release-lead.name": "Penanggung jawab pelulusan mutu",
+  "manufacturing.role.quality-release-lead.name": "Penanggung jawab pelepasan mutu",
   "manufacturing.role.quality-release-lead.description":
     "Mengesahkan penanganan ketidaksesuaian, penutupan CAPA, dan audit pemasok.",
   "manufacturing.policy.quality-escalation-sop.title": "SOP eskalasi ketidaksesuaian dan CAPA",
   "manufacturing.policy.quality-escalation-sop.summary":
     "SLA penahanan, label karantina, tenggat akar penyebab 8D, dan wewenang pelepasan lot.",
   "manufacturing.policy.quality-escalation-sop.body":
-    "# SOP eskalasi ketidaksesuaian dan CAPA\n\n## 1. Penahanan dan karantina\n- Segera tahan cacat kritis yang memengaruhi keselamatan, kepatuhan, atau pengiriman pelanggan. Karantina dengan label merah dalam 4 jam.\n- Catat nomor lot, ID mesin, sif, dan jumlah terduga sebelum memindahkan material ke area berpagar MRB.\n\n## 2. Akar penyebab dan tindakan korektif\n- Serahkan ringkasan penahanan D1–D3 dalam 24 jam dan rencana lengkap akar penyebab 5-Why / 8D dalam 5 hari kerja.\n- Verifikasi efektivitas perbaikan pada 3 lot produksi berturut-turut sebelum menutup CAPA.\n\n## 3. Wewenang pelepasan\n- Hanya pejabat pelepasan mutu yang boleh membebaskan lot produksi atau menyetujui pengerjaan ulang atau konsesi.",
+    "# SOP eskalasi ketidaksesuaian dan CAPA\n\n## 1. Penahanan dan karantina\n- Segera tahan produk dengan cacat kritis yang memengaruhi keselamatan, kepatuhan, atau pengiriman pelanggan. Karantina dengan label merah dalam 4 jam.\n- Catat nomor lot, ID mesin, sif, dan jumlah barang terduga cacat sebelum memindahkan material ke area berpagar MRB.\n\n## 2. Akar penyebab dan tindakan korektif\n- Serahkan ringkasan penahanan D1–D3 dalam 24 jam dan rencana lengkap akar penyebab 5-Why / 8D dalam 5 hari kerja.\n- Verifikasi efektivitas perbaikan pada 3 lot produksi berturut-turut sebelum menutup CAPA.\n\n## 3. Wewenang pelepasan\n- Hanya penanggung jawab pelepasan mutu yang boleh melepaskan lot produksi atau menyetujui pengerjaan ulang atau konsesi.",
   "manufacturing.policy.ehs-safety-rules.title": "Kebijakan EHS dan penguncian serta pelabelan di pabrik",
   "manufacturing.policy.ehs-safety-rules.summary":
     "Zona wajib APD, verifikasi penguncian, izin kerja panas, dan laporan nyaris celaka.",
   "manufacturing.policy.ehs-safety-rules.body":
-    "# Kebijakan EHS dan penguncian serta pelabelan di pabrik\n\n## 1. Kontrol penyelamat jiwa\n- Dilarang merawat, membersihkan sumbatan, atau mengalibrasi peralatan tanpa penguncian dan pelabelan fisik (LOTO) serta verifikasi energi nol.\n- APD wajib di semua lorong produksi dan gudang bertanda (kacamata pelindung, sepatu berujung baja, pelindung pendengaran).\n- Kerja panas, ruang terbatas, dan ketinggian memerlukan izin EHS harian bertanda tangan.\n\n## 2. Nyaris celaka dan hak menghentikan kerja\n- Setiap pekerja berhak tanpa syarat menghentikan operasi berbahaya tanpa sanksi.\n- Catat setiap kejadian nyaris celaka dalam sif yang sama agar pemeriksaan koreksi selesai sebelum serah terima.",
-  "manufacturing.policy.supplier-quality-standard.title": "Standar mutu pemasok dan inspeksi masuk",
+    "# Kebijakan EHS dan penguncian serta pelabelan di pabrik\n\n## 1. Kontrol penyelamat jiwa\n- Dilarang merawat, membersihkan sumbatan, atau mengalibrasi peralatan tanpa penguncian dan pelabelan fisik (LOTO) serta verifikasi energi nol.\n- APD wajib dikenakan di semua area produksi dan gudang yang ditandai (kacamata pelindung, sepatu berujung baja, pelindung pendengaran).\n- Pekerjaan panas, di ruang terbatas, dan di ketinggian memerlukan izin kerja EHS harian yang ditandatangani.\n\n## 2. Nyaris celaka dan hak menghentikan kerja\n- Setiap pekerja berhak tanpa syarat menghentikan operasi berbahaya tanpa sanksi.\n- Catat setiap kejadian nyaris celaka dalam sif yang sama agar pemeriksaan perbaikan selesai sebelum serah terima.",
+  "manufacturing.policy.supplier-quality-standard.title": "Standar mutu pemasok dan inspeksi barang masuk",
   "manufacturing.policy.supplier-quality-standard.summary":
-    "Sampling AQL, persetujuan produk pertama, kartu nilai OTIF/PPM, dan pemicu SCAR.",
+    "Sampling AQL, persetujuan produk pertama, kartu skor OTIF/PPM, dan pemicu SCAR.",
   "manufacturing.policy.supplier-quality-standard.body":
-    "# Standar mutu pemasok dan inspeksi masuk\n\n## 1. Inspeksi masuk dan produk pertama\n- Periksa komponen kritis menurut ISO 2859-1 AQL 0,65 (mayor) / 2,5 (minor). Wajibkan sertifikat analisis (CoA) tiap batch.\n- Perubahan teknis atau perkakas pemasok memerlukan persetujuan tertulis inspeksi produk pertama (FAI) sebelum pengiriman massal.\n\n## 2. Penilaian kuartalan dan eskalasi\n- Target pengiriman lengkap tepat waktu (OTIF) minimal 96% dan cacat masuk maksimal 500 PPM.\n- Terbitkan permintaan tindakan korektif pemasok (SCAR) resmi jika lot ditolak atau target gagal dua bulan berturut-turut.",
+    "# Standar mutu pemasok dan inspeksi masuk\n\n## 1. Inspeksi masuk dan produk pertama\n- Periksa komponen kritis menurut ISO 2859-1 AQL 0,65 (mayor) / 2,5 (minor). Wajibkan sertifikat analisis (CoA) tiap batch.\n- Perubahan teknis atau perkakas pemasok memerlukan persetujuan tertulis inspeksi produk pertama (FAI) sebelum pengiriman massal.\n\n## 2. Penilaian kuartalan dan eskalasi\n- Target pengiriman lengkap tepat waktu (OTIF) minimal 96% dan cacat barang masuk maksimal 500 PPM.\n- Terbitkan permintaan tindakan korektif pemasok (SCAR) resmi jika lot ditolak atau target tidak tercapai dua bulan berturut-turut.",
   "manufacturing.skill.eight-d-capa-draft.name": "Laporan insiden mutu 8D",
   "manufacturing.skill.eight-d-capa-draft.description":
     "Untuk menyusun atau meninjau laporan 8D / CAPA dari catatan cacat di area produksi.",
   "manufacturing.skill.eight-d-capa-draft.instructions":
-    "Kelompokkan catatan cacat menjadi D1 Tim, D2 Deskripsi masalah (nomor lot dan tingkat cacat), D3 Tindakan penahanan, D4 Akar penyebab, D5 Tindakan korektif permanen, D6 Rencana verifikasi, D7 Pembaruan pencegahan, dan D8 Kriteria penutupan. Tandai nomor lot atau bukti verifikasi yang hilang.",
+    "Kelompokkan catatan cacat menjadi D1 Tim, D2 Deskripsi masalah (nomor lot dan tingkat cacat), D3 Tindakan penahanan, D4 Akar penyebab, D5 Tindakan korektif permanen, D6 Rencana verifikasi, D7 Pembaruan pencegahan, dan D8 Kriteria penutupan. Tandai nomor lot atau bukti verifikasi yang belum tercantum.",
   "manufacturing.skill.supplier-scorecard-brief.name": "Ringkasan pengiriman dan mutu pemasok",
   "manufacturing.skill.supplier-scorecard-brief.description":
     "Untuk merangkum pengiriman OTIF pemasok, tingkat cacat dalam PPM, dan risiko waktu tunggu.",
@@ -135,7 +135,7 @@ export default {
   "engineering.name": "Rekayasa perangkat lunak dan produk",
   "engineering.tagline": "Tinjauan RFC, evaluasi insiden, kebijakan keamanan, dan daftar periksa rilis.",
   "engineering.description":
-    "Membuat tim produk, rekayasa, infrastruktur/SRE, dan keamanan dengan keterampilan RFC, evaluasi insiden, dan catatan rilis. Drive bersama “Kebijakan” mencakup respons insiden, SDLC aman, dan tata kelola RFC. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan tim produk, rekayasa, infrastruktur/SRE, dan keamanan dengan keterampilan RFC, evaluasi insiden, dan catatan rilis. Drive bersama “Kebijakan” mencakup respons insiden, SDLC aman, dan tata kelola RFC. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "engineering.audience": "Litbang perangkat lunak, SaaS, dan organisasi produk",
   "engineering.department.eng-root": "Rekayasa",
   "engineering.department.eng-platform": "Platform dan SRE",
@@ -149,19 +149,19 @@ export default {
     "Mengesahkan perubahan arsitektur yang melibatkan data sensitif atau vendor eksternal.",
   "engineering.policy.incident-response-policy.title": "Kebijakan respons dan evaluasi insiden produksi",
   "engineering.policy.incident-response-policy.summary":
-    "Tingkat SEV1–SEV3, peran komandan, frekuensi kabar, dan evaluasi tanpa menyalahkan.",
+    "Tingkat SEV1–SEV3, peran komandan, frekuensi pembaruan, dan evaluasi tanpa menyalahkan.",
   "engineering.policy.incident-response-policy.body":
-    "# Kebijakan respons dan evaluasi insiden produksi\n\n## 1. Keparahan dan SLA respons\n- **SEV1 (kritis)** Gangguan semua pelanggan, risiko kehilangan data, atau insiden keamanan aktif. Konfirmasi dalam 15 menit, beri kabar tiap 30 menit kepada pemangku kepentingan.\n- **SEV2 (besar)** Alur inti menurun tanpa solusi sementara. Konfirmasi dalam 30 menit, perbarui tiap 2 jam.\n- **SEV3 (ringan)** Cacat lokal dengan solusi sementara. Lakukan triase dalam 1 hari kerja.\n\n## 2. Komando dan mitigasi aman\n- Untuk SEV1/SEV2 segera tunjuk komandan insiden (IC) dan pemimpin komunikasi.\n- Pulihkan layanan dengan menonaktifkan fitur lewat penanda atau mengembalikan versi sebelum investigasi forensik mendalam. Perbaikan mendesak perlu tinjauan rekan atau audit segera setelah penggabungan.\n\n## 3. Evaluasi tanpa menyalahkan\n- Terbitkan evaluasi tanpa menyalahkan dalam 3 hari kerja dengan akar penyebab, kronologi (UTC), dan tindakan pencegahan beserta penanggung jawab.",
+    "# Kebijakan respons dan evaluasi insiden produksi\n\n## 1. Keparahan dan SLA respons\n- **SEV1 (kritis)** Gangguan bagi semua pelanggan, risiko kehilangan data, atau insiden keamanan aktif. Konfirmasi dalam 15 menit, berikan pembaruan setiap 30 menit kepada pemangku kepentingan.\n- **SEV2 (besar)** Layanan inti mengalami penurunan kinerja tanpa solusi sementara. Konfirmasi dalam 30 menit, berikan pembaruan setiap 2 jam.\n- **SEV3 (ringan)** Cacat lokal dengan solusi sementara. Lakukan triase dalam 1 hari kerja.\n\n## 2. Komando dan mitigasi aman\n- Untuk SEV1/SEV2, segera tunjuk komandan insiden (IC) dan pemimpin komunikasi.\n- Pulihkan layanan dengan menonaktifkan fitur lewat penanda fitur atau mengembalikan versi sebelum investigasi forensik mendalam. Perbaikan mendesak perlu tinjauan rekan atau audit segera setelah penggabungan.\n\n## 3. Evaluasi tanpa menyalahkan\n- Terbitkan evaluasi tanpa menyalahkan dalam 3 hari kerja dengan akar penyebab, kronologi (UTC), dan tindakan pencegahan beserta penanggung jawab.",
   "engineering.policy.secure-sdlc-guide.title": "Kebijakan keamanan informasi, SDLC aman, dan rahasia",
   "engineering.policy.secure-sdlc-guide.summary":
-    "Tanpa rahasia dalam repositori, hak produksi minimal, pemeriksaan lisensi dependensi, dan SLA tambalan.",
+    "Tanpa rahasia dalam repositori, hak produksi minimal, pemeriksaan lisensi dependensi, dan SLA perbaikan kerentanan.",
   "engineering.policy.secure-sdlc-guide.body":
-    "# Kebijakan keamanan informasi, SDLC aman, dan rahasia\n\n## 1. Rahasia dan kredensial\n- Jangan simpan kunci API, sertifikat pribadi, token, atau data pelanggan di kontrol versi, log, atau tiket.\n- Segera rotasi kredensial bocor. Simpan rahasia penerapan hanya di pengelola yang disetujui.\n\n## 2. Dependensi dan kode\n- Tiap perubahan produksi memerlukan pemeriksaan CI otomatis dan tinjauan minimal satu rekan berkualifikasi.\n- Verifikasi lisensi dan pindai kerentanan pustaka pihak ketiga baru sebelum rilis.\n\n## 3. Akses produksi dan SLA kerentanan\n- Akses data produksi dibatasi waktu, dapat diaudit, dan ketat dengan hak minimal.\n- Tambal CVE kritis dalam 72 jam dan tinggi dalam 14 hari.",
+    "# Kebijakan keamanan informasi, SDLC aman, dan rahasia\n\n## 1. Rahasia dan kredensial\n- Jangan simpan kunci API, sertifikat pribadi, token, atau data pelanggan di kontrol versi, log, atau tiket.\n- Segera rotasi kredensial yang bocor. Simpan rahasia deployment hanya di pengelola yang disetujui.\n\n## 2. Dependensi dan kode\n- Tiap perubahan produksi memerlukan pemeriksaan CI otomatis dan tinjauan minimal satu rekan yang berkualifikasi.\n- Verifikasi lisensi dan pindai kerentanan pustaka pihak ketiga baru sebelum rilis.\n\n## 3. Akses produksi dan SLA kerentanan\n- Akses data produksi dibatasi waktu, dapat diaudit, dan dibatasi dengan hak akses minimal.\n- Tambal CVE kritis dalam 72 jam dan CVE berisiko tinggi dalam 14 hari.",
   "engineering.policy.decision-rfc-governance.title": "Panduan tata kelola keputusan dan RFC",
   "engineering.policy.decision-rfc-governance.summary":
     "Kewajiban RFC, wewenang DRI, masa tinjauan asinkron 72 jam, dan kesiapan pemulihan.",
   "engineering.policy.decision-rfc-governance.body":
-    "# Panduan tata kelola keputusan dan RFC\n\n## 1. Kapan RFC wajib\nSebelum menulis kode, buat RFC singkat untuk kontrak API publik baru, migrasi data destruktif, perubahan arsitektur lintas modul, perubahan batas keamanan, atau dependensi vendor eksternal.\n\n## 2. Tinjauan asinkron dan DRI\n- Setiap RFC menunjuk satu penanggung jawab langsung (DRI) yang menghimpun masukan dan memutuskan.\n- Sediakan 72 jam kerja untuk tinjauan asinkron oleh teknisi tersebar tanpa hambatan rapat langsung.\n- Catat opsi yang dipertimbangkan, hal di luar tujuan secara eksplisit, dan biaya operasi.\n\n## 3. Peluncuran dan pemulihan\n- RFC yang disetujui wajib memiliki rencana peluncuran bertahap, metrik observabilitas, dan jalur pemulihan teruji.",
+    "# Panduan tata kelola keputusan dan RFC\n\n## 1. Kapan RFC wajib\nSebelum menulis kode, buat RFC singkat untuk kontrak API publik baru, migrasi data destruktif, perubahan arsitektur lintas modul, perubahan batas keamanan, atau dependensi vendor eksternal.\n\n## 2. Tinjauan asinkron dan DRI\n- Setiap RFC menunjuk satu penanggung jawab langsung (DRI) yang menghimpun masukan dan memutuskan.\n- Sediakan 72 jam kerja untuk tinjauan asinkron oleh teknisi tersebar tanpa mengharuskan rapat langsung.\n- Catat opsi yang dipertimbangkan, hal di luar cakupan secara eksplisit, dan biaya operasi.\n\n## 3. Peluncuran dan pemulihan\n- RFC yang disetujui wajib memiliki rencana peluncuran bertahap, metrik observabilitas, dan jalur pemulihan teruji.",
   "engineering.skill.blameless-postmortem.name": "Evaluasi insiden tanpa menyalahkan",
   "engineering.skill.blameless-postmortem.description":
     "Untuk menulis evaluasi insiden berdasarkan log kronologis, transkrip chat, atau catatan peringatan.",
@@ -171,17 +171,17 @@ export default {
   "engineering.skill.rfc-design-review.description":
     "Untuk menemukan celah dan risiko dalam RFC arsitektur atau dokumen desain teknis.",
   "engineering.skill.rfc-design-review.instructions":
-    "Tinjau lima aspek usulan teknis. Nilai kejelasan masalah dan hal di luar tujuan, model data dan keamanan migrasi, keamanan dan batas otorisasi, mode kegagalan dan rencana pemulihan, serta biaya operasi. Kelompokkan pertanyaan konkret menjadi penghambat dan saran.",
+    "Tinjau lima aspek usulan teknis. Nilai kejelasan masalah dan hal di luar cakupan, model data dan keamanan migrasi, keamanan dan batas otorisasi, mode kegagalan dan rencana pemulihan, serta biaya operasi. Kelompokkan pertanyaan konkret menjadi penghambat dan saran.",
   "engineering.skill.release-notes-draft.name": "Catatan rilis untuk pelanggan",
   "engineering.skill.release-notes-draft.description":
-    "Untuk mengubah pull request yang digabung atau tiket teknis menjadi catatan rilis yang jelas.",
+    "Untuk mengubah pull request yang digabungkan atau tiket teknis menjadi catatan rilis yang jelas.",
   "engineering.skill.release-notes-draft.instructions":
     "Kelompokkan perubahan sebagai sorotan, peningkatan, perbaikan, dan perubahan yang merusak kompatibilitas atau tindakan admin. Jelaskan manfaat bagi pelanggan dengan bahasa sederhana tanpa simbol kode internal.",
   "sales-support.name": "Penjualan, CRM, dan keberhasilan pelanggan",
   "sales-support.tagline":
     "Pemeliharaan data penjualan, aturan diskon, panduan perpanjangan, dan serah terima ke dukungan pelanggan.",
   "sales-support.description":
-    "Menyiapkan tim penjualan, rekayasa solusi, keberhasilan pelanggan, dan dukungan, keterampilan ulasan transaksi dan QBR, serta persetujuan kontrak dan perjalanan. Drive bersama “Kebijakan” mencakup diskon, SLA, dan pemeliharaan CRM. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan tim penjualan, rekayasa solusi, keberhasilan pelanggan, dan dukungan, keterampilan ulasan transaksi dan QBR, serta persetujuan kontrak dan perjalanan. Drive bersama “Kebijakan” mencakup diskon, SLA, dan pemeliharaan CRM. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "sales-support.audience": "Tim pendapatan, penjualan B2B, dan dukungan pelanggan",
   "sales-support.department.rev-sales": "Penjualan",
   "sales-support.department.rev-se": "Rekayasa solusi",
@@ -192,27 +192,27 @@ export default {
     "Menyetujui penawaran khusus, perjalanan ke pelanggan, dan ketentuan komersial.",
   "sales-support.role.deal-desk-owner.name": "Pimpinan dukungan transaksi dan perpanjangan",
   "sales-support.role.deal-desk-owner.description":
-    "Memvalidasi formulir pesanan, harga kontrak beberapa tahun, dan jadwal perpanjangan.",
+    "Memvalidasi formulir pesanan, harga kontrak multitahun, dan jadwal perpanjangan.",
   "sales-support.policy.discount-approval-policy.title": "Kebijakan harga, diskon, dan persetujuan transaksi",
   "sales-support.policy.discount-approval-policy.summary":
     "Jenjang diskon, batas pembayaran, kenaikan saat perpanjangan, dan alur tim transaksi.",
   "sales-support.policy.discount-approval-policy.body":
-    "# Kebijakan harga, diskon, dan persetujuan transaksi\n\n## 1. Wewenang diskon\n- Diskon 0%–10% paket tahunan standar ditangani eksekutif akun sendiri sesuai daftar harga terbit.\n- Diskon 11%–20% atau pembayaran Net-60 perlu izin tertulis direktur penjualan sebelum penawaran dikirim.\n- Di atas 20%, harga tetap lintas tahun, atau klausul SLA atau keluar khusus perlu tinjauan kontrak tim transaksi, hukum, dan keuangan.\n\n## 2. Integritas penawaran\n- Jangan janjikan tanggal khusus peta jalan produk di formulir pesanan tanpa persetujuan tertulis tim produk dan teknik.\n- Terbitkan penawaran perpanjangan minimal 60 hari sebelum ulang tahun kontrak.",
+    "# Kebijakan harga, diskon, dan persetujuan transaksi\n\n## 1. Wewenang diskon\n- Diskon 0%–10% untuk paket tahunan standar dapat diberikan langsung oleh eksekutif akun sesuai daftar harga resmi.\n- Diskon 11%–20% atau pembayaran Net-60 perlu izin tertulis direktur penjualan sebelum penawaran dikirim.\n- Di atas 20%, harga tetap lintas tahun, atau klausul SLA atau pengakhiran khusus perlu tinjauan kontrak tim transaksi, hukum, dan keuangan.\n\n## 2. Integritas penawaran\n- Jangan janjikan tanggal khusus peta jalan produk di formulir pesanan tanpa persetujuan tertulis tim produk dan teknik.\n- Terbitkan penawaran perpanjangan minimal 60 hari sebelum tanggal perpanjangan tahunan kontrak.",
   "sales-support.policy.support-sla-policy.title": "Panduan SLA dan eskalasi dukungan pelanggan",
   "sales-support.policy.support-sla-policy.summary":
     "Target respons awal per tingkat keparahan, serah terima ke teknisi, dan eskalasi eksekutif.",
   "sales-support.policy.support-sla-policy.body":
-    "# Panduan SLA dan eskalasi dukungan pelanggan\n\n## 1. Target respons dan pembaruan\n- **P1 (produksi mati)** Respons dalam 1 jam, kabar tiap 4 jam hingga mitigasi.\n- **P2 (penurunan besar)** Respons dalam 4 jam, kabar harian.\n- **P3/P4 (pertanyaan dan peningkatan)** Respons dalam 1 hari kerja.\n\n## 2. Berkas eskalasi teknik\n- Selalu sertakan ID penyewa terdampak, waktu tepat, langkah reproduksi, perilaku harapan dan aktual, serta dampak bisnis.\n- Segera beri tahu manajer kesuksesan pelanggan bila P1 memengaruhi akun strategis yang akan diperpanjang.",
+    "# Panduan SLA dan eskalasi dukungan pelanggan\n\n## 1. Target respons dan pembaruan\n- **P1 (sistem produksi mati)** Respons dalam 1 jam, pembaruan tiap 4 jam hingga teratasi.\n- **P2 (penurunan kinerja besar)** Respons dalam 4 jam, pembaruan harian.\n- **P3/P4 (pertanyaan dan peningkatan)** Respons dalam 1 hari kerja.\n\n## 2. Berkas eskalasi teknik\n- Selalu sertakan ID penyewa terdampak, waktu tepat, langkah reproduksi, perilaku yang diharapkan dan aktual, serta dampak bisnis.\n- Segera beri tahu manajer keberhasilan pelanggan bila P1 memengaruhi akun strategis yang akan diperpanjang.",
   "sales-support.policy.customer-data-handling.title": "Standar data pelanggan dan pemeliharaan CRM",
   "sales-support.policy.customer-data-handling.summary":
-    "Kriteria keluar tahap, serah terima penjualan ke sukses pelanggan, izin panggilan, dan keamanan daftar.",
+    "Kriteria keluar tahap, serah terima penjualan ke keberhasilan pelanggan, izin perekaman panggilan, dan keamanan daftar kontak.",
   "sales-support.policy.customer-data-handling.body":
-    "# Standar data pelanggan dan pemeliharaan CRM\n\n## 1. Pengelolaan peluang dan serah terima\n- Perbarui tanggal penutupan, ARR, dan langkah bersama berikutnya tiap Jumat paling lambat 16:00 waktu setempat.\n- Dalam 2 hari kerja setelah penjualan berhasil, serahkan formulir pesanan bertanda tangan, sasaran sukses, dan nama sponsor eksekutif ke tim sukses pelanggan.\n\n## 2. Privasi dan keamanan\n- Minta izin eksplisit sebelum merekam panggilan pelanggan.\n- Jangan ekspor daftar kontak mentah ke perangkat pribadi atau spreadsheet yang belum disetujui.",
+    "# Standar data pelanggan dan pemeliharaan CRM\n\n## 1. Pengelolaan peluang dan serah terima\n- Perbarui tanggal penutupan, ARR, dan langkah bersama berikutnya tiap Jumat paling lambat 16:00 waktu setempat.\n- Dalam 2 hari kerja setelah penjualan berhasil, serahkan formulir pesanan bertanda tangan, sasaran keberhasilan, dan nama sponsor eksekutif ke tim keberhasilan pelanggan.\n\n## 2. Privasi dan keamanan\n- Minta izin eksplisit sebelum merekam panggilan pelanggan.\n- Jangan ekspor daftar kontak mentah ke perangkat pribadi atau spreadsheet yang belum disetujui.",
   "sales-support.skill.account-qbr-brief.name": "Tinjauan bisnis kuartalan dan perpanjangan pelanggan",
   "sales-support.skill.account-qbr-brief.description":
     "Untuk menyiapkan tinjauan bisnis kuartalan atau merangkum prospek perpanjangan kontrak pelanggan.",
   "sales-support.skill.account-qbr-brief.instructions":
-    "Buat ringkasan pelanggan mencakup adopsi dan nilai yang diberikan, risiko dukungan terbuka, pemangku kepentingan eksekutif, tanggal perpanjangan, peluang perluasan, dan rencana aksi 30 hari. Kutip metrik penggunaan dan tanggal secara tepat dari catatan yang tersedia.",
+    "Buat ringkasan pelanggan mencakup adopsi dan nilai yang diberikan, risiko dukungan yang masih terbuka, pemangku kepentingan eksekutif, tanggal perpanjangan, peluang perluasan, dan rencana aksi 30 hari. Kutip metrik penggunaan dan tanggal secara tepat dari catatan yang tersedia.",
   "sales-support.skill.deal-qualification-review.name": "Tinjauan transaksi korporat",
   "sales-support.skill.deal-qualification-review.description":
     "Untuk menilai peluang penjualan atau merangkum catatan panggilan penjajakan.",
@@ -221,7 +221,7 @@ export default {
   "hr-admin.name": "SDM dan operasional tempat kerja",
   "hr-admin.tagline": "Perekrutan, daftar orientasi, kebijakan cuti, dan administrasi tempat kerja.",
   "hr-admin.description":
-    "Menyiapkan departemen personalia, perekrutan, TI kantor, dan fasilitas, keterampilan penulisan dokumen SDM, serta persetujuan cuti dan pembelian. Drive bersama “Kebijakan” memuat panduan cuti, orientasi, serta kerja jarak jauh dan hibrida. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan departemen personalia, perekrutan, TI kantor, dan fasilitas, keterampilan penulisan dokumen SDM, serta persetujuan cuti dan pembelian. Drive bersama “Kebijakan” memuat panduan cuti, orientasi, serta kerja jarak jauh dan hibrida. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "hr-admin.audience": "Tim SDM, operasional personalia, dan administrasi kantor",
   "hr-admin.department.hr-people": "Operasional personalia",
   "hr-admin.department.hr-recruiting": "Akuisisi talenta",
@@ -237,17 +237,17 @@ export default {
   "hr-admin.policy.leave-attendance-policy.summary":
     "Akumulasi cuti, cuti sakit dan orang tua, masa pemberitahuan, dan serah terima.",
   "hr-admin.policy.leave-attendance-policy.body":
-    "# Kebijakan cuti, hari libur, dan kehadiran\n\n## 1. Cuti terencana\n- Untuk 1–3 hari kerja, ajukan lewat Persetujuan minimal 3 hari kerja sebelumnya.\n- Mulai 4 hari kerja berurutan, ajukan minimal 10 hari kerja sebelumnya dengan catatan serah terima tertulis dan pengganti.\n\n## 2. Cuti sakit, orang tua, dan kedukaan\n- Saat sakit, beri tahu manajer pagi itu dan catat di Persetujuan saat kembali. Lebih dari 3 hari berturut-turut perlu surat dokter.\n- Cuti orang tua dan kedukaan mengikuti hak hukum setempat atau ketentuan perusahaan yang lebih baik melalui HRBP.\n\n## 3. Hari libur umum\n- Ikuti hari libur di wilayah hukum tempat kerja utama.",
+    "# Kebijakan cuti, hari libur, dan kehadiran\n\n## 1. Cuti terencana\n- Untuk 1–3 hari kerja, ajukan lewat Persetujuan minimal 3 hari kerja sebelumnya.\n- Untuk cuti 4 hari kerja berurutan atau lebih, ajukan minimal 10 hari kerja sebelumnya disertai catatan serah terima tertulis dan penunjukan pengganti.\n\n## 2. Cuti sakit, orang tua, dan kedukaan\n- Saat sakit, beri tahu manajer pagi itu dan catat di Persetujuan saat kembali. Cuti sakit lebih dari 3 hari berturut-turut memerlukan surat keterangan dokter.\n- Cuti orang tua dan kedukaan mengikuti hak hukum setempat atau ketentuan perusahaan yang lebih baik melalui HRBP.\n\n## 3. Hari libur umum\n- Ikuti hari libur di wilayah tempat kerja utama.",
   "hr-admin.policy.onboarding-checklist-policy.title": "Panduan orientasi 30, 60, dan 90 hari",
   "hr-admin.policy.onboarding-checklist-policy.summary":
-    "Persiapan TI, aktivasi hari 1, pendamping, dan evaluasi 30/60/90 hari.",
+    "Persiapan TI, aktivasi hari pertama, pendamping, dan evaluasi 30/60/90 hari.",
   "hr-admin.policy.onboarding-checklist-policy.body":
-    "# Panduan orientasi 30, 60, dan 90 hari\n\n## Sebelum masuk (H-5)\n- TI mengirim laptop dan menyiapkan akun ruang kerja. Manajer menunjuk pendamping dan menyusun rencana 30-60-90.\n\n## Hari 1–30 (belajar dan terhubung)\n- Aktifkan akun, lengkapi profil direktori, baca panduan inti di drive kebijakan, dan selesaikan pelatihan keamanan.\n- Serahkan hasil pertama dengan lingkup jelas dan bahas masukan pada hari ke-30.\n\n## Hari 60–90 (memimpin dan menghasilkan)\n- Ambil alih alur rutin tim, tuntaskan evaluasi masa percobaan pada hari ke-90, dan sepakati rencana pengembangan 6 bulan.",
+    "# Panduan orientasi 30, 60, dan 90 hari\n\n## Sebelum masuk (H-5)\n- TI mengirim laptop dan menyiapkan akun ruang kerja. Manajer menunjuk pendamping dan menyusun rencana 30-60-90.\n\n## Hari 1–30 (belajar dan terhubung)\n- Aktifkan akun, lengkapi profil direktori, baca panduan inti di Drive Kebijakan, dan selesaikan pelatihan keamanan.\n- Selesaikan tugas pertama dengan lingkup yang jelas dan bahas masukan pada hari ke-30.\n\n## Hari 60–90 (memimpin dan menghasilkan)\n- Ambil alih alur rutin tim, tuntaskan evaluasi masa percobaan pada hari ke-90, dan sepakati rencana pengembangan 6 bulan.",
   "hr-admin.policy.remote-hybrid-work-guide.title": "Panduan kerja jarak jauh dan hibrida",
   "hr-admin.policy.remote-hybrid-work-guide.summary":
-    "Tunjangan ergonomi rumah, kolaborasi asinkron, keselamatan ruang kerja, dan pengembalian alat.",
+    "Tunjangan ergonomi rumah, kolaborasi asinkron, keselamatan ruang kerja, dan pengembalian perangkat.",
   "hr-admin.policy.remote-hybrid-work-guide.body":
-    "# Panduan kerja jarak jauh dan hibrida\n\n## 1. Pola kerja dan ergonomi\n- Tim hibrida menyepakati hari bersama di kantor tiap kuartal. Anggota jarak jauh menerima tunjangan ergonomi rumah satu kali US$600 lewat persetujuan biaya.\n\n## 2. Rapat hibrida inklusif\n- Jika satu peserta jarak jauh, semua memakai tautan audio dan video sendiri serta mencatat di dokumen bersama agar keputusan informal terjaga.\n\n## 3. Pengelolaan alat\n- Laptop dan monitor tetap aset perusahaan yang dilacak TI dan dikembalikan lewat kurir prabayar saat keluar.",
+    "# Panduan kerja jarak jauh dan hibrida\n\n## 1. Pola kerja dan ergonomi\n- Tim hibrida menyepakati hari kerja bersama di kantor tiap kuartal. Anggota jarak jauh menerima tunjangan ergonomi rumah satu kali US$600 lewat persetujuan biaya.\n\n## 2. Rapat hibrida inklusif\n- Jika ada peserta yang bekerja jarak jauh, semua peserta bergabung melalui tautan audio dan video masing-masing serta mencatat di dokumen bersama agar setiap keputusan tetap terdokumentasi.\n\n## 3. Pengelolaan alat\n- Laptop dan monitor tetap aset perusahaan yang dilacak TI dan dikembalikan lewat kurir prabayar saat masa kerja berakhir.",
   "hr-admin.skill.job-description-writer.name": "Deskripsi pekerjaan inklusif",
   "hr-admin.skill.job-description-writer.description":
     "Untuk menulis atau memperbaiki deskripsi pekerjaan dari catatan manajer perekrut.",
@@ -261,7 +261,7 @@ export default {
   "legal-procurement.name": "Hukum, kepatuhan, dan pengadaan",
   "legal-procurement.tagline": "Pelacakan revisi kontrak, pemeriksaan risiko pemasok, dan tahap persetujuan pengadaan.",
   "legal-procurement.description":
-    "Membuat departemen hukum, kepatuhan dan privasi, pengadaan strategis, keterampilan tinjauan klausul dan RFP, serta persetujuan kontrak dan pembelian. Drive bersama “Kebijakan” mengatur kontrak, pendaftaran pemasok, dan keamanan informasi. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan departemen hukum, kepatuhan dan privasi, pengadaan strategis, keterampilan tinjauan klausul dan RFP, serta persetujuan kontrak dan pembelian. Drive bersama “Kebijakan” mengatur kontrak, pendaftaran pemasok, dan keamanan informasi. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "legal-procurement.audience": "Penasihat hukum, pengadaan, dan tim GRC",
   "legal-procurement.department.leg-legal": "Penasihat hukum",
   "legal-procurement.department.leg-compliance": "Kepatuhan dan privasi",
@@ -276,17 +276,17 @@ export default {
   "legal-procurement.policy.contract-playbook.summary":
     "Batas tanggung jawab, syarat KI dan DPA, posisi cadangan, serta pemicu persetujuan hukum.",
   "legal-procurement.policy.contract-playbook.body":
-    "# Panduan tinjauan dan revisi kontrak komersial\n\n## 1. Posisi komersial standar\n- Tanggung jawab dibatasi biaya 12 bulan yang dibayar atau terutang, tanpa kerugian lanjutan dan tidak langsung.\n- Hukum domisili perusahaan berlaku secara default. Forum netral yang disetujui perlu konfirmasi penasihat hukum.\n- Pembayaran standar Net-30, pemberitahuan perpanjangan otomatis minimal 30 hari.\n\n## 2. Eskalasi hukum wajib\n- Ganti rugi tak terbatas, kepemilikan KI nonstandar, eksklusivitas, klausul negara paling diuntungkan (MFN), atau nilai total mulai US$50.000 perlu persetujuan tertulis penasihat hukum.\n- Vendor pemroses data pribadi karyawan atau pelanggan wajib menandatangani adendum pemrosesan data (DPA) sebelum mulai beroperasi.",
+    "# Panduan tinjauan dan revisi kontrak komersial\n\n## 1. Posisi komersial standar\n- Batas tanggung jawab maksimal sebesar biaya 12 bulan yang telah dibayar atau terutang, tidak mencakup kerugian lanjutan dan tidak langsung.\n- Hukum yang berlaku secara default adalah hukum di domisili perusahaan. Forum netral yang disetujui perlu konfirmasi penasihat hukum.\n- Pembayaran standar Net-30, pemberitahuan perpanjangan otomatis minimal 30 hari.\n\n## 2. Eskalasi hukum wajib\n- Ganti rugi tak terbatas, kepemilikan KI nonstandar, eksklusivitas, klausul negara paling diuntungkan (MFN), atau nilai total mulai US$50.000 perlu persetujuan tertulis penasihat hukum.\n- Vendor pemroses data pribadi karyawan atau pelanggan wajib menandatangani adendum pemrosesan data (DPA) sebelum mulai bekerja.",
   "legal-procurement.policy.vendor-sourcing-policy.title": "Kebijakan penerimaan vendor dan lelang kompetitif",
   "legal-procurement.policy.vendor-sourcing-policy.summary":
     "Ambang tiga penawaran, pengecualian sumber tunggal, pemeriksaan sanksi dan keamanan, serta konflik kepentingan.",
   "legal-procurement.policy.vendor-sourcing-policy.body":
-    "# Kebijakan penerimaan vendor dan lelang kompetitif\n\n## 1. Ambang persaingan\n- Mulai US$10.000 perlu minimal tiga penawaran tertulis sebanding kecuali pimpinan pengadaan dan keuangan menyetujui alasan tertulis sumber tunggal.\n- Memecah satu kebutuhan menjadi pesanan kecil untuk melewati ambang dilarang keras.\n\n## 2. Uji tuntas dan etika\n- Vendor baru menyelesaikan pendaftaran pajak, pemeriksaan sanksi, dan kuesioner keamanan serta privasi sebelum penandatanganan.\n- Ungkapkan kepentingan finansial pribadi atau keluarga pada calon vendor sebelum evaluasi.",
+    "# Kebijakan penerimaan vendor dan lelang kompetitif\n\n## 1. Ambang persaingan\n- Untuk nilai mulai US$10.000, diperlukan minimal tiga penawaran tertulis yang sebanding kecuali pimpinan pengadaan dan keuangan menyetujui alasan tertulis sumber tunggal.\n- Memecah satu kebutuhan menjadi pesanan kecil untuk melewati ambang dilarang keras.\n\n## 2. Uji tuntas dan etika\n- Vendor baru wajib menyelesaikan pendaftaran pajak, pemeriksaan sanksi, dan kuesioner keamanan serta privasi sebelum penandatanganan.\n- Ungkapkan kepentingan finansial pribadi atau keluarga pada calon vendor sebelum evaluasi.",
   "legal-procurement.policy.infosec-acceptable-use-grc.title": "Kebijakan keamanan informasi dan tata kelola data",
   "legal-procurement.policy.infosec-acceptable-use-grc.summary":
     "Empat tingkat data, batas AI, retensi hukum, dan SLA pemberitahuan.",
   "legal-procurement.policy.infosec-acceptable-use-grc.body":
-    "# Kebijakan keamanan informasi dan tata kelola data\n\n## 1. Klasifikasi\n- Klasifikasikan sebagai publik, internal, rahasia, atau terbatas (PII, data kesehatan atau keuangan teregulasi, hak istimewa hukum).\n- Data terbatas memerlukan akses berbasis peran, enkripsi saat disimpan dan dikirim, serta tinjauan akses tahunan.\n\n## 2. Retensi hukum dan pelanggaran\n- Saat menerima perintah retensi hukum, segera hentikan penghapusan rutin berkas dan komunikasi terkait.\n- Laporkan dugaan pelanggaran data pribadi ke kepatuhan dan privasi dalam 2 jam untuk memenuhi tenggat hukum 72 jam.",
+    "# Kebijakan keamanan informasi dan tata kelola data\n\n## 1. Klasifikasi\n- Klasifikasikan sebagai publik, internal, rahasia, atau terbatas (PII, data kesehatan atau keuangan teregulasi, hak istimewa hukum).\n- Data terbatas memerlukan akses berbasis peran, enkripsi saat disimpan dan dikirim, serta tinjauan akses tahunan.\n\n## 2. Retensi hukum dan pelanggaran\n- Saat menerima perintah retensi hukum, segera hentikan penghapusan rutin berkas dan komunikasi terkait.\n- Laporkan dugaan pelanggaran data pribadi ke tim kepatuhan dan privasi dalam 2 jam untuk memenuhi tenggat hukum 72 jam.",
   "legal-procurement.skill.contract-risk-summary.name": "Ringkasan risiko klausul kontrak",
   "legal-procurement.skill.contract-risk-summary.description":
     "Untuk merangkum kewajiban utama dan klausul berisiko dalam draf kontrak.",
@@ -296,11 +296,11 @@ export default {
   "legal-procurement.skill.rfp-vendor-matrix.description":
     "Untuk membandingkan penawaran vendor atau tanggapan atas permintaan proposal (RFP) secara berdampingan.",
   "legal-procurement.skill.rfp-vendor-matrix.instructions":
-    "Bandingkan dalam tabel total biaya 3 tahun, jadwal implementasi, kesesuaian fungsi, keamanan dan kepatuhan, serta pengecualian kontrak. Soroti biaya tersembunyi dan pertanyaan terbuka untuk negosiasi vendor.",
+    "Bandingkan dalam satu tabel: total biaya 3 tahun, jadwal implementasi, kesesuaian fungsi, keamanan dan kepatuhan, serta pengecualian kontrak. Soroti biaya tersembunyi dan pertanyaan terbuka untuk negosiasi vendor.",
   "retail-ops.name": "Ritel, perdagangan elektronik, dan operasional toko",
   "retail-ops.tagline": "SOP toko, persiapan promosi, pemeriksaan stok, dan persetujuan lapangan.",
   "retail-ops.description":
-    "Menyiapkan tim penataan produk, perdagangan elektronik, operasional toko regional, dan pemenuhan pesanan, keterampilan kampanye dan audit, serta persetujuan toko. Drive bersama “Kebijakan” berisi SOP toko, aturan promosi, dan standar retur. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan tim penataan produk, perdagangan elektronik, operasional toko regional, dan pemenuhan pesanan, keterampilan kampanye dan audit, serta persetujuan toko. Drive bersama “Kebijakan” berisi SOP toko, aturan promosi, dan standar retur. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "retail-ops.audience": "Jaringan ritel, merek DTC, dan operator omnikanal",
   "retail-ops.department.ret-stores": "Operasional toko",
   "retail-ops.department.ret-ecom": "Perdagangan elektronik dan digital",
@@ -314,22 +314,22 @@ export default {
     "Menyetujui potongan harga promosi, pesanan pengisian stok, dan kredit pemasok.",
   "retail-ops.policy.store-opening-sop.title": "SOP pembukaan toko, kas, dan persediaan",
   "retail-ops.policy.store-opening-sop.summary":
-    "Rekonsiliasi POS harian, pelaporan selisih, hitung siklus 50 SKU teratas, dan keselamatan.",
+    "Rekonsiliasi POS harian, pelaporan selisih, penghitungan siklus 50 SKU teratas, dan keselamatan.",
   "retail-ops.policy.store-opening-sop.body":
-    "# SOP pembukaan toko, kas, dan persediaan\n\n## 1. Pembukaan dan keselamatan\n- Buka kunci 30 menit sebelum berjualan. Periksa pintu darurat, terminal POS, lampu, dan papan promosi sesuai planogram terkini.\n\n## 2. Kas dan penyusutan\n- Rekonsiliasi laci POS dengan dua tanda tangan tiap akhir sif. Laporkan selisih di atas US$20 ke manajer toko regional hari itu juga.\n- Hitung 50 SKU tercepat tiap Senin sebelum buka dan selidiki selisih di atas 1,5%.",
+    "# SOP pembukaan toko, kas, dan persediaan\n\n## 1. Pembukaan dan keselamatan\n- Buka toko 30 menit sebelum jam operasional. Periksa pintu darurat, terminal POS, lampu, dan papan promosi sesuai planogram terkini.\n\n## 2. Kas dan penyusutan\n- Rekonsiliasi laci POS dengan dua tanda tangan tiap akhir sif. Laporkan selisih di atas US$20 ke manajer toko regional hari itu juga.\n- Hitung 50 SKU dengan perputaran tercepat tiap Senin sebelum buka dan selidiki selisih di atas 1,5%.",
   "retail-ops.policy.promo-campaign-rules.title": "Kebijakan peluncuran promosi dan integritas harga",
   "retail-ops.policy.promo-campaign-rules.summary":
     "Verifikasi harga awal, penguncian stok cadangan, dan penyelarasan FAQ toko dan dukungan.",
   "retail-ops.policy.promo-campaign-rules.body":
-    "# Kebijakan peluncuran promosi dan integritas harga\n\n## 1. Pembekuan 48 jam sebelumnya\n- Kunci harga, aturan paket, dan stok cadangan SKU 48 jam sebelum kampanye.\n- Uji seluruh alur keranjang dan kode batang POS pada minimal 10 SKU unggulan sebelum terbit.\n\n## 2. Keakuratan harga dan arahan toko\n- Terbitkan aturan pengembalian, penukaran, dan penggabungan kupon untuk semua toko dan dukungan minimal 24 jam sebelum mulai.",
+    "# Kebijakan peluncuran promosi dan integritas harga\n\n## 1. Pembekuan 48 jam sebelumnya\n- Kunci harga, aturan paket, dan stok cadangan SKU 48 jam sebelum kampanye.\n- Uji seluruh alur keranjang dan kode batang POS pada minimal 10 SKU unggulan sebelum promosi dimulai.\n\n## 2. Keakuratan harga dan arahan toko\n- Terbitkan aturan pengembalian, penukaran, dan penggabungan kupon untuk semua tim toko dan dukungan minimal 24 jam sebelum mulai.",
   "retail-ops.policy.customer-service-returns-policy.title": "Standar retur semua kanal dan eskalasi",
   "retail-ops.policy.customer-service-returns-policy.summary":
-    "Retur 30 hari, penggantian cacat, batas kompensasi, dan eskalasi VIP.",
+    "Retur 30 hari, penggantian barang cacat, batas kompensasi, dan eskalasi VIP.",
   "retail-ops.policy.customer-service-returns-policy.body":
-    "# Standar retur semua kanal dan eskalasi\n\n## 1. Masa retur biasa\n- Barang belum dipakai dengan label dan kuitansi atau nomor pesanan dapat dikembalikan atau ditukar daring atau di toko dalam 30 hari.\n- Barang cacat langsung diganti atau dikembalikan dananya penuh dengan ongkir retur prabayar.\n\n## 2. Kompensasi dan eskalasi\n- Manajer toko boleh memberi voucer hingga US$50 untuk menyelesaikan kendala layanan di tempat. Teruskan nominal lebih tinggi atau keluhan media dan regulator ke manajer regional dalam 4 jam.",
+    "# Standar retur semua kanal dan eskalasi\n\n## 1. Masa retur biasa\n- Barang yang belum dipakai beserta label dan kuitansi atau nomor pesanan dapat dikembalikan atau ditukar secara daring maupun di toko dalam 30 hari.\n- Barang cacat langsung diganti atau dikembalikan dananya penuh dengan ongkir retur prabayar.\n\n## 2. Kompensasi dan eskalasi\n- Manajer toko boleh memberi voucer hingga US$50 untuk menyelesaikan kendala layanan di tempat. Teruskan kompensasi bernilai lebih tinggi atau keluhan media dan regulator ke manajer regional dalam 4 jam.",
   "retail-ops.skill.promo-post-review.name": "Rekap kinerja kampanye",
   "retail-ops.skill.promo-post-review.description":
-    "Untuk menganalisis hasil promosi ritel atau niaga elektronik menurut kanal dan SKU.",
+    "Untuk menganalisis hasil promosi ritel atau perdagangan elektronik menurut kanal dan SKU.",
   "retail-ops.skill.promo-post-review.instructions":
     "Rangkum GMV dibanding target, tingkat konversi, dampak margin kotor, SKU terbaik dan terburuk, kehabisan stok, serta SLA pemenuhan pesanan. Akhiri dengan 3 penyesuaian nyata untuk kampanye berikutnya.",
   "retail-ops.skill.store-audit-digest.name": "Ringkasan audit toko regional",
@@ -339,9 +339,9 @@ export default {
     "Kelompokkan catatan inspeksi menjadi masalah keselamatan atau kepatuhan (atasi dalam 24 jam), kekurangan stok dan penataan barang, serta praktik baik untuk ditiru di wilayah lain.",
   "consulting-agency.name": "Konsultasi dan layanan profesional",
   "consulting-agency.tagline":
-    "Proyek klien, tata kelola lingkup kerja (SOW), pemantauan pemanfaatan, dan persetujuan mitra.",
+    "Proyek klien, tata kelola lingkup kerja (SOW), pemantauan utilisasi, dan persetujuan mitra.",
   "consulting-agency.description":
-    "Menyiapkan mitra dan strategi, penyerahan hasil, akun dan pertumbuhan, penagihan dan operasi, wewenang mitra dan pimpinan, keterampilan SOW dan pelaporan, persetujuan proyek, serta template penyerahan. Drive bersama “Kebijakan” mengatur SOW, kerahasiaan, dan penagihan. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan mitra dan strategi, penyerahan hasil, akun dan pertumbuhan, penagihan dan operasi, wewenang mitra dan pimpinan, keterampilan SOW dan pelaporan, persetujuan proyek, serta template penyerahan. Drive bersama “Kebijakan” mengatur SOW, kerahasiaan, dan penagihan. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "consulting-agency.audience": "Konsultan manajemen, agensi, dan firma penasihat klien",
   "consulting-agency.department.cons-partners": "Mitra dan strategi",
   "consulting-agency.department.cons-delivery": "Penyerahan hasil kepada klien",
@@ -360,18 +360,18 @@ export default {
   "consulting-agency.policy.sow-delivery-standard.summary":
     "Unsur wajib SOW, penerimaan tonggak, perubahan lingkup, dan tata kelola mingguan klien.",
   "consulting-agency.policy.sow-delivery-standard.body":
-    "# Standar pelaksanaan proyek dan SOW\n\n## 1. SOW wajib\n- Jangan mulai pekerjaan berbayar tanpa pernyataan kerja (SOW) bertanda tangan kedua pihak dengan hasil, kriteria penerimaan, asumsi, tonggak pembayaran, dan pengecualian.\n- Diskon tarif di atas 15% atau harga tetap di atas US$50.000 perlu tanda tangan mitra proyek sebelum dikirim ke klien.\n\n## 2. Ritme dan lingkup\n- Setiap Jumat kirim laporan tertulis ke klien tentang tonggak tercapai, risiko dan butir RAID, serta dependensi klien.\n- Perluasan material perlu perintah perubahan tertulis bertanda tangan sponsor klien sebelum mulai.\n\n## 3. Penutupan\n- Arsipkan hasil akhir, penerimaan klien bertanda tangan, dan pelajaran anonim dalam 5 hari kerja sejak penutupan.",
+    "# Standar pelaksanaan proyek dan SOW\n\n## 1. SOW wajib\n- Jangan mulai pekerjaan berbayar tanpa pernyataan kerja (SOW) yang ditandatangani kedua pihak dan memuat hasil kerja, kriteria penerimaan, asumsi, tonggak pembayaran, dan pengecualian.\n- Diskon tarif di atas 15% atau harga tetap di atas US$50.000 perlu tanda tangan mitra proyek sebelum dikirim ke klien.\n\n## 2. Ritme dan lingkup\n- Setiap Jumat kirim laporan tertulis ke klien tentang tonggak tercapai, risiko dan butir RAID, serta dependensi klien.\n- Perubahan lingkup yang signifikan memerlukan perintah perubahan tertulis yang ditandatangani sponsor klien sebelum pekerjaan dimulai.\n\n## 3. Penutupan\n- Arsipkan hasil akhir, penerimaan klien bertanda tangan, dan pembelajaran proyek yang telah dianonimkan dalam 5 hari kerja sejak penutupan.",
   "consulting-agency.policy.client-confidentiality-policy.title": "Kebijakan kerahasiaan klien dan pemeriksaan konflik",
   "consulting-agency.policy.client-confidentiality-policy.summary":
     "Pemeriksaan awal, sekat etika, berbagi berkas terisolasi, dan kontrol NDA.",
   "consulting-agency.policy.client-confidentiality-policy.body":
-    "# Kebijakan kerahasiaan klien dan pemeriksaan konflik\n\n## 1. Pemeriksaan wajib\n- Periksa konflik seluruh perusahaan sebelum menerima mandat atau mengakses data pesaing.\n- Jika konflik yang diizinkan memerlukan pemisahan, tim penagihan dan operasi membuat sekat etika tegas dengan akses folder Drive dan ruang Chat hanya untuk staf berizin.\n\n## 2. Penanganan informasi\n- Simpan dokumen tiap klien di folder proyek khusus. Jangan gunakan slide atau spreadsheet pengenal klien untuk klien lain.\n- Anonimkan data pembanding sebelum menyimpan templat ke pustaka pengetahuan internal.",
+    "# Kebijakan kerahasiaan klien dan pemeriksaan konflik\n\n## 1. Pemeriksaan wajib\n- Periksa konflik seluruh perusahaan sebelum menerima mandat atau mengakses data pesaing.\n- Jika konflik yang diizinkan memerlukan pemisahan, tim penagihan dan operasi membuat sekat etika tegas dengan akses folder Drive dan ruang Chat hanya untuk staf berizin.\n\n## 2. Penanganan informasi\n- Simpan dokumen tiap klien di folder proyek khusus. Jangan gunakan slide atau spreadsheet pengenal klien untuk klien lain.\n- Anonimkan data pembanding sebelum menyimpan template ke pustaka pengetahuan internal.",
   "consulting-agency.policy.consulting-time-billing-guide.title":
     "Kebijakan pencatatan waktu, utilisasi, dan tagihan biaya",
   "consulting-agency.policy.consulting-time-billing-guide.summary":
     "Tenggat mingguan, kode tertagih dan internal, biaya terusan, serta siklus faktur.",
   "consulting-agency.policy.consulting-time-billing-guide.body":
-    "# Kebijakan pencatatan waktu, utilisasi, dan tagihan biaya\n\n## 1. Catatan waktu\n- Tiap Jumat selambatnya 17:00 setempat, catat jam tertagih dan tidak tertagih pada kode proyek yang tepat.\n- Manajer proyek meninjau dan menyetujui sebelum Senin 12:00 agar penagihan dan operasi dapat merekonsiliasi pekerjaan berjalan (WIP).\n\n## 2. Biaya terusan klien\n- Perjalanan dan lokakarya yang ditagihkan perlu izin awal di bawah batas SOW serta kuitansi terperinci dalam 10 hari kerja.",
+    "# Kebijakan pencatatan waktu, utilisasi, dan tagihan biaya\n\n## 1. Catatan waktu\n- Tiap Jumat selambatnya 17:00 waktu setempat, catat jam tertagih dan tidak tertagih pada kode proyek yang tepat.\n- Manajer proyek meninjau dan menyetujui sebelum Senin 12:00 agar tim penagihan dan operasi dapat merekonsiliasi pekerjaan berjalan (WIP).\n\n## 2. Biaya terusan klien\n- Perjalanan dan lokakarya yang ditagihkan perlu izin awal di bawah batas SOW serta kuitansi terperinci dalam 10 hari kerja.",
   "consulting-agency.skill.sow-engagement-brief.name": "Pernyataan kerja (SOW) dan ringkasan proyek",
   "consulting-agency.skill.sow-engagement-brief.description":
     "Untuk menyusun ringkasan proyek klien atau pernyataan kerja dari catatan penjajakan.",
@@ -385,7 +385,7 @@ export default {
   "marketing-brand.name": "Pemasaran, merek, dan pertumbuhan",
   "marketing-brand.tagline": "Pedoman merek, anggaran kampanye, tinjauan humas eksternal, dan pelacakan ROI.",
   "marketing-brand.description":
-    "Menyiapkan merek dan kreatif, penciptaan permintaan, konten dan humas, operasi pemasaran, direktur merek dan pimpinan kampanye, keterampilan pengarahan dan analisis pesaing, persetujuan anggaran dan publikasi, serta template peluncuran. Drive bersama “Kebijakan” mengatur merek, humas, dan belanja. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan merek dan kreatif, penciptaan permintaan, konten dan humas, operasi pemasaran, direktur merek dan pimpinan kampanye, keterampilan pengarahan dan analisis pesaing, persetujuan anggaran dan publikasi, serta template peluncuran. Drive bersama “Kebijakan” mengatur merek, humas, dan belanja. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "marketing-brand.audience": "Pemasaran merek, penciptaan permintaan, dan studio kreatif",
   "marketing-brand.department.mkt-brand": "Merek dan kreatif",
   "marketing-brand.department.mkt-demand": "Penciptaan permintaan",
@@ -399,33 +399,33 @@ export default {
     "Menyetujui uji media berbayar, sponsor acara, dan materi kampanye regional.",
   "marketing-brand.policy.brand-identity-guidelines.title": "Panduan identitas dan nada merek",
   "marketing-brand.policy.brand-identity-guidelines.summary":
-    "Logo, token tipografi dan palet, gaya bahasa, dan kontras aksesibel.",
+    "Logo, token tipografi dan palet, gaya bahasa, dan kontras yang aksesibel.",
   "marketing-brand.policy.brand-identity-guidelines.body":
-    "# Panduan identitas dan nada merek\n\n## 1. Standar visual\n- Ambil logo SVG, token warna, dan master slide resmi dari folder merek. Jangan meregangkan, mewarnai ulang, atau membuat ulang merek dagang.\n- Jaga kontras teks WCAG AA (minimal 4,5:1) di halaman tujuan, spanduk acara, dan grafis sosial.\n\n## 2. Gaya bahasa dan pesan\n- Tulis jelas, konkret, dan santun. Awali dengan hasil pelanggan tanpa sensasi atau superlatif.\n- Tiap klaim angka produk harus mengutip tolok ukur terverifikasi atau data internal bertanggal.",
+    "# Panduan identitas dan nada merek\n\n## 1. Standar visual\n- Ambil logo SVG, token warna, dan master slide resmi dari folder merek. Jangan meregangkan, mewarnai ulang, atau membuat ulang merek dagang.\n- Jaga kontras teks WCAG AA (minimal 4,5:1) di halaman arahan, spanduk acara, dan grafis media sosial.\n\n## 2. Gaya bahasa dan pesan\n- Tulis jelas, konkret, dan santun. Awali dengan manfaat bagi pelanggan tanpa kalimat sensasional atau berlebihan.\n- Tiap klaim angka produk harus mengutip tolok ukur terverifikasi atau data internal bertanggal.",
   "marketing-brand.policy.external-pr-social-policy.title": "Kebijakan humas eksternal dan media sosial",
   "marketing-brand.policy.external-pr-social-policy.summary":
     "Juru bicara, izin logo pelanggan, persetujuan siaran pers, dan protokol krisis.",
   "marketing-brand.policy.external-pr-social-policy.body":
-    "# Kebijakan humas eksternal dan media sosial\n\n## 1. Publikasi dan referensi\n- Direktur merek serta tim hukum dan produk memeriksa fakta siaran pers, paparan analis, dan pengumuman produk tingkat pertama sebelum terbit.\n- Jangan terbitkan nama, kutipan, atau logo pelanggan tanpa izin tertulis yang disimpan di Drive.\n\n## 2. Krisis dan pertanyaan sensitif\n- Teruskan permintaan spontan wartawan dan pernyataan publik insiden ke konten dan humas. Jangan berspekulasi di media sosial tentang gangguan aktif atau proyeksi keuangan.",
+    "# Kebijakan humas eksternal dan media sosial\n\n## 1. Publikasi dan referensi\n- Direktur merek serta tim hukum dan produk memeriksa fakta siaran pers, paparan analis, dan pengumuman produk tingkat pertama sebelum terbit.\n- Jangan terbitkan nama, kutipan, atau logo pelanggan tanpa izin tertulis yang disimpan di Drive.\n\n## 2. Krisis dan pertanyaan sensitif\n- Teruskan permintaan spontan wartawan dan pernyataan publik insiden ke tim konten dan humas. Jangan berspekulasi di media sosial tentang gangguan aktif atau proyeksi keuangan.",
   "marketing-brand.policy.marketing-spend-attribution.title": "Tata kelola anggaran dan atribusi kampanye",
   "marketing-brand.policy.marketing-spend-attribution.summary":
     "Penamaan UTM, target KPI awal, laju belanja, dan tinjauan akhir ROI.",
   "marketing-brand.policy.marketing-spend-attribution.body":
-    "# Tata kelola anggaran dan atribusi kampanye\n\n## 1. Pelacakan dan laju\n- Setiap tautan berbayar, pendaftaran webinar, dan penempatan mitra wajib memakai parameter UTM standar (`utm_source`, `utm_medium`, `utm_campaign`) yang terdaftar di operasi pemasaran.\n- Di atas US$10.000, tinjau laju mingguan dan tetapkan ambang CAC penghenti rugi.\n\n## 2. Setelah kampanye\n- Terbitkan rangkuman ROI dan atribusi peluang satu halaman dalam 10 hari kerja setelah selesai.",
+    "# Tata kelola anggaran dan atribusi kampanye\n\n## 1. Pelacakan dan laju\n- Setiap tautan berbayar, pendaftaran webinar, dan penempatan mitra wajib memakai parameter UTM standar (`utm_source`, `utm_medium`, `utm_campaign`) yang terdaftar di operasi pemasaran.\n- Untuk anggaran di atas US$10.000, tinjau laju belanja mingguan dan tetapkan ambang batas CAC penghenti rugi.\n\n## 2. Setelah kampanye\n- Terbitkan rangkuman ROI dan atribusi peluang satu halaman dalam 10 hari kerja setelah selesai.",
   "marketing-brand.skill.campaign-brief-writer.name": "Penyusun ringkasan kampanye",
   "marketing-brand.skill.campaign-brief-writer.description":
     "Untuk menyusun ringkasan kampanye pemasaran terstruktur dari tujuan dan informasi produk.",
   "marketing-brand.skill.campaign-brief-writer.instructions":
-    "Buat ringkasan lengkap berisi tujuan dan target KPI, audiens sasaran dan masalah persona, pesan inti dan bukti, bauran kanal dan konten yang diserahkan, anggaran dan tonggak jadwal, serta daftar periksa hukum dan merek.",
+    "Buat ringkasan lengkap berisi tujuan dan target KPI, audiens sasaran dan masalah persona, pesan inti dan bukti, bauran kanal dan konten yang perlu disiapkan, anggaran dan tonggak jadwal, serta daftar periksa hukum dan merek.",
   "marketing-brand.skill.competitive-messaging-review.name": "Tinjauan pesan pesaing",
   "marketing-brand.skill.competitive-messaging-review.description":
-    "Untuk membandingkan posisi produk, pesan, atau teks halaman tujuan dengan pesaing.",
+    "Untuk membandingkan posisi produk, pesan, atau teks halaman arahan dengan pesaing.",
   "marketing-brand.skill.competitive-messaging-review.instructions":
     "Bandingkan klaim posisi, pembeli sasaran, bukti pembeda, penanganan keberatan, dan kejelasan nada. Pisahkan fakta terverifikasi dari asumsi dan sarankan 3 revisi untuk mempertegas proposisi nilai tanpa merendahkan pesaing.",
   "logistics-supply.name": "Logistik dan rantai pasok",
   "logistics-supply.tagline": "SOP gudang, SLA pengangkut, kontrol bea cukai, dan persetujuan ongkos kirim.",
   "logistics-supply.description":
-    "Menyiapkan operasi gudang, armada dan pengiriman, pengadaan dan bea cukai, perencanaan stok, direktur rantai pasok dan pengawas gudang, keterampilan eskalasi dan SLA, persetujuan angkutan, serta template pengiriman. Drive bersama “Kebijakan” mengatur penerimaan, SLA pengangkut, dan bea cukai. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan operasi gudang, armada dan pengiriman, pengadaan dan bea cukai, perencanaan stok, direktur rantai pasok dan pengawas gudang, keterampilan eskalasi dan SLA, persetujuan angkutan, serta template pengiriman. Drive bersama “Kebijakan” mengatur penerimaan, SLA pengangkut, dan bea cukai. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "logistics-supply.audience": "Gudang 3PL, operator angkutan, dan jaringan distribusi",
   "logistics-supply.department.log-warehouse": "Operasi gudang",
   "logistics-supply.department.log-fleet": "Armada dan pengiriman",
@@ -439,34 +439,34 @@ export default {
     "Menyetujui lembur di area bongkar muat, pengisian bahan kemasan, dan penyesuaian stok harian.",
   "logistics-supply.policy.warehouse-safety-receiving-sop.title": "SOP keselamatan dan penerimaan gudang",
   "logistics-supply.policy.warehouse-safety-receiving-sop.summary":
-    "Jalur forklift, ganjal dok, hitung dan inspeksi kerusakan masuk, serta SLA penyimpanan.",
+    "Jalur forklift, ganjal dok, penghitungan dan inspeksi kerusakan barang masuk, serta SLA penyimpanan.",
   "logistics-supply.policy.warehouse-safety-receiving-sop.body":
-    "# SOP keselamatan dan penerimaan gudang\n\n## 1. Dok dan forklift\n- Ganjal roda trailer dan pastikan pengunci dok terpasang sebelum forklift masuk kontainer.\n- Rompi visibilitas tinggi dan sepatu keselamatan wajib. Pejalan kaki tetap di jalur bertanda.\n\n## 2. Penerimaan dan selisih\n- Cocokkan nomor segel, jumlah palet, dan kondisi karton dengan konosemen (BoL) sebelum tanda tangan.\n- Foto kekurangan atau kerusakan terlihat di dok, catat di bukti pengiriman (PoD), dan buka tiket selisih dalam 2 jam.\n- Selesaikan pindai WMS dan penyimpanan dalam 8 jam kerja sejak penerimaan.",
+    "# SOP keselamatan dan penerimaan gudang\n\n## 1. Dok dan forklift\n- Ganjal roda trailer dan pastikan pengunci dok terpasang sebelum forklift masuk kontainer.\n- Rompi visibilitas tinggi dan sepatu keselamatan wajib dikenakan. Pejalan kaki tetap di jalur bertanda.\n\n## 2. Penerimaan dan selisih\n- Cocokkan nomor segel, jumlah palet, dan kondisi karton dengan konosemen (BoL) sebelum tanda tangan.\n- Foto kekurangan atau kerusakan yang terlihat di dok, catat di bukti pengiriman (PoD), dan buka tiket selisih dalam 2 jam.\n- Selesaikan pemindaian WMS dan penyimpanan dalam 8 jam kerja sejak penerimaan.",
   "logistics-supply.policy.carrier-sla-claims-policy.title": "Kebijakan SLA pengangkut dan klaim kargo",
   "logistics-supply.policy.carrier-sla-claims-policy.summary":
     "Ketepatan waktu, peringatan suhu dan rantai pengawasan, tenggat klaim, dan tinjauan pengangkut.",
   "logistics-supply.policy.carrier-sla-claims-policy.body":
-    "# Kebijakan SLA pengangkut dan klaim kargo\n\n## 1. Tolok ukur layanan\n- SLA penjemputan dan pengiriman tepat waktu minimal 97% untuk jalur utama biasa dan 99% untuk ekspres.\n- Pengangkut mengirim hasil pindai tiap tahap (diambil, transit, sedang diantar, PoD) dalam 4 jam sejak peristiwa.\n\n## 2. Klaim dan pengalihan darurat\n- Ajukan klaim kehilangan atau kerusakan dalam 5 hari kerja sejak pengiriman dengan foto, faktur komersial, dan PoD beranotasi.\n- Percepatan udara atau truk khusus di atas US$5.000 perlu izin direktur rantai pasok sebelum pemberangkatan.",
-  "logistics-supply.policy.cold-chain-customs-compliance.title": "Standar hitung siklus dan dokumen bea cukai",
+    "# Kebijakan SLA pengangkut dan klaim kargo\n\n## 1. Tolok ukur layanan\n- SLA penjemputan dan pengiriman tepat waktu minimal 97% untuk jalur utama biasa dan 99% untuk ekspres.\n- Pengangkut mengirim hasil pemindaian tiap tahap (diambil, transit, sedang diantar, PoD) dalam 4 jam setelah kejadian.\n\n## 2. Klaim dan pengalihan darurat\n- Ajukan klaim kehilangan atau kerusakan dalam 5 hari kerja sejak pengiriman dengan foto, faktur komersial, dan PoD beranotasi.\n- Pengiriman udara ekspres atau truk khusus di atas US$5.000 perlu izin direktur rantai pasok sebelum pemberangkatan.",
+  "logistics-supply.policy.cold-chain-customs-compliance.title": "Standar penghitungan siklus dan dokumen bea cukai",
   "logistics-supply.policy.cold-chain-customs-compliance.summary":
     "Jadwal ABC, rekonsiliasi susut, kode HS, dan arsip ekspor.",
   "logistics-supply.policy.cold-chain-customs-compliance.body":
-    "# Standar hitung siklus dan dokumen bea cukai\n\n## 1. Hitung siklus ABC\n- Hitung SKU A bulanan, B kuartalan, C tiap semester. Jaga akurasi catatan stok minimal 99,5%.\n- Penyesuaian di atas US$2.500 perlu tinjauan pengawas gudang dan pemberitahuan ke keuangan.\n\n## 2. Kepabeanan dan perdagangan\n- Verifikasi kode tarif HS, negara asal, dan nilai faktur komersial minimal 24 jam sebelum penyerahan internasional.\n- Simpan deklarasi pabean, daftar kemasan, dan sertifikat asal selama 5 tahun.",
+    "# Standar penghitungan siklus dan dokumen bea cukai\n\n## 1. Penghitungan siklus ABC\n- Hitung SKU kategori A tiap bulan, B tiap kuartal, dan C tiap semester. Jaga akurasi catatan stok minimal 99,5%.\n- Penyesuaian di atas US$2.500 perlu tinjauan pengawas gudang dan pemberitahuan ke keuangan.\n\n## 2. Kepabeanan dan perdagangan\n- Verifikasi kode tarif HS, negara asal, dan nilai faktur komersial minimal 24 jam sebelum pengiriman internasional.\n- Simpan deklarasi pabean, daftar kemasan, dan sertifikat asal selama 5 tahun.",
   "logistics-supply.skill.shipment-delay-escalation.name": "Eskalasi keterlambatan pengiriman",
   "logistics-supply.skill.shipment-delay-escalation.description":
-    "Untuk menulis ringkasan eskalasi atau rencana pemulihan pengiriman terlambat.",
+    "Untuk menulis ringkasan eskalasi atau rencana pemulihan pengiriman yang terlambat.",
   "logistics-supply.skill.shipment-delay-escalation.instructions":
-    "Rangkum keterlambatan dengan ID pengiriman dan pesanan (PO), akar penyebab (pengangkut, bea cukai, dermaga), dampak ke pelanggan atau produksi, opsi pemulihan (biaya tambahan dan ETA baru), serta tindakan segera penanggung jawab. Soroti percepatan yang perlu persetujuan direktur.",
+    "Rangkum keterlambatan dengan ID pengiriman dan pesanan (PO), akar penyebab (pengangkut, bea cukai, dermaga), dampak ke pelanggan atau produksi, opsi pemulihan (biaya tambahan dan ETA baru), serta tindakan segera beserta penanggung jawabnya. Soroti percepatan yang perlu persetujuan direktur.",
   "logistics-supply.skill.supplier-sla-audit.name": "Audit SLA pemasok",
   "logistics-supply.skill.supplier-sla-audit.description":
     "Untuk mengaudit kinerja pengangkut atau penyedia logistik berdasarkan tolok ukur SLA.",
   "logistics-supply.skill.supplier-sla-audit.instructions":
-    "Nilai tiap penyedia berdasarkan pengiriman tepat waktu (%), tingkat kerusakan dan klaim, akurasi faktur, serta selisih biaya rute. Temukan rute berkinerja buruk, hitung penggantian klaim yang harus diterima, dan usulkan tindakan nyata untuk tinjauan kuartalan.",
+    "Nilai tiap penyedia berdasarkan pengiriman tepat waktu (%), tingkat kerusakan dan klaim, akurasi faktur, serta selisih biaya rute. Temukan rute berkinerja buruk, hitung klaim penggantian yang seharusnya diterima, dan usulkan tindakan nyata untuk tinjauan kuartalan.",
   "construction-engineering.name": "Konstruksi dan kontrak proyek",
   "construction-engineering.tagline":
     "HSE lokasi kerja, pengendalian biaya BOQ, perintah perubahan, dan jaminan mutu subkontraktor.",
   "construction-engineering.description":
-    "Menyiapkan operasi lapangan, pengukuran dan biaya, HSE dan mutu, subkontrak dan pengadaan, peran direktur proyek, HSE, QS, keterampilan laporan dan VO, persetujuan perubahan dan pembayaran, serta template BOQ dan inspeksi. Drive bersama “Kebijakan” memuat panduan HSE, perubahan, dan mutu. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan operasi lapangan, pengukuran dan biaya, HSE dan mutu, subkontrak dan pengadaan, peran direktur proyek, HSE, QS, keterampilan laporan dan VO, persetujuan perubahan dan pembayaran, serta template BOQ dan inspeksi. Drive bersama “Kebijakan” memuat panduan HSE, perubahan, dan mutu. Kebijakan, template, dan standar bersifat hanya baca bagi semua anggota dengan penerbitan terkendali.",
   "construction-engineering.audience": "Kontraktor umum, perusahaan EPC, dan tim teknik sipil",
   "construction-engineering.department.con-site": "Operasi lapangan",
   "construction-engineering.department.con-qs": "Pengukuran kuantitas dan biaya",
@@ -485,18 +485,18 @@ export default {
   "construction-engineering.policy.jobsite-hse-manual.summary":
     "Arahan harian, izin kerja, perlindungan jatuh dan galian, serta hak menghentikan kerja.",
   "construction-engineering.policy.jobsite-hse-manual.body":
-    "# Panduan keselamatan HSE lokasi kerja\n\n## 1. Induksi dan kontrol\n- Dilarang masuk tanpa induksi HSE, helm, rompi visibilitas tinggi, dan sepatu berujung baja.\n- Mandor memimpin dan mencatat arahan 10 menit tiap awal sif tentang pengangkatan derek aktif, galian, dan bahaya cuaca.\n\n## 2. Izin kerja (PTW) berisiko tinggi\n- Galian di atas 1,5 m, ketinggian di atas 2 m, kerja panas, dan angkat berat perlu PTW harian yang turut ditandatangani petugas HSE.\n- Semua pekerja dan pengawas boleh segera menghentikan kerja tidak aman. Laporkan nyaris celaka atau cedera dalam 1 jam.",
+    "# Panduan keselamatan HSE lokasi kerja\n\n## 1. Induksi dan kontrol\n- Dilarang masuk area proyek tanpa mengikuti induksi HSE serta mengenakan helm, rompi visibilitas tinggi, dan sepatu keselamatan berujung baja.\n- Mandor memimpin dan mencatat arahan 10 menit tiap awal sif tentang pengangkatan derek aktif, galian, dan bahaya cuaca.\n\n## 2. Izin kerja (PTW) berisiko tinggi\n- Galian di atas 1,5 m, pekerjaan di ketinggian di atas 2 m, kerja panas, dan pengangkatan berat memerlukan PTW harian yang turut ditandatangani petugas HSE.\n- Semua pekerja dan pengawas boleh segera menghentikan pekerjaan yang tidak aman. Laporkan nyaris celaka atau cedera dalam 1 jam.",
   "construction-engineering.policy.variation-order-policy.title": "Kebijakan perintah dan pengendalian perubahan",
   "construction-engineering.policy.variation-order-policy.summary":
     "Instruksi tertulis, valuasi biaya dan jadwal 7 hari, verifikasi QS, dan sertifikat pembayaran.",
   "construction-engineering.policy.variation-order-policy.body":
-    "# Kebijakan perintah dan pengendalian perubahan\n\n## 1. Tanpa perubahan lisan\n- Jangan kerjakan tambahan di luar kontrak tanpa instruksi tertulis insinyur atau arahan darurat keselamatan.\n- Serahkan biaya awal dan dampak jalur kritis dalam 7 hari kalender sejak instruksi.\n\n## 2. Valuasi dan sertifikasi\n- Surveyor kuantitas utama menilai tiap perintah (VO) dengan tarif BOQ kontrak dahulu atau rincian tarif baru transparan dari 3 penawaran.\n- Perintah dan sertifikat pembayaran sementara (IPC) di atas US$25.000 perlu izin direktur proyek sebelum diserahkan ke klien atau subkontraktor.",
+    "# Kebijakan perintah dan pengendalian perubahan\n\n## 1. Tanpa perubahan lisan\n- Jangan lakukan pekerjaan tambah di luar kontrak tanpa instruksi tertulis dari insinyur proyek atau arahan darurat keselamatan.\n- Serahkan estimasi biaya awal dan dampak jalur kritis dalam 7 hari kalender sejak instruksi.\n\n## 2. Valuasi dan sertifikasi\n- Kepala juru ukur kuantitas menilai tiap perintah perubahan (VO) berdasarkan tarif BOQ kontrak terlebih dahulu, atau rincian tarif baru yang transparan dari 3 penawaran.\n- Perintah perubahan (VO) dan sertifikat pembayaran sementara (IPC) di atas US$25.000 memerlukan persetujuan direktur proyek sebelum diserahkan ke klien atau subkontraktor.",
   "construction-engineering.policy.subcontractor-qa-handover.title":
     "Standar kualifikasi subkontraktor dan inspeksi mutu",
   "construction-engineering.policy.subcontractor-qa-handover.summary":
-    "Izin dan asuransi, persetujuan QA, tenggat RFI, dan penutupan cacat.",
+    "Izin dan asuransi, persetujuan QA, tenggat RFI, dan penyelesaian cacat pekerjaan.",
   "construction-engineering.policy.subcontractor-qa-handover.body":
-    "# Standar kualifikasi subkontraktor dan inspeksi mutu\n\n## 1. Kualifikasi awal\n- Periksa izin usaha, asuransi kecelakaan kerja, dan riwayat HSE sebelum surat mulai kerja.\n\n## 2. Titik tahan dan daftar cacat\n- Pekerjaan tersembunyi (tulangan, kedap air, uji tekanan MEP) perlu persetujuan QA terdokumentasi dan foto bertanggal sebelum pengecoran atau penutupan.\n- Pantau cacat serah terima di daftar pusat dengan SLA perbaikan 7 hari sebelum pelepasan retensi.",
+    "# Standar kualifikasi subkontraktor dan inspeksi mutu\n\n## 1. Kualifikasi awal\n- Periksa izin usaha, asuransi kecelakaan kerja, dan riwayat HSE sebelum menerbitkan surat perintah mulai kerja.\n\n## 2. Titik tahan dan daftar cacat\n- Pekerjaan tersembunyi (tulangan, kedap air, uji tekanan MEP) perlu persetujuan QA terdokumentasi dan foto bertanggal sebelum pengecoran atau penutupan.\n- Pantau cacat serah terima di daftar terpusat dengan SLA perbaikan 7 hari sebelum pelepasan retensi.",
   "construction-engineering.skill.site-daily-progress.name": "Ringkasan progres harian proyek konstruksi",
   "construction-engineering.skill.site-daily-progress.description":
     "Untuk merangkum progres harian konstruksi dari jurnal mandor dan catatan inspeksi.",
@@ -512,7 +512,7 @@ export default {
   "healthcare-clinic.description":
     "Menyiapkan operasional klinis, perawatan, rekam medis dan privasi, farmasi dan persediaan, peran direktur medis, operasional, privasi, keterampilan serah terima dan FAQ, persetujuan pasokan medis dan insiden, serta template sif dan pendaftaran. Drive bersama “Kebijakan” mengatur privasi, sterilisasi, dan rantai dingin. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
   "healthcare-clinic.audience": "Klinik rawat jalan, grup medis, dan pusat kebugaran",
-  "healthcare-clinic.department.hc-clinical": "Operasi klinis",
+  "healthcare-clinic.department.hc-clinical": "Operasional klinis",
   "healthcare-clinic.department.hc-nursing": "Keperawatan dan perawatan pasien",
   "healthcare-clinic.department.hc-records": "Rekam medis dan privasi",
   "healthcare-clinic.department.hc-pharmacy": "Farmasi dan persediaan",
@@ -521,7 +521,7 @@ export default {
     "Menyetujui protokol klinis, permintaan persediaan terkendali, dan tinjauan insiden klinis.",
   "healthcare-clinic.role.clinic-ops-manager.name": "Manajer operasional klinik",
   "healthcare-clinic.role.clinic-ops-manager.description":
-    "Menyetujui perlengkapan rutin klinik, pengganti giliran perawat dan resepsionis, serta pemeliharaan fasilitas.",
+    "Menyetujui perlengkapan rutin klinik, pengganti sif perawat dan resepsionis, serta pemeliharaan fasilitas.",
   "healthcare-clinic.role.privacy-compliance-officer.name": "Petugas kepatuhan privasi",
   "healthcare-clinic.role.privacy-compliance-officer.description":
     "Mengaudit akses rekam medis, permintaan pengungkapan, dan penanganan insiden privasi.",
@@ -539,12 +539,12 @@ export default {
   "healthcare-clinic.policy.medication-cold-chain-policy.summary":
     "Pencatatan suhu lemari pendingin dua kali sehari, pemeriksaan kedaluwarsa berdasarkan FEFO, penghitungan stok obat terkendali, dan pelaporan insiden tanpa sanksi.",
   "healthcare-clinic.policy.medication-cold-chain-policy.body":
-    "# Kebijakan rantai dingin obat dan eskalasi insiden\n\n## 1. Rantai dingin dan pengendalian kedaluwarsa\n- Catat suhu lemari pendingin vaksin dan produk biologis (2°C–8°C) dua kali sehari (08:30 dan 16:30). Jika suhu menyimpang, segera karantina stok dan beri tahu kepala farmasi.\n- Keluarkan lebih dahulu persediaan yang lebih cepat kedaluwarsa (FEFO) dan tarik barang yang akan kedaluwarsa dalam 30 hari.\n\n## 2. Belajar dari insiden klinis\n- Dalam budaya keselamatan tanpa sanksi, laporkan setiap kesalahan pemberian obat, pasien jatuh, atau kerusakan peralatan melalui tinjauan insiden klinis sebelum giliran kerja tersebut berakhir.",
+    "# Kebijakan rantai dingin obat dan eskalasi insiden\n\n## 1. Rantai dingin dan pengendalian kedaluwarsa\n- Catat suhu lemari pendingin vaksin dan produk biologis (2°C–8°C) dua kali sehari (08:30 dan 16:30). Jika suhu menyimpang, segera karantina stok dan beri tahu kepala farmasi.\n- Keluarkan lebih dahulu persediaan yang lebih cepat kedaluwarsa (FEFO) dan tarik barang yang akan kedaluwarsa dalam 30 hari.\n\n## 2. Belajar dari insiden klinis\n- Dalam budaya keselamatan tanpa sanksi, laporkan setiap kesalahan pemberian obat, pasien jatuh, atau kerusakan peralatan melalui tinjauan insiden klinis sebelum sif tersebut berakhir.",
   "healthcare-clinic.skill.clinical-handover-summary.name": "Ringkasan serah terima klinis",
   "healthcare-clinic.skill.clinical-handover-summary.description":
     "Untuk menyusun serah terima sif tanpa identitas atau ringkasan operasional klinik.",
   "healthcare-clinic.skill.clinical-handover-summary.instructions":
-    "Catat jumlah janji dan hambatan antrean, kesiapan ruang dan peralatan, peringatan rantai dingin dan pasokan, tindak lanjut terbuka (hanya kode kunjungan, jangan pernah sertakan nama pasien atau PHI yang dapat diidentifikasi), serta eskalasi ke direktur medis saat serah terima.",
+    "Catat jumlah janji dan hambatan antrean, kesiapan ruang dan peralatan, peringatan rantai dingin dan pasokan, tindak lanjut yang belum selesai (hanya kode kunjungan, jangan pernah sertakan nama pasien atau PHI yang dapat diidentifikasi), serta eskalasi ke direktur medis saat serah terima.",
   "healthcare-clinic.skill.patient-faq-draft.name": "Draf tanya jawab pasien",
   "healthcare-clinic.skill.patient-faq-draft.description":
     "Untuk menulis panduan persiapan pasien, jam klinik, atau tanya jawab pendaftaran dengan bahasa sederhana.",
@@ -553,12 +553,12 @@ export default {
   "education-training.name": "Lembaga pendidikan dan pelatihan",
   "education-training.tagline": "Standar akademik, pelacakan penerimaan, desain silabus, dan pengelolaan angkatan.",
   "education-training.description":
-    "Menyiapkan kurikulum dan pengajar, penerimaan dan pendaftaran, keberhasilan siswa, operasi kampus, peran dekan, penerimaan dan koordinator, keterampilan silabus dan angkatan, persetujuan pembukaan kursus dan pengembalian dana, serta template pendaftaran dan rancangan. Drive bersama “Kebijakan” mengatur penilaian, perilaku, pengembalian dana, dan standar kursus. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
+    "Menyiapkan kurikulum dan pengajar, penerimaan dan pendaftaran, keberhasilan siswa, operasional kampus, peran dekan, penerimaan, dan koordinator, keterampilan silabus dan angkatan, persetujuan pembukaan kursus dan pengembalian dana, serta template pendaftaran dan rancangan. Drive bersama “Kebijakan” mengatur penilaian, perilaku, pengembalian dana, dan standar kursus. Kebijakan, template, dan standar hanya dapat dibaca semua anggota dengan penerbitan terkendali.",
   "education-training.audience": "Sekolah, akademi perusahaan, dan lembaga pelatihan kejuruan",
   "education-training.department.edu-faculty": "Kurikulum dan pengajar",
   "education-training.department.edu-admissions": "Penerimaan dan pendaftaran",
   "education-training.department.edu-student": "Keberhasilan siswa",
-  "education-training.department.edu-campus": "Operasi kampus",
+  "education-training.department.edu-campus": "Operasional kampus",
   "education-training.role.academic-dean.name": "Dekan akademik",
   "education-training.role.academic-dean.description":
     "Menyetujui pembukaan mata kuliah baru, kontrak pengajar, dan pengecualian kebijakan akademik.",
@@ -572,7 +572,7 @@ export default {
   "education-training.policy.academic-grading-policy.summary":
     "Batas kehadiran, rubrik penilaian yang transparan, tenggat pemeriksaan tugas (SLA), dan integritas akademik.",
   "education-training.policy.academic-grading-policy.body":
-    "# Kebijakan standar akademik dan penilaian\n\n## 1. Transparansi penilaian dan tenggat umpan balik (SLA)\n- Setiap silabus harus memuat bobot nilai dan kriteria rubrik sebelum hari pertama angkatan tersebut.\n- Pengajar mengembalikan tugas yang sudah dinilai beserta umpan balik tertulis dalam 5 hari kerja sejak pengumpulan.\n\n## 2. Kelulusan dan integritas akademik\n- Sertifikat mensyaratkan kehadiran minimal 80% dan nilai penilaian tertimbang minimal 75%, kecuali jika ada penyesuaian yang disetujui.\n- Dekan akademik meninjau setiap plagiarisme atau penyamaran sebagai orang lain tanpa izin dan menjelaskan hak untuk mengajukan banding.",
+    "# Kebijakan standar akademik dan penilaian\n\n## 1. Transparansi penilaian dan tenggat umpan balik (SLA)\n- Setiap silabus harus memuat bobot nilai dan kriteria rubrik sebelum hari pertama angkatan tersebut.\n- Pengajar mengembalikan tugas yang sudah dinilai beserta umpan balik tertulis dalam 5 hari kerja sejak pengumpulan.\n\n## 2. Kelulusan dan integritas akademik\n- Sertifikat mensyaratkan kehadiran minimal 80% dan nilai tertimbang minimal 75%, kecuali jika ada penyesuaian yang disetujui.\n- Dekan akademik meninjau setiap plagiarisme atau penyamaran sebagai orang lain tanpa izin dan menjelaskan hak untuk mengajukan banding.",
   "education-training.policy.student-conduct-refund-policy.title":
     "Tata tertib peserta dan kebijakan pengembalian biaya",
   "education-training.policy.student-conduct-refund-policy.summary":
@@ -697,7 +697,7 @@ export default {
     "Tim perbendaharaan mencocokkan penyelesaian S-418 dengan ekspor bank sebelum tengah hari. Akuntansi memeriksa dua selisih tersisa secara independen.",
   "finance.case.check": "Hari ke-3 · Selisih yang belum terjelaskan harus 0 USD.",
   "finance.case.handoff":
-    "Lampirkan rekening koran bertanggal dan bukti biaya ke berkas penutupan. Kembalikan baris yang belum terselesaikan kepada penanggung jawab tanpa saling hapus antar rekening.",
+    "Lampirkan rekening koran bertanggal dan bukti biaya ke berkas penutupan. Kembalikan baris yang belum terselesaikan kepada penanggung jawab tanpa saling hapus antarrekening.",
   "finance.case.metric": "Selisih belum jelas (USD)",
   "finance.case.speaker.0": "Pengendali keuangan",
   "finance.case.speaker.1": "Spesialis perbendaharaan",
@@ -1042,16 +1042,16 @@ export default {
   "small-team.decision.steps.1": "Tetapkan urutan untuk kedua sesi",
   "small-team.decision.steps.2": "Verifikasi pengeditan oleh enam kolaborator",
   "small-team.decision.service": "Bantuan langsung untuk sesi pelatihan kedua",
-  "small-team.decision.terms": "Pelatih dapat meliput kelompok kedua malam ini. Bayar hanya untuk tim yang hadir.",
+  "small-team.decision.terms": "Pelatih dapat mendampingi kelompok kedua malam ini. Bayar hanya untuk tim yang hadir.",
   "small-team.portfolio.inbox": "Tim orientasi pelanggan",
-  "small-team.portfolio.blocked.title": "Atlas · Mengimpor kontak",
+  "small-team.portfolio.blocked.title": "Atlas · Impor kontak",
   "small-team.portfolio.blocked.update":
-    "Kami mengimpor 980 dari 1.000 kontak. 20 orang terakhir membagikan alamat email.",
+    "Kami mengimpor 980 dari 1.000 kontak. 20 orang terakhir menggunakan alamat email yang sama.",
   "small-team.portfolio.blocked.reply":
     "Ini adalah cabang dari perusahaan yang sama. Bisakah kita menggunakan nomor toko untuk menyimpan kedua nama kontak?",
   "small-team.portfolio.blocked.steps.0": "Jalankan uji impor",
   "small-team.portfolio.blocked.steps.1": "Cocokkan 20 catatan cabang",
-  "small-team.portfolio.blocked.steps.2": "Verifikasi semua 1000 kontak",
+  "small-team.portfolio.blocked.steps.2": "Verifikasi semua 1.000 kontak",
   "small-team.portfolio.trial.title": "Panduan pengaturan layanan mandiri",
   "small-team.portfolio.trial.update":
     "Delapan dari sepuluh penguji menyelesaikan penyiapan tanpa menghubungi kami. Minggu lalu hanya tiga yang melakukannya.",
@@ -1059,7 +1059,7 @@ export default {
     "Dua orang yang menelepon sedang menggunakan ponsel. Saya mencatat langkah yang hilang di telepon.",
   "small-team.portfolio.trial.steps.0": "Dokumentasikan lima menit pertama pengaturan",
   "small-team.portfolio.trial.steps.1": "Tonton sepuluh uji coba",
-  "small-team.portfolio.trial.steps.2": "Publikasikan panduan pengaturan untuk ponsel",
+  "small-team.portfolio.trial.steps.2": "Terbitkan panduan pengaturan untuk ponsel",
   "finance.decision.title": "S-418 · Selisih yang belum terjelaskan",
   "finance.decision.question":
     "Setelah rekonsiliasi S-418, kami masih memiliki selisih 700 USD. Dokumen mana yang harus kami minta terlebih dahulu?",
@@ -1068,7 +1068,7 @@ export default {
   "finance.decision.finding":
     "Saya memeriksa laporan bank kedua. Penggajian berkurang sebesar 500 USD dan pengembalian dana melebihi total sebesar 200 USD. Kita harus menyelidiki kedua perbedaan tersebut secara terpisah.",
   "finance.decision.arguments.0":
-    "Bank akan menerima satu permintaan terakhir sebelum tengah hari. Kesenjangan penggajian lebih besar.",
+    "Bank akan menerima satu permintaan terakhir sebelum tengah hari. Selisih penggajian lebih besar.",
   "finance.decision.arguments.1":
     "Penyedia pengembalian dana memulai batch baru pada siang hari. Kami masih dapat mengambil nomor transaksi asli.",
   "finance.decision.check": "Saya akan menunggu dokumen terpisah untuk kedua entri sebelum menutup akun.",
@@ -1081,12 +1081,12 @@ export default {
   "finance.portfolio.inbox": "Tim rekonsiliasi akun",
   "finance.portfolio.blocked.title": "Riverside · Pembayaran yang belum dialokasikan",
   "finance.portfolio.blocked.update":
-    "Bank menerima 42.000 USD dari Riverside. Pemberitahuan pembayaran mereka hanya mencantumkan 36000 USD.",
+    "Bank menerima 42.000 USD dari Riverside. Pemberitahuan pembayaran mereka hanya mencantumkan 36.000 USD.",
   "finance.portfolio.blocked.reply":
-    "Selisih 6000 USD cocok dengan deposit. Bisakah tim penjualan mendapatkan pesanan yang ditandatangani sebelum kami menutup akun?",
+    "Selisih 6.000 USD cocok dengan deposit. Bisakah tim penjualan mendapatkan pesanan yang ditandatangani sebelum kami menutup akun?",
   "finance.portfolio.blocked.steps.0": "Verifikasi transaksi bank",
   "finance.portfolio.blocked.steps.1": "Dapatkan bukti setoran",
-  "finance.portfolio.blocked.steps.2": "Hapus akun yang ditangguhkan",
+  "finance.portfolio.blocked.steps.2": "Selesaikan akun sementara",
   "finance.portfolio.trial.title": "Penutupan bulanan · Faktur duplikat",
   "finance.portfolio.trial.update":
     "Kami memeriksa 320 faktur dan menandai tujuh pasang. Lima adalah kuitansi yang diterbitkan ulang.",
@@ -1105,31 +1105,31 @@ export default {
   "manufacturing.decision.arguments.0":
     "Kita bisa membaca nomor seri yang terukir. Dua orang dapat memeriksanya berdasarkan perintah kerja dan masih memiliki waktu tiga menit lagi.",
   "manufacturing.decision.arguments.1":
-    "Pemindaian baru akan memberi kita catatan untuk setiap bagian. Pergeseran berikutnya harus menyelesaikan tujuh menit terakhir.",
+    "Pemindaian baru akan memberi kita catatan untuk setiap bagian. Sif berikutnya harus menyelesaikan tujuh menit terakhir.",
   "manufacturing.decision.check": "Jangan melepaskan batch 412 sampai tim mutu menyetujui setiap nomor seri.",
   "manufacturing.decision.steps.0": "Pisahkan enam label yang tidak dapat dibaca",
   "manufacturing.decision.steps.1": "Pilih metode penelusuran untuk baki B3",
   "manufacturing.decision.steps.2": "Arsipkan daftar nomor seri yang ditandatangani",
   "manufacturing.decision.service": "Batch 412 · Penyewaan pemindai seluler",
   "manufacturing.decision.terms":
-    "Pemindai seluler dapat membaca seluruh baki dalam 25 menit. Harga tersebut sudah termasuk nomor urut laporan dan serah terima shift.",
+    "Pemindai seluler dapat membaca seluruh baki dalam 25 menit. Harga tersebut sudah termasuk nomor urut laporan dan serah terima sif.",
   "manufacturing.portfolio.inbox": "Tim kualitas dan peralatan",
   "manufacturing.portfolio.blocked.title": "Lini produksi 2 · Getaran spindel",
   "manufacturing.portfolio.blocked.update":
     "Setelah alat diganti, getaran meningkat dari 2,1 menjadi 4,8 mm/s. Kami menghentikan jalur produksi.",
   "manufacturing.portfolio.blocked.reply":
-    "Spindel cadangan ada di sini. Bisakah pemeliharaan membawa log getaran dari shift sebelumnya?",
+    "Spindel cadangan ada di sini. Bisakah pemeliharaan membawa log getaran dari sif sebelumnya?",
   "manufacturing.portfolio.blocked.steps.0": "Catat peningkatan getaran yang tiba-tiba",
   "manufacturing.portfolio.blocked.steps.1": "Bandingkan kedua shift dengan tim pemeliharaan",
   "manufacturing.portfolio.blocked.steps.2": "Dapatkan izin untuk melanjutkan produksi",
-  "manufacturing.portfolio.trial.title": "Pemasok kedua · Uji paking",
+  "manufacturing.portfolio.trial.title": "Pemasok kedua · Uji gasket",
   "manufacturing.portfolio.trial.update":
     "Semua 200 gasket lulus uji kebocoran. Kami menggunakan peralatan uji yang sama dengan pemasok asli.",
   "manufacturing.portfolio.trial.reply":
-    "Saya menandai setiap sampel dengan nomor rongga cetakannya. Pembeli memerlukan laporan yang ditandatangani sebelum melakukan pesanan pengujian.",
-  "manufacturing.portfolio.trial.steps.0": "Validasi peralatan tes",
-  "manufacturing.portfolio.trial.steps.1": "Periksa 200 sampel apakah ada kebocoran",
-  "manufacturing.portfolio.trial.steps.2": "Menandatangani laporan batch pengujian",
+    "Saya menandai setiap sampel dengan nomor rongga cetakannya. Pembeli memerlukan laporan yang ditandatangani sebelum melakukan pesanan uji coba.",
+  "manufacturing.portfolio.trial.steps.0": "Validasi peralatan uji",
+  "manufacturing.portfolio.trial.steps.1": "Periksa kebocoran pada 200 sampel",
+  "manufacturing.portfolio.trial.steps.2": "Tandatangani laporan batch pengujian",
   "engineering.decision.title": "Pembayaran · Pengujian dengan cache kosong",
   "engineering.decision.question":
     "Pembaruan ini mengurangi kesalahan tambahan dari 320 menjadi 40. Tes mana yang harus kita jalankan dalam 15 menit ke depan?",
@@ -1154,13 +1154,13 @@ export default {
   "engineering.portfolio.blocked.update":
     "Dua dari 50 pengeditan offline muncul dua kali setelah kereta meninggalkan terowongan.",
   "engineering.portfolio.blocked.reply":
-    "Kedua hasil edit tersebut dikirim kembali sebelum konfirmasi pertama tiba. Bisakah kita mereproduksi penundaan di Android?",
+    "Kedua suntingan tersebut dikirim ulang sebelum konfirmasi pertama tiba. Bisakah kita mereproduksi penundaan di Android?",
   "engineering.portfolio.blocked.steps.0": "Catat log saat menghubungkan kembali",
   "engineering.portfolio.blocked.steps.1": "Reproduksi konfirmasi yang tertunda",
   "engineering.portfolio.blocked.steps.2": "Verifikasi satu penulisan per pengeditan",
   "engineering.portfolio.trial.title": "Pembuatan perangkat lunak · Pengujian paralel",
   "engineering.portfolio.trial.update":
-    "Setelah membagi pengujian, waktu pembuatan rata-rata turun dari 18 menit menjadi 11 menit selama 40 kali berjalan.",
+    "Setelah membagi pengujian, waktu build rata-rata turun dari 18 menit menjadi 11 menit dalam 40 kali proses build.",
   "engineering.portfolio.trial.reply":
     "Keempat proses tetap berada di bawah batas memori. Saya menyimpan log pengujian paling lambat.",
   "engineering.portfolio.trial.steps.0": "Seimbangkan kelompok uji",
@@ -1168,24 +1168,24 @@ export default {
   "engineering.portfolio.trial.steps.2": "Terapkan antrean build baru",
   "sales-support.decision.title": "Bluepeak · Validasi ekspor",
   "sales-support.decision.question":
-    "Bluepeak punya waktu untuk satu tes sebelum meninjau 200 lisensi. Ekspor mana yang akan mengkonfirmasi perbaikannya?",
+    "Bluepeak memiliki waktu untuk satu pengujian sebelum meninjau 200 lisensi. Ekspor mana yang dapat mengonfirmasi perbaikannya?",
   "sales-support.decision.options.0": "Laporan asli yang gagal · 80.000 baris",
   "sales-support.decision.options.1": "Bulan tersibuk · 120.000 baris",
   "sales-support.decision.finding":
     "Ekspor 80.000 baris sekarang berfungsi. Pelanggan telah mengirimkan sampel yang lebih besar untuk akhir bulan.",
   "sales-support.decision.arguments.0":
-    "Pembelian menginginkan perbandingan yang ditandatangani dengan laporan kejadian asli. Kita dapat memeriksa setiap baris satu per satu.",
+    "Tim pengadaan menginginkan perbandingan yang ditandatangani dengan laporan insiden asli. Kita dapat memeriksa setiap baris satu per satu.",
   "sales-support.decision.arguments.1":
     "Laporan bulanan berikutnya akan lebih besar. Saya lebih suka menemukan batasan dalam pengujian yang diawasi sebelum pelanggan menggunakannya.",
   "sales-support.decision.check":
-    "Saya akan menjaga kemungkinan perpanjangan sebesar 40% hingga pelanggan menyetujui ekspor.",
+    "Saya akan mempertahankan peluang perpanjangan di angka 40% hingga pelanggan menyetujui ekspor.",
   "sales-support.decision.steps.0": "Kumpulkan dua sampel ekspor",
   "sales-support.decision.steps.1": "Sepakati data untuk tes penerimaan",
   "sales-support.decision.steps.2": "Lampirkan hasil yang ditandatangani pada dokumen perpanjangan",
   "sales-support.decision.service": "Bluepeak · Uji beban yang diawasi",
   "sales-support.decision.terms":
     "Lab akan mengawasi ekspor 120.000 baris dan mengonfirmasi penghitungannya. Pelanggan tetap harus menandatangani laporan penerimaan.",
-  "sales-support.portfolio.inbox": "Meningkatnya masalah pelanggan",
+  "sales-support.portfolio.inbox": "Eskalasi masalah pelanggan",
   "sales-support.portfolio.blocked.title": "Harbor · Perpanjangan kontrak terancam",
   "sales-support.portfolio.blocked.update":
     "Harbor ingin membatalkan 40 lisensi. Laporan penggunaan tidak mencakup kedua kantor wilayah.",
@@ -1198,54 +1198,55 @@ export default {
   "sales-support.portfolio.trial.update":
     "Kami menjawab 18 dari 20 permintaan mendesak dalam waktu 15 menit. Minggu lalu kami menjawab 12.",
   "sales-support.portfolio.trial.reply":
-    "Kedua permintaan yang terlambat sampai pada pergantian shift. Tim malam sepakat untuk memulai sepuluh menit lebih awal.",
+    "Kedua permintaan yang terlambat sampai pada pergantian sif. Tim malam sepakat untuk memulai sepuluh menit lebih awal.",
   "sales-support.portfolio.trial.steps.0": "Arahkan permintaan mendesak ke tim dukungan",
   "sales-support.portfolio.trial.steps.1": "Tinjau balasan pertama untuk 20 permintaan",
-  "sales-support.portfolio.trial.steps.2": "Publikasikan jadwal shift yang telah direvisi",
+  "sales-support.portfolio.trial.steps.2": "Terbitkan jadwal sif yang telah direvisi",
   "hr-admin.decision.title": "Perlengkapan untuk hari pertama",
   "hr-admin.decision.question":
-    "Setelah pindah peralatan, kami masih membutuhkan satu buah laptop. Apa yang harus kita lakukan untuk shift pertama?",
+    "Setelah memindahkan peralatan, kami masih membutuhkan satu laptop. Apa yang harus kita lakukan untuk sif pertama?",
   "hr-admin.decision.options.0": "Sewa laptop yang dikonfigurasi untuk satu hari",
-  "hr-admin.decision.options.1": "Ganti sesi latihan pagi dan pendahuluan",
+  "hr-admin.decision.options.1": "Tukar sesi praktik pagi dan sesi pengantar",
   "hr-admin.decision.finding":
     "Keempat laptop yang kami terima memiliki label inventaris. Satu karyawan baru masih membutuhkan perangkat untuk sesi pagi.",
-  "hr-admin.decision.arguments.0": "Semua mentor sudah dipesan untuk pagi hari. Sewa membuat grup tetap bersama.",
+  "hr-admin.decision.arguments.0":
+    "Semua mentor sudah terjadwal untuk sesi pagi. Menyewa laptop menjaga kelompok tetap bersama.",
   "hr-admin.decision.arguments.1":
     "Laptop yang dipinjam akan dikembalikan pada siang hari. Saya dapat menukar sesi jika tim TI memeriksanya tepat waktu.",
   "hr-admin.decision.check":
     "Sebelum pelatihan saya akan memeriksa setiap tanda terima dengan nama karyawan dan nomor peralatan.",
   "hr-admin.decision.steps.0": "Periksa keempat label peralatan",
-  "hr-admin.decision.steps.1": "Lengkapi stasiun kerja terakhir",
+  "hr-admin.decision.steps.1": "Lengkapi meja kerja terakhir",
   "hr-admin.decision.steps.2": "Periksa daftar peralatan yang ditandatangani",
   "hr-admin.decision.service": "Penyewaan dan pengaturan laptop satu hari",
   "hr-admin.decision.terms":
-    "Penyewaan sudah termasuk pengaturan dan pengumpulan. Batalkan sebelum pengiriman jika laptop yang dipinjam lolos pemeriksaan.",
+    "Penyewaan sudah termasuk pengaturan dan pengambilan. Batalkan sebelum pengiriman jika laptop yang dipinjam lolos pemeriksaan.",
   "hr-admin.portfolio.inbox": "Layanan karyawan",
   "hr-admin.portfolio.blocked.title": "Sayap utara · Relokasi kantor",
   "hr-admin.portfolio.blocked.update":
     "Kami memindahkan 36 karyawan, tetapi hanya 32 meja yang terhubung. Empat port jaringan masih offline.",
   "hr-admin.portfolio.blocked.reply":
     "Kantor bisa buka besok. Bisakah tim IT menguji keempat port tersebut sebelum kita pindah?",
-  "hr-admin.portfolio.blocked.steps.0": "Siapkan rencana tempat duduk",
+  "hr-admin.portfolio.blocked.steps.0": "Siapkan denah tempat duduk",
   "hr-admin.portfolio.blocked.steps.1": "Uji ulang empat port jaringan",
   "hr-admin.portfolio.blocked.steps.2": "Kirim jadwal perpindahan",
   "hr-admin.portfolio.trial.title": "Program mentoring untuk manajer",
   "hr-admin.portfolio.trial.update":
-    "Semua 12 pasangan bertemu bulan ini. Sembilan meminta putaran kedua untuk memberikan umpan balik.",
+    "Semua 12 pasangan bertemu bulan ini. Sembilan di antaranya meminta sesi kedua untuk memberikan umpan balik.",
   "hr-admin.portfolio.trial.reply":
-    "Tiga mentor secara sukarela menjadi tuan rumah permainan peran. Saya memesan ruang pelatihan.",
-  "hr-admin.portfolio.trial.steps.0": "Membentuk 12 pasangan pendampingan",
+    "Tiga mentor bersedia memandu latihan simulasi peran. Saya sudah memesan ruang pelatihan.",
+  "hr-admin.portfolio.trial.steps.0": "Bentuk 12 pasangan pendampingan",
   "hr-admin.portfolio.trial.steps.1": "Kumpulkan catatan sesi pertama",
   "hr-admin.portfolio.trial.steps.2": "Jadwalkan latihan umpan balik",
   "legal-procurement.decision.title": "Perpanjangan · Akun layanan",
   "legal-procurement.decision.question":
-    "Tawaran untuk 300 lisensi menyisakan 20 lisensi yang belum terpakai. Kami menemukan 24 akun layanan. Apa yang harus kita negosiasikan?",
+    "Penawaran untuk 300 lisensi menyisakan 20 lisensi yang belum terpakai. Kami menemukan 24 akun layanan. Apa yang sebaiknya kita negosiasikan?",
   "legal-procurement.decision.options.0": "Pertahankan 300 dan tentukan pengecualian",
   "legal-procurement.decision.options.1": "Tambahkan empat lisensi bulanan",
   "legal-procurement.decision.finding":
-    "Laporan ini mencakup 280 pengguna. 24 tugas otomatis muncul dalam file terpisah.",
+    "Laporan ini mencakup 280 pengguna, sedangkan 24 tugas otomatis tercatat dalam berkas terpisah.",
   "legal-procurement.decision.arguments.0":
-    "Empat tugas hanya dijalankan di lingkungan pengujian. Pemasok dapat menyebutkan nama mereka dalam amandemen kontrak.",
+    "Empat tugas hanya dijalankan di lingkungan pengujian. Pemasok dapat mencantumkannya dalam amendemen kontrak.",
   "legal-procurement.decision.arguments.1":
     "Tugas-tugas ini juga dijalankan selama latihan pemulihan. Lisensi bulanan mencakup periode ini tanpa komitmen tahunan.",
   "legal-procurement.decision.check":
@@ -1253,13 +1254,13 @@ export default {
   "legal-procurement.decision.steps.0": "Identifikasi akun tanpa pengawasan",
   "legal-procurement.decision.steps.1": "Siapkan alternatif untuk empat akun",
   "legal-procurement.decision.steps.2": "Periksa daftar lisensi yang ditandatangani",
-  "legal-procurement.decision.service": "Empat izin sementara untuk latihan pemulihan",
+  "legal-procurement.decision.service": "Empat lisensi sementara untuk latihan pemulihan",
   "legal-procurement.decision.terms":
     "Penawaran ini mencakup empat lisensi selama satu bulan tanpa perpanjangan otomatis. Gunakan hanya jika pengecualian ditolak.",
   "legal-procurement.portfolio.inbox": "Tim peninjau pemasok",
   "legal-procurement.portfolio.blocked.title": "Orchard · Lampiran kontrak tidak ada",
   "legal-procurement.portfolio.blocked.update":
-    "Maskapai berjanji akan merespons dalam waktu dua jam. Kontrak yang ditandatangani masih menyebutkan empat jam.",
+    "Penyedia layanan berjanji akan merespons dalam waktu dua jam. Kontrak yang ditandatangani masih menyebutkan empat jam.",
   "legal-procurement.portfolio.blocked.reply":
     "Pembeli menemukan lampiran yang direvisi tanpa tanda tangan. Siapa yang dapat memperoleh salinan yang ditandatangani oleh kedua belah pihak?",
   "legal-procurement.portfolio.blocked.steps.0": "Bandingkan perjanjian layanan",
@@ -1267,97 +1268,98 @@ export default {
   "legal-procurement.portfolio.blocked.steps.2": "Ajukan waktu respons yang disepakati",
   "legal-procurement.portfolio.trial.title": "Pengemasan · Tender bersama",
   "legal-procurement.portfolio.trial.update":
-    "Tiga tawaran kini mencakup lima spesifikasi yang sama. Spreadnya turun dari 19% menjadi 6%.",
+    "Tiga penawaran kini mencakup lima spesifikasi yang sama. Selisihnya turun dari 19% menjadi 6%.",
   "legal-procurement.portfolio.trial.reply":
-    "Ketiga penawar menegaskan bahwa harga sudah termasuk transportasi. Saya menyimpan balasan mereka dengan perbandingan.",
-  "legal-procurement.portfolio.trial.steps.0": "Sejajarkan lima spesifikasi",
-  "legal-procurement.portfolio.trial.steps.1": "Periksa harga termasuk pengiriman",
+    "Ketiga penawar menegaskan bahwa harga sudah termasuk biaya pengiriman. Saya menyimpan balasan mereka bersama tabel perbandingannya.",
+  "legal-procurement.portfolio.trial.steps.0": "Samakan lima spesifikasi",
+  "legal-procurement.portfolio.trial.steps.1": "Periksa apakah harga sudah termasuk pengiriman",
   "legal-procurement.portfolio.trial.steps.2": "Kirimkan daftar pemasok yang dipilih",
   "retail-ops.decision.title": "Toko Timur · 30 pesanan terakhir",
   "retail-ops.decision.question":
-    "Setelah transfer stok, toko timur masih membutuhkan 30 unit. Bagaimana cara pelanggan mengambil pesanannya tepat waktu?",
-  "retail-ops.decision.options.0": "Satu van tambahan sebelum pukul 18:00",
-  "retail-ops.decision.options.1": "Tawarkan penjemputan di toko stasiun",
+    "Setelah transfer stok, Toko Timur masih membutuhkan 30 unit. Bagaimana agar pelanggan dapat mengambil pesanannya tepat waktu?",
+  "retail-ops.decision.options.0": "Satu van tambahan sebelum pukul 18.00",
+  "retail-ops.decision.options.1": "Tawarkan pengambilan di toko stasiun",
   "retail-ops.decision.finding":
     "Toko Timur memiliki 480 pesanan yang dikonfirmasi dan 450 unit setelah transfer. Toko di stasiun memiliki tepat 30 unit yang tersedia.",
   "retail-ops.decision.arguments.0":
-    "Van dapat berangkat pada pukul 16:20. Satu pengiriman memungkinkan 30 pelanggan menyimpan lokasi penjemputan mereka.",
+    "Van dapat berangkat pada pukul 16.20. Satu kali pengiriman memungkinkan 30 pelanggan tetap menggunakan lokasi pengambilan mereka.",
   "retail-ops.decision.arguments.1":
     "Banyak pelanggan melewati stasiun dalam perjalanan pulang. Kami dapat menawarkan mereka pilihan dan hanya memindahkan unit yang tersisa.",
   "retail-ops.decision.check":
     "Saya akan membatasi pesanan baru hingga setiap pengambilan memiliki satu reservasi stok.",
   "retail-ops.decision.steps.0": "Temukan 30 unit yang belum dipesan",
   "retail-ops.decision.steps.1": "Rencanakan 30 pengambilan terakhir",
-  "retail-ops.decision.steps.2": "Periksa pemesanan terhadap tanda terima",
+  "retail-ops.decision.steps.2": "Cocokkan pemesanan dengan tanda terima",
   "retail-ops.decision.service": "Toko Timur · Van ekstra untuk 30 unit",
   "retail-ops.decision.terms":
-    "Satu mobil van dapat mengangkut 30 barang. Tim pengiriman perlu kepastian sebelum pukul 16.20 agar tiba di toko Timur sebelum pukul 18.00.",
-  "retail-ops.portfolio.inbox": "Tim operasi toko",
-  "retail-ops.portfolio.blocked.title": "Toko selatan · Pengembalian hilang",
+    "Satu mobil van dapat mengangkut 30 unit. Tim pengiriman perlu kepastian sebelum pukul 16.20 agar tiba di Toko Timur sebelum pukul 18.00.",
+  "retail-ops.portfolio.inbox": "Tim operasional toko",
+  "retail-ops.portfolio.blocked.title": "Toko Selatan · Pengembalian hilang",
   "retail-ops.portfolio.blocked.update":
     "Mesin kasir menunjukkan 18 pengembalian. Hanya 15 item yang sampai di gudang.",
   "retail-ops.portfolio.blocked.reply":
-    "Tiga barang yang ditukarkan pergi ke tempat pajangan. Bisakah tim malam memindai label mereka?",
-  "retail-ops.portfolio.blocked.steps.0": "Hitung kembali stok",
-  "retail-ops.portfolio.blocked.steps.1": "Lacak tiga tag pertukaran",
-  "retail-ops.portfolio.blocked.steps.2": "Tutup buku besar pengembalian",
+    "Tiga barang yang ditukarkan dikembalikan ke rak pajangan. Bisakah tim malam memindai labelnya?",
+  "retail-ops.portfolio.blocked.steps.0": "Hitung ulang stok",
+  "retail-ops.portfolio.blocked.steps.1": "Lacak tiga label penukaran",
+  "retail-ops.portfolio.blocked.steps.2": "Tutup catatan pengembalian",
   "retail-ops.portfolio.trial.title": "Riverside · Pembukaan toko sementara",
   "retail-ops.portfolio.trial.update":
     "Pembukaan uji coba menarik 260 pengunjung. Memindahkan mesin kasir mengurangi waktu tunggu menjadi empat menit.",
-  "retail-ops.portfolio.trial.reply": "Tanda-tanda baru sudah ada. Saya memesan mesin kasir kedua untuk akhir pekan.",
-  "retail-ops.portfolio.trial.steps.0": "Siapkan penyimpanan sementara",
-  "retail-ops.portfolio.trial.steps.1": "Ukur waktu tunggu saat checkout",
+  "retail-ops.portfolio.trial.reply":
+    "Papan petunjuk baru sudah terpasang. Saya sudah memesan mesin kasir kedua untuk akhir pekan.",
+  "retail-ops.portfolio.trial.steps.0": "Siapkan toko sementara",
+  "retail-ops.portfolio.trial.steps.1": "Ukur waktu tunggu di kasir",
   "retail-ops.portfolio.trial.steps.2": "Konfirmasikan staf akhir pekan",
   "consulting-agency.decision.title": "Helios · Perubahan ruang lingkup proyek",
   "consulting-agency.decision.question":
-    "Bahkan setelah menggunakan kembali pekerjaan yang ada, Helios membutuhkan 18 jam tambahan. Apa yang harus kami tawarkan kepada klien?",
+    "Meskipun memanfaatkan hasil kerja yang ada, Helios tetap membutuhkan 18 jam tambahan. Apa yang sebaiknya kita tawarkan kepada klien?",
   "consulting-agency.decision.options.0": "Pertahankan kedua lokakarya dan masukkan 18 jam tambahan dalam penawaran",
   "consulting-agency.decision.options.1": "Ganti satu lokakarya dengan tinjauan tertulis",
   "consulting-agency.decision.finding":
-    "Kami sekarang memperkirakan 338 jam, bukan 320 jam yang disepakati. Semua waktu tambahan digunakan untuk memimpin lokakarya dan menindaklanjutinya.",
+    "Saat ini kami memperkirakan 338 jam, bukan 320 jam yang disepakati. Semua jam tambahan digunakan untuk memandu lokakarya dan tindak lanjutnya.",
   "consulting-agency.decision.arguments.0":
     "Kedua wilayah ingin mendiskusikan prioritas secara langsung. Saya dapat mengajukan permintaan terpisah untuk jam tambahan.",
   "consulting-agency.decision.arguments.1":
-    "Kedua wilayah menggunakan lembar penilaian yang sama. Tinjauan tertulis akan menghapus seluruh 18 jam.",
+    "Kedua wilayah menggunakan lembar penilaian yang sama. Tinjauan tertulis akan meniadakan seluruh 18 jam tersebut.",
   "consulting-agency.decision.check":
-    "Saya akan mengonfirmasi hasil secara tertulis sebelum memesan salah satu fasilitator.",
+    "Saya akan mengonfirmasi hasil secara tertulis sebelum menjadwalkan salah satu fasilitator.",
   "consulting-agency.decision.steps.0": "Cantumkan 18 jam tambahan secara terpisah",
-  "consulting-agency.decision.steps.1": "Pilih apa yang akan ditawarkan kepada klien",
-  "consulting-agency.decision.steps.2": "Dapatkan perjanjian perubahan yang ditandatangani",
+  "consulting-agency.decision.steps.1": "Pilih opsi yang akan ditawarkan kepada klien",
+  "consulting-agency.decision.steps.2": "Pastikan perintah perubahan ditandatangani",
   "consulting-agency.decision.service": "Helios · Kontrak untuk fasilitator kedua",
   "consulting-agency.decision.terms":
-    "Cadangan fasilitator hanya berdasarkan perintah perubahan yang ditandatangani. Tinjauan tertulis tidak memerlukan dukungan dari luar.",
-  "consulting-agency.portfolio.inbox": "Tim pengiriman proyek klien",
-  "consulting-agency.portfolio.blocked.title": "Lumen · Tidak ada wawancara",
+    "Pesan fasilitator hanya jika perintah perubahan sudah ditandatangani. Tinjauan tertulis tidak memerlukan dukungan dari luar.",
+  "consulting-agency.portfolio.inbox": "Tim pelaksana proyek klien",
+  "consulting-agency.portfolio.blocked.title": "Lumen · Wawancara belum lengkap",
   "consulting-agency.portfolio.blocked.update":
     "Kami menyelesaikan 16 dari 20 wawancara. Keempat peserta yang tersisa adalah manajer toko.",
   "consulting-agency.portfolio.blocked.reply":
     "Dua toko menawarkan janji temu sebelum dibuka. Bisakah kami mengirimkan satu pewawancara ke setiap toko?",
-  "consulting-agency.portfolio.blocked.steps.0": "Indeks 16 transkrip",
+  "consulting-agency.portfolio.blocked.steps.0": "Buat indeks untuk 16 transkrip",
   "consulting-agency.portfolio.blocked.steps.1": "Jadwalkan wawancara dengan empat manajer toko",
   "consulting-agency.portfolio.blocked.steps.2": "Verifikasi hasil penelitian lapangan",
   "consulting-agency.portfolio.trial.title": "Summit · Lokakarya penetapan harga",
   "consulting-agency.portfolio.trial.update":
-    "Enam tim menguji tiga tawaran. Empat memilih opsi tengah untuk jam dukungannya.",
+    "Enam tim menguji tiga penawaran. Empat di antaranya memilih opsi menengah untuk jam dukungannya.",
   "consulting-agency.portfolio.trial.reply":
-    "Saya memisahkan dua tanggapan lainnya. Kedua tim menginginkan kontrak yang lebih pendek.",
+    "Saya mencatat dua tanggapan lainnya secara terpisah. Kedua tim menginginkan kontrak yang lebih singkat.",
   "consulting-agency.portfolio.trial.steps.0": "Siapkan tiga ringkasan penawaran",
   "consulting-agency.portfolio.trial.steps.1": "Adakan enam sesi dengan klien",
-  "consulting-agency.portfolio.trial.steps.2": "Sajikan opsi harga",
-  "marketing-brand.decision.title": "Iklan pencarian · Pengembalian dana audit",
+  "consulting-agency.portfolio.trial.steps.2": "Presentasikan opsi harga",
+  "marketing-brand.decision.title": "Iklan pencarian · Audit pengembalian dana",
   "marketing-brand.decision.question":
-    "Tes ini menghasilkan 340 pesanan, tetapi 28 pengembalian dana menunggu keputusan. Kapan kami harus mengumumkan varian pemenang?",
+    "Pengujian ini menghasilkan 340 pesanan, tetapi 28 pengembalian dana masih tertunda. Kapan kita harus mengumumkan varian pemenang?",
   "marketing-brand.decision.options.0": "Laporkan 312 pesanan yang sudah selesai sekarang",
   "marketing-brand.decision.options.1": "Tunggu 48 jam untuk konfirmasi pengembalian dana",
   "marketing-brand.decision.finding":
-    "Pembatalan dikecualikan sebelum tes. 28 permintaan pengembalian dana baru tiba setelah pembayaran.",
+    "Pembatalan dikecualikan sebelum pengujian. Sebanyak 28 permintaan pengembalian dana baru masuk setelah pembayaran.",
   "marketing-brand.decision.arguments.0":
     "Batas waktu iklan adalah malam ini. Kita dapat melaporkan angka yang konservatif tanpa menambah anggaran.",
   "marketing-brand.decision.arguments.1":
     "Kelompok kontrol memiliki periode pengembalian dana penuh. Jika kita berhenti sekarang, kita akan membandingkan periode-periode yang panjangnya berbeda.",
   "marketing-brand.decision.check":
     "Saya akan mencocokkan setiap pengembalian dana dengan ID pesanannya sebelum kita membandingkan kontribusi bersih.",
-  "marketing-brand.decision.steps.0": "Tandai 28 pengembalian dana terbuka",
+  "marketing-brand.decision.steps.0": "Tandai 28 pengembalian dana yang tertunda",
   "marketing-brand.decision.steps.1": "Tetapkan akhir eksperimen",
   "marketing-brand.decision.steps.2": "Hitung ulang kontribusi setelah pengembalian dana",
   "marketing-brand.decision.service": "Audit independen atas atribusi penjualan",
@@ -1366,82 +1368,82 @@ export default {
   "marketing-brand.portfolio.inbox": "Tim kampanye",
   "marketing-brand.portfolio.blocked.title": "Video kampanye musim panas · Hak penggunaan",
   "marketing-brand.portfolio.blocked.update":
-    "Dari 12 adegan, tiga di antaranya hanya dilisensikan untuk media sosial. Mereka juga muncul dalam versi untuk toko.",
+    "Dari 12 adegan, tiga di antaranya hanya berlisensi untuk media sosial, tetapi ikut muncul dalam versi untuk toko.",
   "marketing-brand.portfolio.blocked.reply":
-    "Saya memiliki rekaman alternatif untuk dua adegan. Bisakah studio memfilmkan close-up lagi?",
+    "Saya memiliki rekaman alternatif untuk dua adegan. Bisakah studio merekam ulang adegan close-up?",
   "marketing-brand.portfolio.blocked.steps.0": "Periksa 12 lisensi video",
   "marketing-brand.portfolio.blocked.steps.1": "Ganti tiga adegan yang dibatasi",
   "marketing-brand.portfolio.blocked.steps.2": "Setujui versi untuk toko",
   "marketing-brand.portfolio.trial.title": "Eksperimen email selamat datang",
   "marketing-brand.portfolio.trial.update":
-    "Kami mengirim 8000 email. Baris subjek yang lebih pendek meningkatkan tingkat pembukaan dari 24% menjadi 31%.",
+    "Kami mengirim 8.000 email. Baris subjek yang lebih pendek meningkatkan rasio buka dari 24% menjadi 31%.",
   "marketing-brand.portfolio.trial.reply":
     "Tingkat berhenti berlangganan tetap di 0,2% di kedua kelompok. Saya juga memeriksa pratinjau seluler.",
-  "marketing-brand.portfolio.trial.steps.0": "Pisahkan daftar pelanggan",
+  "marketing-brand.portfolio.trial.steps.0": "Bagi daftar pelanggan",
   "marketing-brand.portfolio.trial.steps.1":
     "Bandingkan persentase email yang dibuka dan pelanggan yang berhenti berlangganan",
   "marketing-brand.portfolio.trial.steps.2": "Perbarui email selamat datang",
-  "logistics-supply.decision.title": "Area muat 3 · Truk cadangan",
+  "logistics-supply.decision.title": "Dok 3 · Truk cadangan",
   "logistics-supply.decision.question":
-    "Hanya 16 dari 32 ruang palet yang dikonfirmasi untuk perjalanan pulang. Berapa banyak truk tambahan yang harus kita pesan untuk pukul 17:30?",
+    "Hanya 16 dari 32 ruang palet yang dikonfirmasi untuk perjalanan pulang. Berapa banyak truk tambahan yang harus kita pesan untuk pukul 17.30?",
   "logistics-supply.decision.options.0": "Pesan enam truk dan batalkan satu saat pengemudi tiba",
-  "logistics-supply.decision.options.1": "Pesan lima truk dan pindahkan 16 palet dalam semalam",
+  "logistics-supply.decision.options.1": "Pesan lima truk dan pindahkan 16 palet dengan truk malam",
   "logistics-supply.decision.finding":
-    "16 ruang pertama berada di gerbang dua. Pengemudi kedua masih menunggu untuk masuk.",
+    "16 ruang pertama berada di Gerbang 2. Pengemudi kedua masih menunggu untuk masuk.",
   "logistics-supply.decision.arguments.0":
-    "Kami dapat membatalkan truk keenam hingga pukul 17:00. Setelah itu kami membayar penuh perjalanan.",
+    "Kami dapat membatalkan truk keenam hingga pukul 17.00. Setelah itu, kita dikenakan biaya perjalanan penuh.",
   "logistics-supply.decision.arguments.1":
-    "Truk malam memiliki 16 ruang kosong. Palet akan tiba satu jam kemudian, masih dalam hitungan jam penerimaan.",
+    "Truk malam memiliki 16 ruang kosong. Palet akan tiba satu jam kemudian, masih dalam jam penerimaan.",
   "logistics-supply.decision.check":
     "Saya akan membandingkan pemindaian gerbang dengan daftar kargo sebelum membatalkan truk cadangan.",
   "logistics-supply.decision.steps.0": "Verifikasi 16 ruang palet pertama",
-  "logistics-supply.decision.steps.1": "Cadangan 16 posisi palet terakhir",
+  "logistics-supply.decision.steps.1": "Cadangkan 16 ruang palet terakhir",
   "logistics-supply.decision.steps.2": "Bandingkan log gerbang dengan daftar kargo",
-  "logistics-supply.decision.service": "Dermaga 3 · Reservasi truk keenam",
+  "logistics-supply.decision.service": "Dok 3 · Reservasi truk keenam",
   "logistics-supply.decision.terms":
-    "Tersedia satu kendaraan 16 palet. Pembatalan gratis sampai pukul 17:00, kemudian biaya perjalanan penuh dibayar.",
+    "Tersedia satu kendaraan 16 palet. Pembatalan gratis sampai pukul 17.00, setelah itu dikenakan biaya perjalanan penuh.",
   "logistics-supply.portfolio.inbox": "Koordinasi transportasi",
-  "logistics-supply.portfolio.blocked.title": "Rute 7 · Tanda terima pengiriman tidak ada",
+  "logistics-supply.portfolio.blocked.title": "Rute 7 · Tanda terima pengiriman hilang",
   "logistics-supply.portfolio.blocked.update":
-    "Dari 64 pengiriman, lima masih belum memiliki tanda terima yang ditandatangani. Truk yang sama melakukan kelima pengiriman.",
+    "Dari 64 pengiriman, lima masih belum memiliki tanda terima yang ditandatangani. Kelima pengiriman tersebut dilakukan oleh truk yang sama.",
   "logistics-supply.portfolio.blocked.reply":
-    "Pemindai pengemudi sedang offline. Bisakah depo memeriksa antrian upload sebelum melakukan penagihan?",
+    "Pemindai pengemudi sedang offline. Bisakah depo memeriksa antrean unggahan sebelum melakukan penagihan?",
   "logistics-supply.portfolio.blocked.steps.0": "Periksa lokasi pengiriman",
-  "logistics-supply.portfolio.blocked.steps.1": "Pulihkan lima tanda tangan",
-  "logistics-supply.portfolio.blocked.steps.2": "Lepaskan file penagihan",
+  "logistics-supply.portfolio.blocked.steps.1": "Lengkapi lima tanda tangan",
+  "logistics-supply.portfolio.blocked.steps.2": "Terbitkan berkas penagihan",
   "logistics-supply.portfolio.trial.title": "Zona B · Rute pengambilan pesanan",
   "logistics-supply.portfolio.trial.update":
     "Rute baru ini mengurangi jarak berjalan kaki dari 820 menjadi 610 meter per batch pesanan.",
   "logistics-supply.portfolio.trial.reply":
-    "Kami memeriksa 30 batch tanpa peningkatan kesalahan pengambilan. Shift malam menginginkan peta rak yang sama.",
+    "Kami memeriksa 30 batch tanpa peningkatan kesalahan pengambilan. Sif malam menginginkan peta rak yang sama.",
   "logistics-supply.portfolio.trial.steps.0": "Petakan penyeberangan lorong",
   "logistics-supply.portfolio.trial.steps.1": "Validasi 30 batch pesanan",
-  "logistics-supply.portfolio.trial.steps.2": "Bagikan rute dengan shift malam",
-  "construction-engineering.decision.title": "BOQ-07 · Pojok Barat",
+  "logistics-supply.portfolio.trial.steps.2": "Bagikan rute dengan sif malam",
+  "construction-engineering.decision.title": "BOQ-07 · Sudut Barat",
   "construction-engineering.decision.question":
-    "Kami masih kekurangan tanda tangan untuk lahan seluas 40 m² setelah pemeriksaan bersama. Bagaimana cara kami memverifikasi klaim sebesar 3400 USD?",
-  "construction-engineering.decision.options.0": "Sewa platform pengangkat lainnya untuk pengukuran hari ini",
+    "Kami masih kekurangan tanda tangan untuk area seluas 40 m² setelah pemeriksaan bersama. Bagaimana cara kami memverifikasi klaim sebesar US$3.400?",
+  "construction-engineering.decision.options.0": "Sewa platform angkat tambahan untuk pengukuran hari ini",
   "construction-engineering.decision.options.1": "Ukur setelah perancah dilepas",
   "construction-engineering.decision.finding":
-    "Kedua belah pihak menandatangani 1240 dari 1280 m². 40 m² terakhir berada di belakang scaffolding di sisi barat.",
+    "Kedua belah pihak menandatangani 1.240 dari 1.280 m². Sebanyak 40 m² terakhir berada di belakang perancah di sisi barat.",
   "construction-engineering.decision.arguments.0":
-    "Para surveyor masih berada di lokasi. Platform pengangkat lain dapat mencapai sudut sebelum mereka berangkat.",
+    "Para surveyor masih berada di lokasi. Platform angkat tambahan dapat menjangkau sudut tersebut sebelum mereka berangkat.",
   "construction-engineering.decision.arguments.1":
-    "Perancah akan dilepas dalam dua hari. Kami dapat mengesahkan area yang disepakati sekarang dan menghindari persewaan lagi.",
+    "Perancah akan dilepas dalam dua hari. Kami dapat mengesahkan area yang disepakati sekarang dan menghindari biaya sewa tambahan.",
   "construction-engineering.decision.check":
     "Saya akan mengecualikan sudut barat dari sertifikat sampai kedua belah pihak menandatangani lembar pengukuran.",
   "construction-engineering.decision.steps.0": "Tandai 40 m² pada gambar fasad",
   "construction-engineering.decision.steps.1": "Jadwalkan pengukuran di sudut barat",
   "construction-engineering.decision.steps.2": "Lampirkan hasil pengukuran yang telah ditandatangani pada BOQ-07",
-  "construction-engineering.decision.service": "Sudut barat · Penyewaan platform tambahan",
+  "construction-engineering.decision.service": "Sudut Barat · Penyewaan platform tambahan",
   "construction-engineering.decision.terms":
     "Harga mencakup satu sore dengan operator. Jangan memperpanjang sewa jika kita menunda pengukurannya.",
   "construction-engineering.portfolio.inbox": "Koordinasi lokasi konstruksi",
   "construction-engineering.portfolio.blocked.title": "Tower B · Konflik pemasangan plafon",
   "construction-engineering.portfolio.blocked.update":
-    "Survei menemukan adanya tumpang tindih 60 mm antara saluran dan baki kabel di tingkat enam.",
+    "Survei menemukan adanya tumpang tindih 60 mm antara saluran dan baki kabel di lantai enam.",
   "construction-engineering.portfolio.blocked.reply":
-    "Tim langit-langit sedang menunggu. Bisakah kedua tim menandai bagian yang sama?",
+    "Tim plafon sedang menunggu. Bisakah kedua tim menandai bagian yang sama?",
   "construction-engineering.portfolio.blocked.steps.0": "Ukur tumpang tindihnya",
   "construction-engineering.portfolio.blocked.steps.1": "Koordinasikan gambar penampang",
   "construction-engineering.portfolio.blocked.steps.2": "Dapatkan persetujuan desain",
@@ -1450,9 +1452,9 @@ export default {
     "Pemilik memilih panel B setelah melihat ketiga sampel di bawah pencahayaan malam.",
   "construction-engineering.portfolio.trial.reply":
     "Pemasok dan saya menyegel sampel referensi. Nomor batch ada di belakang.",
-  "construction-engineering.portfolio.trial.steps.0": "Instal tiga sampel",
-  "construction-engineering.portfolio.trial.steps.1": "Catat pilihan pemiliknya",
-  "construction-engineering.portfolio.trial.steps.2": "Keluarkan daftar bahan finishing",
+  "construction-engineering.portfolio.trial.steps.0": "Pasang tiga sampel",
+  "construction-engineering.portfolio.trial.steps.1": "Catat pilihan pemilik",
+  "construction-engineering.portfolio.trial.steps.2": "Terbitkan daftar bahan finishing",
   "healthcare-clinic.decision.title": "Sarung tangan · Pengiriman sebagian",
   "healthcare-clinic.decision.question":
     "Hanya 12 dari 18 kotak yang diterima. Bagaimana kita memenuhi kekurangan 12 kotak agar stok mencapai 120?",
@@ -1473,41 +1475,41 @@ export default {
   "healthcare-clinic.decision.terms":
     "Penawaran ini mencakup pengiriman terpisah untuk karton kedua jika enam kotak belum bisa diterima sebelum batas waktu.",
   "healthcare-clinic.portfolio.inbox": "Tim pendaftaran klinik",
-  "healthcare-clinic.portfolio.blocked.title": "Sayap barat · Jadwal ruang periksa bentrok",
+  "healthcare-clinic.portfolio.blocked.title": "Sayap Barat · Jadwal ruang periksa bentrok",
   "healthcare-clinic.portfolio.blocked.update":
     "Dua tim memesan ruang periksa 5 pada pagi yang sama. Ruang periksa 8 ditutup untuk perbaikan.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "Ruang periksa 3 tersedia setelah pukul 10. Bisakah tim pendaftaran mengonfirmasi jadwal baru sebelum mengirim pengingat?",
+    "Ruang periksa 3 tersedia setelah pukul 10.00. Bisakah tim pendaftaran mengonfirmasi jadwal baru sebelum mengirim pengingat?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Tandai pemesanan ganda",
   "healthcare-clinic.portfolio.blocked.steps.1": "Konfirmasi ruang periksa pengganti",
-  "healthcare-clinic.portfolio.blocked.steps.2": "Publikasikan jadwal yang direvisi",
-  "healthcare-clinic.portfolio.trial.title": "Penerimaan · Menguji tanda-tanda baru",
+  "healthcare-clinic.portfolio.blocked.steps.2": "Terbitkan jadwal yang direvisi",
+  "healthcare-clinic.portfolio.trial.title": "Resepsionis · Uji coba papan petunjuk baru",
   "healthcare-clinic.portfolio.trial.update":
-    "Sejak kami memindahkan rambu, permintaan petunjuk arah harian turun dari 36 menjadi 14.",
+    "Sejak kami memindahkan papan petunjuk, permintaan petunjuk arah harian turun dari 36 menjadi 14.",
   "healthcare-clinic.portfolio.trial.reply":
     "Relawan juga memeriksa pintu keluar lift. Peta baru memiliki huruf besar dan terlihat dari kedua pintu.",
   "healthcare-clinic.portfolio.trial.steps.0": "Identifikasi di mana pengunjung tersesat",
-  "healthcare-clinic.portfolio.trial.steps.1": "Uji tanda-tanda baru",
+  "healthcare-clinic.portfolio.trial.steps.1": "Uji papan petunjuk baru",
   "healthcare-clinic.portfolio.trial.steps.2": "Serahkan peta ke resepsionis",
   "education-training.decision.title": "Analisis data · Jadwal kelas praktikum",
   "education-training.decision.question":
-    "Dua dari empat siswa yang berganti kelompok kini memiliki kelas wajib pada waktu yang bersamaan. Bagaimana semua siswa yang berjumlah 54 orang dapat hadir?",
+    "Dua dari empat siswa yang berganti kelompok kini memiliki kelas wajib pada waktu yang bersamaan. Bagaimana agar ke-54 siswa dapat hadir semua?",
   "education-training.decision.options.0": "Perpanjang sesi praktik untuk dua siswa",
   "education-training.decision.options.1": "Atur dua pasang peserta yang bersedia bertukar jadwal antarkelompok",
   "education-training.decision.finding":
-    "Kami memiliki 50 tempat dan dua transfer yang dikonfirmasi. Dua siswa lainnya tidak boleh melewatkan seminar wajib mereka.",
+    "Kami memiliki 50 tempat dan dua perpindahan yang dikonfirmasi. Dua siswa lainnya tidak boleh melewatkan seminar wajib mereka.",
   "education-training.decision.arguments.0":
-    "Dua komputer tersedia pada pukul 18:00. Seorang tutor dapat mengawasi latihan yang sama malam itu.",
+    "Dua komputer tersedia pada pukul 18.00. Seorang tutor dapat mengawasi latihan yang sama malam itu.",
   "education-training.decision.arguments.1":
-    "Dua siswa di kelompok utama bertanya tentang peralihan. Saya dapat memeriksa kedua jadwal tersebut sebelum kita menambahkan kelas.",
+    "Dua siswa di kelompok utama bertanya tentang perpindahan. Saya dapat memeriksa kedua jadwal tersebut sebelum kita menambahkan kelas.",
   "education-training.decision.check":
-    "Saya akan memeriksa bahwa setiap siswa muncul satu kali di daftar akhir dan memiliki tempat kerja yang ditugaskan.",
-  "education-training.decision.steps.0": "Temukan konflik jadwal",
+    "Saya akan memastikan setiap siswa tercatat satu kali di daftar akhir dan sudah mendapat komputer masing-masing.",
+  "education-training.decision.steps.0": "Identifikasi bentrok jadwal",
   "education-training.decision.steps.1": "Pesan dua tempat alternatif",
-  "education-training.decision.steps.2": "Verifikasi 54 tugas stasiun kerja individu",
-  "education-training.decision.service": "Analisis data · Sesi bimbingan belajar malam",
+  "education-training.decision.steps.2": "Verifikasi alokasi 54 komputer individu",
+  "education-training.decision.service": "Analisis data · Sesi praktikum malam",
   "education-training.decision.terms":
-    "Tutor malam akan mengawasi dua tempat kerja dan menilai latihan yang sama. Batal jika kedua siswa dapat berpindah kelompok.",
+    "Tutor malam akan mengawasi dua komputer dan menilai latihan yang sama. Batalkan jika kedua siswa dapat berpindah kelompok.",
   "education-training.portfolio.inbox": "Koordinasi pengajaran",
   "education-training.portfolio.blocked.title": "Kelas musim semi · Presentasi akhir proyek",
   "education-training.portfolio.blocked.update":
@@ -1516,7 +1518,7 @@ export default {
     "Tim penguji kedua bisa mulai pukul dua siang. Bisakah kita meminjam ruang kelas dengan proyektor?",
   "education-training.portfolio.blocked.steps.0": "Hitung sesi presentasi yang tersedia",
   "education-training.portfolio.blocked.steps.1": "Pesan ruang presentasi kedua",
-  "education-training.portfolio.blocked.steps.2": "Beritahu semua 24 tim",
+  "education-training.portfolio.blocked.steps.2": "Beri tahu semua 24 tim",
   "education-training.portfolio.trial.title": "Kursus menulis · Umpan balik rekan",
   "education-training.portfolio.trial.update":
     "Semua 32 draf menerima dua ulasan. Siswa mengutip contoh di 56 dari 64 komentar.",
@@ -1529,27 +1531,27 @@ export default {
   "simulated-company.decision.question":
     "Globex telah mengonfirmasi 250 lisensi dan meminta 50 lisensi tambahan sebagai cadangan. Bagaimana kita memastikan peluncuran tepat waktu pada bulan November?",
   "simulated-company.decision.options.0": "Pesan 250 lisensi dan tambahkan lebih banyak sesuai kebutuhan",
-  "simulated-company.decision.options.1": "Cadangan 300 lisensi dan biarkan 50 tidak aktif",
+  "simulated-company.decision.options.1": "Cadangkan 300 lisensi dan biarkan 50 tidak aktif",
   "simulated-company.decision.finding":
     "Daftar ini memiliki 250 nama. Kantor kedua dapat bergabung pada hari peluncuran, namun pesanan untuk 50 lisensi tambahan masih belum ditandatangani.",
   "simulated-company.decision.arguments.0":
-    "Pelanggan dapat menunggu satu hari untuk mendapatkan lisensi lainnya. Saya akan menghindari membayar untuk kapasitas yang mungkin tidak pernah kami gunakan.",
+    "Pelanggan dapat menunggu satu hari untuk mendapatkan lisensi tambahan. Sebaiknya kita menghindari pembayaran untuk kapasitas yang mungkin tidak pernah digunakan.",
   "simulated-company.decision.arguments.1":
     "Kedua kantor mengadakan pelatihan pada waktu yang bersamaan. Reservasi memungkinkan kami mengaktifkan lisensi tambahan segera setelah kami menerima pesanan.",
   "simulated-company.decision.check":
     "Saya akan mengecualikan 50 lisensi opsional dari faktur. Reservasi bukanlah pesanan yang ditandatangani.",
   "simulated-company.decision.steps.0": "Verifikasi daftar 250 pengguna",
   "simulated-company.decision.steps.1": "Pilih jumlah lisensi yang akan dipesan",
-  "simulated-company.decision.steps.2": "Periksa lisensi yang diaktifkan terhadap pesanan yang ditandatangani",
+  "simulated-company.decision.steps.2": "Cocokkan lisensi yang diaktifkan dengan pesanan yang ditandatangani",
   "simulated-company.decision.service": "Globex · Reservasi 50 lisensi tambahan",
   "simulated-company.decision.terms":
     "Pemasok dapat mencadangkan 50 lisensi tidak aktif selama 48 jam. Kami membayar biaya reservasi meskipun Globex menolak.",
   "simulated-company.portfolio.inbox": "Layanan pelanggan perusahaan",
-  "simulated-company.portfolio.blocked.title": "Meridian · Peluncuran sistem masuk tunggal",
+  "simulated-company.portfolio.blocked.title": "Meridian · Peluncuran SSO",
   "simulated-company.portfolio.blocked.update":
-    "Dari 400 akun, 380 sudah siap. Sisanya 20 masih menggunakan domain lama milik anak perusahaan.",
+    "Dari 400 akun, 380 sudah siap. Sebanyak 20 sisanya masih menggunakan domain lama milik anak perusahaan.",
   "simulated-company.portfolio.blocked.reply":
-    "Saya membagi akun yang terpengaruh. Bisakah tim direktori mengonfirmasi alamat baru sebelum peluncuran?",
+    "Saya sudah mengelompokkan akun yang terdampak. Bisakah tim direktori mengonfirmasi alamat baru sebelum peluncuran?",
   "simulated-company.portfolio.blocked.steps.0": "Jalankan uji coba 400 akun",
   "simulated-company.portfolio.blocked.steps.1": "Rekonsiliasi 20 alamat",
   "simulated-company.portfolio.blocked.steps.2": "Konfirmasikan akses untuk setiap kantor",
@@ -1560,17 +1562,17 @@ export default {
     "Pelanggan setuju untuk membagikan rencana pelatihan secara internal. Saya menambahkan catatan pemimpin regional.",
   "simulated-company.portfolio.trial.steps.0": "Ukur penggunaan awal",
   "simulated-company.portfolio.trial.steps.1": "Tinjau ketiga kantor",
-  "simulated-company.portfolio.trial.steps.2": "Sajikan rencana kuartal berikutnya",
+  "simulated-company.portfolio.trial.steps.2": "Sampaikan rencana kuartal berikutnya",
   "team.marker": "Demo",
   "team.greeting": "Selamat datang! {brief}",
   "team.spreadsheet": "Ini spreadsheet-nya. “{focus}” ada di baris 3. Coba edit F3 dan bandingkan totalnya.",
   "team.slides": "{title} · Slide untuk diskusi",
-  "team.assign": "{task} — saya yang akan menangani.",
+  "team.assign": "{task} — saya yang akan menanganinya.",
   "team.compare": "Saya mencoba kedua opsi. {metric}  {before} → {after}",
   "team.forecast": "Ini spreadsheet-nya. Masukkan 300 di B3 dan periksa selisih tagihan di H3.",
   "team.title": "Perpanjangan kontrak Globex",
   "team.question": "Bisakah kita menagih Globex pada Oktober?",
-  "team.evidence": "Pesanan menyebut 1 Oktober. Adendum yang ditandatangani menyebut 1 November.",
+  "team.evidence": "Pesanan mencantumkan 1 Oktober. Adendum yang ditandatangani mencantumkan 1 November.",
   "team.decision": "Tunda tagihan hingga tim hukum mengonfirmasi tanggal mulai secara tertulis.",
   "team.check": "Konfirmasikan 250 lisensi dengan pelanggan sebelum penagihan.",
   "team.owner":
@@ -1594,12 +1596,12 @@ export default {
   "team.newcomersLunch": "Atur makan siang pertama bersama",
   "team.leave": "Cuti dua hari",
   "team.leaveReason":
-    "Pekerjaan saya sudah diserahkan dan tidak ada tenggat pada hari-hari itu. Saya bisa dihubungi lewat telepon.",
+    "Tugas saya sudah diserahterimakan dan tidak ada tenggat pada hari-hari itu. Saya bisa dihubungi lewat telepon.",
   "team.budgetTeams": "Angka dari semua tim",
   "team.budgetDraft": "Draf pertama selesai",
   "team.budgetTalk": "Draf dibahas",
   "team.budgetFinal": "Anggaran disetujui",
-  "team.budgetSend": "Mengirim anggaran final ke semua orang",
+  "team.budgetSend": "Kirim anggaran final ke semua orang",
   "team.customerVisit": "Kunjungan ke pelanggan",
   "team.designReview": "Tinjauan desain",
   "team.interview": "Wawancara",
@@ -1607,37 +1609,37 @@ export default {
   "team.workshop": "Lokakarya",
   "team.lookBack": "Tinjauan mingguan",
   "team.lunchNote": "Kita berempat belas. Saya pesan begitu Anda setujui.",
-  "team.tripNote": "Pelanggan kosong hari itu mulai pukul dua. Saya bawa slide yang baru.",
+  "team.tripNote": "Jadwal pelanggan kosong hari itu mulai pukul dua. Saya bawa slide yang baru.",
   "team.handoff": "Lampirkan konfirmasi bertanda tangan pada pesanan sebelum menerbitkan tagihan.",
   "team.comparison": "Pergeseran satu bulan bernilai US$13.750 untuk 250 lisensi dan US$16.500 untuk 300 lisensi.",
   "small-team.team.brief": "Bantu enam tim mengundang editor kedua sebelum Jumat.",
-  "small-team.team.share": "Berikut corong, catatan peluncuran, dan slide demo. Tim mana yang kita hubungi dulu?",
+  "small-team.team.share": "Berikut data funnel, catatan peluncuran, dan slide demo. Tim mana yang kita hubungi dulu?",
   "small-team.team.workflow": "Cocokkan aktivasi dengan daftar peluncuran",
   "small-team.team.meeting.0": "Panduan undangan",
-  "small-team.team.meeting.1": "Hitungan aktivasi",
+  "small-team.team.meeting.1": "Jumlah aktivasi",
   "small-team.team.task.0": "Temukan undangan yang terhenti",
   "small-team.team.task.1": "Adakan dua sesi orientasi",
   "small-team.team.task.2": "Verifikasi editor kedua",
-  "small-team.team.comment.0": "Benar tim baru dihitung setelah editor kedua membuat perubahan?",
+  "small-team.team.comment.0": "Apakah benar tim baru dihitung setelah editor kedua membuat perubahan?",
   "small-team.team.comment.2":
     "Enam tim saya terhenti di undangan. Realistiskah memasukkan keenamnya dalam hitungan Jumat?",
   "small-team.team.comment.4": "Tim mana yang saya undang ke sesi panduan pertama? Ada tiga tempat.",
-  "finance.team.brief": "Lacak penyelesaian yang hilang sebelum tutup buku.",
+  "finance.team.brief": "Lacak transaksi setelmen yang hilang sebelum tutup buku.",
   "finance.team.share":
     "Saya lampirkan rekonsiliasi, memo pengecualian, dan presentasi penutupan. Bisakah kita mencabut penangguhan?",
   "finance.team.workflow": "Siapkan berkas rekonsiliasi",
-  "finance.team.meeting.0": "Pengecualian penyelesaian",
+  "finance.team.meeting.0": "Pengecualian setelmen",
   "finance.team.meeting.1": "Pengesahan pengendali keuangan",
   "finance.team.task.0": "Cocokkan kelompok transaksi bank",
   "finance.team.task.1": "Pisahkan biaya kartu",
   "finance.team.task.2": "Kumpulkan bukti penyelesaian",
-  "finance.team.comment.0": "Bisakah penutupan ditunda sampai berkas bank kedua tiba?",
+  "finance.team.comment.0": "Bisakah penutupan ditunda sampai berkas bank kedua diterima?",
   "finance.team.comment.1": "Apakah bukti penyelesaian kedua mencakup seluruh kekurangan US$12.800?",
   "finance.team.comment.5": "Di mana saya melampirkan bukti bank agar pengendali bisa melacaknya ke kelompok ini?",
   "finance.team.comment.7": "Masih ada US$700 yang belum cocok. Bisa periksa daftar pengecualian sebelum pengesahan?",
   "finance.team.colleague.0.title": "Akuntan buku besar",
   "finance.team.colleague.0.line":
-    "Seluruh kelompok pembayaran pedagang ada di buku besar. Saya tandai referensi pembukuannya.",
+    "Seluruh kelompok pembayaran merchant ada di buku besar. Saya tandai referensi pembukuannya.",
   "finance.team.colleague.1.title": "Koordinator pembayaran",
   "finance.team.colleague.1.line": "Bank dapat mengirim berkas penyelesaian kedua sebelum tenggat.",
   "finance.team.colleague.2.title": "Analis pengendalian internal",
@@ -1677,27 +1679,26 @@ export default {
   "manufacturing.team.colleague.6.line": "Pengiriman lot 412 masih ditahan hingga semua pemeriksaan ditandatangani.",
   "engineering.team.brief": "Putuskan apakah pembayaran siap diluncurkan ke 50%.",
   "engineering.team.share":
-    "Saya sudah membagikan catatan pemutaran ulang, batas titik akhir, dan slide rilis. Titik akhir mana yang masih menghambat?",
+    "Saya sudah membagikan catatan replay, batas endpoint, dan slide rilis. Endpoint mana yang masih menghambat?",
   "engineering.team.workflow": "Susun laporan peluncuran canary",
-  "engineering.team.meeting.0": "Pemutaran ulang pembayaran",
+  "engineering.team.meeting.0": "Replay pembayaran",
   "engineering.team.meeting.1": "Keputusan peluncuran",
   "engineering.team.task.0": "Catat kegagalan pembayaran",
-  "engineering.team.task.1": "Putar ulang dengan perbaikan cache",
-  "engineering.team.task.2": "Verifikasi batas titik akhir",
+  "engineering.team.task.1": "Jalankan replay dengan perbaikan cache",
+  "engineering.team.task.2": "Verifikasi batas endpoint",
   "engineering.team.comment.0":
-    "Haruskah keputusan peluncuran memakai batas kesalahan tiap titik akhir? Rata-rata keseluruhan tampak baik.",
+    "Haruskah keputusan peluncuran memakai batas kesalahan tiap endpoint? Rata-rata keseluruhan tampak baik.",
   "engineering.team.comment.2":
-    "Bisa pastikan 72 kegagalan pembayaran berasal dari pemutaran ulang dengan perbaikan cache aktif?",
-  "engineering.team.comment.1": "Bisakah trafik dipertahankan di 5% sampai titik akhir terakhir lulus pemutaran ulang?",
-  "engineering.team.comment.3": "Titik akhir mana yang masih menyebabkan 40 kegagalan di atas batas?",
-  "engineering.team.comment.5": "Bisa tautkan jejak pemutaran ulang di sini untuk teknisi piket berikutnya?",
+    "Bisa pastikan 72 kegagalan pembayaran berasal dari replay dengan perbaikan cache aktif?",
+  "engineering.team.comment.1": "Bisakah trafik dipertahankan di 5% sampai endpoint terakhir lulus replay?",
+  "engineering.team.comment.3": "Endpoint mana yang masih menyebabkan 40 kegagalan di atas batas?",
+  "engineering.team.comment.5": "Bisa tautkan jejak replay di sini untuk teknisi piket berikutnya?",
   "engineering.team.colleague.0.title": "Insinyur keandalan",
   "engineering.team.colleague.0.line": "Jejak pembayaran hanya melonjak saat cache masih kosong.",
   "engineering.team.colleague.1.title": "Insinyur pengujian",
-  "engineering.team.colleague.1.line":
-    "Saya menyimpan permintaan yang gagal sebagai kumpulan pemutaran ulang untuk patch.",
+  "engineering.team.colleague.1.line": "Saya menyimpan permintaan yang gagal sebagai kumpulan replay untuk patch.",
   "engineering.team.colleague.2.title": "Insinyur privasi",
-  "engineering.team.colleague.2.line": "Pengenal pelanggan sudah dihapus dari kumpulan pemutaran ulang.",
+  "engineering.team.colleague.2.line": "Pengenal pelanggan sudah dihapus dari kumpulan replay.",
   "engineering.team.colleague.3.title": "Desainer pembayaran",
   "engineering.team.colleague.3.line": "Saya akan memeriksa apakah percobaan ulang mempertahankan keranjang yang sama.",
   "sales-support.team.brief": "Dapatkan persetujuan ekspor Bluepeak sebelum memperbarui prakiraan.",
@@ -1713,14 +1714,14 @@ export default {
     "Haruskah Bluepeak tetap di luar prakiraan pasti sampai dukungan mengonfirmasi perbaikan?",
   "sales-support.team.comment.2": "Apakah email penerimaan pembeli cukup untuk menaikkan peluang menjadi 80%?",
   "sales-support.team.comment.1": "Bisa kirim hasil uji ekspor sebelum saya bertemu tim pengadaan?",
-  "sales-support.team.comment.5": "Apakah prakiraan US$225.000 menghitung semua 200 kursi tambahan tepat satu kali?",
+  "sales-support.team.comment.5": "Apakah prakiraan US$225.000 menghitung semua 200 lisensi tambahan tepat satu kali?",
   "sales-support.team.colleague.0.title": "Teknisi eskalasi",
   "sales-support.team.colleague.0.line": "Saya bisa mereproduksi masalah ekspor pada laporan terbesar Bluepeak.",
   "sales-support.team.colleague.1.title": "Manajer kesuksesan pelanggan",
   "sales-support.team.colleague.1.line": "Pembeli ingin menguji ulang bersama kami sebelum panggilan pengadaan.",
   "sales-support.team.colleague.2.title": "Analis operasional pendapatan",
   "sales-support.team.colleague.2.line": "Saya mempertahankan peluang penambahan sambil menunggu persetujuan.",
-  "hr-admin.team.brief": "Siapkan laptop untuk karyawan teknik baru hari Senin.",
+  "hr-admin.team.brief": "Siapkan laptop untuk karyawan baru bagian teknik hari Senin.",
   "hr-admin.team.share":
     "Rencana pengambilan, pelacak perangkat, dan slide orientasi sudah siap. Apakah semua karyawan baru mendapat perangkat?",
   "hr-admin.team.workflow": "Periksa peralatan karyawan baru",
@@ -1731,48 +1732,49 @@ export default {
   "hr-admin.team.task.2": "Konfirmasi pengambilan perangkat",
   "hr-admin.team.comment.0": "Karyawan baru hari Senin mana yang butuh laptop sebelum panggilan pertama?",
   "hr-admin.team.comment.1":
-    "Bisa pastikan empat perangkat yang diambil setempat berlabel aset berbeda dari unit pinjaman?",
+    "Bisa pastikan empat perangkat yang diambil di lokasi berlabel aset berbeda dari unit pinjaman?",
   "hr-admin.team.comment.2": "Siapa yang bisa mencatat peminjaman dua laptop jika kiriman terlambat lagi?",
   "hr-admin.team.comment.5": "Totalnya kita kekurangan satu perangkat. Siapa yang mendapat cadangan?",
   "hr-admin.team.colleague.0.title": "Teknisi perangkat",
   "hr-admin.team.colleague.0.line":
-    "Dua unit pinjaman sudah dipasangi citra sistem. Nomor asetnya ada di log pengeluaran sementara.",
+    "Dua unit pinjaman sudah dipasangi image sistem. Nomor asetnya ada di log peminjaman sementara.",
   "hr-admin.team.colleague.1.title": "Koordinator kantor",
-  "hr-admin.team.colleague.1.line": "Saya bisa mengambil empat laptop setempat sebelum sesi penyambutan.",
-  "legal-procurement.team.brief": "Negosiasikan minimum hosting berdasarkan penggunaan 30 hari terakhir.",
+  "hr-admin.team.colleague.1.line": "Saya bisa mengambil empat laptop di lokasi sebelum sesi penyambutan.",
+  "legal-procurement.team.brief": "Negosiasikan batas minimum hosting berdasarkan penggunaan 30 hari terakhir.",
   "legal-procurement.team.share":
-    "Ini ketentuan perpanjangan, ekspor penggunaan, dan slide negosiasi. Berapa minimum yang kita setujui?",
+    "Berikut ketentuan perpanjangan, ekspor penggunaan, dan slide negosiasi. Berapa batas minimum yang kita sepakati?",
   "legal-procurement.team.workflow": "Bandingkan penggunaan dengan ketentuan perpanjangan",
   "legal-procurement.team.meeting.0": "Penyesuaian lisensi",
   "legal-procurement.team.meeting.1": "Tinjauan amendemen pemasok",
   "legal-procurement.team.task.0": "Tandai akun tidak aktif",
-  "legal-procurement.team.task.1": "Minta ketentuan revisi",
+  "legal-procurement.team.task.1": "Minta revisi ketentuan",
   "legal-procurement.team.task.2": "Pantau tanggal pemberitahuan",
   "legal-procurement.team.comment.0":
     "Bisakah kita mengirim permintaan amendemen sebelum tenggat pemberitahuan perpanjangan?",
-  "legal-procurement.team.comment.1": "Apakah minimum 300 kursi dari pemasok cukup longgar untuk 280 akun aktif?",
+  "legal-procurement.team.comment.1":
+    "Apakah batas minimum 300 lisensi dari pemasok masih cukup aman untuk 280 akun aktif?",
   "legal-procurement.team.comment.2":
-    "Periksa apakah amendemen menghapus minimum lama 400 kursi dari formulir pesanan.",
+    "Periksa apakah amendemen menghapus batas minimum lama 400 lisensi dari formulir pesanan.",
   "legal-procurement.team.colleague.0.title": "Manajer pemasok",
   "legal-procurement.team.colleague.0.line":
-    "Pemasok akan mempertahankan minimum yang diturunkan hingga tanggal pemberitahuan perpanjangan.",
-  "retail-ops.team.brief": "Penuhi pesanan terkonfirmasi toko Timur sebelum menerima lagi.",
+    "Pemasok akan mempertahankan batas minimum yang diturunkan hingga tanggal pemberitahuan perpanjangan.",
+  "retail-ops.team.brief": "Penuhi pesanan terkonfirmasi Toko Timur sebelum menerima pesanan baru.",
   "retail-ops.team.share":
-    "Saya bagikan catatan toko, pembagian stok, dan rencana promosi. Perlukah kita membatasi toko Timur sekarang?",
-  "retail-ops.team.workflow": "Cocokkan penawaran dengan stok tersedia",
+    "Saya bagikan catatan toko, pembagian stok, dan rencana promosi. Perlukah kita membatasi Toko Timur sekarang?",
+  "retail-ops.team.workflow": "Cocokkan pasokan dengan stok tersedia",
   "retail-ops.team.meeting.0": "Rapat singkat transfer antartoko",
   "retail-ops.team.meeting.1": "Tinjauan antrean pengambilan",
   "retail-ops.team.task.0": "Hitung unit layak jual",
-  "retail-ops.team.task.1": "Lepaskan stok toko Tengah",
+  "retail-ops.team.task.1": "Alokasikan stok Toko Tengah",
   "retail-ops.team.task.2": "Periksa batas pesanan",
-  "retail-ops.team.comment.0": "Bisakah toko Timur melanjutkan promosi saat barang masih di perjalanan?",
-  "retail-ops.team.comment.2": "Apakah 150 unit baru saya hitung saat toko Timur memindai kiriman?",
+  "retail-ops.team.comment.0": "Bisakah Toko Timur melanjutkan promosi saat barang masih di perjalanan?",
+  "retail-ops.team.comment.2": "Apakah ke-150 unit baru tersebut baru dihitung saat Toko Timur memindai kiriman?",
   "retail-ops.team.comment.1":
-    "Ada 480 pesanan terkonfirmasi. Haruskah pesanan baru ditunda hingga 30 terakhir terpenuhi?",
+    "Ada 480 pesanan terkonfirmasi. Haruskah pesanan baru ditunda hingga 30 pesanan terakhir terpenuhi?",
   "retail-ops.team.comment.3": "Bisa periksa toko mana yang masih menyumbang margin berisiko US$1.090?",
   "retail-ops.team.comment.4": "Di mana tim penerimaan mencatat stok rusak?",
   "retail-ops.team.comment.5": "Apakah pengurangan ini mengecualikan retur yang masih menunggu inspeksi?",
-  "retail-ops.team.colleague.0.title": "Manajer toko Tengah",
+  "retail-ops.team.colleague.0.title": "Manajer Toko Tengah",
   "retail-ops.team.colleague.0.line": "Toko Tengah bisa melepas 150 unit tanpa mengganggu pesanan pengambilan.",
   "retail-ops.team.colleague.1.title": "Koordinator transfer",
   "retail-ops.team.colleague.1.line": "Angkutan antartoko berikutnya cukup untuk seluruh barang yang dipindahkan.",
@@ -1794,7 +1796,8 @@ export default {
   "consulting-agency.team.task.0": "Baca lingkup yang ditandatangani",
   "consulting-agency.team.task.1": "Gunakan kembali catatan riset",
   "consulting-agency.team.task.2": "Ajukan harga jam tambahan",
-  "consulting-agency.team.comment.0": "Akankah Helios menerima satu lokakarya sekarang dan tindak lanjut berbayar?",
+  "consulting-agency.team.comment.0":
+    "Apakah Helios bersedia menerima satu lokakarya sekarang dan tindak lanjut berbayar?",
   "consulting-agency.team.comment.2": "Bisa pastikan penggunaan ulang riset menghemat 40 jam termasuk persiapan?",
   "consulting-agency.team.comment.1":
     "Bolehkah saya kirim perintah perubahan untuk 18 jam di luar lingkup yang disepakati?",
@@ -1806,19 +1809,19 @@ export default {
   "consulting-agency.team.colleague.1.line": "Meski dipakai ulang, 18 jam tetap di luar lingkup kontrak.",
   "consulting-agency.team.colleague.2.title": "Mitra klien",
   "consulting-agency.team.colleague.2.line": "Helios bisa memilih agenda lebih singkat atau perintah perubahan.",
-  "marketing-brand.team.brief": "Uji halaman pembayaran baru sebelum menaikkan belanja pencarian.",
+  "marketing-brand.team.brief": "Uji halaman pembayaran baru sebelum menaikkan belanja iklan pencarian.",
   "marketing-brand.team.share":
-    "Ringkasan eksperimen, model pesanan, dan slide peluncuran siap. Anda akan mengubah tawaran atau halaman?",
+    "Ringkasan eksperimen, model pesanan, dan slide peluncuran siap. Apakah Anda akan mengubah bid atau halaman tujuan?",
   "marketing-brand.team.workflow": "Kumpulkan hasil konversi kampanye",
   "marketing-brand.team.meeting.0": "Evaluasi halaman tujuan",
   "marketing-brand.team.meeting.1": "Laporan pesanan dibayar",
   "marketing-brand.team.task.0": "Kecualikan pembatalan",
   "marketing-brand.team.task.1": "Jalankan eksperimen halaman",
   "marketing-brand.team.task.2": "Bandingkan pesanan teratribusi",
-  "marketing-brand.team.comment.0": "Bisakah belanja pencarian tetap sama hingga uji halaman tujuan selesai?",
+  "marketing-brand.team.comment.0": "Bisakah belanja iklan pencarian tetap sama hingga uji halaman tujuan selesai?",
   "marketing-brand.team.comment.2": "Apakah target 340 pesanan sudah dikurangi pembatalan?",
   "marketing-brand.team.comment.1": "Ke varian pembayaran mana pengunjung dari iklan berbayar diarahkan dahulu?",
-  "marketing-brand.team.comment.5": "Bisa pastikan kontribusi US$13.040 memakai jendela atribusi yang sama?",
+  "marketing-brand.team.comment.5": "Bisa pastikan kontribusi US$13.040 memakai periode atribusi yang sama?",
   "marketing-brand.team.colleague.0.title": "Desainer visual",
   "marketing-brand.team.colleague.0.line": "Halaman baru menampilkan penawaran di ponsel tanpa perlu menggulir.",
   "marketing-brand.team.colleague.1.title": "Spesialis atribusi",
@@ -1833,7 +1836,7 @@ export default {
   "logistics-supply.team.task.1": "Konfirmasi truk yang kembali",
   "logistics-supply.team.task.2": "Lepaskan kapasitas cadangan",
   "logistics-supply.team.comment.0": "Sampai jam berapa kita bisa menahan reservasi ekspres rute utara?",
-  "logistics-supply.team.comment.1": "Benarkah truk yang kembali bisa membebaskan 32 tempat palet sebelum 17.30?",
+  "logistics-supply.team.comment.1": "Benarkah truk yang kembali bisa membebaskan 32 tempat palet sebelum pukul 17.30?",
   "logistics-supply.team.comment.2": "Siapa yang menelepon tim pengiriman saat truk melewati gerbang?",
   "logistics-supply.team.comment.3": "Bisa pesan lima truk ekspres sambil menunggu pemindaian gerbang?",
   "logistics-supply.team.comment.5": "Kalau melewati tenggat, siapa yang bisa menyetujui dua truk tambahan?",
@@ -1847,7 +1850,7 @@ export default {
   "logistics-supply.team.colleague.3.line": "Dokumen ekspor bisa dibawa oleh salah satu kendaraan.",
   "logistics-supply.team.colleague.4.title": "Pengatur armada",
   "logistics-supply.team.colleague.4.line":
-    "Saya meminta waktu tiba di gerbang kepada pengemudi sebelum kita melepas kendaraan cadangan.",
+    "Saya menanyakan waktu tiba di gerbang kepada pengemudi sebelum kita melepas kendaraan cadangan.",
   "construction-engineering.team.brief": "Verifikasi klaim 07 dengan pengukuran fasad yang ditandatangani.",
   "construction-engineering.team.share":
     "Catatan survei, lembar kuantitas, dan ringkasan pembayaran terlampir. Berapa luas yang bisa kita sahkan?",
@@ -1865,7 +1868,7 @@ export default {
   "construction-engineering.team.comment.3": "Item tanpa tanda tangan mana yang membentuk sisa US$5.280?",
   "construction-engineering.team.comment.4": "Bisa lampirkan gambar tampak beranotasi ke pengecualian ini?",
   "construction-engineering.team.comment.5":
-    "Apakah pengurangan sesuai luas terverifikasi dikalikan harga satuan kontrak?",
+    "Apakah nilai pengurangan sudah sesuai dengan luas terverifikasi dikalikan harga satuan kontrak?",
   "construction-engineering.team.colleague.0.title": "Insinyur fasad",
   "construction-engineering.team.colleague.0.line": "Tampak timur selesai. Sudut barat masih tertutup perancah.",
   "construction-engineering.team.colleague.1.title": "Juru ukur",
@@ -1892,10 +1895,11 @@ export default {
   "healthcare-clinic.team.task.1": "Tandatangani penerimaan",
   "healthcare-clinic.team.task.2": "Bulatkan ke atas ke karton penuh",
   "healthcare-clinic.team.comment.0": "Perlukah pembelian menunggu hitungan kiriman sebelum memesan hari ini?",
-  "healthcare-clinic.team.comment.1": "Bisa pastikan semua 18 kotak tersegel diterima sebelum kita menghitung 114?",
+  "healthcare-clinic.team.comment.1":
+    "Bisa pastikan semua 18 kotak tersegel diterima sebelum kita mencatat total 114 kotak?",
   "healthcare-clinic.team.comment.2": "Siapa yang menandatangani bukti penerimaan dan memperbarui buku stok?",
   "healthcare-clinic.team.comment.3":
-    "Sudahkah tiap barang dibulatkan ke atas ke karton utuh sebelum memesan delapan karton ini?",
+    "Sudahkah tiap barang dibulatkan ke atas menjadi karton utuh sebelum memesan delapan karton ini?",
   "healthcare-clinic.team.comment.5": "Di mana sif berikutnya harus mencatat selisih dengan daftar kemasan?",
   "healthcare-clinic.team.colleague.0.title": "Petugas penerimaan",
   "healthcare-clinic.team.colleague.0.line":
@@ -1904,7 +1908,7 @@ export default {
   "healthcare-clinic.team.colleague.1.line": "Setiap unit telah menyerahkan hitungan perlengkapan sif ini.",
   "healthcare-clinic.team.colleague.2.title": "Koordinator arsip",
   "healthcare-clinic.team.colleague.2.line":
-    "Log penerimaan punya nomor pengiriman tetapi belum ada tanda tangan penerimaan.",
+    "Log penerimaan memiliki nomor pengiriman, tetapi belum ada tanda tangan penerima.",
   "healthcare-clinic.team.colleague.3.title": "Koordinator pembelian",
   "healthcare-clinic.team.colleague.3.line":
     "Pemasok hanya mengirim karton utuh. Saya akan memperbarui pesanan setelah penerimaan.",
@@ -1920,11 +1924,11 @@ export default {
   "education-training.team.comment.0": "Bisakah kita memastikan kursi praktikum setiap peserta sebelum jadwal dikirim?",
   "education-training.team.comment.2": "Sudahkah asisten pengajar mengonfirmasi sepuluh kursi tambahan?",
   "education-training.team.comment.1": "Bisa minta empat peserta mengonfirmasi perpindahan ke kelas paralel?",
-  "education-training.team.comment.5": "Siapa tiga peserta yang masih butuh tempat di seluruh kursus?",
+  "education-training.team.comment.5": "Siapa tiga peserta yang masih belum mendapat tempat di seluruh kursus?",
   "education-training.team.colleague.0.title": "Asisten pengajar",
   "education-training.team.colleague.0.line": "Saya bisa memandu praktikum sepuluh orang pada Kamis sore.",
   "education-training.team.colleague.1.title": "Koordinator laboratorium",
-  "education-training.team.colleague.1.line": "Alat analitik terpasang di kesepuluh komputer.",
+  "education-training.team.colleague.1.line": "Perangkat lunak analitik sudah terpasang di kesepuluh komputer.",
   "education-training.team.colleague.2.title": "Penasihat akademik",
   "education-training.team.colleague.2.line": "Empat peserta setuju pindah kelas jika waktunya tetap sama.",
   "simulated-company.team.brief": "Tentukan tanggal mulai Globex bersama bagian penjualan, keuangan, dan teknik.",
@@ -1945,7 +1949,7 @@ export default {
   "simulated-company.team.comment.3": "Bisakah Anda mencocokkan selisih US$13.750 dengan biaya layanan satu bulan?",
   "simulated-company.team.comment.4": "Siapa yang mencatat keputusan akhir jika tim hukum menjawab setelah tenggat?",
   "simulated-company.team.quote.4": "Sebelum penagihan",
-  "simulated-company.team.comment.5": "Apakah Globex mengonfirmasi perpanjangan semua 250 kursi?",
+  "simulated-company.team.comment.5": "Apakah Globex mengonfirmasi perpanjangan semua 250 lisensi?",
   "simulated-company.team.comment.6": "Bolehkah saya mengirim teks ini ke pelanggan setelah Anda memverifikasi kontak?",
   "simulated-company.team.quote.6": "Harap konfirmasi kontak penagihan.",
   "simulated-company.team.comment.7": "Periksa total revisi US$206.250 sebelum tinjauan triwulanan.",
@@ -1953,11 +1957,11 @@ export default {
   "simulated-company.team.colleague.0.line": "Globex menandatangani adendum setelah kami menerbitkan pesanan awal.",
   "simulated-company.team.colleague.1.title": "Spesialis penagihan",
   "simulated-company.team.colleague.1.line": "Saya menahan draf Oktober. Belum ada faktur yang dikirim.",
-  "simulated-company.team.colleague.2.title": "Insinyur penyediaan",
+  "simulated-company.team.colleague.2.title": "Insinyur provisioning",
   "simulated-company.team.colleague.2.line": "Tenant produksi dijadwalkan untuk 1 November.",
   "simulated-company.team.colleague.3.title": "Pimpinan kesuksesan pelanggan",
   "simulated-company.team.colleague.3.line":
-    "Pelanggan meminta 250 lisensi saat peluncuran. Sisanya 50 bersifat opsional.",
+    "Pelanggan meminta 250 lisensi saat peluncuran. 50 sisanya bersifat opsional.",
   "simulated-company.team.colleague.4.title": "Akuntan pendapatan",
   "simulated-company.team.colleague.4.line":
     "Saya akan mengecualikan Oktober dari jadwal perpanjangan sampai tanggal dikonfirmasi.",
@@ -1989,7 +1993,7 @@ export default {
   "forecast.seats": "Kursi",
   "forecast.price": "USD/bulan",
   "forecast.planStart": "Rencana mulai",
-  "forecast.newStart": "Awal baru",
+  "forecast.newStart": "Mulai baru",
   "forecast.plan": "Rencana kuartal IV",
   "forecast.revised": "Revisi kuartal IV",
   "forecast.deferred": "Ditangguhkan",
@@ -1998,10 +2002,10 @@ export default {
   "sim-globex-memo.summary":
     "Bandingkan pesanan dan adendum bertanda tangan, periksa harga, dan siapkan balasan kepada pelanggan.",
   "sim-globex-memo.body":
-    "# Tinjauan perpanjangan Globex\n\nNorthstar Meridian  /  Penjualan dan keuangan  /  28 September 2026\n\n**Tahan faktur Oktober.** Dua tanggal mulai membuat US$13.750 dipertanyakan. Minta tim hukum mengonfirmasi dokumen yang berlaku sebelum menagih pelanggan.\n\n## Perubahan\n\n| Bukti | Mulai | Tagihan kuartal IV |\n| --- | --- | --- |\n| Draf pesanan penjualan | 1 Okt | US$41.250 |\n| Adendum yang ditandatangani | 1 Nov | US$27.500 |\n\nMulai 1 Oktober, tarif perusahaan naik dari US$40 menjadi US$55 per kursi per bulan untuk pesanan baru dan perpanjangan. Kedua tanggal memakai tarif yang sama. Dengan 250 kursi, nilai tahunan tetap **US$165.000**.\n\n## Sebelum penagihan\n\n- 28 Sep · Marcus Chen mengirim kedua versi ke tim hukum dan memeriksa 250 kursi dengan Globex.\n- 29 Sep · Priya Nair menyimulasikan awal November di E3. Tagihan kuartal IV untuk delapan akun turun dari US$220.000 menjadi US$206.250.\n- 30 Sep · Elena Vance mencatat keputusan. Jika tanggal belum pasti, pertahankan penangguhan dan eskalasikan.\n\n## Balasan kepada pelanggan jika November dikonfirmasi\n\nKami telah menyelaraskan tanggal mulai 250 kursi Anda ke 1 November. Faktur pertama mencakup November dan Desember sebesar US$13.750 per bulan, dengan total US$27.500. Harap konfirmasi kontak penagihan.",
+    "# Tinjauan perpanjangan Globex\n\nNorthstar Meridian  /  Penjualan dan keuangan  /  28 September 2026\n\n**Tahan faktur Oktober.** Adanya dua tanggal mulai membuat US$13.750 belum pasti. Minta tim hukum mengonfirmasi dokumen yang berlaku sebelum menagih pelanggan.\n\n## Perubahan\n\n| Bukti | Mulai | Tagihan kuartal IV |\n| --- | --- | --- |\n| Draf pesanan penjualan | 1 Okt | US$41.250 |\n| Adendum yang ditandatangani | 1 Nov | US$27.500 |\n\nMulai 1 Oktober, tarif perusahaan naik dari US$40 menjadi US$55 per kursi per bulan untuk pesanan baru dan perpanjangan. Kedua tanggal memakai tarif yang sama. Dengan 250 kursi, nilai tahunan tetap **US$165.000**.\n\n## Sebelum penagihan\n\n- 28 Sep · Marcus Chen mengirim kedua versi ke tim hukum dan memastikan 250 kursi dengan Globex.\n- 29 Sep · Priya Nair menyimulasikan awal November di E3. Tagihan kuartal IV untuk delapan akun turun dari US$220.000 menjadi US$206.250.\n- 30 Sep · Elena Vance mencatat keputusan. Jika tanggal belum pasti, pertahankan penangguhan dan eskalasikan.\n\n## Balasan kepada pelanggan jika November dikonfirmasi\n\nKami telah menyesuaikan tanggal mulai untuk 250 kursi Anda menjadi 1 November. Faktur pertama mencakup November dan Desember sebesar US$13.750 per bulan, dengan total US$27.500. Harap konfirmasi kontak penagihan.",
   "sim-globex-forecast.title": "Prakiraan perpanjangan kuartal IV",
   "sim-globex-forecast.summary":
-    "Ubah kursi Globex di B3 menjadi 300. Bandingkan pergeseran bulanan di H3 dan total delapan akun di H11.",
+    "Ubah jumlah kursi Globex di B3 menjadi 300. Bandingkan pergeseran bulanan di H3 dan total delapan akun di H11.",
   "sim-globex-review.title": "Perpanjangan Globex",
   "sim-globex-review.summary":
     "Mulai dengan pemungutan suara. Apakah Anda akan mengirim faktur Oktober hari ini? Simpan jawabannya untuk slide terakhir.",
@@ -2020,9 +2024,9 @@ export default {
   "sim-globex-review.slide.4.body":
     "Rencana awal kuartal IV      US$220.000\nDengan adendum   US$206.250\n6,25% tagihan bergeser keluar dari kuartal IV",
   "sim-globex-review.slide.4.notes":
-    "Buka prakiraan dan bandingkan F11 dengan G11. Waktu tujuh akun lain tidak berubah. H11 hanya menunjukkan pergeseran Globex.",
+    "Buka prakiraan dan bandingkan F11 dengan G11. Jadwal tujuh akun lainnya tidak berubah. H11 hanya menunjukkan pergeseran Globex.",
   "sim-globex-review.slide.5.title": "Bagaimana jika mencapai 300 kursi?",
-  "sim-globex-review.slide.5.body": "Atur B3 ke 300\nH3 menjadi US$16.500\nUS$2.750 lagi bergeser",
+  "sim-globex-review.slide.5.body": "Atur B3 ke 300\nH3 menjadi US$16.500\nTambahan US$2.750 bergeser",
   "sim-globex-review.slide.5.notes":
     "Minta peserta memprediksi hasil dahulu. Pada lembar kerja, ubah B3, periksa H3 dan H11, lalu kembalikan B3 ke 250 sebelum mencatat keputusan.",
   "sim-globex-review.slide.6.title": "Tahan faktur",
@@ -2037,12 +2041,12 @@ export default {
   "sim-u-hr-head.title": "Pimpinan SDM",
   "sim-doc-travel-policy.title": "Kebijakan perjalanan dan biaya global",
   "sim-doc-travel-policy.summary":
-    "Bukti wajib di atas US$25. Penginapan maksimal US$250 per malam. Pengeluaran di atas US$2.000 perlu persetujuan mitra keuangan.",
+    "Kuitansi wajib untuk pengeluaran di atas US$25. Penginapan maksimal US$250 per malam. Pengeluaran di atas US$2.000 perlu persetujuan mitra keuangan.",
   "sim-doc-sales-report.title": "Peluang penjualan mingguan",
   "sim-doc-sales-report.summary": "Ringkasan mingguan transaksi regional, tanggal perpanjangan, dan prakiraan ARR.",
   "sim-doc-msa-playbook.title": "Panduan perutean tinjauan kontrak",
   "sim-doc-msa-playbook.summary":
-    "NDA standar dikirim ke operasional penjualan. Kontrak di atas US$50.000 atau dengan klausul tanggung jawab khusus dikirim ke hukum dan keuangan.",
+    "NDA standar dikirim ke operasional penjualan. Kontrak di atas US$50.000 atau dengan klausul tanggung jawab khusus dikirim ke tim hukum dan keuangan.",
   "sim-doc-pricing-policy.title": "Kebijakan harga kursi perusahaan",
   "sim-doc-pricing-policy.summary":
     "Tarif perusahaan per kursi per bulan sebesar US$40 hingga 30 September 2026 berubah menjadi US$55 mulai 1 Oktober 2026.",
@@ -2052,17 +2056,17 @@ export default {
   "sim-doc-contract-globex-b.summary":
     "Perpanjangan tahunan Globex berlaku 1 November 2026 sambil menunggu penyelarasan penagihan triwulanan.",
   "sim-case-expense-1.prompt":
-    "Pratinjau klaim EXP-1001 untuk makan malam klien US$145, bukti terperinci terlampir, kategori makanan, bagian penjualan.",
+    "Lakukan tinjauan awal klaim EXP-1001 untuk makan malam klien US$145, kuitansi terperinci terlampir, kategori makanan, bagian penjualan.",
   "sim-case-expense-2.prompt":
-    "Tinjau awal EXP-1002 untuk hotel US$920 selama 2 malam (US$460 per malam melebihi batas US$250). Bukti sama dengan klaim EXP-0988.",
+    "Lakukan tinjauan awal EXP-1002 untuk hotel US$920 selama 2 malam (US$460 per malam melebihi batas US$250). Kuitansi sama dengan klaim EXP-0988.",
   "sim-case-expense-3.prompt":
-    "Tinjau awal EXP-1003 untuk stan konferensi pengembang US$3.400, faktur terperinci terlampir, bagian teknik.",
+    "Lakukan tinjauan awal EXP-1003 untuk stan konferensi pengembang US$3.400, faktur terperinci terlampir, bagian teknik.",
   "sim-case-contract-1.prompt":
     "Arahkan kontrak CTR-2001, MSA perusahaan US$120.000 dengan klausul ganti rugi khusus tanpa batas atas permintaan pembeli.",
   "sim-case-contract-2.prompt":
-    "Arahkan kontrak CTR-2002, NDA timbal balik standar dengan template perusahaan tanpa revisi dan pengeluaran langsung US$0.",
+    "Arahkan kontrak CTR-2002, NDA timbal balik standar dengan templat perusahaan tanpa revisi dan pengeluaran langsung US$0.",
   "sim-case-receipt-1.prompt":
-    "Ekstrak vendor, tanggal, mata uang, kategori, dan total USD dari bukti Narita Express US$42,50 + bus bandara US$18,00 = US$60,50 (transportasi).",
+    "Ekstrak vendor, tanggal, mata uang, kategori, dan total USD dari kuitansi Narita Express US$42,50 + bus bandara US$18,00 = US$60,50 (transportasi).",
   "sim-case-triage-1.prompt":
     "Pilah tiket masuk INC-4001. Pelanggan perusahaan melaporkan kegagalan masuk SAML SSO untuk 400 karyawan sejak 08:15 UTC.",
 };

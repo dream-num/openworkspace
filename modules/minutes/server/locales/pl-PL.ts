@@ -1,4 +1,4 @@
 export default {
   "minutes.notify.shared": "Udostępniono Ci protokół spotkania",
-  "minutes.notify.ready": "Protokół ze spotkania jest gotowy",
+  "minutes.notify.ready": "Protokół spotkania jest gotowy",
 };

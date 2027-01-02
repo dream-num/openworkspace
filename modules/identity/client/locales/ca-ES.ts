@@ -1,29 +1,30 @@
 export default {
   "identity.admin.identity.serviceaccounts.name": "Comptes de servei",
-  "identity.sa.overview": "Informació bàsica",
+  "identity.sa.overview": "Visió general",
   "identity.sa.access": "Permisos d’accés",
   "identity.sa.delivery": "Enviament de missatges",
   "identity.sa.manageCredentials": "Credencials",
   "identity.sa.search": "Cerca per nom, responsable, finalitat o ID",
   "identity.sa.push": "Permisos d’enviament",
-  "identity.request.admin.open": "Revisa la consola",
+  "identity.request.admin.open": "Revisa-ho a la consola d’administració",
   "identity.request.admin.verify": "Verifica i tanca",
   "identity.request.admin.verified": "Resultat verificat",
   "identity.request.admin.effect":
-    "Fes els canvis a la consola. El tancament només verifica el resultat i no atorga permisos.",
+    "Fes els canvis a la consola d’administració. El tancament només verifica el resultat i no atorga permisos.",
   "identity.request.admin.notice": "Selecciona l’avís lliurat",
-  "identity.transport.solo": "Calen comptes de l’espai. Configureu HTTPS i dispositius de confiança al servidor.",
+  "identity.transport.solo":
+    "La política d’inici de sessió de l’organització requereix comptes de l’espai de treball. Configura HTTPS i dispositius de confiança al desplegament.",
   "identity.transport.browser": "Navegador · {protocol}",
   "identity.transport.recheck":
     "No s’ha pogut confirmar la política actual. Torna a comprovar la connexió de l’administrador abans de reintentar-ho.",
-  "identity.transport.verify": "Comprovar la connexió administrativa",
+  "identity.transport.verify": "Comprova la connexió de l’administrador",
   "identity.transport.verified": "HTTPS verificat",
   "identity.transport.blocked": "Sense accés HTTPS verificat",
   "identity.transport.reconnect":
-    "Mantingueu la pàgina oberta. Torneu a entrar amb l’adreça HTTPS de l’administrador i comproveu aquesta pàgina abans d’exigir HTTPS.",
+    "Mantén aquesta pàgina oberta. Torna a iniciar la sessió amb l’adreça HTTPS de l’administrador del desplegament i comprova aquesta pàgina abans d’exigir HTTPS.",
   "identity.transport.certificates": "HTTPS i dispositius de confiança",
-  "identity.transport.enable": "Exigir HTTPS a l’organització",
-  "identity.transport.disable": "Permetre connexions sense xifrar",
+  "identity.transport.enable": "Exigeix HTTPS per a aquesta organització",
+  "identity.transport.disable": "Permet connexions sense xifrar",
   "identity.request.definition.waiting": "Pendent de revisió",
   "identity.request.definition.version": "Versió publicada en enviar la sol·licitud",
   "identity.request.definition.title": "Actualitza la definició de negoci · {name}",
@@ -57,14 +58,14 @@ export default {
   "identity.shared.title": "Agents compartits",
   "identity.shared.profile": "Perfil",
   "identity.shared.status": "Estat del servei",
-  "identity.shared.needsOwner": "Cal fer una transferència",
+  "identity.shared.needsOwner": "Cal transferir-lo",
   "identity.shared.maintainer": "Responsable del manteniment",
   "identity.shared.removeAction": "Suprimeix",
   "identity.shared.removeHint":
     "Es retirarà l’accés directe al manteniment de {name}. Es mantindran els permisos del departament i de l’organització.",
   "identity.shared.discard": "Vols descartar els canvis?",
   "identity.shared.discardAction": "Descarta",
-  "identity.shared.unsaved": "No s’han desat els teus canvis en aquest perfil.",
+  "identity.shared.unsaved": "No s’han desat els canvis en aquest perfil.",
   "identity.shared.saveFirst": "Desa o cancel·la els canvis del perfil abans de modificar l’accés.",
   "identity.shared.lead":
     "Gestiona els comptes de servei que tens a càrrec. El teu agent personal, les seves converses i els seus permisos es mantenen a part.",
@@ -108,7 +109,7 @@ export default {
   "identity.apps.offHint":
     "Aquest espai de treball no admet l’autorització d’aplicacions. Consulta la configuració del desplegament amb l’administrador.",
   "identity.sa.unavailable":
-    "Els comptes de servei permeten als programes actuar en nom de l’organització. Demana a l’administrador del desplegament que comprovi que els comptes d’organització i la gestió de comptes de servei estiguin activats. Els administradors podran crear comptes de servei aquí.",
+    "Els comptes de servei permeten que els programes actuïn en nom de l’organització. Demana a l’administrador del desplegament que comprovi que els comptes d’organització i la gestió de comptes de servei estan activats. A continuació, els administradors podran crear comptes de servei aquí.",
   "identity.apps.checkFailed": "No s’ha pogut comprovar quins controls d’accés estan disponibles.",
   "identity.apps.retry": "Torna-ho a provar",
   "identity.apps.access": "Accés",
@@ -132,7 +133,7 @@ export default {
   "identity.apps.editRules": "Edita les regles",
   "identity.apps.editRulesOf": "Edita les regles de {app}",
   "identity.apps.lead":
-    "Aplicacions a les quals els membres de l’organització han donat accés als seus comptes. Les de confiança es poden fer servir encara que l’organització només permeti aquestes aplicacions. Una aplicació bloquejada deixa de funcionar immediatament per a tothom.",
+    "Aplicacions a les quals els membres de l’organització han donat accés als seus comptes. Les de confiança es poden fer servir encara que l’organització només permeti aplicacions de confiança. Una aplicació bloquejada deixa de funcionar immediatament per a tothom.",
   "identity.apps.none": "Encara ningú de l’organització ha donat accés a cap aplicació.",
   "identity.apps.people": "Nombre d’usuaris",
   "identity.apps.readOnlyHint":
@@ -187,7 +188,7 @@ export default {
     "S’ha registrat la clau pública. El programa inicia sessió amb una asserció signada amb la seva clau privada.",
   "identity.sa.lastCalled": "Última crida",
   "identity.sa.lead":
-    "Un compte de servei permet que un programa faci crides en nom de l’organització i no d’una persona. No ocupa cap plaça de membre, no pot iniciar sessió a la pàgina i només accedeix als recursos que se li assignen explícitament.",
+    "Tria un compte per gestionar-ne l’accés, el lliurament de missatges i les credencials. Els canvis només s’apliquen a aquest compte.",
   "identity.sa.loading": "S’està carregant…",
   "identity.sa.may": "Permisos",
   "identity.sa.name": "Nom",
@@ -205,7 +206,7 @@ export default {
   "identity.sa.purpose": "Finalitat",
   "identity.sa.reachLead":
     "Recursos on s’ha assignat un rol directament a aquest compte de servei. Assigna o treu rols on es comparteix el fitxer o la carpeta.",
-  "identity.sa.reachNone": "Encara no té permisos i, per tant, no pot accedir a cap recurs.",
+  "identity.sa.reachNone": "Aquest compte no té cap rol assignat en cap recurs.",
   "identity.sa.reachNote":
     "Un compte de servei no té accés a res fins que se li assigna directament un rol en un fitxer, una carpeta o un altre recurs.",
   "identity.sa.reachTitle": "Recursos accessibles per a {name}",
@@ -229,7 +230,7 @@ export default {
   "identity.sa.rotateOf": "Rota la credencial de {name}",
   "identity.sa.rotateTitle": "Rota la credencial de {name}",
   "identity.sa.save": "Desa",
-  "identity.sa.scopeAdminister": "Administra",
+  "identity.sa.scopeAdminister": "Administració",
   "identity.sa.scopeRead": "Lectura",
   "identity.sa.scopeWrite": "Escriptura",
   "identity.sa.secret": "Secret",
@@ -241,7 +242,7 @@ export default {
   "identity.sa.tokenEndpoint": "Punt final de testimonis",
   "identity.sa.worksUntil": "Vàlida fins al {date}",
   "identity.platformSetup.title": "Plataformes de xat",
-  "identity.platformSetup.registered": "Plataformes registrades",
+  "identity.platformSetup.registered": "Plataformes disponibles",
   "identity.platformSetup.noPlatforms": "No hi ha cap plataforma de xat registrada en aquest espai de treball.",
   "identity.platformSetup.installations": "Instal·lacions de l’organització",
   "identity.platformSetup.empty": "L’organització no té cap plataforma de xat instal·lada.",
@@ -260,7 +261,7 @@ export default {
   "identity.platformSetup.links": "Enllaços a les respostes",
   "identity.platformSetup.setUp": "Configura",
   "identity.platformSetup.setupFor": "Configura {platform}",
-  "identity.platformSetup.nameApp": "Dona un nom a l’aplicació",
+  "identity.platformSetup.nameApp": "Configuració de l’aplicació",
   "identity.platformSetup.appName": "Nom de l’aplicació",
   "identity.platformSetup.installationLater":
     "Introdueix «{field}» amb les credencials un cop generada la configuració.",
@@ -271,7 +272,7 @@ export default {
   "identity.platformSetup.copyInstructions":
     "Crea l’aplicació a la plataforma amb aquest manifest. Si la plataforma et demana un URL d’esdeveniments, copia l’adreça de sol·licitud.",
   "identity.platformSetup.privateChannelMessages":
-    "Rep missatges dels canals privats enllaçats de {platform}. Aplica els permisos actualitzats de l’aplicació a {platform} abans d’enllaçar un canal.",
+    "Rep missatges dels canals privats enllaçats de {platform}, inclosos els missatges sense menció. Revisa els permisos addicionals i actualitza l’aplicació a {platform} abans d’enllaçar un canal.",
   "identity.platformSetup.manifest": "Manifest de l’aplicació",
   "identity.platformSetup.address": "Adreça de sol·licitud",
   "identity.platformSetup.copyOf": "Copia {label}",
@@ -305,8 +306,8 @@ export default {
   "identity.platformCredential.wecom.corpId": "ID d’empresa (CorpID)",
   "identity.platformCredential.wecom.agentId": "AgentId de l’aplicació",
   "identity.platformCredential.wecom.secret": "Secret de l’aplicació",
-  "identity.platformCredential.wecom.token": "Token de retorn de trucada",
-  "identity.platformCredential.wecom.encodingAesKey": "EncodingAESKey de retorn de trucada",
+  "identity.platformCredential.wecom.token": "Token",
+  "identity.platformCredential.wecom.encodingAesKey": "EncodingAESKey",
   "identity.platformCredential.teams.appId": "ID d’aplicació de Microsoft",
   "identity.platformCredential.teams.appSecret": "Secret del client",
   "identity.platformCredential.teams.tenantId": "ID d’inquilí de l’aplicació",
@@ -327,7 +328,7 @@ export default {
   "identity.platformSetup.connection": "Connexió",
   "identity.platformSetup.connected": "Connectat des de {time}",
   "identity.platformSetup.reconnecting": "S’està tornant a connectar: {reason}",
-  "identity.platformSetup.connectionOff": "Es tanca quan la instal·lació no rep missatges",
+  "identity.platformSetup.connectionOff": "Tancada mentre la instal·lació no rep missatges",
   "identity.platformSetup.reason.starting": "un procés de treball està obrint la connexió.",
   "identity.platformSetup.reason.unheld":
     "cap procés manté la connexió. Un procés l’obrirà o se’n farà càrrec poc després que s’aturi l’anterior.",
@@ -339,7 +340,8 @@ export default {
   "identity.platformSetup.reason.session_limit": "s’ha assolit el límit diari de connexions noves de la plataforma.",
   "identity.platformSetup.reason.another_application":
     "el testimoni del bot pertany a una aplicació diferent de la d’aquesta instal·lació.",
-  "identity.platformSetup.reason.rejected": "la plataforma ha rebutjat la connexió.",
+  "identity.platformSetup.reason.rejected":
+    "la plataforma ha rebutjat la connexió. Revisa les credencials de l’aplicació i el mètode de connexió a la consola de desenvolupador.",
   "identity.platformSetup.identifyOnSave":
     "Quan desis les credencials, {platform} proporcionarà l’ID d’usuari del bot.",
   "identity.platformSetup.setTo": "Definit: {value}",
@@ -354,7 +356,7 @@ export default {
   "identity.platformSetup.active": "S’està rebent",
   "identity.platformSetup.waiting": "S’espera la primera sol·licitud de la plataforma",
   "identity.platformSetup.revoked": "La plataforma ha rebutjat les credencials a les {time}.",
-  "identity.platformSetup.off": "Desactivades",
+  "identity.platformSetup.off": "Desactivada",
   "identity.platformSetup.refresh": "Actualitza l’estat",
   "identity.platformSetup.turnOff": "Desactiva",
   "identity.platformSetup.remove": "Suprimeix",
@@ -408,7 +410,7 @@ export default {
     "Aquest espai de treball no té comptes. Els assistents d’aquest ordinador es connecten sense iniciar sessió i l’adreça només respon en aquest ordinador.",
   "identity.connect.skills": "Habilitats",
   "identity.connect.skillsLead":
-    "L’espai de treball proporciona instruccions per a aquesta versió del servidor. Els agents les llegeixen abans de fer el primer canvi.",
+    "L’espai de treball indica als agents com treballar-hi, amb instruccions escrites per a aquesta versió del servidor. Els agents les llegeixen abans de fer el primer canvi.",
   "identity.connect.title": "Configuració de MCP / CLI",
   "identity.connect.tools": "Eines que es mostren",
   "identity.connect.toolAccess":
@@ -417,18 +419,18 @@ export default {
   "identity.connect.toolsCore": "Eines bàsiques: fitxers, documents i fulls de càlcul (recomanat)",
   "identity.security.title": "Inici de sessió i seguretat",
   "identity.security.lead":
-    "Tria com accedir a Open Workspace. El més segur és una clau d’accés. Amb una contrasenya pots afegir un segon pas.",
+    "Com inicies sessió al teu compte d’Open Workspace. Una clau d’accés és la manera més segura; amb una contrasenya pots afegir un segon pas.",
   "identity.security.notOwn":
     "Aquest compte no té contrasenya ni clau d’accés de l’espai de treball. Utilitza un altre mètode, com el servei d’accés de l’organització.",
   "identity.security.boundTo":
     "El compte està enllaçat a {provider}. L’organització et pot demanar que hi iniciïs la sessió.",
   "identity.security.passkeys": "Claus d’accés",
   "identity.security.passkeysLead":
-    "Amb les claus d’accés pots utilitzar l’empremta, la cara o el bloqueig de pantalla. Posa a cada clau el nom del dispositiu on es desa.",
+    "Les claus d’accés et permeten iniciar sessió amb l’empremta, la cara o el bloqueig de pantalla. Posa a cada clau el nom del dispositiu on es desa.",
   "identity.security.passkeyName": "Nom",
   "identity.security.save": "Desa",
   "identity.security.cancel": "Cancel·la",
-  "identity.security.created": "Creat el {date}",
+  "identity.security.created": "Creada el {date}",
   "identity.security.lastUsed": "Últim ús: {date}",
   "identity.security.rename": "Canvia el nom",
   "identity.security.renameOf": "Canvia el nom de {name}",
@@ -448,7 +450,8 @@ export default {
   "identity.security.newPassword": "Contrasenya nova",
   "identity.security.passwordChanged": "S’ha canviat la contrasenya i s’han tancat les altres sessions.",
   "identity.security.twoStep": "Verificació en dos passos",
-  "identity.security.twoStepOn": "Activada des de {date}. Codis de seguretat restants: {count}.",
+  "identity.security.twoStepOn":
+    "Activada des de {date}. {count, plural, one {Et queda # codi de seguretat.} other {Et queden # codis de seguretat.}}",
   "identity.security.twoStepOff": "Desactivada. Afegeix un codi d’una aplicació d’autenticació a la contrasenya.",
   "identity.security.twoStepNeedsPassword":
     "La verificació en dos passos s’aplica a la contrasenya. Les claus d’accés no la necessiten.",
@@ -456,12 +459,12 @@ export default {
   "identity.security.turnOn": "Activa",
   "identity.security.turnOff": "Desactiva",
   "identity.security.scanLead":
-    "Afegeix aquesta clau a l’aplicació d’autenticació o obre-la a l’aplicació i introdueix el codi que apareix.",
+    "Afegeix aquesta clau a l’aplicació d’autenticació o obre-la a l’aplicació i, tot seguit, introdueix el codi que mostra.",
   "identity.security.setupKey": "Clau de configuració",
   "identity.security.openInApp": "Obre a l’aplicació d’autenticació",
   "identity.security.backupCodes": "Codis de seguretat",
   "identity.security.backupCodesLead":
-    "Desa els codis en un lloc segur. Si perds el telèfon, cada codi permet iniciar una sessió. No es tornaran a mostrar.",
+    "Desa aquests codis en un lloc segur. Si perds el telèfon, cada codi et permet iniciar sessió una vegada. No es tornaran a mostrar.",
   "identity.sso.title": "Aplicacions web i mòbils",
   "identity.sso.heading": "Aplicacions que permeten iniciar sessió amb Open Workspace",
   "identity.sso.add": "Afegeix una aplicació",
@@ -486,8 +489,8 @@ export default {
   "identity.sso.confidentialNote":
     "Per a eines que s’executen en un servidor i hi desen el secret del client. Opció recomanada.",
   "identity.sso.kind": "Tipus d’aplicació",
-  "identity.sso.on": "Recurs",
-  "identity.sso.off": "Desactivades",
+  "identity.sso.on": "Activada",
+  "identity.sso.off": "Desactivada",
   "identity.sso.turnOn": "Activa",
   "identity.sso.turnOff": "Desactiva",
   "identity.sso.turnOnOf": "Activa {name}",
@@ -582,7 +585,7 @@ export default {
   "identity.platformTask.cancelling": "S’està cancel·lant",
   "identity.platformTask.done": "Finalitzada",
   "identity.platformTask.failed": "Ha fallat la tasca",
-  "identity.platformTask.cancelled": "Cancel·lat",
+  "identity.platformTask.cancelled": "Cancel·lada",
   "identity.platformTask.allow": "Permet",
   "identity.platformTask.decline": "Rebutja",
   "identity.platformTask.answered": "S’ha enviat la teva resposta. L’agent continua treballant.",
@@ -597,13 +600,13 @@ export default {
   "identity.platformTask.input": "Contingut que s’utilitzarà",
   "identity.platformTask.answer": "Resposta de l’agent",
   "identity.platformTask.private":
-    "L’agent t’ha respost aquí en privat. Ningú de la conversa veurà la resposta si no la publiques.",
+    "Només tu pots veure aquesta resposta. Si la publiques, se’n compartirà el text complet amb tothom de la conversa, incloses les persones que no tenen accés a la font. Revisa-la abans de compartir-la.",
   "identity.platformTask.post": "Publica a la conversa",
   "identity.platformTask.posted": "S’està publicant la teva resposta a la conversa.",
   "identity.request.heading": "Sol·licituds",
   "identity.request.loading": "S’està carregant…",
   "identity.request.missing": "Aquesta sol·licitud no existeix o no tens permís per veure-la o decidir-hi.",
-  "identity.request.loadFailed": "No s’ha pogut carregar. Torna a carregar la pàgina per tornar-ho a provar.",
+  "identity.request.loadFailed": "No s’ha pogut carregar. Recarrega la pàgina per tornar-ho a provar.",
   "identity.request.actionFailed": "L’operació ha fallat. Comprova l’estat de la sol·licitud i torna-ho a provar.",
   "identity.request.all": "Totes les sol·licituds",
   "identity.request.workspaceHome": "Inici de l’espai de treball",
@@ -626,11 +629,11 @@ export default {
   "identity.request.title.grant": "{who} sol·licita un permís",
   "identity.request.title.plan": "{who} et demana que aprovis un pla",
   "identity.request.title.access":
-    "{who} sol·licita {access, select, edit {editar} comment {comentar} other {obrir}} {named, select, yes {«{name}»} other {un fitxer}}",
+    "{who} demana {access, select, edit {editar} comment {comentar} other {obrir}} {named, select, yes {«{name}»} other {un fitxer}}",
   "identity.request.message": "El seu missatge",
   "identity.request.reply.body": "Resposta que s’enviarà",
   "identity.request.reply.revise":
-    "Obre el xat privat amb l’assistent per escurçar aquesta resposta i tornar a demanar l’aprovació.",
+    "Obre el xat privat per escurçar aquesta resposta i tornar-ne a demanar l’aprovació.",
   "identity.request.openFile": "Obre el fitxer",
   "identity.request.fact.for": "En nom de",
   "identity.request.fact.resource": "Recurs",
@@ -658,7 +661,7 @@ export default {
   "identity.request.calendar.approve":
     "Aprova {action, select, create {la programació} update {els canvis} other {la cancel·lació}}",
   "identity.request.calendar.effect":
-    "En aprovar, {action, select, create {s’afegirà aquest esdeveniment al calendari.} update {s’aplicaran a aquest esdeveniment els canvis indicats.} other {es cancel·larà aquest esdeveniment.}} Qualsevol canvi a la sol·licitud requereix una nova aprovació.",
+    "Si ho aproves, {action, select, create {s’afegirà aquest esdeveniment al calendari.} update {s’aplicaran els canvis indicats a aquest esdeveniment.} other {es cancel·larà aquest esdeveniment.}} Qualsevol canvi a la sol·licitud requereix una nova aprovació.",
   "identity.request.calendar.untitled": "Esdeveniment sense títol",
   "identity.request.calendar.scope": "S’aplica a",
   "identity.request.calendar.scopeValue":
@@ -726,9 +729,9 @@ export default {
   "identity.request.decline": "Rebutja",
   "identity.request.cancel": "Retira aquesta sol·licitud",
   "identity.request.approve.once": "Permet-ho només aquest cop",
-  "identity.request.approve.mail": "Aprova l’enviament a {count, plural, =1 {{recipient}} other {# destinataris}}",
+  "identity.request.approve.mail": "Aprova l’enviament a {count, plural, one {{recipient}} other {# destinataris}}",
   "identity.request.approve.once.to": "Permet aquest enviament a {recipients} només un cop",
-  "identity.request.approve.plan": "Permet {count, plural, =1 {aquesta acció} other {aquestes # accions}}",
+  "identity.request.approve.plan": "Permet {count, plural, one {aquesta acció} other {aquestes # accions}}",
   "identity.request.approve.access":
     "Permet que {who} {access, select, edit {editi} comment {comenti} other {obri}} el fitxer",
   "identity.agents.title": "Permisos i aprovacions",
@@ -764,7 +767,7 @@ export default {
   "identity.agents.itemsOf": "Què pot fer {agent}",
   "identity.agents.noItems": "Ara no pot fer res perquè tots els permisos han caducat o s’han revocat.",
   "identity.agents.everything": "Totes les operacions de lectura i escriptura permeses al teu compte",
-  "identity.agents.everythingRead": "Llegeix tot el que pot llegir el teu compte",
+  "identity.agents.everythingRead": "Lectura de tot el que pot llegir el teu compte",
   "identity.agents.toward.organization": "Només per a persones d’aquesta organització",
   "identity.agents.toward.recipients": "Només per a {names}",
   "identity.agents.grantedBy": "Concedit per {name}",
@@ -774,7 +777,7 @@ export default {
   "identity.agents.untilRevoked": "Fins que ho revoquis",
   "identity.agents.appointments": "Delegacions",
   "identity.agents.appointmentsLead":
-    "Consulta què fa el teu agent en nom teu en una reunió o espai concret sense preguntar, què et consulta abans i què no fa mai. Revocar una delegació impedeix l’acció següent.",
+    "Consulta què fa el teu agent en nom teu en una reunió o en un espai concrets: què fa sense preguntar, què et consulta abans i què no fa mai. Si revoques una delegació, s’atura abans de la següent acció.",
   "identity.agents.appointmentsEnded":
     "{count, plural, one {# delegació finalitzada} other {# delegacions finalitzades}}",
   "identity.agents.appointment.title":
@@ -827,8 +830,8 @@ export default {
   "identity.agents.rule.allowed": "Permès",
   "identity.agents.rule.ask": "Et pregunta abans",
   "identity.agents.rule.forbidden": "Prohibit",
-  "identity.agents.rule.on": "Activades",
-  "identity.agents.rule.off": "Desactivades",
+  "identity.agents.rule.on": "Activat",
+  "identity.agents.rule.off": "Desactivat",
   "identity.agents.level.default": "Valor predeterminat de l’espai de treball",
   "identity.agents.level.deployment": "Definit pels administradors de l’espai de treball",
   "identity.agents.level.organization": "Definit per la teva organització",
@@ -845,13 +848,13 @@ export default {
   "identity.agents.task.person": "{when}, {agent} ha fet això per tu: {what}.",
   "identity.agents.task.organization": "{when}, {agent} ha fet això per l’organització: {what}.",
   "identity.agents.task.andMore": "{what} i {count, plural, one {# pas més} other {# passos més}}",
-  "identity.agents.task.done": "{count, plural, =1 {Fet.} other {S’han completat # passos.}}",
+  "identity.agents.task.done": "{count, plural, one {Fet.} other {S’han completat # passos.}}",
   "identity.agents.task.waiting": "{count, plural, one {# pas espera resposta.} other {# passos esperen resposta.}}",
   "identity.agents.task.refused": "{count, plural, one {S’ha rebutjat # pas.} other {S’han rebutjat # passos.}}",
   "identity.agents.task.failed": "{count, plural, one {Ha fallat # pas.} other {Han fallat # passos.}}",
   "identity.agents.task.decided": "Ha pres {count, plural, one {# decisió} other {# decisions}} sense actuar.",
   "identity.agents.task.running": "Encara s’està executant.",
-  "identity.agents.state.done": "Completada",
+  "identity.agents.state.done": "Completat",
   "identity.agents.state.waiting": "En espera",
   "identity.agents.state.refused": "Rebutjat",
   "identity.agents.state.failed": "Ha fallat",
@@ -894,7 +897,7 @@ export default {
   "identity.agents.step.queued": "Executat com a tasca {task}",
   "identity.agents.step.queuedState": "Executat com a tasca {task}. Estat actual: {state}",
   "identity.agents.step.request":
-    "S’espera la resolució de la sol·licitud {request}. Respon a la pàgina de gestió de sol·licituds.",
+    "S’espera la resolució de la sol·licitud {request}. Es decideix a la pàgina de gestió de sol·licituds.",
   "identity.agents.step.rule": "Regla {rule}, {level}",
   "identity.agents.step.why.sign_in": "L’agent no havia iniciat sessió.",
   "identity.agents.step.why.approve_yourself": "No has permès aquesta acció.",
@@ -923,7 +926,7 @@ export default {
     "Accions dels teus agents en nom teu a {organization}. Per veure les d’una altra organització, canvia d’organització al menú del compte.",
   "identity.agents.step.resource": "Recurs",
   "identity.platformSetup.lead":
-    "Connecta els serveis de xat de l’empresa. Un webhook publica en una conversa. Una aplicació instal·lada al compte de l’empresa pot publicar en diverses converses i rebre mencions.",
+    "Configura una aplicació perquè els membres puguin enviar missatges al seu agent o esmentar-lo en un grup. Cada membre vincula el seu compte. Per enviar notificacions unidireccionals a una sola conversa, afegeix un webhook.",
   "identity.platformTarget.title": "Destinacions",
   "identity.platformTarget.lead":
     "Converses de plataformes de xat a les quals els membres poden enviar missatges. Només en veuen els noms, mai adreces ni identificadors.",
@@ -959,7 +962,7 @@ export default {
     "A l’aplicació li falta un permís. Actualitza’n els àmbits a la plataforma i torna-la a instal·lar.",
   "identity.platformTarget.why.not_allowed": "El remitent ja no pot enviar missatges a aquesta destinació.",
   "identity.platformTarget.why.unknown":
-    "No s’ha pogut confirmar l’entrega. Comprova la conversa original abans de continuar.",
+    "No s’ha pogut confirmar el lliurament. Comprova la conversa original abans de continuar.",
   "identity.platformTarget.secret.signingSecret": "Secret de signatura",
   "identity.platformTarget.webhookLead":
     "Enganxa l’adreça del webhook entrant que t’ha donat la plataforma i posa nom a la conversa de destinació. Un webhook només pot enviar missatges.",
@@ -1065,13 +1068,13 @@ export default {
   "identity.sessions.apps.scope.all": "Totes les aplicacions connectades",
   "identity.sessions.apps.scopeNote":
     "Les altres aplicacions segueixen la durada de la sessió web. Un terminal de confiança manté el seu termini tret que tingui permisos d’administració.",
-  "identity.sessions.apps.label": "Torna a iniciar sessió cada",
+  "identity.sessions.apps.label": "Demana tornar a iniciar sessió cada",
   "identity.sessions.apps.exempt": "Exclou les aplicacions de confiança",
   "identity.sessions.apps.exemptNote":
-    "Les aplicacions marcades com a fiables a Control d’accés de les aplicacions continuen funcionant fins que acaba l’autorització.",
+    "Les aplicacions marcades com a «De confiança» a Control d’accés de les aplicacions continuen funcionant fins que acaba l’autorització.",
   "identity.sessions.members.title": "Dispositius amb la sessió iniciada",
   "identity.sessions.members.lead":
-    "Consulta on ha iniciat sessió un membre d’aquesta organització. Pots tancar-ne la sessió en un navegador o en tots els navegadors i aplicacions que hi ha connectat. Les sessions d’altres organitzacions no es mostren ni es modifiquen. Pot tornar a entrar de seguida. Per evitar-ho, suspèn o elimina el membre a Usuaris.",
+    "Consulta on ha iniciat sessió un membre d’aquesta organització. Pots tancar-ne la sessió en un navegador o en tots els navegadors i aplicacions que hi ha connectat. Les sessions d’altres organitzacions no es mostren ni es modifiquen. Pot tornar a iniciar sessió de seguida; per evitar-ho, suspèn o suprimeix el membre a Usuaris.",
   "identity.sessions.members.member": "Membre",
   "identity.sessions.members.choose": "Tria un membre",
   "identity.sessions.members.none": "{name} no té cap sessió oberta en aquesta organització.",
@@ -1099,12 +1102,12 @@ export default {
   "identity.auth.saved": "S’ha desat. S’aplicarà a la propera sol·licitud de cada persona.",
   "identity.auth.twoStep": "Verificació en dos passos",
   "identity.auth.twoStepLead":
-    "Demana als membres que entren amb contrasenya de l’espai de treball un segon pas amb un codi d’una aplicació d’autenticació o una clau d’accés. Si no l’han configurat, ho hauran de fer abans de res quan tornin a entrar. No afecta qui utilitza el servei d’inici de sessió de l’empresa.",
+    "Demana als membres que inicien sessió amb contrasenya de l’espai de treball un segon pas amb un codi d’una aplicació d’autenticació o una clau d’accés. Si un membre no en té cap, l’haurà de configurar abans de res en el proper inici de sessió. No afecta els membres que utilitzen el servei d’inici de sessió de l’empresa.",
   "identity.auth.enforcement": "Aplicació obligatòria",
-  "identity.auth.off": "Desactivades",
-  "identity.auth.required": "Activades",
+  "identity.auth.off": "Desactivat",
+  "identity.auth.required": "Activat",
   "identity.auth.asOrganization": "Igual que l’organització",
-  "identity.auth.from": "Activa a partir de",
+  "identity.auth.from": "Activat a partir de",
   "identity.auth.fromNote":
     "Deixa-ho en blanc per exigir-ho immediatament. No es demanarà als membres abans d’aquesta data.",
   "identity.auth.enrollment": "Termini de registre per a nous usuaris",
@@ -1112,7 +1115,7 @@ export default {
   "identity.auth.none": "Cap",
   "identity.auth.keys": "Claus de seguretat",
   "identity.auth.keysLead":
-    "Exigeix una clau de seguretat, és a dir, una clau d’accés que l’autenticador indica que no es pot copiar ni sincronitzar. Ja no n’hi haurà prou amb una contrasenya, un codi o una clau sincronitzada. Se sol configurar per al grup que ho necessita.",
+    "Exigeix una clau de seguretat, és a dir, una clau d’accés que l’autenticador indica que no admet còpia de seguretat ni sincronització. Ja no n’hi haurà prou amb una contrasenya, un codi o una clau d’accés sincronitzada. Se sol configurar per al grup que ho necessita.",
   "identity.auth.keyRequired": "Exigeix una clau de seguretat",
   "identity.auth.groups": "Grups",
   "identity.auth.groupsLead":
@@ -1148,7 +1151,7 @@ export default {
     "S’ha suprimit la clau d’accés «{name}» de {member} i s’han tancat les seves sessions.",
   "identity.auth.keylessTitle": "Vols exigir claus de seguretat a tothom?",
   "identity.auth.keylessNotice":
-    "{count, plural, one {Aquest administrador no té} other {Aquests administradors no tenen}} clau de seguretat: {names}. Quan sigui obligatòria, només es podrà accedir al pas per afegir-ne una. Si algú la perd, un altre administrador l’haurà de suprimir.",
+    "{count, plural, one {Aquest administrador no té} other {Aquests administradors no tenen}} clau de seguretat: {names}. Quan sigui obligatòria, només podran accedir al pas per afegir-ne una. Si algú la perd, un altre administrador l’haurà de suprimir.",
   "identity.auth.requireAnyway": "Exigeix-ho igualment",
   "identity.passwords.title": "Gestió de contrasenyes",
   "identity.passwords.saved":
@@ -1162,7 +1165,7 @@ export default {
   "identity.passwords.saveLengths": "Desa les longituds",
   "identity.passwords.reuse": "Permet reutilitzar contrasenyes",
   "identity.passwords.reuseNote":
-    "Si ho desactives, no es podrà tornar a triar cap de les contrasenyes recordades segons l’ajust següent.",
+    "Si ho desactives, no es podrà tornar a triar cap de les contrasenyes recordades a continuació.",
   "identity.passwords.expiry": "Caducitat",
   "identity.passwords.never": "No caduca mai",
   "identity.passwords.enforce": "Aplica la política de contrasenyes al proper inici de sessió",
@@ -1175,7 +1178,7 @@ export default {
   "identity.passwords.member": "Membre",
   "identity.passwords.lengthColumn": "Longitud",
   "identity.passwords.changed": "Últim canvi",
-  "identity.passwords.expiredColumn": "Caducat",
+  "identity.passwords.expiredColumn": "Caducada",
   "identity.passwords.noPassword": "Sense contrasenya",
   "identity.passwords.length.compliant": "Compleix la política",
   "identity.passwords.length.short": "Massa curta",
@@ -1183,13 +1186,13 @@ export default {
   "identity.passwords.length.unknown": "Se sabrà al proper inici de sessió",
   "identity.passwords.yes": "Sí",
   "identity.passwords.no": "No",
-  "identity.passwords.on": "Activades",
-  "identity.passwords.off": "Desactivades",
+  "identity.passwords.on": "Activat",
+  "identity.passwords.off": "Desactivat",
   "identity.passwords.strong": "Exigeix una contrasenya segura",
   "identity.passwords.strongNote":
     "Es rebutgen les contrasenyes habituals, fàcils d’endevinar o creades amb el nom o l’adreça del membre, independentment de la longitud.",
   "identity.passwords.history": "Contrasenyes recordades",
-  "identity.passwords.historyCount": "{count, plural, =1 {La contrasenya actual} other {Les últimes # contrasenyes}}",
+  "identity.passwords.historyCount": "{count, plural, one {La contrasenya actual} other {Les últimes # contrasenyes}}",
   "identity.transport.title": "Connexions xifrades",
   "identity.transport.saved": "S’ha desat. S’aplicarà a partir de la propera sol·licitud.",
   "identity.transport.policy": "Política de transport",
@@ -1197,7 +1200,7 @@ export default {
     "Exigeix TLS per a cada inici de sessió, sol·licitud de testimoni OAuth i crida a l’API d’aquesta organització.",
   "identity.transport.require": "Exigeix connexions xifrades (HTTPS)",
   "identity.transport.requireNote":
-    "Si ho actives, es rebutgen les sol·licituds HTTP sense xifrar amb el motiu i les respostes xifrades inclouen Strict-Transport-Security. Darrere d’un servidor intermediari invers, X-Forwarded-Proto només s’accepta d’orígens de WORKSPACE_TRUSTED_PROXIES.",
+    "Si ho actives, es rebutgen les sol·licituds HTTP sense xifrar i se n’indica el motiu, i les respostes xifrades inclouen Strict-Transport-Security. Darrere d’un servidor intermediari invers, X-Forwarded-Proto només s’accepta d’orígens de WORKSPACE_TRUSTED_PROXIES.",
   "identity.transport.posture": "Connexió actual i servidors intermediaris de confiança",
   "identity.transport.postureLead":
     "Com ha arribat aquesta sol·licitud al servidor de l’espai de treball i en quins servidors intermediaris inversos confia aquest desplegament.",
@@ -1208,7 +1211,7 @@ export default {
   "identity.transport.proxies": "Servidors intermediaris de confiança",
   "identity.transport.noProxies": "No n’hi ha cap de configurat. No es confia en les capçaleres X-Forwarded-Proto.",
   "identity.sso.discoveryUrl": "URL de descobriment d’OpenID Connect",
-  "identity.sso.template": "Predefinició del catàleg d’aplicacions (opcional)",
+  "identity.sso.template": "Configuració predefinida del catàleg d’aplicacions (opcional)",
   "identity.sso.templateCustom": "Aplicació OIDC personalitzada",
   "identity.ssoPage.title": "Inici de sessió únic",
   "identity.ssoPage.lead":
@@ -1286,7 +1289,7 @@ export default {
   "identity.scim.colExpires": "Caducitat",
   "identity.scim.colState": "Estat",
   "identity.scim.never": "Mai",
-  "identity.scim.state.active": "Vàlid",
+  "identity.scim.state.active": "Actiu",
   "identity.scim.state.revoked": "Revocat",
   "identity.scim.state.expired": "Caducat",
   "identity.scim.revoke": "Revoca",
@@ -1331,7 +1334,7 @@ export default {
   "identity.agents.pending.cellsRemoved": "Cel·les suprimides: {count}",
   "identity.agents.pending.reachesExternal": "Arriba a persones de fora de l’organització",
   "identity.admin.security.apps.name": "Control d’accés de les aplicacions",
-  "identity.admin.identity.platforms.name": "Plataformes de xat",
+  "identity.admin.identity.platforms.name": "Plataformes de xat externes",
   "identity.app.connect.name": "Configuració de MCP / CLI",
   "identity.app.security.name": "Inici de sessió i seguretat",
   "identity.admin.apps.web.name": "Aplicacions web i mòbils",
@@ -1417,7 +1420,7 @@ export default {
   "identity.platformSetup.transport": "Mètode de connexió",
   "identity.platformSetup.socket": "Connexió persistent",
   "identity.platformSetup.callback": "Crida de retorn HTTPS",
-  "identity.platformSetup.socketHint": "Recomanat per a xarxes privades. No cal cap URL de crida de retorn pública.",
+  "identity.platformSetup.socketHint": "Recomanat per a xarxes privades. No cal cap URL de crida de retorn públic.",
   "identity.platformSetup.callbackHint":
     "Defineix WORKSPACE_URL amb l’adreça HTTPS pública del teu espai de treball abans de generar la configuració.",
   "identity.platformSetup.change": "Canvia el mètode de connexió",
@@ -1435,7 +1438,7 @@ export default {
   "identity.platformSetup.slackInstall":
     "Revisa els permisos del bot i després instal·la o torna a instal·lar l’aplicació. Sol·licita aprovació a un administrador de Slack si t’ho demana.",
   "identity.platformSetup.feishuApp":
-    "Crea una aplicació personalitzada a la consola de desenvolupadors. Sota Add features, activa Bot.",
+    "Crea una aplicació personalitzada a la consola de desenvolupadors. A Add features, activa Bot.",
   "identity.platformSetup.feishuSubscribe":
     "A Events & Callbacks, selecciona connexió persistent i afegeix aquests esdeveniments.",
   "identity.platformSetup.feishuSocket":
@@ -1454,7 +1457,7 @@ export default {
     "Per enllaçar un compte, envia un missatge al bot de la teva organització o menciona’l en un canal intern. Obre l’enllaç d’un sol ús enviat només a tu. Si ha caducat, torna-ho a demanar al bot.",
   "identity.platformLink.remove": "Desenllaça",
   "identity.platformLink.stop":
-    "Aquest compte de xat perdrà l’accés al teu agent. Torna a mencionar el bot per tornar-lo a connectar.",
+    "Aquest compte de xat perdrà l’accés al teu agent. Torna a mencionar el bot per reconnectar-lo.",
   "identity.platformLink.confirmRemove": "Confirma la desvinculació",
   "identity.platformLink.privacy":
     "Permet que el bot respongui als teus missatges directes i a les mencions en grups. El teu agent utilitza els permisos del teu espai de treball. Les respostes basades en dades de l’espai de treball romanen privades fins que decideixis compartir-les.",

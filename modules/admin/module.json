@@ -1,6 +1,6 @@
 {
   "name": "Admin console",
-  "description": "Settings and administration of the workspace.",
+  "description": "Workspace settings and administration.",
   "order": 6,
   "core": true,
   "translations": {
@@ -21,7 +21,7 @@
       "description": "워크스페이스를 설정하고 관리합니다."
     },
     "de-DE": {
-      "name": "Verwaltungskonsole",
+      "name": "Admin-Konsole",
       "description": "Arbeitsbereich einrichten und verwalten."
     },
     "fr-FR": {
@@ -33,7 +33,7 @@
       "description": "Configura y administra el espacio de trabajo."
     },
     "pt-BR": {
-      "name": "Console de administração",
+      "name": "Console do administrador",
       "description": "Configure e administre o espaço de trabalho."
     },
     "ar-SA": {
@@ -50,7 +50,7 @@
     },
     "it-IT": {
       "name": "Console di amministrazione",
-      "description": "Configura e amministra l’area di lavoro."
+      "description": "Configura e amministra lo spazio di lavoro."
     },
     "ru-RU": {
       "name": "Консоль администратора",

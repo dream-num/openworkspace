@@ -4,7 +4,7 @@ import type { SettingTranslation } from "@open-workspace/core/configuration";
 export default {
   "files.publicLinks": {
     label: "允许文件公开链接",
-    description: "允许文件管理者公开只读文本，访问者无需登录。关闭后，已有链接也无法访问。",
+    description: "允许文件管理者公开只读文件，访问者无需登录。关闭后，已有链接也无法访问。",
   },
   "files.publicLinkPassword": {
     label: "公开链接必须设置密码",
@@ -12,51 +12,51 @@ export default {
   },
   "files.publicLinkDays": {
     label: "公开链接最长有效天数",
-    description: "有效期超过此上限的链接立即停止访问。",
+    description: "有效期超过此上限的链接将立即失效。",
   },
   "files.allowSharedDriveCreation": {
-    label: "允许创建组织云盘",
-    description: "允许组织、部门或群组成员创建组织云盘。现有组织云盘保留其成员和设置。",
+    label: "允许创建共享云端硬盘",
+    description: "允许组织、部门或群组成员创建共享云端硬盘。现有共享云端硬盘将保留其成员和设置。",
   },
   "files.allowPersonalMoveToSharedDrive": {
-    label: "允许将个人文件移入组织云盘",
+    label: "允许将个人文件移入共享云端硬盘",
     description:
-      "允许成员将“我的云端硬盘”中的文件和文件夹移入组织云盘（所有权随之转移至组织云盘）。关闭时仅允许复制，除非部门或群组例外允许。",
+      "允许成员将“我的云端硬盘”中的文件和文件夹移入共享云端硬盘（所有权随之转移至共享云端硬盘）。关闭后仅允许复制，除非部门或群组单独允许。",
   },
   "files.sharedDriveMaxItems": {
-    label: "单个组织云盘最大项目数",
-    description: "单个组织云盘中可存放的文件与文件夹总数上限（默认 400,000）。",
+    label: "单个共享云端硬盘最大项目数",
+    description: "单个共享云端硬盘中可存放的文件与文件夹总数上限（默认 400,000）。",
   },
   "files.sharedDriveMaxDepth": {
-    label: "组织云盘最大文件夹嵌套层级",
-    description: "组织云盘内文件夹最多可嵌套的层级数（默认 20）。",
+    label: "共享云端硬盘最大文件夹嵌套层级",
+    description: "共享云端硬盘内文件夹最多可嵌套的层级数（默认 20）。",
   },
   "files.sharedDriveMaxMembers": {
-    label: "单个组织云盘最大成员数",
-    description: "单个组织云盘中可添加的活跃成员数量上限（默认 600）。",
+    label: "单个共享云端硬盘最大成员数",
+    description: "单个共享云端硬盘中可添加的活跃成员数量上限（默认 600）。",
   },
   "files.maxUploadMegabytes": {
     label: "最大上传文件",
     description: "单个文件的上传上限，单位为 MB。默认 1024 MB，最低可设为 1 MB。组织上限不能超过部署上限。",
   },
   "files.maxPartMegabytes": {
-    label: "文件的最大附属部分",
+    label: "文件附属部分大小上限",
     description:
-      "文件在内容之外可拥有的单张图片或其他附属部分的最大大小，以 MB 为单位。默认 50，即 Google 表格可插入的最大图片。组织可以设得比部署更低，但不能更高。",
+      "文件在内容之外可包含的单张图片或其他附属部分的大小上限（单位：MB）。默认 50，即 Google 表格可插入的最大图片大小。组织上限可低于部署上限，但不能高于部署上限。",
   },
   "files.maxPartsPerFile": {
     label: "单个文件的附属部分数量上限",
     description:
-      "单个文件在内容之外最多可拥有多少张图片或其他附属部分。默认 15,000，即一个 Google 协作平台网站最多可包含的图片数。组织可以设得比部署更低，但不能更高。",
+      "单个文件在内容之外最多可包含的图片或其他附属部分数量。默认 15,000，即一个 Google 协作平台网站最多可包含的图片数。组织上限可低于部署上限，但不能高于部署上限。",
   },
   "files.newPartHours": {
-    label: "新图片不会被释放空间移除的小时数",
+    label: "释放空间时保留新图片的小时数",
     description:
-      "有人释放文件空间时，在此小时数内加入文件、且内容从未显示过的图片或其他附属部分会保留：它可能仍在写入文档的途中，例如来自一个断开连接的浏览器。内容曾显示、现已不再显示的图片可以立即释放。默认 24。",
+      "清理文件空间时，在此小时数内加入且从未在内容中显示的图片或其他附属部分将予以保留（例如来自断开连接的浏览器、尚未完成写入的资源）。曾经显示过但现已移除的图片可立即释放。默认 24。",
   },
   "files.allowFileCreation": {
     label: "允许创建和上传文件",
-    description: "允许组织或群组成员新建文档、表格、演示文稿、文件夹和上传文件。关闭后，已有文件仍可访问。",
+    description: "允许组织或群组成员新建文档、电子表格、演示文稿、文件夹及上传文件。关闭后，已有文件仍可访问。",
   },
   "files.allowedCreationKinds": {
     label: "允许新建的文件类型",
@@ -66,6 +66,6 @@ export default {
   "files.nearbyComputers": {
     label: "允许从附近的电脑获取文件",
     description:
-      "允许桌面客户端从同一网络内同事的电脑获取已同步的文件，而不必从服务器下载。每个人在自己的电脑上开启。每个文件都由服务器逐一许可，只给有权下载的人，传输全程加密。",
+      "允许桌面客户端从同一网络内同事的电脑获取已同步文件，而无需从服务器下载。需由用户在各自电脑上开启，每个文件均由服务器逐一授权给有下载权限的人，且传输全程加密。",
   },
 } satisfies Record<string, SettingTranslation>;

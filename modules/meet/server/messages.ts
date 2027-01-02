@@ -4,7 +4,7 @@ export default {
   "meet.assist.noOwner": "owner to be confirmed",
   "meet.assist.found": "What the meeting has on this:",
   "meet.assist.said": "Said most recently:",
-  "meet.assist.files": "Files of this meeting:",
+  "meet.assist.files": "Files from this meeting:",
   "meet.assist.empty": "Nothing has been said or posted in this meeting yet.",
   "meet.assist.noActions": "Nobody has taken on anything in this meeting so far.",
   "meet.assist.noQuestions": "There are no open questions in this meeting so far.",

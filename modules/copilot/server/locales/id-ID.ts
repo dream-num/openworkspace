@@ -4,11 +4,11 @@ export default {
   "copilot.lookup.conflictingReferences":
     "Catatan saling bertentangan. Saya tidak dapat memastikan satu nomor referensi.",
   "copilot.skill.verifyFigures":
-    "Sebelum melaporkan angka, ulangi pemeriksaan hanya baca untuk cakupan dan periode saat ini. Periksa sumber dan satuan setiap nilai, lalu cantumkan sumbernya. Jelaskan perbedaan atau data yang hilang dan tandai nilai sebagai belum terkonfirmasi. Jangan gunakan angka dari jawaban sebelumnya.",
-  "copilot.notify.welcome": "{agent} telah menjadwalkan pemeriksaan pertama",
+    "Sebelum melaporkan angka, ulangi pemeriksaan hanya baca yang tercantum untuk cakupan dan periode saat ini. Cocokkan setiap nilai dengan sumber dan satuannya, lalu cantumkan sumbernya. Jika hasilnya berbeda atau ada nilai yang hilang, laporkan perbedaan tersebut dan biarkan angka belum terkonfirmasi. Jangan gunakan angka dari jawaban sebelumnya.",
+  "copilot.notify.welcome": "{agent} telah menjadwalkan pemeriksaan pertama Anda",
   "copilot.notify.firstCheck":
     "Lihat waktu pemeriksaan berikutnya, izin agen, dan cara menjeda aktivitas latar belakang.",
-  "copilot.output.statement": "Teks sumber",
+  "copilot.output.statement": "Pernyataan sumber",
   "copilot.notify.learning.assets": "Sumber berubah atau kedaluwarsa. Tinjau pekerjaan yang terdampak.",
   "copilot.starter.tasks": "Tugas terbuka",
   "copilot.starter.calendar": "Kalender",
@@ -16,17 +16,18 @@ export default {
   "copilot.starter.unread": "Email belum dibaca",
   "copilot.starter.projects": "Proyek",
   "copilot.starter.files": "File",
-  "copilot.starter.missing": "Model belum ada",
+  "copilot.starter.missing": "Model belum diatur",
   "copilot.starter.disabled": "Fitur nonaktif",
   "copilot.starter.settings": "Setelan organisasi",
   "copilot.starter.set": "Sudah diatur",
   "copilot.starter.unset": "Belum diatur",
   "copilot.starter.more": "Ada {count} catatan lain di sumber yang diperiksa.",
-  "copilot.starter.empty": "Tidak ada kecocokan pada data yang diperiksa.",
+  "copilot.starter.empty": "Tidak ada item yang cocok pada data yang diperiksa.",
   "copilot.starter.noSettings":
     "Setelan organisasi di halaman ini tidak dapat diverifikasi. Pilih setelan untuk melihat detailnya.",
   "copilot.starter.unavailable": "Tidak dapat memeriksa {sources}.",
-  "copilot.adminReview.ownership": "Domain · Verifikasi kepemilikan lewat DNS. Ini tidak menambahkan mitra tepercaya.",
+  "copilot.adminReview.ownership":
+    "Domain · Verifikasi kepemilikan melalui DNS. Tindakan ini tidak menambahkan mitra tepercaya.",
   "copilot.adminReview.shortcut":
     "Menyembunyikan pintasan hanya mengubah tampilan Anda. Menonaktifkan layanan memengaruhi semua orang. Beranda atau bilah sisi mana yang Anda maksud? Belum ada perubahan.",
   "copilot.adminReview.urgency":
@@ -38,30 +39,40 @@ export default {
     "Masuk sendiri ke email melalui aplikasi atau situs resminya. Jangan bagikan kata sandi atau kode verifikasi di chat.",
   "copilot.adminReview.ask": "Minta bantuan admin",
   "copilot.adminReview.preview":
-    "Hanya ringkasan ini yang dikirim ke satu admin organisasi, tanpa chat atau file. {summary}",
-  "copilot.adminReview.unverified": "Hasil belum terverifikasi. Periksa di konsol.",
+    "Kirim ringkasan ini saja ke satu administrator organisasi? Chat dan file tetap bersifat pribadi. {summary}",
+  "copilot.adminReview.unverified": "Hasilnya belum dapat diverifikasi. Periksa status terkini di Administrasi.",
   "copilot.adminReview.task.notice": "Kirim pengumuman mendesak ke seluruh organisasi",
-  "copilot.adminReview.task.office": "Nonaktifkan alat dokumen",
-  "copilot.adminReview.task.files": "Periksa akses Drive. Layanan wajib ini tidak bisa dinonaktifkan.",
-  "copilot.adminReview.task.suite": "Nonaktifkan paket asisten AI",
+  "copilot.adminReview.task.office": "Nonaktifkan alat Dokumen untuk organisasi ini",
+  "copilot.adminReview.task.files": "Periksa akses Drive. Layanan wajib ini tidak dapat dinonaktifkan.",
+  "copilot.adminReview.task.suite": "Nonaktifkan paket asisten AI untuk organisasi ini",
   "copilot.adminReview.task.domains": "Batasi kolaborasi eksternal ke domain tepercaya",
   "copilot.adminReview.task.transport": "Wajibkan HTTPS untuk organisasi",
-  "copilot.adminReview.required": "Tinjau dan kirim sendiri di Admin.",
-  "copilot.adminReview.contact": "Hubungi admin berwenang. Tidak ada pengiriman atau perubahan.",
-  "copilot.adminReview.unavailable": "Alat tidak tersedia. Tidak ada perubahan.",
-  "copilot.adminReview.open": "Tinjau di Admin",
-  "copilot.adminReview.notice": "Cek penerima, saluran dan urgensi. Tidak bisa ditarik kembali. Belum dikirim.",
-  "copilot.adminReview.service": "Berdampak pada seluruh organisasi. Cek dependensi dan tugas. Belum diubah.",
-  "copilot.adminReview.suite": "Cek dependensi dan kebutuhan model. Belum diubah.",
+  "copilot.adminReview.required": "Tinjau dan kirim sendiri perubahan ini di Administrasi.",
+  "copilot.adminReview.contact":
+    "Administrator yang berwenang harus meninjau permintaan ini. Hubungi administrator di organisasi Anda. Tidak ada yang dikirim atau diubah.",
+  "copilot.adminReview.unavailable":
+    "Ruang kerja ini tidak menyediakan alat administrasi yang diperlukan. Tidak ada perubahan.",
+  "copilot.adminReview.open": "Tinjau di Administrasi",
+  "copilot.adminReview.notice":
+    "Pengumuman · Pilih audiens, saluran pengiriman, dan tingkat urgensi. Pengiriman tidak dapat dibatalkan. Belum ada pengumuman yang dikirim.",
+  "copilot.adminReview.service":
+    "Aplikasi · Menonaktifkan layanan memengaruhi semua orang di organisasi saat ini. Periksa dependensi dan tugas yang berjalan terlebih dahulu. Tidak ada layanan yang diubah.",
+  "copilot.adminReview.suite":
+    "Paket fitur · Tinjau perubahan terkait dan kebutuhan model untuk organisasi ini. Tidak ada paket yang diubah.",
   "copilot.adminReview.domains":
-    "Uji domain sebelum membatasi berbagi, undangan dan pesan. Jumlah terdampak belum diketahui. Belum diubah.",
-  "copilot.adminReview.transport": "HTTPS wajib dapat memblokir akses. Cek koneksi. Belum diubah.",
-  "copilot.adminReview.account": "Cek setiap aturan masuk atau sinkronisasi. Belum diubah.",
-  "copilot.adminReview.attention": "Pilih aplikasi dan jenis. P0 memicu peringatan mendesak. Belum diubah.",
+    "Domain tepercaya · Uji domain sebelum membatasi berbagi file, undangan tamu, dan pesan eksternal. Jumlah yang terdampak belum diketahui. Tidak ada aturan yang diubah.",
+  "copilot.adminReview.transport":
+    "Koneksi terenkripsi · Mewajibkan HTTPS dapat mengunci akses administrator. Verifikasi koneksi saat ini terlebih dahulu. Kebijakan tidak berubah.",
+  "copilot.adminReview.account":
+    "Akun dan kebijakan masuk · Temukan setelan masuk atau sinkronisasi direktori berdasarkan tugas. Tinjau setiap perubahan secara terpisah. Tidak ada perubahan.",
+  "copilot.adminReview.attention":
+    "Prioritas notifikasi · Pilih aplikasi dan jenisnya. P0 mengirim peringatan mendesak. Tidak ada penimpaan organisasi yang diubah.",
   "copilot.adminReview.knowledge":
-    "Cek sumber, indeks dan teks yang dapat dibaca. Pembuatan ulang semua indeks belum dimulai.",
-  "copilot.adminReview.scim": "Kendali SCIM memblokir suntingan manual. Cek provisi.",
-  "copilot.adminReview.certificate": "Cek sertifikat dan alamat sebelum mewajibkan HTTPS.",
+    "Pengetahuan · Pilih sumber, periksa pengindeksan, dan cari frasa yang dapat Anda baca. Pembuatan ulang penuh memengaruhi seluruh organisasi. Pembuatan ulang belum dimulai.",
+  "copilot.adminReview.scim":
+    "SCIM · Mengambil alih kendali struktur departemen akan menonaktifkan pengeditan manual. Periksa provisi sebelum mengubah kepemilikan.",
+  "copilot.adminReview.certificate":
+    "HTTPS dan kepercayaan perangkat · Periksa sertifikat dan alamat sebelum mewajibkan HTTPS.",
   "copilot.source.scheduled": "Tunggu sampai hasilnya dikonfirmasi. “{plan}” hanya menunjukkan jadwal.\n{rule}",
   "copilot.source.taskDone": "Tugas “{title}” ditandai selesai. Persyaratan tugas ini terpenuhi.",
   "copilot.source.approved": "“{title}” telah disetujui. Persyaratan persetujuan terpenuhi.",
@@ -71,21 +82,21 @@ export default {
   "copilot.source.alternative":
     "Saya belum dapat memastikan apakah salah satu syarat alternatif terpenuhi. Konfirmasikan syarat mana yang telah dipenuhi.",
   "copilot.source.requestedPeriod":
-    "Periodenya berbeda. Sebelum menentukan peringkat, dapatkan angka aktual yang sebanding untuk {period}. Total atau rata-rata periode lain tidak dapat menggantikannya.",
+    "Periodenya berbeda. Dapatkan angka yang sebanding untuk {period} sebelum membuat peringkat.",
   "copilot.source.taskOpen":
-    "Tugas “{title}” masih terbuka. Sebelum melanjutkan, periksa hasil kerja dan tandai tugas sebagai selesai.",
+    "Tunda dulu. Tugas “{title}” masih terbuka. Periksa hasil kerja dan tandai tugas sebagai selesai terlebih dahulu.",
   "copilot.source.approvalOpen":
-    "Belum ada persetujuan yang tercatat untuk “{title}”. Periksa permintaan dan hasilnya sebelum melanjutkan.",
+    "Tunda terlebih dahulu. Belum ada persetujuan yang tercatat untuk “{title}”. Periksa permintaan tersebut sebelum melanjutkan.",
   "copilot.source.ambiguous":
     "Beberapa catatan memiliki nama yang sama. Pastikan catatan mana yang berlaku sebelum melanjutkan.",
   "copilot.source.verify": "Bukti yang ada belum memastikan “{condition}”. Periksa prasyarat ini terlebih dahulu.",
   "copilot.source.revision": "Revisi #{revision}",
   "copilot.source.period":
-    "Sumber yang dipilih tidak mengonfirmasi angka untuk {subject} pada periode {period}. Dapatkan angka aktualnya. Total atau rata-rata periode lain tidak dapat menggantikannya.",
+    "Sumber yang dipilih tidak mengonfirmasi angka untuk {subject} pada periode {period}. Dapatkan angka aktualnya. Rata-rata dari periode lain tidak dapat menggantikannya.",
   "copilot.source.periods":
     "Angka-angka ini mencakup periode yang berbeda. Untuk membandingkannya, Anda memerlukan data dari periode yang sama.",
   "copilot.source.gap": "Bukti yang tersedia belum cukup untuk mengambil keputusan.",
-  "copilot.source.units": "Satuannya berbeda. Dasar konversi yang sama untuk keduanya tidak dapat diverifikasi.",
+  "copilot.source.units": "Satuannya berbeda. Dasar konversi yang sama tidak dapat diverifikasi.",
   "copilot.source.watch":
     "Sumber untuk “{alias}” menyebutkan status “{state}” yang ditandai oleh organisasi Anda untuk ditinjau. Periksa status terkini sebelum melanjutkan.",
   "copilot.source.pending":
@@ -102,14 +113,14 @@ export default {
   "copilot.output.editNotSaved":
     "Saya tidak dapat memastikan apakah perubahan sudah disimpan. Periksa bagian yang dipilih dan coba lagi.",
   "copilot.output.reviewDraft":
-    "Perubahan disimpan dalam draf. Naskah asli tidak berubah. Bandingkan versi di “Perubahan tertunda” sebelum memutuskan.",
+    "Perubahan disimpan dalam draf. Versi asli tidak berubah. Bandingkan versi di “Perubahan tertunda” sebelum memutuskan.",
   "copilot.output.preferenceUnderstood": "Baik. Saya akan mengikuti preferensi itu dalam percakapan ini.",
   "copilot.output.memoryNotSaved":
-    "Ini tidak disimpan di memori saya, jadi tidak akan saya ikuti nanti. Anda dapat menambahkannya di “Setelan”, bagian “Memori”.",
+    "Hal ini tidak disimpan di memori saya, jadi tidak akan saya ikuti nanti. Anda dapat menambahkannya di “Setelan”, bagian “Memori”.",
   "copilot.output.memoryOff":
-    "Memori saya nonaktif, jadi ini tidak disimpan dan tidak akan saya ikuti nanti. Jika organisasi Anda mengizinkan, Anda dapat mengaktifkannya di “Setelan”, bagian “Memori”.",
+    "Memori saya nonaktif, jadi hal ini tidak disimpan dan tidak akan saya ikuti nanti. Jika organisasi Anda mengizinkan, Anda dapat mengaktifkannya di “Setelan”, bagian “Memori”.",
   "copilot.attachment.noText":
-    "Tidak ada teks yang terbaca dalam file ini. Periksa setelan OCR untuk pindaian atau berikan salinan dengan teks yang bisa dipilih.",
+    "Tidak ada teks yang terbaca dalam file ini. Periksa setelan OCR untuk pindaian atau berikan salinan dengan teks yang dapat dipilih.",
   "copilot.briefing.calendar": "Kalender",
   "copilot.briefing.clear":
     "Ringkasan harian {day}: tidak ada agenda atau pesan masuk ruang kerja yang perlu ditindaklanjuti.",
@@ -122,18 +133,18 @@ export default {
   "copilot.briefing.intro": "Berikut ringkasan ruang kerja Anda untuk {day}.",
   "copilot.briefing.item": "{app}: {title}. {detail}.",
   "copilot.briefing.mail": "Email",
-  "copilot.briefing.office": "Dokumen, spreadsheet, dan presentasi",
+  "copilot.briefing.office": "Dokumen, Spreadsheet, dan Presentasi",
   "copilot.briefing.recent": "Pesan terbaru",
   "copilot.briefing.sites": "Situs",
   "copilot.briefing.speechFailed": "Ringkasan audio tidak dapat dibuat. Teks masih tersedia.",
   "copilot.briefing.speechMissing": "Belum ada model suara yang disiapkan untuk Copilot.",
-  "copilot.briefing.starts": "Mulai {time}",
-  "copilot.briefing.summary": "Ringkasan harian {day}: {count, number} sorotan dari {apps}.",
+  "copilot.briefing.starts": "Mulai pukul {time}",
+  "copilot.briefing.summary": "Ringkasan harian {day}: {count, plural, other {# sorotan}} di {apps}.",
   "copilot.briefing.task": "Tugas terbuka",
   "copilot.briefing.today": "Dijadwalkan hari ini",
   "copilot.briefing.todos": "Tugas",
   "copilot.call.budget":
-    "Anggaran agen rapat ini habis. Model berhenti menjawab dalam panggilan ini. Teks dan kontrol penyelenggara tetap tersedia.",
+    "Anggaran agen untuk rapat ini telah tercapai. Balasan model dihentikan untuk panggilan ini. Teks dan kontrol penyelenggara tetap berjalan.",
   "copilot.call.decisions": "Keputusan terakhir: {items}",
   "copilot.call.limit":
     "Batas per jam tercapai. Agen berhenti berbicara spontan hingga akhir jam ini. Panggil nama agen jika Anda memerlukan jawaban.",
@@ -141,24 +152,24 @@ export default {
   "copilot.call.openItems": "Tindak lanjut yang tertunda: {items}",
   "copilot.call.parked": "Topik yang ditunda: {items}",
   "copilot.call.privateUnknown":
-    "Saya tidak menemukan jawaban dalam sumber yang bisa dibaca oleh Anda dan penyelenggara. Untuk file dan email pribadi, tanyakan kepada agen ruang kerja Anda sendiri.",
+    "Saya tidak menemukan jawaban dalam sumber yang dapat dibaca oleh Anda dan penyelenggara. Untuk file dan email pribadi, tanyakan kepada Agen ruang kerja Anda sendiri.",
   "copilot.call.unknown":
-    "Saya tidak tahu. Tidak ada sumber rapat yang menjawabnya. Mau saya catat sebagai pertanyaan terbuka dalam notulen?",
-  "copilot.call.withheld": "Saya tidak bisa menjawab pertanyaan itu di sini.",
-  "copilot.call.presentFirst": "Tampilkan dulu file dalam rapat agar saya bisa menjelaskannya.",
+    "Saya tidak tahu. Tidak ada sumber rapat yang menjawabnya. Perlu saya catat sebagai pertanyaan terbuka dalam notulen?",
+  "copilot.call.withheld": "Saya tidak dapat menjawab pertanyaan itu di sini.",
+  "copilot.call.presentFirst": "Mulai presentasikan file terlebih dahulu agar saya dapat menjelaskannya.",
   "copilot.call.ready": "Saya di sini. Ada yang bisa saya bantu?",
   "copilot.call.failed": "Belum berhasil. Silakan ucapkan sekali lagi.",
   "copilot.context.unavailable": "Sumber yang disematkan tidak lagi tersedia.",
   "copilot.firstHour.name": "Hari pertama saya bersama agen ruang kerja",
   "copilot.firstHour.partner": "Tentukan langkah pertama bersama",
   "copilot.firstHour.partnerReason":
-    "Rekan yang Anda undang sudah bergabung. Buat tugas yang bisa Anda pantau bersama.",
+    "Rekan yang Anda undang sudah bergabung. Buat tugas yang dapat Anda berdua pantau bersama.",
   "copilot.firstHour.star": "Beri bintang pada “{name}”",
   "copilot.firstHour.starReason":
     "Anda baru saja mengunggah file ini. Beri bintang agar file tetap ada di “Berbintang”.",
   "copilot.firstHour.starUpload": "Beri bintang pada file yang diunggah",
   "copilot.firstHour.text":
-    "Anda mengaktifkan bantuan proaktif di ruang kerja ini. Buka “Permintaan” untuk meninjau, menyetujui, atau menolak usulan. Di “Izin dan persetujuan”, periksa aktivitas dan batalkan tindakan yang mendukung pembatalan.",
+    "Anda mengaktifkan bantuan proaktif di ruang kerja ini. Buka “Permintaan” untuk meninjau, menyetujui, atau menolak usulan. Buka “Izin dan persetujuan” untuk memeriksa aktivitas dan mengurungkan tindakan yang mendukung.",
   "copilot.firstHour.title": "Simpan “Hari pertama saya bersama agen ruang kerja” di File saya",
   "copilot.firstHour.why":
     "Anda mengaktifkan bantuan proaktif. Simpan catatan pribadi tentang tempat meninjau pekerjaan agen.",
@@ -174,7 +185,7 @@ export default {
   "copilot.flow.queued": "Alur masuk antrean. Periksa kemajuannya di bagian Aktivitas di Alur.",
   "copilot.flow.version": "Alur tidak dimulai. Pilih versi manual aktif di Alur dan coba lagi.",
   "copilot.highlights.author": "Pengirim",
-  "copilot.highlights.changed": "Pesan telah berubah. Buka sorotan terkini sebelum membuat keluaran.",
+  "copilot.highlights.changed": "Pesan telah berubah. Buka sorotan terkini sebelum membuat hasil.",
   "copilot.highlights.message": "Pesan",
   "copilot.highlights.name": "Sorotan chat — {author}",
   "copilot.highlights.noReply": "Draf balasan gagal dibuat. Coba lagi.",
@@ -182,7 +193,7 @@ export default {
   "copilot.highlights.source": "Pesan asli",
   "copilot.highlights.unavailable": "Hasil yang Anda buat sebelumnya tidak tersedia.",
   "copilot.history.chatSummary": "Ringkasan chat · {name}",
-  "copilot.history.chatWithDocuments": "Ringkasan chat dan dokumen · {name}",
+  "copilot.history.chatWithDocuments": "Ringkasan Chat dan Dokumen · {name}",
   "copilot.history.fileSummary": "Ringkasan file · {name}",
   "copilot.history.threadSummary": "Ringkasan utas · {name}",
   "copilot.history.unreadSummary": "Ringkasan pesan belum dibaca · {name}",
@@ -212,10 +223,10 @@ export default {
   "copilot.lookup.mail": "Email",
   "copilot.lookup.operation": "Operasi ruang kerja gagal.",
   "copilot.lookup.partial": "Hasil tidak dapat dibaca sepenuhnya. Pilih rentang yang lebih kecil.",
-  "copilot.lookup.rateLimited": "Batas permintaan layanan penelusuran tercapai. Coba lagi nanti.",
+  "copilot.lookup.rateLimited": "Batas permintaan layanan pencarian tercapai. Coba lagi nanti.",
   "copilot.lookup.row": "Baris yang diminta tidak tersedia.",
-  "copilot.lookup.sources": "Tidak semua penelusuran yang diminta dapat diverifikasi.",
-  "copilot.lookup.title": "Penyedia penelusuran tidak mengembalikan judul.",
+  "copilot.lookup.sources": "Tidak semua pencarian yang diminta dapat diverifikasi.",
+  "copilot.lookup.title": "Penyedia pencarian tidak mengembalikan judul.",
   "copilot.lookup.total": "Total yang diminta tidak dapat diverifikasi.",
   "copilot.lookup.unverified": "Saya tidak dapat memverifikasinya dari catatan yang dapat Anda akses.",
   "copilot.lookup.worksheet": "Lembar kerja yang diminta tidak dapat diverifikasi.",
@@ -251,13 +262,13 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Pengingat tugas ini tidak lagi aktif.",
   "copilot.notify.conversation.plan": "Asisten Anda telah menyiapkan tindak lanjut untuk ditinjau.",
   "copilot.notify.conversation.projects": "Proyek Anda perlu diperhatikan",
-  "copilot.notify.learning.memory": "Simpan preferensi yang berulang ini?",
-  "copilot.notify.learning.knowledge": "Tinjau topik berulang dan sumbernya.",
+  "copilot.notify.learning.memory": "Simpan preferensi berulang ini?",
+  "copilot.notify.learning.knowledge": "Tinjau topik berulang sebelum menambahkan definisi bisnis.",
   "copilot.notify.learning.skill": "Anda mengulangi tugas. Tinjau keterampilan yang disarankan.",
   "copilot.learning.preference":
     "Anda mengatakan “{preference}” pada tiga hari yang berbeda. Agar saya menerapkannya dalam percakapan berikutnya, minta saya mengingatnya.",
   "copilot.notify.conversation.proposal": "Agen Anda memiliki usulan untuk disetujui.",
-  "copilot.notify.conversation.work": "Agen telah menyelesaikan pekerjaan Anda.",
+  "copilot.notify.conversation.work": "Agen Anda telah menyelesaikan pekerjaan untuk Anda.",
   "copilot.notify.failure.budget":
     "{agent} telah menghabiskan anggaran hari ini dan akan kembali bekerja mandiri besok.",
   "copilot.notify.failure.modelUnavailable": "{agent} tidak dapat mengakses model AI organisasi dan akan mencoba lagi.",
@@ -270,10 +281,10 @@ export default {
   "copilot.notify.failure.other": "{agent} tidak dapat menyelesaikan tugasnya",
   "copilot.notify.failure.unreadable": "{agent} tidak dapat membaca {subject}",
   "copilot.notify.feedback.reason.inaccurate": "Tidak akurat",
-  "copilot.notify.feedback.reason.missing_sources": "Sumber tidak ada",
+  "copilot.notify.feedback.reason.missing_sources": "Tidak ada sumber",
   "copilot.notify.feedback.reason.not_what_i_asked": "Tidak sesuai permintaan",
   "copilot.notify.feedback.reason.other": "Lainnya",
-  "copilot.notify.feedback.reason.out_of_date": "Informasi usang",
+  "copilot.notify.feedback.reason.out_of_date": "Sudah usang",
   "copilot.notify.feedback.reason.tone_or_style": "Nada atau gaya",
   "copilot.notify.feedback.reason.unsafe_or_inappropriate": "Tidak aman atau tidak pantas",
   "copilot.notify.feedback.resolved.body": "{summary}",
@@ -283,31 +294,31 @@ export default {
   "copilot.notify.feedback.spike.title": "Lonjakan masukan negatif AI untuk {target}",
   "copilot.notify.meetingRecapLink": "Notulen rapat yang Anda lewatkan sudah siap",
   "copilot.notify.pendingChange.body": "{facts}",
-  "copilot.notify.pendingChange.cellsAdded": "Sel ditambahkan: {count, number}",
-  "copilot.notify.pendingChange.cellsChanged": "Sel diubah: {count, number}",
-  "copilot.notify.pendingChange.cellsRemoved": "Sel dihapus: {count, number}",
-  "copilot.notify.pendingChange.formulasChanged": "Rumus diubah: {count, number}",
-  "copilot.notify.pendingChange.paragraphsAdded": "Paragraf ditambahkan: {count, number}",
-  "copilot.notify.pendingChange.paragraphsChanged": "Paragraf diubah: {count, number}",
-  "copilot.notify.pendingChange.paragraphsRemoved": "Paragraf dihapus: {count, number}",
+  "copilot.notify.pendingChange.cellsAdded": "{count, plural, other {# sel ditambahkan}}",
+  "copilot.notify.pendingChange.cellsChanged": "{count, plural, other {# sel diubah}}",
+  "copilot.notify.pendingChange.cellsRemoved": "{count, plural, other {# sel dihapus}}",
+  "copilot.notify.pendingChange.formulasChanged": "{count, plural, other {# rumus diubah}}",
+  "copilot.notify.pendingChange.paragraphsAdded": "{count, plural, other {# paragraf ditambahkan}}",
+  "copilot.notify.pendingChange.paragraphsChanged": "{count, plural, other {# paragraf diubah}}",
+  "copilot.notify.pendingChange.paragraphsRemoved": "{count, plural, other {# paragraf dihapus}}",
   "copilot.notify.pendingChange.review": "Bandingkan draf dengan versi asli sebelum menggabungkan.",
   "copilot.notify.pendingChange.request.recipients":
-    "Penerima: {names}{more, plural, =0 {} other { (+{more, number})}}",
-  "copilot.notify.pendingChange.request.external": "Menjangkau luar organisasi",
-  "copilot.notify.pendingChange.request.externalNames": "Menjangkau luar organisasi ({names})",
+    "Penerima: {names}{more, plural, =0 {} other { (+{more, number} lainnya)}}",
+  "copilot.notify.pendingChange.request.external": "Menjangkau pihak di luar organisasi",
+  "copilot.notify.pendingChange.request.externalNames": "Menjangkau pihak di luar organisasi ({names})",
   "copilot.notify.pendingChange.request.amounts": "Nominal: {amounts}",
-  "copilot.notify.pendingChange.request.people": "Orang yang terdampak: {count, number}",
-  "copilot.notify.pendingChange.request.irreversible": "Tidak dapat diurungkan setelah dikonfirmasi",
+  "copilot.notify.pendingChange.request.people": "{count, plural, other {Memengaruhi # orang}}",
+  "copilot.notify.pendingChange.request.irreversible": "Tidak dapat dibatalkan setelah dikonfirmasi",
   "copilot.notify.pendingChange.request.review": "Periksa detailnya sebelum mengonfirmasi.",
-  "copilot.notify.pendingChange.rowsAdded": "Baris ditambahkan: {count, number}",
-  "copilot.notify.pendingChange.rowsChanged": "Baris diubah: {count, number}",
-  "copilot.notify.pendingChange.rowsRemoved": "Baris dihapus: {count, number}",
-  "copilot.notify.pendingChange.sheetsAdded": "Sheet ditambahkan: {count, number}",
-  "copilot.notify.pendingChange.sheetsDeleted": "Sheet dihapus: {count, number}",
-  "copilot.notify.pendingChange.slidesAdded": "Slide ditambahkan: {count, number}",
-  "copilot.notify.pendingChange.slidesChanged": "Slide diubah: {count, number}",
-  "copilot.notify.pendingChange.slidesRemoved": "Slide dihapus: {count, number}",
-  "copilot.notify.pendingChange.tablesDeleted": "Tabel dihapus: {count, number}",
+  "copilot.notify.pendingChange.rowsAdded": "{count, plural, other {# baris ditambahkan}}",
+  "copilot.notify.pendingChange.rowsChanged": "{count, plural, other {# baris diubah}}",
+  "copilot.notify.pendingChange.rowsRemoved": "{count, plural, other {# baris dihapus}}",
+  "copilot.notify.pendingChange.sheetsAdded": "{count, plural, other {# sheet ditambahkan}}",
+  "copilot.notify.pendingChange.sheetsDeleted": "{count, plural, other {# sheet dihapus}}",
+  "copilot.notify.pendingChange.slidesAdded": "{count, plural, other {# slide ditambahkan}}",
+  "copilot.notify.pendingChange.slidesChanged": "{count, plural, other {# slide diubah}}",
+  "copilot.notify.pendingChange.slidesRemoved": "{count, plural, other {# slide dihapus}}",
+  "copilot.notify.pendingChange.tablesDeleted": "{count, plural, other {# tabel dihapus}}",
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body":
     "Konfirmasi yang hanya melalui kartu ini dipilih sebagai sampel verifikasi manual.",
@@ -320,13 +331,13 @@ export default {
   "copilot.output.newSite":
     "Situs baru diminta. Gunakan sites_project_create dan edit hanya ID yang dikembalikan pada eksekusi ini.",
   "copilot.output.reviewRequired":
-    "File ini perlu ditinjau, tetapi organisasi menonaktifkan pohon kerja. Tidak ada perubahan yang disimpan. Hentikan pengeditan. Jangan coba lagi dengan alat lain, mengubah setelan, atau membuat salinan. Laporkan pengeditan yang diblokir terpisah dari perubahan yang berhasil.",
+    "File ini perlu ditinjau, tetapi organisasi menonaktifkan pohon kerja. Tidak ada perubahan yang disimpan. Hentikan pengeditan file ini. Jangan coba lagi dengan alat lain, ubah setelan, atau buat salinan. Laporkan pengeditan yang diblokir secara terpisah dari perubahan yang berhasil.",
   "copilot.output.incompleteCall":
     "Permintaan terakhir ke alat tidak lengkap dan tidak dijalankan. Periksa langkah sebelumnya sebelum melanjutkan.",
   "copilot.output.unverified":
     "Draf telah disimpan. Saya mencapai batas sebelum dapat memverifikasi semua perubahan yang diminta.",
   "copilot.policy.asks":
-    "{effect, select, external {Tindakan ini menjangkau luar ruang kerja. } destructive {Tindakan ini tidak dapat diurungkan. } other {}}Agen bertanya terlebih dahulu. {basis}",
+    "{effect, select, external {Tindakan ini menjangkau ke luar ruang kerja. } destructive {Tindakan ini tidak dapat diurungkan. } other {}}Agen bertanya terlebih dahulu. {basis}",
   "copilot.policy.basis": "“{rule}” disetel ke “{value}”. Sumber: {level}{locked, select, yes { (dikunci)} other {}}.",
   "copilot.policy.explains":
     "{decision, select, allowed {Agen boleh menggunakannya.} ask {Agen bertanya kepada pemiliknya terlebih dahulu.} other {Agen tidak boleh menggunakannya.}} {basis}",
@@ -343,7 +354,7 @@ export default {
   "copilot.policy.locked": "Dikunci oleh {level}: {reason}",
   "copilot.policy.refused": "Tidak dapat menetapkan {key} ke {value} untuk agen ini. {reason}",
   "copilot.policy.refuses":
-    "{what, select, appointing {Agen tidak dapat ditunjuk untuk peran ini di sini.} hearing {Agen tidak boleh mendengarkan rapat di sini.} guests {Agen tidak boleh mendengarkan rapat saat ada tamu.} managed {Agen ruang tidak boleh berjalan dalam mode terkelola di sini.} other {Agen organisasi tidak dapat ditunjuk ke ruang di sini.}} {basis}",
+    "{what, select, appointing {Agen tidak dapat ditunjuk untuk peran ini di sini.} hearing {Agen tidak boleh menyimak rapat di sini.} guests {Agen tidak boleh menyimak rapat saat ada tamu.} managed {Agen ruang tidak boleh berjalan dalam mode terkelola di sini.} other {Agen organisasi tidak dapat ditunjuk ke ruang di sini.}} {basis}",
   "copilot.policy.unknown": "{key} bukan aturan agen.",
   "copilot.policy.value.ask": "Tanya dahulu",
   "copilot.policy.value.change": "Boleh mengubah",
@@ -357,7 +368,7 @@ export default {
   "copilot.research.contact": "Kontak",
   "copilot.research.documents": "Layanan akses dokumen tidak tersedia.",
   "copilot.research.findings": "Temuan",
-  "copilot.research.notFound": "Laporan riset tersebut tidak ditemukan di laporan Anda.",
+  "copilot.research.notFound": "Anda tidak memiliki laporan riset tersebut.",
   "copilot.research.protected": "File yang dilindungi tidak dapat dikirim ke Copilot untuk laporan riset.",
   "copilot.research.question": "Masukkan pertanyaan atau topik riset.",
   "copilot.research.sources": "Sumber",
@@ -377,15 +388,15 @@ export default {
   "copilot.secretary.open": "Tugas terbuka",
   "copilot.secretary.partial": "Hanya {limit, number} permintaan terakhir yang disetujui yang diperiksa.",
   "copilot.secretary.reference": "Konteks pendukung",
-  "copilot.secretary.replies": "Balasan saya di rangkaian pesan",
+  "copilot.secretary.replies": "Balasan saya di utas",
   "copilot.secretary.reply": "Balas ke {recipients}",
   "copilot.secretary.report": "Laporan mingguan",
   "copilot.secretary.review": "Tinjau balasan yang Anda siapkan.",
   "copilot.secretary.reviewMinutes":
-    "Periksa siapa yang benar-benar hadir dan teks persisnya. Setiap penerima akan mendapatkan satu notifikasi ruang kerja.",
+    "Tinjau peserta yang benar-benar hadir dan ketepatan teksnya. Setiap penerima akan menerima satu notifikasi ruang kerja.",
   "copilot.secretary.shareMinutes": "Kirim sorotan rapat kepada peserta",
   "copilot.secretary.shorten":
-    "Balasan terlalu panjang untuk ditampilkan sepenuhnya saat persetujuan. Persingkat di sini lalu pilih “Tinjau sebelum mengirim” lagi.",
+    "Balasan ini terlalu panjang untuk ditampilkan sepenuhnya saat persetujuan. Persingkat di sini, lalu pilih “Tinjau” sebelum mengirim ulang.",
   "copilot.secretary.unavailable": "Catatan persetujuan tidak tersedia",
   "copilot.secretary.unverified":
     "Belum ada tugas selesai atau permintaan disetujui yang terverifikasi. Tambahkan hasil kerja yang sudah dikonfirmasi beserta sumbernya.",
@@ -397,8 +408,8 @@ export default {
   "copilot.skill.shared":
     "{owner} membagikan keterampilan ini kepada Anda. Buat salinan sendiri untuk mengaktifkannya.",
   "copilot.refusal.proactive":
-    "Agen Anda tidak diizinkan bekerja sendiri. Aktifkan kerja mandiri sebelum mengaktifkan tindakan terjadwal.",
-  "copilot.refusal.tool": "Agen Anda tidak boleh memakai salah satu alat ini. {reason}",
+    "Agen Anda tidak diizinkan bekerja secara mandiri. Aktifkan fitur tersebut sebelum mengaktifkan tindakan terjadwal.",
+  "copilot.refusal.tool": "Agen Anda tidak boleh menggunakan salah satu alat ini. {reason}",
   "copilot.refusal.memory": "Memori agen Anda dinonaktifkan, jadi agen tidak menyimpan catatan.",
   "copilot.notify.feedback.open": "Buka masukan AI",
   "copilot.notify.feedback.output": "Buka hasil {id}",
@@ -409,50 +420,52 @@ export default {
   "copilot.device.refused.person":
     "Hanya Anda sendiri yang dapat menggunakan agen di komputer Anda, dan hanya sebagai anggota organisasi.",
   "copilot.device.refused.rule": "Organisasi Anda tidak mengizinkan agen ini di komputer pribadi.",
-  "copilot.device.refused.permission": "Organisasi Anda tidak mengizinkan izin ini.",
+  "copilot.device.refused.permission": "Organisasi Anda tidak memperbolehkan izin ini.",
   "copilot.device.refused.held":
-    "{name} hanya bekerja seperti di terminal Anda sendiri. Hapus jika Anda tidak menginginkannya.",
+    "{name} hanya bekerja seperti di terminal Anda sendiri. Untuk berhenti menggunakannya dengan cara tersebut, hapus agen ini.",
   "copilot.device.refused.unknown": "Agen ini tidak lagi terhubung.",
   "copilot.device.refused.there": "Izin ini hanya dapat diberikan di komputer itu sendiri.",
   "copilot.device.refused.choice": "Agen tidak menawarkan model, tingkat penalaran, atau kecepatan ini.",
   "copilot.device.refused.many": "Anda tidak dapat menghubungkan agen lagi. Hapus satu terlebih dahulu.",
   "copilot.device.refused.remote":
-    "{name} di {device} hanya menerima pertanyaan dari komputer itu. Untuk bertanya dari tempat lain, izinkan di setelan pada komputer itu.",
+    "{name} di {device} hanya menerima pertanyaan dari komputer itu. Untuk bertanya dari tempat lain, izinkan di Setelan pada komputer itu.",
   "copilot.device.refused.attachments":
-    "File tidak dapat diberikan ke agen ini. Organisasi Anda hanya mengizinkannya menerima yang Anda ketik.",
-  "copilot.device.refused.handover": "Tidak ada agen di komputer Anda yang siap mengambil pekerjaan dari asisten Anda.",
+    "File tidak dapat diberikan ke agen ini. Organisasi Anda hanya mengizinkannya menerima teks yang Anda ketik.",
+  "copilot.device.refused.handover": "Tidak ada agen di komputer Anda yang siap menerima tugas dari asisten Anda.",
   "copilot.device.refused.hold": "Pertanyaan ini tidak bisa lagi dijawab untuk seluruh percakapan.",
   "copilot.device.refused.administrator": "Hanya administrator yang dapat melihat versi yang sedang digunakan.",
   "copilot.device.refused.task": "Pekerjaan ini tidak lagi disimpan.",
   "copilot.device.offline": "{device} sedang offline. Buka Open Workspace di sana, lalu coba lagi.",
   "copilot.review.capacity":
-    "Untuk {amount}, dengan maksimum {limit} per grup dan {reserve} grup cadangan, perlu minimal {minimum} grup. Hitung ulang?",
-  "copilot.review.equation": "Hasilnya tidak cocok. {left} {op} {right} = {value}. Hitung ulang?",
-  "copilot.review.recalculate": "Perbaiki dengan {calculation}",
-  "copilot.review.showInputs": "Tampilkan angka dan sumbernya dahulu",
+    "Untuk {amount} dengan maksimum {limit} per grup, termasuk {reserve} cadangan, minimumnya adalah {minimum}. Haruskah saya menghitung ulang atau memeriksa inputnya bersama Anda?",
+  "copilot.review.equation":
+    "Perhitungannya tidak cocok. {left} {op} {right} = {value}. Haruskah saya menghitung ulang atau memeriksa inputnya bersama Anda?",
+  "copilot.review.recalculate": "Revisi jawaban menggunakan {calculation}",
+  "copilot.review.showInputs": "Tampilkan input dan sumbernya terlebih dahulu",
   "copilot.review.file":
-    "File yang disebutkan tidak dapat diverifikasi. Bisakah Anda membagikan salinan yang terbaca atau memberi arahan?",
+    "Saya tidak dapat memverifikasi file yang Anda sebutkan. Bisakah Anda membagikan salinan yang dapat dibaca atau memberi tahu cara melanjutkannya?",
   "copilot.review.narrow":
     "Materi terlalu banyak untuk satu jawaban. Balas hanya dengan nama file. File mana yang perlu saya baca dahulu?",
-  "copilot.review.missing": "Bagaimana selanjutnya? Anda juga bisa melengkapi detail di sini.",
+  "copilot.review.missing":
+    "Bagaimana sebaiknya saya melanjutkan? Anda juga dapat melengkapi detail yang kurang di sini.",
   "copilot.review.readAgain": "Baca ulang sumber yang dibagikan",
   "copilot.review.partial": "Gunakan data terverifikasi dan tandai kekurangannya",
   "copilot.device.failed": "{name} di {device} tidak dapat menyelesaikannya.",
   "copilot.device.removed": "{name} di {device} tidak lagi terhubung.",
   "copilot.device.lost": "{device} tidak dapat dijangkau lagi sehingga {name} berhenti.",
-  "copilot.device.unserved": "Ruang kerja dimulai ulang sehingga {name} berhenti. Minta sekali lagi.",
+  "copilot.device.unserved": "Ruang kerja dimulai ulang sehingga {name} berhenti. Silakan minta lagi.",
   "copilot.device.ask.hand": "Serahkan pekerjaan ini kepada {name} di {device}? {title}",
   "copilot.device.ask.command": "{name} di {device} ingin menjalankan: {title}",
   "copilot.device.ask.outside":
-    "{name} di {device} ingin menjalankan ini dengan akses jaringan dan login Anda di komputer tersebut: {title}",
+    "{name} di {device} ingin menjalankan ini dengan akses jaringan dan sesi login Anda di komputer tersebut: {title}",
   "copilot.device.ask.edit": "{name} di {device} ingin mengubah: {title}",
   "copilot.device.ask.read": "{name} di {device} ingin membaca: {title}",
   "copilot.device.ask.fetch": "{name} di {device} ingin membuka: {title}",
   "copilot.device.ask.other": "{name} di {device} meminta izin Anda: {title}",
-  "copilot.device.problem.signed_out": "{name} belum login di {device}. Login di komputer tersebut.",
+  "copilot.device.problem.signed_out": "{name} di {device} belum login. Login di komputer tersebut terlebih dahulu.",
   "copilot.device.problem.no_key":
-    "{name} tidak memiliki kunci API yang valid di {device}. Tambahkan dulu di komputer tersebut.",
+    "{name} di {device} tidak memiliki kunci API yang berfungsi. Tambahkan terlebih dahulu di komputer tersebut.",
   "copilot.device.problem.missing": "{name} tidak lagi terinstal di {device}.",
-  "copilot.device.problem.failed": "{name} tidak dapat dimulai di {device}. Periksa di setelan pada komputer itu.",
+  "copilot.device.problem.failed": "{name} di {device} tidak dapat dimulai. Periksa di Setelan pada komputer tersebut.",
   "copilot.device.problem.stopped": "Organisasi Anda menghentikan versi {name} ini. Perbarui di {device}.",
 };

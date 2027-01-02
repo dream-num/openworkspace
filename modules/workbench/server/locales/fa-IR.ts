@@ -1,4 +1,4 @@
 export default {
-  "workbench.upload.app": "فضای کاری",
+  "workbench.upload.app": "میز کار",
   "workbench.upload.backgrounds": "پس‌زمینه‌ها",
 };

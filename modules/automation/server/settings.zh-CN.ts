@@ -104,7 +104,7 @@ export default {
   },
   "automation.peopleAddServers": {
     label: "允许成员添加个人 MCP 服务器",
-    description: "允许成员在“设置 › 连接”中添加仅供本人使用的 MCP 服务器。组织的连接政策仍然适用。",
+    description: "允许成员在“设置 › 连接”中添加仅供本人使用的 MCP 服务器。组织的连接策略仍然适用。",
   },
   "automation.researchWeb": {
     label: "允许流程调研时搜索网页",

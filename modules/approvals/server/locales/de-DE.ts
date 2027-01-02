@@ -9,7 +9,7 @@ export default {
   "approvals.design.coverage":
     "Keine berechtigte Person hat ein nutzbares Limit. Prüfen Sie Vorgesetzte, Rollen und Limits.",
   "approvals.design.partial":
-    "Für manche Antragsteller fehlt die Freigabe. Testen Sie ihre Abläufe vor der Veröffentlichung.",
+    "Für manche Antragsteller gibt es keine berechtigte Prüfperson. Testen Sie deren Abläufe vor der Veröffentlichung.",
   "approvals.route.amountRequired": "Geben Sie einen Betrag ein, um zu ermitteln, wer {step} genehmigen kann.",
   "approvals.route.templateLimit": "Vorlagenlimit",
   "approvals.hub.definition": "Fachliche Definition aktualisieren · {name}",
@@ -27,26 +27,26 @@ export default {
   "approvals.design.unconfirmed":
     "Die Anweisungen reichen nicht aus, um die vorgeschlagene Prüfperson zu bestätigen. Geben Sie den vollständigen Namen oder die geschäftliche E-Mail-Adresse an und versuchen Sie es erneut.",
   "approvals.design.requester":
-    "Diese Person darf mit dieser Vorlage keinen Antrag stellen. Wählen Sie eine berechtigte Person.",
+    "Diese Person darf mit dieser Vorlage keinen Antrag stellen. Wählen Sie eine berechtigte Person aus.",
   "approvals.design.override": "Pro Abteilung gilt nur ein Weg. Fassen Sie doppelte Wege zusammen.",
   "approvals.design.person":
     "Geben Sie die geschäftliche E-Mail-Adresse von {name} an, um eine aktive Prüfperson eindeutig zu bestimmen.",
   "approvals.design.name": "Geben Sie einen Vorlagennamen ein.",
   "approvals.design.heads":
     "Jede ausgewählte Abteilung braucht eine aktive Leitung. Eine gemeinsame Prüfung erfordert mindestens zwei verschiedene Personen.",
-  "approvals.design.inactive": "Eine Prüfperson ist nicht verfügbar. Wählen Sie ein aktives Mitglied.",
+  "approvals.design.inactive": "Eine Prüfperson ist nicht verfügbar. Wählen Sie ein aktives Mitglied aus.",
   "approvals.design.structure": "Prüfen Sie Felder, Genehmigungsziele und Verzweigungen.",
   "approvals.design.fields": "Fügen Sie ein Feld hinzu und geben Sie jedem Feld eine eindeutige ID.",
   "approvals.design.audience": "Wählen Sie aus, wer diesen Antrag stellen darf.",
   "approvals.design.timing": "Die Eskalation muss nach der ersten Erinnerung liegen.",
   "approvals.design.depth": "Reduzieren Sie die Anzahl verschachtelter Bedingungen.",
-  "approvals.design.field": "Die Bedingung verweist auf ein fehlendes Feld. Wählen Sie erneut ein Feld.",
+  "approvals.design.field": "Die Bedingung verweist auf ein fehlendes Feld. Wählen Sie erneut ein Feld aus.",
   "approvals.design.value": "Geben Sie einen Vergleichswert ein.",
   "approvals.design.duplicateId": "Jeder Schritt braucht eine eindeutige ID.",
   "approvals.design.shadow": "Ein früherer Zweig hat dieselbe Bedingung. Dieser Zweig kann nicht ausgeführt werden.",
-  "approvals.design.reviewer": "Geben Sie einen Namen ein und wählen Sie eine Prüfperson.",
-  "approvals.design.departments": "Wählen Sie mindestens zwei verschiedene Abteilungen.",
-  "approvals.design.stop": "Wählen Sie einen Endpunkt und ggf. das erforderliche Betragsfeld.",
+  "approvals.design.reviewer": "Geben Sie einen Namen ein und wählen Sie eine Prüfperson aus.",
+  "approvals.design.departments": "Wählen Sie mindestens zwei verschiedene Abteilungen aus.",
+  "approvals.design.stop": "Wählen Sie einen Endpunkt und ggf. das erforderliche Betragsfeld aus.",
   "approvals.design.repeat": "Benachbarte Schritte haben dieselbe Prüferregel. Prüfen Sie, ob beide erforderlich sind.",
   "approvals.design.empty": "Fügen Sie einen Genehmigungsschritt hinzu.",
   "approvals.design.changed":
@@ -54,9 +54,9 @@ export default {
   "approvals.design.model":
     "Der Assistent konnte diese Änderung nicht entwerfen. Geben Sie Schritte und Prüfpersonen an oder bearbeiten Sie sie manuell.",
   "approvals.design.noModel":
-    "Bitten Sie die Administration, unter KI-Modelle Entwürfe für Genehmigungen zu aktivieren, oder bearbeiten Sie manuell.",
+    "Bitten Sie die Administration, unter „KI-Modelle“ Entwürfe für Genehmigungen zu aktivieren, oder bearbeiten Sie den Entwurf manuell.",
   "approvals.design.missing": "Der gewählte Schritt ist nicht mehr verfügbar. Aktualisieren Sie den Entwurf.",
-  "approvals.design.ambiguous": "Wählen Sie im Organisationsverzeichnis eine eindeutige Abteilung.",
+  "approvals.design.ambiguous": "Wählen Sie im Organisationsverzeichnis eine eindeutige Abteilung aus.",
   "approvals.design.review": "Prüfen Sie vor der Veröffentlichung genau diesen Entwurf.",
   "approvals.category.general": "Allgemein",
   "approvals.category.hr": "Personalwesen",
@@ -68,8 +68,9 @@ export default {
   "approvals.category.project": "Projekte",
   "approvals.category.it": "IT und Zugriff",
   "approvals.category.other": "Sonstiges",
-  "approvals.error.inactiveCategory": "Wählen Sie eine aktive Geschäftskategorie und versuchen Sie es erneut.",
-  "approvals.error.categoryChange": "Wählen Sie eine gültige Kategorie und lassen Sie mindestens eine Kategorie aktiv.",
+  "approvals.error.inactiveCategory": "Wählen Sie eine aktive Geschäftskategorie aus und versuchen Sie es erneut.",
+  "approvals.error.categoryChange":
+    "Wählen Sie eine gültige Kategorie aus und lassen Sie mindestens eine Kategorie aktiv.",
   "approvals.error.categoryUsed":
     "Verschieben Sie die Vorlagen oder führen Sie die Kategorie vor dem Deaktivieren mit einer anderen zusammen.",
   "approvals.error.categoryName": "Geben Sie einen eindeutigen Kategorienamen ein.",
@@ -84,10 +85,10 @@ export default {
   "approvals.route.departments":
     "Für {step} sind berechtigte Prüfpersonen aus mindestens zwei Abteilungen nötig. Prüfen Sie die Abteilungsleitungen und doppelte Zuweisungen.",
   "approvals.error.awayConflict":
-    "Die gewählte Vertretung ist in diesem Zeitraum abwesend. Wählen Sie eine andere Person.",
-  "approvals.error.coverScope": "Wählen Sie eine veröffentlichte Vorlage für die Delegierung.",
+    "Die gewählte Vertretung ist in diesem Zeitraum abwesend. Wählen Sie eine andere Person aus.",
+  "approvals.error.coverScope": "Wählen Sie eine veröffentlichte Vorlage für die Delegierung aus.",
   "approvals.error.existingCover":
-    "Eine Vertretung ist bereits geplant. Prüfen Sie sie im Genehmigungscenter, bevor Sie eine neue einrichten.",
+    "Es ist bereits eine Vertretung geplant. Prüfen Sie diese unter „Genehmigungen“, bevor Sie eine neue einrichten.",
   "approvals.route.awayConflict":
     "Die Vertretung ist ebenfalls abwesend. Die ursprüngliche Prüfperson ({step}) wurde beibehalten.",
   "approvals.progress.upcoming": "Anstehende Prüfung",
@@ -100,7 +101,7 @@ export default {
   "approvals.attention.today": "Der Genehmigungsschritt ist heute fällig.",
   "approvals.attention.question": "„{title}“ genehmigen?",
   "approvals.error.selfLink": "Ein Antrag kann nicht auf sich selbst verweisen.",
-  "approvals.error.attachment": "Wählen Sie eine Datei zum Anhängen.",
+  "approvals.error.attachment": "Wählen Sie eine Datei zum Anhängen aus.",
   "approvals.error.requestMissing": "Genehmigungsantrag nicht gefunden oder keine Leseberechtigung.",
   "approvals.error.management":
     "Zum Verwalten von Genehmigungsvorlagen ist das Recht approvals.templates.manage erforderlich.",
@@ -116,10 +117,10 @@ export default {
   "approvals.error.unpublished": "Anträge sind nur mit veröffentlichten Genehmigungsvorlagen möglich.",
   "approvals.error.audience": "Sie gehören nicht zum zugelassenen Personenkreis für diese Vorlage.",
   "approvals.error.paused":
-    "Ihr persönlicher Arbeitsbereichsagent ist pausiert oder inaktiv und kann keine Anträge entscheiden.",
+    "Ihr persönlicher Arbeitsbereich-Agent ist pausiert oder inaktiv und kann keine Anträge entscheiden.",
   "approvals.error.adHoc":
     "Ohne ausdrückliche Delegierung für eine Vorlage dürfen Agenten keine Einzelfallanträge entscheiden.",
-  "approvals.error.expired": "Ihre Genehmigungsvollmacht für den Agenten für diese Vorlage ist abgelaufen.",
+  "approvals.error.expired": "Ihre ausdrückliche Genehmigungsvollmacht des Agenten für diese Vorlage ist abgelaufen.",
   "approvals.error.agent": "Ihre ausdrückliche Genehmigungsvollmacht gilt nicht für diesen Agenten.",
   "approvals.error.allowApprove": "Ihre Vollmacht erlaubt keine Genehmigung von Anträgen dieser Vorlage.",
   "approvals.error.allowDecline": "Ihre Vollmacht erlaubt keine Ablehnung von Anträgen dieser Vorlage.",
@@ -129,8 +130,8 @@ export default {
   "approvals.error.self": "Niemand darf den eigenen Antrag genehmigen oder ablehnen.",
   "approvals.error.assignmentChanged":
     "Der Genehmigungsschritt hat sich geändert. Aktualisieren und prüfen Sie den Antrag erneut.",
-  "approvals.error.inactive": "Kein aktiver Genehmigungsschritt wartet auf eine Entscheidung.",
-  "approvals.error.assigned": "Sie sind für diesen Schritt nicht zur Genehmigung eingeteilt.",
+  "approvals.error.inactive": "Es wartet kein aktiver Genehmigungsschritt auf eine Entscheidung.",
+  "approvals.error.assigned": "Sie sind dem aktuellen Schritt nicht als genehmigende Person zugewiesen.",
   "approvals.error.decided": "Sie haben für diesen Schritt bereits eine Genehmigung erfasst.",
   "approvals.error.signIn": "Nur eine angemeldete natürliche Person mit Genehmigungsrecht darf den Antrag zurückgeben.",
   "approvals.error.reason": "Geben Sie bei der Rückgabe im Kommentar die nötigen Änderungen an.",
@@ -161,7 +162,7 @@ export default {
   "approvals.error.maxAmount": "Bei der Agentenvollmacht muss maxAmount eine endliche Zahl ab null sein.",
   "approvals.error.retention":
     "Der Dienst für Aufbewahrung und rechtliche Sperren ist nicht verfügbar. Die endgültige Löschung der Genehmigungsdaten wurde abgelehnt.",
-  "approvals.error.cardSignIn": "Nur angemeldete Personen dürfen auf Genehmigungskarten im Chat entscheiden.",
+  "approvals.error.cardSignIn": "Nur angemeldete Personen dürfen über Genehmigungskarten im Chat entscheiden.",
   "approvals.error.cardMissing": "Genehmigungskarte nicht gefunden oder nicht zu dieser Nachricht passend.",
   "approvals.error.cardOwner": "Diese Karte wurde für einen anderen Genehmiger ausgestellt.",
   "approvals.error.missing": "Genehmigungsantrag nicht gefunden.",
@@ -192,7 +193,7 @@ export default {
   "approvals.hub.agent": "Agentenbestätigung",
   "approvals.record.autoPassed": "Automatisch genehmigt: bereits zuvor von {name} genehmigt",
   "approvals.record.revision": "Erneute Einreichung Nr. {count}",
-  "approvals.record.resubmitted": "Bearbeitet und erneut eingereicht (Fassung Nr. {count}).",
+  "approvals.record.resubmitted": "Bearbeitet und erneut eingereicht (Überarbeitung Nr. {count}).",
   "approvals.record.withdrawn": "Zurückgezogen: {reason}",
   "approvals.record.added": "{actor} hat {user} zur Genehmigung hinzugefügt",
   "approvals.record.inserted": "Eingefügt von {actor}",
@@ -201,9 +202,9 @@ export default {
     "Genehmiger hinzugefügt ({position, select, current_step {aktueller Schritt} other {nächster Schritt}}).",
   "approvals.record.reminded": "Erinnerung an ausstehende Genehmiger für „{step}“ gesendet.",
   "approvals.record.none":
-    "Außer dem Antragsteller bleibt kein berechtigter Genehmiger. Selbstgenehmigung ist verboten.",
+    "Außer dem Antragsteller gibt es keinen berechtigten Genehmiger. Eine Selbstgenehmigung ist nicht zulässig.",
   "approvals.record.noneAfter":
-    "Nach erneuter Einreichung bleibt außer dem Antragsteller kein berechtigter Genehmiger. Selbstgenehmigung ist verboten.",
+    "Nach erneuter Einreichung gibt es außer dem Antragsteller keinen berechtigten Genehmiger. Eine Selbstgenehmigung ist nicht zulässig.",
   "approvals.route.level": "{step} (Ebene {level})",
   "approvals.route.roles": "Der Dienst für Organisationsrollen ist nicht verfügbar.",
   "approvals.route.inherited": "Von Abteilung {department} übernommen",
@@ -213,34 +214,35 @@ export default {
   "approvals.route.head": "Abteilungsleitung erreicht",
   "approvals.route.top": "Schritt „{step}“ hat die oberste Hierarchieebene vor Erfüllung der Stoppbedingung erreicht.",
   "approvals.route.depth": "{step} (Abteilungsebene {level})",
-  "approvals.route.negative": "Schritt „{step}“: Der Betrag für die DoA-Grenzprüfung darf nicht negativ sein.",
+  "approvals.route.negative": "Der Genehmigungsbetrag für {step} darf nicht negativ sein.",
   "approvals.route.exchange":
-    "Schritt „{step}“: Kein Wechselkurs für die Umrechnung des Betrags von {from} in die DoA-Währung {to}.",
-  "approvals.route.covered": "{step} (DoA-Befugnis ausreichend)",
+    "Die Grenzwerte für {step} können ohne einen Wechselkurs von {from} in {to} nicht verglichen werden.",
+  "approvals.route.covered": "{step} (innerhalb der Grenze)",
   "approvals.route.manager": "{step} (Führungsebene {level})",
   "approvals.route.limit":
-    "Genehmigungsgrenze {amount} {currency} ({covers, select, yes {deckt} other {unter}} {required} {unit})",
-  "approvals.route.escalate": "Keine DoA-Grenze zugewiesen. Eskalation für {required} {unit}",
-  "approvals.route.authority": "{role} (DoA-Befugnis)",
-  "approvals.route.roleCovers": "Die DoA-Rollengrenze von {amount} {currency} deckt {required} {unit}",
+    "Genehmigungsgrenze {amount} {currency} ({covers, select, yes {ausreichend für} other {unter}} {required} {unit})",
+  "approvals.route.escalate":
+    "Keine Genehmigungsgrenze festgelegt. {required} {unit} werden an die nächste Ebene weitergeleitet.",
+  "approvals.route.authority": "{role} (innerhalb der Grenze)",
+  "approvals.route.roleCovers": "Rollengrenze {amount} {currency} deckt {required} {unit} ab",
   "approvals.route.compare":
-    "Schritt „{step}“: Kein Wechselkurs zum Vergleich von {amount} {from} mit DoA-Rollengrenzen in {currencies}.",
-  "approvals.route.noLimit": "Kein Genehmiger im Ablauf hat eine DoA-Grenze von mindestens {required} {unit}.",
+    "Für {step} können {amount} {from} ohne einen Wechselkurs nicht mit Grenzwerten in {currencies} verglichen werden.",
+  "approvals.route.noLimit": "Kein Genehmiger in diesem Ablauf hat eine Grenze von mindestens {required} {unit}.",
   "approvals.route.roleLimit": "Rollengrenze {amount} {currency}",
   "approvals.route.noHolder":
-    "Auch nach DoA-Rolleneskalation wurde kein aktiver Rolleninhaber mit einer Grenze von mindestens {required} {unit} gefunden.",
+    "Kein aktiver Rolleninhaber hat eine Genehmigungsgrenze von mindestens {required} {unit}.",
   "approvals.route.separation": "Konflikt bei der Funktionstrennung zwischen „{first}“ und „{second}“{reason}",
-  "approvals.route.away": "Die Vertretung von {user} wurde als antragstellende Person übersprungen.",
+  "approvals.route.away": "Die Abwesenheitsvertretung von {user} ist der Antragsteller und wurde übersprungen.",
   "approvals.route.delegate": "An {delegate} in Vertretung von {original} (abwesend) weitergeleitet",
   "approvals.route.fallbackConflict": "Schritt „{step}“: Ersatzkandidat {user} ausgeschlossen. Grund: {reason}.",
   "approvals.route.excludedFallback": "Ersatzkandidat ausgeschlossen. Grund: {reason}",
   "approvals.route.department": "Ersatzweg: in der Hierarchie an die Leitung der Abteilung {department} eskaliert",
   "approvals.route.supervisor": "Ersatzweg: an die Führungskraft des Antragstellers eskaliert",
-  "approvals.route.admins": "Ersatzweg: an die Vorlagenadmins weitergeleitet",
+  "approvals.route.admins": "Ersatzweg: an die Vorlagenadministratoren weitergeleitet",
   "approvals.route.selfEscalated":
-    "Antragsteller als Genehmiger ermittelt. An die nächste Führungskraft eskaliert (Selbstgenehmigung verboten)",
+    "Antragsteller als Genehmiger ermittelt. An die nächste Führungskraft eskaliert (Selbstgenehmigung nicht zulässig)",
   "approvals.route.selfRemoved": "Antragsteller als Genehmiger entfernt (keine höhere Führungskraft)",
-  "approvals.route.selfSkipped": "Antragsteller als Genehmiger übersprungen (Selbstgenehmigung verboten)",
+  "approvals.route.selfSkipped": "Antragsteller als Genehmiger übersprungen (Selbstgenehmigung nicht zulässig)",
   "approvals.route.conflict": "Schritt „{step}“: {user} ausgeschlossen. Grund: {reason}.",
   "approvals.route.excluded": "Ausschlussgrund: {reason}",
   "approvals.route.skipped": "Genehmiger ist Antragsteller (übersprungen)",
@@ -255,14 +257,15 @@ export default {
     "Alle eingerichteten Schritte übersprungen. An einen Ersatzgenehmiger weitergeleitet, der nicht Antragsteller ist.",
   "approvals.route.fallbackApproval": "Ersatzgenehmigung",
   "approvals.route.fallbackRequired":
-    "Alle Schritte wurden übersprungen. Ersatzgenehmiger erforderlich (Selbstgenehmigung verboten).",
+    "Alle eingerichteten Schritte wurden übersprungen. Ersatzgenehmiger erforderlich (Selbstgenehmigung nicht zulässig).",
   "approvals.route.self":
-    "Nach Ermittlung des Ablaufs bleibt außer dem Antragsteller kein berechtigter Genehmiger. Selbstgenehmigung ist verboten.",
+    "Nach Auflösung der Genehmigungskette gibt es außer dem Antragsteller keinen berechtigten Genehmiger. Eine Selbstgenehmigung ist nicht zulässig.",
   "approvals.summary.flow": "Ablauf: {name}",
   "approvals.summary.flowApproval": "Ablaufgenehmigung",
   "approvals.summary.total": "Vom Server geprüfter Gesamtbetrag: {amount}",
   "approvals.summary.high": "Antrag über hohen Betrag ({amount} übersteigt den Schwellenwert {limit}).",
-  "approvals.summary.returned": "Bereits {count, number}-mal zurückgegeben und erneut eingereicht.",
+  "approvals.summary.returned":
+    "Bereits {count, plural, one {einmal} other {#-mal}} zurückgegeben und erneut eingereicht.",
   "approvals.summary.overdue": "Der aktuelle Schritt „{step}“ hat die SLA-Frist überschritten.",
   "approvals.summary.delegated":
     "Abwesenheitsvertretung aktiv. Entscheidung im Namen des ursprünglichen Genehmigers erfasst.",
@@ -277,8 +280,8 @@ export default {
   "approvals.summary.notice":
     "Die Assistenz kann zusammenfassen und erinnern. Ohne ausdrückliche Vollmacht für diese Vorlage entscheiden Sie selbst über Genehmigung oder Ablehnung.",
   "approvals.summary.status.pending": "Ausstehend",
-  "approvals.summary.status.returned": "Zurückgesendet",
-  "approvals.summary.status.approved": "hat genehmigt",
+  "approvals.summary.status.returned": "Zurückgegeben",
+  "approvals.summary.status.approved": "Genehmigt",
   "approvals.summary.status.declined": "Abgelehnt",
   "approvals.summary.status.withdrawn": "Zurückgezogen",
   "approvals.summary.status.expired": "Abgelaufen",
@@ -287,7 +290,7 @@ export default {
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Sie erhalten eine Kopie der Genehmigungsanfrage: {title}",
   "approvals.notify.completed":
-    "Antrag: {outcome, select, approved {genehmigt} declined {abgelehnt} returned {zurückgegeben} expired {abgelaufen} withdrawn {zurückgezogen} other {bearbeitet}} · {title}",
+    "Antrag {outcome, select, approved {genehmigt} declined {abgelehnt} returned {zurückgegeben} expired {abgelaufen} withdrawn {zurückgezogen} other {aktualisiert}}: {title}",
   "approvals.notify.returned": "Änderungen am Genehmigungsantrag angefordert: {title}",
   "approvals.notify.reminder": "Erinnerung: Ihre Genehmigung für „{title}“ ({step}) steht aus",
 };

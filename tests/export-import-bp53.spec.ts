@@ -302,11 +302,7 @@ test("BP53: member self-service Google Takeout & admin-for-member Feishu imports
         timeout: 15_000,
       });
       await expect(hedy.getByRole("button", { name: "\u8fd0\u884c\u9884\u6f14\u68c0\u67e5" })).toBeVisible();
-      await expect(
-        hedy.getByText(
-          "\u804a\u5929\u8bb0\u5f55\u6587\u4ef6\u4e0d\u4f1a\u88ab\u5bfc\u5165\uff0c\u5e76\u5728\u9884\u6f14\u68c0\u67e5\u4e2d\u6807\u8bb0\u4e3a\u5df2\u8df3\u8fc7\u3002",
-        ),
-      ).toBeVisible();
+      await expect(hedy.getByText("系统不会导入聊天记录文件，预演检查时将标记为已跳过。")).toBeVisible();
       await hedy.setViewportSize({ width: 390, height: 844 });
       expect(await hedy.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
     } finally {

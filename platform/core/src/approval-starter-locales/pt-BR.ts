@@ -1,13 +1,13 @@
 export default {
   "simple-memo": {
     name: "Solicitação geral",
-    description: "Escreva uma proposta e anexe os documentos comprobatórios.",
+    description: "Escreva uma proposta e anexe documentos de apoio.",
     "field.reason": "Proposta",
     "node.manager": "Análise do gestor",
   },
   "simple-leave": {
     name: "Folga",
-    description: "Escolha as datas e organize sua substituição.",
+    description: "Escolha as datas e defina quem cobre sua ausência.",
     "field.startDate": "Data de início",
     "field.endDate": "Data de término",
     "field.reason": "Notas de transição",
@@ -23,7 +23,7 @@ export default {
   },
   "simple-purchase": {
     name: "Compra",
-    description: "Explique o que precisa e o custo estimado.",
+    description: "Explique do que você precisa e o custo estimado.",
     "field.reason": "Detalhes da compra",
     "field.amount": "Valor",
     "field.currency": "Moeda",
@@ -32,7 +32,7 @@ export default {
   "expense-claim": {
     name: "Solicitação de reembolso de despesas",
     description:
-      "Detalhe as despesas de trabalho para reembolso. O servidor calcula o total. Acima de 10.000, a solicitação segue ao chefe do departamento após análise do gestor.",
+      "Detalhe as despesas de trabalho para reembolso. O servidor calcula o total. Acima de 10.000, a solicitação segue para o chefe do departamento após análise do gestor.",
     "field.title": "Título da despesa",
     "field.title.placeholder": "Reembolso de viagens a clientes no 4º trimestre",
     "field.currency": "Moeda",
@@ -42,9 +42,9 @@ export default {
     "field.items.column.date": "Data",
     "field.items.column.amount": "Valor",
     "field.totalAmount": "Valor total",
-    "field.totalAmount.description": "O servidor calcula automaticamente com base nos itens.",
+    "field.totalAmount.description": "Calculado automaticamente pelo servidor com base nos itens.",
     "field.costCenter": "Centro de custo",
-    "field.notes": "Justificativa comercial",
+    "field.notes": "Justificativa de negócio",
     "node.step-manager": "Análise do gestor direto",
     "node.branch-high-value": "Escalonamento de valores altos ao chefe do departamento",
     "node.branch-high-value.legacy": "Escalonamento de valores altos ao financeiro",
@@ -55,7 +55,7 @@ export default {
   "leave-request": {
     name: "Solicitação de licença",
     description:
-      "Solicite férias ou licença médica, pessoal ou parental. Acima de 5 dias a solicitação vai ao chefe do departamento.",
+      "Solicite férias ou licença médica, pessoal ou parental. Acima de 5 dias, a solicitação vai para o chefe do departamento.",
     "field.leaveType": "Tipo de licença",
     "field.leaveType.option.0": "Férias",
     "field.leaveType.option.1": "Médica",
@@ -72,9 +72,9 @@ export default {
     "node.step-dept-head": "Aprovação do chefe do departamento",
   },
   "business-trip": {
-    name: "Viagem de trabalho",
+    name: "Viagem a trabalho",
     description:
-      "Obtenha aprovação prévia do itinerário e orçamento estimado. Acima de 5.000 é necessária aprovação do chefe do departamento.",
+      "Obtenha aprovação prévia do itinerário e do orçamento estimado. Acima de 5.000, é necessária a aprovação do chefe do departamento.",
     "field.destination": "Destino",
     "field.startDate": "Data de partida",
     "field.endDate": "Data de retorno",
@@ -103,7 +103,7 @@ export default {
     "field.items.column.quantity": "Qtd.",
     "field.items.column.subtotal": "Subtotal",
     "field.totalAmount": "Valor total da compra",
-    "field.justification": "Justificativa comercial",
+    "field.justification": "Justificativa de negócio",
     "node.step-doa-chain": "Fluxo de aprovação DoA (até a alçada necessária)",
   },
   "contract-review": {
@@ -132,7 +132,7 @@ export default {
     "field.feeStructure": "Modelo de cobrança",
     "field.feeStructure.option.0": "Tempo e materiais",
     "field.feeStructure.option.1": "Preço fixo",
-    "field.feeStructure.option.2": "Adiantamento de honorários",
+    "field.feeStructure.option.2": "Honorários mensais",
     "field.feeStructure.option.3": "Por marcos",
     "field.currency": "Moeda",
     "field.contractValue": "Valor total do contrato",
@@ -142,14 +142,14 @@ export default {
     "field.conflictCleared.option.1": "Aguardando análise",
     "field.scopeSummary": "Entregas, equipe e notas sobre a margem",
     "node.step-practice-lead": "Análise do líder da área",
-    "node.branch-partner-signoff": "Enviar ao sócio se desconto > 15% ou valor > 50.000",
+    "node.branch-partner-signoff": "Escalonamento ao sócio para desconto > 15% ou valor > 50.000",
     "branch.partner-required": "Desconto > 15% ou valor > 50.000",
     "node.step-partner": "Aprovação do sócio responsável",
   },
   "campaign-budget-release": {
     name: "Aprovação de orçamento de campanha e divulgação externa",
     description:
-      "Aprove orçamentos de mídia paga, peças criativas e publicações na imprensa ou redes sociais antes do lançamento externo.",
+      "Aprove orçamentos de mídia paga, peças criativas e publicações na imprensa ou nas redes sociais antes do lançamento externo.",
     "field.campaignName": "Título da campanha ou publicação",
     "field.channel": "Canal principal",
     "field.channel.option.0": "Busca paga / redes sociais",
@@ -183,7 +183,7 @@ export default {
     "field.routeLane": "Rota origem → destino",
     "field.currency": "Moeda",
     "field.estimatedCost": "Frete ou gasto anual estimado",
-    "field.slaCommit": "Chegada acordada (ETA) / SLA",
+    "field.slaCommit": "Prazo de entrega acordado (ETA) / SLA",
     "field.justification": "Impacto operacional e causa raiz",
     "node.step-wh-supervisor": "Análise do supervisor de armazém ou expedição",
     "node.branch-sc-director": "Aprovação do diretor de suprimentos acima de 5.000 ou para nova transportadora",
@@ -228,7 +228,7 @@ export default {
     "field.coldChainRequired.option.0": "Sim (2–8 °C)",
     "field.coldChainRequired.option.1": "Não",
     "field.clinicalJustification": "Itens, justificativa do lote ou estoque padrão e fornecedor",
-    "node.step-ops-manager": "Análise das operações clínicas ou farmácia",
+    "node.step-ops-manager": "Análise de operações clínicas ou farmácia",
     "node.branch-medical-director": "Aprovação do diretor médico acima de 3.000 ou em emergência",
     "branch.director-signoff": "Total > 3.000 ou emergência",
     "node.step-medical-director": "Aprovação do diretor médico",

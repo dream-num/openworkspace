@@ -20,7 +20,7 @@ export default {
     "Talvez nem todos na conversa possam ver esta resposta. Por isso, ela foi salva na página da tarefa.",
   "automation.notify.review": "Seu fluxo pessoal aguarda sua revisão",
   "automation.review.announcement":
-    "Publicar como {service} em {space} ({id}) para {count, plural, one {# membro atual} other {# membros atuais}}?",
+    "Publicar como {service} em {space} ({id}) para {count, plural, =0 {# membros atuais} one {# membro atual} other {# membros atuais}}?",
   "flows.missingEvent": "O evento {event} não é publicado aqui.",
   "flows.missingStep": "{step} não está instalado ou não está disponível para os fluxos aqui.",
   "flows.restart": "O login expirou ou os dados não puderam ser lidos. Tente de novo em Configurações › Conexões.",

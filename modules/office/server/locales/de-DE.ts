@@ -6,14 +6,14 @@ export default {
   "office.author.delegated": "{person} über {app} (KI)",
   "office.covers.browser": "Der Deckblattdienst benötigt einen Chromium-Browser (`pnpm covers`).",
   "office.covers.missing": "Der Deckblattdienst ist nicht verfügbar.",
-  "office.covers.page": "Der Deckblattdienst benötigt eine erstellte Rendering-Seite (`pnpm build:render`).",
+  "office.covers.page": "Der Deckblattdienst benötigt die erstellte Rendering-Seite (`pnpm build:render`).",
   "office.covers.setup":
     "Legen Sie WORKSPACE_COVERS_URL fest oder führen Sie `pnpm covers` aus, um Dateideckblätter zu aktivieren.",
   "office.generate.audioName": "{name} (Audio)",
   "office.review.disabled":
-    "Ihre Organisation bietet keine Arbeitsbäume an. Ein Administrator kann sie unter „Funktionen“ in der Admin-Konsole aktivieren.",
+    "Für Ihre Organisation sind keine Arbeitsbäume aktiviert. Ein Administrator kann sie in der Admin-Konsole unter „Funktionen“ aktivieren.",
   "office.review.service":
-    "Auf diesem Server läuft kein Dienst für die Zusammenarbeit, der die Arbeitsbäume der Dokumente verwaltet. Änderungen des Agenten können daher nicht separat zur Prüfung gespeichert werden.",
+    "Auf diesem Server läuft kein Zusammenarbeitsdienst, der die Arbeitsbäume von Dokumenten verwaltet. Änderungen eines Agenten können daher nicht separat zur Prüfung gespeichert werden.",
   "office.review.staleDiscardedBody":
     "Ein nicht zusammengeführter Arbeitsbaum eines Agenten wurde nach {days, number} Tagen ohne Bestätigung verworfen.",
   "office.review.staleDiscardedTitle": "Veralteter Agentenentwurf verworfen",
@@ -23,7 +23,7 @@ export default {
   "office.refusal.file": "Diese Datei gibt es nicht, oder sie ist nicht für Sie freigegeben.",
   "office.refusal.worktree": "Diesen Arbeitsbaum gibt es nicht mehr, oder Sie können ihn nicht sehen.",
   "office.refusal.worktreeHidden":
-    "Nur wer dieses Dokument bearbeiten darf, und seine Prüfer können den Arbeitsbaum eines Agenten öffnen. Er enthält Änderungen, die noch niemand zusammengeführt hat.",
+    "Nur Personen, die dieses Dokument bearbeiten dürfen, sowie dessen Prüfer können den Arbeitsbaum eines Agenten öffnen. Er enthält Änderungen, die noch nicht zusammengeführt wurden.",
   "office.review.staleWaiting":
     "Der Entwurf von {agent} wartet seit {days, plural, one {# Tag} other {# Tagen}} auf Bestätigung.",
   "office.review.staleConflict":

@@ -33,7 +33,7 @@ export default {
     name: "Accorcia e rifinisci",
     description: "Quando si chiede di abbreviare, snellire o perfezionare un testo senza perdere informazioni.",
     outcomeSummary:
-      "Dimezza circa la lunghezza mantenendo fatti, numeri, date e tono originale. Restituisce direttamente il testo finale.",
+      "Riduce la lunghezza a circa la metà mantenendo fatti, numeri, date e tono originale. Restituisce direttamente il testo finale.",
     examplePrompt: "@Accorcia e rifinisci trasforma questo aggiornamento in una nota concisa",
     instructions:
       "Accorcia e rifinisci il testo fornito riducendolo a circa metà della lunghezza.\n\n- Mantieni intatti tutti i fatti, i nomi, i numeri, le date e gli impegni.\n- Conserva il tono e l’intento originali dell’autore.\n- Elimina ripetizioni, giri di parole, riempitivi e lunghi preamboli.\n- Preferisci frasi brevi e parole semplici e dirette.\n\nRestituisci direttamente il testo definitivo senza introduzione, etichette o commenti.",
@@ -241,7 +241,7 @@ export default {
     examplePrompt:
       "@PRD e specifica funzionale scrivi un PRD sulla delega delle approvazioni per ruolo da questi appunti",
     instructions:
-      "Scrivi un documento dei requisiti di prodotto (PRD) conciso e pronto per lo sviluppo.\n\n## Problema e obiettivo\nChi ha il problema, prove dell’impatto e risultato misurabile atteso per utenti o azienda.\n\n## Storie utente e requisiti funzionali\nOrdina i flussi per priorità («Come [ruolo], voglio … per …») con criteri di accettazione univoci e verificabili (Given / When / Then o controlli numerati).\n\n## Esclusioni esplicite\nElenca le voci escluse per delimitare progettazione e sviluppo.\n\n## Casi limite, permessi e anomalie\nIncludi stati vuoti, concorrenza, verifica dei permessi, gestione degli errori e retrocompatibilità.\n\n## Metriche di successo e rilascio\nDefinisci KPI principali, limiti di salvaguardia, eventi di telemetria, fasi di rilascio e condizioni di ripristino. Segnala questioni aperte tecniche o di prodotto.",
+      "Scrivi un documento dei requisiti di prodotto (PRD) conciso e pronto per lo sviluppo.\n\n## Problema e obiettivo\nChi ha il problema, prove dell’impatto e risultato misurabile atteso per utenti o azienda.\n\n## Storie utente e requisiti funzionali\nOrdina i flussi per priorità («Come [ruolo], voglio … per …») con criteri di accettazione univoci e verificabili (Given / When / Then o controlli numerati).\n\n## Esclusioni esplicite\nElenca le voci escluse per delimitare progettazione e sviluppo.\n\n## Casi limite, autorizzazioni e anomalie\nIncludi stati vuoti, concorrenza, verifica delle autorizzazioni, gestione degli errori e retrocompatibilità.\n\n## Metriche di successo e rilascio\nDefinisci KPI principali, limiti di salvaguardia, eventi di telemetria, fasi di rilascio e condizioni di ripristino. Segnala questioni aperte tecniche o di prodotto.",
   },
   "adr-rfc-review": {
     name: "Decisione architetturale e revisione RFC",
@@ -260,7 +260,7 @@ export default {
     examplePrompt:
       "@Brief di campagna e posizionamento prepara il lancio della nostra versione di sicurezza aziendale del quarto trimestre",
     instructions:
-      "Prepara un brief operativo per la campagna di lancio sul mercato (GTM).\n\n## Obiettivo e pubblico\nUn obiettivo commerciale principale, profilo o segmento ideale (ICP) e motivo di acquisto o problema centrale.\n\n## Posizionamento e messaggio\nPosizionamento in una frase, titolo accattivante e 3 prove basate su dati reali del prodotto.\n\n## Canali e materiali creativi\nTabella con canale (web, e-mail, social, eventi, supporto vendite), materiale, invito all’azione (CTA) e responsabile.\n\n## KPI e misurazione\nConversione principale, primi segnali di coinvolgimento, attribuzione, valore iniziale e obiettivo («Da definire» se assente).\n\n## Calendario e lista di lancio\nTappe dalla chiusura dei testi al lancio e all’analisi successiva. Non inventare citazioni dei clienti o confronti non verificati.",
+      "Prepara un brief operativo per la campagna di lancio sul mercato (GTM).\n\n## Obiettivo e pubblico\nUn obiettivo commerciale principale, profilo o segmento ideale (ICP) e motivo di acquisto o problema centrale.\n\n## Posizionamento e messaggio\nPosizionamento in una frase, titolo accattivante e 3 prove basate su dati reali del prodotto.\n\n## Canali e materiali creativi\nTabella con canale (web, email, social, eventi, supporto vendite), materiale, invito all’azione (CTA) e responsabile.\n\n## KPI e misurazione\nConversione principale, primi segnali di coinvolgimento, attribuzione, valore iniziale e obiettivo («Da definire» se assente).\n\n## Calendario e lista di lancio\nTappe dalla chiusura dei testi al lancio e all’analisi successiva. Non inventare citazioni dei clienti o confronti non verificati.",
   },
   "competitive-battlecard": {
     name: "Scheda competitiva",

@@ -23,5 +23,5 @@ export default {
   "workspace.refusal.changed": "Esto ha cambiado desde que lo abriste. Vuelve a cargarlo y repite el cambio.",
   "workspace.refusal.policy": "Tu organización no lo permite. Un administrador puede cambiarlo.",
   "workspace.refusal.joinToken": "Este token de incorporación ya no existe.",
-  "workspace.refusal.machine": "Esta máquina ya no forma parte del clúster.",
+  "workspace.refusal.machine": "Este equipo ya no forma parte del clúster.",
 };

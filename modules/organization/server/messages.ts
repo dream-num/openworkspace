@@ -65,7 +65,7 @@ export default {
   "organization.departmentCsv.remove":
     "Row {row}: department administrators cannot remove a member from all departments.",
   "organization.departmentCsv.broader":
-    'Row {row}: you cannot move "{member}" to a department where you hold broader administrative privileges than their current department.',
+    'Row {row}: you cannot move "{member}" to a department where you hold broader administrative privileges than in their current department.',
   "organization.departmentCsv.add":
     "Row {row}: adding a secondary department outside your delegated scope is forbidden.",
   "organization.departmentCsv.removeSecondary":
@@ -140,7 +140,7 @@ export default {
   "organization.refusal.lockedGroup":
     "This group holds administrator roles. Only an administrator who holds those roles’ permissions can change its members.",
   "organization.refusal.selfEditable":
-    "People can edit their own {attribute, select, title {job title} other {location}}, so it cannot decide who belongs to a group. Stop letting people edit it first.",
+    "People can edit their own {attribute, select, title {job title} other {location}}, so it cannot determine who belongs to a group. Stop letting people edit it first.",
   "organization.refusal.groupCreation": "Only administrators can create groups in your organization.",
   "organization.refusal.alreadyMember":
     "This person is already in the group. Change their role in the list of members instead.",

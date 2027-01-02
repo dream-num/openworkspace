@@ -4,7 +4,7 @@ export default {
   "todos.notify.draft": "{agent} prepared {title} for your review",
   "todos.notify.assigned": "{actor} gave you a task: {title}",
   "todos.notify.done": "{actor} finished {title}",
-  "todos.notify.reopened": "{actor} opened {title} again",
+  "todos.notify.reopened": "{actor} reopened {title}",
   "todos.notify.dates": "{actor} changed when {title} is due",
   "todos.notify.reminder": "{title} is due at {at}",
   "todos.notify.dueToday": "Task due today: {title}",

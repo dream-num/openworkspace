@@ -1,5 +1,5 @@
 export default {
-  "contacts.callInMeet": "Llamar en Meet",
+  "contacts.callInMeet": "Llamar en Reuniones",
   "contacts.addAddress": "Añadir dirección",
   "contacts.addEmail": "Añadir correo electrónico",
   "contacts.addField": "Añadir un campo personalizado",
@@ -23,7 +23,7 @@ export default {
     "Elige un archivo CSV de Contactos de Google u Outlook de hasta 500 contactos y 512 KiB. Confirma quién podrá verlos antes de importarlos.",
   "contacts.admin.csvPreview": "Vista previa de la importación",
   "contacts.admin.csvSummary":
-    "Se añadirán {count} y se omitirán {duplicates} duplicados. Se muestran hasta cinco entradas.",
+    "Para añadir: {count}. Duplicados que se omitirán: {duplicates}. Se muestran hasta cinco entradas.",
   "contacts.admin.delete": "Eliminar contacto externo",
   "contacts.admin.deleteConfirm": "¿Eliminar el contacto externo compartido «{name}»?",
   "contacts.admin.deleted": "Se ha eliminado el contacto externo compartido.",
@@ -44,7 +44,7 @@ export default {
   "contacts.carddav.copied": "URL copiada",
   "contacts.carddav.copy": "Copiar URL",
   "contacts.carddav.lead":
-    "Conecta Contactos de Apple, Thunderbird o DAVx⁵ para Android para sincronizar tus contactos personales.",
+    "Conecta Contactos de Apple, Thunderbird o DAVx⁵ en Android para sincronizar tus contactos personales.",
   "contacts.carddav.title": "Sincronización CardDAV",
   "contacts.carddav.url": "URL del servidor de CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -160,7 +160,7 @@ export default {
   "contacts.noSearch": "No hay contactos coincidentes",
   "contacts.notes": "Notas",
   "contacts.other.add": "Añadir a contactos",
-  "contacts.other.autoCaptureOff": "El administrador ha desactivado el guardado automático de otros contactos.",
+  "contacts.other.autoCaptureOff": "El administrador ha desactivado el guardado automático de Otros contactos.",
   "contacts.other.dismiss": "Descartar",
   "contacts.other.dismissed": "Se ha quitado de Otros contactos.",
   "contacts.other.empty": "Aún no hay otros contactos",

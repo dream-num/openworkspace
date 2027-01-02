@@ -92,14 +92,14 @@ export default {
   "admin.notify.emergencyStop.liftedBody": "{actor} 已解除緊急停止{note}。可恢復主動喚醒工作區代理程式和 AIOps 巡檢。",
   "admin.notify.incident.opened": "維運事件（{severity}）：{title}",
   "admin.notify.incident.openedBody":
-    "已將元件 {component} 的事件轉交給具有 {privilege} 權限的人員。請開啟管理控制台的警報中心進行診斷。",
+    "已將元件 {component} 的事件轉交給具有 {privilege} 權限的人員。請開啟管理控制台的警示中心進行診斷。",
   "admin.notify.patrol.budget_exhaustion": "維運預警（{severity}）：模型每月預算即將用盡",
   "admin.notify.patrol.budget_exhaustion.body":
     "模型支出已達預算的 {percent, number, ::percent scale/0.01}，預計約 {days, number} 天後用盡。",
   "admin.notify.patrol.certificate_expiry": "維運預警（{severity}）：TLS 憑證即將到期",
   "admin.notify.patrol.certificate_expiry.body": "TLS 憑證將於約 {days, number} 天後（{date}）到期。",
   "admin.notify.patrol.disk_full": "維運預警（{severity}）：磁碟約 {days, number} 天後將滿",
-  "admin.notify.patrol.disk_full.body": "按目前速度，磁碟約 {days, number} 天後將滿（預計 {date}）。",
+  "admin.notify.patrol.disk_full.body": "依目前速度，磁碟約 {days, number} 天後將滿（預計 {date}）。",
   "admin.notify.patrol.prediction": "維運預警（{severity}）：{title}",
   "admin.notify.patrol.predictionBody": "{summary}",
   "admin.notify.patrol.queue_backlog": "維運預警（{severity}）：工作佇列積壓",
@@ -132,7 +132,7 @@ export default {
   "admin.patrol.flows": "自動化流程執行狀況",
   "admin.patrol.flowsFailed": "執行失敗的流程數：{count, number}。",
   "admin.patrol.flowsOk": "未偵測到執行失敗的流程。",
-  "admin.patrol.full": "按目前速度，磁碟約 {days, number} 天後將滿（預計 {date, date, medium}）。",
+  "admin.patrol.full": "依目前速度，磁碟約 {days, number} 天後將滿（預計 {date, date, medium}）。",
   "admin.patrol.growth":
     "磁碟已使用 {percent, number, ::percent scale/0.01}。依目前速度，預計約 {days, number} 天後用盡。",
   "admin.patrol.models": "模型供應商支出與每月預算比較",
@@ -166,14 +166,14 @@ export default {
   "admin.posture.auth.password_policy.recommendation":
     "將密碼長度下限設為至少 12 個字元，強制使用高強度密碼並禁止重複使用密碼。",
   "admin.posture.auth.password_policy.title": "加強機構的密碼政策",
-  "admin.posture.auth.session_lifetime.current": "網頁：{web, number} 小時，已連結應用程式：{apps, number} 小時",
+  "admin.posture.auth.session_lifetime.current": "網頁：{web, number} 小時，已連線應用程式：{apps, number} 小時",
   "admin.posture.auth.session_lifetime.fail":
-    "網頁：{web, number} 小時，已連結應用程式：{apps, number} 小時。建議上限分別為 168 小時和 24 小時。",
+    "網頁工作階段：{web, number} 小時，已連接應用程式：{apps, number} 小時。建議上限分別為 168 小時和 24 小時。",
   "admin.posture.auth.session_lifetime.pass":
-    "網頁工作階段在 {web, number} 小時後到期，已連結應用程式的工作階段在 {apps, number} 小時後到期。",
+    "網頁工作階段在 {web, number} 小時後到期，已連接應用程式的工作階段在 {apps, number} 小時後到期。",
   "admin.posture.auth.session_lifetime.recommendation":
-    "將網頁工作階段縮短至最多 7 天（168 小時），已連結應用程式的工作階段縮短至最多 24 小時。",
-  "admin.posture.auth.session_lifetime.title": "限制網頁和已連結應用程式的工作階段長度",
+    "將網頁工作階段縮短至最多 7 天（168 小時），已連接應用程式的工作階段縮短至最多 24 小時。",
+  "admin.posture.auth.session_lifetime.title": "限制網頁和已連接應用程式的工作階段長度",
   "admin.posture.auth.sso.fail": "此機構尚未啟用外部 SAML 2.0 或 OIDC 身分提供者。",
   "admin.posture.auth.sso.pass":
     "機構已啟用 {count, number} 個單一登入（SSO）供應商{deployment, select, yes {及部署層級的 OIDC} other {}}。",
@@ -182,7 +182,7 @@ export default {
   "admin.posture.auth.sso.title": "設定企業單一登入（OIDC 或 SAML 2.0）",
   "admin.posture.directory.admin_hygiene.current": "加入政策：{policy}，管理員：{admins, number}/{members, number}",
   "admin.posture.directory.admin_hygiene.excess": "{members, number} 位活躍成員中有 {admins, number} 位是機構管理員。",
-  "admin.posture.directory.admin_hygiene.open": "任何已通過驗證的帳戶都可自動加入。",
+  "admin.posture.directory.admin_hygiene.open": "任何已通過驗證的帳號都可自動加入。",
   "admin.posture.directory.admin_hygiene.pass":
     "加入政策：{policy}。{members, number} 位活躍成員中有 {admins, number} 位是機構管理員。",
   "admin.posture.directory.admin_hygiene.recommendation":
@@ -192,7 +192,7 @@ export default {
   "admin.posture.directory.scim.fail": "沒有有效的傳入 SCIM 2.0 佈建權杖。員工離職時須手動停權。",
   "admin.posture.directory.scim.pass": "已設定 {count, number} 個有效的 SCIM 2.0 佈建權杖。",
   "admin.posture.directory.scim.recommendation":
-    "建立限定範圍的 SCIM 2.0 Bearer 權杖並連接 Okta、Microsoft Entra ID 或 Google Cloud Identity，讓員工帳戶停用時立即終止其工作階段。",
+    "建立限定範圍的 SCIM 2.0 Bearer 權杖並連接 Okta、Microsoft Entra ID 或 Google Cloud Identity，讓員工帳號停用時立即終止其工作階段。",
   "admin.posture.directory.scim.title": "透過傳入的 SCIM 2.0 自動處理使用者離職",
   "admin.posture.governance.retention.current": "規則：{rules, number}，法律保全：{holds, number}",
   "admin.posture.governance.retention.fail": "此機構尚未設定保留規則或法律保全。",
@@ -219,7 +219,7 @@ export default {
   "admin.posture.transport.https.off": "機構目前未強制使用加密連線（TLS/HSTS）。",
   "admin.posture.transport.https.pass": "已啟用 HTTPS 和 HSTS，並拒絕未加密的要求。",
   "admin.posture.transport.https.recommendation":
-    "透過 HTTPS 提供工作區並啟用「強制使用加密連線」，讓所有登入、API 呼叫和 SCIM 要求都必須使用 TLS。",
+    "透過 HTTPS 提供工作區服務並啟用「強制使用加密連線」，讓所有登入、API 呼叫和 SCIM 要求都必須使用 TLS。",
   "admin.posture.transport.https.title": "強制使用 HTTPS/TLS 加密連線",
   "admin.posture.transport.https.url": "已強制使用加密連線，但工作區網址未使用 HTTPS。",
   "admin.posture.value.anyone": "任何人",
@@ -267,7 +267,7 @@ export default {
     "偵測到憑證問題（{issue}），負責人須在管理控制台更新憑證。切勿索取外部管理員的憑證。",
   "admin.runbook.credentials": "檢查憑證、回呼和同步延遲指標",
   "admin.runbook.disk": "檢查主機磁碟容量與儲存集區用量",
-  "admin.runbook.diskCause": "大型物件、匯出檔或錄製檔快速增加，或過期的垃圾桶項目和工作副本占用儲存集區。",
+  "admin.runbook.diskCause": "大型物件、匯出檔或錄製檔快速增加，或過期的垃圾桶項目和工作副本佔用儲存集區空間。",
   "admin.runbook.diskState": "事件證據顯示磁碟空間不足或預計將用盡。",
   "admin.runbook.dns": "驗證網域的 DNS、SPF、DKIM 和 DMARC 記錄",
   "admin.runbook.dnsCause": "DNS 或 DKIM 記錄變更導致收件伺服器驗證失敗。",
@@ -275,7 +275,7 @@ export default {
   "admin.runbook.expiring": "郵件傳輸的 TLS 憑證將在不到 14 天內到期。",
   "admin.runbook.fallback": "測試供應商連線並將受影響的角色切換至備援模型",
   "admin.runbook.fallbackAction": "啟用僅使用規則的降級通知，或在「管理控制台 › 應用程式 › AI 模型」調整每月預算上限。",
-  "admin.runbook.fallbackInfo": "測試異常的供應商連線，並將受影響的角色改綁至已設定的備援模型。",
+  "admin.runbook.fallbackInfo": "測試異常的供應商連線，並將受影響的角色切換至已設定的備援模型。",
   "admin.runbook.fallbackVerify":
     "確認 `models.connection.test` 成功，且 Copilot 和 AI 呼叫都能完成，供應商未回報錯誤。",
   "admin.runbook.held": "斷路器已隔離 {name}，以保護工作區流程（已暫停 {count, number} 次執行）。",
@@ -315,7 +315,7 @@ export default {
   "admin.runbook.releaseVerify": "確認 `/workspace-api/health/ready` 傳回 200，且所有叢集節點版本一致。",
   "admin.runbook.renew": "更新即將到期的 TLS 憑證並重新載入端點",
   "admin.runbook.renewFallback":
-    "檢查 ACME 驗證能否透過 DNS 或 HTTP 連線。在「管理控制台 › 帳戶 › HTTPS 與裝置信任」中手動上傳替代憑證。",
+    "檢查 ACME 驗證能否透過 DNS 或 HTTP 連線。在「管理控制台 › 帳戶 › HTTPS 與裝置信任」中手動上傳憑證。",
   "admin.runbook.renewInfo": "更新 TLS 憑證並重新載入 HTTPS 端點，不會重新啟動使用中的資料庫連線。",
   "admin.runbook.renewVerify": "確認 `admin.monitoring.health.get` 回報的憑證剩餘有效期超過 30 天。",
   "admin.runbook.retry": "重試可復原的失敗工作，並取消卡住且反覆失敗的工作",
@@ -325,8 +325,8 @@ export default {
   "admin.runbook.retryVerify": "確認佇列中的工作逐漸減少，且寄件匣延遲降至 10 秒以下。",
   "admin.runbook.revoke": "撤銷可疑工作階段並強制執行兩步驟驗證",
   "admin.runbook.revokeFallback": "若懷疑入侵仍在持續，請啟用全機構緊急停止並輪替 SSO 簽署金鑰。",
-  "admin.runbook.revokeInfo": "立即登出指定工作階段並加強登入政策，保留使用者帳戶。",
-  "admin.runbook.revokeVerify": "確認登入失敗率下降，且受影響帳戶沒有未經授權的使用中工作階段。",
+  "admin.runbook.revokeInfo": "立即登出指定工作階段並加強登入政策，保留使用者帳號。",
+  "admin.runbook.revokeVerify": "確認登入失敗率下降，且受影響的帳號沒有未經授權的使用中工作階段。",
   "admin.runbook.rooms":
     "使用中的協作房間：{rooms, number}，參與者：{people, number}，使用中的連線：{sockets, number}。",
   "admin.runbook.rotate": "輪替即將到期的郵件傳輸 TLS 憑證",
@@ -381,7 +381,7 @@ export default {
   "admin.verify.paused": "已依確認的 AIOps 修復操作暫停",
   "admin.verify.providers": "模型連線：{count, number}。服務降級的供應商：{degraded, number}。",
   "admin.verify.queues":
-    "佇列：失敗 {failed, number} 項（原為 {before, number} 項），排隊 {queued, number} 項，寄件匣延遲 {lag, number} 秒。背景工作程式：{worker}。",
+    "佇列：失敗 {failed, number} 項（原為 {before, number} 項），等待中 {queued, number} 項，寄件匣延遲 {lag, number} 秒。背景工作程序：{worker}。",
   "admin.verify.recommend": "{summary} 建議的下一步：{next}",
   "admin.verify.risk": "仍有 {count, number} 項高風險安全檢查需要處理。請套用對應的登入政策或啟用緊急停止。",
   "admin.verify.secure": "沒有需要處理的高風險登入檢查項目。",
@@ -394,7 +394,7 @@ export default {
   "admin.verify.tls": "所有受監控的 TLS 憑證有效期都超過 14 天。",
   "admin.verify.unconfirmed": "即時探測未能確認恢復。{detail}",
   "admin.verify.unknown": "不明",
-  "admin.verify.upgrade": "伺服器版本：{version}。已就緒：{ready}。背景工作程式：{worker}。",
+  "admin.verify.upgrade": "伺服器版本：{version}。已就緒：{ready}。背景工作程序：{worker}。",
   "admin.verify.via": "已透過 {capability} 執行確認的修復步驟「{title}」{note}。",
   "admin.verify.yes": "是",
   "admin.refusal.step": "此步驟不在該事件的處理計畫中。請重新執行診斷。",

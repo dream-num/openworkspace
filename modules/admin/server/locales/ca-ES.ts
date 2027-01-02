@@ -1,14 +1,14 @@
 export default {
   "admin.alertText.attempts":
-    "{name} ({id}): intents d’autenticació fallits en {minutes, plural, one {# minut} other {# minuts}}: {count, number}.",
+    "{name} ({id}) ha registrat {count, plural, one {# intent d’autenticació fallit} other {# intents d’autenticació fallits}} en {minutes, plural, one {# minut} other {# minuts}}.",
   "admin.alertText.downloaded":
     "{name} ({id}) ha baixat o exportat {count, plural, one {# fitxer} other {# fitxers}} en {minutes, plural, one {# minut} other {# minuts}}.",
-  "admin.alertText.downloads": "Volum de baixades inusual (fitxers: {count, number})",
+  "admin.alertText.downloads": "Volum de baixades inusual ({count, plural, one {# fitxer} other {# fitxers}})",
   "admin.alertText.export": "S’ha sol·licitat exportar les dades de l’organització",
   "admin.alertText.grant": "Permís d’administrador concedit",
   "admin.alertText.granted": "{actor} ha assignat al membre {user} el rol «{role}» de l’organització.",
   "admin.alertText.policy":
-    "{name} ({id}): intents de compartir o convidar usuaris externs rebutjats per la política: {count, number}.",
+    "La política ha rebutjat {count, plural, one {# intent} other {# intents}} de {name} ({id}) de compartir contingut o convidar usuaris externs.",
   "admin.alertText.provider": "Error d’inici de sessió SAML amb el proveïdor {provider} ({reason}).",
   "admin.alertText.refused": "S’ha rebutjat la compartició o la invitació externa",
   "admin.alertText.request": "{actor} ha sol·licitat l’exportació {id} amb l’abast {scope}.",
@@ -16,7 +16,7 @@ export default {
   "admin.alertText.role": "Permís d’administrador concedit ({role})",
   "admin.alertText.saml": "Error d’inici de sessió amb SAML 2.0",
   "admin.alertText.samlFailures":
-    "Errors d’inici de sessió SAML detectats per al proveïdor {provider}: {count, number}.",
+    "{count, plural, one {S’ha detectat # error} other {S’han detectat # errors}} d’inici de sessió SAML amb el proveïdor {provider}.",
   "admin.alertText.scope": "dades de l’organització",
   "admin.alertText.signin": "Errors d’inici de sessió repetits ({count, number})",
   "admin.alertText.updated": "{name} ha actualitzat el membre {id} amb el rol «{role}» de l’organització.",
@@ -51,7 +51,7 @@ export default {
     "Calendaris de l’organització, esdeveniments i calendaris empresarials, sense testimonis de gestió de convidats.",
   "admin.exportSource.chat": "Xat",
   "admin.exportSource.chat.description":
-    "Espais de xat, converses de grup, missatges directes, pertinences i historial de missatges.",
+    "Espais de xat, converses de grup, missatges directes, membres i historial de missatges.",
   "admin.exportSource.contacts": "Contactes",
   "admin.exportSource.contacts.description":
     "Contactes de la llibreta personal, etiquetes, altres contactes i contactes externs compartits a l’organització.",
@@ -65,7 +65,8 @@ export default {
   "admin.exportSource.organization.description":
     "Perfil de l’organització, directori de membres, grups, dominis verificats, dominis de socis de confiança i invitacions, sense testimonis dels enllaços d’invitació.",
   "admin.incidentText.component": "Component: {component}",
-  "admin.incidentText.correlated": "Senyals addicionals associats a l’incident: {count, number} ({titles}).",
+  "admin.incidentText.correlated":
+    "{count, plural, one {S’ha associat # senyal addicional} other {S’han associat # senyals addicionals}} a l’incident ({titles}).",
   "admin.incidentText.count": "Senyals relacionats: {count, number}",
   "admin.incidentText.date": "Data prevista: {date, date, medium}",
   "admin.incidentText.days": "Dies restants: {days, number}",
@@ -74,8 +75,10 @@ export default {
   "admin.incidentText.failure": "El flux {id} ha passat a l’estat d’error ({code}).",
   "admin.incidentText.fallback": "Han fallat tots els proveïdors de {use}. Ara només s’apliquen regles.",
   "admin.incidentText.flow": "Errors del flux d’automatització ({id})",
-  "admin.incidentText.mail": "Incident de lliurament de correu · Senyals relacionats: {count, number}",
-  "admin.incidentText.multiple": "Incident operatiu a {component} · Senyals relacionats: {count, number}",
+  "admin.incidentText.mail":
+    "Incident de lliurament de correu ({count, plural, one {# senyal relacionat} other {# senyals relacionats}})",
+  "admin.incidentText.multiple":
+    "Incident operatiu a {component} ({count, plural, one {# senyal relacionat} other {# senyals relacionats}})",
   "admin.incidentText.open": "Revisa l’incident al centre d’alertes d’administració",
   "admin.incidentText.opened":
     "S’ha obert un incident {severity} amb {count, plural, one {# senyal relacionat} other {# senyals relacionats}} i s’ha assignat a qui té el permís {privilege}.",
@@ -99,7 +102,7 @@ export default {
     "Centre d’alertes de seguretat: {kind} ({count, plural, one {# esdeveniment} other {# esdeveniments}}).",
   "admin.incidentText.stewards":
     "S’ha obert un incident {severity} amb {count, plural, one {# senyal relacionat} other {# senyals relacionats}} i s’ha assignat a qui té el permís {privilege} i a {stewards, plural, one {# responsable} other {# responsables}}.",
-  "admin.incidentText.task": "Tasca en segon pla enviada a la cua de missatges fallits ({label})",
+  "admin.incidentText.task": "Tasca en segon pla enviada a la cua de tasques fallides ({label})",
   "admin.notify.emergencyStop.activated": "P0: Aturada d’emergència de l’organització activada",
   "admin.notify.emergencyStop.activatedBody":
     "{actor} ha activat l’aturada pel motiu següent: {reason}. S’han aturat l’inici proactiu de l’agent de l’espai de treball i les correccions automàtiques d’AIOps.",
@@ -140,7 +143,7 @@ export default {
   "admin.patrol.budgetAlert":
     "La despesa en models ha arribat al {percent, number, ::percent scale/0.01} del pressupost",
   "admin.patrol.budgetDegraded":
-    "La despesa actual en models representa el {percent, number, ::percent scale/0.01} del pressupost mensual. Proveïdors amb servei degradat: {count, number}.",
+    "La despesa actual en models representa el {percent, number, ::percent scale/0.01} del pressupost mensual. Hi ha {count, plural, one {# proveïdor} other {# proveïdors}} amb servei degradat.",
   "admin.patrol.budgetLow": "El pressupost mensual dels models està a punt d’esgotar-se",
   "admin.patrol.budgetWarning":
     "La despesa en models ha arribat al {percent, number, ::percent scale/0.01} del pressupost. Es preveu que s’esgoti {days, plural, one {d’aquí a un dia aproximadament} other {d’aquí a uns # dies}}.",
@@ -148,7 +151,7 @@ export default {
   "admin.patrol.date": "El certificat caduca el {date, date, medium}.",
   "admin.patrol.days": "Disc ple {days, plural, one {d’aquí a un dia aproximadament} other {d’aquí a uns # dies}}",
   "admin.patrol.degraded":
-    "Proveïdors amb servei degradat: {count, number}. Despesa en models aquest mes: {amount, number, ::.00} USD (sense límit mensual).",
+    "{count, plural, one {Hi ha # proveïdor de models} other {Hi ha # proveïdors de models}} amb servei degradat. Despesa mensual: {amount, number, ::.00} USD (sense límit mensual).",
   "admin.patrol.diagnosis":
     "L’assistent no pot fer el diagnòstic perquè no hi ha cap model d’IA configurat. Configura una connexió a Consola d’administració › Aplicacions › Models i polítiques d’IA per activar el diagnòstic assistit per IA. Les comprovacions basades en les regles del manual continuen disponibles.",
   "admin.patrol.disk": "Espai lliure al disc i previsió de creixement",
@@ -156,20 +159,22 @@ export default {
   "admin.patrol.failures":
     "Errors de sincronització o de fluxos (fluxos fallits: {flows, number}, errors de sincronització: {errors, number})",
   "admin.patrol.flows": "Execucions de fluxos automatitzats",
-  "admin.patrol.flowsFailed": "Execucions de fluxos fallides: {count, number}.",
+  "admin.patrol.flowsFailed":
+    "{count, plural, one {S’ha detectat # execució de flux fallida} other {S’han detectat # execucions de flux fallides}}.",
   "admin.patrol.flowsOk": "No s’ha detectat cap execució de flux fallida.",
   "admin.patrol.full":
     "A aquest ritme, el disc s’omplirà {days, plural, one {d’aquí a un dia aproximadament} other {d’aquí a uns # dies}} (data prevista: {date, date, medium}).",
   "admin.patrol.growth":
-    "Espai de disc utilitzat: {percent, number, ::percent scale/0.01}. A aquest ritme, el disc s’omplirà d’aquí a uns {days, plural, one {# dia} other {# dies}}.",
+    "Espai de disc utilitzat: {percent, number, ::percent scale/0.01}. A aquest ritme, el disc s’omplirà {days, plural, one {d’aquí a un dia aproximadament} other {d’aquí a uns # dies}}.",
   "admin.patrol.models": "Despesa en proveïdors de models i pressupost mensual",
   "admin.patrol.nearest": "El proper certificat TLS caduca d’aquí a {days, plural, one {# dia} other {# dies}}.",
   "admin.patrol.noCert": "No se supervisa cap fitxer de certificat TLS local en aquest node.",
   "admin.patrol.overdue": "Verificació de la còpia endarrerida ({hours, number} h)",
   "admin.patrol.prediction":
     "El certificat TLS caduca {days, plural, one {d’aquí a un dia aproximadament} other {d’aquí a uns # dies}} ({date, date, medium}).",
-  "admin.patrol.providerWarning": "Connexions degradades amb proveïdors de models d’IA: {count, number}",
-  "admin.patrol.queueSummary": "Cues: en espera: {queued, number}, fallides: {failed, number}.",
+  "admin.patrol.providerWarning":
+    "{count, plural, one {# connexió degradada amb proveïdors de models d’IA} other {# connexions degradades amb proveïdors de models d’IA}}",
+  "admin.patrol.queueSummary": "Cues: {queued, number} en espera, {failed, number} fallides.",
   "admin.patrol.queues": "Longitud de les cues de tasques i estat dels processos de treball",
   "admin.patrol.restore": "Servidor restaurat en pausa fins que es verifiqui la còpia",
   "admin.patrol.result":
@@ -177,21 +182,22 @@ export default {
   "admin.patrol.short":
     "El certificat TLS caduca d’aquí a {days, plural, one {# dia} other {# dies}} (per sota del llindar de 14 dies).",
   "admin.patrol.sync": "Processos de sincronització i importació de dades",
-  "admin.patrol.syncFailed": "Errors de sincronització de dades: {count, number}.",
+  "admin.patrol.syncFailed":
+    "{count, plural, one {S’ha detectat # error} other {S’han detectat # errors}} de sincronització de dades.",
   "admin.patrol.syncOk": "Tots els processos de sincronització de dades funcionen correctament.",
   "admin.patrol.uncapped": "Despesa en models aquest mes: {amount, number, ::.00} USD (sense límit mensual).",
   "admin.patrol.usage": "Espai de disc utilitzat: {percent, number, ::percent scale/0.01}.",
   "admin.patrol.verify":
     "El servidor s’ha iniciat en pausa després de la restauració i requereix la verificació d’un administrador.",
-  "admin.posture.auth.mfa.current": "Verificació en dos passos: {step}, Claus de seguretat: {keys}",
+  "admin.posture.auth.mfa.current": "Verificació en dos passos: {step}, claus de seguretat: {keys}",
   "admin.posture.auth.mfa.fail":
     "Els membres poden iniciar la sessió només amb una contrasenya, sense un segon factor d’autenticació.",
-  "admin.posture.auth.mfa.pass": "Verificació en dos passos: {step}, Claus de seguretat: {keys}.",
+  "admin.posture.auth.mfa.pass": "Verificació en dos passos: {step}, claus de seguretat: {keys}.",
   "admin.posture.auth.mfa.recommendation":
     "Exigeix a tots els membres la verificació en dos passos o claus de seguretat físiques per prevenir atacs amb credencials filtrades i de pesca de credencials.",
   "admin.posture.auth.mfa.title": "Exigeix la verificació en dos passos o claus de seguretat físiques",
   "admin.posture.auth.password_policy.current":
-    "Longitud mínima: {length, number}, Comprovació de seguretat: {strong}, reutilització permesa: {reuse}",
+    "Longitud mínima: {length, number}, comprovació de seguretat: {strong}, reutilització permesa: {reuse}",
   "admin.posture.auth.password_policy.fail":
     "Longitud mínima: {length, number} caràcters (se’n recomanen almenys 12). Comprovació de seguretat: {strong}, reutilització permesa: {reuse}.",
   "admin.posture.auth.password_policy.pass":
@@ -203,20 +209,20 @@ export default {
   "admin.posture.auth.session_lifetime.fail":
     "Web: {web, number} h, aplicacions connectades: {apps, number} h. Màxims recomanats: 168 h i 24 h, respectivament.",
   "admin.posture.auth.session_lifetime.pass":
-    "Les sessions web caduquen al cap de {web, number} h i les de les aplicacions connectades al cap de {apps, number} h.",
+    "Les sessions web caduquen al cap de {web, number} h i les de les aplicacions connectades, al cap de {apps, number} h.",
   "admin.posture.auth.session_lifetime.recommendation":
     "Redueix les sessions web a un màxim de 7 dies (168 h) i les de les aplicacions connectades a un màxim de 24 h.",
   "admin.posture.auth.session_lifetime.title": "Limita la durada de les sessions web i de les aplicacions connectades",
   "admin.posture.auth.sso.fail": "Aquesta organització no té cap proveïdor d’identitat extern SAML 2.0 o OIDC actiu.",
   "admin.posture.auth.sso.pass":
-    "Proveïdors SSO actius a l’organització: {count, number}{deployment, select, yes {, a més de l’OIDC del desplegament} other {}}.",
+    "{count, plural, one {# proveïdor SSO actiu} other {# proveïdors SSO actius}} a l’organització{deployment, select, yes {, a més de l’OIDC del desplegament} other {}}.",
   "admin.posture.auth.sso.recommendation":
     "A Inici de sessió únic, connecta Okta, Microsoft Entra ID o Google Workspace mitjançant SAML 2.0 o OIDC per centralitzar la gestió del cicle de vida de les identitats.",
   "admin.posture.auth.sso.title": "Configura l’inici de sessió únic empresarial (OIDC o SAML 2.0)",
   "admin.posture.directory.admin_hygiene.current":
     "Política d’incorporació: {policy}, administradors: {admins, number}/{members, number}",
   "admin.posture.directory.admin_hygiene.excess":
-    "Administradors de l’organització entre els membres actius: {admins, number} de {members, number}.",
+    "Dels {members, number} membres actius, {admins, plural, one {# té} other {# tenen}} privilegis d’administrador de l’organització.",
   "admin.posture.directory.admin_hygiene.open": "Qualsevol compte autenticat s’hi pot unir automàticament.",
   "admin.posture.directory.admin_hygiene.pass":
     "Política d’incorporació: {policy}. Administradors de l’organització entre els membres actius: {admins, number} de {members, number}.",
@@ -224,10 +230,11 @@ export default {
     "Limita l’accés a invitacions o dominis verificats i reserva els rols d’administració de l’organització al personal de TI responsable.",
   "admin.posture.directory.admin_hygiene.title":
     "Aplica el mínim privilegi als administradors i controla les incorporacions",
-  "admin.posture.directory.scim.current": "Testimonis actius: {count, number}",
+  "admin.posture.directory.scim.current": "{count, plural, one {# testimoni actiu} other {# testimonis actius}}",
   "admin.posture.directory.scim.fail":
-    "No hi ha testimonis actius de proveïment SCIM 2.0 entrant. En donar de baixa un empleat cal suspendre’n el compte manualment.",
-  "admin.posture.directory.scim.pass": "Testimonis actius de proveïment SCIM 2.0 configurats: {count, number}.",
+    "No hi ha cap testimoni actiu de proveïment SCIM 2.0 entrant. Per donar de baixa un empleat, cal suspendre’n el compte manualment.",
+  "admin.posture.directory.scim.pass":
+    "{count, plural, one {Hi ha # testimoni actiu} other {Hi ha # testimonis actius}} de proveïment SCIM 2.0 {count, plural, one {configurat} other {configurats}}.",
   "admin.posture.directory.scim.recommendation":
     "Crea un testimoni de portador SCIM 2.0 d’abast limitat i connecta Okta, Microsoft Entra ID o Google Cloud Identity per tancar immediatament les sessions dels empleats desactivats.",
   "admin.posture.directory.scim.title": "Automatitza la baixa dels usuaris amb SCIM 2.0 entrant",
@@ -241,7 +248,7 @@ export default {
   "admin.posture.mail.security.current":
     "Filtre de correu brossa: {spam}, antivirus: {virus}, bloqueig d’executables: {block}",
   "admin.posture.mail.security.fail":
-    "Protecció del correu incompleta (Filtre de correu brossa: {spam}, antivirus: {virus}, bloqueig d’executables: {block}).",
+    "Protecció del correu incompleta (filtre de correu brossa: {spam}, antivirus: {virus}, bloqueig d’executables: {block}).",
   "admin.posture.mail.security.pass":
     "El filtre de correu brossa, l’anàlisi antivirus i el bloqueig d’adjunts executables estan activats{domains, plural, =0 {} other { (dominis verificats: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
@@ -249,7 +256,7 @@ export default {
   "admin.posture.mail.security.title": "Verifica els filtres de seguretat del correu i la protecció SPF/DKIM/DMARC",
   "admin.posture.sharing.trusted_domains.current": "Només dominis de confiança ({count, number} a la llista)",
   "admin.posture.sharing.trusted_domains.fail":
-    "Els membres poden compartir fitxers, convidar persones i enviar missatges a qualsevol domini extern.",
+    "Els membres poden compartir fitxers, convidar persones externes i enviar missatges a qualsevol domini extern.",
   "admin.posture.sharing.trusted_domains.pass":
     "Només es pot compartir amb dominis de socis verificats i de confiança ({count, number}).",
   "admin.posture.sharing.trusted_domains.recommendation":
@@ -265,16 +272,16 @@ export default {
   "admin.posture.transport.https.title": "Exigeix connexions xifrades HTTPS/TLS",
   "admin.posture.transport.https.url":
     "Cal xifrar les connexions, però l’adreça de l’espai de treball no utilitza HTTPS.",
-  "admin.posture.value.anyone": "Qualsevol persona",
+  "admin.posture.value.anyone": "qualsevol persona",
   "admin.posture.value.configured": "Configurat",
-  "admin.posture.value.disabled": "Desactivat",
+  "admin.posture.value.disabled": "desactivat",
   "admin.posture.value.domain": "domini verificat",
-  "admin.posture.value.invitation": "Només amb invitació",
+  "admin.posture.value.invitation": "només amb invitació",
   "admin.posture.value.notConfigured": "Sense configurar",
   "admin.posture.value.off": "desactivat",
   "admin.posture.value.on": "activat",
-  "admin.posture.value.optional": "Opcional",
-  "admin.posture.value.required": "Obligatori",
+  "admin.posture.value.optional": "opcional",
+  "admin.posture.value.required": "obligatori",
   "admin.runbook.accepted":
     "No consten rebutjos actuals de credencials. El problema sembla del transport o del servei d’origen.",
   "admin.runbook.auth": "Revisa els pics d’errors d’inici de sessió, els errors de SAML i les sessions actives",
@@ -286,7 +293,7 @@ export default {
   "admin.runbook.backup": "Comprova si s’han completat les últimes còpies de seguretat i s’ha verificat la restauració",
   "admin.runbook.backupCause": "Destinació de còpia inaccessible, credencials caducades o disc ple durant el bolcat.",
   "admin.runbook.backupFallback":
-    "Abans de repetir, revisa les credencials de l’emmagatzematge d’objectes i l’espai lliure a la destinació.",
+    "Abans de tornar-ho a provar, revisa les credencials de l’emmagatzematge d’objectes i l’espai lliure a la destinació.",
   "admin.runbook.backupInfo":
     "Crea una instantània de seguretat i valida el manifest SHA-256 sense sobreescriure les anteriors.",
   "admin.runbook.backupRun": "Inicia una còpia verificada i comprova la integritat de l’arxiu",
@@ -302,7 +309,7 @@ export default {
   "admin.runbook.certCause":
     "Ha fallat la renovació automàtica amb ACME o un certificat TLS instal·lat manualment està a punt de caducar.",
   "admin.runbook.certCount":
-    "En 14 dies o menys {count, plural, one {caduca # certificat} other {caduquen # certificats}}.",
+    "{count, plural, one {# certificat caduca} other {# certificats caduquen}} en un termini de 14 dies.",
   "admin.runbook.certificate": "Comprova la caducitat dels certificats TLS actius d’HTTPS, LAN i passarel·la",
   "admin.runbook.cleanup":
     "Neteja exportacions i elements de la paperera caducats i ajusta els límits d’emmagatzematge",
@@ -318,8 +325,8 @@ export default {
     "Reinici del servei de col·laboració, saturació de connexions a la base de dades o temps d’inactivitat de WebSocket esgotat al servidor intermediari.",
   "admin.runbook.collabState": "Les dades de l’incident indiquen una degradació de les sessions de col·laboració.",
   "admin.runbook.contact":
-    "Contacte extern registrat: {contact}. Només el responsable hi contacta manualment. No s’envien correus automàtics.",
-  "admin.runbook.credential.aging_key": "La clau d’API està a punt de caducar",
+    "Contacte extern registrat (només consulta): {contact}. Només el responsable hi contacta manualment; no s’hi envien correus automàtics.",
+  "admin.runbook.credential.aging_key": "Clau d’API a punt de caducar",
   "admin.runbook.credential.oauth_refresh_error": "Error en actualitzar OAuth",
   "admin.runbook.credential.refused_signin": "Inici de sessió rebutjat",
   "admin.runbook.credentialCause":
@@ -343,9 +350,9 @@ export default {
   "admin.runbook.fallbackInfo":
     "Prova la connexió fallida del proveïdor i vincula el rol afectat al model alternatiu configurat.",
   "admin.runbook.fallbackVerify":
-    "Comprova que `models.connection.test` i les crides a Copilot i a la IA finalitzin sense errors del proveïdor.",
+    "Comprova que `models.connection.test` funcioni correctament i que les crides a Copilot i a la IA es completin sense errors del proveïdor.",
   "admin.runbook.held":
-    "El disjuntor ha aïllat {name} per protegir els fluxos de l’espai de treball (execucions en pausa: {count, number}).",
+    "El disjuntor ha aïllat {name} per protegir els fluxos de l’espai de treball ({count, plural, one {# execució en pausa} other {# execucions en pausa}}).",
   "admin.runbook.isolated": "El disjuntor ha aïllat {name} per protegir els fluxos de l’espai de treball.",
   "admin.runbook.mailCause": "Cal revisar la retransmissió de correu sortint o la verificació del domini.",
   "admin.runbook.mailDelivery": "Revisa les mètriques de lliurament i rebot del correu sortint",
@@ -364,7 +371,7 @@ export default {
   "admin.runbook.pauseFallback":
     "Renova les credencials de connexió externa a Administració › Aplicacions › Sincronització de dades i confirma el canvi d’esquema.",
   "admin.runbook.pauseInfo":
-    "Posa en pausa les sincronitzacions automàtiques fallides per evitar errors en cadena i prova la connexió sense esborrar els registres sincronitzats.",
+    "Posa en pausa les sincronitzacions automàtiques fallides per evitar errors en cadena i prova la connexió sense suprimir els registres sincronitzats.",
   "admin.runbook.pauseVerify": "Comprova que la connexió superi la prova i s’actualitzi l’hora de sincronització.",
   "admin.runbook.probe": "Comprova {name} i reprèn les execucions si s’ha recuperat",
   "admin.runbook.probeFallback":
@@ -377,7 +384,7 @@ export default {
     "Procés de treball bloquejat o en pausa, disjuntor obert en un servei dependent o acumulació de tasques que fallen repetidament.",
   "admin.runbook.queueState":
     "En cua: {queued, number}, en reintent: {retrying, number}, amb errors: {failed, number}. Retard de sortida: {lag, number} s.",
-  "admin.runbook.queues": "Revisa la llargada de la cua de tasques en segon pla, els reintents i el retard de sortida",
+  "admin.runbook.queues": "Revisa la mida de la cua de tasques en segon pla, els reintents i el retard de sortida",
   "admin.runbook.recheck": "Torna a verificar els registres DNS i DKIM del domini i prova l’enviament de correu",
   "admin.runbook.recheckFallback":
     "Revisa les regles d’encaminament de la passarel·la de correu i passa temporalment al servidor SMTP de reserva.",
@@ -394,29 +401,30 @@ export default {
     "Confirma que `/workspace-api/health/ready` retorni 200 i que tots els nodes del clúster tinguin la mateixa versió.",
   "admin.runbook.renew": "Renova el certificat TLS a punt de caducar i torna a carregar el punt de connexió",
   "admin.runbook.renewFallback":
-    "Comprova l’accessibilitat per DNS o HTTP del repte ACME. Penja manualment un certificat de substitució a Administració › Compte › HTTPS i confiança en els dispositius.",
+    "Comprova l’accessibilitat per DNS o HTTP del repte ACME i puja un certificat manualment a Administració › Compte › HTTPS i confiança en els dispositius.",
   "admin.runbook.renewInfo":
     "Renova el certificat TLS i torna a carregar el punt de connexió HTTPS sense reiniciar les connexions actives a la base de dades.",
   "admin.runbook.renewVerify":
     "Verifica que `admin.monitoring.health.get` indiqui que falten més de 30 dies perquè caduqui el certificat.",
-  "admin.runbook.retry": "Torna a provar les tasques recuperables i cancel·la les bloquejades per errors repetits",
+  "admin.runbook.retry":
+    "Torna a provar les tasques recuperables amb errors i cancel·la les bloquejades per errors repetits",
   "admin.runbook.retryFallback":
     "Revisa l’estat del procés de treball, reinicia el servei o comprova si s’ha saturat el grup de connexions de la base de dades.",
   "admin.runbook.retryInfo":
-    "Torna a posar en cua les tasques recuperables amb esperes creixents i aïlla les que fallen repetidament sense perdre esdeveniments de sortida.",
+    "Torna a posar en cua les tasques recuperables amb errors amb esperes creixents i aïlla les que fallen repetidament sense perdre esdeveniments de sortida.",
   "admin.runbook.retryVerify": "Confirma que la cua es buidi i que el retard de sortida baixi de 10 segons.",
   "admin.runbook.revoke": "Revoca les sessions sospitoses i exigeix la verificació en dos passos",
   "admin.runbook.revokeFallback":
     "Si sospites una intrusió activa, activa l’aturada d’emergència de l’organització i renova les claus de signatura SSO.",
   "admin.runbook.revokeInfo":
-    "Tanca de seguida les sessions seleccionades i reforça la política d’accés sense eliminar comptes.",
+    "Tanca de seguida les sessions seleccionades i reforça la política d’accés sense suprimir comptes d’usuari.",
   "admin.runbook.revokeVerify":
     "Confirma que baixi la taxa d’errors d’accés i que no quedin sessions no autoritzades als comptes afectats.",
   "admin.runbook.rooms":
-    "Sales de col·laboració actives: {rooms, number}, participants: {people, number}, sòcols actius: {sockets, number}.",
+    "Sales de col·laboració actives: {rooms, number}, participants: {people, number}, sockets actius: {sockets, number}.",
   "admin.runbook.rotate": "Substitueix el certificat TLS de transport de correu a punt de caducar",
   "admin.runbook.rotateFallback":
-    "Penja manualment un certificat de substitució a Administració › Compte › HTTPS i confiança en els dispositius.",
+    "Puja manualment un certificat de substitució a Administració › Compte › HTTPS i confiança en els dispositius.",
   "admin.runbook.rotateInfo":
     "Inicia la renovació del certificat TLS de transport de correu i torna a carregar els certificats d’escolta sense perdre els missatges de la cua.",
   "admin.runbook.rotateVerify":
@@ -470,7 +478,7 @@ export default {
   "admin.verify.noSecurity": "No s’ha pogut verificar la seguretat de l’inici de sessió.",
   "admin.verify.noSync": "No hi ha dades de l’estat de l’automatització.",
   "admin.verify.noTls": "No s’ha trobat cap certificat TLS actiu ni transport de correu preparat.",
-  "admin.verify.notReady": "A punt: {ready}. Base de dades connectada: {database}.",
+  "admin.verify.notReady": "A punt: {ready}. Base de dades: {database}.",
   "admin.verify.notVerified": "La comprovació posterior a l’acció no ha confirmat la recuperació.",
   "admin.verify.paused": "En pausa per una correcció d’AIOps confirmada",
   "admin.verify.providers": "Connexions a models: {count, number}. Proveïdors amb problemes: {degraded, number}.",

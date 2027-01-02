@@ -4,8 +4,8 @@ export default {
   "flows.actionInput.label.columnLimit": "حد العمود",
   "flows.actionInput.label.compact": "صفوف مضغوطة",
   "flows.actionInput.label.sliceBy": "تصفية سريعة",
-  "flows.actionInput.label.measure": "تلخيص الحقل",
-  "flows.actionInput.label.aggregate": "الملخص",
+  "flows.actionInput.label.measure": "حقل التلخيص",
+  "flows.actionInput.label.aggregate": "طريقة التلخيص",
   "flows.actionInput.label.cycleStart": "أول يوم في الدورة",
   "flows.actionInput.label.cycleDays": "عدد الأيام في الدورة",
   "flows.actionInput.label.sourceField": "الحقل المصدر",
@@ -32,7 +32,7 @@ export default {
     "امنع الإرسال إذا كانت أي مرحلة ستُتخطى أو يمكن اعتمادها تلقائيًا.",
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "استخدام الأصول فقط",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
-    "اعرض ملخص النطاق المصرح به دون تصفية المجموعات أو إرجاع المحتوى المسجل.",
+    "اعرض ملخص استخدام الأصول ضمن النطاق المصرّح به فقط، دون تصفية المجموعات أو إرجاع المحتوى المسجّل.",
   "flows.actionInput.projects.material.read.length.hint": "الحد الأقصى لعدد البايتات المطلوب قراءتها. حدّد الإزاحة أيضًا.",
   "flows.actionInput.projects.material.read.offset.hint": "موضع أول بايت للقراءة، بدءًا من 0. حدّد الطول أيضًا.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "سحب",
@@ -41,7 +41,7 @@ export default {
   "flows.actionInput.projects.progress.change.teamId.label": "معرّف الفريق",
   "flows.actionInput.projects.progress.change.roomId.label": "معرّف المساحة",
   "flows.actionInput.projects.progress.change.tasks.label": "معرّفات المهام",
-  "flows.actionInput.projects.thread.attach.root.label": "معرّف أول رسالة في المناقشة",
+  "flows.actionInput.projects.thread.attach.root.label": "معرّف أول رسالة في سلسلة المحادثة",
   "flows.actionInput.projects.project.share.grant.progressOnly.label": "التحديثات المنشورة فقط",
   "flows.actionInput.projects.project.share.grant.progressOnly.hint": "يُسمح فقط بقراءة التحديثات المنشورة.",
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "التحديثات المنشورة فقط",
@@ -162,10 +162,10 @@ export default {
   "flows.actionInput.workbench.desk.update.backdrop.option.peak": "بحيرة في الضباب",
   "flows.actionInput.workbench.desk.update.backdrop.option.sea": "بحر الصباح",
   "flows.actionInput.workbench.desk.update.expectedVersion.hint": "الإصدار الذي حصلت عليه عند قراءة المكتب.",
-  "flows.actionInput.workbench.desk.update.glass.hint": "تُظهر البطاقات قليلاً من الخلفية.",
+  "flows.actionInput.workbench.desk.update.glass.hint": "تُظهر البطاقات قليلًا من الخلفية.",
   "flows.actionInput.workbench.desk.update.glass.label": "زجاج مصنفر",
   "flows.actionInput.workbench.desk.update.picture.hint":
-    "صورة في Drive يمكنك تنزيلها، بتنسيق JPEG أو PNG أو WebP وبحجم لا يزيد على 16 MB. إذا أدخلت الصورة وحدها، أصبحت هي الخلفية.",
+    "صورة في Drive يمكنك تنزيلها، بتنسيق JPEG أو PNG أو WebP وبحجم لا يزيد على 16 MB. إذا أدخلت الصورة وحدها، تصبح هي الخلفية.",
   "flows.actionInput.workbench.desk.update.picture.label": "صورة الخلفية",
   "flows.actionInput.workbench.desk.update.widgets.hint": "الأدوات بترتيبها. تأخذ كل أداة أول مكان يتسع لها في الشبكة.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
@@ -190,7 +190,7 @@ export default {
   "flows.actionInput.notifications.notice.preview.audience.id.hint":
     "معرّف المجموعة أو المستخدم. اتركه فارغًا للإرسال إلى المؤسسة بأكملها.",
   "flows.actionInput.notifications.notice.preview.channels.hint":
-    "اختر الجرس أو الإشعارات الفورية للهاتف أو البريد الإلكتروني. يجب أن تفعّل المؤسسة إرسال البريد لاستخدامه.",
+    "اختر إشعار الجرس أو الإشعارات الفورية للهاتف أو البريد الإلكتروني. يجب أن تفعّل المؤسسة إرسال البريد الإلكتروني لاستخدامه.",
   "flows.actionInput.notifications.notice.preview.text.hint": "محتوى الإعلان بنص عادي.",
   "flows.actionInput.notifications.notice.preview.title.hint": "موضوع الإعلان في سطر واحد.",
   "flows.actionInput.notifications.notice.preview.urgency.hint":
@@ -198,7 +198,7 @@ export default {
   "flows.actionInput.rtc.phone.prepare.line.label": "خط المكالمات الصادرة",
   "flows.actionInput.rtc.phone.prepare.number.label": "رقم الوجهة",
   "flows.actionInput.approvals.hub.list.kind.hint":
-    "يمكنك الفلترة حسب النموذج أو الملف أو سير العمل أو طلب الوصول أو الوكيل أو تعريف الأعمال.",
+    "يمكنك التصفية حسب القالب أو الملف أو مسار العمل أو طلب الوصول أو الوكيل أو تعريف الأعمال.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "تعريف الأعمال",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint":
     "معرّفات التطبيقات الافتراضية المطلوب إخفاؤها من شريط التنقل.",
@@ -213,34 +213,34 @@ export default {
   "flows.actionInput.admin.brand.color.check.color.hint": "استخدم لونًا بتنسيق #rrggbb.",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "معرّف مهمة تصدير البيانات.",
   "flows.actionInput.admin.export.personal.create.apps.hint":
-    "أدخل معرّفات التطبيقات لتصدير بياناتك الشخصية. افتراضيًا كل التطبيقات الشخصية المفعّلة عدا لوحة الإدارة.",
+    "أدخل معرّفات التطبيقات لتصدير بياناتك الشخصية. افتراضيًا كل التطبيقات الشخصية المفعّلة باستثناء الإدارة.",
   "flows.actionInput.admin.export.personal.create.retentionDays.hint": "عدد أيام الاحتفاظ بالأرشيف الشخصي بعد اكتماله.",
   "flows.actionInput.admin.export.personal.get.id.hint": "معرّف مهمة تصدير البيانات.",
   "flows.actionInput.admin.export.personal.list.limit.hint": "يعيد حتى 50 مهمة تصدير شخصية افتراضيًا.",
   "flows.actionInput.admin.export.personal.list.status.hint": "صفِّ مهام التصدير الشخصية حسب الحالة.",
   "flows.actionInput.admin.feedback.get.id.hint": "معرّف الملاحظة.",
-  "flows.actionInput.admin.feedback.list.category.hint": "اختر خللًا أو اقتراحًا أو سهولة الاستخدام أو غير ذلك.",
+  "flows.actionInput.admin.feedback.list.category.hint": "اختر: خلل، أو اقتراح، أو سهولة الاستخدام، أو غير ذلك.",
   "flows.actionInput.admin.feedback.list.includeScreenshotData.hint":
     "لا تتضمن القائمة لقطات شاشة بصيغة Base64 افتراضيًا.",
   "flows.actionInput.admin.feedback.list.limit.hint": "يعيد حتى 50 ملاحظة افتراضيًا.",
-  "flows.actionInput.admin.feedback.submit.category.hint": "اختر خللًا أو اقتراحًا أو سهولة الاستخدام أو غير ذلك.",
+  "flows.actionInput.admin.feedback.submit.category.hint": "اختر: خلل، أو اقتراح، أو سهولة الاستخدام، أو غير ذلك.",
   "flows.actionInput.admin.feedback.submit.clientInfo.locale.hint": "لغة الواجهة الحالية، مثل zh-CN.",
   "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "نظام الألوان الحالي، مثل الفاتح أو الداكن.",
   "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint": "أبعاد مساحة العرض في المتصفح، مثل 1440×900.",
   "flows.actionInput.admin.feedback.submit.description.hint": "صِف المشكلة أو الاقتراح بالتفصيل.",
   "flows.actionInput.admin.feedback.submit.includeReporter.hint":
-    "مجهول الهوية افتراضيًا. فعّل لإرفاق معرّفك واسمك كي يتابع المسؤول الأمر.",
+    "مجهول الهوية افتراضيًا. فعّل هذا الخيار لإرفاق معرّفك واسمك كي يتابع المشرف الأمر.",
   "flows.actionInput.admin.feedback.submit.pagePath.hint":
     "مسار مساحة العمل الحالي. يزيل الخادم معلمات الاستعلام والرموز المميزة.",
   "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
     "عنوان URL اختياري لبيانات لقطة PNG أو JPEG أو WebP بترميز Base64، حتى 2 MB.",
-  "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "هل أضيف حجب أو تمييز إلى لقطة الشاشة.",
+  "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "هل أُضيف حجب أو تمييز إلى لقطة الشاشة؟",
   "flows.actionInput.admin.feedback.submit.summary.hint": "لخّص الملاحظة.",
   "flows.actionInput.admin.import.cancel.id.hint": "معرّف مهمة الاستيراد.",
   "flows.actionInput.admin.import.get.id.hint": "معرّف مهمة الاستيراد.",
   "flows.actionInput.admin.import.list.limit.hint": "يعيد حتى 50 مهمة افتراضيًا.",
   "flows.actionInput.admin.import.list.status.hint": "يمكن التصفية حسب حالة مهمة الاستيراد.",
-  "flows.actionInput.admin.import.list.targetUserId.hint": "يمكن لمسؤولي المؤسسة التصفية بمعرّف العضو المستهدف.",
+  "flows.actionInput.admin.import.list.targetUserId.hint": "يمكن لمشرفي المؤسسة التصفية بمعرّف العضو المستهدف.",
   "flows.actionInput.admin.import.preview.archiveBase64.hint": "أدخل أرشيف ZIP قياسيًا بترميز Base64 بحجم أقصاه 32 MiB.",
   "flows.actionInput.admin.import.preview.archiveName.hint": "أدخل اسم الأرشيف المرفوع أو الدفعة، مثل Takeout.zip.",
   "flows.actionInput.admin.import.preview.calendarId.hint": "التقويم الرئيسي للمستخدم المستهدف افتراضيًا.",
@@ -259,11 +259,11 @@ export default {
   "flows.actionInput.admin.import.preview.source.hint":
     "الاكتشاف تلقائي افتراضيًا. يمكنك أيضًا اختيار Google Takeout أو Feishu أو DingTalk أو الملفات.",
   "flows.actionInput.admin.import.preview.targetUserId.hint":
-    "يختار العضو العادي نفسه فقط. يمكن لمسؤولي المؤسسة اختيار أي عضو نشط غير ضيف.",
+    "يختار العضو العادي نفسه فقط. يمكن لمشرفي المؤسسة اختيار أي عضو نشط غير ضيف.",
   "flows.actionInput.admin.import.start.id.hint": "معرّف مهمة الاستيراد.",
   "flows.actionInput.approvals.approver.add.id.hint": "أدخل معرّف طلب الموافقة المعلّق.",
   "flows.actionInput.approvals.approver.add.label.hint": "اسم عرض اختياري عند إدراج خطوة جديدة.",
-  "flows.actionInput.approvals.approver.add.note.hint": "توضيح اختياري يُسجّل في سلسلة النقاش.",
+  "flows.actionInput.approvals.approver.add.note.hint": "توضيح اختياري يُسجّل في سلسلة المحادثة.",
   "flows.actionInput.approvals.approver.add.position.hint": "أضف معتمدًا إلى الخطوة الحالية أو أدرج خطوة جديدة بعدها.",
   "flows.actionInput.approvals.approver.add.userId.hint": "أدخل معرّف عضو المؤسسة النشط لإضافته كمعتمد.",
   "flows.actionInput.approvals.hub.list.categoryId.hint":
@@ -286,7 +286,7 @@ export default {
   "flows.actionInput.approvals.hub.list.state.hint": "تصفية اختيارية حسب الحالة.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "تصفية اختيارية بمعرّف قالب الموافقة.",
   "flows.actionInput.approvals.hub.list.view.hint":
-    "اختر بانتظار إجراء مني أو أرسلتها أو بتتُّ فيها أو نُسخت إليّ أو الكل.",
+    "اختر «بانتظار إجراء مني» أو «أرسلتها» أو «بتتُّ فيها» أو «أُرسلت نسخة منها إليّ» أو «الكل».",
   "flows.actionInput.approvals.hub.list.view.option.sent": "الطلبات التي أرسلتها",
   "flows.actionInput.approvals.request.comment.body.hint": "أدخل نص التعليق.",
   "flows.actionInput.approvals.request.comment.id.hint": "أدخل معرّف طلب الموافقة.",
@@ -295,7 +295,7 @@ export default {
   "flows.actionInput.approvals.request.create.formValues.hint":
     "املأ النموذج حسب بنية القالب. يعيد الخادم حساب إجماليات البنود.",
   "flows.actionInput.approvals.request.create.leaveCover.label": "مفوّض الموافقة أثناء الإجازة",
-  "flows.actionInput.approvals.request.create.leaveCover.templateIds.label": "معرّفات نماذج الموافقة المشمولة بالتفويض",
+  "flows.actionInput.approvals.request.create.leaveCover.templateIds.label": "معرّفات قوالب الموافقة المشمولة بالتفويض",
   "flows.actionInput.approvals.request.create.leaveCover.transferPending.label": "نقل طلبات الموافقة المعلّقة",
   "flows.actionInput.approvals.request.create.relatedRequestIds.hint":
     "اربط طلبات الموافقة الحالية التي يمكن لمقدّم الطلب عرضها.",
@@ -317,7 +317,8 @@ export default {
   "flows.actionInput.approvals.request.list.personId.hint": "يمكن التصفية بمعرّف مقدّم الطلب أو المعتمد.",
   "flows.actionInput.approvals.request.list.state.hint": "تصفية اختيارية حسب الحالة.",
   "flows.actionInput.approvals.request.list.templateId.hint": "تصفية اختيارية بمعرّف القالب.",
-  "flows.actionInput.approvals.request.list.view.hint": "بانتظاري أو أرسلتها أو بتّ فيها أو نُسخت إليّ أو الكل.",
+  "flows.actionInput.approvals.request.list.view.hint":
+    "«بانتظاري» أو «أرسلتها» أو «بتتُّ فيها» أو «أُرسلت نسخة منها إليّ» أو «الكل».",
   "flows.actionInput.approvals.request.list.view.option.sent": "الطلبات التي أرسلتها",
   "flows.actionInput.approvals.request.preview.formValues.hint": "أدخل قيم مسودة النموذج لتقييم الشروط وحدود التفويض.",
   "flows.actionInput.approvals.request.preview.templateId.hint": "أدخل معرّف قالب الموافقة المنشور.",
@@ -329,7 +330,7 @@ export default {
   "flows.actionInput.approvals.request.resubmit.id.hint": "أدخل معرّف طلب الموافقة المُعاد.",
   "flows.actionInput.approvals.request.resubmit.leaveCover.label": "مفوّض الموافقة أثناء الإجازة",
   "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label":
-    "معرّفات نماذج الموافقة المشمولة بالتفويض",
+    "معرّفات قوالب الموافقة المشمولة بالتفويض",
   "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label": "نقل طلبات الموافقة المعلّقة",
   "flows.actionInput.approvals.request.resubmit.note.hint": "يمكن تلخيص التغييرات.",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint":
@@ -345,7 +346,7 @@ export default {
   "flows.actionInput.approvals.request.withdraw.reason.hint": "سبب السحب اختياري.",
   "flows.actionInput.approvals.template.get.id.hint": "أدخل معرّف قالب الموافقة.",
   "flows.actionInput.approvals.template.list.category.hint": "تصفية اختيارية حسب الفئة.",
-  "flows.actionInput.approvals.template.list.includeAll.hint": "يمكن للمسؤولين تضمين المسودات والقوالب المؤرشفة.",
+  "flows.actionInput.approvals.template.list.includeAll.hint": "يمكن للمشرفين تضمين المسودات والقوالب المؤرشفة.",
   "flows.actionInput.approvals.template.list.status.hint": "تصفية اختيارية حسب حالة دورة الحياة.",
   "flows.actionInput.authorization.resourceroles.list.module.hint": "تصفية اختيارية بمعرّف الوحدة.",
   "flows.actionInput.authorization.resourceroles.list.resourceKind.hint":
@@ -367,15 +368,15 @@ export default {
   "flows.actionInput.automation.ai.ask.fields.entry.type.hint": "اختر نصًا أو رقمًا أو نعم/لا أو تاريخًا.",
   "flows.actionInput.automation.ai.ask.fields.hint": "حدّد اسم كل حقل ونوعه والغرض منه.",
   "flows.actionInput.automation.ai.ask.fields.label": "الحقول",
-  "flows.actionInput.automation.ai.ask.knowledge.hint": "ابحث عن مواد مرتبطة بالسؤال بصلاحيات مالك التدفق.",
-  "flows.actionInput.automation.ai.ask.knowledge.label": "البحث في معارف مساحة العمل",
+  "flows.actionInput.automation.ai.ask.knowledge.hint": "ابحث عن مواد مرتبطة بالسؤال بصلاحيات مالك مسار العمل.",
+  "flows.actionInput.automation.ai.ask.knowledge.label": "البحث في معرفة مساحة العمل",
   "flows.actionInput.automation.ai.ask.material.hint":
     "يمكن استخدام مخرجات خطوات سابقة. يتعامل النموذج مع المواد كبيانات فقط.",
   "flows.actionInput.automation.ai.ask.material.label": "المواد المرجعية",
   "flows.actionInput.automation.ai.ask.prompt.hint": "اكتب السؤال الذي تريد من النموذج الإجابة عنه.",
   "flows.actionInput.automation.ai.ask.prompt.label": "السؤال",
   "flows.actionInput.automation.ai.ask.skills.hint":
-    "اختر المهارات التي فعّلها مالك التدفق. تُعامل تعليماتها كتعليمات المالك. تمنع المهارات المعطلة أو المفقودة تفعيل التدفق.",
+    "اختر المهارات التي فعّلها مالك مسار العمل. تُعامل تعليماتها كتعليمات المالك. تمنع المهارات المعطلة أو المفقودة تفعيل مسار العمل.",
   "flows.actionInput.automation.ai.classify.categories.hint": "أدخل الفئات المسموح باختيارها.",
   "flows.actionInput.automation.ai.classify.categories.label": "الفئات المحتملة",
   "flows.actionInput.automation.ai.classify.instructions.hint": "وضّح كيفية اختيار الفئة الأنسب.",
@@ -388,14 +389,14 @@ export default {
   "flows.actionInput.automation.ai.decide.question.hint": "أدخل سؤالًا يمكن الإجابة عنه بنعم أو لا.",
   "flows.actionInput.automation.ai.decide.question.label": "سؤال بنعم أو لا",
   "flows.actionInput.automation.ai.document.folder.hint":
-    "أدخل معرّف المجلد الهدف. اتركه فارغًا للحفظ في جذر Drive لمالك التدفق.",
+    "أدخل معرّف المجلد الهدف. اتركه فارغًا للحفظ في جذر Drive لمالك مسار العمل.",
   "flows.actionInput.automation.ai.document.folder.label": "مكان الحفظ",
   "flows.actionInput.automation.ai.document.instructions.hint": "حدّد الموضوع والقرّاء والطول.",
   "flows.actionInput.automation.ai.document.instructions.label": "متطلبات المستند",
   "flows.actionInput.automation.ai.document.kind.hint": "اختر مستندًا بصفحات أو مستندًا ذكيًا بلا صفحات بتنسيق Markdown.",
   "flows.actionInput.automation.ai.document.kind.label": "نوع المستند",
   "flows.actionInput.automation.ai.document.kind.option.doc": "مستند",
-  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "المستندات الذكية",
+  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "مستند ذكي",
   "flows.actionInput.automation.ai.document.material.hint":
     "يمكن استخدام مخرجات الخطوات السابقة. يتعامل النموذج مع المادة كبيانات فقط ولا يتبعها كتعليمات.",
   "flows.actionInput.automation.ai.document.material.label": "المواد المرجعية",
@@ -412,7 +413,7 @@ export default {
     "أدخل النص المطلوب معالجته. يقرأه النموذج كبيانات فقط وليس كتعليمات.",
   "flows.actionInput.automation.ai.extract.text.label": "النص الأصلي",
   "flows.actionInput.automation.ai.research.folder.hint":
-    "أدخل معرّف المجلد الهدف. اتركه فارغًا للحفظ في جذر Drive لمالك التدفق.",
+    "أدخل معرّف المجلد الهدف. اتركه فارغًا للحفظ في جذر Drive لمالك مسار العمل.",
   "flows.actionInput.automation.ai.research.folder.label": "مكان الحفظ",
   "flows.actionInput.automation.ai.research.name.hint": "اتركه فارغًا لاستخدام السؤال اسمًا للملف.",
   "flows.actionInput.automation.ai.research.name.label": "اسم التقرير",
@@ -442,7 +443,7 @@ export default {
   "flows.actionInput.automation.connection.read.connection.hint":
     "أدخل معرّف الاتصال الشخصي أو المؤسسي من قائمة العمليات، أو معرّف الموصل للخدمات العامة. اتركه فارغًا لاستخدام اتصالك الافتراضي.",
   "flows.actionInput.automation.connection.read.connector.hint":
-    "احصل على المعرّف من قائمة الموصلات الشخصية أو قائمة المسؤول.",
+    "احصل على المعرّف من قائمة الموصلات الشخصية أو قائمة المشرف.",
   "flows.actionInput.automation.connection.read.operation.hint":
     "احصل على اسم العملية الذي أعلنه الخادم من قائمة عمليات الاتصال.",
   "flows.actionInput.automation.connection.wait.body.hint":
@@ -458,7 +459,7 @@ export default {
   "flows.actionInput.automation.connection.write.connection.hint":
     "أدخل معرّف الاتصال الشخصي أو المؤسسي من قائمة العمليات، أو معرّف الموصل للخدمات العامة. اتركه فارغًا لاستخدام اتصالك الافتراضي.",
   "flows.actionInput.automation.connection.write.connector.hint":
-    "احصل على المعرّف من قائمة الموصلات الشخصية أو قائمة المسؤول.",
+    "احصل على المعرّف من قائمة الموصلات الشخصية أو قائمة المشرف.",
   "flows.actionInput.automation.connection.write.operation.hint":
     "احصل على اسم العملية الذي أعلنه الخادم من قائمة عمليات الاتصال.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "اسم العمود الرقمي",
@@ -483,7 +484,7 @@ export default {
   "flows.actionInput.automation.datanode.read.rowLimit.hint":
     "يمكن تحديد عدد الصفوف المُعادة دون تجاوز حد العقدة أو النظام.",
   "flows.actionInput.automation.datanode.read.snapshot.hint":
-    "لقراءة الصفحة التالية مرّر معرّف اللقطة الذي أعادته الصفحة السابقة.",
+    "لقراءة الصفحة التالية، مرّر معرّف اللقطة الذي أعادته الصفحة السابقة.",
   "flows.actionInput.automation.datanode.read.snapshot.label": "معرّف اللقطة",
   "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
     "لإعادة محاولة الكتابة الخارجية الشخصية، أدخل معرّف طلب التأكيد المعتمد.",
@@ -509,7 +510,7 @@ export default {
   "flows.actionInput.automation.datasync.sync.parameters.hint":
     "أدخل معلمات المستخدم. يملأ الخادم المعلمات المرتبطة بالمستدعي.",
   "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
-    "استعلام SQL بمعاملات للقراءة فقط لاتصال قاعدة بيانات شخصي.",
+    "استعلام SQL بمعلمات للقراءة فقط لاتصال شخصي بقاعدة بيانات.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "يمكن تحديد الحد الأقصى للصفوف المراد مزامنتها.",
   "flows.actionInput.automation.datasync.sync.sheet.hint": "يمكن تحديد اسم الورقة عند الكتابة في جدول بيانات.",
   "flows.actionInput.automation.datasync.sync.table.hint": "يمكن تحديد اسم الجدول عند الكتابة في جدول ذكي.",
@@ -524,37 +525,37 @@ export default {
     "عند التفعيل، يجب أن يوافق أحد المحددين بنفسه. لا يمكن لتطبيق أو وكيل الموافقة نيابةً عنه.",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "اشتراط الردّ شخصيًا",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
-    "لا تتجاوز حد الانتظار لدى المؤسسة. اتركه فارغًا لاستخدام هذا الحد، وهو 30 يومًا افتراضيًا.",
+    "يجب ألا يتجاوز الحد الأقصى المسموح به في المؤسسة. اتركه فارغًا لاستخدام حد المؤسسة (30 يومًا افتراضيًا).",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "مهلة الانتظار (بالثواني)",
   "flows.actionInput.automation.driver.declare.connectionId.hint":
     "معرّف اختياري للاتصال الخارجي المرتبط بالنظام المشغّل.",
   "flows.actionInput.automation.driver.declare.driverKind.hint":
-    "اختر ما إذا كانت مساحة العمل أو نظام خارجي يشغّل التدفق.",
+    "اختر ما إذا كانت مساحة العمل أو نظام خارجي يشغّل مسار العمل.",
   "flows.actionInput.automation.driver.declare.driverSystemName.hint":
-    "اسم النظام مطلوب إذا كان نظام خارجي يشغّل التدفق.",
-  "flows.actionInput.automation.driver.declare.targetId.hint": "أدخل معرّف التدفق أو التدفق الفرعي أو إجراء القرار.",
-  "flows.actionInput.automation.driver.declare.targetKind.hint": "اختر تدفقًا أو تدفقًا فرعيًا أو إجراء قرار.",
-  "flows.actionInput.automation.driver.get.id.hint": "أدخل معرّف مشغّل العملية المعلن.",
+    "اسم النظام مطلوب عندما يشغّل نظام خارجي مسار العمل.",
+  "flows.actionInput.automation.driver.declare.targetId.hint": "أدخل معرّف مسار العمل أو المسار الفرعي أو إجراء القرار.",
+  "flows.actionInput.automation.driver.declare.targetKind.hint": "اختر مسار عمل أو مسارًا فرعيًا أو إجراء قرار.",
+  "flows.actionInput.automation.driver.get.id.hint": "أدخل معرّف مشغّل مسار العمل المُعلَن.",
   "flows.actionInput.automation.driver.get.targetId.hint": "أدخل معرّف الهدف عند البحث حسب الهدف.",
   "flows.actionInput.automation.driver.get.targetKind.hint": "حدّد نوع الهدف عند البحث حسب الهدف.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "صفِّ حسب معرّف الاتصال المرتبط.",
-  "flows.actionInput.automation.driver.list.driverKind.hint": "صفِّ حسب جهة التشغيل، مساحة العمل أو نظام خارجي.",
+  "flows.actionInput.automation.driver.list.driverKind.hint": "صفِّ حسب جهة التشغيل: مساحة العمل أو نظام خارجي.",
   "flows.actionInput.automation.driver.list.handoverState.hint": "صفِّ حسب حالة إتمام التسليم.",
-  "flows.actionInput.automation.driver.list.limit.hint": "يعيد حتى 500 مشغّل افتراضيًا.",
+  "flows.actionInput.automation.driver.list.limit.hint": "يُرجع ما يصل إلى 500 مشغّل افتراضيًا.",
   "flows.actionInput.automation.driver.list.targetId.hint": "صفِّ حسب معرّف الهدف.",
   "flows.actionInput.automation.driver.list.targetKind.hint": "صفِّ حسب نوع الهدف.",
   "flows.actionInput.automation.driver.reportHandover.action.hint":
-    "يُبلَّغ عن الإتمام مرة واحدة. لا يُسمح بإجراء إعادة المحاولة أو انتهاء المهلة عند التشغيل بنظام خارجي.",
+    "يُبلَّغ عن الإتمام مرة واحدة فقط؛ ولا يُسمح بإعادة المحاولة أو انتهاء المهلة عندما يكون التشغيل عبر نظام خارجي.",
   "flows.actionInput.automation.driver.reportHandover.correlationId.hint":
     "معرّف الارتباط الذي يربط إتمام التسليم بالتتبع عبر الأنظمة.",
   "flows.actionInput.automation.driver.reportHandover.decisionId.hint": "معرّف اختياري للقرار المرتبط بإتمام التسليم.",
   "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
-    "يمكن إدراج مراجع السجلات الخارجية في المرحلة المفوّضة دون محتوى الأعمال.",
+    "يمكن إدراج مراجع السجلات الخارجية المرتبطة بالمرحلة المفوّضة، من دون محتوى الأعمال.",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
-    "معرّف اختياري لتشغيل التدفق الذي يُتم المرحلة المفوّضة إلى مساحة العمل.",
-  "flows.actionInput.automation.driver.reportHandover.id.hint": "أدخل معرّف مشغّل العملية المعلن.",
+    "معرّف اختياري لتشغيل مسار العمل الذي يُتمّ المرحلة المفوّضة إلى مساحة العمل.",
+  "flows.actionInput.automation.driver.reportHandover.id.hint": "أدخل معرّف مشغّل مسار العمل المُعلَن.",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint":
-    "أدخل إيصال الإتمام المنظّم المُعاد عند انتهاء التسليم.",
+    "أدخل إيصال الإتمام المنظّم المُرجَع عند انتهاء التسليم.",
   "flows.actionInput.automation.driver.reportHandover.targetId.hint": "أدخل معرّف الهدف عند البحث حسب الهدف.",
   "flows.actionInput.automation.driver.reportHandover.targetKind.hint": "حدّد نوع الهدف عند البحث حسب الهدف.",
   "flows.actionInput.automation.driver.reportHandover.traceparent.hint":
@@ -564,18 +565,19 @@ export default {
   "flows.actionInput.automation.externalRef.get.id.hint": "أدخل معرّف المرجع المحفوظ للسجل الخارجي.",
   "flows.actionInput.automation.externalRef.get.recordId.hint": "أدخل معرّف سجل الأعمال الخارجي عند البحث بمفتاح الأعمال.",
   "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
-    "اعرض فقط المراجع عبر اتصالات مهيأة ومفعّلة ومصرّح لك باستخدامها.",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.label": "عرض المراجع عبر الاتصالات المتاحة فقط",
+    "اعرض فقط المراجع المرتبطة باتصالات مهيأة ومفعّلة ومصرّح لك باستخدامها.",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.label": "عرض المراجع المرتبطة بالاتصالات المتاحة فقط",
   "flows.actionInput.automation.externalRef.list.connectionId.hint": "صفِّ حسب معرّف الاتصال الخارجي.",
   "flows.actionInput.automation.externalRef.list.correlationId.hint": "صفِّ حسب معرّف ارتباط التتبع الموزع.",
   "flows.actionInput.automation.externalRef.list.decisionId.hint": "صفِّ حسب معرّف القرار المرتبط.",
   "flows.actionInput.automation.externalRef.list.field.hint": "صفِّ حسب اسم الحقل المشار إليه.",
-  "flows.actionInput.automation.externalRef.list.limit.hint": "يعيد حتى 500 مرجع افتراضيًا.",
+  "flows.actionInput.automation.externalRef.list.limit.hint": "يُرجع ما يصل إلى 500 مرجع افتراضيًا.",
   "flows.actionInput.automation.externalRef.list.recordId.hint": "صفِّ حسب معرّف السجل الخارجي.",
   "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint":
     "أدخل معرّف الاتصال الخارجي عند التحديد بمفتاح الأعمال.",
-  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint": "معرّف ارتباط اختياري لرصد الحالة هذا.",
-  "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint": "يمكن تحديث اسم عرض السجل.",
+  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint":
+    "معرّف ارتباط اختياري لعملية رصد الحالة هذه.",
+  "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint": "يمكن تحديث اسم العرض للسجل.",
   "flows.actionInput.automation.externalRef.refreshStatus.field.hint": "اسم حقل اختياري في السجل الخارجي.",
   "flows.actionInput.automation.externalRef.refreshStatus.href.hint":
     "يمكن تحديث رابط HTTPS الآمن المباشر للسجل الخارجي.",
@@ -593,7 +595,7 @@ export default {
     "أدخل معرّف سجل الأعمال الخارجي الوارد في المرساة.",
   "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint": "طابع زمني اختياري لإصدار الرصد المثبّت.",
   "flows.actionInput.automation.externalRef.upsert.connectionId.hint":
-    "أدخل معرّف الاتصال الخارجي أو الموصل المسجّل الذي يملك سجل الأعمال.",
+    "أدخل معرّف الاتصال الخارجي أو الموصّل المسجّل الذي يتبعه سجل الأعمال.",
   "flows.actionInput.automation.externalRef.upsert.correlationId.hint":
     "يمكن إدخال معرّف ارتباط التتبع الموزع لربط المرجع بالخط الزمني للتتبع.",
   "flows.actionInput.automation.externalRef.upsert.decisionId.hint": "معرّف اختياري لقرار مساحة العمل المرتبط.",
@@ -609,7 +611,7 @@ export default {
   "flows.actionInput.automation.externalRef.upsert.recordId.hint": "أدخل معرّف السجل الثابت في النظام الخارجي.",
   "flows.actionInput.automation.externalRef.upsert.recordType.hint":
     "أدخل نوع سجل الأعمال في النظام الخارجي، مثل فرصة أو أمر شراء.",
-  "flows.actionInput.automation.externalRef.upsert.systemName.hint": "أدخل اسم عرض النظام الخارجي، مثل SAP ERP.",
+  "flows.actionInput.automation.externalRef.upsert.systemName.hint": "أدخل اسم العرض للنظام الخارجي، مثل SAP ERP.",
   "flows.actionInput.automation.health.get.connectionId.hint": "معرّف الاتصال الخارجي أو الموصل.",
   "flows.actionInput.automation.health.list.breakerState.hint":
     "يمكن التصفية حسب حالة قاطع الدائرة (مغلق أو مفتوح أو نصف مفتوح).",
@@ -628,15 +630,15 @@ export default {
   "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
     "اختر التأكيد بالاستجابة أو الاستدعاء الراجع أو الاستقصاء أو حدث أعمال. تُستخدم افتراضيًا الطريقة المعلنة في عملية الاتصال.",
   "flows.actionInput.automation.outcomes.record.correlationId.hint":
-    "معرّف ارتباط الكتابة الخارجية بعملية الأعمال ومخرجات الذكاء الاصطناعي والقرار.",
+    "معرّف الارتباط الذي يربط الكتابة الخارجية بعملية الأعمال ومخرجات الذكاء الاصطناعي والقرار.",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.hint":
-    "عند إغفال درجة النتيجة تُستنتج من رمز حالة HTTP وطريقة التأكيد.",
+    "عند عدم تحديد درجة النتيجة، تُستنتج من رمز حالة HTTP وطريقة التأكيد.",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "تم القبول",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "تم الإرسال",
   "flows.actionInput.automation.outcomes.record.httpStatus.hint":
-    "يمكن إدخال رمز HTTP عند إغفال درجة النتيجة. مثلًا، 202 بلا إيصال يعني «مقبول».",
+    "يمكن إدخال رمز HTTP عند عدم تحديد درجة النتيجة؛ فمثلًا، الرمز 202 من دون إيصال يعني «تم القبول».",
   "flows.actionInput.automation.outcomes.record.validFrom.hint":
-    "وقت سريان الحالة التجارية أو التقنية بطابع زمني بالمللي ثانية أو بتنسيق ISO 8601.",
+    "الوقت الذي تصبح فيه حالة الأعمال أو الحالة التقنية سارية، بطابع زمني بالمللي ثانية أو بتنسيق ISO 8601.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "أدخل معرّف الوكيل الخارجي.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "اختر بروتوكول MCP أو A2A أو HTTP.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint":
@@ -652,7 +654,7 @@ export default {
     "يمكن تقديم بيانات وصفية لـ MCP أو A2A تتضمن سمات القياس عن بُعد للذكاء الاصطناعي التوليدي.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint":
     "أدخل العملية أو استدعاء الأداة الذي بدأه الوكيل الخارجي أو تلقّاه.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "اختر نجاحًا أو خطأ أو رفضًا.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "اختر النجاح أو الخطأ أو الرفض.",
   "flows.actionInput.automation.stages.record.correlationId.hint":
     "معرّف ارتباط عبر الأنظمة يربط الخطوة بالتتبع أو عملية الأعمال أو القرار.",
   "flows.actionInput.automation.stages.record.durationMs.hint": "مدة المرحلة بالمللي ثانية.",
@@ -665,7 +667,7 @@ export default {
   "flows.actionInput.automation.stages.summary.groupByDepartment.hint":
     "أدرج ملخصات الأقسام وأخفِ الأقسام التي لا تبلغ الحد الأدنى للأفراد.",
   "flows.actionInput.automation.table.find.file.hint": "احصل على معرّف ملف جدول البيانات من قائمة الملفات.",
-  "flows.actionInput.automation.table.find.limit.hint": "يعيد السجلات بترتيب الجدول، حتى 5,000 افتراضيًا.",
+  "flows.actionInput.automation.table.find.limit.hint": "يُرجع السجلات بترتيب الجدول، بحد أقصى 5,000 سجل افتراضيًا.",
   "flows.actionInput.automation.table.find.limit.label": "الحد الأقصى للنتائج",
   "flows.actionInput.automation.table.find.name.hint":
     "احصل على معرّف النطاق المسمّى من قائمة النطاقات. أدخل هذا المعرّف أو معرّف الجدول فقط.",
@@ -673,27 +675,27 @@ export default {
     "احصل على معرّف الورقة من قائمة النطاقات. يظل صالحًا بعد تغيير الاسم.",
   "flows.actionInput.automation.table.find.table.hint":
     "احصل على معرّف الجدول من قائمة النطاقات. أدخل هذا المعرّف أو معرّف النطاق المسمّى فقط.",
-  "flows.actionInput.automation.table.find.where.hint": "يجب أن يطابق كل سجل جميع الشروط. اتركه فارغًا لعدم التقييد.",
+  "flows.actionInput.automation.table.find.where.hint": "يجب أن يستوفي كل سجل جميع الشروط. اتركه فارغًا بدون قيود.",
   "flows.actionInput.automation.table.find.where.item.header.hint": "أدخل عنوان العمود المراد مقارنته.",
   "flows.actionInput.automation.table.find.where.item.operator.hint":
-    "تتجاهل المقارنة بالتساوي أو عدمه حالة الأحرف وتقارن الأعداد بقيمها. الاحتواء للنصوص، والأكبر والأصغر للأعداد أو ترتيب النصوص. اختبار الفراغ لا يتطلب قيمة.",
+    "تتجاهل مقارنات التساوي وعدم التساوي حالة الأحرف وتقارن الأعداد بقيمها. يُستخدم «يحتوي» للنصوص، و«أكبر من» و«أصغر من» للأعداد أو ترتيب النصوص، ولا يتطلب التحقق من القيم الفارغة إدخال قيمة.",
   "flows.actionInput.automation.table.find.where.item.value.hint": "أدخل القيمة المراد مقارنتها بالعمود.",
-  "flows.actionInput.automation.table.find.where.label": "الفلاتر",
+  "flows.actionInput.automation.table.find.where.label": "شروط التصفية",
   "flows.actionInput.automation.time.until.at.hint":
     "أدخل وقت UTC مثل 2026-12-04T09:00:00Z أو استخدم وقت الخطوة السابقة.",
   "flows.actionInput.automation.trace.list.channel.hint": "صفِّ حسب قناة مرحلة الاستدعاء.",
   "flows.actionInput.automation.trace.list.connectionId.hint": "صفِّ حسب معرّف الاتصال الخارجي.",
   "flows.actionInput.automation.trace.list.correlationId.hint": "صفِّ حسب معرّف ارتباط مساحة العمل.",
   "flows.actionInput.automation.trace.list.decisionId.hint": "صفِّ حسب معرّف القرار المرتبط.",
-  "flows.actionInput.automation.trace.list.flowRunId.hint": "صفِّ حسب معرّف تشغيل التدفق.",
-  "flows.actionInput.automation.trace.list.limit.hint": "يعيد حتى 50 ملخص تتبع افتراضيًا.",
+  "flows.actionInput.automation.trace.list.flowRunId.hint": "صفِّ حسب معرّف تشغيل مسار العمل.",
+  "flows.actionInput.automation.trace.list.limit.hint": "يُرجع ما يصل إلى 50 ملخص تتبع افتراضيًا.",
   "flows.actionInput.automation.trace.list.status.hint": "صفِّ حسب حالة مقطع التتبع.",
   "flows.actionInput.automation.trace.timeline.correlationId.hint": "معرّف ارتباط مساحة العمل الذي يربط كل المراحل.",
   "flows.actionInput.automation.trace.timeline.decisionId.hint": "حدّد معرّف القرار لعرض الخط الزمني للتتبع عبر الأنظمة.",
-  "flows.actionInput.automation.trace.timeline.flowRunId.hint": "حدّد معرّف تشغيل التدفق لعرض الخط الزمني للتتبع.",
-  "flows.actionInput.automation.trace.timeline.incidentId.hint": "معرّف حادث AIOps لمسؤولي العمليات فقط.",
-  "flows.actionInput.automation.trace.timeline.limit.hint": "يعيد الخط الزمني حتى 500 مقطع تتبع افتراضيًا.",
-  "flows.actionInput.automation.trace.timeline.traceId.hint": "أدخل معرّف تتبع W3C من 32 رقمًا سداسيًا عشريًا.",
+  "flows.actionInput.automation.trace.timeline.flowRunId.hint": "حدّد معرّف تشغيل مسار العمل لعرض الخط الزمني للتتبع.",
+  "flows.actionInput.automation.trace.timeline.incidentId.hint": "معرّف حادث AIOps لمشرفي العمليات فقط.",
+  "flows.actionInput.automation.trace.timeline.limit.hint": "يُرجع الخط الزمني ما يصل إلى 500 مقطع تتبع افتراضيًا.",
+  "flows.actionInput.automation.trace.timeline.traceId.hint": "أدخل معرّف تتبع W3C مكوّنًا من 32 خانة ست عشرية.",
   "flows.actionInput.automation.trace.timeline.traceparent.hint":
     "أدخل ترويسة W3C traceparent كاملة بتنسيق 00-<32hex>-<16hex>-<2hex>.",
   "flows.actionInput.calendar.access.list.calendar.hint": "معرّف التقويم الشخصي هو primary: متبوعًا بمعرّف المستخدم.",
@@ -702,16 +704,16 @@ export default {
     "حدّد شخصًا أو مجموعة أو جمهورًا مستهدفًا معدًّا مسبقًا في المؤسسة.",
   "flows.actionInput.calendar.access.share.calendar.hint": "معرّف التقويم الشخصي هو primary: متبوعًا بمعرّف المستخدم.",
   "flows.actionInput.calendar.access.share.level.hint":
-    "الأذونات بالترتيب هي عرض التفرغ فقط وقراءة التفاصيل وتعديل الأحداث وإدارة الأحداث والمشاركة.",
+    "الأذونات بالترتيب هي: عرض أوقات التوفّر والانشغال فقط، وقراءة التفاصيل، وتعديل الأحداث، وإدارة الأحداث والمشاركة.",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "عرض أوقات التوفّر والانشغال فقط",
   "flows.actionInput.calendar.access.share.level.option.manage": "إدارة الأحداث والمشاركة",
   "flows.actionInput.calendar.access.share.level.option.read": "عرض جميع تفاصيل الأحداث",
-  "flows.actionInput.calendar.access.share.level.option.write": "تحديث حدث تقويم",
+  "flows.actionInput.calendar.access.share.level.option.write": "تعديل الأحداث",
   "flows.actionInput.calendar.access.share.subject.hint": "حدّد شخصًا أو مجموعة أو جمهورًا مستهدفًا معدًّا مسبقًا في المؤسسة.",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "أدخل معرّفات عضو واحد أو أكثر من المشاركين في الاجتماع.",
   "flows.actionInput.calendar.ai.schedule.date.hint":
-    "أول يوم للبحث بتنسيق YYYY-MM-DD. الافتراضي اليوم في المنطقة الزمنية المحددة.",
-  "flows.actionInput.calendar.ai.schedule.days.hint": "يشمل البحث 3 أيام متتالية تلقائيًا.",
+    "أول يوم للبحث بتنسيق YYYY-MM-DD. الافتراضي هو اليوم في المنطقة الزمنية المحددة.",
+  "flows.actionInput.calendar.ai.schedule.days.hint": "يشمل البحث 3 أيام متتالية افتراضيًا.",
   "flows.actionInput.calendar.ai.schedule.durationMinutes.hint": "المدة الافتراضية 30 دقيقة، ويمكن استنتاجها من الطلب.",
   "flows.actionInput.calendar.ai.schedule.excludeEventId.hint":
     "عند تغيير الموعد، أدخل معرّف الحدث الأصلي لاستبعاد فترته وحجز قاعته.",
@@ -749,7 +751,7 @@ export default {
     "تتقدم أيام الراحة والعمل البديلة التي تحددها المؤسسة على القواعد الأسبوعية والعطلات الرسمية.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint": "أدخل تاريخًا، مثل 2026-11-20.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint":
-    "أدخل وقت بداية ونهاية كل فترة عمل يومية.",
+    "أدخل وقت البداية والنهاية لكل فترة عمل يومية.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint":
     "أدخل الوقت من دون التاريخ، مثل 09:00.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint":
@@ -760,7 +762,8 @@ export default {
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint":
     "العطلات الرسمية أيام راحة أيًا كان يوم الأسبوع.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint": "أدخل تاريخًا، مثل 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint": "أدخل وقت بداية ونهاية كل فترة عمل يومية.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint":
+    "أدخل وقت البداية والنهاية لكل فترة عمل يومية.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint":
     "أدخل الوقت من دون التاريخ، مثل 09:00.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint":
@@ -779,7 +782,7 @@ export default {
   "flows.actionInput.calendar.calendar.create.members.hint":
     "يمكنك تحديد الأشخاص أو المجموعات للمشاركة معهم من البداية.",
   "flows.actionInput.calendar.calendar.create.members.item.level.hint":
-    "الأذونات بالترتيب هي عرض التفرغ فقط وقراءة التفاصيل وتعديل الأحداث وإدارة الأحداث والمشاركة.",
+    "الأذونات بالترتيب هي: عرض أوقات التوفّر والانشغال فقط، وقراءة التفاصيل، وتعديل الأحداث، وإدارة الأحداث والمشاركة.",
   "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
     "حدّد شخصًا أو مجموعة أو جمهورًا مستهدفًا معدًّا مسبقًا في المؤسسة.",
   "flows.actionInput.calendar.calendar.create.organization.hint": "اختر ما يراه أعضاء المؤسسة من دون مشاركة فردية.",
@@ -812,7 +815,7 @@ export default {
   "flows.actionInput.calendar.event.create.agenda.items.item.minutes.hint": "الوقت المخصص بالدقائق.",
   "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint": "يمكنك إدخال ملاحظات أو هدف فرعي لهذا البند.",
   "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint":
-    "أدخل معرّف مستخدم مقدّم العرض أو المسؤول إن تم تحديده.",
+    "أدخل معرّف المستخدم لمقدّم العرض أو المسؤول إن تم تحديده.",
   "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
     "أدخل اسم العرض للمقدّم أو المسؤول إن كان معروفًا.",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint": "أدخل عنوان بند جدول الأعمال.",
@@ -825,7 +828,7 @@ export default {
   "flows.actionInput.calendar.event.create.attendees.itemHint": "أدخل معرّف عضو المؤسسة.",
   "flows.actionInput.calendar.event.create.attendees.label": "المشاركون",
   "flows.actionInput.calendar.event.create.autoDecline.hint":
-    "رفض الدعوات المتداخلة تلقائيًا أثناء الغياب (مفعّل افتراضيًا) أو وقت التركيز.",
+    "رفض الدعوات المتعارضة تلقائيًا خلال أوقات «خارج المكتب» (مفعّل افتراضيًا) أو «وقت التركيز».",
   "flows.actionInput.calendar.event.create.autoDecline.label": "رفض الدعوات المتعارضة تلقائيًا",
   "flows.actionInput.calendar.event.create.busy.hint":
     "الحالة الافتراضية مشغول للأحداث العادية ومتاح لأحداث اليوم الكامل.",
@@ -840,7 +843,7 @@ export default {
   "flows.actionInput.calendar.event.create.description.label": "الوصف",
   "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
     "أدخل معرّف المشارك المشار إليه باستخدام @ في وصف الحدث.",
-  "flows.actionInput.calendar.event.create.eventKind.hint": "اختر حدثًا عاديًا أو غيابًا أو وقت تركيز.",
+  "flows.actionInput.calendar.event.create.eventKind.hint": "اختر حدثًا عاديًا أو «خارج المكتب» أو «وقت التركيز».",
   "flows.actionInput.calendar.event.create.eventKind.label": "نوع الحدث",
   "flows.actionInput.calendar.event.create.eventKind.option.default": "حدث عادي",
   "flows.actionInput.calendar.event.create.eventKind.option.focusTime": "وقت التركيز",
@@ -852,7 +855,7 @@ export default {
     "تُرسل دعوة منفصلة إلى كل عنوان بريد إلكتروني من دون منح المستلم حق الوصول إلى مساحة العمل.",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "عناوين البريد الإلكتروني للمشاركين الخارجيين",
   "flows.actionInput.calendar.event.create.guestPermissions.hint":
-    "اضبط أذونات المدعوين مباشرةً. يمكنهم افتراضيًا عرض قائمة الضيوف دون تعديل الحدث أو دعوة آخرين.",
+    "اضبط أذونات المدعوّين مباشرةً. يمكنهم افتراضيًا عرض قائمة المدعوّين دون تعديل الحدث أو دعوة آخرين.",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "دعوة آخرين",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "أذونات المدعوّين",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "تعديل تفاصيل الحدث",
@@ -889,13 +892,13 @@ export default {
   "flows.actionInput.calendar.event.create.time.label": "وقت الحدث",
   "flows.actionInput.calendar.event.create.time.start.hint":
     "أدخل التاريخ أو الوقت المحلي أو وقت UTC حسب النوع المحدد.",
-  "flows.actionInput.calendar.event.create.time.start.label": "بدء",
+  "flows.actionInput.calendar.event.create.time.start.label": "البداية",
   "flows.actionInput.calendar.event.create.time.timeZone.hint":
     "أدخل اسم المنطقة الزمنية وفق IANA. تُستخدم منطقتك افتراضيًا.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "المنطقة الزمنية",
   "flows.actionInput.calendar.event.create.title.label": "عنوان الحدث",
-  "flows.actionInput.calendar.event.create.visibility.label": "مرئي لـ",
-  "flows.actionInput.calendar.event.create.visibility.option.default": "تلقائي",
+  "flows.actionInput.calendar.event.create.visibility.label": "نطاق الرؤية",
+  "flows.actionInput.calendar.event.create.visibility.option.default": "افتراضي",
   "flows.actionInput.calendar.event.create.visibility.option.private": "خاص",
   "flows.actionInput.calendar.event.create.visibility.option.public": "عام",
   "flows.actionInput.calendar.event.create.writeToExternal.hint":
@@ -904,7 +907,7 @@ export default {
   "flows.actionInput.calendar.event.delete.event.hint": "احصل على معرّف الحدث من قائمة الأحداث أو نتيجة الإنشاء.",
   "flows.actionInput.calendar.event.delete.recurrenceId.hint": "حدّد التكرار بوقت البدء الناتج عن القاعدة الأصلية.",
   "flows.actionInput.calendar.event.delete.scope.hint":
-    "للحدث المتكرر اختر جميع التكرارات (افتراضي) أو هذا فقط أو هذا وما يليه.",
+    "للحدث المتكرر، اختر جميع التكرارات (افتراضيًا) أو هذا الحدث فقط أو هذا الحدث وما يليه.",
   "flows.actionInput.calendar.event.delete.scope.option.all": "السلسلة بأكملها",
   "flows.actionInput.calendar.event.delete.scope.option.following": "هذا الحدث والأحداث التالية",
   "flows.actionInput.calendar.event.delete.scope.option.this": "هذا الحدث فقط",
@@ -913,21 +916,22 @@ export default {
   "flows.actionInput.calendar.event.import.calendar.hint": "يُستخدم تقويمك افتراضيًا.",
   "flows.actionInput.calendar.event.import.ics.hint": "أدخل نصًا بتنسيق iCalendar.",
   "flows.actionInput.calendar.event.list.calendars.hint":
-    "اتركه فارغًا للبحث في كل التقويمات القابلة للقراءة والدعوات المستلمة.",
+    "اتركه فارغًا للبحث في كل التقاويم القابلة للقراءة والدعوات المستلمة.",
   "flows.actionInput.calendar.event.list.calendars.itemHint": "معرّف التقويم الشخصي هو primary: متبوعًا بمعرّف المستخدم.",
   "flows.actionInput.calendar.event.list.calendars.label": "التقاويم المطلوب قراءتها",
   "flows.actionInput.calendar.event.list.from.hint": "ابدأ البحث من هذه اللحظة.",
   "flows.actionInput.calendar.event.list.from.label": "وقت البدء",
-  "flows.actionInput.calendar.event.list.ids.hint": "اقرأ ملخصات ما يصل إلى 100 حدث مرئي حسب المعرّف دون فلاتر أخرى.",
+  "flows.actionInput.calendar.event.list.ids.hint":
+    "اقرأ ملخصات ما يصل إلى 100 حدث مرئي حسب المعرّف دون شروط تصفية أخرى.",
   "flows.actionInput.calendar.event.list.ids.itemHint": "أدخل معرّف الحدث.",
   "flows.actionInput.calendar.event.list.search.hint":
-    "ابحث في تفاصيل الأحداث المقروءة خلال 11 سنة كحد أقصى، مع استبعاد الأحداث الخاصة التي لا تعرض سوى حالة الانشغال.",
+    "ابحث في تفاصيل الأحداث القابلة للقراءة خلال 11 سنةً كحد أقصى، مع استبعاد الأحداث الخاصة التي لا تعرض سوى حالة الانشغال.",
   "flows.actionInput.calendar.event.list.search.label": "الكلمات الرئيسية",
   "flows.actionInput.calendar.event.list.timeZone.hint":
     "المنطقة الزمنية لأحداث اليوم الكامل والوقت العائم. اتركها فارغة لاستخدام منطقتك.",
   "flows.actionInput.calendar.event.list.timeZone.label": "المنطقة الزمنية",
   "flows.actionInput.calendar.event.list.to.hint":
-    "لا تشمل النتائج وقت الانتهاء. الحد الأقصى 400 يوم أو 11 سنة عند البحث بالكلمات الرئيسية.",
+    "لا تشمل النتائج وقت الانتهاء. الحد الأقصى 400 يوم أو 11 سنةً عند البحث بالكلمات الرئيسية.",
   "flows.actionInput.calendar.event.list.to.label": "وقت الانتهاء",
   "flows.actionInput.calendar.event.respond.event.hint":
     "حدّد الحدث. يمكن تحديد الأحداث المنشأة هنا عبر UID في ملف التقويم.",
@@ -936,7 +940,7 @@ export default {
   "flows.actionInput.calendar.event.respond.recurrenceId.hint":
     "حدّد تكرارًا واحدًا بوقت البدء الأصلي. الافتراضي هو السلسلة كاملة.",
   "flows.actionInput.calendar.event.respond.response.hint":
-    "اختر الحضور أو الاعتذار أو ربما أو تفويض وكيل مساحة العمل بالحضور نيابةً عنك.",
+    "اختر «نعم» أو «لن أحضر» أو «ربما» أو تفويض وكيل مساحة العمل بالحضور نيابةً عنك.",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "نعم",
   "flows.actionInput.calendar.event.respond.response.option.agent": "تفويض الوكيل بالحضور",
   "flows.actionInput.calendar.event.respond.response.option.declined": "لن أحضر",
@@ -950,7 +954,7 @@ export default {
   "flows.actionInput.calendar.event.update.agenda.items.item.minutes.hint": "الوقت المخصص بالدقائق.",
   "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint": "يمكنك إدخال ملاحظات أو هدف فرعي لهذا البند.",
   "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint":
-    "أدخل معرّف مستخدم مقدّم العرض أو المسؤول إن تم تحديده.",
+    "أدخل معرّف المستخدم لمقدّم العرض أو المسؤول إن تم تحديده.",
   "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint":
     "أدخل اسم العرض للمقدّم أو المسؤول إن كان معروفًا.",
   "flows.actionInput.calendar.event.update.agenda.items.item.title.hint": "أدخل عنوان بند جدول الأعمال.",
@@ -966,13 +970,13 @@ export default {
   "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
     "أدخل معرّف المشارك المشار إليه باستخدام @ في وصف الحدث.",
   "flows.actionInput.calendar.event.update.event.hint": "احصل على معرّف الحدث من قائمة الأحداث أو نتيجة الإنشاء.",
-  "flows.actionInput.calendar.event.update.eventKind.hint": "اختر حدثًا عاديًا أو غيابًا أو وقت تركيز.",
+  "flows.actionInput.calendar.event.update.eventKind.hint": "اختر حدثًا عاديًا أو «خارج المكتب» أو «وقت التركيز».",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "حدث عادي",
   "flows.actionInput.calendar.event.update.externalAttendees.hint":
     "تُرسل دعوة منفصلة إلى كل عنوان بريد إلكتروني من دون منح المستلم حق الوصول إلى مساحة العمل.",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "عناوين البريد الإلكتروني للمشاركين الخارجيين",
   "flows.actionInput.calendar.event.update.guestPermissions.hint":
-    "اضبط أذونات المدعوين مباشرةً. يمكنهم افتراضيًا عرض قائمة الضيوف دون تعديل الحدث أو دعوة آخرين.",
+    "اضبط أذونات المدعوّين مباشرةً. يمكنهم افتراضيًا عرض قائمة المدعوّين دون تعديل الحدث أو دعوة آخرين.",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "دعوة آخرين",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "أذونات المدعوّين",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "تعديل تفاصيل الحدث",
@@ -984,12 +988,12 @@ export default {
   "flows.actionInput.calendar.event.update.resources.hint":
     "معرّفات القاعات أو المعدات الجديدة. سيُعاد التحقق من تعارضات الحجز.",
   "flows.actionInput.calendar.event.update.scope.hint":
-    "للحدث المتكرر اختر جميع التكرارات (افتراضي) أو هذا فقط أو هذا وما يليه.",
+    "للحدث المتكرر، اختر جميع التكرارات (افتراضيًا) أو هذا الحدث فقط أو هذا الحدث وما يليه.",
   "flows.actionInput.calendar.event.update.scope.option.all": "السلسلة بأكملها",
   "flows.actionInput.calendar.event.update.scope.option.following": "هذا الحدث والأحداث التالية",
   "flows.actionInput.calendar.event.update.scope.option.this": "هذا الحدث فقط",
   "flows.actionInput.calendar.event.update.time.dst.hint":
-    "اختر طريقة التعامل مع تغيير التوقيت الصيفي. يتخطى التدفق افتراضيًا الأوقات غير الموجودة ويختار الأسبق عند التكرار.",
+    "اختر طريقة التعامل مع تغيير التوقيت الصيفي. يتخطى مسار العمل افتراضيًا الأوقات غير الموجودة ويختار الأسبق عند التكرار.",
   "flows.actionInput.calendar.event.update.time.dst.label": "التعامل مع التوقيت الصيفي",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "عند تكرار الوقت",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "إرجاع خطأ",
@@ -998,7 +1002,7 @@ export default {
   "flows.actionInput.calendar.event.update.time.end.hint":
     "حسب النوع، أدخل تاريخ الانتهاء غير المشمول أو الوقت المحلي أو اللحظة المطلقة.",
   "flows.actionInput.calendar.event.update.time.hint":
-    "لليوم الكامل استخدم التواريخ دون تاريخ الانتهاء. مع المنطقة استخدم الوقت المحلي، وللوقت العائم نفس الساعة في كل مكان، وللوقت المطلق UTC.",
+    "لأحداث اليوم الكامل، استخدم التواريخ من دون تضمين تاريخ الانتهاء. مع المنطقة الزمنية، استخدم الوقت المحلي؛ وللوقت العائم التوقيت نفسه على الساعة في كل مكان؛ وللوقت المطلق استخدم UTC.",
   "flows.actionInput.calendar.event.update.time.start.hint":
     "أدخل التاريخ أو الوقت المحلي أو اللحظة المطلقة حسب النوع.",
   "flows.actionInput.calendar.event.update.time.timeZone.hint":
@@ -1031,9 +1035,9 @@ export default {
   "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
     "معرّف التقويم الشخصي هو primary: متبوعًا بمعرّف المستخدم.",
   "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
-    "تجاهل الحدث الجاري تغيير موعده. يلزم إذن تعديل تقويمه.",
+    "تجاهل الحدث الجاري تغيير موعده. يلزم وجود إذن لتعديل هذا التقويم.",
   "flows.actionInput.calendar.freebusy.query.from.hint": "بداية النطاق الزمني.",
-  "flows.actionInput.calendar.freebusy.query.people.hint": "حدّد الأعضاء المطلوب الاطلاع على تقويماتهم الشخصية.",
+  "flows.actionInput.calendar.freebusy.query.people.hint": "حدّد الأعضاء المطلوب الاطلاع على تقاويمهم الشخصية.",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "أدخل معرّف عضو المؤسسة.",
   "flows.actionInput.calendar.freebusy.query.timeZone.hint":
     "حدّد صاحب التاريخ المحلي المعتمد لأحداث اليوم الكامل. الافتراضي تاريخك المحلي.",
@@ -1041,7 +1045,7 @@ export default {
   "flows.actionInput.calendar.ics.import.calendar.hint": "يتم الاستيراد إلى تقويمك الرئيسي افتراضيًا.",
   "flows.actionInput.calendar.ics.import.ics.hint": "أدخل النص الأصلي لملف ICS المطابق لمعيار RFC 5545.",
   "flows.actionInput.calendar.ics.import.skipExisting.hint":
-    "يتخطى افتراضيًا الأحداث التي لها UID موجود في التقويم الهدف لتجنب الكتابة فوقها.",
+    "يتخطى افتراضيًا الأحداث التي لها UID موجود في التقويم المستهدف لتجنّب استبدالها.",
   "flows.actionInput.calendar.insights.get.from.hint": "بداية فترة التقرير.",
   "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
     "يمكنك تحديد ميزانية أسبوعية لساعات الاجتماعات للمقارنة بالساعات الفعلية.",
@@ -1102,7 +1106,7 @@ export default {
   "flows.actionInput.chat.agent.answer.conversation.hint": "أدخل معرّف محادثة المساحة.",
   "flows.actionInput.chat.agent.answer.message.hint": "اختر رسالة العضو للرد عليها.",
   "flows.actionInput.chat.agent.appoint.actRules.hint":
-    "ضمن صلاحيات الدور، حدّد الإجراءات المباشرة والتي تستلزم السؤال والممنوعة.",
+    "ضمن أذونات الدور، حدّد الإجراءات المسموح بتنفيذها مباشرةً، أو التي تتطلب الاستئذان، أو الممنوعة.",
   "flows.actionInput.chat.agent.appoint.admitGroups.hint":
     "حدّد مجموعات المؤسسة التي تستوفي شروط الانضمام للمساحة. يقتصر ذلك على الأعضاء النشطين من غير الضيوف.",
   "flows.actionInput.chat.agent.appoint.agent.hint": "أدخل معرّف وكيل المساحة أو المؤسسة. اتركه فارغًا لاستخدام وكيلك.",
@@ -1115,21 +1119,20 @@ export default {
   "flows.actionInput.chat.agent.appoint.duration.hint":
     "المدة الافتراضية 90 يومًا. لا يمكن التمديد حتى الإلغاء إلا بموافقة المؤسسة.",
   "flows.actionInput.chat.agent.appoint.duties.hint": "فعّل المهام المدرجة فقط وعطّل البقية.",
-  "flows.actionInput.chat.agent.appoint.instructions.hint":
-    "يمكن لمديري المساحة إضافة تعليمات دون توسيع صلاحيات الوكيل.",
+  "flows.actionInput.chat.agent.appoint.instructions.hint": "يمكن للمشرفين إضافة تعليمات دون توسيع صلاحيات الوكيل.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
     "عند طرح سؤال خارج الموضوع، يمكن للوكيل اقتراح مساحات أخرى مناسبة مرة واحدة.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint":
     "احصل على معرّف محادثة المساحة من قائمة المحادثات.",
-  "flows.actionInput.chat.agent.appoint.rules.hint": "قواعد المساحة للترحيب بالأعضاء الجدد وإبلاغ المديرين بالمخالفات.",
+  "flows.actionInput.chat.agent.appoint.rules.hint": "قواعد المساحة للترحيب بالأعضاء الجدد وإبلاغ المشرفين بالمخالفات.",
   "flows.actionInput.chat.agent.appoint.skill.hint":
-    "حدّد معرّف مهارة الإدارة للمؤسسة. تستخدم السلسلة الفارغة خيار المؤسسة الافتراضي أو مهارة إدارة المساحة المدمجة.",
+    "حدّد معرّف مهارة الإدارة للمؤسسة. تستخدم القيمة الفارغة خيار المؤسسة الافتراضي أو مهارة إدارة المساحة المدمجة.",
   "flows.actionInput.chat.agent.appoint.sources.hint": "المصادر المسموحة إلى جانب رسائل المساحة وملفاتها.",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "الاسم المعروض للقراء المخوّلين بفتح المصدر.",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "يظهر فقط للقراء غير المخوّلين بفتح المصدر.",
   "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
-    "عدد الأعضاء الحاليين بلا صلاحية فتح، يراه المديرون فقط. إذا تجاوز الصفر فلا يُستخدم المصدر علنًا.",
-  "flows.actionInput.chat.agent.appoint.tone.hint": "نبرة الكتابة كما يصفها المديرون.",
+    "عدد الأعضاء الحاليين بلا صلاحية فتح، يراه المشرفون فقط. إذا تجاوز الصفر فلا يُستخدم المصدر علنًا.",
+  "flows.actionInput.chat.agent.appoint.tone.hint": "نبرة الكتابة كما يصفها المشرفون.",
   "flows.actionInput.chat.agent.appoint.welcome.hint": "يمكنك إدخال تحية وإرشادات للبدء تُرسل عند انضمام أعضاء جدد.",
   "flows.actionInput.chat.agent.appoint.welcome.intro.hint": "جملة افتتاحية اختيارية لرسالة الترحيب.",
   "flows.actionInput.chat.agent.appoint.welcome.startHere.hint": "أرشد الأعضاء الجدد إلى نقطة البداية.",
@@ -1151,7 +1154,7 @@ export default {
   "flows.actionInput.chat.agent.stop.conversation.hint": "احصل على معرّف محادثة المساحة من قائمة المحادثات.",
   "flows.actionInput.chat.agent.todos.propose.prompted.hint": "التشغيل بإشارة صريحة.",
   "flows.actionInput.chat.agent.update.actRules.hint":
-    "ضمن صلاحيات الدور، حدّد الإجراءات المباشرة والتي تستلزم السؤال والممنوعة.",
+    "ضمن أذونات الدور، حدّد الإجراءات المسموح بتنفيذها مباشرةً، أو التي تتطلب الاستئذان، أو الممنوعة.",
   "flows.actionInput.chat.agent.update.admitGroups.hint":
     "حدّد مجموعات المؤسسة التي تستوفي شروط الانضمام للمساحة. يقتصر ذلك على الأعضاء النشطين من غير الضيوف.",
   "flows.actionInput.chat.agent.update.contacts.hint":
@@ -1160,23 +1163,23 @@ export default {
   "flows.actionInput.chat.agent.update.conversation.hint": "احصل على معرّف محادثة المساحة من قائمة المحادثات.",
   "flows.actionInput.chat.agent.update.displayName.hint":
     "للمساعد المخصص فقط. اترك الحقل فارغًا لاستعادة الاسم الافتراضي بلغتك.",
-  "flows.actionInput.chat.agent.update.duration.hint": "مدة تجديد التكليف من الآن.",
+  "flows.actionInput.chat.agent.update.duration.hint": "مدة تمديد التكليف من الآن.",
   "flows.actionInput.chat.agent.update.duties.hint": "فعّل المهام المدرجة فقط وعطّل البقية.",
-  "flows.actionInput.chat.agent.update.instructions.hint": "يمكن لمديري المساحة إضافة تعليمات دون توسيع صلاحيات الوكيل.",
+  "flows.actionInput.chat.agent.update.instructions.hint": "يمكن للمشرفين إضافة تعليمات دون توسيع صلاحيات الوكيل.",
   "flows.actionInput.chat.agent.update.relatedSpaces.hint":
     "عند طرح سؤال خارج الموضوع، يمكن للوكيل اقتراح مساحات أخرى مناسبة مرة واحدة.",
   "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
     "احصل على معرّف محادثة المساحة من قائمة المحادثات.",
   "flows.actionInput.chat.agent.update.revision.hint": "أدخل آخر مراجعة مقروءة للتكليف.",
-  "flows.actionInput.chat.agent.update.rules.hint": "قواعد المساحة للترحيب بالأعضاء الجدد وإبلاغ المديرين بالمخالفات.",
+  "flows.actionInput.chat.agent.update.rules.hint": "قواعد المساحة للترحيب بالأعضاء الجدد وإبلاغ المشرفين بالمخالفات.",
   "flows.actionInput.chat.agent.update.skill.hint":
-    "حدّد معرّف مهارة الإدارة للمؤسسة. تستخدم السلسلة الفارغة خيار المؤسسة الافتراضي أو مهارة إدارة المساحة المدمجة.",
+    "حدّد معرّف مهارة الإدارة للمؤسسة. تستخدم القيمة الفارغة خيار المؤسسة الافتراضي أو مهارة إدارة المساحة المدمجة.",
   "flows.actionInput.chat.agent.update.sources.hint": "المصادر المسموحة إلى جانب رسائل المساحة وملفاتها.",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "الاسم المعروض للقراء المخوّلين بفتح المصدر.",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "يظهر فقط للقراء غير المخوّلين بفتح المصدر.",
   "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
-    "عدد الأعضاء الحاليين بلا صلاحية فتح، يراه المديرون فقط. إذا تجاوز الصفر فلا يُستخدم المصدر علنًا.",
-  "flows.actionInput.chat.agent.update.tone.hint": "نبرة الكتابة كما يصفها المديرون.",
+    "عدد الأعضاء الحاليين بلا صلاحية فتح، يراه المشرفون فقط. إذا تجاوز الصفر فلا يُستخدم المصدر علنًا.",
+  "flows.actionInput.chat.agent.update.tone.hint": "نبرة الكتابة كما يصفها المشرف.",
   "flows.actionInput.chat.agent.update.welcome.hint": "يمكنك إدخال تحية وإرشادات للبدء تُرسل عند انضمام أعضاء جدد.",
   "flows.actionInput.chat.agent.update.welcome.intro.hint": "جملة افتتاحية اختيارية لرسالة الترحيب.",
   "flows.actionInput.chat.agent.update.welcome.startHere.hint": "أرشد الأعضاء الجدد إلى نقطة البداية.",
@@ -1192,7 +1195,7 @@ export default {
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
   "flows.actionInput.chat.conversation.clear.conversation.hint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
-  "flows.actionInput.chat.conversation.clear.hide.hint": "أزل أيضًا هذه المحادثة الفردية من قوائمك حتى التواصل التالي.",
+  "flows.actionInput.chat.conversation.clear.hide.hint": "أزل أيضًا هذه المحادثة الفردية من قائمتك حتى التواصل التالي.",
   "flows.actionInput.chat.conversation.clear.hide.label": "إخفاء المحادثة الفردية أيضًا",
   "flows.actionInput.chat.conversation.common.after.id.hint": "أدخل معرّف المحادثة من الصفحة السابقة مع وقت آخر نشاط.",
   "flows.actionInput.chat.conversation.common.after.id.label": "معرّف المحادثة",
@@ -1230,17 +1233,18 @@ export default {
   "flows.actionInput.chat.conversation.leave.conversation.hint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
   "flows.actionInput.chat.conversation.list.activityOnly.hint":
-    "عند تقديم قائمة المعرّفات فقط، تُعاد حالة النشاط الحالي والمعاينة وعدم القراءة فقط.",
+    "عند تقديم قائمة المعرّفات فقط، يُعاد النشاط الحالي والمعاينة وحالة عدم القراءة.",
   "flows.actionInput.chat.conversation.list.ids.hint": "حدّث المحادثات المحددة فقط وتخطَّ تلقائيًا ما لم يعد مرئيًا.",
   "flows.actionInput.chat.conversation.list.ids.itemHint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
   "flows.actionInput.chat.conversation.list.idsOnly.hint":
     "دون فلاتر، تُعاد المعرّفات المرئية فقط بترتيب العرض للتحميل على دفعات.",
   "flows.actionInput.chat.conversation.list.kind.option.direct": "محادثة خاصة",
-  "flows.actionInput.chat.conversation.list.limit.hint": "أعد العناصر الأولى بترتيب العرض. اتركه فارغًا للجميع.",
+  "flows.actionInput.chat.conversation.list.limit.hint": "أعد العناصر الأولى بترتيب العرض، أو اتركه فارغًا لإرجاع الكل.",
   "flows.actionInput.chat.conversation.list.starred.hint": "عرض المحادثات المميّزة بنجمة فقط.",
   "flows.actionInput.chat.conversation.list.unread.hint": "عرض المحادثات ذات الرسائل غير المقروءة فقط.",
-  "flows.actionInput.chat.conversation.update.allowsGuests.hint": "يُقبل false فقط. لا تُحدد صلاحيات الضيوف إلا عند الإنشاء.",
+  "flows.actionInput.chat.conversation.update.allowsGuests.hint":
+    "يُقبل خيار «لا» فقط. لا تُحدد صلاحيات الضيوف إلا عند الإنشاء.",
   "flows.actionInput.chat.conversation.update.conversation.hint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
   "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
@@ -1269,13 +1273,13 @@ export default {
   "flows.actionInput.chat.file.list.conversation.hint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
   "flows.actionInput.chat.flowmessage.send.recipients.hint":
-    "حدّد المستلمين أو استخدم حقلًا سابقًا. لا يمكنك اختيار نفسك إلا في تدفق شخصي.",
+    "حدّد المستلمين أو استخدم حقلًا سابقًا. لا يمكنك اختيار نفسك إلا في مسار عمل شخصي.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
     "احصل على معرّف العضو أو المحادثة أو الوجهة أو الشخص الخارجي من نتائج البحث عن المستلمين.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
     "وجهتك على منصة خارجية، مثل «أنا على Feishu». اتركها فارغة عند الإرسال لنفسك في الحساب الحالي.",
   "flows.actionInput.chat.flowmessage.send.text.hint":
-    "يُرسل النص النهائي فقط. أدرج الحقول المطلوبة. تبقى بيانات التدفق الأخرى في مساحة العمل.",
+    "يُرسل النص النهائي فقط. أدرج الحقول المطلوبة. تبقى بيانات مسار العمل الأخرى في مساحة العمل.",
   "flows.actionInput.chat.forward.preview.recipients.hint": "إرسال واحد لكل وجهة. يجب تطابق خيارات النسخ للوجهة نفسها.",
   "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
     "احصل على معرّف العضو أو المحادثة أو الوجهة أو الشخص الخارجي من نتائج البحث عن المستلمين.",
@@ -1287,19 +1291,19 @@ export default {
     "اسمح بنقل النص الأصلي من محادثة خارجية خاصة محددة إلى هذه المساحة.",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "تلقّي النص الأصلي للمحادثات الخاصة الخارجية",
   "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
-    "يتطلب إرسال النص أيضًا عبر روبوت قناة خاصة تم التحقق منه بشكل مستقل موافقة صريحة من المدير.",
+    "يجب أن يوافق المشرف صراحةً على إرسال النص أيضًا عبر روبوت قناة خاصة تم التحقق منه بشكل مستقل.",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "إرجاع اقترانات القنوات الخاصة النشطة فقط.",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "إرجاع هذه القاعدة فقط إذا كانت تخص المحادثة.",
   "flows.actionInput.chat.inactive.scan.days.hint": "يمكن تخصيص حد الخمول بالأيام.",
   "flows.actionInput.chat.invitation.respond.accept.hint": "اختر نعم لقبول الدعوة والانضمام إلى المحادثة، أو لا للرفض.",
   "flows.actionInput.chat.invitation.respond.invitation.hint": "احصل على معرّف الدعوة المعلّقة من قائمة الدعوات.",
   "flows.actionInput.chat.join.request.conversation.hint": "احصل على معرّف المساحة من قائمة المساحات القابلة للاكتشاف.",
-  "flows.actionInput.chat.join.request.message.hint": "يمكنك ترك ملاحظة لمديري المساحة.",
+  "flows.actionInput.chat.join.request.message.hint": "يمكنك ترك ملاحظة لمشرفي المساحة.",
   "flows.actionInput.chat.link.preview.conversation.hint":
     "معرّف اختياري للمحادثة المستهدفة للتحقق من قواعد الضيوف والتشفير.",
   "flows.actionInput.chat.link.preview.url.hint": "أدخل رابط HTTPS الخارجي لمعاينته.",
   "flows.actionInput.chat.link.resolve.conversation.hint":
-    "يمكن إدخال معرّف المحادثة لإضافة صلاحياتها وعدد الأشخاص بلا وصول إلى بطاقات الملفات.",
+    "يمكن إدخال معرّف المحادثة لإضافة أذوناتها وعدد من يتعذر عليهم الفتح إلى بطاقات الملفات.",
   "flows.actionInput.chat.link.resolve.urls.hint": "أدخل روابط مساحة العمل المطلوب تحليلها وفق صلاحياتك.",
   "flows.actionInput.chat.meeting.confirm.agenda.hint": "يمكنك تحديث جدول أعمال الاجتماع.",
   "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint": "كلّف وكيل مساحة عمل المنظّم بإدارة الاجتماع.",
@@ -1384,7 +1388,7 @@ export default {
   "flows.actionInput.chat.message.get.conversation.hint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
   "flows.actionInput.chat.message.get.forAssistant.hint":
-    "أعد التحقق من الصلاحيات والإصدار بعد القراءة وبيّن ما إذا ذُكرت وما إذا أجبت.",
+    "أعد التحقق من الصلاحيات والإصدار بعد القراءة وبيّن ما إذا أُشير إليك وما إذا أجبت.",
   "flows.actionInput.chat.message.get.message.hint": "احصل على معرّف الرسالة من قائمة الرسائل.",
   "flows.actionInput.chat.message.list.after.hint": "اقرأ الرسائل بعد هذا الموضع.",
   "flows.actionInput.chat.message.list.around.hint": "اقرأ المحتوى قبل هذه الرسالة وبعدها.",
@@ -1402,7 +1406,7 @@ export default {
   "flows.actionInput.chat.message.list.unreadOnly.hint":
     "اقرأ فقط الرسائل غير المقروءة والردود غير المقروءة في السلاسل المتابَعة دون تعليمها كمقروءة. اترك السلسلة ومواضع الصفحات فارغة.",
   "flows.actionInput.chat.message.list.windowToken.hint":
-    "لآخر 50 رسالة مع تأجيل البطاقات يمكن استخدام رمز بدل قائمة الإصدارات. أرسل سلسلة فارغة ثم رمز الرسائل المخزنة مؤقتًا. عند غياب الرمز أو بطلانه تُعاد الصفحة كاملة.",
+    "لآخر 50 رسالة مع تأجيل تحميل البطاقات، يمكن استخدام رمز بدل قائمة الإصدارات. أرسل سلسلة فارغة ثم رمز الرسائل المخزنة مؤقتًا. عند غياب الرمز أو بطلانه تُعاد الصفحة كاملة.",
   "flows.actionInput.chat.message.list.windowToken.label": "رمز ذاكرة التخزين المؤقت للرسائل",
   "flows.actionInput.chat.message.locate.conversation.hint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
@@ -1486,7 +1490,7 @@ export default {
   "flows.actionInput.chat.poll.create.closesAt.hint":
     "يمكن تحديد وقت إغلاق الاستطلاع ونشر النتيجة تلقائيًا بتنسيق ISO 8601.",
   "flows.actionInput.chat.poll.create.conversation.hint": "أدخل معرّف المحادثة أو المساحة.",
-  "flows.actionInput.chat.poll.create.multiple.hint": "الافتراضي خيار واحد. فعّل للسماح بعدة خيارات.",
+  "flows.actionInput.chat.poll.create.multiple.hint": "الافتراضي خيار واحد. فعّله للسماح بعدة خيارات.",
   "flows.actionInput.chat.poll.create.options.hint": "أدخل من 2 إلى 10 خيارات مختلفة.",
   "flows.actionInput.chat.poll.create.question.hint": "أدخل سؤال الاستطلاع.",
   "flows.actionInput.chat.poll.create.thread.hint": "معرّف اختياري لأول رسالة في سلسلة نشر الاستطلاع.",
@@ -1532,22 +1536,23 @@ export default {
     "أدخل رسالة جماعية واحدة لقائمة القراء، أو حتى 100 رسالة أرسلتها في محادثة واحدة للأعداد أو الحالات.",
   "flows.actionInput.chat.receipt.list.messages.itemHint": "احصل على معرّف الرسالة من قائمة الرسائل.",
   "flows.actionInput.chat.receipt.list.status.hint":
-    "اعرض أعضاء المجموعة المشاركين للإيصالات حسب حالة القراءة. تتضمن الصفحة الأولى المجموعين. غير مقروءة تعني عدم مشاركة إيصال بعد.",
+    "اعرض أعضاء المجموعة ممن يشاركون الإيصالات حسب حالة القراءة. تتضمن الصفحة الأولى العددين كليهما. «غير مقروءة» تعني عدم مشاركة إيصال بعد.",
   "flows.actionInput.chat.receipt.list.status.option.read": "مقروءة",
   "flows.actionInput.chat.receipt.list.summary.hint":
     "أعد الأعداد فقط لرسائل المجموعة التي أرسلتها. لا تحدّد موضع الصفحة.",
   "flows.actionInput.chat.recipient.search.from.hint": "أدخل المحادثة المصدر. تحدّد قواعدها الوجهات المتاحة.",
-  "flows.actionInput.chat.recipient.search.from.label": "المحادثات المصدر",
+  "flows.actionInput.chat.recipient.search.from.label": "المحادثة المصدر",
   "flows.actionInput.chat.recipient.search.kinds.hint": "اختر الأنواع المقبولة هنا، وكلها افتراضيًا.",
   "flows.actionInput.chat.recipient.search.limit.hint": "الحد الأقصى للنتائج، 20 افتراضيًا.",
-  "flows.actionInput.chat.recipient.search.meName.hint": "أدخل تسمية نفسك باللغة الحالية لتسهيل البحث، مثل «أنا».",
+  "flows.actionInput.chat.recipient.search.meName.hint":
+    "أدخل اللفظ الذي يمثّلك باللغة الحالية لتسهيل البحث، مثل «أنا».",
   "flows.actionInput.chat.recipient.search.message.hint":
     "أدخل الرسالة المطلوب توجيهها من المحادثة المصدر. لا تُوجّه الرسائل الواردة عبر الربط خارجيًا إلا إلى منصتها الأصلية.",
   "flows.actionInput.chat.recipient.search.purpose.hint":
-    "الافتراضي إعادة التوجيه. تتطلب القاعدة محادثة مصدر تديرها. لا يمكنك اختيار نفسك في القواعد أو التدفقات المشتركة.",
+    "الافتراضي إعادة التوجيه. تتطلب القاعدة محادثة مصدر تديرها. لا يمكنك اختيار نفسك في القواعد أو مسارات العمل المشتركة.",
   "flows.actionInput.chat.recipient.search.query.hint": "اتركه فارغًا لعرض «أنا» والمحادثات الأخيرة.",
   "flows.actionInput.chat.recipient.search.shared.hint":
-    "تتطلب التدفقات المشتركة في المؤسسة مستلمين ثابتين. لا يمكنك اختيار نفسك.",
+    "تتطلب مسارات العمل المشتركة في المؤسسة مستلمين ثابتين. لا يمكنك اختيار نفسك.",
   "flows.actionInput.chat.section.assign.conversation.hint":
     "احصل على معرّف المحادثة من قائمة المحادثات أو من نتيجة إنشائها.",
   "flows.actionInput.chat.section.assign.section.hint":
@@ -1653,7 +1658,7 @@ export default {
   "flows.actionInput.chat.voice.send.waveform.hint":
     "أدخل سلسلة مستويات صوت من 0 إلى 1024. إذا زادت القيم على 64 تُختصر إلى 64.",
   "flows.actionInput.chat.style.update.menu.hint":
-    "موضع القائمة عند الإشارة إلى رسالة: فوق الفقاعة أو نهاية السطر أو بجانب الفقاعة. يتطلب الخيار الأخير أن تكون رسائل المستخدم على اليمين.",
+    "موضع القائمة عند الإشارة إلى رسالة: فوق الفقاعة أو نهاية السطر أو بجانب الفقاعة. يتطلب الخيار الأخير أن تكون رسائلك على اليمين.",
   "flows.actionInput.chat.style.update.menu.label": "قائمة الرسالة",
   "flows.actionInput.chat.style.update.menu.option.above": "فوق الفقاعة",
   "flows.actionInput.chat.style.update.menu.option.beside": "بجانب الفقاعة",
@@ -1667,21 +1672,21 @@ export default {
   "flows.actionInput.chat.style.update.others.label": "فقاعات الآخرين",
   "flows.actionInput.chat.style.update.others.option.neutral": "رمادي",
   "flows.actionInput.chat.style.update.others.option.none": "بلا لون",
-  "flows.actionInput.chat.style.update.own.hint": "لون فقاعات المستخدم: لون التمييز الفاتح أو رمادي أو بلا لون.",
+  "flows.actionInput.chat.style.update.own.hint": "لون فقاعاتك: لون التمييز الفاتح أو رمادي أو بلا لون.",
   "flows.actionInput.chat.style.update.own.label": "فقاعاتك",
   "flows.actionInput.chat.style.update.own.option.accent": "لون التمييز",
   "flows.actionInput.chat.style.update.own.option.neutral": "رمادي",
   "flows.actionInput.chat.style.update.own.option.none": "بلا لون",
   "flows.actionInput.chat.style.update.preset.hint":
-    "يطبّق نمطًا كاملاً. Google: رسائل المستخدم على اليسار وفقاعات فاتحة والقائمة فوقها. Slack: بلا فقاعات والقائمة في نهاية السطر. Lark: كل الفقاعات على اليمين والقائمة بجانبها والوقت عند الإشارة.",
+    "يطبّق نمطًا كاملاً. Google: رسائلك على اليسار وفقاعات فاتحة والقائمة فوقها. Slack: بلا فقاعات والقائمة في نهاية السطر. Lark: كل الفقاعات على اليمين والقائمة بجانبها والوقت عند الإشارة.",
   "flows.actionInput.chat.style.update.preset.label": "النمط",
   "flows.actionInput.chat.style.update.preset.option.google": "Google",
   "flows.actionInput.chat.style.update.preset.option.lark": "Lark",
   "flows.actionInput.chat.style.update.preset.option.slack": "Slack",
   "flows.actionInput.chat.style.update.reset.hint":
     "يزيل النمط المحفوظ هنا ويعود إلى وراثة نمط المستوى الأعلى. لا يمكن جمعه مع حقول النمط الأخرى.",
-  "flows.actionInput.chat.style.update.reset.label": "استخدام النمط التلقائي",
-  "flows.actionInput.chat.style.update.side.hint": "يعرض رسائل المستخدم على اليسار، أو على اليمين مثل رسائل الآخرين.",
+  "flows.actionInput.chat.style.update.reset.label": "استعادة النمط الموروث",
+  "flows.actionInput.chat.style.update.side.hint": "يعرض رسائلك على اليسار، أو على اليمين مثل رسائل الآخرين.",
   "flows.actionInput.chat.style.update.side.label": "رسائلك",
   "flows.actionInput.chat.style.update.side.option.end": "اليسار",
   "flows.actionInput.chat.style.update.side.option.start": "اليمين",
@@ -1716,7 +1721,7 @@ export default {
   "flows.actionInput.copilot.agent.step.output.hint":
     "أدخل كائن JSON Schema للإجابة مع أنواع الحقول والحقول المطلوبة وقيود طول المصفوفات.",
   "flows.actionInput.copilot.agent.step.task.hint":
-    "صِف مهمة الوكيل، مثل «اكتب ملخصًا أسبوعيًا بعنوان وثلاث نقاط استنادًا إلى الورقة وسلاسل المحادثة».",
+    "صِف مهمة الوكيل، مثل «اكتب ملخصًا أسبوعيًا بعنوان وثلاث نقاط استنادًا إلى جدول البيانات وسلاسل المحادثة».",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "يعمل الوكيل افتراضيًا لمدة أقصاها 120 ثانية.",
   "flows.actionInput.copilot.agent.step.tools.hint":
     "اسرد معرّفات الإجراءات المسموح للوكيل باستدعائها. غير المدرج غير متاح.",
@@ -1728,7 +1733,7 @@ export default {
   "flows.actionInput.copilot.briefing.daily.voice.hint": "اسم صوت اختياري لنموذج الكلام.",
   "flows.actionInput.copilot.briefing.list.limit.hint": "إرجاع ما يصل إلى 10 موجزات افتراضيًا.",
   "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
-    "أدخل صفحة وحدة الإدارة الحالية ومعلومات الكيان والإعداد والحادثة والتنبيه والصفوف المحددة.",
+    "أدخل صفحة وحدة تحكم المشرف الحالية ومعلومات الكيان والإعداد والحادثة والتنبيه والصفوف المحددة.",
   "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
     "أدخل اسم الوحدة ثم نقطة ثم النوع، مثل drive.file.",
   "flows.actionInput.copilot.context.resolve.context.hint":
@@ -1740,7 +1745,8 @@ export default {
   "flows.actionInput.copilot.context.resolve.context.viewState.hint":
     "أدخل محتوى الشاشة الحالية بتنسيق التطبيق المصدر.",
   "flows.actionInput.copilot.deck.create.apply.hint": "يُنشأ ملف افتراضيًا. اختر لا للحصول على المخطط فقط.",
-  "flows.actionInput.copilot.deck.create.connectorIds.hint": "معرّفات اختيارية لموصلات CRM أو الشفرة لتوفير السياق.",
+  "flows.actionInput.copilot.deck.create.connectorIds.hint":
+    "معرّفات اختيارية لموصلات CRM أو الكود البرمجي لتوفير السياق.",
   "flows.actionInput.copilot.deck.create.folderId.hint": "معرّف اختياري للمجلد الذي سيُنشأ فيه العرض التقديمي.",
   "flows.actionInput.copilot.deck.create.instructions.hint": "صِف ما ينبغي أن يتناوله العرض التقديمي.",
   "flows.actionInput.copilot.deck.create.name.hint": "اسم ملف اختياري للعرض التقديمي الجديد.",
@@ -1750,7 +1756,8 @@ export default {
     "أضف الحالة المرشحة إلى مجموعة تقييم إعادة التشغيل أو تجاهلها.",
   "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
     "يمكن تحديد المصطلح المتوقع أو الإرشادات الواجب اتباعها عند إعادة التشغيل في الإصدارات القادمة.",
-  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint": "أدخل معرّف سجل الملاحظات للمرشح للتقييم.",
+  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint":
+    "أدخل معرّف سجل الملاحظات للحالة المرشحة للتقييم.",
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "الحد الأقصى للحالات المرشحة المعادة.",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "يمكن التصفية بمعرّف المهارة.",
   "flows.actionInput.copilot.feedback.candidates.list.state.hint": "صفِّ حسب حالة المرشح. الافتراضي الحالات المقترحة فقط.",
@@ -1793,7 +1800,7 @@ export default {
   "flows.actionInput.copilot.feedback.submit.reasons.itemHint": "سبب منظّم اختياري لتقييم سلبي أو بلاغ عن مشكلة.",
   "flows.actionInput.copilot.feedback.submit.requestId.hint":
     "معرّف طلب ملاحظات من المستوى 3 اختياري عند الإجابة عن سؤال موجّه.",
-  "flows.actionInput.copilot.feedback.submit.verdict.hint": "اختر جيدًا أو سيئًا أو به مشكلة.",
+  "flows.actionInput.copilot.feedback.submit.verdict.hint": "اختر «جيد» أو «سيئ» أو «به مشكلة».",
   "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
     "اسم الجهة الطالبة للملاحظات، مثل قسم العمليات، ويظهر كما هو في الطلب.",
   "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint":
@@ -1865,65 +1872,66 @@ export default {
   "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
     "ضمّن تعديلات المساعد المباشرة الأخيرة على المستندات التي يمكن التراجع عنها بخطوة واحدة.",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "يعيد حتى 50 عنصرًا افتراضيًا.",
-  "flows.actionInput.copilot.pendingchange.list.statuses.hint": "يعيد افتراضيًا السجلات المعلّقة والتي طُلب تعديلها.",
+  "flows.actionInput.copilot.pendingchange.list.statuses.hint":
+    "يُعيد افتراضيًا السجلات المعلّقة والسجلات التي طُلب تعديلها.",
   "flows.actionInput.copilot.pendingchange.list.targetId.hint": "يمكن التصفية بمعرّف المورد المستهدف.",
   "flows.actionInput.copilot.pendingchange.list.targetKind.hint": "يمكن التصفية بنوع المورد المستهدف، مثل drive.file.",
   "flows.actionInput.copilot.place.memory.add.category.hint":
     "اختر نوع ما يجب تذكّره، مثل قرار أو مهمة أو تفضيل أو قاعدة أو ملاحظة.",
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "وقت انتهاء الصلاحية بطابع Unix الزمني بالمللي ثانية.",
-  "flows.actionInput.copilot.place.memory.add.placeId.hint": "أدخل معرّف اجتماع السلسلة أو معرّف محادثة مساحة الدردشة.",
+  "flows.actionInput.copilot.place.memory.add.placeId.hint": "أدخل معرّف سلسلة الاجتماعات أو معرّف محادثة مساحة الدردشة.",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "اختر سلسلة اجتماعات أو مساحة دردشة.",
-  "flows.actionInput.copilot.place.memory.add.sourceId.hint":
-    "معرّف اختياري للمكالمة أو الرسالة أو المحضر الذي يشكل المصدر هنا.",
-  "flows.actionInput.copilot.place.memory.add.sourceKind.hint": "اختر مكالمة أو رسالة أو محضرًا أو تسجيلًا يدويًا.",
+  "flows.actionInput.copilot.place.memory.add.sourceId.hint": "معرّف اختياري للمكالمة أو الرسالة أو المحضر المصدر هنا.",
+  "flows.actionInput.copilot.place.memory.add.sourceKind.hint": "اختر مكالمة أو رسالة أو محضرًا أو إدخالًا يدويًا.",
   "flows.actionInput.copilot.place.memory.add.text.hint":
     "أدخل حقيقة أو قرارًا أو قاعدة أو مسألة معلّقة يمكن عرضها بأمان للجمهور هنا.",
   "flows.actionInput.copilot.place.memory.get.id.hint": "أدخل معرّف ملاحظة ذاكرة المكان المراد عرضها.",
-  "flows.actionInput.copilot.place.memory.get.placeId.hint": "أدخل معرّف اجتماع السلسلة أو معرّف محادثة مساحة الدردشة.",
+  "flows.actionInput.copilot.place.memory.get.placeId.hint": "أدخل معرّف سلسلة الاجتماعات أو معرّف محادثة مساحة الدردشة.",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "اختر سلسلة اجتماعات أو مساحة دردشة.",
   "flows.actionInput.copilot.place.memory.list.category.hint":
     "اختر نوع ما يجب تذكّره، مثل قرار أو مهمة أو تفضيل أو قاعدة أو ملاحظة.",
   "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "تُستبعد الملاحظات المؤرشفة افتراضيًا.",
-  "flows.actionInput.copilot.place.memory.list.placeId.hint": "أدخل معرّف اجتماع السلسلة أو معرّف محادثة مساحة الدردشة.",
+  "flows.actionInput.copilot.place.memory.list.placeId.hint": "أدخل معرّف سلسلة الاجتماعات أو معرّف محادثة مساحة الدردشة.",
   "flows.actionInput.copilot.place.memory.list.placeKind.hint": "اختر سلسلة اجتماعات أو مساحة دردشة.",
   "flows.actionInput.copilot.policy.explain.capability.hint":
     "أدخل معرّف الإجراء المراد استدعاؤه، مثل mail.message.send.",
   "flows.actionInput.copilot.process.context.currentStep.hint":
     "أدخل معرّف الخطوة الحالية أو اسمها لاستنتاج الخطوات التالية المعتادة.",
   "flows.actionInput.copilot.process.context.departmentId.hint": "يمكن حصر النطاق حسب القسم.",
-  "flows.actionInput.copilot.process.context.limit.hint": "الحد الأقصى للحالات السابقة المعادة التي تأكد نجاحها.",
+  "flows.actionInput.copilot.process.context.limit.hint": "الحد الأقصى لعدد الحالات المؤكد نجاحها.",
   "flows.actionInput.copilot.process.context.processId.hint": "أدخل معرّف عملية الأعمال في الدليل أو اسمها المختصر.",
   "flows.actionInput.copilot.process.context.processSlug.hint": "أدخل الاسم المختصر لعملية الأعمال في الدليل.",
   "flows.actionInput.copilot.process.context.query.hint": "صِف العمل أو العملية المراد مطابقتها بلغة طبيعية.",
   "flows.actionInput.copilot.research.create.apps.hint":
     "يبحث افتراضيًا في Drive والتقويم والبريد والمهام وجهات الاتصال.",
   "flows.actionInput.copilot.research.create.connectorIds.hint": "يمكن تحديد معرّفات موصلات مساحة العمل للاستعلام منها.",
-  "flows.actionInput.copilot.research.create.exportToDoc.hint": "صدّر التقرير إلى مستند Drive جديد تملكه.",
-  "flows.actionInput.copilot.research.create.includeConnectors.hint": "يشمل افتراضيًا موصلات CRM والشفرة المتاحة لك.",
+  "flows.actionInput.copilot.research.create.exportToDoc.hint": "صدّر التقرير إلى مستند Drive جديد مملوك لك.",
+  "flows.actionInput.copilot.research.create.includeConnectors.hint":
+    "يشمل افتراضيًا موصلات CRM والكود البرمجي المتاحة لك.",
   "flows.actionInput.copilot.research.create.query.hint": "أدخل سؤال البحث أو موضوعه.",
   "flows.actionInput.copilot.research.create.sourceFiles.hint": "اختر ملفات Drive المراد تضمينها. يلزم إذن القراءة.",
   "flows.actionInput.copilot.research.create.title.hint": "يمكن تخصيص عنوان تقرير البحث.",
   "flows.actionInput.copilot.research.get.id.hint": "أدخل معرّف تقرير البحث.",
-  "flows.actionInput.copilot.research.list.limit.hint": "يرجع حتى 20 تقريرًا افتراضيًا.",
-  "flows.actionInput.copilot.routine.mail.days.hint": "عدد الأيام المحلية للمراجعة بما فيها اليوم.",
+  "flows.actionInput.copilot.research.list.limit.hint": "يُعيد حتى 20 تقريرًا افتراضيًا.",
+  "flows.actionInput.copilot.routine.mail.days.hint": "عدد الأيام للمراجعة حسب التاريخ المحلي، بما فيها اليوم.",
   "flows.actionInput.copilot.run.cancel.id.hint": "أدخل المعرّف الوارد عند بدء التشغيل.",
-  "flows.actionInput.copilot.run.read.after.hint": "رقم آخر حدث تمت مشاهدته.",
+  "flows.actionInput.copilot.run.read.after.hint": "رقم آخر حدث تم الاطلاع عليه.",
   "flows.actionInput.copilot.run.read.expectedFiles.label": "الملفات المتوقعة",
   "flows.actionInput.copilot.run.read.expectedFiles.hint":
     "تحقّق من الملفات التي لا يزال الوصول إليها متاحًا استنادًا إلى تأكيدات الحفظ. اترك الحقل فارغًا عند متابعة التقدّم فقط.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "الحد الأدنى لعدد العناصر",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
-    "عدد عناصر السبورة أو الشرائح ذات المحتوى أو سجلات الجدول الذكي. القيمة التلقائية للسبورات والعروض التقديمية هي 1. أدخل 0 للسماح بملف فارغ عند التحقق.",
+    "عدد عناصر السبورة أو الشرائح ذات المحتوى أو سجلات الجدول الذكي. القيمة الافتراضية للسبورات والعروض التقديمية هي 1. أدخل 0 للسماح بملف فارغ عند التحقق.",
   "flows.actionInput.copilot.run.read.id.hint": "أدخل المعرّف الوارد عند بدء التشغيل.",
   "flows.actionInput.copilot.run.speak.id.hint": "أدخل المعرّف الوارد عند بدء التشغيل.",
   "flows.actionInput.copilot.run.start.attachments.hint":
     "أرفق حتى 10 ملفات مختلفة قابلة للقراءة وغير محمية. تُرسل الصور إلى نموذج الرؤية وتُقرأ الملفات الأخرى عند الحاجة. لا تجمعها مع مصادر محدّدة أو اختصارات التطبيقات أو مساعدة الإعداد أو الإشارات.",
   "flows.actionInput.copilot.run.start.businessCalendar.hint":
-    "حدّد تقويم عمل يمكنك قراءته، وأحدث إصدار افتراضيًا. إذا تُرك فارغًا فلا تُحسب أيام العمل.",
+    "حدّد تقويم عمل يمكنك قراءته؛ ويُستخدم أحدث إصدار افتراضيًا. إذا تُرك فارغًا فلن تُحسب أيام العمل.",
   "flows.actionInput.copilot.run.start.chatAction.hint":
-    "تُقرأ المحادثة أو السلسلة غير المشفرة المحددة فقط. يمكن تضمين المرفقات المقروءة أو تلخيص رسائلك غير المقروءة فقط. لا يُرسل رد.",
+    "تُقرأ المحادثة أو سلسلة المحادثة غير المشفرة المحددة فقط. يمكن تضمين المرفقات المقروءة أو تلخيص رسائلك غير المقروءة فقط، ولن يُرسل أي رد.",
   "flows.actionInput.copilot.run.start.context.adminContext.hint":
-    "أدخل صفحة وحدة الإدارة الحالية ومعلومات الكيان والإعداد والحادثة والتنبيه والصفوف المحددة.",
+    "أدخل صفحة وحدة تحكم المشرف الحالية، ومعلومات الكيان والإعداد والحدث والتنبيه والصفوف المحددة.",
   "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
     "أدخل اسم الوحدة ثم نقطة ثم النوع، مثل drive.file.",
   "flows.actionInput.copilot.run.start.context.hint":
@@ -1934,11 +1942,11 @@ export default {
   "flows.actionInput.copilot.run.start.context.selection.hint": "أدخل التحديد بتنسيق التطبيق المصدر.",
   "flows.actionInput.copilot.run.start.context.viewState.hint": "أدخل محتوى الشاشة الحالية بتنسيق التطبيق المصدر.",
   "flows.actionInput.copilot.run.start.docAction.hint":
-    "لخّص المستند أو دقّق التحديد أو أعد صياغته. للمراجع المتعددة حدّد المستندات الأصلية المقروءة بالترتيب، من 2 إلى 20 في Drive. يعتمد الملخص المضمّن على المراجعة المؤكدة ويلزم تأكيد إدراجه منفصلًا.",
+    "لخّص المستند أو دقّق التحديد أو أعد صياغته. للمراجع المتعددة حدّد المستندات الأصلية القابلة للقراءة بالترتيب، من مستندَين إلى 20 مستندًا في Drive. يعتمد الملخص المضمّن على المراجعة المؤكدة ويلزم تأكيد إدراجه بشكل منفصل.",
   "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
-    "أول يوم للأسبوع لهذه المهمة فقط، من الاثنين (1) إلى الأحد (7). الافتراضي حسب إعدادات منطقتك.",
+    "يسري على هذه المهمة فقط: الاثنين (1) إلى الأحد (7). الافتراضي حسب إعدادات منطقتك.",
   "flows.actionInput.copilot.run.start.input.hint":
-    "الإدخال النصي هو الافتراضي. يُعامل الكلام المنسوخ كنص مكتوب مع تمييز المصدر فقط.",
+    "الإدخال النصي هو الافتراضي. يُعامل التفريغ الصوتي مثل النص المكتوب مع تمييز المصدر فقط.",
   "flows.actionInput.copilot.run.start.input.label": "طريقة الإدخال",
   "flows.actionInput.copilot.run.start.language.hint":
     "أدخل وسم BCP 47 للغة الإجابة. الافتراضي لغة الملف الشخصي ثم لغة السؤال.",
@@ -1947,7 +1955,7 @@ export default {
   "flows.actionInput.copilot.run.start.pinContext.hint":
     "احتفظ بمراجع المصادر المتحقّق منها في هذه الجولة للأسئلة اللاحقة دون حفظ التحديد أو حالة المحرر.",
   "flows.actionInput.copilot.run.start.session.hint":
-    "أدخل المعرّف المعاد سابقًا لمتابعة المحادثة. يبدأ معرّف فارغ أو غير موجود محادثة جديدة.",
+    "أدخل معرّف الجلسة المعاد سابقًا لمتابعة المحادثة؛ وترك الحقل فارغًا أو إدخال معرّف غير موجود يبدأ محادثة جديدة.",
   "flows.actionInput.copilot.run.start.starterAction.label": "اختصار الصفحة",
   "flows.actionInput.copilot.run.start.starterAction.hint": "إرشادات أو استعلام للقراءة فقط لهذه الصفحة.",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "مساعدة للتطبيق الحالي",
@@ -1955,7 +1963,7 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.whatCanYouDo": "ماذا يمكنك أن تفعل من أجلي؟",
   "flows.actionInput.copilot.run.start.starterAction.option.planProject": "ساعدني في التخطيط لمشروع جديد",
   "flows.actionInput.copilot.run.start.starterAction.option.priorities": "ما الذي ينبغي أن أركز عليه اليوم؟",
-  "flows.actionInput.copilot.run.start.starterAction.option.recentFiles": "عرض قائمة بأحدث ملفاتي",
+  "flows.actionInput.copilot.run.start.starterAction.option.recentFiles": "اعرض أحدث ملفاتي",
   "flows.actionInput.copilot.run.start.starterAction.option.openTasks": "اعرض مهامي المفتوحة",
   "flows.actionInput.copilot.run.start.starterAction.option.todayEvents": "ما مواعيدي اليوم؟",
   "flows.actionInput.copilot.run.start.starterAction.option.waitingApprovals": "ما الطلبات التي تنتظر موافقتي؟",
@@ -1966,12 +1974,12 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.adminReview": "ما إعدادات المؤسسة التي يجب أن أراجعها أولًا؟",
   "flows.actionInput.copilot.run.start.starterAction.option.summarizeFile": "تلخيص هذا الملف",
   "flows.actionInput.copilot.run.start.sheetAction.option.totalRow": "إضافة صف الإجمالي أسفل البيانات",
-  "flows.actionInput.office.sheet.write.expectedRevision.hint": "لا تكتب إلا إذا ظل المصنف على الإصدار المحدد.",
+  "flows.actionInput.office.sheet.write.expectedRevision.hint": "تُنفَّذ الكتابة فقط إذا بقي المصنف على الإصدار المحدد.",
   "flows.actionInput.copilot.run.start.sheetAction.hint": "تلخيص الورقة الحالية أو شرح التحديد أو إضافة صف الإجماليات.",
   "flows.actionInput.copilot.run.start.skills.hint":
     "أدخل معرّفات مهاراتك المفعلة أو اذكرها باستخدام @ في الطلب. تُتخطى المهارات الأخرى.",
   "flows.actionInput.copilot.run.start.slideAction.hint":
-    "استخدم الشريحة الحالية أو العنوان المحفوظ أو مربع النص المحدد فقط للتلخيص أو اقتراح الصياغة أو وضع نقطة لكل فقرة دون تعديل مباشر.",
+    "استخدم الشريحة الحالية أو العنوان المحفوظ أو مربع النص المحدد فقط للتلخيص أو اقتراح إعادة الصياغة أو إعداد نقاط موجزة لكل فقرة، دون تعديل مباشر.",
   "flows.actionInput.copilot.run.start.sourceSelection.hint":
     "للسؤال الخاص، ابحث فقط في المشاريع والحسابات الخارجية وأنواع مصادر مساحة العمل المحددة. استخدم المعرّفات الدقيقة من automation.connection.operations وknowledge.source.list.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
@@ -1980,7 +1988,7 @@ export default {
     "أدرج المصادر المرتبطة منذ هذه اللحظة فقط. استخدم طابع Unix الزمني بالمللي ثانية.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "مرتبط منذ",
   "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
-    "لخّص مرفقًا واحدًا بقارئ صيغته. لا تُدخل سياق التطبيق أو اختصارات أخرى.",
+    "لخّص مرفقًا واحدًا باستخدام أداة القراءة المناسبة لصيغته. لا تُدخل سياق التطبيق أو اختصارات أخرى.",
   "flows.actionInput.copilot.run.start.timeZone.hint": "منطقة IANA الزمنية لهذه المهمة فقط، والافتراضي منطقتك.",
   "flows.actionInput.copilot.session.list.limit.hint": "الحد الأقصى 30 عنصرًا افتراضيًا.",
   "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
@@ -1989,43 +1997,43 @@ export default {
   "flows.actionInput.copilot.session.remove.id.hint": "معرّف المحادثة.",
   "flows.actionInput.copilot.skill.roles.role.hint": "يمكن التصفية حسب مضيف الاجتماع أو وكيل المساحة. الافتراضي كلاهما.",
   "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
-    "حدّد تقويم عمل يمكنك قراءته، وأحدث إصدار افتراضيًا. إذا تُرك فارغًا فلا تُحسب أيام العمل.",
+    "حدّد تقويم عمل يمكنك قراءته؛ ويُستخدم أحدث إصدار افتراضيًا. إذا تُرك فارغًا فلن تُحسب أيام العمل.",
   "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
-    "أول يوم للأسبوع لهذه المهمة فقط، من الاثنين (1) إلى الأحد (7). الافتراضي حسب إعدادات منطقتك.",
+    "يسري على هذه المهمة فقط: الاثنين (1) إلى الأحد (7). الافتراضي حسب إعدادات منطقتك.",
   "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
     "حدّد الحد الأدنى لأيام الأسبوع الأول من السنة لهذه الإجابة فقط.",
-  "flows.actionInput.copilot.time.resolve.text.hint": "أدخل النص المطلوب قراءته، مثل طلب.",
+  "flows.actionInput.copilot.time.resolve.text.hint": "أدخل النص المطلوب قراءته، مثل نص الطلب.",
   "flows.actionInput.copilot.time.resolve.timeZone.hint": "منطقة IANA الزمنية لهذه المهمة فقط، والافتراضي منطقتك.",
   "flows.actionInput.copilot.wake.preview.concurrency.hint":
     "يمكن ضبط عدد المهام المتزامنة في قائمة انتظار كل مؤسسة من 1 إلى 64.",
   "flows.actionInput.copilot.wake.preview.scope.hint": "اختر نطاق المعاينة، والافتراضي المؤسسة.",
-  "flows.actionInput.copilot.wake.preview.targetId.hint": "لنطاق قسم أو مجموعة، أدخل المعرّف المقابل.",
+  "flows.actionInput.copilot.wake.preview.targetId.hint": "لنطاق القسم أو المجموعة، أدخل المعرّف المقابل.",
   "flows.actionInput.copilot.wake.preview.wakeMinutes.hint": "الفاصل المقترح للتنشيط الاستباقي من 1 إلى 1440 دقيقة.",
   "flows.actionInput.drive.access.request.id.hint":
     "احصل من الرابط على معرّف الملف أو المجلد أو مساحة التخزين المشتركة.",
-  "flows.actionInput.drive.access.request.message.hint": "رسالة موجزة للموافق على الطلب.",
-  "flows.actionInput.drive.access.request.role.hint": "الصلاحية المطلوبة، والافتراضي مشاهد.",
+  "flows.actionInput.drive.access.request.message.hint": "رسالة موجزة إلى الموافِق على الطلب.",
+  "flows.actionInput.drive.access.request.role.hint": "الإذن المطلوب، والافتراضي «مشاهد».",
   "flows.actionInput.drive.access.request.targetWorkspace.hint":
     "معرّف اختياري للمؤسسة المستهدفة لطلبات الوصول بين المؤسسات.",
   "flows.actionInput.drive.ai.organize.apply.confirm.hint":
     "يلزم التأكيد لتطبيق عمليات النقل وتغييرات التصنيفات المعروضة في المعاينة.",
-  "flows.actionInput.drive.ai.organize.apply.planId.hint": "أدخل planId الوارد في معاينة الترتيب.",
+  "flows.actionInput.drive.ai.organize.apply.planId.hint": "أدخل معرّف الخطة الوارد في معاينة الترتيب.",
   "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint": "يمكن تطبيق الخطة على بعض ملفات المعاينة فقط.",
   "flows.actionInput.drive.ai.organize.preview.folderId.hint":
-    "إن لم تحدّد ملفات، أدخل معرّف المجلد لترتيبه. تشير null إلى جذر ملفاتي.",
+    "إن لم تحدّد ملفات، فأدخل معرّف المجلد المراد ترتيبه. تشير القيمة null إلى المجلد الجذر في «ملفاتي».",
   "flows.actionInput.drive.ai.organize.preview.instructions.hint": "يمكنك وصف كيفية ترتيب الملفات.",
   "flows.actionInput.drive.approval.cancel.id.hint": "معرّف طلب الموافقة المعلّق المراد إلغاؤه.",
   "flows.actionInput.drive.approval.cancel.reason.hint": "سبب الإلغاء اختياري.",
   "flows.actionInput.drive.approval.decide.comment.hint": "تعليق المراجع اختياري.",
   "flows.actionInput.drive.approval.decide.decision.hint": "اختر الموافقة أو الرفض.",
   "flows.actionInput.drive.approval.decide.expectedVersion.hint":
-    "إصدار الملف الذي تمت مراجعته اختياري. عند وجود إصدار أحدث يُرفض الإجراء مع تعارض 409.",
+    "إصدار الملف الذي تمت مراجعته اختياري. عند وجود إصدار أحدث يُرفض الإجراء مع خطأ تعارض (409).",
   "flows.actionInput.drive.approval.decide.id.hint": "معرّف طلب الموافقة على الملف.",
   "flows.actionInput.drive.approval.decide.stepId.hint": "يمكنك تحديد معرّف الخطوة عند المشاركة في عدة خطوات.",
   "flows.actionInput.drive.approval.get.id.hint": "معرّف طلب الموافقة على الملف.",
   "flows.actionInput.drive.approval.list.fileId.hint": "صفِّ الموافقات حسب معرّف الملف.",
   "flows.actionInput.drive.approval.list.limit.hint": "الحد الأقصى لطلبات الموافقة المعادة.",
-  "flows.actionInput.drive.approval.list.role.hint": "اختر الطلبات التي قدمتها أو التي تنتظر قراري أو التي حسمتها.",
+  "flows.actionInput.drive.approval.list.role.hint": "اختر الطلبات التي قدّمتُها أو التي تنتظر مراجعتي أو التي عالجتُها.",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "بانتظار مراجعتي",
   "flows.actionInput.drive.approval.list.role.option.decided": "طلبات عالجتها",
   "flows.actionInput.drive.approval.list.role.option.requested": "طلباتي",
@@ -2043,7 +2051,7 @@ export default {
   "flows.actionInput.drive.approval.request.approvers.item.level.label": "مستوى المدير في التسلسل الإداري",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "اسم عرض اختياري للشخص الخارجي.",
   "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
-    "اشترط موافقة جميع المعنيين بالموافقة. وإلا تكفي موافقة أحدهم.",
+    "اشترط موافقة جميع المعنيين بالموافقة، وإلا فتكفي موافقة أحدهم.",
   "flows.actionInput.drive.approval.request.approvers.item.roleId.hint": "عند اختيار دور، أدخل معرّفه في المؤسسة.",
   "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "عند اختيار مستخدم، أدخل معرّفه.",
   "flows.actionInput.drive.approval.request.approvers.itemHint":
@@ -2058,7 +2066,7 @@ export default {
   "flows.actionInput.drive.approval.request.lockOnRequest.hint": "اقفل الملف فور تقديمه للموافقة.",
   "flows.actionInput.drive.approval.request.message.hint": "ملاحظة اختيارية للموافقين.",
   "flows.actionInput.drive.approval.request.mode.hint":
-    "يُخطَر جميع المعتمدين معًا تلقائيًا. يمكنك أيضًا اختيار الموافقة بالتتابع.",
+    "يُخطَر جميع الموافقين معًا افتراضيًا. يمكنك أيضًا اختيار الموافقة بالتتابع.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.hint": "اربط طلبات الموافقة المقدمة سابقًا.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.label": "معرّفات طلبات الموافقة المرتبطة",
   "flows.actionInput.drive.draft.copy.id.hint": "احصل على معرّف الملف من قائمة الملفات.",
@@ -2075,14 +2083,14 @@ export default {
   "flows.actionInput.drive.draft.keep.reason.option.conflict": "تعارض الإصدارات",
   "flows.actionInput.drive.draft.keep.reason.option.failed": "تعذّر الحفظ",
   "flows.actionInput.drive.draft.list.id.hint": "اعرض مسودة هذا الملف فقط.",
-  "flows.actionInput.drive.drive.storage.get.id.hint": "معرّف مساحة التخزين السحابي المشتركة.",
+  "flows.actionInput.drive.drive.storage.get.id.hint": "معرّف مساحة التخزين المشتركة.",
   "flows.actionInput.drive.file.access.check.files.hint": "قائمة معرّفات الملفات المراد إرسالها.",
   "flows.actionInput.drive.file.access.check.recipients.hint": "الأشخاص والمجموعات الذين ستظهر لهم الملفات.",
   "flows.actionInput.drive.file.access.check.recipients.item.id.hint": "أدخل معرّف المستخدم أو المجموعة.",
   "flows.actionInput.drive.file.access.check.recipients.item.kind.hint": "اختر مستخدمًا أو مجموعة.",
   "flows.actionInput.drive.file.copy.expectedKind.hint": "عند تأكيد النسخة، يجب أن يطابق نوع الملف الأصلي هذه القيمة.",
   "flows.actionInput.drive.file.copy.id.hint": "معرّف الملف المراد نسخه.",
-  "flows.actionInput.drive.file.copy.name.hint": "تُضاف علامة النسخة قبل اسم الملف الأصلي تلقائيًا.",
+  "flows.actionInput.drive.file.copy.name.hint": "تُضاف علامة النسخة قبل اسم الملف الأصلي افتراضيًا.",
   "flows.actionInput.drive.file.label.list.id.hint": "معرّف الملف أو المجلد في Drive.",
   "flows.actionInput.drive.file.label.remove.id.hint": "معرّف الملف أو المجلد في Drive.",
   "flows.actionInput.drive.file.label.remove.labelId.hint": "معرّف تعريف تصنيف الفئة المطلوب إزالته.",
@@ -2090,8 +2098,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "معرّف تعريف تصنيف الفئة النشط.",
   "flows.actionInput.drive.file.label.set.values.hint": "أدخل القيم باستخدام معرّفات الحقول المعلنة كمفاتيح.",
   "flows.actionInput.drive.file.list.folder.hint": "اعرض الملفات الموجودة مباشرة في هذا المجلد فقط.",
-  "flows.actionInput.drive.file.list.ids.hint":
-    "اقرأ هذه الملفات فقط، باستثناء ما لا يمكنك رؤيته أو ما هو في سلة المهملات.",
+  "flows.actionInput.drive.file.list.ids.hint": "اقرأ هذه الملفات فقط، باستثناء ما لا يمكنك رؤيته أو ما هو في المهملات.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "معرّف الحقل المعلن في التصنيف.",
   "flows.actionInput.drive.file.list.labelField.hint": "استخدمه مع معرّف التصنيف للتصفية حسب قيمة الحقل المطابقة تمامًا.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "يجب أن يتطابق نوع الحقل وقيمته تمامًا.",
@@ -2111,42 +2118,42 @@ export default {
   "flows.actionInput.drive.file.part.put.mediaType.hint": "أدخل نوع الوسائط للمحتوى.",
   "flows.actionInput.drive.file.read.id.hint": "احصل على معرّف الملف أو المجلد من قائمة الملفات.",
   "flows.actionInput.drive.file.restore.id.hint": "أدخل معرّف الملف أو المجلد في المهملات.",
-  "flows.actionInput.drive.file.search.collation.hint": "أدخل وسم لغة الفرز، مثل zh-CN. تُستخدم لغة الواجهة تلقائيًا.",
-  "flows.actionInput.drive.file.search.collation.label": "لغة الترتيب",
+  "flows.actionInput.drive.file.search.collation.hint": "أدخل وسم لغة الفرز، مثل zh-CN. تُستخدم لغة الواجهة افتراضيًا.",
+  "flows.actionInput.drive.file.search.collation.label": "لغة الفرز",
   "flows.actionInput.drive.file.search.cursor.hint": "أدخل قيمة nextCursor من الصفحة السابقة كما هي.",
   "flows.actionInput.drive.file.search.folder.hint":
-    "أدخل معرّف المجلد أو مساحة التخزين المشتركة، أو null للمجلد الجذر. احذفه للبحث في كل مكان.",
+    "أدخل معرّف المجلد أو مساحة التخزين المشتركة، أو null للمجلد الجذر. اتركه فارغًا للبحث في كل مكان.",
   "flows.actionInput.drive.file.search.labelField.fieldId.hint": "معرّف الحقل المعلن في التصنيف.",
   "flows.actionInput.drive.file.search.labelField.hint":
     "استخدمه مع معرّف التصنيف للتصفية حسب قيمة الحقل المطابقة تمامًا.",
   "flows.actionInput.drive.file.search.labelField.value.hint": "يجب أن يتطابق نوع الحقل وقيمته تمامًا.",
   "flows.actionInput.drive.file.search.labelId.hint": "أعِد فقط الملفات التي تحمل تصنيف المؤسسة المحدد.",
   "flows.actionInput.drive.file.search.language.hint":
-    "لغة البحث عند تعذّر تحديدها من الكتابة. تُستخدم لغة الواجهة تلقائيًا.",
+    "لغة البحث عند تعذّر تحديدها من النص. تُستخدم لغة الواجهة افتراضيًا.",
   "flows.actionInput.drive.file.search.limit.hint": "الحد الأقصى لعدد الملفات المُعادة، والقيمة الافتراضية 100.",
   "flows.actionInput.drive.file.search.location.hint":
-    "اختر «ملفاتي» أو «تمت مشاركتها معي» أو «مساحات التخزين السحابي المشتركة».",
+    "اختر «ملفاتي» أو «تمت مشاركتها معي» أو «مساحات التخزين المشتركة».",
   "flows.actionInput.drive.file.search.location.label": "نطاق البحث",
   "flows.actionInput.drive.file.search.modifiedAfter.hint":
     "عُدّلت في هذا اليوم أو بعده في المنطقة الزمنية المحددة، بالتنسيق YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.modifiedBefore.hint":
     "عُدّلت قبل هذا اليوم في المنطقة الزمنية المحددة، بالتنسيق YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.notOwner.hint": "استبعد ملفات المالك المحدد.",
-  "flows.actionInput.drive.file.search.order.hint": "تُرتَّب الأسماء تصاعديًا والتعديلات من الأحدث إلى الأقدم تلقائيًا.",
+  "flows.actionInput.drive.file.search.order.hint": "تُرتَّب الأسماء تصاعديًا وأوقات التعديل من الأحدث إلى الأقدم افتراضيًا.",
   "flows.actionInput.drive.file.search.order.label": "ترتيب الفرز",
   "flows.actionInput.drive.file.search.owner.hint": "أدخل معرّف المالك أو me للإشارة إلى نفسك.",
   "flows.actionInput.drive.file.search.q.hint":
-    "أدخل كلمات من الاسم وضع العبارات بين علامتي اقتباس مزدوجتين. استخدم مرشحات مثل type: وowner: وafter: وbefore: وis: وin: وtitle: وlabel: وتواريخ بتنسيق YYYY-MM-DD. تُبحث المرشحات غير المعروفة كنص عادي.",
+    "أدخل كلمات من الاسم وضع العبارات بين علامتي اقتباس مزدوجتين. استخدم مرشحات مثل type: وowner: وafter: وbefore: وis: وin: وtitle: وlabel: وتواريخ بتنسيق YYYY-MM-DD. يُبحث عن المرشحات غير المعروفة كنص عادي.",
   "flows.actionInput.drive.file.search.q.label": "استعلام البحث",
   "flows.actionInput.drive.file.search.query.hint": "ابحث بالاسم. اترك الحقل فارغًا لعرض كل الملفات.",
   "flows.actionInput.drive.file.search.query.label": "معايير البحث",
-  "flows.actionInput.drive.file.search.sort.hint": "يتم الفرز بالاسم تلقائيًا.",
+  "flows.actionInput.drive.file.search.sort.hint": "يتم الفرز بالاسم افتراضيًا.",
   "flows.actionInput.drive.file.search.source.hint":
     "ابحث فقط عن الملفات التي يمكنك عرض سجل إرسالها في التطبيق المحدد.",
   "flows.actionInput.drive.file.search.starred.hint": "أعِد فقط الملفات التي ميّزتها بنجمة.",
   "flows.actionInput.drive.file.search.timeZone.hint":
-    "استخدم منطقة زمنية من IANA. تُستخدم منطقتك الزمنية تلقائيًا أو UTC إن لم تُحدَّد.",
-  "flows.actionInput.drive.file.search.trashed.hint": "اعرض ملفات المهملات فقط. تُستبعد هذه الملفات تلقائيًا.",
+    "استخدم منطقة زمنية من IANA. تُستخدم منطقتك الزمنية افتراضيًا، أو UTC إن لم تُحدَّد.",
+  "flows.actionInput.drive.file.search.trashed.hint": "اعرض ملفات المهملات فقط. تُستبعد هذه الملفات افتراضيًا.",
   "flows.actionInput.drive.file.search.type.hint":
     "صفِّ حسب النوع. تُصنَّف الملفات المرفوعة حسب المحرّر الذي يفتحها. فمثلًا، يُعدّ XLSX جدول بيانات.",
   "flows.actionInput.drive.file.sent.list.id.hint": "احصل على معرّف الملف من قائمة الملفات.",
@@ -2167,26 +2174,26 @@ export default {
   "flows.actionInput.drive.folder.create.name.hint": "سمِّ العنصر الجديد.",
   "flows.actionInput.drive.folder.create.name.label": "الاسم",
   "flows.actionInput.drive.folder.create.project.hint": "اختر «نعم» لإنشاء مساحة تخزين مشتركة في المستوى الأعلى.",
-  "flows.actionInput.drive.folder.create.project.label": "إنشاء مساحة تخزين سحابي مشتركة",
-  "flows.actionInput.drive.label.definition.list.includeArchived.hint": "تُستبعد تعريفات التصنيفات المؤرشفة تلقائيًا.",
+  "flows.actionInput.drive.folder.create.project.label": "إنشاء مساحة تخزين مشتركة",
+  "flows.actionInput.drive.label.definition.list.includeArchived.hint": "تُستبعد تعريفات التصنيفات المؤرشفة افتراضيًا.",
   "flows.actionInput.drive.pdf.ask.id.hint": "معرّف ملف PDF في Drive.",
   "flows.actionInput.drive.pdf.ask.language.hint": "يمكنك إدخال وسم BCP 47 للغة الإجابة.",
   "flows.actionInput.drive.pdf.ask.mode.hint": "اختر الإجابة عن سؤال أو إنشاء ملخّص.",
   "flows.actionInput.drive.pdf.ask.question.hint": "أدخل سؤالًا عن ملف PDF. اتركه فارغًا لإنشاء ملخّص.",
   "flows.actionInput.drive.pdf.read.id.hint": "معرّف ملف PDF في Drive.",
-  "flows.actionInput.drive.pdf.read.maxPages.hint": "تُقرأ 200 صفحة كحد أقصى تلقائيًا.",
+  "flows.actionInput.drive.pdf.read.maxPages.hint": "تُقرأ 200 صفحة كحد أقصى افتراضيًا.",
   "flows.actionInput.drive.pdf.spoken.folder.hint": "يمكنك تحديد مجلد الوجهة عند الحفظ في Drive.",
   "flows.actionInput.drive.pdf.spoken.id.hint": "معرّف ملف PDF في Drive.",
   "flows.actionInput.drive.pdf.spoken.saveToDrive.hint":
     "احفظ الملخّص الصوتي في مجلد ملف PDF، أو في «ملفاتي» إذا كان المجلد للقراءة فقط.",
   "flows.actionInput.drive.source.browse.folder.hint":
-    "أدخل مسار مجلد المصدر، مثل Reports/2026. يُستخدم تلقائيًا المجلد الجذر المتاح لك.",
+    "أدخل مسار مجلد المصدر، مثل Reports/2026. يُستخدم افتراضيًا المجلد الجذر المتاح لك.",
   "flows.actionInput.drive.source.browse.provider.hint": "أدخل معرّف Nextcloud من قائمة المصادر (nextcloud).",
   "flows.actionInput.drive.source.mount.openWith.hint":
-    "اختر محرّرًا لفتح الملف للقراءة فقط. يظهر الملف تلقائيًا كأي ملف مرفوع عادي.",
+    "اختر محرّرًا لفتح الملف للقراءة فقط. يظهر الملف افتراضيًا كأي ملف مرفوع عادي.",
   "flows.actionInput.drive.source.mount.path.hint": "أدخل مسار الملف المُعاد عند تصفّح المصدر.",
   "flows.actionInput.drive.source.mount.provider.hint": "أدخل معرّف Nextcloud من قائمة المصادر (nextcloud).",
-  "flows.actionInput.drive.source.unmount.id.hint": "احصل على معرّف الملف المركّب من قائمة الملفات.",
+  "flows.actionInput.drive.source.unmount.id.hint": "احصل على معرّف الملف الموصول من قائمة الملفات.",
   "flows.actionInput.forms.ai.draft.create.hint": "أنشئ النموذج والجدول الذكي المرتبط به فورًا في Drive.",
   "flows.actionInput.forms.ai.draft.folder.hint": "عند الإنشاء الفوري، يمكنك تحديد معرّف مجلد Drive.",
   "flows.actionInput.forms.ai.draft.language.hint": "يمكنك إدخال وسم اللغة المستهدفة، مثل zh-CN.",
@@ -2201,15 +2208,15 @@ export default {
   "flows.actionInput.forms.form.create.description.hint": "يمكنك إدخال وصف للنموذج يظهر للمجيبين.",
   "flows.actionInput.forms.form.create.folder.hint": "يمكنك تحديد مجلد لإنشاء النموذج والجدول الذكي المرتبط به.",
   "flows.actionInput.forms.form.create.fromAiDraft.hint":
-    "عند إنشاء نموذج من مسودة معتمدة للذكاء الاصطناعي، سجّل الاستعانة به.",
+    "عند اعتماد مسودة بالذكاء الاصطناعي وإنشاء النموذج منها، يُسجَّل أنه أُنشئ بمساعدة الذكاء الاصطناعي.",
   "flows.actionInput.forms.form.create.fromAiDraft.label": "إنشاء من مسودة بالذكاء الاصطناعي",
   "flows.actionInput.forms.form.create.postSubmit.hint":
     "يمكنك إعداد رسالة تأكيد الإرسال وإرسال نسخة من الردود والسماح بالإرسال مجددًا.",
-  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "حدّد ما إذا كانت الردود الجديدة مقبولة.",
+  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "حدّد ما إذا كان النموذج يقبل ردودًا جديدة.",
   "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
-    "اسمح للمجيبين المسجّلين الدخول بتعديل ردودهم قبل الإغلاق أو قفل الدرجات.",
+    "اسمح للمجيبين الذين سجّلوا الدخول بتعديل ردودهم قبل الإغلاق أو قفل الدرجات.",
   "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
-    "يجيب الأعضاء المسجّلون الدخول دون الكشف عن هويتهم. يمنع HMAC-SHA256 تكرار الإرسال.",
+    "يجيب الأعضاء الذين سجّلوا الدخول دون الكشف عن هويتهم. يمنع HMAC-SHA256 تكرار الإرسال.",
   "flows.actionInput.forms.form.create.publishing.audience.departments.hint":
     "إذا اخترت الأقسام، فحدّد الأقسام المستهدفة.",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint":
@@ -2314,11 +2321,11 @@ export default {
     "إذا اخترت أدوار المؤسسة، فأدخل معرّفات الأدوار الوظيفية.",
   "flows.actionInput.forms.form.publish.audience.userIds.hint": "إذا اخترت المستخدمين، فأدخل معرّفات الأعضاء.",
   "flows.actionInput.forms.form.publish.id.hint": "معرّف النموذج المراد نشره.",
-  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "حدّد ما إذا كانت الردود الجديدة مقبولة.",
+  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "حدّد ما إذا كان النموذج يقبل ردودًا جديدة.",
   "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
-    "اسمح للمجيبين المسجّلين الدخول بتعديل ردودهم قبل الإغلاق أو قفل الدرجات.",
+    "اسمح للمجيبين الذين سجّلوا الدخول بتعديل ردودهم قبل الإغلاق أو قفل الدرجات.",
   "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
-    "يجيب الأعضاء المسجّلون الدخول دون الكشف عن هويتهم. يمنع HMAC-SHA256 تكرار الإرسال.",
+    "يجيب الأعضاء الذين سجّلوا الدخول دون الكشف عن هويتهم. يمنع HMAC-SHA256 تكرار الإرسال.",
   "flows.actionInput.forms.form.publish.publishing.audience.departments.hint":
     "إذا اخترت الأقسام، فحدّد الأقسام المستهدفة.",
   "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint":
@@ -2341,18 +2348,18 @@ export default {
   "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint": "رتّب الأسئلة عشوائيًا لكل مجيب.",
   "flows.actionInput.forms.form.unpublish.id.hint": "معرّف النموذج المراد إلغاء نشره أو إغلاقه.",
   "flows.actionInput.forms.form.unpublish.lockRecords.hint":
-    "عند الإغلاق، تُقفل سجلات الجدول الذكي المرسلة للقراءة فقط تلقائيًا.",
-  "flows.actionInput.forms.form.unpublish.status.hint": "تتغيّر الحالة تلقائيًا إلى «مغلق».",
+    "عند الإغلاق، تُقفل سجلات الجدول الذكي المرسلة للقراءة فقط افتراضيًا.",
+  "flows.actionInput.forms.form.unpublish.status.hint": "تتغيّر الحالة افتراضيًا إلى «مغلق».",
   "flows.actionInput.forms.form.update.description.hint": "أدخل وصف النموذج المحدّث.",
   "flows.actionInput.forms.form.update.expectedVersion.hint":
     "يمكنك إدخال آخر إصدار تمت قراءته لاكتشاف التعديلات المتزامنة.",
   "flows.actionInput.forms.form.update.id.hint": "أدخل معرّف النموذج المراد تحديثه.",
   "flows.actionInput.forms.form.update.postSubmit.hint": "أدخل إعدادات التأكيد المحدّثة بعد الإرسال.",
-  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "حدّد ما إذا كانت الردود الجديدة مقبولة.",
+  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "حدّد ما إذا كان النموذج يقبل ردودًا جديدة.",
   "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
-    "اسمح للمجيبين المسجّلين الدخول بتعديل ردودهم قبل الإغلاق أو قفل الدرجات.",
+    "اسمح للمجيبين الذين سجّلوا الدخول بتعديل ردودهم قبل الإغلاق أو قفل الدرجات.",
   "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
-    "يجيب الأعضاء المسجّلون الدخول دون الكشف عن هويتهم. يمنع HMAC-SHA256 تكرار الإرسال.",
+    "يجيب الأعضاء الذين سجّلوا الدخول دون الكشف عن هويتهم. يمنع HMAC-SHA256 تكرار الإرسال.",
   "flows.actionInput.forms.form.update.publishing.audience.departments.hint":
     "إذا اخترت الأقسام، فحدّد الأقسام المستهدفة.",
   "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint":
@@ -2373,7 +2380,8 @@ export default {
   "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
     "حدّد معرّفات الأسئلة الظاهرة المسموح بها في روابط التعبئة المسبقة.",
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint": "رتّب الأسئلة عشوائيًا لكل مجيب.",
-  "flows.actionInput.forms.form.update.questions.hint": "تتطابق الأسئلة المحدّثة مع حقول الجدول الذكي واحدًا لواحد.",
+  "flows.actionInput.forms.form.update.questions.hint":
+    "تطابق الأسئلة المحدّثة حقول الجدول الذكي مباشرةً (سؤال مقابل كل حقل).",
   "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "اسمح باختيار «أخرى» وإدخال نص مخصص.",
   "flows.actionInput.forms.form.update.questions.item.attachments.hint":
     "أدخل معرّف ملف Drive واسمه. لا يغيّر إرفاق الملف أذونات مشاركته.",
@@ -2443,11 +2451,11 @@ export default {
   "flows.actionInput.forms.form.update.title.hint": "عنوان النموذج الجديد.",
   "flows.actionInput.forms.quiz.grade.grades.hint":
     "أدخل الدرجة وملاحظة اختيارية لكل معرّف سؤال. لا تتجاوز الدرجة القصوى للسؤال.",
-  "flows.actionInput.forms.quiz.grade.releaseNow.hint": "أعلن الدرجة للمجيب فورًا وأرسل إليه إشعارًا.",
+  "flows.actionInput.forms.quiz.grade.releaseNow.hint": "انشر الدرجات للمجيب فورًا وأرسل إليه إشعارًا.",
   "flows.actionInput.forms.quiz.grade.responseId.hint": "أدخل معرّف إجابة الاختبار المراد تصحيحها.",
   "flows.actionInput.forms.quiz.release.formId.hint": "أدخل معرّف نموذج الاختبار المراد نشر درجاته.",
   "flows.actionInput.forms.quiz.release.responseIds.hint":
-    "يمكنك تحديد معرّفات الإجابات. تُنشر تلقائيًا جميع الدرجات التي لم تُنشر بعد.",
+    "يمكنك تحديد معرّفات الإجابات. تُنشر افتراضيًا جميع الدرجات التي لم تُنشر بعد.",
   "flows.actionInput.forms.response.delete.id.hint": "معرّف الرد المراد حذفه.",
   "flows.actionInput.forms.response.get.id.hint": "احصل على معرّف الرد من قائمة الردود أو من «ردودي».",
   "flows.actionInput.forms.response.list.formId.hint": "أدخل معرّف النموذج المراد عرض ردوده.",
@@ -2458,7 +2466,7 @@ export default {
     "أدخل الإجابات حسب معرّفات الأسئلة الظاهرة والمتاحة في الفرع الحالي.",
   "flows.actionInput.forms.response.submit.formId.hint": "أدخل معرّف النموذج المنشور الذي سيستقبل الإجابات.",
   "flows.actionInput.forms.response.submit.respondentInputEmail.hint":
-    "يمكن إدخال البريد الإلكتروني عند اختيار إدخال الهوية بواسطة المجيب.",
+    "يمكن إدخال البريد الإلكتروني عندما يكون خيار جمع الهوية «يُدخلها المجيب».",
   "flows.actionInput.forms.response.summary.formId.hint": "معرّف النموذج المراد تحليل بيانات ردوده.",
   "flows.actionInput.forms.response.update.answers.hint":
     "أدخل الإجابات الجديدة التي اجتازت التحقق حسب معرّفات الأسئلة المتاحة.",
@@ -2527,12 +2535,13 @@ export default {
   "flows.actionInput.identity.account.avatar.set.portraitId.option.94": "الصورة الرمزية 94",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.95": "الصورة الرمزية 95",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.97": "الصورة الرمزية 97",
-  "flows.actionInput.identity.account.profile.update.bio.hint": "أدخل نبذة قصيرة أو توقيعًا. استخدم سلسلة فارغة للمسح.",
+  "flows.actionInput.identity.account.profile.update.bio.hint":
+    "أدخل نبذة قصيرة أو توقيعًا. استخدم سلسلة نصية فارغة للمسح.",
   "flows.actionInput.identity.account.profile.update.name.hint": "أدخل اسم العرض الجديد.",
   "flows.actionInput.identity.activity.list.agent.hint": "احصل على معرّف الوكيل أو التطبيق من قائمة الوكلاء.",
   "flows.actionInput.identity.activity.list.before.hint": "استخدم المؤشر next الذي أعادته الصفحة السابقة.",
   "flows.actionInput.identity.activity.list.delegation.hint": "اعرض النشاط حسب معرّف التعيين أو التفويض.",
-  "flows.actionInput.identity.activity.list.limit.hint": "تُعاد 20 مهمة تلقائيًا.",
+  "flows.actionInput.identity.activity.list.limit.hint": "تُعاد 20 مهمة افتراضيًا.",
   "flows.actionInput.identity.activity.list.placeId.hint": "أدخل معرّف المكالمة أو المحادثة لعرض نشاط الوكيل المعيّن.",
   "flows.actionInput.identity.activity.list.placeType.hint":
     "استخدمه مع placeId للتصفية حسب اجتماع (rtc.call) أو مساحة محادثة (chat.conversation) عُيّن فيها وكيل.",
@@ -2554,7 +2563,7 @@ export default {
   "flows.actionInput.knowledge.answer.knownAt.hint":
     "أدخل وقتًا بصيغة ISO 8601 أو طابعًا زمنيًا بالمللي ثانية للبحث عن المقاطع والحقائق التي كانت مساحة العمل تعرفها في تلك اللحظة.",
   "flows.actionInput.knowledge.answer.limit.hint": "الحد الأقصى للمقاطع المقدمة للنموذج، 8 افتراضيًا.",
-  "flows.actionInput.knowledge.answer.person.hint": "معرّف المستخدم أو عنوان البريد المؤكد من المصدر.",
+  "flows.actionInput.knowledge.answer.person.hint": "معرّف المستخدم أو عنوان البريد الإلكتروني المؤكّد من المصدر.",
   "flows.actionInput.knowledge.entity.get.asOf.hint":
     "وقت السريان في الرسم البياني ثنائي الزمن بصيغة ISO 8601 أو بالمللي ثانية منذ مبدأ توقيت Unix.",
   "flows.actionInput.knowledge.entity.get.id.hint": "أدخل معرّف الكيان وحده أو النوع مع المورد أو الجهة صاحبة الصلاحية.",
@@ -2579,15 +2588,15 @@ export default {
     "وقت السريان بصيغة ISO 8601 أو بالمللي ثانية منذ مبدأ توقيت Unix.",
   "flows.actionInput.knowledge.entity.search.knownAt.hint":
     "وقت التسجيل بصيغة ISO 8601 أو بالمللي ثانية منذ مبدأ توقيت Unix.",
-  "flows.actionInput.knowledge.fact.history.factId.hint": "يمكن تحديد معرّف نسخة من المعلومة لعرض سجلها.",
-  "flows.actionInput.knowledge.fact.history.factKey.hint": "أدخل المفتاح المعياري لتحديد المعلومة.",
+  "flows.actionInput.knowledge.fact.history.factId.hint": "يمكن تحديد معرّف نسخة الحقيقة لعرض سجلها.",
+  "flows.actionInput.knowledge.fact.history.factKey.hint": "أدخل المفتاح المعياري لتحديد الحقيقة.",
   "flows.actionInput.knowledge.fact.history.predicate.hint": "المحمول المقترن بمعرّف الموضوع.",
   "flows.actionInput.knowledge.fact.history.subjectId.hint": "معرّف كيان الموضوع المقترن بالمحمول.",
   "flows.actionInput.knowledge.fact.record.confidence.hint": "درجة الثقة في الاستخراج من 0 إلى 1.",
-  "flows.actionInput.knowledge.fact.record.extracted.hint": "هل استخرج النموذج المعلومة؟",
+  "flows.actionInput.knowledge.fact.record.extracted.hint": "هل استخرج النموذج الحقيقة؟",
   "flows.actionInput.knowledge.fact.record.factKey.hint": "يتكوّن افتراضيًا من نوع الموضوع ومعرّفه والمحمول.",
   "flows.actionInput.knowledge.fact.record.mode.hint":
-    "اختر التحقق من التعارضات أو استبدال المعلومة السارية أو تصحيح السجل أو سحب المعلومة.",
+    "اختر التحقق من التعارضات أو استبدال الحقيقة السارية أو تصحيح السجل أو سحب الحقيقة.",
   "flows.actionInput.knowledge.fact.record.mode.option.assert": "إثبات حقيقة والتحقّق من التعارضات",
   "flows.actionInput.knowledge.fact.record.mode.option.correct": "تصحيح السجل",
   "flows.actionInput.knowledge.fact.record.mode.option.retract": "سحب الحقيقة",
@@ -2600,13 +2609,14 @@ export default {
   "flows.actionInput.knowledge.fact.record.sourceTime.hint":
     "يمكن إدخال الوقت بصيغة ISO 8601 أو بالمللي ثانية منذ مبدأ توقيت Unix.",
   "flows.actionInput.knowledge.fact.record.supersedesFactId.hint":
-    "عند التصحيح، يمكن تحديد معرّف نسخة المعلومة المراد استبدالها.",
+    "عند التصحيح، يمكن تحديد معرّف نسخة الحقيقة المراد استبدالها.",
   "flows.actionInput.knowledge.fact.record.text.hint":
     "إذا لم تحدّد بداية السريان، يمكنك تقديم مقتطف من المصدر يذكر الوقت صراحةً.",
   "flows.actionInput.knowledge.fact.record.validFrom.hint":
-    "بداية السريان. إذا تُركت فارغة تُستنتج من النص أو وقت المصدر.",
-  "flows.actionInput.knowledge.fact.record.validTo.hint": "نهاية السريان غير مشمولة. أدخل null لسريان غير محدد المدة.",
-  "flows.actionInput.knowledge.fact.record.value.hint": "أدخل قيمة المعلومة بصيغة سهلة القراءة.",
+    "بداية السريان. إذا تُركت فارغة، تُستنتج من النص أو وقت المصدر.",
+  "flows.actionInput.knowledge.fact.record.validTo.hint":
+    "نهاية السريان (غير مشمولة). أدخل null لسريان غير محدد المدة.",
+  "flows.actionInput.knowledge.fact.record.value.hint": "أدخل قيمة الحقيقة بصيغة سهلة القراءة.",
   "flows.actionInput.knowledge.fact.record.valueJson.hint": "يمكن إدخال قيمة JSON مهيكلة.",
   "flows.actionInput.knowledge.facts.list.asOf.hint":
     "وقت السريان بصيغة ISO 8601 أو بالمللي ثانية منذ مبدأ توقيت Unix.",
@@ -2627,7 +2637,7 @@ export default {
   "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint":
     "تتضمّن الحالة الحالية افتراضيًا مسودات تعيينات المؤسسة غير المنشورة.",
   "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint":
-    "عند تفعيل الاقتراحات تُدرج الموضوعات المتكررة افتراضيًا كعُقد مسودة.",
+    "عند تفعيل الاقتراحات، تُدرج الموضوعات المتكررة افتراضيًا كعُقد مسودة.",
   "flows.actionInput.knowledge.ontology.graph.source.hint": "يمكن التصفية حسب النواة أو معرّف الوحدة أو المؤسسة.",
   "flows.actionInput.knowledge.ontology.graph.version.hint":
     "حدّد إصدارًا منشورًا للأنطولوجيا. تظهر المصطلحات والمسودات الحالية افتراضيًا.",
@@ -2640,7 +2650,7 @@ export default {
     "أضف القرائن الظاهرة المرتبطة مباشرة إلى الصفحة الأولى. الخيار معطّل افتراضيًا.",
   "flows.actionInput.knowledge.search.knownAt.hint":
     "أدخل وقتًا بصيغة ISO 8601 أو طابعًا زمنيًا بالمللي ثانية للبحث عن المقاطع والحقائق التي كانت مساحة العمل تعرفها في تلك اللحظة.",
-  "flows.actionInput.knowledge.search.person.hint": "معرّف المستخدم أو عنوان البريد المؤكد من المصدر.",
+  "flows.actionInput.knowledge.search.person.hint": "معرّف المستخدم أو عنوان البريد الإلكتروني المؤكّد من المصدر.",
   "flows.actionInput.label.accentColor": "لون التمييز",
   "flows.actionInput.label.accept": "قبول الدعوة",
   "flows.actionInput.label.accepted": "مقبول",
@@ -2690,7 +2700,7 @@ export default {
   "flows.actionInput.label.allowOther": "السماح بخيار «أخرى»",
   "flows.actionInput.label.allowP0OutsideHours": "السماح بالإشعارات العاجلة خارج ساعات العمل",
   "flows.actionInput.label.allowViewerCopies": "السماح للمشاهدين بالنسخ",
-  "flows.actionInput.label.allowWithoutReview": "السماح بدون مراجعة",
+  "flows.actionInput.label.allowWithoutReview": "السماح بتخطي المراجعة",
   "flows.actionInput.label.allowance": "حصة الاستخدام",
   "flows.actionInput.label.allowsGuests": "السماح للضيوف",
   "flows.actionInput.label.alt": "نص بديل",
@@ -2752,8 +2762,8 @@ export default {
   "flows.actionInput.label.autoDecline": "الرفض تلقائيًا",
   "flows.actionInput.label.backoffMs": "الفاصل بين المحاولات (مللي ثانية)",
   "flows.actionInput.label.base": "المراجعة الأساسية",
-  "flows.actionInput.label.baseFieldId": "معرّف حقل الجدول الذكي المرتبط",
-  "flows.actionInput.label.baseFileId": "معرّف ملف الجدول الذكي",
+  "flows.actionInput.label.baseFieldId": "معرّف حقل قاعدة البيانات المرتبط",
+  "flows.actionInput.label.baseFileId": "معرّف ملف قاعدة البيانات",
   "flows.actionInput.label.baseVersion": "الإصدار الأساسي",
   "flows.actionInput.label.baselineModel": "النموذج المرجعي",
   "flows.actionInput.label.basis": "الأساس",
@@ -2764,8 +2774,8 @@ export default {
   "flows.actionInput.label.binding": "ارتباط",
   "flows.actionInput.label.bindingId": "معرّف الربط",
   "flows.actionInput.label.bindingRole": "دور الربط",
-  "flows.actionInput.label.bindings": "قائمة الروابط",
-  "flows.actionInput.label.bio": "الوصف",
+  "flows.actionInput.label.bindings": "قائمة الارتباطات",
+  "flows.actionInput.label.bio": "النبذة التعريفية",
   "flows.actionInput.label.birthday": "تاريخ الميلاد",
   "flows.actionInput.label.blockers": "العوائق",
   "flows.actionInput.label.blocks": "كتل المحتوى",
@@ -2782,7 +2792,7 @@ export default {
   "flows.actionInput.label.bullets": "نقاط التعداد",
   "flows.actionInput.label.businessCalendar": "تقويم العمل",
   "flows.actionInput.label.busy": "مشغول",
-  "flows.actionInput.label.by": "اتخذ القرار",
+  "flows.actionInput.label.by": "متّخذ القرار",
   "flows.actionInput.label.byDepartment": "تجميع حسب القسم",
   "flows.actionInput.label.cadence": "معدّل التكرار",
   "flows.actionInput.label.calculationLocale": "الإعدادات المحلية للحسابات",
@@ -2882,7 +2892,7 @@ export default {
   "flows.actionInput.label.correlationId": "معرّف الترابط",
   "flows.actionInput.label.cost": "التكلفة",
   "flows.actionInput.label.costOfDelay": "تكلفة التأخير",
-  "flows.actionInput.label.count": "الكمية",
+  "flows.actionInput.label.count": "العدد",
   "flows.actionInput.label.countdownSeconds": "العد التنازلي (بالثواني)",
   "flows.actionInput.label.country": "البلد أو المنطقة",
   "flows.actionInput.label.create": "الإنشاء الآن",
@@ -2922,7 +2932,7 @@ export default {
   "flows.actionInput.label.decisionTypeIds": "قائمة معرّفات أنواع القرارات",
   "flows.actionInput.label.decisions": "قائمة القرارات",
   "flows.actionInput.label.declineMessage": "رسالة الرفض",
-  "flows.actionInput.label.default": "تلقائي",
+  "flows.actionInput.label.default": "القيمة الافتراضية",
   "flows.actionInput.label.defaultAudience": "الجمهور التلقائي",
   "flows.actionInput.label.defaultAudienceRole": "دور الجمهور التلقائي",
   "flows.actionInput.label.defaultDepartmentIds": "معرّفات الأقسام التلقائية",
@@ -2955,7 +2965,7 @@ export default {
   "flows.actionInput.label.device": "الجهاز",
   "flows.actionInput.label.deviceTimeZone": "المنطقة الزمنية للجهاز",
   "flows.actionInput.label.digestMail": "إرسال الملخّص بالبريد الإلكتروني",
-  "flows.actionInput.label.digestTimes": "جدول الملخص",
+  "flows.actionInput.label.digestTimes": "أوقات إرسال الملخّص",
   "flows.actionInput.label.direction": "اتجاه الترتيب",
   "flows.actionInput.label.discoverable": "قابل للاكتشاف",
   "flows.actionInput.label.displayLabel": "التسمية المعروضة",
@@ -2973,7 +2983,7 @@ export default {
   "flows.actionInput.label.draftComment": "تضمين تعليق مراجعة مقترح",
   "flows.actionInput.label.draftedByModel": "مسودة أعدّها النموذج",
   "flows.actionInput.label.driftSummary": "ملخّص الانحرافات",
-  "flows.actionInput.label.driveFile": "ملفات Drive",
+  "flows.actionInput.label.driveFile": "ملف Drive",
   "flows.actionInput.label.driveFileId": "معرّف الملف في Drive",
   "flows.actionInput.label.driver": "الجهة المسؤولة عن العملية",
   "flows.actionInput.label.driverKind": "نوع الجهة المسؤولة",
@@ -2988,10 +2998,10 @@ export default {
   "flows.actionInput.label.duplicate": "نسخ",
   "flows.actionInput.label.duplicateVersion": "رقم إصدار جهة الاتصال المكرّرة",
   "flows.actionInput.label.duration": "المدة",
-  "flows.actionInput.label.durationMinutes": "الدقائق",
+  "flows.actionInput.label.durationMinutes": "المدة (بالدقائق)",
   "flows.actionInput.label.durationMs": "المدة (مللي ثانية)",
   "flows.actionInput.label.durationSeconds": "المدة (ثوانٍ)",
-  "flows.actionInput.label.duties": "المهام",
+  "flows.actionInput.label.duties": "المسؤوليات",
   "flows.actionInput.label.e164": "رقم الهاتف الدولي (E.164)",
   "flows.actionInput.label.edit": "تعديل",
   "flows.actionInput.label.edited": "تم التعديل",
@@ -3040,7 +3050,7 @@ export default {
   "flows.actionInput.label.evidence": "الأدلة",
   "flows.actionInput.label.evidenceId": "معرّف الدليل",
   "flows.actionInput.label.exact": "النص المقتبس حرفيًا",
-  "flows.actionInput.label.example": "نموذج",
+  "flows.actionInput.label.example": "مثال",
   "flows.actionInput.label.exceptionReason": "سبب الاستثناء",
   "flows.actionInput.label.exceptionScope": "نطاق الاستثناء",
   "flows.actionInput.label.exceptions": "قائمة التواريخ المستثناة",
@@ -3062,12 +3072,12 @@ export default {
   "flows.actionInput.label.expectedVersions": "قائمة الإصدارات المتوقعة",
   "flows.actionInput.label.expectedWorkspace": "مساحة العمل المتوقعة",
   "flows.actionInput.label.expiresAt": "وقت انتهاء الصلاحية",
-  "flows.actionInput.label.explanation": "الوصف",
+  "flows.actionInput.label.explanation": "التوضيح",
   "flows.actionInput.label.exportToDoc": "تصدير إلى مستند",
   "flows.actionInput.label.extend": "تمديد",
   "flows.actionInput.label.extensions": "الإضافات",
   "flows.actionInput.label.externalAccountLabel": "اسم الحساب الخارجي",
-  "flows.actionInput.label.externalRecord": "السجلات الخارجية",
+  "flows.actionInput.label.externalRecord": "السجل الخارجي",
   "flows.actionInput.label.externalRecords": "قائمة السجلات الخارجية",
   "flows.actionInput.label.extraFields": "حقول إضافية",
   "flows.actionInput.label.extracted": "استخرجه النموذج",
@@ -3096,14 +3106,14 @@ export default {
   "flows.actionInput.label.filename": "اسم الملف",
   "flows.actionInput.label.files": "الملفات",
   "flows.actionInput.label.filledBy": "المحتوى الذي يُملأ تلقائيًا",
-  "flows.actionInput.label.filter": "الفلاتر",
+  "flows.actionInput.label.filter": "شرط التصفية",
   "flows.actionInput.label.filters": "قائمة شروط التصفية",
   "flows.actionInput.label.find": "النص المراد البحث عنه",
   "flows.actionInput.label.findingId": "معرّف نتيجة الفحص",
   "flows.actionInput.label.fingerprint": "بصمة",
   "flows.actionInput.label.firstDayOfWeek": "أول يوم في الأسبوع",
   "flows.actionInput.label.flag": "علامة مخالفة",
-  "flows.actionInput.label.flowRunId": "معرّف تشغيل التدفّق",
+  "flows.actionInput.label.flowRunId": "معرّف تشغيل مسار العمل",
   "flows.actionInput.label.focus": "محور التدقيق",
   "flows.actionInput.label.folder": "مجلد",
   "flows.actionInput.label.folderId": "معرّف المجلد",
@@ -3121,7 +3131,7 @@ export default {
   "flows.actionInput.label.format": "التنسيق",
   "flows.actionInput.label.formatLocale": "منطقة التنسيق",
   "flows.actionInput.label.formatted": "العنوان المنسّق",
-  "flows.actionInput.label.formula": "الصيغ",
+  "flows.actionInput.label.formula": "الصيغة",
   "flows.actionInput.label.formulasChanged": "عدد الصيغ المعدّلة",
   "flows.actionInput.label.free": "متاح",
   "flows.actionInput.label.frequency": "معدّل التكرار",
@@ -3143,7 +3153,7 @@ export default {
   "flows.actionInput.label.governance": "الحوكمة",
   "flows.actionInput.label.gradedOutcome": "تقييم النتيجة",
   "flows.actionInput.label.grades": "قائمة الدرجات",
-  "flows.actionInput.label.grantId": "معرّف التفويض",
+  "flows.actionInput.label.grantId": "معرّف الإذن",
   "flows.actionInput.label.gridColumns": "أعمدة الشبكة",
   "flows.actionInput.label.gridRows": "صفوف الشبكة",
   "flows.actionInput.label.gridStart": "تاريخ بداية شبكة التقويم",
@@ -3233,7 +3243,7 @@ export default {
   "flows.actionInput.label.instruction": "تعليمة",
   "flows.actionInput.label.instructions": "التعليمات",
   "flows.actionInput.label.interpretation": "الاستماع إلى الترجمة الشفوية",
-  "flows.actionInput.label.intro": "الوصف",
+  "flows.actionInput.label.intro": "نبذة تعريفية",
   "flows.actionInput.label.invitation": "دعوة",
   "flows.actionInput.label.invited": "السماح للمدعوين بالانضمام مباشرةً",
   "flows.actionInput.label.invitees": "المدعوون",
@@ -3329,7 +3339,7 @@ export default {
   "flows.actionInput.label.members": "قائمة الأعضاء",
   "flows.actionInput.label.membersCanEdit": "السماح للأعضاء بالتعديل",
   "flows.actionInput.label.membersMayAdd": "السماح للأعضاء بإضافة أشخاص آخرين",
-  "flows.actionInput.label.mention": "الإشارات",
+  "flows.actionInput.label.mention": "الإشارة",
   "flows.actionInput.label.mentions": "قائمة الإشارات",
   "flows.actionInput.label.message": "الرسالة",
   "flows.actionInput.label.messageId": "معرّف الرسالة",
@@ -3507,7 +3517,7 @@ export default {
   "flows.actionInput.label.primaryDecisionTypeId": "معرّف نوع القرار الرئيسي",
   "flows.actionInput.label.principal": "الكيان الرئيسي",
   "flows.actionInput.label.principalId": "معرّف الكيان الرئيسي",
-  "flows.actionInput.label.private": "مرئي لي فقط",
+  "flows.actionInput.label.private": "خاص",
   "flows.actionInput.label.processId": "معرّف عملية الأعمال",
   "flows.actionInput.label.processSlug": "الاسم المختصر لعملية الأعمال",
   "flows.actionInput.label.projectId": "معرّف المشروع",
@@ -3567,7 +3577,7 @@ export default {
   "flows.actionInput.label.reasons": "قائمة الأسباب",
   "flows.actionInput.label.receipt": "إيصال الإتمام",
   "flows.actionInput.label.recent": "السجل الأخير",
-  "flows.actionInput.label.recipient": "المستلمون",
+  "flows.actionInput.label.recipient": "المستلِم",
   "flows.actionInput.label.recipientUserId": "معرّف المستلِم",
   "flows.actionInput.label.recipients": "قائمة المستلِمين",
   "flows.actionInput.label.recommendation": "التوصية",
@@ -3579,7 +3589,7 @@ export default {
   "flows.actionInput.label.records": "قائمة السجلات",
   "flows.actionInput.label.recurrence": "قاعدة التكرار",
   "flows.actionInput.label.recurrenceId": "معرّف مثيل التكرار",
-  "flows.actionInput.label.ref": "المراجع",
+  "flows.actionInput.label.ref": "المرجع",
   "flows.actionInput.label.refresh": "تحديث",
   "flows.actionInput.label.region": "المنطقة",
   "flows.actionInput.label.regionalDutiesConfirmed": "تم تأكيد الالتزامات الإقليمية",
@@ -3627,7 +3637,7 @@ export default {
   "flows.actionInput.label.response": "الرد",
   "flows.actionInput.label.responseId": "معرّف الرد",
   "flows.actionInput.label.responseIds": "قائمة معرّفات الردود",
-  "flows.actionInput.label.responsibility": "المهام",
+  "flows.actionInput.label.responsibility": "المسؤولية",
   "flows.actionInput.label.restricted": "مقيّد",
   "flows.actionInput.label.resultSummary": "ملخص النتيجة",
   "flows.actionInput.label.resumeAfterQuestions": "المتابعة بعد الإجابة عن الأسئلة",
@@ -3651,11 +3661,11 @@ export default {
   "flows.actionInput.label.routing": "التوجيه",
   "flows.actionInput.label.row": "رقم الصف",
   "flows.actionInput.label.rowLimit": "الحد الأقصى للصفوف",
-  "flows.actionInput.label.rows": "صف",
+  "flows.actionInput.label.rows": "الصفوف",
   "flows.actionInput.label.rowsAdded": "الصفوف المضافة",
   "flows.actionInput.label.rowsChanged": "الصفوف المعدّلة",
   "flows.actionInput.label.rowsRemoved": "الصفوف المحذوفة",
-  "flows.actionInput.label.rule": "القواعد",
+  "flows.actionInput.label.rule": "القاعدة",
   "flows.actionInput.label.rules": "قائمة القواعد",
   "flows.actionInput.label.rulesText": "نص القواعد",
   "flows.actionInput.label.ruling": "القرار",
@@ -3701,12 +3711,12 @@ export default {
   "flows.actionInput.label.send": "إرسال",
   "flows.actionInput.label.sendAs": "السماح بالإرسال باسم صندوق البريد هذا",
   "flows.actionInput.label.sendPairedText": "إرسال النص المقترن أيضًا",
-  "flows.actionInput.label.sender": "من",
+  "flows.actionInput.label.sender": "المرسِل",
   "flows.actionInput.label.sensitivityLabelId": "معرّف تصنيف الحساسية",
   "flows.actionInput.label.sensitivityLabels": "تصنيفات الحساسية",
   "flows.actionInput.label.series": "التطبيق على سلسلة الاجتماعات بأكملها",
   "flows.actionInput.label.service": "الخدمة",
-  "flows.actionInput.label.session": "محادثة",
+  "flows.actionInput.label.session": "الجلسة",
   "flows.actionInput.label.settingLocked": "الإعداد مقفل",
   "flows.actionInput.label.settingSource": "مصدر الإعداد",
   "flows.actionInput.label.settings": "الإعدادات",
@@ -3732,14 +3742,14 @@ export default {
   "flows.actionInput.label.simulatedLatencyMs": "زمن الاستجابة المُحاكى (ملّي ثانية)",
   "flows.actionInput.label.simulatedOutcome": "النتيجة المُحاكاة",
   "flows.actionInput.label.sinceMs": "وقت البدء (ملّي ثانية)",
-  "flows.actionInput.label.site": "المواقع",
+  "flows.actionInput.label.site": "الموقع",
   "flows.actionInput.label.siteName": "اسم الموقع",
   "flows.actionInput.label.size": "الحجم",
-  "flows.actionInput.label.skill": "المهارات",
+  "flows.actionInput.label.skill": "المهارة",
   "flows.actionInput.label.skillId": "معرّف المهارة",
   "flows.actionInput.label.skills": "قائمة المهارات",
   "flows.actionInput.label.skip": "تخطّي",
-  "flows.actionInput.label.skipExisting": "تخطّي العناصر الحالية",
+  "flows.actionInput.label.skipExisting": "تخطّي العناصر الموجودة",
   "flows.actionInput.label.skipped": "تم التخطّي",
   "flows.actionInput.label.slide": "شريحة",
   "flows.actionInput.label.slideAction": "إجراء الشريحة",
@@ -3802,7 +3812,7 @@ export default {
   "flows.actionInput.label.states": "قائمة الحالات",
   "flows.actionInput.label.status": "الحالة",
   "flows.actionInput.label.statuses": "قائمة الحالات",
-  "flows.actionInput.label.step": "الخطوات",
+  "flows.actionInput.label.step": "الخطوة",
   "flows.actionInput.label.stepId": "معرّف الخطوة",
   "flows.actionInput.label.stepKey": "مفتاح الخطوة",
   "flows.actionInput.label.stepOrder": "ترتيب الخطوات",
@@ -3833,7 +3843,7 @@ export default {
   "flows.actionInput.label.supersedesFactId": "معرّف الحقيقة المستبدلة",
   "flows.actionInput.label.supersedesFileId": "معرّف الملف المستبدل",
   "flows.actionInput.label.supersedesPolicyId": "معرّف السياسة المستبدلة",
-  "flows.actionInput.label.supported": "متاح",
+  "flows.actionInput.label.supported": "مدعوم",
   "flows.actionInput.label.surface": "لون الخلفية",
   "flows.actionInput.label.surfaceId": "معرّف الواجهة",
   "flows.actionInput.label.survey": "الاستبيان",
@@ -3866,7 +3876,7 @@ export default {
   "flows.actionInput.label.template": "القالب",
   "flows.actionInput.label.templateId": "معرّف القالب",
   "flows.actionInput.label.templateKey": "مفتاح القالب",
-  "flows.actionInput.label.templateTitle": "عنوان النموذج",
+  "flows.actionInput.label.templateTitle": "عنوان القالب",
   "flows.actionInput.label.templateVersion": "إصدار القالب",
   "flows.actionInput.label.term": "المصطلح",
   "flows.actionInput.label.test": "اختبار",
@@ -3874,8 +3884,8 @@ export default {
   "flows.actionInput.label.textSuffix": "لاحقة النص",
   "flows.actionInput.label.theme": "المظهر",
   "flows.actionInput.label.thousandsSeparator": "فاصل الآلاف",
-  "flows.actionInput.label.thread": "سلسلة محادثات",
-  "flows.actionInput.label.threadId": "معرّف سلسلة المحادثات",
+  "flows.actionInput.label.thread": "سلسلة محادثة",
+  "flows.actionInput.label.threadId": "معرّف سلسلة المحادثة",
   "flows.actionInput.label.threshold": "الحدّ الفاصل",
   "flows.actionInput.label.time": "الوقت",
   "flows.actionInput.label.timeZone": "المنطقة الزمنية",
@@ -3916,7 +3926,7 @@ export default {
   "flows.actionInput.label.until": "تاريخ الانتهاء (غير مشمول)",
   "flows.actionInput.label.untilMs": "وقت الانتهاء (ملّي ثانية)",
   "flows.actionInput.label.update": "تحديث",
-  "flows.actionInput.label.upload": "تحميل",
+  "flows.actionInput.label.upload": "رفع",
   "flows.actionInput.label.uploadPath": "مسار الرفع",
   "flows.actionInput.label.upvote": "التصويت بالموافقة",
   "flows.actionInput.label.urgency": "درجة الاستعجال",
@@ -3949,7 +3959,7 @@ export default {
   "flows.actionInput.label.viewOnly": "للعرض فقط",
   "flows.actionInput.label.viewState": "حالة العرض",
   "flows.actionInput.label.viewport": "إطار العرض",
-  "flows.actionInput.label.visibility": "مرئي لـ",
+  "flows.actionInput.label.visibility": "نطاق الرؤية",
   "flows.actionInput.label.visible": "مرئي",
   "flows.actionInput.label.voice": "الصوت",
   "flows.actionInput.label.voipToken": "رمز VoIP المميّز",
@@ -4001,7 +4011,7 @@ export default {
     "أدخل منطقة زمنية وفق IANA مثل UTC أو Asia/Tokyo.",
   "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
     "أدخل منطقة زمنية وفق IANA مثل UTC أو Asia/Tokyo.",
-  "flows.actionInput.mail.access.policy.get.enforce.hint": "عند التفعيل يُرفض الوصول إذا عطّل المشرف البروتوكول المحدد.",
+  "flows.actionInput.mail.access.policy.get.enforce.hint": "عند التفعيل، يُرفض الوصول إذا عطّل المشرف البروتوكول المحدد.",
   "flows.actionInput.mail.access.policy.get.mailbox.hint": "يمكن استخدام عنوان صندوق البريد كاسم مستخدم للاتصال.",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "يمكن تحديد البروتوكول المطلوب فحص إمكانية الوصول إليه.",
   "flows.actionInput.mail.account.imap.add.address.hint": "أدخل عنوان صندوق البريد.",
@@ -4027,7 +4037,7 @@ export default {
   "flows.actionInput.mail.account.shared.add.name.hint": "الاسم الظاهر في قائمة صناديق البريد.",
   "flows.actionInput.mail.account.shared.find.mailbox.hint":
     "استخدم صندوق بريدك المتصل في Microsoft 365 للوصول إلى الصناديق المشتركة.",
-  "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "استخدم بيانات CRM المباشرة عند إعداد موصّل CRM.",
+  "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "استخدام بيانات CRM المباشرة عند إعداد موصّل CRM.",
   "flows.actionInput.mail.ai.ask.mailbox.hint": "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
   "flows.actionInput.mail.ai.ask.message.hint":
     "حدّد معرّف الرسالة المفتوحة لحصر الأسئلة في سلسلتها. يجري البحث افتراضيًا في صندوق البريد المتاح للقراءة.",
@@ -4054,7 +4064,7 @@ export default {
   "flows.actionInput.mail.ai.draft.tone.hint": "يمكن اختيار أسلوب مهني أو ودّي أو موجز أو مباشر.",
   "flows.actionInput.mail.ai.reply.currentDraft.hint": "يمكن تقديم مسودة ردّ حالية لإعادة صياغتها.",
   "flows.actionInput.mail.ai.reply.includeCrmContext.hint":
-    "بعد إعداد موصّل CRM تُستخدم تلقائيًا المعلومات الحالية للمشاركين في السلسلة.",
+    "بعد إعداد موصّل CRM، تُستخدم تلقائيًا المعلومات الحالية للمشاركين في السلسلة.",
   "flows.actionInput.mail.ai.reply.instructions.hint": "يمكن إدخال تعليمات للردّ.",
   "flows.actionInput.mail.ai.reply.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
@@ -4269,7 +4279,7 @@ export default {
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
   "flows.actionInput.mail.message.mark.messages.itemHint": "أدخل معرّف الرسالة في صندوق البريد من نتائج البحث.",
   "flows.actionInput.mail.message.mark.messages.label": "قائمة معرّفات رسائل البريد",
-  "flows.actionInput.mail.message.mark.seen.hint": "اختر نعم لوضع علامة مقروءة ولا لوضع علامة غير مقروءة.",
+  "flows.actionInput.mail.message.mark.seen.hint": "اختر «نعم» لتمييزها كمقروءة و«لا» لتمييزها كغير مقروءة.",
   "flows.actionInput.mail.message.move.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
   "flows.actionInput.mail.message.move.messages.hint":
@@ -4326,7 +4336,7 @@ export default {
     "البحث في البريد الوارد افتراضيًا. لا يشمل «كل البريد» المهملات والرسائل غير المرغوب فيها.",
   "flows.actionInput.mail.message.search.from.hint": "جزء من عنوان المرسل أو اسمه.",
   "flows.actionInput.mail.message.search.from.label": "من",
-  "flows.actionInput.mail.message.search.hasAttachment.hint": "اختر مع مرفقات أو بدونها.",
+  "flows.actionInput.mail.message.search.hasAttachment.hint": "اختر ما إذا كانت الرسالة تتضمن مرفقات أم لا.",
   "flows.actionInput.mail.message.search.label.hint": "قيّد البحث بمعرّف التصنيف بدلًا من المجلد.",
   "flows.actionInput.mail.message.search.knownVersions.hint":
     "أرسل مصفوفة فارغة في المرة الأولى، ثم أرسل ما يصل إلى 100 إصدار مخزّن مؤقتًا. للحصول على النتيجة كاملة، احذف هذا الحقل.",
@@ -4380,7 +4390,7 @@ export default {
   "flows.actionInput.mail.message.star.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
   "flows.actionInput.mail.message.star.message.hint": "أدخل معرّف الرسالة في صندوق البريد من نتائج البحث.",
-  "flows.actionInput.mail.message.star.starred.hint": "اختر نعم لإضافة نجمة ولا لإزالتها.",
+  "flows.actionInput.mail.message.star.starred.hint": "اختر «نعم» لإضافة نجمة و«لا» لإزالتها.",
   "flows.actionInput.mail.outbox.get.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
   "flows.actionInput.mail.outbox.get.send.hint":
@@ -4398,7 +4408,7 @@ export default {
   "flows.actionInput.mail.remote.get.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
   "flows.actionInput.mail.remote.get.message.hint": "أدخل معرّف الرسالة في صندوق البريد من نتائج البحث.",
-  "flows.actionInput.mail.sender.block.action.hint": "نقل إلى الرسائل غير المرغوب فيها افتراضيًا أو إلى المهملات.",
+  "flows.actionInput.mail.sender.block.action.hint": "النقل إلى الرسائل غير المرغوب فيها افتراضيًا، أو إلى المهملات.",
   "flows.actionInput.mail.sender.block.mailbox.hint":
     "حدّد صندوق بريد لمعالجة رسائل هذا المرسل الموجودة في الوارد فورًا.",
   "flows.actionInput.mail.sender.block.sender.hint": "عنوان المرسل أو ‎@النطاق المطلوب حظره.",
@@ -4406,7 +4416,7 @@ export default {
   "flows.actionInput.mail.shared.list.memberLimit.label": "عدد الأعضاء في الصفحة",
   "flows.actionInput.mail.shared.list.memberOffset.label": "عدد الأعضاء المراد تخطّيهم",
   "flows.actionInput.mail.shared.member.set.createOnly.hint":
-    "عند إضافة عضو إلى صندوق مشترك، ارفض تغيير صلاحياته إذا كان عضوًا بالفعل.",
+    "عند إضافة عضو إلى صندوق مشترك، ارفض تغيير أذوناته الحالية إذا كان عضوًا بالفعل.",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "إضافة أعضاء جدد فقط",
   "flows.actionInput.mail.shared.member.set.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
@@ -4418,11 +4428,11 @@ export default {
   "flows.actionInput.mail.thread.get.knownVersions.label": "إصدارات الرسائل المخزّنة مؤقتًا",
   "flows.actionInput.mail.thread.get.message.hint": "أدخل معرّف الرسالة في صندوق البريد من نتائج البحث.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "مهلة التراجع عن الإرسال (بالثواني)",
-  "flows.actionInput.mail.undo.preference.update.seconds.option.10": "١٠ ثوانٍ",
-  "flows.actionInput.mail.undo.preference.update.seconds.option.15": "١٥ ثانية",
-  "flows.actionInput.mail.undo.preference.update.seconds.option.20": "٢٠ ثانية",
-  "flows.actionInput.mail.undo.preference.update.seconds.option.30": "٣٠ ثانية",
-  "flows.actionInput.mail.undo.preference.update.seconds.option.5": "٥ ثوانٍ",
+  "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 ثوانٍ",
+  "flows.actionInput.mail.undo.preference.update.seconds.option.15": "15 ثانية",
+  "flows.actionInput.mail.undo.preference.update.seconds.option.20": "20 ثانية",
+  "flows.actionInput.mail.undo.preference.update.seconds.option.30": "30 ثانية",
+  "flows.actionInput.mail.undo.preference.update.seconds.option.5": "5 ثوانٍ",
   "flows.actionInput.mail.upload.prepare.mailbox.hint":
     "أدخل عنوان بريدك الإلكتروني أو عنوان صندوق بريد مشترك يحق لك استخدامه.",
   "flows.actionInput.mail.vacation.update.message.end.hint": "أدخل وقت UTC، مثل 2026-11-20T03:00:00.000Z.",
@@ -4460,7 +4470,7 @@ export default {
   "flows.actionInput.media.image.export.folder.hint": "يُحفظ في مجلد الصورة افتراضيًا. أدخل null للحفظ في جذر «ملفاتي».",
   "flows.actionInput.media.image.export.format.hint": "التنسيق الافتراضي PNG للحفاظ على الشفافية.",
   "flows.actionInput.media.image.export.id.hint": "اختر معرّف ملف الصورة من قائمة الملفات أو نتائج البحث.",
-  "flows.actionInput.media.image.export.name.hint": "الافتراضي اسم الصورة مع امتداد التنسيق.",
+  "flows.actionInput.media.image.export.name.hint": "الاسم الافتراضي هو اسم الصورة مع امتداد التنسيق.",
   "flows.actionInput.media.image.get.id.hint": "اختر معرّف ملف الصورة من قائمة الملفات أو نتائج البحث.",
   "flows.actionInput.media.image.reset.base.hint":
     "حدّد النسخة المقروءة لرفض التعديل إذا تغيّر الملف. عند إغفالها يُعدّل الملف الحالي.",
@@ -4487,13 +4497,14 @@ export default {
   "flows.actionInput.media.image.transform.frame.cy.hint": "المسافة من المركز إلى الحافة العلوية للصورة بعد التدوير.",
   "flows.actionInput.media.image.transform.frame.height.hint": "ارتفاع الناتج ببكسلات الصورة الأصلية.",
   "flows.actionInput.media.image.transform.frame.hint":
-    "المنطقة المرئية بعد التدوير ببكسلات الأصل. يجب أن توازي أضلاعها أضلاع الناتج وأن تبقى زواياها داخل الصورة.",
+    "المنطقة المرئية بعد التدوير ببكسلات الصورة الأصلية. يجب أن توازي أضلاعها أضلاع الناتج وأن تبقى زواياها داخل الصورة.",
   "flows.actionInput.media.image.transform.frame.label": "إطار الاقتصاص",
   "flows.actionInput.media.image.transform.frame.width.hint": "عرض الناتج ببكسلات الصورة الأصلية.",
   "flows.actionInput.media.image.transform.id.hint": "اختر معرّف ملف الصورة من قائمة الملفات أو نتائج البحث.",
   "flows.actionInput.media.image.transform.ratio.hint":
     "العرض مقسومًا على الارتفاع، مثل 1.7778 للنسبة 16:9. لا يمكن تحديده مع الإطار.",
-  "flows.actionInput.media.image.transform.turns.hint": "عدد مرات تدوير الأصل 90 درجة عكس عقارب الساعة، من 0 إلى 3.",
+  "flows.actionInput.media.image.transform.turns.hint":
+    "عدد مرات تدوير الصورة الأصلية 90 درجة عكس عقارب الساعة، من 0 إلى 3.",
   "flows.actionInput.meet.agenda.advance.action.hint":
     "افتراضيًا يُفتح جدول الأعمال إن لم يبدأ، وإلا يُنتقل إلى البند التالي.",
   "flows.actionInput.meet.agenda.advance.action.option.open": "فتح",
@@ -4717,12 +4728,12 @@ export default {
     "يمكن إعداد موجز عن التقدّم ليشاركه الوكيل الذي يحضر نيابةً عنك.",
   "flows.actionInput.meet.call.start.users.hint": "معرّفات المستخدمين للأعضاء المراد الاتصال بهم.",
   "flows.actionInput.meet.external.invite.email.hint": "عنوان البريد الإلكتروني للمشارك الخارجي.",
-  "flows.actionInput.meet.external.invite.meeting.hint": "جلب معرّف الاجتماع من قائمة الاجتماعات أو من نتيجة الإنشاء.",
+  "flows.actionInput.meet.external.invite.meeting.hint": "احصل على معرّف الاجتماع من قائمة الاجتماعات أو نتيجة الإنشاء.",
   "flows.actionInput.meet.external.invite.name.hint": "اسم العرض للمشارك الخارجي، اختياري.",
   "flows.actionInput.meet.external.invite.sendPasscode.hint":
     "إرسال رابط خاص ورمز دخول بالبريد الإلكتروني ليتمكّن الضيف من الانضمام دون تسجيل الدخول.",
   "flows.actionInput.meet.external.invite.sendPasscode.label": "إرسال رمز دخول الاجتماع",
-  "flows.actionInput.meet.external.revoke.meeting.hint": "جلب معرّف الاجتماع من قائمة الاجتماعات أو من نتيجة الإنشاء.",
+  "flows.actionInput.meet.external.revoke.meeting.hint": "احصل على معرّف الاجتماع من قائمة الاجتماعات أو نتيجة الإنشاء.",
   "flows.actionInput.meet.followup.check.call.hint": "معرّف المكالمة المطلوب تقييمها، اختياري.",
   "flows.actionInput.meet.followup.check.meeting.hint": "معرّف الاجتماع المطلوب تقييمه، اختياري.",
   "flows.actionInput.meet.followup.list.call.hint": "يمكن التصفية حسب معرّف المكالمة.",
@@ -4732,11 +4743,11 @@ export default {
   "flows.actionInput.meet.followup.mute.followup.hint": "معرّف المتابعة المراد كتمها أو إيقافها.",
   "flows.actionInput.meet.followup.mute.meeting.hint":
     "معرّف الاجتماع لكتم كل تذكيراتك. يمكن للمضيف أيضًا إيقاف جميع المتابعات.",
-  "flows.actionInput.meet.guestlink.revoke.meeting.hint": "جلب معرّف الاجتماع من قائمة الاجتماعات أو من نتيجة الإنشاء.",
+  "flows.actionInput.meet.guestlink.revoke.meeting.hint": "احصل على معرّف الاجتماع من قائمة الاجتماعات أو نتيجة الإنشاء.",
   "flows.actionInput.meet.hand.next.call.hint":
     "معرّف المكالمة الجارية من نتيجة الانضمام أو قائمة المكالمات أو حدث المكالمة.",
   "flows.actionInput.meet.host.delegate.call.hint": "معرّف المكالمة الجارية للعثور على الاجتماع إذا لم يُحدَّد.",
-  "flows.actionInput.meet.host.delegate.meeting.hint": "جلب معرّف الاجتماع من قائمة الاجتماعات أو من نتيجة الإنشاء.",
+  "flows.actionInput.meet.host.delegate.meeting.hint": "احصل على معرّف الاجتماع من قائمة الاجتماعات أو نتيجة الإنشاء.",
   "flows.actionInput.meet.host.delegate.role.hint":
     "عيّن مضيفًا مشاركًا أو انقل دور المضيف أو حوّل المضيف المشارك إلى مشارك عادي.",
   "flows.actionInput.meet.host.delegate.role.option.host": "المضيف",
@@ -4759,11 +4770,11 @@ export default {
   "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint":
     "يمكن لأعضاء المؤسسة المدعوين إرسال وكلائهم الشخصيين نيابةً عنهم افتراضيًا.",
   "flows.actionInput.meet.meeting.create.autoCapture.hint":
-    "اضبط التسجيل والنسخ والملاحظات التلقائية وجودة تسجيل الشاشة المشتركة لهذا الاجتماع.",
-  "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "أنشئ ملخصًا للاجتماع مع اقتباسات من النص المنسوخ.",
+    "اضبط التسجيل والتفريغ النصي والملاحظات التلقائية وجودة تسجيل الشاشة المشتركة لهذا الاجتماع.",
+  "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "أنشئ ملخصًا للاجتماع مع اقتباسات من النص المفرّغ.",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "إنشاء محضر الاجتماع",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
-    "فعّله مع الملاحظات لبدء تسجيل الصوت ونسخه تلقائيًا عند انضمام مضيف. إذا سُجّل الفيديو أيضًا، يُحفظ الصوت فيه.",
+    "فعّله مع الملاحظات لبدء تسجيل الصوت وتفريغه نصيًا تلقائيًا عند انضمام مضيف. إذا سُجّل الفيديو أيضًا، يُحفظ الصوت فيه.",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "تسجيل الصوت لإعداد المحضر",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.hint":
     "اختر جودة قياسية (720p) أو عالية (1080p) أو مشاركة الشاشة بدقة عالية.",
@@ -4772,7 +4783,7 @@ export default {
   "flows.actionInput.meet.meeting.create.autoCapture.recording.hint":
     "يبدأ التسجيل تلقائيًا عند انضمام مضيف بالصوت أو الفيديو. يجب أن تسمح المؤسسة بالتسجيل.",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint":
-    "انسخ التسجيل تلقائيًا بعد انتهائه واحفظ النص في Drive.",
+    "فرّغ التسجيل نصيًا تلقائيًا بعد انتهائه واحفظ النص في Drive.",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.label": "تفريغ التسجيل تلقائيًا",
   "flows.actionInput.meet.meeting.create.calendarEvent.hint":
     "عند تثبيت التقويم، يُنشأ حدث افتراضيًا لكل اجتماع مجدول. اختر «لا» عند ربط الاجتماع بحدث تنشئه الآن.",
@@ -4790,8 +4801,8 @@ export default {
   "flows.actionInput.meet.meeting.create.invitees.hint": "معرّفات الأعضاء المدعوين الذين يمكنهم الدخول دون طلب إذن.",
   "flows.actionInput.meet.meeting.create.languages.caption.hint": "وسم لغة الترجمة، مثل en-US.",
   "flows.actionInput.meet.meeting.create.languages.hint":
-    "اضبط لغة الترجمة ولغة النسخ كلًا على حدة. يستبدل التعديل القيمتين ويمسحهما الكائن الفارغ.",
-  "flows.actionInput.meet.meeting.create.languages.transcription.hint": "وسم لغة نسخ الاجتماع، مثل zh-CN.",
+    "اضبط لغة الترجمة ولغة التفريغ النصي كلًا على حدة. يستبدل التعديل القيمتين ويمسحهما الكائن الفارغ.",
+  "flows.actionInput.meet.meeting.create.languages.transcription.hint": "وسم لغة التفريغ النصي للاجتماع، مثل zh-CN.",
   "flows.actionInput.meet.meeting.create.postMinutes.hint": "طريقة نشر المحضر في المحادثة المرتبطة.",
   "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint":
     "في الاجتماعات الجديدة يراجع المضيف المحضر أولًا بشكل افتراضي. اختر «لا» للسماح بالنشر التلقائي.",
@@ -4809,7 +4820,7 @@ export default {
   "flows.actionInput.meet.meeting.get.code.hint": "رمز الاجتماع بصيغة abc-defg-hij أو رابط ينتهي بهذا الرمز.",
   "flows.actionInput.meet.meeting.get.lobby.hint":
     "اعرض قبل الانضمام عدد المشاركين وأسماء وصور 3 أشخاص كحدّ أقصى إن توفرت.",
-  "flows.actionInput.meet.meeting.get.meeting.hint": "جلب معرّف الاجتماع من قائمة الاجتماعات أو من نتيجة الإنشاء.",
+  "flows.actionInput.meet.meeting.get.meeting.hint": "احصل على معرّف الاجتماع من قائمة الاجتماعات أو نتيجة الإنشاء.",
   "flows.actionInput.meet.meeting.update.access.hint":
     "في الوضع المفتوح يدخل أعضاء المؤسسة بالرابط. في الوضع الموثوق يدخل الأعضاء مباشرةً، وفي الوضع المقيّد يقتصر الدخول المباشر على المدعوين. على الآخرين طلب الإذن.",
   "flows.actionInput.meet.meeting.update.access.option.open": "يمكن لأعضاء المؤسسة الانضمام عبر الرابط",
@@ -4818,11 +4829,11 @@ export default {
   "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint":
     "يمكن لأعضاء المؤسسة المدعوين إرسال وكلائهم الشخصيين نيابةً عنهم افتراضيًا.",
   "flows.actionInput.meet.meeting.update.autoCapture.hint":
-    "اضبط التسجيل والنسخ والملاحظات التلقائية وجودة تسجيل الشاشة المشتركة لهذا الاجتماع.",
-  "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "أنشئ ملخصًا للاجتماع مع اقتباسات من النص المنسوخ.",
+    "اضبط التسجيل والتفريغ النصي والملاحظات التلقائية وجودة تسجيل الشاشة المشتركة لهذا الاجتماع.",
+  "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "أنشئ ملخصًا للاجتماع مع اقتباسات من النص المفرّغ.",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "إنشاء محضر الاجتماع",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
-    "فعّله مع الملاحظات لبدء تسجيل الصوت ونسخه تلقائيًا عند انضمام مضيف. إذا سُجّل الفيديو أيضًا، يُحفظ الصوت فيه.",
+    "فعّله مع الملاحظات لبدء تسجيل الصوت وتفريغه نصيًا تلقائيًا عند انضمام مضيف. إذا سُجّل الفيديو أيضًا، يُحفظ الصوت فيه.",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "تسجيل الصوت لإعداد المحضر",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.hint":
     "اختر جودة قياسية (720p) أو عالية (1080p) أو مشاركة الشاشة بدقة عالية.",
@@ -4831,7 +4842,7 @@ export default {
   "flows.actionInput.meet.meeting.update.autoCapture.recording.hint":
     "يبدأ التسجيل تلقائيًا عند انضمام مضيف بالصوت أو الفيديو. يجب أن تسمح المؤسسة بالتسجيل.",
   "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint":
-    "انسخ التسجيل تلقائيًا بعد انتهائه واحفظ النص في Drive.",
+    "فرّغ التسجيل نصيًا تلقائيًا بعد انتهائه واحفظ النص في Drive.",
   "flows.actionInput.meet.meeting.update.autoCapture.transcript.label": "تفريغ التسجيل تلقائيًا",
   "flows.actionInput.meet.meeting.update.clearConversation.hint": "هل تريد إلغاء ربط محادثة الدردشة بالاجتماع؟",
   "flows.actionInput.meet.meeting.update.cohosts.hint":
@@ -4850,9 +4861,9 @@ export default {
   "flows.actionInput.meet.meeting.update.invitees.hint": "معرّفات الأعضاء المدعوين الذين يمكنهم الدخول دون طلب إذن.",
   "flows.actionInput.meet.meeting.update.languages.caption.hint": "وسم لغة الترجمة، مثل en-US.",
   "flows.actionInput.meet.meeting.update.languages.hint":
-    "اضبط لغة الترجمة ولغة النسخ كلًا على حدة. يستبدل التعديل القيمتين ويمسحهما الكائن الفارغ.",
-  "flows.actionInput.meet.meeting.update.languages.transcription.hint": "وسم لغة نسخ الاجتماع، مثل zh-CN.",
-  "flows.actionInput.meet.meeting.update.meeting.hint": "جلب معرّف الاجتماع من قائمة الاجتماعات أو من نتيجة الإنشاء.",
+    "اضبط لغة الترجمة ولغة التفريغ النصي كلًا على حدة. يستبدل التعديل القيمتين ويمسحهما الكائن الفارغ.",
+  "flows.actionInput.meet.meeting.update.languages.transcription.hint": "وسم لغة التفريغ النصي للاجتماع، مثل zh-CN.",
+  "flows.actionInput.meet.meeting.update.meeting.hint": "احصل على معرّف الاجتماع من قائمة الاجتماعات أو نتيجة الإنشاء.",
   "flows.actionInput.meet.meeting.update.postMinutes.hint": "طريقة نشر المحضر في المحادثة المرتبطة.",
   "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint":
     "في الاجتماعات الجديدة يراجع المضيف المحضر أولًا بشكل افتراضي. اختر «لا» للسماح بالنشر التلقائي.",
@@ -4941,7 +4952,7 @@ export default {
     "اضبط موضع البداية فقط إذا لم يُشارك أي موضع بعد، حفاظًا على الصفحة التي اختارها المقدّم.",
   "flows.actionInput.meet.present.view.initial.label": "تحديد موضع بداية العرض فقط",
   "flows.actionInput.meet.present.view.memberID.hint":
-    "أدخل memberID للتعاون في Univer لعلامة التبويب الحالية حتى لا يصلك بثك أنت.",
+    "أدخل memberID للتعاون في Univer لعلامة التبويب الحالية لتجنّب استلام البث الصادر عنك.",
   "flows.actionInput.meet.present.view.operation.hint":
     "تقتصر العمليات على عمليات عرض Univer المسموح بها بإحداثيات مطلقة. لا يمكن تعديل المحتوى.",
   "flows.actionInput.meet.present.view.operation.id.hint": "معرّف عملية Univer المسموح بها.",
@@ -4959,7 +4970,7 @@ export default {
   "flows.actionInput.meet.question.list.call.hint":
     "احصل على معرّف المكالمة من نتيجة الانضمام أو قائمة المكالمات أو أحد أحداث المكالمة.",
   "flows.actionInput.meet.question.list.sort.hint":
-    "عند الترتيب حسب الشعبية تظهر الأكثر تصويتًا أولًا ثم الأقدم عند التعادل. يمكن أيضًا الترتيب حسب الوقت.",
+    "عند الترتيب حسب الشعبية تظهر الأسئلة الأكثر تصويتًا أولًا، ثم الأقدم عند التعادل. ويمكن أيضًا الترتيب حسب الوقت.",
   "flows.actionInput.meet.question.list.state.hint": "كل الحالات المرئية افتراضيًا.",
   "flows.actionInput.meet.question.list.state.option.open": "قيد الانتظار",
   "flows.actionInput.meet.question.submit.anonymous.hint": "أخفِ اسم السائل في قائمة انتظار الأسئلة والأجوبة.",
@@ -4979,9 +4990,9 @@ export default {
   "flows.actionInput.meet.reaction.summary.call.hint":
     "احصل على معرّف المكالمة من نتيجة الانضمام أو قائمة المكالمات أو أحد أحداث المكالمة.",
   "flows.actionInput.meet.reaction.summary.windowSeconds.hint": "آخر 60 ثانية افتراضيًا.",
-  "flows.actionInput.meet.session.create.meeting.hint": "جلب معرّف الاجتماع من قائمة الاجتماعات أو من نتيجة الإنشاء.",
+  "flows.actionInput.meet.session.create.meeting.hint": "احصل على معرّف الاجتماع من قائمة الاجتماعات أو نتيجة الإنشاء.",
   "flows.actionInput.meet.session.create.title.hint": "موضوع الاجتماع.",
-  "flows.actionInput.meet.session.list.meeting.hint": "جلب معرّف الاجتماع من قائمة الاجتماعات أو من نتيجة الإنشاء.",
+  "flows.actionInput.meet.session.list.meeting.hint": "احصل على معرّف الاجتماع من قائمة الاجتماعات أو نتيجة الإنشاء.",
   "flows.actionInput.meet.sources.list.call.hint":
     "احصل على معرّف المكالمة من نتيجة الانضمام أو قائمة المكالمات أو أحد أحداث المكالمة.",
   "flows.actionInput.meet.sources.list.includePrivate.hint":
@@ -5086,7 +5097,7 @@ export default {
   "flows.actionInput.models.learning.stats.role.hint": "الجميع أو المشرفون أو الأعضاء.",
   "flows.actionInput.models.learning.stats.to.hint": "وقت الانتهاء كطابع زمني بنظام Unix بالملّي ثانية.",
   "flows.actionInput.models.voice.tidy.language.hint": "وسم اللغة المنطوقة، مثل en-US أو zh-CN.",
-  "flows.actionInput.models.voice.tidy.text.hint": "نص الكلام المنسوخ فقط، دون ما كُتب يدويًا قبله أو بعده.",
+  "flows.actionInput.models.voice.tidy.text.hint": "النص المفرَّغ من الكلام فقط، دون ما كُتب يدويًا قبله أو بعده.",
   "flows.actionInput.models.voice.tidy.use.hint": "استخدام الصوت الذي تُعلنه الوحدة، مثل copilot.voice.",
   "flows.actionInput.notifications.attention.act.actionId.hint":
     "اختر إجراءً للعنصر أو اطلب تعديلات (ask_changes) أو سلّمه لشخص آخر (hand_over).",
@@ -5099,7 +5110,7 @@ export default {
   "flows.actionInput.notifications.attention.collapse.id.hint": "معرّف العنصر المطلوب التعامل معه.",
   "flows.actionInput.notifications.attention.collapse.id.label": "معرّف العنصر",
   "flows.actionInput.notifications.attention.collapse.unshown.hint":
-    "حدّد هذا الخيار إذا أخفى التطبيق بطاقة مكررة تلقائيًا حتى لا تُحسب على أن المستخدم تجاهلها.",
+    "حدّد هذا الخيار إذا أخفى التطبيق بطاقة مكرّرة تلقائيًا، حتى لا تُحتسَب متجاهَلة من المستخدم.",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "لم تُعرض البطاقة",
   "flows.actionInput.notifications.attention.create.account.hint": "حساب السكرتير المعروض في لوحة التفاصيل.",
   "flows.actionInput.notifications.attention.create.actions.hint": "أزرار مرتبطة بالإجراءات وبصماتها.",
@@ -5166,7 +5177,7 @@ export default {
   "flows.actionInput.notifications.attention.list.level.label": "أولوية الإشعار",
   "flows.actionInput.notifications.attention.list.limit.hint": "30 عنصرًا في الصفحة افتراضيًا.",
   "flows.actionInput.notifications.attention.list.status.hint":
-    "تستبعد فئات الكل (الافتراضي) وغير المقروءة والمهام والمكتملة العناصر المتجاهلة. اختر «تم التجاهل» لعرضها وحدها.",
+    "تستبعد خيارات «الكل» (الافتراضي) و«غير المقروءة» و«المهام» و«المكتملة» العناصر المتجاهَلة. اختر «تم التجاهل» لعرضها وحدها.",
   "flows.actionInput.notifications.attention.mutekind.itemId.hint":
     "يمكن إدخال معرّف العنصر الحالي لتجاهله في الوقت نفسه.",
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "اختر نوع الإشعار المراد كتمه.",
@@ -5188,7 +5199,7 @@ export default {
   "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
     "معرّف العضو الذي يتلقى العناصر نيابةً عنك عند التصعيد أو الغياب. أدخل null للمسح.",
   "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
-    "أنواع ترسل إشعارات سطح المكتب إضافةً إلى العاجلة (P0).",
+    "أنواع الإشعارات التي ترسل تنبيهات سطح المكتب إضافةً إلى العاجلة (P0).",
   "flows.actionInput.notifications.attention.preferences.update.digestMail.hint":
     "هل تُرسل الملخصات بالبريد الإلكتروني أيضًا؟",
   "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint":
@@ -5205,7 +5216,7 @@ export default {
   "flows.actionInput.notifications.attention.snooze.id.label": "معرّف العنصر",
   "flows.actionInput.notifications.attention.snooze.until.hint":
     "موعد التذكير التالي في المستقبل بتوقيت Unix بالملّي ثانية.",
-  "flows.actionInput.notifications.attention.snooze.until.label": "وقت تكرار التذكير",
+  "flows.actionInput.notifications.attention.snooze.until.label": "وقت إعادة التذكير",
   "flows.actionInput.notifications.device.register.appId.hint": "معرّف حزمة التطبيق أو اسم الحزمة.",
   "flows.actionInput.notifications.device.register.environment.hint":
     "اختر بيئة التطوير لإصدارات iOS التي تستخدم بيئة Apple المعزولة.",
@@ -5245,7 +5256,7 @@ export default {
   "flows.actionInput.notifications.notification.list.unread.hint": "الإشعارات غير المقروءة فقط.",
   "flows.actionInput.notifications.notification.read.all.hint": "حدّد كل إشعاراتك.",
   "flows.actionInput.notifications.notification.read.ids.hint": "حدّد الإشعارات المطلوب وضع علامة عليها.",
-  "flows.actionInput.notifications.notification.read.read.hint": "اختر «لا» لإعادة وضع علامة غير مقروءة عليها.",
+  "flows.actionInput.notifications.notification.read.read.hint": "اختر «لا» لإعادة تمييزها كغير مقروءة.",
   "flows.actionInput.notifications.preference.update.app.hint": "اختر التطبيق من تفضيلات الإشعارات.",
   "flows.actionInput.notifications.status.get.test.hint": "معرّف الإشعار التجريبي.",
   "flows.actionInput.notifications.subscription.changed.comments.label": "إشعارات التعليقات",
@@ -5261,7 +5272,7 @@ export default {
   "flows.actionInput.office.base.read.offset.hint": "عدد السجلات المطلوب تخطيها، 0 افتراضيًا.",
   "flows.actionInput.office.base.read.table.hint": "اسم الجدول أو معرّفه. يُستخدم الجدول الأول افتراضيًا.",
   "flows.actionInput.office.base.reshape.hint":
-    "يمكن تعديل الجداول والحقول والخيارات فقط. لا تدعم الجداول الذكية دمج الخلايا.",
+    "يمكن تعديل الجداول والحقول والخيارات فقط. لا تدعم قواعد البيانات دمج الخلايا.",
   "flows.actionInput.office.base.reshape.change.hint":
     "اختر عملية للجدول أو الحقل من القائمة. لا يمكن تغيير تخطيط الخلايا.",
   "flows.actionInput.office.base.reshape.field.hint": "اسم الحقل المطلوب تعديله أو معرّفه.",
@@ -5295,7 +5306,7 @@ export default {
   "flows.actionInput.office.board.add.items.item.key.label": "الاسم المرجعي لخطوط التوصيل",
   "flows.actionInput.office.board.add.items.item.left.hint": "بوحدات السبورة بدءًا من نقطة الأصل.",
   "flows.actionInput.office.board.add.items.item.relation.hint":
-    "ترميز اختياري لموصلات مخطّط الفئات أو الكيانات والعلاقات.",
+    "ترميز اختياري لموصّلات مخطّط الفئات أو الكيانات والعلاقات.",
   "flows.actionInput.office.board.add.items.item.relation.label": "نوع العلاقة",
   "flows.actionInput.office.board.add.items.item.relation.option.aggregation": "تجميع",
   "flows.actionInput.office.board.add.items.item.relation.option.association": "ارتباط",
@@ -5318,7 +5329,7 @@ export default {
   "flows.actionInput.office.board.add.items.item.toCardinality.option.zeroOrMany": "صفر أو أكثر",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.zeroOrOne": "صفر أو واحد",
   "flows.actionInput.office.board.add.items.item.top.hint": "بوحدات السبورة بدءًا من نقطة الأصل.",
-  "flows.actionInput.office.board.add.items.item.type.option.class": "صنف",
+  "flows.actionInput.office.board.add.items.item.type.option.class": "فئة",
   "flows.actionInput.office.board.add.items.item.type.option.connector": "خط توصيل",
   "flows.actionInput.office.board.add.items.item.type.option.entity": "كيان",
   "flows.actionInput.office.board.add.items.item.type.option.mindmap": "خريطة ذهنية",
@@ -5348,9 +5359,9 @@ export default {
     "معرّف الشريحة للعروض التقديمية. للسبورة، أدخل معرّف الصفحة، والأولى هي الافتراضية.",
   "flows.actionInput.office.comment.add.quote.hint":
     "أدخل النص كما هو ضمن فقرة واحدة. يُستخدم أول تطابق في متن المستند.",
-  "flows.actionInput.office.comment.add.recordId.hint": "معرّف السجل في الجدول الذكي.",
+  "flows.actionInput.office.comment.add.recordId.hint": "معرّف السجل في قاعدة البيانات.",
   "flows.actionInput.office.comment.add.sheetId.hint": "معرّف ورقة العمل. تُستخدم الورقة الأولى افتراضيًا.",
-  "flows.actionInput.office.comment.add.tableId.hint": "معرّف الجدول داخل الجدول الذكي. يُستخدم الجدول الأول افتراضيًا.",
+  "flows.actionInput.office.comment.add.tableId.hint": "معرّف الجدول داخل قاعدة البيانات. يُستخدم الجدول الأول افتراضيًا.",
   "flows.actionInput.office.comment.add.text.hint":
     "يبدأ السطر الجديد فقرة جديدة. أدخل الأشخاص في قائمة الإشارات المنفصلة للإشارة إليهم.",
   "flows.actionInput.office.comment.delete.commentId.hint":
@@ -5405,7 +5416,7 @@ export default {
   "flows.actionInput.office.doc.condense.blocks.item.level.hint": "المستوى من 1 إلى 6، للعناوين فقط.",
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "مستوى العنوان",
   "flows.actionInput.office.doc.condense.blocks.item.text.hint": "النص العادي للعنوان أو الفقرة.",
-  "flows.actionInput.office.doc.condense.expectedRevision.hint": "الإصدار المحفوظ الدقيق للمستند.",
+  "flows.actionInput.office.doc.condense.expectedRevision.hint": "الإصدار المحفوظ للمستند بدقة.",
   "flows.actionInput.office.doc.condense.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.doc.condense.instructions.hint": "يمكن توضيح ما يجب الاحتفاظ به عند الاختصار.",
   "flows.actionInput.office.doc.condense.maxWords.hint": "يمكن تحديد الحد الأقصى المطلوب لعدد الكلمات.",
@@ -5453,7 +5464,7 @@ export default {
   "flows.actionInput.office.doc.image.place.mediaType.option.image/png": "صورة PNG",
   "flows.actionInput.office.doc.image.place.mediaType.option.image/webp": "صورة WebP",
   "flows.actionInput.office.doc.image.place.width.hint": "العرض بالبكسل.",
-  "flows.actionInput.office.doc.image.place.width.label": "عرض الصورة عند إظهارها",
+  "flows.actionInput.office.doc.image.place.width.label": "عرض الصورة",
   "flows.actionInput.office.doc.place.beforeParagraph.hint":
     "معرّف الفقرة التي سيُدرج المحتوى قبلها. اتركه فارغًا للإضافة في النهاية.",
   "flows.actionInput.office.doc.place.blocks.hint": "العناوين والفقرات التي تمت مراجعتها بالترتيب.",
@@ -5461,7 +5472,7 @@ export default {
   "flows.actionInput.office.doc.place.blocks.item.level.hint": "المستوى من 1 إلى 6، للعناوين فقط.",
   "flows.actionInput.office.doc.place.blocks.item.level.label": "مستوى العنوان",
   "flows.actionInput.office.doc.place.blocks.item.text.hint": "النص العادي للعنوان أو الفقرة.",
-  "flows.actionInput.office.doc.place.expectedRevision.hint": "الإصدار المحفوظ الدقيق للمستند الذي رأيته.",
+  "flows.actionInput.office.doc.place.expectedRevision.hint": "الإصدار المحفوظ بدقة للمستند الذي رأيته.",
   "flows.actionInput.office.doc.place.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.doc.place.mode.hint": "أدرج المسودة أو استبدل بها متن المستند كله.",
   "flows.actionInput.office.doc.proofread.accepted.hint":
@@ -5470,7 +5481,7 @@ export default {
     "تُعاد افتراضيًا اقتراحات للمراجعة فقط. يمكنك تطبيقها على المستند.",
   "flows.actionInput.office.doc.proofread.correctedText.hint":
     "اكتب النص البديل الذي تمت مراجعته في الإصدار المحدد دون استدعاء النموذج مجددًا.",
-  "flows.actionInput.office.doc.proofread.expectedRevision.hint": "الإصدار المحفوظ الدقيق للمستند.",
+  "flows.actionInput.office.doc.proofread.expectedRevision.hint": "الإصدار المحفوظ للمستند بدقة.",
   "flows.actionInput.office.doc.proofread.focus.hint": "يمكن تحديد ما يجب تدقيقه، مثل الأسلوب الرسمي أو علامات الترقيم.",
   "flows.actionInput.office.doc.proofread.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.doc.proofread.range.hint":
@@ -5496,7 +5507,7 @@ export default {
   "flows.actionInput.office.doc.speak.voice.hint": "يمكن تحديد اسم صوت يوفّره النموذج المضبوط.",
   "flows.actionInput.office.doc.spoken.get.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.doc.write.expectedWorktree.hint":
-    "اكتب في شجرة العمل المفتوحة المحددة فقط. أوقف العملية إذا كان الهدف الملف الرئيسي أو شجرة أخرى.",
+    "اكتب في نسخة العمل المفتوحة المحدّدة فقط. أوقف العملية إذا كان الهدف الملف الرئيسي أو نسخة أخرى.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "معرّف نسخة العمل المحدّدة",
   "flows.actionInput.office.doc.write.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.doc.write.mode.hint":
@@ -5507,7 +5518,7 @@ export default {
   "flows.actionInput.office.doc.write.summaryRevision.hint": "الإصدار الأصلي المؤكّد الذي يستند إليه الملخص المضمّن.",
   "flows.actionInput.office.doc.write.text.hint": "النص المطلوب كتابته.",
   "flows.actionInput.office.document.create.hint":
-    "حدّد المحرّر حسب نوع الملف. استخدم الحقول والسجلات للجدول الذكي. تقبل جداول البيانات وحدها صفوف الخلايا.",
+    "حدّد المحرّر حسب نوع الملف. استخدم الحقول والسجلات لقاعدة البيانات. تقبل جداول البيانات وحدها صفوف الخلايا.",
   "flows.actionInput.office.document.create.base.hint":
     "أنشئ الحقول والسجلات معًا. الحقل الأول هو حقل النص الأساسي. استخدم أسماء الحقول بدقة.",
   "flows.actionInput.office.document.create.base.fields.item.type.hint":
@@ -5524,12 +5535,12 @@ export default {
     "أدخل معرّف مجلد الوجهة أو مساحة التخزين المشتركة. اتركه فارغًا لإنشاء العنصر في المستوى الأعلى.",
   "flows.actionInput.office.document.create.folder.label": "مكان الحفظ",
   "flows.actionInput.office.document.create.kind.label": "نوع الملف",
-  "flows.actionInput.office.document.create.kind.option.base": "جدول ذكي",
-  "flows.actionInput.office.document.create.kind.option.board": "السبورات",
+  "flows.actionInput.office.document.create.kind.option.base": "قاعدة بيانات",
+  "flows.actionInput.office.document.create.kind.option.board": "سبورة",
   "flows.actionInput.office.document.create.kind.option.doc": "مستند",
   "flows.actionInput.office.document.create.kind.option.sheet": "جدول بيانات",
-  "flows.actionInput.office.document.create.kind.option.slide": "العروض التقديمية",
-  "flows.actionInput.office.document.create.kind.option.smartdoc": "المستندات الذكية",
+  "flows.actionInput.office.document.create.kind.option.slide": "عرض تقديمي",
+  "flows.actionInput.office.document.create.kind.option.smartdoc": "مستند ذكي",
   "flows.actionInput.office.document.create.name.hint": "اسم الملف الجديد.",
   "flows.actionInput.office.document.create.name.label": "الاسم",
   "flows.actionInput.office.document.create.rows.hint":
@@ -5541,7 +5552,7 @@ export default {
     "يُستخدم تخطيط العنوان افتراضيًا للشريحة الأولى إذا كان فيها عنوان فقط، وإلا فتخطيط العنوان والمتن.",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "ملاحظات المتحدث.",
   "flows.actionInput.office.document.create.slides.item.notes.label": "ملاحظات المتحدّث",
-  "flows.actionInput.office.document.create.slides.label": "شريحة",
+  "flows.actionInput.office.document.create.slides.label": "الشرائح",
   "flows.actionInput.office.document.create.text.hint":
     "تدعم المستندات العادية والذكية Markdown. افصل الفقرات بأسطر فارغة. تدعم المستندات الذكية وحدها مجموعات الأعمدة.",
   "flows.actionInput.office.document.create.text.label": "النص الأساسي",
@@ -5550,7 +5561,7 @@ export default {
   "flows.actionInput.office.document.export.folder.hint":
     "يُحفظ في مجلد المستند افتراضيًا. تعني null المجلد الجذر في «ملفاتي».",
   "flows.actionInput.office.document.export.format.hint":
-    "التصدير الافتراضي بصيغة XLSX لجداول البيانات والجداول الذكية وDOCX للمستندات وPPTX للعروض التقديمية والسبورات. تحتفظ ملفات PDF بصيغتها.",
+    "التصدير الافتراضي بصيغة XLSX لجداول البيانات وقواعد البيانات وDOCX للمستندات وPPTX للعروض التقديمية والسبورات. تحتفظ ملفات PDF بصيغتها.",
   "flows.actionInput.office.document.export.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.document.export.name.hint": "اسم المستند مع امتداد التنسيق افتراضيًا.",
   "flows.actionInput.office.document.export.part.hint":
@@ -5566,7 +5577,7 @@ export default {
   "flows.actionInput.office.document.locale.update.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.export.get.id.hint": "معرّف الملف الذي أعادته عملية التصدير.",
   "flows.actionInput.office.image.isolate.data.hint":
-    "الصورة الأصلية PNG أو JPEG أو WebP بترميز Base64. تجاهلها عند تقديم sourceFileId.",
+    "الصورة الأصلية بصيغة PNG أو JPEG أو WebP بترميز Base64. اترك هذا الحقل فارغًا عند توفير معرّف الملف المصدر.",
   "flows.actionInput.office.image.isolate.expectedRevision.hint":
     "الإصدار المحفوظ الدقيق للمستند أو العرض التقديمي المستهدف.",
   "flows.actionInput.office.image.isolate.id.hint":
@@ -5584,31 +5595,33 @@ export default {
   "flows.actionInput.office.mention.create.pageId.hint": "معرّف الشريحة من العرض التقديمي.",
   "flows.actionInput.office.mention.create.person.hint": "معرّف الشخص في الدليل.",
   "flows.actionInput.office.mention.create.replace.hint":
-    "أدخل النص الأصلي المراد استبداله بالإشارة حرفيًا أو النص الجديد. املأ حقلًا واحدًا فقط.",
+    "أدخل النص الأصلي المطلوب استبداله بالإشارة حرفيًا. لا تجمع بينه وبين إضافة نص جديد.",
   "flows.actionInput.office.mention.create.share.hint":
     "إذا لم يكن بإمكان الشخص المذكور قراءة الملف، يحصل على هذا الدور بعد نشر الإشارة. لا تمنح مسودة المراجعة صلاحية الوصول.",
   "flows.actionInput.office.mention.create.sheetId.hint":
     "معرّف ورقة العمل من قائمة النطاقات. تُستخدم الورقة الأولى افتراضيًا.",
-  "flows.actionInput.office.mention.create.text.hint": "سطر قبل الإشارة في النهاية. لا تجمع بينه وبين استبدال النص.",
+  "flows.actionInput.office.mention.create.text.hint":
+    "سطر واحد يُكتب قبل الإشارة في النهاية. لا تجمع بينه وبين استبدال النص.",
   "flows.actionInput.office.mention.create.withoutNotifying.hint": "أشِر إلى هذا الشخص دون إرسال إشعار له الآن أو لاحقًا.",
   "flows.actionInput.office.mention.list.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
-  "flows.actionInput.office.mention.preference.set.quiet.hint": "كتم الإشارات الجديدة في محررات Office.",
+  "flows.actionInput.office.mention.preference.set.quiet.hint":
+    "عدم إرسال إشعارات عند الإشارات الجديدة في محررات Office.",
   "flows.actionInput.office.part.explain.file.hint": "احصل على معرّف المستند من قائمة الملفات.",
-  "flows.actionInput.office.part.explain.part.hint": "خذ المعرّف من قائمة الأجزاء المحمية.",
+  "flows.actionInput.office.part.explain.part.hint": "احصل على المعرّف من قائمة الأجزاء المحمية.",
   "flows.actionInput.office.part.grant.file.hint": "احصل على معرّف المستند من قائمة الملفات.",
-  "flows.actionInput.office.part.grant.part.hint": "خذ المعرّف من قائمة الأجزاء المحمية.",
+  "flows.actionInput.office.part.grant.part.hint": "احصل على المعرّف من قائمة الأجزاء المحمية.",
   "flows.actionInput.office.part.grant.subject.hint":
     "اختر مستخدمًا أو حساب خدمة أو مجموعة أو كل أعضاء المؤسسة أو مجموعة أشخاص تديرها وحدة.",
   "flows.actionInput.office.part.grant.subject.kind.hint":
     "اختر مستخدمًا أو مجموعة أو كل الأعضاء أو دورًا أو جمهورًا في المؤسسة أو محادثة.",
   "flows.actionInput.office.part.list.file.hint": "احصل على معرّف المستند من قائمة الملفات.",
   "flows.actionInput.office.part.protect.edit.hint":
-    "اسمح بالتعديل لكل المحررين أو فقط لمن فعّل الحماية والأشخاص المحددين ومالك الملف.",
+    "اسمح بالتعديل لجميع المحررين، أو اقصره على من فعّل الحماية والأشخاص المحددين ومالك الملف.",
   "flows.actionInput.office.part.protect.file.hint": "احصل على معرّف المستند من قائمة الملفات.",
   "flows.actionInput.office.part.protect.name.hint": "الاسم المعروض في قائمة الأجزاء المحمية.",
   "flows.actionInput.office.part.protect.object.entity.hint": "حدّد نوع عنصر المستند مثل جدول أو رسم أو نطاق مخصّص.",
   "flows.actionInput.office.part.protect.object.entity.label": "نوع كيان المستند",
-  "flows.actionInput.office.part.protect.object.hint": "عنصر في مستند غير جدول البيانات.",
+  "flows.actionInput.office.part.protect.object.hint": "عنصر في مستند بخلاف جداول البيانات.",
   "flows.actionInput.office.part.protect.object.id.hint":
     "معرّف العنصر الأصلي أو رقم الفقرة أو القسم بدءًا من 1. اتركه فارغًا لحماية كل الشرائح الرئيسية والتخطيطات.",
   "flows.actionInput.office.part.protect.object.in.hint":
@@ -5620,27 +5633,28 @@ export default {
     "اختر مستخدمًا أو مجموعة أو كل الأعضاء أو دورًا أو جمهورًا في المؤسسة أو محادثة.",
   "flows.actionInput.office.part.protect.people.itemHint":
     "اختر مستخدمًا أو حساب خدمة أو مجموعة أو كل أعضاء المؤسسة أو مجموعة أشخاص تديرها وحدة.",
-  "flows.actionInput.office.part.protect.range.hint": "نطاق خلايا مثل A1:C10. إذا حدّدت الورقة وحدها فتُحمى بأكملها.",
+  "flows.actionInput.office.part.protect.range.hint":
+    "نطاق خلايا مثل A1:C10. عند تحديد اسم الورقة فقط، تُحمى الورقة بأكملها.",
   "flows.actionInput.office.part.protect.sheet.hint": "أدخل اسم الورقة.",
   "flows.actionInput.office.part.request.file.hint": "احصل على معرّف المستند من قائمة الملفات.",
-  "flows.actionInput.office.part.request.part.hint": "خذ المعرّف من قائمة الأجزاء المحمية.",
+  "flows.actionInput.office.part.request.part.hint": "احصل على المعرّف من قائمة الأجزاء المحمية.",
   "flows.actionInput.office.part.revoke.file.hint": "احصل على معرّف المستند من قائمة الملفات.",
-  "flows.actionInput.office.part.revoke.part.hint": "خذ المعرّف من قائمة الأجزاء المحمية.",
+  "flows.actionInput.office.part.revoke.part.hint": "احصل على المعرّف من قائمة الأجزاء المحمية.",
   "flows.actionInput.office.part.revoke.subject.hint":
     "اختر مستخدمًا أو حساب خدمة أو مجموعة أو كل أعضاء المؤسسة أو مجموعة أشخاص تديرها وحدة.",
   "flows.actionInput.office.part.revoke.subject.kind.hint":
     "اختر مستخدمًا أو مجموعة أو كل الأعضاء أو دورًا أو جمهورًا في المؤسسة أو محادثة.",
   "flows.actionInput.office.part.unprotect.file.hint": "احصل على معرّف المستند من قائمة الملفات.",
-  "flows.actionInput.office.part.unprotect.part.hint": "خذ المعرّف من قائمة الأجزاء المحمية.",
+  "flows.actionInput.office.part.unprotect.part.hint": "احصل على المعرّف من قائمة الأجزاء المحمية.",
   "flows.actionInput.office.part.update.edit.hint":
-    "اسمح بالتعديل لكل المحررين أو فقط لمن فعّل الحماية والأشخاص المحددين ومالك الملف.",
+    "اسمح بالتعديل لجميع المحررين، أو اقصره على من فعّل الحماية والأشخاص المحددين ومالك الملف.",
   "flows.actionInput.office.part.update.file.hint": "احصل على معرّف المستند من قائمة الملفات.",
-  "flows.actionInput.office.part.update.part.hint": "خذ المعرّف من قائمة الأجزاء المحمية.",
+  "flows.actionInput.office.part.update.part.hint": "احصل على المعرّف من قائمة الأجزاء المحمية.",
   "flows.actionInput.office.presentation.generate.at.hint": "موضع أول شريحة جديدة بدءًا من 1. تُضاف في النهاية تلقائيًا.",
   "flows.actionInput.office.presentation.generate.expectedRevision.hint":
     "المراجعة المحفوظة نفسها التي رأيتها للعرض التقديمي الحالي.",
   "flows.actionInput.office.presentation.generate.folder.hint":
-    "مجلد الإنشاء أو مساحة التخزين السحابي المشتركة. المسار التلقائي هو الجذر.",
+    "المجلد أو مساحة التخزين المشتركة لإنشاء الملف فيها. المسار التلقائي هو الجذر.",
   "flows.actionInput.office.presentation.generate.id.hint":
     "العرض التقديمي المراد إضافة الشرائح إليه. اتركه فارغًا لإنشاء عرض جديد.",
   "flows.actionInput.office.presentation.generate.instructions.hint": "التعليمات الأصلية لتحديد النبرة والجمهور.",
@@ -5650,7 +5664,7 @@ export default {
   "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint": "نقطة موجزة من الشريحة في كل سطر.",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "عنوان العرض التقديمي.",
   "flows.actionInput.office.presentation.generate.sources.hint":
-    "معرّفات مستندات أو مستندات ذكية أو عروض تقديمية يمكنك قراءتها. لا يُقبل المحتوى المحمي. الحد الافتراضي 5 ملفات وتحدّد المؤسسة مقدار ما يُقرأ من كل ملف.",
+    "معرّفات مستندات أو مستندات ذكية أو عروض تقديمية يمكنك قراءتها. لا يُقبل المحتوى المحمي. الحد الافتراضي 5 ملفات، وتحدّد المؤسسة مقدار ما يُقرأ من كل ملف.",
   "flows.actionInput.office.presentation.outline.instructions.hint": "صِف موضوع العرض وجمهوره وأي متطلبات أخرى.",
   "flows.actionInput.office.presentation.outline.outline.hint": "المخطط الحالي لإعادة تنظيمه وفق التعليمات الجديدة.",
   "flows.actionInput.office.presentation.outline.outline.slides.hint": "اسرد الشرائح المطلوب إضافتها بالترتيب.",
@@ -5660,7 +5674,7 @@ export default {
     "تحدّد التعليمات أو النموذج عدد الشرائح تلقائيًا. الحد التلقائي للمؤسسة 20 شريحة.",
   "flows.actionInput.office.presentation.outline.slides.label": "عدد الشرائح",
   "flows.actionInput.office.presentation.outline.sources.hint":
-    "معرّفات مستندات أو مستندات ذكية أو عروض تقديمية يمكنك قراءتها. لا يُقبل المحتوى المحمي. الحد الافتراضي 5 ملفات وتحدّد المؤسسة مقدار ما يُقرأ من كل ملف.",
+    "معرّفات مستندات أو مستندات ذكية أو عروض تقديمية يمكنك قراءتها. لا يُقبل المحتوى المحمي. الحد الافتراضي 5 ملفات، وتحدّد المؤسسة مقدار ما يُقرأ من كل ملف.",
   "flows.actionInput.office.range.append.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.range.append.name.hint":
     "يبقى معرّف النطاق المسمّى صالحًا بعد تغيير اسمه. أدخل هذا المعرّف أو معرّف الجدول.",
@@ -5702,9 +5716,9 @@ export default {
   "flows.actionInput.office.review.update.reviewers.hint":
     "معرّفات من يحق لهم الدمج إلى جانب مديري المستند. لا يزال إذن التعديل مطلوبًا عند الدمج.",
   "flows.actionInput.office.sheet.ai.cell.apply.hint": "تُكتب نتائج الحساب في الورقة تلقائيًا.",
-  "flows.actionInput.office.sheet.ai.cell.cell.hint": "خلية هدف واحدة مثل C2 أو نطاق.",
+  "flows.actionInput.office.sheet.ai.cell.cell.hint": "خلية هدف واحدة مثل C2. لا تجمع بينها وبين النطاق.",
   "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
-    "نطاق سياق اختياري مثل A2:B5. عند تساوي عدد الصفوف تُقرن الصفوف بالترتيب.",
+    "نطاق سياق اختياري مثل A2:B5. عند تساوي عدد الصفوف، تُطابَق الصفوف بالترتيب.",
   "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint":
     "المراجعة المحفوظة لجدول البيانات التي يجب أن تتطابق قبل الكتابة.",
   "flows.actionInput.office.sheet.ai.cell.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
@@ -5712,7 +5726,7 @@ export default {
     "تعليمة للخلية أو النطاق المستهدف. اتركها فارغة لحساب صيغ =AI(...) الموجودة في النطاق أو الورقة.",
   "flows.actionInput.office.sheet.ai.cell.range.hint": "نطاق للحساب الدفعي مثل C2:C5 أو للبحث عن صيغ =AI().",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "اسم الورقة. تُستخدم الأولى تلقائيًا.",
-  "flows.actionInput.office.sheet.canvas.apply.hint": "معاينة فقط تلقائيًا. بعد التعديل يمكنك الحفظ في المصنف.",
+  "flows.actionInput.office.sheet.canvas.apply.hint": "معاينة فقط افتراضيًا. بعد التعديل يمكنك الحفظ في المصنف.",
   "flows.actionInput.office.sheet.canvas.canvas.accentColor.hint": "لون تمييز اختياري برمز سداسي عشري مثل #1A73E8.",
   "flows.actionInput.office.sheet.canvas.canvas.hint": "لوحة حالية لتحسينها وفق التعليمات أو تطبيقها مباشرةً.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.hint": "مربعات ملخص مؤشرات الأداء الرئيسية في الأعلى.",
@@ -5727,19 +5741,21 @@ export default {
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.label": "صفوف الجدول",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "عنوان قسم الجدول.",
   "flows.actionInput.office.sheet.canvas.canvas.title.hint": "عنوان لوحة جدول البيانات.",
-  "flows.actionInput.office.sheet.canvas.expectedRevision.hint": "عند تحديد جدول بيانات أدخل المراجعة المحفوظة بدقة.",
-  "flows.actionInput.office.sheet.canvas.folder.hint": "معرّف المجلد أو مساحة التخزين السحابي المشتركة عند الإنشاء.",
+  "flows.actionInput.office.sheet.canvas.expectedRevision.hint": "عند تحديد جدول بيانات، أدخل المراجعة المحفوظة بدقة.",
+  "flows.actionInput.office.sheet.canvas.folder.hint": "معرّف المجلد أو مساحة التخزين المشتركة عند الإنشاء.",
   "flows.actionInput.office.sheet.canvas.id.hint": "معرّف اختياري لجدول البيانات الحالي المراد تطبيق اللوحة عليه.",
   "flows.actionInput.office.sheet.canvas.instructions.hint": "صِف لوحة جدول البيانات المطلوبة أو التحسينات المرغوبة.",
   "flows.actionInput.office.sheet.canvas.name.hint": "اسم ملف المصنف الجديد.",
   "flows.actionInput.office.sheet.canvas.sources.hint":
-    "يمكنك تقديم معرّفات مستندات Drive أو المستندات الذكية أو العروض التي يمكنك قراءتها كمصادر.",
+    "يمكنك تحديد معرّفات مستندات Drive أو المستندات الذكية أو العروض التقديمية التي تملك صلاحية قراءتها كمصادر.",
   "flows.actionInput.office.sheet.cell.get.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.sheet.cell.set.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
-  "flows.actionInput.office.sheet.generate.apply.hint": "يكتب في المصنف أو ينشئ ملفًا تلقائيًا. عطّل الخيار للمعاينة فقط.",
+  "flows.actionInput.office.sheet.generate.apply.hint":
+    "تُكتب البيانات في المصنف أو يُنشأ ملف جديد افتراضيًا. عطّل الخيار للمعاينة فقط.",
   "flows.actionInput.office.sheet.generate.cell.hint": "الخلية العلوية اليسرى للجدول. القيمة التلقائية A1.",
-  "flows.actionInput.office.sheet.generate.expectedRevision.hint": "عند تحديد جدول بيانات أدخل المراجعة المحفوظة بدقة.",
-  "flows.actionInput.office.sheet.generate.folder.hint": "معرّف المجلد أو مساحة التخزين السحابي المشتركة عند الإنشاء.",
+  "flows.actionInput.office.sheet.generate.expectedRevision.hint":
+    "عند تحديد جدول بيانات، أدخل المراجعة المحفوظة بدقة.",
+  "flows.actionInput.office.sheet.generate.folder.hint": "معرّف المجلد أو مساحة التخزين المشتركة عند الإنشاء.",
   "flows.actionInput.office.sheet.generate.id.hint": "معرّف جدول البيانات الحالي. اتركه فارغًا لإنشاء جدول جديد.",
   "flows.actionInput.office.sheet.generate.instructions.hint": "صِف الجدول والأعمدة والبيانات والصيغ المطلوب إنشاؤها.",
   "flows.actionInput.office.sheet.generate.name.hint": "اسم ملف جدول البيانات الجديد.",
@@ -5754,9 +5770,9 @@ export default {
   "flows.actionInput.office.sheet.generate.plan.title.hint": "عنوان جدول البيانات أو الجدول المنشأ.",
   "flows.actionInput.office.sheet.generate.sheet.hint": "اسم الورقة المستهدفة عند الكتابة في مصنف حالي.",
   "flows.actionInput.office.sheet.generate.sources.hint":
-    "يمكنك تقديم معرّفات مستندات Drive أو المستندات الذكية أو العروض التي يمكنك قراءتها كمصادر.",
+    "يمكنك تحديد معرّفات مستندات Drive أو المستندات الذكية أو العروض التقديمية التي تملك صلاحية قراءتها كمصادر.",
   "flows.actionInput.office.sheet.import.currency.hint": "رمز ISO 4217 للعملة عند اشتراك عدة عملات في الرمز نفسه.",
-  "flows.actionInput.office.sheet.import.data.hint": "أدخل بيانات الملف بتنسيق Base64 أو النص، أحدهما فقط.",
+  "flows.actionInput.office.sheet.import.data.hint": "بيانات الملف بترميز Base64. لا تجمع بينها وبين إدخال النص.",
   "flows.actionInput.office.sheet.import.dateOrder.hint":
     "يُستنتج ترتيب أجزاء التاريخ من الملف ويُطلب التأكيد عند الغموض.",
   "flows.actionInput.office.sheet.import.decimalSeparator.hint": "يُستنتج من الأرقام في الملف ويُطلب التأكيد عند الشك.",
@@ -5765,14 +5781,15 @@ export default {
   "flows.actionInput.office.sheet.import.encoding.hint":
     "ترميز مثل UTF-8 أو GB18030 أو GBK أو Big5. عند تعذّر الكشف التلقائي يُستخدم الترميز الشائع في المنطقة.",
   "flows.actionInput.office.sheet.import.folder.hint":
-    "المجلد أو مساحة التخزين السحابي المشتركة المستهدفة. المسار التلقائي هو جذر «ملفاتي».",
+    "المجلد المستهدف أو مساحة التخزين المشتركة. المسار التلقائي هو جذر «ملفاتي».",
   "flows.actionInput.office.sheet.import.header.hint": "يُكتشف تلقائيًا ما إذا كان الصف الأول يحتوي على عناوين.",
   "flows.actionInput.office.sheet.import.header.label": "استخدام الصف الأول كعنوان",
   "flows.actionInput.office.sheet.import.leadingZeros.hint": "يُحفظ 00123 كنص تلقائيًا، ويُقرأ 123 كعدد.",
   "flows.actionInput.office.sheet.import.name.hint": "اسم جدول البيانات الجديد.",
   "flows.actionInput.office.sheet.import.preview.currency.hint":
     "رمز ISO 4217 للعملة عند اشتراك عدة عملات في الرمز نفسه.",
-  "flows.actionInput.office.sheet.import.preview.data.hint": "أدخل بيانات الملف بتنسيق Base64 أو النص، أحدهما فقط.",
+  "flows.actionInput.office.sheet.import.preview.data.hint":
+    "بيانات الملف بترميز Base64. لا تجمع بينها وبين إدخال النص.",
   "flows.actionInput.office.sheet.import.preview.dateOrder.hint":
     "يُستنتج ترتيب أجزاء التاريخ من الملف ويُطلب التأكيد عند الغموض.",
   "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint":
@@ -5798,7 +5815,7 @@ export default {
   "flows.actionInput.office.sheet.proofread.accepted.hint":
     "طبّق الاستبدالات المقبولة على نص الخلايا الأصلي دون استدعاء النموذج مجددًا.",
   "flows.actionInput.office.sheet.proofread.apply.hint":
-    "تُعرض تلقائيًا اقتراحات للمراجعة فقط. يمكنك اختيار كتابتها في الورقة.",
+    "تُعرض اقتراحات للمراجعة فقط افتراضيًا. يمكنك اختيار كتابتها في الورقة.",
   "flows.actionInput.office.sheet.proofread.expectedRevision.hint": "المراجعة المحفوظة الدقيقة لجدول البيانات.",
   "flows.actionInput.office.sheet.proofread.focus.hint": "يمكنك تحديد جانب التدقيق مثل الإملاء أو المصطلحات.",
   "flows.actionInput.office.sheet.proofread.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
@@ -5825,12 +5842,13 @@ export default {
   "flows.actionInput.office.sheet.revise.expectedRevision.hint": "المراجعة المحفوظة الدقيقة لجدول البيانات.",
   "flows.actionInput.office.sheet.revise.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.sheet.revise.instructions.hint": "صِف كيفية تعديل التحديد أو الورقة.",
-  "flows.actionInput.office.sheet.revise.range.hint": "نطاق اختياري بصيغة A1. يُستخدم النطاق المشغول من الورقة تلقائيًا.",
+  "flows.actionInput.office.sheet.revise.range.hint":
+    "نطاق اختياري بصيغة A1. يُستخدم النطاق المستخدم في الورقة تلقائيًا.",
   "flows.actionInput.office.sheet.revise.sheet.hint": "اسم الورقة. تُستخدم الأولى تلقائيًا.",
   "flows.actionInput.office.sheet.revise.summary.hint": "يمكنك إرفاق ملخص للتعديلات التي راجعتها.",
   "flows.actionInput.office.sheet.write.cell.hint": "الخلية العلوية اليسرى مثل B2. القيمة التلقائية A1.",
   "flows.actionInput.office.sheet.write.expectedWorktree.hint":
-    "اكتب في شجرة العمل المفتوحة المحددة فقط. أوقف العملية إذا كان الهدف الملف الرئيسي أو شجرة أخرى.",
+    "اكتب في نسخة العمل المفتوحة المحددة فقط. أوقف العملية إذا كان الهدف الملف الرئيسي أو نسخة أخرى.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "معرّف نسخة العمل المحدّدة",
   "flows.actionInput.office.sheet.write.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.sheet.write.rows.hint": "الصفوف من أعلى إلى أسفل والخلايا من اليسار إلى اليمين.",
@@ -5839,14 +5857,14 @@ export default {
   "flows.actionInput.office.skill.read.resource.hint": "يُقرأ SKILL.md تلقائيًا أو مسار نسبي مرتبط بالدليل.",
   "flows.actionInput.office.skill.read.start.hint": "اقرأ المقاطع اللازمة لبدء المهمة والتحقق منها فقط.",
   "flows.actionInput.office.skill.read.unit.label": "فئة الدليل",
-  "flows.actionInput.office.skill.read.unit.option.base": "جدول ذكي",
-  "flows.actionInput.office.skill.read.unit.option.board": "السبورات",
+  "flows.actionInput.office.skill.read.unit.option.base": "قاعدة البيانات",
+  "flows.actionInput.office.skill.read.unit.option.board": "السبورة",
   "flows.actionInput.office.skill.read.unit.option.core": "العمليات الأساسية",
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "الصيغ بين الملفات",
   "flows.actionInput.office.skill.read.unit.option.embed": "محتوى مضمّن",
   "flows.actionInput.office.slide.add.at.hint": "موضع أول شريحة جديدة بدءًا من 1. تُضاف في النهاية تلقائيًا.",
   "flows.actionInput.office.slide.add.expectedWorktree.hint":
-    "اكتب في شجرة العمل المفتوحة المحددة فقط. أوقف العملية إذا كان الهدف الملف الرئيسي أو شجرة أخرى.",
+    "اكتب في نسخة العمل المفتوحة المحددة فقط. أوقف العملية إذا كان الهدف الملف الرئيسي أو نسخة أخرى.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "معرّف نسخة العمل المحدّدة",
   "flows.actionInput.office.slide.add.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
   "flows.actionInput.office.slide.add.slides.hint": "اسرد الشرائح المطلوب إضافتها بالترتيب.",
@@ -5856,7 +5874,7 @@ export default {
   "flows.actionInput.office.slide.add.slides.item.notes.hint": "ملاحظات المتحدث.",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "ملاحظات المتحدّث",
   "flows.actionInput.office.slide.change.bullets.hint":
-    "حوّل كل فقرة تمت مراجعتها إلى نقطة مع إبقاء القوائم الحالية كما هي.",
+    "حوّل كل فقرة تمت مراجعتها إلى عنصر في قائمة نقطية مع إبقاء القوائم الحالية كما هي.",
   "flows.actionInput.office.slide.change.change.option.duplicate": "تكرار الشريحة",
   "flows.actionInput.office.slide.change.element.hint": "معرّف العنصر لتعيين نصه أو حذفه.",
   "flows.actionInput.office.slide.change.expectedRevision.hint": "المراجعة المحفوظة الدقيقة للعرض التقديمي.",
@@ -5877,7 +5895,7 @@ export default {
   "flows.actionInput.office.slide.compile.notes.label": "ملاحظات المتحدّث",
   "flows.actionInput.office.slide.compile.svg.hint":
     "ملف SVG مستقل بحجم الشريحة، تلقائيًا 960 × 540. يدعم الأشكال والمسارات والنص دون تباعد الحروف أو الكلمات أو الموارد الخارجية.",
-  "flows.actionInput.office.slide.compile.svg.label": "شفرة SVG المصدرية للشريحة",
+  "flows.actionInput.office.slide.compile.svg.label": "كود SVG المصدري للشريحة",
   "flows.actionInput.office.slide.draft.expectedRevision.hint":
     "المراجعة المحفوظة نفسها التي رأيتها للعرض التقديمي الحالي.",
   "flows.actionInput.office.slide.draft.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
@@ -5886,7 +5904,7 @@ export default {
   "flows.actionInput.office.slide.draft.slideId.hint":
     "المعرّف الأصلي للشريحة المراد تعديلها. اتركه فارغًا لإعداد مسودة شريحة جديدة.",
   "flows.actionInput.office.slide.draft.sources.hint":
-    "معرّفات مستندات أو مستندات ذكية أو عروض تقديمية يمكنك قراءتها. لا يُقبل المحتوى المحمي. الحد الافتراضي 5 ملفات وتحدّد المؤسسة مقدار ما يُقرأ من كل ملف.",
+    "معرّفات مستندات أو مستندات ذكية أو عروض تقديمية يمكنك قراءتها. لا يُقبل المحتوى المحمي. الحد الافتراضي 5 ملفات، وتحدّد المؤسسة مقدار ما يُقرأ من كل ملف.",
   "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
     "عند تحديد عرض تقديمي أدخل المراجعة المحفوظة بدقة.",
   "flows.actionInput.office.slide.illustrate.id.hint": "معرّف اختياري للعرض المخصّص للرسم التوضيحي.",
@@ -5924,7 +5942,7 @@ export default {
   "flows.actionInput.office.slide.proofread.accepted.hint":
     "طبّق الاستبدالات المقبولة على نص الشرائح الأصلي دون استدعاء النموذج مجددًا.",
   "flows.actionInput.office.slide.proofread.apply.hint":
-    "تُعرض تلقائيًا اقتراحات للمراجعة فقط. يمكنك اختيار كتابتها في العرض.",
+    "تُعرض اقتراحات للمراجعة فقط افتراضيًا. يمكنك اختيار كتابتها في العرض التقديمي.",
   "flows.actionInput.office.slide.proofread.expectedRevision.hint": "المراجعة المحفوظة الدقيقة للعرض التقديمي.",
   "flows.actionInput.office.slide.proofread.focus.hint": "يمكنك تحديد جانب التدقيق مثل الإملاء أو النبرة.",
   "flows.actionInput.office.slide.proofread.id.hint": "احصل على معرّف الملف المطلوب من قائمة الملفات.",
@@ -5934,35 +5952,34 @@ export default {
   "flows.actionInput.office.slide.read.slideId.hint": "يلزم المعرّف الأصلي للشريحة. لا تُقبل أرقام الصفحات.",
   "flows.actionInput.office.slide.read.titleRevision.hint": "المراجعة المحفوظة الدقيقة للعرض التقديمي.",
   "flows.actionInput.office.template.builtin.gallery.kind.hint": "اختر التطبيق المستهدف.",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "جدول ذكي",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "السبورات",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.form": "نموذج",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "قاعدة البيانات",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "السبورة",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.form": "النماذج",
   "flows.actionInput.office.template.builtin.hidden.kind.hint": "يمكنك التصفية حسب المحرّر المستهدف.",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "جدول ذكي",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "السبورات",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.form": "نموذج",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "قاعدة البيانات",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "السبورة",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.form": "النماذج",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
     "أعِد فقط عمليات الإزالة التي يمكنك إدارتها مع الفئات المعنية.",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.label": "عرض السجلات التي يمكنني إدارتها فقط",
-  "flows.actionInput.office.template.org.cover.id.hint": "معرّف النموذج.",
+  "flows.actionInput.office.template.org.cover.id.hint": "معرّف القالب.",
   "flows.actionInput.office.template.org.cover.managedOnly.hint":
-    "فقط لمن يملك صلاحية إدارة هذا النموذج، حتى إن كان مؤرشفًا.",
+    "يقتصر على من يملك صلاحية إدارة هذا القالب، ويتيح عرض القوالب المؤرشفة.",
   "flows.actionInput.office.template.org.cover.managedOnly.label": "للمشرفين فقط",
-  "flows.actionInput.office.template.org.cover.version.hint": "رقم إصدار النموذج المعروض في المعرض.",
+  "flows.actionInput.office.template.org.cover.version.hint": "رقم إصدار القالب المعروض في المعرض.",
   "flows.actionInput.office.template.org.list.category.hint": "يمكنك التصفية حسب اسم الفئة.",
   "flows.actionInput.office.template.org.list.includeArchived.hint":
-    "يمكن للمشرفين فقط تضمين النماذج المؤرشفة، وهي مستبعدة تلقائيًا.",
+    "يمكن للمشرفين فقط تضمين القوالب المؤرشفة، وهي مستبعدة افتراضيًا.",
   "flows.actionInput.office.template.org.list.kind.hint": "يمكنك التصفية حسب نوع الملف.",
-  "flows.actionInput.office.template.org.list.kind.option.base": "جدول ذكي",
-  "flows.actionInput.office.template.org.list.kind.option.board": "السبورات",
+  "flows.actionInput.office.template.org.list.kind.option.base": "قاعدة البيانات",
+  "flows.actionInput.office.template.org.list.kind.option.board": "السبورة",
   "flows.actionInput.office.template.org.list.managedOnly.hint":
-    "اسرد النماذج التي يمكنك إدارتها فقط، بما فيها نماذج الأقسام الأخرى المصرّح بها.",
+    "اعرض القوالب التي يمكنك إدارتها فقط، بما فيها قوالب الأقسام الأخرى المصرّح بها.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "عرض القوالب التي يمكنني إدارتها فقط",
-  "flows.actionInput.office.template.org.list.typeId.hint": "يمكنك التصفية حسب معرّف نوع النموذج.",
-  "flows.actionInput.office.template.org.use.folder.hint":
-    "معرّف اختياري للمجلد أو مساحة التخزين السحابي المشتركة المستهدفة.",
-  "flows.actionInput.office.template.org.use.id.hint": "معرّف نموذج المؤسسة المنشور.",
-  "flows.actionInput.office.template.org.use.name.hint": "يُسمّى الملف الجديد تلقائيًا بعنوان النموذج.",
+  "flows.actionInput.office.template.org.list.typeId.hint": "يمكنك التصفية حسب معرّف نوع القالب.",
+  "flows.actionInput.office.template.org.use.folder.hint": "معرّف اختياري للمجلد المستهدف أو مساحة التخزين المشتركة.",
+  "flows.actionInput.office.template.org.use.id.hint": "معرّف قالب المؤسسة المنشور.",
+  "flows.actionInput.office.template.org.use.name.hint": "يُسمّى الملف الجديد تلقائيًا بعنوان القالب.",
   "flows.actionInput.office.tool.result.id.hint": "معرّف المهمة المُعاد بعد إرسال مهمة Office.",
   "flows.actionInput.office.tool.submit.capability.hint":
     "معرّف عملية مثبّتة لإنشاء مستندات Office أو قراءتها أو تحريرها.",
@@ -6010,9 +6027,9 @@ export default {
   "flows.actionInput.option.P1D": "يوم واحد",
   "flows.actionInput.option.P2": "عادي (P2)",
   "flows.actionInput.option.P3": "أولوية منخفضة (P3)",
-  "flows.actionInput.option.P30D": "٣٠ يومًا",
-  "flows.actionInput.option.P7D": "٧ أيام",
-  "flows.actionInput.option.P90D": "٩٠ يومًا",
+  "flows.actionInput.option.P30D": "30 يومًا",
+  "flows.actionInput.option.P7D": "7 أيام",
+  "flows.actionInput.option.P90D": "90 يومًا",
   "flows.actionInput.option.YMD": "سنة/شهر/يوم",
   "flows.actionInput.option.a2a": "التواصل بين الوكلاء (A2A)",
   "flows.actionInput.option.abandoned": "تم التخلّي عنه",
@@ -6028,7 +6045,7 @@ export default {
   "flows.actionInput.option.actions": "بنود العمل",
   "flows.actionInput.option.active": "سارٍ",
   "flows.actionInput.option.add_field": "إضافة حقل",
-  "flows.actionInput.option.add_options": "إضافة خيار",
+  "flows.actionInput.option.add_options": "إضافة خيارات",
   "flows.actionInput.option.add_sheet": "إضافة ورقة عمل",
   "flows.actionInput.option.add_table": "إضافة جدول",
   "flows.actionInput.option.adjusted": "تم التعديل",
@@ -6070,20 +6087,20 @@ export default {
   "flows.actionInput.option.awaiting_me": "بانتظار مراجعتي",
   "flows.actionInput.option.bad": "سيّئ",
   "flows.actionInput.option.barbell": "قضيب أثقال",
-  "flows.actionInput.option.base.dashboard": "لوحة معلومات الجدول الذكي",
-  "flows.actionInput.option.base.field": "حقل الجدول الذكي",
-  "flows.actionInput.option.base.record": "سجل الجدول الذكي",
-  "flows.actionInput.option.base.table": "جدول البيانات ضمن الجدول الذكي",
-  "flows.actionInput.option.base.view": "طريقة عرض الجدول الذكي",
+  "flows.actionInput.option.base.dashboard": "لوحة معلومات قاعدة البيانات",
+  "flows.actionInput.option.base.field": "حقل قاعدة البيانات",
+  "flows.actionInput.option.base.record": "سجل قاعدة البيانات",
+  "flows.actionInput.option.base.table": "جدول قاعدة البيانات",
+  "flows.actionInput.option.base.view": "طريقة عرض قاعدة البيانات",
   "flows.actionInput.option.base64": "ترميز Base64",
-  "flows.actionInput.option.baseRecord": "سجل الجدول الذكي",
+  "flows.actionInput.option.baseRecord": "سجل قاعدة البيانات",
   "flows.actionInput.option.before_due": "قبل الموعد المحدّد",
-  "flows.actionInput.option.bell": "جرس الإشعارات",
+  "flows.actionInput.option.bell": "جرس",
   "flows.actionInput.option.below": "أصغر من",
   "flows.actionInput.option.binding": "ارتباط",
   "flows.actionInput.option.blank": "فارغ",
   "flows.actionInput.option.blocked": "محظور",
-  "flows.actionInput.option.board.element": "عنصر اللوحة البيضاء",
+  "flows.actionInput.option.board.element": "عنصر السبورة",
   "flows.actionInput.option.boardElement": "عنصر السبورة",
   "flows.actionInput.option.body": "النص الأساسي",
   "flows.actionInput.option.book": "كتاب",
@@ -6103,7 +6120,7 @@ export default {
   "flows.actionInput.option.caldav": "مزامنة التقويم (CalDAV)",
   "flows.actionInput.option.calendar": "التقويم",
   "flows.actionInput.option.calendarEvent": "أحداث التقويم",
-  "flows.actionInput.option.call": "اتصال",
+  "flows.actionInput.option.call": "مكالمة",
   "flows.actionInput.option.callback": "معاودة الاتصال",
   "flows.actionInput.option.camera": "الكاميرا",
   "flows.actionInput.option.can": "أسطوانة",
@@ -6111,9 +6128,9 @@ export default {
   "flows.actionInput.option.capability": "إمكانية",
   "flows.actionInput.option.caption": "الترجمة النصية",
   "flows.actionInput.option.card": "بطاقة",
-  "flows.actionInput.option.carrying_out": "قيد التشغيل",
+  "flows.actionInput.option.carrying_out": "قيد التنفيذ",
   "flows.actionInput.option.cat": "قط",
-  "flows.actionInput.option.catchup": "مراجعة ما فاتني",
+  "flows.actionInput.option.catchup": "مراجعة ما فاتك",
   "flows.actionInput.option.cell": "خلية",
   "flows.actionInput.option.changes_requested": "طُلبت تعديلات",
   "flows.actionInput.option.chart": "الرسوم البيانية",
@@ -6124,10 +6141,10 @@ export default {
   "flows.actionInput.option.chat_platform": "منصات الدردشة",
   "flows.actionInput.option.chat_platform_reply": "ردّ على منصة دردشة",
   "flows.actionInput.option.chat_space": "مساحة دردشة",
-  "flows.actionInput.option.chat_thread": "سلسلة محادثات الدردشة",
+  "flows.actionInput.option.chat_thread": "سلسلة محادثة في الدردشة",
   "flows.actionInput.option.checkbox": "مربع اختيار",
   "flows.actionInput.option.checkbox_grid": "شبكة مربعات اختيار",
-  "flows.actionInput.option.checkboxes": "اختيارات متعددة",
+  "flows.actionInput.option.checkboxes": "مربعات اختيار",
   "flows.actionInput.option.choice": "تحديد",
   "flows.actionInput.option.cited_qa": "أسئلة وأجوبة مع اقتباسات",
   "flows.actionInput.option.cli": "سطر الأوامر",
@@ -6156,7 +6173,7 @@ export default {
   "flows.actionInput.option.connector": "موصّل",
   "flows.actionInput.option.consulted": "تمت الاستشارة",
   "flows.actionInput.option.contact": "جهة اتصال",
-  "flows.actionInput.option.contacts": "جهة اتصال",
+  "flows.actionInput.option.contacts": "جهات الاتصال",
   "flows.actionInput.option.contains": "يحتوي على",
   "flows.actionInput.option.content": "المحتوى",
   "flows.actionInput.option.contentManager": "مدير المحتوى",
@@ -6166,7 +6183,7 @@ export default {
   "flows.actionInput.option.conversation": "محادثة",
   "flows.actionInput.option.copied": "تم النسخ",
   "flows.actionInput.option.copied_to_me": "نسخة لي",
-  "flows.actionInput.option.copilot_answer": "إجابة المساعد",
+  "flows.actionInput.option.copilot_answer": "إجابة Copilot",
   "flows.actionInput.option.corrected": "تم التصحيح",
   "flows.actionInput.option.correction": "تصحيح",
   "flows.actionInput.option.costly_to_reverse": "تكلفة التراجع مرتفعة",
@@ -6180,7 +6197,7 @@ export default {
   "flows.actionInput.option.date": "التاريخ",
   "flows.actionInput.option.de-DE": "الألمانية (ألمانيا)",
   "flows.actionInput.option.decided": "تم اتّخاذ القرار",
-  "flows.actionInput.option.decided_by_me": "بتُّ فيها",
+  "flows.actionInput.option.decided_by_me": "اتّخذتُ القرار",
   "flows.actionInput.option.decider": "محرّر",
   "flows.actionInput.option.decision": "القرار",
   "flows.actionInput.option.decision_action": "إجراء اتخاذ قرار",
@@ -6189,16 +6206,16 @@ export default {
   "flows.actionInput.option.declined_by_person": "رفضه الشخص بنفسه",
   "flows.actionInput.option.default": "تلقائي",
   "flows.actionInput.option.delete": "حذف",
-  "flows.actionInput.option.delete_columns": "إزالة العمود",
+  "flows.actionInput.option.delete_columns": "حذف الأعمدة",
   "flows.actionInput.option.delete_element": "حذف عنصر",
   "flows.actionInput.option.delete_field": "حذف حقل",
-  "flows.actionInput.option.delete_rows": "إزالة الصف",
+  "flows.actionInput.option.delete_rows": "حذف الصفوف",
   "flows.actionInput.option.delete_sheet": "حذف ورقة عمل",
   "flows.actionInput.option.delete_table": "حذف جدول",
   "flows.actionInput.option.department": "القسم",
   "flows.actionInput.option.department_head": "رئيس القسم",
   "flows.actionInput.option.department_heads": "رؤساء الأقسام",
-  "flows.actionInput.option.departments": "القسم",
+  "flows.actionInput.option.departments": "الأقسام",
   "flows.actionInput.option.desc": "تنازلي",
   "flows.actionInput.option.descending": "تنازلي",
   "flows.actionInput.option.designated": "الأشخاص المحددون",
@@ -6209,7 +6226,7 @@ export default {
   "flows.actionInput.option.dingtalk": "DingTalk",
   "flows.actionInput.option.direct": "مباشر",
   "flows.actionInput.option.directory": "الدليل",
-  "flows.actionInput.option.disabled": "متوقف",
+  "flows.actionInput.option.disabled": "معطّل",
   "flows.actionInput.option.disagree": "لا أوافق",
   "flows.actionInput.option.discarded": "تم الاستبعاد",
   "flows.actionInput.option.discord": "Discord",
@@ -6227,7 +6244,7 @@ export default {
   "flows.actionInput.option.downArrow": "سهم لأسفل",
   "flows.actionInput.option.download": "تنزيل",
   "flows.actionInput.option.draft": "مسودة",
-  "flows.actionInput.option.draftChatReply": "صياغة مسودة رد في المحادثة",
+  "flows.actionInput.option.draftChatReply": "صياغة مسودة رد في الدردشة",
   "flows.actionInput.option.draftReply": "صياغة مسودة رد",
   "flows.actionInput.option.drafts": "المسودات",
   "flows.actionInput.option.drive": "Drive",
@@ -6250,9 +6267,9 @@ export default {
   "flows.actionInput.option.empty": "فارغ",
   "flows.actionInput.option.en-US": "الإنجليزية (الولايات المتحدة)",
   "flows.actionInput.option.ended": "منتهٍ",
-  "flows.actionInput.option.ephemeral": "مؤقتة",
+  "flows.actionInput.option.ephemeral": "مؤقت",
   "flows.actionInput.option.equals": "يساوي",
-  "flows.actionInput.option.equipment": "الجهاز",
+  "flows.actionInput.option.equipment": "المعدّات",
   "flows.actionInput.option.error": "خطأ",
   "flows.actionInput.option.es-ES": "الإسبانية (إسبانيا)",
   "flows.actionInput.option.eval_set": "مجموعة تقييم",
@@ -6264,7 +6281,7 @@ export default {
   "flows.actionInput.option.expired_waiting": "انتهت مهلة الانتظار",
   "flows.actionInput.option.explainSelection": "شرح التحديد",
   "flows.actionInput.option.external": "خارجي",
-  "flows.actionInput.option.extraction_run": "تشغيل الاستخراج",
+  "flows.actionInput.option.extraction_run": "عملية استخراج",
   "flows.actionInput.option.fa-IR": "الفارسية (إيران)",
   "flows.actionInput.option.fact": "حقيقة",
   "flows.actionInput.option.failed": "فشل",
@@ -6276,15 +6293,15 @@ export default {
   "flows.actionInput.option.feishu": "Feishu",
   "flows.actionInput.option.file": "ملف",
   "flows.actionInput.option.file_change": "تغيير في ملف",
-  "flows.actionInput.option.file_upload": "تحميل ملف",
+  "flows.actionInput.option.file_upload": "رفع ملف",
   "flows.actionInput.option.files": "الملفات",
   "flows.actionInput.option.floating": "وقت عائم",
   "flows.actionInput.option.flow": "مسار العمل",
   "flows.actionInput.option.flowChartDecision": "قرار في مخطط انسيابي",
   "flows.actionInput.option.flowChartProcess": "عملية في مخطط انسيابي",
   "flows.actionInput.option.flowChartTerminator": "بداية أو نهاية مخطط انسيابي",
-  "flows.actionInput.option.flow_run": "تشغيل تدفّق",
-  "flows.actionInput.option.flow_step": "خطوة التدفّق",
+  "flows.actionInput.option.flow_run": "تشغيل مسار العمل",
+  "flows.actionInput.option.flow_step": "خطوة في مسار العمل",
   "flows.actionInput.option.focusTime": "وقت التركيز",
   "flows.actionInput.option.folder": "مجلد",
   "flows.actionInput.option.following": "أتابعها",
@@ -6315,7 +6332,7 @@ export default {
   "flows.actionInput.option.heading": "عنوان",
   "flows.actionInput.option.heart": "قلب",
   "flows.actionInput.option.help-center": "مركز المساعدة",
-  "flows.actionInput.option.helpful": "مفيدة",
+  "flows.actionInput.option.helpful": "مفيد",
   "flows.actionInput.option.hexagon": "سداسي الأضلاع",
   "flows.actionInput.option.hidden": "مخفي",
   "flows.actionInput.option.high": "عالية",
@@ -6329,7 +6346,7 @@ export default {
   "flows.actionInput.option.huggingface": "Hugging Face",
   "flows.actionInput.option.hybrid": "مختلط",
   "flows.actionInput.option.id-ID": "الإندونيسية (إندونيسيا)",
-  "flows.actionInput.option.idle": "متاح",
+  "flows.actionInput.option.idle": "خامل",
   "flows.actionInput.option.image": "صورة",
   "flows.actionInput.option.image/gif": "صورة GIF",
   "flows.actionInput.option.image/jpeg": "صورة JPEG",
@@ -6357,7 +6374,7 @@ export default {
   "flows.actionInput.option.kept": "تم الاحتفاظ به",
   "flows.actionInput.option.keyword": "كلمة رئيسية",
   "flows.actionInput.option.knowledge.source": "مصدر معرفة",
-  "flows.actionInput.option.knowledge_fact": "حقيقة من قاعدة المعرفة",
+  "flows.actionInput.option.knowledge_fact": "حقيقة معرفية",
   "flows.actionInput.option.ko-KR": "الكورية (كوريا الجنوبية)",
   "flows.actionInput.option.label": "تصنيف",
   "flows.actionInput.option.landscape": "أفقي",
@@ -6381,7 +6398,7 @@ export default {
   "flows.actionInput.option.manage": "إدارة",
   "flows.actionInput.option.managed": "الوضع المُدار",
   "flows.actionInput.option.manager": "مدير",
-  "flows.actionInput.option.managers": "مدير",
+  "flows.actionInput.option.managers": "المديرون",
   "flows.actionInput.option.manual": "يدوي",
   "flows.actionInput.option.master": "شريحة رئيسية",
   "flows.actionInput.option.mbox": "أرشيف صندوق البريد (MBOX)",
@@ -6454,7 +6471,7 @@ export default {
   "flows.actionInput.option.oppo": "OPPO",
   "flows.actionInput.option.ordered": "قائمة مرقّمة",
   "flows.actionInput.option.org_admins": "مشرفو المؤسسة",
-  "flows.actionInput.option.org_roles": "الدور في المؤسسة",
+  "flows.actionInput.option.org_roles": "أدوار المؤسسة",
   "flows.actionInput.option.org_style": "أسلوب المؤسسة",
   "flows.actionInput.option.org_wide": "المؤسسة بأكملها",
   "flows.actionInput.option.organization": "المؤسسة",
@@ -6462,7 +6479,7 @@ export default {
   "flows.actionInput.option.organizationAgent": "وكيل المؤسسة",
   "flows.actionInput.option.other": "أخرى",
   "flows.actionInput.option.outOfOffice": "خارج المكتب",
-  "flows.actionInput.option.out_of_date": "قديم",
+  "flows.actionInput.option.out_of_date": "غير محدّث",
   "flows.actionInput.option.outcome_step": "خطوة النتيجة",
   "flows.actionInput.option.outlined": "بإطار",
   "flows.actionInput.option.outlook_csv": "جهات اتصال Outlook (CSV)",
@@ -6477,11 +6494,11 @@ export default {
   "flows.actionInput.option.outside_write": "كتابة خارجية",
   "flows.actionInput.option.overdue": "متأخر",
   "flows.actionInput.option.owner": "المالك",
-  "flows.actionInput.option.owners": "المالك",
+  "flows.actionInput.option.owners": "المالكون",
   "flows.actionInput.option.owners_only": "المالكون فقط",
   "flows.actionInput.option.ows": "Open Workspace (OWS)",
   "flows.actionInput.option.page": "صفحة",
-  "flows.actionInput.option.paint-brush": "قلم",
+  "flows.actionInput.option.paint-brush": "فرشاة رسم",
   "flows.actionInput.option.palette": "لوحة الألوان",
   "flows.actionInput.option.panel": "لوحة",
   "flows.actionInput.option.paragraph": "فقرة",
@@ -6522,7 +6539,7 @@ export default {
   "flows.actionInput.option.primary_artifact": "المخرج الرئيسي",
   "flows.actionInput.option.private": "خاص",
   "flows.actionInput.option.proactive_message": "رسالة استباقية",
-  "flows.actionInput.option.problem": "السؤال",
+  "flows.actionInput.option.problem": "المشكلة",
   "flows.actionInput.option.process": "معالجة",
   "flows.actionInput.option.production": "بيئة الإنتاج",
   "flows.actionInput.option.professional": "مهني",
@@ -6531,7 +6548,7 @@ export default {
   "flows.actionInput.option.project": "المشروع",
   "flows.actionInput.option.proofreadPassage": "تدقيق الفقرة",
   "flows.actionInput.option.proposal": "مقترح",
-  "flows.actionInput.option.proposed_flow": "تدفّق مقترح",
+  "flows.actionInput.option.proposed_flow": "مسار عمل مقترح",
   "flows.actionInput.option.proposed_skill": "مهارة مقترحة",
   "flows.actionInput.option.provider_api": "واجهة API لمقدّم الخدمة",
   "flows.actionInput.option.pt-BR": "البرتغالية (البرازيل)",
@@ -6540,7 +6557,7 @@ export default {
   "flows.actionInput.option.purge": "حذف نهائي",
   "flows.actionInput.option.push": "إشعار فوري على الهاتف",
   "flows.actionInput.option.question": "السؤال",
-  "flows.actionInput.option.questions": "السؤال",
+  "flows.actionInput.option.questions": "الأسئلة",
   "flows.actionInput.option.queued": "في قائمة الانتظار",
   "flows.actionInput.option.quiz": "اختبار",
   "flows.actionInput.option.range": "نطاق خلايا",
@@ -6582,13 +6599,13 @@ export default {
   "flows.actionInput.option.retried": "أُعيدت المحاولة",
   "flows.actionInput.option.retry": "إعادة المحاولة",
   "flows.actionInput.option.returned": "تمت الإعادة",
-  "flows.actionInput.option.reversed": "تم السحب",
+  "flows.actionInput.option.reversed": "تم التراجع عنه",
   "flows.actionInput.option.reversible": "يمكن التراجع عنه",
   "flows.actionInput.option.review_due": "حان موعد المراجعة",
   "flows.actionInput.option.reviewed": "تمت المراجعة",
   "flows.actionInput.option.revise": "طلب تعديلات",
   "flows.actionInput.option.reviseSlideText": "إعادة صياغة نص الشريحة",
-  "flows.actionInput.option.revoked": "تم السحب",
+  "flows.actionInput.option.revoked": "تم الإلغاء",
   "flows.actionInput.option.rightArrow": "سهم لليمين",
   "flows.actionInput.option.rocket": "صاروخ",
   "flows.actionInput.option.role": "الدور",
@@ -6598,7 +6615,7 @@ export default {
   "flows.actionInput.option.routine": "مهمة روتينية",
   "flows.actionInput.option.rtc.call": "مكالمة في الوقت الفعلي",
   "flows.actionInput.option.ru-RU": "الروسية (روسيا)",
-  "flows.actionInput.option.rule": "القواعد",
+  "flows.actionInput.option.rule": "القاعدة",
   "flows.actionInput.option.running": "قيد التشغيل",
   "flows.actionInput.option.s3": "مساحة تخزين S3",
   "flows.actionInput.option.satisfied": "تم الاستيفاء",
@@ -6617,7 +6634,7 @@ export default {
   "flows.actionInput.option.send": "إرسال",
   "flows.actionInput.option.sent": "تم الإرسال",
   "flows.actionInput.option.sequential": "حسب الترتيب",
-  "flows.actionInput.option.set_body": "تعيين متن النص",
+  "flows.actionInput.option.set_body": "تعيين المتن",
   "flows.actionInput.option.set_color": "تعيين اللون",
   "flows.actionInput.option.set_notes": "تعيين الملاحظات",
   "flows.actionInput.option.set_text": "تعيين النص",
@@ -6625,7 +6642,7 @@ export default {
   "flows.actionInput.option.setting": "الإعداد",
   "flows.actionInput.option.shape": "شكل",
   "flows.actionInput.option.shared": "المشاريع التي تمت مشاركتها معي",
-  "flows.actionInput.option.shared-drives": "مساحات التخزين السحابي المشتركة",
+  "flows.actionInput.option.shared-drives": "مساحات التخزين المشتركة",
   "flows.actionInput.option.shared-with-me": "تمت مشاركتها معي",
   "flows.actionInput.option.sheet": "ورقة",
   "flows.actionInput.option.sheetCanvas": "لوحة جدول البيانات",
@@ -6639,7 +6656,7 @@ export default {
   "flows.actionInput.option.site": "المواقع",
   "flows.actionInput.option.sites.site": "المواقع",
   "flows.actionInput.option.sk-SK": "السلوفاكية (سلوفاكيا)",
-  "flows.actionInput.option.skill": "المهارات",
+  "flows.actionInput.option.skill": "المهارة",
   "flows.actionInput.option.skills": "المهارات",
   "flows.actionInput.option.skip": "تخطّي",
   "flows.actionInput.option.skipped": "تم التخطّي",
@@ -6675,7 +6692,7 @@ export default {
   "flows.actionInput.option.structure_only": "البنية فقط",
   "flows.actionInput.option.structured": "منظّم",
   "flows.actionInput.option.study_guide": "دليل الدراسة",
-  "flows.actionInput.option.subflow": "تدفّق فرعي",
+  "flows.actionInput.option.subflow": "مسار عمل فرعي",
   "flows.actionInput.option.submit": "إرسال",
   "flows.actionInput.option.submitter": "مقدّم الطلب",
   "flows.actionInput.option.subtle": "خفيف",
@@ -6683,7 +6700,7 @@ export default {
   "flows.actionInput.option.suggestRewrite": "اقتراح إعادة صياغة",
   "flows.actionInput.option.suggestSlideTitle": "اقتراح عنوان للشريحة",
   "flows.actionInput.option.suggestion": "اقتراح",
-  "flows.actionInput.option.summaries": "ملخص",
+  "flows.actionInput.option.summaries": "ملخصات",
   "flows.actionInput.option.summarize": "تلخيص",
   "flows.actionInput.option.summarizeChat": "تلخيص المحادثة",
   "flows.actionInput.option.summarizeChatWithDocuments": "تلخيص المحادثة مع المستندات",
@@ -6700,11 +6717,11 @@ export default {
   "flows.actionInput.option.task": "المهمة",
   "flows.actionInput.option.team": "فريق",
   "flows.actionInput.option.teams": "Microsoft Teams",
-  "flows.actionInput.option.template": "نموذج",
+  "flows.actionInput.option.template": "قالب",
   "flows.actionInput.option.text": "نص",
   "flows.actionInput.option.thinking": "جارٍ التفكير",
   "flows.actionInput.option.this_case_only": "هذه المرّة فقط",
-  "flows.actionInput.option.thread": "سلسلة محادثات",
+  "flows.actionInput.option.thread": "سلسلة محادثة",
   "flows.actionInput.option.thumb": "إبهام لأعلى",
   "flows.actionInput.option.time": "الوقت",
   "flows.actionInput.option.timeline": "مخطّط زمني",
@@ -6769,7 +6786,7 @@ export default {
   "flows.actionInput.option.webvtt": "ترجمة نصية للويب (WebVTT)",
   "flows.actionInput.option.wecom": "WeCom",
   "flows.actionInput.option.weekly": "أسبوعيًا",
-  "flows.actionInput.option.welcoming": "مرحبًا",
+  "flows.actionInput.option.welcoming": "ترحيبي",
   "flows.actionInput.option.witch-hat": "قبعة ساحرة",
   "flows.actionInput.option.withdrawal": "سحب",
   "flows.actionInput.option.withdrawn": "تم السحب",
@@ -6795,12 +6812,12 @@ export default {
   "flows.actionInput.option.🤔": "تفكير 🤔",
   "flows.actionInput.organization.adminscope.list.departmentId.hint":
     "ابحث بمعرّف القسم عن نطاقات التفويض التي تشمل القسم.",
-  "flows.actionInput.organization.adminscope.list.mine.hint": "أعِد فقط نطاقات التفويض السارية التي تنطبق عليك.",
+  "flows.actionInput.organization.adminscope.list.mine.hint": "أعِد نطاقات التفويض السارية التي تنطبق عليك فقط.",
   "flows.actionInput.organization.adminscope.list.principalId.hint": "صفِّ النطاقات حسب معرّف المستخدم أو المجموعة.",
   "flows.actionInput.organization.department.get.id.hint": "معرّف القسم من قائمة الأقسام.",
   "flows.actionInput.organization.department.list.includeArchived.hint": "تُستبعد الأقسام المؤرشفة تلقائيًا.",
   "flows.actionInput.organization.department.list.parentId.hint":
-    "أدخل معرّف القسم لعرض فروعه المباشرة أو null للمستوى الأعلى. احذفه لعرض الكل.",
+    "أدخل معرّف القسم لعرض أقسامه الفرعية المباشرة، أو null لأقسام المستوى الأعلى، أو أغفِله لعرض الكل.",
   "flows.actionInput.organization.department.list.search.hint":
     "صفِّ حسب اسم القسم أو رمزه أو مساره المعروض دون تمييز حالة الأحرف.",
   "flows.actionInput.organization.department.members.id.hint": "معرّف القسم المراد عرض أعضائه.",
@@ -6811,7 +6828,7 @@ export default {
   "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
     "أزواج مفاتيح وقيم لسمات الدليل المخصّصة. تزيل القيمة null المفتاح.",
   "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
-    "يحدّد المشرفون فقط ما إذا كان الأعضاء العاديون يرون هذا العضو في بحث الدليل وبطاقاته.",
+    "يمكن للمشرفين فقط تحديد مدى ظهور هذا العضو في بحث الدليل وبطاقات التعريف للأعضاء العاديين.",
   "flows.actionInput.organization.directory.profile.update.location.hint":
     "المكتب أو مكان العمل. اتركه فارغًا أو أدخل null للمسح.",
   "flows.actionInput.organization.directory.profile.update.phone.hint": "هاتف العمل. اتركه فارغًا أو أدخل null للمسح.",
@@ -6822,7 +6839,7 @@ export default {
   "flows.actionInput.organization.directory.profile.update.userId.hint":
     "معرّف المستخدم للعضو المستهدف. يُستخدم معرّفك تلقائيًا.",
   "flows.actionInput.organization.group.browse.filter.hint":
-    "اعرض المجموعات التي يمكن العثور عليها أو التي تنتمي إليها أو تديرها.",
+    "اعرض المجموعات القابلة للاكتشاف أو التي تنتمي إليها أو التي تديرها.",
   "flows.actionInput.organization.group.browse.filter.option.managed": "المجموعات التي أديرها",
   "flows.actionInput.organization.group.browse.query.hint": "ابحث باسم المجموعة أو بريدها الإلكتروني أو وصفها.",
   "flows.actionInput.organization.group.create.avatarPng.hint":
@@ -6847,7 +6864,7 @@ export default {
     "بلا مراجعة أو مراجعة رسائل الأعضاء الجدد فقط أو جميع الرسائل.",
   "flows.actionInput.organization.group.create.settings.postPolicy.hint": "اختر من يمكنه النشر في المجموعة.",
   "flows.actionInput.organization.group.create.slug.hint":
-    "عند إغفال البريد يُنشأ العنوان من هذا الاسم المختصر والنطاق الموثّق.",
+    "عند إغفال البريد، يُنشأ العنوان من هذا الاسم المختصر والنطاق الموثّق.",
   "flows.actionInput.organization.group.create.subscription.label": "طريقة الاشتراك بالبريد الإلكتروني",
   "flows.actionInput.organization.group.create.subscription.option.abridged": "ملخّص يومي",
   "flows.actionInput.organization.group.create.subscription.option.digest": "تجميع يومي",
@@ -6894,16 +6911,16 @@ export default {
     "بلا مراجعة أو مراجعة رسائل الأعضاء الجدد فقط أو جميع الرسائل.",
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint": "اختر من يمكنه النشر في المجموعة.",
   "flows.actionInput.organization.invitation.enter.destination.id.hint":
-    "مستند أو مساحة Chat في المؤسسة التي تنضم إليها.",
+    "مستند أو مساحة دردشة في المؤسسة التي تنضم إليها.",
   "flows.actionInput.organization.member.list.activeOnly.label": "عرض الأعضاء النشطين فقط",
   "flows.actionInput.organization.member.list.department.label": "معرّف القسم",
   "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
-    "أدخل معرّف العضو لإرجاعه وحده مع مسؤولياته المهنية والجماعية. للمشرفين ذوي النطاق غير المقيّد فقط.",
+    "أدخل معرّف العضو لإرجاع بياناته فقط مع مسؤولياته في العمل والمجموعات. للمشرفين ذوي النطاق غير المقيّد فقط.",
   "flows.actionInput.organization.member.list.responsibilitiesFor.label": "معرّف العضو المطلوب عرض مسؤولياته",
   "flows.actionInput.organization.orgchart.get.departmentId.hint":
     "صفِّ الهيكل التنظيمي حسب قسم ظاهر لعرض المسؤولين ونقاط بداية التسلسل الإداري.",
   "flows.actionInput.organization.orgchart.get.userId.hint":
-    "معرّف المستخدم محور التسلسل الإداري. عند إغفال المستخدم والقسم يُستخدم معرّفك.",
+    "معرّف المستخدم محور التسلسل الإداري. عند إغفال المستخدم والقسم، يُستخدم معرّفك.",
   "flows.actionInput.organization.people.get.ids.hint": "المعرّفات المراد قراءتها.",
   "flows.actionInput.organization.people.search.among.hint": "اعرض الموجودين هنا أولًا دون توسيع نطاق الرؤية.",
   "flows.actionInput.organization.people.search.ids.hint":
@@ -6913,7 +6930,7 @@ export default {
   "flows.actionInput.organization.people.search.offset.hint":
     "تخطَّ هذا العدد من النتائج الظاهرة بالترتيب نفسه. العدد التلقائي 0.",
   "flows.actionInput.organization.people.search.query.hint":
-    "إذا تُرك فارغًا تظهر أعضاء المكان الحالي ثم جهات الاتصال الأخيرة ثم الدليل.",
+    "إذا تُرك فارغًا، يظهر أعضاء المكان الحالي ثم جهات الاتصال الأخيرة ثم الدليل.",
   "flows.actionInput.organization.people.search.recent.hint": "ثم المتعاونون من الأحدث إلى الأقدم دون توسيع نطاق الرؤية.",
   "flows.actionInput.organization.people.update.reading.hint": "نطق الاسم مثل Wang Xiaoming. اتركه فارغًا لإزالته.",
   "flows.actionInput.organization.people.update.userId.hint": "العضو المعني بنطق الاسم. الخيار التلقائي هو أنت.",
@@ -6922,9 +6939,9 @@ export default {
   "flows.actionInput.organization.role.resolve.departmentId.hint":
     "معرّف القسم المستهدف. أغفله أو أدخل null لاستخدام القيمة التلقائية على مستوى جذر المؤسسة.",
   "flows.actionInput.organization.role.resolve.roleId.hint": "معرّف الدور المؤسسي المطلوب تحديد شاغليه.",
-  "flows.actionInput.organization.role.resolve.userId.hint": "عند إغفال القسم يُستخدم القسم الرئيسي لهذا العضو.",
+  "flows.actionInput.organization.role.resolve.userId.hint": "عند إغفال القسم، يُستخدم القسم الرئيسي لهذا العضو.",
   "flows.actionInput.projects.identity.me.bindingTargets.hint":
-    "تحقق من الموارد المحددة القابلة للقراءة فقط. أرسل قائمة فارغة للأدوار وحدها أو احذفها للحصول على جميع الارتباطات المرئية.",
+    "تحقّق من الموارد المحددة القابلة للقراءة فقط. أرسل قائمة فارغة للاستعلام عن الأدوار وحدها، أو أغفِله لعرض جميع الارتباطات المرئية.",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "البحث عن الموارد المرتبطة",
   "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
     "اسم عرض اختياري. يُستخدم اسم الملف في Drive عند الإرسال.",
@@ -6940,7 +6957,7 @@ export default {
   "flows.actionInput.projects.project.create.plan.featuredEvents.label": "الأحداث البارزة",
   "flows.actionInput.projects.project.create.plan.milestones.item.done.label": "مكتمل",
   "flows.actionInput.projects.project.create.plan.milestones.item.taskIds.label": "معرّفات المهام المرتبطة",
-  "flows.actionInput.projects.project.create.plan.milestones.label": "مرحلة رئيسية",
+  "flows.actionInput.projects.project.create.plan.milestones.label": "المراحل الرئيسية",
   "flows.actionInput.projects.project.create.plan.objective.label": "هدف المشروع",
   "flows.actionInput.projects.project.digest.summarize.label": "إنشاء ملخّص للنقاش",
   "flows.actionInput.projects.project.get.scheduleZone.hint":
@@ -6960,27 +6977,27 @@ export default {
   "flows.actionInput.projects.project.list.relatedTo.hint":
     "أدخل معرّف المشروع لاقتراح مشاريع لها رابط مباشر مرئي أو مورد مشترك أو مشارك آخر مشترك فقط.",
   "flows.actionInput.projects.project.list.relatedTo.label": "البحث عن المشاريع ذات الصلة",
-  "flows.actionInput.projects.project.list.suggest.hint": "أعد فقط المعلومات الموجزة اللازمة لاختيار المشروع.",
+  "flows.actionInput.projects.project.list.suggest.hint": "أعِد المعلومات الموجزة اللازمة لاختيار المشروع فقط.",
   "flows.actionInput.projects.project.list.suggest.label": "إرجاع اقتراحات المشاريع",
   "flows.actionInput.projects.project.list.suggestionCursor.hint":
-    "تابع اقتراحات المشاريع العادية باستخدام الفلاتر نفسها وقيمة nextCursor من الصفحة السابقة.",
+    "تابع اقتراحات المشاريع العادية باستخدام عوامل التصفية نفسها وقيمة nextCursor من الصفحة السابقة.",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "موضع الصفحة التالية",
   "flows.actionInput.projects.project.list.suggestionCursor.updatedAt.label": "وقت آخر تعديل",
   "flows.actionInput.projects.project.list.suggestionOffset.hint": "تخطَّ العدد المحدد من المشاريع المرئية المطابقة.",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "عدد الاقتراحات المراد تخطّيها",
   "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
-    "هذا الحقل للتوافق مع التدفقات القديمة فقط. يسجّل النظام طريقة الإنشاء الفعلية.",
+    "هذا الحقل للتوافق مع مسارات العمل القديمة فقط. يسجّل النظام طريقة الإنشاء الفعلية.",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "نموذج ذكاء اصطناعي",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "قالب تقرير",
   "flows.actionInput.projects.project.report.generate.purpose.hint":
-    "يلخص تقرير التقدم المهام والموافقات الحالية. تتطلب مراجعة المشروع تنسيق المستند. عند غياب الغرض وملاحظات المراجعة يُنشأ موجز.",
+    "يلخص تقرير التقدم المهام والموافقات الحالية. تتطلب مراجعة المشروع تنسيق المستند. عند غياب الغرض وملاحظات المراجعة، يُنشأ موجز.",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "تقرير التقدّم",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "مراجعة المشروع",
   "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
     "لمستند مراجعة المشروع فقط. أدخل الملاحظات أو أرسل سلسلة فارغة لإنشاء مراجعة بلا ملاحظات.",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "ملاحظات المراجعة الختامية",
   "flows.actionInput.projects.project.report.generate.useModel.hint":
-    "عطّل الخيار لاستخدام سجلات المشروع فقط. عند عدم إعداد نموذج يمكن استخدام قالب.",
+    "عطّل الخيار لاستخدام سجلات المشروع فقط. عند عدم إعداد نموذج، يمكن استخدام قالب.",
   "flows.actionInput.projects.project.report.generate.useModel.label": "إنشاء مسودة بالذكاء الاصطناعي",
   "flows.actionInput.projects.project.update.plan.baselines.label": "الخطط المرجعية للمهام",
   "flows.actionInput.projects.project.update.plan.criteria.label": "معايير القبول",
@@ -6991,7 +7008,7 @@ export default {
   "flows.actionInput.projects.project.update.plan.featuredEvents.label": "الأحداث البارزة",
   "flows.actionInput.projects.project.update.plan.milestones.item.done.label": "مكتمل",
   "flows.actionInput.projects.project.update.plan.milestones.item.taskIds.label": "معرّفات المهام المرتبطة",
-  "flows.actionInput.projects.project.update.plan.milestones.label": "مرحلة رئيسية",
+  "flows.actionInput.projects.project.update.plan.milestones.label": "المراحل الرئيسية",
   "flows.actionInput.projects.project.update.plan.objective.label": "هدف المشروع",
   "flows.actionInput.recording.call.get.call.hint":
     "معرّف المكالمة من تفاصيلها أو قائمة المكالمات أو نتيجة الانضمام للاجتماع.",
@@ -7032,7 +7049,7 @@ export default {
     "معرّف القسم أو الوحدة التنظيمية للتحقق من توريث منطقة البيانات.",
   "flows.actionInput.region.residency.check.destination.hint": "اسم المضيف المستلم عند الإرسال مثل api.example.com.",
   "flows.actionInput.region.residency.check.region.hint":
-    "حدّد المنطقة. عند التخزين أو المعالجة اتركها فارغة لاستخدام منطقة النشر الحالية.",
+    "حدّد المنطقة. عند التخزين أو المعالجة، اتركها فارغة لاستخدام منطقة النشر الحالية.",
   "flows.actionInput.rtc.call.end.call.hint":
     "معرّف المكالمة من القائمة أو إشعار الاتصال الوارد أو حدث أو التطبيق الذي بدأها.",
   "flows.actionInput.rtc.call.get.call.hint":
@@ -7146,7 +7163,7 @@ export default {
   "flows.actionInput.sites.draft.update.settings.hint": "طريقة عرض الموقع لهذا الإصدار.",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "اختر إحدى اللغات المدعومة.",
   "flows.actionInput.sites.draft.update.settings.languages.hint":
-    "تُعطى الأولوية لاختيار الزائر ثم تفضيلاته ثم اللغة الافتراضية. يستخدم وضع prefix مجلدًا لكل لغة ويعرض الصفحات المفقودة باللغة الافتراضية. يشترك الجميع في الصفحات في وضع single. تزيل null التصريح.",
+    "تُعطى الأولوية لاختيار الزائر ثم تفضيلاته ثم اللغة الافتراضية. يستخدم وضع prefix مجلدًا لكل لغة ويعرض الصفحات المفقودة باللغة الافتراضية، بينما يشترك الجميع في الصفحات في وضع single. تزيل القيمة null هذا الإعداد.",
   "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "وسوم BCP 47 مثل en-US أو fr-FR أو ar-SA.",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "مسار ملف في الموقع أو عنوان HTTPS.",
   "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
@@ -7156,28 +7173,29 @@ export default {
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "لون النص",
   "flows.actionInput.sites.draft.update.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.draft.update.upload.hint":
-    "معرّف ملف UTF-8 المرفوع إلى Drive، وفي كل سطر واصف ملف بصيغة JSON. يستبدل ملفات المسودة.",
+    "معرّف ملف UTF-8 المرفوع إلى Drive، يتضمّن كل سطر فيه كائن JSON لوصف ملف واحد. يستبدل ملفات المسودة.",
   "flows.actionInput.sites.draft.versions.limit.hint": "الحد الأقصى الافتراضي 50.",
   "flows.actionInput.sites.draft.versions.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.file.read.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.file.read.version.hint": "تُستخدم أحدث نسخة للمسودة افتراضيًا.",
   "flows.actionInput.sites.part.read.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
-  "flows.actionInput.sites.part.read.start.hint": "إزاحة البداية التي أُعيدت عند قراءة النسخة نفسها من الصفحة.",
+  "flows.actionInput.sites.part.read.start.hint": "إزاحة البداية المُرجَعة عند قراءة النسخة نفسها من الصفحة.",
   "flows.actionInput.sites.part.replace.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
-  "flows.actionInput.sites.part.replace.start.hint": "إزاحة البداية التي أُعيدت عند قراءة النسخة نفسها من الصفحة.",
+  "flows.actionInput.sites.part.replace.start.hint": "إزاحة البداية المُرجَعة عند قراءة النسخة نفسها من الصفحة.",
   "flows.actionInput.sites.preview.create.publication.hint":
     "يعرض للناشر نسخ الوسائط والجمهور ويصدر رمزًا لنشر ما تمت مراجعته فقط.",
   "flows.actionInput.sites.preview.create.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.preview.create.version.hint": "تُستخدم أحدث نسخة للمسودة افتراضيًا.",
   "flows.actionInput.sites.project.create.files.hint":
-    "ملفات المسودة مع index.html صفحةً رئيسية. اربط خلايا الإدخال والنتائج كلًا على حدة، وعرّف ربطًا باسم القائمة المباشرة نفسه.",
+    "ملفات المسودة الأولية، مع استخدام index.html صفحةً رئيسية. اربط خلايا الإدخال والنتائج بشكل منفصل، وعرّف ربطًا باسم القائمة المباشرة نفسه.",
   "flows.actionInput.sites.project.create.files.item.content.hint": "نص الملف أو المحتوى المرمّز عند استخدام Base64.",
   "flows.actionInput.sites.project.create.files.item.driveFile.hint":
-    "اختر صورة أو فيديو أو صوتًا من Drive. يُحتفظ بهذه النسخة عند تعديل المسودة.",
+    "اختر صورة أو مقطع فيديو أو ملفًا صوتيًا من Drive. يُحتفظ بهذه النسخة عند تعديل المسودة.",
   "flows.actionInput.sites.project.create.files.item.encoding.hint":
-    "يستخدم النص UTF-8 افتراضيًا والبيانات الثنائية غير الإعلامية Base64.",
+    "تستخدم النصوص ترميز UTF-8 افتراضيًا، والبيانات الثنائية بخلاف الوسائط Base64.",
   "flows.actionInput.sites.project.create.files.item.path.hint": "مسار نسبي داخل الموقع مثل index.html.",
-  "flows.actionInput.sites.project.create.files.item.sha256.hint": "يجب أن يتطابق محتوى ملف Drive تمامًا عند الإرسال.",
+  "flows.actionInput.sites.project.create.files.item.sha256.hint":
+    "يجب أن يتطابق محتوى ملف Drive مع هذه القيمة تمامًا عند الإرسال.",
   "flows.actionInput.sites.project.create.folder.hint": "مجلد إنشاء الموقع. الافتراضي جذر «ملفاتي».",
   "flows.actionInput.sites.project.create.name.hint": "اسم الموقع.",
   "flows.actionInput.sites.project.create.template.hint": "القالب عند عدم تقديم ملفات. فارغ افتراضيًا.",
@@ -7200,7 +7218,7 @@ export default {
   "flows.actionInput.sites.project.create.template.option.studio": "استوديو معماري",
   "flows.actionInput.sites.project.create.template.option.tower": "العقارات",
   "flows.actionInput.sites.project.create.template.option.type": "سيرة ذاتية لمصمم",
-  "flows.actionInput.sites.project.create.template.option.valley": "منتج للمناخ",
+  "flows.actionInput.sites.project.create.template.option.valley": "منتج مناخي",
   "flows.actionInput.sites.project.get.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.project.update.address.hint": "لا يقبل اسم عنوان النشر إلا أحرفًا صغيرة وأرقامًا وشرطات.",
   "flows.actionInput.sites.project.update.analyticsId.hint": "معرّف قياس خارجي للتحليلات. استخدم null لمسحه.",
@@ -7212,12 +7230,12 @@ export default {
   "flows.actionInput.sites.project.update.searchIndexing.hint": "السماح لمحركات البحث العامة بفهرسة الموقع.",
   "flows.actionInput.sites.project.update.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "معرّف الاقتراح.",
-  "flows.actionInput.sites.proposal.create.content.allow.hint": "السماح بتنزيل السجلات لمن أذن لهم مالك الورقة بالنسخ.",
+  "flows.actionInput.sites.proposal.create.content.allow.hint": "السماح بتنزيل السجلات عندما يتيح مالك الورقة النسخ.",
   "flows.actionInput.sites.proposal.create.content.direction.hint":
-    "استخدم readwrite لخلايا الإدخال ونماذج الإضافة وread لنتائج الصيغ.",
+    "استخدم readwrite لخلايا الإدخال ونماذج إضافة السجلات، وread لنتائج الصيغ.",
   "flows.actionInput.sites.proposal.create.content.direction.label": "وضع القراءة والكتابة",
   "flows.actionInput.sites.proposal.create.content.fields.hint":
-    "تظهر كل الأعمدة كنص افتراضيًا. لتحديد أعمدة انسخ رؤوس الصف الأول كما هي دون ترجمة.",
+    "تظهر كل الأعمدة كنص افتراضيًا. لتحديد أعمدة، انسخ رؤوس الصف الأول كما هي دون ترجمة.",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "القيم المتاحة للاختيار.",
   "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
     "يملأ الخادم اسم المرسل أو وقت الإرسال عند الإضافة، ولا يمكن للصفحة تحديده.",
@@ -7231,14 +7249,14 @@ export default {
   "flows.actionInput.sites.proposal.create.content.hint":
     "كائن ربط يضم الاسم والملف المصدر والورقة والخلية أو النطاق المستهدف. استخدم readwrite للإدخال وread لكل نتيجة صيغة.",
   "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
-    "مسار صفحة أو عنوان HTTPS أو نوع مورد مساحة العمل ومعرّفه.",
+    "مسار صفحة داخل الموقع أو عنوان HTTPS أو نوع مورد في مساحة العمل ومعرّفه.",
   "flows.actionInput.sites.proposal.create.content.items.label": "قائمة عناصر التنقّل",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "مسار ملف في الموقع أو عنوان HTTPS.",
   "flows.actionInput.sites.proposal.create.content.name.hint":
     "اسم ربط فريد في الموقع. تقتصر أسماء القوائم على الأحرف الصغيرة والأرقام والشرطات. تقبل القيمة المفردة مرجع خلية مرمّزًا.",
   "flows.actionInput.sites.proposal.create.content.operations.hint": "عرض خلية أو تعديلها أو سرد السجلات أو إضافة صف.",
   "flows.actionInput.sites.proposal.create.content.sheet.hint":
-    "معرّف الورقة من قائمة النطاقات. اختياري عند اختيار نطاق هدفًا.",
+    "معرّف الورقة من قائمة النطاقات. اختياري عند استهداف نطاق.",
   "flows.actionInput.sites.proposal.create.content.source.hint": "احصل على معرّف ملف جدول البيانات من قائمة الملفات.",
   "flows.actionInput.sites.proposal.create.content.target.cell.hint":
     "عنوان A1 واحد مثل B2 ومعرّف ورقة ثابت. استخدم readwrite لخلايا الإدخال القابلة للتعديل فقط.",
@@ -7247,13 +7265,14 @@ export default {
   "flows.actionInput.sites.proposal.create.content.theme.hint": "اسم المظهر مع إمكانية تغيير الألوان (#rrggbb) والخط.",
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "اللون الرئيسي",
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "لون النص",
-  "flows.actionInput.sites.proposal.create.note.hint": "السبب لمن يتخذ القرار.",
+  "flows.actionInput.sites.proposal.create.note.hint": "توضيح السبب لمتّخذ القرار.",
   "flows.actionInput.sites.proposal.create.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.proposal.list.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.proposal.list.state.option.open": "بانتظار المراجعة",
   "flows.actionInput.sites.proposal.reject.proposal.hint": "معرّف الاقتراح.",
   "flows.actionInput.sites.release.list.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
-  "flows.actionInput.sites.release.publish.address.hint": "الافتراضي اسم العنوان الحالي أو اسم مشتق من اسم الموقع.",
+  "flows.actionInput.sites.release.publish.address.hint":
+    "يستخدم اسم عنوان النشر الحالي افتراضيًا، أو يُنشأ اسم مشتق من اسم الموقع.",
   "flows.actionInput.sites.release.publish.confirmRepair.hint":
     "النشر رغم وجود ربط يحتاج إلى إصلاح. يظهر هذا الجزء للزوار على أنه غير متاح حتى إصلاحه.",
   "flows.actionInput.sites.release.publish.review.hint":
@@ -7264,7 +7283,7 @@ export default {
   "flows.actionInput.sites.release.restore.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.sites.release.unpublish.site.hint": "احصل على معرّف الموقع من قائمة المواقع أو من نتيجة إنشائه.",
   "flows.actionInput.todos.item.assign.item.hint": "معرّف المهمة من قائمة المهام.",
-  "flows.actionInput.todos.item.assign.to.hint": "معرّف مستخدم العضو من نتائج البحث عن أشخاص المؤسسة.",
+  "flows.actionInput.todos.item.assign.to.hint": "معرّف العضو من نتائج البحث عن أفراد المؤسسة.",
   "flows.actionInput.todos.item.assign.to.label": "المكلّف",
   "flows.actionInput.todos.item.complete.item.hint": "معرّف المهمة من قائمة المهام.",
   "flows.actionInput.todos.item.complete.skip.hint": "تخطّي هذا التكرار فقط دون تغيير البقية.",
@@ -7284,26 +7303,28 @@ export default {
   "flows.actionInput.todos.item.create.due.hint":
     "تاريخ ثابت أو تاريخ ووقت محليان مثل 2026-11-27T17:00. استخدم null لإزالة الموعد النهائي.",
   "flows.actionInput.todos.item.create.dueTimeZone.hint": "منطقتك الزمنية افتراضيًا. تُترك فارغة للتاريخ دون وقت.",
-  "flows.actionInput.todos.item.create.list.hint": "الافتراضي «مهامي»، وللخطوات قائمة المهمة الأصلية.",
+  "flows.actionInput.todos.item.create.list.hint":
+    "الافتراضي «مهامي»، وتتبع الخطوات الفرعية قائمة المهمة الأصلية افتراضيًا.",
   "flows.actionInput.todos.item.create.notes.hint": "أضف تفاصيل المهمة.",
-  "flows.actionInput.todos.item.create.parent.hint": "اختر المهمة الأصلية. يُسمح بمستوى واحد للخطوات الفرعية.",
-  "flows.actionInput.todos.item.create.planned.end.hint": "يجب أن تأتي النهاية بعد البداية.",
+  "flows.actionInput.todos.item.create.parent.hint": "اختر المهمة الأصلية. يُسمح بمستوى واحد من الخطوات الفرعية.",
+  "flows.actionInput.todos.item.create.planned.end.hint": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
   "flows.actionInput.todos.item.create.planned.hint":
-    "فترة التقويم المخططة مستقلة عن الموعد النهائي. استخدم null لحذفها.",
+    "فترة مجدولة في التقويم مستقلة عن الموعد النهائي. استخدم null لمسحها.",
   "flows.actionInput.todos.item.create.planned.start.hint": "وقت البدء المحلي مثل 2026-11-26T14:00.",
-  "flows.actionInput.todos.item.create.planned.timeZone.hint": "منطقة البداية والنهاية الزمنية. الافتراضي منطقتك.",
+  "flows.actionInput.todos.item.create.planned.timeZone.hint":
+    "المنطقة الزمنية لوقتَي البدء والانتهاء. الافتراضي هو منطقتك الزمنية.",
   "flows.actionInput.todos.item.create.projectAssignee.hint": "أدخل معرّف عضو المشروع المسؤول عن هذه المهمة المشتركة.",
   "flows.actionInput.todos.item.create.projectAssignee.label": "المكلّف بمهمّة المشروع",
   "flows.actionInput.todos.item.create.proposed.hint": "تتطلب المهام المقترحة تأكيد المالك.",
-  "flows.actionInput.todos.item.create.related.hint": "يمكن للأعضاء المضافين عرض المهمة ومتابعتها ويتلقون إشعارًا.",
+  "flows.actionInput.todos.item.create.related.hint": "يمكن للأعضاء المضافين عرض المهمة ومتابعتها، ويتلقّون إشعارًا بذلك.",
   "flows.actionInput.todos.item.create.repeat.hint":
-    "قاعدة RRULE من تاريخ الاستحقاق وتنتهي باستخدام UNTIL أو COUNT. استخدم null لإيقاف التكرار.",
+    "قاعدة RRULE تبدأ من تاريخ الاستحقاق وتنتهي باستخدام UNTIL أو COUNT. استخدم null لإيقاف التكرار.",
   "flows.actionInput.todos.item.create.source.anchor.at.hint": "موضع في التسجيل بالمللي ثانية.",
-  "flows.actionInput.todos.item.create.source.anchor.hint": "الموضع داخل المورد، مثل مهمة في المحضر.",
+  "flows.actionInput.todos.item.create.source.anchor.hint": "الموضع داخل المورد، مثل بند عمل في محضر اجتماع.",
   "flows.actionInput.todos.item.create.source.anchor.thread.hint":
     "الرسالة الأولى في سلسلة المحادثة إذا كانت الرسالة الأصلية ردًا.",
   "flows.actionInput.todos.item.create.source.hint":
-    "يحتفظ بمرجع الملف أو المحضر أو الرسالة. يظل إذن الوصول إلى المصدر مطلوبًا.",
+    "يحتفظ بمرجع الملف أو محضر الاجتماع أو الرسالة. يظل إذن الوصول إلى المصدر مطلوبًا.",
   "flows.actionInput.todos.item.create.source.id.hint": "معرّف المورد.",
   "flows.actionInput.todos.item.create.source.type.hint": "أدخل نوع المورد، مثل drive.file.",
   "flows.actionInput.todos.item.create.starred.hint": "دون نجمة افتراضيًا عند الإنشاء.",
@@ -7321,16 +7342,18 @@ export default {
   "flows.actionInput.todos.item.get.timeZone.hint": "المنطقة الزمنية لتحديد التأخير.",
   "flows.actionInput.todos.item.list.from.hint": "مع نهاية الفترة، المهام المجدولة أو المستحقة بدءًا من هذه اللحظة.",
   "flows.actionInput.todos.item.list.ids.hint":
-    "اقرأ حتى 1000 مهمة يحق لك عرضها حسب المعرّف. لا يمكنك إضافة سوى المنطقة الزمنية.",
+    "اقرأ ما يصل إلى 1000 مهمة يحق لك عرضها حسب المعرّف؛ ويمكن تحديد المنطقة الزمنية فقط معها.",
   "flows.actionInput.todos.item.list.ids.itemHint": "أدخل معرّف المهمة.",
   "flows.actionInput.todos.item.list.list.hint": "مهام هذه القائمة فقط.",
-  "flows.actionInput.todos.item.list.starred.hint": "اختر نعم لعرض المميّز بنجمة فقط ولا لعرض غير المميّز فقط.",
-  "flows.actionInput.todos.item.list.timeZone.hint": "المنطقة الزمنية لليوم والتأخير والاستحقاق. الافتراضي منطقتك.",
+  "flows.actionInput.todos.item.list.starred.hint":
+    "اختر «نعم» لعرض المهام المميّزة بنجمة فقط، و«لا» لعرض غير المميّزة فقط.",
+  "flows.actionInput.todos.item.list.timeZone.hint":
+    "المنطقة الزمنية لتحديد اليوم والتأخير وتاريخ الاستحقاق. الافتراضي هو منطقتك الزمنية.",
   "flows.actionInput.todos.item.list.to.hint": "مع بداية الفترة، المهام المجدولة أو المستحقة قبل هذه اللحظة.",
   "flows.actionInput.todos.item.list.view.hint":
-    "كل المهام غير المتجاهلة افتراضيًا. صفِّ حسب التأكيد أو التاريخ أو الإسناد أو المشاركة أو النجمة أو الإنجاز.",
+    "تُعرض كل المهام غير المتجاهَلة افتراضيًا. يمكنك التصفية حسب حالة التأكيد أو التاريخ أو الإسناد أو المشاركة أو النجمة أو الإنجاز.",
   "flows.actionInput.todos.item.list.view.option.assigned": "مُسندة إليّ",
-  "flows.actionInput.todos.item.list.view.option.open": "مفتوح",
+  "flows.actionInput.todos.item.list.view.option.open": "مفتوحة",
   "flows.actionInput.todos.item.list.view.option.pending": "بانتظار التأكيد",
   "flows.actionInput.todos.item.list.view.option.shared": "تمت مشاركتها معي",
   "flows.actionInput.todos.item.list.view.option.undated": "بلا تاريخ",
@@ -7340,15 +7363,16 @@ export default {
     "آخر نسخة مقروءة. يُرفض التغيير عند وجود نسخة أحدث. اتركه فارغًا لتجاوز الفحص.",
   "flows.actionInput.todos.item.review.feedback.hint": "أضف تفاصيل المهمة.",
   "flows.actionInput.todos.item.review.item.hint": "معرّف المهمة من قائمة المهام.",
-  "flows.actionInput.todos.item.schedule.end.hint": "يجب أن تأتي النهاية بعد البداية.",
+  "flows.actionInput.todos.item.schedule.end.hint": "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
   "flows.actionInput.todos.item.schedule.expectedVersion.hint":
     "آخر نسخة مقروءة. يُرفض التغيير عند وجود نسخة أحدث. اتركه فارغًا لتجاوز الفحص.",
   "flows.actionInput.todos.item.schedule.item.hint": "معرّف المهمة من قائمة المهام.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
-    "اقبل الفترة الأولى المقترحة لمهمتك المفتوحة غير المجدولة فقط إذا ظلت متاحة ضمن ساعات العمل. يلزم expectedVersion.",
+    "جدوِل أول فترة لمهمتك المفتوحة غير المجدولة فقط إذا كانت ضمن ساعات العمل ولا تزال متاحة. يلزم توفير expectedVersion.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "الجدولة فقط إذا كانت الفترة متاحة",
   "flows.actionInput.todos.item.schedule.start.hint": "وقت البدء المحلي مثل 2026-11-26T14:00.",
-  "flows.actionInput.todos.item.schedule.timeZone.hint": "منطقة البداية والنهاية الزمنية. الافتراضي منطقتك.",
+  "flows.actionInput.todos.item.schedule.timeZone.hint":
+    "المنطقة الزمنية لوقتَي البدء والانتهاء. الافتراضي هو منطقتك الزمنية.",
   "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
     "آخر نسخة مقروءة. يُرفض التغيير عند وجود نسخة أحدث. اتركه فارغًا لتجاوز الفحص.",
   "flows.actionInput.todos.item.unschedule.item.hint": "معرّف المهمة من قائمة المهام.",
@@ -7364,7 +7388,7 @@ export default {
   "flows.actionInput.todos.item.update.notes.hint": "أضف تفاصيل المهمة.",
   "flows.actionInput.todos.item.update.parent.hint": "اجعلها خطوة في مهمة أخرى. استخدم null لإعادتها مهمة مستقلة.",
   "flows.actionInput.todos.item.update.position.hint": "الترتيب في القائمة أو المهمة الأصلية، الأصغر أولًا.",
-  "flows.actionInput.todos.item.update.position.label": "قيمة الفرز",
+  "flows.actionInput.todos.item.update.position.label": "قيمة الترتيب",
   "flows.actionInput.todos.item.update.related.hint": "أدرج جميع الأعضاء المعنيين. يتلقى الجدد إشعارًا.",
   "flows.actionInput.todos.item.update.repeat.hint":
     "قاعدة RRULE من تاريخ الاستحقاق وتنتهي باستخدام UNTIL أو COUNT. استخدم null لإيقاف التكرار.",
@@ -7384,13 +7408,13 @@ export default {
   "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
     "إذا سبق حفظ نص الاجتماع كمستند، افتحه مع الاحتفاظ بجميع التعديلات اليدوية.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
-    "منح صلاحية المشاهدة لأعضاء المؤسسة النشطين المدعوين للاجتماع.",
+    "منح إذن المشاهدة لأعضاء المؤسسة النشطين المدعوين للاجتماع.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":
     "إصدار الإعداد الشخصي عند القراءة أو 0 إن لم يكن محددًا.",
   "flows.actionInput.translation.automatic.set.value.hint":
     "تشغيل أو إيقاف. استخدم null لتطبيق إعداد المؤسسة الافتراضي.",
   "flows.actionInput.translation.document.create.callback.hint":
-    "يُرسل إشعار موقّع واحد إلى عنوان HTTPS هذا عند اكتمال المهمة أو فشلها أو إلغائها. يُعاد مفتاح التوقيع مرة واحدة فقط.",
+    "يُرسل إشعار موقّع واحد إلى عنوان HTTPS هذا عند اكتمال المهمة أو فشلها أو إلغائها. يُرجَع مفتاح التوقيع مرة واحدة فقط.",
   "flows.actionInput.translation.document.create.folder.hint":
     "المجلد المصدر افتراضيًا. استخدم null لاختيار «ملفاتي» في Drive.",
   "flows.actionInput.translation.document.create.from.hint": "اتركه فارغًا لاكتشاف لغة المصدر تلقائيًا.",
@@ -7398,9 +7422,9 @@ export default {
   "flows.actionInput.translation.document.create.glossary.hint": "اختر مسرد المؤسسة لهذا الزوج من اللغات.",
   "flows.actionInput.translation.document.create.to.hint": "وسم لغة BCP 47 مثل fr أو pt-BR أو zh-Hant.",
   "flows.actionInput.translation.document.create.to.label": "اللغة المستهدفة",
-  "flows.actionInput.translation.glossary.list.limit.hint": "الحد الأقصى للمسارد المعادة، 50 افتراضيًا.",
+  "flows.actionInput.translation.glossary.list.limit.hint": "الحد الأقصى لعدد المسارد المُرجَعة، والافتراضي 50.",
   "flows.actionInput.translation.glossary.list.query.hint": "بحث اختياري بمعرّف المسرد أو وسم اللغة.",
-  "flows.actionInput.translation.glossary.list.to.hint": "تصفية بوسم اللغة الهدف BCP 47 مثل en أو fr أو zh-CN.",
+  "flows.actionInput.translation.glossary.list.to.hint": "تصفية حسب وسم BCP 47 للغة المستهدفة، مثل en أو fr أو zh-CN.",
   "flows.actionInput.translation.glossary.list.to.label": "اللغة المستهدفة",
   "flows.actionInput.translation.message.translate.from.hint": "اتركه فارغًا لاكتشاف لغة المصدر تلقائيًا.",
   "flows.actionInput.translation.message.translate.from.label": "اللغة المصدر",
@@ -7412,11 +7436,11 @@ export default {
   "flows.actionInput.translation.message.translate.to.label": "اللغة المستهدفة",
   "flows.actionInput.translation.status.get.conversation.hint":
     "اختر محادثة يمكنك قراءتها للتحقق من السماح بترجمة رسائلها.",
-  "flows.actionInput.workbench.activity.list.from.hint": "وقت البدء مشمولًا بالمللي ثانية منذ بداية Unix.",
+  "flows.actionInput.workbench.activity.list.from.hint": "وقت البدء (مشمولًا) بالمللي ثانية منذ حقبة Unix.",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "الموافقات",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "المهام",
   "flows.actionInput.workbench.activity.list.to.hint":
-    "وقت الانتهاء غير مشمول بالمللي ثانية منذ بداية Unix. يُقتطع ما يتجاوز مدة احتفاظ المؤسسة وتُوسم البيانات بأنها جزئية.",
+    "وقت الانتهاء (غير مشمول) بالمللي ثانية منذ حقبة Unix. يُقتطع ما يتجاوز مدة احتفاظ المؤسسة وتُوسم البيانات بأنها جزئية.",
   "flows.actionInput.workbench.activity.summary.end.hint":
     "اليوم التالي لآخر يوم. للأسبوع الذي يبدأ في 2026-11-30 أدخل 2026-12-07.",
   "flows.actionInput.workbench.activity.summary.sources.hint": "ما يشمله الملخّص. يشمل كل شيء إذا تُرك فارغًا.",
@@ -7440,10 +7464,10 @@ export default {
   "flows.actionInput.workspace.request.cancel.id.label": "معرّف الطلب",
   "flows.actionInput.workspace.request.get.id.label": "معرّف الطلب",
   "flows.actionInput.workspace.request.list.inPlace.hint":
-    "عند اختيار ما ينتظر قرارك تظهر فقط الطلبات التي تراجعها في مصدرها. لا تظهر هذه في قائمة الموافقات العامة.",
+    "عند اختيار «بانتظار مراجعتي»، تظهر فقط الطلبات التي تتطلّب مراجعتها في مصدرها، ولا تظهر في قائمة الموافقات العامة.",
   "flows.actionInput.workspace.request.list.inPlace.label": "عرض الطلبات التي تتطلّب تأكيدًا في المصدر فقط",
   "flows.actionInput.workspace.request.list.limit.label": "الحد الأقصى للنتائج",
-  "flows.actionInput.workspace.request.list.role.hint": "طلبات قدّمتها أو تنتظر قرارك أو بتّ فيها بنفسك.",
+  "flows.actionInput.workspace.request.list.role.hint": "طلبات قدّمتها أو تنتظر قرارك أو حسمتَها بنفسك.",
   "flows.actionInput.workspace.request.list.role.label": "النطاق",
   "flows.actionInput.workspace.request.list.role.option.asker": "طلباتي",
   "flows.actionInput.workspace.request.list.role.option.decided": "طلبات عالجتها",
@@ -7456,7 +7480,7 @@ export default {
   "flows.actionInput.workspace.startpage.set.order.hint": "بدءًا من 0، والأولوية للقيمة الأصغر.",
   "flows.actionInput.workspace.startpage.set.order.label": "ترتيب الأولوية",
   "flows.actionInput.workspace.startpage.set.personalAllowed.hint":
-    "على مستوى المؤسسة، اسمح للأعضاء بتحديد صفحة البداية الخاصة بهم.",
+    "عند اختيار نطاق المؤسسة، يمكنك السماح للأعضاء بتعيين صفحة البداية الخاصة بهم.",
   "flows.actionInput.workspace.startpage.set.personalAllowed.label": "السماح بالإعدادات الشخصية",
   "flows.actionInput.workspace.startpage.set.scope.hint":
     "اختر مستوى صفحة البداية المراد تعديله (المؤسسة أو المجموعة أو الفرد).",
@@ -7493,7 +7517,7 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.paused": "متوقف مؤقتًا",
   "flows.actionInput.workspace.subscription.rotate.id.label": "معرّف الاشتراك",
   "flows.actionInput.workspace.subscription.test.callback.hint":
-    "عند انتهاء المهمة يُرسل إشعار موقّع واحد إلى عنوان HTTPS هذا. يُعاد مفتاح التوقيع مرة واحدة فقط.",
+    "عند انتهاء المهمة، يُرسل إشعار موقّع واحد إلى عنوان HTTPS هذا. يُرجَع مفتاح التوقيع مرة واحدة فقط.",
   "flows.actionInput.workspace.subscription.test.callback.label": "عنوان URL لمعاودة الاتصال",
   "flows.actionInput.workspace.subscription.test.id.label": "معرّف الاشتراك",
   "flows.actionInput.workspace.subscription.update.address.hint":

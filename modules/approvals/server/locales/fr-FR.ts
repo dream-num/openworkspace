@@ -15,14 +15,14 @@ export default {
   "approvals.structure.image": "L’URL de l’image d’en-tête du thème doit commencer par http:// ou https://.",
   "approvals.structure.sections": "Le formulaire doit comporter au moins une section.",
   "approvals.structure.sectionId": "Chaque section doit avoir un identifiant.",
-  "approvals.structure.duplicateSection": "Identifiant de section « {id} » en double.",
-  "approvals.structure.blockUrl": "L’URL du bloc de mise en page « {id} » doit commencer par http:// ou https://.",
-  "approvals.structure.branch": "La section « {title} » mène à une section inconnue « {id} ».",
+  "approvals.structure.duplicateSection": "Identifiant de section « {id} » en double.",
+  "approvals.structure.blockUrl": "L’URL du bloc de mise en page « {id} » doit commencer par http:// ou https://.",
+  "approvals.structure.branch": "La section « {title} » mène à une section inconnue « {id} ».",
   "approvals.structure.questionId": "Chaque question doit avoir un identifiant.",
-  "approvals.structure.duplicateQuestion": "Identifiant de question « {id} » en double.",
-  "approvals.structure.questionSection": "La question « {title} » renvoie à une section inconnue « {id} ».",
+  "approvals.structure.duplicateQuestion": "Identifiant de question « {id} » en double.",
+  "approvals.structure.questionSection": "La question « {title} » renvoie à une section inconnue « {id} ».",
   "approvals.structure.pattern": "Le motif de validation est invalide ou dangereux.",
-  "approvals.structure.option": "L’option « {title} » mène à une section inconnue « {id} ».",
+  "approvals.structure.option": "L’option « {title} » mène à une section inconnue « {id} ».",
   "approvals.design.unconfirmed":
     "Impossible de confirmer le réviseur proposé d’après vos consignes. Réessayez avec son nom complet ou son e-mail professionnel.",
   "approvals.design.requester":
@@ -53,7 +53,7 @@ export default {
   "approvals.design.model":
     "L’assistant n’a pas pu préparer cette modification. Précisez les étapes et les réviseurs ou modifiez manuellement.",
   "approvals.design.noModel":
-    "Demandez à l’administrateur d’activer la rédaction des approbations dans les modèles d’IA ou modifiez manuellement.",
+    "Demandez à votre administrateur d’activer la rédaction des approbations dans Modèles d’IA ou modifiez manuellement.",
   "approvals.design.missing": "L’étape choisie n’est plus disponible. Actualisez le brouillon.",
   "approvals.design.ambiguous": "Choisissez un service précis dans l’annuaire de l’organisation.",
   "approvals.design.review": "Vérifiez cette version du brouillon avant publication.",
@@ -87,8 +87,8 @@ export default {
     "Une délégation est déjà prévue. Consultez-la dans le centre d’approbation avant de prévoir un remplacement.",
   "approvals.route.awayConflict": "Le délégué est également absent. Le réviseur initial ({step}) a été conservé.",
   "approvals.progress.upcoming": "Examen à venir",
-  "approvals.attention.needed": "Approbation requise : {title} ({step})",
-  "approvals.attention.todo": "Approuver : {title}",
+  "approvals.attention.needed": "Approbation requise : {title} ({step})",
+  "approvals.attention.todo": "Approuver : {title}",
   "approvals.attention.open": "Ouvrir la demande d’approbation",
   "approvals.attention.approve": "Approuver",
   "approvals.attention.reject": "Rejeter",
@@ -112,7 +112,7 @@ export default {
   "approvals.error.unpublished": "Seuls les modèles d’approbation publiés permettent de soumettre une demande.",
   "approvals.error.audience": "Vous ne faites pas partie des demandeurs autorisés pour ce modèle.",
   "approvals.error.paused":
-    "Votre agent personnel d’espace de travail est en pause ou inactif et ne peut pas statuer sur les demandes.",
+    "Votre Agent de l’espace de travail personnel est en pause ou inactif et ne peut pas statuer sur les demandes.",
   "approvals.error.adHoc":
     "Sans délégation explicite pour un modèle, les agents ne peuvent pas statuer sur des demandes ponctuelles.",
   "approvals.error.expired": "Votre délégation d’approbation à l’agent pour ce modèle a expiré.",
@@ -134,8 +134,7 @@ export default {
   "approvals.error.version": "Impossible de soumettre à nouveau sans version verrouillée du modèle.",
   "approvals.error.withdrawDenied": "Seul le demandeur peut retirer cette demande d’approbation.",
   "approvals.error.addSignIn": "Seule une personne connectée peut ajouter un approbateur à un circuit actif.",
-  "approvals.error.addDenied":
-    "Seuls un approbateur actif ou un administrateur du modèle peuvent ajouter un approbateur.",
+  "approvals.error.addDenied": "Seul un approbateur actif ou un administrateur du modèle peut ajouter un approbateur.",
   "approvals.error.addSelf":
     "Impossible d’ajouter le demandeur comme approbateur, car l’auto-approbation est interdite.",
   "approvals.error.member": "L’approbateur ajouté doit être un membre actif de l’organisation, hors invités.",
@@ -144,7 +143,7 @@ export default {
   "approvals.error.noPending": "Aucun approbateur actif n’a de décision en attente.",
   "approvals.error.allDecided": "Tous les approbateurs de cette étape ont déjà statué.",
   "approvals.error.reporting":
-    "Indiquez l’identifiant du tableau intelligent de rapport (baseFileId) ou liez son fichier au modèle.",
+    "Indiquez l’identifiant de fichier d’un tableau intelligent de rapports (baseFileId) ou liez-en d’abord un au modèle.",
   "approvals.error.office": "La synchronisation des rapports de tableau intelligent exige le module Office.",
   "approvals.error.away": "La délégation d’absence doit être configurée en personne. Aucun agent ne peut le faire.",
   "approvals.error.delegateSelf": "Vous ne pouvez pas vous déléguer des approbations.",
@@ -155,18 +154,18 @@ export default {
   "approvals.error.maxAmount": "Pour la délégation à l’agent, maxAmount doit être un nombre fini positif ou nul.",
   "approvals.error.retention":
     "Service de conservation et de gel juridique indisponible. Purge des approbations refusée.",
-  "approvals.error.cardSignIn": "Seule une personne connectée peut statuer sur les cartes d’approbation du chat.",
-  "approvals.error.cardMissing": "Carte d’approbation introuvable ou incompatible avec ce message.",
+  "approvals.error.cardSignIn": "Seule une personne connectée peut statuer sur les cartes d’approbation du Chat.",
+  "approvals.error.cardMissing": "Carte d’approbation introuvable ou ne correspondant pas à ce message.",
   "approvals.error.cardOwner": "Cette carte a été émise pour un autre approbateur.",
   "approvals.error.missing": "Demande d’approbation introuvable.",
-  "approvals.error.already": "Cette demande est déjà à l’état « {status} ».",
-  "approvals.error.return": "Impossible de renvoyer une demande à l’état « {status} ».",
-  "approvals.error.resubmit": "Seule une demande renvoyée peut être soumise à nouveau (état actuel : {status}).",
-  "approvals.error.withdraw": "Impossible de retirer une demande à l’état « {status} ».",
-  "approvals.error.add": "Impossible d’ajouter un approbateur à une demande à l’état « {status} ».",
-  "approvals.error.remind": "Impossible de relancer les approbateurs d’une demande à l’état « {status} ».",
-  "approvals.error.scope": "Votre délégation de gestion ne couvre pas le service « {scopeDepartmentId} ».",
-  "approvals.error.duplicateSlug": "Un modèle d’approbation utilise déjà le slug « {slug} ».",
+  "approvals.error.already": "Cette demande est déjà à l’état « {status} ».",
+  "approvals.error.return": "Impossible de renvoyer une demande à l’état « {status} ».",
+  "approvals.error.resubmit": "Seule une demande renvoyée peut être soumise à nouveau (état actuel : {status}).",
+  "approvals.error.withdraw": "Impossible de retirer une demande à l’état « {status} ».",
+  "approvals.error.add": "Impossible d’ajouter un approbateur à une demande à l’état « {status} ».",
+  "approvals.error.remind": "Impossible de relancer les approbateurs d’une demande à l’état « {status} ».",
+  "approvals.error.scope": "Votre délégation de gestion ne couvre pas le service « {scopeDepartmentId} ».",
+  "approvals.error.duplicateSlug": "Un modèle d’approbation utilise déjà le slug « {slug} ».",
   "approvals.error.currency":
     "La devise de la délégation ({expectedCurrency}) diffère de celle de la demande ({reqCurrency}).",
   "approvals.error.exceeded":
@@ -179,7 +178,7 @@ export default {
     "Impossible d’ajouter l’approbateur en raison d’un conflit de séparation des tâches ({reason}).",
   "approvals.error.roleConflict": "rôles incompatibles",
   "approvals.record.autoComment":
-    "Validation automatique : {name} a déjà approuvé une étape antérieure de cette demande.",
+    "Validation automatique : {name} a déjà approuvé une étape antérieure de cette demande.",
   "approvals.hub.file": "Approbation du fichier : {name}",
   "approvals.hub.fileId": "Approbation du fichier ({id})",
   "approvals.hub.version": "Version {version}",
@@ -196,9 +195,9 @@ export default {
     "Approbateur ajouté ({position, select, current_step {étape actuelle} other {étape suivante}}).",
   "approvals.record.reminded": "Rappel envoyé aux approbateurs en attente à l’étape « {step} ».",
   "approvals.record.none":
-    "Aucun approbateur éligible autre que le demandeur ne reste. L’auto-approbation est interdite.",
+    "Il ne reste aucun approbateur éligible autre que le demandeur. L’auto-approbation est interdite.",
   "approvals.record.noneAfter":
-    "Après le nouvel envoi, aucun approbateur éligible autre que le demandeur ne reste. L’auto-approbation est interdite.",
+    "Après le nouvel envoi, il ne reste aucun approbateur éligible autre que le demandeur. L’auto-approbation est interdite.",
   "approvals.route.level": "{step} (niveau {level})",
   "approvals.route.roles": "Service des rôles de l’organisation indisponible.",
   "approvals.route.inherited": "Hérité du service {department}",
@@ -209,28 +208,29 @@ export default {
   "approvals.route.top":
     "L’étape « {step} » a atteint le sommet de la hiérarchie avant de satisfaire au critère d’arrêt.",
   "approvals.route.depth": "{step} (service de niveau {level})",
-  "approvals.route.negative": "Étape « {step} » : le contrôle du plafond DoA exige un montant positif ou nul.",
+  "approvals.route.negative": "Le montant d’approbation pour « {step} » ne peut pas être négatif.",
   "approvals.route.exchange":
-    "Étape « {step} » : taux manquant pour convertir le montant de {from} en devise DoA {to}.",
-  "approvals.route.covered": "{step} (autorité DoA suffisante)",
+    "Impossible de comparer les plafonds pour « {step} » sans taux de change de {from} vers {to}.",
+  "approvals.route.covered": "{step} (plafond suffisant)",
   "approvals.route.manager": "{step} (responsable de niveau {level})",
   "approvals.route.limit":
     "Plafond d’approbation de {amount} {currency} ({covers, select, yes {couvre} other {inférieur à}} {required} {unit})",
-  "approvals.route.escalate": "Aucun plafond DoA attribué. Transmission au niveau supérieur pour {required} {unit}",
-  "approvals.route.authority": "{role} (autorité DoA)",
-  "approvals.route.roleCovers": "Le plafond du rôle DoA de {amount} {currency} couvre {required} {unit}",
+  "approvals.route.escalate":
+    "Aucun plafond d’approbation défini. Transmission de {required} {unit} au niveau supérieur.",
+  "approvals.route.authority": "{role} (plafond suffisant)",
+  "approvals.route.roleCovers": "Le plafond du rôle ({amount} {currency}) couvre {required} {unit}",
   "approvals.route.compare":
-    "Étape « {step} » : taux manquant pour comparer {amount} {from} aux plafonds des rôles DoA en {currencies}.",
-  "approvals.route.noLimit": "Aucun approbateur du circuit ne dispose d’un plafond DoA d’au moins {required} {unit}.",
+    "Impossible de comparer {amount} {from} aux plafonds en {currencies} pour « {step} » sans taux de change.",
+  "approvals.route.noLimit": "Aucun approbateur de ce circuit ne dispose d’un plafond d’au moins {required} {unit}.",
   "approvals.route.roleLimit": "Plafond du rôle : {amount} {currency}",
   "approvals.route.noHolder":
-    "Après escalade par rôle DoA, aucun titulaire actif n’a un plafond d’au moins {required} {unit}.",
+    "Aucun titulaire actif de ce rôle ne dispose d’un plafond d’approbation d’au moins {required} {unit}.",
   "approvals.route.separation": "Conflit de séparation des tâches entre « {first} » et « {second} »{reason}",
   "approvals.route.away": "Le remplaçant de {user} est le demandeur et a été ignoré.",
   "approvals.route.delegate": "Transmis à {delegate} en remplacement de {original} (absence)",
   "approvals.route.fallbackConflict":
-    "Étape « {step} » : candidature de secours de {user} exclue pour ce motif : {reason}.",
-  "approvals.route.excludedFallback": "Candidature de secours exclue pour ce motif : {reason}",
+    "Étape « {step} » : exclusion de l’approbateur de secours {user}. Motif : {reason}.",
+  "approvals.route.excludedFallback": "Approbateur de secours exclu. Motif : {reason}",
   "approvals.route.department": "Repli : remontée hiérarchique au responsable du service {department}",
   "approvals.route.supervisor": "Repli : transmission au responsable du demandeur",
   "approvals.route.admins": "Repli : transmission aux administrateurs du modèle",
@@ -254,12 +254,13 @@ export default {
   "approvals.route.fallbackRequired":
     "Toutes les étapes ayant été ignorées, un approbateur de secours est requis (auto-approbation interdite).",
   "approvals.route.self":
-    "Après détermination du circuit, aucun approbateur éligible autre que le demandeur ne reste. L’auto-approbation est interdite.",
+    "Après détermination du circuit, il ne reste aucun approbateur éligible autre que le demandeur. L’auto-approbation est interdite.",
   "approvals.summary.flow": "Flux : {name}",
   "approvals.summary.flowApproval": "Approbation de flux",
   "approvals.summary.total": "Montant total vérifié par le serveur : {amount}",
   "approvals.summary.high": "Demande de montant élevé ({amount} dépasse le seuil de {limit}).",
-  "approvals.summary.returned": "Demande déjà renvoyée et soumise à nouveau {count, number} fois.",
+  "approvals.summary.returned":
+    "Demande déjà renvoyée et soumise à nouveau {count, plural, =0 {0 fois} one {une fois} other {# fois}}.",
   "approvals.summary.overdue": "L’étape actuelle « {step} » dépasse le délai prévu par le SLA.",
   "approvals.summary.delegated": "Délégation d’absence active. Décision enregistrée au nom de l’approbateur initial.",
   "approvals.summary.duplicate": "Validation automatique réussie pour l’approbateur en double.",
@@ -272,18 +273,18 @@ export default {
     "Examen de « {title} » terminé. Le formulaire et les contrôles de conformité semblent complets.",
   "approvals.summary.notice":
     "L’assistant peut résumer et envoyer des rappels. La décision d’approuver ou de refuser vous revient, sauf délégation explicite pour ce modèle.",
-  "approvals.summary.status.pending": "En attente",
-  "approvals.summary.status.returned": "Renvoyée",
-  "approvals.summary.status.approved": "a approuvé",
-  "approvals.summary.status.declined": "Refusé",
-  "approvals.summary.status.withdrawn": "Retirée",
-  "approvals.summary.status.expired": "Expiré",
+  "approvals.summary.status.pending": "en attente",
+  "approvals.summary.status.returned": "renvoyé",
+  "approvals.summary.status.approved": "approuvé",
+  "approvals.summary.status.declined": "refusé",
+  "approvals.summary.status.withdrawn": "retiré",
+  "approvals.summary.status.expired": "expiré",
   "approvals.notify.report": "{name} · Demandes : {total}, en attente : {pending}, en retard : {overdue}",
   "approvals.notify.assigned": "Approbation requise : {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Vous êtes en copie de la demande d’approbation : {title}",
   "approvals.notify.completed":
-    "Demande : {outcome, select, approved {approuvée} declined {refusée} returned {renvoyée} expired {expirée} withdrawn {retirée} other {traitée}} · {title}",
+    "Demande {outcome, select, approved {approuvée} declined {refusée} returned {renvoyée} expired {expirée} withdrawn {retirée} other {mise à jour}} : {title}",
   "approvals.notify.returned": "Modifications demandées pour l’approbation : {title}",
   "approvals.notify.reminder": "Rappel : « {title} » ({step}) attend votre approbation",
 };

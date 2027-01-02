@@ -5,7 +5,7 @@ export default {
   "workbench.desk.apps": "Aplicaciones",
   "workbench.desk.changed":
     "El diseño ha cambiado en otra ventana o lo ha cambiado tu agente. Estás viendo la última versión.",
-  "workbench.desk.done": "Hecho",
+  "workbench.desk.done": "Listo",
   "workbench.desk.earlier": "Mover antes",
   "workbench.desk.edit": "Editar la disposición",
   "workbench.desk.empty": "Todavía no hay widgets aquí.",
@@ -47,7 +47,7 @@ export default {
   "workbench.desk.painted": "Se ha cambiado el fondo",
   "workbench.desk.preview": "Vista previa de {template} con contenido de ejemplo: {widgets}",
   "workbench.desk.quiet": "Ahora mismo nada requiere tu atención.",
-  "workbench.desk.taken": "Tu escritorio ahora sigue {template}",
+  "workbench.desk.taken": "Tu escritorio ahora usa la plantilla {template}",
   "workbench.desk.templates": "Plantillas",
   "workbench.desk.use": "Usar esta",
   "workbench.rhythm.day": "{date}: {count}",
@@ -56,7 +56,7 @@ export default {
   "workbench.rhythm.none": "Tu trabajo registrado aparecerá aquí",
   "workbench.rhythm.tasks": "Tareas completadas",
   "workbench.rhythm.total":
-    "{count, plural, one {# cosa hecha} other {# cosas hechas}} en {weeks, plural, one {# semana} other {# semanas}}",
+    "{count, plural, one {# actividad completada} other {# actividades completadas}} en {weeks, plural, one {# semana} other {# semanas}}",
   "workbench.rhythm.week": "Esta semana",
   "workbench.rhythm.ask": "Resume lo que he hecho esta semana",
   "workbench.noDesk": "«Mi trabajo» no está disponible para esta cuenta.",
@@ -118,7 +118,7 @@ export default {
   "workbench.manage.title": "Mis responsabilidades",
   "workbench.manage.transfer": "Traspasos de agentes",
   "workbench.refresh": "Actualizar",
-  "workbench.search": "Buscar en este espacio de trabajo",
+  "workbench.search": "Buscar en este panel de trabajo",
   "workbench.template.everyday.description": "Un poco de todo: lo que te espera, el día, las personas y los archivos.",
   "workbench.template.everyday.label": "Día a día",
   "workbench.template.lead.description":

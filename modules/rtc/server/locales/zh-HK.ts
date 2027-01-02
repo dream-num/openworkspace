@@ -5,7 +5,7 @@ export default {
   "rtc.hearing.transcription": "即時字幕和聆聽會議室語音需要轉錄模組，此工作區並未運行該模組。",
   "rtc.hearing.voice": "工作區未設定通話語音服務。無法聽到通話內容。請由管理員設定服務地址和密鑰。",
   "rtc.media.forbidden": "你的機構不允許在 {region} 處理資料。通話會繼續，但沒有聲音或影像。",
-  "rtc.media.incomplete": "媒體服務尚未設定完成。管理員可前往「管理 › 應用程式 › 通話」查看缺少的設定。",
+  "rtc.media.incomplete": "媒體服務尚未設定完成。管理員可前往「管理控制台 › 應用程式 › 通話」查看缺少的設定。",
   "rtc.media.missing": "未設定媒體服務。仍會響鈴且可加入通話，但沒有聲音或影像。",
   "rtc.media.restricted": "根據目前的資料區域政策，無法處理媒體。通話會繼續，但沒有聲音或影像。",
   "rtc.media.unavailable": "目前沒有可供新通話使用的媒體伺服器。",
@@ -38,7 +38,7 @@ export default {
     "透過 {way} 發出要求後 {seconds, number} 秒內未收到回應。防火牆可能已封鎖連線，或沒有服務在監聽。",
   "rtc.probe.timeout": "無法在 {seconds, number} 秒內透過 {way} 連接。",
   "rtc.status.allAddresses":
-    "媒體服務監聽所有地址，但未公布地址 (WORKSPACE_RTC_ANNOUNCED_ADDRESS)。瀏覽器收到的是服務本身的地址，外部網絡可能無法連線。請開放 {open}。",
+    "媒體服務監聽所有地址，但未公布地址（WORKSPACE_RTC_ANNOUNCED_ADDRESS）。瀏覽器收到的是服務本身的地址，外部網絡可能無法連線。請開放 {open}。",
   "rtc.status.and": " 和 ",
   "rtc.status.clients": "可加入的外部用戶端為 {clients}。",
   "rtc.status.connected":
@@ -50,29 +50,29 @@ export default {
   "rtc.status.lease":
     "若工作區在 {seconds} 秒內未續期，媒體服務就會停止該裝置的媒體傳輸。即使工作區無法連接服務，被移除的人也會在此期限內失去聲音和影像。",
   "rtc.status.mediaMissing":
-    "未設定媒體服務 (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET)。仍會響鈴且可加入通話，但沒有聲音或影像。",
+    "未設定媒體服務（WORKSPACE_RTC_MEDIA_URL、WORKSPACE_RTC_MEDIA_SECRET）。仍會響鈴且可加入通話，但沒有聲音或影像。",
   "rtc.status.minutes": "{count} 分鐘",
   "rtc.status.missingRegion":
-    "媒體服務未聲明區域 (WORKSPACE_RTC_MEDIA_REGION)。限制資料處理地區的機構在通話時沒有聲音或影像。",
+    "媒體服務未聲明區域（WORKSPACE_RTC_MEDIA_REGION）。限制資料處理地區的機構在通話時沒有聲音或影像。",
   "rtc.status.network":
-    "媒體服務未提供瀏覽器連到媒體連接埠的位置，無法檢查。請向通話參與者開放連接埠，優先使用 UDP，備用 TCP。",
+    "媒體服務未提供瀏覽器連接媒體連接埠的位置，無法檢查。請向通話參與者開放連接埠，優先使用 UDP，備用 TCP。",
   "rtc.status.noClients": "任何外部用戶端都無法加入通話，包括 Matrix 用戶端、SIP 和電話網絡。",
-  "rtc.status.noGrant": "未設定至少 32 位元組的加入憑證密鑰 (WORKSPACE_RTC_GRANT_KEY)，所有裝置均無法存取通話媒體。",
+  "rtc.status.noGrant": "未設定至少 32 位元組的加入憑證密鑰（WORKSPACE_RTC_GRANT_KEY），所有裝置均無法存取通話媒體。",
   "rtc.status.noLease":
     "媒體服務未確認會強制執行媒體授權期限。若工作區無法連接服務，被移除的參與者仍可使用聲音和影像，直到恢復連線。",
   "rtc.status.noTurn":
-    "未設定 STUN 或 TURN 伺服器 (WORKSPACE_RTC_TURN_URLS)。封鎖 UDP 的網絡上的裝置無法連接媒體服務。",
+    "未設定 STUN 或 TURN 伺服器（WORKSPACE_RTC_TURN_URLS）。封鎖 UDP 的網絡上的裝置無法連接媒體服務。",
   "rtc.status.port": "連接埠 {port}",
   "rtc.status.ports": "連接埠 {first} 至 {last}",
   "rtc.status.private":
-    "媒體服務公布的 {addresses} 僅限內部網絡存取。外部用戶需透過 TURN 轉送才有聲音和影像。請公布公開地址 (WORKSPACE_RTC_ANNOUNCED_ADDRESS)。請開放 {open}。",
+    "媒體服務公布的 {addresses} 僅限內部網絡存取。外部用戶需透過 TURN 轉送才有聲音和影像。請公布公開地址（WORKSPACE_RTC_ANNOUNCED_ADDRESS）並開放 {open}。",
   "rtc.status.protocol": "媒體服務使用協定 {media}，工作區使用 {workspace}。",
   "rtc.status.provider": "通話由 {name} 提供，使用工作區的信令協定 {signaling} 和媒體協定 {media}。{clients}",
   "rtc.status.reachable": "瀏覽器透過 {open} 存取 {addresses} 的媒體。請在防火牆中開放這些連接埠。",
   "rtc.status.refused": "媒體服務拒絕了工作區的密鑰。兩端必須設定相同的密鑰。",
   "rtc.status.region": "媒體服務聲明的區域為 {region}，你的機構允許在該區域處理資料。",
   "rtc.status.secretMissing":
-    "媒體服務密鑰 (WORKSPACE_RTC_MEDIA_SECRET) 未設定或少於 {length} 位元組，所有通話均無聲音或影像。",
+    "媒體服務密鑰（WORKSPACE_RTC_MEDIA_SECRET）未設定或少於 {length} 位元組，所有通話均無聲音或影像。",
   "rtc.status.stun":
     "只設定了 STUN 伺服器。STUN 只能找出裝置地址，無法轉送流量。封鎖 UDP 的網絡上的裝置無法連接媒體服務。請加入支援 TCP 或 TLS 的 TURN 伺服器。",
   "rtc.status.timeout": "媒體服務未及時回應，或未使用工作區的密鑰。恢復前可留在通話中，但沒有聲音或影像。",
@@ -80,10 +80,10 @@ export default {
     "裝置會取得 STUN 和 TURN 伺服器清單，以及有效期為 {lifetime} 的專屬 TURN 憑證，重新連線時會重新產生憑證。TURN 也支援 TCP 或 TLS（包括供嚴格限制的代理伺服器使用的 443 連接埠 TLS）。",
   "rtc.status.turn":
     "裝置會取得 STUN 和 TURN 伺服器清單，以及有效期為 {lifetime} 的專屬 TURN 憑證，重新連線時會重新產生憑證。TURN 也支援 TCP 或 TLS。",
-  "rtc.status.turnSecret": "已設定 TURN 伺服器，但缺少產生短期憑證的密鑰 (WORKSPACE_RTC_TURN_SECRET)。",
+  "rtc.status.turnSecret": "已設定 TURN 伺服器，但缺少產生短期憑證的密鑰（WORKSPACE_RTC_TURN_SECRET）。",
   "rtc.status.udp":
     "TURN 只設定了 UDP，只允許 TCP 或 TLS 對外連線的網絡無法存取媒體。請加入 turn:…?transport=tcp 或 turns:…。裝置憑證的有效期為 {lifetime}。",
   "rtc.status.worker": "{protocols} {ports}，每個工作程序一個連接埠",
-  "rtc.voice.media": "工作區未設定媒體服務。代理無法在通話中發言。",
-  "rtc.voice.missing": "工作區未設定通話語音服務。代理無法在通話中發言。請由管理員設定服務地址和密鑰。",
+  "rtc.voice.media": "工作區未設定媒體服務。代理程式無法在通話中發言。",
+  "rtc.voice.missing": "工作區未設定通話語音服務。代理程式無法在通話中發言。請由管理員設定服務地址和密鑰。",
 };

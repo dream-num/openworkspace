@@ -31,8 +31,8 @@ export default {
   "meet.notify.agentMuted": "{agent} 已将你的麦克风静音（{reason}）。你可以随时自行取消静音。",
   "meet.notify.agentMutedDefault": "{agent} 已将你的麦克风静音。你可以随时自行取消静音。",
   "meet.notify.waitingGuest": "{name} 正在等候室等待加入会议。请审批 {agent} 的准入请求。",
-  "meet.notify.minutesReview": "「{title}」的会议纪要已准备好，发布前请审核",
-  "meet.notify.followupDue": "{agent}提醒：「{title}」将于 {due} 到期",
-  "meet.notify.followupOverdue": "{agent}提醒：{owner} 负责的「{title}」已逾期（截止 {due}）",
-  "meet.notify.followupMuted": "{owner} 已请{agent}停止发送关于「{title}」的提醒",
+  "meet.notify.minutesReview": "“{title}”的会议纪要已准备好，发布前请审核",
+  "meet.notify.followupDue": "{agent} 提醒：“{title}”将于 {due} 到期",
+  "meet.notify.followupOverdue": "{agent} 提醒：{owner} 负责的“{title}”已逾期（截止 {due}）",
+  "meet.notify.followupMuted": "{owner} 已请 {agent} 停止发送关于“{title}”的提醒",
 };

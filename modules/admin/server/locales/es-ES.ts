@@ -1,14 +1,14 @@
 export default {
   "admin.alertText.attempts":
-    "{name} ({id}): intentos de autenticación fallidos en {minutes, plural, one {# minuto} other {# minutos}}: {count, number}.",
+    "{name} ({id}) registró {count, plural, one {# intento de autenticación fallido} other {# intentos de autenticación fallidos}} en {minutes, plural, one {# minuto} other {# minutos}}.",
   "admin.alertText.downloaded":
     "{name} ({id}) descargó o exportó {count, plural, one {# archivo} other {# archivos}} en {minutes, plural, one {# minuto} other {# minutos}}.",
-  "admin.alertText.downloads": "Volumen de descargas inusual (archivos: {count, number})",
+  "admin.alertText.downloads": "Volumen de descargas inusual ({count, plural, one {# archivo} other {# archivos}})",
   "admin.alertText.export": "Exportación de datos de la organización solicitada",
   "admin.alertText.grant": "Permiso de administrador concedido",
   "admin.alertText.granted": "{actor} asignó al miembro {user} el rol «{role}» de la organización.",
   "admin.alertText.policy":
-    "{name} ({id}): intentos de compartir o invitar a externos rechazados por la política: {count, number}.",
+    "La política rechazó {count, plural, one {# intento} other {# intentos}} de compartir o invitar a usuarios externos de {name} ({id}).",
   "admin.alertText.provider": "Error de inicio de sesión SAML con el proveedor {provider} ({reason}).",
   "admin.alertText.refused": "Se rechazó el uso compartido o la invitación externa",
   "admin.alertText.request": "{actor} solicitó la exportación {id} con el alcance {scope}.",
@@ -16,10 +16,10 @@ export default {
   "admin.alertText.role": "Permiso de administrador concedido ({role})",
   "admin.alertText.saml": "Error de inicio de sesión con SAML 2.0",
   "admin.alertText.samlFailures":
-    "Errores de inicio de sesión SAML detectados para el proveedor {provider}: {count, number}.",
+    "{count, plural, one {Se detectó # error} other {Se detectaron # errores}} de inicio de sesión SAML para el proveedor {provider}.",
   "admin.alertText.scope": "datos de la organización",
   "admin.alertText.signin": "Intentos fallidos de inicio de sesión repetidos ({count, number})",
-  "admin.alertText.updated": "{name} actualizó al miembro {id} con el rol «{role}» de la organización.",
+  "admin.alertText.updated": "{name} actualizó al miembro {id}, que tiene el rol «{role}» de la organización.",
   "admin.explain.active": "Origen del valor activo: {layer}.",
   "admin.explain.blocked":
     "{key} está bloqueado por «{lock}». El nivel «{scope}» no puede sustituir el valor {value} de «{source}».",
@@ -29,7 +29,7 @@ export default {
   "admin.explain.layer.default": "Predeterminado",
   "admin.explain.layer.department": "Departamento",
   "admin.explain.layer.environment": "Entorno del servidor",
-  "admin.explain.layer.file": "Archivo de implementación",
+  "admin.explain.layer.file": "Archivo de despliegue",
   "admin.explain.layer.group": "Grupo",
   "admin.explain.layer.installation": "Instalación",
   "admin.explain.layer.organization": "Organización",
@@ -45,13 +45,13 @@ export default {
   "admin.explain.stored": "Valor configurado en este nivel ({layer}).",
   "admin.exportSource.admin": "Administración",
   "admin.exportSource.admin.description":
-    "Configuración de la organización sin secretos y entradas recientes del registro de auditoría.",
+    "Configuración de la organización (sin secretos) y entradas recientes del registro de auditoría.",
   "admin.exportSource.calendar": "Calendario",
   "admin.exportSource.calendar.description":
     "Calendarios de la organización, eventos y calendarios empresariales, sin tokens de gestión de invitados.",
   "admin.exportSource.chat": "Chat",
   "admin.exportSource.chat.description":
-    "Espacios de chat, conversaciones de grupo, mensajes directos, membresías e historial de mensajes.",
+    "Espacios de chat, conversaciones de grupo, mensajes directos, miembros e historial de mensajes.",
   "admin.exportSource.contacts": "Contactos",
   "admin.exportSource.contacts.description":
     "Contactos de la agenda personal, etiquetas, otros contactos y contactos externos compartidos en la organización.",
@@ -65,7 +65,8 @@ export default {
   "admin.exportSource.organization.description":
     "Perfil de la organización, directorio de miembros, grupos, dominios verificados, dominios de socios de confianza e invitaciones, sin tokens de enlaces de invitación.",
   "admin.incidentText.component": "Componente: {component}",
-  "admin.incidentText.correlated": "Señales adicionales asociadas al incidente: {count, number} ({titles}).",
+  "admin.incidentText.correlated":
+    "{count, plural, one {Se asoció # señal adicional} other {Se asociaron # señales adicionales}} al incidente ({titles}).",
   "admin.incidentText.count": "Señales relacionadas: {count, number}",
   "admin.incidentText.date": "Fecha prevista: {date, date, medium}",
   "admin.incidentText.days": "Días restantes: {days, number}",
@@ -141,7 +142,7 @@ export default {
   "admin.patrol.budgetAlert":
     "El gasto en modelos ha alcanzado el {percent, number, ::percent scale/0.01} del presupuesto",
   "admin.patrol.budgetDegraded":
-    "El gasto actual en modelos supone el {percent, number, ::percent scale/0.01} del presupuesto mensual. Proveedores con servicio degradado: {count, number}.",
+    "El gasto actual en modelos supone el {percent, number, ::percent scale/0.01} del presupuesto mensual. {count, plural, one {# proveedor con servicio degradado} other {# proveedores con servicio degradado}}.",
   "admin.patrol.budgetLow": "El presupuesto mensual de los modelos está a punto de agotarse",
   "admin.patrol.budgetWarning":
     "El gasto en modelos ha alcanzado el {percent, number, ::percent scale/0.01} del presupuesto. Se prevé que se agote {days, plural, one {en aproximadamente un día} other {en unos # días}}.",
@@ -149,15 +150,16 @@ export default {
   "admin.patrol.date": "El certificado caduca el {date, date, medium}.",
   "admin.patrol.days": "Disco lleno {days, plural, one {en aproximadamente un día} other {en unos # días}}",
   "admin.patrol.degraded":
-    "Proveedores con servicio degradado: {count, number}. Gasto en modelos este mes: {amount, number, ::.00} USD (sin límite mensual).",
+    "{count, plural, one {# proveedor de modelos con servicio degradado} other {# proveedores de modelos con servicio degradado}}. Gasto en modelos este mes: {amount, number, ::.00} USD (sin límite mensual).",
   "admin.patrol.diagnosis":
-    "El asistente no puede diagnosticar porque no hay un modelo de IA configurado. Configura una conexión en Consola de administración › Aplicaciones › Modelos y políticas de IA para activar el diagnóstico asistido por IA. Siguen disponibles las comprobaciones basadas en las reglas del manual.",
+    "El asistente no puede diagnosticar porque no hay un modelo de IA configurado. Configura una conexión en Administración › Aplicaciones › Modelos y políticas de IA para activar el diagnóstico asistido por IA. Siguen disponibles las comprobaciones basadas en las reglas del manual.",
   "admin.patrol.disk": "Espacio libre en disco y previsión de crecimiento",
   "admin.patrol.expiry": "El certificado TLS caduca en {days, plural, one {# día} other {# días}}",
   "admin.patrol.failures":
     "Fallos de sincronización o de flujos (flujos fallidos: {flows, number}, errores de sincronización: {errors, number})",
   "admin.patrol.flows": "Ejecuciones de flujos automatizados",
-  "admin.patrol.flowsFailed": "Ejecuciones de flujos fallidas: {count, number}.",
+  "admin.patrol.flowsFailed":
+    "{count, plural, one {Se detectó # ejecución de flujo fallida} other {Se detectaron # ejecuciones de flujo fallidas}}.",
   "admin.patrol.flowsOk": "No se detectaron ejecuciones de flujos fallidas.",
   "admin.patrol.full":
     "A este ritmo, el disco se llenará {days, plural, one {en aproximadamente un día} other {en unos # días}} (fecha prevista: {date, date, medium}).",
@@ -169,7 +171,8 @@ export default {
   "admin.patrol.overdue": "Verificación de la copia atrasada ({hours, number} h)",
   "admin.patrol.prediction":
     "El certificado TLS caduca {days, plural, one {en aproximadamente un día} other {en unos # días}} ({date, date, medium}).",
-  "admin.patrol.providerWarning": "Conexiones degradadas con proveedores de modelos de IA: {count, number}",
+  "admin.patrol.providerWarning":
+    "{count, plural, one {# conexión degradada} other {# conexiones degradadas}} con proveedores de modelos de IA",
   "admin.patrol.queueSummary": "Colas: en espera: {queued, number}, fallidas: {failed, number}.",
   "admin.patrol.queues": "Longitud de las colas de tareas y estado de los procesos de trabajo",
   "admin.patrol.restore": "Servidor restaurado en pausa hasta verificar la copia",
@@ -178,21 +181,22 @@ export default {
   "admin.patrol.short":
     "El certificado TLS caduca en {days, plural, one {# día} other {# días}} (por debajo del umbral de 14 días).",
   "admin.patrol.sync": "Procesos de sincronización e importación de datos",
-  "admin.patrol.syncFailed": "Errores de sincronización de datos: {count, number}.",
+  "admin.patrol.syncFailed":
+    "{count, plural, one {Se detectó # error} other {Se detectaron # errores}} de sincronización de datos.",
   "admin.patrol.syncOk": "Todos los procesos de sincronización de datos funcionan correctamente.",
   "admin.patrol.uncapped": "Gasto en modelos este mes: {amount, number, ::.00} USD (sin límite mensual).",
   "admin.patrol.usage": "Espacio en disco usado: {percent, number, ::percent scale/0.01}.",
   "admin.patrol.verify":
     "El servidor se inició en pausa tras la restauración y requiere la verificación de un administrador.",
-  "admin.posture.auth.mfa.current": "Verificación en dos pasos: {step}, Llaves de seguridad: {keys}",
+  "admin.posture.auth.mfa.current": "Verificación en dos pasos: {step}, llaves de seguridad: {keys}",
   "admin.posture.auth.mfa.fail":
     "Los miembros pueden iniciar sesión solo con una contraseña, sin un segundo factor de autenticación.",
-  "admin.posture.auth.mfa.pass": "Verificación en dos pasos: {step}, Llaves de seguridad: {keys}.",
+  "admin.posture.auth.mfa.pass": "Verificación en dos pasos: {step}, llaves de seguridad: {keys}.",
   "admin.posture.auth.mfa.recommendation":
     "Exige a todos los miembros la verificación en dos pasos o llaves de seguridad físicas para impedir ataques con credenciales filtradas y de suplantación de identidad.",
   "admin.posture.auth.mfa.title": "Exigir la verificación en dos pasos o llaves de seguridad físicas",
   "admin.posture.auth.password_policy.current":
-    "Longitud mínima: {length, number}, Comprobación de seguridad: {strong}, reutilización permitida: {reuse}",
+    "Longitud mínima: {length, number}, comprobación de seguridad: {strong}, reutilización permitida: {reuse}",
   "admin.posture.auth.password_policy.fail":
     "Longitud mínima: {length, number} caracteres (se recomiendan al menos 12). Comprobación de seguridad: {strong}, reutilización permitida: {reuse}.",
   "admin.posture.auth.password_policy.pass":
@@ -212,7 +216,7 @@ export default {
   "admin.posture.auth.sso.fail":
     "Esta organización no tiene ningún proveedor de identidad externo SAML 2.0 u OIDC activo.",
   "admin.posture.auth.sso.pass":
-    "Proveedores de SSO activos en la organización: {count, number}{deployment, select, yes {, además de OIDC del despliegue} other {}}.",
+    "{count, plural, one {# proveedor de SSO activo} other {# proveedores de SSO activos}} en la organización{deployment, select, yes {, además de OIDC del despliegue} other {}}.",
   "admin.posture.auth.sso.recommendation":
     "En Inicio de sesión único, conecta Okta, Microsoft Entra ID o Google Workspace mediante SAML 2.0 u OIDC para centralizar la gestión del ciclo de vida de las identidades.",
   "admin.posture.auth.sso.title": "Configurar el inicio de sesión único empresarial (OIDC o SAML 2.0)",
@@ -227,10 +231,11 @@ export default {
     "Limita el acceso a invitaciones o dominios verificados y reserva los roles de administración de la organización al personal de TI responsable.",
   "admin.posture.directory.admin_hygiene.title":
     "Aplicar el mínimo privilegio a los administradores y controlar la incorporación",
-  "admin.posture.directory.scim.current": "Tokens activos: {count, number}",
+  "admin.posture.directory.scim.current": "{count, plural, one {# token activo} other {# tokens activos}}",
   "admin.posture.directory.scim.fail":
     "No hay tokens activos de aprovisionamiento SCIM 2.0 entrante. Al dar de baja a un empleado hay que suspender su cuenta manualmente.",
-  "admin.posture.directory.scim.pass": "Tokens activos de aprovisionamiento SCIM 2.0 configurados: {count, number}.",
+  "admin.posture.directory.scim.pass":
+    "{count, plural, one {# token activo de aprovisionamiento SCIM 2.0 configurado} other {# tokens activos de aprovisionamiento SCIM 2.0 configurados}}.",
   "admin.posture.directory.scim.recommendation":
     "Crea un token de portador SCIM 2.0 de alcance limitado y conecta Okta, Microsoft Entra ID o Google Cloud Identity para cerrar de inmediato las sesiones de empleados desactivados.",
   "admin.posture.directory.scim.title": "Automatizar la baja de usuarios con SCIM 2.0 entrante",
@@ -239,11 +244,11 @@ export default {
   "admin.posture.governance.retention.pass":
     "Reglas de retención: {rules, number}. Retenciones legales activas: {holds, number}.",
   "admin.posture.governance.retention.recommendation":
-    "En Consola de administración › Seguridad › Retención, define las políticas de retención o retenciones legales de la organización para cumplir los requisitos normativos y de exhibición de pruebas.",
+    "En Administración › Seguridad › Retención, define las políticas de retención o retenciones legales de la organización para cumplir los requisitos normativos y de exhibición de pruebas.",
   "admin.posture.governance.retention.title": "Configurar reglas de retención de datos o retenciones legales",
   "admin.posture.mail.security.current": "Filtro de spam: {spam}, antivirus: {virus}, bloquear ejecutables: {block}",
   "admin.posture.mail.security.fail":
-    "Protección de correo incompleta (Filtro de spam: {spam}, antivirus: {virus}, bloquear ejecutables: {block}).",
+    "Protección de correo incompleta (filtro de spam: {spam}, antivirus: {virus}, bloquear ejecutables: {block}).",
   "admin.posture.mail.security.pass":
     "El filtro de spam, el análisis antivirus y el bloqueo de adjuntos ejecutables están activados{domains, plural, =0 {} other { (dominios verificados: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
@@ -251,7 +256,7 @@ export default {
   "admin.posture.mail.security.title": "Verificar los filtros de seguridad del correo y la protección SPF/DKIM/DMARC",
   "admin.posture.sharing.trusted_domains.current": "Solo dominios de confianza ({count, number} en la lista)",
   "admin.posture.sharing.trusted_domains.fail":
-    "Los miembros pueden compartir archivos, invitar a personas y enviar mensajes a cualquier dominio externo.",
+    "Los miembros pueden compartir archivos, invitar a personas externas y enviar mensajes a cualquier dominio externo.",
   "admin.posture.sharing.trusted_domains.pass":
     "Solo se puede compartir con dominios de socios verificados y de confianza ({count, number}).",
   "admin.posture.sharing.trusted_domains.recommendation":
@@ -266,16 +271,16 @@ export default {
     "Ofrece el espacio de trabajo por HTTPS y exige conexiones cifradas para aplicar TLS a todos los inicios de sesión, llamadas API y solicitudes SCIM.",
   "admin.posture.transport.https.title": "Exigir conexiones cifradas HTTPS/TLS",
   "admin.posture.transport.https.url": "Se exige el cifrado, pero la dirección del espacio de trabajo no usa HTTPS.",
-  "admin.posture.value.anyone": "Cualquiera",
+  "admin.posture.value.anyone": "cualquiera",
   "admin.posture.value.configured": "Configurado",
-  "admin.posture.value.disabled": "Deshabilitado",
+  "admin.posture.value.disabled": "desactivado",
   "admin.posture.value.domain": "dominio verificado",
-  "admin.posture.value.invitation": "Solo con invitación",
+  "admin.posture.value.invitation": "solo con invitación",
   "admin.posture.value.notConfigured": "Sin configurar",
   "admin.posture.value.off": "desactivado",
   "admin.posture.value.on": "activado",
-  "admin.posture.value.optional": "Opcional",
-  "admin.posture.value.required": "Obligatorio",
+  "admin.posture.value.optional": "opcional",
+  "admin.posture.value.required": "obligatorio",
   "admin.runbook.accepted":
     "No constan rechazos actuales de credenciales. El problema parece estar en el transporte o el servicio de origen.",
   "admin.runbook.auth": "Revisar picos de inicios de sesión fallidos, errores de SAML y sesiones activas",
@@ -289,7 +294,7 @@ export default {
   "admin.runbook.backupFallback":
     "Antes de repetir, revisa las credenciales del almacenamiento de objetos y el espacio libre en el destino.",
   "admin.runbook.backupInfo":
-    "Crea una instantánea de respaldo y valida su manifiesto SHA-256 sin sobrescribir las anteriores.",
+    "Crea una instantánea de copia de seguridad y valida su manifiesto SHA-256 sin sobrescribir las anteriores.",
   "admin.runbook.backupRun": "Iniciar una copia verificada y comprobar la integridad del archivo",
   "admin.runbook.backupState": "La verificación programada detectó copias de seguridad obsoletas, ausentes o fallidas.",
   "admin.runbook.backupVerify":
@@ -319,8 +324,8 @@ export default {
   "admin.runbook.collabState": "Los datos del incidente indican una degradación de las sesiones de colaboración.",
   "admin.runbook.contact":
     "Contacto externo registrado: {contact}. Solo el responsable debe contactar manualmente. No se envían correos automáticos.",
-  "admin.runbook.credential.aging_key": "La clave de API está a punto de caducar",
-  "admin.runbook.credential.oauth_refresh_error": "Error al actualizar OAuth",
+  "admin.runbook.credential.aging_key": "Clave de API próxima a caducar",
+  "admin.runbook.credential.oauth_refresh_error": "Error al renovar OAuth",
   "admin.runbook.credential.refused_signin": "Inicio de sesión rechazado",
   "admin.runbook.credentialCause":
     "Un problema de credenciales de la conexión externa ({issue}) causa fallos repetidos.",
@@ -346,7 +351,7 @@ export default {
   "admin.runbook.fallbackVerify":
     "Comprueba que `models.connection.test` y las llamadas a Copilot y a la IA finalicen sin errores del proveedor.",
   "admin.runbook.held":
-    "El disyuntor aisló {name} para proteger los flujos del espacio de trabajo (ejecuciones en pausa: {count, number}).",
+    "El disyuntor aisló {name} para proteger los flujos del espacio de trabajo ({count, plural, one {# ejecución en pausa} other {# ejecuciones en pausa}}).",
   "admin.runbook.isolated": "El disyuntor aisló {name} para proteger los flujos del espacio de trabajo.",
   "admin.runbook.mailCause": "Hay que revisar la retransmisión de correo saliente o la verificación del dominio.",
   "admin.runbook.mailDelivery": "Revisar las métricas de entrega y rebote del correo saliente",
@@ -367,7 +372,7 @@ export default {
   "admin.runbook.pauseInfo":
     "Pausa las sincronizaciones automáticas fallidas para evitar errores en cadena y prueba la conexión sin borrar los registros sincronizados.",
   "admin.runbook.pauseVerify": "Comprueba que la conexión supere la prueba y se actualice la hora de sincronización.",
-  "admin.runbook.probe": "Comprobar {name} y reanudar las ejecuciones si se recuperó",
+  "admin.runbook.probe": "Comprobar {name} y reanudar las ejecuciones en pausa si se recupera",
   "admin.runbook.probeFallback":
     "Mantén abierto el disyuntor para aislar las llamadas fallidas y avisa al responsable para que se coordine con el contacto externo. No envíes correos automáticos. Nunca solicites credenciales de un administrador externo.",
   "admin.runbook.probeInfo":
@@ -463,7 +468,7 @@ export default {
   "admin.verify.confirmed": "La comprobación en directo confirmó la recuperación. {detail}",
   "admin.verify.disk": "No se pudo leer el uso del disco.",
   "admin.verify.executed": "Se ejecutó el paso de corrección confirmado «{title}»{note}.",
-  "admin.verify.expiring": "Certificados TLS que caducan en 14 días: {count, number}.",
+  "admin.verify.expiring": "Certificados TLS que caducan en los próximos 14 días: {count, number}.",
   "admin.verify.failed": "Falló la función de corrección {capability}.",
   "admin.verify.next": "Siguiente paso del manual ({id}): {title}. Alternativa: {fallback}",
   "admin.verify.no": "No",
@@ -473,7 +478,7 @@ export default {
   "admin.verify.noSecurity": "No se pudo verificar la seguridad del inicio de sesión.",
   "admin.verify.noSync": "No hay datos sobre el estado de la automatización.",
   "admin.verify.noTls": "No se encontró ningún certificado TLS activo ni transporte de correo listo.",
-  "admin.verify.notReady": "Listo: {ready}. Base de datos conectada: {database}.",
+  "admin.verify.notReady": "Listo: {ready}. Base de datos: {database}.",
   "admin.verify.notVerified": "La comprobación posterior a la acción no confirmó la recuperación.",
   "admin.verify.paused": "En pausa por una corrección de AIOps confirmada",
   "admin.verify.providers": "Conexiones a modelos: {count, number}. Proveedores con problemas: {degraded, number}.",

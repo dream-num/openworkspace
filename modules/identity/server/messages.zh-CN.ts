@@ -1,7 +1,7 @@
 export default {
   "identity.mail.activate": "激活你的 Open Workspace 账号",
   "identity.mail.instructions":
-    "你的组织已为你准备好 Open Workspace 账号（{email}）。\n\n请在 {hours} 小时内打开以下一次性激活链接：\n{link}\n\n你也可以打开 {origin}，选择“激活新账号”，然后输入邮箱地址和以下一次性激活码：\n{code}\n\n如果你未预期收到此邮件，请联系组织管理员。\n",
+    "你的组织已为你准备好 Open Workspace 账号（{email}）。\n\n请在 {hours} 小时内打开以下一次性激活链接：\n{link}\n\n你也可以打开 {origin}，选择“激活新账号”，然后输入邮箱地址和以下一次性激活码：\n{code}\n\n如果你意外收到此邮件，请联系组织管理员。\n",
   "identity.mail.recover": "恢复你的 Open Workspace 账号",
   "identity.mail.link":
     "有人申请恢复 {email} 的 Open Workspace 账号。如果是你本人操作，请在 {minutes} 分钟内打开以下一次性链接：\n{link}\n\n如果不是你本人操作，请忽略此邮件。你的账号不会发生变化。\n",
@@ -9,8 +9,8 @@ export default {
   "identity.shared.missing": "此公共智能体不可用。",
   "identity.shared.invalid": "请选择本组织的在职内部成员。",
   "identity.shared.conflict": "公共智能体已更新，请刷新后重试。",
-  "identity.shared.handover": "将成员改为访客或移出组织前，请先移交其负责的服务号。",
-  "identity.shared.input": "请填写名称和用途，每次只能执行一项管理操作。",
+  "identity.shared.handover": "将成员转为访客或移出组织前，请先移交其负责的服务账号。",
+  "identity.shared.input": "请填写名称和用途，或每次仅执行一项管理操作。",
   "identity.shared.unavailable": "公共智能体管理暂不可用。",
   "identity.shared.inactive": "请先指定有效的负责人再启用智能体。",
   "identity.platform.revoked": "{platform} 上 {installation} 的机器人令牌已撤销。该聊天平台连接已停用。",
@@ -20,7 +20,7 @@ export default {
   "identity.platformSchedule.stillPresent": "本报告仅列出该周新增或修改且仍在此处的文件。",
   "identity.platformSchedule.refused": "此服务账号没有读取每周报告的权限。",
   "identity.platformLink.invitation":
-    "请登录 Open Workspace，核对聊天账号和工作区账号并确认关联，然后重新发送你的问题。{url}",
+    "请登录 Open Workspace，核对聊天账号和工作区账号并确认关联，然后重新发送你的消息。{url}",
   "identity.platformLink.privateRefused":
     "机器人无法私下给你发送关联账号的消息。请先允许该机器人给你发私信（在 Teams 中需为自己添加它的应用），然后再次提及它。",
   "identity.platformLink.privateRefused.googlechat":
@@ -30,17 +30,17 @@ export default {
   "identity.platformLink.privateRefused.wecom":
     "应用无法私下给你发送关联账号的消息。请联系管理员确认你在该企业微信应用的可见范围内，然后再次提及它。",
   "identity.platformAgent.defaultName": "你的工作区智能助理",
-  "identity.platformAgent.queued": "{agent}正在排队。",
-  "identity.platformAgent.running": "{agent}正在处理。",
-  "identity.platformAgent.waiting": "{agent}正在等待你在 Open Workspace 中回复。 {url}",
-  "identity.platformAgent.done": "{agent}已完成任务。",
-  "identity.platformAgent.failed": "{agent}未能完成任务。",
+  "identity.platformAgent.queued": "{agent} 正在排队。",
+  "identity.platformAgent.running": "{agent} 正在处理。",
+  "identity.platformAgent.waiting": "{agent} 正在等待你在 Open Workspace 中回复。{url}",
+  "identity.platformAgent.done": "{agent} 已完成任务。",
+  "identity.platformAgent.failed": "{agent} 未能完成任务。",
   "identity.platformAgent.cancelled":
-    "{named, select, yes {{agent}的任务已取消。} other {你的工作区智能助理任务已取消。}}",
+    "{named, select, yes {{agent} 的任务已取消。} other {你的工作区智能助理任务已取消。}}",
   "identity.platformAgent.replyEnded": "这次回复的授权已结束。请再次提及机器人，为新任务授权。",
   "identity.platformAgent.no_model": "{agent}暂时不可用。",
-  "identity.platformAgent.private": "{agent}已私下回答。",
+  "identity.platformAgent.private": "{agent} 已私下回答。",
   "identity.platformAgent.privateAnswer":
-    "{answer}\n\n{named, select, yes {只有你能看到{agent}的这条回复。} other {只有你能看到这个回答。}}要把它发布到对话中，请打开 {url}",
+    "{answer}\n\n{named, select, yes {只有你能看到 {agent} 的这条回复。} other {只有你能看到这条回复。}}如需发布到对话中，请打开 {url}",
   "identity.platformTarget.test": "这是来自 Open Workspace 的测试消息。从工作区发送到 {target} 的消息会出现在这里。",
 };

@@ -33,7 +33,7 @@ export default {
   },
   ceramics: {
     masthead: "LOAM   /   FOTOGRAFIA        ORÇAMENTO 018",
-    maker: "Uma pessoa molda um vaso de argila vermelha no torno",
+    maker: "Ceramista moldando um vaso de argila vermelha no torno",
     series: "NATUREZA-MORTA    /    CERÂMICA    /    COLEÇÃO DE OUTONO",
     title: "Terra e fogo",
     subtitle: "Proposta fotográfica para a Kiln House",
@@ -57,9 +57,9 @@ export default {
     total: "Total",
     beforeTax: "Antes dos impostos",
     schedule: "Cronograma de entrega",
-    approval: "19 ago.   /   Aprovar a lista de fotos e reservar os dois dias de sessão.",
-    selection: "27 ago.   /   Escolher 24 imagens nas folhas de contato. Enviar todas as observações juntas.",
-    transfer: "4 set.   /   Receber por transferência privada os arquivos TIFF em alta resolução e JPEG para a web.",
+    approval: "19 de ago.   /   Aprovar a lista de fotos e reservar os dois dias de sessão.",
+    selection: "27 de ago.   /   Escolher 24 imagens nas folhas de contato. Enviar todas as observações juntas.",
+    transfer: "4 de set.   /   Receber por transferência privada os arquivos TIFF em alta resolução e JPEG para a web.",
     book: "Como reservar",
     booking:
       "Responda com o endereço do ateliê, um contato para acesso e a lista final de esmaltes. Confirmaremos o teste de luz e o número de peças a trazer.",
@@ -71,7 +71,7 @@ export default {
     soda: "Refrigerante de laranja sob a luz de verão",
     orders: "2.430 primeiros pedidos",
     summary:
-      "O carrinho de degustação consumiu apenas um quarto do investimento. Gerou mais primeiros pedidos que cada um dos dois canais pagos.",
+      "O carrinho de degustação consumiu apenas um quarto do investimento e gerou mais primeiros pedidos do que qualquer um dos dois canais pagos.",
     discovery: "Como nos encontraram",
     channel: "Canal",
     spend: "Gasto",
@@ -85,19 +85,19 @@ export default {
     repeatLabel: "CITRA    /    RECOMPRAS        02",
     repeatTitle: "Quem voltou?",
     repeat:
-      "Dos 960 clientes novos do carrinho, 298 fizeram outro pedido em até 30 dias. Na parada da estação, o pacote de seis esgotou duas vezes antes do meio-dia.",
+      "Dos 960 clientes novos do carrinho, 298 fizeram outro pedido em até 30 dias. Na parada da estação, o pacote com seis esgotou duas vezes antes do meio-dia.",
     experiment: "Teste de setembro",
     budget:
-      "Transferir US$ 1.200 da busca para duas degustações aos sábados. Manter o preço do pacote de seis e usar um código promocional diferente em cada parada.",
+      "Transferir US$ 1.200 da busca para duas degustações aos sábados. Manter o preço do pacote com seis e usar um código promocional diferente em cada parada.",
     owner: "Responsável",
     action: "Ação",
     due: "Prazo",
     times: "Combinar horários com o chefe da estação",
-    timesDue: "2 set.",
+    timesDue: "2 de set.",
     codes: "Imprimir os dois códigos e testar o pagamento",
-    codesDue: "4 set.",
+    codesDue: "4 de set.",
     count: "Contar segundos pedidos após 30 dias",
-    countDue: "16 out.",
+    countDue: "16 de out.",
     rule: "Critério de decisão",
     criteria:
       "Reservar mais dois fins de semana somente se o custo do primeiro pedido ficar abaixo de US$ 6 e a taxa de recompra em 30 dias superar 28%.",
@@ -146,7 +146,7 @@ export default {
     next: "PRÓXIMA EDIÇÃO    /    Envie ideias para inside@common.example até 24 de setembro.",
   },
   casebook: {
-    masthead: "NOTAS DE CAMPO    /    HISTÓRIA DO CLIENTE        01   /   02",
+    masthead: "NOTAS DE CAMPO    /    HISTÓRIA DE CLIENTE        01   /   02",
     title: "Café antes do trem",
     pot: "Cafeteira de vidro e filtro de cerâmica",
     savings: "94 segundos a menos",
@@ -164,11 +164,11 @@ export default {
     metric: "Indicador",
     before: "Antes",
     after: "Depois",
-    pickup: "Mediana para retirada",
+    pickup: "Tempo mediano de retirada",
     originalTime: "4 min 12 s",
     newTime: "2 min 38 s",
     orders: "Pedidos por hora",
-    remakes: "Refações por 100 xícaras",
+    remakes: "Pedidos refeitos a cada 100 xícaras",
     quote: "“Consigo preparar uma bandeja inteira de bebidas sem parar para procurar um cliente.”",
     speaker: "MARA    /    LÍDER DE TURNO",
     next: "No próximo mês, a equipe repetirá o teste nos fins de semana, quando as famílias pedem várias bebidas de uma vez.",
@@ -189,18 +189,18 @@ export default {
     hall: "Bilheteria",
     underway: "Em andamento",
     east: "Portão leste",
-    waiting: "Sem acesso",
+    waiting: "Aguardando acesso",
     risks: "Possíveis atrasos",
     delay:
       "O portão leste permanece fechado durante a inspeção do guindaste. Se o acesso não for liberado até 11 de junho, os instaladores terminarão primeiro as quatro placas da bilheteria.",
     actions: "Próximas três ações",
-    permit: "Confirmar a autorização com a equipe de operações do porto.   /   Jo, 10 jun.",
-    map: "Revisar o novo mapa na altura de uma cadeira de rodas.   /   Iris, 11 jun.",
-    fixings: "Pedir fixadores de reposição para os corrimãos.   /   Ken, 12 jun.",
-    review: "RESPONSÁVEL   /   IRIS LIN        PRÓXIMA REVISÃO    14 JUN.",
+    permit: "Confirmar a autorização com a equipe de operações do porto.   /   Jo, 10 de jun.",
+    map: "Revisar o novo mapa na altura de uma cadeira de rodas.   /   Iris, 11 de jun.",
+    fixings: "Pedir fixadores de reposição para os corrimãos.   /   Ken, 12 de jun.",
+    review: "RESPONSÁVEL   /   IRIS LIN        PRÓXIMA REVISÃO    14 DE JUN.",
   },
   friday: {
-    masthead: "DIÁRIO DE CAMPO    /    DESIGN        12–16 OUT.",
+    masthead: "DIÁRIO DE CAMPO    /    DESIGN        12–16 DE OUT.",
     title: "Notas de sexta",
     swatches: "Amostras de cor na bancada",
     proof:
@@ -212,7 +212,7 @@ export default {
     map: "Dois leitores dobraram o mapa na mesma linha de ônibus. Deslocar essa linha 8 mm para a esquerda a mantém visível após a dobra.",
     next: "Para a próxima semana",
     plan: "Seg.   /   Testar a nova dobra com leitores.        Ter.   /   Aprovar as duas últimas páginas.",
-    approval: "Aprovação pendente    Podemos incluir uma segunda prova de US$ 80 antes da impressão?",
+    approval: "Aprovação necessária    Podemos incluir uma segunda prova de US$ 80 antes da impressão?",
   },
   formal: {
     reference: "ARQUITETURA    •    DESENHO URBANO        REF. FP–2603–07",
@@ -280,13 +280,13 @@ export default {
     method: "Como contamos",
     count:
       "Em março, etiquetamos cada muda. Em setembro, as equipes revisitaram cada etiqueta e registraram brotos vivos. Contamos as árvores ausentes como perdas. Mudas espontâneas ficam fora da contagem.",
-    source: "DADOS   /   Registro de plantio de North Fork   •   Atualizado em 30 set. 2026",
+    source: "DADOS   /   Registro de plantio de North Fork   •   Atualizado em 30 de set. de 2026",
   },
   yearbook: {
     title: "Coisas boas vêm em pares",
     masthead: "TANDEM    /    ANUÁRIO DO ESTÚDIO 2026",
     summary:
-      "Uma tipógrafa e um poeta. Um arquiteto e uma bailarina. Formamos duplas de pessoas que nunca haviam dividido uma encomenda e demos um mês para criarem algo juntas.",
+      "Uma tipógrafa e um poeta. Um arquiteto e uma bailarina. Formamos duplas de pessoas que nunca haviam dividido um briefing e demos um mês para criarem algo juntas.",
     commissions: "Encomendas",
     collaborators: "Colaboradores",
     exhibitions: "Exposições",
@@ -329,7 +329,7 @@ export default {
     venue: "Local",
     year: "Ano",
     station: "O relógio da estação",
-    conductor: "Cobrador",
+    conductor: "Condutor",
     snow: "Depois da neve",
     orchard: "O pomar",
     doctor: "Médico",
@@ -362,7 +362,7 @@ export default {
     courtyard: "Pátio",
     help: "Pode ajudar?",
     volunteers:
-      "Também precisamos de duas pessoas para etiquetar mudas sentadas à mesa do salão. Escreva para garden@meadow.example para reservar uma vaga ou pedir luvas emprestadas.",
+      "Também precisamos de duas pessoas para etiquetar mudas na mesa do salão. Escreva para garden@meadow.example para reservar uma vaga ou pedir luvas emprestadas.",
     rain: "EM CASO DE CHUVA    /    25 de abril        SALÃO COMUNITÁRIO    •    8 EAST ROAD",
   },
   dispatch: {
@@ -413,7 +413,7 @@ export default {
     invitation:
       "Venha conhecer em primeira mão as novas salas de leitura de West Bay. Seus primeiros esboços do porto nos ajudaram a decidir onde colocar cada mesa. Adoraríamos mostrar a vista pessoalmente.",
     programme:
-      "Encontre a gente para um café no terraço às dez. Às dez e meia, os arquitetos conduzirão uma breve visita ao edifício. Depois, almoçaremos no pátio.",
+      "Esperamos você para um café no terraço às dez. Às dez e meia, os arquitetos conduzirão uma breve visita ao edifício. Depois, almoçaremos no pátio.",
     closing: "Com gratidão,   Jo Hart    /    Direção do estúdio",
     rsvp: "Confirme até 2 de junho   /   hello@vista.example   /   6 West Bay Walk",
   },
@@ -460,6 +460,6 @@ export default {
     cash: "Posição de caixa",
     balance:
       "O saldo inicial de US$ 420 mil, os recebimentos de US$ 1.345.000 e os pagamentos de US$ 1.220.000 deixaram US$ 545 mil no fim do trimestre. A maior fatura em aberto vence em 12 de outubro.",
-    review: "Próxima revisão    Confirmar o recebimento de outubro antes da entrada do equipamento.",
+    review: "Próxima revisão    Confirmar o recebimento de outubro antes do sinal pelo equipamento.",
   },
 } satisfies DocTexts;

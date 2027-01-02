@@ -11,10 +11,10 @@ export default {
   "knowledge.definition.same": "Ubah setidaknya satu kolom sebelum mengirim.",
   "knowledge.definition.unavailable": "Pengetahuan tidak tersedia di organisasi ini.",
   "knowledge.notify.conflict.body":
-    "Ada perbedaan nilai {factKey} dari {count, number} sumber dengan masa berlaku yang bertumpang tindih. Tinjau dan pilih nilai acuan di Admin › Aplikasi › Pengetahuan.",
-  "knowledge.notify.conflict.title": "Fakta pengetahuan bertentangan untuk {entityType} ({predicate})",
+    "Ada perbedaan nilai {factKey} dari {count, number} sumber dengan masa berlaku yang tumpang tindih. Tinjau dan pilih nilai acuan di Admin › Aplikasi › Pengetahuan.",
+  "knowledge.notify.conflict.title": "Konflik fakta pengetahuan untuk {entityType} ({predicate})",
   "knowledge.notify.sourceReview.body":
-    "Sumber yang ditandai pengguna karena “{reason}”: {count, number}. Temuan kedaluwarsa atau konflik: {conflicts, number}. Periksa sumber di Admin › Aplikasi › Pengetahuan sebelum menyetel model.",
+    "Masukan pengguna menandai {count, number} sumber pengetahuan terkait “{reason}” ({conflicts, number} temuan data usang atau konflik). Periksa validitas sumber di Admin › Aplikasi › Pengetahuan sebelum menyetel model.",
   "knowledge.notify.sourceReview.missingSources": "sumber tidak ada",
   "knowledge.notify.sourceReview.outOfDate": "informasi usang",
   "knowledge.notify.sourceReview.title": "Peninjauan sumber pengetahuan diminta ({reason})",

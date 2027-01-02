@@ -1,6 +1,6 @@
 export default {
   "region.finding.elsewhere":
-    "This organization's data lives in region {source}, and this deployment is region {home}. A move is asked of the deployment that holds the data.",
+    "This organization's data lives in region {source}, and this deployment is region {home}. Request the move from the deployment that holds the data.",
   "region.finding.source": "The organization's data lives here, in region {source}.",
   "region.finding.unregistered": "No region {target} is registered. A deployment administrator registers it first.",
   "region.finding.same": "The organization already belongs to region {target}.",
@@ -9,7 +9,7 @@ export default {
   "region.finding.target": "Region {target} keeps {storage}.",
   "region.finding.policy": "The organization's residency policy allows its data to be kept in region {target}.",
   "region.finding.tasks":
-    "{count, plural, one {# task of the organization is} other {# tasks of the organization are}} in progress. At the cut-over they wait, and go on after the switch.",
+    "{count, plural, one {# task of the organization is} other {# tasks of the organization are}} in progress. They pause at cutover and resume after the switch.",
   "region.finding.idle": "No task of the organization is in progress.",
   "region.finding.outside": "After the move the residency policy would not allow {providers}.",
   "region.finding.providers": "Every provider the organization uses stays within its residency policy after the move.",
@@ -20,13 +20,13 @@ export default {
   "region.policy.unknown":
     "This organization belongs to region {region}, which this deployment does not know. Nothing is done with its data until an operator registers the region.",
   "region.policy.moving":
-    "This organization is being moved to region {region}. Nothing of it is stored, processed or sent until the switch has ended.",
+    "This organization is being moved to region {region}. None of its data is stored, processed or sent until the switch is complete.",
   "region.policy.unspecified":
     "Nothing says where this would send the organization's data, and its residency policy limits where data may be sent.",
   "region.policy.send":
     "This organization's data may not be sent to {kind, select, region {region {target}} other {{target}}}. Its residency policy allows {outside, select, yes {{permitted}} other {no outside destination}}.",
   "region.policy.home":
-    "This organization's data lives in region {region}, and this deployment is region {home}. Nothing of it is {action, select, store {stored} other {processed}} here.",
+    "This organization's data lives in region {region}, and this deployment is region {home}. None of it is {action, select, store {stored} other {processed}} here.",
   "region.policy.restricted":
     "This organization's data may not be {action, select, store {stored} other {processed}} in region {region}. Its residency policy allows its own region, {own}{otherRegions, select, yes {, and {permitted}} other {, and no other}}.",
   "region.policy.unavailable":
@@ -46,7 +46,7 @@ export default {
     "This server registers no font set. It does not manage fonts or versions for Chinese, Japanese, Korean or Arabic.",
   "region.operations.providerFailure": "{modules} could not say where its providers keep and compute data. {reason}",
   "region.operations.providers":
-    "{count, plural, one {# provider has} other {# providers have}} declared where they keep and compute data.",
+    "{count, plural, one {# provider has} other {# providers have}} declared where they store and process data.",
   "region.operations.none": "No module has declared providers outside the workspace's own stores.",
   "region.operations.residency": "The residency check answers. The policy is read from {keys}.",
   "region.operations.residencyFailure":

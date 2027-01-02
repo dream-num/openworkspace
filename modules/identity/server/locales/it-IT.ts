@@ -1,11 +1,11 @@
 export default {
   "identity.mail.activate": "Attiva il tuo account Open Workspace",
   "identity.mail.instructions":
-    "La tua organizzazione ha preparato il tuo account Open Workspace ({email}).\n\nApri questo link di attivazione monouso entro {hours} ore:\n{link}\n\nOppure apri {origin}, scegli «Attiva un nuovo account» e inserisci l’indirizzo email e questo codice di attivazione monouso:\n{code}\n\nSe non aspettavi questo messaggio, contatta l’amministratore della tua organizzazione.",
+    "La tua organizzazione ha preparato il tuo account Open Workspace ({email}).\n\nApri questo link di attivazione monouso entro {hours} ore:\n{link}\n\nOppure apri {origin}, scegli «Attiva un nuovo account» e inserisci l’indirizzo email e questo codice di attivazione monouso:\n{code}\n\nSe non ti aspettavi questo messaggio, contatta l’amministratore della tua organizzazione.",
   "identity.mail.recover": "Recupera l’accesso al tuo account Open Workspace",
   "identity.mail.link":
-    "Qualcuno ha richiesto di recuperare l’account Open Workspace di {email}. Se hai inviato tu la richiesta, apri questo link monouso entro {minutes} min:\n{link}\n\nAltrimenti ignora questo messaggio. Non cambierà nulla.",
-  "identity.shared.forbidden": "Non hai il permesso di gestire questo agente condiviso.",
+    "Qualcuno ha richiesto di recuperare l’account Open Workspace di {email}. Se hai inviato tu la richiesta, apri questo link monouso entro {minutes} minuti:\n{link}\n\nAltrimenti ignora questo messaggio. Non cambierà nulla.",
+  "identity.shared.forbidden": "Non hai l’autorizzazione per gestire questo agente condiviso.",
   "identity.shared.missing": "Questo agente condiviso non è disponibile.",
   "identity.shared.invalid": "Scegli un membro interno attivo di questa organizzazione.",
   "identity.shared.conflict":
@@ -26,7 +26,7 @@ export default {
     "Il rapporto elenca i file ancora presenti qui che sono stati aggiunti o modificati nella settimana.",
   "identity.platformSchedule.refused": "L’account dei rapporti non può accedere al rapporto settimanale.",
   "identity.platformLink.invitation":
-    "Collega il tuo account di chat a Open Workspace per usare le menzioni. Verifica e conferma il collegamento qui: {url}",
+    "Accedi a Open Workspace, verifica entrambi gli account e collega il tuo account di chat, quindi invia di nuovo il messaggio. {url}",
   "identity.platformLink.privateRefused":
     "Il bot non ha potuto scriverti in privato per collegare l’account. Consenti i suoi messaggi privati (in Teams aggiungi la sua app per te), poi menzionalo di nuovo.",
   "identity.platformLink.privateRefused.googlechat":
@@ -34,15 +34,15 @@ export default {
   "identity.platformLink.privateRefused.dingtalk":
     "Il robot non ha potuto scriverti in privato per collegare l’account. Chiedi all’amministratore di verificare l’accesso all’app DingTalk, poi menziona di nuovo il robot.",
   "identity.platformLink.privateRefused.wecom":
-    "L’app non ha potuto scriverti in privato per collegare l’account. Chiedi all’amministratore di verificare che tu rientri nell’ambito di visibilità di WeCom, poi menzionala di nuovo.",
-  "identity.platformAgent.defaultName": "Il tuo agente dell’area di lavoro",
+    "L’app non ha potuto scriverti in privato per collegare l’account. Chiedi all’amministratore di verificare che tu rientri nell’ambito di visibilità dell’app WeCom, poi menzionala di nuovo.",
+  "identity.platformAgent.defaultName": "Il tuo Agente dello spazio di lavoro",
   "identity.platformAgent.queued": "{agent} è in coda.",
   "identity.platformAgent.running": "{agent} è al lavoro.",
   "identity.platformAgent.waiting": "{agent} attende una tua risposta in Open Workspace. {url}",
   "identity.platformAgent.done": "{agent} ha completato l’attività.",
   "identity.platformAgent.failed": "{agent} non ha potuto completare l’attività.",
   "identity.platformAgent.cancelled":
-    "{named, select, yes {L’attività di {agent} è stata annullata.} other {L’attività del tuo agente dell’area di lavoro è stata annullata.}}",
+    "{named, select, yes {L’attività di {agent} è stata annullata.} other {L’attività del tuo Agente dello spazio di lavoro è stata annullata.}}",
   "identity.platformAgent.replyEnded":
     "L’autorizzazione per questa risposta è scaduta. Menziona di nuovo il bot per autorizzare una nuova attività.",
   "identity.platformAgent.no_model": "{agent} non è disponibile.",
@@ -50,5 +50,5 @@ export default {
   "identity.platformAgent.privateAnswer":
     "{answer}\n\n{named, select, yes {Solo tu vedi questa risposta di {agent}.} other {Solo tu vedi questa risposta.}} Per pubblicarla nella conversazione, apri {url}",
   "identity.platformTarget.test":
-    "Messaggio di prova di Open Workspace. I messaggi inviati dall’area di lavoro a {target} arrivano qui.",
+    "Messaggio di prova di Open Workspace. I messaggi inviati dallo spazio di lavoro a {target} arrivano qui.",
 };

@@ -281,14 +281,14 @@ test("an administrator opens agents on people's computers, and may narrow who, w
     /^Gemini CLI.* work only as in the person’s own terminal, so people cannot use them now\.$/,
   );
   await expect(cannot).toHaveCount(0);
-  await expect(panel.getByRole("radio", { name: /^As each person and their program/ })).toBeChecked();
+  await expect(panel.getByRole("radio", { name: /^As configured by each person and their program/ })).toBeChecked();
   // Asked for everything, each program is held. What cannot be is named.
   await panel.getByRole("radio", { name: "Every time, for everybody" }).click();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "always"]);
   await expect(cannot).toBeVisible();
   const outside = panel.getByRole("radio", { name: /^Also run commands that use the network/ });
-  await expect(outside).toHaveAccessibleDescription(/git push or gh issue create.*asked before such a command/);
-  await panel.getByRole("radio", { name: /^As each person and their program/ }).click();
+  await expect(outside).toHaveAccessibleDescription(/git push or gh issue create.*asked before running such a command/);
+  await panel.getByRole("radio", { name: /^As configured by each person and their program/ }).click();
   await panel.getByRole("radio", { name: "Only read" }).click();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual(["read", "everyone", "agent:all"]);
   await expect(panel.getByRole("group", { name: "When people are asked" })).toHaveCount(0);
@@ -356,7 +356,7 @@ test("a new version of a program is allowed or stopped for everybody at once, an
   expect((await rule(request)).effective.value).toEqual([...rights, "allowed:codex:1.2", "stopped:codex:1.2.3"]);
   await page.goto("/#/agent/models");
   await expect(program(page)).toContainText(
-    "Your administrator stopped Codex 1.2.3 on Mac mini. Another version of it works.",
+    "Your administrator stopped Codex 1.2.3 on Mac mini. Other versions still work.",
   );
   await page.goto("/#/admin/copilot");
   await version.getByRole("button", { name: "Use again" }).click();
@@ -392,7 +392,7 @@ test("a person makes a program their assistant, takes a permission back and remo
   const level = program(page).getByRole("combobox", { name: "What it may do" });
   await expect(level).toHaveValue("read");
   await expect(level.locator('option[value="outside"]')).toBeDisabled();
-  await expect(level).toHaveAccessibleDescription("To allow it more, open the desktop app on Mac mini.");
+  await expect(level).toHaveAccessibleDescription("To allow it to do more, open the desktop app on Mac mini.");
   await expect(program(page).getByRole("combobox", { name: "When it asks me" })).toHaveCount(0);
   await program(page).getByRole("switch", { name: "Use as my assistant" }).click();
   await expect(program(page)).toContainText("Codex answers only on Mac mini.");
@@ -572,7 +572,7 @@ test("a program on the person's computer answers with the chosen model, and asks
   await expect(ask).toHaveCount(0);
   await first.say({ type: "ask", id: "issue", kind: "command", title: "gh issue list", outside: true });
   await expect(ask).toContainText(
-    "this same command runs again without a question, even if files it uses have changed",
+    "this same command will run again without asking, even if the files it uses have changed",
   );
   await ask.getByRole("button", { name: "Allow in this conversation" }).click();
   expect((await first.told("answer")).allow).toBe(true);
@@ -617,7 +617,7 @@ test("a program on the person's computer answers with the chosen model, and asks
 
   // The computer goes to sleep: the words stay, and the page says why nothing is sent.
   await computer.seen({ leaving: true });
-  await expect(line).toContainText("Mac mini is offline. Open Open Workspace there.");
+  await expect(line).toContainText("Mac mini is offline. Launch Open Workspace there.");
   await composer(page).fill("One more thing");
   await expect(send(page)).toBeDisabled();
   await computer.seen();
@@ -655,7 +655,7 @@ test("an organization without a model opens it in Admin, and a person's program 
     await expect(pick).toBeVisible();
     await expect(page.locator(".cp-send")).toBeDisabled();
     await pick.click();
-    await expect(page.getByRole("button", { name: /^由谁回答：Codex/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^由 Codex 回答/ })).toBeVisible();
     const composer = page.locator(".cp-composer").getByRole("textbox").first();
     await composer.fill("今天有什么安排？");
     await composer.press("Enter");
@@ -673,7 +673,7 @@ test("an organization without a model opens it in Admin, and a person's program 
     const field = page.locator(".cp-composer").getByRole("textbox").first();
     await expect(field).toBeVisible();
     // Words that do not fit are left out whole: first the effort and speed, then the model. The name says them all.
-    const choice = page.getByRole("button", { name: "由谁回答：Codex，Stub Large · 高 · 快速" });
+    const choice = page.getByRole("button", { name: "由 Codex 回答，Stub Large · 高 · 快速" });
     await expect(choice).toHaveText("Stub Large · 高 · 快速");
     for (const [width, words] of [
       [300, "Stub Large"],
@@ -700,7 +700,7 @@ test("an organization without a model opens it in Admin, and a person's program 
     await computer.seen({ problem: null });
     await expect(line).toHaveCount(0);
     await computer.seen({ leaving: true });
-    await expect(line).toContainText("Mac mini 不在线。请在那台电脑上打开 Open Workspace。");
+    await expect(line).toContainText("Mac mini 不在线。请在该电脑上打开 Open Workspace。");
     await expect(field).toHaveValue("那明天呢？");
     // A program the organization does not allow any more leaves the assistant without anybody who answers.
     await setRule(request, ["read", "everyone", "agent:claude", "remote"]);

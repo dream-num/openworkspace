@@ -73,12 +73,12 @@ export default {
       place: "Taipé · Disponível no mundo todo",
       title: "Trabalhos selecionados",
       contact: "Entre em contato",
-      intro: "Fotografo naturezas-mortas e paisagens sobre a cor, a luz e as formas que deixam.",
+      intro: "Fotografo naturezas-mortas e paisagens, registrando a cor, a luz e as formas que elas deixam.",
       titles: ["Cobalto", "Maré de primavera", "Ocre"],
       kinds: ["Natureza-morta", "Paisagem", "Arquitetura"],
       captions: [
         "Estudo da luz refletida no vidro soprado à mão.",
-        "O vento da terra leva a espuma de volta por cima da onda.",
+        "O vento vindo da costa leva a névoa de água por cima da onda.",
         "Duas paredes curvas emolduram uma escada ao sol do meio-dia.",
       ],
       image: "Vidro azul, onda quebrando e arco de terracota",
@@ -93,14 +93,14 @@ export default {
       schedule: "Esta semana",
       links: "Recursos da equipe",
       guide: "Primeira semana",
-      help: "Receber suporte",
+      help: "Obter suporte",
       people: "Encontre sua equipe",
       topics: ["Notas de campo", "Estúdio", "Aprendizagem"],
       stories: ["Um dia na trilha costeira", "Conheça a nova sala de leitura", "Conheça nosso clube de fotografia"],
       text: [
-        "A equipe de campo mostra seu trajeto favorito. Traga uma garrafa de água e venha à entrada oeste na sexta-feira.",
+        "A equipe de campo compartilha seu trajeto favorito. Traga uma garrafa de água e encontre a equipe na entrada oeste na sexta-feira.",
         "A sala de leitura do segundo andar está aberta. Pegue um livro por duas semanas e devolva na estante azul.",
-        "Traga uma foto à próxima sessão aberta de crítica. Todos são bem-vindos, inclusive iniciantes.",
+        "Traga uma foto para a próxima sessão aberta de crítica. Todos são bem-vindos, inclusive iniciantes.",
       ],
       actions: [
         "Configure sua conta, conheça seu colega de apoio e reserve uma vaga na integração.",
@@ -152,7 +152,7 @@ export default {
       more: "Buscar serviço",
       action: "Perguntar à equipe",
       items: [
-        ["Primeiros passos", "Retire seu crachá na recepção e encontre seu colega de integração na biblioteca às dez."],
+        ["Primeiros passos", "Retire seu crachá na recepção e encontre seu colega de integração na biblioteca às 10h."],
         ["Viagens", "Envie destino, datas e código do projeto antes da reserva."],
         ["Equipamentos", "Ao solicitar um empréstimo, informe o modelo do dispositivo e descreva o problema."],
         ["Licenças", "Combine a cobertura com a equipe e envie as datas ao RH."],
@@ -161,8 +161,7 @@ export default {
     negative: {
       name: "Notas de campo",
       title: "Yun Shao",
-      intro:
-        "Retratos e fotografia de rua de Xangai. Fotografo em filme e faço pequenas tiragens no laboratório escuro.",
+      intro: "Retratos e fotografia de rua de Xangai. Fotografo em filme e faço pequenas tiragens na câmara escura.",
       more: "Índice de impressões",
       action: "Solicitar impressão",
       items: [
@@ -179,7 +178,7 @@ export default {
       more: "Ver séries",
       action: "Colaborar",
       items: [
-        ["Gesto", "Três estudos curtos com uma companhia de dança contemporânea durante sua residência de verão."],
+        ["Gesto", "Três estudos curtos com uma companhia de dança contemporânea durante a residência de verão."],
         ["Superfície", "Uma série de naturezas-mortas sobre como o tecido capta a luz."],
         ["Distância", "Pessoas atravessando um cruzamento na primeira manhã de inverno."],
       ],
@@ -187,7 +186,7 @@ export default {
     type: {
       name: "Designer visual",
       title: "JULE TAN",
-      intro: "Identidades visuais, direção de arte e impressos. Trabalho em Taipé com atuação internacional.",
+      intro: "Identidades visuais, direção de arte e impressos. Base em Taipé, com atuação internacional.",
       more: "Experiência",
       action: "Entre em contato",
       items: [
@@ -220,7 +219,10 @@ export default {
       items: [
         ["Galeria no campo", "O aço patinável marca a entrada de uma galeria aberta para o campo nativo."],
         ["Escada do jardim", "Um corrimão curvo de carvalho conduz os visitantes da rua a uma estufa pública."],
-        ["A sala de madeira", "Uma parede de blocos empilhados filtra a luz da tarde sobre as mesas de leitura."],
+        [
+          "A sala de madeira",
+          "Uma parede de blocos de madeira empilhados filtra a luz da tarde sobre as mesas de leitura.",
+        ],
       ],
     },
     advisor: {
@@ -235,10 +237,10 @@ export default {
           "Visita ao local",
           "Percorremos pela manhã os trajetos de funcionários e visitantes e indicamos os obstáculos na planta.",
         ],
-        ["Estudo de viabilidade", "Compare duas plantas, a faixa de custos e o que pode ser preservado."],
+        ["Estudo de viabilidade", "Compare duas plantas, estime a faixa de custos e liste o que pode ser preservado."],
         [
           "Revisão do projeto",
-          "Revisão independente antes da licitação sobre acesso, materiais e manutenção a longo prazo.",
+          "Revisão independente antes da licitação sobre acessibilidade, materiais e manutenção de longo prazo.",
         ],
       ],
     },
@@ -251,7 +253,7 @@ export default {
       items: [
         [
           "Andares de escritórios",
-          "Escolha uma sala mobiliada para oito ou um andar inteiro com salas de reunião próprias.",
+          "Escolha uma sala mobiliada para oito pessoas ou um andar inteiro com salas de reunião próprias.",
         ],
         [
           "Como chegar",
@@ -287,7 +289,7 @@ export default {
       items: [
         ["Identidade", "Logotipo, paleta de cores e sistema tipográfico testados em placas, embalagens e telas."],
         ["Campanha", "Da seleção do elenco às imagens finais, uma só equipe criativa acompanha o projeto."],
-        ["Publicação", "Edições impressas sazonais, catálogos de moda e digitais, com acompanhamento gráfico."],
+        ["Publicação", "Edições impressas sazonais, lookbooks e catálogos digitais, com acompanhamento gráfico."],
       ],
     },
     puppet: {
@@ -337,7 +339,10 @@ export default {
           "Transformar",
           "Mapeie os campos recebidos para o formato esperado pelo aplicativo. Confira o resultado com o registro de exemplo.",
         ],
-        ["Enviar", "Defina o destino e teste um registro. Ative as execuções agendadas quando a prévia corresponder."],
+        [
+          "Enviar",
+          "Defina o destino e teste um registro. Ative as execuções agendadas quando a prévia estiver correta.",
+        ],
       ],
     },
     citrus: {

@@ -26,83 +26,95 @@ export default {
   "copilot.starter.unavailable": "No s’ha pogut consultar {sources}.",
   "copilot.adminReview.ownership": "Dominis · Verifica la propietat amb DNS. Això no afegeix cap soci de confiança.",
   "copilot.adminReview.shortcut":
-    "Amagar una drecera només canvia la teva vista. Desactivar el servei afecta tothom. Quina pàgina o barra lateral vols dir? No hi ha canvis.",
+    "Amagar una drecera només canvia la teva vista. Desactivar el servei afecta tothom. Quina pàgina o barra lateral vols dir? No s’ha fet cap canvi.",
   "copilot.adminReview.urgency":
     "El públic determina qui rep l’avís. La urgència pot activar els telèfons, però no confirma la recepció. No s’ha enviat res.",
   "copilot.adminReview.indexHelp":
-    "Obre el fitxer original amb el teu compte. Si no hi tens accés, consulta el propietari. Si s’obre, comprova que la font estigui indexada i al dia. No s’ha refet l’índex.",
+    "Obre el fitxer original amb el teu compte. Si no hi tens accés, demana-l’hi al propietari. Si s’obre, comprova que la font estigui indexada i al dia. No s’ha refet l’índex.",
   "copilot.adminReview.myNotifications": "Configuració de les meves notificacions",
   "copilot.adminReview.signIn":
     "Inicia la sessió al correu des de l’aplicació o el lloc web oficial. No comparteixis contrasenyes ni codis de verificació al xat.",
   "copilot.adminReview.ask": "Demana-ho a un administrador",
-  "copilot.adminReview.preview": "Un sol administrador rebrà aquest resum, sense el xat ni els fitxers. {summary}",
-  "copilot.adminReview.unverified": "Resultat sense verificar. Revisa la consola.",
+  "copilot.adminReview.preview":
+    "Vols enviar només aquest resum a un administrador de l’organització? El xat i els fitxers es mantenen privats. {summary}",
+  "copilot.adminReview.unverified": "Encara no es pot verificar el resultat. Comprova l’estat actual a Administració.",
   "copilot.adminReview.task.notice": "Envia un avís urgent a tota l’organització",
   "copilot.adminReview.task.office": "Desactiva les eines de documents",
-  "copilot.adminReview.task.files": "Revisa l’accés a Drive. És obligatori i no es pot desactivar.",
+  "copilot.adminReview.task.files": "Revisa l’accés a Drive. Aquest servei obligatori no es pot desactivar.",
   "copilot.adminReview.task.suite": "Desactiva el paquet de l’assistent d’IA",
   "copilot.adminReview.task.domains": "Limita la col·laboració externa als dominis de confiança",
   "copilot.adminReview.task.transport": "Exigeix HTTPS a l’organització",
-  "copilot.adminReview.required": "Reviseu i confirmeu personalment a Administració.",
-  "copilot.adminReview.contact": "Contacteu amb un administrador autoritzat. Cap enviament ni canvi.",
-  "copilot.adminReview.unavailable": "Eines no disponibles. Sense canvis.",
-  "copilot.adminReview.open": "Revisar a Administració",
-  "copilot.adminReview.notice": "Reviseu destinataris, canals i urgència. Enviament irreversible. Res enviat.",
-  "copilot.adminReview.service": "Afecta tota l’organització. Reviseu dependències i tasques. Sense canvis.",
-  "copilot.adminReview.suite": "Reviseu dependències i models necessaris. Sense canvis.",
+  "copilot.adminReview.required": "Revisa i envia aquest canvi personalment a Administració.",
+  "copilot.adminReview.contact":
+    "Un administrador autoritzat ha de revisar aquesta sol·licitud. Posa’t en contacte amb un administrador de l’organització. No s’ha enviat ni modificat res.",
+  "copilot.adminReview.unavailable":
+    "Aquest espai de treball no ofereix les eines d’administració necessàries. No s’ha fet cap canvi.",
+  "copilot.adminReview.open": "Revisa a Administració",
+  "copilot.adminReview.notice":
+    "Avisos · Tria els destinataris, els canals de lliurament i la urgència. Un cop enviat, no es pot desfer. No s’ha enviat cap avís.",
+  "copilot.adminReview.service":
+    "Aplicacions · Desactivar un servei afecta tothom a l’organització actual. Comprova primer les dependències i les tasques en curs. No s’ha modificat cap servei.",
+  "copilot.adminReview.suite":
+    "Paquets de funcions · Revisa els canvis vinculats i els requisits de models per a aquesta organització. No s’ha modificat cap paquet.",
   "copilot.adminReview.domains":
-    "Proveu el domini abans de limitar fitxers, invitacions i missatges. Impacte desconegut. Sense canvis.",
-  "copilot.adminReview.transport": "Exigir HTTPS pot bloquejar l’accés. Comproveu la connexió. Sense canvis.",
-  "copilot.adminReview.account": "Reviseu les normes d’accés o sincronització. Sense canvis.",
-  "copilot.adminReview.attention": "Trieu aplicació i tipus. P0 emet avisos urgents. Sense canvis.",
-  "copilot.adminReview.knowledge": "Comproveu font, índex i text accessible. Reconstrucció general no iniciada.",
-  "copilot.adminReview.scim": "El control SCIM bloqueja l’edició manual. Reviseu l’aprovisionament.",
-  "copilot.adminReview.certificate": "Reviseu certificat i adreça abans d’exigir HTTPS.",
-  "copilot.source.scheduled": "Espereu que es confirmi el resultat. «{plan}» indica el que hi ha previst.\n{rule}",
+    "Dominis de confiança · Prova un domini abans de restringir la compartició de fitxers, les invitacions de convidats i els missatges externs. No se sap quantes persones en resultarien afectades. No s’ha modificat cap regla.",
+  "copilot.adminReview.transport":
+    "Connexions xifrades · Exigir HTTPS pot impedir l’accés als administradors. Verifica primer la connexió actual. La política no s’ha modificat.",
+  "copilot.adminReview.account":
+    "Comptes i polítiques d’inici de sessió · Cerca la configuració d’inici de sessió o de sincronització del directori per tasca. Revisa cada canvi per separat. No s’ha fet cap canvi.",
+  "copilot.adminReview.attention":
+    "Prioritats de notificació · Selecciona una aplicació i un tipus. P0 envia alertes urgents. No s’ha modificat cap substitució de l’organització.",
+  "copilot.adminReview.knowledge":
+    "Coneixement · Selecciona una font, comprova la indexació i cerca una frase que puguis llegir. Una reconstrucció completa afecta tota l’organització. No s’ha iniciat cap reconstrucció.",
+  "copilot.adminReview.scim":
+    "SCIM · Prendre el control de l’arbre de departaments desactiva l’edició manual. Comprova l’aprovisionament abans de canviar la propietat.",
+  "copilot.adminReview.certificate":
+    "HTTPS i confiança dels dispositius · Comprova el certificat i l’adreça abans d’exigir HTTPS.",
+  "copilot.source.scheduled": "Espera que es confirmi el resultat. «{plan}» és una programació.\n{rule}",
   "copilot.source.taskDone": "La tasca «{title}» està marcada com a completada. Es compleix el requisit de la tasca.",
   "copilot.source.approved": "S’ha aprovat «{title}». Es compleix el requisit d’aprovació.",
   "copilot.source.separate":
-    "Els registres fan referència a subjectes diferents. Comproveu-los per separat abans d’aplicar una condició a un altre subjecte.",
-  "copilot.source.scope": "Abans de continuar, comproveu els requisits i el registre actual dins d’un mateix projecte.",
+    "Els registres esmenten subjectes diferents. Comprova’ls per separat abans d’aplicar una condició a un altre subjecte.",
+  "copilot.source.scope": "Abans de continuar, comprova els requisits i el registre actual dins d’un mateix projecte.",
   "copilot.source.alternative":
-    "No he pogut verificar que es compleixi cap de les condicions alternatives. Confirmeu quina s’ha complert.",
+    "No he pogut verificar que es compleixi cap alternativa vàlida. Confirma quina condició s’ha complert.",
   "copilot.source.requestedPeriod":
-    "Els períodes són diferents. Abans d’establir una classificació, obteniu xifres reals comparables de {period}. No les substituïu per totals ni mitjanes d’altres períodes.",
+    "Els períodes són diferents. Obtén xifres comparables per a {period} abans de classificar-les.",
   "copilot.source.taskOpen":
-    "La tasca «{title}» continua oberta. Abans de continuar, comproveu la feina i marqueu la tasca com a completada.",
+    "Espera. La tasca «{title}» encara és oberta. Verifica la feina i marca-la primer com a completada.",
   "copilot.source.approvalOpen":
-    "No consta l’aprovació de «{title}». Comproveu la sol·licitud i el resultat abans de continuar.",
-  "copilot.source.ambiguous": "Hi ha diversos registres amb aquest nom. Confirmeu quin s’aplica abans de continuar.",
-  "copilot.source.verify": "Les proves no permeten confirmar «{condition}». Verifiqueu primer aquest requisit previ.",
+    "Espera. No consta cap aprovació per a «{title}». Comprova la sol·licitud abans de continuar.",
+  "copilot.source.ambiguous": "Hi ha diversos registres amb aquest nom. Confirma quin s’aplica abans de continuar.",
+  "copilot.source.verify": "Les dades no permeten confirmar «{condition}». Verifica primer aquest requisit previ.",
   "copilot.source.revision": "Revisió núm. {revision}",
   "copilot.source.period":
-    "Les fonts seleccionades no permeten verificar la xifra de {subject} per al període {period}. Obteniu la xifra real. No la substituïu per totals ni mitjanes d’altres períodes.",
+    "Les fonts seleccionades no permeten confirmar la xifra de {subject} per al període {period}. Obtén la xifra real. Una mitjana d’un altre període no la pot substituir.",
   "copilot.source.periods":
-    "Les xifres corresponen a períodes diferents. Per comparar-les, necessiteu dades del mateix període.",
+    "Les xifres corresponen a períodes diferents. Per comparar-les, calen dades del mateix període.",
   "copilot.source.gap": "No hi ha prou proves per prendre una decisió.",
   "copilot.source.units": "Les unitats són diferents. No s’ha pogut verificar cap base de conversió comuna.",
   "copilot.source.watch":
-    "La font de «{alias}» esmenta «{state}», un estat que la vostra organització ha marcat per revisar. Comproveu l’estat actual abans de continuar.",
+    "La font de «{alias}» esmenta «{state}», que la teva organització ha marcat per revisar. Comprova’n l’estat actual abans de continuar.",
   "copilot.source.pending":
-    "Els registres encara no demostren que es compleixin tots els requisits. Comproveu les condicions pendents abans de continuar.",
-  "copilot.source.year": "La data no indica l’any. Confirmeu-lo abans de comparar les dates.",
+    "Els registres encara no demostren que es compleixin tots els requisits. Confirma les condicions pendents abans de continuar.",
+  "copilot.source.year": "La data no indica l’any. Confirma’l abans de comparar les dates.",
   "copilot.source.outside":
-    "La data {estimate} és posterior al final del termini, el {end} (+{days} d). Comproveu l’acord vigent abans de treure’n conclusions.",
+    "La data {estimate} cau {days} dies després que acabi el termini el {end}. Comprova l’acord vigent abans de treure’n conclusions.",
   "copilot.source.window":
-    "La data prevista, {estimate}, és posterior al final del termini acordat, el {end} (+{days} d). El resultat encara és incert. Confirmeu qualsevol canvi abans de comptar-hi.",
+    "La data prevista, {estimate}, és {days} dies posterior al final del termini requerit el {end}. El resultat continua sent incert. Confirma qualsevol canvi abans de comptar-hi.",
   "copilot.source.forecast": "El resultat encara és incert. Cal confirmar l’estimació.",
   "copilot.source.delta": " La diferència prevista és de {delta}.",
   "copilot.source.unverified":
-    "No he pogut verificar la resposta amb les fonts seleccionades. Consulteu els fragments següents.",
+    "No he pogut verificar la resposta amb les fonts seleccionades. Consulta els fragments següents.",
   "copilot.output.editNotSaved":
-    "No he pogut comprovar si s’ha desat el canvi. Reviseu el fragment seleccionat i torneu-ho a provar.",
+    "No he pogut verificar si s’ha desat el canvi. Revisa el fragment seleccionat i torna-ho a provar.",
   "copilot.output.reviewDraft":
-    "El canvi s’ha desat en un esborrany. L’original es manté intacte. Compareu les versions a «Canvis pendents» abans de decidir.",
+    "L’edició és en un esborrany. L’original no s’ha modificat. Compara les versions a «Canvis pendents» abans de decidir.",
   "copilot.output.preferenceUnderstood": "Entesos. Ho tindré en compte en aquesta conversa.",
   "copilot.output.memoryNotSaved":
-    "Això no s’ha desat a la meva memòria i no ho seguiré més endavant. Ho podeu afegir a «Configuració», a l’apartat «Memòria».",
+    "Això no s’ha desat a la meva memòria i no ho aplicaré més endavant. Ho pots afegir a «Configuració», a l’apartat «Memòria».",
   "copilot.output.memoryOff":
-    "La meva memòria està desactivada. Això no s’ha desat i no ho seguiré més endavant. Si la vostra organització ho permet, podeu activar-la a «Configuració», a l’apartat «Memòria».",
+    "La meva memòria està desactivada, així que això no s’ha desat i no ho aplicaré més endavant. Si la teva organització ho permet, pots activar la memòria a «Configuració», a l’apartat «Memòria».",
   "copilot.attachment.noText":
     "No hi ha text llegible al fitxer. Revisa la configuració d’OCR dels escanejos o proporciona una còpia amb text seleccionable.",
   "copilot.briefing.calendar": "Calendari",
@@ -132,7 +144,7 @@ export default {
     "S’ha esgotat el pressupost de l’agent per a aquesta reunió. El model ha deixat de respondre en aquesta trucada. Els subtítols i controls de l’amfitrió continuen disponibles.",
   "copilot.call.decisions": "Últimes decisions: {items}",
   "copilot.call.limit":
-    "S’ha assolit el límit per hora. L’agent ha aturat les intervencions espontànies durant la resta de l’hora. Crida’l pel nom si necessites una resposta.",
+    "S’ha assolit el límit de crides per a aquesta hora. L’agent ha pausat les intervencions espontànies. Dirigeix-t’hi pel nom si necessites una resposta.",
   "copilot.call.notes": "Notes de la sèrie: {items}",
   "copilot.call.openItems": "Tasques pendents: {items}",
   "copilot.call.parked": "Temes ajornats: {items}",
@@ -150,8 +162,8 @@ export default {
   "copilot.firstHour.partnerReason":
     "El company que has convidat ja és aquí. Crea una tasca que tots dos pugueu seguir.",
   "copilot.firstHour.star": "Destaca «{name}»",
-  "copilot.firstHour.starReason": "Acabes de penjar aquest fitxer. Si hi poses una estrella, apareixerà a «Destacats».",
-  "copilot.firstHour.starUpload": "Destaca el fitxer penjat",
+  "copilot.firstHour.starReason": "Acabes de pujar aquest fitxer. Si hi poses una estrella, apareixerà a «Destacats».",
+  "copilot.firstHour.starUpload": "Destaca el fitxer pujat",
   "copilot.firstHour.text":
     "Has activat l’ajuda proactiva en aquest espai. Obre «Sol·licituds» per revisar, aprovar o rebutjar propostes. A «Permisos i aprovacions» pots consultar l’activitat i desfer les accions compatibles.",
   "copilot.firstHour.title": "Desa «El meu primer dia amb l’agent de l’espai de treball» a Els meus fitxers",
@@ -237,7 +249,7 @@ export default {
   "copilot.minutes.mentionedOwnerTime": "{task} (nom esmentat: {name}, moment esmentat: {time})",
   "copilot.minutes.mentionedTime": "{task} (moment esmentat: {time})",
   "copilot.notify.approvedHighlightsContents": "{text}",
-  "copilot.notify.attendeeHighlights": "Punts destacats de la reunió de l’organitzador",
+  "copilot.notify.attendeeHighlights": "Punts destacats de la reunió enviats per l’organitzador",
   "copilot.notify.attendeeNotes": "Notes privades de l’agent que hi va assistir per tu",
   "copilot.notify.attendeeNotesBody": "{text}",
   "copilot.notify.conversation.callback": "És l’hora de la trucada que vas programar.",
@@ -249,7 +261,7 @@ export default {
   "copilot.notify.conversation.plan": "L’assistent ha preparat un seguiment perquè el revisis.",
   "copilot.notify.conversation.projects": "Els teus projectes requereixen atenció",
   "copilot.notify.learning.memory": "Vols desar aquesta preferència recurrent?",
-  "copilot.notify.learning.knowledge": "Revisa els temes recurrents i les fonts.",
+  "copilot.notify.learning.knowledge": "Revisa els temes recurrents abans d’afegir una definició de negoci.",
   "copilot.notify.learning.skill": "Has repetit una tasca. Revisa l’habilitat suggerida.",
   "copilot.learning.preference":
     "Has dit «{preference}» en tres dies diferents. Si vols que ho tingui en compte en converses futures, demana’m que ho recordi.",
@@ -281,31 +293,39 @@ export default {
   "copilot.notify.feedback.spike.title": "Augment de comentaris negatius sobre la IA a {target}",
   "copilot.notify.meetingRecapLink": "Ja està disponible l’acta d’una reunió a la qual vas faltar",
   "copilot.notify.pendingChange.body": "{facts}",
-  "copilot.notify.pendingChange.cellsAdded": "Cel·les afegides: {count, number}",
-  "copilot.notify.pendingChange.cellsChanged": "Cel·les modificades: {count, number}",
-  "copilot.notify.pendingChange.cellsRemoved": "Cel·les eliminades: {count, number}",
-  "copilot.notify.pendingChange.formulasChanged": "Fórmules modificades: {count, number}",
-  "copilot.notify.pendingChange.paragraphsAdded": "Paràgrafs afegits: {count, number}",
-  "copilot.notify.pendingChange.paragraphsChanged": "Paràgrafs modificats: {count, number}",
-  "copilot.notify.pendingChange.paragraphsRemoved": "Paràgrafs eliminats: {count, number}",
+  "copilot.notify.pendingChange.cellsAdded": "{count, plural, one {# cel·la afegida} other {# cel·les afegides}}",
+  "copilot.notify.pendingChange.cellsChanged":
+    "{count, plural, one {# cel·la modificada} other {# cel·les modificades}}",
+  "copilot.notify.pendingChange.cellsRemoved": "{count, plural, one {# cel·la eliminada} other {# cel·les eliminades}}",
+  "copilot.notify.pendingChange.formulasChanged":
+    "{count, plural, one {# fórmula modificada} other {# fórmules modificades}}",
+  "copilot.notify.pendingChange.paragraphsAdded":
+    "{count, plural, one {# paràgraf afegit} other {# paràgrafs afegits}}",
+  "copilot.notify.pendingChange.paragraphsChanged":
+    "{count, plural, one {# paràgraf modificat} other {# paràgrafs modificats}}",
+  "copilot.notify.pendingChange.paragraphsRemoved":
+    "{count, plural, one {# paràgraf eliminat} other {# paràgrafs eliminats}}",
   "copilot.notify.pendingChange.review": "Compara l’esborrany amb l’original abans de fusionar-los.",
   "copilot.notify.pendingChange.request.recipients":
     "Destinataris: {names}{more, plural, =0 {} other { (+{more, number})}}",
   "copilot.notify.pendingChange.request.external": "Afecta tercers fora de l’organització",
   "copilot.notify.pendingChange.request.externalNames": "Afecta tercers fora de l’organització ({names})",
   "copilot.notify.pendingChange.request.amounts": "Imports: {amounts}",
-  "copilot.notify.pendingChange.request.people": "Persones afectades: {count, number}",
+  "copilot.notify.pendingChange.request.people": "{count, plural, one {Afecta # persona} other {Afecta # persones}}",
   "copilot.notify.pendingChange.request.irreversible": "Un cop confirmat, no es pot desfer",
   "copilot.notify.pendingChange.request.review": "Revisa els detalls abans de confirmar.",
-  "copilot.notify.pendingChange.rowsAdded": "Files afegides: {count, number}",
-  "copilot.notify.pendingChange.rowsChanged": "Files modificades: {count, number}",
-  "copilot.notify.pendingChange.rowsRemoved": "Files eliminades: {count, number}",
-  "copilot.notify.pendingChange.sheetsAdded": "Fulls afegits: {count, number}",
-  "copilot.notify.pendingChange.sheetsDeleted": "Fulls eliminats: {count, number}",
-  "copilot.notify.pendingChange.slidesAdded": "Diapositives afegides: {count, number}",
-  "copilot.notify.pendingChange.slidesChanged": "Diapositives modificades: {count, number}",
-  "copilot.notify.pendingChange.slidesRemoved": "Diapositives eliminades: {count, number}",
-  "copilot.notify.pendingChange.tablesDeleted": "Taules eliminades: {count, number}",
+  "copilot.notify.pendingChange.rowsAdded": "{count, plural, one {# fila afegida} other {# files afegides}}",
+  "copilot.notify.pendingChange.rowsChanged": "{count, plural, one {# fila modificada} other {# files modificades}}",
+  "copilot.notify.pendingChange.rowsRemoved": "{count, plural, one {# fila eliminada} other {# files eliminades}}",
+  "copilot.notify.pendingChange.sheetsAdded": "{count, plural, one {# full afegit} other {# fulls afegits}}",
+  "copilot.notify.pendingChange.sheetsDeleted": "{count, plural, one {# full eliminat} other {# fulls eliminats}}",
+  "copilot.notify.pendingChange.slidesAdded":
+    "{count, plural, one {# diapositiva afegida} other {# diapositives afegides}}",
+  "copilot.notify.pendingChange.slidesChanged":
+    "{count, plural, one {# diapositiva modificada} other {# diapositives modificades}}",
+  "copilot.notify.pendingChange.slidesRemoved":
+    "{count, plural, one {# diapositiva eliminada} other {# diapositives eliminades}}",
+  "copilot.notify.pendingChange.tablesDeleted": "{count, plural, one {# taula eliminada} other {# taules eliminades}}",
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body":
     "Aquesta confirmació feta només amb una targeta s’ha seleccionat per a una verificació humana.",
@@ -328,7 +348,7 @@ export default {
     "{effect, select, external {Això surt de l’espai de treball. } destructive {Això no es pot desfer. } other {}}L’agent ho pregunta abans. {basis}",
   "copilot.policy.basis": "«{rule}» és «{value}». Origen: {level}{locked, select, yes { (bloquejat)} other {}}.",
   "copilot.policy.explains":
-    "{decision, select, allowed {L’agent ho pot utilitzar.} ask {L’agent ho pregunta abans a la seva persona.} other {L’agent no ho pot utilitzar.}} {basis}",
+    "{decision, select, allowed {L’agent ho pot utilitzar.} ask {L’agent ho pregunta primer a la persona.} other {L’agent no ho pot utilitzar.}} {basis}",
   "copilot.policy.forbidden": "{level} no ho permet.",
   "copilot.policy.forbids": "Les regles de l’agent ho prohibeixen. {basis} No ho tornis a provar.",
   "copilot.policy.group": "un grup",
@@ -339,7 +359,7 @@ export default {
   "copilot.policy.level.organization": "L’organització",
   "copilot.policy.level.person": "La configuració personal",
   "copilot.policy.limit": "{level} permet com a màxim «{value}».",
-  "copilot.policy.locked": "Bloquejat per {level}: {reason}",
+  "copilot.policy.locked": "Bloquejat ({level}): {reason}",
   "copilot.policy.refused": "No es pot assignar {value} a {key} per a aquest agent. {reason}",
   "copilot.policy.refuses":
     "{what, select, appointing {Aquí no es poden designar agents per a aquesta funció.} hearing {Aquí els agents no poden escoltar reunions.} guests {Els agents no poden escoltar reunions mentre hi ha convidats.} managed {Aquí els agents d’espai no poden funcionar en mode gestionat.} other {Aquí no es poden designar agents de l’organització als espais.}} {basis}",
@@ -410,7 +430,7 @@ export default {
   "copilot.device.refused.rule": "La teva organització no permet aquest agent als ordinadors personals.",
   "copilot.device.refused.permission": "La teva organització no permet concedir aquest permís.",
   "copilot.device.refused.held":
-    "{name} només funciona com al teu propi terminal. Suprimeix-lo si no vols que sigui així.",
+    "{name} només funciona com al teu propi terminal. Si ja no el vols fer servir així, suprimeix-lo.",
   "copilot.device.refused.unknown": "Aquest agent ja no està connectat.",
   "copilot.device.refused.there": "Aquest permís només es pot concedir al mateix ordinador.",
   "copilot.device.refused.choice": "L’agent no ofereix aquest model, aquest esforç o aquesta velocitat.",
@@ -426,12 +446,13 @@ export default {
   "copilot.device.refused.task": "Aquesta feina ja no es conserva.",
   "copilot.device.offline": "{device} no té connexió. Obre-hi Open Workspace i torna-ho a provar.",
   "copilot.review.capacity":
-    "Per a {amount}, amb un màxim de {limit} per grup i {reserve} grups de reserva, calen almenys {minimum} grups. Ho torno a calcular?",
-  "copilot.review.equation": "El càlcul no quadra. {left} {op} {right} = {value}. Ho torno a calcular?",
+    "Per a {amount}, amb un màxim de {limit} per grup, incloent-hi {reserve} de reserva, el mínim és {minimum}. Ho torno a calcular o revisem les dades?",
+  "copilot.review.equation":
+    "El càlcul no quadra. {left} {op} {right} = {value}. Ho torno a calcular o revisem les dades?",
   "copilot.review.recalculate": "Corregeix amb {calculation}",
   "copilot.review.showInputs": "Mostra primer les dades i les fonts",
   "copilot.review.file":
-    "No he pogut verificar un fitxer esmentat. Pots compartir una còpia llegible o indicar com continuar?",
+    "No he pogut verificar un fitxer que has esmentat. Pots compartir-ne una còpia llegible o indicar-me com continuar?",
   "copilot.review.narrow":
     "Hi ha massa material per a una sola resposta. Respon només amb el nom del fitxer. Quin llegeixo primer?",
   "copilot.review.missing": "Com continuo? Pots afegir aquí les dades que falten.",
@@ -449,7 +470,7 @@ export default {
   "copilot.device.ask.read": "{name} a {device} vol llegir: {title}",
   "copilot.device.ask.fetch": "{name} a {device} vol obrir: {title}",
   "copilot.device.ask.other": "{name} a {device} et demana permís: {title}",
-  "copilot.device.problem.signed_out": "{name} té la sessió tancada a {device}. Inicia-la allà.",
+  "copilot.device.problem.signed_out": "{name} té la sessió tancada a {device}. Inicia la sessió allà primer.",
   "copilot.device.problem.no_key": "{name} no té cap clau d’API vàlida a {device}. Afegeix-n’hi una allà.",
   "copilot.device.problem.missing": "{name} ja no està instal·lat a {device}.",
   "copilot.device.problem.failed": "{name} no s’inicia a {device}. Comprova-ho allà a la configuració.",

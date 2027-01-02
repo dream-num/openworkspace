@@ -71,11 +71,11 @@ const recorderMessages = {
   "ja-JP": {
     details: [
       "会議の録画はこの Open Workspace サーバーで実行されます。",
-      "参加者が追加のソフトウェアをインストールする必要はありません。",
+      "参加者に追加のソフトウェアは不要です。",
       "デプロイ管理者が許可するまで録画は無効です。",
       "許可後は、組織が無効にしていない限り、主催者と共同主催者が録画できます。",
     ],
-    download: "このサーバーは GitHub から FFmpeg と ffprobe（LGPL）を、Cisco から直接 OpenH264 をダウンロードします。",
+    download: "GitHub から FFmpeg と ffprobe（LGPL）を、Cisco から直接 OpenH264 をこのサーバーにダウンロードします。",
     later: (retry) => `Enter キーでスキップします。後でインストールするには ${retry} を実行してください。`,
     ask: "このサーバーに会議の録画ツールをインストールしますか？",
   },
@@ -106,7 +106,7 @@ const recorderMessages = {
     details: [
       "Besprechungen werden auf diesem Open Workspace-Server aufgezeichnet.",
       "Teilnehmende benötigen keine zusätzliche Software.",
-      "Die Aufzeichnung bleibt deaktiviert, bis die Bereitstellungsverwaltung sie erlaubt.",
+      "Die Aufzeichnung bleibt deaktiviert, bis die Bereitstellungs-Administration sie erlaubt.",
       "Danach können Gastgeber und Co-Gastgeber aufzeichnen, sofern ihre Organisation dies nicht untersagt.",
     ],
     download: "Dieser Server lädt FFmpeg und ffprobe (LGPL) von GitHub und OpenH264 direkt von Cisco herunter.",
@@ -174,9 +174,9 @@ const recorderMessages = {
       "Spotkania są nagrywane na tym serwerze Open Workspace.",
       "Uczestnicy nie potrzebują dodatkowego oprogramowania.",
       "Nagrywanie jest wyłączone, dopóki administrator wdrożenia na nie nie zezwoli.",
-      "Potem prowadzący i współprowadzący mogą nagrywać, o ile ich organizacja nie wyłączy tej funkcji.",
+      "Prowadzący i współprowadzący mogą wtedy nagrywać, o ile ich organizacja nie wyłączy tej funkcji.",
     ],
-    download: "Serwer pobierze FFmpeg i ffprobe (LGPL) z GitHub oraz OpenH264 bezpośrednio od Cisco.",
+    download: "Serwer pobierze FFmpeg i ffprobe (LGPL) z serwisu GitHub oraz OpenH264 bezpośrednio od Cisco.",
     later: (retry) => `Naciśnij Enter, aby pominąć. Aby zainstalować narzędzia później, uruchom ${retry}.`,
     ask: "Zainstalować narzędzia do nagrywania spotkań na tym serwerze?",
   },
@@ -199,13 +199,13 @@ const recorderMessages = {
       "Perekaman tetap nonaktif sampai diizinkan oleh administrator penerapan.",
       "Setelah itu, penyelenggara dan rekan penyelenggara dapat merekam kecuali organisasi mereka menonaktifkannya.",
     ],
-    download: "Server ini akan mendownload FFmpeg dan ffprobe (LGPL) dari GitHub serta OpenH264 langsung dari Cisco.",
+    download: "Server ini akan mengunduh FFmpeg dan ffprobe (LGPL) dari GitHub serta OpenH264 langsung dari Cisco.",
     later: (retry) => `Tekan Enter untuk melewati langkah ini. Untuk menginstal nanti, jalankan ${retry}.`,
     ask: "Instal alat perekaman rapat di server ini?",
   },
   "vi-VN": {
     details: [
-      "Cuộc họp được ghi trên máy chủ Open Workspace này.",
+      "Tính năng ghi cuộc họp chạy trên máy chủ Open Workspace này.",
       "Người tham gia không cần cài đặt phần mềm bổ sung.",
       "Chức năng ghi vẫn tắt cho đến khi quản trị viên triển khai cho phép.",
       "Sau đó, người chủ trì và đồng chủ trì có thể ghi cuộc họp trừ khi tổ chức của họ tắt tính năng này.",
@@ -229,7 +229,7 @@ const recorderMessages = {
     details: [
       "ضبط جلسه روی این سرور Open Workspace انجام می‌شود.",
       "شرکت‌کنندگان به نرم‌افزار دیگری نیاز ندارند.",
-      "ضبط تا زمانی که مدیر استقرار اجازه ندهد خاموش می‌ماند.",
+      "ضبط تا زمانی که مدیر استقرار اجازه ندهد غیرفعال می‌ماند.",
       "سپس میزبان‌ها و میزبان‌های مشترک می‌توانند جلسه را ضبط کنند، مگر اینکه سازمانشان این قابلیت را غیرفعال کند.",
     ],
     download: "این سرور FFmpeg و ffprobe ‏(LGPL) را از GitHub و OpenH264 را مستقیماً از Cisco بارگیری می‌کند.",
@@ -254,10 +254,10 @@ export const installerMessages = {
     core: (names: string[]) =>
       "Choose the features of this workspace. The core is always installed: " + names.join(", ") + ".",
     option: (name: string, description: string) => `${name}: ${description}`,
-    choose: "Type the numbers to tick or untick, separated by spaces, or press Enter to install these: ",
+    choose: "Type the numbers to select or deselect, separated by spaces, or press Enter to install these: ",
     invalid: (value: string) => `${value} is not one of the numbers.`,
     unknown: (ids: string[], available: string[]) =>
-      `${ids.join(", ")} ${ids.length === 1 ? "is" : "are"} no feature. There are ${available.join(", ")}.`,
+      `${ids.join(", ")} ${ids.length === 1 ? "is" : "are"} no feature. Available features: ${available.join(", ")}.`,
     planned: (ids: string[]) => `${ids.join(", ")} ${ids.length === 1 ? "is" : "are"} planned and not built yet.`,
     installing: (ids: string[], path: string) => `Installing ${ids.length} features in ${path}: ${ids.join(", ")}.`,
   },

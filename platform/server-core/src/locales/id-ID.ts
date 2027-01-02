@@ -18,8 +18,8 @@ export default {
     "Hanya administrator organisasi, atau administrator departemen ini dengan izin yang sesuai, yang dapat melakukannya.",
   "workspace.refusal.privilegeMember":
     "Hanya administrator organisasi, atau administrator departemen orang ini dengan izin yang sesuai, yang dapat melakukannya.",
-  "workspace.refusal.changed": "Ini telah berubah sejak Anda membukanya. Muat ulang, lalu ulangi perubahan Anda.",
-  "workspace.refusal.policy": "Organisasi Anda tidak mengizinkan ini. Administrator dapat mengubahnya.",
+  "workspace.refusal.changed": "Data ini telah berubah sejak Anda membukanya. Muat ulang, lalu ulangi perubahan Anda.",
+  "workspace.refusal.policy": "Organisasi Anda tidak mengizinkan tindakan ini. Administrator dapat mengubahnya.",
   "workspace.refusal.joinToken": "Token bergabung ini sudah tidak ada.",
   "workspace.refusal.machine": "Mesin ini tidak lagi menjadi bagian dari klaster.",
 };

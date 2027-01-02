@@ -10,7 +10,7 @@ export const chineseDefaults = {
   numberedQuestion: (number: number) => `问题 ${number}`,
   name: "姓名",
   options: ["选项 1", "选项 2"],
-  confirmation: "已记录您的回答。",
+  confirmation: "已记录你的回答。",
   responses: (title: string) => `${title}（回复）`,
   noQuestions: "模型没有生成可用的新题目，请补充要求后重试。",
   choiceRequired: "请选择已有的单选题、多选题或下拉题。",

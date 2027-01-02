@@ -3,18 +3,18 @@ export default {
   "models.learning.proposal.enable": "Accepta i activa",
   "models.learning.proposal.decline": "Rebutja",
   "models.learning.proposal.weekly":
-    "Proposta setmanal per a {weekday} a les 09:00 ({zone}). Pots canviar l’hora abans d’activar-la. Si només acceptes, es desa un esborrany inactiu. Si la rebutges, no es crea cap flux.",
+    "Proposta d’execució cada {weekday} a les 09:00 ({zone}). Pots canviar l’hora a les propostes de treball abans d’activar-la. «Accepta i activa» fa servir l’hora triada; «Accepta» desa un esborrany inactiu a Fluxos de treball; «Rebutja» no crea cap flux.",
   "models.learning.proposal.weeklyTime": "Cada {weekday} a les {time} ({zone}).",
   "models.learning.proposal.saveDraft": "Desa l’esborrany",
   "models.learning.proposal.enableWeekly": "Activa cada setmana",
-  "models.learning.proposal.varying": "L’horari varia. Desa un esborrany o tria l’hora abans d’activar.",
+  "models.learning.proposal.varying": "L’horari varia. Desa ara un esborrany o tria una hora abans d’activar-lo.",
   "models.learning.proposal.manual":
     "La previsualització no modifica res. Cada execució manual pot enviar una sol·licitud i avisar els revisors i destinataris en còpia. Les persones decideixen.\n{paths}",
-  "models.learning.proposal.preview": "Previsualització",
+  "models.learning.proposal.preview": "Previsualitza",
   "models.learning.proposal.saved": "Obre el flux desat",
-  "models.learning.proposal.inactive": "Desat sense activar. Revisa els passos i la programació a Fluxos.",
-  "models.learning.proposal.active": "Flux activat. Revisa el desencadenant i els passos a Fluxos.",
-  "models.learning.proposal.route": "Revisa les rutes d’aprovació de {count} sol·licituds",
+  "models.learning.proposal.inactive": "Desat sense activar. Revisa els passos i la programació a Fluxos de treball.",
+  "models.learning.proposal.active": "Flux activat. Revisa el desencadenant i els passos a Fluxos de treball.",
+  "models.learning.proposal.route": "Revisa les rutes d’aprovació apreses de {count} sol·licituds",
   "models.learning.proposal.pair": "Tria una habilitat manual, una programació o totes dues. Confirma cada opció.",
   "models.connect.key":
     "El proveïdor ha rebutjat la clau (401). No s’ha desat res. Comprova la clau d’API i torna-ho a provar.",
@@ -41,7 +41,7 @@ export default {
   "models.feature.withheld":
     "Aquest desplegament no ofereix {name}. Els administradors poden oferir-ho traient {id} de {setting}.",
   "models.learning.erasure.notify.body":
-    "Una persona ha demanat que se suprimeixin les seves dades d’aprenentatge. Versions exportades afectades: {count, number} ({releases}). Les versions futures exclouran aquestes dades. Cal tornar a entrenar els models externs que les han utilitzat.",
+    "Una persona ha demanat que se suprimeixin les seves dades d’aprenentatge incloses en {count, plural, one {# versió exportada} other {# versions exportades}} ({releases}). Les versions futures les exclouran; cal tornar a entrenar els models externs que les han utilitzat.",
   "models.learning.erasure.notify.title":
     "La supressió de dades d’aprenentatge afecta les versions exportades de conjunts de dades",
   "models.learning.proposal.flow.body":
@@ -66,7 +66,7 @@ export default {
   "models.release.guardrail.breach.body":
     "S’ha superat un límit de procés o d’atenció i s’ha revertit tot el desplegament del departament. Consulta l’historial de versions d’IA per veure’n els detalls.",
   "models.release.guardrail.breach.title": "P0: S’ha revertit automàticament la versió d’IA {release}",
-  "models.refusal.choice": "Ja no pots triar {model}. Tria un altre model.",
+  "models.refusal.choice": "Ja no pots triar {model}. Selecciona un altre model.",
   "models.refusal.evaluateFirst": "Avalua aquest model abans de promoure’l.",
   "models.refusal.tidy": "La teva organització no té activada la revisió del text dictat en cap entrada de veu.",
   "models.learning.proposal.open": "Obre les teves dades d’aprenentatge",
@@ -74,9 +74,9 @@ export default {
   "models.release.open": "Obre les versions d’IA",
   "models.provider.open": "Obre les connexions d’IA",
   "models.release.guardrail.breach.share":
-    "{measure, select, firstPassYield {Taxa d’èxit al primer intent} overdueShare {Proporció de retards} discardRate {Taxa de descart} cardConfirmRate {Taxa de confirmació de targetes} escalationRate {Taxa d’escalat P0} detailOpenRate {Taxa d’obertura de detalls} badFeedbackRate {Percentatge de «Dolent»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (límit {limit, number, ::percent .#})",
+    "{measure, select, firstPassYield {Taxa d’èxit al primer intent} overdueShare {Proporció de retards} discardRate {Taxa de descart} cardConfirmRate {Taxa de confirmació de targetes} escalationRate {Taxa d’escalat P0} detailOpenRate {Taxa d’obertura de detalls} badFeedbackRate {Taxa de valoracions negatives} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (límit {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number":
     "{measure, select, cycleTime {Durada del cicle en minuts} costPerCase {Cost per cas en USD} satisfaction {Puntuació de satisfacció} throughput {Casos per persona i setmana} p0Alerts {Alertes P0 per persona i dia} timeToDecision {Temps fins a la decisió en minuts} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (límit {limit, number})",
   "models.refusal.replayBudget":
-    "Aquesta repetició costaria uns {cost} i queden {left} del pressupost de repeticions d’aquest mes. Un administrador pot augmentar-lo.",
+    "Aquesta reproducció costaria aproximadament {cost} i queden {left} del pressupost de reproduccions d’aquest mes. Un administrador pot augmentar-lo.",
 };

@@ -3,7 +3,7 @@ export default {
   "organization.admin.privilege.chat.push.manage.description":
     "Escolha quem cada conta de serviço pode notificar. Os proprietários dos grupos gerenciam o envio para as próprias conversas.",
   "organization.trial.domain": "Testar domínio externo",
-  "organization.trial.summary": "Parceiros confiáveis {count} · Domínios verificados {own}",
+  "organization.trial.summary": "Parceiros confiáveis: {count} · Domínios verificados: {own}",
   "organization.trial.hint":
     "Testa apenas esta regra. As demais políticas e os acessos atuais continuam válidos. Não envia nada nem conta pessoas afetadas.",
   "organization.trial.open": "Domínio livre",
@@ -15,7 +15,7 @@ export default {
   "organization.trial.share": "Compartilhamento de arquivos",
   "organization.trial.invite": "Convites para visitantes",
   "organization.trial.message": "Mensagens externas",
-  "organization.trial.enable": "Limitar colaboração externa",
+  "organization.trial.enable": "Restringir colaboração externa",
   "organization.trial.disable": "Remover restrição de domínio",
   "organization.trial.invalid": "Digite o domínio exato sem curingas nem endereço de e-mail.",
   "organization.share.entry": "Compartilhar demonstração",
@@ -24,7 +24,7 @@ export default {
   "organization.share.scope":
     "Envie em particular a alguém de confiança. A pessoa terá acesso como membro de {organization} por 24 horas, incluindo conversas e arquivos compartilhados. Se a telefonia estiver ativa, só será possível ligar para ramais da organização.",
   "organization.share.searchExtension": "Buscar por nome, cargo, departamento ou ramal",
-  "organization.share.search": "Buscar nome, cargo ou departamento",
+  "organization.share.search": "Buscar por nome, cargo ou departamento",
   "organization.share.noMatch": "Nenhuma conta encontrada.",
   "organization.share.copy": "Copiar dados de acesso",
   "organization.share.copyHint": "Copiar link, usuário e senha temporária de {name}.",
@@ -34,7 +34,7 @@ export default {
   "organization.share.manualFor": "Selecionar e copiar dados de {name}",
   "organization.share.calls": "Seu ramal é {number}. Após fazer login, abra Chamadas em {link}.",
   "organization.share.details":
-    "{organization} · {name}\nAcesso {link}\nUsuário {username}\nSenha temporária {password}\nAcesso até {date}",
+    "{organization} · {name}\nAcesso: {link}\nUsuário: {username}\nSenha temporária: {password}\nAcesso até {date}.",
   "organization.share.showDetails": "Mostrar dados de acesso",
   "organization.share.hideDetails": "Ocultar dados de acesso",
   "organization.share.replace": "A senha é exibida uma vez. Revogue o acesso antes de compartilhar novamente.",
@@ -44,14 +44,14 @@ export default {
   "organization.share.revokeMember": "Revogar acesso",
   "organization.share.expires": "Acesso até {date}",
   "organization.share.close": "Fechar",
-  "organization.share.failure": "Falha na atualização. Reabra a janela.",
-  "organization.share.conflict": "Revogue a senha atual primeiro.",
+  "organization.share.failure": "Não foi possível atualizar os dados de acesso. Reabra a janela e tente novamente.",
+  "organization.share.conflict": "Esta conta já tem uma senha. Reabra a janela e revogue o acesso para gerar uma nova.",
   "organization.share.denied": "Este membro não pode usar senha temporária.",
   "organization.share.local":
     "Este endereço só funciona neste dispositivo. Abra um endereço acessível a outras pessoas.",
   "organization.share.hide": "Não mostrar novamente",
   "organization.share.recover": "Compartilhe em Administração › Conta › Pacotes iniciais.",
-  "organization.share.minimize": "Um atalho ficará no canto superior direito do painel.",
+  "organization.share.minimize": "Feche para manter um atalho no canto superior direito do Painel de trabalho.",
   "organization.seats.unlimited": "{active, number} membros ativos · Sem limite",
   "organization.seats.enable": "Limitar número de membros",
   "organization.admin.privilegeModule.rtc": "Chamadas em tempo real",
@@ -67,7 +67,7 @@ export default {
   "organization.adminscopes.scopeHelp":
     "Na próxima etapa, escolha o que essa pessoa poderá gerenciar. A função se limita aos departamentos selecionados e não concede acesso a toda a organização.",
   "organization.adminscopes.selected": "Permissões do departamento (selecionadas: {count})",
-  "organization.adminscopes.subtree": "Inclui subdivisões",
+  "organization.adminscopes.subtree": "Inclui subdepartamentos",
   "organization.adminscopes.single": "Somente este departamento",
   "organization.adminscopes.next": "Próximo",
   "organization.adminscopes.permissions": "Permissões",
@@ -75,11 +75,11 @@ export default {
   "organization.groups.stopMailHint": "Apague o endereço e salve para desativar a lista de e-mails.",
   "organization.groups.viewRule": "Ver regra",
   "organization.groups.departmentExample": "team@example.com",
-  "organization.groups.allSources": "Todas as origens da participação",
-  "organization.groups.filterSource": "Filtrar grupos por origem da participação",
+  "organization.groups.allSources": "Todas as origens dos membros",
+  "organization.groups.filterSource": "Filtrar por origem dos membros",
   "organization.groups.departmentMail": "Endereço da lista de e-mails do departamento",
   "organization.groups.departmentHelp":
-    "As mensagens vão para as discussões em grupo deste departamento e de suas subdivisões. Os membros recebem os e-mails de acordo com suas inscrições. Não há caixa de entrada compartilhada.",
+    "As mensagens vão para as discussões em grupo deste departamento e de seus subdepartamentos. Os membros recebem os e-mails de acordo com suas inscrições. Não há caixa de entrada compartilhada.",
   "organization.organizations.search": "Pesquisar por nome da organização",
   "organization.departments.removeManager": "Desmarcar {name} como gerente do espaço de chat",
   "organization.departments.managerHelp":
@@ -107,7 +107,7 @@ export default {
   "organization.accessReview.action.copy": "Copiar conteúdo",
   "organization.accessReview.action.create_child": "Criar itens",
   "organization.accessReview.action.delete": "Excluir permanentemente",
-  "organization.accessReview.action.download": "Fazer download",
+  "organization.accessReview.action.download": "Baixar",
   "organization.accessReview.action.duplicate": "Fazer uma cópia",
   "organization.accessReview.action.edit": "Editar",
   "organization.accessReview.action.export": "Exportar",
@@ -144,7 +144,7 @@ export default {
   "organization.accessReview.finalRole": "Acesso efetivo",
   "organization.accessReview.freeBusy": "Apenas livre/ocupado",
   "organization.accessReview.grantCount":
-    "{count, plural, one {# concessão de acesso a recursos} other {# concessões de acesso a recursos}}",
+    "{count, plural, one {# concessão de recurso} other {# concessões de recursos}}",
   "organization.accessReview.grantOnly": "Apenas concessão",
   "organization.accessReview.grantsHeading": "Recursos concedidos a este destinatário",
   "organization.accessReview.individual": "Concessão individual",
@@ -238,7 +238,7 @@ export default {
     "Os modelos de aprovação podem indicar essas pessoas como signatárias. A atribuição não concede acesso administrativo.",
   "organization.account.joining": "Quem pode entrar",
   "organization.account.joiningLead":
-    "Quem recebe um convite sempre pode entrar. Escolha quem mais entrará ao fazer login.",
+    "Quem recebe um convite sempre pode entrar. Escolha quem mais pode entrar ao fazer login.",
   "organization.account.lead": "Nome da organização e quem pode entrar.",
   "organization.account.name": "Nome da organização",
   "organization.account.nameLead": "Visível para toda a organização no menu da conta e nos convites.",
@@ -279,7 +279,7 @@ export default {
     "Configure o e-mail de saída para enviar e-mails de ativação automaticamente.",
   "organization.activation.permanent": "Configurar acesso permanente",
   "organization.activation.permanentHint":
-    "Insira o e-mail do funcionário e envie o link de ativação em particular. Quando ele criar uma senha ou chave de acesso, o acesso temporário terminará e a conta será mantida ao remover o modelo.",
+    "Insira o e-mail do funcionário e envie o link de ativação em particular. Ao definir uma senha ou chave de acesso, o acesso temporário termina e a conta é mantida mesmo se o modelo for removido.",
   "organization.activation.memberLead":
     "Gere um código de ativação de uso único com 8 caracteres e um link direto para que o membro defina uma chave de acesso ou senha.",
   "organization.activation.memberTitle": "Código de ativação de {name}",
@@ -304,7 +304,7 @@ export default {
   "organization.admin.organization.units.name": "Departamentos",
   "organization.admin.organization.users.name": "Usuários",
   "organization.admin.privilege.admin.access.read.description":
-    "Explica o acesso efetivo aos recursos de qualquer membro da organização e identifica quem detém privilégios.",
+    "Explica o acesso efetivo de qualquer membro da organização aos recursos e identifica quem tem determinados privilégios.",
   "organization.admin.privilege.admin.access.read.name": "Explicações de acesso",
   "organization.admin.privilege.admin.brand.manage.description":
     "Consulta e atualiza o nome, os logotipos e as configurações de marca da organização.",
@@ -428,7 +428,7 @@ export default {
     "Cria, edita e arquiva definições de marcadores de classificação e sensibilidade do Drive.",
   "organization.admin.privilege.drive.labels.manage.name": "Marcadores de classificação do Drive",
   "organization.admin.privilege.drive.sharing.manage.description":
-    "Pesquisa arquivos da organização, gerencia políticas de compartilhamento e aprovação de arquivos do Drive e concessões de acesso, transfere a propriedade dos arquivos e garante os arquivos iniciais.",
+    "Pesquisa arquivos da organização, gerencia políticas de compartilhamento e aprovação de arquivos do Drive e concessões de acesso, transfere a propriedade dos arquivos e prepara os arquivos iniciais.",
   "organization.admin.privilege.drive.sharing.manage.name":
     "Compartilhamento, aprovações e governança de arquivos no Drive",
   "organization.admin.privilege.exchange.collaboration.read.description":
@@ -453,16 +453,16 @@ export default {
     "Cria, lista e revoga tokens Bearer de provisionamento do diretório SCIM 2.0 e gerencia a propriedade da árvore de departamentos SCIM.",
   "organization.admin.privilege.identity.scim.manage.name": "Tokens de provisionamento SCIM",
   "organization.admin.privilege.identity.serviceaccounts.manage.description":
-    "Cria, atualiza, alterna, revoga e audita contas de serviço e credenciais da organização.",
+    "Cria, atualiza, rotaciona, revoga e audita contas de serviço e credenciais da organização.",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "Contas de serviço",
   "organization.admin.privilege.identity.sessions.manage.description":
     "Lista e encerra sessões ativas dos membros da organização ou dos membros sem função de administrador nos departamentos atribuídos.",
   "organization.admin.privilege.identity.sessions.manage.name": "Controle de sessões de usuário",
   "organization.admin.privilege.identity.sharedagents.manage.description":
-    "Cria e gerencia agentes compartilhados e seus responsáveis nas unidades atribuídas, sem acesso às credenciais.",
+    "Cria e gerencia agentes compartilhados e seus responsáveis nos departamentos atribuídos, sem acesso às credenciais.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Agentes compartilhados",
   "organization.admin.privilege.identity.sso.manage.description":
-    "Cria, edita e remove provedores de identidade de SSO e apps de serviço do IdP da organização e alterna as credenciais.",
+    "Cria, edita e remove provedores de identidade de SSO e apps de serviço do IdP da organização e rotaciona as credenciais.",
   "organization.admin.privilege.identity.sso.manage.name": "Provedores de SSO e apps SAML/OIDC",
   "organization.admin.privilege.identity.transport.read.description":
     "Verifica o estado das conexões criptografadas (HTTPS/TLS) e a configuração de proxies confiáveis da organização.",
@@ -548,7 +548,7 @@ export default {
     "Na organização ou nos departamentos atribuídos, atualiza perfis de membros, gerencia funções, suspensões, remoções, desligamentos, recontratações e exclusões de dados, importa membros por CSV e gerencia convites.",
   "organization.admin.privilege.people.manage.name": "Gerenciamento de pessoas e membros",
   "organization.admin.privilege.projects.policies.draft.description":
-    "Prepara os próprios rascunhos para os departamentos selecionados, sem permissão para publicá-los ou ler rascunhos particulares de outras pessoas.",
+    "Prepara os próprios rascunhos de políticas para os departamentos atribuídos, sem permissão para publicá-los ou ler rascunhos particulares de outras pessoas.",
   "organization.admin.privilege.projects.policies.draft.name": "Rascunhos de políticas de departamento",
   "organization.admin.privilege.region.operations.read.description":
     "Consulta o status das operações regionais de armazenamento e transferência da implantação.",
@@ -602,7 +602,7 @@ export default {
     "Consulta e exporta registros de auditoria, tendências, relatórios de adoção de apps e de atividade e eventos do espaço de trabalho sem alterar a configuração.",
   "organization.admin.role.audit_reader.name": "Leitor de auditoria",
   "organization.admin.role.department_admin.description":
-    "Administração delegada do departamento com os nove privilégios de BP51 aplicáveis por departamento e os direitos de decisão do departamento.",
+    "Administração delegada do departamento com os nove privilégios aplicáveis por departamento e os direitos de decisão do departamento.",
   "organization.admin.role.department_admin.name": "Administrador do departamento",
   "organization.admin.role.groups.description":
     "Cria, edita, exclui e gerencia grupos da organização, associações e públicos predefinidos de compartilhamento.",
@@ -632,7 +632,7 @@ export default {
   "organization.adminroles.assignments.revokeTitle": "Revogar a função atribuída a {name}?",
   "organization.adminroles.assignments.title": "Atribuições de funções de administrador",
   "organization.adminroles.create": "Criar função personalizada",
-  "organization.adminroles.customBadge": "Personalizado",
+  "organization.adminroles.customBadge": "Personalizada",
   "organization.adminroles.delete": "Excluir",
   "organization.adminroles.deleteLead":
     "Excluir esta função personalizada remove imediatamente todas as atribuições dela.",
@@ -655,7 +655,7 @@ export default {
   "organization.adminroles.scopeOrgOrDept": "Organização ou departamento",
   "organization.adminroles.selectedPrivileges": "Privilégios (selecionados: {count, number})",
   "organization.adminroles.specificDepartment": "Departamento específico",
-  "organization.adminroles.title": "Lista de funções de administrador",
+  "organization.adminroles.title": "Funções de administrador",
   "organization.adminscopes.andBelow": "e subdepartamentos",
   "organization.adminscopes.assign": "Atribuir administrador de departamento",
   "organization.adminscopes.chooseDepartment": "Escolher departamento",
@@ -670,8 +670,8 @@ export default {
   "organization.adminscopes.priv.approvals.analytics.read": "Ver análises de aprovações",
   "organization.adminscopes.priv.approvals.templates.manage": "Gerenciar modelos de aprovação do departamento",
   "organization.adminscopes.priv.departments.connections": "Conexões de dados e nós do departamento",
-  "organization.adminscopes.priv.departments.manage": "Gerenciar subdivisões",
-  "organization.adminscopes.priv.departments.membership": "Gerenciar participação",
+  "organization.adminscopes.priv.departments.manage": "Gerenciar subdepartamentos",
+  "organization.adminscopes.priv.departments.membership": "Gerenciar membros",
   "organization.adminscopes.priv.departments.nodeGrants": "Delegar acesso aos nós da organização",
   "organization.adminscopes.priv.groups.department": "Grupos e espaços do departamento",
   "organization.adminscopes.priv.identity.sharedagents.manage": "Gerenciar agentes compartilhados (sem credenciais)",
@@ -721,7 +721,7 @@ export default {
   "organization.csv.activation.copyCode": "Copiar código",
   "organization.csv.activation.copyError": "Não foi possível copiar para a área de transferência.",
   "organization.csv.activation.copyLink": "Copiar link",
-  "organization.csv.activation.downloadCsv": "Baixar CSV de distribuição de dados de uso único",
+  "organization.csv.activation.downloadCsv": "Baixar CSV de distribuição de uso único",
   "organization.csv.activation.generateButton": "Gerar links e códigos de ativação de uso único",
   "organization.csv.activation.generating": "Gerando…",
   "organization.csv.activation.lead":
@@ -735,7 +735,7 @@ export default {
   "organization.csv.activation.sendEmail":
     "Enviar e-mails de ativação automaticamente (se o e-mail estiver configurado)",
   "organization.csv.activation.title": "Ativar novos membros importados",
-  "organization.csv.adminOnly": "Só os administradores da organização podem realizar importações em massa por CSV.",
+  "organization.csv.adminOnly": "Apenas administradores da organização podem realizar importações em massa por CSV.",
   "organization.csv.appliedHeading": "Importação aplicada",
   "organization.csv.appliedSummary":
     "Linhas processadas: {total, number}. Criados: {created, number}. Atualizados: {updated, number}. Suspensos: {suspended, number}. Reativados: {reactivated, number}. Erros: {errors, number}.",
@@ -746,8 +746,8 @@ export default {
   "organization.csv.colRow": "Linha",
   "organization.csv.columnsHint":
     "Colunas aceitas: email (obrigatória), name, role, status, title, department (ex.: /Engineering/Platform), groups (separados por ponto e vírgula), employee_id, cost_center, manager_email.",
-  "organization.csv.createDepartments": "Criar automaticamente os departamentos que faltam",
-  "organization.csv.createGroups": "Criar automaticamente os grupos que faltam",
+  "organization.csv.createDepartments": "Criar automaticamente departamentos inexistentes",
+  "organization.csv.createGroups": "Criar automaticamente grupos inexistentes",
   "organization.csv.downloadTemplate": "Baixar modelo CSV",
   "organization.csv.lead":
     "Envie ou cole um arquivo CSV para adicionar ou atualizar membros, cargos, departamentos, grupos, funções e status da organização. Simule a importação para conferir as alterações antes de aplicá-las.",
@@ -809,8 +809,8 @@ export default {
   "organization.demo.ndaReason":
     "O comprador aceitou o texto padrão. A equipe de operações de vendas pode tratar do acordo sem análise conjunta.",
   "organization.demo.next": "Próximo caso",
-  "organization.demo.november": "1º nov. · Aditivo assinado",
-  "organization.demo.october": "1º out. · Rascunho de vendas",
+  "organization.demo.november": "1º de nov. · Aditivo assinado",
+  "organization.demo.october": "1º de out. · Rascunho de vendas",
   "organization.demo.open": "Abrir caso",
   "organization.demo.outage": "Falha de login",
   "organization.demo.outageReason":
@@ -834,7 +834,7 @@ export default {
     "Um mês de 250 licenças custa {amount}. O rascunho de vendas começa em outubro, mas o aditivo assinado indica novembro. Peça ao Jurídico e ao Financeiro que confirmem o início da cobrança antes de emitir a fatura.",
   "organization.demo.restart": "Recomeçar",
   "organization.demo.reviewed": "Revisado",
-  "organization.demo.sales": "Análise de operações de vendas",
+  "organization.demo.sales": "Operações de vendas",
   "organization.demo.seats": "{count, plural, one {# licença} other {# licenças}}",
   "organization.demo.sheet": "Abrir modelo de cálculo",
   "organization.demo.sheetHint": "Edite B3 e compare H3 com o total em H11",
@@ -851,7 +851,7 @@ export default {
   "organization.demo.teamIntro":
     "Participe da discussão de renovação da Northstar ou escolha outro setor. Experimente um caso para explorar as decisões sem salvar nada.",
   "organization.demo.teamLead":
-    "Estes {count} funcionários entram como membros. Dependendo dos apps ativados, também são adicionados reuniões privadas, projetos, discussões da equipe e um rascunho de fluxo de trabalho.",
+    "Estes {count} funcionários entram como membros. Os apps ativados também adicionam reuniões privadas, projetos, discussões da equipe e um rascunho de fluxo de trabalho.",
   "organization.demo.teamMeetings": "Reuniões",
   "organization.demo.teamMembers": "Pessoas",
   "organization.demo.teamProject": "Projeto",
@@ -974,7 +974,7 @@ export default {
   "organization.departments.secondaryDepartments": "Departamentos secundários",
   "organization.departments.selectPrompt": "Selecione um departamento na árvore para ver os chefes e membros.",
   "organization.departments.showArchived": "Mostrar departamentos arquivados",
-  "organization.departments.sortOrder": "Ordem de classificação",
+  "organization.departments.sortOrder": "Ordem de exibição",
   "organization.departments.title": "Departamentos",
   "organization.departments.topLevel": "Nível superior (raiz da organização)",
   "organization.departments.tree": "Árvore de departamentos",
@@ -985,7 +985,7 @@ export default {
   "organization.dirAdmin.attributes.key": "Chave",
   "organization.dirAdmin.attributes.keyPlaceholder": "Ex.: badge_number",
   "organization.dirAdmin.attributes.label": "Rótulo de exibição",
-  "organization.dirAdmin.attributes.labelPlaceholder": "Ex.: número do crachá",
+  "organization.dirAdmin.attributes.labelPlaceholder": "Ex.: Número do crachá",
   "organization.dirAdmin.attributes.lead":
     "Defina campos exclusivos da organização para os perfis dos funcionários e as fichas do diretório.",
   "organization.dirAdmin.attributes.none": "Nenhum atributo personalizado do diretório definido.",
@@ -1000,7 +1000,7 @@ export default {
   "organization.dirAdmin.attrType.date": "Data",
   "organization.dirAdmin.attrType.number": "Número",
   "organization.dirAdmin.attrType.text": "Texto",
-  "organization.dirAdmin.attrVis.admins_only": "Somente administradores do sistema",
+  "organization.dirAdmin.attrVis.admins_only": "Somente administradores",
   "organization.dirAdmin.attrVis.organization": "Visível para a organização",
   "organization.dirAdmin.avatarStyle.initials": "Iniciais do nome",
   "organization.dirAdmin.avatarStyle.lead":
@@ -1020,7 +1020,7 @@ export default {
   "organization.dirAdmin.external.all_contacts.lead":
     "Mostrar todos os campos de perfil dos colaboradores visíveis na organização.",
   "organization.dirAdmin.external.none": "Somente nome",
-  "organization.dirAdmin.external.none.lead": "Ocultar endereços de e-mail e campos de perfil dos visitantes.",
+  "organization.dirAdmin.external.none.lead": "Ocultar endereços de e-mail e campos de perfil para visitantes.",
   "organization.dirAdmin.external.organization_users": "Usuários da organização em espaços compartilhados",
   "organization.dirAdmin.external.organization_users.lead":
     "Mostrar nome, e-mail, cargo e departamento dos colaboradores.",
@@ -1096,7 +1096,7 @@ export default {
   "organization.dynamic.celHint":
     "Nos atributos que os membros não podem editar por conta própria, use ==, !=, in [...], .contains(), .startsWith(), has(), &&, || e !.",
   "organization.dynamic.celLabel": "Expressão da regra (CEL)",
-  "organization.dynamic.chooseDepartment": "Escolher um departamento…",
+  "organization.dynamic.chooseDepartment": "Selecionar departamento…",
   "organization.dynamic.chooseGroup": "Selecionar grupo…",
   "organization.dynamic.chooseManager": "Selecionar gestor…",
   "organization.dynamic.createAction": "Criar grupo dinâmico",
@@ -1240,7 +1240,7 @@ export default {
   "organization.groups.app.sendReply": "Enviar resposta",
   "organization.groups.app.slug": "Prefixo do e-mail (opcional)",
   "organization.groups.app.slugPlaceholder": "engineering",
-  "organization.groups.app.statusAll": "Tudo",
+  "organization.groups.app.statusAll": "Todos",
   "organization.groups.app.subject": "Assunto",
   "organization.groups.app.tabConversations": "Conversas",
   "organization.groups.app.tabInbox": "Caixa de entrada colaborativa",
@@ -1259,7 +1259,7 @@ export default {
   "organization.groups.avatarHint":
     "As imagens são recortadas em formato quadrado. Por padrão, o grupo mostra uma colagem dos membros visíveis.",
   "organization.groups.backToTopics": "Voltar às conversas",
-  "organization.groups.browse": "Procurar todos os grupos",
+  "organization.groups.browse": "Explorar todos os grupos",
   "organization.groups.bulk": "Editar inscrições",
   "organization.groups.choose": "Nome, e-mail ou grupo",
   "organization.groups.clearSelection": "Limpar seleção",
@@ -1336,7 +1336,7 @@ export default {
     "Somente administradores de TI podem gerenciar os membros porque este grupo tem exceções às políticas de TI ({settings}).",
   "organization.groups.moderation.approved": "Aprovado",
   "organization.groups.moderation.pending": "Aguardando moderação",
-  "organization.groups.moderation.rejected": "Recusado",
+  "organization.groups.moderation.rejected": "Rejeitado",
   "organization.groups.moderationCount": "Moderação ({count, number})",
   "organization.groups.moderationPolicy.all_messages": "Moderar todas as mensagens",
   "organization.groups.moderationPolicy.new_members": "Moderar mensagens de novos membros",
@@ -1457,7 +1457,7 @@ export default {
   "organization.mail.groupBlock": "Envio externo bloqueado para este endereço de grupo",
   "organization.mail.inbound": "E-mails recebidos",
   "organization.mail.internal": "Somente na organização",
-  "organization.mail.managers": "Proprietário ou gerente",
+  "organization.mail.managers": "Proprietário ou administrador",
   "organization.mail.members": "Participação no grupo",
   "organization.mail.outbound": "Enviar para fora da organização",
   "organization.mail.permission": "Permissão",
@@ -1533,7 +1533,7 @@ export default {
   "organization.orgRoles.lead":
     "Defina funções como parceiro financeiro, parceiro de RH, jurídico e compras. Atribua titulares por departamento com herança e aplique a segregação de funções. Use as funções em compartilhamentos do Drive, nós de dados e aprovações.",
   "organization.orgRoles.namePlaceholder": "Ex.: parceiro financeiro",
-  "organization.orgRoles.none": "Nenhuma função de negócio definida na organização.",
+  "organization.orgRoles.none": "Nenhuma função organizacional definida ainda.",
   "organization.orgRoles.removeHolder": "Remover",
   "organization.orgRoles.removeHolderLead":
     "A pessoa perderá imediatamente o acesso a recursos concedido apenas por esta função.",
@@ -1588,20 +1588,21 @@ export default {
   "organization.roles.member": "Criar e compartilhar arquivos na organização e ver as pessoas e os grupos dela.",
   "organization.roles.owner":
     "Fazer tudo que um administrador faz e adicionar ou alterar proprietários. A organização sempre mantém pelo menos um proprietário.",
-  "organization.roles.title": "Funções de administrador",
+  "organization.roles.title": "Funções do administrador",
   "organization.save": "Salvar",
   "organization.saved": "Salvo",
   "organization.seats.available": "Disponíveis: {count, number}",
   "organization.seats.enforcement.hard": "Limite rígido",
   "organization.seats.enforcement.hard.lead":
-    "Ao atingir o limite, bloquear convites, importações e reativações de membros que não sejam visitantes.",
+    "Ao atingir o limite, bloquear convites, importações e reativações de membros que não sejam convidados.",
   "organization.seats.enforcement.soft": "Limite flexível",
   "organization.seats.enforcement.soft.lead": "Permitir exceder o limite e mostrar avisos e eventos de capacidade.",
   "organization.seats.enforcementLabel": "Modo de aplicação",
   "organization.seats.enforcementLead":
     "Escolha se, ao atingir o limite, novas vagas serão bloqueadas ou os administradores serão avisados.",
-  "organization.seats.guests": "Visitantes: {count, number}",
-  "organization.seats.lead": "Todos os membros ativos contam, exceto convidados e suspensos.",
+  "organization.seats.guests": "Convidados: {count, number}",
+  "organization.seats.lead":
+    "Todos os membros ativos contam, incluindo funcionários-modelo. Convidados e membros suspensos não contam.",
   "organization.seats.limitLabel": "Limite de vagas licenciadas (1 a 300)",
   "organization.seats.limitLead": "Número máximo de membros com licença nesta organização.",
   "organization.seats.manage": "Configurações de vagas",
@@ -1612,7 +1613,7 @@ export default {
   "organization.seats.status.over_limit": "Limite de vagas excedido",
   "organization.seats.status.warning": "Próximo ao limite",
   "organization.seats.suspended": "Suspensos: {count, number}",
-  "organization.seats.title": "Número de membros",
+  "organization.seats.title": "Capacidade de membros",
   "organization.seats.usage": "Vagas licenciadas em uso: {active, number} de {limit, number} ({percent, number}%)",
   "organization.seats.warningLabel": "Limite de aviso (%)",
   "organization.seats.warningLead": "Porcentagem de vagas licenciadas em uso (50 a 99) que ativa o aviso.",
@@ -1633,7 +1634,7 @@ export default {
   "organization.spaces.existing": "Vincular um espaço existente",
   "organization.spaces.failed": "Não foi possível sincronizar os membros. Revise as configurações e tente novamente.",
   "organization.spaces.history":
-    "As políticas de convite e histórico do chat se aplicam aos novos membros. Os membros atuais mantêm o acesso ao histórico.",
+    "As políticas de convite e histórico do Chat se aplicam aos novos membros. Os membros atuais mantêm o acesso ao histórico.",
   "organization.spaces.incremental": "Manter os outros membros",
   "organization.spaces.incrementalHint":
     "Os membros atuais do grupo serão adicionados. As pessoas adicionadas diretamente ou por meio de outros grupos permanecerão no espaço.",
@@ -1688,7 +1689,7 @@ export default {
   "organization.starterPack.category.industry": "Setor",
   "organization.starterPack.category.operations": "Operações e crescimento",
   "organization.starterPack.cleanup":
-    "Itens rastreados pelo pacote: {count, number}. Os arquivos dele irão para a lixeira com todas as edições. Copie antes os que precisar. Os modelos e os departamentos vazios serão arquivados. As funções atribuídas, os departamentos com membros e os demais arquivos serão mantidos.",
+    "Itens rastreados pelo pacote: {count, number}. Os arquivos dele irão para a Lixeira com todas as edições. Copie antes os arquivos de que precisar. Os modelos e os departamentos vazios serão arquivados. As funções atribuídas, os departamentos com membros e os demais arquivos serão mantidos.",
   "organization.starterPack.clearFilters": "Limpar filtros",
   "organization.starterPack.component.approvals": "Modelos de aprovação",
   "organization.starterPack.component.approvals.lead":
@@ -1727,8 +1728,9 @@ export default {
   "organization.starterPack.people": "{count, plural, one {# pessoa} other {# pessoas}}",
   "organization.starterPack.preparingCovers": "Preparando prévia {index, number} de {total, number}…",
   "organization.starterPack.quickFiles":
-    "Adicione arquivos, departamentos, funções, habilidades e modelos de aprovação a “{name}”. Você pode remover o pacote no painel de administração.",
-  "organization.starterPack.quickTeam": "Adiciona {count} funcionários, conversas e arquivos a {name}.",
+    "Adicione arquivos, departamentos, funções, habilidades e modelos de aprovação a “{name}”. Você pode remover o pacote em Administração.",
+  "organization.starterPack.quickTeam":
+    "Adiciona {count} funcionários, conversas e arquivos a “{name}”. Remova o pacote em Administração.",
   "organization.starterPack.removeAction": "Remover pacote inicial",
   "organization.starterPack.removedNotice":
     "Pacote inicial “{name}” removido. Você pode aplicá-lo novamente ou escolher outro pacote.",
@@ -1745,7 +1747,7 @@ export default {
     "Alterne entre as organizações de que você participa pelo menu da conta. Cada uma mantém seus próprios dados.",
   "organization.starterPack.switchFailed":
     "“{name}” foi criada, mas não foi possível alternar para ela. Abra “Organizações” para tentar de novo.",
-  "organization.starterPack.target": "Adicione novos itens a “{name}” no seguinte idioma: {language}.",
+  "organization.starterPack.target": "Adicione novos itens a “{name}” em {language}.",
   "organization.starterPack.team": "Equipe de exemplo",
   "organization.state.active": "Ativo",
   "organization.state.departed": "Desligado",
@@ -1757,12 +1759,12 @@ export default {
     "Digite o domínio externo a permitir quando a restrição a domínios confiáveis estiver ativa.",
   "organization.trustedDomains.domain": "Domínio",
   "organization.trustedDomains.lead":
-    "Autorize domínios de parceiros externos para compartilhar arquivos, convidar visitantes e enviar mensagens externas.",
+    "Autorize domínios de parceiros externos para compartilhamento de arquivos, convites para convidados e mensagens externas.",
   "organization.trustedDomains.list": "Domínios de parceiros confiáveis",
   "organization.trustedDomains.none": "Ainda não há domínios de parceiros confiáveis na lista.",
   "organization.trustedDomains.note": "Observação",
   "organization.trustedDomains.only":
-    "Limitar o compartilhamento externo, os convites a visitantes e as mensagens externas aos domínios confiáveis",
+    "Limitar o compartilhamento externo, os convites para convidados e as mensagens externas aos domínios confiáveis",
   "organization.trustedDomains.onlyNote":
     "Quando ativada, só são permitidos endereços dos domínios verificados da organização, membros internos e os domínios de parceiros abaixo.",
   "organization.trustedDomains.placeholder": "partner.example",
@@ -1771,7 +1773,7 @@ export default {
     "Escolha se o compartilhamento externo, os convites a visitantes e as mensagens externas serão limitados aos domínios confiáveis.",
   "organization.trustedDomains.remove": "Remover",
   "organization.trustedDomains.removeLead":
-    "Se a restrição estiver ativa, novos compartilhamentos de arquivos, convites a visitantes e mensagens externas para este domínio serão recusados. Permissões e participações existentes continuam até a revogação.",
+    "Se a restrição estiver ativa, novos compartilhamentos de arquivos, convites para convidados e mensagens externas para este domínio serão recusados. Permissões e participações existentes continuam até serem revogadas.",
   "organization.trustedDomains.removeTitle": "Remover {domain} dos domínios confiáveis?",
   "organization.trustedDomains.saved": "Salvo. A alteração valerá a partir da próxima solicitação.",
   "organization.trustedDomains.title": "Domínios confiáveis",
@@ -1826,7 +1828,7 @@ export default {
     "Cria um link de uso único válido por 30 dias. Compartilhe-o diretamente com a pessoa convidada para que ela defina o nome e uma chave de acesso ou senha para entrar.",
   "organization.users.inviteSentEmailNotice": "E-mail de convite enviado para {email}.",
   "organization.users.issueBatchActivation": "Gerar códigos de ativação",
-  "organization.users.lastOwner": "Único proprietário ativo do grupo",
+  "organization.users.lastOwner": "Único proprietário ativo",
   "organization.users.lead":
     "Pessoas da organização. Um usuário suspenso não pode trabalhar aqui, mas mantém os arquivos. A remoção encerra a participação e todos os acessos associados.",
   "organization.users.link": "Link",
@@ -1873,7 +1875,7 @@ export default {
   "organization.users.title": "Usuários",
   "organization.users.transferChoose": "Escolher um membro",
   "organization.users.transferDrive":
-    "Drive e Documentos: arquivos, pastas, sites, fluxos e drives compartilhados que a pessoa gerencia sozinha",
+    "Drive e Documentos: arquivos, pastas, Sites, fluxos e drives compartilhados que a pessoa gerencia sozinha",
   "organization.users.transferLead":
     "Links e compartilhamentos são mantidos e passam para o novo proprietário. Cada arquivo transferido aparece no registro de auditoria. Não é possível recolher cópias já baixadas ou impressas.",
   "organization.users.transferNotYours":

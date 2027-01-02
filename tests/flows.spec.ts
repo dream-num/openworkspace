@@ -196,7 +196,7 @@ test.describe("Flows in a workspace of one's own", () => {
       const events = page.getByRole("dialog", { name: "应用事件" });
       const apps = events.getByRole("combobox", { name: "全部应用" });
       await apps.click();
-      const filter = page.getByPlaceholder("搜索“全部应用”");
+      const filter = page.getByPlaceholder("在“全部应用”中搜索");
       const groups = page.getByRole("group", { name: "分类", exact: true });
       await groups.getByRole("button", { name: "沟通协作" }).click();
       await expect(page.getByRole("option", { name: "日历", exact: true })).toBeVisible();
@@ -1819,7 +1819,7 @@ test.describe("Flows in a workspace of one's own", () => {
     await page.locator('[data-pointer="/do/0/read"]').click();
     await page.getByRole("combobox", { name: "Move to…" }).selectOption("/do/2/checkIf/do/2/checkIfNo/do#0");
     await expect(page.getByRole("region", { name: "Otherwise" })).toContainText("Read mail");
-    await expect(page.getByRole("alert")).toContainText("changed somewhere else");
+    await expect(page.getByRole("alert")).toContainText("changed elsewhere");
     const toggle = page.getByRole("switch");
     await expect(toggle).toBeEnabled();
     await toggle.click();
@@ -2175,7 +2175,7 @@ test.describe("Flows shared between people", () => {
     await expect(row.getByRole("switch")).toBeDisabled();
     await row.getByRole("link", { name: `Read my notes ${stamp}` }).click();
     await expect(
-      grace.getByRole("note").filter({ hasText: "Ada Lovelace shared this flow with you to read." }),
+      grace.getByRole("note").filter({ hasText: "Ada Lovelace shared this flow with you to view." }),
     ).toBeVisible();
     await grace.getByRole("button", { name: "More flow actions" }).click();
     await expect(grace.getByRole("menuitem", { name: "Version history" })).toBeVisible();

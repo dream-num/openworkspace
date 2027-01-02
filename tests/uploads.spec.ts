@@ -36,7 +36,7 @@ test("a large upload broken off at half goes on from there", async ({ page, requ
   await page
     .getByLabel("File upload")
     .setInputFiles({ name: "survey.bin", mimeType: "application/octet-stream", buffer: bytes });
-  await expect(page.getByRole("status")).toContainText(/Connection lost\. Uploading survey\.bin goes on from/, {
+  await expect(page.getByRole("status")).toContainText(/Connection lost\. Uploading survey\.bin will resume from/, {
     timeout: 30_000,
   });
   await expect(cell(page, "survey.bin")).toBeVisible({ timeout: 60_000 });

@@ -125,7 +125,7 @@ test.describe("Chat file cards and link previews (LK3; CHAT-130, CHAT-134 to CHA
       await expect(outside).toContainText("events.example.org");
       await expect(outside.getByRole("link")).toHaveAttribute("target", "_blank");
       await outside.hover();
-      await outside.getByRole("button", { name: "Copy the link of Visitor guide" }).click();
+      await outside.getByRole("button", { name: "Copy link to Visitor guide" }).click();
       await expect(outside.getByRole("button", { name: "Link copied" })).toBeVisible();
       expect(await ada.evaluate(() => navigator.clipboard.readText())).toBe(guide);
       await outside.getByRole("button", { name: "Remove link preview" }).click();

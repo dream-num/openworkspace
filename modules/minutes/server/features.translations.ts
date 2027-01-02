@@ -5,20 +5,20 @@ export default {
   "zh-TW": {
     "minutes.meetings": {
       name: "會議紀錄",
-      description: "應要求草擬附有引用的會議記錄，或在組織為主辦人的自動轉錄啟用筆記時草擬。",
+      description: "應要求或在組織為主辦人啟用自動轉錄筆記時，草擬附有引用的會議紀錄。",
     },
   },
   "zh-HK": {
     "minutes.meetings": {
-      name: "會議記錄",
-      description: "按要求草擬附有引用的會議紀錄，或在機構為主辦人的自動轉錄啟用筆記時草擬。",
+      name: "會議紀錄",
+      description: "按要求草擬附有引用的會議紀錄，或在機構為會議主辦人的自動轉錄啟用此功能時自動草擬。",
     },
   },
   "ja-JP": {
     "minutes.meetings": {
       name: "議事録",
       description:
-        "依頼時、または主催者の自動文字起こしに対して組織がメモを有効にしたときに、引用付きの議事録を作成します。",
+        "依頼時、または主催者の自動文字起こしに対して組織が議事録を有効にしたときに、引用付きの議事録を作成します。",
     },
   },
   "ko-KR": {
@@ -39,7 +39,7 @@ export default {
     "minutes.meetings": {
       name: "Besprechungsprotokolle",
       description:
-        "Erstellt auf Anfrage ein Protokoll mit Quellenangaben oder wenn die Organisation Notizen zum automatischen Transkript des Organisators aktiviert.",
+        "Erstellt auf Anfrage ein Protokoll mit Quellenangaben – oder automatisch, wenn die Organisation Protokolle für automatische Transkripte von Organisatoren aktiviert hat.",
     },
   },
   "es-ES": {
@@ -81,7 +81,7 @@ export default {
     "minutes.meetings": {
       name: "Protokoły spotkań",
       description:
-        "Tworzy projekt protokołu z cytatami na żądanie lub gdy organizacja włączy notatki do automatycznej transkrypcji organizatora spotkania.",
+        "Tworzy projekt protokołu z cytatami na żądanie lub gdy organizacja włączy tę opcję dla automatycznej transkrypcji organizatora spotkania.",
     },
   },
   "sk-SK": {
@@ -93,30 +93,30 @@ export default {
   },
   "id-ID": {
     "minutes.meetings": {
-      name: "Notulen rapat",
+      name: "Notula rapat",
       description:
-        "Menyusun draf notulen dengan kutipan atas permintaan atau saat organisasi mengaktifkan catatan untuk transkrip otomatis penyelenggara.",
+        "Menyusun draf notula dengan kutipan atas permintaan atau saat organisasi mengaktifkan notula untuk transkrip otomatis penyelenggara.",
     },
   },
   "vi-VN": {
     "minutes.meetings": {
       name: "Biên bản cuộc họp",
       description:
-        "Soạn biên bản có trích dẫn theo yêu cầu hoặc khi tổ chức bật ghi chú cho bản chép lời tự động của người tổ chức họp.",
+        "Soạn biên bản cuộc họp có trích dẫn theo yêu cầu hoặc khi tổ chức bật tính năng tự động tạo biên bản từ bản chép lời của người tổ chức họp.",
     },
   },
   "ar-SA": {
     "minutes.meetings": {
       name: "محاضر الاجتماعات",
       description:
-        "يُعدّ مسودة محضر باقتباسات عند الطلب أو عند تفعيل المؤسسة تدوين الملاحظات للنص التلقائي الخاص بمنظّم الاجتماع.",
+        "يُعدّ مسودة محضر مع مراجع عند الطلب أو عند تفعيل المؤسسة هذه الميزة للتفريغ النصي التلقائي الخاص بمنظّم الاجتماع.",
     },
   },
   "fa-IR": {
     "minutes.meetings": {
       name: "صورت‌جلسه‌ها",
       description:
-        "به درخواست کاربر یا وقتی سازمان یادداشت‌برداری از رونویسی خودکار برگزارکننده را فعال می‌کند، پیش‌نویس صورت‌جلسه را با ارجاع می‌سازد.",
+        "به درخواست کاربر یا در صورت فعال بودن تنظیم سازمان برای رونویسی خودکار برگزارکننده، پیش‌نویس صورت‌جلسه را با ارجاع تهیه می‌کند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

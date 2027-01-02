@@ -4,7 +4,7 @@ export default {
   "meet.guestMail.passcode": "会議のパスコード：{password}",
   "meet.guestMail.title": "会議への招待",
   "meet.minutesPost.accepted": "会議で承認済み",
-  "meet.minutesPost.actions": "アクション アイテム：",
+  "meet.minutesPost.actions": "対応事項：",
   "meet.minutesPost.decisions": "決定事項：",
   "meet.minutesPost.parked": "保留事項：",
   "meet.minutesPost.questions": "未解決の質問：",
@@ -35,5 +35,5 @@ export default {
   "meet.assist.empty": "この会議ではまだ発言もメッセージもありません。",
   "meet.assist.noActions": "この会議では、まだ誰も担当するタスクがありません。",
   "meet.assist.noQuestions": "この会議では、まだ未解決の質問はありません。",
-  "meet.assist.unknown": "発言、メッセージ、開くことのできる会議のファイルには答えがありません。",
+  "meet.assist.unknown": "発言、メッセージ、閲覧できる会議ファイルからは答えが見つかりませんでした。",
 };

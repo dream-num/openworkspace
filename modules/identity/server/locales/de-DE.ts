@@ -4,7 +4,7 @@ export default {
     "Ihre Organisation hat Ihr Open Workspace-Konto ({email}) eingerichtet.\n\nÖffnen Sie innerhalb von {hours} Stunden diesen einmalig gültigen Aktivierungslink:\n{link}\n\nOder öffnen Sie {origin}, wählen Sie „Neues Konto aktivieren“ und geben Sie Ihre E-Mail-Adresse sowie diesen einmalig gültigen Aktivierungscode ein:\n{code}\n\nFalls Sie diese Nachricht nicht erwartet haben, wenden Sie sich an die Administration Ihrer Organisation.",
   "identity.mail.recover": "Zugriff auf Ihr Open Workspace-Konto wiederherstellen",
   "identity.mail.link":
-    "Jemand hat die Wiederherstellung des Open Workspace-Kontos für {email} angefordert. Falls Sie das waren, öffnen Sie diesen einmalig gültigen Link innerhalb von {minutes} Min.:\n{link}\n\nAndernfalls ignorieren Sie diese Nachricht. Es ändert sich nichts.",
+    "Jemand hat die Wiederherstellung des Open Workspace-Kontos für {email} angefordert. Falls Sie das waren, öffnen Sie diesen einmalig gültigen Link innerhalb von {minutes} Minuten:\n{link}\n\nAndernfalls ignorieren Sie diese Nachricht. Es ändert sich nichts.",
   "identity.shared.forbidden": "Sie dürfen diesen freigegebenen Agenten nicht verwalten.",
   "identity.shared.missing": "Dieser freigegebene Agent ist nicht verfügbar.",
   "identity.shared.invalid": "Wählen Sie ein aktives internes Mitglied dieser Organisation.",
@@ -12,7 +12,8 @@ export default {
     "Dieses Dienstkonto wurde nach dem Öffnen von jemand anderem geändert. Laden Sie es neu, um die Änderung zu sehen.",
   "identity.shared.handover":
     "Übertragen Sie die Dienstkonten dieses Mitglieds, bevor Sie es zum Gast machen oder aus der Organisation entfernen.",
-  "identity.shared.input": "Geben Sie Name und Zweck ein oder ändern Sie jeweils nur eine Verwaltungseinstellung.",
+  "identity.shared.input":
+    "Geben Sie einen Namen und Zweck ein oder ändern Sie jeweils nur eine Verwaltungseinstellung.",
   "identity.shared.unavailable": "Die Verwaltung freigegebener Agenten ist nicht verfügbar.",
   "identity.shared.inactive":
     "Weisen Sie vor der Aktivierung dieses Agenten eine verantwortliche Person mit aktivem Konto zu.",
@@ -24,10 +25,10 @@ export default {
     "Wochenbericht, {start}–{end}. Keine der hier noch vorhandenen Dateien wurde in dieser Woche hinzugefügt oder geändert.",
   "identity.platformSchedule.more": "und {count} weitere",
   "identity.platformSchedule.stillPresent":
-    "Dieser Bericht listet Dateien auf, die in der Woche hinzugefügt oder geändert wurden und noch hier sind.",
+    "Dieser Bericht listet noch vorhandene Dateien auf, die in der Woche hinzugefügt oder geändert wurden.",
   "identity.platformSchedule.refused": "Das Berichtskonto hat keinen Zugriff auf den Wochenbericht.",
   "identity.platformLink.invitation":
-    "Verknüpfen Sie Ihr Chatkonto mit Open Workspace, um Erwähnungen zu nutzen. Prüfen und bestätigen Sie die Verknüpfung unter {url}",
+    "Melden Sie sich bei Open Workspace an, prüfen Sie beide Konten und verknüpfen Sie Ihr Chatkonto. Senden Sie Ihre Nachricht anschließend erneut. {url}",
   "identity.platformLink.privateRefused":
     "Der Bot konnte Ihnen zur Kontoverknüpfung nicht privat schreiben. Erlauben Sie ihm private Nachrichten (fügen Sie in Teams seine App für sich hinzu) und erwähnen Sie ihn erneut.",
   "identity.platformLink.privateRefused.googlechat":
@@ -35,7 +36,7 @@ export default {
   "identity.platformLink.privateRefused.dingtalk":
     "Der Bot konnte Ihnen zur Kontoverknüpfung nicht privat schreiben. Lassen Sie Ihren Zugriff auf die DingTalk-App von der Administration prüfen und erwähnen Sie den Bot erneut.",
   "identity.platformLink.privateRefused.wecom":
-    "Die App konnte Ihnen zur Kontoverknüpfung nicht privat schreiben. Lassen Sie prüfen, ob Sie zum Sichtbarkeitsbereich der WeCom-App gehören, und erwähnen Sie die App erneut.",
+    "Die App konnte Ihnen zur Kontoverknüpfung nicht privat schreiben. Lassen Sie von der Administration prüfen, ob Sie im Sichtbarkeitsbereich der WeCom-App liegen, und erwähnen Sie sie erneut.",
   "identity.platformAgent.defaultName": "Ihr Arbeitsbereich-Agent",
   "identity.platformAgent.queued": "{agent} ist in der Warteschlange.",
   "identity.platformAgent.running": "{agent} arbeitet.",
@@ -45,7 +46,7 @@ export default {
   "identity.platformAgent.cancelled":
     "{named, select, yes {Die Aufgabe für {agent} wurde abgebrochen.} other {Die Aufgabe Ihres Arbeitsbereich-Agenten wurde abgebrochen.}}",
   "identity.platformAgent.replyEnded":
-    "Die Erlaubnis für diese Antwort ist abgelaufen. Erwähnen Sie den Bot erneut, um eine neue Aufgabe zu erlauben.",
+    "Ihre Erlaubnis für diese Antwort ist abgelaufen. Erwähnen Sie den Bot erneut, um die Erlaubnis für eine neue Aufgabe zu erteilen.",
   "identity.platformAgent.no_model": "{agent} ist nicht verfügbar.",
   "identity.platformAgent.private": "{agent} hat privat geantwortet.",
   "identity.platformAgent.privateAnswer":

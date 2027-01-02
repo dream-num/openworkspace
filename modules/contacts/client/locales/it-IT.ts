@@ -25,7 +25,7 @@ export default {
   "contacts.admin.csvSummary":
     "Da aggiungere: {count}. Duplicati da ignorare: {duplicates}. Sono mostrate fino a cinque voci.",
   "contacts.admin.delete": "Elimina contatto esterno",
-  "contacts.admin.deleteConfirm": "Eliminare il contatto esterno condiviso “{name}”?",
+  "contacts.admin.deleteConfirm": "Eliminare il contatto esterno condiviso «{name}»?",
   "contacts.admin.deleted": "Contatto esterno condiviso eliminato.",
   "contacts.admin.departments":
     "Reparti che possono vedere il contatto (nessuna selezione per l’intera organizzazione)",
@@ -35,7 +35,8 @@ export default {
   "contacts.admin.moreContacts": "Carica altri contatti",
   "contacts.admin.saved": "Contatto esterno condiviso salvato.",
   "contacts.admin.title": "Contatti esterni condivisi",
-  "contacts.app.contacts.description": "Gestisci i contatti personali e le rubriche importate.",
+  "contacts.app.contacts.description":
+    "Gestisci i contatti personali, la directory dell’organizzazione, i contatti esterni condivisi e l’importazione ed esportazione.",
   "contacts.app.contacts.name": "Contatti",
   "contacts.assign": "Gestisci etichette",
   "contacts.back": "Torna ai contatti",
@@ -45,7 +46,7 @@ export default {
   "contacts.carddav.copied": "URL copiato",
   "contacts.carddav.copy": "Copia URL",
   "contacts.carddav.lead":
-    "Collega Contatti di Apple, Thunderbird o DAVx⁵ per Android per sincronizzare i tuoi contatti personali.",
+    "Connetti Contatti di Apple, Thunderbird o DAVx⁵ per Android per sincronizzare i tuoi contatti personali.",
   "contacts.carddav.title": "Sincronizzazione CardDAV",
   "contacts.carddav.url": "URL del server CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -88,7 +89,7 @@ export default {
   "contacts.edit": "Modifica contatto",
   "contacts.email": "Email",
   "contacts.empty": "Ancora nessun contatto",
-  "contacts.emptyTrash": "Svuota cestino ora",
+  "contacts.emptyTrash": "Svuota il cestino ora",
   "contacts.enterNames": "Inserisci un nome, un indirizzo email o nome <email> per riga.",
   "contacts.export": "Esporta contatti",
   "contacts.exportDownload": "Esporta",
@@ -160,7 +161,7 @@ export default {
   "contacts.noSearch": "Nessun contatto corrispondente",
   "contacts.notes": "Note",
   "contacts.other.add": "Aggiungi ai contatti",
-  "contacts.other.autoCaptureOff": "L’amministratore ha disattivato il salvataggio automatico di altri contatti.",
+  "contacts.other.autoCaptureOff": "L’amministratore ha disattivato il salvataggio automatico di Altri contatti.",
   "contacts.other.dismiss": "Ignora",
   "contacts.other.dismissed": "Rimosso da Altri contatti.",
   "contacts.other.empty": "Ancora nessun altro contatto",

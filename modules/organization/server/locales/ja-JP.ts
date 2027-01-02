@@ -58,7 +58,7 @@ export default {
   "organization.departmentCsv.admin": "{row} 行目：部署の管理者は組織の管理者を変更できません。",
   "organization.departmentCsv.archived": "{row} 行目：部署コード「{code}」はアーカイブ済みの部署のものです。",
   "organization.departmentCsv.broader":
-    "{row} 行目：「{member}」を、現在の所属部署よりもあなたの管理権限が広い部署に移動することはできません。",
+    "{row} 行目：「{member}」を、現在の所属部署より広い管理権限を持つ部署に移動することはできません。",
   "organization.departmentCsv.code": "{row} 行目：部署コード「{code}」が無効です。",
   "organization.departmentCsv.cost": "{row} 行目：cost_center が {limit} 文字を超えています。",
   "organization.departmentCsv.create": "{row} 行目：部署「{path}」の作成は委任された管理範囲外です。",
@@ -105,8 +105,8 @@ export default {
   "organization.groupMail.body": "（本文なし）",
   "organization.groupMail.subject": "（件名なし）",
   "organization.inviteMail.body":
-    "{name} さんがあなたを Open Workspace の {organization} に招待しました。\n\n参加するには次のリンクを開いてください。このリンクは {expiry} までに 1 回だけ使用できます。\n{link}\n",
-  "organization.inviteMail.subject": "{name} さんがあなたを {organization} に招待しました",
+    "{name} さんが Open Workspace の {organization} に招待しています。\n\n参加するには次のリンクを開いてください。このリンクは {expiry} まで 1 回のみ有効です。\n{link}\n",
+  "organization.inviteMail.subject": "{name} さんが {organization} に招待しています",
   "organization.parse.empty": "CSV にはヘッダー行と 1 行以上のデータが必要です。",
   "organization.parse.quote": "CSV の引用符で囲まれていないフィールドに予期しない引用符があります。",
   "organization.parse.unterminated": "CSV フィールドの閉じ引用符がありません。",

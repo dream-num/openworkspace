@@ -3,7 +3,7 @@ import type { DocTexts } from "../doc-texts.ts";
 export default {
   annualreport: {
     masthead: "AXIS    /    ARCHITEKTÚRA A MESTO                                  ROČNÝ PREHĽAD     01",
-    tower: "Kancelárska veža z pohľadu z ulice",
+    tower: "Kancelárska veža pri pohľade z ulice",
     title: "Výročná správa",
     subtitle: "Ako ďalej využívať budovy",
     summary: "Rok obnovy v troch mestách. Priestory, ktoré už máme, sme sprístupnili väčšiemu počtu ľudí.",
@@ -192,7 +192,7 @@ export default {
     delay:
       "Východná brána zostáva počas kontroly žeriava zavretá. Ak sa dnu nedostaneme do 11. júna, montéri najprv dokončia štyri značky v pokladničnej hale.",
     actions: "Tri najbližšie kroky",
-    permit: "Overiť povolenie na vstup u správy prístavu.   /   Jo, 10. júna",
+    permit: "Overiť povolenie na vstup na správe prístavu.   /   Jo, 10. júna",
     map: "Skontrolovať novú mapu z výšky invalidného vozíka.   /   Iris, 11. júna",
     fixings: "Objednať náhradné úchyty na zábradlia.   /   Ken, 12. júna",
     review: "ZODPOVEDÁ   /   IRIS LIN                           ĎALŠIA KONTROLA    14. JÚNA",
@@ -202,7 +202,7 @@ export default {
     title: "Piatkové poznámky",
     swatches: "Farebné vzorky na pracovnom stole",
     proof:
-      "V stredu prišiel druhý nátlačok. Papier teplého odtieňa dobre drží červenú farbu a drobné popisky na mape sú konečne čitateľné.",
+      "V stredu prišiel druhý nátlačok. Papier teplého odtieňa dobre drží červenú farbu a drobné popisy na mape sú konečne čitateľné.",
     pages: "Schválené strany",
     readers: "Oslovení čitatelia",
     question: "Otvorená otázka",
@@ -358,7 +358,7 @@ export default {
     courtyard: "Dvor",
     help: "Pomôžete nám?",
     volunteers:
-      "Hľadáme aj dvoch ľudí, ktorí posedia pri stole v sále a označia sadenice. Miesto či rukavice si rezervujte na garden@meadow.example.",
+      "Hľadáme aj dvoch ľudí, ktorí v sede pri stole v sále označia sadenice. Miesto či rukavice si rezervujte na garden@meadow.example.",
     rain: "V PRÍPADE DAŽĎA     /     25. apríla                           KOMUNITNÉ CENTRUM    •    8 EAST ROAD",
   },
   dispatch: {
@@ -388,7 +388,7 @@ export default {
     reply: "Prvá odpoveď",
     trend: "Viac prípadov uzavretých v prvý deň",
     coverage:
-      "V North Quay pribudol na rannú zmenu druhý človek. Za všetky tri centrá stúpol podiel prípadov vyriešených do jedného dňa z 89 % na 94 %.",
+      "V North Quay pribudol na rannú zmenu druhý človek. Vo všetkých troch centrách stúpol podiel prípadov vyriešených do jedného dňa z 89 % na 94 %.",
     centre: "Centrum",
     cases: "Prípady",
     sameDay: "V ten deň",
@@ -397,7 +397,7 @@ export default {
     hillTime: "15 min",
     capacity: "Kapacita v októbri",
     plan: "Centrum Hill Street vybavilo 38 % požiadaviek medzi 12.00 a 14.00. V prvých dvoch októbrových týždňoch sa jedna neskorá zmena začne o dve hodiny skôr.",
-    goal: "Cieľ     Vo všetkých troch centrách odpovedať prvýkrát do 12 minút.",
+    goal: "Cieľ     Udržať prvú odpoveď do 12 minút vo všetkých troch centrách.",
     review: "SPRÁVU PRIPRAVILA    /    FAYE LIN                           KONTROLA     15. OKTÓBRA",
   },
   invitation: {
@@ -418,7 +418,7 @@ export default {
     discipline: "PRIEMYSELNÝ DIZAJN    /    ROČNÍK 2026",
     contact: "Šanghaj    •    lin@example.com    •    lin.design.example",
     profile:
-      "Navrhujem pomôcky do malých kuchýň. Mojou záverečnou prácou je odmerka s mierkou čitateľnou zhora. Testovanie prebehlo v šiestich zdieľaných bytoch.",
+      "Navrhujem pomôcky do malých kuchýň. Mojou záverečnou prácou je odmerka s mierkou čitateľnou zhora, otestovaná v šiestich zdieľaných bytoch.",
     projects: "Vybrané projekty",
     project: "Projekt",
     work: "Moja práca",
@@ -455,7 +455,7 @@ export default {
       "Opakované objednávky tvorili 60 % predaja. Dlhšie výrobné série skrátili čas prípravy strojov a vyrovnali rast nákladov na prepravu.",
     cash: "Stav hotovosti",
     balance:
-      "Počiatočných 420 tis. $ spolu s príjmami 1 345 tis. $ a výdavkami 1 220 tis. $ ponechalo na konci štvrťroka 545 tis. $. Najväčšia neuhradená faktúra je splatná 12. októbra.",
+      "K počiatočným 420 tis. $ pribudli príjmy 1 345 tis. $ a po odpočítaní výdavkov 1 220 tis. $ zostalo na konci štvrťroka 545 tis. $. Najväčšia neuhradená faktúra je splatná 12. októbra.",
     review: "Ďalšia kontrola     Pred zálohou na vybavenie overiť októbrovú úhradu.",
   },
 } satisfies DocTexts;

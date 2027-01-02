@@ -131,8 +131,8 @@ test("Sheets: an editor who protects a range names people on it and removes the 
     // Hers: her own name stays on it, and Ada's is added and can be taken off again.
     const dialog = await nameOn(grace, "Outlook", "Ada Lovelace");
     const row = dialog.getByRole("listitem", { name: "Outlook" });
-    await expect(row.getByRole("button", { name: "Take Ada Lovelace off" })).toBeVisible();
-    await expect(row.getByRole("button", { name: "Take Grace Hopper off" })).toHaveCount(0);
+    await expect(row.getByRole("button", { name: "Remove Ada Lovelace" })).toBeVisible();
+    await expect(row.getByRole("button", { name: "Remove Grace Hopper" })).toHaveCount(0);
     await test.info().attach("maker-parts.png", { contentType: "image/png", body: await grace.screenshot() });
 
     // Ada can edit the protected cells. Grace manages the people and the protection.
@@ -149,7 +149,7 @@ test("Sheets: an editor who protects a range names people on it and removes the 
     await expect(namedPart.getByRole("combobox", { name: "Add people or groups" })).toHaveCount(0);
     await test.info().attach("named-parts.png", { contentType: "image/png", body: await ada.screenshot() });
 
-    await row.getByRole("button", { name: "Remove the protection of Outlook" }).click();
+    await row.getByRole("button", { name: "Remove protection from Outlook" }).click();
     await expect(dialog.getByText("Outlook")).toHaveCount(0);
     expect(await parts(hedy, id)).toEqual([]);
   } finally {

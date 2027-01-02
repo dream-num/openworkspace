@@ -51,7 +51,7 @@ export default {
   "mail.add.none": "Nessuna (solo questo computer)",
   "mail.add.notOffered": "La tua organizzazione non offre questa opzione.",
   "mail.add.oauthHint":
-    "Accedi dalla pagina della tua organizzazione. L’area di lavoro conserva i dati di accesso in forma cifrata e non vede mai la password.",
+    "Accedi dalla pagina della tua organizzazione. Lo spazio di lavoro conserva i dati di accesso in forma cifrata e non vede mai la password.",
   "mail.add.open": "Apri",
   "mail.add.opened": "Nel tuo menu",
   "mail.add.password": "Password per le app",
@@ -80,12 +80,12 @@ export default {
   "mail.admin.access.ports":
     "Porte predefinite: IMAP {imapPort} (TLS), POP3 {popPort} (TLS), SMTP {smtpPort} (STARTTLS).",
   "mail.admin.access.title": "Accesso POP e IMAP",
-  "mail.admin.accounts": "{count, number} account",
+  "mail.admin.accounts": "{count, plural, one {# account} other {# account}}",
   "mail.admin.add": "Aggiungi",
   "mail.admin.addMember": "Aggiungi un membro con accesso in lettura",
   "mail.admin.address": "Indirizzo",
   "mail.admin.addressHint":
-    "L’indirizzo usato dal server dell’area di lavoro per raggiungere il server di posta. Le credenziali sono custodite sul server e non vengono mai mostrate.",
+    "L’indirizzo usato dal server dello spazio di lavoro per raggiungere il server di posta. Le credenziali sono custodite sul server e non vengono mai mostrate.",
   "mail.admin.advanced": "Guida alla connessione e test locale",
   "mail.admin.aliases.add": "Aggiungi alias",
   "mail.admin.aliases.added": "Alias aggiunto.",
@@ -112,7 +112,7 @@ export default {
   "mail.admin.checkDns": "Controlla i record DNS",
   "mail.admin.choosePerson": "Seleziona una persona",
   "mail.admin.chooseSender": "Scegli un account di servizio",
-  "mail.admin.connect": "Collega un server di posta esistente",
+  "mail.admin.connect": "Connetti un server di posta esistente",
   "mail.admin.connected": "Connesso",
   "mail.admin.connected.hint":
     "Caselle esistenti su Gmail, Microsoft 365 o server accessibili tramite IMAP e SMTP. Configura qui sotto le applicazioni dell’organizzazione e i server consentiti.",
@@ -164,7 +164,7 @@ export default {
   "mail.admin.deliverability.testFromPlaceholder": "no-reply@example.com",
   "mail.admin.deliverability.testSendHint":
     "Invia un messaggio diagnostico tramite il server di posta o il gateway in uscita per verificare la consegna e controllare le intestazioni di autenticazione.",
-  "mail.admin.deliverability.testSendTitle": "Invio di prova per la diagnosi",
+  "mail.admin.deliverability.testSendTitle": "Invio di prova diagnostico",
   "mail.admin.deliverability.testTo": "Indirizzo del destinatario",
   "mail.admin.deliverability.testToPlaceholder": "verify@example.com",
   "mail.admin.deliverability.title": "Recapitabilità e DNS",
@@ -207,10 +207,10 @@ export default {
   "mail.admin.gateway.enable": "Instrada la posta in uscita verso l’esterno tramite questo gateway SMTP",
   "mail.admin.gateway.from": "Indirizzo del mittente (facoltativo)",
   "mail.admin.gateway.fromName": "Nome del mittente (facoltativo)",
-  "mail.admin.gateway.fromNamePlaceholder": "Workspace Mail",
+  "mail.admin.gateway.fromNamePlaceholder": "Posta dello spazio di lavoro",
   "mail.admin.gateway.fromPlaceholder": "no-reply@example.com",
   "mail.admin.gateway.hint":
-    "Instrada tutta la posta in uscita verso l’esterno tramite un gateway di relay SMTP comune all’organizzazione.",
+    "Instrada tutta la posta in uscita verso l’esterno tramite un gateway di relay SMTP per l’intera organizzazione.",
   "mail.admin.gateway.host": "Host del gateway",
   "mail.admin.gateway.hostPlaceholder": "smtp.relay.example.com",
   "mail.admin.gateway.incomplete": "Configurazione del gateway incompleta",
@@ -233,7 +233,7 @@ export default {
     "Per importare vecchie email, consenti {google} nell’app Google o l’autorizzazione delegata {microsoft} con accesso offline in Microsoft Entra.",
   "mail.admin.incomplete": "Configurazione incompleta",
   "mail.admin.lead":
-    "Il server di posta dell’organizzazione usa il servizio di posta nativo di Open Workspace, accessibile solo dal server dell’area di lavoro.",
+    "Il server di posta dell’organizzazione è il servizio di posta nativo di Open Workspace, accessibile solo dal server dello spazio di lavoro.",
   "mail.admin.loading": "Caricamento…",
   "mail.admin.mail.settings.name": "Posta",
   "mail.admin.mailbox": "Casella di posta",
@@ -269,23 +269,23 @@ export default {
   "mail.admin.productionHint": "Esegui open-workspace-mail per l’organizzazione con il dominio connesso a Internet.",
   "mail.admin.productionLater":
     "La guida alla distribuzione e i controlli della posta su Internet saranno disponibili in una fase successiva (E5).",
-  "mail.admin.provider": "Fornitore",
+  "mail.admin.provider": "Provider",
   "mail.admin.providerBlocked": "Disattivato dai criteri dell’organizzazione.",
   "mail.admin.providerNeedsApp": "Configura l’applicazione OAuth qui sotto.",
   "mail.admin.providerNeedsServer": "Consenti i server IMAP in entrata e SMTP in uscita indicati sotto.",
   "mail.admin.providers": "Servizi da cui si possono collegare caselle",
   "mail.admin.providerSettings": "Impostazioni del provider",
-  "mail.admin.provisionNew": "Crea una casella dell’organizzazione",
+  "mail.admin.provisionNew": "Crea una nuova casella dell’organizzazione",
   "mail.admin.read": "Leggi",
   "mail.admin.redirectUri": "URI di reindirizzamento da registrare in Google e Microsoft:",
   "mail.admin.region": "posta conservata in {region}",
   "mail.admin.removeMember": "Rimuovi {name}",
-  "mail.admin.removeShared": "Rimuovi una casella di posta condivisa",
-  "mail.admin.requiresServer": "Collega un server di posta funzionante per gestire le caselle dell’organizzazione.",
+  "mail.admin.removeShared": "Rimuovi casella condivisa",
+  "mail.admin.requiresServer": "Connetti un server di posta funzionante per gestire le caselle dell’organizzazione.",
   "mail.admin.retain": "Conserva una casella",
   "mail.admin.retainedDone": "Il successore può aprire la casella conservata dal menu della propria casella.",
   "mail.admin.retainHelp":
-    "Sospendi nell’organizzazione il membro uscente, disattiva l’accesso diretto alla casella, contrassegnala come conservata e concedi al successore l’accesso in sola lettura.",
+    "Sospendi il membro uscente nell’organizzazione, disattiva l’accesso diretto alla sua casella, contrassegnala come conservata e concedi al successore l’accesso in sola lettura.",
   "mail.admin.right.manage": "{name} può gestire i membri della casella",
   "mail.admin.right.read": "{name} può leggere la posta della casella",
   "mail.admin.right.sendAs": "{name} può inviare da questo indirizzo",
@@ -322,7 +322,7 @@ export default {
   "mail.admin.security.action.spam": "Recapita in Spam",
   "mail.admin.security.blockExecutables": "Blocca allegati eseguibili (.exe, .bat, .vbs)",
   "mail.admin.security.hint":
-    "Configura il filtro antispam, il blocco degli allegati infetti, la dimensione massima degli allegati (predefinita di 25 MB in uscita e 50 MB in entrata) e la nota legale obbligatoria in fondo a ogni messaggio in uscita.",
+    "Configura il filtro antispam, il blocco degli allegati infetti, i limiti di dimensione degli allegati (predefiniti: 25 MB in uscita, 50 MB in entrata) e la nota legale obbligatoria in fondo a ogni messaggio in uscita.",
   "mail.admin.security.legalHint":
     "Il server la aggiunge automaticamente ai messaggi in uscita in testo normale e HTML. I mittenti non possono rimuoverla.",
   "mail.admin.security.legalPlaceholder": "Nota di riservatezza aggiunta a tutte le email in uscita…",
@@ -341,8 +341,9 @@ export default {
   "mail.admin.senders": "Indirizzi di invio dell’organizzazione",
   "mail.admin.sendersHint":
     "Scegli una casella dedicata su questo server. L’account di servizio può inviare nuovi messaggi dopo l’approvazione del revisore del flusso di lavoro.",
-  "mail.admin.server": "Stato",
-  "mail.admin.serverHint": "Indica se l’organizzazione ha un server di posta e se al momento risponde.",
+  "mail.admin.server": "Stato del server di posta OWS",
+  "mail.admin.serverHint":
+    "Le organizzazioni che collegano solo caselle esistenti possono lasciare il server di posta OWS non configurato.",
   "mail.admin.settings": "Impostazioni",
   "mail.admin.setupDomain":
     "Verifica un dominio di proprietà della tua organizzazione e controlla il recapito della posta.",
@@ -357,7 +358,7 @@ export default {
   "mail.admin.startTestHint":
     "Prova la posta su questo computer con Alice e Bob per il dominio dimostrativo openworkspace.test. Nulla viene inviato su Internet.",
   "mail.admin.startTestThen":
-    "Esegui il comando in un terminale sul computer che ospita l’area di lavoro, quindi riavvia l’area. Le esecuzioni successive conservano gli account e la posta esistenti.",
+    "Esegui il comando in un terminale sul computer che ospita lo spazio di lavoro, quindi riavvia lo spazio di lavoro. Le esecuzioni successive conservano gli account e la posta esistenti.",
   "mail.admin.state": "Stato",
   "mail.admin.successorMailbox": "Casella del successore",
   "mail.admin.tabs.delivery": "Recapito",
@@ -367,8 +368,7 @@ export default {
   "mail.admin.tabs.domainsHelp":
     "Verifica la proprietà del dominio e controlla se il server di posta accetta messaggi per quel dominio.",
   "mail.admin.tabs.external": "Servizi di posta",
-  "mail.admin.tabs.externalHelp":
-    "Scegli i provider che i membri possono collegare. Ogni membro accede alla sua casella in Posta.",
+  "mail.admin.tabs.externalHelp": "Gestisci i domini email, l’accesso ai provider e le connessioni ai server.",
   "mail.admin.tabs.mailboxes": "Caselle di posta",
   "mail.admin.tabs.mailboxesHelp":
     "Cerca un membro per assegnare una casella, gestire gli indirizzi condivisi o trasferire la posta.",
@@ -377,7 +377,7 @@ export default {
     "Copia i vecchi messaggi nelle caselle dell’organizzazione. Il collegamento di un account personale avviene a parte.",
   "mail.admin.tabs.overview": "Configurazione",
   "mail.admin.tabs.overviewHelp":
-    "Scegli come ricevere la posta. Usa il tuo dominio per le caselle dell’organizzazione o consenti ai membri di collegare account esistenti.",
+    "I dipendenti possono usare caselle aziendali esistenti oppure caselle ospitate da OWS. Configura separatamente le notifiche di sistema.",
   "mail.admin.tabs.rules": "Instradamento e sicurezza",
   "mail.admin.tabs.rulesHelp":
     "Definisci regole di recapito, client consentiti e criteri di filtro e gateway per la posta dell’organizzazione.",
@@ -389,7 +389,7 @@ export default {
   "mail.admin.testing": "Test in corso…",
   "mail.admin.testMailboxes": "Caselle di prova",
   "mail.admin.testMailboxesHint":
-    "Caselle dimostrative associate agli amministratori dell’area di lavoro. Si apre prima la posta in arrivo di Alice.",
+    "Caselle dimostrative associate agli amministratori dello spazio di lavoro. Si apre prima la posta in arrivo di Alice.",
   "mail.admin.testResults": "Risultati del test di connessione",
   "mail.admin.thisMachine": "Solo su questo computer.",
   "mail.admin.title": "Posta",
@@ -472,11 +472,11 @@ export default {
   "mail.aliases.list": "Alias della casella",
   "mail.aliases.none": "A questa casella non è assegnato alcun alias.",
   "mail.aliases.title": "I miei alias",
-  "mail.anchor.moved": "Questo brano è stato spostato.",
+  "mail.anchor.moved": "Questo passaggio è stato spostato.",
   "mail.anchor.unavailable.deleted": "Origine non disponibile. Il messaggio è stato eliminato.",
   "mail.anchor.unavailable.notFound": "Origine non disponibile. Il passaggio citato non è stato trovato nel messaggio.",
   "mail.anchor.unavailable.unreadable":
-    "Origine non disponibile. Al momento non hai l’autorizzazione a leggere questo messaggio.",
+    "Origine non disponibile. Al momento non hai l’autorizzazione per leggere questo messaggio.",
   "mail.anchor.unavailable.versionNotRetained": "Origine non disponibile. La versione fissata non è più conservata.",
   "mail.app.mail.description": "Posta dell’organizzazione con conversazioni, etichette e ricerca.",
   "mail.app.mail.name": "Posta",
@@ -484,11 +484,11 @@ export default {
   "mail.blocked.action.trash": "Cestino",
   "mail.blocked.actionLabel": "Sposta i messaggi corrispondenti in",
   "mail.blocked.added": "Mittente bloccato: {sender}.",
-  "mail.blocked.blockButton": "Blocca un mittente",
+  "mail.blocked.blockButton": "Blocca mittente",
   "mail.blocked.blockSender": "Blocca {sender}",
   "mail.blocked.empty": "Non hai bloccato nessun mittente.",
   "mail.blocked.help":
-    "I messaggi da indirizzi o @domini bloccati vengono spostati automaticamente in Spam o nel cestino.",
+    "I messaggi da indirizzi email o @domini bloccati vengono spostati automaticamente in Spam o nel Cestino.",
   "mail.blocked.list": "Elenco dei mittenti bloccati",
   "mail.blocked.placeholder": "spammer@example.com o @spam.example",
   "mail.blocked.removed": "Mittente sbloccato: {sender}.",
@@ -617,7 +617,7 @@ export default {
   "mail.desk.read": "Segna {subject} come letta",
   "mail.desk.sample.checks": "Tutti i controlli di rilascio superati",
   "mail.desk.sample.checksFrom": "Servizio di build",
-  "mail.desk.sample.checksText": "La candidata ha superato tutti i 214 controlli.",
+  "mail.desk.sample.checksText": "La versione candidata ha superato tutti i 214 controlli.",
   "mail.desk.sample.draft": "Buongiorno, il pagamento in due rate va bene, e anche il 20 febbraio.",
   "mail.desk.sample.expenses": "Le spese di dicembre chiudono a breve",
   "mail.desk.sample.expensesFrom": "Amministrazione",
@@ -734,7 +734,7 @@ export default {
   "mail.import.personal.uploadFile": "Scegli un file MBOX o EML",
   "mail.import.personal.workerToggle": "Avanzate: registrazione di un processo di importazione privato",
   "mail.import.personalTitle": "Importa vecchie email",
-  "mail.import.personalUnavailable": "L’organizzazione non consente nuove importazioni personali in questa casella.",
+  "mail.import.personalUnavailable": "L’organizzazione non consente nuove importazioni personali per questa casella.",
   "mail.import.port": "Porta IMAP",
   "mail.import.prepare": "Procedi con le credenziali dedicate",
   "mail.import.providerToken":
@@ -747,7 +747,7 @@ export default {
   "mail.import.reason.source_unavailable": "Origine non disponibile",
   "mail.import.reason.target_unavailable": "Destinazione non disponibile",
   "mail.import.reason.worker_unavailable": "Processo di importazione non disponibile",
-  "mail.import.retry": "Riprova i messaggi non riusciti",
+  "mail.import.retry": "Riprova con i messaggi non riusciti",
   "mail.import.separate": "Usa credenziali solo per questa importazione",
   "mail.import.signInFailed": "L’origine non ha accettato le credenziali dedicate.",
   "mail.import.skipped": "Già copiati",
@@ -770,7 +770,7 @@ export default {
   "mail.import.transport": "Sicurezza della connessione",
   "mail.import.wizard.addRow": "Aggiungi casella",
   "mail.import.wizard.csvApply": "Carica righe CSV",
-  "mail.import.wizard.csvEmpty": "Nessuna riga valida di mappatura delle caselle trovata nel CSV.",
+  "mail.import.wizard.csvEmpty": "Nessuna riga valida per la mappatura delle caselle trovata nel CSV.",
   "mail.import.wizard.csvFile": "File CSV",
   "mail.import.wizard.csvHelp":
     "Usa una riga per casella nel formato sourceAddress,targetAddress[,sourceUser[,password]]. Massimo 100 caselle per processo.",
@@ -782,7 +782,7 @@ export default {
   "mail.import.wizard.folderMap": "Mappatura cartelle (facoltativa)",
   "mail.import.wizard.folderMapPlaceholder": "OldProjects=Projects",
   "mail.import.wizard.hint":
-    "Migra fino a 100 caselle alla volta da un server di webmail o IMAP, mantenendo le cartelle, eliminando i duplicati e registrando gli errori per ogni casella.",
+    "Migra fino a 100 caselle alla volta da un server webmail o IMAP, mantenendo le cartelle, eliminando i duplicati e registrando gli errori per ogni casella.",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
   "mail.import.wizard.jobName": "Nome della migrazione",
   "mail.import.wizard.jobNamePlaceholder": "Migrazione della posta del team nel 4º trimestre",
@@ -804,8 +804,8 @@ export default {
   "mail.import.wizard.tooMany": "Un processo di migrazione collettiva supporta al massimo {max} caselle.",
   "mail.invite.accepted": "Sì",
   "mail.invite.declined": "No",
-  "mail.invite.openCalendar": "Apri calendario",
-  "mail.invite.organizer": "Organizzazione: {organizer}",
+  "mail.invite.openCalendar": "Apri Calendario",
+  "mail.invite.organizer": "Organizzato da {organizer}",
   "mail.invite.responded.accepted": "Risposta: Sì",
   "mail.invite.responded.declined": "Risposta: No",
   "mail.invite.responded.tentative": "Risposta: Forse",
@@ -830,7 +830,7 @@ export default {
   "mail.meet.access.open": "Aperto · Chiunque nell’organizzazione può partecipare",
   "mail.meet.access.restricted": "Limitato · Solo gli invitati possono partecipare direttamente",
   "mail.meet.access.trusted": "Attendibile · I membri possono partecipare, gli ospiti devono chiedere l’accesso",
-  "mail.meet.calendar": "Visualizza nel calendario",
+  "mail.meet.calendar": "Visualizza in Calendario",
   "mail.meet.code": "Inserisci un codice o link della riunione",
   "mail.meet.copied": "Link copiato",
   "mail.meet.copy": "Copia invito alla riunione",
@@ -1047,16 +1047,16 @@ export default {
   "mail.routing.userHint":
     "Verifica qui sotto le regole della casella e le identità di invio di gruppo di questa persona. L’indirizzo nella directory può differire dalla casella di recapito.",
   "mail.services.add": "Aggiungi servizio",
-  "mail.services.additional": "Consenti altre caselle esterne a questi domini",
+  "mail.services.additional": "Consenti altre caselle al di fuori di questi domini",
   "mail.services.allProviders": "Tutti i fornitori",
   "mail.services.allStates": "Tutti gli stati",
   "mail.services.allow": "Consenti invio esterno",
-  "mail.services.bound": "Scollega gli account prima di eliminare il servizio o cambiare fornitore.",
+  "mail.services.bound": "Scollega gli account associati prima di eliminare il servizio o cambiare fornitore.",
   "mail.services.cancel": "Annulla",
   "mail.services.check": "Verifica MX attuali",
   "mail.services.checkMx": "Posta esterna consentita. Controlla MX e recapito.",
   "mail.services.confirm": "Rimuovere il servizio per {domain}?",
-  "mail.services.cutover": "Controlla ricezione",
+  "mail.services.cutover": "Controlla il servizio di ricezione",
   "mail.services.cutoverHint":
     "Prova una casella e conserva i record MX per il ripristino. Cambia il DNS presso il fornitore, ricontrolla e conferma la ricezione da un indirizzo esterno.",
   "mail.services.disable": "Disattiva",
@@ -1073,7 +1073,7 @@ export default {
   "mail.services.match": "MX corrispondenti. Conferma la ricezione nella casella di prova.",
   "mail.services.mismatch": "Verifica destinazioni MX e propagazione DNS prima di dismettere il servizio precedente.",
   "mail.services.name": "Nome del servizio",
-  "mail.services.observed": "Record MX attuali {records}",
+  "mail.services.observed": "Record MX attuali: {records}",
   "mail.services.pause": "Blocca invio esterno",
   "mail.services.pending": "Controlla configurazione",
   "mail.services.primary": "Principale",
@@ -1083,19 +1083,19 @@ export default {
   "mail.services.scope": "Accesso al servizio",
   "mail.services.missingDepartment": "Reparto non disponibile ({id})",
   "mail.services.scopeHint":
-    "Tutti per impostazione predefinita. Seleziona reparti con sottoreparti o singoli membri per limitare l’accesso.",
+    "Tutti per impostazione predefinita. Seleziona reparti (inclusi i sottoreparti) o singoli membri per limitare l’accesso.",
   "mail.services.scopeSend":
     "Modifica il valore predefinito dell’organizzazione. Le eccezioni di reparti e membri restano valide.",
   "mail.services.sesApply": "Usa endpoint SMTP di SES",
   "mail.services.sesHint":
-    "Verifica dominio e DKIM in SES. Usa le credenziali SMTP regionali e richiedi l’accesso alla produzione prima di inviare a indirizzi non verificati.",
+    "Verifica dominio e DKIM in SES. Usa le credenziali SMTP per questa regione e richiedi l’accesso in produzione prima di inviare a indirizzi non verificati.",
   "mail.services.sesReceive":
-    "Usa l’ingresso di Amazon SES Mail Manager come destinazione MX. Configura l’inoltro verso un host OWS separato e verifica il recapito prima di cambiare il DNS.",
+    "Usa l’endpoint di ingresso di Amazon SES Mail Manager come destinazione MX. Configura l’inoltro verso un host OWS separato e verifica il recapito prima di cambiare il DNS.",
   "mail.services.sesRegion": "Regione Amazon SES",
   "mail.services.setPrimary": "Imposta come principale",
   "mail.services.target": "Host MX previsto",
   "mail.services.totals":
-    "Servizi {services, number} · Ospitati {native, number} · Collegati {connected, number} · Condivisi {shared, number} · Da ricollegare {reconnect, number}",
+    "Servizi {services, number} · Ospitati {native, number} · Connessi {connected, number} · Condivisi {shared, number} · Da riconnettere {reconnect, number}",
   "mail.services.unfinished": "Configurazione in corso",
   "mail.setup.accepted": "Il relay SMTP ha accettato il messaggio. Controlla la posta in arrivo di {to}.",
   "mail.setup.access": "Consenti accesso dai client di posta",
@@ -1111,7 +1111,7 @@ export default {
   "mail.setup.allowServers": "Aggiungi host all’elenco consentiti",
   "mail.setup.applyInternal": "Accetta solo posta interna per questa organizzazione",
   "mail.setup.appPassword": "Password per le app",
-  "mail.setup.askOwner": "Chiedi a un amministratore dell’area di lavoro di configurare l’invio delle notifiche.",
+  "mail.setup.askOwner": "Chiedi a un amministratore dello spazio di lavoro di configurare l’invio delle notifiche.",
   "mail.setup.assign": "Assegna una casella a un membro",
   "mail.setup.assignHint":
     "Inizia con un membro. Crea un indirizzo o assegna una casella esistente sul server di posta.",
@@ -1133,7 +1133,7 @@ export default {
     "Prima di assegnare indirizzi, connetti il servizio di posta OWS e verifica che ospiti questo dominio.",
   "mail.setup.copyFailed": "Seleziona il valore e copialo manualmente.",
   "mail.setup.cutover":
-    "Usa il gateway o l’host di posta come destinazione MX solo quando l’instradamento funziona. Mantieni i record dei mittenti esistenti e integra le modifiche richieste dal provider di invio.",
+    "Usa il gateway o l’host di posta come destinazione MX solo quando l’instradamento funziona. Mantieni i record dei mittenti esistenti e integra le modifiche richieste dal fornitore di invio.",
   "mail.setup.defaults": "Consiglia una casella ai dipendenti",
   "mail.setup.direct": "Ricevi direttamente",
   "mail.setup.directHelp": "OWS accetta posta da Internet. Verifica prima la protezione contro spam e malware.",
@@ -1198,7 +1198,7 @@ export default {
   "mail.setup.internalHint":
     "Non occorre modificare i record MX. Le autorizzazioni di invio e le singole eccezioni restano valide.",
   "mail.setup.internalTitle": "Valore predefinito dell’organizzazione",
-  "mail.setup.intro": "Configura le caselle dei dipendenti o le notifiche di sistema.",
+  "mail.setup.intro": "Connetti caselle esistenti oppure ospita la posta dei dipendenti in OWS.",
   "mail.setup.invalidPreset": "Verifica che entrambi gli host siano consentiti e usino TLS o STARTTLS.",
   "mail.setup.keep": "Il fornitore continua a ricevere la posta. Non occorre modificare i record MX.",
   "mail.setup.keepMx": "Mantieni i record MX esistenti. Questa impostazione limita solo i messaggi ricevuti da OWS.",
@@ -1228,7 +1228,7 @@ export default {
   "mail.setup.nowAllowed": "Server consentiti. Salva per consigliarli ai dipendenti.",
   "mail.setup.oauth": "Accesso tramite fornitore (OAuth)",
   "mail.setup.oauthSettings": "Salva l’ID client e il segreto nelle impostazioni del fornitore.",
-  "mail.setup.openSender": "Apri «Posta dell’area di lavoro»",
+  "mail.setup.openSender": "Apri «Posta dello spazio di lavoro»",
   "mail.setup.other": "Altro fornitore",
   "mail.setup.outgoing": "Consegna esterna",
   "mail.setup.pending": "Applica la regola di posta interna",
@@ -1251,7 +1251,7 @@ export default {
     "Controlla i record MX, SPF e DMARC attuali. Conferma la firma e il DNS inverso con il fornitore del relay.",
   "mail.setup.relayHelp":
     "Il relay invia la posta per conto dei dipendenti. Anche se From contiene l’indirizzo del dipendente, i destinatari potrebbero vedere «via» e il dominio del fornitore. Verifica con il fornitore la firma del dominio (DKIM) e l’indirizzo di ritorno (MAIL FROM).",
-  "mail.setup.relayRecords": "Prima di apportare modifiche, confronta questi esempi con i record del tuo provider.",
+  "mail.setup.relayRecords": "Prima di apportare modifiche, confronta questi esempi con i record del tuo fornitore.",
   "mail.setup.relayTest":
     "Questo test usa sempre il relay. Per verificare l’instradamento del dominio, invia un messaggio dalla casella di un dipendente.",
   "mail.setup.remove": "Rimuovi suggerimento",
@@ -1272,9 +1272,9 @@ export default {
   "mail.setup.scannerConfig": "Impostazioni avanzate · Configurazione scanner",
   "mail.setup.sender": "Scegli il mittente e il percorso",
   "mail.setup.senderHint":
-    "In «Posta dell’area di lavoro», scegli il server OWS o un relay SMTP separato e imposta il nome e l’indirizzo del mittente. Le impostazioni di recapito per i dipendenti restano invariate.",
+    "In «Posta dello spazio di lavoro», scegli il server OWS o un relay SMTP separato e imposta il nome e l’indirizzo del mittente. Le impostazioni di recapito per i dipendenti restano invariate.",
   "mail.setup.sendTest":
-    "In «Posta dell’area di lavoro», invia una prova a un indirizzo che gestisci e verifica la ricezione. Aggiorna questa pagina per controllare lo stato del mittente.",
+    "In «Posta dello spazio di lavoro», invia una prova a un indirizzo che gestisci e verifica la ricezione. Aggiorna questa pagina per controllare lo stato del mittente.",
   "mail.setup.smtp": "Impostazioni SMTP",
   "mail.setup.smtpExample": "smtp.example.com",
   "mail.setup.smtpHost": "Host SMTP",
@@ -1331,7 +1331,7 @@ export default {
   "mail.undo.period": "Tempo di annullamento",
   "mail.undo.seconds": "{seconds, plural, one {# secondo} other {# secondi}}",
   "mail.undo.sessionChanged":
-    "L’area di lavoro o l’account è cambiato. Ricarica Posta per modificare queste impostazioni.",
+    "Lo spazio di lavoro o l’account è cambiato. Ricarica Posta per modificare queste impostazioni.",
   "mail.undo.title": "Annulla invio",
   "mail.vacation.filter":
     "Un filtro di posta attivo controlla la consegna. Modifica la regola prima di cambiare le risposte automatiche.",
@@ -1433,9 +1433,8 @@ export default {
   "mail.web.searchIn": "Cerca",
   "mail.web.searchMail": "Cerca nella posta",
   "mail.web.searchOptions": "Mostra opzioni di ricerca",
-  "mail.web.sendRefused": "Impossibile recapitare il messaggio a {addresses}. È stato conservato in Bozze.",
-  "mail.web.sendRefusedReason":
-    "Impossibile recapitare il messaggio a {addresses}: {reason} È stato conservato in Bozze.",
+  "mail.web.sendRefused": "Impossibile recapitare il messaggio a {addresses}. È stato salvato in Bozze.",
+  "mail.web.sendRefusedReason": "Impossibile recapitare il messaggio a {addresses}: {reason} È stato salvato in Bozze.",
   "mail.web.sent": "Messaggio inviato.",
   "mail.web.sentAt": "Inviato il {time}",
   "mail.web.sentAtSender": "Inviato il {time} ({sender} nell’ora locale del mittente)",
@@ -1467,7 +1466,7 @@ export default {
   "mail.web.unstarred": "Non speciale",
   "mail.web.withAttachment": "Con allegato",
   "mail.widget.inbox.description":
-    "L’ultima email, o le ultime tre, per rispondere, archiviare e segnare come letta sul posto.",
+    "L’ultima email, o le ultime tre, per rispondere, archiviare e segnare come già lette direttamente qui.",
   "mail.widget.inbox.label": "Posta",
   "mail.writing.addWord": "Inserisci «{after}»",
   "mail.writing.apply": "Applica correzioni",

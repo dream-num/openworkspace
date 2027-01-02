@@ -6,30 +6,30 @@ export default {
   "zh-TW": {
     "organization.welcomeLine": {
       label: "新成員歡迎詞",
-      description: "新成員加入時，以純文字顯示組織撰寫的歡迎詞。",
+      description: "新成員加入時，以純文字顯示機構撰寫的歡迎詞。",
     },
     "organization.welcomeSkills": {
       label: "推薦給新成員的技能",
-      description: "按顯示順序列出要介紹的已發布組織技能 ID。成員只會看到自己能用的技能。",
+      description: "依顯示順序列出要推薦的已發布機構技能 ID。成員只會看到自己有權使用的技能。",
     },
     "organization.trustedDomainsOnly": {
       label: "僅與受信任的網域進行外部協作",
-      description: "開啟後，與訪客共用檔案、邀請訪客和傳送外部訊息時，僅限組織已驗證的網域及信任清單中的合作夥伴網域。",
+      description: "開啟後，僅限與機構已驗證網域及受信任合作夥伴網域中的使用者共用檔案、邀請訪客或傳送外部訊息。",
     },
     "organization.welcomeSkillDepartments": {
       label: "依部門推薦新成員技能",
       description:
-        '以 JSON 物件將已發布的組織技能 ID 對應至部門 ID 陣列，例如 {"skill-1":["dept-fin"]}。只有指定部門及其下屬部門的成員會看到對應技能。未指定部門的推薦技能仍對所有人顯示。',
+        '以 JSON 物件將已發布的機構技能 ID 對應至部門 ID 陣列，例如 {"skill-1":["dept-fin"]}。只有指定部門及其子部門的成員會看到對應技能。未指定部門的推薦技能仍對所有人顯示。',
     },
     "organization.departmentDepthLimit": {
       label: "部門階層上限",
       description:
-        "組織的部門層級上限為 1 到 50 層，預設為 15 層（Feishu 的上限）。若建立或移動部門會使其本身或任一下屬部門超出上限，系統會拒絕操作。",
+        "機構的部門層級上限為 1 到 50 層，預設為 15 層（Feishu 的上限）。若建立或移動部門會使其本身或任一子部門超出上限，系統會拒絕操作。",
     },
     "organization.directoryVisibility": {
       label: "通訊錄中的部門可見範圍",
       description:
-        "指定成員可透過通訊錄介面、API、MCP 和匯出功能瀏覽哪些部門。可依組織、部門或群組例外設定（DEP-021）。",
+        "指定成員可透過通訊錄介面、API、MCP 和匯出功能瀏覽哪些部門。可依機構、部門或群組設定例外（DEP-021）。",
       options: {
         everyone: "機構內的所有部門",
         own_and_descendants: "僅限自己所屬的部門及其子部門",
@@ -38,44 +38,44 @@ export default {
     },
     "organization.directoryVisibleDepartments": {
       label: "通訊錄中可見的部門",
-      description: "通訊錄僅顯示指定部門時，填入成員可見的部門 ID。其下屬部門也會顯示。",
+      description: "通訊錄僅顯示指定部門時，填入成員可見的部門 ID。其子部門也會顯示。",
     },
     "organization.groups.memberCreation": {
       label: "可建立群組的人員",
-      description: "允許一般成員建立業務群組與郵寄清單（members），或僅允許組織管理員建立（admins_only）。",
-      options: { admins_only: "僅限系統管理員", members: "所有成員" },
+      description: "允許一般成員建立工作群組與郵寄清單（members），或僅允許機構管理員建立（admins_only）。",
+      options: { admins_only: "僅限機構管理員", members: "所有成員" },
     },
     "organization.seatLimit": {
-      label: "組織授權席次上限",
+      label: "機構授權席次上限",
       description: "0 表示不設限，設為 1 到 300 可限制人數。",
     },
     "organization.seatEnforcement": {
       label: "席次上限執行方式",
-      description: "組織席次用完時，禁止新增或重新啟用非訪客成員（hard），或允許超額並發出容量警示（soft）。",
-      options: { hard: "強制限制（禁止超額新增席次）", soft: "彈性限制（允許超額並警示）" },
+      description: "機構席次用完時，禁止新增或重新啟用非訪客成員（hard），或允許超額並發出容量警告（soft）。",
+      options: { hard: "強制限制（禁止超額新增席次）", soft: "彈性限制（允許超額並發出警告）" },
     },
     "organization.seatWarningPercent": {
-      label: "席次使用率警示門檻（%）",
+      label: "席次使用率警告門檻（%）",
       description: "授權席次使用率達到此百分比（50–99）就會顯示警告。",
     },
     "organization.directorySharing": {
       label: "員工通訊錄共用",
       description: "設定是否允許非管理員成員搜尋和瀏覽機構通訊錄。",
-      options: { enabled: "啟用（成員可瀏覽組織通訊錄）", disabled: "停用（非管理員只能看到自己）" },
+      options: { enabled: "啟用（成員可瀏覽機構通訊錄）", disabled: "停用（非管理員只能看到自己）" },
     },
     "organization.directoryExternalSharing": {
       label: "對外共用通訊錄",
-      description: "指定外部訪客在共用文件、即時通訊或活動中可以看到哪些協作成員的個人資料。",
+      description: "指定外部訪客在共用檔案、即時通訊或活動中可以看到哪些協作成員的個人資料。",
       options: {
         none: "僅姓名（對訪客隱藏電子郵件地址與詳細資料）",
-        organization_users: "共同協作的組織成員（姓名、電子郵件、職稱、部門）",
+        organization_users: "共同協作的機構成員（姓名、電子郵件、職稱、部門）",
         all_contacts: "所有共用聯絡人及可見欄位",
       },
     },
     "organization.directoryVisibleFields": {
       label: "通訊錄可見的個人資料欄位",
       description:
-        "其他成員在通訊錄名片上看得到的個人資料欄位：title, department, manager, phone, location, employeeId, costCenter, customAttributes。",
+        "其他成員在通訊錄名片上可看到的個人資料欄位：title, department, manager, phone, location, employeeId, costCenter, customAttributes。",
     },
     "organization.directoryEditableFields": {
       label: "成員可自行編輯的通訊錄欄位",
@@ -98,12 +98,11 @@ export default {
     },
     "organization.welcomeSkills": {
       label: "推薦給新成員的技能",
-      description: "按顯示次序列出要介紹的已發佈機構技能 ID。成員只會看到自己可使用的技能。",
+      description: "按顯示次序填寫已發佈的機構技能 ID。成員只會看到有權使用的技能。",
     },
     "organization.trustedDomainsOnly": {
       label: "只與受信任的網域進行外部協作",
-      description:
-        "啟用後，與訪客共用檔案、邀請訪客和傳送外部訊息時，只限機構已驗證的網域及受信任清單上的合作夥伴網域。",
+      description: "啟用後，只可與機構已驗證網域及受信任合作夥伴網域中的用戶共用檔案、邀請訪客或發送外部訊息。",
     },
     "organization.welcomeSkillDepartments": {
       label: "按部門推薦新成員技能",
@@ -111,7 +110,7 @@ export default {
         '以 JSON 物件將已發佈的機構技能 ID 對應至部門 ID 陣列，例如 {"skill-1":["dept-fin"]}。只有指定部門及其下屬部門的成員會看到對應技能。未指定部門的推薦技能仍會向所有人顯示。',
     },
     "organization.departmentDepthLimit": {
-      label: "部門階層上限",
+      label: "部門層級上限",
       description:
         "機構的部門層級上限為 1 至 50 層，預設為 15 層（Feishu 的上限）。如建立或移動部門會令該部門或任何下屬部門超出上限，系統會拒絕操作。",
     },
@@ -132,11 +131,11 @@ export default {
     "organization.groups.memberCreation": {
       label: "誰可以建立群組",
       description: "允許一般成員建立業務群組與郵件通訊群組（members），或只允許機構管理員建立（admins_only）。",
-      options: { admins_only: "只限系統管理員", members: "所有成員" },
+      options: { admins_only: "只限機構管理員", members: "所有成員" },
     },
     "organization.seatLimit": {
       label: "機構授權席位上限",
-      description: "0 表示不設限，設為 1 到 300 可限制人數。",
+      description: "0 表示不設上限，設為 1 至 300 可限制人數。",
     },
     "organization.seatEnforcement": {
       label: "席位上限執行方式",
@@ -153,8 +152,8 @@ export default {
       options: { enabled: "啟用（成員可瀏覽機構通訊錄）", disabled: "停用（非管理員只能看到自己）" },
     },
     "organization.directoryExternalSharing": {
-      label: "對外分享通訊錄",
-      description: "指定外部訪客在共用文件、聊天或活動中可查看哪些成員個人資料。",
+      label: "對外共用通訊錄",
+      description: "指定外部訪客在共用檔案、即時通訊或活動中可查看哪些成員個人資料。",
       options: {
         none: "只顯示姓名（向訪客隱藏電郵地址和詳細資料）",
         organization_users: "共同協作的機構成員（姓名、電郵、職銜、部門）",
@@ -164,7 +163,7 @@ export default {
     "organization.directoryVisibleFields": {
       label: "通訊錄可見的個人資料欄位",
       description:
-        "其他成員在通訊錄名片上看得到的個人資料欄位：title, department, manager, phone, location, employeeId, costCenter, customAttributes。",
+        "其他成員在通訊錄名片上可看到的個人資料欄位：title, department, manager, phone, location, employeeId, costCenter, customAttributes。",
     },
     "organization.directoryEditableFields": {
       label: "成員可自行編輯的通訊錄欄位",
@@ -183,7 +182,7 @@ export default {
   "ja-JP": {
     "organization.welcomeLine": {
       label: "新メンバーへの歓迎メッセージ",
-      description: "参加時にプレーンテキストで表示する組織からの歓迎の一言です。",
+      description: "新しいメンバーの参加時にプレーンテキストで表示する組織からの歓迎メッセージです。",
     },
     "organization.welcomeSkills": {
       label: "新メンバーに紹介するスキル",
@@ -193,25 +192,25 @@ export default {
     "organization.trustedDomainsOnly": {
       label: "外部との共同作業を信頼できるドメインに限定",
       description:
-        "有効にすると、ゲストとのファイル共有、ゲストの招待、組織外へのメッセージ送信は、組織の確認済みドメインと信頼リストのパートナードメインに限られます。",
+        "有効にすると、ファイルの共有、ゲストの招待、組織外へのメッセージ送信は、組織の確認済みドメインと信頼できるパートナードメインのユーザーのみに制限されます。",
     },
     "organization.welcomeSkillDepartments": {
       label: "部署別の新メンバー向けスキル",
       description:
-        '公開済みの組織スキル ID と対象部署 ID の配列を対応付ける JSON オブジェクトです（例: {"skill-1":["dept-fin"]}）。指定したスキルは対象部署とその下位部署のメンバーだけに、未指定の紹介スキルは全員に表示します。',
+        '公開済みの組織スキル ID と対象部署 ID の配列を対応付ける JSON オブジェクトです（例：{"skill-1":["dept-fin"]}）。指定したスキルは対象部署とその下位部署のメンバーだけに、未指定の紹介スキルは全員に表示されます。',
     },
     "organization.departmentDepthLimit": {
       label: "部署ツリーの階層数の上限",
       description:
-        "部署の階層数の上限は 1～50 です。既定は 15（Feishu の上限）です。下位部署を含めて上限を超える作成や移動はできません。",
+        "部署の階層数の上限を 1～50 で指定します（既定は Feishu の上限と同じ 15）。下位部署を含めて上限を超える部署の作成や移動はできません。",
     },
     "organization.directoryVisibility": {
-      label: "ディレクトリでの部門の公開範囲",
+      label: "ディレクトリでの部署の公開範囲",
       description:
         "メンバーがディレクトリ画面、API、MCP、エクスポートで参照できる部署を指定します。組織、部署、グループの例外ごとに設定できます（DEP-021）。",
       options: {
-        everyone: "組織内のすべての部門",
-        own_and_descendants: "所属部門とその下位部門のみ",
+        everyone: "組織内のすべての部署",
+        own_and_descendants: "所属部署とその下位部署のみ",
         selected_departments: "選択した部門のみ",
       },
     },
@@ -224,7 +223,7 @@ export default {
       label: "グループを作成できるユーザー",
       description:
         "業務グループやメーリングリストの作成を、一般メンバーにも許可するか（members）、組織管理者のみに制限するか（admins_only）を指定します。",
-      options: { admins_only: "システム管理者のみ", members: "すべてのメンバー" },
+      options: { admins_only: "組織管理者のみ", members: "すべてのメンバー" },
     },
     "organization.seatLimit": {
       label: "組織のライセンス数の上限",
@@ -251,7 +250,7 @@ export default {
     "organization.directoryExternalSharing": {
       label: "外部へのディレクトリ共有",
       description:
-        "外部ゲストがドキュメント、チャット、予定を共有するメンバーについて閲覧できるプロフィール項目を指定します。",
+        "外部ゲストがドキュメント、チャット、予定を共有しているメンバーの閲覧可能なプロフィール項目を指定します。",
       options: {
         none: "名前のみ（ゲストにはメールアドレスや詳細を非表示）",
         organization_users: "共同作業中の組織メンバー（名前、メール、役職、部署）",
@@ -268,7 +267,7 @@ export default {
       description: "メンバーが自分で編集できるプロフィール項目: reading, title, phone, location。",
     },
     "organization.privacy.minimumGroupSize": {
-      label: "人員レポートの集計に必要な最少人数",
+      label: "人員レポートの集計に必要な最小人数",
       description:
         "ダッシュボードやレポートに集計値を表示するために必要なグループごとの人数です。既定は 10 人で、5 人未満には設定できません。",
     },
@@ -281,16 +280,16 @@ export default {
   "ko-KR": {
     "organization.welcomeLine": {
       label: "새 구성원 환영 문구",
-      description: "구성원이 가입할 때 일반 텍스트로 표시되는 조직의 환영 문구입니다.",
+      description: "새 구성원이 가입할 때 일반 텍스트로 표시되는 조직 환영 문구입니다.",
     },
     "organization.welcomeSkills": {
       label: "새 구성원 추천 스킬",
-      description: "소개할 게시된 조직 스킬 ID를 표시 순서대로 입력합니다. 각 구성원은 사용 가능한 스킬만 봅니다.",
+      description: "표시 순서대로 게시된 조직 스킬 ID를 입력합니다. 구성원에게는 사용할 수 있는 스킬만 표시됩니다.",
     },
     "organization.trustedDomainsOnly": {
       label: "신뢰할 수 있는 도메인으로 외부 협업 제한",
       description:
-        "사용 설정하면 게스트와 파일 공유, 게스트 초대, 외부 메시지 전송 대상이 조직의 인증된 도메인과 신뢰 목록의 파트너 도메인으로 제한됩니다.",
+        "사용 설정하면 조직의 인증된 도메인 및 신뢰할 수 있는 파트너 도메인 사용자에게만 파일을 공유하거나 게스트로 초대하고 외부 메시지를 보낼 수 있습니다.",
     },
     "organization.welcomeSkillDepartments": {
       label: "부서별 새 구성원 추천 스킬",
@@ -300,7 +299,7 @@ export default {
     "organization.departmentDepthLimit": {
       label: "부서 트리 깊이 제한",
       description:
-        "조직의 부서 트리 깊이 한도는 1~50이며 기본값은 15(Feishu 한도)입니다. 해당 부서나 하위 부서가 한도를 넘는 생성 또는 이동은 거부됩니다.",
+        "조직의 부서 트리 깊이 한도는 1~50이며 기본값은 15(Feishu 한도)입니다. 이 한도를 초과하는 부서 생성이나 이동은 거부됩니다.",
     },
     "organization.directoryVisibility": {
       label: "디렉터리 내 부서 공개 범위",
@@ -320,7 +319,7 @@ export default {
       label: "그룹을 만들 수 있는 사용자",
       description:
         "업무 그룹과 메일 그룹을 일반 구성원도 만들 수 있게 하거나(members) 조직 관리자만 만들도록 제한합니다(admins_only).",
-      options: { admins_only: "시스템 관리자만", members: "모든 구성원" },
+      options: { admins_only: "조직 관리자만", members: "모든 구성원" },
     },
     "organization.seatLimit": {
       label: "조직 라이선스 좌석 한도",
@@ -338,7 +337,7 @@ export default {
     },
     "organization.directorySharing": {
       label: "직원 디렉터리 공유",
-      description: "관리자가 아닌 구성원이 조직 디렉터리를 검색하고 탐색할 수 있는지 설정하세요.",
+      description: "관리자가 아닌 구성원이 조직 디렉터리를 검색하고 탐색할 수 있는지 여부를 설정합니다.",
       options: {
         enabled: "사용(구성원이 조직 디렉터리를 볼 수 있음)",
         disabled: "사용 안 함(관리자가 아니면 본인만 표시)",
@@ -376,17 +375,17 @@ export default {
   "fr-FR": {
     "organization.welcomeLine": {
       label: "Message de bienvenue des nouveaux membres",
-      description: "Message personnel de l’organisation affiché en texte brut à l’arrivée d’un membre.",
+      description: "Message d’accueil de l’organisation affiché en texte brut à l’arrivée d’un nouveau membre.",
     },
     "organization.welcomeSkills": {
       label: "Compétences pour les nouveaux membres",
       description:
-        "Identifiants des compétences publiées de l’organisation à présenter, dans l’ordre d’affichage. Chaque membre ne voit que celles à sa disposition.",
+        "Identifiants des compétences publiées de l’organisation à afficher, dans l’ordre d’apparition. Chaque membre ne voit que celles auxquelles il a accès.",
     },
     "organization.trustedDomainsOnly": {
       label: "Limiter la collaboration externe aux domaines de confiance",
       description:
-        "Si activé, le partage de fichiers avec des invités, les invitations et les messages externes se limitent aux domaines validés de l’organisation et aux domaines partenaires de confiance répertoriés.",
+        "Lorsque cette option est activée, le partage de fichiers, l’ajout d’invités et l’envoi de messages externes sont limités aux domaines validés de l’organisation et aux domaines partenaires de confiance.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Compétences d’accueil par service",
@@ -455,11 +454,11 @@ export default {
     "organization.directoryVisibleFields": {
       label: "Champs de profil visibles dans l’annuaire",
       description:
-        "Champs visibles par les autres membres sur les fiches de l’annuaire : title, department, manager, phone, location, employeeId, costCenter, customAttributes.",
+        "Champs visibles par les autres membres sur les fiches de l’annuaire : title, department, manager, phone, location, employeeId, costCenter, customAttributes.",
     },
     "organization.directoryEditableFields": {
       label: "Champs modifiables par les membres dans l’annuaire",
-      description: "Champs que chacun peut modifier dans son profil : reading, title, phone, location.",
+      description: "Champs que chacun peut modifier dans son profil : reading, title, phone, location.",
     },
     "organization.privacy.minimumGroupSize": {
       label: "Effectif minimal des groupes dans les rapports du personnel",
@@ -478,14 +477,14 @@ export default {
       description: "Persönlicher Gruß Ihrer Organisation, der beim Beitritt als reiner Text erscheint.",
     },
     "organization.welcomeSkills": {
-      label: "Fähigkeiten für neue Mitglieder",
+      label: "Empfohlene Fähigkeiten für neue Mitglieder",
       description:
         "IDs veröffentlichter Fähigkeiten der Organisation in Anzeigereihenfolge. Mitglieder sehen nur die für sie verfügbaren Fähigkeiten.",
     },
     "organization.trustedDomainsOnly": {
       label: "Externe Zusammenarbeit auf vertrauenswürdige Domains beschränken",
       description:
-        "Aktiviert sind Dateifreigaben für Gäste, Gasteinladungen und externe Nachrichten auf bestätigte Domains der Organisation und gelistete vertrauenswürdige Partnerdomains beschränkt.",
+        "Wenn aktiviert, sind Dateifreigaben für Gäste, Gasteinladungen und externe Nachrichten auf bestätigte Domains der Organisation sowie gelistete vertrauenswürdige Partnerdomains beschränkt.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Willkommensfähigkeiten nach Abteilung",
@@ -500,7 +499,7 @@ export default {
     "organization.directoryVisibility": {
       label: "Sichtbarkeit der Abteilungen im Verzeichnis",
       description:
-        "Legt sichtbare Abteilungen in Verzeichnis, API, MCP und Exporten fest. Pro Organisation, Abteilung oder Gruppenausnahme einstellbar (DEP-021).",
+        "Legt die sichtbaren Abteilungen in Verzeichnis, API, MCP und Exporten fest. Pro Organisation, Abteilung oder Gruppenausnahme einstellbar (DEP-021).",
       options: {
         everyone: "Alle Abteilungen der Organisation",
         own_and_descendants: "Nur eigene Abteilungen und deren Unterabteilungen",
@@ -568,13 +567,14 @@ export default {
     "organization.departed.showAvatar": {
       label: "Letztes Profilbild ehemaliger Mitglieder anzeigen",
       description:
-        "Zeigt in Verlauf und Personenkarten das letzte Foto ausgeschiedener, nicht gelöschter Mitglieder in Graustufen. Sonst erscheinen Initialen.",
+        "Zeigt in Verlauf und Personenkarten das letzte Foto ausgeschiedener, nicht gelöschter Mitglieder in Graustufen an. Sonst erscheinen Initialen.",
     },
   },
   "es-ES": {
     "organization.welcomeLine": {
       label: "Mensaje de bienvenida a nuevos miembros",
-      description: "Saludo personalizado de tu organización que aparece como texto sin formato al unirse.",
+      description:
+        "Mensaje de bienvenida de tu organización que se muestra como texto sin formato cuando se unen nuevos miembros.",
     },
     "organization.welcomeSkills": {
       label: "Habilidades para nuevos miembros",
@@ -584,7 +584,7 @@ export default {
     "organization.trustedDomainsOnly": {
       label: "Limitar la colaboración externa a dominios de confianza",
       description:
-        "Si se activa, solo se pueden compartir archivos con invitados, invitarlos y enviar mensajes externos a dominios verificados de la organización o de socios de confianza incluidos en la lista.",
+        "Si se activa, solo se pueden compartir archivos, invitar a personas externas y enviar mensajes externos con usuarios de los dominios verificados de la organización o de los dominios de socios de confianza incluidos en la lista.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Habilidades de bienvenida por departamento",
@@ -670,7 +670,7 @@ export default {
     "organization.departed.showAvatar": {
       label: "Mostrar la última foto de antiguos miembros",
       description:
-        "Muestra en gris la última foto de antiguos miembros cuyos datos no se han borrado en el historial y las fichas. Si se desactiva, se muestran iniciales.",
+        "Muestra en el historial y las fichas la última foto en gris de los antiguos miembros cuyos datos no se hayan borrado. Si se desactiva, se muestran sus iniciales.",
     },
   },
   "ca-ES": {
@@ -679,14 +679,14 @@ export default {
       description: "Salutació personalitzada de l’organització que apareix en text net en incorporar-s’hi.",
     },
     "organization.welcomeSkills": {
-      label: "Habilitats per a membres nous",
+      label: "Habilitats recomanades per a membres nous",
       description:
         "ID de les habilitats publicades de l’organització en ordre de presentació. Cada membre només veu les que pot utilitzar.",
     },
     "organization.trustedDomainsOnly": {
       label: "Limita la col·laboració externa als dominis de confiança",
       description:
-        "Si s’activa, només es poden compartir fitxers amb convidats, convidar-los i enviar missatges externs als dominis verificats de l’organització o de socis de confiança de la llista.",
+        "Si s’activa, només es poden compartir fitxers, enviar invitacions a convidats i enviar missatges externs a adreces dels dominis verificats de l’organització o dels dominis de socis de confiança de la llista.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Habilitats de benvinguda per departament",
@@ -734,7 +734,7 @@ export default {
       description: "Percentatge de places amb llicència utilitzades (50–99) que activa l’avís.",
     },
     "organization.directorySharing": {
-      label: "Compartir el directori de personal",
+      label: "Compartició del directori de personal",
       description:
         "Decideix si els membres sense permisos d’administrador poden cercar i consultar el directori de l’organització.",
       options: {
@@ -785,7 +785,7 @@ export default {
     "organization.trustedDomainsOnly": {
       label: "Limita la collaborazione esterna ai domini attendibili",
       description:
-        "Se attivo, la condivisione di file con ospiti, gli inviti e i messaggi esterni sono limitati ai domini verificati dell’organizzazione e ai domini dei partner nell’elenco dei domini attendibili.",
+        "Se attivo, la condivisione di file, gli inviti agli ospiti e i messaggi esterni sono limitati agli utenti nei domini verificati dell’organizzazione e nei domini dei partner attendibili.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Competenze di benvenuto per reparto",
@@ -829,7 +829,7 @@ export default {
     },
     "organization.seatWarningPercent": {
       label: "Soglia di avviso per l’uso delle licenze (%)",
-      description: "Percentuale di posti con licenza utilizzati (50–99) che attiva l’avviso.",
+      description: "Percentuale di licenze utilizzate (50–99) che attiva l’avviso.",
     },
     "organization.directorySharing": {
       label: "Condivisione della directory del personale",
@@ -883,7 +883,7 @@ export default {
     "organization.trustedDomainsOnly": {
       label: "Limitar a colaboração externa a domínios confiáveis",
       description:
-        "Se ativada, a opção limita o compartilhamento de arquivos com convidados, os convites e as mensagens externas aos domínios verificados da organização e aos domínios de parceiros na lista de confiança.",
+        "Quando ativada, restringe o compartilhamento de arquivos, os convites a usuários externos e as mensagens externas aos domínios verificados da organização e aos domínios de parceiros confiáveis.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Habilidades de boas-vindas por departamento",
@@ -943,7 +943,7 @@ export default {
       description:
         "Dados de perfil que convidados externos podem ver dos membros com quem compartilham documentos, conversas ou eventos.",
       options: {
-        none: "Só o nome (ocultar e-mail e detalhes dos convidados)",
+        none: "Só o nome (ocultar e-mail e detalhes para convidados)",
         organization_users: "Membros que colaboram (nome, e-mail, cargo e departamento)",
         all_contacts: "Todos os contatos compartilhados e campos visíveis",
       },
@@ -971,17 +971,18 @@ export default {
   "ru-RU": {
     "organization.welcomeLine": {
       label: "Приветствие новых участников",
-      description: "Личное приветствие организации в виде простого текста при вступлении участника.",
+      description:
+        "Приветствие от организации в виде обычного текста, которое показывается новым участникам при вступлении.",
     },
     "organization.welcomeSkills": {
-      label: "Навыки для новых участников",
+      label: "Рекомендуемые навыки для новых участников",
       description:
         "ID опубликованных навыков организации в порядке показа. Участники видят только доступные им навыки.",
     },
     "organization.trustedDomainsOnly": {
-      label: "Ограничить внешнюю работу доверенными доменами",
+      label: "Ограничить внешнее взаимодействие доверенными доменами",
       description:
-        "При включении делиться файлами с гостями, приглашать их и отправлять внешние сообщения можно только в подтверждённые домены организации и домены партнёров из списка доверенных.",
+        "Если включено, делиться файлами, приглашать гостей и отправлять внешние сообщения можно только пользователям из подтверждённых доменов организации и доверенных доменов партнёров.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Приветственные навыки по отделам",
@@ -994,9 +995,9 @@ export default {
         "От 1 до 50 уровней, по умолчанию 15 (ограничение Feishu). Создание или перенос отдела отклоняется, если он или любой подотдел окажется глубже этого уровня.",
     },
     "organization.directoryVisibility": {
-      label: "Видимость отделов в каталоге",
+      label: "Видимость отделов в справочнике",
       description:
-        "Какие отделы видны участникам в справочнике, API, MCP и экспорте. Настраивается для организации, отдела или исключения группы (DEP-021).",
+        "Какие отделы видны участникам в справочнике, API, MCP и экспорте. Настраивается для организации, отдела или в качестве исключения для группы (DEP-021).",
       options: {
         everyone: "Все отделы организации",
         own_and_descendants: "Только свои отделы и их подразделения",
@@ -1005,7 +1006,7 @@ export default {
     },
     "organization.directoryVisibleDepartments": {
       label: "Видимые отделы в справочнике",
-      description: "ID отделов, видимых участникам при показе только выбранных отделов. Подотделы тоже видны.",
+      description: "ID отделов, которые видны участникам в режиме «Только выбранные отделы». Подотделы также видны.",
     },
     "organization.groups.memberCreation": {
       label: "Кто может создавать группы",
@@ -1015,7 +1016,7 @@ export default {
     },
     "organization.seatLimit": {
       label: "Лимит лицензий организации",
-      description: "0 — без ограничений, от 1 до 300 — с ограничением.",
+      description: "0 — без ограничений; от 1 до 300 — ограничение числа мест.",
     },
     "organization.seatEnforcement": {
       label: "Режим ограничения лицензий",
@@ -1030,17 +1031,17 @@ export default {
     "organization.directorySharing": {
       label: "Общий доступ к справочнику сотрудников",
       description:
-        "Укажите, могут ли участники без прав администратора просматривать каталог организации и искать в нём.",
+        "Укажите, могут ли участники без прав администратора просматривать справочник организации и искать в нём.",
       options: {
         enabled: "Включено (участникам доступен справочник)",
         disabled: "Отключено (без прав администратора виден только свой профиль)",
       },
     },
     "organization.directoryExternalSharing": {
-      label: "Внешний доступ к каталогу",
-      description: "Какие данные профиля видны внешним гостям у участников общих документов, чатов и мероприятий.",
+      label: "Внешний доступ к справочнику",
+      description: "Какие данные профиля участников общих документов, чатов и мероприятий видны внешним гостям.",
       options: {
-        none: "Только имя (адрес и детали скрыты от гостей)",
+        none: "Только имя (адрес и остальные данные скрыты от гостей)",
         organization_users: "Коллеги по совместной работе (имя, почта, должность, отдел)",
         all_contacts: "Все общие контакты и видимые поля",
       },
@@ -1078,7 +1079,7 @@ export default {
     "organization.trustedDomainsOnly": {
       label: "Ogranicz współpracę zewnętrzną do zaufanych domen",
       description:
-        "Po włączeniu udostępnianie plików gościom, zapraszanie ich i wysyłanie wiadomości zewnętrznych działa tylko dla zweryfikowanych domen organizacji oraz domen partnerów z listy zaufanych.",
+        "Po włączeniu udostępnianie plików, zapraszanie gości i wysyłanie wiadomości zewnętrznych działa tylko dla użytkowników ze zweryfikowanych domen organizacji oraz zaufanych domen partnerów.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Umiejętności na powitanie według działu",
@@ -1093,7 +1094,7 @@ export default {
     "organization.directoryVisibility": {
       label: "Widoczność działów w katalogu",
       description:
-        "Działy widoczne dla członków w katalogu, API, MCP i eksporcie. Ustawienie dla organizacji, działu lub wyjątku grupy (DEP-021).",
+        "Działy widoczne dla członków w katalogu, API, MCP i eksporcie. Ustawiane na poziomie organizacji, działu lub wyjątku dla grupy (DEP-021).",
       options: {
         everyone: "Wszystkie działy organizacji",
         own_and_descendants: "Tylko własne działy i ich poddziały",
@@ -1113,7 +1114,7 @@ export default {
     },
     "organization.seatLimit": {
       label: "Limit licencji organizacji",
-      description: "0 oznacza brak limitu, od 1 do 300 ustawia limit.",
+      description: "0 oznacza brak limitu; wartość od 1 do 300 określa limit miejsc.",
     },
     "organization.seatEnforcement": {
       label: "Egzekwowanie limitu licencji",
@@ -1125,7 +1126,7 @@ export default {
       },
     },
     "organization.seatWarningPercent": {
-      label: "Próg ostrzeżenia o użyciu licencji (%)",
+      label: "Próg ostrzeżenia o wykorzystaniu licencji (%)",
       description: "Procent wykorzystanych miejsc licencjonowanych (50–99), przy którym pojawi się ostrzeżenie.",
     },
     "organization.directorySharing": {
@@ -1140,7 +1141,7 @@ export default {
     "organization.directoryExternalSharing": {
       label: "Udostępnianie katalogu na zewnątrz",
       description:
-        "Dane profilu widoczne dla gości zewnętrznych u członków, z którymi dzielą dokumenty, czaty lub wydarzenia.",
+        "Dane profilu członków widoczne dla gości zewnętrznych, z którymi współdzielą oni dokumenty, czaty lub wydarzenia.",
       options: {
         none: "Tylko imię i nazwisko (bez e-maila i szczegółów dla gości)",
         organization_users: "Współpracujący członkowie (imię i nazwisko, e-mail, stanowisko, dział)",
@@ -1170,22 +1171,22 @@ export default {
   "sk-SK": {
     "organization.welcomeLine": {
       label: "Privítanie nových členov",
-      description: "Osobný pozdrav od organizácie zobrazený ako obyčajný text pri vstupe člena.",
+      description: "Uvítacia správa od organizácie zobrazená ako obyčajný text pri pridaní nového člena.",
     },
     "organization.welcomeSkills": {
-      label: "Zručnosti pre nových členov",
+      label: "Odporúčané zručnosti pre nových členov",
       description:
-        "ID zverejnených zručností organizácie v poradí zobrazenia. Člen vidí iba zručnosti, ktoré môže používať.",
+        "ID publikovaných zručností organizácie v poradí zobrazenia. Členovia uvidia iba zručnosti, ktoré majú povolené používať.",
     },
     "organization.trustedDomainsOnly": {
       label: "Obmedziť externú spoluprácu na dôveryhodné domény",
       description:
-        "Po zapnutí možno zdieľať súbory s hosťami, pozývať ich a odosielať externé správy len v rámci overených domén organizácie a domén partnerov na zozname dôveryhodných.",
+        "Po zapnutí možno zdieľať súbory, pozývať hostí a odosielať externé správy iba používateľom v overených doménach organizácie a v dôveryhodných partnerských doménach.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Úvodné zručnosti podľa oddelenia",
       description:
-        'Objekt JSON priraďuje ID zverejnených zručností k poliam ID oddelení, napríklad {"skill-1":["dept-fin"]}. Priradené zručnosti vidia len členovia určených oddelení a ich pododdelení. Ostatné zostávajú viditeľné všetkým.',
+        'Objekt JSON priraďuje ID publikovaných zručností k poliam ID oddelení, napríklad {"skill-1":["dept-fin"]}. Priradené zručnosti vidia len členovia určených oddelení a ich pododdelení. Ostatné zostávajú viditeľné všetkým.',
     },
     "organization.departmentDepthLimit": {
       label: "Maximálna hĺbka stromu oddelení",
@@ -1199,7 +1200,7 @@ export default {
       options: {
         everyone: "Všetky oddelenia organizácie",
         own_and_descendants: "Len vlastné oddelenia a ich pododdelenia",
-        selected_departments: "Len vybraté oddelenia",
+        selected_departments: "Len vybrané oddelenia",
       },
     },
     "organization.directoryVisibleDepartments": {
@@ -1210,7 +1211,7 @@ export default {
       label: "Kto môže vytvárať skupiny",
       description:
         "Povoliť vytváranie pracovných skupín a distribučných zoznamov členom (members) alebo iba správcom organizácie (admins_only).",
-      options: { admins_only: "Iba správcovia systému", members: "Všetci členovia" },
+      options: { admins_only: "Iba správcovia", members: "Všetci členovia" },
     },
     "organization.seatLimit": {
       label: "Limit licencií organizácie",
@@ -1266,22 +1267,22 @@ export default {
   "id-ID": {
     "organization.welcomeLine": {
       label: "Sambutan untuk anggota baru",
-      description: "Pesan pribadi dari organisasi yang tampil sebagai teks biasa saat anggota bergabung.",
+      description: "Pesan sambutan dari organisasi yang ditampilkan sebagai teks biasa saat anggota baru bergabung.",
     },
     "organization.welcomeSkills": {
-      label: "Keterampilan untuk anggota baru",
+      label: "Keterampilan yang direkomendasikan untuk anggota baru",
       description:
-        "ID keterampilan organisasi yang telah dipublikasikan sesuai urutan tampilan. Anggota hanya melihat yang dapat digunakan.",
+        "Masukkan ID keterampilan organisasi yang telah diterbitkan sesuai urutan tampilan. Anggota hanya melihat keterampilan yang berhak mereka gunakan.",
     },
     "organization.trustedDomainsOnly": {
       label: "Batasi kolaborasi eksternal ke domain tepercaya",
       description:
-        "Jika aktif, berbagi file dengan tamu, undangan tamu, dan pesan eksternal dibatasi ke domain terverifikasi organisasi dan domain mitra di daftar tepercaya.",
+        "Jika diaktifkan, berbagi file, undangan tamu, dan pesan eksternal hanya dapat dilakukan dengan pengguna di domain terverifikasi organisasi dan domain mitra tepercaya.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Keterampilan pengenalan per departemen",
       description:
-        'Objek JSON yang memetakan ID keterampilan terbit ke larik ID departemen, misalnya {"skill-1":["dept-fin"]}. Hanya anggota departemen tujuan dan subdepartemennya yang melihat keterampilan terkait. Keterampilan pengenalan lain tetap terlihat oleh semua orang.',
+        'Objek JSON yang memetakan ID keterampilan yang diterbitkan ke array ID departemen, misalnya {"skill-1":["dept-fin"]}. Hanya anggota departemen tujuan dan subdepartemennya yang melihat keterampilan terkait. Keterampilan pengenalan lain tetap terlihat oleh semua orang.',
     },
     "organization.departmentDepthLimit": {
       label: "Batas kedalaman hierarki departemen",
@@ -1291,7 +1292,7 @@ export default {
     "organization.directoryVisibility": {
       label: "Visibilitas departemen di direktori",
       description:
-        "Departemen yang bisa dilihat anggota di direktori, API, MCP, dan ekspor. Dapat diatur per organisasi, departemen, atau pengecualian grup (DEP-021).",
+        "Departemen yang dapat dilihat anggota di direktori, API, MCP, dan ekspor. Dapat diatur per organisasi, departemen, atau pengecualian grup (DEP-021).",
       options: {
         everyone: "Semua departemen di organisasi",
         own_and_descendants: "Hanya departemen sendiri dan subdepartemennya",
@@ -1311,7 +1312,7 @@ export default {
     },
     "organization.seatLimit": {
       label: "Batas lisensi organisasi",
-      description: "0 tanpa batas atau 1 hingga 300 untuk menentukan batas.",
+      description: "0 untuk tanpa batas, atau 1 hingga 300 untuk menentukan batas.",
     },
     "organization.seatEnforcement": {
       label: "Penerapan batas lisensi",
@@ -1325,10 +1326,10 @@ export default {
     },
     "organization.directorySharing": {
       label: "Berbagi direktori karyawan",
-      description: "Tentukan apakah anggota nonadmin dapat menelusuri dan menjelajahi direktori organisasi.",
+      description: "Tentukan apakah anggota selain admin dapat mencari dan menjelajahi direktori organisasi.",
       options: {
         enabled: "Aktif (anggota dapat melihat direktori organisasi)",
-        disabled: "Nonaktif (selain admin hanya melihat diri sendiri)",
+        disabled: "Nonaktif (anggota selain admin hanya melihat profilnya sendiri)",
       },
     },
     "organization.directoryExternalSharing": {
@@ -1348,7 +1349,7 @@ export default {
     },
     "organization.directoryEditableFields": {
       label: "Kolom direktori yang dapat diedit sendiri",
-      description: "Kolom yang boleh diedit anggota di profil sendiri: reading, title, phone, location.",
+      description: "Kolom yang boleh diedit anggota di profilnya sendiri: reading, title, phone, location.",
     },
     "organization.privacy.minimumGroupSize": {
       label: "Ukuran grup minimum untuk laporan personel",
@@ -1358,33 +1359,33 @@ export default {
     "organization.departed.showAvatar": {
       label: "Tampilkan foto profil terakhir mantan anggota",
       description:
-        "Jika aktif, foto terakhir mantan anggota yang datanya belum dihapus tampil dalam skala abu-abu di riwayat dan kartu profil. Jika nonaktif, inisial ditampilkan.",
+        "Jika aktif, foto terakhir mantan anggota yang datanya belum dihapus akan ditampilkan dalam skala abu-abu di riwayat dan kartu profil. Jika nonaktif, inisial akan ditampilkan.",
     },
   },
   "vi-VN": {
     "organization.welcomeLine": {
       label: "Lời chào thành viên mới",
-      description: "Lời chào riêng của tổ chức dưới dạng văn bản thuần khi thành viên gia nhập.",
+      description: "Hiển thị lời chào từ tổ chức dưới dạng văn bản thuần khi thành viên mới tham gia.",
     },
     "organization.welcomeSkills": {
-      label: "Kỹ năng cho thành viên mới",
+      label: "Kỹ năng gợi ý cho thành viên mới",
       description:
-        "ID kỹ năng tổ chức đã xuất bản theo thứ tự giới thiệu. Mỗi thành viên chỉ thấy kỹ năng mình có thể dùng.",
+        "Nhập ID kỹ năng tổ chức đã xuất bản theo thứ tự hiển thị. Thành viên chỉ thấy các kỹ năng mình có quyền sử dụng.",
     },
     "organization.trustedDomainsOnly": {
-      label: "Giới hạn cộng tác bên ngoài ở các miền đáng tin cậy",
+      label: "Chỉ cộng tác bên ngoài với các miền đáng tin cậy",
       description:
-        "Khi bật, chỉ cho phép chia sẻ tệp với khách, mời khách và gửi tin nhắn ra ngoài tới các miền đã xác minh của tổ chức và miền đối tác trong danh sách tin cậy.",
+        "Khi bật, chỉ cho phép chia sẻ tệp, mời khách hoặc gửi tin nhắn ra ngoài tới người dùng thuộc các miền đã xác minh của tổ chức và miền đối tác đáng tin cậy.",
     },
     "organization.welcomeSkillDepartments": {
       label: "Kỹ năng chào đón theo phòng ban",
       description:
-        'Đối tượng JSON ánh xạ ID kỹ năng đã xuất bản tới mảng ID phòng ban, ví dụ {"skill-1":["dept-fin"]}. Chỉ thành viên phòng ban được chỉ định và các đơn vị trực thuộc thấy kỹ năng đã gán. Các kỹ năng khác vẫn hiện với mọi người.',
+        'Đối tượng JSON ánh xạ ID kỹ năng đã xuất bản tới mảng ID phòng ban, ví dụ {"skill-1":["dept-fin"]}. Chỉ thành viên phòng ban được chỉ định và các đơn vị trực thuộc mới thấy kỹ năng được gán. Các kỹ năng khác vẫn hiển thị với mọi người.',
     },
     "organization.departmentDepthLimit": {
       label: "Độ sâu tối đa của cây phòng ban",
       description:
-        "Từ 1 đến 50 cấp, mặc định 15 (giới hạn của Feishu). Không thể tạo hoặc chuyển phòng ban nếu phòng ban đó hay đơn vị trực thuộc bất kỳ vượt giới hạn.",
+        "Từ 1 đến 50 cấp, mặc định là 15 (giới hạn của Feishu). Không thể tạo hoặc chuyển phòng ban nếu phòng ban đó hoặc bất kỳ đơn vị trực thuộc nào vượt quá giới hạn này.",
     },
     "organization.directoryVisibility": {
       label: "Phạm vi hiển thị phòng ban trong danh bạ",
@@ -1408,30 +1409,30 @@ export default {
     },
     "organization.seatLimit": {
       label: "Giới hạn giấy phép của tổ chức",
-      description: "0 là không giới hạn, từ 1 đến 300 để đặt giới hạn.",
+      description: "Đặt 0 để không giới hạn, hoặc nhập từ 1 đến 300 để giới hạn.",
     },
     "organization.seatEnforcement": {
       label: "Cách áp dụng giới hạn giấy phép",
       description:
-        "Khi đạt giới hạn, chặn thêm hoặc kích hoạt lại thành viên không phải khách (hard) hoặc cho phép vượt mức và cảnh báo (soft).",
+        "Khi đạt giới hạn, chặn thêm mới hoặc kích hoạt lại thành viên không phải khách (hard), hoặc cho phép vượt mức và gửi cảnh báo (soft).",
       options: { hard: "Giới hạn cứng (chặn thêm suất)", soft: "Giới hạn mềm (cho phép vượt và cảnh báo)" },
     },
     "organization.seatWarningPercent": {
       label: "Ngưỡng cảnh báo sử dụng giấy phép (%)",
-      description: "Tỷ lệ phần trăm chỗ được cấp phép đã dùng (50–99) để kích hoạt cảnh báo.",
+      description: "Tỷ lệ phần trăm giấy phép đã sử dụng (50–99) để kích hoạt cảnh báo.",
     },
     "organization.directorySharing": {
       label: "Chia sẻ danh bạ nhân viên",
       description: "Chọn có cho phép thành viên không phải quản trị viên tìm kiếm và duyệt danh bạ tổ chức hay không.",
       options: {
         enabled: "Bật (thành viên xem được danh bạ tổ chức)",
-        disabled: "Tắt (người không phải quản trị viên chỉ thấy mình)",
+        disabled: "Tắt (người không phải quản trị viên chỉ thấy thông tin của chính mình)",
       },
     },
     "organization.directoryExternalSharing": {
       label: "Chia sẻ danh bạ ra ngoài",
       description:
-        "Thông tin hồ sơ mà khách bên ngoài có thể xem về thành viên cùng chia sẻ tài liệu, cuộc trò chuyện hoặc sự kiện.",
+        "Thông tin hồ sơ của thành viên mà khách bên ngoài có thể xem khi cùng tham gia tài liệu, cuộc trò chuyện hoặc sự kiện.",
       options: {
         none: "Chỉ tên (ẩn email và chi tiết với khách)",
         organization_users: "Thành viên cùng cộng tác (tên, email, chức danh, phòng ban)",
@@ -1444,18 +1445,18 @@ export default {
         "Các trường thành viên khác nhìn thấy trên thẻ danh bạ: title, department, manager, phone, location, employeeId, costCenter, customAttributes.",
     },
     "organization.directoryEditableFields": {
-      label: "Trường danh bạ thành viên được tự sửa",
-      description: "Các trường thành viên được sửa trong hồ sơ của mình: reading, title, phone, location.",
+      label: "Trường danh bạ thành viên được phép tự sửa",
+      description: "Các trường thành viên được tự sửa trong hồ sơ của mình: reading, title, phone, location.",
     },
     "organization.privacy.minimumGroupSize": {
       label: "Quy mô nhóm tối thiểu cho báo cáo nhân sự",
       description:
-        "Số người tối thiểu mỗi nhóm để hiện chỉ số tổng hợp trên trang tổng quan và báo cáo. Mặc định 10, không được dưới 5.",
+        "Số người tối thiểu mỗi nhóm để hiển thị chỉ số tổng hợp trên trang tổng quan và báo cáo. Mặc định là 10, không được dưới 5.",
     },
     "organization.departed.showAvatar": {
       label: "Hiện ảnh hồ sơ cuối của thành viên cũ",
       description:
-        "Khi bật, lịch sử và thẻ cá nhân hiện ảnh cuối ở thang xám cho thành viên đã rời đi nhưng chưa bị xóa dữ liệu. Khi tắt, dùng chữ cái đầu tên.",
+        "Khi bật, lịch sử và thẻ cá nhân hiển thị ảnh đại diện cuối cùng ở tông xám đối với thành viên đã rời tổ chức nhưng chưa bị xóa dữ liệu. Khi tắt, hiển thị chữ cái đầu của tên.",
     },
   },
   "ar-SA": {
@@ -1464,13 +1465,13 @@ export default {
       description: "رسالة ترحيب خاصة من المؤسسة تظهر كنص عادي عند انضمام العضو.",
     },
     "organization.welcomeSkills": {
-      label: "مهارات للأعضاء الجدد",
+      label: "المهارات المقترحة للأعضاء الجدد",
       description: "معرّفات مهارات المؤسسة المنشورة المراد تقديمها بترتيب العرض. لا يرى العضو إلا المهارات المتاحة له.",
     },
     "organization.trustedDomainsOnly": {
-      label: "قصر التعاون الخارجي على النطاقات الموثوقة",
+      label: "قصر التعاون الخارجي على النطاقات الموثوق بها",
       description:
-        "عند التفعيل، تقتصر مشاركة الملفات مع الضيوف ودعوتهم والمراسلة الخارجية على نطاقات المؤسسة التي تم التحقق منها ونطاقات الشركاء المدرجة في قائمة الثقة.",
+        "عند التفعيل، تقتصر مشاركة الملفات ودعوة الضيوف والمراسلة الخارجية على المستخدمين في نطاقات المؤسسة المُتحقَّق منها ونطاقات الشركاء الموثوق بها.",
     },
     "organization.welcomeSkillDepartments": {
       label: "مهارات الترحيب حسب القسم",
@@ -1514,7 +1515,7 @@ export default {
     },
     "organization.seatWarningPercent": {
       label: "حد التحذير من نسبة استخدام المقاعد (%)",
-      description: "نسبة استخدام المقاعد المرخّصة (٥٠–٩٩) التي تؤدي إلى ظهور التحذير.",
+      description: "نسبة استخدام المقاعد المرخّصة (50–99) التي تؤدي إلى ظهور التحذير.",
     },
     "organization.directorySharing": {
       label: "مشاركة دليل الموظفين",
@@ -1554,31 +1555,31 @@ export default {
   "fa-IR": {
     "organization.welcomeLine": {
       label: "پیام خوشامدگویی به اعضای جدید",
-      description: "پیامی از سازمان که هنگام پیوستن عضو به‌صورت متن ساده نشان داده می‌شود.",
+      description: "پیام خوشامدگویی سازمان که هنگام پیوستن اعضای جدید به‌صورت متن ساده نمایش داده می‌شود.",
     },
     "organization.welcomeSkills": {
-      label: "مهارت‌های اعضای جدید",
+      label: "مهارت‌های پیشنهادی برای اعضای جدید",
       description: "شناسهٔ مهارت‌های منتشرشدهٔ سازمان به ترتیب نمایش. هر عضو فقط مهارت‌های در دسترس خود را می‌بیند.",
     },
     "organization.trustedDomainsOnly": {
       label: "محدود کردن همکاری بیرونی به دامنه‌های مورد اعتماد",
       description:
-        "با فعال کردن این گزینه، اشتراک فایل با مهمانان، دعوت آن‌ها و ارسال پیام بیرونی به دامنه‌های تأییدشدهٔ سازمان و فهرست دامنه‌های شرکای مورد اعتماد محدود می‌شود.",
+        "با فعال شدن این گزینه، اشتراک‌گذاری فایل، دعوت از مهمان و ارسال پیام بیرونی فقط با کاربران دامنه‌های تأییدشدهٔ سازمان و دامنه‌های شرکای مورد اعتماد مجاز خواهد بود.",
     },
     "organization.welcomeSkillDepartments": {
       label: "مهارت‌های آغازین بر اساس بخش",
       description:
-        'شیء JSON که شناسهٔ مهارت‌های منتشرشده را به آرایهٔ شناسه‌های بخش‌ها نگاشت می‌کند، مانند ‎{"skill-1":["dept-fin"]}‎. تنها اعضای بخش‌های تعیین‌شده و زیربخش‌هایشان مهارت‌های مرتبط را می‌بینند. بقیه برای همه نمایان می‌مانند.',
+        'شیء JSON که شناسهٔ مهارت‌های منتشرشده را به آرایهٔ شناسه‌های بخش‌ها نگاشت می‌کند، مانند {"skill-1":["dept-fin"]}. تنها اعضای بخش‌های تعیین‌شده و زیربخش‌هایشان مهارت‌های مرتبط را می‌بینند. بقیهٔ مهارت‌ها برای همه نمایش داده می‌شوند.',
     },
     "organization.departmentDepthLimit": {
       label: "حداکثر عمق درخت بخش‌ها",
       description:
-        "از ۱ تا ۵۰ سطح، با پیش‌فرض ۱۵ (حد Feishu). ایجاد یا جابه‌جایی بخشی که خودش یا یکی از زیربخش‌هایش از حد فراتر رود، رد می‌شود.",
+        "از ۱ تا ۵۰ سطح، با پیش‌فرض ۱۵ (سقف Feishu). ایجاد یا جابه‌جایی بخشی که خودش یا یکی از زیربخش‌هایش از این سقف فراتر برود، رد می‌شود.",
     },
     "organization.directoryVisibility": {
       label: "نمایش بخش‌ها در فهرست",
       description:
-        "بخش‌هایی که اعضا در رابط فهرست، API، ‏MCP و خروجی‌ها می‌بینند. برای هر سازمان، بخش یا استثنای گروه قابل تنظیم است (DEP-021).",
+        "بخش‌هایی که اعضا در رابط فهرست، API، MCP و خروجی‌ها می‌بینند. قابل تنظیم در سطح سازمان، بخش یا استثنای گروه (DEP-021).",
       options: {
         everyone: "همهٔ بخش‌های سازمان",
         own_and_descendants: "فقط بخش‌های خود فرد و زیربخش‌های آن‌ها",
@@ -1587,13 +1588,13 @@ export default {
     },
     "organization.directoryVisibleDepartments": {
       label: "بخش‌های نمایان در فهرست",
-      description: "شناسهٔ بخش‌هایی که هنگام نمایش فقط بخش‌های منتخب دیده می‌شوند. زیربخش‌های آن‌ها هم نمایش داده می‌شوند.",
+      description: "شناسهٔ بخش‌هایی که در حالت «فقط بخش‌های انتخابی» دیده می‌شوند. زیربخش‌های آن‌ها نیز نمایش داده می‌شوند.",
     },
     "organization.groups.memberCreation": {
       label: "چه کسانی می‌توانند گروه بسازند",
       description:
         "ایجاد گروه کاری و فهرست پستی برای اعضا (members) یا فقط برای مدیران سازمان (admins_only) مجاز باشد.",
-      options: { admins_only: "فقط مدیران سیستم", members: "همهٔ اعضا" },
+      options: { admins_only: "فقط مدیران", members: "همهٔ اعضا" },
     },
     "organization.seatLimit": {
       label: "سقف مجوزهای سازمان",
@@ -1611,7 +1612,7 @@ export default {
     },
     "organization.directorySharing": {
       label: "اشتراک‌گذاری فهرست کارکنان",
-      description: "تعیین کنید اعضای غیرمدیر بتوانند فهرست سازمان را مرور و در آن جستجو کنند یا خیر.",
+      description: "تعیین کنید اعضای غیرمدیر بتوانند فهرست سازمان را مرور و در آن جست‌وجو کنند یا خیر.",
       options: {
         enabled: "فعال (اعضا می‌توانند فهرست سازمان را ببینند)",
         disabled: "غیرفعال (کاربران غیرمدیر فقط خود را می‌بینند)",
@@ -1619,10 +1620,11 @@ export default {
     },
     "organization.directoryExternalSharing": {
       label: "اشتراک‌گذاری فهرست با افراد بیرونی",
-      description: "اطلاعات نمایهٔ اعضایی که مهمانان بیرونی هنگام اشتراک سند، گفت‌وگو یا رویداد با آن‌ها می‌بینند.",
+      description:
+        "اطلاعاتی از نمایهٔ اعضا که هنگام اشتراک‌گذاری سند، گفت‌وگو یا رویداد با مهمانان بیرونی برای آن‌ها نمایش داده می‌شود.",
       options: {
         none: "فقط نام (پنهان کردن ایمیل و جزئیات از مهمانان)",
-        organization_users: "اعضای همکار سازمان (نام، ایمیل، عنوان شغلی، بخش)",
+        organization_users: "کاربران سازمان (نام، ایمیل، عنوان شغلی، بخش)",
         all_contacts: "همهٔ مخاطبان مشترک و فیلدهای نمایان",
       },
     },
@@ -1638,7 +1640,7 @@ export default {
     "organization.privacy.minimumGroupSize": {
       label: "حداقل اندازهٔ گروه در گزارش‌های کارکنان",
       description:
-        "حداقل افراد هر گروه برای نمایش شاخص‌های تجمیعی در داشبورد و گزارش‌ها. مقدار پیش‌فرض ۱۰ است و نمی‌تواند کمتر از ۵ باشد.",
+        "حداقل تعداد اعضای هر گروه برای نمایش شاخص‌های تجمیعی در داشبورد و گزارش‌ها. مقدار پیش‌فرض ۱۰ است و نمی‌تواند کمتر از ۵ باشد.",
     },
     "organization.departed.showAvatar": {
       label: "نمایش آخرین عکس نمایهٔ اعضای پیشین",

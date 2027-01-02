@@ -24,7 +24,7 @@ export default {
   "images.change.unread": "تعذّرت قراءة الصورة. حاول مجددًا.",
   "images.change.unusable": "تعذّر استخدام ردّ النموذج، فلم يُطبّق أي تعديل. حاول مجددًا.",
   "images.import.animated": "لا يمكن تعديل صورة متحركة هنا لأن الإطار الأول فقط سيُحفظ.",
-  "images.import.bytes": "يمكن تعديل صور حتى 24 ميغابايت في غياب خادم مساحة العمل.",
+  "images.import.bytes": "عند عدم توفر خادم مساحة العمل، يتيح تطبيق «الصور» تعديل صور بحجم يصل إلى 24 ميغابايت.",
   "images.import.decode": "تعذّرت قراءة هذه الصورة.",
   "images.import.heic":
     "لا تتوفر أداة لقراءة صور HEIC في مساحة العمل. يمكن للمشرف إضافتها، أو يمكنك حفظ الصورة بصيغة JPEG أو PNG ورفعها.",
@@ -41,7 +41,7 @@ export default {
   "images.menu.edit.redo": "إعادة",
   "images.menu.edit.undo": "تراجع",
   "images.menu.file": "ملف",
-  "images.menu.file.copy": "تكرار",
+  "images.menu.file.copy": "إنشاء نسخة",
   "images.menu.file.details": "التفاصيل",
   "images.menu.file.download": "تنزيل",
   "images.menu.file.download.jpg": "صورة JPEG ‏(.jpg)",

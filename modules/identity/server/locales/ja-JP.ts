@@ -1,7 +1,7 @@
 export default {
   "identity.mail.activate": "Open Workspace アカウントの有効化",
   "identity.mail.instructions":
-    "組織が Open Workspace アカウント（{email}）を用意しました。\n\n{hours} 時間以内に、次の一度だけ使える有効化リンクを開いてください。\n{link}\n\nまたは {origin} を開いて「新しいアカウントを有効にする」を選び、メールアドレスと次の使い切りの有効化コードを入力してください。\n{code}\n\n心当たりがない場合は組織の管理者にお問い合わせください。",
+    "組織が Open Workspace アカウント（{email}）を用意しました。\n\n{hours} 時間以内に、次の 1 回限りの有効化リンクを開いてください。\n{link}\n\nまたは {origin} を開いて「新しいアカウントを有効にする」を選び、メールアドレスと次の 1 回限りの有効化コードを入力してください。\n{code}\n\n心当たりがない場合は組織の管理者にお問い合わせください。",
   "identity.mail.recover": "Open Workspace アカウントの復元",
   "identity.mail.link":
     "{email} の Open Workspace アカウントの復元リクエストがありました。ご本人の場合は {minutes} 分以内に次のリンクを開いてください。リンクは一度だけ使用できます。\n{link}\n\n心当たりがなければメールを無視してください。変更は行われません。",
@@ -26,7 +26,7 @@ export default {
     "このレポートには、週内に追加または変更され、現在もここにあるファイルが表示されます。",
   "identity.platformSchedule.refused": "レポート用アカウントに週次レポートへのアクセス権がありません。",
   "identity.platformLink.invitation":
-    "メンションを使うには、チャットアカウントを Open Workspace に連携します。次の URL を開き、連携内容を確認して承認してください：{url}",
+    "Open Workspace にログインし、両方のアカウントを確認してチャットアカウントを連携してください。その後、もう一度メッセージを送信してください。{url}",
   "identity.platformLink.privateRefused":
     "アカウント連携用のダイレクトメッセージをボットから送れませんでした。ボットのメッセージを許可し（Teams では自分用にアプリを追加）、もう一度メンションしてください。",
   "identity.platformLink.privateRefused.googlechat":
@@ -35,14 +35,14 @@ export default {
     "アカウント連携用のダイレクトメッセージをロボットから送れませんでした。DingTalk アプリを利用できるか管理者に確認し、再度ロボットにメンションしてください。",
   "identity.platformLink.privateRefused.wecom":
     "アカウント連携用のダイレクトメッセージをアプリから送れませんでした。WeCom アプリの公開範囲に含まれるか管理者に確認し、もう一度アプリにメンションしてください。",
-  "identity.platformAgent.defaultName": "あなたのワークスペース エージェント",
+  "identity.platformAgent.defaultName": "ワークスペースエージェント",
   "identity.platformAgent.queued": "{agent} は待機中です。",
   "identity.platformAgent.running": "{agent} が処理中です。",
   "identity.platformAgent.waiting": "{agent} が Open Workspace での入力を待っています。{url}",
   "identity.platformAgent.done": "{agent} がタスクを完了しました。",
   "identity.platformAgent.failed": "{agent} はタスクを完了できませんでした。",
   "identity.platformAgent.cancelled":
-    "{named, select, yes {{agent} のタスクをキャンセルしました。} other {ワークスペース エージェントのタスクをキャンセルしました。}}",
+    "{named, select, yes {{agent} のタスクをキャンセルしました。} other {ワークスペースエージェントのタスクをキャンセルしました。}}",
   "identity.platformAgent.replyEnded":
     "この返信の許可は失効しました。新しいタスクを許可するには、もう一度ボットにメンションしてください。",
   "identity.platformAgent.no_model": "{agent} は利用できません。",

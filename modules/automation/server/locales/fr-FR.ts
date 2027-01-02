@@ -1,6 +1,6 @@
 export default {
   "automation.breaker.openedBody":
-    "Le disjoncteur de {connection} s’est déclenché après {failures, number} échecs consécutifs. Les exécutions concernées sont suspendues jusqu’au rétablissement de la connexion. Contact externe (à joindre manuellement) : {contact}.",
+    "Le disjoncteur de {connection} s’est déclenché après {failures, number} échecs consécutifs. Les exécutions concernées sont suspendues jusqu’au rétablissement de la connexion. Contact externe (à joindre manuellement) : {contact}.",
   "automation.breaker.openedNoContact":
     "Le disjoncteur de {connection} s’est déclenché après {failures, number} échecs consécutifs. Les exécutions concernées sont suspendues jusqu’au rétablissement de la connexion.",
   "automation.breaker.openedTitle": "Disjoncteur de la connexion externe déclenché ({connection})",

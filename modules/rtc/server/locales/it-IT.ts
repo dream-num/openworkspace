@@ -1,11 +1,12 @@
 export default {
   "rtc.invite.meeting": "Puoi chiamare solo durante una riunione in corso.",
   "rtc.invite.present": "Questa persona è già in riunione o attende di entrare.",
-  "rtc.hearing.media": "In quest’area manca il servizio multimediale. Non si sente l’audio delle chiamate.",
+  "rtc.hearing.media":
+    "In questo spazio di lavoro manca il servizio multimediale. Non si sente l’audio delle chiamate.",
   "rtc.hearing.transcription":
-    "Per i sottotitoli in tempo reale e l’ascolto della stanza serve il modulo di trascrizione, inattivo in quest’area.",
+    "Per i sottotitoli in tempo reale e l’ascolto della stanza serve il modulo di trascrizione, non attivo in questo spazio di lavoro.",
   "rtc.hearing.voice":
-    "In quest’area manca il servizio vocale per le chiamate. Non si sente l’audio delle chiamate. Un amministratore deve impostarne indirizzo e segreto.",
+    "In questo spazio di lavoro manca il servizio vocale per le chiamate. Non si sente l’audio delle chiamate. Un amministratore deve impostarne indirizzo e segreto.",
   "rtc.media.forbidden":
     "La tua organizzazione non consente di elaborare i dati in {region}. Le chiamate continuano senza audio né video.",
   "rtc.media.incomplete":
@@ -16,12 +17,12 @@ export default {
     "Le attuali regole sulle regioni dei dati impediscono l’elaborazione multimediale. Le chiamate continuano senza audio né video.",
   "rtc.media.unavailable": "Nessun server multimediale attivo è disponibile per una nuova chiamata.",
   "rtc.media.undeclared":
-    "La regione del servizio multimediale non è dichiarata e l’organizzazione limita le aree di elaborazione dei dati. Le chiamate restano senza audio né video finché l’amministratore della distribuzione non imposta WORKSPACE_RTC_MEDIA_REGION.",
+    "La regione del servizio multimediale non è dichiarata e l’organizzazione limita le regioni di elaborazione dei dati. Le chiamate restano senza audio né video finché l’amministratore della distribuzione non imposta WORKSPACE_RTC_MEDIA_REGION.",
   "rtc.probe.admin": "Solo gli amministratori della distribuzione possono testare i relay TURN.",
   "rtc.probe.allocation":
     "Allocazione rifiutata prima di richiedere le credenziali{coded, select, yes { ({status})} other {}}.",
   "rtc.probe.answers":
-    "Risponde tramite {way}{mapped, select, yes { e rileva il server dell’area di lavoro a {address}} other {}}.",
+    "Risponde tramite {way}{mapped, select, yes { e rileva il server dello spazio di lavoro all’indirizzo {address}} other {}}.",
   "rtc.probe.binding": "Errore in risposta alla richiesta Binding.",
   "rtc.probe.blocked":
     "I relay non ammettono indirizzi di collegamento locale, metadati cloud, non specificati o di loopback.",
@@ -36,14 +37,14 @@ export default {
   "rtc.probe.invalid": "Non è un indirizzo STUN o TURN.",
   "rtc.probe.loopback": "I relay non possono puntare a host di loopback.",
   "rtc.probe.mismatch":
-    "Credenziali rifiutate. Il segreto del server (coturn: static-auth-secret) non coincide con quello dell’area di lavoro (WORKSPACE_RTC_TURN_SECRET).",
+    "Credenziali rifiutate. Il segreto del server (coturn: static-auth-secret) non coincide con quello dello spazio di lavoro (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.newKey": "Specifica un segreto condiviso per il nuovo host TURN.",
   "rtc.probe.open": "Chiunque può usare il relay senza credenziali. Attiva l’autenticazione (coturn: use-auth-secret).",
   "rtc.probe.quota":
-    "Inoltro rifiutato{coded, select, yes { ({status})} other {}}. La quota o la capacità potrebbe essere esaurita.",
+    "Inoltro rifiutato{coded, select, yes { ({status})} other {}}. La quota o la capacità potrebbero essere esaurite.",
   "rtc.probe.refused": "Connessione tramite {way} rifiutata.",
   "rtc.probe.relays":
-    "Inoltro tramite {way} con le credenziali dell’area di lavoro{mapped, select, yes { ({address})} other {}}.",
+    "Inoltro tramite {way} con le credenziali dello spazio di lavoro{mapped, select, yes { ({address})} other {}}.",
   "rtc.probe.required": "Indica gli indirizzi dei relay e la durata o eredita le impostazioni dell’host.",
   "rtc.probe.secret":
     "Sono necessarie credenziali, ma manca il segreto TURN per generarle (WORKSPACE_RTC_TURN_SECRET).",
@@ -58,16 +59,16 @@ export default {
     "Risposta del servizio multimediale firmata con il segreto. {engine} {version}, stanze attive: {rooms}, processi: {workers}, consumatori per processo: {consumers}.",
   "rtc.status.connection": "{protocols} {ports}, una porta per connessione",
   "rtc.status.grant":
-    "Le autorizzazioni di accesso sono firmate con la stessa chiave di distribuzione su tutti i server dell’area di lavoro.",
+    "Le autorizzazioni di accesso sono firmate con la stessa chiave di distribuzione su tutti i server dello spazio di lavoro.",
   "rtc.status.hours": "{count} h",
   "rtc.status.invalid": "Indirizzi STUN o TURN non validi: {addresses}.",
   "rtc.status.lease":
-    "Se l’area non rinnova il permesso entro {seconds} s, il servizio interrompe i flussi del dispositivo. Chi viene rimosso perde audio e video entro tale termine anche se il servizio è irraggiungibile.",
+    "Se lo spazio di lavoro non rinnova l’autorizzazione entro {seconds} s, il servizio interrompe i flussi del dispositivo. Chi viene rimosso perde audio e video entro tale termine anche se il servizio è irraggiungibile.",
   "rtc.status.mediaMissing":
     "Nessun servizio multimediale configurato (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). Le chiamate squillano ed è possibile partecipare, ma senza audio o video.",
   "rtc.status.minutes": "{count} min",
   "rtc.status.missingRegion":
-    "La regione del servizio multimediale non è dichiarata (WORKSPACE_RTC_MEDIA_REGION). Nelle organizzazioni che limitano le aree di elaborazione dei dati le chiamate sono prive di audio e video.",
+    "La regione del servizio multimediale non è dichiarata (WORKSPACE_RTC_MEDIA_REGION). Nelle organizzazioni che limitano le regioni di elaborazione dei dati le chiamate sono prive di audio e video.",
   "rtc.status.network":
     "Il servizio non indica dove i browser raggiungono le porte multimediali. Verifica impossibile. Apri le porte ai partecipanti, prima in UDP e in alternativa in TCP.",
   "rtc.status.noClients":
@@ -75,19 +76,19 @@ export default {
   "rtc.status.noGrant":
     "Manca una chiave di accesso di almeno 32 byte (WORKSPACE_RTC_GRANT_KEY). Nessun dispositivo può accedere ai flussi multimediali delle chiamate.",
   "rtc.status.noLease":
-    "Il servizio non conferma di applicare la scadenza dei permessi. Se l’area perde il collegamento, chi è stato rimosso mantiene audio e video fino al ripristino.",
+    "Il servizio non conferma di applicare la scadenza delle autorizzazioni. Se lo spazio di lavoro perde il collegamento, chi è stato rimosso mantiene audio e video fino al ripristino.",
   "rtc.status.noTurn":
     "Nessun server STUN o TURN configurato (WORKSPACE_RTC_TURN_URLS). I dispositivi su reti che bloccano UDP non possono accedere ai flussi.",
   "rtc.status.port": "porta {port}",
   "rtc.status.ports": "porte da {first} a {last}",
   "rtc.status.private":
     "Il servizio annuncia {addresses}, raggiungibile solo nella sua rete. All’esterno audio e video richiedono un relay TURN. Annuncia l’indirizzo pubblico (WORKSPACE_RTC_ANNOUNCED_ADDRESS). Apri {open}.",
-  "rtc.status.protocol": "Il servizio multimediale usa il protocollo {media} e l’area di lavoro usa {workspace}.",
+  "rtc.status.protocol": "Il servizio multimediale usa il protocollo {media} e lo spazio di lavoro usa {workspace}.",
   "rtc.status.provider":
-    "Le chiamate usano {name} con i protocolli di segnalazione {signaling} e multimediale {media} dell’area di lavoro. {clients}",
+    "Le chiamate usano {name} con i protocolli di segnalazione {signaling} e multimediale {media} dello spazio di lavoro. {clients}",
   "rtc.status.reachable": "I browser accedono ai flussi su {addresses} tramite {open}. Apri queste porte nel firewall.",
   "rtc.status.refused":
-    "Il servizio multimediale ha rifiutato il segreto dell’area di lavoro. Imposta lo stesso segreto per entrambi.",
+    "Il servizio multimediale ha rifiutato il segreto dello spazio di lavoro. Imposta lo stesso segreto per entrambi.",
   "rtc.status.region":
     "Il servizio multimediale è dichiarato in {region}, dove l’organizzazione consente di elaborare i dati.",
   "rtc.status.secretMissing":
@@ -105,7 +106,8 @@ export default {
   "rtc.status.udp":
     "TURN usa solo UDP. Le reti che consentono solo TCP o TLS in uscita non raggiungono i flussi. Aggiungi turn:…?transport=tcp o turns:…. Le credenziali dei dispositivi durano {lifetime}.",
   "rtc.status.worker": "{protocols} {ports}, una porta per processo di lavoro",
-  "rtc.voice.media": "In quest’area manca il servizio multimediale. L’agente non può parlare durante una chiamata.",
+  "rtc.voice.media":
+    "In questo spazio di lavoro manca il servizio multimediale. L’agente non può parlare durante una chiamata.",
   "rtc.voice.missing":
-    "In quest’area manca il servizio vocale per le chiamate. L’agente non può parlare durante una chiamata. Un amministratore deve impostarne indirizzo e segreto.",
+    "In questo spazio di lavoro manca il servizio vocale per le chiamate. L’agente non può parlare durante una chiamata. Un amministratore deve impostarne indirizzo e segreto.",
 };

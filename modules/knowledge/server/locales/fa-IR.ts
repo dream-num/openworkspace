@@ -11,9 +11,9 @@ export default {
   "knowledge.definition.unavailable": "بخش «دانش» در این سازمان در دسترس نیست.",
   "knowledge.notify.conflict.body":
     "{count, number} منبع با بازه‌های اعتبار هم‌پوشان دربارهٔ {factKey} اختلاف دارند. در «مدیریت › برنامه‌ها › دانش» مقدار مرجع را بررسی و انتخاب کنید.",
-  "knowledge.notify.conflict.title": "داده‌های متناقض دربارهٔ {entityType} ({predicate})",
+  "knowledge.notify.conflict.title": "واقعیت‌های متناقض دانش برای {entityType} ({predicate})",
   "knowledge.notify.sourceReview.body":
-    "تعداد منابعی که کاربران به دلیل «{reason}» علامت زده‌اند: {count, number}. موارد قدیمی یا متناقض: {conflicts, number}. پیش از تنظیم مدل‌ها، اعتبار منابع را در «مدیریت › برنامه‌ها › دانش» بررسی کنید.",
+    "بازخورد کاربران {count, number} منبع دانش را به‌عنوان «{reason}» علامت‌گذاری کرده است ({conflicts, number} مورد قدیمی یا متناقض). پیش از تنظیم مدل‌ها، اعتبار منابع را در «مدیریت › برنامه‌ها › دانش» بررسی کنید.",
   "knowledge.notify.sourceReview.missingSources": "منابع ناقص",
   "knowledge.notify.sourceReview.outOfDate": "اطلاعات قدیمی",
   "knowledge.notify.sourceReview.title": "درخواست بازبینی منبع دانش ({reason})",

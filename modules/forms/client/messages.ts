@@ -236,7 +236,7 @@ export default {
   "forms.publish.publishButton": "Publish form",
   "forms.publish.publishedNotice": "Form published.",
   "forms.publish.signInRequiredWarning":
-    "Current form settings or file upload questions require sign-in; public access will be refused.",
+    "Current form settings or file upload questions require sign-in; public access will be denied.",
   "forms.publish.targetIdsLabel": "Target IDs (comma-separated)",
   "forms.publish.title": "Publish & share",
   "forms.qtype.checkboxGrid": "Checkbox grid",

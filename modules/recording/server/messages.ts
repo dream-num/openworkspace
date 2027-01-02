@@ -8,7 +8,7 @@ export default {
   "recording.disabled":
     "Your organization does not allow recording. An administrator can allow it in Admin › Apps › Recording.",
   "recording.hosts": "Only the meeting's hosts can record.",
-  "recording.readOnly": "This app may only read.",
+  "recording.readOnly": "This app has read-only access.",
   "recording.recording": "This call is being recorded.",
   "recording.stop": "Only the meeting's hosts can stop recording.",
   "recording.idle": "This call is not being recorded.",

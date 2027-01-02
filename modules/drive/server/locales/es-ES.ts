@@ -6,7 +6,7 @@ export default {
   "drive.creation.kind.smartdoc": "Documentos inteligentes",
   "drive.creation.kind.sheet": "Hojas de cálculo",
   "drive.creation.kind.slide": "Presentaciones",
-  "drive.creation.kind.base": "Tablas inteligentes",
+  "drive.creation.kind.base": "Bases",
   "drive.creation.kind.board": "Pizarras",
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Carpeta",

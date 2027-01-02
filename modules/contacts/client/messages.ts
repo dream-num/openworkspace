@@ -186,7 +186,7 @@ export default {
   "contacts.mergeFix.empty": "No duplicate contacts found.",
   "contacts.mergeFix.merge": "Merge",
   "contacts.quickLookup.label": "Quick lookup across the workspace",
-  "contacts.quickLookup.placeholder": "Jump to a person, contact, external or label…",
+  "contacts.quickLookup.placeholder": "Jump to a person, contact, external contact, or label…",
   "contacts.carddav.title": "CardDAV sync",
   "contacts.carddav.lead":
     "Connect Apple Contacts, Thunderbird or Android DAVx⁵ to synchronize your personal contacts.",

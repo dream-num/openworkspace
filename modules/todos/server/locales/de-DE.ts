@@ -4,7 +4,7 @@ export default {
   "todos.attention.open": "In Aufgaben öffnen",
   "todos.attention.overdueAccount": "Die Aufgabe „{title}“ ist überfällig (fällig am {date}).",
   "todos.attention.overdueSince": "Aufgabe überfällig seit {date}",
-  "todos.attention.process": "Prozessaufgabe, heute fällig oder überfällig",
+  "todos.attention.process": "Prozessaufgabe mit Frist: heute fällig oder überfällig",
   "todos.attention.processReminder": "Erinnerung an eine Prozessaufgabe mit Frist",
   "todos.attention.reminder": "Erinnerung an eine fällige Aufgabe",
   "todos.attention.reminderAccount": "Die Aufgabe „{title}“ ist bald fällig.",
@@ -22,5 +22,5 @@ export default {
   "todos.notify.spaceProposed": "Aufgabe bestätigen: {title}",
   "todos.error.members": "Einer Aufgabe können nur Mitglieder dieser Organisation hinzugefügt werden.",
   "todos.error.move":
-    "Eine Aufgabe lässt sich nur zwischen den Listen ihres Besitzers verschieben. Weisen Sie sie jemandem zu, um sie zu übergeben.",
+    "Eine Aufgabe lässt sich nur zwischen den Listen des jeweiligen Eigentümers verschieben. Weisen Sie die Aufgabe einer anderen Person zu, um sie zu übergeben.",
 };

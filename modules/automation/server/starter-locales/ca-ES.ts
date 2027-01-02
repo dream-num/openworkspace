@@ -13,7 +13,7 @@ export default {
       "El graf de coneixement ha detectat retards o un estat supervisat. Només es crea una tasca personal de revisió si la comprovació setmanal ho confirma.",
     reviewTask: "Revisa les tasques vençudes i els registres empresarials supervisats",
     reviewSchedule: "Els dilluns a les 9:00",
-    reviewCheck: "Busca indicis de risc en la feina accessible",
+    reviewCheck: "Cerca indicis de risc en la feina accessible",
     text: "Text que cal resumir.",
     title: "Nom del document nou.",
     topic: "Tema i punts que ha d’incloure l’informe.",
@@ -95,7 +95,7 @@ export default {
       description:
         "Permet que els empleats seleccionin l’agent de l’organització en un espai intern de Xat. La persona responsable revisa la resposta abans de publicar-la a l’espai.",
       steps: [
-        "Un empleat selecciona l’agent al seu espai",
+        "Un empleat selecciona l’agent a l’espai",
         "Redacta una resposta a partir del missatge rebut",
         "Demana al responsable que ho revisi abans de publicar",
       ],

@@ -827,7 +827,7 @@ test.describe("on a phone", () => {
     await open(page);
     const agenda = tile(page, "calendar.agenda");
     const before = await box(agenda);
-    await page.getByRole("button", { name: "Anordnung bearbeiten" }).tap();
+    await page.getByRole("button", { name: "Layout bearbeiten" }).tap();
     await expect(agenda.locator(".wd-more")).toBeVisible();
     expect(await box(agenda)).toEqual(before);
     await page.getByRole("button", { name: "Fertig", exact: true }).tap();

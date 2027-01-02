@@ -6,7 +6,7 @@ export default {
   "recording.hosts": "Solo gli organizzatori della riunione possono registrare.",
   "recording.idle": "Questa chiamata non è in fase di registrazione.",
   "recording.media":
-    "Questa area di lavoro non ha un servizio multimediale. Le chiamate non trasmettono audio o video da registrare.",
+    "Questo spazio di lavoro non ha un servizio multimediale. Le chiamate non trasmettono audio o video da registrare.",
   "recording.notify.filed": "La registrazione di «{title}» è nella cartella Meet Recordings del Drive di {owner}",
   "recording.notify.filedUntitled":
     "La registrazione della riunione è nella cartella Meet Recordings del Drive di {owner}",

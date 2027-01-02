@@ -55,11 +55,11 @@ export default {
   "organization.csv.title": "chức danh: {value}",
   "organization.csv.value.active": "đang hoạt động",
   "organization.csv.value.admin": "quản trị viên",
-  "organization.csv.value.departed": "đã rời tổ chức",
+  "organization.csv.value.departed": "đã nghỉ việc",
   "organization.csv.value.guest": "khách",
   "organization.csv.value.member": "thành viên",
   "organization.csv.value.owner": "chủ sở hữu",
-  "organization.csv.value.suspended": "bị đình chỉ",
+  "organization.csv.value.suspended": "bị tạm ngưng",
   "organization.departmentCsv.add": "Hàng {row}: không được thêm phòng ban kiêm nhiệm ngoài phạm vi bạn được ủy quyền.",
   "organization.departmentCsv.admin":
     "Hàng {row}: quản trị viên phòng ban không thể sửa thông tin quản trị viên tổ chức.",
@@ -110,27 +110,27 @@ export default {
   "organization.departmentCsv.rows": "CSV có {rows} hàng, vượt quá giới hạn {limit} hàng.",
   "organization.departmentCsv.scim": "Cây phòng ban do dịch vụ cấp phát SCIM quản lý.",
   "organization.departmentCsv.secondary":
-    "Hàng {row}: phòng ban kiêm nhiệm “{path}” trùng với phòng ban chính nên đã bị bỏ qua.",
+    "Hàng {row}: phòng ban kiêm nhiệm “{path}” trùng với phòng ban chính nên đã bỏ qua.",
   "organization.departmentCsv.self": "Hàng {row}: “{member}” không thể là quản lý của chính mình.",
   "organization.departmentCsv.size": "Dữ liệu CSV vượt quá kích thước tối đa cho phép là {limit} byte.",
   "organization.departmentCsv.skipped": "Đã bỏ qua hàng {row} vì không có đường dẫn phòng ban hoặc mã thành viên.",
   "organization.departmentCsv.taken": "Hàng {row}: phòng ban khác đã dùng mã “{code}”.",
   "organization.departmentCsv.title": "Hàng {row}: chức danh vượt quá {limit} ký tự.",
   "organization.departmentCsv.update":
-    "Hàng {row}: cập nhật phòng ban “{name}” nằm ngoài phạm vi quản trị được ủy quyền cho bạn.",
+    "Hàng {row}: việc cập nhật phòng ban “{name}” nằm ngoài phạm vi quản trị được ủy quyền của bạn.",
   "organization.groupMail.body": "(thư trống)",
   "organization.groupMail.subject": "(không có tiêu đề)",
   "organization.inviteMail.body":
-    "{name} đã mời bạn tham gia {organization} trên Open Workspace.\n\nMở đường liên kết này để tham gia. Liên kết chỉ dùng được một lần và có hiệu lực đến {expiry}:\n{link}\n",
+    "{name} đã mời bạn tham gia {organization} trên Open Workspace.\n\nMở liên kết này để tham gia. Liên kết chỉ dùng được một lần và có hiệu lực đến {expiry}:\n{link}\n",
   "organization.inviteMail.subject": "{name} đã mời bạn tham gia {organization}",
   "organization.parse.empty": "CSV phải có hàng tiêu đề và ít nhất một hàng dữ liệu.",
-  "organization.parse.quote": "Có dấu ngoặc kép không hợp lệ trong trường CSV không được bao bằng ngoặc kép.",
-  "organization.parse.unterminated": "Một trường CSV thiếu dấu ngoặc kép đóng.",
+  "organization.parse.quote": "Có dấu ngoặc kép không hợp lệ trong trường CSV không đặt trong ngoặc kép.",
+  "organization.parse.unterminated": "Có trường CSV thiếu dấu ngoặc kép đóng.",
   "organization.roleCsv.department": "Không xác định được phòng ban “{path}”.",
   "organization.roleCsv.empty": "Nội dung CSV không được để trống.",
   "organization.roleCsv.formula": "Trường bắt đầu bằng ký tự công thức bảng tính không được phép.",
   "organization.roleCsv.header": "Tiêu đề CSV phải có cả hai cột role và email.",
-  "organization.roleCsv.member": "Không tìm thấy thành viên đang hoạt động không phải khách có địa chỉ “{email}”.",
+  "organization.roleCsv.member": "Không tìm thấy thành viên đang hoạt động (không phải khách) có email “{email}”.",
   "organization.roleCsv.path": "Đường dẫn phòng ban “{path}” không hợp lệ.",
   "organization.roleCsv.role": "Không xác định được vai trò tổ chức “{role}”.",
   "organization.roleCsv.rows": "CSV có {rows} hàng, vượt quá giới hạn {limit} hàng.",
@@ -138,7 +138,7 @@ export default {
   "organization.roleCsv.size": "Nội dung CSV vượt quá kích thước tối đa {limit} byte.",
   "organization.sod.nested":
     "Xung đột phân tách nhiệm vụ: phạm vi vai trò “{first}” của người này tại {parent} chồng lấn với “{second}” tại {place}{suffix}.",
-  "organization.sod.root": "thư mục gốc của tổ chức (/)",
+  "organization.sod.root": "cấp gốc của tổ chức (/)",
   "organization.sod.same":
     "Xung đột phân tách nhiệm vụ: người này không thể đồng thời giữ vai trò “{first}” và “{second}” tại {place}{suffix}.",
   "organization.sod.wide":
@@ -146,7 +146,7 @@ export default {
   "organization.refusal.lockedGroup":
     "Nhóm này có vai trò quản trị viên. Chỉ quản trị viên có quyền của các vai trò đó mới thay đổi được thành viên.",
   "organization.refusal.selfEditable":
-    "Mọi người có thể tự sửa {attribute, select, title {chức danh} other {địa điểm}} của mình, nên không thể dùng trường này để quyết định ai thuộc nhóm. Hãy tắt việc tự sửa trước.",
+    "Mọi người có thể tự sửa {attribute, select, title {chức danh} other {địa điểm}} của mình, nên không thể dùng trường này để quyết định ai thuộc nhóm. Hãy tắt quyền tự sửa trường này trước.",
   "organization.refusal.groupCreation": "Trong tổ chức của bạn, chỉ quản trị viên mới tạo được nhóm.",
   "organization.refusal.alreadyMember": "Người này đã ở trong nhóm. Hãy đổi vai trò của họ trong danh sách thành viên.",
   "organization.refusal.departed": "Người này đã rời tổ chức. Hãy đưa họ trở lại trước khi thay đổi.",

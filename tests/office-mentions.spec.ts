@@ -573,7 +573,7 @@ test("Sheets: a cell whose draft became a formula while it holds a mention is no
   await ada.keyboard.type("=");
   await ada.keyboard.press("Enter");
   await expect(
-    ada.getByText("A mention cannot be in a formula. Remove the mention, or write the cell as text."),
+    ada.getByText("A mention cannot be used in a formula. Remove the mention or format the cell as text."),
   ).toBeVisible({ timeout: 15_000 });
   await ada.keyboard.press("Escape");
   await ada.waitForTimeout(1500);

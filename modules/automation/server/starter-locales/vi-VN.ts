@@ -12,7 +12,7 @@ export default {
       "Đồ thị tri thức phát hiện việc quá hạn hoặc trạng thái cần theo dõi. Chỉ tạo việc rà soát cá nhân khi kiểm tra hằng tuần xác nhận điều đó.",
     reviewTask: "Rà soát nhiệm vụ quá hạn và bản ghi nghiệp vụ được theo dõi",
     reviewSchedule: "9 giờ sáng thứ Hai hằng tuần",
-    reviewCheck: "Kiểm tra dấu hiệu rủi ro trong công việc có quyền xem",
+    reviewCheck: "Kiểm tra dấu hiệu rủi ro trong các công việc bạn có quyền xem",
     text: "Văn bản cần tóm tắt.",
     title: "Tên tài liệu mới.",
     topic: "Chủ đề và các ý cần nêu trong bản báo cáo ngắn.",
@@ -20,7 +20,7 @@ export default {
     briefInstructions:
       "Viết bản báo cáo một trang về chủ đề trong tài liệu. Nêu nội dung, tầm quan trọng và các bước tiếp theo.",
     announcementInstructions:
-      "Soạn thông báo trò chuyện nội bộ ngắn gọn theo mục tiêu trong tài liệu. Chỉ dùng dữ kiện được cung cấp. Nói trực tiếp với thành viên không gian và chỉ trả về nội dung thông báo.",
+      "Soạn thông báo trò chuyện nội bộ ngắn gọn theo mục tiêu trong tài liệu. Chỉ dùng dữ kiện được cung cấp. Nói trực tiếp với các thành viên trong không gian và chỉ trả về nội dung thông báo.",
     announcement: "Nhắc mỗi thành viên chuẩn bị một câu hỏi cho buổi họp tuần.",
     digest: "Tổng hợp nguồn tin hằng tuần",
     digestInstructions:
@@ -73,9 +73,8 @@ export default {
     },
     "new-file": {
       name: "Thông báo trong cuộc trò chuyện khi có bảng tính mới",
-      description:
-        "Khi ai đó tạo bảng tính trong Drive, đăng tên bảng tính vào cuộc trò chuyện bạn chọn trong Trò chuyện.",
-      steps: ["Khi bảng tính được tạo trong Drive", "Đăng tên vào cuộc trò chuyện"],
+      description: "Khi có người tạo bảng tính trên Drive, gửi tên bảng tính vào cuộc trò chuyện bạn chọn.",
+      steps: ["Khi bảng tính được tạo trên Drive", "Gửi tên bảng tính vào cuộc trò chuyện"],
     },
     "reviewed-announcement": {
       name: "Xem xét thông báo hằng tuần trong không gian",
@@ -92,7 +91,7 @@ export default {
       description:
         "Cho phép nhân viên chọn tác nhân của tổ chức trong một không gian Trò chuyện nội bộ. Người phụ trách xem xét câu trả lời trước khi đăng lên không gian.",
       steps: [
-        "Nhân viên chọn tác nhân trong không gian của tác nhân",
+        "Nhân viên chọn tác nhân trong không gian",
         "Soạn câu trả lời dựa trên tin nhắn nhận được",
         "Yêu cầu người phụ trách xem xét trước khi đăng",
       ],
@@ -106,7 +105,7 @@ export default {
     "meeting-notes-doc": {
       name: "Lưu biên bản cuộc họp của tôi dưới dạng tài liệu riêng tư",
       description:
-        "Khi biên bản hoàn tất, lưu nội dung kèm trích dẫn vào Drive và nhận một thông báo chứa đường liên kết đến tài liệu.",
+        "Khi biên bản hoàn tất, lưu nội dung kèm trích dẫn vào Drive và gửi cho bạn thông báo có liên kết đến tài liệu.",
       steps: [
         "Biên bản riêng tư của bạn đã sẵn sàng",
         "Tạo tài liệu cá nhân cho phiên bản đó",
@@ -119,7 +118,7 @@ export default {
         "Khi biên bản có mục hành động mới hoặc đã chỉnh sửa, nhân viên được chỉ định sẽ nhận công việc chờ xác nhận. Mục chưa giao sẽ được gửi cho bạn. Mỗi nhân viên tự quyết định có nhận hay không.",
       steps: [
         "Biên bản cuộc họp của bạn có mục hành động",
-        "Đề xuất từng hành động một lần cho người phụ trách hoặc cho bạn",
+        "Đề xuất mỗi hành động một lần cho người phụ trách hoặc cho bạn",
       ],
     },
     "org-database-sync": {
@@ -128,7 +127,7 @@ export default {
         "Mẫu của tổ chức này chạy theo lịch bằng tài khoản dịch vụ của tổ chức. Hoạt động đồng bộ quan trọng từ cơ sở dữ liệu sang bảng tính vẫn tiếp diễn khi nhân viên nghỉ việc hoặc nghỉ phép.",
       steps: [
         "Bắt đầu theo lịch hằng đêm",
-        "Đồng bộ hàng của nút cơ sở dữ liệu đã xuất bản vào bảng tính, giữ nhãn độ nhạy và kiểm tra thay đổi lược đồ",
+        "Đồng bộ các hàng dữ liệu từ nút cơ sở dữ liệu đã xuất bản vào bảng tính, giữ nguyên nhãn độ nhạy và kiểm tra thay đổi lược đồ",
       ],
     },
     "org-api-sync": {
@@ -137,7 +136,7 @@ export default {
         "Mẫu này dùng tài khoản dịch vụ của tổ chức để đồng bộ dữ liệu API vào bảng thông minh mà không bị gián đoạn khi nhân viên nghỉ phép.",
       steps: [
         "Bắt đầu theo lịch hằng ngày",
-        "Đồng bộ hàng của nút API đã xuất bản vào bảng thông minh, hiển thị thanh độ mới của dữ liệu và kiểm tra thay đổi lược đồ",
+        "Đồng bộ các hàng dữ liệu từ nút API đã xuất bản vào bảng thông minh, hiển thị thanh độ mới dữ liệu và kiểm tra thay đổi lược đồ",
       ],
     },
     "watch-sources-weekly": {
@@ -146,7 +145,7 @@ export default {
         "Mỗi sáng thứ Hai, đọc thông tin cập nhật từ dịch vụ tìm kiếm hoặc trích xuất nội dung đã kết nối, tóm tắt các thay đổi chính kèm trích dẫn và lưu bản tóm tắt thành tài liệu trên Drive.",
       steps: [
         "Bắt đầu lúc 09:00 thứ Hai hằng tuần",
-        "Đọc từ dịch vụ tìm kiếm hoặc đọc bên ngoài đã kết nối",
+        "Lấy nội dung từ dịch vụ tìm kiếm hoặc trích xuất bên ngoài đã kết nối",
         "Tóm tắt kết quả kèm trích dẫn vào tài liệu trên Drive",
       ],
     },
@@ -163,11 +162,11 @@ export default {
     "meeting-followup-calendar": {
       name: "Xem xét khung giờ trên lịch cho hành động sau cuộc họp",
       description:
-        "Với mục hành động có ngày trong biên bản riêng tư, hãy xem xét khoảng trống 30 phút đầu tiên trong giờ làm việc hôm đó. Khi bạn phê duyệt, lịch chỉ được thêm vào lịch của bạn mà không mời ai khác.",
+        "Với mục hành động có ngày trong biên bản riêng tư, hãy xem xét khoảng trống 30 phút đầu tiên trong giờ làm việc hôm đó. Khi bạn phê duyệt, khung giờ này chỉ được thêm vào lịch của bạn mà không mời ai khác.",
       steps: [
         "Biên bản riêng tư của bạn đã sẵn sàng",
         "Xem xét hành động, ngày và giờ đề xuất",
-        "Phê duyệt để dành một khoảng thời gian riêng trên lịch",
+        "Phê duyệt để giữ khung giờ riêng trên lịch",
       ],
     },
     "meeting-followup-mail": {
@@ -199,10 +198,10 @@ export default {
     "personal-mail-followups": {
       name: "Tìm email tôi cần theo dõi",
       description:
-        "Tìm các yêu cầu bạn chưa trả lời và những lời hứa của bạn theo lịch đã chọn. Xem xét việc cần làm đang chờ và câu trả lời đề xuất trong cuộc trò chuyện riêng tư.",
+        "Tìm các yêu cầu bạn chưa trả lời và những cam kết của bạn theo lịch đã chọn. Xem xét việc cần làm đang chờ và câu trả lời đề xuất trong cuộc trò chuyện riêng tư.",
       steps: [
         "Chọn thời điểm kiểm tra email cá nhân",
-        "Tìm yêu cầu chưa trả lời và lời hứa",
+        "Tìm yêu cầu chưa trả lời và các cam kết của bạn",
         "Xem xét việc cần làm và quyết định có trả lời hay không",
       ],
     },

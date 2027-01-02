@@ -4,7 +4,7 @@ export default {
   "mail.ability.noHosting": "Ta instalacja nie obsługuje własnego serwera poczty.",
   "mail.ability.retained": "Ta zachowana skrzynka pocztowa jest tylko do odczytu.",
   "mail.access.blocked": "Administrator organizacji wyłączył dostęp zewnętrzny przez {protocol}.",
-  "mail.access.guidance": "Użyj protokołu {protocol} z TLS (port {port}), pełnego adresu e-mail i hasła do aplikacji.",
+  "mail.access.guidance": "Użyj protokołu {protocol} z TLS (port {port}), pełnego adresu e-mail i hasła aplikacji.",
   "mail.ai.enableAssistant": "Zainstaluj modele AI i włącz asystenta AI w Poczcie.",
   "mail.ai.enableWriting": "Zainstaluj modele AI i włącz pomoc w pisaniu w Poczcie.",
   "mail.gmail.sendAs": "Skonfiguruj inne adresy nadawcy w Gmailu.",
@@ -12,14 +12,13 @@ export default {
   "mail.gmail.manageAccounts": "Kontami Gmail zarządza się w Google.",
   "mail.gmail.body":
     "Gmail nie pozwala przeszukiwać samej treści wiadomości. Użyj opcji „Zawiera słowa”, aby przeszukać całą wiadomość.",
-  "mail.imap.sharedMailboxes": "Nie można wykryć udostępnionych skrzynek pocztowych przez IMAP.",
+  "mail.imap.sharedMailboxes": "Nie można wykryć współdzielonych skrzynek pocztowych przez IMAP.",
   "mail.imap.sendAs": "Serwer SMTP określa, jakich adresów nadawcy możesz używać.",
-  "mail.imap.threadHistory":
-    "IMAP odczytuje pojedyncze wiadomości i nie może ustalić, czy w rozmowie jest już odpowiedź.",
+  "mail.imap.threadHistory": "IMAP odczytuje pojedyncze wiadomości i nie może ustalić, czy w wątku jest już odpowiedź.",
   "mail.imap.push": "Ten serwer nie obsługuje IMAP IDLE. Poczta regularnie sprawdza nowe wiadomości.",
   "mail.imap.manageAccounts": "Tymi kontami zarządza administrator serwera.",
   "mail.imap.drafts": "Na serwerze IMAP nie ma folderu wersji roboczych.",
-  "mail.imap.labels": "IMAP porządkuje wiadomości w folderach i nie obsługuje etykiet.",
+  "mail.imap.labels": "IMAP przechowuje każdą wiadomość w jednym folderze naraz i nie obsługuje etykiet.",
   "mail.imap.archive": "Archiwizacja wymaga obsługi IMAP MOVE i folderu archiwum.",
   "mail.imap.trash": "Usuwanie wymaga obsługi IMAP MOVE i folderu kosza.",
   "mail.imap.hasAttachment": "IMAP nie pozwala filtrować wiadomości według obecności załączników.",
@@ -33,7 +32,7 @@ export default {
     "Organizacja nie skonfigurowała aplikacji u dostawcy {provider}. Administrator może to zrobić w sekcji Administracja › Aplikacje › Poczta.",
   "mail.accounts.disabled": "Administrator organizacji wyłączył zewnętrzne konta pocztowe.",
   "mail.accounts.imap":
-    "Organizacja nie zezwala jeszcze na żaden serwer IMAP. Administrator może je wskazać w sekcji Administracja › Aplikacje › Poczta.",
+    "Organizacja nie zezwala jeszcze na żadne serwery IMAP. Administrator może je wskazać w sekcji Administracja › Aplikacje › Poczta.",
   "mail.accounts.providerDisabled": "Organizacja nie pozwala tutaj łączyć skrzynek pocztowych.",
   "mail.accounts.secrets": "Ten serwer nie przechowuje zaszyfrowanych danych poufnych.",
   "mail.delivery.gmail": "Gmail nie podaje, co dzieje się z wiadomością po jej przyjęciu.",
@@ -49,7 +48,7 @@ export default {
   "mail.gateway.loopback":
     "Nieszyfrowane połączenia SMTP są dozwolone tylko w trybie testowym dla adresów pętli zwrotnej.",
   "mail.gateway.refused": "Brama odrzuciła skonfigurowane poświadczenia SMTP.",
-  "mail.gateway.signedIn": "Połączono i zalogowano się do {host}:{port} ({security}).",
+  "mail.gateway.signedIn": "Połączono i zalogowano do {host}:{port} ({security}).",
   "mail.import.disabled": "Administrator organizacji wyłączył import poczty osobistej.",
   "mail.import.notify.ended": "{actor} zakończył(-a) migrację Twojej skrzynki pocztowej.",
   "mail.import.notify.started": "{actor} rozpoczął(-ęła) kopiowanie Twojej skrzynki pocztowej.",
@@ -60,7 +59,7 @@ export default {
   "mail.outbound.problem.noAnswer": "Wbudowany serwer poczty organizacji nie odpowiada: {detail}",
   "mail.outbound.problem.noServer":
     "Organizacja nie ma serwera poczty. Administrator może skonfigurować wbudowaną usługę w sekcji Administracja › Aplikacje › Poczta.",
-  "mail.outbound.problem.notReady": "Wbudowany serwer poczty zgłasza brak gotowości.",
+  "mail.outbound.problem.notReady": "Wbudowany serwer poczty zgłasza, że nie jest gotowy.",
   "mail.outbound.problem.protocol": "Z wbudowanym serwerem poczty połącz się przez unix://, HTTP lub HTTPS.",
   "mail.outbound.problem.remote": "Dla innego komputera użyj HTTPS lub gniazda unix://.",
   "mail.outbound.problem.socket":
@@ -78,11 +77,11 @@ export default {
   "mail.welcome.subject": "Witamy w Open Workspace",
   "mail.welcome.work":
     "Gdy administrator połączy model, otwórz sekcję „Agent”, aby przeczytać przesłany plik, zaplanować tydzień lub przygotować zaproszenie dla zespołu.",
-  "mail.refusal.notConnected": "Skrzynka {address} nie została przez Ciebie połączona.",
+  "mail.refusal.notConnected": "Nie masz połączonej skrzynki {address}.",
   "mail.refusal.gmailShared": "Gmail nie pokazuje listy udostępnionych Ci skrzynek. Wpisz adres skrzynki.",
   "mail.refusal.mailbox": "Nie masz dostępu do skrzynki {address}.",
   "mail.refusal.draft": "Ta wiadomość nie jest wersją roboczą.",
-  "mail.refusal.shared": "Nie ma skrzynki udostępnionej {address}.",
+  "mail.refusal.shared": "Udostępniona skrzynka {address} nie istnieje.",
   "mail.refusal.noMailbox":
     "Ta osoba nie ma jeszcze skrzynki na serwerze pocztowym organizacji. Najpierw przydziel jej skrzynkę.",
 };

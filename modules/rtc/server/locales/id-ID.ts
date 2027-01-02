@@ -9,14 +9,14 @@ export default {
   "rtc.media.forbidden":
     "Organisasi Anda melarang pemrosesan datanya di {region}. Panggilan berlanjut tanpa audio atau video.",
   "rtc.media.incomplete":
-    "Penyiapan layanan media belum selesai. Administrator dapat melihat apa yang kurang di Admin › Aplikasi › Panggilan.",
+    "Penyiapan layanan media belum selesai. Administrator dapat melihat apa yang kurang di Administrasi › Aplikasi › Panggilan.",
   "rtc.media.missing":
     "Layanan media belum disiapkan. Panggilan berdering dan dapat diikuti, tetapi tanpa audio atau video.",
   "rtc.media.restricted":
     "Kebijakan wilayah data saat ini mencegah pemrosesan media. Panggilan berlanjut tanpa audio atau video.",
   "rtc.media.unavailable": "Tidak ada server media aktif untuk panggilan baru.",
   "rtc.media.undeclared":
-    "Wilayah layanan media belum ditentukan dan organisasi membatasi lokasi pemrosesan data. Panggilan tidak memiliki audio atau video hingga administrator penerapan mengatur WORKSPACE_RTC_MEDIA_REGION.",
+    "Wilayah layanan media belum ditentukan dan organisasi membatasi lokasi pemrosesan data. Panggilan tidak memiliki audio atau video hingga administrator deployment mengatur WORKSPACE_RTC_MEDIA_REGION.",
   "rtc.probe.admin": "Hanya admin deployment yang dapat menguji relai TURN.",
   "rtc.probe.allocation": "Alokasi ditolak sebelum meminta kredensial{coded, select, yes { ({status})} other {}}.",
   "rtc.probe.answers":
@@ -27,25 +27,27 @@ export default {
   "rtc.probe.certificate": "Sertifikat TLS tidak valid untuk nama host ini.",
   "rtc.probe.configure": "Hanya admin deployment yang dapat mengatur relai panggilan.",
   "rtc.probe.distinct": "Gunakan URL STUN atau TURN yang berbeda.",
-  "rtc.probe.dns": "Nama host tidak dapat diuraikan.",
+  "rtc.probe.dns": "Nama host tidak dapat diterjemahkan.",
   "rtc.probe.failed": "Permintaan melalui {way} gagal.",
-  "rtc.probe.format": "Gunakan URL STUN atau TURN yang sesuai dengan RFC 7064/7065 (stun:, stuns:, turn:, turns:).",
+  "rtc.probe.format":
+    "Gunakan URL STUN atau TURN yang sesuai dengan RFC 7064/7065 (stun:, stuns:, turn:, atau turns:).",
   "rtc.probe.host":
     "Relai tidak boleh mengarah ke alamat link-local, metadata cloud, atau alamat yang tidak ditentukan.",
   "rtc.probe.invalid": "Ini bukan alamat STUN atau TURN.",
   "rtc.probe.loopback": "Relai tidak boleh mengarah ke host loopback.",
   "rtc.probe.mismatch":
-    "Kredensial ditolak. Rahasia server (coturn: static-auth-secret) berbeda dari rahasia ruang kerja (WORKSPACE_RTC_TURN_SECRET).",
-  "rtc.probe.newKey": "Masukkan rahasia bersama saat mengatur host TURN baru.",
+    "Kredensial ditolak. Kunci rahasia server (coturn: static-auth-secret) berbeda dari kunci rahasia ruang kerja (WORKSPACE_RTC_TURN_SECRET).",
+  "rtc.probe.newKey": "Masukkan kunci rahasia bersama saat mengatur host TURN baru.",
   "rtc.probe.open":
     "Siapa pun dapat menggunakan relai tanpa kredensial. Aktifkan autentikasi (coturn: use-auth-secret).",
   "rtc.probe.quota":
     "Relai ditolak{coded, select, yes { ({status})} other {}}. Kuota atau kapasitas mungkin sudah tercapai.",
   "rtc.probe.refused": "Koneksi melalui {way} ditolak.",
-  "rtc.probe.relays": "Relai melalui {way} dengan kredensial ruang kerja{mapped, select, yes { ({address})} other {}}.",
+  "rtc.probe.relays":
+    "Meneruskan relai melalui {way} dengan kredensial ruang kerja{mapped, select, yes {, dari {address}} other {}}.",
   "rtc.probe.required": "Isi alamat relai dan masa berlaku atau warisi setelan host.",
   "rtc.probe.secret":
-    "Kredensial diperlukan, tetapi rahasia TURN untuk membuatnya belum disetel (WORKSPACE_RTC_TURN_SECRET).",
+    "Kredensial diperlukan, tetapi kunci rahasia TURN untuk membuatnya belum disetel (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.silent":
     "Tidak ada respons melalui {way} dalam {seconds, number} detik. Firewall mungkin memblokirnya atau tidak ada layanan yang mendengarkan.",
   "rtc.probe.timeout": "Tidak dapat terhubung melalui {way} dalam {seconds, number} detik.",
@@ -56,7 +58,7 @@ export default {
   "rtc.status.connected":
     "Layanan media menjawab dengan tanda tangan kunci rahasia. {engine} {version}, ruang aktif: {rooms}, proses pekerja: {workers}, konsumen per proses: {consumers}.",
   "rtc.status.connection": "{protocols} {ports}, satu port per koneksi",
-  "rtc.status.grant": "Izin bergabung ditandatangani dengan kunci penerapan yang sama di semua server ruang kerja.",
+  "rtc.status.grant": "Izin bergabung ditandatangani dengan kunci deployment yang sama di semua server ruang kerja.",
   "rtc.status.hours": "{count} jam",
   "rtc.status.invalid": "Alamat STUN atau TURN tidak valid: {addresses}.",
   "rtc.status.lease":
@@ -97,7 +99,7 @@ export default {
   "rtc.status.turn":
     "Perangkat menerima server STUN dan TURN serta kredensial TURN sendiri yang berlaku selama {lifetime}, diperbarui saat terhubung kembali. TURN juga tersedia melalui TCP atau TLS.",
   "rtc.status.turnSecret":
-    "Server TURN dikonfigurasi tanpa kunci rahasia pembuat kredensial sementara (WORKSPACE_RTC_TURN_SECRET).",
+    "Server TURN dikonfigurasi tanpa kunci rahasia untuk membuat kredensial jangka pendek (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.status.udp":
     "TURN hanya menggunakan UDP. Jaringan yang hanya mengizinkan TCP atau TLS keluar tidak dapat mengakses media. Tambahkan turn:…?transport=tcp atau turns:…. Kredensial perangkat berlaku selama {lifetime}.",
   "rtc.status.worker": "{protocols} {ports}, satu port per proses pekerja",

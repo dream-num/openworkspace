@@ -3,19 +3,19 @@ export default {
   "calendar.bookMail.by": "Người đặt lịch",
   "calendar.bookMail.cancel": "Đã hủy lịch hẹn",
   "calendar.bookMail.cancelled": "{title} — đã hủy lịch hẹn",
-  "calendar.bookMail.change": "Để thay đổi cuộc hẹn này, hãy dùng email xác nhận ban đầu.",
+  "calendar.bookMail.change": "Để thay đổi lịch hẹn này, hãy dùng email xác nhận ban đầu.",
   "calendar.bookMail.confirmation": "{title} — xác nhận đặt lịch",
-  "calendar.bookMail.guest": "Quản lý bằng đường liên kết riêng dành cho khách:",
+  "calendar.bookMail.guest": "Quản lý bằng liên kết riêng dành cho khách:",
   "calendar.bookMail.heading": "Nhắc lịch hẹn",
   "calendar.bookMail.join": "Đăng nhập để tham gia bằng Open Meet:",
   "calendar.bookMail.passcode": "Mật mã cuộc họp: {password}",
   "calendar.bookMail.privacy":
-    "Hãy giữ kín thư này. Bất kỳ ai có đường liên kết dành cho khách đều có thể hủy cuộc hẹn của bạn.",
+    "Hãy giữ kín thư này. Bất kỳ ai có liên kết dành cho khách đều có thể hủy lịch hẹn của bạn.",
   "calendar.bookMail.reminder": "{title} — nhắc lịch hẹn",
   "calendar.bookMail.visitorReminder":
-    "Dùng đường liên kết riêng và mật mã cuộc họp trong thư xác nhận đặt lịch để tham gia mà không cần đăng nhập.",
+    "Dùng liên kết riêng và mật mã cuộc họp trong thư xác nhận đặt lịch để tham gia mà không cần đăng nhập.",
   "calendar.import.booking": "Đặt phòng khách sạn",
-  "calendar.import.confirmation": "Xác nhận: {code}",
+  "calendar.import.confirmation": "Mã xác nhận: {code}",
   "calendar.import.event": "Sự kiện",
   "calendar.import.flight": "Chuyến bay",
   "calendar.import.flightNumber": "Chuyến bay {number}{route}",
@@ -24,14 +24,14 @@ export default {
   "calendar.import.reservation": "Đặt chỗ",
   "calendar.import.stay": "Lưu trú tại {hotel}",
   "calendar.insightsDisabled":
-    "Tổ chức của bạn đã tắt tính năng phân tích thời gian. Quản trị viên có thể bật tính năng này trong Quản trị › Ứng dụng › Lịch.",
-  "calendar.invitation.cancelled": "{actor} đã hủy {hasTitle, select, yes {“{title}”} other {một sự kiện}}",
+    "Tổ chức của bạn đã tắt tính năng Thông tin về thời gian. Quản trị viên có thể bật tính năng này trong Quản trị › Ứng dụng › Lịch.",
+  "calendar.invitation.cancelled": "{actor} đã hủy {hasTitle, select, yes {“{title}”} other {sự kiện}}",
   "calendar.invitation.cancelledOccurrence":
     "{actor} đã hủy một lần diễn ra của {hasTitle, select, yes {“{title}”} other {sự kiện}}",
-  "calendar.invitation.changed": "{actor} đã đổi thời gian của {hasTitle, select, yes {“{title}”} other {một sự kiện}}",
+  "calendar.invitation.changed": "{actor} đã đổi thời gian của {hasTitle, select, yes {“{title}”} other {sự kiện}}",
   "calendar.invitation.changedOccurrence":
     "{actor} đã đổi thời gian của một lần diễn ra của {hasTitle, select, yes {“{title}”} other {sự kiện}}",
-  "calendar.invitation.new": "{actor} đã mời bạn tham gia {hasTitle, select, yes {“{title}”} other {một sự kiện}}",
+  "calendar.invitation.new": "{actor} đã mời bạn tham gia {hasTitle, select, yes {“{title}”} other {sự kiện}}",
   "calendar.invitation.newOccurrence":
     "{actor} đã mời bạn tham gia một lần diễn ra của {hasTitle, select, yes {“{title}”} other {sự kiện}}",
   "calendar.invitation.when":

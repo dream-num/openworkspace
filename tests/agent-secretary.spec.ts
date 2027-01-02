@@ -559,7 +559,7 @@ test("a saved workbook opens in an unsent space or mail draft (COP-09, CHAT-041,
     await expect(card.locator(".ow-copy-action")).toHaveCSS("opacity", "0");
     await card.getByRole("link").focus();
     await page.keyboard.press("Tab");
-    const copy = card.getByRole("button", { name: "Copy the link of Pilot stock" });
+    const copy = card.getByRole("button", { name: "Copy link to Pilot stock" });
     await expect(copy).toBeFocused();
     await expect(card.locator(".ow-copy-action")).toHaveCSS("opacity", "1");
     await copy.press("Enter");

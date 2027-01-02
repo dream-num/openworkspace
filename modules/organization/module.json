@@ -7,7 +7,7 @@
   "translations": {
     "zh-CN": {
       "name": "组织",
-      "description": "工作区及其成员：成员、群组、邀请和访客。"
+      "description": "工作区及其所属人员：成员、群组、邀请和访客。"
     },
     "zh-TW": {
       "name": "機構",
@@ -51,7 +51,7 @@
     },
     "it-IT": {
       "name": "Organizzazioni",
-      "description": "Gestisci aree di lavoro, membri, gruppi, inviti e ospiti."
+      "description": "Gestisci spazi di lavoro, membri, gruppi, inviti e ospiti."
     },
     "ru-RU": {
       "name": "Организации",

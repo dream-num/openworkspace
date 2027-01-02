@@ -2,11 +2,11 @@ export default {
   "recording.disabled":
     "Vaša organizácia nepovoľuje nahrávanie. Správca ho môže povoliť v časti Správa › Aplikácie › Nahrávanie.",
   "recording.encrypted":
-    "Médiá tohto hovoru sú šifrované medzi koncovými bodmi. Nahrávacia služba na serveri ich nevie prečítať ani nahrať.",
+    "Médiá tohto hovoru sú šifrované medzi koncovými bodmi. Nahrávacia služba na serveri ich nemôže prečítať ani nahrať.",
   "recording.hosts": "Nahrávať môžu iba hostitelia stretnutia.",
   "recording.idle": "Tento hovor sa nenahráva.",
   "recording.media":
-    "Tento pracovný priestor nemá mediálnu službu, hovory preto neprenášajú zvuk ani video na nahrávanie.",
+    "Tento pracovný priestor nemá mediálnu službu, preto hovory neprenášajú zvuk ani video na nahrávanie.",
   "recording.notify.filed": "Nahrávka „{title}“ je v priečinku Meet Recordings na Disku používateľa {owner}",
   "recording.notify.filedUntitled": "Nahrávka stretnutia je v priečinku Meet Recordings na Disku používateľa {owner}",
   "recording.over": "Hovor sa skončil.",

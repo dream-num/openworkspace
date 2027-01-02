@@ -20,7 +20,7 @@ export default {
   "identity.platformSchedule.stillPresent": "此報告列出該星期新增或更改且仍在這裏的檔案。",
   "identity.platformSchedule.refused": "報告帳戶無權存取每週報告。",
   "identity.platformLink.invitation":
-    "如要使用提及功能，請將即時通訊帳戶連結至 Open Workspace。開啟以下網址以檢視及確認連結：{url}",
+    "請登入 Open Workspace，核對兩個帳戶並連結你的即時通訊帳戶，然後重新傳送訊息。{url}",
   "identity.platformLink.privateRefused":
     "機械人無法傳送私人訊息來連結你的帳戶。請允許機械人傳送私人訊息（在 Teams 中，請為自己加入相關應用程式），然後再次提及它。",
   "identity.platformLink.privateRefused.googlechat":

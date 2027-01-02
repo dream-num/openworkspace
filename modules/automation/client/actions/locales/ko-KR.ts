@@ -1,28 +1,30 @@
 export default {
   "flows.actionDescription.copilot.assets.check":
-    "출처나 메모리 내용을 반환하지 않고 개인 종속 항목이 흐름 실행을 차단하는지 확인합니다.",
-  "flows.actionDescription.projects.progress.draft": "현재 작업 통계로 관리자용 비공개 초안을 만듭니다.",
-  "flows.actionDescription.projects.progress.get": "게시된 보고만 읽습니다. 작업, 사용자, 출처 및 초안은 제외됩니다.",
+    "출처나 메모리 내용을 반환하지 않고 개인 종속 항목이 워크플로 실행을 차단하는지 확인합니다.",
+  "flows.actionDescription.projects.progress.draft":
+    "현재 작업 통계를 바탕으로 관리자만 볼 수 있는 초안을 만듭니다. 자동으로 게시되지는 않습니다.",
+  "flows.actionDescription.projects.progress.get":
+    "게시된 진행 현황만 확인합니다. 작업, 사용자, 출처 및 초안은 제외됩니다.",
   "flows.actionDescription.projects.progress.change":
-    "작업을 제출하거나 철회합니다. 관리자가 팀과 스페이스를 지정하고 게시를 직접 확인합니다.",
+    "작업을 제출하거나 철회합니다. 관리자가 팀과 스페이스를 지정할 수 있으며 게시는 직접 확인해야 합니다.",
   "flows.actionDescription.projects.thread.attach":
     "프로젝트 스페이스에서 볼 수 있는 대화 스레드를 작업에 연결합니다. 답글은 같은 스레드에 남습니다.",
   "flows.actionDescription.projects.work.query":
     "최대 50개 프로젝트의 작업을 찾습니다. 내 작업은 @me를 사용하세요. 각 작업은 한 번만 집계하며, 종속 작업을 이동하지 않고 변경에 따른 영향을 미리 볼 수 있습니다.",
   "flows.actionDescription.projects.work.change":
-    "단계, 우선순위 또는 사용자 지정 필드를 함께 업데이트합니다. 관련 없는 변경 사항을 유지하려면 각 필드의 이전 값을 함께 전송하세요.",
+    "작업 단계, 우선순위 또는 사용자 지정 필드를 함께 업데이트합니다. 다른 사람의 수정 내용을 유지하려면 각 필드의 이전 값을 함께 전달하세요.",
   "flows.actionDescription.projects.work.check":
     "작업을 해당 단계로 이동하기 전에 담당자, 표시되는 차단 요소 및 누락된 필수 조건을 확인합니다.",
   "flows.actionDescription.projects.preferences.get":
-    "특정 프로젝트의 비공개 보기 및 고정된 탭 또는 홈 페이지의 컬렉션과 팔로우 항목을 읽습니다.",
+    "특정 프로젝트의 개인 보기 및 고정된 탭 또는 홈페이지의 컬렉션과 팔로우 항목을 가져옵니다.",
   "flows.actionDescription.projects.preferences.save":
-    "마지막 버전을 기준으로 개인 보기 및 고정된 탭 또는 홈 페이지 컬렉션과 팔로우 항목을 저장합니다. 이 작업으로 액세스 권한이 부여되지는 않습니다.",
+    "마지막 버전을 기준으로 개인 보기 및 고정된 탭 또는 홈페이지 컬렉션과 팔로우 항목을 저장합니다. 이 작업으로 액세스 권한이 부여되지는 않습니다.",
   "flows.actionDescription.projects.project.actions":
-    "토론, 고정된 메일 및 선택적 회의 요약에서 작업을 비공개로 제안합니다. 작업을 만들기 전에 검토하세요.",
+    "연결된 토론, 고정된 메일 및 회의 요약(선택)에서 나만 볼 수 있는 작업을 제안합니다. 확인 후 작업을 만드세요.",
   "flows.actionDescription.workbench.desk.get": "업무 홈에 있는 위젯과 순서, 크기, 추가할 수 있는 위젯을 보여 줍니다.",
   "flows.actionDescription.workbench.desk.restore": "업무 홈을 이전 버전이나 기본 배치로 되돌립니다.",
   "flows.actionDescription.workbench.desk.update":
-    "앱 내용은 건드리지 않고 위젯을 추가하거나 제거하고 순서와 크기를 바꿉니다.",
+    "앱 콘텐츠에 영향을 주지 않고 위젯을 추가·제거하거나 순서와 크기를 조정합니다.",
   "flows.actionDescription.workbench.upload.prepare": "업무 홈의 배경 이미지를 보관할 드라이브 폴더를 준비합니다.",
   "flows.actionDescription.notifications.notice.preview": "공지를 보내지 않고 초안과 수신자 수를 확인합니다.",
   "flows.actionDescription.rtc.phone.history":
@@ -48,7 +50,7 @@ export default {
   "flows.actionDescription.admin.import.get": "가져오기의 진행 상황, 결과, 오류 메시지를 확인합니다.",
   "flows.actionDescription.admin.import.list": "조직의 데이터 가져오기 작업과 상태를 조회합니다.",
   "flows.actionDescription.admin.import.preview":
-    "업로드한 내보내기 보관 파일을 검사하고 가져올 수 있는 항목을 미리 봅니다.",
+    "업로드한 내보내기 압축 파일을 검사하고 가져올 수 있는 항목을 미리 봅니다.",
   "flows.actionDescription.admin.import.start":
     "미리보기 결과를 확인하고 선택한 데이터를 가져오기 대기열에 추가합니다.",
   "flows.actionDescription.admin.interface.get": "현재 계정에 조직이 제공하는 인터페이스 설정을 확인합니다.",
@@ -58,21 +60,21 @@ export default {
   "flows.actionDescription.approvals.category.list":
     "승인 업무 분류와 병합 관계, 필터링 가능한 부서, 내 관리 권한을 나열합니다.",
   "flows.actionDescription.approvals.hub.list": "여러 앱에서 내가 참여하는 승인을 한곳에 모아 처리할 수 있게 합니다.",
-  "flows.actionDescription.approvals.request.comment": "지정한 신청의 토론에 댓글을 추가합니다.",
+  "flows.actionDescription.approvals.request.comment": "지정한 승인 요청의 토론에 댓글을 추가합니다.",
   "flows.actionDescription.approvals.request.create": "게시된 템플릿에 따라 작성한 양식을 제출하고 승인을 시작합니다.",
   "flows.actionDescription.approvals.request.decide": "현재 내 차례인 승인 단계에 승인 또는 거절 결정을 기록합니다.",
   "flows.actionDescription.approvals.request.get": "신청서 내용, 승인 단계, 참여자와 처리 기록을 확인합니다.",
   "flows.actionDescription.approvals.request.list": "내가 볼 수 있는 템플릿 기반 승인 요청을 조건별로 검색합니다.",
   "flows.actionDescription.approvals.request.preview":
-    "신청을 생성하지 않고 제출 전 양식 내용에 따른 실제 승인 경로를 미리 봅니다.",
-  "flows.actionDescription.approvals.request.remind": "아직 신청을 처리하지 않은 현재 승인자에게 알림을 보냅니다.",
-  "flows.actionDescription.approvals.request.resubmit": "반려된 내 신청을 수정해 다시 승인을 요청합니다.",
+    "승인 요청을 생성하지 않고 제출 전에 양식 내용에 따른 실제 승인 경로를 미리 봅니다.",
+  "flows.actionDescription.approvals.request.remind": "아직 승인 요청을 처리하지 않은 현재 승인자에게 알림을 보냅니다.",
+  "flows.actionDescription.approvals.request.resubmit": "반려된 내 승인 요청을 수정해 다시 제출합니다.",
   "flows.actionDescription.approvals.request.return":
-    "수정 의견을 필수로 입력하고 기존 승인 기록을 유지한 채 신청자에게 돌려보냅니다.",
+    "수정 의견을 반드시 입력하고 기존 승인 기록을 유지한 채 요청자에게 반려합니다.",
   "flows.actionDescription.approvals.request.summarize":
     "참여자 또는 에이전트를 위해 확인된 금액, 위험, 승인 진행 상황을 요약합니다.",
-  "flows.actionDescription.approvals.request.withdraw": "승인 대기 중이거나 반려된 내 신청을 철회합니다.",
-  "flows.actionDescription.approvals.template.get": "지정한 템플릿의 양식 구조와 승인 흐름 정의를 가져옵니다.",
+  "flows.actionDescription.approvals.request.withdraw": "승인 대기 중이거나 반려된 내 요청을 철회합니다.",
+  "flows.actionDescription.approvals.template.get": "지정한 템플릿의 양식 구조와 승인 워크플로 정의를 가져옵니다.",
   "flows.actionDescription.approvals.template.list": "사용 가능한 승인 템플릿과 게시 정보를 조회합니다.",
   "flows.actionDescription.approvals.template.starters":
     "바로 게시하거나 맞춤설정할 수 있는 단일 단계 및 고급 승인 템플릿을 가져옵니다.",
@@ -89,19 +91,19 @@ export default {
   "flows.actionDescription.automation.ai.document":
     "지시사항과 이전 단계 결과로 문서를 작성해 드라이브에 새 파일로 저장합니다.",
   "flows.actionDescription.automation.ai.extract":
-    "텍스트에서 지정 필드의 값을 추출해 이후 단계에서 개별적으로 참조할 수 있게 합니다.",
+    "텍스트에서 지정한 필드의 값을 추출해 이후 단계에서 개별적으로 참조할 수 있게 합니다.",
   "flows.actionDescription.automation.ai.research":
-    "흐름 소유자가 읽을 수 있는 워크스페이스 자료를 조사해 출처를 명시한 보고서를 작성합니다.",
+    "워크플로 소유자가 읽을 수 있는 워크스페이스 자료를 조사해 출처를 명시한 연구 보고서를 작성합니다.",
   "flows.actionDescription.automation.ai.summarize": "긴 글의 핵심을 살려 짧게 요약합니다.",
   "flows.actionDescription.automation.ai.write": "작성 지침과 이전 단계의 결과를 바탕으로 글을 작성합니다.",
   "flows.actionDescription.automation.announcement.review":
-    "조직 서비스 계정으로 담당자에게 공지 원문과 대상 내부 스페이스의 확인을 요청하고 승인 후 계속합니다.",
+    "조직 서비스 계정으로 담당자에게 공지 원문과 대상 내부 채팅 스페이스의 확인을 요청하고 승인 후 계속합니다.",
   "flows.actionDescription.automation.connection.call":
     "선택한 연결로 외부 서비스를 호출하고 반환값을 이후 단계에 전달합니다.",
   "flows.actionDescription.automation.connection.read":
     "연결에 선언된 읽기 전용 작업을 실행해 외부 데이터를 가져옵니다.",
   "flows.actionDescription.automation.connection.wait":
-    "외부 서비스 호출 후 흐름을 일시중지하고 콜백을 받으면 재개합니다.",
+    "외부 서비스 호출 후 워크플로를 일시중지하고 콜백을 받으면 재개합니다.",
   "flows.actionDescription.automation.connection.write": "선택한 연결로 외부 데이터를 변경하는 작업을 실행합니다.",
   "flows.actionDescription.automation.datanode.read": "개인 연결이나 허가된 데이터 노드에서 레코드를 읽습니다.",
   "flows.actionDescription.automation.datanode.write":
@@ -113,10 +115,10 @@ export default {
   "flows.actionDescription.automation.decision.ask":
     "지정한 승인자에게 결정을 요청하고 첫 승인 또는 거절 응답을 받으면 계속합니다.",
   "flows.actionDescription.automation.driver.declare":
-    "워크스페이스와 외부 시스템 중 흐름을 진행할 주체를 정하고 인계 지점을 지정합니다.",
+    "워크스페이스와 외부 시스템 중 워크플로를 진행할 주체를 정하고 인계 지점을 지정합니다.",
   "flows.actionDescription.automation.driver.get":
-    "지정한 흐름의 제어 주체, 인계 시작점과 종료점, 완료 상태를 가져옵니다.",
-  "flows.actionDescription.automation.driver.list": "등록된 흐름 제어 주체와 인계 상태를 나열합니다.",
+    "지정한 워크플로의 제어 주체, 인계 시작점과 종료점, 완료 상태를 가져옵니다.",
+  "flows.actionDescription.automation.driver.list": "등록된 워크플로 제어 주체와 인계 상태를 나열합니다.",
   "flows.actionDescription.automation.driver.reportHandover":
     "지정된 종료점에서 인계 완료를 보고하고 중복 콜백은 한 번만 기록합니다.",
   "flows.actionDescription.automation.externalRef.get": "ID 또는 출처로 저장된 외부 레코드 참조를 가져옵니다.",
@@ -135,21 +137,22 @@ export default {
   "flows.actionDescription.automation.health.recordObservation":
     "서비스의 정상 여부를 판단하기 위해 외부 연결의 작동 상태를 한 번 기록합니다.",
   "flows.actionDescription.automation.mentiontask.dispatch":
-    "허용된 에이전트 커넥터에 멘션을 보내고 작업 진행 상황을 추적합니다.",
+    "허용된 에이전트 연결에 멘션을 전달하고 작업 진행 상황을 추적합니다.",
   "flows.actionDescription.automation.outcomes.list": "기록된 외부 쓰기 결과와 확인 수준을 조회합니다.",
   "flows.actionDescription.automation.outcomes.record":
-    "외부 시스템에 쓴 결과를 기록하거나 확인 진행 상황을 갱신합니다.",
+    "외부 시스템 쓰기 작업의 결과를 기록하거나 확인 진행 상황을 갱신합니다.",
   "flows.actionDescription.automation.outcomes.summary": "현재 유효한 외부 쓰기 결과를 확인 수준별로 집계합니다.",
   "flows.actionDescription.automation.outsideAgents.telemetry.record":
     "외부 에이전트와의 상호작용 한 건과 관련 지표를 기록합니다.",
   "flows.actionDescription.automation.outsideAgents.telemetry.summary":
     "확인된 업무 결과를 기준으로 외부 에이전트의 처리 품질을 요약합니다.",
-  "flows.actionDescription.automation.stages.record": "흐름 또는 의사 결정 단계의 소요 시간과 실패 원인을 기록합니다.",
+  "flows.actionDescription.automation.stages.record":
+    "워크플로 또는 의사 결정 단계의 소요 시간과 실패 원인을 기록합니다.",
   "flows.actionDescription.automation.stages.summary": "단계별 처리 시간과 실패 유형을 집계합니다.",
   "flows.actionDescription.automation.table.find":
     "표나 이름이 지정된 범위를 열별로 필터링하여 모든 조건을 충족하는 레코드만 반환합니다.",
   "flows.actionDescription.automation.time.until":
-    "지정한 UTC 시각까지 일시중지합니다. 이미 지난 시간이면 즉시 계속합니다.",
+    "지정한 UTC 시각까지 일시중지합니다. 이미 지난 시각이면 워크플로가 즉시 계속 실행됩니다.",
   "flows.actionDescription.automation.trace.list": "최근 시스템 간 실행 추적과 관련 단계를 찾습니다.",
   "flows.actionDescription.automation.trace.timeline":
     "조회 권한이 있는 여러 시스템의 실행 기록을 시간순으로 연결합니다.",
@@ -160,8 +163,7 @@ export default {
   "flows.actionDescription.calendar.ai.schedule": "자연어 요청과 참여자의 빈 시간을 고려해 회의 일정을 잡습니다.",
   "flows.actionDescription.calendar.appointment.available":
     "게시된 예약 페이지의 안내와 예약 가능한 시간을 확인합니다.",
-  "flows.actionDescription.calendar.appointment.create":
-    "지정한 캘린더에 아직 공개하지 않을 예약 일정 초안을 만듭니다.",
+  "flows.actionDescription.calendar.appointment.create": "지정한 캘린더에 비공개 예약 일정 초안을 만듭니다.",
   "flows.actionDescription.calendar.appointment.get": "예약 일정 설정과 현재 공개 링크를 확인합니다.",
   "flows.actionDescription.calendar.appointment.list": "주최자로서 만든 예약 일정을 캘린더별로 확인합니다.",
   "flows.actionDescription.calendar.appointment.publish":
@@ -180,7 +182,7 @@ export default {
   "flows.actionDescription.calendar.calendar.create": "개인 또는 팀 공유 캘린더를 만듭니다.",
   "flows.actionDescription.calendar.calendar.delete": "내가 만든 캘린더와 그 안의 모든 일정을 삭제합니다.",
   "flows.actionDescription.calendar.calendar.discover": "조직에서 검색하고 구독할 수 있는 공유 캘린더를 찾습니다.",
-  "flows.actionDescription.calendar.calendar.list": "내 캘린더와 다른 사람이 나와 공유한 캘린더를 확인합니다.",
+  "flows.actionDescription.calendar.calendar.list": "내 캘린더와 다른 사람이 내게 공유한 캘린더를 확인합니다.",
   "flows.actionDescription.calendar.calendar.subscribe": "선택한 공유 캘린더를 내 구독 목록에 추가합니다.",
   "flows.actionDescription.calendar.calendar.unsubscribe": "원본 캘린더는 유지한 채 내 목록에서 구독을 취소합니다.",
   "flows.actionDescription.calendar.calendar.update": "캘린더 이름, 설명, 색상, 시간대 등의 설정을 변경합니다.",
@@ -197,15 +199,15 @@ export default {
   "flows.actionDescription.calendar.event.import": "iCalendar 형식의 텍스트를 지정한 캘린더로 가져옵니다.",
   "flows.actionDescription.calendar.event.list":
     "시간 범위로 일정을 조회하고 반복 일정은 각 회차의 실제 시간으로 표시합니다.",
-  "flows.actionDescription.calendar.event.respond": "내 이름으로 일정 초대에 참석, 미정 또는 불참으로 응답합니다.",
+  "flows.actionDescription.calendar.event.respond": "일정 초대에 참석, 미정 또는 불참으로 응답합니다.",
   "flows.actionDescription.calendar.event.update":
-    "읽을 당시의 버전을 기준으로 일정을 수정하여 다른 사람의 변경사항을 덮어쓰지 않도록 합니다.",
+    "가져온 시점의 버전을 기준으로 일정을 수정하여 다른 사람의 변경사항을 덮어쓰지 않도록 합니다.",
   "flows.actionDescription.calendar.external.write":
     "쓰기 권한이 있는 외부 캘린더에 워크스페이스 회의나 지정한 일정을 기록합니다.",
   "flows.actionDescription.calendar.externalAccount.connect": "내 외부 캘린더 계정을 현재 워크스페이스에 연결합니다.",
   "flows.actionDescription.calendar.externalAccount.disconnect":
     "워크스페이스에서 지정한 외부 캘린더 계정의 연결을 해제합니다.",
-  "flows.actionDescription.calendar.externalAccount.list": "내 연결된 외부 캘린더 계정과 동기화 상태를 확인합니다.",
+  "flows.actionDescription.calendar.externalAccount.list": "연결된 내 외부 캘린더 계정과 동기화 상태를 확인합니다.",
   "flows.actionDescription.calendar.externalAccount.sync":
     "지정한 기간에 하나 이상의 외부 캘린더에서 바쁜 시간대를 새로고침합니다.",
   "flows.actionDescription.calendar.externalAccount.update": "연결된 외부 캘린더 계정의 설정을 업데이트합니다.",
@@ -213,7 +215,7 @@ export default {
   "flows.actionDescription.calendar.google.list": "연결된 Google 계정에서 쓰기 가능한 캘린더를 나열합니다.",
   "flows.actionDescription.calendar.google.sync": "개인 캘린더와 직접 연결한 Google 회의 간에 변경사항을 동기화합니다.",
   "flows.actionDescription.calendar.ics.import": "ICS 파일의 일정을 읽어 쓰기 가능한 캘린더로 가져옵니다.",
-  "flows.actionDescription.calendar.insights.get": "지정한 기간에 회의 등 활동에 쓴 시간을 집계합니다.",
+  "flows.actionDescription.calendar.insights.get": "지정한 기간에 회의 등 활동에 사용한 시간을 집계합니다.",
   "flows.actionDescription.calendar.mail.preference.get":
     "메일에서 일정을 자동으로 추출하는 기능이 켜져 있는지 확인합니다.",
   "flows.actionDescription.calendar.mail.preference.set": "내 메일에서 일정을 자동 생성하는 기능을 켜거나 끕니다.",
@@ -225,14 +227,14 @@ export default {
     "실시간으로 리소스 사용 가능 여부를 확인하고 겹치는 사용 시간을 합칩니다.",
   "flows.actionDescription.calendar.resource.list": "조직에서 예약할 수 있는 회의실과 기타 리소스를 찾습니다.",
   "flows.actionDescription.calendar.scheduling.personal":
-    "내 시간대와 근무 시간에 맞춰 지정일에 필요한 길이의 첫 빈 시간을 찾습니다.",
+    "내 시간대와 근무 시간에 맞춰 지정한 날짜에서 충분한 길이의 첫 빈 시간을 찾습니다.",
   "flows.actionDescription.calendar.scheduling.reserve":
-    "선택한 빈 시간을 재확인하고 기본 캘린더에 초대자 없는 비공개 일정을 만듭니다.",
+    "선택한 빈 시간을 다시 확인하고 기본 캘린더에 다른 사람을 초대하지 않는 비공개 일정을 만듭니다.",
   "flows.actionDescription.calendar.scheduling.suggest":
     "나와 다른 구성원 한 명의 공통 빈 시간을 바탕으로 회의 시간을 제안합니다.",
   "flows.actionDescription.calendar.time.resolve": "지정한 시간대에서 현지 날짜 및 시간과 절대 시간을 상호 변환합니다.",
   "flows.actionDescription.calendar.timezone.list":
-    "서버가 지원하는 IANA 시간대, 데이터베이스 버전과 일정 예약에 신뢰할 수 있는 데이터인지 표시합니다.",
+    "서버에서 지원하는 IANA 시간대와 시간대 데이터베이스 버전을 나열하고, 이 데이터를 일정 예약에 신뢰할 수 있는지 표시합니다.",
   "flows.actionDescription.calendar.workingday.add":
     "지정한 날짜부터 비근무일을 제외하고 근무일 수로 목표 날짜를 계산합니다.",
   "flows.actionDescription.calendar.worklocation.clear":
@@ -243,7 +245,7 @@ export default {
     "스페이스 에이전트가 모든 구성원이 읽을 수 있는 자료를 근거로 원래 스레드에서 답합니다.",
   "flows.actionDescription.chat.agent.appoint": "채팅 스페이스에 에이전트를 지정하고 역할을 설정합니다.",
   "flows.actionDescription.chat.agent.ask":
-    "공유 스페이스에서 조직 에이전트에 비공개로 질문합니다. 답변은 읽을 수 있는 파일을 인용할 수 있습니다.",
+    "공유 스페이스에서 조직 에이전트에 비공개로 질문합니다. 답변에는 읽을 수 있는 파일이 인용될 수 있습니다.",
   "flows.actionDescription.chat.agent.catchup":
     "스페이스의 읽지 않은 메시지를 나만 볼 수 있게 요약하고 원문 링크를 첨부합니다.",
   "flows.actionDescription.chat.agent.conclude": "논의 결론을 스레드의 마지막 답글로 게시합니다.",
@@ -269,7 +271,7 @@ export default {
   "flows.actionDescription.chat.conversation.clear":
     "다른 구성원에게 영향을 주지 않고 내 모든 기기에서 대화 기록을 지웁니다.",
   "flows.actionDescription.chat.conversation.common":
-    "다른 활성 구성원과 함께 가입한 그룹 및 스페이스를 최근 활동순으로 페이지당 최대 10개 표시합니다. 다음 조회에는 이전 페이지가 반환한 위치를 사용합니다.",
+    "다른 활성 구성원과 함께 참여 중인 그룹 대화 및 스페이스를 최근 활동순으로 페이지당 최대 10개 표시합니다. 다음 페이지를 조회하려면 이전 페이지에서 반환한 위치를 사용하세요.",
   "flows.actionDescription.chat.conversation.create":
     "다이렉트 메시지나 그룹 대화를 시작하거나 채팅 스페이스를 만듭니다.",
   "flows.actionDescription.chat.conversation.delete": "모든 구성원에게서 스페이스와 해당 콘텐츠를 삭제합니다.",
@@ -277,12 +279,12 @@ export default {
   "flows.actionDescription.chat.conversation.history.set": "지정한 대화의 메시지 기록을 보관할지 설정합니다.",
   "flows.actionDescription.chat.conversation.join": "조직 구성원이 자유롭게 가입할 수 있는 스페이스에 참여합니다.",
   "flows.actionDescription.chat.conversation.leave": "참여 중인 그룹 대화나 스페이스에서 나갑니다.",
-  "flows.actionDescription.chat.conversation.list": "내 다이렉트 메시지, 그룹 대화, 스페이스를 확인합니다.",
-  "flows.actionDescription.chat.conversation.self": "메모와 전달된 메시지를 보관할 나만의 비공개 대화를 엽니다.",
+  "flows.actionDescription.chat.conversation.list": "내가 참여 중인 다이렉트 메시지, 그룹 대화, 스페이스를 확인합니다.",
+  "flows.actionDescription.chat.conversation.self": "메모와 전달한 메시지를 보관할 나만의 비공개 대화를 엽니다.",
   "flows.actionDescription.chat.conversation.update": "스페이스 이름, 설명 등 기본 정보를 수정합니다.",
   "flows.actionDescription.chat.digest.get": "관리자가 스페이스 요약 게시 설정을 확인할 수 있습니다.",
   "flows.actionDescription.chat.digest.set": "요약을 매일 또는 매주 게시하도록 설정하거나 게시를 끕니다.",
-  "flows.actionDescription.chat.digest.subscribe": "스페이스 요약의 비공개 수신을 구독하거나 구독 취소합니다.",
+  "flows.actionDescription.chat.digest.subscribe": "스페이스 요약을 비공개로 구독하거나 구독 취소합니다.",
   "flows.actionDescription.chat.direct.find": "다른 구성원과 나눈 기존 다이렉트 메시지 대화를 찾습니다.",
   "flows.actionDescription.chat.emoji.list": "채팅과 반응에 사용할 수 있는 조직 이모티콘을 찾습니다.",
   "flows.actionDescription.chat.emoji.upload":
@@ -298,7 +300,7 @@ export default {
     "선택한 텍스트만 지정한 수신자에게 보냅니다. 승인된 외부 대화로 보내는 메시지는 대기열에 추가됩니다.",
   "flows.actionDescription.chat.forward.preview": "메시지 한 건을 전달할 때 포함될 내용을 미리 확인합니다.",
   "flows.actionDescription.chat.forwardrule.create": "스페이스 관리자가 자동 전달 규칙을 사용 설정합니다.",
-  "flows.actionDescription.chat.forwardrule.customize": "전달 규칙을 별도 흐름으로 열어 수정합니다.",
+  "flows.actionDescription.chat.forwardrule.customize": "전달 규칙을 별도 워크플로로 열어 수정합니다.",
   "flows.actionDescription.chat.forwardrule.list": "대화에 설정된 자동 전달 규칙을 확인합니다.",
   "flows.actionDescription.chat.forwardrule.members":
     "앱이 전달 규칙의 대상으로 식별할 수 있는 구성원을 페이지별로 표시합니다.",
@@ -307,7 +309,7 @@ export default {
     "읽을 수 있는 메시지와 파일 또는 예시 콘텐츠로 전달 결과를 미리 봅니다.",
   "flows.actionDescription.chat.forwardrule.remove": "스페이스의 전달 규칙을 삭제하고 이후 전달을 중지합니다.",
   "flows.actionDescription.chat.forwardrule.resume": "연결 및 권한을 다시 확인한 후 단방향 전달을 재개합니다.",
-  "flows.actionDescription.chat.inactive.decide": "활동하지 않는 구성원을 삭제하거나 제안을 무시합니다.",
+  "flows.actionDescription.chat.inactive.decide": "비활동 구성원을 내보내거나 제안을 무시합니다.",
   "flows.actionDescription.chat.inactive.list": "에이전트가 확인을 제안한 장기 비활동 구성원을 표시합니다.",
   "flows.actionDescription.chat.inactive.scan":
     "스페이스에서 오랫동안 활동하지 않은 구성원을 찾아 관리자가 검토하도록 합니다.",
@@ -341,14 +343,14 @@ export default {
   "flows.actionDescription.chat.message.search": "키워드와 필터로 읽을 수 있는 메시지를 검색합니다.",
   "flows.actionDescription.chat.message.send": "선택한 대화 또는 스레드에 메시지를 게시합니다.",
   "flows.actionDescription.chat.message.star": "나만 볼 수 있는 별표 목록에 메시지를 추가합니다.",
-  "flows.actionDescription.chat.message.to.inbox": "읽을 수 있는 메시지 한 건을 내 이메일 받은편지함으로 전달합니다.",
+  "flows.actionDescription.chat.message.to.inbox": "읽을 수 있는 메시지 한 건을 내 메일 받은편지함으로 전달합니다.",
   "flows.actionDescription.chat.message.to.task": "채팅 메시지로 후속 조치를 위한 개인 할 일을 만듭니다.",
   "flows.actionDescription.chat.message.unpin": "원본을 유지한 채 선택한 메시지의 고정을 해제합니다.",
   "flows.actionDescription.chat.message.unstar": "원본 메시지를 유지한 채 내 별표 목록에서 삭제합니다.",
   "flows.actionDescription.chat.notification.get": "알림을 열어 관련 채팅 내용을 확인합니다.",
   "flows.actionDescription.chat.notification.list": "내가 받은 채팅 알림을 최신순으로 표시합니다.",
   "flows.actionDescription.chat.push.send":
-    "서비스 계정으로 승인된 내부 그룹, 스페이스 또는 구성원 한 곳에만 텍스트를 보냅니다. 대화에 참여하거나 기록을 읽을 수 없습니다.",
+    "서비스 계정으로 승인된 내부 그룹 대화, 스페이스 또는 구성원 한 곳에만 텍스트 메시지를 보냅니다. 대화에 참여하거나 기록을 읽을 수 없습니다.",
   "flows.actionDescription.chat.pin.list": "대화에 고정된 모든 메시지를 확인합니다.",
   "flows.actionDescription.chat.poll.close": "투표를 종료하고 결과를 대화에 게시합니다.",
   "flows.actionDescription.chat.poll.create": "대화에서 선택지가 2~10개인 투표를 시작합니다.",
@@ -370,7 +372,7 @@ export default {
   "flows.actionDescription.chat.section.reorder": "내 사이드바의 섹션 표시 순서를 변경합니다.",
   "flows.actionDescription.chat.section.update": "내 채팅 섹션의 이름을 바꿉니다.",
   "flows.actionDescription.chat.spacegroup.apply":
-    "그룹과 스페이스의 연결을 만들거나 변경 또는 해제합니다. 두 곳의 관리 권한과 최신 미리보기가 필요합니다. 구성원 삭제나 초대 취소 전에 명단을 확인해야 합니다.",
+    "그룹과 스페이스의 연결을 만들거나 수정 또는 해제합니다. 두 곳의 관리 권한과 최신 미리보기가 필요합니다. 구성원 제거나 초대 취소 전에 명단을 확인해야 합니다.",
   "flows.actionDescription.chat.spacegroup.list":
     "내가 관리하며 연결할 수 있는 스페이스와 선택한 그룹의 동기화 설정을 표시합니다.",
   "flows.actionDescription.chat.spacegroup.preview":
@@ -386,28 +388,28 @@ export default {
   "flows.actionDescription.chat.survey.answer": "설문 답변을 대화에 게시하지 않고 비공개로 제출합니다.",
   "flows.actionDescription.chat.survey.close": "응답 수집을 중지하고 설문 결과를 집계합니다.",
   "flows.actionDescription.chat.survey.create":
-    "선택형 또는 서술형 질문 1~10개로 설문을 시작합니다. 기본은 익명입니다.",
+    "선택형 또는 서술형 질문 1~10개로 설문을 시작합니다. 기본값은 익명입니다.",
   "flows.actionDescription.chat.survey.get": "설문 질문, 응답 현황, 볼 수 있는 결과를 확인합니다.",
   "flows.actionDescription.chat.survey.list": "대화의 간단한 설문과 현재 상태를 나열합니다.",
   "flows.actionDescription.chat.thread.follow": "첫 메시지로 스레드 답글을 팔로우하거나 팔로우를 해제합니다.",
   "flows.actionDescription.chat.thread.list": "최근 답글 순으로 스레드와 첫 메시지를 표시합니다.",
   "flows.actionDescription.chat.thread.resolve": "대화의 스레드를 해결됨으로 표시합니다.",
-  "flows.actionDescription.chat.todos.board": "스페이스의 공유 작업 보드와 진행 상황을 확인합니다.",
+  "flows.actionDescription.chat.todos.board": "스페이스의 공유 할 일 보드와 진행 상황을 확인합니다.",
   "flows.actionDescription.chat.todos.preferences.set":
-    "스페이스 작업 알림을 비공개로 받을지 스레드에서 받을지 선택합니다.",
+    "스페이스 할 일 알림을 비공개로 받을지 스레드에서 받을지 선택합니다.",
   "flows.actionDescription.chat.unread.get": "대화별로 내가 읽지 않은 메시지 수를 집계합니다.",
   "flows.actionDescription.chat.unread.mark": "지정한 메시지부터 읽지 않음으로 표시합니다.",
   "flows.actionDescription.chat.upload.prepare": "채팅에 업로드한 파일을 보관할 드라이브 폴더를 준비합니다.",
-  "flows.actionDescription.chat.voice.get": "볼 수 있는 음성 메시지의 녹음을 가져옵니다.",
+  "flows.actionDescription.chat.voice.get": "볼 수 있는 음성 메시지의 녹음 내용을 가져옵니다.",
   "flows.actionDescription.chat.voice.send": "녹음을 음성 메시지로 대화에 보냅니다.",
   "flows.actionDescription.chat.style.get":
-    "현재 사용자의 메시지 스타일을 읽습니다. 말풍선, 내 메시지 위치, 메뉴 위치, 이름과 시간 표시, 설정한 주체와 본인의 변경 가능 여부가 포함됩니다.",
+    "현재 사용자의 메시지 스타일을 가져옵니다. 말풍선, 내 메시지 위치, 메뉴 위치, 이름과 시간 표시 방식, 설정한 주체, 본인의 변경 가능 여부가 포함됩니다.",
   "flows.actionDescription.chat.style.update":
-    "현재 사용자의 메시지 스타일을 모든 기기에서 변경합니다. 전체 스타일을 선택하거나 항목별로 바꾸거나 상위 설정을 다시 상속할 수 있습니다. 조직에서 개인 변경을 허용하지 않으면 거부됩니다.",
+    "현재 사용자의 메시지 스타일을 모든 기기에서 변경합니다. 전체 스타일을 선택하거나 항목별로 바꾸거나 조직 설정을 그대로 따르도록 되돌릴 수 있습니다. 조직에서 개인 변경을 허용하지 않으면 거부됩니다.",
   "flows.actionDescription.contacts.addressbook.resolve":
     "사용자, 그룹, 에이전트, 라벨 또는 이메일 주소로 전체 연락처 정보를 조회합니다.",
   "flows.actionDescription.contacts.addressbook.search":
-    "조직 디렉터리와 주소록을 함께 검색해 자동 완성 후보를 제공합니다.",
+    "조직 디렉터리와 주소록을 함께 검색해 자동 완성 결과를 제공합니다.",
   "flows.actionDescription.contacts.batch.create": "검토한 연락처 여러 개를 주소록에 일괄 추가합니다.",
   "flows.actionDescription.contacts.contact.combine":
     "검토한 연락처 그룹 여러 개를 한 번에 병합하고 각 그룹의 첫 번째 연락처를 유지합니다.",
@@ -417,19 +419,19 @@ export default {
   "flows.actionDescription.contacts.contact.duplicates.all": "주소록에서 중복 가능성이 있는 모든 연락처를 표시합니다.",
   "flows.actionDescription.contacts.contact.get": "내 주소록에서 지정한 연락처의 세부정보를 가져옵니다.",
   "flows.actionDescription.contacts.contact.hide":
-    "버전을 확인한 후 ‘내 연락처’에서 ‘기타 연락처’로 이동하고 원래 ID와 이동된 연락처를 반환합니다.",
+    "버전을 확인한 후 지정한 연락처를 ‘내 연락처’에서 ‘기타 연락처’로 옮기고 원래 ID와 이동된 연락처 정보를 반환합니다.",
   "flows.actionDescription.contacts.contact.list": "이름 등의 정보로 개인 주소록을 검색합니다.",
-  "flows.actionDescription.contacts.contact.merge": "추천된 연락처 두 개가 같은 사람인지 확인하고 정보를 병합합니다.",
+  "flows.actionDescription.contacts.contact.merge": "후보 연락처 두 개가 같은 사람인지 확인하고 정보를 병합합니다.",
   "flows.actionDescription.contacts.contact.trash": "검토한 버전을 확인하고 선택한 연락처를 휴지통으로 이동합니다.",
   "flows.actionDescription.contacts.contact.update": "기존 연락처의 수정 가능한 필드를 새 정보로 바꿉니다.",
   "flows.actionDescription.contacts.csv.import": "CSV 주소록 파일에서 최대 500개의 연락처를 일괄 가져옵니다.",
   "flows.actionDescription.contacts.directory.list": "조직 구성원 디렉터리를 읽기 전용으로 탐색합니다.",
   "flows.actionDescription.contacts.duplicates.dismiss": "지정한 연락처 쌍의 중복 제안을 무시합니다.",
-  "flows.actionDescription.contacts.external.get": "공유된 외부 연락처 한 개의 세부정보를 가져옵니다.",
+  "flows.actionDescription.contacts.external.get": "공유된 외부 연락처 한 명의 세부정보를 가져옵니다.",
   "flows.actionDescription.contacts.external.list": "관리자가 일괄 관리하는 공유 외부 연락처를 확인합니다.",
   "flows.actionDescription.contacts.frequent.list":
-    "상호작용과 별표를 기준으로 저장하지 않은 사람을 포함한 자주 연락하는 대상을 표시합니다. 이름, 이메일, 전화, 직책 또는 회사로 필터링할 수 있습니다.",
-  "flows.actionDescription.contacts.label.assign": "지정한 라벨에 연락처를 추가하거나 라벨에서 삭제합니다.",
+    "상호작용과 별표를 기준으로 저장하지 않은 사람을 포함해 자주 연락하는 대상을 표시합니다. 이름, 이메일, 전화번호, 직책 또는 회사로 필터링할 수 있습니다.",
+  "flows.actionDescription.contacts.label.assign": "지정한 라벨에 연락처를 추가하거나 라벨에서 제거합니다.",
   "flows.actionDescription.contacts.label.create": "개인 연락처를 분류할 라벨을 만듭니다.",
   "flows.actionDescription.contacts.label.delete": "라벨을 삭제하고 해당 연락처는 유지합니다.",
   "flows.actionDescription.contacts.label.list": "연락처를 정리하는 데 사용하는 모든 라벨을 표시합니다.",
@@ -446,16 +448,16 @@ export default {
   "flows.actionDescription.contacts.trash.change": "선택한 연락처를 복원하거나 영구 삭제합니다.",
   "flows.actionDescription.contacts.trash.list": "내 주소록에서 휴지통으로 이동한 연락처를 표시합니다.",
   "flows.actionDescription.copilot.agent.face": "개인 에이전트의 현재 모습을 정적 SVG 이미지로 그립니다.",
-  "flows.actionDescription.copilot.agent.get": "개인 작업공간 에이전트의 신원 정보와 설정을 확인합니다.",
+  "flows.actionDescription.copilot.agent.get": "개인 워크스페이스 에이전트의 신원 정보와 설정을 확인합니다.",
   "flows.actionDescription.copilot.agent.status": "개인 에이전트가 처리 중인 작업과 실행 상태를 확인합니다.",
   "flows.actionDescription.copilot.agent.step":
-    "흐름 소유자의 개인 에이전트에게 작업을 맡기고 이 단계에서 지정한 도구만 허용합니다.",
+    "워크플로 소유자의 개인 에이전트에게 작업을 맡기고 이 단계에서 지정한 도구만 허용합니다.",
   "flows.actionDescription.copilot.agent.stop": "지정한 에이전트가 진행 중인 작업을 즉시 중지합니다.",
-  "flows.actionDescription.copilot.agent.wake": "개인 에이전트를 즉시 깨웁니다. 처리할 작업을 지정할 수 있습니다.",
+  "flows.actionDescription.copilot.agent.wake": "개인 에이전트를 즉시 활성화합니다. 처리할 작업을 지정할 수 있습니다.",
   "flows.actionDescription.copilot.apps.status":
     "워크스페이스에 설치된 앱과 어시스턴트가 사용할 수 있는 기능을 확인합니다.",
-  "flows.actionDescription.copilot.briefing.daily": "오늘 워크스페이스에서 내가 주목할 소식을 요약합니다.",
-  "flows.actionDescription.copilot.briefing.list": "최근 나를 위해 생성된 일일 브리핑을 확인합니다.",
+  "flows.actionDescription.copilot.briefing.daily": "오늘 워크스페이스에서 확인해야 할 주요 소식을 요약합니다.",
+  "flows.actionDescription.copilot.briefing.list": "최근 생성된 내 일일 브리핑을 확인합니다.",
   "flows.actionDescription.copilot.context.resolve":
     "현재 페이지와 선택 항목을 확인해 어시스턴트가 사용할 수 있는 컨텍스트를 결정합니다.",
   "flows.actionDescription.copilot.deck.create": "대화에서 요청한 내용으로 프레젠테이션을 만듭니다.",
@@ -469,7 +471,7 @@ export default {
   "flows.actionDescription.copilot.feedback.stats": "개인별 세부정보를 제외한 AI 출력 의견 집계 통계를 표시합니다.",
   "flows.actionDescription.copilot.feedback.submit": "AI 출력 품질을 평가하거나 구체적인 문제를 신고합니다.",
   "flows.actionDescription.copilot.feedbackRequest.create": "범위와 기한을 지정하여 AI에 관한 피드백을 요청합니다.",
-  "flows.actionDescription.copilot.feedbackRequest.dismiss": "표시된 피드백 요청을 응답하지 않고 닫습니다.",
+  "flows.actionDescription.copilot.feedbackRequest.dismiss": "응답하지 않고 표시된 피드백 요청을 닫습니다.",
   "flows.actionDescription.copilot.feedbackRequest.get": "피드백 요청 하나의 범위와 요건을 확인합니다.",
   "flows.actionDescription.copilot.feedbackRequest.list": "특정 대상을 지정해 보낸 피드백 요청을 나열합니다.",
   "flows.actionDescription.copilot.feedbackRequest.next":
@@ -486,7 +488,7 @@ export default {
   "flows.actionDescription.copilot.mail.answer":
     "읽을 권한이 있는 이전 메일을 바탕으로 원문 발췌와 출처를 첨부해 질문에 답합니다.",
   "flows.actionDescription.copilot.meeting.distribute": "참석이 확인된 직원에게 승인된 회의 요점을 그대로 보냅니다.",
-  "flows.actionDescription.copilot.memory.list": "에이전트가 나를 위해 저장한 메모리 항목을 확인합니다.",
+  "flows.actionDescription.copilot.memory.list": "에이전트가 저장한 내 메모리 항목을 확인합니다.",
   "flows.actionDescription.copilot.pendingchange.get": "확인 대기 중인 변경사항의 내용과 처리 상태를 확인합니다.",
   "flows.actionDescription.copilot.pendingchange.list": "워크스페이스에서 내 확인이 필요한 변경사항을 모아 표시합니다.",
   "flows.actionDescription.copilot.place.memory.add":
@@ -494,16 +496,17 @@ export default {
   "flows.actionDescription.copilot.place.memory.get": "공유 메모리의 내용과 해당 공동작업 공간을 확인합니다.",
   "flows.actionDescription.copilot.place.memory.list":
     "지정한 공동작업 공간에서 공유할 수 있는 메모리 항목을 나열합니다.",
-  "flows.actionDescription.copilot.policy.explain": "에이전트의 지정 작업 수행 가능 여부와 적용 규칙을 설명합니다.",
+  "flows.actionDescription.copilot.policy.explain":
+    "에이전트가 지정한 작업을 수행할 수 있는지와 적용되는 규칙을 설명합니다.",
   "flows.actionDescription.copilot.policy.get": "개인 에이전트가 조직 내에서 지켜야 할 규칙을 나열합니다.",
   "flows.actionDescription.copilot.process.context": "등록된 업무 프로세스의 일반적인 경로와 배경 정보를 조회합니다.",
-  "flows.actionDescription.copilot.profile.read": "현재 조직에서 사용하는 내 어시스턴트 프로필을 읽습니다.",
+  "flows.actionDescription.copilot.profile.read": "현재 조직에서 사용하는 내 어시스턴트 프로필을 가져옵니다.",
   "flows.actionDescription.copilot.research.create":
     "접근이 허용된 워크스페이스 자료를 단계별로 조사하여 출처가 명시된 연구 보고서를 만듭니다.",
-  "flows.actionDescription.copilot.research.get": "이전에 생성하고 저장한 연구 보고서를 엽니다.",
+  "flows.actionDescription.copilot.research.get": "이전에 생성해 저장한 연구 보고서를 엽니다.",
   "flows.actionDescription.copilot.research.list": "이전에 내가 생성한 연구 보고서를 찾습니다.",
   "flows.actionDescription.copilot.routine.daily":
-    "개인 일정에 따라 확인된 일일 보고서를 본인에게 비공개 메시지로 보냅니다. 흐름에서 수신자를 바꿀 수 없습니다.",
+    "개인 일정에 따라 확인된 일일 보고서를 본인에게 비공개 메시지로 보냅니다. 워크플로에서 수신자를 바꿀 수 없습니다.",
   "flows.actionDescription.copilot.routine.mail":
     "내 메일에서 답변하지 않은 요청과 약속을 찾아 나에게만 할 일을 제안합니다.",
   "flows.actionDescription.copilot.routine.weekly":
@@ -514,14 +517,14 @@ export default {
   "flows.actionDescription.copilot.run.start": "내 계정으로 어시스턴트에게 질문하고 처리를 시작합니다.",
   "flows.actionDescription.copilot.session.list": "어시스턴트와 주고받은 이전 대화를 확인합니다.",
   "flows.actionDescription.copilot.session.read": "지정한 대화의 질문, 답변 및 작업 기록을 읽습니다.",
-  "flows.actionDescription.copilot.session.remove": "어시스턴트와 나눈 대화 하나를 영구 삭제합니다.",
+  "flows.actionDescription.copilot.session.remove": "어시스턴트와 나눈 대화 한 건을 삭제합니다.",
   "flows.actionDescription.copilot.skill.roles":
     "회의 진행이나 채팅 스페이스 관리에 사용할 수 있는 게시된 스킬을 나열합니다.",
   "flows.actionDescription.copilot.time.resolve":
     "어시스턴트의 시간 규칙에 따라 텍스트 속 날짜와 시간을 구체적인 시점으로 변환합니다.",
   "flows.actionDescription.copilot.wake.get": "자동 활성화 간격, 설정 출처 및 허용되는 최소 간격을 확인합니다.",
   "flows.actionDescription.copilot.wake.preview":
-    "현재 설정에서 에이전트가 한 달에 몇 번 자동으로 활성화될지 추정합니다.",
+    "현재 설정에서 에이전트가 한 달에 몇 번 자동으로 활성화될지 예상합니다.",
   "flows.actionDescription.drive.access.request":
     "권한을 부여할 수 있는 사람에게 지정한 파일의 액세스 권한을 요청합니다.",
   "flows.actionDescription.drive.ai.organize.apply": "미리 본 정리 계획에 따라 파일을 이동합니다.",
@@ -533,21 +536,21 @@ export default {
   "flows.actionDescription.drive.approval.request":
     "승인자에게 지정된 파일 버전의 검토를 요청하고 승인 결과를 해당 버전에 연결합니다.",
   "flows.actionDescription.drive.archive.read":
-    "드라이브의 ZIP 파일에 포함된 파일을 나열하고 텍스트와 PDF 발췌문을 추출합니다. 파일 경로를 지정할 수도 있습니다.",
+    "드라이브의 ZIP 압축 파일에 포함된 파일을 나열하고 텍스트와 PDF 발췌문을 추출합니다. 파일 경로를 지정할 수도 있습니다.",
   "flows.actionDescription.drive.draft.copy": "원본 파일을 덮어쓰지 않고 초안을 별도 파일로 저장합니다.",
   "flows.actionDescription.drive.draft.discard": "저장하지 않은 내 변경사항을 삭제하고 원본 파일 내용은 그대로 둡니다.",
   "flows.actionDescription.drive.draft.get": "개인 초안과 해당 원본 파일 버전을 읽습니다.",
   "flows.actionDescription.drive.draft.keep": "저장하지 않은 파일 변경사항을 개인 초안으로 보관합니다.",
   "flows.actionDescription.drive.draft.list": "아직 원본 파일에 반영하지 않은 내 초안을 찾습니다.",
-  "flows.actionDescription.drive.drive.create": "조직용 공유 드라이브를 만들고 만든 사람을 첫 관리자로 지정합니다.",
+  "flows.actionDescription.drive.drive.create": "공유 드라이브를 만들고 만든 사람을 첫 관리자로 지정합니다.",
   "flows.actionDescription.drive.drive.delete": "내가 관리하는 공유 드라이브를 휴지통으로 이동합니다.",
-  "flows.actionDescription.drive.drive.get": "공유 드라이브의 설정, 관리 규칙 및 구성원을 확인합니다.",
+  "flows.actionDescription.drive.drive.get": "공유 드라이브의 설정, 관리 규칙 및 관련 정보를 확인합니다.",
   "flows.actionDescription.drive.drive.governance.get": "공유 드라이브에 현재 적용되는 관리 규칙을 읽습니다.",
   "flows.actionDescription.drive.drive.governance.update": "지정한 공유 드라이브의 관리 규칙과 사용 제한을 변경합니다.",
-  "flows.actionDescription.drive.drive.list": "내가 가입한 공유 드라이브를 나열합니다.",
+  "flows.actionDescription.drive.drive.list": "내가 속한 공유 드라이브를 나열합니다.",
   "flows.actionDescription.drive.drive.member.add":
     "공유 드라이브에 사용자 또는 조직의 서비스 계정을 추가하고 역할을 할당합니다.",
-  "flows.actionDescription.drive.drive.member.remove": "공유 드라이브에서 탈퇴하거나 지정한 구성원을 삭제합니다.",
+  "flows.actionDescription.drive.drive.member.remove": "공유 드라이브에서 탈퇴하거나 지정한 구성원을 제거합니다.",
   "flows.actionDescription.drive.drive.member.update": "공유 드라이브에서 지정한 구성원의 액세스 역할을 변경합니다.",
   "flows.actionDescription.drive.drive.serviceaccount.list":
     "공유 드라이브에 추가할 수 있는 조직의 활성 서비스 계정을 나열합니다.",
@@ -571,7 +574,7 @@ export default {
   "flows.actionDescription.drive.file.read": "파일 ID로 내용과 최신 버전 정보를 읽습니다.",
   "flows.actionDescription.drive.file.restore": "지정한 파일이나 폴더를 휴지통에서 복원합니다.",
   "flows.actionDescription.drive.file.search":
-    "파일 이름으로 검색하고 파일 형식 등의 조건으로 결과를 좁힐 수 있습니다.",
+    "파일 이름으로 파일을 검색하고 파일 형식 등의 조건으로 결과를 좁힐 수 있습니다.",
   "flows.actionDescription.drive.file.sent.list": "파일을 보낸 앱과 위치를 확인합니다.",
   "flows.actionDescription.drive.file.space.free":
     "현재 파일 내용과 열려 있는 초안 어디에서도 참조하지 않는 이미지 등 리소스를 영구 삭제해 저장공간을 확보합니다.",
@@ -581,7 +584,7 @@ export default {
   "flows.actionDescription.drive.file.update": "파일이나 폴더의 이름, 위치 또는 별표 표시를 변경합니다.",
   "flows.actionDescription.drive.file.versions": "파일의 현재 버전과 버전 기록을 확인합니다.",
   "flows.actionDescription.drive.folder.create":
-    "선택한 위치에 폴더를 만듭니다. 공유 드라이브를 선택하면 팀이 함께 관리할 드라이브를 최상위에 만듭니다.",
+    "선택한 위치에 폴더를 만듭니다. 공유 드라이브를 선택하면 팀이 함께 관리할 수 있도록 최상위에 폴더를 만듭니다.",
   "flows.actionDescription.drive.image.read":
     "관리자가 설정한 OCR 정책에 따라 드라이브에 업로드한 이미지의 텍스트를 인식합니다.",
   "flows.actionDescription.drive.label.definition.list": "조직에서 제공하는 파일 분류 라벨과 정의를 나열합니다.",
@@ -593,9 +596,9 @@ export default {
   "flows.actionDescription.drive.policy.creation.get":
     "파일 또는 Office 문서를 만들 때 나에게 적용되는 규칙을 확인합니다.",
   "flows.actionDescription.drive.policy.shareddrive.get":
-    "공유 드라이브를 만들거나 사용할 때 나에게 적용되는 제한을 확인합니다.",
+    "공유 드라이브를 만들거나 사용할 때 나에게 적용되는 제한사항을 확인합니다.",
   "flows.actionDescription.drive.publish.get": "지정한 게시 요청의 파일 정보와 처리 진행 상황을 읽습니다.",
-  "flows.actionDescription.drive.publish.list": "조회 권한이 있는 관리 대상 게시 요청을 찾습니다.",
+  "flows.actionDescription.drive.publish.list": "조회 권한이 있는 관리형 게시 요청을 찾습니다.",
   "flows.actionDescription.drive.publish.request": "파일을 제출하고 조직의 관리형 게시 절차에 따라 검토를 시작합니다.",
   "flows.actionDescription.drive.samples.get": "내 시작용 샘플 파일과 현재 상태를 확인합니다.",
   "flows.actionDescription.drive.samples.remove": "처음 사용할 때 제공된 샘플 파일을 내 드라이브에서 삭제합니다.",
@@ -609,10 +612,10 @@ export default {
   "flows.actionDescription.forms.ai.suggest":
     "기존 양식에 이어질 질문이나 지정한 질문의 선택지를 제안합니다. 편집 권한이 필요하며 양식을 수정하지 않습니다.",
   "flows.actionDescription.forms.ai.summarize": "양식 응답을 요약하고 주관식 답변을 주제별로 정리합니다.",
-  "flows.actionDescription.forms.form.create": "양식을 만들고 새 스마트 표나 기존 스마트 표에 연결합니다.",
+  "flows.actionDescription.forms.form.create": "양식을 만들고 새 스마트 테이블이나 기존 스마트 테이블에 연결합니다.",
   "flows.actionDescription.forms.form.delete": "양식 정의와 응답 데이터를 삭제합니다.",
   "flows.actionDescription.forms.form.fields":
-    "편집 가능한 스마트 표의 테이블과 선택한 테이블의 필드 및 옵션을 나열합니다. 레코드는 반환하지 않습니다.",
+    "편집 가능한 스마트 테이블의 테이블과 선택한 테이블의 필드 및 옵션을 나열합니다. 레코드는 반환하지 않습니다.",
   "flows.actionDescription.forms.form.get": "양식 ID 또는 드라이브 파일 ID로 질문과 설정을 읽습니다.",
   "flows.actionDescription.forms.form.list": "현재 조직에서 조회 권한이 있는 양식을 찾습니다.",
   "flows.actionDescription.forms.form.publish": "선택한 응답자에게 양식을 게시하고 응답 수집을 시작합니다.",
@@ -630,7 +633,7 @@ export default {
   "flows.actionDescription.forms.response.update": "수정이 허용된 경우 내가 실명으로 제출한 응답을 업데이트합니다.",
   "flows.actionDescription.forms.sheet.link": "응답을 받을 드라이브 스프레드시트를 연결합니다.",
   "flows.actionDescription.forms.templates.list":
-    "기본 제공 템플릿과 용도를 살펴보고 양식의 기반으로 쓸 템플릿을 선택합니다.",
+    "기본 제공 템플릿과 용도를 살펴보고 양식 작성에 사용할 템플릿을 선택합니다.",
   "flows.actionDescription.forms.templates.search": "현재 사용 가능한 양식 템플릿을 키워드로 검색합니다.",
   "flows.actionDescription.identity.account.avatar.remove":
     "선택하거나 업로드한 프로필 사진을 삭제하고 기본 이미지로 되돌립니다.",
@@ -641,7 +644,8 @@ export default {
     "에이전트가 나를 대신해 수행한 작업과 활동 기록을 시간순으로 확인합니다.",
   "flows.actionDescription.identity.agent.list":
     "소속된 각 조직에서 사용하는 에이전트, 상태 및 연결된 앱을 확인합니다.",
-  "flows.actionDescription.identity.agent.pause": "내 작업공간 에이전트를 다시 시작할 때까지 일시중지합니다.",
+  "flows.actionDescription.identity.agent.pause":
+    "내 워크스페이스 에이전트의 활동을 다시 시작할 때까지 일시중지합니다.",
   "flows.actionDescription.identity.delegation.list": "현재 조직에서 내가 에이전트에 위임한 역할을 확인합니다.",
   "flows.actionDescription.identity.onboarding.defer": "시작 가이드를 잠시 건너뛰고 나중에 계속할 수 있게 합니다.",
   "flows.actionDescription.identity.onboarding.finish": "현재 조직의 시작 가이드를 모두 완료한 것으로 표시합니다.",
@@ -649,13 +653,13 @@ export default {
   "flows.actionDescription.identity.onboarding.step.complete":
     "프로필, 에이전트 또는 스킬 안내 단계 하나를 완료로 표시합니다.",
   "flows.actionDescription.identity.platform.agent.run":
-    "인증된 멘션을 받으면 연결된 계정의 작업공간 에이전트에 처리를 요청합니다.",
+    "인증된 멘션을 받으면 연결된 계정의 워크스페이스 에이전트에 처리를 요청합니다.",
   "flows.actionDescription.identity.platform.link.list": "현재 조직에서 내가 연결한 외부 채팅 계정을 나열합니다.",
-  "flows.actionDescription.identity.platform.link.remove": "지정한 채팅 사용자와 현재 계정의 연결을 해제합니다.",
+  "flows.actionDescription.identity.platform.link.remove": "지정한 채팅 계정과 현재 계정의 연결을 해제합니다.",
   "flows.actionDescription.identity.platform.mention.reply": "인증된 멘션에 대한 봇의 답장을 전송 대기열에 추가합니다.",
   "flows.actionDescription.identity.platform.mentionsource.get": "지정한 외부 대화의 멘션 출처 설정을 읽습니다.",
   "flows.actionDescription.identity.platform.mentionsource.list":
-    "나를 멘션했을 때 흐름을 시작할 수 있는 외부 대화를 찾습니다.",
+    "나를 멘션했을 때 워크플로를 시작할 수 있는 외부 대화를 찾습니다.",
   "flows.actionDescription.identity.platform.mentionsource.match":
     "인증된 멘션이 선택한 대화에서 나를 대상으로 한 것인지 확인합니다.",
   "flows.actionDescription.knowledge.answer": "읽을 권한이 있는 구절을 바탕으로 질문에 답하고 근거를 제시합니다.",
@@ -684,7 +688,7 @@ export default {
   "flows.actionDescription.knowledge.notebook.list": "현재 조직에서 내가 만든 연구 노트북을 확인합니다.",
   "flows.actionDescription.knowledge.notebook.source.add":
     "읽을 수 있는 워크스페이스 리소스나 붙여넣은 메모를 출처에 추가합니다.",
-  "flows.actionDescription.knowledge.notebook.source.remove": "노트북에서 출처 참조 또는 붙여넣은 메모를 삭제합니다.",
+  "flows.actionDescription.knowledge.notebook.source.remove": "노트북에서 출처 참조 또는 붙여넣은 메모를 제거합니다.",
   "flows.actionDescription.knowledge.notebook.update": "내 노트북의 제목 또는 설명을 수정합니다.",
   "flows.actionDescription.knowledge.ontology.apply": "지정한 게시 버전의 조직 용어를 지식 그래프 엔터티에 적용합니다.",
   "flows.actionDescription.knowledge.ontology.describe": "지식 그래프에서 지원하는 엔터티 및 관계 유형을 확인합니다.",
@@ -708,7 +712,8 @@ export default {
     "조직에서 외부 클라이언트의 POP 또는 IMAP 메일 수신을 허용하는지 확인합니다.",
   "flows.actionDescription.mail.account.imap.add": "수신용 IMAP과 발신용 SMTP를 설정하여 메일함을 연결합니다.",
   "flows.actionDescription.mail.account.list": "내가 연결한 메일함과 연결 상태를 확인합니다.",
-  "flows.actionDescription.mail.account.remove": "연결한 메일함의 연결을 끊고 워크스페이스에서 연결 정보를 삭제합니다.",
+  "flows.actionDescription.mail.account.remove":
+    "연결된 메일함의 연결을 해제하고 워크스페이스에서 연결 정보를 삭제합니다.",
   "flows.actionDescription.mail.account.shared.add": "다른 사람이 나에게 공유하거나 위임한 메일함을 엽니다.",
   "flows.actionDescription.mail.account.shared.find": "Microsoft 365에서 액세스를 허용한 공유 메일함을 찾습니다.",
   "flows.actionDescription.mail.ai.ask":
@@ -716,7 +721,7 @@ export default {
   "flows.actionDescription.mail.ai.crm.context": "메일 내용을 바탕으로 CRM에서 연락처, 회사 및 영업 기회를 찾습니다.",
   "flows.actionDescription.mail.ai.draft":
     "요청에 따라 새 메일 초안을 작성하거나 기존 초안을 다듬어 검토용으로 제공합니다.",
-  "flows.actionDescription.mail.ai.reply": "현재 메일 대화목록의 맥락에 맞는 답장 후보를 제안합니다.",
+  "flows.actionDescription.mail.ai.reply": "현재 메일 대화목록의 맥락에 맞는 답장 옵션을 제안합니다.",
   "flows.actionDescription.mail.ai.summarize": "읽을 권한이 있는 메일 대화를 간결하게 요약합니다.",
   "flows.actionDescription.mail.ai.times.suggest":
     "메일 대화에서 회의 일정 조율 의도를 파악하고 가능한 시간을 제안합니다.",
@@ -746,7 +751,7 @@ export default {
   "flows.actionDescription.mail.import.personal.create":
     "조직에서 허용하는 경우 IMAP 메일함에서 내 메일함으로 메일을 가져오도록 설정합니다.",
   "flows.actionDescription.mail.import.personal.end":
-    "이전을 종료하고 임시 사본을 영구 삭제합니다. 두 메일함의 메일은 그대로 둡니다.",
+    "메일 이전을 종료하고 임시 사본을 영구 삭제합니다. 양쪽 메일함의 메일은 그대로 유지됩니다.",
   "flows.actionDescription.mail.import.personal.job.cancel":
     "내가 시작한 메일 가져오기 작업 중 지정한 작업을 취소합니다.",
   "flows.actionDescription.mail.import.personal.job.get": "폴더별로 가져오기 진행 상황과 오류 요약을 확인합니다.",
@@ -756,11 +761,11 @@ export default {
     "IMAP 메일함, MBOX 보관 파일 또는 EML 파일에서 내 메일함으로 메일을 가져옵니다.",
   "flows.actionDescription.mail.import.personal.list":
     "현재 개인 메일함으로 이전 메일을 가져올 수 있는지 확인하고 내 작업을 표시합니다.",
-  "flows.actionDescription.mail.import.personal.retry": "지난 이전에서 복사에 실패한 메일만 다시 시도합니다.",
+  "flows.actionDescription.mail.import.personal.retry": "지난 메일 이전에서 복사에 실패한 메일만 다시 시도합니다.",
   "flows.actionDescription.mail.import.personal.run":
-    "백그라운드에서 이전을 시작하거나 마지막으로 일시중지한 지점부터 계속합니다.",
+    "백그라운드에서 메일 이전을 시작하거나 마지막으로 일시 중지한 지점부터 계속합니다.",
   "flows.actionDescription.mail.import.personal.stop":
-    "복사를 일시중지하고 나중에 이전을 계속할 수 있도록 진행 상황을 저장합니다.",
+    "복사를 일시 중지하고 나중에 메일 이전을 계속할 수 있도록 진행 상황을 저장합니다.",
   "flows.actionDescription.mail.label.create": "선택한 메일함에 메일 정리용 라벨을 만듭니다.",
   "flows.actionDescription.mail.label.delete": "메일함에서 라벨을 삭제하고 라벨이 붙어 있던 메일은 유지합니다.",
   "flows.actionDescription.mail.label.rename": "기존 메일 라벨의 표시 이름을 변경합니다.",
@@ -772,7 +777,7 @@ export default {
   "flows.actionDescription.mail.message.move": "메일을 보관처리하거나 지정한 위치로 이동합니다.",
   "flows.actionDescription.mail.message.original.get":
     "메일 원본을 가져와 전체 헤더와 원본 내용을 확인할 수 있게 합니다.",
-  "flows.actionDescription.mail.message.reply": "원래 대화목록에서 선택한 메일에 답장합니다.",
+  "flows.actionDescription.mail.message.reply": "원래 대화에서 선택한 메일에 답장합니다.",
   "flows.actionDescription.mail.message.search": "선택한 메일함에서 메일을 검색해 최신순으로 표시합니다.",
   "flows.actionDescription.mail.message.send":
     "선택한 메일함에서 새 메일을 보냅니다. 참조 수신자와 첨부파일을 추가할 수 있습니다.",
@@ -791,7 +796,7 @@ export default {
   "flows.actionDescription.mail.signature.update": "내 메일함에서 보낼 때 사용하는 일반 텍스트 서명을 설정합니다.",
   "flows.actionDescription.mail.status.get":
     "조직에서 메일 서비스를 제공하는지, 현재 어떤 기능을 사용할 수 있는지 확인합니다.",
-  "flows.actionDescription.mail.thread.get": "메일 한 통을 기준으로 해당 대화목록의 맥락을 확인합니다.",
+  "flows.actionDescription.mail.thread.get": "메일 한 통을 기준으로 해당 대화의 맥락을 확인합니다.",
   "flows.actionDescription.mail.undo.preference.get": "내가 설정한 보내기 취소 시간과 조직 기본값을 확인합니다.",
   "flows.actionDescription.mail.undo.preference.update":
     "앞으로 메일이 실제로 발송되기 전까지 보내기를 취소할 수 있는 시간을 조정합니다.",
@@ -808,16 +813,16 @@ export default {
   "flows.actionDescription.media.image.text.set": "이미지의 텍스트를 바꾸거나 삭제하고 새 텍스트를 추가할 수 있습니다.",
   "flows.actionDescription.media.image.transform": "이미지의 자르기 영역, 회전 각도 등 표시 방식을 조정합니다.",
   "flows.actionDescription.meet.agenda.advance": "다음 논의 안건으로 넘어갑니다.",
-  "flows.actionDescription.meet.agenda.decide": "안건을 논의하며 내린 결정을 기록, 정정 또는 확인합니다.",
-  "flows.actionDescription.meet.agenda.get": "회의 또는 진행 중인 통화의 의제를 읽습니다.",
+  "flows.actionDescription.meet.agenda.decide": "안건을 논의하며 내린 결정 사항을 기록, 수정 또는 확인합니다.",
+  "flows.actionDescription.meet.agenda.get": "회의 또는 진행 중인 통화의 안건을 읽습니다.",
   "flows.actionDescription.meet.agenda.park": "현재 주제에서 벗어난 사항을 나중에 논의할 수 있도록 기록합니다.",
   "flows.actionDescription.meet.agenda.update": "안건과 시간 배분을 설정하거나 수정합니다.",
-  "flows.actionDescription.meet.agent.appoint": "내 작업공간 에이전트를 통화 진행을 도울 호스트로 지정합니다.",
+  "flows.actionDescription.meet.agent.appoint": "내 워크스페이스 에이전트가 통화 진행을 돕도록 지정합니다.",
   "flows.actionDescription.meet.agent.ask": "현재 통화를 진행하는 에이전트에게 질문합니다.",
   "flows.actionDescription.meet.agent.floor":
     "여러 에이전트가 번갈아 발언하도록 조율하고 진행 에이전트에 우선권을 줍니다.",
   "flows.actionDescription.meet.agent.get": "이 통화 진행을 돕는 에이전트를 확인합니다.",
-  "flows.actionDescription.meet.agent.hold": "호스트가 통화 진행을 넘겨받고 에이전트의 발언과 작업을 일시중지합니다.",
+  "flows.actionDescription.meet.agent.hold": "호스트가 통화 진행을 넘겨받고 에이전트의 발언과 작업을 일시 중지합니다.",
   "flows.actionDescription.meet.agent.instruct": "호스트가 진행을 돕는 에이전트에게 회의 지침을 전달합니다.",
   "flows.actionDescription.meet.agent.resume": "진행을 에이전트에 다시 맡겨 예정된 작업을 계속하게 합니다.",
   "flows.actionDescription.meet.agent.stop": "이 통화에서 진행 에이전트의 작업을 종료합니다.",
@@ -825,7 +830,7 @@ export default {
   "flows.actionDescription.meet.assistant.ask": "회의에서 지금까지 논의한 내용에 대해 어시스턴트에게 질문합니다.",
   "flows.actionDescription.meet.attendance.export": "이 회의의 최종 참석 보고서를 CSV로 내보냅니다.",
   "flows.actionDescription.meet.attendance.get": "주최자의 참석 추적 설정과 지정한 회차의 최종 참석 보고서를 읽습니다.",
-  "flows.actionDescription.meet.attendance.set": "주최자가 참석 추적을 시작하거나 일시중지합니다.",
+  "flows.actionDescription.meet.attendance.set": "주최자가 참석 추적을 시작하거나 일시 중지합니다.",
   "flows.actionDescription.meet.attendee.agent.availability":
     "현재 구성원이 개인 에이전트를 대신 회의에 참석시킬 수 있는지 확인합니다.",
   "flows.actionDescription.meet.attendee.agent.set":
@@ -886,7 +891,7 @@ export default {
   "flows.actionDescription.meet.question.hide": "질문을 숨기거나 다시 표시합니다.",
   "flows.actionDescription.meet.question.list": "현재 통화에서 대기 중인 질문과 답변이 완료된 질문을 확인합니다.",
   "flows.actionDescription.meet.question.submit": "회의 질의응답에 실명 또는 익명으로 질문을 제출합니다.",
-  "flows.actionDescription.meet.question.vote": "질문에 공감 표를 보내거나 취소합니다.",
+  "flows.actionDescription.meet.question.vote": "질문을 추천하거나 추천을 취소합니다.",
   "flows.actionDescription.meet.reaction.send": "통화 중 잠시 표시되는 이모지 반응을 보냅니다.",
   "flows.actionDescription.meet.reaction.set": "통화 전체에서 이모지 반응을 사용 설정하거나 사용 중지합니다.",
   "flows.actionDescription.meet.reaction.summary": "이모지 반응 사용 여부와 반응 집계를 확인합니다.",
@@ -903,7 +908,7 @@ export default {
   "flows.actionDescription.minutes.summary.edit": "비공개 회의록의 요점 하나를 수정합니다.",
   "flows.actionDescription.minutes.summary.export": "현재 열람할 수 있는 회의록을 Markdown으로 내보냅니다.",
   "flows.actionDescription.minutes.summary.find":
-    "지정한 버전에 대해 내가 생성하거나 주최자가 공유한 회의록을 찾습니다.",
+    "지정한 버전의 회의록 중 내가 생성했거나 주최자가 공유한 회의록을 찾습니다.",
   "flows.actionDescription.minutes.summary.generate": "회의 스크립트를 바탕으로 비공개 회의록을 생성합니다.",
   "flows.actionDescription.minutes.summary.get": "액세스 권한이 있는 회의 요약과 인용문을 읽습니다.",
   "flows.actionDescription.minutes.summary.notify": "회의록 생성이 완료되면 나에게 한 번 알립니다.",
@@ -912,7 +917,7 @@ export default {
   "flows.actionDescription.models.allowances.get": "현재 조직에서 내가 사용할 수 있는 AI 기능과 할당량을 확인합니다.",
   "flows.actionDescription.models.disclosure.inspect":
     "열람할 수 있는 파일이나 업로드한 콘텐츠에 AI 생성 표시가 있는지 확인합니다.",
-  "flows.actionDescription.models.disclosure.preferences.get": "AI 생성 콘텐츠 표시를 보는 내 설정을 확인합니다.",
+  "flows.actionDescription.models.disclosure.preferences.get": "AI 생성 콘텐츠 표시 방식에 대한 내 설정을 확인합니다.",
   "flows.actionDescription.models.disclosure.preferences.set":
     "다른 사용자에게 영향을 주지 않고 나에게 보이는 AI 콘텐츠 표시를 조정합니다.",
   "flows.actionDescription.models.learning.capture.list":
@@ -934,7 +939,7 @@ export default {
   "flows.actionDescription.models.learning.export.list": "조직 또는 지정한 출시 버전의 내보내기 작업을 조회합니다.",
   "flows.actionDescription.models.learning.notice.get":
     "조직에서 직원에게 학습 데이터 사용 방식을 알리는 안내문을 확인합니다.",
-  "flows.actionDescription.models.learning.optout.set": "내 학습 데이터 수집을 거부할지 설정합니다.",
+  "flows.actionDescription.models.learning.optout.set": "학습 데이터 수집 제외 여부를 설정합니다.",
   "flows.actionDescription.models.learning.outcomes.attribute":
     "확인된 업무 성과를 학습 기록에 연결하고 중복 제출은 한 번만 집계합니다.",
   "flows.actionDescription.models.learning.outcomes.list": "연결된 업무 성과 라벨을 가중치순으로 표시합니다.",
@@ -963,7 +968,7 @@ export default {
   "flows.actionDescription.notifications.attention.act":
     "알림에 연결된 작업을 수행합니다. 확인이 필요한 항목은 먼저 세부정보를 열어야 합니다.",
   "flows.actionDescription.notifications.attention.collapse":
-    "아직 조작하지 않은 중요 또는 일반 알림을 읽지 않은 상태로 알림 센터에 되돌립니다.",
+    "아직 처리하지 않은 중요 또는 일반 알림을 읽지 않은 상태로 알림 센터에 되돌립니다.",
   "flows.actionDescription.notifications.attention.create":
     "지정한 유형과 우선순위로 알림을 만들고 근거와 허용된 작업을 첨부할 수 있습니다.",
   "flows.actionDescription.notifications.attention.digest":
@@ -983,7 +988,7 @@ export default {
   "flows.actionDescription.notifications.attention.open":
     "사전 확인이 필요한 작업을 위해 알림 세부정보를 열었다는 사실을 기록합니다.",
   "flows.actionDescription.notifications.attention.preferences.get":
-    "긴급 알림 수신 시간대와 카드가 접히기까지의 시간 등 환경설정을 확인합니다.",
+    "긴급 알림 수신 시간대와 카드 자동 접힘 시간 등 환경설정을 확인합니다.",
   "flows.actionDescription.notifications.attention.preferences.update":
     "근무 시간 외 알림 방식과 카드 표시 시간을 조정합니다.",
   "flows.actionDescription.notifications.attention.present":
@@ -991,7 +996,7 @@ export default {
   "flows.actionDescription.notifications.attention.restore": "닫은 알림을 읽음 상태로 받은편지함에 복원합니다.",
   "flows.actionDescription.notifications.attention.snooze": "알림을 잠시 숨겼다가 지정한 시간에 다시 알립니다.",
   "flows.actionDescription.notifications.attention.summary":
-    "본인의 오늘 알림을 집계합니다. 시간별, 앱별 건수와 그중 작업을 방해한 건수를 보여 줍니다.",
+    "오늘 받은 알림을 집계합니다. 시간별, 앱별 건수와 그중 작업을 방해한 건수를 보여 줍니다.",
   "flows.actionDescription.notifications.device.list": "푸시 알림 수신용으로 등록한 휴대전화를 확인합니다.",
   "flows.actionDescription.notifications.device.register": "현재 앱이 실행되는 기기의 푸시 알림 주소를 등록합니다.",
   "flows.actionDescription.notifications.device.revoke": "지정한 기기의 푸시 알림 권한을 원격으로 취소합니다.",
@@ -1020,15 +1025,15 @@ export default {
     "내가 댓글 또는 수정 알림을 맞춤설정한 워크스페이스 리소스를 나열합니다.",
   "flows.actionDescription.notifications.subscription.set":
     "지정한 워크스페이스 리소스의 댓글 및 콘텐츠 수정 알림 수준을 설정합니다.",
-  "flows.actionDescription.office.base.read": "스마트 표의 테이블, 필드 및 레코드를 읽습니다.",
-  "flows.actionDescription.office.base.reshape": "스마트 표의 테이블과 필드 구조를 변경합니다.",
-  "flows.actionDescription.office.base.write": "스마트 표의 레코드를 필드별로 추가하거나 수정합니다.",
+  "flows.actionDescription.office.base.read": "스마트 테이블의 테이블, 필드 및 레코드를 읽습니다.",
+  "flows.actionDescription.office.base.reshape": "스마트 테이블의 테이블과 필드 구조를 변경합니다.",
+  "flows.actionDescription.office.base.write": "스마트 테이블의 레코드를 필드별로 추가하거나 수정합니다.",
   "flows.actionDescription.office.board.add": "화이트보드에 스티커 메모 등의 요소를 순서대로 추가합니다.",
   "flows.actionDescription.office.board.change": "화이트보드에서 지정한 요소의 텍스트나 기타 속성을 수정합니다.",
   "flows.actionDescription.office.board.read": "화이트보드의 요소, 내용 및 위치를 읽습니다.",
   "flows.actionDescription.office.branding.defaults.get": "조직이 새 문서에 설정한 기본 브랜드 스타일을 확인합니다.",
-  "flows.actionDescription.office.comment.add": "문서의 지정한 위치에 댓글 대화목록을 시작합니다.",
-  "flows.actionDescription.office.comment.delete": "삭제 권한이 있는 댓글이나 댓글 대화목록 전체를 삭제합니다.",
+  "flows.actionDescription.office.comment.add": "문서의 지정한 위치에 댓글 스레드를 시작합니다.",
+  "flows.actionDescription.office.comment.delete": "삭제 권한이 있는 댓글이나 댓글 스레드 전체를 삭제합니다.",
   "flows.actionDescription.office.comment.edit": "내가 게시한 댓글의 텍스트를 바꿉니다.",
   "flows.actionDescription.office.comment.list": "문서의 댓글 스레드와 답글을 읽습니다.",
   "flows.actionDescription.office.comment.reaction.set": "댓글에 내 이모지 반응을 추가하거나 삭제합니다.",
@@ -1155,7 +1160,7 @@ export default {
   "flows.actionDescription.organization.group.create":
     "팀 토론 또는 메일 배포를 위한 그룹을 만들고 이름과 그룹 주소를 설정합니다.",
   "flows.actionDescription.organization.group.creation":
-    "현재 조직 설정에서 이 구성원의 공동작업 그룹 만들기가 허용되는지 확인합니다.",
+    "현재 조직 설정에서 이 구성원이 공동작업 그룹을 만들 수 있는지 확인합니다.",
   "flows.actionDescription.organization.group.get": "그룹 정보, 가입 규칙, 관리자 잠금 상태 및 내 역할을 표시합니다.",
   "flows.actionDescription.organization.group.join":
     "개방형 그룹에는 바로 가입하고 승인이 필요한 그룹에는 가입 요청을 제출합니다.",
@@ -1195,7 +1200,7 @@ export default {
     "공동작업 받은편지함 대화의 담당자 또는 처리 상태를 업데이트합니다.",
   "flows.actionDescription.organization.invitation.arrival": "초대를 수락한 후 이동할 워크스페이스 내 위치를 찾습니다.",
   "flows.actionDescription.organization.invitation.enter":
-    "대상 앱에서 접근 권한을 확인한 후 수락한 초대의 목적지로 이동합니다.",
+    "대상 앱에서 접근 권한을 확인한 후 수락한 초대가 가리키는 위치로 이동합니다.",
   "flows.actionDescription.organization.member.list":
     "조직 구성원을 이름순으로 나열하고 이메일 주소, 역할 및 상태를 표시합니다.",
   "flows.actionDescription.organization.organization.get":
@@ -1292,14 +1297,14 @@ export default {
   "flows.actionDescription.rtc.call.get": "참여 중이거나 초대받은 통화의 세부정보를 읽습니다.",
   "flows.actionDescription.rtc.call.invite":
     "호스트 또는 공동 호스트가 워크스페이스 구성원을 현재 회의로 호출합니다. 이미 호출 중이면 기존 초대를 사용합니다. 전화를 받아도 회의 입장 규칙이 적용됩니다.",
-  "flows.actionDescription.rtc.call.leave": "내 기기 한 대 또는 모든 기기에서 통화를 나갑니다.",
+  "flows.actionDescription.rtc.call.leave": "기기 한 대 또는 사용 중인 모든 기기의 통화에서 나갑니다.",
   "flows.actionDescription.rtc.call.list": "참여했거나 초대받은 통화를 최신순으로 표시합니다.",
-  "flows.actionDescription.rtc.call.ringing": "현재 벨이 울리고 아직 만료되지 않은 통화 초대를 조회합니다.",
+  "flows.actionDescription.rtc.call.ringing": "현재 벨이 울리고 있으며 아직 만료되지 않은 통화 초대를 조회합니다.",
   "flows.actionDescription.rtc.call.update": "호스트가 통화 잠금과 참여 등의 규칙을 변경할 수 있습니다.",
   "flows.actionDescription.rtc.hand.lower": "호스트 또는 공동 호스트가 참여자 한 명 이상의 손을 내릴 수 있습니다.",
   "flows.actionDescription.rtc.network.check": "현재 기기에서 통화 전 네트워크 연결 검사를 준비합니다.",
   "flows.actionDescription.rtc.participant.admit": "대기 중인 사용자의 통화 참여를 허용하거나 거부합니다.",
-  "flows.actionDescription.rtc.participant.hand": "통화 중 발언을 요청하려고 손을 들거나 내 손을 내립니다.",
+  "flows.actionDescription.rtc.participant.hand": "통화 중 발언을 요청하려고 손을 들거나 든 손을 내립니다.",
   "flows.actionDescription.rtc.participant.remove": "호스트가 선택한 참여자를 통화에서 내보낼 수 있습니다.",
   "flows.actionDescription.rtc.participant.restrict":
     "호스트가 참여자의 마이크, 카메라 또는 화면 공유를 끌 수 있습니다.",
@@ -1385,7 +1390,7 @@ export default {
   "flows.actionDescription.translation.status.get": "워크스페이스의 번역 서비스를 사용할 수 있는지 확인합니다.",
   "flows.actionDescription.workbench.activity.list": "날짜 범위별로 내 업무 활동과 통계를 확인합니다.",
   "flows.actionDescription.workbench.activity.summary":
-    "두 날짜 사이의 내 업무를 요약합니다. 완료한 할 일, 만들고 편집한 파일, 요청하고 결정한 승인, 글을 쓴 채팅이 포함됩니다.",
+    "지정한 기간의 내 업무를 요약합니다. 완료한 할 일, 만들고 편집한 파일, 요청하거나 처리한 승인, 메시지를 보낸 채팅이 포함됩니다.",
   "flows.actionDescription.workspace.delivery.list":
     "구독한 이벤트, 전송 시도 횟수 및 결과를 최근 전송부터 표시합니다.",
   "flows.actionDescription.workspace.event.list":

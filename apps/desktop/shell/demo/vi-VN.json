@@ -39,7 +39,7 @@
   "timeline": "Lịch trình",
   "media": "Danh sách báo chí",
   "design": "Hướng dẫn thiết kế",
-  "declined": "Ngân sách bị từ chối. Địa điểm vẫn chưa được đặt.",
+  "declined": "Ngân sách không được duyệt. Địa điểm vẫn đang tạm giữ.",
   "guidance": {
     "title": "Cần kết nối với không gian làm việc",
     "call": "Bạn không thể bắt đầu hoặc tham gia cuộc gọi trong bản demo. Bạn có thể xem chương trình, biên bản và tệp cuộc họp.",

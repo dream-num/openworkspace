@@ -13,7 +13,7 @@ export default {
     "Saat Email terbuka, sistem memeriksa pesan baru di Gmail secara berkala tanpa menggunakan Cloud Pub/Sub.",
   "mail.gmail.manageAccounts": "Kelola akun Gmail di Google.",
   "mail.gmail.body":
-    "Gmail tidak dapat menelusuri isi pesan saja. Gunakan “Memuat kata-kata” untuk menelusuri seluruh pesan.",
+    "Gmail tidak dapat mencari isi pesan saja. Gunakan “Memuat kata-kata” untuk mencari di seluruh pesan.",
   "mail.imap.sharedMailboxes": "Ruang kerja tidak dapat menemukan kotak surat bersama melalui IMAP.",
   "mail.imap.sendAs": "Server SMTP menentukan alamat pengirim yang dapat Anda gunakan.",
   "mail.imap.threadHistory":
@@ -21,7 +21,7 @@ export default {
   "mail.imap.push": "Server ini tidak mendukung IMAP IDLE. Pesan baru diperiksa secara berkala.",
   "mail.imap.manageAccounts": "Administrator server mengelola akun ini.",
   "mail.imap.drafts": "Server IMAP tidak memiliki folder Draf.",
-  "mail.imap.labels": "IMAP mengatur pesan dalam folder dan tidak mendukung label.",
+  "mail.imap.labels": "IMAP menyimpan setiap pesan dalam satu folder pada satu waktu dan tidak mendukung label.",
   "mail.imap.archive": "Pengarsipan memerlukan IMAP MOVE dan folder Arsip.",
   "mail.imap.trash": "Penghapusan memerlukan IMAP MOVE dan folder Sampah.",
   "mail.imap.hasAttachment": "IMAP tidak dapat memfilter pesan berdasarkan ada tidaknya lampiran.",
@@ -33,10 +33,10 @@ export default {
   "mail.microsoft.labels":
     "Microsoft 365 menggunakan folder dan kategori. Kategori tidak dapat digunakan sebagai label di sini.",
   "mail.accounts.application":
-    "Organisasi belum menyiapkan aplikasinya di {provider}. Administrator dapat menyiapkannya di Admin › Aplikasi › Email.",
-  "mail.accounts.disabled": "Administrator organisasi menonaktifkan akun email eksternal.",
+    "Organisasi belum menyiapkan aplikasi di {provider}. Administrator dapat menyiapkannya di Administrasi › Aplikasi › Email.",
+  "mail.accounts.disabled": "Administrator organisasi Anda menonaktifkan akun email eksternal.",
   "mail.accounts.imap":
-    "Organisasi belum mengizinkan server IMAP apa pun. Administrator dapat menentukannya di Admin › Aplikasi › Email.",
+    "Organisasi belum mengizinkan server IMAP apa pun. Administrator dapat menentukannya di Administrasi › Aplikasi › Email.",
   "mail.accounts.providerDisabled": "Organisasi tidak mengizinkan koneksi kotak surat di sini.",
   "mail.accounts.secrets": "Server ini tidak menyimpan rahasia terenkripsi.",
   "mail.delivery.gmail": "Gmail tidak memberi tahu apa yang terjadi pada pesan setelah menerimanya.",
@@ -58,22 +58,22 @@ export default {
   "mail.outbound.problem.credentials": "Alamat server email bawaan tidak boleh memuat kredensial.",
   "mail.outbound.problem.empty": "Alamat server email bawaan tidak boleh kosong.",
   "mail.outbound.problem.local":
-    "Pengujian lokal hanya mendengarkan di mesin ini. Gunakan 127.0.0.1, localhost, atau soket unix://.",
+    "Pengujian lokal hanya berjalan di mesin ini. Gunakan 127.0.0.1, localhost, atau soket unix://.",
   "mail.outbound.problem.noAnswer": "Server email bawaan organisasi tidak merespons: {detail}",
   "mail.outbound.problem.noServer":
-    "Organisasi tidak memiliki server email. Admin dapat mengatur layanan bawaan di Administrasi › Aplikasi › Email.",
-  "mail.outbound.problem.notReady": "Server email bawaan melaporkan belum siap.",
-  "mail.outbound.problem.protocol": "Akses server email bawaan melalui unix://, HTTP, atau HTTPS.",
+    "Organisasi tidak memiliki server email. Administrator dapat mengatur layanan bawaan di Administrasi › Aplikasi › Email.",
+  "mail.outbound.problem.notReady": "Server email bawaan melaporkan bahwa layanan belum siap.",
+  "mail.outbound.problem.protocol": "Server email bawaan diakses melalui unix://, HTTP, atau HTTPS.",
   "mail.outbound.problem.remote": "Gunakan HTTPS atau soket unix:// untuk mesin lain.",
   "mail.outbound.problem.socket":
     "Alamat unix:// harus memuat jalur soket absolut seperti unix:///var/run/open-workspace-mail.sock.",
   "mail.outbound.problem.space": "Alamat server email bawaan tidak boleh berisi spasi.",
   "mail.outbound.problem.syntax": "Alamat server email bawaan tidak valid.",
   "mail.outbound.problem.unset":
-    "Alamat server email belum diatur. Admin dapat mengaturnya di Administrasi › Aplikasi › Email.",
+    "Alamat server email belum diatur. Administrator dapat mengaturnya di Administrasi › Aplikasi › Email.",
   "mail.sync.arrival": "Anda menerima email baru.",
   "mail.welcome.guide": "Baca panduan memulai",
-  "mail.welcome.hello": "Saya agen ruang kerja Anda.",
+  "mail.welcome.hello": "Saya Agen ruang kerja Anda.",
   "mail.welcome.invite": "Undang rekan kerja",
   "mail.welcome.people": "Cari rekan kerja",
   "mail.welcome.phone": "Buka ruang kerja di ponsel",

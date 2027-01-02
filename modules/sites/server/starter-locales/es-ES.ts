@@ -13,7 +13,7 @@ export default {
     schedule: "Programa",
     welcome: "Bienvenida",
     firstSession: "Primera sesión",
-    lunch: "Almuerzo",
+    lunch: "Comida",
     club: "Nombre del club",
     clubText: "Quiénes somos y qué hacemos",
     join: "Únete a nosotros",
@@ -32,7 +32,7 @@ export default {
     links: "Documentos, hojas de cálculo y enlaces del proyecto.",
     teamName: "Nombre del equipo",
     responsibility: "Responsabilidades del equipo",
-    reachUs: "Cómo contactarnos",
+    reachUs: "Cómo contactar con nosotros",
     reachUsText: "Dónde preguntar y cuándo respondemos.",
     people: "Personas",
     nameAndRole: "Nombre · Función",
@@ -45,7 +45,7 @@ export default {
     contact: "Contacto",
     moreHelp: "Si las respuestas no bastan.",
     question: "Una pregunta",
-    answer: "Su respuesta.",
+    answer: "La respuesta.",
   },
   starter: {
     studio: {
@@ -58,7 +58,7 @@ export default {
       year: "Residencia de montaña · 2026",
       next: "Explorar la casa",
       image: "Un salón de hormigón se abre al pinar al atardecer",
-      headline: "Una sala para la última luz.",
+      headline: "Una estancia para la última luz.",
       story:
         "Un solo vano enmarca la cresta. Al caer el sol, el techo de roble y el suelo de piedra se tiñen del color de las montañas.",
       materials: "Roble ahumado, hormigón, travertino",
@@ -96,23 +96,19 @@ export default {
       help: "Obtener ayuda",
       people: "Encuentra tu equipo",
       topics: ["Notas de campo", "Estudio", "Aprendizaje"],
-      stories: [
-        "Un día en el sendero costero",
-        "Por dentro de la nueva sala de lectura",
-        "Conoce nuestro club de fotografía",
-      ],
+      stories: ["Un día en el sendero costero", "Así es la nueva sala de lectura", "Conoce nuestro club de fotografía"],
       text: [
-        "El equipo de campo comparte su ruta favorita. Trae agua y ven el viernes a la entrada oeste.",
+        "El equipo de campo comparte su ruta favorita. Trae una botella de agua y nos vemos el viernes en la entrada oeste.",
         "Ya está abierta la sala de lectura de la segunda planta. Puedes llevarte un libro dos semanas y devolverlo a la estantería azul.",
-        "Trae una foto a la próxima sesión abierta de crítica. Todas las personas son bienvenidas, también las principiantes.",
+        "Trae una foto a la próxima sesión abierta de valoración. Todo el mundo es bienvenido, incluso si acabas de empezar.",
       ],
       actions: [
-        "Configura tu cuenta, conoce a tu compañero de apoyo y reserva plaza en la orientación.",
-        "Consulta los equipos, sus funciones y cómo contactarlos.",
+        "Configura tu cuenta, conoce a tu compañero de bienvenida y reserva plaza en la formación inicial.",
+        "Consulta qué hace cada equipo y cómo contactar con ellos.",
         "Para recibir ayuda con tu dispositivo o cuenta, indica el nombre del dispositivo y una breve descripción.",
       ],
       teams: ["Operaciones", "Diseño", "Personas"],
-      events: ["Orientación para nuevas incorporaciones", "Presentación de proyectos", "Paseo por la costa"],
+      events: ["Formación inicial", "Presentación de proyectos", "Paseo por la costa"],
       days: ["Lun.", "Mié.", "Vie."],
       rooms: ["Atrio", "Estudio dos", "Entrada oeste"],
       back: "Volver arriba",
@@ -136,11 +132,11 @@ export default {
       latest: "Últimos periodos",
       currency: "USD",
       allTime: "Todos los periodos",
-      recent: "Mitad más reciente",
+      recent: "Segunda mitad",
       empty: "No hay filas que mostrar.",
       unavailable: "La hoja vinculada no está disponible. Comprueba el acceso y el intervalo seleccionado.",
       loading: "Leyendo la hoja…",
-      invalid: "Revisa las columnas de periodo, canal y números en la hoja vinculada.",
+      invalid: "Revisa las columnas de periodo, canal y valores en la hoja vinculada.",
       refresh: "Actualizar",
     },
   },
@@ -158,10 +154,10 @@ export default {
       items: [
         [
           "Primeros pasos",
-          "Recoge tu acreditación en recepción y reúnete a las diez en la biblioteca con quien te guiará.",
+          "Recoge tu tarjeta de acceso en recepción y reúnete a las diez en la biblioteca con tu compañero de bienvenida.",
         ],
         ["Viajes", "Envía el destino, las fechas y el código del proyecto antes de reservar."],
-        ["Equipos", "Al solicitar un préstamo, indica el modelo de dispositivo y describe el problema."],
+        ["Equipos", "Cuando solicites un equipo en préstamo, indica el modelo del dispositivo y describe el problema."],
         ["Permisos", "Acuerda la cobertura con el equipo y envía las fechas a Recursos Humanos."],
       ],
     },
@@ -182,7 +178,7 @@ export default {
     lightbox: {
       name: "Diario de estudio",
       title: "Mika Ray",
-      intro: "Un archivo de movimiento, materiales y personas con las que trabajo.",
+      intro: "Un archivo de movimiento, materiales y las personas con las que trabajo.",
       more: "Ver series",
       action: "Colaborar",
       items: [
@@ -191,13 +187,13 @@ export default {
           "Tres estudios breves realizados con una compañía de danza contemporánea durante su residencia de verano.",
         ],
         ["Superficie", "Una serie de bodegones sobre cómo la tela atrapa la luz."],
-        ["Distancia", "Gente cruzando una intersección la primera mañana de invierno."],
+        ["Distancia", "Gente atravesando un cruce en la primera mañana de invierno."],
       ],
     },
     type: {
       name: "Diseño visual",
       title: "JULE TAN",
-      intro: "Identidad visual, dirección de arte e impresos. Trabajo desde Taipéi para todo el mundo.",
+      intro: "Identidad visual, dirección de arte y piezas impresas. Trabajo desde Taipéi para todo el mundo.",
       more: "Experiencia",
       action: "Contactar",
       items: [
@@ -212,7 +208,7 @@ export default {
     cinema: {
       name: "Afterlight",
       title: "Cuando la ciudad duerme",
-      intro: "Una noche en el último ferry, vista por su último pasajero.",
+      intro: "Una noche en el último ferri, a través de los ojos de su último pasajero.",
       more: "Notas de producción",
       action: "Reservar una proyección",
       items: [
@@ -236,7 +232,10 @@ export default {
           "Escalera del jardín",
           "Una barandilla curva de roble guía a los visitantes desde la calle a un invernadero público.",
         ],
-        ["La sala de madera", "Un muro de bloques apilados filtra la luz de la tarde sobre las mesas de lectura."],
+        [
+          "La sala de madera",
+          "Un muro de bloques de madera apilados filtra la luz de la tarde sobre las mesas de lectura.",
+        ],
       ],
     },
     advisor: {
@@ -251,34 +250,34 @@ export default {
           "Visita al lugar",
           "Dedicamos una mañana a recorrer las rutas del personal y los visitantes y señalamos los obstáculos en un plano.",
         ],
-        ["Estudio de viabilidad", "Compara dos distribuciones, el intervalo de costes y lo que puede conservarse."],
+        ["Estudio de viabilidad", "Compara dos distribuciones, la horquilla de costes y lo que puede conservarse."],
         [
           "Revisión del diseño",
-          "Revisión independiente antes de la licitación sobre acceso, materiales y mantenimiento a largo plazo.",
+          "Revisión independiente antes de la licitación sobre accesibilidad, materiales y mantenimiento a largo plazo.",
         ],
       ],
     },
     tower: {
       name: "Union Properties",
       title: "North Pier",
-      intro: "Oficinas junto al agua, a dos manzanas del ferry.",
+      intro: "Oficinas junto al agua, a dos manzanas del ferri.",
       more: "Guía del edificio",
       action: "Programar visita",
       items: [
         [
           "Plantas de oficinas",
-          "Elige un despacho amueblado para ocho o una planta completa con salas de reuniones propias.",
+          "Elige un despacho amueblado para ocho personas o una planta completa con salas de reuniones propias.",
         ],
         ["Cómo llegar", "La entrada da al paseo del río. El aparcamiento de bicis está junto al vestíbulo este."],
         [
           "Visitas",
-          "Las visitas entre semana salen de recepción. Envía por correo el tamaño del grupo y la hora preferida.",
+          "Las visitas entre semana salen de recepción. Envíanos por correo el número de personas y la franja horaria que prefieras.",
         ],
       ],
     },
     mood: {
       name: "Odd Pair",
-      title: "Cosas buenas en papel.",
+      title: "Cosas bonitas en papel.",
       intro: "Un estudio creativo de dos personas para pequeñas marcas, libros y objetos.",
       more: "En nuestra mesa",
       action: "Enviar un encargo",
@@ -288,7 +287,7 @@ export default {
           "Creamos un bodegón azul cobalto para la cubierta de un catálogo de vidrio soplado a mano.",
         ],
         [
-          "Edición de primavera",
+          "Número de primavera",
           "Una revista de arte independiente combina fotografías de la costa con un breve ensayo.",
         ],
         ["En movimiento", "Carteles para una residencia de danza contemporánea y su ensayo abierto."],
@@ -308,7 +307,7 @@ export default {
         ["Campaña", "Desde el reparto hasta las imágenes finales, un mismo equipo creativo acompaña el proyecto."],
         [
           "Publicación",
-          "Ediciones impresas de temporada, libros de colección y catálogos digitales, con control de imprenta.",
+          "Ediciones impresas de temporada, dosieres de moda y catálogos digitales, con supervisión de imprenta.",
         ],
       ],
     },
@@ -331,12 +330,15 @@ export default {
       name: "Meadow",
       title: "Trayectos más ligeros",
       intro:
-        "Planifica los trayectos semanales con tu equipo. Compara rutas y observa cómo se acumulan los pequeños cambios.",
+        "Planifica los trayectos semanales con tu equipo. Compara rutas y comprueba cómo suman los pequeños cambios.",
       more: "Explorar el planificador",
       action: "Solicitar acceso",
       items: [
         ["Elegir una ruta", "Compara el autobús directo, la bici y el tren según tu distancia."],
-        ["Planificar la semana", "Elige los días de oficina y organiza viajes compartidos sin publicar tu domicilio."],
+        [
+          "Planificar la semana",
+          "Elige los días de oficina y organiza trayectos compartidos sin hacer público tu domicilio.",
+        ],
         [
           "Revisar en equipo",
           "Revisa los totales mensuales del equipo y decide dónde mejorar el aparcamiento de bicis o añadir una lanzadera.",
@@ -361,13 +363,13 @@ export default {
         ],
         [
           "Enviar",
-          "Define el destino y prueba un registro. Activa la ejecución programada si la vista previa coincide.",
+          "Define el destino y prueba un registro. Activa la ejecución programada una vez que la vista previa coincida.",
         ],
       ],
     },
     citrus: {
       name: "Pomelo",
-      title: "Una mesa compartida para equipos pequeños",
+      title: "Una mesa de trabajo compartida para equipos pequeños",
       intro: "Reúne el encargo, el trabajo y los comentarios desde el primer boceto hasta el lanzamiento.",
       more: "Ver el flujo de trabajo",
       action: "Participar en el piloto",

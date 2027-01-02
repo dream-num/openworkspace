@@ -30,7 +30,8 @@ export default {
   "workspace.departments.separator": ", ",
   "workspace.departments.search": "Search names, paths or department heads",
   "workspace.departments.select": "Choose departments",
-  "workspace.departments.heads": "{count, number} selected · {heads, number} distinct heads",
+  "workspace.departments.heads":
+    "{count, number} selected · {heads, plural, one {# distinct head} other {# distinct heads}}",
   "workspace.departments.selected": "{count, number} selected",
   "workspace.departments.tree": "Organization",
   "workspace.departments.siblings": "Peers of {name}",
@@ -543,9 +544,9 @@ export default {
   "workspace.comments": "Comments",
   "workspace.connectADevice": "Connect a device",
   "workspace.connecting": "Trying to connect…",
-  "workspace.keptHere": "Offline, changes are kept on this computer",
+  "workspace.keptHere": "Offline: changes are kept on this computer",
   "workspace.consentAccount": "Signed in as {account}",
-  "workspace.consentAdminister": "Administer {name} as you can",
+  "workspace.consentAdminister": "Administer {name} within your permissions",
   "workspace.consentAsks": "{app} wants to access your {product} account",
   "workspace.consentBackToDevice": "You can go back to your device now.",
   "workspace.consentClose": "You can close this page.",
@@ -577,9 +578,9 @@ export default {
   "workspace.grantAllowDays": "Allow {action} for {count, plural, one {# day} other {# days}}",
   "workspace.grantAllowUntilRevoked": "Allow {action} until revoked",
   "workspace.grantEverything":
-    "Let {app} do everything the permissions above cover, on everything you can reach in {organization}",
+    "Let {app} do everything the permissions above cover, on everything you can access in {organization}",
   "workspace.grantEverythingWarning":
-    "This is wide. {app} named nothing in particular, so it would not ask again: it could read, change, send and delete whatever those permissions cover, in every app, for as long as this lasts. Untick it to connect {app} with no access; it then has to ask you for each thing it needs.",
+    "This grants broad access. {app} didn't request specific items, so it won't ask again—it could read, change, send, and delete anything those permissions cover across every app for as long as this lasts. Uncheck this to connect {app} with no access so it must ask for each item it needs.",
   "workspace.grantEverythingAction": "everything these permissions cover",
   "workspace.grantConnectOnly": "Connect with no access",
   "workspace.grantAct.reach": "{form, select, allow {browsing} other {Browse}} {resource}",
@@ -692,7 +693,7 @@ export default {
   "workspace.consentTrust": "Make sure you trust {app}. You can see and remove its access in your account at any time.",
   "workspace.trustTerminal": "Trust this terminal",
   "workspace.trustTerminalHelp":
-    "While you trust it, {app} does without asking you what would ask you first, such as deleting for good or sending outside the workspace. What your organization forbids stays forbidden. Stop trusting it in Permissions & approvals at any time.",
+    "While you trust it, {app} can perform actions that normally require confirmation—such as permanent deletion or sending data outside the workspace—without asking you first. What your organization forbids stays forbidden. Stop trusting it in Permissions & approvals at any time.",
   "workspace.trustFor": "For",
   "workspace.trust.PT1H": "1 hour",
   "workspace.trust.PT8H": "8 hours",
@@ -705,7 +706,7 @@ export default {
   "workspace.consentGroups": "See which groups of {name} you are in",
   "workspace.consentOpenid": "Know who you are in {product}",
   "workspace.consentProfile": "See your name and profile picture",
-  "workspace.consentSignInAgain": "{app} asks you to sign in again before it signs you in. You'll come back here.",
+  "workspace.consentSignInAgain": "{app} requires you to sign in again before continuing. You'll come back here.",
   "workspace.consentSignInOnly":
     "{app} was added by the administrators of {organization} and signs in its members only.",
   "workspace.consentSignInTo": "Sign in to {app}",
@@ -749,7 +750,7 @@ export default {
   "workspace.desktop.for.windows.x86_64": "Windows",
   "workspace.desktop.get": "Get the desktop app",
   "workspace.desktop.getLead":
-    "{product} in an app of its own: your messages, files, calendar and calls, and what happens while the browser is closed.",
+    "{product} in its own app: your messages, files, calendar, and calls, even while the browser is closed.",
   "workspace.desktop.stepInstall": "Download and install",
   "workspace.desktop.stepOpen": "Open and sign in",
   "workspace.desktop.install": "Open the file you downloaded and follow the steps on the screen.",
@@ -758,12 +759,12 @@ export default {
   "workspace.desktop.signsInThere": "The app shows this workspace. Sign in there.",
   "workspace.desktop.address": "If the app asks for the address of your workspace:",
   "workspace.desktop.download": "Download the desktop app",
-  "workspace.desktop.offer": "Install the desktop app: notifications in time, and your files in sync",
+  "workspace.desktop.offer": "Install the desktop app: timely notifications and synced files",
   "workspace.desktop.offerYes": "Download",
   "workspace.desktop.offerNo": "No, thanks",
   "workspace.desktop.incomplete": "This address is not complete. Start again from the desktop app.",
   "workspace.desktop.noOrganization": "You don't belong to an organization yet, so there is nothing to connect to.",
-  "workspace.desktop.none": "This workspace gives out no desktop app yet. Ask whoever runs it.",
+  "workspace.desktop.none": "This workspace doesn't offer a desktop app yet. Ask whoever runs it.",
   "workspace.desktop.notConnected": "This computer was not connected",
   "workspace.desktop.off": "Your organization does not allow the desktop app.",
   "workspace.desktop.onlyYours":
@@ -866,7 +867,7 @@ export default {
   "workspace.noMatchingKinds": "No matching {lowerNoun}",
   "workspace.noOrganization": "You're not in an organization yet",
   "workspace.noOrganizationLead":
-    "You signed in, and no organization in this workspace has you as a member. Ask an administrator to invite the address you signed in with.",
+    "You're signed in, but you aren't a member of any organization in this workspace. Ask an administrator to invite the address you signed in with.",
   "workspace.notSupportedByTheInstalledEditor": "Not supported by the installed editor yet",
   "workspace.oK": "OK",
   "workspace.offline": "Offline",
@@ -891,8 +892,7 @@ export default {
     "Files in this workspace are kept by the workspace server and open in any browser that reaches it.",
   "workspace.place.server.saved": "Saved to Drive",
   "workspace.planned.notYet": "Not available yet",
-  "workspace.planned.note":
-    "Its place in the workspace is ready, and it is not built yet. Nothing here keeps any data.",
+  "workspace.planned.note": "Its place in the workspace is ready, but it isn't built yet. No data is stored here.",
   "workspace.planned.title": "{app} is coming",
   "workspace.productHome": "{name} home",
   "workspace.productMenu": "{name} menu",
@@ -1071,7 +1071,8 @@ export default {
   "workspace.unavailable.kept": "Files you open here are kept on this computer. You can change that in Settings.",
   "workspace.unavailable.local": "Files in this workspace are stored on this device and open without a connection.",
   "workspace.unavailable.offline": "Start the workspace server (pnpm serve) to use this",
-  "workspace.unavailable.organization": "Your organization does not offer this. An administrator turns it on in Admin",
+  "workspace.unavailable.organization":
+    "Your organization does not offer this. An administrator can turn it on in Admin.",
   "workspace.unavailable.pageless": "Available in pageless format",
   "workspace.unavailable.pages": "Available when the document has pages",
   "workspace.unavailable.planned": "Planned for a later step",
@@ -1099,7 +1100,7 @@ export default {
   "workspace.account.wrong": "Wrong password. Try again or click Forgot password to reset it.",
   "workspace.account.slowDown": "Too many attempts. Wait a few minutes, then try again.",
   "workspace.account.provider": "Your organization signs you in with {provider}. Continue with {provider} instead.",
-  "workspace.account.used": "This link was used already, was withdrawn, or has ended. Ask for a new one.",
+  "workspace.account.used": "This link has already been used, was revoked, or has expired. Ask for a new one.",
   "workspace.account.exists": "There's an account with this address already. Sign in with it.",
   "workspace.account.passwordShort":
     "This password is too short for your organization. A few words together are easy to remember.",
@@ -1196,7 +1197,7 @@ export default {
   "workspace.account.yourName": "Your name",
   "workspace.account.createPassword": "Create a password",
   "workspace.account.passwordHint":
-    "Use 8 or more characters, or as many as your organization asks. A few words together are easy to remember.",
+    "Use 8 or more characters, or as many as your organization requires. A few words together are easy to remember.",
   "workspace.account.confirmPassword": "Confirm",
   "workspace.account.passkeyLead":
     "A passkey signs you in with your fingerprint, face or screen lock. Nothing to remember, and nobody can phish it.",
@@ -1342,7 +1343,7 @@ export default {
   "workspace.people.departmentDirect": "{department} (direct only)",
   "workspace.people.departmentSubtree": "{department} and below",
   "workspace.people.directDescription": "Automatic department group for direct members of {path}.",
-  "workspace.people.subtreeDescription": "Automatic department group for {path} and sub-departments.",
+  "workspace.people.subtreeDescription": "Automatic department group for {path} and subdepartments.",
   "workspace.people.department": "Department: {department}",
   "workspace.people.reportsTo": "Reports to {manager}",
   "workspace.people.team": "Team",
@@ -1422,8 +1423,8 @@ export default {
   "workspace.setup.insecureMedia":
     "This browser blocks the camera and microphone at this address. Open the workspace over trusted HTTPS to use them.",
   "workspace.setup.insecureMediaLink": "Set up local HTTPS trust and phone QR code",
-  "workspace.setup.opening": "Opening the set-up…",
-  "workspace.setup.unavailable": "The set-up can't be reached. Check that the workspace server runs, then reload.",
+  "workspace.setup.opening": "Opening setup…",
+  "workspace.setup.unavailable": "Setup can't be reached. Check that the workspace server is running, then reload.",
   "workspace.setup.resume": "Resume setup",
   "workspace.setup.resumeLead":
     "Return to the tab where you started, or paste the full link from server startup below. Opening the link again won’t use it up.",
@@ -1433,11 +1434,11 @@ export default {
     "The server no longer accepts that link. Continue in the tab where you submitted the administrator form, or use the latest link from server startup.",
   "workspace.setup.continue": "Continue setup",
   "workspace.setup.signIn": "Sign in to go on with the set-up",
-  "workspace.setup.notAdministrator": "Only the workspace's administrators set it up.",
+  "workspace.setup.notAdministrator": "Only workspace administrators can set it up.",
   "workspace.setup.finishedTitle": "Your workspace is ready",
   "workspace.setup.finishedLead": "Every step is done.",
   "workspace.setup.leftLead":
-    "Steps left for later: {count}. Admin lists them at the top, with what each keeps waiting.",
+    "Steps left for later: {count}. Admin lists them at the top, along with what each is waiting for.",
   "workspace.teamAccess.name": "Team access",
   "workspace.teamAccess.invite": "Invite teammates",
   "workspace.teamAccess.title": "Invite people on this network?",
@@ -1500,7 +1501,8 @@ export default {
   "workspace.setup.personal.language": "Your interface language",
   "workspace.setup.personal.saveFailed":
     "Your account is ready. We couldn't save your interface language. Try again or change it later from your account menu.",
-  "workspace.setup.administrator.wayIn": "Your account, {email}, is made. Choose how you sign in to finish.",
+  "workspace.setup.administrator.wayIn":
+    "Your account, {email}, has been created. Choose how you'll sign in to finish.",
   "workspace.sso.companySso": "Sign in with company SSO",
   "workspace.sso.noneForDomain": "No single sign-on provider is configured for that domain.",
   "workspace.templates.search": "Search templates",
@@ -1559,8 +1561,8 @@ export default {
   "workspace.import.selectedSummary": "{count} file(s) selected ({size})",
   "workspace.import.convertOffice": "Convert Office files (.docx, .xlsx, .pptx) for native editors",
   "workspace.import.chatExcludedNote":
-    "Chat history files are never imported and will be marked skipped during dry-run preview.",
-  "workspace.import.pickFilesFirst": "Select a .zip archive or at least one file before running dry-run preview.",
+    "Chat history files are never imported and will be marked as skipped during the dry-run preview.",
+  "workspace.import.pickFilesFirst": "Select a .zip archive or at least one file before running a dry-run preview.",
   "workspace.import.archiveTooLarge": "The selected .zip archive exceeds the maximum size of {limit}.",
   "workspace.import.fileTooLarge": 'File "{name}" exceeds the maximum single-file size of {limit}.',
   "workspace.import.batchTooLarge": "Selected files exceed the maximum combined size of {limit}.",
@@ -1726,7 +1728,7 @@ export default {
   "workspace.feedback.notUseful": "Not useful",
   "workspace.feedback.dismiss": "Dismiss feedback request",
   "workspace.resourceCard.copyLink": "Copy link",
-  "workspace.resourceCard.copyNamedLink": "Copy the link of {name}",
+  "workspace.resourceCard.copyNamedLink": "Copy link to {name}",
   "workspace.resourceCard.copyFailed": "Couldn't copy the link.",
   "workspace.resourceCard.linkCopied": "Link copied",
   "workspace.resourceCard.ownerYou": "You are the owner",
@@ -1735,7 +1737,7 @@ export default {
   "workspace.resourceCard.role.commenter": "You can comment",
   "workspace.resourceCard.role.editor": "You can edit",
   "workspace.resourceCard.role.manager": "You can manage",
-  "workspace.resourceCard.activity.noChanges": "No changes since last viewed by you",
+  "workspace.resourceCard.activity.noChanges": "No changes since you last viewed",
   "workspace.resourceCard.activity.editedBy": "Edited by {name} since you last viewed",
   "workspace.resourceCard.activity.edited": "Edited since you last viewed",
   "workspace.resourceCard.activity.neverOpened": "You haven't opened this file",
@@ -1824,7 +1826,7 @@ export default {
   "workspace.productFeedback.sentLead": "Your feedback issue was recorded with the feedback label.",
   "workspace.productFeedback.sentAnonymous": "Submitted anonymously with zero personal data attached.",
   "workspace.productFeedback.sentWithReporter": "Your name was attached so workspace administrators can follow up.",
-  "workspace.help.title": "Help Centre",
+  "workspace.help.title": "Help Center",
   "workspace.help.gettingStartedMenu": "Getting started guide",
   "workspace.help.heroTitle": "How Open Workspace works",
   "workspace.help.heroLead":
@@ -1921,7 +1923,7 @@ export default {
   "workspace.help.memberGuide.step.feedback.title": "Try Send feedback",
   "workspace.help.memberGuide.step.feedback.desc":
     "Report an issue or suggestion anytime from your account menu with optional redacted screenshots.",
-  "workspace.help.adminGuide.title": "First set-up guide (Administrators)",
+  "workspace.help.adminGuide.title": "First setup guide (Administrators)",
   "workspace.help.adminGuide.lead": "Five milestones for rolling out a four-week team trial.",
   "workspace.help.adminGuide.step.suites.title": "Review Feature Suites",
   "workspace.help.adminGuide.step.suites.desc":

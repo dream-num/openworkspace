@@ -6,7 +6,7 @@
   "translations": {
     "zh-CN": {
       "name": "转写",
-      "description": "通过管理员选择的语音模型将录制转为文字。"
+      "description": "通过管理员选择的语音模型将录音转写为文字，支持区分说话人与修订。"
     },
     "zh-TW": {
       "name": "轉錄",
@@ -42,7 +42,7 @@
     },
     "zh-HK": {
       "name": "轉錄",
-      "description": "用管理員選擇的語音模型轉錄錄音，標示講者並保留修訂紀錄。"
+      "description": "透過管理員選擇的語音模型轉錄錄音，標示講者並保留修訂記錄。"
     },
     "ca-ES": {
       "name": "Transcripció",
@@ -66,11 +66,11 @@
     },
     "id-ID": {
       "name": "Transkripsi",
-      "description": "Transkripsi rekaman dengan model suara pilihan admin, lengkap dengan penutur dan riwayat revisi."
+      "description": "Transkripsi rekaman dengan model ucapan pilihan administrator, lengkap dengan penutur dan riwayat revisi."
     },
     "vi-VN": {
       "name": "Chép lời",
-      "description": "Chép lời bản ghi bằng mô hình giọng nói do quản trị viên chọn, kèm người nói và các lần chỉnh sửa."
+      "description": "Chép lời bản ghi bằng mô hình giọng nói do quản trị viên chọn, kèm thông tin người nói và các lần chỉnh sửa."
     },
     "fa-IR": {
       "name": "رونویسی",

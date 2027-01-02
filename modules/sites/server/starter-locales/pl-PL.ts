@@ -19,7 +19,7 @@ export default {
     join: "Dołącz do nas",
     joinText: "Kiedy i gdzie spotyka się klub.",
     members: "Członkowie",
-    name: "Nazwa",
+    name: "Imię i nazwisko",
     project: "Nazwa projektu",
     goal: "Cel w jednym zdaniu",
     overview: "Przegląd",
@@ -60,10 +60,10 @@ export default {
       image: "Betonowy salon z widokiem na sosnowy las o zmierzchu",
       headline: "Pokój na ostatnie promienie dnia.",
       story:
-        "Jeden otwór ujmuje w ramy górską grań. O zachodzie słońca dębowy sufit i kamienna podłoga nabierają barw gór.",
+        "Otwarcie w bryle kadruje górską grań. O zachodzie słońca dębowy sufit i kamienna podłoga nabierają barw gór.",
       materials: "Dąb wędzony, beton, trawertyn",
       practice:
-        "Nasza mała pracownia projektuje domy z myślą o świetle dziennym, lokalnych materiałach i spotkaniach ludzi.",
+        "Nasza mała pracownia projektuje domy wokół naturalnego światła, lokalnych materiałów i wspólnych spotkań.",
       contact: "Zapytania o projekty",
       back: "Wróć na górę",
     },
@@ -79,7 +79,7 @@ export default {
       captions: [
         "Studium odbić światła w ręcznie dmuchanym szkle.",
         "Wiatr od lądu niesie bryzg nad falą z powrotem w morze.",
-        "Dwie zakrzywione ściany okalają schody w południowym słońcu.",
+        "Dwie zakrzywione ściany kadrują schody w południowym słońcu.",
       ],
       image: "Niebieskie szkło, załamująca się fala i terakotowy łuk",
       about: "O fotografce",
@@ -99,7 +99,7 @@ export default {
       stories: ["Dzień na nadmorskim szlaku", "W nowej czytelni", "Poznaj nasze koło fotograficzne"],
       text: [
         "Zespół terenowy pokazuje ulubioną trasę. Weź butelkę wody i przyjdź w piątek pod zachodnie wejście.",
-        "Czytelnia na drugim piętrze jest już otwarta. Wypożycz książkę na dwa tygodnie i odłóż na niebieski regał.",
+        "Czytelnia na drugim piętrze jest już otwarta. Książki wypożyczysz na dwa tygodnie — po przeczytaniu odłóż je na niebieski regał.",
         "Przynieś jedno zdjęcie na następne otwarte omówienie prac. Zapraszamy wszystkich, także początkujących.",
       ],
       actions: [
@@ -132,18 +132,18 @@ export default {
       latest: "Ostatnie okresy",
       currency: "USD",
       allTime: "Wszystkie okresy",
-      recent: "Nowsza połowa",
+      recent: "Druga połowa",
       empty: "Brak wierszy do wyświetlenia.",
-      unavailable: "Połączony arkusz jest niedostępny. Sprawdź dostęp i wybrany zakres.",
+      unavailable: "Połączony arkusz jest niedostępny. Sprawdź uprawnienia i wybrany zakres.",
       loading: "Odczytywanie arkusza…",
-      invalid: "Sprawdź kolumny okresu, kanału i liczb w połączonym arkuszu.",
+      invalid: "Sprawdź kolumny z okresem, kanałem i wartościami liczbowymi w połączonym arkuszu.",
       refresh: "Odśwież",
     },
   },
   showcase: {
     back: "Wróć na górę",
     unit: "km",
-    empty: "Brak pasujących usług. Wyszukaj ponownie.",
+    empty: "Brak pasujących usług. Spróbuj innego zapytania.",
     routes: ["Rower", "Autobus", "Pociąg"],
     services: {
       name: "Grove",
@@ -177,7 +177,7 @@ export default {
       title: "Mika Ray",
       intro: "Archiwum ruchu, materii i ludzi, z którymi pracuję.",
       more: "Zobacz serie",
-      action: "Współpracuj",
+      action: "Nawiąż współpracę",
       items: [
         ["Gest", "Trzy krótkie studia z zespołem tańca współczesnego podczas letniej rezydencji."],
         ["Powierzchnia", "Seria martwych natur o tym, jak tkanina łapie światło."],
@@ -187,7 +187,8 @@ export default {
     type: {
       name: "Projektant wizualny",
       title: "JULE TAN",
-      intro: "Identyfikacje wizualne, kierownictwo artystyczne i druki. Pracuję w Tajpej dla klientów z całego świata.",
+      intro:
+        "Identyfikacja wizualna, dyrekcja artystyczna i poligrafia. Pracuję w Tajpej dla klientów z całego świata.",
       more: "Doświadczenie",
       action: "Skontaktuj się",
       items: [
@@ -214,13 +215,13 @@ export default {
     projects: {
       name: "Estuary Office",
       title: "Miejsca spotkań",
-      intro: "Trzy ostatnie realizacje przestrzeni publicznych, od galerii w polu po miejską czytelnię.",
+      intro: "Trzy ostatnie realizacje przestrzeni publicznych: od galerii wśród pól po miejską czytelnię.",
       more: "Katalog projektów",
       action: "Omów lokalizację",
       items: [
-        ["Galeria na polu", "Stal kortenowska wyznacza wejście do galerii otwartej na naturalną łąkę."],
+        ["Galeria wśród pól", "Stal kortenowska wyznacza wejście do galerii otwartej na naturalną łąkę."],
         ["Schody ogrodowe", "Zakrzywiona dębowa balustrada prowadzi gości z ulicy do publicznej oranżerii."],
-        ["Drewniana sala", "Przez ścianę z ułożonych klocków na stoły pada popołudniowe światło."],
+        ["Drewniana czytelnia", "Przez ścianę z układanych drewnianych bloków na stoły pada popołudniowe światło."],
       ],
     },
     advisor: {
@@ -231,7 +232,7 @@ export default {
       action: "Umów rozmowę",
       items: [
         ["Wizja lokalna", "Rano przechodzimy trasami pracowników i gości, a potem zaznaczamy przeszkody na planie."],
-        ["Studium wykonalności", "Porównaj dwa układy, przedział kosztów i elementy, które można zachować."],
+        ["Studium wykonalności", "Porównanie dwóch układów, szacunkowych kosztów i elementów do zachowania."],
         ["Przegląd projektu", "Niezależna ocena dostępu, materiałów i długoterminowego utrzymania przed przetargiem."],
       ],
     },
@@ -296,11 +297,11 @@ export default {
       more: "Poznaj planer",
       action: "Poproś o dostęp",
       items: [
-        ["Wybierz trasę", "Porównaj bezpośredni autobus, rower i pociąg na swoim dystansie."],
+        ["Wybierz trasę", "Porównaj bezpośredni autobus, rower i pociąg dla swojej trasy."],
         ["Zaplanuj tydzień", "Wybierz dni w biurze i uzgodnij wspólne przejazdy bez ujawniania adresu."],
         [
           "Oceńcie wspólnie",
-          "Sprawdź miesięczne wyniki zespołu i zdecyduj, gdzie przyda się lepszy parking rowerowy lub bus.",
+          "Sprawdź miesięczne podsumowanie zespołu i zdecyduj, gdzie przyda się lepszy parking rowerowy lub dodatkowe połączenie.",
         ],
       ],
     },
@@ -328,20 +329,20 @@ export default {
       items: [
         ["Wytyczne", "Zbierz cel, termin i materiały na jednej stronie i zaproś współpracowników."],
         ["Przegląd", "Zostaw uwagi obok szkicu. Właściciel może rozwiązać komentarze i poprosić o ponowny przegląd."],
-        ["Premiera", "Odhacz ostatnie zadania i wyślij zespołowi zatwierdzoną wersję."],
+        ["Premiera", "Zamknij ostatnie zadania i wyślij zespołowi zatwierdzoną wersję."],
       ],
     },
     launch: {
       name: "Relay",
       title: "Śledź wszystkie wydania w jednym miejscu.",
-      intro: "Zobacz zmiany, zaliczone kontrole i kto może zatwierdzić wdrożenie.",
+      intro: "Zobacz zmiany, zaliczone kontrole i osoby uprawnione do zatwierdzenia wdrożenia.",
       more: "Przewodnik po wydaniach",
       action: "Umów prezentację",
       items: [
         ["Kompilacja", "Każda kompilacja wskazuje zmianę, która ją wywołała, i zapisuje wersję aplikacji."],
-        ["Sprawdź", "Przejrzyj wyniki testów wersji przed przeniesieniem jej do środowiska przedprodukcyjnego."],
+        ["Weryfikacja", "Przejrzyj wyniki testów wersji przed przeniesieniem jej do środowiska przedprodukcyjnego."],
         [
-          "Zatwierdź",
+          "Zatwierdzenie",
           "Osoba odpowiedzialna za wydanie potwierdza środowisko docelowe i wersję do przywrócenia w razie błędu kontroli.",
         ],
       ],

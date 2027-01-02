@@ -9,12 +9,12 @@ export default {
   "meet.minutesPost.decisions": "Entscheidungen:",
   "meet.minutesPost.parked": "Zurückgestellte Punkte:",
   "meet.minutesPost.questions": "Offene Fragen:",
-  "meet.minutesPost.ready": "Das Sitzungsprotokoll steht unten bereit.",
+  "meet.minutesPost.ready": "Das Besprechungsprotokoll finden Sie unten.",
   "meet.minutesPost.recap": "Zusammenfassung von {name}: {title}",
   "meet.minutesAccess.transcript": "Protokoll und Transkript · {title}",
   "meet.minutesAccess.replay": "Protokoll, Transkript und Aufzeichnung · {title}",
-  "meet.minutesPost.title": "Sitzungsprotokoll zu „{title}“",
-  "meet.minutesPost.untitled": "Besprechungsübersicht von {name}",
+  "meet.minutesPost.title": "Besprechungsprotokoll zu „{title}“",
+  "meet.minutesPost.untitled": "Besprechungszusammenfassung von {name}",
   "meet.narration.empty":
     "Das ist {kind, select, slide {Folie} sheet {Blatt} other {Seite}} {number, number} von {totalPages, number} in „{fileName}“.",
   "meet.narration.page":
@@ -26,7 +26,8 @@ export default {
   "meet.notify.followupDue": "Erinnerung von {agent}: „{title}“ ist am {due} fällig",
   "meet.notify.followupMuted": "{owner} hat {agent} gebeten, keine Erinnerungen mehr für „{title}“ zu senden",
   "meet.notify.followupOverdue": "{agent}: „{title}“ ({owner}) ist überfällig (fällig am {due})",
-  "meet.notify.minutesReview": "Das Protokoll zu „{title}“ ist fertig. Bitte vor dem Veröffentlichen prüfen",
+  "meet.notify.minutesReview":
+    "Das Protokoll zu „{title}“ ist fertig und wartet auf Ihre Prüfung vor dem Veröffentlichen",
   "meet.notify.waitingGuest":
     "{name} wartet auf Einlass in die Besprechung. Prüfen Sie die Einlassanfrage von {agent}.",
   "meet.speech.introduction": "Ich bin {name}, die KI-Assistenz von {owner}.",
@@ -39,5 +40,5 @@ export default {
   "meet.assist.noActions": "Bisher hat in dieser Besprechung niemand eine Aufgabe übernommen.",
   "meet.assist.noQuestions": "Bisher gibt es in dieser Besprechung keine offenen Fragen.",
   "meet.assist.unknown":
-    "Weder das Gesagte noch die Nachrichten oder die Dateien, die Sie öffnen können, beantworten das.",
+    "Weder das Gesagte noch die Nachrichten oder die Ihnen zugänglichen Besprechungsdateien beantworten das.",
 };

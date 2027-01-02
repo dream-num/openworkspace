@@ -54,7 +54,7 @@ test("BAT-04: a webhook target only sends, says it was removed and never shows i
     await address.fill("https://example.com/not-a-webhook");
     await main.getByLabel("Conversation name").fill("Sales");
     await main.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(main.getByRole("alert")).toContainText("the address must be the platform's own webhook address");
+    await expect(main.getByRole("alert")).toContainText("the address must be a valid webhook URL for the platform");
     await address.fill(removed);
     await page.setViewportSize({ width: 390, height: 844 });
     await attachChatScreen(page, info, "Add webhook");

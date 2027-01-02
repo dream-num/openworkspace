@@ -1,19 +1,19 @@
 export default {
   "identity.admin.identity.serviceaccounts.name": "Konta usług",
-  "identity.sa.overview": "Informacje podstawowe",
+  "identity.sa.overview": "Przegląd",
   "identity.sa.access": "Uprawnienia dostępu",
   "identity.sa.delivery": "Wysyłanie wiadomości",
-  "identity.sa.manageCredentials": "Dane logowania",
+  "identity.sa.manageCredentials": "Dane uwierzytelniające",
   "identity.sa.search": "Szukaj po nazwie, opiekunie, celu lub ID",
   "identity.sa.push": "Uprawnienia do wysyłania",
-  "identity.request.admin.open": "Sprawdź w konsoli",
+  "identity.request.admin.open": "Sprawdź w Administracji",
   "identity.request.admin.verify": "Sprawdź wynik i zamknij",
   "identity.request.admin.verified": "Wynik potwierdzony",
   "identity.request.admin.effect":
-    "Wprowadź zmiany w konsoli. Zamknięcie tylko sprawdza wynik i nie przyznaje uprawnień.",
+    "Wprowadź zmiany w Administracji. Zamknięcie tylko sprawdza wynik i nie przyznaje uprawnień.",
   "identity.request.admin.notice": "Wybierz dostarczone ogłoszenie",
   "identity.transport.solo":
-    "Potrzebne są konta obszaru roboczego. Skonfiguruj HTTPS i zaufane urządzenia na serwerze.",
+    "Zasady logowania organizacji wymagają kont obszaru roboczego. Skonfiguruj HTTPS i zaufane urządzenia na serwerze.",
   "identity.transport.browser": "Przeglądarka · {protocol}",
   "identity.transport.recheck":
     "Nie udało się potwierdzić bieżących zasad. Przed ponowną próbą sprawdź połączenie administratora.",
@@ -30,7 +30,7 @@ export default {
   "identity.request.definition.title": "Zaktualizuj definicję biznesową · {name}",
   "identity.request.definition.approve": "Zatwierdź i opublikuj",
   "identity.request.definition.approved": "Opublikowano",
-  "identity.request.definition.back": "Centrum zatwierdzania",
+  "identity.request.definition.back": "Centrum zatwierdzeń",
   "identity.request.definition.effect":
     "Po zatwierdzeniu zmiany zostaną opublikowane w całej organizacji. Uprawnienia dostępu do rekordów źródłowych nie zmienią się.",
   "identity.request.definition.pending":
@@ -45,7 +45,7 @@ export default {
   "identity.request.definition.after": "Po zmianie",
   "identity.request.definition.reason": "Powód zmiany",
   "identity.request.definition.empty": "Brak",
-  "identity.request.definition.missing": "Nie udało się wczytać zmian. Otwórz ponownie wniosek, aby je sprawdzić.",
+  "identity.request.definition.missing": "Nie udało się wczytać zmian. Otwórz wniosek ponownie, aby je sprawdzić.",
   "identity.request.definition.base": "Wersja {version}",
   "identity.request.state.declined": "Odrzucono",
   "identity.request.file.confirmDecline": "Potwierdź odrzucenie",
@@ -81,7 +81,7 @@ export default {
   "identity.shared.application":
     "Powstanie konto usługi bez klucza logowania. Dostępu do plików i pokoi udziel osobno.",
   "identity.shared.access":
-    "Opieka nad agentem nie daje dostępu do danych logowania, plików ani przepływów pracy. Zarządzaj zasobami tam, gdzie są udostępniane.",
+    "Opieka nad agentem nie daje dostępu do danych uwierzytelniających, plików ani przepływów pracy. Zarządzaj zasobami tam, gdzie są udostępniane.",
   "identity.shared.unavailable": "Dział niedostępny",
   "identity.shared.spaceUnavailable": "Bieżący pokój jest niedostępny",
   "identity.shared.inactive": "Osoba odpowiedzialna jest nieaktywna. Przekaż odpowiedzialność aktywnemu członkowi.",
@@ -126,7 +126,7 @@ export default {
   "identity.apps.audienceUsers": "Identyfikatory dozwolonych użytkowników (oddzielone przecinkami)",
   "identity.apps.blocked": "Zablokowana",
   "identity.apps.blockedLabelsHint":
-    "Nazwy lub identyfikatory etykiet poufności, których zewnętrzna aplikacja lub agent nie może odczytywać ani wyświetlać na liście, oddzielone przecinkami.",
+    "Oddzielone przecinkami nazwy lub identyfikatory etykiet poufności, których ta zewnętrzna aplikacja lub agent nie mogą odczytywać ani wyświetlać na liście.",
   "identity.apps.blockedLabelsLabel": "Zablokowane etykiety poufności",
   "identity.apps.blockedLabelsPlaceholder": "Poufne, Zastrzeżone",
   "identity.apps.editRules": "Edytuj reguły",
@@ -150,8 +150,8 @@ export default {
   "identity.apps.title": "Kontrola dostępu aplikacji",
   "identity.apps.trusted": "Zaufana",
   "identity.apps.unrestricted": "Bez ograniczeń",
-  "identity.apps.people.title": "Aplikacje używane przez członków",
-  "identity.agents.recentActs": "Ostatnio skontrolowane działania",
+  "identity.apps.people.title": "Aplikacje używane przez użytkowników",
+  "identity.agents.recentActs": "Ostatnie zarejestrowane działania",
   "identity.sa.actions": "Działania",
   "identity.sa.active": "Aktywne",
   "identity.sa.administerClosed":
@@ -159,7 +159,7 @@ export default {
   "identity.sa.administerNote":
     "Działa tylko wtedy, gdy organizacja zezwala na zarządzanie za pomocą programów (administracja przez MCP).",
   "identity.sa.cancel": "Anuluj",
-  "identity.sa.chooseResponsible": "Wybierz członka",
+  "identity.sa.chooseResponsible": "Wybierz członka organizacji",
   "identity.sa.clientId": "Identyfikator klienta",
   "identity.sa.clientSecret": "Klucz tajny klienta",
   "identity.sa.copied": "Skopiowano",
@@ -187,7 +187,7 @@ export default {
     "Klucz publiczny został zarejestrowany. Program loguje się za pomocą asercji podpisanej własnym kluczem prywatnym.",
   "identity.sa.lastCalled": "Ostatnie wywołanie",
   "identity.sa.lead":
-    "Konto usługi pozwala programowi wykonywać wywołania w imieniu organizacji, a nie konkretnej osoby. Nie zajmuje miejsca członka, nie można się nim zalogować na stronie i ma ono dostęp tylko do zasobów przypisanych mu bezpośrednio.",
+    "Wybierz konto, aby zarządzać jego dostępem, wysyłaniem wiadomości i danymi uwierzytelniającymi. Zmiany dotyczą tylko tego konta.",
   "identity.sa.loading": "Wczytywanie…",
   "identity.sa.may": "Uprawnienia",
   "identity.sa.name": "Nazwa",
@@ -204,10 +204,10 @@ export default {
   "identity.sa.publicKeyInvalid": "To nie jest JSON. Wklej klucz publiczny w formacie JSON Web Key.",
   "identity.sa.purpose": "Przeznaczenie",
   "identity.sa.reachLead":
-    "Zasoby, dla których temu kontu usługi przypisano rolę bezpośrednio. Nadaj lub odbierz rolę w ustawieniach udostępniania pliku lub folderu.",
-  "identity.sa.reachNone": "Nie przyznano jeszcze uprawnień, więc konto nie ma do niczego dostępu.",
+    "Zasoby, do których to konto usługi ma bezpośrednio przypisaną rolę. Rolę możesz nadać lub odebrać w ustawieniach udostępniania pliku lub folderu.",
+  "identity.sa.reachNone": "To konto nie ma ról przypisanych bezpośrednio do zasobów.",
   "identity.sa.reachNote":
-    "Konto usługi nie ma do niczego dostępu, dopóki nie otrzyma bezpośrednio roli do pliku, folderu lub innego zasobu.",
+    "Konto usługi nie ma do niczego dostępu, dopóki nie otrzyma bezpośrednio roli dla pliku, folderu lub innego zasobu.",
   "identity.sa.reachTitle": "Zasoby dostępne dla konta {name}",
   "identity.sa.resource": "Zasób",
   "identity.sa.responsible": "Osoba odpowiedzialna",
@@ -217,9 +217,9 @@ export default {
   "identity.sa.revokeOf": "Unieważnij dane uwierzytelniające konta {name}",
   "identity.sa.revokeTitle": "Unieważnić dane uwierzytelniające konta {name}?",
   "identity.sa.role.commenter": "Komentujący",
-  "identity.sa.role.editor": "Edytor",
+  "identity.sa.role.editor": "Edytujący",
   "identity.sa.role.manager": "Menedżer",
-  "identity.sa.role.viewer": "Wyświetlający",
+  "identity.sa.role.viewer": "Przeglądający",
   "identity.sa.roleGiven": "Rola",
   "identity.sa.rotate": "Przeprowadź rotację danych",
   "identity.sa.rotateAlready":
@@ -241,7 +241,7 @@ export default {
   "identity.sa.tokenEndpoint": "Punkt końcowy tokenów",
   "identity.sa.worksUntil": "Ważne do {date}",
   "identity.platformSetup.title": "Platformy czatu",
-  "identity.platformSetup.registered": "Zarejestrowane platformy",
+  "identity.platformSetup.registered": "Dostępne platformy",
   "identity.platformSetup.noPlatforms": "W tym obszarze roboczym nie ma zarejestrowanych platform czatu.",
   "identity.platformSetup.installations": "Instalacje organizacji",
   "identity.platformSetup.empty": "W organizacji nie ma zainstalowanych platform czatu.",
@@ -260,7 +260,7 @@ export default {
   "identity.platformSetup.links": "Linki w odpowiedziach",
   "identity.platformSetup.setUp": "Skonfiguruj",
   "identity.platformSetup.setupFor": "Skonfiguruj {platform}",
-  "identity.platformSetup.nameApp": "Nadaj nazwę aplikacji",
+  "identity.platformSetup.nameApp": "Ustawienia aplikacji",
   "identity.platformSetup.appName": "Nazwa aplikacji",
   "identity.platformSetup.installationLater":
     "Po wygenerowaniu konfiguracji wpisz „{field}” wraz z danymi uwierzytelniającymi.",
@@ -270,7 +270,7 @@ export default {
   "identity.platformSetup.copyInstructions":
     "Utwórz aplikację na platformie za pomocą tego manifestu. Jeśli platforma poprosi o adres URL zdarzeń, skopiuj adres żądania.",
   "identity.platformSetup.privateChannelMessages":
-    "Odbieraj wiadomości z powiązanych prywatnych kanałów {platform}. Przed powiązaniem kanału zastosuj zaktualizowane uprawnienia aplikacji w {platform}.",
+    "Odbieraj wiadomości z powiązanych prywatnych kanałów {platform}, w tym wiadomości bez wzmianki. Przed powiązaniem sprawdź dodatkowe uprawnienia i zaktualizuj aplikację w {platform}.",
   "identity.platformSetup.manifest": "Manifest aplikacji",
   "identity.platformSetup.address": "Adres żądania",
   "identity.platformSetup.copyOf": "Kopiuj {label}",
@@ -290,17 +290,17 @@ export default {
   "identity.platformSetup.notSecret": "Widoczne po wprowadzeniu",
   "identity.platformCredential.slack.signingSecret": "Tajny klucz podpisywania",
   "identity.platformCredential.slack.botToken": "Token bota",
-  "identity.platformCredential.feishu.appId": "App ID",
-  "identity.platformCredential.feishu.appSecret": "App Secret",
-  "identity.platformCredential.feishu.verificationToken": "Verification Token",
-  "identity.platformCredential.feishu.encryptKey": "Encrypt Key",
-  "identity.platformCredential.lark.appId": "App ID",
-  "identity.platformCredential.lark.appSecret": "App Secret",
-  "identity.platformCredential.lark.verificationToken": "Verification Token",
-  "identity.platformCredential.lark.encryptKey": "Encrypt Key",
-  "identity.platformCredential.dingtalk.clientId": "Client ID",
-  "identity.platformCredential.dingtalk.clientSecret": "Client Secret",
-  "identity.platformCredential.dingtalk.robotCode": "RobotCode",
+  "identity.platformCredential.feishu.appId": "Identyfikator aplikacji (App ID)",
+  "identity.platformCredential.feishu.appSecret": "Klucz tajny aplikacji (App Secret)",
+  "identity.platformCredential.feishu.verificationToken": "Token weryfikacyjny (Verification Token)",
+  "identity.platformCredential.feishu.encryptKey": "Klucz szyfrowania (Encrypt Key)",
+  "identity.platformCredential.lark.appId": "Identyfikator aplikacji (App ID)",
+  "identity.platformCredential.lark.appSecret": "Klucz tajny aplikacji (App Secret)",
+  "identity.platformCredential.lark.verificationToken": "Token weryfikacyjny (Verification Token)",
+  "identity.platformCredential.lark.encryptKey": "Klucz szyfrowania (Encrypt Key)",
+  "identity.platformCredential.dingtalk.clientId": "Identyfikator klienta (Client ID)",
+  "identity.platformCredential.dingtalk.clientSecret": "Klucz tajny klienta (Client Secret)",
+  "identity.platformCredential.dingtalk.robotCode": "Kod robota (RobotCode)",
   "identity.platformCredential.wecom.corpId": "Identyfikator firmy (CorpID)",
   "identity.platformCredential.wecom.agentId": "AgentId aplikacji",
   "identity.platformCredential.wecom.secret": "Secret aplikacji",
@@ -315,14 +315,14 @@ export default {
   "identity.platformCredential.googlechat.customerId": "Identyfikator klienta Google Workspace",
   "identity.platformCredential.googlechat.domainId": "Identyfikator domeny Google Workspace",
   "identity.platformName.discord": "Discord",
-  "identity.platformCredential.discord.applicationId": "Application ID",
-  "identity.platformCredential.discord.botToken": "Bot Token",
+  "identity.platformCredential.discord.applicationId": "Identyfikator aplikacji",
+  "identity.platformCredential.discord.botToken": "Token bota",
   "identity.platformCredential.discord.guildIds": "Identyfikatory serwerów",
   "identity.platformSetup.connectedNow": "Połączono",
   "identity.platformSetup.note.public_bot":
     "Każdy, kto zna adres bota, może dodać go do swojego serwera. Wyłącz opcję „Public Bot” w ustawieniach dewelopera platformy. Ta instalacja odpowiada tylko na wskazanych serwerach.",
   "identity.platformSetup.keptConnection":
-    "Platforma {platform} korzysta z połączenia utrzymywanego przez procesy robocze obszaru. Dlatego ta instalacja nie ma adresu żądania.",
+    "Platforma {platform} korzysta z połączenia utrzymywanego przez procesy robocze obszaru roboczego, dlatego ta instalacja nie ma adresu żądania.",
   "identity.platformSetup.connection": "Połączenie",
   "identity.platformSetup.connected": "Połączono od {time}",
   "identity.platformSetup.reconnecting": "Ponowne łączenie: {reason}",
@@ -338,7 +338,8 @@ export default {
   "identity.platformSetup.reason.session_limit": "osiągnięto dzienny limit nowych połączeń na platformie.",
   "identity.platformSetup.reason.another_application":
     "token bota należy do innej aplikacji niż używana w tej instalacji.",
-  "identity.platformSetup.reason.rejected": "platforma odrzuciła połączenie.",
+  "identity.platformSetup.reason.rejected":
+    "platforma odrzuciła połączenie. Sprawdź dane uwierzytelniające aplikacji i metodę połączenia w jej konsoli deweloperskiej.",
   "identity.platformSetup.identifyOnSave":
     "Po zapisaniu danych uwierzytelniających platforma {platform} poda identyfikator użytkownika bota.",
   "identity.platformSetup.setTo": "Ustawiono: {value}",
@@ -359,7 +360,7 @@ export default {
   "identity.platformSetup.remove": "Usuń",
   "identity.platformSetup.removeNamed": "Usunąć „{name}”?",
   "identity.platformSetup.removeNote":
-    "Usunięcie tej instalacji spowoduje usunięcie danych uwierzytelniających i zapisanych dostaw. Na adres żądania przestaną trafiać zdarzenia.",
+    "Usunięcie tej instalacji usunie jej dane uwierzytelniające i zapisaną historię dostarczeń. Adres żądania przestanie odbierać zdarzenia.",
   "identity.platformSetup.cancel": "Anuluj",
   "identity.platformSetup.loading": "Wczytywanie platform czatu…",
   "identity.platformSetup.missing": "Ta instalacja lub platforma jest niedostępna.",
@@ -445,7 +446,8 @@ export default {
   "identity.security.newPassword": "Nowe hasło",
   "identity.security.passwordChanged": "Hasło zmieniono. Wszystkie pozostałe sesje zostały zakończone.",
   "identity.security.twoStep": "Weryfikacja dwuetapowa",
-  "identity.security.twoStepOn": "Włączona od {date}. Pozostałe kody zapasowe: {count}.",
+  "identity.security.twoStepOn":
+    "Włączona od {date}. {count, plural, one {Pozostał # kod zapasowy} few {Pozostały # kody zapasowe} many {Pozostało # kodów zapasowych} other {Pozostało # kodów zapasowych}}.",
   "identity.security.twoStepOff": "Wyłączona. Dodaj do hasła kod z aplikacji uwierzytelniającej.",
   "identity.security.twoStepNeedsPassword": "Weryfikacja dwuetapowa dotyczy hasła. Klucz dostępu jej nie wymaga.",
   "identity.security.setUp": "Skonfiguruj",
@@ -482,7 +484,7 @@ export default {
   "identity.sso.confidentialNote":
     "Dla narzędzia działającego na serwerze i przechowującego na nim klucz tajny klienta. Zalecana opcja.",
   "identity.sso.kind": "Typ aplikacji",
-  "identity.sso.on": "Zasób",
+  "identity.sso.on": "Włączone",
   "identity.sso.off": "Wyłączone",
   "identity.sso.turnOn": "Włącz",
   "identity.sso.turnOff": "Wyłącz",
@@ -515,7 +517,7 @@ export default {
     "Chronione pliki można otwierać tylko w przeglądarkach zatwierdzonych do tego celu. Każda przeglądarka prosi o zatwierdzenie raz przy użyciu klucza bezpieczeństwa lub blokady urządzenia i co jakiś czas ponawia weryfikację.",
   "identity.browsers.askTitle": "Poproś o otwieranie chronionych plików w tej przeglądarce",
   "identity.browsers.askLead":
-    "{count, plural, one {Jedna chroniona lokalizacja wymaga} few {# chronione lokalizacje wymagają} other {# chronionych lokalizacji wymaga}} zatwierdzenia tej przeglądarki. Potwierdź tożsamość kluczem bezpieczeństwa lub blokadą urządzenia. Następnie uprawniona osoba zatwierdzi przeglądarkę.",
+    "{count, plural, one {Jedna chroniona lokalizacja wymaga} few {# chronione lokalizacje wymagają} many {# chronionych lokalizacji wymaga} other {# chronionych lokalizacji wymaga}} zatwierdzenia tej przeglądarki. Potwierdź tożsamość kluczem bezpieczeństwa lub blokadą urządzenia. Następnie uprawniona osoba zatwierdzi przeglądarkę.",
   "identity.browsers.ask": "Poproś o zatwierdzenie",
   "identity.browsers.asked": "Prośba wysłana. Uprawniona osoba zatwierdzi tę przeglądarkę.",
   "identity.browsers.noAuthenticator":
@@ -531,9 +533,9 @@ export default {
   "identity.browsers.failed": "Nie udało się zweryfikować przeglądarki. Spróbuj ponownie.",
   "identity.browsers.name": "{name} w systemie {system}",
   "identity.browsers.thisOne": "Ta przeglądarka",
-  "identity.browsers.hardware": "Klucz w sprzęcie urządzenia",
+  "identity.browsers.hardware": "Klucz sprzętowy urządzenia",
   "identity.browsers.software": "Klucz w przeglądarce",
-  "identity.browsers.approved": "Zatwierdzono",
+  "identity.browsers.approved": "Zatwierdzona",
   "identity.browsers.waiting": "Oczekiwanie na zatwierdzenie",
   "identity.browsers.notApproved": "Niezatwierdzona",
   "identity.browsers.revoked": "Cofnięto {date}",
@@ -541,7 +543,7 @@ export default {
   "identity.browsers.verify": "Zweryfikuj ponownie",
   "identity.browsers.verifiedNow": "Weryfikacja zakończona. Możesz tu ponownie otwierać chronione pliki.",
   "identity.browsers.revoke": "Wyloguj się",
-  "identity.browsers.revokeOf": "Wyloguj z {name} w systemie {system}",
+  "identity.browsers.revokeOf": "Wyloguj przeglądarkę {name} w systemie {system}",
   "identity.browsers.revokedNow": "Wylogowano. W tej przeglądarce nie można już otwierać chronionych plików.",
   "identity.browsers.howToAsk":
     "Aby poprosić o zatwierdzenie tej przeglądarki, otwórz w niej chroniony plik. Pojawi się opcja wysłania prośby.",
@@ -553,12 +555,12 @@ export default {
   "identity.platformLink.user": "Użytkownik: {user}",
   "identity.platformLink.account": "Konto obszaru roboczego",
   "identity.platformLink.organization": "Organizacja: {organization}",
-  "identity.platformLink.replyIn": "rozmowy, w których wspominasz {app}",
+  "identity.platformLink.replyIn": "rozmowy, w których wspominasz o {app}",
   "identity.platformLink.declined": "Odmówiono dostępu. Możesz zamknąć tę stronę.",
   "identity.platformLink.loading": "Sprawdzanie linku…",
   "identity.platformLink.done": "Konto czatu zostało połączone. Możesz wrócić do rozmowy.",
   "identity.platformLink.unavailable":
-    "Ten link został już użyty, wygasł lub jest niedostępny w tej organizacji. Wspomnij aplikację ponownie, aby uzyskać nowy link.",
+    "Ten link został już użyty, wygasł lub jest niedostępny w tej organizacji. Wspomnij o aplikacji ponownie, aby uzyskać nowy link.",
   "identity.platformLink.changed":
     "Twoje konto lub żądany dostęp uległy zmianie. Odśwież stronę, aby ponownie sprawdzić szczegóły.",
   "identity.platformLink.failed":
@@ -591,7 +593,7 @@ export default {
   "identity.platformTask.input": "Treść do użycia",
   "identity.platformTask.answer": "Odpowiedź Twojego agenta",
   "identity.platformTask.private":
-    "Agent odpowiedział tutaj tylko Tobie. Pozostali uczestnicy rozmowy zobaczą odpowiedź dopiero po jej opublikowaniu przez Ciebie.",
+    "Tę odpowiedź widzisz tylko Ty. Opublikowanie udostępni cały tekst wszystkim uczestnikom rozmowy, w tym osobom bez dostępu do źródła. Sprawdź treść przed udostępnieniem.",
   "identity.platformTask.post": "Opublikuj w rozmowie",
   "identity.platformTask.posted": "Trwa publikowanie Twojej odpowiedzi w rozmowie.",
   "identity.request.heading": "Prośby",
@@ -624,8 +626,7 @@ export default {
     "{who} prosi o możliwość {access, select, edit {edycji} comment {komentowania} other {otwarcia}} {named, select, yes {pliku „{name}”} other {pliku}}",
   "identity.request.message": "Wiadomość od wnioskodawcy",
   "identity.request.reply.body": "Odpowiedź do wysłania",
-  "identity.request.reply.revise":
-    "Otwórz prywatny czat z asystentem, skróć odpowiedź i ponownie poproś o zatwierdzenie.",
+  "identity.request.reply.revise": "Otwórz prywatny czat, skróć odpowiedź i ponownie poproś o zatwierdzenie.",
   "identity.request.openFile": "Otwórz plik",
   "identity.request.fact.for": "W imieniu",
   "identity.request.fact.resource": "Zasób",
@@ -644,7 +645,7 @@ export default {
   "identity.request.mail.body": "Treść e-maila",
   "identity.request.mail.empty": "(Pusta wiadomość)",
   "identity.request.mail.unavailable":
-    "Pełna treść e-maila jest niedostępna. Wczytaj wniosek ponownie. Jeśli podgląd nadal się nie wyświetla, poproś nadawcę o ponowne złożenie wniosku.",
+    "Pełna treść e-maila jest niedostępna. Wczytaj tę prośbę ponownie. Jeśli podgląd nadal się nie wyświetla, poproś nadawcę o jej ponowne wysłanie.",
   "identity.request.decider.taskOwner":
     "Wyznaczona osoba odpowiedzialna za zadanie lub, jeśli stanowisko jest nieobsadzone, obecni administratorzy organizacji",
   "identity.request.fact.guests": "Goście",
@@ -653,7 +654,7 @@ export default {
   "identity.request.calendar.approve":
     "Zatwierdź {action, select, create {zaplanowanie} update {zmiany} other {odwołanie}}",
   "identity.request.calendar.effect":
-    "Po zatwierdzeniu {action, select, create {wydarzenie zostanie dodane do kalendarza.} update {w wydarzeniu zostaną wprowadzone wskazane zmiany.} other {wydarzenie zostanie odwołane.}} Każda zmiana wniosku wymaga ponownego zatwierdzenia.",
+    "Po zatwierdzeniu {action, select, create {wydarzenie zostanie dodane do kalendarza.} update {w wydarzeniu zostaną wprowadzone wskazane zmiany.} other {wydarzenie zostanie odwołane.}} Każda zmiana prośby wymaga ponownego zatwierdzenia.",
   "identity.request.calendar.untitled": "Wydarzenie bez tytułu",
   "identity.request.calendar.scope": "Zakres zmian",
   "identity.request.calendar.scopeValue":
@@ -662,8 +663,8 @@ export default {
   "identity.request.organizationReview": "To zadanie organizacji wymaga decyzji wyznaczonego recenzenta.",
   "identity.request.calendar.name": "Kalendarz",
   "identity.request.calendar.event": "Wydarzenie",
-  "identity.request.calendar.current": "Obecna godzina",
-  "identity.request.calendar.proposed": "Proponowana godzina",
+  "identity.request.calendar.current": "Obecny termin",
+  "identity.request.calendar.proposed": "Proponowany termin",
   "identity.request.calendar.allDay": "Cały dzień",
   "identity.request.calendar.floating": "Czas lokalny każdego uczestnika",
   "identity.request.fact.attachments": "Załączniki",
@@ -689,7 +690,7 @@ export default {
     "{rule} ({level, select, deployment {ustawiona na poziomie wdrożenia} organization {ustawiona przez organizację} group {ustawiona przez grupę} person {ustawiona przez Ciebie} other {domyślna}})",
   "identity.request.fact.deciders": "Kto decyduje",
   "identity.request.fact.until": "Oczekiwanie do",
-  "identity.request.fact.decidedBy": "Osoba podejmująca decyzję",
+  "identity.request.fact.decidedBy": "Decyzja podjęta przez",
   "identity.request.quorumProgress": "Zatwierdzenia: {approved} / {required}",
   "identity.request.quorumApprovedBy": "Zatwierdzone przez",
   "identity.request.quorumNone": "Nie odnotowano jeszcze żadnych zatwierdzeń.",
@@ -700,7 +701,7 @@ export default {
   "identity.request.decider.administrators": "Administratorzy organizacji",
   "identity.request.state.waiting": "Oczekuje na decyzję",
   "identity.request.state.approved": "Zatwierdzono",
-  "identity.request.state.lapsed": "Nikt nie podjął decyzji na czas, więc wniosek wygasł.",
+  "identity.request.state.lapsed": "Nikt nie podjął decyzji na czas, więc prośba wygasła.",
   "identity.request.state.cancelled": "Wycofano",
   "identity.request.effect.confirmation":
     "Zatwierdzenie pozwala wykonać tylko tę czynność jeden raz. Każda zmiana wymaga ponownego zatwierdzenia.",
@@ -718,12 +719,13 @@ export default {
   "identity.request.reason": "Powód odrzucenia (opcjonalnie)",
   "identity.request.addReason": "Dodaj powód odrzucenia",
   "identity.request.decline": "Odrzuć",
-  "identity.request.cancel": "Wycofaj ten wniosek",
+  "identity.request.cancel": "Wycofaj tę prośbę",
   "identity.request.approve.once": "Zezwól tylko tym razem",
-  "identity.request.approve.mail": "Zatwierdź wysłanie do {count, plural, =1 {{recipient}} other {# odbiorców}}",
+  "identity.request.approve.mail":
+    "Zatwierdź wysłanie do {count, plural, =1 {{recipient}} one {# odbiorców} few {# odbiorców} many {# odbiorców} other {# odbiorców}}",
   "identity.request.approve.once.to": "Zezwól na jednorazowe wysłanie do {recipients}",
   "identity.request.approve.plan":
-    "Zezwól na {count, plural, one {tę czynność} few {te # czynności} other {tych # czynności}}",
+    "Zezwól na {count, plural, =1 {tę czynność} one {te # czynności} few {te # czynności} many {te # czynności} other {te # czynności}}",
   "identity.request.approve.access":
     "Zezwól użytkownikowi {who} na {access, select, edit {edycję} comment {komentowanie} other {otwieranie}} pliku",
   "identity.agents.title": "Uprawnienia i zatwierdzenia",
@@ -740,10 +742,10 @@ export default {
   "identity.agents.signInKind": "Aplikacja, do której logujesz się za pomocą swojego konta",
   "identity.agents.inOrganization": "W organizacji {organization}",
   "identity.agents.state.active": "Aktywne",
-  "identity.agents.state.paused": "Wstrzymano",
+  "identity.agents.state.paused": "Wstrzymane",
   "identity.agents.state.suspended": "Zawieszono",
   "identity.agents.pausedSince":
-    "Czat i zadania w tle są wstrzymane od {date}. Wcześniejsze czynności nadal możesz sprawdzić w dzienniku aktywności.",
+    "Czat i zadania w tle są wstrzymane od {date}. Wcześniejsze czynności możesz nadal sprawdzić w sekcji Aktywność.",
   "identity.agents.suspended": "Zawieszono do czasu przywrócenia aktywnego członkostwa w tej organizacji.",
   "identity.agents.insideMay": "Agent korzysta z Twoich uprawnień zgodnie z poniższymi regułami.",
   "identity.agents.pauseEffect":
@@ -757,7 +759,8 @@ export default {
   "identity.agents.signInOnly":
     "Aplikacja rozpoznaje Cię podczas logowania. Nie może wykonywać żadnych czynności w obszarze roboczym.",
   "identity.agents.itemsOf": "Co może robić {agent}",
-  "identity.agents.noItems": "Obecnie nie można nic zrobić. Wszystkie uprawnienia wygasły lub zostały cofnięte.",
+  "identity.agents.noItems":
+    "Nie może teraz wykonywać żadnych czynności. Wszystkie uprawnienia wygasły lub zostały cofnięte.",
   "identity.agents.everything": "Wszystkie operacje odczytu i zapisu dostępne na Twoim koncie",
   "identity.agents.everythingRead": "Odczyt wszystkiego, co możesz odczytać na swoim koncie",
   "identity.agents.toward.organization": "Tylko wobec osób z tej organizacji",
@@ -766,25 +769,25 @@ export default {
   "identity.agents.source.administrator": "Uprawnienia nadane przez administratora",
   "identity.agents.source.policy": "Uprawnienia nadane na mocy zasad organizacji",
   "identity.agents.ends": "Wygasa {date}",
-  "identity.agents.untilRevoked": "Do chwili cofnięcia przez Ciebie",
+  "identity.agents.untilRevoked": "Do czasu cofnięcia",
   "identity.agents.appointments": "Zlecenia",
   "identity.agents.appointmentsLead":
     "Sprawdź, co agent robi w Twoim imieniu na danym spotkaniu lub w pokoju bez pytania, o co pyta najpierw i czego nigdy nie robi. Wycofanie zlecenia obowiązuje od następnej czynności.",
   "identity.agents.appointmentsEnded":
-    "{count, plural, one {Zakończono # zlecenie} few {Zakończono # zlecenia} other {Zakończono # zleceń}}",
+    "{count, plural, one {Zakończono # zlecenie} few {Zakończono # zlecenia} many {Zakończono # zleceń} other {Zakończono # zlecenia}}",
   "identity.agents.appointment.title":
     "{role, select, host {Prowadzi} attendee {Uczestniczy za Ciebie} spaceAgent {Zarządza} other {Działa w Twoim imieniu}} — {place}",
   "identity.agents.appointment.place.rtc.call": "spotkanie",
   "identity.agents.appointment.place.chat.conversation": "pokój na czacie",
   "identity.agents.appointment.source":
-    "Zlecenie {source, select, consent {od Ciebie} administrator {od administratora} other {na podstawie reguły}}",
+    "{source, select, consent {Zlecone przez Ciebie} administrator {Zlecone przez administratora} other {Utworzone na podstawie reguły}}",
   "identity.agents.appointment.ended":
     "Zakończono {date}: {reason, select, stopped {wycofano zlecenie} expired {upłynął termin} place_ended {zakończono spotkanie lub zamknięto pokój} appointer_left {osoba zlecająca utraciła uprawnienia} agent_paused {wstrzymano Twojego agenta} removed {usunięto Twojego agenta} replaced {zastąpiono innym zleceniem} other {zakończono zlecenie}}",
   "identity.agents.appointment.free": "Bez pytania: {acts}",
   "identity.agents.appointment.ask": "Najpierw pyta: {acts}",
   "identity.agents.appointment.never": "Nigdy: {acts}",
   "identity.agents.revoke": "Cofnij",
-  "identity.agents.revokeOf": "Wycofaj zlecenie agenta {agent} w miejscu {place}",
+  "identity.agents.revokeOf": "Cofnij zlecenie agenta {agent} ({place})",
   "identity.agents.confirms": "Pyta przed każdym użyciem",
   "identity.agents.takeBack": "Cofnij",
   "identity.agents.takeBackOf": "Cofnij agentowi {agent} w organizacji {organization}: {what}",
@@ -798,7 +801,8 @@ export default {
   "identity.agents.narrowConfirm": "Pytaj mnie przed każdym użyciem",
   "identity.agents.save": "Zapisz",
   "identity.agents.cancel": "Anuluj",
-  "identity.agents.ended": "Wygasłe lub cofnięte uprawnienia: {count, number}",
+  "identity.agents.ended":
+    "{count, plural, one {# wygasłe lub cofnięte uprawnienie} few {# wygasłe lub cofnięte uprawnienia} many {# wygasłych lub cofniętych uprawnień} other {# wygasłego lub cofniętego uprawnienia}}",
   "identity.agents.takenBack": "Cofnięto {date}",
   "identity.agents.expired": "Wygasło {date}",
   "identity.agents.disconnect": "Rozłącz",
@@ -839,16 +843,18 @@ export default {
   "identity.agents.todayAt": "Dzisiaj o {time}",
   "identity.agents.task.person": "{when} agent {agent} wykonał w Twoim imieniu tę czynność: {what}.",
   "identity.agents.task.organization": "{when} agent {agent} wykonał w imieniu organizacji tę czynność: {what}.",
-  "identity.agents.task.andMore": "{what} i jeszcze {count, plural, one {# krok} few {# kroki} other {# kroków}}",
-  "identity.agents.task.done": "{count, plural, one {Gotowe.} few {Ukończono # kroki.} other {Ukończono # kroków.}}",
+  "identity.agents.task.andMore":
+    "{what} i jeszcze {count, plural, one {# krok} few {# kroki} many {# kroków} other {# kroku}}",
+  "identity.agents.task.done":
+    "{count, plural, one {Gotowe.} few {Ukończono # kroki.} many {Ukończono # kroków.} other {Ukończono # kroku.}}",
   "identity.agents.task.waiting":
-    "{count, plural, one {# krok czeka na odpowiedź.} few {# kroki czekają na odpowiedź.} other {# kroków czeka na odpowiedź.}}",
+    "{count, plural, one {# krok czeka na odpowiedź.} few {# kroki czekają na odpowiedź.} many {# kroków czeka na odpowiedź.} other {# kroku czeka na odpowiedź.}}",
   "identity.agents.task.refused":
-    "{count, plural, one {Odrzucono # krok.} few {Odrzucono # kroki.} other {Odrzucono # kroków.}}",
+    "{count, plural, one {Odrzucono # krok.} few {Odrzucono # kroki.} many {Odrzucono # kroków.} other {Odrzucono # kroku.}}",
   "identity.agents.task.failed":
-    "{count, plural, one {# krok nie powiódł się.} few {# kroki nie powiodły się.} other {# kroków nie powiodło się.}}",
+    "{count, plural, one {Nie powiódł się # krok.} few {Nie powiodły się # kroki.} many {Nie powiodło się # kroków.} other {Nie powiodło się # kroku.}}",
   "identity.agents.task.decided":
-    "Agent podjął {count, plural, one {# decyzję} few {# decyzje} other {# decyzji}} bez wykonywania czynności.",
+    "Agent podjął {count, plural, one {# decyzję} few {# decyzje} many {# decyzji} other {# decyzji}} bez wykonywania czynności.",
   "identity.agents.task.running": "Nadal trwa.",
   "identity.agents.state.done": "Ukończono",
   "identity.agents.state.waiting": "Oczekiwanie",
@@ -871,7 +877,7 @@ export default {
   "identity.agents.from.mention": "Wzmianka na czacie",
   "identity.agents.from.mcp": "Asystent AI (MCP)",
   "identity.agents.from.http": "Program (HTTP API)",
-  "identity.agents.from.cli": "Wiersz polecenia",
+  "identity.agents.from.cli": "Wiersz poleceń",
   "identity.agents.from.automation": "Przepływ lub zaplanowane zadanie",
   "identity.agents.from.page": "Strona obszaru roboczego",
   "identity.agents.fromNamed": "{from}: {name}",
@@ -879,7 +885,8 @@ export default {
   "identity.agents.skill": "Umiejętność",
   "identity.agents.operationId": "Operacja",
   "identity.agents.grantId": "Nadanie uprawnień",
-  "identity.agents.grantItems": "{count, plural, one {# element} few {# elementy} other {# elementów}}",
+  "identity.agents.grantItems":
+    "{count, plural, one {# element} few {# elementy} many {# elementów} other {# elementu}}",
   "identity.agents.underRules": "Zgodnie z regułami Twojego agenta",
   "identity.agents.steps": "Kroki",
   "identity.agents.step.capability": "Funkcja",
@@ -896,7 +903,7 @@ export default {
     "Oczekiwanie na decyzję w sprawie wniosku {request}. Odpowiedz na stronie rozpatrywania wniosków.",
   "identity.agents.step.rule": "Reguła {rule}, {level}",
   "identity.agents.step.why.sign_in": "Agent nie był zalogowany.",
-  "identity.agents.step.why.approve_yourself": "Nie udzielono Twojej zgody na tę czynność.",
+  "identity.agents.step.why.approve_yourself": "Brak Twojej zgody na tę czynność.",
   "identity.agents.step.why.ask_resource_owner": "Nie masz dostępu. Właściciel może Ci go przyznać.",
   "identity.agents.step.why.ask_admin": "Administrator musi zezwolić na tę czynność.",
   "identity.agents.step.why.forbidden_by_policy": "Reguła zabrania tej czynności.",
@@ -913,17 +920,17 @@ export default {
   "identity.agents.sa.none": "To konto usługi nie wykonało jeszcze żadnych czynności.",
   "identity.connect.agentsTitle": "Co mogą robić Twoi asystenci",
   "identity.connect.agentsLead":
-    "Sprawdź dostęp każdego asystenta lub aplikacji, zmień uprawnienia albo rozłącz połączenie.",
+    "Sprawdź dostęp każdego asystenta lub aplikacji, zmień uprawnienia albo zakończ połączenie.",
   "identity.connect.agentsOpen": "Uprawnienia i zatwierdzenia",
   "identity.agents.scopes": "Uprawnienia tokenów: {scopes}",
   "identity.agents.step.sources":
-    "Przed podjęciem decyzji agent sprawdził {count, plural, one {# źródło} few {# źródła} other {# źródeł}}.",
+    "Przed podjęciem decyzji agent sprawdził {count, plural, one {# źródło} few {# źródła} many {# źródeł} other {# źródła}}.",
   "identity.agents.unnamed": "zasób niewidoczny dla Ciebie w tym miejscu",
   "identity.agents.activityIn":
     "Czynności agentów w Twoim imieniu w organizacji {organization}. Aby zobaczyć aktywność w innej organizacji, przełącz ją w menu konta.",
   "identity.agents.step.resource": "Zasób",
   "identity.platformSetup.lead":
-    "Połącz komunikatory używane w firmie. Webhook wysyła wiadomości do jednej rozmowy. Aplikacja zainstalowana na koncie firmy może pisać w wielu rozmowach i odbierać wzmianki.",
+    "Skonfiguruj aplikację, aby członkowie mogli pisać do swojego agenta lub wspominać o nim w grupie. Każdy członek łączy własne konto. Aby wysyłać jednokierunkowe powiadomienia do jednej rozmowy, dodaj webhook.",
   "identity.platformTarget.title": "Miejsca docelowe",
   "identity.platformTarget.lead":
     "Rozmowy na platformach czatu, do których członkowie mogą wysyłać wiadomości. Widzą tylko nazwy, bez adresów i identyfikatorów.",
@@ -1053,26 +1060,26 @@ export default {
   "identity.sessions.title": "Kontrola sesji",
   "identity.sessions.saved": "Zapisano. Zmiana zacznie obowiązywać od kolejnego żądania każdego użytkownika.",
   "identity.sessions.hours": "{count, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}}",
-  "identity.sessions.days": "{count, plural, one {# dzień} other {# dni}}",
+  "identity.sessions.days": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
   "identity.sessions.web.title": "Kontrola sesji obszaru roboczego",
   "identity.sessions.web.lead":
     "Czas do ponownego logowania do obszaru roboczego w przeglądarce. Na każdym urządzeniu starsze sesje zostaną zakończone przy następnym żądaniu.",
-  "identity.sessions.web.label": "Czas trwania sesji internetowej",
+  "identity.sessions.web.label": "Czas trwania sesji w przeglądarce",
   "identity.sessions.apps.title": "Połączone aplikacje i programy",
   "identity.sessions.apps.lead":
-    "Czas do ponownego logowania w połączonej aplikacji, asystencie lub wierszu polecenia. Po tym czasie tokeny są odrzucane, a aplikacja prosi o ponowne logowanie. Nadane uprawnienia pozostają w mocy. Konta usług używają własnych danych logowania i nie podlegają temu ograniczeniu.",
-  "identity.sessions.apps.scope": "Zakres zmian",
+    "Czas do ponownego logowania w połączonej aplikacji, asystencie lub wierszu poleceń. Po tym czasie tokeny są odrzucane, a aplikacja prosi o ponowne logowanie. Nadane uprawnienia pozostają w mocy. Konta usług używają własnych danych logowania i nie podlegają temu ograniczeniu.",
+  "identity.sessions.apps.scope": "Dotyczy",
   "identity.sessions.apps.scope.administration": "Aplikacje z uprawnieniami administratora",
   "identity.sessions.apps.scope.all": "Wszystkie połączone aplikacje",
   "identity.sessions.apps.scopeNote":
-    "Pozostałe aplikacje stosują czas trwania sesji internetowej. Zaufany terminal zachowuje własny okres zaufania, chyba że ma uprawnienia administratora.",
+    "Pozostałych aplikacji dotyczy czas trwania sesji w przeglądarce. Zaufany terminal zachowuje własny okres zaufania, chyba że ma uprawnienia administratora.",
   "identity.sessions.apps.label": "Ponowne logowanie co",
   "identity.sessions.apps.exempt": "Wyłącz zaufane aplikacje z tego wymogu",
   "identity.sessions.apps.exemptNote":
     "Aplikacje oznaczone jako zaufane w kontroli dostępu aplikacji działają do końca ważności uprawnień.",
   "identity.sessions.members.title": "Urządzenia z aktywną sesją",
   "identity.sessions.members.lead":
-    "Sprawdź, gdzie członek jest zalogowany do tej organizacji. Wyloguj go z jednej przeglądarki lub ze wszystkich przeglądarek i aplikacji, które połączył w tej organizacji. Sesje w innych organizacjach nie są wyświetlane ani zmieniane. Może natychmiast zalogować się ponownie. Aby temu zapobiec, zawieś lub usuń członka w sekcji Użytkownicy.",
+    "Sprawdź, gdzie członek jest zalogowany do tej organizacji. Wyloguj go z jednej przeglądarki albo z całej organizacji (ze wszystkich przeglądarek i połączonych w niej aplikacji). Sesje w innych organizacjach nie są wyświetlane ani zmieniane. Użytkownik może natychmiast zalogować się ponownie — aby temu zapobiec, zawieś go lub usuń w sekcji Użytkownicy.",
   "identity.sessions.members.member": "Członek",
   "identity.sessions.members.choose": "Wybierz członka",
   "identity.sessions.members.none": "Użytkownik {name} nie jest zalogowany do tej organizacji na żadnym urządzeniu.",
@@ -1082,12 +1089,12 @@ export default {
   "identity.sessions.members.device": "Urządzenie",
   "identity.sessions.members.signedIn": "Czas logowania",
   "identity.sessions.members.lastUsed": "Ostatnie użycie",
-  "identity.sessions.members.ends": "Koniec",
-  "identity.sessions.members.signOut": "Wyloguj się",
+  "identity.sessions.members.ends": "Wygasa",
+  "identity.sessions.members.signOut": "Wyloguj",
   "identity.sessions.members.signOutOf": "Wyloguj użytkownika {name} z urządzenia {device}",
   "identity.sessions.members.signOutAll": "Wyloguj z tej organizacji",
   "identity.sessions.members.apps":
-    "{count, plural, =0 {Brak połączonych aplikacji} one {# połączona aplikacja} few {# połączone aplikacje} other {# połączonych aplikacji}} w tej organizacji.",
+    "{count, plural, =0 {Brak połączonych aplikacji} one {# połączona aplikacja} few {# połączone aplikacje} many {# połączonych aplikacji} other {# połączonej aplikacji}} w tej organizacji.",
   "identity.sessions.members.allTitle": "Wylogować użytkownika {name} z tej organizacji?",
   "identity.sessions.members.allNotice":
     "Użytkownik {name} musi zalogować się ponownie w każdej przeglądarce z sesją tej organizacji. Nie przełączy się tu ze starszych sesji innych organizacji. Połączone tu aplikacje i ich kolejki zadań zatrzymają się do czasu ponownego logowania. Uprawnienia pozostaną ważne. Sesje w innych organizacjach nie zostaną zmienione.",
@@ -1095,7 +1102,7 @@ export default {
   "identity.sessions.deviceUnknown": "Nieznane urządzenie",
   "identity.sessions.endedOne": "Wylogowano użytkownika {name} z tego urządzenia.",
   "identity.sessions.endedAll":
-    "Wylogowano użytkownika {name} z tej organizacji. Sesje: {sessions, number}, aplikacje: {apps, number}.",
+    "Wylogowano użytkownika {name} z tej organizacji ({sessions, plural, one {# sesja} few {# sesje} many {# sesji} other {# sesji}} i {apps, plural, one {# aplikacja} few {# aplikacje} many {# aplikacji} other {# aplikacji}}).",
   "identity.auth.title": "Uwierzytelnianie",
   "identity.auth.saved": "Zapisano. Zmiana zacznie obowiązywać od kolejnego żądania każdego użytkownika.",
   "identity.auth.twoStep": "Weryfikacja dwuetapowa",
@@ -1146,7 +1153,7 @@ export default {
   "identity.auth.passkeyRemoved": "Usunięto klucz dostępu „{name}” użytkownika {member} i zakończono jego sesje.",
   "identity.auth.keylessTitle": "Wymagać kluczy bezpieczeństwa od wszystkich?",
   "identity.auth.keylessNotice":
-    "Administratorzy bez klucza bezpieczeństwa ({count, number}): {names}. Gdy klucz będzie wymagany, dostępny będzie tylko krok dodawania klucza. W razie utraty klucza musi go usunąć inny administrator.",
+    "{count, plural, one {Ten administrator nie ma klucza bezpieczeństwa} few {Następujący administratorzy nie mają klucza bezpieczeństwa} many {Następujący administratorzy nie mają klucza bezpieczeństwa} other {Następujący administratorzy nie mają klucza bezpieczeństwa}}: {names}. Gdy klucz będzie wymagany, dostępny będzie tylko krok dodawania klucza. W razie utraty klucza musi go usunąć inny administrator.",
   "identity.auth.requireAnyway": "Wymagaj mimo to",
   "identity.passwords.title": "Zarządzanie hasłami",
   "identity.passwords.saved":
@@ -1188,7 +1195,7 @@ export default {
     "Niezależnie od długości odrzucane są hasła popularne, łatwe do odgadnięcia lub utworzone z imienia i nazwiska albo adresu członka.",
   "identity.passwords.history": "Zapamiętane hasła",
   "identity.passwords.historyCount":
-    "{count, plural, one {Bieżące hasło} few {Ostatnie # hasła} other {Ostatnich # haseł}}",
+    "{count, plural, one {Bieżące hasło} few {Ostatnie # hasła} many {Ostatnich # haseł} other {Ostatniego # hasła}}",
   "identity.transport.title": "Połączenia szyfrowane",
   "identity.transport.saved": "Zapisano. Zmiana obowiązuje od następnego żądania.",
   "identity.transport.policy": "Zasady transmisji",
@@ -1227,7 +1234,7 @@ export default {
   "identity.ssoPage.domainsNote":
     "Domeny oddzielone przecinkami (np. acme.example). Dozwolone są wyłącznie zweryfikowane adresy z tych domen.",
   "identity.ssoPage.configuration": "Konfiguracja",
-  "identity.ssoPage.secretSet": "Klucz tajny klienta zapieczętowany",
+  "identity.ssoPage.secretSet": "Klucz tajny klienta zabezpieczony",
   "identity.ssoPage.publicClient": "Klient publiczny (PKCE)",
   "identity.ssoPage.certFingerprint": "SHA-256 certyfikatu: {fingerprint}…",
   "identity.ssoPage.setup": "Informacje o konfiguracji",
@@ -1239,7 +1246,7 @@ export default {
   "identity.ssoPage.spEntityId": "Identyfikator jednostki SP",
   "identity.ssoPage.acsUrl": "Adres URL usługi odbioru asercji (ACS)",
   "identity.ssoPage.metadataUrl": "Adres URL metadanych XML dostawcy SP",
-  "identity.ssoPage.callbackUrl": "Adres URL przekierowania (wywołanie zwrotne)",
+  "identity.ssoPage.callbackUrl": "Adres URL przekierowania (wywołania zwrotnego)",
   "identity.ssoPage.downloadMetadata": "Otwórz metadane XML dostawcy SP",
   "identity.ssoPage.clientSecretOptional": "Klucz tajny klienta (opcjonalnie)",
   "identity.ssoPage.secretKeepHint": "Zostaw puste, aby zachować zapieczętowany klucz tajny klienta",
@@ -1251,17 +1258,17 @@ export default {
   "identity.ssoPage.certKeepHint": "Zostaw puste, aby zachować bieżący certyfikat",
   "identity.ssoPage.enableNow": "Włącz logowanie przez tego dostawcę",
   "identity.ssoPage.removeProviderNotice":
-    "Dostawca {name} i zapieczętowane klucze tajne klienta zostaną usunięte. Członkowie nie będą się już mogli logować przez tego dostawcę.",
+    "Dostawca {name} oraz zapieczętowany klucz tajny klienta zostaną usunięte. Członkowie nie będą już mogli logować się przez tego dostawcę.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
   "identity.ssoPage.ssoUrlPlaceholder": "https://idp.acme.example/sso",
   "identity.agents.place": "Miejsce",
   "identity.agents.appointedBy": "Osoba wyznaczająca",
-  "identity.agents.delegationId": "Identyfikator zlecenia",
+  "identity.agents.delegationId": "Identyfikator delegacji",
   "identity.agents.filterPlace": "Filtruj aktywność według miejsca",
   "identity.agents.filterAll": "Cała aktywność",
-  "identity.agents.filterPlaces": "Spotkania i pokoje",
+  "identity.agents.filterPlaces": "Spotkania i przestrzenie",
   "identity.scim.title": "Aprowizacja SCIM",
   "identity.scim.lead":
     "Połącz Okta, Microsoft Entra ID lub Google Cloud Identity przez SCIM 2.0, aby automatycznie tworzyć użytkowników, działy i grupy oraz natychmiast unieważniać sesje po dezaktywacji konta.",
@@ -1285,10 +1292,10 @@ export default {
   "identity.scim.colExpires": "Data wygaśnięcia",
   "identity.scim.colState": "Stan",
   "identity.scim.never": "Nigdy",
-  "identity.scim.state.active": "Ważny",
-  "identity.scim.state.revoked": "Cofnięto",
-  "identity.scim.state.expired": "Wygasło",
-  "identity.scim.revoke": "Cofnij",
+  "identity.scim.state.active": "Aktywny",
+  "identity.scim.state.revoked": "Unieważniony",
+  "identity.scim.state.expired": "Wygasły",
+  "identity.scim.revoke": "Unieważnij",
   "identity.scim.revokeOf": "Unieważnij {name}",
   "identity.scim.createDialogTitle": "Utwórz token Bearer SCIM",
   "identity.scim.tokenNameLabel": "Nazwa tokenu",
@@ -1319,7 +1326,7 @@ export default {
   "identity.agents.pending.discard": "Odrzuć",
   "identity.agents.pending.undo": "Cofnij",
   "identity.agents.pending.openToConfirm": "Aby potwierdzić zmianę, najpierw otwórz szczegóły.",
-  "identity.agents.pending.cannotUndo": "Po potwierdzeniu nie można cofnąć tej czynności.",
+  "identity.agents.pending.cannotUndo": "Po potwierdzeniu nie można cofnąć tej zmiany.",
   "identity.agents.pending.conflict":
     "Plik zmienił się od czasu przygotowania tej zmiany. Przed potwierdzeniem sprawdź szczegóły.",
   "identity.agents.pending.confirmedNotice": "Potwierdzono i zastosowano zmianę.",
@@ -1328,13 +1335,13 @@ export default {
   "identity.agents.pending.recentConfirmed": "Ostatnio potwierdzone (można cofnąć)",
   "identity.agents.pending.cellsRemoved": "Usunięte komórki: {count}",
   "identity.agents.pending.reachesExternal": "Dociera do osób spoza organizacji",
-  "identity.admin.security.apps.name": "Kontrola dostępu aplikacji",
+  "identity.admin.security.apps.name": "Kontrola dostępu do aplikacji",
   "identity.admin.identity.platforms.name": "Platformy czatu",
   "identity.app.connect.name": "Ustawienia MCP / CLI",
   "identity.app.security.name": "Logowanie i bezpieczeństwo",
   "identity.admin.apps.web.name": "Aplikacje internetowe i mobilne",
-  "identity.app.platform-link.name": "Połącz swoje konto czatu",
-  "identity.app.requests.name": "Prośby",
+  "identity.app.platform-link.name": "Połącz konto czatu",
+  "identity.app.requests.name": "Wnioski",
   "identity.app.platform-task.name": "Zadanie agenta obszaru roboczego",
   "identity.app.agents.name": "Uprawnienia i zatwierdzenia",
   "identity.admin.identity.sessions.name": "Kontrola sesji",
@@ -1345,7 +1352,7 @@ export default {
   "identity.admin.identity.scim.name": "Aprowizacja SCIM",
   "identity.setup.administrator.title": "Administrator i organizacja",
   "identity.setup.administrator.description":
-    "Ustaw administratora obszaru roboczego i sposób logowania oraz nazwę, język, formaty i strefę czasową organizacji.",
+    "Skonfiguruj konto administratora obszaru roboczego i sposób jego logowania, a także nazwę, język, formaty oraz strefę czasową organizacji.",
   "identity.platformSetup.choose": "Wybierz platformę",
   "identity.platformSetup.createApp": "Utwórz aplikację",
   "identity.platformSetup.enterCredentials": "Wprowadź dane uwierzytelniające",
@@ -1359,7 +1366,7 @@ export default {
   "identity.platformSetup.feishuPrepare":
     "Znajdź App ID i App Secret w sekcji Credentials & Basic Info. Wpisz je tutaj w następnym kroku.",
   "identity.platformSetup.network":
-    "Utrzymuj działający proces roboczy z wychodzącym dostępem HTTPS i WebSocket. Członkowie muszą mieć możliwość otwarcia adresu URL obszaru roboczego.",
+    "Utrzymuj działający proces roboczy z dostępem wychodzącym HTTPS i WebSocket. Członkowie muszą mieć możliwość otwarcia adresu URL obszaru roboczego.",
   "identity.platformSetup.callbackHelp":
     "Wybierz tę opcję, gdy platforma ma dostęp do Twojego publicznego punktu końcowego HTTPS.",
   "identity.platformSetup.import": "Importuj do Slacka",
@@ -1368,7 +1375,7 @@ export default {
   "identity.platformSetup.feishuKeys":
     "Skopiuj App ID i App Secret z sekcji Credentials & Basic Info dla tej samej aplikacji niestandardowej.",
   "identity.platformSetup.secretHint":
-    "Zapisanie weryfikuje tożsamość bota po podaniu wymaganych danych uwierzytelniających. Zapisane klucze tajne nie są już nigdy wyświetlane.",
+    "Zapisanie ustawień weryfikuje tożsamość bota po podaniu wymaganych danych uwierzytelniających. Zapisane klucze tajne nie są już nigdy wyświetlane.",
   "identity.platformSetup.apply": "Poproś o uprawnienia",
   "identity.platformSetup.applyHint":
     "W sekcji Permissions wybierz uprawnienia dzierżawy (tenant permissions) i wyszukaj każdy z poniższych kodów. W razie potrzeby prześlij do zatwierdzenia.",
@@ -1420,7 +1427,7 @@ export default {
     "Przed wygenerowaniem konfiguracji ustaw WORKSPACE_URL na publiczny adres HTTPS obszaru roboczego.",
   "identity.platformSetup.change": "Zmień metodę połączenia",
   "identity.platformSetup.switchNote":
-    "Spowoduje to zatrzymanie bieżącego połączenia i wyczyszczenie powiązanych z nim danych uwierzytelniających. Wspólne dane i połączone konta zostaną zachowane. Zaktualizuj również ustawienia aplikacji na platformie.",
+    "Spowoduje to zatrzymanie bieżącego połączenia i wyczyszczenie danych uwierzytelniających używanych wyłącznie przez tę metodę. Wspólne dane i połączone konta zostaną zachowane. Zaktualizuj również ustawienia aplikacji na platformie.",
   "identity.platformSetup.connecting": "Oczekiwanie na połączenie",
   "identity.platformSetup.console": "Otwórz konsolę dewelopera {platform}",
   "identity.platformSetup.teamHint":
@@ -1442,7 +1449,7 @@ export default {
   "identity.platformSetup.feishuCallback":
     "Najpierw zapisz tutaj Verification Token i Encrypt Key. W sekcji Events & Callbacks wpisz wygenerowany adres URL żądania i dodaj te zdarzenia.",
   "identity.platformSetup.feishuInstall":
-    "Utwórz wersję, określ kto może używać aplikacji i prześlij ją do publikacji.",
+    "Utwórz wersję, określ, kto może używać aplikacji, i prześlij ją do publikacji.",
   "identity.platformSetup.tryBot": "Przetestuj na czacie",
   "identity.platformSetup.reference": "Sprawdź uprawnienia i zdarzenia (zakresy bota: {count})",
   "identity.platformSetup.checkCredentials":
@@ -1453,12 +1460,12 @@ export default {
     "Aby połączyć konto, napisz bezpośrednio do bota organizacji lub wspomnij o nim na wewnętrznym kanale. Otwórz jednorazowy link wysłany wyłącznie do Ciebie. Jeśli wygasł, poproś bota ponownie.",
   "identity.platformLink.remove": "Odłącz",
   "identity.platformLink.stop":
-    "To konto czatu utraci dostęp do Twojego agenta. Wspomnij bota ponownie, aby połączyć się znowu.",
+    "To konto czatu utraci dostęp do Twojego agenta. Wspomnij o bocie ponownie, aby znów je połączyć.",
   "identity.platformLink.confirmRemove": "Potwierdź odłączenie",
   "identity.platformLink.privacy":
     "Zezwól botowi na odpowiadanie na Twoje wiadomości bezpośrednie i wzmianki w grupach. Twój agent korzysta z Twoich uprawnień obszaru roboczego. Odpowiedzi oparte na danych obszaru roboczego pozostają prywatne, dopóki nie postanowisz ich udostępnić.",
   "identity.platformLink.next":
-    "Wyślij swoje żądanie ponownie. W grupie za każdym razem wspomnij bota. Użyj prywatnego linku do zadania, aby przejrzeć działania lub udostępnić odpowiedź.",
+    "Wyślij prośbę ponownie. W grupie za każdym razem wspomnij o bocie. Użyj prywatnego linku do zadania, aby przejrzeć działania lub udostępnić odpowiedź.",
   "identity.platformLink.manage": "Zarządzaj kontami czatu w sekcji Moi agenci",
   "identity.platformName.dingtalk": "DingTalk",
   "identity.platformTask.kept": "Ta odpowiedź pozostała prywatna.",

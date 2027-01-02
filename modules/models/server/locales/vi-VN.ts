@@ -1,21 +1,21 @@
 export default {
-  "models.learning.proposal.accept": "Đồng ý",
-  "models.learning.proposal.enable": "Đồng ý và bật",
+  "models.learning.proposal.accept": "Chấp nhận",
+  "models.learning.proposal.enable": "Chấp nhận và bật",
   "models.learning.proposal.decline": "Từ chối",
   "models.learning.proposal.weekly":
-    "Lịch đề xuất vào {weekday} hằng tuần lúc 09:00 ({zone}). Bạn có thể đổi giờ trước khi bật. Chỉ chấp nhận sẽ lưu bản nháp chưa bật. Từ chối sẽ không tạo quy trình.",
+    "Đề xuất chạy vào {weekday} hằng tuần lúc 09:00 ({zone}). Bạn có thể đổi giờ trong phần đề xuất công việc trước khi bật. “Chấp nhận và bật” dùng giờ bạn chọn. “Chấp nhận” lưu bản nháp chưa kích hoạt trong Luồng công việc. “Từ chối” sẽ không tạo luồng nào.",
   "models.learning.proposal.weeklyTime": "Mỗi {weekday} lúc {time} ({zone}).",
   "models.learning.proposal.saveDraft": "Lưu bản nháp",
   "models.learning.proposal.enableWeekly": "Bật hằng tuần",
-  "models.learning.proposal.varying": "Giờ làm việc thay đổi. Lưu bản nháp hoặc chọn thời gian trước khi bật.",
+  "models.learning.proposal.varying": "Thời gian không cố định. Hãy lưu bản nháp ngay hoặc chọn giờ trước khi bật.",
   "models.learning.proposal.manual":
-    "Bản xem trước không thay đổi dữ liệu. Mỗi lần chạy thủ công có thể gửi một yêu cầu và thông báo cho người phê duyệt và người nhận bản sao. Con người quyết định.\n{paths}",
+    "Bản xem trước không thay đổi dữ liệu. Mỗi lần chạy thủ công có thể gửi một yêu cầu và thông báo cho người xem xét và người nhận bản sao. Quyết định thuộc về con người.\n{paths}",
   "models.learning.proposal.preview": "Xem trước",
-  "models.learning.proposal.saved": "Mở quy trình đã lưu",
-  "models.learning.proposal.inactive": "Đã lưu nhưng chưa bật. Kiểm tra các bước và lịch trong Quy trình.",
-  "models.learning.proposal.active": "Đã bật quy trình. Kiểm tra điều kiện kích hoạt và các bước trong Quy trình.",
-  "models.learning.proposal.route": "Xem xét quy trình phê duyệt từ {count} yêu cầu",
-  "models.learning.proposal.pair": "Chọn kỹ năng thủ công, lịch trình hoặc cả hai. Xác nhận từng lựa chọn.",
+  "models.learning.proposal.saved": "Mở luồng đã lưu",
+  "models.learning.proposal.inactive": "Đã lưu nhưng chưa bật. Kiểm tra các bước và lịch trong Luồng công việc.",
+  "models.learning.proposal.active": "Đã bật luồng. Kiểm tra điều kiện kích hoạt và các bước trong Luồng công việc.",
+  "models.learning.proposal.route": "Xem xét lộ trình phê duyệt rút ra từ {count} yêu cầu",
+  "models.learning.proposal.pair": "Chọn kỹ năng thủ công, lịch trình hoặc cả hai. Mỗi lựa chọn đều cần bạn phê duyệt.",
   "models.connect.key":
     "Nhà cung cấp đã từ chối khóa (401). Không có dữ liệu nào được lưu. Hãy kiểm tra khóa API rồi thử lại.",
   "models.connect.denied":
@@ -41,16 +41,16 @@ export default {
   "models.feature.withheld":
     "Bản triển khai này không cung cấp {name}. Quản trị viên có thể cung cấp bằng cách bỏ {id} khỏi {setting}.",
   "models.learning.erasure.notify.body":
-    "Một người đóng góp đã yêu cầu xóa dữ liệu học tập của họ trong {count, number} phiên bản đã xuất ({releases}). Các phiên bản sau sẽ loại trừ dữ liệu này. Cần huấn luyện lại các mô hình bên ngoài đã dùng dữ liệu đó.",
-  "models.learning.erasure.notify.title": "Việc xóa dữ liệu học tập ảnh hưởng đến các phiên bản tập dữ liệu đã xuất",
+    "Một người đóng góp đã yêu cầu xóa dữ liệu học có trong {count, plural, other {# bản phát hành đã xuất}} ({releases}). Các bản phát hành sau sẽ loại trừ dữ liệu này; các mô hình đã huấn luyện bên ngoài cần được huấn luyện lại.",
+  "models.learning.erasure.notify.title": "Việc xóa dữ liệu học ảnh hưởng đến các bản phát hành tập dữ liệu đã xuất",
   "models.learning.proposal.flow.body":
-    "Bạn đã chạy {label} vào {weekday} trong {count, number} tuần liên tiếp. Xem xét và chấp nhận đề xuất trong Dữ liệu học tập của bạn để tạo bản nháp quy trình theo lịch.",
+    "Hệ thống ghi nhận bạn đã chạy {label} vào {weekday} trong {count} tuần liên tiếp. Xem xét và chấp nhận trong Dữ liệu học của bạn để tạo bản nháp Luồng theo lịch.",
   "models.learning.proposal.flow.friday": "thứ Sáu",
   "models.learning.proposal.flow.monday": "thứ Hai",
   "models.learning.proposal.flow.saturday": "thứ Bảy",
   "models.learning.proposal.flow.sunday": "Chủ nhật",
   "models.learning.proposal.flow.thursday": "thứ Năm",
-  "models.learning.proposal.flow.title": "Bạn tổng hợp {label} vào {weekday} hằng tuần. Tạo quy trình tự động?",
+  "models.learning.proposal.flow.title": "Bạn tổng hợp {label} vào {weekday} hằng tuần. Tạo thành luồng?",
   "models.learning.proposal.flow.tuesday": "thứ Ba",
   "models.learning.proposal.flow.wednesday": "thứ Tư",
   "models.member.denied":
@@ -58,10 +58,10 @@ export default {
   "models.member.failed": "Không thể xác minh hoặc kết nối với mô hình cá nhân. Kiểm tra khóa và mô hình.",
   "models.provider.degraded.body":
     "Các nhà cung cấp mô hình cho {use} hiện không khả dụng. Các quy tắc thường lệ vẫn chạy mà không cần mô hình AI.",
-  "models.provider.degraded.title": "Mô hình AI không khả dụng, chỉ áp dụng quy tắc",
+  "models.provider.degraded.title": "Mô hình AI không khả dụng — chuyển sang chế độ chỉ dùng quy tắc",
   "models.provider.limited.body":
     "Nhà cung cấp đang giới hạn tần suất yêu cầu tới các mô hình dùng cho {use} (429). Hãy thử lại sau. Các quy trình tự động dựa trên quy tắc vẫn hoạt động.",
-  "models.provider.limited.title": "Tạm thời giới hạn tần suất yêu cầu tới mô hình AI",
+  "models.provider.limited.title": "Mô hình AI tạm thời bị giới hạn tần suất yêu cầu",
   "models.release.guardrail.breach.body":
     "Đã vượt ngưỡng quy định về quy trình hoặc sự chú ý nên toàn bộ đợt triển khai cho phòng ban đã được hoàn tác. Xem chi tiết trong lịch sử phát hành AI.",
   "models.release.guardrail.breach.title": "P0: Đã tự động hoàn tác bản phát hành AI {release}",

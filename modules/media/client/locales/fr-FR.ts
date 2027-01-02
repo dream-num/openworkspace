@@ -28,15 +28,16 @@ export default {
     "La réponse du modèle était inutilisable. Aucune modification n’a été appliquée. Réessayez.",
   "images.import.animated":
     "Les images animées ne sont pas modifiables ici, car seule la première image serait conservée.",
-  "images.import.bytes": "Sans serveur d’espace de travail, la taille des images modifiables est limitée à 24 Mo.",
+  "images.import.bytes":
+    "Sans le serveur de l’espace de travail, la taille des images modifiables est limitée à 24 Mo.",
   "images.import.decode": "Impossible de lire cette image.",
   "images.import.heic":
-    "Cet espace ne peut pas lire les images HEIC. Un administrateur peut ajouter un lecteur. Vous pouvez aussi enregistrer l’image en JPEG ou PNG et l’importer.",
+    "Cet espace de travail ne dispose d’aucun lecteur pour les images HEIC. Un administrateur peut en ajouter un, ou vous pouvez enregistrer l’image au format JPEG ou PNG et l’importer.",
   "images.import.large": "Cette image est trop volumineuse pour être modifiée ici.",
   "images.import.pages":
     "Les fichiers TIFF multipages ne sont pas modifiables ici, car seule la première page serait conservée.",
   "images.import.renderer":
-    "La modification d’un TIFF nécessite le service d’images, absent de cet espace. Un administrateur peut le configurer.",
+    "La modification d’un TIFF nécessite le service d’images, absent de cet espace de travail. Un administrateur peut le configurer.",
   "images.import.time": "La lecture de cette image nécessite trop de temps ou de mémoire.",
   "images.import.type":
     "Ce type d’image ne peut pas être modifié ici. L’éditeur ouvre les images PNG, JPEG, WebP, BMP, AVIF, SVG et TIFF.",

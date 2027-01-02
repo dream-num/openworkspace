@@ -52,7 +52,7 @@ export default {
   "localization.packs.open": "Управление пакетом «{language}»",
   "localization.packs.needsManaged": "Нужны управляемые языковые пакеты",
   "localization.packs.languageLead":
-    "Для участников, выбравших этот язык, тексты отсюда имеют приоритет над стандартными. С каждым переводом хранится английский оригинал. Если в новой версии он изменится, перевод не будет виден до обновления.",
+    "Опубликованные здесь тексты показываются участникам организации на этом языке вместо стандартных. Для каждого текста сохраняется исходная строка на английском; если в новой версии она изменится, перевод перестанет отображаться до обновления.",
   "localization.packs.coverage": "Охват",
   "localization.packs.current": "Версия {version}, опубликована {when}",
   "localization.packs.notPublished": "Организация ещё не опубликовала пакет для этого языка.",
@@ -79,7 +79,8 @@ export default {
   "localization.packs.check": "Проверить",
   "localization.packs.publish": "Опубликовать",
   "localization.packs.valid": "Можно опубликовать. Всего текстов: {entries}, проверено: {reviewed}.",
-  "localization.packs.invalid": "Пакет не опубликован. Количество проблем: {count}.",
+  "localization.packs.invalid":
+    "Невозможно опубликовать пакет: {count, plural, one {обнаружена # проблема} few {обнаружены # проблемы} many {обнаружено # проблем} other {обнаружено # проблемы}}.",
   "localization.packs.finding.locale": "Этот язык интерфейса не поддерживается.",
   "localization.packs.finding.mode": "Для публикации пакета нужен управляемый режим.",
   "localization.packs.finding.id": "Недопустимый идентификатор сообщения. Укажите имя вида drive.moveToTrash.",
@@ -92,7 +93,7 @@ export default {
   "localization.packs.finding.term": "Используйте термин из глоссария.",
   "localization.packs.conflict": "Пакет изменён. Перед публикацией загрузите его заново.",
   "localization.packs.forbidden": "У вас нет прав на управление этим пакетом.",
-  "localization.packs.failed": "Не удалось выполнить запрос к языковому пакету. Повторите попытку.",
+  "localization.packs.failed": "Не удалось выполнить запрос для языкового пакета. Повторите попытку.",
   "localization.packs.partlyTranslated": "Частичный перевод",
   "localization.packs.published": "Версия {version} опубликована.",
   "localization.packs.restored": "Тексты версии {version} опубликованы заново как версия {current}.",
@@ -110,7 +111,7 @@ export default {
   "localization.learning.contentOff":
     "В вашем отделе сбор содержимого отключён. Если вы не откажетесь, будут собираться только данные о структуре рабочих процессов.",
   "localization.learning.optOutContent": "Отказаться от сбора содержимого для обучения моделей",
-  "localization.learning.optOutStructure": "Отказаться даже от сбора структуры процессов",
+  "localization.learning.optOutStructure": "Отказаться от сбора данных о структуре процессов",
   "localization.learning.requestErasure": "Удалить мои данные для обучения",
   "localization.learning.saved": "Настройка конфиденциальности данных для обучения сохранена.",
   "localization.learning.erased": "Запрос на удаление данных для обучения зарегистрирован.",

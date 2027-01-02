@@ -7,7 +7,7 @@ export default {
   "small-team.name": "Kleines agiles Team",
   "small-team.tagline": "Schlanke Teams, grundlegende Genehmigungen und ein gemeinsames Firmenhandbuch.",
   "small-team.description":
-    "Richtet vier gleichrangige Teams und die gemeinsame Ablage „Richtlinien“ mit Handbuch für mobiles und hybrides Arbeiten, Spesenregeln und Sicherheitsleitfaden ein. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert. Dazu kommen Fähigkeiten für Wochenaufgaben und grundlegende Genehmigungen.",
+    "Richtet vier gleichrangige Teams und die geteilte Ablage „Richtlinien“ mit Handbuch für mobiles und hybrides Arbeiten, Spesenregeln und Sicherheitsleitfaden ein. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert. Dazu kommen Fähigkeiten für Wochenaufgaben und grundlegende Genehmigungen.",
   "small-team.audience": "Start-ups und wachsende Teams (10–50 Personen)",
   "policies.name": "Richtlinien",
   "small-team.department.product-tech": "Produkt und Entwicklung",
@@ -22,31 +22,31 @@ export default {
   "small-team.policy.team-handbook.summary":
     "Asynchrone Kommunikation nach Handbuch, gemeinsame Kernzeiten, Entscheidungsverantwortung und Besprechungsregeln.",
   "small-team.policy.team-handbook.body":
-    "# Betriebshandbuch für mobiles und hybrides Arbeiten\n\n## 1. Handbuch zuerst und asynchrone Kommunikation\n- Halte Neuigkeiten grundsätzlich schriftlich in geteilten Drive-Dokumenten und Projekträumen fest, bevor du ein Live-Treffen ansetzt.\n- Für jedes regelmäßige Treffen sind 24 Stunden vorher eine schriftliche Agenda und binnen 24 Stunden danach protokollierte Beschlüsse mit genau einer direkt verantwortlichen Person (DRI) nötig.\n- Chats dürfen unterbrochen werden. Dauerhafte Regeln, Projektpläne und Richtlinien gehören ins verwaltete Richtlinienlaufwerk.\n\n## 2. Gemeinsame Kernzeit und Flexibilität\n- Die Kernzeit ist an Arbeitstagen von 10:00 bis 16:00 Uhr Ortszeit des Teams. Außerhalb antworte asynchron binnen 1 Arbeitstag.\n- Aktualisiere bei Schichtwechseln oder Reisen Arbeitszeiten und Abwesenheit im Kalender.\n\n## 3. Urlaub und Vertretung\n- Plane Anträge über Genehmigungen für 1–3 freie Tage mindestens 3 Arbeitstage vorher ein, ab 4 Tagen mindestens 10 Arbeitstage vorher mit benannter Vertretung.\n- Die Leitung prüft dieses Handbuch halbjährlich.",
+    "# Betriebshandbuch für mobiles und hybrides Arbeiten\n\n## 1. Prinzip „Handbuch zuerst“ und asynchrone Kommunikation\n- Halten Sie Neuigkeiten grundsätzlich schriftlich in geteilten Drive-Dokumenten und Projekträumen fest, bevor Sie ein Live-Treffen ansetzen.\n- Für jedes regelmäßige Treffen sind 24 Stunden im Voraus eine schriftliche Agenda und innerhalb von 24 Stunden danach protokollierte Beschlüsse mit genau einer direkt verantwortlichen Person (DRI) erforderlich.\n- Chats können unterbrochen werden. Dauerhafte Regeln, Projektpläne und Richtlinien gehören in die verwaltete Richtlinienablage.\n\n## 2. Gemeinsame Kernzeit und Flexibilität\n- Die Kernzeit gilt an Arbeitstagen von 10:00 bis 16:00 Uhr Ortszeit des Teams. Außerhalb der Kernzeit antworten Sie asynchron innerhalb eines Arbeitstags.\n- Aktualisieren Sie bei Schichtwechseln oder Reisen Ihre Arbeitszeiten und Abwesenheiten im Kalender.\n\n## 3. Urlaub und Vertretung\n- Beantragen Sie 1–3 freie Tage mindestens 3 Arbeitstage im Voraus über Genehmigungen; ab 4 Tagen mindestens 10 Arbeitstage im Voraus mit benannter Vertretung.\n- Die Leitung prüft dieses Handbuch halbjährlich.",
   "small-team.policy.simple-expense-guide.title": "Richtlinie zur Spesen- und Reisekostenerstattung",
   "small-team.policy.simple-expense-guide.summary":
     "Grenzen für Einzelbelege, Vorabfreigabe von Software und Geräten, Reisekostenlimits und Abrechnungszyklus.",
   "small-team.policy.simple-expense-guide.body":
-    "# Richtlinie zur Spesen- und Reisekostenerstattung\n\n## 1. Leitprinzip\nVerwende Firmengeld wie dein eigenes. Achte auf Wirkung für den Auftrag, Transparenz und faire Marktpreise.\n\n## 2. Vorabfreigabe und Grenzen\n- Üblicher Bedarf oder Kundenessen bis 500 USD werden bei Einreichung von der Teamleitung geprüft.\n- Für Softwareabos, externe Aufträge oder Hardware über 500 USD vor dem Kauf eine schriftliche Freigabe in Genehmigungen einholen.\n- Übernachtung bis 220 USD in Ballungsräumen oder 150 USD in anderen Städten. Economy bei Flügen unter 6 Stunden.\n\n## 3. Belege und Monatsabrechnung\n- Jeder Ausgabe über 25 USD ist ein Einzelbeleg mit Anbieter, Datum und Währung beizufügen.\n- Binnen 30 Tagen nach der Ausgabe einreichen. Bis zum 25. eingereichte genehmigte Anträge werden zum Monatsende ausgezahlt.\n- Die Betriebsleitung pflegt diese Richtlinie.",
+    "# Richtlinie zur Spesen- und Reisekostenerstattung\n\n## 1. Leitprinzip\nVerwenden Sie Firmengeld wie Ihr eigenes. Achten Sie auf Zweckmäßigkeit, Transparenz und faire Marktpreise.\n\n## 2. Vorabfreigabe und Grenzen\n- Üblicher Bedarf oder Kundenessen bis 500 USD werden bei Einreichung von der Teamleitung geprüft.\n- Für Software-Abos, externe Aufträge oder Hardware über 500 USD vor dem Kauf eine schriftliche Freigabe in Genehmigungen einholen.\n- Übernachtung bis 220 USD in Ballungsräumen oder 150 USD in anderen Städten. Economy bei Flügen unter 6 Stunden.\n\n## 3. Belege und Monatsabrechnung\n- Jeder Ausgabe über 25 USD ist ein Einzelbeleg mit Anbieter, Datum und Währung beizufügen.\n- Innerhalb von 30 Tagen nach der Ausgabe einreichen. Bis zum 25. eingereichte genehmigte Anträge werden zum Monatsende ausgezahlt.\n- Die Betriebsleitung pflegt diese Richtlinie.",
   "small-team.policy.infosec-acceptable-use.title": "Richtlinie zu Informationssicherheit und zulässiger Nutzung",
   "small-team.policy.infosec-acceptable-use.summary":
     "Grundregeln für MFA und Geräteverschlüsselung, Datenklassen, KI-Werkzeuge und Meldung von Geräteverlusten.",
   "small-team.policy.infosec-acceptable-use.body":
-    "# Richtlinie zu Informationssicherheit und zulässiger Nutzung\n\n## 1. Konten und Endgeräte\n- Aktiviere MFA oder Passkeys für alle Arbeitsbereichs-, Code-, Cloud- und Finanzkonten. Teile nie Zugangsdaten.\n- Aktiviere auf allen Arbeitsgeräten vollständige Laufwerksverschlüsselung und automatische Bildschirmsperre nach höchstens 5 Minuten. Installiere Sicherheitsupdates des Betriebssystems zeitnah.\n\n## 2. Datenklassen und Freigabe\n- **Öffentlich** sind freigegebene Marketing- oder öffentliche Unterlagen. **Intern** sind Teampläne und Handbücher. **Vertraulich** sind Kundendaten, Löhne, Verträge und Zugangsdaten.\n- Lade vertrauliche Dateien oder unverarbeitete Kundendaten nie auf ungenehmigte private Cloud-Laufwerke oder externe KI-Dienste hoch.\n\n## 3. Vorfallmeldung\n- Melde Geräteverlust oder -diebstahl, Phishingverdacht und versehentliche externe Freigaben binnen 2 Stunden an Betrieb und Sicherheit, damit Sitzungen schnell widerrufen werden.",
+    "# Richtlinie zu Informationssicherheit und zulässiger Nutzung\n\n## 1. Konten und Endgeräte\n- Aktivieren Sie MFA oder Passkeys für alle Arbeitsbereichs-, Code-, Cloud- und Finanzkonten. Geben Sie niemals Zugangsdaten weiter.\n- Aktivieren Sie auf allen Arbeitsgeräten eine vollständige Laufwerksverschlüsselung und eine automatische Bildschirmsperre nach höchstens 5 Minuten. Installieren Sie Sicherheitsupdates des Betriebssystems zeitnah.\n\n## 2. Datenklassen und Freigabe\n- **Öffentlich** sind freigegebene Marketingmaterialien und öffentliche Unterlagen. **Intern** sind Teampläne und Handbücher. **Vertraulich** sind Kundendaten, Löhne, Verträge und Zugangsdaten.\n- Laden Sie vertrauliche Dateien oder unverarbeitete Kundendaten niemals auf ungenehmigte private Cloud-Laufwerke oder in externe KI-Dienste hoch.\n\n## 3. Vorfallmeldung\n- Melden Sie Geräteverlust oder -diebstahl, Phishing-Verdacht und versehentliche externe Freigaben innerhalb von 2 Stunden an Betrieb und Sicherheit, damit Sitzungen schnell widerrufen werden können.",
   "small-team.skill.weekly-team-digest.name": "Wochenbericht des Teams",
   "small-team.skill.weekly-team-digest.description":
     "Für einen Wochenbericht zum Teamfortschritt aus Statusmeldungen, Notizen oder Chatverläufen.",
   "small-team.skill.weekly-team-digest.instructions":
-    "Verfasse einen knappen Teamwochenbericht in vier Teilen. Nenne erzielte Ergebnisse, laufende Arbeiten mit Zuständigen, Blockaden mit Entscheidungsbedarf und Prioritäten der nächsten Woche. Verwende je Stichpunkt weniger als 20 Wörter und übernimm Daten und Zahlen exakt.",
+    "Verfassen Sie einen knappen Teamwochenbericht in vier Teilen. Nennen Sie erzielte Ergebnisse, laufende Arbeiten mit Zuständigen, Blockaden mit Entscheidungsbedarf sowie die Prioritäten der nächsten Woche. Verwenden Sie pro Stichpunkt weniger als 20 Wörter und übernehmen Sie Daten und Zahlen exakt.",
   "small-team.skill.decision-memo.name": "Einseitige Entscheidungsvorlage",
   "small-team.skill.decision-memo.description":
     "Um einen Vorschlag oder eine Abwägung als klare Entscheidungsvorlage für das Team aufzubereiten.",
   "small-team.skill.decision-memo.instructions":
-    "Erstelle eine einseitige Entscheidungsvorlage mit Kontext und Ziel, geprüften Optionen (Tabelle mit Vor- und Nachteilen sowie Aufwand), Empfehlung, Zuständigkeit, Zieldatum und offenen Risiken. Vermeide Floskeln und nenne Annahmen ausdrücklich.",
+    "Erstellen Sie eine einseitige Entscheidungsvorlage mit Kontext und Ziel, geprüften Optionen (Tabelle mit Vor- und Nachteilen sowie Aufwand), Empfehlung, Zuständigkeit, Zieldatum und offenen Risiken. Vermeiden Sie Floskeln und nennen Sie Annahmen ausdrücklich.",
   "finance.name": "Finanzen, Spesen und Compliance",
   "finance.tagline": "Vollmachten, Reise- und Spesenrichtlinien sowie prüffähige Abläufe.",
   "finance.description":
-    "Richtet FP&A, Buchhaltung, Treasury und interne Revision, Rollen mit gestaffelten Freigabegrenzen sowie Fähigkeiten zur Finanzprüfung ein. Die gemeinsame Ablage „Richtlinien“ enthält Reise-, Spesen-, Vollmachts- und Monatsabschlussregeln. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet FP&A, Buchhaltung, Treasury und interne Revision, Rollen mit gestaffelten Freigabegrenzen sowie Fähigkeiten zur Finanzprüfung ein. Die geteilte Ablage „Richtlinien“ enthält Reise-, Spesen-, Vollmachts- und Monatsabschlussregeln. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "finance.audience": "Finanzteams, Controlling und interne Revision",
   "finance.department.fin-root": "Finanzen",
   "finance.department.fin-fpa": "Finanzplanung, Analyse und Budget",
@@ -66,12 +66,12 @@ export default {
   "finance.policy.te-policy.summary":
     "Tageslimits, Übernachtungsstufen, Beleggrenzen, Firmenkartenregeln und Doppelabrechnungskontrollen.",
   "finance.policy.te-policy.body":
-    "# Globale Richtlinie zur Reise- und Spesenerstattung\n\n## 1. Unterkunft, Flüge und Mahlzeiten\n- Übernachtung ohne Steuern höchstens 250 USD in Städten erster Kategorie und 160 USD in normalen Städten.\n- Mit Einzelbelegen bis 75 USD täglich für Essen. Alkohol als Kundenbewirtung markieren.\n- Wenn möglich mindestens 14 Tage vorher Economy buchen. Bei Reisen unter 4 Stunden Bahn bevorzugen.\n\n## 2. Nachweise und Eskalation\n- Für jede Ausgabe über 25 USD ist ein Einzelbeleg Pflicht.\n- Anträge über 2.000 USD, über Kategoriegrenzen oder ohne vorab genehmigte Reise gehen automatisch ans Finanzcontrolling.\n- Die Kreditorenvorprüfung (AP) markiert doppelte Belegnummern, private Wochenendausgaben und aufgeteilte Transaktionen.\n\n## 3. Abrechnung und Prüfung\n- Binnen 30 Kalendertagen nach Rückkehr einreichen. Die interne Revision prüft quartalsweise eine Stichprobe von 10 % der genehmigten Anträge.",
+    "# Globale Richtlinie zur Reise- und Spesenerstattung\n\n## 1. Unterkunft, Flüge und Mahlzeiten\n- Übernachtung ohne Steuern höchstens 250 USD in Städten der Kategorie 1 und 160 USD in den übrigen Städten.\n- Mit Einzelbelegen bis 75 USD täglich für Mahlzeiten. Alkohol als Kundenbewirtung markieren.\n- Wenn möglich mindestens 14 Tage vorher Economy buchen. Bei Reisen unter 4 Stunden Bahn bevorzugen.\n\n## 2. Nachweise und Eskalation\n- Für jede Ausgabe über 25 USD ist ein Einzelbeleg Pflicht.\n- Anträge über 2.000 USD, bei Überschreitung der Kategoriegrenzen oder ohne vorab genehmigte Reise gehen automatisch ans Finanzcontrolling.\n- Die Kreditorenvorprüfung (AP) markiert doppelte Belegnummern, private Wochenendausgaben und aufgeteilte Transaktionen.\n\n## 3. Abrechnung und Prüfung\n- Innerhalb von 30 Kalendertagen nach Rückkehr einreichen. Die interne Revision prüft quartalsweise eine Stichprobe von 10 % der genehmigten Anträge.",
   "finance.policy.doa-matrix.title": "Befugnisübertragung (DoA) und Kontrollmatrix",
   "finance.policy.doa-matrix.summary":
     "Betragsstufen, Vieraugenprinzip für Lieferantenstammdaten und Funktionstrennung.",
   "finance.policy.doa-matrix.body":
-    "# Befugnisübertragung (DoA) und Kontrollmatrix\n\n## 1. Ausgabenfreigabe nach Betrag\n- Bis 5.000 USD im Budget genehmigt die Kostenstellenleitung.\n- 5.001 bis 50.000 USD oder außerhalb des Budgets genehmigen Kostenstellenleitung und Finanzcontrolling.\n- Über 50.000 USD oder bei mehrjährigen Verpflichtungen sind Finanzvorstandsausschuss und rechtliche Vertragsprüfung erforderlich.\n\n## 2. Funktionstrennung (SoD)\n- Niemand darf eigene Spesen, Bestellanforderungen oder Buchungen genehmigen.\n- Bei neuen oder geänderten Lieferantenbankkonten prüfen Treasury und Buchhaltung unabhängig von E-Mails doppelt.\n\n## 3. Prüfturnus\n- Finanzcontrolling und interne Revision prüfen Rollenzuweisungen und Freigabegrenzen jedes Quartal.",
+    "# Befugnisübertragung (DoA) und Kontrollmatrix\n\n## 1. Ausgabenfreigabe nach Betrag\n- Bis 5.000 USD im Budget genehmigt die Kostenstellenleitung.\n- 5.001 bis 50.000 USD oder außerhalb des Budgets genehmigen Kostenstellenleitung und Finanzcontrolling.\n- Über 50.000 USD oder bei mehrjährigen Verpflichtungen sind Finanzvorstandsausschuss und rechtliche Vertragsprüfung erforderlich.\n\n## 2. Funktionstrennung (SoD)\n- Niemand darf eigene Spesen, Bestellanforderungen oder Buchungen genehmigen.\n- Bei neuen oder geänderten Lieferantenbankverbindungen führen Treasury und Buchhaltung eine doppelte Prüfung unabhängig vom E-Mail-Verkehr durch.\n\n## 3. Prüfturnus\n- Finanzcontrolling und interne Revision prüfen Rollenzuweisungen und Freigabegrenzen jedes Quartal.",
   "finance.policy.close-audit-policy.title": "Richtlinie für Monatsabschluss und Finanznachweise",
   "finance.policy.close-audit-policy.summary":
     "Fristen BD+1 bis BD+5, Wesentlichkeitsgrenzen für Abgrenzungen und 7 Jahre Prüfaufbewahrung.",
@@ -81,21 +81,21 @@ export default {
   "finance.skill.expense-policy-check.description":
     "Zur Vorprüfung von Spesenabrechnungen oder Belegen gemäß den betrieblichen Reise- und Spesenregeln.",
   "finance.skill.expense-policy-check.instructions":
-    "Prüfe jeden Posten gemäß Reisekostenrichtlinie auf Beleg, Übernachtungs- und Verpflegungsgrenzen, korrekte Kategorie und mögliche Doppelabrechnung. Erstelle eine strukturierte Prüfliste mit den Bewertungen „Bestanden“, „Prüfen“ oder „Eskalieren“ und zitiere die geltenden Klauseln.",
+    "Prüfen Sie jeden Posten gemäß Reisekostenrichtlinie auf Belege, Übernachtungs- und Verpflegungsgrenzen, die korrekte Kategorie sowie mögliche Doppelabrechnungen. Erstellen Sie eine strukturierte Prüfliste mit den Bewertungen „Bestanden“, „Prüfen“ oder „Eskalieren“ und zitieren Sie die geltenden Klauseln.",
   "finance.skill.budget-variance-brief.name": "Monatsbericht zu Budgetabweichungen",
   "finance.skill.budget-variance-brief.description":
     "Um Abweichungen zwischen Budget und Istwerten anhand einer Finanztabelle zu erklären.",
   "finance.skill.budget-variance-brief.instructions":
-    "Vergleiche Budget und Istwerte je Kostenstelle. Markiere Abweichungen außerhalb von ±10 %, trenne zeitliche Verschiebungen von strukturellen Mehrausgaben, übernimm Beträge exakt und nenne 3 konkrete Maßnahmen für den nächsten Abschluss.",
+    "Vergleichen Sie Budget- und Istwerte je Kostenstelle. Markieren Sie Abweichungen außerhalb von ±10 %, trennen Sie zeitliche Verschiebungen von strukturellen Mehrausgaben, übernehmen Sie Beträge exakt und nennen Sie 3 konkrete Maßnahmen für den nächsten Abschluss.",
   "finance.skill.close-readiness-summary.name": "Übersicht der Monatsabschluss-Checkliste",
   "finance.skill.close-readiness-summary.description":
     "Zum Berichten über den Stand des Monatsabschlusses, offene Abstimmungen und Abgrenzungen.",
   "finance.skill.close-readiness-summary.instructions":
-    "Gliedere den Abschlussbericht in erledigte Aufgaben, offene Abstimmungen mit Zuständigkeit und Dauer, ausstehende Abgrenzungen und Prüfungsrisiken. Markiere Blockaden, die länger als 48 Stunden bestehen.",
+    "Gliedern Sie den Abschlussbericht in erledigte Aufgaben, offene Abstimmungen mit Zuständigkeit und Dauer, ausstehende Abgrenzungen sowie Prüfungsrisiken. Markieren Sie Blockaden, die länger als 48 Stunden bestehen.",
   "manufacturing.name": "Fertigung und Lieferkette",
   "manufacturing.tagline": "Werksbetrieb, Qualitätssicherung, Lieferantenkontrolle und CAPA-Dokumentation.",
   "manufacturing.description":
-    "Richtet Produktion, Qualitätssicherung, Lieferkette und EHS mit Fähigkeiten für CAPA und Lieferantenaudits sowie Einkaufsfreigaben ein. Die gemeinsame Ablage „Richtlinien“ enthält Standardverfahren für Sicherheit, Qualität und Lieferanten. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Produktion, Qualitätssicherung, Lieferkette und EHS mit Fähigkeiten für CAPA und Lieferantenaudits sowie Einkaufsfreigaben ein. Die geteilte Ablage „Richtlinien“ enthält Standardverfahren für Sicherheit, Qualität und Lieferanten. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "manufacturing.audience": "Fabriken, Hardwarehersteller und Lieferkettenmanagement",
   "manufacturing.department.mfg-ops": "Werksbetrieb",
   "manufacturing.department.mfg-prod": "Produktion und Instandhaltung",
@@ -113,11 +113,11 @@ export default {
     "Eindämmungs-SLA, Quarantänekennzeichnung, Fristen für 8D-Ursachenanalyse und Chargenfreigabe.",
   "manufacturing.policy.quality-escalation-sop.body":
     "# SOP zur Eskalation von Abweichungen und CAPA\n\n## 1. Eindämmung und Quarantäne\n- Kritische Fehler mit Folgen für Sicherheit, Rechtskonformität oder Kundenlieferung sofort eindämmen und binnen 4 Stunden rot markiert isolieren.\n- Vor Verlagerung in den MRB-Sperrbereich Losnummer, Maschinen-ID, Schicht und verdächtige Menge notieren.\n\n## 2. Grundursache und Korrektur\n- D1–D3-Eindämmungsbericht binnen 24 Stunden und vollständigen 5-Why-/8D-Ursachenplan binnen 5 Arbeitstagen einreichen.\n- Vor CAPA-Abschluss Wirksamkeit an 3 aufeinanderfolgenden Fertigungslosen prüfen.\n\n## 3. Freigaberecht\n- Nur die Qualitätsfreigabestelle darf Fertigungslose entsperren oder Nacharbeit und Sonderfreigaben genehmigen.",
-  "manufacturing.policy.ehs-safety-rules.title": "EHS- und Sicherungsrichtlinie für die Fertigung",
+  "manufacturing.policy.ehs-safety-rules.title": "EHS- und Sicherheitsrichtlinie für die Fertigung",
   "manufacturing.policy.ehs-safety-rules.summary":
     "PSA-Zonen, Prüfung der Verriegelung und Kennzeichnung, Heißarbeitserlaubnis und Meldung von Beinaheunfällen.",
   "manufacturing.policy.ehs-safety-rules.body":
-    "# EHS- und Sicherungsrichtlinie für die Fertigung\n\n## 1. Lebensrettende Maßnahmen\n- Keine Wartung, Störungsbeseitigung oder Kalibrierung ohne physische Verriegelung und Kennzeichnung (LOTO) und bestätigte Energiefreiheit.\n- In allen markierten Produktions- und Lagergängen sind Schutzbrille, Stahlkappenschuhe und Gehörschutz als PSA Pflicht.\n- Heißarbeiten, Arbeiten in engen Räumen und Höhenarbeiten erfordern täglich eine unterschriebene EHS-Erlaubnis.\n\n## 2. Beinaheunfälle und Stopp-Recht\n- Jede Arbeitskraft darf gefährliche Vorgänge bedingungslos und straffrei stoppen.\n- Jeden Beinaheunfall in derselben Schicht erfassen, damit Korrekturprüfungen vor der Übergabe abgeschlossen sind.",
+    "# EHS- und Sicherheitsrichtlinie für die Fertigung\n\n## 1. Lebensrettende Maßnahmen\n- Keine Wartung, Störungsbeseitigung oder Kalibrierung ohne physische Verriegelung und Kennzeichnung (LOTO) und bestätigte Energiefreiheit.\n- In allen markierten Produktions- und Lagergängen sind Schutzbrille, Stahlkappenschuhe und Gehörschutz als PSA Pflicht.\n- Heißarbeiten, Arbeiten in engen Räumen und Höhenarbeiten erfordern täglich eine unterschriebene EHS-Erlaubnis.\n\n## 2. Beinaheunfälle und Stopp-Recht\n- Jede Arbeitskraft darf gefährliche Vorgänge bedingungslos und straffrei stoppen.\n- Jeden Beinaheunfall in derselben Schicht erfassen, damit Korrekturprüfungen vor der Übergabe abgeschlossen sind.",
   "manufacturing.policy.supplier-quality-standard.title": "Standard für Lieferantenqualität und Wareneingang",
   "manufacturing.policy.supplier-quality-standard.summary":
     "AQL-Stichproben, Erstmusterfreigabe, OTIF/PPM-Bewertungen und SCAR-Auslöser.",
@@ -127,16 +127,16 @@ export default {
   "manufacturing.skill.eight-d-capa-draft.description":
     "Zum Erstellen oder Prüfen eines 8D- oder CAPA-Berichts anhand von Fehlernotizen aus der Fertigung.",
   "manufacturing.skill.eight-d-capa-draft.instructions":
-    "Ordne die Fehlernotizen nach D1 Team, D2 Problembeschreibung mit Losnummern und Fehlerquoten, D3 Eindämmung, D4 Grundursache, D5 dauerhafte Korrekturmaßnahmen, D6 Prüfplan, D7 aktualisierte Prävention und D8 Abschlusskriterien. Markiere fehlende Losnummern und Prüfnachweise.",
+    "Ordnen Sie die Fehlernotizen nach D1 Team, D2 Problembeschreibung mit Losnummern und Fehlerquoten, D3 Eindämmung, D4 Grundursache, D5 dauerhafte Korrekturmaßnahmen, D6 Prüfplan, D7 aktualisierte Prävention sowie D8 Abschlusskriterien. Markieren Sie fehlende Losnummern und Prüfnachweise.",
   "manufacturing.skill.supplier-scorecard-brief.name": "Liefer- und Qualitätsbericht für Lieferanten",
   "manufacturing.skill.supplier-scorecard-brief.description":
     "Zur Übersicht über OTIF-Lieferungen, Fehlerquoten in PPM und Lieferzeitrisiken der Lieferanten.",
   "manufacturing.skill.supplier-scorecard-brief.instructions":
-    "Fasse pünktliche vollständige Lieferungen (OTIF), Wareneingangsfehler in PPM, Lieferzeitabweichungen und Engpässe bei Einzelquellen zusammen. Priorisiere Lieferanten, die sofort Korrekturpläne benötigen.",
+    "Fassen Sie pünktliche vollständige Lieferungen (OTIF), Wareneingangsfehler in PPM, Lieferzeitabweichungen sowie Engpässe bei Einzelquellen zusammen. Priorisieren Sie Lieferanten, die sofort Korrekturpläne benötigen.",
   "engineering.name": "Softwareentwicklung und Produkt",
   "engineering.tagline": "RFC-Prüfungen, Vorfallanalysen, Sicherheitsrichtlinien und Release-Checklisten.",
   "engineering.description":
-    "Richtet Produkt-, Entwicklungs-, Infrastruktur-/SRE- und Sicherheitsteams mit Fähigkeiten für RFCs, Vorfallanalysen und Versionshinweise ein. Die gemeinsame Ablage „Richtlinien“ regelt Vorfallreaktion, sicheren SDLC und RFC-Verfahren. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Produkt-, Entwicklungs-, Infrastruktur-/SRE- und Sicherheitsteams mit Fähigkeiten für RFCs, Vorfallanalysen und Versionshinweise ein. Die geteilte Ablage „Richtlinien“ regelt Vorfallreaktion, sicheren SDLC und RFC-Verfahren. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "engineering.audience": "Software-Forschung und -Entwicklung, SaaS und Produktteams",
   "engineering.department.eng-root": "Entwicklung",
   "engineering.department.eng-platform": "Plattform und SRE",
@@ -162,26 +162,26 @@ export default {
   "engineering.policy.decision-rfc-governance.summary":
     "RFC-Pflicht, DRI-Befugnis, 72 Stunden asynchrone Prüfung und Rollback-Bereitschaft.",
   "engineering.policy.decision-rfc-governance.body":
-    "# Leitfaden für Entscheidungen und RFC\n\n## 1. Wann ein RFC nötig ist\nVor der Umsetzung neuer öffentlicher API-Verträge, destruktiver Datenmigrationen, modulübergreifender Architekturänderungen, neuer Sicherheitsgrenzen oder Anbieterabhängigkeiten ein kurzes RFC schreiben.\n\n## 2. Asynchrone Prüfung und DRI\n- Jedes RFC nennt genau eine direkt verantwortliche Person (DRI), die Rückmeldungen sammelt und abschließend entscheidet.\n- Verteilten Fachkräften 72 Arbeitsstunden zur asynchronen Prüfung geben, um Wartezeiten durch Sitzungen zu vermeiden.\n- Geprüfte Alternativen, ausdrücklich ausgeschlossene Ziele und Betriebskosten erfassen.\n\n## 3. Freigabe von Einführung und Rücknahme\n- Jedes genehmigte RFC enthält einen Stufenplan, Beobachtbarkeitsmetriken und einen getesteten Rollback-Pfad.",
+    "# Leitfaden für Entscheidungen und RFC\n\n## 1. Wann ein RFC nötig ist\nVor der Umsetzung neuer öffentlicher API-Verträge, destruktiver Datenmigrationen, modulübergreifender Architekturänderungen, neuer Sicherheitsgrenzen oder Anbieterabhängigkeiten ein kurzes RFC schreiben.\n\n## 2. Asynchrone Prüfung und DRI\n- Jedes RFC nennt genau eine direkt verantwortliche Person (DRI), die Rückmeldungen sammelt und abschließend entscheidet.\n- Verteilten Fachkräften 72 Arbeitsstunden zur asynchronen Prüfung geben, um Wartezeiten durch Sitzungen zu vermeiden.\n- Geprüfte Alternativen, ausdrücklich ausgeschlossene Ziele und Betriebskosten erfassen.\n\n## 3. Freigabe von Einführung und Rücknahme\n- Jedes genehmigte RFC enthält einen Stufenplan, Überwachungsmetriken und einen getesteten Rollback-Pfad.",
   "engineering.skill.blameless-postmortem.name": "Schuldzuweisungsfreie Vorfallanalyse",
   "engineering.skill.blameless-postmortem.description":
     "Für eine Vorfallanalyse anhand von Zeitprotokollen, Chatverläufen oder Alarmnotizen.",
   "engineering.skill.blameless-postmortem.instructions":
-    "Erstelle eine sachliche Analyse mit Kundenauswirkungen und Dauer, Zeitablauf (UTC), Grundursache und Einflussfaktoren, Erfolgen, Schwächen und Maßnahmen (Zuständigkeit, Priorität, Zieldatum). Konzentriere dich auf Systemlücken und vermeide persönliche Schuldzuweisungen.",
+    "Erstellen Sie eine sachliche Analyse mit Kundenauswirkungen und Dauer, Zeitablauf (UTC), Grundursache und Einflussfaktoren, Erfolgen, Schwächen sowie Maßnahmen (Zuständigkeit, Priorität, Zieldatum). Konzentrieren Sie sich auf Systemlücken und vermeiden Sie persönliche Schuldzuweisungen.",
   "engineering.skill.rfc-design-review.name": "Technische RFC-Prüfung",
   "engineering.skill.rfc-design-review.description":
     "Zur Prüfung von Architektur-RFCs oder technischen Entwürfen auf Lücken und Risiken.",
   "engineering.skill.rfc-design-review.instructions":
-    "Prüfe den technischen Vorschlag unter fünf Aspekten. Bewerte Problemklarheit und ausgeschlossene Ziele, Datenmodell und Migrationssicherheit, Sicherheit und Berechtigungsgrenzen, Fehlerfälle und Rücksetzplan sowie Betriebskosten. Gruppiere konkrete Fragen nach Blockaden und Empfehlungen.",
+    "Prüfen Sie den technischen Vorschlag unter fünf Aspekten. Bewerten Sie Problemklarheit und ausgeschlossene Ziele, Datenmodell und Migrationssicherheit, Sicherheit und Berechtigungsgrenzen, Fehlerfälle und Rücksetzplan sowie Betriebskosten. Gruppieren Sie konkrete Fragen nach Blockaden und Empfehlungen.",
   "engineering.skill.release-notes-draft.name": "Versionshinweise für Kunden",
   "engineering.skill.release-notes-draft.description":
     "Für klare Versionshinweise aus zusammengeführten Pull Requests oder Entwicklungstickets.",
   "engineering.skill.release-notes-draft.instructions":
-    "Gliedere Änderungen in Höhepunkte, Verbesserungen, Fehlerbehebungen und inkompatible Änderungen oder Adminaufgaben. Erkläre den Kundennutzen verständlich und verzichte auf interne Codesymbole.",
+    "Gliedern Sie Änderungen in Highlights, Verbesserungen, Fehlerbehebungen sowie inkompatible Änderungen oder Admin-Aufgaben. Erklären Sie den Kundennutzen verständlich und verzichten Sie auf interne Codesymbole.",
   "sales-support.name": "Vertrieb, CRM und Kundenerfolg",
   "sales-support.tagline": "Pipelinepflege, Rabattregeln, Verlängerungsleitfäden und Übergabe an den Kundendienst.",
   "sales-support.description":
-    "Richtet Vertrieb, Lösungstechnik, Kundenerfolg und Support mit Fähigkeiten für Geschäftsprüfungen und QBR sowie Vertrags- und Reisefreigaben ein. Die gemeinsame Ablage „Richtlinien“ regelt Rabatte, SLA und CRM-Pflege. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Vertrieb, Lösungstechnik, Kundenerfolg und Support mit Fähigkeiten für Geschäftsprüfungen und QBR sowie Vertrags- und Reisefreigaben ein. Die geteilte Ablage „Richtlinien“ regelt Rabatte, SLA und CRM-Pflege. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "sales-support.audience": "Umsatzmanagement, B2B-Vertrieb und Kundendienst",
   "sales-support.department.rev-sales": "Vertrieb",
   "sales-support.department.rev-se": "Lösungstechnik",
@@ -196,7 +196,7 @@ export default {
   "sales-support.policy.discount-approval-policy.summary":
     "Rabattstufen, Zahlungsfristen, Preiserhöhungen bei Verlängerung und Angebotsprüfung.",
   "sales-support.policy.discount-approval-policy.body":
-    "# Richtlinie für Preise, Rabatte und Angebotsfreigaben\n\n## 1. Rabattbefugnisse\n- 0–10 % auf Standardjahrestarife gewährt die Kundenbetreuung selbst nach veröffentlichter Preisliste.\n- Bei 11–20 % oder Zahlungsziel Net-60 vor Versand schriftliche Vertriebsleitungsfreigabe einholen.\n- Über 20 %, mehrjährige Preisbindung oder individuelle SLA- oder Ausstiegsklauseln erfordern Vertragsprüfung durch Angebotsteam, Recht und Finanzen.\n\n## 2. Angebotsintegrität\n- Ohne schriftliche Freigabe von Produkt und Entwicklung nie individuelle Termine der Produktplanung im Auftrag zusichern.\n- Verlängerungsangebot mindestens 60 Tage vor dem Vertragsjahrestag ausstellen.",
+    "# Richtlinie für Preise, Rabatte und Angebotsfreigaben\n\n## 1. Rabattbefugnisse\n- 0–10 % auf Standardjahrestarife gewährt die Kundenbetreuung selbst nach veröffentlichter Preisliste.\n- Bei 11–20 % oder Zahlungsziel Net-60 vor Versand eine schriftliche Freigabe der Vertriebsleitung einholen.\n- Über 20 %, mehrjährige Preisbindung oder individuelle SLA- oder Ausstiegsklauseln erfordern eine Vertragsprüfung durch Angebotsteam, Recht und Finanzen.\n\n## 2. Angebotsintegrität\n- Ohne schriftliche Freigabe von Produkt und Entwicklung nie individuelle Termine der Produktplanung vertraglich zusichern.\n- Verlängerungsangebot mindestens 60 Tage vor dem Vertragsjahrestag ausstellen.",
   "sales-support.policy.support-sla-policy.title": "Leitfaden für Support-SLA und Eskalation",
   "sales-support.policy.support-sla-policy.summary":
     "Erstantwort nach Schweregrad, Übergabe an Entwicklung und Eskalation zur Leitung.",
@@ -211,16 +211,16 @@ export default {
   "sales-support.skill.account-qbr-brief.description":
     "Für einen vierteljährlichen Geschäftsüberblick oder die Einschätzung der Verlängerungschancen eines Kunden.",
   "sales-support.skill.account-qbr-brief.instructions":
-    "Erstelle einen Kundenüberblick zu Nutzung und Mehrwert, offenen Supportrisiken, beteiligten Führungskräften, Verlängerungsdatum und Ausbauchancen sowie einem 30-Tage-Aktionsplan. Zitiere Nutzungskennzahlen und Daten exakt aus den vorliegenden Notizen.",
+    "Erstellen Sie einen Kundenüberblick zu Nutzung und Mehrwert, offenen Supportrisiken, beteiligten Führungskräften, Verlängerungsdatum und Ausbauchancen sowie einem 30-Tage-Aktionsplan. Zitieren Sie Nutzungskennzahlen und Daten exakt aus den vorliegenden Notizen.",
   "sales-support.skill.deal-qualification-review.name": "Prüfung von Großkundengeschäften",
   "sales-support.skill.deal-qualification-review.description":
     "Zum Bewerten einer Verkaufschance oder Zusammenfassen von Notizen zum Erstgespräch.",
   "sales-support.skill.deal-qualification-review.instructions":
-    "Analysiere die Chance nach Problemen und Kennzahlen, Budgetentscheider, Entscheidungskriterien und -prozess, Wettbewerb, Risiken und Lücken sowie nächster gemeinsamer Aktion mit Datum. Hebe fehlende Belege für die Qualifizierung ausdrücklich hervor.",
+    "Analysieren Sie die Verkaufschance nach Problemen und Kennzahlen, Budgetentscheidern, Entscheidungskriterien und -prozess, Wettbewerb, Risiken und Lücken sowie dem nächsten gemeinsamen Schritt mit Datum. Heben Sie fehlende Belege für die Qualifizierung ausdrücklich hervor.",
   "hr-admin.name": "Personal und Arbeitsplatzverwaltung",
   "hr-admin.tagline": "Einstellung, Einarbeitungschecklisten, Urlaubsregeln und Büroverwaltung.",
   "hr-admin.description":
-    "Richtet Personalverwaltung, Recruiting, Arbeitsplatz-IT und Gebäudemanagement, Fähigkeiten für Personaltexte sowie Urlaubs- und Einkaufsfreigaben ein. Die gemeinsame Ablage „Richtlinien“ enthält Handbücher zu Urlaub, Einarbeitung, mobiler und hybrider Arbeit. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Personalverwaltung, Recruiting, Arbeitsplatz-IT und Gebäudemanagement, Fähigkeiten für Personaltexte sowie Urlaubs- und Einkaufsfreigaben ein. Die geteilte Ablage „Richtlinien“ enthält Handbücher zu Urlaub, Einarbeitung, mobiler und hybrider Arbeit. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "hr-admin.audience": "Personalwesen, Personalverwaltung und Büromanagement",
   "hr-admin.department.hr-people": "Personalverwaltung",
   "hr-admin.department.hr-recruiting": "Personalgewinnung",
@@ -241,26 +241,26 @@ export default {
   "hr-admin.policy.onboarding-checklist-policy.summary":
     "IT-Vorbereitung, Aktivierung an Tag 1, Patenschaft und Gespräche an Tag 30/60/90.",
   "hr-admin.policy.onboarding-checklist-policy.body":
-    "# Einarbeitungsleitfaden für 30, 60 und 90 Tage\n\n## Vor dem Start (5 Tage vorher)\n- Die IT versendet den Laptop und bereitet das Arbeitsbereichskonto vor. Die Führungskraft benennt eine Begleitperson und erstellt den 30-60-90-Plan.\n\n## Tag 1 bis 30 (lernen und vernetzen)\n- Konto aktivieren, Verzeichnisprofil ergänzen, zentrale Handbücher im Richtlinienlaufwerk lesen und Sicherheitsschulung abschließen.\n- Ein erstes klar begrenztes Ergebnis liefern und an Tag 30 Feedback besprechen.\n\n## Tag 60 bis 90 (verantworten und liefern)\n- Regelabläufe des Teams übernehmen, an Tag 90 Probezeitgespräch abschließen und einen Entwicklungsplan für 6 Monate vereinbaren.",
+    "# Einarbeitungsleitfaden für 30, 60 und 90 Tage\n\n## Vor dem Start (5 Tage vorher)\n- Die IT versendet den Laptop und bereitet das Arbeitsbereichskonto vor. Die Führungskraft benennt eine Begleitperson und erstellt den 30-60-90-Plan.\n\n## Tag 1 bis 30 (lernen und vernetzen)\n- Konto aktivieren, Verzeichnisprofil ergänzen, zentrale Handbücher in der Richtlinienablage lesen und Sicherheitsschulung abschließen.\n- Ein erstes klar begrenztes Ergebnis liefern und an Tag 30 Feedback besprechen.\n\n## Tag 60 bis 90 (verantworten und liefern)\n- Regelabläufe des Teams übernehmen, an Tag 90 Probezeitgespräch abschließen und einen Entwicklungsplan für 6 Monate vereinbaren.",
   "hr-admin.policy.remote-hybrid-work-guide.title": "Handbuch für mobiles und hybrides Arbeiten",
   "hr-admin.policy.remote-hybrid-work-guide.summary":
     "Ergonomiezuschuss fürs Homeoffice, asynchrone Zusammenarbeit, Arbeitsplatzsicherheit und Geräterückgabe.",
   "hr-admin.policy.remote-hybrid-work-guide.body":
-    "# Handbuch für mobiles und hybrides Arbeiten\n\n## 1. Arbeitsformen und Ergonomie\n- Hybride Teams stimmen gemeinsame Bürotage quartalsweise ab. Fernarbeitende erhalten einmalig 600 USD für ergonomische Einrichtung über die Spesenfreigabe.\n\n## 2. Inklusive hybride Treffen\n- Sobald jemand online teilnimmt, nutzen alle eigene Audio- und Videoverbindungen und halten auch informelle Entscheidungen im gemeinsamen Dokument fest.\n\n## 3. Geräteverantwortung\n- Firmenlaptops und Monitore bleiben Unternehmenseigentum. Die IT erfasst sie, beim Austritt gehen sie per vorausbezahltem Kurier zurück.",
+    "# Handbuch für mobiles und hybrides Arbeiten\n\n## 1. Arbeitsformen und Ergonomie\n- Hybride Teams stimmen gemeinsame Bürotage quartalsweise ab. Remote-Mitarbeitende erhalten einmalig 600 USD für ergonomische Einrichtung über die Spesenfreigabe.\n\n## 2. Inklusive hybride Treffen\n- Sobald jemand online teilnimmt, nutzen alle eigene Audio- und Videoverbindungen und halten auch informelle Entscheidungen im gemeinsamen Dokument fest.\n\n## 3. Geräteverantwortung\n- Firmenlaptops und Monitore bleiben Unternehmenseigentum. Die IT erfasst sie, beim Austritt gehen sie per vorausbezahltem Kurier zurück.",
   "hr-admin.skill.job-description-writer.name": "Inklusive Stellenbeschreibung",
   "hr-admin.skill.job-description-writer.description":
     "Zum Erstellen oder Überarbeiten einer Stellenbeschreibung anhand der Notizen der einstellenden Führungskraft.",
   "hr-admin.skill.job-description-writer.instructions":
-    "Verfasse eine klare, vorurteilsfreie Stellenbeschreibung mit Aufgabe, wichtigsten Ergebnissen der ersten 6 Monate, zwingend nötigen Kompetenzen, wünschenswerten Fähigkeiten und Teamkontext. Schreibe direkt und vermeide unnötige Fachbegriffe.",
+    "Verfassen Sie eine klare, vorurteilsfreie Stellenbeschreibung mit Aufgabe, wichtigsten Ergebnissen der ersten 6 Monate, zwingend erforderlichen Kompetenzen, wünschenswerten Fähigkeiten und Teamkontext. Schreiben Sie direkt und vermeiden Sie unnötige Fachbegriffe.",
   "hr-admin.skill.onboarding-plan-builder.name": "Einarbeitungsplan für 30, 60 und 90 Tage",
   "hr-admin.skill.onboarding-plan-builder.description":
     "Für einen individuellen Einarbeitungsplan für neue Teammitglieder nach 30, 60 und 90 Tagen.",
   "hr-admin.skill.onboarding-plan-builder.instructions":
-    "Erstelle einen strukturierten 30-, 60- und 90-Tage-Plan mit wichtigen Kontaktpersonen, zu lesenden Richtlinien und Dokumenten, ersten messbaren Meilensteinen und Gesprächsterminen mit der Führungskraft.",
+    "Erstellen Sie einen strukturierten 30-, 60- und 90-Tage-Plan mit wichtigen Kontaktpersonen, zu lesenden Richtlinien und Dokumenten, ersten messbaren Meilensteinen und Gesprächsterminen mit der Führungskraft.",
   "legal-procurement.name": "Recht, Compliance und Beschaffung",
   "legal-procurement.tagline": "Vertragsänderungen, Lieferantenrisiken und Freigabestufen im Einkauf.",
   "legal-procurement.description":
-    "Erstellt Recht, Compliance und Datenschutz sowie strategischen Einkauf, Fähigkeiten für Klauselprüfungen und RFPs sowie Vertrags- und Einkaufsfreigaben. Die gemeinsame Ablage „Richtlinien“ enthält Regeln zu Verträgen, Lieferantenaufnahme und Informationssicherheit. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Erstellt Recht, Compliance und Datenschutz sowie strategischen Einkauf, Fähigkeiten für Klauselprüfungen und RFPs sowie Vertrags- und Einkaufsfreigaben. Die geteilte Ablage „Richtlinien“ enthält Regeln zu Verträgen, Lieferantenaufnahme und Informationssicherheit. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "legal-procurement.audience": "Rechtsberatung, Einkauf und GRC-Teams",
   "legal-procurement.department.leg-legal": "Rechtsberatung",
   "legal-procurement.department.leg-compliance": "Compliance und Datenschutz",
@@ -291,16 +291,16 @@ export default {
   "legal-procurement.skill.contract-risk-summary.description":
     "Zur Übersicht über Kernpflichten und kritische Klauseln eines Vertragsentwurfs.",
   "legal-procurement.skill.contract-risk-summary.instructions":
-    "Erstelle eine Prüftabelle zu Laufzeit und automatischer Verlängerung, Zahlungsbedingungen, Haftungsgrenze und Freistellung, geistigem Eigentum, Datenschutz und DPA sowie Kündigungsrechten. Markiere Abweichungen vom Leitfaden zur Prüfung von Geschäftsverträgen und vermerke die endgültige Freigabe durch die Rechtsberatung.",
+    "Erstellen Sie eine Prüftabelle zu Laufzeit und automatischer Verlängerung, Zahlungsbedingungen, Haftungsgrenze und Freistellung, geistigem Eigentum, Datenschutz und DPA sowie Kündigungsrechten. Markieren Sie Abweichungen vom Leitfaden zur Prüfung von Geschäftsverträgen und vermerken Sie die endgültige Freigabe durch die Rechtsberatung.",
   "legal-procurement.skill.rfp-vendor-matrix.name": "Vergleichsmatrix für Lieferantenangebote",
   "legal-procurement.skill.rfp-vendor-matrix.description":
     "Zum direkten Vergleich konkurrierender Angebote oder Antworten auf Ausschreibungen (RFP).",
   "legal-procurement.skill.rfp-vendor-matrix.instructions":
-    "Vergleiche tabellarisch die Gesamtkosten für 3 Jahre, den Einführungsplan, die funktionale Eignung, Sicherheit und Regelkonformität sowie Vertragsausnahmen. Hebe versteckte Gebühren und offene Fragen für die Lieferantenverhandlung hervor.",
+    "Vergleichen Sie tabellarisch die Gesamtkosten für 3 Jahre, den Einführungsplan, die funktionale Eignung, Sicherheit und Regelkonformität sowie Vertragsausnahmen. Heben Sie versteckte Gebühren und offene Fragen für die Lieferantenverhandlung hervor.",
   "retail-ops.name": "Einzelhandel, E-Commerce und Filialbetrieb",
   "retail-ops.tagline": "Filialabläufe, Aktionsvorbereitung, Bestandskontrollen und Freigaben vor Ort.",
   "retail-ops.description":
-    "Richtet Warenplanung, E-Commerce, regionalen Filialbetrieb und Auftragsabwicklung mit Kampagnen- und Filialprüfungsfähigkeiten sowie Filialfreigaben ein. Die gemeinsame Ablage „Richtlinien“ regelt Filialabläufe, Aktionen und Rückgaben. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Warenplanung, E-Commerce, regionalen Filialbetrieb und Auftragsabwicklung mit Kampagnen- und Filialprüfungsfähigkeiten sowie Filialfreigaben ein. Die geteilte Ablage „Richtlinien“ regelt Filialabläufe, Aktionen und Rückgaben. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "retail-ops.audience": "Handelsketten, DTC-Marken und Omnichannel-Anbieter",
   "retail-ops.department.ret-stores": "Filialbetrieb",
   "retail-ops.department.ret-ecom": "E-Commerce und Digitales",
@@ -331,17 +331,17 @@ export default {
   "retail-ops.skill.promo-post-review.description":
     "Für die Auswertung von Handels- oder Onlineaktionen nach Kanal und SKU.",
   "retail-ops.skill.promo-post-review.instructions":
-    "Fasse GMV im Zielvergleich, Konversionsrate, Bruttomargeneffekt, beste und schwächste SKU, Fehlbestände und SLA der Auftragsabwicklung zusammen. Schließe mit 3 konkreten Anpassungen für die nächste Kampagne.",
+    "Fassen Sie GMV im Zielvergleich, Konversionsrate, Bruttomargeneffekt, beste und schwächste SKU, Fehlbestände sowie das SLA der Auftragsabwicklung zusammen. Schließen Sie mit 3 konkreten Anpassungen für die nächste Kampagne.",
   "retail-ops.skill.store-audit-digest.name": "Regionale Filialprüfung im Überblick",
   "retail-ops.skill.store-audit-digest.description":
     "Um aus Prüfnotizen mehrerer Filialen priorisierte Folgemaßnahmen abzuleiten.",
   "retail-ops.skill.store-audit-digest.instructions":
-    "Gliedere die Prüfnotizen in Sicherheits- und Regelverstöße (binnen 24 Stunden beheben), Bestands- und Präsentationslücken sowie bewährte Verfahren für andere Regionen.",
+    "Gliedern Sie die Prüfnotizen in Sicherheits- und Regelverstöße (innerhalb von 24 Stunden zu beheben), Bestands- und Präsentationslücken sowie bewährte Verfahren für andere Regionen.",
   "consulting-agency.name": "Beratung und professionelle Dienstleistungen",
   "consulting-agency.tagline":
     "Kundenprojekte, Verwaltung von Leistungsbeschreibungen (SOW), Auslastung und Partnerfreigaben.",
   "consulting-agency.description":
-    "Richtet Partner und Strategie, Kundenprojekte, Kundenentwicklung, Abrechnung und Betrieb, Vollmachten für Partner und Führungskräfte, SOW- und Statusfähigkeiten, Projektfreigaben und Liefervorlagen ein. Die gemeinsame Ablage „Richtlinien“ regelt SOW, Vertraulichkeit und Abrechnung. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Partner und Strategie, Kundenprojekte, Kundenentwicklung, Abrechnung und Betrieb, Vollmachten für Partner und Führungskräfte, SOW- und Statusfähigkeiten, Projektfreigaben und Liefervorlagen ein. Die geteilte Ablage „Richtlinien“ regelt SOW, Vertraulichkeit und Abrechnung. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "consulting-agency.audience": "Unternehmensberatungen, Agenturen und Kundenberatungen",
   "consulting-agency.department.cons-partners": "Partner und Strategie",
   "consulting-agency.department.cons-delivery": "Kundenprojekte",
@@ -366,27 +366,27 @@ export default {
   "consulting-agency.policy.client-confidentiality-policy.summary":
     "Prüfung vor Mandat, Informationsbarrieren, isolierte Dateifreigabe und NDA-Kontrollen.",
   "consulting-agency.policy.client-confidentiality-policy.body":
-    "# Richtlinie für Kundenvertraulichkeit und Konfliktprüfung\n\n## 1. Verbindliche Prüfung\n- Vor Mandatsannahme oder Zugriff auf Wettbewerbsdaten firmenweit Interessenkonflikte prüfen.\n- Bei zulässigem Konflikt mit Trennungsbedarf richten Abrechnung und Betrieb klare Barrieren für Drive-Ordner und Chaträume ein. Nur autorisiertes Personal erhält Zugang.\n\n## 2. Informationsverarbeitung\n- Kundenunterlagen jeweils im Mandatsordner halten. Identifizierende Folien oder Tabellen nie für andere Kunden nutzen.\n- Vergleichsdaten vor Ablage der Vorlagen in internen Wissensbibliotheken anonymisieren.",
+    "# Richtlinie für Kundenvertraulichkeit und Konfliktprüfung\n\n## 1. Verbindliche Prüfung\n- Vor Mandatsannahme oder Zugriff auf Wettbewerbsdaten firmenweit Interessenkonflikte prüfen.\n- Bei zulässigem Konflikt mit Trennungsbedarf richten Abrechnung und Betrieb klare Barrieren für Drive-Ordner und Chaträume ein. Nur autorisiertes Personal erhält Zugang.\n\n## 2. Informationsverarbeitung\n- Kundenunterlagen jeweils im Mandatsordner halten. Folien oder Tabellen mit Kundenbezug nie für andere Kunden nutzen.\n- Vergleichsdaten vor Ablage der Vorlagen in internen Wissensbibliotheken anonymisieren.",
   "consulting-agency.policy.consulting-time-billing-guide.title":
     "Richtlinie zu Zeiterfassung, Auslastung und Spesenabrechnung",
   "consulting-agency.policy.consulting-time-billing-guide.summary":
     "Wochenfrist, abrechenbare und interne Codes, durchgereichte Kosten und Rechnungszyklus.",
   "consulting-agency.policy.consulting-time-billing-guide.body":
-    "# Richtlinie zu Zeiterfassung, Auslastung und Spesenabrechnung\n\n## 1. Zeitnachweise\n- Freitags bis 17:00 Uhr Ortszeit abrechenbare und nicht abrechenbare Stunden zum genauen Projektcode erfassen.\n- Projektleitungen prüfen und genehmigen bis Montag 12:00 Uhr, damit Abrechnung und Betrieb laufende Arbeiten (WIP) genau abstimmen können.\n\n## 2. Weiterberechnete Kosten\n- Kundenbelastete Reisen und Workshops vorab im SOW-Limit genehmigen lassen und Einzelbelege binnen 10 Arbeitstagen anhängen.",
+    "# Richtlinie zu Zeiterfassung, Auslastung und Spesenabrechnung\n\n## 1. Zeitnachweise\n- Freitags bis 17:00 Uhr Ortszeit abrechenbare und nicht abrechenbare Stunden zum genauen Projektcode erfassen.\n- Projektleitungen prüfen und genehmigen bis Montag 12:00 Uhr, damit Abrechnung und Betrieb laufende Arbeiten (WIP) genau abstimmen können.\n\n## 2. Weiterberechnete Kosten\n- Dem Kunden weiterberechnete Reisen und Workshops vorab im Rahmen der SOW genehmigen lassen und Einzelbelege innerhalb von 10 Arbeitstagen anhängen.",
   "consulting-agency.skill.sow-engagement-brief.name": "Leistungsbeschreibung (SOW) und Projektüberblick",
   "consulting-agency.skill.sow-engagement-brief.description":
     "Für eine Kundenprojektübersicht oder Leistungsbeschreibung aus Erstgesprächsnotizen.",
   "consulting-agency.skill.sow-engagement-brief.instructions":
-    "Gliedere die Projektübersicht nach Kundenzielen, Umfang und konkreten Liefergegenständen, Ausschlüssen, Personal und Zeitplan je Phase, Gebührenstruktur und Zahlungsmeilensteinen sowie Hauptrisiken und Annahmen. Markiere fehlende Abnahmekriterien des Kunden.",
+    "Gliedern Sie die Projektübersicht nach Kundenzielen, Umfang und konkreten Liefergegenständen, Ausschlüssen, Personal und Zeitplan je Phase, Gebührenstruktur und Zahlungsmeilensteinen sowie Hauptrisiken und Annahmen. Markieren Sie fehlende Abnahmekriterien des Kunden.",
   "consulting-agency.skill.client-status-report.name": "Statusbericht für Kunden",
   "consulting-agency.skill.client-status-report.description":
     "Für einen wöchentlichen Projektbericht an den Kunden aus Liefernotizen.",
   "consulting-agency.skill.client-status-report.instructions":
-    "Erstelle einen knappen Kundenbericht für die Geschäftsleitung mit RAG-Gesamtstatus (Grün, Gelb, Rot) und Übersicht, Wochenergebnissen, Plan für nächste Woche, RAID-Protokoll (Risiken, Maßnahmen, Probleme und Entscheidungen mit Kundenbedarf) sowie Budget- und Stundenverbrauch im Planvergleich. Schreibe sachlich und kundengerecht.",
+    "Erstellen Sie einen knappen Kundenbericht für die Geschäftsleitung mit RAG-Gesamtstatus (Grün, Gelb, Rot) und Übersicht, Wochenergebnissen, Plan für nächste Woche, RAID-Protokoll (Risiken, Maßnahmen, Probleme und Entscheidungen mit Kundenbedarf) sowie Budget- und Stundenverbrauch im Planvergleich. Schreiben Sie sachlich und kundengerecht.",
   "marketing-brand.name": "Marketing, Marke und Wachstum",
   "marketing-brand.tagline": "Markenrichtlinien, Kampagnenbudgets, externe PR-Prüfung und ROI-Verfolgung.",
   "marketing-brand.description":
-    "Richtet Marke und Kreation, Nachfragegenerierung, Inhalte und PR sowie Marketingbetrieb ein. Enthält Marken- und Kampagnenleitung, Fähigkeiten für Briefings und Wettbewerbsanalysen, Budget- und Veröffentlichungsfreigaben sowie Startvorlagen. Die gemeinsame Ablage „Richtlinien“ regelt Marke, PR und Ausgaben. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Marke und Kreation, Nachfragegenerierung, Inhalte und PR sowie Marketingbetrieb ein. Enthält Marken- und Kampagnenleitung, Fähigkeiten für Briefings und Wettbewerbsanalysen, Budget- und Veröffentlichungsfreigaben sowie Startvorlagen. Die geteilte Ablage „Richtlinien“ regelt Marke, PR und Ausgaben. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "marketing-brand.audience": "Markenmarketing, Nachfragegenerierung und Kreativstudios",
   "marketing-brand.department.mkt-brand": "Marke und Kreation",
   "marketing-brand.department.mkt-demand": "Nachfragegenerierung",
@@ -402,12 +402,12 @@ export default {
   "marketing-brand.policy.brand-identity-guidelines.summary":
     "Logos, Schrift- und Farbtoken, Sprache und barrierefreie Kontraste.",
   "marketing-brand.policy.brand-identity-guidelines.body":
-    "# Leitlinien zu Markenidentität und Ton\n\n## 1. Visuelle Standards\n- Freigegebene SVG-Logos, Farbtoken und Folienmaster immer aus dem Markenordner beziehen. Markenzeichen nie verzerren, umfärben oder nachbilden.\n- Auf Zielseiten, Veranstaltungsbannern und sozialen Grafiken WCAG AA für Textkontrast einhalten (mindestens 4,5:1).\n\n## 2. Sprache und Botschaften\n- Klar, konkret und respektvoll schreiben. Mit Kundenergebnissen beginnen und Übertreibungen sowie Superlative vermeiden.\n- Jede quantitative Produktaussage mit geprüftem Vergleichswert oder datiertem internem Datensatz belegen.",
+    "# Leitlinien zu Markenidentität und Ton\n\n## 1. Visuelle Standards\n- Freigegebene SVG-Logos, Farbtoken und Folienmaster immer aus dem Markenordner beziehen. Markenzeichen nie verzerren, umfärben oder nachbilden.\n- Auf Zielseiten, Veranstaltungsbannern und Social-Media-Grafiken WCAG AA für Textkontrast einhalten (mindestens 4,5:1).\n\n## 2. Sprache und Botschaften\n- Klar, konkret und respektvoll schreiben. Mit Kundenergebnissen beginnen und Übertreibungen sowie Superlative vermeiden.\n- Jede quantitative Produktaussage mit geprüftem Vergleichswert oder datiertem internem Datensatz belegen.",
   "marketing-brand.policy.external-pr-social-policy.title": "Richtlinie für externe PR und soziale Medien",
   "marketing-brand.policy.external-pr-social-policy.summary":
     "Sprecher, Kundenlogos, Pressefreigaben und Krisenkommunikation.",
   "marketing-brand.policy.external-pr-social-policy.body":
-    "# Richtlinie für externe PR und soziale Medien\n\n## 1. Veröffentlichung und Kundenbezüge\n- Pressemitteilungen, Analystenbriefings und erstrangige Produktankündigungen vor Veröffentlichung von Markenleitung, Recht und Produkt prüfen lassen.\n- Kundennamen, Zitate und Logos nie ohne schriftliche, in Drive gespeicherte Kundenzustimmung veröffentlichen.\n\n## 2. Krisen und sensible Medienanfragen\n- Unaufgeforderte Presseanfragen und öffentliche Vorfallerklärungen an Inhalte und PR geben. In sozialen Medien nicht über aktuelle Ausfälle oder Finanzprognosen spekulieren.",
+    "# Richtlinie für externe PR und soziale Medien\n\n## 1. Veröffentlichung und Kundenbezüge\n- Pressemitteilungen, Analystenbriefings und erstrangige Produktankündigungen vor Veröffentlichung von Markenleitung, Recht und Produkt prüfen lassen.\n- Kundennamen, Zitate und Logos nie ohne schriftliche, in Drive gespeicherte Kundenzustimmung veröffentlichen.\n\n## 2. Krisen und sensible Medienanfragen\n- Unaufgeforderte Presseanfragen und öffentliche Stellungnahmen zu Vorfällen an das Team für Inhalte und PR weiterleiten. In sozialen Medien nicht über aktuelle Ausfälle oder Finanzprognosen spekulieren.",
   "marketing-brand.policy.marketing-spend-attribution.title": "Steuerung von Kampagnenbudget und Zuordnung",
   "marketing-brand.policy.marketing-spend-attribution.summary":
     "UTM-Namen, KPI vor Start, Ausgabenverlauf und abschließende ROI-Prüfung.",
@@ -417,16 +417,16 @@ export default {
   "marketing-brand.skill.campaign-brief-writer.description":
     "Für ein strukturiertes Marketingbriefing aus Zielen und Produktangaben.",
   "marketing-brand.skill.campaign-brief-writer.instructions":
-    "Erstelle ein vollständiges Briefing mit Ziel und KPI-Sollwerten, Zielgruppe und Problemen der Personas, Kernbotschaft und Belegen, Kanalmix und zu liefernden Inhalten, Budget und Meilensteinen sowie Checkliste für Rechts- und Markenprüfung.",
+    "Erstellen Sie ein vollständiges Briefing mit Ziel und KPI-Sollwerten, Zielgruppe und Herausforderungen der Personas, Kernbotschaft und Belegen, Kanalmix und zu liefernden Inhalten, Budget und Meilensteinen sowie einer Checkliste für Rechts- und Markenprüfung.",
   "marketing-brand.skill.competitive-messaging-review.name": "Wettbewerbsvergleich der Botschaften",
   "marketing-brand.skill.competitive-messaging-review.description":
     "Zum Vergleich von Produktpositionierung, Botschaften oder Landingpage-Texten mit der Konkurrenz.",
   "marketing-brand.skill.competitive-messaging-review.instructions":
-    "Vergleiche Positionierung, Zielkäufer, differenzierende Belege, Umgang mit Einwänden und Klarheit des Tons. Trenne gesicherte Fakten von Annahmen und schlage 3 präzisere Formulierungen des Wertversprechens vor, ohne Wettbewerber abzuwerten.",
+    "Vergleichen Sie Positionierung, Zielkunden, differenzierende Belege, Umgang mit Einwänden und Klarheit des Tons. Trennen Sie gesicherte Fakten von Annahmen und schlagen Sie 3 präzisere Formulierungen des Wertversprechens vor, ohne Wettbewerber abzuwerten.",
   "logistics-supply.name": "Logistik und Lieferkette",
   "logistics-supply.tagline": "Lagerabläufe, Spediteur-SLAs, Zollkontrollen und Frachtfreigaben.",
   "logistics-supply.description":
-    "Richtet Lagerbetrieb, Fuhrpark und Disposition, Einkauf und Zoll, Bestandsplanung, Lieferketten- und Lagerleitung, Eskalations- und SLA-Fähigkeiten, Frachtfreigaben und Versandvorlagen ein. Die gemeinsame Ablage „Richtlinien“ regelt Wareneingang, Spediteur-SLAs und Zoll. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Lagerbetrieb, Fuhrpark und Disposition, Einkauf und Zoll, Bestandsplanung, Lieferketten- und Lagerleitung, Eskalations- und SLA-Fähigkeiten, Frachtfreigaben und Versandvorlagen ein. Die geteilte Ablage „Richtlinien“ regelt Wareneingang, Spediteur-SLAs und Zoll. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "logistics-supply.audience": "3PL-Lager, Frachtunternehmen und Vertriebsnetze",
   "logistics-supply.department.log-warehouse": "Lagerbetrieb",
   "logistics-supply.department.log-fleet": "Fuhrpark und Disposition",
@@ -457,22 +457,22 @@ export default {
   "logistics-supply.skill.shipment-delay-escalation.description":
     "Für einen Eskalationsbericht zu Lieferverzug oder einen Aufholplan für verspätete Fracht.",
   "logistics-supply.skill.shipment-delay-escalation.instructions":
-    "Fasse verspätete Sendungen mit Sendungs- und Bestell-IDs (PO), Ursache (Spedition, Zoll, Rampe), Kunden- oder Produktionsfolgen, Aufholoptionen (Mehrkosten, neue ETA) und Sofortmaßnahmen der Zuständigen zusammen. Markiere Eilsendungen, die eine Direktionsfreigabe brauchen.",
+    "Fassen Sie verspätete Sendungen mit Sendungs- und Bestell-IDs (PO), Ursache (Spedition, Zoll, Rampe), Kunden- oder Produktionsfolgen, Aufholoptionen (Mehrkosten, neue ETA) und Sofortmaßnahmen der Zuständigen zusammen. Markieren Sie Eilsendungen, die eine Freigabe der Leitung erfordern.",
   "logistics-supply.skill.supplier-sla-audit.name": "SLA-Prüfung der Lieferanten",
   "logistics-supply.skill.supplier-sla-audit.description":
     "Zur Leistungsprüfung von Speditionen oder Logistikanbietern anhand der SLA-Vorgaben.",
   "logistics-supply.skill.supplier-sla-audit.instructions":
-    "Bewerte jeden Anbieter nach pünktlicher Lieferung (%), Schadens- und Reklamationsquote, Rechnungsgenauigkeit und Kostenabweichung je Strecke. Ermittle schwache Strecken, beziffere offene Erstattungen und schlage konkrete Maßnahmen zur Quartalsprüfung vor.",
+    "Bewerten Sie jeden Anbieter nach pünktlicher Lieferung (%), Schadens- und Reklamationsquote, Rechnungsgenauigkeit und Kostenabweichung je Strecke. Ermitteln Sie schwache Strecken, beziffern Sie offene Erstattungen und schlagen Sie konkrete Maßnahmen zur Quartalsprüfung vor.",
   "construction-engineering.name": "Bau und Projektvergabe",
   "construction-engineering.tagline":
     "HSE auf der Baustelle, Kostenkontrolle nach Leistungsverzeichnis (BOQ), Nachträge und Qualitätssicherung bei Nachunternehmen.",
   "construction-engineering.description":
-    "Richtet Baustellenbetrieb, Aufmaß und Kosten, HSE und Qualität, Nachunternehmen und Einkauf ein. Enthält Projektleitungs-, HSE- und QS-Rollen, Fähigkeiten für Baustellenberichte und Nachträge (VO), Änderungs- und Zahlungsfreigaben sowie BOQ- und Prüfvorlagen. Die gemeinsame Ablage „Richtlinien“ enthält HSE-, Nachtrags- und Qualitätshandbücher. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Baustellenbetrieb, Aufmaß und Kosten, HSE und Qualität, Nachunternehmen und Einkauf ein. Enthält Projektleitungs-, HSE- und QS-Rollen, Fähigkeiten für Baustellenberichte und Nachträge (VO), Änderungs- und Zahlungsfreigaben sowie BOQ- und Prüfvorlagen. Die geteilte Ablage „Richtlinien“ enthält HSE-, Nachtrags- und Qualitätshandbücher. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "construction-engineering.audience": "Generalunternehmen, EPC-Firmen und Tiefbauteams",
   "construction-engineering.department.con-site": "Baustellenbetrieb",
   "construction-engineering.department.con-qs": "Aufmaß und Kostenrechnung",
   "construction-engineering.department.con-hse": "HSE und Qualitätssicherung",
-  "construction-engineering.department.con-subcon": "Nachunternehmen und Einkauf",
+  "construction-engineering.department.con-subcon": "Nachunternehmer und Einkauf",
   "construction-engineering.role.project-director.name": "Projektdirektion",
   "construction-engineering.role.project-director.description":
     "Genehmigt Änderungsaufträge, Abschlagszahlungsbescheinigungen und die Vergabe großer Unteraufträge.",
@@ -481,40 +481,40 @@ export default {
     "Erteilt Arbeitserlaubnisse, prüft die Einhaltung der Vorschriften auf der Baustelle und kann Arbeiten stoppen.",
   "construction-engineering.role.lead-qs.name": "Leitender Baukostenplaner",
   "construction-engineering.role.lead-qs.description":
-    "Prüft die Mengen im Leistungsverzeichnis (BOQ), die Bewertung von Änderungen und Abschlagsforderungen der Subunternehmen.",
+    "Prüft die Mengen im Leistungsverzeichnis (BOQ), die Bewertung von Änderungen und Abschlagsforderungen der Nachunternehmer.",
   "construction-engineering.policy.jobsite-hse-manual.title": "HSE-Sicherheitshandbuch der Baustelle",
   "construction-engineering.policy.jobsite-hse-manual.summary":
     "Tägliche Kurzunterweisung, Arbeitserlaubnis, Absturz- und Aushubschutz und Stoppbefugnis.",
   "construction-engineering.policy.jobsite-hse-manual.body":
-    "# HSE-Sicherheitshandbuch der Baustelle\n\n## 1. Einweisung und Kontrollen\n- Kein Zutritt ohne HSE-Einweisung, Helm, Warnweste und Stahlkappenstiefel.\n- Vorarbeiter halten und dokumentieren zu Schichtbeginn 10 Minuten Unterweisung zu aktuellen Kranarbeiten, Aushub und Wettergefahren.\n\n## 2. Arbeitserlaubnis (PTW) für hohe Risiken\n- Aushub über 1,5 m, Höhe über 2 m, Heißarbeiten und schwere Kranhübe erfordern täglich eine von der HSE-Fachkraft gegengezeichnete PTW.\n- Alle Beschäftigten und Aufsichtskräfte dürfen bei Gefahr sofort stoppen. Beinaheunfälle und Verletzungen binnen 1 Stunde melden.",
+    "# HSE-Sicherheitshandbuch der Baustelle\n\n## 1. Einweisung und Kontrollen\n- Kein Zutritt ohne HSE-Einweisung, Helm, Warnweste und Stahlkappenstiefel.\n- Vorarbeiter halten und dokumentieren zu Schichtbeginn eine 10-minütige Unterweisung zu aktuellen Kranarbeiten, Aushub und Wettergefahren.\n\n## 2. Arbeitserlaubnis (PTW) für hohe Risiken\n- Aushub über 1,5 m, Höhe über 2 m, Heißarbeiten und schwere Kranhübe erfordern täglich eine von der HSE-Fachkraft gegengezeichnete PTW.\n- Alle Beschäftigten und Aufsichtskräfte dürfen Arbeiten bei Gefahr sofort stoppen. Beinaheunfälle und Verletzungen binnen 1 Stunde melden.",
   "construction-engineering.policy.variation-order-policy.title":
     "Richtlinie für Änderungsaufträge und Änderungskontrolle",
   "construction-engineering.policy.variation-order-policy.summary":
-    "Schriftform, 7 Tage Kosten- und Terminbewertung, QS-Prüfung und Zahlungsbescheinigung.",
+    "Schriftform, Kosten- und Terminbewertung binnen 7 Tagen, QS-Prüfung und Zahlungsbescheinigung.",
   "construction-engineering.policy.variation-order-policy.body":
-    "# Richtlinie für Änderungsaufträge und Änderungskontrolle\n\n## 1. Keine mündlichen Änderungen\n- Keine außervertraglichen Arbeiten ohne schriftliche Ingenieuranweisung oder Sicherheitsnotverfügung.\n- Vorläufige Kosten und Auswirkungen auf den kritischen Pfad binnen 7 Kalendertagen nach Anweisung vorlegen.\n\n## 2. Bewertung und Bescheinigung\n- Die Aufmaßleitung bewertet jeden Änderungsauftrag (VO) vorrangig nach BOQ-Vertragssätzen, sonst mit nachvollziehbaren neuen Preisen aus 3 Lieferantenangeboten.\n- Über 25.000 USD müssen Aufträge und Abschlagsbescheinigungen (IPC) vor Weitergabe an Kunden oder Nachunternehmer von der Projektdirektion genehmigt werden.",
+    "# Richtlinie für Änderungsaufträge und Änderungskontrolle\n\n## 1. Keine mündlichen Änderungen\n- Keine außervertraglichen Arbeiten ohne schriftliche Ingenieuranweisung oder Sicherheitsnotverfügung.\n- Vorläufige Kosten und Auswirkungen auf den kritischen Pfad binnen 7 Kalendertagen nach Anweisung vorlegen.\n\n## 2. Bewertung und Bescheinigung\n- Die Aufmaßleitung bewertet jeden Änderungsauftrag (VO) vorrangig nach BOQ-Vertragssätzen, sonst mit nachvollziehbaren neuen Preisen aus 3 Lieferantenangeboten.\n- Bei Beträgen über 25.000 USD müssen Aufträge und Abschlagsbescheinigungen (IPC) vor Weitergabe an Kunden oder Nachunternehmer von der Projektdirektion genehmigt werden.",
   "construction-engineering.policy.subcontractor-qa-handover.title":
     "Standard für Nachunternehmerqualifikation und Qualitätsprüfung",
   "construction-engineering.policy.subcontractor-qa-handover.summary":
     "Lizenzen, Versicherung, QA-Freigaben, RFI-Fristen und Mängelabschluss.",
   "construction-engineering.policy.subcontractor-qa-handover.body":
-    "# Standard für Nachunternehmerqualifikation und Qualitätsprüfung\n\n## 1. Prüfung vor Einsatz\n- Vor Startmitteilung Gewerbelizenzen, Arbeitsunfallversicherung und bisherige HSE-Bilanz prüfen.\n\n## 2. Haltepunkte und Mängelliste\n- Verdeckte Arbeiten (Bewehrung, Abdichtung, MEP-Druckprüfungen) erfordern vor Betonieren oder Schließen dokumentierte QA-Freigabe und datierte Fotos.\n- Übergabemängel zentral nachhalten und vor Freigabe des Einbehalts das 7-Tage-SLA zur Behebung einhalten.",
+    "# Standard für Nachunternehmerqualifikation und Qualitätsprüfung\n\n## 1. Prüfung vor Einsatz\n- Vor Startmitteilung Gewerbelizenzen, Arbeitsunfallversicherung und bisherige HSE-Bilanz prüfen.\n\n## 2. Haltepunkte und Mängelliste\n- Verdeckte Arbeiten (Bewehrung, Abdichtung, MEP-Druckprüfungen) erfordern vor dem Betonieren oder Schließen eine dokumentierte QA-Freigabe und datierte Fotos.\n- Übergabemängel zentral nachhalten und vor Freigabe des Einbehalts das 7-Tage-SLA zur Behebung einhalten.",
   "construction-engineering.skill.site-daily-progress.name": "Tagesbericht zum Baufortschritt",
   "construction-engineering.skill.site-daily-progress.description":
     "Für den täglichen Baufortschrittsbericht aus Polierprotokollen und Prüfnotizen.",
   "construction-engineering.skill.site-daily-progress.instructions":
-    "Gliedere den Tagesbericht in Wetter und Personal je Gewerk, heute erledigte Arbeiten je WBS-Zone, HSE- und Qualitätsbeobachtungen (Baustopp oder offene PTW markieren), Materiallieferungen und Gerätestatus sowie entscheidungsbedürftige Blockaden und Anfragen (RFI).",
+    "Gliedern Sie den Tagesbericht in Wetter und Personal je Gewerk, heute erledigte Arbeiten je WBS-Zone, HSE- und Qualitätsbeobachtungen (Baustopp oder offene PTW markieren), Materiallieferungen und Gerätestatus sowie entscheidungsbedürftige Blockaden und Anfragen (RFI).",
   "construction-engineering.skill.variation-order-summary.name": "Übersicht zum Änderungsauftrag",
   "construction-engineering.skill.variation-order-summary.description":
     "Zur Freigabeübersicht über Bauänderungen, Kostenaufbau oder Fristansprüche.",
   "construction-engineering.skill.variation-order-summary.instructions":
-    "Fasse Referenz und Auslöser, technische Umfangsänderung, BOQ-Kostenaufschlüsselung gegenüber der Vertragsreserve, Auswirkung auf den kritischen Pfad (Tage), Belegprüfung (Pläne, Angebote, Baustellenfotos) und empfohlene kaufmännische Behandlung zusammen.",
+    "Fassen Sie Referenz und Auslöser, technische Umfangsänderung, BOQ-Kostenaufschlüsselung gegenüber der Vertragsreserve, Auswirkung auf den kritischen Pfad (Tage), Belegprüfung (Pläne, Angebote, Baustellenfotos) und empfohlene kaufmännische Behandlung zusammen.",
   "healthcare-clinic.name": "Gesundheitswesen und Praxisbetrieb",
   "healthcare-clinic.tagline":
     "Patientendatenschutz, klinische Qualitätsverfahren, Apothekenanforderungen und Dienstpläne.",
   "healthcare-clinic.description":
-    "Richtet Klinikbetrieb, Pflege, Patientenakten und Datenschutz, Apotheke und Material ein. Enthält ärztliche Leitung, Betriebs- und Datenschutzrollen, Fähigkeiten für Übergaben und FAQ, Freigaben für Bedarf und Vorfälle sowie Dienstplan- und Aufnahmevorlagen. Die gemeinsame Ablage „Richtlinien“ regelt Datenschutz, Sterilisation und Kühlkette. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
-  "healthcare-clinic.audience": "Ambulanzen, Ärztegruppen und Gesundheitszentren",
+    "Richtet Klinikbetrieb, Pflege, Patientenakten und Datenschutz, Apotheke und Material ein. Enthält ärztliche Leitung, Betriebs- und Datenschutzrollen, Fähigkeiten für Übergaben und FAQ, Freigaben für Bedarf und Vorfälle sowie Dienstplan- und Aufnahmevorlagen. Die geteilte Ablage „Richtlinien“ regelt Datenschutz, Sterilisation und Kühlkette. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+  "healthcare-clinic.audience": "Ambulanzen, Gemeinschaftspraxen und Gesundheitszentren",
   "healthcare-clinic.department.hc-clinical": "Klinikbetrieb",
   "healthcare-clinic.department.hc-nursing": "Pflege und Patientenbetreuung",
   "healthcare-clinic.department.hc-records": "Patientenakten und Datenschutz",
@@ -530,14 +530,14 @@ export default {
     "Prüft Zugriffe auf Patientenakten, Offenlegungsanfragen und Maßnahmen zur Eindämmung von Datenschutzvorfällen.",
   "healthcare-clinic.policy.patient-privacy-policy.title": "Richtlinie für Patientendatenschutz und Aktenführung",
   "healthcare-clinic.policy.patient-privacy-policy.summary":
-    "Minimalzugriff, Identitätsprüfung, Deidentifizierung und Vorfallmeldung.",
+    "Minimalzugriff, Identitätsprüfung, Anonymisierung und Vorfallmeldung.",
   "healthcare-clinic.policy.patient-privacy-policy.body":
-    "# Richtlinie für Patientendatenschutz und Aktenführung\n\n## 1. Minimaler Zugriff\n- Akten nur für laufende Behandlung, Abrechnung oder zugelassene Qualitätsprüfungen öffnen. Nie Angehörige, Kollegen oder nicht zugewiesene Patienten suchen.\n- Vor Befundfreigabe oder Kontaktänderung vollständigen Namen und Geburtsdatum prüfen.\n\n## 2. Sichere Kommunikation und Vorfälle\n- Identifizierende Patientendaten (PHI) nie in allgemeine Chats, unverschlüsselte Privatgeräte oder externe KI-Eingaben übernehmen.\n- Fehlversand, Aktenverlust oder unbefugten Zugriff binnen 2 Stunden der Datenschutzbeauftragtenstelle melden.",
+    "# Richtlinie für Patientendatenschutz und Aktenführung\n\n## 1. Minimaler Zugriff\n- Akten nur für laufende Behandlung, Abrechnung oder zugelassene Qualitätsprüfungen öffnen. Nie Angehörige, Kollegen oder nicht zugewiesene Patienten suchen.\n- Vor Befundfreigabe oder Kontaktänderung vollständigen Namen und Geburtsdatum prüfen.\n\n## 2. Sichere Kommunikation und Vorfälle\n- Identifizierende Patientendaten (PHI) nie in allgemeine Chats, unverschlüsselte Privatgeräte oder externe KI-Eingaben übernehmen.\n- Fehlversand, Aktenverlust oder unbefugten Zugriff binnen 2 Stunden der Datenschutzstelle melden.",
   "healthcare-clinic.policy.clinical-sterilization-sop.title": "SOP für klinische Qualität und Sterilisation",
   "healthcare-clinic.policy.clinical-sterilization-sop.summary":
-    "Handhygiene, Raumwechsel, Sporenprüfung im Autoklav, Entsorgung spitzer Gegenstände und Prüfprotokolle.",
+    "Händehygiene, Raumwechsel, Sporenprüfung im Autoklaven, Entsorgung spitzer Gegenstände und Prüfprotokolle.",
   "healthcare-clinic.policy.clinical-sterilization-sop.body":
-    "# SOP für klinische Qualität und Sterilisation\n\n## 1. Infektionsschutz und Wechsel\n- Vor und nach jedem Patientenkontakt Hände mit Alkohol einreiben oder mit Seife waschen.\n- Zwischen Patienten Liege, Blutdruckmanschetten und häufig berührte Flächen mit klinischem Desinfektionsmittel reinigen.\n\n## 2. Instrumente und scharfe Gegenstände\n- Jeden Autoklavenzyklus samt chemischen Indikatorstreifen protokollieren, wöchentlich biologischen Sporentest durchführen und bei jedem Fehlindikator die Charge sperren.\n- Abwurfbehälter an der 3/4-Marke verschließen und ersetzen.",
+    "# SOP für klinische Qualität und Sterilisation\n\n## 1. Infektionsschutz und Wechsel\n- Vor und nach jedem Patientenkontakt Hände mit alkoholischem Desinfektionsmittel einreiben oder mit Seife waschen.\n- Zwischen Patienten Liege, Blutdruckmanschetten und häufig berührte Flächen mit klinischem Desinfektionsmittel reinigen.\n\n## 2. Instrumente und scharfe Gegenstände\n- Jeden Autoklavenzyklus samt chemischem Indikatorstreifen protokollieren, wöchentlich biologischen Sporentest durchführen und bei jedem fehlgeschlagenen Indikator die Charge sperren.\n- Abwurfbehälter an der 3/4-Marke verschließen und ersetzen.",
   "healthcare-clinic.policy.medication-cold-chain-policy.title":
     "Richtlinie zur Kühlkette für Arzneimittel und zur Eskalation von Vorfällen",
   "healthcare-clinic.policy.medication-cold-chain-policy.summary":
@@ -548,16 +548,16 @@ export default {
   "healthcare-clinic.skill.clinical-handover-summary.description":
     "Für eine anonymisierte Schichtübergabe oder Betriebsübersicht der Klinik.",
   "healthcare-clinic.skill.clinical-handover-summary.instructions":
-    "Erfasse für die Übergabe Terminvolumen und Warteengpässe, Raum- und Gerätebereitschaft, Kühlketten- und Versorgungswarnungen, offene Nachsorgeaufgaben (nur Besuchscodes, niemals Patientennamen oder identifizierbare PHI) und Eskalationen an die ärztliche Leitung.",
+    "Erfassen Sie für die Übergabe Terminvolumen und Warteengpässe, Raum- und Gerätebereitschaft, Kühlketten- und Versorgungswarnungen, offene Nachsorgeaufgaben (nur Besuchscodes, niemals Patientennamen oder identifizierbare PHI) und Eskalationen an die ärztliche Leitung.",
   "healthcare-clinic.skill.patient-faq-draft.name": "FAQ-Entwurf für Patienten",
   "healthcare-clinic.skill.patient-faq-draft.description":
     "Für leicht verständliche Vorbereitungshinweise, Sprechzeiten oder häufige Fragen zur Aufnahme.",
   "healthcare-clinic.skill.patient-faq-draft.instructions":
-    "Schreibe einen klaren, verständlichen und einfühlsamen Leitfaden zu Vorbereitung, Mitbringen, Anmeldung und Wartezeit, Abrechnung und Versicherung sowie Anlässen für dringende Hilfe. Erinnere daran, dass klinische Anweisungen vor Verteilung die Zustimmung der ärztlichen Leitung brauchen.",
+    "Schreiben Sie einen klaren, verständlichen und einfühlsamen Leitfaden zu Vorbereitung, mitzubringenden Unterlagen, Anmeldung und Wartezeit, Abrechnung und Versicherung sowie Anlässen für dringende Hilfe. Erinnern Sie daran, dass klinische Anweisungen vor Verteilung die Zustimmung der ärztlichen Leitung brauchen.",
   "education-training.name": "Bildungs- und Schulungseinrichtung",
   "education-training.tagline": "Akademische Standards, Zulassungsverfolgung, Lehrpläne und Kursgruppenverwaltung.",
   "education-training.description":
-    "Richtet Lehrpläne und Lehrkräfte, Zulassung und Einschreibung, Studienerfolg und Campusbetrieb ein. Enthält Rollen für Dekanat, Zulassung und Koordination, Lehrplan- und Gruppenfähigkeiten, Kurs- und Erstattungsfreigaben sowie Anmelde- und Planvorlagen. Die gemeinsame Ablage „Richtlinien“ regelt Benotung, Verhalten, Erstattung und Kursstandards. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
+    "Richtet Lehrpläne und Lehrkräfte, Zulassung und Einschreibung, Studienerfolg und Campusbetrieb ein. Enthält Rollen für Dekanat, Zulassung und Koordination, Lehrplan- und Gruppenfähigkeiten, Kurs- und Erstattungsfreigaben sowie Anmelde- und Planvorlagen. Die geteilte Ablage „Richtlinien“ regelt Benotung, Verhalten, Erstattung und Kursstandards. Richtlinien, Vorlagen und Standards sind für alle schreibgeschützt, die Veröffentlichung ist kontrolliert.",
   "education-training.audience": "Schulen, Unternehmensakademien und Berufsbildungsstätten",
   "education-training.department.edu-faculty": "Lehrpläne und Lehrkräfte",
   "education-training.department.edu-admissions": "Zulassung und Einschreibung",
@@ -576,13 +576,13 @@ export default {
   "education-training.policy.academic-grading-policy.summary":
     "Mindestanwesenheit, transparente Bewertungsraster, Korrekturfrist (SLA) und akademische Integrität.",
   "education-training.policy.academic-grading-policy.body":
-    "# Richtlinie zu akademischen Standards und Benotung\n\n## 1. Transparente Benotung und Rückmeldefrist (SLA)\n- Gewichtung und Bewertungskriterien müssen in jedem Lehrplan vor dem ersten Kurstag der Gruppe veröffentlicht werden.\n- Lehrkräfte geben benotete Arbeiten mit schriftlicher Rückmeldung innerhalb von 5 Arbeitstagen nach Abgabe zurück.\n\n## 2. Abschluss und akademische Integrität\n- Sofern kein genehmigter Nachteilsausgleich gilt, erfordert das Zertifikat mindestens 80 % Anwesenheit und mindestens 75 % der gewichteten Gesamtpunktzahl.\n- Plagiate und unbefugte Identitätsübernahmen werden vom Studiendekanat geprüft. Auf das Einspruchsrecht wird ausdrücklich hingewiesen.",
+    "# Richtlinie zu akademischen Standards und Benotung\n\n## 1. Transparente Benotung und Rückmeldefrist (SLA)\n- Gewichtung und Bewertungskriterien müssen in jedem Lehrplan vor dem ersten Kurstag der Gruppe veröffentlicht werden.\n- Lehrkräfte geben benotete Arbeiten mit schriftlicher Rückmeldung innerhalb von 5 Arbeitstagen nach Abgabe zurück.\n\n## 2. Abschluss und akademische Integrität\n- Sofern kein genehmigter Nachteilsausgleich gilt, erfordert das Zertifikat mindestens 80 % Anwesenheit und mindestens 75 % der gewichteten Gesamtpunktzahl.\n- Plagiate und unbefugte Identitätstäuschungen werden vom Studiendekanat geprüft. Auf das Einspruchsrecht wird ausdrücklich hingewiesen.",
   "education-training.policy.student-conduct-refund-policy.title":
     "Verhaltenskodex für Lernende und Erstattungsrichtlinie",
   "education-training.policy.student-conduct-refund-policy.summary":
     "Respektvolles Miteinander, gestaffelte Erstattungsfristen für Kursgebühren, Verschiebungen und Stipendienkriterien.",
   "education-training.policy.student-conduct-refund-policy.body":
-    "# Verhaltenskodex für Lernende und Erstattungsrichtlinie\n\n## 1. Verhalten in der Lerngemeinschaft\n- Fördern Sie ein respektvolles, inklusives Klima im Unterricht und im Onlineforum. Belästigungen, Störungen und die unerlaubte Weitergabe urheberrechtlich geschützter Kursunterlagen sind untersagt.\n\n## 2. Erstattung von Kursgebühren und Verschiebung der Teilnahme\n- Volle Erstattung (100 %) bei Antrag mindestens 7 Tage vor Kursbeginn.\n- Teilerstattung (75 %) bei Antrag in den ersten 7 Kalendertagen nach Kursbeginn, danach anteilige Erstattung oder Gutschrift für einen späteren Kurs.\n- Alle Stipendien und Erstattungen über 1.000 $ benötigen die Genehmigung der Zulassungsleitung und der Finanzabteilung.",
+    "# Verhaltenskodex für Lernende und Erstattungsrichtlinie\n\n## 1. Verhalten in der Lerngemeinschaft\n- Fördern Sie ein respektvolles, inklusives Klima im Unterricht und im Onlineforum. Belästigungen, Störungen und die unerlaubte Weitergabe urheberrechtlich geschützter Kursunterlagen sind untersagt.\n\n## 2. Erstattung von Kursgebühren und Verschiebung der Teilnahme\n- Volle Erstattung (100 %) bei Antrag mindestens 7 Tage vor Kursbeginn.\n- Teilerstattung (75 %) bei Antrag in den ersten 7 Kalendertagen nach Kursbeginn, danach anteilige Erstattung oder Gutschrift für einen späteren Kurs.\n- Alle Stipendien und Erstattungen über 1.000 USD benötigen die Genehmigung der Zulassungsleitung und der Finanzabteilung.",
   "education-training.policy.faculty-prep-materials-guide.title": "Standard für Kursfreigabe und Lehrmaterialien",
   "education-training.policy.faculty-prep-materials-guide.summary":
     "Prüfung des Pilotlehrplans vor dem Start, Barrierefreiheit, Rechte am geistigen Eigentum und NPS-Aktualisierung zum Kursende.",
@@ -592,17 +592,17 @@ export default {
   "education-training.skill.syllabus-lesson-outline.description":
     "Für einen strukturierten Lehrplan oder wöchentlichen Unterrichtsplan anhand von Lernzielen.",
   "education-training.skill.syllabus-lesson-outline.instructions":
-    "Gliedere den Lehrplan nach Zielgruppe und Voraussetzungen, messbaren Lernergebnissen, Modulplan (Themen, Aktivitäten, geschätzte Lernstunden), Prüfungen und Bewertungsraster sowie Pflichtlektüre und nötigen Werkzeugen.",
+    "Gliedern Sie den Lehrplan nach Zielgruppe und Voraussetzungen, messbaren Lernergebnissen, Modulplan (Themen, Aktivitäten, geschätzte Lernstunden), Prüfungen und Bewertungsraster sowie Pflichtlektüre und nötigen Werkzeugen.",
   "education-training.skill.cohort-progress-digest.name": "Fortschrittsbericht der Lerngruppe",
   "education-training.skill.cohort-progress-digest.description":
     "Zum Zusammenfassen von Anwesenheit, Aufgabenerledigung und gefährdeten Lernenden einer Gruppe.",
   "education-training.skill.cohort-progress-digest.instructions":
-    "Fasse Anwesenheits- und Aufgabenerfüllungsquoten im Zielvergleich, Lernerfolge, Hinweise auf gefährdete Lernende (anonymisierte IDs und konkrete Hilfen), anstehende Fristen und Folgemaßnahmen von Lehr- und Organisationsteam zusammen.",
+    "Fassen Sie Anwesenheits- und Aufgabenerfüllungsquoten im Zielvergleich, Lernerfolge, Hinweise auf gefährdete Lernende (anonymisierte IDs und konkrete Hilfen), anstehende Fristen und Folgemaßnahmen von Lehr- und Organisationsteam zusammen.",
   "simulated-company.name": "Vollständige Demo von Northstar Meridian",
   "simulated-company.tagline":
     "Zwei Termine für eine Verlängerung. Soll die Finanzabteilung 13.750 USD in Rechnung stellen?",
   "simulated-company.description":
-    "Vergleichen Sie mit dem Vertrieb Bestellung und Nachtrag, prüfen Sie die Prognose mit der Finanzabteilung und den Starttermin mit der Entwicklung. Die Beispiele umfassen eine Notiz, eine rechnende Tabelle und sechs Folien. Die optionale gemeinsame Ablage „Richtlinien“ nutzt kontrollierte Veröffentlichung.",
+    "Vergleichen Sie mit dem Vertrieb Bestellung und Nachtrag, prüfen Sie die Prognose mit der Finanzabteilung und den Starttermin mit der Entwicklung. Die Beispiele umfassen eine Notiz, eine Tabelle mit Formeln und sechs Folien. Die optionale geteilte Ablage „Richtlinien“ nutzt kontrollierte Veröffentlichung.",
   "simulated-company.audience": "Produktdemos, Schulungen und KI-Testumgebungen",
   "simulated-company.department.sim-dept-sales": "Vertrieb",
   "simulated-company.department.sim-dept-finance": "Finanzen",
@@ -620,7 +620,7 @@ export default {
   "simulated-company.role.sim-role-hr-partner.description": "Prüfrolle bei Northstar Meridian (HR Business Partner).",
   "simulated-company.policy.sim-doc-travel-policy.title": "Globale Reise- und Spesenrichtlinie",
   "simulated-company.policy.sim-doc-travel-policy.summary":
-    "Belege über 25 USD erforderlich. Übernachtungen bis 250 USD pro Nacht. Über 2.000 USD ist die Freigabe des Finanzpartners nötig.",
+    "Für Ausgaben über 25 USD sind Belege erforderlich. Übernachtungen bis 250 USD pro Nacht. Bei Anträgen über 2.000 USD ist die Freigabe des Finanzpartners nötig.",
   "simulated-company.policy.sim-doc-travel-policy.body":
     "# Reise- und Spesenrichtlinie von Northstar Meridian\n\n## 1. Belegpflicht und Übernachtungsgrenze\n- Für jede Ausgabe über 25 USD ist ein aufgeschlüsselter Beleg erforderlich.\n- Die übliche Obergrenze für Übernachtungen beträgt 250 USD pro Nacht ohne Steuern.\n\n## 2. Eskalation und Prüfkontrollen\n- Anträge über 2.000 USD gehen automatisch an den Finanzpartner.\n- Doppelte Belege und aufgeteilte Anträge werden bei der Vorprüfung automatisch markiert.",
   "simulated-company.policy.sim-doc-msa-playbook.title": "Leitfaden zur Weiterleitung der Vertragsprüfung",
@@ -632,22 +632,22 @@ export default {
   "simulated-company.policy.sim-doc-remote-security.summary":
     "Regeln für asynchrone Entscheidungen, MFA-Mindestanforderungen, Umgang mit Kundendaten und Meldung von Vorfällen binnen 2 Stunden.",
   "simulated-company.policy.sim-doc-remote-security.body":
-    "# Northstar Meridian – Handbuch für mobiles Arbeiten und Informationssicherheit\n\n## 1. Schriftliche Zusammenarbeit hat Vorrang\n- Dokumentieren Sie teamübergreifende Entscheidungen in freigegebenen Drive-Dokumenten mit einer namentlich genannten verantwortlichen Person und dem Datum des Inkrafttretens.\n\n## 2. Sicherheit und Grenzen der Datennutzung\n- Aktivieren Sie MFA für jedes Arbeitskonto und speichern Sie Kundenverträge nur auf verwalteten Laufwerken des Arbeitsbereichs.\n- Melden Sie vermutete Sicherheitsvorfälle oder verlorene Geräte innerhalb von 2 Stunden.",
+    "# Northstar Meridian – Handbuch für mobiles Arbeiten und Informationssicherheit\n\n## 1. Schriftliche Zusammenarbeit hat Vorrang\n- Dokumentieren Sie teamübergreifende Entscheidungen in freigegebenen Drive-Dokumenten mit einer namentlich genannten verantwortlichen Person und dem Datum des Inkrafttretens.\n\n## 2. Sicherheit und Grenzen der Datennutzung\n- Aktivieren Sie MFA für jedes Arbeitskonto und speichern Sie Kundenverträge nur in verwalteten Ablagen des Arbeitsbereichs.\n- Melden Sie vermutete Sicherheitsvorfälle oder verlorene Geräte innerhalb von 2 Stunden.",
   "simulated-company.skill.northstar-expense-prereview.name": "Spesenvorprüfung bei Northstar",
   "simulated-company.skill.northstar-expense-prereview.description":
     "Zur Vorprüfung einer Abrechnung von Northstar Meridian nach internen Reise- und Spesenlimits.",
   "simulated-company.skill.northstar-expense-prereview.instructions":
-    "Prüfe nach den Regeln von Northstar Meridian. Belegpflicht über 25 USD, Hotel höchstens 250 USD pro Nacht, über 2.000 USD an den Finanzpartner eskalieren und doppelte Belege markieren. Begründe die Entscheidung für Genehmigung, Markierung oder Eskalation.",
+    "Prüfen Sie nach den Regeln von Northstar Meridian: Belegpflicht für Ausgaben über 25 USD, Hotel höchstens 250 USD pro Nacht, Beträge über 2.000 USD an den Finanzpartner eskalieren und doppelte Belege markieren. Begründen Sie die Entscheidung für Genehmigung, Markierung oder Eskalation.",
   "simulated-company.skill.northstar-contract-router.name": "Vertragseinstufung bei Northstar",
   "simulated-company.skill.northstar-contract-router.description":
     "Zum Einordnen und Weiterleiten eines Kundenvertrags gemäß Northstar Meridian.",
   "simulated-company.skill.northstar-contract-router.instructions":
-    "Prüfe Vertragsart, Gesamtwert und Änderungen bei Freistellung und Haftung. Leite Standard-NDAs an den Vertriebsbetrieb, individuelle Freistellungen oder Geschäfte ab 50.000 USD an Rechtsberatung und Finanzpartner weiter.",
+    "Prüfen Sie Vertragsart, Gesamtwert sowie Änderungen bei Freistellung und Haftung. Leiten Sie Standard-NDAs an die Vertriebssteuerung, individuelle Freistellungen oder Verträge ab 50.000 USD an Rechtsberatung und Finanzpartner weiter.",
   "simulated-company.skill.northstar-weekly-exec-brief.name": "Northstar-Montagsbericht für die Geschäftsleitung",
   "simulated-company.skill.northstar-weekly-exec-brief.description":
     "Für den Montagsbericht der Geschäftsleitung zu Verkaufschancen und Finanzfreigaben.",
   "simulated-company.skill.northstar-weekly-exec-brief.instructions":
-    "Fasse das Volumen der Verkaufschancen, Verlängerungsrisiken und ausstehende Finanz- und Rechtsfreigaben auf einer Seite für die Geschäftsleitung am Montag zusammen. Nenne Zuständige und Termine ausdrücklich.",
+    "Fassen Sie das Volumen der Verkaufschancen, Verlängerungsrisiken und ausstehende Finanz- und Rechtsfreigaben auf einer Seite für die Geschäftsleitung am Montag zusammen. Nennen Sie Zuständige und Termine ausdrücklich.",
   "case.exercise":
     "Ändern Sie F3 von {trial} auf {original}. In {cell} steht wieder {total}. Setzen Sie F3 auf {trial} zurück, um den Vorschlag zu testen.",
   "case.edit": "F3 bearbeiten",
@@ -744,10 +744,10 @@ export default {
   "engineering.case.title": "Canary-Release",
   "engineering.case.question": "Rollout von 5 % auf 50 % ausweiten?",
   "engineering.case.evidence":
-    "Der Gesamtdurchschnitt verdeckt fehlgeschlagene Kaufabschlüsse. Jeder Endpunkt hat ein eigenes Fehlerbudget pro 10.000 Aufrufe. Die Cache-Korrektur ist für den Wiedergabetest bereit.",
+    "Der Gesamtdurchschnitt verdeckt fehlgeschlagene Kaufabschlüsse. Jeder Endpunkt hat ein eigenes Fehlerbudget pro 10.000 Aufrufe. Die Cache-Korrektur ist für den Wiederholungstest bereit.",
   "engineering.case.decision": "Bei 5 % bleiben, bis alle Endpunkte bestehen.",
   "engineering.case.owner":
-    "Der Bereitschaftsdienst spielt ein vergleichbares 15-Minuten-Fenster erneut ab. Die Release-Leitung vergleicht Kaufabschluss und Suche getrennt.",
+    "Der Bereitschaftsdienst spielt ein vergleichbares 15-Minuten-Zeitfenster erneut ab. Die Release-Leitung vergleicht Kaufabschluss und Suche getrennt.",
   "engineering.case.check": "Erst nach zwei fehlerfreien Zeitfenstern ausweiten.",
   "engineering.case.handoff":
     "Beide Traces an RFC-27 anhängen. Überschreitet die Suche weiter das Fehlerbudget, die bisherige Route beibehalten und vor dem nächsten Rollout eine zuständige Person benennen.",
@@ -792,10 +792,10 @@ export default {
   "sales-support.case.row.6": "Helios",
   "sales-support.case.row.7": "Juniper",
   "hr-admin.case.title": "Vorbereitung auf den ersten Tag",
-  "hr-admin.case.question": "Können die Neuen am Montag pünktlich starten?",
+  "hr-admin.case.question": "Können die neuen Mitarbeitenden am Montag pünktlich starten?",
   "hr-admin.case.evidence":
     "Die Anmeldeliste ist vollständig, aber sechs Entwicklungslaptops sind noch unterwegs. Leihgeräte und zugewiesene Geräte brauchen unterschiedliche Inventarnummern.",
-  "hr-admin.case.decision": "Vier Geräte vor Ort abholen und zwei Leihgeräte behalten.",
+  "hr-admin.case.decision": "Vier Geräte vor Ort abholen und zwei Leihgeräte bereithalten.",
   "hr-admin.case.owner":
     "Die IT scannt bis Freitag die vier lokalen Inventaretiketten. Die Personalabteilung prüft die Mentorenzuordnung und verschickt die Abholzeiten einzeln.",
   "hr-admin.case.check": "Montag · Geräteempfang je Team prüfen.",
@@ -819,7 +819,7 @@ export default {
   "legal-procurement.case.title": "Lieferantenvertrag verlängern",
   "legal-procurement.case.question": "400 Lizenzen zu denselben Bedingungen verlängern?",
   "legal-procurement.case.evidence":
-    "Das Hostingangebot zählt inaktive Konten mit. Der 30-Tage-Export zeigt 280 aktive Lizenzen. Vor Ablauf der Mitteilungsfrist bietet der Anbieter eine Untergrenze von 300 Plätzen an.",
+    "Das Hosting-Angebot zählt inaktive Konten mit. Der 30-Tage-Export zeigt 280 aktive Lizenzen. Vor Ablauf der Mitteilungsfrist bietet der Anbieter eine Untergrenze von 300 Plätzen an.",
   "legal-procurement.case.decision": "Schriftlich eine Änderung auf 300 Plätze anfordern.",
   "legal-procurement.case.owner":
     "Der Einkauf gleicht Dienstkonten vor dem 15. November ab. Die Rechtsabteilung vergleicht die neue Laufzeit, die Verlängerungsmitteilung und die Datenrückgabeklausel.",
@@ -919,7 +919,7 @@ export default {
   "logistics-supply.case.title": "Annahmeschluss für Fracht",
   "logistics-supply.case.question": "Vor Annahmeschluss Expresskapazität buchen?",
   "logistics-supply.case.evidence":
-    "Rampe 3 schließt um 17:30 Uhr. Die Nordroute kann 32 Palettenplätze von einem verspäteten ankommenden Lkw zurückgewinnen. Ein Expressfahrzeug fasst 16 Paletten.",
+    "Rampe 3 schließt um 17:30 Uhr. Die Nordroute kann 32 Palettenplätze von einem verspätet ankommenden Lkw zurückgewinnen. Ein Expressfahrzeug fasst 16 Paletten.",
   "logistics-supply.case.decision": "Vor der Expressbuchung den Rücklauf-Lkw bestätigen.",
   "logistics-supply.case.owner":
     "Die Disposition prüft um 16:30 Uhr Fahrzeug-IDs und Palettenplätze. Der Einkauf holt ein Angebot des zugelassenen Frachtführers ein.",
@@ -992,7 +992,7 @@ export default {
   "healthcare-clinic.case.row.6": "Beutel",
   "healthcare-clinic.case.row.7": "Wischtücher",
   "education-training.case.title": "Jahrgangskapazität",
-  "education-training.case.question": "Dieses Semester ein weiteres Analytikpraktikum anbieten?",
+  "education-training.case.question": "Dieses Semester ein weiteres Datenanalyse-Praktikum anbieten?",
   "education-training.case.evidence":
     "54 Lernende haben für 40 Praktikumsplätze zugesagt. Ein Parallelkurs hält 4 Plätze frei. Eine Lehrassistenz kann weitere 10 Plätze betreuen.",
   "education-training.case.decision": "Eine Gruppe mit 10 Plätzen ergänzen und 4 Wechsel bestätigen.",
@@ -1041,112 +1041,111 @@ export default {
     "Ich kann jetzt die anderen drei Mitarbeiter anrufen und herausfinden, wann sie den Zugriff auf die freigegebene Datei verlieren.",
   "small-team.decision.check":
     "Eine Einladung zu erhalten ist nur der erste Schritt. Ich werde die Änderungen der zweiten Person im Versionsverlauf überprüfen.",
-  "small-team.decision.steps.0": "Verfolgen Sie sechs Einladungslinks",
+  "small-team.decision.steps.0": "Verfolgen Sie die sechs Einladungslinks nach",
   "small-team.decision.steps.1": "Legen Sie die Reihenfolge für beide Sitzungen fest",
   "small-team.decision.steps.2": "Überprüfen Sie die Änderungen von sechs Mitarbeitern",
   "small-team.decision.service": "Live-Unterstützung für eine zweite Trainingseinheit",
   "small-team.decision.terms":
-    "Der Trainer kann heute Abend die zweite Gruppe abdecken. Zahlen Sie nur für teilnehmende Teams.",
+    "Der Trainer kann heute Abend die zweite Gruppe übernehmen. Zahlen Sie nur für teilnehmende Teams.",
   "small-team.portfolio.inbox": "Kunden-Onboarding-Team",
   "small-team.portfolio.blocked.title": "Atlas · Kontakte importieren",
   "small-team.portfolio.blocked.update":
     "Wir haben 980 von 1.000 Kontakten importiert. Die letzten 20 teilen sich eine E-Mail-Adresse.",
   "small-team.portfolio.blocked.reply":
-    "Dabei handelt es sich um Zweigstellen desselben Unternehmens. Können wir Geschäftsnummern verwenden, um beide Kontaktnamen beizubehalten?",
+    "Dabei handelt es sich um Filialen desselben Unternehmens. Können wir Filialnummern verwenden, um beide Kontaktnamen beizubehalten?",
   "small-team.portfolio.blocked.steps.0": "Führen Sie einen Testimport durch",
-  "small-team.portfolio.blocked.steps.1": "Passen Sie 20 Filialdatensätze an",
-  "small-team.portfolio.blocked.steps.2": "Überprüfen Sie alle 1000 Kontakte",
-  "small-team.portfolio.trial.title": "Self-Service-Setup-Anleitung",
+  "small-team.portfolio.blocked.steps.1": "Gleichen Sie 20 Filialdatensätze ab",
+  "small-team.portfolio.blocked.steps.2": "Überprüfen Sie alle 1.000 Kontakte",
+  "small-team.portfolio.trial.title": "Self-Service-Einrichtungsanleitung",
   "small-team.portfolio.trial.update":
     "Acht von zehn Testern haben die Einrichtung abgeschlossen, ohne uns anzurufen. Letzte Woche waren es nur drei.",
   "small-team.portfolio.trial.reply":
-    "Die beiden Anrufer waren auf dem Handy. Ich habe den fehlenden Schritt auf einem Telefon aufgezeichnet.",
+    "Die beiden Anrufer waren am Smartphone. Ich habe den fehlenden Schritt auf einem Smartphone aufgezeichnet.",
   "small-team.portfolio.trial.steps.0": "Dokumentieren Sie die ersten fünf Minuten der Einrichtung",
   "small-team.portfolio.trial.steps.1": "Sehen Sie sich zehn Testläufe an",
-  "small-team.portfolio.trial.steps.2": "Veröffentlichen Sie die Einrichtungsanleitung für Telefone",
+  "small-team.portfolio.trial.steps.2": "Veröffentlichen Sie die Einrichtungsanleitung für Smartphones",
   "finance.decision.title": "S-418 · Ungeklärte Differenz",
   "finance.decision.question":
     "Nach dem Abgleich von S-418 haben wir immer noch eine Differenz von 700 USD. Welches Dokument sollten wir zuerst anfordern?",
   "finance.decision.options.0": "Bankbestätigung für die Gehaltsabrechnung · 500 USD",
-  "finance.decision.options.1": "Details zum Rückerstattungssatz · 200 USD",
+  "finance.decision.options.1": "Details zum Rückerstattungslauf · 200 USD",
   "finance.decision.finding":
-    "Ich habe den zweiten Kontoauszug überprüft. Die Lohn- und Gehaltsabrechnung beträgt 500 USD und die Rückerstattungen übersteigen den Gesamtbetrag um 200 USD. Wir müssen beide Unterschiede getrennt untersuchen.",
+    "Ich habe den zweiten Kontoauszug überprüft. Die Abweichung bei der Gehaltsabrechnung beträgt 500 USD, und die Rückerstattungen übersteigen den Gesamtbetrag um 200 USD. Wir müssen beide Differenzen getrennt untersuchen.",
   "finance.decision.arguments.0":
-    "Die Bank wird vor Mittag noch eine letzte Anfrage entgegennehmen. Die Lohndifferenz ist größer.",
+    "Die Bank nimmt vor Mittag noch eine letzte Anfrage entgegen. Die Lohndifferenz ist größer.",
   "finance.decision.arguments.1":
     "Der Erstattungsdienst startet mittags den nächsten Abrechnungslauf. Noch können wir die ursprünglichen Transaktionsnummern abrufen.",
-  "finance.decision.check":
-    "Ich werde auf separate Dokumente für beide Buchungen warten, bevor ich die Konten schließe.",
+  "finance.decision.check": "Ich warte auf separate Dokumente für beide Buchungen, bevor ich die Konten abschließe.",
   "finance.decision.steps.0": "Isolieren Sie die beiden nicht übereinstimmenden Konten",
   "finance.decision.steps.1": "Entscheiden Sie, welches Dokument Sie zuerst anfordern möchten",
-  "finance.decision.steps.2": "Gleichen Sie beide Konten ab, bis die Differenz Null ist",
+  "finance.decision.steps.2": "Gleichen Sie beide Konten ab, bis die Differenz null ist",
   "finance.decision.service": "Dringende Bankbestätigung für die Gehaltsabrechnung",
   "finance.decision.terms":
-    "Die Bank erhebt nur dann Gebühren, wenn sie die unterschriebene Lohnabrechnungsbestätigung vor Ablauf der Frist zurücksendet. Das Standardexemplar kommt morgen an.",
+    "Die Bank berechnet nur dann Gebühren, wenn sie die unterschriebene Bestätigung zur Gehaltsabrechnung vor Ablauf der Frist zurücksendet. Das Standardexemplar kommt morgen an.",
   "finance.portfolio.inbox": "Team für Kontenabstimmung",
   "finance.portfolio.blocked.title": "Riverside · Nicht zugewiesene Zahlung",
   "finance.portfolio.blocked.update":
     "Die Bank erhielt 42.000 USD von Riverside. In der Zahlungsmitteilung sind nur 36.000 USD aufgeführt.",
   "finance.portfolio.blocked.reply":
-    "Die Differenz von 6000 USD entspricht einer Einzahlung. Kann das Verkaufsteam die unterschriebene Bestellung erhalten, bevor wir die Konten schließen?",
+    "Die Differenz von 6.000 USD entspricht einer Anzahlung. Kann der Vertrieb die unterschriebene Bestellung beschaffen, bevor wir die Konten abschließen?",
   "finance.portfolio.blocked.steps.0": "Überprüfen Sie die Banküberweisung",
-  "finance.portfolio.blocked.steps.1": "Holen Sie sich einen Einzahlungsnachweis",
-  "finance.portfolio.blocked.steps.2": "Löschen Sie das Zwischenkonto",
+  "finance.portfolio.blocked.steps.1": "Holen Sie einen Anzahlungsnachweis ein",
+  "finance.portfolio.blocked.steps.2": "Gleichen Sie das Zwischenkonto aus",
   "finance.portfolio.trial.title": "Monatsabschluss · Doppelte Rechnungen",
   "finance.portfolio.trial.update":
     "Wir haben 320 Rechnungen geprüft und sieben Paare markiert. Bei fünf davon handelt es sich um neu ausgestellte Quittungen.",
   "finance.portfolio.trial.reply":
-    "Ich habe die beiden verbleibenden Paare den ursprünglichen Ansprüchen zugeordnet. Beide Duplikate liegen in der Warteschleife.",
+    "Ich habe die beiden verbleibenden Paare den ursprünglichen Abrechnungen zugeordnet. Beide Duplikate sind zurückgestellt.",
   "finance.portfolio.trial.steps.0": "Laden Sie die Spesenabrechnung",
-  "finance.portfolio.trial.steps.1": "Verfolgen Sie sieben Rechnungspaare",
-  "finance.portfolio.trial.steps.2": "Genehmigen Sie die Liste der Unstimmigkeiten",
+  "finance.portfolio.trial.steps.1": "Verfolgen Sie sieben Rechnungspaare nach",
+  "finance.portfolio.trial.steps.2": "Geben Sie die Liste der Abweichungen frei",
   "manufacturing.decision.title": "Charge 412 · Seriennummernverfolgung",
   "manufacturing.decision.question":
     "Für Charge 412 bleiben 18 Minuten. Sechs Etiketten sind unleserlich. Wie prüfen wir die Teile?",
   "manufacturing.decision.options.0": "Aufträge zu zweit abgleichen · 15 Min.",
-  "manufacturing.decision.options.1": "Ganzes Tablett erneut scannen · 25 Min.",
+  "manufacturing.decision.options.1": "Gesamtes Tray erneut scannen · 25 Min.",
   "manufacturing.decision.finding":
     "Bei zwei Arbeitsplätzen beanspruchen Reparaturen 162 der zur Verfügung stehenden 180 Minuten. Sechs Etiketten auf Fach B3 sind verblasst.",
   "manufacturing.decision.arguments.0":
     "Wir können die eingravierten Seriennummern lesen. Zwei Personen können sie mit den Arbeitsaufträgen vergleichen und haben noch drei Minuten Zeit.",
   "manufacturing.decision.arguments.1":
-    "Ein neuer Scan würde uns einen Datensatz für jedes Teil liefern. Die nächste Schicht müsste die letzten sieben Minuten fertigstellen.",
+    "Ein neuer Scan liefert uns einen Datensatz für jedes Teil. Die nächste Schicht müsste die letzten sieben Minuten übernehmen.",
   "manufacturing.decision.check":
-    "Geben Sie Charge 412 erst frei, wenn das Qualitätsteam jede Seriennummer genehmigt hat.",
-  "manufacturing.decision.steps.0": "Isolieren Sie die sechs unleserlichen Etiketten",
+    "Geben Sie Charge 412 erst frei, wenn das Qualitätsteam jede Seriennummer freigegeben hat.",
+  "manufacturing.decision.steps.0": "Erfassen Sie die sechs unleserlichen Etiketten gesondert",
   "manufacturing.decision.steps.1": "Wählen Sie die Verfolgungsmethode für Fach B3",
-  "manufacturing.decision.steps.2": "Archivieren Sie die signierte Seriennummernliste",
-  "manufacturing.decision.service": "Charge 412 · Vermietung mobiler Scanner",
+  "manufacturing.decision.steps.2": "Archivieren Sie die unterzeichnete Seriennummernliste",
+  "manufacturing.decision.service": "Charge 412 · Miete eines mobilen Scanners",
   "manufacturing.decision.terms":
-    "Der mobile Scanner kann das gesamte Tablett in 25 Minuten lesen. Im Preis inbegriffen sind der Seriennummernbericht und die Schichtübergabe.",
+    "Der mobile Scanner kann das gesamte Tray in 25 Minuten einlesen. Im Preis inbegriffen sind der Seriennummernbericht und die Schichtübergabe.",
   "manufacturing.portfolio.inbox": "Qualitäts- und Ausrüstungsteam",
   "manufacturing.portfolio.blocked.title": "Produktionslinie 2 · Spindelvibration",
   "manufacturing.portfolio.blocked.update":
     "Nach dem Werkzeugwechsel stieg die Vibration von 2,1 auf 4,8 mm/s. Wir haben die Produktionslinie gestoppt.",
   "manufacturing.portfolio.blocked.reply":
-    "Die Ersatzspindel ist da. Kann die Wartung das Vibrationsprotokoll der vorherigen Schicht mitbringen?",
-  "manufacturing.portfolio.blocked.steps.0": "Notieren Sie den plötzlichen Anstieg der Vibration",
-  "manufacturing.portfolio.blocked.steps.1": "Vergleichen Sie beide Schichten mit dem Wartungsteam",
-  "manufacturing.portfolio.blocked.steps.2": "Holen Sie die Genehmigung zur Wiederaufnahme der Produktion ein",
+    "Die Ersatzspindel ist da. Kann die Instandhaltung das Vibrationsprotokoll der vorherigen Schicht mitbringen?",
+  "manufacturing.portfolio.blocked.steps.0": "Dokumentieren Sie den plötzlichen Vibrationsanstieg",
+  "manufacturing.portfolio.blocked.steps.1": "Vergleichen Sie beide Schichten mit dem Instandhaltungsteam",
+  "manufacturing.portfolio.blocked.steps.2": "Holen Sie die Freigabe zur Wiederaufnahme der Produktion ein",
   "manufacturing.portfolio.trial.title": "Zweiter Lieferant · Dichtungstest",
   "manufacturing.portfolio.trial.update":
     "Alle 200 Dichtungen haben den Dichtheitstest bestanden. Wir haben die gleichen Testgeräte wie der Originallieferant verwendet.",
   "manufacturing.portfolio.trial.reply":
-    "Ich habe jede Probe mit ihrer Formhohlraumnummer markiert. Der Käufer benötigt den unterschriebenen Bericht, bevor er den Testauftrag erteilt.",
-  "manufacturing.portfolio.trial.steps.0": "Validieren Sie die Testausrüstung",
-  "manufacturing.portfolio.trial.steps.1": "Überprüfen Sie 200 Proben auf Lecks",
+    "Ich habe jede Probe mit ihrer Formnestnummer markiert. Der Einkauf benötigt den unterschriebenen Bericht, bevor er den Testauftrag erteilt.",
+  "manufacturing.portfolio.trial.steps.0": "Validieren Sie die Prüfausrüstung",
+  "manufacturing.portfolio.trial.steps.1": "Prüfen Sie 200 Proben auf Dichtheit",
   "manufacturing.portfolio.trial.steps.2": "Unterschreiben Sie den Testchargenbericht",
   "engineering.decision.title": "Zahlung · Testen mit leerem Cache",
   "engineering.decision.question":
     "Das Update reduziert zusätzliche Fehler von 320 auf 40. Welchen Test sollen wir in den nächsten 15 Minuten durchführen?",
-  "engineering.decision.options.0": "Wiederholen Sie den Kaltstart mit 5 % des Verkehrs",
+  "engineering.decision.options.0": "Wiederholen Sie den Kaltstart mit 5 % des Datenverkehrs",
   "engineering.decision.options.1": "Isolieren Sie wiederholte Anfragen auf einem separaten Replikat",
   "engineering.decision.finding":
-    "Der Test wurde mit vollem Cache bestanden. Nach einem Neustart schlägt die erste Zahlung immer noch gelegentlich fehl.",
+    "Der Test wurde mit gefülltem Cache bestanden. Nach einem Neustart schlägt die erste Zahlung immer noch gelegentlich fehl.",
   "engineering.decision.arguments.0":
     "Ich kann den Testcache leeren und dieselben Anfragen erneut abspielen. Dann können wir die beiden Testzeiträume vergleichen.",
   "engineering.decision.arguments.1":
-    "Wiederholte Anfragen haben dieselbe ID. Eine separate Replik würde uns sagen, ob wir denselben Einkaufswagen zweimal gezählt haben.",
+    "Wiederholte Anfragen haben dieselbe ID. Ein separates Replikat würde uns zeigen, ob wir denselben Warenkorb zweimal gezählt haben.",
   "engineering.decision.check":
     "Wir halten den Datenverkehr bei 5 %, bis jeder Endpunkt zwei aufeinanderfolgende Tests besteht.",
   "engineering.decision.steps.0": "Erfassen Sie den ersten Zahlungsfehler",
@@ -1158,39 +1157,39 @@ export default {
   "engineering.portfolio.inbox": "Software-Release-Team",
   "engineering.portfolio.blocked.title": "Mobil · Offline-Synchronisierung",
   "engineering.portfolio.blocked.update":
-    "Zwei der 50 Offline-Änderungen erschienen zweimal, nachdem der Zug den Tunnel verlassen hatte.",
+    "Zwei der 50 Offline-Änderungen erschienen doppelt, nachdem der Zug den Tunnel verlassen hatte.",
   "engineering.portfolio.blocked.reply":
     "Beide Änderungen wurden erneut gesendet, bevor die erste Bestätigung eintraf. Können wir die Verzögerung auf Android reproduzieren?",
-  "engineering.portfolio.blocked.steps.0": "Notieren Sie das Protokoll, wenn Sie die Verbindung wiederherstellen",
+  "engineering.portfolio.blocked.steps.0": "Erfassen Sie das Protokoll beim Wiederherstellen der Verbindung",
   "engineering.portfolio.blocked.steps.1": "Reproduzieren Sie die verzögerte Bestätigung",
-  "engineering.portfolio.blocked.steps.2": "Überprüfen Sie einen Schreibvorgang pro Bearbeitung",
+  "engineering.portfolio.blocked.steps.2": "Prüfen Sie, ob pro Bearbeitung nur ein Schreibvorgang erfolgt",
   "engineering.portfolio.trial.title": "Software-Builds · Paralleles Testen",
   "engineering.portfolio.trial.update":
-    "Nach der Aufteilung der Tests sank die mittlere Bauzeit von 18 Minuten auf 11 Minuten über 40 Durchläufe.",
+    "Nach der Aufteilung der Tests sank die mittlere Build-Zeit über 40 Durchläufe von 18 auf 11 Minuten.",
   "engineering.portfolio.trial.reply":
     "Alle vier Prozesse blieben unter der Speichergrenze. Ich habe das Protokoll des langsamsten Tests gespeichert.",
-  "engineering.portfolio.trial.steps.0": "Balancieren Sie die Testgruppen",
+  "engineering.portfolio.trial.steps.0": "Verteilen Sie die Testgruppen gleichmäßig",
   "engineering.portfolio.trial.steps.1": "Messen Sie die Leistung von 40 Builds",
   "engineering.portfolio.trial.steps.2": "Stellen Sie die neue Build-Warteschlange bereit",
   "sales-support.decision.title": "Bluepeak · Exportvalidierung",
   "sales-support.decision.question":
     "Bluepeak hat Zeit für einen Test, bevor die 200 Lizenzen überprüft werden. Welcher Export bestätigt den Fix?",
   "sales-support.decision.options.0": "Der ursprüngliche Bericht, der fehlgeschlagen ist · 80.000 Zeilen",
-  "sales-support.decision.options.1": "Der geschäftigste Monat · 120.000 Zeilen",
+  "sales-support.decision.options.1": "Der aufkommensstärkste Monat · 120.000 Zeilen",
   "sales-support.decision.finding":
-    "Der Export von 80000 Zeilen funktioniert jetzt. Der Kunde hat für Ende des Monats eine größere Probe geschickt.",
+    "Der Export von 80.000 Zeilen funktioniert jetzt. Der Kunde hat für das Monatsende eine größere Beispieldatei geschickt.",
   "sales-support.decision.arguments.0":
-    "Der Einkauf wünscht einen unterschriebenen Vergleich mit dem Original-Vorfallbericht. Wir können jede Zeile einzeln überprüfen.",
+    "Der Einkauf wünscht einen unterschriebenen Vergleich mit dem ursprünglichen Vorfallbericht. Wir können jede Zeile einzeln überprüfen.",
   "sales-support.decision.arguments.1":
-    "Der nächste Monatsbericht wird größer sein. Ich würde es vorziehen, das Limit in einem beaufsichtigten Test herauszufinden, bevor der Kunde es nutzt.",
+    "Der nächste Monatsbericht wird größer sein. Ich würde das Limit lieber in einem überwachten Test ermitteln, bevor der Kunde darauf stößt.",
   "sales-support.decision.check":
-    "Ich werde die Verlängerungswahrscheinlichkeit bei 40 % belassen, bis der Kunde den Export genehmigt.",
-  "sales-support.decision.steps.0": "Sammeln Sie die beiden Exportproben",
-  "sales-support.decision.steps.1": "Vereinbaren Sie die Daten für die Abnahmeprüfung",
+    "Ich belasse die Verlängerungswahrscheinlichkeit bei 40 %, bis der Kunde den Export abnimmt.",
+  "sales-support.decision.steps.0": "Sammeln Sie die beiden Exportbeispiele",
+  "sales-support.decision.steps.1": "Vereinbaren Sie die Termine für die Abnahmeprüfung",
   "sales-support.decision.steps.2": "Fügen Sie die unterschriebenen Ergebnisse den Verlängerungsunterlagen bei",
   "sales-support.decision.service": "Bluepeak · Überwachter Belastungstest",
   "sales-support.decision.terms":
-    "Das Labor überwacht den Export von 120.000 Zeilen und bestätigt die Zählung. Der Kunde muss das Abnahmeprotokoll noch unterzeichnen.",
+    "Das Labor überwacht den Export von 120.000 Zeilen und bestätigt die Zeilenzahl. Der Kunde muss das Abnahmeprotokoll noch unterzeichnen.",
   "sales-support.portfolio.inbox": "Eskalierte Kundenprobleme",
   "sales-support.portfolio.blocked.title": "Harbor · Vertragsverlängerung gefährdet",
   "sales-support.portfolio.blocked.update":
@@ -1198,25 +1197,25 @@ export default {
   "sales-support.portfolio.blocked.reply":
     "Ich habe dort 31 aktive Benutzer gefunden. Können wir diese vor dem Gespräch mit dem Käufer angeben?",
   "sales-support.portfolio.blocked.steps.0": "Protokollieren Sie den Reduzierungsantrag",
-  "sales-support.portfolio.blocked.steps.1": "Regionale Nutzung in Einklang bringen",
-  "sales-support.portfolio.blocked.steps.2": "Bestätigen Sie, wie viele Lizenzen erneuert werden müssen",
+  "sales-support.portfolio.blocked.steps.1": "Gleichen Sie die regionale Nutzung ab",
+  "sales-support.portfolio.blocked.steps.2": "Bestätigen Sie, wie viele Lizenzen verlängert werden müssen",
   "sales-support.portfolio.trial.title": "Pilotprojekt für bevorzugten Support",
   "sales-support.portfolio.trial.update":
     "Wir haben 18 von 20 dringenden Anfragen innerhalb von 15 Minuten beantwortet. Letzte Woche haben wir 12 beantwortet.",
   "sales-support.portfolio.trial.reply":
-    "Beide verspäteten Anfragen kamen zum Schichtwechsel. Die Abendmannschaft einigte sich darauf, zehn Minuten früher zu beginnen.",
+    "Beide verspäteten Anfragen gingen beim Schichtwechsel ein. Die Abendschicht einigte sich darauf, zehn Minuten früher zu beginnen.",
   "sales-support.portfolio.trial.steps.0": "Leiten Sie dringende Anfragen an das Support-Team weiter",
-  "sales-support.portfolio.trial.steps.1": "Sehen Sie sich die ersten Antworten auf 20 Anfragen an",
+  "sales-support.portfolio.trial.steps.1": "Prüfen Sie die Erstantworten auf 20 Anfragen",
   "sales-support.portfolio.trial.steps.2": "Veröffentlichen Sie den überarbeiteten Schichtplan",
-  "hr-admin.decision.title": "Ausrüstung für den ersten Tag",
+  "hr-admin.decision.title": "Ausstattung für den ersten Tag",
   "hr-admin.decision.question":
-    "Nach dem Umzug der Ausrüstung benötigen wir noch einen Laptop. Was sollen wir in der ersten Schicht tun?",
+    "Nach der Umverteilung der Ausstattung benötigen wir noch einen Laptop. Was sollen wir in der ersten Schicht tun?",
   "hr-admin.decision.options.0": "Mieten Sie einen konfigurierten Laptop für einen Tag",
-  "hr-admin.decision.options.1": "Tauschen Sie die morgendliche praktische Sitzung und die Einführung aus",
+  "hr-admin.decision.options.1": "Tauschen Sie die Praxisübung am Vormittag mit der Einführung",
   "hr-admin.decision.finding":
-    "Die vier Laptops, die wir erhalten haben, sind mit Inventaretiketten versehen. Ein neuer Mitarbeiter benötigt noch ein Gerät für die Morgensitzung.",
+    "Die vier Laptops, die wir erhalten haben, sind mit Inventaretiketten versehen. Ein neuer Mitarbeiter benötigt noch ein Gerät für die Vormittagssitzung.",
   "hr-admin.decision.arguments.0":
-    "Alle Mentoren sind für den Vormittag ausgebucht. Eine Vermietung hält die Gruppe zusammen.",
+    "Alle Mentoren sind für den Vormittag ausgebucht. Mit einem Mietgerät bleibt die Gruppe zusammen.",
   "hr-admin.decision.arguments.1":
     "Mittags kommt ein Leihgerät zurück. Wenn die IT es rechtzeitig prüft, kann ich die Termine tauschen.",
   "hr-admin.decision.check":
@@ -1226,11 +1225,11 @@ export default {
   "hr-admin.decision.steps.2": "Überprüfen Sie das unterzeichnete Geräteregister",
   "hr-admin.decision.service": "Miete und Einrichtung eines Laptops für einen Tag",
   "hr-admin.decision.terms":
-    "Die Miete beinhaltet Aufbau und Abholung. Stornieren Sie vor dem Versand, wenn der geliehene Laptop die Prüfung besteht.",
-  "hr-admin.portfolio.inbox": "Mitarbeiterdienstleistungen",
+    "Die Miete beinhaltet Einrichtung und Abholung. Stornieren Sie vor dem Versand, wenn das Leihgerät die Prüfung besteht.",
+  "hr-admin.portfolio.inbox": "Mitarbeiterservice",
   "hr-admin.portfolio.blocked.title": "Nordflügel · Büroumzug",
   "hr-admin.portfolio.blocked.update":
-    "Wir ziehen 36 Mitarbeiter um, aber nur 32 Schreibtische sind angeschlossen. Vier Netzwerkports sind noch offline.",
+    "36 Mitarbeiter ziehen um, aber nur 32 Schreibtische sind angeschlossen. Vier Netzwerkports sind noch offline.",
   "hr-admin.portfolio.blocked.reply":
     "Die Büros können morgen öffnen. Kann das IT-Team die vier Ports testen, bevor wir umziehen?",
   "hr-admin.portfolio.blocked.steps.0": "Bereiten Sie einen Sitzplan vor",
@@ -1238,13 +1237,13 @@ export default {
   "hr-admin.portfolio.blocked.steps.2": "Senden Sie den Umzugsplan",
   "hr-admin.portfolio.trial.title": "Mentoring-Programm für Führungskräfte",
   "hr-admin.portfolio.trial.update":
-    "Alle 12 Paare trafen sich diesen Monat. Neun baten um eine zweite Runde zur Abgabe von Feedback.",
+    "Alle 12 Paare trafen sich diesen Monat. Neun baten um eine zweite Feedback-Runde.",
   "hr-admin.portfolio.trial.reply":
     "Drei Mentoren meldeten sich freiwillig, um ein Rollenspiel zu moderieren. Ich habe den Schulungsraum reserviert.",
   "hr-admin.portfolio.trial.steps.0": "Bilden Sie 12 Mentoring-Paare",
   "hr-admin.portfolio.trial.steps.1": "Sammeln Sie Notizen zur ersten Sitzung",
   "hr-admin.portfolio.trial.steps.2": "Planen Sie eine Feedback-Übung",
-  "legal-procurement.decision.title": "Erneuerung · Dienstkonten",
+  "legal-procurement.decision.title": "Vertragsverlängerung · Dienstkonten",
   "legal-procurement.decision.question":
     "Das Angebot für 300 Lizenzen lässt 20 ungenutzt. Wir haben 24 Dienstkonten gefunden. Was sollen wir verhandeln?",
   "legal-procurement.decision.options.0": "Behalten Sie 300 bei und definieren Sie Ausnahmen",
@@ -1252,104 +1251,104 @@ export default {
   "legal-procurement.decision.finding":
     "Der Bericht umfasst 280 Benutzer. Die 24 automatisierten Aufgaben erscheinen in einer separaten Datei.",
   "legal-procurement.decision.arguments.0":
-    "Vier Aufgaben laufen nur in der Testumgebung. Der Lieferant kann diese in der Vertragsergänzung benennen.",
+    "Vier Aufgaben laufen nur in der Testumgebung. Der Anbieter kann diese in der Vertragsergänzung benennen.",
   "legal-procurement.decision.arguments.1":
-    "Diese Aufgaben laufen auch während Erholungsübungen. Eine Monatslizenz deckt diesen Zeitraum ohne jährliche Verpflichtung ab.",
+    "Diese Aufgaben laufen auch während Wiederherstellungsübungen. Eine Monatslizenz deckt diesen Zeitraum ohne jährliche Verpflichtung ab.",
   "legal-procurement.decision.check":
-    "Ich werde die unterzeichnete Ausnahmeliste mit den Konto-IDs vergleichen, bevor die Verlängerungsbenachrichtigung verschickt wird.",
-  "legal-procurement.decision.steps.0": "Identifizieren Sie unbeaufsichtigte Konten",
+    "Ich vergleiche die unterzeichnete Ausnahmeliste mit den Konto-IDs, bevor die Verlängerungsmitteilung verschickt wird.",
+  "legal-procurement.decision.steps.0": "Identifizieren Sie automatisierte Konten",
   "legal-procurement.decision.steps.1": "Bereiten Sie eine Alternative für vier Konten vor",
   "legal-procurement.decision.steps.2": "Überprüfen Sie die unterzeichnete Lizenzliste",
-  "legal-procurement.decision.service": "Vier temporäre Lizenzen für die Bergungsübung",
+  "legal-procurement.decision.service": "Vier temporäre Lizenzen für die Wiederherstellungsübung",
   "legal-procurement.decision.terms":
-    "Das Angebot umfasst vier Lizenzen für einen Monat ohne automatische Verlängerung. Verwenden Sie es nur, wenn die Ausnahme abgelehnt wird.",
-  "legal-procurement.portfolio.inbox": "Lieferantenbewertungsteam",
+    "Das Angebot umfasst vier Lizenzen für einen Monat ohne automatische Verlängerung. Nehmen Sie es nur in Anspruch, wenn die Ausnahme abgelehnt wird.",
+  "legal-procurement.portfolio.inbox": "Team für Lieferantenprüfung",
   "legal-procurement.portfolio.blocked.title": "Orchard · Fehlender Vertragsanhang",
   "legal-procurement.portfolio.blocked.update":
     "Der Spediteur versprach, innerhalb von zwei Stunden zu antworten. Der unterzeichnete Vertrag sieht noch vier Stunden vor.",
   "legal-procurement.portfolio.blocked.reply":
-    "Der Käufer fand den überarbeiteten Anhang ohne Unterschrift vor. Wer kann eine von beiden Parteien unterschriebene Kopie bekommen?",
+    "Der Käufer fand den überarbeiteten Anhang ohne Unterschrift vor. Wer kann eine von beiden Parteien unterzeichnete Ausfertigung einholen?",
   "legal-procurement.portfolio.blocked.steps.0": "Vergleichen Sie die Serviceverträge",
   "legal-procurement.portfolio.blocked.steps.1": "Fordern Sie einen von beiden Parteien unterzeichneten Anhang an",
   "legal-procurement.portfolio.blocked.steps.2": "Legen Sie die vereinbarte Reaktionszeit fest",
   "legal-procurement.portfolio.trial.title": "Verpackung · Gemeinsame Ausschreibung",
   "legal-procurement.portfolio.trial.update":
-    "Drei Angebote decken nun die gleichen fünf Spezifikationen ab. Der Spread sank von 19 % auf 6 %.",
+    "Drei Angebote decken nun dieselben fünf Spezifikationen ab. Die Preisspanne sank von 19 % auf 6 %.",
   "legal-procurement.portfolio.trial.reply":
-    "Alle drei Bieter bestätigten, dass der Preis den Transport beinhaltet. Ich habe ihre Antworten mit dem Vergleich gespeichert.",
-  "legal-procurement.portfolio.trial.steps.0": "Fünf Spezifikationen ausrichten",
+    "Alle drei Bieter bestätigten, dass der Preis den Transport beinhaltet. Ich habe ihre Antworten beim Vergleich abgelegt.",
+  "legal-procurement.portfolio.trial.steps.0": "Gleichen Sie die fünf Spezifikationen ab",
   "legal-procurement.portfolio.trial.steps.1": "Überprüfen Sie die Preise inklusive Lieferung",
   "legal-procurement.portfolio.trial.steps.2": "Senden Sie die Liste der ausgewählten Lieferanten",
-  "retail-ops.decision.title": "East Store · Letzte 30 Bestellungen",
+  "retail-ops.decision.title": "Filiale Ost · Letzte 30 Bestellungen",
   "retail-ops.decision.question":
-    "Nach der Umlagerung benötigt der Ostmarkt noch 30 Einheiten. Wie können Kunden ihre Bestellungen pünktlich abholen?",
-  "retail-ops.decision.options.0": "Ein zusätzlicher Van vor 18:00 Uhr",
-  "retail-ops.decision.options.1": "Angebot zur Abholung im Bahnhofsladen",
+    "Nach der Umlagerung benötigt die Filiale Ost noch 30 Einheiten. Wie können Kunden ihre Bestellungen pünktlich abholen?",
+  "retail-ops.decision.options.0": "Ein zusätzlicher Transporter vor 18:00 Uhr",
+  "retail-ops.decision.options.1": "Abholung in der Bahnhofsfiliale anbieten",
   "retail-ops.decision.finding":
-    "Die Ostfiliale verfügt nach der Übertragung über 480 bestätigte Bestellungen und 450 Einheiten. Im Laden am Bahnhof sind genau 30 Einheiten verfügbar.",
+    "Die Filiale Ost hat nach der Umlagerung 480 bestätigte Bestellungen und 450 Einheiten. In der Bahnhofsfiliale sind genau 30 Einheiten verfügbar.",
   "retail-ops.decision.arguments.0":
-    "Der Van kann um 16:20 Uhr abfahren. Bei einer Lieferung behalten alle 30 Kunden ihren Abholort.",
+    "Der Transporter kann um 16:20 Uhr abfahren. Bei einer Lieferung behalten alle 30 Kunden ihren Abholort.",
   "retail-ops.decision.arguments.1":
-    "Viele Kunden kommen auf dem Heimweg am Bahnhof vorbei. Wir könnten ihnen die Wahl lassen und nur die verbleibenden Einheiten bewegen.",
+    "Viele Kunden kommen auf dem Heimweg am Bahnhof vorbei. Wir könnten ihnen die Wahl lassen und nur die verbleibenden Einheiten umlagern.",
   "retail-ops.decision.check":
     "Ich werde neue Bestellungen begrenzen, bis für jede Abholung genau eine Lagerreservierung vorliegt.",
   "retail-ops.decision.steps.0": "Suchen Sie 30 nicht reservierte Einheiten",
   "retail-ops.decision.steps.1": "Planen Sie die letzten 30 Abholungen",
   "retail-ops.decision.steps.2": "Überprüfen Sie Reservierungen anhand der Belege",
-  "retail-ops.decision.service": "East Store · Zusätzlicher Lieferwagen für 30 Einheiten",
+  "retail-ops.decision.service": "Filiale Ost · Zusätzlicher Transporter für 30 Einheiten",
   "retail-ops.decision.terms":
     "Alle 30 Artikel passen in einen Transporter. Die Disposition braucht bis 16:20 Uhr eine Entscheidung, damit die Lieferung vor 18:00 Uhr in der Filiale Ost ankommt.",
   "retail-ops.portfolio.inbox": "Filialbetriebsteam",
-  "retail-ops.portfolio.blocked.title": "South Store · Es fehlen Retouren",
+  "retail-ops.portfolio.blocked.title": "Filiale Süd · Fehlende Retouren",
   "retail-ops.portfolio.blocked.update": "Die Kasse zeigt 18 Retouren an. Nur 15 Artikel sind im Lager angekommen.",
   "retail-ops.portfolio.blocked.reply":
-    "Drei getauschte Artikel landeten im Ausstellungsstand. Kann das Abendteam seine Etiketten scannen?",
+    "Drei umgetauschte Artikel sind im Ausstellungsbereich gelandet. Kann das Abendteam deren Etiketten scannen?",
   "retail-ops.portfolio.blocked.steps.0": "Zählen Sie den zurückgegebenen Bestand",
-  "retail-ops.portfolio.blocked.steps.1": "Verfolgen Sie drei Austausch-Tags",
+  "retail-ops.portfolio.blocked.steps.1": "Prüfen Sie die drei Umtauschetiketten",
   "retail-ops.portfolio.blocked.steps.2": "Schließen Sie das Retourenbuch",
   "retail-ops.portfolio.trial.title": "Riverside · Temporäre Ladeneröffnung",
   "retail-ops.portfolio.trial.update":
-    "Zur Probeeröffnung kamen 260 Besucher. Durch den Umzug der Kasse verkürzte sich die Wartezeit auf vier Minuten.",
+    "Zur Probeeröffnung kamen 260 Besucher. Durch das Verlegen der Kasse verkürzte sich die Wartezeit auf vier Minuten.",
   "retail-ops.portfolio.trial.reply":
     "Die neuen Schilder sind angebracht. Ich habe für das Wochenende eine zweite Kasse reserviert.",
-  "retail-ops.portfolio.trial.steps.0": "Bereiten Sie den temporären Speicher vor",
-  "retail-ops.portfolio.trial.steps.1": "Wartezeiten an der Kasse messen",
+  "retail-ops.portfolio.trial.steps.0": "Bereiten Sie den temporären Laden vor",
+  "retail-ops.portfolio.trial.steps.1": "Messen Sie die Wartezeiten an der Kasse",
   "retail-ops.portfolio.trial.steps.2": "Bestätigen Sie die Personalbesetzung am Wochenende",
   "consulting-agency.decision.title": "Helios · Änderung des Projektumfangs",
   "consulting-agency.decision.question":
-    "Selbst nach der Wiederverwendung vorhandener Arbeiten benötigt Helios 18 zusätzliche Stunden. Was sollen wir dem Kunden bieten?",
+    "Selbst bei Wiederverwendung vorhandener Arbeiten benötigt Helios 18 zusätzliche Stunden. Was sollen wir dem Kunden anbieten?",
   "consulting-agency.decision.options.0": "Beide Workshops beibehalten und 18 zusätzliche Stunden anbieten",
   "consulting-agency.decision.options.1": "Einen Workshop durch eine schriftliche Bewertung ersetzen",
   "consulting-agency.decision.finding":
     "Wir veranschlagen jetzt 338 Stunden statt der vereinbarten 320. Die gesamte zusätzliche Zeit dient der Leitung der Workshops und der Nachbereitung.",
   "consulting-agency.decision.arguments.0":
-    "Beide Regionen wollen die Prioritäten persönlich besprechen. Für die Überstunden kann ich einen gesonderten Antrag stellen.",
+    "Beide Regionen wollen die Prioritäten persönlich besprechen. Für die zusätzlichen Stunden kann ich einen gesonderten Änderungsantrag stellen.",
   "consulting-agency.decision.arguments.1":
-    "Beide Regionen verwenden den gleichen Bewertungsbogen. Eine schriftliche Bewertung würde alle 18 Stunden streichen.",
+    "Beide Regionen verwenden denselben Bewertungsbogen. Eine schriftliche Bewertung würde alle 18 Stunden einsparen.",
   "consulting-agency.decision.check":
     "Ich werde die Ergebnisse schriftlich bestätigen, bevor ich einen der Moderatoren buche.",
   "consulting-agency.decision.steps.0": "Listen Sie die 18 zusätzlichen Stunden separat auf",
   "consulting-agency.decision.steps.1": "Wählen Sie, was Sie dem Kunden anbieten möchten",
-  "consulting-agency.decision.steps.2": "Besorgen Sie sich die unterzeichnete Änderungsvereinbarung",
+  "consulting-agency.decision.steps.2": "Holen Sie die unterzeichnete Änderungsvereinbarung ein",
   "consulting-agency.decision.service": "Helios · Vertrag für eine zweite Moderationskraft",
   "consulting-agency.decision.terms":
-    "Reservieren Sie den Moderator nur gegen einen unterschriebenen Änderungsauftrag. Die schriftliche Rezension benötigt keine externe Unterstützung.",
-  "consulting-agency.portfolio.inbox": "Team für die Projektabwicklung des Kunden",
+    "Reservieren Sie den Moderator nur gegen einen unterschriebenen Änderungsauftrag. Die schriftliche Bewertung benötigt keine externe Unterstützung.",
+  "consulting-agency.portfolio.inbox": "Team für Kundenprojekte",
   "consulting-agency.portfolio.blocked.title": "Lumen · Fehlende Interviews",
   "consulting-agency.portfolio.blocked.update":
     "Wir haben 16 von 20 Interviews abgeschlossen. Alle vier verbleibenden Teilnehmer sind Filialleiter.",
   "consulting-agency.portfolio.blocked.reply":
     "Zwei Geschäfte boten Termine vor der Eröffnung an. Können wir einen Interviewer in jede Filiale schicken?",
-  "consulting-agency.portfolio.blocked.steps.0": "Index 16 Transkripte",
+  "consulting-agency.portfolio.blocked.steps.0": "Indexieren Sie die 16 Transkripte",
   "consulting-agency.portfolio.blocked.steps.1": "Planen Sie Interviews mit vier Filialleitern",
   "consulting-agency.portfolio.blocked.steps.2": "Überprüfen Sie die Ergebnisse der Feldforschung",
   "consulting-agency.portfolio.trial.title": "Summit · Preisworkshop",
   "consulting-agency.portfolio.trial.update":
-    "Sechs Teams testeten drei Angebote. Four entschied sich aufgrund der Stundenzahl des Supports für die mittlere Option.",
+    "Sechs Teams testeten drei Angebote. Vier entschieden sich aufgrund der Support-Stunden für die mittlere Option.",
   "consulting-agency.portfolio.trial.reply":
-    "Ich habe die beiden anderen Antworten getrennt. Beide Teams wollten kürzere Verträge.",
+    "Ich habe die beiden anderen Antworten separat abgelegt. Beide Teams wollten kürzere Verträge.",
   "consulting-agency.portfolio.trial.steps.0": "Bereiten Sie drei Angebotszusammenfassungen vor",
-  "consulting-agency.portfolio.trial.steps.1": "Halten Sie sechs Sitzungen mit Kunden ab",
+  "consulting-agency.portfolio.trial.steps.1": "Führen Sie sechs Kundengespräche durch",
   "consulting-agency.portfolio.trial.steps.2": "Präsentieren Sie die Preisoptionen",
   "marketing-brand.decision.title": "Suchmaschinenwerbung · Rückerstattungsprüfung",
   "marketing-brand.decision.question":
@@ -1359,107 +1358,107 @@ export default {
   "marketing-brand.decision.finding":
     "Stornierungen waren vor dem Test ausgeschlossen. Die 28 neuen Rückerstattungsanträge trafen nach der Zahlung ein.",
   "marketing-brand.decision.arguments.0":
-    "Heute Abend endet der Anzeigenschluss. Wir können eine konservative Zahl melden, ohne das Budget zu erhöhen.",
+    "Heute Abend ist Anzeigenschluss. Wir können eine konservative Zahl melden, ohne das Budget zu erhöhen.",
   "marketing-brand.decision.arguments.1":
     "Die Kontrollgruppe hatte den vollen Rückerstattungszeitraum. Wenn wir jetzt aufhören, vergleichen wir Zeiträume unterschiedlicher Länge.",
   "marketing-brand.decision.check":
     "Ich ordne jede Rückerstattung ihrer Bestell-ID zu, bevor wir den Nettobeitrag vergleichen.",
   "marketing-brand.decision.steps.0": "Markieren Sie die 28 offenen Rückerstattungen",
   "marketing-brand.decision.steps.1": "Legen Sie das Ende des Experiments fest",
-  "marketing-brand.decision.steps.2": "Beitrag nach Rückerstattung neu berechnen",
+  "marketing-brand.decision.steps.2": "Berechnen Sie den Beitrag nach Rückerstattungen neu",
   "marketing-brand.decision.service": "Unabhängige Prüfung der Umsatzzuordnung",
   "marketing-brand.decision.terms":
     "Der Prüfer gleicht beide Testgruppen innerhalb derselben 48 Stunden ab. Es sind keine zusätzlichen Werbeausgaben enthalten.",
   "marketing-brand.portfolio.inbox": "Kampagnenteam",
   "marketing-brand.portfolio.blocked.title": "Sommerkampagnenvideo · Nutzungsrechte",
   "marketing-brand.portfolio.blocked.update":
-    "Von den 12 Szenen sind drei nur für soziale Medien lizenziert. Sie erscheinen auch in der Version für Stores.",
+    "Von den 12 Szenen sind drei nur für soziale Medien lizenziert. Sie erscheinen auch in der Filialversion.",
   "marketing-brand.portfolio.blocked.reply":
     "Ich habe alternative Aufnahmen für zwei Szenen. Kann das Studio die Nahaufnahme noch einmal filmen?",
   "marketing-brand.portfolio.blocked.steps.0": "Überprüfen Sie 12 Videolizenzen",
   "marketing-brand.portfolio.blocked.steps.1": "Ersetzen Sie drei eingeschränkte Szenen",
-  "marketing-brand.portfolio.blocked.steps.2": "Genehmigen Sie die Version für Geschäfte",
+  "marketing-brand.portfolio.blocked.steps.2": "Geben Sie die Filialversion frei",
   "marketing-brand.portfolio.trial.title": "Willkommens-E-Mail-Experiment",
   "marketing-brand.portfolio.trial.update":
-    "Wir haben 8000 E-Mails verschickt. Die kürzere Betreffzeile erhöhte die Öffnungsrate von 24 % auf 31 %.",
+    "Wir haben 8.000 E-Mails verschickt. Die kürzere Betreffzeile erhöhte die Öffnungsrate von 24 % auf 31 %.",
   "marketing-brand.portfolio.trial.reply":
     "Die Abmeldequote blieb in beiden Gruppen bei 0,2 %. Ich habe mir auch die mobile Vorschau angeschaut.",
   "marketing-brand.portfolio.trial.steps.0": "Teilen Sie die Abonnentenliste auf",
-  "marketing-brand.portfolio.trial.steps.1": "Öffnungsrate und Abmelderate vergleichen",
+  "marketing-brand.portfolio.trial.steps.1": "Vergleichen Sie Öffnungs- und Abmelderate",
   "marketing-brand.portfolio.trial.steps.2": "Aktualisieren Sie die Willkommens-E-Mails",
   "logistics-supply.decision.title": "Laderampe 3 · Reservefahrzeuge",
   "logistics-supply.decision.question":
-    "Für die Rückfahrt sind nur 16 von 32 Palettenplätzen bestätigt. Wie viele zusätzliche LKWs sollten wir für 17:30 Uhr reservieren?",
+    "Für die Rückfahrt sind nur 16 von 32 Palettenplätzen bestätigt. Wie viele zusätzliche Lkw sollten wir für 17:30 Uhr reservieren?",
   "logistics-supply.decision.options.0":
-    "Reservieren Sie sechs LKWs und stornieren Sie einen, wenn der Fahrer eintrifft",
-  "logistics-supply.decision.options.1": "Reservieren Sie fünf LKWs und bewegen Sie 16 Paletten über Nacht",
+    "Reservieren Sie sechs Lkw und stornieren Sie einen, sobald der Fahrer eintrifft",
+  "logistics-supply.decision.options.1": "Reservieren Sie fünf Lkw und transportieren Sie 16 Paletten über Nacht",
   "logistics-supply.decision.finding":
-    "Die ersten 16 Plätze befinden sich am zweiten Tor. Der zweite Fahrer wartet noch auf den Einstieg.",
+    "Die ersten 16 Plätze befinden sich an Tor 2. Der zweite Fahrer wartet noch auf die Einfahrt.",
   "logistics-supply.decision.arguments.0":
-    "Den sechsten LKW können wir bis 17:00 Uhr stornieren. Danach bezahlen wir die gesamte Reise.",
+    "Den sechsten Lkw können wir bis 17:00 Uhr stornieren. Danach bezahlen wir die gesamte Fahrt.",
   "logistics-supply.decision.arguments.1":
-    "Der Nachtwagen verfügt über 16 freie Plätze. Die Paletten würden eine Stunde später eintreffen, immer noch innerhalb der Empfangszeiten.",
+    "Der Nacht-Lkw verfügt über 16 freie Plätze. Die Paletten würden eine Stunde später eintreffen, noch innerhalb der Annahmezeiten.",
   "logistics-supply.decision.check":
-    "Ich werde die Gate-Scans mit der Frachtliste vergleichen, bevor ich einen Ersatz-LKW storniere.",
+    "Ich vergleiche die Tor-Scans mit der Frachtliste, bevor ich einen Ersatz-Lkw storniere.",
   "logistics-supply.decision.steps.0": "Überprüfen Sie die ersten 16 Palettenplätze",
   "logistics-supply.decision.steps.1": "Reservieren Sie die letzten 16 Palettenplätze",
   "logistics-supply.decision.steps.2": "Vergleichen Sie das Torprotokoll mit der Ladungsliste",
-  "logistics-supply.decision.service": "Dock 3 · Sechster LKW-Reservierung",
+  "logistics-supply.decision.service": "Laderampe 3 · Sechste Lkw-Reservierung",
   "logistics-supply.decision.terms":
-    "Es steht ein 16-Paletten-Fahrzeug zur Verfügung. Bis 17:00 Uhr ist eine Stornierung kostenfrei, danach ist der volle Reisepreis zu zahlen.",
+    "Es steht ein 16-Paletten-Fahrzeug zur Verfügung. Bis 17:00 Uhr ist eine Stornierung kostenfrei, danach ist der volle Fahrtpreis zu zahlen.",
   "logistics-supply.portfolio.inbox": "Transportkoordination",
-  "logistics-supply.portfolio.blocked.title": "Weg 7 · Fehlende Lieferbelege",
+  "logistics-supply.portfolio.blocked.title": "Route 7 · Fehlende Lieferbelege",
   "logistics-supply.portfolio.blocked.update":
-    "Von 64 Lieferungen fehlt bei fünf noch eine unterschriebene Quittung. Derselbe LKW führte alle fünf Lieferungen durch.",
+    "Von 64 Lieferungen fehlt bei fünf noch eine unterschriebene Quittung. Derselbe Lkw führte alle fünf Lieferungen durch.",
   "logistics-supply.portfolio.blocked.reply":
     "Der Scanner des Fahrers war offline. Kann das Depot die Upload-Warteschlange vor der Abrechnung überprüfen?",
   "logistics-supply.portfolio.blocked.steps.0": "Überprüfen Sie die Lieferorte",
-  "logistics-supply.portfolio.blocked.steps.1": "Fünf Signaturen wiederherstellen",
+  "logistics-supply.portfolio.blocked.steps.1": "Sichern Sie die fünf Unterschriften",
   "logistics-supply.portfolio.blocked.steps.2": "Geben Sie die Abrechnungsdatei frei",
   "logistics-supply.portfolio.trial.title": "Zone B · Kommissionierroute",
   "logistics-supply.portfolio.trial.update":
     "Durch die neue Route reduzierte sich die Laufstrecke pro Auftragsstapel von 820 auf 610 Meter.",
   "logistics-supply.portfolio.trial.reply":
-    "Wir haben 30 Chargen überprüft, ohne dass die Kommissionierungsfehler zunahmen. Die Nachtschicht möchte die gleiche Regalkarte.",
-  "logistics-supply.portfolio.trial.steps.0": "Gängeübergänge kartieren",
+    "Wir haben 30 Auftragsstapel überprüft, ohne dass die Kommissionierfehler zunahmen. Die Nachtschicht möchte dieselbe Regalkarte.",
+  "logistics-supply.portfolio.trial.steps.0": "Erfassen Sie die Gangübergänge",
   "logistics-supply.portfolio.trial.steps.1": "Validieren Sie 30 Auftragsstapel",
   "logistics-supply.portfolio.trial.steps.2": "Teilen Sie die Route mit der Nachtschicht",
   "construction-engineering.decision.title": "BOQ-07 · Westecke",
   "construction-engineering.decision.question":
-    "Für 40 m² fehlen uns nach der gemeinsamen Besichtigung noch Unterschriften. Wie überprüfen wir den Anspruch auf 3400 USD?",
+    "Für 40 m² fehlen uns nach der gemeinsamen Besichtigung noch Unterschriften. Wie überprüfen wir die Forderung über 3.400 USD?",
   "construction-engineering.decision.options.0": "Mieten Sie noch heute eine weitere Hebebühne für Messungen",
   "construction-engineering.decision.options.1": "Messung nach Abbau des Gerüstes",
   "construction-engineering.decision.finding":
-    "Beide Parteien haben 1240 von 1280 m² unterzeichnet. Die letzten 40 m² liegen hinter dem Gerüst auf der Westseite.",
+    "Beide Parteien haben 1.240 von 1.280 m² abgezeichnet. Die letzten 40 m² liegen hinter dem Gerüst auf der Westseite.",
   "construction-engineering.decision.arguments.0":
     "Die Gutachter sind noch vor Ort. Eine weitere Hebebühne kann vor der Abfahrt die Ecke erreichen.",
   "construction-engineering.decision.arguments.1":
-    "Das Gerüst wird in zwei Tagen abgebaut. Wir können die vereinbarte Fläche jetzt zertifizieren und eine erneute Vermietung vermeiden.",
+    "Das Gerüst wird in zwei Tagen abgebaut. Wir können die vereinbarte Fläche jetzt bescheinigen und eine erneute Anmietung vermeiden.",
   "construction-engineering.decision.check":
-    "Ich werde die Westecke vom Zertifikat ausschließen, bis beide Parteien das Maßblatt unterschreiben.",
+    "Ich schließe die Westecke von der Bescheinigung aus, bis beide Parteien das Aufmaßblatt unterschreiben.",
   "construction-engineering.decision.steps.0": "Markieren Sie die 40 m² auf der Fassadenzeichnung",
   "construction-engineering.decision.steps.1": "Planen Sie Messungen an der Westecke",
-  "construction-engineering.decision.steps.2": "Hängen Sie die unterschriebenen Maße an BOQ-07 an",
-  "construction-engineering.decision.service": "Westecke · Zusätzliche Plattformmiete",
+  "construction-engineering.decision.steps.2": "Hängen Sie das unterschriebene Aufmaß an BOQ-07 an",
+  "construction-engineering.decision.service": "Westecke · Zusätzliche Miete für Hebebühne",
   "construction-engineering.decision.terms":
-    "Der Preis umfasst einen Nachmittag mit einem Operator. Verlängern Sie die Miete nicht, wenn wir die Messungen verschieben.",
+    "Der Preis umfasst einen Nachmittag mit einem Bediener. Verlängern Sie die Miete nicht, wenn wir das Aufmaß verschieben.",
   "construction-engineering.portfolio.inbox": "Koordination der Baustelle",
   "construction-engineering.portfolio.blocked.title": "Turm B · Konflikt bei der Deckeninstallation",
   "construction-engineering.portfolio.blocked.update":
-    "Bei der Untersuchung wurde eine Überlappung von 60 mm zwischen Kanal und Kabelrinne auf Ebene sechs festgestellt.",
+    "Bei der Prüfung wurde eine Überschneidung von 60 mm zwischen Kanal und Kabelrinne auf Ebene sechs festgestellt.",
   "construction-engineering.portfolio.blocked.reply":
     "Das Deckenteam wartet. Können beide Teams denselben Querschnitt markieren?",
   "construction-engineering.portfolio.blocked.steps.0": "Messen Sie die Überlappung",
   "construction-engineering.portfolio.blocked.steps.1": "Koordinieren Sie die Querschnittszeichnung",
-  "construction-engineering.portfolio.blocked.steps.2": "Designgenehmigung einholen",
-  "construction-engineering.portfolio.trial.title": "Lobby · Steinproben",
+  "construction-engineering.portfolio.blocked.steps.2": "Holen Sie die Entwurfsfreigabe ein",
+  "construction-engineering.portfolio.trial.title": "Lobby · Steinmuster",
   "construction-engineering.portfolio.trial.update":
-    "Der Besitzer entschied sich für Panel B, nachdem er alle drei Proben unter Abendbeleuchtung gesehen hatte.",
+    "Der Eigentümer entschied sich für Platte B, nachdem er alle drei Muster unter Abendbeleuchtung gesehen hatte.",
   "construction-engineering.portfolio.trial.reply":
     "Der Lieferant und ich haben ein Referenzmuster versiegelt. Die Chargennummer steht auf der Rückseite.",
-  "construction-engineering.portfolio.trial.steps.0": "Installieren Sie drei Beispiele",
+  "construction-engineering.portfolio.trial.steps.0": "Bringen Sie drei Muster an",
   "construction-engineering.portfolio.trial.steps.1": "Notieren Sie die Auswahl des Eigentümers",
-  "construction-engineering.portfolio.trial.steps.2": "Geben Sie eine Liste der Veredelungsmaterialien aus",
+  "construction-engineering.portfolio.trial.steps.2": "Geben Sie die Liste der Oberflächenmaterialien frei",
   "healthcare-clinic.decision.title": "Handschuhe · Teillieferung",
   "healthcare-clinic.decision.question":
     "Von 18 Packungen konnten wir erst 12 annehmen. Wie beschaffen wir die 12 Packungen, die noch bis zum Sollbestand von 120 fehlen?",
@@ -1486,23 +1485,23 @@ export default {
   "healthcare-clinic.portfolio.blocked.reply":
     "Raum 3 ist ab 10 Uhr frei. Kann der Empfang die neuen Termine bestätigen, bevor die Erinnerungen verschickt werden?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Markieren Sie die Doppelbuchung",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Ersatzraum bestätigen",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Bestätigen Sie den Ersatzraum",
   "healthcare-clinic.portfolio.blocked.steps.2": "Veröffentlichen Sie den überarbeiteten Zeitplan",
-  "healthcare-clinic.portfolio.trial.title": "Empfang · Testen neuer Schilder",
+  "healthcare-clinic.portfolio.trial.title": "Empfang · Neue Beschilderung testen",
   "healthcare-clinic.portfolio.trial.update":
-    "Seit wir die Schilder verlegt haben, sind die täglichen Wegbeschreibungsanfragen von 36 auf 14 gesunken.",
+    "Seit wir die Schilder versetzt haben, sind die täglichen Fragen nach dem Weg von 36 auf 14 gesunken.",
   "healthcare-clinic.portfolio.trial.reply":
-    "Freiwillige überprüften auch den Aufzugsausgang. Die neue Karte hat große Buchstaben und ist von beiden Türen aus sichtbar.",
-  "healthcare-clinic.portfolio.trial.steps.0": "Identifizieren Sie, wo Besucher verloren gehen",
+    "Freiwillige überprüften auch den Aufzugsausgang. Der neue Lageplan hat eine große Schrift und ist von beiden Türen aus sichtbar.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Ermitteln Sie, wo sich Besucher verlaufen",
   "healthcare-clinic.portfolio.trial.steps.1": "Testen Sie die neuen Schilder",
-  "healthcare-clinic.portfolio.trial.steps.2": "Geben Sie die Karte an der Rezeption ab",
-  "education-training.decision.title": "Datenanalyse · Praktischer Stundenplan",
+  "healthcare-clinic.portfolio.trial.steps.2": "Hängen Sie den Lageplan am Empfang aus",
+  "education-training.decision.title": "Datenanalyse · Übungsplan",
   "education-training.decision.question":
     "Zwei der vier Kurswechsel überschneiden sich mit einem Pflichtkurs. Wie können alle 54 Studierenden teilnehmen?",
-  "education-training.decision.options.0": "Verlängern Sie die praktische Sitzung für zwei Studenten",
-  "education-training.decision.options.1": "Zwei freiwillige Platzwechsel zwischen den Gruppen organisieren",
+  "education-training.decision.options.0": "Verlängern Sie die Übungseinheit für zwei Studierende",
+  "education-training.decision.options.1": "Organisieren Sie zwei freiwillige Platzwechsel zwischen den Gruppen",
   "education-training.decision.finding":
-    "Wir haben 50 Plätze und zwei bestätigte Transfers. Die anderen beiden Studierenden können ihr Pflichtseminar nicht verpassen.",
+    "Wir haben 50 Plätze und zwei bestätigte Wechsel. Die anderen beiden Studierenden können ihr Pflichtseminar nicht verpassen.",
   "education-training.decision.arguments.0":
     "Um 18:00 Uhr stehen zwei Computer zur Verfügung. Ein Tutor könnte an diesem Abend die gleiche Übung betreuen.",
   "education-training.decision.arguments.1":
@@ -1511,22 +1510,22 @@ export default {
     "Ich werde prüfen, ob jeder Studierende einmal auf der endgültigen Liste erscheint und einen zugewiesenen Arbeitsplatz hat.",
   "education-training.decision.steps.0": "Finden Sie Zeitplankonflikte",
   "education-training.decision.steps.1": "Reservieren Sie zwei alternative Plätze",
-  "education-training.decision.steps.2": "Überprüfen Sie 54 einzelne Workstation-Zuweisungen",
+  "education-training.decision.steps.2": "Prüfen Sie 54 einzelne Arbeitsplatzzuweisungen",
   "education-training.decision.service": "Datenanalyse · Nachhilfeunterricht am Abend",
   "education-training.decision.terms":
-    "Der Abendtutor betreut zwei Arbeitsplätze und benotet die gleiche Übung. Abbrechen, wenn beide Schüler die Gruppe wechseln können.",
+    "Der Abendtutor betreut zwei Arbeitsplätze und benotet dieselbe Übung. Stornieren Sie dies, wenn beide Studierenden die Gruppe wechseln können.",
   "education-training.portfolio.inbox": "Unterrichtskoordination",
   "education-training.portfolio.blocked.title": "Frühjahrskurs · Abschlusspräsentationen",
   "education-training.portfolio.blocked.update":
     "Für 24 Teams stehen 20 Präsentationstermine zur Verfügung. Die letzten vier Teams haben dieselbe Betreuungsperson.",
   "education-training.portfolio.blocked.reply":
     "Eine zweite Prüfungskommission kann um 14 Uhr beginnen. Können wir dafür einen Raum mit Beamer nutzen?",
-  "education-training.portfolio.blocked.steps.0": "Verfügbare Prüfungstermine zählen",
-  "education-training.portfolio.blocked.steps.1": "Einen zweiten Präsentationsraum reservieren",
+  "education-training.portfolio.blocked.steps.0": "Zählen Sie die verfügbaren Prüfungstermine",
+  "education-training.portfolio.blocked.steps.1": "Reservieren Sie einen zweiten Präsentationsraum",
   "education-training.portfolio.blocked.steps.2": "Benachrichtigen Sie alle 24 Teams",
   "education-training.portfolio.trial.title": "Schreibkurs · Peer-Feedback",
   "education-training.portfolio.trial.update":
-    "Alle 32 Entwürfe erhielten zwei Rezensionen. In 56 der 64 Kommentare nannten Studierende Beispiele.",
+    "Alle 32 Entwürfe erhielten zwei Bewertungen. In 56 der 64 Kommentare nannten Studierende Beispiele.",
   "education-training.portfolio.trial.reply":
     "Ich habe sechs Beispiele anonymisiert. Die Tutoren können sie in der nächsten Unterrichtsstunde verwenden.",
   "education-training.portfolio.trial.steps.0": "Weisen Sie Prüfer paarweise zu",
@@ -1538,7 +1537,7 @@ export default {
   "simulated-company.decision.options.0": "Reservieren Sie 250 Lizenzen und fügen Sie bei Bedarf weitere hinzu",
   "simulated-company.decision.options.1": "Reservieren Sie 300 Lizenzen und lassen Sie 50 inaktiv",
   "simulated-company.decision.finding":
-    "Die Liste umfasst 250 Namen. Ein zweites Büro könnte am Tag der Markteinführung hinzukommen, aber der Auftrag für 50 zusätzliche Lizenzen ist noch nicht unterzeichnet.",
+    "Die Liste umfasst 250 Namen. Ein zweites Büro könnte am Einführungstag hinzukommen, aber der Auftrag für 50 zusätzliche Lizenzen ist noch nicht unterzeichnet.",
   "simulated-company.decision.arguments.0":
     "Auf weitere Lizenzen kann der Kunde einen Tag warten. Ich würde es vermeiden, für Kapazitäten zu zahlen, die wir möglicherweise nie nutzen.",
   "simulated-company.decision.arguments.1":
@@ -1550,21 +1549,21 @@ export default {
   "simulated-company.decision.steps.2": "Überprüfen Sie die aktivierten Lizenzen anhand der unterzeichneten Bestellung",
   "simulated-company.decision.service": "Globex · Reservierung von 50 zusätzlichen Lizenzen",
   "simulated-company.decision.terms":
-    "Der Lieferant kann 50 inaktive Lizenzen für 48 Stunden reservieren. Wir zahlen die Reservierungsgebühr auch dann, wenn Globex ablehnt.",
+    "Der Anbieter kann 50 inaktive Lizenzen für 48 Stunden reservieren. Wir zahlen die Reservierungsgebühr auch dann, wenn Globex ablehnt.",
   "simulated-company.portfolio.inbox": "Kundenservice für Unternehmen",
   "simulated-company.portfolio.blocked.title": "Meridian · Einführung von Single Sign-On",
   "simulated-company.portfolio.blocked.update":
     "Von 400 Konten sind 380 fertig. Die restlichen 20 nutzen weiterhin die alte Domain der Tochtergesellschaft.",
   "simulated-company.portfolio.blocked.reply":
-    "Ich habe die betroffenen Konten aufgeteilt. Kann das Verzeichnisteam die neuen Adressen vor dem Start bestätigen?",
-  "simulated-company.portfolio.blocked.steps.0": "Führen Sie das 400-Konten-Pilotprojekt durch",
-  "simulated-company.portfolio.blocked.steps.1": "20 Adressen abgleichen",
+    "Ich habe die betroffenen Konten separat erfasst. Kann das Verzeichnisteam die neuen Adressen vor dem Start bestätigen?",
+  "simulated-company.portfolio.blocked.steps.0": "Führen Sie das Pilotprojekt mit 400 Konten durch",
+  "simulated-company.portfolio.blocked.steps.1": "Gleichen Sie die 20 Adressen ab",
   "simulated-company.portfolio.blocked.steps.2": "Bestätigen Sie den Zugriff für jedes Büro",
   "simulated-company.portfolio.trial.title": "Beacon · Vierteljährliche Überprüfung",
   "simulated-company.portfolio.trial.update":
     "Nach den Workshops stieg die wöchentliche Nutzung von 54 % auf 81 %. Alle drei Büros führen jetzt ihre eigenen Sitzungen durch.",
   "simulated-company.portfolio.trial.reply":
-    "Der Kunde stimmte zu, den Schulungsplan intern zu teilen. Ich habe die Notizen der regionalen Leads hinzugefügt.",
+    "Der Kunde stimmte zu, den Schulungsplan intern zu teilen. Ich habe die Notizen der regionalen Teamleitungen hinzugefügt.",
   "simulated-company.portfolio.trial.steps.0": "Messen Sie die anfängliche Nutzung",
   "simulated-company.portfolio.trial.steps.1": "Überprüfen Sie alle drei Büros",
   "simulated-company.portfolio.trial.steps.2": "Präsentieren Sie den Plan für das nächste Quartal",
@@ -1572,8 +1571,8 @@ export default {
   "team.greeting": "Willkommen! {brief}",
   "team.spreadsheet": "Hier ist die Tabelle. „{focus}“ steht in Zeile 3. Ändern Sie F3 und vergleichen Sie die Summen.",
   "team.slides": "{title} · Folien für die Diskussion",
-  "team.assign": "{task} – Das übernehme ich.",
-  "team.compare": "Ich habe beide Varianten berechnet. {metric}  {before} → {after}",
+  "team.assign": "{task} – das übernehme ich.",
+  "team.compare": "Ich habe beide Varianten berechnet. {metric}: {before} → {after}",
   "team.forecast": "Hier ist die Tabelle. Geben Sie 300 in B3 ein und prüfen Sie die Rechnungsdifferenz in H3.",
   "team.title": "Vertragsverlängerung mit Globex",
   "team.question": "Können wir Globex im Oktober eine Rechnung stellen?",
@@ -1619,9 +1618,9 @@ export default {
   "team.comparison": "Ein Monat Verschiebung bedeutet bei 250 Plätzen 13.750 USD, bei 300 Plätzen 16.500 USD.",
   "small-team.team.brief": "Sechs Teams bis Freitag helfen, eine zweite Person zum Bearbeiten einzuladen.",
   "small-team.team.share":
-    "Hier sind der Trichter, die Startnotizen und die Demofolien. Welche Teams rufen wir zuerst an?",
+    "Hier sind der Aktivierungs-Funnel, die Startnotizen und die Demofolien. Welche Teams rufen wir zuerst an?",
   "small-team.team.workflow": "Aktivierung mit der Startliste abgleichen",
-  "small-team.team.meeting.0": "Einführung in Einladungen",
+  "small-team.team.meeting.0": "Einführung ins Einladen",
   "small-team.team.meeting.1": "Aktivierungszählung",
   "small-team.team.task.0": "Stecken gebliebene Einladungen finden",
   "small-team.team.task.1": "Zwei Einführungstermine abhalten",
@@ -1736,7 +1735,7 @@ export default {
   "sales-support.team.colleague.2.title": "Analyst für Umsatzprozesse",
   "sales-support.team.colleague.2.line":
     "Bis zur Abnahme habe ich die Erweiterungswahrscheinlichkeit unverändert gelassen.",
-  "hr-admin.team.brief": "Laptops für die neuen Entwicklungskräfte am Montag organisieren.",
+  "hr-admin.team.brief": "Laptops für die neuen Entwickler am Montag organisieren.",
   "hr-admin.team.share": "Abholplan, Geräteliste und Einführungsfolien sind fertig. Haben alle Neuen ein Gerät?",
   "hr-admin.team.workflow": "Geräte für den Einstieg prüfen",
   "hr-admin.team.meeting.0": "Geräteübergabe",
@@ -1826,11 +1825,11 @@ export default {
     "Auch mit Wiederverwendung liegen 18 Stunden außerhalb des vereinbarten Umfangs.",
   "consulting-agency.team.colleague.2.title": "Kundenpartner",
   "consulting-agency.team.colleague.2.line": "Helios kann zwischen kürzerer Agenda und Änderungsauftrag wählen.",
-  "marketing-brand.team.brief": "Vor höheren Suchanzeigenkosten eine neue Checkout-Seite testen.",
+  "marketing-brand.team.brief": "Vor einer Erhöhung der Suchanzeigen-Ausgaben eine neue Checkout-Seite testen.",
   "marketing-brand.team.share":
     "Versuchsbeschreibung, Bestellmodell und Startfolien sind fertig. Würden Sie das Gebot oder die Seite ändern?",
   "marketing-brand.team.workflow": "Kampagnenkonversionen erfassen",
-  "marketing-brand.team.meeting.0": "Zielseitenkritik",
+  "marketing-brand.team.meeting.0": "Prüfung der Zielseite",
   "marketing-brand.team.meeting.1": "Auswertung bezahlter Bestellungen",
   "marketing-brand.team.task.0": "Stornierungen ausschließen",
   "marketing-brand.team.task.1": "Seitenexperiment durchführen",
@@ -1915,7 +1914,8 @@ export default {
   "healthcare-clinic.team.task.0": "Lagerbestand prüfen",
   "healthcare-clinic.team.task.1": "Empfang der Lieferung quittieren",
   "healthcare-clinic.team.task.2": "Auf volle Kartons aufrunden",
-  "healthcare-clinic.team.comment.0": "Soll der Einkauf vor der heutigen Bestellung die Lieferzählung abwarten?",
+  "healthcare-clinic.team.comment.0":
+    "Soll der Einkauf vor der heutigen Bestellung die Zählung der Lieferung abwarten?",
   "healthcare-clinic.team.comment.1":
     "Können Sie den Eingang aller 18 versiegelten Packungen bestätigen, bevor wir 114 zählen?",
   "healthcare-clinic.team.comment.2": "Wer quittiert den Empfang und aktualisiert das Lagerbuch?",
@@ -2062,8 +2062,8 @@ export default {
     "28. Sept.    Vertrag prüfen\n29. Sept.    Prognose aktualisieren\n30. Sept.    Entscheidung festhalten",
   "sim-globex-review.slide.6.notes":
     "Elena dokumentiert die schriftliche Bestätigung der Rechtsabteilung. Priya gibt die Abrechnung erst nach Klärung des Termins frei. Eingangsabstimmung aufgreifen und Kundenantwort im Vermerk anpassen.",
-  "sim-u-sales-head.title": "Vizepräsident Vertrieb",
-  "sim-u-sales-rep.title": "Betreuung von Unternehmenskunden",
+  "sim-u-sales-head.title": "VP Vertrieb",
+  "sim-u-sales-rep.title": "Vertrieb Unternehmenskunden",
   "sim-u-fin-head.title": "Finanzdirektion",
   "sim-u-eng-head.title": "Entwicklungsleitung",
   "sim-u-hr-head.title": "Personalleitung",
@@ -2088,7 +2088,7 @@ export default {
   "sim-case-expense-1.prompt":
     "Spesenantrag EXP-1001 vorprüfen. Kundenessen 145 USD, Einzelbeleg beigefügt, Kategorie Verpflegung, Vertrieb.",
   "sim-case-expense-2.prompt":
-    "Spesenantrag EXP-1002 vorprüfen. Hotel 920 USD für 2 Nächte (460 pro Nacht über dem Limit von 250 USD), Beleg wie bei EXP-0988.",
+    "Spesenantrag EXP-1002 vorprüfen. Hotel 920 USD für 2 Nächte (460 USD pro Nacht, über dem Limit von 250 USD), Beleg wie bei EXP-0988.",
   "sim-case-expense-3.prompt":
     "Spesenantrag EXP-1003 vorprüfen. Stand auf Entwicklerkonferenz 3.400 USD, detaillierte Rechnung beigefügt, Entwicklung.",
   "sim-case-contract-1.prompt":
@@ -2098,5 +2098,5 @@ export default {
   "sim-case-receipt-1.prompt":
     "Anbieter, Datum, Währung, Kategorie und USD-Summe aus dem Beleg entnehmen. Narita Express 42,50 USD + Flughafenbus 18,00 USD = 60,50 USD (Nahverkehr).",
   "sim-case-triage-1.prompt":
-    "Eingangsticket INC-4001 einstufen. Ein Unternehmenskunde meldet seit 08:15 UTC fehlgeschlagene SAML SSO-Anmeldungen für 400 Beschäftigte.",
+    "Eingangsticket INC-4001 einstufen. Ein Unternehmenskunde meldet seit 08:15 UTC fehlgeschlagene SAML-SSO-Anmeldungen für 400 Beschäftigte.",
 };

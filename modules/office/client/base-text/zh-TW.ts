@@ -248,7 +248,7 @@ export default {
     lead: "負責人",
     baseline: "基準研究",
     friction: "使用障礙記錄",
-    account: "帳戶模型",
+    account: "帳號模型",
     sketches: "首次使用草圖",
     brand: "品牌體系",
     access: "存取政策",

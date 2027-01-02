@@ -9,7 +9,7 @@ export default {
   "calendar.bookMail.heading": "تذكير بالموعد",
   "calendar.bookMail.join": "سجّل الدخول للانضمام عبر Open Meet:",
   "calendar.bookMail.passcode": "رمز دخول الاجتماع: {password}",
-  "calendar.bookMail.privacy": "احتفظ بهذه الرسالة لنفسك. يمكن لأي شخص لديه رابط الضيف إلغاء موعدك.",
+  "calendar.bookMail.privacy": "حافظ على خصوصية هذه الرسالة. يمكن لأي شخص لديه رابط الضيف إلغاء موعدك.",
   "calendar.bookMail.reminder": "{title} — تذكير بالموعد",
   "calendar.bookMail.visitorReminder":
     "استخدِم رابط الاجتماع الخاص ورمز الدخول الواردين في تأكيد الحجز للانضمام بدون تسجيل الدخول.",

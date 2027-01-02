@@ -12,7 +12,7 @@ export default {
   "region.finding.source": "Los datos de la organización están aquí, en {source}.",
   "region.finding.target": "Almacenamiento en la región {target}: {storage}.",
   "region.finding.tasks":
-    "Tareas en curso: {count, plural, other {#}}. Se pausarán durante el cambio y se reanudarán después.",
+    "{count, plural, one {Hay # tarea de la organización en curso. Se pausará durante el cambio y se reanudará después.} other {Hay # tareas de la organización en curso. Se pausarán durante el cambio y se reanudarán después.}}",
   "region.finding.transport":
     "Este despliegue de una región no permite transferencias entre regiones. Cada región requiere una celda con almacenamiento propio.",
   "region.finding.unregistered": "Un administrador del despliegue debe registrar primero la región {target}.",

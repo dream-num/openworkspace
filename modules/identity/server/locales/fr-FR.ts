@@ -1,15 +1,15 @@
 export default {
   "identity.mail.activate": "Activez votre compte Open Workspace",
   "identity.mail.instructions":
-    "Votre organisation a préparé votre compte Open Workspace ({email}).\n\nOuvrez ce lien d’activation à usage unique dans un délai de {hours} h :\n{link}\n\nVous pouvez aussi ouvrir {origin}, choisir « Activer un nouveau compte », puis saisir votre adresse e-mail et ce code d’activation à usage unique :\n{code}\n\nSi vous n’attendiez pas ce message, contactez l’administrateur de votre organisation.",
+    "Votre organisation a préparé votre compte Open Workspace ({email}).\n\nOuvrez ce lien d’activation à usage unique dans un délai de {hours} h :\n{link}\n\nVous pouvez aussi ouvrir {origin}, choisir « Activer un nouveau compte », puis saisir votre adresse e-mail et ce code d’activation à usage unique :\n{code}\n\nSi vous n’attendiez pas ce message, contactez l’administrateur de votre organisation.",
   "identity.mail.recover": "Retrouvez l’accès à votre compte Open Workspace",
   "identity.mail.link":
-    "Une demande de récupération du compte Open Workspace de {email} a été reçue. Si elle vient de vous, ouvrez ce lien à usage unique sous {minutes} min :\n{link}\n\nSinon, ignorez ce message. Rien ne changera.",
+    "Une demande de récupération du compte Open Workspace de {email} a été reçue. Si elle vient de vous, ouvrez ce lien à usage unique sous {minutes} min :\n{link}\n\nSinon, ignorez ce message. Rien ne changera.",
   "identity.shared.forbidden": "Vous n’avez pas l’autorisation de gérer cet agent partagé.",
   "identity.shared.missing": "Cet agent partagé n’est pas disponible.",
   "identity.shared.invalid": "Choisissez un membre interne actif de cette organisation.",
   "identity.shared.conflict":
-    "Quelqu’un a modifié ce compte de service depuis son ouverture. Rechargez-le pour voir les changements.",
+    "Quelqu’un a modifié ce compte de service depuis que vous l’avez ouvert. Rechargez la page pour voir les modifications.",
   "identity.shared.handover":
     "Transférez les comptes de service de ce membre avant d’en faire un invité ou de le retirer de l’organisation.",
   "identity.shared.input": "Saisissez un nom et un objectif ou modifiez un seul paramètre de gestion à la fois.",
@@ -18,23 +18,23 @@ export default {
   "identity.platform.revoked":
     "Le jeton du bot de {installation} sur {platform} a été révoqué. L’intégration du chat est désactivée.",
   "identity.platformSchedule.summary":
-    "Rapport hebdomadaire, {start}–{end}. Fichiers ajoutés : {added}. Fichiers modifiés : {changed}.",
+    "Rapport hebdomadaire, {start}–{end}. Fichiers ajoutés : {added}. Fichiers modifiés : {changed}.",
   "identity.platformSchedule.quiet":
     "Rapport hebdomadaire, {start}–{end}. Aucun fichier encore présent ici n’a été ajouté ou modifié cette semaine-là.",
   "identity.platformSchedule.more": "et {count} de plus",
   "identity.platformSchedule.stillPresent":
     "Ce rapport liste les fichiers ajoutés ou modifiés pendant la semaine et toujours présents ici.",
-  "identity.platformSchedule.refused": "Le compte de rapport n’a pas accès au rapport hebdomadaire.",
+  "identity.platformSchedule.refused": "Le compte dédié aux rapports n’a pas accès au rapport hebdomadaire.",
   "identity.platformLink.invitation":
-    "Associez votre compte de chat à Open Workspace pour utiliser les mentions. Ouvrez cette adresse pour vérifier et confirmer l’association : {url}",
+    "Connectez-vous à Open Workspace, vérifiez les deux comptes et associez votre compte de chat, puis renvoyez votre message. {url}",
   "identity.platformLink.privateRefused":
-    "Le bot n’a pas pu vous écrire en privé pour associer votre compte. Autorisez ses messages privés (sur Teams, ajoutez son application pour vous), puis mentionnez-le à nouveau.",
+    "Le bot n’a pas pu vous écrire en privé pour associer votre compte. Autorisez ses messages privés (sur Teams, ajoutez son application à votre compte), puis mentionnez-le à nouveau.",
   "identity.platformLink.privateRefused.googlechat":
     "L’application n’a pas pu vous écrire en privé pour associer votre compte. Envoyez-lui un message privé, puis mentionnez-la à nouveau.",
   "identity.platformLink.privateRefused.dingtalk":
-    "Le robot n’a pas pu vous écrire en privé pour associer votre compte. Demandez à votre administrateur de vérifier votre accès à DingTalk, puis mentionnez à nouveau le robot.",
+    "Le robot n’a pas pu vous écrire en privé pour associer votre compte. Demandez à votre administrateur de vérifier que l’application DingTalk est accessible pour vous, puis mentionnez à nouveau le robot.",
   "identity.platformLink.privateRefused.wecom":
-    "L’application n’a pas pu vous écrire en privé pour associer votre compte. Demandez à l’administrateur de vérifier que vous faites partie du public de l’application WeCom, puis mentionnez-la à nouveau.",
+    "L’application n’a pas pu vous écrire en privé pour associer votre compte. Demandez à votre administrateur de vérifier que vous faites bien partie du périmètre de visibilité de l’application WeCom, puis mentionnez-la à nouveau.",
   "identity.platformAgent.defaultName": "Votre agent de l’espace de travail",
   "identity.platformAgent.queued": "{agent} est en attente.",
   "identity.platformAgent.running": "{agent} est en train de travailler.",
@@ -48,7 +48,7 @@ export default {
   "identity.platformAgent.no_model": "{agent} est indisponible.",
   "identity.platformAgent.private": "{agent} a répondu en privé.",
   "identity.platformAgent.privateAnswer":
-    "{answer}\n\n{named, select, yes {Seul vous voyez cette réponse de {agent}.} other {Seul vous voyez cette réponse.}} Pour la publier dans la conversation, ouvrez {url}",
+    "{answer}\n\n{named, select, yes {Cette réponse de {agent} n’est visible que par vous.} other {Cette réponse n’est visible que par vous.}} Pour la publier dans la conversation, ouvrez {url}",
   "identity.platformTarget.test":
     "Message de test d’Open Workspace. Les messages de l’espace de travail envoyés à {target} arrivent ici.",
 };

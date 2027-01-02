@@ -10,9 +10,9 @@ export default {
   "todos.attention.reminderAccount": "Úloha „{title}“ má čoskoro termín.",
   "todos.error.listNotFound": "Tento zoznam neexistuje alebo nie je s vami zdieľaný.",
   "todos.error.notFound": "Táto úloha neexistuje alebo ju nemôžete zobraziť.",
-  "todos.notify.assigned": "Máte novú úlohu od {actor}: {title}",
+  "todos.notify.assigned": "Používateľ {actor} vám pridelil úlohu: {title}",
   "todos.notify.dates": "Používateľ {actor} zmenil termín úlohy „{title}“",
-  "todos.notify.done": "Úloha „{title}“ je hotová. Dokončil ju používateľ {actor}",
+  "todos.notify.done": "Používateľ {actor} dokončil úlohu „{title}“",
   "todos.notify.draft": "Agent {agent} pripravil „{title}“ na kontrolu",
   "todos.notify.dueToday": "Úloha na dnes: {title}",
   "todos.notify.overdue": "Úloha po termíne: {title} (termín: {date})",
@@ -22,5 +22,5 @@ export default {
   "todos.notify.spaceProposed": "Potvrďte úlohu: {title}",
   "todos.error.members": "Do úlohy možno pridať iba členov tejto organizácie.",
   "todos.error.move":
-    "Úlohu možno presúvať iba medzi zoznamami jej vlastníka. Ak ju chcete niekomu odovzdať, prideľte mu ju.",
+    "Úlohu možno presúvať iba medzi zoznamami jej vlastníka. Ak ju chcete niekomu odovzdať, priraďte mu ju.",
 };

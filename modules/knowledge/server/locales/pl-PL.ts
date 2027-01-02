@@ -7,14 +7,14 @@ export default {
   "knowledge.definition.refresh":
     "Opublikowana wersja się zmieniła. Otwórz formularz ponownie, aby sprawdzić aktualną definicję.",
   "knowledge.definition.draft":
-    "W sekcji Baza wiedzy administrator ma nieopublikowany szkic. Dokończ pracę nad szkicem i ponownie sprawdź wniosek.",
+    "W Bazie wiedzy administrator ma nieopublikowaną wersję roboczą. Dokończ tę wersję roboczą i ponownie sprawdź wniosek.",
   "knowledge.definition.same": "Przed wysłaniem zmień co najmniej jedno pole.",
   "knowledge.definition.unavailable": "Baza wiedzy jest niedostępna w tej organizacji.",
   "knowledge.notify.conflict.body":
     "Źródła o nakładających się okresach ważności podają różne wartości {factKey}. Liczba źródeł: {count, number}. Sprawdź i wybierz wartość wiążącą w sekcji Administracja › Aplikacje › Wiedza.",
   "knowledge.notify.conflict.title": "Sprzeczne dane w bazie wiedzy dla {entityType} ({predicate})",
   "knowledge.notify.sourceReview.body":
-    "Źródła zgłoszone przez użytkowników z powodu „{reason}”: {count, number}. Nieaktualne lub sprzeczne dane: {conflicts, number}. Przed dostrajaniem modeli sprawdź źródła w sekcji Administracja › Aplikacje › Wiedza.",
+    "Opinie użytkowników wskazały {count, plural, one {# źródło wiedzy} few {# źródła wiedzy} many {# źródeł wiedzy} other {# źródła wiedzy}} (powód: {reason}; {conflicts, plural, one {# przypadek nieaktualności lub konfliktu} few {# przypadki nieaktualności lub konfliktu} many {# przypadków nieaktualności lub konfliktu} other {# przypadku nieaktualności lub konfliktu}}). Przed dostrajaniem modeli sprawdź ważność źródeł w sekcji Administracja › Aplikacje › Wiedza.",
   "knowledge.notify.sourceReview.missingSources": "brak źródeł",
   "knowledge.notify.sourceReview.outOfDate": "nieaktualne informacje",
   "knowledge.notify.sourceReview.title": "Prośba o sprawdzenie źródła wiedzy ({reason})",

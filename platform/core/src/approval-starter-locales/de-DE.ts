@@ -32,7 +32,7 @@ export default {
   "expense-claim": {
     name: "Spesenabrechnung",
     description:
-      "Geschäftsausgaben einzeln abrechnen und vom Server summieren lassen. Über 10.000 geht der Antrag nach Prüfung durch die Führungskraft an die Abteilungsleitung.",
+      "Geschäftsausgaben einzeln abrechnen und vom Server summieren lassen. Bei Beträgen über 10.000 geht der Antrag nach Prüfung durch die Führungskraft an die Abteilungsleitung.",
     "field.title": "Titel der Ausgabe",
     "field.title.placeholder": "Erstattung der Reisekosten für Kundenbesuche im 4. Quartal",
     "field.currency": "Währung",
@@ -55,7 +55,7 @@ export default {
   "leave-request": {
     name: "Urlaubsantrag",
     description:
-      "Jahresurlaub, Krankheits-, Sonder- oder Elternurlaub beantragen. Über 5 Tage geht der Antrag an die Abteilungsleitung.",
+      "Jahresurlaub, Krankheitsfall, Sonderurlaub oder Elternzeit beantragen. Bei mehr als 5 Tagen geht der Antrag an die Abteilungsleitung.",
     "field.leaveType": "Urlaubsart",
     "field.leaveType.option.0": "Jahresurlaub",
     "field.leaveType.option.1": "Krankheit",
@@ -74,7 +74,7 @@ export default {
   "business-trip": {
     name: "Dienstreise",
     description:
-      "Reiseplan und Kostenschätzung vorab genehmigen lassen. Über 5.000 ist die Zustimmung der Abteilungsleitung erforderlich.",
+      "Reiseplan und Kostenschätzung vorab genehmigen lassen. Bei Kosten über 5.000 ist die Genehmigung der Abteilungsleitung erforderlich.",
     "field.destination": "Reiseziel",
     "field.startDate": "Abreisedatum",
     "field.endDate": "Rückreisedatum",
@@ -143,7 +143,7 @@ export default {
     "field.conflictCleared.option.1": "Prüfung ausstehend",
     "field.scopeSummary": "Ergebnisse, Personalplanung und Margenhinweise",
     "node.step-practice-lead": "Prüfung durch Bereichsleitung",
-    "node.branch-partner-signoff": "An Partner bei Rabatt > 15 % oder Wert > 50.000",
+    "node.branch-partner-signoff": "Eskalation an Partner bei Rabatt > 15 % oder Wert > 50.000",
     "branch.partner-required": "Rabatt > 15 % oder Wert > 50.000",
     "node.step-partner": "Freigabe durch Auftragspartner",
   },
@@ -152,7 +152,7 @@ export default {
     description: "Vor dem Start Werbebudgets, Kreativmaterial und Presse- oder Social-Media-Beiträge freigeben.",
     "field.campaignName": "Kampagnen- oder Veröffentlichungstitel",
     "field.channel": "Hauptkanal",
-    "field.channel.option.0": "Bezahlte Suche / soziale Medien",
+    "field.channel.option.0": "Bezahlte Suche / Social Media",
     "field.channel.option.1": "Pressemitteilung / PR",
     "field.channel.option.2": "Veranstaltung / Webinar",
     "field.channel.option.3": "Produkteinführung",
@@ -166,7 +166,7 @@ export default {
     "field.kpiAndBrief": "Ziel-KPIs, Zielgruppe und Materialübersicht",
     "node.step-campaign-lead": "Prüfung durch Kampagnenleitung",
     "node.branch-brand-director":
-      "Markenleitung genehmigt bei Ausgaben > 10.000 oder externer Presse- oder Logoveröffentlichung",
+      "Genehmigung durch Markenleitung bei Ausgaben > 10.000 oder externer Presse-/Logoveröffentlichung",
     "branch.director-signoff": "Budget > 10.000 oder externe PR",
     "node.step-brand-director": "Freigabe durch Markenleitung",
   },
@@ -186,7 +186,7 @@ export default {
     "field.slaCommit": "Zugesagte Ankunft (ETA) / SLA",
     "field.justification": "Betriebliche Folgen und Grundursache",
     "node.step-wh-supervisor": "Prüfung durch Lager- / Versandleitung",
-    "node.branch-sc-director": "Freigabe durch Lieferkettenleitung über 5.000 oder bei neuem Frachtführer",
+    "node.branch-sc-director": "Freigabe durch Lieferkettenleitung bei Beträgen über 5.000 oder neuem Frachtführer",
     "branch.director-required": "Kosten > 5.000 oder neuer Frachtführer",
     "node.step-sc-director": "Genehmigung durch Lieferkettenleitung",
   },
@@ -205,7 +205,7 @@ export default {
     "field.scheduleImpactDays": "Auswirkung auf Terminplan (Tage)",
     "field.qsVerification": "Aufmaß und Freigabe der Qualitätssicherung im Überblick",
     "node.step-qs-review": "Prüfung durch Kosten- oder Bauleitung",
-    "node.branch-project-director": "Projektleitung genehmigt über 25.000 oder bei Verzögerung",
+    "node.branch-project-director": "Freigabe durch Projektleitung bei Beträgen über 25.000 oder bei Verzögerung",
     "branch.director-approval": "Betrag > 25.000 oder Verzögerung > 0 Tage",
     "node.step-project-director": "Genehmigung durch Projektleitung",
   },
@@ -227,9 +227,10 @@ export default {
     "field.coldChainRequired": "Kühllagerung erforderlich?",
     "field.coldChainRequired.option.0": "Ja (2–8 °C)",
     "field.coldChainRequired.option.1": "Nein",
-    "field.clinicalJustification": "Artikel, Begründung von Charge oder Sollbestand und Lieferant",
+    "field.clinicalJustification": "Artikel, Begründung zu Charge/Sollbestand und Lieferant",
     "node.step-ops-manager": "Prüfung durch Klinikbetrieb oder Apotheke",
-    "node.branch-medical-director": "Ärztliche Leitung genehmigt über 3.000 oder bei Notfällen",
+    "node.branch-medical-director":
+      "Freigabe durch ärztliche Leitung bei Beträgen über 3.000 oder Notfallanforderungen",
     "branch.director-signoff": "Summe > 3.000 oder Notfall",
     "node.step-medical-director": "Genehmigung durch ärztliche Leitung",
   },
@@ -286,7 +287,7 @@ export default {
     "field.policyBasis.option.1": "Ausnahme beantragt",
     "field.rationale": "Begründung und Matrikelnummer",
     "node.step-coordinator": "Prüfung durch Programmkoordination oder Zulassungsstelle",
-    "node.branch-admissions-dean": "Eskalation über 1.000 oder bei Ausnahmen",
+    "node.branch-admissions-dean": "Eskalation bei Beträgen über 1.000 oder Ausnahmen von der Richtlinie",
     "branch.escalate-high": "Betrag > 1.000 oder Ausnahme",
     "node.step-dean-admissions": "Freigabe durch Zulassungsleitung oder Dekanat",
   },

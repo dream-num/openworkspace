@@ -1087,9 +1087,9 @@ test("Chat settings keep translated headings and controls readable in short and 
   try {
     for (const [locale, manage, title, settings] of [
       ["zh-CN", "管理", "聊天室设置", "聊天设置"],
-      ["es-ES", "Gestionar conversación", "Configuración del espacio", "Ajustes del chat"],
+      ["es-ES", "Gestionar conversación", "Configuración del espacio", "Configuración de Chat"],
       ["de-DE", "Unterhaltung verwalten", "Bereichseinstellungen", "Chat-Einstellungen"],
-      ["ar-SA", "إدارة المحادثة", "إعدادات المساحة", "إعدادات المحادثة"],
+      ["ar-SA", "إدارة المحادثة", "إعدادات المساحة", "إعدادات الدردشة"],
     ]) {
       await setAccountLanguage(ada, locale);
       await ada.setViewportSize({ width: 1148, height: 764 });

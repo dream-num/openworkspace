@@ -4,8 +4,8 @@ export default {
   "flows.actionInput.label.columnLimit": "열별 작업 수 제한",
   "flows.actionInput.label.compact": "행 간격 좁게",
   "flows.actionInput.label.sliceBy": "빠른 필터",
-  "flows.actionInput.label.measure": "필드 요약",
-  "flows.actionInput.label.aggregate": "요약",
+  "flows.actionInput.label.measure": "요약 필드",
+  "flows.actionInput.label.aggregate": "요약 방식",
   "flows.actionInput.label.cycleStart": "주기 시작일",
   "flows.actionInput.label.cycleDays": "주기당 일수",
   "flows.actionInput.label.sourceField": "원본 필드",
@@ -43,16 +43,16 @@ export default {
   "flows.actionInput.projects.progress.change.roomId.label": "스페이스 ID",
   "flows.actionInput.projects.progress.change.tasks.label": "작업 ID 목록",
   "flows.actionInput.projects.thread.attach.root.label": "스레드의 첫 메시지 ID",
-  "flows.actionInput.projects.project.share.grant.progressOnly.label": "게시된 보고만",
-  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "게시된 보고의 보기 권한만 지원합니다.",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.label": "게시된 보고만",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "게시된 보고의 보기 권한만 지원합니다.",
+  "flows.actionInput.projects.project.share.grant.progressOnly.label": "게시된 진행 보고만",
+  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "게시된 진행 보고의 보기 권한만 지원합니다.",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.label": "게시된 진행 보고만",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "게시된 진행 보고의 보기 권한만 지원합니다.",
   "flows.actionInput.label.oncePerSource": "이 원본의 작업 재사용",
   "flows.actionInput.todos.item.create.oncePerSource.hint":
-    "이 공유 프로젝트 원본 및 위치가 정확히 일치하는 작업을 재사용합니다. 생략하면 원본을 별도의 작업으로 분할합니다.",
+    "공유 프로젝트에서 원본과 위치가 정확히 일치하는 기존 작업을 재사용합니다. 생략하면 같은 원본에서 별도의 작업을 생성합니다.",
   "flows.actionInput.label.projectAssignee": "프로젝트 담당자",
   "flows.actionInput.todos.item.update.projectAssignee.hint":
-    "열려 있는 공유 프로젝트 작업을 프로젝트 구성원에게 다시 할당합니다.",
+    "미완료된 공유 프로젝트 작업을 프로젝트 구성원에게 다시 할당합니다.",
   "flows.actionInput.label.projectIds": "프로젝트 ID",
   "flows.actionInput.label.downstreamOf": "선행 작업",
   "flows.actionInput.label.finishAt": "예상 완료일",
@@ -139,39 +139,39 @@ export default {
   "flows.actionInput.projects.project.update.plan.work.rows.item.stage.label": "단계",
   "flows.actionInput.projects.project.create.plan.work.rows.item.stage.label": "단계",
   "flows.actionInput.projects.project.create.plan.work.gates.item.from.label": "이전 단계",
-  "flows.actionInput.projects.project.create.plan.work.gates.item.owner.label": "단계 연락처",
+  "flows.actionInput.projects.project.create.plan.work.gates.item.owner.label": "단계 담당자",
   "flows.actionInput.projects.project.create.plan.work.gates.item.required.label": "진입 시 필수",
   "flows.actionInput.projects.project.update.work.gates.item.from.label": "이전 단계",
-  "flows.actionInput.projects.project.update.work.gates.item.owner.label": "단계 연락처",
+  "flows.actionInput.projects.project.update.work.gates.item.owner.label": "단계 담당자",
   "flows.actionInput.projects.project.update.work.gates.item.required.label": "진입 시 필수",
   "flows.actionInput.projects.project.update.plan.work.gates.item.from.label": "이전 단계",
-  "flows.actionInput.projects.project.update.plan.work.gates.item.owner.label": "단계 연락처",
+  "flows.actionInput.projects.project.update.plan.work.gates.item.owner.label": "단계 담당자",
   "flows.actionInput.projects.project.update.plan.work.gates.item.required.label": "진입 시 필수",
   "flows.actionInput.projects.work.query.owner.label": "담당자",
-  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "데스크를 읽을 때 받은 버전입니다.",
-  "flows.actionInput.workbench.desk.restore.version.hint": "되돌릴 버전입니다. 0은 기본 데스크입니다.",
+  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "데스크를 조회할 때 받은 버전입니다.",
+  "flows.actionInput.workbench.desk.restore.version.hint": "복원할 버전입니다. 0은 기본 데스크입니다.",
   "flows.actionInput.workbench.desk.update.backdrop.hint":
-    "깔끔한 배경은 화면 기본 배경이고, 나머지는 옅은 색의 풍경 사진입니다.",
+    "'깔끔함'은 기본 단색 배경이며, 나머지는 옅은 색상의 풍경 이미지입니다.",
   "flows.actionInput.workbench.desk.update.backdrop.label": "배경",
   "flows.actionInput.workbench.desk.update.backdrop.option.alps": "눈 덮인 봉우리",
   "flows.actionInput.workbench.desk.update.backdrop.option.calm": "깔끔함",
   "flows.actionInput.workbench.desk.update.backdrop.option.dunes": "모래 언덕",
-  "flows.actionInput.workbench.desk.update.backdrop.option.dusk": "해 질 녘의 산",
+  "flows.actionInput.workbench.desk.update.backdrop.option.dusk": "해 질 녘 산",
   "flows.actionInput.workbench.desk.update.backdrop.option.fjord": "아이슬란드 호수",
   "flows.actionInput.workbench.desk.update.backdrop.option.lake": "고요한 호수",
   "flows.actionInput.workbench.desk.update.backdrop.option.own": "내 이미지",
   "flows.actionInput.workbench.desk.update.backdrop.option.peak": "안개 낀 호수",
   "flows.actionInput.workbench.desk.update.backdrop.option.sea": "아침 바다",
-  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "데스크를 읽을 때 받은 버전입니다.",
+  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "데스크를 조회할 때 받은 버전입니다.",
   "flows.actionInput.workbench.desk.update.glass.hint": "카드에 배경이 살짝 비칩니다.",
   "flows.actionInput.workbench.desk.update.glass.label": "반투명 유리",
   "flows.actionInput.workbench.desk.update.picture.hint":
-    "본인이 다운로드할 수 있는 드라이브 이미지입니다. JPEG, PNG, WebP 형식, 16MB 이하. 이미지만 지정하면 배경도 그 이미지로 바뀝니다.",
+    "본인이 다운로드할 수 있는 드라이브 이미지입니다(JPEG, PNG, WebP 형식, 최대 16 MB). 이미지만 지정하면 배경도 해당 이미지로 바뀝니다.",
   "flows.actionInput.workbench.desk.update.picture.label": "배경 이미지",
   "flows.actionInput.workbench.desk.update.widgets.hint":
-    "위젯을 순서대로 지정합니다. 각 위젯은 그리드에서 들어갈 수 있는 첫 번째 빈자리에 놓입니다.",
+    "데스크에 표시할 위젯을 순서대로 지정하세요. 각 위젯은 그리드에서 들어갈 수 있는 첫 번째 빈자리에 배치됩니다.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
-    "6열 그리드의 칸 수: 아이콘 1×1, 작게 2×2, 중간 4×2, 크게 4×4, 아주 크게 6×4.",
+    "6열 그리드 기준: 아이콘 1×1, 작게 2×2, 중간 4×2, 크게 4×4, 아주 크게 6×4.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "아이콘",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "크게",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "중간",
@@ -180,11 +180,13 @@ export default {
   "flows.actionInput.workbench.desk.update.widgets.item.widget.hint": "추가할 수 있는 위젯 목록에 있는 ID입니다.",
   "flows.actionInput.workbench.desk.update.widgets.item.widget.label": "위젯",
   "flows.actionInput.workbench.desk.update.widgets.label": "위젯 목록",
-  "flows.actionInput.copilot.run.read.checkReview.label": "정책 재확인",
-  "flows.actionInput.copilot.run.read.checkReview.hint": "개인 관리 카드에 표시된 정책을 다시 읽습니다.",
-  "flows.actionInput.notifications.notice.list.id.hint": "미리보기 ID로 내 공지를 찾습니다.",
+  "flows.actionInput.copilot.run.read.checkReview.label": "관리 정책 재확인",
+  "flows.actionInput.copilot.run.read.checkReview.hint":
+    "개인 관리 카드에 표시된 정책을 변경하지 않고 다시 불러옵니다.",
+  "flows.actionInput.notifications.notice.list.id.hint": "미리보기 시 받은 ID로 내가 보낸 공지를 조회합니다.",
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "검토 ID",
-  "flows.actionInput.notifications.notice.preview.expectedReview.hint": "미리보기에서는 비워 두세요.",
+  "flows.actionInput.notifications.notice.preview.expectedReview.hint":
+    "미리보기에서는 비워 두세요. 전송할 때는 새 미리보기에서 반환된 검토 ID를 사용하세요.",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "검토 ID",
   "flows.actionInput.notifications.notice.send.expectedReview.hint":
     "공지와 수신자 목록을 검토할 때 받은 ID를 입력하세요.",
@@ -193,15 +195,15 @@ export default {
   "flows.actionInput.notifications.notice.preview.audience.id.hint":
     "그룹 또는 사용자 ID입니다. 조직 전체에 보내려면 비워 두세요.",
   "flows.actionInput.notifications.notice.preview.channels.hint":
-    "알림 종, 모바일 푸시 또는 이메일을 선택하세요. 이메일은 조직에서 발송을 사용 설정해야 합니다.",
+    "종 모양 알림, 모바일 푸시 또는 이메일을 선택하세요. 이메일은 조직에서 발송 기능이 사용 설정되어 있어야 합니다.",
   "flows.actionInput.notifications.notice.preview.text.hint": "공지 내용을 일반 텍스트로 입력하세요.",
   "flows.actionInput.notifications.notice.preview.title.hint": "공지 주제를 한 줄로 요약하세요.",
   "flows.actionInput.notifications.notice.preview.urgency.hint":
-    "우선순위가 높은 공지는 다이렉트 메시지처럼 휴대전화를 깨웁니다.",
+    "우선순위가 높은 공지는 다이렉트 메시지처럼 휴대전화 알림을 즉시 울립니다.",
   "flows.actionInput.rtc.phone.prepare.line.label": "발신 회선",
   "flows.actionInput.rtc.phone.prepare.number.label": "수신 번호",
   "flows.actionInput.approvals.hub.list.kind.hint":
-    "템플릿, 파일, 흐름, 액세스 요청, 에이전트 또는 업무 정의로 필터링할 수 있습니다.",
+    "템플릿, 파일, 워크플로, 액세스 요청, 에이전트 또는 업무 정의별로 필터링할 수 있습니다.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "업무 정의",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "탐색 막대에서 숨길 기본 앱 ID입니다.",
   "flows.actionInput.admin.appearance.update.layout.hint":
@@ -209,13 +211,13 @@ export default {
   "flows.actionInput.admin.appearance.update.layout.pack.hint": "기본적으로 현재 조직의 인터페이스 팩을 사용합니다.",
   "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint": "탐색 막대에 고정할 앱 ID입니다.",
   "flows.actionInput.admin.appearance.update.palette.hint":
-    "현재 인터페이스 팩의 팔레트를 선택하세요. null은 조직 기본값을 따릅니다.",
+    "현재 인터페이스 팩의 팔레트를 선택하세요. null을 입력하면 조직 기본값을 따릅니다.",
   "flows.actionInput.admin.appearance.update.theme.hint": "시스템 설정, 밝게, 어둡게 중 선택하세요.",
   "flows.actionInput.admin.brand.color.check.color.hint": "색상을 #rrggbb 형식으로 입력하세요.",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "데이터 내보내기 작업 ID입니다.",
   "flows.actionInput.admin.export.personal.create.apps.hint":
     "개인 데이터를 내보낼 앱 ID를 입력하세요. 기본값은 관리 콘솔을 제외한 모든 활성 개인 앱입니다.",
-  "flows.actionInput.admin.export.personal.create.retentionDays.hint": "개인 보관 파일을 완료 후 보관할 일수입니다.",
+  "flows.actionInput.admin.export.personal.create.retentionDays.hint": "완료 후 개인 보관 파일을 유지할 일수입니다.",
   "flows.actionInput.admin.export.personal.get.id.hint": "데이터 내보내기 작업 ID입니다.",
   "flows.actionInput.admin.export.personal.list.limit.hint": "기본적으로 개인 내보내기 작업을 최대 50개 반환합니다.",
   "flows.actionInput.admin.export.personal.list.status.hint": "개인 내보내기 작업을 상태별로 필터링합니다.",
@@ -226,7 +228,7 @@ export default {
   "flows.actionInput.admin.feedback.list.limit.hint": "기본적으로 의견을 최대 50개 반환합니다.",
   "flows.actionInput.admin.feedback.submit.category.hint": "버그, 제안, 사용성 또는 기타를 선택하세요.",
   "flows.actionInput.admin.feedback.submit.clientInfo.locale.hint": "현재 인터페이스 언어입니다(예: zh-CN).",
-  "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "현재 색 구성표입니다(예: 밝게 또는 어둡게).",
+  "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "현재 테마입니다(예: 밝게 또는 어둡게).",
   "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint": "브라우저 표시 영역 크기입니다(예: 1440×900).",
   "flows.actionInput.admin.feedback.submit.description.hint": "문제나 제안을 자세히 설명하세요.",
   "flows.actionInput.admin.feedback.submit.includeReporter.hint":
@@ -244,7 +246,7 @@ export default {
   "flows.actionInput.admin.import.list.status.hint": "가져오기 작업 상태로 필터링할 수 있습니다.",
   "flows.actionInput.admin.import.list.targetUserId.hint": "조직 관리자는 대상 구성원 ID로 필터링할 수 있습니다.",
   "flows.actionInput.admin.import.preview.archiveBase64.hint":
-    "Base64로 인코딩한 표준 ZIP 압축 파일을 입력하세요(최대 32 MiB).",
+    "Base64로 인코딩된 표준 ZIP 압축 파일을 입력하세요(최대 32 MiB).",
   "flows.actionInput.admin.import.preview.archiveName.hint":
     "업로드한 압축 파일 또는 일괄 작업 이름을 입력하세요(예: Takeout.zip).",
   "flows.actionInput.admin.import.preview.calendarId.hint": "기본값은 대상 사용자의 기본 캘린더입니다.",
@@ -256,7 +258,7 @@ export default {
     "새 가져오기 루트 폴더의 이름을 입력할 수 있습니다. 폴더 ID가 지정된 경우 무시됩니다.",
   "flows.actionInput.admin.import.preview.files.hint":
     "대신 상대 경로와 Base64 내용이 포함된 파일 목록을 사용할 수 있습니다.",
-  "flows.actionInput.admin.import.preview.files.item.contentBase64.hint": "Base64로 인코딩한 파일 내용을 입력하세요.",
+  "flows.actionInput.admin.import.preview.files.item.contentBase64.hint": "Base64로 인코딩된 파일 내용을 입력하세요.",
   "flows.actionInput.admin.import.preview.files.item.hint.hint":
     "CSV 또는 XLSX 파일의 가져오기 방식을 지정할 수 있습니다.",
   "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "MIME 유형을 입력할 수 있습니다.",
@@ -281,8 +283,9 @@ export default {
   "flows.actionInput.approvals.hub.list.limit.hint": "반환 항목 수를 제한합니다.",
   "flows.actionInput.approvals.hub.list.offset.hint":
     "정렬된 결과의 처음부터 건너뛸 조회 가능한 레코드 수를 지정하세요.",
-  "flows.actionInput.approvals.hub.list.original.hint": "병합 전 제출 당시의 원래 업무 카테고리로 필터링합니다.",
-  "flows.actionInput.approvals.hub.list.original.label": "원래 업무 분류로 필터링",
+  "flows.actionInput.approvals.hub.list.original.hint":
+    "카테고리 병합 전, 제출 당시의 원래 업무 카테고리로 필터링합니다.",
+  "flows.actionInput.approvals.hub.list.original.label": "원래 업무 카테고리로 필터링",
   "flows.actionInput.approvals.hub.list.personId.hint": "신청자 또는 승인자 ID로 필터링할 수 있습니다.",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "이전 레코드 생성 시간",
   "flows.actionInput.approvals.hub.list.picker.hint":
@@ -294,7 +297,7 @@ export default {
   "flows.actionInput.approvals.hub.list.state.hint": "상태별로 필터링할 수 있습니다.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "승인 템플릿 ID로 필터링할 수 있습니다.",
   "flows.actionInput.approvals.hub.list.view.hint":
-    "내 처리 대기, 내가 신청, 내가 처리, 내게 참조 또는 전체를 선택하세요.",
+    "내 처리 대기, 내가 신청한 항목, 내가 처리한 항목, 내게 참조된 항목 또는 전체를 선택하세요.",
   "flows.actionInput.approvals.hub.list.view.option.sent": "내가 신청한 항목",
   "flows.actionInput.approvals.request.comment.body.hint": "댓글 내용을 입력하세요.",
   "flows.actionInput.approvals.request.comment.id.hint": "승인 요청 ID를 입력하세요.",
@@ -316,10 +319,10 @@ export default {
   "flows.actionInput.approvals.request.decide.stepId.hint": "처리할 현재 단계의 ID를 지정할 수 있습니다.",
   "flows.actionInput.approvals.request.get.id.hint": "승인 요청 ID를 입력하세요.",
   "flows.actionInput.approvals.request.list.completedBefore.hint":
-    "이 완료 시각을 제외합니다(밀리초). 최근 완료순으로 정렬합니다.",
+    "입력한 완료 시각은 제외됩니다(밀리초). 최근 완료순으로 정렬합니다.",
   "flows.actionInput.approvals.request.list.completedBefore.label": "완료 시각 상한(제외)",
   "flows.actionInput.approvals.request.list.completedFrom.hint":
-    "이 완료 시각을 포함합니다(밀리초). 최근 완료순으로 정렬합니다.",
+    "입력한 완료 시각을 포함합니다(밀리초). 최근 완료순으로 정렬합니다.",
   "flows.actionInput.approvals.request.list.completedFrom.label": "완료 시각 하한(포함)",
   "flows.actionInput.approvals.request.list.dateFrom.hint": "시작 타임스탬프를 밀리초 단위로 입력할 수 있습니다.",
   "flows.actionInput.approvals.request.list.dateTo.hint": "종료 타임스탬프를 밀리초 단위로 입력할 수 있습니다.",
@@ -328,7 +331,7 @@ export default {
   "flows.actionInput.approvals.request.list.state.hint": "상태별로 필터링할 수 있습니다.",
   "flows.actionInput.approvals.request.list.templateId.hint": "템플릿 ID로 필터링할 수 있습니다.",
   "flows.actionInput.approvals.request.list.view.hint":
-    "내 처리 대기, 내가 요청함, 내가 처리함, 내게 참조됨 또는 전체를 선택하세요.",
+    "내 처리 대기, 내가 신청한 항목, 내가 처리한 항목, 내게 참조된 항목 또는 전체를 선택하세요.",
   "flows.actionInput.approvals.request.list.view.option.sent": "내가 신청한 항목",
   "flows.actionInput.approvals.request.preview.formValues.hint":
     "조건과 위임 전결 한도를 평가할 초안 양식 값을 입력하세요.",
@@ -363,7 +366,7 @@ export default {
     "권한 부여 대상 리소스 유형으로 필터링할 수 있습니다.",
   "flows.actionInput.automation.agent.send.connection.hint": "외부 에이전트 등록에 사용한 연결 ID를 입력하세요.",
   "flows.actionInput.automation.agent.send.contextId.hint":
-    "이전 단계에서 받은 contextId를 입력해 A2A 세션을 계속합니다. 비워 두면 새로 시작합니다.",
+    "이전 단계에서 반환된 컨텍스트 ID를 입력해 A2A 세션을 계속합니다. 비워 두면 새로 시작합니다.",
   "flows.actionInput.automation.agent.send.data.hint": "텍스트와 함께 보낼 데이터입니다.",
   "flows.actionInput.automation.agent.send.operation.hint":
     "에이전트의 A2A 작업을 선택해 JSON-RPC 주소로 POST 요청을 보냅니다.",
@@ -373,13 +376,13 @@ export default {
   "flows.actionInput.automation.ai.ask.answer.label": "답변 형식",
   "flows.actionInput.automation.ai.ask.answer.option.list": "목록",
   "flows.actionInput.automation.ai.ask.answer.option.records": "레코드",
-  "flows.actionInput.automation.ai.ask.answer.option.text": "문구",
+  "flows.actionInput.automation.ai.ask.answer.option.text": "텍스트",
   "flows.actionInput.automation.ai.ask.fields.entry.description.hint": "모델이 찾을 내용을 간단히 설명하세요.",
   "flows.actionInput.automation.ai.ask.fields.entry.description.label": "필드 설명",
   "flows.actionInput.automation.ai.ask.fields.entry.type.hint": "텍스트, 숫자, 예/아니요, 날짜 중에서 선택하세요.",
   "flows.actionInput.automation.ai.ask.fields.hint": "필드별로 이름, 유형, 용도를 지정하세요.",
   "flows.actionInput.automation.ai.ask.fields.label": "필드",
-  "flows.actionInput.automation.ai.ask.knowledge.hint": "흐름 소유자의 권한으로 질문과 관련된 자료를 검색합니다.",
+  "flows.actionInput.automation.ai.ask.knowledge.hint": "워크플로 소유자의 권한으로 질문과 관련된 자료를 검색합니다.",
   "flows.actionInput.automation.ai.ask.knowledge.label": "워크스페이스 지식 검색",
   "flows.actionInput.automation.ai.ask.material.hint":
     "이전 단계의 출력을 사용할 수 있습니다. 모델은 자료를 데이터로만 처리합니다.",
@@ -387,7 +390,7 @@ export default {
   "flows.actionInput.automation.ai.ask.prompt.hint": "모델이 답할 질문을 작성하세요.",
   "flows.actionInput.automation.ai.ask.prompt.label": "질문",
   "flows.actionInput.automation.ai.ask.skills.hint":
-    "흐름 소유자가 켠 스킬을 선택하세요. 스킬 지침은 소유자의 지침으로 처리됩니다. 꺼져 있거나 누락된 스킬이 있으면 흐름을 켤 수 없습니다.",
+    "워크플로 소유자가 활성화한 스킬을 선택하세요. 해당 스킬의 지침은 소유자의 지침으로 처리됩니다. 비활성화되었거나 누락된 스킬이 있으면 워크플로를 활성화할 수 없습니다.",
   "flows.actionInput.automation.ai.classify.categories.hint": "선택 가능한 카테고리를 입력하세요.",
   "flows.actionInput.automation.ai.classify.categories.label": "후보 카테고리",
   "flows.actionInput.automation.ai.classify.instructions.hint": "가장 적합한 카테고리를 선택하는 방법을 설명하세요.",
@@ -400,12 +403,12 @@ export default {
   "flows.actionInput.automation.ai.decide.question.hint": "‘예’ 또는 ‘아니요’로 답할 수 있는 질문을 입력하세요.",
   "flows.actionInput.automation.ai.decide.question.label": "예 또는 아니요로 답할 질문",
   "flows.actionInput.automation.ai.document.folder.hint":
-    "대상 폴더 ID를 입력하세요. 비워 두면 흐름 소유자의 드라이브 최상위에 저장합니다.",
+    "대상 폴더 ID를 입력하세요. 비워 두면 워크플로 소유자의 드라이브 최상위에 저장합니다.",
   "flows.actionInput.automation.ai.document.folder.label": "저장 위치",
-  "flows.actionInput.automation.ai.document.instructions.hint": "주제, 독자, 분량을 설명하세요.",
+  "flows.actionInput.automation.ai.document.instructions.hint": "주제, 대상 독자, 분량을 설명하세요.",
   "flows.actionInput.automation.ai.document.instructions.label": "문서 요구사항",
   "flows.actionInput.automation.ai.document.kind.hint":
-    "페이지 문서 또는 Markdown으로 작성하는 페이지 없는 스마트 문서를 선택하세요.",
+    "페이지형 문서 또는 Markdown을 사용하는 스마트 문서를 선택하세요.",
   "flows.actionInput.automation.ai.document.kind.label": "문서 유형",
   "flows.actionInput.automation.ai.document.kind.option.doc": "문서",
   "flows.actionInput.automation.ai.document.kind.option.smartdoc": "스마트 문서",
@@ -425,7 +428,7 @@ export default {
     "처리할 텍스트를 입력하세요. 모델은 명령이 아닌 데이터로 읽습니다.",
   "flows.actionInput.automation.ai.extract.text.label": "원문",
   "flows.actionInput.automation.ai.research.folder.hint":
-    "대상 폴더 ID를 입력하세요. 비워 두면 흐름 소유자의 드라이브 최상위에 저장합니다.",
+    "대상 폴더 ID를 입력하세요. 비워 두면 워크플로 소유자의 드라이브 최상위에 저장합니다.",
   "flows.actionInput.automation.ai.research.folder.label": "저장 위치",
   "flows.actionInput.automation.ai.research.name.hint": "비워 두면 질문을 파일 이름으로 사용합니다.",
   "flows.actionInput.automation.ai.research.name.label": "보고서 이름",
@@ -441,7 +444,7 @@ export default {
   "flows.actionInput.automation.ai.summarize.text.hint":
     "처리할 텍스트를 입력하세요. 모델은 명령이 아닌 데이터로 읽습니다.",
   "flows.actionInput.automation.ai.summarize.text.label": "원문",
-  "flows.actionInput.automation.ai.write.instructions.hint": "작성할 내용, 독자, 원하는 문체를 설명하세요.",
+  "flows.actionInput.automation.ai.write.instructions.hint": "작성할 내용, 대상 독자, 원하는 문체를 설명하세요.",
   "flows.actionInput.automation.ai.write.instructions.label": "작성 요구사항",
   "flows.actionInput.automation.ai.write.material.hint":
     "이전 단계의 출력을 사용할 수 있습니다. 모델은 자료를 명령이 아닌 데이터로만 처리합니다.",
@@ -453,7 +456,7 @@ export default {
   "flows.actionInput.automation.connection.call.operation.hint": "이 연결의 작업을 이름으로 선택하세요.",
   "flows.actionInput.automation.connection.read.arguments.hint": "작업 스키마에 맞춰 입력값을 작성하세요.",
   "flows.actionInput.automation.connection.read.connection.hint":
-    "작업 목록에서 개인 또는 조직 연결 ID를 입력하세요. 공개 서비스는 커넥터 ID를 사용하며 비우면 내 기본 연결을 사용합니다.",
+    "작업 목록에서 개인 또는 조직 연결 ID를 입력하세요. 공개 서비스는 커넥터 ID를 사용하며 비워 두면 내 기본 연결을 사용합니다.",
   "flows.actionInput.automation.connection.read.connector.hint": "개인 또는 관리자 커넥터 목록에서 ID를 가져오세요.",
   "flows.actionInput.automation.connection.read.operation.hint":
     "연결 작업 목록에서 서버가 선언한 작업 이름을 가져오세요.",
@@ -468,14 +471,14 @@ export default {
     "콜백 대기 시간은 조직 제한을 초과할 수 없습니다. 기본값은 조직의 상한으로 보통 24시간입니다.",
   "flows.actionInput.automation.connection.write.arguments.hint": "작업 스키마에 맞춰 입력값을 작성하세요.",
   "flows.actionInput.automation.connection.write.connection.hint":
-    "작업 목록에서 개인 또는 조직 연결 ID를 입력하세요. 공개 서비스는 커넥터 ID를 사용하며 비우면 내 기본 연결을 사용합니다.",
+    "작업 목록에서 개인 또는 조직 연결 ID를 입력하세요. 공개 서비스는 커넥터 ID를 사용하며 비워 두면 내 기본 연결을 사용합니다.",
   "flows.actionInput.automation.connection.write.connector.hint": "개인 또는 관리자 커넥터 목록에서 ID를 가져오세요.",
   "flows.actionInput.automation.connection.write.operation.hint":
     "연결 작업 목록에서 서버가 선언한 작업 이름을 가져오세요.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "숫자 열 이름",
   "flows.actionInput.automation.datanode.read.aggregate.hint":
-    "모든 페이지에서 읽을 수 있는 행을 집계합니다. 행 수를 셀 때를 제외하고 숫자 열을 지정하세요.",
-  "flows.actionInput.automation.datanode.read.aggregate.label": "요약",
+    "다른 페이지를 포함해 읽기 권한이 있는 모든 행을 집계합니다. 행 수를 셀 때를 제외하고 숫자 열을 지정하세요.",
+  "flows.actionInput.automation.datanode.read.aggregate.label": "집계",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "평균",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "행 수",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.max": "최댓값",
@@ -538,14 +541,16 @@ export default {
     "조직의 최대 대기 시간을 초과할 수 없습니다. 비워 두면 조직 상한(기본 30일)을 사용합니다.",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "대기 시간(초)",
   "flows.actionInput.automation.driver.declare.connectionId.hint":
-    "흐름을 구동하는 시스템에 연결된 외부 연결 ID를 입력할 수 있습니다.",
+    "워크플로를 구동하는 시스템과 연결된 외부 연결 ID를 입력할 수 있습니다.",
   "flows.actionInput.automation.driver.declare.driverKind.hint":
-    "흐름을 워크스페이스에서 구동할지 외부 시스템에서 구동할지 선택하세요.",
+    "워크플로를 워크스페이스에서 구동할지 외부 시스템에서 구동할지 선택하세요.",
   "flows.actionInput.automation.driver.declare.driverSystemName.hint":
     "외부 시스템에서 구동할 때는 시스템 이름이 필요합니다.",
-  "flows.actionInput.automation.driver.declare.targetId.hint": "흐름, 하위 흐름 또는 의사 결정 작업의 ID를 입력하세요.",
-  "flows.actionInput.automation.driver.declare.targetKind.hint": "흐름, 하위 흐름 또는 의사 결정 작업을 선택하세요.",
-  "flows.actionInput.automation.driver.get.id.hint": "선언된 프로세스 구동 주체의 ID를 입력하세요.",
+  "flows.actionInput.automation.driver.declare.targetId.hint":
+    "워크플로, 하위 워크플로 또는 의사 결정 작업의 ID를 입력하세요.",
+  "flows.actionInput.automation.driver.declare.targetKind.hint":
+    "워크플로, 하위 워크플로 또는 의사 결정 작업을 선택하세요.",
+  "flows.actionInput.automation.driver.get.id.hint": "선언된 워크플로 구동 주체의 ID를 입력하세요.",
   "flows.actionInput.automation.driver.get.targetId.hint": "대상을 기준으로 조회할 때 대상 ID를 입력하세요.",
   "flows.actionInput.automation.driver.get.targetKind.hint": "대상을 기준으로 조회할 때 대상 유형을 지정하세요.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "관련 연결 ID로 필터링합니다.",
@@ -564,8 +569,8 @@ export default {
   "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
     "위임한 단계에서 사용한 외부 레코드 참조를 업무 내용 없이 나열할 수 있습니다.",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
-    "위임된 워크스페이스 단계를 완료한 흐름 실행 ID를 지정할 수 있습니다.",
-  "flows.actionInput.automation.driver.reportHandover.id.hint": "선언된 프로세스 구동 주체의 ID를 입력하세요.",
+    "위임된 워크스페이스 단계를 완료한 워크플로 실행 ID를 지정할 수 있습니다.",
+  "flows.actionInput.automation.driver.reportHandover.id.hint": "선언된 워크플로 구동 주체의 ID를 입력하세요.",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint":
     "인계 종료 시 반환되는 구조화된 완료 확인서를 입력하세요.",
   "flows.actionInput.automation.driver.reportHandover.targetId.hint": "대상을 기준으로 조회할 때 대상 ID를 입력하세요.",
@@ -712,13 +717,13 @@ export default {
   "flows.actionInput.automation.trace.list.connectionId.hint": "외부 연결 ID로 필터링합니다.",
   "flows.actionInput.automation.trace.list.correlationId.hint": "워크스페이스 상관관계 ID로 필터링합니다.",
   "flows.actionInput.automation.trace.list.decisionId.hint": "연결된 의사 결정 ID로 필터링합니다.",
-  "flows.actionInput.automation.trace.list.flowRunId.hint": "흐름 실행 ID로 필터링합니다.",
+  "flows.actionInput.automation.trace.list.flowRunId.hint": "워크플로 실행 ID로 필터링합니다.",
   "flows.actionInput.automation.trace.list.limit.hint": "기본적으로 추적 요약을 최대 50개 반환합니다.",
   "flows.actionInput.automation.trace.list.status.hint": "추적 구간 상태로 필터링합니다.",
   "flows.actionInput.automation.trace.timeline.correlationId.hint": "모든 구간을 잇는 워크스페이스 상관관계 ID입니다.",
   "flows.actionInput.automation.trace.timeline.decisionId.hint":
     "시스템 간 추적 타임라인을 볼 의사 결정 ID를 지정하세요.",
-  "flows.actionInput.automation.trace.timeline.flowRunId.hint": "추적 타임라인을 볼 흐름 실행 ID를 지정하세요.",
+  "flows.actionInput.automation.trace.timeline.flowRunId.hint": "추적 타임라인을 볼 워크플로 실행 ID를 지정하세요.",
   "flows.actionInput.automation.trace.timeline.incidentId.hint":
     "AIOps 인시던트 ID입니다. 운영 관리자만 사용할 수 있습니다.",
   "flows.actionInput.automation.trace.timeline.limit.hint": "타임라인에 기본적으로 추적 구간을 최대 500개 반환합니다.",
@@ -727,15 +732,15 @@ export default {
     "전체 W3C traceparent 헤더를 00-<32hex>-<16hex>-<2hex> 형식으로 입력하세요.",
   "flows.actionInput.calendar.access.list.calendar.hint": "개인 캘린더 ID는 primary: 뒤에 사용자 ID를 붙입니다.",
   "flows.actionInput.calendar.access.remove.calendar.hint": "개인 캘린더 ID는 primary: 뒤에 사용자 ID를 붙입니다.",
-  "flows.actionInput.calendar.access.remove.subject.hint": "사용자, 그룹 또는 조직의 사전 설정 대상 그룹을 지정하세요.",
+  "flows.actionInput.calendar.access.remove.subject.hint": "사용자, 그룹 또는 조직의 사전 설정 대상을 지정하세요.",
   "flows.actionInput.calendar.access.share.calendar.hint": "개인 캘린더 ID는 primary: 뒤에 사용자 ID를 붙입니다.",
   "flows.actionInput.calendar.access.share.level.hint":
     "권한은 순서대로 한가함/바쁨만 보기, 세부정보 읽기, 일정 수정, 일정 및 공유 관리입니다.",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "한가함/바쁨 정보만 보기",
   "flows.actionInput.calendar.access.share.level.option.manage": "일정 및 공유 관리",
   "flows.actionInput.calendar.access.share.level.option.read": "모든 일정 세부정보 보기",
-  "flows.actionInput.calendar.access.share.level.option.write": "캘린더 일정 업데이트",
-  "flows.actionInput.calendar.access.share.subject.hint": "사용자, 그룹 또는 조직의 사전 설정 대상 그룹을 지정하세요.",
+  "flows.actionInput.calendar.access.share.level.option.write": "일정 수정",
+  "flows.actionInput.calendar.access.share.subject.hint": "사용자, 그룹 또는 조직의 사전 설정 대상을 지정하세요.",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "회의에 참석할 구성원 한 명 이상의 ID를 입력하세요.",
   "flows.actionInput.calendar.ai.schedule.date.hint":
     "검색 시작일을 YYYY-MM-DD 형식으로 입력하세요. 기본값은 지정한 시간대의 오늘입니다.",
@@ -748,7 +753,7 @@ export default {
   "flows.actionInput.calendar.ai.schedule.minCapacity.hint": "필요한 최소 좌석 수입니다.",
   "flows.actionInput.calendar.ai.schedule.needRoom.hint":
     "적합한 회의실이 비어 있는 시간만 제안하고 가장 적합한 회의실을 함께 추천합니다.",
-  "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "원하는 시작 현지 시간을 HH:MM 형식으로 입력하세요.",
+  "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "원하는 현지 시작 시간을 HH:MM 형식으로 입력하세요.",
   "flows.actionInput.calendar.ai.schedule.prompt.hint":
     "“내일 오후에 회의실을 예약해 1시간 동안 디자인 검토”처럼 일정을 자연어로 설명하세요.",
   "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint": "프로젝터나 화이트보드 등 필요한 설비를 나열하세요.",
@@ -815,7 +820,7 @@ export default {
   "flows.actionInput.calendar.calendar.create.members.item.level.hint":
     "권한은 순서대로 한가함/바쁨만 보기, 세부정보 읽기, 일정 수정, 일정 및 공유 관리입니다.",
   "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
-    "사용자, 그룹 또는 조직의 사전 설정 대상 그룹을 지정하세요.",
+    "사용자, 그룹 또는 조직의 사전 설정 대상을 지정하세요.",
   "flows.actionInput.calendar.calendar.create.organization.hint":
     "개별 공유 없이 조직 구성원에게 표시할 내용을 선택하세요.",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "한가함/바쁨 정보만 보기",
@@ -852,8 +857,8 @@ export default {
   "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
     "발표자나 담당자의 표시 이름을 아는 경우 입력하세요.",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint": "안건 제목을 입력하세요.",
-  "flows.actionInput.calendar.event.create.agenda.items.label": "회의 안건",
-  "flows.actionInput.calendar.event.create.agenda.label": "회의 의제",
+  "flows.actionInput.calendar.event.create.agenda.items.label": "안건 항목",
+  "flows.actionInput.calendar.event.create.agenda.label": "회의 안건",
   "flows.actionInput.calendar.event.create.attachments.item.type.hint": "리소스 유형을 입력하세요(예: drive.file).",
   "flows.actionInput.calendar.event.create.attachments.itemHint":
     "연결할 파일 리소스를 지정하세요. 초대해도 액세스 권한은 자동 부여되지 않습니다.",
@@ -895,7 +900,7 @@ export default {
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "참석자 목록 보기",
   "flows.actionInput.calendar.event.create.location.label": "위치",
   "flows.actionInput.calendar.event.create.recurrence.hint":
-    "일정 시간대를 기준으로 iCalendar 반복 규칙을 사용하세요(매주 월요일 예: FREQ=WEEKLY;BYDAY=MO).",
+    "일정 시간대를 기준으로 iCalendar 반복 규칙을 사용하세요(예: 매주 월요일은 FREQ=WEEKLY;BYDAY=MO).",
   "flows.actionInput.calendar.event.create.recurrence.label": "반복 규칙",
   "flows.actionInput.calendar.event.create.reminderMinutes.hint":
     "나에게만 알립니다. 0은 시작 시 알림, null은 알림 끄기입니다.",
@@ -904,7 +909,7 @@ export default {
     "리소스 ID를 입력하세요. 비어 있으면 자동 수락하고 충돌하면 자동 거절합니다.",
   "flows.actionInput.calendar.event.create.resources.label": "회의실 또는 장비",
   "flows.actionInput.calendar.event.create.time.dst.hint":
-    "시계 조정으로 시작 시간이 생략되거나 반복될 때 처리 방법을 설정하세요.",
+    "서머타임 전환으로 시작 시간이 건너뛰어지거나 반복될 때의 처리 방법을 설정하세요.",
   "flows.actionInput.calendar.event.create.time.dst.label": "서머타임 처리 방식",
   "flows.actionInput.calendar.event.create.time.dst.repeated.label": "시간이 반복될 때",
   "flows.actionInput.calendar.event.create.time.dst.repeated.option.earlier": "이른 시각",
@@ -920,7 +925,7 @@ export default {
     "시간 유형에 따라 날짜나 시간을 입력하세요. 종일 일정에는 종료일이 포함되지 않습니다.",
   "flows.actionInput.calendar.event.create.time.kind.label": "시간 유형",
   "flows.actionInput.calendar.event.create.time.kind.option.allDay": "종일",
-  "flows.actionInput.calendar.event.create.time.kind.option.floating": "시간대 미지정 시간",
+  "flows.actionInput.calendar.event.create.time.kind.option.floating": "유동 시간",
   "flows.actionInput.calendar.event.create.time.kind.option.instant": "UTC 시간",
   "flows.actionInput.calendar.event.create.time.kind.option.zoned": "지정 시간대",
   "flows.actionInput.calendar.event.create.time.label": "일정 시간",
@@ -931,7 +936,7 @@ export default {
     "IANA 시간대 이름을 입력하세요. 기본값은 내 시간대입니다.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "시간대",
   "flows.actionInput.calendar.event.create.title.label": "일정 제목",
-  "flows.actionInput.calendar.event.create.visibility.label": "공개 대상",
+  "flows.actionInput.calendar.event.create.visibility.label": "공개 범위",
   "flows.actionInput.calendar.event.create.visibility.option.default": "기본값",
   "flows.actionInput.calendar.event.create.visibility.option.private": "비공개",
   "flows.actionInput.calendar.event.create.visibility.option.public": "공개",
@@ -942,7 +947,7 @@ export default {
   "flows.actionInput.calendar.event.delete.recurrenceId.hint":
     "원래 규칙에서 생성된 시작 시간으로 해당 회차를 찾습니다.",
   "flows.actionInput.calendar.event.delete.scope.hint":
-    "반복 일정은 기본적으로 전체에 적용됩니다. 이번만 또는 이번과 이후 일정도 선택할 수 있습니다.",
+    "반복 일정은 기본적으로 전체 일정에 적용되며, 이번 일정만 또는 이번 및 이후 일정을 선택할 수도 있습니다.",
   "flows.actionInput.calendar.event.delete.scope.option.all": "전체 시리즈",
   "flows.actionInput.calendar.event.delete.scope.option.following": "이번 및 이후 일정",
   "flows.actionInput.calendar.event.delete.scope.option.this": "이번 일정만",
@@ -953,14 +958,14 @@ export default {
   "flows.actionInput.calendar.event.list.calendars.hint":
     "비워 두면 읽을 수 있는 모든 캘린더와 받은 초대를 검색합니다.",
   "flows.actionInput.calendar.event.list.calendars.itemHint": "개인 캘린더 ID는 primary: 뒤에 사용자 ID를 붙입니다.",
-  "flows.actionInput.calendar.event.list.calendars.label": "읽을 캘린더",
+  "flows.actionInput.calendar.event.list.calendars.label": "조회할 캘린더",
   "flows.actionInput.calendar.event.list.from.hint": "이 시점부터 조회합니다.",
   "flows.actionInput.calendar.event.list.from.label": "시작 시간",
   "flows.actionInput.calendar.event.list.ids.hint":
-    "ID로 볼 수 있는 일정의 요약을 최대 100개 가져옵니다. 다른 필터와 함께 사용할 수 없습니다.",
+    "지정한 ID 중 열람 가능한 일정 요약을 최대 100개 가져옵니다. 다른 필터와 함께 사용할 수 없습니다.",
   "flows.actionInput.calendar.event.list.ids.itemHint": "일정 ID를 입력하세요.",
   "flows.actionInput.calendar.event.list.search.hint":
-    "최대 11년간 읽을 수 있는 일정 세부정보를 검색합니다. 바쁨으로만 표시되는 비공개 일정은 제외합니다.",
+    "최대 11년 범위에서 열람 가능한 일정 세부정보를 검색합니다. '바쁨'으로만 표시되는 비공개 일정은 제외됩니다.",
   "flows.actionInput.calendar.event.list.search.label": "키워드",
   "flows.actionInput.calendar.event.list.timeZone.hint":
     "종일 및 유동 시간 일정에 사용할 시간대입니다. 비워 두면 내 시간대를 사용합니다.",
@@ -969,14 +974,14 @@ export default {
     "종료 시점은 제외합니다. 최대 400일, 키워드 검색 시 최대 11년까지 조회합니다.",
   "flows.actionInput.calendar.event.list.to.label": "종료 시간",
   "flows.actionInput.calendar.event.respond.event.hint":
-    "일정을 지정하세요. 여기서 만든 일정은 캘린더 파일의 UID로 식별할 수 있습니다.",
+    "일정을 지정하세요. 로컬에서 생성한 일정은 캘린더 파일의 UID로 식별할 수 있습니다.",
   "flows.actionInput.calendar.event.respond.ics.hint":
-    "event, recurrenceId, response 대신 메일 앱이 생성한 iTIP REPLY를 사용할 수 있습니다.",
+    "일정, 회차, 응답 입력 대신 메일 앱이 생성한 iTIP 응답을 사용할 수 있습니다.",
   "flows.actionInput.calendar.event.respond.recurrenceId.hint":
     "원래 시작 시간으로 한 회차를 지정하세요. 기본값은 전체 시리즈입니다.",
   "flows.actionInput.calendar.event.respond.response.hint":
     "참석, 불참, 미정 또는 워크스페이스 에이전트의 대리 참석을 선택하세요.",
-  "flows.actionInput.calendar.event.respond.response.option.accepted": "예",
+  "flows.actionInput.calendar.event.respond.response.option.accepted": "참석",
   "flows.actionInput.calendar.event.respond.response.option.agent": "에이전트에 대리 참석 위임",
   "flows.actionInput.calendar.event.respond.response.option.declined": "불참",
   "flows.actionInput.calendar.event.respond.response.option.tentative": "미정",
@@ -1018,7 +1023,8 @@ export default {
   "flows.actionInput.calendar.event.update.guestPermissions.label": "참석자 권한",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "일정 세부정보 수정",
   "flows.actionInput.calendar.event.update.guestPermissions.seeList.label": "참석자 목록 보기",
-  "flows.actionInput.calendar.event.update.recurrence.hint": "새 RRULE을 입력하세요. null이면 반복을 취소합니다.",
+  "flows.actionInput.calendar.event.update.recurrence.hint":
+    "새 RRULE 반복 규칙을 입력하세요. null을 입력하면 반복이 해제됩니다.",
   "flows.actionInput.calendar.event.update.recurrenceId.hint":
     "원래 규칙에서 생성된 시작 시간으로 해당 회차를 찾습니다.",
   "flows.actionInput.calendar.event.update.reminderMinutes.hint":
@@ -1026,12 +1032,12 @@ export default {
   "flows.actionInput.calendar.event.update.resources.hint":
     "새 회의실 또는 장비 ID입니다. 예약 충돌을 다시 확인합니다.",
   "flows.actionInput.calendar.event.update.scope.hint":
-    "반복 일정은 기본적으로 전체에 적용됩니다. 이번만 또는 이번과 이후 일정도 선택할 수 있습니다.",
+    "반복 일정은 기본적으로 전체 일정에 적용되며, 이번 일정만 또는 이번 및 이후 일정을 선택할 수도 있습니다.",
   "flows.actionInput.calendar.event.update.scope.option.all": "전체 시리즈",
   "flows.actionInput.calendar.event.update.scope.option.following": "이번 및 이후 일정",
   "flows.actionInput.calendar.event.update.scope.option.this": "이번 일정만",
   "flows.actionInput.calendar.event.update.time.dst.hint":
-    "일광 절약 시간 전환 시 처리 방법을 선택하세요. 흐름은 기본적으로 없는 시각은 건너뛰고 중복 시 이른 시각을 씁니다.",
+    "서머타임 전환으로 시간이 건너뛰거나 반복될 때의 처리 방식을 선택하세요. 워크플로에서는 기본적으로 존재하지 않는 시각은 건너뛰고, 중복 시 이른 시각을 사용합니다.",
   "flows.actionInput.calendar.event.update.time.dst.label": "서머타임 처리 방식",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "시간이 반복될 때",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "오류 반환",
@@ -1040,25 +1046,25 @@ export default {
   "flows.actionInput.calendar.event.update.time.end.hint":
     "유형에 따라 종료일(당일 제외), 현지 시간 또는 절대 시간을 입력하세요.",
   "flows.actionInput.calendar.event.update.time.hint":
-    "종일 일정은 종료일을 제외한 날짜, 시간대 지정 시 현지 시간, 유동 시간은 모든 지역에서 같은 시계 시각, 절대 시간은 UTC를 씁니다.",
+    "종일 일정은 종료일을 제외한 날짜, 시간대 지정 시 현지 시간, 유동 시간은 모든 지역에서 같은 시계 시각을 사용하며, 절대 시간은 UTC를 사용합니다.",
   "flows.actionInput.calendar.event.update.time.start.hint": "유형에 따라 날짜, 현지 시간 또는 절대 시간을 입력하세요.",
   "flows.actionInput.calendar.event.update.time.timeZone.hint":
     "IANA 시간대 이름을 입력하세요. 기본값은 내 시간대입니다.",
   "flows.actionInput.calendar.external.write.accountId.hint": "기본적으로 처음 연결한 외부 계정을 사용합니다.",
-  "flows.actionInput.calendar.external.write.end.hint": "기존 일정을 참조하지 않으면 종료 시간을 입력하세요.",
+  "flows.actionInput.calendar.external.write.end.hint": "기존 일정을 참조하지 않는 경우 종료 시간을 입력하세요.",
   "flows.actionInput.calendar.external.write.eventId.hint":
     "외부 캘린더에 동기화할 기존 워크스페이스 일정 ID를 지정할 수 있습니다.",
-  "flows.actionInput.calendar.external.write.start.hint": "기존 일정을 참조하지 않으면 시작 시간을 입력하세요.",
+  "flows.actionInput.calendar.external.write.start.hint": "기존 일정을 참조하지 않는 경우 시작 시간을 입력하세요.",
   "flows.actionInput.calendar.external.write.timeZone.hint": "UTC 또는 Asia/Tokyo와 같은 IANA 시간대를 입력하세요.",
-  "flows.actionInput.calendar.external.write.title.hint": "기존 일정을 참조하지 않으면 제목을 입력하세요.",
+  "flows.actionInput.calendar.external.write.title.hint": "기존 일정을 참조하지 않는 경우 제목을 입력하세요.",
   "flows.actionInput.calendar.externalAccount.connect.accessToken.hint":
-    "OAuth 액세스 토큰은 암호화해 저장하며 절대 반환하지 않습니다.",
+    "OAuth 액세스 토큰은 암호화해 저장되며 반환되지 않습니다.",
   "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint":
     "외부 계정 이메일 주소 또는 캘린더 ID를 입력하세요.",
   "flows.actionInput.calendar.externalAccount.connect.password.hint":
-    "CalDAV 앱 비밀번호는 선택 사항입니다. 암호화해 저장하며 절대 반환하지 않습니다.",
+    "CalDAV 앱 전용 비밀번호는 선택 사항이며 암호화해 저장되고 반환되지 않습니다.",
   "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
-    "인증 정보가 있고 끄지 않은 경우 처음에는 필요한 바쁜 시간대만 동기화합니다.",
+    "인증 정보를 제공하고 이 옵션을 끄지 않으면 처음에 필요한 바쁨 시간대만 동기화합니다.",
   "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
     "이 외부 캘린더에 워크스페이스 일정을 쓰도록 허용합니다. 기본값은 꺼짐입니다.",
   "flows.actionInput.calendar.externalAccount.connect.username.hint":
@@ -1073,22 +1079,22 @@ export default {
   "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
     "개인 캘린더 ID는 primary: 뒤에 사용자 ID를 붙입니다.",
   "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
-    "일정을 변경 중인 이벤트는 무시합니다. 해당 캘린더의 편집 권한이 필요합니다.",
+    "시간을 변경 중인 일정은 제외합니다. 해당 캘린더의 편집 권한이 필요합니다.",
   "flows.actionInput.calendar.freebusy.query.from.hint": "범위의 시작 시점입니다.",
   "flows.actionInput.calendar.freebusy.query.people.hint": "개인 캘린더를 조회할 구성원을 지정하세요.",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "조직 구성원 ID를 입력하세요.",
   "flows.actionInput.calendar.freebusy.query.timeZone.hint":
-    "종일 일정에 적용할 사람의 현지 날짜를 지정하세요. 기본값은 나입니다.",
-  "flows.actionInput.calendar.freebusy.query.to.hint": "종료 시점을 제외하고 최대 400일입니다.",
+    "종일 일정의 현지 날짜 기준이 될 사용자를 지정하세요. 기본값은 나입니다.",
+  "flows.actionInput.calendar.freebusy.query.to.hint": "종료 시점은 제외되며 최대 400일 범위입니다.",
   "flows.actionInput.calendar.ics.import.calendar.hint": "기본적으로 내 기본 캘린더로 가져옵니다.",
   "flows.actionInput.calendar.ics.import.ics.hint": "RFC 5545를 준수하는 ICS 파일 원문을 입력하세요.",
   "flows.actionInput.calendar.ics.import.skipExisting.hint":
     "기본적으로 덮어쓰지 않도록 대상 캘린더에 같은 UID가 있는 일정은 건너뜁니다.",
   "flows.actionInput.calendar.insights.get.from.hint": "집계 기간의 시작 시점입니다.",
   "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
-    "주별 회의 시간 예산을 설정해 실제 시간과 비교할 수 있습니다.",
+    "주간 회의 시간 예산을 설정해 실제 시간과 비교할 수 있습니다.",
   "flows.actionInput.calendar.insights.get.timeZone.hint": "일별 집계용 IANA 시간대입니다. 기본값은 내 시간대입니다.",
-  "flows.actionInput.calendar.insights.get.to.hint": "집계 종료 시점입니다. 최대 90일입니다.",
+  "flows.actionInput.calendar.insights.get.to.hint": "집계 기간의 종료 시점입니다. 최대 90일까지 조회할 수 있습니다.",
   "flows.actionInput.calendar.mail.preference.set.enabled.hint": "메일에서 일정을 자동으로 만들지 선택하세요.",
   "flows.actionInput.calendar.mail.sync.limit.hint": "기본적으로 받은편지함마다 최근 메일 20개를 확인합니다.",
   "flows.actionInput.calendar.mail.sync.mailbox.hint": "기본적으로 읽을 수 있는 내 개인 사서함을 모두 검사합니다.",
@@ -1112,15 +1118,15 @@ export default {
   "flows.actionInput.calendar.scheduling.reserve.end.hint": "UTC 시간을 입력하세요(예: 2026-11-20T03:00:00.000Z).",
   "flows.actionInput.calendar.scheduling.reserve.start.hint": "UTC 시간을 입력하세요(예: 2026-11-20T03:00:00.000Z).",
   "flows.actionInput.calendar.scheduling.suggest.date.hint": "날짜를 입력하세요(예: 2026-11-20).",
-  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "다른 워크스페이스 구성원의 개인 ID입니다.",
+  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "다른 워크스페이스 구성원의 사용자 ID입니다.",
   "flows.actionInput.calendar.scheduling.suggest.preference.hint":
-    "점심 식사 후 등 원하는 시간을 모델에 전달할 수 있습니다.",
+    "'점심 식사 후' 등 원하는 시간대 선호도를 모델에 전달할 수 있습니다.",
   "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
     "지정한 날짜와 시간대에서 원하는 시작 시간입니다.",
   "flows.actionInput.calendar.scheduling.suggest.timeZone.hint": "UTC 또는 Asia/Tokyo와 같은 IANA 시간대를 입력하세요.",
   "flows.actionInput.calendar.time.resolve.date.hint": "날짜를 입력하세요(예: 2026-11-20).",
   "flows.actionInput.calendar.time.resolve.dst.hint":
-    "현지 시간이 생략되거나 반복될 때의 처리 방식을 선택하세요. 비워 두면 선택지를 반환합니다.",
+    "현지 시간이 건너뛰어지거나 반복될 때의 처리 방식을 선택하세요. 비워 두면 선택지를 반환합니다.",
   "flows.actionInput.calendar.time.resolve.dst.repeated.label": "시간이 반복될 때",
   "flows.actionInput.calendar.time.resolve.dst.repeated.option.reject": "오류 반환",
   "flows.actionInput.calendar.time.resolve.dst.skipped.label": "시간을 건너뛸 때",
@@ -1133,7 +1139,8 @@ export default {
   "flows.actionInput.calendar.workingday.add.start.hint": "날짜를 입력하세요(예: 2026-11-20).",
   "flows.actionInput.calendar.worklocation.clear.date.hint": "날짜를 입력하세요(예: 2026-11-20).",
   "flows.actionInput.calendar.worklocation.list.from.hint": "첫날 포함, 형식은 YYYY-MM-DD입니다.",
-  "flows.actionInput.calendar.worklocation.list.people.hint": "확인할 구성원 ID를 입력하세요. 기본값은 나만입니다.",
+  "flows.actionInput.calendar.worklocation.list.people.hint":
+    "확인할 구성원 ID를 입력하세요. 비워 두면 나만 확인합니다.",
   "flows.actionInput.calendar.worklocation.list.to.hint":
     "마지막 날 포함, YYYY-MM-DD 형식으로 첫날부터 최대 90일 후까지입니다.",
   "flows.actionInput.calendar.worklocation.set.buildingId.hint": "건물 선택 시 필수입니다.",
@@ -1147,7 +1154,7 @@ export default {
   "flows.actionInput.chat.agent.answer.conversation.hint": "스페이스의 대화 ID를 입력하세요.",
   "flows.actionInput.chat.agent.answer.message.hint": "답장할 구성원 메시지를 선택하세요.",
   "flows.actionInput.chat.agent.appoint.actRules.hint":
-    "역할 권한 내에서 바로 실행하거나 먼저 묻거나 금지할 작업을 설정하세요.",
+    "역할 권한 내에서 바로 실행하거나, 먼저 확인을 받거나, 금지할 작업을 설정하세요.",
   "flows.actionInput.chat.agent.appoint.admitGroups.hint":
     "스페이스 가입 규칙에 맞는 조직 그룹을 지정하세요. 게스트가 아닌 활성 구성원만 해당합니다.",
   "flows.actionInput.chat.agent.appoint.agent.hint":
@@ -1159,8 +1166,8 @@ export default {
   "flows.actionInput.chat.agent.appoint.displayName.hint":
     "전용 어시스턴트에만 적용됩니다. 비워 두면 해당 언어의 기본 이름으로 복원됩니다.",
   "flows.actionInput.chat.agent.appoint.duration.hint":
-    "기본값은 90일입니다. 조직에서 허용하는 경우에만 취소할 때까지로 설정할 수 있습니다.",
-  "flows.actionInput.chat.agent.appoint.duties.hint": "나열된 임무만 켜고 나머지는 끕니다.",
+    "기본값은 90일입니다. 조직에서 허용하는 경우에만 '취소할 때까지'로 설정할 수 있습니다.",
+  "flows.actionInput.chat.agent.appoint.duties.hint": "나열된 담당 업무만 켜고 나머지는 끕니다.",
   "flows.actionInput.chat.agent.appoint.instructions.hint":
     "스페이스 관리자는 지침을 추가할 수 있지만 에이전트 권한을 확대할 수는 없습니다.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
@@ -1172,8 +1179,8 @@ export default {
   "flows.actionInput.chat.agent.appoint.skill.hint":
     "조직 관리 스킬 ID를 지정하세요. 빈 문자열이면 조직 기본값 또는 내장 스페이스 관리 스킬을 사용합니다.",
   "flows.actionInput.chat.agent.appoint.sources.hint": "스페이스 메시지와 파일 외에 사용할 수 있는 자료입니다.",
-  "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "열기 권한이 있는 독자에게 표시할 이름입니다.",
-  "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "열기 권한이 없는 독자에게만 표시합니다.",
+  "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "열람 권한이 있는 사용자에게 표시할 이름입니다.",
+  "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "열람 권한이 없는 사용자에게만 표시합니다.",
   "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
     "열 수 없는 현재 구성원 수로 관리자에게만 표시됩니다. 0보다 크면 이 자료를 공개적으로 사용하지 않습니다.",
   "flows.actionInput.chat.agent.appoint.tone.hint": "관리자가 설명한 글쓰기 어조입니다.",
@@ -1199,7 +1206,7 @@ export default {
   "flows.actionInput.chat.agent.stop.conversation.hint": "대화 목록에서 스페이스의 대화 ID를 가져오세요.",
   "flows.actionInput.chat.agent.todos.propose.prompted.hint": "명시적 멘션으로 실행되었는지 지정하세요.",
   "flows.actionInput.chat.agent.update.actRules.hint":
-    "역할 권한 내에서 바로 실행하거나 먼저 묻거나 금지할 작업을 설정하세요.",
+    "역할 권한 내에서 바로 실행하거나, 먼저 확인을 받거나, 금지할 작업을 설정하세요.",
   "flows.actionInput.chat.agent.update.admitGroups.hint":
     "스페이스 가입 규칙에 맞는 조직 그룹을 지정하세요. 게스트가 아닌 활성 구성원만 해당합니다.",
   "flows.actionInput.chat.agent.update.contacts.hint":
@@ -1209,7 +1216,7 @@ export default {
   "flows.actionInput.chat.agent.update.displayName.hint":
     "전용 어시스턴트에만 적용됩니다. 비워 두면 해당 언어의 기본 이름으로 복원됩니다.",
   "flows.actionInput.chat.agent.update.duration.hint": "지금부터 위임을 연장할 기간입니다.",
-  "flows.actionInput.chat.agent.update.duties.hint": "나열된 임무만 켜고 나머지는 끕니다.",
+  "flows.actionInput.chat.agent.update.duties.hint": "나열된 담당 업무만 켜고 나머지는 끕니다.",
   "flows.actionInput.chat.agent.update.instructions.hint":
     "스페이스 관리자는 지침을 추가할 수 있지만 에이전트 권한을 확대할 수는 없습니다.",
   "flows.actionInput.chat.agent.update.relatedSpaces.hint":
@@ -1222,8 +1229,8 @@ export default {
   "flows.actionInput.chat.agent.update.skill.hint":
     "조직 관리 스킬 ID를 지정하세요. 빈 문자열이면 조직 기본값 또는 내장 스페이스 관리 스킬을 사용합니다.",
   "flows.actionInput.chat.agent.update.sources.hint": "스페이스 메시지와 파일 외에 사용할 수 있는 자료입니다.",
-  "flows.actionInput.chat.agent.update.sources.item.name.hint": "열기 권한이 있는 독자에게 표시할 이름입니다.",
-  "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "열기 권한이 없는 독자에게만 표시합니다.",
+  "flows.actionInput.chat.agent.update.sources.item.name.hint": "열람 권한이 있는 사용자에게 표시할 이름입니다.",
+  "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "열람 권한이 없는 사용자에게만 표시합니다.",
   "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
     "열 수 없는 현재 구성원 수로 관리자에게만 표시됩니다. 0보다 크면 이 자료를 공개적으로 사용하지 않습니다.",
   "flows.actionInput.chat.agent.update.tone.hint": "관리자가 설명한 글쓰기 어조입니다.",
@@ -1233,7 +1240,7 @@ export default {
   "flows.actionInput.chat.agent.update.welcome.startHere.hint": "새 구성원에게 어디서 시작할지 안내하세요.",
   "flows.actionInput.chat.call.start.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.call.start.huddle.hint":
-    "켜면 벨이 울리지 않고 대화 구성원이 직접 음성 토론에 참여할 수 있습니다.",
+    "켜면 벨이 울리지 않고 대화 구성원이 직접 음성 채팅에 참여할 수 있습니다.",
   "flows.actionInput.chat.call.start.huddle.label": "음성 채팅 시작",
   "flows.actionInput.chat.conversation.avatar.clear.conversation.hint":
     "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
@@ -1277,7 +1284,7 @@ export default {
   "flows.actionInput.chat.conversation.join.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.conversation.leave.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.conversation.list.activityOnly.hint":
-    "ID 목록만 지정하면 현재 활동, 미리보기와 읽지 않음 상태만 반환합니다.",
+    "ID 목록을 지정하면 현재 활동, 미리보기 및 읽지 않음 상태만 반환합니다.",
   "flows.actionInput.chat.conversation.list.ids.hint":
     "선택한 대화만 새로고침하고 더 이상 표시되지 않는 대화는 자동으로 건너뜁니다.",
   "flows.actionInput.chat.conversation.list.ids.itemHint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
@@ -1285,14 +1292,14 @@ export default {
     "필터가 없으면 일괄 로드를 위해 표시되는 ID만 표시 순서대로 반환합니다.",
   "flows.actionInput.chat.conversation.list.kind.option.direct": "일대일 대화",
   "flows.actionInput.chat.conversation.list.limit.hint":
-    "표시 순서대로 처음 몇 항목을 반환합니다. 비워 두면 모두 반환합니다.",
+    "표시 순서대로 상위 항목을 반환합니다. 비워 두면 전체를 반환합니다.",
   "flows.actionInput.chat.conversation.list.starred.hint": "별표 표시한 대화만 표시합니다.",
   "flows.actionInput.chat.conversation.list.unread.hint": "읽지 않은 메시지가 있는 대화만 표시합니다.",
   "flows.actionInput.chat.conversation.update.allowsGuests.hint":
-    "false만 허용됩니다. 게스트 권한은 생성 시에만 설정할 수 있습니다.",
+    "'아니요'만 선택할 수 있습니다. 게스트 권한은 생성 시에만 설정할 수 있습니다.",
   "flows.actionInput.chat.conversation.update.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
-    "멤버가 자신의 비서를 @멘션하도록 허용",
+    "구성원이 자신의 비서를 @멘션하도록 허용",
   "flows.actionInput.chat.conversation.update.space.hint": "그룹 대화를 지정한 이름의 스페이스로 전환합니다.",
   "flows.actionInput.chat.digest.get.conversation.hint": "스페이스의 대화 ID를 입력하세요.",
   "flows.actionInput.chat.digest.set.at.hint": "조직 시간대를 기준으로 생성 시간을 HH:MM 형식으로 입력하세요.",
@@ -1311,32 +1318,32 @@ export default {
     "뷰어, 댓글 작성자 또는 편집자를 선택하세요. 권한을 삭제할 때는 생략해도 됩니다.",
   "flows.actionInput.chat.file.grant.scope.hint":
     "기본적으로 대화 전체에 권한을 부여하며 현재 파일을 열 수 없는 구성원만 선택할 수도 있습니다.",
-  "flows.actionInput.chat.file.grant.to.hint": "권한 부여 대상을 선택하세요. scope와 같습니다.",
+  "flows.actionInput.chat.file.grant.to.hint": "권한 부여 대상을 선택하세요. 권한 부여 범위와 동일합니다.",
   "flows.actionInput.chat.file.grant.to.label": "권한 부여 대상",
   "flows.actionInput.chat.file.list.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.flowmessage.send.recipients.hint":
-    "수신자를 지정하거나 이전 단계의 필드를 사용하세요. 개인 흐름에서만 나를 선택할 수 있습니다.",
+    "수신자를 지정하거나 이전 단계의 필드를 사용하세요. 개인 워크플로에서만 나를 선택할 수 있습니다.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
     "수신자 검색 결과에서 구성원, 대화, 대상 또는 외부인 ID를 가져오세요.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
     "‘Feishu의 나’ 같은 외부 플랫폼의 내 수신 대상입니다. 현재 계정의 나에게 보낼 때는 비워 두세요.",
   "flows.actionInput.chat.flowmessage.send.text.hint":
-    "최종 변환된 텍스트만 전송됩니다. 필요한 필드를 삽입하세요. 나머지 흐름 데이터는 워크스페이스에 남습니다.",
+    "최종 변환된 텍스트만 전송됩니다. 필요한 필드를 삽입하세요. 나머지 워크플로 데이터는 워크스페이스에 남습니다.",
   "flows.actionInput.chat.forward.preview.recipients.hint":
-    "같은 대상에는 한 번만 보냅니다. 복사 옵션이 일치해야 합니다.",
+    "같은 대상에는 한 번만 전송되며, 동일 대상의 복사 옵션은 일치해야 합니다.",
   "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
     "수신자 검색 결과에서 구성원, 대화, 대상 또는 외부인 ID를 가져오세요.",
   "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint":
     "‘Feishu의 나’ 같은 외부 플랫폼의 내 수신 대상입니다. 현재 계정의 나에게 보낼 때는 비워 두세요.",
   "flows.actionInput.chat.forwardrule.create.operation.hint":
-    "사용자 지정 작업 ID입니다. 같은 선택으로 재시도하면 규칙이 일시중지된 경우에도 원래 규칙을 반환합니다.",
+    "사용자 지정 작업 ID입니다. 같은 선택으로 재시도하면 규칙이 일시 중지된 경우에도 원래 규칙을 반환합니다.",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint":
     "지정한 외부 비공개 대화에서 이 스페이스로 원문을 보내도록 허용합니다.",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "외부 비공개 대화 원문 수신",
   "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
     "별도로 인증한 비공개 채널 봇을 통해서도 텍스트를 보내려면 관리자의 명시적 동의가 필요합니다.",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "활성 비공개 채널 연결만 반환합니다.",
-  "flows.actionInput.chat.forwardrule.list.rule.hint": "이 규칙이 해당 대화에 속할 때만 이 규칙을 반환합니다.",
+  "flows.actionInput.chat.forwardrule.list.rule.hint": "해당 대화에 속한 규칙인 경우에만 반환합니다.",
   "flows.actionInput.chat.inactive.scan.days.hint": "비활성으로 간주할 일수를 설정할 수 있습니다.",
   "flows.actionInput.chat.invitation.respond.accept.hint":
     "‘예’를 선택하면 초대를 수락하고 대화에 참여하며 ‘아니요’를 선택하면 거절합니다.",
@@ -1363,9 +1370,9 @@ export default {
   "flows.actionInput.chat.meeting.list.limit.hint": "기본적으로 회의를 최대 50개 반환합니다.",
   "flows.actionInput.chat.meeting.list.thread.hint": "스레드의 첫 메시지 ID로 필터링할 수 있습니다.",
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "회의에서 정한 할 일을 나열하세요.",
-  "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "회의에서 내린 결정을 입력하세요.",
+  "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "회의에서 내린 결정 사항을 입력하세요.",
   "flows.actionInput.chat.meeting.minutes.post.file.hint":
-    "기존 회의록 문서 ID를 지정할 수 있습니다. 비워 두고 Office가 설치되어 있으면 요점으로 새 문서를 만듭니다.",
+    "기존 회의록 문서 ID를 지정할 수 있습니다. 비워 두고 Office가 설치되어 있으면 주요 내용으로 새 문서를 만듭니다.",
   "flows.actionInput.chat.meeting.minutes.post.share.hint":
     "스페이스 구성원은 기본적으로 회의록을 볼 수 있으며 편집도 허용할 수 있습니다.",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "짧은 요약을 입력할 수 있습니다.",
@@ -1383,10 +1390,11 @@ export default {
   "flows.actionInput.chat.meeting.vote.conversation.hint": "채팅 스페이스 ID를 입력하세요.",
   "flows.actionInput.chat.meeting.vote.meeting.hint": "회의 제안 또는 회의 목록에서 제안 ID를 가져오세요.",
   "flows.actionInput.chat.meeting.vote.slot.hint": "투표할 후보 시간대의 번호를 0부터 세어 입력하세요.",
-  "flows.actionInput.chat.meeting.vote.vote.hint": "기본적으로 찬성표를 던지며 ‘아니요’를 선택하면 투표를 철회합니다.",
+  "flows.actionInput.chat.meeting.vote.vote.hint":
+    "기본적으로 찬성 투표로 처리되며 ‘아니요’를 선택하면 투표를 철회합니다.",
   "flows.actionInput.chat.member.add.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.member.add.history.hint":
-    "새 구성원에게 표시할 이전 메시지 범위를 선택하세요. 최근 몇 개로 제한할 수 있습니다.",
+    "새 구성원에게 표시할 이전 메시지 범위를 선택하세요. 최근 메시지 수로 제한할 수 있습니다.",
   "flows.actionInput.chat.member.add.people.hint": "조직 구성원 목록에서 사용자 ID를 가져오세요.",
   "flows.actionInput.chat.member.list.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.member.remove.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
@@ -1400,7 +1408,7 @@ export default {
   "flows.actionInput.chat.message.edit.linkPreview.description.hint":
     "페이지 메타데이터의 짧은 설명을 입력할 수 있습니다.",
   "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint":
-    "있는 경우 워크스페이스에 캐시된 래스터 파비콘 경로를 입력하세요.",
+    "워크스페이스에 캐시된 래스터 파비콘 경로가 있으면 입력하세요.",
   "flows.actionInput.chat.message.edit.linkPreview.hint":
     "링크 미리보기를 업데이트하거나 null로 삭제하세요. 생략하면 링크가 같을 때 유지하고 바뀌면 다시 가져옵니다.",
   "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint":
@@ -1426,14 +1434,14 @@ export default {
   "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "내 비서 멘션",
   "flows.actionInput.chat.message.edit.message.hint": "메시지 목록에서 메시지 ID를 가져오세요.",
   "flows.actionInput.chat.message.forward.recipients.hint":
-    "같은 대상에는 한 번만 보냅니다. 복사 옵션이 일치해야 합니다.",
+    "같은 대상에는 한 번만 전송되며, 동일 대상의 복사 옵션은 일치해야 합니다.",
   "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint":
     "수신자 검색 결과에서 구성원, 대화, 대상 또는 외부인 ID를 가져오세요.",
   "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint":
     "‘Feishu의 나’ 같은 외부 플랫폼의 내 수신 대상입니다. 현재 계정의 나에게 보낼 때는 비워 두세요.",
   "flows.actionInput.chat.message.get.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.message.get.forAssistant.hint":
-    "읽은 후 권한과 버전을 다시 확인하고 내가 멘션되었는지와 답장했는지를 반환합니다.",
+    "읽은 후 권한과 버전을 다시 확인하고 멘션 여부와 답장 여부를 반환합니다.",
   "flows.actionInput.chat.message.get.message.hint": "메시지 목록에서 메시지 ID를 가져오세요.",
   "flows.actionInput.chat.message.list.after.hint": "이 위치 이후의 메시지를 읽습니다.",
   "flows.actionInput.chat.message.list.around.hint": "이 메시지 앞뒤 내용을 읽습니다.",
@@ -1442,15 +1450,15 @@ export default {
   "flows.actionInput.chat.message.list.deferCards.hint":
     "기본 타임라인은 먼저 로드 대기 중인 파일과 워크스페이스 링크 수를 반환합니다. 자세한 내용은 나중에 chat.message.cards로 가져오세요.",
   "flows.actionInput.chat.message.list.deferCards.label": "카드 로드 지연",
-  "flows.actionInput.chat.message.list.forAssistant.hint": "모델용으로 읽을 때 암호화된 대화를 거부합니다.",
+  "flows.actionInput.chat.message.list.forAssistant.hint": "모델이 읽을 때는 암호화된 대화를 거부합니다.",
   "flows.actionInput.chat.message.list.knownVersions.hint":
-    "카드 로드를 미루고 최근 메시지 50개를 읽을 때 처음에는 []를, 이후에는 로컬에 보관된 비어 있지 않은 버전 번호를 보내세요. 버전 없는 응답은 전체 페이지입니다.",
+    "카드 로드를 지연하고 최근 메시지 50개를 읽을 때 처음에는 []를, 이후에는 로컬에 보관된 비어 있지 않은 버전 번호를 보내세요. 응답에 버전이 없으면 전체 페이지가 반환된 것입니다.",
   "flows.actionInput.chat.message.list.knownVersions.label": "캐시된 메시지 버전",
   "flows.actionInput.chat.message.list.thread.hint": "스레드 전체를 읽으려면 첫 메시지를 입력하세요.",
   "flows.actionInput.chat.message.list.unreadOnly.hint":
     "읽지 않은 메시지와 팔로우한 스레드의 읽지 않은 답글만 읽음 처리 없이 가져옵니다. 스레드와 페이지 위치는 생략하세요.",
   "flows.actionInput.chat.message.list.windowToken.hint":
-    "카드 로드를 미루고 최근 50개를 읽을 때 버전 목록 대신 토큰을 쓸 수 있습니다. 처음에는 빈 문자열, 이후에는 캐시된 메시지의 토큰을 보내세요. 토큰이 없거나 유효하지 않으면 전체 페이지를 반환합니다.",
+    "카드 로드를 지연하고 최근 메시지 50개를 읽을 때 버전 목록 대신 토큰을 쓸 수 있습니다. 처음에는 빈 문자열, 이후에는 캐시된 메시지의 토큰을 보내세요. 토큰이 없거나 유효하지 않으면 전체 페이지를 반환합니다.",
   "flows.actionInput.chat.message.list.windowToken.label": "메시지 캐시 토큰",
   "flows.actionInput.chat.message.locate.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.message.locate.message.hint": "메시지 목록에서 메시지 ID를 가져오세요.",
@@ -1464,7 +1472,7 @@ export default {
     "전송 시각 하한(해당 시각 포함)을 Unix 밀리초 타임스탬프로 입력하세요.",
   "flows.actionInput.chat.message.search.before.hint": "이 시각 전에 전송된 메시지만 봅니다.",
   "flows.actionInput.chat.message.search.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
-  "flows.actionInput.chat.message.search.cursor.hint": "이전 결과에 반환된 계속 위치를 입력하세요.",
+  "flows.actionInput.chat.message.search.cursor.hint": "이전 결과에서 반환된 커서 위치를 입력하세요.",
   "flows.actionInput.chat.message.search.groupBy.hint":
     "페이지마다 첫 메시지 중복을 제거하고 일치하는 답글을 첨부합니다. 다음 페이지는 첫 메시지 ID로 병합합니다.",
   "flows.actionInput.chat.message.search.query.hint":
@@ -1475,7 +1483,7 @@ export default {
     "업로드한 셀프 동영상 하나만 첨부할 수 있습니다. 길이와 크기를 지정하고 발신자의 동영상 메시지 권한과 길이 제한을 지키세요.",
   "flows.actionInput.chat.message.send.clip.label": "동영상 메시지",
   "flows.actionInput.chat.push.send.conversation.hint": "내부 그룹 또는 스페이스 ID입니다.",
-  "flows.actionInput.chat.push.send.user.hint": "개인 알림을 받을 재직 중인 직원의 ID입니다.",
+  "flows.actionInput.chat.push.send.user.hint": "개인 알림을 받을 재직 중인 구성원의 ID입니다.",
   "flows.actionInput.chat.message.send.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.message.send.everyone.hint": "본문에서 @all로 모두를 멘션하는 것과 같습니다.",
   "flows.actionInput.chat.message.send.expectedUser.hint": "작성 후 로그인한 사용자가 바뀌면 전송을 거부합니다.",
@@ -1486,7 +1494,7 @@ export default {
   "flows.actionInput.chat.message.send.linkPreview.description.hint":
     "페이지 메타데이터의 짧은 설명을 입력할 수 있습니다.",
   "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint":
-    "있는 경우 워크스페이스에 캐시된 래스터 파비콘 경로를 입력하세요.",
+    "워크스페이스에 캐시된 래스터 파비콘 경로가 있으면 입력하세요.",
   "flows.actionInput.chat.message.send.linkPreview.hint":
     "외부 HTTPS 링크 미리보기를 첨부할 수 있습니다. 전송 전에 삭제했다면 null을 입력하세요.",
   "flows.actionInput.chat.message.send.linkPreview.imageKey.hint":
@@ -1545,18 +1553,18 @@ export default {
   "flows.actionInput.chat.poll.vote.options.hint": "선택한 옵션의 번호를 0부터 세어 입력하세요.",
   "flows.actionInput.chat.poll.vote.poll.hint": "투표 ID를 입력하세요.",
   "flows.actionInput.chat.preference.update.blocked.hint":
-    "일대일 대화 상대를 차단하거나 해제합니다. 차단하면 서로 다이렉트 메시지를 보낼 수 없고 공통 스페이스에서 상대의 글이 접힙니다.",
+    "일대일 대화 상대를 차단하거나 차단을 해제합니다. 차단하면 서로 개인 메시지를 보낼 수 없고 함께 참여한 스페이스에서 상대의 메시지가 접혀 표시됩니다.",
   "flows.actionInput.chat.preference.update.blocked.label": "상대방 차단",
   "flows.actionInput.chat.preference.update.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
-    "지정한 Unix 밀리초 타임스탬프까지 일시중지합니다. null로 선택한 수준을 복원합니다.",
+    "지정한 Unix 밀리초 타임스탬프까지 일시 중지합니다. null을 입력하면 선택한 알림 수준으로 복원됩니다.",
   "flows.actionInput.chat.preference.update.hidden.hint": "기록을 유지한 채 일대일 대화를 숨기거나 복원합니다.",
   "flows.actionInput.chat.preference.update.muted.hint": "대화 알림을 음소거하거나 해제합니다.",
   "flows.actionInput.chat.preference.update.notify.hint": "대화 알림 수준을 선택하세요.",
   "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint":
     "내가 보내는 외부 HTTPS 링크의 미리보기를 생성할지 선택하세요.",
   "flows.actionInput.chat.preference.update.pausedUntil.hint":
-    "음소거가 끝나는 Unix 밀리초 타임스탬프를 입력하세요. null로 알림을 재개합니다.",
+    "음소거가 끝나는 Unix 밀리초 타임스탬프를 입력하세요. null을 입력하면 알림이 재개됩니다.",
   "flows.actionInput.chat.preference.update.pinned.hint": "별표와 무관하게 대화를 상단에 고정하거나 해제합니다.",
   "flows.actionInput.chat.preference.update.quickReactions.hint":
     "최근 사용한 빠른 반응 이모지를 기기 간에 최대 3개 저장합니다.",
@@ -1578,7 +1586,7 @@ export default {
     "읽은 사람 목록은 그룹 메시지 하나를 지정하세요. 수나 상태는 같은 대화에서 내가 보낸 메시지를 최대 100개까지 지정할 수 있습니다.",
   "flows.actionInput.chat.receipt.list.messages.itemHint": "메시지 목록에서 메시지 ID를 가져오세요.",
   "flows.actionInput.chat.receipt.list.status.hint":
-    "읽음 확인을 공유하는 그룹 구성원을 읽음과 읽지 않음으로 나열합니다. 첫 페이지에 두 수가 모두 표시됩니다. 읽지 않음은 공유된 확인이 없음을 뜻합니다.",
+    "읽음 확인을 공유하는 그룹 구성원을 '읽음'과 '읽지 않음'으로 나열합니다. 첫 페이지에 두 상태의 인원수가 모두 표시됩니다. '읽지 않음'은 공유된 읽음 확인이 아직 없음을 뜻합니다.",
   "flows.actionInput.chat.receipt.list.status.option.read": "읽음",
   "flows.actionInput.chat.receipt.list.summary.hint":
     "내가 보낸 그룹 메시지의 집계만 반환합니다. 페이지 위치는 생략하세요.",
@@ -1586,17 +1594,17 @@ export default {
     "원본 대화를 입력하세요. 해당 대화 규칙에 따라 선택할 수 있는 대상이 표시됩니다.",
   "flows.actionInput.chat.recipient.search.from.label": "원본 대화",
   "flows.actionInput.chat.recipient.search.kinds.hint":
-    "여기서 허용할 대상 유형을 선택하세요. 기본값은 제한 없음입니다.",
+    "이 위치에서 허용할 대상 유형을 선택하세요. 기본값은 제한 없음입니다.",
   "flows.actionInput.chat.recipient.search.limit.hint": "최대 반환 개수입니다. 기본값은 20개입니다.",
   "flows.actionInput.chat.recipient.search.meName.hint":
     "검색할 수 있도록 현재 언어로 자신을 나타내는 ‘나’ 같은 표현을 입력하세요.",
   "flows.actionInput.chat.recipient.search.message.hint":
     "원본 대화에서 전달할 메시지를 입력하세요. 외부 플랫폼에서 연동된 메시지는 해당 플랫폼으로만 다시 보낼 수 있습니다.",
   "flows.actionInput.chat.recipient.search.purpose.hint":
-    "기본값은 전달입니다. 규칙에는 내가 관리하는 원본 대화가 필요합니다. 규칙과 공유 흐름에서는 나를 선택할 수 없습니다.",
+    "기본값은 전달입니다. 규칙에는 내가 관리하는 원본 대화가 필요합니다. 규칙과 공유 워크플로에서는 나를 선택할 수 없습니다.",
   "flows.actionInput.chat.recipient.search.query.hint": "비워 두면 나와 최근 대화가 표시됩니다.",
   "flows.actionInput.chat.recipient.search.shared.hint":
-    "조직 공유 흐름에는 고정 수신자가 필요하며 나를 선택할 수 없습니다.",
+    "조직 공유 워크플로에서는 고정 수신자를 선택해야 하며 나를 선택할 수 없습니다.",
   "flows.actionInput.chat.section.assign.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.section.assign.section.hint":
     "대상 맞춤 섹션 ID를 입력하세요. null이면 기본 섹션으로 돌아갑니다.",
@@ -1607,7 +1615,7 @@ export default {
   "flows.actionInput.chat.section.update.name.hint": "새 섹션 이름을 입력하세요.",
   "flows.actionInput.chat.section.update.section.hint": "섹션 목록이나 생성 결과에서 내 사이드바 섹션 ID를 가져오세요.",
   "flows.actionInput.chat.spacegroup.apply.add.hint": "연결 후 그룹에 새로 가입한 구성원을 자동 초대합니다.",
-  "flows.actionInput.chat.spacegroup.apply.add.label": "새 그룹 멤버 자동 초대",
+  "flows.actionInput.chat.spacegroup.apply.add.label": "새 그룹 구성원 자동 초대",
   "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint":
     "미리보기에서 삭제 및 취소 목록을 검토한 후 확인하세요.",
   "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label": "구성원 삭제 또는 초대 취소 확인",
@@ -1620,11 +1628,11 @@ export default {
   "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "연결 해제",
   "flows.actionInput.chat.spacegroup.apply.name.hint": "만들 스페이스 이름을 입력하세요.",
   "flows.actionInput.chat.spacegroup.apply.remove.hint":
-    "그룹을 나간 구성원은 다른 가입 경로가 없을 때만 스페이스에서 자동 삭제합니다.",
+    "그룹에서 나간 구성원은 다른 참여 경로가 없는 경우에만 스페이스에서 자동으로 제거됩니다.",
   "flows.actionInput.chat.spacegroup.apply.token.hint": "이번 동기화 미리보기에서 반환된 토큰을 사용하세요.",
   "flows.actionInput.chat.spacegroup.list.groupId.hint": "관리하는 공동작업 그룹 ID를 입력하세요.",
   "flows.actionInput.chat.spacegroup.preview.add.hint": "연결 후 그룹에 새로 가입한 구성원을 자동 초대합니다.",
-  "flows.actionInput.chat.spacegroup.preview.add.label": "새 그룹 멤버 자동 초대",
+  "flows.actionInput.chat.spacegroup.preview.add.label": "새 그룹 구성원 자동 초대",
   "flows.actionInput.chat.spacegroup.preview.conversation.hint":
     "관리 중인 기존 스페이스 ID를 입력하세요. 새로 만들 때는 비워 두세요.",
   "flows.actionInput.chat.spacegroup.preview.groupId.hint": "관리하는 공동작업 그룹 ID를 입력하세요.",
@@ -1634,7 +1642,7 @@ export default {
   "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "연결 해제",
   "flows.actionInput.chat.spacegroup.preview.name.hint": "만들 스페이스 이름을 입력하세요.",
   "flows.actionInput.chat.spacegroup.preview.remove.hint":
-    "그룹을 나간 구성원은 다른 가입 경로가 없을 때만 스페이스에서 자동 삭제합니다.",
+    "그룹에서 나간 구성원은 다른 참여 경로가 없는 경우에만 스페이스에서 자동으로 제거됩니다.",
   "flows.actionInput.chat.standup.compile.round.hint":
     "스탠드업 회차 ID를 지정할 수 있습니다. 기본값은 최신 회차입니다.",
   "flows.actionInput.chat.standup.run.date.hint": "YYYY-MM-DD 형식입니다. 기본값은 스탠드업 시간대의 오늘입니다.",
@@ -1644,13 +1652,13 @@ export default {
     "시작 후 답변 모음을 게시할 때까지의 시간입니다. 기본값은 60분입니다.",
   "flows.actionInput.chat.standup.set.enabled.hint": "스페이스에서 근무일마다 데일리 스탠드업을 진행할지 지정하세요.",
   "flows.actionInput.chat.standup.set.participants.hint":
-    "비워 두면 게스트를 제외한 스페이스의 모든 활성 구성원입니다.",
-  "flows.actionInput.chat.standup.set.questions.hint": "근무일마다 물을 질문을 입력하세요.",
+    "비워 두면 게스트를 제외한 스페이스의 모든 활성 구성원이 포함됩니다.",
+  "flows.actionInput.chat.standup.set.questions.hint": "근무일마다 질문할 내용을 입력하세요.",
   "flows.actionInput.chat.standup.set.remindAfterMinutes.hint":
     "시작 후 미응답자에게 알림을 한 번 보낼 때까지의 시간(분)입니다.",
   "flows.actionInput.chat.standup.set.time.hint": "24시간제 현지 시간(HH:MM)을 입력하세요. 기본값은 09:30입니다.",
   "flows.actionInput.chat.standup.set.timeZone.hint": "IANA 시간대를 직접 지정할 수 있습니다.",
-  "flows.actionInput.chat.standup.submit.blockers.hint": "스탠드업 요약에서 강조할 장애물을 입력할 수 있습니다.",
+  "flows.actionInput.chat.standup.submit.blockers.hint": "스탠드업 요약에서 강조할 장애 요인을 입력할 수 있습니다.",
   "flows.actionInput.chat.standup.submit.round.hint":
     "스탠드업 회차 ID를 지정할 수 있습니다. 기본값은 현재 응답을 수집 중인 회차입니다.",
   "flows.actionInput.chat.starred.list.cursor.hint": "이전 별표 메시지 조회에서 반환된 커서를 입력하세요.",
@@ -1676,9 +1684,9 @@ export default {
   "flows.actionInput.chat.todos.board.conversation.hint": "스페이스의 대화 ID를 입력하세요.",
   "flows.actionInput.chat.todos.preferences.set.conversation.hint": "스페이스의 대화 ID를 입력하세요.",
   "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint":
-    "‘예’는 비공개 알림, ‘아니요’는 원래 스레드에서 알림을 보냅니다.",
+    "‘예’를 선택하면 개인 알림으로, ‘아니요’를 선택하면 원래 스레드에서 알림을 보냅니다.",
   "flows.actionInput.chat.unread.get.includeMessages.hint":
-    "음소거하지 않은 각 대화의 기본 타임라인에서 읽지 않은 메시지를 포함합니다.",
+    "음소거하지 않은 각 대화의 기본 타임라인에 있는 읽지 않은 메시지를 포함합니다.",
   "flows.actionInput.chat.unread.mark.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.unread.mark.message.hint": "메시지 목록에서 메시지 ID를 가져오세요.",
   "flows.actionInput.chat.unread.mark.thread.hint":
@@ -1686,11 +1694,11 @@ export default {
   "flows.actionInput.chat.upload.prepare.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.voice.get.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.voice.get.message.hint": "메시지 목록에서 메시지 ID를 가져오세요.",
-  "flows.actionInput.chat.voice.send.audio.hint": "Base64로 인코딩한 녹음을 입력하세요.",
+  "flows.actionInput.chat.voice.send.audio.hint": "Base64로 인코딩한 녹음 데이터를 입력하세요.",
   "flows.actionInput.chat.voice.send.conversation.hint": "대화 목록 또는 생성 결과에서 대화 ID를 가져오세요.",
   "flows.actionInput.chat.voice.send.id.hint":
     "영문자, 숫자, 하이픈, 밑줄로 8~64자를 입력하세요. 재시도 시 같은 ID를 쓰면 중복 전송을 막습니다.",
-  "flows.actionInput.chat.voice.send.language.hint": "받아쓰기에 사용할 녹음 언어 태그를 입력하세요(예: en-US).",
+  "flows.actionInput.chat.voice.send.language.hint": "텍스트 변환에 사용할 녹음 언어 태그를 입력하세요(예: en-US).",
   "flows.actionInput.chat.voice.send.mediaType.hint":
     "WAV, OGG, WebM, MP4 또는 MPEG 오디오를 사용하세요. 모든 음성 모델은 16비트 PCM WAV 파일을 지원합니다.",
   "flows.actionInput.chat.voice.send.quote.hint":
@@ -1726,7 +1734,7 @@ export default {
   "flows.actionInput.chat.style.update.preset.option.lark": "Lark",
   "flows.actionInput.chat.style.update.preset.option.slack": "Slack",
   "flows.actionInput.chat.style.update.reset.hint":
-    "여기에 저장된 스타일을 지우고 상위 설정을 다시 상속합니다. 다른 스타일 필드와 함께 사용할 수 없습니다.",
+    "여기에 저장된 스타일을 지우고 상위 설정을 다시 따릅니다. 다른 스타일 필드와 함께 사용할 수 없습니다.",
   "flows.actionInput.chat.style.update.reset.label": "기본 스타일 사용",
   "flows.actionInput.chat.style.update.side.hint":
     "내 메시지를 오른쪽에 표시하거나 다른 사람의 메시지처럼 왼쪽에 표시합니다.",
@@ -1749,12 +1757,12 @@ export default {
   "flows.actionInput.contacts.contact.update.contact.name.language.hint":
     "BCP 47 언어 태그를 입력하세요(예: en-US 또는 zh-Hant-HK).",
   "flows.actionInput.contacts.trash.change.action.option.recover": "연락처 복원",
-  "flows.actionInput.contacts.trash.change.action.option.undo": "삭제 또는 병합 실행취소",
+  "flows.actionInput.contacts.trash.change.action.option.undo": "삭제 또는 병합 실행 취소",
   "flows.actionInput.copilot.agent.face.face.color.hint": "몸체 색상을 선택하세요.",
   "flows.actionInput.copilot.agent.face.face.eyes.hint": "눈 색상을 선택하세요.",
-  "flows.actionInput.copilot.agent.face.face.hint": "다른 에이전트 외모를 저장하지 않고 미리 볼 수 있습니다.",
+  "flows.actionInput.copilot.agent.face.face.hint": "다른 에이전트 모습을 저장하지 않고 미리 볼 수 있습니다.",
   "flows.actionInput.copilot.agent.face.face.shape.hint": "워크스페이스에서 제공하는 모양 중 선택하세요.",
-  "flows.actionInput.copilot.agent.face.mood.hint": "기본값은 중립 표정입니다.",
+  "flows.actionInput.copilot.agent.face.mood.hint": "기본값은 무표정입니다.",
   "flows.actionInput.copilot.agent.face.size.hint":
     "너비와 높이를 픽셀로 입력하세요. 비우면 SVG가 컨테이너 크기에 맞춰집니다.",
   "flows.actionInput.copilot.agent.face.state.hint": "기본값은 유휴 상태입니다.",
@@ -1763,7 +1771,7 @@ export default {
   "flows.actionInput.copilot.agent.step.maxCalls.hint":
     "최대 모델 호출 횟수입니다. 조직의 copilot.maxTurns가 기본값이자 상한입니다.",
   "flows.actionInput.copilot.agent.step.output.hint":
-    "응답의 JSON Schema 객체에 필드 유형, 필수 항목, 배열 길이 등의 제약을 선언하세요.",
+    "응답용 JSON Schema 객체를 입력해 필드 유형, 필수 항목, 배열 길이 등의 제약을 선언하세요.",
   "flows.actionInput.copilot.agent.step.task.hint":
     "‘시트와 스레드를 바탕으로 제목과 요점 3개로 구성된 주간 보고서 작성’처럼 에이전트 작업을 설명하세요.",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "에이전트는 기본적으로 최대 120초 동안 실행됩니다.",
@@ -1798,8 +1806,8 @@ export default {
   "flows.actionInput.copilot.deck.create.instructions.hint": "프레젠테이션에서 다룰 내용을 설명하세요.",
   "flows.actionInput.copilot.deck.create.name.hint": "새 프레젠테이션의 파일 이름을 지정할 수 있습니다.",
   "flows.actionInput.copilot.deck.create.outline.hint":
-    "검토한 개요를 제공해 바로 적용하거나 추가로 다듬을 수 있습니다.",
-  "flows.actionInput.copilot.deck.create.sources.hint": "내 권한으로 읽을 원본 파일 ID를 제공할 수 있습니다.",
+    "검토한 개요를 입력하면 바로 적용하거나 추가로 다듬을 수 있습니다.",
+  "flows.actionInput.copilot.deck.create.sources.hint": "내 권한으로 읽을 수 있는 원본 파일 ID를 지정할 수 있습니다.",
   "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
     "후보 사례를 재생 평가 세트에 추가하거나 무시하세요.",
   "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
@@ -1814,10 +1822,10 @@ export default {
   "flows.actionInput.copilot.feedback.list.includeImplicit.hint": "내게 기록된 1단계 암시적 피드백 신호도 포함합니다.",
   "flows.actionInput.copilot.feedback.list.limit.hint": "반환할 피드백의 최대 개수입니다.",
   "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint":
-    "이 사람을 대상으로 하는 3단계 피드백 요청을 허용할지 지정하세요.",
+    "이 사용자에게 3단계 피드백 요청을 보낼 수 있도록 허용할지 선택하세요.",
   "flows.actionInput.copilot.feedback.signal.app.hint": "원본 앱 ID를 입력할 수 있습니다.",
   "flows.actionInput.copilot.feedback.signal.channel.hint": "피드백을 제출한 채널입니다.",
-  "flows.actionInput.copilot.feedback.signal.channel.label": "의견 제출 채널",
+  "flows.actionInput.copilot.feedback.signal.channel.label": "피드백 채널",
   "flows.actionInput.copilot.feedback.signal.outputId.hint": "AI 출력 ID를 입력하세요.",
   "flows.actionInput.copilot.feedback.signal.outputKind.hint": "평가하거나 신호를 기록할 AI 출력 유형입니다.",
   "flows.actionInput.copilot.feedback.signal.signal.hint": "일상 업무에서 관찰한 암시적 피드백 신호를 입력하세요.",
@@ -1830,7 +1838,7 @@ export default {
   "flows.actionInput.copilot.feedback.stats.taskId.hint": "AI 작업 ID로 필터링할 수 있습니다.",
   "flows.actionInput.copilot.feedback.stats.to.hint": "종료 시각(포함)을 Unix 밀리초 타임스탬프로 지정하세요.",
   "flows.actionInput.copilot.feedback.submit.channel.hint": "피드백을 제출한 채널입니다.",
-  "flows.actionInput.copilot.feedback.submit.channel.label": "의견 제출 채널",
+  "flows.actionInput.copilot.feedback.submit.channel.label": "피드백 채널",
   "flows.actionInput.copilot.feedback.submit.level.hint": "피드백 분류 수준은 0~3입니다.",
   "flows.actionInput.copilot.feedback.submit.level.label": "피드백 분류 수준",
   "flows.actionInput.copilot.feedback.submit.level.option.0": "수준 0",
@@ -1845,7 +1853,7 @@ export default {
   "flows.actionInput.copilot.feedback.submit.reasons.itemHint":
     "부정적이거나 문제가 있다는 평가에 구조화된 사유를 입력할 수 있습니다.",
   "flows.actionInput.copilot.feedback.submit.requestId.hint":
-    "대상 지정 질문에 답할 때 3단계 피드백 요청 ID를 입력할 수 있습니다.",
+    "맞춤 피드백 질문에 답할 때 3단계 피드백 요청 ID를 입력할 수 있습니다.",
   "flows.actionInput.copilot.feedback.submit.verdict.hint": "좋음, 나쁨 또는 문제 있음을 선택하세요.",
   "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
     "피드백 요청자 이름이 안내에 그대로 표시됩니다(예: 운영팀).",
@@ -1923,7 +1931,7 @@ export default {
   "flows.actionInput.copilot.pendingchange.list.targetKind.hint":
     "대상 리소스 유형으로 필터링할 수 있습니다(예: drive.file).",
   "flows.actionInput.copilot.place.memory.add.category.hint":
-    "결정, 할 일, 환경설정, 규칙, 메모 등 기억할 내용의 유형을 선택하세요.",
+    "결정, 할 일, 선호 사항, 규칙, 메모 등 기억할 내용의 유형을 선택하세요.",
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "만료 시각을 Unix 밀리초 타임스탬프로 지정하세요.",
   "flows.actionInput.copilot.place.memory.add.placeId.hint":
     "반복 회의의 회의 ID 또는 채팅 스페이스의 대화 ID를 입력하세요.",
@@ -1938,7 +1946,7 @@ export default {
     "반복 회의의 회의 ID 또는 채팅 스페이스의 대화 ID를 입력하세요.",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "반복 회의 또는 채팅 스페이스를 선택하세요.",
   "flows.actionInput.copilot.place.memory.list.category.hint":
-    "결정, 할 일, 환경설정, 규칙, 메모 등 기억할 내용의 유형을 선택하세요.",
+    "결정, 할 일, 선호 사항, 규칙, 메모 등 기억할 내용의 유형을 선택하세요.",
   "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "기본적으로 보관처리된 메모는 제외합니다.",
   "flows.actionInput.copilot.place.memory.list.placeId.hint":
     "반복 회의의 회의 ID 또는 채팅 스페이스의 대화 ID를 입력하세요.",
@@ -1954,7 +1962,7 @@ export default {
   "flows.actionInput.copilot.research.create.apps.hint":
     "기본적으로 드라이브, 캘린더, 메일, 할 일, 연락처를 검색합니다.",
   "flows.actionInput.copilot.research.create.connectorIds.hint": "조회할 워크스페이스 커넥터 ID를 지정할 수 있습니다.",
-  "flows.actionInput.copilot.research.create.exportToDoc.hint": "보고서를 내가 소유하는 새 드라이브 문서로 내보냅니다.",
+  "flows.actionInput.copilot.research.create.exportToDoc.hint": "보고서를 내 소유의 새 드라이브 문서로 내보냅니다.",
   "flows.actionInput.copilot.research.create.includeConnectors.hint":
     "기본적으로 액세스 가능한 CRM 및 코드 커넥터를 포함합니다.",
   "flows.actionInput.copilot.research.create.query.hint": "조사할 질문이나 주제를 입력하세요.",
@@ -1971,7 +1979,7 @@ export default {
     "저장 내역을 기준으로 현재 접근할 수 있는 파일을 확인합니다. 진행 상황만 조회할 때는 생략하세요.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "최소 항목 수",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
-    "화이트보드 요소, 내용이 있는 슬라이드 또는 스마트 표 레코드의 최소 개수입니다. 화이트보드와 프레젠테이션의 기본값은 1입니다. 빈 파일은 0을 입력하세요.",
+    "화이트보드 요소, 내용이 있는 슬라이드 또는 스마트 테이블 레코드의 최소 개수입니다. 화이트보드와 프레젠테이션의 기본값은 1입니다. 빈 파일은 0을 입력하세요.",
   "flows.actionInput.copilot.run.read.id.hint": "실행 시작 시 반환된 ID를 입력하세요.",
   "flows.actionInput.copilot.run.speak.id.hint": "실행 시작 시 반환된 ID를 입력하세요.",
   "flows.actionInput.copilot.run.start.attachments.hint":
@@ -1979,7 +1987,7 @@ export default {
   "flows.actionInput.copilot.run.start.businessCalendar.hint":
     "읽을 수 있는 업무 캘린더를 지정하세요. 기본적으로 최신 버전을 사용하며 비우면 근무일을 계산하지 않습니다.",
   "flows.actionInput.copilot.run.start.chatAction.hint":
-    "선택한 암호화되지 않은 대화나 스레드만 읽습니다. 읽을 수 있는 첨부파일을 포함하거나 내 읽지 않은 메시지만 요약할 수 있습니다. 답장은 보내지 않습니다.",
+    "선택한 암호화되지 않은 대화나 스레드만 읽습니다. 읽을 수 있는 첨부파일을 포함하거나 내가 읽지 않은 메시지만 요약할 수 있습니다. 답장은 보내지 않습니다.",
   "flows.actionInput.copilot.run.start.context.adminContext.hint":
     "관리 콘솔의 현재 페이지와 선택한 주체, 설정, 인시던트, 알림, 행 정보를 입력하세요.",
   "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
@@ -2009,15 +2017,15 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.label": "페이지 바로가기",
   "flows.actionInput.copilot.run.start.starterAction.hint": "현재 페이지의 사용 안내 또는 읽기 전용 조회입니다.",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "현재 앱 도움말",
-  "flows.actionInput.copilot.run.start.starterAction.option.appWorkflow": "일반 작업 배우기",
-  "flows.actionInput.copilot.run.start.starterAction.option.whatCanYouDo": "어떤 도움을 줄 수 있나요?",
-  "flows.actionInput.copilot.run.start.starterAction.option.planProject": "새 프로젝트 계획을 세우도록 도와주세요",
+  "flows.actionInput.copilot.run.start.starterAction.option.appWorkflow": "자주 쓰는 작업 배우기",
+  "flows.actionInput.copilot.run.start.starterAction.option.whatCanYouDo": "무엇을 도와줄 수 있나요?",
+  "flows.actionInput.copilot.run.start.starterAction.option.planProject": "새 프로젝트 계획 세우기를 도와주세요",
   "flows.actionInput.copilot.run.start.starterAction.option.priorities": "오늘 무엇에 집중해야 하나요?",
-  "flows.actionInput.copilot.run.start.starterAction.option.recentFiles": "내 최근 파일 나열",
-  "flows.actionInput.copilot.run.start.starterAction.option.openTasks": "미완료 작업 보여 줘",
+  "flows.actionInput.copilot.run.start.starterAction.option.recentFiles": "내 최근 파일을 보여 주세요",
+  "flows.actionInput.copilot.run.start.starterAction.option.openTasks": "미완료 작업을 보여 주세요",
   "flows.actionInput.copilot.run.start.starterAction.option.todayEvents": "오늘 일정은 어떻게 되나요?",
   "flows.actionInput.copilot.run.start.starterAction.option.waitingApprovals": "내 승인을 기다리는 요청은 무엇인가요?",
-  "flows.actionInput.copilot.run.start.starterAction.option.projectOverview": "진행 중인 프로젝트와 기한을 보여 줘",
+  "flows.actionInput.copilot.run.start.starterAction.option.projectOverview": "진행 중인 프로젝트와 기한을 보여 주세요",
   "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "이 페이지의 설정을 설명해 주세요.",
   "flows.actionInput.copilot.run.start.starterAction.option.adminAi": "아직 모델이 필요한 AI 기능은 무엇인가요?",
   "flows.actionInput.copilot.run.start.starterAction.option.adminReview": "어떤 조직 설정을 먼저 검토해야 하나요?",
@@ -2086,7 +2094,7 @@ export default {
     "내가 요청했거나 내 결정 대기 중이거나 이미 결정한 요청을 선택하세요.",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "내 검토 필요",
   "flows.actionInput.drive.approval.list.role.option.decided": "내가 처리한 항목",
-  "flows.actionInput.drive.approval.list.role.option.requested": "내가 요청함",
+  "flows.actionInput.drive.approval.list.role.option.requested": "내가 요청한 항목",
   "flows.actionInput.drive.approval.list.status.hint": "상태별로 필터링할 수 있습니다.",
   "flows.actionInput.drive.approval.request.approvers.hint": "승인 순서대로 승인자를 입력하세요.",
   "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint":
@@ -2095,10 +2103,10 @@ export default {
   "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "그룹을 선택하면 그룹 ID를 입력하세요.",
   "flows.actionInput.drive.approval.request.approvers.item.kind.hint":
     "사용자, 그룹, 상사, 부서장, 역할 또는 외부인을 선택하세요.",
-  "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "직속 관리자",
+  "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "직속 상사",
   "flows.actionInput.drive.approval.request.approvers.item.level.hint":
     "상사를 선택할 때 보고 단계를 지정하세요. 기본값 1은 직속 상사입니다.",
-  "flows.actionInput.drive.approval.request.approvers.item.level.label": "보고 체계의 관리자 단계",
+  "flows.actionInput.drive.approval.request.approvers.item.level.label": "상사 보고 단계",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "외부인의 표시 이름을 지정할 수 있습니다.",
   "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
     "여러 명이 승인할 때 전원 승인을 요구합니다. 아니면 한 명의 승인으로 충분합니다.",
@@ -2148,7 +2156,7 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "활성화된 분류 라벨의 정의 ID입니다.",
   "flows.actionInput.drive.file.label.set.values.hint": "선언된 필드 ID를 키로 사용해 값을 입력하세요.",
   "flows.actionInput.drive.file.list.folder.hint": "이 폴더 바로 아래의 파일만 나열합니다.",
-  "flows.actionInput.drive.file.list.ids.hint": "이 파일만 읽습니다. 볼 수 없거나 휴지통에 있는 파일은 제외됩니다.",
+  "flows.actionInput.drive.file.list.ids.hint": "지정한 파일만 읽습니다. 볼 수 없거나 휴지통에 있는 파일은 제외됩니다.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "라벨에 선언된 필드의 ID입니다.",
   "flows.actionInput.drive.file.list.labelField.hint":
     "라벨 ID와 함께 사용하여 필드 값이 정확히 일치하는 항목을 찾습니다.",
@@ -2259,7 +2267,7 @@ export default {
   "flows.actionInput.forms.form.create.folder.hint": "양식과 연결된 스마트 테이블을 만들 폴더를 지정할 수 있습니다.",
   "flows.actionInput.forms.form.create.fromAiDraft.hint":
     "AI 초안을 채택해 양식을 만들 때 AI의 도움을 받았음을 기록합니다.",
-  "flows.actionInput.forms.form.create.fromAiDraft.label": "AI 초안에서 만들기",
+  "flows.actionInput.forms.form.create.fromAiDraft.label": "AI 초안으로 만들기",
   "flows.actionInput.forms.form.create.postSubmit.hint":
     "제출 완료 메시지, 응답 사본 전송 및 재제출 허용을 설정할 수 있습니다.",
   "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "새 응답을 받을지 선택하세요.",
@@ -2329,9 +2337,9 @@ export default {
   "flows.actionInput.forms.form.create.questions.item.required.hint":
     "응답자가 이 섹션에 도달하면 이 질문에 반드시 답해야 하는지 선택하세요.",
   "flows.actionInput.forms.form.create.questions.item.scaleMax.hint": "선형 배율의 상한을 설정하세요.",
-  "flows.actionInput.forms.form.create.questions.item.scaleMaxLabel.hint": "척도의 최댓값 라벨을 입력하세요.",
+  "flows.actionInput.forms.form.create.questions.item.scaleMaxLabel.hint": "선형 배율의 최댓값 라벨을 입력하세요.",
   "flows.actionInput.forms.form.create.questions.item.scaleMin.hint": "선형 배율의 하한을 설정하세요.",
-  "flows.actionInput.forms.form.create.questions.item.scaleMinLabel.hint": "척도의 최솟값 라벨을 입력하세요.",
+  "flows.actionInput.forms.form.create.questions.item.scaleMinLabel.hint": "선형 배율의 최솟값 라벨을 입력하세요.",
   "flows.actionInput.forms.form.create.questions.item.sectionId.hint": "질문이 속한 섹션의 ID입니다.",
   "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint":
     "응답자에게 선택지를 무작위 순서로 표시할지 선택하세요.",
@@ -2477,9 +2485,9 @@ export default {
   "flows.actionInput.forms.form.update.questions.item.ratingMax.hint": "기본 최고 평점은 별 5개입니다.",
   "flows.actionInput.forms.form.update.questions.item.required.hint":
     "응답자가 이 섹션에 도달하면 이 질문에 반드시 답해야 하는지 선택하세요.",
-  "flows.actionInput.forms.form.update.questions.item.scaleMax.hint": "선형 배율의 상한을 설정하세요.",
+  "flows.actionInput.forms.form.update.questions.item.scaleMax.hint": "선형 척도의 상한을 설정하세요.",
   "flows.actionInput.forms.form.update.questions.item.scaleMaxLabel.hint": "척도의 최댓값 라벨을 입력하세요.",
-  "flows.actionInput.forms.form.update.questions.item.scaleMin.hint": "선형 배율의 하한을 설정하세요.",
+  "flows.actionInput.forms.form.update.questions.item.scaleMin.hint": "선형 척도의 하한을 설정하세요.",
   "flows.actionInput.forms.form.update.questions.item.scaleMinLabel.hint": "척도의 최솟값 라벨을 입력하세요.",
   "flows.actionInput.forms.form.update.questions.item.sectionId.hint": "질문이 속한 섹션의 ID입니다.",
   "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint":
@@ -2511,7 +2519,7 @@ export default {
     "테마 색상, 머리글 이미지, 텍스트 형식과 첨부파일을 설정하고 제목, 질문, 본문별로 글꼴과 크기를 지정할 수 있습니다.",
   "flows.actionInput.forms.form.update.title.hint": "새 양식 제목을 입력하세요.",
   "flows.actionInput.forms.quiz.grade.grades.hint":
-    "질문 ID별로 점수와 선택 사항인 의견을 입력하세요. 점수는 해당 질문의 배점을 넘을 수 없습니다.",
+    "질문 ID별로 점수와 의견(선택 사항)을 입력하세요. 점수는 해당 질문의 배점을 초과할 수 없습니다.",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint": "응답자에게 즉시 성적을 공개하고 알림을 보냅니다.",
   "flows.actionInput.forms.quiz.grade.responseId.hint": "채점할 퀴즈 응답 ID를 입력하세요.",
   "flows.actionInput.forms.quiz.release.formId.hint": "성적을 공개할 퀴즈 양식 ID를 입력하세요.",
@@ -2541,8 +2549,7 @@ export default {
     "Base64 이미지 데이터를 입력하세요. 디코딩 후 최대 2 MiB입니다.",
   "flows.actionInput.identity.account.avatar.set.mediaType.hint":
     "PNG, JPEG, GIF, WebP를 지원합니다. SVG는 지원하지 않습니다.",
-  "flows.actionInput.identity.account.avatar.set.portraitId.hint":
-    "기본 프로필 사진을 선택할 때는 사진 ID만 입력하세요.",
+  "flows.actionInput.identity.account.avatar.set.portraitId.hint": "기본 아바타를 선택할 때는 아바타 ID만 입력하세요.",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.1": "아바타 1",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.10": "아바타 10",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.101": "아바타 101",
@@ -2611,16 +2618,15 @@ export default {
   "flows.actionInput.identity.activity.list.task.hint": "작업 ID를 입력해 모든 단계를 확인하세요.",
   "flows.actionInput.identity.onboarding.step.complete.step.hint": "완료로 표시할 개인 시작 가이드 단계를 선택하세요.",
   "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
-    "이 설치의 서명된 전송 ID를 입력하세요. 재시도 시 원래 작업과 답글 스레드를 사용합니다.",
-  "flows.actionInput.identity.platform.agent.run.installationId.hint":
-    "멘션 이벤트의 대상에 있는 로컬 설치 ID를 입력하세요.",
+    "해당 설치의 서명된 전송 ID를 입력하세요. 재시도 시 기존 작업과 답글 스레드를 그대로 사용합니다.",
+  "flows.actionInput.identity.platform.agent.run.installationId.hint": "멘션 이벤트 주체의 로컬 설치 ID를 입력하세요.",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "멘션 이벤트 ID",
   "flows.actionInput.knowledge.answer.asOf.hint":
     "ISO 8601 시간 또는 밀리초 타임스탬프를 입력해 해당 시점에 유효한 구절과 사실을 검색하세요.",
   "flows.actionInput.knowledge.answer.entity.hint": "엔터티 ID로 해당 리소스와 근거 출처만 검색합니다.",
   "flows.actionInput.knowledge.answer.entityType.hint": "지정한 공개 범위 내 온톨로지 유형의 구절만 검색합니다.",
   "flows.actionInput.knowledge.answer.expandEntities.hint":
-    "첫 페이지에 직접 연결된 단서 중 볼 수 있는 것만 포함합니다. 기본적으로 꺼져 있습니다.",
+    "첫 페이지에 직접 연결된 조회 가능한 단서를 함께 표시합니다. 기본적으로 꺼져 있습니다.",
   "flows.actionInput.knowledge.answer.knownAt.hint":
     "ISO 8601 시간 또는 밀리초 타임스탬프를 입력해 해당 시점에 워크스페이스가 파악한 구절과 사실을 검색하세요.",
   "flows.actionInput.knowledge.answer.limit.hint": "모델에 전달할 최대 문단 수입니다. 기본값은 8개입니다.",
@@ -2663,7 +2669,7 @@ export default {
   "flows.actionInput.knowledge.fact.record.predicate.hint": "주어의 속성 또는 관계를 나타내는 술어를 입력하세요.",
   "flows.actionInput.knowledge.fact.record.principalId.hint": "삭제 요청에 대응하도록 사용자 ID를 연결할 수 있습니다.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "근거 자료의 원문을 인용할 수 있습니다.",
-  "flows.actionInput.knowledge.fact.record.source.hint": "현재 읽을 수 있는 작업공간의 근거 리소스를 입력하세요.",
+  "flows.actionInput.knowledge.fact.record.source.hint": "현재 읽을 수 있는 워크스페이스의 근거 리소스를 입력하세요.",
   "flows.actionInput.knowledge.fact.record.sourceModule.hint": "원본 리소스를 선언하는 모듈을 지정할 수 있습니다.",
   "flows.actionInput.knowledge.fact.record.sourceTime.hint": "ISO 8601 또는 에포크 밀리초로 입력할 수 있습니다.",
   "flows.actionInput.knowledge.fact.record.supersedesFactId.hint": "정정 시 대체할 사실 버전 ID를 지정할 수 있습니다.",
@@ -2710,7 +2716,7 @@ export default {
   "flows.actionInput.label.accept": "초대 수락",
   "flows.actionInput.label.accepted": "수락됨",
   "flows.actionInput.label.acceptedInMeeting": "회의 중 수락함",
-  "flows.actionInput.label.acceptingResponses": "응답 수락",
+  "flows.actionInput.label.acceptingResponses": "응답 받기",
   "flows.actionInput.label.access": "액세스 권한",
   "flows.actionInput.label.accessApproval": "액세스 승인",
   "flows.actionInput.label.accessToken": "액세스 토큰",
@@ -2719,7 +2725,7 @@ export default {
   "flows.actionInput.label.actRules": "작업 규칙",
   "flows.actionInput.label.action": "작업",
   "flows.actionInput.label.actionId": "작업 ID",
-  "flows.actionInput.label.actionItems": "작업",
+  "flows.actionInput.label.actionItems": "실행 항목",
   "flows.actionInput.label.actions": "작업 목록",
   "flows.actionInput.label.active": "사용 설정됨",
   "flows.actionInput.label.activityOnly": "활동 정보만 반환",
@@ -2730,7 +2736,7 @@ export default {
   "flows.actionInput.label.address": "주소",
   "flows.actionInput.label.addresses": "주소 목록",
   "flows.actionInput.label.adjustments": "날짜별 예약 시간 조정",
-  "flows.actionInput.label.adminContext": "관리 콘솔 컨텍스트",
+  "flows.actionInput.label.adminContext": "관리자 컨텍스트",
   "flows.actionInput.label.admit": "참여 허용",
   "flows.actionInput.label.admitGroups": "참여가 허용된 그룹",
   "flows.actionInput.label.admitRule": "입장 규칙",
@@ -2751,7 +2757,7 @@ export default {
   "flows.actionInput.label.allowEditAfterSubmit": "제출 후 수정 허용",
   "flows.actionInput.label.allowExternal": "외부 멤버 참여 허용",
   "flows.actionInput.label.allowGuests": "게스트 허용",
-  "flows.actionInput.label.allowNonMembers": "비회원 허용",
+  "flows.actionInput.label.allowNonMembers": "비구성원 허용",
   "flows.actionInput.label.allowOther": "기타 응답 허용",
   "flows.actionInput.label.allowP0OutsideHours": "근무 시간 외 긴급 알림 허용",
   "flows.actionInput.label.allowViewerCopies": "뷰어의 복사 허용",
@@ -2782,7 +2788,7 @@ export default {
   "flows.actionInput.label.approvals": "승인 기록",
   "flows.actionInput.label.approvedByUserId": "승인자 ID",
   "flows.actionInput.label.approvedCapability": "승인된 작업",
-  "flows.actionInput.label.approverSource": "승인 담당자",
+  "flows.actionInput.label.approverSource": "승인자 출처",
   "flows.actionInput.label.approverUserIds": "승인자 ID 목록",
   "flows.actionInput.label.approvers": "승인자",
   "flows.actionInput.label.apps": "앱 목록",
@@ -2801,11 +2807,11 @@ export default {
   "flows.actionInput.label.assignedTo": "담당자",
   "flows.actionInput.label.assignedToMe": "나에게 할당된 항목만",
   "flows.actionInput.label.assigneeId": "담당자 ID",
-  "flows.actionInput.label.assignments": "소그룹 채팅방 참여자 배정",
+  "flows.actionInput.label.assignments": "소회의실 참여자 배정",
   "flows.actionInput.label.at": "시간",
   "flows.actionInput.label.attachment": "첨부파일",
   "flows.actionInput.label.attachments": "첨부파일 목록",
-  "flows.actionInput.label.attendance": "출석 추적",
+  "flows.actionInput.label.attendance": "참석 추적",
   "flows.actionInput.label.attendees": "참석자",
   "flows.actionInput.label.audience": "공개 대상",
   "flows.actionInput.label.audio": "오디오",
@@ -2817,8 +2823,8 @@ export default {
   "flows.actionInput.label.autoDecline": "자동 거절",
   "flows.actionInput.label.backoffMs": "재시도 간격(밀리초)",
   "flows.actionInput.label.base": "기준 수정 버전",
-  "flows.actionInput.label.baseFieldId": "연결된 스마트 표 필드 ID",
-  "flows.actionInput.label.baseFileId": "스마트 표 파일 ID",
+  "flows.actionInput.label.baseFieldId": "연결된 스마트 테이블 필드 ID",
+  "flows.actionInput.label.baseFileId": "스마트 테이블 파일 ID",
   "flows.actionInput.label.baseVersion": "기준 버전",
   "flows.actionInput.label.baselineModel": "기준 모델",
   "flows.actionInput.label.basis": "근거",
@@ -2830,7 +2836,7 @@ export default {
   "flows.actionInput.label.bindingId": "연결 레코드 ID",
   "flows.actionInput.label.bindingRole": "바인딩 역할",
   "flows.actionInput.label.bindings": "바인딩 목록",
-  "flows.actionInput.label.bio": "설명",
+  "flows.actionInput.label.bio": "소개",
   "flows.actionInput.label.birthday": "생일",
   "flows.actionInput.label.blockers": "장애 요인",
   "flows.actionInput.label.blocks": "콘텐츠 블록",
@@ -2885,7 +2891,7 @@ export default {
   "flows.actionInput.label.choiceIndices": "선택지 인덱스",
   "flows.actionInput.label.choices": "옵션",
   "flows.actionInput.label.chosenOptionIndex": "선택한 옵션 인덱스",
-  "flows.actionInput.label.citations": "참조",
+  "flows.actionInput.label.citations": "인용",
   "flows.actionInput.label.clearConversation": "대화 기록 지우기",
   "flows.actionInput.label.clearDueDate": "기한 지우기",
   "flows.actionInput.label.clearOwner": "담당자 삭제",
@@ -2900,7 +2906,7 @@ export default {
   "flows.actionInput.label.collectIdentity": "신원 정보 수집",
   "flows.actionInput.label.color": "색상",
   "flows.actionInput.label.column": "열 번호",
-  "flows.actionInput.label.comment": "댓글 달기",
+  "flows.actionInput.label.comment": "댓글",
   "flows.actionInput.label.commentId": "댓글 ID",
   "flows.actionInput.label.communication": "대화 내용",
   "flows.actionInput.label.companionReportIds": "관련 보고서 ID 목록",
@@ -2981,11 +2987,11 @@ export default {
   "flows.actionInput.label.deadlines": "기한 목록",
   "flows.actionInput.label.deciderIds": "결정권자 ID 목록",
   "flows.actionInput.label.decimalSeparator": "소수점 구분 기호",
-  "flows.actionInput.label.decision": "결정",
-  "flows.actionInput.label.decisionId": "결정 ID",
-  "flows.actionInput.label.decisionTypeId": "결정 유형 ID",
-  "flows.actionInput.label.decisionTypeIds": "결정 유형 ID 목록",
-  "flows.actionInput.label.decisions": "결정 목록",
+  "flows.actionInput.label.decision": "의사 결정",
+  "flows.actionInput.label.decisionId": "의사 결정 ID",
+  "flows.actionInput.label.decisionTypeId": "의사 결정 유형 ID",
+  "flows.actionInput.label.decisionTypeIds": "의사 결정 유형 ID 목록",
+  "flows.actionInput.label.decisions": "의사 결정 목록",
   "flows.actionInput.label.declineMessage": "거절 메시지",
   "flows.actionInput.label.default": "기본값",
   "flows.actionInput.label.defaultAudience": "기본 대상 그룹",
@@ -3019,8 +3025,8 @@ export default {
   "flows.actionInput.label.destructive": "파괴적 작업",
   "flows.actionInput.label.device": "기기",
   "flows.actionInput.label.deviceTimeZone": "기기 시간대",
-  "flows.actionInput.label.digestMail": "요약 이메일 전송",
-  "flows.actionInput.label.digestTimes": "요약 일정",
+  "flows.actionInput.label.digestMail": "요약 메일",
+  "flows.actionInput.label.digestTimes": "요약 발송 시간",
   "flows.actionInput.label.direction": "정렬 방향",
   "flows.actionInput.label.discoverable": "검색 허용",
   "flows.actionInput.label.displayLabel": "표시 라벨",
@@ -3053,7 +3059,7 @@ export default {
   "flows.actionInput.label.duplicate": "복사",
   "flows.actionInput.label.duplicateVersion": "중복 연락처 버전 번호",
   "flows.actionInput.label.duration": "기간",
-  "flows.actionInput.label.durationMinutes": "분",
+  "flows.actionInput.label.durationMinutes": "기간(분)",
   "flows.actionInput.label.durationMs": "소요 시간(밀리초)",
   "flows.actionInput.label.durationSeconds": "소요 시간(초)",
   "flows.actionInput.label.duties": "담당 업무",
@@ -3105,11 +3111,11 @@ export default {
   "flows.actionInput.label.evidence": "근거",
   "flows.actionInput.label.evidenceId": "근거 ID",
   "flows.actionInput.label.exact": "인용 원문",
-  "flows.actionInput.label.example": "샘플",
+  "flows.actionInput.label.example": "예시",
   "flows.actionInput.label.exceptionReason": "예외 사유",
   "flows.actionInput.label.exceptionScope": "예외 범위",
   "flows.actionInput.label.exceptions": "예외 날짜 목록",
-  "flows.actionInput.label.excludeDecisionId": "제외할 결정 ID",
+  "flows.actionInput.label.excludeDecisionId": "제외할 의사 결정 ID",
   "flows.actionInput.label.excludeEventId": "제외할 일정 ID",
   "flows.actionInput.label.excludedProviders": "제외된 제공업체",
   "flows.actionInput.label.expandEntities": "엔터티 펼치기",
@@ -3125,7 +3131,7 @@ export default {
   "flows.actionInput.label.expectedUser": "예상 사용자",
   "flows.actionInput.label.expectedVersion": "예상 버전",
   "flows.actionInput.label.expectedVersions": "예상 버전 목록",
-  "flows.actionInput.label.expectedWorkspace": "예상 작업공간",
+  "flows.actionInput.label.expectedWorkspace": "예상 워크스페이스",
   "flows.actionInput.label.expiresAt": "만료 시간",
   "flows.actionInput.label.explanation": "설명",
   "flows.actionInput.label.exportToDoc": "문서로 내보내기",
@@ -3159,7 +3165,7 @@ export default {
   "flows.actionInput.label.fileIds": "파일 ID 목록",
   "flows.actionInput.label.fileName": "파일 이름",
   "flows.actionInput.label.filename": "파일 이름",
-  "flows.actionInput.label.files": "파일",
+  "flows.actionInput.label.files": "파일 목록",
   "flows.actionInput.label.filledBy": "자동으로 입력할 내용",
   "flows.actionInput.label.filter": "필터",
   "flows.actionInput.label.filters": "필터 조건 목록",
@@ -3168,13 +3174,13 @@ export default {
   "flows.actionInput.label.fingerprint": "지문",
   "flows.actionInput.label.firstDayOfWeek": "한 주의 첫날",
   "flows.actionInput.label.flag": "위반 신고 표시",
-  "flows.actionInput.label.flowRunId": "흐름 실행 ID",
+  "flows.actionInput.label.flowRunId": "워크플로 실행 ID",
   "flows.actionInput.label.focus": "교정 중점 사항",
   "flows.actionInput.label.folder": "폴더",
   "flows.actionInput.label.folderId": "폴더 ID",
   "flows.actionInput.label.folderMap": "폴더 매핑",
   "flows.actionInput.label.followDevice": "기기 설정 따르기",
-  "flows.actionInput.label.followedFirst": "팔로우 중인 대화목록 먼저 표시",
+  "flows.actionInput.label.followedFirst": "팔로우 중인 항목 먼저 표시",
   "flows.actionInput.label.followedOnly": "팔로우 중인 항목만 표시",
   "flows.actionInput.label.following": "팔로우 중",
   "flows.actionInput.label.followup": "후속 조치",
@@ -3220,7 +3226,7 @@ export default {
   "flows.actionInput.label.guest": "게스트",
   "flows.actionInput.label.guests": "게스트의 참여 요청 허용",
   "flows.actionInput.label.handoverState": "인계 상태",
-  "flows.actionInput.label.hands": "손들기를 취소할 참여자",
+  "flows.actionInput.label.hands": "손을 내릴 참여자",
   "flows.actionInput.label.hasAttachment": "첨부파일 있음",
   "flows.actionInput.label.header": "열 머리글",
   "flows.actionInput.label.headers": "열 머리글 목록",
@@ -3298,7 +3304,7 @@ export default {
   "flows.actionInput.label.instruction": "지시",
   "flows.actionInput.label.instructions": "작업 지침",
   "flows.actionInput.label.interpretation": "음성 통역 듣기",
-  "flows.actionInput.label.intro": "설명",
+  "flows.actionInput.label.intro": "소개",
   "flows.actionInput.label.invitation": "초대",
   "flows.actionInput.label.invited": "초대된 사용자의 바로 참여 허용",
   "flows.actionInput.label.invitees": "초대 대상",
@@ -3308,7 +3314,7 @@ export default {
   "flows.actionInput.label.item": "할 일 ID",
   "flows.actionInput.label.itemId": "항목 ID",
   "flows.actionInput.label.items": "안건 목록",
-  "flows.actionInput.label.jobId": "가져오기 작업 ID",
+  "flows.actionInput.label.jobId": "작업 ID",
   "flows.actionInput.label.joinApproval": "참여 승인",
   "flows.actionInput.label.joinPolicy": "가입 규칙",
   "flows.actionInput.label.jpAppiNoticeConfirmed": "일본 개인정보보호법(APPI)에 따른 직원 고지 의무 이행 완료",
@@ -3390,7 +3396,7 @@ export default {
   "flows.actionInput.label.member": "구성원",
   "flows.actionInput.label.memberID": "Univer 공동작업 멤버 ID",
   "flows.actionInput.label.memberId": "구성원 ID",
-  "flows.actionInput.label.members": "멤버 목록",
+  "flows.actionInput.label.members": "구성원 목록",
   "flows.actionInput.label.membersCanEdit": "멤버의 수정 허용",
   "flows.actionInput.label.membersMayAdd": "멤버가 다른 사용자를 추가하도록 허용",
   "flows.actionInput.label.mention": "멘션",
@@ -3407,7 +3413,7 @@ export default {
   "flows.actionInput.label.minimalDaysInFirstWeek": "첫 주의 최소 일수",
   "flows.actionInput.label.minimumLeadMinutes": "최소 사전 예약 시간(분)",
   "flows.actionInput.label.minutes": "분",
-  "flows.actionInput.label.minutesShare": "회의록 공유 권한",
+  "flows.actionInput.label.minutesShare": "회의록 공유",
   "flows.actionInput.label.mode": "모드",
   "flows.actionInput.label.model": "모델",
   "flows.actionInput.label.modelId": "모델 ID",
@@ -3427,7 +3433,7 @@ export default {
   "flows.actionInput.label.mutedKinds": "알림을 끈 유형",
   "flows.actionInput.label.name": "이름",
   "flows.actionInput.label.namedGuests": "지정 게스트",
-  "flows.actionInput.label.names": "소그룹 채팅방 이름",
+  "flows.actionInput.label.names": "소그룹 회의실 이름",
   "flows.actionInput.label.nativeRevision": "기본 수정 버전",
   "flows.actionInput.label.navigation": "탐색",
   "flows.actionInput.label.needRoom": "회의실 필요",
@@ -3459,7 +3465,7 @@ export default {
   "flows.actionInput.label.onBehalfOf": "대리 대상",
   "flows.actionInput.label.onBehalfOfUserId": "대리 대상 사용자 ID",
   "flows.actionInput.label.oncePerCall": "통화당 한 번만 녹화",
-  "flows.actionInput.label.openAlertId": "현재 열린 알림 ID",
+  "flows.actionInput.label.openAlertId": "현재 열린 경고 ID",
   "flows.actionInput.label.openIncidentId": "현재 열린 사고 ID",
   "flows.actionInput.label.openWith": "연결 앱",
   "flows.actionInput.label.operation": "작업",
@@ -3489,7 +3495,7 @@ export default {
   "flows.actionInput.label.outsideOrg": "조직 외부",
   "flows.actionInput.label.outsideRecipients": "외부 수신자",
   "flows.actionInput.label.outside_call": "외부 호출",
-  "flows.actionInput.label.overdueCallbackCount": "기한이 지난 콜백 수",
+  "flows.actionInput.label.overdueCallbackCount": "기한 초과 콜백 수",
   "flows.actionInput.label.overdueCallbackDelta": "기한 초과 콜백 수 변화",
   "flows.actionInput.label.overviewOnly": "개요만 표시",
   "flows.actionInput.label.owner": "소유자",
@@ -3558,10 +3564,10 @@ export default {
   "flows.actionInput.label.position": "위치",
   "flows.actionInput.label.postMinutes": "회의록 게시",
   "flows.actionInput.label.postPolicy": "게시 정책",
-  "flows.actionInput.label.postSubmit": "제출 후",
+  "flows.actionInput.label.postSubmit": "제출 후 작업",
   "flows.actionInput.label.postalCode": "우편번호",
   "flows.actionInput.label.predicate": "술어",
-  "flows.actionInput.label.preference": "선호 설정",
+  "flows.actionInput.label.preference": "기본 설정",
   "flows.actionInput.label.preferredStart": "선호 시작 시간",
   "flows.actionInput.label.prefillableQuestionIds": "미리 채울 수 있는 질문 ID",
   "flows.actionInput.label.prefix": "접두사",
@@ -3609,7 +3615,7 @@ export default {
   "flows.actionInput.label.quiz": "퀴즈",
   "flows.actionInput.label.quizConfig": "퀴즈 설정",
   "flows.actionInput.label.quote": "인용문",
-  "flows.actionInput.label.raised": "손을 들었습니다",
+  "flows.actionInput.label.raised": "손들기",
   "flows.actionInput.label.raisedBy": "제기한 사람",
   "flows.actionInput.label.raisedByName": "제기한 사람 이름",
   "flows.actionInput.label.range": "범위",
@@ -3623,7 +3629,7 @@ export default {
   "flows.actionInput.label.rationaleOutputId": "근거 출력 ID",
   "flows.actionInput.label.rationaleText": "근거 내용",
   "flows.actionInput.label.reDecisionLeadDays": "재결정 준비 일수",
-  "flows.actionInput.label.reachesExternal": "외부인 포함",
+  "flows.actionInput.label.reachesExternal": "외부 사용자 포함",
   "flows.actionInput.label.read": "읽기",
   "flows.actionInput.label.readReceipts": "읽음 확인",
   "flows.actionInput.label.reading": "이름 발음",
@@ -3667,7 +3673,7 @@ export default {
   "flows.actionInput.label.replacePerson": "사람 이름 바꾸기",
   "flows.actionInput.label.replacement": "대체 내용",
   "flows.actionInput.label.reply": "답장",
-  "flows.actionInput.label.replyIn": "답변 위치",
+  "flows.actionInput.label.replyIn": "답장 위치",
   "flows.actionInput.label.replyToCommentId": "답글을 달 댓글 ID",
   "flows.actionInput.label.repoId": "저장소 ID",
   "flows.actionInput.label.request": "요청",
@@ -3763,7 +3769,7 @@ export default {
   "flows.actionInput.label.selectedUserId": "선택한 사용자 ID",
   "flows.actionInput.label.selection": "선택 항목",
   "flows.actionInput.label.send": "보내기",
-  "flows.actionInput.label.sendAs": "이 사서함 이름으로 보내기 허용",
+  "flows.actionInput.label.sendAs": "이 메일함으로 보내기 허용",
   "flows.actionInput.label.sendPairedText": "연결된 텍스트도 보내기",
   "flows.actionInput.label.sender": "보낸사람",
   "flows.actionInput.label.sensitivityLabelId": "민감도 레이블 ID",
@@ -3786,7 +3792,7 @@ export default {
   "flows.actionInput.label.sheetName": "워크시트 이름",
   "flows.actionInput.label.sheetsAdded": "추가된 시트 수",
   "flows.actionInput.label.sheetsDeleted": "삭제된 시트 수",
-  "flows.actionInput.label.sheetsTouched": "영향을 받는 시트",
+  "flows.actionInput.label.sheetsTouched": "관련 시트",
   "flows.actionInput.label.showResults": "결과 표시",
   "flows.actionInput.label.shuffle": "무작위 그룹 배정",
   "flows.actionInput.label.shuffleOptions": "선택지 순서 섞기",
@@ -3812,7 +3818,7 @@ export default {
   "flows.actionInput.label.slidesAdded": "추가된 슬라이드 수",
   "flows.actionInput.label.slidesChanged": "변경된 슬라이드 수",
   "flows.actionInput.label.slidesRemoved": "삭제된 슬라이드 수",
-  "flows.actionInput.label.slot": "시간대 색인",
+  "flows.actionInput.label.slot": "시간대 인덱스",
   "flows.actionInput.label.slug": "슬러그",
   "flows.actionInput.label.smtp": "SMTP 설정",
   "flows.actionInput.label.sort": "정렬",
@@ -3850,7 +3856,7 @@ export default {
   "flows.actionInput.label.stale": "만료됨",
   "flows.actionInput.label.stamp": "타임스탬프 열",
   "flows.actionInput.label.stance": "입장",
-  "flows.actionInput.label.starred": "중요 문서함",
+  "flows.actionInput.label.starred": "별표 표시됨",
   "flows.actionInput.label.start": "시작",
   "flows.actionInput.label.startColumn": "시작 열",
   "flows.actionInput.label.startHandover": "인계 시작",
@@ -3921,7 +3927,7 @@ export default {
   "flows.actionInput.label.targetId": "대상 ID",
   "flows.actionInput.label.targetKind": "대상 유형",
   "flows.actionInput.label.targetLabel": "대상 라벨",
-  "flows.actionInput.label.targetMeetingHoursPerWeek": "주간 목표 회의 시간",
+  "flows.actionInput.label.targetMeetingHoursPerWeek": "주간 목표 회의 시간(시간)",
   "flows.actionInput.label.targetUserId": "대상 사용자 ID",
   "flows.actionInput.label.targetWorkspace": "대상 워크스페이스",
   "flows.actionInput.label.task": "작업",
@@ -3938,7 +3944,7 @@ export default {
   "flows.actionInput.label.textSuffix": "텍스트 접미사",
   "flows.actionInput.label.theme": "테마",
   "flows.actionInput.label.thousandsSeparator": "천 단위 구분 기호",
-  "flows.actionInput.label.thread": "대화목록",
+  "flows.actionInput.label.thread": "스레드",
   "flows.actionInput.label.threadId": "스레드 ID",
   "flows.actionInput.label.threshold": "임곗값",
   "flows.actionInput.label.time": "시간",
@@ -3971,7 +3977,7 @@ export default {
   "flows.actionInput.label.typeId": "유형 ID",
   "flows.actionInput.label.uiLocale": "인터페이스 언어",
   "flows.actionInput.label.underline": "밑줄",
-  "flows.actionInput.label.undo": "실행취소",
+  "flows.actionInput.label.undo": "실행 취소",
   "flows.actionInput.label.undoNote": "실행 취소 설명",
   "flows.actionInput.label.unknowns": "미확인 항목",
   "flows.actionInput.label.unread": "읽지 않음",
@@ -4073,79 +4079,80 @@ export default {
   "flows.actionInput.mail.account.imap.add.imap.hint": "받는 메일 서버(IMAP) 설정입니다.",
   "flows.actionInput.mail.account.imap.add.imap.host.hint": "조직에서 허용한 서버 호스트 이름을 입력하세요.",
   "flows.actionInput.mail.account.imap.add.imap.port.hint":
-    "IMAP(TLS)은 993, SMTP(TLS)는 465, SMTP(STARTTLS)는 587입니다.",
+    "IMAP(TLS)는 993, SMTP(TLS)는 465, SMTP(STARTTLS)는 587입니다.",
   "flows.actionInput.mail.account.imap.add.imap.security.hint":
-    "TLS 또는 STARTTLS를 선택하세요. 작업공간과 같은 기기의 서버만 암호화를 끌 수 있습니다.",
+    "TLS 또는 STARTTLS를 선택하세요. 워크스페이스와 같은 기기의 서버만 암호화를 끌 수 있습니다.",
   "flows.actionInput.mail.account.imap.add.name.hint": "메일함 메뉴에 표시할 이름입니다.",
   "flows.actionInput.mail.account.imap.add.password.hint":
     "앱 전용 비밀번호를 입력하세요. 암호화하여 저장하며 반환하지 않습니다.",
   "flows.actionInput.mail.account.imap.add.smtp.hint": "보내는 메일 서버(SMTP) 설정입니다.",
   "flows.actionInput.mail.account.imap.add.smtp.host.hint": "조직에서 허용한 서버 호스트 이름을 입력하세요.",
   "flows.actionInput.mail.account.imap.add.smtp.port.hint":
-    "IMAP(TLS)은 993, SMTP(TLS)는 465, SMTP(STARTTLS)는 587입니다.",
+    "IMAP(TLS)는 993, SMTP(TLS)는 465, SMTP(STARTTLS)는 587입니다.",
   "flows.actionInput.mail.account.imap.add.smtp.security.hint":
-    "TLS 또는 STARTTLS를 선택하세요. 작업공간과 같은 기기의 서버만 암호화를 끌 수 있습니다.",
+    "TLS 또는 STARTTLS를 선택하세요. 워크스페이스와 같은 기기의 서버만 암호화를 끌 수 있습니다.",
   "flows.actionInput.mail.account.imap.add.user.hint":
     "두 서버에서 함께 쓸 사용자 이름입니다. 기본값은 메일 주소입니다.",
   "flows.actionInput.mail.account.remove.address.hint": "연결된 메일함의 주소입니다.",
   "flows.actionInput.mail.account.shared.add.address.hint": "공유 또는 위임된 메일함의 주소를 입력하세요.",
   "flows.actionInput.mail.account.shared.add.mailbox.hint":
-    "내가 연결한 Microsoft 365 또는 Gmail 메일함을 통해 공유 또는 위임된 메일함에 액세스합니다.",
+    "연결한 Microsoft 365 또는 Gmail 메일함을 통해 공유 또는 위임된 메일함에 액세스합니다.",
   "flows.actionInput.mail.account.shared.add.name.hint": "메일함 메뉴에 표시할 이름입니다.",
   "flows.actionInput.mail.account.shared.find.mailbox.hint":
-    "내가 연결한 Microsoft 365 메일함을 통해 공유 메일함에 액세스합니다.",
+    "연결한 Microsoft 365 메일함을 통해 공유 메일함에 액세스합니다.",
   "flows.actionInput.mail.ai.ask.includeCrmContext.hint":
     "CRM 커넥터가 설정된 경우 실시간 고객 관계 정보를 사용합니다.",
-  "flows.actionInput.mail.ai.ask.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+  "flows.actionInput.mail.ai.ask.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.ai.ask.message.hint":
-    "열린 메일 ID로 질문 범위를 해당 대화로 제한합니다. 기본적으로 읽을 수 있는 메일함을 검색합니다.",
+    "현재 열린 메일 ID를 입력하면 질문 범위를 해당 대화로 제한합니다. 기본적으로 읽을 수 있는 메일함을 검색합니다.",
   "flows.actionInput.mail.ai.ask.question.hint": "현재 대화나 읽을 수 있는 메일함을 바탕으로 답할 질문을 입력하세요.",
   "flows.actionInput.mail.ai.crm.context.connectorId.hint": "CRM 커넥터 ID를 지정할 수 있습니다.",
   "flows.actionInput.mail.ai.crm.context.domain.hint": "회사 도메인으로 조회할 수 있습니다.",
   "flows.actionInput.mail.ai.crm.context.email.hint": "연락처의 이메일 주소로 조회할 수 있습니다.",
   "flows.actionInput.mail.ai.crm.context.limit.hint": "기본적으로 카테고리별로 최대 5개의 레코드를 반환합니다.",
-  "flows.actionInput.mail.ai.crm.context.mailbox.hint": "메일을 지정하면 읽을 수 있는 메일함 주소가 필요합니다.",
+  "flows.actionInput.mail.ai.crm.context.mailbox.hint": "메일을 지정하면 읽기 권한이 있는 메일함 주소가 필요합니다.",
   "flows.actionInput.mail.ai.crm.context.message.hint": "메일 ID로 해당 대화 참여자의 CRM 정보를 조회할 수 있습니다.",
   "flows.actionInput.mail.ai.crm.context.query.hint": "CRM 검색어를 입력하세요.",
   "flows.actionInput.mail.ai.draft.action.hint":
     "기본은 초안 작성입니다. 격식 있게, 자세히 쓰기, 짧게 쓰기 또는 문장 다듬기도 가능합니다.",
-  "flows.actionInput.mail.ai.draft.action.option.draft": "초안",
+  "flows.actionInput.mail.ai.draft.action.option.draft": "초안 작성",
   "flows.actionInput.mail.ai.draft.body.hint": "다시 쓸 때는 기존 초안 본문을 일반 텍스트로 입력하세요.",
-  "flows.actionInput.mail.ai.draft.includeCrmContext.hint": "작업공간 CRM 커넥터로 수신자 배경 정보를 조회합니다.",
-  "flows.actionInput.mail.ai.draft.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+  "flows.actionInput.mail.ai.draft.includeCrmContext.hint": "워크스페이스 CRM 커넥터로 수신자 배경 정보를 조회합니다.",
+  "flows.actionInput.mail.ai.draft.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.ai.draft.prompt.hint": "작성할 내용이나 수정 요청을 설명하세요.",
   "flows.actionInput.mail.ai.draft.recipients.hint": "CRM 조회가 켜져 있으면 수신자 주소로 검색할 수 있습니다.",
   "flows.actionInput.mail.ai.draft.recipients.itemHint": "이메일 주소를 입력하세요.",
   "flows.actionInput.mail.ai.draft.subject.hint": "참고할 현재 메일 제목을 입력할 수 있습니다.",
-  "flows.actionInput.mail.ai.draft.tone.hint": "전문적, 친근함, 간결함, 직설적 중 어조를 선택할 수 있습니다.",
-  "flows.actionInput.mail.ai.reply.currentDraft.hint": "다시 쓸 기존 답장 초안을 제공할 수 있습니다.",
+  "flows.actionInput.mail.ai.draft.tone.hint": "전문적인, 친근한, 간결한 또는 직설적인 어조를 지정할 수 있습니다.",
+  "flows.actionInput.mail.ai.reply.currentDraft.hint": "다시 쓸 기존 답장 초안을 입력할 수 있습니다.",
   "flows.actionInput.mail.ai.reply.includeCrmContext.hint":
     "CRM 커넥터가 설정되면 기본적으로 대화 참여자의 실시간 정보를 사용합니다.",
   "flows.actionInput.mail.ai.reply.instructions.hint": "답장 지침을 입력할 수 있습니다.",
-  "flows.actionInput.mail.ai.reply.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
-  "flows.actionInput.mail.ai.reply.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.ai.reply.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
+  "flows.actionInput.mail.ai.reply.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.ai.reply.mode.hint":
     "기본적으로 빠른 제안 3개를 제공합니다. 답장 초안을 작성하거나 다듬을 수도 있습니다.",
-  "flows.actionInput.mail.ai.reply.mode.option.draft": "초안",
+  "flows.actionInput.mail.ai.reply.mode.option.draft": "초안 작성",
   "flows.actionInput.mail.ai.reply.saveDraft.hint": "답장을 보내지 않고 임시보관함에 저장합니다.",
   "flows.actionInput.mail.ai.reply.tone.hint": "답장 어조를 지정할 수 있습니다.",
   "flows.actionInput.mail.ai.summarize.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.ai.summarize.maxBullets.hint": "기본적으로 요약 항목을 최대 5개 반환합니다.",
-  "flows.actionInput.mail.ai.summarize.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.ai.summarize.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.ai.times.suggest.daysAhead.hint": "기본적으로 향후 5일 동안 근무 시간 중 빈 시간을 찾습니다.",
-  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint": "회의 시간은 기본 30분이거나 대화에서 추론합니다.",
+  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint":
+    "기본 회의 시간은 30분이며, 대화 내용에서 추론할 수도 있습니다.",
   "flows.actionInput.mail.ai.times.suggest.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.ai.times.suggest.maxSlots.hint": "기본적으로 시간대를 최대 3개 제안합니다.",
-  "flows.actionInput.mail.ai.times.suggest.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.ai.times.suggest.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.ai.times.suggest.timeZone.hint":
     "후보 시간과 근무 시간에 쓸 IANA 시간대입니다. 기본값은 개인 시간대 또는 UTC입니다.",
   "flows.actionInput.mail.ai.times.suggest.title.hint": "대화에서 추론한 회의 제목을 바꿀 수 있습니다.",
   "flows.actionInput.mail.alias.list.mailbox.hint": "기본 메일함 주소로 별칭을 필터링할 수 있습니다.",
   "flows.actionInput.mail.anchor.resolve.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
-  "flows.actionInput.mail.anchor.resolve.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
+  "flows.actionInput.mail.anchor.resolve.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.anchor.resolve.mimePart.hint":
     "메일 내 MIME 부분 식별자입니다(예: text/plain 또는 text/html).",
   "flows.actionInput.mail.anchor.resolve.resource.type.hint":
@@ -4154,29 +4161,30 @@ export default {
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
     "정규화된 MIME 부분 텍스트에서 인용 문단의 UTF-16 시작 오프셋입니다.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "취소할 앱 전용 비밀번호의 ID입니다.",
-  "flows.actionInput.mail.attachment.get.length.hint": "읽을 수 있는 최대 바이트 수입니다. 오프셋도 지정하세요.",
-  "flows.actionInput.mail.attachment.get.offset.hint": "읽기를 시작할 바이트 위치를 0부터 셉니다. 길이도 지정하세요.",
+  "flows.actionInput.mail.attachment.get.length.hint": "읽을 최대 바이트 수입니다. 오프셋도 함께 지정하세요.",
+  "flows.actionInput.mail.attachment.get.offset.hint":
+    "읽기를 시작할 0 기준 바이트 위치입니다. 길이도 함께 지정하세요.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "메일 대화에 있는 첨부파일의 blobId를 입력하세요.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
-  "flows.actionInput.mail.attachment.get.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
+  "flows.actionInput.mail.attachment.get.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.attachment.get.part.hint":
     "첨부 메일(.eml 또는 Outlook .msg)의 경우 미리보기에 나온 내장 파일 위치를 입력하세요.",
   "flows.actionInput.mail.attachment.get.part.label": "삽입된 첨부파일 위치",
   "flows.actionInput.mail.attachment.preview.attachment.hint": "메일 대화에 있는 첨부파일의 blobId를 입력하세요.",
   "flows.actionInput.mail.attachment.preview.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
-  "flows.actionInput.mail.attachment.preview.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
+  "flows.actionInput.mail.attachment.preview.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.bulk.send.attachments.hint": "맞춤 메일마다 같은 파일을 첨부할 수 있습니다.",
   "flows.actionInput.mail.bulk.send.draft.hint":
-    "발신 메일함에서 첨부파일을 복사할 초안을 선택하세요. 초안은 다시 쓸 수 있습니다.",
+    "발신 메일함에서 첨부파일을 복사할 초안을 선택하세요. 초안은 다시 사용할 수 있습니다.",
   "flows.actionInput.mail.bulk.send.keep.hint": "첨부할 초안 파일을 blobId로 지정하세요. 기본값은 전체입니다.",
   "flows.actionInput.mail.bulk.send.keep.itemHint": "메일 대화에 있는 첨부파일의 blobId를 입력하세요.",
   "flows.actionInput.mail.bulk.send.keep.label": "유지할 첨부파일",
-  "flows.actionInput.mail.bulk.send.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+  "flows.actionInput.mail.bulk.send.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.bulk.send.messages.hint":
     "같은 메일함에서 읽을 수 있는 메일을 선택하여 전체를 .eml 파일로 첨부하세요.",
-  "flows.actionInput.mail.bulk.send.messages.itemHint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.bulk.send.messages.itemHint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.bulk.send.messages.label": "첨부할 메일",
   "flows.actionInput.mail.bulk.send.recipients.hint": "수신자와 수신자별 템플릿 필드를 입력하세요.",
   "flows.actionInput.mail.bulk.send.recipients.item.address.hint": "이메일 주소를 입력하세요.",
@@ -4188,20 +4196,20 @@ export default {
   "flows.actionInput.mail.bulk.send.textSuffix.hint":
     "맞춤 설정 후 덧붙일 고정 텍스트입니다. 예를 들어 드라이브 파일 이름과 링크입니다.",
   "flows.actionInput.mail.card.check.file.hint": "드라이브 파일 ID입니다.",
-  "flows.actionInput.mail.card.check.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+  "flows.actionInput.mail.card.check.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.card.check.recipients.hint": "받는사람, 참조, 숨은참조를 모두 포함합니다.",
   "flows.actionInput.mail.card.check.recipients.itemHint": "이메일 주소를 입력하세요.",
   "flows.actionInput.mail.delivery.get.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.delivery.get.message.hint": "검색 결과에 있는 보낸 메일의 ID입니다.",
   "flows.actionInput.mail.draft.discard.draft.hint": "저장 결과 또는 초안 검색 결과에서 초안 ID를 가져오세요.",
   "flows.actionInput.mail.draft.discard.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.draft.get.draft.hint": "저장 결과 또는 초안 검색 결과에서 초안 ID를 가져오세요.",
-  "flows.actionInput.mail.draft.get.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+  "flows.actionInput.mail.draft.get.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.draft.proofread.body.hint": "헤더와 첨부파일을 제외하고 교정할 본문 전체를 입력하세요.",
   "flows.actionInput.mail.draft.proofread.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.draft.save.attachments.hint":
     "첨부파일은 합계 25 MB까지입니다. .eml 및 Outlook .msg 파일은 그대로 전송됩니다.",
   "flows.actionInput.mail.draft.save.attachments.item.content.hint": "파일 내용을 Base64로 입력하세요.",
@@ -4213,14 +4221,14 @@ export default {
   "flows.actionInput.mail.draft.save.draft.hint": "마지막으로 저장한 초안을 지정하세요. 비워 두면 새로 만듭니다.",
   "flows.actionInput.mail.draft.save.groupFrom.label": "그룹 발신자 정보",
   "flows.actionInput.mail.draft.save.html.hint":
-    "선택한 HTML 본문은 서버에서 정제한 후 일반 텍스트와 함께 멀티파트 메일로 저장됩니다.",
-  "flows.actionInput.mail.draft.save.keep.hint": "보관할 초안 첨부파일을 blobId로 지정하세요. 기본값은 전체입니다.",
+    "선택 사항인 HTML 본문입니다. 서버에서 정제한 후 일반 텍스트와 함께 멀티파트 메일로 저장합니다.",
+  "flows.actionInput.mail.draft.save.keep.hint": "유지할 초안 첨부파일을 blobId로 지정하세요. 기본값은 전체입니다.",
   "flows.actionInput.mail.draft.save.keep.itemHint": "메일 대화에 있는 첨부파일의 blobId를 입력하세요.",
   "flows.actionInput.mail.draft.save.keep.label": "유지할 첨부파일",
-  "flows.actionInput.mail.draft.save.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+  "flows.actionInput.mail.draft.save.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.draft.save.messages.hint":
     "같은 메일함에서 읽을 수 있는 메일을 선택하여 전체를 .eml 파일로 첨부하세요.",
-  "flows.actionInput.mail.draft.save.messages.itemHint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.draft.save.messages.itemHint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.draft.save.messages.label": "첨부할 메일",
   "flows.actionInput.mail.draft.save.reply.hint": "답장 초안을 만들 때 원본 메일을 지정하세요.",
   "flows.actionInput.mail.draft.save.subject.hint": "현재 메일 제목입니다.",
@@ -4230,17 +4238,17 @@ export default {
   "flows.actionInput.mail.draft.save.to.label": "수신자",
   "flows.actionInput.mail.draft.send.draft.hint": "저장 결과 또는 초안 검색 결과에서 초안 ID를 가져오세요.",
   "flows.actionInput.mail.draft.send.groupFrom.label": "그룹 발신자 정보",
-  "flows.actionInput.mail.draft.send.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+  "flows.actionInput.mail.draft.send.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.draft.send.send.hint":
     "전송 ID는 직접 지정하거나 자동 생성할 수 있습니다. 시간 초과 후 같은 ID를 다시 사용하면 중복 전송을 방지합니다.",
   "flows.actionInput.mail.draft.send.undo.hint":
-    "전송 시 취소 시간(기본 15초)을 두고 마감 시각과 작업을 반환합니다. 조직 흐름은 즉시 전송합니다.",
+    "보내기 취소 유예 시간(기본 15초)을 두고 마감 시각과 작업을 반환합니다. 조직 워크플로는 즉시 전송합니다.",
   "flows.actionInput.mail.draft.suggest.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.draft.suggest.prompt.hint": "조직의 글쓰기 모델에 보낼 지침을 입력하세요.",
   "flows.actionInput.mail.external.sync.mailbox.hint": "동기화할 연결된 외부 메일함 주소입니다.",
   "flows.actionInput.mail.folder.list.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.import.personal.job.cancel.jobId.hint": "취소할 개인 메일 가져오기 작업 ID입니다.",
   "flows.actionInput.mail.import.personal.job.get.jobId.hint": "개인 메일 가져오기 작업 ID입니다.",
   "flows.actionInput.mail.import.personal.job.start.content.hint":
@@ -4265,7 +4273,7 @@ export default {
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "기본적으로 즉시 실행합니다.",
   "flows.actionInput.mail.import.personal.job.start.security.hint":
     "TLS 또는 STARTTLS를 선택하세요. 테스트 모드의 루프백 주소만 암호화를 끌 수 있습니다.",
-  "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "IMAP을 사용하면 원본 메일 주소를 입력하세요.",
+  "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "IMAP 사용 시 원본 메일 주소를 입력하세요.",
   "flows.actionInput.mail.import.personal.job.start.sourceKind.hint": "IMAP, MBOX 또는 EML을 선택하세요.",
   "flows.actionInput.mail.import.personal.job.start.sourceUser.hint": "기본적으로 원본 메일 주소로 로그인합니다.",
   "flows.actionInput.mail.import.personal.job.start.targetAddress.hint":
@@ -4275,17 +4283,17 @@ export default {
   "flows.actionInput.mail.import.personal.job.start.token.hint":
     "IMAP용 OAuth 토큰은 즉시 암호화되며 반환되거나 로그에 기록되지 않습니다.",
   "flows.actionInput.mail.label.create.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.label.create.name.hint": "라벨 이름은 1~200자입니다.",
   "flows.actionInput.mail.label.delete.label.hint": "폴더 목록에서 라벨 ID를 가져오세요.",
   "flows.actionInput.mail.label.delete.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.label.rename.label.hint": "폴더 목록에서 라벨 ID를 가져오세요.",
   "flows.actionInput.mail.label.rename.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.label.rename.name.hint": "라벨 이름은 1~200자입니다.",
   "flows.actionInput.mail.mailbox.watch.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.message.forward.attachments.hint":
     "첨부파일은 합계 25 MB까지입니다. .eml 및 Outlook .msg 파일은 그대로 전송됩니다.",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "파일 내용을 Base64로 입력하세요.",
@@ -4298,16 +4306,16 @@ export default {
     "초안을 지정하면 선택한 파일 또는 모든 파일을 첨부하고 전송 성공 후 임시보관함에서 제거합니다.",
   "flows.actionInput.mail.message.forward.groupFrom.label": "그룹 발신자 정보",
   "flows.actionInput.mail.message.forward.html.hint":
-    "선택한 HTML 본문은 서버에서 정제한 후 일반 텍스트와 함께 멀티파트 메일로 전송됩니다.",
+    "선택 사항인 HTML 본문입니다. 서버에서 정제한 후 일반 텍스트와 함께 멀티파트 메일로 전송합니다.",
   "flows.actionInput.mail.message.forward.keep.hint": "첨부할 초안 파일을 blobId로 지정하세요. 기본값은 전체입니다.",
   "flows.actionInput.mail.message.forward.keep.itemHint": "메일 대화에 있는 첨부파일의 blobId를 입력하세요.",
   "flows.actionInput.mail.message.forward.keep.label": "유지할 첨부파일",
   "flows.actionInput.mail.message.forward.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
-  "flows.actionInput.mail.message.forward.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
+  "flows.actionInput.mail.message.forward.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.message.forward.messages.hint":
     "같은 메일함에서 읽을 수 있는 메일을 선택하여 전체를 .eml 파일로 첨부하세요.",
-  "flows.actionInput.mail.message.forward.messages.itemHint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.message.forward.messages.itemHint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.message.forward.messages.label": "첨부할 메일",
   "flows.actionInput.mail.message.forward.send.hint":
     "전송 ID는 직접 지정하거나 자동 생성할 수 있습니다. 시간 초과 후 같은 ID를 다시 사용하면 중복 전송을 방지합니다.",
@@ -4317,34 +4325,34 @@ export default {
   "flows.actionInput.mail.message.forward.to.itemHint": "이메일 주소를 입력하세요.",
   "flows.actionInput.mail.message.forward.to.label": "수신자",
   "flows.actionInput.mail.message.forward.undo.hint":
-    "전송 시 취소 시간(기본 15초)을 두고 마감 시각과 작업을 반환합니다. 조직 흐름은 즉시 전송합니다.",
+    "보내기 취소 유예 시간(기본 15초)을 두고 마감 시각과 작업을 반환합니다. 조직 워크플로는 즉시 전송합니다.",
   "flows.actionInput.mail.message.label.add.hint": "추가할 라벨을 선택하세요.",
   "flows.actionInput.mail.message.label.add.itemHint": "폴더 목록에서 라벨 ID를 가져오세요.",
   "flows.actionInput.mail.message.label.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.message.label.messages.hint":
     "메일함의 메일 ID를 입력하세요. 대화 전체를 처리하려면 모든 메일 ID를 나열하세요.",
-  "flows.actionInput.mail.message.label.messages.itemHint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.message.label.messages.itemHint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.message.label.messages.label": "메일 ID 목록",
   "flows.actionInput.mail.message.label.remove.hint": "제거할 라벨을 선택하세요.",
   "flows.actionInput.mail.message.label.remove.itemHint": "폴더 목록에서 라벨 ID를 가져오세요.",
   "flows.actionInput.mail.message.mark.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
-  "flows.actionInput.mail.message.mark.messages.itemHint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
+  "flows.actionInput.mail.message.mark.messages.itemHint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.message.mark.messages.label": "메일 ID 목록",
   "flows.actionInput.mail.message.mark.seen.hint": "‘예’는 읽음, ‘아니요’는 읽지 않음으로 표시합니다.",
   "flows.actionInput.mail.message.move.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.message.move.messages.hint":
     "메일함의 메일 ID를 입력하세요. 대화 전체를 처리하려면 모든 메일 ID를 나열하세요.",
-  "flows.actionInput.mail.message.move.messages.itemHint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.message.move.messages.itemHint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.message.move.messages.label": "메일 ID 목록",
   "flows.actionInput.mail.message.move.to.hint":
     "보관, 휴지통 또는 받은편지함으로 이동을 선택하세요. 받은편지함으로 옮기면 삭제한 메일도 복원됩니다.",
   "flows.actionInput.mail.message.move.to.label": "대상 폴더",
   "flows.actionInput.mail.message.original.get.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
-  "flows.actionInput.mail.message.original.get.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
+  "flows.actionInput.mail.message.original.get.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.message.reply.all.hint": "보낸사람 외에 모든 수신자에게도 답장합니다.",
   "flows.actionInput.mail.message.reply.attachments.hint":
     "첨부파일은 합계 25 MB까지입니다. .eml 및 Outlook .msg 파일은 그대로 전송됩니다.",
@@ -4358,18 +4366,18 @@ export default {
     "초안을 지정하면 선택한 파일 또는 모든 파일을 첨부하고 전송 성공 후 임시보관함에서 제거합니다.",
   "flows.actionInput.mail.message.reply.groupFrom.label": "그룹 발신자 정보",
   "flows.actionInput.mail.message.reply.html.hint":
-    "선택한 HTML 본문은 서버에서 정제한 후 일반 텍스트와 함께 멀티파트 메일로 전송됩니다.",
+    "선택 사항인 HTML 본문입니다. 서버에서 정제한 후 일반 텍스트와 함께 멀티파트 메일로 전송합니다.",
   "flows.actionInput.mail.message.reply.ifUnanswered.hint":
-    "원본 메일이 대화에서 마지막으로 배달된 메일일 때만 답장합니다. 승인 준비 시와 전송 시에 확인합니다.",
+    "원본 메일이 대화에서 가장 마지막으로 수신된 메일일 때만 답장합니다. 승인 전과 전송 시에 확인합니다.",
   "flows.actionInput.mail.message.reply.keep.hint": "첨부할 초안 파일을 blobId로 지정하세요. 기본값은 전체입니다.",
   "flows.actionInput.mail.message.reply.keep.itemHint": "메일 대화에 있는 첨부파일의 blobId를 입력하세요.",
   "flows.actionInput.mail.message.reply.keep.label": "유지할 첨부파일",
   "flows.actionInput.mail.message.reply.mailbox.hint":
-    "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
-  "flows.actionInput.mail.message.reply.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
+  "flows.actionInput.mail.message.reply.message.hint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.message.reply.messages.hint":
     "같은 메일함에서 읽을 수 있는 메일을 선택하여 전체를 .eml 파일로 첨부하세요.",
-  "flows.actionInput.mail.message.reply.messages.itemHint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
+  "flows.actionInput.mail.message.reply.messages.itemHint": "검색 결과에서 해당 메일함의 메일 ID를 입력하세요.",
   "flows.actionInput.mail.message.reply.messages.label": "첨부할 메일",
   "flows.actionInput.mail.message.reply.send.hint":
     "전송 ID는 직접 지정하거나 자동 생성할 수 있습니다. 시간 초과 후 같은 ID를 다시 사용하면 중복 전송을 방지합니다.",
@@ -4379,11 +4387,11 @@ export default {
   "flows.actionInput.mail.message.reply.to.itemHint": "이메일 주소를 입력하세요.",
   "flows.actionInput.mail.message.reply.to.label": "수신자",
   "flows.actionInput.mail.message.reply.undo.hint":
-    "전송 시 취소 시간(기본 15초)을 두고 마감 시각과 작업을 반환합니다. 조직 흐름은 즉시 전송합니다.",
+    "전송 시 보내기 취소 대기 시간(기본 15초)을 두고 마감 시각과 작업을 반환합니다. 조직 워크플로는 즉시 전송합니다.",
   "flows.actionInput.mail.message.search.after.hint":
-    "해당 시각부터 받은 메일을 찾습니다. Unix 시간을 밀리초로 입력하세요.",
+    "해당 시각부터 받은 메일을 찾습니다. Unix 타임스탬프(밀리초)를 입력하세요.",
   "flows.actionInput.mail.message.search.before.hint":
-    "해당 시각 전에 받은 메일을 찾습니다. Unix 시간을 밀리초로 입력하세요.",
+    "해당 시각 전에 받은 메일을 찾습니다. Unix 타임스탬프(밀리초)를 입력하세요.",
   "flows.actionInput.mail.message.search.body.hint": "본문에 포함된 키워드입니다.",
   "flows.actionInput.mail.message.search.folder.hint":
     "기본 검색 위치는 받은편지함입니다. 전체보관함에서 휴지통과 스팸함은 제외됩니다.",
@@ -4403,7 +4411,8 @@ export default {
   "flows.actionInput.mail.message.search.text.hint": "보낸사람, 받는사람, 제목 또는 본문에서 검색합니다.",
   "flows.actionInput.mail.message.search.to.hint": "수신자 주소나 이름의 일부입니다.",
   "flows.actionInput.mail.message.search.to.label": "수신자",
-  "flows.actionInput.mail.message.send.attachments.hint": "총 25 MB까지입니다. 메일 파일은 원래 형식으로 전송합니다.",
+  "flows.actionInput.mail.message.send.attachments.hint":
+    "총 25 MB까지 첨부할 수 있습니다. 메일 파일은 원래 형식으로 전송됩니다.",
   "flows.actionInput.mail.message.send.attachments.item.content.hint": "파일 내용을 Base64로 입력하세요.",
   "flows.actionInput.mail.message.send.attachments.item.type.hint": "미디어 유형을 입력하세요.",
   "flows.actionInput.mail.message.send.attachments.label": "첨부파일",
@@ -4417,33 +4426,34 @@ export default {
   "flows.actionInput.mail.message.send.draft.label": "초안 ID",
   "flows.actionInput.mail.message.send.groupFrom.label": "그룹 발신자 정보",
   "flows.actionInput.mail.message.send.html.hint":
-    "선택한 HTML 본문은 서버에서 정제한 후 일반 텍스트와 함께 멀티파트 메일로 전송됩니다.",
+    "HTML 본문입니다(선택 사항). 서버에서 정제한 후 일반 텍스트와 함께 멀티파트 메일로 전송됩니다.",
   "flows.actionInput.mail.message.send.keep.hint":
     "보낼 초안 첨부파일을 blobId로 선택하세요. 비워 두면 모두 첨부합니다.",
   "flows.actionInput.mail.message.send.keep.itemHint": "메일 대화에 있는 첨부파일의 blobId를 입력하세요.",
   "flows.actionInput.mail.message.send.keep.label": "유지할 첨부파일",
-  "flows.actionInput.mail.message.send.mailbox.hint": "내 메일함이나 사용 권한이 있는 공유 메일함의 주소를 입력하세요.",
+  "flows.actionInput.mail.message.send.mailbox.hint":
+    "내 메일 주소 또는 사용 권한이 있는 공유 메일함 주소를 입력하세요.",
   "flows.actionInput.mail.message.send.mailbox.label": "발신 편지함",
   "flows.actionInput.mail.message.send.messages.hint": "같은 메일함의 전체 메일을 .eml 첨부파일로 전송합니다.",
   "flows.actionInput.mail.message.send.messages.itemHint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
   "flows.actionInput.mail.message.send.messages.label": "첨부할 메일",
   "flows.actionInput.mail.message.send.send.hint":
-    "시간 초과 후 재시도할 때 같은 ID를 쓰면 이전 전송 결과를 먼저 확인합니다.",
+    "시간 초과 후 재시도할 때 같은 ID를 사용하면 이전 전송 결과를 먼저 확인합니다.",
   "flows.actionInput.mail.message.send.send.label": "전송 ID",
   "flows.actionInput.mail.message.send.subject.hint": "메일 제목을 입력하세요.",
   "flows.actionInput.mail.message.send.subject.label": "제목",
   "flows.actionInput.mail.message.send.text.hint": "보낼 메일 내용을 입력하세요.",
   "flows.actionInput.mail.message.send.text.label": "본문",
-  "flows.actionInput.mail.message.send.to.hint": "기본 수신자의 이메일 주소를 입력하세요.",
+  "flows.actionInput.mail.message.send.to.hint": "주 수신자의 이메일 주소를 입력하세요.",
   "flows.actionInput.mail.message.send.to.itemHint": "이메일 주소를 입력하세요.",
   "flows.actionInput.mail.message.send.to.label": "수신자",
   "flows.actionInput.mail.message.send.undo.hint":
-    "개인 설정의 전송 취소 시간(기본 15초)을 사용합니다. 전송 ID가 필요하며 조직 흐름은 즉시 전송합니다.",
+    "개인 설정의 보내기 취소 시간(기본 15초)을 사용합니다. 전송 ID가 필요하며, 조직 워크플로는 즉시 전송합니다.",
   "flows.actionInput.mail.message.send.undo.label": "보내기 취소 허용",
   "flows.actionInput.mail.message.star.mailbox.hint":
     "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
   "flows.actionInput.mail.message.star.message.hint": "검색 결과에서 해당 사서함의 메시지 ID를 입력하세요.",
-  "flows.actionInput.mail.message.star.starred.hint": "‘예’를 선택하면 별표를 추가하고 ‘아니요’를 선택하면 삭제합니다.",
+  "flows.actionInput.mail.message.star.starred.hint": "‘예’를 선택하면 별표를 추가하고 ‘아니요’를 선택하면 해제합니다.",
   "flows.actionInput.mail.outbox.get.mailbox.hint": "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
   "flows.actionInput.mail.outbox.get.send.hint":
     "전송 ID는 직접 지정하거나 자동 생성할 수 있습니다. 시간 초과 후 같은 ID를 다시 사용하면 중복 전송을 방지합니다.",
@@ -4467,7 +4477,7 @@ export default {
   "flows.actionInput.mail.shared.list.memberLimit.label": "페이지당 구성원 수",
   "flows.actionInput.mail.shared.list.memberOffset.label": "건너뛸 구성원 수",
   "flows.actionInput.mail.shared.member.set.createOnly.hint":
-    "공유 메일함에 구성원을 추가할 때 이미 등록된 구성원의 권한 변경을 거부합니다.",
+    "새 구성원을 추가할 때 이미 공유 메일함에 있는 구성원이면 기존 권한 변경을 거부합니다.",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "새 구성원만 추가",
   "flows.actionInput.mail.shared.member.set.mailbox.hint":
     "내 메일 주소 또는 사용 권한이 있는 공유 사서함 주소를 입력하세요.",
@@ -4488,7 +4498,7 @@ export default {
   "flows.actionInput.mail.vacation.update.message.end.hint": "UTC 시간을 입력하세요(예: 2026-11-20T03:00:00.000Z).",
   "flows.actionInput.mail.vacation.update.message.start.hint": "UTC 시간을 입력하세요(예: 2026-11-20T03:00:00.000Z).",
   "flows.actionInput.media.image.background.remove.base.hint":
-    "읽은 버전을 입력할 수 있습니다. 버전이 다르면 모델을 호출하지 않습니다. 비워 둬도 처리 중 파일이 바뀌면 실패합니다.",
+    "파일을 읽은 시점의 버전을 입력할 수 있습니다. 버전이 다르면 모델을 호출하지 않으며, 비워 두더라도 처리 중 파일이 변경되면 실패합니다.",
   "flows.actionInput.media.image.background.remove.callback.hint":
     "작업이 완료, 실패 또는 취소되면 이 HTTPS 주소로 서명된 알림을 한 번 보냅니다. 서명 키도 한 번만 반환됩니다.",
   "flows.actionInput.media.image.background.remove.id.hint": "파일 목록이나 검색 결과에서 이미지 파일 ID를 선택하세요.",
@@ -4505,12 +4515,12 @@ export default {
     "기본값은 업로드 파일에서 확장자를 뺀 이름 또는 ‘제목 없는 이미지’입니다.",
   "flows.actionInput.media.image.edit.area.height.hint": "높이는 최소 16픽셀입니다.",
   "flows.actionInput.media.image.edit.area.hint":
-    "결과 이미지의 왼쪽 위부터 픽셀 단위로 영역을 지정하세요. 영역 밖은 유지됩니다. 비워 두면 전체 이미지를 처리하고 모델이 생성한 크기를 사용합니다.",
+    "결과 이미지의 왼쪽 위를 기준으로 픽셀 단위의 영역을 지정하세요. 영역 밖은 유지됩니다. 비워 두면 전체 이미지를 처리하고 모델이 생성한 크기를 사용합니다.",
   "flows.actionInput.media.image.edit.area.width.hint": "너비는 최소 16픽셀입니다.",
   "flows.actionInput.media.image.edit.area.x.hint": "왼쪽 가장자리에서의 픽셀 수입니다.",
   "flows.actionInput.media.image.edit.area.y.hint": "위쪽 가장자리에서의 픽셀 수입니다.",
   "flows.actionInput.media.image.edit.base.hint":
-    "읽은 버전을 입력할 수 있습니다. 버전이 다르면 모델을 호출하지 않습니다. 비워 둬도 처리 중 파일이 바뀌면 실패합니다.",
+    "파일을 읽은 시점의 버전을 입력할 수 있습니다. 버전이 다르면 모델을 호출하지 않으며, 비워 두더라도 처리 중 파일이 변경되면 실패합니다.",
   "flows.actionInput.media.image.edit.callback.hint":
     "작업이 완료, 실패 또는 취소되면 이 HTTPS 주소로 서명된 알림을 한 번 보냅니다. 서명 키도 한 번만 반환됩니다.",
   "flows.actionInput.media.image.edit.id.hint": "파일 목록이나 검색 결과에서 이미지 파일 ID를 선택하세요.",
@@ -4518,22 +4528,22 @@ export default {
   "flows.actionInput.media.image.export.callback.hint":
     "작업이 완료, 실패 또는 취소되면 이 HTTPS 주소로 서명된 알림을 한 번 보냅니다. 서명 키도 한 번만 반환됩니다.",
   "flows.actionInput.media.image.export.folder.hint":
-    "기본적으로 이미지 폴더에 저장합니다. 내 파일의 루트에 저장하려면 null을 입력하세요.",
+    "기본적으로 이미지가 있는 폴더에 저장합니다. 내 파일 루트에 저장하려면 null을 입력하세요.",
   "flows.actionInput.media.image.export.format.hint": "기본 형식은 투명도를 유지하는 PNG입니다.",
   "flows.actionInput.media.image.export.id.hint": "파일 목록이나 검색 결과에서 이미지 파일 ID를 선택하세요.",
   "flows.actionInput.media.image.export.name.hint": "기본값은 이미지 이름에 형식별 확장자를 붙인 이름입니다.",
   "flows.actionInput.media.image.get.id.hint": "파일 목록이나 검색 결과에서 이미지 파일 ID를 선택하세요.",
   "flows.actionInput.media.image.reset.base.hint":
-    "읽은 버전을 지정하면 그 후 갱신된 파일의 변경을 거부합니다. 생략하면 현재 파일을 수정합니다.",
+    "파일을 읽은 시점의 버전을 입력하면 이후 파일이 업데이트된 경우 수정을 거부합니다. 생략하면 현재 파일을 기준으로 수정합니다.",
   "flows.actionInput.media.image.reset.id.hint": "파일 목록이나 검색 결과에서 이미지 파일 ID를 선택하세요.",
   "flows.actionInput.media.image.text.set.area.height.hint": "높이는 최소 16픽셀입니다.",
   "flows.actionInput.media.image.text.set.area.hint":
-    "결과 이미지의 왼쪽 위부터 픽셀 단위로 영역을 지정하세요. 영역 밖은 유지됩니다. 비워 두면 전체 이미지를 처리하고 모델이 생성한 크기를 사용합니다.",
+    "결과 이미지의 왼쪽 위를 기준으로 픽셀 단위의 영역을 지정하세요. 영역 밖은 유지됩니다. 비워 두면 전체 이미지를 처리하고 모델이 생성한 크기를 사용합니다.",
   "flows.actionInput.media.image.text.set.area.width.hint": "너비는 최소 16픽셀입니다.",
   "flows.actionInput.media.image.text.set.area.x.hint": "왼쪽 가장자리에서의 픽셀 수입니다.",
   "flows.actionInput.media.image.text.set.area.y.hint": "위쪽 가장자리에서의 픽셀 수입니다.",
   "flows.actionInput.media.image.text.set.base.hint":
-    "읽은 버전을 입력할 수 있습니다. 버전이 다르면 모델을 호출하지 않습니다. 비워 둬도 처리 중 파일이 바뀌면 실패합니다.",
+    "파일을 읽은 시점의 버전을 입력할 수 있습니다. 버전이 다르면 모델을 호출하지 않으며, 비워 두더라도 처리 중 파일이 변경되면 실패합니다.",
   "flows.actionInput.media.image.text.set.callback.hint":
     "작업이 완료, 실패 또는 취소되면 이 HTTPS 주소로 서명된 알림을 한 번 보냅니다. 서명 키도 한 번만 반환됩니다.",
   "flows.actionInput.media.image.text.set.find.hint":
@@ -4543,7 +4553,7 @@ export default {
     "새 텍스트를 입력하세요. 비워 두면 일치하는 텍스트나 지정 영역의 텍스트를 삭제합니다.",
   "flows.actionInput.media.image.transform.angle.hint": "프레임 중심을 기준으로 시계 방향으로 회전할 각도(도)입니다.",
   "flows.actionInput.media.image.transform.base.hint":
-    "읽은 버전을 지정하면 그 후 갱신된 파일의 변경을 거부합니다. 생략하면 현재 파일을 수정합니다.",
+    "파일을 읽은 시점의 버전을 입력하면 이후 파일이 업데이트된 경우 수정을 거부합니다. 생략하면 현재 파일을 기준으로 수정합니다.",
   "flows.actionInput.media.image.transform.frame.cx.hint": "회전한 이미지의 왼쪽 가장자리에서 중심까지의 거리입니다.",
   "flows.actionInput.media.image.transform.frame.cy.hint": "회전한 이미지의 위쪽 가장자리에서 중심까지의 거리입니다.",
   "flows.actionInput.media.image.transform.frame.height.hint": "원본 이미지 픽셀 단위의 결과 높이입니다.",
@@ -4564,13 +4574,13 @@ export default {
   "flows.actionInput.meet.agenda.advance.meeting.hint":
     "회의 전이나 회의 중에 안건을 보거나 수정할 회의 ID를 입력하세요.",
   "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint":
-    "담당자가 회의에서 구두로 수락했지만 할 일을 직접 확인해야 합니다.",
+    "담당자가 회의에서 구두로 수락했더라도 본인이 할 일을 직접 확인해야 합니다.",
   "flows.actionInput.meet.agenda.decide.announce.hint":
     "진행 에이전트가 결정 사항이나 할 일을 읽고 확인을 요청하도록 합니다.",
   "flows.actionInput.meet.agenda.decide.call.hint":
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 진행 중인 통화 ID를 가져오세요.",
   "flows.actionInput.meet.agenda.decide.clearDueDate.hint": "기존 마감일을 지워 기한을 없앱니다.",
-  "flows.actionInput.meet.agenda.decide.clearOwner.hint": "현재 담당자를 삭제해 할 일을 미배정 상태로 되돌립니다.",
+  "flows.actionInput.meet.agenda.decide.clearOwner.hint": "현재 담당자를 제거해 할 일을 미배정 상태로 되돌립니다.",
   "flows.actionInput.meet.agenda.decide.confirmed.hint":
     "회의에서 구두로 확인했습니다. 회의록에만 표시되며 개인 할 일은 자동으로 확인되지 않습니다.",
   "flows.actionInput.meet.agenda.decide.dueDate.hint": "명시적으로 정한 마감일만 YYYY-MM-DD 형식으로 입력하세요.",
@@ -4619,7 +4629,7 @@ export default {
   "flows.actionInput.meet.agenda.update.meeting.hint":
     "회의 전이나 회의 중에 안건을 보거나 수정할 회의 ID를 입력하세요.",
   "flows.actionInput.meet.agenda.update.offTopic.hint":
-    "‘예’로 주제 이탈을, ‘아니요’로 주제 복귀를 표시해 경과 시간에 따라 논의를 보류합니다.",
+    "‘예’를 선택하면 주제 이탈을, ‘아니요’를 선택하면 주제 복귀를 표시해 시간 측정과 논의 보류에 활용합니다.",
   "flows.actionInput.meet.agent.appoint.admitRule.hint":
     "진행 에이전트가 바로 입장시킬 사람을 지정하세요. 나머지는 호스트가 결정합니다.",
   "flows.actionInput.meet.agent.appoint.admitRule.invited.hint": "기본적으로 초대받은 사람은 바로 입장할 수 있습니다.",
@@ -4643,7 +4653,7 @@ export default {
   "flows.actionInput.meet.agent.appoint.minutesShare.hint":
     "게시된 회의록은 기본적으로 대화 참여자가 볼 수 있으며 수정도 허용할 수 있습니다.",
   "flows.actionInput.meet.agent.appoint.notes.hint":
-    "사용하면 실시간 스크립트를 개인 회의 기록으로 보관하고 듣기 알림에 이 사실을 표시합니다.",
+    "사용하면 실시간 스크립트를 개인 회의 기록으로 보관하고 청취 알림에 이 사실을 표시합니다.",
   "flows.actionInput.meet.agent.appoint.notes.label": "개인 회의 기록 보관",
   "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint":
     "회의 대화에 게시하기 전에 호스트가 회의록을 검토합니다.",
@@ -4658,14 +4668,14 @@ export default {
     "참석 에이전트가 발언권을 얻으면 그대로 읽을 짧은 보고를 준비할 수 있습니다.",
   "flows.actionInput.meet.agent.ask.call.hint": "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
   "flows.actionInput.meet.agent.ask.files.hint":
-    "회의 자료와 지식 베이스 외에 드라이브 파일 ID를 추가할 수 있습니다. 청중의 액세스 권한은 계속 확인합니다.",
+    "회의 자료와 지식 베이스 외에 드라이브 파일 ID를 추가할 수 있습니다. 참가자의 액세스 권한은 계속 확인합니다.",
   "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
     "공개 질문에 근거 자료가 없으면 회의록에도 미해결 질문으로 기록합니다.",
   "flows.actionInput.meet.agent.ask.private.hint":
     "비공개 질문은 나만 볼 수 있고 소리 내어 읽거나 공개 출처 및 회의록에 남기지 않습니다.",
   "flows.actionInput.meet.agent.ask.question.hint": "진행 에이전트에게 할 질문을 입력하세요.",
   "flows.actionInput.meet.agent.ask.replyIn.hint":
-    "공개 답변은 기본적으로 회의 채팅과 출처에 게시됩니다. 읽어 주면서 출처를 갱신하거나 출처만 갱신할 수도 있습니다. 비공개 질문은 공개되지 않습니다.",
+    "공개 답변은 기본적으로 회의 채팅과 출처에 게시됩니다. 읽어 주면서 출처를 업데이트하거나 출처만 업데이트할 수도 있습니다. 비공개 질문은 공개되지 않습니다.",
   "flows.actionInput.meet.agent.floor.call.hint":
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
   "flows.actionInput.meet.agent.floor.delegation.hint": "발언권을 줄 참석 에이전트의 위임 ID입니다.",
@@ -4704,9 +4714,9 @@ export default {
   "flows.actionInput.meet.agent.update.minutesShare.hint":
     "게시된 회의록은 기본적으로 대화 참여자가 볼 수 있으며 수정도 허용할 수 있습니다.",
   "flows.actionInput.meet.agent.update.notes.hint":
-    "사용하면 실시간 스크립트를 개인 회의 기록으로 보관하고 듣기 알림에 이 사실을 표시합니다.",
+    "사용하면 실시간 스크립트를 개인 회의 기록으로 보관하고 청취 알림에 이 사실을 표시합니다.",
   "flows.actionInput.meet.agent.update.notes.label": "개인 회의 기록 보관",
-  "flows.actionInput.meet.agent.update.quiet.hint": "에이전트가 이름을 불렀을 때만 발언하게 합니다.",
+  "flows.actionInput.meet.agent.update.quiet.hint": "이름이 불렸을 때만 에이전트가 발언하게 합니다.",
   "flows.actionInput.meet.agent.update.reviewBeforePost.hint":
     "회의 대화에 게시하기 전에 호스트가 회의록을 검토합니다.",
   "flows.actionInput.meet.agent.update.revision.hint": "meet.agent.get으로 읽은 위임 버전입니다.",
@@ -4715,20 +4725,20 @@ export default {
   "flows.actionInput.meet.agent.update.voice.hint": "조직의 음성 모델이 제공하는 음성 이름을 입력하세요.",
   "flows.actionInput.meet.assistant.ask.call.hint": "진행 중인 통화 ID입니다.",
   "flows.actionInput.meet.assistant.ask.files.hint":
-    "드라이브 파일 ID를 추가할 수 있습니다. 본인과 청중의 액세스 권한은 계속 확인합니다.",
+    "드라이브 파일 ID를 추가할 수 있습니다. 본인과 참가자의 액세스 권한은 계속 확인합니다.",
   "flows.actionInput.meet.assistant.ask.mode.hint":
     "기본값은 질문하기입니다. 요약, 실행 항목, 질문 목록 또는 놓친 내용 따라잡기도 선택할 수 있습니다.",
   "flows.actionInput.meet.assistant.ask.mode.option.ask": "질문하기",
   "flows.actionInput.meet.assistant.ask.mode.option.questions": "회의 질문 목록 보기",
   "flows.actionInput.meet.assistant.ask.private.hint":
-    "답변을 나만 볼지 정합니다. 지원 모드에서는 기본으로 켜져 있습니다.",
+    "답변을 나만 볼지 정합니다. 어시스턴트 모드에서는 기본적으로 켜져 있습니다.",
   "flows.actionInput.meet.assistant.ask.question.hint": "질문 모드에서는 진행 중인 회의에 관한 질문을 입력해야 합니다.",
   "flows.actionInput.meet.attendee.agent.availability.meeting.hint":
     "회의 ID를 지정하면 호스트의 허용 여부도 확인합니다.",
   "flows.actionInput.meet.attendee.agent.set.call.hint":
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
   "flows.actionInput.meet.attendee.agent.set.enabled.hint":
-    "‘예’로 개인 에이전트를 대신 참석시키고 ‘아니요’로 취소하거나 철회합니다.",
+    "‘예’를 선택하면 개인 에이전트를 대신 참석시키고, ‘아니요’를 선택하면 취소하거나 철회합니다.",
   "flows.actionInput.meet.attendee.agent.set.meeting.hint": "회의 전이나 도중에 대리 참석을 설정할 회의 ID입니다.",
   "flows.actionInput.meet.attendee.agent.set.update.hint":
     "내 에이전트가 발언권을 얻으면 그대로 읽을 짧은 보고를 준비할 수 있습니다.",
@@ -4760,7 +4770,7 @@ export default {
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
   "flows.actionInput.meet.breakout.help.call.hint":
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
-  "flows.actionInput.meet.breakout.help.message.hint": "필요한 도움을 적을 수 있습니다.",
+  "flows.actionInput.meet.breakout.help.message.hint": "도움이 필요한 내용을 입력할 수 있습니다.",
   "flows.actionInput.meet.breakout.help.room.hint": "소그룹 회의실 ID를 입력하세요.",
   "flows.actionInput.meet.breakout.open.call.hint":
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
@@ -4798,7 +4808,7 @@ export default {
   "flows.actionInput.meet.host.delegate.user.hint": "조직 구성원의 사용자 ID입니다.",
   "flows.actionInput.meet.listening.set.call.hint":
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
-  "flows.actionInput.meet.listening.set.on.hint": "‘예’로 듣기를 켜고 ‘아니요’로 끕니다.",
+  "flows.actionInput.meet.listening.set.on.hint": "‘예’를 선택하면 청취를 켜고, ‘아니요’를 선택하면 끕니다.",
   "flows.actionInput.meet.listening.set.on.label": "청취 허용",
   "flows.actionInput.meet.media.get.call.hint": "rtc.call.list 또는 meet.session.join에서 가져온 통화 ID입니다.",
   "flows.actionInput.meet.media.get.meeting.hint": "회의 ID 또는 코드입니다. 현재 또는 최근 통화를 사용합니다.",
@@ -4818,7 +4828,7 @@ export default {
   "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "스크립트에서 인용이 포함된 회의 요약을 생성합니다.",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "회의록 생성",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
-    "회의 메모와 함께 켜면 호스트 입장 시 자동으로 녹음하고 받아씁니다. 녹화도 하면 음성이 같은 동영상에 저장됩니다.",
+    "회의록과 함께 켜면 호스트 입장 시 자동으로 녹음하고 받아씁니다. 녹화도 함께 진행하면 오디오가 같은 동영상에 저장됩니다.",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "회의록용 오디오 녹음",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.hint":
     "표준 720p, 고화질 1080p 또는 고화질 화면 공유를 선택하세요.",
@@ -4878,7 +4888,7 @@ export default {
   "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "스크립트에서 인용이 포함된 회의 요약을 생성합니다.",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "회의록 생성",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
-    "회의 메모와 함께 켜면 호스트 입장 시 자동으로 녹음하고 받아씁니다. 녹화도 하면 음성이 같은 동영상에 저장됩니다.",
+    "회의록과 함께 켜면 호스트 입장 시 자동으로 녹음하고 받아씁니다. 녹화도 함께 진행하면 오디오가 같은 동영상에 저장됩니다.",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "회의록용 오디오 녹음",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.hint":
     "표준 720p, 고화질 1080p 또는 고화질 화면 공유를 선택하세요.",
@@ -5002,7 +5012,7 @@ export default {
     "발표자가 이동한 페이지를 덮어쓰지 않도록 아직 위치가 공유되지 않은 경우에만 초기 위치를 설정합니다.",
   "flows.actionInput.meet.present.view.initial.label": "프레젠테이션 시작 위치만 설정",
   "flows.actionInput.meet.present.view.memberID.hint":
-    "자신이 보낸 방송을 받지 않으려면 현재 탭의 Univer 공동작업 memberID를 지정하세요.",
+    "자신이 보낸 브로드캐스트를 받지 않으려면 현재 탭의 Univer 공동작업 memberID를 지정하세요.",
   "flows.actionInput.meet.present.view.operation.hint":
     "절대 보기 좌표를 사용하는 허용된 Univer 보기 작업만 가능합니다. 내용은 변경할 수 없습니다.",
   "flows.actionInput.meet.present.view.operation.id.hint": "허용된 Univer 작업 ID입니다.",
@@ -5036,7 +5046,8 @@ export default {
   "flows.actionInput.meet.reaction.send.emoji.hint": "허용된 반응 이모지를 선택하세요.",
   "flows.actionInput.meet.reaction.set.call.hint":
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
-  "flows.actionInput.meet.reaction.set.enabled.hint": "‘예’로 이모지 반응을 허용하고 ‘아니요’로 차단합니다.",
+  "flows.actionInput.meet.reaction.set.enabled.hint":
+    "‘예’를 선택하면 이모지 반응을 허용하고, ‘아니요’를 선택하면 차단합니다.",
   "flows.actionInput.meet.reaction.summary.call.hint":
     "회의 참여 결과, 통화 목록 또는 통화 이벤트에서 통화 ID를 가져오세요.",
   "flows.actionInput.meet.reaction.summary.windowSeconds.hint": "기본 조회 범위는 최근 60초입니다.",
@@ -5086,7 +5097,7 @@ export default {
     "원본 앱을 입력하세요(예: copilot, office, knowledge, approvals).",
   "flows.actionInput.models.learning.capture.record.approvals.hint": "작업 궤적에 포함된 승인 결정입니다.",
   "flows.actionInput.models.learning.capture.record.audience.hint": "원본 자료의 공개 범위를 선택하세요.",
-  "flows.actionInput.models.learning.capture.record.capabilityIds.hint": "흐름에서 호출한 작업 ID입니다.",
+  "flows.actionInput.models.learning.capture.record.capabilityIds.hint": "워크플로에서 호출한 작업 ID입니다.",
   "flows.actionInput.models.learning.capture.record.kind.hint":
     "AI 결과, 작업 궤적, 출처가 포함된 질의응답 또는 조직 스타일을 선택하세요.",
   "flows.actionInput.models.learning.capture.record.modelId.hint": "결과를 생성한 모델 ID입니다.",
@@ -5097,9 +5108,9 @@ export default {
   "flows.actionInput.models.learning.capture.record.provider.hint": "모델 제공업체 프리셋 또는 연결 이름입니다.",
   "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint": "원본 자료의 민감도 레이블입니다.",
   "flows.actionInput.models.learning.capture.record.sourceResourceId.hint":
-    "삭제, 보존, 민감도 레이블 확인에 쓰는 원본 리소스 ID입니다.",
+    "삭제, 보존 및 민감도 레이블 확인에 사용하는 원본 리소스 ID입니다.",
   "flows.actionInput.models.learning.capture.record.sourceResourceType.hint":
-    "삭제 및 보존 확인에 쓰는 원본 리소스 유형입니다.",
+    "삭제 및 보존 확인에 사용하는 원본 리소스 유형입니다.",
   "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint":
     "마스킹할 org.* 온톨로지 유형을 지정할 수 있습니다.",
   "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint":
@@ -5122,7 +5133,7 @@ export default {
   "flows.actionInput.models.learning.export.create.token.hint":
     "업로드 토큰은 암호화하여 저장하며 평문으로 저장하거나 반환하지 않습니다.",
   "flows.actionInput.models.learning.optout.set.contentOptOut.hint":
-    "부서에서 사용하더라도 내 콘텐츠는 수집하지 않습니다.",
+    "부서에서 활성화하더라도 내 콘텐츠는 수집하지 않습니다.",
   "flows.actionInput.models.learning.optout.set.reason.hint": "이 설정을 선택한 이유를 입력할 수 있습니다.",
   "flows.actionInput.models.learning.optout.set.structureOptOut.hint": "구조만 수집하는 경우에도 거부할지 정합니다.",
   "flows.actionInput.models.learning.policy.set.app.hint": "앱 ID입니다(예: copilot, office). *는 모든 앱을 뜻합니다.",
@@ -5131,9 +5142,9 @@ export default {
   "flows.actionInput.models.learning.policy.set.employeeNotice.hint":
     "직원이 설정에서 보는 안내를 맞춤 설정할 수 있습니다.",
   "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint":
-    "EU 근로자 대표 또는 노사협의회와의 협의 의무 이행을 확인하세요.",
+    "EU 근로자 대표 또는 노사협의회와의 협의 의무를 이행했는지 확인하세요.",
   "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint":
-    "일본 APPI에 따른 직원 고지 의무 이행을 확인하세요.",
+    "일본 APPI에 따른 직원 고지 의무를 이행했는지 확인하세요.",
   "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint":
     "콘텐츠 수집을 켜기 전에 EU 근로자 대표와 협의하고 일본 APPI에 따른 직원 고지 의무를 이행했는지 확인하세요.",
   "flows.actionInput.models.learning.policy.set.scopeId.hint":
@@ -5151,7 +5162,7 @@ export default {
     "부서별 필터링 시 기본적으로 하위 부서를 포함합니다.",
   "flows.actionInput.models.learning.stats.role.hint": "전체, 관리자 또는 구성원을 선택할 수 있습니다.",
   "flows.actionInput.models.learning.stats.to.hint": "종료 시각의 Unix 타임스탬프(밀리초)입니다.",
-  "flows.actionInput.models.voice.tidy.language.hint": "말한 언어의 태그입니다(예: en-US, zh-CN).",
+  "flows.actionInput.models.voice.tidy.language.hint": "음성 언어 태그입니다(예: en-US, zh-CN).",
   "flows.actionInput.models.voice.tidy.text.hint":
     "음성 받아쓰기 내용만 입력하고 앞뒤에 직접 입력한 텍스트는 제외하세요.",
   "flows.actionInput.models.voice.tidy.use.hint": "모듈에서 선언한 음성 용도입니다(예: copilot.voice).",
@@ -5169,19 +5180,19 @@ export default {
     "앱이 중복 카드를 자동으로 숨겼을 때 선택하세요. 사용자가 무시한 것으로 집계하지 않습니다.",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "카드가 표시되지 않음",
   "flows.actionInput.notifications.attention.create.account.hint": "세부정보 패널에 표시할 비서 계정입니다.",
-  "flows.actionInput.notifications.attention.create.actions.hint": "작업과 지문에 연결된 버튼입니다.",
+  "flows.actionInput.notifications.attention.create.actions.hint": "작업과 핑거프린트에 연결된 버튼입니다.",
   "flows.actionInput.notifications.attention.create.actions.item.id.label": "항목 ID",
   "flows.actionInput.notifications.attention.create.app.hint": "앱 이름은 기본적으로 알림 유형의 접두사를 사용합니다.",
-  "flows.actionInput.notifications.attention.create.body.hint": "두 번째 줄에 표시할 설명입니다(선택사항).",
+  "flows.actionInput.notifications.attention.create.body.hint": "두 번째 줄에 표시할 설명입니다(선택 사항).",
   "flows.actionInput.notifications.attention.create.canUndo.hint": "확인 알림에 실행 취소 버튼을 표시할지 정합니다.",
   "flows.actionInput.notifications.attention.create.deadlineAt.hint": "마감 시각의 Unix 타임스탬프(밀리초)입니다.",
   "flows.actionInput.notifications.attention.create.decision.hint":
-    "항목을 클릭하면 결정을 위한 세부정보 패널을 열지 정합니다.",
+    "항목을 클릭하면 의사 결정을 위한 세부 정보 패널을 열지 선택합니다.",
   "flows.actionInput.notifications.attention.create.delegateUserId.hint":
     "에스컬레이션 시 대리인의 사용자 ID를 지정할 수 있습니다.",
   "flows.actionInput.notifications.attention.create.effect.because.label": "이유",
   "flows.actionInput.notifications.attention.create.effect.figure.label": "핵심 수치",
-  "flows.actionInput.notifications.attention.create.expiresAt.hint": "만료 시간의 Unix 타임스탬프(밀리초)입니다.",
+  "flows.actionInput.notifications.attention.create.expiresAt.hint": "만료 시각의 Unix 타임스탬프(밀리초)입니다.",
   "flows.actionInput.notifications.attention.create.facts.affectedPeopleCount.hint":
     "이 작업의 영향을 받는 인원수입니다.",
   "flows.actionInput.notifications.attention.create.facts.amounts.hint": "요청에서 감지된 금액입니다.",
@@ -5189,28 +5200,28 @@ export default {
   "flows.actionInput.notifications.attention.create.facts.documentKind.hint":
     "스프레드시트, 문서, 프레젠테이션 등 문서 유형을 선택하세요.",
   "flows.actionInput.notifications.attention.create.facts.irreversible.hint":
-    "확인 후 취소할 수 없는 작업인지 정합니다.",
+    "확인 후 되돌릴 수 없는 작업인지 지정합니다.",
   "flows.actionInput.notifications.attention.create.facts.kind.hint": "문서 변경 또는 기타 요청을 선택하세요.",
-  "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint": "조직 외부 사람이 관련되는지 정합니다.",
+  "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint": "조직 외부 사람이 관련되는지 지정합니다.",
   "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint":
     "조직에서 인증한 도메인 외부의 수신자입니다.",
   "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint":
-    "작업이 워크스페이스나 조직 범위를 벗어나는지 정합니다.",
+    "작업이 워크스페이스나 조직 범위를 벗어나는지 지정합니다.",
   "flows.actionInput.notifications.attention.create.facts.recipients.hint": "이 작업의 실제 수신자입니다.",
   "flows.actionInput.notifications.attention.create.facts.summaryLines.hint":
-    "시스템이 계산해 카드와 세부정보에 표시하는 주요 사실입니다.",
+    "시스템이 계산해 카드와 세부 정보에 표시하는 주요 사실입니다.",
   "flows.actionInput.notifications.attention.create.key.hint": "중복 처리를 방지하는 멱등성 키를 지정할 수 있습니다.",
   "flows.actionInput.notifications.attention.create.kind.hint": "등록된 처리 항목 유형 ID입니다.",
   "flows.actionInput.notifications.attention.create.level.hint":
     "우선순위는 한 단계만 올리거나 내릴 수 있으며 출처에 따른 제한이 적용됩니다.",
   "flows.actionInput.notifications.attention.create.level.label": "알림 우선순위",
   "flows.actionInput.notifications.attention.create.levelReason.hint": "이 우선순위를 설정한 이유를 입력하세요.",
-  "flows.actionInput.notifications.attention.create.link.hint": "클릭 시 열 경로를 지정할 수 있습니다.",
+  "flows.actionInput.notifications.attention.create.link.hint": "클릭 시 열릴 경로를 지정할 수 있습니다.",
   "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint":
     "대신 처리할 때 원래 소유자의 사용자 ID를 지정할 수 있습니다.",
   "flows.actionInput.notifications.attention.create.provenance.modelId.hint": "변경을 제안한 모델 ID입니다.",
   "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint":
-    "트리거 출처가 조직 외부인지 정합니다.",
+    "트리거 출처가 조직 외부인지 지정합니다.",
   "flows.actionInput.notifications.attention.create.provenance.provider.hint":
     "변경을 제안한 모델의 제공업체 ID입니다.",
   "flows.actionInput.notifications.attention.create.provenance.sourceId.hint": "트리거 출처 ID입니다.",
@@ -5218,15 +5229,15 @@ export default {
     "트리거 출처 유형입니다(예: mail.message, chat.message, drive.file, web).",
   "flows.actionInput.notifications.attention.create.provenance.sourceLabel.hint": "트리거 출처의 표시 이름입니다.",
   "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint":
-    "외부 또는 신뢰할 수 없는 콘텐츠를 읽고 제안한 것인지 정합니다.",
+    "외부 또는 신뢰할 수 없는 콘텐츠를 읽고 제안된 것인지 지정합니다.",
   "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint":
-    "변경을 시작한 사람, 일정, 정기 작업, 흐름 또는 콘텐츠를 선택하세요.",
+    "변경을 시작한 사람, 일정, 정기 작업, 워크플로 또는 콘텐츠를 선택하세요.",
   "flows.actionInput.notifications.attention.create.recipients.hint":
     "기본 수신자는 본인입니다. 다른 수신자를 지정하려면 관리자 권한이 필요합니다.",
   "flows.actionInput.notifications.attention.create.requiresDetailReview.hint":
-    "켜면 세부정보를 먼저 열어야 확인할 수 있습니다.",
+    "켜면 세부 정보를 먼저 열어야 확인할 수 있습니다.",
   "flows.actionInput.notifications.attention.create.title.hint":
-    "알림 종, 카드, 세부정보 패널에 표시하는 한 줄 요약입니다.",
+    "알림 벨, 카드, 세부 정보 패널에 표시하는 한 줄 요약입니다.",
   "flows.actionInput.notifications.attention.dismiss.id.hint": "처리할 항목 ID입니다.",
   "flows.actionInput.notifications.attention.dismiss.id.label": "항목 ID",
   "flows.actionInput.notifications.attention.get.id.hint": "처리할 항목 ID입니다.",
@@ -5242,37 +5253,39 @@ export default {
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "음소거할 알림 유형을 선택하세요.",
   "flows.actionInput.notifications.attention.nextcard.resume.label": "알림 재개 후 알림 일정",
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint":
-    "이번 세션에 마지막으로 표시된 알림 카드 ID입니다.",
+    "이번 세션에서 마지막으로 표시된 알림 카드 ID입니다.",
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.label": "이전 카드 ID",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint":
     "대기 중인 다음 일반 알림을 표시할 수 있는 시각입니다.",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.label": "다음 알림 시간",
   "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint":
-    "알림 재개 후 서버가 처음 알림 카드를 평가한 시각입니다.",
+    "알림 재개 후 서버가 알림 카드를 처음 확인한 시각입니다.",
   "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.label": "알림 재개 시간",
   "flows.actionInput.notifications.attention.open.id.hint": "처리할 항목 ID입니다.",
   "flows.actionInput.notifications.attention.open.id.label": "항목 ID",
   "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
-    "근무 시간 외에도 긴급 알림(P0)을 허용할지 정합니다.",
+    "근무 시간 외에도 긴급 알림(P0)을 허용할지 설정합니다.",
   "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
-    "조작하지 않은 P1/P2 카드는 기본 30초 후 알림 센터로 접힙니다.",
+    "조작하지 않은 P1/P2 카드는 기본적으로 30초 후 알림 센터로 접힙니다.",
   "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
-    "상위 보고 항목이나 부재중 항목을 대신 받을 구성원 ID입니다. null로 해제합니다.",
+    "상위 보고 항목이나 부재중 항목을 대신 받을 구성원 ID입니다. 해제하려면 null을 입력하세요.",
   "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
     "긴급(P0) 외에 데스크톱 알림을 보낼 유형입니다.",
-  "flows.actionInput.notifications.attention.preferences.update.digestMail.hint": "요약을 이메일로도 보낼지 정합니다.",
+  "flows.actionInput.notifications.attention.preferences.update.digestMail.hint":
+    "요약 이메일을 함께 보낼지 설정합니다.",
   "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint":
     "요약 생성 시각을 현지 시간 HH:MM 형식으로 입력하세요.",
   "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint": "요약에만 표시할 알림 유형입니다.",
   "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
-    "방해 금지 종료 시각을 Unix 밀리초로 입력하세요. null로 알림을 재개합니다. 캘린더 집중 시간은 계속 적용됩니다.",
+    "방해 금지 종료 시각을 Unix 타임스탬프(밀리초)로 입력하세요. 알림을 재개하려면 null을 입력하세요. 캘린더 집중 시간은 계속 적용됩니다.",
   "flows.actionInput.notifications.attention.present.id.hint": "처리할 항목 ID입니다.",
   "flows.actionInput.notifications.attention.present.id.label": "항목 ID",
   "flows.actionInput.notifications.attention.restore.id.hint": "닫은 항목 ID입니다.",
   "flows.actionInput.notifications.attention.restore.id.label": "항목 ID",
   "flows.actionInput.notifications.attention.snooze.id.hint": "처리할 항목 ID입니다.",
   "flows.actionInput.notifications.attention.snooze.id.label": "항목 ID",
-  "flows.actionInput.notifications.attention.snooze.until.hint": "다시 알릴 미래 시각을 Unix 밀리초로 입력하세요.",
+  "flows.actionInput.notifications.attention.snooze.until.hint":
+    "다시 알릴 미래 시각을 Unix 타임스탬프(밀리초)로 입력하세요.",
   "flows.actionInput.notifications.attention.snooze.until.label": "다시 알림 시간",
   "flows.actionInput.notifications.device.register.appId.hint": "앱 번들 ID 또는 패키지 이름입니다.",
   "flows.actionInput.notifications.device.register.environment.hint":
@@ -5283,7 +5296,7 @@ export default {
   "flows.actionInput.notifications.device.register.token.hint":
     "푸시 서비스가 앱에 발급한 기기 토큰 또는 등록 ID입니다.",
   "flows.actionInput.notifications.device.register.voipToken.hint":
-    "iOS에서 CallKit에 통화를 보고할 때는 PushKit 토큰을 입력하고 아니면 비워 두세요.",
+    "iOS에서 CallKit으로 통화를 보고할 때는 PushKit 토큰을 입력하고, 그렇지 않으면 비워 두세요.",
   "flows.actionInput.notifications.device.revoke.device.hint": "기기 목록에서 기기를 선택하세요.",
   "flows.actionInput.notifications.device.unregister.device.hint": "기기 목록에서 기기를 선택하세요.",
   "flows.actionInput.notifications.mention.undo.mention.hint": "대기 중인 멘션을 선택하세요.",
@@ -5294,25 +5307,25 @@ export default {
   "flows.actionInput.notifications.notice.send.audience.id.hint":
     "그룹 또는 사용자 ID입니다. 조직 전체에 보내려면 비워 두세요.",
   "flows.actionInput.notifications.notice.send.channels.hint":
-    "알림 종, 모바일 푸시 또는 이메일을 선택하세요. 이메일은 조직에서 발송을 사용 설정해야 합니다.",
+    "알림 벨, 모바일 푸시 또는 이메일을 선택하세요. 이메일은 조직에서 발송 기능이 사용 설정되어 있어야 합니다.",
   "flows.actionInput.notifications.notice.send.text.hint": "공지 내용을 일반 텍스트로 입력하세요.",
   "flows.actionInput.notifications.notice.send.title.hint": "공지 주제를 한 줄로 요약하세요.",
   "flows.actionInput.notifications.notice.send.urgency.hint":
-    "우선순위가 높은 공지는 다이렉트 메시지처럼 휴대전화를 깨웁니다.",
+    "우선순위가 높은 공지는 다이렉트 메시지처럼 휴대전화 화면을 깨워 알립니다.",
   "flows.actionInput.notifications.notification.count.bySource.hint":
-    "미확인 알림 중 닫지 않은 항목을 앱과 카테고리별로도 집계합니다.",
+    "읽지 않은 알림 중 닫지 않은 항목을 앱과 카테고리별로도 집계합니다.",
   "flows.actionInput.notifications.notification.count.bySource.label": "출처별 집계",
   "flows.actionInput.notifications.notification.list.app.hint": "채팅 등 지정한 앱의 알림만 표시합니다.",
   "flows.actionInput.notifications.notification.list.before.hint": "알림 ID를 입력해 이전 알림을 확인하세요.",
   "flows.actionInput.notifications.notification.list.limit.hint": "기본적으로 20개를 반환합니다.",
   "flows.actionInput.notifications.notification.list.since.hint":
-    "지정 시각부터의 알림만 봅니다. Unix 밀리초 단위로 입력하세요.",
+    "지정한 시각 이후의 알림만 표시합니다. Unix 타임스탬프(밀리초)로 입력하세요.",
   "flows.actionInput.notifications.notification.list.since.label": "시작 시간",
   "flows.actionInput.notifications.notification.list.sources.hint":
     "출처 조건 중 하나라도 일치하는 알림을 표시하며 닫은 알림은 제외합니다.",
   "flows.actionInput.notifications.notification.list.unread.hint": "읽지 않은 알림만 반환합니다.",
   "flows.actionInput.notifications.notification.read.all.hint": "내 알림을 모두 선택합니다.",
-  "flows.actionInput.notifications.notification.read.ids.hint": "표시할 알림을 선택하세요.",
+  "flows.actionInput.notifications.notification.read.ids.hint": "읽음 상태를 표시할 알림을 선택하세요.",
   "flows.actionInput.notifications.notification.read.read.hint": "‘아니요’를 선택하면 다시 읽지 않음으로 표시합니다.",
   "flows.actionInput.notifications.preference.update.app.hint": "알림 환경설정에서 앱을 선택하세요.",
   "flows.actionInput.notifications.status.get.test.hint": "테스트 알림 ID입니다.",
@@ -5321,28 +5334,28 @@ export default {
   "flows.actionInput.notifications.subscription.list.resourceType.hint":
     "리소스 유형으로 필터링할 수 있습니다(예: drive.file).",
   "flows.actionInput.notifications.subscription.set.comments.label": "댓글 알림",
-  "flows.actionInput.notifications.subscription.set.comments.option.yours": "나에게 보낸 댓글",
+  "flows.actionInput.notifications.subscription.set.comments.option.yours": "나와 관련된 댓글",
   "flows.actionInput.notifications.subscription.set.edits.label": "수정 알림",
   "flows.actionInput.office.base.read.hint":
-    "표, 시작 위치, 개수를 지정해 레코드를 읽습니다. A1 범위나 시트 ID는 사용할 수 없습니다.",
+    "테이블, 시작 위치, 개수를 지정해 스마트 테이블 레코드를 읽습니다. A1 범위나 시트 ID는 사용할 수 없습니다.",
   "flows.actionInput.office.base.read.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.base.read.limit.hint": "기본적으로 레코드 100개를 읽습니다.",
   "flows.actionInput.office.base.read.offset.hint": "기본적으로 레코드 0개를 건너뜁니다.",
   "flows.actionInput.office.base.read.table.hint": "이름 또는 ID로 테이블을 지정하세요. 기본값은 첫 번째 테이블입니다.",
   "flows.actionInput.office.base.reshape.hint":
-    "표, 필드, 선택 항목만 변경할 수 있습니다. 스마트 표는 셀 병합을 지원하지 않습니다.",
+    "테이블, 필드, 선택 항목만 조정할 수 있습니다. 스마트 테이블은 셀 병합을 지원하지 않습니다.",
   "flows.actionInput.office.base.reshape.change.hint":
-    "목록에서 표 또는 필드 작업을 선택하세요. 셀 배치는 변경할 수 없습니다.",
+    "목록에서 테이블 또는 필드 작업을 선택하세요. 셀 배치는 변경할 수 없습니다.",
   "flows.actionInput.office.base.reshape.field.hint": "수정할 필드의 이름 또는 ID입니다.",
   "flows.actionInput.office.base.reshape.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.base.reshape.name.hint":
-    "테이블이나 필드를 추가하거나 이름을 바꿀 때 새 이름을 입력하세요.",
+    "테이블이나 필드를 새로 만들거나 이름을 바꿀 때 새 이름을 입력하세요.",
   "flows.actionInput.office.base.reshape.options.hint": "선택 필드나 옵션을 추가할 때 옵션 이름을 입력하세요.",
   "flows.actionInput.office.base.reshape.table.hint":
     "이름 또는 ID로 테이블을 지정하세요. 기본값은 첫 번째 테이블입니다.",
   "flows.actionInput.office.base.reshape.type.hint": "새 필드의 기본 유형은 텍스트입니다.",
   "flows.actionInput.office.base.write.hint":
-    "필드 이름별로 값을 입력하고 선택 항목은 이름으로 지정하세요. 행, 셀, 병합 범위는 사용할 수 없습니다.",
+    "필드 이름별로 값을 입력하고 선택 항목은 이름으로 지정하세요. 행 번호, 셀, 병합 범위는 사용할 수 없습니다.",
   "flows.actionInput.office.base.write.delete.hint": "삭제할 레코드 ID 목록입니다.",
   "flows.actionInput.office.base.write.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.base.write.records.hint": "추가하거나 수정할 레코드입니다.",
@@ -5354,7 +5367,7 @@ export default {
   "flows.actionInput.office.board.add.items.item.color.hint":
     "스티커 메모는 기본적으로 파란색입니다. 도형 채우기 색은 #fbbc04 등으로 지정하세요.",
   "flows.actionInput.office.board.add.items.item.feedback.hint":
-    "거절 후 다시 제출하는 경우처럼 연결선이 이전 단계로 돌아갈 때 켜세요.",
+    "반려 후 다시 제출하는 경우처럼 연결선이 이전 단계로 돌아갈 때 켜세요.",
   "flows.actionInput.office.board.add.items.item.from.hint": "연결선에는 요소 ID 또는 앞선 항목의 키를 사용하세요.",
   "flows.actionInput.office.board.add.items.item.fromCardinality.label": "시작점 카디널리티",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.one": "정확히 하나",
@@ -5405,7 +5418,7 @@ export default {
   "flows.actionInput.office.board.change.width.hint": "보드 원점을 기준으로 보드 단위를 사용하세요.",
   "flows.actionInput.office.board.read.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.comment.add.attachments.hint":
-    "읽을 수 있는 드라이브 파일 ID를 순서대로 입력하세요. 각 독자도 해당 권한이 필요합니다.",
+    "읽을 수 있는 드라이브 파일 ID를 순서대로 입력하세요. 각 열람자에게도 해당 권한이 필요합니다.",
   "flows.actionInput.office.comment.add.cell.hint": "셀 주소입니다(예: B2).",
   "flows.actionInput.office.comment.add.elementId.hint": "프레젠테이션 또는 화이트보드의 요소 ID입니다.",
   "flows.actionInput.office.comment.add.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
@@ -5415,14 +5428,14 @@ export default {
   "flows.actionInput.office.comment.add.mentions.item.replace.hint":
     "처음 일치하는 문구를 멘션으로 바꿉니다. 비워 두면 끝에 추가합니다.",
   "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint":
-    "이 사람을 멘션하되 지금도 나중에도 알리지 않습니다.",
+    "이 사람을 멘션하되 알림을 보내지 않습니다.",
   "flows.actionInput.office.comment.add.pageId.hint":
-    "프레젠테이션은 슬라이드 ID, 화이트보드는 페이지 ID를 입력하세요. 보드 기본값은 첫 페이지입니다.",
+    "프레젠테이션은 슬라이드 ID, 화이트보드는 페이지 ID를 입력하세요. 화이트보드 기본값은 첫 페이지입니다.",
   "flows.actionInput.office.comment.add.quote.hint":
     "한 문단 안의 원문을 그대로 입력하세요. 본문에서 처음 일치하는 곳을 찾습니다.",
-  "flows.actionInput.office.comment.add.recordId.hint": "스마트 표의 레코드 ID입니다.",
+  "flows.actionInput.office.comment.add.recordId.hint": "스마트 테이블의 레코드 ID입니다.",
   "flows.actionInput.office.comment.add.sheetId.hint": "시트 ID입니다. 기본값은 첫 번째 시트입니다.",
-  "flows.actionInput.office.comment.add.tableId.hint": "스마트 표의 테이블 ID입니다. 기본값은 첫 번째 테이블입니다.",
+  "flows.actionInput.office.comment.add.tableId.hint": "스마트 테이블의 테이블 ID입니다.",
   "flows.actionInput.office.comment.add.text.hint":
     "줄을 바꾸면 새 문단이 시작됩니다. 멘션할 사람은 별도 목록에 입력하세요.",
   "flows.actionInput.office.comment.delete.commentId.hint":
@@ -5430,7 +5443,7 @@ export default {
   "flows.actionInput.office.comment.delete.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.comment.delete.threadId.hint": "댓글 목록에서 가져온 스레드 ID입니다.",
   "flows.actionInput.office.comment.edit.attachments.hint":
-    "읽을 수 있는 드라이브 파일 ID를 순서대로 입력하세요. 각 독자도 해당 권한이 필요합니다.",
+    "읽을 수 있는 드라이브 파일 ID를 순서대로 입력하세요. 각 열람자에게도 해당 권한이 필요합니다.",
   "flows.actionInput.office.comment.edit.commentId.hint": "댓글 목록에서 가져온 댓글 ID입니다.",
   "flows.actionInput.office.comment.edit.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.comment.edit.mentions.hint":
@@ -5439,12 +5452,12 @@ export default {
   "flows.actionInput.office.comment.edit.mentions.item.replace.hint":
     "처음 일치하는 문구를 멘션으로 바꿉니다. 비워 두면 끝에 추가합니다.",
   "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint":
-    "이 사람을 멘션하되 지금도 나중에도 알리지 않습니다.",
+    "이 사람을 멘션하되 알림을 보내지 않습니다.",
   "flows.actionInput.office.comment.edit.text.hint":
     "줄을 바꾸면 새 문단이 시작됩니다. 멘션할 사람은 별도 목록에 입력하세요.",
   "flows.actionInput.office.comment.edit.threadId.hint": "댓글 목록에서 가져온 스레드 ID입니다.",
   "flows.actionInput.office.comment.list.commentId.hint": "댓글 목록에서 가져온 댓글 ID입니다.",
-  "flows.actionInput.office.comment.list.cursor.hint": "이전 결과에 반환된 계속 위치를 입력하세요.",
+  "flows.actionInput.office.comment.list.cursor.hint": "이전 결과에서 반환된 커서 위치를 입력하세요.",
   "flows.actionInput.office.comment.list.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.comment.list.limit.hint": "기본적으로 스레드 50개를 반환합니다.",
   "flows.actionInput.office.comment.list.threadId.hint": "이 스레드만 표시합니다.",
@@ -5452,7 +5465,7 @@ export default {
   "flows.actionInput.office.comment.reaction.set.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "댓글 목록에서 가져온 스레드 ID입니다.",
   "flows.actionInput.office.comment.reply.attachments.hint":
-    "읽을 수 있는 드라이브 파일 ID를 순서대로 입력하세요. 각 독자도 해당 권한이 필요합니다.",
+    "읽을 수 있는 드라이브 파일 ID를 순서대로 입력하세요. 각 열람자에게도 해당 권한이 필요합니다.",
   "flows.actionInput.office.comment.reply.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.comment.reply.mentions.hint":
     "멘션된 사람은 조직에서 정한 지연 시간이 지나면 한 번씩 알림을 받습니다.",
@@ -5460,9 +5473,9 @@ export default {
   "flows.actionInput.office.comment.reply.mentions.item.replace.hint":
     "처음 일치하는 문구를 멘션으로 바꿉니다. 비워 두면 끝에 추가합니다.",
   "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint":
-    "이 사람을 멘션하되 지금도 나중에도 알리지 않습니다.",
+    "이 사람을 멘션하되 알림을 보내지 않습니다.",
   "flows.actionInput.office.comment.reply.replyToCommentId.hint":
-    "같은 스레드에서 답글을 달 댓글 ID입니다. 비워 두면 스레드 전체에 답합니다.",
+    "같은 스레드에서 답글을 달 댓글 ID입니다. 비워 두면 스레드 전체에 답글을 남깁니다.",
   "flows.actionInput.office.comment.reply.text.hint":
     "줄을 바꾸면 새 문단이 시작됩니다. 멘션할 사람은 별도 목록에 입력하세요.",
   "flows.actionInput.office.comment.reply.threadId.hint": "댓글 목록에서 가져온 스레드 ID입니다.",
@@ -5497,7 +5510,7 @@ export default {
     "읽을 수 있는 문서 또는 스마트 문서 ID입니다. 제목 구조와 어조를 참고하며 원본은 변경하지 않습니다.",
   "flows.actionInput.office.doc.draft.sample.label": "스타일 참고 문서",
   "flows.actionInput.office.doc.draft.sources.hint":
-    "읽을 수 있는 문서, 스마트 문서 또는 프레젠테이션의 ID입니다. 보호된 콘텐츠는 사용할 수 없습니다. 기본 최대 5개이며 파일별 읽기 한도는 조직에서 정합니다.",
+    "읽을 수 있는 문서, 스마트 문서 또는 프레젠테이션의 ID입니다. 보호된 콘텐츠는 사용할 수 없습니다. 기본적으로 최대 5개까지 지정할 수 있으며 파일별 읽기 한도는 조직에서 정합니다.",
   "flows.actionInput.office.doc.draft.style.hint": "간결하고 격식 있게 등 어조나 문체를 지정할 수 있습니다.",
   "flows.actionInput.office.doc.draft.style.label": "글쓰기 스타일",
   "flows.actionInput.office.doc.illustrate.expectedRevision.hint": "문서를 지정할 때는 정확한 저장 버전을 입력하세요.",
@@ -5511,7 +5524,7 @@ export default {
   "flows.actionInput.office.doc.image.place.alt.hint": "스크린 리더용으로 이미지를 간단히 설명하세요.",
   "flows.actionInput.office.doc.image.place.alt.label": "대체 텍스트",
   "flows.actionInput.office.doc.image.place.beforeParagraph.hint":
-    "이미지를 앞에 삽입할 문단 ID입니다. 비워 두면 문서 끝에 삽입합니다.",
+    "해당 문단 앞에 이미지를 삽입할 대상 문단 ID입니다. 비워 두면 문서 끝에 삽입합니다.",
   "flows.actionInput.office.doc.image.place.beforeParagraph.label": "삽입 위치",
   "flows.actionInput.office.doc.image.place.data.hint": "Base64로 인코딩한 PNG, JPEG 또는 WebP 이미지 데이터입니다.",
   "flows.actionInput.office.doc.image.place.data.label": "이미지 데이터",
@@ -5527,7 +5540,7 @@ export default {
   "flows.actionInput.office.doc.image.place.mediaType.option.image/jpeg": "JPEG 이미지",
   "flows.actionInput.office.doc.image.place.mediaType.option.image/png": "PNG 이미지",
   "flows.actionInput.office.doc.image.place.mediaType.option.image/webp": "WebP 이미지",
-  "flows.actionInput.office.doc.image.place.width.hint": "너비(픽셀)입니다.",
+  "flows.actionInput.office.doc.image.place.width.hint": "표시 너비(픽셀)입니다.",
   "flows.actionInput.office.doc.image.place.width.label": "표시 너비",
   "flows.actionInput.office.doc.place.beforeParagraph.hint":
     "문단 ID를 지정하면 해당 문단 앞에 삽입합니다. 비워 두면 문서 끝에 추가합니다.",
@@ -5538,7 +5551,7 @@ export default {
   "flows.actionInput.office.doc.place.blocks.item.text.hint": "제목 또는 문단의 일반 텍스트입니다.",
   "flows.actionInput.office.doc.place.expectedRevision.hint": "문서를 봤을 때 표시된 정확한 저장 버전입니다.",
   "flows.actionInput.office.doc.place.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
-  "flows.actionInput.office.doc.place.mode.hint": "초안을 삽입하거나 본문 전체를 초안으로 바꿀지 선택하세요.",
+  "flows.actionInput.office.doc.place.mode.hint": "초안을 삽입할지 본문 전체를 바꿀지 선택하세요.",
   "flows.actionInput.office.doc.proofread.accepted.hint":
     "모델을 다시 호출하지 않고 수락한 원문과 대체 문구 쌍을 바로 적용합니다.",
   "flows.actionInput.office.doc.proofread.apply.hint": "기본적으로 검토할 제안만 반환하며 문서에 적용할 수도 있습니다.",
@@ -5566,14 +5579,14 @@ export default {
   "flows.actionInput.office.doc.speak.expectedRevision.hint":
     "음성 합성 전에 일치해야 하는 문서 버전을 지정할 수 있습니다.",
   "flows.actionInput.office.doc.speak.folder.hint":
-    "기본적으로 문서와 같은 위치에 저장합니다. null은 ‘내 파일’ 최상위 폴더입니다.",
+    "기본적으로 문서와 같은 위치에 저장합니다. null은 ‘내 드라이브’ 최상위 폴더입니다.",
   "flows.actionInput.office.doc.speak.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.doc.speak.language.hint": "BCP 47 언어 태그를 입력할 수 있습니다(예: en-US).",
   "flows.actionInput.office.doc.speak.name.hint": "기본적으로 문서 이름 뒤에 오디오 표시와 확장자를 붙입니다.",
   "flows.actionInput.office.doc.speak.voice.hint": "설정된 모델이 제공하는 음성 이름을 지정할 수 있습니다.",
   "flows.actionInput.office.doc.spoken.get.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.doc.write.expectedWorktree.hint":
-    "지정된 열린 작업 트리에만 씁니다. 원본 파일이나 다른 작업 트리가 대상이면 중지합니다.",
+    "지정한 열린 작업 사본에만 씁니다. 원본 파일이나 다른 작업 사본이 대상이면 중지합니다.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "지정한 작업 사본 ID",
   "flows.actionInput.office.doc.write.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.doc.write.mode.hint": "기본적으로 선택 영역에 쓰고 선택이 없으면 문서 끝에 추가합니다.",
@@ -5583,7 +5596,7 @@ export default {
   "flows.actionInput.office.doc.write.summaryRevision.hint": "인라인 요약의 기준이 되는 확인된 기본 문서 버전입니다.",
   "flows.actionInput.office.doc.write.text.hint": "쓸 텍스트입니다.",
   "flows.actionInput.office.document.create.hint":
-    "파일 형식에 따라 편집기를 선택합니다. 스마트 표에는 필드와 레코드를 입력하세요. 셀 행 데이터는 스프레드시트에만 사용할 수 있습니다.",
+    "파일 형식에 따라 편집기를 선택합니다. 스마트 테이블에는 필드와 레코드를 입력하세요. 셀 행 데이터는 스프레드시트에만 사용할 수 있습니다.",
   "flows.actionInput.office.document.create.base.hint":
     "필드와 레코드를 함께 만듭니다. 첫 번째 필드는 텍스트 형식의 기본 필드입니다. 필드 이름을 정확히 입력하세요.",
   "flows.actionInput.office.document.create.base.fields.item.type.hint":
@@ -5600,7 +5613,7 @@ export default {
     "대상 폴더 또는 공유 드라이브 ID를 입력하세요. 비워 두면 최상위에 생성됩니다.",
   "flows.actionInput.office.document.create.folder.label": "저장 위치",
   "flows.actionInput.office.document.create.kind.label": "파일 형식",
-  "flows.actionInput.office.document.create.kind.option.base": "스마트 표",
+  "flows.actionInput.office.document.create.kind.option.base": "스마트 테이블",
   "flows.actionInput.office.document.create.kind.option.board": "화이트보드",
   "flows.actionInput.office.document.create.kind.option.doc": "문서",
   "flows.actionInput.office.document.create.kind.option.sheet": "스프레드시트",
@@ -5624,14 +5637,14 @@ export default {
   "flows.actionInput.office.document.export.callback.hint":
     "작업이 완료, 실패 또는 취소되면 이 HTTPS 주소로 서명된 알림을 한 번 보냅니다. 서명 키도 한 번만 반환됩니다.",
   "flows.actionInput.office.document.export.folder.hint":
-    "기본적으로 문서와 같은 폴더에 저장합니다. null은 ‘내 파일’ 최상위 폴더입니다.",
+    "기본적으로 문서와 같은 폴더에 저장합니다. null은 ‘내 드라이브’ 최상위 폴더입니다.",
   "flows.actionInput.office.document.export.format.hint":
-    "기본 내보내기 형식은 스프레드시트와 스마트 표는 XLSX, 문서는 DOCX, 프레젠테이션과 화이트보드는 PPTX입니다. PDF는 그대로 유지합니다.",
+    "기본 내보내기 형식은 스프레드시트와 스마트 테이블이 XLSX, 문서가 DOCX, 프레젠테이션과 화이트보드가 PPTX이며 PDF는 그대로 유지됩니다.",
   "flows.actionInput.office.document.export.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.document.export.name.hint": "기본적으로 문서 이름에 형식에 맞는 확장자를 붙입니다.",
   "flows.actionInput.office.document.export.part.hint":
     "CSV 또는 TSV로 내보낼 때 시트나 테이블을 이름으로 선택하세요. 기본값은 첫 번째입니다.",
-  "flows.actionInput.office.document.export.part.label": "시트 또는 표 이름",
+  "flows.actionInput.office.document.export.part.label": "시트 또는 테이블 이름",
   "flows.actionInput.office.document.locale.get.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.document.locale.update.calculationLocale.hint": "BCP 47 지역 태그입니다(예: de-DE).",
   "flows.actionInput.office.document.locale.update.calculationTimeZone.hint":
@@ -5665,8 +5678,7 @@ export default {
     "범위 목록에서 가져온 시트 ID입니다. 기본값은 첫 번째 시트입니다.",
   "flows.actionInput.office.mention.create.text.hint":
     "끝에 추가할 멘션 앞에 넣을 한 줄입니다. 원문 대체와 함께 쓸 수 없습니다.",
-  "flows.actionInput.office.mention.create.withoutNotifying.hint":
-    "이 사람을 멘션하되 지금도 나중에도 알리지 않습니다.",
+  "flows.actionInput.office.mention.create.withoutNotifying.hint": "이 사람을 멘션하되 알림을 보내지 않습니다.",
   "flows.actionInput.office.mention.list.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.mention.preference.set.quiet.hint": "Office 편집기에서 새 멘션을 알리지 않습니다.",
   "flows.actionInput.office.part.explain.file.hint": "파일 목록에서 문서 ID를 가져오세요.",
@@ -5683,7 +5695,7 @@ export default {
   "flows.actionInput.office.part.protect.file.hint": "파일 목록에서 문서 ID를 가져오세요.",
   "flows.actionInput.office.part.protect.name.hint": "보호된 부분 목록에 표시할 이름입니다.",
   "flows.actionInput.office.part.protect.object.entity.hint": "표, 그림, 맞춤 범위 등 문서 개체 유형을 지정하세요.",
-  "flows.actionInput.office.part.protect.object.entity.label": "문서 엔터티 유형",
+  "flows.actionInput.office.part.protect.object.entity.label": "문서 개체 유형",
   "flows.actionInput.office.part.protect.object.hint": "스프레드시트가 아닌 문서의 개체를 지정하세요.",
   "flows.actionInput.office.part.protect.object.id.hint":
     "고유 개체 ID 또는 1부터 시작하는 단락이나 섹션 번호를 입력하세요. 모든 마스터와 레이아웃을 보호하려면 비워 두세요.",
@@ -5715,11 +5727,11 @@ export default {
   "flows.actionInput.office.part.update.file.hint": "파일 목록에서 문서 ID를 가져오세요.",
   "flows.actionInput.office.part.update.part.hint": "보호된 부분 목록에서 ID를 가져옵니다.",
   "flows.actionInput.office.presentation.generate.at.hint":
-    "첫 새 슬라이드 위치는 1부터 셉니다. 기본적으로 끝에 추가합니다.",
+    "새로 추가할 첫 슬라이드 위치는 1부터 시작합니다. 기본적으로 끝에 추가합니다.",
   "flows.actionInput.office.presentation.generate.expectedRevision.hint":
     "기존 프레젠테이션에서 확인한 정확한 저장 버전을 입력하세요.",
   "flows.actionInput.office.presentation.generate.folder.hint":
-    "만들 폴더 또는 공유 드라이브를 지정하세요. 기본 위치는 루트입니다.",
+    "새로 만들 폴더 또는 공유 드라이브를 지정하세요. 기본 위치는 최상위 폴더입니다.",
   "flows.actionInput.office.presentation.generate.id.hint":
     "슬라이드를 추가할 프레젠테이션을 지정하세요. 비워 두면 새로 만듭니다.",
   "flows.actionInput.office.presentation.generate.instructions.hint":
@@ -5731,7 +5743,7 @@ export default {
     "슬라이드의 요점을 한 줄에 하나씩 간단히 적으세요.",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "프레젠테이션 제목을 입력하세요.",
   "flows.actionInput.office.presentation.generate.sources.hint":
-    "읽을 수 있는 문서, 스마트 문서 또는 프레젠테이션의 ID입니다. 보호된 콘텐츠는 사용할 수 없습니다. 기본 최대 5개이며 파일별 읽기 한도는 조직에서 정합니다.",
+    "읽을 수 있는 문서, 스마트 문서 또는 프레젠테이션의 ID입니다. 보호된 콘텐츠는 사용할 수 없습니다. 기본적으로 최대 5개까지 지정할 수 있으며 파일별 읽기 한도는 조직에서 정합니다.",
   "flows.actionInput.office.presentation.outline.instructions.hint":
     "프레젠테이션 주제, 청중, 기타 요구 사항을 설명하세요.",
   "flows.actionInput.office.presentation.outline.outline.hint": "새 요청에 따라 재구성할 기존 개요를 입력하세요.",
@@ -5740,15 +5752,15 @@ export default {
     "슬라이드의 요점을 한 줄에 하나씩 간단히 적으세요.",
   "flows.actionInput.office.presentation.outline.outline.title.hint": "프레젠테이션 제목을 입력하세요.",
   "flows.actionInput.office.presentation.outline.slides.hint":
-    "생략하면 지시 또는 모델이 장수를 정합니다. 조직의 기본 한도는 20장입니다.",
+    "생략하면 요청 내용이나 모델이 슬라이드 수를 정합니다. 조직의 기본 한도는 20장입니다.",
   "flows.actionInput.office.presentation.outline.slides.label": "슬라이드 수",
   "flows.actionInput.office.presentation.outline.sources.hint":
-    "읽을 수 있는 문서, 스마트 문서 또는 프레젠테이션의 ID입니다. 보호된 콘텐츠는 사용할 수 없습니다. 기본 최대 5개이며 파일별 읽기 한도는 조직에서 정합니다.",
+    "읽을 수 있는 문서, 스마트 문서 또는 프레젠테이션의 ID입니다. 보호된 콘텐츠는 사용할 수 없습니다. 기본적으로 최대 5개까지 지정할 수 있으며 파일별 읽기 한도는 조직에서 정합니다.",
   "flows.actionInput.office.range.append.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.range.append.name.hint":
-    "이름 변경 후에도 유효한 이름이 지정된 범위 ID 또는 표 ID 중 하나만 입력하세요.",
+    "이름 변경 후에도 유효한 ‘이름이 지정된 범위 ID’ 또는 ‘테이블 ID’ 중 하나만 입력하세요.",
   "flows.actionInput.office.range.append.record.hint":
-    "머리글별로 텍스트, 숫자 또는 불리언 값을 입력하세요. 생략한 열은 비어 있습니다.",
+    "머리글별로 텍스트, 숫자 또는 불리언 값을 입력하세요. 입력하지 않은 열은 비워 둡니다.",
   "flows.actionInput.office.range.append.sheet.hint": "범위 목록에서 시트 ID를 가져오세요. 이름을 변경해도 유효합니다.",
   "flows.actionInput.office.range.append.stamp.hint": "서버에서 변경 시각을 ISO 8601 형식으로 채울 열의 머리글입니다.",
   "flows.actionInput.office.range.append.table.hint":
@@ -5761,7 +5773,7 @@ export default {
   "flows.actionInput.office.range.name.sheet.hint": "시트 이름입니다. 기본값은 첫 번째 시트입니다.",
   "flows.actionInput.office.range.read.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.range.read.name.hint":
-    "이름 변경 후에도 유효한 이름이 지정된 범위 ID 또는 표 ID 중 하나만 입력하세요.",
+    "이름 변경 후에도 유효한 ‘이름이 지정된 범위 ID’ 또는 ‘테이블 ID’ 중 하나만 입력하세요.",
   "flows.actionInput.office.range.read.sheet.hint": "범위 목록에서 시트 ID를 가져오세요. 이름을 변경해도 유효합니다.",
   "flows.actionInput.office.range.read.table.hint":
     "범위 목록에서 테이블 ID를 가져오세요. 이 ID와 이름이 지정된 범위 ID 중 하나만 입력하세요.",
@@ -5769,7 +5781,7 @@ export default {
   "flows.actionInput.office.range.remove.name.hint": "범위 목록에서 이름이 지정된 범위의 ID를 가져옵니다.",
   "flows.actionInput.office.range.try.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.range.try.name.hint":
-    "이름 변경 후에도 유효한 이름이 지정된 범위 ID 또는 표 ID 중 하나만 입력하세요.",
+    "이름 변경 후에도 유효한 ‘이름이 지정된 범위 ID’ 또는 ‘테이블 ID’ 중 하나만 입력하세요.",
   "flows.actionInput.office.range.try.record.hint":
     "머리글별로 텍스트, 숫자 또는 불리언 값을 입력하세요. =로 시작하는 텍스트도 그대로 유지됩니다.",
   "flows.actionInput.office.range.try.sheet.hint": "범위 목록에서 시트 ID를 가져오세요. 이름을 변경해도 유효합니다.",
@@ -5783,7 +5795,8 @@ export default {
   "flows.actionInput.office.review.update.reviewers.hint":
     "문서 관리자 외에 병합이 허용된 사용자 ID입니다. 병합 시에는 편집 권한도 필요합니다.",
   "flows.actionInput.office.sheet.ai.cell.apply.hint": "기본적으로 계산 결과를 시트에 씁니다.",
-  "flows.actionInput.office.sheet.ai.cell.cell.hint": "C2와 같은 대상 셀 하나 또는 범위 중 하나만 입력하세요.",
+  "flows.actionInput.office.sheet.ai.cell.cell.hint":
+    "C2와 같은 단일 대상 셀을 입력하세요. 범위와 둘 중 하나만 사용할 수 있습니다.",
   "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
     "A2:B5와 같은 참조 범위를 지정할 수 있습니다. 행 수가 같으면 행별로 연결합니다.",
   "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint":
@@ -5794,7 +5807,7 @@ export default {
   "flows.actionInput.office.sheet.ai.cell.range.hint": "C2:C5와 같은 일괄 계산 범위 또는 =AI() 수식을 찾을 범위입니다.",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "시트 이름입니다. 기본값은 첫 번째 시트입니다.",
   "flows.actionInput.office.sheet.canvas.apply.hint":
-    "기본값은 미리보기만입니다. 다듬은 후 통합 문서에 쓸 수 있습니다.",
+    "기본적으로는 미리보기만 제공합니다. 내용을 다듬은 뒤 통합 문서에 쓸 수 있습니다.",
   "flows.actionInput.office.sheet.canvas.canvas.accentColor.hint": "강조색을 #1A73E8 같은 16진수로 지정할 수 있습니다.",
   "flows.actionInput.office.sheet.canvas.canvas.hint":
     "기존 캔버스와 개선 지침을 제공하거나 캔버스를 그대로 적용하세요.",
@@ -5854,7 +5867,7 @@ export default {
   "flows.actionInput.office.sheet.import.encoding.hint":
     "UTF-8, GB18030, GBK, Big5 등을 지정할 수 있습니다. 자동 감지에 실패하면 지역에서 주로 쓰는 인코딩을 사용합니다.",
   "flows.actionInput.office.sheet.import.folder.hint":
-    "대상 폴더 또는 공유 드라이브입니다. 기본 위치는 내 파일의 루트입니다.",
+    "대상 폴더 또는 공유 드라이브입니다. 기본 위치는 ‘내 드라이브’의 최상위 폴더입니다.",
   "flows.actionInput.office.sheet.import.header.hint": "첫 행이 머리글인지 자동으로 감지합니다.",
   "flows.actionInput.office.sheet.import.header.label": "첫 번째 행을 머리글로 사용",
   "flows.actionInput.office.sheet.import.leadingZeros.hint":
@@ -5876,18 +5889,18 @@ export default {
   "flows.actionInput.office.sheet.import.preview.leadingZeros.hint":
     "기본값인 텍스트로는 00123이 유지되고 숫자로는 123으로 읽습니다.",
   "flows.actionInput.office.sheet.import.preview.quote.hint":
-    "따옴표 문자 또는 없음을 선택하세요. 기본값은 큰따옴표입니다.",
+    "따옴표 문자 또는 ‘없음’을 선택하세요. 기본값은 큰따옴표입니다.",
   "flows.actionInput.office.sheet.import.preview.quote.label": "따옴표 문자",
   "flows.actionInput.office.sheet.import.preview.text.hint": "텍스트 파일이면 내용을 바로 입력하세요.",
   "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint":
     "기본적으로 지역 관례에 맞는 기호 또는 소수점과 다른 기호를 씁니다.",
-  "flows.actionInput.office.sheet.import.quote.hint": "따옴표 문자 또는 없음을 선택하세요. 기본값은 큰따옴표입니다.",
+  "flows.actionInput.office.sheet.import.quote.hint": "따옴표 문자 또는 ‘없음’을 선택하세요. 기본값은 큰따옴표입니다.",
   "flows.actionInput.office.sheet.import.quote.label": "따옴표 문자",
   "flows.actionInput.office.sheet.import.text.hint": "텍스트 파일이면 내용을 바로 입력하세요.",
   "flows.actionInput.office.sheet.import.thousandsSeparator.hint":
     "기본적으로 지역 관례에 맞는 기호 또는 소수점과 다른 기호를 씁니다.",
   "flows.actionInput.office.sheet.proofread.accepted.hint":
-    "모델을 다시 호출하지 않고 승인된 셀 원문과 대체 텍스트를 적용합니다.",
+    "모델을 다시 호출하지 않고 수락한 셀 원문과 대체 텍스트를 바로 적용합니다.",
   "flows.actionInput.office.sheet.proofread.apply.hint":
     "기본적으로 검토할 제안만 반환합니다. 시트에 쓰도록 선택할 수도 있습니다.",
   "flows.actionInput.office.sheet.proofread.expectedRevision.hint": "스프레드시트의 정확한 저장 버전입니다.",
@@ -5900,7 +5913,7 @@ export default {
   "flows.actionInput.office.sheet.read.includeSheets.hint": "기본적으로 시트 이름과 행 및 열 수를 포함합니다.",
   "flows.actionInput.office.sheet.read.range.hint":
     "A1:D20 또는 B2와 같은 범위입니다. 기본적으로 시트 전체를 읽습니다.",
-  "flows.actionInput.office.sheet.read.sheet.hint": "기본적으로 첫 시트를 사용합니다.",
+  "flows.actionInput.office.sheet.read.sheet.hint": "기본적으로 첫 번째 시트를 사용합니다.",
   "flows.actionInput.office.sheet.read.sheetId.hint":
     "고정 시트 ID를 입력하세요. 이름도 입력하면 같은 시트를 가리켜야 합니다.",
   "flows.actionInput.office.sheet.reshape.at.hint":
@@ -5908,11 +5921,10 @@ export default {
   "flows.actionInput.office.sheet.reshape.count.hint": "행 또는 열 수입니다. 기본값은 1입니다.",
   "flows.actionInput.office.sheet.reshape.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.sheet.reshape.name.hint": "시트 추가 또는 이름 변경 시 사용할 새 이름입니다.",
-  "flows.actionInput.office.sheet.reshape.sheet.hint": "기본적으로 첫 시트를 사용합니다.",
+  "flows.actionInput.office.sheet.reshape.sheet.hint": "기본적으로 첫 번째 시트를 사용합니다.",
   "flows.actionInput.office.sheet.revise.apply.hint": "기본적으로 제안된 변경 사항을 통합 문서에 적용합니다.",
   "flows.actionInput.office.sheet.revise.edits.hint": "미리보기에서 검토한 수정 블록을 바로 적용할 수 있습니다.",
-  "flows.actionInput.office.sheet.revise.edits.item.cell.hint":
-    "수정 영역의 왼쪽 위 셀 주소입니다. 예를 들어 B2입니다.",
+  "flows.actionInput.office.sheet.revise.edits.item.cell.hint": "수정 영역의 왼쪽 위 셀 주소입니다(예: B2).",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "지정한 셀부터 시작하는 대체 행입니다.",
   "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint":
     "셀에 텍스트, 숫자, 불리언 값, null 또는 =로 시작하는 수식을 입력할 수 있습니다.",
@@ -5925,24 +5937,25 @@ export default {
   "flows.actionInput.office.sheet.revise.summary.hint": "검토한 수정 내용의 요약을 첨부할 수 있습니다.",
   "flows.actionInput.office.sheet.write.cell.hint": "왼쪽 위 셀(예: B2)입니다. 기본값은 A1입니다.",
   "flows.actionInput.office.sheet.write.expectedWorktree.hint":
-    "지정된 열린 작업 트리에만 씁니다. 원본 파일이나 다른 작업 트리가 대상이면 중지합니다.",
+    "지정한 열린 작업 사본에만 씁니다. 원본 파일이나 다른 작업 사본이 대상이면 중지합니다.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "지정한 작업 사본 ID",
   "flows.actionInput.office.sheet.write.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.sheet.write.rows.hint": "행은 위에서 아래로, 각 행의 셀은 왼쪽에서 오른쪽으로 나열하세요.",
   "flows.actionInput.office.sheet.write.sheet.hint":
-    "기본적으로 첫 시트를 사용합니다. 지정한 이름이 없으면 새 시트를 만듭니다.",
+    "기본적으로 첫 번째 시트를 사용합니다. 지정한 이름이 없으면 새 시트를 만듭니다.",
   "flows.actionInput.office.skill.read.resource.hint":
-    "기본적으로 SKILL.md를 읽습니다. 가이드에 연결된 상대 경로도 입력할 수 있습니다.",
+    "기본적으로 SKILL.md를 읽습니다. 가이드에서 참조하는 상대 경로도 입력할 수 있습니다.",
   "flows.actionInput.office.skill.read.start.hint": "작업 시작과 검증에 필요한 부분만 읽습니다.",
   "flows.actionInput.office.skill.read.unit.label": "가이드 카테고리",
-  "flows.actionInput.office.skill.read.unit.option.base": "스마트 표",
+  "flows.actionInput.office.skill.read.unit.option.base": "스마트 테이블",
   "flows.actionInput.office.skill.read.unit.option.board": "화이트보드",
   "flows.actionInput.office.skill.read.unit.option.core": "기본 작업",
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "파일 간 수식",
   "flows.actionInput.office.skill.read.unit.option.embed": "삽입된 콘텐츠",
-  "flows.actionInput.office.slide.add.at.hint": "첫 새 슬라이드 위치는 1부터 셉니다. 기본적으로 끝에 추가합니다.",
+  "flows.actionInput.office.slide.add.at.hint":
+    "새로 추가할 첫 슬라이드 위치는 1부터 시작합니다. 기본적으로 끝에 추가합니다.",
   "flows.actionInput.office.slide.add.expectedWorktree.hint":
-    "지정된 열린 작업 트리에만 씁니다. 원본 파일이나 다른 작업 트리가 대상이면 중지합니다.",
+    "지정한 열린 작업 사본에만 씁니다. 원본 파일이나 다른 작업 사본이 대상이면 중지합니다.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "지정한 작업 사본 ID",
   "flows.actionInput.office.slide.add.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.slide.add.slides.hint": "추가할 슬라이드를 순서대로 나열하세요.",
@@ -5965,10 +5978,10 @@ export default {
     "슬라이드 ID 또는 1부터 시작하는 번호입니다. 문자열은 ID와 먼저 대조합니다.",
   "flows.actionInput.office.slide.change.text.hint":
     "제목, 본문, 메모 또는 텍스트를 설정합니다. 본문은 한 줄에 한 항목씩 씁니다.",
-  "flows.actionInput.office.slide.change.to.hint": "이동 후 슬라이드 번호입니다. 1부터 셉니다.",
+  "flows.actionInput.office.slide.change.to.hint": "이동 후 슬라이드 번호입니다. 1부터 시작합니다.",
   "flows.actionInput.office.slide.change.to.label": "대상 페이지 번호",
   "flows.actionInput.office.slide.compile.expectedRevision.hint":
-    "기존 프레젠테이션을 수정하며 정확한 저장 버전을 알 때만 입력하세요. 타임스탬프나 페이지 번호는 사용할 수 없습니다.",
+    "기존 프레젠테이션을 수정하고 정확한 저장 버전을 알 때만 입력하세요. 타임스탬프나 페이지 번호는 사용할 수 없습니다.",
   "flows.actionInput.office.slide.compile.id.hint": "대상 프레젠테이션의 파일 ID입니다.",
   "flows.actionInput.office.slide.compile.notes.label": "발표자 노트",
   "flows.actionInput.office.slide.compile.svg.hint":
@@ -5984,7 +5997,7 @@ export default {
     "읽을 수 있는 문서, 스마트 문서 또는 프레젠테이션의 ID입니다. 보호된 콘텐츠는 사용할 수 없습니다. 기본 최대 5개이며 파일별 읽기 한도는 조직에서 정합니다.",
   "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
     "프레젠테이션을 지정할 때는 정확한 저장 버전을 입력하세요.",
-  "flows.actionInput.office.slide.illustrate.id.hint": "삽화를 사용할 프레젠테이션의 ID를 지정할 수 있습니다.",
+  "flows.actionInput.office.slide.illustrate.id.hint": "삽화를 추가할 프레젠테이션의 ID를 지정할 수 있습니다.",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "삽화에 담을 내용을 설명하세요.",
   "flows.actionInput.office.slide.illustrate.shape.hint":
     "슬라이드 기본값은 가로입니다. 정사각형이나 세로도 선택할 수 있습니다.",
@@ -6023,7 +6036,7 @@ export default {
   "flows.actionInput.office.slide.proofread.accepted.hint":
     "모델을 다시 호출하지 않고 승인된 슬라이드 원문과 대체 텍스트를 적용합니다.",
   "flows.actionInput.office.slide.proofread.apply.hint":
-    "기본적으로 검토할 제안만 반환합니다. 프레젠테이션에 쓰도록 선택할 수도 있습니다.",
+    "기본적으로 검토할 제안만 반환합니다. 프레젠테이션에 반영하도록 선택할 수도 있습니다.",
   "flows.actionInput.office.slide.proofread.expectedRevision.hint": "프레젠테이션의 정확한 저장 버전입니다.",
   "flows.actionInput.office.slide.proofread.focus.hint": "맞춤법이나 어조 등 교정할 부분을 지정할 수 있습니다.",
   "flows.actionInput.office.slide.proofread.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
@@ -6034,11 +6047,11 @@ export default {
     "슬라이드 고유 ID가 필요합니다. 페이지 번호는 사용할 수 없습니다.",
   "flows.actionInput.office.slide.read.titleRevision.hint": "프레젠테이션의 정확한 저장 버전입니다.",
   "flows.actionInput.office.template.builtin.gallery.kind.hint": "대상 앱을 선택하세요.",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "스마트 표",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "스마트 테이블",
   "flows.actionInput.office.template.builtin.gallery.kind.option.board": "화이트보드",
   "flows.actionInput.office.template.builtin.gallery.kind.option.form": "양식",
   "flows.actionInput.office.template.builtin.hidden.kind.hint": "대상 편집기로 필터링할 수 있습니다.",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "스마트 표",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "스마트 테이블",
   "flows.actionInput.office.template.builtin.hidden.kind.option.board": "화이트보드",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "양식",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
@@ -6053,7 +6066,7 @@ export default {
   "flows.actionInput.office.template.org.list.includeArchived.hint":
     "관리자만 보관된 템플릿을 포함할 수 있습니다. 기본적으로 제외합니다.",
   "flows.actionInput.office.template.org.list.kind.hint": "파일 유형으로 필터링할 수 있습니다.",
-  "flows.actionInput.office.template.org.list.kind.option.base": "스마트 표",
+  "flows.actionInput.office.template.org.list.kind.option.base": "스마트 테이블",
   "flows.actionInput.office.template.org.list.kind.option.board": "화이트보드",
   "flows.actionInput.office.template.org.list.managedOnly.hint":
     "권한이 있는 다른 부서까지 포함해 직접 관리할 수 있는 템플릿만 나열합니다.",
@@ -6067,7 +6080,7 @@ export default {
   "flows.actionInput.office.tool.submit.input.hint": "대상 작업의 일반 형식에 맞게 매개변수를 입력하세요.",
   "flows.actionInput.office.version.current.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.version.snapshot.docVersion.hint":
-    "드라이브 버전 번호입니다. 예를 들어 파일 승인에서 본 버전 2입니다.",
+    "드라이브 버전 번호입니다(예: 파일 승인에서 확인한 버전 2).",
   "flows.actionInput.office.version.snapshot.id.hint": "파일 목록에서 대상 파일 ID를 가져오세요.",
   "flows.actionInput.office.version.snapshot.inlineParts.hint":
     "참조한 파일의 내용을 독립 사본에 삽입합니다. 원본 파일 내보내기 권한이 필요합니다.",
@@ -6136,7 +6149,7 @@ export default {
   "flows.actionInput.option.ag_ui": "에이전트 인터페이스(AG-UI)",
   "flows.actionInput.option.agent": "에이전트",
   "flows.actionInput.option.aging_key": "키 만료 임박",
-  "flows.actionInput.option.agree": "승인",
+  "flows.actionInput.option.agree": "동의",
   "flows.actionInput.option.agree_with_conditions": "조건부 동의",
   "flows.actionInput.option.ai_outcome": "AI 결과",
   "flows.actionInput.option.ai_release": "AI 출시",
@@ -6267,7 +6280,7 @@ export default {
   "flows.actionInput.option.copilot_answer": "어시스턴트 답변",
   "flows.actionInput.option.corrected": "수정됨",
   "flows.actionInput.option.correction": "정정",
-  "flows.actionInput.option.costly_to_reverse": "실행취소 비용 높음",
+  "flows.actionInput.option.costly_to_reverse": "실행 취소 비용 높음",
   "flows.actionInput.option.csv": "쉼표로 구분된 파일(CSV)",
   "flows.actionInput.option.cube": "정육면체",
   "flows.actionInput.option.currency": "통화",
@@ -6312,7 +6325,7 @@ export default {
   "flows.actionInput.option.discarded": "삭제됨",
   "flows.actionInput.option.discord": "Discord",
   "flows.actionInput.option.dismiss": "닫기",
-  "flows.actionInput.option.dismissed": "닫음",
+  "flows.actionInput.option.dismissed": "무시됨",
   "flows.actionInput.option.do_not_collect": "수집 안 함",
   "flows.actionInput.option.doc": "문서",
   "flows.actionInput.option.doc.entity": "문서 엔터티",
@@ -6377,12 +6390,12 @@ export default {
   "flows.actionInput.option.file_upload": "파일 업로드",
   "flows.actionInput.option.files": "파일",
   "flows.actionInput.option.floating": "시간대 미지정 시간",
-  "flows.actionInput.option.flow": "흐름",
+  "flows.actionInput.option.flow": "워크플로",
   "flows.actionInput.option.flowChartDecision": "순서도 판단 기호",
   "flows.actionInput.option.flowChartProcess": "순서도 처리 기호",
   "flows.actionInput.option.flowChartTerminator": "순서도 시작/종료 기호",
-  "flows.actionInput.option.flow_run": "흐름 실행",
-  "flows.actionInput.option.flow_step": "흐름 단계",
+  "flows.actionInput.option.flow_run": "워크플로 실행",
+  "flows.actionInput.option.flow_step": "워크플로 단계",
   "flows.actionInput.option.focusTime": "집중 시간",
   "flows.actionInput.option.folder": "폴더",
   "flows.actionInput.option.following": "팔로우 중",
@@ -6405,7 +6418,7 @@ export default {
   "flows.actionInput.option.google": "Google",
   "flows.actionInput.option.google_chat": "Google Chat",
   "flows.actionInput.option.google_csv": "Google 주소록(CSV)",
-  "flows.actionInput.option.google_takeout": "Google 테이크아웃",
+  "flows.actionInput.option.google_takeout": "Google Takeout",
   "flows.actionInput.option.goto": "이동",
   "flows.actionInput.option.group": "그룹",
   "flows.actionInput.option.groups": "그룹",
@@ -6528,7 +6541,7 @@ export default {
   "flows.actionInput.option.negative": "부정적",
   "flows.actionInput.option.neutral": "중립",
   "flows.actionInput.option.never": "항상 금지",
-  "flows.actionInput.option.new_members": "새 멤버",
+  "flows.actionInput.option.new_members": "새 구성원",
   "flows.actionInput.option.newest": "최신순",
   "flows.actionInput.option.next": "다음 안건",
   "flows.actionInput.option.none": "없음",
@@ -6545,7 +6558,7 @@ export default {
   "flows.actionInput.option.offered": "선택 대기 중",
   "flows.actionInput.option.office_comment": "Office 문서 댓글",
   "flows.actionInput.option.ok": "정상",
-  "flows.actionInput.option.oldest": "오래된순",
+  "flows.actionInput.option.oldest": "오래된 순",
   "flows.actionInput.option.open": "미해결",
   "flows.actionInput.option.open_item": "미해결 항목",
   "flows.actionInput.option.openai_dpo": "OpenAI 선호도 데이터(DPO)",
@@ -6620,7 +6633,7 @@ export default {
   "flows.actionInput.option.primary_artifact": "주요 산출물",
   "flows.actionInput.option.private": "비공개",
   "flows.actionInput.option.proactive_message": "선제적 메시지",
-  "flows.actionInput.option.problem": "질문",
+  "flows.actionInput.option.problem": "문제",
   "flows.actionInput.option.process": "처리",
   "flows.actionInput.option.production": "운영 환경",
   "flows.actionInput.option.professional": "전문적",
@@ -6629,7 +6642,7 @@ export default {
   "flows.actionInput.option.project": "프로젝트",
   "flows.actionInput.option.proofreadPassage": "단락 교정",
   "flows.actionInput.option.proposal": "제안",
-  "flows.actionInput.option.proposed_flow": "제안된 흐름",
+  "flows.actionInput.option.proposed_flow": "제안된 워크플로",
   "flows.actionInput.option.proposed_skill": "제안된 스킬",
   "flows.actionInput.option.provider_api": "제공업체 API",
   "flows.actionInput.option.pt-BR": "포르투갈어(브라질)",
@@ -6746,8 +6759,8 @@ export default {
   "flows.actionInput.option.slide.element": "슬라이드 요소",
   "flows.actionInput.option.slide.master": "슬라이드 마스터",
   "flows.actionInput.option.slide.page": "슬라이드 페이지",
-  "flows.actionInput.option.smart_table": "스마트 표",
-  "flows.actionInput.option.smart_table_field": "스마트 표 필드",
+  "flows.actionInput.option.smart_table": "스마트 테이블",
+  "flows.actionInput.option.smart_table_field": "스마트 테이블 필드",
   "flows.actionInput.option.smartdoc": "스마트 문서",
   "flows.actionInput.option.smooth": "매끄럽게",
   "flows.actionInput.option.source": "출처",
@@ -6773,7 +6786,7 @@ export default {
   "flows.actionInput.option.structure_only": "구조만",
   "flows.actionInput.option.structured": "구조화됨",
   "flows.actionInput.option.study_guide": "학습 가이드",
-  "flows.actionInput.option.subflow": "하위 흐름",
+  "flows.actionInput.option.subflow": "하위 워크플로",
   "flows.actionInput.option.submit": "제출",
   "flows.actionInput.option.submitter": "제출자",
   "flows.actionInput.option.subtle": "은은하게",
@@ -6813,7 +6826,7 @@ export default {
   "flows.actionInput.option.tls": "전송 계층 보안(TLS)",
   "flows.actionInput.option.today": "오늘",
   "flows.actionInput.option.todo": "할 일",
-  "flows.actionInput.option.todos": "작업",
+  "flows.actionInput.option.todos": "할 일",
   "flows.actionInput.option.tonal": "은은한 색조",
   "flows.actionInput.option.tone_or_style": "어조 또는 스타일",
   "flows.actionInput.option.topic": "주제",
@@ -6836,7 +6849,7 @@ export default {
   "flows.actionInput.option.true": "예",
   "flows.actionInput.option.tsv": "탭으로 구분된 파일(TSV)",
   "flows.actionInput.option.two_columns": "2단",
-  "flows.actionInput.option.undo": "실행취소",
+  "flows.actionInput.option.undo": "실행 취소",
   "flows.actionInput.option.unknown": "알 수 없음",
   "flows.actionInput.option.unread": "읽지 않음",
   "flows.actionInput.option.unsafe_or_inappropriate": "안전하지 않거나 부적절함",
@@ -6867,7 +6880,7 @@ export default {
   "flows.actionInput.option.webvtt": "웹 자막(WebVTT)",
   "flows.actionInput.option.wecom": "WeCom",
   "flows.actionInput.option.weekly": "매주",
-  "flows.actionInput.option.welcoming": "환영합니다",
+  "flows.actionInput.option.welcoming": "환영하는",
   "flows.actionInput.option.witch-hat": "마녀 모자",
   "flows.actionInput.option.withdrawal": "철회",
   "flows.actionInput.option.withdrawn": "철회됨",
@@ -6887,7 +6900,7 @@ export default {
   "flows.actionInput.option.👎": "반대 👎",
   "flows.actionInput.option.👏": "박수 👏",
   "flows.actionInput.option.💖": "사랑 💖",
-  "flows.actionInput.option.😂": "웃겨서 눈물 남 😂",
+  "flows.actionInput.option.😂": "폭소 😂",
   "flows.actionInput.option.😢": "슬픔 😢",
   "flows.actionInput.option.😮": "놀람 😮",
   "flows.actionInput.option.🤔": "생각 중 🤔",
@@ -6911,7 +6924,7 @@ export default {
   "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
     "맞춤 디렉터리 속성의 키와 값 쌍입니다. 값이 null이면 키가 삭제됩니다.",
   "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
-    "관리자만 일반 구성원의 디렉터리 검색과 카드에 이 구성원이 표시될지 설정할 수 있습니다.",
+    "관리자만 일반 구성원의 디렉터리 검색 및 프로필 카드에 이 구성원이 표시될지 설정할 수 있습니다.",
   "flows.actionInput.organization.directory.profile.update.location.hint":
     "사무실 또는 근무지입니다. 비워 두거나 null을 입력하면 지워집니다.",
   "flows.actionInput.organization.directory.profile.update.phone.hint":
@@ -6936,16 +6949,16 @@ export default {
   "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint":
     "공유 받은편지함에서 담당자 지정, 상태 추적, 처리 메모를 사용합니다.",
   "flows.actionInput.organization.group.create.settings.discoverable.hint":
-    "비회원이 모든 그룹에서 이 그룹을 찾을 수 있는지 정합니다.",
+    "비회원이 전체 그룹 목록에서 이 그룹을 찾을 수 있는지 설정합니다.",
   "flows.actionInput.organization.group.create.settings.distributionEnabled.hint":
-    "그룹 이메일 주소의 수신자에게 메시지를 배포할지 정합니다.",
+    "그룹 이메일 주소의 수신자에게 메시지를 배포할지 설정합니다.",
   "flows.actionInput.organization.group.create.settings.joinPolicy.hint":
-    "자유 가입, 가입 승인 또는 초대 전용을 선택하세요.",
+    "누구나 참여 가능, 참여 요청 또는 초대받은 사용자만 중에서 선택하세요.",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.ask": "참여 요청",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.invited_only": "초대받은 사용자만",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.open": "누구나 참여 가능",
   "flows.actionInput.organization.group.create.settings.moderationPolicy.hint":
-    "검토 안 함, 새 회원의 메시지만 검토 또는 모든 메시지 검토를 선택하세요.",
+    "검토 안 함, 신규 구성원의 메시지만 검토 또는 모든 메시지 검토 중에서 선택하세요.",
   "flows.actionInput.organization.group.create.settings.postPolicy.hint": "그룹에 게시할 수 있는 사람을 선택하세요.",
   "flows.actionInput.organization.group.create.slug.hint":
     "이메일을 생략하면 이 약칭과 인증된 도메인으로 주소를 만듭니다.",
@@ -6953,7 +6966,7 @@ export default {
   "flows.actionInput.organization.group.create.subscription.option.abridged": "일일 요약",
   "flows.actionInput.organization.group.create.subscription.option.digest": "일일 모음",
   "flows.actionInput.organization.group.create.subscription.option.each": "모든 이메일",
-  "flows.actionInput.organization.group.create.subscription.option.none": "이메일 없음",
+  "flows.actionInput.organization.group.create.subscription.option.none": "이메일 수신 안 함",
   "flows.actionInput.organization.group.get.id.label": "그룹 ID",
   "flows.actionInput.organization.group.join.id.label": "그룹 ID",
   "flows.actionInput.organization.group.joinrequest.list.id.label": "그룹 ID",
@@ -6972,11 +6985,11 @@ export default {
   "flows.actionInput.organization.group.preference.update.subscription.option.abridged": "일일 요약",
   "flows.actionInput.organization.group.preference.update.subscription.option.digest": "일일 모음",
   "flows.actionInput.organization.group.preference.update.subscription.option.each": "모든 이메일",
-  "flows.actionInput.organization.group.preference.update.subscription.option.none": "이메일 없음",
+  "flows.actionInput.organization.group.preference.update.subscription.option.none": "이메일 수신 안 함",
   "flows.actionInput.organization.group.preference.update.visit.label": "이번 방문 기록",
   "flows.actionInput.organization.group.recipients.id.label": "그룹 ID",
   "flows.actionInput.organization.group.settings.update.avatarPng.hint":
-    "96 × 96픽셀 PNG 사진의 Base64 값을 입력하세요. null을 입력하면 맞춤 사진을 지우고 볼 수 있는 구성원의 사진을 표시합니다.",
+    "96 × 96픽셀 PNG 사진의 Base64 값을 입력하세요. null을 입력하면 맞춤 사진을 지우고 표시 가능한 구성원의 사진을 다시 표시합니다.",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "그룹 프로필 사진",
   "flows.actionInput.organization.group.settings.update.id.label": "그룹 ID",
   "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
@@ -6984,19 +6997,19 @@ export default {
   "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint":
     "공유 받은편지함에서 담당자 지정, 상태 추적, 처리 메모를 사용합니다.",
   "flows.actionInput.organization.group.settings.update.settings.discoverable.hint":
-    "비회원이 모든 그룹에서 이 그룹을 찾을 수 있는지 정합니다.",
+    "비회원이 전체 그룹 목록에서 이 그룹을 찾을 수 있는지 설정합니다.",
   "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint":
-    "그룹 이메일 주소의 수신자에게 메시지를 배포할지 정합니다.",
+    "그룹 이메일 주소의 수신자에게 메시지를 배포할지 설정합니다.",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint":
-    "자유 가입, 가입 승인 또는 초대 전용을 선택하세요.",
+    "누구나 참여 가능, 참여 요청 또는 초대받은 사용자만 중에서 선택하세요.",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.ask": "참여 요청",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.invited_only": "초대받은 사용자만",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.open": "누구나 참여 가능",
   "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint":
-    "검토 안 함, 새 회원의 메시지만 검토 또는 모든 메시지 검토를 선택하세요.",
+    "검토 안 함, 신규 구성원의 메시지만 검토 또는 모든 메시지 검토 중에서 선택하세요.",
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint":
     "그룹에 게시할 수 있는 사람을 선택하세요.",
-  "flows.actionInput.organization.invitation.enter.destination.id.hint": "가입할 조직의 문서 또는 Chat 스페이스입니다.",
+  "flows.actionInput.organization.invitation.enter.destination.id.hint": "가입할 조직의 문서 또는 채팅 스페이스입니다.",
   "flows.actionInput.organization.member.list.activeOnly.label": "활성 구성원만 표시",
   "flows.actionInput.organization.member.list.department.label": "부서 ID",
   "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
@@ -7005,12 +7018,12 @@ export default {
   "flows.actionInput.organization.orgchart.get.departmentId.hint":
     "볼 수 있는 부서로 조직도를 필터링해 부서장과 보고 체계의 시작점을 표시합니다.",
   "flows.actionInput.organization.orgchart.get.userId.hint":
-    "보고 체계의 중심 사용자 ID입니다. 사용자와 부서를 모두 생략하면 본인입니다.",
-  "flows.actionInput.organization.people.get.ids.hint": "읽을 ID를 입력하세요.",
+    "보고 체계의 중심 사용자 ID입니다. 사용자와 부서를 모두 생략하면 본인이 기본값입니다.",
+  "flows.actionInput.organization.people.get.ids.hint": "조회할 ID를 입력하세요.",
   "flows.actionInput.organization.people.search.among.hint":
     "공개 범위를 넓히지 않고 이미 이곳에 있는 사용자를 먼저 표시합니다.",
   "flows.actionInput.organization.people.search.ids.hint":
-    "지정한 ID의 볼 수 있는 항목만 찾습니다. 빈 목록에는 아무것도 일치하지 않습니다.",
+    "지정한 ID 중 조회 가능한 항목만 일치시킵니다. 빈 목록을 입력하면 아무 항목도 반환되지 않습니다.",
   "flows.actionInput.organization.people.search.kinds.hint":
     "여기서 허용할 대상 유형을 선택하세요. 기본값은 제한 없음입니다.",
   "flows.actionInput.organization.people.search.limit.hint": "최대 반환 개수입니다. 기본값은 20개입니다.",
@@ -7076,7 +7089,7 @@ export default {
     "조회 가능한 일치 프로젝트를 지정한 수만큼 건너뜁니다.",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "건너뛸 추천 수",
   "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
-    "이 필드는 이전 흐름과의 호환성에만 사용됩니다. 실제 생성 방식은 시스템이 기록합니다.",
+    "이 필드는 이전 워크플로와의 호환성에만 사용됩니다. 실제 생성 방식은 시스템이 기록합니다.",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "AI 모델",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "보고서 템플릿",
   "flows.actionInput.projects.project.report.generate.purpose.hint":
@@ -7138,12 +7151,12 @@ export default {
   "flows.actionInput.recording.recording.stop.call.hint":
     "통화 세부정보, 통화 목록 또는 회의 참여 결과에서 통화 ID를 가져옵니다.",
   "flows.actionInput.region.residency.check.action.hint":
-    "해당 지역에서 데이터 저장, 처리 또는 외부 전송을 선택하세요.",
+    "해당 리전에서 데이터를 저장·처리하거나 외부로 전송할지 선택하세요.",
   "flows.actionInput.region.residency.check.action.label": "데이터 작업",
   "flows.actionInput.region.residency.check.departmentId.hint":
     "부서 또는 조직 단위 ID를 입력해 데이터 리전 상속을 확인하세요.",
   "flows.actionInput.region.residency.check.destination.hint":
-    "데이터를 보낼 대상 호스트 이름입니다. 예를 들어 api.example.com입니다.",
+    "데이터를 보낼 대상 호스트 이름입니다(예: api.example.com).",
   "flows.actionInput.region.residency.check.region.hint":
     "리전을 지정하세요. 저장이나 처리 시 비워 두면 현재 배포 리전을 사용합니다.",
   "flows.actionInput.rtc.call.end.call.hint":
@@ -7171,7 +7184,7 @@ export default {
   "flows.actionInput.rtc.participant.admit.participant.hint": "통화 세부정보에서 참여자 ID를 가져옵니다.",
   "flows.actionInput.rtc.participant.hand.call.hint":
     "통화 목록, 수신 알림, 이벤트 또는 통화를 시작한 앱에서 통화 ID를 가져옵니다.",
-  "flows.actionInput.rtc.participant.hand.raised.hint": "예를 선택하면 손을 들고 아니요를 선택하면 내립니다.",
+  "flows.actionInput.rtc.participant.hand.raised.hint": "예를 선택하면 손을 들고, 아니요를 선택하면 손을 내립니다.",
   "flows.actionInput.rtc.participant.remove.call.hint":
     "통화 목록, 수신 알림, 이벤트 또는 통화를 시작한 앱에서 통화 ID를 가져옵니다.",
   "flows.actionInput.rtc.participant.remove.participant.hint": "통화 세부정보에서 참여자 ID를 가져옵니다.",
@@ -7212,7 +7225,7 @@ export default {
   "flows.actionInput.sites.binding.mutate.operation.hint": "마지막 레코드 뒤에 한 건을 추가합니다.",
   "flows.actionInput.sites.binding.mutate.site.hint": "사이트 목록에서 사이트 ID를 가져오세요.",
   "flows.actionInput.sites.binding.mutate.submission.hint":
-    "ID는 영문자, 숫자, 하이픈, 밑줄로 8~100자입니다. 재시도 시 같은 ID를, 새 레코드에는 새 ID를 쓰세요.",
+    "ID는 영문자, 숫자, 하이픈, 밑줄로 된 8~100자입니다. 재시도할 때는 같은 ID를, 새 레코드에는 새 ID를 사용하세요.",
   "flows.actionInput.sites.binding.mutate.values.hint": "헤더별로 텍스트, 숫자 또는 불리언 값을 입력하세요.",
   "flows.actionInput.sites.binding.mutate.version.hint":
     "편집자와 게시자는 초안 버전을 지정할 수 있습니다. 기본값은 현재 게시된 버전입니다.",
@@ -7272,7 +7285,7 @@ export default {
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "텍스트 색상",
   "flows.actionInput.sites.draft.update.site.hint": "사이트 목록 또는 생성 결과에서 사이트 ID를 가져오세요.",
   "flows.actionInput.sites.draft.update.upload.hint":
-    "드라이브에 업로드한 UTF-8 파일의 ID입니다. 줄마다 JSON 파일 설명자 한 개를 사용해 초안 파일을 교체합니다.",
+    "드라이브에 업로드한 UTF-8 파일의 ID입니다. 줄마다 JSON 파일 설명 객체 하나씩을 포함해 초안 파일을 교체합니다.",
   "flows.actionInput.sites.draft.versions.limit.hint": "기본 한도는 50개입니다.",
   "flows.actionInput.sites.draft.versions.site.hint": "사이트 목록 또는 생성 결과에서 사이트 ID를 가져오세요.",
   "flows.actionInput.sites.file.read.site.hint": "사이트 목록 또는 생성 결과에서 사이트 ID를 가져오세요.",
@@ -7303,7 +7316,7 @@ export default {
   "flows.actionInput.sites.project.create.template.option.advisor": "독립 컨설턴트",
   "flows.actionInput.sites.project.create.template.option.blueprint": "개발자 도구",
   "flows.actionInput.sites.project.create.template.option.cinema": "영화 제작",
-  "flows.actionInput.sites.project.create.template.option.citrus": "팀 작업공간",
+  "flows.actionInput.sites.project.create.template.option.citrus": "팀 워크스페이스",
   "flows.actionInput.sites.project.create.template.option.crimson": "브랜딩 스튜디오",
   "flows.actionInput.sites.project.create.template.option.folio": "사진 포트폴리오",
   "flows.actionInput.sites.project.create.template.option.growth": "잠재고객 증가",
@@ -7322,10 +7335,11 @@ export default {
   "flows.actionInput.sites.project.create.template.option.valley": "기후 대응 제품",
   "flows.actionInput.sites.project.get.site.hint": "사이트 목록 또는 생성 결과에서 사이트 ID를 가져오세요.",
   "flows.actionInput.sites.project.update.address.hint": "게시 주소 이름에는 영문 소문자, 숫자, 하이픈만 허용됩니다.",
-  "flows.actionInput.sites.project.update.analyticsId.hint": "외부 분석 측정 ID입니다. null로 지웁니다.",
-  "flows.actionInput.sites.project.update.announcementBanner.hint": "게시된 사이트 상단 공지입니다. null로 지웁니다.",
+  "flows.actionInput.sites.project.update.analyticsId.hint": "외부 분석 측정 ID입니다. null을 입력하면 지워집니다.",
+  "flows.actionInput.sites.project.update.announcementBanner.hint":
+    "게시된 사이트 상단 공지입니다. null을 입력하면 지워집니다.",
   "flows.actionInput.sites.project.update.customDomain.hint":
-    "맞춤 호스트 이름(예시 docs.example.com)입니다. null로 지웁니다.",
+    "맞춤 호스트 이름(예: docs.example.com)입니다. null을 입력하면 지워집니다.",
   "flows.actionInput.sites.project.update.editorsPublish.hint":
     "초안 편집자에게 게시 및 버전 복원을 허용할지 선택하세요.",
   "flows.actionInput.sites.project.update.publicAccess.hint":
@@ -7335,12 +7349,12 @@ export default {
   "flows.actionInput.sites.project.update.site.hint": "사이트 목록 또는 생성 결과에서 사이트 ID를 가져오세요.",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "제안 ID를 입력하세요.",
   "flows.actionInput.sites.proposal.create.content.allow.hint":
-    "시트 소유자가 복사를 허용한 사용자가 레코드를 다운로드할 수 있는지 여부입니다.",
+    "시트 소유자가 복사를 허용한 경우 레코드를 다운로드할 수 있는지 여부입니다.",
   "flows.actionInput.sites.proposal.create.content.direction.hint":
     "입력 셀과 레코드 추가 양식에는 readwrite, 수식 결과에는 read를 사용하세요.",
   "flows.actionInput.sites.proposal.create.content.direction.label": "읽기 및 쓰기 모드",
   "flows.actionInput.sites.proposal.create.content.fields.hint":
-    "기본적으로 모든 원본 열을 텍스트로 표시합니다. 열을 지정할 때는 첫 행의 헤더를 원문 그대로 쓰세요.",
+    "기본적으로 모든 원본 열을 텍스트로 표시합니다. 열을 지정할 때는 첫 행의 헤더를 원문 그대로 입력하세요.",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "선택 가능한 값을 입력하세요.",
   "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
     "추가 시 서버가 제출자나 시간을 기록합니다. 페이지에서는 설정할 수 없습니다.",
@@ -7368,7 +7382,7 @@ export default {
   "flows.actionInput.sites.proposal.create.content.target.cell.hint":
     "B2 같은 A1 주소 하나와 고정 시트 ID를 입력하세요. readwrite는 편집 가능한 입력 셀만 허용됩니다.",
   "flows.actionInput.sites.proposal.create.content.target.hint":
-    "셀은 주소와 고정 시트 ID를 사용하세요. 레코드는 이름이 지정된 범위 또는 표 ID를 쓰거나 범위 주소, 시트 이름, 별칭으로 행 삽입에 맞춰 조정되는 범위를 만드세요.",
+    "셀은 주소와 고정 시트 ID를 사용하세요. 레코드는 이름이 지정된 범위 또는 표 ID를 사용하거나 범위 주소, 시트 이름, 별칭으로 행 삽입에 맞춰 조정되는 범위를 만드세요.",
   "flows.actionInput.sites.proposal.create.content.theme.hint":
     "테마 이름을 지정하고 색상(#rrggbb)과 글꼴을 바꿀 수 있습니다.",
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "기본 색상",
@@ -7380,7 +7394,7 @@ export default {
   "flows.actionInput.sites.proposal.reject.proposal.hint": "제안 ID를 입력하세요.",
   "flows.actionInput.sites.release.list.site.hint": "사이트 목록 또는 생성 결과에서 사이트 ID를 가져오세요.",
   "flows.actionInput.sites.release.publish.address.hint":
-    "기본적으로 기존 게시 주소 이름을 쓰거나 사이트 이름으로 생성합니다.",
+    "기본적으로 기존 게시 주소 이름을 사용하거나 사이트 이름으로 생성합니다.",
   "flows.actionInput.sites.release.publish.confirmRepair.hint":
     "바인딩 복구가 필요해도 게시합니다. 복구 전까지 방문자에게 해당 부분이 사용 불가로 표시됩니다.",
   "flows.actionInput.sites.release.publish.review.hint":
@@ -7398,7 +7412,7 @@ export default {
   "flows.actionInput.todos.item.complete.steps.hint": "남은 단계도 완료할지 그대로 둘지 선택하세요.",
   "flows.actionInput.todos.item.complete.steps.option.complete": "모든 단계도 함께 완료",
   "flows.actionInput.todos.item.confirm.due.hint":
-    "고정 날짜 또는 현지 날짜와 시간(예시 2026-11-27T17:00)입니다. null로 기한을 지웁니다.",
+    "고정 날짜 또는 현지 날짜와 시간(예: 2026-11-27T17:00)입니다. null을 입력하면 기한이 지워집니다.",
   "flows.actionInput.todos.item.confirm.dueTimeZone.hint": "기본값은 내 시간대입니다. 날짜만 있으면 생략하세요.",
   "flows.actionInput.todos.item.confirm.expectedVersion.hint":
     "마지막으로 읽은 버전입니다. 최신 버전이 있으면 변경을 거부하며 비워 두면 확인하지 않습니다.",
@@ -7409,15 +7423,15 @@ export default {
   "flows.actionInput.todos.item.create.busy.hint":
     "공유 프로젝트 작업의 계획 시간은 기본적으로 한가함, 그 외에는 바쁨으로 표시됩니다.",
   "flows.actionInput.todos.item.create.due.hint":
-    "고정 날짜 또는 현지 날짜와 시간(예시 2026-11-27T17:00)입니다. null로 기한을 지웁니다.",
+    "고정 날짜 또는 현지 날짜와 시간(예: 2026-11-27T17:00)입니다. null을 입력하면 기한이 지워집니다.",
   "flows.actionInput.todos.item.create.dueTimeZone.hint": "기본값은 내 시간대입니다. 날짜만 있으면 생략하세요.",
   "flows.actionInput.todos.item.create.list.hint": "기본값은 내 작업이며 하위 단계는 상위 목록을 따릅니다.",
   "flows.actionInput.todos.item.create.notes.hint": "할 일의 세부정보를 추가하세요.",
   "flows.actionInput.todos.item.create.parent.hint": "상위 할 일을 선택하세요. 하위 단계는 한 수준만 허용됩니다.",
   "flows.actionInput.todos.item.create.planned.end.hint": "종료 시간은 시작 시간보다 늦어야 합니다.",
   "flows.actionInput.todos.item.create.planned.hint":
-    "캘린더 계획 시간과 기한은 별개입니다. null로 계획 시간을 지웁니다.",
-  "flows.actionInput.todos.item.create.planned.start.hint": "현지 시작 시간입니다(예시 2026-11-26T14:00).",
+    "기한과 별개인 캘린더 계획 시간입니다. null을 입력하면 지워집니다.",
+  "flows.actionInput.todos.item.create.planned.start.hint": "현지 시작 시간입니다(예: 2026-11-26T14:00).",
   "flows.actionInput.todos.item.create.planned.timeZone.hint": "시작 및 종료 시간대입니다. 기본값은 내 시간대입니다.",
   "flows.actionInput.todos.item.create.projectAssignee.hint":
     "이 공유 작업을 담당할 프로젝트 구성원의 ID를 입력하세요.",
@@ -7454,7 +7468,7 @@ export default {
   "flows.actionInput.todos.item.list.ids.itemHint": "작업 ID를 입력하세요.",
   "flows.actionInput.todos.item.list.list.hint": "이 목록의 할 일만 표시합니다.",
   "flows.actionInput.todos.item.list.starred.hint":
-    "예를 선택하면 별표 표시된 항목만, 아니요는 표시되지 않은 항목만 봅니다.",
+    "예를 선택하면 별표 표시된 항목만, 아니요를 선택하면 별표 표시되지 않은 항목만 봅니다.",
   "flows.actionInput.todos.item.list.timeZone.hint":
     "오늘, 기한 초과 및 기한을 판단하는 시간대입니다. 기본값은 내 시간대입니다.",
   "flows.actionInput.todos.item.list.to.hint":
@@ -7464,7 +7478,7 @@ export default {
   "flows.actionInput.todos.item.list.view.option.assigned": "나에게 할당됨",
   "flows.actionInput.todos.item.list.view.option.open": "미완료",
   "flows.actionInput.todos.item.list.view.option.pending": "확인 필요",
-  "flows.actionInput.todos.item.list.view.option.shared": "공유 문서함",
+  "flows.actionInput.todos.item.list.view.option.shared": "나와 공유됨",
   "flows.actionInput.todos.item.list.view.option.undated": "날짜 없음",
   "flows.actionInput.todos.item.list.view.option.upcoming": "예정됨",
   "flows.actionInput.todos.item.reopen.item.hint": "할 일 목록에서 할 일 ID를 가져오세요.",
@@ -7477,16 +7491,16 @@ export default {
     "마지막으로 읽은 버전입니다. 최신 버전이 있으면 변경을 거부하며 비워 두면 확인하지 않습니다.",
   "flows.actionInput.todos.item.schedule.item.hint": "할 일 목록에서 할 일 ID를 가져오세요.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
-    "내 미완료 미예약 작업에만 첫 추천 시간을 수락할 수 있습니다. 근무 시간 중 아직 비어 있어야 하며 expectedVersion이 필요합니다.",
+    "일정이 잡히지 않은 내 미완료 할 일에만 첫 번째 추천 시간을 예약할 수 있습니다. 근무 시간 중 비어 있는 시간이어야 하며 expectedVersion이 필요합니다.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "시간대가 비어 있을 때만 예약",
-  "flows.actionInput.todos.item.schedule.start.hint": "현지 시작 시간입니다(예시 2026-11-26T14:00).",
+  "flows.actionInput.todos.item.schedule.start.hint": "현지 시작 시간입니다(예: 2026-11-26T14:00).",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "시작 및 종료 시간대입니다. 기본값은 내 시간대입니다.",
   "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
     "마지막으로 읽은 버전입니다. 최신 버전이 있으면 변경을 거부하며 비워 두면 확인하지 않습니다.",
   "flows.actionInput.todos.item.unschedule.item.hint": "할 일 목록에서 할 일 ID를 가져오세요.",
   "flows.actionInput.todos.item.update.busy.hint": "계획 시간을 바쁨으로 표시할지 여부입니다.",
   "flows.actionInput.todos.item.update.due.hint":
-    "고정 날짜 또는 현지 날짜와 시간(예시 2026-11-27T17:00)입니다. null로 기한을 지웁니다.",
+    "고정 날짜 또는 현지 날짜와 시간(예: 2026-11-27T17:00)입니다. null을 입력하면 기한이 지워집니다.",
   "flows.actionInput.todos.item.update.dueTimeZone.hint": "기본값은 내 시간대입니다. 날짜만 있으면 생략하세요.",
   "flows.actionInput.todos.item.update.expectedVersion.hint":
     "마지막으로 읽은 버전입니다. 최신 버전이 있으면 변경을 거부하며 비워 두면 확인하지 않습니다.",
@@ -7496,7 +7510,7 @@ export default {
     "소유자만 관련 구성원의 수정 허용 여부를 설정할 수 있습니다.",
   "flows.actionInput.todos.item.update.notes.hint": "할 일의 세부정보를 추가하세요.",
   "flows.actionInput.todos.item.update.parent.hint":
-    "다른 할 일의 하위 단계로 설정합니다. null로 독립된 할 일로 복원합니다.",
+    "다른 할 일의 하위 단계로 설정합니다. null을 입력하면 독립된 할 일로 되돌립니다.",
   "flows.actionInput.todos.item.update.position.hint": "목록 또는 상위 항목 내 정렬 순서입니다. 작은 값이 먼저 옵니다.",
   "flows.actionInput.todos.item.update.position.label": "정렬 값",
   "flows.actionInput.todos.item.update.related.hint": "관련 구성원 전체를 입력하세요. 새로 추가된 구성원에게 알립니다.",
@@ -7598,7 +7612,7 @@ export default {
   "flows.actionInput.workspace.startpage.set.scope.option.group": "그룹",
   "flows.actionInput.workspace.startpage.set.scope.option.organization": "조직",
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "개인",
-  "flows.actionInput.workspace.startpage.set.target.hint": "앱 ID입니다. null로 지우면 상위 설정을 따릅니다.",
+  "flows.actionInput.workspace.startpage.set.target.hint": "앱 ID입니다. null을 입력해 지우면 상위 설정을 따릅니다.",
   "flows.actionInput.workspace.startpage.set.target.label": "시작 앱",
   "flows.actionInput.workspace.subscription.create.address.hint":
     "서버에서 접근 가능한 HTTPS 주소입니다. 내부 주소는 배포 환경에서 허용해야 합니다.",

@@ -14,7 +14,7 @@ export default {
   "admin.alertText.request": "{actor} hat den Export {id} für den Bereich {scope} angefordert.",
   "admin.alertText.requested": "{name} ({id}) hat den Export {exportId} der Organisationsdaten angefordert.",
   "admin.alertText.role": "Administratorberechtigung erteilt ({role})",
-  "admin.alertText.saml": "SAML 2.0-Anmeldung fehlgeschlagen",
+  "admin.alertText.saml": "SAML-2.0-Anmeldung fehlgeschlagen",
   "admin.alertText.samlFailures": "Fehlgeschlagene SAML-Anmeldungen bei Anbieter {provider}: {count, number}.",
   "admin.alertText.scope": "Organisationsdaten",
   "admin.alertText.signin": "Wiederholte fehlgeschlagene Anmeldungen ({count, number})",
@@ -40,7 +40,7 @@ export default {
   "admin.explain.narrowed":
     "{key} ({rule}): „{scope}“ ({own}) kann den strengeren Wert {value} aus „{source}“ nicht lockern.",
   "admin.explain.notSet": "[nicht festgelegt]",
-  "admin.explain.secretSet": "[Geheimnis festgelegt]",
+  "admin.explain.secretSet": "[Geheimer Wert festgelegt]",
   "admin.explain.stored": "Wert auf dieser Ebene festgelegt ({layer}).",
   "admin.exportSource.admin": "Verwaltung",
   "admin.exportSource.admin.description":
@@ -77,7 +77,7 @@ export default {
   "admin.incidentText.multiple": "Betriebsvorfall bei {component} · Zugehörige Signale: {count, number}",
   "admin.incidentText.open": "Vorfall in der Benachrichtigungszentrale der Admin-Konsole prüfen",
   "admin.incidentText.opened":
-    "Vorfall {severity} aus {count, plural, one {# zugehörigen Signal} other {# zugehörigen Signalen}} erstellt und an Personen mit der Berechtigung {privilege} weitergeleitet.",
+    "Vorfall {severity} aus {count, plural, one {# zugehörigem Signal} other {# zugehörigen Signalen}} erstellt und an Personen mit der Berechtigung {privilege} weitergeleitet.",
   "admin.incidentText.paused":
     "Datensynchronisierung {id} wegen Schemaabweichung pausiert (fehlende Spalten: {missing, number}, neue Spalten: {added, number}).",
   "admin.incidentText.predicted.budget_exhaustion":
@@ -97,16 +97,15 @@ export default {
   "admin.incidentText.security":
     "Sicherheitszentrale: {kind} ({count, plural, one {# Ereignis} other {# Ereignisse}}).",
   "admin.incidentText.stewards":
-    "Vorfall {severity} aus {count, plural, one {# zugehörigen Signal} other {# zugehörigen Signalen}} erstellt und an Personen mit der Berechtigung {privilege} und {stewards, plural, one {# zuständige Person} other {# zuständige Personen}} weitergeleitet.",
-  "admin.incidentText.task":
-    "Hintergrundaufgabe in die Warteschlange für unzustellbare Nachrichten verschoben ({label})",
+    "Vorfall {severity} aus {count, plural, one {# zugehörigem Signal} other {# zugehörigen Signalen}} erstellt und an Personen mit der Berechtigung {privilege} und {stewards, plural, one {# zuständige Person} other {# zuständige Personen}} weitergeleitet.",
+  "admin.incidentText.task": "Hintergrundaufgabe in die Fehlerwarteschlange verschoben ({label})",
   "admin.notify.emergencyStop.activated": "P0: Organisationsweiter Notstopp aktiviert",
   "admin.notify.emergencyStop.activatedBody":
-    "Aktiviert von {actor}. Grund: {reason}. Proaktive Starts des Arbeitsbereichsagenten und automatische AIOps-Korrekturen sind pausiert.",
+    "Aktiviert von {actor}. Grund: {reason}. Proaktive Starts des Arbeitsbereich-Agenten und automatische AIOps-Korrekturen sind pausiert.",
   "admin.notify.emergencyStop.lifted": "Organisationsweiter Notstopp aufgehoben",
   "admin.notify.emergencyStop.liftNote": " ({note})",
   "admin.notify.emergencyStop.liftedBody":
-    "Aufgehoben von {actor}{note}. Proaktive Starts des Arbeitsbereichsagenten und AIOps-Prüfläufe sind wieder möglich.",
+    "Aufgehoben von {actor}{note}. Proaktive Starts des Arbeitsbereich-Agenten und AIOps-Prüfläufe sind wieder möglich.",
   "admin.notify.incident.opened": "Betriebsstörung ({severity}): {title}",
   "admin.notify.incident.openedBody":
     "Die Störung der Komponente {component} wurde an Personen mit der Berechtigung {privilege} weitergeleitet. Öffnen Sie zur Diagnose die Benachrichtigungszentrale der Admin-Konsole.",
@@ -127,7 +126,7 @@ export default {
   "admin.patrol.age": "Die letzte geprüfte Sicherung wurde vor {hours, number} Std. abgeschlossen.",
   "admin.patrol.approaching": "TLS-Zertifikat läuft bald ab",
   "admin.patrol.backlog":
-    "Rückstau in Warteschlange erkannt (wartend: {queued, number}, fehlgeschlagen: {failed, number})",
+    "Rückstau in der Warteschlange erkannt (wartend: {queued, number}, fehlgeschlagen: {failed, number})",
   "admin.patrol.backupHeld":
     "Der Server ist nach der Wiederherstellung gesperrt. Führen Sie die Prüfung durch und heben Sie die Sperre auf.",
   "admin.patrol.backupMissing":
@@ -168,11 +167,11 @@ export default {
   "admin.patrol.prediction":
     "Das TLS-Zertifikat läuft in etwa {days, plural, one {# Tag} other {# Tagen}} ab ({date, date, medium}).",
   "admin.patrol.providerWarning": "Beeinträchtigte Verbindungen zu KI-Modellanbietern: {count, number}",
-  "admin.patrol.queueSummary": "Warteschlangen: wartend: {queued, number}, fehlgeschlagen: {failed, number}.",
+  "admin.patrol.queueSummary": "Warteschlangen: {queued, number} wartend, {failed, number} fehlgeschlagen.",
   "admin.patrol.queues": "Länge der Aufgabenwarteschlangen und Worker-Status",
   "admin.patrol.restore": "Wiederhergestellter Server bis zur Prüfung der Sicherung gesperrt",
   "admin.patrol.result":
-    "Runbook {skill}: {causes} (fehlgeschlagene Prüfungen: {failed, number}, vorgeschlagene Schritte zur Bestätigung: {count, number}).",
+    "Runbook {skill}: {causes} (fehlgeschlagene Prüfungen: {failed, number}, vorgeschlagene bestätigte Korrekturschritte: {count, number}).",
   "admin.patrol.short":
     "Das TLS-Zertifikat läuft in {days, plural, one {# Tag} other {# Tagen}} ab (unter dem Schwellenwert von 14 Tagen).",
   "admin.patrol.sync": "Pipelines für Datensynchronisierung und -import",
@@ -225,10 +224,10 @@ export default {
   "admin.posture.directory.admin_hygiene.title": "Administratorrechte minimieren und Beitritt regeln",
   "admin.posture.directory.scim.current": "Aktive Token: {count, number}",
   "admin.posture.directory.scim.fail":
-    "Kein Token für die eingehende SCIM 2.0-Bereitstellung ist aktiv. Konten müssen beim Austritt manuell gesperrt werden.",
-  "admin.posture.directory.scim.pass": "Eingerichtete aktive SCIM 2.0-Bereitstellungstoken: {count, number}.",
+    "Es ist kein Token für die eingehende SCIM-2.0-Bereitstellung aktiv. Konten müssen beim Austritt manuell gesperrt werden.",
+  "admin.posture.directory.scim.pass": "Eingerichtete aktive SCIM-2.0-Bereitstellungstoken: {count, number}.",
   "admin.posture.directory.scim.recommendation":
-    "Erstellen Sie ein SCIM 2.0-Bearer-Token mit begrenztem Geltungsbereich und verbinden Sie Okta, Microsoft Entra ID oder Google Cloud Identity, damit Sitzungen deaktivierter Mitarbeiter sofort enden.",
+    "Erstellen Sie ein SCIM-2.0-Bearer-Token mit begrenztem Geltungsbereich und verbinden Sie Okta, Microsoft Entra ID oder Google Cloud Identity, damit Sitzungen deaktivierter Mitarbeiter sofort enden.",
   "admin.posture.directory.scim.title": "Benutzeraustritte über eingehendes SCIM 2.0 automatisieren",
   "admin.posture.governance.retention.current": "Regeln: {rules, number}, Sperren: {holds, number}",
   "admin.posture.governance.retention.fail":
@@ -286,7 +285,7 @@ export default {
     "Die Vorfalldaten weisen auf einen Rückstau in der Warteschlange oder einen Worker-Ausfall hin.",
   "admin.runbook.backup": "Abschluss der letzten Sicherungen und Status der Wiederherstellungsprüfung prüfen",
   "admin.runbook.backupCause":
-    "Sicherungsziel nicht erreichbar, Anmeldedaten abgelaufen oder Speicherplatz beim Erstellen des Abzugs erschöpft.",
+    "Sicherungsziel nicht erreichbar, Anmeldedaten abgelaufen oder Speicherplatz beim Erstellen der Sicherung erschöpft.",
   "admin.runbook.backupFallback":
     "Prüfen Sie vor dem erneuten Start die Anmeldedaten des Objektspeichers und den freien Speicherplatz am Sicherungsziel.",
   "admin.runbook.backupInfo":
@@ -297,8 +296,8 @@ export default {
     "Prüfen Sie, ob die Sicherung fehlerfrei abgeschlossen wurde und die Archivprüfsumme stimmt.",
   "admin.runbook.bounceCause":
     "Die Rückläuferquote stieg unmittelbar nach Problemen bei der Authentifizierung oder Übertragung stark an.",
-  "admin.runbook.bounces": "Bei den letzten ausgehenden E-Mails wurden mehr Rückläufer oder Verzögerungen erkannt.",
-  "admin.runbook.breaker": "Schutzschalter und jüngsten Betriebszustand von {name} prüfen",
+  "admin.runbook.bounces": "Bei den letzten ausgehenden E-Mails wurden vermehrt Rückläufer oder Verzögerungen erkannt.",
+  "admin.runbook.breaker": "Circuit Breaker und aktuellen Betriebszustand von {name} prüfen",
   "admin.runbook.certAlert": "Die zugehörigen Vorfalldaten enthalten eine Warnung zum Zertifikatsablauf.",
   "admin.runbook.certCause":
     "Die automatische ACME-Erneuerung ist fehlgeschlagen oder ein manuell installiertes TLS-Zertifikat läuft bald ab.",
@@ -307,14 +306,14 @@ export default {
   "admin.runbook.certificate": "Ablauf aktiver TLS-Zertifikate für HTTPS, LAN und Gateway prüfen",
   "admin.runbook.cleanup": "Abgelaufene Exporte und Papierkorbeinträge bereinigen und Speicherlimits anpassen",
   "admin.runbook.cleanupFallback":
-    "Erweitern Sie das Hostvolume oder konfigurieren Sie einen S3-kompatiblen Objektspeicher (`WORKSPACE_STORAGE=s3`).",
+    "Erweitern Sie das Host-Volume oder konfigurieren Sie einen S3-kompatiblen Objektspeicher (`WORKSPACE_STORAGE=s3`).",
   "admin.runbook.cleanupInfo":
     "Löscht abgelaufene temporäre Exportarchive ohne rechtliche Aufbewahrungspflicht und senkt die Speichergrenzwerte pro Nutzer.",
   "admin.runbook.cleanupVerify":
     "Prüfen Sie, ob mehr Speicherplatz frei ist und der Datenträger voraussichtlich erst in über 60 Tagen voll ist.",
   "admin.runbook.collab": "WebSocket-Räume für die Live-Zusammenarbeit und Datenbankbereitschaft prüfen",
   "admin.runbook.collabCause":
-    "Neustart des Zusammenarbeitsdiensts, Engpass im Datenbankverbindungspool oder WebSocket-Leerlaufzeitüberschreitung am Proxy.",
+    "Neustart des Diensts für Zusammenarbeit, Engpass im Datenbank-Verbindungspool oder Leerlauf-Timeout für WebSockets am Proxy.",
   "admin.runbook.collabState": "Die Vorfalldaten zeigen eine Beeinträchtigung der gemeinsamen Bearbeitung.",
   "admin.runbook.contact":
     "Hinterlegter externer Kontakt: {contact}. Nur zur manuellen Kontaktaufnahme durch die zuständige Person. Keine automatischen E-Mails.",
@@ -324,7 +323,7 @@ export default {
   "admin.runbook.credentialCause": "Fehlerhafte externe Anmeldedaten ({issue}) verursachen wiederholte Ausfälle.",
   "admin.runbook.credentialIssue":
     "Problem mit den Anmeldedaten erkannt ({issue}). Die zuständige Person muss sie in der Admin-Konsole erneuern. Fordern Sie niemals Anmeldedaten externer Administratoren an.",
-  "admin.runbook.credentials": "Indikatoren für Anmeldedaten, Rückrufe und Synchronisierungsverzögerungen prüfen",
+  "admin.runbook.credentials": "Indikatoren für Anmeldedaten, Callbacks und Synchronisierungsverzögerungen prüfen",
   "admin.runbook.disk": "Host-Datenträgerkapazität und Speicherpoolnutzung prüfen",
   "admin.runbook.diskCause":
     "Binärobjekte, Exporte oder Aufnahmen nehmen stark zu oder abgelaufene Papierkorbeinträge und Arbeitskopien belegen den Speicherpool.",
@@ -341,22 +340,22 @@ export default {
   "admin.runbook.fallbackInfo":
     "Testet die fehlerhafte Anbieterverbindung und weist der betroffenen Rolle das konfigurierte Ersatzmodell zu.",
   "admin.runbook.fallbackVerify":
-    "Prüfen Sie, ob `models.connection.test` und die Aufrufe von Copilot und KI ohne Anbieterfehler abgeschlossen werden.",
+    "Prüfen Sie, ob `models.connection.test` erfolgreich ist und Copilot- sowie KI-Aufrufe ohne Anbieterfehler abgeschlossen werden.",
   "admin.runbook.held":
-    "Der Schutzschalter hat {name} isoliert, um die Abläufe im Arbeitsbereich zu schützen (angehaltene Ausführungen: {count, number}).",
+    "Der Schutzschalter hat {name} isoliert, um die Abläufe im Arbeitsbereich zu schützen ({count, plural, one {# Ausführung angehalten} other {# Ausführungen angehalten}}).",
   "admin.runbook.isolated": "Der Schutzschalter hat {name} isoliert, um die Abläufe im Arbeitsbereich zu schützen.",
-  "admin.runbook.mailCause": "Ausgehendes Mail-Relay oder Domainbestätigung prüfen.",
+  "admin.runbook.mailCause": "Das ausgehende Mail-Relay oder die Domainbestätigung muss überprüft werden.",
   "admin.runbook.mailDelivery": "Zustell- und Rückläuferdaten ausgehender E-Mails prüfen",
   "admin.runbook.mailTls": "Ablaufdatum des TLS-Zertifikats für den E-Mail-Transport prüfen",
   "admin.runbook.modelCause":
     "Ausfall oder Drosselung der Modell-API, widerrufener API-Schlüssel oder monatliche Ausgaben der Organisation nahe am Limit.",
-  "admin.runbook.modelState": "Fehler beim Modellanbieter, erhöhte Latenz oder Monatsbudgetschwelle überschritten.",
+  "admin.runbook.modelState": "Fehler beim Modellanbieter, erhöhte Latenz oder monatliche Budgetgrenze überschritten.",
   "admin.runbook.models": "Verfügbarkeit der Modellanbieter, Fehlerquoten und Budgetverbrauch prüfen",
   "admin.runbook.noBounces": "Die Vorfalldaten zeigen keinen sprunghaften Anstieg der Rückläufer.",
   "admin.runbook.noDrift": "Die Daten zeigen keine Änderung der DNS- oder DKIM-Einträge.",
   "admin.runbook.outside": "externe Verbindung",
   "admin.runbook.outsideCause":
-    "Die aufeinanderfolgenden Fehler am externen Endpunkt von {name} haben den Grenzwert des Schutzschalters überschritten.",
+    "Der externe Endpunkt für {name} hat aufeinanderfolgende Fehler zurückgegeben, die den Grenzwert des Schutzschalters überschreiten.",
   "admin.runbook.pause": "Fehlerhafte Datenverbindung testen und betroffene Abläufe pausieren",
   "admin.runbook.pauseFallback":
     "Erneuern Sie unter „Admin-Konsole › Apps › Datensynchronisierung“ die externen Anmeldedaten und bestätigen Sie die Schemaabweichung.",
@@ -370,7 +369,7 @@ export default {
   "admin.runbook.probeInfo":
     "Schaltet den Schutzschalter auf halboffen und sendet eine einzelne Leseanfrage. Bei Erfolg schließt der Schalter und die angehaltenen Abläufe werden fortgesetzt. Externe Systeme werden nicht repariert und externe Kontakte erhalten keine E-Mail.",
   "admin.runbook.probeVerify":
-    "Prüfen Sie, ob automation.health.get den Zustand breakerState === 'closed' meldet und angehaltene Abläufe fortgesetzt werden.",
+    "Prüfen Sie, ob automation.health.get den Zustand breakerState === 'closed' meldet und angehaltene Abläufe fortgesetzt wurden.",
   "admin.runbook.queueCause":
     "Worker-Prozess blockiert oder angehalten, Schutzschalter eines nachgelagerten Diensts geöffnet oder wiederholt fehlschlagende Aufgaben angestaut.",
   "admin.runbook.queueState":
@@ -386,7 +385,7 @@ export default {
   "admin.runbook.release":
     "Versionen der Clusterknoten prüfen und bei fehlerfreiem Zustand die Wiederherstellungssperre aufheben",
   "admin.runbook.releaseFallback":
-    "Stellen Sie nach dem Rollback-Verfahren BP44 den vor dem Upgrade geprüften Sicherungssnapshot wieder her.",
+    "Stellen Sie nach dem Rollback-Verfahren BP44 den vor dem Upgrade geprüften Sicherungs-Snapshot wieder her.",
   "admin.runbook.releaseInfo":
     "Prüft die Schemaintegrität auf allen Knoten und hebt die Sperre nach der Wiederherstellung auf, sobald alle Bereitschaftsprüfungen erfolgreich sind.",
   "admin.runbook.releaseVerify":
@@ -398,11 +397,12 @@ export default {
     "Erneuert das TLS-Zertifikat und lädt den HTTPS-Endpunkt neu, ohne aktive Datenbankverbindungen neu zu starten.",
   "admin.runbook.renewVerify":
     "Prüfen Sie, ob `admin.monitoring.health.get` eine Restlaufzeit des Zertifikats von mehr als 30 Tagen meldet.",
-  "admin.runbook.retry": "Behebbare Fehler erneut versuchen und dauerhaft fehlschlagende Aufträge abbrechen",
+  "admin.runbook.retry":
+    "Fehlgeschlagene, behebbare Aufgaben erneut ausführen und dauerhaft fehlschlagende Aufträge abbrechen",
   "admin.runbook.retryFallback":
     "Prüfen Sie den Worker-Prozess, starten Sie den Worker-Dienst neu oder prüfen Sie die Auslastung des Datenbankverbindungspools.",
   "admin.runbook.retryInfo":
-    "Stellt behebbare Aufgaben mit zunehmender Wartezeit erneut in die Warteschlange und isoliert wiederholt fehlschlagende Aufgaben. Ausgehende Ereignisse bleiben erhalten.",
+    "Stellt fehlgeschlagene, behebbare Aufgaben mit zunehmender Wartezeit erneut in die Warteschlange und isoliert wiederholt fehlschlagende Aufgaben. Ausgehende Ereignisse bleiben erhalten.",
   "admin.runbook.retryVerify":
     "Prüfen Sie, ob sich die Warteschlange leert und die Verzögerung im Postausgang unter 10 Sekunden sinkt.",
   "admin.runbook.revoke": "Verdächtige Sitzungen beenden und Bestätigung in zwei Schritten erzwingen",
@@ -425,7 +425,7 @@ export default {
   "admin.runbook.saveFallback":
     "Prüfen Sie das WebSocket-Zeitlimit am Reverse-Proxy und starten Sie den Prozess `apps/collab` neu.",
   "admin.runbook.saveInfo":
-    "Prüft den gemeinsamen Speicher und stellt sicher, dass Editoren mit ungespeicherten Änderungen ohne Datenverlust wieder verbunden werden.",
+    "Prüft den Zustand des Kollaborationsspeichers und stellt sicher, dass Editorsitzungen mit ungespeicherten Änderungen ohne Datenverlust wieder verbunden werden.",
   "admin.runbook.saveVerify":
     "Prüfen Sie die Betriebsbereitschaft und ob Dokumentänderungen in allen Clients erhalten bleiben.",
   "admin.runbook.state.degraded": "Eingeschränkt",
@@ -456,7 +456,7 @@ export default {
   "admin.stop.note": "Hinweis: {note}",
   "admin.stop.open": "Benachrichtigungszentrale der Admin-Konsole öffnen",
   "admin.stop.reason": "Grund: {reason}",
-  "admin.verify.breaker": "Der Schutzschalter ist geschlossen. Fortgesetzte pausierte Ausführungen: {count, number}.",
+  "admin.verify.breaker": "Der Schutzschalter wurde geschlossen. Pausierte Ausführungen fortgesetzt: {count, number}.",
   "admin.verify.breakerOpen": "Der Schutzschalter bleibt zum Schutz der Abläufe geöffnet.",
   "admin.verify.collaboration": "Der Dienst für die Zusammenarbeit ist bereit und die Datenbank ist verbunden.",
   "admin.verify.confirmed": "Die Live-Prüfung hat die Wiederherstellung bestätigt. {detail}",
@@ -467,11 +467,11 @@ export default {
   "admin.verify.next": "Nächster Runbook-Schritt ({id}): {title}. Ausweichlösung: {fallback}",
   "admin.verify.no": "Nein",
   "admin.verify.noConnection": "Die Vorfalldaten enthalten keine zu prüfende connectionId.",
-  "admin.verify.noModel": "Keine aktive KI-Modellverbindung zum Testen vorhanden.",
+  "admin.verify.noModel": "Es ist keine aktivierte KI-Modellverbindung zum Testen konfiguriert.",
   "admin.verify.noProviders": "Zustandsdaten der Modellanbieter sind nicht verfügbar.",
   "admin.verify.noSecurity": "Die Anmeldesicherheit konnte nicht geprüft werden.",
   "admin.verify.noSync": "Zustandsdaten der Automatisierung sind nicht verfügbar.",
-  "admin.verify.noTls": "Kein aktives TLS-Zertifikat oder betriebsbereiter Mailtransport gefunden.",
+  "admin.verify.noTls": "Kein aktives TLS-Zertifikat oder betriebsbereiter E-Mail-Transport gefunden.",
   "admin.verify.notReady": "Bereit: {ready}. Datenbank verbunden: {database}.",
   "admin.verify.notVerified": "Die Prüfung nach der Maßnahme konnte die Wiederherstellung nicht bestätigen.",
   "admin.verify.paused": "Durch bestätigte AIOps-Korrektur angehalten",
