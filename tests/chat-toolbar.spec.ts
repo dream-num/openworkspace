@@ -531,8 +531,24 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
         "<strong>Report</strong><svg><text>Net profit</text></svg><a href='https://example.com/2026'>More</a>",
         "Report Net profit More",
       );
-      await expect(box).toHaveValue("Report Net profit More");
+      await expect(box).toHaveText("Report Net profit More");
+      await expect(box.locator("strong")).toHaveText("Report");
+      await box.press("ControlOrMeta+Enter");
+      const report = message(timeline(ada), "Net profit More");
+      await expect(report.locator(".ch-text strong")).toHaveText("Report");
+      await expect(report.locator(".ch-text")).toHaveText("Report Net profit More");
+      await paste("<b>Plan</b>", "Plan or Plan");
+      await expect(box).toHaveValue("Plan or Plan");
       await box.press("ControlOrMeta+a");
+      await paste("<b>Plan</b>", "Planet");
+      await expect(box).toHaveValue("Planet");
+      await box.press("ControlOrMeta+a");
+      const tail = "x".repeat(4084);
+      await paste(`<h2>Title</h2><ul><li>A</li><li>B</li><li>${tail}</li></ul>`, `Title\nA\nB\n${tail}`);
+      await expect(box.locator("strong")).toHaveText("Title");
+      await expect(box).toContainText(tail);
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
       const long = "x".repeat(4095);
       await paste("<b>" + long + "</b>", long);
       await expect(box).toHaveValue(long);
@@ -589,6 +605,18 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       );
       await expect(box.locator("strong")).toHaveText("Index");
       await expect(box).toHaveText("Index About Help");
+      await expect(box.locator(".ch-draft-link")).toHaveText(["About", "Help"]);
+      await box.press("ControlOrMeta+Enter");
+      const index = message(timeline(ada), "Index About Help");
+      await expect(index.locator(".ch-text a")).toHaveText(["About", "Help"]);
+      await expect(index.locator(".ch-text a").first()).toHaveAttribute("href", "https://example.org/about");
+      await paste(
+        "<b>Store</b><br><input placeholder='Search' value='Private'><br><img alt='Cover'>",
+        "Store\nSearch\nCover",
+      );
+      await expect(box.locator("strong")).toHaveText("Store");
+      await expect(box).toContainText("Search");
+      await expect(box).not.toContainText("Private");
       await box.press("ControlOrMeta+a");
       await box.press("Backspace");
       await paste(

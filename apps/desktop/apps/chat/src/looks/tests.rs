@@ -224,13 +224,67 @@ fn paste_keeps_only_visible_words_and_web_destinations_and_names_nobody() {
 #[test]
 fn a_link_address_cannot_replace_missing_selection_text() {
     let html = "<strong>Report</strong><svg><text>Net profit</text></svg><a href='https://example.com/2026'>More</a>";
-    assert!(Looks::html(html, "Report Net profit More").is_none());
+    let recovered = Looks::html(html, "Report Net profit More").unwrap();
+    assert_eq!(recovered.sent().text, "*Report* Net profit More");
     let all = Looks::html(html, "Report\nMore").unwrap();
     assert!(all.look_of(0).has(Mark::Bold));
     assert!(all.text.ends_with("https://example.com/2026"));
     let nav = "<b>Index</b> <a href='https://example.org/about'>About</a> <a href='https://example.org/help'>Help</a>";
     let links = Looks::html(nav, "Index About Help").unwrap();
-    assert_eq!(links.sent().text, "*Index* About Help");
+    assert_eq!(
+        links.sent().text,
+        "*Index* [About](https://example.org/about) [Help](https://example.org/help)"
+    );
+}
+
+#[test]
+fn gaps_never_add_hidden_words_or_guess_between_identical_runs() {
+    let html = "<b>Team</b><input placeholder='Hidden' value='Private'><em>Ready</em>";
+    let pasted = Looks::html(html, "Team 📅 Ready").unwrap();
+    assert_eq!(pasted.sent().text, "*Team* 📅 _Ready_");
+    assert!(Looks::html("<b>Plan</b>", "Plan or Plan").is_none());
+    assert!(Looks::html("<b>Plan</b>", "Planet").is_none());
+    assert!(Looks::html("<b>Plan</b> Plan", "Plan revised").is_none());
+    assert!(Looks::html("<pre>Plan</pre>", "Plan B").is_none());
+    assert!(Looks::html("<input value='Private'><b>Other</b>", "Visible").is_none());
+    let matching =
+        "<ul><li>Store</li></ul><input placeholder='Search' value='Private'><br><img alt='Cover'>";
+    let pasted = Looks::html(matching, "Store\nSearch\nCover").unwrap();
+    assert_eq!(pasted.sent().text, "- Store\nSearch\nCover");
+}
+
+#[test]
+fn generated_bullets_never_cost_the_end_of_a_long_selection() {
+    let tail = "x".repeat(text::LIMIT - 12);
+    let html = format!("<h2>Title</h2><ul><li>A</li><li>B</li><li>{tail}</li></ul>");
+    let plain = format!("Title\nA\nB\n{tail}");
+    let recovered = Looks::html(&html, &plain).unwrap();
+    assert_eq!(recovered.text, plain);
+    assert_eq!(recovered.sent().text, format!("*Title*\nA\nB\n{tail}"));
+}
+
+#[test]
+fn navigation_keeps_only_valid_unstyled_labels_within_the_budget() {
+    let html = concat!(
+        "<a href='https://example.org/a'>About</a> ",
+        "<a href='https://example.org/b'>Help</a> ",
+        "<a href='https://user@example.org/'>Account</a> ",
+        "<a href='https://example.org/c'><b>News</b></a>"
+    );
+    let pasted = Looks::html(html, "About Help Account News").unwrap();
+    assert_eq!(
+        pasted.sent().text,
+        "[About](https://example.org/a) [Help](https://example.org/b) Account *News*"
+    );
+    let words = "x".repeat(text::LIMIT - 12);
+    let html = format!("<b>{words}</b> <a href='https://example.org'>More</a>");
+    assert_eq!(
+        Looks::html(&html, &format!("{words} More"))
+            .unwrap()
+            .sent()
+            .text,
+        format!("*{words}* More")
+    );
 }
 
 #[test]
@@ -302,7 +356,8 @@ fn image_labels_require_the_full_copied_text() {
     assert_eq!(with.sent().text, "*Weather* Cloudy today");
     let without = Looks::html(html, "Weather today").unwrap();
     assert!(!without.text.contains("Cloudy"));
-    assert!(Looks::html(html, "Weather Sunny today").is_none());
+    let sunny = Looks::html(html, "Weather Sunny today").unwrap();
+    assert_eq!(sunny.sent().text, "*Weather* Sunny today");
     for label in ["© 2026 Store", "Cloudy ☁️", "Plan 🇨🇳"] {
         let mixed = html.replace("Cloudy", label);
         assert!(
