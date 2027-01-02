@@ -131,6 +131,21 @@ fn device() -> String {
 }
 
 fn main() {
+    // The Windows uninstaller asks before removing the server. This entry point always keeps the data.
+    #[cfg(windows)]
+    if std::env::args_os()
+        .skip(1)
+        .eq([std::ffi::OsStr::new("--remove-local-server")])
+    {
+        use ows_computer::local::{Local, Maintenance};
+        if Local::of_this_computer()
+            .maintain(&Maintenance::Remove { data: false })
+            .is_err()
+        {
+            std::process::exit(1);
+        }
+        return;
+    }
     let start = Start::read(std::env::args().skip(1));
     if start.version {
         return println!("{}", ows_client::VERSION);

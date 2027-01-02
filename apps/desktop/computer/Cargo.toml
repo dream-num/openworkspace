@@ -20,6 +20,8 @@ getrandom.workspace = true
 # The tray uses the same brand image formats as the desktop's apps.
 image = { workspace = true, features = ["gif", "jpeg", "webp"] }
 ring.workspace = true
+# Take the launcher's existing exclusive lock before touching a stopped server's files.
+rusqlite.workspace = true
 semver.workspace = true
 serde.workspace = true
 serde_json.workspace = true

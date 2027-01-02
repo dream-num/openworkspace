@@ -11,6 +11,7 @@ ManifestSupportedOS all
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
+!include "nsDialogs.nsh"
 
 !define NAME "Open Workspace"
 !define EXE "Open Workspace.exe"
@@ -43,6 +44,7 @@ AutoCloseWindow true
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW WithoutButtons
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "$(UNINSTALLS)"
+UninstPage custom un.LocalServer un.ConfirmLocal
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
@@ -56,8 +58,141 @@ LangString RUNNING ${LANG_SIMPCHINESE} "Open Workspace 正在运行。请按 Ctr
 LangString UNINSTALLS ${LANG_ENGLISH} "The files in your sync folder that are on this computer stay here. What is only in Drive leaves the folder and stays in Drive."
 LangString UNINSTALLS ${LANG_SIMPCHINESE} "同步文件夹中已在这台电脑上的文件会保留。仅在云端硬盘的文件会从文件夹中移除，但仍在云端硬盘里。"
 
-LangString CONTENT ${LANG_ENGLISH} "The workspace on this computer is removed too. Delete what is in it as well?$\n$\nIf you keep it, it is there again when you install Open Workspace and open it."
-LangString CONTENT ${LANG_SIMPCHINESE} "这台电脑上的工作区也会移除。是否同时删除里面的内容？$\n$\n如果保留，以后重新安装 Open Workspace 并打开它时，内容还在。"
+LangString SERVER_TITLE ${LANG_ENGLISH} "Local workspace"
+LangString SERVER_TITLE ${LANG_SIMPCHINESE} "本机工作区"
+LangString SERVER_LEAD ${LANG_ENGLISH} "Only the workspace on this computer is affected."
+LangString SERVER_LEAD ${LANG_SIMPCHINESE} "仅影响这台电脑上的本机工作区，其他工作区不受影响。"
+LangString SCOPE ${LANG_ENGLISH} "What to uninstall"
+LangString SCOPE ${LANG_SIMPCHINESE} "卸载范围"
+LangString WORKSPACE_DATA ${LANG_ENGLISH} "Workspace data"
+LangString WORKSPACE_DATA ${LANG_SIMPCHINESE} "工作区数据"
+LangString STOP ${LANG_ENGLISH} "The local server will stop. Reinstall it to open the workspace again."
+LangString STOP ${LANG_SIMPCHINESE} "本机服务器将停止运行。重新安装后即可打开工作区。"
+LangString TEAM ${LANG_ENGLISH} "Team access is enabled. Removing the server will disconnect everyone."
+LangString TEAM ${LANG_SIMPCHINESE} "团队访问已开启。卸载本机服务器会断开所有同事的连接。"
+LangString PRIVATE ${LANG_ENGLISH} "Accounts, messages and files stay on this computer by default."
+LangString PRIVATE ${LANG_SIMPCHINESE} "默认保留所有成员的账号、消息和文件。"
+LangString LOST ${LANG_ENGLISH} "Everyone will lose their accounts, messages and files. Only a backup can restore them."
+LangString LOST ${LANG_SIMPCHINESE} "所有成员的账号、消息和文件都将被删除，只能从备份恢复。"
+LangString BOTH ${LANG_ENGLISH} "Uninstall the desktop app and local server"
+LangString BOTH ${LANG_SIMPCHINESE} "卸载客户端和本机服务器"
+LangString CLIENT ${LANG_ENGLISH} "Uninstall only the desktop app"
+LangString CLIENT ${LANG_SIMPCHINESE} "仅卸载客户端"
+LangString KEEP ${LANG_ENGLISH} "The server and its data stay here. Reinstall the app to manage the server."
+LangString KEEP ${LANG_SIMPCHINESE} "保留本机服务器和工作区数据。重新安装客户端即可管理服务器。"
+LangString SERVING ${LANG_ENGLISH} "Team access can continue until you sign out of Windows or restart. Reinstall the desktop app to manage or restart the server."
+LangString SERVING ${LANG_SIMPCHINESE} "注销 Windows 或重启前，团队仍可访问。重装客户端可启动或管理服务器。"
+LangString ERASE ${LANG_ENGLISH} "Permanently delete local workspace data too"
+LangString ERASE ${LANG_SIMPCHINESE} "同时永久删除本机工作区数据"
+LangString ERASE_CONFIRM ${LANG_ENGLISH} "Permanently delete the workspace for everyone? Its accounts, messages and files can only be recovered from a backup."
+LangString ERASE_CONFIRM ${LANG_SIMPCHINESE} "确定永久删除本机工作区？所有成员的账号、消息和文件将被删除，只能从备份恢复。"
+LangString BUSY ${LANG_ENGLISH} "Could not remove the local server. Close other clients and try again. For an older server, turn off team access first."
+LangString BUSY ${LANG_SIMPCHINESE} "无法卸载本机服务器。请关闭其他客户端后重试。旧版服务器请先关闭团队访问。"
+LangString DATA_ERROR ${LANG_ENGLISH} "Some workspace data could not be deleted. Check the local workspace folder before trying again."
+LangString DATA_ERROR ${LANG_SIMPCHINESE} "未能删除全部工作区数据。请检查本机工作区文件夹后重试。"
+
+Var Both
+Var ClientOnly
+Var DeleteData
+Var KeepServer
+Var Purge
+Var Shared
+Var Detail
+Var DataDetail
+
+Function un.DataChoice
+  Pop $0
+  ${NSD_GetState} $DeleteData $0
+  ${If} $0 == ${BST_CHECKED}
+    ${NSD_SetText} $DataDetail "$(LOST)"
+  ${Else}
+    ${NSD_SetText} $DataDetail "$(PRIVATE)"
+  ${EndIf}
+FunctionEnd
+
+Function un.Choices
+  Pop $0
+  ${NSD_GetState} $ClientOnly $KeepServer
+  ${If} $KeepServer == ${BST_CHECKED}
+    ${NSD_Uncheck} $DeleteData
+    EnableWindow $DeleteData 0
+    ${NSD_SetText} $DataDetail "$(PRIVATE)"
+    ${If} $Shared == 1
+      ${NSD_SetText} $Detail "$(SERVING)"
+    ${Else}
+      ${NSD_SetText} $Detail "$(KEEP)"
+    ${EndIf}
+  ${Else}
+    EnableWindow $DeleteData 1
+    ${If} $Shared == 1
+      ${NSD_SetText} $Detail "$(TEAM)"
+    ${Else}
+      ${NSD_SetText} $Detail "$(STOP)"
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
+Function un.LocalServer
+  ${IfNot} ${FileExists} "${LOCAL}\program\start.mjs"
+  ${AndIfNot} ${FileExists} "${LOCAL}\data\*.*"
+    Abort
+  ${EndIf}
+  !insertmacro MUI_HEADER_TEXT "$(SERVER_TITLE)" "$(SERVER_LEAD)"
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == error
+    MessageBox MB_OK|MB_ICONSTOP "$(BUSY)"
+    Quit
+  ${EndIf}
+  StrCpy $Purge 0
+  StrCpy $Shared 0
+  StrCpy $KeepServer 0
+  ${If} ${FileExists} "${LOCAL}\data\team\team-access.json"
+    StrCpy $Shared 1
+  ${EndIf}
+  ${If} ${FileExists} "${LOCAL}\program\start.mjs"
+    ${NSD_CreateGroupBox} 0 0 100% 75u "$(SCOPE)"
+    Pop $0
+    ${NSD_CreateRadioButton} 10u 13u 93% 13u "$(BOTH)"
+    Pop $Both
+    ${NSD_CreateRadioButton} 10u 30u 93% 13u "$(CLIENT)"
+    Pop $ClientOnly
+    ${NSD_CreateLabel} 10u 48u 93% 25u ""
+    Pop $Detail
+    ${NSD_Check} $Both
+    ${NSD_OnClick} $Both un.Choices
+    ${NSD_OnClick} $ClientOnly un.Choices
+    StrCpy $1 80
+  ${Else}
+    StrCpy $1 0
+  ${EndIf}
+  ${NSD_CreateGroupBox} 0 "$1u" 100% 54u "$(WORKSPACE_DATA)"
+  Pop $0
+  IntOp $1 $1 + 13
+  ${NSD_CreateCheckbox} 10u "$1u" 93% 13u "$(ERASE)"
+  Pop $DeleteData
+  ${NSD_OnClick} $DeleteData un.DataChoice
+  IntOp $1 $1 + 17
+  ${NSD_CreateLabel} 10u "$1u" 93% 22u "$(PRIVATE)"
+  Pop $DataDetail
+  ${If} ${FileExists} "${LOCAL}\program\start.mjs"
+    Push $Both
+    Call un.Choices
+  ${EndIf}
+  nsDialogs::Show
+FunctionEnd
+
+Function un.ConfirmLocal
+  ${NSD_GetState} $DeleteData $Purge
+  ${If} $Purge == ${BST_CHECKED}
+    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "$(ERASE_CONFIRM)" /SD IDNO IDYES erase
+    ${NSD_Uncheck} $DeleteData
+    ${NSD_SetText} $DataDetail "$(PRIVATE)"
+    StrCpy $Purge 0
+    Abort
+    erase:
+  ${EndIf}
+FunctionEnd
 
 ; Back, Next and Cancel have nothing to do here.
 Function WithoutButtons
@@ -157,6 +292,38 @@ SectionEnd
 ; What the client keeps of the workspace goes too. The person's own files, such as a synchronized folder, stay.
 Section "Uninstall"
   Call un.WaitForTheClient
+  ; Silent upgrades and removals must not disconnect an active team or discard data.
+  ${If} ${Silent}
+    ${If} ${FileExists} "${LOCAL}\data\team\team-access.json"
+    ${OrIf} ${FileExists} "${LOCAL}\data\local-host.json"
+      StrCpy $KeepServer 1
+    ${EndIf}
+  ${ElseIf} $Shared != 1
+  ${AndIf} ${FileExists} "${LOCAL}\data\team\team-access.json"
+    ; Access changed after the page opened. Do not disconnect anyone without warning.
+    MessageBox MB_OK|MB_ICONSTOP "$(BUSY)"
+    Abort
+  ${EndIf}
+  ${If} $KeepServer != ${BST_CHECKED}
+  ${AndIf} ${FileExists} "${LOCAL}\*.*"
+    ClearErrors
+    ExecWait '"$INSTDIR\${EXE}" --remove-local-server' $0
+    ${If} ${Errors}
+    ${OrIf} $0 != 0
+      MessageBox MB_OK|MB_ICONSTOP "$(BUSY)" /SD IDOK
+      SetErrorLevel 1
+      Abort
+    ${EndIf}
+    ${If} $Purge == ${BST_CHECKED}
+      RMDir /r "${LOCAL}\data"
+      ${If} ${FileExists} "${LOCAL}\data\*.*"
+        MessageBox MB_OK|MB_ICONSTOP "$(DATA_ERROR)" /SD IDOK
+        SetErrorLevel 1
+        Abort
+      ${EndIf}
+      RMDir "${LOCAL}"
+    ${EndIf}
+  ${EndIf}
   ; Explorer forgets the synced folder. What is only in Drive stays there, and files that are here are ordinary ones.
   ExecWait '"$INSTDIR\${EXE}" --forget-folders'
   Delete "$SMPROGRAMS\${NAME}.lnk"
@@ -175,22 +342,4 @@ Section "Uninstall"
   DeleteRegKey HKCU "${UNINSTALL}"
   RMDir /r "$INSTDIR"
   RMDir /r "$LOCALAPPDATA\Open Workspace"
-  ; A shared workspace can still be serving after the client exits. Preserve its program and data.
-  ${If} ${FileExists} "${LOCAL}\data\team\team-access.json"
-    Return
-  ${EndIf}
-  ${If} ${FileExists} "${LOCAL}\data\local-host.json"
-    Return
-  ${EndIf}
-  ; What the person made in it goes only when they say so.
-  ${If} ${FileExists} "${LOCAL}\data\*.*"
-    MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(CONTENT)" /SD IDNO IDNO keeps
-    RMDir /r "${LOCAL}\data"
-    keeps:
-  ${EndIf}
-  RMDir /r "${LOCAL}\program"
-  RMDir /r "${LOCAL}\program.new"
-  Delete "${LOCAL}\download.part"
-  Delete "${LOCAL}\local.json"
-  RMDir "${LOCAL}"
 SectionEnd

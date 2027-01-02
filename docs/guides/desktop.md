@@ -54,6 +54,25 @@ Use **Manage access › Turn off team access** to disconnect other devices. You 
 
 For a service that starts before anyone signs in, turn off team access, quit the app and back up the entire `Open Workspace Local/data/team` directory. Follow the [server installation guide](installation.md) with a private copy of that directory and the same server version. Keep the original offline and verify sign-in and files before distributing a new address.
 
+### Back up, stop or remove this server
+
+Open **Settings › This computer › Workspace on this computer**. These controls apply only to a server installed by this desktop app. A standalone server and workspaces you joined by address are unaffected. Tell teammates before interrupting their connections.
+
+- **Stop local server** closes the workspace and disconnects everyone. Open the workspace again to restart it with the same settings.
+- **Back up workspace** stops the server and copies the workspace to a new **Open Workspace Backup** folder in the private directory you choose. Choose a different location if that name already exists. The copy contains unencrypted files and keys. Keep it outside the installation, app data and synced folders. Open the workspace again after the copy finishes.
+- **Uninstall local server** removes the server program and turns off team access. By default the accounts, messages and files stay on this computer. Reinstall from the desktop app to use them again. Permanent deletion requires a separate confirmation.
+
+To restore a backup, stop the server and quit the client. Keep the original data folder separately. With the same server version, put the contents of **Open Workspace Backup** in an empty `Open Workspace Local/data` folder for the same system user. Open the workspace and verify accounts and files before enabling team access again.
+
+### Uninstall the desktop app
+
+Files already downloaded to your sync folder stay on this computer. Cloud-only files stay in Drive.
+
+- **Windows** — quit the app and use its uninstaller in Windows Settings. If a local server is installed, choose to remove it too or keep it. Silent removal keeps shared or running servers and never deletes workspace data.
+- **macOS and Linux** — use **Settings › This computer › Prepare to uninstall** first. Choose which parts to keep. Once the app quits, move it to the Trash on macOS or use the package manager on Linux. Removing the application directly skips the questions and leaves the local server and data in the user profile.
+
+If you keep a running team server it can continue serving until system sign-out or restart. Reinstall the desktop app to manage or restart it. A server installed by the desktop app does not become a system service. If removal fails, close other clients. For an older server, turn off team access first and retry.
+
 ## On an organization's computers
 
 Install the ordinary package and say which workspace it is for. The client then begins with that address and one button to sign in. People can still enter another address, and nobody is signed in by it.
@@ -66,10 +85,6 @@ Install the ordinary package and say which workspace it is for. The client then 
 | Linux | A line `WorkspaceAddress=https://work.example.com` in `/etc/open-workspace/desktop.conf` |
 
 Whoever downloads the client for Windows from the workspace's own server needs none of this: the server puts its address into the file's name, and the client reads it there.
-
-## Removing it
-
-On Windows, use the system's list of apps. It removes what the client keeps and asks about the content of a workspace on your own computer. On macOS and Linux, first choose **Settings › This computer › Remove everything**, then delete the app. The files of your sync folder stay on the computer.
 
 ## The command line
 

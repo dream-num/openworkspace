@@ -7,6 +7,104 @@ use ring::{
     signature::{Ed25519KeyPair, KeyPair},
 };
 
+/// An isolated installation, without a client session or a system service.
+fn installed_server() -> (Folder, Local) {
+    let folder = Folder::new("local-maintenance");
+    let local = Local::at(folder.0.join("server"));
+    fs::create_dir_all(local.program()).unwrap();
+    fs::write(local.program().join("start.mjs"), "").unwrap();
+    fs::create_dir_all(local.data().join("team/files")).unwrap();
+    fs::write(local.data().join("team/files/one"), "content").unwrap();
+    fs::write(local.data().join("local.json"), "{}").unwrap();
+    fs::write(local.team_marker(), "{}").unwrap();
+    (folder, local)
+}
+
+#[test]
+fn an_offline_backup_leaves_out_host_state_and_never_overwrites_a_previous_copy() {
+    let (folder, local) = installed_server();
+    let backup = Maintenance::Backup(folder.0.clone());
+    assert!(local.maintain(&Maintenance::Backup(local.data())).is_err());
+    local.maintain(&backup).unwrap();
+    let copy = folder.0.join("Open Workspace Backup");
+    assert!(copy.join("local.json").is_file());
+    assert!(!copy.join("lock").exists());
+    assert!(!copy.join("team/team-access.json").exists());
+    assert!(local.sharing());
+    fs::write(local.data().join("team/files/one"), "changed").unwrap();
+    assert_eq!(
+        local.maintain(&backup).unwrap_err().kind(),
+        io::ErrorKind::AlreadyExists
+    );
+    assert_eq!(
+        fs::read_to_string(copy.join("team/files/one")).unwrap(),
+        "content"
+    );
+}
+
+#[test]
+fn an_uninstall_cannot_take_the_backup_with_the_client() {
+    let (folder, local) = installed_server();
+    let client = folder.0.join("client");
+    let package = folder.0.join("application");
+    let destination = |path: &Path| local.backup_outside(path, &client, Some(&package));
+    for path in [&local.root, &client, &package] {
+        let nested = path.join("nested");
+        fs::create_dir_all(&nested).unwrap();
+        for unsafe_folder in [path, &nested] {
+            assert_eq!(
+                destination(unsafe_folder).unwrap_err().kind(),
+                io::ErrorKind::InvalidInput
+            );
+        }
+    }
+    assert_eq!(
+        destination(&folder.0).unwrap(),
+        folder.0.canonicalize().unwrap().join(BACKUP_FOLDER)
+    );
+}
+
+#[test]
+fn uninstall_keeps_content_but_never_restores_team_access_without_consent() {
+    let (folder, local) = installed_server();
+    let other = folder.0.join("standalone");
+    fs::write(&other, "unrelated").unwrap();
+    fs::write(local.data().join("local-host.json"), "old process").unwrap();
+    local.maintain(&Maintenance::Stop).unwrap();
+    assert!(!local.has_host() && local.sharing());
+    assert!(local.program().exists());
+    local
+        .maintain(&Maintenance::Remove { data: false })
+        .unwrap();
+    assert!(!local.sharing() && !local.program().exists());
+    assert!(local.data().join("team/files/one").is_file());
+    local.maintain(&Maintenance::Remove { data: true }).unwrap();
+    assert!(!local.root.exists());
+    assert_eq!(fs::read_to_string(other).unwrap(), "unrelated");
+}
+
+#[test]
+fn removal_waits_for_the_current_server_to_drain_before_touching_its_files() {
+    let (_folder, local) = installed_server();
+    let lock = rusqlite::Connection::open(local.data().join("lock")).unwrap();
+    lock.execute_batch("BEGIN EXCLUSIVE").unwrap();
+    let id = "d43cb485-973e-43af-b6b9-641cdbdf8148";
+    let host = serde_json::json!({ "stop": id });
+    fs::write(local.data().join("local-host.json"), host.to_string()).unwrap();
+    let request = local.data().join(format!("stop-{id}"));
+    let retiring = local.clone();
+    let remove = thread::spawn(move || retiring.maintain(&Maintenance::Remove { data: false }));
+    let until = Instant::now() + Duration::from_secs(5);
+    while !request.exists() && Instant::now() < until {
+        thread::sleep(Duration::from_millis(10));
+    }
+    assert!(request.exists() && local.sharing() && local.program().exists());
+    drop(lock);
+    remove.join().unwrap().unwrap();
+    assert!(!request.exists() && !local.has_host());
+    assert!(!local.program().exists() && local.has_data());
+}
+
 /// Stands in for Node.js and for `start.mjs`, and says what the first line of the data says it should.
 #[cfg(unix)]
 const NODE: &str = r#"#!/bin/sh
@@ -203,11 +301,13 @@ fn it_is_put_in_place_started_ended_and_taken_away() {
     let held = local.held();
     assert!(held.program > 0 && held.data > 0);
 
-    local.remove(false).unwrap();
+    local
+        .maintain(&Maintenance::Remove { data: false })
+        .unwrap();
     assert!(local.here().is_none() && local.has_data());
-    local.remove(true).unwrap();
+    local.maintain(&Maintenance::Remove { data: true }).unwrap();
     assert!(!local.root.exists());
-    local.remove(true).unwrap();
+    local.maintain(&Maintenance::Remove { data: true }).unwrap();
 }
 
 #[cfg(unix)]

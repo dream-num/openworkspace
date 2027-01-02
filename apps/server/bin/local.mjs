@@ -226,7 +226,7 @@ export async function startLocal(root, args = process.argv.slice(2)) {
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(signal, () => void leave());
   function idle() {
     if (!detached || host?.attached()) return;
-    if (!ready || !team?.status().origin) void leave();
+    if (!ready || !team?.status().origin || host?.stopRequested()) void leave();
   }
   function detach() {
     if (detached) return;

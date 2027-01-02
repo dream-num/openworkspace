@@ -278,12 +278,10 @@ pub enum Ended {
     Moved(Option<Route>),
     /// They go to another workspace and stay signed in to this one, which is open until the other one is.
     Elsewhere(Elsewhere),
-    /// They take the workspace on this computer off it, and with `data` what they made in it.
-    LocalRemoved {
-        data: bool,
-    },
-    /// They take everything the client keeps off this computer, and the client ends.
-    AllRemoved,
+    /// They stop, back up or remove the desktop-managed server.
+    Maintain(crate::local::Maintenance),
+    /// Clear this client's sessions and quit. None leaves the server running.
+    AllRemoved(Option<crate::local::Maintenance>),
 }
 
 /// Where the person goes from the workspace that is open.

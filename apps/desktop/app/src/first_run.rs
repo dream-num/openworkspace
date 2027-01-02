@@ -291,7 +291,7 @@ impl FirstRun {
             );
         let here = Here::of(cx);
         let changed = cx.observe(&here, |this, _, cx| {
-            if matches!(this.step, Step::Local) {
+            if matches!(this.step, Step::Local | Step::Address | Step::Known(_)) {
                 cx.notify();
             }
         });
@@ -975,6 +975,12 @@ impl FirstRun {
         self.exchange(link.address.clone(), move |client| client.follow(&link), cx);
     }
 
+    /// Maintenance closes the workspace without signing out or immediately restarting its server.
+    pub fn pause_local(&mut self, cx: &mut Context<Self>) {
+        self.before = None;
+        self.enter_another(cx);
+    }
+
     pub fn sign_out(&mut self, cx: &mut Context<Self>) {
         let Step::Connected(connected) = &self.step else {
             return;
@@ -998,14 +1004,31 @@ impl FirstRun {
 
     /// Takes everything the client keeps off this computer, and ends it: somebody is about to delete the program. What
     /// is in their folder for syncing are their own files, and stays.
-    pub fn remove_all(&mut self, cx: &mut Context<Self>) {
-        let here = Here::of(cx);
-        if here.read(cx).sharing() {
-            return;
-        }
-        let all = workspaces::all(&self.services.store);
-        here.update(cx, |here, cx| here.remove(true, cx));
+    pub fn remove_all(&mut self, server: Option<local::Maintenance>, cx: &mut Context<Self>) {
         self.go(Step::waiting("removing"), cx);
+        if let Some(action) = server {
+            let done = Here::of(cx).update(cx, |here, cx| here.maintain(action, cx));
+            cx.spawn(async move |this, cx| {
+                let ok = done.await;
+                let _ = this.update(cx, |this, cx| {
+                    if ok {
+                        this.clear_client(cx);
+                    } else {
+                        this.fail(
+                            Problem::new("shell.local.maintenanceFailed", String::new()),
+                            cx,
+                        );
+                    }
+                });
+            })
+            .detach();
+        } else {
+            self.clear_client(cx);
+        }
+    }
+
+    fn clear_client(&mut self, cx: &mut Context<Self>) {
+        let all = workspaces::all(&self.services.store);
         self.aside(
             move |services| {
                 for known in all {
@@ -1016,16 +1039,7 @@ impl FirstRun {
                 }
                 services.store.place()
             },
-            move |_, folder, cx| {
-                cx.spawn(async move |_, cx| {
-                    // The program of the workspace on this computer has thousands of files.
-                    while here.read_with(cx, |here, _| here.is_under_way()) {
-                        cx.background_executor().timer(QUIET).await;
-                    }
-                    cx.update(|cx| crate::end_for_good(folder, cx));
-                })
-                .detach();
-            },
+            |_, folder, cx| crate::end_for_good(folder, cx),
             cx,
         );
     }
@@ -1579,6 +1593,14 @@ impl FirstRun {
     }
 
     fn body(&self, page: Div, cx: &mut Context<Self>) -> AnyElement {
+        if matches!(self.step, Step::Address | Step::Known(_))
+            && let local::State::Under {
+                stage: local::Stage::Maintenance(task),
+                ..
+            } = &Here::of(cx).read(cx).state
+        {
+            return page.child(self.waits(task, None, cx)).into_any_element();
+        }
         match &self.step {
             Step::Address => self.newcomer(page, cx),
             Step::Demo(_) => unreachable!("the demo fills the window"),
@@ -1606,7 +1628,7 @@ impl FirstRun {
             Step::Local => self.local_body(page, cx),
             Step::Waiting { text, hint } => page
                 .child(self.waits(text, *hint, cx))
-                .child(self.actions(None, true, cx)),
+                .child(self.actions(None, *text != "removing", cx)),
             Step::Plain(address) => {
                 let to = address.clone();
                 let lead = self.text_at("plain.lead", &address.name());
