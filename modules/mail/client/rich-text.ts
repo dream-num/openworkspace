@@ -382,6 +382,7 @@ export function htmlToPlainText(html: string): string {
   let inBlock = false;
   let blockHadContent = false;
   let blockTrailingBr = false;
+  let itemStart = false;
   let cells = 0;
   let cell: string | undefined;
 
@@ -428,6 +429,9 @@ export function htmlToPlainText(html: string): string {
     const [, closing, rawName] = match;
     if (!rawName) continue;
     const name = rawName.toLowerCase();
+    // Docs puts paragraphs inside list items. Keep the first one on its marker's line.
+    const afterMarker = itemStart && !rawText.trim() && (name === "p" || name === "div");
+    itemStart = name === "li" && !closing;
     if (name === "table" && !closing && !current) inBlock = false;
     if (name === "tr") cells = 0;
     if (name === "td" || name === "th") {
@@ -470,7 +474,7 @@ export function htmlToPlainText(html: string): string {
     }
     if (BLOCK_TAGS.has(name)) {
       if (!closing) {
-        if (inBlock || current) flushLine();
+        if (!afterMarker && (inBlock || current)) flushLine();
         inBlock = true;
         blockHadContent = false;
         blockTrailingBr = false;
