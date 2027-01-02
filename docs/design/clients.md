@@ -8,7 +8,8 @@ A client is anything a person uses the workspace through. Four kinds exist, and 
 | --- | --- | --- |
 | The page, on a desktop and on a phone | This repository: `apps/web` and the client packages | The HTTP API, the collaboration endpoint, the links |
 | The desktop client | This repository: `apps/desktop`, in Rust ([decision 0139](../decisions/0139-native-desktop-client.md)) | The same, plus the live channel; signed in with a session the page hands over |
-| iOS and Android apps | Repositories of their own | The same, plus sign-in for apps, push and a live channel |
+| The iOS and Android clients | This repository: `apps/mobile`, planned ([decision 0159](../decisions/0159-native-phone-and-tablet-clients.md), [design](mobile.md)) | The same, plus push; signed in with a session the page hands over |
+| Apps by others | Repositories of their own | The same, plus sign-in for apps, push and a live channel |
 | Programs: assistants, scripts, flows | Anywhere | MCP and the HTTP API ([guides/mcp.md](../guides/mcp.md)) |
 
 No client gets a way in the others do not have. A native app is one more caller of the published protocols, not a second backend.
@@ -41,6 +42,8 @@ Univer 1.6.0 adds the PDF page overview, editing tools and print menu on a phone
 Each comes back when a Univer release adds its mobile part, with no change here but the list in `phone.<product>.ts`; `modules/office/client/phone.test.ts` fails on the upgrade that brings one and names it. Drive and the file apps share their file actions across form factors. On a phone they start in list view, put search above the files, keep New within reach, and open navigation in a modal drawer. A person can choose grid view on the phone independently of their desktop preference. The signed-in mobile web comparisons are tracked in [Drive](../ui/drive.md#on-a-phone) and [the Office home pages](../ui/home.md#on-a-phone).
 
 ## 2. The protocols native apps speak
+
+The workspace's own clients for phones and tablets sign in as the person and are described in [their design](mobile.md). What follows holds for them and for apps by others, except that only those use OAuth and the embedded editor.
 
 Univer has no native SDK, so an app draws lists, navigation and notifications natively and opens documents in a WebView on the page's mobile editors. Everything else is protocol:
 

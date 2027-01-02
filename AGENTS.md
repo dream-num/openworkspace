@@ -71,6 +71,7 @@ An area's `AGENTS.md` says only what differs there. The one nearest to the file 
 | [`apps/worker`](apps/worker/README.md) | Long work off the API: delivery of events, import and export, covers, model calls | W7, W14, N5 |
 | [`apps/cli`](apps/cli/README.md) | The workspace from a terminal, over the HTTP API | W9, X2, X7, EN3 |
 | [`apps/desktop`](apps/desktop/README.md) | The desktop client for macOS, Windows and Linux, in Rust with GPUI | DT1 to DT9 |
+| [`apps/mobile`](apps/mobile/README.md) | The clients for iPhone, iPad and Android phones and tablets, in Swift and Kotlin with a shared core | MB1 to MB12 |
 | [`engines`](engines/README.md) | What costs performance, in Rust | The first Rust engine's package |
 | [`interfaces`](interfaces/README.md) | Tokens, skin, arrangement and frames as packs that can be exchanged; `google` is the default | U1 to U4 |
 
@@ -131,7 +132,7 @@ A piece of work is done when all of these hold:
 - **Keep everyday work independent of Projects.** Each app must work on its own and with other apps when Projects is disabled. For example, a person can create a task in Chat, plan time for it in Calendar and finish it in Tasks without setting up a project.
   - Reuse the owning app's capabilities and views through the workspace's ports and contribution points. Keep one identity and one source of truth for each item. Projects adds context such as milestones, dependencies and project-specific stages.
   - Linking an existing item never expands access to it. Check access at the source for each viewer. When changing a project integration, test the everyday path with Projects off. With it on, verify that shared fields stay consistent across live views, local changes stay local and unlinking preserves the original.
-- **TypeScript only.** Page, server and scripts. Where native speed is needed, follow [decision 0001](docs/decisions/0001-stack.md); do not start a service in another language. Rust is written in `engines/` and in the desktop client, `apps/desktop` ([decision 0139](docs/decisions/0139-native-desktop-client.md)).
+- **TypeScript only.** Page, server and scripts. Where native speed is needed, follow [decision 0001](docs/decisions/0001-stack.md); do not start a service in another language. Rust is written in `engines/` and in the desktop client, `apps/desktop` ([decision 0139](docs/decisions/0139-native-desktop-client.md)). Swift and Kotlin are written in `apps/mobile` alone, beside its shared core ([decision 0159](docs/decisions/0159-native-phone-and-tablet-clients.md)).
 - **Node runs the server code as it is** (`--experimental-strip-types`): no `enum`, no parameter properties, no namespaces, no decorators; type imports use `import type`; relative imports end in `.ts`.
 - **The first script carries manifests only.** Heavy things (editors, the SDK, large libraries) load with `import()`. The size check stops what breaks this.
 - **Univer SDK.** All `@univerjs/*`, `@univerjs-pro/*` and `@univer-cli/*` packages are pinned to one exact version. Use the installed type declarations and [dream-num/skills](https://github.com/dream-num/skills) for the API; do not write it from memory. The SDK appears only in `modules/office/client` and in the server modules that need it.

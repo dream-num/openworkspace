@@ -226,7 +226,7 @@ The [deployment profiles](design/cluster.md#1-tiers) use one set of packages and
 
 ## Clients: phones and apps of their own
 
-From [design/clients.md](design/clients.md) and [decision 0013](decisions/0013-clients.md). The page has two form factors, and the iOS and Android apps are built in repositories of their own on the protocols below.
+From [design/clients.md](design/clients.md) and [decision 0013](decisions/0013-clients.md). The page has two form factors, and the iOS and Android [clients](#the-phone-and-tablet-clients) and apps by others are built on the protocols below.
 
 | Id | Package | Needs | Must pass | Status |
 | --- | --- | --- | --- | --- |
@@ -258,6 +258,25 @@ From [decision 0139](decisions/0139-native-desktop-client.md). The client is `ap
 | DT7 | The Workspace Agent on the computer, the command line installed with the client, Approvals, Projects, Flows and Workbench, and the person's own security | `apps/desktop`, copilot, cli | DT3 | DAT-20 to DAT-22 | in progress ([#1747](https://github.com/dream-num/openworkspace/issues/1747), [#1751](https://github.com/dream-num/openworkspace/pull/1751)) |
 | DT8 | Calls and Meet: capture, sending and receiving, the call window, sharing the screen with sound | `apps/desktop`, meet | DT2, DT3 | DAT-23 to DAT-25 | in progress ([#1748](https://github.com/dream-num/openworkspace/issues/1748), [#1751](https://github.com/dream-num/openworkspace/pull/1751)) |
 | DT9 | Release: packages and signatures, the download and "Open in the desktop app" for everyone on the page, updates from the workspace, crash reports on request, and optional team access for a local accounts workspace, the whole client accepted on the three systems | `apps/desktop`, workflows, guides | DT3; its last step DT4 to DT8 | DAT-26 to DAT-28 | in progress ([#1742](https://github.com/dream-num/openworkspace/issues/1742), [#1751](https://github.com/dream-num/openworkspace/pull/1751)) |
+
+## The phone and tablet clients
+
+From [decision 0159](decisions/0159-native-phone-and-tablet-clients.md). The clients are `apps/mobile`, for iPhone, iPad and Android phones and tablets. Their scenarios (MAT) are in [the design](design/mobile.md#acceptance). MB4 to MB9 start once MB3's interfaces are merged and run side by side. Each package covers iOS and Android. Nothing is released before MB12.
+
+| Id | Package | Area | Needs | Must pass | Status |
+| --- | --- | --- | --- | --- | --- |
+| MB1 | The foundation: decision, design, drawings of the shell, a conversation and a sheet, and the two projects with their workflow | `apps/mobile`, docs | K1 to K5, DT1 | MAT-01 | in progress ([#1949](https://github.com/dream-num/openworkspace/issues/1949)) |
+| MB2 | The trials: the desktop's core on phones, an editor with native tools, a call on real phones | `apps/mobile`, core, client-core, office | MB1 | MAT-02 to MAT-04 | planned |
+| MB3 | The shell: signing in, several workspaces, going from place to place, both arrangements, search, notifications and push, settings, the person's security, the store on the device | `apps/mobile`, core, identity, notifications | MB2 | MAT-05 to MAT-08 | planned |
+| MB4 | Communication: Chat, Mail, Contacts and Groups | `apps/mobile` | MB3 | MAT-09 | planned |
+| MB5 | Time: Calendar, To-dos and Workbench | `apps/mobile` | MB3 | MAT-10 | planned |
+| MB6 | Files: Drive, the homes of documents, previews, pictures, Sites and Knowledge | `apps/mobile` | MB3 | MAT-11 | planned |
+| MB7 | Work and agents: Approvals, Projects, Flows, Forms, Copilot and the Workspace Agent | `apps/mobile` | MB3 | MAT-12 | planned |
+| MB8 | The editors: native tools for the seven kinds of documents, and editing without a network. Univer's input and interfaces for it are UH1 and UH2 of [the design](design/mobile.md#writing) | `apps/mobile`, office, client-core | MB2, MB3 | MAT-13 | planned |
+| MB9 | Calls and Meet, with what follows a meeting | `apps/mobile`, rtc, notifications | MB2, MB3 | MAT-14, MAT-15 | planned |
+| MB10 | The system: sharing into the workspace, files for other apps, widgets, shortcuts | `apps/mobile` | MB4, MB6 | MAT-16 | planned |
+| MB11 | Tablets: columns, dragging, two windows, keyboard, pointer and pencil, app by app | `apps/mobile` | MB4 to MB8 | MAT-17 | planned |
+| MB12 | Release: the stores, signing, privacy statements, crash reports on request, the whole client accepted on devices | `apps/mobile`, workflows, guides | MB4 to MB11 | MAT-18 | planned |
 
 ## Programs and agents
 
