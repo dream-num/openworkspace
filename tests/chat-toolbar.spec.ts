@@ -539,9 +539,11 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
         '<p class="UniverNormal" data-copy-id="selection"><b>Plan</b></p><p>Next</p><p></p>',
         "Plan 🚀\nNext\n",
       );
-      await expect(box).toContainText("🚀");
       await expect(box.locator("strong")).toHaveText("Plan");
       await box.press("ControlOrMeta+a");
+      await box.press("ControlOrMeta+c");
+      const lines = await ada.evaluate(async () => navigator.clipboard.readText());
+      expect(lines.replaceAll("\r\n", "\n").trimEnd()).toBe("Plan 🚀\nNext");
       await box.press("Backspace");
       await expect(box).toHaveValue("");
       await box.fill("**Plan** today");
@@ -561,7 +563,6 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await box.press("ControlOrMeta+c");
       const copied = await ada.evaluate(async () => navigator.clipboard.readText());
       expect(copied.replaceAll("\r\n", "\n")).toBe(grid);
-      await box.press("Backspace");
       await box.press("ControlOrMeta+v");
       await expect(box.locator("td")).toHaveText(["North", "", "Ready"]);
       await box.press("ControlOrMeta+Enter");
