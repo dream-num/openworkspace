@@ -128,6 +128,37 @@ impl Composer {
             return;
         };
         match event.keystroke.key.as_str() {
+            "c" if event.keystroke.modifiers.secondary(cx) => {
+                let mut range = block.span;
+                if self.pen.visual.is_some() {
+                    // The first row's Markdown span omits its quote or list prefix.
+                    range.start = self.pen.looks.text[..range.start]
+                        .rfind('\n')
+                        .map_or(0, |at| at + 1);
+                }
+                let part = self.pen.looks.part(&range);
+                let source = part.sent().text;
+                if let Some(order) = block.table {
+                    let Some((text, html)) = self
+                        .pen
+                        .visual
+                        .as_ref()
+                        .and_then(|visual| visual.copy_table(order))
+                    else {
+                        return;
+                    };
+                    super::publish_copy(text, &source, &html, cx);
+                } else if self.pen.visual.is_some() {
+                    let Some(code) = super::Visual::read(&part, 0) else {
+                        return;
+                    };
+                    let words = &code.active().looks;
+                    super::publish_copy(words.text.clone(), &source, &super::rich_html(words), cx);
+                } else {
+                    let html = super::rich_html(&part);
+                    super::publish_copy(part.text, &source, &html, cx);
+                }
+            }
             "delete" | "backspace" => self.delete_block(block, window, cx),
             "escape" => self.field.update(cx, |field, cx| field.focus(window, cx)),
             _ => return,

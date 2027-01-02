@@ -222,6 +222,46 @@ fn paste_keeps_only_visible_words_and_web_destinations_and_names_nobody() {
 }
 
 #[test]
+fn a_link_address_cannot_replace_missing_selection_text() {
+    let html = "<strong>Report</strong><svg><text>Net profit</text></svg><a href='https://example.com/2026'>More</a>";
+    assert!(Looks::html(html, "Report Net profit More").is_none());
+    let all = Looks::html(html, "Report\nMore").unwrap();
+    assert!(all.look_of(0).has(Mark::Bold));
+    assert!(all.text.ends_with("https://example.com/2026"));
+    let nav = "<b>Index</b> <a href='https://example.org/about'>About</a> <a href='https://example.org/help'>Help</a>";
+    let links = Looks::html(nav, "Index About Help").unwrap();
+    assert_eq!(links.sent().text, "*Index* About Help");
+}
+
+#[test]
+fn minutes_keep_unstyled_paragraphs_and_the_end_of_each_list_item() {
+    let html = concat!(
+        "<p role='heading' aria-level='1'></p><p class='UniverNormal'></p>",
+        "<ul><li><p class='UniverNormal'><strong>Action</strong></p>",
+        "<ul><li><p class='UniverNormal'></p></li><li><p>Source</p></li></ul></li></ul>"
+    );
+    let plain = "Minutes\nOverview\nAction item\nDue tomorrow\nSource";
+    let part = Looks::html(html, plain).unwrap();
+    assert_eq!(
+        part.sent().text,
+        "*Minutes*\nOverview\n- *Action* item\n- Due tomorrow\n- Source"
+    );
+}
+
+#[test]
+fn an_empty_document_heading_recovers_only_its_matching_line() {
+    let html = "<p role='heading' aria-level='1'></p><ul><li><p>Next week</p></li></ul>";
+    let part = Looks::html(html, "Review\nNext week").unwrap();
+    assert_eq!(part.text, "Review\n- Next week");
+    assert!(part.look_of(0).has(Mark::Bold));
+    assert!(Looks::html(html, "Other\nUnrelated").is_none());
+
+    let html = "<p class='UniverNormal'><b>Plan</b></p><p>Next</p><p></p>";
+    let part = Looks::html(html, "Plan 🚀\nNext\n").unwrap();
+    assert_eq!(part.sent().text, "*Plan* 🚀\nNext");
+}
+
+#[test]
 fn html_replaces_the_selection_without_disturbing_existing_names() {
     use crate::draft::Draft;
     let source = "old @Ada";
@@ -253,6 +293,53 @@ fn html_replaces_the_selection_without_disturbing_existing_names() {
     let start = units(edit.text.split_once('@').unwrap().0) as i64;
     assert_eq!(send.mentions.unwrap()[0].start, start);
     assert_eq!(edit.mentions.unwrap()[0].start, start);
+}
+
+#[test]
+fn image_labels_require_the_full_copied_text() {
+    let html = "<p><strong>Weather</strong> <img alt='Cloudy'> today</p>";
+    let with = Looks::html(html, "Weather Cloudy today").unwrap();
+    assert_eq!(with.sent().text, "*Weather* Cloudy today");
+    let without = Looks::html(html, "Weather today").unwrap();
+    assert!(!without.text.contains("Cloudy"));
+    assert!(Looks::html(html, "Weather Sunny today").is_none());
+    for label in ["© 2026 Store", "Cloudy ☁️", "Plan 🇨🇳"] {
+        let mixed = html.replace("Cloudy", label);
+        assert!(
+            !Looks::html(&mixed, "Weather today")
+                .unwrap()
+                .text
+                .contains(label)
+        );
+    }
+    for label in ["🇨🇳", "1️⃣", "👩🏽‍💻", ":3d_fire:"] {
+        let mixed = html.replace("Cloudy", label);
+        assert!(
+            Looks::html(&mixed, "Weather today")
+                .unwrap()
+                .text
+                .contains(label)
+        );
+    }
+}
+
+#[test]
+fn web_table_cells_keep_their_boundaries_across_paragraphs() {
+    let html = "<table><tr><th>Plan</th><th>Price</th></tr><tr><th><svg></svg></th><td><p>Day</p><p>Pass</p></td><td>5</td></tr><tr><td><br></td></tr></table>";
+    let plain = "Plan\tPrice\nDay\n\nPass\n5";
+    assert_eq!(
+        Looks::html(html, plain).unwrap().text,
+        "Plan\tPrice\nDay Pass\t5"
+    );
+    let more = format!("Details\n{plain}");
+    assert!(Looks::html(html, &more).is_none());
+
+    // The browser adds list markers and extra paragraph breaks around the table.
+    let article =
+        "<h2>News</h2><ul><li>Rates</li></ul><table><tr><td>A</td><td>B</td></tr></table>";
+    let selection = Looks::html(article, "News\nRates\nA\tB").unwrap();
+    assert!(selection.is_styled());
+    assert_eq!(selection.text, "News\n- Rates\nA\tB");
 }
 
 #[test]

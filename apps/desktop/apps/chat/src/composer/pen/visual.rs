@@ -303,6 +303,41 @@ impl Visual {
         (piece.code && range == (0..piece.looks.text.len())).then(|| piece.span.clone())
     }
 
+    /// A selected grid has two public representations. Office can choose the HTML
+    /// and plain editors can still recover the same number of columns, including blanks.
+    pub(super) fn copy_table(&self, order: usize) -> Option<(String, String)> {
+        if order >= self.tables {
+            return None;
+        }
+        let mut text = String::new();
+        let mut html = "<table>".to_owned();
+        for piece in &self.pieces {
+            let Some(cell) = &piece.cell else { continue };
+            if cell.order != order {
+                continue;
+            }
+            if cell.column == 0 {
+                html.push_str("<tr>");
+                if cell.row > 0 {
+                    text.push('\n');
+                }
+            } else {
+                text.push('\t');
+            }
+            text.push_str(&piece.looks.text);
+            let tag = if cell.row == 0 { "th" } else { "td" };
+            html.push_str(&format!(
+                "<{tag}>{}</{tag}>",
+                super::rich_html(&piece.looks)
+            ));
+            if cell.column + 1 == cell.width {
+                html.push_str("</tr>");
+            }
+        }
+        html.push_str("</table>");
+        Some((text, html))
+    }
+
     pub fn plain(&self, text: &str) -> Looks {
         let mut plain = Looks::default();
         let mut last = 0;
@@ -433,6 +468,27 @@ pub(super) fn table(
         }
     }
     (units(&result) <= LIMIT).then_some(result)
+}
+
+/// Only the contiguous tab-separated rows are a grid. Keep the rest of the selection styled.
+pub(super) fn mixed_sheet(part: &Looks) -> Option<Looks> {
+    let text = &part.text;
+    let start = text[..text.find('\t')?].rfind('\n').map_or(0, |at| at + 1);
+    let last = text.rfind('\t')?;
+    let end = text[last..].find('\n').map_or(text.len(), |at| last + at);
+    if start == 0 && end == text.len() {
+        return None;
+    }
+    let mut grid = sheet(&text[start..end])?;
+    if start > 0 {
+        grid.insert(0, '\n');
+    }
+    if end < text.len() {
+        grid.push('\n');
+    }
+    let mut result = part.clone();
+    result.put(start..end, &Looks::of(&grid, Look::default()));
+    Some(result)
 }
 
 pub(super) fn sheet(plain: &str) -> Option<String> {
@@ -858,6 +914,27 @@ fn editable_lines_above_a_table_keep_their_source_positions() {
         assert_eq!(piece.source(piece.local(&(at..at))), at..at);
         assert_eq!(visual.plain(&text).text, format!("{lines}A\tB\n1\t2"));
     }
+}
+
+#[test]
+fn a_mail_grid_keeps_the_following_action_item() {
+    let html = "<table><tr><td>A</td><td></td><td>C</td></tr></table><div><b>Next</b></div>";
+    let pasted = Looks::html(html, "A\t\tC\nNext").unwrap();
+    let part = mixed_sheet(&pasted).unwrap();
+    assert_eq!(part.text, "| A |  | C |\n| --- | --- | --- |\n\nNext");
+    assert!(part.is_styled());
+}
+
+#[test]
+fn a_quoted_table_copies_only_its_own_grid() {
+    let text = "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n> | X | Y |\n> | --- | --- |\n> | C | |";
+    let visual = Visual::read(&Looks::read(text, &[]), 0).unwrap();
+    let (plain, html) = visual.copy_table(1).unwrap();
+    assert_eq!(plain, "X\tY\nC\t");
+    assert_eq!(
+        html,
+        "<table><tr><th>X</th><th>Y</th></tr><tr><td>C</td><td></td></tr></table>"
+    );
 }
 
 #[test]

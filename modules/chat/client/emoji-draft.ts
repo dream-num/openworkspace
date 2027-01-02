@@ -1,5 +1,15 @@
 import { imageEmojiPattern, imageEmojiUrl } from "@open-workspace/chat-contracts";
+import { text } from "@open-workspace/intl/text";
 import type { TextSelection } from "./mentions.ts";
+
+export function isSingleEmoji(value: string) {
+  const token = value.trim();
+  if (imageEmojiUrl(token)) return true;
+  // Count joined families, flags, skin tones and keycaps as one visible character.
+  return (
+    /^(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|[\d#*]\uFE0F?\u20E3)/u.test(token) && text.count(token) === 1
+  );
+}
 
 // A native editing position for each image. Genuine spaces are never expanded:
 // the offsets below belong only to images parsed from the canonical draft.

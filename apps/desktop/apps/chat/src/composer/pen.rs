@@ -32,6 +32,97 @@ const DRAWN: &str = "look:";
 /// What stands before a message's own text beside the words on the clipboard.
 const COPIED: &str = "ows-chat-message:";
 
+/// Export only visible runs, never editor metadata or markup typed as text.
+fn rich_html(part: &Looks) -> String {
+    fn escaped(text: &str) -> String {
+        text.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+    }
+    let runs = part.runs();
+    let mut html = String::new();
+    let mut at = 0;
+    if part.text.contains('\n') && !runs.iter().any(|(_, look)| look.block) {
+        for line in part.text.split('\n') {
+            let end = at + line.len();
+            let content = if line.is_empty() {
+                "<br>".into()
+            } else {
+                rich_html(&part.part(&(at..end)))
+            };
+            html.push_str(&format!("<div>{content}</div>"));
+            at = end + 1;
+        }
+        return html;
+    }
+    for (range, look) in runs {
+        html.push_str(&escaped(&part.text[at..range.start]).replace('\n', "<br>"));
+        at = range.end;
+        let mut run = escaped(&part.text[range]);
+        if look.block {
+            run = format!("<pre>{run}</pre>");
+        } else {
+            run = run.replace('\n', "<br>");
+            for mark in look.marks() {
+                let tag = match mark {
+                    Mark::Bold => "strong",
+                    Mark::Italic => "i",
+                    Mark::Strike => "s",
+                    Mark::Underline => "u",
+                    Mark::Code => "code",
+                    Mark::Color(ink) => {
+                        if let Some((name, _)) = crate::format::COLORS
+                            .iter()
+                            .find(|(_, color)| *color == ink)
+                        {
+                            run = format!(
+                                r#"<span data-chat-color="{name}" style="color:{name}">{run}</span>"#
+                            );
+                        }
+                        continue;
+                    }
+                };
+                run = format!("<{tag}>{run}</{tag}>");
+            }
+        }
+        html.push_str(&run);
+    }
+    html.push_str(&escaped(&part.text[at..]).replace('\n', "<br>"));
+    html
+}
+
+fn publish_copy(text: String, source: &str, html: &str, cx: &mut App) {
+    let words = ClipboardString {
+        text,
+        metadata: Some(format!("{COPIED}{source}")),
+    };
+    cx.write_to_clipboard(ClipboardItem {
+        entries: vec![ClipboardEntry::String(words)],
+    });
+    #[cfg(windows)]
+    if !cx.is_test() {
+        // SAFETY: The sequence number does not require an open clipboard.
+        let sequence =
+            unsafe { windows::Win32::System::DataExchange::GetClipboardSequenceNumber() };
+        if let Some(item) = cx.read_from_clipboard() && item.entries.iter().any(|entry| {
+            matches!(entry, ClipboardEntry::String(s) if s.metadata.as_deref().and_then(|m| m.strip_prefix(COPIED)) == Some(source))
+        }) {
+            super::clipboard::add_html(html, sequence);
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = html;
+}
+
+#[test]
+fn rich_clipboard_escapes_text_and_keeps_paragraphs() {
+    let part = Looks::read("*Plan* <x> &\n_next_", &[]);
+    assert_eq!(
+        rich_html(&part),
+        "<div><strong>Plan</strong> &lt;x&gt; &amp;</div><div><i>next</i></div>"
+    );
+}
+
 type Widths = std::collections::BTreeMap<usize, Vec<Pixels>>;
 
 /// How the message stood before a change.
@@ -572,13 +663,8 @@ impl Composer {
         if part.text.is_empty() || sent.text == part.text {
             return false;
         }
-        let words = ClipboardString {
-            text: part.text,
-            metadata: Some(format!("{COPIED}{}", sent.text)),
-        };
-        cx.write_to_clipboard(ClipboardItem {
-            entries: vec![gpui::ClipboardEntry::String(words)],
-        });
+        let html = rich_html(&part);
+        publish_copy(part.text, &sent.text, &html, cx);
         if cut {
             self.write_at(chosen, "", window, cx);
         }
@@ -638,9 +724,9 @@ impl Composer {
         if in_cell {
             part = visual::cell_input(&part);
         } else if has_rich
-            && plain.contains('\t')
-            && let Some(grid) = visual::sheet(&plain)
-            && part.text == plain
+            && part.text.contains('\t')
+            && (part.text == plain || (copied.is_none() && !part.is_styled()))
+            && let Some(grid) = visual::sheet(&part.text)
         {
             let start = self.pen.chosen.start;
             let end = self.pen.chosen.end;
@@ -657,6 +743,11 @@ impl Composer {
                 ""
             };
             part = Looks::of(&format!("{before}{grid}{after}"), Look::default());
+        } else if has_rich
+            && part.text == plain.trim_end_matches('\n')
+            && let Some(mixed) = visual::mixed_sheet(&part)
+        {
+            part = mixed;
         }
         let previous_mode = self.formats;
         let mut automatic = has_rich && (part.is_styled() || part.text != plain);

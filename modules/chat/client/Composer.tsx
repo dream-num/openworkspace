@@ -103,7 +103,7 @@ import type { CaptureOffer } from "./Capture";
 import { sameRecordingPlace, screenRecording } from "./capture-recording";
 import { nameOf } from "./conversation-name";
 import { ConversationFileAccess } from "./Dialogs";
-import { draftPattern, emojiDraft, emojiSpace } from "./emoji-draft";
+import { draftPattern, emojiDraft, emojiSpace, isSingleEmoji } from "./emoji-draft";
 import { useEmojiCompletion } from "./EmojiCompletion";
 import { formatMarkdown, formatSelection } from "./formatting";
 import { Formatting, InsertLink, TableSize } from "./FormattingToolbar";
@@ -117,7 +117,6 @@ import {
   cellAt,
   cellInput,
   insertBlock,
-  sheetTable,
   tableAt,
   tableData,
   tableText,
@@ -130,7 +129,7 @@ import type { ComposerDraft, TextSelection } from "./mentions";
 import { agentPortrait, Avatar, External } from "./Message";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
 import { Quote } from "./Quote";
-import { emojiAlt, pastedRich } from "./rich-clipboard";
+import { pastedRich } from "./rich-clipboard";
 import { changeRich, readRich, styleAt, styled, toggleMark, withMark, writeRich } from "./rich-draft";
 import type { RichDraft } from "./rich-draft";
 import { breakLine, formatLines, lineFormat } from "./rich-lines";
@@ -722,6 +721,12 @@ export function Composer({
     if (active >= 0) document.getElementById(`${pickerId}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, pickerId]);
 
+  // Restoring the caret after a paste is not a request to complete a trailing ":" or "@".
+  const nativePaste = useRef<ComposerDraft | undefined>(undefined);
+  function suggestAtSelection(value: string, start: number, end: number) {
+    if (paste?.after !== writing && nativePaste.current !== writing) suggest(value, start, end);
+  }
+
   function suggest(value: string, caret: number, end = caret) {
     if (composingText.current || end !== caret || inCodeFence(value.slice(0, caret))) {
       setMention(undefined);
@@ -953,7 +958,11 @@ export function Composer({
       nextSelection.current = { start: input.caret, end: input.caret, direction: "none", nativeValue: element.value };
     }
     write(next);
-    suggest(input.text, input.caret);
+    if (type === "insertFromPaste") {
+      nativePaste.current = next;
+      setMention(undefined);
+      completion.close();
+    } else suggest(input.text, input.caret);
   }
 
   useImperativeHandle(activeSurface ? appPicker : null, () => () => {
@@ -1440,7 +1449,7 @@ export function Composer({
     const { fragment, plain, files, rendition, missing, overflow } = pastedContent(
       event.clipboardData,
       MAX_ATTACHMENTS - attached.length,
-      emojiAlt,
+      isSingleEmoji,
     );
     if (canAttachFiles && overflow) {
       event.preventDefault();
@@ -1448,13 +1457,16 @@ export function Composer({
       return;
     }
     // Office's tab-separated flavor preserves blank cells, including trailing ones, across styled headings.
-    const { start, end } = selection();
+    const { start, end } = (editor.current && readRange(editor.current, true)) ?? selection();
     const literal = isEphemeral || inCodeFence(text.slice(0, start));
-    const inCell = tableAt(visual?.tables ?? [], start);
-    const sheet =
-      !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
-    const imported = literal || sheet ? undefined : pastedRich(fragment, plain);
-    const cell = inCell && cellInput(imported?.text ?? plain, imported?.styles);
+    const table = tableAt(visual?.tables ?? [], start);
+    // A selection spanning a grid replaces it. Only flatten input inside a single cell.
+    const inCell =
+      table && (start === end || (end < bounds(table).end && cellAt(text, table, start) === cellAt(text, table, end)));
+    const content = literal ? undefined : pastedRich(fragment, plain, !inCell);
+    const sheet = content && "sheet" in content ? content.sheet : undefined;
+    const imported = content && "text" in content ? content : undefined;
+    const cell = inCell ? cellInput(imported?.text ?? plain, imported?.styles) : undefined;
     const value = sheet ? insertBlock(model.text, start, end, sheet) : (cell?.text ?? imported?.text ?? plain);
     setPaste(undefined);
     if (!value && !files.length) {
@@ -2227,7 +2239,7 @@ export function Composer({
                 saved.current = range;
                 setCursor(range);
                 field.current?.setSelectionRange(view.toField(range.start), view.toField(range.end));
-                suggest(model.text, range.start, range.end);
+                suggestAtSelection(model.text, range.start, range.end);
               }}
               onBlur={() => {
                 setMention(undefined);
@@ -2270,7 +2282,7 @@ export function Composer({
             }}
             onSelect={() => {
               const { start, end } = selection();
-              suggest(text, start, end);
+              suggestAtSelection(text, start, end);
             }}
           />
           {!rich && view.slots.length > 0 && (

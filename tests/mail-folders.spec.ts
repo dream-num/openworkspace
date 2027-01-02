@@ -500,6 +500,55 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     });
     expect(receivedThread.messages[0].html ?? "").toContain("https://example.com");
 
+    // A new draft receives a sheet before the formatting toolbar has ever opened.
+    await ada.bringToFront();
+    await ada.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(ada.url()).origin });
+    await ada.getByRole("button", { name: "Compose" }).click();
+    await ada.evaluate(async () => {
+      const html =
+        '<table><tbody><tr><td>Plan</td><td><br></td><td><b>Ready</b><span hidden>x</span><span style="display:none">secret</span></td></tr></tbody></table>';
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/plain": new Blob(["Plan\t\tReady"], { type: "text/plain" }),
+          "text/html": new Blob([html], { type: "text/html" }),
+        }),
+      ]);
+    });
+    const body = composer.getByRole("textbox", { name: "Message", exact: true });
+    await body.press("ControlOrMeta+v");
+    await expect(body.locator("td")).toHaveText(["Plan", "", "Ready"]);
+    await expect(body.locator("b, strong")).toHaveText("Ready");
+    await body.press("ControlOrMeta+a");
+    await body.press("Backspace");
+    await body.fill("Old heading");
+    await body.press("ControlOrMeta+a");
+    await ada.evaluate(() => document.execCommand("formatBlock", false, "h1"));
+    await expect(body.locator("h1")).toHaveText("Old heading");
+    await body.press("ControlOrMeta+a");
+    await body.press("ControlOrMeta+v");
+    await expect(body.locator("td")).toHaveText(["Plan", "", "Ready"]);
+    await expect(body.locator("h1")).toHaveCount(0);
+    await body.press("ControlOrMeta+a");
+    await body.fill("");
+    await body.press("ControlOrMeta+b");
+    await body.pressSequentially("Today");
+    await body.press("ControlOrMeta+b");
+    await body.press("Enter");
+    await body.pressSequentially("Next");
+    await body.press("ControlOrMeta+a");
+    await body.press("ControlOrMeta+c");
+    const copied = await ada.evaluate(async () => {
+      const [item] = await navigator.clipboard.read();
+      return {
+        text: await (await item.getType("text/plain")).text(),
+        html: await (await item.getType("text/html")).text(),
+      };
+    });
+    expect(copied.text.replaceAll("\r\n", "\n")).toBe("Today\nNext");
+    expect(copied.html).toContain("</div><div>Next");
+    await composer.getByRole("button", { name: "Save & close" }).click();
+    await expect(composer).toHaveCount(0);
+
     // A label removed from the navigation leaves its conversation in the mailbox.
     await ada.clock.install();
     await ada.clock.pauseAt(new Date(Date.now() + 60_000));

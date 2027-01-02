@@ -10,6 +10,19 @@ import {
   stripTrailingCardLinksHtml,
 } from "./rich-text.ts";
 
+test("a clipboard table keeps empty cells in the text part and discards editor attributes", () => {
+  const html = sanitizeComposerHtml(
+    '<table data-copy-id="local">\n<tbody>\n<tr><th>A</th><th>B</th><th>C</th></tr>\n' +
+      '<tr><td onclick="ignored()"><b>预算</b></td><td></td><td>🚀</td></tr>\n</tbody></table>',
+  );
+  assert.ok(hasRichFormatting(html));
+  assert.match(html, /<td><b>预算<\/b><\/td><td><\/td>/);
+  assert.doesNotMatch(html, /data-copy-id|onclick/);
+  assert.equal(htmlToPlainText(html), "A\tB\tC\n预算\t\t🚀");
+  const cells = "<td><p>A</p></td><td><br></td><td><div>C</div><div>D</div></td>";
+  assert.equal(htmlToPlainText(sanitizeComposerHtml(`<table><tr>${cells}</tr></table>`)), "A\t\tC D");
+});
+
 test("plainTextToHtml and htmlToPlainText round-trip ordinary lines, blank lines and signatures", () => {
   const cases = [
     "",
@@ -37,6 +50,10 @@ test("htmlToPlainText extracts readable text from formatted lists, headings and 
     "Hello team,\n\n- First item\n- Second item",
   );
   assert.equal(htmlToPlainText("<ol><li>Step one</li><li>Step two</li></ol>"), "1. Step one\n2. Step two");
+  assert.equal(
+    htmlToPlainText("<ul><li><p>Bring files</p><ul><li><p>Source</p></li></ul></li></ul>"),
+    "- Bring files\n- Source",
+  );
   assert.equal(htmlToPlainText('<p>Visit <a href="https://example.com">Example</a>&nbsp;now</p>'), "Visit Example now");
 });
 

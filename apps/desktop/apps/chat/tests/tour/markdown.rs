@@ -226,6 +226,14 @@ fn markdown(look: &str, language: Language, mark: &str) {
         let delete = tour.first(&format!("delete {name} ")).unwrap();
         let select = tour.first(&format!("select {name} ")).unwrap();
         tour.click(&select);
+        tour.keys("secondary-c");
+        let copied = tour.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
+        let plain = if name == "table" {
+            "Stage\tStatus\nQA\tReady"
+        } else {
+            "const n = 2;"
+        };
+        assert_eq!(copied.as_deref(), Some(plain));
         tour.keys(if name == "table" {
             "backspace"
         } else {

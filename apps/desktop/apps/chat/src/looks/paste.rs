@@ -14,6 +14,105 @@ use std::{collections::HashSet, sync::LazyLock};
 /// The page's clipboard limit, before building a tree.
 pub(crate) const MAX_HTML: usize = 2_000_000;
 
+#[derive(Default)]
+struct Imported {
+    emoji: HashSet<String>,
+    literal: String,
+    has_labels: bool,
+    include_labels: bool,
+    tables: usize,
+    rows: Vec<Vec<String>>,
+    merged_cells: bool,
+    links: Vec<(usize, String)>,
+    paragraphs: Vec<(std::ops::Range<usize>, Option<Look>)>,
+}
+
+impl Imported {
+    // Chrome can put line breaks instead of tabs between cells containing
+    // blocks. Recover the boundaries only if both formats describe this grid.
+    fn grid(&mut self, text: &str, plain: &str) -> Option<String> {
+        if self.tables != 1 || self.merged_cells || plain.is_empty() {
+            return None;
+        }
+        // A selection through the last row may include the next row's empty first cell.
+        if self
+            .rows
+            .last()
+            .is_some_and(|row| row.len() == 1 && row[0].is_empty())
+        {
+            self.rows.pop();
+        }
+        let (header, body) = self.rows.split_first_mut()?;
+        let width = header.len();
+        // Some sites add an unlabeled icon column to every body row.
+        if width > 1
+            && body
+                .iter()
+                .all(|row| row.len() == width + 1 && row[0].is_empty())
+        {
+            for row in &mut *body {
+                row.remove(0);
+            }
+        }
+        if width < 2 || body.iter().any(|row| row.len() != width) {
+            return None;
+        }
+        let grid = self
+            .rows
+            .iter()
+            .map(|row| row.join("\t"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let matches = |value: &str| {
+            grid.chars()
+                .filter(|c| !is_space(*c))
+                .eq(value.chars().filter(|c| !is_space(*c)))
+        };
+        (!grid.trim().is_empty() && units(&grid) <= LIMIT && matches(plain) && matches(text))
+            .then_some(grid)
+    }
+
+    // Some document selections leave the heading empty or omit the plain suffix after
+    // a formatted run. Only fill the gaps if the other paragraphs match the same lines.
+    fn complete(&mut self, out: &mut Looks, plain: &str) {
+        if !self.paragraphs.iter().any(|(_, style)| style.is_some()) || units(plain) > LIMIT {
+            return;
+        }
+        let mut lines: Vec<_> = plain.split('\n').collect();
+        if lines.len() == self.paragraphs.len() + 1 && lines.last() == Some(&"") {
+            lines.pop();
+        }
+        if lines.len() != self.paragraphs.len() {
+            return;
+        }
+        let mut gaps = Vec::new();
+        for ((range, style), line) in self.paragraphs.iter().zip(lines) {
+            let text = &out.text[range.clone()];
+            if text.trim() == line.trim() {
+                continue;
+            }
+            let Some(look) = style else { return };
+            let Some(suffix) = line.strip_prefix(text) else {
+                return;
+            };
+            gaps.push((range.end, range.is_empty(), *look, suffix));
+        }
+        for (at, empty, look, words) in gaps.into_iter().rev() {
+            // A list marker already leaves a line break after its empty paragraph.
+            let mut part = Looks::of(words, look);
+            if empty && !out.text[at..].starts_with('\n') {
+                part.newline();
+            }
+            out.put(at..at, &part);
+            for (end, _) in &mut self.links {
+                if *end > at {
+                    *end += part.text.len();
+                }
+            }
+        }
+    }
+}
+
 impl Looks {
     /// A sheet's plain text keeps empty cells that disappear in HTML. Plain text also wins where the HTML adds nothing.
     pub fn html(html: &str, plain: &str) -> Option<Self> {
@@ -27,25 +126,87 @@ impl Looks {
             LazyLock::new(|| Regex::new(r"(?i)<(?:tr|th|td)[\s/>]").unwrap());
         static TABLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)<table[\s/>]").unwrap());
         let cells = !plain.is_empty() && CELLS.is_match(html);
-        if cells && (plain.contains('\t') || !TABLE.is_match(html)) {
+        let tabs = |line: &str| line.matches('\t').count();
+        let width = plain.lines().next().map_or(0, tabs);
+        let mixed = cells
+            && plain.contains('\t')
+            && plain.lines().any(|line| tabs(line) != width)
+            && TABLE.is_match(html);
+        if cells && !mixed && (plain.contains('\t') || !TABLE.is_match(html)) {
             return (units(plain) <= LIMIT).then(|| Self::of(plain, Look::default()));
         }
         let document = parse_document(RcDom::default(), Default::default()).one(html);
         let mut out = Self::default();
-        let mut emoji = HashSet::new();
+        let mut imported = Imported::default();
         out.children(
             &document.document,
             "",
             Look::default(),
             false,
             0,
-            &mut emoji,
+            &mut imported,
         )?;
+        // A browser may copy the labels of unloaded images. Accept them only
+        // when the full text including those labels matches the selection.
+        if imported.has_labels
+            && !plain.is_empty()
+            && imported
+                .literal
+                .chars()
+                .filter(|c| !is_space(*c))
+                .eq(plain.chars().filter(|c| !is_space(*c)))
+        {
+            imported = Imported {
+                include_labels: true,
+                ..Imported::default()
+            };
+            out = Self::default();
+            out.children(
+                &document.document,
+                "",
+                Look::default(),
+                false,
+                0,
+                &mut imported,
+            )?;
+        }
+        if let Some(grid) = imported.grid(&out.text, plain) {
+            return Some(Self::of(&grid, Look::default()));
+        }
+        imported.complete(&mut out, plain);
+        // Preserve marks outside a table when both clipboard representations agree.
+        if mixed
+            && units(plain) <= LIMIT
+            && out.text.trim_end_matches('\n') == plain.trim_end_matches('\n')
+        {
+            let end = plain.trim_end_matches('\n').len();
+            out.text.truncate(end);
+            out.looks.truncate(end);
+            return Some(out);
+        }
+        let emoji = imported.emoji;
         let end = out.text.trim_end_matches(is_space).len();
         out.text.truncate(end);
         out.looks.truncate(end);
         if end == 0 || units(&out.text) > LIMIT {
             return None;
+        }
+        // A skipped control or SVG can contain visible words. Link addresses and
+        // list markers may add text, so check the selection in order, not by size.
+        let mut visible = out.text.chars();
+        for letter in plain.chars().filter(|c| !is_space(*c)) {
+            visible.find(|c| *c == letter)?;
+        }
+        // Match the page. An explicit link is useful, but a list of destinations
+        // longer than all the visible text makes a site selection hard to read.
+        let links = imported.links;
+        let extra: usize = links.iter().map(|(_, url)| units(url) + 1).sum();
+        let length = units(&out.text);
+        if length + extra <= LIMIT && (links.len() == 1 || extra <= length) {
+            for (at, url) in links.into_iter().rev() {
+                let end = at.min(out.text.len());
+                out.replace(end..end, &format!(" {url}"), Look::default());
+            }
         }
         static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)https?://").unwrap());
         // Count literal text too. A matching emoji in the text can hide an omitted image.
@@ -97,7 +258,7 @@ impl Looks {
         inherited: Look,
         preserve: bool,
         depth: usize,
-        emoji: &mut HashSet<String>,
+        imported: &mut Imported,
     ) -> Option<()> {
         let mut number = 0;
         let mut first = true;
@@ -110,6 +271,9 @@ impl Looks {
                 let value = contents.borrow();
                 if value.len() > LIMIT * 3 {
                     return None;
+                }
+                if !imported.include_labels {
+                    imported.literal.push_str(&value);
                 }
                 self.words(&value, inherited, preserve);
                 continue;
@@ -147,20 +311,36 @@ impl Looks {
                     tag,
                     "div" | "p" | "pre" | "blockquote" | "ul" | "ol" | "li" | "tr"
                 );
-            if block {
+            if block && !(parent == "li" && tag == "p" && first) {
                 self.newline();
             }
             match tag {
+                "table" => imported.tables += 1,
+                "tr" => imported.rows.push(Vec::new()),
                 "br" => self.append("\n", plain),
                 "img" => {
                     let alt = attr("alt").unwrap_or_default();
+                    if !imported.include_labels {
+                        imported.literal.push_str(alt);
+                    }
                     // Flags and keycaps are emoji sequences without a pictographic base.
                     static EMOJI: LazyLock<Regex> = LazyLock::new(|| {
-                        Regex::new(r"\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\u{fe0f}?\u{20e3}").unwrap()
+                        Regex::new(concat!(
+                            r"^(?:\p{Regional_Indicator}{2}|[0-9#*]\u{fe0f}?\u{20e3}|",
+                            r"\p{Extended_Pictographic}(?:\u{fe0f}|\p{Emoji_Modifier}|",
+                            r"\u{200d}\p{Extended_Pictographic}|[\u{e0020}-\u{e007f}])*)\z"
+                        ))
+                        .unwrap()
                     });
-                    if alt.len() <= LIMIT * 3 && (stickers::is_one(alt) || EMOJI.is_match(alt)) {
-                        emoji.insert(alt.to_owned());
+                    if alt.len() <= LIMIT * 3
+                        && (stickers::is_one(alt) || EMOJI.is_match(alt.trim()))
+                    {
+                        imported.emoji.insert(alt.to_owned());
                         self.append(alt, inherited);
+                    } else if imported.include_labels {
+                        self.append(alt, inherited);
+                    } else if !alt.trim().is_empty() {
+                        imported.has_labels = true;
                     }
                 }
                 "blockquote" if !first_is_paragraph(child) => self.append("> ", plain),
@@ -178,15 +358,45 @@ impl Looks {
             let space = style.get("white-space");
             let keep = preserve || space.starts_with("pre") || space == "break-spaces";
             let start = self.text.len();
-            self.children(child, tag, look, keep, depth + 1, emoji)?;
+            self.children(child, tag, look, keep, depth + 1, imported)?;
+            if matches!(tag, "td" | "th")
+                && let Some(row) = imported.rows.last_mut()
+            {
+                imported.merged_cells |= ["colspan", "rowspan"]
+                    .iter()
+                    .any(|key| attr(key).is_some_and(|size| size != "1"));
+                row.push(
+                    self.text[start..]
+                        .split(is_space)
+                        .filter(|s| !s.is_empty())
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                );
+            }
+            if tag == "p" {
+                let missing = attr("role") == Some("heading")
+                    && attr("aria-level").is_some()
+                    && child.children.borrow().is_empty();
+                let normal = (self.text.len() > start || child.children.borrow().is_empty())
+                    && attr("class")
+                        .unwrap_or_default()
+                        .split_whitespace()
+                        .any(|class| class == "UniverNormal");
+                let style = if missing {
+                    Some(plain.with(Mark::Bold))
+                } else {
+                    normal.then_some(plain)
+                };
+                imported.paragraphs.push((start..self.text.len(), style));
+            }
             if tag == "a"
                 && let Some(url) = attr("href")
                 && url.len() <= LIMIT * 3
                 && web_address(url)
+                && !self.text[start..].trim().is_empty()
                 && self.text[start..].trim() != url
             {
-                self.append(" ", plain);
-                self.append(url, plain);
+                imported.links.push((self.text.len(), url.to_owned()));
             }
             if block {
                 self.newline();
@@ -263,6 +473,7 @@ impl Style {
         let color = attribute(attrs, "data-chat-color");
         let color = COLORS.iter().find(|(name, _)| Some(*name) == color);
         let bold = heading(tag)
+            || (tag == "p" && attribute(attrs, "role") == Some("heading"))
             || matches!(tag, "b" | "strong" | "th")
             || weight == "bold"
             || weight.parse::<u16>().is_ok_and(|n| n >= 600);
