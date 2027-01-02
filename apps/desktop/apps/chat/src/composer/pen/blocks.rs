@@ -128,6 +128,26 @@ impl Composer {
             return;
         };
         match event.keystroke.key.as_str() {
+            "c" if event.keystroke.modifiers.secondary(cx) => {
+                let part = self.pen.looks.part(&block.span);
+                let source = part.sent().text;
+                if block.table.is_some() {
+                    let Some(grid) = super::Visual::read(&part, 0) else {
+                        return;
+                    };
+                    let text = grid.plain(&part.text).text;
+                    super::publish_copy(text, &source, &grid.table_html(), cx);
+                } else if self.pen.visual.is_some() {
+                    let Some(code) = super::Visual::read(&part, 0) else {
+                        return;
+                    };
+                    let words = &code.active().looks;
+                    super::publish_copy(words.text.clone(), &source, &super::rich_html(words), cx);
+                } else {
+                    let html = super::rich_html(&part);
+                    super::publish_copy(part.text, &source, &html, cx);
+                }
+            }
             "delete" | "backspace" => self.delete_block(block, window, cx),
             "escape" => self.field.update(cx, |field, cx| field.focus(window, cx)),
             _ => return,
