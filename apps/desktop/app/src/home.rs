@@ -14,7 +14,7 @@ use ows_computer::{again, reports::Report};
 use ows_shell::{
     Begin, Elsewhere, Ended, Setup, Shell, arrived,
     fell::{Fell, Onward},
-    local::Here,
+    local::{Here, Maintenance},
     report,
 };
 use ows_sync::link::DocumentLink;
@@ -404,7 +404,7 @@ impl Home {
             cx.remove_global::<AfterSetup>();
         }
         match ended {
-            Some(Ended::SignOut | Ended::LocalRemoved { .. } | Ended::AllRemoved) => {
+            Some(Ended::SignOut | Ended::Maintain(_) | Ended::AllRemoved(_)) => {
                 Workspace::sign_out(cx)
             }
             Some(Ended::SignedOut) => Workspace::forget(cx),
@@ -430,15 +430,17 @@ impl Home {
     fn leave(&mut self, ended: Ended, window: &mut Window, cx: &mut Context<Self>) {
         match ended {
             Ended::Elsewhere(to) => return self.go_elsewhere(to, cx),
-            Ended::LocalRemoved { data } => return self.remove_local(data, window, cx),
+            Ended::Maintain(action) => return self.maintain_local(action, window, cx),
             _ => {}
         }
         if !self.close(Some(&ended), window, cx) {
             return;
         }
         match ended {
-            Ended::Elsewhere(_) | Ended::LocalRemoved { .. } => {}
-            Ended::AllRemoved => self.first_run.update(cx, FirstRun::remove_all),
+            Ended::Elsewhere(_) | Ended::Maintain(_) => {}
+            Ended::AllRemoved(server) => self
+                .first_run
+                .update(cx, |first, cx| first.remove_all(server, cx)),
             Ended::Moved(first) => {
                 self.first = first;
                 if let Some(connected) = self.first_run.read(cx).connected_to() {
@@ -461,14 +463,20 @@ impl Home {
         cx.notify();
     }
 
-    /// Takes the workspace on this computer off it. The person goes on in another one of theirs.
-    fn remove_local(&mut self, data: bool, window: &mut Window, cx: &mut Context<Self>) {
+    /// Close only the workspace being maintained. Leave a different open workspace alone.
+    fn maintain_local(&mut self, action: Maintenance, window: &mut Window, cx: &mut Context<Self>) {
+        let here = Here::of(cx);
+        if here.read(cx).is_under_way() {
+            return;
+        }
         let known = workspaces::local(&self.store);
         let open = self.first_run.read(cx).connected_to();
         if open.is_some_and(|open| open.local) {
-            self.close(Some(&Ended::LocalRemoved { data }), window, cx);
+            self.close(Some(&Ended::Maintain(action.clone())), window, cx);
             self.first_run.update(cx, FirstRun::sign_out);
-        } else if let Some(known) = known {
+        } else if matches!(action, Maintenance::Remove { .. })
+            && let Some(known) = known
+        {
             workspaces::left(&self.store, &known.address);
             self.store.sign_out_of(&known.address.to_string());
             if known.account.is_some() {
@@ -479,7 +487,25 @@ impl Home {
                 .detach();
             }
         }
-        Here::of(cx).update(cx, |here, cx| here.remove(data, cx));
+        let done = match action {
+            Maintenance::Stop => "shell.local.stopped",
+            Maintenance::Backup(_) => "shell.local.backedUp",
+            Maintenance::Remove { data: true } => "shell.local.erased",
+            Maintenance::Remove { data: false } => "shell.local.removed",
+        };
+        let progress = here.update(cx, |here, cx| here.maintain(action, cx));
+        cx.spawn_in(window, async move |_, cx| {
+            let ok = progress.await;
+            let _ = cx.update(|window, cx| {
+                if ok {
+                    toast_note(cx.text(done), window, cx);
+                } else {
+                    Said::new(Kind::Problem, cx.text("shell.local.maintenanceFailed"))
+                        .say(window, cx);
+                }
+            });
+        })
+        .detach();
         cx.notify();
     }
 

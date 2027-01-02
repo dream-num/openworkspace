@@ -1,11 +1,12 @@
 //! A workspace on this computer (docs/decisions/0154): the project publishes everything it needs in one archive, and the
-//! client fetches it, starts it, ends it and takes it away again. It is for the person at this computer alone: it
-//! listens nowhere else, and it runs only while the client does.
+//! client fetches it, starts it, ends it and takes it away again. Team access can outlive the client.
 //!
 //! It lies apart from what the client itself keeps, which goes with the client: `program` is replaced by a newer one,
 //! and `data` is the person's.
 
 use crate::update::{KEY, is_signed, is_whole};
+mod maintenance;
+pub use maintenance::{BACKUP_FOLDER, Maintenance};
 use ows_client::{Address, CallError, Client, disk::room, named_folder};
 use semver::Version;
 use serde::{Deserialize, Serialize};
@@ -196,7 +197,7 @@ impl Local {
         self.team_marker().is_file()
     }
     fn in_use(&self) -> bool {
-        self.sharing() || self.data().join("local-host.json").is_file()
+        self.sharing() || self.has_host()
     }
     fn about(&self) -> PathBuf {
         self.root.join("local.json")
@@ -226,19 +227,6 @@ impl Local {
             program: weight(&self.program()) + weight(&self.part()),
             data: weight(&self.data()),
         }
-    }
-
-    /// Takes it off this computer: the program, and with `data` everything the person made in it. It must not run.
-    pub fn remove(&self, data: bool) -> io::Result<()> {
-        if self.in_use() {
-            return Err(io::ErrorKind::ResourceBusy.into());
-        }
-        if data {
-            return gone(fs::remove_dir_all(&self.root));
-        }
-        gone(fs::remove_file(self.about()))?;
-        gone(fs::remove_file(self.part()))?;
-        gone(fs::remove_dir_all(self.program()))
     }
 
     /// What can be had for this version of the client. Nothing of it is fetched yet.

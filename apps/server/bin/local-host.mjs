@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rename, rm, rmdir, writeFile } from "node:fs/promises";
 import { connect, createServer } from "node:net";
 import { join } from "node:path";
@@ -9,6 +10,8 @@ import { join } from "node:path";
 export async function keepHost(data, ready, idle) {
   const file = join(data, "local-host.json");
   const id = randomUUID();
+  // A request from the local uninstaller applies only to this instance. A later start ignores it.
+  const stop = join(data, "stop-" + id);
   // Unix socket paths are short (104 bytes on macOS). The private directory also protects
   // the socket when the user's application data directory is on another file system.
   const directory = process.platform === "win32" ? undefined : await mkdtemp("/tmp/ows-");
@@ -42,7 +45,7 @@ export async function keepHost(data, ready, idle) {
   }
   try {
     await new Promise((resolve, reject) => listener.once("error", reject).listen(path, resolve));
-    await writeFile(file + ".new", JSON.stringify({ path, ticket, proof, ...ready }), { mode: 0o600 });
+    await writeFile(file + ".new", JSON.stringify({ path, ticket, proof, stop: id, ...ready }), { mode: 0o600 });
     await rename(file + ".new", file);
   } catch (error) {
     await close();
@@ -50,9 +53,11 @@ export async function keepHost(data, ready, idle) {
   }
   return {
     attached: () => clients > 0,
+    stopRequested: () => existsSync(stop),
     async close() {
       await close();
       await rm(file, { force: true });
+      await rm(stop, { force: true });
     },
   };
 }

@@ -639,10 +639,16 @@ fn between_workspaces() {
         tour.wait("confirm");
         tour.shot("5-remove");
         tour.click("cancel");
-        tour.click("remove all");
-        tour.wait("confirm");
-        tour.shot("6-remove-all");
-        tour.click("cancel");
+        if !cfg!(windows) {
+            tour.click("remove all");
+            tour.wait("confirm");
+            tour.shot("6-remove-all");
+            tour.click("with-data");
+            tour.click("confirm");
+            tour.wait("confirm");
+            tour.shot("6b-before-deleting");
+            tour.click("cancel");
+        }
         if language == Language::Chinese {
             continue;
         }
@@ -757,6 +763,9 @@ fn a_workspace_on_this_computer() {
     tour.wait("confirm");
     tour.click("with-data");
     tour.shot("4-remove");
+    tour.click("confirm");
+    tour.wait("confirm");
+    tour.shot("4b-erase");
     tour.click("confirm");
     tour.wait("try-local");
     tour.shot("5-gone");

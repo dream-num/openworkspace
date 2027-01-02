@@ -76,7 +76,7 @@ The client keeps a list of the workspaces it knows (`client/src/workspaces.rs`):
 - Adding one leaves the open one signed in, and Cancel leads back to it. A link to a document of another workspace on the list offers to go there.
 - Signing out ends the session of the open one, takes what was kept of it from this computer and opens the one before it.
 - Notices, calls and the sync folder are those of the open one alone, and the menu says so.
-- `This computer › Remove everything` signs out of all of them, takes away what the client keeps, with the workspace on this computer, and ends the client. On Windows the uninstaller does it.
+- `This computer › Prepare to uninstall` on macOS and Linux signs out, clears client state and quits before OS removal. The Windows uninstaller offers the same server and data choices. Removing the application directly on macOS or Linux leaves user data and the server alone.
 
 ## Quick demo
 
@@ -103,7 +103,9 @@ For whoever has no workspace yet, or wants one for themselves. The project publi
 3. **Starting.** The client starts it with a folder, a port from 3480 on, the language and the time zone, and holds its standard input. New workspaces use accounts. The first administrator opens the ordinary setup wizard with a one-use token in the fragment. Its public desktop request survives the administrator reload. After the last step the person can continue to the usual consent screen and return through the loopback listener. Existing sessions are checked only after the child announces its address.
 4. **Its place** is `Open Workspace Local` beside the client's own folder: `program`, which a newer one replaces, and `data`, which is the person's. Deleting it asks whether `data` goes too, and keeps it unless the person says so. The Windows uninstaller asks the same.
 
-An accounts server remains available on loopback when switching workspaces. Quitting stops it unless the administrator has enabled [team access](../../docs/guides/desktop.md#let-other-computers-connect). The same server and data stay in the user's session. The next client reconnects through the launcher. Turn off team access before updating or deleting the server. Older personal workspaces keep their no-account mode and close on switch.
+An accounts server remains available on loopback when switching workspaces. Quitting stops it unless the administrator has enabled [team access](../../docs/guides/desktop.md#let-other-computers-connect). The same server and data stay in the user's session. The next client reconnects through the launcher. Turn off team access before updating. Older personal workspaces keep their no-account mode and close on switch.
+
+**Maintenance.** `computer/src/local/maintenance.rs` takes the launcher's SQLite lock for stop, offline backup and removal. A detached account server accepts a stop request for this instance only. Other clients and older hosts can prevent removal by retaining the lock. Removing the server clears the network choice. Only a second confirmation can delete workspace data. Keeping a server leaves its program and network choice intact. See the [operator steps](../../docs/guides/desktop.md#back-up-stop-or-remove-this-server).
 
 ## Session
 

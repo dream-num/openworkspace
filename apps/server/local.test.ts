@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -38,6 +38,21 @@ test("only this server's setup fragment goes to the client", async () => {
   assert.equal(await localSetup({ notes: async () => [] }, address), undefined);
   await assert.rejects(localSetup(server("https://example.org/#/setup/" + token), address), /Invalid setup/);
   await assert.rejects(localSetup(server(address + "/#/setup/" + token + "?port=1"), address), /Invalid setup/);
+});
+
+test("a desktop stop request targets only the current local host", async (t) => {
+  const data = folder(t);
+  const host = await keepHost(data, { address: "http://127.0.0.1:3480", version: "0.1.0" }, () => {});
+  const { stop } = JSON.parse(readFileSync(join(data, "local-host.json"), "utf8"));
+  assert.equal(host.stopRequested(), false);
+  writeFileSync(join(data, "stop-" + stop), "");
+  assert.equal(host.stopRequested(), true);
+  await host.close();
+  assert.deepEqual(readdirSync(data), []);
+  writeFileSync(join(data, "stop-" + stop), "");
+  const next = await keepHost(data, { address: "http://127.0.0.1:3480", version: "0.1.0" }, () => {});
+  assert.equal(next.stopRequested(), false);
+  await next.close();
 });
 
 test("only the same local release and address can reattach, and closing the follower releases the host", async (t) => {

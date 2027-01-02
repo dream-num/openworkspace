@@ -14,7 +14,7 @@ use std::{
 };
 
 pub mod part;
-pub use ows_computer::local::Access;
+pub use ows_computer::local::{Access, Maintenance};
 
 /// How often what is done is looked at.
 const LOOKS: Duration = Duration::from_millis(200);
@@ -49,7 +49,7 @@ pub enum Stage {
     Placing,
     Starting,
     Sample,
-    Removing,
+    Maintenance(&'static str),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -173,7 +173,7 @@ impl Here {
         matches!(
             self.state,
             State::Under {
-                stage: Stage::Removing,
+                stage: Stage::Maintenance(_),
                 ..
             }
         )
@@ -195,6 +195,9 @@ impl Here {
     }
     pub fn sharing(&self) -> bool {
         self.place.sharing()
+    }
+    fn running_now(&self) -> bool {
+        matches!(self.state, State::Runs(_)) || self.place.has_host()
     }
 
     fn look(&mut self) {
@@ -466,30 +469,43 @@ impl Here {
         });
     }
 
-    /// Takes it off this computer, and with `data` everything that was made in it.
-    pub fn remove(&mut self, data: bool, cx: &mut Context<Self>) {
+    /// All operations wait for the server's own lock. Cancel its restart watcher before asking it to exit.
+    pub fn maintain(&mut self, action: Maintenance, cx: &mut Context<Self>) -> Task<bool> {
+        if self.is_under_way() {
+            return Task::ready(false);
+        }
+        let stage = Stage::Maintenance(match action {
+            Maintenance::Stop => "shell.local.stopping",
+            Maintenance::Backup(_) => "shell.local.backingUp",
+            Maintenance::Remove { .. } => "shell.local.removing",
+        });
         self.stop.store(true, Ordering::Relaxed);
+        self.work = None;
+        self.access = Access::Personal;
         let (place, running) = (self.place.clone(), self.running.clone());
-        let removed = work::apart(move || {
+        let result = work::apart(move || {
             let mut running = running.lock().unwrap_or_else(PoisonError::into_inner);
             drop(running.take());
-            place.remove(data)
+            place.maintain(&action)
         });
-        let stage = Stage::Removing;
         self.be(State::Under { stage, part: 0 }, cx);
-        self.work = Some(cx.spawn(async move |this, cx| {
-            let removed = removed.await;
-            let _ = this.update(cx, |this, cx| {
+        cx.spawn(async move |this, cx| {
+            let result = result
+                .await
+                .unwrap_or_else(|_| Err(std::io::ErrorKind::Interrupted.into()));
+            this.update(cx, |this, cx| {
                 this.held = None;
-                match removed {
-                    Ok(Err(error)) => this.fail(Failed::Computer(error), cx),
-                    _ => {
-                        this.look();
-                        this.be(State::Still, cx);
-                    }
+                if let Err(error) = result {
+                    this.fail(Failed::Computer(error), cx);
+                    return false;
                 }
-            });
-        }));
+                this.look();
+                this.be(State::Still, cx);
+                this.weigh(cx);
+                true
+            })
+            .unwrap_or(false)
+        })
     }
 
     #[cfg(feature = "testing")]
@@ -553,7 +569,7 @@ pub fn far(stage: &Stage, language: ows_ui::Language) -> SharedString {
         Stage::Placing => return language.text("shell.local.placing"),
         Stage::Starting => return language.text("shell.local.startsUp"),
         Stage::Sample => return language.text("shell.local.sampling"),
-        Stage::Removing => return SharedString::default(),
+        Stage::Maintenance(_) => return SharedString::default(),
     };
     let sizes = [
         ("had", Given::from(size(had as i64))),
