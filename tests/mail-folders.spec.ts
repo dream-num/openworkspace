@@ -500,6 +500,26 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     });
     expect(receivedThread.messages[0].html ?? "").toContain("https://example.com");
 
+    // A new draft receives a sheet before the formatting toolbar has ever opened.
+    await ada.bringToFront();
+    await ada.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(ada.url()).origin });
+    await ada.getByRole("button", { name: "Compose" }).click();
+    await ada.evaluate(async () => {
+      const html = "<table><tbody><tr><td>Plan</td><td></td><td><b>Ready</b></td></tr></tbody></table>";
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/plain": new Blob(["Plan\t\tReady"], { type: "text/plain" }),
+          "text/html": new Blob([html], { type: "text/html" }),
+        }),
+      ]);
+    });
+    const body = composer.getByRole("textbox", { name: "Message", exact: true });
+    await body.press("ControlOrMeta+v");
+    await expect(body.locator("td")).toHaveText(["Plan", "", "Ready"]);
+    await expect(body.locator("b, strong")).toHaveText("Ready");
+    await composer.getByRole("button", { name: "Save & close" }).click();
+    await expect(composer).toHaveCount(0);
+
     // A label removed from the navigation leaves its conversation in the mailbox.
     await ada.clock.install();
     await ada.clock.pauseAt(new Date(Date.now() + 60_000));
