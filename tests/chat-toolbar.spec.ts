@@ -520,10 +520,10 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(box.locator("strong")).toHaveText("Team");
       await box.press("ControlOrMeta+Enter");
       await expect(message(timeline(ada), "Team 🇨🇳 1️⃣")).toBeVisible();
-      await paste("Plan <img alt='🇨🇳'> <img alt='🇨🇳'> end", "Plan 🇨🇳  end");
-      await expect(box).toHaveValue("Plan 🇨🇳 🇨🇳 end");
+      await paste("Plan 🇨🇳 <img alt='🇨🇳'> <img alt='🇨🇳'> end", "Plan 🇨🇳 🇨🇳  end");
+      await expect(box).toHaveValue("Plan 🇨🇳 🇨🇳 🇨🇳 end");
       await box.press("ControlOrMeta+Enter");
-      await expect(message(timeline(ada), "Plan 🇨🇳 🇨🇳 end")).toBeVisible();
+      await expect(message(timeline(ada), "Plan 🇨🇳 🇨🇳 🇨🇳 end")).toBeVisible();
       await paste(
         "<p><b>Release</b> <i>today</i> <del>beta</del> <code>v2.1</code> 🚀 :3d_fire:</p><ul><li>Design</li><li>QA</li></ul><script>bad()</script>",
         "Release today beta v2.1",

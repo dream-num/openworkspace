@@ -14,7 +14,7 @@ export function pastedRich(fragment: DocumentFragment, plain: string): RichDraft
   const draft: RichDraft = { text: "", styles: [], picked: [] };
   const counters = new WeakMap<HTMLElement, number>();
   let incomplete = false;
-  let remaining: string | undefined = plain;
+  const emoji = new Set<string>();
   function append(value: string, style = "") {
     // Allow the final block break, but never trim a truncated prefix into a valid paste.
     if (draft.text.length + value.length > MESSAGE_LIMIT + 1) {
@@ -67,11 +67,7 @@ export function pastedRich(fragment: DocumentFragment, plain: string): RichDraft
     if (tag === "img") {
       const alt = node.getAttribute("alt") ?? "";
       if (emojiAlt(alt)) {
-        // Some apps omit image emoji from plain text. Match each occurrence only once.
-        if (remaining !== undefined) {
-          const index = remaining.indexOf(alt);
-          remaining = index < 0 ? undefined : remaining.slice(index + alt.length);
-        }
+        emoji.add(alt);
         append(alt, style);
       }
       return;
@@ -120,5 +116,11 @@ export function pastedRich(fragment: DocumentFragment, plain: string): RichDraft
   draft.text = draft.text.trimEnd();
   draft.styles.length = draft.text.length;
   if (!draft.text || draft.text.length > MESSAGE_LIMIT) return;
-  if (!plain || remaining === undefined || styled(draft) || /https?:\/\//i.test(draft.text)) return draft;
+  if (!plain || styled(draft) || /https?:\/\//i.test(draft.text)) return draft;
+  // Count literal text too. A matching emoji in the text can hide an omitted image.
+  if (plain.length <= MESSAGE_LIMIT) {
+    for (const alt of emoji) {
+      if (draft.text.split(alt).length > plain.split(alt).length) return draft;
+    }
+  }
 }

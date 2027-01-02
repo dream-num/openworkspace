@@ -9,7 +9,7 @@ use crate::{
 use html5ever::{Attribute, namespace_url, ns, parse_document, tendril::TendrilSink};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
 use regex::Regex;
-use std::sync::LazyLock;
+use std::{collections::HashSet, sync::LazyLock};
 
 /// The page's clipboard limit, before building a tree.
 pub(crate) const MAX_HTML: usize = 2_000_000;
@@ -32,14 +32,14 @@ impl Looks {
         }
         let document = parse_document(RcDom::default(), Default::default()).one(html);
         let mut out = Self::default();
-        let mut remaining = Some(plain);
+        let mut emoji = HashSet::new();
         out.children(
             &document.document,
             "",
             Look::default(),
             false,
             0,
-            &mut remaining,
+            &mut emoji,
         )?;
         let end = out.text.trim_end_matches(is_space).len();
         out.text.truncate(end);
@@ -48,10 +48,15 @@ impl Looks {
             return None;
         }
         static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)https?://").unwrap());
+        // Count literal text too. A matching emoji in the text can hide an omitted image.
         let rich = plain.is_empty()
-            || remaining.is_none()
             || out.is_styled()
-            || ADDRESS.is_match(&out.text);
+            || ADDRESS.is_match(&out.text)
+            || (!emoji.is_empty()
+                && units(plain) <= LIMIT
+                && emoji.iter().any(|alt| {
+                    out.text.matches(alt.as_str()).count() > plain.matches(alt.as_str()).count()
+                }));
         if rich {
             Some(out)
         } else if cells && units(plain) <= LIMIT {
@@ -92,7 +97,7 @@ impl Looks {
         inherited: Look,
         preserve: bool,
         depth: usize,
-        remaining: &mut Option<&str>,
+        emoji: &mut HashSet<String>,
     ) -> Option<()> {
         let mut number = 0;
         let mut first = true;
@@ -154,9 +159,7 @@ impl Looks {
                         Regex::new(r"\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\u{fe0f}?\u{20e3}").unwrap()
                     });
                     if alt.len() <= LIMIT * 3 && (stickers::is_one(alt) || EMOJI.is_match(alt)) {
-                        // Some apps omit image emoji from plain text. Match each occurrence only once.
-                        *remaining =
-                            remaining.and_then(|text| text.split_once(alt).map(|(_, rest)| rest));
+                        emoji.insert(alt.to_owned());
                         self.append(alt, inherited);
                     }
                 }
@@ -175,7 +178,7 @@ impl Looks {
             let space = style.get("white-space");
             let keep = preserve || space.starts_with("pre") || space == "break-spaces";
             let start = self.text.len();
-            self.children(child, tag, look, keep, depth + 1, remaining)?;
+            self.children(child, tag, look, keep, depth + 1, emoji)?;
             if tag == "a"
                 && let Some(url) = attr("href")
                 && url.len() <= LIMIT * 3
