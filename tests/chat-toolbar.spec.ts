@@ -635,6 +635,11 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(ada.getByRole("region", { name: "Message preview" })).toHaveCount(0);
       await box.press("ControlOrMeta+a");
       await box.press("ControlOrMeta+c");
+      const list = await ada.evaluate(async () => {
+        const [item] = await navigator.clipboard.read();
+        return (await item.getType("text/html")).text();
+      });
+      expect(list).toContain("- Design");
       await box.press("Backspace");
       await expect(box).toHaveValue("");
       await box.press("ControlOrMeta+v");

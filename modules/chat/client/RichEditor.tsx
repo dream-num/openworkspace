@@ -252,6 +252,20 @@ export function RichEditor({
     const selection = window.getSelection()!.getRangeAt(0);
     const box = document.createElement("div");
     box.append(selection.cloneContents());
+    // The editor draws both "-" and "*" as a bullet. Copy the actual marker
+    // so the HTML and plain selection agree when pasted back into Chat.
+    if (!markdown) {
+      const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.nodeValue?.includes("•")) continue;
+        const start = Math.max(range.start, Number(node.parentElement?.dataset.at ?? range.start));
+        node.nodeValue = node.nodeValue.replace(/•/g, (bullet, index) => {
+          const marker = draft.text[start + index];
+          return marker === "-" || marker === "*" ? marker : bullet;
+        });
+      }
+    }
     // cloneContents omits any formatting ancestor shared by the two ends of the selection.
     let ancestor: Node | null = selection.commonAncestorContainer;
     while (ancestor && ancestor !== event.currentTarget) {
