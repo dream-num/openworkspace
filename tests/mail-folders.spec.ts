@@ -528,6 +528,24 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await body.press("ControlOrMeta+v");
     await expect(body.locator("td")).toHaveText(["Plan", "", "Ready"]);
     await expect(body.locator("h1")).toHaveCount(0);
+    await body.press("ControlOrMeta+a");
+    await body.fill("");
+    await body.press("ControlOrMeta+b");
+    await body.pressSequentially("Today");
+    await body.press("ControlOrMeta+b");
+    await body.press("Enter");
+    await body.pressSequentially("Next");
+    await body.press("ControlOrMeta+a");
+    await body.press("ControlOrMeta+c");
+    const copied = await ada.evaluate(async () => {
+      const [item] = await navigator.clipboard.read();
+      return {
+        text: await (await item.getType("text/plain")).text(),
+        html: await (await item.getType("text/html")).text(),
+      };
+    });
+    expect(copied.text.replaceAll("\r\n", "\n")).toBe("Today\nNext");
+    expect(copied.html).toContain("</div><div>Next");
     await composer.getByRole("button", { name: "Save & close" }).click();
     await expect(composer).toHaveCount(0);
 

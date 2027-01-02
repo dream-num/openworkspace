@@ -719,6 +719,42 @@ export function Composer({
     }
   }
 
+  function onBodyCopy(event: ClipboardEvent<HTMLDivElement>) {
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || selection.isCollapsed) return;
+    const range = selection.getRangeAt(0);
+    // Keep native single-run and partial-cell copies, including inherited formatting.
+    if (range.commonAncestorContainer !== event.currentTarget) return;
+    const box = document.createElement("div");
+    box.append(range.cloneContents());
+    if (!box.querySelector("div, p, table")) return;
+    // Chrome often leaves the first line unwrapped. Docs joins that line to the following paragraph.
+    let paragraph: HTMLElement | undefined;
+    for (const node of Array.from(box.childNodes)) {
+      if (
+        node instanceof HTMLElement &&
+        node.matches("div, p, table, ul, ol, pre, blockquote, h1, h2, h3, h4, h5, h6, hr")
+      ) {
+        paragraph = undefined;
+        continue;
+      }
+      if (!paragraph) {
+        paragraph = document.createElement("div");
+        box.insertBefore(paragraph, node);
+      }
+      paragraph.append(node);
+    }
+    for (const cell of box.querySelectorAll("td, th")) {
+      if (!cell.textContent && !cell.querySelector("img")) cell.replaceChildren();
+    }
+    const html = sanitizeComposerHtml(box.innerHTML);
+    const plain = htmlToPlainText(html);
+    if (!plain) return;
+    event.preventDefault();
+    event.clipboardData.setData("text/plain", plain);
+    event.clipboardData.setData("text/html", html);
+  }
+
   function onBodyPaste(event: ClipboardEvent<HTMLDivElement | HTMLTextAreaElement>) {
     if (mergeMode) return;
     const html = event.clipboardData.getData("text/html");
@@ -1438,6 +1474,7 @@ export function Composer({
                 aria-label={t("mail.compose.body")}
                 onInput={syncFromEditor}
                 onKeyDown={onRichKeyDown}
+                onCopy={onBodyCopy}
                 onKeyUp={() => {
                   captureSelection();
                   refreshFormats();
