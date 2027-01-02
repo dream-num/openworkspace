@@ -17,6 +17,9 @@ pub(crate) const MAX_HTML: usize = 2_000_000;
 #[derive(Default)]
 struct Imported {
     emoji: HashSet<String>,
+    literal: String,
+    has_labels: bool,
+    include_labels: bool,
     tables: usize,
     rows: Vec<Vec<String>>,
     merged_cells: bool,
@@ -143,6 +146,30 @@ impl Looks {
             0,
             &mut imported,
         )?;
+        // A browser may copy the labels of unloaded images. Accept them only
+        // when the full text including those labels matches the selection.
+        if imported.has_labels
+            && !plain.is_empty()
+            && imported
+                .literal
+                .chars()
+                .filter(|c| !is_space(*c))
+                .eq(plain.chars().filter(|c| !is_space(*c)))
+        {
+            imported = Imported {
+                include_labels: true,
+                ..Imported::default()
+            };
+            out = Self::default();
+            out.children(
+                &document.document,
+                "",
+                Look::default(),
+                false,
+                0,
+                &mut imported,
+            )?;
+        }
         if let Some(grid) = imported.grid(&out.text, plain) {
             return Some(Self::of(&grid, Look::default()));
         }
@@ -245,6 +272,9 @@ impl Looks {
                 if value.len() > LIMIT * 3 {
                     return None;
                 }
+                if !imported.include_labels {
+                    imported.literal.push_str(&value);
+                }
                 self.words(&value, inherited, preserve);
                 continue;
             }
@@ -290,6 +320,9 @@ impl Looks {
                 "br" => self.append("\n", plain),
                 "img" => {
                     let alt = attr("alt").unwrap_or_default();
+                    if !imported.include_labels {
+                        imported.literal.push_str(alt);
+                    }
                     // Flags and keycaps are emoji sequences without a pictographic base.
                     static EMOJI: LazyLock<Regex> = LazyLock::new(|| {
                         Regex::new(r"\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\u{fe0f}?\u{20e3}").unwrap()
@@ -297,6 +330,10 @@ impl Looks {
                     if alt.len() <= LIMIT * 3 && (stickers::is_one(alt) || EMOJI.is_match(alt)) {
                         imported.emoji.insert(alt.to_owned());
                         self.append(alt, inherited);
+                    } else if imported.include_labels {
+                        self.append(alt, inherited);
+                    } else if !alt.trim().is_empty() {
+                        imported.has_labels = true;
                     }
                 }
                 "blockquote" if !first_is_paragraph(child) => self.append("> ", plain),

@@ -500,6 +500,15 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
         );
         await box.press("ControlOrMeta+v");
       };
+      const weather = "<p><strong>Weather</strong> <img alt='Cloudy'> today</p>";
+      await paste(weather, "Weather Cloudy today");
+      await expect(box.locator("strong")).toHaveText("Weather");
+      await expect(box).toHaveText("Weather Cloudy today");
+      await box.press("ControlOrMeta+a");
+      await paste(weather, "Weather today");
+      await expect(box).not.toContainText("Cloudy");
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
       // A French label can end with a space before the colon. Send it literally.
       await paste("<h2>Options</h2><p>Next steps :</p>", "Options\nNext steps :");
       await expect(box.locator("strong")).toHaveText("Options");

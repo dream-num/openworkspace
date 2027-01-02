@@ -296,6 +296,16 @@ fn html_replaces_the_selection_without_disturbing_existing_names() {
 }
 
 #[test]
+fn image_labels_require_the_full_copied_text() {
+    let html = "<p><strong>Weather</strong> <img alt='Cloudy'> today</p>";
+    let with = Looks::html(html, "Weather Cloudy today").unwrap();
+    assert_eq!(with.sent().text, "*Weather* Cloudy today");
+    let without = Looks::html(html, "Weather today").unwrap();
+    assert!(!without.text.contains("Cloudy"));
+    assert!(Looks::html(html, "Weather Sunny today").is_none());
+}
+
+#[test]
 fn web_table_cells_keep_their_boundaries_across_paragraphs() {
     let html = "<table><tr><th>Plan</th><th>Price</th></tr><tr><th><svg></svg></th><td><p>Day</p><p>Pass</p></td><td>5</td></tr><tr><td><br></td></tr></table>";
     let plain = "Plan\tPrice\nDay\n\nPass\n5";

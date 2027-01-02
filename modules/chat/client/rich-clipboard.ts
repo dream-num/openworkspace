@@ -24,7 +24,12 @@ function retainsText(text: string, plain: string) {
 }
 
 // Template contents stay inert. Only text, safe link destinations and Chat's own marks leave the template.
-export function pastedRich(fragment: DocumentFragment, plain: string, allowTable: boolean) {
+export function pastedRich(
+  fragment: DocumentFragment,
+  plain: string,
+  allowTable: boolean,
+  includeLabels = false,
+): RichDraft | { sheet: string } | undefined {
   const table = allowTable && fragment.querySelector("table");
   if (table && plain.includes("\t")) {
     const sheet = sheetTable(plain);
@@ -37,6 +42,8 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
   const links: { at: number; url: string }[] = [];
   let incomplete = false;
   const emoji = new Set<string>();
+  let hasLabels = false;
+  let literal = "";
   function append(value: string, style = "") {
     // Allow the final block break, but never trim a truncated prefix into a valid paste.
     if (draft.text.length + value.length > MESSAGE_LIMIT + 1) {
@@ -57,6 +64,7 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
     }
     if (node.nodeType === Node.TEXT_NODE) {
       const text = (node.textContent ?? "").replaceAll("\u00a0", " ");
+      if (!includeLabels) literal += text;
       if (style === "pre" || preserveLines) append(text, style);
       else if (!text.includes("\n")) append(text, style);
       else if (text.trim())
@@ -88,10 +96,12 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
     }
     if (tag === "img") {
       const alt = node.getAttribute("alt") ?? "";
+      if (!includeLabels) literal += alt;
       if (emojiAlt(alt)) {
         emoji.add(alt);
         append(alt, style);
-      }
+      } else if (includeLabels) append(alt, style);
+      else if (alt.trim()) hasLabels = true;
       return;
     }
     const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag);
@@ -146,6 +156,11 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
   }
   for (const node of fragment.childNodes) visit(node);
   if (incomplete) return;
+  // Browsers can copy the labels of unloaded images. Include them only if
+  // every word, including those labels, matches the visible selection.
+  if (hasLabels && plain && literal.replace(/\s/g, "") === plain.replace(/\s/g, "")) {
+    return pastedRich(fragment, plain, allowTable, true);
+  }
   const gridText = allowTable && draft.text.includes("\t") && fragment.querySelector("table");
   // A final tab can be the last empty cell.
   draft.text = gridText ? draft.text.replace(/\n+$/, "") : draft.text.trimEnd();
