@@ -19,6 +19,8 @@ test("a clipboard table keeps empty cells in the text part and discards editor a
   assert.match(html, /<td><b>预算<\/b><\/td><td><\/td>/);
   assert.doesNotMatch(html, /data-copy-id|onclick/);
   assert.equal(htmlToPlainText(html), "A\tB\tC\n预算\t\t🚀");
+  const cells = "<td><p>A</p></td><td><br></td><td><div>C</div><div>D</div></td>";
+  assert.equal(htmlToPlainText(sanitizeComposerHtml(`<table><tr>${cells}</tr></table>`)), "A\t\tC D");
 });
 
 test("plainTextToHtml and htmlToPlainText round-trip ordinary lines, blank lines and signatures", () => {

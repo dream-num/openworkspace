@@ -383,6 +383,7 @@ export function htmlToPlainText(html: string): string {
   let blockHadContent = false;
   let blockTrailingBr = false;
   let cells = 0;
+  let cell: string | undefined;
 
   const flushLine = () => {
     lines.push(current);
@@ -396,6 +397,22 @@ export function htmlToPlainText(html: string): string {
   for (let match = TAG_RE.exec(cleaned); match; match = TAG_RE.exec(cleaned)) {
     const rawText = cleaned.slice(at, match.index);
     at = TAG_RE.lastIndex;
+    // A placeholder break or a paragraph in a cell must not flush the whole row.
+    if (cell !== undefined) {
+      cell += decodeEntities(rawText).replace(/\u00a0/g, " ");
+      const tag = match[2]?.toLowerCase();
+      if (match[1] && (tag === "td" || tag === "th")) {
+        current += cell
+          .split(/[\t\r\n]+/)
+          .map((part) => part.trim())
+          .filter(Boolean)
+          .join(" ");
+        cell = undefined;
+      } else if (tag === "br" || BLOCK_TAGS.has(tag)) {
+        cell += "\n";
+      }
+      continue;
+    }
     // Browsers add line breaks between table sections. They are not extra rows.
     const betweenCells =
       /^(?:thead|tbody|tfoot|tr|table)$/i.test(match[2]) || (!match[1] && /^(?:th|td)$/i.test(match[2]));
@@ -414,7 +431,10 @@ export function htmlToPlainText(html: string): string {
     if (name === "table" && !closing && !current) inBlock = false;
     if (name === "tr") cells = 0;
     if (name === "td" || name === "th") {
-      if (!closing && cells++ > 0) current += "\t";
+      if (!closing) {
+        if (cells++ > 0) current += "\t";
+        cell = "";
+      }
       continue;
     }
     if (name === "ul" || name === "ol") {

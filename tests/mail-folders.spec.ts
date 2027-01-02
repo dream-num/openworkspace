@@ -505,7 +505,8 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await ada.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(ada.url()).origin });
     await ada.getByRole("button", { name: "Compose" }).click();
     await ada.evaluate(async () => {
-      const html = "<table><tbody><tr><td>Plan</td><td></td><td><b>Ready</b></td></tr></tbody></table>";
+      const html =
+        '<table><tbody><tr><td>Plan</td><td><br></td><td><b>Ready</b><span hidden>x</span><span style="display:none">secret</span></td></tr></tbody></table>';
       await navigator.clipboard.write([
         new ClipboardItem({
           "text/plain": new Blob(["Plan\t\tReady"], { type: "text/plain" }),
@@ -517,6 +518,16 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await body.press("ControlOrMeta+v");
     await expect(body.locator("td")).toHaveText(["Plan", "", "Ready"]);
     await expect(body.locator("b, strong")).toHaveText("Ready");
+    await body.press("ControlOrMeta+a");
+    await body.press("Backspace");
+    await body.fill("Old heading");
+    await body.press("ControlOrMeta+a");
+    await ada.evaluate(() => document.execCommand("formatBlock", false, "h1"));
+    await expect(body.locator("h1")).toHaveText("Old heading");
+    await body.press("ControlOrMeta+a");
+    await body.press("ControlOrMeta+v");
+    await expect(body.locator("td")).toHaveText(["Plan", "", "Ready"]);
+    await expect(body.locator("h1")).toHaveCount(0);
     await composer.getByRole("button", { name: "Save & close" }).click();
     await expect(composer).toHaveCount(0);
 
