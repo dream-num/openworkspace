@@ -187,7 +187,13 @@ impl Looks {
             return Some(out);
         }
         let emoji = imported.emoji;
-        let end = out.text.trim_end_matches(is_space).len();
+        // Match the page for mixed grids. Dropping trailing spaces or a
+        // final blank cell also changes which links fit in the message.
+        let end = if imported.tables > 0 && out.text.contains('\t') {
+            out.text.trim_end_matches('\n').len()
+        } else {
+            out.text.trim_end_matches(is_space).len()
+        };
         out.text.truncate(end);
         out.looks.truncate(end);
         let length = units(&out.text);

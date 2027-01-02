@@ -446,6 +446,9 @@ fn web_table_cells_keep_their_boundaries_across_paragraphs() {
     let selection = Looks::html(article, "News\nRates\nA\tB").unwrap();
     assert!(selection.is_styled());
     assert_eq!(selection.text, "News\n- Rates\nA\tB");
+    let article = format!("{article}<span>Close </span>");
+    let selection = Looks::html(&article, "News\nRates\nA\tB\nClose ").unwrap();
+    assert_eq!(selection.text, "News\n- Rates\nA\tB\nClose ");
 }
 
 #[test]
