@@ -126,7 +126,11 @@ export function MarkdownEditor({
       case "delete":
         return <s>{children}</s>;
       case "link":
-        return <span className="ch-draft-link">{children}</span>;
+        return (
+          <span className="ch-draft-link" title={node.url}>
+            {children}
+          </span>
+        );
       case "code": {
         const code = (
           <pre className="ch-code-block">

@@ -524,6 +524,48 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(box).toHaveValue("Plan 🇨🇳 🇨🇳 🇨🇳 end");
       await box.press("ControlOrMeta+Enter");
       await expect(message(timeline(ada), "Plan 🇨🇳 🇨🇳 🇨🇳 end")).toBeVisible();
+      await paste('<p role="heading" aria-level="1"></p><ul><li><p>Review</p></li></ul>', "Minutes\nReview");
+      await expect(box.locator("strong")).toHaveText("Minutes");
+      await box.press("ControlOrMeta+a");
+      await box.press("ControlOrMeta+c");
+      const copy = await ada.evaluate(async () => {
+        const [item] = await navigator.clipboard.read();
+        return (await item.getType("text/html")).text();
+      });
+      expect(copy).toContain("</div><div>");
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "Minutes").locator(".ch-text li")).toHaveText("Review");
+      await paste(
+        '<p class="UniverNormal" data-copy-id="selection"><b>Plan</b></p><p>Next</p><p></p>',
+        "Plan 🚀\nNext\n",
+      );
+      await expect(box).toContainText("🚀");
+      await expect(box.locator("strong")).toHaveText("Plan");
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
+      await expect(box).toHaveValue("");
+      await box.fill("**Plan** today");
+      const format = ada.getByRole("button", { name: "Formatting options", exact: true }).first();
+      if ((await format.getAttribute("aria-pressed")) !== "true") await format.click();
+      await expect(box.locator("strong")).toHaveText("Plan");
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
+      await expect(box).toHaveValue("");
+      const grid = "Region\tOwner\tStatus\nNorth\t\tReady";
+      await paste(
+        "<table><tr><td>Region</td><td>Owner</td><td>Status</td></tr><tr><td>North</td><td></td><td>Ready</td></tr></table>",
+        grid,
+      );
+      await expect(box.locator("td")).toHaveCount(3);
+      await box.press("ControlOrMeta+a");
+      await box.press("ControlOrMeta+c");
+      const copied = await ada.evaluate(async () => navigator.clipboard.readText());
+      expect(copied.replaceAll("\r\n", "\n")).toBe(grid);
+      await box.press("Backspace");
+      await box.press("ControlOrMeta+v");
+      await expect(box.locator("td")).toHaveText(["North", "", "Ready"]);
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "North").locator("td")).toHaveText(["North", "", "Ready"]);
       await paste(
         "<p><b>Release</b> <i>today</i> <del>beta</del> <code>v2.1</code> 🚀 :3d_fire:</p><ul><li>Design</li><li>QA</li></ul><script>bad()</script>",
         "Release today beta v2.1",
