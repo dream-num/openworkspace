@@ -470,6 +470,27 @@ pub(super) fn table(
     (units(&result) <= LIMIT).then_some(result)
 }
 
+/// Only the contiguous tab-separated rows are a grid. Keep the rest of the selection styled.
+pub(super) fn mixed_sheet(part: &Looks) -> Option<Looks> {
+    let text = &part.text;
+    let start = text[..text.find('\t')?].rfind('\n').map_or(0, |at| at + 1);
+    let last = text.rfind('\t')?;
+    let end = text[last..].find('\n').map_or(text.len(), |at| last + at);
+    if start == 0 && end == text.len() {
+        return None;
+    }
+    let mut grid = sheet(&text[start..end])?;
+    if start > 0 {
+        grid.insert(0, '\n');
+    }
+    if end < text.len() {
+        grid.push('\n');
+    }
+    let mut result = part.clone();
+    result.put(start..end, &Looks::of(&grid, Look::default()));
+    Some(result)
+}
+
 pub(super) fn sheet(plain: &str) -> Option<String> {
     let data: Vec<Vec<_>> = plain
         .lines()
@@ -893,6 +914,15 @@ fn editable_lines_above_a_table_keep_their_source_positions() {
         assert_eq!(piece.source(piece.local(&(at..at))), at..at);
         assert_eq!(visual.plain(&text).text, format!("{lines}A\tB\n1\t2"));
     }
+}
+
+#[test]
+fn a_mail_grid_keeps_the_following_action_item() {
+    let html = "<table><tr><td>A</td><td></td><td>C</td></tr></table><div><b>Next</b></div>";
+    let pasted = Looks::html(html, "A\t\tC\nNext").unwrap();
+    let part = mixed_sheet(&pasted).unwrap();
+    assert_eq!(part.text, "| A |  | C |\n| --- | --- | --- |\n\nNext");
+    assert!(part.is_styled());
 }
 
 #[test]

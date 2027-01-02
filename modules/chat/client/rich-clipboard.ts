@@ -1,6 +1,7 @@
 import { imageEmojiUrl } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT, textColors } from "@open-workspace/chat-contracts/text";
-import { styled } from "./rich-draft.ts";
+import { sheetTable } from "./markdown-edit.ts";
+import { changeRich, styled } from "./rich-draft.ts";
 import type { RichDraft } from "./rich-draft.ts";
 
 export function emojiAlt(alt: string) {
@@ -10,7 +11,7 @@ export function emojiAlt(alt: string) {
 }
 
 // Template contents stay inert. Only text, safe link destinations and Chat's own marks leave the template.
-export function pastedRich(fragment: DocumentFragment, plain: string): RichDraft | undefined {
+export function pastedRich(fragment: DocumentFragment, plain: string, allowTable: boolean): RichDraft | undefined {
   const draft: RichDraft = { text: "", styles: [], picked: [] };
   const counters = new WeakMap<HTMLElement, number>();
   let incomplete = false;
@@ -115,9 +116,23 @@ export function pastedRich(fragment: DocumentFragment, plain: string): RichDraft
   }
   for (const node of fragment.childNodes) visit(node);
   if (incomplete) return;
-  draft.text = draft.text.trimEnd();
+  const gridText = allowTable && draft.text.includes("\t") && fragment.querySelector("table");
+  // A final tab can be the last empty cell.
+  draft.text = gridText ? draft.text.replace(/\n+$/, "") : draft.text.trimEnd();
   draft.styles.length = draft.text.length;
   if (!draft.text || draft.text.length > MESSAGE_LIMIT) return;
+  // A copied email may have paragraphs on either side of a grid. Only replace
+  // the matching tab-separated lines, keeping marks in the surrounding prose.
+  if (gridText && draft.text === plain.replace(/\r\n?/g, "\n").replace(/\n+$/, "")) {
+    const start = draft.text.lastIndexOf("\n", draft.text.indexOf("\t")) + 1;
+    const next = draft.text.indexOf("\n", draft.text.lastIndexOf("\t"));
+    const end = next < 0 ? draft.text.length : next;
+    const grid = sheetTable(draft.text.slice(start, end));
+    if (grid && (start || next >= 0)) {
+      const value = (start ? "\n" : "") + grid + (next >= 0 ? "\n" : "");
+      return changeRich(draft, start, end, value, Array<string>(value.length).fill(""));
+    }
+  }
   if (!plain || styled(draft) || /https?:\/\//i.test(draft.text)) return draft;
   // Count literal text too. A matching emoji in the text can hide an omitted image.
   if (plain.length <= MESSAGE_LIMIT) {

@@ -1456,7 +1456,7 @@ export function Composer({
       table && (start === end || (end < bounds(table).end && cellAt(text, table, start) === cellAt(text, table, end)));
     const sheet =
       !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
-    const imported = literal || sheet ? undefined : pastedRich(fragment, plain);
+    const imported = literal || sheet ? undefined : pastedRich(fragment, plain, !inCell);
     const cell = inCell && cellInput(imported?.text ?? plain, imported?.styles);
     const value = sheet ? insertBlock(model.text, start, end, sheet) : (cell?.text ?? imported?.text ?? plain);
     setPaste(undefined);

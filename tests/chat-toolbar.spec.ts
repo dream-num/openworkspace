@@ -568,6 +568,14 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await box.press("ControlOrMeta+Enter");
       await expect(message(timeline(ada), "North").locator("td")).toHaveText(["North", "", "Ready"]);
       await paste(
+        "<table><tr><td>A</td><td></td><td>C</td></tr></table><div><b>Follow up</b></div>",
+        "A\t\tC\nFollow up",
+      );
+      await expect(box.locator("th")).toHaveText(["A", "", "C"]);
+      await expect(box.locator("strong")).toHaveText("Follow up");
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "Follow up").locator("th")).toHaveText(["A", "", "C"]);
+      await paste(
         "<p><b>Release</b> <i>today</i> <del>beta</del> <code>v2.1</code> 🚀 :3d_fire:</p><ul><li>Design</li><li>QA</li></ul><script>bad()</script>",
         "Release today beta v2.1",
       );
