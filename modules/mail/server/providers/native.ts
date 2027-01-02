@@ -30,7 +30,7 @@ import type {
 import type { SenderSignature } from "@open-workspace/mail-contracts/signature";
 import type { VacationReply, VacationUpdate } from "@open-workspace/mail-contracts/vacation";
 import english from "../messages.ts";
-import { writeMessage } from "../mime.ts";
+import { encodeWord, headerValue, RESERVED_MIME_HEADERS, writeMessage } from "../mime.ts";
 import { hashAppPassword } from "../repository.ts";
 import type { MailRepository } from "../repository.ts";
 import type { NativeMailConnection } from "../settings.ts";
@@ -225,7 +225,7 @@ function normalizeSseData(event: string, data: string, changed: () => void) {
   }
 }
 
-function buildArchiveOrInboundRfc5322(input: {
+export function buildArchiveOrInboundRfc5322(input: {
   from: string;
   to: string[];
   cc?: string[];
@@ -269,28 +269,30 @@ function buildArchiveOrInboundRfc5322(input: {
         .toString("base64")
         .match(/.{1,76}/g) ?? [""]
     ).join(crlf);
+  const from = headerValue(baseDraft.from, "From");
+  const to = baseDraft.to.map((address) => headerValue(address, "To"));
+  const cc = (baseDraft.cc ?? []).map((address) => headerValue(address, "Cc"));
+  const messageId = headerValue(input.messageId, "Message-ID");
+  const inReplyTo = baseDraft.inReplyTo === undefined ? undefined : headerValue(baseDraft.inReplyTo, "In-Reply-To");
+  const references = baseDraft.references?.map((id) => headerValue(id, "References"));
   const extra: string[] = [];
   for (const [k, v] of Object.entries(input.headers ?? {})) {
     if (!/^[A-Za-z][A-Za-z0-9-]{0,63}$/.test(k)) continue;
-    const lower = k.toLowerCase();
-    if (["from", "to", "cc", "bcc", "subject", "date", "message-id", "mime-version", "content-type"].includes(lower))
-      continue;
+    if (RESERVED_MIME_HEADERS.has(k.toLowerCase())) continue;
     const clean = String(v)
       .replace(/[\r\n\0]/g, " ")
       .trim();
-    if (clean) extra.push(`${k}: ${clean}`);
+    if (clean) extra.push(`${k}: ${encodeWord(clean)}`);
   }
   const headers = [
-    `From: ${baseDraft.from}`,
-    `To: ${baseDraft.to.join(", ")}`,
-    ...(baseDraft.cc?.length ? [`Cc: ${baseDraft.cc.join(", ")}`] : []),
-    `Subject: ${input.subject.replace(/[\r\n\0]/g, " ")}`,
+    `From: ${from}`,
+    `To: ${to.join(", ")}`,
+    ...(cc.length ? [`Cc: ${cc.join(", ")}`] : []),
+    `Subject: ${encodeWord(input.subject.replace(/[\r\n\0]/g, " "))}`,
     `Date: ${date.toUTCString().replace("GMT", "+0000")}`,
-    `Message-ID: <${bareId(input.messageId)}>`,
-    ...(baseDraft.inReplyTo ? [`In-Reply-To: <${bareId(baseDraft.inReplyTo)}>`] : []),
-    ...(baseDraft.references?.length
-      ? [`References: ${baseDraft.references.map((id) => `<${bareId(id)}>`).join(" ")}`]
-      : []),
+    `Message-ID: <${bareId(messageId)}>`,
+    ...(inReplyTo ? [`In-Reply-To: <${bareId(inReplyTo)}>`] : []),
+    ...(references?.length ? [`References: ${references.map((id) => `<${bareId(id)}>`).join(" ")}`] : []),
     ...extra,
     "MIME-Version: 1.0",
   ];
@@ -313,13 +315,14 @@ function buildArchiveOrInboundRfc5322(input: {
     return Buffer.from([...headers, altPart, ""].join(crlf));
   }
   const attParts = input.attachments.map((file) => {
-    const cleanName = file.name.replace(/[\r\n"\\]/g, "_");
+    const cleanName = file.name.replace(/[\r\n\0"\\]/g, "_");
     const disp = file.inline ? "inline" : "attachment";
+    const cid = file.cid === undefined ? undefined : headerValue(file.cid, "Content-ID").replace(/[<>]/g, "");
     return [
-      `Content-Type: ${file.type.replace(/[\r\n;]/g, "") || "application/octet-stream"}`,
+      `Content-Type: ${file.type.replace(/[\r\n\0;]/g, "") || "application/octet-stream"}`,
       "Content-Transfer-Encoding: base64",
       `Content-Disposition: ${disp}; filename="${cleanName}"`,
-      ...(file.cid ? [`Content-ID: <${file.cid.replace(/[<>]/g, "")}>`] : []),
+      ...(cid ? [`Content-ID: <${cid}>`] : []),
       "",
       b64(file.bytes),
     ].join(crlf);

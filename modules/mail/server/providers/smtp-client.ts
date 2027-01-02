@@ -1,5 +1,6 @@
 import type { Socket } from "node:net";
 import type { TLSSocket } from "node:tls";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import type { RecipientOutcome } from "@open-workspace/mail-contracts";
 import {
   OAuthUnsupported,
@@ -164,6 +165,17 @@ async function signedIn(server: ImapServer, user: string, secret: ImapSecret): P
 
 const helloName = () => "open-workspace.invalid";
 
+/** Rejects characters that could break out of `MAIL FROM:<...>` or `RCPT TO:<...>` and inject SMTP commands. */
+function envelopeAddress(address: string, field: string): string {
+  if (/[\r\n\0<>]/.test(address)) {
+    throw new WorkspaceError(
+      "invalid_input",
+      `Invalid SMTP ${field} address: CR, LF, NUL, and angle brackets are not allowed.`,
+    );
+  }
+  return address;
+}
+
 /** Signs in and leaves, to check a mailbox's sending side before it is kept. */
 export async function smtpCheck(server: ImapServer, user: string, secret: ImapSecret): Promise<void> {
   const conversation = await signedIn(server, user, secret);
@@ -188,11 +200,13 @@ export async function smtpGatewaySend(
   message: Buffer,
   beforeData?: () => Promise<void>,
 ): Promise<RecipientOutcome[]> {
+  const safeFrom = envelopeAddress(from, "sender");
+  const safeRecipients = recipients.map((recipient) => envelopeAddress(recipient, "recipient"));
   const conversation = await connected(server, credentials);
   try {
-    expect(await conversation.say(`MAIL FROM:<${from}>`), (code) => code === 250, "the sender");
+    expect(await conversation.say(`MAIL FROM:<${safeFrom}>`), (code) => code === 250, "the sender");
     const outcomes: RecipientOutcome[] = [];
-    for (const recipient of recipients) {
+    for (const recipient of safeRecipients) {
       const answer = await conversation.say(`RCPT TO:<${recipient}>`);
       outcomes.push({
         address: recipient,
@@ -239,11 +253,13 @@ export async function smtpSend(
   message: Buffer,
   beforeData?: () => Promise<void>,
 ): Promise<RecipientOutcome[]> {
+  const safeFrom = envelopeAddress(from, "sender");
+  const safeRecipients = recipients.map((recipient) => envelopeAddress(recipient, "recipient"));
   const conversation = await signedIn(server, user, secret);
   try {
-    expect(await conversation.say(`MAIL FROM:<${from}>`), (code) => code === 250, "the sender");
+    expect(await conversation.say(`MAIL FROM:<${safeFrom}>`), (code) => code === 250, "the sender");
     const outcomes: RecipientOutcome[] = [];
-    for (const recipient of recipients) {
+    for (const recipient of safeRecipients) {
       const answer = await conversation.say(`RCPT TO:<${recipient}>`);
       outcomes.push({
         address: recipient,

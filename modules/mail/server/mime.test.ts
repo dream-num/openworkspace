@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   addressesOf,
   decodeWords,
@@ -9,6 +10,8 @@ import {
   parseMessage,
   writeMessage,
 } from "./mime.ts";
+import { buildArchiveOrInboundRfc5322 } from "./providers/native.ts";
+import { smtpGatewaySend, smtpSend } from "./providers/smtp-client.ts";
 
 /* Messages as text (E3): what Mail writes for Gmail and SMTP reads back whole, and what other programs write is read. */
 
@@ -173,4 +176,103 @@ test("formatAddress formats ASCII, special-character and UTF-8 sender display na
     formatAddress("no-reply@univer.ai", "Univer \u5de5\u4f5c\u533a"),
     /^=\?UTF-8\?B\?.+\?= <no-reply@univer\.ai>$/,
   );
+});
+
+const isInvalidHeader = (error: unknown) =>
+  error instanceof WorkspaceError &&
+  error.code === "invalid_input" &&
+  /CR, LF, and NUL are not allowed/.test(error.message);
+
+const isInvalidEnvelope = (error: unknown) =>
+  error instanceof WorkspaceError &&
+  error.code === "invalid_input" &&
+  /CR, LF, NUL, and angle brackets are not allowed/.test(error.message);
+
+test("writeMessage and formatAddress reject CR, LF, and NUL in header values with invalid_input", () => {
+  const attack = "attacker@example.com\r\nBcc: injected@example.com";
+
+  const drafts: Parameters<typeof writeMessage>[0][] = [
+    { ...message, from: attack },
+    { ...message, to: [attack] },
+    { ...message, cc: [attack] },
+    { ...message, bcc: [attack] },
+    { ...message, messageId: attack },
+    { ...message, inReplyTo: attack },
+    { ...message, references: [attack] },
+    { ...message, visibleRecipients: { to: [attack], cc: ["grace@example.org"] } },
+    { ...message, visibleRecipients: { to: ["grace@example.org"], cc: [attack] } },
+    { ...message, from: "ada@example.com\0Bcc: injected@example.com" },
+    { ...message, from: "ada@example.com\nBcc: injected@example.com" },
+  ];
+  for (const draft of drafts) {
+    assert.throws(() => writeMessage(draft, [], { bcc: true }), isInvalidHeader);
+  }
+  assert.throws(() => writeMessage(message, [], { sender: attack }), isInvalidHeader);
+  assert.throws(() => formatAddress(attack, "Ada"), isInvalidHeader);
+  assert.throws(() => formatAddress("ada@example.com\0x", "Ada"), isInvalidHeader);
+
+  const raw = writeMessage(message, [
+    { name: "report\0.txt", type: "text/plain\0; name=evil", bytes: Buffer.from("ok") },
+  ]);
+  assert.equal(raw.includes(0), false, "attachment headers strip NUL bytes");
+});
+
+test("native HTML MIME builder rejects header injection and honors full reserved header list", () => {
+  const attack = "attacker@example.com\r\nBcc: injected@example.com";
+
+  const base = {
+    from: "ada@example.com",
+    to: ["grace@example.org"],
+    subject: "Hello",
+    messageId: "m1@example.com",
+    text: "Hello",
+    html: "<p>Hello</p>",
+  };
+  for (const bad of [
+    { ...base, from: attack },
+    { ...base, to: [attack] },
+    { ...base, cc: [attack] },
+    { ...base, messageId: attack },
+    { ...base, inReplyTo: [attack] },
+    { ...base, references: [attack] },
+    {
+      ...base,
+      attachments: [
+        { name: "logo.png", type: "image/png", bytes: Buffer.from("png"), cid: "img\r\nBcc: x@y", inline: true },
+      ],
+    },
+  ]) {
+    assert.throws(() => buildArchiveOrInboundRfc5322(bad), isInvalidHeader);
+  }
+
+  const clean = buildArchiveOrInboundRfc5322({
+    ...base,
+    headers: {
+      Sender: "spoof@example.com",
+      "In-Reply-To": "<spoof@example.com>",
+      References: "<spoof@example.com>",
+      "X-Custom": "valid",
+    },
+  }).toString("latin1");
+  assert.doesNotMatch(clean, /^Sender:/im);
+  assert.doesNotMatch(clean, /^In-Reply-To:/im);
+  assert.doesNotMatch(clean, /^References:/im);
+  assert.match(clean, /^X-Custom: valid$/m);
+});
+
+test("smtpSend and smtpGatewaySend reject CR, LF, NUL, and angle brackets in envelope addresses", async () => {
+  const dummyServer = { host: "127.0.0.1", port: 1, security: "plain" as const };
+  const body = Buffer.from("From: ada@example.com\r\n\r\nHi\r\n");
+
+  for (const bad of [
+    "ada@example.com\r\nRCPT TO:<evil@example.com>",
+    "ada@example.com\nDATA",
+    "ada@example.com\0extra",
+    "ada@example.com><evil@example.com",
+  ]) {
+    await assert.rejects(smtpGatewaySend(dummyServer, undefined, bad, ["grace@example.org"], body), isInvalidEnvelope);
+    await assert.rejects(smtpGatewaySend(dummyServer, undefined, "ada@example.com", [bad], body), isInvalidEnvelope);
+    await assert.rejects(smtpSend(dummyServer, "ada", "secret", bad, ["grace@example.org"], body), isInvalidEnvelope);
+    await assert.rejects(smtpSend(dummyServer, "ada", "secret", "ada@example.com", [bad], body), isInvalidEnvelope);
+  }
 });
