@@ -308,6 +308,15 @@ fn navigation_keeps_only_valid_unstyled_labels_within_the_budget() {
     );
     let one = Looks::html("<a href='https://example.org/'>News</a>API", "News\nAPI").unwrap();
     assert_eq!(one.sent().text, "News https://example.org/\nAPI");
+    let sentence = "A longer description that should wrap in the composer";
+    let html = format!(
+        "<a href='https://example.org/'>{sentence}</a><br><a href='https://example.org/api'>API</a>"
+    );
+    let pasted = Looks::html(&html, &format!("{sentence}\nAPI")).unwrap();
+    assert_eq!(
+        pasted.sent().text,
+        format!("{sentence} https://example.org/\n[API](https://example.org/api)")
+    );
     let words = "x".repeat(text::LIMIT - 12);
     let html = format!("<b>{words}</b> <a href='https://example.org'>More</a>");
     assert_eq!(

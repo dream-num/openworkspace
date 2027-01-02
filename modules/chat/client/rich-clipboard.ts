@@ -264,8 +264,11 @@ export function pastedRich(
     const { at, label, url } = links[i];
     const start = at - label.length;
     if (draft.text.slice(start, at) !== label) continue;
+    // A named link is one unbreakable chip in Desktop. Leave prose editable
+    // and wrappable, allowing about 40 full-width characters in a 560px field.
     const named =
       links.length > 1 &&
+      label.length <= 40 &&
       !/[\r\n[\]]|https?:\/\//i.test(label) &&
       !/[()"`]/.test(url) &&
       !draft.styles.slice(start, at).some(Boolean);

@@ -226,7 +226,10 @@ impl Looks {
             if out.text.get(start..at) != Some(&label) {
                 continue;
             }
+            // Link tokens cannot wrap. Keep prose editable, reserving one
+            // line for short labels (40 full-width characters at 14px).
             let named = multiple
+                && units(&label) <= 40
                 && !label.contains(['\r', '\n', '[', ']'])
                 && !ADDRESS.is_match(&label)
                 && !url.contains(['(', ')', '"', '`'])

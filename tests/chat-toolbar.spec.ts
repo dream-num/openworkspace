@@ -646,6 +646,15 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(destinations).toHaveText(["News", "API"]);
       await expect(destinations.first()).toHaveAttribute("href", "https://example.org/");
       await expect(destinations.last()).toHaveAttribute("href", "https://example.org/api");
+      const sentence = "A longer description that should wrap in the composer";
+      await paste(
+        `<a href='https://example.org/'>${sentence}</a><br><a href='https://example.org/api'>API</a>`,
+        sentence + "\nAPI",
+      );
+      await expect(box.locator(".ch-draft-link")).toHaveText("API");
+      await expect(box).toContainText(sentence + " https://example.org/");
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
       await paste(
         "<b>Store</b><br><input placeholder='Search' value='Private'><br><img alt='Cover'>",
         "Store\nSearch\nCover",
