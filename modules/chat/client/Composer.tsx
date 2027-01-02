@@ -722,6 +722,12 @@ export function Composer({
     if (active >= 0) document.getElementById(`${pickerId}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, pickerId]);
 
+  // Restoring the caret after a paste is not a request to complete a trailing ":" or "@".
+  const nativePaste = useRef<ComposerDraft | undefined>(undefined);
+  function suggestAtSelection(value: string, start: number, end: number) {
+    if (paste?.after !== writing && nativePaste.current !== writing) suggest(value, start, end);
+  }
+
   function suggest(value: string, caret: number, end = caret) {
     if (composingText.current || end !== caret || inCodeFence(value.slice(0, caret))) {
       setMention(undefined);
@@ -953,7 +959,11 @@ export function Composer({
       nextSelection.current = { start: input.caret, end: input.caret, direction: "none", nativeValue: element.value };
     }
     write(next);
-    suggest(input.text, input.caret);
+    if (type === "insertFromPaste") {
+      nativePaste.current = next;
+      setMention(undefined);
+      completion.close();
+    } else suggest(input.text, input.caret);
   }
 
   useImperativeHandle(activeSurface ? appPicker : null, () => () => {
@@ -2230,7 +2240,7 @@ export function Composer({
                 saved.current = range;
                 setCursor(range);
                 field.current?.setSelectionRange(view.toField(range.start), view.toField(range.end));
-                suggest(model.text, range.start, range.end);
+                suggestAtSelection(model.text, range.start, range.end);
               }}
               onBlur={() => {
                 setMention(undefined);
@@ -2273,7 +2283,7 @@ export function Composer({
             }}
             onSelect={() => {
               const { start, end } = selection();
-              suggest(text, start, end);
+              suggestAtSelection(text, start, end);
             }}
           />
           {!rich && view.slots.length > 0 && (

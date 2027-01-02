@@ -500,6 +500,16 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
         );
         await box.press("ControlOrMeta+v");
       };
+      // A French label can end with a space before the colon. Send it literally.
+      await paste("<h2>Options</h2><p>Next steps :</p>", "Options\nNext steps :");
+      await expect(box.locator("strong")).toHaveText("Options");
+      await expect(ada.locator(".ch-emoji-suggestions")).toHaveCount(0);
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "Next steps :")).toBeVisible();
+      await paste("", "Contact @");
+      await expect(box).toHaveValue("Contact @");
+      await expect(ada.locator(".ch-mentions")).toHaveCount(0);
+      await box.press("ControlOrMeta+a");
       // Never accept a styled prefix when the import skipped the middle or tail.
       await paste("<b>A</b>" + "<span>".repeat(70) + "👩🏽‍💻" + "</span>".repeat(70) + "B", "A👩🏽‍💻B");
       await expect(box).toHaveValue("A👩🏽‍💻B");
