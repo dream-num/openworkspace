@@ -10,6 +10,17 @@ import {
   stripTrailingCardLinksHtml,
 } from "./rich-text.ts";
 
+test("a clipboard table keeps empty cells in the text part and discards editor attributes", () => {
+  const html = sanitizeComposerHtml(
+    '<table data-copy-id="local">\n<tbody>\n<tr><th>A</th><th>B</th><th>C</th></tr>\n' +
+      '<tr><td onclick="ignored()"><b>预算</b></td><td></td><td>🚀</td></tr>\n</tbody></table>',
+  );
+  assert.ok(hasRichFormatting(html));
+  assert.match(html, /<td><b>预算<\/b><\/td><td><\/td>/);
+  assert.doesNotMatch(html, /data-copy-id|onclick/);
+  assert.equal(htmlToPlainText(html), "A\tB\tC\n预算\t\t🚀");
+});
+
 test("plainTextToHtml and htmlToPlainText round-trip ordinary lines, blank lines and signatures", () => {
   const cases = [
     "",

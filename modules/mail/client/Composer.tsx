@@ -1,4 +1,5 @@
 import { describe } from "@open-workspace/client-core/apps";
+import { clipboardTemplate } from "@open-workspace/client-core/clipboard";
 import { FileAccessDialog, needsAccessDialog } from "@open-workspace/client-core/files/FileAccessDialog";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -343,7 +344,7 @@ export function Composer({
   const ccInput = useRef<HTMLInputElement>(null);
   const bccInput = useRef<HTMLInputElement>(null);
 
-  // Rich-text editing state: stays plain textarea until formatting is used or an HTML draft is reopened.
+  // A rich paste promotes the same selection as the formatting toolbar.
   const [richMode, setRichMode] = useState(() => hasRichFormatting(draft.html));
   const [showFormat, setShowFormat] = useState(false);
   const [formats, setFormats] = useState<FormatState>(DEFAULT_FORMAT);
@@ -718,19 +719,20 @@ export function Composer({
     }
   }
 
-  function onRichPaste(event: ClipboardEvent<HTMLDivElement>) {
+  function onBodyPaste(event: ClipboardEvent<HTMLDivElement | HTMLTextAreaElement>) {
+    if (mergeMode) return;
     const html = event.clipboardData.getData("text/html");
     const plain = event.clipboardData.getData("text/plain");
-    if (html && hasRichFormatting(html)) {
-      event.preventDefault();
-      const clean = sanitizeComposerHtml(html);
-      document.execCommand("insertHTML", false, clean);
-      syncFromEditor();
-    } else if (plain) {
-      event.preventDefault();
-      document.execCommand("insertText", false, plain);
-      syncFromEditor();
+    const clean = hasRichFormatting(html) ? sanitizeComposerHtml(clipboardTemplate(html, plain).innerHTML) : "";
+    const formatted = hasRichFormatting(clean) && (htmlToPlainText(clean).trim() || clean.includes("<img "));
+    if (!formatted && !richMode) return;
+    event.preventDefault();
+    // A live contenteditable already has the paste target, including keyboard selections.
+    if (!richMode && !promoteToRich()) return;
+    if (!formatted || !document.execCommand("insertHTML", false, clean)) {
+      if (plain) document.execCommand("insertText", false, plain);
     }
+    syncFromEditor();
   }
 
   function openLinkPopover() {
@@ -1423,7 +1425,7 @@ export function Composer({
                   refreshFormats();
                 }}
                 onBlur={captureSelection}
-                onPaste={onRichPaste}
+                onPaste={onBodyPaste}
               />
             ) : (
               <textarea
@@ -1433,6 +1435,7 @@ export function Composer({
                 value={draft.text}
                 onChange={(event) => set({ text: event.target.value })}
                 onKeyDown={onTextareaKeyDown}
+                onPaste={onBodyPaste}
                 onSelect={captureSelection}
                 onBlur={captureSelection}
                 autoFocus={editingBody || draft.mode === "reply" || draft.mode === "replyAll"}

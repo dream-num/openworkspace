@@ -902,6 +902,15 @@ body.panel-expanded .ml-composer {
   margin: 4px 0;
   padding-inline-start: 24px;
 }
+.ml-compose-rich table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.ml-compose-rich :is(th, td) {
+  border: 1px solid var(--ow-color-outline-variant);
+  padding: 4px 8px;
+  vertical-align: top;
+}
 .ml-compose-rich blockquote {
   margin: 4px 0;
   padding-inline-start: 12px;

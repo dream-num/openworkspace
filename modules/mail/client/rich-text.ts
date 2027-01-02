@@ -36,6 +36,13 @@ const KEPT_TAGS = new Set([
   "strong",
   "sub",
   "sup",
+  "table",
+  "tbody",
+  "td",
+  "tfoot",
+  "th",
+  "thead",
+  "tr",
   "u",
   "ul",
 ]);
@@ -75,7 +82,7 @@ const VOID_TAGS = new Set(["br", "hr", "img"]);
 const DATA_IMAGE = /^data:image\/(png|gif|jpe?g|webp|bmp);base64,[a-z0-9+/=\s]+$/i;
 
 const RICH_TAG_PATTERN =
-  /<(?:b|strong|i|em|u|s|strike|del|a|ul|ol|li|blockquote|font|span|mark|code|pre|h[1-6]|hr|img|sub|sup|small)\b|\s(?:style|align)\s*=/i;
+  /<(?:b|strong|i|em|u|s|strike|del|a|ul|ol|li|blockquote|font|span|mark|code|pre|h[1-6]|hr|img|sub|sup|small|table)\b|\s(?:style|align)\s*=/i;
 
 const SAFE_STYLE_PROPS = new Set([
   "color",
@@ -375,6 +382,7 @@ export function htmlToPlainText(html: string): string {
   let inBlock = false;
   let blockHadContent = false;
   let blockTrailingBr = false;
+  let cells = 0;
 
   const flushLine = () => {
     lines.push(current);
@@ -388,7 +396,10 @@ export function htmlToPlainText(html: string): string {
   for (let match = TAG_RE.exec(cleaned); match; match = TAG_RE.exec(cleaned)) {
     const rawText = cleaned.slice(at, match.index);
     at = TAG_RE.lastIndex;
-    if (rawText) {
+    // Browsers add line breaks between table sections. They are not extra rows.
+    const betweenCells =
+      /^(?:thead|tbody|tfoot|tr|table)$/i.test(match[2]) || (!match[1] && /^(?:th|td)$/i.test(match[2]));
+    if (rawText && (!betweenCells || rawText.trim())) {
       const text = decodeEntities(rawText).replace(/\u00a0/g, " ");
       if (blockTrailingBr) {
         flushLine();
@@ -400,6 +411,12 @@ export function htmlToPlainText(html: string): string {
     const [, closing, rawName] = match;
     if (!rawName) continue;
     const name = rawName.toLowerCase();
+    if (name === "table" && !closing && !current) inBlock = false;
+    if (name === "tr") cells = 0;
+    if (name === "td" || name === "th") {
+      if (!closing && cells++ > 0) current += "\t";
+      continue;
+    }
     if (name === "ul" || name === "ol") {
       if (!closing) {
         if (current) flushLine();
