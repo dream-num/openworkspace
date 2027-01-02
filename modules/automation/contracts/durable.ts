@@ -27,33 +27,42 @@ const ISO = /^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?
 
 /** A duration's days and the rest in milliseconds, or undefined when it is not one. Years and months are no fixed length and are refused. */
 export function durationParts(value: unknown): DurationParts | undefined {
+  let result: DurationParts | undefined;
   if (typeof value === "string") {
     const match = ISO.exec(value);
     if (!match || value === "P" || value.endsWith("T")) return undefined;
     const [, weeks, days, hours, minutes, seconds] = match;
-    return {
+    result = {
       days: Number(weeks ?? 0) * 7 + Number(days ?? 0),
       ms: Math.round(((Number(hours ?? 0) * 60 + Number(minutes ?? 0)) * 60 + Number(seconds ?? 0)) * 1000),
     };
-  }
-  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-  const parts = value as Record<string, unknown>;
-  const names = ["days", "hours", "minutes", "seconds", "milliseconds"];
-  if (!Object.keys(parts).length || Object.keys(parts).some((key) => !names.includes(key))) return undefined;
-  if (
-    names.some(
-      (key) =>
-        parts[key] !== undefined &&
-        (typeof parts[key] !== "number" || !Number.isFinite(parts[key]) || (parts[key] as number) < 0),
+  } else {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+    const parts = value as Record<string, unknown>;
+    const names = ["days", "hours", "minutes", "seconds", "milliseconds"];
+    if (!Object.keys(parts).length || Object.keys(parts).some((key) => !names.includes(key))) return undefined;
+    if (
+      names.some(
+        (key) =>
+          parts[key] !== undefined &&
+          (typeof parts[key] !== "number" || !Number.isFinite(parts[key]) || (parts[key] as number) < 0),
+      )
     )
+      return undefined;
+    const n = (key: string) => (parts[key] as number | undefined) ?? 0;
+    if (!Number.isInteger(n("days"))) return undefined;
+    result = {
+      days: n("days"),
+      ms: Math.round(((n("hours") * 60 + n("minutes")) * 60 + n("seconds")) * 1000 + n("milliseconds")),
+    };
+  }
+  if (
+    !Number.isSafeInteger(result.days) ||
+    !Number.isSafeInteger(result.ms) ||
+    !Number.isSafeInteger(longestMs(result))
   )
     return undefined;
-  const n = (key: string) => (parts[key] as number | undefined) ?? 0;
-  if (!Number.isInteger(n("days"))) return undefined;
-  return {
-    days: n("days"),
-    ms: Math.round(((n("hours") * 60 + n("minutes")) * 60 + n("seconds")) * 1000 + n("milliseconds")),
-  };
+  return result;
 }
 
 /** A duration written as ISO 8601, as a flow's view shows it. */

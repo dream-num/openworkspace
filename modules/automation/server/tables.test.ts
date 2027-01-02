@@ -383,3 +383,28 @@ test("F4: Find records answers the records that meet every condition, each by it
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
 });
+
+test("recordsOf resolves row numbers for anchored and sheet-qualified A1 ranges", () => {
+  for (const [range, firstRow] of [
+    ["$A$2:$C$10", 3],
+    ["Sheet1!A2:C10", 3],
+    ["'My Sheet'!$B$5:$E$12", 6],
+  ] as const) {
+    const records = recordsOf({
+      state: "found",
+      sheet: { id: "s1", name: "Sheet1" },
+      range,
+      headers: ["Topic", "Owner"],
+      rows: [
+        ["Budget", "Ada"],
+        ["", null],
+        ["Launch", "Grace"],
+      ],
+    });
+    assert.deepEqual(
+      records.map((entry) => entry.row),
+      [firstRow, firstRow + 2],
+      range,
+    );
+  }
+});

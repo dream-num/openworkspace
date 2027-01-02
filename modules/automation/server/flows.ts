@@ -36,7 +36,9 @@ export type {
   FlowScheduleSettings,
   FlowView,
 } from "@open-workspace/automation-contracts";
-export { checkIfTask, exportAs, insertTask } from "@open-workspace/automation-contracts/tree";
+export { withCalendarOffset } from "@open-workspace/automation-contracts/calendar";
+export { withSheetWatch } from "@open-workspace/automation-contracts/sheet-ranges";
+export { checkIfTask, exportAs, insertTask, readFlow } from "@open-workspace/automation-contracts/tree";
 // The clock a test of schedules moves, and the time zones' rules it changes (platform/intl).
 export {
   createTimeService,

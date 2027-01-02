@@ -45,14 +45,68 @@ function literal(value: string) {
   return undefined;
 }
 
+/** True when the opening "(" at index 0 closes only at the very end of the text, ignoring strings. */
+function isWrappedParens(source: string): boolean {
+  if (!source.startsWith("(") || !source.endsWith(")")) return false;
+  let depth = 0;
+  let inString = false;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (inString) {
+      if (ch === "\\") i++;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "(") depth++;
+    else if (ch === ")") {
+      depth--;
+      if (depth === 0 && i !== source.length - 1) return false;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
+
+/** Finds the first occurrence of any marker outside quoted strings and nested brackets/parentheses. */
+function findTopLevel(source: string, markers: readonly string[]): { index: number; marker: string } | undefined {
+  let depth = 0;
+  let inString = false;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (inString) {
+      if (ch === "\\") i++;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      continue;
+    }
+    if (ch === "(" || ch === "[" || ch === "{") {
+      depth++;
+      continue;
+    }
+    if (ch === ")" || ch === "]" || ch === "}") {
+      depth--;
+      continue;
+    }
+    if (depth !== 0) continue;
+    for (const marker of markers) {
+      if (source.startsWith(marker, i)) return { index: i, marker };
+    }
+  }
+  return undefined;
+}
+
+const COMPARE_MARKERS = [" == ", " != ", " >= ", " <= ", " > ", " < "] as const;
+
 /** A condition the form can show: a variable, how it compares, and a value. */
 export function readCondition(when: string | undefined, item = false): Condition | undefined {
   if (!when) return undefined;
   const body = isExpression(when) ? expressionBody(when) : when;
-  const wrapped = body.startsWith("(") && body.endsWith(")");
-  const contains = /^(.+?) \| (tostring \| )?contains\((".*"|\(\))\)$/.exec(wrapped ? body.slice(1, -1) : body);
-  const empty = /^\((.+) == null or \1 == ""\)$/.exec(body);
-  const compare = /^(.+?) (==|!=|>=|<=|>|<) (.+)$/.exec(body);
+  const wrapped = isWrappedParens(body);
+  const inner = wrapped ? body.slice(1, -1) : body;
   const left = (source: string) => {
     if (item && source.startsWith("."))
       source = "$item" + (source === "." ? "" : source.startsWith(".[") ? source.slice(1) : source);
@@ -64,26 +118,47 @@ export function readCondition(when: string | undefined, item = false): Condition
       return undefined;
     }
   };
-  if (contains) {
-    const reference = left(contains[1]);
-    const value = literal(contains[3]);
-    return reference && value && { left: reference, operator: "contains", directContains: !contains[2], ...value };
+  const containsHit = findTopLevel(inner, [" | tostring | contains(", " | contains("]);
+  if (containsHit && inner.endsWith(")")) {
+    const lhs = inner.slice(0, containsHit.index);
+    const arg = inner.slice(containsHit.index + containsHit.marker.length, -1);
+    const reference = left(lhs);
+    const value = literal(arg);
+    if (reference && value) {
+      return {
+        left: reference,
+        operator: "contains",
+        directContains: containsHit.marker === " | contains(",
+        ...value,
+      };
+    }
   }
-  if (empty) {
-    const reference = left(empty[1]);
-    return reference && { left: reference, operator: "empty", right: "" };
+  if (wrapped) {
+    const emptyHit = findTopLevel(inner, [" == null or "]);
+    if (emptyHit) {
+      const lhs = inner.slice(0, emptyHit.index);
+      const rhs = inner.slice(emptyHit.index + emptyHit.marker.length);
+      if (rhs === `${lhs} == ""`) {
+        const reference = left(lhs);
+        if (reference) return { left: reference, operator: "empty", right: "" };
+      }
+    }
   }
-  if (compare) {
-    const reference = left(compare[1]);
-    const value = literal(compare[3]);
-    return reference && value && { left: reference, operator: compare[2] as Operator, ...value };
+  const compareHit = findTopLevel(body, COMPARE_MARKERS);
+  if (compareHit) {
+    const lhs = body.slice(0, compareHit.index);
+    const operator = compareHit.marker.trim() as Operator;
+    const rhs = body.slice(compareHit.index + compareHit.marker.length);
+    const reference = left(lhs);
+    const value = literal(rhs);
+    if (reference && value) return { left: reference, operator, ...value };
   }
   if (body === "true" || body === "()") return { operator: "==", right: "", missing: body === "()" };
   return undefined;
 }
 
 export function writeCondition(
-  { left, operator, right, directContains }: Condition,
+  { left, operator, right, quoted, directContains }: Condition,
   item = false,
   textValue = false,
 ): string {
@@ -97,13 +172,13 @@ export function writeCondition(
   const blank = !item && right === "";
   const text = blank ? "()" : JSON.stringify(right);
   if (operator === "contains") return `\${ (${path} | ${directContains ? "" : "tostring | "}contains(${text})) }`;
-  let literal = text;
-  if (!textValue && !blank) {
-    if (right.trim() !== "" && Number.isFinite(Number(right))) literal = String(Number(right));
-    else if (right === "true" || right === "false") literal = right;
+  let value = text;
+  if (!textValue && !quoted && !blank) {
+    if (right.trim() !== "" && Number.isFinite(Number(right))) value = String(Number(right));
+    else if (right === "true" || right === "false") value = right;
   }
   if (operator === "empty") return `\${ (${path} == null or ${path} == "") }`;
-  return `\${ ${path} ${operator} ${literal} }`;
+  return `\${ ${path} ${operator} ${value} }`;
 }
 
 export const maxRuleDepth = 8;

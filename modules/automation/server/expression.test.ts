@@ -113,3 +113,34 @@ test("a value is pieces of text and chips for the editor, and back again unchang
   assert.equal(piecesOf("${ $context.extract.amount * 2 }"), undefined);
   assert.equal(valueOf([chip]), "${ $context.extract.amount }");
 });
+
+test("identity dot keeps whitespace-separated keywords apart while preserving adjacent keyword fields", () => {
+  assert.equal(run("if . then 1 else 0 end", true), 1);
+  assert.equal(run("if . then 1 else 0 end", false), 0);
+  assert.equal(run("if . == 1 then . else 0 end", 1), 1);
+  assert.equal(run(". and true", true), true);
+  assert.equal(run(". or false", false), false);
+  assert.deepEqual(run("[1, 0, 2] | map(select(. and . > 0))"), [1, 2]);
+  assert.equal(run(".and", { and: "field" }), "field");
+  assert.equal(run("$workflow.input.and", null, { workflow: { input: { and: true } } }), true);
+});
+
+test("streams, empty, unicode escapes and infinities normalize cleanly without leaking internals", () => {
+  assert.deepEqual(run("{ a: ([1, 2][]) }"), { a: [1, 2] });
+  assert.deepEqual(run("{ a: empty }"), { a: null });
+  assert.equal(run('"vals=\\([1, 2][])"'), "vals=[1,2]");
+  assert.equal(run('"vals=\\(empty)"'), "vals=null");
+  assert.throws(() => run('"abc" | contains(["b"][])'), ExpressionError);
+  assert.throws(() => run("-([1][])"), ExpressionError);
+  assert.equal(run('"\\u0041\\u4E2D"'), "A中");
+  assert.throws(() => parse('"\\uZZZZ"'), /Unicode escape/);
+  assert.throws(() => parse('"\\u12"'), /Unicode escape/);
+  assert.equal(run("1e309 == 1e309"), true);
+  assert.equal(run("-(1e309) == -(1e309)"), true);
+  assert.equal(run("1e309 != 1e309"), false);
+  assert.equal(run("1e309 <= 1e309"), true);
+  assert.deepEqual(run("[1e309, 1, -(1e309), 1e309] | unique"), [-Infinity, 1, Infinity]);
+  assert.throws(() => run("1e309 - 1e309"), ExpressionError);
+  assert.throws(() => run("1e309 * 0"), ExpressionError);
+  assert.throws(() => run("1e309 % 2"), ExpressionError);
+});

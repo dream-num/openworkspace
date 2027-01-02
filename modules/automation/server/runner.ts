@@ -978,7 +978,7 @@ export function startRunner(options: RunnerOptions) {
         }
       }
       /** Failures a `catch` took, by the key of the step that failed: read again, the step fails there again without being called. */
-      const caughtAt = new Map<string, FlowRunError>();
+      const caughtAt = new Map<string, { error: FlowRunError; timeout?: boolean }>();
       const waitDays = (await options.waitDays?.(run.workspace)) ?? DAY_LIMIT;
       const zone = await zoneOf(run, definition);
 
@@ -1191,8 +1191,9 @@ export function startRunner(options: RunnerOptions) {
         const key = keyOf(pointer, iteration);
         const replayed = caughtAt.get(key);
         if (replayed) {
-          const again = new Stop("failed", replayed);
+          const again = new Stop("failed", replayed.error);
           again.key = key;
+          if (replayed.timeout) again.timeout = true;
           throw again;
         }
         try {
@@ -1365,16 +1366,18 @@ export function startRunner(options: RunnerOptions) {
           const raised = (
             task as { raise: { error: { type: string; status: number; title?: string; detail?: string } } }
           ).raise.error;
-          const code: ErrorCode =
-            raised.status === 403
-              ? "forbidden"
-              : raised.status === 404
-                ? "not_found"
-                : raised.status === 409
-                  ? "conflict"
-                  : raised.status >= 500
-                    ? "internal"
-                    : "invalid_input";
+          const statusCodes: Record<number, ErrorCode> = {
+            401: "unauthenticated",
+            403: "forbidden",
+            404: "not_found",
+            408: "unavailable",
+            409: "conflict",
+            412: "precondition_failed",
+            429: "rate_limited",
+            501: "unsupported",
+            503: "unavailable",
+          };
+          const code: ErrorCode = statusCodes[raised.status] ?? (raised.status >= 500 ? "internal" : "invalid_input");
           const error = fail(code, raised.title ?? `${name} stopped the flow.`, raised.detail);
           await record({
             ...fresh(key, pointer, name, iteration),
@@ -1383,7 +1386,9 @@ export function startRunner(options: RunnerOptions) {
             startedAt: now(),
             error,
           });
-          throw new Stop("failed", error);
+          const stop = new Stop("failed", error);
+          if (raised.status === 408) stop.timeout = true;
+          throw stop;
         }
         if ("wait" in task) return waitFor(name, task as FlowTask & { wait: unknown }, pointer, key, iteration);
         if ("listen" in task)
@@ -1585,7 +1590,10 @@ export function startRunner(options: RunnerOptions) {
         iteration: number[],
       ): Promise<Flow> {
         const known = recorded.get(key);
-        if (known?.caught) caughtAt.set(known.caught.key, known.caught.error);
+        if (known?.caught) {
+          const timeout = (known.output as { type?: string } | undefined)?.type === dslError("unavailable", true).type;
+          caughtAt.set(known.caught.key, { error: known.caught.error, ...(timeout ? { timeout: true } : {}) });
+        }
         try {
           const ended = await sequence(task.try ?? [], `${pointer}/try`, variables, iteration);
           if (known?.state !== "done")
@@ -1642,11 +1650,12 @@ export function startRunner(options: RunnerOptions) {
         iteration: number[],
       ): Promise<Flow> {
         const known = recorded.get(key);
+        const parsed = parseFunction(task.call);
         if (known?.state === "done") {
+          if (parsed?.id.startsWith("automation.ai.")) ai += 1;
           exported(task, known.output, variables);
           return { kind: "next" };
         }
-        const parsed = parseFunction(task.call);
         const definition = parsed && registry.definitions().find((entry) => entry.id === parsed.id);
         if (!parsed || !definition || (!inherited && parsed.version !== definition.version)) {
           const error = fail(
@@ -2365,10 +2374,15 @@ export const PER_MINUTE = 30;
 export function matchesFilter(filter: Record<string, unknown>, event: EventEnvelope) {
   return Object.entries(filter).every(([attribute, wanted]) => {
     if (attribute === "data") {
-      return Object.entries((wanted ?? {}) as Record<string, unknown>).every(
-        ([field, value]) => (event.data as Record<string, unknown> | undefined)?.[field] === value,
+      const data = event.data;
+      return (
+        data !== null &&
+        typeof data === "object" &&
+        Object.entries((wanted ?? {}) as Record<string, unknown>).every(
+          ([field, value]) => Object.hasOwn(data, field) && (data as Record<string, unknown>)[field] === value,
+        )
       );
     }
-    return (event as unknown as Record<string, unknown>)[attribute] === wanted;
+    return Object.hasOwn(event, attribute) && (event as unknown as Record<string, unknown>)[attribute] === wanted;
   });
 }

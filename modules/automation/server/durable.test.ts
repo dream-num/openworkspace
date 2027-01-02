@@ -33,7 +33,7 @@ import type { AutomationRepository, RunActor } from "./repository.ts";
 import { startRunner } from "./runner.ts";
 import type { EngineStep } from "./runner.ts";
 import { sheetSubscriptions } from "./sheet-ranges.ts";
-import { verifyFlow } from "./verify.ts";
+import { verifyFlow, sample } from "./verify.ts";
 
 /*
  * Durable runs (F3; EVT-04): a run keeps its steps' state and what it waits for, so that it waits for a time, an
@@ -1049,6 +1049,7 @@ test("the checks before turning on take waits, listens and failure paths, and sa
   );
   assert.deepEqual(await check([{ first: note("a") }], { every: "PT15M" }), []);
   assert.deepEqual(await check([{ first: note("a") }], { every: "PT30S" }), ["schedule_duration /schedule/every"]);
+  assert.deepEqual(await check([{ first: note("a") }], { after: "PT0S" }), ["schedule_duration /schedule/after"]);
   assert.deepEqual(await check([{ first: note("a") }], { after: "P1D" }), []);
 });
 
@@ -1378,4 +1379,348 @@ test("a resumed flow rechecks the current business risk before a write and rejec
   await on.work();
   assert.equal((await at.run(current)).state, "done");
   assert.deepEqual(at.calls, ["pending"]);
+});
+
+test("try/catch preserves timeout classification when catch pauses on wait and replays after restart", async () => {
+  const at = world();
+  const first = at.server();
+  const id = await at.start(first, [
+    {
+      guard: {
+        try: [
+          {
+            awaitReply: {
+              listen: { to: { one: { with: { type: "notes.note.created" } } } },
+              timeout: { after: "PT5M" },
+            },
+          },
+        ],
+        catch: {
+          errors: { with: { type: "https://serverlessworkflow.io/spec/1.0.0/errors/timeout" } },
+          as: "err",
+          do: [
+            { cooldown: { wait: "PT2M" } },
+            {
+              notify: {
+                call: "notes.note.add:1@default",
+                with: { text: '${ $err.type + ":" + ($err.status | tostring) }' },
+              },
+            },
+          ],
+        },
+      },
+    },
+  ]);
+  await first.work();
+  assert.equal((await at.run(id)).state, "waiting");
+  // Expire listen timeout -> enters catch -> hits wait(PT2M)
+  at.clock.advance(6 * 60_000);
+  await first.work();
+  assert.equal((await at.run(id)).state, "waiting");
+  // Restart on a new server instance and resume after cooldown wait
+  const second = at.server();
+  at.clock.advance(3 * 60_000);
+  await second.work();
+  assert.equal((await at.run(id)).state, "done");
+  assert.deepEqual(at.calls, ["https://serverlessworkflow.io/spec/1.0.0/errors/timeout:408"]);
+});
+
+test("limits.aiSteps still counts completed AI steps when a run resumes after a durable wait", async () => {
+  const clock = fixedClock("2026-03-06T14:00:00.000Z");
+  const now = () => epochMilliseconds(clock.now());
+  const repository = memoryAutomation();
+  const tasks = createTasks({ repository: memoryTasks(), now });
+  tasks.defineQueue({
+    name: "automation",
+    concurrency: 2,
+    timeoutMs: 60_000,
+    maxWaiting: 100,
+    maxWaitingPerOrganization: 100,
+    organizationShare: 2,
+  });
+  const events = createEvents({ outbox: memoryOutbox(), tasks, now });
+  events.declare("automation", [...Object.values(flowEvents), ...Object.values(durableEvents)]);
+  const registry = createRegistry();
+  const steps: Record<string, EngineStep> = {};
+  let durable: ReturnType<typeof startDurable> | undefined;
+  const runner = startRunner({
+    repository,
+    tasks,
+    events,
+    registry,
+    now,
+    time: createTimeService({ clock }),
+    steps,
+    blocked: async () => [],
+    waitDays: async () => 30,
+    limits: async () => ({
+      runsPerDay: 100,
+      steps: 20,
+      loop: 10,
+      aiSteps: 1,
+      pauseAfterFailedRuns: 0,
+      pauseAfterFailingDays: 0,
+    }),
+  });
+  durable = startDurable({ repository, tasks, events, runner, now, waitDays: async () => 30 });
+  Object.assign(steps, durable.steps);
+  registry.register([
+    {
+      definition: {
+        acts: [{ act: "read", resource: "automation.run" }],
+        id: "automation.ai.mock",
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        execution: "inline",
+        openWorld: false,
+        channels: ["automation"],
+        requires: { scopes: ["read"] },
+        input: { type: "object" },
+        output: { type: "object" },
+        description: "Mock AI step.",
+      },
+      run: async (input) => ({ ok: input }),
+    },
+    ...durable.capabilities,
+  ]);
+  const definition: FlowDocument = {
+    document: { dsl: flowDslVersion, namespace: "default", name: "ai-limit", version: "1.0.0" },
+    do: [
+      { firstAi: { call: "automation.ai.mock:1@default", with: { prompt: "1" }, export: exportAs("firstAi") } },
+      { pause: { wait: "PT1M" } },
+      { secondAi: { call: "automation.ai.mock:1@default", with: { prompt: "2" }, export: exportAs("secondAi") } },
+    ],
+  };
+  await repository.putDocumentFlow({
+    id: "ai-limit",
+    workspace: "default",
+    name: "AI Limit",
+    owner: ada,
+    createdAt: now(),
+    enabled: true,
+    activeRevision: 1,
+    enabledBy: ada,
+  });
+  await repository.putRevision({
+    flow: "ai-limit",
+    workspace: "default",
+    revision: 1,
+    definition,
+    savedAt: now(),
+    verified: true,
+  });
+  const { run } = await runner.start(
+    {
+      id: "run-ai-limit",
+      flow: "ai-limit",
+      workspace: "default",
+      revision: 1,
+      mode: "live",
+      state: "queued",
+      at: now(),
+      correlationId: "corr-ai",
+      actor: ada,
+      input: {},
+    },
+    person(ada),
+  );
+  const work = async () => {
+    for (let i = 0; i < 6; i++) {
+      await events.dispatch();
+      await tasks.tick();
+      await tasks.idle();
+    }
+  };
+  await work();
+  assert.equal((await repository.documentRun("default", run.id))?.state, "waiting");
+  clock.advance(120_000);
+  await work();
+  const finalRun = await repository.documentRun("default", run.id);
+  assert.equal(finalRun?.state, "failed");
+  assert.match(finalRun?.error?.message ?? "", /AI steps/);
+});
+
+test("verifyFlow sample and sampled preserve pattern, length, minProperties, if/else and end-after-start constraints", async () => {
+  const registry = createRegistry();
+  registry.register([
+    {
+      definition: {
+        acts: [{ act: "read", resource: "test.fixture" }],
+        id: "test.schedule.reserve",
+        version: 1,
+        module: "test",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        execution: "inline",
+        openWorld: false,
+        channels: ["automation"],
+        requires: { scopes: ["read"] },
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["date", "start", "end", "cell", "changes"],
+          properties: {
+            date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+            start: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$" },
+            end: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$" },
+            cell: { type: "string", pattern: "^[A-Z]{1,3}[1-9][0-9]{0,6}$" },
+            changes: {
+              type: "object",
+              minProperties: 1,
+              additionalProperties: false,
+              properties: { color: { type: "string", pattern: "^#[0-9a-fA-F]{6}$" } },
+            },
+          },
+        },
+        output: { type: "object" },
+        description: "Patterned scheduling probe.",
+      },
+      check: async (input) => {
+        const value = input as { start: string; end: string };
+        if (Date.parse(value.end) <= Date.parse(value.start))
+          throw new WorkspaceError("invalid_input", "end must follow start.");
+        return [];
+      },
+      run: async () => ({}),
+    },
+  ]);
+
+  const sampledObj = sample(registry.definitions()[0].input as Record<string, unknown>) as Record<string, unknown>;
+  assert.match(String(sampledObj.date), /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(String(sampledObj.cell), /^[A-Z]{1,3}[1-9][0-9]{0,6}$/);
+  assert.ok(Date.parse(String(sampledObj.end)) > Date.parse(String(sampledObj.start)));
+  assert.ok(Object.keys(sampledObj.changes as object).length >= 1);
+
+  const def: FlowDocument = {
+    document: { dsl: flowDslVersion, namespace: "default", name: "patterned", version: "1.0.0" },
+    input: {
+      schema: {
+        format: "json",
+        document: {
+          type: "object",
+          properties: { date: { type: "string" }, start: { type: "string" }, end: { type: "string" } },
+        },
+      },
+    },
+    do: [
+      {
+        reserve: {
+          call: "test.schedule.reserve:1@default",
+          with: {
+            date: "${ $workflow.input.date }",
+            start: "${ $workflow.input.start }",
+            end: "${ $workflow.input.end }",
+            cell: "B2",
+            changes: { color: "#123456" },
+          },
+        },
+      },
+    ],
+  };
+  const verified = await verifyFlow(def, person(ada), {
+    registry,
+    events: () => [],
+    limits: { steps: 10, loop: 10, aiSteps: 1 },
+  });
+  assert.deepEqual(verified.findings, []);
+
+  // Nested object schema errors surface the nested field name and allowed enum/pattern constraint.
+  const badDef: FlowDocument = {
+    ...def,
+    do: [
+      {
+        reserve: {
+          call: "test.schedule.reserve:1@default",
+          with: {
+            date: "2027-01-10",
+            start: "2027-01-10T09:00:00.000Z",
+            end: "2027-01-10T10:00:00.000Z",
+            cell: "B2",
+            changes: { color: "not-a-hex" },
+          },
+        },
+      },
+    ],
+  };
+  const bad = await verifyFlow(badDef, person(ada), {
+    registry,
+    events: () => [],
+    limits: { steps: 10, loop: 10, aiSteps: 1 },
+  });
+  const invalid = bad.findings.find((f) => f.code === "input_invalid");
+  assert.ok(invalid);
+  assert.match(invalid.message, /changes\.color/);
+});
+
+test("durationParts rejects overflow durations and scheduleFindings rejects multiple schedule kinds", async () => {
+  assert.equal(durationParts("P999999999999999999999999999999D"), undefined);
+  assert.equal(durationParts("PT999999999999999999999999999999S"), undefined);
+  assert.equal(durationParts({ days: 1e20 }), undefined);
+  assert.equal(durationParts({ milliseconds: Number.MAX_SAFE_INTEGER + 100 }), undefined);
+
+  const at = world();
+  const on = at.server();
+  const check = async (schedule: FlowDocument["schedule"]) =>
+    (
+      await verifyFlow(
+        {
+          document: { dsl: flowDslVersion, namespace: "default", name: "sched", version: "1.0.0" },
+          schedule,
+          do: [{ step: { set: { ok: true } } }],
+        },
+        person(ada),
+        { registry: on.registry, events: () => [], time: on.time, limits: { steps: 10, loop: 10, aiSteps: 0 } },
+      )
+    ).findings
+      .filter((f) => f.severity === "error")
+      .map((f) => f.code);
+  assert.ok(
+    (await check({ cron: "0 9 * * *", every: "PT15M" } as FlowDocument["schedule"])).includes("schedule_multiple"),
+  );
+  assert.ok(
+    (await check({ every: "PT15M", after: "PT15M" } as FlowDocument["schedule"])).includes("schedule_multiple"),
+  );
+});
+
+test("raise maps all standard HTTP statuses cleanly to workspace error codes for catch matching", async () => {
+  const at = world();
+  const on = at.server();
+  for (const [status, expectedCode] of [
+    [401, "unauthenticated"],
+    [403, "forbidden"],
+    [404, "not_found"],
+    [408, "unavailable"],
+    [409, "conflict"],
+    [412, "precondition_failed"],
+    [429, "rate_limited"],
+    [501, "unsupported"],
+    [503, "unavailable"],
+  ] as const) {
+    const id = await at.start(on, [
+      {
+        guard: {
+          try: [{ failStep: { raise: { error: { type: "https://example.test/e", status, title: `S${status}` } } } }],
+          catch: {
+            errors: { with: { status } },
+            as: "err",
+            do: [
+              {
+                record: {
+                  call: "notes.note.add:1@default",
+                  with: { text: '${ $err.code + ":" + ($err.status | tostring) }' },
+                },
+              },
+            ],
+          },
+        },
+      },
+    ]);
+    await on.work();
+    assert.equal((await at.run(id)).state, "done", `status ${status}`);
+    assert.equal(at.calls.at(-1), `${expectedCode}:${status}`);
+  }
 });
