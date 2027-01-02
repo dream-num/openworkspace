@@ -1450,7 +1450,10 @@ export function Composer({
     // Office's tab-separated flavor preserves blank cells, including trailing ones, across styled headings.
     const { start, end } = (editor.current && readRange(editor.current, true)) ?? selection();
     const literal = isEphemeral || inCodeFence(text.slice(0, start));
-    const inCell = tableAt(visual?.tables ?? [], start);
+    const table = tableAt(visual?.tables ?? [], start);
+    // A selection spanning a grid replaces it. Only flatten input inside a single cell.
+    const inCell =
+      table && (start === end || (end < bounds(table).end && cellAt(text, table, start) === cellAt(text, table, end)));
     const sheet =
       !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
     const imported = literal || sheet ? undefined : pastedRich(fragment, plain);
