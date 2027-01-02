@@ -241,6 +241,141 @@ test("GAT-15: an imported time that does not exist is read as RFC 5545 reads it,
   );
 });
 
+test("an EXDATE, RDATE or RECURRENCE-ID written in another zone names the same occurrence", () => {
+  // Berlin Mondays at 09:00. On 2 March that is 03:00 in New York (EST), on 9 March 04:00 (EDT from the 8th).
+  const { events } = importICalendar(
+    calendar(
+      [
+        "UID:berlin@example.com",
+        "DTSTART;TZID=Europe/Berlin:20260223T090000",
+        "DTEND;TZID=Europe/Berlin:20260223T093000",
+        "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4",
+        "EXDATE;TZID=America/New_York:20260302T030000",
+        "RDATE;TZID=America/New_York:20260304T030000",
+      ],
+      [
+        "UID:berlin@example.com",
+        "RECURRENCE-ID;TZID=America/New_York:20260309T040000",
+        "DTSTART;TZID=Europe/Berlin:20260309T090000",
+        "DTEND;TZID=Europe/Berlin:20260309T093000",
+        "STATUS:CANCELLED",
+      ],
+      // A UTC series whose exception is written in a named zone: 10:00 in Berlin is 09:00Z.
+      [
+        "UID:utc@example.com",
+        "DTSTART:20260223T090000Z",
+        "DTEND:20260223T093000Z",
+        "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=3",
+        "EXDATE;TZID=Europe/Berlin:20260302T100000",
+      ],
+    ),
+    time,
+  );
+  const [berlin, utc] = events.map((event) => event.series);
+  assert.deepEqual(berlin.exdates, ["2026-03-02T09:00:00"]);
+  assert.deepEqual(berlin.rdates, ["2026-03-04T09:00:00"]);
+  assert.deepEqual(berlin.overrides, [{ recurrenceId: "2026-03-09T09:00:00", cancelled: true }]);
+  assert.deepEqual(
+    expandSeries(time, berlin, {
+      from: "2026-02-20T00:00:00.000Z",
+      to: "2026-03-20T00:00:00.000Z",
+      viewerZone: "Europe/Berlin",
+    }).map((occurrence) => occurrence.recurrenceId),
+    ["2026-02-23T09:00:00", "2026-03-04T09:00:00", "2026-03-16T09:00:00"],
+  );
+  assert.deepEqual(utc.exdates, ["2026-03-02T09:00:00.000Z"]);
+});
+
+test("an EXDATE, RDATE or RECURRENCE-ID with an unknown TZID is rejected instead of read on the series clock", () => {
+  const unknownZoned = calendar([
+    "UID:berlin-unknown@example.com",
+    "DTSTART;TZID=Europe/Berlin:20260223T090000",
+    "DTEND;TZID=Europe/Berlin:20260223T093000",
+    "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=3",
+    "EXDATE;TZID=Eastern Standard Time:20260302T030000",
+  ]);
+  assert.throws(
+    () => importICalendar(unknownZoned, time),
+    (error: unknown) =>
+      error instanceof WorkspaceError && error.code === "invalid_input" && /unknown time zone/.test(error.message),
+  );
+
+  const unknownUtc = calendar([
+    "UID:utc-unknown@example.com",
+    "DTSTART:20260223T090000Z",
+    "DTEND:20260223T093000Z",
+    "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=3",
+    "EXDATE;TZID=Eastern Standard Time:20260302T030000",
+  ]);
+  assert.throws(
+    () => importICalendar(unknownUtc, time),
+    (error: unknown) =>
+      error instanceof WorkspaceError && error.code === "invalid_input" && /unknown time zone/.test(error.message),
+  );
+
+  const unknownOverride = calendar(
+    [
+      "UID:override-unknown@example.com",
+      "DTSTART;TZID=Europe/Berlin:20260223T090000",
+      "DTEND;TZID=Europe/Berlin:20260223T093000",
+      "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=3",
+    ],
+    [
+      "UID:override-unknown@example.com",
+      "RECURRENCE-ID;TZID=Mars/Olympus:20260302T090000",
+      "DTSTART;TZID=Europe/Berlin:20260302T100000",
+      "DTEND;TZID=Europe/Berlin:20260302T103000",
+    ],
+  );
+  assert.throws(
+    () => importICalendar(unknownOverride, time),
+    (error: unknown) =>
+      error instanceof WorkspaceError && error.code === "invalid_input" && /unknown time zone/.test(error.message),
+  );
+
+  // An event whose own DTSTART uses a non-IANA TZID keeps EXDATEs in that same source zone as floating local times.
+  const sameUnknownZone = calendar([
+    "UID:windows-series@example.com",
+    "DTSTART;TZID=Eastern Standard Time:20260223T090000",
+    "DTEND;TZID=Eastern Standard Time:20260223T093000",
+    "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=3",
+    "EXDATE;TZID=Eastern Standard Time:20260302T090000",
+  ]);
+  const kept = importICalendar(sameUnknownZone, time);
+  assert.deepEqual(kept.events[0].series.exdates, ["2026-03-02T09:00:00"]);
+
+  // A different TZID on a floating/unknown-zone event is rejected.
+  const mismatchedFloating = calendar([
+    "UID:windows-mismatch@example.com",
+    "DTSTART;TZID=Eastern Standard Time:20260223T090000",
+    "DTEND;TZID=Eastern Standard Time:20260223T093000",
+    "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=3",
+    "EXDATE;TZID=Pacific Standard Time:20260302T090000",
+  ]);
+  assert.throws(
+    () => importICalendar(mismatchedFloating, time),
+    (error: unknown) => error instanceof WorkspaceError && error.code === "invalid_input",
+  );
+
+  // iTIP occurrence matching also refuses an unknown TZID on a zoned series.
+  const zonedSeries = {
+    uid: "itip-unknown@example.com",
+    recurrence: "FREQ=WEEKLY;BYDAY=MO",
+    time: {
+      kind: "zoned" as const,
+      start: "2026-02-23T09:00:00",
+      end: "2026-02-23T09:30:00",
+      timeZone: "Europe/Berlin",
+      dst: { skipped: "shiftForward" as const, repeated: "earlier" as const },
+    },
+  };
+  assert.throws(
+    () => occurrenceIdOf(zonedSeries, { local: "2026-03-02T09:00:00", timeZone: "Mars/Olympus" }, time),
+    (error: unknown) =>
+      error instanceof WorkspaceError && error.code === "invalid_input" && /unknown time zone/.test(error.message),
+  );
+});
+
 test("GAT-15: what cannot be kept as written is listed, and nothing is replaced in silence", () => {
   const { events, differences } = importICalendar(
     calendar(

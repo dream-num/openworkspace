@@ -304,11 +304,37 @@ export function importICalendar(
       const at = moment(property, value);
       if (series.time.kind === "allDay")
         return at.kind === "date" ? at.date : at.kind === "local" ? at.local.slice(0, 10) : at.instant.slice(0, 10);
-      if (series.time.kind === "instant")
-        return at.kind === "instant"
-          ? at.instant
-          : invalid(`${property.name} of ${uid} is not in UTC, as its event is.`);
-      if (at.kind === "local") return at.local;
+      if (series.time.kind === "instant") {
+        if (at.kind === "instant") return at.instant;
+        // A time in a named zone is the same moment: an EXDATE written where the sender is still names it.
+        if (at.kind === "local" && at.tzid) {
+          if (!time.isZone(at.tzid)) return invalid(`${property.name} of ${uid} uses unknown time zone "${at.tzid}".`);
+          return instant(
+            epochMilliseconds(
+              time.toInstant(at.local, at.tzid, icalendarDstPolicy).instant ??
+                invalid(`${property.name} of ${uid} does not exist in ${at.tzid}.`),
+            ),
+          );
+        }
+        return invalid(`${property.name} of ${uid} is not in UTC, as its event is.`);
+      }
+      if (at.kind === "local") {
+        if (series.time.kind === "zoned" && at.tzid && at.tzid !== series.time.timeZone) {
+          if (!time.isZone(at.tzid)) return invalid(`${property.name} of ${uid} uses unknown time zone "${at.tzid}".`);
+          // Written in another zone, it names the occurrence by the same moment on the series' own wall clock.
+          return time.toLocal(
+            time.toInstant(at.local, at.tzid, icalendarDstPolicy).instant ??
+              invalid(`${property.name} of ${uid} does not exist in ${at.tzid}.`),
+            series.time.timeZone,
+          );
+        }
+        if (series.time.kind === "floating" && at.tzid && at.tzid !== sourceTimeZone) {
+          return invalid(
+            `${property.name} of ${uid} uses ${time.isZone(at.tzid) ? `time zone "${at.tzid}"` : `unknown time zone "${at.tzid}"`}, which cannot be matched to a floating event.`,
+          );
+        }
+        return at.local;
+      }
       if (at.kind === "instant" && series.time.kind === "zoned") return time.toLocal(at.instant, series.time.timeZone);
       return invalid(`${property.name} of ${uid} does not name a time of its event.`);
     };
@@ -680,6 +706,7 @@ export function occurrenceIdOf(series: EventSeries, at: ItipMoment, time: ITimeS
       ? time.toLocal(at.instant, own)
       : invalid("RECURRENCE-ID names an instant, and this event is on each reader's own clock.");
   const local = localDateTime(parseLocalDateTime(at.local));
-  if (!own || !at.timeZone || at.timeZone === own || !time.isZone(at.timeZone)) return local;
+  if (!own || !at.timeZone || at.timeZone === own) return local;
+  if (!time.isZone(at.timeZone)) return invalid(`RECURRENCE-ID uses unknown time zone "${at.timeZone}".`);
   return time.toLocal(toInstant(local, at.timeZone), own);
 }
