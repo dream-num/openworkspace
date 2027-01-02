@@ -32,17 +32,24 @@ function position(root: HTMLElement, node: Node, offset: number) {
   return offset ? Number(root.dataset.length) : 0;
 }
 
-export function readRange(root: HTMLElement): EditorRange | undefined {
+export function readRange(root: HTMLElement, replacing = false): EditorRange | undefined {
   const selection = window.getSelection();
   if (!selection?.rangeCount || !root.contains(selection.anchorNode) || !root.contains(selection.focusNode)) return;
   const anchor = position(root, selection.anchorNode!, selection.anchorOffset);
   const focus = position(root, selection.focusNode!, selection.focusOffset);
   if (!Number.isFinite(anchor + focus)) return;
-  return {
-    start: Math.min(anchor, focus),
-    end: Math.max(anchor, focus),
-    direction: anchor > focus ? "backward" : "forward",
-  };
+  let start = Math.min(anchor, focus);
+  let end = Math.max(anchor, focus);
+  // Select All starts inside the first visible run. Replacing every visible
+  // word must also replace the hidden Markdown delimiters at either end.
+  if (replacing && start !== end && root.querySelector(".ch-markdown")) {
+    const leaves = root.querySelectorAll<HTMLElement>("[data-at]");
+    if (start === Number(leaves[0]?.dataset.at) && end === Number(leaves[leaves.length - 1]?.dataset.end)) {
+      start = 0;
+      end = Number(root.dataset.length);
+    }
+  }
+  return { start, end, direction: anchor > focus ? "backward" : "forward" };
 }
 
 export function placeRange(root: HTMLElement, range: EditorRange) {
@@ -147,6 +154,33 @@ function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"
   });
 }
 
+// Docs treats a line feed inside an inline run as a space. Clone each line as a
+// paragraph, including any marks that cross the break, without changing the draft.
+function copyLines(block: HTMLElement) {
+  if (!block.textContent?.includes("\n") || block.querySelector("pre, .ch-code-block, table")) return;
+  const range = document.createRange();
+  range.selectNodeContents(block);
+  const lines = document.createDocumentFragment();
+  function append() {
+    const paragraph = document.createElement("div");
+    paragraph.append(range.cloneContents());
+    if (!paragraph.textContent) paragraph.replaceChildren(document.createElement("br"));
+    lines.append(paragraph);
+  }
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    for (const match of node.nodeValue!.matchAll(/\n/g)) {
+      range.setEnd(node, match.index);
+      append();
+      range.setStart(node, match.index + 1);
+    }
+  }
+  range.setEnd(block, block.childNodes.length);
+  append();
+  block.replaceChildren(lines);
+}
+
 export function RichEditor({
   editor,
   blocks,
@@ -191,12 +225,16 @@ export function RichEditor({
     function before(event: InputEvent) {
       if (event.isComposing || composing.current || !event.cancelable) return;
       const target = event.getTargetRanges()[0];
-      const range = target
-        ? {
-            start: position(root, target.startContainer, target.startOffset),
-            end: position(root, target.endContainer, target.endOffset),
-          }
-        : readRange(root);
+      const selected = readRange(root, true);
+      const range =
+        selected && selected.start !== selected.end
+          ? selected
+          : target
+            ? {
+                start: position(root, target.startContainer, target.startOffset),
+                end: position(root, target.endContainer, target.endOffset),
+              }
+            : selected;
       event.preventDefault();
       if (!range) return;
       if (event.inputType.startsWith("delete")) onEdit(range.start, range.end, "");
@@ -209,7 +247,7 @@ export function RichEditor({
   }, [editor, composing, onEdit, onBreak]);
 
   function copy(event: ClipboardEvent<HTMLDivElement>) {
-    const range = readRange(event.currentTarget);
+    const range = readRange(event.currentTarget, true);
     if (!range || range.start === range.end) return;
     const selection = window.getSelection()!.getRangeAt(0);
     const box = document.createElement("div");
@@ -229,16 +267,46 @@ export function RichEditor({
       ancestor = ancestor.parentNode;
     }
     for (const grip of box.querySelectorAll(".ch-column-grip, .ch-block-controls")) grip.remove();
+    for (const link of box.querySelectorAll<HTMLElement>(".ch-draft-link[title]")) {
+      if (!/^https?:\/\/[^\s<>]+$/i.test(link.title)) continue;
+      const anchor = document.createElement("a");
+      anchor.href = link.title;
+      anchor.append(...link.childNodes);
+      link.replaceWith(anchor);
+    }
     for (const image of box.querySelectorAll("[contenteditable=false]")) {
       image.replaceWith(
         draft.text.slice(Number(image.getAttribute("data-at")), Number(image.getAttribute("data-end"))),
       );
     }
+    // The editor's empty-cell caret is a real line break to a spreadsheet.
+    for (const cell of box.querySelectorAll("td, th")) {
+      if (!cell.textContent) cell.replaceChildren();
+    }
+    // Univer imports em as bold, but i and its CSS equivalent as italic.
+    for (const emphasis of box.querySelectorAll("em")) {
+      const italic = document.createElement("i");
+      italic.append(...emphasis.childNodes);
+      emphasis.replaceWith(italic);
+    }
+    if (markdown && box.querySelector("div")) {
+      for (const block of box.querySelectorAll("div")) {
+        if (!block.querySelector("div")) copyLines(block);
+      }
+    } else copyLines(box);
+    let plain = draft.text.slice(range.start, range.end);
+    if (markdown) {
+      // Range.toString() omits the separators between table cells and paragraphs.
+      const table = box.querySelector("table");
+      if (range.start === 0 && range.end === draft.text.length) plain = markdown.plain.text;
+      else if (table && table.textContent === box.textContent) {
+        plain = Array.from(table.rows, (row) => Array.from(row.cells, (cell) => cell.textContent).join("\t")).join(
+          "\n",
+        );
+      } else plain = selection.toString();
+    }
     event.preventDefault();
-    event.clipboardData.setData(
-      "text/plain",
-      markdown ? selection.toString() : draft.text.slice(range.start, range.end),
-    );
+    event.clipboardData.setData("text/plain", plain);
     box.style.whiteSpace = "pre-wrap";
     event.clipboardData.setData("text/html", box.outerHTML);
     if (event.type === "cut") onEdit(range.start, range.end, "");

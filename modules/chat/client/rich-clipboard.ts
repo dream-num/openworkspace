@@ -73,7 +73,9 @@ export function pastedRich(fragment: DocumentFragment, plain: string): RichDraft
       return;
     }
     const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag);
-    if (block) line();
+    // A list item from Docs can wrap its first words in a paragraph.
+    const firstItemParagraph = tag === "p" && node.parentElement?.localName === "li" && !node.previousSibling;
+    if (block && !firstItemParagraph) line();
     if (tag === "blockquote" && node.firstElementChild?.localName !== "p") append("> ");
     if (tag === "p" && node.parentElement?.localName === "blockquote") append("> ");
     if (tag === "li") {

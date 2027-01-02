@@ -1448,7 +1448,7 @@ export function Composer({
       return;
     }
     // Office's tab-separated flavor preserves blank cells, including trailing ones, across styled headings.
-    const { start, end } = selection();
+    const { start, end } = (editor.current && readRange(editor.current, true)) ?? selection();
     const literal = isEphemeral || inCodeFence(text.slice(0, start));
     const inCell = tableAt(visual?.tables ?? [], start);
     const sheet =
