@@ -70,7 +70,13 @@ impl Looks {
             LazyLock::new(|| Regex::new(r"(?i)<(?:tr|th|td)[\s/>]").unwrap());
         static TABLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)<table[\s/>]").unwrap());
         let cells = !plain.is_empty() && CELLS.is_match(html);
-        if cells && (plain.contains('\t') || !TABLE.is_match(html)) {
+        let mixed = cells
+            && plain.contains('\t')
+            && plain
+                .lines()
+                .any(|line| !line.is_empty() && !line.contains('\t'))
+            && TABLE.is_match(html);
+        if cells && !mixed && (plain.contains('\t') || !TABLE.is_match(html)) {
             return (units(plain) <= LIMIT).then(|| Self::of(plain, Look::default()));
         }
         let document = parse_document(RcDom::default(), Default::default()).one(html);
@@ -85,6 +91,16 @@ impl Looks {
             &mut imported,
         )?;
         imported.complete(&mut out, plain);
+        // Preserve marks outside a table when both clipboard representations agree.
+        if mixed && units(plain) <= LIMIT {
+            if out.text.trim_end_matches('\n') != plain.trim_end_matches('\n') {
+                return Some(Self::of(plain, Look::default()));
+            }
+            let end = plain.trim_end_matches('\n').len();
+            out.text.truncate(end);
+            out.looks.truncate(end);
+            return Some(out);
+        }
         let emoji = imported.emoji;
         let end = out.text.trim_end_matches(is_space).len();
         out.text.truncate(end);

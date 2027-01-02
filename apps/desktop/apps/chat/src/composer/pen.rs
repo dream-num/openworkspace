@@ -743,6 +743,11 @@ impl Composer {
                 ""
             };
             part = Looks::of(&format!("{before}{grid}{after}"), Look::default());
+        } else if has_rich
+            && part.text == plain.trim_end_matches('\n')
+            && let Some(mixed) = visual::mixed_sheet(&part)
+        {
+            part = mixed;
         }
         let previous_mode = self.formats;
         let mut automatic = has_rich && (part.is_styled() || part.text != plain);
