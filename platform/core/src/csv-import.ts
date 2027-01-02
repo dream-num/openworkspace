@@ -72,6 +72,7 @@ export function parseCsvTable(
   let row: string[] = [];
   let cell = "";
   let inQuotes = false;
+  let closedQuote = false;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (inQuotes) {
@@ -81,11 +82,15 @@ export function parseCsvTable(
           i++;
         } else {
           inQuotes = false;
+          closedQuote = true;
         }
       } else {
         cell += ch;
       }
       continue;
+    }
+    if (closedQuote && ch !== "," && ch !== "\r" && ch !== "\n") {
+      return { error: explain?.("quote") ?? "Unexpected quote inside unquoted CSV field." };
     }
     if (ch === '"') {
       if (cell.length > 0) return { error: explain?.("quote") ?? "Unexpected quote inside unquoted CSV field." };
@@ -93,10 +98,12 @@ export function parseCsvTable(
     } else if (ch === ",") {
       row.push(cell);
       cell = "";
+      closedQuote = false;
     } else if (ch === "\r" || ch === "\n") {
       if (ch === "\r" && text[i + 1] === "\n") i++;
       row.push(cell);
       cell = "";
+      closedQuote = false;
       if (row.some((entry) => entry.trim().length > 0)) records.push(row);
       row = [];
     } else {
