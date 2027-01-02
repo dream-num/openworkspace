@@ -222,6 +222,20 @@ fn paste_keeps_only_visible_words_and_web_destinations_and_names_nobody() {
 }
 
 #[test]
+fn an_empty_document_heading_recovers_only_its_matching_line() {
+    let html = "<p role='heading' aria-level='1'></p><ul><li><p>Next week</p></li></ul>";
+    let part = Looks::html(html, "Review\nNext week").unwrap();
+    assert_eq!(part.text, "Review\n- Next week");
+    assert!(part.look_of(0).has(Mark::Bold));
+    let mismatch = Looks::html(html, "Other\nUnrelated").unwrap();
+    assert_eq!(mismatch.text, "- Next week");
+
+    let html = "<p class='UniverNormal'><b>Plan</b></p><p>Next</p><p></p>";
+    let part = Looks::html(html, "Plan 🚀\nNext\n").unwrap();
+    assert_eq!(part.sent().text, "*Plan* 🚀\nNext");
+}
+
+#[test]
 fn html_replaces_the_selection_without_disturbing_existing_names() {
     use crate::draft::Draft;
     let source = "old @Ada";

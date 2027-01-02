@@ -14,6 +14,49 @@ use std::{collections::HashSet, sync::LazyLock};
 /// The page's clipboard limit, before building a tree.
 pub(crate) const MAX_HTML: usize = 2_000_000;
 
+#[derive(Default)]
+struct Imported {
+    emoji: HashSet<String>,
+    paragraphs: Vec<(std::ops::Range<usize>, bool)>,
+}
+
+impl Imported {
+    // Some document selections leave the heading empty or omit the plain suffix after
+    // a formatted run. Only fill the gaps if the other paragraphs match the same lines.
+    fn complete(&self, out: &mut Looks, plain: &str) {
+        if !self.paragraphs.iter().any(|(_, eligible)| *eligible) || units(plain) > LIMIT {
+            return;
+        }
+        let mut lines: Vec<_> = plain.split('\n').collect();
+        if lines.len() == self.paragraphs.len() + 1 && lines.last() == Some(&"") {
+            lines.pop();
+        }
+        if lines.len() != self.paragraphs.len() {
+            return;
+        }
+        let mut gaps = Vec::new();
+        for ((range, eligible), line) in self.paragraphs.iter().zip(lines) {
+            let text = &out.text[range.clone()];
+            if text.trim() == line.trim() {
+                continue;
+            }
+            if !eligible || !line.starts_with(text) {
+                return;
+            }
+            gaps.push((range.end, range.is_empty(), &line[text.len()..]));
+        }
+        for (at, heading, words) in gaps.into_iter().rev() {
+            if heading {
+                let mut part = Looks::of(words, Look::default().with(Mark::Bold));
+                part.newline();
+                out.put(at..at, &part);
+            } else {
+                out.replace(at..at, words, Look::default());
+            }
+        }
+    }
+}
+
 impl Looks {
     /// A sheet's plain text keeps empty cells that disappear in HTML. Plain text also wins where the HTML adds nothing.
     pub fn html(html: &str, plain: &str) -> Option<Self> {
@@ -32,15 +75,17 @@ impl Looks {
         }
         let document = parse_document(RcDom::default(), Default::default()).one(html);
         let mut out = Self::default();
-        let mut emoji = HashSet::new();
+        let mut imported = Imported::default();
         out.children(
             &document.document,
             "",
             Look::default(),
             false,
             0,
-            &mut emoji,
+            &mut imported,
         )?;
+        imported.complete(&mut out, plain);
+        let emoji = imported.emoji;
         let end = out.text.trim_end_matches(is_space).len();
         out.text.truncate(end);
         out.looks.truncate(end);
@@ -97,7 +142,7 @@ impl Looks {
         inherited: Look,
         preserve: bool,
         depth: usize,
-        emoji: &mut HashSet<String>,
+        imported: &mut Imported,
     ) -> Option<()> {
         let mut number = 0;
         let mut first = true;
@@ -147,7 +192,7 @@ impl Looks {
                     tag,
                     "div" | "p" | "pre" | "blockquote" | "ul" | "ol" | "li" | "tr"
                 );
-            if block {
+            if block && !(parent == "li" && tag == "p" && first) {
                 self.newline();
             }
             match tag {
@@ -159,7 +204,7 @@ impl Looks {
                         Regex::new(r"\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\u{fe0f}?\u{20e3}").unwrap()
                     });
                     if alt.len() <= LIMIT * 3 && (stickers::is_one(alt) || EMOJI.is_match(alt)) {
-                        emoji.insert(alt.to_owned());
+                        imported.emoji.insert(alt.to_owned());
                         self.append(alt, inherited);
                     }
                 }
@@ -178,7 +223,20 @@ impl Looks {
             let space = style.get("white-space");
             let keep = preserve || space.starts_with("pre") || space == "break-spaces";
             let start = self.text.len();
-            self.children(child, tag, look, keep, depth + 1, emoji)?;
+            self.children(child, tag, look, keep, depth + 1, imported)?;
+            if tag == "p" {
+                let missing = attr("role") == Some("heading")
+                    && attr("aria-level").is_some()
+                    && child.children.borrow().is_empty();
+                let normal = self.text.len() > start
+                    && attr("class")
+                        .unwrap_or_default()
+                        .split_whitespace()
+                        .any(|class| class == "UniverNormal");
+                imported
+                    .paragraphs
+                    .push((start..self.text.len(), missing || normal));
+            }
             if tag == "a"
                 && let Some(url) = attr("href")
                 && url.len() <= LIMIT * 3
@@ -263,6 +321,7 @@ impl Style {
         let color = attribute(attrs, "data-chat-color");
         let color = COLORS.iter().find(|(name, _)| Some(*name) == color);
         let bold = heading(tag)
+            || (tag == "p" && attribute(attrs, "role") == Some("heading"))
             || matches!(tag, "b" | "strong" | "th")
             || weight == "bold"
             || weight.parse::<u16>().is_ok_and(|n| n >= 600);

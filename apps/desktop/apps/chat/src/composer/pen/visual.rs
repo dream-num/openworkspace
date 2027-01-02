@@ -303,6 +303,28 @@ impl Visual {
         (piece.code && range == (0..piece.looks.text.len())).then(|| piece.span.clone())
     }
 
+    /// A selected grid has two public representations. Office can choose the HTML
+    /// and plain editors can still recover the same number of columns, including blanks.
+    pub(super) fn table_html(&self) -> String {
+        let mut html = "<table>".to_owned();
+        for piece in &self.pieces {
+            let Some(cell) = &piece.cell else { continue };
+            if cell.column == 0 {
+                html.push_str("<tr>");
+            }
+            let tag = if cell.row == 0 { "th" } else { "td" };
+            html.push_str(&format!(
+                "<{tag}>{}</{tag}>",
+                super::rich_html(&piece.looks)
+            ));
+            if cell.column + 1 == cell.width {
+                html.push_str("</tr>");
+            }
+        }
+        html.push_str("</table>");
+        html
+    }
+
     pub fn plain(&self, text: &str) -> Looks {
         let mut plain = Looks::default();
         let mut last = 0;

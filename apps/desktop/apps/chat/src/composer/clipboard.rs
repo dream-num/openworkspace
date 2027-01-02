@@ -41,6 +41,76 @@ fn read_html<T>(
     None
 }
 
+// CF_HTML offsets count UTF-8 bytes from the start of the header, excluding the trailing NUL.
+#[cfg(any(windows, test))]
+fn windows_html(body: &str) -> String {
+    let header = |start, end, from, to| {
+        format!(
+            "Version:1.0\r\nStartHTML:{start:010}\r\nEndHTML:{end:010}\r\nStartFragment:{from:010}\r\nEndFragment:{to:010}\r\n"
+        )
+    };
+    let before = "<html><body><!--StartFragment-->";
+    let after = "<!--EndFragment--></body></html>";
+    let start = header(0, 0, 0, 0).len();
+    let from = start + before.len();
+    let to = from + body.len();
+    let header = header(start, to + after.len(), from, to);
+    format!("{header}{before}{body}{after}\0")
+}
+
+#[cfg(windows)]
+pub(super) fn add_html(body: &str, sequence: u32) {
+    use windows::{
+        Win32::{
+            Foundation::HANDLE,
+            System::{
+                DataExchange::{
+                    CloseClipboard, GetClipboardSequenceNumber, OpenClipboard,
+                    RegisterClipboardFormatW, SetClipboardData,
+                },
+                Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock},
+            },
+        },
+        core::Owned,
+    };
+
+    let data = windows_html(body);
+    // SAFETY: Only append to the copy GPUI just published. Hold the clipboard through the
+    // sequence check and transfer. On failure Owned frees the allocation and the text survives.
+    unsafe {
+        if sequence == 0 || OpenClipboard(None).is_err() {
+            return;
+        }
+        let publish = || -> Option<()> {
+            if GetClipboardSequenceNumber() != sequence {
+                return None;
+            }
+            let format = RegisterClipboardFormatW(windows::core::w!("HTML Format"));
+            if format == 0 {
+                return None;
+            }
+            let memory = Owned::new(GlobalAlloc(GMEM_MOVEABLE, data.len()).ok()?);
+            let target = GlobalLock(*memory);
+            if target.is_null() {
+                return None;
+            }
+            std::ptr::copy_nonoverlapping(data.as_ptr(), target.cast(), data.len());
+            let _ = GlobalUnlock(*memory);
+            SetClipboardData(format, Some(HANDLE(memory.0))).ok()?;
+            std::mem::forget(memory);
+            Some(())
+        };
+        publish();
+        let _ = CloseClipboard();
+    }
+}
+
+#[test]
+fn html_offsets_count_utf8_bytes_in_an_office_selection() {
+    let body = "<p>预算 📊</p><table><tr><td>A</td><td></td></tr></table>";
+    assert_eq!(fragment(windows_html(body).as_bytes()), Some(body));
+}
+
 #[cfg(windows)]
 fn html() -> Option<String> {
     use windows::Win32::{
