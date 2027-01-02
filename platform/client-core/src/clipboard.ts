@@ -68,6 +68,35 @@ export function installClipboard(clipboard: WorkspaceClipboard | undefined) {
   installed = clipboard;
 }
 
+/** Parse inertly. Document editors can leave a selected heading empty in HTML but keep it in plain text. */
+export function clipboardTemplate(html: string, plain: string) {
+  const template = document.createElement("template");
+  if (!html || html.length > 2_000_000) return template;
+  template.innerHTML = html;
+  if (!template.content.querySelector("p[role=heading][aria-level]")) return template;
+
+  const paragraphs = Array.from(template.content.querySelectorAll("p"));
+  const lines = plain.replace(/\r\n?/g, "\n").split("\n");
+  if (lines.length === paragraphs.length + 1 && !lines.at(-1)) lines.pop();
+  // Never invent a mapping across partial paragraphs, lists with extra markers or line breaks.
+  const aligned =
+    paragraphs.length === lines.length &&
+    paragraphs.every((p, i) => !p.textContent || p.textContent.trim() === lines[i].trim());
+  for (const [index, paragraph] of paragraphs.entries()) {
+    if (paragraph.getAttribute("role") !== "heading") continue;
+    const level = paragraph.getAttribute("aria-level") ?? "";
+    if (!/^[1-6]$/.test(level)) continue;
+    const heading = template.content.ownerDocument.createElement("h" + level);
+    if (aligned && !paragraph.textContent && !paragraph.childElementCount) {
+      heading.textContent = lines[index];
+    } else {
+      while (paragraph.firstChild) heading.append(paragraph.firstChild);
+    }
+    paragraph.replaceWith(heading);
+  }
+  return template;
+}
+
 /** Only the synchronous paste event can expose files. Never follow a pasted image's URL. */
 export function pastedContent(
   data: DataTransfer,
@@ -83,9 +112,7 @@ export function pastedContent(
     }
   }
   const html = data.getData("text/html");
-  const template = document.createElement("template");
-  if (html && html.length <= 2_000_000) template.innerHTML = html;
-  const fragment = template.content;
+  const fragment = clipboardTemplate(html, plain).content;
   const images = Array.from(fragment.querySelectorAll("img")).filter((image) => {
     // The text importer and the attachment picker must agree on inline emoji.
     if (isTextImage(image.alt)) return false;
