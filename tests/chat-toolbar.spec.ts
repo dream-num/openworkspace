@@ -537,6 +537,18 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       const report = message(timeline(ada), "Net profit More");
       await expect(report.locator(".ch-text strong")).toHaveText("Report");
       await expect(report.locator(".ch-text")).toHaveText("Report Net profit More");
+      const form =
+        "<b>Profile</b> <textarea>Private draft</textarea><select><option selected>Public</option><option>Other</option></select><i>Ready</i>";
+      await paste(form, "Profile Ready");
+      await expect(box).toHaveText("Profile Ready");
+      await box.press("ControlOrMeta+a");
+      await paste(form, "Profile Public Ready");
+      await expect(box).toHaveText("Profile Public Ready");
+      await expect(box.locator("strong")).toHaveText("Profile");
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "Profile Public Ready").locator(".ch-text")).toHaveText(
+        "Profile Public Ready",
+      );
       await paste("<b>Plan</b>", "Plan or Plan");
       await expect(box).toHaveValue("Plan or Plan");
       await box.press("ControlOrMeta+a");

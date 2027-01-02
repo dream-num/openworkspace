@@ -254,6 +254,18 @@ fn gaps_never_add_hidden_words_or_guess_between_identical_runs() {
 }
 
 #[test]
+fn form_controls_contribute_only_words_from_the_visible_selection() {
+    let html = concat!(
+        "<b>Profile</b> <textarea>Private draft</textarea>",
+        "<select><option selected>Public</option><option>Other</option></select><i>Ready</i>"
+    );
+    let hidden = Looks::html(html, "Profile Ready").unwrap();
+    assert_eq!(hidden.sent().text, "*Profile* _Ready_");
+    let selected = Looks::html(html, "Profile Public Ready").unwrap();
+    assert_eq!(selected.sent().text, "*Profile* Public _Ready_");
+}
+
+#[test]
 fn generated_bullets_never_cost_the_end_of_a_long_selection() {
     let tail = "x".repeat(text::LIMIT - 12);
     let html = format!("<h2>Title</h2><ul><li>A</li><li>B</li><li>{tail}</li></ul>");

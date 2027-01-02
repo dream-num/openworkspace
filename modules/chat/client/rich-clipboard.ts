@@ -124,7 +124,10 @@ export function pastedRich(
       append("\n");
       return;
     }
-    if (tag === "input" || (tag === "textarea" && !node.textContent)) {
+    // Form markup can contain unselected options and a field's initial value.
+    // Only the browser's plain selection can supply those words.
+    if (["select", "option", "optgroup", "datalist"].includes(tag) || (tag === "textarea" && node.textContent)) return;
+    if (tag === "input" || tag === "textarea") {
       // The browser may include the visible hint. Never read a field's value.
       if (node instanceof HTMLInputElement && (node.type === "hidden" || node.type === "password")) return;
       const hint = node.getAttribute("placeholder") ?? "";

@@ -410,8 +410,11 @@ impl Looks {
                 "table" => imported.tables += 1,
                 "tr" => imported.rows.push(Vec::new()),
                 "br" => self.append("\n", plain),
+                // Only the plain selection can supply form values and selected options.
+                "select" | "option" | "optgroup" | "datalist" => continue,
+                "textarea" if !child.children.borrow().is_empty() => continue,
                 // Chrome may include a visible hint. Never read a field's value.
-                "input" | "textarea" if child.children.borrow().is_empty() => {
+                "input" | "textarea" => {
                     if attr("type").is_some_and(|kind| {
                         kind.eq_ignore_ascii_case("hidden") || kind.eq_ignore_ascii_case("password")
                     }) {
@@ -424,6 +427,7 @@ impl Looks {
                         imported.literal.push_str(hint);
                         imported.has_labels = true;
                     }
+                    continue;
                 }
                 "img" => {
                     let alt = attr("alt").unwrap_or_default();
