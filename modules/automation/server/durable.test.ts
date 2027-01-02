@@ -898,6 +898,40 @@ test("a cancelled run asks nobody any more, and its decision cannot be answered"
   );
 });
 
+test("a decision asked while its run is still being kept as waiting can be listed and answered (#1309)", async () => {
+  const at = world();
+  const on = at.server();
+  const id = await at.start(on, [
+    { approve: { call: "automation.decision.ask:1@default", with: { message: "Go?", approvers: ["bob"] } } },
+    { pay: note("paid") },
+  ]);
+  await on.work();
+  assert.equal((await at.run(id)).state, "waiting");
+  const decision = (await at.steps(id)).approve.awaiting!.decision;
+  // The ask step stores the pending decision and notifies its approvers before the runner keeps the run as
+  // waiting, so in between the run still reads running. The decision is already theirs in that window (#1309).
+  const running = { ...(await at.run(id)), state: "running" as const };
+  await at.repository.putDocumentRun(running);
+  assert.deepEqual(
+    ((await on.registry.execute("automation.decision.list", {}, person(bob))) as FlowDecision[]).map(
+      (entry) => entry.id,
+    ),
+    [decision],
+  );
+  const answered = (await on.registry.execute(
+    "automation.decision.answer",
+    { id: decision, approved: true },
+    person(bob),
+  )) as FlowDecision;
+  assert.equal(answered.state, "approved");
+  // Once the runner keeps the run as waiting, the settled wait wakes it and the run goes on.
+  await at.repository.putDocumentRun({ ...running, state: "waiting" });
+  await on.runner.wake("default", id);
+  await on.work();
+  assert.equal((await at.run(id)).state, "done");
+  assert.deepEqual(at.calls, ["paid"]);
+});
+
 test("an organization's flow runs as its service account, and stops with the reason once the account is turned off", async () => {
   const at = world();
   const on = at.server();
