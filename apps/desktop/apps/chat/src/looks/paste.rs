@@ -17,14 +17,14 @@ pub(crate) const MAX_HTML: usize = 2_000_000;
 #[derive(Default)]
 struct Imported {
     emoji: HashSet<String>,
-    paragraphs: Vec<(std::ops::Range<usize>, bool)>,
+    paragraphs: Vec<(std::ops::Range<usize>, Option<Look>)>,
 }
 
 impl Imported {
     // Some document selections leave the heading empty or omit the plain suffix after
     // a formatted run. Only fill the gaps if the other paragraphs match the same lines.
     fn complete(&self, out: &mut Looks, plain: &str) {
-        if !self.paragraphs.iter().any(|(_, eligible)| *eligible) || units(plain) > LIMIT {
+        if !self.paragraphs.iter().any(|(_, style)| style.is_some()) || units(plain) > LIMIT {
             return;
         }
         let mut lines: Vec<_> = plain.split('\n').collect();
@@ -35,24 +35,24 @@ impl Imported {
             return;
         }
         let mut gaps = Vec::new();
-        for ((range, eligible), line) in self.paragraphs.iter().zip(lines) {
+        for ((range, style), line) in self.paragraphs.iter().zip(lines) {
             let text = &out.text[range.clone()];
             if text.trim() == line.trim() {
                 continue;
             }
-            if !eligible || !line.starts_with(text) {
+            let Some(look) = style else { return };
+            let Some(suffix) = line.strip_prefix(text) else {
                 return;
-            }
-            gaps.push((range.end, range.is_empty(), &line[text.len()..]));
+            };
+            gaps.push((range.end, range.is_empty(), *look, suffix));
         }
-        for (at, heading, words) in gaps.into_iter().rev() {
-            if heading {
-                let mut part = Looks::of(words, Look::default().with(Mark::Bold));
+        for (at, empty, look, words) in gaps.into_iter().rev() {
+            // A list marker already leaves a line break after its empty paragraph.
+            let mut part = Looks::of(words, look);
+            if empty && !out.text[at..].starts_with('\n') {
                 part.newline();
-                out.put(at..at, &part);
-            } else {
-                out.replace(at..at, words, Look::default());
             }
+            out.put(at..at, &part);
         }
     }
 }
@@ -244,14 +244,17 @@ impl Looks {
                 let missing = attr("role") == Some("heading")
                     && attr("aria-level").is_some()
                     && child.children.borrow().is_empty();
-                let normal = self.text.len() > start
+                let normal = (self.text.len() > start || child.children.borrow().is_empty())
                     && attr("class")
                         .unwrap_or_default()
                         .split_whitespace()
                         .any(|class| class == "UniverNormal");
-                imported
-                    .paragraphs
-                    .push((start..self.text.len(), missing || normal));
+                let style = if missing {
+                    Some(plain.with(Mark::Bold))
+                } else {
+                    normal.then_some(plain)
+                };
+                imported.paragraphs.push((start..self.text.len(), style));
             }
             if tag == "a"
                 && let Some(url) = attr("href")
