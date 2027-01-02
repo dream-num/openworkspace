@@ -332,7 +332,14 @@ fn web_table_cells_keep_their_boundaries_across_paragraphs() {
         "Plan\tPrice\nDay Pass\t5"
     );
     let more = format!("Details\n{plain}");
-    assert_eq!(Looks::html(html, &more).unwrap().text, more);
+    assert!(Looks::html(html, &more).is_none());
+
+    // The browser adds list markers and extra paragraph breaks around the table.
+    let article =
+        "<h2>News</h2><ul><li>Rates</li></ul><table><tr><td>A</td><td>B</td></tr></table>";
+    let selection = Looks::html(article, "News\nRates\nA\tB").unwrap();
+    assert!(selection.is_styled());
+    assert_eq!(selection.text, "News\n- Rates\nA\tB");
 }
 
 #[test]

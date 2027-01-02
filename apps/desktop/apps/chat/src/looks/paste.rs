@@ -175,10 +175,10 @@ impl Looks {
         }
         imported.complete(&mut out, plain);
         // Preserve marks outside a table when both clipboard representations agree.
-        if mixed && units(plain) <= LIMIT {
-            if out.text.trim_end_matches('\n') != plain.trim_end_matches('\n') {
-                return Some(Self::of(plain, Look::default()));
-            }
+        if mixed
+            && units(plain) <= LIMIT
+            && out.text.trim_end_matches('\n') == plain.trim_end_matches('\n')
+        {
             let end = plain.trim_end_matches('\n').len();
             out.text.truncate(end);
             out.looks.truncate(end);
