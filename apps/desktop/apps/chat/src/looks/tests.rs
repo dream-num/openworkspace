@@ -299,6 +299,15 @@ fn navigation_keeps_only_valid_unstyled_labels_within_the_budget() {
         pasted.sent().text,
         "[About](https://example.org/a) [Help](https://example.org/b) Account *News*"
     );
+    let adjacent =
+        "<a href='https://example.org/'>News</a><a href='https://example.org/api'>API</a>";
+    let pasted = Looks::html(adjacent, "News\nAPI").unwrap();
+    assert_eq!(
+        pasted.sent().text,
+        "[News](https://example.org/)\n[API](https://example.org/api)"
+    );
+    let one = Looks::html("<a href='https://example.org/'>News</a>API", "News\nAPI").unwrap();
+    assert_eq!(one.sent().text, "News https://example.org/\nAPI");
     let words = "x".repeat(text::LIMIT - 12);
     let html = format!("<b>{words}</b> <a href='https://example.org'>More</a>");
     assert_eq!(

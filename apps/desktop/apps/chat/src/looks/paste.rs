@@ -214,39 +214,46 @@ impl Looks {
                 out.recover_styles(plain)
             };
         }
-        // Match the page. An explicit link is useful, but a list of destinations
-        // longer than all the visible text makes a site selection hard to read.
+        // Use named links for navigation. Keep explicit addresses beside
+        // complex labels only when they will not crowd out the selection.
+        static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)https?://").unwrap());
         let links = imported.links;
+        let multiple = links.len() > 1;
         let extra: usize = links.iter().map(|(_, _, url)| units(url) + 1).sum();
         let mut available = LIMIT.saturating_sub(sent);
-        if extra <= available && (links.len() == 1 || extra <= length) {
-            for (at, _, url) in links.into_iter().rev() {
-                let end = at.min(out.text.len());
-                out.replace(end..end, &format!(" {url}"), Look::default());
+        for (at, label, url) in links.into_iter().rev() {
+            let start = at - label.len();
+            if out.text.get(start..at) != Some(&label) {
+                continue;
             }
-        } else if links.len() > 1 {
-            // Navigation can fit as named links without spending space needed
-            // for visible styles or showing a wall of destinations.
-            for (at, label, url) in links.into_iter().rev() {
-                let cost = units(&url) + 4;
-                if cost > available
-                    || label.contains(['\r', '\n', '[', ']'])
-                    || ADDRESS.is_match(&label)
-                    || url.contains(['(', ')', '"', '`'])
-                {
-                    continue;
-                }
-                let start = at - label.len();
-                if out.text.get(start..at) != Some(&label)
-                    || out.looks[start..at].iter().any(|look| !look.is_plain())
-                {
-                    continue;
-                }
-                out.replace(start..at, &format!("[{label}]({url})"), Look::default());
-                available -= cost;
+            let named = multiple
+                && !label.contains(['\r', '\n', '[', ']'])
+                && !ADDRESS.is_match(&label)
+                && !url.contains(['(', ')', '"', '`'])
+                && out.looks[start..at].iter().all(Look::is_plain);
+            // An adjacent button must not become part of the preceding URL.
+            let gap = if at == out.text.len() || out.text[at..].starts_with(is_space) {
+                ""
+            } else if plain.contains(&format!("{label}\n")) {
+                "\n"
+            } else {
+                " "
+            };
+            let cost = units(&url) + if named { 4 } else { 1 } + gap.len();
+            if cost > available || (!named && multiple && extra > length) {
+                continue;
             }
+            if named {
+                out.replace(
+                    start..at,
+                    &format!("[{label}]({url}){gap}"),
+                    Look::default(),
+                );
+            } else {
+                out.replace(at..at, &format!(" {url}{gap}"), Look::default());
+            }
+            available -= cost;
         }
-        static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)https?://").unwrap());
         // Count literal text too. A matching emoji in the text can hide an omitted image.
         let rich = plain.is_empty()
             || out.is_styled()

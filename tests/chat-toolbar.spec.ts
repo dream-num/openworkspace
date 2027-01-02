@@ -639,6 +639,13 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       const index = message(timeline(ada), "Index About Help");
       await expect(index.locator(".ch-text a")).toHaveText(["About", "Help"]);
       await expect(index.locator(".ch-text a").first()).toHaveAttribute("href", "https://example.org/about");
+      await paste("<a href='https://example.org/'>News</a><a href='https://example.org/api'>API</a>", "News\nAPI");
+      await expect(box).toHaveText(/News\n+API/, { useInnerText: true });
+      await box.press("ControlOrMeta+Enter");
+      const destinations = message(timeline(ada), "News").locator(".ch-text a");
+      await expect(destinations).toHaveText(["News", "API"]);
+      await expect(destinations.first()).toHaveAttribute("href", "https://example.org/");
+      await expect(destinations.last()).toHaveAttribute("href", "https://example.org/api");
       await paste(
         "<b>Store</b><br><input placeholder='Search' value='Private'><br><img alt='Cover'>",
         "Store\nSearch\nCover",

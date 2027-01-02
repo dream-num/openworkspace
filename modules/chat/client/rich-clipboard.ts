@@ -254,31 +254,32 @@ export function pastedRich(
       return changeRich(draft, start, end, value, Array<string>(value.length).fill(""));
     }
   }
-  // Keep a single link useful. On navigation-heavy pages, do not turn a small
-  // selection into a message mostly made up of destinations the user never saw.
+  // Use named links for navigation. Only show a destination beside a
+  // complex label when it will not crowd out the selection or its styles.
   let available = links.length || markers ? MESSAGE_LIMIT - writeRich(draft).text.length : 0;
   if (available < 0 && markers && !fragment.querySelector("td,th")) return recoverStyles(draft, plain);
   const extra = links.reduce((sum, link) => sum + link.url.length + 1, 0);
-  if (extra <= available && (links.length === 1 || extra <= draft.text.length)) {
-    for (let i = links.length - 1; i >= 0; i--) {
-      const { at, url } = links[i];
-      const end = Math.min(at, draft.text.length);
-      draft.text = draft.text.slice(0, end) + " " + url + draft.text.slice(end);
-      draft.styles.splice(end, 0, ...Array<string>(url.length + 1).fill(""));
-    }
-  } else if (links.length > 1) {
-    // Use Chat's existing named links for navigation, without exposing a
-    // wall of URLs or spending the space needed for the visible styles.
-    for (let i = links.length - 1; i >= 0; i--) {
-      const { at, label, url } = links[i];
-      if (url.length + 4 > available || /[\r\n[\]]|https?:\/\//i.test(label) || /[()"`]/.test(url)) continue;
-      const start = at - label.length;
-      if (draft.text.slice(start, at) !== label || draft.styles.slice(start, at).some(Boolean)) continue;
-      const value = "[" + label + "](" + url + ")";
-      draft.text = draft.text.slice(0, start) + value + draft.text.slice(at);
-      draft.styles.splice(start, label.length, ...Array<string>(value.length).fill(""));
-      available -= url.length + 4;
-    }
+  const showAddresses = links.length === 1 || extra <= draft.text.length;
+  for (let i = links.length - 1; i >= 0; i--) {
+    const { at, label, url } = links[i];
+    const start = at - label.length;
+    if (draft.text.slice(start, at) !== label) continue;
+    const named =
+      links.length > 1 &&
+      !/[\r\n[\]]|https?:\/\//i.test(label) &&
+      !/[()"`]/.test(url) &&
+      !draft.styles.slice(start, at).some(Boolean);
+    // Adjacent buttons can lose their break in HTML. Never let the next
+    // word become part of the preceding destination.
+    const joined = at < draft.text.length && !/\s/.test(draft.text[at]);
+    const gap = !joined ? "" : plain.includes(label + "\n") ? "\n" : " ";
+    const cost = url.length + (named ? 4 : 1) + gap.length;
+    if (cost > available || (!named && !showAddresses)) continue;
+    const value = (named ? "[" + label + "](" + url + ")" : " " + url) + gap;
+    const from = named ? start : at;
+    draft.text = draft.text.slice(0, from) + value + draft.text.slice(at);
+    draft.styles.splice(from, at - from, ...Array<string>(value.length).fill(""));
+    available -= cost;
   }
   if (!plain || styled(draft) || /https?:\/\//i.test(draft.text)) return draft;
   // Count literal text too. A matching emoji in the text can hide an omitted image.
