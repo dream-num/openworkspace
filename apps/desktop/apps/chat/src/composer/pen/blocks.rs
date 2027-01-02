@@ -129,14 +129,25 @@ impl Composer {
         };
         match event.keystroke.key.as_str() {
             "c" if event.keystroke.modifiers.secondary(cx) => {
-                let part = self.pen.looks.part(&block.span);
+                let mut range = block.span;
+                if self.pen.visual.is_some() {
+                    // The first row's Markdown span omits its quote or list prefix.
+                    range.start = self.pen.looks.text[..range.start]
+                        .rfind('\n')
+                        .map_or(0, |at| at + 1);
+                }
+                let part = self.pen.looks.part(&range);
                 let source = part.sent().text;
-                if block.table.is_some() {
-                    let Some(grid) = super::Visual::read(&part, 0) else {
+                if let Some(order) = block.table {
+                    let Some((text, html)) = self
+                        .pen
+                        .visual
+                        .as_ref()
+                        .and_then(|visual| visual.copy_table(order))
+                    else {
                         return;
                     };
-                    let text = grid.plain(&part.text).text;
-                    super::publish_copy(text, &source, &grid.table_html(), cx);
+                    super::publish_copy(text, &source, &html, cx);
                 } else if self.pen.visual.is_some() {
                     let Some(code) = super::Visual::read(&part, 0) else {
                         return;
