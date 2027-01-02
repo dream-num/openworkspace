@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { readPage } from "@open-workspace/server-core/agent-access";
@@ -31,11 +32,34 @@ interface Request {
   start?: boolean;
 }
 
+const guidesRoot = new URL("../../cli-guides/", import.meta.url);
+const verifiedGuides = new Map<string, string>();
+
+/** Reads a guide under `root` only when listed in `hashes`, contained within `root`, and matching its SHA-256 digest. */
+export async function loadPinnedGuide(root: URL, hashes: Record<string, string>, name: string): Promise<string> {
+  if (!Object.hasOwn(hashes, name))
+    throw new ToolInputError("Unknown CLI reference. Read the unit SKILL.md for available references.");
+  const target = new URL(name, root);
+  if (target.protocol !== root.protocol || !target.href.startsWith(root.href)) {
+    throw new ToolInputError("Unknown CLI reference. Read the unit SKILL.md for available references.");
+  }
+  const bytes = await readFile(target);
+  const actual = createHash("sha256").update(bytes).digest();
+  const digest = hashes[name];
+  const expected = /^[0-9a-f]{64}$/i.test(digest) ? Buffer.from(digest, "hex") : Buffer.alloc(0);
+  if (expected.length !== actual.length || !timingSafeEqual(actual, expected)) {
+    throw new Error(`CLI guide SHA-256 mismatch for ${name}.`);
+  }
+  return bytes.toString("utf8");
+}
+
 async function load(unit: Unit, resource: string) {
   const name = unit + "/" + resource;
-  if (!Object.hasOwn(manifest.hashes, name))
-    throw new ToolInputError("Unknown CLI reference. Read the unit SKILL.md for available references.");
-  return readFile(new URL("../../cli-guides/" + name, import.meta.url), "utf8");
+  const cached = verifiedGuides.get(name);
+  if (cached !== undefined) return cached;
+  const text = await loadPinnedGuide(guidesRoot, manifest.hashes, name);
+  verifiedGuides.set(name, text);
+  return text;
 }
 
 function excerpt(source: string, heading?: string) {
