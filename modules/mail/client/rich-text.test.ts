@@ -50,6 +50,10 @@ test("htmlToPlainText extracts readable text from formatted lists, headings and 
     "Hello team,\n\n- First item\n- Second item",
   );
   assert.equal(htmlToPlainText("<ol><li>Step one</li><li>Step two</li></ol>"), "1. Step one\n2. Step two");
+  assert.equal(
+    htmlToPlainText("<ul><li><p>Bring files</p><ul><li><p>Source</p></li></ul></li></ul>"),
+    "- Bring files\n- Source",
+  );
   assert.equal(htmlToPlainText('<p>Visit <a href="https://example.com">Example</a>&nbsp;now</p>'), "Visit Example now");
 });
 
