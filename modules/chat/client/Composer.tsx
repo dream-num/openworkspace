@@ -117,7 +117,6 @@ import {
   cellAt,
   cellInput,
   insertBlock,
-  sheetTable,
   tableAt,
   tableData,
   tableText,
@@ -1464,9 +1463,9 @@ export function Composer({
     // A selection spanning a grid replaces it. Only flatten input inside a single cell.
     const inCell =
       table && (start === end || (end < bounds(table).end && cellAt(text, table, start) === cellAt(text, table, end)));
-    const sheet =
-      !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
-    const imported = literal || sheet ? undefined : pastedRich(fragment, plain, !inCell);
+    const content = literal ? undefined : pastedRich(fragment, plain, !inCell);
+    const sheet = content && "sheet" in content ? content.sheet : undefined;
+    const imported = content && "text" in content ? content : undefined;
     const cell = inCell ? cellInput(imported?.text ?? plain, imported?.styles) : undefined;
     const value = sheet ? insertBlock(model.text, start, end, sheet) : (cell?.text ?? imported?.text ?? plain);
     setPaste(undefined);

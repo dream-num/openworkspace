@@ -17,11 +17,58 @@ pub(crate) const MAX_HTML: usize = 2_000_000;
 #[derive(Default)]
 struct Imported {
     emoji: HashSet<String>,
+    tables: usize,
+    rows: Vec<Vec<String>>,
+    merged_cells: bool,
     links: Vec<(usize, String)>,
     paragraphs: Vec<(std::ops::Range<usize>, Option<Look>)>,
 }
 
 impl Imported {
+    // Chrome can put line breaks instead of tabs between cells containing
+    // blocks. Recover the boundaries only if both formats describe this grid.
+    fn grid(&mut self, text: &str, plain: &str) -> Option<String> {
+        if self.tables != 1 || self.merged_cells || plain.is_empty() {
+            return None;
+        }
+        // A selection through the last row may include the next row's empty first cell.
+        if self
+            .rows
+            .last()
+            .is_some_and(|row| row.len() == 1 && row[0].is_empty())
+        {
+            self.rows.pop();
+        }
+        let (header, body) = self.rows.split_first_mut()?;
+        let width = header.len();
+        // Some sites add an unlabeled icon column to every body row.
+        if width > 1
+            && body
+                .iter()
+                .all(|row| row.len() == width + 1 && row[0].is_empty())
+        {
+            for row in &mut *body {
+                row.remove(0);
+            }
+        }
+        if width < 2 || body.iter().any(|row| row.len() != width) {
+            return None;
+        }
+        let grid = self
+            .rows
+            .iter()
+            .map(|row| row.join("\t"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let matches = |value: &str| {
+            grid.chars()
+                .filter(|c| !is_space(*c))
+                .eq(value.chars().filter(|c| !is_space(*c)))
+        };
+        (!grid.trim().is_empty() && units(&grid) <= LIMIT && matches(plain) && matches(text))
+            .then_some(grid)
+    }
+
     // Some document selections leave the heading empty or omit the plain suffix after
     // a formatted run. Only fill the gaps if the other paragraphs match the same lines.
     fn complete(&mut self, out: &mut Looks, plain: &str) {
@@ -76,11 +123,11 @@ impl Looks {
             LazyLock::new(|| Regex::new(r"(?i)<(?:tr|th|td)[\s/>]").unwrap());
         static TABLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)<table[\s/>]").unwrap());
         let cells = !plain.is_empty() && CELLS.is_match(html);
+        let tabs = |line: &str| line.matches('\t').count();
+        let width = plain.lines().next().map_or(0, tabs);
         let mixed = cells
             && plain.contains('\t')
-            && plain
-                .lines()
-                .any(|line| !line.is_empty() && !line.contains('\t'))
+            && plain.lines().any(|line| tabs(line) != width)
             && TABLE.is_match(html);
         if cells && !mixed && (plain.contains('\t') || !TABLE.is_match(html)) {
             return (units(plain) <= LIMIT).then(|| Self::of(plain, Look::default()));
@@ -96,6 +143,9 @@ impl Looks {
             0,
             &mut imported,
         )?;
+        if let Some(grid) = imported.grid(&out.text, plain) {
+            return Some(Self::of(&grid, Look::default()));
+        }
         imported.complete(&mut out, plain);
         // Preserve marks outside a table when both clipboard representations agree.
         if mixed && units(plain) <= LIMIT {
@@ -235,6 +285,8 @@ impl Looks {
                 self.newline();
             }
             match tag {
+                "table" => imported.tables += 1,
+                "tr" => imported.rows.push(Vec::new()),
                 "br" => self.append("\n", plain),
                 "img" => {
                     let alt = attr("alt").unwrap_or_default();
@@ -263,6 +315,20 @@ impl Looks {
             let keep = preserve || space.starts_with("pre") || space == "break-spaces";
             let start = self.text.len();
             self.children(child, tag, look, keep, depth + 1, imported)?;
+            if matches!(tag, "td" | "th")
+                && let Some(row) = imported.rows.last_mut()
+            {
+                imported.merged_cells |= ["colspan", "rowspan"]
+                    .iter()
+                    .any(|key| attr(key).is_some_and(|size| size != "1"));
+                row.push(
+                    self.text[start..]
+                        .split(is_space)
+                        .filter(|s| !s.is_empty())
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                );
+            }
             if tag == "p" {
                 let missing = attr("role") == Some("heading")
                     && attr("aria-level").is_some()

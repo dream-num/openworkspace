@@ -724,9 +724,9 @@ impl Composer {
         if in_cell {
             part = visual::cell_input(&part);
         } else if has_rich
-            && plain.contains('\t')
-            && let Some(grid) = visual::sheet(&plain)
-            && part.text == plain
+            && part.text.contains('\t')
+            && (part.text == plain || (copied.is_none() && !part.is_styled()))
+            && let Some(grid) = visual::sheet(&part.text)
         {
             let start = self.pen.chosen.start;
             let end = self.pen.chosen.end;

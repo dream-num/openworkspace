@@ -581,6 +581,13 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(box).toHaveText("Index About Help");
       await box.press("ControlOrMeta+a");
       await box.press("Backspace");
+      await paste(
+        "<table><tr><th>Plan</th><th>Price</th></tr><tr><th><svg></svg></th><td><p>Day</p><p>Pass</p></td><td>5</td></tr><tr><td><br></td></tr></table>",
+        "Plan\tPrice\nDay\n\nPass\n5",
+      );
+      await expect(box.locator("td")).toHaveText(["Day Pass", "5"]);
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "Day Pass").locator("td")).toHaveText(["Day Pass", "5"]);
       const grid = "Region\tOwner\tStatus\nNorth\t\tReady";
       await paste(
         "<table><tr><td>Region</td><td>Owner</td><td>Status</td></tr><tr><td>North</td><td></td><td>Ready</td></tr></table>",

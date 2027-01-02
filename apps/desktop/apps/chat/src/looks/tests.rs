@@ -296,6 +296,18 @@ fn html_replaces_the_selection_without_disturbing_existing_names() {
 }
 
 #[test]
+fn web_table_cells_keep_their_boundaries_across_paragraphs() {
+    let html = "<table><tr><th>Plan</th><th>Price</th></tr><tr><th><svg></svg></th><td><p>Day</p><p>Pass</p></td><td>5</td></tr><tr><td><br></td></tr></table>";
+    let plain = "Plan\tPrice\nDay\n\nPass\n5";
+    assert_eq!(
+        Looks::html(html, plain).unwrap().text,
+        "Plan\tPrice\nDay Pass\t5"
+    );
+    let more = format!("Details\n{plain}");
+    assert_eq!(Looks::html(html, &more).unwrap().text, more);
+}
+
+#[test]
 fn plain_text_wins_for_sheet_cells_and_unsupported_or_excessive_html() {
     let sheet = "<table><tr><th>Name</th><td></td><td>Cost</td></tr></table>";
     for (source, cells) in [

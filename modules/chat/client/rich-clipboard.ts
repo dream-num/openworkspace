@@ -24,7 +24,14 @@ function retainsText(text: string, plain: string) {
 }
 
 // Template contents stay inert. Only text, safe link destinations and Chat's own marks leave the template.
-export function pastedRich(fragment: DocumentFragment, plain: string, allowTable: boolean): RichDraft | undefined {
+export function pastedRich(fragment: DocumentFragment, plain: string, allowTable: boolean) {
+  const table = allowTable && fragment.querySelector("table");
+  if (table && plain.includes("\t")) {
+    const sheet = sheetTable(plain);
+    if (sheet) return { sheet };
+  }
+  const rows: string[][] = [];
+  let rectangular = !!table;
   const draft: RichDraft = { text: "", styles: [], picked: [] };
   const counters = new WeakMap<HTMLElement, number>();
   const links: { at: number; url: string }[] = [];
@@ -120,9 +127,16 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
       if (tag === "code" || style.includes("`")) style = "`";
       style = [...new Set(style)].join("");
     }
+    if (table && tag === "table" && node !== table) rectangular = false;
+    if (rectangular && tag === "tr") rows.push([]);
     const start = draft.text.length;
     const keepLines = preserveLines || css.whiteSpace.startsWith("pre") || css.whiteSpace === "break-spaces";
     for (const child of node.childNodes) visit(child, style, depth + 1, keepLines);
+    if (rectangular && (tag === "td" || tag === "th")) {
+      if (node instanceof HTMLTableCellElement && node.colSpan === 1 && node.rowSpan === 1) {
+        rows.at(-1)?.push(draft.text.slice(start).trim().replace(/\s+/g, " "));
+      } else rectangular = false;
+    }
     if (tag === "a") {
       const url = node.getAttribute("href") ?? "";
       const label = draft.text.slice(start).trim();
@@ -137,6 +151,25 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
   draft.text = gridText ? draft.text.replace(/\n+$/, "") : draft.text.trimEnd();
   draft.styles.length = draft.text.length;
   if (!draft.text || draft.text.length > MESSAGE_LIMIT || !retainsText(draft.text, plain)) return;
+  // Blocks inside a cell can replace tabs with line breaks in Chrome's plain
+  // selection. Trust the HTML boundaries only for the whole, matching grid.
+  if (rectangular && rows.length && plain) {
+    // Chrome can include the first empty cell of the next row in the fragment.
+    const last = rows.at(-1);
+    if (last?.length === 1 && !last[0]) rows.pop();
+    // Some sites add an unlabeled icon column to every body row.
+    const width = rows[0]?.length;
+    const body = rows.slice(1);
+    if (width > 1 && body.every((row) => row.length === width + 1 && !row[0])) {
+      for (const row of body) row.shift();
+    }
+    const cells = rows.map((row) => row.join("\t")).join("\n");
+    const words = cells.replace(/\s/g, "");
+    if (words && words === plain.replace(/\s/g, "") && words === draft.text.replace(/\s/g, "")) {
+      const sheet = sheetTable(cells);
+      if (sheet) return { sheet };
+    }
+  }
   // A copied email may have paragraphs on either side of a grid. Only replace
   // the matching tab-separated lines, keeping marks in the surrounding prose.
   if (gridText && draft.text === plain.replace(/\r\n?/g, "\n").replace(/\n+$/, "")) {
