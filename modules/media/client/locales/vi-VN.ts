@@ -18,22 +18,23 @@ export default {
   "images.change.prompt.area": "Mô tả thay đổi cho vùng đã chọn",
   "images.change.prompt.working": "Đang chỉnh sửa ảnh…",
   "images.change.send": "Chỉnh sửa ảnh",
-  "images.change.sent": "Mô hình hình ảnh của tổ chức nhận ảnh như hiển thị, không bao gồm các phần đã cắt bỏ.",
+  "images.change.sent":
+    "Mô hình hình ảnh của tổ chức nhận ảnh đúng như đang hiển thị, không bao gồm các phần đã cắt bỏ.",
   "images.change.text": "Văn bản",
   "images.change.text.working": "Đang thay đổi văn bản…",
   "images.change.title": "Chỉnh sửa ảnh bằng AI",
   "images.change.unread": "Không thể đọc ảnh. Hãy thử lại.",
   "images.change.unusable": "Không thể dùng kết quả của mô hình nên không có thay đổi nào được áp dụng. Hãy thử lại.",
-  "images.import.animated": "Không thể chỉnh sửa ảnh động tại đây vì chỉ khung hình đầu tiên được giữ lại.",
+  "images.import.animated": "Không thể chỉnh sửa ảnh động tại đây vì chỉ giữ lại khung hình đầu tiên.",
   "images.import.bytes": "Khi không có máy chủ không gian làm việc, bạn chỉ có thể chỉnh sửa ảnh tối đa 24 MB.",
   "images.import.decode": "Không thể đọc ảnh này.",
   "images.import.heic":
     "Không gian làm việc chưa có công cụ đọc ảnh HEIC. Quản trị viên có thể thêm công cụ này, hoặc bạn có thể lưu ảnh dưới dạng JPEG hoặc PNG rồi tải lên.",
   "images.import.large": "Ảnh quá lớn để chỉnh sửa tại đây.",
-  "images.import.pages": "Không thể chỉnh sửa tệp TIFF nhiều trang tại đây vì chỉ trang đầu tiên được giữ lại.",
+  "images.import.pages": "Không thể chỉnh sửa tệp TIFF nhiều trang tại đây vì chỉ giữ lại trang đầu tiên.",
   "images.import.renderer":
-    "Để chỉnh sửa TIFF cần dịch vụ hình ảnh. Dịch vụ chưa chạy trong không gian làm việc này. Quản trị viên có thể thiết lập dịch vụ.",
-  "images.import.time": "Việc đọc ảnh mất quá nhiều thời gian hoặc bộ nhớ.",
+    "Để chỉnh sửa TIFF, bạn cần dịch vụ hình ảnh nhưng không gian làm việc này chưa chạy dịch vụ đó. Quản trị viên có thể thiết lập dịch vụ.",
+  "images.import.time": "Ảnh này tốn quá nhiều thời gian hoặc bộ nhớ để đọc.",
   "images.import.type":
     "Không thể chỉnh sửa loại ảnh này tại đây. Trình chỉnh sửa mở được ảnh PNG, JPEG, WebP, BMP, AVIF, SVG và TIFF.",
   "images.kind.image.label": "Hình ảnh",
@@ -82,5 +83,5 @@ export default {
   "images.transform.subtitle": "Điều chỉnh khung",
   "images.transform.title": "Biến đổi",
   "images.transform.turn": "Xoay 90° ngược chiều kim đồng hồ",
-  "images.unreadable": "Không thể hiển thị tệp vì tệp không chứa ảnh được tạo bằng trình chỉnh sửa này.",
+  "images.unreadable": "Không thể hiển thị tệp vì nội dung không phải là ảnh do trình chỉnh sửa này tạo.",
 };

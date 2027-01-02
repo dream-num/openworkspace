@@ -152,7 +152,7 @@ export default {
   "outbound.from.address": {
     label: "发件人地址",
     description:
-      "工作区邮件的发件地址。留空则为组织主网域（最先验证的网域）上的 no-reply。它应位于组织已验证的网域上，并具备本页列出的 DNS 记录。",
+      "工作区邮件的发件地址。留空则为组织主域名（最先验证的域名）下的 no-reply。该地址应位于组织已验证的域名下，并具备本页列出的 DNS 记录。",
   },
   "outbound.from.name": {
     label: "发件人名称",

@@ -13,11 +13,11 @@
     },
     "ja-JP": {
       "name": "翻訳",
-      "description": "組織が選んだモデルと用語集を使い、依頼に応じて文書を翻訳し、チャットは読み手のために手動または自動で翻訳します。"
+      "description": "組織が選択したモデルと用語集を使い、依頼に応じてドキュメントを翻訳します。チャットメッセージは読み手向けに手動または自動で翻訳します。"
     },
     "ko-KR": {
       "name": "번역",
-      "description": "조직에서 선택한 모델과 용어집으로 요청받은 문서를 번역하고 독자를 위해 채팅 메시지를 수동 또는 자동으로 번역합니다."
+      "description": "조직에서 선택한 모델과 용어집을 사용하여 요청된 문서를 번역하고, 읽는 사람에게 맞게 채팅 메시지를 수동 또는 자동으로 번역합니다."
     },
     "de-DE": {
       "name": "Übersetzung",
@@ -37,7 +37,7 @@
     },
     "ar-SA": {
       "name": "الترجمة",
-      "description": "ترجِم المستندات عند الطلب، ورسائل المحادثة لقارئها يدويًا أو تلقائيًا، باستخدام النماذج والمسرد اللذين تختارهما المؤسسة."
+      "description": "ترجِم المستندات عند الطلب، ورسائل الدردشة لقارئها يدويًا أو تلقائيًا، باستخدام النماذج والمسرد التي تختارها المؤسسة."
     },
     "zh-HK": {
       "name": "翻譯",
@@ -57,11 +57,11 @@
     },
     "pl-PL": {
       "name": "Tłumaczenie",
-      "description": "Tłumacz dokumenty na żądanie oraz wiadomości czatu dla odbiorców, ręcznie lub automatycznie, przy użyciu modeli i glosariusza organizacji."
+      "description": "Tłumacz dokumenty na żądanie oraz wiadomości na czacie dla odbiorców, ręcznie lub automatycznie, przy użyciu modeli i glosariusza wybranych przez organizację."
     },
     "sk-SK": {
       "name": "Preklad",
-      "description": "Prekladajte dokumenty na požiadanie a správy četu pre čitateľov ručne alebo automaticky pomocou modelov a slovníka organizácie."
+      "description": "Prekladajte dokumenty na požiadanie a správy v čete pre čitateľov ručne alebo automaticky pomocou modelov a slovníka organizácie."
     },
     "id-ID": {
       "name": "Terjemahan",
@@ -73,7 +73,7 @@
     },
     "fa-IR": {
       "name": "ترجمه",
-      "description": "با مدل‌ها و واژه‌نامهٔ سازمان، سندها را به درخواست کاربر و پیام‌های گفتگو را برای خواننده به‌صورت دستی یا خودکار ترجمه کنید."
+      "description": "با مدل‌ها و واژه‌نامهٔ سازمان، سندها را به درخواست کاربر و پیام‌های گپ را برای خواننده به‌صورت دستی یا خودکار ترجمه کنید."
     }
   }
 }

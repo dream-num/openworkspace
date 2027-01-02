@@ -1,20 +1,21 @@
 export default {
   "region.finding.blocked": "Rencana tidak dapat dimulai: {findings}",
   "region.finding.elsewhere":
-    "Data berada di {source}, deployment ini di {home}. Minta pemindahan dari deployment yang menyimpan data.",
+    "Data organisasi berada di wilayah {source}, sedangkan deployment ini di wilayah {home}. Ajukan pemindahan dari deployment yang menyimpan data.",
   "region.finding.idle": "Tidak ada tugas yang berjalan di organisasi.",
-  "region.finding.missing": "Penyimpanan wajib belum terdaftar di region {target}: {storage}.",
+  "region.finding.missing": "Penyimpanan wajib belum terdaftar di wilayah {target}: {storage}.",
   "region.finding.none": "Tidak ada penyedia yang menyatakan lokasi penyimpanan atau pemrosesan data.",
   "region.finding.outside": "Setelah pemindahan, kebijakan residensi akan melarang penyedia ini: {providers}.",
-  "region.finding.policy": "Kebijakan residensi mengizinkan penyimpanan data di region {target}.",
+  "region.finding.policy": "Kebijakan residensi mengizinkan penyimpanan data di wilayah {target}.",
   "region.finding.providers": "Semua penyedia tetap mematuhi kebijakan residensi setelah pemindahan.",
-  "region.finding.same": "Organisasi sudah berada di region {target}.",
-  "region.finding.source": "Data organisasi berada di sini, di region {source}.",
-  "region.finding.target": "Penyimpanan di region {target}: {storage}.",
+  "region.finding.same": "Organisasi sudah berada di wilayah {target}.",
+  "region.finding.source": "Data organisasi berada di sini, di wilayah {source}.",
+  "region.finding.target": "Penyimpanan di wilayah {target}: {storage}.",
   "region.finding.tasks": "Tugas berjalan: {count, plural, other {#}}. Tugas dijeda selama peralihan lalu dilanjutkan.",
   "region.finding.transport":
-    "Deployment satu region ini tidak mendukung transfer antarregion. Setiap region memerlukan sel dengan penyimpanan sendiri.",
-  "region.finding.unregistered": "Admin deployment harus mendaftarkan region {target} terlebih dahulu.",
+    "Deployment satu wilayah ini tidak mendukung transfer antarwilayah. Setiap wilayah memerlukan sel dengan penyimpanannya sendiri.",
+  "region.finding.unregistered":
+    "Wilayah {target} belum terdaftar. Admin deployment harus mendaftarkannya terlebih dahulu.",
   "region.operations.complete": "Semua bahasa antarmuka memiliki teks sendiri.",
   "region.operations.fallback":
     "Runtime tidak menangani format {tags}. Angka dan tanggal menggunakan format cadangan. Jalankan Node.js dengan ICU lengkap.",
@@ -26,10 +27,10 @@ export default {
     "Terjemahan untuk {missing, number} dari {count, number} bahasa antarmuka menunggu peninjauan.",
   "region.operations.moves": "Organisasi dapat dipindahkan ke wilayah lain.",
   "region.operations.noMoves":
-    "Penerapan ini memakai satu wilayah. Pemindahan dapat direncanakan tetapi tidak dapat dimulai.",
+    "Deployment ini menggunakan satu wilayah. Pemindahan dapat direncanakan, tetapi tidak dapat dimulai.",
   "region.operations.none": "Tidak ada modul yang mendeklarasikan penyedia di luar penyimpanan ruang kerja sendiri.",
   "region.operations.providerFailure":
-    "{modules} tidak dapat memberi tahu tempat penyedianya menyimpan dan memproses data. {reason}",
+    "{modules} tidak dapat menyatakan tempat penyedianya menyimpan dan memproses data. {reason}",
   "region.operations.providers": "{count, number} penyedia telah menyatakan tempat penyimpanan dan pemrosesan data.",
   "region.operations.residency": "Pemeriksaan residensi data merespons. Kebijakan dibaca dari {keys}.",
   "region.operations.residencyFailure":
@@ -41,17 +42,17 @@ export default {
   "region.operations.zoneFailure":
     "Zona waktu di sini tidak dapat diandalkan ({reason}). Jadwal dan tenggat yang bergantung padanya dihentikan.",
   "region.policy.home":
-    "Data organisasi berada di region {region}, sedangkan deployment ini di {home}. Data tidak boleh {action, select, store {disimpan} other {diproses}} di sini.",
+    "Data organisasi berada di wilayah {region}, sedangkan deployment ini di wilayah {home}. Data tidak boleh {action, select, store {disimpan} other {diproses}} di sini.",
   "region.policy.moving":
-    "Organisasi sedang dipindahkan ke region {region}. Data tidak disimpan, diproses, atau dikirim sampai peralihan selesai.",
+    "Organisasi sedang dipindahkan ke wilayah {region}. Data tidak disimpan, diproses, atau dikirim sampai peralihan selesai.",
   "region.policy.restricted":
-    "Data organisasi tidak boleh {action, select, store {disimpan} other {diproses}} di region {region}. Kebijakan hanya mengizinkan {own}{otherRegions, select, yes { dan {permitted}} other {}}.",
+    "Data organisasi tidak boleh {action, select, store {disimpan} other {diproses}} di wilayah {region}. Kebijakan hanya mengizinkan {own}{otherRegions, select, yes { dan {permitted}} other {}}.",
   "region.policy.send":
-    "Data organisasi tidak boleh dikirim ke {kind, select, region {region {target}} other {{target}}}. Tujuan eksternal yang diizinkan kebijakan: {outside, select, yes {{permitted}} other {tidak ada}}.",
+    "Data organisasi tidak boleh dikirim ke {kind, select, region {wilayah {target}} other {{target}}}. Tujuan eksternal yang diizinkan kebijakan: {outside, select, yes {{permitted}} other {tidak ada}}.",
   "region.policy.unavailable":
     "Lokasi yang diizinkan untuk {action, select, store {penyimpanan} process {pemrosesan} other {pengiriman}} data tidak dapat diperiksa. Operasi dihentikan. {reason}",
   "region.policy.unknown":
-    "Deployment ini tidak mengenali region {region} milik organisasi. Data tidak akan digunakan sampai operator mendaftarkan region tersebut.",
+    "Deployment ini tidak mengenali wilayah {region} milik organisasi. Data tidak akan digunakan sampai operator mendaftarkan wilayah tersebut.",
   "region.policy.unspecified": "Kebijakan residensi data membatasi tujuan pengiriman, tetapi tujuan belum ditentukan.",
   "region.refusal.region": "Tidak ada wilayah {region}.",
   "region.refusal.move": "Tidak ada pemindahan seperti itu di organisasi ini.",

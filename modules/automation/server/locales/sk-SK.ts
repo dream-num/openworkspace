@@ -10,22 +10,22 @@ export default {
   "automation.connector.poisoningDetected": "Nástroj MCP označený pre riziko vloženia škodlivých pokynov ({connector})",
   "automation.connector.poisoningDetectedBody":
     "Zistili sa vzory vkladania škodlivých pokynov ({rules}). Používanie nástrojov {tools} v konektore {connector} je pozastavené do kontroly.",
-  "automation.datasync.schemadrift": "Postup bol pozastavený pre zmenu schémy",
+  "automation.datasync.schemadrift": "Tok bol pozastavený pre zmenu schémy",
   "automation.datasync.schemadriftBody":
-    "Postup „{flow}“ sa pozastavil pre zmenu zdrojovej schémy. Pred pokračovaním novú schému skontrolujte a potvrďte.",
+    "Tok „{flow}“ bol pozastavený pre zmenu zdrojovej schémy. Pred pokračovaním novú schému skontrolujte a potvrďte.",
   "automation.notify.announcement": "Oznam vašej organizácie čaká na vašu kontrolu",
   "automation.notify.answerKept": "Súkromná odpoveď od {app}",
   "automation.notify.answerKeptBody":
     "Niektorí účastníci konverzácie nemusia mať prístup k odpovedi, preto je uložená na stránke úlohy.",
-  "automation.notify.review": "Váš osobný postup čaká na kontrolu",
+  "automation.notify.review": "Váš osobný tok čaká na kontrolu",
   "automation.review.announcement":
-    "Zverejniť v mene {service} v priestore {space} ({id}) pre aktuálnych členov ({count, number})?",
+    "Zverejniť v mene {service} v priestore {space} ({id}) pre {count, plural, one {# aktuálneho člena} few {# aktuálnych členov} many {# aktuálneho člena} other {# aktuálnych členov}}?",
   "flows.missingEvent": "Udalosť {event} sa tu nezverejňuje.",
-  "flows.missingStep": "Krok {step} tu nie je nainštalovaný alebo dostupný pre toky.",
+  "flows.missingStep": "Krok {step} tu nie je nainštalovaný ani dostupný pre toky.",
   "flows.restart":
     "Čas na prihlásenie vypršal alebo sa údaje nedajú prečítať. Skúste to znova v časti Nastavenia › Pripojenia.",
   "flows.timeout": "Čas na prihlásenie vypršal. Prihláste sa znova.",
-  "flows.untitled": "Postup bez názvu",
+  "flows.untitled": "Tok bez názvu",
   "automation.refusal.privateOnly":
     "Vaša organizácia povoľuje tokom a agentom používať iba služby na vlastných počítačoch a {name} medzi ne nepatrí.",
   "automation.refusal.region": "Do {name} sa nič neodoslalo. {reason}",

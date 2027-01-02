@@ -3,7 +3,7 @@ export default {
   "models.learning.proposal.enable": "Accetta e attiva",
   "models.learning.proposal.decline": "Rifiuta",
   "models.learning.proposal.weekly":
-    "Orario proposto ogni {weekday} alle 09:00 ({zone}). Puoi modificare l’orario prima di attivare il flusso. Se accetti senza attivare, salvi una bozza inattiva. Se rifiuti, non viene creato alcun flusso.",
+    "Ti proponiamo l’esecuzione ogni {weekday} alle 09:00 ({zone}). Prima di attivare il flusso, puoi cambiare l’orario nelle tue proposte di lavoro. «Accetta e attiva» usa l’orario scelto. «Accetta» salva una bozza inattiva da usare in seguito in Flussi di lavoro. «Rifiuta» non crea alcun flusso.",
   "models.learning.proposal.weeklyTime": "Ogni {weekday} alle {time} ({zone}).",
   "models.learning.proposal.saveDraft": "Salva bozza",
   "models.learning.proposal.enableWeekly": "Attiva ogni settimana",
@@ -12,11 +12,12 @@ export default {
     "L’anteprima non modifica nulla. Ogni esecuzione manuale può inviare una richiesta e avvisare approvatori e destinatari in copia. Le persone decidono.\n{paths}",
   "models.learning.proposal.preview": "Anteprima",
   "models.learning.proposal.saved": "Apri il flusso salvato",
-  "models.learning.proposal.inactive": "Salvato senza attivazione. Controlla i passaggi e la pianificazione in Flussi.",
-  "models.learning.proposal.active": "Flusso attivato. Controlla il trigger e i passaggi in Flussi.",
-  "models.learning.proposal.route": "Verifica i percorsi di approvazione di {count} richieste",
+  "models.learning.proposal.inactive":
+    "Salvato senza attivazione. Controlla i passaggi e la pianificazione in Flussi di lavoro.",
+  "models.learning.proposal.active": "Flusso attivato. Controlla il trigger e i passaggi in Flussi di lavoro.",
+  "models.learning.proposal.route": "Verifica i percorsi di approvazione appresi da {count} richieste",
   "models.learning.proposal.pair":
-    "Scegli una competenza manuale, una pianificazione o entrambe e conferma ogni scelta.",
+    "Scegli una competenza manuale, una pianificazione o entrambe. Ogni scelta richiede la tua conferma.",
   "models.connect.key":
     "Il fornitore ha rifiutato la chiave (401). Non è stato salvato nulla. Verifica la chiave API e riprova.",
   "models.connect.denied":
@@ -34,7 +35,7 @@ export default {
   "models.feature.allOff": "Tutti gli utilizzi di {name} sono disattivati.",
   "models.feature.changed": "I consigli sono cambiati. Controlla di nuovo le funzionalità di IA disponibili.",
   "models.feature.noModel":
-    "Per {name} non è stato selezionato un modello adatto. Un amministratore può sceglierlo in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",
+    "Per {name} non è stato selezionato alcun modello adatto. Un amministratore può sceglierlo in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",
   "models.feature.off":
     "La funzione {name} è disattivata per la tua organizzazione. Un amministratore può attivarla in Amministrazione › App › Modelli e criteri di IA › Funzionalità.",
   "models.feature.queues":
@@ -42,9 +43,9 @@ export default {
   "models.feature.withheld":
     "Questa installazione non offre {name}. Gli amministratori possono renderla disponibile rimuovendo {id} da {setting}.",
   "models.learning.erasure.notify.body":
-    "Una persona ha chiesto di eliminare i propri dati di apprendimento. Versioni esportate coinvolte: {count, number} ({releases}). Le prossime versioni escluderanno questi dati. I modelli esterni già addestrati dovranno essere riaddestrati.",
+    "Un collaboratore ha chiesto di eliminare i propri dati di apprendimento inclusi in {count, plural, one {# versione esportata} other {# versioni esportate}} ({releases}). Le prossime versioni li escluderanno; i modelli esterni già addestrati dovranno essere riaddestrati.",
   "models.learning.erasure.notify.title":
-    "L’eliminazione dei dati di apprendimento riguarda versioni esportate dei set di dati",
+    "L’eliminazione dei dati di apprendimento riguarda le versioni esportate dei set di dati",
   "models.learning.proposal.flow.body":
     "Hai eseguito «{label}» ogni {weekday} per {count, number} settimane consecutive. Controlla e accetta la proposta in «I tuoi dati di apprendimento» per creare una bozza del flusso pianificato.",
   "models.learning.proposal.flow.friday": "venerdì",
@@ -60,16 +61,15 @@ export default {
   "models.member.failed":
     "Impossibile verificare o raggiungere il modello personale. Controlla la chiave e il modello.",
   "models.provider.degraded.body":
-    "I fornitori di modelli per {use} non sono al momento disponibili. Le regole abituali continuano a essere eseguite senza modelli IA.",
-  "models.provider.degraded.title": "Modello IA non disponibile, sono attive solo le regole",
+    "I fornitori di modelli per {use} non sono al momento disponibili. Le regole standard continuano a funzionare senza modelli IA.",
+  "models.provider.degraded.title": "Modello IA non disponibile — modalità solo regole",
   "models.provider.limited.body":
-    "Il fornitore limita le richieste ai modelli usati per {use} (429). Riprova più tardi. Le automazioni basate su regole continuano a funzionare.",
+    "I modelli per {use} sono limitati dal fornitore (429). Riprova più tardi. Le regole standard continuano a funzionare senza modelli IA.",
   "models.provider.limited.title": "Richieste al modello di IA temporaneamente limitate",
   "models.release.guardrail.breach.body":
-    "È stato superato un limite di processo o di attenzione. Il deployment del reparto è stato annullato in un’unica operazione. Per i dettagli consulta la cronologia delle versioni IA.",
-  "models.release.guardrail.breach.title":
-    "P0: ripristino automatico della versione precedente al rilascio IA {release}",
-  "models.refusal.choice": "Non puoi più scegliere {model}. Scegli un altro modello.",
+    "È stata superata una soglia di sicurezza di processo o di attenzione e il rilascio per il reparto è stato annullato in un’unica operazione. Consulta la cronologia dei rilasci IA per i dettagli.",
+  "models.release.guardrail.breach.title": "P0: rilascio IA {release} annullato automaticamente",
+  "models.refusal.choice": "Non puoi più scegliere {model}. Seleziona un altro modello.",
   "models.refusal.evaluateFirst": "Valuta questo modello prima di promuoverlo.",
   "models.refusal.tidy":
     "La tua organizzazione non ha attivato la revisione del testo dettato per nessun input vocale.",
@@ -80,7 +80,7 @@ export default {
   "models.release.guardrail.breach.share":
     "{measure, select, firstPassYield {Tasso di successo al primo tentativo} overdueShare {Quota di ritardi} discardRate {Tasso di scarto} cardConfirmRate {Tasso di conferma delle schede} escalationRate {Tasso di escalation P0} detailOpenRate {Tasso di apertura dei dettagli} badFeedbackRate {Percentuale di «Scarso»} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limite {limit, number, ::percent .#})",
   "models.release.guardrail.breach.number":
-    "{measure, select, cycleTime {Durata del ciclo in minuti} costPerCase {Costo per caso in USD} satisfaction {Punteggio di soddisfazione} throughput {Casi a persona per settimana} p0Alerts {Avvisi P0 a persona al giorno} timeToDecision {Tempo per decidere in minuti} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limite {limit, number})",
+    "{measure, select, cycleTime {Durata del ciclo in minuti} costPerCase {Costo per caso in USD} satisfaction {Punteggio di soddisfazione} throughput {Casi per persona a settimana} p0Alerts {Avvisi P0 per persona al giorno} timeToDecision {Tempo per decidere in minuti} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (limite {limit, number})",
   "models.refusal.replayBudget":
-    "Questa riesecuzione costerebbe circa {cost} e del budget di riesecuzione di questo mese restano {left}. Un amministratore può aumentarlo.",
+    "Questa riesecuzione costerebbe circa {cost} e restano {left} del budget mensile per le riesecuzioni. Un amministratore può aumentarlo.",
 };

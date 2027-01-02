@@ -15,14 +15,14 @@ export default {
     "現在のデータリージョンポリシーではメディアを処理できません。通話は音声と映像なしで続行されます。",
   "rtc.media.unavailable": "新しい通話に利用できる稼働中のメディアサーバーがありません。",
   "rtc.media.undeclared":
-    "メディアサービスのリージョンが未指定です。組織がデータ処理の場所を制限しているため、導入管理者が WORKSPACE_RTC_MEDIA_REGION を設定するまで通話の音声と映像は使えません。",
+    "メディアサービスのリージョンが未指定です。組織がデータ処理の場所を制限しているため、デプロイ管理者が WORKSPACE_RTC_MEDIA_REGION を設定するまで通話の音声と映像は使えません。",
   "rtc.probe.admin": "TURN リレーをテストできるのはデプロイ管理者のみです。",
   "rtc.probe.allocation":
     "認証情報を要求する前に割り当てが拒否されました{coded, select, yes {（{status}）} other {}}。",
   "rtc.probe.answers":
-    "{way} で応答しました{mapped, select, yes {（検出したワークスペース サーバーのアドレス：{address}）} other {}}。",
+    "{way} で応答しました{mapped, select, yes {（検出したワークスペースサーバーのアドレス：{address}）} other {}}。",
   "rtc.probe.binding": "Binding リクエストに対してエラーが返されました。",
-  "rtc.probe.blocked": "リンクローカル、クラウド メタデータ、未指定、ループバックのアドレスはリレーに使用できません。",
+  "rtc.probe.blocked": "リンクローカル、クラウドメタデータ、未指定、ループバックのアドレスはリレーに使用できません。",
   "rtc.probe.certificate": "このホスト名では TLS 証明書が無効です。",
   "rtc.probe.configure": "通話リレーを設定できるのはデプロイ管理者のみです。",
   "rtc.probe.distinct": "重複しない STUN または TURN の URL を入力してください。",
@@ -30,7 +30,7 @@ export default {
   "rtc.probe.failed": "{way} でリクエストできませんでした。",
   "rtc.probe.format":
     "RFC 7064/7065 に準拠した STUN または TURN の URL（stun:, stuns:, turn:, turns:）を使用してください。",
-  "rtc.probe.host": "リンクローカル、クラウド メタデータ、未指定のアドレスはリレーに使用できません。",
+  "rtc.probe.host": "リンクローカル、クラウドメタデータ、未指定のアドレスはリレーに使用できません。",
   "rtc.probe.invalid": "STUN または TURN のアドレスではありません。",
   "rtc.probe.loopback": "ループバックホストはリレーに指定できません。",
   "rtc.probe.mismatch":
@@ -48,7 +48,7 @@ export default {
     "{way} で {seconds, number} 秒以内に応答がありません。ファイアウォールでブロックされているか、待ち受け中のサービスがありません。",
   "rtc.probe.timeout": "{seconds, number} 秒以内に {way} で接続できません。",
   "rtc.status.allAddresses":
-    "メディアサービスは全アドレスで待ち受けていますが、アドレスの公開設定がありません (WORKSPACE_RTC_ANNOUNCED_ADDRESS)。ブラウザーに渡されるサーバー自身のアドレスには外部から到達できない場合があります。{open} を開放してください。",
+    "メディアサービスは全アドレスで待ち受けていますが、アドレスの公開設定がありません (WORKSPACE_RTC_ANNOUNCED_ADDRESS)。ブラウザに渡されるサーバー自身のアドレスには外部から到達できない場合があります。{open} を開放してください。",
   "rtc.status.and": " と ",
   "rtc.status.clients": "参加できる外部クライアントは {clients} です。",
   "rtc.status.connected":
@@ -65,7 +65,7 @@ export default {
   "rtc.status.missingRegion":
     "メディアサービスのリージョンが未指定です (WORKSPACE_RTC_MEDIA_REGION)。データ処理の場所を制限する組織では通話の音声と映像が使えません。",
   "rtc.status.network":
-    "ブラウザーからのメディアポート接続先が通知されていないため確認できません。参加者向けに UDP を優先し、予備の TCP も開放してください。",
+    "ブラウザからのメディアポート接続先が通知されていないため確認できません。参加者向けに UDP を優先し、予備の TCP も開放してください。",
   "rtc.status.noClients": "Matrix クライアント、SIP、電話網を含め、外部クライアントは通話に参加できません。",
   "rtc.status.noGrant":
     "32 バイト以上の参加許可キー (WORKSPACE_RTC_GRANT_KEY) が未設定のため、どのデバイスも通話メディアにアクセスできません。",
@@ -81,14 +81,14 @@ export default {
   "rtc.status.provider":
     "通話には {name} とワークスペースのシグナリングプロトコル {signaling}、メディアプロトコル {media} を使用します。{clients}",
   "rtc.status.reachable":
-    "ブラウザーは {open} 経由で {addresses} のメディアに接続します。ファイアウォールでこれらのポートを開放してください。",
+    "ブラウザは {open} 経由で {addresses} のメディアに接続します。ファイアウォールでこれらのポートを開放してください。",
   "rtc.status.refused":
     "メディアサービスがワークスペースのシークレットを拒否しました。双方で同じ値を設定してください。",
   "rtc.status.region": "メディアサービスのリージョンは {region} で、組織はここでのデータ処理を許可しています。",
   "rtc.status.secretMissing":
     "メディアサービスのシークレット (WORKSPACE_RTC_MEDIA_SECRET) が未設定か {length} バイト未満です。どの通話でも音声と映像が使えません。",
   "rtc.status.stun":
-    "設定済みの STUN サーバーは端末のアドレスを検出するだけで中継しません。UDP を遮断するネットワークではデバイスからメディアに接続できません。 TCP または TLS 対応の TURN サーバーを追加してください。",
+    "設定済みの STUN サーバーは端末のアドレスを検出するだけで中継しません。UDP を遮断するネットワークではデバイスからメディアに接続できません。TCP または TLS 対応の TURN サーバーを追加してください。",
   "rtc.status.timeout":
     "メディアサービスが時間内に応答しなかったか、ワークスペースのシークレットを使用しませんでした。復旧までは音声と映像なしで通話が続きます。",
   "rtc.status.tls":

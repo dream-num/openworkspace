@@ -90,7 +90,7 @@ test("empty directories and mailbox setup keep the next action reachable on a ph
   await page.keyboard.press("Escape");
 
   await page.goto("/#/contacts");
-  await expect(page.getByRole("heading", { name: "还没有联系人" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "暂无联系人" })).toBeVisible();
   await page.getByRole("button", { name: "导入联系人", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -108,7 +108,9 @@ test("phone navigation keeps flow links and one request action on each approval 
   await disableFeatures(request, ["automation.flowDrafts"]);
   await page.goto("/#/flows");
   await expect(
-    page.getByText("组织尚未启用文字生成流程。管理员可在“AI 模型与策略”的“功能”中启用。", { exact: true }),
+    page.getByText("组织尚未启用文字生成流程功能。管理员可在“管理控制台 › 应用 › AI 模型与策略 › 功能”中开启。", {
+      exact: true,
+    }),
   ).toBeVisible();
   const create = page.getByRole("button", { name: "新建流程", exact: true });
   await expect(create).toBeVisible();
@@ -223,7 +225,7 @@ test("app access distinguishes a failed lookup from unsupported services and ret
   await expect(page.getByRole("alert")).toContainText("无法获取当前工作区");
   await page.unroute(availability);
   await page.getByRole("button", { name: "重试", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "当前工作区未启用应用访问管理" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "当前工作区未启用应用访问权限控制" })).toBeVisible();
   await expect(page.getByRole("region", { name: "服务账号" })).toContainText("启用后管理员可在这里创建");
   await expect(page.getByRole("button", { name: "创建服务账号" })).toHaveCount(0);
 });

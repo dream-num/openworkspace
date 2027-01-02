@@ -3,20 +3,21 @@ export default {
   "models.learning.proposal.enable": "Annehmen und aktivieren",
   "models.learning.proposal.decline": "Ablehnen",
   "models.learning.proposal.weekly":
-    "Vorgeschlagen ist {weekday} um 09:00 Uhr ({zone}) jede Woche. Sie können die Zeit vor der Aktivierung ändern. Nur annehmen speichert einen inaktiven Entwurf. Ablehnen erstellt keinen Ablauf.",
+    "Wir schlagen eine Ausführung jeden {weekday} um 09:00 Uhr ({zone}) vor. Sie können die Uhrzeit vor dem Aktivieren in Ihren Arbeitsvorschlägen ändern. „Annehmen und aktivieren“ verwendet Ihre gewählte Uhrzeit. „Annehmen“ speichert einen inaktiven Entwurf für später in „Abläufe“. „Ablehnen“ erstellt keinen Ablauf.",
   "models.learning.proposal.weeklyTime": "Jeden {weekday} um {time} ({zone}).",
   "models.learning.proposal.saveDraft": "Entwurf speichern",
   "models.learning.proposal.enableWeekly": "Wöchentlich aktivieren",
   "models.learning.proposal.varying":
     "Die Uhrzeiten variieren. Als Entwurf speichern oder vor der Aktivierung eine Uhrzeit wählen.",
   "models.learning.proposal.manual":
-    "Die Vorschau ändert nichts. Jeder manuelle Lauf kann einen Antrag stellen und Prüfer und Kopieempfänger benachrichtigen. Menschen entscheiden.\n{paths}",
+    "Die Vorschau ändert nichts. Jede manuelle Ausführung kann einen Antrag stellen sowie Prüfer und Kopieempfänger benachrichtigen. Menschen entscheiden.\n{paths}",
   "models.learning.proposal.preview": "Vorschau",
   "models.learning.proposal.saved": "Gespeicherten Ablauf öffnen",
-  "models.learning.proposal.inactive": "Inaktiv gespeichert. Schritte und Zeitplan in Flows prüfen.",
-  "models.learning.proposal.active": "Ablauf aktiviert. Auslöser und Schritte in Flows prüfen.",
-  "models.learning.proposal.route": "Freigabewege aus {count} Anfragen prüfen",
-  "models.learning.proposal.pair": "Manuelle Fähigkeit, Zeitplan oder beides wählen und einzeln bestätigen.",
+  "models.learning.proposal.inactive": "Inaktiv gespeichert. Prüfen Sie die Schritte und den Zeitplan in „Abläufe“.",
+  "models.learning.proposal.active": "Ablauf aktiviert. Prüfen Sie Auslöser und Schritte in „Abläufe“.",
+  "models.learning.proposal.route": "Genehmigungswege aus {count} Anfragen prüfen",
+  "models.learning.proposal.pair":
+    "Wählen Sie eine manuelle Fähigkeit, einen Zeitplan oder beides. Jede Auswahl erfordert Ihre Bestätigung.",
   "models.connect.key":
     "Der Anbieter hat den Schlüssel abgelehnt (401). Es wurde nichts gespeichert. Prüfen Sie den API-Schlüssel und versuchen Sie es erneut.",
   "models.connect.denied":
@@ -34,15 +35,15 @@ export default {
   "models.feature.allOff": "Alle Verwendungszwecke für {name} sind deaktiviert.",
   "models.feature.changed": "Die Empfehlungen haben sich geändert. Prüfen Sie die verfügbaren KI-Funktionen erneut.",
   "models.feature.noModel":
-    "Für „{name}“ ist kein geeignetes Modell ausgewählt. Die Administration wählt eines unter Verwaltung › Apps › KI-Modelle und Richtlinien › Funktionen aus.",
+    "Für „{name}“ ist kein geeignetes Modell ausgewählt. Die Administration wählt eines unter Admin-Konsole › Apps › KI-Modelle und Richtlinien › Funktionen aus.",
   "models.feature.off":
-    "„{name}“ ist für Ihre Organisation deaktiviert. Die Administration kann die Funktion unter Verwaltung › Apps › KI-Modelle und Richtlinien › Funktionen aktivieren.",
+    "„{name}“ ist für Ihre Organisation deaktiviert. Die Administration kann die Funktion unter Admin-Konsole › Apps › KI-Modelle und Richtlinien › Funktionen aktivieren.",
   "models.feature.queues":
     "Dieser Server verarbeitet keine Warteschlangen (WORKSPACE_WORKER ist aus). Modellaufrufe erfolgen über diese Warteschlangen.",
   "models.feature.withheld":
     "„{name}“ wird in dieser Bereitstellung nicht angeboten. Die Administration kann die Funktion durch Entfernen von {id} aus {setting} bereitstellen.",
   "models.learning.erasure.notify.body":
-    "Eine beteiligte Person hat die Löschung ihrer Lerndaten beantragt. Betroffene exportierte Versionen: {count, number} ({releases}). Künftige Versionen schließen diese Daten aus. Bereits trainierte externe Modelle müssen neu trainiert werden.",
+    "Eine beteiligte Person hat die Löschung von Lerndaten beantragt, die in {count, plural, one {# exportierten Version} other {# exportierten Versionen}} ({releases}) enthalten sind. Künftige Versionen schließen diese Daten aus; extern trainierte Modelle müssen neu trainiert werden.",
   "models.learning.erasure.notify.title": "Das Löschen von Lerndaten betrifft exportierte Datensatzversionen",
   "models.learning.proposal.flow.body":
     "„{label}“ wurde {count, number} Wochen in Folge am {weekday} ausgeführt. Prüfen und akzeptieren Sie den Vorschlag unter „Ihre Lerndaten“, um einen geplanten Ablauf zu entwerfen.",
@@ -67,13 +68,13 @@ export default {
   "models.provider.limited.title": "Anfragen an das KI-Modell vorübergehend begrenzt",
   "models.release.guardrail.breach.body":
     "Ein Grenzwert für Prozesse oder Aufmerksamkeit wurde überschritten. Die Einführung in der Abteilung wurde in einem Schritt zurückgenommen. Details finden Sie im KI-Versionsverlauf.",
-  "models.release.guardrail.breach.title": "P0: KI-Release {release} automatisch zurückgesetzt",
+  "models.release.guardrail.breach.title": "P0: KI-Version {release} automatisch zurückgesetzt",
   "models.refusal.choice": "{model} kann nicht mehr gewählt werden. Wählen Sie ein anderes Modell.",
   "models.refusal.evaluateFirst": "Bewerten Sie dieses Modell, bevor Sie es freigeben.",
-  "models.refusal.tidy": "Ihre Organisation überarbeitet diktierten Text bei keiner Spracheingabe.",
+  "models.refusal.tidy": "Ihre Organisation bereinigt bei keiner Spracheingabe diktierten Text.",
   "models.learning.proposal.open": "Ihre Lerndaten öffnen",
   "models.learning.erasure.open": "Lerndaten öffnen",
-  "models.release.open": "KI-Releases öffnen",
+  "models.release.open": "KI-Versionen öffnen",
   "models.provider.open": "KI-Verbindungen öffnen",
   "models.release.guardrail.breach.share":
     "{measure, select, firstPassYield {Erstdurchlaufquote} overdueShare {Anteil überfälliger Fälle} discardRate {Verwerfungsquote} cardConfirmRate {Kartenbestätigungsquote} escalationRate {P0-Eskalationsquote} detailOpenRate {Öffnungsquote der Details} badFeedbackRate {Anteil „Schlecht“} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (Grenzwert {limit, number, ::percent .#})",

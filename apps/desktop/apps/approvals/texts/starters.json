@@ -11,7 +11,7 @@
     "field.reason": ["Handover notes", "交接说明"],
     "node.manager": ["Manager review", "直属主管审批"],
     "name": ["Time off", "简易请假"],
-    "description": ["Choose dates and arrange cover while you are away.", "填写休假日期，可指定审批代理人。"]
+    "description": ["Choose dates and arrange coverage while you are away.", "选择休假日期，并安排休假期间的工作交接。"]
   },
   "simple-expenses": {
     "field.reason": ["Details", "事由"],
@@ -32,7 +32,7 @@
   "expense-claim": {
     "description.legacy": [
       "Reimburse business expenses with itemized lines and server-computed totals. Claims over 10,000 route to Finance leadership after manager review.",
-      "包含明细行和服务端自动汇总金额的费用报销申请。超过 10,000 的申请在直属主管审批后自动路由至财务负责人。"
+      "提交费用明细并由系统自动汇总总额的报销申请。超过 10,000 的申请在直属主管审批后自动流转至财务负责人。"
     ],
     "field.title": ["Expense title", "报销标题"],
     "field.title.placeholder": ["Q4 client travel reimbursement", "第四季度客户拜访差旅报销"],
@@ -45,20 +45,20 @@
     "field.totalAmount": ["Total amount", "总金额"],
     "field.totalAmount.description": [
       "Automatically calculated by the server from line items.",
-      "由服务器根据明细自动计算。"
+      "由系统根据明细自动计算。"
     ],
     "field.costCenter": ["Cost center", "成本中心"],
     "field.notes": ["Business justification", "业务事由"],
     "node.step-manager": ["Direct manager review", "直属主管审核"],
     "node.branch-high-value": ["High-value department escalation", "大额费用升级审批"],
-    "node.branch-high-value.legacy": ["High-value finance escalation", "大额费用升级审批"],
+    "node.branch-high-value.legacy": ["High-value finance escalation", "大额费用财务升级审批"],
     "branch.over-10000": ["Total over 10,000", "总额超过 10,000"],
     "node.step-finance-head": ["Department head approval (over 10,000)", "部门负责人审批（超过 10,000）"],
-    "node.step-finance-head.legacy": ["Finance approval (over 10,000)", "部门负责人审批（超过 10,000）"],
+    "node.step-finance-head.legacy": ["Finance approval (over 10,000)", "财务审批（超过 10,000）"],
     "name": ["Expense claim", "费用报销"],
     "description": [
       "Reimburse business expenses with itemized lines and server-computed totals. Claims over 10,000 route to the department head after manager review.",
-      "包含明细行和服务端自动汇总金额的费用报销申请。超过 10,000 的申请在直属主管审批后由部门负责人审批。"
+      "提交费用明细并由系统自动汇总总额的报销申请。超过 10,000 的申请在直属主管审批后由部门负责人审批。"
     ]
   },
   "leave-request": {
@@ -95,7 +95,7 @@
     "node.step-dept-head": ["Department head sign-off", "部门负责人签批"],
     "name": ["Business trip", "出差申请"],
     "description": [
-      "Pre-approve travel itinerary and estimated budget. Trips above 5,000 require department head approval.",
+      "Pre-approve a travel itinerary and estimated budget. Trips above 5,000 require department head approval.",
       "提前审批出差行程与预计费用。预计费用超过 5,000 时需部门负责人审批。"
     ]
   },
@@ -118,7 +118,7 @@
     "name": ["Purchase request", "采购申请"],
     "description": [
       "Procure goods or software with itemized pricing and Delegation of Authority (DoA) approval-limit escalation up the reporting line.",
-      "带明细清单与授权审批额度（DoA）自动逐级路由的采购申请，自动查找具有足够审批额度的主管或角色负责人。"
+      "采购商品或软件时提交明细清单，并按授权审批额度（DoA）沿汇报线逐级升级审批。"
     ]
   },
   "contract-review": {
@@ -227,7 +227,7 @@
     ]
   },
   "variation-order-payment-cert": {
-    "field.projectCode": ["Project / WBS code", "项目或工作分解结构编码"],
+    "field.projectCode": ["Project / WBS code", "项目或 WBS 编码"],
     "field.certificateType": ["Certificate type", "证书类型"],
     "field.certificateType.option.0": ["Variation Order (VO)", "工程变更单"],
     "field.certificateType.option.1": ["Interim Payment Certificate (IPC)", "中期付款证书"],
@@ -276,13 +276,13 @@
     "name": ["Medical Supply Requisition", "医疗耗材与药品请购审批"],
     "description": [
       "Request replenishment of clinical consumables, vaccines, or diagnostic reagents with cold-chain and urgency routing.",
-      "发起临床耗材、疫苗或检验试剂补货请购，按金额、冷链要求与紧急程度自动路由审批。"
+      "发起临床耗材、疫苗或检验试剂补货请购，按金额、冷链要求与紧急程度自动流转审批。"
     ]
   },
   "clinical-incident-review": {
     "field.incidentDate": ["Incident date", "事件日期"],
     "field.severity": ["Severity level", "严重程度"],
-    "field.severity.option.0": ["Near Miss", "险情"],
+    "field.severity.option.0": ["Near Miss", "未遂事件"],
     "field.severity.option.1": ["Minor (No Harm)", "轻微（无伤害）"],
     "field.severity.option.2": ["Moderate", "中度"],
     "field.severity.option.3": ["Critical / Sentinel", "严重或警讯事件"],
@@ -296,7 +296,7 @@
     "name": ["Clinical Incident Review", "临床不良事件复核审批"],
     "description": [
       "Log and route de-identified clinical safety or near-miss incidents for Medical Director and quality review.",
-      "登记并路由脱敏后的临床安全事件或未遂事件，由医疗总监与质控负责人完成闭环复核。"
+      "登记并流转去标识化后的临床安全事件或未遂事件，由医疗总监与质控负责人完成闭环复核。"
     ]
   },
   "course-launch-approval": {
@@ -315,11 +315,11 @@
     "name": ["New Course Launch Approval", "新课程立项与开班审批"],
     "description": [
       "Review and approve a new course syllabus, instructor staffing, and target enrollment before opening admissions.",
-      "在启动对外招生前审批新课程大纲、授课讲师安排与预期招生容量。"
+      "在启动对外招生前审批新课程大纲、授课讲师安排与预期招生人数。"
     ]
   },
   "scholarship-refund-approval": {
-    "field.requestKind": ["Request kind", "申请类型"],
+    "field.requestKind": ["Request type", "申请类型"],
     "field.requestKind.option.0": ["Merit Scholarship", "优秀奖学金"],
     "field.requestKind.option.1": ["Need-Based Aid", "助学金"],
     "field.requestKind.option.2": ["Full Tuition Refund", "全额退费"],
@@ -332,7 +332,10 @@
     "field.policyBasis.option.1": ["Exception Requested", "申请例外处理"],
     "field.rationale": ["Supporting rationale & student ID", "申请理由与学号"],
     "node.step-coordinator": ["Program coordinator / admissions review", "项目协调员或招生部门审核"],
-    "node.branch-admissions-dean": ["Escalate above 1,000 or policy exception", "金额超过 1,000 或政策例外时升级审批"],
+    "node.branch-admissions-dean": [
+      "Escalate above 1,000 or for a policy exception",
+      "金额超过 1,000 或政策例外时升级审批"
+    ],
     "branch.escalate-high": ["Amount > 1,000 or policy exception", "金额超过 1,000 或政策例外"],
     "node.step-dean-admissions": ["Admissions lead / dean sign-off", "招生负责人或院长审批"],
     "name": ["Scholarship & Refund Approval", "奖学金与退费审批"],

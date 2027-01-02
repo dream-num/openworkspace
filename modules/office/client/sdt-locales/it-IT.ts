@@ -1,10 +1,10 @@
 export default {
   "docs-sdt-ui": {
     placeholder: {
-      text: "Fai clic o tocca qui per immettere il testo.",
+      text: "Fai clic o tocca qui per inserire il testo.",
       date: "Fai clic o tocca per inserire una data.",
       list: "Scegli un elemento.",
-      picture: "Fai clic per scegliere un'immagine",
+      picture: "Fai clic per scegliere un’immagine",
       repeatingSection: "Elemento della sezione ripetuta",
     },
     contentControlValue: "Valore del controllo contenuto",
@@ -89,7 +89,7 @@ export default {
       category: "Categoria",
       unique: "Usa un blocco predefinito univoco",
       xpath: "XPath per il binding dei dati",
-      storeItemId: "ID elemento dell'archivio XML personalizzato",
+      storeItemId: "ID elemento dell’archivio XML personalizzato",
       cancel: "Annulla",
       save: "Salva",
     },
@@ -97,7 +97,7 @@ export default {
       singleLineText: "Testo normale su una riga",
       multilineText: "Testo normale su più righe",
       richText: "La formattazione viene mantenuta durante la modifica",
-      picture: "Sostituisci l'immagine senza rimuovere il controllo",
+      picture: "Sostituisci l’immagine senza rimuovere il controllo",
       group: "I controlli annidati restano modificabili separatamente",
       repeatingSection: "Il contenitore si espande con gli elementi ripetuti",
       buildingBlock: "Blocco predefinito di Word",

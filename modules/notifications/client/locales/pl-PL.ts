@@ -1,21 +1,22 @@
 export default {
-  "notifications.admin.compare": "Domyślnie {base} · Teraz {current} · Eskalacja (min) {minutes}",
+  "notifications.admin.compare": "Domyślnie {base} · Obecnie {current} · Eskalacja (min) {minutes}",
   "notifications.admin.noOverrideAccess": "Nie możesz zmieniać priorytetu organizacji.",
-  "notifications.admin.urgentRisk": "Pilny alert P0 wlicza się do limitu dziennego.",
-  "notifications.admin.rebase": "Zachowaj szkic przy bieżącej wartości",
-  "notifications.admin.concurrent": "Nie potwierdzono {kind}. Sprawdź nowe reguły i zapisz ponownie.",
+  "notifications.admin.urgentRisk": "Poziom P0 wysyła pilny alert i wlicza się do limitu dziennego.",
+  "notifications.admin.rebase": "Zachowaj wersję roboczą przy bieżącej wartości",
+  "notifications.admin.concurrent":
+    "Nie zweryfikowano: {kind}. Sprawdź najnowsze reguły i zapisz wersję roboczą ponownie.",
   "notifications.admin.resetKind": "Przywróć domyślne dla {kind}",
   "notifications.admin.onlyOverrides": "Tylko nadpisane",
-  "notifications.admin.groupCount": "Typy {total} · zmienione {edited}",
+  "notifications.admin.groupCount": "Typy: {total} · Zmienione: {edited}",
   "notifications.admin.noKinds": "Brak pasujących typów",
   "notifications.admin.ackedAt": "Potwierdzono: {when}",
-  "notifications.admin.acknowledge": "Potwierdź odbiór",
+  "notifications.admin.acknowledge": "Potwierdź",
   "notifications.admin.alertAcked": "Potwierdzono alert o limicie P0.",
   "notifications.admin.capAlertsEmpty": "Nie zarejestrowano alertów o przekroczeniu limitu P0.",
   "notifications.admin.capAlertsHeading": "Alerty o przekroczeniu limitu P0",
   "notifications.admin.capAlertsLead":
     "Alert pojawia się, gdy ktoś otrzyma w ciągu dnia więcej elementów P0 niż przewiduje limit. Administratorzy mogą wtedy zaostrzyć kryteria P0.",
-  "notifications.admin.cardCollapseSeconds": "Domyślny czas do zwinięcia karty w sekundach (5–300)",
+  "notifications.admin.cardCollapseSeconds": "Domyślny czas automatycznego zwinięcia karty w sekundach (5–300)",
   "notifications.admin.cardsEnabled": "Pokazuj karty w prawym dolnym rogu strony",
   "notifications.admin.cardsNote":
     "Po wyłączeniu nikt nie zobaczy kart. Wszystko pozostanie pod dzwonkiem i na telefonach.",
@@ -28,7 +29,7 @@ export default {
   "notifications.admin.colEscalationRate": "Odsetek eskalacji",
   "notifications.admin.colIgnoredShare": "Zignorowane lub odłożone",
   "notifications.admin.colItems": "Elementy",
-  "notifications.admin.colKind": "Rodzaj",
+  "notifications.admin.colKind": "Typ",
   "notifications.admin.colOpenedShare": "Otwarte szczegóły",
   "notifications.admin.colOverrideEscalation": "Eskalacja (min)",
   "notifications.admin.colOverrideLevel": "Zmieniony poziom",
@@ -42,17 +43,17 @@ export default {
   "notifications.admin.invalidRange": "Wpisz liczbę całkowitą od {min} do {max}.",
   "notifications.admin.mentionDelayNote":
     "W Gmailu domyślny czas na cofnięcie wysyłki to 5 sekund, a maksymalny to 30 sekund.",
-  "notifications.admin.mentionDelaySeconds": "Opóźnienie wzmianek w sekundach (0–{most}, 0 oznacza natychmiast)",
+  "notifications.admin.mentionDelaySeconds": "Opóźnienie wzmianek w sekundach (0–{most}; 0 wysyła od razu)",
   "notifications.admin.mentionsHeading": "Wzmianki i karty",
   "notifications.admin.mentionsLead":
-    "Wzmianki są wysyłane z opóźnieniem, aby autor mógł je cofnąć. Potem pojawiają się pod dzwonkiem i na karcie, jeśli karty są włączone.",
+    "Wzmianki są wysyłane z opóźnieniem, aby autor mógł je wcześniej cofnąć. Po tym czasie trafiają pod dzwonek i wyświetlają się jako karta, jeśli karty są włączone.",
   "notifications.admin.metricsEmpty": "Nie zarejestrowano jeszcze zbiorczych wskaźników alertów.",
   "notifications.admin.metricsHeading": "Zbiorcze wskaźniki alertów",
   "notifications.admin.metricsLead":
     "Tylko dane zbiorcze według działu i typu z ostatnich 30 dni. Grupy poniżej minimalnej liczebności ({min}) są zawsze ukryte.",
-  "notifications.admin.notifications.push.name": "Powiadomienia push na telefonie",
+  "notifications.admin.notifications.push.name": "Mobilne powiadomienia push",
   "notifications.admin.notifications.settings.name": "Powiadomienia",
-  "notifications.admin.orgUnassigned": "Cała organizacja",
+  "notifications.admin.orgUnassigned": "Organizacja",
   "notifications.admin.overrideEscalationFor": "Zmień czas eskalacji w minutach dla {kind}",
   "notifications.admin.overrideLevelFor": "Zmień priorytet dla {kind}",
   "notifications.admin.overridesSaved": "Zapisano zmiany według typu.",
@@ -65,21 +66,21 @@ export default {
   "notifications.admin.retry": "Ponów próbę",
   "notifications.admin.runSweep": "Uruchom kontrolę eskalacji",
   "notifications.admin.save": "Zapisz",
-  "notifications.admin.suppressedCohort": "Mniej niż {count} osób",
+  "notifications.admin.suppressedCohort": "Poniżej {count} osób",
   "notifications.admin.sweepDone":
     "Kontrola zakończona. Wysłano ponownie: {repushed}, eskalowano: {escalated}, wznowiono: {woken}, wygasło: {expired}.",
   "notifications.admin.tabs.alerts": "Alerty o limitach",
   "notifications.admin.tabs.alertsHelp": "Sprawdź dzienne limity osiągnięte przez członków, a potem potwierdź alerty.",
   "notifications.admin.tabs.attention": "Priorytet",
   "notifications.admin.tabs.attentionHelp":
-    "Ustaw dzienne limity przerw i reguły eskalacji dla każdego typu powiadomień.",
+    "Ustaw dzienne limity przerwań i reguły eskalacji dla każdego typu powiadomień.",
   "notifications.admin.tabs.general": "Dostarczanie",
   "notifications.admin.tabs.generalHelp":
     "Wybierz sposób dostarczania wzmianek, kart wymagających uwagi i wiadomości e-mail z powiadomieniami.",
   "notifications.admin.tabs.metrics": "Wskaźniki",
   "notifications.admin.tabs.metricsHelp":
     "Zobacz, jak organizacja obsługuje powiadomienia i jak szybko użytkownicy odpowiadają.",
-  "notifications.admin.tabs.push": "Powiadomienia push na telefonie",
+  "notifications.admin.tabs.push": "Mobilne powiadomienia push",
   "notifications.admin.tabs.pushHelp":
     "Powiadomienia push wymagają zainstalowanej aplikacji i zarejestrowanego urządzenia. Skonfiguruj tylko usługi używane przez aplikacje.",
   "notifications.admin.title": "Powiadomienia i alerty",
@@ -98,7 +99,7 @@ export default {
   "notifications.apps.pushNeedsList": "Najpierw włącz aplikację na liście.",
   "notifications.apps.pushOff": "Twoja organizacja nie wysyła powiadomień na telefony.",
   "notifications.apps.title": "Powiadomienia z poszczególnych aplikacji",
-  "notifications.attention.actionDone": "Ukończono: {action}",
+  "notifications.attention.actionDone": "Wykonano: {action}",
   "notifications.attention.addDigestTime": "Dodaj godzinę",
   "notifications.attention.addDigestTimeLabel": "Dodaj godzinę podsumowania",
   "notifications.attention.allKinds": "Wszystkie typy",
@@ -109,7 +110,7 @@ export default {
   "notifications.attention.cannotUndo": "Po potwierdzeniu nie można cofnąć tej czynności.",
   "notifications.attention.cardCollapseSeconds": "Czas do automatycznego zwinięcia karty (sekundy)",
   "notifications.attention.cardCollapseSecondsHint":
-    "Karty P1/P2 bez interakcji zwijają się do dzwonka po podanym czasie (5–300 sekund). Karty P0 nigdy nie zwijają się automatycznie.",
+    "Karty P1/P2 bez interakcji zwijają się pod dzwonek po podanym czasie (5–300 sekund). Karty P0 nigdy nie zwijają się automatycznie.",
   "notifications.attention.contentTriggered": "Wywołane przez treść",
   "notifications.attention.delegateClear": "Usuń zastępcę",
   "notifications.attention.delegateCurrent": "Obecny zastępca: {name}",
@@ -122,8 +123,8 @@ export default {
   "notifications.attention.desktopKindsHint":
     "Powiadomienia P0 automatycznie pojawiają się na pulpicie. Wybierz dodatkowe typy do wyświetlania na pulpicie.",
   "notifications.attention.digestCreated": "Utworzono podsumowanie. Liczba pozycji: {count}.",
-  "notifications.attention.digestEmpty": "Żadne informacje ani zwinięte elementy nie czekają na podsumowanie.",
-  "notifications.attention.digestMail": "Wyślij podsumowanie e-mailem",
+  "notifications.attention.digestEmpty": "Brak informacji i zwiniętych elementów oczekujących na podsumowanie.",
+  "notifications.attention.digestMail": "Wysyłaj podsumowanie e-mailem",
   "notifications.attention.digestMailHint":
     "Otrzymuj też e-mailem zaplanowane podsumowanie elementów P3 i zwiniętych kart.",
   "notifications.attention.digestTimes": "Harmonogram podsumowań",
@@ -134,7 +135,7 @@ export default {
   "notifications.attention.factsCellsDeleted": "Usunięte komórki: {count}",
   "notifications.attention.factsExternal": "Wykracza poza organizację",
   "notifications.attention.factsParagraphsDeleted": "Usunięte akapity: {count}",
-  "notifications.attention.filterDone": "Ukończono",
+  "notifications.attention.filterDone": "Ukończone",
   "notifications.attention.filterKind": "Filtruj według typu",
   "notifications.attention.filterKinds": "Filtruj typy powiadomień",
   "notifications.attention.filterTodo": "Do zrobienia",
@@ -153,7 +154,7 @@ export default {
   "notifications.attention.mutedKind": "Ten typ będzie teraz widoczny tylko w podsumowaniu.",
   "notifications.attention.mutedKindsHeading": "Wyciszone typy (tylko podsumowanie)",
   "notifications.attention.noKinds": "Żaden typ powiadomienia nie pasuje do wyszukiwania.",
-  "notifications.attention.onBehalfOf": "W imieniu {name}",
+  "notifications.attention.onBehalfOf": "W imieniu użytkownika {name}",
   "notifications.attention.openConversation": "Otwórz rozmowę",
   "notifications.attention.prefsTitle": "Częstotliwość alertów i podsumowanie",
   "notifications.attention.removeDigestTime": "Usuń {time}",
@@ -166,7 +167,7 @@ export default {
   "notifications.attention.state.decided": "Podjęto decyzję",
   "notifications.attention.state.dismissed": "Odrzucono",
   "notifications.attention.state.expired": "Wygasło",
-  "notifications.attention.state.new": "Nowy",
+  "notifications.attention.state.new": "Nowe",
   "notifications.attention.state.presented": "Wyświetlono",
   "notifications.attention.state.seen": "Widziano",
   "notifications.attention.state.snoozed": "Odłożone",
@@ -186,7 +187,7 @@ export default {
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
   "notifications.desk.day.allQuiet":
-    "{count, plural, one {Jedyne, które przyszło, trafiło tylko na listę} few {Wszystkie # trafiły tylko na listę} many {Wszystkie # trafiło tylko na listę} other {Wszystkie # trafiło tylko na listę}}",
+    "{count, plural, one {Jedyne, które przyszło, trafiło tylko na listę} few {Wszystkie # powiadomienia trafiły tylko na listę} many {Wszystkie # powiadomień trafiło tylko na listę} other {Wszystkie # powiadomienia trafiło tylko na listę}}",
   "notifications.desk.day.app":
     "{app}: {count, plural, one {# przerwało Ci} few {# przerwały Ci} many {# przerwało Ci} other {# przerwało Ci}}, {quiet, plural, one {# trafiło tylko na listę} few {# trafiły tylko na listę} many {# trafiło tylko na listę} other {# trafiło tylko na listę}}. Otwórz powiadomienia",
   "notifications.desk.day.chart":
@@ -198,16 +199,16 @@ export default {
   "notifications.desk.day.listOnly": "Tylko lista",
   "notifications.desk.day.loud": "Przerwały Ci",
   "notifications.desk.day.means": "Pokazane jako karta lub wysłane na telefon",
-  "notifications.desk.day.noneQuiet": "Wszystko, co przyszło, Ci przerwało",
+  "notifications.desk.day.noneQuiet": "Wszystko, co przyszło, przerwało Ci",
   "notifications.desk.day.quiet":
     "{count, plural, one {Jeszcze # trafiło tylko na listę} few {Jeszcze # trafiły tylko na listę} many {Jeszcze # trafiło tylko na listę} other {Jeszcze # trafiło tylko na listę}}",
   "notifications.desk.day.requests": "Prośby",
   "notifications.desk.day.silence": "Wysyłaj tylko na listę",
   "notifications.desk.day.silenced": "„{kind}” trafiają teraz tylko na listę",
   "notifications.desk.day.suggest":
-    "„{kind}”: przerwania: {count, plural, one {raz} few {# razy} many {# razy} other {# razy}}, a bez reakcji zostało {ignored}",
+    "„{kind}” przerwały Ci {count, plural, one {raz} few {# razy} many {# razy} other {# razy}}, a na {ignored} nie było reakcji",
   "notifications.desk.day.suggestAll":
-    "„{kind}”: przerwania: {count, plural, one {raz} few {# razy} many {# razy} other {# razy}}, a żadne nie doczekało się reakcji",
+    "„{kind}” przerwały Ci {count, plural, one {raz} few {# razy} many {# razy} other {# razy}}, a żadne nie doczekało się reakcji",
   "notifications.desk.day.times":
     "{count, plural, one {przerwanie} few {przerwania} many {przerwań} other {przerwania}}",
   "notifications.desk.day.total":
@@ -219,7 +220,7 @@ export default {
   "notifications.desk.inHour": "Za godzinę",
   "notifications.desk.more": "{count, plural, one {Jeszcze #} few {Jeszcze #} many {Jeszcze #} other {Jeszcze #}}",
   "notifications.desk.none": "O wszystkim zdecydowano",
-  "notifications.desk.noneText": "Tu pojawia się to, co wymaga Twojej decyzji.",
+  "notifications.desk.noneText": "Tu pojawiają się sprawy wymagające Twojej decyzji.",
   "notifications.desk.note": "Dodaj uwagę: {action}",
   "notifications.desk.open": "Zobacz wszystkie szczegóły",
   "notifications.desk.overdue": "Po terminie",
@@ -240,8 +241,8 @@ export default {
   "notifications.desk.sample.moveLabel": "Wtorek, było o 10:00",
   "notifications.desk.sample.moveText": "Dwie osoby nie mogą o 10:00. O 14:00 wszyscy są wolni.",
   "notifications.desk.sample.person": "Li Wei",
-  "notifications.desk.sample.quote": "Wysłać teraz ofertę do Globex?",
-  "notifications.desk.sample.quoteLabel": "Suma oferty",
+  "notifications.desk.sample.quote": "Wysłać teraz ofertę do firmy Globex?",
+  "notifications.desk.sample.quoteLabel": "Wartość oferty",
   "notifications.desk.sample.quoteText":
     "Twój agent sugeruje wysłanie wersji 3. Trafi poza firmę i nie da się tego cofnąć.",
   "notifications.desk.sample.sales": "Sprzedaż",
@@ -259,14 +260,14 @@ export default {
     "Ta przeglądarka wyświetla każde nowe powiadomienie, gdy jest w niej otwarty obszar roboczy.",
   "notifications.desktop.title": "Powiadomienia na pulpicie",
   "notifications.desktop.unsupported": "Ta przeglądarka nie może wyświetlać powiadomień na pulpicie.",
-  "notifications.devices.none": "Nie zarejestrowano telefonu.",
+  "notifications.devices.none": "Nie zarejestrowano żadnego telefonu.",
   "notifications.devices.note":
     "Po zalogowaniu aplikacja mobilna rejestruje telefon. Po usunięciu telefonu nie dostaje on powiadomień, dopóki aplikacja nie zarejestruje go ponownie.",
   "notifications.devices.remove": "Usuń",
   "notifications.devices.removeNamed": "Usuń {name}",
   "notifications.devices.revoked.grant": "aplikacja nie ma już dostępu do Twojego konta",
   "notifications.devices.revoked.membership": "Twoje członkostwo w organizacji wygasło",
-  "notifications.devices.revoked.person": "usunięto przez Ciebie",
+  "notifications.devices.revoked.person": "usunięty przez Ciebie",
   "notifications.devices.revoked.service": "według usługi push urządzenie nie jest już zarejestrowane",
   "notifications.devices.seen": "ostatni kontakt: {when}",
   "notifications.devices.title": "Telefony",
@@ -295,15 +296,15 @@ export default {
   "notifications.push.configure": "Skonfiguruj dane uwierzytelniające dostawcy",
   "notifications.push.configured": "Skonfigurowano",
   "notifications.push.credentials": "Dane uwierzytelniające dostawcy",
-  "notifications.push.disabled": "Powiadomienia push na telefonie są wyłączone w tej organizacji.",
-  "notifications.push.enabled": "Powiadomienia push na telefonie są włączone w tej organizacji.",
+  "notifications.push.disabled": "Mobilne powiadomienia push są wyłączone w tej organizacji.",
+  "notifications.push.enabled": "Mobilne powiadomienia push są włączone w tej organizacji.",
   "notifications.push.gateway.checking": "Sprawdzanie bramy…",
-  "notifications.push.gateway.incomplete": "Ustaw URL bramy i token Bearer, a następnie sprawdź ponownie.",
+  "notifications.push.gateway.incomplete": "Ustaw adres URL bramy i token Bearer, a następnie sprawdź ponownie.",
   "notifications.push.gateway.ready":
     "Brama zaakceptowała dane uwierzytelniające i obsługuje natywny protokół połączeń.",
   "notifications.push.gateway.rejected":
     "Brama odrzuciła dane uwierzytelniające lub protokół. Sprawdź jej konfigurację.",
-  "notifications.push.gateway.unavailable": "Brama jest zajęta lub nieosiągalna. Spróbuj ponownie.",
+  "notifications.push.gateway.unavailable": "Brama jest zajęta lub niedostępna. Spróbuj ponownie.",
   "notifications.push.gatewayCheck": "Sprawdź bramę połączeń",
   "notifications.push.gatewayMissing":
     "Połączenia przez usługę producenta są włączone, ale brakuje adresu URL bramy lub tokenu Bearer.",
@@ -326,10 +327,10 @@ export default {
     "Stan danych uwierzytelniających wskazuje dostawców z kompletem wymaganych ustawień. Wyślij powiadomienie testowe, aby sprawdzić połączenie.",
   "notifications.push.testHeading": "Przetestuj dostarczanie na swoje telefony",
   "notifications.push.testNotCreated":
-    "Włącz testowe powiadomienia w aplikacji w ustawieniach powiadomień i spróbuj ponownie.",
+    "W ustawieniach powiadomień włącz powiadomienia testowe w aplikacji i spróbuj ponownie.",
   "notifications.push.testNote":
     "Proces w tle zapisuje odpowiedź każdego dostawcy. Sprawdź odbiór i zachowanie połączeń przychodzących na telefonie.",
-  "notifications.push.title": "Powiadomienia push na telefonie",
+  "notifications.push.title": "Mobilne powiadomienia push",
   "notifications.restore": "Przywróć",
   "notifications.restoreFailed":
     "Nie udało się przywrócić powiadomienia. Sprawdź odrzucone powiadomienia i spróbuj ponownie.",
@@ -353,9 +354,9 @@ export default {
   "notifications.unread": "Nieprzeczytane",
   "notifications.unreadOnly": "Nieprzeczytane",
   "notifications.widget.decisions.description":
-    "To, co czeka na Twoją decyzję: kluczowa liczba, pytanie i przyciski, by zdecydować tutaj.",
+    "Sprawy czekające na Twoją decyzję: kluczowa liczba, opis i przyciski do podjęcia decyzji od razu.",
   "notifications.widget.decisions.label": "Decyzje",
   "notifications.widget.statistics.description":
-    "Ile razy powiadomienia przerwały Ci dzisiaj, według godzin i aplikacji, oraz jedna propozycja, jak je wyciszyć.",
+    "Ile powiadomień przyszło dzisiaj, ile z nich Ci przerwało oraz opcja przełączenia najczęstszego typu tylko na listę.",
   "notifications.widget.statistics.label": "Statystyki powiadomień",
 };

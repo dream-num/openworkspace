@@ -7,9 +7,9 @@ export default {
   "recording.notify.filed": "تسجيل «{title}» في مجلد Meet Recordings على Drive لدى {owner}",
   "recording.notify.filedUntitled": "تسجيل الاجتماع في مجلد Meet Recordings على Drive لدى {owner}",
   "recording.over": "انتهت هذه المكالمة.",
-  "recording.readOnly": "هذا التطبيق لديه إذن القراءة فقط.",
+  "recording.readOnly": "يمتلك هذا التطبيق إذن القراءة فقط.",
   "recording.recorder":
-    "يتطلب التسجيل خدمة تسجيل. يحدّد المشرف عنوانها وسرّها (recording.recorderUrl، recording.recorderSecret).",
+    "يتطلب التسجيل خدمة تسجيل. يحدّد المشرف عنوانها ومفتاحها السري (recording.recorderUrl، recording.recorderSecret).",
   "recording.recording": "يجري تسجيل هذه المكالمة.",
   "recording.stop": "يمكن لمضيفي الاجتماع فقط إيقاف التسجيل.",
 };

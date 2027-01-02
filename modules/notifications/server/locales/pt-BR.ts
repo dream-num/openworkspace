@@ -1,24 +1,24 @@
 export default {
   "notifications.digest.account":
-    "{count, plural, one {# item informativo ou recolhido reunido} other {# itens informativos ou recolhidos reunidos}}.",
+    "{count, plural, one {Reunido # item informativo ou recolhido.} other {Reunidos # itens informativos ou recolhidos.}}",
   "notifications.notice.delivery.upgrade":
-    "Envio interrompido após a atualização. Não foi possível verificar a lista original. Confira quem já recebeu o aviso antes de reenviar.",
+    "Envio interrompido durante uma atualização porque não foi possível verificar a lista original de destinatários. Confira quem já recebeu o aviso antes de reenviar.",
   "notifications.notice.delivery.audience": "Os destinatários mudaram. Revise o aviso novamente.",
   "notifications.notice.delivery.author": "O autor não pode mais enviar avisos.",
   "notifications.notice.delivery.cancelled": "O envio foi cancelado.",
   "notifications.notice.delivery.stopped":
     "Envio interrompido. Confira as permissões e o aviso antes de tentar novamente.",
   "notifications.request.fileReview": "{who} pediu sua aprovação para “{name}” (versão {version})",
-  "notifications.request.review": "{who} solicitou a análise das alterações em “{name}”",
+  "notifications.request.review": "{who} solicitou a revisão de “{name}”",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Transferido: {title}",
   "notifications.call.missed": "Chamada perdida de {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} está ligando para você",
   "notifications.chat.title":
-    "{reason, select, direct {{actor} enviou uma mensagem para você} mention {{actor} mencionou você no chat} thread {{actor} respondeu em uma conversa que você acompanha} other {{actor} publicou uma mensagem}}",
+    "{reason, select, direct {{actor} enviou uma mensagem para você} mention {{actor} mencionou você no Chat} thread {{actor} respondeu em uma conversa que você acompanha} other {{actor} publicou uma mensagem}}",
   "notifications.chat.unnamed":
-    "{reason, select, direct {Nova mensagem direta} mention {Você foi mencionado no chat} thread {Nova resposta em uma conversa que você acompanha} other {Nova mensagem no chat}}",
+    "{reason, select, direct {Nova mensagem direta} mention {Você foi mencionado no Chat} thread {Nova resposta em uma conversa que você acompanha} other {Nova mensagem no Chat}}",
   "notifications.commentAdded": "{actor} comentou em um arquivo que você acompanha",
   "notifications.commentReply": "{actor} respondeu ao seu comentário",
   "notifications.delegateNeedsAccess": "Escolha um colega com permissão para tratar deste item.",
@@ -45,10 +45,10 @@ export default {
   "notifications.outbound.problem.password": "A senha do relay SMTP não foi definida.",
   "notifications.outbound.problem.tls": "Sem TLS, só é possível acessar um relay local. Escolha STARTTLS ou TLS.",
   "notifications.outbound.problem.unavailable":
-    "Nenhum app oferece um servidor de e-mail próprio para a organização. Escolha um relay SMTP.",
+    "Nenhum app oferece ainda um servidor próprio para o e-mail do espaço de trabalho. Escolha um relay SMTP.",
   "notifications.outbound.test.subject": "Mensagem de teste de {organization}",
   "notifications.outbound.test.text":
-    "Esta mensagem verifica o envio de e-mails do espaço de trabalho de {organization}. Foi enviada de {from} {route, select, server {pelo servidor de e-mail da organização} other {pelo relay SMTP {host}}}.\n\nSe você a recebeu, convites, notificações por e-mail e avisos chegarão da mesma forma. Não é necessário fazer mais nada.",
+    "Esta mensagem foi enviada para testar o envio de e-mails do espaço de trabalho de {organization}. Ela foi enviada de {from} {route, select, server {pelo servidor de e-mail da organização} other {pelo relay SMTP {host}}}.\n\nSe você a recebeu, os convites, os e-mails de notificação e os avisos do espaço de trabalho chegarão da mesma forma. Não é necessário fazer mais nada.",
   "notifications.request.about": "{text}",
   "notifications.request.asked":
     "{kind, select, confirmation {{who} pede que você confirme uma ação} access {{named, select, yes {{who} solicita acesso a {name}} other {{who} solicita acesso a um arquivo}}} grant {{who} solicita uma permissão} exception {{who} solicita uma exceção a uma regra} other {{who} pede que você tome uma decisão}}",

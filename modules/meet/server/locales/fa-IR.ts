@@ -8,7 +8,7 @@ export default {
   "meet.minutesPost.actions": "اقدام‌ها:",
   "meet.minutesPost.decisions": "تصمیم‌ها:",
   "meet.minutesPost.parked": "موارد به‌تعویق‌افتاده:",
-  "meet.minutesPost.questions": "پرسش‌های بی‌پاسخ:",
+  "meet.minutesPost.questions": "پرسش‌های باز:",
   "meet.minutesPost.ready": "صورت‌جلسه در ادامه آمده است.",
   "meet.minutesPost.recap": "خلاصهٔ {name}‎: {title}",
   "meet.minutesAccess.transcript": "صورت‌جلسه و متن گفت‌وگو · {title}",
@@ -16,9 +16,9 @@ export default {
   "meet.minutesPost.title": "صورت‌جلسهٔ «{title}»",
   "meet.minutesPost.untitled": "خلاصهٔ جلسهٔ {name}",
   "meet.narration.empty":
-    "این {kind, select, slide {اسلاید} sheet {برگه} other {صفحهٔ}} {number, number} از {totalPages, number} در «{fileName}» است.",
+    "این {kind, select, slide {اسلاید} sheet {برگهٔ} other {صفحهٔ}} {number, number} از {totalPages, number} در «{fileName}» است.",
   "meet.narration.page":
-    "{kind, select, slide {اسلاید} sheet {برگه} other {صفحهٔ}} {number, number}{hasTitle, select, yes {، {title}} other {}}.",
+    "{kind, select, slide {اسلاید} sheet {برگهٔ} other {صفحهٔ}} {number, number}{hasTitle, select, yes {، {title}} other {}}.",
   "meet.notify.agentMuted":
     "{agent} میکروفونتان را بی‌صدا کرد ({reason}). هر زمان بخواهید می‌توانید دوباره آن را روشن کنید.",
   "meet.notify.agentMutedDefault": "{agent} میکروفونتان را بی‌صدا کرد. هر زمان بخواهید می‌توانید دوباره آن را روشن کنید.",
@@ -30,11 +30,11 @@ export default {
   "meet.speech.introduction": "من {name}، دستیار هوش مصنوعی {owner} هستم.",
   "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (مهلت: {due})} other {}}",
   "meet.assist.noOwner": "مسئول هنوز مشخص نیست",
-  "meet.assist.found": "آنچه در جلسه دربارهٔ این هست:",
+  "meet.assist.found": "آنچه در جلسه دربارهٔ این موضوع آمده است:",
   "meet.assist.said": "آخرین گفته‌ها:",
-  "meet.assist.files": "پرونده‌های این جلسه:",
+  "meet.assist.files": "فایل‌های این جلسه:",
   "meet.assist.empty": "هنوز در این جلسه چیزی گفته یا نوشته نشده است.",
   "meet.assist.noActions": "تاکنون کسی در این جلسه کاری را بر عهده نگرفته است.",
-  "meet.assist.noQuestions": "تاکنون پرسش بازی در این جلسه نیست.",
-  "meet.assist.unknown": "نه گفته‌ها، نه پیام‌ها و نه پرونده‌هایی که می‌توانید باز کنید به این پاسخ نمی‌دهند.",
+  "meet.assist.noQuestions": "تاکنون پرسش بازی در این جلسه مطرح نشده است.",
+  "meet.assist.unknown": "پاسخی برای این پرسش در گفته‌ها، پیام‌ها و فایل‌هایی که می‌توانید باز کنید وجود ندارد.",
 };

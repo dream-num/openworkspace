@@ -17,9 +17,10 @@ export default {
   "admin.indexing.advanced": "Advanced settings · OCR, search and ontology",
   "admin.indexing.stop": "Stop indexing",
   "admin.indexing.start": "Enable indexing",
-  "admin.indexing.stopHint": "This scope will leave search. The original files and access rights stay in place.",
+  "admin.indexing.stopHint":
+    "This scope will be removed from search. The original files and access rights stay in place.",
   "admin.indexing.startHint":
-    "Eligible content in this scope will enter the index. Readers still need access to each source.",
+    "Eligible content in this scope will be indexed. Readers still need access to each source.",
   "admin.indexing.rebuild": "Confirm rebuild",
   "admin.indexing.rebuildHint":
     "This rebuilds the local index for the entire organization. Search can still use the database while it runs.",
@@ -1009,7 +1010,7 @@ export default {
   "admin.regions.removeNamed": "Remove {region}",
   "admin.regions.register": "Register a region",
   "admin.regions.registerHint":
-    "A region is a place the operator of this deployment runs, under an id of its own choosing, such as eu-central. Registering one moves nothing.",
+    "A region is a place the operator of this deployment runs, under an ID of its own choosing, such as eu-central. Registering one moves nothing.",
   "admin.regions.id": "Region id",
   "admin.regions.name": "Name",
   "admin.regions.registerAction": "Register",
@@ -1159,7 +1160,7 @@ export default {
   "admin.operations.languages": "Languages",
   "admin.operations.language": "Language",
   "admin.operations.texts": "Texts",
-  "admin.operations.missing": "Messages missing in this page",
+  "admin.operations.missing": "Messages missing on this page",
   "admin.operations.formats": "Formatted by the runtime",
   "admin.operations.partial": "Awaiting review",
   "admin.operations.inspect": "Check messages",
@@ -1287,7 +1288,7 @@ export default {
   "admin.brand.font.system": "Device font",
   "admin.brand.font.serif": "Serif",
   "admin.brand.shape": "Corner shape",
-  "admin.brand.shapeHint": "How buttons, fields and cards are cornered. Pictures of people stay round.",
+  "admin.brand.shapeHint": "How the corners of buttons, fields and cards are shaped. Pictures of people stay round.",
   "admin.brand.shape.default": "Interface default",
   "admin.brand.shape.soft": "Slightly rounded",
   "admin.brand.shape.square": "Square",
@@ -1328,7 +1329,7 @@ export default {
   "admin.interface.reloadNow": "Reload now",
   "admin.interface.confirmTitle": "Switch organization layout?",
   "admin.interface.confirmBody":
-    "Switch your organization to {pack}? Every member will wear this layout on their next reload.",
+    "Switch your organization to {pack}? Every member will see this layout on their next reload.",
   "admin.interface.confirmReloadNote":
     "Open browser tabs will show a non-blocking banner prompting members to reload when ready.",
   "admin.interface.confirmApply": "Switch layout",
@@ -1458,7 +1459,7 @@ export default {
   "admin.access.person": "Person",
   "admin.access.choosePerson": "Choose a person",
   "admin.access.file": "File",
-  "admin.access.fileHint": "The file's id or link",
+  "admin.access.fileHint": "The file's ID or link",
   "admin.access.explain": "Explain",
   "admin.access.answer": "What {person} may do",
   "admin.access.owner": "They own the file.",
@@ -1495,7 +1496,7 @@ export default {
   // K3: Apps › Workspace mail and Directory › Notices.
   "admin.mail.title": "Workspace mail",
   "admin.mail.lead":
-    "How the mail the workspace sends of its own accord leaves: invitations, notification mail such as calendar invitations, and notices. Nothing is sent until you choose how, and every message waits in a queue and is tried again if the server is busy.",
+    "How automated workspace mail is sent—such as invitations, calendar notifications, and notices. Nothing is sent until you choose a delivery method, and queued messages are retried if the server is busy.",
   "admin.mail.state": "Status",
   "admin.mail.state.not_configured": "Not configured",
   "admin.mail.state.ready": "Ready",
@@ -1520,23 +1521,23 @@ export default {
   "admin.mail.test.to": "Send a test message to",
   "admin.mail.test.send": "Send test message",
   "admin.mail.test.queued": "The test message is on its way. The status above shows whether it was handed over.",
-  "admin.mail.test.needsRoute": "Choose how mail leaves first, in the settings below.",
+  "admin.mail.test.needsRoute": "First, choose how mail is sent in the settings below.",
   "admin.mail.again": "Check again",
   "admin.mail.guide": "Set up your domain for sending",
   "admin.mail.guide.lead":
-    "Receiving servers trust mail from a domain that says who may send for it. Follow these steps once for the domain your sender's address is at.",
+    "Receiving servers trust mail from a domain that specifies who can send on its behalf. Follow these steps once for the domain of your sender address.",
   "admin.mail.step.verify": "1. Verify your domain",
   "admin.mail.step.verify.text":
-    "Prove that your organization owns the domain by adding the TXT record the Domains page shows to it at your domain host. The first domain you verify is your primary domain: the workspace's mail is from no-reply there unless you set another address.",
+    "Prove that your organization owns the domain by adding the TXT record shown on the Domains page at your domain host. The first domain you verify becomes your primary domain: workspace mail is sent from no-reply at that domain unless you set another address.",
   "admin.mail.step.verify.done": "Verified: {domains}. Primary domain: {primary}.",
   "admin.mail.step.verify.none": "Your organization has not verified a domain yet.",
   "admin.mail.step.verify.open": "Open Domains",
   "admin.mail.step.route": "2. Choose how mail leaves",
   "admin.mail.step.route.text":
-    "Choose server to send through your organization's own mail server, where the Mail app runs one, or smtp to hand mail to an SMTP relay, in the settings below.",
+    'In the settings below, choose "server" to send through your organization\'s own mail server (if provided by the Mail app), or "smtp" to send through an SMTP relay.',
   "admin.mail.step.route.relay":
-    "For a relay, use the host, port and account your provider gives: for example smtp-relay.gmail.com for Google Workspace's SMTP relay service, or smtp.office365.com for Microsoft 365. Port 587 with STARTTLS works with both.",
-  "admin.mail.server.ready": "Your organization's mail server is ready, at {host}.",
+    "For a relay, use the host, port, and account provided by your provider—for example, smtp-relay.gmail.com for Google Workspace's SMTP relay service, or smtp.office365.com for Microsoft 365. Port 587 with STARTTLS works with both.",
+  "admin.mail.server.ready": "Your organization's mail server is ready at {host}.",
   "admin.mail.server.notReady": "Your organization's mail server cannot send yet: {reason}",
   "admin.mail.server.none": "No app offers your organization's own mail server yet, so choose an SMTP relay.",
   "admin.mail.step.spf": "3. Add an SPF record",
@@ -1544,13 +1545,13 @@ export default {
     "SPF lists the servers that may send mail for your domain. Add the TXT record below at your domain host. A domain has only one SPF record: if it already has one, add the new server to it instead of adding a second record.",
   "admin.mail.step.dkim": "4. Turn on DKIM",
   "admin.mail.step.dkim.text":
-    "DKIM signs each message, so that receiving servers can tell it was not changed on the way. The sending server makes the key: add the TXT record it gives at the host below, then turn signing on where the server says.",
+    "DKIM signs each message so receiving servers can verify it was not altered in transit. The sending server generates the key: add the TXT record it provides using the host below, then enable signing on the server.",
   "admin.mail.step.dmarc": "5. Add a DMARC record",
   "admin.mail.step.dmarc.text":
     "DMARC tells receiving servers what to do with mail that fails SPF and DKIM, and where to send reports. Start with the policy none below, read the reports for a few weeks, then move to quarantine and later reject.",
   "admin.mail.step.test": "6. Send a test message",
   "admin.mail.step.test.text":
-    "DNS changes can take up to 48 hours. Then send a test message above and check that it arrives, and not in spam.",
+    "DNS changes can take up to 48 hours. After that, send a test message above and confirm it arrives—and not in spam.",
   "admin.mail.records": "DNS records",
   "admin.mail.records.none": "The records are shown once your organization has a domain to send from.",
   "admin.mail.record": "Record",
@@ -1561,12 +1562,12 @@ export default {
   "admin.mail.record.dkim": "DKIM",
   "admin.mail.record.dmarc": "DMARC",
   "admin.mail.record.unknown.spf":
-    "Your relay's provider names what to include, such as v=spf1 include:_spf.google.com ~all for Google Workspace.",
-  "admin.mail.record.unknown.dkim": "Your relay's provider gives the selector and the key.",
+    "Your relay provider specifies what to include, such as v=spf1 include:_spf.google.com ~all for Google Workspace.",
+  "admin.mail.record.unknown.dkim": "Your relay provider supplies the selector and key.",
   "admin.mail.record.unknown.dmarc": "Ask whoever runs the sending server.",
   "admin.notices.title": "Notices",
   "admin.notices.lead":
-    "Send a notice to everyone in your organization, a group or one person. You write it once; each person gets it among their notifications, on their phones or by mail, with the words around it in their own language.",
+    "Send a notice to everyone in your organization, a group, or an individual. Write it once; each person receives it in their notifications, on their phone, or by mail, with the surrounding interface text in their own language.",
   "admin.notices.write": "Write a notice",
   "admin.notices.to": "To",
   "admin.notices.kind.organization": "Everyone in the organization",
@@ -1583,12 +1584,12 @@ export default {
   "admin.notices.channel.bell": "In notifications",
   "admin.notices.channel.push": "On phones",
   "admin.notices.channel.mail": "By mail",
-  "admin.notices.mailNote": "Mail reaches people only where your organization sends mail.",
+  "admin.notices.mailNote": "Mail reaches people only when your organization is configured to send mail.",
   "admin.notices.mailSettings": "Workspace mail",
   "admin.notices.urgent": "Urgent",
   "admin.notices.sent": "The notice is on its way.",
   "admin.notices.list": "Notices sent",
-  "admin.notices.none": "No notice has been sent yet.",
+  "admin.notices.none": "No notices have been sent yet.",
   "admin.notices.by": "Sent by",
   "admin.notices.when": "Sent",
   "admin.notices.state": "Status",
@@ -1609,10 +1610,10 @@ export default {
   "admin.audit.operationOf": "Operation {id}",
   "admin.audit.grantOf": "Grant {id}",
   "admin.setup.title": "Set up your workspace",
-  "admin.setup.lead": "Steps left: {count, number}. What you entered is kept.",
+  "admin.setup.lead": "Steps left: {count, number}. What you have entered is saved.",
   "admin.setup.todo": "To do",
   "admin.setup.later": "Left for later",
-  "admin.setup.waitingFor": "Waits for {steps}",
+  "admin.setup.waitingFor": "Waiting for {steps}",
   "admin.setup.dismiss": "Dismiss",
   "admin.setup.continue": "Continue",
   "admin.dataExport.title": "Data export",
@@ -1820,7 +1821,7 @@ export default {
   "admin.retention.app.projects": "Projects",
   "admin.retention.app.all": "All apps",
   "admin.retention.discoveryNotice":
-    "Records kept here can be requested in legal proceedings. What a legal hold covers stays past its retention period for as long as any hold on it is active.",
+    "Records kept here can be requested in legal proceedings. Items covered by a legal hold are retained past their retention period for as long as any hold on them is active.",
   "admin.retention.action.expire": "Expire",
   "admin.retention.action.keep": "Keep",
   "admin.retention.indefinite": "Indefinite",
@@ -1846,7 +1847,7 @@ export default {
   "admin.retention.addRuleTitle": "Add retention rule",
   "admin.retention.editRuleTitle": "Edit retention rule",
   "admin.retention.saveRule": "Save rule",
-  "admin.retention.scopePlaceholder": "Optional space, folder or label id",
+  "admin.retention.scopePlaceholder": "Optional space, folder, or label ID",
   "admin.retention.deleteRuleTitle": "Delete retention rule?",
   "admin.retention.deleteRuleLead": 'Remove retention rule "{name}"? Active legal holds are unaffected.',
   "admin.retention.createHoldTitle": "Create legal hold",
@@ -1945,7 +1946,7 @@ export default {
   "admin.storage.limitSavedNotice": "Storage quota limit updated.",
   "admin.storage.invalidPerSeat": "Per-seat storage allocation must be greater than zero.",
   "admin.storage.invalidExtraPool": "Pool expansion capacity must be zero or greater.",
-  "admin.storage.invalidUserLimit": "Enter a valid non-negative storage limit, or leave blank for shared pool.",
+  "admin.storage.invalidUserLimit": "Enter a valid non-negative storage limit, or leave blank to use the shared pool.",
   "admin.storage.invalidThresholds":
     "Warning threshold (1–99%) must be less than or equal to critical threshold (1–100%).",
   "admin.storage.unlimited": "Unlimited (shared pool)",
@@ -2220,7 +2221,7 @@ export default {
   "admin.aiops.explainLocked": "Locked at {layer}: {reason}",
   "admin.aiops.noReason": "no reason given",
   "admin.aiops.noModelNotice":
-    "No AI model is configured. Alerts still group into incidents and deterministic runbook checks still run; secretary diagnosis is absent until a model connection is added in AI models and policies.",
+    "No AI model is configured. Alerts still group into incidents and deterministic runbook checks still run; secretary diagnosis is unavailable until a model connection is added in AI models and policies.",
   "admin.noModelPage.body":
     "This page requires a configured AI model connection. Add one in AI models and policies to enable it.",
   "admin.noModelPage.action": "Open AI models and policies",
@@ -2298,7 +2299,7 @@ export default {
   "admin.featureSuites.suite.workspace.core.summary":
     "Everyday collaboration across Drive, Office, Chat, Mail, Calendar, Tasks, and Meet.",
   "admin.featureSuites.suite.workspace.core.include.0":
-    "Drive, Shared Drives, and Office editors (Docs, Sheets, Slides, Bases, Boards, PDF)",
+    "Drive, Shared drives, and Office editors (Docs, Sheets, Slides, Bases, Boards, PDF)",
   "admin.featureSuites.suite.workspace.core.include.1": "Chat, Mail, Calendar, Tasks, Contacts, and Meet",
   "admin.featureSuites.suite.workspace.core.include.2":
     "Core accounts, organization directory, and workspace permissions",

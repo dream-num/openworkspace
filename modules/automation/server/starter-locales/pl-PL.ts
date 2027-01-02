@@ -21,7 +21,7 @@ export default {
     briefInstructions:
       "Napisz jednostronicową notatkę na temat podany w materiale. Wyjaśnij, czego dotyczy, dlaczego jest ważny i jakie są następne kroki.",
     announcementInstructions:
-      "Przygotuj krótki wewnętrzny komunikat na czat zgodny z podanym celem. Użyj tylko podanych faktów. Zwróć się bezpośrednio do członków pokoju i zwróć tylko tekst komunikatu.",
+      "Przygotuj krótki wewnętrzny komunikat na czat zgodny z podanym celem. Użyj tylko podanych faktów. Zwróć się bezpośrednio do członków pokoju i podaj tylko tekst komunikatu.",
     announcement: "Przypomnij każdemu członkowi zespołu, by przygotował jedno pytanie na cotygodniową odprawę.",
     digest: "Tygodniowe podsumowanie źródeł",
     digestInstructions:
@@ -78,8 +78,8 @@ export default {
     },
     "new-file": {
       name: "Powiadom rozmówców o utworzeniu arkusza",
-      description: "Gdy ktoś utworzy arkusz kalkulacyjny na Dysku, opublikuj jego nazwę w wybranej rozmowie na Czacie.",
-      steps: ["Po utworzeniu arkusza na Dysku", "Opublikuj nazwę w rozmowie na Czacie"],
+      description: "Gdy ktoś utworzy arkusz kalkulacyjny na Dysku, wyślij jego nazwę do wybranej rozmowy na Czacie.",
+      steps: ["Po utworzeniu arkusza na Dysku", "Wyślij nazwę do rozmowy na Czacie"],
     },
     "reviewed-announcement": {
       name: "Sprawdź cotygodniowe ogłoszenie w pokoju",
@@ -96,7 +96,7 @@ export default {
       description:
         "Pozwól pracownikom wybrać agenta organizacji w jednym wewnętrznym pokoju Czatu. Osoba odpowiedzialna sprawdzi odpowiedź przed opublikowaniem jej w pokoju.",
       steps: [
-        "Pracownik wybiera agenta w jego pokoju",
+        "Pracownik wybiera agenta organizacji w pokoju",
         "Przygotuj odpowiedź na podstawie otrzymanej wiadomości",
         "Poproś osobę odpowiedzialną o sprawdzenie przed publikacją",
       ],
@@ -104,13 +104,13 @@ export default {
     "meeting-minutes": {
       name: "Przygotuj protokół, gdy transkrypcja spotkania będzie gotowa",
       description:
-        "Model wybrany przez organizację przygotuje prywatny protokół z każdej nowej zamówionej transkrypcji, z odwołaniami do tej wersji.",
+        "Model wybrany przez organizację przygotuje prywatny protokół z każdej zleconej przez Ciebie transkrypcji, z odwołaniami do tej wersji.",
       steps: ["Transkrypcja spotkania jest gotowa", "Przygotuj prywatny protokół z gotowej wersji"],
     },
     "meeting-notes-doc": {
       name: "Zapisz protokół spotkania jako dokument prywatny",
       description:
-        "Po ukończeniu protokołu jego treść z cytowaniami zostanie zapisana na Dysku, a Ty otrzymasz jedno powiadomienie z linkiem do dokumentu.",
+        "Po ukończeniu protokołu jego treść z cytatami zostanie zapisana na Dysku, a Ty otrzymasz powiadomienie z linkiem do dokumentu.",
       steps: [
         "Twój prywatny protokół jest gotowy",
         "Utwórz osobisty dokument dla tej wersji",
@@ -167,7 +167,7 @@ export default {
     "meeting-followup-calendar": {
       name: "Sprawdź czas w kalendarzu na działania ze spotkania",
       description:
-        "Jeśli działanie z prywatnego protokołu ma datę, sprawdź pierwszy wolny 30-minutowy przedział w godzinach pracy tego dnia. Zatwierdzenie doda go tylko do Twojego kalendarza bez zapraszania innych osób.",
+        "Jeśli działanie z prywatnego protokołu ma datę, sprawdź pierwszy wolny 30-minutowy blok w godzinach pracy tego dnia. Zatwierdzenie doda go tylko do Twojego kalendarza bez zapraszania innych osób.",
       steps: [
         "Twój prywatny protokół jest gotowy",
         "Sprawdź działanie, datę i proponowaną godzinę",
@@ -191,7 +191,7 @@ export default {
       steps: [
         "Wybierz raport i adresata",
         "Odczytaj raport jako agent organizacji",
-        "Poproś obecnego recenzenta o potwierdzenie przed wysłaniem",
+        "Poproś aktualnego recenzenta o potwierdzenie przed wysłaniem",
       ],
     },
     "personal-weekly-report": {

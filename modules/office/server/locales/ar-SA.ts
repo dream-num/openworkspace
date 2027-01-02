@@ -1,6 +1,6 @@
 export default {
   "office.author.agent": "{name} (ذكاء اصطناعي)",
-  "office.starter.pending": "على محرّر إكمال إنشاء هذا الملف من النموذج أولاً. حاوِل مرة أخرى بعد قليل.",
+  "office.starter.pending": "يجب أن يُكمل أحد المحرّرين إنشاء هذا الملف من قالبه أولاً. حاوِل مجددًا بعد قليل.",
   "office.author.app": "{name} (تطبيق)",
   "office.author.delegated": "{person} عبر {app} (ذكاء اصطناعي)",
   "office.covers.browser": "تحتاج خدمة الأغلفة إلى متصفح Chromium‏ (`pnpm covers`).",
@@ -17,8 +17,8 @@ export default {
   "office.review.staleReminderBody":
     "تجاوز انتظار شجرة عمل الوكيل المهلة المحددة بالأيام ({days, number}). تمت مقارنتها مجددًا بأحدث نسخة من المستند.",
   "office.review.staleReminderTitle": "مسودة وكيل لم تُدمج بعد بانتظار المراجعة",
-  "office.refusal.file": "لا يوجد هذا الملف، أو لم تتم مشاركته معك.",
-  "office.refusal.worktree": "شجرة العمل هذه لم تعد موجودة، أو لا يمكنك رؤيتها.",
+  "office.refusal.file": "هذا الملف غير موجود، أو لم تتم مشاركته معك.",
+  "office.refusal.worktree": "لم تعد شجرة العمل هذه موجودة، أو لا يمكنك عرضها.",
   "office.refusal.worktreeHidden":
     "لا يمكن فتح شجرة عمل الوكيل إلا لمن يحق لهم تعديل هذا المستند ولمراجعيه. فهي تحتوي على تغييرات لم يدمجها أحد بعد.",
   "office.review.staleWaiting":

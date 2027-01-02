@@ -15,7 +15,7 @@ export default {
     "Hi ha discrepàncies entre {count, number} fonts sobre {factKey} en períodes de validesa coincidents. Revisa i tria el valor de referència a Administració › Aplicacions › Coneixement.",
   "knowledge.notify.conflict.title": "Dades contradictòries per a {entityType} ({predicate})",
   "knowledge.notify.sourceReview.body":
-    "Fonts assenyalades pels usuaris per «{reason}»: {count, number}. Dades obsoletes o contradictòries: {conflicts, number}. Verifica les fonts a Administració › Aplicacions › Coneixement abans d’ajustar els models.",
+    "Els comentaris dels usuaris han assenyalat {count, plural, one {# font de coneixement} other {# fonts de coneixement}} per «{reason}» ({conflicts, plural, one {# resultat obsolet o contradictori} other {# resultats obsolets o contradictoris}}). Verifica la validesa de les fonts a Administració › Aplicacions › Coneixement abans d’ajustar els models.",
   "knowledge.notify.sourceReview.missingSources": "falten fonts",
   "knowledge.notify.sourceReview.outOfDate": "informació obsoleta",
   "knowledge.notify.sourceReview.title": "S’ha demanat revisar una font de coneixement ({reason})",

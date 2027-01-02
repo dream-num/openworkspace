@@ -37,10 +37,10 @@
               "name": "資料區域測試環境"
             },
             "zh-HK": {
-              "name": "數據區域測試環境"
+              "name": "資料區域測試環境"
             },
             "ja-JP": {
-              "name": "データ リージョンのテスト環境"
+              "name": "データリージョンのテスト環境"
             },
             "ko-KR": {
               "name": "데이터 리전 테스트 환경"
@@ -58,7 +58,7 @@
               "name": "Entorn de prova de regions de dades"
             },
             "it-IT": {
-              "name": "Ambiente di test delle aree geografiche dei dati"
+              "name": "Ambiente di test delle regioni dei dati"
             },
             "pt-BR": {
               "name": "Ambiente de teste de regiões de dados"
@@ -122,7 +122,7 @@
               "name": "Entorn de prova de la segona regió"
             },
             "it-IT": {
-              "name": "Ambiente di test della seconda area geografica"
+              "name": "Ambiente di test della seconda regione"
             },
             "pt-BR": {
               "name": "Ambiente de teste da segunda região"

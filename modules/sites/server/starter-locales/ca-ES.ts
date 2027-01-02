@@ -63,7 +63,7 @@ export default {
         "Una sola obertura emmarca la carena. Quan cau el sol, el sostre de roure i el terra de pedra prenen el color de les muntanyes.",
       materials: "Roure fumat, formigó, travertí",
       practice:
-        "El nostre petit estudi dissenya cases entorn de la llum natural, els materials locals i la manera de reunir-nos.",
+        "El nostre petit estudi dissenya cases entorn de la llum natural, els materials locals i la manera com la gent es reuneix.",
       contact: "Consultes sobre projectes",
       back: "Torna a dalt",
     },
@@ -73,12 +73,12 @@ export default {
       place: "Taipei · Disponible arreu del món",
       title: "Obres seleccionades",
       contact: "Contacta amb mi",
-      intro: "Fotografio natures mortes i paisatges sobre el color, la llum i les formes que deixen.",
+      intro: "Fotografio natures mortes i paisatges per capturar el color, la llum i les formes que deixen.",
       titles: ["Cobalt", "Marea de primavera", "Ocre"],
       kinds: ["Natura morta", "Paisatge", "Arquitectura"],
       captions: [
         "Un estudi de la llum reflectida en vidre bufat a mà.",
-        "El vent de terra torna els esquitxos damunt l’onada.",
+        "El vent de terra aixeca els esquitxos per sobre de l’onada.",
         "Dues parets corbes emmarquen una escala sota el sol del migdia.",
       ],
       image: "Vidre blau, una onada que trenca i un arc de terracota",
@@ -112,7 +112,7 @@ export default {
       days: ["Dl.", "Dc.", "Dv."],
       rooms: ["Atri", "Estudi dos", "Entrada oest"],
       back: "Torna a dalt",
-      contact: "Contacta amb el suport",
+      contact: "Contacta amb l’equip de suport",
     },
     dashboard: {
       growth: "Creixement de l’audiència",
@@ -257,7 +257,10 @@ export default {
       more: "Guia de l’edifici",
       action: "Programa una visita",
       items: [
-        ["Plantes d’oficines", "Tria un despatx moblat per a vuit o una planta sencera amb sales de reunió pròpies."],
+        [
+          "Plantes d’oficines",
+          "Tria un despatx moblat per a vuit persones o una planta sencera amb sales de reunió pròpies.",
+        ],
         [
           "Com arribar-hi",
           "L’entrada dona al passeig del riu. L’aparcament de bicicletes és al costat del vestíbul est.",
@@ -355,7 +358,7 @@ export default {
     },
     citrus: {
       name: "Pomelo",
-      title: "Una taula compartida per a equips petits",
+      title: "Un espai de treball compartit per a equips petits",
       intro: "Aplega l’encàrrec, la feina i els comentaris del primer esbós al llançament.",
       more: "Mostra el flux de treball",
       action: "Participa en la prova pilot",

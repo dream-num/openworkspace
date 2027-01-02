@@ -50,11 +50,11 @@
     },
     "it-IT": {
       "name": "Account",
-      "description": "Gestisci accessi, account, sessioni e app a cui gli utenti consentono di accedere ai propri account."
+      "description": "Accessi, account, sessioni e app a cui gli utenti concedono l’accesso ai propri account."
     },
     "ru-RU": {
       "name": "Аккаунты",
-      "description": "Вход в систему, учётные записи, сеансы и приложения, которым пользователи разрешили доступ к своим аккаунтам."
+      "description": "Вход в систему, аккаунты, сеансы и приложения, которым пользователи открыли доступ к своим аккаунтам."
     },
     "pl-PL": {
       "name": "Konta",
@@ -66,7 +66,7 @@
     },
     "id-ID": {
       "name": "Akun",
-      "description": "Kelola proses masuk, akun, sesi, dan aplikasi yang diizinkan pengguna untuk mengakses akun mereka."
+      "description": "Kelola login, akun, sesi, dan aplikasi yang diizinkan pengguna untuk mengakses akun mereka."
     },
     "vi-VN": {
       "name": "Tài khoản",

@@ -1,6 +1,6 @@
 {
   "flows.connectors.inBrowser": "Finish signing in in your browser. This page shows the connection as soon as the service answers.",
-  "flows.webhook.deleteLead": "The address stops working at once, and its secret is forgotten.",
+  "flows.webhook.deleteLead": "The address stops working immediately, and its secret is deleted.",
   "flows.export.saved": "Saved",
   "flows.choose.search": "Search",
   "flows.trash.said": "Flow moved to trash",

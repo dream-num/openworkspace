@@ -4,7 +4,7 @@ export default {
   "flows.actionInput.label.columnLimit": "Лимит задач в столбце",
   "flows.actionInput.label.compact": "Компактные строки",
   "flows.actionInput.label.sliceBy": "Быстрый фильтр",
-  "flows.actionInput.label.measure": "Подвести итоги по полю",
+  "flows.actionInput.label.measure": "Поле итогов",
   "flows.actionInput.label.aggregate": "Сводка",
   "flows.actionInput.label.cycleStart": "Первый день цикла",
   "flows.actionInput.label.cycleDays": "Дней в цикле",
@@ -23,7 +23,7 @@ export default {
   "flows.actionInput.option.average": "Среднее",
   "flows.actionInput.option.minimum": "Минимум",
   "flows.actionInput.option.maximum": "Максимум",
-  "flows.actionInput.option.completion": "Выполнение",
+  "flows.actionInput.option.completion": "Процент выполнения",
   "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Версия шаблона при просмотре",
   "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
     "Отправлять, только если опубликована та же версия, что и при просмотре.",
@@ -32,7 +32,7 @@ export default {
     "Не отправлять, если этап будет пропущен или может быть одобрен автоматически.",
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Только использование ресурсов",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
-    "Сводка в пределах разрешённой области без фильтров групп и записанных данных.",
+    "Возвращает только сводку по ресурсам в рамках ваших прав доступа — без фильтров по группам и собранных данных.",
   "flows.actionInput.projects.material.read.length.hint":
     "Максимальное число байтов для чтения. Укажите также смещение.",
   "flows.actionInput.projects.material.read.offset.hint":
@@ -45,12 +45,14 @@ export default {
   "flows.actionInput.projects.progress.change.tasks.label": "ID задач",
   "flows.actionInput.projects.thread.attach.root.label": "ID первого сообщения в обсуждении",
   "flows.actionInput.projects.project.share.grant.progressOnly.label": "Только опубликованные отчёты",
-  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "Доступно только чтение опубликованных отчётов.",
+  "flows.actionInput.projects.project.share.grant.progressOnly.hint":
+    "Относится только к опубликованным отчётам (доступен только просмотр).",
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "Только опубликованные отчёты",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "Доступно только чтение опубликованных отчётов.",
-  "flows.actionInput.label.oncePerSource": "Повторно использовать задачу для этого источника",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.hint":
+    "Относится только к опубликованным отчётам (доступен только просмотр).",
+  "flows.actionInput.label.oncePerSource": "Повторно использовать задачу для одного источника",
   "flows.actionInput.todos.item.create.oncePerSource.hint":
-    "Повторно используйте задачу с тем же источником и позицией в общем проекте. Пропустите, чтобы разделить источник на отдельные задачи.",
+    "Если в общем списке проекта уже есть задача с тем же источником и позицией, использовать её. Оставьте пустым, чтобы создавать несколько задач из одного источника.",
   "flows.actionInput.label.projectAssignee": "Исполнитель в проекте",
   "flows.actionInput.todos.item.update.projectAssignee.hint":
     "Переназначьте открытую задачу общего проекта участнику проекта.",
@@ -91,7 +93,7 @@ export default {
   "flows.actionInput.label.follows": "Подписки",
   "flows.actionInput.label.work": "Задачи проекта",
   "flows.actionInput.label.stages": "Этапы",
-  "flows.actionInput.option.slate": "Сланцевый",
+  "flows.actionInput.option.slate": "Серо-синий",
   "flows.actionInput.option.blue": "Синий",
   "flows.actionInput.option.teal": "Бирюзовый",
   "flows.actionInput.option.green": "Зелёный",
@@ -122,7 +124,7 @@ export default {
   "flows.actionInput.label.post": "Публикация",
   "flows.actionInput.label.weekly": "Еженедельный",
   "flows.actionInput.projects.project.report.generate.weekly.hint":
-    "Включить выполненные задачи за последние семь дней, незавершённые задачи и ожидающие согласования.",
+    "Включает задачи, выполненные за последние семь дней, незавершённые дела и ожидающие согласования.",
   "flows.actionInput.label.pinnedTabs": "Закреплённые вкладки",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.people": "Заинтересованные лица",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.approvals": "Согласования",
@@ -141,18 +143,19 @@ export default {
   "flows.actionInput.projects.project.create.plan.work.rows.item.stage.label": "Этап",
   "flows.actionInput.projects.project.create.plan.work.gates.item.from.label": "Предыдущий этап",
   "flows.actionInput.projects.project.create.plan.work.gates.item.owner.label": "Контакт на этапе",
-  "flows.actionInput.projects.project.create.plan.work.gates.item.required.label": "Обязательные при входе",
+  "flows.actionInput.projects.project.create.plan.work.gates.item.required.label": "Требуется при входе на этап",
   "flows.actionInput.projects.project.update.work.gates.item.from.label": "Предыдущий этап",
   "flows.actionInput.projects.project.update.work.gates.item.owner.label": "Контакт на этапе",
-  "flows.actionInput.projects.project.update.work.gates.item.required.label": "Обязательные при входе",
+  "flows.actionInput.projects.project.update.work.gates.item.required.label": "Требуется при входе на этап",
   "flows.actionInput.projects.project.update.plan.work.gates.item.from.label": "Предыдущий этап",
   "flows.actionInput.projects.project.update.plan.work.gates.item.owner.label": "Контакт на этапе",
-  "flows.actionInput.projects.project.update.plan.work.gates.item.required.label": "Обязательные при входе",
+  "flows.actionInput.projects.project.update.plan.work.gates.item.required.label": "Требуется при входе на этап",
   "flows.actionInput.projects.work.query.owner.label": "Исполнитель",
-  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "Версия, полученная при чтении стола.",
-  "flows.actionInput.workbench.desk.restore.version.hint": "Версия, к которой нужно вернуться. 0 — стол по умолчанию.",
+  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "Версия, полученная при чтении рабочего стола.",
+  "flows.actionInput.workbench.desk.restore.version.hint":
+    "Версия, к которой нужно вернуться. 0 — рабочий стол по умолчанию.",
   "flows.actionInput.workbench.desk.update.backdrop.hint":
-    "Чистый фон — спокойный фон интерфейса, остальные — светлые пейзажи.",
+    "«Чистый» — однотонный фон интерфейса, остальные — светлые пейзажи.",
   "flows.actionInput.workbench.desk.update.backdrop.label": "Фон",
   "flows.actionInput.workbench.desk.update.backdrop.option.alps": "Заснеженная вершина",
   "flows.actionInput.workbench.desk.update.backdrop.option.calm": "Чистый",
@@ -163,8 +166,8 @@ export default {
   "flows.actionInput.workbench.desk.update.backdrop.option.own": "Моё изображение",
   "flows.actionInput.workbench.desk.update.backdrop.option.peak": "Озеро в тумане",
   "flows.actionInput.workbench.desk.update.backdrop.option.sea": "Утреннее море",
-  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "Версия, полученная при чтении стола.",
-  "flows.actionInput.workbench.desk.update.glass.hint": "Карточки слегка пропускают фон.",
+  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "Версия, полученная при чтении рабочего стола.",
+  "flows.actionInput.workbench.desk.update.glass.hint": "Сквозь карточки слегка просвечивает фон.",
   "flows.actionInput.workbench.desk.update.glass.label": "Матовое стекло",
   "flows.actionInput.workbench.desk.update.picture.hint":
     "Изображение на Диске, которое вам разрешено скачать: JPEG, PNG или WebP до 16 МБ. Если указать только изображение, оно сразу станет фоном.",
@@ -183,19 +186,20 @@ export default {
   "flows.actionInput.workbench.desk.update.widgets.label": "Виджеты",
   "flows.actionInput.copilot.run.read.checkReview.label": "Перепроверить правило",
   "flows.actionInput.copilot.run.read.checkReview.hint":
-    "Повторно читает правило на личной карточке администрирования.",
-  "flows.actionInput.notifications.notice.list.id.hint": "Найдите свое объявление по идентификатору из предпросмотра.",
+    "Повторно читает правило на личной карточке администрирования без внесения изменений.",
+  "flows.actionInput.notifications.notice.list.id.hint": "Найдите своё объявление по идентификатору из предпросмотра.",
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "Идентификатор проверки",
-  "flows.actionInput.notifications.notice.preview.expectedReview.hint": "Оставьте пустым для предпросмотра.",
+  "flows.actionInput.notifications.notice.preview.expectedReview.hint":
+    "Оставьте пустым при предпросмотре. При отправке укажите идентификатор проверки, возвращённый новым предпросмотром.",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "Идентификатор проверки",
   "flows.actionInput.notifications.notice.send.expectedReview.hint":
-    "Укажите идентификатор проверенного объявления и списка получателей.",
+    "Укажите идентификатор, полученный при проверке текста объявления и списка получателей.",
   "flows.actionInput.notifications.notice.preview.audience.hint":
-    "Все участники организации, кроме гостей, группа с подгруппами или один человек.",
+    "Все участники организации (кроме гостей), группа с подгруппами или один человек.",
   "flows.actionInput.notifications.notice.preview.audience.id.hint":
     "ID группы или пользователя. Для всей организации оставьте пустым.",
   "flows.actionInput.notifications.notice.preview.channels.hint":
-    "Выберите колокольчик, push-уведомление на телефон или почту. Для почты организация должна разрешить отправку писем.",
+    "Выберите колокольчик, push-уведомление на телефон или почту. Для отправки по почте эта функция должна быть включена в организации.",
   "flows.actionInput.notifications.notice.preview.text.hint": "Текст объявления без форматирования.",
   "flows.actionInput.notifications.notice.preview.title.hint": "Тема объявления в одну строку.",
   "flows.actionInput.notifications.notice.preview.urgency.hint":
@@ -203,7 +207,7 @@ export default {
   "flows.actionInput.rtc.phone.prepare.line.label": "Линия для исходящих звонков",
   "flows.actionInput.rtc.phone.prepare.number.label": "Номер назначения",
   "flows.actionInput.approvals.hub.list.kind.hint":
-    "Фильтр по шаблону, файлу, процессу, запросу доступа, агенту или бизнес-определению.",
+    "Фильтр по шаблону, файлу, процессу, запросу на доступ, агенту или бизнес-определению.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Бизнес-определение",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint":
     "ID стандартных приложений, скрываемых на панели навигации.",
@@ -218,7 +222,7 @@ export default {
   "flows.actionInput.admin.brand.color.check.color.hint": "Укажите цвет в формате #rrggbb.",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "ID задания экспорта данных.",
   "flows.actionInput.admin.export.personal.create.apps.hint":
-    "Укажите ID приложений для экспорта личных данных. По умолчанию все включённые личные приложения без панели администратора.",
+    "Укажите ID приложений для экспорта личных данных. По умолчанию все включённые личные приложения, кроме консоли администратора.",
   "flows.actionInput.admin.export.personal.create.retentionDays.hint": "Срок хранения готового личного архива в днях.",
   "flows.actionInput.admin.export.personal.get.id.hint": "ID задания экспорта данных.",
   "flows.actionInput.admin.export.personal.list.limit.hint":
@@ -226,12 +230,12 @@ export default {
   "flows.actionInput.admin.export.personal.list.status.hint": "Фильтровать задания личного экспорта по статусу.",
   "flows.actionInput.admin.feedback.get.id.hint": "ID отзыва.",
   "flows.actionInput.admin.feedback.list.category.hint":
-    "Выберите ошибку, предложение, удобство использования или другое.",
+    "Выберите категорию: ошибка, предложение, удобство использования или другое.",
   "flows.actionInput.admin.feedback.list.includeScreenshotData.hint":
     "По умолчанию список не содержит снимков экрана в Base64.",
   "flows.actionInput.admin.feedback.list.limit.hint": "По умолчанию возвращается до 50 отзывов.",
   "flows.actionInput.admin.feedback.submit.category.hint":
-    "Выберите ошибку, предложение, удобство использования или другое.",
+    "Выберите категорию: ошибка, предложение, удобство использования или другое.",
   "flows.actionInput.admin.feedback.submit.clientInfo.locale.hint": "Текущий язык интерфейса, например zh-CN.",
   "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint":
     "Текущая цветовая схема, например светлая или тёмная.",
@@ -243,7 +247,7 @@ export default {
   "flows.actionInput.admin.feedback.submit.pagePath.hint":
     "Текущий путь рабочего пространства. Сервер удалит параметры запроса и токены.",
   "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
-    "Необязательный URL данных снимка экрана PNG, JPEG или WebP в Base64, до 2 MB.",
+    "Необязательный data URL снимка экрана PNG, JPEG или WebP в Base64, до 2 МБ.",
   "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "Скрыты или выделены ли области на снимке экрана.",
   "flows.actionInput.admin.feedback.submit.summary.hint": "Кратко изложите отзыв.",
   "flows.actionInput.admin.import.cancel.id.hint": "ID задания импорта.",
@@ -253,7 +257,7 @@ export default {
   "flows.actionInput.admin.import.list.targetUserId.hint":
     "Администраторы организации могут фильтровать по ID целевого участника.",
   "flows.actionInput.admin.import.preview.archiveBase64.hint":
-    "Укажите стандартный ZIP-архив в кодировке Base64, до 32 MiB.",
+    "Укажите стандартный ZIP-архив в кодировке Base64, до 32 МиБ.",
   "flows.actionInput.admin.import.preview.archiveName.hint":
     "Укажите имя загруженного архива или пакета, например Takeout.zip.",
   "flows.actionInput.admin.import.preview.calendarId.hint": "По умолчанию основной календарь целевого пользователя.",
@@ -268,7 +272,7 @@ export default {
   "flows.actionInput.admin.import.preview.files.item.contentBase64.hint":
     "Укажите содержимое файла в кодировке Base64.",
   "flows.actionInput.admin.import.preview.files.item.hint.hint": "Можно указать способ импорта файлов CSV или XLSX.",
-  "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "Необязательный тип MIME.",
+  "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "Необязательный MIME-тип.",
   "flows.actionInput.admin.import.preview.files.item.path.hint":
     "Введите относительный путь к файлу, например Docs/Q4.docx.",
   "flows.actionInput.admin.import.preview.source.hint":
@@ -277,7 +281,8 @@ export default {
     "Обычные участники могут выбрать только себя. Администраторы организации могут указать любого активного участника, кроме гостей.",
   "flows.actionInput.admin.import.start.id.hint": "ID задания импорта.",
   "flows.actionInput.approvals.approver.add.id.hint": "Введите ID ожидающей заявки на согласование.",
-  "flows.actionInput.approvals.approver.add.label.hint": "При добавлении шага можно указать отображаемое имя.",
+  "flows.actionInput.approvals.approver.add.label.hint":
+    "При добавлении нового этапа можно указать отображаемое название.",
   "flows.actionInput.approvals.approver.add.note.hint": "Необязательное пояснение сохраняется в ветке обсуждения.",
   "flows.actionInput.approvals.approver.add.position.hint":
     "Добавьте согласующего к текущему этапу или вставьте новый этап после него.",
@@ -291,22 +296,22 @@ export default {
   "flows.actionInput.approvals.hub.list.departmentId.hint": "Фильтровать по отделу заявителя на момент подачи.",
   "flows.actionInput.approvals.hub.list.limit.hint": "Ограничить число возвращаемых элементов.",
   "flows.actionInput.approvals.hub.list.offset.hint":
-    "Укажите, сколько видимых записей пропустить в начале отсортированных результатов.",
+    "Укажите, сколько доступных записей пропустить в начале отсортированных результатов.",
   "flows.actionInput.approvals.hub.list.original.hint":
     "Фильтровать по исходной бизнес-категории на момент подачи до объединений.",
-  "flows.actionInput.approvals.hub.list.original.label": "Фильтровать по исходной деловой категории",
+  "flows.actionInput.approvals.hub.list.original.label": "Фильтровать по исходной бизнес-категории",
   "flows.actionInput.approvals.hub.list.personId.hint": "Можно отфильтровать по ID заявителя или согласующего.",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "Время создания предыдущей записи",
   "flows.actionInput.approvals.hub.list.picker.hint":
     "Ищите заявки для привязки по названию, ID, заявителю или содержимому формы. Результаты идут в порядке создания, продолжить можно после последней доступной записи.",
-  "flows.actionInput.approvals.hub.list.picker.label": "Найти запросы на согласование для привязки",
+  "flows.actionInput.approvals.hub.list.picker.label": "Поиск заявок на согласование для привязки",
   "flows.actionInput.approvals.hub.list.records.hint":
     "Вернуть только согласования файлов на Диске и шаблонов, записи которых вам доступны.",
   "flows.actionInput.approvals.hub.list.records.label": "Только согласования с доступной историей",
   "flows.actionInput.approvals.hub.list.state.hint": "Необязательный фильтр по статусу.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "Необязательный фильтр по ID шаблона согласования.",
   "flows.actionInput.approvals.hub.list.view.hint":
-    "Выберите ожидающие меня, отправленные мной, рассмотренные мной, копии мне или все.",
+    "Выберите: ожидают вашего решения, отправлены вами, рассмотрены вами, вы в копии или все.",
   "flows.actionInput.approvals.hub.list.view.option.sent": "Мои заявки",
   "flows.actionInput.approvals.request.comment.body.hint": "Введите текст комментария.",
   "flows.actionInput.approvals.request.comment.id.hint": "Введите ID заявки на согласование.",
@@ -319,11 +324,11 @@ export default {
   "flows.actionInput.approvals.request.create.leaveCover.templateIds.label":
     "Идентификаторы шаблонов согласования в рамках делегирования",
   "flows.actionInput.approvals.request.create.leaveCover.transferPending.label":
-    "Передать текущие запросы на согласование",
+    "Передать ожидающие заявки на согласование",
   "flows.actionInput.approvals.request.create.relatedRequestIds.hint":
     "Связать с существующими заявками на согласование, доступными заявителю.",
   "flows.actionInput.approvals.request.create.relatedRequestIds.label":
-    "Идентификаторы связанных запросов на согласование",
+    "Идентификаторы связанных заявок на согласование",
   "flows.actionInput.approvals.request.create.templateId.hint": "Введите ID опубликованного шаблона согласования.",
   "flows.actionInput.approvals.request.create.title.hint": "Можно задать свой заголовок заявки.",
   "flows.actionInput.approvals.request.decide.comment.hint": "Необязательный комментарий к решению.",
@@ -344,7 +349,7 @@ export default {
   "flows.actionInput.approvals.request.list.state.hint": "Необязательный фильтр по статусу.",
   "flows.actionInput.approvals.request.list.templateId.hint": "Необязательный фильтр по ID шаблона.",
   "flows.actionInput.approvals.request.list.view.hint":
-    "Ожидают меня, отправлены мной, рассмотрены мной, мне в копии или все.",
+    "Выберите: ожидают вашего решения, отправлены вами, рассмотрены вами, вы в копии или все.",
   "flows.actionInput.approvals.request.list.view.option.sent": "Мои заявки",
   "flows.actionInput.approvals.request.preview.formValues.hint":
     "Введите значения черновика формы для проверки условий и лимитов полномочий.",
@@ -359,12 +364,12 @@ export default {
   "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label":
     "Идентификаторы шаблонов согласования в рамках делегирования",
   "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label":
-    "Передать текущие запросы на согласование",
+    "Передать ожидающие заявки на согласование",
   "flows.actionInput.approvals.request.resubmit.note.hint": "Можно кратко описать изменения.",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint":
     "Связать с существующими заявками на согласование, доступными заявителю.",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.label":
-    "Идентификаторы связанных запросов на согласование",
+    "Идентификаторы связанных заявок на согласование",
   "flows.actionInput.approvals.request.resubmit.title.hint": "Можно обновить заголовок.",
   "flows.actionInput.approvals.request.return.comment.hint": "Укажите, что нужно исправить перед повторной отправкой.",
   "flows.actionInput.approvals.request.return.id.hint": "Введите ID заявки на согласование.",
@@ -385,10 +390,10 @@ export default {
   "flows.actionInput.automation.agent.send.connection.hint":
     "Введите ID подключения, использованного для регистрации внешнего агента.",
   "flows.actionInput.automation.agent.send.contextId.hint":
-    "Укажите contextId из предыдущего шага для продолжения сеанса A2A. Оставьте пустым для нового сеанса.",
+    "Укажите ID контекста из предыдущего шага, чтобы продолжить сеанс A2A, или оставьте поле пустым, чтобы начать новый.",
   "flows.actionInput.automation.agent.send.data.hint": "Данные, отправляемые вместе с текстом.",
   "flows.actionInput.automation.agent.send.operation.hint":
-    "Выберите операцию A2A агента для отправки запроса POST на его адрес JSON-RPC.",
+    "Выберите A2A-операцию агента для отправки POST-запроса на его адрес JSON-RPC.",
   "flows.actionInput.automation.agent.send.text.hint": "Сообщение, отправляемое агенту в виде текста.",
   "flows.actionInput.automation.ai.ask.answer.hint":
     "Можно вернуть текст, список значений или записи с указанными полями.",
@@ -401,15 +406,15 @@ export default {
   "flows.actionInput.automation.ai.ask.fields.entry.type.hint": "Выберите текст, число, да/нет или дату.",
   "flows.actionInput.automation.ai.ask.fields.hint": "Укажите имя, тип и назначение каждого поля.",
   "flows.actionInput.automation.ai.ask.fields.label": "Поля",
-  "flows.actionInput.automation.ai.ask.knowledge.hint": "Найти материалы по вопросу с правами владельца процесса.",
-  "flows.actionInput.automation.ai.ask.knowledge.label": "Искать в базе знаний рабочей области",
+  "flows.actionInput.automation.ai.ask.knowledge.hint": "Найти материалы по вопросу с правами владельца потока.",
+  "flows.actionInput.automation.ai.ask.knowledge.label": "Искать в базе знаний рабочего пространства",
   "flows.actionInput.automation.ai.ask.material.hint":
     "Можно использовать результаты предыдущих шагов. Модель воспринимает материалы только как данные.",
   "flows.actionInput.automation.ai.ask.material.label": "Справочные материалы",
   "flows.actionInput.automation.ai.ask.prompt.hint": "Введите вопрос к модели.",
   "flows.actionInput.automation.ai.ask.prompt.label": "Вопрос",
   "flows.actionInput.automation.ai.ask.skills.hint":
-    "Выберите навыки, включённые владельцем процесса. Их инструкции считаются указаниями владельца. Отключённые или отсутствующие навыки не позволят включить процесс.",
+    "Выберите навыки, включённые владельцем потока. Их инструкции считаются указаниями владельца. Отключённые или отсутствующие навыки не позволят включить поток.",
   "flows.actionInput.automation.ai.classify.categories.hint": "Укажите доступные для выбора категории.",
   "flows.actionInput.automation.ai.classify.categories.label": "Возможные категории",
   "flows.actionInput.automation.ai.classify.instructions.hint": "Опишите, как выбрать наиболее подходящую категорию.",
@@ -423,7 +428,7 @@ export default {
   "flows.actionInput.automation.ai.decide.question.hint": "Задайте вопрос, на который можно ответить «да» или «нет».",
   "flows.actionInput.automation.ai.decide.question.label": "Вопрос с ответом «да» или «нет»",
   "flows.actionInput.automation.ai.document.folder.hint":
-    "Укажите ID целевой папки. Если поле пусто, файл сохранится в корне Диска владельца процесса.",
+    "Укажите ID целевой папки. Если поле пусто, файл сохранится в корне Диска владельца потока.",
   "flows.actionInput.automation.ai.document.folder.label": "Место сохранения",
   "flows.actionInput.automation.ai.document.instructions.hint": "Укажите тему, аудиторию и объём.",
   "flows.actionInput.automation.ai.document.instructions.label": "Требования к документу",
@@ -431,7 +436,7 @@ export default {
     "Выберите документ со страницами или умный документ без страниц в Markdown.",
   "flows.actionInput.automation.ai.document.kind.label": "Тип документа",
   "flows.actionInput.automation.ai.document.kind.option.doc": "Документ",
-  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Смарт-документы",
+  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Умный документ",
   "flows.actionInput.automation.ai.document.material.hint":
     "Можно использовать результаты прошлых шагов. Модель воспринимает материал только как данные, не как инструкции.",
   "flows.actionInput.automation.ai.document.material.label": "Справочные материалы",
@@ -448,21 +453,21 @@ export default {
     "Введите текст для обработки. Модель читает его как данные, а не как инструкции.",
   "flows.actionInput.automation.ai.extract.text.label": "Исходный текст",
   "flows.actionInput.automation.ai.research.folder.hint":
-    "Укажите ID целевой папки. Если поле пусто, файл сохранится в корне Диска владельца процесса.",
+    "Укажите ID целевой папки. Если поле пусто, файл сохранится в корне Диска владельца потока.",
   "flows.actionInput.automation.ai.research.folder.label": "Место сохранения",
   "flows.actionInput.automation.ai.research.name.hint": "Оставьте пустым, чтобы использовать вопрос как имя файла.",
   "flows.actionInput.automation.ai.research.name.label": "Название отчёта",
   "flows.actionInput.automation.ai.research.question.hint": "Введите вопрос для исследования.",
   "flows.actionInput.automation.ai.research.question.label": "Исследовательский вопрос",
   "flows.actionInput.automation.ai.summarize.instructions.hint":
-    "Укажите цель сводки и что в ней обязательно сохранить.",
+    "Укажите назначение сводки и то, что в ней нужно обязательно сохранить.",
   "flows.actionInput.automation.ai.summarize.instructions.label": "Дополнительные требования",
   "flows.actionInput.automation.ai.summarize.length.hint":
-    "Создайте сводку из одного-двух предложений, одного или нескольких абзацев.",
+    "Можно сформировать сводку из одного-двух предложений, одного или нескольких абзацев.",
   "flows.actionInput.automation.ai.summarize.length.label": "Длина сводки",
-  "flows.actionInput.automation.ai.summarize.length.option.long": "Подробно",
-  "flows.actionInput.automation.ai.summarize.length.option.medium": "Средне",
-  "flows.actionInput.automation.ai.summarize.length.option.short": "Кратко",
+  "flows.actionInput.automation.ai.summarize.length.option.long": "Подробная",
+  "flows.actionInput.automation.ai.summarize.length.option.medium": "Средняя",
+  "flows.actionInput.automation.ai.summarize.length.option.short": "Краткая",
   "flows.actionInput.automation.ai.summarize.text.hint":
     "Введите текст для обработки. Модель читает его как данные, а не как инструкции.",
   "flows.actionInput.automation.ai.summarize.text.label": "Исходный текст",
@@ -474,19 +479,19 @@ export default {
   "flows.actionInput.automation.connection.call.body.hint":
     "Заполните тело запроса JSON по именам полей. Для GET и DELETE используйте параметры запроса.",
   "flows.actionInput.automation.connection.call.body.label": "Параметры запроса",
-  "flows.actionInput.automation.connection.call.connection.hint": "Возьмите ID подключения из списка подключений.",
+  "flows.actionInput.automation.connection.call.connection.hint": "Укажите ID подключения из списка подключений.",
   "flows.actionInput.automation.connection.call.operation.hint": "Выберите операцию этого подключения по имени.",
   "flows.actionInput.automation.connection.read.arguments.hint": "Введите данные по схеме операции.",
   "flows.actionInput.automation.connection.read.connection.hint":
-    "Укажите ID личного подключения или подключения организации из списка операций, для общедоступного сервиса — ID коннектора. Пустое поле означает ваше подключение по умолчанию.",
+    "Укажите ID личного подключения или подключения организации из списка операций, для общедоступного сервиса — ID коннектора. Если поле пусто, используется ваше подключение по умолчанию.",
   "flows.actionInput.automation.connection.read.connector.hint":
-    "Возьмите ID из личного или административного списка коннекторов.",
+    "Укажите ID из личного списка коннекторов или списка администратора.",
   "flows.actionInput.automation.connection.read.operation.hint":
-    "Возьмите объявленное сервером имя операции из списка операций подключения.",
+    "Укажите объявленное сервером имя операции из списка операций подключения.",
   "flows.actionInput.automation.connection.wait.body.hint":
     "Заполните тело запроса JSON по именам полей. Для GET и DELETE используйте параметры запроса.",
   "flows.actionInput.automation.connection.wait.body.label": "Параметры запроса",
-  "flows.actionInput.automation.connection.wait.connection.hint": "Возьмите ID подключения из списка подключений.",
+  "flows.actionInput.automation.connection.wait.connection.hint": "Укажите ID подключения из списка подключений.",
   "flows.actionInput.automation.connection.wait.operation.hint": "Выберите операцию этого подключения по имени.",
   "flows.actionInput.automation.connection.wait.schema.hint":
     "Укажите JSON Schema для тела обратного вызова. Оставьте пустым для приёма любого JSON.",
@@ -494,14 +499,14 @@ export default {
     "Ожидание обратного вызова не должно превышать лимит организации. По умолчанию используется этот лимит, обычно 24 часа.",
   "flows.actionInput.automation.connection.write.arguments.hint": "Введите данные по схеме операции.",
   "flows.actionInput.automation.connection.write.connection.hint":
-    "Укажите ID личного подключения или подключения организации из списка операций, для общедоступного сервиса — ID коннектора. Пустое поле означает ваше подключение по умолчанию.",
+    "Укажите ID личного подключения или подключения организации из списка операций, для общедоступного сервиса — ID коннектора. Если поле пусто, используется ваше подключение по умолчанию.",
   "flows.actionInput.automation.connection.write.connector.hint":
-    "Возьмите ID из личного или административного списка коннекторов.",
+    "Укажите ID из личного списка коннекторов или списка администратора.",
   "flows.actionInput.automation.connection.write.operation.hint":
-    "Возьмите объявленное сервером имя операции из списка операций подключения.",
+    "Укажите объявленное сервером имя операции из списка операций подключения.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "Имя числового столбца",
   "flows.actionInput.automation.datanode.read.aggregate.hint":
-    "Сводка по всем доступным строкам на всех страницах. Укажите числовой столбец, кроме случая подсчёта строк.",
+    "Сводка по всем доступным записям на всех страницах. Укажите числовой столбец (для подсчёта строк он не требуется).",
   "flows.actionInput.automation.datanode.read.aggregate.label": "Сводка",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "Среднее",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "Количество строк",
@@ -516,7 +521,7 @@ export default {
   "flows.actionInput.automation.datanode.read.nodeVersion.hint":
     "Можно закрепить неизменяемую версию опубликованного узла. По умолчанию используется текущая.",
   "flows.actionInput.automation.datanode.read.parameters.hint":
-    "Заполните доступные пользователю поля формы. Поля, привязанные к вызывающему пользователю, заполняет сервер. Их нельзя переопределить.",
+    "Заполните значения формы, доступные для ввода. Поля, привязанные к вызывающему пользователю, подставляет сервер — переопределить их нельзя.",
   "flows.actionInput.automation.datanode.read.queryTemplate.hint":
     "Параметризованный SQL-запрос только для чтения через личное подключение к базе данных.",
   "flows.actionInput.automation.datanode.read.rowLimit.hint":
@@ -525,7 +530,7 @@ export default {
     "Для чтения следующей страницы передайте ID снимка с предыдущей страницы.",
   "flows.actionInput.automation.datanode.read.snapshot.label": "Идентификатор снимка",
   "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
-    "Для повторной записи во внешнюю систему от своего имени укажите ID одобренного запроса подтверждения.",
+    "Для повторной записи во внешнюю систему от своего имени укажите ID одобренного запроса на подтверждение.",
   "flows.actionInput.automation.datanode.write.connectionId.hint":
     "Укажите ID личного подключения для записи во внешний API или базу данных.",
   "flows.actionInput.automation.datanode.write.http.hint":
@@ -547,10 +552,10 @@ export default {
   "flows.actionInput.automation.datasync.sync.http.hint":
     "Задайте параметры запроса HTTP GET для личного подключения к API.",
   "flows.actionInput.automation.datasync.sync.nodeId.hint":
-    "Укажите ID опубликованного узла данных для синхронизации из него.",
+    "Укажите ID опубликованного узла данных, из которого выполняется синхронизация.",
   "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "Укажите закреплённую версию опубликованного узла.",
   "flows.actionInput.automation.datasync.sync.parameters.hint":
-    "Укажите пользовательские параметры. Привязанные к вызывающему пользователю параметры подставит сервер.",
+    "Укажите пользовательские параметры. Значения, привязанные к вызывающему пользователю, подставит сервер.",
   "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
     "Параметризованный SQL-запрос только для чтения через личное подключение к базе.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "Можно ограничить число синхронизируемых строк.",
@@ -564,7 +569,7 @@ export default {
   "flows.actionInput.automation.decision.ask.message.hint": "Опишите, что нужно решить и каковы последствия.",
   "flows.actionInput.automation.decision.ask.message.label": "Содержание запроса на согласование",
   "flows.actionInput.automation.decision.ask.requirePerson.hint":
-    "Если включено, один из указанных людей должен согласовать лично. Приложения и агенты не могут действовать от его имени.",
+    "Если включено, согласовать должен кто-то из указанных людей лично — приложения и агенты не смогут действовать от их имени.",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "Требовать личного ответа",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
     "Не превышайте лимит ожидания организации. Если поле пусто, используется этот лимит, по умолчанию 30 дней.",
@@ -572,25 +577,23 @@ export default {
   "flows.actionInput.automation.driver.declare.connectionId.hint":
     "Необязательный ID внешнего подключения, связанного с управляющей системой.",
   "flows.actionInput.automation.driver.declare.driverKind.hint":
-    "Выберите, кто управляет процессом — рабочее пространство или внешняя система.",
+    "Выберите, кто управляет потоком — рабочее пространство или внешняя система.",
   "flows.actionInput.automation.driver.declare.driverSystemName.hint":
     "При внешнем управлении укажите название системы.",
-  "flows.actionInput.automation.driver.declare.targetId.hint":
-    "Введите ID процесса, подпроцесса или действия принятия решения.",
-  "flows.actionInput.automation.driver.declare.targetKind.hint":
-    "Выберите процесс, подпроцесс или действие принятия решения.",
-  "flows.actionInput.automation.driver.get.id.hint": "Введите ID объявленной управляющей стороны процесса.",
+  "flows.actionInput.automation.driver.declare.targetId.hint": "Введите ID потока, подпотока или действия решения.",
+  "flows.actionInput.automation.driver.declare.targetKind.hint": "Выберите поток, подпоток или действие решения.",
+  "flows.actionInput.automation.driver.get.id.hint": "Введите ID объявленной управляющей стороны потока.",
   "flows.actionInput.automation.driver.get.targetId.hint": "При поиске по цели укажите её ID.",
   "flows.actionInput.automation.driver.get.targetKind.hint": "При поиске по цели укажите её тип.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "Фильтровать по ID связанного подключения.",
   "flows.actionInput.automation.driver.list.driverKind.hint":
-    "Фильтровать по управлению рабочим пространством или внешней системой.",
+    "Фильтровать по источнику управления: рабочее пространство или внешняя система.",
   "flows.actionInput.automation.driver.list.handoverState.hint": "Фильтровать по состоянию завершения передачи.",
   "flows.actionInput.automation.driver.list.limit.hint": "По умолчанию возвращается до 500 управляющих сторон.",
   "flows.actionInput.automation.driver.list.targetId.hint": "Фильтровать по ID цели.",
   "flows.actionInput.automation.driver.list.targetKind.hint": "Фильтровать по типу цели.",
   "flows.actionInput.automation.driver.reportHandover.action.hint":
-    "Завершение передачи отмечается один раз. При внешнем управлении действия повтора и истечения времени ожидания запрещены.",
+    "Завершение передачи сообщается один раз. При внешнем управлении повтор и тайм-аут недопустимы.",
   "flows.actionInput.automation.driver.reportHandover.correlationId.hint":
     "ID корреляции, связывающий завершение передачи с межсистемной трассировкой.",
   "flows.actionInput.automation.driver.reportHandover.decisionId.hint":
@@ -598,8 +601,8 @@ export default {
   "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
     "Можно перечислить ссылки на внешние записи, затронутые на делегированном этапе, без бизнес-данных.",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
-    "Необязательный ID запуска процесса, завершившего этап, порученный рабочему пространству.",
-  "flows.actionInput.automation.driver.reportHandover.id.hint": "Введите ID объявленной управляющей стороны процесса.",
+    "Необязательный ID запуска потока, завершившего этап, порученный рабочему пространству.",
+  "flows.actionInput.automation.driver.reportHandover.id.hint": "Введите ID объявленной управляющей стороны потока.",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint":
     "Укажите структурированное подтверждение, полученное по завершении передачи.",
   "flows.actionInput.automation.driver.reportHandover.targetId.hint": "При поиске по цели укажите её ID.",
@@ -668,7 +671,7 @@ export default {
     "Введите отображаемое имя внешней системы, например SAP ERP.",
   "flows.actionInput.automation.health.get.connectionId.hint": "ID внешнего подключения или коннектора.",
   "flows.actionInput.automation.health.list.breakerState.hint":
-    "Можно фильтровать по состоянию предохранителя (закрыт, открыт или полуоткрыт).",
+    "Можно фильтровать по состоянию предохранителя: «Норма», «Цепь разомкнута» или «Полуоткрыт».",
   "flows.actionInput.automation.health.list.breakerState.option.closed": "Норма",
   "flows.actionInput.automation.health.list.breakerState.option.half_open": "Полуоткрыт",
   "flows.actionInput.automation.health.list.breakerState.option.open": "Цепь разомкнута",
@@ -692,15 +695,15 @@ export default {
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "Принято",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "Отправлено",
   "flows.actionInput.automation.outcomes.record.httpStatus.hint":
-    "Если уровень результата не задан, можно указать код HTTP. Например, 202 без квитанции означает «принято».",
+    "Если уровень результата не задан, можно указать код HTTP. Например, 202 без подтверждения означает «Принято».",
   "flows.actionInput.automation.outcomes.record.validFrom.hint":
-    "Время вступления делового или технического статуса в силу в миллисекундах Unix или ISO 8601.",
+    "Время вступления в силу бизнес- или технического статуса в миллисекундах Unix или формате ISO 8601.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "Введите ID внешнего агента.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "Выберите протокол MCP, A2A или HTTP.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint":
     "Можно указать положительный, отрицательный или нейтральный отзыв.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint":
-    "Можно указать уровень бизнес-результата. Неизвестные результаты исключаются из расчёта долей успехов и неудач.",
+    "Можно указать уровень бизнес-результата. Неизвестные результаты исключаются из расчёта доли успешных и неудачных операций.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.accepted": "Принято",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.sent": "Отправлено",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint":
@@ -722,20 +725,20 @@ export default {
   "flows.actionInput.automation.stages.record.startedAt.hint": "Время начала в миллисекундах Unix или ISO 8601.",
   "flows.actionInput.automation.stages.summary.groupByDepartment.hint":
     "Включить сводки по отделам, скрывая отделы с численностью ниже минимальной.",
-  "flows.actionInput.automation.table.find.file.hint": "Возьмите ID файла таблицы из списка файлов.",
+  "flows.actionInput.automation.table.find.file.hint": "Укажите ID файла таблицы из списка файлов.",
   "flows.actionInput.automation.table.find.limit.hint": "Вернуть записи в порядке таблицы, по умолчанию до 5000.",
   "flows.actionInput.automation.table.find.limit.label": "Максимум результатов",
   "flows.actionInput.automation.table.find.name.hint":
-    "Возьмите ID именованного диапазона из списка диапазонов. Укажите либо его, либо ID таблицы.",
+    "Введите ID именованного диапазона из списка диапазонов — укажите его или ID таблицы.",
   "flows.actionInput.automation.table.find.sheet.hint":
-    "Возьмите ID листа из списка диапазонов. Он сохраняется при переименовании листа.",
+    "Укажите ID листа из списка диапазонов. Он сохраняется при переименовании листа.",
   "flows.actionInput.automation.table.find.table.hint":
-    "Возьмите ID таблицы из списка диапазонов. Укажите либо его, либо ID именованного диапазона.",
+    "Введите ID таблицы из списка диапазонов — укажите его или ID именованного диапазона.",
   "flows.actionInput.automation.table.find.where.hint":
     "Каждая запись должна удовлетворять всем условиям. Оставьте пустым для выборки без ограничений.",
   "flows.actionInput.automation.table.find.where.item.header.hint": "Введите заголовок сравниваемого столбца.",
   "flows.actionInput.automation.table.find.where.item.operator.hint":
-    "Равенство и неравенство не учитывают регистр, числа сравниваются по значению. Вхождение ищется в тексте. Больше и меньше сравнивают числа или порядок строк. Для проверки на пустоту значение не нужно.",
+    "Равенство и неравенство не учитывают регистр, числа сравниваются по значению. Вхождение ищется в тексте. Сравнения «больше» и «меньше» сопоставляют числа или порядок строк. Для проверки на пустоту значение не нужно.",
   "flows.actionInput.automation.table.find.where.item.value.hint": "Введите значение для сравнения со столбцом.",
   "flows.actionInput.automation.table.find.where.label": "Фильтры",
   "flows.actionInput.automation.time.until.at.hint":
@@ -744,7 +747,7 @@ export default {
   "flows.actionInput.automation.trace.list.connectionId.hint": "Фильтровать по ID внешнего подключения.",
   "flows.actionInput.automation.trace.list.correlationId.hint": "Фильтровать по ID корреляции рабочего пространства.",
   "flows.actionInput.automation.trace.list.decisionId.hint": "Фильтровать по ID связанного решения.",
-  "flows.actionInput.automation.trace.list.flowRunId.hint": "Фильтровать по ID запуска процесса.",
+  "flows.actionInput.automation.trace.list.flowRunId.hint": "Фильтровать по ID запуска потока.",
   "flows.actionInput.automation.trace.list.limit.hint": "По умолчанию возвращается до 50 сводок трассировки.",
   "flows.actionInput.automation.trace.list.status.hint": "Фильтровать по статусу сегмента трассировки.",
   "flows.actionInput.automation.trace.timeline.correlationId.hint":
@@ -752,7 +755,7 @@ export default {
   "flows.actionInput.automation.trace.timeline.decisionId.hint":
     "Укажите ID решения для просмотра временной шкалы межсистемной трассировки.",
   "flows.actionInput.automation.trace.timeline.flowRunId.hint":
-    "Укажите ID запуска процесса для просмотра временной шкалы трассировки.",
+    "Укажите ID запуска потока для просмотра временной шкалы трассировки.",
   "flows.actionInput.automation.trace.timeline.incidentId.hint":
     "ID инцидента AIOps, только для администраторов эксплуатации.",
   "flows.actionInput.automation.trace.timeline.limit.hint":
@@ -773,7 +776,7 @@ export default {
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "Только просмотр занятости",
   "flows.actionInput.calendar.access.share.level.option.manage": "Управлять событиями и доступом",
   "flows.actionInput.calendar.access.share.level.option.read": "Просматривать все сведения о событиях",
-  "flows.actionInput.calendar.access.share.level.option.write": "Обновить мероприятие в календаре",
+  "flows.actionInput.calendar.access.share.level.option.write": "Изменять события",
   "flows.actionInput.calendar.access.share.subject.hint":
     "Укажите человека, группу или настроенную в организации целевую аудиторию.",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "Укажите ID одного или нескольких участников встречи.",
@@ -785,13 +788,13 @@ export default {
   "flows.actionInput.calendar.ai.schedule.excludeEventId.hint":
     "При переносе укажите ID исходного события, чтобы исключить занятое им время и бронь переговорной.",
   "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint":
-    "По умолчанию возвращается до 3 вариантов времени и переговорной в порядке соответствия.",
+    "По умолчанию возвращается до 3 вариантов времени и переговорных в порядке соответствия.",
   "flows.actionInput.calendar.ai.schedule.minCapacity.hint": "Минимальное число мест.",
   "flows.actionInput.calendar.ai.schedule.needRoom.hint":
     "Предлагать только интервалы со свободной подходящей переговорной и указывать лучшую из них.",
   "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "Желаемое местное время начала в формате HH:MM.",
   "flows.actionInput.calendar.ai.schedule.prompt.hint":
-    "Опишите встречу своими словами, например «Забронируй переговорную на час завтра после обеда для обсуждения дизайна».",
+    "Опишите встречу своими словами, например «Забронируйте переговорную на час завтра после обеда для обсуждения дизайна».",
   "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint":
     "Перечислите нужное оборудование, например проектор или маркерную доску.",
   "flows.actionInput.calendar.ai.schedule.timeZone.hint": "Введите часовой пояс IANA, например UTC или Asia/Tokyo.",
@@ -862,7 +865,7 @@ export default {
   "flows.actionInput.calendar.calendar.create.organization.hint":
     "Выберите, что видят участники организации без индивидуального доступа.",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "Только просмотр занятости",
-  "flows.actionInput.calendar.calendar.create.organization.option.none": "Не видно",
+  "flows.actionInput.calendar.calendar.create.organization.option.none": "Скрыто",
   "flows.actionInput.calendar.calendar.create.organization.option.read": "Просматривать все сведения о событиях",
   "flows.actionInput.calendar.calendar.create.timeZone.hint": "Введите часовой пояс IANA, например UTC или Asia/Tokyo.",
   "flows.actionInput.calendar.calendar.delete.calendar.hint":
@@ -881,7 +884,7 @@ export default {
   "flows.actionInput.calendar.calendar.update.organization.hint":
     "Выберите, что видят участники организации без индивидуального доступа.",
   "flows.actionInput.calendar.calendar.update.organization.option.freeBusy": "Только просмотр занятости",
-  "flows.actionInput.calendar.calendar.update.organization.option.none": "Не видно",
+  "flows.actionInput.calendar.calendar.update.organization.option.none": "Скрыто",
   "flows.actionInput.calendar.calendar.update.organization.option.read": "Просматривать все сведения о событиях",
   "flows.actionInput.calendar.calendar.update.timeZone.hint": "Введите часовой пояс IANA, например UTC или Asia/Tokyo.",
   "flows.actionInput.calendar.event.create.agenda.goal.hint": "Опишите ожидаемый результат встречи.",
@@ -975,20 +978,19 @@ export default {
   "flows.actionInput.calendar.event.create.time.label": "Время события",
   "flows.actionInput.calendar.event.create.time.start.hint":
     "В зависимости от выбранного типа укажите дату, местное время или время UTC.",
-  "flows.actionInput.calendar.event.create.time.start.label": "Начать",
+  "flows.actionInput.calendar.event.create.time.start.label": "Начало",
   "flows.actionInput.calendar.event.create.time.timeZone.hint":
     "Укажите название часового пояса IANA. По умолчанию используется ваш.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "Часовой пояс",
   "flows.actionInput.calendar.event.create.title.label": "Название события",
-  "flows.actionInput.calendar.event.create.visibility.label": "Кто видит",
+  "flows.actionInput.calendar.event.create.visibility.label": "Видимость",
   "flows.actionInput.calendar.event.create.visibility.option.default": "По умолчанию",
   "flows.actionInput.calendar.event.create.visibility.option.private": "Личное",
   "flows.actionInput.calendar.event.create.visibility.option.public": "Общедоступное",
   "flows.actionInput.calendar.event.create.writeToExternal.hint":
     "Можно синхронизировать с подключённым внешним календарём, если вы и организация разрешили запись.",
   "flows.actionInput.calendar.event.create.writeToExternal.label": "Синхронизировать с внешним календарём",
-  "flows.actionInput.calendar.event.delete.event.hint":
-    "Возьмите ID события из списка событий или результата создания.",
+  "flows.actionInput.calendar.event.delete.event.hint": "Укажите ID события из списка событий или результата создания.",
   "flows.actionInput.calendar.event.delete.recurrenceId.hint":
     "Определите повтор по времени начала, заданному исходным правилом.",
   "flows.actionInput.calendar.event.delete.scope.hint":
@@ -998,7 +1000,7 @@ export default {
   "flows.actionInput.calendar.event.delete.scope.option.this": "Только это событие",
   "flows.actionInput.calendar.event.export.calendar.hint":
     "ID личного календаря состоит из primary: и ID пользователя.",
-  "flows.actionInput.calendar.event.get.event.hint": "Возьмите ID события из списка событий или результата создания.",
+  "flows.actionInput.calendar.event.get.event.hint": "Укажите ID события из списка событий или результата создания.",
   "flows.actionInput.calendar.event.import.calendar.hint": "По умолчанию используется ваш календарь.",
   "flows.actionInput.calendar.event.import.ics.hint": "Введите текст в формате iCalendar.",
   "flows.actionInput.calendar.event.list.calendars.hint":
@@ -1009,13 +1011,13 @@ export default {
   "flows.actionInput.calendar.event.list.from.hint": "Начать поиск с этого момента.",
   "flows.actionInput.calendar.event.list.from.label": "Время начала",
   "flows.actionInput.calendar.event.list.ids.hint":
-    "Получите по ID сводки не более чем 100 доступных событий. Другие фильтры недопустимы.",
+    "Получите по ID сводки не более 100 доступных событий. Другие фильтры недопустимы.",
   "flows.actionInput.calendar.event.list.ids.itemHint": "Введите ID события.",
   "flows.actionInput.calendar.event.list.search.hint":
-    "Поиск по доступным сведениям за период до 11 лет без частных событий, показывающих только занятость.",
+    "Поиск по доступным сведениям за период до 11 лет без личных событий, показывающих только занятость.",
   "flows.actionInput.calendar.event.list.search.label": "Ключевые слова",
   "flows.actionInput.calendar.event.list.timeZone.hint":
-    "Часовой пояс для событий на весь день и с плавающим временем. Оставьте пустым для своего пояса.",
+    "Часовой пояс для событий на весь день и с плавающим временем. Оставьте пустым, чтобы использовать ваш часовой пояс.",
   "flows.actionInput.calendar.event.list.timeZone.label": "Часовой пояс",
   "flows.actionInput.calendar.event.list.to.hint":
     "Конечный момент не включён. До 400 дней или 11 лет при поиске по ключевым словам.",
@@ -1027,7 +1029,7 @@ export default {
   "flows.actionInput.calendar.event.respond.recurrenceId.hint":
     "Укажите повтор по исходному времени начала. По умолчанию выбрана вся серия.",
   "flows.actionInput.calendar.event.respond.response.hint":
-    "Выберите участие, отказ, «Возможно» или отправьте вместо себя агента рабочего пространства.",
+    "Выберите ответ: «Да», «Не приду», «Возможно» или поручите участие агенту рабочего пространства.",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "Да",
   "flows.actionInput.calendar.event.respond.response.option.agent": "Поручить агенту участие во встрече",
   "flows.actionInput.calendar.event.respond.response.option.declined": "Не приду",
@@ -1058,8 +1060,7 @@ export default {
   "flows.actionInput.calendar.event.update.color.label": "Цвет события",
   "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
     "Укажите ID участника, упомянутого через @ в описании события.",
-  "flows.actionInput.calendar.event.update.event.hint":
-    "Возьмите ID события из списка событий или результата создания.",
+  "flows.actionInput.calendar.event.update.event.hint": "Укажите ID события из списка событий или результата создания.",
   "flows.actionInput.calendar.event.update.eventKind.hint":
     "Выберите обычное событие, отсутствие или время сосредоточенной работы.",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "Обычное событие",
@@ -1075,7 +1076,7 @@ export default {
   "flows.actionInput.calendar.event.update.recurrence.hint":
     "Введите новое правило RRULE или null для отмены повторения.",
   "flows.actionInput.calendar.event.update.recurrenceId.hint":
-    "Определите повтор по времени начала, заданному исходным правилом.",
+    "Укажите это событие по исходному времени начала из правила повторения.",
   "flows.actionInput.calendar.event.update.reminderMinutes.hint":
     "Напоминание только для вас. 0 — в момент начала, null — отключить.",
   "flows.actionInput.calendar.event.update.resources.hint":
@@ -1086,7 +1087,7 @@ export default {
   "flows.actionInput.calendar.event.update.scope.option.following": "Это и последующие события",
   "flows.actionInput.calendar.event.update.scope.option.this": "Только это событие",
   "flows.actionInput.calendar.event.update.time.dst.hint":
-    "Выберите действие при переводе часов. По умолчанию процесс пропускает несуществующее время и выбирает более раннее при повторе.",
+    "Выберите способ обработки пропущенного или повторяющегося времени при переходе на летнее время. По умолчанию поток пропускает несуществующее время и выбирает более раннее при повторе.",
   "flows.actionInput.calendar.event.update.time.dst.label": "Обработка перехода на летнее время",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "Если время повторяется",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "Вернуть ошибку",
@@ -1095,11 +1096,11 @@ export default {
   "flows.actionInput.calendar.event.update.time.end.hint":
     "Укажите конечную дату (не включается), местное или абсолютное время в зависимости от типа.",
   "flows.actionInput.calendar.event.update.time.hint":
-    "Для целого дня укажите даты без конечной. С поясом используйте местное время, для плавающего — одинаковое везде, для абсолютного — UTC.",
+    "Для событий на весь день укажите даты (конечная не включается). При указанном часовом поясе используйте местное время, для плавающего — одинаковое везде, для абсолютного — UTC.",
   "flows.actionInput.calendar.event.update.time.start.hint":
     "В зависимости от типа укажите дату, местное или абсолютное время.",
   "flows.actionInput.calendar.event.update.time.timeZone.hint":
-    "Укажите название часового пояса IANA. По умолчанию используется ваш.",
+    "Укажите часовой пояс IANA. По умолчанию используется ваш часовой пояс.",
   "flows.actionInput.calendar.external.write.accountId.hint": "По умолчанию ваш первый подключённый внешний аккаунт.",
   "flows.actionInput.calendar.external.write.end.hint":
     "Если нет ссылки на существующее событие, укажите время окончания.",
@@ -1114,19 +1115,19 @@ export default {
   "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint":
     "Укажите почту внешнего аккаунта или ID календаря.",
   "flows.actionInput.calendar.externalAccount.connect.password.hint":
-    "Необязательный пароль приложения CalDAV хранится в зашифрованном виде и никогда не возвращается.",
+    "Можно указать пароль приложения CalDAV; он хранится в зашифрованном виде и никогда не возвращается.",
   "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
     "Если указаны учётные данные и опция не отключена, сначала синхронизируются только нужные периоды занятости.",
   "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
     "Разрешить запись событий рабочего пространства в этот внешний календарь. По умолчанию отключено.",
   "flows.actionInput.calendar.externalAccount.connect.username.hint":
-    "Необязательное имя пользователя CalDAV хранится вместе с паролем в зашифрованном виде.",
+    "Можно указать имя пользователя CalDAV; оно хранится вместе с паролем в зашифрованном виде.",
   "flows.actionInput.calendar.externalAccount.connect.verify.hint":
     "Проверьте соединение с сервисом перед сохранением аккаунта.",
   "flows.actionInput.calendar.externalAccount.sync.accountId.hint":
     "Можно указать ID внешнего аккаунта. По умолчанию синхронизируются все подключённые аккаунты.",
-  "flows.actionInput.calendar.externalAccount.sync.from.hint": "По умолчанию начало 24 часа назад.",
-  "flows.actionInput.calendar.externalAccount.sync.to.hint": "По умолчанию синхронизация до момента через 7 дней.",
+  "flows.actionInput.calendar.externalAccount.sync.from.hint": "По умолчанию начало — за 24 часа до текущего момента.",
+  "flows.actionInput.calendar.externalAccount.sync.to.hint": "По умолчанию — до 7 дней после текущего момента.",
   "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint":
     "Укажите, разрешаете ли вы обратную запись событий рабочего пространства в этот внешний календарь.",
   "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
@@ -1137,7 +1138,7 @@ export default {
   "flows.actionInput.calendar.freebusy.query.people.hint": "Укажите участников для проверки их личных календарей.",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "Укажите ID участника организации.",
   "flows.actionInput.calendar.freebusy.query.timeZone.hint":
-    "Укажите, чью местную дату использовать для событий на весь день. По умолчанию вашу.",
+    "Укажите, чью местную дату использовать для событий на весь день. По умолчанию — вашу.",
   "flows.actionInput.calendar.freebusy.query.to.hint": "Конечный момент не включён. Максимум 400 дней.",
   "flows.actionInput.calendar.ics.import.calendar.hint": "По умолчанию импорт в ваш основной календарь.",
   "flows.actionInput.calendar.ics.import.ics.hint": "Введите исходный текст файла ICS по RFC 5545.",
@@ -1177,7 +1178,7 @@ export default {
   "flows.actionInput.calendar.scheduling.reserve.end.hint": "Введите время UTC, например 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.reserve.start.hint": "Введите время UTC, например 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.suggest.date.hint": "Введите дату, например 2026-11-20.",
-  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID персоны другого участника рабочего пространства.",
+  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID другого участника рабочего пространства.",
   "flows.actionInput.calendar.scheduling.suggest.preference.hint":
     "Можно передать модели желательное время, например после обеда.",
   "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
@@ -1226,7 +1227,7 @@ export default {
     "Укажите участника пространства по ID пользователя.",
   "flows.actionInput.chat.agent.appoint.conversation.hint": "Возьмите ID беседы пространства из списка бесед.",
   "flows.actionInput.chat.agent.appoint.displayName.hint":
-    "Только для выделенного помощника. Оставьте пустым, чтобы вернуть стандартное имя на вашем языке.",
+    "Только для выделенного ассистента. Оставьте пустым, чтобы вернуть стандартное имя на вашем языке.",
   "flows.actionInput.chat.agent.appoint.duration.hint":
     "По умолчанию 90 дней. До отзыва — только с разрешения организации.",
   "flows.actionInput.chat.agent.appoint.duties.hint": "Включить только перечисленные обязанности, остальные отключить.",
@@ -1239,7 +1240,7 @@ export default {
   "flows.actionInput.chat.agent.appoint.rules.hint":
     "Правила пространства для приветствия новых участников и сообщений о нарушениях менеджерам.",
   "flows.actionInput.chat.agent.appoint.skill.hint":
-    "Укажите ID навыка управления организации. Пустая строка использует стандарт организации или встроенный навык управления пространством.",
+    "Укажите ID навыка управления организации. Пустая строка — использовать навык организации по умолчанию или встроенный навык управления пространством.",
   "flows.actionInput.chat.agent.appoint.sources.hint": "Допустимые источники помимо сообщений и файлов пространства.",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "Имя, видимое читателям с правом открыть источник.",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint":
@@ -1257,7 +1258,7 @@ export default {
   "flows.actionInput.chat.agent.catchup.conversation.hint": "Укажите ID беседы пространства.",
   "flows.actionInput.chat.agent.conclude.conversation.hint": "Укажите ID беседы пространства.",
   "flows.actionInput.chat.agent.conclude.thread.hint": "Укажите исходное сообщение ветки.",
-  "flows.actionInput.chat.agent.decision.by.hint": "Укажите, кто принял решение, как названо в ветке.",
+  "flows.actionInput.chat.agent.decision.by.hint": "Укажите принявшего решение так, как он указан в ветке.",
   "flows.actionInput.chat.agent.decision.thread.hint": "Укажите первое сообщение ветки, в которой приняли решение.",
   "flows.actionInput.chat.agent.digest.conversation.hint": "Укажите ID беседы пространства.",
   "flows.actionInput.chat.agent.digest.period.hint": "Укажите период по местной дате.",
@@ -1277,7 +1278,7 @@ export default {
   "flows.actionInput.chat.agent.update.contacts.item.person.hint": "Укажите участника пространства по ID пользователя.",
   "flows.actionInput.chat.agent.update.conversation.hint": "Возьмите ID беседы пространства из списка бесед.",
   "flows.actionInput.chat.agent.update.displayName.hint":
-    "Только для выделенного помощника. Оставьте пустым, чтобы вернуть стандартное имя на вашем языке.",
+    "Только для выделенного ассистента. Оставьте пустым, чтобы вернуть стандартное имя на вашем языке.",
   "flows.actionInput.chat.agent.update.duration.hint": "Срок продления назначения с текущего момента.",
   "flows.actionInput.chat.agent.update.duties.hint": "Включить только перечисленные обязанности, остальные отключить.",
   "flows.actionInput.chat.agent.update.instructions.hint":
@@ -1290,7 +1291,7 @@ export default {
   "flows.actionInput.chat.agent.update.rules.hint":
     "Правила пространства для приветствия новых участников и сообщений о нарушениях менеджерам.",
   "flows.actionInput.chat.agent.update.skill.hint":
-    "Укажите ID навыка управления организации. Пустая строка использует стандарт организации или встроенный навык управления пространством.",
+    "Укажите ID навыка управления организации. Пустая строка — использовать навык организации по умолчанию или встроенный навык управления пространством.",
   "flows.actionInput.chat.agent.update.sources.hint": "Допустимые источники помимо сообщений и файлов пространства.",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "Имя, видимое читателям с правом открыть источник.",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint":
@@ -1316,7 +1317,7 @@ export default {
   "flows.actionInput.chat.conversation.clear.conversation.hint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
   "flows.actionInput.chat.conversation.clear.hide.hint":
-    "Также убрать личную беседу из ваших списков до следующего сообщения.",
+    "Также убрать личную беседу из вашего списка до следующего сообщения.",
   "flows.actionInput.chat.conversation.clear.hide.label": "Также скрыть личную беседу",
   "flows.actionInput.chat.conversation.common.after.id.hint":
     "Укажите ID беседы с предыдущей страницы вместе со временем последней активности.",
@@ -1358,7 +1359,7 @@ export default {
   "flows.actionInput.chat.conversation.list.activityOnly.hint":
     "Если передан лишь список ID, вернуть только текущую активность, предпросмотр и статус непрочитанного.",
   "flows.actionInput.chat.conversation.list.ids.hint":
-    "Обновить только выбранные беседы, автоматически пропуская больше не видимые.",
+    "Обновить только выбранные беседы, автоматически пропуская беседы, которые больше не видны.",
   "flows.actionInput.chat.conversation.list.ids.itemHint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
   "flows.actionInput.chat.conversation.list.idsOnly.hint":
@@ -1369,7 +1370,7 @@ export default {
   "flows.actionInput.chat.conversation.list.starred.hint": "Показывать только беседы со звёздочкой.",
   "flows.actionInput.chat.conversation.list.unread.hint": "Показывать только беседы с непрочитанными сообщениями.",
   "flows.actionInput.chat.conversation.update.allowsGuests.hint":
-    "Только false. Права гостей задаются лишь при создании.",
+    "Только «Нет». Разрешить гостей можно только при создании.",
   "flows.actionInput.chat.conversation.update.conversation.hint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
   "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
@@ -1390,23 +1391,23 @@ export default {
   "flows.actionInput.chat.file.grant.file.hint": "ID одного файла, права беседы на который нужно изменить.",
   "flows.actionInput.chat.file.grant.files.hint": "Список ID файлов, права беседы на которые нужно изменить.",
   "flows.actionInput.chat.file.grant.remove.hint":
-    "Отозвать доступ беседы к файлам. Нужны права владельца или управляющего файлами.",
+    "Отозвать доступ беседы к файлам. Нужны права владельца файла или право управления им.",
   "flows.actionInput.chat.file.grant.role.hint":
     "Выберите читателя, комментатора или редактора. При отзыве доступа необязательно.",
   "flows.actionInput.chat.file.grant.scope.hint":
     "Предоставить доступ всей беседе по умолчанию или лишь участникам, которые не могут открыть файл.",
-  "flows.actionInput.chat.file.grant.to.hint": "Выберите, кому дать доступ. Аналог scope.",
+  "flows.actionInput.chat.file.grant.to.hint": "Выберите, кому дать доступ. Аналог параметра scope.",
   "flows.actionInput.chat.file.grant.to.label": "Получатель разрешения",
   "flows.actionInput.chat.file.list.conversation.hint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
   "flows.actionInput.chat.flowmessage.send.recipients.hint":
-    "Укажите получателей или используйте поле предыдущего шага. Себя можно выбрать только в личном процессе.",
+    "Укажите получателей или используйте поле предыдущего шага. Себя можно выбрать только в личном потоке.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
     "Возьмите ID участника, беседы, адресата или внешнего контакта из результатов поиска получателей.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
     "Ваш адрес на внешней платформе, например «Я в Feishu». Оставьте пустым для отправки себе в текущем аккаунте.",
   "flows.actionInput.chat.flowmessage.send.text.hint":
-    "Отправляется только итоговый текст. Вставьте нужные поля. Остальные данные процесса остаются в рабочем пространстве.",
+    "Отправляется только итоговый текст. Вставьте нужные поля. Остальные данные потока остаются в рабочем пространстве.",
   "flows.actionInput.chat.forward.preview.recipients.hint":
     "На каждый адрес отправляется одна копия. Параметры копирования для него должны совпадать.",
   "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
@@ -1419,7 +1420,7 @@ export default {
     "Разрешить передачу исходного текста из указанной внешней личной беседы в это пространство.",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "Получать исходный текст внешних личных бесед",
   "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
-    "Для отправки текста также через отдельно проверенного бота закрытого канала нужно явное согласие менеджера.",
+    "Менеджер должен явно разрешить отправку текста и через отдельно проверенного бота закрытого канала.",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "Вернуть только активные пары закрытых каналов.",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "Вернуть только это правило, если оно относится к беседе.",
   "flows.actionInput.chat.inactive.scan.days.hint": "Можно изменить порог неактивности в днях.",
@@ -1453,7 +1454,7 @@ export default {
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "Перечислите задачи по итогам встречи.",
   "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "Укажите решения, принятые на встрече.",
   "flows.actionInput.chat.meeting.minutes.post.file.hint":
-    "Можно указать ID документа протокола. Если поле пусто и установлен Office, из основных пунктов создаётся новый документ.",
+    "Можно указать ID существующего документа протокола. Если поле пусто и установлен модуль Office, новый документ создастся из основных пунктов.",
   "flows.actionInput.chat.meeting.minutes.post.share.hint":
     "По умолчанию участники пространства могут просматривать протокол. Можно разрешить редактирование.",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "Можно добавить краткое резюме.",
@@ -1574,7 +1575,7 @@ export default {
   "flows.actionInput.chat.message.search.sender.hint": "Показывать только сообщения этого пользователя.",
   "flows.actionInput.chat.message.search.type.hint": "Фильтр по тексту, изображению, видео, ссылке или файлу.",
   "flows.actionInput.chat.message.send.clip.hint":
-    "Можно прикрепить только одну загруженную запись со своей камеры. Укажите длительность и размер, соблюдайте права и лимит длительности видеосообщений отправителя.",
+    "Можно прикрепить только одно загруженное видеосообщение с камеры. Укажите длительность и размер с учётом прав отправителя и лимита длительности.",
   "flows.actionInput.chat.message.send.clip.label": "Видеосообщение",
   "flows.actionInput.chat.push.send.conversation.hint": "Идентификатор внутренней группы или пространства.",
   "flows.actionInput.chat.push.send.user.hint":
@@ -1583,7 +1584,7 @@ export default {
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
   "flows.actionInput.chat.message.send.everyone.hint": "Равносильно упоминанию всех через @all в тексте.",
   "flows.actionInput.chat.message.send.expectedUser.hint":
-    "Отказать в отправке, если после написания сменился вошедший пользователь.",
+    "Отказать в отправке, если после написания сменился текущий пользователь.",
   "flows.actionInput.chat.message.send.expectedWorkspace.hint":
     "Отказать в отправке, если после написания сменилась активная организация.",
   "flows.actionInput.chat.message.send.files.hint": "Выберите из списка ID файлов Диска, которые можете открыть.",
@@ -1622,7 +1623,7 @@ export default {
   "flows.actionInput.chat.message.send.quote.hint":
     "Можно процитировать доступное сообщение этой беседы. Сама цитата не создаёт ветку.",
   "flows.actionInput.chat.message.send.share.hint":
-    "Открыть доступ к файлам при публикации. Просмотр и изменение доступны только пока человек участвует в беседе.",
+    "Открыть доступ к файлам при отправке. Просмотр или редактирование доступны, только пока пользователь состоит в беседе.",
   "flows.actionInput.chat.message.send.thread.hint": "Укажите первое сообщение ветки для ответа.",
   "flows.actionInput.chat.message.star.conversation.hint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
@@ -1657,7 +1658,7 @@ export default {
   "flows.actionInput.chat.poll.vote.options.hint": "Введите номера выбранных вариантов, начиная с 0.",
   "flows.actionInput.chat.poll.vote.poll.hint": "Укажите ID опроса.",
   "flows.actionInput.chat.preference.update.blocked.hint":
-    "Заблокировать или разблокировать собеседника. Блокировка запрещает обмен личными сообщениями и сворачивает его публикации в общих пространствах.",
+    "Заблокировать или разблокировать собеседника. Блокировка запрещает обмен личными сообщениями и сворачивает его сообщения в общих пространствах.",
   "flows.actionInput.chat.preference.update.blocked.label": "Заблокировать собеседника",
   "flows.actionInput.chat.preference.update.conversation.hint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
@@ -1705,17 +1706,17 @@ export default {
     "Вернуть только счётчики ваших сообщений в группе. Не указывайте позицию страницы.",
   "flows.actionInput.chat.recipient.search.from.hint":
     "Укажите исходную беседу. Её правила определяют доступных адресатов.",
-  "flows.actionInput.chat.recipient.search.from.label": "Исходные беседы",
+  "flows.actionInput.chat.recipient.search.from.label": "Исходная беседа",
   "flows.actionInput.chat.recipient.search.kinds.hint": "Выберите допустимые здесь типы. По умолчанию все.",
   "flows.actionInput.chat.recipient.search.limit.hint": "Максимум результатов, по умолчанию 20.",
   "flows.actionInput.chat.recipient.search.meName.hint": "Введите местное обозначение себя для поиска, например «Я».",
   "flows.actionInput.chat.recipient.search.message.hint":
     "Укажите сообщение исходной беседы для пересылки. Сообщение с внешней платформы можно переслать наружу только на исходную платформу.",
   "flows.actionInput.chat.recipient.search.purpose.hint":
-    "По умолчанию пересылка. Для правила нужна исходная беседа под вашим управлением. В правилах и общих процессах нельзя выбрать себя.",
+    "По умолчанию пересылка. Для правила нужна исходная беседа под вашим управлением. В правилах и общих потоках нельзя выбрать себя.",
   "flows.actionInput.chat.recipient.search.query.hint": "Оставьте пустым для показа «Я» и недавних бесед.",
   "flows.actionInput.chat.recipient.search.shared.hint":
-    "В общем процессе организации нужны фиксированные получатели. Себя выбрать нельзя.",
+    "В общем потоке организации нужны фиксированные получатели. Себя выбрать нельзя.",
   "flows.actionInput.chat.section.assign.conversation.hint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
   "flows.actionInput.chat.section.assign.section.hint":
@@ -1744,7 +1745,7 @@ export default {
   "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "Отвязать",
   "flows.actionInput.chat.spacegroup.apply.name.hint": "Укажите название создаваемого пространства.",
   "flows.actionInput.chat.spacegroup.apply.remove.hint":
-    "При выходе из группы автоматически удалять участника из пространства, только если нет другого основания для участия.",
+    "При выходе из группы автоматически удалять участника из пространства, если у него нет другого основания для участия.",
   "flows.actionInput.chat.spacegroup.apply.token.hint": "Используйте токен из предпросмотра этой синхронизации.",
   "flows.actionInput.chat.spacegroup.list.groupId.hint": "Укажите ID группы совместной работы под вашим управлением.",
   "flows.actionInput.chat.spacegroup.preview.add.hint":
@@ -1760,36 +1761,38 @@ export default {
   "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "Отвязать",
   "flows.actionInput.chat.spacegroup.preview.name.hint": "Укажите название создаваемого пространства.",
   "flows.actionInput.chat.spacegroup.preview.remove.hint":
-    "При выходе из группы автоматически удалять участника из пространства, только если нет другого основания для участия.",
+    "При выходе из группы автоматически удалять участника из пространства, если нет других оснований для участия.",
   "flows.actionInput.chat.standup.compile.round.hint":
     "Необязательный ID раунда стендапа. По умолчанию последний раунд.",
   "flows.actionInput.chat.standup.run.date.hint": "Формат YYYY-MM-DD. По умолчанию сегодня в часовом поясе стендапа.",
   "flows.actionInput.chat.standup.set.businessCalendar.hint":
     "Можно указать ID рабочего календаря для определения рабочих и праздничных дней.",
-  "flows.actionInput.chat.standup.set.cutoffMinutes.hint": "Минут от начала до публикации сводки, по умолчанию 60.",
+  "flows.actionInput.chat.standup.set.cutoffMinutes.hint":
+    "Через сколько минут после начала публиковать сводку, по умолчанию 60.",
   "flows.actionInput.chat.standup.set.enabled.hint": "Проводить ежедневные стендапы в пространстве по рабочим дням.",
   "flows.actionInput.chat.standup.set.participants.hint":
-    "Оставьте пустым для всех активных участников пространства, кроме гостей.",
+    "Оставьте пустым, чтобы выбрать всех активных участников пространства, кроме гостей.",
   "flows.actionInput.chat.standup.set.questions.hint": "Укажите вопросы на каждый рабочий день.",
   "flows.actionInput.chat.standup.set.remindAfterMinutes.hint":
-    "Минут от начала до однократного напоминания не ответившим.",
+    "Через сколько минут после начала однократно напомнить тем, кто не ответил.",
   "flows.actionInput.chat.standup.set.time.hint": "Местное время в 24-часовом формате HH:MM, по умолчанию 09:30.",
   "flows.actionInput.chat.standup.set.timeZone.hint": "Можно задать свой часовой пояс IANA.",
   "flows.actionInput.chat.standup.submit.blockers.hint":
     "Можно указать препятствия, которые нужно выделить в сводке стендапа.",
   "flows.actionInput.chat.standup.submit.round.hint":
-    "Необязательный ID раунда стендапа. По умолчанию раунд, где сейчас собирают ответы.",
+    "Необязательный ID раунда стендапа. По умолчанию — текущий раунд сбора ответов.",
   "flows.actionInput.chat.starred.list.cursor.hint": "Укажите курсор из предыдущего запроса сообщений со звёздочкой.",
   "flows.actionInput.chat.starred.list.limit.hint": "По умолчанию возвращается до 50 сообщений со звёздочкой.",
   "flows.actionInput.chat.summary.create.conversation.hint": "ID беседы для составления сводки.",
   "flows.actionInput.chat.summary.create.includeFiles.hint":
-    "По умолчанию читает и кратко излагает доступные вам вложения с Диска.",
-  "flows.actionInput.chat.summary.create.limit.hint": "По умолчанию сводка по последним 50 сообщениям или меньше.",
+    "По умолчанию просматриваются и кратко излагаются доступные вам вложения с Диска.",
+  "flows.actionInput.chat.summary.create.limit.hint":
+    "По умолчанию сводка составляется не более чем по 50 последним сообщениям.",
   "flows.actionInput.chat.summary.create.thread.hint": "Укажите ID первого сообщения для сводки только по этой ветке.",
   "flows.actionInput.chat.survey.create.anonymous.hint":
     "По умолчанию личность респондента и метка времени не сохраняются.",
   "flows.actionInput.chat.survey.create.closesAt.hint":
-    "Можно указать время автоматического закрытия анкеты в формате ISO 8601.",
+    "Можно указать время автоматического закрытия опроса в формате ISO 8601.",
   "flows.actionInput.chat.survey.list.state.option.open": "Идёт",
   "flows.actionInput.chat.thread.follow.conversation.hint":
     "Возьмите идентификатор беседы из списка бесед или из результата её создания.",
@@ -1807,7 +1810,7 @@ export default {
   "flows.actionInput.chat.todos.board.conversation.hint": "Укажите ID беседы пространства.",
   "flows.actionInput.chat.todos.preferences.set.conversation.hint": "Укажите ID беседы пространства.",
   "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint":
-    "«Да» для личного напоминания, «Нет» для напоминания в исходной ветке.",
+    "«Да» — личное напоминание, «Нет» — напоминание в исходной ветке.",
   "flows.actionInput.chat.unread.get.includeMessages.hint":
     "Включить непрочитанные сообщения основной ленты бесед с включёнными уведомлениями.",
   "flows.actionInput.chat.unread.mark.conversation.hint":
@@ -1834,7 +1837,7 @@ export default {
     "Для WAV длительность определяется автоматически, для других форматов берётся введённое значение.",
   "flows.actionInput.chat.voice.send.thread.hint": "Укажите первое сообщение ветки для ответа.",
   "flows.actionInput.chat.voice.send.waveform.hint":
-    "Укажите ряд значений громкости от 0 до 1024. Если их больше 64, ряд сократится до 64.",
+    "Укажите массив значений громкости от 0 до 1024. Если значений больше 64, список сожмётся до 64.",
   "flows.actionInput.chat.style.update.menu.hint":
     "Где появляется меню при наведении на сообщение: над сообщением, в конце строки или рядом с сообщением. Для последнего варианта свои сообщения должны быть слева.",
   "flows.actionInput.chat.style.update.menu.label": "Меню сообщения",
@@ -1842,19 +1845,19 @@ export default {
   "flows.actionInput.chat.style.update.menu.option.beside": "Рядом с сообщением",
   "flows.actionInput.chat.style.update.menu.option.row": "В конце строки",
   "flows.actionInput.chat.style.update.names.hint":
-    "Стандартно: имя и время над первым сообщением каждого человека. Компактно: имена только в группах и пространствах, время при наведении на сообщение.",
+    "Стандартно: имя и время над первым сообщением каждого участника. Компактно: имена только в группах и пространствах, время — при наведении на сообщение.",
   "flows.actionInput.chat.style.update.names.label": "Имена и время",
   "flows.actionInput.chat.style.update.names.option.compact": "Компактно",
   "flows.actionInput.chat.style.update.names.option.full": "Стандартно",
-  "flows.actionInput.chat.style.update.others.hint": "Фон чужих сообщений: серый или нет.",
+  "flows.actionInput.chat.style.update.others.hint": "Фон чужих сообщений: серый или без фона.",
   "flows.actionInput.chat.style.update.others.label": "Фон чужих сообщений",
   "flows.actionInput.chat.style.update.others.option.neutral": "Серый",
-  "flows.actionInput.chat.style.update.others.option.none": "Нет",
-  "flows.actionInput.chat.style.update.own.hint": "Фон своих сообщений: светлый акцентный, серый или нет.",
+  "flows.actionInput.chat.style.update.others.option.none": "Без фона",
+  "flows.actionInput.chat.style.update.own.hint": "Фон ваших сообщений: светлый акцентный, серый или без фона.",
   "flows.actionInput.chat.style.update.own.label": "Фон ваших сообщений",
   "flows.actionInput.chat.style.update.own.option.accent": "Акцентный",
   "flows.actionInput.chat.style.update.own.option.neutral": "Серый",
-  "flows.actionInput.chat.style.update.own.option.none": "Нет",
+  "flows.actionInput.chat.style.update.own.option.none": "Без фона",
   "flows.actionInput.chat.style.update.preset.hint":
     "Применяет стиль целиком. Google: свои сообщения справа, светлый фон, меню над сообщением. Slack: без фона, меню в конце строки. Lark: все сообщения слева, меню рядом, время при наведении.",
   "flows.actionInput.chat.style.update.preset.label": "Стиль",
@@ -1863,7 +1866,7 @@ export default {
   "flows.actionInput.chat.style.update.preset.option.slack": "Slack",
   "flows.actionInput.chat.style.update.reset.hint":
     "Удаляет сохранённый здесь стиль и снова наследует стиль верхнего уровня. Нельзя сочетать с другими полями стиля.",
-  "flows.actionInput.chat.style.update.reset.label": "Использовать стиль по умолчанию",
+  "flows.actionInput.chat.style.update.reset.label": "Использовать унаследованный стиль",
   "flows.actionInput.chat.style.update.side.hint": "Показывать свои сообщения справа или, как у всех, слева.",
   "flows.actionInput.chat.style.update.side.label": "Ваши сообщения",
   "flows.actionInput.chat.style.update.side.option.end": "Справа",
@@ -1900,7 +1903,7 @@ export default {
   "flows.actionInput.copilot.agent.step.output.hint":
     "Задайте объект JSON Schema ответа с типами полей, обязательными полями и ограничениями длины массивов.",
   "flows.actionInput.copilot.agent.step.task.hint":
-    "Опишите задачу агента, например «По таблице и веткам обсуждения составь недельный отчёт с заголовком и тремя пунктами».",
+    "Опишите задачу агента, например «По таблице и веткам обсуждения составьте недельный отчёт с заголовком и тремя пунктами».",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "По умолчанию агент работает до 120 секунд.",
   "flows.actionInput.copilot.agent.step.tools.hint":
     "Перечислите ID разрешённых агенту действий. Остальные недоступны.",
@@ -1908,7 +1911,7 @@ export default {
   "flows.actionInput.copilot.agent.stop.person.hint":
     "Администратор может указать чужого агента. По умолчанию используется свой.",
   "flows.actionInput.copilot.agent.wake.task.hint":
-    "Опишите задачу агента своими словами, например «Подготовь справку для встречи с Acme».",
+    "Опишите задачу агента своими словами, например «Подготовьте справку для встречи с клиентом».",
   "flows.actionInput.copilot.briefing.daily.day.hint": "Дата в формате YYYY-MM-DD, по умолчанию сегодня по UTC.",
   "flows.actionInput.copilot.briefing.daily.refresh.hint":
     "Заново составить сегодняшнюю сводку, даже если она уже есть.",
@@ -1937,12 +1940,12 @@ export default {
   "flows.actionInput.copilot.deck.create.outline.hint": "Можно передать проверенный план для применения или доработки.",
   "flows.actionInput.copilot.deck.create.sources.hint": "Можно указать ID исходных файлов для чтения с вашими правами.",
   "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
-    "Добавьте случай-кандидат в набор оценки при повторном запуске или отклоните.",
+    "Добавьте пример-кандидат в набор для оценки при воспроизведении или отклоните его.",
   "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
     "Можно указать ожидаемый токен или требование для повторного запуска в будущих версиях.",
   "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint":
     "Укажите ID записи отзыва для кандидата на оценку.",
-  "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "Максимум возвращаемых случаев-кандидатов.",
+  "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "Максимум возвращаемых примеров-кандидатов.",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "Можно отфильтровать по ID навыка.",
   "flows.actionInput.copilot.feedback.candidates.list.state.hint":
     "Фильтр по статусу кандидата. По умолчанию только предложенные.",
@@ -2025,24 +2028,24 @@ export default {
   "flows.actionInput.copilot.feedbackRequest.next.taskId.hint": "Можно указать ID задачи ИИ.",
   "flows.actionInput.copilot.feedbackRequest.stop.id.hint": "Укажите ID запроса отзыва для остановки.",
   "flows.actionInput.copilot.gem.create.apps.hint":
-    "Укажите ID приложений рабочего пространства, доступных помощнику, например calendar или mail.",
+    "Укажите ID приложений рабочего пространства, доступных ассистенту, например calendar или mail.",
   "flows.actionInput.copilot.gem.create.connectorIds.hint":
-    "ID коннекторов рабочего пространства, связанных с этим помощником.",
-  "flows.actionInput.copilot.gem.create.description.hint": "Кратко опишите специализацию помощника.",
-  "flows.actionInput.copilot.gem.create.instructions.hint": "Введите системные инструкции для ответов помощника.",
-  "flows.actionInput.copilot.gem.create.name.hint": "Укажите имя специализированного помощника.",
+    "ID коннекторов рабочего пространства, связанных с этим ассистентом.",
+  "flows.actionInput.copilot.gem.create.description.hint": "Кратко опишите специализацию ассистента.",
+  "flows.actionInput.copilot.gem.create.instructions.hint": "Введите системные инструкции для ответов ассистента.",
+  "flows.actionInput.copilot.gem.create.name.hint": "Укажите имя специализированного ассистента.",
   "flows.actionInput.copilot.gem.create.scope.hint":
     "По умолчанию личное использование. Выбрать всю организацию могут только администраторы.",
   "flows.actionInput.copilot.gem.create.sourceFiles.hint": "ID файлов Диска, используемых как источники знаний.",
-  "flows.actionInput.copilot.gem.delete.id.hint": "ID удаляемого пользовательского помощника.",
-  "flows.actionInput.copilot.gem.get.id.hint": "Укажите ID пользовательского помощника.",
+  "flows.actionInput.copilot.gem.delete.id.hint": "ID удаляемого пользовательского ассистента.",
+  "flows.actionInput.copilot.gem.get.id.hint": "Укажите ID пользовательского ассистента.",
   "flows.actionInput.copilot.gem.list.scope.hint": "Можно фильтровать по области доступа — личной или для организации.",
-  "flows.actionInput.copilot.gem.run.id.hint": "Укажите ID пользовательского помощника.",
-  "flows.actionInput.copilot.gem.run.prompt.hint": "Введите вопрос или задачу для специализированного помощника.",
+  "flows.actionInput.copilot.gem.run.id.hint": "Укажите ID пользовательского ассистента.",
+  "flows.actionInput.copilot.gem.run.prompt.hint": "Введите вопрос или задачу для специализированного ассистента.",
   "flows.actionInput.copilot.gem.update.apps.hint": "Обновлённый список ID подключённых приложений.",
   "flows.actionInput.copilot.gem.update.connectorIds.hint": "Обновлённый список ID привязанных коннекторов.",
   "flows.actionInput.copilot.gem.update.description.hint": "Введите обновлённое описание.",
-  "flows.actionInput.copilot.gem.update.id.hint": "Укажите ID пользовательского помощника.",
+  "flows.actionInput.copilot.gem.update.id.hint": "Укажите ID пользовательского ассистента.",
   "flows.actionInput.copilot.gem.update.instructions.hint": "Введите обновлённые инструкции.",
   "flows.actionInput.copilot.gem.update.name.hint": "Введите обновлённое название.",
   "flows.actionInput.copilot.gem.update.sourceFiles.hint": "Обновлённый список ID вложений с Диска.",
@@ -2061,7 +2064,7 @@ export default {
   "flows.actionInput.copilot.pendingchange.get.includePreview.hint":
     "Загрузить снимки рабочего дерева документа до и после изменения для сравнения.",
   "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
-    "Включить недавние прямые правки документов помощником, которые можно отменить одним действием.",
+    "Включить недавние прямые правки документов ассистентом, которые можно отменить одним действием.",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "По умолчанию возвращается до 50 элементов.",
   "flows.actionInput.copilot.pendingchange.list.statuses.hint":
     "По умолчанию возвращаются записи в ожидании и с запросом изменений.",
@@ -2070,12 +2073,13 @@ export default {
     "Можно фильтровать по типу целевого ресурса, например drive.file.",
   "flows.actionInput.copilot.place.memory.add.category.hint":
     "Выберите тип запоминаемых данных — решение, задача, предпочтение, правило или заметка.",
-  "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "Время истечения в виде метки Unix в миллисекундах.",
+  "flows.actionInput.copilot.place.memory.add.expiresAt.hint":
+    "Срок действия в виде метки времени Unix в миллисекундах.",
   "flows.actionInput.copilot.place.memory.add.placeId.hint":
     "Укажите ID встречи для серии или ID беседы пространства чата.",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "Выберите серию встреч или пространство чата.",
   "flows.actionInput.copilot.place.memory.add.sourceId.hint":
-    "Можно указать ID местного источника — звонка, сообщения или протокола.",
+    "Можно указать ID связанного источника — звонка, сообщения или протокола.",
   "flows.actionInput.copilot.place.memory.add.sourceKind.hint":
     "Выберите звонок, сообщение, протокол или ручную запись.",
   "flows.actionInput.copilot.place.memory.add.text.hint":
@@ -2095,8 +2099,7 @@ export default {
   "flows.actionInput.copilot.process.context.currentStep.hint":
     "Укажите ID или название текущего шага для определения типичных следующих шагов.",
   "flows.actionInput.copilot.process.context.departmentId.hint": "Можно ограничить выборку отделом.",
-  "flows.actionInput.copilot.process.context.limit.hint":
-    "Максимум возвращаемых прошлых случаев с подтверждённым успехом.",
+  "flows.actionInput.copilot.process.context.limit.hint": "Максимум возвращаемых подтверждённых успешных примеров.",
   "flows.actionInput.copilot.process.context.processId.hint": "Укажите ID или краткое имя бизнес-процесса в каталоге.",
   "flows.actionInput.copilot.process.context.processSlug.hint": "Укажите краткое имя бизнес-процесса в каталоге.",
   "flows.actionInput.copilot.process.context.query.hint": "Опишите искомую работу или процесс своими словами.",
@@ -2126,7 +2129,7 @@ export default {
   "flows.actionInput.copilot.run.read.id.hint": "Укажите ID, полученный при запуске.",
   "flows.actionInput.copilot.run.speak.id.hint": "Укажите ID, полученный при запуске.",
   "flows.actionInput.copilot.run.start.attachments.hint":
-    "До 10 разных доступных для чтения незащищённых файлов. Изображения передаются модели зрения, остальные файлы читаются по запросу. Нельзя сочетать с выбранными источниками, ярлыками приложений, помощью с настройкой или упоминаниями.",
+    "До 10 разных доступных для чтения незащищённых файлов. Изображения передаются модели компьютерного зрения, остальные файлы читаются по запросу. Нельзя сочетать с выбранными источниками, быстрыми действиями приложений, справкой по настройке или упоминаниями.",
   "flows.actionInput.copilot.run.start.businessCalendar.hint":
     "Укажите доступный рабочий календарь, по умолчанию последняя версия. Без него рабочие дни не учитываются.",
   "flows.actionInput.copilot.run.start.chatAction.hint":
@@ -2144,7 +2147,7 @@ export default {
   "flows.actionInput.copilot.run.start.context.viewState.hint":
     "Укажите текущее содержимое экрана в формате исходного приложения.",
   "flows.actionInput.copilot.run.start.docAction.hint":
-    "Создайте сводку документа, проверьте или перепишите выделенное. Для нескольких источников укажите по порядку доступные документы в родном формате, от 2 до 20 на Диске. Встроенная сводка создаётся по подтверждённой редакции. Вставка подтверждается отдельно.",
+    "Создайте сводку документа, проверьте или перепишите выделенное. Для нескольких источников укажите по порядку доступные документы в собственном формате, от 2 до 20 на Диске. Встроенная сводка создаётся по подтверждённой редакции. Вставка подтверждается отдельно.",
   "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
     "Первый день недели только для этой задачи, от понедельника (1) до воскресенья (7). По умолчанию из ваших региональных настроек.",
   "flows.actionInput.copilot.run.start.input.hint":
@@ -2170,7 +2173,7 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.todayEvents": "Что у меня сегодня в календаре?",
   "flows.actionInput.copilot.run.start.starterAction.option.waitingApprovals": "Какие заявки ждут моего согласования?",
   "flows.actionInput.copilot.run.start.starterAction.option.projectOverview": "Показать активные проекты и сроки",
-  "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "Объясни настройки на этой странице.",
+  "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "Объясните настройки на этой странице.",
   "flows.actionInput.copilot.run.start.starterAction.option.adminAi": "Каким функциям ИИ ещё нужна модель?",
   "flows.actionInput.copilot.run.start.starterAction.option.adminReview":
     "Какие настройки организации стоит проверить в первую очередь?",
@@ -2183,7 +2186,7 @@ export default {
   "flows.actionInput.copilot.run.start.skills.hint":
     "Укажите ID своих включённых навыков или упомяните их через @ в запросе. Остальные пропускаются.",
   "flows.actionInput.copilot.run.start.slideAction.hint":
-    "Только текущий слайд, сохранённый заголовок или выделенное поле используются для сводки, предложений переформулировки или тезиса на каждый абзац. Без прямой правки.",
+    "Для сводки, вариантов переформулировки или тезисов по абзацам используется только текущий слайд, сохранённый заголовок или выделенное текстовое поле. Без прямой правки.",
   "flows.actionInput.copilot.run.start.sourceSelection.hint":
     "Для личного вопроса использовать только выбранные проекты, внешние аккаунты и типы источников рабочего пространства. Укажите точные ID из automation.connection.operations и knowledge.source.list.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
@@ -2241,7 +2244,7 @@ export default {
   "flows.actionInput.drive.approval.list.limit.hint": "Максимум возвращаемых запросов на согласование.",
   "flows.actionInput.drive.approval.list.role.hint":
     "Выберите свои запросы, ожидающие моего решения или уже рассмотренные мной.",
-  "flows.actionInput.drive.approval.list.role.option.awaiting": "На моей проверке",
+  "flows.actionInput.drive.approval.list.role.option.awaiting": "Ожидают моего решения",
   "flows.actionInput.drive.approval.list.role.option.decided": "Обработанные мной",
   "flows.actionInput.drive.approval.list.role.option.requested": "Мои запросы",
   "flows.actionInput.drive.approval.list.status.hint": "Необязательный фильтр по статусу.",
@@ -2323,7 +2326,7 @@ export default {
   "flows.actionInput.drive.file.lock.id.hint": "Идентификатор блокируемого файла.",
   "flows.actionInput.drive.file.lock.reason.hint": "Можно указать причину блокировки.",
   "flows.actionInput.drive.file.move.batch.folder.hint":
-    "Идентификатор целевой папки или общего диска. null означает корневую папку «Мои файлы».",
+    "Идентификатор целевой папки или общего диска. null означает корень «Моего диска».",
   "flows.actionInput.drive.file.part.fromimage.id.hint": "Возьмите идентификатор файла или папки из списка файлов.",
   "flows.actionInput.drive.file.part.fromimage.source.hint": "Возьмите идентификатор файла или папки из списка файлов.",
   "flows.actionInput.drive.file.part.get.id.hint": "Возьмите идентификатор файла из списка файлов.",
@@ -2350,7 +2353,7 @@ export default {
   "flows.actionInput.drive.file.search.language.hint":
     "Язык поиска, если его нельзя определить по письменности. По умолчанию используется язык интерфейса.",
   "flows.actionInput.drive.file.search.limit.hint": "Максимальное число возвращаемых файлов, по умолчанию 100.",
-  "flows.actionInput.drive.file.search.location.hint": "Выберите «Мои файлы», «Доступные мне» или «Общие диски».",
+  "flows.actionInput.drive.file.search.location.hint": "Выберите «Мой диск», «Доступные мне» или «Общие диски».",
   "flows.actionInput.drive.file.search.location.label": "Область поиска",
   "flows.actionInput.drive.file.search.modifiedAfter.hint":
     "Изменены в этот день или позднее в указанном часовом поясе, формат YYYY-MM-DD.",
@@ -2374,7 +2377,7 @@ export default {
     "Используйте часовой пояс IANA. По умолчанию берётся ваш пояс, а если он не задан — UTC.",
   "flows.actionInput.drive.file.search.trashed.hint": "Показать только файлы из корзины. По умолчанию они исключены.",
   "flows.actionInput.drive.file.search.type.hint":
-    "Фильтровать по типу. Тип загруженного файла определяет его редактор. Например, XLSX — это таблица.",
+    "Фильтровать по типу. Загруженные файлы определяются по типу редактора — например, XLSX относится к таблицам.",
   "flows.actionInput.drive.file.sent.list.id.hint": "Возьмите идентификатор файла из списка файлов.",
   "flows.actionInput.drive.file.space.free.id.hint": "Возьмите идентификатор файла из списка файлов.",
   "flows.actionInput.drive.file.space.get.id.hint": "Возьмите идентификатор файла из списка файлов.",
@@ -2413,37 +2416,36 @@ export default {
   "flows.actionInput.drive.source.browse.provider.hint":
     "Укажите идентификатор Nextcloud из списка источников (nextcloud).",
   "flows.actionInput.drive.source.mount.openWith.hint":
-    "Выберите редактор для открытия файла только для чтения. По умолчанию файл отображается как обычный загруженный файл.",
+    "Выберите редактор для открытия файла только для чтения. По умолчанию он отображается как обычный загруженный файл.",
   "flows.actionInput.drive.source.mount.path.hint": "Укажите путь к файлу, полученный при просмотре источника.",
   "flows.actionInput.drive.source.mount.provider.hint":
     "Укажите идентификатор Nextcloud из списка источников (nextcloud).",
-  "flows.actionInput.drive.source.unmount.id.hint": "Возьмите идентификатор подключённого файла из списка файлов.",
-  "flows.actionInput.forms.ai.draft.create.hint": "Сразу создать на Диске форму и связанную с ней умную таблицу.",
+  "flows.actionInput.drive.source.unmount.id.hint": "Получите идентификатор подключённого файла из списка файлов.",
+  "flows.actionInput.forms.ai.draft.create.hint": "Сразу создать на Диске форму и связанную с ней Базу.",
   "flows.actionInput.forms.ai.draft.folder.hint": "Если создаёте сразу, можно указать идентификатор папки на Диске.",
   "flows.actionInput.forms.ai.draft.language.hint": "Можно указать тег целевого языка, например zh-CN.",
-  "flows.actionInput.forms.ai.draft.prompt.hint": "Опишите форму или тест для черновика.",
-  "flows.actionInput.forms.ai.draft.quiz.hint": "Создать проверяемый тест с баллами и правильными ответами.",
+  "flows.actionInput.forms.ai.draft.prompt.hint": "Опишите форму или тест для создания черновика.",
+  "flows.actionInput.forms.ai.draft.quiz.hint": "Создать оцениваемый тест с баллами и правильными ответами.",
   "flows.actionInput.forms.ai.suggest.formId.hint":
     "Укажите идентификатор формы, для которой нужно предложить вопросы или варианты ответов.",
   "flows.actionInput.forms.ai.suggest.goal.hint": "Можно описать цель или аудиторию дополнительных вопросов.",
   "flows.actionInput.forms.ai.suggest.questionId.hint":
-    "Укажите идентификатор вопроса с одним, несколькими ответами или раскрывающимся списком, чтобы получить только новые варианты ответов без новых вопросов.",
+    "Укажите идентификатор вопроса с выбором одного или нескольких вариантов либо с раскрывающимся списком, чтобы получить только новые варианты без добавления вопросов.",
   "flows.actionInput.forms.ai.summarize.formId.hint": "Укажите идентификатор формы, ответы на которую нужно обобщить.",
   "flows.actionInput.forms.form.create.baseFileId.hint":
-    "Можно указать идентификатор файла существующей умной таблицы для привязки.",
+    "Можно указать идентификатор файла существующей Базы для привязки.",
   "flows.actionInput.forms.form.create.description.hint": "Можно добавить описание формы для респондентов.",
-  "flows.actionInput.forms.form.create.folder.hint":
-    "Можно выбрать папку для создания формы и связанной умной таблицы.",
+  "flows.actionInput.forms.form.create.folder.hint": "Можно выбрать папку для создания формы и связанной Базы.",
   "flows.actionInput.forms.form.create.fromAiDraft.hint":
     "При создании формы из принятого черновика ИИ отметить, что форма создана с помощью ИИ.",
   "flows.actionInput.forms.form.create.fromAiDraft.label": "Создать из черновика ИИ",
   "flows.actionInput.forms.form.create.postSubmit.hint":
-    "Можно настроить подтверждение отправки, отправку копии ответов и возможность ответить повторно.",
+    "Можно настроить сообщение о подтверждении, отправку копии ответов и возможность ответить повторно.",
   "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "Принимать ли новые ответы.",
   "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
-    "Разрешить вошедшим пользователям менять свои ответы до закрытия формы или блокировки оценок.",
+    "Разрешить авторизованным пользователям менять свои ответы до закрытия формы или блокировки оценок.",
   "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
-    "Вошедшие участники отвечают анонимно. HMAC-SHA256 предотвращает повторные отправки.",
+    "Авторизованные участники отвечают анонимно. HMAC-SHA256 предотвращает повторную отправку.",
   "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "Если выбраны отделы, укажите нужные.",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "При выборе групп укажите их ID.",
   "flows.actionInput.forms.form.create.publishing.audience.kind.hint":
@@ -2460,7 +2462,7 @@ export default {
   "flows.actionInput.forms.form.create.publishing.maxResponses.hint":
     "Прекратить сбор после получения этого числа ответов.",
   "flows.actionInput.forms.form.create.publishing.notifyOwners.hint":
-    "Уведомлять владельца формы в рабочей области о новых ответах.",
+    "Уведомлять владельца формы в рабочем пространстве о новых ответах.",
   "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
     "Укажите идентификаторы видимых вопросов, допустимых в ссылках с предзаполнением.",
   "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint":
@@ -2471,8 +2473,7 @@ export default {
     "Разрешить выбрать «Другое» и ввести свой текст.",
   "flows.actionInput.forms.form.create.questions.item.attachments.hint":
     "Укажите идентификатор и имя файла на Диске. Прикрепление файла не меняет права общего доступа.",
-  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint":
-    "Укажите идентификатор связанного поля умной таблицы.",
+  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint": "Укажите идентификатор связанного поля Базы.",
   "flows.actionInput.forms.form.create.questions.item.currencyCode.hint":
     "Для денежных сумм используйте код валюты ISO из 3 букв.",
   "flows.actionInput.forms.form.create.questions.item.description.hint": "Можно добавить подсказку.",
@@ -2484,7 +2485,7 @@ export default {
     "Укажите строки сетки с одним или несколькими вариантами ответа.",
   "flows.actionInput.forms.form.create.questions.item.id.hint": "Укажите постоянный идентификатор вопроса.",
   "flows.actionInput.forms.form.create.questions.item.image.hint":
-    "Укажите альтернативный текст иллюстрации и HTTP(S)-адрес или URL данных растрового изображения. Для изображений вариантов ответа формат тот же.",
+    "Укажите альтернативный текст изображения и HTTP(S)-адрес или data URL растрового изображения. Для изображений вариантов ответа формат такой же.",
   "flows.actionInput.forms.form.create.questions.item.includeTime.hint": "Включать ли время в вопрос о дате.",
   "flows.actionInput.forms.form.create.questions.item.includeYear.hint": "Включать ли год в вопрос о дате.",
   "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint":
@@ -2499,7 +2500,7 @@ export default {
   "flows.actionInput.forms.form.create.questions.item.linkedField.hint":
     "Привязать указанное существующее поле, сохранив имя, тип и параметры столбца.",
   "flows.actionInput.forms.form.create.questions.item.options.hint":
-    "Укажите варианты ответов для вопросов с одним, несколькими ответами или раскрывающимся списком.",
+    "Укажите варианты ответов для вопросов с выбором одного или нескольких вариантов либо с раскрывающимся списком.",
   "flows.actionInput.forms.form.create.questions.item.order.hint": "Задайте порядок отображения в разделе.",
   "flows.actionInput.forms.form.create.questions.item.quiz.hint":
     "Настройте баллы, правильные ответы, обратную связь и ручную проверку.",
@@ -2518,7 +2519,7 @@ export default {
     "Перемешивать ли варианты ответа для респондентов.",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "Введите текст вопроса.",
   "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
-    "Для каждой строки укажите конец каждого фрагмента в кодовых единицах UTF-16, не включая конечную позицию. Доступны полужирный шрифт, курсив, подчёркивание и ссылки HTTP(S).",
+    "Для каждой строки укажите конечную позицию фрагмента в кодовых единицах UTF-16 (не включая её). Доступны полужирный шрифт, курсив, подчёркивание и ссылки HTTP(S).",
   "flows.actionInput.forms.form.create.questions.item.type.hint": "Выберите один из 19 поддерживаемых типов вопросов.",
   "flows.actionInput.forms.form.create.questions.item.validation.hint":
     "Можно задать ограничения на числа, длину, формат, количество выбранных вариантов и файлы или использовать регулярное выражение.",
@@ -2539,8 +2540,8 @@ export default {
   "flows.actionInput.forms.form.create.sections.item.order.hint": "Порядок отображения начинается с 0.",
   "flows.actionInput.forms.form.create.sections.item.title.hint": "Заголовок раздела вверху страницы.",
   "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
-    "Для каждой строки укажите конец каждого фрагмента в кодовых единицах UTF-16, не включая конечную позицию. Доступны полужирный шрифт, курсив, подчёркивание и ссылки HTTP(S).",
-  "flows.actionInput.forms.form.create.tableId.hint": "Можно указать идентификатор или имя таблицы в умной таблице.",
+    "Для каждой строки укажите конечную позицию фрагмента в кодовых единицах UTF-16 (не включая её). Доступны полужирный шрифт, курсив, подчёркивание и ссылки HTTP(S).",
+  "flows.actionInput.forms.form.create.tableId.hint": "Можно указать идентификатор или имя таблицы в Базе.",
   "flows.actionInput.forms.form.create.templateId.hint":
     "Можно выбрать идентификатор начального шаблона из списка шаблонов.",
   "flows.actionInput.forms.form.create.theme.hint":
@@ -2548,10 +2549,10 @@ export default {
   "flows.actionInput.forms.form.create.title.hint": "Укажите название новой формы.",
   "flows.actionInput.forms.form.delete.id.hint": "Идентификатор удаляемой формы.",
   "flows.actionInput.forms.form.fields.baseFileId.hint":
-    "Укажите идентификатор файла умной таблицы, которую можете редактировать.",
+    "Укажите идентификатор файла Базы, доступной вам для редактирования.",
   "flows.actionInput.forms.form.fields.tableId.hint":
     "Укажите идентификатор таблицы. Если поле пустое, используется первая таблица.",
-  "flows.actionInput.forms.form.get.id.hint": "Возьмите идентификатор формы или файла из соответствующего списка.",
+  "flows.actionInput.forms.form.get.id.hint": "Получите идентификатор формы или файла из соответствующего списка.",
   "flows.actionInput.forms.form.list.status.hint": "Можно отфильтровать черновики, опубликованные или закрытые формы.",
   "flows.actionInput.forms.form.publish.audience.departments.hint": "Если выбраны отделы, укажите нужные.",
   "flows.actionInput.forms.form.publish.audience.groupIds.hint": "При выборе групп укажите их ID.",
@@ -2564,9 +2565,9 @@ export default {
   "flows.actionInput.forms.form.publish.id.hint": "Идентификатор публикуемой формы.",
   "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "Принимать ли новые ответы.",
   "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
-    "Разрешить вошедшим пользователям менять свои ответы до закрытия формы или блокировки оценок.",
+    "Разрешить авторизованным пользователям менять свои ответы до закрытия формы или блокировки оценок.",
   "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
-    "Вошедшие участники отвечают анонимно. HMAC-SHA256 предотвращает повторные отправки.",
+    "Авторизованные участники отвечают анонимно. HMAC-SHA256 предотвращает повторную отправку.",
   "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "Если выбраны отделы, укажите нужные.",
   "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "При выборе групп укажите их ID.",
   "flows.actionInput.forms.form.publish.publishing.audience.kind.hint":
@@ -2583,14 +2584,14 @@ export default {
   "flows.actionInput.forms.form.publish.publishing.maxResponses.hint":
     "Прекратить сбор после получения этого числа ответов.",
   "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint":
-    "Уведомлять владельца формы в рабочей области о новых ответах.",
+    "Уведомлять владельца формы в рабочем пространстве о новых ответах.",
   "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
     "Укажите идентификаторы видимых вопросов, допустимых в ссылках с предзаполнением.",
   "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint":
     "Перемешивать вопросы для каждого респондента.",
   "flows.actionInput.forms.form.unpublish.id.hint": "Идентификатор формы для снятия с публикации или закрытия.",
   "flows.actionInput.forms.form.unpublish.lockRecords.hint":
-    "При закрытии отправленные записи умной таблицы по умолчанию становятся доступны только для чтения.",
+    "При закрытии отправленные записи Базы по умолчанию становятся доступны только для чтения.",
   "flows.actionInput.forms.form.unpublish.status.hint": "По умолчанию форма закрывается.",
   "flows.actionInput.forms.form.update.description.hint": "Введите обновлённое описание формы.",
   "flows.actionInput.forms.form.update.expectedVersion.hint":
@@ -2599,9 +2600,9 @@ export default {
   "flows.actionInput.forms.form.update.postSubmit.hint": "Укажите обновлённые настройки подтверждения отправки.",
   "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "Принимать ли новые ответы.",
   "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
-    "Разрешить вошедшим пользователям менять свои ответы до закрытия формы или блокировки оценок.",
+    "Разрешить авторизованным пользователям менять свои ответы до закрытия формы или блокировки оценок.",
   "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
-    "Вошедшие участники отвечают анонимно. HMAC-SHA256 предотвращает повторные отправки.",
+    "Авторизованные участники отвечают анонимно. HMAC-SHA256 предотвращает повторную отправку.",
   "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "Если выбраны отделы, укажите нужные.",
   "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "При выборе групп укажите их ID.",
   "flows.actionInput.forms.form.update.publishing.audience.kind.hint":
@@ -2618,19 +2619,17 @@ export default {
   "flows.actionInput.forms.form.update.publishing.maxResponses.hint":
     "Прекратить сбор после получения этого числа ответов.",
   "flows.actionInput.forms.form.update.publishing.notifyOwners.hint":
-    "Уведомлять владельца формы в рабочей области о новых ответах.",
+    "Уведомлять владельца формы в рабочем пространстве о новых ответах.",
   "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
     "Укажите идентификаторы видимых вопросов, допустимых в ссылках с предзаполнением.",
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint":
     "Перемешивать вопросы для каждого респондента.",
-  "flows.actionInput.forms.form.update.questions.hint":
-    "Каждый обновлённый вопрос соответствует одному полю умной таблицы и наоборот.",
+  "flows.actionInput.forms.form.update.questions.hint": "Обновлённые вопросы однозначно соответствуют полям Базы.",
   "flows.actionInput.forms.form.update.questions.item.allowOther.hint":
     "Разрешить выбрать «Другое» и ввести свой текст.",
   "flows.actionInput.forms.form.update.questions.item.attachments.hint":
     "Укажите идентификатор и имя файла на Диске. Прикрепление файла не меняет права общего доступа.",
-  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint":
-    "Укажите идентификатор связанного поля умной таблицы.",
+  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "Укажите идентификатор связанного поля Базы.",
   "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
     "Для денежных сумм используйте код валюты ISO из 3 букв.",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "Можно добавить подсказку.",
@@ -2642,7 +2641,7 @@ export default {
     "Укажите строки сетки с одним или несколькими вариантами ответа.",
   "flows.actionInput.forms.form.update.questions.item.id.hint": "Укажите постоянный идентификатор вопроса.",
   "flows.actionInput.forms.form.update.questions.item.image.hint":
-    "Укажите альтернативный текст иллюстрации и HTTP(S)-адрес или URL данных растрового изображения. Для изображений вариантов ответа формат тот же.",
+    "Укажите альтернативный текст изображения и HTTP(S)-адрес или data URL растрового изображения. Для изображений вариантов ответа формат такой же.",
   "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "Включать ли время в вопрос о дате.",
   "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "Включать ли год в вопрос о дате.",
   "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
@@ -2657,7 +2656,7 @@ export default {
   "flows.actionInput.forms.form.update.questions.item.linkedField.hint":
     "Привязать указанное существующее поле, сохранив имя, тип и параметры столбца.",
   "flows.actionInput.forms.form.update.questions.item.options.hint":
-    "Укажите варианты ответов для вопросов с одним, несколькими ответами или раскрывающимся списком.",
+    "Укажите варианты ответов для вопросов с выбором одного или нескольких вариантов либо с раскрывающимся списком.",
   "flows.actionInput.forms.form.update.questions.item.order.hint": "Задайте порядок отображения в разделе.",
   "flows.actionInput.forms.form.update.questions.item.quiz.hint":
     "Настройте баллы, правильные ответы, обратную связь и ручную проверку.",
@@ -2676,7 +2675,7 @@ export default {
     "Перемешивать ли варианты ответа для респондентов.",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "Введите текст вопроса.",
   "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
-    "Для каждой строки укажите конец каждого фрагмента в кодовых единицах UTF-16, не включая конечную позицию. Доступны полужирный шрифт, курсив, подчёркивание и ссылки HTTP(S).",
+    "Для каждой строки укажите конечную позицию фрагмента в кодовых единицах UTF-16 (не включая её). Доступны полужирный шрифт, курсив, подчёркивание и ссылки HTTP(S).",
   "flows.actionInput.forms.form.update.questions.item.type.hint": "Выберите один из 19 поддерживаемых типов вопросов.",
   "flows.actionInput.forms.form.update.questions.item.validation.hint":
     "Можно задать ограничения на числа, длину, формат, количество выбранных вариантов и файлы или использовать регулярное выражение.",
@@ -2696,20 +2695,20 @@ export default {
   "flows.actionInput.forms.form.update.sections.item.order.hint": "Порядок отображения начинается с 0.",
   "flows.actionInput.forms.form.update.sections.item.title.hint": "Заголовок раздела вверху страницы.",
   "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
-    "Для каждой строки укажите конец каждого фрагмента в кодовых единицах UTF-16, не включая конечную позицию. Доступны полужирный шрифт, курсив, подчёркивание и ссылки HTTP(S).",
+    "Для каждой строки укажите конечную позицию фрагмента в кодовых единицах UTF-16 (не включая её). Доступны полужирный шрифт, курсив, подчёркивание и ссылки HTTP(S).",
   "flows.actionInput.forms.form.update.theme.hint":
     "Настройте цвета темы, изображение шапки, форматирование и вложения. Шрифт и размер заголовка, вопросов и текста задаются отдельно.",
-  "flows.actionInput.forms.form.update.title.hint": "Новый заголовок формы.",
+  "flows.actionInput.forms.form.update.title.hint": "Укажите новое название формы.",
   "flows.actionInput.forms.quiz.grade.grades.hint":
     "Для каждого идентификатора вопроса укажите баллы и при желании комментарий. Баллы не должны превышать максимум за вопрос.",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint": "Сразу открыть оценку респонденту и отправить уведомление.",
   "flows.actionInput.forms.quiz.grade.responseId.hint": "Укажите идентификатор ответа на тест для проверки.",
   "flows.actionInput.forms.quiz.release.formId.hint": "Укажите идентификатор формы теста для публикации оценок.",
   "flows.actionInput.forms.quiz.release.responseIds.hint":
-    "Можно указать идентификаторы ответов. По умолчанию публикуются все ещё не опубликованные оценки.",
+    "Можно указать идентификаторы ответов. По умолчанию публикуются все неопубликованные оценки.",
   "flows.actionInput.forms.response.delete.id.hint": "Идентификатор удаляемого ответа.",
   "flows.actionInput.forms.response.get.id.hint":
-    "Возьмите идентификатор ответа из списка ответов или раздела «Мои ответы».",
+    "Получите идентификатор ответа из списка ответов или раздела «Мои ответы».",
   "flows.actionInput.forms.response.list.formId.hint": "Укажите идентификатор формы для просмотра списка ответов.",
   "flows.actionInput.forms.response.list.limit.hint": "По умолчанию 100 записей на странице.",
   "flows.actionInput.forms.response.list.offset.hint": "Смещение при разбивке на страницы по умолчанию равно 0.",
@@ -2794,8 +2793,8 @@ export default {
     "Введите краткие сведения о себе или подпись. Пустая строка очищает поле.",
   "flows.actionInput.identity.account.profile.update.name.hint": "Укажите новое отображаемое имя.",
   "flows.actionInput.identity.activity.list.agent.hint":
-    "Возьмите идентификатор агента или приложения из списка агентов.",
-  "flows.actionInput.identity.activity.list.before.hint": "Используйте курсор next, полученный с предыдущей страницей.",
+    "Получите идентификатор агента или приложения из списка агентов.",
+  "flows.actionInput.identity.activity.list.before.hint": "Используйте курсор next, полученный на предыдущей странице.",
   "flows.actionInput.identity.activity.list.delegation.hint":
     "Просмотреть действия по идентификатору назначения или делегирования.",
   "flows.actionInput.identity.activity.list.limit.hint": "По умолчанию возвращается 20 задач.",
@@ -2812,16 +2811,16 @@ export default {
     "Укажите идентификатор локальной установки из субъекта события упоминания.",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "Идентификатор события упоминания",
   "flows.actionInput.knowledge.answer.asOf.hint":
-    "Укажите время в формате ISO 8601 или метку времени в миллисекундах для поиска фрагментов и фактов, действительных на тот момент.",
+    "Укажите время в формате ISO 8601 или метку времени в миллисекундах для поиска фрагментов и фактов, действительных на указанный момент.",
   "flows.actionInput.knowledge.answer.entity.hint":
-    "По идентификатору сущности ограничить результаты соответствующим ресурсом и подтверждающими его источниками.",
+    "Ограничить результаты по идентификатору сущности соответствующим ресурсом и подтверждающими его источниками.",
   "flows.actionInput.knowledge.answer.entityType.hint": "Искать только фрагменты указанного видимого типа онтологии.",
   "flows.actionInput.knowledge.answer.expandEntities.hint":
     "Добавить на первую страницу видимые подсказки с прямой связью. По умолчанию отключено.",
   "flows.actionInput.knowledge.answer.knownAt.hint":
-    "Укажите время в формате ISO 8601 или метку времени в миллисекундах для поиска фрагментов и фактов, известных рабочей области на тот момент.",
+    "Укажите время в формате ISO 8601 или метку времени в миллисекундах для поиска фрагментов и фактов, известных рабочему пространству на указанный момент.",
   "flows.actionInput.knowledge.answer.limit.hint": "Максимум фрагментов для модели, по умолчанию 8.",
-  "flows.actionInput.knowledge.answer.person.hint": "ID пользователя или адрес почты, подтверждённый источником.",
+  "flows.actionInput.knowledge.answer.person.hint": "ID пользователя или адрес почты, подтверждённые источником.",
   "flows.actionInput.knowledge.entity.get.asOf.hint":
     "Момент действия в битемпоральном графе в формате ISO 8601 или в миллисекундах с начала эпохи Unix.",
   "flows.actionInput.knowledge.entity.get.id.hint":
@@ -2869,7 +2868,7 @@ export default {
     "Можно связать с ID пользователя для удаления данных по запросу.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "Можно дословно процитировать источник.",
   "flows.actionInput.knowledge.fact.record.source.hint":
-    "Укажите в подтверждение доступный вам сейчас ресурс рабочего пространства.",
+    "Укажите доступный вам ресурс рабочего пространства в качестве подтверждения.",
   "flows.actionInput.knowledge.fact.record.sourceModule.hint": "Можно указать модуль, объявляющий исходный ресурс.",
   "flows.actionInput.knowledge.fact.record.sourceTime.hint":
     "Можно указать время в ISO 8601 или миллисекундах с начала эпохи Unix.",
@@ -2880,7 +2879,7 @@ export default {
   "flows.actionInput.knowledge.fact.record.validFrom.hint":
     "Начало действия. Если не задано, определяется по тексту или времени источника.",
   "flows.actionInput.knowledge.fact.record.validTo.hint":
-    "Конец действия не включается. Для бессрочного действия укажите null.",
+    "Окончание срока действия (не включается). Для бессрочного действия укажите null.",
   "flows.actionInput.knowledge.fact.record.value.hint": "Введите значение факта в понятной форме.",
   "flows.actionInput.knowledge.fact.record.valueJson.hint": "Можно указать структурированное значение JSON.",
   "flows.actionInput.knowledge.facts.list.asOf.hint":
@@ -2908,15 +2907,15 @@ export default {
   "flows.actionInput.knowledge.ontology.graph.version.hint":
     "Укажите опубликованную версию онтологии. По умолчанию видны текущие термины и черновики.",
   "flows.actionInput.knowledge.search.asOf.hint":
-    "Укажите время в формате ISO 8601 или метку времени в миллисекундах для поиска фрагментов и фактов, действительных на тот момент.",
+    "Укажите время в формате ISO 8601 или метку времени в миллисекундах для поиска фрагментов и фактов, действительных на указанный момент.",
   "flows.actionInput.knowledge.search.entity.hint":
-    "По идентификатору сущности ограничить результаты соответствующим ресурсом и подтверждающими его источниками.",
+    "Ограничить результаты по идентификатору сущности соответствующим ресурсом и подтверждающими его источниками.",
   "flows.actionInput.knowledge.search.entityType.hint": "Искать только фрагменты указанного видимого типа онтологии.",
   "flows.actionInput.knowledge.search.expandEntities.hint":
     "Добавить на первую страницу видимые подсказки с прямой связью. По умолчанию отключено.",
   "flows.actionInput.knowledge.search.knownAt.hint":
-    "Укажите время в формате ISO 8601 или метку времени в миллисекундах для поиска фрагментов и фактов, известных рабочей области на тот момент.",
-  "flows.actionInput.knowledge.search.person.hint": "ID пользователя или адрес почты, подтверждённый источником.",
+    "Укажите время в формате ISO 8601 или метку времени в миллисекундах для поиска фрагментов и фактов, известных рабочему пространству на указанный момент.",
+  "flows.actionInput.knowledge.search.person.hint": "ID пользователя или адрес почты, подтверждённые источником.",
   "flows.actionInput.label.accentColor": "Акцентный цвет",
   "flows.actionInput.label.accept": "Принять приглашение",
   "flows.actionInput.label.accepted": "Принято",
@@ -2941,9 +2940,9 @@ export default {
   "flows.actionInput.label.address": "Адрес",
   "flows.actionInput.label.addresses": "Список адресов",
   "flows.actionInput.label.adjustments": "Изменение времени записи по датам",
-  "flows.actionInput.label.adminContext": "Контекст консоли администратора",
+  "flows.actionInput.label.adminContext": "Контекст администратора",
   "flows.actionInput.label.admit": "Разрешить присоединиться",
-  "flows.actionInput.label.admitGroups": "Группы с правом присоединиться",
+  "flows.actionInput.label.admitGroups": "Группы, которым разрешено присоединиться",
   "flows.actionInput.label.admitRule": "Правило допуска",
   "flows.actionInput.label.advanceDays": "За сколько дней можно записаться",
   "flows.actionInput.label.affected": "Область воздействия",
@@ -2956,12 +2955,12 @@ export default {
   "flows.actionInput.label.aiOutputId": "Идентификатор результата ИИ",
   "flows.actionInput.label.all": "Все",
   "flows.actionInput.label.allow": "Разрешить",
-  "flows.actionInput.label.allowAttendingAgents": "Разрешить агентам участвовать вместо участников",
+  "flows.actionInput.label.allowAttendingAgents": "Разрешить агентам участвовать вместо пользователей",
   "flows.actionInput.label.allowCrossDepartmentRequests": "Разрешить запросы между отделами",
   "flows.actionInput.label.allowCrossOrganizationRequests": "Разрешить запросы между организациями",
   "flows.actionInput.label.allowEditAfterSubmit": "Разрешить редактирование после отправки",
   "flows.actionInput.label.allowExternal": "Разрешить присоединяться внешним участникам",
-  "flows.actionInput.label.allowGuests": "Разрешить гостям",
+  "flows.actionInput.label.allowGuests": "Разрешить участие гостей",
   "flows.actionInput.label.allowNonMembers": "Разрешить доступ тем, кто не является участником",
   "flows.actionInput.label.allowOther": "Разрешить ответ «Другое»",
   "flows.actionInput.label.allowP0OutsideHours": "Разрешить срочные уведомления в нерабочее время",
@@ -3028,8 +3027,8 @@ export default {
   "flows.actionInput.label.autoDecline": "Автоматически отклонять",
   "flows.actionInput.label.backoffMs": "Интервал между попытками (мс)",
   "flows.actionInput.label.base": "Исходная редакция",
-  "flows.actionInput.label.baseFieldId": "Идентификатор поля связанной умной таблицы",
-  "flows.actionInput.label.baseFileId": "Идентификатор файла умной таблицы",
+  "flows.actionInput.label.baseFieldId": "Идентификатор поля связанной Базы",
+  "flows.actionInput.label.baseFileId": "Идентификатор файла Базы",
   "flows.actionInput.label.baseVersion": "Базовая версия",
   "flows.actionInput.label.baselineModel": "Базовая модель",
   "flows.actionInput.label.basis": "Основание",
@@ -3048,7 +3047,7 @@ export default {
   "flows.actionInput.label.body": "Основной текст",
   "flows.actionInput.label.bold": "Полужирный",
   "flows.actionInput.label.booking": "Бронирование",
-  "flows.actionInput.label.breakerState": "Состояние автоматического выключателя",
+  "flows.actionInput.label.breakerState": "Состояние размыкателя (circuit breaker)",
   "flows.actionInput.label.briefId": "Идентификатор сводки",
   "flows.actionInput.label.briefSummary": "Краткое содержание сводки",
   "flows.actionInput.label.broughtForwardReason": "Причина переноса на более ранний срок",
@@ -3064,7 +3063,7 @@ export default {
   "flows.actionInput.label.calculationLocale": "Региональные настройки вычислений",
   "flows.actionInput.label.calculationTimeZone": "Часовой пояс для вычислений",
   "flows.actionInput.label.calendar": "Календарь",
-  "flows.actionInput.label.calendarEvent": "Мероприятия календаря",
+  "flows.actionInput.label.calendarEvent": "Мероприятие календаря",
   "flows.actionInput.label.calendarId": "Идентификатор календаря",
   "flows.actionInput.label.calendars": "Список календарей",
   "flows.actionInput.label.call": "Звонок",
@@ -3096,7 +3095,7 @@ export default {
   "flows.actionInput.label.choiceIndices": "Индексы вариантов",
   "flows.actionInput.label.choices": "Варианты",
   "flows.actionInput.label.chosenOptionIndex": "Индекс выбранного варианта",
-  "flows.actionInput.label.citations": "Ссылки",
+  "flows.actionInput.label.citations": "Ссылки на источники",
   "flows.actionInput.label.clearConversation": "Очистить историю беседы",
   "flows.actionInput.label.clearDueDate": "Убрать срок",
   "flows.actionInput.label.clearOwner": "Убрать ответственного",
@@ -3249,8 +3248,8 @@ export default {
   "flows.actionInput.label.draftComment": "Добавить предложенный комментарий рецензента",
   "flows.actionInput.label.draftedByModel": "Черновик подготовлен моделью",
   "flows.actionInput.label.driftSummary": "Сводка отклонений",
-  "flows.actionInput.label.driveFile": "Файлы на Диске",
-  "flows.actionInput.label.driveFileId": "Идентификатор файла на диске",
+  "flows.actionInput.label.driveFile": "Файл на Диске",
+  "flows.actionInput.label.driveFileId": "Идентификатор файла на Диске",
   "flows.actionInput.label.driver": "Инициатор процесса",
   "flows.actionInput.label.driverKind": "Тип инициатора процесса",
   "flows.actionInput.label.driverName": "Название инициатора процесса",
@@ -3263,8 +3262,8 @@ export default {
   "flows.actionInput.label.dueTimeZone": "Часовой пояс срока",
   "flows.actionInput.label.duplicate": "Копировать",
   "flows.actionInput.label.duplicateVersion": "Номер версии дубликата контакта",
-  "flows.actionInput.label.duration": "Срок действия",
-  "flows.actionInput.label.durationMinutes": "Минуты",
+  "flows.actionInput.label.duration": "Длительность",
+  "flows.actionInput.label.durationMinutes": "Длительность (минуты)",
   "flows.actionInput.label.durationMs": "Длительность (мс)",
   "flows.actionInput.label.durationSeconds": "Длительность (секунды)",
   "flows.actionInput.label.duties": "Обязанности",
@@ -3277,7 +3276,7 @@ export default {
   "flows.actionInput.label.effect": "Последствие действия",
   "flows.actionInput.label.effectiveAt": "Время вступления в силу",
   "flows.actionInput.label.effectiveFrom": "Действует с",
-  "flows.actionInput.label.effectiveUntil": "Дата прекращения действия",
+  "flows.actionInput.label.effectiveUntil": "Действует до",
   "flows.actionInput.label.element": "Элемент",
   "flows.actionInput.label.elementId": "Идентификатор элемента",
   "flows.actionInput.label.elevateToP0Hours": "За сколько часов повысить приоритет до срочного",
@@ -3317,7 +3316,7 @@ export default {
   "flows.actionInput.label.evidence": "Подтверждения",
   "flows.actionInput.label.evidenceId": "Идентификатор подтверждения",
   "flows.actionInput.label.exact": "Точный текст цитаты",
-  "flows.actionInput.label.example": "Образец",
+  "flows.actionInput.label.example": "Пример",
   "flows.actionInput.label.exceptionReason": "Причина исключения",
   "flows.actionInput.label.exceptionScope": "Область исключения",
   "flows.actionInput.label.exceptions": "Список дат-исключений",
@@ -3339,12 +3338,12 @@ export default {
   "flows.actionInput.label.expectedVersions": "Список ожидаемых версий",
   "flows.actionInput.label.expectedWorkspace": "Ожидаемое рабочее пространство",
   "flows.actionInput.label.expiresAt": "Время истечения срока",
-  "flows.actionInput.label.explanation": "Описание",
+  "flows.actionInput.label.explanation": "Пояснение",
   "flows.actionInput.label.exportToDoc": "Экспортировать в документ",
   "flows.actionInput.label.extend": "Продлить",
   "flows.actionInput.label.extensions": "Расширения",
   "flows.actionInput.label.externalAccountLabel": "Имя внешнего аккаунта",
-  "flows.actionInput.label.externalRecord": "Внешние записи",
+  "flows.actionInput.label.externalRecord": "Внешняя запись",
   "flows.actionInput.label.externalRecords": "Список внешних записей",
   "flows.actionInput.label.extraFields": "Дополнительные поля",
   "flows.actionInput.label.extracted": "Извлечено моделью",
@@ -3373,32 +3372,32 @@ export default {
   "flows.actionInput.label.filename": "Имя файла",
   "flows.actionInput.label.files": "Файлы",
   "flows.actionInput.label.filledBy": "Данные для автозаполнения",
-  "flows.actionInput.label.filter": "Фильтры",
+  "flows.actionInput.label.filter": "Фильтр",
   "flows.actionInput.label.filters": "Список условий фильтрации",
   "flows.actionInput.label.find": "Текст для поиска",
   "flows.actionInput.label.findingId": "Идентификатор результата проверки",
   "flows.actionInput.label.fingerprint": "Отпечаток",
   "flows.actionInput.label.firstDayOfWeek": "Первый день недели",
   "flows.actionInput.label.flag": "Отметка о нарушении",
-  "flows.actionInput.label.flowRunId": "Идентификатор запуска процесса",
+  "flows.actionInput.label.flowRunId": "Идентификатор запуска потока",
   "flows.actionInput.label.focus": "На что обратить внимание при проверке",
   "flows.actionInput.label.folder": "Папка",
   "flows.actionInput.label.folderId": "Идентификатор папки",
   "flows.actionInput.label.folderMap": "Сопоставление папок",
   "flows.actionInput.label.followDevice": "Как на устройстве",
-  "flows.actionInput.label.followedFirst": "Сначала отслеживаемые цепочки",
+  "flows.actionInput.label.followedFirst": "Сначала отслеживаемые",
   "flows.actionInput.label.followedOnly": "Только отслеживаемые",
   "flows.actionInput.label.following": "Отслеживается",
   "flows.actionInput.label.followup": "Последующее действие",
   "flows.actionInput.label.font": "Шрифт",
-  "flows.actionInput.label.forAssistant": "Для помощника",
+  "flows.actionInput.label.forAssistant": "Для ассистента",
   "flows.actionInput.label.force": "Выполнить принудительно",
   "flows.actionInput.label.formId": "Идентификатор формы",
   "flows.actionInput.label.formValues": "Значения формы",
   "flows.actionInput.label.format": "Формат",
   "flows.actionInput.label.formatLocale": "Регион форматов",
   "flows.actionInput.label.formatted": "Адрес с форматированием",
-  "flows.actionInput.label.formula": "Формулы",
+  "flows.actionInput.label.formula": "Формула",
   "flows.actionInput.label.formulasChanged": "Количество изменённых формул",
   "flows.actionInput.label.free": "Свободно",
   "flows.actionInput.label.frequency": "Частота",
@@ -3510,7 +3509,7 @@ export default {
   "flows.actionInput.label.instruction": "Указание",
   "flows.actionInput.label.instructions": "Инструкции",
   "flows.actionInput.label.interpretation": "Слушать устный перевод",
-  "flows.actionInput.label.intro": "Описание",
+  "flows.actionInput.label.intro": "Краткое описание",
   "flows.actionInput.label.invitation": "Приглашение",
   "flows.actionInput.label.invited": "Допускать приглашённых без запроса",
   "flows.actionInput.label.invitees": "Приглашённые",
@@ -3540,8 +3539,8 @@ export default {
   "flows.actionInput.label.language": "Язык",
   "flows.actionInput.label.languages": "Список языков",
   "flows.actionInput.label.lastResponsibleMomentAt": "Крайний срок принятия решения",
-  "flows.actionInput.label.lastSeenAt": "Время последнего наблюдения",
-  "flows.actionInput.label.lastSeenStatus": "Последний наблюдаемый статус",
+  "flows.actionInput.label.lastSeenAt": "Время последнего просмотра",
+  "flows.actionInput.label.lastSeenStatus": "Статус при последнем просмотре",
   "flows.actionInput.label.latencyMs": "Задержка (мс)",
   "flows.actionInput.label.layout": "Макет",
   "flows.actionInput.label.layoutBlocks": "Блоки макета",
@@ -3606,7 +3605,7 @@ export default {
   "flows.actionInput.label.members": "Список участников",
   "flows.actionInput.label.membersCanEdit": "Разрешить участникам редактирование",
   "flows.actionInput.label.membersMayAdd": "Разрешить участникам добавлять других людей",
-  "flows.actionInput.label.mention": "Упоминания",
+  "flows.actionInput.label.mention": "Упоминание",
   "flows.actionInput.label.mentions": "Список упоминаний",
   "flows.actionInput.label.message": "Сообщение",
   "flows.actionInput.label.messageId": "Идентификатор сообщения",
@@ -3807,7 +3806,7 @@ export default {
   "flows.actionInput.label.publishApproval": "Согласование публикации",
   "flows.actionInput.label.publishing": "Настройки публикации",
   "flows.actionInput.label.purpose": "Назначение",
-  "flows.actionInput.label.push": "Пуш-уведомления",
+  "flows.actionInput.label.push": "Push-уведомления",
   "flows.actionInput.label.put": "Запись",
   "flows.actionInput.label.quality": "Качество",
   "flows.actionInput.label.query": "Запрос",
@@ -3844,7 +3843,7 @@ export default {
   "flows.actionInput.label.reasons": "Список причин",
   "flows.actionInput.label.receipt": "Подтверждение завершения",
   "flows.actionInput.label.recent": "Недавние записи",
-  "flows.actionInput.label.recipient": "Получатели",
+  "flows.actionInput.label.recipient": "Получатель",
   "flows.actionInput.label.recipientUserId": "Идентификатор получателя",
   "flows.actionInput.label.recipients": "Список получателей",
   "flows.actionInput.label.recommendation": "Рекомендация",
@@ -3856,7 +3855,7 @@ export default {
   "flows.actionInput.label.records": "Список записей",
   "flows.actionInput.label.recurrence": "Правило повторения",
   "flows.actionInput.label.recurrenceId": "Идентификатор экземпляра события",
-  "flows.actionInput.label.ref": "Ссылки",
+  "flows.actionInput.label.ref": "Ссылка",
   "flows.actionInput.label.refresh": "Обновить",
   "flows.actionInput.label.region": "Регион",
   "flows.actionInput.label.regionalDutiesConfirmed": "Региональные обязательства подтверждены",
@@ -3881,7 +3880,7 @@ export default {
   "flows.actionInput.label.replacement": "Содержимое для замены",
   "flows.actionInput.label.reply": "Ответить",
   "flows.actionInput.label.replyIn": "Куда отправить ответ",
-  "flows.actionInput.label.replyToCommentId": "Идентификатор комментируемого сообщения",
+  "flows.actionInput.label.replyToCommentId": "Идентификатор комментария для ответа",
   "flows.actionInput.label.repoId": "Идентификатор репозитория",
   "flows.actionInput.label.request": "Запрос",
   "flows.actionInput.label.requestId": "Идентификатор запроса",
@@ -3928,11 +3927,11 @@ export default {
   "flows.actionInput.label.routing": "Маршрутизация",
   "flows.actionInput.label.row": "Номер строки",
   "flows.actionInput.label.rowLimit": "Максимальное число строк",
-  "flows.actionInput.label.rows": "Строка",
+  "flows.actionInput.label.rows": "Строки",
   "flows.actionInput.label.rowsAdded": "Добавлено строк",
   "flows.actionInput.label.rowsChanged": "Изменено строк",
   "flows.actionInput.label.rowsRemoved": "Удалено строк",
-  "flows.actionInput.label.rule": "Правила",
+  "flows.actionInput.label.rule": "Правило",
   "flows.actionInput.label.rules": "Список правил",
   "flows.actionInput.label.rulesText": "Текст правил",
   "flows.actionInput.label.ruling": "Решение",
@@ -3978,7 +3977,7 @@ export default {
   "flows.actionInput.label.send": "Отправить",
   "flows.actionInput.label.sendAs": "Разрешить отправку от имени этого ящика",
   "flows.actionInput.label.sendPairedText": "Отправить также связанный текст",
-  "flows.actionInput.label.sender": "От",
+  "flows.actionInput.label.sender": "Отправитель",
   "flows.actionInput.label.sensitivityLabelId": "Идентификатор метки конфиденциальности",
   "flows.actionInput.label.sensitivityLabels": "Метки конфиденциальности",
   "flows.actionInput.label.series": "Применить ко всей серии встреч",
@@ -3988,7 +3987,7 @@ export default {
   "flows.actionInput.label.settingSource": "Источник настройки",
   "flows.actionInput.label.settings": "Настройки",
   "flows.actionInput.label.sha256": "Хеш SHA-256",
-  "flows.actionInput.label.shape": "Форма",
+  "flows.actionInput.label.shape": "Фигура",
   "flows.actionInput.label.share": "Поделиться",
   "flows.actionInput.label.shareWithInvitees": "Поделиться с приглашёнными",
   "flows.actionInput.label.shared": "Общий доступ",
@@ -4009,10 +4008,10 @@ export default {
   "flows.actionInput.label.simulatedLatencyMs": "Имитируемая задержка (мс)",
   "flows.actionInput.label.simulatedOutcome": "Имитируемый результат",
   "flows.actionInput.label.sinceMs": "Время начала (мс)",
-  "flows.actionInput.label.site": "Сайты",
+  "flows.actionInput.label.site": "Сайт",
   "flows.actionInput.label.siteName": "Название сайта",
   "flows.actionInput.label.size": "Размер",
-  "flows.actionInput.label.skill": "Навыки",
+  "flows.actionInput.label.skill": "Навык",
   "flows.actionInput.label.skillId": "Идентификатор навыка",
   "flows.actionInput.label.skills": "Список навыков",
   "flows.actionInput.label.skip": "Пропустить",
@@ -4053,11 +4052,11 @@ export default {
   "flows.actionInput.label.sourceServer": "Исходный сервер",
   "flows.actionInput.label.sourceText": "Исходный текст",
   "flows.actionInput.label.sourceTime": "Время источника",
-  "flows.actionInput.label.sourceUser": "Имя пользователя на источнике",
+  "flows.actionInput.label.sourceUser": "Пользователь источника",
   "flows.actionInput.label.sources": "Список источников",
   "flows.actionInput.label.space": "Пространство",
   "flows.actionInput.label.speaker": "Выступающий",
-  "flows.actionInput.label.stage": "Получить только участников, связанных со сценой встречи",
+  "flows.actionInput.label.stage": "Получить только участников сцены встречи",
   "flows.actionInput.label.stageDurationsMs": "Длительность этапов (мс)",
   "flows.actionInput.label.stageTimeClass": "Категория времени этапа",
   "flows.actionInput.label.stale": "Срок истёк",
@@ -4079,7 +4078,7 @@ export default {
   "flows.actionInput.label.states": "Список состояний",
   "flows.actionInput.label.status": "Статус",
   "flows.actionInput.label.statuses": "Список статусов",
-  "flows.actionInput.label.step": "Шаги",
+  "flows.actionInput.label.step": "Шаг",
   "flows.actionInput.label.stepId": "Идентификатор шага",
   "flows.actionInput.label.stepKey": "Ключ шага",
   "flows.actionInput.label.stepOrder": "Порядок шагов",
@@ -4136,7 +4135,7 @@ export default {
   "flows.actionInput.label.targetLabel": "Метка назначения",
   "flows.actionInput.label.targetMeetingHoursPerWeek": "Целевое число часов встреч в неделю",
   "flows.actionInput.label.targetUserId": "Идентификатор целевого пользователя",
-  "flows.actionInput.label.targetWorkspace": "Целевая рабочая область",
+  "flows.actionInput.label.targetWorkspace": "Целевое рабочее пространство",
   "flows.actionInput.label.task": "Задача",
   "flows.actionInput.label.taskId": "Идентификатор задачи",
   "flows.actionInput.label.telemetryPresent": "Есть данные телеметрии",
@@ -4190,7 +4189,7 @@ export default {
   "flows.actionInput.label.unread": "Непрочитанные",
   "flows.actionInput.label.unreadOnly": "Только непрочитанные",
   "flows.actionInput.label.unreadableBy": "Число людей без права чтения",
-  "flows.actionInput.label.until": "Дата окончания (не включительно)",
+  "flows.actionInput.label.until": "Дата окончания (не включая указанный день)",
   "flows.actionInput.label.untilMs": "Время окончания (мс)",
   "flows.actionInput.label.update": "Обновить",
   "flows.actionInput.label.upload": "Загрузить",
@@ -4231,11 +4230,11 @@ export default {
   "flows.actionInput.label.voice": "Голос",
   "flows.actionInput.label.voipToken": "Токен VoIP",
   "flows.actionInput.label.vote": "Голосовать",
-  "flows.actionInput.label.waiting_approval": "Ожидание одобрения",
+  "flows.actionInput.label.waiting_approval": "Ожидание согласования",
   "flows.actionInput.label.waiting_outside_system": "Ожидание внешней системы",
   "flows.actionInput.label.waiting_person": "Ожидание действий человека",
   "flows.actionInput.label.wakeMinutes": "Интервал пробуждения (минуты)",
-  "flows.actionInput.label.wasAttributedTo": "Кому приписано",
+  "flows.actionInput.label.wasAttributedTo": "Кому принадлежит",
   "flows.actionInput.label.wasDerivedFrom": "Получено из",
   "flows.actionInput.label.wasGeneratedBy": "Кем создано",
   "flows.actionInput.label.watchId": "Идентификатор наблюдения",
@@ -4257,8 +4256,8 @@ export default {
   "flows.actionInput.label.words": "Ключевые слова для поиска",
   "flows.actionInput.label.working": "В работе",
   "flows.actionInput.label.workingDays": "Рабочие дни",
-  "flows.actionInput.label.workspace": "Рабочая область",
-  "flows.actionInput.label.workspaceId": "Идентификатор рабочей области",
+  "flows.actionInput.label.workspace": "Рабочее пространство",
+  "flows.actionInput.label.workspaceId": "Идентификатор рабочего пространства",
   "flows.actionInput.label.worktree": "Рабочее дерево",
   "flows.actionInput.label.writable": "Доступно для записи",
   "flows.actionInput.label.x": "Координата X",
@@ -4279,7 +4278,7 @@ export default {
   "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
     "Введите часовой пояс IANA, например UTC или Asia/Tokyo.",
   "flows.actionInput.mail.access.policy.get.enforce.hint":
-    "При включении доступ запрещён, если администратор отключил выбранный протокол.",
+    "При включении возвращает отказ в доступе, если администратор отключил выбранный протокол.",
   "flows.actionInput.mail.access.policy.get.mailbox.hint":
     "Адрес ящика можно использовать как имя пользователя для подключения.",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "Можно указать протокол для проверки доступа.",
@@ -4289,7 +4288,7 @@ export default {
   "flows.actionInput.mail.account.imap.add.imap.port.hint":
     "993 для IMAP с TLS, 465 для SMTP с TLS, 587 для SMTP с STARTTLS.",
   "flows.actionInput.mail.account.imap.add.imap.security.hint":
-    "Выберите TLS или STARTTLS. Без шифрования допускается только сервер на машине рабочего пространства.",
+    "Выберите TLS или STARTTLS. Без шифрования допускается только локальный сервер.",
   "flows.actionInput.mail.account.imap.add.name.hint": "Имя в меню почтовых ящиков.",
   "flows.actionInput.mail.account.imap.add.password.hint":
     "Введите пароль приложения. Он хранится в зашифрованном виде и не возвращается.",
@@ -4298,7 +4297,7 @@ export default {
   "flows.actionInput.mail.account.imap.add.smtp.port.hint":
     "993 для IMAP с TLS, 465 для SMTP с TLS, 587 для SMTP с STARTTLS.",
   "flows.actionInput.mail.account.imap.add.smtp.security.hint":
-    "Выберите TLS или STARTTLS. Без шифрования допускается только сервер на машине рабочего пространства.",
+    "Выберите TLS или STARTTLS. Без шифрования допускается только локальный сервер.",
   "flows.actionInput.mail.account.imap.add.user.hint": "Имя пользователя для обоих серверов. По умолчанию адрес ящика.",
   "flows.actionInput.mail.account.remove.address.hint": "Адрес подключённого ящика.",
   "flows.actionInput.mail.account.shared.add.address.hint": "Укажите адрес общего или делегированного ящика.",
@@ -4312,7 +4311,7 @@ export default {
   "flows.actionInput.mail.ai.ask.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
   "flows.actionInput.mail.ai.ask.message.hint":
-    "ID открытого письма ограничивает вопросы этой цепочкой. По умолчанию поиск идёт в доступном ящике.",
+    "Укажите ID письма, чтобы искать только в этой цепочке. По умолчанию поиск идёт по всему доступному ящику.",
   "flows.actionInput.mail.ai.ask.question.hint":
     "Вопрос, на который нужно ответить по открытой цепочке или доступному ящику.",
   "flows.actionInput.mail.ai.crm.context.connectorId.hint": "Можно указать ID соединителя CRM.",
@@ -4357,7 +4356,7 @@ export default {
   "flows.actionInput.mail.ai.times.suggest.daysAhead.hint":
     "По умолчанию ищет свободное время в рабочие часы на ближайшие 5 дней.",
   "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint":
-    "По умолчанию встреча длится 30 минут или время определяется по цепочке.",
+    "По умолчанию встреча длится 30 минут или длительность определяется по цепочке.",
   "flows.actionInput.mail.ai.times.suggest.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
   "flows.actionInput.mail.ai.times.suggest.maxSlots.hint": "По умолчанию до 3 вариантов времени.",
@@ -4442,7 +4441,7 @@ export default {
   "flows.actionInput.mail.draft.save.attachments.hint":
     "Всего до 25 МБ вложений. Файлы .eml и .msg Outlook отправляются без изменений.",
   "flows.actionInput.mail.draft.save.attachments.item.content.hint": "Введите содержимое файла в Base64.",
-  "flows.actionInput.mail.draft.save.attachments.item.type.hint": "Укажите тип медиа.",
+  "flows.actionInput.mail.draft.save.attachments.item.type.hint": "Укажите медиатип.",
   "flows.actionInput.mail.draft.save.bcc.hint": "Укажите получателей скрытой копии.",
   "flows.actionInput.mail.draft.save.bcc.itemHint": "Введите адрес электронной почты.",
   "flows.actionInput.mail.draft.save.cc.hint": "Укажите получателей копии.",
@@ -4474,12 +4473,13 @@ export default {
   "flows.actionInput.mail.draft.send.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
   "flows.actionInput.mail.draft.send.send.hint":
-    "ID отправки можно задать или создать автоматически. После тайм-аута используйте тот же ID во избежание повторной отправки.",
+    "Можно задать свой ID отправки (по умолчанию создаётся автоматически). После тайм-аута используйте тот же ID во избежание повторной отправки.",
   "flows.actionInput.mail.draft.send.undo.hint":
     "Оставляет время на отмену (по умолчанию 15 секунд) и возвращает срок и задачу. Потоки организации отправляют сразу.",
   "flows.actionInput.mail.draft.suggest.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
-  "flows.actionInput.mail.draft.suggest.prompt.hint": "Введите указания для модели письма вашей организации.",
+  "flows.actionInput.mail.draft.suggest.prompt.hint":
+    "Введите инструкции для модели составления писем вашей организации.",
   "flows.actionInput.mail.external.sync.mailbox.hint": "Адрес подключённого внешнего ящика для синхронизации.",
   "flows.actionInput.mail.folder.list.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
@@ -4531,7 +4531,7 @@ export default {
   "flows.actionInput.mail.message.forward.attachments.hint":
     "Всего до 25 МБ вложений. Файлы .eml и .msg Outlook отправляются без изменений.",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "Введите содержимое файла в Base64.",
-  "flows.actionInput.mail.message.forward.attachments.item.type.hint": "Укажите тип медиа.",
+  "flows.actionInput.mail.message.forward.attachments.item.type.hint": "Укажите медиатип.",
   "flows.actionInput.mail.message.forward.bcc.hint": "Укажите получателей скрытой копии.",
   "flows.actionInput.mail.message.forward.bcc.itemHint": "Введите адрес электронной почты.",
   "flows.actionInput.mail.message.forward.cc.hint": "Укажите получателей копии.",
@@ -4555,7 +4555,7 @@ export default {
     "Введите идентификатор сообщения в почтовом ящике из результатов поиска.",
   "flows.actionInput.mail.message.forward.messages.label": "Письма для прикрепления",
   "flows.actionInput.mail.message.forward.send.hint":
-    "ID отправки можно задать или создать автоматически. После тайм-аута используйте тот же ID во избежание повторной отправки.",
+    "Можно задать свой ID отправки (по умолчанию создаётся автоматически). После тайм-аута используйте тот же ID во избежание повторной отправки.",
   "flows.actionInput.mail.message.forward.subject.hint": "Заменить стандартную тему пересылки.",
   "flows.actionInput.mail.message.forward.text.hint": "Введите текст письма.",
   "flows.actionInput.mail.message.forward.to.hint": "Укажите получателей.",
@@ -4598,7 +4598,7 @@ export default {
   "flows.actionInput.mail.message.reply.attachments.hint":
     "Всего до 25 МБ вложений. Файлы .eml и .msg Outlook отправляются без изменений.",
   "flows.actionInput.mail.message.reply.attachments.item.content.hint": "Введите содержимое файла в Base64.",
-  "flows.actionInput.mail.message.reply.attachments.item.type.hint": "Укажите тип медиа.",
+  "flows.actionInput.mail.message.reply.attachments.item.type.hint": "Укажите медиатип.",
   "flows.actionInput.mail.message.reply.bcc.hint": "Укажите получателей скрытой копии.",
   "flows.actionInput.mail.message.reply.bcc.itemHint": "Введите адрес электронной почты.",
   "flows.actionInput.mail.message.reply.cc.hint": "Укажите получателей копии.",
@@ -4609,7 +4609,7 @@ export default {
   "flows.actionInput.mail.message.reply.html.hint":
     "Необязательный текст HTML. Сервер очищает его и отправляет вместе с обычным текстом в составном письме.",
   "flows.actionInput.mail.message.reply.ifUnanswered.hint":
-    "Ответить, только если исходное письмо по-прежнему доставлено последним в цепочке. Проверка перед согласованием и при отправке.",
+    "Ответить, только если исходное письмо остаётся последним доставленным в цепочке. Проверяется перед согласованием и при отправке.",
   "flows.actionInput.mail.message.reply.keep.hint": "Укажите файлы черновика для вложения по blobId. По умолчанию все.",
   "flows.actionInput.mail.message.reply.keep.itemHint": "Укажите blobId вложения в цепочке писем.",
   "flows.actionInput.mail.message.reply.keep.label": "Вложения для сохранения",
@@ -4623,7 +4623,7 @@ export default {
     "Введите идентификатор сообщения в почтовом ящике из результатов поиска.",
   "flows.actionInput.mail.message.reply.messages.label": "Письма для прикрепления",
   "flows.actionInput.mail.message.reply.send.hint":
-    "ID отправки можно задать или создать автоматически. После тайм-аута используйте тот же ID во избежание повторной отправки.",
+    "Можно задать свой ID отправки (по умолчанию создаётся автоматически). После тайм-аута используйте тот же ID во избежание повторной отправки.",
   "flows.actionInput.mail.message.reply.subject.hint": "Заменить стандартную тему ответа.",
   "flows.actionInput.mail.message.reply.text.hint": "Введите текст письма.",
   "flows.actionInput.mail.message.reply.to.hint": "Заменить автоматически определённых получателей.",
@@ -4641,8 +4641,8 @@ export default {
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Выберите письма с вложениями или без.",
   "flows.actionInput.mail.message.search.label.hint": "Ограничьте поиск ID ярлыка вместо папки.",
   "flows.actionInput.mail.message.search.knownVersions.hint":
-    "При первом запросе передайте пустой массив, а затем до 100 версий писем из кеша. Чтобы получить полный результат, пропустите это поле.",
-  "flows.actionInput.mail.message.search.knownVersions.label": "Версии сообщений в кеше",
+    "При первом запросе передайте пустой массив, а затем до 100 версий писем из кэша. Чтобы получить полный результат, пропустите это поле.",
+  "flows.actionInput.mail.message.search.knownVersions.label": "Версии сообщений в кэше",
   "flows.actionInput.mail.message.search.limit.hint": "По умолчанию 50 результатов.",
   "flows.actionInput.mail.message.search.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
@@ -4655,7 +4655,7 @@ export default {
   "flows.actionInput.mail.message.send.attachments.hint":
     "Всего не более 25 МБ. Файлы писем отправляются в исходном формате.",
   "flows.actionInput.mail.message.send.attachments.item.content.hint": "Введите содержимое файла в Base64.",
-  "flows.actionInput.mail.message.send.attachments.item.type.hint": "Укажите тип медиа.",
+  "flows.actionInput.mail.message.send.attachments.item.type.hint": "Укажите медиатип.",
   "flows.actionInput.mail.message.send.attachments.label": "Вложения",
   "flows.actionInput.mail.message.send.bcc.hint": "Другие получатели не видят адреса скрытой копии.",
   "flows.actionInput.mail.message.send.bcc.itemHint": "Введите адрес электронной почты.",
@@ -4699,15 +4699,15 @@ export default {
   "flows.actionInput.mail.outbox.get.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
   "flows.actionInput.mail.outbox.get.send.hint":
-    "ID отправки можно задать или создать автоматически. После тайм-аута используйте тот же ID во избежание повторной отправки.",
+    "Можно задать свой ID отправки (по умолчанию создаётся автоматически). После тайм-аута используйте тот же ID во избежание повторной отправки.",
   "flows.actionInput.mail.outbox.retry.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
   "flows.actionInput.mail.outbox.retry.send.hint":
-    "ID отправки можно задать или создать автоматически. После тайм-аута используйте тот же ID во избежание повторной отправки.",
+    "Можно задать свой ID отправки (по умолчанию создаётся автоматически). После тайм-аута используйте тот же ID во избежание повторной отправки.",
   "flows.actionInput.mail.outbox.undo.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
   "flows.actionInput.mail.outbox.undo.send.hint":
-    "ID отправки можно задать или создать автоматически. После тайм-аута используйте тот же ID во избежание повторной отправки.",
+    "Можно задать свой ID отправки (по умолчанию создаётся автоматически). После тайм-аута используйте тот же ID во избежание повторной отправки.",
   "flows.actionInput.mail.remote.get.attachment.hint":
     "Для чтения изображений из вложенного письма .eml или .msg Outlook укажите blobId вложения.",
   "flows.actionInput.mail.remote.get.mailbox.hint":
@@ -4730,8 +4730,8 @@ export default {
   "flows.actionInput.mail.thread.get.mailbox.hint":
     "Введите адрес своего почтового ящика или общего ящика, которым вам разрешено пользоваться.",
   "flows.actionInput.mail.thread.get.knownVersions.hint":
-    "При первом запросе передайте пустой массив, а затем до 100 версий писем из кеша. Чтобы получить полный результат, пропустите это поле.",
-  "flows.actionInput.mail.thread.get.knownVersions.label": "Версии сообщений в кеше",
+    "При первом запросе передайте пустой массив, а затем до 100 версий писем из кэша. Чтобы получить полный результат, пропустите это поле.",
+  "flows.actionInput.mail.thread.get.knownVersions.label": "Версии сообщений в кэше",
   "flows.actionInput.mail.thread.get.message.hint":
     "Введите идентификатор сообщения в почтовом ящике из результатов поиска.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Срок отмены отправки (секунды)",
@@ -4795,26 +4795,26 @@ export default {
   "flows.actionInput.media.image.text.set.area.x.hint": "Отступ от левого края в пикселях.",
   "flows.actionInput.media.image.text.set.area.y.hint": "Отступ от верхнего края в пикселях.",
   "flows.actionInput.media.image.text.set.base.hint":
-    "Можно указать прочитанную версию. При несовпадении модель не вызывается. Даже без версии изменение файла во время обработки прервёт задачу с ошибкой.",
+    "Можно указать версию на момент чтения. При несовпадении модель не вызывается. Даже если версия не указана, изменение файла во время обработки приведёт к ошибке.",
   "flows.actionInput.media.image.text.set.callback.hint":
     "При завершении, сбое или отмене задачи на этот HTTPS-адрес отправляется одно подписанное уведомление. Ключ подписи возвращается только один раз.",
   "flows.actionInput.media.image.text.set.find.hint":
-    "Введите текст для замены или удаления. Оставьте пустым для добавления текста в указанную область.",
+    "Введите текст для замены или удаления. Оставьте поле пустым, чтобы добавить текст в указанную область.",
   "flows.actionInput.media.image.text.set.id.hint":
     "Выберите ID файла изображения из списка файлов или результатов поиска.",
   "flows.actionInput.media.image.text.set.text.hint":
-    "Введите новый текст. Оставьте пустым, чтобы удалить совпадение или текст в указанной области.",
+    "Введите новый текст. Оставьте поле пустым, чтобы удалить найденный фрагмент или текст в указанной области.",
   "flows.actionInput.media.image.transform.angle.hint":
     "Угол поворота по часовой стрелке вокруг центра рамки в градусах.",
   "flows.actionInput.media.image.transform.base.hint":
-    "Укажите прочитанную версию, чтобы отклонить правку, если файл обновлён. Без версии меняется текущий файл.",
+    "Укажите версию на момент чтения, чтобы отклонить правку, если файл уже обновлён. Если не указывать, изменения применятся к текущему файлу.",
   "flows.actionInput.media.image.transform.frame.cx.hint":
     "Расстояние от центра до левого края повёрнутого изображения.",
   "flows.actionInput.media.image.transform.frame.cy.hint":
     "Расстояние от центра до верхнего края повёрнутого изображения.",
   "flows.actionInput.media.image.transform.frame.height.hint": "Высота результата в пикселях исходного изображения.",
   "flows.actionInput.media.image.transform.frame.hint":
-    "Видимая после поворота область в исходных пикселях. Стороны параллельны краям результата, все углы внутри изображения.",
+    "Видимая после поворота область в пикселях исходного изображения. Стороны параллельны краям результата, углы не должны выходить за пределы изображения.",
   "flows.actionInput.media.image.transform.frame.label": "Рамка обрезки",
   "flows.actionInput.media.image.transform.frame.width.hint": "Ширина результата в пикселях исходного изображения.",
   "flows.actionInput.media.image.transform.id.hint":
@@ -4824,20 +4824,20 @@ export default {
   "flows.actionInput.media.image.transform.turns.hint":
     "От 0 до 3 поворотов исходного изображения на 90° против часовой стрелки.",
   "flows.actionInput.meet.agenda.advance.action.hint":
-    "По умолчанию начать повестку, если она ещё не начата, иначе перейти к следующему пункту.",
+    "По умолчанию открывает повестку, если она ещё не открыта, или переходит к следующему пункту.",
   "flows.actionInput.meet.agenda.advance.action.option.open": "Открыть",
   "flows.actionInput.meet.agenda.advance.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agenda.advance.itemId.hint": "Можно сразу перейти к указанному пункту повестки.",
   "flows.actionInput.meet.agenda.advance.meeting.hint":
     "Укажите ID встречи, чтобы просмотреть или изменить повестку до или во время встречи.",
   "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint":
-    "Ответственный устно согласился на встрече и должен ещё лично подтвердить задачу.",
+    "Ответственный устно согласился на встрече, но должен ещё лично подтвердить задачу.",
   "flows.actionInput.meet.agenda.decide.announce.hint":
     "Попросите агента-ведущего зачитать решение или задачу и запросить подтверждение.",
   "flows.actionInput.meet.agenda.decide.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
-  "flows.actionInput.meet.agenda.decide.clearDueDate.hint": "Удалить текущую дату и оставить задачу без срока.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
+  "flows.actionInput.meet.agenda.decide.clearDueDate.hint": "Сбросить установленный срок и оставить задачу без срока.",
   "flows.actionInput.meet.agenda.decide.clearOwner.hint":
     "Снять текущего ответственного и оставить задачу без исполнителя.",
   "flows.actionInput.meet.agenda.decide.confirmed.hint":
@@ -4855,11 +4855,11 @@ export default {
     "Укажите ID пользователя, только если ответственный назначен явно.",
   "flows.actionInput.meet.agenda.decide.text.hint": "При создании обязательно укажите текст решения или задачи.",
   "flows.actionInput.meet.agenda.get.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agenda.get.meeting.hint":
     "Укажите ID встречи, чтобы просмотреть или изменить повестку до или во время встречи.",
   "flows.actionInput.meet.agenda.park.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agenda.park.itemId.hint":
     "Пункт повестки на момент переноса вопроса. По умолчанию — текущий.",
   "flows.actionInput.meet.agenda.park.meeting.hint":
@@ -4871,11 +4871,11 @@ export default {
   "flows.actionInput.meet.agenda.update.autoAdvance.hint":
     "Переходить ли агенту-ведущему к следующему пункту автоматически по истечении времени?",
   "flows.actionInput.meet.agenda.update.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agenda.update.expectedRevision.hint":
-    "По последней прочитанной версии можно проверить наличие параллельных изменений.",
+    "По последней версии на момент чтения можно проверить наличие параллельных изменений.",
   "flows.actionInput.meet.agenda.update.extend.addMinutes.hint": "Сколько минут добавить.",
-  "flows.actionInput.meet.agenda.update.extend.hint": "Продлите время на текущий или указанный пункт повестки.",
+  "flows.actionInput.meet.agenda.update.extend.hint": "Продлите время для текущего или указанного пункта повестки.",
   "flows.actionInput.meet.agenda.update.extend.itemId.hint":
     "ID пункта, для которого продлевается время. По умолчанию — текущий.",
   "flows.actionInput.meet.agenda.update.fromCalendar.hint":
@@ -4884,7 +4884,7 @@ export default {
   "flows.actionInput.meet.agenda.update.items.hint":
     "Укажите пункты по порядку. Сохраните прежние ID, чтобы не потерять связанные решения и задачи.",
   "flows.actionInput.meet.agenda.update.items.item.id.hint":
-    "Укажите прежний ID для сохранения статуса и решений. Для нового пункта пропустите.",
+    "Укажите прежний ID, чтобы сохранить статус и решения. Для нового пункта оставьте поле пустым.",
   "flows.actionInput.meet.agenda.update.items.item.materials.hint":
     "Можно прикрепить файлы с Диска или другие ресурсы.",
   "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint":
@@ -4913,16 +4913,16 @@ export default {
   "flows.actionInput.meet.agent.appoint.instructions.hint":
     "Можно добавить указания по ведению встречи. Они не расширяют права агента.",
   "flows.actionInput.meet.agent.appoint.lists.ask.hint":
-    "ID действий, перед которыми агент каждый раз запрашивает согласие назначившего его лица.",
+    "ID действий, перед которыми агент каждый раз запрашивает согласие назначившего его пользователя.",
   "flows.actionInput.meet.agent.appoint.lists.free.hint": "ID действий, которые агент может выполнять без запроса.",
   "flows.actionInput.meet.agent.appoint.lists.hint":
-    "Разделите действия на свободные, требующие согласия и запрещённые. По умолчанию сохраняются исходные группы. Ослаблять ограничения организации нельзя.",
+    "Разделите действия на разрешённые без запроса, требующие согласия и запрещённые. По умолчанию сохраняются исходные группы. Ослаблять ограничения организации нельзя.",
   "flows.actionInput.meet.agent.appoint.lists.never.hint": "ID действий, запрещённых агенту.",
   "flows.actionInput.meet.agent.appoint.meeting.hint": "ID встречи для назначения агента до её начала.",
   "flows.actionInput.meet.agent.appoint.minutesShare.hint":
     "По умолчанию участники беседы могут читать опубликованный протокол. Можно также разрешить правки.",
   "flows.actionInput.meet.agent.appoint.notes.hint":
-    "Сохранить расшифровку в реальном времени как личную запись встречи и указать это в уведомлении о прослушивании.",
+    "Сохранить расшифровку в реальном времени как личные заметки со встречи и указать это в уведомлении о прослушивании.",
   "flows.actionInput.meet.agent.appoint.notes.label": "Сохранить личные заметки со встречи",
   "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint":
     "Передать протокол организатору на проверку перед публикацией в чате встречи.",
@@ -4932,7 +4932,7 @@ export default {
   "flows.actionInput.meet.agent.appoint.series.hint":
     "Для повторяющихся встреч отдельное назначение вступает в силу в начале каждого звонка.",
   "flows.actionInput.meet.agent.appoint.skill.hint":
-    "ID навыка ведения встречи, опубликованного организацией. Оставьте пустым для стандартного навыка организации или встроенного навыка.",
+    "ID навыка ведения встречи, опубликованного организацией. Оставьте поле пустым, чтобы использовать стандартный навык организации или встроенный навык.",
   "flows.actionInput.meet.agent.appoint.update.hint":
     "Можно подготовить краткое сообщение, которое агент-участник дословно прочтёт, когда ему дадут слово.",
   "flows.actionInput.meet.agent.ask.call.hint":
@@ -4948,23 +4948,23 @@ export default {
     "По умолчанию публичные ответы попадают в чат встречи и источники. Можно зачитать ответ и обновить источники или только обновить источники. Личные вопросы не публикуются.",
   "flows.actionInput.meet.agent.floor.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
-  "flows.actionInput.meet.agent.floor.delegation.hint": "ID поручения агента-участника, которому нужно дать слово.",
+  "flows.actionInput.meet.agent.floor.delegation.hint": "ID назначения агента-участника, которому нужно дать слово.",
   "flows.actionInput.meet.agent.floor.release.hint": "Вернуть слово агенту-ведущему.",
-  "flows.actionInput.meet.agent.floor.release.label": "Вернуть право голоса",
+  "flows.actionInput.meet.agent.floor.release.label": "Вернуть слово",
   "flows.actionInput.meet.agent.get.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agent.get.meeting.hint": "ID встречи для назначения, ожидающего следующего звонка.",
   "flows.actionInput.meet.agent.hold.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agent.instruct.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agent.instruct.instruction.hint": "Указание организатора агенту-ведущему.",
   "flows.actionInput.meet.agent.resume.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agent.stop.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.agent.stop.delegation.hint":
-    "Можно указать ID прекращаемого поручения, например конкретного агента-участника.",
+    "Можно указать ID отменяемого назначения, например конкретного агента-участника.",
   "flows.actionInput.meet.agent.stop.meeting.hint": "ID встречи для назначения, ожидающего следующего звонка.",
   "flows.actionInput.meet.agent.stop.role.hint":
     "Выберите «Участвовать вместо приглашённого», чтобы остановить агента, участвующего вместо вас.",
@@ -4982,13 +4982,13 @@ export default {
     "Дополнительные указания ведущему. Пустая строка удаляет их. Указания не расширяют права.",
   "flows.actionInput.meet.agent.update.language.hint": "Тег языка выступлений. По умолчанию — язык встречи.",
   "flows.actionInput.meet.agent.update.lists.ask.hint":
-    "ID действий, перед которыми агент каждый раз запрашивает согласие назначившего его лица.",
+    "ID действий, перед которыми агент каждый раз запрашивает согласие назначившего его пользователя.",
   "flows.actionInput.meet.agent.update.lists.free.hint": "ID действий, которые агент может выполнять без запроса.",
   "flows.actionInput.meet.agent.update.lists.never.hint": "ID действий, запрещённых агенту.",
   "flows.actionInput.meet.agent.update.minutesShare.hint":
     "По умолчанию участники беседы могут читать опубликованный протокол. Можно также разрешить правки.",
   "flows.actionInput.meet.agent.update.notes.hint":
-    "Сохранить расшифровку в реальном времени как личную запись встречи и указать это в уведомлении о прослушивании.",
+    "Сохранить расшифровку в реальном времени как личные заметки со встречи и указать это в уведомлении о прослушивании.",
   "flows.actionInput.meet.agent.update.notes.label": "Сохранить личные заметки со встречи",
   "flows.actionInput.meet.agent.update.quiet.hint": "Агент говорит, только когда к нему обращаются по имени.",
   "flows.actionInput.meet.agent.update.reviewBeforePost.hint":
@@ -5029,7 +5029,7 @@ export default {
   "flows.actionInput.meet.breakout.assign.includeHosts.hint":
     "По умолчанию организаторы и соведущие не участвуют в перераспределении.",
   "flows.actionInput.meet.breakout.assign.shuffle.hint":
-    "Заново распределить допущенных участников по существующим групповым комнатам случайным образом.",
+    "Заново случайным образом распределить уже вошедших участников по существующим групповым комнатам.",
   "flows.actionInput.meet.breakout.broadcast.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.breakout.broadcast.text.hint": "Сообщение для всех групповых комнат.",
@@ -5044,7 +5044,7 @@ export default {
     "По умолчанию организаторы и соведущие не участвуют в случайном распределении.",
   "flows.actionInput.meet.breakout.create.names.hint":
     "Список названий комнат имеет приоритет над указанным количеством.",
-  "flows.actionInput.meet.breakout.create.shuffle.hint": "Случайно распределить допущенных участников по комнатам.",
+  "flows.actionInput.meet.breakout.create.shuffle.hint": "Случайно распределить уже вошедших участников по комнатам.",
   "flows.actionInput.meet.breakout.get.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.breakout.help.call.hint":
@@ -5062,13 +5062,13 @@ export default {
   "flows.actionInput.meet.call.start.users.hint": "ID пользователей, которым нужно позвонить.",
   "flows.actionInput.meet.external.invite.email.hint": "Электронная почта внешнего участника.",
   "flows.actionInput.meet.external.invite.meeting.hint":
-    "Взять идентификатор встречи из списка встреч или из результата создания.",
+    "Возьмите идентификатор встречи из списка встреч или результата создания.",
   "flows.actionInput.meet.external.invite.name.hint": "Можно указать отображаемое имя внешнего участника.",
   "flows.actionInput.meet.external.invite.sendPasscode.hint":
     "Отправить гостю по почте личную ссылку и код для участия без входа в аккаунт.",
   "flows.actionInput.meet.external.invite.sendPasscode.label": "Отправить код доступа к встрече",
   "flows.actionInput.meet.external.revoke.meeting.hint":
-    "Взять идентификатор встречи из списка встреч или из результата создания.",
+    "Возьмите идентификатор встречи из списка встреч или результата создания.",
   "flows.actionInput.meet.followup.check.call.hint": "Можно указать ID звонка для оценки.",
   "flows.actionInput.meet.followup.check.meeting.hint": "Можно указать ID встречи для оценки.",
   "flows.actionInput.meet.followup.list.call.hint": "Можно фильтровать по ID звонка.",
@@ -5080,14 +5080,14 @@ export default {
   "flows.actionInput.meet.followup.mute.meeting.hint":
     "ID встречи для отключения всех ваших напоминаний. Организатор также может остановить все дальнейшие действия.",
   "flows.actionInput.meet.guestlink.revoke.meeting.hint":
-    "Взять идентификатор встречи из списка встреч или из результата создания.",
+    "Возьмите идентификатор встречи из списка встреч или результата создания.",
   "flows.actionInput.meet.hand.next.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.host.delegate.call.hint": "Если встреча не указана, она определяется по ID текущего звонка.",
   "flows.actionInput.meet.host.delegate.meeting.hint":
-    "Взять идентификатор встречи из списка встреч или из результата создания.",
+    "Возьмите идентификатор встречи из списка встреч или результата создания.",
   "flows.actionInput.meet.host.delegate.role.hint":
-    "Назначьте соведущего, передайте роль ведущего или сделайте соведущего обычным участником.",
+    "Назначьте соведущего, передайте роль организатора или сделайте соведущего обычным участником.",
   "flows.actionInput.meet.host.delegate.role.option.host": "Организатор",
   "flows.actionInput.meet.host.delegate.user.hint": "ID пользователя из организации.",
   "flows.actionInput.meet.listening.set.call.hint":
@@ -5101,7 +5101,7 @@ export default {
   "flows.actionInput.meet.media.transcript.get.format.hint":
     "По умолчанию возвращаются структурированные сегменты. WebVTT добавляет текст субтитров и требует права на экспорт.",
   "flows.actionInput.meet.meeting.create.access.hint":
-    "В открытом режиме участники организации входят по ссылке. В доверенном режиме напрямую входят участники, в ограниченном — только приглашённые. Остальным нужно запросить доступ.",
+    "В открытом режиме участники организации входят по ссылке. В доверенном напрямую входят доверенные участники, в ограниченном — только приглашённые. Остальным нужно запросить доступ.",
   "flows.actionInput.meet.meeting.create.access.option.open": "Участники организации могут присоединиться по ссылке",
   "flows.actionInput.meet.meeting.create.access.option.restricted": "Прямой вход только для приглашённых",
   "flows.actionInput.meet.meeting.create.access.option.trusted": "Доверенные участники могут войти напрямую",
@@ -5124,7 +5124,7 @@ export default {
     "Автоматически расшифровать готовую запись и сохранить текст на Диске.",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.label": "Автоматически расшифровать запись",
   "flows.actionInput.meet.meeting.create.calendarEvent.hint":
-    "Если установлен Календарь, для запланированной встречи по умолчанию создаётся событие. Выберите «Нет», если привязываете встречу к создаваемому событию.",
+    "Если установлен Календарь, для запланированной встречи по умолчанию создаётся событие. Выберите «Нет», если привязываете встречу к новому событию.",
   "flows.actionInput.meet.meeting.create.cohosts.hint":
     "ID соведущих, которые могут впускать участников, отключать им микрофон или удалять их.",
   "flows.actionInput.meet.meeting.create.conversation.hint":
@@ -5159,11 +5159,11 @@ export default {
   "flows.actionInput.meet.meeting.create.title.hint": "Тема встречи.",
   "flows.actionInput.meet.meeting.get.code.hint": "Код встречи вида abc-defg-hij или ссылка с этим кодом в конце.",
   "flows.actionInput.meet.meeting.get.lobby.hint":
-    "Перед входом по возможности показать число участников, имена и аватары до 3 человек.",
+    "По возможности показать число участников перед входом, а также имена и аватары (до 3 человек).",
   "flows.actionInput.meet.meeting.get.meeting.hint":
-    "Взять идентификатор встречи из списка встреч или из результата создания.",
+    "Возьмите идентификатор встречи из списка встреч или результата создания.",
   "flows.actionInput.meet.meeting.update.access.hint":
-    "В открытом режиме участники организации входят по ссылке. В доверенном режиме напрямую входят участники, в ограниченном — только приглашённые. Остальным нужно запросить доступ.",
+    "В открытом режиме участники организации входят по ссылке. В доверенном напрямую входят доверенные участники, в ограниченном — только приглашённые. Остальным нужно запросить доступ.",
   "flows.actionInput.meet.meeting.update.access.option.open": "Участники организации могут присоединиться по ссылке",
   "flows.actionInput.meet.meeting.update.access.option.restricted": "Прямой вход только для приглашённых",
   "flows.actionInput.meet.meeting.update.access.option.trusted": "Доверенные участники могут войти напрямую",
@@ -5195,7 +5195,7 @@ export default {
     "Можно указать ID первого сообщения ветки в беседе.",
   "flows.actionInput.meet.meeting.update.end.hint": "Плановое время окончания в формате Unix в миллисекундах.",
   "flows.actionInput.meet.meeting.update.expectedRevision.hint":
-    "Последняя прочитанная версия. Если есть более новые правки, изменение отклоняется.",
+    "Последняя версия на момент чтения. Если есть более новые правки, изменение отклоняется.",
   "flows.actionInput.meet.meeting.update.files.hint":
     "ID файлов с Диска, на которые опирается агент. Доступ проверяется у каждого участника.",
   "flows.actionInput.meet.meeting.update.guests.hint": "Разрешить гостям организации запрашивать вход?",
@@ -5206,7 +5206,7 @@ export default {
   "flows.actionInput.meet.meeting.update.languages.transcription.hint":
     "Тег языка расшифровки встречи, например zh-CN.",
   "flows.actionInput.meet.meeting.update.meeting.hint":
-    "Взять идентификатор встречи из списка встреч или из результата создания.",
+    "Возьмите идентификатор встречи из списка встреч или результата создания.",
   "flows.actionInput.meet.meeting.update.postMinutes.hint": "Способ публикации протокола в связанной беседе.",
   "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint":
     "По умолчанию ведущий новой встречи сначала проверяет протокол. Выберите «Нет», чтобы разрешить автоматическую публикацию.",
@@ -5242,7 +5242,7 @@ export default {
   "flows.actionInput.meet.poll.close.poll.hint": "ID опроса или теста.",
   "flows.actionInput.meet.poll.close.showResults.hint": "По умолчанию результаты доступны всем участникам.",
   "flows.actionInput.meet.poll.create.anonymous.hint":
-    "Данные проголосовавших не сохраняются с голосами и не показываются в результатах опроса или баллах теста.",
+    "Имена участников не привязываются к голосам и не отображаются в результатах опроса или теста.",
   "flows.actionInput.meet.poll.create.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.poll.create.correctOptions.hint":
@@ -5297,7 +5297,7 @@ export default {
     "ID файла на Диске — презентации, таблицы, документа, смарт-документа или PDF.",
   "flows.actionInput.meet.present.view.initial.hint":
     "Задать начальную позицию, только если позиция ещё не передана, чтобы не сменить выбранную докладчиком страницу.",
-  "flows.actionInput.meet.present.view.initial.label": "Задать только начало показа презентации",
+  "flows.actionInput.meet.present.view.initial.label": "Задать только начальную позицию показа",
   "flows.actionInput.meet.present.view.memberID.hint":
     "Укажите memberID совместной работы Univer для этой вкладки, чтобы не получать собственную рассылку.",
   "flows.actionInput.meet.present.view.operation.hint":
@@ -5317,7 +5317,7 @@ export default {
   "flows.actionInput.meet.question.list.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.question.list.sort.hint":
-    "По популярности — сначала больше голосов, при равенстве раньше заданные. Можно сортировать по времени.",
+    "По популярности — сначала с большим числом голосов (при равенстве — заданные раньше). Также можно сортировать по времени.",
   "flows.actionInput.meet.question.list.state.hint": "По умолчанию все видимые статусы.",
   "flows.actionInput.meet.question.list.state.option.open": "Ожидает",
   "flows.actionInput.meet.question.submit.anonymous.hint": "Скрыть имя автора в очереди вопросов и ответов.",
@@ -5339,10 +5339,10 @@ export default {
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.reaction.summary.windowSeconds.hint": "По умолчанию за последние 60 секунд.",
   "flows.actionInput.meet.session.create.meeting.hint":
-    "Взять идентификатор встречи из списка встреч или из результата создания.",
+    "Возьмите идентификатор встречи из списка встреч или результата создания.",
   "flows.actionInput.meet.session.create.title.hint": "Тема встречи.",
   "flows.actionInput.meet.session.list.meeting.hint":
-    "Взять идентификатор встречи из списка встреч или из результата создания.",
+    "Возьмите идентификатор встречи из списка встреч или результата создания.",
   "flows.actionInput.meet.sources.list.call.hint":
     "Возьмите идентификатор звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.sources.list.includePrivate.hint":
@@ -5350,14 +5350,14 @@ export default {
   "flows.actionInput.meet.translation.captions.after.hint":
     "Только субтитры после этой позиции. По умолчанию — с момента вашего допуска.",
   "flows.actionInput.meet.translation.captions.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.translation.captions.language.hint":
     "Тег целевого языка BCP 47. По умолчанию — язык субтитров, сохранённый для этого звонка.",
   "flows.actionInput.meet.translation.captions.limit.hint": "По умолчанию возвращается до 50 субтитров.",
   "flows.actionInput.meet.translation.get.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.translation.interpret.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.translation.interpret.caption.hint":
     "ID окончательного субтитра из meet.translation.captions или сигнализации в реальном времени.",
   "flows.actionInput.meet.translation.interpret.caption.label": "Идентификатор субтитра",
@@ -5365,9 +5365,9 @@ export default {
     "Тег целевого языка BCP 47. По умолчанию — язык субтитров, сохранённый для этого звонка.",
   "flows.actionInput.meet.translation.interpret.voice.hint": "Можно выбрать голос из речевой модели организации.",
   "flows.actionInput.meet.translation.set.call.hint":
-    "ID текущего звонка из результата подключения, списка или события звонка.",
+    "ID текущего звонка из результата подключения, списка звонков или события звонка.",
   "flows.actionInput.meet.translation.set.interpretation.hint":
-    "При включении только вы слышите синтезированный перевод на целевом языке.",
+    "При включении только вы слышите синтезированный перевод на целевой язык.",
   "flows.actionInput.meet.translation.set.language.hint":
     "Тег целевого языка BCP 47 (например, zh-CN, fr, es) или null для исходных субтитров.",
   "flows.actionInput.minutes.summary.edit.item.label": "Номер пункта протокола",
@@ -5427,8 +5427,7 @@ export default {
   "flows.actionInput.models.learning.optout.set.contentOptOut.hint":
     "Не собирать мои материалы, даже если сбор включён в отделе.",
   "flows.actionInput.models.learning.optout.set.reason.hint": "Можно пояснить причину выбора этой настройки.",
-  "flows.actionInput.models.learning.optout.set.structureOptOut.hint":
-    "Отказаться также от сбора одной лишь структуры?",
+  "flows.actionInput.models.learning.optout.set.structureOptOut.hint": "Отказаться также от сбора только структуры?",
   "flows.actionInput.models.learning.policy.set.app.hint":
     "ID приложения (например, copilot, office) или * для всех приложений.",
   "flows.actionInput.models.learning.policy.set.contentCapture.hint":
@@ -5444,8 +5443,7 @@ export default {
   "flows.actionInput.models.learning.policy.set.scopeId.hint":
     "Для организации оставьте поле пустым. Для отдела обязателен ID отдела.",
   "flows.actionInput.models.learning.policy.set.scopeType.hint": "Выберите уровень организации или отдела.",
-  "flows.actionInput.models.learning.policy.set.structureCapture.hint":
-    "Сбор одной лишь структуры по умолчанию включён.",
+  "flows.actionInput.models.learning.policy.set.structureCapture.hint": "Сбор только структуры по умолчанию включён.",
   "flows.actionInput.models.learning.stats.app.hint": "Можно фильтровать по приложению, например drive, mail, chat.",
   "flows.actionInput.models.learning.stats.byDepartment.hint":
     "Разбить по отделам. В каждом отделе должно быть не меньше минимального числа участников.",
@@ -5460,7 +5458,7 @@ export default {
   "flows.actionInput.models.voice.tidy.text.hint": "Только расшифровка речи, без текста, набранного до и после.",
   "flows.actionInput.models.voice.tidy.use.hint": "Назначение голоса, объявленное модулем, например copilot.voice.",
   "flows.actionInput.notifications.attention.act.actionId.hint":
-    "Выберите действие элемента, запросите изменения (ask_changes) или передайте другому (hand_over).",
+    "Выберите действие для элемента, запросите изменения (ask_changes) или передайте его другому пользователю (hand_over).",
   "flows.actionInput.notifications.attention.act.delegateUserId.hint": "ID пользователя, которому передаётся элемент.",
   "flows.actionInput.notifications.attention.act.id.hint": "ID элемента, требующего внимания.",
   "flows.actionInput.notifications.attention.act.id.label": "Идентификатор элемента",
@@ -5545,13 +5543,13 @@ export default {
   "flows.actionInput.notifications.attention.get.id.hint": "ID элемента, требующего внимания.",
   "flows.actionInput.notifications.attention.get.id.label": "Идентификатор элемента",
   "flows.actionInput.notifications.attention.list.before.hint":
-    "ID элемента, возвращённый в next при предыдущем вызове.",
+    "ID элемента, возвращённый в поле next при предыдущем вызове.",
   "flows.actionInput.notifications.attention.list.kind.hint": "Фильтр по ID зарегистрированного типа уведомлений.",
   "flows.actionInput.notifications.attention.list.level.hint": "Фильтр по приоритету от P0 до P3.",
   "flows.actionInput.notifications.attention.list.level.label": "Приоритет уведомления",
   "flows.actionInput.notifications.attention.list.limit.hint": "По умолчанию 30 элементов на странице.",
   "flows.actionInput.notifications.attention.list.status.hint":
-    "Все (по умолчанию), непрочитанные, к выполнению и завершённые не включают скрытые элементы. Выберите «Скрыто», чтобы увидеть их отдельно.",
+    "Фильтры «Все» (по умолчанию), «Непрочитанные», «К выполнению» и «Завершённые» не включают скрытые элементы. Выберите «Скрыто», чтобы увидеть их отдельно.",
   "flows.actionInput.notifications.attention.mutekind.itemId.hint":
     "Можно указать ID текущего элемента, чтобы заодно скрыть его.",
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "Выберите тип уведомлений для отключения звука.",
@@ -5571,9 +5569,9 @@ export default {
   "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
     "Разрешить срочные уведомления (P0) в нерабочее время?",
   "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
-    "По умолчанию нетронутые карточки P1/P2 сворачиваются в центр уведомлений через 30 секунд.",
+    "По умолчанию карточки P1/P2 без действий сворачиваются в центр уведомлений через 30 секунд.",
   "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
-    "ID участника, который получает элементы при эскалации или в ваше отсутствие. null для сброса.",
+    "ID участника, который получает элементы при эскалации или в ваше отсутствие. Укажите null для сброса.",
   "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
     "Типы уведомлений на рабочем столе помимо срочных (P0).",
   "flows.actionInput.notifications.attention.preferences.update.digestMail.hint":
@@ -5583,7 +5581,7 @@ export default {
   "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint":
     "Типы уведомлений, видимые только в сводке.",
   "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
-    "Конец режима «Не беспокоить» в формате Unix в миллисекундах. null возобновляет уведомления. Время концентрации в Календаре сохраняется.",
+    "Конец режима «Не беспокоить» в формате Unix в миллисекундах. Укажите null, чтобы возобновить уведомления. Время концентрации в Календаре сохраняется.",
   "flows.actionInput.notifications.attention.present.id.hint": "ID элемента, требующего внимания.",
   "flows.actionInput.notifications.attention.present.id.label": "Идентификатор элемента",
   "flows.actionInput.notifications.attention.restore.id.hint": "ID скрытого элемента.",
@@ -5609,11 +5607,11 @@ export default {
   "flows.actionInput.notifications.notice.list.before.hint": "ID объявления для просмотра более ранних объявлений.",
   "flows.actionInput.notifications.notice.list.limit.hint": "По умолчанию возвращается 20 элементов.",
   "flows.actionInput.notifications.notice.send.audience.hint":
-    "Все участники организации, кроме гостей, группа с подгруппами или один человек.",
+    "Все участники организации (кроме гостей), группа с подгруппами или один человек.",
   "flows.actionInput.notifications.notice.send.audience.id.hint":
     "ID группы или пользователя. Для всей организации оставьте пустым.",
   "flows.actionInput.notifications.notice.send.channels.hint":
-    "Выберите колокольчик, push-уведомление на телефон или почту. Для почты организация должна разрешить отправку писем.",
+    "Выберите колокольчик, push-уведомление на телефон или почту. Для почты отправка писем должна быть включена в настройках организации.",
   "flows.actionInput.notifications.notice.send.text.hint": "Текст объявления без форматирования.",
   "flows.actionInput.notifications.notice.send.title.hint": "Тема объявления в одну строку.",
   "flows.actionInput.notifications.notice.send.urgency.hint":
@@ -5643,10 +5641,10 @@ export default {
     "Можно фильтровать по типу ресурса, например drive.file.",
   "flows.actionInput.notifications.subscription.set.comments.label": "Уведомления о комментариях",
   "flows.actionInput.notifications.subscription.set.comments.option.yours": "Комментарии для вас",
-  "flows.actionInput.notifications.subscription.set.edits.label": "Уведомления об изменениях",
+  "flows.actionInput.notifications.subscription.set.edits.label": "Уведомления о правках",
   "flows.actionInput.office.base.read.hint":
     "Укажите таблицу, начальную позицию и число записей. Диапазоны A1 и идентификаторы листов не поддерживаются.",
-  "flows.actionInput.office.base.read.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.base.read.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.base.read.limit.hint": "По умолчанию читается 100 записей.",
   "flows.actionInput.office.base.read.offset.hint": "По умолчанию пропускается 0 записей.",
   "flows.actionInput.office.base.read.table.hint": "Имя или ID таблицы. По умолчанию — первая таблица.",
@@ -5655,7 +5653,7 @@ export default {
   "flows.actionInput.office.base.reshape.change.hint":
     "Выберите из списка действие с таблицей или полем. Изменить расположение ячеек нельзя.",
   "flows.actionInput.office.base.reshape.field.hint": "Имя или ID изменяемого поля.",
-  "flows.actionInput.office.base.reshape.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.base.reshape.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.base.reshape.name.hint": "Новое имя при создании или переименовании таблицы или поля.",
   "flows.actionInput.office.base.reshape.options.hint":
     "Названия вариантов при добавлении поля выбора или новых вариантов.",
@@ -5664,13 +5662,13 @@ export default {
   "flows.actionInput.office.base.write.hint":
     "Укажите значения по именам полей и варианты по их названиям. Строки, ячейки и объединённые диапазоны не поддерживаются.",
   "flows.actionInput.office.base.write.delete.hint": "Список ID записей для удаления.",
-  "flows.actionInput.office.base.write.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.base.write.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.base.write.records.hint": "Записи для добавления или изменения.",
   "flows.actionInput.office.base.write.records.item.id.hint":
     "Укажите изменяемую запись. Оставьте пустым, чтобы добавить новую.",
   "flows.actionInput.office.base.write.records.item.values.hint": "Значения по именам полей.",
   "flows.actionInput.office.base.write.table.hint": "Имя или ID таблицы. По умолчанию — первая таблица.",
-  "flows.actionInput.office.board.add.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.board.add.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.board.add.items.item.color.hint":
     "Стикеры по умолчанию синие. Для фигуры укажите цвет заливки, например #fbbc04.",
   "flows.actionInput.office.board.add.items.item.feedback.hint":
@@ -5722,16 +5720,16 @@ export default {
   "flows.actionInput.office.board.change.color.hint": "Название цвета стикера или код, например #fbbc04.",
   "flows.actionInput.office.board.change.element.hint": "ID элемента на доске.",
   "flows.actionInput.office.board.change.height.hint": "В единицах доски от начала координат.",
-  "flows.actionInput.office.board.change.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.board.change.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.board.change.left.hint": "В единицах доски от начала координат.",
   "flows.actionInput.office.board.change.top.hint": "В единицах доски от начала координат.",
   "flows.actionInput.office.board.change.width.hint": "В единицах доски от начала координат.",
-  "flows.actionInput.office.board.read.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.board.read.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.add.attachments.hint":
     "Укажите по порядку ID доступных вам файлов с Диска. Каждому читателю нужны собственные права доступа.",
   "flows.actionInput.office.comment.add.cell.hint": "Адрес ячейки, например B2.",
   "flows.actionInput.office.comment.add.elementId.hint": "ID элемента презентации или доски.",
-  "flows.actionInput.office.comment.add.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.comment.add.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.add.mentions.hint":
     "Каждый упомянутый получает одно уведомление после установленной организацией задержки.",
   "flows.actionInput.office.comment.add.mentions.item.person.hint": "ID в справочнике из результатов поиска людей.",
@@ -5750,12 +5748,12 @@ export default {
     "Перенос строки начинает абзац. Людей для упоминания укажите отдельным списком.",
   "flows.actionInput.office.comment.delete.commentId.hint":
     "ID удаляемого комментария. Если оставить поле пустым, удалится вся ветка.",
-  "flows.actionInput.office.comment.delete.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.comment.delete.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.delete.threadId.hint": "ID ветки из списка комментариев.",
   "flows.actionInput.office.comment.edit.attachments.hint":
     "Укажите по порядку ID доступных вам файлов с Диска. Каждому читателю нужны собственные права доступа.",
   "flows.actionInput.office.comment.edit.commentId.hint": "ID комментария из списка комментариев.",
-  "flows.actionInput.office.comment.edit.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.comment.edit.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.edit.mentions.hint":
     "Каждый упомянутый получает одно уведомление после установленной организацией задержки.",
   "flows.actionInput.office.comment.edit.mentions.item.person.hint": "ID в справочнике из результатов поиска людей.",
@@ -5767,16 +5765,16 @@ export default {
     "Перенос строки начинает абзац. Людей для упоминания укажите отдельным списком.",
   "flows.actionInput.office.comment.edit.threadId.hint": "ID ветки из списка комментариев.",
   "flows.actionInput.office.comment.list.commentId.hint": "ID комментария из списка комментариев.",
-  "flows.actionInput.office.comment.list.cursor.hint": "Укажите позицию продолжения из предыдущего результата.",
-  "flows.actionInput.office.comment.list.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.comment.list.cursor.hint": "Укажите позицию для продолжения из предыдущего результата.",
+  "flows.actionInput.office.comment.list.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.list.limit.hint": "По умолчанию возвращается 50 веток.",
   "flows.actionInput.office.comment.list.threadId.hint": "Показать только эту ветку.",
   "flows.actionInput.office.comment.reaction.set.commentId.hint": "ID комментария из списка комментариев.",
-  "flows.actionInput.office.comment.reaction.set.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.comment.reaction.set.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "ID ветки из списка комментариев.",
   "flows.actionInput.office.comment.reply.attachments.hint":
     "Укажите по порядку ID доступных вам файлов с Диска. Каждому читателю нужны собственные права доступа.",
-  "flows.actionInput.office.comment.reply.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.comment.reply.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.reply.mentions.hint":
     "Каждый упомянутый получает одно уведомление после установленной организацией задержки.",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "ID в справочнике из результатов поиска людей.",
@@ -5789,9 +5787,9 @@ export default {
   "flows.actionInput.office.comment.reply.text.hint":
     "Перенос строки начинает абзац. Людей для упоминания укажите отдельным списком.",
   "flows.actionInput.office.comment.reply.threadId.hint": "ID ветки из списка комментариев.",
-  "flows.actionInput.office.comment.resolve.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.comment.resolve.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.resolve.threadId.hint": "ID ветки из списка комментариев.",
-  "flows.actionInput.office.comment.translate.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.comment.translate.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.comment.translate.to.label": "Язык перевода",
   "flows.actionInput.office.doc.condense.apply.hint": "По умолчанию сокращённый текст не записывается в документ.",
   "flows.actionInput.office.doc.condense.beforeParagraph.hint": "Исходный ID абзаца, перед которым вставляется текст.",
@@ -5802,7 +5800,7 @@ export default {
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "Уровень заголовка",
   "flows.actionInput.office.doc.condense.blocks.item.text.hint": "Текст заголовка или абзаца без форматирования.",
   "flows.actionInput.office.doc.condense.expectedRevision.hint": "Точная сохранённая версия документа.",
-  "flows.actionInput.office.doc.condense.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.doc.condense.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.doc.condense.instructions.hint": "Можно указать, что сохранить при сокращении.",
   "flows.actionInput.office.doc.condense.maxWords.hint": "Можно задать желаемое максимальное число слов.",
   "flows.actionInput.office.doc.condense.mode.hint":
@@ -5824,7 +5822,7 @@ export default {
   "flows.actionInput.office.doc.draft.sources.hint":
     "ID доступных для чтения документов, смарт-документов или презентаций. Защищённое содержимое не допускается. По умолчанию до 5 файлов. Объём чтения каждого ограничивает организация.",
   "flows.actionInput.office.doc.draft.style.hint": "Можно задать тон или стиль, например краткий и официальный.",
-  "flows.actionInput.office.doc.draft.style.label": "Стиль письма",
+  "flows.actionInput.office.doc.draft.style.label": "Стиль изложения",
   "flows.actionInput.office.doc.illustrate.expectedRevision.hint":
     "При выборе документа укажите точную сохранённую версию.",
   "flows.actionInput.office.doc.illustrate.id.hint": "Можно указать ID документа или смарт-документа для изображения.",
@@ -5864,7 +5862,7 @@ export default {
   "flows.actionInput.office.doc.place.blocks.item.level.label": "Уровень заголовка",
   "flows.actionInput.office.doc.place.blocks.item.text.hint": "Текст заголовка или абзаца без форматирования.",
   "flows.actionInput.office.doc.place.expectedRevision.hint": "Точная сохранённая версия документа, которую вы видели.",
-  "flows.actionInput.office.doc.place.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.doc.place.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.doc.place.mode.hint": "Вставить черновик или заменить им весь основной текст.",
   "flows.actionInput.office.doc.proofread.accepted.hint":
     "Применить принятые пары исходного текста и замены без повторного вызова модели.",
@@ -5875,14 +5873,14 @@ export default {
   "flows.actionInput.office.doc.proofread.expectedRevision.hint": "Точная сохранённая версия документа.",
   "flows.actionInput.office.doc.proofread.focus.hint":
     "Можно указать, что проверить, например официальный тон или пунктуацию.",
-  "flows.actionInput.office.doc.proofread.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.doc.proofread.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.doc.proofread.range.hint":
     "Можно задать выделение смещениями UTF-16 в сохранённой версии, включая начало и исключая конец.",
   "flows.actionInput.office.doc.proofread.range.segment.hint":
     "Можно указать ID сегмента верхнего или нижнего колонтитула.",
   "flows.actionInput.office.doc.read.expectedDigest.hint":
     "Весь видимый текст документа в UTF-8 должен соответствовать проверенному хешу SHA-256.",
-  "flows.actionInput.office.doc.read.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.doc.read.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.doc.read.includeStructure.hint":
     "При чтении всего документа сначала вывести версию, макет и количество встроенных таблиц, групп колонок, списков и флажков.",
   "flows.actionInput.office.doc.read.includeStructure.label": "Включить структуру документа",
@@ -5897,16 +5895,16 @@ export default {
     "Можно задать версию документа для проверки совпадения перед синтезом речи.",
   "flows.actionInput.office.doc.speak.folder.hint":
     "По умолчанию рядом с документом. null означает корень раздела «Мои файлы».",
-  "flows.actionInput.office.doc.speak.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.doc.speak.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.doc.speak.language.hint": "Можно указать языковой тег BCP 47, например en-US.",
   "flows.actionInput.office.doc.speak.name.hint":
     "По умолчанию к имени документа добавляются пометка аудио и расширение.",
   "flows.actionInput.office.doc.speak.voice.hint": "Можно указать имя голоса настроенной модели.",
-  "flows.actionInput.office.doc.spoken.get.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.doc.spoken.get.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.doc.write.expectedWorktree.hint":
-    "Записывать только в указанное открытое рабочее дерево. Для основного файла или другого дерева остановить операцию.",
+    "Записывать только в указанную открытую рабочую копию. Для основного файла или другой рабочей копии остановить операцию.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "Идентификатор указанной рабочей копии",
-  "flows.actionInput.office.doc.write.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.doc.write.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.doc.write.mode.hint":
     "По умолчанию запись идёт в выделенный фрагмент, без выделения — в конец.",
   "flows.actionInput.office.doc.write.range.hint":
@@ -5924,7 +5922,7 @@ export default {
   "flows.actionInput.office.document.create.base.fields.item.options.hint":
     "Для одиночного и множественного выбора укажите список названий вариантов без идентификаторов.",
   "flows.actionInput.office.document.create.brief.hint":
-    "При отключённом фирменном стиле организации оформить новый материал как краткую справку.",
+    "При отключённом фирменном стиле организации оформить новый материал в стиле краткого отчёта.",
   "flows.actionInput.office.document.create.brief.label": "Использовать стиль краткого отчёта",
   "flows.actionInput.office.document.create.decimalPlaces.hint":
     "Только для таблиц. Число знаков после запятой для отображения чисел и результатов формул. Сохранённые значения не меняются.",
@@ -5934,11 +5932,11 @@ export default {
   "flows.actionInput.office.document.create.folder.label": "Место сохранения",
   "flows.actionInput.office.document.create.kind.label": "Тип файла",
   "flows.actionInput.office.document.create.kind.option.base": "Смарт-таблица",
-  "flows.actionInput.office.document.create.kind.option.board": "Доски",
+  "flows.actionInput.office.document.create.kind.option.board": "Доска",
   "flows.actionInput.office.document.create.kind.option.doc": "Документ",
   "flows.actionInput.office.document.create.kind.option.sheet": "Таблица",
-  "flows.actionInput.office.document.create.kind.option.slide": "Презентации",
-  "flows.actionInput.office.document.create.kind.option.smartdoc": "Смарт-документы",
+  "flows.actionInput.office.document.create.kind.option.slide": "Презентация",
+  "flows.actionInput.office.document.create.kind.option.smartdoc": "Смарт-документ",
   "flows.actionInput.office.document.create.name.hint": "Имя нового файла.",
   "flows.actionInput.office.document.create.name.label": "Имя",
   "flows.actionInput.office.document.create.rows.hint":
@@ -5951,7 +5949,7 @@ export default {
     "Для первого слайда только с заголовком используется макет «Заголовок», иначе — «Заголовок и основной текст».",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "Заметки докладчика.",
   "flows.actionInput.office.document.create.slides.item.notes.label": "Заметки докладчика",
-  "flows.actionInput.office.document.create.slides.label": "Слайд",
+  "flows.actionInput.office.document.create.slides.label": "Слайды",
   "flows.actionInput.office.document.create.text.hint":
     "Обычные и смарт-документы поддерживают Markdown. Разделяйте абзацы пустыми строками. Группы колонок доступны только в смарт-документах.",
   "flows.actionInput.office.document.create.text.label": "Основной текст",
@@ -5961,7 +5959,7 @@ export default {
     "По умолчанию в папке документа. null означает корень раздела «Мои файлы».",
   "flows.actionInput.office.document.export.format.hint":
     "По умолчанию таблицы и смарт-таблицы экспортируются в XLSX, документы — в DOCX, презентации и доски — в PPTX. PDF сохраняет формат.",
-  "flows.actionInput.office.document.export.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.document.export.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.document.export.name.hint": "По умолчанию имя документа с расширением выбранного формата.",
   "flows.actionInput.office.document.export.part.hint":
     "Для CSV и TSV выберите лист или таблицу по имени. По умолчанию берётся первый элемент.",
@@ -5973,7 +5971,7 @@ export default {
   "flows.actionInput.office.document.locale.update.contentLanguage.hint":
     "Языковой тег BCP 47, например zh-CN. Для неопределённого языка укажите und.",
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "Изменяемая версия.",
-  "flows.actionInput.office.document.locale.update.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.document.locale.update.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.export.get.id.hint": "ID файла, полученный при экспорте.",
   "flows.actionInput.office.image.isolate.data.hint":
     "Исходное изображение PNG, JPEG или WebP в Base64. Пропустите, если указан sourceFileId.",
@@ -5981,7 +5979,7 @@ export default {
     "Точная сохранённая версия целевого документа или презентации.",
   "flows.actionInput.office.image.isolate.id.hint":
     "Можно указать ID документа, смарт-документа или презентации для проверки доступа и версии перед удалением фона.",
-  "flows.actionInput.office.image.isolate.mediaType.hint": "Тип медиа, соответствующий данным изображения.",
+  "flows.actionInput.office.image.isolate.mediaType.hint": "Медиатип, соответствующий данным изображения.",
   "flows.actionInput.office.image.isolate.shape.hint":
     "По умолчанию квадрат, также доступны альбомный и книжный форматы.",
   "flows.actionInput.office.image.isolate.sourceFileId.hint":
@@ -6006,18 +6004,18 @@ export default {
   "flows.actionInput.office.mention.list.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.mention.preference.set.quiet.hint":
     "Отключить уведомления о новых упоминаниях в редакторах Office.",
-  "flows.actionInput.office.part.explain.file.hint": "Возьмите идентификатор документа из списка файлов.",
-  "flows.actionInput.office.part.explain.part.hint": "Возьмите ID из списка защищённых частей.",
-  "flows.actionInput.office.part.grant.file.hint": "Возьмите идентификатор документа из списка файлов.",
-  "flows.actionInput.office.part.grant.part.hint": "Возьмите ID из списка защищённых частей.",
+  "flows.actionInput.office.part.explain.file.hint": "ID документа из списка файлов.",
+  "flows.actionInput.office.part.explain.part.hint": "ID из списка защищённых частей.",
+  "flows.actionInput.office.part.grant.file.hint": "ID документа из списка файлов.",
+  "flows.actionInput.office.part.grant.part.hint": "ID из списка защищённых частей.",
   "flows.actionInput.office.part.grant.subject.hint":
     "Выберите пользователя, сервисный аккаунт, группу, всех участников организации или набор людей под управлением модуля.",
   "flows.actionInput.office.part.grant.subject.kind.hint":
     "Выберите пользователя, группу, всех участников, роль или аудиторию организации либо чат.",
-  "flows.actionInput.office.part.list.file.hint": "Возьмите идентификатор документа из списка файлов.",
+  "flows.actionInput.office.part.list.file.hint": "ID документа из списка файлов.",
   "flows.actionInput.office.part.protect.edit.hint":
     "Разрешите правки всем редакторам или только тому, кто включил защиту, указанным людям и владельцу файла.",
-  "flows.actionInput.office.part.protect.file.hint": "Возьмите идентификатор документа из списка файлов.",
+  "flows.actionInput.office.part.protect.file.hint": "ID документа из списка файлов.",
   "flows.actionInput.office.part.protect.name.hint": "Имя в списке защищённых частей.",
   "flows.actionInput.office.part.protect.object.entity.hint":
     "Укажите тип элемента документа, например таблицу, рисунок или произвольный диапазон.",
@@ -6034,25 +6032,25 @@ export default {
   "flows.actionInput.office.part.protect.people.itemHint":
     "Выберите пользователя, сервисный аккаунт, группу, всех участников организации или набор людей под управлением модуля.",
   "flows.actionInput.office.part.protect.range.hint":
-    "Диапазон ячеек, например A1:C10. Если указан только лист, он защищён целиком.",
+    "Диапазон ячеек, например A1:C10. Если указан только лист, он защищается целиком.",
   "flows.actionInput.office.part.protect.sheet.hint": "Введите название листа.",
-  "flows.actionInput.office.part.request.file.hint": "Возьмите идентификатор документа из списка файлов.",
-  "flows.actionInput.office.part.request.part.hint": "Возьмите ID из списка защищённых частей.",
-  "flows.actionInput.office.part.revoke.file.hint": "Возьмите идентификатор документа из списка файлов.",
-  "flows.actionInput.office.part.revoke.part.hint": "Возьмите ID из списка защищённых частей.",
+  "flows.actionInput.office.part.request.file.hint": "ID документа из списка файлов.",
+  "flows.actionInput.office.part.request.part.hint": "ID из списка защищённых частей.",
+  "flows.actionInput.office.part.revoke.file.hint": "ID документа из списка файлов.",
+  "flows.actionInput.office.part.revoke.part.hint": "ID из списка защищённых частей.",
   "flows.actionInput.office.part.revoke.subject.hint":
     "Выберите пользователя, сервисный аккаунт, группу, всех участников организации или набор людей под управлением модуля.",
   "flows.actionInput.office.part.revoke.subject.kind.hint":
     "Выберите пользователя, группу, всех участников, роль или аудиторию организации либо чат.",
-  "flows.actionInput.office.part.unprotect.file.hint": "Возьмите идентификатор документа из списка файлов.",
-  "flows.actionInput.office.part.unprotect.part.hint": "Возьмите ID из списка защищённых частей.",
+  "flows.actionInput.office.part.unprotect.file.hint": "ID документа из списка файлов.",
+  "flows.actionInput.office.part.unprotect.part.hint": "ID из списка защищённых частей.",
   "flows.actionInput.office.part.update.edit.hint":
     "Разрешите правки всем редакторам или только тому, кто включил защиту, указанным людям и владельцу файла.",
-  "flows.actionInput.office.part.update.file.hint": "Возьмите идентификатор документа из списка файлов.",
-  "flows.actionInput.office.part.update.part.hint": "Возьмите ID из списка защищённых частей.",
+  "flows.actionInput.office.part.update.file.hint": "ID документа из списка файлов.",
+  "flows.actionInput.office.part.update.part.hint": "ID из списка защищённых частей.",
   "flows.actionInput.office.presentation.generate.at.hint": "Позиция первого нового слайда от 1. По умолчанию в конце.",
   "flows.actionInput.office.presentation.generate.expectedRevision.hint":
-    "Точная сохранённая редакция существующей презентации, которую вы видели.",
+    "Точная сохранённая версия существующей презентации, которую вы видели.",
   "flows.actionInput.office.presentation.generate.folder.hint":
     "Папка или общий диск для создания. По умолчанию в корне.",
   "flows.actionInput.office.presentation.generate.id.hint":
@@ -6079,46 +6077,46 @@ export default {
   "flows.actionInput.office.presentation.outline.slides.label": "Количество слайдов",
   "flows.actionInput.office.presentation.outline.sources.hint":
     "ID доступных для чтения документов, смарт-документов или презентаций. Защищённое содержимое не допускается. По умолчанию до 5 файлов. Объём чтения каждого ограничивает организация.",
-  "flows.actionInput.office.range.append.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.range.append.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.range.append.name.hint":
     "ID именованного диапазона сохраняется при переименовании. Укажите его или ID таблицы.",
   "flows.actionInput.office.range.append.record.hint":
     "Текст, число или логическое значение по заголовку. Пропущенные столбцы останутся пустыми.",
   "flows.actionInput.office.range.append.sheet.hint":
-    "Возьмите ID листа из списка диапазонов. Он сохраняется при переименовании листа.",
+    "ID листа из списка диапазонов. Он сохраняется при переименовании листа.",
   "flows.actionInput.office.range.append.stamp.hint":
     "Заголовки столбцов, куда сервер запишет время изменения в формате ISO 8601.",
   "flows.actionInput.office.range.append.table.hint":
-    "Возьмите ID таблицы из списка диапазонов. Укажите либо его, либо ID именованного диапазона.",
-  "flows.actionInput.office.range.list.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
-  "flows.actionInput.office.range.name.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+    "ID таблицы из списка диапазонов. Укажите либо его, либо ID именованного диапазона.",
+  "flows.actionInput.office.range.list.id.hint": "ID нужного файла из списка файлов.",
+  "flows.actionInput.office.range.name.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.range.name.name.hint":
     "Только буквы, цифры и подчёркивания. Адрес ячейки не подходит. Оставьте пустым для автосоздания.",
   "flows.actionInput.office.range.name.range.hint": "Диапазон, например A5:C20, с заголовками в первой строке.",
   "flows.actionInput.office.range.name.sheet.hint": "Название листа. По умолчанию первый лист.",
-  "flows.actionInput.office.range.read.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.range.read.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.range.read.name.hint":
     "ID именованного диапазона сохраняется при переименовании. Укажите его или ID таблицы.",
   "flows.actionInput.office.range.read.sheet.hint":
-    "Возьмите ID листа из списка диапазонов. Он сохраняется при переименовании листа.",
+    "ID листа из списка диапазонов. Он сохраняется при переименовании листа.",
   "flows.actionInput.office.range.read.table.hint":
-    "Возьмите ID таблицы из списка диапазонов. Укажите либо его, либо ID именованного диапазона.",
-  "flows.actionInput.office.range.remove.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+    "ID таблицы из списка диапазонов. Укажите либо его, либо ID именованного диапазона.",
+  "flows.actionInput.office.range.remove.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.range.remove.name.hint": "ID именованного диапазона из списка диапазонов.",
-  "flows.actionInput.office.range.try.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+  "flows.actionInput.office.range.try.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.range.try.name.hint":
     "ID именованного диапазона сохраняется при переименовании. Укажите его или ID таблицы.",
   "flows.actionInput.office.range.try.record.hint":
     "Текст, число или логическое значение по заголовку. Текст сохранится без изменений, даже если начинается с =.",
   "flows.actionInput.office.range.try.sheet.hint":
-    "Возьмите ID листа из списка диапазонов. Он сохраняется при переименовании листа.",
+    "ID листа из списка диапазонов. Он сохраняется при переименовании листа.",
   "flows.actionInput.office.range.try.stamp.hint": "Выберите заголовки столбцов для автоподстановки времени сервера.",
   "flows.actionInput.office.range.try.table.hint":
-    "Возьмите ID таблицы из списка диапазонов. Укажите либо его, либо ID именованного диапазона.",
-  "flows.actionInput.office.review.get.id.hint": "Возьмите идентификатор документа из списка файлов.",
+    "ID таблицы из списка диапазонов. Укажите либо его, либо ID именованного диапазона.",
+  "flows.actionInput.office.review.get.id.hint": "ID документа из списка файлов.",
   "flows.actionInput.office.review.update.expectedVersion.hint":
     "Изменяемая версия. Укажите 0, если настройку ещё не меняли.",
-  "flows.actionInput.office.review.update.id.hint": "Возьмите идентификатор документа из списка файлов.",
+  "flows.actionInput.office.review.update.id.hint": "ID документа из списка файлов.",
   "flows.actionInput.office.review.update.reviewers.hint":
     "ID тех, кто может выполнять слияние помимо администраторов документа. При слиянии нужны права на редактирование.",
   "flows.actionInput.office.sheet.ai.cell.apply.hint": "По умолчанию результаты записываются на лист.",
@@ -6126,8 +6124,8 @@ export default {
   "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
     "Необязательный диапазон контекста, например A2:B5. При равном числе строк они сопоставляются по порядку.",
   "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint":
-    "Сохранённая редакция электронной таблицы, которая должна совпасть перед записью.",
-  "flows.actionInput.office.sheet.ai.cell.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
+    "Сохранённая версия электронной таблицы, которая должна совпасть перед записью.",
+  "flows.actionInput.office.sheet.ai.cell.id.hint": "ID нужного файла из списка файлов.",
   "flows.actionInput.office.sheet.ai.cell.prompt.hint":
     "Запрос для ячейки или диапазона. Оставьте пустым для вычисления имеющихся формул =AI(...) в диапазоне или на листе.",
   "flows.actionInput.office.sheet.ai.cell.range.hint":
@@ -6153,20 +6151,20 @@ export default {
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "Заголовок раздела таблицы.",
   "flows.actionInput.office.sheet.canvas.canvas.title.hint": "Заголовок холста электронной таблицы.",
   "flows.actionInput.office.sheet.canvas.expectedRevision.hint":
-    "Если указана электронная таблица, укажите её точную сохранённую редакцию.",
+    "Если задана электронная таблица, укажите её точную сохранённую редакцию.",
   "flows.actionInput.office.sheet.canvas.folder.hint": "ID папки или общего диска для создания файла.",
   "flows.actionInput.office.sheet.canvas.id.hint": "Необязательный ID существующей таблицы для применения холста.",
   "flows.actionInput.office.sheet.canvas.instructions.hint": "Опишите нужный холст таблицы или желаемые улучшения.",
   "flows.actionInput.office.sheet.canvas.name.hint": "Имя файла новой книги.",
   "flows.actionInput.office.sheet.canvas.sources.hint":
-    "Можно указать ID доступных для чтения документов Диска, смарт-документов или презентаций как источников.",
+    "Можно указать ID доступных для чтения документов на Диске, смарт-документов или презентаций в качестве источников.",
   "flows.actionInput.office.sheet.cell.get.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.sheet.cell.set.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.sheet.generate.apply.hint":
     "По умолчанию записывает в книгу или создаёт файл. Отключите для предпросмотра без записи.",
   "flows.actionInput.office.sheet.generate.cell.hint": "Верхняя левая ячейка таблицы. По умолчанию A1.",
   "flows.actionInput.office.sheet.generate.expectedRevision.hint":
-    "Если указана электронная таблица, укажите её точную сохранённую редакцию.",
+    "Если задана электронная таблица, укажите её точную сохранённую редакцию.",
   "flows.actionInput.office.sheet.generate.folder.hint": "ID папки или общего диска для создания файла.",
   "flows.actionInput.office.sheet.generate.id.hint":
     "ID существующей электронной таблицы. Оставьте пустым, чтобы создать новую.",
@@ -6185,7 +6183,7 @@ export default {
     "Заголовок созданной электронной таблицы или таблицы данных.",
   "flows.actionInput.office.sheet.generate.sheet.hint": "Название целевого листа при записи в существующую книгу.",
   "flows.actionInput.office.sheet.generate.sources.hint":
-    "Можно указать ID доступных для чтения документов Диска, смарт-документов или презентаций как источников.",
+    "Можно указать ID доступных для чтения документов на Диске, смарт-документов или презентаций в качестве источников.",
   "flows.actionInput.office.sheet.import.currency.hint": "Код ISO 4217 для символа, общего для нескольких валют.",
   "flows.actionInput.office.sheet.import.data.hint": "Укажите данные файла в Base64 или текст.",
   "flows.actionInput.office.sheet.import.dateOrder.hint":
@@ -6197,11 +6195,11 @@ export default {
   "flows.actionInput.office.sheet.import.encoding.hint":
     "Кодировка, например UTF-8, GB18030, GBK или Big5. Если автоопределение не удалось, используется обычная для региона кодировка.",
   "flows.actionInput.office.sheet.import.folder.hint":
-    "Папка или общий диск назначения. По умолчанию в корне раздела «Мои файлы».",
+    "Целевая папка или общий диск. По умолчанию — корень раздела «Мои файлы».",
   "flows.actionInput.office.sheet.import.header.hint": "Автоматически определяет, содержит ли первая строка заголовки.",
   "flows.actionInput.office.sheet.import.header.label": "Первая строка — заголовок",
   "flows.actionInput.office.sheet.import.leadingZeros.hint":
-    "По умолчанию текст сохраняет 00123, а число читается как 123.",
+    "По умолчанию 00123 сохраняется как текст; в числовом формате читается как 123.",
   "flows.actionInput.office.sheet.import.name.hint": "Название новой электронной таблицы.",
   "flows.actionInput.office.sheet.import.preview.currency.hint":
     "Код ISO 4217 для символа, общего для нескольких валют.",
@@ -6218,22 +6216,22 @@ export default {
     "Автоматически определяет, содержит ли первая строка заголовки.",
   "flows.actionInput.office.sheet.import.preview.header.label": "Первая строка — заголовок",
   "flows.actionInput.office.sheet.import.preview.leadingZeros.hint":
-    "По умолчанию текст сохраняет 00123, а число читается как 123.",
+    "По умолчанию 00123 сохраняется как текст; в числовом формате читается как 123.",
   "flows.actionInput.office.sheet.import.preview.quote.hint":
     "Символ кавычек или без кавычек. По умолчанию двойные кавычки.",
   "flows.actionInput.office.sheet.import.preview.quote.label": "Символ кавычек",
   "flows.actionInput.office.sheet.import.preview.text.hint": "Для текстового файла укажите его содержимое.",
   "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint":
-    "По умолчанию региональный знак или знак, отличный от десятичного разделителя.",
+    "По умолчанию используется стандартный для региона разделитель или символ, отличный от десятичного разделителя.",
   "flows.actionInput.office.sheet.import.quote.hint": "Символ кавычек или без кавычек. По умолчанию двойные кавычки.",
   "flows.actionInput.office.sheet.import.quote.label": "Символ кавычек",
   "flows.actionInput.office.sheet.import.text.hint": "Для текстового файла укажите его содержимое.",
   "flows.actionInput.office.sheet.import.thousandsSeparator.hint":
-    "По умолчанию региональный знак или знак, отличный от десятичного разделителя.",
+    "По умолчанию используется стандартный для региона разделитель или символ, отличный от десятичного разделителя.",
   "flows.actionInput.office.sheet.proofread.accepted.hint":
     "Примените одобренные замены к исходному тексту ячеек без повторного вызова модели.",
   "flows.actionInput.office.sheet.proofread.apply.hint":
-    "По умолчанию только предложения для проверки. Их можно записать на лист.",
+    "По умолчанию возвращаются только предложения для проверки; при необходимости их можно записать на лист.",
   "flows.actionInput.office.sheet.proofread.expectedRevision.hint": "Точная сохранённая редакция электронной таблицы.",
   "flows.actionInput.office.sheet.proofread.focus.hint":
     "Можно уточнить, что проверить, например орфографию или терминологию.",
@@ -6271,7 +6269,7 @@ export default {
   "flows.actionInput.office.sheet.revise.summary.hint": "Можно приложить сводку проверенных правок.",
   "flows.actionInput.office.sheet.write.cell.hint": "Верхняя левая ячейка, например B2. По умолчанию A1.",
   "flows.actionInput.office.sheet.write.expectedWorktree.hint":
-    "Записывать только в указанное открытое рабочее дерево. Для основного файла или другого дерева остановить операцию.",
+    "Записывать только в указанное открытое рабочее дерево. Остановить операцию, если цель — основной файл или другое рабочее дерево.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "Идентификатор указанной рабочей копии",
   "flows.actionInput.office.sheet.write.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.sheet.write.rows.hint": "Строки сверху вниз, ячейки слева направо.",
@@ -6281,14 +6279,14 @@ export default {
     "По умолчанию SKILL.md или относительный путь по ссылке из руководства.",
   "flows.actionInput.office.skill.read.start.hint": "Читать только фрагменты для начала и проверки задачи.",
   "flows.actionInput.office.skill.read.unit.label": "Категория руководства",
-  "flows.actionInput.office.skill.read.unit.option.base": "Смарт-таблица",
-  "flows.actionInput.office.skill.read.unit.option.board": "Доски",
+  "flows.actionInput.office.skill.read.unit.option.base": "База",
+  "flows.actionInput.office.skill.read.unit.option.board": "Доска",
   "flows.actionInput.office.skill.read.unit.option.core": "Основные операции",
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "Формулы между файлами",
   "flows.actionInput.office.skill.read.unit.option.embed": "Встроенное содержимое",
   "flows.actionInput.office.slide.add.at.hint": "Позиция первого нового слайда от 1. По умолчанию в конце.",
   "flows.actionInput.office.slide.add.expectedWorktree.hint":
-    "Записывать только в указанное открытое рабочее дерево. Для основного файла или другого дерева остановить операцию.",
+    "Записывать только в указанное открытое рабочее дерево. Остановить операцию, если цель — основной файл или другое рабочее дерево.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "Идентификатор указанной рабочей копии",
   "flows.actionInput.office.slide.add.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.slide.add.slides.hint": "Перечислите добавляемые слайды по порядку.",
@@ -6310,7 +6308,7 @@ export default {
   "flows.actionInput.office.slide.change.placement.option.below": "Ниже",
   "flows.actionInput.office.slide.change.slide.hint": "ID слайда или номер от 1. Строка сначала проверяется как ID.",
   "flows.actionInput.office.slide.change.text.hint":
-    "Задаёт заголовок, основную часть, заметки или текст. В основной части по пункту на строку.",
+    "Задаёт заголовок, основной текст, заметки или текст элемента. В основном тексте — по одному пункту на строку.",
   "flows.actionInput.office.slide.change.to.hint": "Номер слайда после перемещения, от 1.",
   "flows.actionInput.office.slide.change.to.label": "Номер целевой страницы",
   "flows.actionInput.office.slide.compile.expectedRevision.hint":
@@ -6321,15 +6319,15 @@ export default {
     "Самодостаточный SVG размером со слайд, по умолчанию 960 × 540. Допустимы фигуры, контуры и текст. Не поддерживаются интервалы между буквами или словами и внешние ресурсы.",
   "flows.actionInput.office.slide.compile.svg.label": "Исходный код SVG слайда",
   "flows.actionInput.office.slide.draft.expectedRevision.hint":
-    "Точная сохранённая редакция существующей презентации, которую вы видели.",
+    "Точная сохранённая редакция текущей открытой презентации.",
   "flows.actionInput.office.slide.draft.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.slide.draft.instructions.hint": "Опишите содержание слайда или правки на текущем слайде.",
   "flows.actionInput.office.slide.draft.slideId.hint":
     "Собственный ID изменяемого слайда. Оставьте пустым для черновика нового слайда.",
   "flows.actionInput.office.slide.draft.sources.hint":
-    "ID доступных для чтения документов, смарт-документов или презентаций. Защищённое содержимое не допускается. По умолчанию до 5 файлов. Объём чтения каждого ограничивает организация.",
+    "ID доступных для чтения документов, смарт-документов или презентаций. Защищённое содержимое не допускается. По умолчанию до 5 файлов; объём чтения каждого файла ограничен организацией.",
   "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
-    "Если указана презентация, укажите её точную сохранённую редакцию.",
+    "Если задана презентация, укажите её точную сохранённую редакцию.",
   "flows.actionInput.office.slide.illustrate.id.hint": "Необязательный ID презентации для иллюстрации.",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "Опишите, что нужно изобразить на иллюстрации.",
   "flows.actionInput.office.slide.illustrate.shape.hint":
@@ -6348,7 +6346,7 @@ export default {
   "flows.actionInput.office.slide.image.place.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.slide.image.place.left.hint": "Положение слева в пунктах.",
   "flows.actionInput.office.slide.image.place.mediaType.hint":
-    "Выберите тип медиа, соответствующий данным изображения.",
+    "Выберите медиатип, соответствующий формату изображения.",
   "flows.actionInput.office.slide.image.place.slideId.hint":
     "Собственный ID целевого слайда. По умолчанию первый слайд.",
   "flows.actionInput.office.slide.image.place.top.hint": "Положение сверху в пунктах.",
@@ -6359,7 +6357,7 @@ export default {
   "flows.actionInput.office.slide.narrate.language.hint": "Можно указать языковой тег BCP 47, например en-US.",
   "flows.actionInput.office.slide.narrate.slideId.hint":
     "Для озвучивания одного слайда укажите его собственный ID или номер от 1.",
-  "flows.actionInput.office.slide.narrate.voice.hint": "Можно указать имя голоса настроенной модели.",
+  "flows.actionInput.office.slide.narrate.voice.hint": "Можно указать название голоса из настроенной модели.",
   "flows.actionInput.office.slide.place.expectedRevision.hint": "Точная сохранённая редакция презентации.",
   "flows.actionInput.office.slide.place.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.slide.place.slide.body.hint": "Один абзац на строку в виде маркированного списка.",
@@ -6371,7 +6369,7 @@ export default {
   "flows.actionInput.office.slide.proofread.accepted.hint":
     "Примените одобренные замены к исходному тексту слайдов без повторного вызова модели.",
   "flows.actionInput.office.slide.proofread.apply.hint":
-    "По умолчанию только предложения для проверки. Их можно внести в презентацию.",
+    "По умолчанию возвращаются только предложения для проверки; при необходимости их можно внести в презентацию.",
   "flows.actionInput.office.slide.proofread.expectedRevision.hint": "Точная сохранённая редакция презентации.",
   "flows.actionInput.office.slide.proofread.focus.hint": "Можно уточнить, что проверить, например орфографию или тон.",
   "flows.actionInput.office.slide.proofread.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
@@ -6381,12 +6379,12 @@ export default {
   "flows.actionInput.office.slide.read.slideId.hint": "Нужен собственный ID слайда. Номер страницы не принимается.",
   "flows.actionInput.office.slide.read.titleRevision.hint": "Точная сохранённая редакция презентации.",
   "flows.actionInput.office.template.builtin.gallery.kind.hint": "Выберите целевое приложение.",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "Смарт-таблица",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Доски",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "База",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Доска",
   "flows.actionInput.office.template.builtin.gallery.kind.option.form": "Форма",
   "flows.actionInput.office.template.builtin.hidden.kind.hint": "Можно отфильтровать по целевому редактору.",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "Смарт-таблица",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Доски",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "База",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Доска",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "Форма",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
     "Вернуть только доступные для управления записи об удалении и их аудитории.",
@@ -6401,8 +6399,8 @@ export default {
   "flows.actionInput.office.template.org.list.includeArchived.hint":
     "Только администраторы могут включить архивные шаблоны. По умолчанию они исключены.",
   "flows.actionInput.office.template.org.list.kind.hint": "Можно отфильтровать по типу файла.",
-  "flows.actionInput.office.template.org.list.kind.option.base": "Смарт-таблица",
-  "flows.actionInput.office.template.org.list.kind.option.board": "Доски",
+  "flows.actionInput.office.template.org.list.kind.option.base": "База",
+  "flows.actionInput.office.template.org.list.kind.option.board": "Доска",
   "flows.actionInput.office.template.org.list.managedOnly.hint":
     "Только шаблоны, которыми вы можете управлять, включая шаблоны других доступных отделов.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "Показать только доступные для управления шаблоны",
@@ -6411,16 +6409,16 @@ export default {
   "flows.actionInput.office.template.org.use.id.hint": "ID опубликованного шаблона организации.",
   "flows.actionInput.office.template.org.use.name.hint":
     "По умолчанию имя нового файла совпадает с заголовком шаблона.",
-  "flows.actionInput.office.tool.result.id.hint": "ID задачи, полученный при отправке задачи Office.",
+  "flows.actionInput.office.tool.result.id.hint": "ID задачи, возвращённый при отправке запроса Office.",
   "flows.actionInput.office.tool.submit.capability.hint":
     "ID установленной операции создания, чтения или правки документов Office.",
   "flows.actionInput.office.tool.submit.input.hint": "Параметры в обычном формате целевого действия.",
   "flows.actionInput.office.version.current.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.version.snapshot.docVersion.hint":
-    "Номер версии на Диске, например версия 2 из согласования файла.",
+    "Номер версии на Диске, например версия 2 при согласовании файла.",
   "flows.actionInput.office.version.snapshot.id.hint": "Возьмите идентификатор нужного файла из списка файлов.",
   "flows.actionInput.office.version.snapshot.inlineParts.hint":
-    "Встроить связанное содержимое файлов в независимую копию. Требуется право экспорта исходного файла.",
+    "Встроить содержимое связанных файлов в отдельную копию. Требуется право на экспорт исходного файла.",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "Включить встроенные файлы",
   "flows.actionInput.office.version.snapshot.nativeRevision.hint":
     "Точный номер создаваемой редакции совместной работы в формате Univer.",
@@ -6465,7 +6463,7 @@ export default {
   "flows.actionInput.option.P90D": "90 дней",
   "flows.actionInput.option.YMD": "Год/месяц/день",
   "flows.actionInput.option.a2a": "Связь между агентами (A2A)",
-  "flows.actionInput.option.abandoned": "Оставлено",
+  "flows.actionInput.option.abandoned": "Прекращено",
   "flows.actionInput.option.above": "Больше",
   "flows.actionInput.option.abstain": "Воздержаться",
   "flows.actionInput.option.accept": "Принять",
@@ -6478,7 +6476,7 @@ export default {
   "flows.actionInput.option.actions": "Поручения",
   "flows.actionInput.option.active": "Действует",
   "flows.actionInput.option.add_field": "Добавить поле",
-  "flows.actionInput.option.add_options": "Добавить вариант",
+  "flows.actionInput.option.add_options": "Добавить варианты",
   "flows.actionInput.option.add_sheet": "Добавить лист",
   "flows.actionInput.option.add_table": "Добавить таблицу",
   "flows.actionInput.option.adjusted": "Скорректировано",
@@ -6488,10 +6486,10 @@ export default {
   "flows.actionInput.option.ag_ui": "Интерфейс агента (AG-UI)",
   "flows.actionInput.option.agent": "Агент",
   "flows.actionInput.option.aging_key": "Срок действия ключа скоро истечёт",
-  "flows.actionInput.option.agree": "Одобрить",
+  "flows.actionInput.option.agree": "Согласиться",
   "flows.actionInput.option.agree_with_conditions": "Согласиться с условиями",
   "flows.actionInput.option.ai_outcome": "Результат ИИ",
-  "flows.actionInput.option.ai_release": "Выпуск ИИ",
+  "flows.actionInput.option.ai_release": "Релиз ИИ",
   "flows.actionInput.option.aiops_plan": "План эксплуатации",
   "flows.actionInput.option.all": "Все",
   "flows.actionInput.option.allDay": "Весь день",
@@ -6520,15 +6518,15 @@ export default {
   "flows.actionInput.option.awaiting_me": "На моей проверке",
   "flows.actionInput.option.bad": "Плохо",
   "flows.actionInput.option.barbell": "Штанга",
-  "flows.actionInput.option.base.dashboard": "Панель управления умной таблицы",
-  "flows.actionInput.option.base.field": "Поле умной таблицы",
-  "flows.actionInput.option.base.record": "Запись умной таблицы",
-  "flows.actionInput.option.base.table": "Таблица данных умной таблицы",
-  "flows.actionInput.option.base.view": "Представление умной таблицы",
+  "flows.actionInput.option.base.dashboard": "Панель управления Базы",
+  "flows.actionInput.option.base.field": "Поле Базы",
+  "flows.actionInput.option.base.record": "Запись Базы",
+  "flows.actionInput.option.base.table": "Таблица данных Базы",
+  "flows.actionInput.option.base.view": "Представление Базы",
   "flows.actionInput.option.base64": "Кодировка Base64",
-  "flows.actionInput.option.baseRecord": "Запись смарт-таблицы",
+  "flows.actionInput.option.baseRecord": "Запись Базы",
   "flows.actionInput.option.before_due": "До срока выполнения",
-  "flows.actionInput.option.bell": "Колокольчик уведомлений",
+  "flows.actionInput.option.bell": "Колокольчик",
   "flows.actionInput.option.below": "Меньше",
   "flows.actionInput.option.binding": "Привязка",
   "flows.actionInput.option.blank": "Пустой",
@@ -6552,7 +6550,7 @@ export default {
   "flows.actionInput.option.ca-ES": "Каталанский (Испания)",
   "flows.actionInput.option.caldav": "Синхронизация календаря (CalDAV)",
   "flows.actionInput.option.calendar": "Календарь",
-  "flows.actionInput.option.calendarEvent": "Мероприятия календаря",
+  "flows.actionInput.option.calendarEvent": "Мероприятие календаря",
   "flows.actionInput.option.call": "Позвонить",
   "flows.actionInput.option.callback": "Обратный вызов",
   "flows.actionInput.option.camera": "Камера",
@@ -6563,15 +6561,15 @@ export default {
   "flows.actionInput.option.card": "Карточка",
   "flows.actionInput.option.carrying_out": "Выполняется",
   "flows.actionInput.option.cat": "Кошка",
-  "flows.actionInput.option.catchup": "Узнать, что я пропустил",
+  "flows.actionInput.option.catchup": "Обзор пропущенного",
   "flows.actionInput.option.cell": "Ячейка",
   "flows.actionInput.option.changes_requested": "Запрошены изменения",
-  "flows.actionInput.option.chart": "Диаграммы",
+  "flows.actionInput.option.chart": "Диаграмма",
   "flows.actionInput.option.chat": "Чат",
   "flows.actionInput.option.chat-bubble": "Речевое облачко",
   "flows.actionInput.option.chat.conversation": "Беседа в чате",
-  "flows.actionInput.option.chat_message": "Сообщения чата",
-  "flows.actionInput.option.chat_platform": "Платформы чатов",
+  "flows.actionInput.option.chat_message": "Сообщение чата",
+  "flows.actionInput.option.chat_platform": "Платформа чата",
   "flows.actionInput.option.chat_platform_reply": "Ответ на платформе чата",
   "flows.actionInput.option.chat_space": "Пространство чата",
   "flows.actionInput.option.chat_thread": "Ветка чата",
@@ -6606,7 +6604,7 @@ export default {
   "flows.actionInput.option.connector": "Коннектор",
   "flows.actionInput.option.consulted": "Мнение запрошено",
   "flows.actionInput.option.contact": "Контакт",
-  "flows.actionInput.option.contacts": "Контакт",
+  "flows.actionInput.option.contacts": "Контакты",
   "flows.actionInput.option.contains": "Содержит",
   "flows.actionInput.option.content": "Содержимое",
   "flows.actionInput.option.contentManager": "Менеджер контента",
@@ -6616,7 +6614,7 @@ export default {
   "flows.actionInput.option.conversation": "Беседа",
   "flows.actionInput.option.copied": "Скопировано",
   "flows.actionInput.option.copied_to_me": "Копия мне",
-  "flows.actionInput.option.copilot_answer": "Ответ помощника",
+  "flows.actionInput.option.copilot_answer": "Ответ ассистента",
   "flows.actionInput.option.corrected": "Исправлено",
   "flows.actionInput.option.correction": "Исправление",
   "flows.actionInput.option.costly_to_reverse": "Высокая стоимость отмены",
@@ -6633,22 +6631,22 @@ export default {
   "flows.actionInput.option.decided_by_me": "Рассмотрено мной",
   "flows.actionInput.option.decider": "Редактор",
   "flows.actionInput.option.decision": "Решение",
-  "flows.actionInput.option.decision_action": "Действие принятия решения",
+  "flows.actionInput.option.decision_action": "Действие по решению",
   "flows.actionInput.option.decline": "Отклонить",
   "flows.actionInput.option.declined": "Отклонено",
   "flows.actionInput.option.declined_by_person": "Отклонено самим пользователем",
   "flows.actionInput.option.default": "По умолчанию",
   "flows.actionInput.option.delete": "Удалить",
-  "flows.actionInput.option.delete_columns": "Удалить столбец",
+  "flows.actionInput.option.delete_columns": "Удалить столбцы",
   "flows.actionInput.option.delete_element": "Удалить элемент",
   "flows.actionInput.option.delete_field": "Удалить поле",
-  "flows.actionInput.option.delete_rows": "Удалить строку",
+  "flows.actionInput.option.delete_rows": "Удалить строки",
   "flows.actionInput.option.delete_sheet": "Удалить лист",
   "flows.actionInput.option.delete_table": "Удалить таблицу",
   "flows.actionInput.option.department": "Отдел",
   "flows.actionInput.option.department_head": "Руководитель отдела",
   "flows.actionInput.option.department_heads": "Руководители отделов",
-  "flows.actionInput.option.departments": "Отдел",
+  "flows.actionInput.option.departments": "Отделы",
   "flows.actionInput.option.desc": "По убыванию",
   "flows.actionInput.option.descending": "По убыванию",
   "flows.actionInput.option.designated": "Указанные люди",
@@ -6660,7 +6658,7 @@ export default {
   "flows.actionInput.option.direct": "Прямой",
   "flows.actionInput.option.directory": "Справочник",
   "flows.actionInput.option.disabled": "Отключено",
-  "flows.actionInput.option.disagree": "Не согласен",
+  "flows.actionInput.option.disagree": "Не согласиться",
   "flows.actionInput.option.discarded": "Отброшено",
   "flows.actionInput.option.discord": "Discord",
   "flows.actionInput.option.dismiss": "Скрыть",
@@ -6681,10 +6679,10 @@ export default {
   "flows.actionInput.option.draftReply": "Составить черновик ответа",
   "flows.actionInput.option.drafts": "Черновики",
   "flows.actionInput.option.drive": "Диск",
-  "flows.actionInput.option.drive.file": "Файлы на Диске",
-  "flows.actionInput.option.drive.folder": "Папка диска",
-  "flows.actionInput.option.driveOrganize": "Упорядочить файлы на диске",
-  "flows.actionInput.option.drive_managers": "Администраторы диска",
+  "flows.actionInput.option.drive.file": "Файл на Диске",
+  "flows.actionInput.option.drive.folder": "Папка на Диске",
+  "flows.actionInput.option.driveOrganize": "Упорядочить файлы на Диске",
+  "flows.actionInput.option.drive_managers": "Администраторы Диска",
   "flows.actionInput.option.dropdown": "Раскрывающийся список",
   "flows.actionInput.option.due": "Срок",
   "flows.actionInput.option.duplicate": "Дубликат",
@@ -6702,7 +6700,7 @@ export default {
   "flows.actionInput.option.ended": "Завершено",
   "flows.actionInput.option.ephemeral": "Временная",
   "flows.actionInput.option.equals": "Равно",
-  "flows.actionInput.option.equipment": "Устройство",
+  "flows.actionInput.option.equipment": "Оборудование",
   "flows.actionInput.option.error": "Ошибка",
   "flows.actionInput.option.es-ES": "Испанский (Испания)",
   "flows.actionInput.option.eval_set": "Набор для оценки",
@@ -6733,20 +6731,20 @@ export default {
   "flows.actionInput.option.flowChartDecision": "Решение на блок-схеме",
   "flows.actionInput.option.flowChartProcess": "Процесс на блок-схеме",
   "flows.actionInput.option.flowChartTerminator": "Начало или конец блок-схемы",
-  "flows.actionInput.option.flow_run": "Запуск процесса",
-  "flows.actionInput.option.flow_step": "Шаг процесса",
+  "flows.actionInput.option.flow_run": "Запуск потока",
+  "flows.actionInput.option.flow_step": "Шаг потока",
   "flows.actionInput.option.focusTime": "Время для сосредоточенной работы",
   "flows.actionInput.option.folder": "Папка",
   "flows.actionInput.option.following": "Отслеживаемые",
   "flows.actionInput.option.form_submission": "Отправка формы",
   "flows.actionInput.option.formalize": "Придать официальный тон",
-  "flows.actionInput.option.formula": "Формулы",
+  "flows.actionInput.option.formula": "Формула",
   "flows.actionInput.option.forward": "Переслать",
   "flows.actionInput.option.fr-FR": "Французский (Франция)",
   "flows.actionInput.option.free": "Без запроса",
   "flows.actionInput.option.freeBusy": "Сведения о занятости",
   "flows.actionInput.option.friendly": "Дружелюбный",
-  "flows.actionInput.option.gem": "Персональный помощник Gem",
+  "flows.actionInput.option.gem": "Персональный ассистент Gem",
   "flows.actionInput.option.generated_doc": "Созданный документ",
   "flows.actionInput.option.generated_image": "Созданное изображение",
   "flows.actionInput.option.generated_slide": "Созданный слайд",
@@ -6831,7 +6829,7 @@ export default {
   "flows.actionInput.option.manage": "Управление",
   "flows.actionInput.option.managed": "Режим управления",
   "flows.actionInput.option.manager": "Управляющий",
-  "flows.actionInput.option.managers": "Управляющий",
+  "flows.actionInput.option.managers": "Управляющие",
   "flows.actionInput.option.manual": "Вручную",
   "flows.actionInput.option.master": "Образец",
   "flows.actionInput.option.mbox": "Архив почтового ящика (MBOX)",
@@ -6849,7 +6847,7 @@ export default {
   "flows.actionInput.option.message": "Сообщение",
   "flows.actionInput.option.met": "Достигнуто",
   "flows.actionInput.option.microsoft": "Microsoft",
-  "flows.actionInput.option.mine": "Мои проекты",
+  "flows.actionInput.option.mine": "Мои",
   "flows.actionInput.option.minutes": "Протоколы встреч",
   "flows.actionInput.option.minutes.edit": "Изменить протокол",
   "flows.actionInput.option.minutes.export": "Экспортировать протокол",
@@ -6874,12 +6872,12 @@ export default {
   "flows.actionInput.option.my_groups": "Группы, в которых я состою",
   "flows.actionInput.option.name": "Имя",
   "flows.actionInput.option.named": "Указанные люди",
-  "flows.actionInput.option.namedRange": "Именованные диапазоны",
+  "flows.actionInput.option.namedRange": "Именованный диапазон",
   "flows.actionInput.option.narrate": "Озвучить страницу",
   "flows.actionInput.option.navigation": "Навигация",
   "flows.actionInput.option.negative": "Отрицательный",
   "flows.actionInput.option.neutral": "Нейтральный",
-  "flows.actionInput.option.never": "Всегда запрещать",
+  "flows.actionInput.option.never": "Никогда",
   "flows.actionInput.option.new_members": "Новые участники",
   "flows.actionInput.option.newest": "Сначала новые",
   "flows.actionInput.option.next": "Следующий пункт повестки",
@@ -6890,7 +6888,7 @@ export default {
   "flows.actionInput.option.not_what_i_asked": "Не отвечает на мой вопрос",
   "flows.actionInput.option.note": "Примечание",
   "flows.actionInput.option.number": "Число",
-  "flows.actionInput.option.oauth_refresh_error": "Не удалось обновить OAuth",
+  "flows.actionInput.option.oauth_refresh_error": "Ошибка обновления OAuth",
   "flows.actionInput.option.observer": "Наблюдатель",
   "flows.actionInput.option.octagon": "Восьмиугольник",
   "flows.actionInput.option.off": "Выкл.",
@@ -6904,7 +6902,7 @@ export default {
   "flows.actionInput.option.oppo": "OPPO",
   "flows.actionInput.option.ordered": "Нумерованный список",
   "flows.actionInput.option.org_admins": "Администраторы организации",
-  "flows.actionInput.option.org_roles": "Роль в организации",
+  "flows.actionInput.option.org_roles": "Роли в организации",
   "flows.actionInput.option.org_style": "Стиль организации",
   "flows.actionInput.option.org_wide": "Вся организация",
   "flows.actionInput.option.organization": "Организация",
@@ -6916,22 +6914,22 @@ export default {
   "flows.actionInput.option.outcome_step": "Шаг достижения результата",
   "flows.actionInput.option.outlined": "С контуром",
   "flows.actionInput.option.outlook_csv": "Контакты Outlook (CSV)",
-  "flows.actionInput.option.outsidePerson": "Внешние пользователи",
-  "flows.actionInput.option.outsideRecord": "Внешние записи",
+  "flows.actionInput.option.outsidePerson": "Внешний пользователь",
+  "flows.actionInput.option.outsideRecord": "Внешняя запись",
   "flows.actionInput.option.outside_agent": "Внешний агент",
   "flows.actionInput.option.outside_call": "Внешний вызов",
   "flows.actionInput.option.outside_error": "Внешняя ошибка",
-  "flows.actionInput.option.outside_record": "Внешние записи",
+  "flows.actionInput.option.outside_record": "Внешняя запись",
   "flows.actionInput.option.outside_record_field": "Поле внешней записи",
   "flows.actionInput.option.outside_system": "Внешняя система",
   "flows.actionInput.option.outside_write": "Запись во внешнюю систему",
   "flows.actionInput.option.overdue": "Просрочено",
   "flows.actionInput.option.owner": "Владелец",
-  "flows.actionInput.option.owners": "Владелец",
+  "flows.actionInput.option.owners": "Владельцы",
   "flows.actionInput.option.owners_only": "Только владельцы",
   "flows.actionInput.option.ows": "Open Workspace (OWS)",
   "flows.actionInput.option.page": "Страница",
-  "flows.actionInput.option.paint-brush": "Перо",
+  "flows.actionInput.option.paint-brush": "Кисть",
   "flows.actionInput.option.palette": "Палитра",
   "flows.actionInput.option.panel": "Панель",
   "flows.actionInput.option.paragraph": "Абзац",
@@ -6972,7 +6970,7 @@ export default {
   "flows.actionInput.option.primary_artifact": "Основной результат",
   "flows.actionInput.option.private": "Личное",
   "flows.actionInput.option.proactive_message": "Инициативное сообщение",
-  "flows.actionInput.option.problem": "Вопрос",
+  "flows.actionInput.option.problem": "Проблема",
   "flows.actionInput.option.process": "Обработать",
   "flows.actionInput.option.production": "Рабочая среда",
   "flows.actionInput.option.professional": "Профессиональный",
@@ -6981,7 +6979,7 @@ export default {
   "flows.actionInput.option.project": "Проект",
   "flows.actionInput.option.proofreadPassage": "Вычитать отрывок",
   "flows.actionInput.option.proposal": "Предложение",
-  "flows.actionInput.option.proposed_flow": "Предложенный процесс",
+  "flows.actionInput.option.proposed_flow": "Предложенный поток",
   "flows.actionInput.option.proposed_skill": "Предложенный навык",
   "flows.actionInput.option.provider_api": "API поставщика",
   "flows.actionInput.option.pt-BR": "Португальский (Бразилия)",
@@ -6990,7 +6988,7 @@ export default {
   "flows.actionInput.option.purge": "Удалить навсегда",
   "flows.actionInput.option.push": "Push-уведомление на телефон",
   "flows.actionInput.option.question": "Вопрос",
-  "flows.actionInput.option.questions": "Вопрос",
+  "flows.actionInput.option.questions": "Вопросы",
   "flows.actionInput.option.queued": "В очереди",
   "flows.actionInput.option.quiz": "Тест",
   "flows.actionInput.option.range": "Диапазон ячеек",
@@ -7048,7 +7046,7 @@ export default {
   "flows.actionInput.option.routine": "Регулярная задача",
   "flows.actionInput.option.rtc.call": "Звонок в реальном времени",
   "flows.actionInput.option.ru-RU": "Русский (Россия)",
-  "flows.actionInput.option.rule": "Правила",
+  "flows.actionInput.option.rule": "Правило",
   "flows.actionInput.option.running": "Выполняется",
   "flows.actionInput.option.s3": "Хранилище S3",
   "flows.actionInput.option.satisfied": "Выполнено",
@@ -7086,10 +7084,10 @@ export default {
   "flows.actionInput.option.shorten": "Сократить",
   "flows.actionInput.option.single": "Одни и те же страницы для всех языков",
   "flows.actionInput.option.singleSelect": "Один вариант",
-  "flows.actionInput.option.site": "Сайты",
-  "flows.actionInput.option.sites.site": "Сайты",
+  "flows.actionInput.option.site": "Сайт",
+  "flows.actionInput.option.sites.site": "Сайт",
   "flows.actionInput.option.sk-SK": "Словацкий (Словакия)",
-  "flows.actionInput.option.skill": "Навыки",
+  "flows.actionInput.option.skill": "Навык",
   "flows.actionInput.option.skills": "Навыки",
   "flows.actionInput.option.skip": "Пропустить",
   "flows.actionInput.option.skipped": "Пропущено",
@@ -7099,8 +7097,8 @@ export default {
   "flows.actionInput.option.slide.master": "Образец слайдов",
   "flows.actionInput.option.slide.page": "Страница слайда",
   "flows.actionInput.option.smart_table": "Смарт-таблица",
-  "flows.actionInput.option.smart_table_field": "Поле умной таблицы",
-  "flows.actionInput.option.smartdoc": "Смарт-документы",
+  "flows.actionInput.option.smart_table_field": "Поле смарт-таблицы",
+  "flows.actionInput.option.smartdoc": "Смарт-документ",
   "flows.actionInput.option.smooth": "Сглаживание",
   "flows.actionInput.option.source": "Источник",
   "flows.actionInput.option.sources": "Источники",
@@ -7133,12 +7131,12 @@ export default {
   "flows.actionInput.option.suggestRewrite": "Предложить новую формулировку",
   "flows.actionInput.option.suggestSlideTitle": "Предложить заголовок слайда",
   "flows.actionInput.option.suggestion": "Предложение",
-  "flows.actionInput.option.summaries": "Сводка",
+  "flows.actionInput.option.summaries": "Сводки",
   "flows.actionInput.option.summarize": "Составить сводку",
   "flows.actionInput.option.summarizeChat": "Составить сводку чата",
   "flows.actionInput.option.summarizeChatWithDocuments": "Составить сводку чата с учётом документов",
   "flows.actionInput.option.summarizeConversation": "Составить сводку переписки",
-  "flows.actionInput.option.summarizeDriveDocument": "Составить сводку документа на диске",
+  "flows.actionInput.option.summarizeDriveDocument": "Составить сводку документа на Диске",
   "flows.actionInput.option.summarizePassage": "Кратко изложить отрывок",
   "flows.actionInput.option.summarizeSheet": "Составить сводку листа",
   "flows.actionInput.option.summarizeSlide": "Составить сводку слайда",
@@ -7219,13 +7217,13 @@ export default {
   "flows.actionInput.option.webvtt": "Веб-субтитры (WebVTT)",
   "flows.actionInput.option.wecom": "WeCom",
   "flows.actionInput.option.weekly": "Еженедельно",
-  "flows.actionInput.option.welcoming": "Добро пожаловать",
+  "flows.actionInput.option.welcoming": "Приветливый",
   "flows.actionInput.option.witch-hat": "Шляпа ведьмы",
   "flows.actionInput.option.withdrawal": "Отзыв",
   "flows.actionInput.option.withdrawn": "Отозвано",
   "flows.actionInput.option.work": "Работа",
   "flows.actionInput.option.working": "В работе",
-  "flows.actionInput.option.workspace": "Рабочая область",
+  "flows.actionInput.option.workspace": "Рабочее пространство",
   "flows.actionInput.option.write": "Запись",
   "flows.actionInput.option.wrong": "Неверно",
   "flows.actionInput.option.xiaomi": "Xiaomi",
@@ -7244,7 +7242,7 @@ export default {
   "flows.actionInput.option.😮": "Удивление 😮",
   "flows.actionInput.option.🤔": "Раздумье 🤔",
   "flows.actionInput.organization.adminscope.list.departmentId.hint":
-    "По ID отдела найти области полномочий, охватывающие этот отдел.",
+    "Найти области полномочий, охватывающие этот отдел, по его ID.",
   "flows.actionInput.organization.adminscope.list.mine.hint":
     "Только действующие области делегирования, применимые к вам.",
   "flows.actionInput.organization.adminscope.list.principalId.hint": "Фильтр областей по ID пользователя или группы.",
@@ -7262,7 +7260,7 @@ export default {
   "flows.actionInput.organization.directory.export.includeDescendants.hint":
     "Фильтр по отделу по умолчанию включает подотделы.",
   "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
-    "Пары ключей и значений для своих атрибутов каталога. Значение null удаляет ключ.",
+    "Пары «ключ — значение» для пользовательских атрибутов каталога. Значение null удаляет ключ.",
   "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
     "Только администраторы могут показывать или скрывать этого участника в поиске и карточках каталога для обычных пользователей.",
   "flows.actionInput.organization.directory.profile.update.location.hint":
@@ -7270,11 +7268,10 @@ export default {
   "flows.actionInput.organization.directory.profile.update.phone.hint":
     "Рабочий телефон. Для очистки оставьте пустым или укажите null.",
   "flows.actionInput.organization.directory.profile.update.reading.hint":
-    "Произношение имени в пиньине, кане или латинице. Для очистки оставьте пустым или укажите null.",
+    "Произношение имени пиньинем, каной или латиницей. Для очистки оставьте пустым или укажите null.",
   "flows.actionInput.organization.directory.profile.update.title.hint":
     "Должность. Для очистки оставьте пустым или укажите null.",
-  "flows.actionInput.organization.directory.profile.update.userId.hint":
-    "ID пользователя для участника. По умолчанию ваш.",
+  "flows.actionInput.organization.directory.profile.update.userId.hint": "ID нужного участника. По умолчанию ваш.",
   "flows.actionInput.organization.group.browse.filter.hint":
     "Показать группы, доступные в поиске, группы с вашим участием или под вашим управлением.",
   "flows.actionInput.organization.group.browse.filter.option.managed": "Группы, которыми я управляю",
@@ -7330,7 +7327,7 @@ export default {
   "flows.actionInput.organization.group.preference.update.visit.label": "Записать это посещение",
   "flows.actionInput.organization.group.recipients.id.label": "Идентификатор группы",
   "flows.actionInput.organization.group.settings.update.avatarPng.hint":
-    "Аватар PNG размером 96 × 96 пикселей в Base64. Укажите null, чтобы убрать свой аватар и снова показывать фото видимых участников.",
+    "Аватар PNG размером 96 × 96 пикселей в Base64. Укажите null, чтобы убрать пользовательский аватар и снова показывать фото видимых участников.",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "Аватар группы",
   "flows.actionInput.organization.group.settings.update.id.label": "Идентификатор группы",
   "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
@@ -7352,7 +7349,7 @@ export default {
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint":
     "Выберите, кто может писать в группу.",
   "flows.actionInput.organization.invitation.enter.destination.id.hint":
-    "Документ или пространство Chat в организации, в которую вы вступаете.",
+    "Документ или пространство Чата в организации, в которую вы вступаете.",
   "flows.actionInput.organization.member.list.activeOnly.label": "Показывать только активных участников",
   "flows.actionInput.organization.member.list.department.label": "Идентификатор отдела",
   "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
@@ -7363,7 +7360,7 @@ export default {
     "Отфильтруйте оргструктуру по видимому отделу, чтобы увидеть руководителей и начала цепочек подчинения.",
   "flows.actionInput.organization.orgchart.get.userId.hint":
     "ID пользователя в центре цепочки подчинения. Если не указаны ни пользователь, ни отдел, используется ваш ID.",
-  "flows.actionInput.organization.people.get.ids.hint": "ID для чтения.",
+  "flows.actionInput.organization.people.get.ids.hint": "ID, которые нужно получить.",
   "flows.actionInput.organization.people.search.among.hint":
     "Сначала показать тех, кто уже здесь, без расширения видимости.",
   "flows.actionInput.organization.people.search.ids.hint":
@@ -7373,9 +7370,9 @@ export default {
   "flows.actionInput.organization.people.search.offset.hint":
     "Пропустить указанное число видимых результатов в том же порядке. По умолчанию 0.",
   "flows.actionInput.organization.people.search.query.hint":
-    "Если пусто, сначала показаны участники этого пространства, затем недавние контакты и каталог.",
+    "Если оставить пустым, сначала показываются участники этого пространства, затем недавние контакты и каталог.",
   "flows.actionInput.organization.people.search.recent.hint":
-    "Затем те, с кем вы недавно работали, от новых к старым, без расширения видимости.",
+    "Затем те, с кем вы недавно работали, — от недавних к более ранним, без расширения видимости.",
   "flows.actionInput.organization.people.update.reading.hint":
     "Произношение имени, например Wang Xiaoming. Оставьте пустым для удаления.",
   "flows.actionInput.organization.people.update.userId.hint":
@@ -7388,7 +7385,7 @@ export default {
   "flows.actionInput.organization.role.resolve.userId.hint":
     "Если отдел не указан, используется основной отдел участника.",
   "flows.actionInput.projects.identity.me.bindingTargets.hint":
-    "Проверить только указанные доступные ресурсы. Передайте пустой список только для ролей или опустите его для всех видимых связей.",
+    "Проверить только указанные доступные ресурсы. Передайте пустой список, чтобы получить только роли, или не указывайте его для всех видимых связей.",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "Найти связанные ресурсы",
   "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
     "Необязательное отображаемое имя. При отправке используется имя файла на Диске.",
@@ -7398,13 +7395,13 @@ export default {
   "flows.actionInput.projects.project.create.plan.baselines.label": "Базовые планы задач",
   "flows.actionInput.projects.project.create.plan.criteria.label": "Критерии приёмки",
   "flows.actionInput.projects.project.create.plan.dependencies.label": "Зависимости задач",
-  "flows.actionInput.projects.project.create.plan.discussions.item.type.option.calendar.event": "Мероприятия календаря",
+  "flows.actionInput.projects.project.create.plan.discussions.item.type.option.calendar.event": "Событие календаря",
   "flows.actionInput.projects.project.create.plan.discussions.item.type.option.meet.meeting": "Мгновенная встреча",
   "flows.actionInput.projects.project.create.plan.discussions.label": "Встречи, связанные с задачами",
   "flows.actionInput.projects.project.create.plan.featuredEvents.label": "Важные события",
   "flows.actionInput.projects.project.create.plan.milestones.item.done.label": "Завершено",
   "flows.actionInput.projects.project.create.plan.milestones.item.taskIds.label": "Идентификаторы связанных задач",
-  "flows.actionInput.projects.project.create.plan.milestones.label": "Веха",
+  "flows.actionInput.projects.project.create.plan.milestones.label": "Вехи",
   "flows.actionInput.projects.project.create.plan.objective.label": "Цель проекта",
   "flows.actionInput.projects.project.digest.summarize.label": "Создать сводку обсуждения",
   "flows.actionInput.projects.project.get.scheduleZone.hint":
@@ -7439,7 +7436,7 @@ export default {
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "Шаблон отчёта",
   "flows.actionInput.projects.project.report.generate.purpose.hint":
     "Отчёт о ходе работ обобщает текущие задачи и согласования. Ретроспектива проекта доступна только в формате документа. Без цели и заметок ретроспективы создаётся сводка.",
-  "flows.actionInput.projects.project.report.generate.purpose.option.progress": "Отчёт о ходе работы",
+  "flows.actionInput.projects.project.report.generate.purpose.option.progress": "Отчёт о ходе работ",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "Ретроспектива проекта",
   "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
     "Только для документа ретроспективы проекта. Укажите заметки или передайте пустую строку для ретроспективы без заметок.",
@@ -7450,13 +7447,13 @@ export default {
   "flows.actionInput.projects.project.update.plan.baselines.label": "Базовые планы задач",
   "flows.actionInput.projects.project.update.plan.criteria.label": "Критерии приёмки",
   "flows.actionInput.projects.project.update.plan.dependencies.label": "Зависимости задач",
-  "flows.actionInput.projects.project.update.plan.discussions.item.type.option.calendar.event": "Мероприятия календаря",
+  "flows.actionInput.projects.project.update.plan.discussions.item.type.option.calendar.event": "Событие календаря",
   "flows.actionInput.projects.project.update.plan.discussions.item.type.option.meet.meeting": "Мгновенная встреча",
   "flows.actionInput.projects.project.update.plan.discussions.label": "Встречи, связанные с задачами",
   "flows.actionInput.projects.project.update.plan.featuredEvents.label": "Важные события",
   "flows.actionInput.projects.project.update.plan.milestones.item.done.label": "Завершено",
   "flows.actionInput.projects.project.update.plan.milestones.item.taskIds.label": "Идентификаторы связанных задач",
-  "flows.actionInput.projects.project.update.plan.milestones.label": "Веха",
+  "flows.actionInput.projects.project.update.plan.milestones.label": "Вехи",
   "flows.actionInput.projects.project.update.plan.objective.label": "Цель проекта",
   "flows.actionInput.recording.call.get.call.hint":
     "ID звонка из сведений о звонке, списка звонков или результата входа во встречу.",
@@ -7470,11 +7467,11 @@ export default {
     "ID звонка из сведений о звонке, списка звонков или результата входа во встречу.",
   "flows.actionInput.recording.recording.list.limit.hint": "По умолчанию 50 результатов.",
   "flows.actionInput.recording.recording.share.recording.hint": "ID записи из сведений, списка или события записи.",
-  "flows.actionInput.recording.recording.share.user.hint": "ID пользователя для участника.",
+  "flows.actionInput.recording.recording.share.user.hint": "ID пользователя участника.",
   "flows.actionInput.recording.recording.start.call.hint":
     "ID звонка из сведений о звонке, списка звонков или результата входа во встречу.",
   "flows.actionInput.recording.recording.start.mode.hint":
-    "Записать только звук или объединить звук, видео с камер и демонстрации экрана в один ролик.",
+    "Записать только звук или объединить звук, видео с камер и демонстрацию экрана в один ролик.",
   "flows.actionInput.recording.recording.start.mode.option.audio": "Записать только звук",
   "flows.actionInput.recording.recording.start.mode.option.tracks": "Записать видео",
   "flows.actionInput.recording.recording.start.notes.hint":
@@ -7509,7 +7506,7 @@ export default {
     "Участники могут запросить только состав сцены, поднятые руки и видимые запросы на вход. По умолчанию возвращается полный список.",
   "flows.actionInput.rtc.call.invite.call.hint":
     "ID звонка из списка, уведомления о входящем звонке, события или приложения, начавшего звонок.",
-  "flows.actionInput.rtc.call.invite.user.hint": "ID пользователя для участника.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID приглашаемого участника рабочего пространства.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID звонка из списка, уведомления о входящем звонке, события или приложения, начавшего звонок.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":
@@ -7541,12 +7538,12 @@ export default {
   "flows.actionInput.sites.analytics.get.site.hint":
     "Возьмите идентификатор сайта из списка сайтов или из результата его создания.",
   "flows.actionInput.sites.binding.cell.read.binding.hint":
-    "Имя, ID или закодированная ссылка unitId:sheetId:A1 одобренной привязки ячейки.",
+    "Имя или ID одобренной привязки ячейки либо закодированная ссылка unitId:sheetId:A1.",
   "flows.actionInput.sites.binding.cell.read.site.hint": "Возьмите ID сайта из списка сайтов.",
   "flows.actionInput.sites.binding.cell.read.version.hint":
     "Редакторы и издатели могут выбрать версию черновика. По умолчанию читается текущая опубликованная версия.",
   "flows.actionInput.sites.binding.cell.write.binding.hint":
-    "Имя, ID или закодированная ссылка unitId:sheetId:A1 одобренной привязки ячейки.",
+    "Имя или ID одобренной привязки ячейки либо закодированная ссылка unitId:sheetId:A1.",
   "flows.actionInput.sites.binding.cell.write.site.hint": "Возьмите ID сайта из списка сайтов.",
   "flows.actionInput.sites.binding.cell.write.version.hint":
     "Редакторы и издатели могут выбрать версию черновика. По умолчанию читается текущая опубликованная версия.",
@@ -7605,7 +7602,7 @@ export default {
   "flows.actionInput.sites.draft.update.files.item.driveFile.hint":
     "Выберите изображение, видео или аудио на Диске. Эта версия сохранится при изменении черновика.",
   "flows.actionInput.sites.draft.update.files.item.encoding.hint":
-    "Для текста по умолчанию UTF-8, для двоичных данных, кроме медиа, Base64.",
+    "Для текста по умолчанию UTF-8, для остальных двоичных данных (кроме медиа) — Base64.",
   "flows.actionInput.sites.draft.update.files.item.path.hint": "Путь относительно сайта, например index.html.",
   "flows.actionInput.sites.draft.update.files.item.sha256.hint":
     "При отправке содержимое файла на Диске должно полностью совпадать.",
@@ -7615,7 +7612,7 @@ export default {
   "flows.actionInput.sites.draft.update.put.item.driveFile.hint":
     "Выберите изображение, видео или аудио на Диске. Эта версия сохранится при изменении черновика.",
   "flows.actionInput.sites.draft.update.put.item.encoding.hint":
-    "Для текста по умолчанию UTF-8, для двоичных данных, кроме медиа, Base64.",
+    "Для текста по умолчанию UTF-8, для остальных двоичных данных (кроме медиа) — Base64.",
   "flows.actionInput.sites.draft.update.put.item.path.hint": "Путь относительно сайта, например index.html.",
   "flows.actionInput.sites.draft.update.put.item.sha256.hint":
     "При отправке содержимое файла на Диске должно полностью совпадать.",
@@ -7623,12 +7620,12 @@ export default {
   "flows.actionInput.sites.draft.update.settings.hint": "Отображение сайта для этой версии.",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "Выберите поддерживаемый язык.",
   "flows.actionInput.sites.draft.update.settings.languages.hint":
-    "Сначала учитывается выбор посетителя, затем его настройки, затем язык по умолчанию. В режиме prefix страницы берутся из папок языков, недостающие — на языке по умолчанию. В single страницы общие. null удаляет объявление.",
+    "Сначала учитывается выбор посетителя, затем его языковые настройки, затем язык по умолчанию. В режиме prefix страницы берутся из папок языков, недостающие — на языке по умолчанию. В режиме single страницы общие. Значение null удаляет эти параметры.",
   "flows.actionInput.sites.draft.update.settings.languages.supported.hint":
     "Теги BCP 47, например en-US, fr-FR или ar-SA.",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "Путь к файлу сайта или адрес HTTPS.",
   "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
-    "Путь к странице, адрес HTTPS или тип и ID ресурса рабочей области.",
+    "Путь к странице сайта, адрес HTTPS или тип и ID ресурса рабочего пространства.",
   "flows.actionInput.sites.draft.update.settings.theme.hint":
     "Укажите имя темы. Цвета (#rrggbb) и шрифт можно изменить.",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "Основной цвет",
@@ -7662,7 +7659,7 @@ export default {
   "flows.actionInput.sites.project.create.files.item.driveFile.hint":
     "Выберите изображение, видео или аудио на Диске. Эта версия сохранится при изменении черновика.",
   "flows.actionInput.sites.project.create.files.item.encoding.hint":
-    "Для текста по умолчанию UTF-8, для двоичных данных, кроме медиа, Base64.",
+    "Для текста по умолчанию UTF-8, для остальных двоичных данных (кроме медиа) — Base64.",
   "flows.actionInput.sites.project.create.files.item.path.hint": "Путь относительно сайта, например index.html.",
   "flows.actionInput.sites.project.create.files.item.sha256.hint":
     "При отправке содержимое файла на Диске должно полностью совпадать.",
@@ -7681,7 +7678,7 @@ export default {
   "flows.actionInput.sites.project.create.template.option.lightbox": "Галерея художника",
   "flows.actionInput.sites.project.create.template.option.mood": "Творческая команда",
   "flows.actionInput.sites.project.create.template.option.negative": "Фотодневник",
-  "flows.actionInput.sites.project.create.template.option.projects": "Указатель проектов",
+  "flows.actionInput.sites.project.create.template.option.projects": "Каталог проектов",
   "flows.actionInput.sites.project.create.template.option.puppet": "Студия анимации",
   "flows.actionInput.sites.project.create.template.option.revenue": "Отчёт о выручке",
   "flows.actionInput.sites.project.create.template.option.services": "Сервисы для сотрудников",
@@ -7708,7 +7705,7 @@ export default {
     "Возьмите идентификатор сайта из списка сайтов или из результата его создания.",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "ID предложения.",
   "flows.actionInput.sites.proposal.create.content.allow.hint":
-    "Разрешить загрузку записей тем, кому владелец листа разрешил копирование.",
+    "Разрешить скачивание записей тем, кому владелец листа разрешил копирование.",
   "flows.actionInput.sites.proposal.create.content.direction.hint":
     "readwrite для ячеек ввода и форм добавления, read для результатов формул.",
   "flows.actionInput.sites.proposal.create.content.direction.label": "Режим чтения и записи",
@@ -7728,7 +7725,7 @@ export default {
   "flows.actionInput.sites.proposal.create.content.hint":
     "Объект привязки с именем, исходным файлом, листом и целевой ячейкой или диапазоном. Для ввода укажите readwrite, для каждого результата формулы — read.",
   "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
-    "Путь к странице, адрес HTTPS или тип и ID ресурса рабочей области.",
+    "Путь к странице сайта, адрес HTTPS или тип и ID ресурса рабочего пространства.",
   "flows.actionInput.sites.proposal.create.content.items.label": "Список элементов навигации",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "Путь к файлу сайта или адрес HTTPS.",
   "flows.actionInput.sites.proposal.create.content.name.hint":
@@ -7748,57 +7745,55 @@ export default {
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "Цвет текста",
   "flows.actionInput.sites.proposal.create.note.hint": "Причина для принимающего решение.",
   "flows.actionInput.sites.proposal.create.site.hint":
-    "Возьмите идентификатор сайта из списка сайтов или из результата его создания.",
-  "flows.actionInput.sites.proposal.list.site.hint":
-    "Возьмите идентификатор сайта из списка сайтов или из результата его создания.",
+    "Получите ID сайта из списка сайтов или результата его создания.",
+  "flows.actionInput.sites.proposal.list.site.hint": "Получите ID сайта из списка сайтов или результата его создания.",
   "flows.actionInput.sites.proposal.list.state.option.open": "Ожидает проверки",
   "flows.actionInput.sites.proposal.reject.proposal.hint": "ID предложения.",
-  "flows.actionInput.sites.release.list.site.hint":
-    "Возьмите идентификатор сайта из списка сайтов или из результата его создания.",
+  "flows.actionInput.sites.release.list.site.hint": "Получите ID сайта из списка сайтов или результата его создания.",
   "flows.actionInput.sites.release.publish.address.hint":
-    "По умолчанию сохраняется имя адреса или создаётся из названия сайта.",
+    "По умолчанию сохраняется прежний адрес или создаётся новый из названия сайта.",
   "flows.actionInput.sites.release.publish.confirmRepair.hint":
     "Опубликовать даже с неисправной привязкой. До исправления раздел будет недоступен посетителям.",
   "flows.actionInput.sites.release.publish.review.hint":
     "Токен предпросмотра публикации. При изменении версии, медиа или аудитории повторите предпросмотр.",
   "flows.actionInput.sites.release.publish.site.hint":
-    "Возьмите идентификатор сайта из списка сайтов или из результата его создания.",
+    "Получите ID сайта из списка сайтов или результата его создания.",
   "flows.actionInput.sites.release.publish.version.hint": "По умолчанию публикуется последний черновик.",
   "flows.actionInput.sites.release.restore.release.hint": "ID версии для повторной публикации.",
   "flows.actionInput.sites.release.restore.site.hint":
-    "Возьмите идентификатор сайта из списка сайтов или из результата его создания.",
+    "Получите ID сайта из списка сайтов или результата его создания.",
   "flows.actionInput.sites.release.unpublish.site.hint":
-    "Возьмите идентификатор сайта из списка сайтов или из результата его создания.",
+    "Получите ID сайта из списка сайтов или результата его создания.",
   "flows.actionInput.todos.item.assign.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.assign.to.hint": "ID пользователя из результатов поиска сотрудников организации.",
   "flows.actionInput.todos.item.assign.to.label": "Исполнитель",
   "flows.actionInput.todos.item.complete.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.complete.skip.hint": "Пропустить только этот повтор, остальные не менять.",
   "flows.actionInput.todos.item.complete.steps.hint": "Завершить оставшиеся шаги или оставить их открытыми.",
-  "flows.actionInput.todos.item.complete.steps.option.complete": "Завершить также все шаги",
+  "flows.actionInput.todos.item.complete.steps.option.complete": "Также завершить все шаги",
   "flows.actionInput.todos.item.confirm.due.hint":
-    "Фиксированная дата или местные дата и время, например 2026-11-27T17:00. null удаляет срок.",
+    "Фиксированная дата или местные дата и время, например 2026-11-27T17:00. Значение null удаляет срок.",
   "flows.actionInput.todos.item.confirm.dueTimeZone.hint":
     "По умолчанию ваш часовой пояс. Для даты без времени не нужен.",
   "flows.actionInput.todos.item.confirm.expectedVersion.hint":
-    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым для пропуска проверки.",
+    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым, чтобы пропустить проверку.",
   "flows.actionInput.todos.item.confirm.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.confirm.list.hint": "ID списка из перечня списков задач.",
   "flows.actionInput.todos.item.confirm.message.hint":
     "Сообщение с карточкой задачи для возврата, если нет другого источника.",
   "flows.actionInput.todos.item.confirm.title.hint": "Опишите задачу в одну строку.",
   "flows.actionInput.todos.item.create.busy.hint":
-    "По умолчанию время общих задач проекта отмечено как свободное, остальных — как занятое.",
+    "По умолчанию время общих задач проекта отмечается как свободное, остальных — как занятое.",
   "flows.actionInput.todos.item.create.due.hint":
-    "Фиксированная дата или местные дата и время, например 2026-11-27T17:00. null удаляет срок.",
+    "Фиксированная дата или местные дата и время, например 2026-11-27T17:00. Значение null удаляет срок.",
   "flows.actionInput.todos.item.create.dueTimeZone.hint":
     "По умолчанию ваш часовой пояс. Для даты без времени не нужен.",
   "flows.actionInput.todos.item.create.list.hint": "По умолчанию «Мои задачи», для шагов — список родительской задачи.",
-  "flows.actionInput.todos.item.create.notes.hint": "Добавьте подробности задачи.",
+  "flows.actionInput.todos.item.create.notes.hint": "Добавьте подробное описание задачи.",
   "flows.actionInput.todos.item.create.parent.hint": "Выберите родительскую задачу. Допустим один уровень шагов.",
   "flows.actionInput.todos.item.create.planned.end.hint": "Окончание должно быть позже начала.",
   "flows.actionInput.todos.item.create.planned.hint":
-    "Плановый интервал в календаре не зависит от срока. null удаляет интервал.",
+    "Независимый от срока плановый интервал в календаре. Значение null удаляет интервал.",
   "flows.actionInput.todos.item.create.planned.start.hint": "Начало по местному времени, например 2026-11-26T14:00.",
   "flows.actionInput.todos.item.create.planned.timeZone.hint": "Часовой пояс начала и окончания. По умолчанию ваш.",
   "flows.actionInput.todos.item.create.projectAssignee.hint":
@@ -7806,10 +7801,10 @@ export default {
   "flows.actionInput.todos.item.create.projectAssignee.label": "Исполнитель задачи проекта",
   "flows.actionInput.todos.item.create.proposed.hint": "Предложенные задачи требуют подтверждения владельца.",
   "flows.actionInput.todos.item.create.related.hint":
-    "Добавленные участники видят задачу, следят за ней и получают уведомление.",
+    "Добавленные участники видят задачу, следят за ней и получают уведомления.",
   "flows.actionInput.todos.item.create.repeat.hint":
-    "RRULE от даты срока с ограничением UNTIL или COUNT. null отключает повторение.",
-  "flows.actionInput.todos.item.create.source.anchor.at.hint": "Момент записи в миллисекундах.",
+    "RRULE от даты срока с ограничением UNTIL или COUNT. Значение null отключает повторение.",
+  "flows.actionInput.todos.item.create.source.anchor.at.hint": "Метка времени в записи в миллисекундах.",
   "flows.actionInput.todos.item.create.source.anchor.hint": "Место в ресурсе, например поручение в протоколе.",
   "flows.actionInput.todos.item.create.source.anchor.thread.hint":
     "Первое сообщение ветки, если исходное сообщение — ответ.",
@@ -7820,8 +7815,8 @@ export default {
   "flows.actionInput.todos.item.create.starred.hint": "При создании по умолчанию без звёздочки.",
   "flows.actionInput.todos.item.create.title.hint": "Опишите задачу в одну строку.",
   "flows.actionInput.todos.item.delegate.expectedVersion.hint":
-    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым для пропуска проверки.",
-  "flows.actionInput.todos.item.delegate.instruction.hint": "Добавьте подробности задачи.",
+    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым, чтобы пропустить проверку.",
+  "flows.actionInput.todos.item.delegate.instruction.hint": "Добавьте подробное описание задачи.",
   "flows.actionInput.todos.item.delegate.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.delete.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.dismiss.item.hint": "ID задачи из списка задач.",
@@ -7847,48 +7842,48 @@ export default {
   "flows.actionInput.todos.item.list.view.hint":
     "По умолчанию все задачи, кроме отклонённых. Фильтры по подтверждению, дате, назначению, общему доступу, звёздочке и выполнению.",
   "flows.actionInput.todos.item.list.view.option.assigned": "Назначенные мне",
-  "flows.actionInput.todos.item.list.view.option.open": "Открыто",
+  "flows.actionInput.todos.item.list.view.option.open": "Открытые",
   "flows.actionInput.todos.item.list.view.option.pending": "Ожидают подтверждения",
   "flows.actionInput.todos.item.list.view.option.shared": "Доступные мне",
   "flows.actionInput.todos.item.list.view.option.undated": "Без даты",
   "flows.actionInput.todos.item.list.view.option.upcoming": "Предстоящие",
   "flows.actionInput.todos.item.reopen.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.review.expectedVersion.hint":
-    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым для пропуска проверки.",
-  "flows.actionInput.todos.item.review.feedback.hint": "Добавьте подробности задачи.",
+    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым, чтобы пропустить проверку.",
+  "flows.actionInput.todos.item.review.feedback.hint": "Добавьте подробное описание задачи.",
   "flows.actionInput.todos.item.review.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.schedule.end.hint": "Окончание должно быть позже начала.",
   "flows.actionInput.todos.item.schedule.expectedVersion.hint":
-    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым для пропуска проверки.",
+    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым, чтобы пропустить проверку.",
   "flows.actionInput.todos.item.schedule.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
-    "Первый предложенный интервал доступен лишь для вашей открытой задачи без плана, если время рабочее и ещё свободно. Требуется expectedVersion.",
+    "Назначает первый рабочий интервал только для вашей открытой незапланированной задачи. Выбранный интервал должен попадать в рабочее время и оставаться свободным; требуется expectedVersion.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "Планировать только на свободное время",
   "flows.actionInput.todos.item.schedule.start.hint": "Начало по местному времени, например 2026-11-26T14:00.",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "Часовой пояс начала и окончания. По умолчанию ваш.",
   "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
-    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым для пропуска проверки.",
+    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым, чтобы пропустить проверку.",
   "flows.actionInput.todos.item.unschedule.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.update.busy.hint": "Отметить плановый интервал как занятый.",
   "flows.actionInput.todos.item.update.due.hint":
-    "Фиксированная дата или местные дата и время, например 2026-11-27T17:00. null удаляет срок.",
+    "Фиксированная дата или местные дата и время, например 2026-11-27T17:00. Значение null удаляет срок.",
   "flows.actionInput.todos.item.update.dueTimeZone.hint":
     "По умолчанию ваш часовой пояс. Для даты без времени не нужен.",
   "flows.actionInput.todos.item.update.expectedVersion.hint":
-    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым для пропуска проверки.",
+    "Последняя прочитанная версия. Если есть более новая, изменение отклоняется. Оставьте пустым, чтобы пропустить проверку.",
   "flows.actionInput.todos.item.update.item.hint": "ID задачи из списка задач.",
   "flows.actionInput.todos.item.update.list.hint": "Переместить с шагами в другой доступный для записи список.",
   "flows.actionInput.todos.item.update.membersCanEdit.hint":
     "Только владелец решает, могут ли участники вносить изменения.",
-  "flows.actionInput.todos.item.update.notes.hint": "Добавьте подробности задачи.",
+  "flows.actionInput.todos.item.update.notes.hint": "Добавьте подробное описание задачи.",
   "flows.actionInput.todos.item.update.parent.hint":
-    "Сделать шагом другой задачи. null возвращает самостоятельную задачу.",
+    "Сделать шагом другой задачи. Значение null снова делает задачу самостоятельной.",
   "flows.actionInput.todos.item.update.position.hint":
-    "Порядок в списке или родительской задаче, меньшие значения идут первыми.",
-  "flows.actionInput.todos.item.update.position.label": "Значение сортировки",
+    "Порядок в списке или родительской задаче: меньшие значения идут первыми.",
+  "flows.actionInput.todos.item.update.position.label": "Порядок сортировки",
   "flows.actionInput.todos.item.update.related.hint": "Укажите всех участников. Новые получат уведомление.",
   "flows.actionInput.todos.item.update.repeat.hint":
-    "RRULE от даты срока с ограничением UNTIL или COUNT. null отключает повторение.",
+    "RRULE от даты срока с ограничением UNTIL или COUNT. Значение null отключает повторение.",
   "flows.actionInput.todos.item.update.starred.hint": "Поставить или снять звёздочку.",
   "flows.actionInput.todos.item.update.title.hint": "Опишите задачу в одну строку.",
   "flows.actionInput.todos.list.access.list.hint": "ID списка из перечня списков задач.",
@@ -7905,22 +7900,22 @@ export default {
   "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
     "Если расшифровка уже сохранена как документ, откройте его, сохранив все правки, внесённые вручную.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
-    "Предоставить просмотр активным участникам организации, приглашённым на встречу.",
+    "Открыть доступ на просмотр активным участникам организации, приглашённым на встречу.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":
     "Версия личной настройки при чтении или 0, если её не было.",
   "flows.actionInput.translation.automatic.set.value.hint":
-    "Включить или отключить. null применяет настройку организации.",
+    "Включить или отключить. Значение null применяет настройку организации.",
   "flows.actionInput.translation.document.create.callback.hint":
     "При завершении, сбое или отмене задачи на этот HTTPS-адрес отправляется одно подписанное уведомление. Ключ подписи возвращается только один раз.",
   "flows.actionInput.translation.document.create.folder.hint":
-    "По умолчанию исходная папка. null для раздела «Мой диск».",
+    "По умолчанию — исходная папка. Укажите null для раздела «Мой диск».",
   "flows.actionInput.translation.document.create.from.hint": "Оставьте пустым для автоопределения исходного языка.",
   "flows.actionInput.translation.document.create.from.label": "Исходный язык",
   "flows.actionInput.translation.document.create.glossary.hint":
     "Выберите глоссарий организации для этой языковой пары.",
   "flows.actionInput.translation.document.create.to.hint": "Языковой тег BCP 47, например fr, pt-BR или zh-Hant.",
   "flows.actionInput.translation.document.create.to.label": "Язык перевода",
-  "flows.actionInput.translation.glossary.list.limit.hint": "Максимум глоссариев в ответе, по умолчанию 50.",
+  "flows.actionInput.translation.glossary.list.limit.hint": "Максимум глоссариев в ответе (по умолчанию 50).",
   "flows.actionInput.translation.glossary.list.query.hint": "Поиск по ID глоссария или языковому тегу.",
   "flows.actionInput.translation.glossary.list.to.hint":
     "Фильтр по тегу BCP 47 целевого языка, например en, fr или zh-CN.",
@@ -7931,19 +7926,19 @@ export default {
     "Выберите глоссарий организации для этой языковой пары.",
   "flows.actionInput.translation.message.translate.message.hint": "Укажите одно сообщение или список, но не оба сразу.",
   "flows.actionInput.translation.message.translate.messages.hint":
-    "Автоперевод нескольких сообщений одной беседы. Не указывайте одновременно отдельное сообщение.",
+    "Автоперевод нескольких сообщений одной беседы. Не указывайте вместе с отдельным сообщением.",
   "flows.actionInput.translation.message.translate.to.hint": "Языковой тег BCP 47, например fr, pt-BR или zh-Hant.",
   "flows.actionInput.translation.message.translate.to.label": "Язык перевода",
   "flows.actionInput.translation.status.get.conversation.hint":
-    "Выберите доступную для чтения беседу для проверки разрешения на перевод сообщений.",
+    "Выберите доступную для чтения беседу, чтобы проверить, разрешён ли перевод сообщений.",
   "flows.actionInput.workbench.activity.list.from.hint":
     "Начало периода включительно, в миллисекундах с начала эпохи Unix.",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "Согласования",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "Задачи",
   "flows.actionInput.workbench.activity.list.to.hint":
-    "Конец периода не включается, в миллисекундах с начала эпохи Unix. Диапазон обрезается по сроку хранения организации, а данные помечаются как неполные.",
+    "Конец периода (не включительно), в миллисекундах с начала эпохи Unix. Диапазон обрезается по сроку хранения данных в организации, а данные помечаются как неполные.",
   "flows.actionInput.workbench.activity.summary.end.hint":
-    "День после последнего дня. Для недели, которая начинается 2026-11-30, укажите 2026-12-07.",
+    "Следующий день после окончания периода. Для недели, начинающейся 2026-11-30, укажите 2026-12-07.",
   "flows.actionInput.workbench.activity.summary.sources.hint": "Что включить. Если не указано, включается всё.",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "Согласования",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "Задачи",
@@ -7966,7 +7961,7 @@ export default {
   "flows.actionInput.workspace.request.cancel.id.label": "Идентификатор запроса",
   "flows.actionInput.workspace.request.get.id.label": "Идентификатор запроса",
   "flows.actionInput.workspace.request.list.inPlace.hint":
-    "В ожидающих вашего решения видны только запросы, требующие проверки в источнике. В общем списке согласований их нет.",
+    "Для варианта «Ожидают моего решения» показываются только запросы, требующие подтверждения в источнике. В общем списке согласований их нет.",
   "flows.actionInput.workspace.request.list.inPlace.label": "Показывать только запросы с подтверждением в источнике",
   "flows.actionInput.workspace.request.list.limit.label": "Максимум результатов",
   "flows.actionInput.workspace.request.list.role.hint":
@@ -7974,7 +7969,7 @@ export default {
   "flows.actionInput.workspace.request.list.role.label": "Область действия",
   "flows.actionInput.workspace.request.list.role.option.asker": "Мои запросы",
   "flows.actionInput.workspace.request.list.role.option.decided": "Обработанные мной",
-  "flows.actionInput.workspace.request.list.role.option.decider": "На моей проверке",
+  "flows.actionInput.workspace.request.list.role.option.decider": "Ожидают моего решения",
   "flows.actionInput.workspace.request.list.states.label": "Статусы запросов",
   "flows.actionInput.workspace.startpage.set.groupId.hint": "ID целевой группы при настройке её стартовой страницы.",
   "flows.actionInput.workspace.startpage.set.groupId.label": "Идентификатор группы",
@@ -7987,15 +7982,16 @@ export default {
     "На уровне организации можно разрешить участникам выбирать стартовую страницу.",
   "flows.actionInput.workspace.startpage.set.personalAllowed.label": "Разрешить личные настройки",
   "flows.actionInput.workspace.startpage.set.scope.hint":
-    "Уровень настройки стартовой страницы — организация, группа или личный.",
+    "Уровень настройки стартовой страницы: организация, группа или личный уровень.",
   "flows.actionInput.workspace.startpage.set.scope.label": "Область действия",
   "flows.actionInput.workspace.startpage.set.scope.option.group": "Группа",
   "flows.actionInput.workspace.startpage.set.scope.option.organization": "Организация",
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "Личное",
-  "flows.actionInput.workspace.startpage.set.target.hint": "ID приложения. null сбрасывает и наследует настройку выше.",
-  "flows.actionInput.workspace.startpage.set.target.label": "Начальное приложение",
+  "flows.actionInput.workspace.startpage.set.target.hint":
+    "ID приложения. Значение null сбрасывает выбор и наследует настройку уровнем выше.",
+  "flows.actionInput.workspace.startpage.set.target.label": "Стартовое приложение",
   "flows.actionInput.workspace.subscription.create.address.hint":
-    "Доступный серверу адрес HTTPS. Внутренние адреса должны быть разрешены в среде развёртывания.",
+    "Доступный серверу HTTPS-адрес. Внутренние адреса должны быть разрешены в среде развёртывания.",
   "flows.actionInput.workspace.subscription.create.address.label": "Адрес получателя",
   "flows.actionInput.workspace.subscription.create.description.hint": "Опишите назначение подписки для команды.",
   "flows.actionInput.workspace.subscription.create.description.label": "Описание подписки",
@@ -8021,11 +8017,11 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.paused": "Приостановлено",
   "flows.actionInput.workspace.subscription.rotate.id.label": "Идентификатор подписки",
   "flows.actionInput.workspace.subscription.test.callback.hint":
-    "По завершении задачи на адрес HTTPS отправляется одно подписанное уведомление. Ключ подписи возвращается лишь раз.",
+    "По завершении задачи на этот HTTPS-адрес отправляется одно подписанное уведомление. Ключ подписи возвращается только один раз.",
   "flows.actionInput.workspace.subscription.test.callback.label": "URL обратного вызова",
   "flows.actionInput.workspace.subscription.test.id.label": "Идентификатор подписки",
   "flows.actionInput.workspace.subscription.update.address.hint":
-    "Доступный серверу адрес HTTPS. Внутренние адреса должны быть разрешены в среде развёртывания.",
+    "Доступный серверу HTTPS-адрес. Внутренние адреса должны быть разрешены в среде развёртывания.",
   "flows.actionInput.workspace.subscription.update.address.label": "Адрес получателя",
   "flows.actionInput.workspace.subscription.update.description.label": "Описание подписки",
   "flows.actionInput.workspace.subscription.update.id.label": "Идентификатор подписки",

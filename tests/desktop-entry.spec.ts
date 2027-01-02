@@ -108,7 +108,7 @@ test("The page takes a person through both steps, in both languages and packs (D
   try {
     // Without a release there is nothing to offer, and the page says so.
     await visit(grace, "#/desktop");
-    await expect(grace.getByText("This workspace gives out no desktop app yet.")).toBeVisible();
+    await expect(grace.getByText("This workspace doesn't offer a desktop app yet.")).toBeVisible();
     await giveOut(grace);
     for (const language of Object.keys(words) as (keyof typeof words)[]) {
       await setAccountLanguage(grace, language);

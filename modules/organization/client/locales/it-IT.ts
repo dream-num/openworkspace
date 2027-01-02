@@ -3,54 +3,61 @@ export default {
   "organization.admin.privilege.chat.push.manage.description":
     "Scegli i destinatari di ciascun account di servizio. I proprietari dei gruppi gestiscono le pubblicazioni.",
   "organization.trial.domain": "Prova dominio esterno",
-  "organization.trial.summary": "Partner attendibili {count} · Domini verificati {own}",
+  "organization.trial.summary": "Partner attendibili: {count} · Domini verificati: {own}",
   "organization.trial.hint":
-    "Test limitato a questa regola. Restano validi gli altri criteri e accessi. Nessun invio o conteggio delle persone.",
-  "organization.trial.open": "Dominio libero",
+    "Viene testata solo questa regola. Gli altri criteri e gli accessi esistenti restano invariati. Non viene inviato alcun invito o messaggio e le persone interessate non vengono conteggiate.",
+  "organization.trial.open": "Senza restrizioni di dominio",
   "organization.trial.blocked": "Bloccato · nessuna corrispondenza",
   "organization.trial.verified": "Consentito · dominio verificato",
   "organization.trial.partner": "Consentito · partner attendibile",
   "organization.trial.before": "Attuale",
   "organization.trial.after": "Proposto",
   "organization.trial.share": "Condivisione file",
-  "organization.trial.invite": "Inviti ospiti",
+  "organization.trial.invite": "Inviti per gli ospiti",
   "organization.trial.message": "Messaggi esterni",
   "organization.trial.enable": "Limita collaborazione esterna",
-  "organization.trial.disable": "Rimuovi limite di dominio",
-  "organization.trial.invalid": "Inserisci il dominio esatto senza caratteri jolly o indirizzi email.",
+  "organization.trial.disable": "Rimuovi restrizione di dominio",
+  "organization.trial.invalid": "Inserisci un dominio esatto, senza caratteri jolly né indirizzi email.",
   "organization.share.entry": "Condividi demo",
   "organization.share.title": "Condividi account demo",
-  "organization.share.people": "{count} membri",
+  "organization.share.people": "{count} membri di esempio",
   "organization.share.scope":
-    "Invia in privato a una persona di fiducia. Avrà accesso come membro di {organization} per 24 ore, inclusi chat e file condivisi. Se la telefonia è attiva, le chiamate sono limitate agli interni dell’organizzazione.",
+    "Invia il link di accesso, il nome utente e la password temporanea a una persona di fiducia. Avrà accesso come membro a {organization} per 24 ore, inclusi chat e file condivisi. Se la telefonia è attiva, potrà chiamare gli interni dell’organizzazione, ma non le linee esterne.",
   "organization.share.searchExtension": "Cerca per nome, ruolo, reparto o interno",
-  "organization.share.search": "Cerca nome, ruolo o reparto",
-  "organization.share.noMatch": "Nessun account trovato.",
+  "organization.share.search": "Cerca per nome, ruolo o reparto",
+  "organization.share.noMatch": "Nessun account demo trovato.",
   "organization.share.copy": "Copia credenziali",
-  "organization.share.copyHint": "Copia link, nome utente e password temporanea di {name}.",
+  "organization.share.copyHint": "Copia link di accesso, nome utente e password temporanea di {name}.",
   "organization.share.again": "Copia di nuovo",
   "organization.share.copyAs": "Copia credenziali di {name}",
-  "organization.share.copiedFor": "Credenziali di {name} copiate. Inviale in privato.",
+  "organization.share.copiedFor":
+    "Credenziali di {name} copiate. Inviale in privato: chi le riceve dovrà aprire il link e inserire la password temporanea.",
   "organization.share.manualFor": "Seleziona e copia le credenziali di {name}",
-  "organization.share.calls": "Il tuo interno è {number}. Dopo l’accesso, apri Chiamate qui: {link}.",
+  "organization.share.calls": "Il tuo interno è {number}. Dopo l’accesso, apri Chiamate all’indirizzo {link}.",
   "organization.share.details":
-    "{organization} · {name}\nAccesso {link}\nNome utente {username}\nPassword temporanea {password}\nScadenza {date}",
+    "{organization} · {name}\nAccedi qui: {link}\nNome utente: {username}\nPassword temporanea: {password}\nScadenza accesso: {date}",
   "organization.share.showDetails": "Mostra credenziali",
   "organization.share.hideDetails": "Nascondi credenziali",
-  "organization.share.replace": "La password appare una volta. Revoca l’accesso prima di condividere di nuovo.",
+  "organization.share.replace":
+    "La password viene mostrata solo al momento dell’emissione. Per condividere di nuovo un account attivo, revocane prima l’accesso.",
   "organization.share.revokeFor": "Revoca accesso a {name}",
-  "organization.share.confirmMember": "Disconnettere {name} e revocare la password? Il lavoro verrà conservato.",
+  "organization.share.confirmMember":
+    "Disconnettere {name} e revocare questa password? Il suo lavoro resterà nell’organizzazione e potrai generare una nuova password in seguito.",
   "organization.share.revokedFor": "Accesso revocato a {name}.",
   "organization.share.revokeMember": "Revoca accesso",
-  "organization.share.expires": "Scadenza {date}",
+  "organization.share.expires": "Scadenza accesso: {date}",
   "organization.share.close": "Chiudi",
-  "organization.share.failure": "Aggiornamento non riuscito. Riapri la finestra.",
-  "organization.share.conflict": "Revoca prima la password attuale.",
-  "organization.share.denied": "Password temporanea non consentita per questo membro.",
-  "organization.share.local": "Questo indirizzo funziona solo qui. Usa un indirizzo raggiungibile dagli altri.",
+  "organization.share.failure": "Impossibile aggiornare le credenziali di accesso. Riapri la finestra e riprova.",
+  "organization.share.conflict":
+    "Questo account ha già una password. Riapri la finestra e revoca l’accesso per generarne una nuova.",
+  "organization.share.denied":
+    "Le password temporanee non sono consentite per questo membro o dai criteri di accesso dell’organizzazione.",
+  "organization.share.local":
+    "Questo indirizzo è accessibile solo da questo dispositivo. Per condividere con altre persone, apri OWS da un indirizzo che possano raggiungere.",
   "organization.share.hide": "Non mostrare più",
-  "organization.share.recover": "Puoi condividere dalla console di amministrazione nei pacchetti iniziali.",
-  "organization.share.minimize": "Resterà una scorciatoia in alto a destra nel pannello.",
+  "organization.share.recover":
+    "Puoi comunque condividere gli account in Amministrazione › Account › Pacchetti iniziali.",
+  "organization.share.minimize": "Chiudi per mantenere una scorciatoia in alto a destra nell’area operativa.",
   "organization.seats.unlimited": "{active, number} membri attivi · Nessun limite",
   "organization.seats.enable": "Limita il numero di membri",
   "organization.admin.privilegeModule.rtc": "Chiamate in tempo reale",
@@ -64,7 +71,7 @@ export default {
   "organization.adminscopes.groupHelp":
     "I membri di questo gruppo riceveranno le autorizzazioni che sceglierai nel passaggio successivo. Controlla l’elenco dei membri prima di salvare.",
   "organization.adminscopes.scopeHelp":
-    "Nel passaggio successivo scegli cosa potrà gestire questa persona. Il ruolo è limitato ai reparti selezionati e non dà accesso all’intera organizzazione.",
+    "Nel passaggio successivo scegli cosa potrà gestire questa persona. Il ruolo nel reparto non concede accesso all’intera organizzazione.",
   "organization.adminscopes.selected": "Autorizzazioni del reparto (selezionate: {count})",
   "organization.adminscopes.subtree": "Include i sottoreparti",
   "organization.adminscopes.single": "Solo questo reparto",
@@ -144,7 +151,7 @@ export default {
   "organization.accessReview.finalRole": "Accesso effettivo",
   "organization.accessReview.freeBusy": "Solo libero/occupato",
   "organization.accessReview.grantCount":
-    "{count, plural, one {# autorizzazione di accesso alle risorse} other {# autorizzazioni di accesso alle risorse}}",
+    "{count, plural, one {# autorizzazione di accesso} other {# autorizzazioni di accesso}}",
   "organization.accessReview.grantOnly": "Solo concessione",
   "organization.accessReview.grantsHeading": "Risorse concesse a questo destinatario",
   "organization.accessReview.individual": "Concessione individuale",
@@ -257,9 +264,9 @@ export default {
   "organization.activation.copyMessageBody":
     "Il tuo account per «{organization}» ({email}) è pronto su Open Workspace.\n\nAttivalo con questo link monouso (valido fino al {expires}):\n{link}\n\nIn alternativa, scegli «Attiva un nuovo account» nella pagina di accesso e inserisci la tua email e questo codice: {code}",
   "organization.activation.emailFailed":
-    "Impossibile inviare {count, number} email di attivazione. Condividi direttamente con ciascun membro i dati di attivazione riportati di seguito.",
+    "Impossibile inviare {count, plural, one {# email di attivazione} other {# email di attivazione}}. Condividi direttamente con ciascun membro i dati di attivazione riportati di seguito.",
   "organization.activation.emailPartial":
-    "Email di attivazione inviate: {sent, number}. Consegne non riuscite: {failed, number}. Condividi direttamente con i membri interessati i loro codici o link dall’elenco qui sotto.",
+    "{sent, plural, one {Inviata # email di attivazione.} other {Inviate # email di attivazione.}} {failed, plural, one {Consegna non riuscita per # membro.} other {Consegna non riuscita per # membri.}} Condividi direttamente i relativi codici o link utilizzando l’elenco qui sotto.",
   "organization.activation.emailSentCount":
     "{count, plural, one {Email di attivazione inviata a # membro.} other {Email di attivazione inviate a # membri.}}",
   "organization.activation.emailSentOne": "Email di attivazione inviata a {email}.",
@@ -313,9 +320,9 @@ export default {
   "organization.admin.privilege.admin.access.read.name": "Spiegazioni sull’accesso",
   "organization.admin.privilege.admin.brand.manage.description":
     "Consulta e aggiorna nome, loghi e impostazioni di branding dell’organizzazione.",
-  "organization.admin.privilege.admin.brand.manage.name": "Identità visiva dell’area di lavoro",
+  "organization.admin.privilege.admin.brand.manage.name": "Identità visiva dello spazio di lavoro",
   "organization.admin.privilege.admin.emergencystop.manage.description":
-    "Verifica, attiva e revoca l’arresto di emergenza dell’organizzazione che sospende tutti i risvegli proattivi degli agenti dell’area di lavoro e le correzioni automatiche AIOps.",
+    "Verifica, attiva e revoca l’arresto di emergenza dell’organizzazione che sospende tutti i risvegli proattivi degli agenti dello spazio di lavoro e le correzioni automatiche AIOps.",
   "organization.admin.privilege.admin.emergencystop.manage.name": "Arresto di emergenza dell’intera organizzazione",
   "organization.admin.privilege.admin.events.read.description":
     "Esamina gli eventi dell’organizzazione, le code di attività e le attività in background.",
@@ -327,16 +334,16 @@ export default {
     "Esamina, correla, diagnostica, corregge e risolve gli incidenti operativi ed esegue controlli AIOps giornalieri.",
   "organization.admin.privilege.admin.incidents.manage.name": "Incidenti operativi e controllo giornaliero",
   "organization.admin.privilege.admin.indexing.manage.description":
-    "Controlla quali moduli e posizioni dell’area di lavoro indicizzare per la ricerca e la base di conoscenza.",
-  "organization.admin.privilege.admin.indexing.manage.name": "Indicizzazione per ricerca e conoscenza",
+    "Controlla quali moduli e posizioni dello spazio di lavoro indicizzare per la ricerca e le Conoscenze.",
+  "organization.admin.privilege.admin.indexing.manage.name": "Indicizzazione per ricerca e Conoscenze",
   "organization.admin.privilege.admin.interface.manage.description":
     "Consulta e aggiorna il pacchetto di layout dell’interfaccia e la tavolozza di colori predefinita dell’organizzazione.",
-  "organization.admin.privilege.admin.interface.manage.name": "Pacchetto dell’interfaccia dell’area di lavoro",
+  "organization.admin.privilege.admin.interface.manage.name": "Pacchetto dell’interfaccia dello spazio di lavoro",
   "organization.admin.privilege.admin.monitoring.read.description":
     "Verifica l’integrità della distribuzione e lo stato del monitoraggio.",
   "organization.admin.privilege.admin.monitoring.read.name": "Monitoraggio dell’integrità della distribuzione",
   "organization.admin.privilege.admin.projects.manage.description":
-    "Gestisce le impostazioni dei progetti e i criteri dell’area di lavoro.",
+    "Gestisce le impostazioni dei progetti e i criteri dello spazio di lavoro.",
   "organization.admin.privilege.admin.projects.manage.name": "Configurazione dei progetti",
   "organization.admin.privilege.admin.reports.read.description":
     "Consulta i report su adozione, attività e tendenze per tutta l’organizzazione o per i reparti assegnati.",
@@ -354,7 +361,7 @@ export default {
     "Consulta, visualizza in anteprima e aggiorna i criteri di organizzazione, reparti e gruppi e la priorità delle eccezioni di gruppo.",
   "organization.admin.privilege.admin.settings.manage.name": "Impostazioni dell’organizzazione ed eccezioni ai criteri",
   "organization.admin.privilege.admin.setup.manage.description":
-    "Verifica, rimanda, ignora e riapre i passaggi di configurazione dell’area di lavoro.",
+    "Verifica, rimanda, ignora e riapre i passaggi di configurazione dello spazio di lavoro.",
   "organization.admin.privilege.admin.setup.manage.name": "Elenco di controllo della configurazione iniziale",
   "organization.admin.privilege.admin.storage.manage.description":
     "Controlla lo spazio utilizzato dall’organizzazione, dagli utenti e dai Drive condivisi e imposta i limiti di archiviazione.",
@@ -375,13 +382,13 @@ export default {
     "Crea, modifica, pubblica e archivia modelli di approvazione, configura la sincronizzazione dei report in sola lettura e applica la pulizia secondo le regole di conservazione nell’organizzazione o nei reparti indicati.",
   "organization.admin.privilege.approvals.templates.manage.name": "Modelli di approvazione",
   "organization.admin.privilege.audit.read.description":
-    "Consulta ed esporta i log di controllo dell’area di lavoro e le verifiche degli accessi tra app per l’intera organizzazione o i reparti assegnati.",
+    "Consulta ed esporta i log di controllo dello spazio di lavoro e le verifiche degli accessi tra app per l’intera organizzazione o i reparti assegnati.",
   "organization.admin.privilege.audit.read.name": "Log di controllo",
   "organization.admin.privilege.authorization.decisionRights.manage.description":
     "Stabilisce chi può creare progetti nell’organizzazione.",
   "organization.admin.privilege.authorization.decisionRights.manage.name": "Criterio di creazione dei progetti",
   "organization.admin.privilege.authorization.grants.read.description":
-    "Elenca le autorizzazioni di accesso alle risorse dell’area di lavoro per le verifiche di sicurezza e conformità.",
+    "Elenca le autorizzazioni di accesso alle risorse dello spazio di lavoro per le verifiche di sicurezza e conformità.",
   "organization.admin.privilege.authorization.grants.read.name": "Controllo degli accessi concessi",
   "organization.admin.privilege.authorization.review.read.description":
     "Esamina ed esporta le verifiche degli accessi tra app per persona, gruppo, ruolo nell’organizzazione, reparto o ruolo di amministratore.",
@@ -393,7 +400,7 @@ export default {
     "Supervisiona e sospende i flussi dell’organizzazione, elimina le vecchie esecuzioni, gestisce gli attivatori webhook in entrata, crea modelli di sincronizzazione dei dati e decide le approvazioni amministrative dei flussi.",
   "organization.admin.privilege.automation.flows.manage.name": "Gestione di flussi, webhook in entrata e approvazioni",
   "organization.admin.privilege.calendar.providers.manage.description":
-    "Configura i fornitori di calendari esterni (Google Calendar, Microsoft 365, CalDAV) e stabilisce se i membri possono riportare gli eventi dell’area di lavoro nei calendari esterni.",
+    "Configura i fornitori di calendari esterni (Google Calendar, Microsoft 365, CalDAV) e stabilisce se i membri possono riportare gli eventi dello spazio di lavoro nei calendari esterni.",
   "organization.admin.privilege.calendar.providers.manage.name": "Fornitori di calendari e coesistenza",
   "organization.admin.privilege.calendar.resources.manage.description":
     "Crea, modifica ed elimina edifici, sale riunioni, risorse e calendari lavorativi dell’organizzazione.",
@@ -408,8 +415,8 @@ export default {
     "Crea, modifica ed elimina i contatti esterni della directory condivisi con tutta l’organizzazione.",
   "organization.admin.privilege.contacts.external.manage.name": "Contatti esterni condivisi",
   "organization.admin.privilege.copilot.agents.manage.description":
-    "Esamina gli agenti dell’area di lavoro dell’organizzazione, ne completa la configurazione, verifica le segnalazioni di iniezione di prompt e gestisce le impostazioni di Copilot.",
-  "organization.admin.privilege.copilot.agents.manage.name": "Gestione degli agenti dell’area di lavoro",
+    "Esamina gli agenti dello spazio di lavoro dell’organizzazione, ne completa la configurazione, verifica le segnalazioni di iniezione di prompt e gestisce le impostazioni di Copilot.",
+  "organization.admin.privilege.copilot.agents.manage.name": "Gestione degli agenti dello spazio di lavoro",
   "organization.admin.privilege.copilot.skills.manage.description":
     "Pubblica e ritira le competenze degli agenti per tutta l’organizzazione.",
   "organization.admin.privilege.copilot.skills.manage.name": "Catalogo delle competenze dell’organizzazione",
@@ -462,7 +469,7 @@ export default {
     "Elenca e termina le sessioni attive dei membri dell’intera organizzazione o dei membri non amministratori nei reparti assegnati.",
   "organization.admin.privilege.identity.sessions.manage.name": "Controllo delle sessioni utente",
   "organization.admin.privilege.identity.sharedagents.manage.description":
-    "Crea e gestisce gli agenti condivisi e i relativi responsabili nelle unità assegnate, senza accesso alle credenziali.",
+    "Crea e gestisce gli agenti condivisi e i relativi responsabili nei reparti assegnati, senza accesso alle credenziali.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Agenti condivisi",
   "organization.admin.privilege.identity.sso.manage.description":
     "Crea, modifica e rimuove i provider di identità SSO e le app di servizio IdP dell’organizzazione e ne ruota le credenziali.",
@@ -471,8 +478,8 @@ export default {
     "Controlla lo stato delle connessioni cifrate (HTTPS/TLS) e la configurazione dei proxy attendibili dell’organizzazione.",
   "organization.admin.privilege.identity.transport.read.name": "Stato della sicurezza del trasporto",
   "organization.admin.privilege.knowledge.ontology.manage.description":
-    "Consulta il grafo ontologico dell’organizzazione, configura le mappature dell’ontologia, esamina e risolve i conflitti di conoscenza, cancella le conoscenze relative a una persona, visualizza in anteprima l’estrazione di entità e verifica la connessione OCR.",
-  "organization.admin.privilege.knowledge.ontology.manage.name": "Ontologia della conoscenza, conflitti e OCR",
+    "Consulta il grafo ontologico dell’organizzazione, configura le mappature dell’ontologia, esamina e risolve i conflitti nelle conoscenze, cancella le conoscenze relative a una persona, visualizza in anteprima l’estrazione di entità e verifica la connessione OCR.",
+  "organization.admin.privilege.knowledge.ontology.manage.name": "Ontologia delle conoscenze, conflitti e OCR",
   "organization.admin.privilege.localization.packs.manage.description":
     "Convalida, pubblica e ripristina le versioni precedenti dei pacchetti lingua e gestisce i glossari di traduzione dell’organizzazione.",
   "organization.admin.privilege.localization.packs.manage.name": "Pacchetti lingua e glossari",
@@ -529,7 +536,7 @@ export default {
     "Cerca alberi di lavoro obsoleti e verifica lo spazio totale usato dagli alberi di lavoro dell’organizzazione.",
   "organization.admin.privilege.office.worktrees.manage.name": "Operazioni sugli alberi di lavoro di Office",
   "organization.admin.privilege.organization.directory.manage.description":
-    "Gestisce le impostazioni dell’organizzazione, i pacchetti iniziali dell’area di lavoro, i limiti di posti, i domini verificati, gli attributi personalizzati e le impostazioni della directory.",
+    "Gestisce le impostazioni dell’organizzazione, i pacchetti iniziali dello spazio di lavoro, i limiti di posti, i domini verificati, gli attributi personalizzati e le impostazioni della directory.",
   "organization.admin.privilege.organization.directory.manage.name": "Profilo, domini e directory dell’organizzazione",
   "organization.admin.privilege.organization.groups.manage.description":
     "Crea, modifica, elimina, visualizza in anteprima e gestisce tutti i gruppi standard e dinamici dell’organizzazione, i relativi membri e i pubblici di destinazione predefiniti per la condivisione.",
@@ -576,8 +583,8 @@ export default {
     "Gestisce nodi del cluster, token di adesione e registrazione HTTPS pubblica della distribuzione.",
   "organization.admin.privilege.workspace.deployment.manage.name": "Distribuzione e cluster",
   "organization.admin.privilege.workspace.services.manage.description":
-    "Attiva o disattiva i moduli facoltativi dell’area di lavoro per l’organizzazione.",
-  "organization.admin.privilege.workspace.services.manage.name": "Servizi dell’area di lavoro",
+    "Attiva o disattiva i moduli facoltativi dello spazio di lavoro per l’organizzazione.",
+  "organization.admin.privilege.workspace.services.manage.name": "Servizi dello spazio di lavoro",
   "organization.admin.privilegeModule.admin": "Console di amministrazione",
   "organization.admin.privilegeModule.approvals": "Approvazioni",
   "organization.admin.privilegeModule.authorization": "Autorizzazione",
@@ -590,7 +597,7 @@ export default {
   "organization.admin.privilegeModule.exchange": "Collaborazione sui documenti",
   "organization.admin.privilegeModule.forms": "Moduli",
   "organization.admin.privilegeModule.identity": "Identità e accesso",
-  "organization.admin.privilegeModule.knowledge": "Base di conoscenza",
+  "organization.admin.privilegeModule.knowledge": "Conoscenze",
   "organization.admin.privilegeModule.localization": "Localizzazione",
   "organization.admin.privilegeModule.mail": "Posta",
   "organization.admin.privilegeModule.models": "Modelli di IA",
@@ -601,13 +608,13 @@ export default {
   "organization.admin.privilegeModule.projects": "Progetti",
   "organization.admin.privilegeModule.region": "Aree geografiche",
   "organization.admin.privilegeModule.sites": "Siti",
-  "organization.admin.privilegeModule.workspace": "Area di lavoro",
+  "organization.admin.privilegeModule.workspace": "Spazio di lavoro",
   "organization.admin.role.audit_reader.description":
-    "Legge ed esporta log di controllo, tendenze, report sull’adozione delle app e sulle attività ed eventi dell’area di lavoro senza modificare la configurazione.",
+    "Legge ed esporta log di controllo, tendenze, report sull’adozione delle app, report sulle attività ed eventi dello spazio di lavoro senza modificare la configurazione.",
   "organization.admin.role.audit_reader.name": "Lettore dei log di controllo",
   "organization.admin.role.department_admin.description":
-    "Amministrazione delegata del reparto con i nove privilegi di BP51 limitabili al reparto e i relativi diritti decisionali.",
-  "organization.admin.role.department_admin.name": "Amministratore del reparto",
+    "Amministrazione delegata del reparto con i nove privilegi limitabili al reparto e i relativi diritti decisionali.",
+  "organization.admin.role.department_admin.name": "Amministratore di reparto",
   "organization.admin.role.groups.description":
     "Crea, modifica, elimina e gestisce gruppi dell’organizzazione, appartenenze e destinatari predefiniti della condivisione.",
   "organization.admin.role.groups.name": "Gestione gruppi",
@@ -618,7 +625,7 @@ export default {
     "Gestisce stato di sicurezza, avvisi, SSO, SCIM, domini attendibili, conservazione dei dati, vincoli di conservazione legale, app, account di servizio, esportazioni di dati, ruoli di amministratore e log di controllo.",
   "organization.admin.role.security.name": "Gestione della sicurezza",
   "organization.admin.role.services.description":
-    "Configura app e servizi dell’area di lavoro, tra cui Drive, Office, Chat, Posta, Calendario, Contatti, Siti, automazione, Copilot, modelli, base di conoscenza, localizzazione e aree geografiche.",
+    "Configura app e servizi dello spazio di lavoro, tra cui Drive, Office, Chat, Posta, Calendario, Contatti, Siti, Automazione, Copilot, Modelli, Conoscenze, Localizzazione e Aree geografiche.",
   "organization.admin.role.services.name": "Gestione dei servizi",
   "organization.admin.role.super_admin.description":
     "Ha tutti i privilegi di amministrazione su moduli, impostazioni, ruoli e dati dell’organizzazione.",
@@ -649,7 +656,7 @@ export default {
   "organization.adminroles.filterPrivilegesPlaceholder": "Cerca per modulo, nome o ID",
   "organization.adminroles.lead":
     "Ruoli predefiniti di sola lettura e ruoli personalizzati creati con i privilegi dichiarati dai moduli.",
-  "organization.adminroles.morePrivileges": "+{count, number} altri",
+  "organization.adminroles.morePrivileges": "+{count, plural, one {# altro} other {# altri}}",
   "organization.adminroles.orgOnlyHint":
     "Questo ruolo include privilegi a livello di organizzazione e può essere assegnato solo per l’intera organizzazione.",
   "organization.adminroles.prebuiltBadge": "Predefinito",
@@ -659,7 +666,7 @@ export default {
   "organization.adminroles.scopeOrgOrDept": "Organizzazione o reparto",
   "organization.adminroles.selectedPrivileges": "Privilegi (selezionati: {count, number})",
   "organization.adminroles.specificDepartment": "Reparto specifico",
-  "organization.adminroles.title": "Elenco dei ruoli amministrativi",
+  "organization.adminroles.title": "Ruoli amministrativi",
   "organization.adminscopes.andBelow": "e sottoreparti",
   "organization.adminscopes.assign": "Assegna amministratore di reparto",
   "organization.adminscopes.chooseDepartment": "Scegli un reparto",
@@ -702,7 +709,7 @@ export default {
   "organization.audiences.edit": "Modifica pubblico di destinazione",
   "organization.audiences.entireOrg": "Tutta l’organizzazione",
   "organization.audiences.lead":
-    "Destinatari con nome, composti da gruppi o reparti, disponibili nelle finestre di condivisione di Drive e Calendario.",
+    "Pubblici di destinazione per la condivisione, composti da gruppi o reparti, disponibili nelle finestre di condivisione di Drive e Calendario.",
   "organization.audiences.members": "Gruppi e reparti inclusi",
   "organization.audiences.none": "Non è ancora stato creato alcun pubblico di destinazione.",
   "organization.audiences.recommendPreset":
@@ -725,11 +732,11 @@ export default {
   "organization.csv.activation.copyCode": "Copia codice",
   "organization.csv.activation.copyError": "Impossibile copiare negli appunti.",
   "organization.csv.activation.copyLink": "Copia link",
-  "organization.csv.activation.downloadCsv": "Scarica il CSV per distribuire i dati monouso",
+  "organization.csv.activation.downloadCsv": "Scarica CSV di distribuzione monouso",
   "organization.csv.activation.generateButton": "Genera link e codici di attivazione monouso",
   "organization.csv.activation.generating": "Generazione in corso…",
   "organization.csv.activation.lead":
-    "Genera link di attivazione e codici di 8 caratteri monouso per {count, plural, one {# nuovo membro} other {# nuovi membri}}.",
+    "Genera link di attivazione monouso e codici di 8 caratteri per {count, plural, one {# nuovo membro} other {# nuovi membri}}.",
   "organization.csv.activation.manageInUsersHint":
     "Puoi riemettere o revocare i codici di attivazione in seguito nella pagina Utenti.",
   "organization.csv.activation.openUsers": "Organizzazione e membri › Utenti",
@@ -746,7 +753,7 @@ export default {
   "organization.csv.applyButton": "Applica {count, plural, one {# modifica} other {# modifiche}}",
   "organization.csv.backToUsers": "Torna a Utenti",
   "organization.csv.colAction": "Azione",
-  "organization.csv.colDetails": "Modifiche / errore",
+  "organization.csv.colDetails": "Modifiche / Errore",
   "organization.csv.colRow": "Riga",
   "organization.csv.columnsHint":
     "Colonne supportate: email (obbligatoria), name, role, status, title, department (es. /Engineering/Platform), groups (separati da punto e virgola), employee_id, cost_center, manager_email.",
@@ -794,7 +801,7 @@ export default {
     "Le vendite prevedono ottobre. L’addendum firmato indica novembre. A 55 $ per licenza al mese, qual è la differenza nel quarto trimestre?",
   "organization.demo.explore": "Esplora l’esempio",
   "organization.demo.finance": "Approvazione del reparto finanziario",
-  "organization.demo.heading": "Northstar Meridian · Posta in arrivo per le decisioni",
+  "organization.demo.heading": "Northstar Meridian · Decisioni in arrivo",
   "organization.demo.hide": "Nascondi casi",
   "organization.demo.hotel": "Rimborso delle spese alberghiere",
   "organization.demo.hotelReason":
@@ -804,7 +811,7 @@ export default {
   "organization.demo.invoice": "Fattura ottobre",
   "organization.demo.joint": "Verifica congiunta legale e finanziaria",
   "organization.demo.lead":
-    "{people, number} colleghi fittizi, {cases, number} decisioni da prendere. Prova un caso senza creare account, modificare dati o collegare un modello.",
+    "{people, number} colleghi fittizi, {cases, number} decisioni da prendere. Prova un caso senza creare account, modificare dati o connettere un modello.",
   "organization.demo.manage": "Gestisci pacchetti iniziali",
   "organization.demo.manager": "Approvazione del responsabile",
   "organization.demo.match": "Corrisponde alla valutazione del caso",
@@ -823,7 +830,7 @@ export default {
   "organization.demo.page": "Avvisa il tecnico di reperibilità · P0",
   "organization.demo.preview": "Anteprima del pacchetto Northstar",
   "organization.demo.previewMaterials": "Anteprima dei file del caso",
-  "organization.demo.progress": "Esaminati {done, number} di {total, number}",
+  "organization.demo.progress": "Casi esaminati: {done, number} su {total, number}",
   "organization.demo.proposed": "Proposta",
   "organization.demo.quarter": "Northstar Meridian    /    4º trimestre 2026",
   "organization.demo.question": "Globex deve pagare a ottobre?",
@@ -862,7 +869,7 @@ export default {
   "organization.demo.teamRequirement":
     "Per provare un team, usa un’organizzazione di cui sei l’unico membro, con Chat, Drive e Office integrati e senza sincronizzazione della directory.",
   "organization.demo.teamSpace": "Discussione del team",
-  "organization.demo.teamStart": "Apri l’area di lavoro di esempio",
+  "organization.demo.teamStart": "Apri lo spazio di lavoro di esempio",
   "organization.demo.train": "Registra solo il treno",
   "organization.demo.transit": "Trasporti a Tokyo",
   "organization.demo.transitReason":
@@ -877,7 +884,7 @@ export default {
   "organization.departments.archive": "Archivia",
   "organization.departments.archived": "Archiviato",
   "organization.departments.archiveLead":
-    "La cronologia viene conservata per i report e i registri di controllo. Prima di archiviare un reparto, sposta tutti i membri e i sottoreparti attivi.",
+    "I reparti archiviati conservano la cronologia per i report e i registri di controllo. Prima di archiviare un reparto, sposta tutti i membri e i sottoreparti attivi.",
   "organization.departments.archiveTitle": "Archiviare «{name}»?",
   "organization.departments.assignMember": "Assegna membro",
   "organization.departments.autoGroups": "Gruppi di reparto automatici",
@@ -950,7 +957,7 @@ export default {
   "organization.departments.memberDepartmentsTitle": "Reparti di {name}",
   "organization.departments.members": "Membri",
   "organization.departments.membership": "Reparto",
-  "organization.departments.memberTitle": "Ruolo",
+  "organization.departments.memberTitle": "Qualifica",
   "organization.departments.move": "Sposta",
   "organization.departments.moveLead":
     "Scegli un nuovo reparto superiore. Verranno spostati anche tutti i sottoreparti e aggiornati i percorsi gerarchici.",
@@ -990,7 +997,7 @@ export default {
   "organization.dirAdmin.attributes.key": "Chiave",
   "organization.dirAdmin.attributes.keyPlaceholder": "Es. badge_number",
   "organization.dirAdmin.attributes.label": "Etichetta visualizzata",
-  "organization.dirAdmin.attributes.labelPlaceholder": "Es. numero del badge",
+  "organization.dirAdmin.attributes.labelPlaceholder": "Es. Numero badge",
   "organization.dirAdmin.attributes.lead":
     "Definisci campi specifici dell’organizzazione da mostrare sui profili dei dipendenti e sulle schede della directory.",
   "organization.dirAdmin.attributes.none": "Nessun attributo personalizzato della directory definito.",
@@ -1009,7 +1016,7 @@ export default {
   "organization.dirAdmin.attrVis.organization": "Visibile all’organizzazione",
   "organization.dirAdmin.avatarStyle.initials": "Iniziali del nome",
   "organization.dirAdmin.avatarStyle.lead":
-    "Scegli cosa mostrare per i membri senza immagine del profilo. Ogni membro mantiene lo stesso ritratto 3D in tutta l’area di lavoro.",
+    "Scegli cosa mostrare per i membri senza immagine del profilo. Ogni membro mantiene lo stesso ritratto 3D in tutto lo spazio di lavoro.",
   "organization.dirAdmin.avatarStyle.portraits": "Ritratti 3D",
   "organization.dirAdmin.avatarStyle.title": "Avatar predefinito dei membri",
   "organization.dirAdmin.departmentScope": "Visibilità dei reparti nella directory",
@@ -1039,7 +1046,7 @@ export default {
   "organization.dirAdmin.field.manager": "Responsabile diretto",
   "organization.dirAdmin.field.phone": "Telefono di lavoro",
   "organization.dirAdmin.field.reading": "Pronuncia del nome",
-  "organization.dirAdmin.field.title": "Ruolo",
+  "organization.dirAdmin.field.title": "Qualifica",
   "organization.dirAdmin.identityEditing.avatarLead":
     "I membri possono scegliere un ritratto integrato o caricare una foto PNG, JPEG, GIF o WebP. L’opzione è attiva per impostazione predefinita.",
   "organization.dirAdmin.identityEditing.avatarTitle": "Immagine del profilo",
@@ -1056,10 +1063,10 @@ export default {
     "Gestisci la condivisione della directory dei dipendenti, la visibilità per gli ospiti esterni, le regole dei campi del profilo e gli attributi personalizzati della directory.",
   "organization.dirAdmin.no": "No",
   "organization.dirAdmin.sharing": "Condivisione della directory",
-  "organization.dirAdmin.sharing.disabled": "Disattivato",
+  "organization.dirAdmin.sharing.disabled": "Disattivata",
   "organization.dirAdmin.sharing.disabled.lead":
     "Chi non è amministratore vede solo la propria scheda nella directory.",
-  "organization.dirAdmin.sharing.enabled": "Attivato",
+  "organization.dirAdmin.sharing.enabled": "Attivata",
   "organization.dirAdmin.sharing.enabled.lead":
     "I membri possono trovare colleghi attivi, gruppi e reparti consentiti dalle regole di visibilità.",
   "organization.dirAdmin.sharingLead":
@@ -1075,12 +1082,12 @@ export default {
   "organization.domains.copy": "Copia il record",
   "organization.domains.domain": "Dominio",
   "organization.domains.lead":
-    "Domini della tua organizzazione. Verifica un dominio aggiungendo il record TXT al DNS. Se le impostazioni account lo permettono, chi ha un indirizzo verificato in un dominio verificato potrà entrare.",
+    "Domini della tua organizzazione. Verifica un dominio aggiungendo il record TXT al DNS. Se le impostazioni dell’account lo consentono, chi ha un indirizzo verificato in un dominio verificato potrà unirsi.",
   "organization.domains.none": "La tua organizzazione non ha ancora domini.",
   "organization.domains.record": "Record TXT",
   "organization.domains.remove": "Rimuovi",
   "organization.domains.removeLead":
-    "Non sarà più possibile entrare tramite questo dominio. I membri attuali rimarranno tali.",
+    "Non sarà più possibile unirsi tramite questo dominio. Chi si è già unito resterà membro.",
   "organization.domains.removeTitle": "Rimuovere {domain}?",
   "organization.domains.title": "Domini",
   "organization.domains.unverified": "Non verificato",
@@ -1092,10 +1099,10 @@ export default {
   "organization.dynamic.attr.department": "Reparto (corrispondenza esatta)",
   "organization.dynamic.attr.department_and_below": "Reparto e sottoreparti",
   "organization.dynamic.attr.employeeType": "Tipo di dipendente",
-  "organization.dynamic.attr.location": "Luogo",
+  "organization.dynamic.attr.location": "Sede",
   "organization.dynamic.attr.manager": "Responsabile diretto",
   "organization.dynamic.attr.memberOf": "Membro del gruppo",
-  "organization.dynamic.attr.title": "Ruolo",
+  "organization.dynamic.attr.title": "Qualifica",
   "organization.dynamic.attribute": "Attributo",
   "organization.dynamic.cannotSwitchVisual":
     "Non puoi convertire questa espressione nidificata in una regola visiva a un solo livello. Continua a modificarla in modalità Espressione (CEL).",
@@ -1103,7 +1110,7 @@ export default {
   "organization.dynamic.celHint":
     "Per gli attributi che i membri non possono modificare autonomamente puoi usare ==, !=, in [...], .contains(), .startsWith(), has(), &&, || e !.",
   "organization.dynamic.celLabel": "Espressione della regola (CEL)",
-  "organization.dynamic.chooseDepartment": "Scegli un reparto…",
+  "organization.dynamic.chooseDepartment": "Seleziona reparto…",
   "organization.dynamic.chooseGroup": "Seleziona gruppo…",
   "organization.dynamic.chooseManager": "Seleziona responsabile…",
   "organization.dynamic.createAction": "Crea gruppo dinamico",
@@ -1169,7 +1176,7 @@ export default {
   "organization.grants.chooseRole": "Scegli un ruolo",
   "organization.grants.delegate": "Delega inclusa",
   "organization.grants.delegateHint": "Puoi delegare solo le autorizzazioni che hai in questo ambito.",
-  "organization.grants.departmentAdmin": "Amministratore del reparto",
+  "organization.grants.departmentAdmin": "Amministratore di reparto",
   "organization.grants.details": "Autorizzazioni ({count})",
   "organization.grants.direct": "Assegnazione diretta",
   "organization.grants.empty": "Nessun’altra assegnazione amministrativa.",
@@ -1189,7 +1196,7 @@ export default {
   "organization.grants.select": "Scegli un membro",
   "organization.grants.title": "Autorizzazioni dei membri",
   "organization.grants.unavailable": "Questo membro non è disponibile.",
-  "organization.groupMembers.members": "Solo membri del gruppo",
+  "organization.groupMembers.members": "Solo i membri del gruppo",
   "organization.groupMembers.members.lead":
     "Solo i membri diretti del gruppo o di un suo sottogruppo vedono gli altri membri.",
   "organization.groupMembers.organization": "Tutte le persone dell’organizzazione",
@@ -1232,7 +1239,7 @@ export default {
   "organization.groups.app.open": "Apri",
   "organization.groups.app.pendingModerationNotice": "Il messaggio è stato inviato per la moderazione.",
   "organization.groups.app.pendingRequest": "Richiesta in sospeso",
-  "organization.groups.app.postCount": "{count, number} post",
+  "organization.groups.app.postCount": "{count, plural, one {# post} other {# post}}",
   "organization.groups.app.postedAndDistributed":
     "Conversazione pubblicata e inviata a {count, plural, one {# membro} other {# membri}}.",
   "organization.groups.app.postedNotice": "Conversazione pubblicata.",
@@ -1247,7 +1254,7 @@ export default {
   "organization.groups.app.sendReply": "Invia risposta",
   "organization.groups.app.slug": "Prefisso email (facoltativo)",
   "organization.groups.app.slugPlaceholder": "engineering",
-  "organization.groups.app.statusAll": "Tutto",
+  "organization.groups.app.statusAll": "Tutte",
   "organization.groups.app.subject": "Oggetto",
   "organization.groups.app.tabConversations": "Conversazioni",
   "organization.groups.app.tabInbox": "Posta in arrivo collaborativa",
@@ -1288,7 +1295,7 @@ export default {
   "organization.groups.disableMail": "Disattivare la mailing list?",
   "organization.groups.disableMailDetail":
     "L’indirizzo {address} verrà rimosso dal gruppo del reparto. I membri non riceveranno più le email del gruppo tramite questo indirizzo.",
-  "organization.groups.discard": "Ignora",
+  "organization.groups.discard": "Elimina",
   "organization.groups.discardMessage": "L’oggetto e il messaggio andranno persi.",
   "organization.groups.discardTitle": "Eliminare la bozza della conversazione?",
   "organization.groups.dynamicBadge": "Gruppo dinamico",
@@ -1390,7 +1397,7 @@ export default {
   "organization.groups.resetAvatar": "Usa gli avatar dei membri",
   "organization.groups.resetFilters": "Cancella ricerca e filtri",
   "organization.groups.resultCount": "{count, plural, one {# gruppo} other {# gruppi}}",
-  "organization.groups.role.manager": "Amministratore",
+  "organization.groups.role.manager": "Gestore",
   "organization.groups.role.member": "Membro",
   "organization.groups.role.owner": "Proprietario",
   "organization.groups.rule": "Regola dinamica",
@@ -1412,8 +1419,8 @@ export default {
   "organization.groups.status.duplicate": "Duplicata",
   "organization.groups.status.in_progress": "In corso",
   "organization.groups.status.mine": "Assegnate a me",
-  "organization.groups.status.open": "Aperto",
-  "organization.groups.status.resolved": "Risolto",
+  "organization.groups.status.open": "Aperta",
+  "organization.groups.status.resolved": "Risolta",
   "organization.groups.status.unassigned": "Non assegnate",
   "organization.groups.subscribed": "Iscrizioni aggiornate per {count, plural, one {# gruppo} other {# gruppi}}.",
   "organization.groups.subscription": "Iscrizione",
@@ -1498,7 +1505,7 @@ export default {
   "organization.orgchart.empty": "Nessun membro attivo da mostrare nell’organigramma.",
   "organization.orgchart.expandReports": "Mostra collaboratori diretti",
   "organization.orgchart.filterDepartment": "Filtra per reparto",
-  "organization.orgchart.headBadge": "Capo reparto",
+  "organization.orgchart.headBadge": "Responsabile di reparto",
   "organization.orgchart.jumpPerson": "Mostra una persona",
   "organization.orgchart.lead":
     "Esplora le linee gerarchiche, i colleghi di pari livello, i collaboratori diretti e i responsabili di reparto dell’organizzazione.",
@@ -1598,7 +1605,7 @@ export default {
   "organization.roles.member": "Creare e condividere file nell’organizzazione e visualizzarne le persone e i gruppi.",
   "organization.roles.owner":
     "Eseguire tutte le azioni di un amministratore e aggiungere o cambiare i proprietari. L’organizzazione mantiene sempre almeno un proprietario.",
-  "organization.roles.title": "Ruoli amministrativi",
+  "organization.roles.title": "Ruoli amministratore",
   "organization.save": "Salva",
   "organization.saved": "Salvato",
   "organization.seats.available": "Disponibili: {count, number}",
@@ -1611,14 +1618,15 @@ export default {
   "organization.seats.enforcementLead":
     "Scegli se al raggiungimento del limite bloccare nuovi posti o avvisare gli amministratori.",
   "organization.seats.guests": "Ospiti: {count, number}",
-  "organization.seats.lead": "Sono inclusi tutti i membri attivi tranne ospiti e sospesi.",
+  "organization.seats.lead":
+    "Sono inclusi tutti i membri attivi, compresi i dipendenti modello. Sono esclusi gli ospiti e i membri sospesi.",
   "organization.seats.limitLabel": "Limite di posti con licenza (1–300)",
   "organization.seats.limitLead": "Numero massimo di membri con licenza in questa organizzazione.",
   "organization.seats.manage": "Impostazioni posti",
   "organization.seats.pending": "Inviti per un posto in sospeso: {count, number}",
   "organization.seats.save": "Aggiorna impostazioni posti",
   "organization.seats.status.at_limit": "Limite di posti raggiunto",
-  "organization.seats.status.ok": "Entro la capacità",
+  "organization.seats.status.ok": "Nei limiti di capacità",
   "organization.seats.status.over_limit": "Limite di posti superato",
   "organization.seats.status.warning": "Limite quasi raggiunto",
   "organization.seats.suspended": "Sospesi: {count, number}",
@@ -1626,8 +1634,8 @@ export default {
   "organization.seats.usage": "Posti con licenza utilizzati: {active, number} su {limit, number} ({percent, number}%)",
   "organization.seats.warningLabel": "Soglia di avviso (%)",
   "organization.seats.warningLead": "Percentuale di posti con licenza utilizzati (50–99) che attiva l’avviso.",
-  "organization.setup.starterPack.description": "Scegli un esempio di settore o inizia con un’area di lavoro vuota.",
-  "organization.setup.starterPack.title": "Pacchetto iniziale dell’area di lavoro",
+  "organization.setup.starterPack.description": "Scegli un esempio di settore o inizia con uno spazio di lavoro vuoto.",
+  "organization.setup.starterPack.title": "Pacchetto iniziale dello spazio di lavoro",
   "organization.spaces.add": "Aggiungi automaticamente i nuovi membri del gruppo",
   "organization.spaces.adding": "Da aggiungere",
   "organization.spaces.afterCreate":
@@ -1671,7 +1679,7 @@ export default {
   "organization.spaces.sharedHint":
     "Anche altri gruppi usano questo spazio. I loro membri e le persone aggiunte direttamente resteranno nello spazio. Non è possibile limitare la sincronizzazione a questo gruppo.",
   "organization.spaces.stale":
-    "L’elenco dei membri è cambiato. Guarda l’anteprima delle ultime modifiche prima di confermare.",
+    "L’elenco dei membri è cambiato. Visualizza l’anteprima delle ultime modifiche prima di confermare.",
   "organization.spaces.strict": "Solo membri del gruppo",
   "organization.spaces.strictHint":
     "L’elenco dei membri dello spazio verrà sostituito e gli inviti a persone esterne al gruppo verranno annullati. Solo i membri del gruppo potranno partecipare. Anche tu devi farne parte.",
@@ -1688,7 +1696,7 @@ export default {
   "organization.starterPack.appliedNotice": "Pacchetto iniziale «{name}» applicato.",
   "organization.starterPack.applyAction": "Applica pacchetto iniziale",
   "organization.starterPack.applyBlank": "Inizia da zero",
-  "organization.starterPack.applying": "Applicazione…",
+  "organization.starterPack.applying": "Applicazione in corso…",
   "organization.starterPack.back": "Torna all’avvio rapido",
   "organization.starterPack.blankNote":
     "«Inizia da zero» non aggiunge nulla. I pacchetti, i file e i membri esistenti restano nell’organizzazione.",
@@ -1700,7 +1708,7 @@ export default {
   "organization.starterPack.category.industry": "Settore",
   "organization.starterPack.category.operations": "Operazioni e crescita",
   "organization.starterPack.cleanup":
-    "Elementi monitorati dal pacchetto: {count, number}. I file del pacchetto finiranno nel cestino con tutte le modifiche. Copia prima quelli che ti servono. I modelli e i reparti vuoti saranno archiviati. I ruoli assegnati, i reparti con membri e gli altri file verranno conservati.",
+    "Elementi monitorati dal pacchetto: {count, number}. I file del pacchetto finiranno nel Cestino con tutte le modifiche. Copia prima quelli che ti servono. I modelli e i reparti vuoti saranno archiviati. I ruoli assegnati, i reparti con membri e gli altri file verranno conservati.",
   "organization.starterPack.clearFilters": "Cancella filtri",
   "organization.starterPack.component.approvals": "Modelli di approvazione",
   "organization.starterPack.component.approvals.lead":
@@ -1713,7 +1721,7 @@ export default {
     "Drive condiviso con documenti di base sulle politiche aziendali, leggibile da tutti i membri e modificabile dagli amministratori.",
   "organization.starterPack.component.samples": "File di esempio",
   "organization.starterPack.component.samples.lead":
-    "Documenti, fogli di lavoro o presentazioni modificabili in Il mio Drive.",
+    "Documenti, fogli di calcolo o presentazioni modificabili in Il mio Drive.",
   "organization.starterPack.component.skills": "Competenze dell’organizzazione",
   "organization.starterPack.component.skills.lead":
     "Le competenze pubblicate dell’organizzazione vengono aggiunte alla guida di benvenuto per i nuovi membri.",
@@ -1741,12 +1749,13 @@ export default {
   "organization.starterPack.people": "{count, plural, one {# persona} other {# persone}}",
   "organization.starterPack.preparingCovers": "Preparazione dell’anteprima {index, number} di {total, number}…",
   "organization.starterPack.quickFiles":
-    "Aggiungi file, reparti, ruoli, competenze e modelli di approvazione a «{name}». Puoi rimuovere il pacchetto dalla console di amministrazione.",
-  "organization.starterPack.quickTeam": "Aggiunge {count} dipendenti, chat e file a {name}.",
+    "Aggiungi file, reparti, ruoli, competenze e modelli di approvazione a «{name}». Puoi rimuovere il pacchetto dalla Console di amministrazione.",
+  "organization.starterPack.quickTeam":
+    "Aggiunge {count} dipendenti, chat e file a «{name}». Rimuovi il pacchetto dalla Console di amministrazione.",
   "organization.starterPack.removeAction": "Rimuovi pacchetto iniziale",
   "organization.starterPack.removedNotice":
     "Pacchetto iniziale «{name}» rimosso. Puoi applicarlo di nuovo o scegliere un altro pacchetto.",
-  "organization.starterPack.removing": "Rimozione…",
+  "organization.starterPack.removing": "Rimozione in corso…",
   "organization.starterPack.safetyNote":
     "Rimuovi un pacchetto da Console di amministrazione › Account › Pacchetti iniziali. Prima di rimuoverlo, copia gli esempi modificati che vuoi conservare.",
   "organization.starterPack.scope": "Organizzazione attuale · {name}",
@@ -1760,7 +1769,7 @@ export default {
     "Passa da un’organizzazione di cui fai parte all’altra dal menu dell’account. Ciascuna conserva i propri dati.",
   "organization.starterPack.switchFailed":
     "«{name}» è stata creata, ma il passaggio non è riuscito. Apri «Organizzazioni» per riprovare.",
-  "organization.starterPack.target": "Aggiungi nuovi elementi a «{name}» nella lingua seguente: {language}.",
+  "organization.starterPack.target": "Aggiungi nuovi elementi a «{name}» in {language}.",
   "organization.starterPack.team": "Team di esempio",
   "organization.state.active": "Attivo",
   "organization.state.departed": "Uscito dall’organizzazione",
@@ -1828,15 +1837,15 @@ export default {
     "È stato creato un nuovo link di invito monouso e il precedente è stato invalidato. Invialo direttamente alla persona invitata. Non verrà mostrato di nuovo.",
   "organization.users.inviteLinkTitle": "Condividi questo link di invito",
   "organization.users.inviteMailReady":
-    "La posta dell’area di lavoro è pronta. Verrà inviata automaticamente un’email di invito con un link di accesso monouso.",
+    "La posta dello spazio di lavoro è pronta. Verrà inviata automaticamente un’email di invito con un link di accesso monouso.",
   "organization.users.inviteMailSetupHint":
-    "Configura la posta dell’area di lavoro per inviare automaticamente gli inviti.",
+    "Configura la posta dello spazio di lavoro per inviare automaticamente gli inviti.",
   "organization.users.inviteNoMailSso":
     "Non verrà inviata alcuna email. La persona invitata entrerà automaticamente quando userà il servizio di accesso aziendale.",
   "organization.users.inviteNoMailWarning":
-    "La posta dell’area di lavoro non è configurata. Non verrà inviata alcuna email. Seleziona «Crea un link da condividere» o configura prima l’invio delle email.",
+    "La posta dello spazio di lavoro non è configurata. Non verrà inviata alcuna email. Seleziona «Crea un link da condividere» o configura prima l’invio delle email.",
   "organization.users.inviteOwnEmailLead":
-    "Invita questo indirizzo con il ruolo scelto. L’invito è valido per 30 giorni. Se la posta dell’area di lavoro è configurata, viene inviato automaticamente un link di accesso monouso.",
+    "Invita questo indirizzo con il ruolo scelto. L’invito è valido per 30 giorni. Se la posta dello spazio di lavoro è configurata, viene inviato automaticamente un link di accesso monouso.",
   "organization.users.inviteOwnLinkLead":
     "Crea un link monouso valido per 30 giorni. Condividilo direttamente con la persona invitata perché possa impostare il nome e una passkey o una password per entrare.",
   "organization.users.inviteSentEmailNotice": "Email di invito inviata a {email}.",
@@ -1888,7 +1897,7 @@ export default {
   "organization.users.title": "Utenti",
   "organization.users.transferChoose": "Scegli un membro",
   "organization.users.transferDrive":
-    "Drive e Documenti: file, cartelle, siti, flussi e Drive condivisi di cui è l’unico gestore",
+    "Drive e Documenti: file, cartelle, Siti, flussi e Drive condivisi di cui è l’unico gestore",
   "organization.users.transferLead":
     "Link e condivisioni restano invariati e passano al nuovo proprietario. Ogni file trasferito viene annotato nel registro di controllo. Le copie già scaricate o stampate non possono essere ritirate.",
   "organization.users.transferNotYours":
@@ -1896,10 +1905,10 @@ export default {
   "organization.users.transferred":
     "Trasferimento completato per {files, number} file e {drives, plural, one {# Drive condiviso} other {# Drive condivisi}}.",
   "organization.users.transferredMore":
-    "Trasferiti anche altri elementi, inclusi i flussi: {count, number}. I flussi eseguiti a nome del precedente proprietario restano disattivati finché il nuovo proprietario non li attiva.",
+    "{count, plural, one {Trasferito anche # flusso o altro elemento.} other {Trasferiti anche # flussi e altri elementi.}} I flussi eseguiti a nome del precedente proprietario restano disattivati finché il nuovo proprietario non li attiva.",
   "organization.users.transferTitle": "Trasferisci dati",
   "organization.users.transferTo": "Trasferisci a",
   "organization.users.viewTabs": "Viste dei membri della directory",
-  "organization.users.workspaceMail": "Posta dell’area di lavoro",
+  "organization.users.workspaceMail": "Posta dello spazio di lavoro",
   "organization.you": "Tu",
 };

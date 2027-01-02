@@ -8,7 +8,7 @@ export default {
       description: "在由代理程式製作摘要的聊天室中，依讀者要求將未讀訊息傳送給聊天模型，摘要僅供該讀者查看。",
     },
     "chat.dictation": {
-      name: "Chat 語音輸入",
+      name: "即時通訊語音輸入",
       description: "說話時會將音訊傳送給語音模型，轉成訊息文字。",
     },
     "chat.spaceAsync": {
@@ -36,7 +36,7 @@ export default {
       description: "在由代理製作摘要的聊天室中，按讀者要求將未讀訊息傳送至聊天模型，摘要只供該讀者查看。",
     },
     "chat.dictation": {
-      name: "Chat 語音輸入",
+      name: "即時通訊語音輸入",
       description: "說話時會將音訊傳送至語音模型，轉為訊息文字。",
     },
     "chat.spaceAsync": {
@@ -55,37 +55,37 @@ export default {
     },
     "chat.voiceTranscripts": {
       name: "語音訊息轉錄",
-      description: "每則語音訊息發送後，使用語音模型轉為文字，方便閱讀及搜尋。",
+      description: "每則語音訊息傳送後，使用語音模型轉為文字，方便閱讀及搜尋。",
     },
   },
   "ja-JP": {
     "chat.catchUp": {
       name: "チャットの未読メッセージの要約",
       description:
-        "エージェントが要約を作成するスペースでは、依頼者の未読メッセージをチャットモデルに送り、本人だけに要約を表示します。",
+        "エージェントが要約を作成するスペースで、本人の依頼に応じて未読メッセージをチャットモデルに送り、その人だけに要約を表示します。",
     },
     "chat.dictation": {
       name: "チャットの音声入力",
       description: "話している間に音声を音声モデルに送信し、メッセージのテキストに変換します。",
     },
     "chat.spaceAsync": {
-      name: "スペース エージェントのアンケートと朝会",
+      name: "スペースエージェントのアンケートとスタンドアップ",
       description:
-        "スペースのエージェントが匿名アンケートの記述回答と毎日の朝会の報告を要約します。オフでも投票とアンケートは AI なしで利用できます。使用量は任命者のエージェントに計上されます。",
+        "スペースのエージェントが匿名アンケートの記述回答と毎日のスタンドアップの報告を要約します。オフにしても、投票とアンケートは AI なしで利用できます。使用量は任命者のエージェントに計上されます。",
     },
     "chat.spaceSummaries": {
-      name: "スペース エージェントの要約",
+      name: "スペースエージェントの要約",
       description:
         "スペースのメッセージをチャットモデルに送り、エージェントが日次または週次の要約と解決済みスレッドの結論を自動作成します。使用量は任命者のエージェントに計上されます。",
     },
     "chat.spaceTodos": {
-      name: "スペース エージェントの ToDo",
+      name: "スペースエージェントの ToDo",
       description:
-        "スペースのエージェントがメッセージから約束を見つけ、本人に確認待ちの ToDo を提案します。使用量は任命者のエージェントに計上されます。",
+        "スペースのエージェントがメッセージから約束を検出し、本人に確認待ちの ToDo を提案します。使用量は任命者のエージェントに計上されます。",
     },
     "chat.voiceTranscripts": {
       name: "音声メッセージの文字起こし",
-      description: "送信された音声メッセージを毎回音声モデルで文字に起こし、閲覧や検索ができるようにします。",
+      description: "送信された音声メッセージを音声モデルで文字起こしし、閲覧や検索ができるようにします。",
     },
   },
   "ko-KR": {
@@ -115,14 +115,14 @@ export default {
     },
     "chat.voiceTranscripts": {
       name: "음성 메시지 텍스트 변환",
-      description: "음성 메시지가 전송될 때마다 음성 모델로 텍스트로 변환하여 읽고 검색할 수 있게 합니다.",
+      description: "음성 메시지가 전송될 때마다 음성 모델을 통해 텍스트로 변환하여 읽고 검색할 수 있게 합니다.",
     },
   },
   "fr-FR": {
     "chat.catchUp": {
       name: "Résumé des messages non lus dans Chat",
       description:
-        "Dans un espace où l’agent crée des résumés, envoie à la demande du lecteur ses messages non lus à un modèle de discussion pour en faire un résumé visible de lui seul.",
+        "Dans un espace où l’agent crée des résumés, envoie à la demande du lecteur ses messages non lus à un modèle de discussion pour en faire un résumé visible par lui seul.",
     },
     "chat.dictation": {
       name: "Saisie vocale dans Chat",
@@ -132,7 +132,7 @@ export default {
     "chat.spaceAsync": {
       name: "Enquêtes et points quotidiens de l’agent de l’espace",
       description:
-        "L’agent de l’espace résume les réponses écrites anonymes et les points quotidiens. Si cette option est désactivée, les votes et enquêtes fonctionnent sans IA. L’usage est imputé à l’agent de la personne qui l’a désigné.",
+        "L’agent de l’espace résume les réponses aux enquêtes anonymes et les points quotidiens. Si cette option est désactivée, les votes et enquêtes fonctionnent sans IA. L’usage est imputé à l’agent de la personne qui l’a désigné.",
     },
     "chat.spaceSummaries": {
       name: "Résumés de l’agent de l’espace",
@@ -158,8 +158,7 @@ export default {
     },
     "chat.dictation": {
       name: "Spracheingabe im Chat",
-      description:
-        "Sendet das Audio während des Sprechens an ein Spracherkennungsmodell, das den Nachrichtentext erstellt.",
+      description: "Sendet beim Sprechen Audiodaten an ein Spracherkennungsmodell, das den Nachrichtentext erstellt.",
     },
     "chat.spaceAsync": {
       name: "Umfragen und Stand-ups des Bereichsagenten",
@@ -186,7 +185,7 @@ export default {
     "chat.catchUp": {
       name: "Resumen de mensajes sin leer en Chat",
       description:
-        "En los espacios donde el agente crea resúmenes, envía los mensajes sin leer a un modelo de chat a petición del lector y solo le muestra a él el resumen.",
+        "En los espacios donde el agente genera resúmenes, envía los mensajes sin leer a un modelo de chat cuando alguien lo solicita y le muestra el resumen solo a esa persona.",
     },
     "chat.dictation": {
       name: "Entrada de voz en Chat",
@@ -194,9 +193,9 @@ export default {
         "Envía el audio a un modelo de voz mientras la persona habla para convertir lo que dice en el texto del mensaje.",
     },
     "chat.spaceAsync": {
-      name: "Encuestas y reuniones rápidas del agente del espacio",
+      name: "Encuestas y reuniones diarias del agente del espacio",
       description:
-        "El agente del espacio resume las respuestas escritas anónimas y las novedades de las reuniones diarias. Si se desactiva, las votaciones y encuestas funcionan sin IA. El uso se atribuye al agente de quien lo designó.",
+        "El agente del espacio resume las respuestas anónimas de las encuestas y las novedades de las reuniones diarias. Si se desactiva, las votaciones y encuestas funcionan sin IA. El uso se atribuye al agente de quien lo designó.",
     },
     "chat.spaceSummaries": {
       name: "Resúmenes del agente del espacio",
@@ -225,7 +224,7 @@ export default {
         "Envia l’àudio a un model de veu mentre la persona parla per convertir el que diu en el text del missatge.",
     },
     "chat.spaceAsync": {
-      name: "Enquestes i reunions breus de l’agent de l’espai",
+      name: "Enquestes i reunions diàries de l’agent de l’espai",
       description:
         "L’agent de l’espai resumeix les respostes escrites anònimes i les novetats de les reunions diàries. Si es desactiva, les votacions i enquestes funcionen sense IA. L’ús s’imputa a l’agent de qui l’ha designat.",
     },
@@ -256,7 +255,7 @@ export default {
       description: "Invia l’audio a un modello vocale durante la dettatura per convertirlo nel testo del messaggio.",
     },
     "chat.spaceAsync": {
-      name: "Sondaggi e riunioni rapide dell’agente dello spazio",
+      name: "Sondaggi e riunioni giornaliere dell’agente dello spazio",
       description:
         "L’agente dello spazio riassume le risposte scritte anonime e gli aggiornamenti delle riunioni giornaliere. Se disattivato, votazioni e sondaggi funzionano senza IA. L’utilizzo è attribuito all’agente di chi l’ha nominato.",
     },
@@ -288,9 +287,9 @@ export default {
         "Envia o áudio a um modelo de voz enquanto a pessoa fala para converter a fala no texto da mensagem.",
     },
     "chat.spaceAsync": {
-      name: "Pesquisas e reuniões rápidas do agente do espaço",
+      name: "Pesquisas e reuniões diárias do agente do espaço",
       description:
-        "O agente do espaço resume as respostas anônimas por escrito e as atualizações das reuniões diárias. Quando desativado, votações e pesquisas funcionam sem IA. O uso é atribuído ao agente de quem o designou.",
+        "O agente do espaço resume as respostas anônimas de pesquisas e as atualizações das reuniões diárias. Quando desativado, enquetes e pesquisas funcionam sem IA. O uso é atribuído ao agente de quem o designou.",
     },
     "chat.spaceSummaries": {
       name: "Resumos do agente do espaço",
@@ -321,17 +320,17 @@ export default {
     "chat.spaceAsync": {
       name: "Опросы и планёрки агента пространства",
       description:
-        "Агент пространства обобщает анонимные письменные ответы и отчёты ежедневных планёрок. При отключении голосования и опросы работают без ИИ. Расход учитывается у агента назначившего его пользователя.",
+        "Агент пространства обобщает анонимные письменные ответы и отчёты ежедневных планёрок. При отключении функции голосования и опросы работают без ИИ. Расход засчитывается агенту пользователя, который его назначил.",
     },
     "chat.spaceSummaries": {
       name: "Сводки агента пространства",
       description:
-        "Агент пространства отправляет сообщения модели чата и автоматически составляет ежедневные или еженедельные сводки и итоги закрытых обсуждений. Расход учитывается у агента назначившего его пользователя.",
+        "Агент пространства отправляет сообщения модели чата и автоматически составляет ежедневные или еженедельные сводки и итоги закрытых обсуждений. Расход засчитывается агенту пользователя, который его назначил.",
     },
     "chat.spaceTodos": {
       name: "Задачи агента пространства",
       description:
-        "Агент пространства находит обещания в сообщениях и предлагает авторам подтвердить соответствующие задачи. Расход учитывается у агента назначившего его пользователя.",
+        "Агент пространства находит обещания в сообщениях и предлагает авторам подтвердить соответствующие задачи. Расход засчитывается агенту пользователя, который его назначил.",
     },
     "chat.voiceTranscripts": {
       name: "Расшифровка голосовых сообщений",
@@ -350,9 +349,9 @@ export default {
       description: "Podczas dyktowania przesyła dźwięk do modelu mowy, który zamienia wypowiedź na tekst wiadomości.",
     },
     "chat.spaceAsync": {
-      name: "Ankiety i krótkie odprawy agenta pokoju",
+      name: "Ankiety i stand-upy agenta pokoju",
       description:
-        "Agent pokoju podsumowuje anonimowe odpowiedzi pisemne i aktualizacje z codziennych odpraw. Po wyłączeniu głosowania i ankiety działają bez AI. Zużycie przypisuje się agentowi osoby, która go wyznaczyła.",
+        "Agent pokoju podsumowuje anonimowe odpowiedzi z ankiet i aktualizacje z codziennych stand-upów. Po wyłączeniu głosowania i ankiety działają bez AI. Zużycie przypisuje się agentowi osoby, która go wyznaczyła.",
     },
     "chat.spaceSummaries": {
       name: "Podsumowania agenta pokoju",
@@ -383,7 +382,7 @@ export default {
     "chat.spaceAsync": {
       name: "Prieskumy a krátke porady agenta priestoru",
       description:
-        "Agent priestoru sumarizuje anonymné písomné odpovede a správy z denných porád. Po vypnutí fungujú hlasovania a prieskumy bez AI. Využitie sa započítava agentovi osoby, ktorá ho poverila.",
+        "Agent priestoru sumarizuje anonymné odpovede v prieskumoch a správy z denných porád. Po vypnutí fungujú hlasovania a prieskumy bez AI. Využitie sa započítava agentovi osoby, ktorá ho poverila.",
     },
     "chat.spaceSummaries": {
       name: "Súhrny agenta priestoru",
@@ -413,12 +412,12 @@ export default {
     "chat.spaceAsync": {
       name: "Survei dan rapat singkat agen ruang",
       description:
-        "Agen ruang merangkum jawaban survei tertulis anonim dan kabar rapat singkat harian. Jika dinonaktifkan, jajak pendapat dan survei tetap berfungsi tanpa AI. Penggunaan dihitung pada agen orang yang menunjuknya.",
+        "Agen ruang merangkum jawaban survei anonim dan pembaruan rapat singkat harian. Jika dinonaktifkan, jajak pendapat dan survei tetap berfungsi tanpa AI. Penggunaan dihitung pada agen orang yang menunjuknya.",
     },
     "chat.spaceSummaries": {
       name: "Ringkasan agen ruang",
       description:
-        "Agen ruang mengirim pesan ke model chat untuk otomatis menyusun ringkasan harian atau mingguan dan kesimpulan rangkaian percakapan yang selesai. Penggunaan dihitung pada agen orang yang menunjuknya.",
+        "Agen ruang mengirim pesan ke model chat untuk otomatis menyusun ringkasan harian atau mingguan dan kesimpulan topik yang telah diselesaikan. Penggunaan dihitung pada agen orang yang menunjuknya.",
     },
     "chat.spaceTodos": {
       name: "Tugas agen ruang",
@@ -432,19 +431,19 @@ export default {
   },
   "vi-VN": {
     "chat.catchUp": {
-      name: "Tóm tắt tin nhắn chưa đọc trong Chat",
+      name: "Tóm tắt tin nhắn chưa đọc trong Trò chuyện",
       description:
         "Trong không gian có tác nhân tạo bản tóm tắt, khi người đọc yêu cầu, các tin nhắn chưa đọc sẽ được gửi đến mô hình trò chuyện để tạo bản tóm tắt chỉ người đó xem được.",
     },
     "chat.dictation": {
-      name: "Nhập bằng giọng nói trong Chat",
+      name: "Nhập bằng giọng nói trong Trò chuyện",
       description:
         "Gửi âm thanh đến mô hình giọng nói trong khi người dùng nói để chuyển lời nói thành nội dung tin nhắn.",
     },
     "chat.spaceAsync": {
       name: "Khảo sát và họp nhanh của tác nhân không gian",
       description:
-        "Tác nhân của không gian tóm tắt câu trả lời khảo sát ẩn danh dạng văn bản và cập nhật từ cuộc họp nhanh hằng ngày. Khi tắt, bình chọn và khảo sát vẫn hoạt động mà không cần AI. Mức sử dụng được tính cho tác nhân của người chỉ định.",
+        "Tác nhân của không gian tóm tắt câu trả lời khảo sát ẩn danh và cập nhật họp nhanh hằng ngày. Khi tắt, bình chọn và khảo sát vẫn hoạt động mà không cần AI. Mức sử dụng được tính cho tác nhân của người chỉ định.",
     },
     "chat.spaceSummaries": {
       name: "Bản tóm tắt của tác nhân không gian",
@@ -494,28 +493,28 @@ export default {
   },
   "fa-IR": {
     "chat.catchUp": {
-      name: "خلاصهٔ پیام‌های خوانده‌نشده در گفتگو",
+      name: "خلاصهٔ پیام‌های خوانده‌نشده در گپ",
       description:
-        "در فضاهایی که عامل خلاصه تهیه می‌کند، به درخواست خواننده پیام‌های خوانده‌نشده را به مدل گفتگو می‌فرستد و خلاصه را فقط به همان فرد نشان می‌دهد.",
+        "در فضاهایی که عامل خلاصه تهیه می‌کند، به درخواست خواننده، پیام‌های خوانده‌نشده را به مدل گفتگو می‌فرستد و خلاصه را فقط به همان فرد نشان می‌دهد.",
     },
     "chat.dictation": {
-      name: "ورودی صوتی در گفتگو",
+      name: "ورودی صوتی گپ",
       description: "هنگام صحبت، صدا را برای تبدیل گفتار به متن پیام به مدل گفتار می‌فرستد.",
     },
     "chat.spaceAsync": {
-      name: "نظرسنجی‌ها و جلسات کوتاه عامل فضا",
+      name: "نظرسنجی‌ها و جلسات روزانهٔ عامل فضا",
       description:
-        "عامل فضا پاسخ‌های نوشتاری ناشناس نظرسنجی و گزارش‌های جلسات کوتاه روزانه را خلاصه می‌کند. با خاموش کردن آن، رأی‌گیری و نظرسنجی بدون هوش مصنوعی کار می‌کنند. میزان مصرف به حساب عامل شخصی که آن را تعیین کرده منظور می‌شود.",
+        "عامل فضا پاسخ‌های ناشناس نظرسنجی و گزارش‌های جلسات روزانه را خلاصه می‌کند. با خاموش کردن آن، رأی‌گیری و نظرسنجی بدون هوش مصنوعی کار می‌کنند. میزان مصرف به حساب عاملِ فرد منصوب‌کننده منظور می‌شود.",
     },
     "chat.spaceSummaries": {
       name: "خلاصه‌های عامل فضا",
       description:
-        "عامل فضا پیام‌ها را به مدل گفتگو می‌فرستد و خودکار خلاصه‌های روزانه یا هفتگی و نتیجهٔ رشته‌های حل‌شده را می‌نویسد. میزان مصرف به حساب عامل شخصی که آن را تعیین کرده منظور می‌شود.",
+        "عامل فضا پیام‌ها را به مدل گفتگو می‌فرستد و به‌طور خودکار خلاصه‌های روزانه یا هفتگی و نتیجهٔ رشته‌های حل‌شده را می‌نویسد. میزان مصرف به حساب عاملِ فرد منصوب‌کننده منظور می‌شود.",
     },
     "chat.spaceTodos": {
       name: "کارهای عامل فضا",
       description:
-        "عامل فضا تعهدها را در پیام‌ها تشخیص می‌دهد و کارهایی را برای تأیید به افراد متعهد پیشنهاد می‌کند. میزان مصرف به حساب عامل شخصی که آن را تعیین کرده منظور می‌شود.",
+        "عامل فضا تعهدها را در پیام‌ها تشخیص می‌دهد و کارهایی را برای تأیید به افراد متعهد پیشنهاد می‌کند. میزان مصرف به حساب عاملِ فرد منصوب‌کننده منظور می‌شود.",
     },
     "chat.voiceTranscripts": {
       name: "رونویسی پیام‌های صوتی",

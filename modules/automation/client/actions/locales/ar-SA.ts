@@ -1,25 +1,26 @@
 export default {
   "flows.actionDescription.copilot.assets.check":
-    "تحقق مما إذا كانت التبعيات الشخصية تمنع تشغيل سير العمل دون إرجاع المصادر أو محتوى الذاكرة.",
-  "flows.actionDescription.projects.progress.draft": "أعدّ مسودة خاصة للمدير استنادًا إلى أعداد المهام الحالية.",
+    "يتحقّق ممّا إذا كانت التبعيات الشخصية تمنع تشغيل مسار العمل هذا دون إرجاع المصادر أو محتوى الذاكرة.",
+  "flows.actionDescription.projects.progress.draft":
+    "يعدّ مسوّدة خاصة بالمدير استنادًا إلى إحصاءات المهام الحالية، دون نشرها تلقائيًا.",
   "flows.actionDescription.projects.progress.get":
-    "اقرأ التحديثات المنشورة فقط دون المهام أو الأشخاص أو المصادر أو المسودات.",
+    "يعرض التحديثات المنشورة فقط دون المهام أو الأشخاص أو المصادر أو المسوّدات.",
   "flows.actionDescription.projects.progress.change":
-    "أرسل مهمة أو اسحبها. يختار المدير الفريق والمساحة ويؤكد النشر بنفسه.",
+    "يرسل مهمة أو يسحبها. يحدّد المدير الفريق والمساحة، ويؤكّد النشر بنفسه.",
   "flows.actionDescription.projects.thread.attach":
-    "اربط سلسلة محادثة يمكنك قراءتها في مساحة المشروع بمهمة. تبقى الردود في السلسلة نفسها.",
+    "يربط سلسلة محادثة يمكنك قراءتها في مساحة المشروع بمهمة، وتبقى الردود في السلسلة نفسها.",
   "flows.actionDescription.projects.work.query":
-    "ابحث عن الأعمال عبر ما يصل إلى 50 مشروعًا. استخدم @me لمهامك. احتسب كل مهمة مرة واحدة وعاين أثر التغيير على المهام التابعة دون نقلها.",
+    "يبحث عن الأعمال في ما يصل إلى 50 مشروعًا. استخدم @me لتصفية مهامك. يحتسب كل مهمة مرة واحدة، ويعاين أثر تغيير المواعيد على المهام التابعة دون نقلها.",
   "flows.actionDescription.projects.work.change":
-    "حدّث المرحلة أو الأولوية أو الحقول المخصصة معًا. أرسل القيمة السابقة لكل حقل للحفاظ على التغييرات غير المرتبطة.",
+    "يحدّث المرحلة أو الأولوية أو الحقول المخصّصة معًا. قدّم القيمة السابقة لكل حقل للحفاظ على التغييرات غير المرتبطة.",
   "flows.actionDescription.projects.work.check":
-    "تحقق من جهة الاتصال والعوائق الظاهرة والمتطلبات الناقصة قبل نقل مهمة إلى مرحلة.",
+    "يتحقّق من جهة الاتصال والعوائق الظاهرة والمتطلّبات الناقصة قبل نقل مهمة إلى مرحلة.",
   "flows.actionDescription.projects.preferences.get":
-    "اقرأ طرق العرض الخاصة بك وعلامات التبويب المثبتة لمشروع واحد، أو مجموعاتك ومتابعاتك في الصفحة الرئيسية.",
+    "يقرأ طرق العرض الخاصة بك وعلامات التبويب المثبّتة لمشروع واحد، أو مجموعاتك والعناصر التي تتابعها في الصفحة الرئيسية.",
   "flows.actionDescription.projects.preferences.save":
-    "احفظ طرق العرض الشخصية وعلامات التبويب المثبتة، أو مجموعات الصفحة الرئيسية ومتابعاتها باستخدام آخر إصدار. لا يمنح هذا الإجراء صلاحية الوصول.",
+    "يحفظ طرق العرض الشخصية وعلامات التبويب المثبّتة، أو مجموعات الصفحة الرئيسية والعناصر التي تتابعها باستخدام آخر إصدار. لا يمنح هذا الإجراء صلاحية الوصول.",
   "flows.actionDescription.projects.project.actions":
-    "اقترح مهام بشكل خاص من النقاشات والبريد المثبت وملخص اجتماع اختياري. راجعها قبل إنشاء المهام.",
+    "يقترح مهامّ بشكل خاص من النقاشات والبريد المثبّت وملخص اجتماع اختياري. راجعها قبل إنشاء المهام.",
   "flows.actionDescription.workbench.desk.get":
     "يعرض الأدوات الموجودة على لوحة عملك وترتيبها وأحجامها، والأدوات التي يمكنك إضافتها.",
   "flows.actionDescription.workbench.desk.restore": "يعيد لوحة عملك إلى إصدار سابق أو إلى الترتيب الافتراضي.",
@@ -30,8 +31,7 @@ export default {
   "flows.actionDescription.rtc.phone.history":
     "يسرد المكالمات الهاتفية الأخيرة التي يمكنك الاطلاع عليها والتي جرت قبل الوقت المحدد.",
   "flows.actionDescription.rtc.phone.prepare": "يعرض رقم الوجهة المسموح بها ورقم المتصل للمراجعة دون إجراء مكالمة.",
-  "flows.actionDescription.rtc.phone.status":
-    "يعرض رقمك الداخلي والخطوط المتاحة والمكالمات التي ترن الآن أو المكالمات الجارية.",
+  "flows.actionDescription.rtc.phone.status": "يعرض رقمك الداخلي والخطوط المتاحة والمكالمات الواردة أو الجارية.",
   "flows.actionDescription.admin.appearance.get": "يقرأ تفضيلاتك للمظهر والألوان وتخطيط التطبيقات.",
   "flows.actionDescription.admin.appearance.update":
     "يضبط مظهرك الشخصي والألوان المسموح بتغييرها وتخطيط التطبيقات لكل واجهة.",
@@ -88,7 +88,7 @@ export default {
   "flows.actionDescription.automation.ai.extract":
     "يستخرج قيم الحقول المحددة من النص لاستخدام كل قيمة على حدة في الخطوات التالية.",
   "flows.actionDescription.automation.ai.research":
-    "يبحث في مواد مساحة العمل التي يستطيع مالك التدفّق قراءتها ويُعدّ تقريرًا بحثيًا موثّقًا بالمصادر.",
+    "يبحث في مواد مساحة العمل التي يستطيع مالك مسار العمل قراءتها ويُعدّ تقريرًا بحثيًا موثّقًا بالمصادر.",
   "flows.actionDescription.automation.ai.summarize": "يلخّص نصًا طويلًا مع الحفاظ على المعلومات الأساسية.",
   "flows.actionDescription.automation.ai.write": "يصوغ نصًا وفق تعليمات الكتابة ونتائج الخطوات السابقة.",
   "flows.actionDescription.automation.announcement.review":
@@ -97,7 +97,7 @@ export default {
     "يستدعي خدمة خارجية عبر الاتصال المحدد ويمرّر النتيجة إلى الخطوات التالية.",
   "flows.actionDescription.automation.connection.read": "ينفّذ عملية القراءة فقط المحددة في الاتصال لجلب بيانات خارجية.",
   "flows.actionDescription.automation.connection.wait":
-    "يوقف التدفّق مؤقتًا بعد استدعاء خدمة خارجية ويستأنفه عند تلقي الاستدعاء الراجع.",
+    "يوقف مسار العمل مؤقتًا بعد استدعاء خدمة خارجية ويستأنفه عند تلقي الاستدعاء الراجع.",
   "flows.actionDescription.automation.connection.write": "ينفّذ عملية تعدّل البيانات الخارجية عبر الاتصال المحدد.",
   "flows.actionDescription.automation.datanode.read": "يقرأ السجلات من اتصال شخصي أو عقدة بيانات مصرح بها.",
   "flows.actionDescription.automation.datanode.write":
@@ -109,10 +109,10 @@ export default {
   "flows.actionDescription.automation.decision.ask":
     "يطلب قرارًا من مسؤولي الموافقة المحددين ويتابع عند تلقي أول موافقة أو رفض.",
   "flows.actionDescription.automation.driver.declare":
-    "يحدد ما إذا كانت مساحة العمل أم نظام خارجي يدير التدفّق ويعيّن نقاط التسليم.",
+    "يحدد ما إذا كانت مساحة العمل أم نظام خارجي يدير مسار العمل ويعيّن نقاط التسليم.",
   "flows.actionDescription.automation.driver.get":
-    "يجلب الجهة التي تدير التدفّق ونقطتي بدء التسليم ونهايته وحالة الإتمام.",
-  "flows.actionDescription.automation.driver.list": "يسرد الجهات المسجّلة لإدارة التدفّقات وحالات التسليم.",
+    "يجلب الجهة التي تدير مسار العمل ونقطتي بدء التسليم ونهايته وحالة الإتمام.",
+  "flows.actionDescription.automation.driver.list": "يسرد الجهات المسجّلة لإدارة مسارات العمل وحالات التسليم.",
   "flows.actionDescription.automation.driver.reportHandover":
     "يبلغ عن اكتمال التسليم في النقطة النهائية المحددة ويسجّل الاستدعاءات الراجعة المكررة مرة واحدة فقط.",
   "flows.actionDescription.automation.externalRef.get": "يقرأ مرجعًا محفوظًا لسجل خارجي حسب المعرّف أو المصدر.",
@@ -135,12 +135,12 @@ export default {
     "يسجّل تفاعلًا مع وكيل خارجي والمؤشرات المرتبطة به.",
   "flows.actionDescription.automation.outsideAgents.telemetry.summary":
     "يلخّص جودة عمل الوكلاء الخارجيين استنادًا إلى نتائج الأعمال المؤكّدة.",
-  "flows.actionDescription.automation.stages.record": "يسجّل مدة خطوة التدفّق أو القرار وأسباب فشلها.",
+  "flows.actionDescription.automation.stages.record": "يسجّل مدة خطوة مسار العمل أو القرار وأسباب فشلها.",
   "flows.actionDescription.automation.stages.summary": "يلخّص مدة المعالجة وفئات الفشل لكل مرحلة.",
   "flows.actionDescription.automation.table.find":
     "يصفّي جدولًا أو نطاقًا مسمّى حسب الأعمدة ويعيد السجلات المطابقة لجميع الشروط فقط.",
   "flows.actionDescription.automation.time.until":
-    "يوقف التدفّق مؤقتًا حتى الوقت المحدد بتوقيت UTC. إذا مضى الوقت يتابع فورًا.",
+    "يوقف مسار العمل مؤقتًا حتى الوقت المحدّد بتوقيت UTC. وإذا كان الوقت قد مضى، يتابع فورًا.",
   "flows.actionDescription.automation.trace.list": "يبحث عن مسارات التنفيذ الأخيرة عبر الأنظمة والخطوات المرتبطة بها.",
   "flows.actionDescription.automation.trace.timeline": "يربط سجلات التنفيذ المسموح لك بعرضها عبر الأنظمة بترتيب زمني.",
   "flows.actionDescription.calendar.access.list": "يعرض الأطراف التي تمت مشاركة التقويم معها وأذونات كل طرف.",
@@ -180,7 +180,7 @@ export default {
   "flows.actionDescription.calendar.event.export": "يصدّر الأحداث كنص بتنسيق iCalendar لتبادلها مع تطبيقات أخرى.",
   "flows.actionDescription.calendar.event.get": "يعرض وقت الحدث والمشاركين وقاعدة التكرار.",
   "flows.actionDescription.calendar.event.import": "يستورد نص iCalendar إلى التقويم المحدد.",
-  "flows.actionDescription.calendar.event.list": "يسرد أحداث الفترة وكل تكرار في وقته الفعلي.",
+  "flows.actionDescription.calendar.event.list": "يسرد الأحداث خلال النطاق الزمني، ويعرض كل تكرار في وقته الفعلي.",
   "flows.actionDescription.calendar.event.respond": "يردّ على دعوة الحدث باسمك بالقبول أو القبول المبدئي أو الرفض.",
   "flows.actionDescription.calendar.event.update":
     "يعدّل الحدث استنادًا إلى النسخة المقروءة لتجنّب الكتابة فوق تعديلات الآخرين.",
@@ -252,7 +252,7 @@ export default {
   "flows.actionDescription.chat.conversation.browse": "يستعرض مساحات الدردشة الظاهرة في المؤسسة.",
   "flows.actionDescription.chat.conversation.clear": "يمسح سجل المحادثة من جميع أجهزتك دون التأثير في الأعضاء الآخرين.",
   "flows.actionDescription.chat.conversation.common":
-    "يسرد المجموعات والمساحات المشتركة مع عضو نشط آخر حسب أحدث نشاط، بحد أقصى 10 لكل صفحة. للمتابعة استخدم الموضع الذي أعادته الصفحة السابقة.",
+    "يسرد المجموعات والمساحات المشتركة بينك وبين عضو نشط آخر حسب أحدث نشاط، بحدّ أقصى 10 عناصر في الصفحة. للمتابعة استخدم الموضع الذي أعادته الصفحة السابقة.",
   "flows.actionDescription.chat.conversation.create": "يبدأ محادثة خاصة أو جماعية أو ينشئ مساحة دردشة.",
   "flows.actionDescription.chat.conversation.delete": "يحذف المساحة ومحتواها لجميع الأعضاء.",
   "flows.actionDescription.chat.conversation.get": "يجلب تفاصيل المحادثة وأعضاءها وإعداداتك الشخصية.",
@@ -281,7 +281,7 @@ export default {
     "يرسل النص المحدد فقط إلى المستلمين المعنيين. تُدرج رسائل المحادثات الخارجية المصرّح بها في قائمة الانتظار.",
   "flows.actionDescription.chat.forward.preview": "يعاين المحتوى الذي سيُضمَّن عند إعادة توجيه رسالة واحدة.",
   "flows.actionDescription.chat.forwardrule.create": "يفعّل مدير المساحة قاعدة إعادة التوجيه التلقائي.",
-  "flows.actionDescription.chat.forwardrule.customize": "يفتح قاعدة إعادة التوجيه كتدفّق مستقل قابل للتعديل.",
+  "flows.actionDescription.chat.forwardrule.customize": "يفتح قاعدة إعادة التوجيه كمسار عمل مستقل قابل للتعديل.",
   "flows.actionDescription.chat.forwardrule.list": "يعرض قواعد إعادة التوجيه التلقائي المضبوطة للمحادثة.",
   "flows.actionDescription.chat.forwardrule.members":
     "يعرض على صفحات المستلمين الذين يمكن للتطبيق تحديدهم لقاعدة إعادة التوجيه.",
@@ -331,7 +331,7 @@ export default {
   "flows.actionDescription.chat.notification.get": "يفتح إشعارًا لعرض محتوى الدردشة المرتبط به.",
   "flows.actionDescription.chat.notification.list": "يعرض إشعارات الدردشة التي تلقّيتها بدءًا بالأحدث.",
   "flows.actionDescription.chat.push.send":
-    "أرسل نصًا من حساب خدمة إلى مجموعة داخلية أو مساحة أو عضو واحد مصرح به دون الانضمام إلى المحادثة أو قراءة سجلها.",
+    "يرسل رسالة نصية من حساب خدمة إلى مجموعة داخلية أو مساحة أو عضو واحد مصرّح به دون الانضمام إلى المحادثة أو قراءة سجلّها.",
   "flows.actionDescription.chat.pin.list": "يعرض جميع الرسائل المثبّتة في المحادثة.",
   "flows.actionDescription.chat.poll.close": "يغلق الاستطلاع وينشر النتائج في المحادثة.",
   "flows.actionDescription.chat.poll.create": "يبدأ استطلاعًا في المحادثة يتضمن من خيارين إلى 10 خيارات.",
@@ -384,9 +384,9 @@ export default {
   "flows.actionDescription.chat.voice.get": "يجلب تسجيل رسالة صوتية متاحة لك.",
   "flows.actionDescription.chat.voice.send": "يرسل التسجيل كرسالة صوتية في المحادثة.",
   "flows.actionDescription.chat.style.get":
-    "يقرأ نمط رسائل المستخدم الحالي: الفقاعات وجهة رسائله وموضع القائمة وطريقة عرض الأسماء والأوقات، ومن حدّده وهل يمكن للمستخدم تغييره.",
+    "يقرأ نمط رسائل المستخدم الحالي: الفقاعات وجهة رسائله وموضع القائمة وطريقة عرض الأسماء والأوقات، ومن حدّده وما إذا كان بإمكان المستخدم تغييره.",
   "flows.actionDescription.chat.style.update":
-    "يغيّر نمط رسائل المستخدم الحالي على كل الأجهزة: نمط كامل أو خيارات منفردة أو العودة إلى النمط الموروث. يُرفض إذا كانت المؤسسة لا تسمح بالاختيار الشخصي.",
+    "يغيّر نمط رسائل المستخدم الحالي على جميع الأجهزة، سواء باختيار نمط كامل أو تعديل خيارات منفردة أو العودة إلى إعداد المؤسسة. يُرفض التغيير إذا كانت المؤسسة لا تسمح بالتخصيص الشخصي.",
   "flows.actionDescription.contacts.addressbook.resolve":
     "يجلب بيانات الاتصال الكاملة استنادًا إلى الأشخاص أو المجموعات أو الوكلاء أو التصنيفات أو عناوين البريد.",
   "flows.actionDescription.contacts.addressbook.search":
@@ -432,7 +432,7 @@ export default {
   "flows.actionDescription.copilot.agent.get": "يعرض هوية وكيل مساحة العمل الخاص بك وإعداداته.",
   "flows.actionDescription.copilot.agent.status": "يعرض الأعمال الجارية لوكيلك الشخصي وحالة تشغيله.",
   "flows.actionDescription.copilot.agent.step":
-    "يسند المهمة إلى الوكيل الشخصي لمالك التدفّق ويسمح فقط بالأدوات المحددة لهذه الخطوة.",
+    "يسند المهمة إلى الوكيل الشخصي لمالك مسار العمل ويسمح فقط بالأدوات المحددة لهذه الخطوة.",
   "flows.actionDescription.copilot.agent.stop": "يوقف فورًا عمل الوكيل المحدد الجاري.",
   "flows.actionDescription.copilot.agent.wake": "ينشّط وكيلك الشخصي فورًا مع إمكانية تحديد مهمة له.",
   "flows.actionDescription.copilot.apps.status": "يفحص التطبيقات المثبّتة في مساحة العمل والميزات المتاحة للمساعد.",
@@ -488,11 +488,11 @@ export default {
   "flows.actionDescription.copilot.research.get": "يفتح تقرير بحث سبق إنشاؤه وحفظه.",
   "flows.actionDescription.copilot.research.list": "يبحث عن تقارير البحث التي أنشأتها سابقًا.",
   "flows.actionDescription.copilot.routine.daily":
-    "يرسل إليك التقرير اليومي المؤكّد برسالة خاصة حسب جدولك. لا يمكن للتدفّق اختيار مستلم آخر.",
+    "يرسل إليك التقرير اليومي المؤكّد برسالة خاصة حسب جدولك. لا يمكن لمسار العمل اختيار مستلم آخر.",
   "flows.actionDescription.copilot.routine.mail":
     "يفحص بريدك بحثًا عن طلبات ووعود لم يُردّ عليها ويقترح عليك مهامّ بشكل خاص.",
   "flows.actionDescription.copilot.routine.weekly":
-    "يُعدّ خلال ساعات العمل تقريرًا أسبوعيًا شخصيًا قابلًا للتعديل ويحفظه في Drive ويرسله إليك على الخاص.",
+    "يُعدّ خلال ساعات العمل تقريرًا أسبوعيًا شخصيًا قابلًا للتعديل ويحفظه في Drive ويرسله إليك برسالة خاصة.",
   "flows.actionDescription.copilot.run.cancel": "يوقف مهمة المساعد الجارية ويلغي المعالجة اللاحقة.",
   "flows.actionDescription.copilot.run.read": "يعرض تقدّم معالجة أحد أسئلتك وخطواتها والإجابة عنه.",
   "flows.actionDescription.copilot.run.speak":
@@ -525,23 +525,21 @@ export default {
   "flows.actionDescription.drive.draft.get": "يقرأ مسوّدتك الشخصية والإصدار المقابل من الملف الأصلي.",
   "flows.actionDescription.drive.draft.keep": "يحتفظ بتغييرات الملف غير المحفوظة في مسوّدة شخصية.",
   "flows.actionDescription.drive.draft.list": "يبحث عن مسوّداتك التي لم تُدمج بعد في الملفات الأصلية.",
-  "flows.actionDescription.drive.drive.create": "ينشئ مساحة تخزين سحابي مشتركة للمؤسسة ويعيّن منشئها أول مشرف عليها.",
-  "flows.actionDescription.drive.drive.delete": "ينقل مساحة تخزين سحابي مشتركة تديرها إلى المهملات.",
-  "flows.actionDescription.drive.drive.get": "يعرض إعدادات مساحة تخزين سحابي مشتركة وقواعد إدارتها وأعضاءها.",
-  "flows.actionDescription.drive.drive.governance.get": "يقرأ قواعد الإدارة السارية لمساحة تخزين سحابي مشتركة.",
+  "flows.actionDescription.drive.drive.create": "ينشئ مساحة تخزين مشتركة للمؤسسة ويعيّن منشئها أول مشرف عليها.",
+  "flows.actionDescription.drive.drive.delete": "ينقل مساحة تخزين مشتركة تديرها إلى المهملات.",
+  "flows.actionDescription.drive.drive.get": "يعرض إعدادات مساحة تخزين مشتركة وقواعد إدارتها وأعضاءها.",
+  "flows.actionDescription.drive.drive.governance.get": "يقرأ قواعد الإدارة السارية لمساحة تخزين مشتركة.",
   "flows.actionDescription.drive.drive.governance.update":
-    "يعدّل قواعد الإدارة وقيود الاستخدام لمساحة التخزين السحابي المشتركة المحدّدة.",
-  "flows.actionDescription.drive.drive.list": "يسرد مساحات التخزين السحابي المشتركة التي انضممت إليها.",
+    "يعدّل قواعد الإدارة وقيود الاستخدام لمساحة التخزين المشتركة المحدّدة.",
+  "flows.actionDescription.drive.drive.list": "يسرد مساحات التخزين المشتركة التي انضممت إليها.",
   "flows.actionDescription.drive.drive.member.add":
-    "يضيف شخصًا أو حساب خدمة تابعًا للمؤسسة إلى مساحة تخزين سحابي مشتركة ويعيّن له دورًا.",
-  "flows.actionDescription.drive.drive.member.remove": "يغادر مساحة تخزين سحابي مشتركة أو يزيل العضو المحدّد منها.",
-  "flows.actionDescription.drive.drive.member.update": "يغيّر دور الوصول للعضو المحدّد في مساحة تخزين سحابي مشتركة.",
+    "يضيف شخصًا أو حساب خدمة تابعًا للمؤسسة إلى مساحة تخزين مشتركة ويعيّن له دورًا.",
+  "flows.actionDescription.drive.drive.member.remove": "يغادر مساحة تخزين مشتركة أو يزيل العضو المحدّد منها.",
+  "flows.actionDescription.drive.drive.member.update": "يغيّر دور الوصول للعضو المحدّد في مساحة تخزين مشتركة.",
   "flows.actionDescription.drive.drive.serviceaccount.list":
-    "يسرد حسابات الخدمة النشطة في المؤسسة التي يمكن إضافتها إلى مساحة تخزين سحابي مشتركة.",
-  "flows.actionDescription.drive.drive.storage.get":
-    "يعرض السعة المستخدمة حاليًا في مساحة التخزين السحابي المشتركة المحدّدة.",
-  "flows.actionDescription.drive.drive.update":
-    "يغيّر اسم مساحة التخزين السحابي المشتركة أو الإعدادات التي لم يقفلها المشرف.",
+    "يسرد حسابات الخدمة النشطة في المؤسسة التي يمكن إضافتها إلى مساحة تخزين مشتركة.",
+  "flows.actionDescription.drive.drive.storage.get": "يعرض السعة المستخدمة حاليًا في مساحة التخزين المشتركة المحدّدة.",
+  "flows.actionDescription.drive.drive.update": "يغيّر اسم مساحة التخزين المشتركة أو الإعدادات التي لم يقفلها المشرف.",
   "flows.actionDescription.drive.file.access.check": "يتحقّق قبل الإرسال من قدرة المستلمين أو المجموعات على فتح الملف.",
   "flows.actionDescription.drive.file.copy": "ينسخ الملف ومحتواه لإنشاء نسخة يمكن تعديلها بشكل مستقل.",
   "flows.actionDescription.drive.file.label.list": "يعرض تصنيفات المؤسسة المطبّقة على الملف المحدّد.",
@@ -552,7 +550,7 @@ export default {
   "flows.actionDescription.drive.file.lookup":
     "يبحث عن الملفات المتاحة حسب الكلمة المفتاحية والنوع ويعرض النتائج على صفحات.",
   "flows.actionDescription.drive.file.move.batch": "ينقل ما يصل إلى 100 ملف أو مجلّد إلى الوجهة.",
-  "flows.actionDescription.drive.file.part.fromimage": "ينسخ صورة تم تحميلها أو تعديلها إلى الملف المحدّد.",
+  "flows.actionDescription.drive.file.part.fromimage": "ينسخ صورة تم رفعها أو تعديلها إلى الملف المحدّد.",
   "flows.actionDescription.drive.file.part.get": "يقرأ بالاسم محتوى مورد مرفق بالملف المحدّد.",
   "flows.actionDescription.drive.file.part.list": "يسرد الموارد المرفقة بالملف مثل الصور مع أسمائها.",
   "flows.actionDescription.drive.file.part.put": "يحفظ موردًا ثنائيًا كجزء من الملف.",
@@ -569,7 +567,7 @@ export default {
   "flows.actionDescription.drive.file.update": "يغيّر اسم ملف أو مجلّد أو موقعه أو تمييزه بنجمة.",
   "flows.actionDescription.drive.file.versions": "يعرض الإصدار الحالي للملف وسجلّ إصداراته.",
   "flows.actionDescription.drive.folder.create":
-    "ينشئ مجلّدًا في الموقع المختار. عند اختيار مساحة تخزين سحابي مشتركة، تُنشأ في المستوى الأعلى ليديرها الفريق معًا.",
+    "ينشئ مجلّدًا في الموقع المختار. عند اختيار مساحة تخزين مشتركة، يُنشأ في المستوى الأعلى ليديره الفريق معًا.",
   "flows.actionDescription.drive.image.read":
     "يتعرّف على النص في الصور المرفوعة إلى Drive وفق سياسة OCR التي ضبطها المشرف.",
   "flows.actionDescription.drive.label.definition.list": "يسرد تصنيفات الملفات التي توفّرها المؤسسة وتعريفاتها.",
@@ -581,7 +579,7 @@ export default {
   "flows.actionDescription.drive.policy.creation.get":
     "يعرض القواعد التي تنطبق عليك عند إنشاء ملفات أو مستندات Office.",
   "flows.actionDescription.drive.policy.shareddrive.get":
-    "يعرض القيود التي تنطبق عليك عند إنشاء مساحات تخزين سحابي مشتركة واستخدامها.",
+    "يعرض القيود التي تنطبق عليك عند إنشاء مساحات تخزين مشتركة واستخدامها.",
   "flows.actionDescription.drive.publish.get": "يقرأ معلومات الملف وتقدّم معالجة طلب النشر المحدّد.",
   "flows.actionDescription.drive.publish.list": "يبحث عن طلبات النشر الخاضع للرقابة التي يمكنك الاطّلاع عليها.",
   "flows.actionDescription.drive.publish.request": "يرسل ملفًا للمراجعة وفق إجراءات النشر الخاضع للرقابة في المؤسسة.",
@@ -622,7 +620,8 @@ export default {
     "يزيل صورة الملف الشخصي المحدّدة أو المرفوعة ويعيد الصورة التلقائية.",
   "flows.actionDescription.identity.account.avatar.set": "يختار صورة رمزية مضمّنة أو يرفع صورة ملفك الشخصي.",
   "flows.actionDescription.identity.account.profile.update": "يحدّث اسمك المعروض وملفك الشخصي ضمن ما تسمح به المؤسسة.",
-  "flows.actionDescription.identity.activity.list": "يعرض حسب الوقت المهام والإجراءات التي نفّذها الوكلاء نيابةً عنك.",
+  "flows.actionDescription.identity.activity.list":
+    "يعرض المهام والإجراءات التي نفّذها الوكلاء نيابةً عنك مرتّبةً حسب الوقت.",
   "flows.actionDescription.identity.agent.list": "يعرض وكلاءك وحالتهم والتطبيقات المتّصلة في كل مؤسسة تنتمي إليها.",
   "flows.actionDescription.identity.agent.pause": "يوقف وكيل مساحة العمل الخاص بك مؤقتًا إلى أن تستأنف تشغيله.",
   "flows.actionDescription.identity.delegation.list": "يعرض الأدوار التي فوّضتها إلى الوكلاء في المؤسسة الحالية.",
@@ -632,16 +631,15 @@ export default {
   "flows.actionDescription.identity.onboarding.step.complete":
     "يضع علامة اكتمال على خطوة إرشادية تخص الملف الشخصي أو الوكيل أو المهارات.",
   "flows.actionDescription.identity.platform.agent.run":
-    "بعد التحقّق من الإشارة، يُسند معالجتها إلى وكيل مساحة العمل للحساب المرتبط.",
-  "flows.actionDescription.identity.platform.link.list":
-    "يسرد حسابات المحادثة الخارجية التي ربطتها في المؤسسة الحالية.",
-  "flows.actionDescription.identity.platform.link.remove": "يفصل هوية المحادثة المحدّدة عن الحساب الحالي.",
+    "يُسند معالجة الإشارة بعد التحقّق منها إلى وكيل مساحة العمل الخاص بالحساب المرتبط.",
+  "flows.actionDescription.identity.platform.link.list": "يسرد حسابات الدردشة الخارجية التي ربطتها في المؤسسة الحالية.",
+  "flows.actionDescription.identity.platform.link.remove": "يفصل هوية الدردشة المحدّدة عن الحساب الحالي.",
   "flows.actionDescription.identity.platform.mention.reply":
     "يضع ردّ البوت على إشارة تم التحقّق منها في قائمة انتظار الإرسال.",
   "flows.actionDescription.identity.platform.mentionsource.get":
     "يقرأ إعدادات المحادثة الخارجية المحدّدة كمصدر للإشارات.",
   "flows.actionDescription.identity.platform.mentionsource.list":
-    "يبحث عن المحادثات الخارجية التي يمكن أن تؤدّي الإشارة إليك فيها إلى تشغيل تدفّق.",
+    "يبحث عن المحادثات الخارجية التي يمكن أن تؤدّي الإشارة إليك فيها إلى تشغيل مسار عمل.",
   "flows.actionDescription.identity.platform.mentionsource.match":
     "يتحقّق من أن الإشارة المؤكّدة صادرة عن المحادثة المختارة وموجّهة إليك.",
   "flows.actionDescription.knowledge.answer": "يجيب بالاستناد إلى المقاطع التي يمكنك قراءتها ويورد الأدلّة.",
@@ -715,7 +713,7 @@ export default {
   "flows.actionDescription.mail.card.check":
     "يتحقّق قبل الإرسال من إمكانية فتح كل مستلم لبطاقات ملفات مساحة العمل الواردة في الرسالة.",
   "flows.actionDescription.mail.delivery.get": "يعرض نتيجة تسليم الرسالة المرسلة لكل مستلم.",
-  "flows.actionDescription.mail.draft.discard": "يتخلّص من المسوّدة المحدّدة دون إرسال الرسالة.",
+  "flows.actionDescription.mail.draft.discard": "يتجاهل المسوّدة المحدّدة دون إرسال الرسالة.",
   "flows.actionDescription.mail.draft.get": "يفتح مسوّدة بريد محفوظة لمتابعة تعديلها.",
   "flows.actionDescription.mail.draft.proofread": "يراجع مسوّدة الرسالة كاملة ويقترح تصحيحات للنص.",
   "flows.actionDescription.mail.draft.save": "يحفظ الرسالة غير المرسلة في مسوّدات صندوق البريد المحدّد.",
@@ -744,14 +742,14 @@ export default {
   "flows.actionDescription.mail.import.personal.run": "يبدأ الترحيل في الخلفية أو يستأنفه من آخر نقطة توقّف.",
   "flows.actionDescription.mail.import.personal.stop": "يوقف النسخ مؤقتًا ويحفظ التقدّم لاستئناف الترحيل لاحقًا.",
   "flows.actionDescription.mail.label.create": "ينشئ تصنيفًا لتنظيم الرسائل في صندوق البريد المحدّد.",
-  "flows.actionDescription.mail.label.delete": "يزيل التصنيف من صندوق البريد ويحتفظ بالرسائل التي كانت تحمل التصنيف.",
+  "flows.actionDescription.mail.label.delete": "يزيل التصنيف من صندوق البريد ويحتفظ بالرسائل التي كانت تحمله.",
   "flows.actionDescription.mail.label.rename": "يغيّر الاسم المعروض لتصنيف بريد موجود.",
   "flows.actionDescription.mail.mailbox.list": "يسرد صناديق البريد المتاحة لك وصلاحيات وصولك إلى كل منها.",
   "flows.actionDescription.mail.mailbox.watch":
     "يراقب وصول رسائل جديدة إلى البريد الوارد المحدّد خلال الدقائق الخمس المقبلة.",
   "flows.actionDescription.mail.message.forward": "يعيد توجيه الرسالة المحدّدة إلى مستلمين جدد.",
   "flows.actionDescription.mail.message.label": "يضيف التصنيفات إلى الرسائل المحدّدة أو يزيلها دفعة واحدة.",
-  "flows.actionDescription.mail.message.mark": "يضع علامة مقروءة أو غير مقروءة على الرسائل المحدّدة.",
+  "flows.actionDescription.mail.message.mark": "يضع علامة «مقروءة» أو «غير مقروءة» على الرسائل المحدّدة.",
   "flows.actionDescription.mail.message.move": "يؤرشف الرسائل أو ينقلها إلى الموقع المحدّد.",
   "flows.actionDescription.mail.message.original.get":
     "يجلب الرسالة الأصلية للاطّلاع على الترويسات الكاملة والمحتوى الأصلي.",
@@ -774,7 +772,7 @@ export default {
   "flows.actionDescription.mail.signature.get": "يعرض توقيع الإرسال بالنص العادي ومدى دعم صندوق البريد له.",
   "flows.actionDescription.mail.signature.update": "يضبط توقيعًا بنص عادي للرسائل المرسلة من صندوق بريدك.",
   "flows.actionDescription.mail.status.get": "يتحقّق من توفّر خدمة البريد في المؤسسة ويعرض الميزات المتاحة.",
-  "flows.actionDescription.mail.thread.get": "يقرأ سياق سلسلة الرسائل التي ينتمي إليها بريد محدّد.",
+  "flows.actionDescription.mail.thread.get": "يقرأ سياق سلسلة الرسائل التي تنتمي إليها رسالة محدّدة.",
   "flows.actionDescription.mail.undo.preference.get":
     "يعرض مهلة التراجع عن الإرسال التي حدّدتها والمهلة التلقائية للمؤسسة.",
   "flows.actionDescription.mail.undo.preference.update": "يعدّل مهلة إلغاء الرسائل القادمة قبل إرسالها فعليًا.",
@@ -807,9 +805,9 @@ export default {
   "flows.actionDescription.meet.assistant.ask": "يسأل المساعد عمّا نوقش بالفعل في الاجتماع.",
   "flows.actionDescription.meet.attendance.export": "يصدّر تقرير الحضور النهائي لهذا الاجتماع بصيغة CSV.",
   "flows.actionDescription.meet.attendance.get": "يقرأ إعدادات تتبّع الحضور لدى المنظّم والتقرير النهائي للجلسة المحدّدة.",
-  "flows.actionDescription.meet.attendance.set": "يتيح للمنظّم تفعيل تتبّع الحضور أو إيقافه مؤقتًا.",
+  "flows.actionDescription.meet.attendance.set": "يتيح للمنظّم تفعيل تتبّع الحضور أو تعطيله.",
   "flows.actionDescription.meet.attendee.agent.availability":
-    "يتحقّق من إمكانية إرسال العضو الحالي وكيله الشخصي لحضور الاجتماع نيابةً عنه.",
+    "يتحقّق مما إذا كان بإمكان العضو الحالي إرسال وكيله الشخصي لحضور الاجتماع نيابةً عنه.",
   "flows.actionDescription.meet.attendee.agent.set": "يرتّب حضور وكيلك الشخصي للاجتماع نيابةً عنك أو يلغي هذا الترتيب.",
   "flows.actionDescription.meet.attendee.notes.get":
     "يقرأ ملاحظات الاجتماع الخاصة التي أعدّها لك الوكيل الذي حضر نيابةً عنك.",
@@ -830,14 +828,14 @@ export default {
   "flows.actionDescription.meet.followup.list": "يسرد بنود العمل التي تجري متابعتها في الاجتماع.",
   "flows.actionDescription.meet.followup.mute": "يوقف تلقّي تذكيرات المتابعة لبند العمل المحدّد.",
   "flows.actionDescription.meet.guestlink.revoke":
-    "إيقاف رابط الضيوف المشترك وإخراج الضيوف الذين انضموا إلى الاجتماع عبره. تظل الدعوات الفردية سارية.",
+    "يعطّل رابط الضيوف المشترك ويزيل الضيوف الذين انضموا إلى الاجتماع عبره، مع إبقاء الدعوات الفردية سارية.",
   "flows.actionDescription.meet.hand.next": "يدعو المشارك التالي إلى الحديث وفق ترتيب رفع الأيدي بدقّة.",
   "flows.actionDescription.meet.host.delegate": "يتيح للمضيف تعيين مضيف مشارك أو إعفاءه أو نقل دور المضيف الأساسي.",
   "flows.actionDescription.meet.listening.set": "يحدّد ما إذا كان يُسمح للوكيل المعيّن بالاستماع إلى الاجتماع.",
   "flows.actionDescription.meet.media.get": "يلخّص المعلومات المتاحة لك عن المشاركين والتسجيلات والنصوص المفرّغة.",
   "flows.actionDescription.meet.media.recording.get": "يجلب تسجيل الاجتماع الذي يمكنك الوصول إليه.",
   "flows.actionDescription.meet.media.transcript.get":
-    "يقرأ النص المفرّغ المباشر أو المسجّل على شكل مقاطع مؤقّتة أو ترجمات WebVTT.",
+    "يقرأ النص المفرّغ المباشر أو المسجّل على شكل مقاطع زمنية أو ترجمات WebVTT.",
   "flows.actionDescription.meet.meeting.create": "ينشئ اجتماعًا برابط للانضمام الآن أو لاحقًا.",
   "flows.actionDescription.meet.meeting.get": "يستخدم رمز الاجتماع للبحث عن تفاصيله وطريقة الانضمام إليه.",
   "flows.actionDescription.meet.meeting.list": "يعرض الاجتماعات التي تستضيفها أو تشارك في استضافتها أو دُعيت إليها.",
@@ -859,7 +857,7 @@ export default {
   "flows.actionDescription.meet.present.stop": "يوقف عرض الملف الحالي ويُبقي محتواه الأصلي دون تغيير.",
   "flows.actionDescription.meet.present.view":
     "يزامن تقليب الصفحات والمؤشّر والتمرير والتكبير أثناء العرض دون تغيير الملف.",
-  "flows.actionDescription.meet.question.answer": "يضع علامة تمت الإجابة على سؤال في قسم الأسئلة والأجوبة.",
+  "flows.actionDescription.meet.question.answer": "يضع علامة «تمت الإجابة» على سؤال في قسم الأسئلة والأجوبة.",
   "flows.actionDescription.meet.question.hide": "يخفي سؤالًا أو يعيد إظهاره.",
   "flows.actionDescription.meet.question.list": "يعرض الأسئلة المعلّقة والمجاب عنها في المكالمة الحالية.",
   "flows.actionDescription.meet.question.submit": "يرسل سؤالًا باسمك أو دون ذكر اسمك إلى قسم الأسئلة والأجوبة في الاجتماع.",
@@ -946,13 +944,13 @@ export default {
   "flows.actionDescription.notifications.attention.digest":
     "يجمع الرسائل المنخفضة الأولوية التي لم تُلخّص بعد في ملخّص واحد.",
   "flows.actionDescription.notifications.attention.dismiss":
-    "يزيل الإشعار من الوارد ويضع عليه علامة مقروء مع إبقاء الطلب الأصلي.",
+    "يزيل الإشعار من الوارد ويضع عليه علامة «مقروء» مع إبقاء الطلب الأصلي.",
   "flows.actionDescription.notifications.attention.get":
     "يعرض الحقائق والأدلّة ونتائج الإجراءات والخيارات المتاحة للإشعار.",
   "flows.actionDescription.notifications.attention.kinds":
     "يعرض أنواع الإشعارات والأولويات التلقائية والإجراءات المتاحة لكل تطبيق.",
   "flows.actionDescription.notifications.attention.list":
-    "يعرض إشعارات الوارد حسب الوقت مع تصفية العناصر غير المقروءة أو المطلوبة أو المكتملة أو المتجاهلة.",
+    "يعرض إشعارات الوارد حسب الوقت مع تصفية العناصر غير المقروءة أو التي تتطلّب إجراءً أو المكتملة أو المتجاهَلة.",
   "flows.actionDescription.notifications.attention.mutekind":
     "يقلّل التنبيهات الاستباقية من النوع المحدّد مع إبقائها متاحة في مركز الإشعارات.",
   "flows.actionDescription.notifications.attention.nextcard":
@@ -960,14 +958,14 @@ export default {
   "flows.actionDescription.notifications.attention.open":
     "يسجّل أنك فتحت تفاصيل الإشعار للإجراءات التي تتطلّب تحقّقًا مسبقًا.",
   "flows.actionDescription.notifications.attention.preferences.get":
-    "يعرض تفضيلات مثل أوقات تلقّي التنبيهات العاجلة ومهلة طيّ البطاقات.",
+    "يعرض تفضيلات التنبيهات، مثل أوقات تلقّي التنبيهات العاجلة ومهلة طيّ البطاقات.",
   "flows.actionDescription.notifications.attention.preferences.update":
     "يضبط التنبيهات خارج ساعات العمل ومدة عرض البطاقات.",
   "flows.actionDescription.notifications.attention.present": "يسجّل ظهور الإشعار في أسفل يمين الشاشة.",
   "flows.actionDescription.notifications.attention.restore": "يعيد الإشعار المتجاهل إلى الوارد ويُبقيه مقروءًا.",
   "flows.actionDescription.notifications.attention.snooze": "يخفي الإشعار مؤقتًا ويذكّرك مجددًا في الوقت المحدّد.",
   "flows.actionDescription.notifications.attention.summary":
-    "تُحصي إشعاراتك اليوم: كم وصل في كل ساعة ومن كل تطبيق، وكم منها قاطعك.",
+    "يُحصي إشعاراتك اليوم: عددها في كل ساعة ومن كل تطبيق، وعدد الإشعارات التي قاطعتك.",
   "flows.actionDescription.notifications.device.list": "يعرض الهواتف التي سجّلتها لتلقّي الإشعارات الفورية.",
   "flows.actionDescription.notifications.device.register":
     "يسجّل عنوان الإشعارات الفورية للجهاز الذي يشغّل التطبيق الحالي.",
@@ -981,7 +979,7 @@ export default {
   "flows.actionDescription.notifications.notification.count": "يحسب الإشعارات غير المقروءة في الحساب الحالي.",
   "flows.actionDescription.notifications.notification.list": "يعرض الإشعارات بلغة المستلم من الأحدث إلى الأقدم.",
   "flows.actionDescription.notifications.notification.read":
-    "يضع علامة مقروء على الإشعارات المحدّدة أو يعيدها إلى حالة غير مقروء.",
+    "يضع علامة «مقروء» على الإشعارات المحدّدة أو يعيدها إلى حالة «غير مقروء».",
   "flows.actionDescription.notifications.notification.remove": "يحذف العناصر المحدّدة من قائمة إشعاراتك نهائيًا.",
   "flows.actionDescription.notifications.notification.test": "يرسل إليك إشعارًا تجريبيًا للتحقّق من التسليم.",
   "flows.actionDescription.notifications.preference.get":
@@ -996,12 +994,12 @@ export default {
     "يسرد موارد مساحة العمل التي خصّصت لها إشعارات التعليقات أو التعديلات.",
   "flows.actionDescription.notifications.subscription.set":
     "يضبط مستويات إشعارات التعليقات وتعديلات المحتوى لمورد مساحة العمل المحدّد.",
-  "flows.actionDescription.office.base.read": "يقرأ الجداول والحقول والسجلّات ضمن جدول ذكي.",
-  "flows.actionDescription.office.base.reshape": "يعدّل بنية الجداول والحقول ضمن جدول ذكي.",
-  "flows.actionDescription.office.base.write": "يضيف السجلّات أو يعدّلها حسب الحقل في جدول ذكي.",
-  "flows.actionDescription.office.board.add": "يضيف عناصر مثل الملصقات الورقية إلى السبورة البيضاء بالترتيب.",
-  "flows.actionDescription.office.board.change": "يعدّل النص أو الخصائص الأخرى لعنصر محدّد على السبورة البيضاء.",
-  "flows.actionDescription.office.board.read": "يقرأ عناصر السبورة البيضاء ومحتواها ومواضعها.",
+  "flows.actionDescription.office.base.read": "يقرأ الجداول والحقول والسجلّات في قاعدة بيانات.",
+  "flows.actionDescription.office.base.reshape": "يعدّل بنية الجداول والحقول في قاعدة بيانات.",
+  "flows.actionDescription.office.base.write": "يضيف السجلّات أو يعدّلها حسب الحقل في قاعدة بيانات.",
+  "flows.actionDescription.office.board.add": "يضيف عناصر مثل الملاحظات اللاصقة إلى السبورة بالترتيب.",
+  "flows.actionDescription.office.board.change": "يعدّل النص أو الخصائص الأخرى لعنصر محدّد على السبورة.",
+  "flows.actionDescription.office.board.read": "يقرأ عناصر السبورة ومحتواها ومواضعها.",
   "flows.actionDescription.office.branding.defaults.get":
     "يعرض نمط العلامة التجارية التلقائي الذي حدّدته المؤسسة للمستندات الجديدة.",
   "flows.actionDescription.office.comment.add": "يبدأ سلسلة تعليقات في الموضع المحدّد من المستند.",
@@ -1034,7 +1032,7 @@ export default {
   "flows.actionDescription.office.mention.create": "يضيف إشارة إلى شخص في الموضع المحدد من نص الملف.",
   "flows.actionDescription.office.mention.list": "يعرض الأشخاص المشار إليهم في نص الملف المكتبي وتعليقاته.",
   "flows.actionDescription.office.mention.preference.get":
-    "يوضح ما إذا كانت إشاراتك في المستندات تتم دون إشعارات تلقائيًا.",
+    "يوضح ما إذا كانت إشاراتك في المستندات تُرسَل دون إشعار افتراضيًا.",
   "flows.actionDescription.office.mention.preference.set":
     "يحدّد ما إذا كانت الإشارات الجديدة تتم دون إشعار الشخص المعني افتراضيًا.",
   "flows.actionDescription.office.minutes.create": "يحفظ محضر الاجتماع كمستند ذكي خاص يمكنك تعديله.",
@@ -1099,7 +1097,7 @@ export default {
   "flows.actionDescription.office.version.current": "يقرأ الإصدار الحالي لمحتوى الملف للتحقق من التعديلات اللاحقة.",
   "flows.actionDescription.office.version.snapshot":
     "ينشئ لقطة للقراءة فقط من الإصدار السابق المحدد دون تغيير الإصدار الحالي.",
-  "flows.actionDescription.office.worktree.discard": "يتخلّى عن نسخة عمل قيد التعديل أو بانتظار المراجعة.",
+  "flows.actionDescription.office.worktree.discard": "يتجاهل نسخة عمل قيد التعديل أو بانتظار المراجعة.",
   "flows.actionDescription.office.worktree.get": "يعرض حالة نسخة العمل المحددة وإصدارها المصدر والإجراءات المتاحة لها.",
   "flows.actionDescription.office.worktree.list": "يسرد نسخ العمل المستقلة للمستند بدءًا من الأحدث.",
   "flows.actionDescription.office.worktree.merge": "يدمج تعديلات نسخة العمل المُراجَعة في المستند الرئيسي.",
@@ -1223,8 +1221,7 @@ export default {
     "يمنح الأعضاء المحدّدين أو الأشخاص ضمن نطاق معيّن في المؤسسة حق الوصول إلى المشروع.",
   "flows.actionDescription.projects.project.share.list":
     "يعرض الأشخاص أو المجموعات أو الأقسام التي يمكنها الوصول إلى المشروع.",
-  "flows.actionDescription.projects.project.share.revoke":
-    "يلغي حق الوصول إلى المشروع الممنوح بالمشاركة للجهة المحدّدة.",
+  "flows.actionDescription.projects.project.share.revoke": "يلغي حق الوصول المشترك إلى المشروع للجهة المحدّدة.",
   "flows.actionDescription.projects.project.transfer":
     "يتيح للمالك الحالي نقل ملكية المشروع بالإصدار المحدّد إلى أحد المشاركين الحاليين.",
   "flows.actionDescription.projects.project.unbind": "يفصل المورد عن المشروع مع الاحتفاظ بالمحتوى الأصلي.",
@@ -1334,12 +1331,12 @@ export default {
   "flows.actionDescription.transcription.transcript.get": "يعرض محتوى النص المفرّغ الخاص وإصداره وحالة معالجته.",
   "flows.actionDescription.transcription.transcript.search":
     "يبحث عن المقاطع ذات الصلة في النص المفرّغ المكتمل ويحدّد مواضعها.",
-  "flows.actionDescription.translation.automatic.set": "يفعّل الترجمة التلقائية لرسائل المحادثة أو يوقفها لك.",
+  "flows.actionDescription.translation.automatic.set": "يفعّل الترجمة التلقائية لرسائل الدردشة أو يوقفها لك.",
   "flows.actionDescription.translation.document.create":
     "ينشئ نسخة من المستند أو جدول البيانات أو العرض التقديمي مترجمة إلى اللغة المستهدفة.",
   "flows.actionDescription.translation.glossary.list":
     "يبحث في مسارد الترجمة التي أعدّتها المؤسسة حسب اللغة المستهدفة أو الكلمة المفتاحية.",
-  "flows.actionDescription.translation.message.translate": "يترجم رسائل المحادثة إلى اللغة التي يختارها القارئ.",
+  "flows.actionDescription.translation.message.translate": "يترجم رسائل الدردشة إلى اللغة التي يختارها القارئ.",
   "flows.actionDescription.translation.status.get": "يتحقق مما إذا كان بإمكانك استخدام خدمة الترجمة في مساحة العمل.",
   "flows.actionDescription.workbench.activity.list": "يعرض نشاطك في العمل وإحصاءاتك ضمن نطاق زمني محدّد.",
   "flows.actionDescription.workbench.activity.summary":
@@ -1350,7 +1347,7 @@ export default {
   "flows.actionDescription.workspace.request.cancel": "يسحب طلبك المعلّق ويوقف إجراءات الموافقة اللاحقة.",
   "flows.actionDescription.workspace.request.get": "يعرض من يتولى الطلب حاليًا والموعد النهائي والقرارات المتخذة.",
   "flows.actionDescription.workspace.request.list":
-    "يرشّح حسب الدور والحالة الطلبات التي أرسلتها أو التي تنتظر قرارك أو سبق أن عالجتها. يعرض أحدث 50 طلبًا افتراضيًا.",
+    "يصفّي الطلبات التي أرسلتها أو التي تنتظر قرارك أو التي عالجتها حسب الدور والحالة. يعرض أحدث 50 طلبًا افتراضيًا.",
   "flows.actionDescription.workspace.startpage.get":
     "يحدّد الصفحة والمسار بعد تسجيل الدخول وفق إعداداتك الشخصية وإعدادات المجموعة والمؤسسة.",
   "flows.actionDescription.workspace.startpage.set":

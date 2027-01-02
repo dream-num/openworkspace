@@ -1,5 +1,6 @@
 export default {
-  "recording.disabled": "조직에서 녹화를 허용하지 않습니다. 관리자가 관리 콘솔 › 앱 › 녹화에서 허용할 수 있습니다.",
+  "recording.disabled":
+    "조직에서 녹화를 허용하지 않습니다. 관리자가 관리 콘솔 › 앱 › 녹음 및 녹화에서 허용할 수 있습니다.",
   "recording.encrypted":
     "이 통화의 미디어는 종단 간 암호화되어 서버의 녹화 서비스가 읽을 수 없으므로 녹화할 수 없습니다.",
   "recording.hosts": "회의 호스트만 녹화할 수 있습니다.",

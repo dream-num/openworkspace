@@ -13,7 +13,7 @@ export default {
     },
     "knowledge.index": {
       name: "依語意搜尋",
-      description: "檔案與訊息變更時，使用嵌入模型為內容段落建立索引，讓您能依語意搜尋。",
+      description: "檔案與訊息變更時，使用嵌入模型為內容段落建立索引，讓你能依語意搜尋。",
     },
     "knowledge.evidenceExtraction": {
       name: "僅擷取啟用後的決策依據",
@@ -22,8 +22,8 @@ export default {
   },
   "zh-HK": {
     "knowledge.meetingFacts": {
-      name: "會議及共享聊天室中附有引用的事實",
-      description: "從機構在知識庫設定中個別啟用的來源擷取附有引用的觀察結果。",
+      name: "會議及共用聊天室中附有引用的事實",
+      description: "從機構在知識庫設定中個別啟用的來源擷取附有引用的事實。",
     },
     "knowledge.answers": {
       name: "來自工作區的答案",
@@ -45,7 +45,7 @@ export default {
     },
     "knowledge.answers": {
       name: "ワークスペースからの回答",
-      description: "質問者が読める文章を基に回答します。質問とその文章を送信します。",
+      description: "質問者が閲覧できる文章を基に回答します。質問とその文章を送信します。",
     },
     "knowledge.index": {
       name: "意味で検索",
@@ -82,7 +82,7 @@ export default {
     "knowledge.meetingFacts": {
       name: "Faits sourcés des réunions et discussions partagées",
       description:
-        "Extrait des observations avec citations à partir des sources activées séparément par l’organisation dans les paramètres des connaissances.",
+        "Extrait des faits avec citations à partir des sources activées séparément par l’organisation dans les paramètres de Connaissances.",
     },
     "knowledge.answers": {
       name: "Réponses issues de votre espace de travail",
@@ -104,7 +104,7 @@ export default {
     "knowledge.meetingFacts": {
       name: "Belegte Fakten aus Besprechungen und gemeinsamen Chats",
       description:
-        "Extrahiert Beobachtungen mit Quellenangaben aus den in den Wissenseinstellungen einzeln aktivierten Quellen der Organisation.",
+        "Extrahiert Fakten mit Quellenangaben aus den in den Wissenseinstellungen einzeln aktivierten Quellen der Organisation.",
     },
     "knowledge.answers": {
       name: "Antworten aus Ihrem Arbeitsbereich",
@@ -126,7 +126,7 @@ export default {
     "knowledge.meetingFacts": {
       name: "Datos con citas de reuniones y chats compartidos",
       description:
-        "Extrae observaciones con citas de las fuentes que la organización activa por separado en los ajustes de conocimiento.",
+        "Extrae observaciones con citas de las fuentes que la organización activa por separado en la configuración de Conocimiento.",
     },
     "knowledge.answers": {
       name: "Respuestas de tu espacio de trabajo",
@@ -145,9 +145,9 @@ export default {
   },
   "ca-ES": {
     "knowledge.meetingFacts": {
-      name: "Fets amb citacions de reunions i xats compartits",
+      name: "Fets amb cites de reunions i xats compartits",
       description:
-        "Extreu observacions amb citacions de les fonts que l’organització activa per separat a la configuració del coneixement.",
+        "Extreu fets amb cites de les fonts que l’organització activa per separat a la configuració de Coneixement.",
     },
     "knowledge.answers": {
       name: "Respostes de l’espai de treball",
@@ -166,12 +166,12 @@ export default {
   },
   "it-IT": {
     "knowledge.meetingFacts": {
-      name: "Fatti con fonti da riunioni e chat condivise",
+      name: "Fatti da riunioni e chat condivise",
       description:
-        "Estrae osservazioni con citazioni dalle fonti abilitate singolarmente dall’organizzazione nelle impostazioni della conoscenza.",
+        "Estrae fatti con citazioni dalle fonti abilitate singolarmente dall’organizzazione nelle impostazioni di Conoscenze.",
     },
     "knowledge.answers": {
-      name: "Risposte dall’area di lavoro",
+      name: "Risposte dallo spazio di lavoro",
       description: "Risponde usando i brani che la persona può leggere. Invia la domanda e i brani.",
     },
     "knowledge.index": {
@@ -189,7 +189,7 @@ export default {
     "knowledge.meetingFacts": {
       name: "Fatos com citações de reuniões e chats compartilhados",
       description:
-        "Extrai observações com citações das fontes ativadas individualmente pela organização nas configurações de conhecimento.",
+        "Extrai fatos com citações das fontes ativadas individualmente pela organização nas configurações de conhecimento.",
     },
     "knowledge.answers": {
       name: "Respostas do espaço de trabalho",
@@ -198,7 +198,7 @@ export default {
     "knowledge.index": {
       name: "Pesquisar por significado",
       description:
-        "Indexa trechos de arquivos e mensagens conforme mudam com um modelo de incorporação vetorial para permitir a pesquisa por significado.",
+        "Indexa trechos de arquivos e mensagens conforme são alterados, usando um modelo de incorporação vetorial para permitir a pesquisa por significado.",
     },
     "knowledge.evidenceExtraction": {
       name: "Extração de fundamentos de decisões após a ativação",
@@ -229,9 +229,9 @@ export default {
   },
   "pl-PL": {
     "knowledge.meetingFacts": {
-      name: "Fakty ze źródłami ze spotkań i wspólnych czatów",
+      name: "Fakty ze spotkań i wspólnych czatów",
       description:
-        "Wyodrębnia obserwacje z cytowaniami ze źródeł osobno włączonych przez organizację w ustawieniach wiedzy.",
+        "Wyodrębnia fakty z cytowaniami ze źródeł osobno włączonych przez organizację w ustawieniach wiedzy.",
     },
     "knowledge.answers": {
       name: "Odpowiedzi z obszaru roboczego",
@@ -252,11 +252,12 @@ export default {
     "knowledge.meetingFacts": {
       name: "Fakty s citáciami zo stretnutí a zdieľaných četov",
       description:
-        "Získa pozorovania s citáciami zo zdrojov, ktoré organizácia samostatne povolila v nastaveniach znalostí.",
+        "Extrahuje fakty s citáciami zo zdrojov, ktoré organizácia samostatne povolila v nastaveniach znalostí.",
     },
     "knowledge.answers": {
       name: "Odpovede z pracovného priestoru",
-      description: "Odpovedá podľa úryvkov prístupných pýtajúcemu sa. Odosiela otázku aj tieto úryvky.",
+      description:
+        "Odpovedá na otázky podľa úryvkov, ktoré si používateľ môže prečítať. Odosiela otázku aj tieto úryvky.",
     },
     "knowledge.index": {
       name: "Vyhľadávanie podľa významu",
@@ -293,11 +294,12 @@ export default {
   "vi-VN": {
     "knowledge.meetingFacts": {
       name: "Dữ kiện có trích dẫn từ cuộc họp và cuộc trò chuyện chung",
-      description: "Trích xuất nhận định kèm trích dẫn từ các nguồn tổ chức bật riêng trong phần cài đặt kiến thức.",
+      description: "Trích xuất dữ kiện kèm trích dẫn từ các nguồn mà tổ chức bật riêng trong phần cài đặt Kiến thức.",
     },
     "knowledge.answers": {
       name: "Câu trả lời từ không gian làm việc",
-      description: "Trả lời dựa trên các đoạn người hỏi có quyền đọc. Gửi câu hỏi và các đoạn đó.",
+      description:
+        "Trả lời câu hỏi dựa trên các đoạn nội dung mà người dùng có quyền đọc. Câu hỏi và các đoạn nội dung này sẽ được gửi đi.",
     },
     "knowledge.index": {
       name: "Tìm kiếm theo ngữ nghĩa",
@@ -313,11 +315,11 @@ export default {
   "ar-SA": {
     "knowledge.meetingFacts": {
       name: "حقائق موثّقة من الاجتماعات والدردشات المشتركة",
-      description: "يستخرج ملاحظات موثّقة من المصادر التي تفعّلها المؤسسة كلًا على حدة في إعدادات المعرفة.",
+      description: "يستخرج حقائق موثّقة باقتباسات من المصادر التي تفعّلها المؤسسة كلًا على حدة في إعدادات المعرفة.",
     },
     "knowledge.answers": {
-      name: "إجابات من مساحة عملك",
-      description: "يجيب استنادًا إلى المقاطع التي يحق للسائل قراءتها. يرسل السؤال وتلك المقاطع.",
+      name: "إجابات من مساحة العمل",
+      description: "يجيب عن أسئلة المستخدم استنادًا إلى المقاطع التي يحق له قراءتها، مع إرسال السؤال وتلك المقاطع.",
     },
     "knowledge.index": {
       name: "البحث بالمعنى",
@@ -331,15 +333,17 @@ export default {
   },
   "fa-IR": {
     "knowledge.meetingFacts": {
-      name: "واقعیت‌های مستند از جلسات و گفتگوهای مشترک",
-      description: "از منابعی که سازمان در تنظیمات دانش جداگانه فعال کرده، مشاهدات همراه با ارجاع را استخراج می‌کند.",
+      name: "واقعیت‌های موجود در جلسه‌ها و گپ‌های مشترک",
+      description:
+        "از منابعی که سازمان در تنظیمات دانش به‌طور جداگانه فعال کرده است، واقعیت‌های همراه با ارجاع را استخراج می‌کند.",
     },
     "knowledge.answers": {
-      name: "پاسخ‌هایی از فضای کاری شما",
-      description: "با تکیه بر بخش‌هایی که پرسشگر اجازهٔ خواندنشان را دارد پاسخ می‌دهد. پرسش و آن بخش‌ها را می‌فرستد.",
+      name: "پاسخ‌هایی از فضای کاری",
+      description:
+        "بر اساس بخش‌هایی که کاربر اجازهٔ خواندن آن‌ها را دارد به پرسش او پاسخ می‌دهد؛ پرسش و آن بخش‌ها ارسال می‌شوند.",
     },
     "knowledge.index": {
-      name: "جستجو بر اساس معنا",
+      name: "جست‌وجو بر اساس معنا",
       description:
         "با تغییر فایل‌ها و پیام‌ها، بخش‌های آن‌ها را با مدل تعبیه نمایه‌سازی می‌کند تا بتوان آن‌ها را بر اساس معنا یافت.",
     },

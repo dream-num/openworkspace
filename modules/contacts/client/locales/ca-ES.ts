@@ -1,5 +1,5 @@
 export default {
-  "contacts.callInMeet": "Truca a Meet",
+  "contacts.callInMeet": "Truca a Reunions",
   "contacts.addAddress": "Afegeix una adreça",
   "contacts.addEmail": "Afegeix una adreça electrònica",
   "contacts.addField": "Afegeix un camp personalitzat",
@@ -34,7 +34,8 @@ export default {
   "contacts.admin.moreContacts": "Carrega més contactes",
   "contacts.admin.saved": "S’ha desat el contacte extern compartit.",
   "contacts.admin.title": "Contactes externs compartits",
-  "contacts.app.contacts.description": "Gestiona els contactes personals i les llibretes d’adreces importades.",
+  "contacts.app.contacts.description":
+    "Gestiona els contactes personals, el directori de l’organització, els contactes externs compartits i la importació i exportació.",
   "contacts.app.contacts.name": "Contactes",
   "contacts.assign": "Gestiona les etiquetes",
   "contacts.back": "Torna als contactes",
@@ -128,7 +129,7 @@ export default {
   "contacts.labels.create": "Crea una etiqueta",
   "contacts.labels.created": "S’ha creat l’etiqueta.",
   "contacts.labels.delete": "Suprimeix l’etiqueta",
-  "contacts.labels.deleteConfirm": "Vols suprimir l’etiqueta {name}? Es mantindran els contactes associats.",
+  "contacts.labels.deleteConfirm": "Vols suprimir l’etiqueta «{name}»? Es mantindran els contactes associats.",
   "contacts.labels.deleted": "S’ha suprimit l’etiqueta.",
   "contacts.labels.heading": "Etiquetes",
   "contacts.labels.name": "Nom de l’etiqueta",

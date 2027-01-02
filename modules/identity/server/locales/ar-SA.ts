@@ -17,12 +17,12 @@ export default {
   "identity.platformSchedule.summary":
     "التقرير الأسبوعي، {start}–{end}. الملفات المضافة: {added}. الملفات المعدّلة: {changed}.",
   "identity.platformSchedule.quiet":
-    "التقرير الأسبوعي، {start}–{end}. لم تتم إضافة أو تعديل أيّ من الملفات التي لا تزال هنا في ذلك الأسبوع.",
+    "التقرير الأسبوعي، {start}–{end}. لم يُضَف أيٌّ من الملفات الباقية هنا ولم يُعدَّل في ذلك الأسبوع.",
   "identity.platformSchedule.more": "و{count} أخرى",
   "identity.platformSchedule.stillPresent": "يسرد التقرير الملفات التي أُضيفت أو عُدّلت خلال الأسبوع ولا تزال هنا.",
   "identity.platformSchedule.refused": "لا يملك حساب التقارير إذن الوصول إلى التقرير الأسبوعي.",
   "identity.platformLink.invitation":
-    "اربط حساب الدردشة بـ Open Workspace لاستخدام الإشارات. افتح هذا العنوان لمراجعة الربط وتأكيده: {url}",
+    "سجّل الدخول إلى Open Workspace، وتحقّق من الحسابين واربط حساب الدردشة الخاص بك، ثم أعد إرسال رسالتك. {url}",
   "identity.platformLink.privateRefused":
     "تعذّر على البوت مراسلتك على الخاص لربط حسابك. اسمح له بإرسال رسائل خاصة (في Teams، أضف تطبيقه لنفسك)، ثم أشِر إليه مجددًا.",
   "identity.platformLink.privateRefused.googlechat":

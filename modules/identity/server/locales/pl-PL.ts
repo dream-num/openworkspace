@@ -11,7 +11,7 @@ export default {
   "identity.shared.conflict":
     "Ktoś zmienił to konto usługi po jego otwarciu. Wczytaj je ponownie, aby zobaczyć zmianę.",
   "identity.shared.handover":
-    "Przenieś konta usług tego członka, zanim zmienisz go w gościa lub usuniesz z organizacji.",
+    "Przenieś konta usług tego członka, zanim nadasz mu status gościa lub usuniesz go z organizacji.",
   "identity.shared.input": "Podaj nazwę i cel lub zmieniaj pojedynczo ustawienia zarządzania.",
   "identity.shared.unavailable": "Zarządzanie współdzielonymi agentami jest niedostępne.",
   "identity.shared.inactive": "Przed włączeniem agenta wyznacz osobę odpowiedzialną z aktywnym kontem.",
@@ -20,15 +20,15 @@ export default {
   "identity.platformSchedule.summary":
     "Raport tygodniowy, {start}–{end}. Dodane pliki: {added}. Zmienione pliki: {changed}.",
   "identity.platformSchedule.quiet":
-    "Raport tygodniowy, {start}–{end}. W tym tygodniu nie dodano ani nie zmieniono żadnego z nadal obecnych tu plików.",
+    "Raport tygodniowy, {start}–{end}. W tym okresie nie dodano ani nie zmieniono żadnego z nadal dostępnych tu plików.",
   "identity.platformSchedule.more": "i jeszcze {count}",
   "identity.platformSchedule.stillPresent":
-    "Raport zawiera pliki nadal tu obecne, dodane lub zmienione w ciągu tygodnia.",
+    "Raport zawiera nadal dostępne tu pliki, które dodano lub zmieniono w ciągu tygodnia.",
   "identity.platformSchedule.refused": "Konto raportowania nie ma dostępu do raportu tygodniowego.",
   "identity.platformLink.invitation":
-    "Połącz konto czatu z Open Workspace, aby używać wzmianek. Sprawdź i potwierdź połączenie pod adresem {url}",
+    "Zaloguj się do Open Workspace, sprawdź oba konta i połącz swoje konto czatu. Następnie wyślij wiadomość ponownie. {url}",
   "identity.platformLink.privateRefused":
-    "Bot nie mógł wysłać prywatnej wiadomości w celu połączenia konta. Zezwól na prywatne wiadomości od bota (w Teams dodaj jego aplikację dla siebie) i wspomnij o nim ponownie.",
+    "Bot nie mógł wysłać prywatnej wiadomości, aby połączyć Twoje konto. Zezwól na prywatne wiadomości od bota (w Teams dodaj jego aplikację), a następnie wspomnij o nim ponownie.",
   "identity.platformLink.privateRefused.googlechat":
     "Aplikacja nie mogła wysłać prywatnej wiadomości w celu połączenia konta. Wyślij jej wiadomość prywatną i wspomnij o niej ponownie.",
   "identity.platformLink.privateRefused.dingtalk":

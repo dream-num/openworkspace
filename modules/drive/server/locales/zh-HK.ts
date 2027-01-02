@@ -11,10 +11,10 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "資料夾",
   "drive.creation.kind.upload": "上載檔案",
-  "drive.nearby.off": "你的組織不允許從附近的電腦取得檔案。",
+  "drive.nearby.off": "貴機構不允許從附近的電腦取得檔案。",
   "drive.approvals.completed":
     "檔案審批{outcome, select, approved {已通過} declined {已拒絕} other {已結束}}：「{name}」（版本 {version}）",
   "drive.governance.departmentGone":
-    "{place, select, owner {擁有此共用雲端硬碟的部門} audience {預設開放的部門} access {負責核准存取的部門} other {負責核准發布的部門}}已停用或不存在，請重新選擇。",
+    "{place, select, owner {擁有此共用雲端硬碟的部門} audience {預設開放的部門} access {負責核准存取的部門} other {負責核准發佈的部門}}已停用或不存在，請重新選擇。",
   "drive.approvals.categoryUnavailable": "目前無法使用業務類別。請清除類別後再試。",
 };

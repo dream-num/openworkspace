@@ -22,27 +22,27 @@ export default {
   "small-team.policy.team-handbook.summary":
     "Asynchrónna komunikácia podľa príručky, spoločné hodiny, zodpovednosť za rozhodnutia a pravidlá stretnutí.",
   "small-team.policy.team-handbook.body":
-    "# Príručka organizácie práce na diaľku a hybridnej práce\n\n## 1. Prednosť príručky a asynchrónna komunikácia\n- Pred plánovaním živých stretnutí uprednostnite písomné novinky v zdieľaných dokumentoch Disku a priestoroch projektov.\n- Každé pravidelné stretnutie vyžaduje písomný program 24 hodín vopred a zápis rozhodnutí s jednou priamo zodpovednou osobou (DRI) do 24 hodín po stretnutí.\n- Čet možno prerušiť. Trvalé pravidlá, plány projektov a smernice uchovávajte na spravovanom disku smerníc.\n\n## 2. Spoločné hodiny a pružnosť\n- Spoločný čas je v pracovné dni od 10:00 do 16:00 miestneho času tímu. Inak odpovedajte asynchrónne do 1 pracovného dňa.\n- Pri zmene rozvrhu či ceste aktualizujte pracovné hodiny a stav neprítomnosti v kalendári.\n\n## 3. Voľno a zastupovanie\n- Plánované voľno na 1–3 dni žiadajte cez Schvaľovanie aspoň 3 pracovné dni vopred, na 4 a viac dní aspoň 10 pracovných dní vopred s uvedením zástupcu.\n- Vedenie kontroluje príručku každý polrok.",
+    "# Príručka organizácie práce na diaľku a hybridnej práce\n\n## 1. Prednosť príručky a asynchrónna komunikácia\n- Pred plánovaním stretnutí naživo uprednostnite písomné novinky v zdieľaných dokumentoch na Disku a v projektových priestoroch.\n- Každé pravidelné stretnutie vyžaduje písomný program 24 hodín vopred a zápis rozhodnutí s jednou priamo zodpovednou osobou (DRI) do 24 hodín po stretnutí.\n- Čet prerušuje prácu. Trvalé pravidlá, plány projektov a smernice uchovávajte na spravovanom disku pravidiel.\n\n## 2. Spoločné hodiny a pružnosť\n- Spoločný čas je v pracovné dni od 10:00 do 16:00 miestneho času tímu. Inak odpovedajte asynchrónne do 1 pracovného dňa.\n- Pri zmene rozvrhu či ceste aktualizujte pracovné hodiny a stav neprítomnosti v kalendári.\n\n## 3. Voľno a zastupovanie\n- Plánované voľno na 1–3 dni žiadajte cez Schválenia aspoň 3 pracovné dni vopred, na 4 a viac dní aspoň 10 pracovných dní vopred s uvedením zástupcu.\n- Vedenie kontroluje príručku každý polrok.",
   "small-team.policy.simple-expense-guide.title": "Pravidlá náhrady výdavkov a cestovného",
   "small-team.policy.simple-expense-guide.summary":
-    "Hranice podrobných dokladov, predbežné schválenie softvéru a zariadení, cestovné limity a cyklus úhrad.",
+    "Limity pre podrobné doklady, predbežné schválenie softvéru a zariadení, cestovné limity a cyklus preplácania.",
   "small-team.policy.simple-expense-guide.body":
-    "# Pravidlá náhrady výdavkov a cestovného\n\n## 1. Hlavná zásada\nS peniazmi firmy nakladajte ako s vlastnými. Dbajte na prínos pre poslanie, transparentnosť a primerané trhové ceny.\n\n## 2. Predbežný súhlas a limity\n- Bežné potreby alebo jedlá s klientmi do 500 USD posudzuje vedúci tímu pri podaní žiadosti.\n- Na predplatné softvéru, externé služby alebo hardvér nad 500 USD získajte pred nákupom písomný súhlas v Schvaľovaní.\n- Ubytovanie do 220 USD za noc vo veľkých metropolách alebo 150 USD v ostatných mestách. Lety pod 6 hodín v ekonomickej triede.\n\n## 3. Doklady a mesačné vyrovnanie\n- Ku každému výdavku nad 25 USD priložte podrobný doklad s dodávateľom, dátumom a menou.\n- Žiadosť podajte do 30 dní od výdavku. Schválené žiadosti podané do 25. dňa sa uhradia na konci mesiaca.\n- Pravidlá spravuje vedúci prevádzky.",
+    "# Príručka náhrady výdavkov a cestovného\n\n## 1. Hlavná zásada\nS peniazmi firmy nakladajte ako s vlastnými. Dbajte na prínos pre poslanie, transparentnosť a primerané trhové ceny.\n\n## 2. Predbežný súhlas a limity\n- Bežné potreby alebo jedlá s klientmi do 500 USD posudzuje vedúci tímu pri podaní žiadosti.\n- Na predplatné softvéru, externé služby alebo hardvér nad 500 USD získajte pred nákupom písomný súhlas v Schváleniach.\n- Ubytovanie do 220 USD za noc vo veľkých metropolách alebo 150 USD v ostatných mestách. Lety pod 6 hodín v ekonomickej triede.\n\n## 3. Doklady a mesačné vyrovnanie\n- Ku každému výdavku nad 25 USD priložte podrobný doklad s dodávateľom, dátumom a menou.\n- Žiadosť podajte do 30 dní od výdavku. Schválené žiadosti podané do 25. dňa sa uhradia na konci mesiaca.\n- Pravidlá spravuje vedúci prevádzky.",
   "small-team.policy.infosec-acceptable-use.title": "Pravidlá informačnej bezpečnosti a prijateľného používania",
   "small-team.policy.infosec-acceptable-use.summary":
-    "Požiadavky MFA a šifrovania zariadení, triedy údajov, pravidlá AI a hlásenie straty zariadenia.",
+    "Požiadavky na MFA a šifrovanie zariadení, klasifikácia údajov, pravidlá pre AI a hlásenie straty zariadenia.",
   "small-team.policy.infosec-acceptable-use.body":
-    "# Pravidlá informačnej bezpečnosti a prijateľného používania\n\n## 1. Kontá a koncové zariadenia\n- Zapnite MFA alebo prístupové kľúče na všetkých kontách pracovného priestoru, kódu, cloudu a financií. Nikdy nezdieľajte prihlasovacie údaje.\n- Na každom pracovnom zariadení zapnite šifrovanie celého disku a automatické zamknutie do 5 minút. Včas inštalujte bezpečnostné opravy systému.\n\n## 2. Klasifikácia a zdieľanie\n- **Verejné** sú schválené marketingové či verejné dokumenty. **Interné** sú plány a príručky tímu. **Dôverné** sú údaje klientov, mzdy, zmluvy a prihlasovacie údaje.\n- Nikdy nenahrávajte dôverné súbory ani pôvodné záznamy klientov do neschválených osobných cloudov či externých služieb AI.\n\n## 3. Hlásenie incidentov\n- Stratu alebo krádež zariadení, podozrenie na phishing či náhodné externé zdieľanie hláste prevádzke a bezpečnosti do 2 hodín, aby sa relácie rýchlo zrušili.",
+    "# Príručka informačnej bezpečnosti a prijateľného používania\n\n## 1. Kontá a koncové zariadenia\n- Zapnite MFA alebo prístupové kľúče na všetkých účtoch pracovného priestoru, pre kód, cloud a financie. Nikdy nezdieľajte prihlasovacie údaje.\n- Na každom pracovnom zariadení zapnite šifrovanie celého disku a automatické zamknutie do 5 minút. Včas inštalujte bezpečnostné opravy systému.\n\n## 2. Klasifikácia a zdieľanie\n- **Verejné** sú schválené marketingové či verejné dokumenty. **Interné** sú plány a príručky tímu. **Dôverné** sú údaje klientov, mzdy, zmluvy a prihlasovacie údaje.\n- Nikdy nenahrávajte dôverné súbory ani pôvodné záznamy klientov do neschválených osobných cloudov či externých služieb AI.\n\n## 3. Hlásenie incidentov\n- Stratu alebo krádež zariadení, podozrenie na phishing či náhodné externé zdieľanie hláste prevádzke a bezpečnosti do 2 hodín, aby bolo možné rýchlo zrušiť aktívne relácie.",
   "small-team.skill.weekly-team-digest.name": "Týždenný súhrn tímu",
   "small-team.skill.weekly-team-digest.description":
     "Na zostavenie týždenného súhrnu pokroku tímu z aktualizácií, poznámok alebo četov.",
   "small-team.skill.weekly-team-digest.instructions":
-    "Priprav stručný týždenný súhrn tímu v štyroch častiach. Uveď odovzdané výsledky, prebiehajúce práce so zodpovednými osobami, prekážky vyžadujúce rozhodnutie a priority na ďalší týždeň. Každý bod má mať menej ako 20 slov. Zachovaj presné dátumy a čísla.",
+    "Pripravte stručný týždenný súhrn tímu v štyroch častiach. Uveďte odovzdané výsledky, prebiehajúce práce so zodpovednými osobami, prekážky vyžadujúce rozhodnutie a priority na ďalší týždeň. Každý bod má mať menej ako 20 slov. Zachovajte presné dátumy a čísla.",
   "small-team.skill.decision-memo.name": "Jednostranový podklad na rozhodnutie",
   "small-team.skill.decision-memo.description":
     "Na spracovanie návrhu alebo zváženie kompromisov v jasnom podklade na rozhodnutie tímu.",
   "small-team.skill.decision-memo.instructions":
-    "Priprav jednostranový podklad na rozhodnutie. Uveď kontext a cieľ, zvažované možnosti (tabuľku výhod, nevýhod a náročnosti), odporúčanú možnosť, zodpovednú osobu, cieľový dátum a otvorené riziká. Vynechaj prázdne frázy a jasne uveď predpoklady.",
+    "Pripravte jednostranový podklad na rozhodnutie. Uveďte kontext a cieľ, zvažované možnosti (tabuľku výhod, nevýhod a náročnosti), odporúčanú možnosť, zodpovednú osobu, cieľový dátum a otvorené riziká. Vynechajte prázdne frázy a jasne uveďte predpoklady.",
   "finance.name": "Financie, výdavky a súlad s predpismi",
   "finance.tagline": "Delegovanie právomocí, pravidlá ciest a výdavkov a postupy pripravené na audit.",
   "finance.description":
@@ -64,7 +64,7 @@ export default {
   "finance.policy.te-policy.summary":
     "Limity diét, triedy ubytovania, prahy dokladov, firemné karty a kontrola duplicít.",
   "finance.policy.te-policy.body":
-    "# Globálne pravidlá náhrady cestovného a výdavkov\n\n## 1. Ubytovanie, lety a jedlá\n- Limit za noc bez daní je 250 USD v mestách prvej kategórie a 160 USD v ostatných.\n- Jedlá do 75 USD denne s podrobnými dokladmi. Alkohol označte ako pohostenie klienta.\n- Podľa možnosti rezervujte ekonomickú triedu aspoň 14 dní vopred. Pri cestách pod 4 hodiny uprednostnite vlak.\n\n## 2. Doklady a postúpenie\n- Každý výdavok nad 25 USD vyžaduje podrobný doklad.\n- Žiadosti nad 2 000 USD, nad limit kategórie alebo bez vopred schválenej cesty sa automaticky posielajú finančnému kontrolórovi.\n- Predbežná kontrola záväzkov (AP) označí duplicitné čísla dokladov, súkromné víkendové platby a rozdelené transakcie.\n\n## 3. Vyrovnanie a audit\n- Výkaz podajte do 30 kalendárnych dní po návrate. Interný audit štvrťročne preverí vzorku 10 % schválených žiadostí.",
+    "# Globálne pravidlá náhrady cestovného a výdavkov\n\n## 1. Ubytovanie, lety a strava\n- Limit za noc bez daní je 250 USD v mestách prvej kategórie a 160 USD v ostatných.\n- Strava do 75 USD denne s podrobnými dokladmi. Alkohol označte ako pohostenie klienta.\n- Podľa možnosti rezervujte ekonomickú triedu aspoň 14 dní vopred. Pri cestách pod 4 hodiny uprednostnite vlak.\n\n## 2. Doklady a postúpenie\n- Každý výdavok nad 25 USD vyžaduje podrobný doklad.\n- Žiadosti nad 2 000 USD, nad limit kategórie alebo bez vopred schválenej cesty sa automaticky posielajú finančnému kontrolórovi.\n- Predbežná kontrola záväzkov (AP) označí duplicitné čísla dokladov, súkromné víkendové platby a rozdelené transakcie.\n\n## 3. Vyrovnanie a audit\n- Výkaz podajte do 30 kalendárnych dní po návrate. Interný audit štvrťročne preverí vzorku 10 % schválených žiadostí.",
   "finance.policy.doa-matrix.title": "Delegovanie právomocí (DoA) a matica kontrol",
   "finance.policy.doa-matrix.summary":
     "Schvaľovacie pásma, dvojitá kontrola registra dodávateľov a oddelenie povinností.",
@@ -102,7 +102,7 @@ export default {
   "manufacturing.department.mfg-ehs": "EHS a bezpečnosť závodu",
   "manufacturing.role.plant-manager.name": "Riaditeľ závodu",
   "manufacturing.role.plant-manager.description":
-    "Schvaľuje údržbu výrobných liniek, zmeny pracovných zmien a výdavky závodu.",
+    "Schvaľuje údržbu výrobných liniek, úpravy pracovných zmien a výdavky závodu.",
   "manufacturing.role.quality-release-lead.name": "Osoba zodpovedná za uvoľnenie kvality",
   "manufacturing.role.quality-release-lead.description":
     "Schvaľuje riešenia nezhôd, uzavretie CAPA a audity dodávateľov.",
@@ -113,9 +113,9 @@ export default {
     "# Postup eskalácie nezhôd a CAPA (SOP)\n\n## 1. Obmedzenie následkov a karanténa\n- Kritické chyby s vplyvom na bezpečnosť, dodržanie predpisov alebo dodávku klientovi ihneď obmedzte a do 4 hodín izolujte s červeným štítkom.\n- Pred presunom do klietky MRB zapíšte číslo šarže, ID stroja, zmenu a podozrivé množstvo.\n\n## 2. Koreňová príčina a náprava\n- Súhrn opatrení D1–D3 podajte do 24 hodín a úplný plán analýzy príčin 5-Why / 8D do 5 pracovných dní.\n- Pred uzavretím CAPA overte účinnosť na 3 po sebe idúcich šaržiach.\n\n## 3. Právomoc uvoľniť\n- Len poverená osoba kvality môže odblokovať výrobnú šaržu alebo schváliť prepracovanie či výnimku.",
   "manufacturing.policy.ehs-safety-rules.title": "Pravidlá EHS, uzamknutia a označenia vo výrobe",
   "manufacturing.policy.ehs-safety-rules.summary":
-    "Zóny povinných ochranných pomôcok, overenie blokovania, povolenia na horúce práce a hlásenie takmer nehôd.",
+    "Zóny povinných ochranných pomôcok, overenie blokovania, povolenia na práce za tepla a hlásenie takmer nehôd.",
   "manufacturing.policy.ehs-safety-rules.body":
-    "# Pravidlá EHS, uzamknutia a označenia vo výrobe\n\n## 1. Ochrana života\n- Žiadny servis, odstraňovanie prekážok ani kalibrácia bez fyzického uzamknutia a označenia (LOTO) a overenia nulovej energie.\n- Vo všetkých označených uličkách výroby a skladu sú povinné okuliare, obuv s oceľovou špicou a ochrana sluchu.\n- Práce za tepla, v uzavretých priestoroch a vo výškach vyžadujú podpísané denné povolenie EHS.\n\n## 2. Takmer nehody a právo zastaviť prácu\n- Každý pracovník smie bezpodmienečne a bez postihu zastaviť nebezpečnú prácu.\n- Každú takmer nehodu zapíšte v tej istej zmene, aby sa nápravné kontroly skončili pred odovzdaním.",
+    "# Pravidlá EHS, uzamknutia a označenia vo výrobe\n\n## 1. Ochrana života\n- Žiadny servis, odstraňovanie prekážok ani kalibrácia bez fyzického uzamknutia a označenia (LOTO) a overenia nulovej energie.\n- Vo všetkých označených uličkách výroby a skladu sú povinné ochranné okuliare, obuv s oceľovou špicou a ochrana sluchu.\n- Práce za tepla, v uzavretých priestoroch a vo výškach vyžadujú podpísané denné povolenie EHS.\n\n## 2. Takmer nehody a právo zastaviť prácu\n- Každý pracovník smie bezpodmienečne a bez postihu zastaviť nebezpečnú prácu.\n- Každú takmer nehodu zapíšte v tej istej zmene, aby sa nápravné kontroly skončili pred odovzdaním.",
   "manufacturing.policy.supplier-quality-standard.title": "Štandard kvality dodávateľov a vstupnej kontroly",
   "manufacturing.policy.supplier-quality-standard.summary":
     "Vzorkovanie AQL, schválenie prvého kusu, hodnotenie OTIF/PPM a podnety SCAR.",
@@ -150,17 +150,17 @@ export default {
   "engineering.policy.incident-response-policy.summary":
     "Stupne SEV1–SEV3, riadenie, frekvencia správ a analýza bez obviňovania.",
   "engineering.policy.incident-response-policy.body":
-    "# Pravidlá reakcie a analýzy produkčných incidentov\n\n## 1. Závažnosť a SLA reakcie\n- **SEV1 (kritický)** Výpadok u všetkých klientov, riziko straty údajov alebo prebiehajúci bezpečnostný incident. Potvrďte do 15 minút, informujte zúčastnených každých 30 minút.\n- **SEV2 (vážny)** Zhoršenie kľúčového procesu bez obchádzky. Potvrďte do 30 minút, aktualizujte každé 2 hodiny.\n- **SEV3 (menší)** Miestna chyba s obchádzkou. Triáž do 1 pracovného dňa.\n\n## 2. Riadenie a bezpečná náprava\n- Pri SEV1/SEV2 ihneď určte veliteľa incidentu (IC) a vedúceho komunikácie.\n- Pred podrobným vyšetrovaním obnovte službu vypnutím príznaku funkcie alebo návratom zmien. Naliehavé opravy vyžadujú kontrolu kolegom alebo audit hneď po zlúčení.\n\n## 3. Analýza bez obviňovania\n- Do 3 pracovných dní zverejnite analýzu bez obviňovania s koreňovou príčinou, časovou osou (UTC) a pridelenými preventívnymi opatreniami.",
+    "# Pravidlá reakcie a analýzy produkčných incidentov\n\n## 1. Závažnosť a SLA reakcie\n- **SEV1 (kritický)** Výpadok u všetkých klientov, riziko straty údajov alebo prebiehajúci bezpečnostný incident. Potvrďte do 15 minút, informujte zúčastnených každých 30 minút.\n- **SEV2 (vážny)** Zhoršenie kľúčového procesu bez náhradného riešenia. Potvrďte do 30 minút, aktualizujte každé 2 hodiny.\n- **SEV3 (menší)** Lokálna chyba s náhradným riešením. Triáž do 1 pracovného dňa.\n\n## 2. Riadenie a bezpečná náprava\n- Pri SEV1/SEV2 ihneď určte veliteľa incidentu (IC) a vedúceho komunikácie.\n- Pred podrobným vyšetrovaním obnovte službu vypnutím príznaku funkcie alebo návratom zmien. Naliehavé opravy vyžadujú kontrolu kolegu alebo audit hneď po zlúčení.\n\n## 3. Analýza bez obviňovania\n- Do 3 pracovných dní zverejnite analýzu bez obviňovania s koreňovou príčinou, časovou osou (UTC) a pridelenými preventívnymi opatreniami.",
   "engineering.policy.secure-sdlc-guide.title": "Pravidlá informačnej bezpečnosti, bezpečného SDLC a tajomstiev",
   "engineering.policy.secure-sdlc-guide.summary":
     "Bez tajomstiev v úložisku, minimálne produkčné práva, licencie závislostí a SLA opráv.",
   "engineering.policy.secure-sdlc-guide.body":
-    "# Pravidlá informačnej bezpečnosti, bezpečného SDLC a tajomstiev\n\n## 1. Tajomstvá a prístupové údaje\n- Kľúče API, súkromné certifikáty, tokeny ani údaje zákazníkov nikdy neukladajte do správy verzií, denníkov či požiadaviek.\n- Uniknuté prístupy ihneď vymeňte. Tajomstvá nasadenia ukladajte len do schválených správcov.\n\n## 2. Závislosti a kód\n- Každá zmena produkcie vyžaduje automatické kontroly CI a posúdenie aspoň jedným kvalifikovaným kolegom.\n- Pred vydaním overte licencie a skenujte nové cudzie knižnice na zraniteľnosti.\n\n## 3. Produkčný prístup a SLA zraniteľností\n- Prístup k produkčným údajom je časovo obmedzený, auditovateľný a s prísne minimálnymi právami.\n- Kritické CVE opravte do 72 hodín a vysoké do 14 dní.",
+    "# Pravidlá informačnej bezpečnosti, bezpečného SDLC a tajomstiev\n\n## 1. Tajomstvá a prístupové údaje\n- Kľúče API, súkromné certifikáty, tokeny ani údaje zákazníkov nikdy neukladajte do správy verzií, denníkov či požiadaviek.\n- Uniknuté prístupy ihneď vymeňte. Tajomstvá nasadenia ukladajte len do schválených správcov tajných údajov.\n\n## 2. Závislosti a kód\n- Každá zmena produkcie vyžaduje automatické kontroly CI a posúdenie aspoň jedným kvalifikovaným kolegom.\n- Pred vydaním overte licencie a skenujte nové knižnice tretích strán na zraniteľnosti.\n\n## 3. Produkčný prístup a SLA zraniteľností\n- Prístup k produkčným údajom je časovo obmedzený, auditovateľný a s prísne minimálnymi právami.\n- Kritické CVE opravte do 72 hodín a vysoké do 14 dní.",
   "engineering.policy.decision-rfc-governance.title": "Usmernenie pre rozhodnutia a RFC",
   "engineering.policy.decision-rfc-governance.summary":
     "Povinnosť RFC, právomoc DRI, 72 hodín asynchrónnej kontroly a pripravenosť na návrat.",
   "engineering.policy.decision-rfc-governance.body":
-    "# Usmernenie pre rozhodnutia a RFC\n\n## 1. Kedy treba RFC\nPred kódovaním napíšte krátke RFC pre novú zmluvu verejného API, deštruktívnu migráciu údajov, medzimodulovú zmenu architektúry, zmenu bezpečnostnej hranice alebo závislosť od externého dodávateľa.\n\n## 2. Asynchrónne posúdenie a DRI\n- Každé RFC určí jednu priamo zodpovednú osobu (DRI), ktorá zozbiera názory a rozhodne.\n- Vyhraďte 72 pracovných hodín na asynchrónne posúdenie rozptýlenými technikmi bez zdržania stretnutiami.\n- Zaznamenajte zvažované možnosti, výslovne vylúčené ciele a prevádzkové náklady.\n\n## 3. Nasadenie a návrat\n- Schválené RFC musí obsahovať plán postupného nasadenia, metriky pozorovateľnosti a vyskúšaný postup návratu.",
+    "# Usmernenie pre rozhodnutia a RFC\n\n## 1. Kedy treba RFC\nPred kódovaním napíšte krátke RFC pre nový kontrakt verejného API, deštruktívnu migráciu údajov, medzimodulovú zmenu architektúry, zmenu bezpečnostnej hranice alebo závislosť od externého dodávateľa.\n\n## 2. Asynchrónne posúdenie a DRI\n- Každé RFC určí jednu priamo zodpovednú osobu (DRI), ktorá zozbiera názory a rozhodne.\n- Vyhraďte 72 pracovných hodín na asynchrónne posúdenie distribuovanými vývojármi bez zdržiavania stretnutiami.\n- Zaznamenajte zvažované možnosti, výslovne vylúčené ciele a prevádzkové náklady.\n\n## 3. Nasadenie a návrat\n- Schválené RFC musí obsahovať plán postupného nasadenia, metriky pozorovateľnosti a vyskúšaný postup návratu.",
   "engineering.skill.blameless-postmortem.name": "Analýza incidentu bez obviňovania",
   "engineering.skill.blameless-postmortem.description":
     "Na analýzu incidentu podľa časových záznamov, prepisov četov alebo poznámok k výstrahám.",
@@ -195,17 +195,17 @@ export default {
   "sales-support.policy.discount-approval-policy.summary":
     "Pásma zliav, lehoty splatnosti, zvýšenia pri obnove a postúpenie tímu ponúk.",
   "sales-support.policy.discount-approval-policy.body":
-    "# Pravidlá cien, zliav a schvaľovania ponúk\n\n## 1. Právomoci na zľavy\n- 0–10 % pri bežných ročných plánoch poskytne správca klienta sám podľa zverejneného cenníka.\n- 11–20 % alebo platba Net-60 vyžaduje písomný súhlas riaditeľa predaja pred odoslaním ponuky.\n- Nad 20 %, viacročná fixácia ceny či individuálne SLA alebo odstúpenie vyžadujú kontrolu zmluvy tímom ponúk, právnikmi a financiami.\n\n## 2. Správnosť ponuky\n- Nesľubujte v objednávke osobitné termíny vývoja produktu bez písomného súhlasu produktu a vývoja.\n- Ponuku obnovy vydajte aspoň 60 dní pred výročím zmluvy.",
+    "# Pravidlá cien, zliav a schvaľovania ponúk\n\n## 1. Právomoci na zľavy\n- 0–10 % pri bežných ročných plánoch poskytne správca klienta sám podľa zverejneného cenníka.\n- 11–20 % alebo platba Net-60 vyžaduje písomný súhlas obchodného riaditeľa pred odoslaním ponuky.\n- Nad 20 %, viacročná fixácia ceny či individuálne SLA alebo odstúpenie vyžadujú kontrolu zmluvy tímom ponúk, právnikmi a financiami.\n\n## 2. Správnosť ponuky\n- Nesľubujte v objednávke osobitné termíny vývoja produktu bez písomného súhlasu produktu a vývoja.\n- Ponuku obnovy vydajte aspoň 60 dní pred výročím zmluvy.",
   "sales-support.policy.support-sla-policy.title": "Príručka SLA a eskalácie podpory klientov",
   "sales-support.policy.support-sla-policy.summary":
     "Prvá odpoveď podľa závažnosti, podklady pre vývoj a eskalácia vedeniu.",
   "sales-support.policy.support-sla-policy.body":
-    "# Príručka SLA a eskalácie podpory klientov\n\n## 1. Ciele reakcie a aktualizácií\n- **P1 (výpadok produkcie)** Odpoveď do 1 hodiny, aktualizácia každé 4 hodiny do zmiernenia.\n- **P2 (vážne zhoršenie)** Odpoveď do 4 hodín, denná aktualizácia.\n- **P3/P4 (otázky a zlepšenia)** Odpoveď do 1 pracovného dňa.\n\n## 2. Podklady pre vývoj\n- Vždy priložte ID dotknutého nájomníka, presné časové pečiatky, kroky reprodukcie, očakávané a skutočné správanie a vplyv na podnikanie.\n- Pri P1 u strategického klienta v čase obnovy ihneď informujte manažéra úspechu klientov.",
+    "# Príručka SLA a eskalácie podpory klientov\n\n## 1. Ciele reakcie a aktualizácií\n- **P1 (výpadok produkcie)** Odpoveď do 1 hodiny, aktualizácia každé 4 hodiny až do zmiernenia problému.\n- **P2 (vážne zhoršenie)** Odpoveď do 4 hodín, denná aktualizácia.\n- **P3/P4 (otázky a zlepšenia)** Odpoveď do 1 pracovného dňa.\n\n## 2. Podklady pre vývoj\n- Vždy priložte ID dotknutého tenanta, presné časové pečiatky, kroky reprodukcie, očakávané a skutočné správanie a vplyv na podnikanie.\n- Pri P1 u strategického klienta v čase obnovy ihneď informujte manažéra úspechu klientov.",
   "sales-support.policy.customer-data-handling.title": "Štandard údajov klientov a údržby CRM",
   "sales-support.policy.customer-data-handling.summary":
     "Kritériá ukončenia fáz, odovzdanie z predaja tímu úspechu klientov, súhlas s hovormi a ochrana zoznamov.",
   "sales-support.policy.customer-data-handling.body":
-    "# Štandard údajov klientov a údržby CRM\n\n## 1. Správa predaja a odovzdanie\n- Každý piatok do 16:00 miestneho času aktualizujte dátumy uzavretia, ARR a ďalší spoločný krok.\n- Do 2 pracovných dní po úspešnom predaji odovzdajte tímu úspechu klientov podpísanú objednávku, ciele a meno sponzora z vedenia.\n\n## 2. Súkromie a bezpečnosť\n- Pred nahrávaním hovorov s klientmi získajte výslovný súhlas.\n- Nikdy neexportujte pôvodné zoznamy kontaktov do osobných zariadení ani neschválených tabuliek.",
+    "# Štandard údajov klientov a údržby CRM\n\n## 1. Správa predaja a odovzdanie\n- Každý piatok do 16:00 miestneho času aktualizujte dátumy uzavretia, ARR a ďalší spoločný krok.\n- Do 2 pracovných dní po úspešnom predaji odovzdajte tímu úspechu klientov podpísanú objednávku, ciele a meno sponzora z vedenia.\n\n## 2. Súkromie a bezpečnosť\n- Pred nahrávaním hovorov s klientmi získajte výslovný súhlas.\n- Nikdy neexportujte pôvodné zoznamy kontaktov na osobné zariadenia ani do neschválených tabuliek.",
   "sales-support.skill.account-qbr-brief.name": "Štvrťročné hodnotenie zákazníka a obnova zmluvy",
   "sales-support.skill.account-qbr-brief.description":
     "Na štvrťročné hodnotenie spolupráce alebo súhrn vyhliadok na obnovu zmluvy so zákazníkom.",
@@ -235,17 +235,17 @@ export default {
   "hr-admin.policy.leave-attendance-policy.summary":
     "Nárok na dovolenku, choroba a rodičovské voľno, oznamovacie lehoty a zastupovanie.",
   "hr-admin.policy.leave-attendance-policy.body":
-    "# Pravidlá dovoleniek, sviatkov a dochádzky\n\n## 1. Plánovaná dovolenka\n- Na 1–3 pracovné dni žiadajte cez Schvaľovanie aspoň 3 pracovné dni vopred.\n- Od 4 pracovných dní za sebou žiadajte aspoň 10 pracovných dní vopred s písomným odovzdaním a zástupcom.\n\n## 2. Choroba, rodičovské a rodinné voľno\n- Chorobu ohláste vedúcemu v to ráno a po návrate zapíšte v Schvaľovaní. Nad 3 dni za sebou treba lekárske potvrdenie.\n- Rodičovské a rodinné voľno riešte cez HRBP podľa miestnych práv alebo výhodnejších pravidiel firmy.\n\n## 3. Sviatky\n- Platia sviatky podľa hlavného miesta práce.",
+    "# Pravidlá dovoleniek, sviatkov a dochádzky\n\n## 1. Plánovaná dovolenka\n- Na 1–3 pracovné dni žiadajte cez Schválenia aspoň 3 pracovné dni vopred.\n- Od 4 pracovných dní za sebou žiadajte aspoň 10 pracovných dní vopred s písomným odovzdaním a zástupcom.\n\n## 2. Choroba, rodičovské a rodinné voľno\n- Chorobu ohláste vedúcemu hneď ráno a po návrate zapíšte v Schváleniach. Nad 3 dni za sebou treba lekárske potvrdenie.\n- Rodičovské a rodinné voľno riešte cez HRBP podľa miestnych zákonov alebo výhodnejších pravidiel firmy.\n\n## 3. Sviatky\n- Platia sviatky podľa hlavného miesta práce.",
   "hr-admin.policy.onboarding-checklist-policy.title": "Sprievodca zaškolením na 30, 60 a 90 dní",
   "hr-admin.policy.onboarding-checklist-policy.summary":
     "Príprava IT, aktivácia v deň 1, pridelenie kolegu a stretnutia po 30/60/90 dňoch.",
   "hr-admin.policy.onboarding-checklist-policy.body":
-    "# Sprievodca zaškolením na 30, 60 a 90 dní\n\n## Pred nástupom (5 dní vopred)\n- IT odošle notebook a pripraví konto priestoru. Vedúci pridelí sprievodcu a navrhne plán 30-60-90.\n\n## Dni 1–30 (učenie a kontakty)\n- Aktivujte konto, doplňte profil v adresári, prečítajte hlavné príručky na disku smerníc a dokončite bezpečnostné školenie.\n- Odovzdajte prvý vymedzený výstup a v deň 30 prediskutujte spätnú väzbu.\n\n## Dni 60–90 (zodpovednosť a výsledky)\n- Prevezmite pravidelné postupy tímu, v deň 90 dokončite hodnotenie skúšobnej doby a dohodnite plán rozvoja na 6 mesiacov.",
+    "# Sprievodca zaškolením na 30, 60 a 90 dní\n\n## Pred nástupom (5 dní vopred)\n- IT odošle notebook a pripraví účet v pracovnom priestore. Vedúci pridelí sprievodcu a navrhne plán 30-60-90.\n\n## Dni 1–30 (učenie a kontakty)\n- Aktivujte si účet, doplňte profil v adresári, prečítajte hlavné príručky na Zdieľanom disku „Pravidlá“ a dokončite bezpečnostné školenie.\n- Odovzdajte prvý vymedzený výstup a v deň 30 prediskutujte spätnú väzbu.\n\n## Dni 60–90 (zodpovednosť a výsledky)\n- Prevezmite pravidelné postupy tímu, v deň 90 dokončite hodnotenie skúšobnej doby a dohodnite plán rozvoja na 6 mesiacov.",
   "hr-admin.policy.remote-hybrid-work-guide.title": "Príručka práce na diaľku a hybridnej práce",
   "hr-admin.policy.remote-hybrid-work-guide.summary":
     "Príspevok na domácu ergonómiu, asynchrónna spolupráca, bezpečnosť a vrátenie zariadení.",
   "hr-admin.policy.remote-hybrid-work-guide.body":
-    "# Príručka práce na diaľku a hybridnej práce\n\n## 1. Režimy a ergonómia\n- Hybridné tímy štvrťročne dohodnú spoločné dni v kancelárii. Pracujúci na diaľku dostanú cez schválenie výdavkov jednorazovo 600 USD na ergonómiu doma.\n\n## 2. Inkluzívne hybridné stretnutia\n- Ak je niekto na diaľku, každý použije vlastné zvukové a obrazové spojenie a zapíše do spoločného dokumentu aj neformálne rozhodnutia.\n\n## 3. Starostlivosť o vybavenie\n- Notebooky a monitory zostávajú majetkom firmy evidovaným IT. Pri odchode ich vráťte predplateným kuriérom.",
+    "# Príručka práce na diaľku a hybridnej práce\n\n## 1. Režimy a ergonómia\n- Hybridné tímy štvrťročne dohodnú spoločné dni v kancelárii. Pracujúci na diaľku dostanú cez schválenie výdavkov jednorazovo 600 USD na ergonómiu doma.\n\n## 2. Inkluzívne hybridné stretnutia\n- Ak je niekto na diaľku, každý použije vlastné zvukové a obrazové spojenie a zapíše do spoločného dokumentu aj neformálne rozhodnutia.\n\n## 3. Starostlivosť o vybavenie\n- Notebooky a monitory zostávajú majetkom firmy evidovaným IT. Pri odchode ich vráťte kuriérom na náklady firmy.",
   "hr-admin.skill.job-description-writer.name": "Inkluzívny opis pozície",
   "hr-admin.skill.job-description-writer.description":
     "Na tvorbu alebo úpravu opisu pozície z poznámok vedúceho náboru.",
@@ -266,7 +266,7 @@ export default {
   "legal-procurement.department.leg-proc": "Strategické obstarávanie",
   "legal-procurement.role.legal-counsel.name": "Právny poradca",
   "legal-procurement.role.legal-counsel.description":
-    "Kontroluje osobitné zmluvné záväzky, duševné vlastníctvo a dodatky o spracovaní údajov.",
+    "Kontroluje osobitné zmluvné záväzky, duševné vlastníctvo a dodatky o spracúvaní údajov.",
   "legal-procurement.role.procurement-lead.name": "Vedúci nákupu",
   "legal-procurement.role.procurement-lead.description":
     "Schvaľuje registráciu dodávateľov, súťažné ponuky a požiadavky na nákup.",
@@ -275,21 +275,21 @@ export default {
     "Limity zodpovednosti, požiadavky IP a DPA, záložné možnosti a právny súhlas.",
   "legal-procurement.policy.contract-playbook.body":
     "# Príručka kontroly a úprav obchodných zmlúv\n\n## 1. Bežné obchodné podmienky\n- Limit zodpovednosti je 12 mesiacov zaplatených alebo splatných poplatkov bez následných a nepriamych škôd.\n- Predvolene právo sídla firmy. Schválené neutrálne jurisdikcie potvrdzuje právny poradca.\n- Platba Net-30, oznámenie automatickej obnovy aspoň 30 dní vopred.\n\n## 2. Povinná právna kontrola\n- Neobmedzená náhrada škody, neštandardné práva IP, výhradnosť, doložka najvyšších výhod (MFN) alebo hodnota od 50 000 USD vyžadujú písomný súhlas právnika.\n- Dodávateľ spracúvajúci osobné údaje pracovníkov alebo klientov podpíše pred spustením dodatok o spracúvaní údajov (DPA).",
-  "legal-procurement.policy.vendor-sourcing-policy.title": "Pravidlá prijímania dodávateľov a súťaží",
+  "legal-procurement.policy.vendor-sourcing-policy.title": "Pravidlá prijímania dodávateľov a výberových konaní",
   "legal-procurement.policy.vendor-sourcing-policy.summary":
     "Hranica troch ponúk, výnimka jediného zdroja, sankcie, bezpečnosť a konflikty záujmov.",
   "legal-procurement.policy.vendor-sourcing-policy.body":
-    "# Pravidlá prijímania dodávateľov a súťaží\n\n## 1. Hranice súťaže\n- Od 10 000 USD získajte aspoň tri porovnateľné písomné ponuky, ak vedúci nákupu a financie neschvália písomné zdôvodnenie jediného zdroja.\n- Rozdelenie potreby na menšie objednávky na obídenie hraníc je zakázané.\n\n## 2. Preverenie a etika\n- Pred podpisom noví dodávatelia dokončia daňovú registráciu, kontrolu sankcií a dotazníky bezpečnosti a súkromia.\n- Pred hodnotením priznajte každý vlastný či rodinný finančný záujem u možného dodávateľa.",
+    "# Pravidlá prijímania dodávateľov a výberových konaní\n\n## 1. Hranice výberového konania\n- Od 10 000 USD získajte aspoň tri porovnateľné písomné ponuky, ak vedúci nákupu a financie neschvália písomné zdôvodnenie jediného zdroja.\n- Rozdelenie zákazky na menšie objednávky na obídenie hraníc je zakázané.\n\n## 2. Preverenie a etika\n- Pred podpisom noví dodávatelia dokončia daňovú registráciu, kontrolu sankcií a dotazníky bezpečnosti a súkromia.\n- Pred hodnotením oznámte každý vlastný či rodinný finančný záujem u možného dodávateľa.",
   "legal-procurement.policy.infosec-acceptable-use-grc.title": "Pravidlá informačnej bezpečnosti a správy údajov",
   "legal-procurement.policy.infosec-acceptable-use-grc.summary":
     "Štyri úrovne, obmedzenia AI, právne uchovanie a SLA hlásení.",
   "legal-procurement.policy.infosec-acceptable-use-grc.body":
-    "# Pravidlá informačnej bezpečnosti a správy údajov\n\n## 1. Klasifikácia\n- Rozlišujte verejné, interné, dôverné a obmedzené záznamy (PII, regulované zdravotné či finančné údaje, advokátske tajomstvo).\n- Obmedzené záznamy vyžadujú prístup podľa rolí, šifrovanie pri uložení aj prenose a ročnú kontrolu práv.\n\n## 2. Právne uchovanie a úniky\n- Po oznámení právneho uchovania ihneď pozastavte bežné mazanie dotknutých súborov a komunikácie.\n- Podozrenie na únik osobných údajov hláste oddeleniu súladu a súkromia do 2 hodín na dodržanie zákonnej lehoty 72 hodín.",
+    "# Pravidlá informačnej bezpečnosti a správy údajov\n\n## 1. Klasifikácia\n- Rozlišujte verejné, interné, dôverné a obmedzené záznamy (PII, regulované zdravotné či finančné údaje, advokátske tajomstvo).\n- Obmedzené záznamy vyžadujú prístup podľa rolí, šifrovanie pri uložení aj prenose a ročnú kontrolu prístupových práv.\n\n## 2. Právne uchovanie a úniky\n- Po oznámení právneho uchovania ihneď pozastavte bežné mazanie dotknutých súborov a komunikácie.\n- Podozrenie na únik osobných údajov hláste oddeleniu súladu a súkromia do 2 hodín, aby sa dodržala zákonná lehota 72 hodín.",
   "legal-procurement.skill.contract-risk-summary.name": "Súhrn rizík zmluvných ustanovení",
   "legal-procurement.skill.contract-risk-summary.description":
     "Na súhrn hlavných povinností a rizikových ustanovení návrhu zmluvy.",
   "legal-procurement.skill.contract-risk-summary.instructions":
-    "Zostav tabuľku s trvaním a automatickou obnovou, platobnými podmienkami, limitom zodpovednosti a náhradou škody, vlastníctvom duševných práv, ochranou údajov a DPA a právami na ukončenie zmluvy. Označ odchýlky od príručky kontroly obchodných zmlúv a uveď, že konečný súhlas dáva právny poradca.",
+    "Zostav tabuľku s trvaním a automatickou obnovou, platobnými podmienkami, limitom zodpovednosti a náhradou škody, duševným vlastníctvom, ochranou údajov a DPA a právami na ukončenie zmluvy. Označ odchýlky od príručky kontroly obchodných zmlúv a uveď, že konečný súhlas dáva právny poradca.",
   "legal-procurement.skill.rfp-vendor-matrix.name": "Matica porovnania ponúk dodávateľov",
   "legal-procurement.skill.rfp-vendor-matrix.description":
     "Na priame porovnanie konkurenčných ponúk alebo odpovedí na výzvy na predloženie ponúk (RFP).",
@@ -314,17 +314,17 @@ export default {
   "retail-ops.policy.store-opening-sop.summary":
     "Denné odsúhlasenie POS, hlásenie rozdielov, cyklický súpis 50 hlavných SKU a bezpečnosť.",
   "retail-ops.policy.store-opening-sop.body":
-    "# Postup otvorenia predajne, pokladne a zásob (SOP)\n\n## 1. Otvorenie a bezpečnosť\n- Odomknite 30 minút vopred. Overte požiarne východy, terminály POS, svetlá a akciové značky podľa platného planogramu.\n\n## 2. Hotovosť a straty\n- Na konci zmeny odsúhlaste pokladňu POS dvoma podpismi. Rozdiely nad 20 USD ohláste v ten deň regionálnemu vedúcemu.\n- V pondelok pred otvorením spočítajte 50 najobrátkovejších SKU a preverte rozdiely nad 1,5 %.",
+    "# Postup otvorenia predajne, pokladne a zásob (SOP)\n\n## 1. Otvorenie a bezpečnosť\n- Odomknite 30 minút vopred. Overte požiarne východy, terminály POS, svetlá a akciové označenia podľa platného planogramu.\n\n## 2. Hotovosť a straty\n- Na konci zmeny odsúhlaste pokladňu POS dvoma podpismi. Rozdiely nad 20 USD ohláste v ten deň regionálnemu vedúcemu.\n- V pondelok pred otvorením spočítajte 50 najobrátkovejších SKU a preverte rozdiely nad 1,5 %.",
   "retail-ops.policy.promo-campaign-rules.title": "Pravidlá spúšťania akcií a správnosti cien",
   "retail-ops.policy.promo-campaign-rules.summary":
-    "Kontrola cien, uzamknutie rezerv a spoločné otázky predajní a podpory.",
+    "Kontrola cien, uzamknutie rezerv a jednotné FAQ pre predajne a podporu.",
   "retail-ops.policy.promo-campaign-rules.body":
-    "# Pravidlá spúšťania akcií a správnosti cien\n\n## 1. Zmrazenie 48 hodín vopred\n- Ceny, pravidlá balíkov a rezervy SKU uzamknite 48 hodín pred kampaňou.\n- Pred zverejnením otestujte celý tok košíka a čiarových kódov POS aspoň na 10 hlavných SKU.\n\n## 2. Ceny a informácie predajní\n- Pravidlá vrátenia, výmeny a kombinácie kupónov oznámte všetkým predajniam a podpore aspoň 24 hodín pred štartom.",
+    "# Pravidlá spúšťania akcií a správnosti cien\n\n## 1. Zmrazenie 48 hodín vopred\n- Ceny, pravidlá balíkov a rezervy SKU uzamknite 48 hodín pred kampaňou.\n- Pred zverejnením otestujte celý proces v košíku a skenovanie čiarových kódov POS aspoň na 10 hlavných SKU.\n\n## 2. Ceny a informácie predajní\n- Pravidlá vrátenia, výmeny a kombinácie kupónov oznámte všetkým predajniam a podpore aspoň 24 hodín pred štartom.",
   "retail-ops.policy.customer-service-returns-policy.title": "Štandard vrátenia vo všetkých kanáloch a eskalácie",
   "retail-ops.policy.customer-service-returns-policy.summary":
-    "Vrátenie do 30 dní, výmena chýb, limity náhrad a eskalácia VIP.",
+    "Vrátenie do 30 dní, výmena chybného tovaru, limity náhrad a eskalácia VIP.",
   "retail-ops.policy.customer-service-returns-policy.body":
-    "# Štandard vrátenia vo všetkých kanáloch a eskalácie\n\n## 1. Bežná lehota\n- Nenosený tovar s visačkou a dokladom alebo číslom objednávky možno do 30 dní vrátiť či vymeniť online alebo v predajni.\n- Chybný tovar ihneď vymeňte alebo plne preplaťte so zaplateným spätným poštovným.\n\n## 2. Ústretovosť a eskalácia\n- Vedúci predajne môže na mieste vydať poukážku do 50 USD za chybu v službách. Vyššie sumy či mediálne alebo regulačné sťažnosti postúpte regionálnemu vedúcemu do 4 hodín.",
+    "# Štandard vrátenia vo všetkých kanáloch a eskalácie\n\n## 1. Bežná lehota\n- Nenosený tovar s visačkou a dokladom alebo číslom objednávky možno do 30 dní vrátiť či vymeniť online alebo v predajni.\n- Chybný tovar ihneď vymeňte alebo vráťte plnú sumu s uhradeným spätným poštovným.\n\n## 2. Ústretovosť a eskalácia\n- Vedúci predajne môže na mieste vydať poukážku do 50 USD za chybu v službách. Vyššie sumy či mediálne alebo regulačné sťažnosti postúpte regionálnemu vedúcemu do 4 hodín.",
   "retail-ops.skill.promo-post-review.name": "Zhodnotenie kampane",
   "retail-ops.skill.promo-post-review.description": "Na analýzu maloobchodných alebo online akcií podľa kanálov a SKU.",
   "retail-ops.skill.promo-post-review.instructions":
@@ -338,7 +338,7 @@ export default {
   "consulting-agency.tagline":
     "Klientske zákazky, správa rozsahu prác (SOW), sledovanie vyťaženia a schvaľovanie partnermi.",
   "consulting-agency.description":
-    "Nastaví partnerov a stratégiu, dodávky klientom, účty a rast, fakturáciu a prevádzku, právomoci partnerov a vedúcich, zručnosti SOW a hlásenia stavu, schvaľovanie zákaziek a vzory dodávok. Zdieľaný disk „Pravidlá“ pokrýva SOW, dôvernosť a fakturáciu. Pravidlá, šablóny a normy sú pre všetkých len na čítanie s riadeným zverejňovaním.",
+    "Nastaví partnerov a stratégiu, dodávky klientom, klientov a rast, fakturáciu a prevádzku, právomoci partnerov a vedúcich, zručnosti SOW a hlásenia stavu, schvaľovanie zákaziek a vzory dodávok. Zdieľaný disk „Pravidlá“ pokrýva SOW, dôvernosť a fakturáciu. Pravidlá, šablóny a normy sú pre všetkých len na čítanie s riadeným zverejňovaním.",
   "consulting-agency.audience": "Manažérske poradenstvo, agentúry a poradenské firmy",
   "consulting-agency.department.cons-partners": "Partneri a stratégia",
   "consulting-agency.department.cons-delivery": "Dodávky klientom",
@@ -357,18 +357,18 @@ export default {
   "consulting-agency.policy.sow-delivery-standard.summary":
     "Náležitosti SOW, prevzatie míľnikov, zmena rozsahu a týždenné riadenie s klientom.",
   "consulting-agency.policy.sow-delivery-standard.body":
-    "# Štandard dodania zákazky a SOW\n\n## 1. Povinné SOW\n- Platené práce až po obojstrannom podpise rozsahu prác (SOW) s výstupmi, kritériami prevzatia, predpokladmi, míľnikmi platieb a výnimkami.\n- Zľavu z cenníka nad 15 % alebo pevnú cenu nad 50 000 USD musí pred odoslaním klientovi podpísať partner zákazky.\n\n## 2. Rytmus a rozsah\n- V piatok klientovi pošlite písomnú správu o míľnikoch, rizikách a bodoch RAID a závislostiach od klienta.\n- Významné rozšírenie vyžaduje písomný zmenový príkaz podpísaný sponzorom klienta pred začatím.\n\n## 3. Ukončenie\n- Do 5 pracovných dní po ukončení archivujte výstupy, podpísané prevzatie klientom a anonymizované poučenia.",
+    "# Štandard dodania zákazky a SOW\n\n## 1. Povinné SOW\n- Platené práce začnite až po obojstrannom podpise rozsahu prác (SOW) s výstupmi, kritériami prevzatia, predpokladmi, míľnikmi platieb a výnimkami.\n- Zľavu z cenníka nad 15 % alebo pevnú cenu nad 50 000 USD musí pred odoslaním klientovi podpísať partner zákazky.\n\n## 2. Rytmus a rozsah\n- V piatok klientovi pošlite písomnú správu o míľnikoch, rizikách, bodoch RAID a závislostiach od klienta.\n- Významné rozšírenie vyžaduje písomný zmenový príkaz podpísaný sponzorom klienta pred začatím.\n\n## 3. Ukončenie\n- Do 5 pracovných dní po ukončení archivujte výstupy, podpísané prevzatie klientom a anonymizované poučenia.",
   "consulting-agency.policy.client-confidentiality-policy.title": "Pravidlá dôvernosti klientov a kontroly konfliktov",
   "consulting-agency.policy.client-confidentiality-policy.summary":
     "Kontrola pred zákazkou, etické bariéry, izolované zdieľanie a kontroly NDA.",
   "consulting-agency.policy.client-confidentiality-policy.body":
-    "# Pravidlá dôvernosti klientov a kontroly konfliktov\n\n## 1. Povinná kontrola\n- Pred zákazkou či prístupom k údajom konkurenta overte konflikty v celej firme.\n- Ak povolený konflikt vyžaduje oddelenie, fakturácia a prevádzka zriadia výslovnú bariéru s prístupom k priečinkom Disku a četom len pre poverených.\n\n## 2. Správa údajov\n- Dokumenty ukladajte do samostatného priečinka zákazky. Snímky či tabuľky odhaľujúce klienta nepoužívajte pre iného.\n- Pred uložením šablón do internej knižnice znalostí anonymizujte porovnávacie údaje.",
+    "# Pravidlá dôvernosti klientov a kontroly konfliktov\n\n## 1. Povinná kontrola\n- Pred zákazkou či prístupom k údajom konkurenta overte konflikty v celej firme.\n- Ak povolený konflikt vyžaduje oddelenie, fakturácia a prevádzka zriadia výslovnú bariéru s prístupom k priečinkom na Disku a k četom len pre poverených.\n\n## 2. Správa údajov\n- Dokumenty ukladajte do samostatného priečinka zákazky. Prezentácie či tabuľky odhaľujúce klienta nepoužívajte pre iného.\n- Pred uložením šablón do internej knižnice znalostí anonymizujte porovnávacie údaje.",
   "consulting-agency.policy.consulting-time-billing-guide.title":
     "Pravidlá evidencie času, vyťaženia a fakturácie výdavkov",
   "consulting-agency.policy.consulting-time-billing-guide.summary":
     "Týždenná uzávierka, fakturované a interné kódy, prenesené výdavky a cyklus fakturácie.",
   "consulting-agency.policy.consulting-time-billing-guide.body":
-    "# Pravidlá evidencie času, vyťaženia a fakturácie výdavkov\n\n## 1. Výkaz hodín\n- V piatok do 17:00 miestneho času zapíšte fakturované aj nefakturované hodiny k presnému kódu zákazky.\n- Vedúci projektov skontrolujú a schvália do pondelka 12:00, aby fakturácia a prevádzka odsúhlasili rozpracovanosť (WIP).\n\n## 2. Náklady klienta\n- Cesty a workshopy účtované klientovi potrebujú súhlas vopred v limite SOW a podrobné doklady priložené do 10 pracovných dní.",
+    "# Pravidlá evidencie času, vyťaženia a fakturácie výdavkov\n\n## 1. Výkaz hodín\n- V piatok do 17:00 miestneho času zapíšte fakturované aj nefakturované hodiny k presnému kódu zákazky.\n- Vedúci projektov skontrolujú a schvália výkazy do pondelka 12:00, aby fakturácia a prevádzka odsúhlasili rozpracovanosť (WIP).\n\n## 2. Náklady klienta\n- Cesty a workshopy účtované klientovi potrebujú súhlas vopred v limite SOW a podrobné doklady priložené do 10 pracovných dní.",
   "consulting-agency.skill.sow-engagement-brief.name": "Rozsah prác (SOW) a súhrn zákazky",
   "consulting-agency.skill.sow-engagement-brief.description":
     "Na vytvorenie súhrnu zákazky alebo rozsahu prác z úvodných poznámok.",
@@ -396,19 +396,19 @@ export default {
     "Schvaľuje testy platenej reklamy, sponzorovanie podujatí a materiály regionálnych kampaní.",
   "marketing-brand.policy.brand-identity-guidelines.title": "Usmernenia identity a tónu značky",
   "marketing-brand.policy.brand-identity-guidelines.summary":
-    "Logo, tokeny typografie a palety, štýl a dostupný kontrast.",
+    "Logo, tokeny typografie a palety, štýl a kontrast pre prístupnosť.",
   "marketing-brand.policy.brand-identity-guidelines.body":
-    "# Usmernenia identity a tónu značky\n\n## 1. Vizuálne normy\n- Schválené logá SVG, farebné tokeny a predlohy snímok berte z priečinka značky. Znaky nenaťahujte, neprefarbujte ani neprekresľujte.\n- Dodržujte kontrast textu WCAG AA (aspoň 4,5:1) na cieľových stránkach, baneroch udalostí a grafikách sociálnych sietí.\n\n## 2. Štýl a posolstvo\n- Píšte jasne, konkrétne a úctivo. Začnite výsledkami zákazníka, bez zveličovania a superlatívov.\n- Každé číselné tvrdenie o produkte podložte overeným porovnaním alebo datovanými internými údajmi.",
+    "# Usmernenia identity a tónu značky\n\n## 1. Vizuálne normy\n- Schválené logá SVG, farebné tokeny a predlohy snímok berte z priečinka značky. Logá nenaťahujte, neprefarbujte ani neprekresľujte.\n- Dodržujte kontrast textu WCAG AA (aspoň 4,5:1) na cieľových stránkach, baneroch podujatí a grafikách sociálnych sietí.\n\n## 2. Štýl a posolstvo\n- Píšte jasne, konkrétne a úctivo. Začnite výsledkami zákazníka, bez zveličovania a superlatívov.\n- Každé číselné tvrdenie o produkte podložte overeným porovnaním alebo datovanými internými údajmi.",
   "marketing-brand.policy.external-pr-social-policy.title": "Pravidlá externého PR a sociálnych sietí",
   "marketing-brand.policy.external-pr-social-policy.summary":
     "Hovorcovia, povolenia log klientov, tlačové správy a krízová komunikácia.",
   "marketing-brand.policy.external-pr-social-policy.body":
-    "# Pravidlá externého PR a sociálnych sietí\n\n## 1. Zverejnenie a klienti\n- Pred zverejnením tlačových správ, podkladov pre analytikov a hlavných produktových oznámení overí fakty riaditeľ značky, právnici a produktový tím.\n- Meno, citát ani logo klienta nezverejňujte bez písomného súhlasu uloženého na Disku.\n\n## 2. Krízy a citlivé otázky\n- Nevyžiadané žiadosti novinárov a verejné vyjadrenia o incidentoch postúpte obsahu a PR. Na sociálnych sieťach nešpekulujte o výpadkoch ani finančných prognózach.",
+    "# Pravidlá externého PR a sociálnych sietí\n\n## 1. Zverejnenie a klienti\n- Pred zverejnením tlačových správ, podkladov pre analytikov a hlavných produktových oznámení overí fakty riaditeľ značky, právnici a produktový tím.\n- Meno, citát ani logo klienta nezverejňujte bez písomného súhlasu uloženého na Disku.\n\n## 2. Krízy a citlivé otázky\n- Nevyžiadané žiadosti novinárov a verejné vyjadrenia o incidentoch postúpte tímu obsahu a PR. Na sociálnych sieťach nešpekulujte o výpadkoch ani finančných prognózach.",
   "marketing-brand.policy.marketing-spend-attribution.title": "Správa rozpočtu a atribúcie kampaní",
   "marketing-brand.policy.marketing-spend-attribution.summary":
     "Názvy UTM, ciele KPI pred štartom, tempo čerpania a záverečné ROI.",
   "marketing-brand.policy.marketing-spend-attribution.body":
-    "# Správa rozpočtu a atribúcie kampaní\n\n## 1. Sledovanie a tempo\n- Každý platený odkaz, registrácia webinára a umiestnenie partnera nesú štandardné parametre UTM (`utm_source`, `utm_medium`, `utm_campaign`) registrované v marketingovej prevádzke.\n- Nad 10 000 USD kontrolujte tempo týždenne a stanovte prah CAC na zastavenie strát.\n\n## 2. Po kampani\n- Do 10 pracovných dní od konca zverejnite jednu stranu o ROI a atribúcii príležitostí.",
+    "# Správa rozpočtu a atribúcie kampaní\n\n## 1. Sledovanie a tempo\n- Každý platený odkaz, registrácia webinára a umiestnenie partnera musia obsahovať štandardné parametre UTM (`utm_source`, `utm_medium`, `utm_campaign`) registrované v marketingových operáciách.\n- Nad 10 000 USD kontrolujte tempo týždenne a stanovte prah CAC na zastavenie strát.\n\n## 2. Po kampani\n- Do 10 pracovných dní od konca zverejnite jednostranový prehľad o ROI a atribúcii príležitostí.",
   "marketing-brand.skill.campaign-brief-writer.name": "Tvorba zadania kampane",
   "marketing-brand.skill.campaign-brief-writer.description":
     "Na tvorbu štruktúrovaného zadania marketingovej kampane z cieľov a údajov o produkte.",
@@ -438,20 +438,20 @@ export default {
   "logistics-supply.policy.warehouse-safety-receiving-sop.summary":
     "Trasy vozíkov, kliny na rampe, kontrola počtu a poškodenia a SLA uloženia.",
   "logistics-supply.policy.warehouse-safety-receiving-sop.body":
-    "# Postup bezpečnosti skladu a príjmu (SOP)\n\n## 1. Rampa a vozíky\n- Zaistite kolesá návesu klinmi a overte zámok rampy pred vjazdom vozíka do kontajnera.\n- Povinné sú reflexné vesty a bezpečnostná obuv. Chodci zostanú na vyznačených trasách.\n\n## 2. Príjem a rozdiely\n- Pred podpisom porovnajte čísla plomb, počet paliet a stav kartónov s náložným listom (BoL).\n- Odfoťte chýbajúci či poškodený tovar na rampe, poznačte výnimky na doklad o dodaní (PoD) a do 2 hodín otvorte hlásenie.\n- Sken WMS a uloženie dokončite do 8 pracovných hodín od príjmu.",
+    "# Postup bezpečnosti skladu a príjmu (SOP)\n\n## 1. Rampa a vozíky\n- Zaistite kolesá návesu klinmi a overte zámok rampy pred vjazdom vozíka do kontajnera.\n- Povinné sú reflexné vesty a bezpečnostná obuv. Chodci zostávajú na vyznačených trasách.\n\n## 2. Príjem a rozdiely\n- Pred podpisom porovnajte čísla plomb, počet paliet a stav kartónov s nákladným listom (BoL).\n- Odfoťte chýbajúci či poškodený tovar na rampe, poznačte nezrovnalosti na doklade o dodaní (PoD) a do 2 hodín podajte hlásenie.\n- Naskenovanie do WMS a uloženie dokončite do 8 pracovných hodín od príjmu.",
   "logistics-supply.policy.carrier-sla-claims-policy.title": "Pravidlá SLA dopravcov a prepravných reklamácií",
   "logistics-supply.policy.carrier-sla-claims-policy.summary":
     "Včasnosť, výstrahy teploty a úschovy, lehoty reklamácií a hodnotenie dopravcov.",
   "logistics-supply.policy.carrier-sla-claims-policy.body":
-    "# Pravidlá SLA dopravcov a prepravných reklamácií\n\n## 1. Normy služieb\n- SLA včasného vyzdvihnutia a dodania aspoň 97 % na hlavných trasách a 99 % pri exprese.\n- Dopravca odovzdá skeny etáp (prevzatie, preprava, doručovanie, PoD) do 4 hodín od udalosti.\n\n## 2. Reklamácie a naliehavé presmerovanie\n- Stratu či škodu reklamujte do 5 pracovných dní od dodania s fotkami, obchodnou faktúrou a poznámkami v PoD.\n- Naliehavá letecká alebo vyhradená kamiónová preprava nad 5 000 USD vyžaduje súhlas riaditeľa dodávateľského reťazca pred odoslaním.",
+    "# Pravidlá SLA dopravcov a prepravných reklamácií\n\n## 1. Normy služieb\n- SLA včasného vyzdvihnutia a dodania aspoň 97 % na hlavných trasách a 99 % pri exprese.\n- Dopravca odovzdá skeny etáp (prevzatie, preprava, doručovanie, PoD) do 4 hodín od udalosti.\n\n## 2. Reklamácie a naliehavé presmerovanie\n- Stratu či škodu reklamujte do 5 pracovných dní od dodania s fotografiami, obchodnou faktúrou a poznámkami v PoD.\n- Naliehavá letecká alebo vyhradená kamiónová preprava nad 5 000 USD vyžaduje súhlas riaditeľa dodávateľského reťazca pred odoslaním.",
   "logistics-supply.policy.cold-chain-customs-compliance.title": "Štandard cyklickej inventúry a colných dokladov",
   "logistics-supply.policy.cold-chain-customs-compliance.summary":
     "Periodicita ABC, vyrovnanie strát, kódy HS a archív vývozu.",
   "logistics-supply.policy.cold-chain-customs-compliance.body":
-    "# Štandard cyklickej inventúry a colných dokladov\n\n## 1. Inventúra ABC\n- Počítajte SKU A mesačne, B štvrťročne a C polročne. Presnosť evidencie aspoň 99,5 %.\n- Úpravy nad 2 500 USD preverí vedúci skladu a oznámi financiám.\n\n## 2. Clo a obchod\n- Overte colné kódy HS, krajinu pôvodu a sumy obchodnej faktúry aspoň 24 hodín pred medzinárodným odovzdaním.\n- Colné vyhlásenia, baliace zoznamy a osvedčenia pôvodu uchovajte 5 rokov.",
+    "# Štandard cyklickej inventúry a colných dokladov\n\n## 1. Inventúra ABC\n- Počítajte SKU A mesačne, B štvrťročne a C polročne. Presnosť evidencie aspoň 99,5 %.\n- Úpravy nad 2 500 USD preverí vedúci skladu a oznámi financiám.\n\n## 2. Clo a obchod\n- Overte colné kódy HS, krajinu pôvodu a sumy obchodnej faktúry aspoň 24 hodín pred medzinárodným odovzdaním.\n- Colné vyhlásenia, baliace zoznamy a osvedčenia pôvodu uchovávajte 5 rokov.",
   "logistics-supply.skill.shipment-delay-escalation.name": "Eskalácia meškania zásielok",
   "logistics-supply.skill.shipment-delay-escalation.description":
-    "Na správu o eskalácii meškania zásielky alebo plán dobehnutia meškajúcej prepravy.",
+    "Na správu o eskalácii meškania zásielky alebo plán nápravy meškajúcej prepravy.",
   "logistics-supply.skill.shipment-delay-escalation.instructions":
     "Zhrň meškajúce zásielky podľa ID zásielky a objednávky (PO), príčiny (dopravca, colnica, rampa), vplyvu na klienta či výrobu, možností nápravy (príplatok a nová ETA) a okamžitých krokov zodpovedných osôb. Zvýrazni zrýchlenia vyžadujúce súhlas riaditeľa.",
   "logistics-supply.skill.supplier-sla-audit.name": "Audit SLA dodávateľov",
@@ -483,18 +483,18 @@ export default {
   "construction-engineering.policy.jobsite-hse-manual.summary":
     "Denné porady, povolenia, ochrana pred pádom a pri výkopoch a právo zastaviť práce.",
   "construction-engineering.policy.jobsite-hse-manual.body":
-    "# Príručka bezpečnosti HSE na stavbe\n\n## 1. Zaškolenie a kontroly\n- Zákaz vstupu bez školenia HSE, prilby, reflexnej vesty a obuvi s oceľovou špicou.\n- Majster začne každú zmenu zaznamenanou 10-minútovou poradou o žeriavoch, výkopoch a rizikách počasia.\n\n## 2. Pracovné povolenie (PTW) pri vysokom riziku\n- Výkopy nad 1,5 m, práca nad 2 m, práce za tepla a ťažké zdvihy vyžadujú denné PTW spolupodpísané pracovníkom HSE stavby.\n- Každý pracovník či dozor môže pri nebezpečenstve ihneď zastaviť prácu. Takmer nehody či úrazy hláste do 1 hodiny.",
+    "# Príručka bezpečnosti HSE na stavbe\n\n## 1. Zaškolenie a kontroly\n- Zákaz vstupu bez školenia HSE, prilby, reflexnej vesty a obuvi s oceľovou špicou.\n- Majster začne každú zmenu zaznamenanou 10-minútovou poradou o žeriavoch, výkopoch a rizikách počasia.\n\n## 2. Pracovné povolenie (PTW) pri vysokom riziku\n- Výkopy nad 1,5 m, práca vo výške nad 2 m, práce za tepla a ťažké zdvihy vyžadujú denné PTW spolupodpísané pracovníkom HSE stavby.\n- Každý pracovník či dozor môže pri nebezpečenstve ihneď zastaviť prácu. Takmer nehody či úrazy hláste do 1 hodiny.",
   "construction-engineering.policy.variation-order-policy.title": "Pravidlá zmenových príkazov a kontroly zmien",
   "construction-engineering.policy.variation-order-policy.summary":
     "Písomný pokyn, ocenenie nákladov a času do 7 dní, overenie QS a platobné osvedčenia.",
   "construction-engineering.policy.variation-order-policy.body":
-    "# Pravidlá zmenových príkazov a kontroly zmien\n\n## 1. Bez ústnych zmien\n- Nevykonávajte práce nad rámec zmluvy bez písomného pokynu inžiniera či núdzovej bezpečnostnej smernice.\n- Predbežné náklady a vplyv na kritickú cestu predložte do 7 kalendárnych dní od pokynu.\n\n## 2. Ocenenie a potvrdenie\n- Hlavný rozpočtár ocení každý príkaz (VO) najprv zmluvnými sadzbami BOQ, prípadne jasným rozpisom nových sadzieb z 3 ponúk.\n- Príkazy a priebežné platobné osvedčenia (IPC) nad 25 000 USD schvaľuje riaditeľ projektu pred vydaním klientovi alebo subdodávateľovi.",
+    "# Pravidlá zmenových príkazov a kontroly zmien\n\n## 1. Bez ústnych zmien\n- Nevykonávajte práce nad rámec zmluvy bez písomného pokynu inžiniera či núdzovej bezpečnostnej smernice.\n- Predbežné náklady a vplyv na kritickú cestu predložte do 7 kalendárnych dní od pokynu.\n\n## 2. Ocenenie a potvrdenie\n- Vedúci rozpočtár ocení každý príkaz (VO) najprv zmluvnými sadzbami BOQ, prípadne jasným rozpisom nových sadzieb z 3 ponúk.\n- Príkazy a priebežné platobné osvedčenia (IPC) nad 25 000 USD schvaľuje riaditeľ projektu pred vydaním klientovi alebo subdodávateľovi.",
   "construction-engineering.policy.subcontractor-qa-handover.title":
     "Štandard kvalifikácie subdodávateľov a kontroly kvality",
   "construction-engineering.policy.subcontractor-qa-handover.summary":
     "Licencie a poistenie, podpisy QA, lehoty RFI a uzavretie chýb.",
   "construction-engineering.policy.subcontractor-qa-handover.body":
-    "# Štandard kvalifikácie subdodávateľov a kontroly kvality\n\n## 1. Kvalifikácia pred nástupom\n- Pred pokynom na začatie overte licencie, úrazové poistenie a históriu HSE.\n\n## 2. Kontrolné body a chyby\n- Skryté práce (výstuž, izolácia, tlakové skúšky MEP) vyžadujú písomné schválenie QA a datované fotografie pred betonážou či uzavretím.\n- Chyby odovzdania sledujte centrálne so 7-dňovým SLA nápravy pred uvoľnením zádržného.",
+    "# Štandard kvalifikácie subdodávateľov a kontroly kvality\n\n## 1. Kvalifikácia pred nástupom\n- Pred pokynom na začatie overte licencie, úrazové poistenie a históriu HSE.\n\n## 2. Kontrolné body a chyby\n- Skryté práce (výstuž, izolácia, tlakové skúšky MEP) vyžadujú písomné schválenie QA a datované fotografie pred betonážou či uzavretím.\n- Chyby pri odovzdaní sledujte centrálne so 7-dňovou lehotou (SLA) na nápravu pred uvoľnením zádržného.",
   "construction-engineering.skill.site-daily-progress.name": "Denná správa o postupe stavby",
   "construction-engineering.skill.site-daily-progress.description":
     "Na denný súhrn postupu stavby z denníkov majstra a poznámok z kontrol.",
@@ -527,12 +527,12 @@ export default {
   "healthcare-clinic.policy.patient-privacy-policy.summary":
     "Minimálny prístup, overenie totožnosti, odstránenie identifikátorov a hlásenie únikov.",
   "healthcare-clinic.policy.patient-privacy-policy.body":
-    "# Pravidlá súkromia pacientov a práce so záznamami\n\n## 1. Nevyhnutný prístup\n- Len na aktuálnu liečbu, fakturáciu alebo povolený audit kvality. Nevyhľadávajte rodinu, kolegov ani nepridelených pacientov.\n- Pred vydaním výsledkov alebo úpravou kontaktov overte celé meno a dátum narodenia.\n\n## 2. Bezpečná komunikácia a úniky\n- Identifikovateľné údaje (PHI) nepatria do všeobecného četu, nešifrovaných súkromných zariadení ani pokynov externej AI.\n- Omyl pri odoslaní, stratu karty či neoprávnený prístup hláste poverencovi súkromia do 2 hodín.",
+    "# Pravidlá súkromia pacientov a práce so záznamami\n\n## 1. Nevyhnutný prístup\n- Len na aktuálnu liečbu, fakturáciu alebo povolený audit kvality. Nevyhľadávajte rodinu, kolegov ani nepridelených pacientov.\n- Pred vydaním výsledkov alebo úpravou kontaktov overte celé meno a dátum narodenia.\n\n## 2. Bezpečná komunikácia a úniky\n- Identifikovateľné údaje (PHI) nepatria do všeobecného četu, na nešifrované súkromné zariadenia ani do pokynov pre externú AI.\n- Omyl pri odoslaní, stratu karty či neoprávnený prístup hláste pracovníkovi pre dodržiavanie ochrany súkromia do 2 hodín.",
   "healthcare-clinic.policy.clinical-sterilization-sop.title": "Postup klinickej kvality a sterilizácie (SOP)",
   "healthcare-clinic.policy.clinical-sterilization-sop.summary":
-    "Hygiena rúk, príprava ambulancie, spórové skúšky autoklávu, ostré odpady a audity.",
+    "Hygiena rúk, príprava ambulancie, spórové skúšky autoklávu, ostrý odpad a audity.",
   "healthcare-clinic.policy.clinical-sterilization-sop.body":
-    "# Postup klinickej kvality a sterilizácie (SOP)\n\n## 1. Prevencia infekcií a príprava\n- Pred každým pacientom aj po ňom použite alkoholovú dezinfekciu rúk alebo mydlo.\n- Medzi pacientmi dezinfikujte ležadlá, manžety a často dotýkané povrchy nemocničným prípravkom.\n\n## 2. Sterilizácia a ostré predmety\n- Zapíšte každý cyklus autoklávu a výsledky chemických prúžkov. Týždenne robte biologické spórové testy a pri zlyhaní indikátora izolujte náplň.\n- Pri ryske 3/4 uzavrite a vymeňte nádoby na ostrý odpad.",
+    "# Postup klinickej kvality a sterilizácie (SOP)\n\n## 1. Prevencia infekcií a príprava\n- Pred každým pacientom aj po ňom použite alkoholovú dezinfekciu rúk alebo mydlo.\n- Medzi pacientmi dezinfikujte ležadlá, manžety a často dotýkané povrchy nemocničným dezinfekčným prípravkom.\n\n## 2. Sterilizácia a ostré predmety\n- Zapíšte každý cyklus autoklávu a výsledky chemických prúžkov. Týždenne robte biologické spórové testy a pri zlyhaní indikátora izolujte náplň.\n- Pri ryske 3/4 uzavrite a vymeňte nádoby na ostrý odpad.",
   "healthcare-clinic.policy.medication-cold-chain-policy.title":
     "Pravidlá zachovania chladiaceho reťazca liekov a hlásenia incidentov nadriadeným",
   "healthcare-clinic.policy.medication-cold-chain-policy.summary":
@@ -548,11 +548,11 @@ export default {
   "healthcare-clinic.skill.patient-faq-draft.description":
     "Na zrozumiteľné pokyny na prípravu pacienta, ordinačné hodiny alebo časté otázky k príjmu.",
   "healthcare-clinic.skill.patient-faq-draft.instructions":
-    "Napíš jasné, jednoduché a empatické pokyny o príprave pred návštevou, čo priniesť, príjme a čakaní, základoch platieb a poistenia a kedy vyhľadať naliehavú pomoc. Pripomeň, že klinické pokyny pred distribúciou schvaľuje medicínsky riaditeľ.",
+    "Napíš jasné, jednoduché a empatické pokyny o tom, ako sa pripraviť na návštevu, čo si priniesť, ako prebieha príjem a čakanie, aké sú základy platieb a poistenia a kedy vyhľadať naliehavú pomoc. Pripomeň, že klinické pokyny pred distribúciou schvaľuje medicínsky riaditeľ.",
   "education-training.name": "Vzdelávacia a školiaca inštitúcia",
   "education-training.tagline": "Akademické štandardy, sledovanie prijímania, tvorba osnov a správa skupín.",
   "education-training.description":
-    "Nastaví osnovy a lektorov, prijímanie a zápis, podporu študentov a areál, roly dekana, prijímacieho pracovníka a koordinátora, zručnosti osnov a skupín, schvaľovanie kurzov a refundácií i vzory zápisov a plánov. Zdieľaný disk „Pravidlá“ pokrýva hodnotenie, správanie, refundácie a štandardy kurzov. Pravidlá, šablóny a normy sú pre všetkých len na čítanie s riadeným zverejňovaním.",
+    "Nastaví osnovy a lektorov, prijímanie a zápis, podporu študentov a areál, roly dekana, prijímacieho pracovníka a koordinátora, zručnosti pre tvorbu osnov a správu skupín, schvaľovanie kurzov a vrátenia školného i šablóny zápisov a plánov. Zdieľaný disk „Pravidlá“ pokrýva hodnotenie, správanie, vrátenie školného a štandardy kurzov. Pravidlá, šablóny a normy sú pre všetkých len na čítanie s riadeným zverejňovaním.",
   "education-training.audience": "Školy, podnikové akadémie a odborné školiace strediská",
   "education-training.department.edu-faculty": "Osnovy a lektori",
   "education-training.department.edu-admissions": "Prijímanie a zápis",
@@ -571,7 +571,7 @@ export default {
   "education-training.policy.academic-grading-policy.summary":
     "Minimálna účasť, transparentné kritériá hodnotenia, lehota na opravu úloh (SLA) a akademická čestnosť.",
   "education-training.policy.academic-grading-policy.body":
-    "# Pravidlá akademických štandardov a hodnotenia\n\n## 1. Transparentné hodnotenie a lehota na spätnú väzbu (SLA)\n- V každom sylabe sa musia pred prvým dňom výučby skupiny zverejniť váhy a kritériá hodnotenia.\n- Vyučujúci vrátia ohodnotené úlohy s písomnými pripomienkami do 5 pracovných dní od odovzdania.\n\n## 2. Ukončenie štúdia a akademická čestnosť\n- Ak neboli schválené osobitné úpravy, získanie certifikátu vyžaduje účasť aspoň 80 % a vážený výsledok aspoň 75 %.\n- Plagiátorstvo alebo neoprávnené vydávanie sa za inú osobu preskúma dekan pre vzdelávanie a jasne vysvetlí právo na odvolanie.",
+    "# Pravidlá akademických štandardov a hodnotenia\n\n## 1. Transparentné hodnotenie a lehota na spätnú väzbu (SLA)\n- V každom sylabe sa musia pred prvým dňom výučby skupiny zverejniť váhy a kritériá hodnotenia.\n- Vyučujúci vrátia ohodnotené úlohy s písomnými pripomienkami do 5 pracovných dní od odovzdania.\n\n## 2. Ukončenie štúdia a akademická čestnosť\n- Ak neboli schválené osobitné úpravy, získanie certifikátu vyžaduje účasť aspoň 80 % a vážený výsledok aspoň 75 %.\n- Plagiátorstvo alebo neoprávnené vydávanie sa za inú osobu preskúma dekan pre štúdium a jasne vysvetlí právo na odvolanie.",
   "education-training.policy.student-conduct-refund-policy.title":
     "Kódex správania študentov a pravidlá vrátenia školného",
   "education-training.policy.student-conduct-refund-policy.summary":
@@ -582,7 +582,7 @@ export default {
   "education-training.policy.faculty-prep-materials-guide.summary":
     "Kontrola pilotného sylabu pred spustením, pravidlá prístupnosti, vlastníctvo práv duševného vlastníctva a aktualizácia NPS po skončení kurzu skupiny.",
   "education-training.policy.faculty-prep-materials-guide.body":
-    "# Štandard schvaľovania kurzov a učebných materiálov\n\n## 1. Kontrola pripravenosti nového kurzu\n- Najmenej 30 dní pred otvorením prihlášok predložte dekanovi pre vzdelávanie na schválenie osnovu kurzu, vzdelávacie výstupy, plán hodnotenia a životopis vyučujúceho.\n\n## 2. Materiály a neustále zlepšovanie\n- Používajte médiá so správnou licenciou a čitateľné písmo na snímkach (aspoň 18 bodov). Do 10 pracovných dní od skončenia kurzu skupiny vyhodnoťte NPS a ukazovatele dokončenia a naplánujte aktualizáciu učebných osnov.",
+    "# Štandard schvaľovania kurzov a učebných materiálov\n\n## 1. Kontrola pripravenosti nového kurzu\n- Najmenej 30 dní pred otvorením prihlášok predložte dekanovi pre štúdium na schválenie osnovu kurzu, vzdelávacie výstupy, plán hodnotenia a životopis vyučujúceho.\n\n## 2. Materiály a neustále zlepšovanie\n- Používajte médiá so správnou licenciou a čitateľné písmo na snímkach (aspoň 18 bodov). Do 10 pracovných dní od skončenia kurzu skupiny vyhodnoťte NPS a ukazovatele dokončenia a naplánujte aktualizáciu učebných osnov.",
   "education-training.skill.syllabus-lesson-outline.name": "Osnova kurzu a plán hodín",
   "education-training.skill.syllabus-lesson-outline.description":
     "Na tvorbu osnovy kurzu alebo týždenného plánu hodín podľa vzdelávacích cieľov.",
@@ -592,11 +592,11 @@ export default {
   "education-training.skill.cohort-progress-digest.description":
     "Na súhrn dochádzky, dokončenia úloh a ohrozených účastníkov skupiny.",
   "education-training.skill.cohort-progress-digest.instructions":
-    "Zhrň dochádzku a mieru dokončenia úloh oproti cieľom, študijné úspechy, ohrozených účastníkov (anonymizované ID a konkrétna pomoc), blízke termíny a následné kroky lektorov a organizátorov.",
+    "Zhrň dochádzku a mieru dokončenia úloh oproti cieľom, študijné úspechy, ohrozených účastníkov (anonymizované ID a konkrétnu pomoc), blížiace sa termíny a následné kroky lektorov a organizátorov.",
   "simulated-company.name": "Úplná ukážka Northstar Meridian",
-  "simulated-company.tagline": "Dva dátumy, jedno obnovenie. Majú financie vystaviť faktúru na 13 750 USD?",
+  "simulated-company.tagline": "Dva dátumy, jedno obnovenie. Má finančné oddelenie vystaviť faktúru na 13 750 USD?",
   "simulated-company.description":
-    "S predajom porovnajte objednávku a dodatok, s financiami overte prognózu a s vývojom dátum spustenia. Vzory zahŕňajú poznámku, funkčnú tabuľku a šesť snímok. Voliteľný zdieľaný disk „Pravidlá“ používa riadené zverejňovanie.",
+    "Porovnajte objednávku a dodatok s predajom, overte prognózu s financiami a dátum spustenia s vývojom. Šablóny zahŕňajú poznámku, funkčnú tabuľku a šesť snímok. Voliteľný zdieľaný disk „Pravidlá“ používa riadené zverejňovanie.",
   "simulated-company.audience": "Ukážky produktu, školenia a testovacie prostredia na hodnotenie AI",
   "simulated-company.department.sim-dept-sales": "Predaj",
   "simulated-company.department.sim-dept-finance": "Financie",
@@ -621,7 +621,7 @@ export default {
     "# Pravidlá ciest a výdavkov Northstar Meridian\n\n## 1. Doklady a limit ubytovania\n- Každý výdavok nad 25 USD vyžaduje doklad s rozpisom položiek.\n- Štandardný limit ubytovania je 250 USD za noc bez daní.\n\n## 2. Postúpenie a audítorské kontroly\n- Žiadosti nad 2 000 USD sa automaticky postúpia finančnému partnerovi.\n- Pri predbežnej kontrole sa automaticky označia duplicitné doklady a rozdelené žiadosti.",
   "simulated-company.policy.sim-doc-msa-playbook.title": "Príručka smerovania kontroly zmlúv",
   "simulated-company.policy.sim-doc-msa-playbook.summary":
-    "Štandardné NDA smerujú na podporu predaja. Zmluvy nad 50 000 USD alebo s osobitnými ustanoveniami o zodpovednosti idú právnikom a financiám.",
+    "Štandardné NDA smerujú na podporu predaja. Zmluvy nad 50 000 USD alebo s osobitnými ustanoveniami o zodpovednosti smerujú na právne a finančné oddelenie.",
   "simulated-company.policy.sim-doc-msa-playbook.body":
     "# Príručka smerovania kontroly zmlúv\n\n## 1. Štandardný postup\n- Štandardné vzájomné NDA bez úprav smerujú priamo na podporu predaja na podpis v ten istý deň.\n\n## 2. Postúpenie právnikom a financiám\n- Zmluvy od 50 000 USD alebo s osobitnými ustanoveniami o odškodnení či zodpovednosti smerujú na spoločné schválenie právnemu poradcovi a finančnému partnerovi.",
   "simulated-company.policy.sim-doc-remote-security.title": "Príručka práce na diaľku a informačnej bezpečnosti",
@@ -633,12 +633,12 @@ export default {
   "simulated-company.skill.northstar-expense-prereview.description":
     "Na predbežnú kontrolu náhrady výdavkov Northstar Meridian podľa firemných limitov na cesty a výdavky.",
   "simulated-company.skill.northstar-expense-prereview.instructions":
-    "Použi pravidlá Northstar Meridian. Nad 25 USD vyžaduj doklad, hotel do 250 USD za noc, nad 2 000 USD postúp finančnému partnerovi a označ duplicitné doklady. Jasne zdôvodni schválenie, označenie alebo postúpenie.",
+    "Použi pravidlá Northstar Meridian. Nad 25 USD vyžaduj doklad, ubytovanie do 250 USD za noc, nad 2 000 USD postúp finančnému partnerovi a označ duplicitné doklady. Jasne zdôvodni schválenie, označenie alebo postúpenie.",
   "simulated-company.skill.northstar-contract-router.name": "Triedenie zmlúv Northstar",
   "simulated-company.skill.northstar-contract-router.description":
     "Na zatriedenie a postúpenie klientskej zmluvy podľa pravidiel Northstar Meridian.",
   "simulated-company.skill.northstar-contract-router.instructions":
-    "Over typ, celkovú hodnotu a zmeny náhrady škody či zodpovednosti. Bežné NDA pošli podpore predaja, osobitné náhrady alebo obchody od 50 000 USD právnemu poradcovi a finančnému partnerovi.",
+    "Over typ, celkovú hodnotu a zmeny ustanovení o odškodnení či zodpovednosti. Bežné NDA pošli podpore predaja, osobitné ustanovenia o odškodnení alebo obchody od 50 000 USD právnemu poradcovi a finančnému partnerovi.",
   "simulated-company.skill.northstar-weekly-exec-brief.name": "Pondelková správa pre vedenie Northstar",
   "simulated-company.skill.northstar-weekly-exec-brief.description":
     "Na pondelkovú správu pre vedenie o obchodných príležitostiach a finančných schváleniach.",
@@ -665,10 +665,10 @@ export default {
   "small-team.case.title": "Aktivácia pilotných tímov",
   "small-team.case.question": "Dokážeme do piatka dosiahnuť 50 aktívnych tímov?",
   "small-team.case.evidence":
-    "Zoznam spustenia počíta registrácie. Aktívny tím potrebuje zdieľaný súbor a druhého editora. Šesť samostatne registrovaných tímov sa zastavilo na obrazovke pozvánky.",
+    "Prehľad spustenia počíta registrácie. Aktívny tím potrebuje zdieľaný súbor a druhého editora. Šesť samostatne registrovaných tímov sa zastavilo na obrazovke pozvánky.",
   "small-team.case.decision": "Pred nákupom ďalšej návštevnosti usporiadajte dve skupinové úvodné školenia.",
   "small-team.case.owner":
-    "Tím pre rast vedie vo štvrtok dve školenia. Produktový tím sleduje, kde druhý editor končí.",
+    "Tím pre rast vedie vo štvrtok dve školenia. Produktový tím sleduje, v ktorom kroku druhý editor odchádza.",
   "small-team.case.check": "Piatok · Spočítajte tímy s dvoma editormi.",
   "small-team.case.handoff":
     "Pošlite zostávajúce ID tímov oddeleniu pre úspech zákazníkov. Ak niektorá skupina nedosiahne minimum, pokračujte v pilotnej fáze.",
@@ -743,7 +743,7 @@ export default {
     "Celkový priemer skrýva zlyhania pri platbe. Každý koncový bod má vlastný limit chýb na 10 000 volaní. Oprava vyrovnávacej pamäte je pripravená na opakovaný test.",
   "engineering.case.decision": "Zostaňte na 5 %, kým neprejdú všetky koncové body.",
   "engineering.case.owner":
-    "Službukonajúci inžinier prehrá porovnateľný 15-minútový úsek. Vedúci nasadenia porovná platbu a vyhľadávanie oddelene.",
+    "Službukonajúci inžinier znova prehrá porovnateľný 15-minútový úsek. Vedúci nasadenia porovná platbu a vyhľadávanie oddelene.",
   "engineering.case.check": "Pred rozšírením musia byť dva úseky bez prekročenia limitu.",
   "engineering.case.handoff":
     "Priložte oba záznamy sledovania k RFC-27. Ak vyhľadávanie stále prekračuje limit, ponechajte pôvodnú trasu a pred ďalším nasadením určte zodpovednú osobu.",
@@ -765,10 +765,10 @@ export default {
   "sales-support.case.title": "Prognóza obnovy zmlúv",
   "sales-support.case.question": "Prekročí vážený ARR za štvrťrok 200 000 USD?",
   "sales-support.case.evidence":
-    "Rozšírenie Bluepeak o 200 miest čaká na prevzatie práce podpory. Kupujúci potrebuje pred poradou nákupu dôkaz o vyriešení problému s exportom.",
+    "Rozšírenie pre Bluepeak o 200 miest čaká na odovzdanie zo strany podpory. Kupujúci potrebuje pred nákupnou poradou dôkaz o vyriešení problému s exportom.",
   "sales-support.case.decision": "Pred zvýšením pravdepodobnosti úspechu znova otestujte export.",
   "sales-support.case.owner":
-    "Podpora v utorok zopakuje test. Správca účtu priloží k príležitosti dôkaz o prevzatí a dátum stretnutia kupujúceho.",
+    "Podpora v utorok zopakuje test. Správca účtu priloží k príležitosti dôkaz o prevzatí a termín stretnutia s kupujúcim.",
   "sales-support.case.check": "Piatok · Oddeľte obchodné príležitosti od zmluvného ARR.",
   "sales-support.case.handoff":
     "Vynásobte miesta ročnou cenou a pravdepodobnosťou. Pri oneskorení prevzatia sa vráťte na 40 %. Podpora obchodov naďalej preveruje každú zľavu.",
@@ -796,7 +796,7 @@ export default {
     "IT do piatka naskenuje štyri miestne štítky. Personalisti overia pridelenie mentorov a súkromne pošlú časy prevzatia.",
   "hr-admin.case.check": "Pondelok · Overte prevzatie majetku podľa tímov.",
   "hr-admin.case.handoff":
-    "Zostávajúci nedostatok nahláste správe. Vrátenia evidujte v registri výpožičiek, aby ste predišli dvojitému prideleniu.",
+    "Zostávajúci nedostatok nahláste oddeleniu správy. Vrátenia evidujte v registri výpožičiek, aby ste predišli dvojitému prideleniu.",
   "hr-admin.case.metric": "Chýbajúce zariadenia",
   "hr-admin.case.speaker.0": "Vedúci personalistiky",
   "hr-admin.case.speaker.1": "Náborár",
@@ -818,7 +818,7 @@ export default {
     "Ponuka hostingu zahŕňa neaktívne účty. Export za 30 dní ukazuje 280 aktívnych licencií. Dodávateľ ponúka do termínu oznámenia minimum 300 miest.",
   "legal-procurement.case.decision": "Písomne požiadajte o dodatok na 300 miest.",
   "legal-procurement.case.owner":
-    "Nákup zosúladí účty služieb pred 15. novembrom. Právnici porovnajú upravenú dobu, oznámenie o obnove a doložku o vrátení údajov.",
+    "Nákup zosúladí servisné účty pred 15. novembrom. Právnici porovnajú upravené obdobie, oznámenie o obnove a doložku o vrátení údajov.",
   "legal-procurement.case.check": "Pred obnovením · Overte oba podpisy.",
   "legal-procurement.case.handoff":
     "K revízii zmluvy priložte verziu s vyznačenými zmenami a správu o využití. Ak dodatok nie je podpísaný, oznámte financiám pôvodný záväzok.",
@@ -840,7 +840,7 @@ export default {
   "retail-ops.case.title": "Víkendová akcia",
   "retail-ops.case.question": "Môže predajňa Východ pokračovať v akcii?",
   "retail-ops.case.evidence":
-    "Východ má 480 potvrdených objednávok, ale len 300 predajných kusov. Centrálny sklad má 150 voľných kusov. Vratky čakajúce na kontrolu sa nezapočítavajú.",
+    "Východ má 480 potvrdených objednávok, ale len 300 kusov na predaj. Centrálny sklad má 150 voľných kusov. Vratky čakajúce na kontrolu sa nezapočítavajú.",
   "retail-ops.case.decision": "Presuňte 150 kusov a obmedzte nové objednávky.",
   "retail-ops.case.owner":
     "Oddelenie tovaru rezervuje zásoby podľa SKU do 16:00. Vedúci predajne overí dodávky a prepočíta tovar v regáloch.",
@@ -855,7 +855,7 @@ export default {
   "retail-ops.case.speaker.4": "Manažér kampane",
   "retail-ops.case.column.0": "Predajňa",
   "retail-ops.case.column.1": "Objednávky",
-  "retail-ops.case.column.2": "Predajné",
+  "retail-ops.case.column.2": "Na predaj",
   "retail-ops.case.column.3": "USD/kus",
   "retail-ops.case.row.3": "Východ",
   "retail-ops.case.row.4": "Západ",
@@ -890,7 +890,7 @@ export default {
   "marketing-brand.case.title": "Rozpočet na uvedenie",
   "marketing-brand.case.question": "Rozšíriť platené vyhľadávanie alebo opraviť cieľovú stránku?",
   "marketing-brand.case.evidence":
-    "Počet záujemcov z vyhľadávania vzrástol, ale platené objednávky stagnujú. Test platby má pri rovnakých výdavkoch dosiahnuť 340 priradených objednávok bez zrušených.",
+    "Počet záujemcov z vyhľadávania vzrástol, ale platené objednávky stagnujú. Test pokladne má pri rovnakých výdavkoch dosiahnuť 340 priradených objednávok bez zrušených.",
   "marketing-brand.case.decision": "Otestujte novú stránku s aktuálnym rozpočtom.",
   "marketing-brand.case.owner":
     "Tím pre rast náhodne rozdelí vhodné návštevy. Analytici skontrolujú duplicitné priradenia a porovnajú ID objednávok s refundáciami.",
@@ -916,7 +916,7 @@ export default {
   "logistics-supply.case.question": "Objednať expresnú prepravu pred uzávierkou?",
   "logistics-supply.case.evidence":
     "Rampa 3 sa zatvára o 17:30. Severná trasa môže získať späť 32 paletových miest z meškajúceho nákladného auta. Expresné vozidlo odvezie 16 paliet.",
-  "logistics-supply.case.decision": "Pred objednaním expresu potvrďte spiatočné vozidlo.",
+  "logistics-supply.case.decision": "Pred objednaním expresnej prepravy potvrďte spiatočné vozidlo.",
   "logistics-supply.case.owner":
     "Dispečing o 16:30 overí ID vozidiel a paletové miesta. Nákup získa ponuku od schváleného dopravcu.",
   "logistics-supply.case.check": "17:00 · Uzavrite zoznam zásielok.",
@@ -956,7 +956,7 @@ export default {
   "construction-engineering.case.column.0": "Položka BOQ",
   "construction-engineering.case.column.1": "Nárokované",
   "construction-engineering.case.column.2": "Podpísané",
-  "construction-engineering.case.column.3": "USD/kus",
+  "construction-engineering.case.column.3": "USD/jedn.",
   "construction-engineering.case.row.3": "Fasáda m²",
   "construction-engineering.case.row.4": "Dlažba m²",
   "construction-engineering.case.row.5": "Kábel m",
@@ -965,7 +965,7 @@ export default {
   "healthcare-clinic.case.title": "Doplnenie zásob kliniky",
   "healthcare-clinic.case.question": "Koľko celých kartónov má nákup objednať?",
   "healthcare-clinic.case.evidence":
-    "Napočítalo sa len 96 škatúľ rukavíc z cieľových 120. Zapečatená dodávka 18 škatúľ čaká na príjem. Nezapočítavajte ju, kým ju nepotvrdí skladník.",
+    "Napočítali sme len 96 škatúľ rukavíc z cieľových 120. Zapečatená dodávka 18 škatúľ čaká na príjem. Nezapočítavajte ju, kým ju nepotvrdí skladník.",
   "healthcare-clinic.case.decision": "Pred vystavením objednávky overte dodávku.",
   "healthcare-clinic.case.owner":
     "Skladník skontroluje šaržu, exspiráciu a prijaté množstvá. Nákup prepočíta každú položku na celé kartóny podľa veľkosti balenia.",
@@ -1027,10 +1027,10 @@ export default {
   "small-team.decision.title": "Šesť čakajúcich pozvánok",
   "small-team.decision.question":
     "Šesť tímov potrebuje pomoc s pozvánkami. Na prvú ukážku sa zmestia tri tímy. Ktoré majú prednosť?",
-  "small-team.decision.options.0": "Tri tímy, ktorým dnes večer uplynie skúšobná doba",
+  "small-team.decision.options.0": "Tri tímy, ktorým dnes večer uplynie skúšobné obdobie",
   "small-team.decision.options.1": "Tri tímy, ktorých spolupracovníci sú online",
   "small-team.decision.finding":
-    "Tri pozvánky sa nepodarilo doručiť. Ďalšie tri prišli, ale spolupracovníci otvorili osobný pracovný priestor.",
+    "Tri pozvánky sa nepodarilo doručiť. Ďalšie tri prišli, ale spolupracovníci si otvorili osobný pracovný priestor.",
   "small-team.decision.arguments.0":
     "Mám nové e-mailové adresy. Zajtra tieto tri tímy stratia prístup k svojim skúšobným pracovným priestorom.",
   "small-team.decision.arguments.1":
@@ -1038,76 +1038,76 @@ export default {
   "small-team.decision.check":
     "Prijatie pozvánky je len prvým krokom. Skontrolujem úpravy druhej osoby v histórii verzií.",
   "small-team.decision.steps.0": "Sledujte šesť odkazov na pozvánky",
-  "small-team.decision.steps.1": "Nastavte poradie pre obe relácie",
+  "small-team.decision.steps.1": "Nastavte poradie pre obe stretnutia",
   "small-team.decision.steps.2": "Overte úpravy od šiestich spolupracovníkov",
   "small-team.decision.service": "Živá asistencia pri druhom tréningu",
-  "small-team.decision.terms": "Tréner môže dnes večer pokryť druhú skupinu. Plaťte len za zúčastnené tímy.",
+  "small-team.decision.terms": "Tréner môže dnes večer viesť druhú skupinu. Platíte len za zúčastnené tímy.",
   "small-team.portfolio.inbox": "Tím prijímania zákazníkov",
   "small-team.portfolio.blocked.title": "Atlas · Import kontaktov",
   "small-team.portfolio.blocked.update":
     "Importovali sme 980 z 1 000 kontaktov. Posledných 20 zdieľa e-mailovú adresu.",
   "small-team.portfolio.blocked.reply":
-    "Ide o pobočky tej istej spoločnosti. Môžeme použiť čísla obchodov na uchovanie oboch kontaktných mien?",
+    "Ide o pobočky tej istej spoločnosti. Môžeme použiť čísla obchodov na zachovanie oboch kontaktných mien?",
   "small-team.portfolio.blocked.steps.0": "Spustite testovací import",
   "small-team.portfolio.blocked.steps.1": "Porovnajte 20 záznamov pobočky",
   "small-team.portfolio.blocked.steps.2": "Overte všetkých 1 000 kontaktov",
   "small-team.portfolio.trial.title": "Samoobslužný sprievodca nastavením",
   "small-team.portfolio.trial.update":
     "Osem z desiatich testerov dokončilo nastavenie bez toho, aby nám zavolali. Minulý týždeň to urobili len traja.",
-  "small-team.portfolio.trial.reply": "Tí dvaja, čo volali, boli na mobile. Chýbajúci krok som zaznamenal na telefón.",
+  "small-team.portfolio.trial.reply": "Tí dvaja, čo volali, boli na mobile. Chýbajúci krok som nahral v telefóne.",
   "small-team.portfolio.trial.steps.0": "Zdokumentujte prvých päť minút nastavenia",
-  "small-team.portfolio.trial.steps.1": "Pozrite si desať testovacích jázd",
+  "small-team.portfolio.trial.steps.1": "Pozrite si desať testovacích spustení",
   "small-team.portfolio.trial.steps.2": "Zverejnite sprievodcu nastavením pre telefóny",
   "finance.decision.title": "S-418 · Neobjasnený rozdiel",
   "finance.decision.question":
     "Po vyrovnaní S-418 máme stále rozdiel 700 USD. O ktorý dokument by sme mali požiadať ako prvý?",
-  "finance.decision.options.0": "Bankové potvrdenie o mzdovej agende · 500 USD",
+  "finance.decision.options.0": "Bankové potvrdenie k mzdám · 500 USD",
   "finance.decision.options.1": "Podrobnosti o vrátenej dávke · 200 USD",
   "finance.decision.finding":
-    "Skontroloval som druhý bankový výpis. Mzdy sú krátke o 500 USD a vrátené platby prevyšujú celkovú sumu o 200 USD. Musíme preskúmať oba rozdiely oddelene.",
+    "Skontroloval som druhý bankový výpis. V mzdách chýba 500 USD a vrátené platby prevyšujú celkovú sumu o 200 USD. Musíme preskúmať oba rozdiely oddelene.",
   "finance.decision.arguments.0": "Banka prijme poslednú žiadosť pred poludním. Rozdiel v mzdách je väčší.",
   "finance.decision.arguments.1":
-    "Poskytovateľ vrátenia peňazí spustí novú dávku napoludnie. Stále môžeme získať pôvodné čísla transakcií.",
+    "Poskytovateľ vratiek spustí novú dávku napoludnie. Stále môžeme získať pôvodné čísla transakcií.",
   "finance.decision.check": "Pred účtovnou uzávierkou počkám na samostatné doklady k obom zápisom.",
   "finance.decision.steps.0": "Izolujte dva nezhodné účty",
   "finance.decision.steps.1": "Rozhodnite sa, ktorý dokument si vyžiadate ako prvý",
   "finance.decision.steps.2": "Zosúlaďujte oba účty, kým rozdiel nebude nula",
-  "finance.decision.service": "Naliehavé potvrdenie banky pre výplatnú pásku",
+  "finance.decision.service": "Naliehavé bankové potvrdenie k mzdám",
   "finance.decision.terms":
-    "Banka účtuje len vtedy, ak vráti podpísané potvrdenie o mzde pred cutout. Štandardná kópia príde zajtra.",
+    "Banka účtuje poplatok len vtedy, ak podpísané potvrdenie o mzdách dodá pred uzávierkou. Štandardná kópia príde zajtra.",
   "finance.portfolio.inbox": "Tím pre odsúhlasenie účtov",
   "finance.portfolio.blocked.title": "Riverside · Nepridelená platba",
   "finance.portfolio.blocked.update":
     "Banka dostala od Riverside 42 000 USD. Ich platobné oznámenie uvádza iba 36 000 USD.",
   "finance.portfolio.blocked.reply":
-    "Rozdiel 6000 USD zodpovedá vkladu. Môže predajný tím získať podpísanú objednávku predtým, ako uzavrieme účty?",
+    "Rozdiel 6 000 USD zodpovedá vkladu. Môže predajný tím získať podpísanú objednávku predtým, ako uzavrieme účty?",
   "finance.portfolio.blocked.steps.0": "Overte bankovú transakciu",
   "finance.portfolio.blocked.steps.1": "Získajte dôkaz o vklade",
   "finance.portfolio.blocked.steps.2": "Vyčistite prechodný účet",
   "finance.portfolio.trial.title": "Mesačná uzávierka · Duplicitné faktúry",
   "finance.portfolio.trial.update":
-    "Skontrolovali sme 320 faktúr a označili sme sedem párov. Päť sú znovu vydané potvrdenky.",
+    "Skontrolovali sme 320 faktúr a označili sme sedem párov. Päť z nich sú opakovane vystavené potvrdenky.",
   "finance.portfolio.trial.reply":
     "Dva zostávajúce páry som priradil k pôvodným nárokom. Oba duplikáty sú pozastavené.",
   "finance.portfolio.trial.steps.0": "Načítajte register výdavkov",
   "finance.portfolio.trial.steps.1": "Sledujte sedem párov faktúr",
   "finance.portfolio.trial.steps.2": "Schváľte zoznam nezrovnalostí",
-  "manufacturing.decision.title": "Dávka 412 · Sledovanie sériového čísla",
+  "manufacturing.decision.title": "Šarža 412 · Sledovanie sériového čísla",
   "manufacturing.decision.question":
-    "Na dokončenie série 412 zostáva 18 minút. Šesť štítkov sa nedá načítať. Ako ich overíme?",
+    "Na dokončenie šarže 412 zostáva 18 minút. Šesť štítkov sa nedá načítať. Ako ich overíme?",
   "manufacturing.decision.options.0": "Kontrola podľa pracovných príkazov vo dvojici · 15 min",
-  "manufacturing.decision.options.1": "Opätovné skenovanie celého podnosu · 25 min",
+  "manufacturing.decision.options.1": "Opätovné skenovanie celého zásobníka · 25 min",
   "manufacturing.decision.finding":
     "Pri dvoch pracovných staniciach zaberú opravy 162 zo 180 dostupných minút. Šesť štítkov na zásobníku B3 je vyblednutých.",
   "manufacturing.decision.arguments.0":
     "Vieme prečítať vyryté sériové čísla. Dvaja ľudia ich môžu porovnať s pracovnými príkazmi a stále im zostávajú tri minúty.",
   "manufacturing.decision.arguments.1":
-    "Nový sken by nám poskytol záznam pre každú časť. Ďalšia zmena bude musieť dokončiť posledných sedem minút.",
-  "manufacturing.decision.check": "Neuvoľňujte dávku 412, kým tím kvality neschváli každé sériové číslo.",
+    "Nový sken by nám poskytol záznam pre každý kus. Ďalšia zmena bude musieť dokončiť posledných sedem minút.",
+  "manufacturing.decision.check": "Neuvoľňujte šaržu 412, kým tím kvality neschváli každé sériové číslo.",
   "manufacturing.decision.steps.0": "Izolujte šesť nečitateľných štítkov",
   "manufacturing.decision.steps.1": "Vyberte metódu sledovania pre zásobník B3",
   "manufacturing.decision.steps.2": "Archivujte podpísaný zoznam sériových čísel",
-  "manufacturing.decision.service": "Dávka 412 · Prenájom mobilného skenera",
+  "manufacturing.decision.service": "Šarža 412 · Prenájom mobilného skenera",
   "manufacturing.decision.terms":
     "Mobilný skener dokáže prečítať celý zásobník za 25 minút. Cena zahŕňa protokol o sériovom čísle a odovzdanie zmeny.",
   "manufacturing.portfolio.inbox": "Tím kvality a vybavenia",
@@ -1135,9 +1135,9 @@ export default {
   "engineering.decision.finding":
     "Test prešiel s plnou vyrovnávacou pamäťou. Po reštarte prvá platba stále občas zlyhá.",
   "engineering.decision.arguments.0":
-    "Môžem vymazať testovaciu vyrovnávaciu pamäť a prehrať rovnaké požiadavky. Potom môžeme porovnať dve testovacie obdobia.",
+    "Môžem vymazať testovaciu vyrovnávaciu pamäť a prehrať rovnaké požiadavky. Potom môžeme porovnať dva testovacie úseky.",
   "engineering.decision.arguments.1":
-    "Opakované žiadosti majú rovnaké ID. Samostatná replika by nám povedala, keby sme ten istý nákupný košík počítali dvakrát.",
+    "Opakované žiadosti majú rovnaké ID. Samostatná replika by nám ukázala, či ten istý nákupný košík nepočítame dvakrát.",
   "engineering.decision.check":
     "Návštevnosť budeme udržiavať na úrovni 5 %, kým každý koncový bod neprejde dvoma po sebe nasledujúcimi testami.",
   "engineering.decision.steps.0": "Zaznamenajte prvé zlyhanie platby",
@@ -1151,7 +1151,7 @@ export default {
   "engineering.portfolio.blocked.update": "Dve z 50 offline úprav sa objavili dvakrát po tom, čo vlak opustil tunel.",
   "engineering.portfolio.blocked.reply":
     "Obe úpravy boli odoslané znova pred príchodom prvého potvrdenia. Môžeme reprodukovať oneskorenie v systéme Android?",
-  "engineering.portfolio.blocked.steps.0": "Pri opätovnom pripojení zaznamenajte denník",
+  "engineering.portfolio.blocked.steps.0": "Zaznamenajte denník pri opätovnom pripojení",
   "engineering.portfolio.blocked.steps.1": "Zopakujte oneskorené potvrdenie",
   "engineering.portfolio.blocked.steps.2": "Overte jeden zápis na úpravu",
   "engineering.portfolio.trial.title": "Vytváranie softvéru · Paralelné testovanie",
@@ -1173,27 +1173,27 @@ export default {
     "Nákup vyžaduje podpísané porovnanie s pôvodnou správou o incidente. Každý riadok môžeme kontrolovať samostatne.",
   "sales-support.decision.arguments.1":
     "Ďalší mesačný prehľad bude väčší. Najradšej by som limit našiel v kontrolovanom teste skôr, ako ho zákazník použije.",
-  "sales-support.decision.check": "Pravdepodobnosť obnovenia ponechám na 40%, kým zákazník neschváli export.",
-  "sales-support.decision.steps.0": "Odoberte dve exportné vzorky",
+  "sales-support.decision.check": "Pravdepodobnosť obnovenia ponechám na 40 %, kým zákazník neschváli export.",
+  "sales-support.decision.steps.0": "Pripravte dve exportné vzorky",
   "sales-support.decision.steps.1": "Dohodnite si údaje na akceptačnú skúšku",
   "sales-support.decision.steps.2": "Podpísané výsledky priložte k dokumentom o obnovení",
   "sales-support.decision.service": "Bluepeak · Záťažový test pod dohľadom",
   "sales-support.decision.terms":
-    "Laboratórium bude dohliadať na export 120 000 riadkov a potvrdí počet. Zákazník musí ešte podpísať protokol o prijatí.",
+    "Laboratórium bude dohliadať na export 120 000 riadkov a potvrdí počet. Zákazník musí ešte podpísať akceptačný protokol.",
   "sales-support.portfolio.inbox": "Eskalované problémy zákazníkov",
   "sales-support.portfolio.blocked.title": "Harbor · Obnovenie zmluvy v ohrození",
   "sales-support.portfolio.blocked.update":
     "Harbor chce zrušiť 40 licencií. V prehľade využitia chýbajú obe regionálne kancelárie.",
   "sales-support.portfolio.blocked.reply":
-    "Našiel som tam 31 aktívnych užívateľov. Môžeme ich zahrnúť pred hovorom s kupujúcim?",
+    "Našiel som tam 31 aktívnych používateľov. Môžeme ich zahrnúť pred hovorom s kupujúcim?",
   "sales-support.portfolio.blocked.steps.0": "Zapíšte žiadosť o zníženie",
-  "sales-support.portfolio.blocked.steps.1": "Zosúladiť regionálne použitie",
+  "sales-support.portfolio.blocked.steps.1": "Zosúlaďte regionálne využitie",
   "sales-support.portfolio.blocked.steps.2": "Potvrďte, koľko licencií sa má obnoviť",
   "sales-support.portfolio.trial.title": "Skúšobná prevádzka prednostnej podpory",
   "sales-support.portfolio.trial.update":
-    "Na 18 z 20 naliehavých žiadostí sme odpovedali do 15 minút. Minulý týždeň sme odpovedali 12.",
+    "Na 18 z 20 naliehavých žiadostí sme odpovedali do 15 minút. Minulý týždeň sme odpovedali na 12.",
   "sales-support.portfolio.trial.reply":
-    "Obe neskoré žiadosti prišli pri zmene zmeny. Večerný tím sa dohodol na štarte o desať minút skôr.",
+    "Obe neskoré žiadosti prišli pri striedaní zmien. Večerný tím sa dohodol na štarte o desať minút skôr.",
   "sales-support.portfolio.trial.steps.0": "Naliehavé požiadavky smerujte tímu podpory",
   "sales-support.portfolio.trial.steps.1": "Skontrolujte prvé odpovede na 20 žiadostí",
   "sales-support.portfolio.trial.steps.2": "Zverejnite upravený rozvrh zmien",
@@ -1206,8 +1206,9 @@ export default {
     "Štyri notebooky, ktoré sme dostali, majú inventárne štítky. Jeden nový zamestnanec ešte potrebuje zariadenie na ranné sedenie.",
   "hr-admin.decision.arguments.0": "Všetci mentori sú objednaní na dopoludnie. Prenájom drží skupinu pohromade.",
   "hr-admin.decision.arguments.1":
-    "Požičaný notebook sa vráti na poludnie. Môžem zameniť relácie, ak to IT tím včas skontroluje.",
-  "hr-admin.decision.check": "Pred školením skontrolujem každú účtenku podľa mena zamestnanca a čísla zariadenia.",
+    "Požičaný notebook sa vráti na poludnie. Môžem zameniť školenia, ak to IT tím včas skontroluje.",
+  "hr-admin.decision.check":
+    "Pred školením skontrolujem každé potvrdenie o prevzatí podľa mena zamestnanca a čísla zariadenia.",
   "hr-admin.decision.steps.0": "Skontrolujte štyri štítky zariadenia",
   "hr-admin.decision.steps.1": "Vybavte poslednú pracovnú stanicu",
   "hr-admin.decision.steps.2": "Skontrolujte podpísaný register zariadení",
@@ -1219,7 +1220,7 @@ export default {
   "hr-admin.portfolio.blocked.update":
     "Sťahujeme 36 zamestnancov, ale pripojených je len 32 pracovných stolov. Štyri sieťové porty sú stále offline.",
   "hr-admin.portfolio.blocked.reply":
-    "Kancelárie môžu byť otvorené zajtra. Môže tím IT otestovať štyri porty predtým, ako sa presťahujeme?",
+    "Kancelárie sa môžu otvoriť zajtra. Môže tím IT otestovať štyri porty predtým, ako sa presťahujeme?",
   "hr-admin.portfolio.blocked.steps.0": "Pripravte si plán sedenia",
   "hr-admin.portfolio.blocked.steps.1": "Znova otestujte štyri sieťové porty",
   "hr-admin.portfolio.blocked.steps.2": "Pošlite plán sťahovania",
@@ -1227,9 +1228,9 @@ export default {
   "hr-admin.portfolio.trial.update":
     "Tento mesiac sa stretlo všetkých 12 dvojíc. Deväť požiadalo o druhé kolo na poskytovanie spätnej väzby.",
   "hr-admin.portfolio.trial.reply":
-    "Traja mentori sa dobrovoľne prihlásili, že budú hrať rolové hry. Rezervoval som si školiacu miestnosť.",
+    "Traja mentori sa dobrovoľne prihlásili, že budú nacvičovať modelové situácie. Rezervoval som si školiacu miestnosť.",
   "hr-admin.portfolio.trial.steps.0": "Vytvorte 12 mentorských párov",
-  "hr-admin.portfolio.trial.steps.1": "Zbierajte poznámky z prvej relácie",
+  "hr-admin.portfolio.trial.steps.1": "Zozbierajte poznámky z prvého stretnutia",
   "hr-admin.portfolio.trial.steps.2": "Naplánujte si spätnú väzbu",
   "legal-procurement.decision.title": "Obnovenie · Servisné účty",
   "legal-procurement.decision.question":
@@ -1243,18 +1244,18 @@ export default {
   "legal-procurement.decision.arguments.1":
     "Tieto úlohy prebiehajú aj počas zotavovacích cvičení. Mesačná licencia pokrýva toto obdobie bez ročnej viazanosti.",
   "legal-procurement.decision.check": "Pred oznámením o obnovení porovnám zoznam podpísaných výnimiek s ID účtov.",
-  "legal-procurement.decision.steps.0": "Identifikujte účty bez obsluhy",
+  "legal-procurement.decision.steps.0": "Identifikujte bezobslužné účty",
   "legal-procurement.decision.steps.1": "Pripravte si alternatívu pre štyri účty",
   "legal-procurement.decision.steps.2": "Skontrolujte podpísaný zoznam licencií",
   "legal-procurement.decision.service": "Štyri dočasné licencie na cvičenie obnovy",
   "legal-procurement.decision.terms":
-    "Cenová ponuka zahŕňa štyri licencie na jeden mesiac bez automatického obnovovania. Použite ho iba v prípade odmietnutia výnimky.",
+    "Cenová ponuka zahŕňa štyri licencie na jeden mesiac bez automatického obnovovania. Použite ju iba v prípade odmietnutia výnimky.",
   "legal-procurement.portfolio.inbox": "Tím pre hodnotenie dodávateľov",
   "legal-procurement.portfolio.blocked.title": "Orchard · Chýba príloha zmluvy",
   "legal-procurement.portfolio.blocked.update":
     "Dopravca prisľúbil odpoveď do dvoch hodín. V podpísanej zmluve sú ešte špecifikované štyri hodiny.",
   "legal-procurement.portfolio.blocked.reply":
-    "Kupujúci našiel upravenú prílohu bez podpisu. Kto môže dostať kópiu podpísanú oboma stranami?",
+    "Kupujúci našiel upravenú prílohu bez podpisu. Kto dokáže získať kópiu podpísanú oboma stranami?",
   "legal-procurement.portfolio.blocked.steps.0": "Porovnajte servisné zmluvy",
   "legal-procurement.portfolio.blocked.steps.1": "Vyžiadajte si prílohu podpísanú oboma stranami",
   "legal-procurement.portfolio.blocked.steps.2": "Uveďte dohodnutý čas odozvy",
@@ -1263,75 +1264,76 @@ export default {
     "Všetky tri ponuky už spĺňajú rovnakých päť požiadaviek. Cenový rozdiel klesol z 19 % na 6 %.",
   "legal-procurement.portfolio.trial.reply":
     "Všetci traja uchádzači potvrdili, že cena je vrátane dopravy. Ich odpovede som si uložil s porovnaním.",
-  "legal-procurement.portfolio.trial.steps.0": "Zjednotiť päť požiadaviek",
+  "legal-procurement.portfolio.trial.steps.0": "Zjednoťte päť požiadaviek",
   "legal-procurement.portfolio.trial.steps.1": "Skontrolujte ceny vrátane doručenia",
-  "legal-procurement.portfolio.trial.steps.2": "Odoslať zoznam vybraných dodávateľov",
+  "legal-procurement.portfolio.trial.steps.2": "Odošlite zoznam vybraných dodávateľov",
   "retail-ops.decision.title": "Východná predajňa · Posledných 30 objednávok",
   "retail-ops.decision.question":
-    "Po prevode zásob potrebuje východná predajňa ešte 30 kusov. Ako si môžu zákazníci vyzdvihnúť svoje objednávky včas?",
-  "retail-ops.decision.options.0": "Jedna dodávka navyše pred 18:00",
+    "Po presune zásob potrebuje východná predajňa ešte 30 kusov. Ako si môžu zákazníci vyzdvihnúť svoje objednávky včas?",
+  "retail-ops.decision.options.0": "Zabezpečte jednu dodávku navyše pred 18:00",
   "retail-ops.decision.options.1": "Ponúknite vyzdvihnutie v staničnej predajni",
   "retail-ops.decision.finding":
     "Po presune zásob má východná predajňa 480 potvrdených objednávok a 450 kusov tovaru. V predajni pri stanici je voľných presne 30 kusov.",
   "retail-ops.decision.arguments.0":
     "Dodávka môže odísť o 16:20. Jedna dodávka umožňuje všetkým 30 zákazníkom zachovať si miesto vyzdvihnutia.",
   "retail-ops.decision.arguments.1":
-    "Mnoho zákazníkov míňa stanicu na ceste domov. Mohli sme im ponúknuť na výber a presunúť len zvyšné jednotky.",
-  "retail-ops.decision.check": "Nové objednávky obmedzím, kým nebude mať každý odber práve jednu rezerváciu zásob.",
-  "retail-ops.decision.steps.0": "Nájdite 30 nerezervovaných jednotiek",
-  "retail-ops.decision.steps.1": "Naplánovať vyzdvihnutie posledných 30 objednávok",
+    "Mnoho zákazníkov míňa stanicu na ceste domov. Mohli by sme im dať na výber a presunúť len zvyšné kusy.",
+  "retail-ops.decision.check":
+    "Nové objednávky obmedzím, kým nebude mať každé vyzdvihnutie práve jednu rezerváciu zásob.",
+  "retail-ops.decision.steps.0": "Nájdite 30 nerezervovaných kusov",
+  "retail-ops.decision.steps.1": "Naplánujte vyzdvihnutie posledných 30 objednávok",
   "retail-ops.decision.steps.2": "Skontrolujte rezervácie podľa potvrdení",
-  "retail-ops.decision.service": "Východná predajňa · Extra dodávka pre 30 jednotiek",
+  "retail-ops.decision.service": "Východná predajňa · Extra dodávka pre 30 kusov",
   "retail-ops.decision.terms":
     "Všetkých 30 položiek sa zmestí do jednej dodávky. Aby dorazila do východnej predajne pred 18:00, dispečing potrebuje rozhodnutie do 16:20.",
   "retail-ops.portfolio.inbox": "Tím prevádzky predajní",
   "retail-ops.portfolio.blocked.title": "Južná predajňa · Chýbajúce vrátenia tovaru",
   "retail-ops.portfolio.blocked.update": "Pokladňa ukazuje 18 vratiek. Do skladu prišlo iba 15 položiek.",
   "retail-ops.portfolio.blocked.reply":
-    "Tri vymenené predmety putovali do výstavného stánku. Dokáže večerný tím naskenovať svoje štítky?",
-  "retail-ops.portfolio.blocked.steps.0": "Spočítať vrátený tovar",
+    "Tri vymenené položky putovali do výstavného stánku. Dokáže večerný tím naskenovať ich štítky?",
+  "retail-ops.portfolio.blocked.steps.0": "Spočítajte vrátený tovar",
   "retail-ops.portfolio.blocked.steps.1": "Sledujte tri výmenné štítky",
-  "retail-ops.portfolio.blocked.steps.2": "Uzavrieť evidenciu vráteného tovaru",
+  "retail-ops.portfolio.blocked.steps.2": "Uzavrite evidenciu vráteného tovaru",
   "retail-ops.portfolio.trial.title": "Riverside · Dočasné otvorenie predajne",
   "retail-ops.portfolio.trial.update":
-    "Skúšobné otvorenie prilákalo 260 návštevníkov. Presun pokladne skrátil čakaciu dobu na štyri minúty.",
+    "Skúšobné otvorenie prilákalo 260 návštevníkov. Presun pokladne skrátil čas čakania na štyri minúty.",
   "retail-ops.portfolio.trial.reply": "Nové značky sú na mieste. Na víkend som si rezervoval druhú pokladňu.",
-  "retail-ops.portfolio.trial.steps.0": "Pripraviť dočasnú predajňu",
-  "retail-ops.portfolio.trial.steps.1": "Zmerajte čakacie doby pri pokladni",
-  "retail-ops.portfolio.trial.steps.2": "Potvrdiť obsadenie víkendových zmien",
+  "retail-ops.portfolio.trial.steps.0": "Pripravte dočasnú predajňu",
+  "retail-ops.portfolio.trial.steps.1": "Zmerajte časy čakania pri pokladni",
+  "retail-ops.portfolio.trial.steps.2": "Potvrďte obsadenie víkendových zmien",
   "consulting-agency.decision.title": "Helios · Zmena rozsahu projektu",
   "consulting-agency.decision.question":
     "Aj po opätovnom použití existujúcej práce potrebuje Helios 18 hodín navyše. Čo by sme mali klientovi ponúknuť?",
   "consulting-agency.decision.options.0": "Ponechať oba workshopy a do ponuky zahrnúť ďalších 18 hodín",
   "consulting-agency.decision.options.1": "Nahradiť jeden workshop písomným hodnotením",
   "consulting-agency.decision.finding":
-    "Teraz odhadujeme 338 hodín namiesto dohodnutých 320 hodín. Všetok čas navyše je určený na vedenie workshopov a sledovanie.",
+    "Teraz odhadujeme 338 hodín namiesto dohodnutých 320 hodín. Všetok čas navyše je určený na vedenie workshopov a následné kroky.",
   "consulting-agency.decision.arguments.0":
-    "Oba kraje chcú o prioritách diskutovať osobne. Môžem podať samostatnú žiadosť o ďalšie hodiny.",
+    "Oba regióny chcú o prioritách diskutovať osobne. Môžem podať samostatnú žiadosť o ďalšie hodiny.",
   "consulting-agency.decision.arguments.1":
-    "Oba regióny používajú rovnaký bodovací list. Písomná recenzia by odstránila všetkých 18 hodín.",
-  "consulting-agency.decision.check": "Pred rezerváciou ktoréhokoľvek facilitátora písomne potvrdím doručenie.",
+    "Oba regióny používajú rovnaký hodnotiaci hárok. Písomné hodnotenie by ušetrilo všetkých 18 hodín.",
+  "consulting-agency.decision.check": "Pred rezerváciou akéhokoľvek facilitátora písomne potvrdím výstup.",
   "consulting-agency.decision.steps.0": "Samostatne uveďte ďalších 18 hodín",
   "consulting-agency.decision.steps.1": "Vyberte si, čo klientovi ponúknete",
-  "consulting-agency.decision.steps.2": "Získajte podpísanú zmluvu o zmene",
-  "consulting-agency.decision.service": "Helios · Zmluva s druhým moderátorom",
+  "consulting-agency.decision.steps.2": "Získajte podpísaný príkaz na zmenu",
+  "consulting-agency.decision.service": "Helios · Zmluva s druhým facilitátorom",
   "consulting-agency.decision.terms":
-    "Sprostredkovateľa si rezervujte iba na základe podpísaného príkazu na zmenu. Písomná recenzia nepotrebuje žiadnu vonkajšiu podporu.",
-  "consulting-agency.portfolio.inbox": "Doručovací tím projektu klienta",
+    "Facilitátora si rezervujte iba na základe podpísaného príkazu na zmenu. Písomné posúdenie nepotrebuje žiadnu externú podporu.",
+  "consulting-agency.portfolio.inbox": "Realizačný tím pre klienta",
   "consulting-agency.portfolio.blocked.title": "Lumen · Chýbajúce rozhovory",
   "consulting-agency.portfolio.blocked.update":
-    "Absolvovali sme 16 z 20 rozhovorov. Všetci štyria zostávajúci účastníci sú vedúcimi predajní.",
+    "Absolvovali sme 16 z 20 rozhovorov. Všetci štyria zostávajúci účastníci sú vedúci predajní.",
   "consulting-agency.portfolio.blocked.reply":
-    "Dva obchody ponúkali termíny pred otvorením. Môžeme poslať jedného anketára do každého obchodu?",
-  "consulting-agency.portfolio.blocked.steps.0": "Index 16 prepisov",
-  "consulting-agency.portfolio.blocked.steps.1": "Naplánujte si rozhovory so štyrmi vedúcimi predajní",
+    "Dve predajne ponúkli termíny pred otvorením. Môžeme poslať jedného anketára do každej predajne?",
+  "consulting-agency.portfolio.blocked.steps.0": "Zaindexujte 16 prepisov",
+  "consulting-agency.portfolio.blocked.steps.1": "Naplánujte rozhovory so štyrmi vedúcimi predajní",
   "consulting-agency.portfolio.blocked.steps.2": "Overte výsledky terénneho výskumu",
   "consulting-agency.portfolio.trial.title": "Summit · Cenový workshop",
   "consulting-agency.portfolio.trial.update":
-    "Šesť tímov testovalo tri ponuky. Štyri si vybrali strednú možnosť pre hodiny podpory.",
+    "Šesť tímov testovalo tri ponuky. Štyri si vybrali strednú možnosť hodín podpory.",
   "consulting-agency.portfolio.trial.reply": "Ďalšie dve odpovede som oddelil. Oba tímy chceli kratšie zmluvy.",
   "consulting-agency.portfolio.trial.steps.0": "Pripravte si tri súhrny ponúk",
-  "consulting-agency.portfolio.trial.steps.1": "Usporiadajte šesť sedení s klientmi",
+  "consulting-agency.portfolio.trial.steps.1": "Usporiadajte šesť stretnutí s klientmi",
   "consulting-agency.portfolio.trial.steps.2": "Prezentujte cenové možnosti",
   "marketing-brand.decision.title": "Reklama vo vyhľadávaní · Audit vrátenia peňazí",
   "marketing-brand.decision.question":
@@ -1339,69 +1341,69 @@ export default {
   "marketing-brand.decision.options.0": "Teraz nahláste 312 dokončených objednávok",
   "marketing-brand.decision.options.1": "Počkajte 48 hodín na potvrdenie vrátenia platby",
   "marketing-brand.decision.finding":
-    "Stornovania boli pred testom vylúčené. Po zaplatení prišlo 28 nových žiadostí o vrátenie peňazí.",
+    "Zrušené objednávky boli pred testom vylúčené. Po zaplatení prišlo 28 nových žiadostí o vrátenie peňazí.",
   "marketing-brand.decision.arguments.0":
-    "Uzávierka inzercie je dnes večer. Môžeme vykázať konzervatívny údaj bez navýšenia rozpočtu.",
+    "Uzávierka inzercie je dnes večer. Môžeme vykázať konzervatívny údaj bez zvýšenia rozpočtu.",
   "marketing-brand.decision.arguments.1":
-    "Kontrolná skupina mala plnú lehotu na vrátenie peňazí. Ak sa teraz zastavíme, porovnáme obdobia rôznej dĺžky.",
+    "Kontrolná skupina mala plnú lehotu na vrátenie peňazí. Ak test zastavíme teraz, porovnáme obdobia rôznej dĺžky.",
   "marketing-brand.decision.check":
-    "Skôr než porovnáme čistý príspevok, priradím každú refundáciu k jej ID objednávky.",
-  "marketing-brand.decision.steps.0": "Označte 28 otvorených refundácií",
+    "Skôr než porovnáme čistý príspevok, priradím každé vrátenie platby k príslušnému ID objednávky.",
+  "marketing-brand.decision.steps.0": "Označte 28 nevybavených vrátení platieb",
   "marketing-brand.decision.steps.1": "Nastavte koniec experimentu",
   "marketing-brand.decision.steps.2": "Prepočítajte príspevok po vrátení peňazí",
   "marketing-brand.decision.service": "Nezávislý audit pripisovania predaja",
   "marketing-brand.decision.terms":
-    "Recenzent zosúladí obe testovacie skupiny počas rovnakých 48 hodín. Nie sú zahrnuté žiadne ďalšie výdavky na reklamu.",
+    "Posudzovateľ zosúladí obe testovacie skupiny na rovnakých 48 hodín. Ďalšie výdavky na reklamu nie sú zahrnuté.",
   "marketing-brand.portfolio.inbox": "Kampaňový tím",
   "marketing-brand.portfolio.blocked.title": "Video z letnej kampane · Práva na používanie",
   "marketing-brand.portfolio.blocked.update":
-    "Z 12 scén sú tri licencované len pre sociálne médiá. Objavujú sa aj vo verzii pre obchody.",
+    "Z 12 scén sú tri licencované len pre sociálne siete. Objavujú sa aj vo verzii pre predajne.",
   "marketing-brand.portfolio.blocked.reply":
-    "Mám alternatívne nahrávky pre dve scény. Môže štúdio opäť nakrútiť detail?",
+    "Mám náhradné zábery pre dve scény. Môže štúdio znova nakrútiť ten detail?",
   "marketing-brand.portfolio.blocked.steps.0": "Skontrolujte 12 licencií na video",
   "marketing-brand.portfolio.blocked.steps.1": "Nahraďte tri obmedzené scény",
-  "marketing-brand.portfolio.blocked.steps.2": "Schváľte verziu pre obchody",
-  "marketing-brand.portfolio.trial.title": "Uvítací e-mailový experiment",
+  "marketing-brand.portfolio.blocked.steps.2": "Schváľte verziu pre predajne",
+  "marketing-brand.portfolio.trial.title": "Experiment s uvítacím e-mailom",
   "marketing-brand.portfolio.trial.update":
     "Poslali sme 8000 e-mailov. Kratší predmet zvýšil mieru otvorenia z 24 % na 31 %.",
   "marketing-brand.portfolio.trial.reply":
-    "Miera odhlásenia zostala v oboch skupinách na úrovni 0,2 %. Pozrel som si aj náhľad na mobil.",
-  "marketing-brand.portfolio.trial.steps.0": "Rozdeľte zoznam predplatiteľov",
-  "marketing-brand.portfolio.trial.steps.1": "Porovnať mieru otvorenia správ a mieru odhlásenia z odberu",
+    "Miera odhlásenia zostala v oboch skupinách na úrovni 0,2 %. Pozrel som si aj náhľad na mobile.",
+  "marketing-brand.portfolio.trial.steps.0": "Rozdeľte zoznam odberateľov",
+  "marketing-brand.portfolio.trial.steps.1": "Porovnajte mieru otvorenia správ a mieru odhlásenia z odberu",
   "marketing-brand.portfolio.trial.steps.2": "Aktualizujte uvítacie e-maily",
   "logistics-supply.decision.title": "Nakladacia rampa 3 · Záložné nákladné vozidlá",
   "logistics-supply.decision.question":
     "Pre spiatočnú cestu je potvrdených iba 16 z 32 paletových miest. Koľko kamiónov navyše máme rezervovať na 17:30?",
-  "logistics-supply.decision.options.0": "Zarezervujte si šesť kamiónov a jeden zrušte, keď príde vodič",
-  "logistics-supply.decision.options.1": "Zarezervujte si päť kamiónov a presuňte 16 paliet cez noc",
-  "logistics-supply.decision.finding": "Prvých 16 miest je pri bráne dva. Druhý vodič stále čaká na vstup.",
+  "logistics-supply.decision.options.0": "Zarezervujte šesť kamiónov a jeden zrušte, keď príde vodič",
+  "logistics-supply.decision.options.1": "Zarezervujte päť kamiónov a presuňte 16 paliet cez noc",
+  "logistics-supply.decision.finding": "Prvých 16 miest je pri bráne 2. Druhý vodič stále čaká na vstup.",
   "logistics-supply.decision.arguments.0": "Šiesty kamión môžeme zrušiť do 17:00. Potom zaplatíme celú cestu.",
   "logistics-supply.decision.arguments.1":
-    "Nočný kamión má 16 voľných miest. Palety by dorazili o hodinu neskôr, stále v rámci prijímacích hodín.",
-  "logistics-supply.decision.check": "Pred zrušením záložného kamiónu porovnám skeny brán so zoznamom nákladu.",
+    "Nočný kamión má 16 voľných miest. Palety by dorazili o hodinu neskôr, stále počas hodín príjmu.",
+  "logistics-supply.decision.check": "Pred zrušením záložného kamiónu porovnám skeny pri bráne so zoznamom nákladu.",
   "logistics-supply.decision.steps.0": "Skontrolujte prvých 16 paliet",
-  "logistics-supply.decision.steps.1": "Rezervujte si posledných 16 paletových pozícií",
-  "logistics-supply.decision.steps.2": "Porovnajte denník brány so zoznamom nákladu",
-  "logistics-supply.decision.service": "Prístavisko 3 · Rezervácia šiesteho nákladného auta",
+  "logistics-supply.decision.steps.1": "Rezervujte posledných 16 paletových miest",
+  "logistics-supply.decision.steps.2": "Porovnajte záznam z brány so zoznamom nákladu",
+  "logistics-supply.decision.service": "Nakladacia rampa 3 · Rezervácia šiesteho nákladného vozidla",
   "logistics-supply.decision.terms":
-    "K dispozícii je jedno 16 paletové vozidlo. Storno do 17:00 je bezplatné, potom sa platí celý zájazd.",
+    "K dispozícii je jedno 16-paletové vozidlo. Storno do 17:00 je bezplatné, potom sa platí celá preprava.",
   "logistics-supply.portfolio.inbox": "Koordinácia dopravy",
-  "logistics-supply.portfolio.blocked.title": "Cesta 7 · Chýbajúce potvrdenia o doručení",
+  "logistics-supply.portfolio.blocked.title": "Trasa 7 · Chýbajúce potvrdenia o doručení",
   "logistics-supply.portfolio.blocked.update":
     "Zo 64 dodávok ešte piatim chýba podpísaná potvrdenka. Všetkých päť dodávok vykonal ten istý kamión.",
   "logistics-supply.portfolio.blocked.reply":
-    "Skener vodiča bol offline. Môže depo skontrolovať front nahrávania pred účtovaním?",
+    "Skener vodiča bol offline. Môže depo skontrolovať front nahrávania pred fakturáciou?",
   "logistics-supply.portfolio.blocked.steps.0": "Skontrolujte miesta doručenia",
-  "logistics-supply.portfolio.blocked.steps.1": "Obnovte päť podpisov",
+  "logistics-supply.portfolio.blocked.steps.1": "Získajte päť chýbajúcich podpisov",
   "logistics-supply.portfolio.blocked.steps.2": "Uvoľnite fakturačný súbor",
-  "logistics-supply.portfolio.trial.title": "Zóna B · Trasa vychystávania objednávky",
+  "logistics-supply.portfolio.trial.title": "Zóna B · Trasa vychystávania objednávok",
   "logistics-supply.portfolio.trial.update":
-    "Nová trasa znížila dochádzkovú vzdialenosť z 820 na 610 metrov na dávku objednávok.",
+    "Nová trasa skrátila prejdenú vzdialenosť z 820 na 610 metrov na dávku objednávok.",
   "logistics-supply.portfolio.trial.reply":
-    "Skontrolovali sme 30 šarží bez zvýšenia chýb pri odbere. Nočná zmena chce rovnakú mapu políc.",
-  "logistics-supply.portfolio.trial.steps.0": "Mapa prechodov cez uličky",
+    "Skontrolovali sme 30 dávok bez nárastu chýb pri vychystávaní. Nočná zmena chce rovnakú mapu regálov.",
+  "logistics-supply.portfolio.trial.steps.0": "Zmapujte prechody medzi uličkami",
   "logistics-supply.portfolio.trial.steps.1": "Overte 30 dávok objednávok",
-  "logistics-supply.portfolio.trial.steps.2": "Zdieľajte trasu s nočnou smenou",
+  "logistics-supply.portfolio.trial.steps.2": "Zdieľajte trasu s nočnou zmenou",
   "construction-engineering.decision.title": "BOQ-07 · Západný roh",
   "construction-engineering.decision.question":
     "Po spoločnej obhliadke nám ešte chýbajú podpisy na 40 m². Ako overíme nárok na 3400 USD?",
@@ -1410,37 +1412,37 @@ export default {
   "construction-engineering.decision.finding":
     "Obe strany podpísali 1240 z 1280 m². Posledných 40 m² je za lešením na západnej strane.",
   "construction-engineering.decision.arguments.0":
-    "Geodeti sú stále na mieste. Ďalšia zdvíhacia plošina sa môže dostať do rohu skôr, ako odídu.",
+    "Geodeti sú stále na mieste. S ďalšou zdvíhacou plošinou sa môžeme dostať do rohu skôr, ako odídu.",
   "construction-engineering.decision.arguments.1":
     "Lešenie bude odstránené do dvoch dní. Dohodnutú plochu vieme certifikovať hneď a vyhnúť sa ďalšiemu prenájmu.",
   "construction-engineering.decision.check": "Z certifikátu vylúčim západný roh, kým obe strany nepodpíšu merací list.",
   "construction-engineering.decision.steps.0": "Označte 40 m² na výkrese fasády",
   "construction-engineering.decision.steps.1": "Naplánujte merania v západnom rohu",
-  "construction-engineering.decision.steps.2": "Pripojte podpísané miery k BOQ-07",
+  "construction-engineering.decision.steps.2": "Pripojte podpísané merania k BOQ-07",
   "construction-engineering.decision.service": "Západný roh · Prenájom ďalšej plošiny",
   "construction-engineering.decision.terms":
-    "Cena zahŕňa jedno popoludnie s operátorom. Nepredlžujte prenájom, ak odložíme merania.",
+    "Cena zahŕňa jedno popoludnie s obsluhou. Nepredlžujte prenájom, ak merania odložíme.",
   "construction-engineering.portfolio.inbox": "Koordinácia staveniska",
-  "construction-engineering.portfolio.blocked.title": "Veža B · Konflikt pri inštalácii stropu",
+  "construction-engineering.portfolio.blocked.title": "Veža B · Kolízia pri inštalácii stropu",
   "construction-engineering.portfolio.blocked.update":
-    "Prieskum zistil 60 mm prekrytie medzi potrubím a káblovým žľabom na úrovni 6.",
-  "construction-engineering.portfolio.blocked.reply": "Stropný tím čaká. Môžu oba tímy označiť rovnaký prierez?",
+    "Prieskum zistil 60 mm kolíziu medzi potrubím a káblovým žľabom na 6. podlaží.",
+  "construction-engineering.portfolio.blocked.reply": "Montéri stropu čakajú. Môžu oba tímy zakresliť ten istý rez?",
   "construction-engineering.portfolio.blocked.steps.0": "Zmerajte presah",
-  "construction-engineering.portfolio.blocked.steps.1": "Koordinujte výkres prierezu",
+  "construction-engineering.portfolio.blocked.steps.1": "Zosúlaďte výkres rezu",
   "construction-engineering.portfolio.blocked.steps.2": "Získajte schválenie návrhu",
-  "construction-engineering.portfolio.trial.title": "Lobby · Vzorky kameňov",
+  "construction-engineering.portfolio.trial.title": "Lobby · Vzorky kameňa",
   "construction-engineering.portfolio.trial.update":
-    "Majiteľ si vybral panel B po tom, čo videl všetky tri vzorky pod večerným osvetlením.",
+    "Vlastník si vybral panel B po tom, čo videl všetky tri vzorky pod večerným osvetlením.",
   "construction-engineering.portfolio.trial.reply":
     "S dodávateľom sme zapečatili referenčnú vzorku. Číslo šarže je na zadnej strane.",
-  "construction-engineering.portfolio.trial.steps.0": "Nainštalujte tri vzorky",
+  "construction-engineering.portfolio.trial.steps.0": "Umiestnite tri vzorky",
   "construction-engineering.portfolio.trial.steps.1": "Zaznamenajte výber vlastníka",
   "construction-engineering.portfolio.trial.steps.2": "Vydajte zoznam dokončovacích materiálov",
   "healthcare-clinic.decision.title": "Rukavice · Čiastočná dodávka",
   "healthcare-clinic.decision.question":
     "Z 18 balení sme prijali iba 12. Ako doplníme chýbajúcich 12 balení do celkového počtu 120?",
-  "healthcare-clinic.decision.options.0": "Objednať hneď dva kartóny, spolu 20 balení",
-  "healthcare-clinic.decision.options.1": "Objednať jeden kartón a overiť štítky zvyšných šiestich balení",
+  "healthcare-clinic.decision.options.0": "Objednajte hneď dva kartóny, spolu 20 balení",
+  "healthcare-clinic.decision.options.1": "Objednajte jeden kartón a overte štítky zvyšných šiestich balení",
   "healthcare-clinic.decision.finding":
     "K 96 baleniam na sklade pribudlo 12 prijatých. Ďalších šesť sme odložili, pretože štítky nesúhlasia s dodacím listom.",
   "healthcare-clinic.decision.arguments.0":
@@ -1448,10 +1450,10 @@ export default {
   "healthcare-clinic.decision.arguments.1":
     "Dodávateľ môže opraviť dodací list pred ďalšou uzávierkou. Ak prijmeme všetkých šesť balení, s jedným kartónom navyše ich budeme mať 124.",
   "healthcare-clinic.decision.check":
-    "Zaúčtujem len potvrdené množstvá. Šesť balení do overenia nezapočítam do dostupných zásob.",
-  "healthcare-clinic.decision.steps.0": "Odložiť šesť balení s nesúladom štítkov",
-  "healthcare-clinic.decision.steps.1": "Potvrdiť počet objednávaných kartónov",
-  "healthcare-clinic.decision.steps.2": "Skontrolovať opravený dodací list",
+    "Zaevidujem len potvrdené množstvá. Šesť balení do overenia nezapočítam do dostupných zásob.",
+  "healthcare-clinic.decision.steps.0": "Odložte šesť balení s nesúladom štítkov",
+  "healthcare-clinic.decision.steps.1": "Potvrďte počet objednávaných kartónov",
+  "healthcare-clinic.decision.steps.2": "Skontrolujte opravený dodací list",
   "healthcare-clinic.decision.service": "Rukavice · Dodanie druhého kartónu",
   "healthcare-clinic.decision.terms":
     "Ponuka zahŕňa samostatné doručenie druhého kartónu, ak do uzávierky nebudeme môcť prijať šesť balení.",
@@ -1462,57 +1464,56 @@ export default {
   "healthcare-clinic.portfolio.blocked.reply":
     "Ambulancia č. 3 je po 10. hodine voľná. Môže recepcia potvrdiť nové termíny pred odoslaním pripomienok?",
   "healthcare-clinic.portfolio.blocked.steps.0": "Označte dvojitú rezerváciu",
-  "healthcare-clinic.portfolio.blocked.steps.1": "Potvrdiť náhradnú ambulanciu",
+  "healthcare-clinic.portfolio.blocked.steps.1": "Potvrďte náhradnú ambulanciu",
   "healthcare-clinic.portfolio.blocked.steps.2": "Zverejnite upravený harmonogram",
-  "healthcare-clinic.portfolio.trial.title": "Recepcia · Testovanie nových znakov",
-  "healthcare-clinic.portfolio.trial.update":
-    "Odkedy sme presunuli značky, denné požiadavky na trasu klesli z 36 na 14.",
+  "healthcare-clinic.portfolio.trial.title": "Recepcia · Testovanie nového značenia",
+  "healthcare-clinic.portfolio.trial.update": "Odkedy sme presunuli značenie, denné otázky na smer klesli z 36 na 14.",
   "healthcare-clinic.portfolio.trial.reply":
-    "Dobrovoľníci skontrolovali aj východ z výťahu. Nová mapa má veľké písmená a je viditeľná z oboch dverí.",
+    "Dobrovoľníci skontrolovali aj východ z výťahu. Nová mapa má veľké písmo a je viditeľná od oboch dverí.",
   "healthcare-clinic.portfolio.trial.steps.0": "Identifikujte, kde sa návštevníci strácajú",
-  "healthcare-clinic.portfolio.trial.steps.1": "Vyskúšajte nové znamenia",
+  "healthcare-clinic.portfolio.trial.steps.1": "Vyskúšajte nové značenie",
   "healthcare-clinic.portfolio.trial.steps.2": "Odovzdajte mapu na recepcii",
-  "education-training.decision.title": "Analýza údajov · Praktický rozvrh hodín",
+  "education-training.decision.title": "Analýza údajov · Rozvrh cvičení",
   "education-training.decision.question":
-    "Dvaja zo štyroch študentov, ktorí si menia skupiny, majú teraz povinnú hodinu súčasne. Ako sa môže zúčastniť všetkých 54 študentov?",
-  "education-training.decision.options.0": "Rozšírte praktickú časť pre dvoch študentov",
-  "education-training.decision.options.1": "Dohodnúť dve dobrovoľné výmeny miest medzi skupinami",
+    "Dvaja zo štyroch študentov, ktorí si menia skupiny, majú teraz v tom istom čase povinný seminár. Ako sa môže zúčastniť všetkých 54 študentov?",
+  "education-training.decision.options.0": "Rozšírte cvičenie pre dvoch študentov",
+  "education-training.decision.options.1": "Dohodnite dve dobrovoľné výmeny miest medzi skupinami",
   "education-training.decision.finding":
     "Máme 50 miest a dva potvrdené prestupy. Ďalší dvaja študenti nemôžu chýbať na svojom povinnom seminári.",
   "education-training.decision.arguments.0":
     "Dva počítače sú k dispozícii o 18:00. Lektor by mohol dohliadať na rovnaké cvičenie v ten večer.",
   "education-training.decision.arguments.1":
-    "Dvaja študenti v hlavnej skupine sa pýtali na prepínanie. Pred pridaním triedy môžem skontrolovať oba rozvrhy.",
+    "Dvaja študenti v hlavnej skupine sa pýtali na zmenu skupiny. Pred pridaním ďalšej skupiny môžem skontrolovať oba rozvrhy.",
   "education-training.decision.check":
-    "Skontrolujem, či sa každý študent nachádza raz na konečnom zozname a má pridelené pracovné miesto.",
-  "education-training.decision.steps.0": "Nájdite konflikty v rozvrhu",
-  "education-training.decision.steps.1": "Rezervujte si dve alternatívne miesta",
-  "education-training.decision.steps.2": "Overte 54 priradení jednotlivých pracovných staníc",
-  "education-training.decision.service": "Analýza údajov · Večerné doučovanie",
+    "Skontrolujem, či je každý študent na konečnom zozname práve raz a má pridelené pracovné miesto.",
+  "education-training.decision.steps.0": "Nájdite kolízie v rozvrhu",
+  "education-training.decision.steps.1": "Rezervujte dve náhradné miesta",
+  "education-training.decision.steps.2": "Overte priradenie 54 samostatných pracovných miest",
+  "education-training.decision.service": "Analýza údajov · Večerné cvičenie",
   "education-training.decision.terms":
-    "Večerný lektor bude dohliadať na dve pracoviská a hodnotiť rovnaké cvičenie. Zrušte, ak obaja študenti môžu zmeniť skupiny.",
+    "Večerný lektor bude dohliadať na dve pracoviská a hodnotiť rovnaké cvičenie. Zrušte ho, ak si obaja študenti môžu zmeniť skupinu.",
   "education-training.portfolio.inbox": "Koordinácia výučby",
   "education-training.portfolio.blocked.title": "Jarný kurz · Obhajoby projektov",
   "education-training.portfolio.blocked.update":
     "Máme 24 tímov a iba 20 termínov na obhajobu. Posledné štyri tímy majú rovnakého mentora.",
   "education-training.portfolio.blocked.reply":
     "Druhá komisia môže začať o 14. hodine. Môžeme si požičať učebňu s projektorom?",
-  "education-training.portfolio.blocked.steps.0": "Spočítať dostupné termíny obhajob",
-  "education-training.portfolio.blocked.steps.1": "Rezervovať druhú učebňu na obhajoby",
+  "education-training.portfolio.blocked.steps.0": "Spočítajte dostupné termíny obhajob",
+  "education-training.portfolio.blocked.steps.1": "Rezervujte druhú učebňu na obhajoby",
   "education-training.portfolio.blocked.steps.2": "Informujte všetkých 24 tímov",
-  "education-training.portfolio.trial.title": "Kurz písania · Spätná väzba od kolegov",
+  "education-training.portfolio.trial.title": "Kurz písania · Spätná väzba od spolužiakov",
   "education-training.portfolio.trial.update":
     "Všetkých 32 návrhov bolo posúdených dvakrát. Študenti uviedli príklady v 56 zo 64 komentárov.",
   "education-training.portfolio.trial.reply":
     "Anonymizoval som šesť príkladov. Lektori ich môžu použiť na ďalšej hodine.",
-  "education-training.portfolio.trial.steps.0": "Priraďte recenzentov do párov",
+  "education-training.portfolio.trial.steps.0": "Rozdeľte posudzovateľov do dvojíc",
   "education-training.portfolio.trial.steps.1": "Prečítajte si 64 komentárov",
-  "education-training.portfolio.trial.steps.2": "Zdieľajte šesť príkladov výučby",
-  "simulated-company.decision.title": "Globex · Rezervácia licencie",
+  "education-training.portfolio.trial.steps.2": "Zdieľajte šesť ukážkových príkladov",
+  "simulated-company.decision.title": "Globex · Rezervácia licencií",
   "simulated-company.decision.question":
     "Globex potvrdil 250 licencií a chce ďalších 50 do rezervy. Ako zabezpečíme spustenie v novembri?",
-  "simulated-company.decision.options.0": "Rezervujte si 250 licencií a podľa potreby pridajte ďalšie",
-  "simulated-company.decision.options.1": "Zarezervujte si 300 licencií a 50 ponechajte neaktívnych",
+  "simulated-company.decision.options.0": "Rezervujte 250 licencií a podľa potreby pridajte ďalšie",
+  "simulated-company.decision.options.1": "Rezervujte 300 licencií a 50 ponechajte neaktívnych",
   "simulated-company.decision.finding":
     "Zoznam má 250 mien. Druhá kancelária sa môže pripojiť v deň spustenia, ale objednávka na 50 ďalších licencií stále nie je podpísaná.",
   "simulated-company.decision.arguments.0":
@@ -1526,22 +1527,22 @@ export default {
   "simulated-company.decision.steps.2": "Skontrolujte aktivované licencie podľa podpísanej objednávky",
   "simulated-company.decision.service": "Globex · Rezervácia 50 dodatočných licencií",
   "simulated-company.decision.terms":
-    "Dodávateľ môže rezervovať 50 neaktívnych licencií na 48 hodín. Rezervačný poplatok platíme, aj keď Globex odmietne.",
-  "simulated-company.portfolio.inbox": "Podnikový zákaznícky servis",
+    "Dodávateľ môže rezervovať 50 neaktívnych licencií na 48 hodín. Rezervačný poplatok platíme, aj keď ich Globex odmietne.",
+  "simulated-company.portfolio.inbox": "Úspech firemných zákazníkov",
   "simulated-company.portfolio.blocked.title": "Meridian · Zavedenie jednotného prihlásenia",
   "simulated-company.portfolio.blocked.update":
     "Zo 400 účtov je pripravených 380. Zvyšných 20 stále používa starú doménu dcérskej spoločnosti.",
   "simulated-company.portfolio.blocked.reply":
-    "Rozdelil som dotknuté účty. Môže tím adresárov potvrdiť nové adresy pred spustením?",
+    "Rozdelil som dotknuté účty. Môže tím správy adresára potvrdiť nové adresy pred spustením?",
   "simulated-company.portfolio.blocked.steps.0": "Spustite pilotný projekt so 400 účtami",
-  "simulated-company.portfolio.blocked.steps.1": "Zosúladiť 20 adries",
+  "simulated-company.portfolio.blocked.steps.1": "Zosúlaďte 20 adries",
   "simulated-company.portfolio.blocked.steps.2": "Potvrďte prístup pre každú kanceláriu",
   "simulated-company.portfolio.trial.title": "Beacon · Štvrťročný prehľad",
   "simulated-company.portfolio.trial.update":
-    "Po workshopoch sa týždenné využitie zvýšilo z 54 % na 81 %. Všetky tri kancelárie teraz vedú svoje vlastné zasadnutia.",
+    "Po workshopoch sa týždenné využitie zvýšilo z 54 % na 81 %. Všetky tri kancelárie teraz vedú vlastné školenia.",
   "simulated-company.portfolio.trial.reply":
     "Zákazník súhlasil so zdieľaním školiaceho plánu interne. Pridal som poznámky regionálnych vedúcich.",
-  "simulated-company.portfolio.trial.steps.0": "Zmerajte počiatočné použitie",
+  "simulated-company.portfolio.trial.steps.0": "Zmerajte počiatočné využitie",
   "simulated-company.portfolio.trial.steps.1": "Preskúmajte všetky tri kancelárie",
   "simulated-company.portfolio.trial.steps.2": "Predložte plán na ďalší štvrťrok",
   "team.marker": "Ukážka",
@@ -1551,7 +1552,7 @@ export default {
   "team.assign": "{task} – to si vezmem na starosť.",
   "team.compare": "Tu sú výsledky oboch možností. {metric}  {before} → {after}",
   "team.forecast": "Tu je tabuľka. Do B3 zadajte 300 a v H3 skontrolujte rozdiel vo fakturácii.",
-  "team.title": "Obnovenie zmluvy s Globex",
+  "team.title": "Obnovenie zmluvy so spoločnosťou Globex",
   "team.question": "Môžeme v októbri fakturovať spoločnosti Globex?",
   "team.evidence": "Objednávka uvádza 1. október, podpísaný dodatok 1. november.",
   "team.decision": "Pozastavte fakturáciu, kým právne oddelenie písomne nepotvrdí dátum začiatku.",
@@ -1560,11 +1561,11 @@ export default {
   "team.trip": "Lístky na vlak na návštevu zákazníka",
   "team.tripKind": "Cestovné",
   "team.tripReason":
-    "Ideme štyria, tam aj späť v jeden deň. Skorá cena platí do dnešného večera, potom je takmer dvojnásobná.",
+    "Ideme štyria, tam aj späť v jeden deň. Zvýhodnená cena platí do dnešného večera, potom je takmer dvojnásobná.",
   "team.lunch": "Obed na workshop",
   "team.lunchKind": "Občerstvenie",
   "team.lunchReason":
-    "Štrnásť ľudí od desiatej do štvrtej, dvaja sú vegetariáni. Kuchyňa potrebuje počet do zajtra do obeda.",
+    "Štrnásť ľudí od desiatej do štvrtej, dvaja sú vegetariáni. Kuchyňa potrebuje počet do zajtrajšieho poludnia.",
   "team.bookRoom": "Rezervovať miestnosť na workshop",
   "team.standUp": "Denná krátka porada",
   "team.oneOnOne": "Osobný rozhovor: {name}",
@@ -1575,9 +1576,9 @@ export default {
   "team.newcomersReview": "Zhodnotenie po mesiaci",
   "team.newcomersLunch": "Naplánovať prvý spoločný obed",
   "team.leave": "Dva dni voľna",
-  "team.leaveReason": "Rozpracované veci sú odovzdané a v tie dni nič nekončí. Som na telefóne.",
+  "team.leaveReason": "Rozpracované veci sú odovzdané a v tie dni nemá nič uzávierku. Som na telefóne.",
   "team.budgetTeams": "Čísla od všetkých tímov",
-  "team.budgetDraft": "Prvý návrh napísaný",
+  "team.budgetDraft": "Prvý návrh pripravený",
   "team.budgetTalk": "Návrh prebratý",
   "team.budgetFinal": "Rozpočet schválený",
   "team.budgetSend": "Poslať všetkým konečný rozpočet",
@@ -1592,14 +1593,15 @@ export default {
   "team.handoff": "Pred vystavením faktúry priložte k objednávke podpísané potvrdenie.",
   "team.comparison": "Posun o mesiac znamená rozdiel 13 750 USD pri 250 miestach a 16 500 USD pri 300.",
   "small-team.team.brief": "Pomôžte šiestim tímom pozvať druhého editora do piatka.",
-  "small-team.team.share": "Tu je lievik, poznámky k spusteniu a snímky ukážky. Ktorým tímom zavoláme najskôr?",
+  "small-team.team.share":
+    "Tu je lievik aktivácií, poznámky k spusteniu a snímky ukážky. Ktorým tímom zavoláme najskôr?",
   "small-team.team.workflow": "Porovnať aktivácie so zoznamom spustenia",
   "small-team.team.meeting.0": "Ukážka pozývania",
   "small-team.team.meeting.1": "Počet aktivácií",
   "small-team.team.task.0": "Nájsť uviaznuté pozvánky",
   "small-team.team.task.1": "Usporiadať dve úvodné školenia",
   "small-team.team.task.2": "Overiť druhých editorov",
-  "small-team.team.comment.0": "Môžete potvrdiť, že tím počítame až po zmene od druhého editora?",
+  "small-team.team.comment.0": "Môžete potvrdiť, že tím počítame až po úprave od druhého editora?",
   "small-team.team.comment.2": "Šesť tímov uviazlo pri pozvánkach. Je reálne zahrnúť všetky do piatkového počtu?",
   "small-team.team.comment.4": "Ktoré tímy mám pozvať na prvú ukážku? Mám tri miesta.",
   "finance.team.brief": "Pred uzávierkou dohľadajte chýbajúce vyrovnanie.",
@@ -1609,12 +1611,12 @@ export default {
   "finance.team.meeting.0": "Nezrovnalosti vo vyrovnaní",
   "finance.team.meeting.1": "Schválenie finančným kontrolórom",
   "finance.team.task.0": "Porovnať bankové dávky",
-  "finance.team.task.1": "Oddeliť kartový poplatok",
+  "finance.team.task.1": "Oddeliť poplatok za kartu",
   "finance.team.task.2": "Získať potvrdenie o vyrovnaní",
   "finance.team.comment.0": "Môžeme uzávierku pozdržať do doručenia druhého súboru z banky?",
   "finance.team.comment.1": "Pokrýva druhé potvrdenie o vyrovnaní celých chýbajúcich 12 800 USD?",
   "finance.team.comment.5": "Kam mám priložiť bankové potvrdenie, aby ho kontrolór vedel priradiť k tejto dávke?",
-  "finance.team.comment.7": "Ešte zostáva 700 USD bez zhody. Overíte ich pred schválením v zozname výnimiek?",
+  "finance.team.comment.7": "Ešte zostáva 700 USD nespárovaných. Overíte ich pred schválením v zozname výnimiek?",
   "finance.team.colleague.0.title": "Účtovník hlavnej knihy",
   "finance.team.colleague.0.line": "Celá dávka platieb je v hlavnej knihe. Referencia zaúčtovania je označená.",
   "finance.team.colleague.1.title": "Koordinátor platieb",
@@ -1631,7 +1633,7 @@ export default {
   "manufacturing.team.task.0": "Spočítať zadržané kusy",
   "manufacturing.team.task.1": "Obsadiť druhé stanovište",
   "manufacturing.team.task.2": "Podpísať záznam opráv",
-  "manufacturing.team.comment.0": "Stihne nočná zmena dokončiť kontrolu pred koncom expedície?",
+  "manufacturing.team.comment.0": "Stihne nočná zmena dokončiť kontrolu pred uzávierkou expedície?",
   "manufacturing.team.comment.2": "Na druhom stanovišti počítam s 30 kusmi navyše. Overíte plán obsadenia?",
   "manufacturing.team.comment.3": "Potvrďte zadržanie šarže 412 až do podpisu uvoľnenia oddelením kvality.",
   "manufacturing.team.comment.1":
@@ -1639,7 +1641,8 @@ export default {
   "manufacturing.team.comment.4": "Ktorý záznam o kontrole má sprevádzať zásielku?",
   "manufacturing.team.comment.5": "Zohľadňuje úspora času presun medzi kontrolnými stanovišťami?",
   "manufacturing.team.colleague.0.title": "Technik opráv",
-  "manufacturing.team.colleague.0.line": "Všetkých 48 kusov je rozdelených podľa chýb. Môžeme spracovať prvú tácku.",
+  "manufacturing.team.colleague.0.line":
+    "Všetkých 48 kusov je rozdelených podľa chýb. Môžeme spracovať prvú prepravku.",
   "manufacturing.team.colleague.1.title": "Metrológ",
   "manufacturing.team.colleague.1.line": "Náhradné meradlo prešlo kalibráciou. Druhé stanovište ho môže použiť.",
   "manufacturing.team.colleague.2.title": "Bezpečnostný technik",
@@ -1652,10 +1655,10 @@ export default {
   "manufacturing.team.colleague.5.line": "Posledných 180 minút práce technikov je vyhradených na kontrolu.",
   "manufacturing.team.colleague.6.title": "Pracovník evidencie kvality",
   "manufacturing.team.colleague.6.line": "Odoslanie šarže 412 zostáva zablokované do podpisu všetkých kontrol.",
-  "engineering.team.brief": "Rozhodnite, či možno platbu nasadiť na 50 %.",
+  "engineering.team.brief": "Rozhodnite, či možno platobný proces nasadiť na 50 %.",
   "engineering.team.share":
-    "Poznámky k prehratiu, limity koncových bodov a prezentácia nasadenia sú zverejnené. Ktorý bod nás ešte blokuje?",
-  "engineering.team.workflow": "Zostaviť správu o kanárikovom nasadení",
+    "Poznámky k prehratiu, limity koncových bodov a prezentácia nasadenia sú zverejnené. Ktorý koncový bod nás ešte blokuje?",
+  "engineering.team.workflow": "Zostaviť správu o postupnom nasadení",
   "engineering.team.meeting.0": "Prehratie platby",
   "engineering.team.meeting.1": "Rozhodnutie o nasadení",
   "engineering.team.task.0": "Zaznamenať zlyhania platby",
@@ -1667,7 +1670,7 @@ export default {
     "Overíte, či 72 zlyhaní platby pochádza z prehratia so zapnutou opravou vyrovnávacej pamäte?",
   "engineering.team.comment.1": "Ponecháte prevádzku na 5 %, kým posledný koncový bod neprejde testom prehratia?",
   "engineering.team.comment.3": "Ktorý koncový bod ešte spôsobuje 40 chýb nad limit?",
-  "engineering.team.comment.5": "Môžete sem pridať odkaz na záznam prehratia pre ďalšieho inžiniera v službe?",
+  "engineering.team.comment.5": "Môžete sem pridať odkaz na záznam prehratia pre ďalšieho inžiniera na pohotovosti?",
   "engineering.team.colleague.0.title": "Inžinier spoľahlivosti",
   "engineering.team.colleague.0.line": "Špičky v sledovaní platby sa objavia len pri studenej vyrovnávacej pamäti.",
   "engineering.team.colleague.1.title": "Testovací inžinier",
@@ -1676,10 +1679,10 @@ export default {
   "engineering.team.colleague.2.line": "Zo súboru na prehratie boli odstránené identifikátory zákazníkov.",
   "engineering.team.colleague.3.title": "Dizajnér platobného procesu",
   "engineering.team.colleague.3.line": "Overím, či sa pri opakovanom pokuse zachová košík.",
-  "sales-support.team.brief": "Pred aktualizáciou prognózy získajte potvrdenie exportu od Bluepeak.",
+  "sales-support.team.brief": "Pred aktualizáciou prognózy získajte potvrdenie exportu od spoločnosti Bluepeak.",
   "sales-support.team.share":
-    "Prikladám poznámku klienta, váženú prognózu a snímky príležitostí. Môžeme započítať rozšírenie?",
-  "sales-support.team.workflow": "Preveriť podklady rozšírenia",
+    "Prikladám poznámku o klientovi, váženú prognózu a snímky príležitostí. Môžeme započítať rozšírenie?",
+  "sales-support.team.workflow": "Preveriť podklady k rozšíreniu",
   "sales-support.team.meeting.0": "Opakovaný test exportu Bluepeak",
   "sales-support.team.meeting.1": "Štvrťročný hovor o príležitostiach",
   "sales-support.team.task.0": "Zopakovať problém s exportom",
@@ -1687,12 +1690,12 @@ export default {
   "sales-support.team.task.2": "Aktualizovať vážený ARR",
   "sales-support.team.comment.0": "Má Bluepeak zostať mimo záväznej prognózy, kým podpora nepotvrdí opravu?",
   "sales-support.team.comment.2": "Odôvodnil by e-mail s potvrdením kupujúceho zvýšenie pravdepodobnosti na 80 %?",
-  "sales-support.team.comment.1": "Pošlete mi výsledok testu exportu pred stretnutím s nákupom?",
+  "sales-support.team.comment.1": "Pošlete mi výsledok testu exportu pred stretnutím s nákupným oddelením?",
   "sales-support.team.comment.5": "Zahŕňa prognóza 225 000 USD všetkých 200 dodatočných miest práve raz?",
   "sales-support.team.colleague.0.title": "Inžinier eskalácií",
-  "sales-support.team.colleague.0.line": "Problém s exportom viem zopakovať na najväčšej správe Bluepeak.",
-  "sales-support.team.colleague.1.title": "Manažér úspechu zákazníkov",
-  "sales-support.team.colleague.1.line": "Kupujúci chce s nami zopakovať test pred hovorom s nákupom.",
+  "sales-support.team.colleague.0.line": "Problém s exportom viem zopakovať na najväčšom prehľade Bluepeak.",
+  "sales-support.team.colleague.1.title": "Manažér pre úspech zákazníkov",
+  "sales-support.team.colleague.1.line": "Kupujúci chce s nami zopakovať test pred hovorom s nákupným oddelením.",
   "sales-support.team.colleague.2.title": "Analytik výnosových operácií",
   "sales-support.team.colleague.2.line": "Do potvrdenia zostáva pravdepodobnosť rozšírenia nezmenená.",
   "hr-admin.team.brief": "Pripravte notebooky pre nových vývojárov nastupujúcich v pondelok.",
@@ -1705,8 +1708,9 @@ export default {
   "hr-admin.team.task.1": "Rezervovať notebooky na zapožičanie",
   "hr-admin.team.task.2": "Potvrdiť prevzatie zariadení",
   "hr-admin.team.comment.0": "Kto z pondelkových nováčikov potrebuje notebook pred prvým hovorom?",
-  "hr-admin.team.comment.1": "Overíte, že štyri miestne zariadenia majú iné inventárne štítky ako požičané?",
-  "hr-admin.team.comment.2": "Kto môže vydať dva požičané notebooky, ak sa dodávka opäť oneskorí?",
+  "hr-admin.team.comment.1":
+    "Overíte, že štyri zariadenia na mieste majú iné inventárne štítky ako zariadenia na zapožičanie?",
+  "hr-admin.team.comment.2": "Kto môže vydať dva notebooky na zapožičanie, ak sa dodávka opäť oneskorí?",
   "hr-admin.team.comment.5": "V tímoch spolu chýba jedno zariadenie. Kto dostane náhradné?",
   "hr-admin.team.colleague.0.title": "Technik zariadení",
   "hr-admin.team.colleague.0.line":
@@ -1721,18 +1725,18 @@ export default {
   "legal-procurement.team.meeting.1": "Kontrola dodatku dodávateľa",
   "legal-procurement.team.task.0": "Označiť neaktívne účty",
   "legal-procurement.team.task.1": "Vyžiadať upravené podmienky",
-  "legal-procurement.team.task.2": "Sledovať dátum oznámenia",
+  "legal-procurement.team.task.2": "Sledovať termín oznámenia",
   "legal-procurement.team.comment.0": "Môžeme poslať žiadosť o dodatok pred termínom oznámenia o obnove?",
   "legal-procurement.team.comment.1": "Necháva minimum dodávateľa 300 miest dosť rezervy pre 280 aktívnych účtov?",
   "legal-procurement.team.comment.2": "Overte, že dodatok ruší v objednávke pôvodné minimum 400 miest.",
   "legal-procurement.team.colleague.0.title": "Manažér dodávateľov",
-  "legal-procurement.team.colleague.0.line": "Dodávateľ ponechá znížené minimum do dátumu oznámenia o obnove.",
+  "legal-procurement.team.colleague.0.line": "Dodávateľ ponechá znížené minimum do termínu oznámenia o obnove.",
   "retail-ops.team.brief": "Najprv pokryte potvrdené objednávky predajne Východ, až potom prijímajte ďalšie.",
   "retail-ops.team.share":
     "Zdieľam poznámku predajne, rozdelenie zásob a plán akcie. Máme už obmedziť objednávky predajne Východ?",
-  "retail-ops.team.workflow": "Porovnať ponuky s dostupnými zásobami",
+  "retail-ops.team.workflow": "Porovnať akcie s dostupnými zásobami",
   "retail-ops.team.meeting.0": "Krátka porada o presune medzi predajňami",
-  "retail-ops.team.meeting.1": "Kontrola čakajúcich vyzdvihnutí",
+  "retail-ops.team.meeting.1": "Kontrola čakajúcich osobných odberov",
   "retail-ops.team.task.0": "Spočítať predajné kusy",
   "retail-ops.team.task.1": "Uvoľniť zásoby predajne Stred",
   "retail-ops.team.task.2": "Overiť limity objednávok",
@@ -1741,17 +1745,18 @@ export default {
   "retail-ops.team.comment.1": "Máme 480 potvrdených objednávok. Pozastavíme nové, kým nepokryjeme posledných 30?",
   "retail-ops.team.comment.3": "Overíte, ktoré predajne ešte tvoria ohrozenú maržu 1 090 USD?",
   "retail-ops.team.comment.4": "Kde má tím príjmu evidovať poškodený tovar?",
-  "retail-ops.team.comment.5": "Vylučuje toto zníženie vratky čakajúce na kontrolu?",
+  "retail-ops.team.comment.5": "Vylučuje toto zníženie vrátený tovar čakajúci na kontrolu?",
   "retail-ops.team.colleague.0.title": "Vedúci predajne Stred",
   "retail-ops.team.colleague.0.line": "Stred môže uvoľniť 150 kusov bez zásahu do osobných odberov.",
   "retail-ops.team.colleague.1.title": "Koordinátor presunov",
   "retail-ops.team.colleague.1.line": "Ďalší spoj medzi predajňami má priestor na celý presun.",
-  "retail-ops.team.colleague.2.title": "Špecialista na vratky",
-  "retail-ops.team.colleague.2.line": "Vratky sú presunuté do zásob na kontrolu. Nepočítajú sa medzi predajné kusy.",
+  "retail-ops.team.colleague.2.title": "Špecialista na vrátený tovar",
+  "retail-ops.team.colleague.2.line":
+    "Vrátený tovar je presunutý do zásob na kontrolu. Nepočíta sa medzi predajné kusy.",
   "retail-ops.team.colleague.3.title": "Operátor internetového obchodu",
   "retail-ops.team.colleague.3.line": "Nové objednávky môžem obmedziť podľa miesta bez ukončenia celoštátnej akcie.",
-  "retail-ops.team.colleague.4.title": "Vedúci odberu",
-  "retail-ops.team.colleague.4.line": "Poradie odberov je zoradené podľa sľúbeného času vyzdvihnutia.",
+  "retail-ops.team.colleague.4.title": "Vedúci výdaja",
+  "retail-ops.team.colleague.4.line": "Poradie výdaja je zoradené podľa prisľúbeného času vyzdvihnutia.",
   "retail-ops.team.colleague.5.title": "Vedúci expedície",
   "retail-ops.team.colleague.5.line": "Po presune bude na potvrdené objednávky chýbať ešte 30 kusov.",
   "consulting-agency.team.brief": "Oceňte dva ďalšie workshopy pre Helios bez straty marže projektu.",
@@ -1759,7 +1764,7 @@ export default {
     "Prikladám poznámku o rozsahu, odhad hodín a možnosti pre klienta. Ktorú ponuku pošleme spoločnosti Helios?",
   "consulting-agency.team.workflow": "Pripraviť príkaz na zmenu pre Helios",
   "consulting-agency.team.meeting.0": "Odhad workshopov",
-  "consulting-agency.team.meeting.1": "Hovor o rozsahu Helios",
+  "consulting-agency.team.meeting.1": "Hovor o rozsahu pre Helios",
   "consulting-agency.team.task.0": "Prečítať podpísaný rozsah",
   "consulting-agency.team.task.1": "Opätovne použiť poznámky z výskumu",
   "consulting-agency.team.task.2": "Oceniť dodatočné hodiny",
@@ -1767,7 +1772,7 @@ export default {
   "consulting-agency.team.comment.2": "Overíte, že využitie výskumu ušetrí 40 hodín vrátane prípravy?",
   "consulting-agency.team.comment.1": "Môžem poslať príkaz na zmenu pre 18 hodín mimo podpísaného rozsahu?",
   "consulting-agency.team.comment.5": "Koľko zo zvyšných 7 320 USD môžeme fakturovať tento mesiac?",
-  "consulting-agency.team.colleague.0.title": "Výskumný poradca",
+  "consulting-agency.team.colleague.0.title": "Výskumný konzultant",
   "consulting-agency.team.colleague.0.line": "Úvodné rozhovory pokrývajú oba workshopy. Prepisy môžeme znova použiť.",
   "consulting-agency.team.colleague.1.title": "Plánovač zdrojov",
   "consulting-agency.team.colleague.1.line": "Aj po opätovnom použití je 18 hodín mimo podpísaného rozsahu.",
@@ -1789,7 +1794,7 @@ export default {
   "marketing-brand.team.colleague.0.title": "Vizuálny dizajnér",
   "marketing-brand.team.colleague.0.line": "Na novej stránke je ponuka na mobile viditeľná bez posúvania.",
   "marketing-brand.team.colleague.1.title": "Špecialista na atribúciu",
-  "marketing-brand.team.colleague.1.line": "Zrušené objednávky sú odstránené a nová stránka označená osobitne.",
+  "marketing-brand.team.colleague.1.line": "Zrušené objednávky sú odstránené a nová stránka je označená osobitne.",
   "logistics-supply.team.brief": "Nájdite 32 paletových miest pred zatvorením rampy 3 o 17:30.",
   "logistics-supply.team.share":
     "Prikladám prehľad trás, plán nakládky a možnosti dopravcov. Máme podržať expresný termín?",
@@ -1798,7 +1803,7 @@ export default {
   "logistics-supply.team.meeting.1": "Kontrola dodávok severnej trasy",
   "logistics-supply.team.task.0": "Spočítať pripravené palety",
   "logistics-supply.team.task.1": "Potvrdiť spiatočné vozidlo",
-  "logistics-supply.team.task.2": "Uvoľniť rezervnú kapacitu",
+  "logistics-supply.team.task.2": "Uvoľniť záložnú kapacitu",
   "logistics-supply.team.comment.0": "Dokedy môžeme držať expresnú rezerváciu na severnej trase?",
   "logistics-supply.team.comment.1": "Dokáže spiatočné vozidlo naozaj uvoľniť 32 paletových miest do 17:30?",
   "logistics-supply.team.comment.2": "Kto zavolá dispečingu, keď vozidlo prejde bránou?",
@@ -1859,12 +1864,12 @@ export default {
   "healthcare-clinic.team.comment.2": "Kto podpíše príjem a aktualizuje skladovú evidenciu?",
   "healthcare-clinic.team.comment.3":
     "Zaokrúhlili ste každú položku nahor na celý kartón pred objednaním týchto ôsmich kartónov?",
-  "healthcare-clinic.team.comment.5": "Kde má ďalšia zmena zapísať odchýlky od baliaceho listu?",
+  "healthcare-clinic.team.comment.5": "Kam má ďalšia zmena zapísať odchýlky od baliaceho listu?",
   "healthcare-clinic.team.colleague.0.title": "Pracovník príjmu",
   "healthcare-clinic.team.colleague.0.line":
     "Všetkých 18 škatúľ je stále zapečatených. Prepočítam ich podľa baliaceho listu.",
   "healthcare-clinic.team.colleague.1.title": "Kontaktná osoba oddelenia",
-  "healthcare-clinic.team.colleague.1.line": "Každé oddelenie odovzdalo počet zásob za túto zmenu.",
+  "healthcare-clinic.team.colleague.1.line": "Každé oddelenie odovzdalo stav zásob za túto zmenu.",
   "healthcare-clinic.team.colleague.2.title": "Koordinátor evidencie",
   "healthcare-clinic.team.colleague.2.line": "V evidencii príjmu je číslo dodávky, zatiaľ však chýba podpis prevzatia.",
   "healthcare-clinic.team.colleague.3.title": "Koordinátor nákupu",
@@ -1953,7 +1958,7 @@ export default {
   "sim-globex-memo.title": "Globex · Rozhodnutie o obnove",
   "sim-globex-memo.summary": "Porovnajte objednávku a podpísaný dodatok, overte cenu a pripravte odpoveď zákazníkovi.",
   "sim-globex-memo.body":
-    "# Kontrola obnovy Globex\n\nNorthstar Meridian  /  Predaj a financie  /  28. septembra 2026\n\n**Pozastavte októbrovú faktúru.** Dva dátumy začiatku spochybňujú sumu 13 750 USD. Pred fakturáciou zákazníkovi požiadajte právnikov o potvrdenie, ktorý dokument má prednosť.\n\n## Čo sa zmenilo\n\n| Podklad | Začiatok | Fakturácia za 4. štvrťrok |\n| --- | --- | --- |\n| Návrh objednávky od predaja | 1. okt. | 41 250 USD |\n| Podpísaný dodatok | 1. nov. | 27 500 USD |\n\nOd 1. októbra sa podniková sadzba pre nové objednávky a obnovy zvýši zo 40 na 55 USD za miesto mesačne. Pre oba dátumy platí rovnaká sadzba. Pri 250 miestach zostáva ročná hodnota **165 000 USD**.\n\n## Pred fakturáciou\n\n- Po 28. sept. · Marcus Chen pošle obe verzie právnikom a potvrdí 250 miest so spoločnosťou Globex.\n- Ut 29. sept. · Priya Nair v E3 modeluje začiatok v novembri. Fakturácia za 4. štvrťrok pre osem zákazníkov klesne z 220 000 na 206 250 USD.\n- St 30. sept. · Elena Vance zaznamená rozhodnutie. Ak dátum zostáva nevyriešený, zachovajte pozastavenie a obráťte sa na vedenie.\n\n## Odpoveď zákazníkovi pri potvrdení novembra\n\nZačiatok pre vašich 250 miest sme zjednotili na 1. novembra. Prvá faktúra pokrýva november a december po 13 750 USD mesačne, spolu 27 500 USD. Potvrďte kontakt na fakturáciu.",
+    "# Kontrola obnovy Globex\n\nNorthstar Meridian  /  Predaj a financie  /  28. septembra 2026\n\n**Pozastavte októbrovú faktúru.** Kvôli dvom dátumom začiatku je sporná suma 13 750 USD. Pred fakturáciou zákazníkovi požiadajte právnikov o potvrdenie, ktorý dokument má prednosť.\n\n## Čo sa zmenilo\n\n| Podklad | Začiatok | Fakturácia za 4. štvrťrok |\n| --- | --- | --- |\n| Návrh objednávky od predaja | 1. okt. | 41 250 USD |\n| Podpísaný dodatok | 1. nov. | 27 500 USD |\n\nOd 1. októbra sa podniková sadzba pre nové objednávky a obnovy zvýši zo 40 na 55 USD za miesto mesačne. Pre oba dátumy platí rovnaká sadzba. Pri 250 miestach zostáva ročná hodnota **165 000 USD**.\n\n## Pred fakturáciou\n\n- Po 28. sept. · Marcus Chen pošle obe verzie právnikom a potvrdí 250 miest so spoločnosťou Globex.\n- Ut 29. sept. · Priya Nair v E3 modeluje začiatok v novembri. Fakturácia za 4. štvrťrok pre osem zákazníkov klesne z 220 000 na 206 250 USD.\n- St 30. sept. · Elena Vance zaznamená rozhodnutie. Ak dátum zostane nevyriešený, zachovajte pozastavenie a obráťte sa na vedenie.\n\n## Odpoveď zákazníkovi pri potvrdení novembra\n\nZačiatok pre vašich 250 miest sme zosúladili na 1. novembra. Prvá faktúra pokrýva november a december po 13 750 USD mesačne, spolu 27 500 USD. Potvrďte kontakt na fakturáciu.",
   "sim-globex-forecast.title": "Prognóza obnovy za 4. štvrťrok",
   "sim-globex-forecast.summary":
     "Zmeňte počet miest Globex v B3 na 300. Porovnajte mesačný posun v H3 so súčtom ôsmich zákazníkov v H11.",
@@ -1973,7 +1978,7 @@ export default {
     "Pre oba dátumy platí nová sadzba 55 USD. Dvanásťmesačná zmluva má stále hodnotu 165 000 USD. Mení sa len kalendár fakturácie.",
   "sim-globex-review.slide.4.title": "Prognóza pre osem zákazníkov",
   "sim-globex-review.slide.4.body":
-    "Pôvodný plán 4. štvrťroka      220 000 USD\nS dodatkom   206 250 USD\n6,25 % fakturácie sa presúva za 4. štvrťrok",
+    "Pôvodný plán 4. štvrťroka      220 000 USD\nS dodatkom   206 250 USD\n6,25 % fakturácie sa presúva mimo 4. štvrťroka",
   "sim-globex-review.slide.4.notes":
     "Otvorte prognózu a porovnajte F11 s G11. Termíny ostatných siedmich zákazníkov sa nemenia. H11 ukazuje iba posun Globex.",
   "sim-globex-review.slide.5.title": "Čo ak bude 300 miest?",
@@ -1990,7 +1995,7 @@ export default {
   "sim-u-fin-head.title": "Finančný riaditeľ",
   "sim-u-eng-head.title": "Vedúci vývoja",
   "sim-u-hr-head.title": "Vedúci personalistiky",
-  "sim-doc-travel-policy.title": "Globálne pravidlá ciest a výdavkov",
+  "sim-doc-travel-policy.title": "Globálne pravidlá služobných ciest a výdavkov",
   "sim-doc-travel-policy.summary":
     "Nad 25 USD treba doklad. Limit ubytovania je 250 USD za noc. Výdavky nad 2 000 USD schvaľuje finančný partner.",
   "sim-doc-sales-report.title": "Týždenný prehľad predajných príležitostí",

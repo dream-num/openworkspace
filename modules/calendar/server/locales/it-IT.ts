@@ -1,5 +1,5 @@
 export default {
-  "calendar.bookMail.account": "Gestisci con il tuo account verificato dell’area di lavoro:",
+  "calendar.bookMail.account": "Gestisci con il tuo account verificato dello spazio di lavoro:",
   "calendar.bookMail.by": "Prenotazione di",
   "calendar.bookMail.cancel": "Appuntamento annullato",
   "calendar.bookMail.cancelled": "{title} — Appuntamento annullato",
@@ -39,13 +39,13 @@ export default {
     "{allDay, select, yes {{start}, tutto il giorno} other {{start}}}{repeats, select, yes {, ricorrente} other {}}",
   "calendar.invitationMail.cancelled": "Annullamento: {title}",
   "calendar.invitationMail.subject": "Invito: {title}",
-  "calendar.locationDisabled": "Le sedi di lavoro sono disattivate per la tua organizzazione.",
+  "calendar.locationDisabled": "I luoghi di lavoro sono disattivati per la tua organizzazione.",
   "calendar.reconnect.body": "La sincronizzazione di {account} è in pausa. Accedi di nuovo per riprenderla.",
   "calendar.reconnect.title": "Riconnetti {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Evento del calendario}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, tutto il giorno} other {Inizio: {start}}}",
   "calendar.syncConflict.address":
-    "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Per sincronizzare la riunione, aggiungi un indirizzo email per ogni membro invitato dell’area di lavoro.",
+    "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Per sincronizzare questa riunione, aggiungi un indirizzo email per ogni membro invitato dello spazio di lavoro.",
   "calendar.syncConflict.body":
     "{dated, select, yes {Occorrenza del {occurrence}. } other {}}Le modifiche in OWS e Google Calendar sono diverse. Entrambe le versioni vengono conservate. Le altre riunioni continuano a sincronizzarsi.",
   "calendar.syncConflict.paused":
@@ -59,5 +59,5 @@ export default {
   "calendar.refusal.calendar": "Questo calendario non esiste o non è condiviso con te.",
   "calendar.refusal.event": "Questo evento non esiste o non puoi vederlo.",
   "calendar.refusal.resource": "Questa sala o risorsa non può più essere prenotata. Scegline un’altra.",
-  "calendar.refusal.external": "Non hai ancora collegato un calendario esterno.",
+  "calendar.refusal.external": "Non hai ancora connesso un calendario esterno.",
 };

@@ -85,7 +85,7 @@ export default {
     "La capçalera del CSV ha d’incloure almenys una d’aquestes columnes: department_path (o org_unit_path / primary_department_path), email o user_id.",
   "organization.departmentCsv.inactive": "Fila {row}: «{member}» ha de ser un membre actiu sense rol de convidat.",
   "organization.departmentCsv.invalid":
-    "Fila {row}: el camí de departament de Google «{path}» no és vàlid. Utilitza un format com /Sales/East.",
+    "Fila {row}: el camí de departament d’estil Google «{path}» no és vàlid. Utilitza un format com /Sales/East.",
   "organization.departmentCsv.manager":
     "Fila {row}: no s’ha trobat el responsable «{manager}» entre els membres actius sense rol de convidat.",
   "organization.departmentCsv.memberMove":
@@ -99,7 +99,8 @@ export default {
     "Fila {row}: no es poden assignar departaments secundaris a «{member}» sense un de principal.",
   "organization.departmentCsv.profile":
     "Fila {row}: actualitzar el perfil de «{member}» queda fora dels departaments que tens delegats.",
-  "organization.departmentCsv.refused": "S’ha rebutjat la importació del CSV. Errors de validació: {count}. {first}",
+  "organization.departmentCsv.refused":
+    "S’ha rebutjat la importació del CSV amb {count, plural, one {# error de validació} other {# errors de validació}}. {first}",
   "organization.departmentCsv.remove":
     "Fila {row}: els administradors de departament no poden treure un membre de tots els departaments.",
   "organization.departmentCsv.removeSecondary":
@@ -148,7 +149,7 @@ export default {
   "organization.refusal.lockedGroup":
     "Aquest grup té rols d’administrador. Només un administrador amb els permisos d’aquests rols pot canviar-ne els membres.",
   "organization.refusal.selfEditable":
-    "Les persones poden editar {attribute, select, title {el seu càrrec} other {la seva ubicació}}, de manera que no pot decidir qui pertany a un grup. Desactiva primer aquesta edició.",
+    "Les persones poden editar {attribute, select, title {el seu càrrec} other {la seva ubicació}}, de manera que aquest camp no pot determinar qui pertany a un grup. Desactiva primer aquesta opció.",
   "organization.refusal.groupCreation": "A la teva organització, només els administradors poden crear grups.",
   "organization.refusal.alreadyMember": "Aquesta persona ja és al grup. Canvia’n el rol a la llista de membres.",
   "organization.refusal.departed": "Aquesta persona ha deixat l’organització. Reincorpora-la abans de canviar res.",

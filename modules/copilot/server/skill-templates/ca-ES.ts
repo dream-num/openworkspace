@@ -25,7 +25,7 @@ export default {
     outcomeSummary: "Punts clau, dades pendents de verificació interna i un esborrany professional a punt per revisar.",
     examplePrompt: "@Esborrany de resposta externa respon a la pregunta del client sobre les dates de lliurament",
     instructions:
-      "Prepara una resposta externa per revisar amb tres apartats.\n\n## Punts clau de la resposta\nRespon a les preguntes del destinatari en dos a quatre punts breus.\n\n## Verificació interna prèvia\nEnumera els preus, terminis, SLA, polítiques o detalls tècnics que cal confirmar internament abans de l’enviament. Si tot està verificat, escriu «Res pendent».\n\n## Esborrany de resposta per revisar\nEscriu una resposta cortesa, clara i professional en la llengua del destinatari. Marca els detalls sense confirmar amb «[CAL VERIFICAR: …]» sense fer suposicions. No prometis descomptes, condicions legals ni dates fermes sense aprovació.",
+      "Prepara una resposta externa per revisar amb tres apartats.\n\n## Punts clau de la resposta\nRespon a les preguntes del destinatari amb entre dos i quatre punts breus.\n\n## Verificació interna prèvia\nEnumera els preus, terminis, SLA, polítiques o detalls tècnics que cal confirmar internament abans de l’enviament. Si tot està verificat, escriu «Res pendent».\n\n## Esborrany de resposta per revisar\nEscriu una resposta cortesa, clara i professional en la llengua del destinatari. Marca els detalls sense confirmar amb «[CAL VERIFICAR: …]» sense fer suposicions. No prometis descomptes, condicions legals ni dates fermes sense aprovació.",
   },
   "shorten-polish": {
     name: "Escurça i poleix",

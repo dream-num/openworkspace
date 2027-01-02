@@ -1,29 +1,32 @@
 export default {
   "admin.alertText.attempts":
-    "{name} ({id}) : {count, plural, one {# échec} other {# échecs}} d’authentification en {minutes, plural, one {# minute} other {# minutes}}.",
+    "{name} ({id}) : {count, plural, one {# échec} other {# échecs}} d’authentification en {minutes, plural, one {# minute} other {# minutes}}.",
   "admin.alertText.downloaded":
     "{name} ({id}) a téléchargé ou exporté {count, plural, one {# fichier} other {# fichiers}} en {minutes, plural, one {# minute} other {# minutes}}.",
-  "admin.alertText.downloads": "Volume de téléchargements inhabituel (fichiers : {count, number})",
+  "admin.alertText.downloads":
+    "Volume de téléchargements inhabituel ({count, plural, one {# fichier} other {# fichiers}})",
   "admin.alertText.export": "Exportation des données de l’organisation demandée",
   "admin.alertText.grant": "Droit d’administration accordé",
-  "admin.alertText.granted": "{actor} a attribué le rôle « {role} » de l’organisation au membre {user}.",
-  "admin.alertText.policy": "{name} ({id}) : partages ou invitations externes refusés par la règle : {count, number}.",
+  "admin.alertText.granted": "{actor} a attribué le rôle « {role} » de l’organisation au membre {user}.",
+  "admin.alertText.policy":
+    "{name} ({id}) : {count, plural, one {# tentative de partage ou d’invitation externe refusée} other {# tentatives de partage ou d’invitation externe refusées}} par la règle.",
   "admin.alertText.provider": "Échec de la connexion SAML via le fournisseur {provider} ({reason}).",
-  "admin.alertText.refused": "Partage ou invitation externe refusés",
+  "admin.alertText.refused": "Partage ou invitation externe refusé",
   "admin.alertText.request": "{actor} a demandé l’exportation {id} portant sur {scope}.",
   "admin.alertText.requested": "{name} ({id}) a demandé l’exportation {exportId} des données de l’organisation.",
   "admin.alertText.role": "Droit d’administration accordé ({role})",
   "admin.alertText.saml": "Échec de la connexion SAML 2.0",
-  "admin.alertText.samlFailures": "Échecs de connexion SAML détectés pour le fournisseur {provider} : {count, number}.",
-  "admin.alertText.scope": "données de l’organisation",
+  "admin.alertText.samlFailures":
+    "{count, plural, one {# échec de connexion SAML détecté} other {# échecs de connexion SAML détectés}} pour le fournisseur {provider}.",
+  "admin.alertText.scope": "les données de l’organisation",
   "admin.alertText.signin": "Échecs de connexion répétés ({count, number})",
-  "admin.alertText.updated": "{name} a mis à jour le membre {id} qui détient le rôle « {role} » de l’organisation.",
-  "admin.explain.active": "Origine de la valeur active : {layer}.",
+  "admin.alertText.updated": "{name} a mis à jour le membre {id} qui détient le rôle « {role} » de l’organisation.",
+  "admin.explain.active": "Origine de la valeur active : {layer}.",
   "admin.explain.blocked":
-    "{key} est verrouillé par « {lock} ». Le niveau « {scope} » ne peut pas remplacer la valeur {value} définie par « {source} ».",
-  "admin.explain.direct": "{key} utilise la valeur {value} définie directement au niveau « {source} ».",
+    "{key} est verrouillé par « {lock} ». Le niveau « {scope} » ne peut pas remplacer la valeur {value} définie par « {source} ».",
+  "admin.explain.direct": "{key} utilise la valeur {value} définie directement au niveau « {source} ».",
   "admin.explain.floor": "Seuil de sécurité minimal",
-  "admin.explain.inherited": "{key} hérite de la valeur {value} de « {source} ».",
+  "admin.explain.inherited": "{key} hérite de la valeur {value} de « {source} ».",
   "admin.explain.layer.default": "Par défaut",
   "admin.explain.layer.department": "Service",
   "admin.explain.layer.environment": "Environnement du serveur",
@@ -33,11 +36,11 @@ export default {
   "admin.explain.layer.organization": "Organisation",
   "admin.explain.layer.user": "Utilisateur",
   "admin.explain.limit": "Limite pouvant uniquement être renforcée",
-  "admin.explain.lock": "Verrouillé par « {layer} » : {reason}",
+  "admin.explain.lock": "Verrouillé par « {layer} » : {reason}",
   "admin.explain.locked":
-    "{key} est verrouillé par « {lock} ». Les niveaux inférieurs ne peuvent pas remplacer la valeur {value} définie par « {source} ».",
+    "{key} est verrouillé par « {lock} ». Les niveaux inférieurs ne peuvent pas remplacer la valeur {value} définie par « {source} ».",
   "admin.explain.narrowed":
-    "{key} ({rule}) : « {scope} » ({own}) ne peut pas assouplir la limite plus stricte {value} définie par « {source} ».",
+    "{key} ({rule}) : « {scope} » ({own}) ne peut pas assouplir la limite plus stricte {value} définie par « {source} ».",
   "admin.explain.notSet": "[non défini]",
   "admin.explain.secretSet": "[secret défini]",
   "admin.explain.stored": "Valeur configurée à ce niveau ({layer}).",
@@ -62,71 +65,74 @@ export default {
   "admin.exportSource.organization": "Organisation",
   "admin.exportSource.organization.description":
     "Profil de l’organisation, annuaire, groupes, domaines validés, domaines de partenaires de confiance et invitations, sans les jetons des liens d’invitation.",
-  "admin.incidentText.component": "Composant : {component}",
-  "admin.incidentText.correlated": "Signaux supplémentaires associés à l’incident : {count, number} ({titles}).",
-  "admin.incidentText.count": "Signaux corrélés : {count, number}",
-  "admin.incidentText.date": "Date prévue : {date, date, medium}",
-  "admin.incidentText.days": "Jours restants : {days, number}",
+  "admin.incidentText.component": "Composant : {component}",
+  "admin.incidentText.correlated":
+    "{count, plural, one {# signal supplémentaire associé} other {# signaux supplémentaires associés}} à l’incident ({titles}).",
+  "admin.incidentText.count": "Signaux corrélés : {count, number}",
+  "admin.incidentText.date": "Date prévue : {date, date, medium}",
+  "admin.incidentText.days": "Jours restants : {days, number}",
   "admin.incidentText.diagnose": "Diagnostiquer",
   "admin.incidentText.drift": "Écart de schéma de synchronisation détecté ({id})",
   "admin.incidentText.failure": "Le flux {id} est passé à l’état d’échec ({code}).",
   "admin.incidentText.fallback": "Tous les fournisseurs ont échoué pour {use}. Seules les règles sont utilisées.",
-  "admin.incidentText.flow": "Échecs du flux d’automatisation ({id})",
-  "admin.incidentText.mail": "Incident de distribution des e-mails · Signaux corrélés : {count, number}",
-  "admin.incidentText.multiple": "Incident d’exploitation sur {component} · Signaux corrélés : {count, number}",
+  "admin.incidentText.flow": "Échec du flux d’automatisation ({id})",
+  "admin.incidentText.mail":
+    "Incident de distribution des e-mails ({count, plural, one {# signal corrélé} other {# signaux corrélés}})",
+  "admin.incidentText.multiple":
+    "Incident d’exploitation sur {component} ({count, plural, one {# signal corrélé} other {# signaux corrélés}})",
   "admin.incidentText.open": "Examiner l’incident dans le centre d’alerte de la console d’administration",
   "admin.incidentText.opened":
     "Incident {severity} ouvert à partir de {count, plural, one {# signal corrélé} other {# signaux corrélés}} et transmis aux titulaires du droit {privilege}.",
   "admin.incidentText.paused":
-    "Flux de synchronisation {id} suspendu pour écart de schéma (colonnes manquantes : {missing, number}, ajoutées : {added, number}).",
+    "Flux de synchronisation {id} suspendu pour écart de schéma (colonnes manquantes : {missing, number}, ajoutées : {added, number}).",
   "admin.incidentText.predicted.budget_exhaustion":
-    "Prévision du contrôle quotidien : budget des modèles épuisé le {date, date, medium}.",
+    "Prévision du contrôle quotidien : budget des modèles épuisé le {date, date, medium}.",
   "admin.incidentText.predicted.certificate_expiry":
-    "Prévision du contrôle quotidien : expiration du certificat TLS le {date, date, medium}.",
-  "admin.incidentText.predicted.disk_full": "Prévision du contrôle quotidien : disque plein le {date, date, medium}.",
+    "Prévision du contrôle quotidien : expiration du certificat TLS le {date, date, medium}.",
+  "admin.incidentText.predicted.disk_full": "Prévision du contrôle quotidien : disque plein le {date, date, medium}.",
   "admin.incidentText.predicted.queue_backlog":
-    "Prévision du contrôle quotidien : engorgement de la file de tâches le {date, date, medium}.",
+    "Prévision du contrôle quotidien : engorgement de la file de tâches le {date, date, medium}.",
   "admin.incidentText.predictions": "Examiner les prévisions dans le centre d’alerte de la console d’administration",
-  "admin.incidentText.privilege": "Droit requis : {privilege}",
+  "admin.incidentText.privilege": "Droit requis : {privilege}",
   "admin.incidentText.provider": "Service dégradé des fournisseurs de modèles pour {use}",
   "admin.incidentText.reason": "Incident AIOps {severity} sur {component}",
   "admin.incidentText.resolve": "Résoudre",
   "admin.incidentText.retries": "Échec de la tâche de fond {id} ({label}) après toutes les tentatives.",
-  "admin.incidentText.runbook": "Procédure : {skill}",
+  "admin.incidentText.runbook": "Procédure : {skill}",
   "admin.incidentText.security":
-    "Centre d’alerte de sécurité : {kind} ({count, plural, one {# événement} other {# événements}}).",
+    "Centre d’alerte de sécurité : {kind} ({count, plural, one {# événement} other {# événements}}).",
   "admin.incidentText.stewards":
     "Incident {severity} ouvert à partir de {count, plural, one {# signal corrélé} other {# signaux corrélés}} et transmis aux titulaires du droit {privilege} et à {stewards, plural, one {# responsable} other {# responsables}}.",
   "admin.incidentText.task": "Tâche de fond placée en file d’échec ({label})",
-  "admin.notify.emergencyStop.activated": "P0 : arrêt d’urgence de l’organisation activé",
+  "admin.notify.emergencyStop.activated": "P0 : arrêt d’urgence de l’organisation activé",
   "admin.notify.emergencyStop.activatedBody":
-    "Arrêt activé par {actor} pour le motif suivant : {reason}. Les déclenchements proactifs de l’agent de l’espace de travail et les corrections automatiques AIOps sont suspendus.",
+    "Arrêt activé par {actor} pour le motif suivant : {reason}. Les déclenchements proactifs de l’agent de l’espace de travail et les corrections automatiques AIOps sont suspendus.",
   "admin.notify.emergencyStop.lifted": "Arrêt d’urgence de l’organisation levé",
   "admin.notify.emergencyStop.liftNote": " ({note})",
   "admin.notify.emergencyStop.liftedBody":
     "Arrêt levé par {actor}{note}. Les déclenchements proactifs de l’agent de l’espace de travail et les contrôles AIOps peuvent reprendre.",
-  "admin.notify.incident.opened": "Incident d’exploitation ({severity}) : {title}",
+  "admin.notify.incident.opened": "Incident d’exploitation ({severity}) : {title}",
   "admin.notify.incident.openedBody":
-    "Le problème du composant {component} a été transmis aux titulaires du droit {privilege}. Ouvrez le centre d’alertes de la console d’administration pour le diagnostiquer.",
+    "Le problème du composant {component} a été transmis aux titulaires du droit {privilege}. Ouvrez le centre d’alerte de la console d’administration pour le diagnostiquer.",
   "admin.notify.patrol.budget_exhaustion":
-    "Prévision d’exploitation ({severity}) : budget mensuel des modèles presque épuisé",
+    "Prévision d’exploitation ({severity}) : budget mensuel des modèles presque épuisé",
   "admin.notify.patrol.budget_exhaustion.body":
     "Les dépenses des modèles atteignent {percent, number, ::percent scale/0.01} du budget. Épuisement prévu dans environ {days, plural, one {# jour} other {# jours}}.",
   "admin.notify.patrol.certificate_expiry":
-    "Prévision d’exploitation ({severity}) : expiration prochaine du certificat TLS",
+    "Prévision d’exploitation ({severity}) : expiration prochaine du certificat TLS",
   "admin.notify.patrol.certificate_expiry.body":
     "Le certificat TLS expire dans environ {days, plural, one {# jour} other {# jours}} ({date}).",
   "admin.notify.patrol.disk_full":
-    "Prévision d’exploitation ({severity}) : disque plein dans environ {days, plural, one {# jour} other {# jours}}",
+    "Prévision d’exploitation ({severity}) : disque plein dans environ {days, plural, one {# jour} other {# jours}}",
   "admin.notify.patrol.disk_full.body":
     "À ce rythme, le disque sera plein dans environ {days, plural, one {# jour} other {# jours}} (le {date} selon les prévisions).",
-  "admin.notify.patrol.prediction": "Prévision d’exploitation ({severity}) : {title}",
+  "admin.notify.patrol.prediction": "Prévision d’exploitation ({severity}) : {title}",
   "admin.notify.patrol.predictionBody": "{summary}",
-  "admin.notify.patrol.queue_backlog": "Prévision d’exploitation ({severity}) : engorgement de la file des tâches",
+  "admin.notify.patrol.queue_backlog": "Prévision d’exploitation ({severity}) : engorgement de la file des tâches",
   "admin.notify.patrol.queue_backlog.body": "Un engorgement de la file des tâches est prévu le {date}.",
   "admin.patrol.age": "La dernière sauvegarde vérifiée date d’il y a {hours, number} h.",
   "admin.patrol.approaching": "Expiration prochaine du certificat TLS",
-  "admin.patrol.backlog": "Retard détecté dans les files (en attente : {queued, number}, en échec : {failed, number})",
+  "admin.patrol.backlog": "Retard détecté dans les files (en attente : {queued, number}, en échec : {failed, number})",
   "admin.patrol.backupHeld":
     "Le serveur est en attente après la restauration. Effectuez la vérification et levez le blocage.",
   "admin.patrol.backupMissing":
@@ -139,7 +145,7 @@ export default {
     "Les dépenses des modèles représentent {percent, number, ::percent scale/0.01} du budget mensuel.",
   "admin.patrol.budgetAlert": "Les dépenses des modèles ont atteint {percent, number, ::percent scale/0.01} du budget",
   "admin.patrol.budgetDegraded":
-    "Les dépenses des modèles représentent {percent, number, ::percent scale/0.01} du budget mensuel. Fournisseurs en service dégradé : {count, number}.",
+    "Les dépenses des modèles représentent {percent, number, ::percent scale/0.01} du budget mensuel. {count, plural, one {# fournisseur en service dégradé} other {# fournisseurs en service dégradé}}.",
   "admin.patrol.budgetLow": "Budget mensuel des modèles presque épuisé",
   "admin.patrol.budgetWarning":
     "Les dépenses des modèles atteignent {percent, number, ::percent scale/0.01} du budget. Épuisement prévu dans environ {days, plural, one {# jour} other {# jours}}.",
@@ -147,60 +153,61 @@ export default {
   "admin.patrol.date": "Le certificat expire le {date, date, medium}.",
   "admin.patrol.days": "Disque plein dans environ {days, plural, one {# jour} other {# jours}}",
   "admin.patrol.degraded":
-    "Fournisseurs en service dégradé : {count, number}. Dépenses des modèles ce mois-ci : {amount, number, ::.00} USD (aucun plafond mensuel).",
+    "{count, plural, one {# fournisseur de modèles en service dégradé} other {# fournisseurs de modèles en service dégradé}}. Dépenses des modèles ce mois-ci : {amount, number, ::.00} USD (aucun plafond mensuel).",
   "admin.patrol.diagnosis":
     "Le diagnostic de l’assistant est indisponible car aucun modèle d’IA n’est configuré. Configurez une connexion dans Console d’administration › Applications › Modèles et règles d’IA pour activer le diagnostic assisté par IA. Les contrôles fondés sur les règles du guide restent disponibles.",
   "admin.patrol.disk": "Espace disque libre et prévision de croissance",
   "admin.patrol.expiry": "Le certificat TLS expire dans {days, plural, one {# jour} other {# jours}}",
   "admin.patrol.failures":
-    "Échecs de synchronisation ou de flux (flux en échec : {flows, number}, erreurs de synchronisation : {errors, number})",
+    "Échecs de synchronisation ou de flux (flux en échec : {flows, number}, erreurs de synchronisation : {errors, number})",
   "admin.patrol.flows": "Exécutions de flux automatisés",
   "admin.patrol.flowsFailed": "Exécutions de flux en échec : {count, number}.",
   "admin.patrol.flowsOk": "Aucun échec d’exécution de flux détecté.",
   "admin.patrol.full":
     "À ce rythme, le disque sera plein dans environ {days, plural, one {# jour} other {# jours}} (le {date, date, medium} selon les prévisions).",
   "admin.patrol.growth":
-    "Espace disque utilisé : {percent, number, ::percent scale/0.01}. À ce rythme, le disque sera plein dans environ {days, plural, one {# jour} other {# jours}}.",
+    "Espace disque utilisé : {percent, number, ::percent scale/0.01}. À ce rythme, le disque sera plein dans environ {days, plural, one {# jour} other {# jours}}.",
   "admin.patrol.models": "Dépenses auprès des fournisseurs de modèles et budget mensuel",
   "admin.patrol.nearest": "Le prochain certificat TLS expire dans {days, plural, one {# jour} other {# jours}}.",
   "admin.patrol.noCert": "Aucun fichier de certificat TLS local n’est surveillé sur ce nœud.",
   "admin.patrol.overdue": "Délai de vérification de la sauvegarde dépassé ({hours, number} h)",
   "admin.patrol.prediction":
     "Le certificat TLS expire dans environ {days, plural, one {# jour} other {# jours}} ({date, date, medium}).",
-  "admin.patrol.providerWarning": "Connexions dégradées aux fournisseurs de modèles d’IA : {count, number}",
-  "admin.patrol.queueSummary": "Files : en attente : {queued, number}, en échec : {failed, number}.",
+  "admin.patrol.providerWarning":
+    "{count, plural, one {# connexion dégradée à un fournisseur de modèles d’IA} other {# connexions dégradées aux fournisseurs de modèles d’IA}}",
+  "admin.patrol.queueSummary": "Files : {queued, number} en attente, {failed, number} en échec.",
   "admin.patrol.queues": "Longueur des files de tâches et état des workers",
   "admin.patrol.restore": "Serveur restauré bloqué en attente de vérification de la sauvegarde",
   "admin.patrol.result":
-    "Guide {skill} : {causes} (contrôles en échec : {failed, number}, mesures proposées à confirmer : {count, number}).",
+    "Guide {skill} : {causes} (contrôles en échec : {failed, number}, mesures proposées à confirmer : {count, number}).",
   "admin.patrol.short":
     "Le certificat TLS expire dans {days, plural, one {# jour} other {# jours}} (moins de 14 jours).",
   "admin.patrol.sync": "Pipelines de synchronisation et d’importation des données",
   "admin.patrol.syncFailed": "Erreurs de synchronisation des données : {count, number}.",
   "admin.patrol.syncOk": "Tous les pipelines de synchronisation des données fonctionnent normalement.",
-  "admin.patrol.uncapped": "Dépenses des modèles ce mois-ci : {amount, number, ::.00} USD (aucun plafond mensuel).",
-  "admin.patrol.usage": "Espace disque utilisé : {percent, number, ::percent scale/0.01}.",
+  "admin.patrol.uncapped": "Dépenses des modèles ce mois-ci : {amount, number, ::.00} USD (aucun plafond mensuel).",
+  "admin.patrol.usage": "Espace disque utilisé : {percent, number, ::percent scale/0.01}.",
   "admin.patrol.verify":
     "Après la restauration, le serveur a démarré en attente d’une vérification par un administrateur.",
-  "admin.posture.auth.mfa.current": "Validation en deux étapes : {step}, Clés de sécurité : {keys}",
+  "admin.posture.auth.mfa.current": "Validation en deux étapes : {step}, clés de sécurité : {keys}",
   "admin.posture.auth.mfa.fail":
     "Les membres peuvent se connecter avec un simple mot de passe, sans second facteur d’authentification.",
-  "admin.posture.auth.mfa.pass": "Validation en deux étapes : {step}, Clés de sécurité : {keys}.",
+  "admin.posture.auth.mfa.pass": "Validation en deux étapes : {step}, clés de sécurité : {keys}.",
   "admin.posture.auth.mfa.recommendation":
     "Exigez la validation en deux étapes ou une clé de sécurité physique pour tous les membres afin de bloquer les attaques par réutilisation d’identifiants volés et l’hameçonnage.",
   "admin.posture.auth.mfa.title": "Imposer la validation en deux étapes ou les clés de sécurité physiques",
   "admin.posture.auth.password_policy.current":
-    "Longueur minimale : {length, number}. Contrôle de robustesse : {strong}, réutilisation autorisée : {reuse}",
+    "Longueur minimale : {length, number}. Contrôle de robustesse : {strong}, réutilisation : {reuse}",
   "admin.posture.auth.password_policy.fail":
-    "Longueur minimale : {length, number} (au moins 12 caractères recommandés). Contrôle de robustesse : {strong}, réutilisation autorisée : {reuse}.",
+    "Longueur minimale : {length, number} (au moins 12 caractères recommandés). Contrôle de robustesse : {strong}, réutilisation : {reuse}.",
   "admin.posture.auth.password_policy.pass":
-    "Longueur minimale : {length, number}. Le contrôle de robustesse est actif et la réutilisation est bloquée.",
+    "Longueur minimale : {length, number}. Le contrôle de robustesse est actif et la réutilisation est bloquée.",
   "admin.posture.auth.password_policy.recommendation":
     "Fixez la longueur minimale à 12 caractères ou plus, exigez des mots de passe forts et interdisez leur réutilisation.",
   "admin.posture.auth.password_policy.title": "Renforcer les règles de mot de passe de l’organisation",
-  "admin.posture.auth.session_lifetime.current": "Web : {web, number} h, applications connectées : {apps, number} h",
+  "admin.posture.auth.session_lifetime.current": "Web : {web, number} h, applications connectées : {apps, number} h",
   "admin.posture.auth.session_lifetime.fail":
-    "Web : {web, number} h, applications connectées : {apps, number} h. Durées maximales recommandées : 168 h et 24 h respectivement.",
+    "Web : {web, number} h, applications connectées : {apps, number} h. Durées maximales recommandées : 168 h et 24 h respectivement.",
   "admin.posture.auth.session_lifetime.pass":
     "Les sessions Web expirent après {web, number} h et celles des applications connectées après {apps, number} h.",
   "admin.posture.auth.session_lifetime.recommendation":
@@ -209,41 +216,42 @@ export default {
   "admin.posture.auth.sso.fail":
     "Aucun fournisseur d’identité externe SAML 2.0 ou OIDC n’est activé pour cette organisation.",
   "admin.posture.auth.sso.pass":
-    "Fournisseurs SSO actifs dans l’organisation : {count, number}{deployment, select, yes {, plus OIDC pour le déploiement} other {}}.",
+    "{count, plural, one {# fournisseur SSO actif} other {# fournisseurs SSO actifs}} dans l’organisation{deployment, select, yes {, ainsi qu’OIDC pour le déploiement} other {}}.",
   "admin.posture.auth.sso.recommendation":
     "Dans l’authentification unique, connectez Okta, Microsoft Entra ID ou Google Workspace via SAML 2.0 ou OIDC pour centraliser la gestion du cycle de vie des identités.",
   "admin.posture.auth.sso.title": "Configurer l’authentification unique d’entreprise (OIDC ou SAML 2.0)",
   "admin.posture.directory.admin_hygiene.current":
-    "Règle d’adhésion : {policy}, administrateurs : {admins, number}/{members, number}",
+    "Règle d’adhésion : {policy}, administrateurs : {admins, number}/{members, number}",
   "admin.posture.directory.admin_hygiene.excess":
-    "Administrateurs de l’organisation parmi les membres actifs : {admins, number} sur {members, number}.",
+    "Administrateurs de l’organisation parmi les membres actifs : {admins, number} sur {members, number}.",
   "admin.posture.directory.admin_hygiene.open":
     "Tout compte authentifié peut rejoindre automatiquement l’organisation.",
   "admin.posture.directory.admin_hygiene.pass":
-    "Règle d’adhésion : {policy}. Administrateurs de l’organisation parmi les membres actifs : {admins, number} sur {members, number}.",
+    "Règle d’adhésion : {policy}. Administrateurs de l’organisation parmi les membres actifs : {admins, number} sur {members, number}.",
   "admin.posture.directory.admin_hygiene.recommendation":
     "Limitez l’adhésion aux invitations ou aux domaines validés et réservez les rôles d’administration de l’organisation au personnel informatique dédié.",
   "admin.posture.directory.admin_hygiene.title": "Limiter les droits des administrateurs et contrôler les adhésions",
-  "admin.posture.directory.scim.current": "Jetons actifs : {count, number}",
+  "admin.posture.directory.scim.current": "{count, plural, one {# jeton actif} other {# jetons actifs}}",
   "admin.posture.directory.scim.fail":
     "Aucun jeton de provisionnement SCIM 2.0 entrant n’est actif. Les comptes des employés sortants doivent être suspendus manuellement.",
-  "admin.posture.directory.scim.pass": "Jetons de provisionnement SCIM 2.0 actifs configurés : {count, number}.",
+  "admin.posture.directory.scim.pass":
+    "{count, plural, one {# jeton de provisionnement SCIM 2.0 actif configuré} other {# jetons de provisionnement SCIM 2.0 actifs configurés}}.",
   "admin.posture.directory.scim.recommendation":
     "Créez un jeton Bearer SCIM 2.0 à portée limitée et connectez Okta, Microsoft Entra ID ou Google Cloud Identity pour mettre immédiatement fin aux sessions des employés désactivés.",
   "admin.posture.directory.scim.title": "Automatiser le départ des utilisateurs via SCIM 2.0 entrant",
-  "admin.posture.governance.retention.current": "Règles : {rules, number}, obligations : {holds, number}",
+  "admin.posture.governance.retention.current": "Règles : {rules, number}, obligations : {holds, number}",
   "admin.posture.governance.retention.fail":
     "Aucune règle ni obligation de conservation n’est définie pour cette organisation.",
   "admin.posture.governance.retention.pass":
-    "Règles de conservation : {rules, number}. Obligations de conservation en vigueur : {holds, number}.",
+    "Règles de conservation : {rules, number}. Obligations de conservation en vigueur : {holds, number}.",
   "admin.posture.governance.retention.recommendation":
     "Dans Console d’administration › Sécurité › Conservation, définissez les règles ou obligations de conservation de l’organisation pour répondre aux exigences de conformité et de communication des preuves.",
   "admin.posture.governance.retention.title": "Configurer les règles ou obligations légales de conservation",
-  "admin.posture.mail.security.current": "Antispam : {spam}, antivirus : {virus}, blocage des exécutables : {block}",
+  "admin.posture.mail.security.current": "Antispam : {spam}, antivirus : {virus}, blocage des exécutables : {block}",
   "admin.posture.mail.security.fail":
-    "Protection des e-mails incomplète (Antispam : {spam}, antivirus : {virus}, blocage des exécutables : {block}).",
+    "Protection des e-mails incomplète (antispam : {spam}, antivirus : {virus}, blocage des exécutables : {block}).",
   "admin.posture.mail.security.pass":
-    "Le filtre antispam, l’analyse antivirus et le blocage des pièces jointes exécutables sont activés{domains, plural, =0 {} other { (domaines validés : DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
+    "Le filtre antispam, l’analyse antivirus et le blocage des pièces jointes exécutables sont activés{domains, plural, =0 {} other { (domaines validés : DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
     "Gardez le filtre antispam, l’analyse antimalware et le blocage des pièces jointes exécutables activés. Vérifiez les enregistrements SPF, DKIM et DMARC de tous les domaines de messagerie.",
   "admin.posture.mail.security.title": "Vérifier le filtrage des e-mails et la protection SPF/DKIM/DMARC",
@@ -257,7 +265,7 @@ export default {
   "admin.posture.sharing.trusted_domains.title":
     "Limiter le partage externe et les invitations aux domaines de confiance",
   "admin.posture.sharing.trusted_domains.unrestricted": "Domaines externes sans restriction",
-  "admin.posture.transport.https.current": "Obligatoire : {enabled}, URL de déploiement : {scheme}",
+  "admin.posture.transport.https.current": "Obligatoire : {enabled}, URL de déploiement : {scheme}",
   "admin.posture.transport.https.off": "L’organisation n’impose pas les connexions chiffrées (TLS/HSTS).",
   "admin.posture.transport.https.pass": "HTTPS et HSTS sont actifs et les requêtes non chiffrées sont refusées.",
   "admin.posture.transport.https.recommendation":
@@ -265,16 +273,16 @@ export default {
   "admin.posture.transport.https.title": "Imposer les connexions chiffrées HTTPS/TLS",
   "admin.posture.transport.https.url":
     "Le chiffrement est obligatoire, mais l’adresse de l’espace de travail n’utilise pas HTTPS.",
-  "admin.posture.value.anyone": "Tout le monde",
+  "admin.posture.value.anyone": "tout le monde",
   "admin.posture.value.configured": "Configuré",
-  "admin.posture.value.disabled": "Désactivé",
+  "admin.posture.value.disabled": "désactivé",
   "admin.posture.value.domain": "domaine validé",
-  "admin.posture.value.invitation": "Sur invitation",
+  "admin.posture.value.invitation": "sur invitation",
   "admin.posture.value.notConfigured": "Non configuré",
   "admin.posture.value.off": "désactivé",
   "admin.posture.value.on": "activé",
-  "admin.posture.value.optional": "Facultatif",
-  "admin.posture.value.required": "Obligatoire",
+  "admin.posture.value.optional": "facultatif",
+  "admin.posture.value.required": "obligatoire",
   "admin.runbook.accepted":
     "Aucun rejet d’identifiants en cours. Le problème semble lié au transport ou au service en amont.",
   "admin.runbook.auth": "Examiner les pics d’échecs de connexion, les erreurs SAML et les sessions actives",
@@ -319,8 +327,8 @@ export default {
     "Redémarrage du service de collaboration, contention du pool de connexions ou expiration du délai d’inactivité WebSocket du proxy.",
   "admin.runbook.collabState": "Les données de l’incident indiquent une dégradation des sessions de collaboration.",
   "admin.runbook.contact":
-    "Contact externe enregistré : {contact}. Seul le responsable le contacte manuellement. Aucun e-mail automatique.",
-  "admin.runbook.credential.aging_key": "Clé API bientôt expirée",
+    "Contact externe enregistré : {contact}. Seul le responsable le contacte manuellement. Aucun e-mail automatique.",
+  "admin.runbook.credential.aging_key": "Clé API ancienne",
   "admin.runbook.credential.oauth_refresh_error": "Erreur d’actualisation OAuth",
   "admin.runbook.credential.refused_signin": "Connexion refusée",
   "admin.runbook.credentialCause":
@@ -330,7 +338,7 @@ export default {
   "admin.runbook.credentials": "Vérifier les indicateurs d’identifiants, de rappel et de retard de synchronisation",
   "admin.runbook.disk": "Vérifier la capacité du disque hôte et l’utilisation du pool de stockage",
   "admin.runbook.diskCause":
-    "Les objets binaires, les exportations ou les enregistrements augmentent rapidement, ou des éléments de corbeille et copies de travail expirés occupent le pool de stockage.",
+    "Les objets binaires, les exportations ou les enregistrements augmentent rapidement, ou des éléments expirés de la corbeille et des copies de travail occupent le pool de stockage.",
   "admin.runbook.diskState": "Les données de l’incident indiquent un manque d’espace disque actuel ou prévu.",
   "admin.runbook.dns": "Vérifier les enregistrements DNS, SPF, DKIM et DMARC du domaine",
   "admin.runbook.dnsCause":
@@ -346,9 +354,9 @@ export default {
   "admin.runbook.fallbackVerify":
     "Vérifiez que `models.connection.test` réussit et que les appels à Copilot et à l’IA aboutissent sans erreur du fournisseur.",
   "admin.runbook.held":
-    "Le disjoncteur a isolé {name} pour protéger les flux de l’espace de travail (exécutions suspendues : {count, number}).",
+    "Le disjoncteur a isolé {name} pour protéger les flux de l’espace de travail ({count, plural, one {# exécution suspendue} other {# exécutions suspendues}}).",
   "admin.runbook.isolated": "Le disjoncteur a isolé {name} pour protéger les flux de l’espace de travail.",
-  "admin.runbook.mailCause": "Vérifiez le relais du courrier sortant ou la validation du domaine.",
+  "admin.runbook.mailCause": "Le relais de courrier sortant ou la validation du domaine nécessite une vérification.",
   "admin.runbook.mailDelivery": "Examiner les données de distribution et de rejet des e-mails sortants",
   "admin.runbook.mailTls": "Vérifier l’expiration du certificat TLS de transport du courrier",
   "admin.runbook.modelCause":
@@ -369,7 +377,7 @@ export default {
     "Vérifiez que le test de connexion réussit et que l’heure de synchronisation s’actualise.",
   "admin.runbook.probe": "Tester {name} et reprendre les exécutions suspendues en cas de rétablissement",
   "admin.runbook.probeFallback":
-    "Laissez le disjoncteur ouvert pour isoler les appels en échec et prévenez le responsable désigné de contacter lui-même le tiers. Aucun e-mail automatique. Ne demandez jamais les identifiants d’un administrateur externe.",
+    "Laissez le disjoncteur ouvert pour isoler les appels en échec et prévenez le responsable désigné afin qu’il contacte manuellement l’interlocuteur externe (n’envoyez aucun e-mail automatique et ne demandez jamais les identifiants d’un administrateur externe).",
   "admin.runbook.probeInfo":
     "Passe le disjoncteur en position semi-ouverte et envoie une seule requête en lecture seule. Si la connexion fonctionne, le disjoncteur se ferme et les flux reprennent. Aucune réparation externe ni aucun envoi d’e-mail externe.",
   "admin.runbook.probeVerify":
@@ -379,7 +387,7 @@ export default {
   "admin.runbook.queueState":
     "En file : {queued, number}, nouvel essai : {retrying, number}, échecs : {failed, number}. Retard d’envoi : {lag, number} s.",
   "admin.runbook.queues":
-    "Examiner la profondeur de la file des tâches de fond, les nouvelles tentatives et le retard de la boîte d’envoi",
+    "Examiner la profondeur de la file des tâches en arrière-plan, les nouvelles tentatives et le retard de la boîte d’envoi",
   "admin.runbook.recheck": "Revérifier les enregistrements DNS et DKIM du domaine et tester l’envoi de courrier",
   "admin.runbook.recheckFallback":
     "Vérifiez les règles de routage de la passerelle de messagerie et passez temporairement au relais SMTP de secours.",

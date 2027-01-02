@@ -18,7 +18,7 @@ export default {
   "mail.native.mode": {
     label: "邮件服务器",
     description:
-      "可关闭服务，在工作区所在机器上使用仅限 openworkspace.test 演示网域的本地测试模式（ows add mail --test），或通过 Unix 套接字、HTTP 或 HTTPS 连接 open-workspace-mail。",
+      "可关闭服务，在工作区所在机器上使用仅限 openworkspace.test 演示域名的本地测试模式（ows add mail --test），或通过 Unix 套接字、HTTP 或 HTTPS 连接 open-workspace-mail。",
     options: { off: "关闭", test: "本地测试", connected: "连接邮件服务" },
   },
   "mail.native.url": {
@@ -79,7 +79,7 @@ export default {
   "mail.imap.servers": {
     label: "允许使用的 IMAP 和 SMTP 服务器",
     description:
-      "填写 IMAP 和 SMTP 主机名（如 imap.example.com）或网域通配符（如 *.example.com）。默认列表为空，无法连接未列出的服务器。",
+      "填写 IMAP 和 SMTP 主机名（如 imap.example.com）或域名通配符（如 *.example.com）。默认列表为空，无法连接未列出的服务器。",
   },
   "mail.google.clientId": {
     label: "Google 应用客户端 ID",
@@ -97,7 +97,7 @@ export default {
   },
   "mail.microsoft.tenant": {
     label: "Microsoft 租户",
-    description: "允许登录的 Microsoft Entra 租户 ID 或网域。填写 organizations 即可允许任何工作账号。",
+    description: "允许登录的 Microsoft Entra 租户 ID 或域名。填写 organizations 即可允许任何工作账号。",
   },
   "mail.microsoft.clientSecret": {
     label: "Microsoft 应用客户端密钥",

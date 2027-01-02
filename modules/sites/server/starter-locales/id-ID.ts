@@ -8,7 +8,7 @@ export default {
     event: "Nama acara",
     when: "Tanggal · Tempat",
     about: "Tentang acara",
-    aboutText: "Jelaskan acara, siapa yang dituju, dan alasannya untuk hadir.",
+    aboutText: "Jelaskan acara, ditujukan untuk siapa, dan alasan untuk hadir.",
     seeSchedule: "Lihat jadwal",
     schedule: "Jadwal",
     welcome: "Sambutan",
@@ -45,12 +45,12 @@ export default {
     contact: "Kontak",
     moreHelp: "Jika jawaban belum cukup.",
     question: "Pertanyaan",
-    answer: "Jawabannya.",
+    answer: "Jawaban.",
   },
   starter: {
     studio: {
       name: "Stillform",
-      discipline: "Arsitektur dan interior",
+      discipline: "Arsitektur dan desain interior",
       city: "Nagano, Jepang",
       work: "Karya pilihan",
       info: "Studio",
@@ -63,22 +63,22 @@ export default {
         "Satu bukaan membingkai punggung bukit. Saat matahari terbenam, langit-langit kayu ek dan lantai batu menyerap warna pegunungan.",
       materials: "Kayu ek asap, beton, travertin",
       practice:
-        "Studio kecil kami merancang rumah dengan memperhatikan cahaya alami, bahan lokal, dan cara orang berkumpul.",
-      contact: "Pertanyaan proyek",
+        "Studio desain kecil kami merancang rumah dengan memperhatikan cahaya alami, bahan lokal, dan cara orang berkumpul.",
+      contact: "Konsultasi proyek",
       back: "Kembali ke atas",
     },
     folio: {
       name: "Mira Lin",
       role: "Fotografer independen",
-      place: "Taipei · Tersedia di seluruh dunia",
+      place: "Taipei · Menerima proyek global",
       title: "Karya pilihan",
       contact: "Hubungi saya",
-      intro: "Saya memotret benda mati dan lanskap untuk menangkap warna, cahaya, serta bentuk yang ditinggalkannya.",
+      intro: "Saya memotret alam benda dan lanskap untuk menangkap warna, cahaya, serta bentuk yang ditinggalkannya.",
       titles: ["Kobalt", "Pasang musim semi", "Oker"],
-      kinds: ["Benda mati", "Lanskap", "Arsitektur"],
+      kinds: ["Alam benda", "Lanskap", "Arsitektur"],
       captions: [
         "Kajian pantulan cahaya pada kaca tiup buatan tangan.",
-        "Angin darat meniup percikan kembali melewati ombak.",
+        "Angin darat meniupkan percikan air melewati puncak ombak.",
         "Dua dinding melengkung membingkai tangga di bawah mentari siang.",
       ],
       image: "Kaca biru, ombak pecah, dan lengkungan terakota",
@@ -98,8 +98,8 @@ export default {
       topics: ["Catatan lapangan", "Studio", "Pembelajaran"],
       stories: ["Sehari di jalur pesisir", "Melihat ruang baca baru", "Kenali komunitas fotografi kami"],
       text: [
-        "Tim lapangan berbagi rute favoritnya. Bawa botol air dan berkumpullah hari Jumat di pintu barat.",
-        "Ruang baca di lantai dua sudah dibuka. Pinjam buku selama dua minggu lalu kembalikan ke rak biru.",
+        "Tim lapangan berbagi rute favorit mereka. Bawa botol minum dan berkumpullah hari Jumat di pintu barat.",
+        "Ruang baca di lantai dua sudah dibuka. Buku dapat dipinjam selama dua minggu, lalu harap kembalikan ke rak biru.",
         "Bawa satu foto ke sesi ulasan terbuka berikutnya. Semua boleh hadir, termasuk pemula.",
       ],
       actions: [
@@ -108,11 +108,11 @@ export default {
         "Untuk bantuan perangkat dan akun, sertakan nama perangkat dan deskripsi singkat.",
       ],
       teams: ["Operasional", "Desain", "Anggota tim"],
-      events: ["Orientasi pegawai baru", "Pameran proyek", "Jalan di pesisir"],
+      events: ["Orientasi karyawan baru", "Pameran proyek", "Jalan di pesisir"],
       days: ["Sen", "Rab", "Jum"],
       rooms: ["Atrium", "Studio dua", "Pintu barat"],
       back: "Kembali ke atas",
-      contact: "Hubungi dukungan",
+      contact: "Hubungi tim dukungan",
     },
     dashboard: {
       growth: "Pertumbuhan audiens",
@@ -180,7 +180,7 @@ export default {
       action: "Berkolaborasi",
       items: [
         ["Gestur", "Tiga studi singkat bersama kelompok tari kontemporer selama residensi musim panas."],
-        ["Permukaan", "Seri foto benda mati tentang cara kain menangkap cahaya."],
+        ["Permukaan", "Seri foto alam benda tentang cara kain menangkap cahaya."],
         ["Jarak", "Orang-orang menyeberangi persimpangan pada pagi pertama musim dingin."],
       ],
     },
@@ -196,7 +196,10 @@ export default {
           "Sejak 2023 saya bekerja bersama penerbit independen untuk buku, identitas visual, dan penanda pameran.",
         ],
         ["Biro desain", "Dari 2019 hingga 2023 saya memimpin desain visual laporan tahunan dan kampanye publik."],
-        ["Pendidikan", "Saya belajar komunikasi visual dan bekerja di percetakan cetak tinggi setiap akhir pekan."],
+        [
+          "Pendidikan",
+          "Saya belajar komunikasi visual dan bekerja paruh waktu di bengkel cetak tinggi setiap akhir pekan.",
+        ],
       ],
     },
     cinema: {
@@ -217,7 +220,7 @@ export default {
     projects: {
       name: "Estuary Office",
       title: "Tempat berkumpul",
-      intro: "Tiga pesanan ruang publik terbaru, dari galeri di tengah ladang hingga ruang baca di kota.",
+      intro: "Tiga proyek ruang publik terbaru, dari galeri di tengah ladang hingga ruang baca di kota.",
       more: "Daftar proyek",
       action: "Diskusikan lokasi",
       items: [
@@ -266,7 +269,7 @@ export default {
       more: "Di meja kami",
       action: "Kirim arahan",
       items: [
-        ["Studi kaca", "Kami membuat komposisi benda mati biru kobalt untuk sampul katalog kaca tiup buatan tangan."],
+        ["Studi kaca", "Kami memotret komposisi alam benda biru kobalt untuk sampul katalog kaca tiup buatan tangan."],
         ["Edisi musim semi", "Jurnal seni independen memadukan foto pesisir dengan esai singkat."],
         ["Dalam gerak", "Seri poster residensi tari kontemporer dan latihan terbukanya."],
       ],
@@ -294,7 +297,7 @@ export default {
           "Boneka",
           "Pip adalah alpaka penuh rasa ingin tahu. Kami mewarnai wol dengan kulit bawang dan merajut jaket dengan jarum mungil.",
         ],
-        ["Latar", "Meja di bengkel berubah menjadi lereng bukit berlapis potongan kain flanel dan lumut."],
+        ["Latar", "Meja di studio berubah menjadi lereng bukit berlapis potongan kain flanel dan lumut."],
         ["Pengambilan gambar", "Kami membuat dua belas pose per detik film. Bahkan kedipan mata punya gambar sendiri."],
       ],
     },
@@ -309,7 +312,7 @@ export default {
         ["Pilih rute", "Bandingkan bus langsung, sepeda, dan kereta berdasarkan jarak tempuh."],
         [
           "Rencanakan minggu ini",
-          "Tentukan hari masuk kantor dan atur tumpangan bersama tanpa mengumumkan alamat rumah.",
+          "Tentukan hari masuk kantor dan atur tumpangan bersama tanpa membagikan alamat rumah.",
         ],
         [
           "Tinjau bersama",
@@ -321,7 +324,7 @@ export default {
       name: "Lattice",
       title: "Bangun dengan blok.",
       intro:
-        "Hubungkan sumber data, jalankan transformasi, lalu kirim hasil ke aplikasi. Uji tiap langkah bisa diulang.",
+        "Hubungkan sumber data, jalankan transformasi, lalu kirim hasil ke aplikasi. Setiap langkah memiliki pengujian yang dapat diulang.",
       more: "Baca panduan",
       action: "Hubungi teknisi",
       items: [
@@ -350,9 +353,9 @@ export default {
       title: "Pantau setiap rilis di satu tempat.",
       intro: "Lihat perubahan, pemeriksaan yang lulus, dan siapa yang bisa menyetujui penerapan.",
       more: "Panduan rilis",
-      action: "Pesan demo",
+      action: "Jadwalkan demo",
       items: [
-        ["Build", "Setiap build menautkan perubahan pemicunya dan mencatat versi aplikasi."],
+        ["Build", "Setiap build tertaut ke perubahan pemicunya dan mencatat versi aplikasi."],
         ["Verifikasi", "Tinjau hasil pengujian versi tersebut sebelum memindahkannya ke lingkungan praproduksi."],
         [
           "Setujui",

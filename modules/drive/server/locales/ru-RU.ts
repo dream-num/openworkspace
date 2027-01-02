@@ -6,11 +6,11 @@ export default {
   "drive.creation.kind.smartdoc": "Смарт-документы",
   "drive.creation.kind.sheet": "Таблицы",
   "drive.creation.kind.slide": "Презентации",
-  "drive.creation.kind.base": "Смарт-таблицы",
+  "drive.creation.kind.base": "Базы",
   "drive.creation.kind.board": "Доски",
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Папка",
-  "drive.creation.kind.upload": "Загрузить файл",
+  "drive.creation.kind.upload": "Загрузка файла",
   "drive.nearby.off": "Ваша организация не разрешает получать файлы с компьютеров поблизости.",
   "drive.approvals.completed":
     "{outcome, select, approved {Файл согласован} declined {Файл отклонён} other {Проверка файла завершена}}: {name} (версия {version})",

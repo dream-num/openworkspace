@@ -106,7 +106,7 @@ export default {
     outdoors: "Aire libre",
     editor: "Editor",
     goLive: "Publicación",
-    bus: "El último bus a casa",
+    bus: "El último autobús a casa",
     green: "Una taza de verde",
     structures: "Estructuras suaves",
     mile: "La milla azul",

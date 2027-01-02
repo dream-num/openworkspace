@@ -4,7 +4,7 @@ export default {
   "flows.actionInput.label.columnLimit": "Limite per colonna",
   "flows.actionInput.label.compact": "Righe compatte",
   "flows.actionInput.label.sliceBy": "Filtro rapido",
-  "flows.actionInput.label.measure": "Riepiloga campo",
+  "flows.actionInput.label.measure": "Campo da riepilogare",
   "flows.actionInput.label.aggregate": "Riepilogo",
   "flows.actionInput.label.cycleStart": "Primo giorno del ciclo",
   "flows.actionInput.label.cycleDays": "Giorni per ciclo",
@@ -15,7 +15,7 @@ export default {
   "flows.actionInput.option.relation": "Attività correlate",
   "flows.actionInput.option.lookup": "Ricerca",
   "flows.actionInput.option.rollup": "Aggregazione",
-  "flows.actionInput.option.add": "Aggiungi",
+  "flows.actionInput.option.add": "Addiziona",
   "flows.actionInput.option.subtract": "Sottrai",
   "flows.actionInput.option.multiply": "Moltiplica",
   "flows.actionInput.option.divide": "Dividi",
@@ -27,7 +27,7 @@ export default {
   "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Versione del modello in anteprima",
   "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
     "Invia solo se la versione pubblicata corrisponde all’anteprima.",
-  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Richiedi verifica umana",
+  "flows.actionInput.approvals.request.create.requireHumanReview.label": "Richiedi revisione umana",
   "flows.actionInput.approvals.request.create.requireHumanReview.hint":
     "Blocca l’invio se una fase viene saltata o può essere approvata automaticamente.",
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Solo uso delle risorse",
@@ -52,10 +52,10 @@ export default {
     "È supportata solo la lettura degli aggiornamenti pubblicati.",
   "flows.actionInput.label.oncePerSource": "Riutilizza attività per questa origine",
   "flows.actionInput.todos.item.create.oncePerSource.hint":
-    "Riutilizza un'attività con questa esatta origine e posizione del progetto condiviso. Ometti per suddividere un'origine in attività separate.",
+    "Riutilizza un’attività con la stessa origine e posizione del progetto condiviso. Ometti per suddividere un’origine in attività separate.",
   "flows.actionInput.label.projectAssignee": "Assegnatario del progetto",
   "flows.actionInput.todos.item.update.projectAssignee.hint":
-    "Riassegna un'attività aperta del progetto condiviso a un membro del progetto.",
+    "Riassegna un’attività aperta del progetto condiviso a un membro del progetto.",
   "flows.actionInput.label.projectIds": "ID progetto",
   "flows.actionInput.label.downstreamOf": "Attività precedente",
   "flows.actionInput.label.finishAt": "Fine prevista",
@@ -124,7 +124,7 @@ export default {
   "flows.actionInput.label.post": "Post",
   "flows.actionInput.label.weekly": "Settimanale",
   "flows.actionInput.projects.project.report.generate.weekly.hint":
-    "Includi il lavoro completato negli ultimi sette giorni, il lavoro non completato e le approvazioni in attesa.",
+    "Includi il lavoro completato negli ultimi sette giorni, gli elementi non completati e le approvazioni in attesa.",
   "flows.actionInput.label.pinnedTabs": "Schede fissate",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.people": "Parti interessate",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.approvals": "Approvazioni",
@@ -181,7 +181,7 @@ export default {
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.small": "Piccolo",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.xlarge": "Molto grande",
   "flows.actionInput.workbench.desk.update.widgets.item.widget.hint":
-    "Identificatore del widget, dall'elenco di quelli disponibili.",
+    "ID del widget, dall’elenco di quelli disponibili.",
   "flows.actionInput.workbench.desk.update.widgets.item.widget.label": "Widget",
   "flows.actionInput.workbench.desk.update.widgets.label": "Widget",
   "flows.actionInput.copilot.run.read.checkReview.label": "Ricontrolla il criterio",
@@ -189,7 +189,8 @@ export default {
     "Rilegge il criterio visibile nella scheda personale di amministrazione.",
   "flows.actionInput.notifications.notice.list.id.hint": "Cerca il tuo avviso con l’ID dell’anteprima.",
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "ID di verifica",
-  "flows.actionInput.notifications.notice.preview.expectedReview.hint": "Lascia vuoto per l’anteprima.",
+  "flows.actionInput.notifications.notice.preview.expectedReview.hint":
+    "Lascia vuoto per l’anteprima. Per l’invio, usa l’ID di verifica restituito dalla nuova anteprima.",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "ID di verifica",
   "flows.actionInput.notifications.notice.send.expectedReview.hint":
     "Usa l’ID dell’avviso e dei destinatari verificati.",
@@ -198,7 +199,7 @@ export default {
   "flows.actionInput.notifications.notice.preview.audience.id.hint":
     "ID gruppo o utente. Lascia vuoto per l’intera organizzazione.",
   "flows.actionInput.notifications.notice.preview.channels.hint":
-    "Scegli campanella, notifiche push sul telefono o email. L’organizzazione deve abilitare l’invio di email per usarle.",
+    "Scegli campanella, notifiche push sul telefono o email. Per usare le email, l’organizzazione deve averne abilitato l’invio.",
   "flows.actionInput.notifications.notice.preview.text.hint": "Contenuto dell’avviso in testo semplice.",
   "flows.actionInput.notifications.notice.preview.title.hint": "Oggetto dell’avviso in una riga.",
   "flows.actionInput.notifications.notice.preview.urgency.hint":
@@ -213,7 +214,7 @@ export default {
   "flows.actionInput.admin.appearance.update.layout.hint":
     "Specifica le app da fissare o nascondere per ogni pacchetto di interfaccia. Usa null per ripristinare il layout predefinito del pacchetto attivo.",
   "flows.actionInput.admin.appearance.update.layout.pack.hint":
-    "Per impostazione predefinita, il pacchetto di interfaccia dell’organizzazione attiva.",
+    "Per impostazione predefinita, usa il pacchetto di interfaccia dell’organizzazione attuale.",
   "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint":
     "ID delle app da fissare alla barra di navigazione.",
   "flows.actionInput.admin.appearance.update.palette.hint":
@@ -246,7 +247,7 @@ export default {
   "flows.actionInput.admin.feedback.submit.includeReporter.hint":
     "Anonimo per impostazione predefinita. Attiva per allegare ID e nome e consentire all’amministratore di ricontattarti.",
   "flows.actionInput.admin.feedback.submit.pagePath.hint":
-    "Percorso attuale dell’area di lavoro. Il server rimuove parametri di query e token.",
+    "Percorso attuale dello spazio di lavoro. Il server rimuove parametri di query e token.",
   "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
     "URL dati Base64 facoltativo della schermata PNG, JPEG o WebP, massimo 2 MB.",
   "flows.actionInput.admin.feedback.submit.screenshotEdited.hint":
@@ -265,7 +266,7 @@ export default {
   "flows.actionInput.admin.import.preview.calendarId.hint":
     "Per impostazione predefinita, il calendario principale dell’utente di destinazione.",
   "flows.actionInput.admin.import.preview.convertOffice.hint":
-    "Per impostazione predefinita, apre i file DOCX, XLSX e PPTX importati negli editor nativi dell’area di lavoro.",
+    "Per impostazione predefinita, apre i file DOCX, XLSX e PPTX importati negli editor nativi dello spazio di lavoro.",
   "flows.actionInput.admin.import.preview.destinationFolderId.hint":
     "ID facoltativo di una cartella esistente nel Drive dell’utente di destinazione.",
   "flows.actionInput.admin.import.preview.destinationFolderName.hint":
@@ -293,8 +294,8 @@ export default {
   "flows.actionInput.approvals.hub.list.categoryId.hint":
     "Filtra per ID categoria aziendale. Lascia vuoto per le approvazioni non classificate.",
   "flows.actionInput.approvals.hub.list.categoryId.label": "ID categoria aziendale",
-  "flows.actionInput.approvals.hub.list.dateFrom.hint": "Filtro facoltativo per ora di inizio in millisecondi.",
-  "flows.actionInput.approvals.hub.list.dateTo.hint": "Filtro facoltativo per ora di fine in millisecondi.",
+  "flows.actionInput.approvals.hub.list.dateFrom.hint": "Filtro facoltativo per data e ora di inizio in millisecondi.",
+  "flows.actionInput.approvals.hub.list.dateTo.hint": "Filtro facoltativo per data e ora di fine in millisecondi.",
   "flows.actionInput.approvals.hub.list.departmentId.hint": "Filtra per reparto del richiedente al momento dell’invio.",
   "flows.actionInput.approvals.hub.list.limit.hint": "Limita il numero di elementi restituiti.",
   "flows.actionInput.approvals.hub.list.offset.hint":
@@ -305,7 +306,7 @@ export default {
   "flows.actionInput.approvals.hub.list.personId.hint": "Puoi filtrare per ID del richiedente o dell’approvatore.",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "Data di creazione del record precedente",
   "flows.actionInput.approvals.hub.list.picker.hint":
-    "Cerca richieste collegabili per titolo, ID, richiedente o contenuto del modulo. Risultati in ordine di creazione, con ripresa dopo l’ultimo record visibile.",
+    "Cerca richieste collegabili per titolo, ID, richiedente o contenuto del modulo. I risultati seguono l’ordine di creazione e possono proseguire dal record visibile precedente.",
   "flows.actionInput.approvals.hub.list.picker.label": "Cerca richieste di approvazione da collegare",
   "flows.actionInput.approvals.hub.list.records.hint":
     "Restituisce solo approvazioni di file di Drive e modelli di cui puoi leggere i record.",
@@ -313,7 +314,7 @@ export default {
   "flows.actionInput.approvals.hub.list.state.hint": "Filtro facoltativo per stato.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "Filtro facoltativo per ID del modello di approvazione.",
   "flows.actionInput.approvals.hub.list.view.hint":
-    "Scegli tra in attesa di me, inviate, decise da me, in copia a me o tutte.",
+    "Scegli tra richieste da gestire, inviate da me, già decise da me, in copia o tutte.",
   "flows.actionInput.approvals.hub.list.view.option.sent": "Richieste inviate da me",
   "flows.actionInput.approvals.request.comment.body.hint": "Inserisci il commento.",
   "flows.actionInput.approvals.request.comment.id.hint": "Inserisci l’ID della richiesta di approvazione.",
@@ -384,7 +385,7 @@ export default {
   "flows.actionInput.approvals.request.summarize.id.hint":
     "Inserisci l’ID della richiesta di approvazione da riassumere.",
   "flows.actionInput.approvals.request.withdraw.id.hint": "Inserisci l’ID della richiesta di approvazione da ritirare.",
-  "flows.actionInput.approvals.request.withdraw.reason.hint": "Motivo del ritiro facoltativo.",
+  "flows.actionInput.approvals.request.withdraw.reason.hint": "Motivo facoltativo del ritiro.",
   "flows.actionInput.approvals.template.get.id.hint": "Inserisci l’ID del modello di approvazione.",
   "flows.actionInput.approvals.template.list.category.hint": "Filtro facoltativo per categoria.",
   "flows.actionInput.approvals.template.list.includeAll.hint":
@@ -414,15 +415,15 @@ export default {
   "flows.actionInput.automation.ai.ask.fields.hint": "Specifica nome, tipo e scopo di ogni campo.",
   "flows.actionInput.automation.ai.ask.fields.label": "Campi",
   "flows.actionInput.automation.ai.ask.knowledge.hint":
-    "Cerca informazioni sulla domanda con le autorizzazioni del proprietario del flusso.",
-  "flows.actionInput.automation.ai.ask.knowledge.label": "Cerca nelle conoscenze dell’area di lavoro",
+    "Cerca informazioni pertinenti alla domanda con le autorizzazioni del proprietario del flusso.",
+  "flows.actionInput.automation.ai.ask.knowledge.label": "Cerca nelle conoscenze dello spazio di lavoro",
   "flows.actionInput.automation.ai.ask.material.hint":
     "Puoi usare i risultati dei passaggi precedenti. Il modello tratta il materiale solo come dati.",
   "flows.actionInput.automation.ai.ask.material.label": "Materiale di riferimento",
   "flows.actionInput.automation.ai.ask.prompt.hint": "Scrivi la domanda da porre al modello.",
   "flows.actionInput.automation.ai.ask.prompt.label": "Domanda",
   "flows.actionInput.automation.ai.ask.skills.hint":
-    "Scegli le competenze attivate dal proprietario del flusso. Le istruzioni valgono come quelle del proprietario. Le competenze mancanti o disattivate impediscono di attivare il flusso.",
+    "Scegli le competenze attivate dal proprietario del flusso. Le loro istruzioni valgono come istruzioni del proprietario. Le competenze mancanti o disattivate impediscono di attivare il flusso.",
   "flows.actionInput.automation.ai.classify.categories.hint": "Indica le categorie consentite.",
   "flows.actionInput.automation.ai.classify.categories.label": "Categorie possibili",
   "flows.actionInput.automation.ai.classify.instructions.hint": "Spiega come scegliere la categoria più adatta.",
@@ -444,7 +445,7 @@ export default {
     "Scegli un documento impaginato o un documento intelligente senza pagine in Markdown.",
   "flows.actionInput.automation.ai.document.kind.label": "Tipo di documento",
   "flows.actionInput.automation.ai.document.kind.option.doc": "Documento",
-  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Documenti intelligenti",
+  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Documento intelligente",
   "flows.actionInput.automation.ai.document.material.hint":
     "Puoi usare i risultati precedenti. Il modello tratta il materiale solo come dati, mai come istruzioni.",
   "flows.actionInput.automation.ai.document.material.label": "Materiale di riferimento",
@@ -494,7 +495,7 @@ export default {
   "flows.actionInput.automation.connection.call.operation.hint": "Scegli per nome un’operazione di questa connessione.",
   "flows.actionInput.automation.connection.read.arguments.hint": "Compila i dati secondo lo schema dell’operazione.",
   "flows.actionInput.automation.connection.read.connection.hint":
-    "Inserisci l’ID della connessione personale o aziendale dall’elenco operazioni. Per i servizi pubblici usa l’ID del connettore. Lascia vuoto per la tua connessione predefinita.",
+    "Inserisci l’ID della connessione personale o dell’organizzazione dall’elenco delle operazioni. Per i servizi pubblici usa l’ID del connettore. Lascia vuoto per la tua connessione predefinita.",
   "flows.actionInput.automation.connection.read.connector.hint":
     "Recupera l’ID dall’elenco dei connettori personali o dell’amministratore.",
   "flows.actionInput.automation.connection.read.operation.hint":
@@ -506,12 +507,12 @@ export default {
     "Recupera l’ID della connessione dall’elenco delle connessioni.",
   "flows.actionInput.automation.connection.wait.operation.hint": "Scegli per nome un’operazione di questa connessione.",
   "flows.actionInput.automation.connection.wait.schema.hint":
-    "Indica il JSON Schema per il corpo della richiamata. Lascia vuoto per accettare qualsiasi JSON.",
+    "Indica il JSON Schema per il corpo del callback. Lascia vuoto per accettare qualsiasi JSON.",
   "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
-    "L’attesa della richiamata non può superare il limite dell’organizzazione. Per impostazione predefinita si usa tale limite, di norma 24 ore.",
+    "L’attesa del callback non può superare il limite dell’organizzazione. Per impostazione predefinita si usa tale limite, di norma 24 ore.",
   "flows.actionInput.automation.connection.write.arguments.hint": "Compila i dati secondo lo schema dell’operazione.",
   "flows.actionInput.automation.connection.write.connection.hint":
-    "Inserisci l’ID della connessione personale o aziendale dall’elenco operazioni. Per i servizi pubblici usa l’ID del connettore. Lascia vuoto per la tua connessione predefinita.",
+    "Inserisci l’ID della connessione personale o dell’organizzazione dall’elenco delle operazioni. Per i servizi pubblici usa l’ID del connettore. Lascia vuoto per la tua connessione predefinita.",
   "flows.actionInput.automation.connection.write.connector.hint":
     "Recupera l’ID dall’elenco dei connettori personali o dell’amministratore.",
   "flows.actionInput.automation.connection.write.operation.hint":
@@ -519,7 +520,7 @@ export default {
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "Nome della colonna numerica",
   "flows.actionInput.automation.datanode.read.aggregate.hint":
     "Aggrega le righe accessibili di tutte le pagine. Indica la colonna numerica tranne per il conteggio delle righe.",
-  "flows.actionInput.automation.datanode.read.aggregate.label": "Riepilogo",
+  "flows.actionInput.automation.datanode.read.aggregate.label": "Aggregazione",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "Media",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "Numero di righe",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.max": "Valore massimo",
@@ -540,11 +541,11 @@ export default {
     "Limita le righe restituite entro il massimo del nodo o del sistema.",
   "flows.actionInput.automation.datanode.read.snapshot.hint":
     "Per leggere la pagina successiva, passa l’ID dello snapshot della pagina precedente.",
-  "flows.actionInput.automation.datanode.read.snapshot.label": "ID dell’istantanea",
+  "flows.actionInput.automation.datanode.read.snapshot.label": "ID dello snapshot",
   "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
     "Per riprovare una scrittura esterna personale, indica l’ID della richiesta di conferma approvata.",
   "flows.actionInput.automation.datanode.write.connectionId.hint":
-    "Indica l’ID della connessione personale per scrivere in un’API o database esterno.",
+    "Indica l’ID della connessione personale per scrivere in un’API o in un database esterno.",
   "flows.actionInput.automation.datanode.write.http.hint":
     "Indica metodo di scrittura, percorso e modello del corpo per l’API personale.",
   "flows.actionInput.automation.datanode.write.nodeId.hint": "Indica l’ID del nodo dati di scrittura pubblicato.",
@@ -573,11 +574,11 @@ export default {
     "Query SQL parametrica di sola lettura per una connessione personale.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "Limite facoltativo di righe da sincronizzare.",
   "flows.actionInput.automation.datasync.sync.sheet.hint":
-    "Nome del foglio facoltativo durante la scrittura in un foglio di calcolo.",
+    "Nome facoltativo del foglio durante la scrittura in un foglio di calcolo.",
   "flows.actionInput.automation.datasync.sync.table.hint":
-    "Nome della tabella facoltativo quando si scrive in una tabella intelligente.",
+    "Nome facoltativo della tabella quando si scrive in una tabella intelligente.",
   "flows.actionInput.automation.datasync.sync.targetFileId.hint":
-    "Indica l’ID del file di destinazione nell’area di lavoro, foglio di calcolo o tabella intelligente.",
+    "Indica l’ID del foglio di calcolo o della tabella intelligente di destinazione nello spazio di lavoro.",
   "flows.actionInput.automation.decision.ask.approvers.hint":
     "Indica gli ID di chi può rispondere. Decide la prima risposta. Se vuoto, approva l’account di esecuzione.",
   "flows.actionInput.automation.decision.ask.approvers.label": "Approvatori",
@@ -592,11 +593,11 @@ export default {
   "flows.actionInput.automation.driver.declare.connectionId.hint":
     "ID facoltativo della connessione esterna associata al sistema che guida il flusso.",
   "flows.actionInput.automation.driver.declare.driverKind.hint":
-    "Scegli se il flusso è gestito dall’area di lavoro o da un sistema esterno.",
+    "Scegli se il flusso è gestito dallo spazio di lavoro o da un sistema esterno.",
   "flows.actionInput.automation.driver.declare.driverSystemName.hint":
     "Il nome del sistema è obbligatorio se il flusso è gestito esternamente.",
   "flows.actionInput.automation.driver.declare.targetId.hint":
-    "Indica l’ID del flusso, sottoflusso o azione decisionale.",
+    "Indica l’ID del flusso, del sottoflusso o dell’azione decisionale.",
   "flows.actionInput.automation.driver.declare.targetKind.hint": "Scegli flusso, sottoflusso o azione decisionale.",
   "flows.actionInput.automation.driver.get.id.hint":
     "Inserisci l’ID del sistema dichiarato per il controllo del processo.",
@@ -606,7 +607,7 @@ export default {
     "Indica il tipo di destinazione per la ricerca per destinazione.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "Filtra per ID della connessione associata.",
   "flows.actionInput.automation.driver.list.driverKind.hint":
-    "Filtra per gestione dall’area di lavoro o da un sistema esterno.",
+    "Filtra per gestione dallo spazio di lavoro o da un sistema esterno.",
   "flows.actionInput.automation.driver.list.handoverState.hint":
     "Filtra per stato di completamento del passaggio di consegne.",
   "flows.actionInput.automation.driver.list.limit.hint":
@@ -622,7 +623,7 @@ export default {
   "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
     "Riferimenti facoltativi ai record esterni della fase delegata, senza contenuti aziendali.",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
-    "ID facoltativo dell’esecuzione del flusso che completa la fase delegata all’area di lavoro.",
+    "ID facoltativo dell’esecuzione del flusso che completa la fase delegata dello spazio di lavoro.",
   "flows.actionInput.automation.driver.reportHandover.id.hint":
     "Inserisci l’ID del sistema dichiarato per il controllo del processo.",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint":
@@ -681,7 +682,7 @@ export default {
   "flows.actionInput.automation.externalRef.upsert.correlationId.hint":
     "ID di correlazione facoltativo della traccia distribuita per collegare il riferimento alla cronologia.",
   "flows.actionInput.automation.externalRef.upsert.decisionId.hint":
-    "ID facoltativo della decisione collegata nell’area di lavoro.",
+    "ID facoltativo della decisione collegata nello spazio di lavoro.",
   "flows.actionInput.automation.externalRef.upsert.displayLabel.hint":
     "Indica un nome visualizzato che identifichi il record esterno.",
   "flows.actionInput.automation.externalRef.upsert.field.hint":
@@ -709,7 +710,7 @@ export default {
   "flows.actionInput.automation.health.list.credentialIssueKind.hint":
     "Puoi filtrare per tipo di problema attuale delle credenziali.",
   "flows.actionInput.automation.health.list.includeUnrecorded.hint":
-    "Per impostazione predefinita include le connessioni registrate dell’area di lavoro nello stato iniziale regolare.",
+    "Per impostazione predefinita include le connessioni registrate dello spazio di lavoro nello stato iniziale regolare.",
   "flows.actionInput.automation.health.probe.force.hint":
     "Di norma il controllo è immediato, senza attendere la fine del periodo di apertura dell’interruttore.",
   "flows.actionInput.automation.health.probe.simulatedOutcome.hint":
@@ -718,7 +719,7 @@ export default {
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.accepted": "Accettato",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.sent": "Inviato",
   "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
-    "Scegli la conferma tramite risposta, richiamata, polling o evento aziendale. Di norma si usa il metodo dichiarato dall’operazione di connessione.",
+    "Scegli la conferma tramite risposta, callback, polling o evento aziendale. Di norma si usa il metodo dichiarato dall’operazione di connessione.",
   "flows.actionInput.automation.outcomes.record.correlationId.hint":
     "ID che collega la scrittura esterna al processo aziendale, ai risultati IA e alla decisione.",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.hint":
@@ -781,14 +782,14 @@ export default {
     "Indica data e ora UTC, ad esempio 2026-12-04T09:00:00Z, o l’istante del passaggio precedente.",
   "flows.actionInput.automation.trace.list.channel.hint": "Filtra per canale del segmento di chiamata.",
   "flows.actionInput.automation.trace.list.connectionId.hint": "Filtra per ID della connessione esterna.",
-  "flows.actionInput.automation.trace.list.correlationId.hint": "Filtra per ID di correlazione dell’area di lavoro.",
+  "flows.actionInput.automation.trace.list.correlationId.hint": "Filtra per ID di correlazione dello spazio di lavoro.",
   "flows.actionInput.automation.trace.list.decisionId.hint": "Filtra per ID della decisione collegata.",
   "flows.actionInput.automation.trace.list.flowRunId.hint": "Filtra per ID di esecuzione del flusso.",
   "flows.actionInput.automation.trace.list.limit.hint":
     "Restituisce fino a 50 riepiloghi di tracce per impostazione predefinita.",
   "flows.actionInput.automation.trace.list.status.hint": "Filtra per stato del segmento di traccia.",
   "flows.actionInput.automation.trace.timeline.correlationId.hint":
-    "ID di correlazione dell’area di lavoro che unisce tutti i segmenti.",
+    "ID di correlazione dello spazio di lavoro che unisce tutti i segmenti.",
   "flows.actionInput.automation.trace.timeline.decisionId.hint":
     "Indica l’ID della decisione per vedere la cronologia della traccia tra sistemi.",
   "flows.actionInput.automation.trace.timeline.flowRunId.hint":
@@ -809,11 +810,11 @@ export default {
   "flows.actionInput.calendar.access.share.calendar.hint":
     "Per un calendario personale usa primary: seguito dall’ID utente.",
   "flows.actionInput.calendar.access.share.level.hint":
-    "Permessi in ordine: solo disponibilità, lettura dei dettagli, modifica degli eventi, gestione di eventi e condivisione.",
+    "Autorizzazioni in ordine: solo disponibilità, lettura dei dettagli, modifica degli eventi, gestione di eventi e condivisione.",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "Visualizza solo la disponibilità",
   "flows.actionInput.calendar.access.share.level.option.manage": "Gestisci eventi e condivisione",
   "flows.actionInput.calendar.access.share.level.option.read": "Visualizza tutti i dettagli degli eventi",
-  "flows.actionInput.calendar.access.share.level.option.write": "Aggiorna un evento di calendario",
+  "flows.actionInput.calendar.access.share.level.option.write": "Modifica gli eventi",
   "flows.actionInput.calendar.access.share.subject.hint":
     "Indica una persona, un gruppo o un pubblico predefinito dell’organizzazione.",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "Indica gli ID di uno o più membri partecipanti.",
@@ -899,7 +900,7 @@ export default {
   "flows.actionInput.calendar.calendar.create.members.hint":
     "Puoi indicare persone o gruppi con cui condividere fin dall’inizio.",
   "flows.actionInput.calendar.calendar.create.members.item.level.hint":
-    "Permessi in ordine: solo disponibilità, lettura dei dettagli, modifica degli eventi, gestione di eventi e condivisione.",
+    "Autorizzazioni in ordine: solo disponibilità, lettura dei dettagli, modifica degli eventi, gestione di eventi e condivisione.",
   "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
     "Indica una persona, un gruppo o un pubblico predefinito dell’organizzazione.",
   "flows.actionInput.calendar.calendar.create.organization.hint":
@@ -971,7 +972,8 @@ export default {
   "flows.actionInput.calendar.event.create.description.label": "Descrizione",
   "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
     "Inserisci l’ID del partecipante menzionato con @ nella descrizione dell’evento.",
-  "flows.actionInput.calendar.event.create.eventKind.hint": "Scegli evento normale, assenza o tempo di concentrazione.",
+  "flows.actionInput.calendar.event.create.eventKind.hint":
+    "Scegli evento standard, fuori sede o tempo di concentrazione.",
   "flows.actionInput.calendar.event.create.eventKind.label": "Tipo di evento",
   "flows.actionInput.calendar.event.create.eventKind.option.default": "Evento standard",
   "flows.actionInput.calendar.event.create.eventKind.option.focusTime": "Tempo di concentrazione",
@@ -980,10 +982,10 @@ export default {
     "Con la sincronizzazione attiva puoi specificare l’ID dell’account del calendario esterno collegato.",
   "flows.actionInput.calendar.event.create.externalAccountId.label": "Account di calendario esterno",
   "flows.actionInput.calendar.event.create.externalAttendees.hint":
-    "Ogni indirizzo email riceve un invito individuale senza ottenere accesso all’area di lavoro.",
+    "Ogni indirizzo email riceve un invito individuale senza ottenere accesso allo spazio di lavoro.",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "Indirizzi email dei partecipanti esterni",
   "flows.actionInput.calendar.event.create.guestPermissions.hint":
-    "Imposta i permessi degli invitati diretti. Di norma vedono l’elenco degli invitati ma non possono modificare l’evento o invitare altri.",
+    "Imposta le autorizzazioni degli invitati diretti. Di norma vedono l’elenco degli invitati ma non possono modificare l’evento o invitare altri.",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "Invita altre persone",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "Autorizzazioni degli invitati",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "Modifica i dettagli dell’evento",
@@ -1020,14 +1022,13 @@ export default {
   "flows.actionInput.calendar.event.create.time.kind.option.instant": "Ora UTC",
   "flows.actionInput.calendar.event.create.time.kind.option.zoned": "Fuso orario specificato",
   "flows.actionInput.calendar.event.create.time.label": "Orario dell’evento",
-  "flows.actionInput.calendar.event.create.time.start.hint":
-    "Inserisci data, ora locale o ora UTC in base al tipo scelto.",
-  "flows.actionInput.calendar.event.create.time.start.label": "Avvia",
+  "flows.actionInput.calendar.event.create.time.start.hint": "Inserisci data, ora locale o UTC in base al tipo scelto.",
+  "flows.actionInput.calendar.event.create.time.start.label": "Inizio",
   "flows.actionInput.calendar.event.create.time.timeZone.hint":
-    "Inserisci il nome del fuso orario IANA. Il tuo è quello predefinito.",
+    "Inserisci il nome del fuso orario IANA; per impostazione predefinita viene usato il tuo.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "Fuso orario",
   "flows.actionInput.calendar.event.create.title.label": "Titolo dell’evento",
-  "flows.actionInput.calendar.event.create.visibility.label": "Visibile a",
+  "flows.actionInput.calendar.event.create.visibility.label": "Visibilità",
   "flows.actionInput.calendar.event.create.visibility.option.default": "Predefinito",
   "flows.actionInput.calendar.event.create.visibility.option.private": "Privato",
   "flows.actionInput.calendar.event.create.visibility.option.public": "Pubblico",
@@ -1039,7 +1040,7 @@ export default {
   "flows.actionInput.calendar.event.delete.recurrenceId.hint":
     "Identifica l’occorrenza dall’ora di inizio generata dalla regola originale.",
   "flows.actionInput.calendar.event.delete.scope.hint":
-    "Per le ricorrenze scegli tutte (predefinito), solo questa o questa e le successive.",
+    "Per gli eventi ricorrenti, scegli tutta la serie (predefinito), solo questo evento o questo e i successivi.",
   "flows.actionInput.calendar.event.delete.scope.option.all": "Tutta la serie",
   "flows.actionInput.calendar.event.delete.scope.option.following": "Questo evento e i successivi",
   "flows.actionInput.calendar.event.delete.scope.option.this": "Solo questo evento",
@@ -1048,7 +1049,7 @@ export default {
   "flows.actionInput.calendar.event.get.event.hint":
     "Recupera l’ID dell’evento dall’elenco o dal risultato della creazione.",
   "flows.actionInput.calendar.event.import.calendar.hint": "Per impostazione predefinita si usa il tuo calendario.",
-  "flows.actionInput.calendar.event.import.ics.hint": "Inserisci testo in formato iCalendar.",
+  "flows.actionInput.calendar.event.import.ics.hint": "Inserisci il testo in formato iCalendar.",
   "flows.actionInput.calendar.event.list.calendars.hint":
     "Lascia vuoto per cercare in tutti i calendari leggibili e negli inviti ricevuti.",
   "flows.actionInput.calendar.event.list.calendars.itemHint":
@@ -1063,7 +1064,7 @@ export default {
     "Cerca nei dettagli accessibili per un massimo di 11 anni. Sono esclusi gli eventi privati che indicano solo lo stato occupato.",
   "flows.actionInput.calendar.event.list.search.label": "Parole chiave",
   "flows.actionInput.calendar.event.list.timeZone.hint":
-    "Fuso orario per eventi di un giorno intero e con orario mobile. Lascia vuoto per il tuo.",
+    "Fuso orario per eventi di un giorno intero e con orario mobile. Lascia vuoto per usare il tuo.",
   "flows.actionInput.calendar.event.list.timeZone.label": "Fuso orario",
   "flows.actionInput.calendar.event.list.to.hint":
     "Fine esclusa. Massimo 400 giorni o 11 anni con ricerca per parola chiave.",
@@ -1075,7 +1076,7 @@ export default {
   "flows.actionInput.calendar.event.respond.recurrenceId.hint":
     "Indica un’occorrenza tramite l’ora di inizio originale. Di norma si applica all’intera serie.",
   "flows.actionInput.calendar.event.respond.response.hint":
-    "Scegli se partecipare, rifiutare, restare in forse o delegare il tuo agente dell’area di lavoro.",
+    "Scegli se partecipare, rifiutare, restare in forse o delegare il tuo agente dello spazio di lavoro.",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "Sì",
   "flows.actionInput.calendar.event.respond.response.option.agent": "Delega la partecipazione all’agente",
   "flows.actionInput.calendar.event.respond.response.option.declined": "Non parteciperò",
@@ -1113,10 +1114,10 @@ export default {
   "flows.actionInput.calendar.event.update.eventKind.hint": "Scegli evento normale, assenza o tempo di concentrazione.",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "Evento standard",
   "flows.actionInput.calendar.event.update.externalAttendees.hint":
-    "Ogni indirizzo email riceve un invito individuale senza ottenere accesso all’area di lavoro.",
+    "Ogni indirizzo email riceve un invito individuale senza ottenere accesso allo spazio di lavoro.",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "Indirizzi email dei partecipanti esterni",
   "flows.actionInput.calendar.event.update.guestPermissions.hint":
-    "Imposta i permessi degli invitati diretti. Di norma vedono l’elenco degli invitati ma non possono modificare l’evento o invitare altri.",
+    "Imposta le autorizzazioni degli invitati diretti. Di norma vedono l’elenco degli invitati ma non possono modificare l’evento o invitare altre persone.",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "Invita altre persone",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "Autorizzazioni degli invitati",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "Modifica i dettagli dell’evento",
@@ -1130,7 +1131,7 @@ export default {
   "flows.actionInput.calendar.event.update.resources.hint":
     "Nuovi ID di sale o attrezzature. I conflitti di prenotazione saranno ricontrollati.",
   "flows.actionInput.calendar.event.update.scope.hint":
-    "Per le ricorrenze scegli tutte (predefinito), solo questa o questa e le successive.",
+    "Per gli eventi ricorrenti, scegli tutta la serie (predefinito), solo questo evento o questo e i successivi.",
   "flows.actionInput.calendar.event.update.scope.option.all": "Tutta la serie",
   "flows.actionInput.calendar.event.update.scope.option.following": "Questo evento e i successivi",
   "flows.actionInput.calendar.event.update.scope.option.this": "Solo questo evento",
@@ -1148,13 +1149,13 @@ export default {
   "flows.actionInput.calendar.event.update.time.start.hint":
     "Inserisci data, ora locale o istante assoluto in base al tipo.",
   "flows.actionInput.calendar.event.update.time.timeZone.hint":
-    "Inserisci il nome del fuso orario IANA. Il tuo è quello predefinito.",
+    "Inserisci il fuso orario IANA; per impostazione predefinita viene usato il tuo.",
   "flows.actionInput.calendar.external.write.accountId.hint":
     "Per impostazione predefinita, il primo account esterno collegato.",
   "flows.actionInput.calendar.external.write.end.hint":
     "Se non fai riferimento a un evento esistente, indica l’ora di fine.",
   "flows.actionInput.calendar.external.write.eventId.hint":
-    "Puoi indicare l’ID di un evento esistente dell’area di lavoro da sincronizzare con il calendario esterno.",
+    "Puoi indicare l’ID di un evento esistente dello spazio di lavoro da sincronizzare con il calendario esterno.",
   "flows.actionInput.calendar.external.write.start.hint":
     "Se non fai riferimento a un evento esistente, indica l’ora di inizio.",
   "flows.actionInput.calendar.external.write.timeZone.hint":
@@ -1170,22 +1171,22 @@ export default {
   "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
     "Con credenziali e opzione non disattivata, la prima sincronizzazione include solo gli intervalli occupati necessari.",
   "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
-    "Consenti di scrivere eventi dell’area di lavoro in questo calendario esterno. Disattivato per impostazione predefinita.",
+    "Consenti di scrivere eventi dello spazio di lavoro in questo calendario esterno. Disattivato per impostazione predefinita.",
   "flows.actionInput.calendar.externalAccount.connect.username.hint":
     "Nome utente CalDAV facoltativo, salvato cifrato con la password.",
   "flows.actionInput.calendar.externalAccount.connect.verify.hint":
     "Verifica la connessione al servizio prima di salvare l’account.",
   "flows.actionInput.calendar.externalAccount.sync.accountId.hint":
     "ID account esterno facoltativo. Di norma si sincronizzano tutti gli account collegati.",
-  "flows.actionInput.calendar.externalAccount.sync.from.hint": "Inizio predefinito 24 ore fa.",
+  "flows.actionInput.calendar.externalAccount.sync.from.hint": "Per impostazione predefinita, inizia da 24 ore fa.",
   "flows.actionInput.calendar.externalAccount.sync.to.hint":
     "Per impostazione predefinita, sincronizza fino a 7 giorni da ora.",
   "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint":
-    "Indica se autorizzi la riscrittura degli eventi dell’area di lavoro in questo calendario esterno.",
+    "Indica se autorizzi la scrittura degli eventi dello spazio di lavoro in questo calendario esterno.",
   "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
     "Per un calendario personale usa primary: seguito dall’ID utente.",
   "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
-    "Ignora l’evento da riprogrammare. Serve il permesso di modifica del calendario.",
+    "Ignora l’evento da riprogrammare. Serve l’autorizzazione di modifica per il calendario.",
   "flows.actionInput.calendar.freebusy.query.from.hint": "Inizio dell’intervallo.",
   "flows.actionInput.calendar.freebusy.query.people.hint": "Indica i membri di cui consultare il calendario personale.",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "Inserisci l’ID del membro dell’organizzazione.",
@@ -1201,11 +1202,11 @@ export default {
   "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
     "Puoi impostare un budget settimanale di ore di riunione da confrontare con quelle effettive.",
   "flows.actionInput.calendar.insights.get.timeZone.hint":
-    "Fuso orario IANA per le statistiche giornaliere. Il tuo è quello predefinito.",
+    "Fuso orario IANA per le statistiche giornaliere; per impostazione predefinita viene usato il tuo.",
   "flows.actionInput.calendar.insights.get.to.hint": "Fine del periodo di riferimento, massimo 90 giorni.",
   "flows.actionInput.calendar.mail.preference.set.enabled.hint": "Crea automaticamente eventi dalle email.",
   "flows.actionInput.calendar.mail.sync.limit.hint":
-    "Di norma controlla gli ultimi 20 messaggi di ogni posta in arrivo.",
+    "Di norma controlla gli ultimi 20 messaggi di ogni casella di posta in arrivo.",
   "flows.actionInput.calendar.mail.sync.mailbox.hint":
     "Di norma analizza tutte le tue caselle personali accessibili in lettura.",
   "flows.actionInput.calendar.mail.sync.message.hint": "Puoi indicare l’ID di un messaggio specifico della casella.",
@@ -1224,18 +1225,18 @@ export default {
   "flows.actionInput.calendar.resource.list.excludeEventId.hint":
     "Puoi escludere l’ID dell’evento che stai modificando.",
   "flows.actionInput.calendar.resource.list.from.hint":
-    "Inizio facoltativo della verifica in tempo reale della disponibilità per prenotazioni.",
+    "Inizio facoltativo della verifica in tempo reale della disponibilità per le prenotazioni.",
   "flows.actionInput.calendar.resource.list.includeInactive.hint":
     "Solo gli amministratori possono includere risorse inattive.",
   "flows.actionInput.calendar.resource.list.kind.hint": "Scegli una sala riunioni o un’attrezzatura prenotabile.",
   "flows.actionInput.calendar.resource.list.to.hint":
-    "Fine facoltativa della verifica in tempo reale della disponibilità per prenotazioni.",
+    "Fine facoltativa della verifica in tempo reale della disponibilità per le prenotazioni.",
   "flows.actionInput.calendar.scheduling.personal.date.hint": "Inserisci una data, ad esempio 2026-11-20.",
   "flows.actionInput.calendar.scheduling.reserve.end.hint": "Inserisci l’ora UTC, ad esempio 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.reserve.start.hint":
     "Inserisci l’ora UTC, ad esempio 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.suggest.date.hint": "Inserisci una data, ad esempio 2026-11-20.",
-  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID persona dell’altro membro dell’area di lavoro.",
+  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID persona dell’altro membro dello spazio di lavoro.",
   "flows.actionInput.calendar.scheduling.suggest.preference.hint":
     "Puoi indicare al modello un orario preferito, ad esempio dopo pranzo.",
   "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
@@ -1253,7 +1254,7 @@ export default {
   "flows.actionInput.calendar.time.resolve.local.hint":
     "Inserisci data e ora senza fuso orario, ad esempio 2026-11-20T09:00.",
   "flows.actionInput.calendar.time.resolve.timeZone.hint":
-    "Fuso orario IANA per la conversione. Il tuo è quello predefinito.",
+    "Fuso orario IANA per la conversione; per impostazione predefinita viene usato il tuo.",
   "flows.actionInput.calendar.workingday.add.calendar.hint": "Inserisci l’ID del calendario, ad esempio company.",
   "flows.actionInput.calendar.workingday.add.days.hint":
     "Il conteggio dei giorni lavorativi esclude il giorno iniziale.",
@@ -1264,7 +1265,7 @@ export default {
     "Indica gli ID dei membri da controllare. Di norma solo il tuo.",
   "flows.actionInput.calendar.worklocation.list.to.hint":
     "Ultimo giorno incluso, formato YYYY-MM-DD, al massimo 90 giorni dopo il primo.",
-  "flows.actionInput.calendar.worklocation.set.buildingId.hint": "Obbligatorio se si seleziona un edificio.",
+  "flows.actionInput.calendar.worklocation.set.buildingId.hint": "Obbligatorio se selezioni un edificio.",
   "flows.actionInput.calendar.worklocation.set.date.hint":
     "Per una modifica di un giorno usa YYYY-MM-DD. Scegli la data o i giorni della settimana.",
   "flows.actionInput.calendar.worklocation.set.kind.hint":
@@ -1292,7 +1293,7 @@ export default {
     "90 giorni per impostazione predefinita. Fino alla revoca solo se consentito dall’organizzazione.",
   "flows.actionInput.chat.agent.appoint.duties.hint": "Attiva solo i compiti elencati e disattiva gli altri.",
   "flows.actionInput.chat.agent.appoint.instructions.hint":
-    "I gestori dello spazio possono aggiungere istruzioni senza ampliare i permessi dell’agente.",
+    "I gestori dello spazio possono aggiungere istruzioni senza ampliare le autorizzazioni dell’agente.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
     "Per una domanda fuori tema, l’agente può suggerire una sola volta altri spazi adatti.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint":
@@ -1350,7 +1351,7 @@ export default {
   "flows.actionInput.chat.agent.update.duration.hint": "Durata del rinnovo dell’incarico da ora.",
   "flows.actionInput.chat.agent.update.duties.hint": "Attiva solo i compiti elencati e disattiva gli altri.",
   "flows.actionInput.chat.agent.update.instructions.hint":
-    "I gestori dello spazio possono aggiungere istruzioni senza ampliare i permessi dell’agente.",
+    "I gestori dello spazio possono aggiungere istruzioni senza ampliare le autorizzazioni dell’agente.",
   "flows.actionInput.chat.agent.update.relatedSpaces.hint":
     "Per una domanda fuori tema, l’agente può suggerire una sola volta altri spazi adatti.",
   "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
@@ -1386,7 +1387,7 @@ export default {
   "flows.actionInput.chat.conversation.clear.conversation.hint":
     "Recupera l’ID della conversazione dall’elenco delle conversazioni o dal risultato della creazione.",
   "flows.actionInput.chat.conversation.clear.hide.hint":
-    "Rimuovi anche questa conversazione privata dai tuoi elenchi fino al prossimo scambio.",
+    "Rimuovi anche questa conversazione privata dal tuo elenco fino al prossimo scambio.",
   "flows.actionInput.chat.conversation.clear.hide.label": "Nascondi anche la conversazione individuale",
   "flows.actionInput.chat.conversation.common.after.id.hint":
     "Indica l’ID conversazione della pagina precedente insieme all’ora dell’ultima attività.",
@@ -1439,7 +1440,7 @@ export default {
   "flows.actionInput.chat.conversation.list.starred.hint": "Mostra solo le conversazioni con stella.",
   "flows.actionInput.chat.conversation.list.unread.hint": "Mostra solo le conversazioni con messaggi non letti.",
   "flows.actionInput.chat.conversation.update.allowsGuests.hint":
-    "Solo false. I permessi degli ospiti si impostano solo alla creazione.",
+    "Solo No. Le autorizzazioni degli ospiti si impostano solo alla creazione.",
   "flows.actionInput.chat.conversation.update.conversation.hint":
     "Recupera l’ID della conversazione dall’elenco delle conversazioni o dal risultato della creazione.",
   "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
@@ -1479,7 +1480,7 @@ export default {
   "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
     "La tua destinazione esterna, ad esempio «Io su Feishu». Lascia vuoto per inviarti messaggi sull’account attuale.",
   "flows.actionInput.chat.flowmessage.send.text.hint":
-    "Si invia solo il testo finale. Inserisci i campi necessari. Gli altri dati del flusso restano nell’area di lavoro.",
+    "Si invia solo il testo finale. Inserisci i campi necessari. Gli altri dati del flusso restano nello spazio di lavoro.",
   "flows.actionInput.chat.forward.preview.recipients.hint":
     "Un solo invio per destinazione. Le opzioni di copia devono coincidere per la stessa destinazione.",
   "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
@@ -1510,12 +1511,12 @@ export default {
     "ID conversazione di destinazione facoltativo per verificare le regole su ospiti e crittografia.",
   "flows.actionInput.chat.link.preview.url.hint": "Inserisci il link HTTPS esterno da visualizzare in anteprima.",
   "flows.actionInput.chat.link.resolve.conversation.hint":
-    "L’ID conversazione consente di aggiungere alle schede dei file i permessi e il numero di persone senza accesso.",
+    "L’ID conversazione consente di aggiungere alle schede dei file le autorizzazioni e il numero di persone senza accesso.",
   "flows.actionInput.chat.link.resolve.urls.hint":
-    "Indica i link dell’area di lavoro da risolvere con i tuoi permessi.",
+    "Indica i link dello spazio di lavoro da risolvere con le tue autorizzazioni.",
   "flows.actionInput.chat.meeting.confirm.agenda.hint": "Puoi aggiornare l’ordine del giorno.",
   "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint":
-    "Affida la conduzione della riunione all’agente dell’area di lavoro dell’organizzatore.",
+    "Affida la conduzione della riunione all’agente dello spazio di lavoro dell’organizzatore.",
   "flows.actionInput.chat.meeting.confirm.conversation.hint": "Inserisci l’ID dello spazio di chat.",
   "flows.actionInput.chat.meeting.confirm.meeting.hint": "Inserisci l’ID della proposta di riunione.",
   "flows.actionInput.chat.meeting.confirm.minutesShare.hint":
@@ -1572,17 +1573,17 @@ export default {
   "flows.actionInput.chat.message.edit.linkPreview.description.hint":
     "Breve descrizione facoltativa dai metadati della pagina.",
   "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint":
-    "Se disponibile, indica il percorso della favicon raster nella cache dell’area di lavoro.",
+    "Se disponibile, indica il percorso della favicon raster nella cache dello spazio di lavoro.",
   "flows.actionInput.chat.message.edit.linkPreview.hint":
     "Aggiorna l’anteprima o usa null per rimuoverla. Se omessa, resta se il link è invariato e viene ricaricata se cambia.",
   "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint":
-    "Inserisci la chiave di archiviazione dell’immagine di anteprima nell’area di lavoro.",
+    "Inserisci la chiave di archiviazione dell’immagine di anteprima nello spazio di lavoro.",
   "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "Nome del sito o host della pagina esterna.",
   "flows.actionInput.chat.message.edit.linkPreview.title.hint":
     "Titolo della pagina da Open Graph, scheda Twitter o tag HTML title.",
   "flows.actionInput.chat.message.edit.linkPreview.url.hint": "URL HTTPS esterno visualizzato in anteprima.",
   "flows.actionInput.chat.message.edit.links.hint":
-    "Fino a 5 link dell’area di lavoro da mantenere dopo la modifica, di norma estratti dal testo.",
+    "Fino a 5 link dello spazio di lavoro da mantenere dopo la modifica, di norma estratti dal testo.",
   "flows.actionInput.chat.message.edit.links.item.ref.type.hint":
     "Inserisci nome del modulo, punto e tipo, ad esempio drive.file.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint":
@@ -1597,7 +1598,7 @@ export default {
     "Indica la risorsa in cui è stata fatta la menzione.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint":
     "Specifica il tipo di risorsa, ad esempio chat.conversation o drive.file.",
-  "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "Menziona il mio segretario",
+  "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "Menziona il tuo assistente",
   "flows.actionInput.chat.message.edit.message.hint": "Recupera l’ID del messaggio dall’elenco dei messaggi.",
   "flows.actionInput.chat.message.forward.recipients.hint":
     "Un solo invio per destinazione. Le opzioni di copia devono coincidere per la stessa destinazione.",
@@ -1608,7 +1609,7 @@ export default {
   "flows.actionInput.chat.message.get.conversation.hint":
     "Recupera l’ID della conversazione dall’elenco delle conversazioni o dal risultato della creazione.",
   "flows.actionInput.chat.message.get.forAssistant.hint":
-    "Dopo la lettura ricontrolla permessi e versione e indica se ti hanno menzionato e se hai risposto.",
+    "Dopo la lettura ricontrolla autorizzazioni e versione e indica se ti hanno menzionato e se hai risposto.",
   "flows.actionInput.chat.message.get.message.hint": "Recupera l’ID del messaggio dall’elenco dei messaggi.",
   "flows.actionInput.chat.message.list.after.hint": "Leggi i messaggi dopo questa posizione.",
   "flows.actionInput.chat.message.list.around.hint": "Leggi i contenuti prima e dopo questo messaggio.",
@@ -1616,7 +1617,7 @@ export default {
   "flows.actionInput.chat.message.list.conversation.hint":
     "Recupera l’ID della conversazione dall’elenco delle conversazioni o dal risultato della creazione.",
   "flows.actionInput.chat.message.list.deferCards.hint":
-    "La cronologia principale restituisce il numero di file e link dell’area di lavoro in attesa. Usa poi chat.message.cards per i dettagli.",
+    "La cronologia principale restituisce il numero di file e link dello spazio di lavoro in attesa. Usa poi chat.message.cards per i dettagli.",
   "flows.actionInput.chat.message.list.deferCards.label": "Rimanda il caricamento delle schede",
   "flows.actionInput.chat.message.list.forAssistant.hint":
     "Rifiuta le conversazioni cifrate durante la lettura per un modello.",
@@ -1653,10 +1654,10 @@ export default {
   "flows.actionInput.chat.message.search.sender.hint": "Mostra solo i messaggi di questo utente.",
   "flows.actionInput.chat.message.search.type.hint": "Filtra per testo, immagine, video, link o file.",
   "flows.actionInput.chat.message.send.clip.hint":
-    "Allega una sola autoripresa già caricata. Indica durata e dimensioni e rispetta permessi e durata massima dei videomessaggi del mittente.",
+    "Allega un solo video selfie già caricato. Indica durata e dimensioni e rispetta le autorizzazioni e la durata massima dei videomessaggi del mittente.",
   "flows.actionInput.chat.message.send.clip.label": "Videomessaggio",
   "flows.actionInput.chat.push.send.conversation.hint": "ID del gruppo interno o dello spazio.",
-  "flows.actionInput.chat.push.send.user.hint": "ID del dipendente attivo che riceve la notifica privata.",
+  "flows.actionInput.chat.push.send.user.hint": "ID del membro attivo che riceve la notifica privata.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "Recupera l’ID della conversazione dall’elenco delle conversazioni o dal risultato della creazione.",
   "flows.actionInput.chat.message.send.everyone.hint": "Equivale a menzionare tutti con @all nel testo.",
@@ -1670,17 +1671,17 @@ export default {
   "flows.actionInput.chat.message.send.linkPreview.description.hint":
     "Breve descrizione facoltativa dai metadati della pagina.",
   "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint":
-    "Se disponibile, indica il percorso della favicon raster nella cache dell’area di lavoro.",
+    "Se disponibile, indica il percorso della favicon raster nella cache dello spazio di lavoro.",
   "flows.actionInput.chat.message.send.linkPreview.hint":
     "Puoi allegare l’anteprima del link HTTPS esterno. Usa null se rimossa prima dell’invio.",
   "flows.actionInput.chat.message.send.linkPreview.imageKey.hint":
-    "Inserisci la chiave di archiviazione dell’immagine di anteprima nell’area di lavoro.",
+    "Inserisci la chiave di archiviazione dell’immagine di anteprima nello spazio di lavoro.",
   "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "Nome del sito o host della pagina esterna.",
   "flows.actionInput.chat.message.send.linkPreview.title.hint":
     "Titolo della pagina da Open Graph, scheda Twitter o tag HTML title.",
   "flows.actionInput.chat.message.send.linkPreview.url.hint": "URL HTTPS esterno visualizzato in anteprima.",
   "flows.actionInput.chat.message.send.links.hint":
-    "Allega come schede i link a risorse dell’area di lavoro. Il server li rianalizza e ne conserva fino a 5. Se omessi, vengono estratti dal testo.",
+    "Allega come schede i link a risorse dello spazio di lavoro. Il server li rianalizza e ne conserva fino a 5. Se omessi, vengono estratti dal testo.",
   "flows.actionInput.chat.message.send.links.item.ref.type.hint":
     "Inserisci nome del modulo, punto e tipo, ad esempio drive.file.",
   "flows.actionInput.chat.message.send.meeting.hint":
@@ -1697,7 +1698,7 @@ export default {
     "Indica la risorsa in cui è stata fatta la menzione.",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint":
     "Specifica il tipo di risorsa, ad esempio chat.conversation o drive.file.",
-  "flows.actionInput.chat.message.send.mentions.item.secretary.label": "Menziona il mio segretario",
+  "flows.actionInput.chat.message.send.mentions.item.secretary.label": "Menziona il tuo assistente",
   "flows.actionInput.chat.message.send.quote.hint":
     "Puoi citare un messaggio leggibile in questa conversazione. La sola citazione non crea un thread.",
   "flows.actionInput.chat.message.send.share.hint":
@@ -1714,7 +1715,7 @@ export default {
   "flows.actionInput.chat.message.to.task.message.hint": "Recupera l’ID del messaggio dall’elenco dei messaggi.",
   "flows.actionInput.chat.message.unpin.conversation.hint":
     "ID conversazione facoltativo, di norma dedotto dal messaggio.",
-  "flows.actionInput.chat.message.unpin.message.hint": "Indica l’ID del messaggio da rimuovere dai fissati.",
+  "flows.actionInput.chat.message.unpin.message.hint": "Indica l’ID del messaggio da rimuovere dai messaggi fissati.",
   "flows.actionInput.chat.message.unstar.conversation.hint":
     "Recupera l’ID della conversazione dall’elenco delle conversazioni o dal risultato della creazione.",
   "flows.actionInput.chat.message.unstar.message.hint": "Recupera l’ID del messaggio dall’elenco dei messaggi.",
@@ -1737,7 +1738,7 @@ export default {
   "flows.actionInput.chat.poll.vote.options.hint": "Indica gli indici delle opzioni scelte partendo da 0.",
   "flows.actionInput.chat.poll.vote.poll.hint": "Inserisci l’ID del sondaggio.",
   "flows.actionInput.chat.preference.update.blocked.hint":
-    "Blocca o sblocca l’altra persona nella chat individuale. Il blocco impedisce i messaggi diretti e comprime i suoi post negli spazi comuni.",
+    "Blocca o sblocca l’altra persona nella chat individuale. Il blocco impedisce i messaggi diretti e comprime i suoi messaggi negli spazi comuni.",
   "flows.actionInput.chat.preference.update.blocked.label": "Blocca l’altra persona",
   "flows.actionInput.chat.preference.update.conversation.hint":
     "Recupera l’ID della conversazione dall’elenco delle conversazioni o dal risultato della creazione.",
@@ -1750,9 +1751,9 @@ export default {
   "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint":
     "Genera anteprime dei link HTTPS esterni che invii.",
   "flows.actionInput.chat.preference.update.pausedUntil.hint":
-    "Indica la fine del silenzio come timestamp Unix in millisecondi o null per riattivare le notifiche.",
+    "Indica fino a quando silenziare come timestamp Unix in millisecondi o null per riattivare le notifiche.",
   "flows.actionInput.chat.preference.update.pinned.hint":
-    "Fissa o rimuovi la conversazione in alto indipendentemente dalla stella.",
+    "Fissa in alto o rimuovi dall’alto la conversazione, indipendentemente dalla stella.",
   "flows.actionInput.chat.preference.update.quickReactions.hint":
     "Salva fino a 3 emoji di reazione rapida recenti su tutti i dispositivi.",
   "flows.actionInput.chat.preference.update.readReceipts.hint":
@@ -1784,7 +1785,7 @@ export default {
     "Restituisce solo i conteggi dei tuoi messaggi di gruppo inviati. Ometti la posizione di pagina.",
   "flows.actionInput.chat.recipient.search.from.hint":
     "Indica la conversazione di origine. Le sue regole determinano le destinazioni proposte.",
-  "flows.actionInput.chat.recipient.search.from.label": "Conversazioni di origine",
+  "flows.actionInput.chat.recipient.search.from.label": "Conversazione di origine",
   "flows.actionInput.chat.recipient.search.kinds.hint":
     "Scegli i tipi ammessi qui, tutti per impostazione predefinita.",
   "flows.actionInput.chat.recipient.search.limit.hint": "Numero massimo di risultati, 20 per impostazione predefinita.",
@@ -1923,13 +1924,13 @@ export default {
   "flows.actionInput.chat.voice.send.waveform.hint":
     "Inserisci una sequenza di volumi da 0 a 1024. Oltre 64 valori, la sequenza viene ridotta a 64.",
   "flows.actionInput.chat.style.update.menu.hint":
-    "Dove appare il menu quando si indica un messaggio: sopra il fumetto, a fine riga o accanto al fumetto. Per quest’ultima opzione i propri messaggi devono stare a sinistra.",
+    "Dove appare il menu quando passi su un messaggio: sopra il fumetto, a fine riga o accanto al fumetto. Per quest’ultima opzione i tuoi messaggi devono essere a sinistra.",
   "flows.actionInput.chat.style.update.menu.label": "Menu del messaggio",
   "flows.actionInput.chat.style.update.menu.option.above": "Sopra il fumetto",
   "flows.actionInput.chat.style.update.menu.option.beside": "Accanto al fumetto",
   "flows.actionInput.chat.style.update.menu.option.row": "Fine della riga",
   "flows.actionInput.chat.style.update.names.hint":
-    "Standard: nome e orario sopra il primo messaggio di ogni persona. Compatto: nomi solo nei gruppi e negli spazi, orario quando si indica il messaggio.",
+    "Standard: nome e orario sopra il primo messaggio di ogni persona. Compatto: nomi solo nei gruppi e negli spazi, orario al passaggio sul messaggio.",
   "flows.actionInput.chat.style.update.names.label": "Nomi e orari",
   "flows.actionInput.chat.style.update.names.option.compact": "Compatto",
   "flows.actionInput.chat.style.update.names.option.full": "Standard",
@@ -1938,13 +1939,13 @@ export default {
   "flows.actionInput.chat.style.update.others.option.neutral": "Grigio",
   "flows.actionInput.chat.style.update.others.option.none": "Nessuno",
   "flows.actionInput.chat.style.update.own.hint":
-    "Colore dei propri fumetti: colore principale chiaro, grigio o nessuno.",
+    "Colore dei tuoi fumetti: colore principale chiaro, grigio o nessuno.",
   "flows.actionInput.chat.style.update.own.label": "I tuoi fumetti",
   "flows.actionInput.chat.style.update.own.option.accent": "Colore principale",
   "flows.actionInput.chat.style.update.own.option.neutral": "Grigio",
   "flows.actionInput.chat.style.update.own.option.none": "Nessuno",
   "flows.actionInput.chat.style.update.preset.hint":
-    "Applica uno stile completo. Google: propri messaggi a destra, fumetti chiari, menu sopra. Slack: nessun fumetto, menu a fine riga. Lark: tutti i fumetti a sinistra, menu accanto, orario quando si indica il messaggio.",
+    "Applica uno stile completo. Google: i tuoi messaggi a destra, fumetti chiari, menu sopra. Slack: nessun fumetto, menu a fine riga. Lark: tutti i fumetti a sinistra, menu accanto, orario al passaggio sul messaggio.",
   "flows.actionInput.chat.style.update.preset.label": "Stile",
   "flows.actionInput.chat.style.update.preset.option.google": "Google",
   "flows.actionInput.chat.style.update.preset.option.lark": "Lark",
@@ -1953,7 +1954,7 @@ export default {
     "Rimuove lo stile salvato qui e torna a ereditare quello del livello superiore. Non si può combinare con altri campi dello stile.",
   "flows.actionInput.chat.style.update.reset.label": "Usa lo stile predefinito",
   "flows.actionInput.chat.style.update.side.hint":
-    "Mostra i propri messaggi a destra, oppure a sinistra come quelli degli altri.",
+    "Mostra i tuoi messaggi a destra oppure a sinistra come quelli degli altri.",
   "flows.actionInput.chat.style.update.side.label": "I tuoi messaggi",
   "flows.actionInput.chat.style.update.side.option.end": "Destra",
   "flows.actionInput.chat.style.update.side.option.start": "Sinistra",
@@ -1977,7 +1978,7 @@ export default {
   "flows.actionInput.copilot.agent.face.face.color.hint": "Scegli il colore del corpo.",
   "flows.actionInput.copilot.agent.face.face.eyes.hint": "Scegli il colore degli occhi.",
   "flows.actionInput.copilot.agent.face.face.hint": "Visualizza un altro aspetto dell’agente senza salvarlo.",
-  "flows.actionInput.copilot.agent.face.face.shape.hint": "Scegli tra le forme dell’area di lavoro.",
+  "flows.actionInput.copilot.agent.face.face.shape.hint": "Scegli tra le forme dello spazio di lavoro.",
   "flows.actionInput.copilot.agent.face.mood.hint": "Espressione neutra predefinita.",
   "flows.actionInput.copilot.agent.face.size.hint":
     "Indica larghezza e altezza in pixel. Se omesse, l’SVG si adatta al contenitore.",
@@ -1997,15 +1998,15 @@ export default {
   "flows.actionInput.copilot.agent.stop.all.hint":
     "Gli amministratori possono selezionare tutti gli agenti dell’organizzazione.",
   "flows.actionInput.copilot.agent.stop.person.hint":
-    "Gli amministratori possono indicare l’agente altrui. Di norma si usa il proprio.",
+    "Gli amministratori possono indicare l’agente di un’altra persona. Di norma si usa il proprio.",
   "flows.actionInput.copilot.agent.wake.task.hint":
-    "Descrivi a parole il compito dell’agente, ad esempio «Prepara una sintesi per la riunione con Acme».",
+    "Descrivi in linguaggio naturale il compito dell’agente, ad esempio «Prepara una sintesi per la riunione con Acme».",
   "flows.actionInput.copilot.briefing.daily.day.hint": "Data in formato YYYY-MM-DD, di norma oggi in UTC.",
   "flows.actionInput.copilot.briefing.daily.refresh.hint": "Rigenera il briefing di oggi anche se esiste già.",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "Nome voce facoltativo per il modello vocale.",
   "flows.actionInput.copilot.briefing.list.limit.hint": "Di norma restituisce fino a 10 briefing.",
   "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
-    "Indica la pagina attiva della console di amministrazione e i dati su principale, impostazione, incidente, avviso e righe selezionati.",
+    "Indica la pagina attiva della console di amministrazione e i dati su soggetto, impostazione, incidente, avviso e righe selezionati.",
   "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
     "Inserisci nome del modulo, punto e tipo, ad esempio drive.file.",
   "flows.actionInput.copilot.context.resolve.context.hint":
@@ -2026,7 +2027,8 @@ export default {
   "flows.actionInput.copilot.deck.create.name.hint": "Nome file facoltativo per la nuova presentazione.",
   "flows.actionInput.copilot.deck.create.outline.hint":
     "Puoi fornire una scaletta rivista da applicare o perfezionare.",
-  "flows.actionInput.copilot.deck.create.sources.hint": "ID facoltativi dei file di origine letti con i tuoi permessi.",
+  "flows.actionInput.copilot.deck.create.sources.hint":
+    "ID facoltativi dei file di origine letti con le tue autorizzazioni.",
   "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
     "Aggiungi il caso candidato al set di valutazione tramite riproduzione o scartalo.",
   "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
@@ -2119,9 +2121,9 @@ export default {
   "flows.actionInput.copilot.feedbackRequest.next.taskId.hint": "ID attività IA facoltativo.",
   "flows.actionInput.copilot.feedbackRequest.stop.id.hint": "Indica l’ID della richiesta di feedback da interrompere.",
   "flows.actionInput.copilot.gem.create.apps.hint":
-    "Indica gli ID delle app dell’area di lavoro utilizzabili dall’assistente, ad esempio calendar o mail.",
+    "Indica gli ID delle app dello spazio di lavoro utilizzabili dall’assistente, ad esempio calendar o mail.",
   "flows.actionInput.copilot.gem.create.connectorIds.hint":
-    "ID dei connettori dell’area di lavoro collegati a questo assistente.",
+    "ID dei connettori dello spazio di lavoro collegati a questo assistente.",
   "flows.actionInput.copilot.gem.create.description.hint": "Descrivi brevemente la specialità dell’assistente.",
   "flows.actionInput.copilot.gem.create.instructions.hint":
     "Inserisci le istruzioni di sistema per guidare le risposte dell’assistente.",
@@ -2154,7 +2156,7 @@ export default {
   "flows.actionInput.copilot.pendingchange.get.includePreview.hint":
     "Carica le istantanee prima e dopo la modifica per confrontare l’albero di lavoro del documento.",
   "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
-    "Includi le modifiche dirette recenti dell’assistente ai documenti annullabili in un passaggio.",
+    "Includi le recenti modifiche dirette ai documenti da parte dell’assistente, annullabili in un passaggio.",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "Di norma restituisce fino a 50 elementi.",
   "flows.actionInput.copilot.pendingchange.list.statuses.hint":
     "Di norma restituisce i record in attesa e quelli con modifiche richieste.",
@@ -2194,18 +2196,19 @@ export default {
     "Indica l’ID o il nome breve del processo aziendale nel catalogo.",
   "flows.actionInput.copilot.process.context.processSlug.hint":
     "Indica il nome breve del processo aziendale nel catalogo.",
-  "flows.actionInput.copilot.process.context.query.hint": "Descrivi a parole il lavoro o processo da individuare.",
+  "flows.actionInput.copilot.process.context.query.hint":
+    "Descrivi in linguaggio naturale il lavoro o il processo da individuare.",
   "flows.actionInput.copilot.research.create.apps.hint":
-    "Di norma cerca in Drive, calendario, posta, attività e contatti.",
+    "Di norma cerca in Drive, Calendario, Posta, Attività e Contatti.",
   "flows.actionInput.copilot.research.create.connectorIds.hint":
-    "ID facoltativi dei connettori dell’area di lavoro da interrogare.",
+    "ID facoltativi dei connettori dello spazio di lavoro da interrogare.",
   "flows.actionInput.copilot.research.create.exportToDoc.hint":
     "Esporta il rapporto in un nuovo documento di Drive di tua proprietà.",
   "flows.actionInput.copilot.research.create.includeConnectors.hint":
     "Di norma include i connettori CRM e di codice accessibili.",
   "flows.actionInput.copilot.research.create.query.hint": "Inserisci la domanda o l’argomento di ricerca.",
   "flows.actionInput.copilot.research.create.sourceFiles.hint":
-    "Scegli i file di Drive da includere. Serve il permesso di lettura.",
+    "Scegli i file di Drive da includere. Serve l’autorizzazione di lettura.",
   "flows.actionInput.copilot.research.create.title.hint": "Puoi personalizzare il titolo del rapporto di ricerca.",
   "flows.actionInput.copilot.research.get.id.hint": "Inserisci l’ID del rapporto di ricerca.",
   "flows.actionInput.copilot.research.list.limit.hint": "Di norma restituisce fino a 20 rapporti.",
@@ -2227,7 +2230,7 @@ export default {
   "flows.actionInput.copilot.run.start.chatAction.hint":
     "Legge solo la conversazione o il thread non cifrato selezionato. Può includere allegati leggibili o riassumere solo i messaggi non letti. Non invia risposte.",
   "flows.actionInput.copilot.run.start.context.adminContext.hint":
-    "Indica la pagina attiva della console di amministrazione e i dati su principale, impostazione, incidente, avviso e righe selezionati.",
+    "Indica la pagina attiva della console di amministrazione e i dati su soggetto, impostazione, incidente, avviso e righe selezionati.",
   "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
     "Inserisci nome del modulo, punto e tipo, ad esempio drive.file.",
   "flows.actionInput.copilot.run.start.context.hint":
@@ -2250,7 +2253,7 @@ export default {
   "flows.actionInput.copilot.run.start.mailAction.hint":
     "Consente solo di leggere la conversazione scelta o salvare una bozza di risposta. Invio e altri strumenti non disponibili.",
   "flows.actionInput.copilot.run.start.pinContext.hint":
-    "Conserva i riferimenti verificati di questo turno per altre domande senza salvare selezioni o stato dell’editor.",
+    "Mantieni i riferimenti di origine verificati di questo turno per le domande successive, senza salvare la selezione o lo stato dell’editor.",
   "flows.actionInput.copilot.run.start.session.hint":
     "Indica l’ID precedente per continuare la conversazione. Se è vuoto o inesistente, se ne crea una nuova.",
   "flows.actionInput.copilot.run.start.starterAction.label": "Azione della pagina",
@@ -2282,7 +2285,7 @@ export default {
   "flows.actionInput.copilot.run.start.slideAction.hint":
     "Usa solo la diapositiva attiva, il titolo salvato o la casella di testo scelta per riassumere, proporre riformulazioni o creare un punto per paragrafo, senza modifiche dirette.",
   "flows.actionInput.copilot.run.start.sourceSelection.hint":
-    "Per domande private consulta solo progetti, account esterni e tipi di fonti dell’area di lavoro scelti. Usa gli ID esatti di automation.connection.operations e knowledge.source.list.",
+    "Per domande private consulta solo progetti, account esterni e tipi di fonti dello spazio di lavoro scelti. Usa gli ID esatti di automation.connection.operations e knowledge.source.list.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
     "Indica la versione di autorizzazione mostrata alla scelta dell’account. Se è cambiata, l’azione viene rifiutata.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
@@ -2395,17 +2398,17 @@ export default {
     "Il motivo predefinito è che il file è stato aggiornato. Puoi anche indicare errori di salvataggio ripetuti.",
   "flows.actionInput.drive.draft.keep.reason.option.conflict": "Conflitto di versioni",
   "flows.actionInput.drive.draft.keep.reason.option.failed": "Salvataggio non riuscito",
-  "flows.actionInput.drive.draft.list.id.hint": "Mostra solo la bozza di questo file.",
+  "flows.actionInput.drive.draft.list.id.hint": "Mostra solo le bozze di questo file.",
   "flows.actionInput.drive.drive.storage.get.id.hint": "ID del Drive condiviso.",
   "flows.actionInput.drive.file.access.check.files.hint": "Elenco degli ID dei file da inviare.",
   "flows.actionInput.drive.file.access.check.recipients.hint": "Persone e gruppi che vedranno i file.",
   "flows.actionInput.drive.file.access.check.recipients.item.id.hint": "Indica l’ID dell’utente o del gruppo.",
   "flows.actionInput.drive.file.access.check.recipients.item.kind.hint": "Scegli un utente o un gruppo.",
   "flows.actionInput.drive.file.copy.expectedKind.hint":
-    "Alla conferma della copia il file di origine deve avere questo tipo.",
+    "Quando confermi la copia, il file di origine deve essere di questo tipo.",
   "flows.actionInput.drive.file.copy.id.hint": "ID del file da copiare.",
   "flows.actionInput.drive.file.copy.name.hint":
-    "Per impostazione predefinita il nome originale è preceduto da un’indicazione di copia.",
+    "Per impostazione predefinita antepone un prefisso di copia al nome originale.",
   "flows.actionInput.drive.file.label.list.id.hint": "ID del file o della cartella di Drive.",
   "flows.actionInput.drive.file.label.remove.id.hint": "ID del file o della cartella di Drive.",
   "flows.actionInput.drive.file.label.remove.labelId.hint":
@@ -2427,7 +2430,7 @@ export default {
   "flows.actionInput.drive.file.lock.id.hint": "ID del file da bloccare.",
   "flows.actionInput.drive.file.lock.reason.hint": "Puoi indicare il motivo del blocco.",
   "flows.actionInput.drive.file.move.batch.folder.hint":
-    "ID della cartella o del Drive condiviso di destinazione, oppure null per la radice di I miei file.",
+    "ID della cartella o del Drive condiviso di destinazione, oppure null per la radice di «I miei file».",
   "flows.actionInput.drive.file.part.fromimage.id.hint":
     "Recupera l’ID del file o della cartella dall’elenco dei file.",
   "flows.actionInput.drive.file.part.fromimage.source.hint":
@@ -2438,7 +2441,7 @@ export default {
   "flows.actionInput.drive.file.part.put.data.hint": "Inserisci il contenuto codificato in Base64.",
   "flows.actionInput.drive.file.part.put.fileName.hint": "Nome originale del file conservato con il contenuto.",
   "flows.actionInput.drive.file.part.put.id.hint": "Recupera l’ID del file dall’elenco dei file.",
-  "flows.actionInput.drive.file.part.put.mediaType.hint": "Indica il tipo di supporto del contenuto.",
+  "flows.actionInput.drive.file.part.put.mediaType.hint": "Indica il tipo MIME (media type) del contenuto.",
   "flows.actionInput.drive.file.read.id.hint": "Recupera l’ID del file o della cartella dall’elenco dei file.",
   "flows.actionInput.drive.file.restore.id.hint": "Indica l’ID del file o della cartella nel cestino.",
   "flows.actionInput.drive.file.search.collation.hint":
@@ -2454,24 +2457,24 @@ export default {
   "flows.actionInput.drive.file.search.labelField.value.hint":
     "Il tipo e il valore del campo devono corrispondere esattamente.",
   "flows.actionInput.drive.file.search.labelId.hint":
-    "Restituisci solo i file con l’etichetta di classificazione specificata dell’organizzazione.",
+    "Restituisci solo i file con l’etichetta di classificazione dell’organizzazione indicata.",
   "flows.actionInput.drive.file.search.language.hint":
     "Lingua di ricerca se la scrittura non permette di identificarla. Il valore predefinito è la lingua dell’interfaccia.",
   "flows.actionInput.drive.file.search.limit.hint":
     "Numero massimo di file restituiti, 100 per impostazione predefinita.",
-  "flows.actionInput.drive.file.search.location.hint": "Scegli I miei file, Condivisi con me o Drive condivisi.",
+  "flows.actionInput.drive.file.search.location.hint": "Scegli «I miei file», «Condivisi con me» o «Drive condivisi».",
   "flows.actionInput.drive.file.search.location.label": "Ambito di ricerca",
   "flows.actionInput.drive.file.search.modifiedAfter.hint":
-    "Modificati da questa data inclusa nel fuso orario indicato, in formato YYYY-MM-DD.",
+    "Modificati a partire da questa data (inclusa) nel fuso orario indicato, in formato YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.modifiedBefore.hint":
     "Modificati prima di questa data nel fuso orario indicato, in formato YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.notOwner.hint": "Escludi i file del proprietario indicato.",
   "flows.actionInput.drive.file.search.order.hint":
-    "Per impostazione predefinita i nomi sono in ordine crescente e le modifiche dalla più recente.",
+    "Per impostazione predefinita i nomi sono in ordine crescente e le date di modifica dalla più recente.",
   "flows.actionInput.drive.file.search.order.label": "Ordinamento",
-  "flows.actionInput.drive.file.search.owner.hint": "Indica l’ID del proprietario, oppure me per te stesso.",
+  "flows.actionInput.drive.file.search.owner.hint": "Indica l’ID del proprietario, oppure me per indicare te stesso.",
   "flows.actionInput.drive.file.search.q.hint":
-    "Inserisci parole del nome e racchiudi le frasi tra virgolette doppie. Usa filtri come type:, owner:, after:, before:, is:, in:, title:, label: e date in formato YYYY-MM-DD. I filtri sconosciuti vengono cercati come testo.",
+    "Inserisci le parole chiave del nome e racchiudi le frasi tra virgolette doppie. Usa filtri come type:, owner:, after:, before:, is:, in:, title:, label: e date in formato YYYY-MM-DD. I filtri sconosciuti vengono cercati come testo.",
   "flows.actionInput.drive.file.search.q.label": "Query di ricerca",
   "flows.actionInput.drive.file.search.query.hint": "Cerca per nome. Lascia vuoto per elencare tutti i file.",
   "flows.actionInput.drive.file.search.query.label": "Criteri di ricerca",
@@ -2484,7 +2487,7 @@ export default {
   "flows.actionInput.drive.file.search.trashed.hint":
     "Mostra solo i file nel cestino. Per impostazione predefinita sono esclusi.",
   "flows.actionInput.drive.file.search.type.hint":
-    "Filtra per tipo. I file caricati sono classificati in base all’editor che li apre. Ad esempio, XLSX è un foglio di lavoro.",
+    "Filtra per tipo. I file caricati sono classificati in base all’editor che li apre; ad esempio, XLSX è un foglio di calcolo.",
   "flows.actionInput.drive.file.sent.list.id.hint": "Recupera l’ID del file dall’elenco dei file.",
   "flows.actionInput.drive.file.space.free.id.hint": "Recupera l’ID del file dall’elenco dei file.",
   "flows.actionInput.drive.file.space.get.id.hint": "Recupera l’ID del file dall’elenco dei file.",
@@ -2517,18 +2520,19 @@ export default {
   "flows.actionInput.drive.pdf.spoken.folder.hint": "Puoi indicare una cartella di destinazione quando salvi su Drive.",
   "flows.actionInput.drive.pdf.spoken.id.hint": "ID del file PDF su Drive.",
   "flows.actionInput.drive.pdf.spoken.saveToDrive.hint":
-    "Salva il riepilogo audio nella cartella del PDF o, se è di sola lettura, in Il mio Drive.",
+    "Salva il riepilogo audio nella cartella del PDF o, se è di sola lettura, in «Il mio Drive».",
   "flows.actionInput.drive.source.browse.folder.hint":
     "Indica il percorso della cartella di origine, ad esempio Reports/2026. Per impostazione predefinita si usa la radice accessibile.",
   "flows.actionInput.drive.source.browse.provider.hint":
     "Indica l’ID di Nextcloud nell’elenco delle origini (nextcloud).",
   "flows.actionInput.drive.source.mount.openWith.hint":
     "Scegli l’editor per aprire il file in sola lettura. Per impostazione predefinita appare come un normale file caricato.",
-  "flows.actionInput.drive.source.mount.path.hint": "Indica il percorso del file restituito esplorando l’origine.",
+  "flows.actionInput.drive.source.mount.path.hint":
+    "Indica il percorso del file restituito dall’esplorazione dell’origine.",
   "flows.actionInput.drive.source.mount.provider.hint":
     "Indica l’ID di Nextcloud nell’elenco delle origini (nextcloud).",
   "flows.actionInput.drive.source.unmount.id.hint": "Recupera l’ID del file montato dall’elenco dei file.",
-  "flows.actionInput.forms.ai.draft.create.hint": "Crea subito il modulo e la tabella intelligente collegata su Drive.",
+  "flows.actionInput.forms.ai.draft.create.hint": "Crea subito il modulo e il file Base collegato su Drive.",
   "flows.actionInput.forms.ai.draft.folder.hint":
     "Per la creazione immediata puoi indicare l’ID della cartella di Drive.",
   "flows.actionInput.forms.ai.draft.language.hint":
@@ -2540,11 +2544,10 @@ export default {
   "flows.actionInput.forms.ai.suggest.questionId.hint":
     "Indica l’ID di una domanda a scelta singola, multipla o con menu a discesa per suggerire solo nuove opzioni senza creare domande.",
   "flows.actionInput.forms.ai.summarize.formId.hint": "Indica l’ID del modulo di cui riassumere le risposte.",
-  "flows.actionInput.forms.form.create.baseFileId.hint":
-    "Puoi indicare l’ID del file della tabella intelligente esistente da collegare.",
+  "flows.actionInput.forms.form.create.baseFileId.hint": "Puoi indicare l’ID del file Base esistente da collegare.",
   "flows.actionInput.forms.form.create.description.hint": "Puoi inserire una descrizione del modulo per i rispondenti.",
   "flows.actionInput.forms.form.create.folder.hint":
-    "Puoi scegliere la cartella in cui creare il modulo e la tabella intelligente collegata.",
+    "Puoi scegliere la cartella in cui creare il modulo e il file Base collegato.",
   "flows.actionInput.forms.form.create.fromAiDraft.hint":
     "Se crei il modulo da una bozza IA accettata, registra l’uso dell’IA.",
   "flows.actionInput.forms.form.create.fromAiDraft.label": "Crea da una bozza dell’IA",
@@ -2573,7 +2576,7 @@ export default {
   "flows.actionInput.forms.form.create.publishing.maxResponses.hint":
     "Interrompi la raccolta raggiunto questo numero di risposte.",
   "flows.actionInput.forms.form.create.publishing.notifyOwners.hint":
-    "Invia una notifica nell’area di lavoro al proprietario del modulo per ogni nuova risposta.",
+    "Invia una notifica nello spazio di lavoro al proprietario del modulo per ogni nuova risposta.",
   "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
     "Indica gli ID delle domande visibili consentite nei link precompilati.",
   "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint":
@@ -2583,8 +2586,7 @@ export default {
     "Consenti di scegliere «Altro» e inserire testo libero.",
   "flows.actionInput.forms.form.create.questions.item.attachments.hint":
     "Indica l’ID e il nome del file di Drive. Allegarlo non cambia le autorizzazioni di condivisione.",
-  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint":
-    "Indica l’ID del campo collegato della tabella intelligente.",
+  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint": "Indica l’ID del campo di Base collegato.",
   "flows.actionInput.forms.form.create.questions.item.currencyCode.hint":
     "Per le domande sugli importi usa il codice valuta ISO di 3 lettere.",
   "flows.actionInput.forms.form.create.questions.item.description.hint": "Puoi aggiungere un testo di aiuto.",
@@ -2640,7 +2642,7 @@ export default {
   "flows.actionInput.forms.form.create.questions.item.validation.hint":
     "Puoi impostare vincoli su valori, lunghezza, formato, espressioni regolari, numero di selezioni o file.",
   "flows.actionInput.forms.form.create.quizConfig.hint":
-    "Puoi attivare il quiz, scegliere come pubblicare i voti e mostrare domande sbagliate, risposte corrette e punti.",
+    "Puoi attivare il quiz, scegliere come pubblicare i voti e se mostrare domande sbagliate, risposte corrette e punteggi.",
   "flows.actionInput.forms.form.create.sections.hint": "Puoi preimpostare sezioni e regole di diramazione.",
   "flows.actionInput.forms.form.create.sections.item.attachments.hint":
     "Indica l’ID e il nome del file di Drive. Allegarlo non cambia le autorizzazioni di condivisione.",
@@ -2652,21 +2654,19 @@ export default {
     "Titoli, descrizioni, immagini o video solo per l’impaginazione.",
   "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "Scegli il tipo di destinazione del ramo.",
   "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint":
-    "Per un salto, indica l’ID della sezione di destinazione.",
+    "In caso di salto, indica l’ID della sezione di destinazione.",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "L’ordine di visualizzazione parte da 0.",
   "flows.actionInput.forms.form.create.sections.item.title.hint": "Titolo della sezione in cima alla pagina.",
   "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
     "Indica per ogni riga la posizione finale esclusa di ciascun frammento in unità di codice UTF-16. Puoi usare grassetto, corsivo, sottolineatura e link HTTP(S).",
-  "flows.actionInput.forms.form.create.tableId.hint":
-    "Puoi indicare l’ID o il nome della tabella nella tabella intelligente.",
+  "flows.actionInput.forms.form.create.tableId.hint": "Puoi indicare l’ID o il nome della tabella in Base.",
   "flows.actionInput.forms.form.create.templateId.hint":
     "Puoi scegliere l’ID di un modello iniziale dall’elenco dei modelli.",
   "flows.actionInput.forms.form.create.theme.hint":
     "Imposta colori del tema, immagine di intestazione, formato del testo e allegati. Scegli separatamente carattere e dimensione di titolo, domande e corpo del testo.",
   "flows.actionInput.forms.form.create.title.hint": "Inserisci il titolo del nuovo modulo.",
   "flows.actionInput.forms.form.delete.id.hint": "ID del modulo da eliminare.",
-  "flows.actionInput.forms.form.fields.baseFileId.hint":
-    "Indica l’ID del file di una tabella intelligente che puoi modificare.",
+  "flows.actionInput.forms.form.fields.baseFileId.hint": "Indica l’ID di un file Base che puoi modificare.",
   "flows.actionInput.forms.form.fields.tableId.hint": "Indica l’ID della tabella. Lascia vuoto per usare la prima.",
   "flows.actionInput.forms.form.get.id.hint": "Recupera l’ID del modulo o del file dal relativo elenco.",
   "flows.actionInput.forms.form.list.status.hint": "Puoi filtrare per bozza, pubblicato o chiuso.",
@@ -2701,14 +2701,14 @@ export default {
   "flows.actionInput.forms.form.publish.publishing.maxResponses.hint":
     "Interrompi la raccolta raggiunto questo numero di risposte.",
   "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint":
-    "Invia una notifica nell’area di lavoro al proprietario del modulo per ogni nuova risposta.",
+    "Invia una notifica nello spazio di lavoro al proprietario del modulo per ogni nuova risposta.",
   "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
     "Indica gli ID delle domande visibili consentite nei link precompilati.",
   "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint":
     "Mescola l’ordine delle domande per ogni rispondente.",
   "flows.actionInput.forms.form.unpublish.id.hint": "ID del modulo da ritirare dalla pubblicazione o chiudere.",
   "flows.actionInput.forms.form.unpublish.lockRecords.hint":
-    "Alla chiusura, per impostazione predefinita i record inviati alla tabella intelligente diventano di sola lettura.",
+    "Alla chiusura, per impostazione predefinita i record inviati a Base diventano di sola lettura.",
   "flows.actionInput.forms.form.unpublish.status.hint": "Per impostazione predefinita passa a «Chiuso».",
   "flows.actionInput.forms.form.update.description.hint": "Inserisci la descrizione aggiornata del modulo.",
   "flows.actionInput.forms.form.update.expectedVersion.hint":
@@ -2739,19 +2739,18 @@ export default {
   "flows.actionInput.forms.form.update.publishing.maxResponses.hint":
     "Interrompi la raccolta raggiunto questo numero di risposte.",
   "flows.actionInput.forms.form.update.publishing.notifyOwners.hint":
-    "Invia una notifica nell’area di lavoro al proprietario del modulo per ogni nuova risposta.",
+    "Invia una notifica nello spazio di lavoro al proprietario del modulo per ogni nuova risposta.",
   "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
     "Indica gli ID delle domande visibili consentite nei link precompilati.",
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint":
     "Mescola l’ordine delle domande per ogni rispondente.",
   "flows.actionInput.forms.form.update.questions.hint":
-    "Le domande aggiornate corrispondono una a una ai campi della tabella intelligente.",
+    "Le domande aggiornate corrispondono una a una ai campi di Base.",
   "flows.actionInput.forms.form.update.questions.item.allowOther.hint":
     "Consenti di scegliere «Altro» e inserire testo libero.",
   "flows.actionInput.forms.form.update.questions.item.attachments.hint":
     "Indica l’ID e il nome del file di Drive. Allegarlo non cambia le autorizzazioni di condivisione.",
-  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint":
-    "Indica l’ID del campo collegato della tabella intelligente.",
+  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "Indica l’ID del campo di Base collegato.",
   "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
     "Per le domande sugli importi usa il codice valuta ISO di 3 lettere.",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "Puoi aggiungere un testo di aiuto.",
@@ -2819,13 +2818,13 @@ export default {
     "Titoli, descrizioni, immagini o video solo per l’impaginazione.",
   "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "Scegli il tipo di destinazione del ramo.",
   "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint":
-    "Per un salto, indica l’ID della sezione di destinazione.",
+    "In caso di salto, indica l’ID della sezione di destinazione.",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "L’ordine di visualizzazione parte da 0.",
   "flows.actionInput.forms.form.update.sections.item.title.hint": "Titolo della sezione in cima alla pagina.",
   "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
     "Indica per ogni riga la posizione finale esclusa di ciascun frammento in unità di codice UTF-16. Puoi usare grassetto, corsivo, sottolineatura e link HTTP(S).",
   "flows.actionInput.forms.form.update.theme.hint":
-    "Imposta colori, immagine di intestazione, formato e allegati. Scegli carattere e dimensione separati per titolo, domande e corpo.",
+    "Imposta colori del tema, immagine di intestazione, formato del testo e allegati. Scegli separatamente carattere e dimensione di titolo, domande e corpo del testo.",
   "flows.actionInput.forms.form.update.title.hint": "Nuovo titolo del modulo.",
   "flows.actionInput.forms.quiz.grade.grades.hint":
     "Per ogni ID di domanda indica i punti e un eventuale commento, senza superare il punteggio massimo della domanda.",
@@ -2836,26 +2835,26 @@ export default {
   "flows.actionInput.forms.quiz.release.responseIds.hint":
     "Puoi indicare gli ID delle risposte. Per impostazione predefinita vengono pubblicati tutti i voti non ancora comunicati.",
   "flows.actionInput.forms.response.delete.id.hint": "ID della risposta da eliminare.",
-  "flows.actionInput.forms.response.get.id.hint": "Recupera l’ID dall’elenco delle risposte o da Le mie risposte.",
+  "flows.actionInput.forms.response.get.id.hint": "Recupera l’ID dall’elenco delle risposte o da «Le mie risposte».",
   "flows.actionInput.forms.response.list.formId.hint": "Indica l’ID del modulo di cui elencare le risposte.",
   "flows.actionInput.forms.response.list.limit.hint": "100 elementi per pagina per impostazione predefinita.",
   "flows.actionInput.forms.response.list.offset.hint": "L’offset di paginazione predefinito è 0.",
   "flows.actionInput.forms.response.mine.formId.hint": "Indica l’ID del modulo per vedere le tue risposte.",
   "flows.actionInput.forms.response.submit.answers.hint":
-    "Inserisci le risposte per ID delle domande visibili e raggiungibili nel ramo corrente.",
+    "Inserisci le risposte utilizzando gli ID delle domande visibili e raggiungibili nel ramo corrente.",
   "flows.actionInput.forms.response.submit.formId.hint": "Indica l’ID del modulo pubblicato a cui inviare le risposte.",
   "flows.actionInput.forms.response.submit.respondentInputEmail.hint":
     "Se il rispondente inserisce la propria identità, può indicare un indirizzo email.",
   "flows.actionInput.forms.response.summary.formId.hint": "ID del modulo di cui analizzare le risposte.",
   "flows.actionInput.forms.response.update.answers.hint":
-    "Inserisci le nuove risposte convalidate per ID di domanda raggiungibile.",
+    "Inserisci le nuove risposte convalidate utilizzando gli ID delle domande raggiungibili.",
   "flows.actionInput.forms.response.update.id.hint": "Indica l’ID della risposta da aggiornare.",
   "flows.actionInput.forms.response.update.respondentInputEmail.hint":
     "Puoi aggiornare l’indirizzo email inserito manualmente.",
-  "flows.actionInput.forms.sheet.link.id.hint": "ID del modulo da collegare a un foglio di lavoro.",
-  "flows.actionInput.forms.sheet.link.name.hint": "Puoi indicare un titolo per il nuovo foglio di lavoro collegato.",
+  "flows.actionInput.forms.sheet.link.id.hint": "ID del modulo da collegare a un foglio di calcolo.",
+  "flows.actionInput.forms.sheet.link.name.hint": "Puoi indicare un titolo per il nuovo foglio di calcolo collegato.",
   "flows.actionInput.forms.sheet.link.sheetFileId.hint":
-    "Puoi indicare l’ID del file di un foglio di lavoro esistente. Per impostazione predefinita ne viene creato uno nella cartella del modulo.",
+    "Puoi indicare l’ID del file di un foglio di calcolo esistente. Per impostazione predefinita ne viene creato uno nella cartella del modulo.",
   "flows.actionInput.identity.account.avatar.set.dataBase64.hint":
     "Inserisci i dati dell’immagine in Base64, massimo 2 MiB dopo la decodifica.",
   "flows.actionInput.identity.account.avatar.set.mediaType.hint":
@@ -2945,7 +2944,7 @@ export default {
   "flows.actionInput.knowledge.answer.expandEntities.hint":
     "Includi nella prima pagina gli indizi visibili direttamente collegati. Opzione disattivata per impostazione predefinita.",
   "flows.actionInput.knowledge.answer.knownAt.hint":
-    "Indica data e ora ISO 8601 o un timestamp in millisecondi per cercare i passaggi e i fatti noti all’area di lavoro in quel momento.",
+    "Indica data e ora ISO 8601 o un timestamp in millisecondi per cercare i passaggi e i fatti noti allo spazio di lavoro in quel momento.",
   "flows.actionInput.knowledge.answer.limit.hint":
     "Numero massimo di brani per il modello, 8 per impostazione predefinita.",
   "flows.actionInput.knowledge.answer.person.hint": "ID utente o indirizzo email confermato dalla fonte.",
@@ -2986,7 +2985,7 @@ export default {
   "flows.actionInput.knowledge.fact.record.confidence.hint": "Affidabilità dell’estrazione, da 0 a 1.",
   "flows.actionInput.knowledge.fact.record.extracted.hint": "Indica se il fatto è stato estratto da un modello.",
   "flows.actionInput.knowledge.fact.record.factKey.hint":
-    "Per impostazione predefinita, tipo e ID del soggetto e predicato.",
+    "Per impostazione predefinita è composta da tipo di soggetto, ID del soggetto e predicato.",
   "flows.actionInput.knowledge.fact.record.mode.hint":
     "Scegli se verificare i conflitti, sostituire il fatto valido, correggere il record o ritirare il fatto.",
   "flows.actionInput.knowledge.fact.record.mode.option.assert": "Dichiara e verifica i conflitti",
@@ -2999,7 +2998,7 @@ export default {
     "Puoi associare un ID utente per cancellare i dati su richiesta.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "Puoi citare un estratto testuale della fonte.",
   "flows.actionInput.knowledge.fact.record.source.hint":
-    "Indica come prova una risorsa dell’area di lavoro che puoi leggere ora.",
+    "Indica come prova una risorsa dello spazio di lavoro che puoi leggere ora.",
   "flows.actionInput.knowledge.fact.record.sourceModule.hint":
     "Puoi indicare il modulo che dichiara la risorsa di origine.",
   "flows.actionInput.knowledge.fact.record.sourceTime.hint": "Facoltativo, in ISO 8601 o millisecondi dall’epoca Unix.",
@@ -3045,9 +3044,9 @@ export default {
   "flows.actionInput.knowledge.search.expandEntities.hint":
     "Includi nella prima pagina gli indizi visibili direttamente collegati. Opzione disattivata per impostazione predefinita.",
   "flows.actionInput.knowledge.search.knownAt.hint":
-    "Indica data e ora ISO 8601 o un timestamp in millisecondi per cercare i passaggi e i fatti noti all’area di lavoro in quel momento.",
+    "Indica data e ora ISO 8601 o un timestamp in millisecondi per cercare i passaggi e i fatti noti allo spazio di lavoro in quel momento.",
   "flows.actionInput.knowledge.search.person.hint": "ID utente o indirizzo email confermato dalla fonte.",
-  "flows.actionInput.label.accentColor": "Colore principale",
+  "flows.actionInput.label.accentColor": "Colore in evidenza",
   "flows.actionInput.label.accept": "Accetta invito",
   "flows.actionInput.label.accepted": "Accettato",
   "flows.actionInput.label.acceptedInMeeting": "Accettato durante la riunione",
@@ -3062,7 +3061,7 @@ export default {
   "flows.actionInput.label.actionId": "ID dell’azione",
   "flows.actionInput.label.actionItems": "Attività",
   "flows.actionInput.label.actions": "Elenco delle azioni",
-  "flows.actionInput.label.active": "Attivato",
+  "flows.actionInput.label.active": "Attivo",
   "flows.actionInput.label.activityOnly": "Restituisci solo le informazioni sull’attività",
   "flows.actionInput.label.actorId": "ID di chi esegue l’azione",
   "flows.actionInput.label.actorUserId": "ID dell’utente che esegue l’azione",
@@ -3158,8 +3157,8 @@ export default {
   "flows.actionInput.label.autoDecline": "Rifiuta automaticamente",
   "flows.actionInput.label.backoffMs": "Intervallo tra i tentativi (ms)",
   "flows.actionInput.label.base": "Revisione di base",
-  "flows.actionInput.label.baseFieldId": "ID del campo della tabella intelligente collegata",
-  "flows.actionInput.label.baseFileId": "ID del file della tabella intelligente",
+  "flows.actionInput.label.baseFieldId": "ID del campo di Base collegato",
+  "flows.actionInput.label.baseFileId": "ID del file di Base",
   "flows.actionInput.label.baseVersion": "Versione di base",
   "flows.actionInput.label.baselineModel": "Modello di riferimento",
   "flows.actionInput.label.basis": "Fondamento",
@@ -3194,7 +3193,7 @@ export default {
   "flows.actionInput.label.calculationLocale": "Impostazioni internazionali di calcolo",
   "flows.actionInput.label.calculationTimeZone": "Fuso orario di calcolo",
   "flows.actionInput.label.calendar": "Calendario",
-  "flows.actionInput.label.calendarEvent": "Eventi del calendario",
+  "flows.actionInput.label.calendarEvent": "Evento del calendario",
   "flows.actionInput.label.calendarId": "ID del calendario",
   "flows.actionInput.label.calendars": "Elenco dei calendari",
   "flows.actionInput.label.call": "Chiamata",
@@ -3380,7 +3379,7 @@ export default {
   "flows.actionInput.label.draftedByModel": "Bozza creata dal modello",
   "flows.actionInput.label.driftSummary": "Riepilogo degli scostamenti",
   "flows.actionInput.label.driveFile": "File di Drive",
-  "flows.actionInput.label.driveFileId": "ID del file del Drive",
+  "flows.actionInput.label.driveFileId": "ID del file di Drive",
   "flows.actionInput.label.driver": "Responsabile del processo",
   "flows.actionInput.label.driverKind": "Tipo di responsabile del processo",
   "flows.actionInput.label.driverName": "Nome del responsabile del processo",
@@ -3394,14 +3393,14 @@ export default {
   "flows.actionInput.label.duplicate": "Copia",
   "flows.actionInput.label.duplicateVersion": "Numero di versione del contatto duplicato",
   "flows.actionInput.label.duration": "Durata",
-  "flows.actionInput.label.durationMinutes": "Minuti",
+  "flows.actionInput.label.durationMinutes": "Durata (minuti)",
   "flows.actionInput.label.durationMs": "Durata (ms)",
   "flows.actionInput.label.durationSeconds": "Durata (secondi)",
   "flows.actionInput.label.duties": "Compiti",
   "flows.actionInput.label.e164": "Numero di telefono internazionale (E.164)",
   "flows.actionInput.label.edit": "Modifica",
   "flows.actionInput.label.edited": "Modificato",
-  "flows.actionInput.label.editedByUser": "ID dell’editor",
+  "flows.actionInput.label.editedByUser": "ID di chi ha modificato",
   "flows.actionInput.label.editorsPublish": "Consenti agli editor di pubblicare",
   "flows.actionInput.label.edits": "Modifiche",
   "flows.actionInput.label.effect": "Effetto dell’azione",
@@ -3467,14 +3466,14 @@ export default {
   "flows.actionInput.label.expectedUser": "Utente previsto",
   "flows.actionInput.label.expectedVersion": "Versione prevista",
   "flows.actionInput.label.expectedVersions": "Elenco delle versioni previste",
-  "flows.actionInput.label.expectedWorkspace": "Area di lavoro prevista",
+  "flows.actionInput.label.expectedWorkspace": "Spazio di lavoro previsto",
   "flows.actionInput.label.expiresAt": "Data di scadenza",
   "flows.actionInput.label.explanation": "Descrizione",
   "flows.actionInput.label.exportToDoc": "Esporta in un documento",
   "flows.actionInput.label.extend": "Prolunga",
   "flows.actionInput.label.extensions": "Estensioni",
   "flows.actionInput.label.externalAccountLabel": "Nome dell’account esterno",
-  "flows.actionInput.label.externalRecord": "Record esterni",
+  "flows.actionInput.label.externalRecord": "Record esterno",
   "flows.actionInput.label.externalRecords": "Elenco dei record esterni",
   "flows.actionInput.label.extraFields": "Campi aggiuntivi",
   "flows.actionInput.label.extracted": "Estratto dal modello",
@@ -3501,9 +3500,9 @@ export default {
   "flows.actionInput.label.fileIds": "Elenco degli ID dei file",
   "flows.actionInput.label.fileName": "Nome file",
   "flows.actionInput.label.filename": "Nome file",
-  "flows.actionInput.label.files": "File",
+  "flows.actionInput.label.files": "Elenco dei file",
   "flows.actionInput.label.filledBy": "Contenuto da inserire automaticamente",
-  "flows.actionInput.label.filter": "Filtri",
+  "flows.actionInput.label.filter": "Filtro",
   "flows.actionInput.label.filters": "Elenco delle condizioni di filtro",
   "flows.actionInput.label.find": "Testo da cercare",
   "flows.actionInput.label.findingId": "ID del risultato della verifica",
@@ -3528,7 +3527,7 @@ export default {
   "flows.actionInput.label.format": "Formato",
   "flows.actionInput.label.formatLocale": "Area geografica dei formati",
   "flows.actionInput.label.formatted": "Indirizzo formattato",
-  "flows.actionInput.label.formula": "Formule",
+  "flows.actionInput.label.formula": "Formula",
   "flows.actionInput.label.formulasChanged": "Numero di formule modificate",
   "flows.actionInput.label.free": "Disponibile",
   "flows.actionInput.label.frequency": "Frequenza",
@@ -3599,7 +3598,7 @@ export default {
   "flows.actionInput.label.in": "Contenitore principale",
   "flows.actionInput.label.inApp": "Notifiche nell’app",
   "flows.actionInput.label.inConflictOnly": "Solo elementi in conflitto",
-  "flows.actionInput.label.inForceAsOf": "In vigore alla data del",
+  "flows.actionInput.label.inForceAsOf": "In vigore al",
   "flows.actionInput.label.incidentId": "ID dell’incidente",
   "flows.actionInput.label.includeAll": "Includi tutto",
   "flows.actionInput.label.includeArchived": "Includi elementi archiviati",
@@ -3660,7 +3659,7 @@ export default {
   "flows.actionInput.label.key": "Chiave di idempotenza",
   "flows.actionInput.label.kind": "Tipo",
   "flows.actionInput.label.kinds": "Elenco dei tipi",
-  "flows.actionInput.label.knowledgeTopics": "Argomenti di conoscenza",
+  "flows.actionInput.label.knowledgeTopics": "Argomenti delle conoscenze",
   "flows.actionInput.label.knownAt": "Data in cui è stato appreso",
   "flows.actionInput.label.kpis": "Indicatori chiave di prestazione (KPI)",
   "flows.actionInput.label.label": "Etichetta",
@@ -3670,8 +3669,8 @@ export default {
   "flows.actionInput.label.language": "Lingua",
   "flows.actionInput.label.languages": "Elenco delle lingue",
   "flows.actionInput.label.lastResponsibleMomentAt": "Termine ultimo per decidere",
-  "flows.actionInput.label.lastSeenAt": "Ultima osservazione",
-  "flows.actionInput.label.lastSeenStatus": "Ultimo stato osservato",
+  "flows.actionInput.label.lastSeenAt": "Ultima visualizzazione",
+  "flows.actionInput.label.lastSeenStatus": "Ultimo stato visualizzato",
   "flows.actionInput.label.latencyMs": "Latenza (ms)",
   "flows.actionInput.label.layout": "Layout",
   "flows.actionInput.label.layoutBlocks": "Blocchi di layout",
@@ -3764,7 +3763,7 @@ export default {
   "flows.actionInput.label.moduleId": "ID del modulo",
   "flows.actionInput.label.month": "Mese",
   "flows.actionInput.label.mood": "Umore",
-  "flows.actionInput.label.multiple": "Consenti selezioni multiple",
+  "flows.actionInput.label.multiple": "Consenti selezione multipla",
   "flows.actionInput.label.multipleChoice": "Scelta multipla",
   "flows.actionInput.label.muted": "Disattiva notifiche",
   "flows.actionInput.label.mutedKinds": "Tipi silenziati",
@@ -3955,7 +3954,7 @@ export default {
   "flows.actionInput.label.raised": "Mano alzata",
   "flows.actionInput.label.raisedBy": "Sollevato da",
   "flows.actionInput.label.raisedByName": "Nome di chi ha sollevato il punto",
-  "flows.actionInput.label.range": "Ambito",
+  "flows.actionInput.label.range": "Intervallo",
   "flows.actionInput.label.ranking": "Classifica",
   "flows.actionInput.label.ratingIcon": "Icona di valutazione",
   "flows.actionInput.label.ratingMax": "Valutazione massima",
@@ -3974,7 +3973,7 @@ export default {
   "flows.actionInput.label.reasons": "Elenco dei motivi",
   "flows.actionInput.label.receipt": "Ricevuta di completamento",
   "flows.actionInput.label.recent": "Voci recenti",
-  "flows.actionInput.label.recipient": "Destinatari",
+  "flows.actionInput.label.recipient": "Destinatario",
   "flows.actionInput.label.recipientUserId": "ID del destinatario",
   "flows.actionInput.label.recipients": "Elenco dei destinatari",
   "flows.actionInput.label.recommendation": "Raccomandazione",
@@ -3986,7 +3985,7 @@ export default {
   "flows.actionInput.label.records": "Elenco dei record",
   "flows.actionInput.label.recurrence": "Regola di ricorrenza",
   "flows.actionInput.label.recurrenceId": "ID dell’occorrenza",
-  "flows.actionInput.label.ref": "Riferimenti",
+  "flows.actionInput.label.ref": "Riferimento",
   "flows.actionInput.label.refresh": "Aggiorna",
   "flows.actionInput.label.region": "Area geografica",
   "flows.actionInput.label.regionalDutiesConfirmed": "Obblighi regionali confermati",
@@ -4021,7 +4020,7 @@ export default {
   "flows.actionInput.label.required": "Obbligatorio",
   "flows.actionInput.label.requiredApprovals": "Approvazioni richieste",
   "flows.actionInput.label.requiredFeatures": "Dotazioni richieste nella sala",
-  "flows.actionInput.label.requiresDetailReview": "Richiedi prima di esaminare i dettagli",
+  "flows.actionInput.label.requiresDetailReview": "Richiedi prima la verifica dei dettagli",
   "flows.actionInput.label.requiresNote": "Nota obbligatoria",
   "flows.actionInput.label.resolution": "Stato di risoluzione",
   "flows.actionInput.label.resolutionNote": "Nota sulla risoluzione",
@@ -4033,8 +4032,8 @@ export default {
   "flows.actionInput.label.respondentInputEmail": "Email inserita dal rispondente",
   "flows.actionInput.label.response": "Risposta",
   "flows.actionInput.label.responseId": "ID della risposta",
-  "flows.actionInput.label.responseIds": "Elenco di ID delle risposte",
-  "flows.actionInput.label.responsibility": "Compiti",
+  "flows.actionInput.label.responseIds": "Elenco degli ID delle risposte",
+  "flows.actionInput.label.responsibility": "Responsabilità",
   "flows.actionInput.label.restricted": "Con limitazioni",
   "flows.actionInput.label.resultSummary": "Riepilogo del risultato",
   "flows.actionInput.label.resumeAfterQuestions": "Riprendi dopo aver risposto alle domande",
@@ -4058,11 +4057,11 @@ export default {
   "flows.actionInput.label.routing": "Instradamento",
   "flows.actionInput.label.row": "Numero di riga",
   "flows.actionInput.label.rowLimit": "Numero massimo di righe",
-  "flows.actionInput.label.rows": "Riga",
+  "flows.actionInput.label.rows": "Righe",
   "flows.actionInput.label.rowsAdded": "Righe aggiunte",
   "flows.actionInput.label.rowsChanged": "Righe modificate",
   "flows.actionInput.label.rowsRemoved": "Righe rimosse",
-  "flows.actionInput.label.rule": "Regole",
+  "flows.actionInput.label.rule": "Regola",
   "flows.actionInput.label.rules": "Elenco delle regole",
   "flows.actionInput.label.rulesText": "Testo delle regole",
   "flows.actionInput.label.ruling": "Decisione",
@@ -4106,10 +4105,10 @@ export default {
   "flows.actionInput.label.selectedUserId": "ID dell’utente selezionato",
   "flows.actionInput.label.selection": "Selezione",
   "flows.actionInput.label.send": "Invia",
-  "flows.actionInput.label.sendAs": "Consenti l’invio come questa casella di posta",
+  "flows.actionInput.label.sendAs": "Consenti l’invio con l’identità di questa casella",
   "flows.actionInput.label.sendPairedText": "Invia anche il testo associato",
-  "flows.actionInput.label.sender": "Da",
-  "flows.actionInput.label.sensitivityLabelId": "ID etichetta di riservatezza",
+  "flows.actionInput.label.sender": "Mittente",
+  "flows.actionInput.label.sensitivityLabelId": "ID dell’etichetta di riservatezza",
   "flows.actionInput.label.sensitivityLabels": "Etichette di riservatezza",
   "flows.actionInput.label.series": "Applica all’intera serie di riunioni",
   "flows.actionInput.label.service": "Servizio",
@@ -4124,7 +4123,7 @@ export default {
   "flows.actionInput.label.shared": "Condiviso",
   "flows.actionInput.label.sheet": "Foglio",
   "flows.actionInput.label.sheetAction": "Azione sul foglio",
-  "flows.actionInput.label.sheetFileId": "ID del file del foglio di lavoro",
+  "flows.actionInput.label.sheetFileId": "ID del file del foglio di calcolo",
   "flows.actionInput.label.sheetId": "ID del foglio",
   "flows.actionInput.label.sheetName": "Nome del foglio",
   "flows.actionInput.label.sheetsAdded": "Fogli aggiunti",
@@ -4139,10 +4138,10 @@ export default {
   "flows.actionInput.label.simulatedLatencyMs": "Latenza simulata (ms)",
   "flows.actionInput.label.simulatedOutcome": "Risultato simulato",
   "flows.actionInput.label.sinceMs": "Ora di inizio (ms)",
-  "flows.actionInput.label.site": "Siti",
+  "flows.actionInput.label.site": "Sito",
   "flows.actionInput.label.siteName": "Nome del sito",
   "flows.actionInput.label.size": "Dimensioni",
-  "flows.actionInput.label.skill": "Competenze",
+  "flows.actionInput.label.skill": "Competenza",
   "flows.actionInput.label.skillId": "ID della competenza",
   "flows.actionInput.label.skills": "Elenco delle competenze",
   "flows.actionInput.label.skip": "Salta",
@@ -4209,7 +4208,7 @@ export default {
   "flows.actionInput.label.states": "Elenco degli stati",
   "flows.actionInput.label.status": "Stato",
   "flows.actionInput.label.statuses": "Elenco degli stati",
-  "flows.actionInput.label.step": "Passaggi",
+  "flows.actionInput.label.step": "Passaggio",
   "flows.actionInput.label.stepId": "ID del passaggio",
   "flows.actionInput.label.stepKey": "Chiave del passaggio",
   "flows.actionInput.label.stepOrder": "Ordine dei passaggi",
@@ -4256,7 +4255,7 @@ export default {
   "flows.actionInput.label.target": "Obiettivo",
   "flows.actionInput.label.targetAddress": "Indirizzo email di destinazione",
   "flows.actionInput.label.targetDepartments": "Reparti di destinazione",
-  "flows.actionInput.label.targetDriveId": "ID dell’unità di destinazione",
+  "flows.actionInput.label.targetDriveId": "ID del Drive di destinazione",
   "flows.actionInput.label.targetFileId": "ID del file di destinazione",
   "flows.actionInput.label.targetFolder": "Cartella di destinazione",
   "flows.actionInput.label.targetFolderId": "ID della cartella di destinazione",
@@ -4266,14 +4265,14 @@ export default {
   "flows.actionInput.label.targetLabel": "Etichetta di destinazione",
   "flows.actionInput.label.targetMeetingHoursPerWeek": "Obiettivo settimanale di ore di riunione",
   "flows.actionInput.label.targetUserId": "ID dell’utente di destinazione",
-  "flows.actionInput.label.targetWorkspace": "Area di lavoro di destinazione",
+  "flows.actionInput.label.targetWorkspace": "Spazio di lavoro di destinazione",
   "flows.actionInput.label.task": "Attività",
   "flows.actionInput.label.taskId": "ID dell’attività",
   "flows.actionInput.label.telemetryPresent": "Include dati di telemetria",
   "flows.actionInput.label.template": "Modello",
   "flows.actionInput.label.templateId": "ID del modello",
   "flows.actionInput.label.templateKey": "Chiave del modello",
-  "flows.actionInput.label.templateTitle": "Titolo modello",
+  "flows.actionInput.label.templateTitle": "Titolo del modello",
   "flows.actionInput.label.templateVersion": "Versione del modello",
   "flows.actionInput.label.term": "Termine",
   "flows.actionInput.label.test": "Verifica",
@@ -4286,8 +4285,8 @@ export default {
   "flows.actionInput.label.threshold": "Soglia",
   "flows.actionInput.label.time": "Ora",
   "flows.actionInput.label.timeZone": "Fuso orario",
-  "flows.actionInput.label.timeoutMs": "Tempo di attesa (ms)",
-  "flows.actionInput.label.timeoutSeconds": "Tempo di attesa (secondi)",
+  "flows.actionInput.label.timeoutMs": "Timeout (ms)",
+  "flows.actionInput.label.timeoutSeconds": "Timeout (secondi)",
   "flows.actionInput.label.timings": "Dettaglio dei tempi",
   "flows.actionInput.label.title": "Titolo",
   "flows.actionInput.label.titleFormat": "Formato del testo del titolo",
@@ -4306,7 +4305,7 @@ export default {
   "flows.actionInput.label.transcript": "Trascrizione",
   "flows.actionInput.label.transcriptRevision": "Revisione della trascrizione",
   "flows.actionInput.label.transcription": "Lingua di trascrizione",
-  "flows.actionInput.label.trashed": "Spostato nel cestino",
+  "flows.actionInput.label.trashed": "Spostato nel Cestino",
   "flows.actionInput.label.triggerKind": "Tipo di attivatore",
   "flows.actionInput.label.triggerMaterialIds": "ID dei materiali di attivazione",
   "flows.actionInput.label.turns": "Numero di rotazioni di 90° in senso antiorario",
@@ -4387,8 +4386,8 @@ export default {
   "flows.actionInput.label.words": "Parole chiave di ricerca",
   "flows.actionInput.label.working": "In elaborazione",
   "flows.actionInput.label.workingDays": "Giorni lavorativi",
-  "flows.actionInput.label.workspace": "Area di lavoro",
-  "flows.actionInput.label.workspaceId": "ID dell’area di lavoro",
+  "flows.actionInput.label.workspace": "Spazio di lavoro",
+  "flows.actionInput.label.workspaceId": "ID dello spazio di lavoro",
   "flows.actionInput.label.worktree": "Albero di lavoro",
   "flows.actionInput.label.writable": "Scrivibile",
   "flows.actionInput.label.x": "Coordinata X",
@@ -4409,7 +4408,7 @@ export default {
   "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
     "Inserisci un fuso orario IANA, ad esempio UTC o Asia/Tokyo.",
   "flows.actionInput.mail.access.policy.get.enforce.hint":
-    "Se attivo, nega l’accesso se l’amministratore ha disattivato il protocollo scelto.",
+    "Quando è attivo, nega l’accesso se l’amministratore ha disattivato il protocollo scelto.",
   "flows.actionInput.mail.access.policy.get.mailbox.hint":
     "Puoi usare l’indirizzo della casella come nome utente per la connessione.",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "Puoi indicare il protocollo per cui verificare l’accesso.",
@@ -4420,7 +4419,7 @@ export default {
   "flows.actionInput.mail.account.imap.add.imap.port.hint":
     "993 per IMAP su TLS, 465 per SMTP su TLS, 587 per SMTP con STARTTLS.",
   "flows.actionInput.mail.account.imap.add.imap.security.hint":
-    "Scegli TLS o STARTTLS. Solo i server sulla macchina dell’area di lavoro possono evitare la cifratura.",
+    "Scegli TLS o STARTTLS. Solo i server sulla macchina dello spazio di lavoro possono non usare la cifratura.",
   "flows.actionInput.mail.account.imap.add.name.hint": "Nome nel menu delle caselle di posta.",
   "flows.actionInput.mail.account.imap.add.password.hint":
     "Inserisci la password per app. È salvata cifrata e non viene mai restituita.",
@@ -4430,7 +4429,7 @@ export default {
   "flows.actionInput.mail.account.imap.add.smtp.port.hint":
     "993 per IMAP su TLS, 465 per SMTP su TLS, 587 per SMTP con STARTTLS.",
   "flows.actionInput.mail.account.imap.add.smtp.security.hint":
-    "Scegli TLS o STARTTLS. Solo i server sulla macchina dell’area di lavoro possono evitare la cifratura.",
+    "Scegli TLS o STARTTLS. Solo i server sulla macchina dello spazio di lavoro possono non usare la cifratura.",
   "flows.actionInput.mail.account.imap.add.user.hint":
     "Nome utente per entrambi i server. Se omesso, si usa l’indirizzo della casella.",
   "flows.actionInput.mail.account.remove.address.hint": "Indirizzo della casella collegata.",
@@ -4458,12 +4457,12 @@ export default {
     "Usa l’ID del messaggio per cercare i partecipanti alla conversazione nel CRM.",
   "flows.actionInput.mail.ai.crm.context.query.hint": "Inserisci termini di ricerca nel CRM.",
   "flows.actionInput.mail.ai.draft.action.hint":
-    "Per impostazione predefinita crea una bozza, oppure rendi più formale, amplia, abbrevia o perfeziona.",
+    "Per impostazione predefinita crea una bozza, oppure consente di rendere più formale, ampliare, abbreviare o perfezionare il testo.",
   "flows.actionInput.mail.ai.draft.action.option.draft": "Bozza",
   "flows.actionInput.mail.ai.draft.body.hint":
     "Per riscrivere la bozza, inserisci il corpo corrente come testo normale.",
   "flows.actionInput.mail.ai.draft.includeCrmContext.hint":
-    "Cerca informazioni sui destinatari tramite il connettore CRM dell’area di lavoro.",
+    "Cerca informazioni sui destinatari tramite il connettore CRM dello spazio di lavoro.",
   "flows.actionInput.mail.ai.draft.mailbox.hint":
     "Inserisci il tuo indirizzo email o quello di una casella condivisa che puoi utilizzare.",
   "flows.actionInput.mail.ai.draft.prompt.hint": "Descrivi cosa scrivere o come modificare la bozza.",
@@ -4491,7 +4490,7 @@ export default {
   "flows.actionInput.mail.ai.summarize.message.hint":
     "Inserisci l’ID del messaggio nella casella di posta riportato nei risultati di ricerca.",
   "flows.actionInput.mail.ai.times.suggest.daysAhead.hint":
-    "Di norma cerca spazi liberi nell’orario di lavoro dei prossimi 5 giorni.",
+    "Di norma cerca fasce orarie libere nell’orario di lavoro dei prossimi 5 giorni.",
   "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint":
     "Durata della riunione di 30 minuti per impostazione predefinita o dedotta dalla conversazione.",
   "flows.actionInput.mail.ai.times.suggest.mailbox.hint":
@@ -4501,7 +4500,7 @@ export default {
   "flows.actionInput.mail.ai.times.suggest.message.hint":
     "Inserisci l’ID del messaggio nella casella di posta riportato nei risultati di ricerca.",
   "flows.actionInput.mail.ai.times.suggest.timeZone.hint":
-    "Fuso orario IANA per fasce e orari di lavoro. Di norma il tuo fuso o UTC.",
+    "Fuso orario IANA per fasce e orari di lavoro. Di norma il tuo fuso orario o UTC.",
   "flows.actionInput.mail.ai.times.suggest.title.hint":
     "Puoi sostituire il titolo della riunione dedotto dalla conversazione.",
   "flows.actionInput.mail.alias.list.mailbox.hint": "Puoi filtrare gli alias per indirizzo della casella principale.",
@@ -4585,7 +4584,7 @@ export default {
   "flows.actionInput.mail.draft.save.attachments.hint":
     "Allegati fino a 25 MB in totale. I file .eml o .msg di Outlook sono inviati senza modifiche.",
   "flows.actionInput.mail.draft.save.attachments.item.content.hint": "Inserisci il contenuto del file in Base64.",
-  "flows.actionInput.mail.draft.save.attachments.item.type.hint": "Inserisci il tipo di supporto.",
+  "flows.actionInput.mail.draft.save.attachments.item.type.hint": "Inserisci il tipo MIME.",
   "flows.actionInput.mail.draft.save.bcc.hint": "Inserisci i destinatari in Ccn.",
   "flows.actionInput.mail.draft.save.bcc.itemHint": "Inserisci l’indirizzo email.",
   "flows.actionInput.mail.draft.save.cc.hint": "Inserisci i destinatari in Cc.",
@@ -4619,7 +4618,7 @@ export default {
   "flows.actionInput.mail.draft.send.send.hint":
     "ID di invio personalizzabile, generato automaticamente se omesso. Riutilizzalo dopo un timeout per evitare duplicati.",
   "flows.actionInput.mail.draft.send.undo.hint":
-    "Lascia 15 secondi di norma per annullare l’invio e restituisce scadenza e attività. I flussi dell’organizzazione inviano subito.",
+    "Di norma lascia 15 secondi per annullare l’invio e restituisce scadenza e attività. I flussi dell’organizzazione inviano subito.",
   "flows.actionInput.mail.draft.suggest.mailbox.hint":
     "Inserisci il tuo indirizzo email o quello di una casella condivisa che puoi utilizzare.",
   "flows.actionInput.mail.draft.suggest.prompt.hint":
@@ -4649,7 +4648,7 @@ export default {
   "flows.actionInput.mail.import.personal.job.start.port.hint": "Inserisci la porta IMAP di origine.",
   "flows.actionInput.mail.import.personal.job.start.provider.hint":
     "Puoi scegliere la preimpostazione Gmail, Microsoft o IMAP generica.",
-  "flows.actionInput.mail.import.personal.job.start.runNow.hint": "Di norma esegue subito.",
+  "flows.actionInput.mail.import.personal.job.start.runNow.hint": "Per impostazione predefinita viene eseguito subito.",
   "flows.actionInput.mail.import.personal.job.start.security.hint":
     "Scegli TLS o STARTTLS. Senza cifratura solo per indirizzi di loopback in modalità test.",
   "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint":
@@ -4678,7 +4677,7 @@ export default {
   "flows.actionInput.mail.message.forward.attachments.hint":
     "Allegati fino a 25 MB in totale. I file .eml o .msg di Outlook sono inviati senza modifiche.",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "Inserisci il contenuto del file in Base64.",
-  "flows.actionInput.mail.message.forward.attachments.item.type.hint": "Inserisci il tipo di supporto.",
+  "flows.actionInput.mail.message.forward.attachments.item.type.hint": "Inserisci il tipo MIME.",
   "flows.actionInput.mail.message.forward.bcc.hint": "Inserisci i destinatari in Ccn.",
   "flows.actionInput.mail.message.forward.bcc.itemHint": "Inserisci l’indirizzo email.",
   "flows.actionInput.mail.message.forward.cc.hint": "Inserisci i destinatari in Cc.",
@@ -4710,7 +4709,7 @@ export default {
   "flows.actionInput.mail.message.forward.to.itemHint": "Inserisci l’indirizzo email.",
   "flows.actionInput.mail.message.forward.to.label": "Destinatari",
   "flows.actionInput.mail.message.forward.undo.hint":
-    "Lascia 15 secondi di norma per annullare l’invio e restituisce scadenza e attività. I flussi dell’organizzazione inviano subito.",
+    "Di norma lascia 15 secondi per annullare l’invio e restituisce scadenza e attività. I flussi dell’organizzazione inviano subito.",
   "flows.actionInput.mail.message.label.add.hint": "Scegli le etichette da aggiungere.",
   "flows.actionInput.mail.message.label.add.itemHint": "Recupera l’ID dell’etichetta dall’elenco delle cartelle.",
   "flows.actionInput.mail.message.label.mailbox.hint":
@@ -4727,7 +4726,7 @@ export default {
   "flows.actionInput.mail.message.mark.messages.itemHint":
     "Inserisci l’ID del messaggio nella casella di posta riportato nei risultati di ricerca.",
   "flows.actionInput.mail.message.mark.messages.label": "Elenco degli ID delle email",
-  "flows.actionInput.mail.message.mark.seen.hint": "Sì segna come letto, No come da leggere.",
+  "flows.actionInput.mail.message.mark.seen.hint": "Sì segna come letto, No come non letto.",
   "flows.actionInput.mail.message.move.mailbox.hint":
     "Inserisci il tuo indirizzo email o quello di una casella condivisa che puoi utilizzare.",
   "flows.actionInput.mail.message.move.messages.hint":
@@ -4746,7 +4745,7 @@ export default {
   "flows.actionInput.mail.message.reply.attachments.hint":
     "Allegati fino a 25 MB in totale. I file .eml o .msg di Outlook sono inviati senza modifiche.",
   "flows.actionInput.mail.message.reply.attachments.item.content.hint": "Inserisci il contenuto del file in Base64.",
-  "flows.actionInput.mail.message.reply.attachments.item.type.hint": "Inserisci il tipo di supporto.",
+  "flows.actionInput.mail.message.reply.attachments.item.type.hint": "Inserisci il tipo MIME.",
   "flows.actionInput.mail.message.reply.bcc.hint": "Inserisci i destinatari in Ccn.",
   "flows.actionInput.mail.message.reply.bcc.itemHint": "Inserisci l’indirizzo email.",
   "flows.actionInput.mail.message.reply.cc.hint": "Inserisci i destinatari in Cc.",
@@ -4779,14 +4778,14 @@ export default {
   "flows.actionInput.mail.message.reply.to.itemHint": "Inserisci l’indirizzo email.",
   "flows.actionInput.mail.message.reply.to.label": "Destinatari",
   "flows.actionInput.mail.message.reply.undo.hint":
-    "Lascia 15 secondi di norma per annullare l’invio e restituisce scadenza e attività. I flussi dell’organizzazione inviano subito.",
+    "Di norma lascia 15 secondi per annullare l’invio e restituisce scadenza e attività. I flussi dell’organizzazione inviano subito.",
   "flows.actionInput.mail.message.search.after.hint":
     "Messaggi ricevuti da questo istante incluso, in millisecondi Unix.",
   "flows.actionInput.mail.message.search.before.hint":
     "Messaggi ricevuti prima di questo istante, in millisecondi Unix.",
   "flows.actionInput.mail.message.search.body.hint": "Parole chiave nel corpo.",
   "flows.actionInput.mail.message.search.folder.hint":
-    "Di norma la posta in arrivo. Tutti i messaggi esclude Cestino e Spam.",
+    "Di norma la Posta in arrivo. «Tutti i messaggi» esclude Cestino e Spam.",
   "flows.actionInput.mail.message.search.from.hint": "Parte dell’indirizzo o del nome del mittente.",
   "flows.actionInput.mail.message.search.from.label": "Da",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Scegli con o senza allegati.",
@@ -4806,7 +4805,7 @@ export default {
   "flows.actionInput.mail.message.send.attachments.hint":
     "Massimo 25 MB in totale. I file email vengono inviati nel formato originale.",
   "flows.actionInput.mail.message.send.attachments.item.content.hint": "Inserisci il contenuto del file in Base64.",
-  "flows.actionInput.mail.message.send.attachments.item.type.hint": "Inserisci il tipo di supporto.",
+  "flows.actionInput.mail.message.send.attachments.item.type.hint": "Inserisci il media type (MIME).",
   "flows.actionInput.mail.message.send.attachments.label": "Allegati",
   "flows.actionInput.mail.message.send.bcc.hint": "Gli altri destinatari non vedono gli indirizzi in Ccn.",
   "flows.actionInput.mail.message.send.bcc.itemHint": "Inserisci l’indirizzo email.",
@@ -4816,9 +4815,9 @@ export default {
   "flows.actionInput.mail.message.send.cc.label": "Cc",
   "flows.actionInput.mail.message.send.draft.hint": "Collega la bozza di questo messaggio e i suoi allegati.",
   "flows.actionInput.mail.message.send.draft.label": "ID della bozza",
-  "flows.actionInput.mail.message.send.groupFrom.label": "Identità del mittente del gruppo",
+  "flows.actionInput.mail.message.send.groupFrom.label": "Identità mittente del gruppo",
   "flows.actionInput.mail.message.send.html.hint":
-    "Corpo HTML facoltativo. Il server lo ripulisce e lo invia con il testo normale in un messaggio multiparte.",
+    "Corpo HTML facoltativo. Il server lo ripulisce e lo invia insieme al testo semplice in un messaggio multiparte.",
   "flows.actionInput.mail.message.send.keep.hint":
     "Scegli per blobId gli allegati della bozza da inviare. Lascia vuoto per allegarli tutti.",
   "flows.actionInput.mail.message.send.keep.itemHint": "Inserisci il blobId dell’allegato nella conversazione email.",
@@ -4874,7 +4873,7 @@ export default {
   "flows.actionInput.mail.shared.list.memberLimit.label": "Membri per pagina",
   "flows.actionInput.mail.shared.list.memberOffset.label": "Numero di membri da saltare",
   "flows.actionInput.mail.shared.member.set.createOnly.hint":
-    "Durante l’aggiunta alla casella condivisa, rifiuta modifiche ai diritti di chi è già membro.",
+    "Durante l’aggiunta alla casella condivisa, rifiuta le modifiche alle autorizzazioni di chi è già membro.",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "Aggiungi solo nuovi membri",
   "flows.actionInput.mail.shared.member.set.mailbox.hint":
     "Inserisci il tuo indirizzo email o quello di una casella condivisa che puoi utilizzare.",
@@ -4901,19 +4900,19 @@ export default {
   "flows.actionInput.media.image.background.remove.base.hint":
     "Puoi indicare la revisione letta. Se diversa, il modello non viene chiamato. Anche se omessa, l’attività fallisce se il file cambia durante l’elaborazione.",
   "flows.actionInput.media.image.background.remove.callback.hint":
-    "Al completamento, errore o annullamento dell’attività viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
+    "Al completamento, in caso di errore o di annullamento dell’attività, viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
   "flows.actionInput.media.image.background.remove.id.hint":
     "Scegli l’ID del file immagine dall’elenco dei file o dai risultati di ricerca.",
   "flows.actionInput.media.image.background.remove.subject.hint":
     "Se il soggetto è ambiguo, indica cosa conservare, ad esempio la tazza rossa.",
   "flows.actionInput.media.image.create.callback.hint":
-    "Al completamento, errore o annullamento dell’attività viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
+    "Al completamento, in caso di errore o di annullamento dell’attività, viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
   "flows.actionInput.media.image.create.data.hint":
     "Inserisci i dati immagine in Base64. Per immagini grandi, caricale prima e indica il file.",
   "flows.actionInput.media.image.create.file.hint":
     "Indica l’ID del file immagine caricato oppure i dati dell’immagine, non entrambi.",
   "flows.actionInput.media.image.create.folder.hint":
-    "Di norma la cartella originale o la radice di I miei file. Indica null per la radice.",
+    "Di norma la cartella originale o la radice di «I miei file». Indica null per la radice.",
   "flows.actionInput.media.image.create.name.hint":
     "Di norma il nome del file caricato senza estensione o «Immagine senza titolo».",
   "flows.actionInput.media.image.edit.area.height.hint": "Altezza minima di 16 pixel.",
@@ -4925,14 +4924,14 @@ export default {
   "flows.actionInput.media.image.edit.base.hint":
     "Puoi indicare la revisione letta. Se diversa, il modello non viene chiamato. Anche se omessa, l’attività fallisce se il file cambia durante l’elaborazione.",
   "flows.actionInput.media.image.edit.callback.hint":
-    "Al completamento, errore o annullamento dell’attività viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
+    "Al completamento, in caso di errore o di annullamento dell’attività, viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
   "flows.actionInput.media.image.edit.id.hint":
     "Scegli l’ID del file immagine dall’elenco dei file o dai risultati di ricerca.",
   "flows.actionInput.media.image.edit.prompt.hint": "Descrivi la modifica, ad esempio un cielo sereno al tramonto.",
   "flows.actionInput.media.image.export.callback.hint":
-    "Al completamento, errore o annullamento dell’attività viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
+    "Al completamento, in caso di errore o di annullamento dell’attività, viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
   "flows.actionInput.media.image.export.folder.hint":
-    "Di norma salva nella cartella dell’immagine. Indica null per la radice di I miei file.",
+    "Di norma salva nella cartella dell’immagine. Indica null per la radice di «I miei file».",
   "flows.actionInput.media.image.export.format.hint": "Formato PNG predefinito per mantenere la trasparenza.",
   "flows.actionInput.media.image.export.id.hint":
     "Scegli l’ID del file immagine dall’elenco dei file o dai risultati di ricerca.",
@@ -4952,7 +4951,7 @@ export default {
   "flows.actionInput.media.image.text.set.base.hint":
     "Puoi indicare la revisione letta. Se diversa, il modello non viene chiamato. Anche se omessa, l’attività fallisce se il file cambia durante l’elaborazione.",
   "flows.actionInput.media.image.text.set.callback.hint":
-    "Al completamento, errore o annullamento dell’attività viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
+    "Al completamento, in caso di errore o di annullamento dell’attività, viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
   "flows.actionInput.media.image.text.set.find.hint":
     "Inserisci il testo da sostituire o eliminare. Lascia vuoto per aggiungere testo nell’area indicata.",
   "flows.actionInput.media.image.text.set.id.hint":
@@ -5068,7 +5067,7 @@ export default {
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.agent.appoint.hear.hint": "Consenti all’agente di ascoltare dall’inizio della riunione.",
   "flows.actionInput.meet.agent.appoint.instructions.hint":
-    "Puoi aggiungere istruzioni per moderare questa riunione senza ampliare i permessi dell’agente.",
+    "Puoi aggiungere istruzioni per moderare questa riunione senza ampliare le autorizzazioni dell’agente.",
   "flows.actionInput.meet.agent.appoint.lists.ask.hint":
     "ID delle azioni per cui l’agente deve ogni volta chiedere a chi lo ha nominato.",
   "flows.actionInput.meet.agent.appoint.lists.free.hint": "ID delle azioni che l’agente può eseguire senza chiedere.",
@@ -5089,13 +5088,13 @@ export default {
   "flows.actionInput.meet.agent.appoint.series.hint":
     "Per le riunioni ricorrenti, ogni sessione riceve una nomina distinta all’inizio della chiamata.",
   "flows.actionInput.meet.agent.appoint.skill.hint":
-    "ID di un’abilità di moderazione pubblicata dall’organizzazione. Lascia vuoto per usare la sua abilità predefinita o quella integrata.",
+    "ID di un’abilità di moderazione pubblicata dall’organizzazione. Lascia vuoto per usare quella predefinita dell’organizzazione o quella integrata.",
   "flows.actionInput.meet.agent.appoint.update.hint":
     "Prepara un breve aggiornamento che l’agente partecipante leggerà alla lettera quando avrà la parola.",
   "flows.actionInput.meet.agent.ask.call.hint":
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.agent.ask.files.hint":
-    "Aggiungi ID di file di Drive oltre ai materiali della riunione e alla base di conoscenza. Le autorizzazioni del pubblico vengono comunque verificate.",
+    "Aggiungi ID di file di Drive oltre ai materiali della riunione e alla knowledge base. Le autorizzazioni del pubblico vengono comunque verificate.",
   "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
     "Se una domanda pubblica non ha fonti di supporto, registrala anche come aperta nel verbale.",
   "flows.actionInput.meet.agent.ask.private.hint":
@@ -5107,7 +5106,7 @@ export default {
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.agent.floor.delegation.hint":
     "ID della delega dell’agente partecipante a cui dare la parola.",
-  "flows.actionInput.meet.agent.floor.release.hint": "Ridà la parola all’agente moderatore.",
+  "flows.actionInput.meet.agent.floor.release.hint": "Restituisce la parola all’agente moderatore.",
   "flows.actionInput.meet.agent.floor.release.label": "Restituisci la parola",
   "flows.actionInput.meet.agent.get.call.hint":
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
@@ -5141,7 +5140,7 @@ export default {
   "flows.actionInput.meet.agent.update.call.hint":
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.agent.update.instructions.hint":
-    "Istruzioni aggiuntive di moderazione. Una stringa vuota le cancella. Non estendono i permessi.",
+    "Istruzioni aggiuntive di moderazione. Una stringa vuota le cancella. Non ampliano le autorizzazioni.",
   "flows.actionInput.meet.agent.update.language.hint": "Tag della lingua parlata. Di norma è quella della riunione.",
   "flows.actionInput.meet.agent.update.lists.ask.hint":
     "ID delle azioni per cui l’agente deve ogni volta chiedere a chi lo ha nominato.",
@@ -5167,7 +5166,7 @@ export default {
   "flows.actionInput.meet.assistant.ask.mode.option.ask": "Fai una domanda",
   "flows.actionInput.meet.assistant.ask.mode.option.questions": "Elenca le domande della riunione",
   "flows.actionInput.meet.assistant.ask.private.hint":
-    "Risposta visibile solo a te. Attivo di default nelle modalità di assistenza.",
+    "Risposta visibile solo a te. Di norma attivo nelle modalità di assistenza.",
   "flows.actionInput.meet.assistant.ask.question.hint":
     "In modalità domanda è obbligatoria una domanda sulla riunione in corso.",
   "flows.actionInput.meet.attendee.agent.availability.meeting.hint":
@@ -5192,7 +5191,7 @@ export default {
   "flows.actionInput.meet.breakout.assign.includeHosts.hint":
     "Di norma la ridistribuzione esclude organizzatori e coorganizzatori.",
   "flows.actionInput.meet.breakout.assign.shuffle.hint":
-    "Ridistribuisci a caso i partecipanti ammessi nelle stanze di gruppo esistenti.",
+    "Ridistribuisci in modo casuale i partecipanti ammessi nelle stanze di gruppo esistenti.",
   "flows.actionInput.meet.breakout.broadcast.call.hint":
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.breakout.broadcast.text.hint": "Messaggio da trasmettere a tutte le stanze di gruppo.",
@@ -5206,7 +5205,8 @@ export default {
   "flows.actionInput.meet.breakout.create.includeHosts.hint":
     "Di norma l’assegnazione casuale esclude organizzatori e coorganizzatori.",
   "flows.actionInput.meet.breakout.create.names.hint": "L’elenco dei nomi delle stanze prevale sul numero indicato.",
-  "flows.actionInput.meet.breakout.create.shuffle.hint": "Distribuisci a caso i partecipanti ammessi nelle stanze.",
+  "flows.actionInput.meet.breakout.create.shuffle.hint":
+    "Distribuisci in modo casuale i partecipanti ammessi nelle stanze.",
   "flows.actionInput.meet.breakout.get.call.hint":
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.breakout.help.call.hint":
@@ -5298,7 +5298,7 @@ export default {
     "ID facoltativo del messaggio iniziale del thread nella conversazione.",
   "flows.actionInput.meet.meeting.create.end.hint": "Fine prevista come timestamp Unix in millisecondi.",
   "flows.actionInput.meet.meeting.create.files.hint":
-    "ID dei file di Drive da consultare per l’agente. Si verificano i permessi di ogni partecipante.",
+    "ID dei file di Drive da far consultare all’agente. Vengono verificate le autorizzazioni di ogni partecipante.",
   "flows.actionInput.meet.meeting.create.guests.hint":
     "Gli ospiti dell’organizzazione possono chiedere di partecipare?",
   "flows.actionInput.meet.meeting.create.invitees.hint":
@@ -5367,7 +5367,7 @@ export default {
   "flows.actionInput.meet.meeting.update.expectedRevision.hint":
     "Ultima revisione letta. Se ci sono modifiche successive, questa viene rifiutata.",
   "flows.actionInput.meet.meeting.update.files.hint":
-    "ID dei file di Drive da consultare per l’agente. Si verificano i permessi di ogni partecipante.",
+    "ID dei file di Drive da far consultare all’agente. Vengono verificate le autorizzazioni di ogni partecipante.",
   "flows.actionInput.meet.meeting.update.guests.hint":
     "Gli ospiti dell’organizzazione possono chiedere di partecipare?",
   "flows.actionInput.meet.meeting.update.invitees.hint":
@@ -5428,7 +5428,7 @@ export default {
   "flows.actionInput.meet.poll.create.options.hint": "Da 2 a 10 opzioni di risposta.",
   "flows.actionInput.meet.poll.create.question.hint": "Domanda del sondaggio o del quiz.",
   "flows.actionInput.meet.poll.create.showResults.hint":
-    "Mostrare a tutti i conteggi in corso? Di norma sono visibili nei sondaggi e nascosti nei quiz.",
+    "Mostrare a tutti i risultati parziali? Di norma sono visibili nei sondaggi e nascosti nei quiz.",
   "flows.actionInput.meet.poll.get.call.hint":
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.poll.get.kind.hint": "Puoi filtrare per sondaggio o quiz.",
@@ -5449,7 +5449,7 @@ export default {
   "flows.actionInput.meet.present.narrate.call.hint":
     "ID della chiamata in corso ottenuto da meet.session.join o rtc.call.list.",
   "flows.actionInput.meet.present.narrate.file.hint":
-    "ID file di Drive di una presentazione, foglio di lavoro, documento, documento intelligente o PDF.",
+    "ID file di Drive di una presentazione, un foglio di calcolo, un documento, un documento intelligente o un PDF.",
   "flows.actionInput.meet.present.narrate.language.hint":
     "Tag della lingua della narrazione. Di norma quella della nomina o della riunione.",
   "flows.actionInput.meet.present.narrate.pageId.hint":
@@ -5457,17 +5457,17 @@ export default {
   "flows.actionInput.meet.present.narrate.pageNumber.hint":
     "Numero facoltativo di diapositiva o pagina, a partire da 1.",
   "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint":
-    "Riprendere la narrazione interrotta dopo la risposta orale completa? Disattivato di default.",
+    "Riprendere la narrazione interrotta dopo la risposta orale completa? Disattivato per impostazione predefinita.",
   "flows.actionInput.meet.present.narrate.script.hint":
     "Il copione dell’organizzatore per questa pagina prevale sulle note del relatore e sulla spiegazione generata.",
   "flows.actionInput.meet.present.start.call.hint":
     "ID della chiamata in corso ottenuto da meet.session.join o rtc.call.list.",
   "flows.actionInput.meet.present.start.file.hint":
-    "ID file di Drive di una presentazione, foglio di lavoro, documento, documento intelligente o PDF.",
+    "ID di un file di Drive (presentazione, foglio di calcolo, documento, documento intelligente o PDF).",
   "flows.actionInput.meet.present.start.takeover.hint":
     "L’organizzatore prende il controllo della presentazione dal relatore attuale?",
   "flows.actionInput.meet.present.start.view.hint":
-    "Solo operazioni di visualizzazione Univer consentite con coordinate assolute. Il contenuto non è modificabile.",
+    "Sono consentite solo operazioni di visualizzazione Univer con coordinate assolute. Il contenuto non è modificabile.",
   "flows.actionInput.meet.present.start.view.id.hint": "ID dell’operazione Univer consentita.",
   "flows.actionInput.meet.present.start.view.params.hint":
     "Parametri dell’operazione, con rigorosa convalida del server.",
@@ -5477,14 +5477,14 @@ export default {
   "flows.actionInput.meet.present.view.call.hint":
     "ID della chiamata in corso ottenuto da meet.session.join o rtc.call.list.",
   "flows.actionInput.meet.present.view.file.hint":
-    "ID file di Drive di una presentazione, foglio di lavoro, documento, documento intelligente o PDF.",
+    "ID di un file di Drive (presentazione, foglio di calcolo, documento, documento intelligente o PDF).",
   "flows.actionInput.meet.present.view.initial.hint":
     "Imposta la posizione iniziale solo se non ne è stata condivisa una, per mantenere la pagina scelta dal relatore.",
   "flows.actionInput.meet.present.view.initial.label": "Imposta solo la posizione iniziale della presentazione",
   "flows.actionInput.meet.present.view.memberID.hint":
     "Indica il memberID di collaborazione Univer di questa scheda per non ricevere la tua stessa trasmissione.",
   "flows.actionInput.meet.present.view.operation.hint":
-    "Solo operazioni di visualizzazione Univer consentite con coordinate assolute. Il contenuto non è modificabile.",
+    "Sono consentite solo operazioni di visualizzazione Univer con coordinate assolute. Il contenuto non è modificabile.",
   "flows.actionInput.meet.present.view.operation.id.hint": "ID dell’operazione Univer consentita.",
   "flows.actionInput.meet.present.view.operation.params.hint":
     "Parametri dell’operazione, con rigorosa convalida del server.",
@@ -5502,8 +5502,8 @@ export default {
   "flows.actionInput.meet.question.list.call.hint":
     "Recupera l’ID della chiamata dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.question.list.sort.hint":
-    "Per popolarità, prima le più votate e a parità le meno recenti. È possibile ordinare anche per data.",
-  "flows.actionInput.meet.question.list.state.hint": "Di norma tutti gli stati visibili.",
+    "Per popolarità: prima le più votate e, a parità di voti, le meno recenti. Puoi anche ordinare per data.",
+  "flows.actionInput.meet.question.list.state.hint": "Di norma include tutti gli stati visibili.",
   "flows.actionInput.meet.question.list.state.option.open": "In sospeso",
   "flows.actionInput.meet.question.submit.anonymous.hint":
     "Nascondi il nome dell’autore nella coda delle domande e risposte.",
@@ -5536,14 +5536,14 @@ export default {
   "flows.actionInput.meet.translation.captions.after.hint":
     "Solo sottotitoli successivi a questa posizione. Di norma dalla tua ammissione.",
   "flows.actionInput.meet.translation.captions.call.hint":
-    "ID della chiamata in corso dal risultato di partecipazione, dall’elenco chiamate o da un evento di chiamata.",
+    "ID della chiamata in corso dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.translation.captions.language.hint":
     "Tag BCP 47 della lingua di destinazione. Di norma la lingua dei sottotitoli salvata per questa chiamata.",
   "flows.actionInput.meet.translation.captions.limit.hint": "Di norma vengono restituiti al massimo 50 sottotitoli.",
   "flows.actionInput.meet.translation.get.call.hint":
-    "ID della chiamata in corso dal risultato di partecipazione, dall’elenco chiamate o da un evento di chiamata.",
+    "ID della chiamata in corso dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.translation.interpret.call.hint":
-    "ID della chiamata in corso dal risultato di partecipazione, dall’elenco chiamate o da un evento di chiamata.",
+    "ID della chiamata in corso dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.translation.interpret.caption.hint":
     "ID del sottotitolo definitivo da meet.translation.captions o dalla segnalazione in tempo reale.",
   "flows.actionInput.meet.translation.interpret.caption.label": "ID del sottotitolo",
@@ -5551,7 +5551,7 @@ export default {
     "Tag BCP 47 della lingua di destinazione. Di norma la lingua dei sottotitoli salvata per questa chiamata.",
   "flows.actionInput.meet.translation.interpret.voice.hint": "Voce facoltativa del modello vocale dell’organizzazione.",
   "flows.actionInput.meet.translation.set.call.hint":
-    "ID della chiamata in corso dal risultato di partecipazione, dall’elenco chiamate o da un evento di chiamata.",
+    "ID della chiamata in corso dall’esito della partecipazione, dall’elenco delle chiamate o da un evento di chiamata.",
   "flows.actionInput.meet.translation.set.interpretation.hint":
     "Se attivo, solo tu senti l’interpretazione con voce sintetica nella lingua di destinazione.",
   "flows.actionInput.meet.translation.set.language.hint":
@@ -5560,7 +5560,7 @@ export default {
   "flows.actionInput.models.allowances.get.allowance.hint":
     "ID quota facoltativo. Di norma vengono restituite tutte le quote.",
   "flows.actionInput.models.disclosure.inspect.contentBase64.hint":
-    "Contenuto di immagine, audio, video, PDF, documento da ufficio o pagina web codificato in Base64.",
+    "Contenuto codificato in Base64 di un’immagine, un file audio o video, un PDF, un documento Office o una pagina web.",
   "flows.actionInput.models.disclosure.inspect.fileId.hint": "ID di un file di Drive che puoi leggere.",
   "flows.actionInput.models.disclosure.inspect.filename.hint": "Nome file facoltativo con contentBase64.",
   "flows.actionInput.models.disclosure.inspect.mediaType.hint": "Tipo MIME facoltativo con contentBase64.",
@@ -5609,7 +5609,7 @@ export default {
   "flows.actionInput.models.learning.erasure.request.reason.hint":
     "Motivo facoltativo della richiesta di cancellazione.",
   "flows.actionInput.models.learning.erasure.request.userId.hint":
-    "Di norma i tuoi dati. Per cancellare quelli altrui servono i permessi di amministratore dell’organizzazione.",
+    "Di norma i tuoi dati. Per cancellare quelli altrui servono le autorizzazioni di amministratore dell’organizzazione.",
   "flows.actionInput.models.learning.export.create.token.hint":
     "Il token di caricamento viene salvato cifrato, mai in chiaro, e non viene restituito.",
   "flows.actionInput.models.learning.optout.set.contentOptOut.hint":
@@ -5661,7 +5661,8 @@ export default {
   "flows.actionInput.notifications.attention.collapse.unshown.label": "Scheda non mostrata",
   "flows.actionInput.notifications.attention.create.account.hint":
     "Account della segreteria mostrato nel pannello dei dettagli.",
-  "flows.actionInput.notifications.attention.create.actions.hint": "Pulsanti associati ad azioni e impronte digitali.",
+  "flows.actionInput.notifications.attention.create.actions.hint":
+    "Pulsanti associati ad azioni e impronte (fingerprint).",
   "flows.actionInput.notifications.attention.create.actions.item.id.label": "ID elemento",
   "flows.actionInput.notifications.attention.create.app.hint":
     "Il nome dell’app usa di norma il prefisso del tipo di notifica.",
@@ -5682,7 +5683,7 @@ export default {
   "flows.actionInput.notifications.attention.create.facts.capability.hint":
     "ID dell’azione per una richiesta non relativa a documenti.",
   "flows.actionInput.notifications.attention.create.facts.documentKind.hint":
-    "Scegli il tipo, ad esempio foglio di lavoro, documento o presentazione.",
+    "Scegli il tipo, ad esempio foglio di calcolo, documento o presentazione.",
   "flows.actionInput.notifications.attention.create.facts.irreversible.hint":
     "L’azione è irreversibile dopo la conferma?",
   "flows.actionInput.notifications.attention.create.facts.kind.hint":
@@ -5692,7 +5693,7 @@ export default {
   "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint":
     "Destinatari esterni ai domini verificati dell’organizzazione.",
   "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint":
-    "L’azione va oltre l’area di lavoro o l’organizzazione?",
+    "L’azione esce dallo spazio di lavoro o dall’organizzazione?",
   "flows.actionInput.notifications.attention.create.facts.recipients.hint": "Destinatari effettivi dell’azione.",
   "flows.actionInput.notifications.attention.create.facts.summaryLines.hint":
     "Dati calcolati dal sistema ed elencati nella scheda e nei dettagli.",
@@ -5722,7 +5723,7 @@ export default {
   "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint":
     "Scegli l’origine della modifica fra persona, pianificazione, attività di routine, flusso o contenuto.",
   "flows.actionInput.notifications.attention.create.recipients.hint":
-    "Di norma viene inviato a te. Per altri destinatari servono permessi di amministratore.",
+    "Di norma viene inviato a te. Per altri destinatari servono le autorizzazioni di amministratore.",
   "flows.actionInput.notifications.attention.create.requiresDetailReview.hint":
     "Se attivo, devi aprire i dettagli prima di confermare.",
   "flows.actionInput.notifications.attention.create.title.hint":
@@ -5769,7 +5770,7 @@ export default {
   "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint":
     "Tipi di notifica visibili solo nel riepilogo.",
   "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
-    "Fine di Non disturbare come tempo Unix in millisecondi. Usa null per riprendere le notifiche. Restano validi gli orari di concentrazione di Calendario.",
+    "Fine di Non disturbare come timestamp Unix in millisecondi. Usa null per riprendere le notifiche. Restano validi gli orari di concentrazione di Calendario.",
   "flows.actionInput.notifications.attention.present.id.hint": "ID dell’elemento da gestire.",
   "flows.actionInput.notifications.attention.present.id.label": "ID elemento",
   "flows.actionInput.notifications.attention.restore.id.hint": "ID dell’elemento ignorato.",
@@ -5777,8 +5778,8 @@ export default {
   "flows.actionInput.notifications.attention.snooze.id.hint": "ID dell’elemento da gestire.",
   "flows.actionInput.notifications.attention.snooze.id.label": "ID elemento",
   "flows.actionInput.notifications.attention.snooze.until.hint":
-    "Ora futura del prossimo promemoria in tempo Unix in millisecondi.",
-  "flows.actionInput.notifications.attention.snooze.until.label": "Ora del promemoria ripetuto",
+    "Ora futura del prossimo promemoria come timestamp Unix in millisecondi.",
+  "flows.actionInput.notifications.attention.snooze.until.label": "Ora del nuovo promemoria",
   "flows.actionInput.notifications.device.register.appId.hint": "ID bundle o nome del pacchetto dell’app.",
   "flows.actionInput.notifications.device.register.environment.hint":
     "Scegli l’ambiente di sviluppo per le build iOS che usano la sandbox di Apple.",
@@ -5826,9 +5827,9 @@ export default {
   "flows.actionInput.notifications.subscription.changed.edits.label": "Notifiche sulle modifiche",
   "flows.actionInput.notifications.subscription.list.resourceType.hint":
     "Puoi filtrare per tipo di risorsa, ad esempio drive.file.",
-  "flows.actionInput.notifications.subscription.set.comments.label": "Notifiche dei commenti",
+  "flows.actionInput.notifications.subscription.set.comments.label": "Notifiche sui commenti",
   "flows.actionInput.notifications.subscription.set.comments.option.yours": "Commenti per te",
-  "flows.actionInput.notifications.subscription.set.edits.label": "Notifiche delle modifiche",
+  "flows.actionInput.notifications.subscription.set.edits.label": "Notifiche sulle modifiche",
   "flows.actionInput.office.base.read.hint":
     "Leggi i record per tabella, posizione iniziale e quantità. Non sono ammessi intervalli A1 o ID di fogli.",
   "flows.actionInput.office.base.read.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
@@ -5913,7 +5914,7 @@ export default {
   "flows.actionInput.office.board.change.width.hint": "In unità della lavagna a partire dall’origine.",
   "flows.actionInput.office.board.read.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.comment.add.attachments.hint":
-    "ID dei file di Drive che puoi leggere, in ordine. Ogni lettore deve avere i permessi necessari.",
+    "ID dei file di Drive che puoi leggere, in ordine. Ogni lettore deve avere le autorizzazioni necessarie.",
   "flows.actionInput.office.comment.add.cell.hint": "Indirizzo della cella, ad esempio B2.",
   "flows.actionInput.office.comment.add.elementId.hint": "ID dell’elemento della presentazione o della lavagna.",
   "flows.actionInput.office.comment.add.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
@@ -5940,7 +5941,7 @@ export default {
   "flows.actionInput.office.comment.delete.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.comment.delete.threadId.hint": "ID del thread dall’elenco dei commenti.",
   "flows.actionInput.office.comment.edit.attachments.hint":
-    "ID dei file di Drive che puoi leggere, in ordine. Ogni lettore deve avere i permessi necessari.",
+    "ID dei file di Drive che puoi leggere, in ordine. Ogni lettore deve avere le autorizzazioni necessarie.",
   "flows.actionInput.office.comment.edit.commentId.hint": "ID del commento dall’elenco dei commenti.",
   "flows.actionInput.office.comment.edit.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.comment.edit.mentions.hint":
@@ -5965,7 +5966,7 @@ export default {
     "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "ID del thread dall’elenco dei commenti.",
   "flows.actionInput.office.comment.reply.attachments.hint":
-    "ID dei file di Drive che puoi leggere, in ordine. Ogni lettore deve avere i permessi necessari.",
+    "ID dei file di Drive che puoi leggere, in ordine. Ogni lettore deve avere le autorizzazioni necessarie.",
   "flows.actionInput.office.comment.reply.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.comment.reply.mentions.hint":
     "Ogni persona menzionata riceve una sola notifica dopo il ritardo stabilito dall’organizzazione.",
@@ -6012,10 +6013,10 @@ export default {
   "flows.actionInput.office.doc.draft.instructions.hint":
     "Descrivi argomento, destinatari e altri requisiti del documento.",
   "flows.actionInput.office.doc.draft.sample.hint":
-    "ID di un documento o documento intelligente leggibile per imitare struttura dei titoli e tono senza modificare l’originale.",
+    "ID di un documento o documento intelligente che puoi leggere, usato come riferimento per struttura dei titoli e tono senza modificare l’originale.",
   "flows.actionInput.office.doc.draft.sample.label": "Documento di riferimento per lo stile",
   "flows.actionInput.office.doc.draft.sources.hint":
-    "ID di documenti, documenti intelligenti o presentazioni che puoi leggere. Contenuti protetti esclusi. Di norma fino a 5 file. L’organizzazione limita quanto viene letto di ogni file.",
+    "ID di documenti, documenti intelligenti o presentazioni che puoi leggere. Contenuti protetti esclusi. Di norma fino a 5 file; l’organizzazione limita la quantità letta per ogni file.",
   "flows.actionInput.office.doc.draft.style.hint":
     "Tono o stile di scrittura facoltativo, ad esempio conciso e formale.",
   "flows.actionInput.office.doc.draft.style.label": "Stile di scrittura",
@@ -6030,7 +6031,7 @@ export default {
     "Stile facoltativo, ad esempio diagramma, acquerello o fotorealismo.",
   "flows.actionInput.office.doc.illustrate.useDocContext.hint":
     "Se indichi un documento, puoi usarne un estratto come contesto.",
-  "flows.actionInput.office.doc.image.place.alt.hint": "Breve descrizione dell’immagine per lettori di schermo.",
+  "flows.actionInput.office.doc.image.place.alt.hint": "Breve descrizione dell’immagine per gli screen reader.",
   "flows.actionInput.office.doc.image.place.alt.label": "Testo alternativo",
   "flows.actionInput.office.doc.image.place.beforeParagraph.hint":
     "ID del paragrafo prima del quale inserire l’immagine. Lascia vuoto per inserirla in fondo.",
@@ -6093,7 +6094,7 @@ export default {
   "flows.actionInput.office.doc.speak.expectedRevision.hint":
     "Revisione facoltativa del documento da verificare prima della sintesi vocale.",
   "flows.actionInput.office.doc.speak.folder.hint":
-    "Di norma accanto al documento. null indica la radice di I miei file.",
+    "Di norma accanto al documento. null indica la radice di Il mio Drive.",
   "flows.actionInput.office.doc.speak.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.doc.speak.language.hint": "Tag di lingua BCP 47 facoltativo, ad esempio en-US.",
   "flows.actionInput.office.doc.speak.name.hint":
@@ -6101,7 +6102,7 @@ export default {
   "flows.actionInput.office.doc.speak.voice.hint": "Nome facoltativo di una voce del modello configurato.",
   "flows.actionInput.office.doc.spoken.get.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.doc.write.expectedWorktree.hint":
-    "Scrivi solo nell’albero di lavoro aperto indicato. Fermati se la destinazione è il file principale o un altro albero.",
+    "Scrivi solo nella copia di lavoro aperta indicata. Interrompi l’operazione se la destinazione è il file principale o un’altra copia di lavoro.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "ID della copia di lavoro specificata",
   "flows.actionInput.office.doc.write.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.doc.write.mode.hint":
@@ -6114,7 +6115,7 @@ export default {
     "Revisione nativa confermata su cui si basa il riepilogo incorporato.",
   "flows.actionInput.office.doc.write.text.hint": "Testo da scrivere.",
   "flows.actionInput.office.document.create.hint":
-    "Il tipo di file determina l’editor. Usa campi e record per le tabelle intelligenti. Solo i fogli di lavoro accettano righe di celle.",
+    "Il tipo di file determina l’editor. Usa campi e record per le tabelle intelligenti. Solo i fogli di calcolo accettano righe di celle.",
   "flows.actionInput.office.document.create.base.hint":
     "Crea insieme campi e record. Il primo campo è il campo di testo principale. Usa i nomi esatti dei campi.",
   "flows.actionInput.office.document.create.base.fields.item.type.hint":
@@ -6122,21 +6123,21 @@ export default {
   "flows.actionInput.office.document.create.base.fields.item.options.hint":
     "Per la selezione singola o multipla, fornisci un elenco di nomi delle opzioni senza ID.",
   "flows.actionInput.office.document.create.brief.hint":
-    "Applica lo stile di un breve rapporto ai nuovi contenuti se il branding dell’organizzazione è disattivato.",
+    "Applica lo stile di relazione breve ai nuovi contenuti se il branding dell’organizzazione è disattivato.",
   "flows.actionInput.office.document.create.brief.label": "Usa lo stile di relazione breve",
   "flows.actionInput.office.document.create.decimalPlaces.hint":
-    "Solo fogli di lavoro. Imposta i decimali visualizzati per numeri e risultati delle formule senza modificare i valori salvati.",
+    "Solo fogli di calcolo. Imposta i decimali visualizzati per numeri e risultati delle formule senza modificare i valori salvati.",
   "flows.actionInput.office.document.create.decimalPlaces.label": "Posizioni decimali",
   "flows.actionInput.office.document.create.folder.hint":
     "Indica l’ID della cartella o del Drive condiviso di destinazione. Lascia vuoto per creare l’elemento al primo livello.",
   "flows.actionInput.office.document.create.folder.label": "Posizione di salvataggio",
   "flows.actionInput.office.document.create.kind.label": "Tipo di file",
   "flows.actionInput.office.document.create.kind.option.base": "Tabella intelligente",
-  "flows.actionInput.office.document.create.kind.option.board": "Lavagne",
+  "flows.actionInput.office.document.create.kind.option.board": "Lavagna",
   "flows.actionInput.office.document.create.kind.option.doc": "Documento",
-  "flows.actionInput.office.document.create.kind.option.sheet": "Foglio di lavoro",
-  "flows.actionInput.office.document.create.kind.option.slide": "Presentazioni",
-  "flows.actionInput.office.document.create.kind.option.smartdoc": "Documenti intelligenti",
+  "flows.actionInput.office.document.create.kind.option.sheet": "Foglio di calcolo",
+  "flows.actionInput.office.document.create.kind.option.slide": "Presentazione",
+  "flows.actionInput.office.document.create.kind.option.smartdoc": "Documento intelligente",
   "flows.actionInput.office.document.create.name.hint": "Nome del nuovo file.",
   "flows.actionInput.office.document.create.name.label": "Nome",
   "flows.actionInput.office.document.create.rows.hint":
@@ -6148,16 +6149,16 @@ export default {
     "Se la prima diapositiva ha solo il titolo, il layout predefinito è Titolo. Negli altri casi, Titolo e corpo.",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "Note del relatore.",
   "flows.actionInput.office.document.create.slides.item.notes.label": "Note del relatore",
-  "flows.actionInput.office.document.create.slides.label": "Diapositiva",
+  "flows.actionInput.office.document.create.slides.label": "Diapositive",
   "flows.actionInput.office.document.create.text.hint":
     "I documenti normali e intelligenti supportano Markdown. Separa i paragrafi con righe vuote. Solo i documenti intelligenti supportano i gruppi di colonne.",
   "flows.actionInput.office.document.create.text.label": "Corpo del testo",
   "flows.actionInput.office.document.export.callback.hint":
-    "Al completamento, errore o annullamento dell’attività viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
+    "Al completamento, in caso di errore o annullamento dell’attività, viene inviata una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
   "flows.actionInput.office.document.export.folder.hint":
-    "Di norma nella cartella del documento. null indica la radice di I miei file.",
+    "Di norma nella cartella del documento. null indica la directory principale di Il mio Drive.",
   "flows.actionInput.office.document.export.format.hint":
-    "Di norma XLSX per fogli di lavoro e tabelle intelligenti, DOCX per documenti e PPTX per presentazioni e lavagne. I PDF restano in PDF.",
+    "Di norma XLSX per fogli di calcolo e tabelle intelligenti, DOCX per documenti e PPTX per presentazioni e lavagne. I PDF restano in PDF.",
   "flows.actionInput.office.document.export.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.document.export.name.hint": "Di norma il nome del documento con l’estensione del formato.",
   "flows.actionInput.office.document.export.part.hint":
@@ -6180,16 +6181,16 @@ export default {
     "Revisione esatta salvata del documento o della presentazione di destinazione.",
   "flows.actionInput.office.image.isolate.id.hint":
     "ID facoltativo di documento, documento intelligente o presentazione per verificare accesso e revisione prima di rimuovere lo sfondo.",
-  "flows.actionInput.office.image.isolate.mediaType.hint": "Tipo di supporto corrispondente ai dati dell’immagine.",
+  "flows.actionInput.office.image.isolate.mediaType.hint": "Tipo di contenuto corrispondente ai dati dell’immagine.",
   "flows.actionInput.office.image.isolate.shape.hint":
-    "Quadrato per impostazione predefinita, anche orizzontale o verticale.",
+    "Quadrato per impostazione predefinita; disponibile anche orizzontale o verticale.",
   "flows.actionInput.office.image.isolate.sourceFileId.hint":
     "ID facoltativo di un file PNG, JPEG o WebP di Drive che puoi leggere.",
   "flows.actionInput.office.image.isolate.subject.hint":
     "Puoi descrivere il soggetto in primo piano da mantenere, ad esempio una tazza da caffè rossa.",
   "flows.actionInput.office.mention.create.cell.hint": "Indirizzo della cella, ad esempio B2.",
   "flows.actionInput.office.mention.create.elementId.hint":
-    "Indica la forma, casella di testo o segnaposto. Nei documenti, la menzione va di norma nel corpo.",
+    "Indica la forma, la casella di testo o il segnaposto. Nei documenti, la menzione va di norma nel corpo.",
   "flows.actionInput.office.mention.create.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.mention.create.pageId.hint": "ID della diapositiva della presentazione.",
   "flows.actionInput.office.mention.create.person.hint": "ID della persona nella directory.",
@@ -6206,9 +6207,9 @@ export default {
   "flows.actionInput.office.mention.preference.set.quiet.hint":
     "Disattiva le notifiche delle nuove menzioni negli editor di Office.",
   "flows.actionInput.office.part.explain.file.hint": "Recupera l’ID del documento dall’elenco dei file.",
-  "flows.actionInput.office.part.explain.part.hint": "Prendi l’ID dall’elenco delle parti protette.",
+  "flows.actionInput.office.part.explain.part.hint": "Recupera l’ID dall’elenco delle parti protette.",
   "flows.actionInput.office.part.grant.file.hint": "Recupera l’ID del documento dall’elenco dei file.",
-  "flows.actionInput.office.part.grant.part.hint": "Prendi l’ID dall’elenco delle parti protette.",
+  "flows.actionInput.office.part.grant.part.hint": "Recupera l’ID dall’elenco delle parti protette.",
   "flows.actionInput.office.part.grant.subject.hint":
     "Scegli un utente, un account di servizio, un gruppo, tutta l’organizzazione o un insieme di persone gestito da un modulo.",
   "flows.actionInput.office.part.grant.subject.kind.hint":
@@ -6221,7 +6222,7 @@ export default {
   "flows.actionInput.office.part.protect.object.entity.hint":
     "Indica il tipo di entità del documento, ad esempio tabella, disegno o intervallo personalizzato.",
   "flows.actionInput.office.part.protect.object.entity.label": "Tipo di entità del documento",
-  "flows.actionInput.office.part.protect.object.hint": "Oggetto di un documento diverso da un foglio di lavoro.",
+  "flows.actionInput.office.part.protect.object.hint": "Oggetto di un documento diverso da un foglio di calcolo.",
   "flows.actionInput.office.part.protect.object.id.hint":
     "ID nativo dell’oggetto o numero di paragrafo o sezione a partire da 1. Lascia vuoto per proteggere tutti gli schemi e i layout.",
   "flows.actionInput.office.part.protect.object.in.hint":
@@ -6238,19 +6239,19 @@ export default {
     "Intervallo di celle, ad esempio A1:C10. Se indichi solo il foglio, viene protetto per intero.",
   "flows.actionInput.office.part.protect.sheet.hint": "Inserisci il nome del foglio.",
   "flows.actionInput.office.part.request.file.hint": "Recupera l’ID del documento dall’elenco dei file.",
-  "flows.actionInput.office.part.request.part.hint": "Prendi l’ID dall’elenco delle parti protette.",
+  "flows.actionInput.office.part.request.part.hint": "Recupera l’ID dall’elenco delle parti protette.",
   "flows.actionInput.office.part.revoke.file.hint": "Recupera l’ID del documento dall’elenco dei file.",
-  "flows.actionInput.office.part.revoke.part.hint": "Prendi l’ID dall’elenco delle parti protette.",
+  "flows.actionInput.office.part.revoke.part.hint": "Recupera l’ID dall’elenco delle parti protette.",
   "flows.actionInput.office.part.revoke.subject.hint":
     "Scegli un utente, un account di servizio, un gruppo, tutta l’organizzazione o un insieme di persone gestito da un modulo.",
   "flows.actionInput.office.part.revoke.subject.kind.hint":
     "Scegli un utente, un gruppo, tutti i membri, un ruolo o un segmento di pubblico dell’organizzazione oppure una chat.",
   "flows.actionInput.office.part.unprotect.file.hint": "Recupera l’ID del documento dall’elenco dei file.",
-  "flows.actionInput.office.part.unprotect.part.hint": "Prendi l’ID dall’elenco delle parti protette.",
+  "flows.actionInput.office.part.unprotect.part.hint": "Recupera l’ID dall’elenco delle parti protette.",
   "flows.actionInput.office.part.update.edit.hint":
     "Consenti la modifica a tutti gli editor o solo a chi ha attivato la protezione, alle persone indicate e al proprietario del file.",
   "flows.actionInput.office.part.update.file.hint": "Recupera l’ID del documento dall’elenco dei file.",
-  "flows.actionInput.office.part.update.part.hint": "Prendi l’ID dall’elenco delle parti protette.",
+  "flows.actionInput.office.part.update.part.hint": "Recupera l’ID dall’elenco delle parti protette.",
   "flows.actionInput.office.presentation.generate.at.hint":
     "Posizione della prima nuova diapositiva a partire da 1. Di norma in fondo.",
   "flows.actionInput.office.presentation.generate.expectedRevision.hint":
@@ -6297,7 +6298,7 @@ export default {
   "flows.actionInput.office.range.list.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.range.name.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.range.name.name.hint":
-    "Solo lettere, cifre e trattini bassi. Vietati gli indirizzi di cella. Lascia vuoto per generarlo.",
+    "Solo lettere, cifre e trattini bassi. Vietati gli indirizzi di cella. Lascia vuoto per generarlo automaticamente.",
   "flows.actionInput.office.range.name.range.hint": "Intervallo come A5:C20 con intestazioni nella prima riga.",
   "flows.actionInput.office.range.name.sheet.hint": "Nome del foglio. Di norma il primo.",
   "flows.actionInput.office.range.read.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
@@ -6325,13 +6326,13 @@ export default {
     "Versione da modificare. Usa 0 se l’impostazione non è mai cambiata.",
   "flows.actionInput.office.review.update.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
   "flows.actionInput.office.review.update.reviewers.hint":
-    "ID di chi può unire oltre ai gestori del documento. Al momento dell’unione serve comunque il permesso di modifica.",
-  "flows.actionInput.office.sheet.ai.cell.apply.hint": "Di norma i risultati sono scritti nel foglio.",
+    "ID di chi può unire oltre ai gestori del documento. Al momento dell’unione serve comunque l’autorizzazione di modifica.",
+  "flows.actionInput.office.sheet.ai.cell.apply.hint": "Di norma i risultati vengono scritti nel foglio.",
   "flows.actionInput.office.sheet.ai.cell.cell.hint": "Una sola cella di destinazione, come C2, oppure un intervallo.",
   "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
     "Intervallo di contesto facoltativo, come A2:B5. A parità di righe, vengono abbinate in ordine.",
   "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint":
-    "Revisione salvata del foglio di lavoro che deve coincidere prima di scrivere.",
+    "Revisione salvata del foglio di calcolo che deve coincidere prima di scrivere.",
   "flows.actionInput.office.sheet.ai.cell.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.sheet.ai.cell.prompt.hint":
     "Prompt per la cella o l’intervallo. Lascia vuoto per calcolare le formule =AI(...) già presenti nell’intervallo o nel foglio.",
@@ -6341,31 +6342,30 @@ export default {
   "flows.actionInput.office.sheet.canvas.apply.hint":
     "Di norma viene mostrata solo l’anteprima. Dopo le modifiche puoi salvare nella cartella di lavoro.",
   "flows.actionInput.office.sheet.canvas.canvas.accentColor.hint":
-    "Colore principale esadecimale facoltativo, come #1A73E8.",
+    "Colore di accento esadecimale facoltativo, come #1A73E8.",
   "flows.actionInput.office.sheet.canvas.canvas.hint":
-    "Area di lavoro esistente da migliorare seguendo le istruzioni o applicare direttamente.",
+    "Canvas esistente da migliorare seguendo le istruzioni o applicare direttamente.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.hint": "Riquadri di riepilogo dei KPI in alto.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.formula.hint": "Formula di calcolo del KPI che inizia con =.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.label.hint": "Nome dell’indicatore.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.value.hint": "Valore fisso dell’indicatore senza formula.",
   "flows.actionInput.office.sheet.canvas.canvas.sheetName.hint": "Nome del foglio di destinazione.",
-  "flows.actionInput.office.sheet.canvas.canvas.summary.hint":
-    "Descrivi in breve cosa monitora l’area di lavoro del foglio.",
+  "flows.actionInput.office.sheet.canvas.canvas.summary.hint": "Descrivi in breve cosa monitora il canvas del foglio.",
   "flows.actionInput.office.sheet.canvas.canvas.tables.hint":
     "Tabelle di dati strutturate con intestazioni, righe e formule.",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint":
     "Testo, numero, valore booleano, null o formula che inizia con =.",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.label": "Righe della tabella",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "Titolo della sezione della tabella.",
-  "flows.actionInput.office.sheet.canvas.canvas.title.hint": "Titolo dell’area di lavoro del foglio di calcolo.",
+  "flows.actionInput.office.sheet.canvas.canvas.title.hint": "Titolo del canvas del foglio di calcolo.",
   "flows.actionInput.office.sheet.canvas.expectedRevision.hint":
     "Se specifichi un foglio di calcolo, indica la revisione salvata esatta.",
   "flows.actionInput.office.sheet.canvas.folder.hint":
     "ID della cartella o del Drive condiviso di destinazione alla creazione.",
   "flows.actionInput.office.sheet.canvas.id.hint":
-    "ID facoltativo del foglio esistente a cui applicare l’area di lavoro.",
+    "ID facoltativo del foglio di calcolo esistente a cui applicare il canvas.",
   "flows.actionInput.office.sheet.canvas.instructions.hint":
-    "Descrivi l’area di lavoro del foglio da creare o i miglioramenti richiesti.",
+    "Descrivi il canvas del foglio di calcolo da creare o i miglioramenti richiesti.",
   "flows.actionInput.office.sheet.canvas.name.hint": "Nome del file della nuova cartella di lavoro.",
   "flows.actionInput.office.sheet.canvas.sources.hint":
     "ID facoltativi di documenti di Drive, documenti intelligenti o presentazioni che puoi leggere come fonti.",
@@ -6409,11 +6409,11 @@ export default {
   "flows.actionInput.office.sheet.import.encoding.hint":
     "Codifica come UTF-8, GB18030, GBK o Big5. Se il rilevamento automatico non riesce, si usa quella tipica dell’area geografica.",
   "flows.actionInput.office.sheet.import.folder.hint":
-    "Cartella o Drive condiviso di destinazione. Di norma alla radice di I miei file.",
+    "Cartella o Drive condiviso di destinazione. Di norma nella directory principale di Il mio Drive.",
   "flows.actionInput.office.sheet.import.header.hint": "Rileva automaticamente se la prima riga contiene intestazioni.",
   "flows.actionInput.office.sheet.import.header.label": "Usa la prima riga come intestazione",
   "flows.actionInput.office.sheet.import.leadingZeros.hint":
-    "Il testo predefinito mantiene 00123. Come numero si legge 123.",
+    "Di norma il formato testo mantiene 00123; come numero diventa 123.",
   "flows.actionInput.office.sheet.import.name.hint": "Nome del nuovo foglio di calcolo.",
   "flows.actionInput.office.sheet.import.preview.currency.hint":
     "Codice ISO 4217 se più valute condividono il simbolo.",
@@ -6430,16 +6430,17 @@ export default {
     "Rileva automaticamente se la prima riga contiene intestazioni.",
   "flows.actionInput.office.sheet.import.preview.header.label": "Usa la prima riga come intestazione",
   "flows.actionInput.office.sheet.import.preview.leadingZeros.hint":
-    "Il testo predefinito mantiene 00123. Come numero si legge 123.",
+    "Di norma il formato testo mantiene 00123; come numero diventa 123.",
   "flows.actionInput.office.sheet.import.preview.quote.hint":
-    "Carattere di citazione o nessuno. Di norma virgolette doppie.",
-  "flows.actionInput.office.sheet.import.preview.quote.label": "Carattere di citazione",
+    "Carattere delimitatore di testo o nessuno. Di norma virgolette doppie.",
+  "flows.actionInput.office.sheet.import.preview.quote.label": "Delimitatore di testo",
   "flows.actionInput.office.sheet.import.preview.text.hint":
     "Se il file è già in formato testo, inserisci il contenuto.",
   "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint":
     "Di norma il simbolo locale o uno diverso dal separatore decimale.",
-  "flows.actionInput.office.sheet.import.quote.hint": "Carattere di citazione o nessuno. Di norma virgolette doppie.",
-  "flows.actionInput.office.sheet.import.quote.label": "Carattere di citazione",
+  "flows.actionInput.office.sheet.import.quote.hint":
+    "Carattere delimitatore di testo o nessuno. Di norma virgolette doppie.",
+  "flows.actionInput.office.sheet.import.quote.label": "Delimitatore di testo",
   "flows.actionInput.office.sheet.import.text.hint": "Se il file è già in formato testo, inserisci il contenuto.",
   "flows.actionInput.office.sheet.import.thousandsSeparator.hint":
     "Di norma il simbolo locale o uno diverso dal separatore decimale.",
@@ -6484,7 +6485,7 @@ export default {
   "flows.actionInput.office.sheet.revise.summary.hint": "Riepilogo facoltativo delle modifiche verificate.",
   "flows.actionInput.office.sheet.write.cell.hint": "Cella in alto a sinistra, come B2. Di norma A1.",
   "flows.actionInput.office.sheet.write.expectedWorktree.hint":
-    "Scrivi solo nell’albero di lavoro aperto indicato. Fermati se la destinazione è il file principale o un altro albero.",
+    "Scrivi solo nella copia di lavoro aperta indicata. Interrompi se la destinazione è il file principale o un’altra copia.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "ID della copia di lavoro specificata",
   "flows.actionInput.office.sheet.write.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.sheet.write.rows.hint": "Righe dall’alto in basso, celle da sinistra a destra.",
@@ -6496,14 +6497,14 @@ export default {
     "Leggi solo gli estratti necessari per avviare e verificare l’attività.",
   "flows.actionInput.office.skill.read.unit.label": "Categoria della guida",
   "flows.actionInput.office.skill.read.unit.option.base": "Tabella intelligente",
-  "flows.actionInput.office.skill.read.unit.option.board": "Lavagne",
+  "flows.actionInput.office.skill.read.unit.option.board": "Lavagna",
   "flows.actionInput.office.skill.read.unit.option.core": "Operazioni di base",
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "Formule tra file",
   "flows.actionInput.office.skill.read.unit.option.embed": "Contenuti incorporati",
   "flows.actionInput.office.slide.add.at.hint":
     "Posizione della prima nuova diapositiva a partire da 1. Di norma in fondo.",
   "flows.actionInput.office.slide.add.expectedWorktree.hint":
-    "Scrivi solo nell’albero di lavoro aperto indicato. Fermati se la destinazione è il file principale o un altro albero.",
+    "Scrivi solo nella copia di lavoro aperta indicata. Interrompi se la destinazione è il file principale o un’altra copia.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "ID della copia di lavoro specificata",
   "flows.actionInput.office.slide.add.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.slide.add.slides.hint": "Elenca in ordine le diapositive da aggiungere.",
@@ -6530,7 +6531,7 @@ export default {
   "flows.actionInput.office.slide.change.to.hint": "Numero dopo lo spostamento, a partire da 1.",
   "flows.actionInput.office.slide.change.to.label": "Numero di pagina di destinazione",
   "flows.actionInput.office.slide.compile.expectedRevision.hint":
-    "Solo per modificare una presentazione esistente di cui conosci la revisione salvata esatta. Non usare date e ore o numeri di pagina.",
+    "Solo per modificare una presentazione esistente di cui conosci la revisione salvata esatta. Non usare timestamp o numeri di pagina.",
   "flows.actionInput.office.slide.compile.id.hint": "ID del file della presentazione di destinazione.",
   "flows.actionInput.office.slide.compile.notes.label": "Note del relatore",
   "flows.actionInput.office.slide.compile.svg.hint":
@@ -6601,11 +6602,11 @@ export default {
   "flows.actionInput.office.slide.read.titleRevision.hint": "Revisione salvata esatta della presentazione.",
   "flows.actionInput.office.template.builtin.gallery.kind.hint": "Scegli l’app di destinazione.",
   "flows.actionInput.office.template.builtin.gallery.kind.option.base": "Tabella intelligente",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Lavagne",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Lavagna",
   "flows.actionInput.office.template.builtin.gallery.kind.option.form": "Modulo",
   "flows.actionInput.office.template.builtin.hidden.kind.hint": "Filtro facoltativo per editor di destinazione.",
   "flows.actionInput.office.template.builtin.hidden.kind.option.base": "Tabella intelligente",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Lavagne",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Lavagna",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "Modulo",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
     "Restituisce solo le rimozioni che puoi gestire e i relativi destinatari.",
@@ -6620,7 +6621,7 @@ export default {
     "Solo gli amministratori possono includere i modelli archiviati, di norma esclusi.",
   "flows.actionInput.office.template.org.list.kind.hint": "Filtro facoltativo per tipo di file.",
   "flows.actionInput.office.template.org.list.kind.option.base": "Tabella intelligente",
-  "flows.actionInput.office.template.org.list.kind.option.board": "Lavagne",
+  "flows.actionInput.office.template.org.list.kind.option.board": "Lavagna",
   "flows.actionInput.office.template.org.list.managedOnly.hint":
     "Elenca solo i modelli che puoi gestire, anche di altri reparti autorizzati.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "Mostra solo i modelli che posso gestire",
@@ -6638,22 +6639,22 @@ export default {
     "Numero di versione di Drive, ad esempio la versione 2 vista all’approvazione del file.",
   "flows.actionInput.office.version.snapshot.id.hint": "Recupera l’ID del file di destinazione dall’elenco dei file.",
   "flows.actionInput.office.version.snapshot.inlineParts.hint":
-    "Incorpora i contenuti dei file di riferimento in una copia indipendente. Serve il permesso di esportare il file originale.",
+    "Incorpora i contenuti dei file di riferimento in una copia indipendente. Serve l’autorizzazione per esportare il file originale.",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "Includi i file incorporati",
   "flows.actionInput.office.version.snapshot.nativeRevision.hint":
     "Numero esatto della revisione collaborativa nativa di Univer da generare.",
   "flows.actionInput.office.version.snapshot.revision.hint": "Revisione fissa del contenuto, ID versione o collab:<N>.",
   "flows.actionInput.office.worktree.discard.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
   "flows.actionInput.office.worktree.discard.worktree.hint":
-    "ID dell’albero di lavoro dall’elenco degli alberi di lavoro.",
+    "ID della copia di lavoro dall’elenco delle copie di lavoro.",
   "flows.actionInput.office.worktree.get.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
-  "flows.actionInput.office.worktree.get.worktree.hint": "ID dell’albero di lavoro dall’elenco degli alberi di lavoro.",
+  "flows.actionInput.office.worktree.get.worktree.hint": "ID della copia di lavoro dall’elenco delle copie di lavoro.",
   "flows.actionInput.office.worktree.list.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
   "flows.actionInput.office.worktree.merge.expectedRevision.hint":
     "Revisione del documento principale su cui si basa la verifica.",
   "flows.actionInput.office.worktree.merge.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
   "flows.actionInput.office.worktree.merge.worktree.hint":
-    "ID dell’albero di lavoro dall’elenco degli alberi di lavoro.",
+    "ID della copia di lavoro dall’elenco delle copie di lavoro.",
   "flows.actionInput.office.worktree.open.fresh.hint": "Interrompi se hai già una revisione in corso.",
   "flows.actionInput.office.worktree.open.fresh.label": "Crea solo una nuova copia di lavoro",
   "flows.actionInput.office.worktree.open.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
@@ -6661,17 +6662,17 @@ export default {
     "Restituisce anche il documento unito completo. Cartelle di lavoro e presentazioni possono essere grandi.",
   "flows.actionInput.office.worktree.preview.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
   "flows.actionInput.office.worktree.preview.worktree.hint":
-    "ID dell’albero di lavoro dall’elenco degli alberi di lavoro.",
+    "ID della copia di lavoro dall’elenco delle copie di lavoro.",
   "flows.actionInput.office.worktree.review.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
   "flows.actionInput.office.worktree.review.note.hint": "Commenti per l’autore.",
   "flows.actionInput.office.worktree.review.worktree.hint":
-    "ID dell’albero di lavoro dall’elenco degli alberi di lavoro.",
+    "ID della copia di lavoro dall’elenco delle copie di lavoro.",
   "flows.actionInput.office.worktree.search.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
   "flows.actionInput.office.worktree.search.worktree.hint":
-    "ID dell’albero di lavoro dall’elenco degli alberi di lavoro.",
+    "ID della copia di lavoro dall’elenco delle copie di lavoro.",
   "flows.actionInput.office.worktree.submit.id.hint": "Recupera l’ID del documento dall’elenco dei file.",
   "flows.actionInput.office.worktree.submit.worktree.hint":
-    "ID dell’albero di lavoro dall’elenco degli alberi di lavoro.",
+    "ID della copia di lavoro dall’elenco delle copie di lavoro.",
   "flows.actionInput.option. ": "Spazio",
   "flows.actionInput.option.'": "Apice singolo",
   "flows.actionInput.option.,": "Virgola (,)",
@@ -6690,7 +6691,7 @@ export default {
   "flows.actionInput.option.a2a": "Comunicazione tra agenti (A2A)",
   "flows.actionInput.option.abandoned": "Abbandonato",
   "flows.actionInput.option.above": "Maggiore di",
-  "flows.actionInput.option.abstain": "Astenersi",
+  "flows.actionInput.option.abstain": "Astieniti",
   "flows.actionInput.option.accept": "Accetta",
   "flows.actionInput.option.accepted": "Accettato",
   "flows.actionInput.option.access": "Accesso",
@@ -6701,7 +6702,7 @@ export default {
   "flows.actionInput.option.actions": "Attività da svolgere",
   "flows.actionInput.option.active": "Valido",
   "flows.actionInput.option.add_field": "Aggiungi campo",
-  "flows.actionInput.option.add_options": "Aggiungi opzione",
+  "flows.actionInput.option.add_options": "Aggiungi opzioni",
   "flows.actionInput.option.add_sheet": "Aggiungi foglio",
   "flows.actionInput.option.add_table": "Aggiungi tabella",
   "flows.actionInput.option.adjusted": "Adattato",
@@ -6775,9 +6776,9 @@ export default {
   "flows.actionInput.option.ca-ES": "Catalano (Spagna)",
   "flows.actionInput.option.caldav": "Sincronizzazione del calendario (CalDAV)",
   "flows.actionInput.option.calendar": "Calendario",
-  "flows.actionInput.option.calendarEvent": "Eventi del calendario",
+  "flows.actionInput.option.calendarEvent": "Evento del calendario",
   "flows.actionInput.option.call": "Chiama",
-  "flows.actionInput.option.callback": "Chiamata di ritorno",
+  "flows.actionInput.option.callback": "Callback",
   "flows.actionInput.option.camera": "Fotocamera",
   "flows.actionInput.option.can": "Cilindro",
   "flows.actionInput.option.cancelled": "Annullato",
@@ -6789,21 +6790,21 @@ export default {
   "flows.actionInput.option.catchup": "Recupera quanto discusso",
   "flows.actionInput.option.cell": "Cella",
   "flows.actionInput.option.changes_requested": "Modifiche richieste",
-  "flows.actionInput.option.chart": "Grafici",
+  "flows.actionInput.option.chart": "Grafico",
   "flows.actionInput.option.chat": "Chat",
   "flows.actionInput.option.chat-bubble": "Fumetto",
   "flows.actionInput.option.chat.conversation": "Conversazione in chat",
-  "flows.actionInput.option.chat_message": "Messaggi di chat",
-  "flows.actionInput.option.chat_platform": "Piattaforme di chat",
+  "flows.actionInput.option.chat_message": "Messaggio di chat",
+  "flows.actionInput.option.chat_platform": "Piattaforma di chat",
   "flows.actionInput.option.chat_platform_reply": "Risposta sulla piattaforma di chat",
   "flows.actionInput.option.chat_space": "Spazio di chat",
   "flows.actionInput.option.chat_thread": "Discussione in chat",
   "flows.actionInput.option.checkbox": "Casella di controllo",
   "flows.actionInput.option.checkbox_grid": "Griglia di caselle di controllo",
   "flows.actionInput.option.checkboxes": "Scelta multipla",
-  "flows.actionInput.option.choice": "Seleziona",
+  "flows.actionInput.option.choice": "Scelta",
   "flows.actionInput.option.cited_qa": "Domande e risposte con citazioni",
-  "flows.actionInput.option.cli": "La riga di comando",
+  "flows.actionInput.option.cli": "Riga di comando",
   "flows.actionInput.option.close": "Chiudi",
   "flows.actionInput.option.closed": "Chiuso",
   "flows.actionInput.option.closing": "Chiusura in corso",
@@ -6829,7 +6830,7 @@ export default {
   "flows.actionInput.option.connector": "Connettore",
   "flows.actionInput.option.consulted": "Consultato",
   "flows.actionInput.option.contact": "Contatto",
-  "flows.actionInput.option.contacts": "Contatto",
+  "flows.actionInput.option.contacts": "Contatti",
   "flows.actionInput.option.contains": "Contiene",
   "flows.actionInput.option.content": "Contenuto",
   "flows.actionInput.option.contentManager": "Gestore dei contenuti",
@@ -6853,7 +6854,7 @@ export default {
   "flows.actionInput.option.date": "Data",
   "flows.actionInput.option.de-DE": "Tedesco (Germania)",
   "flows.actionInput.option.decided": "Deciso",
-  "flows.actionInput.option.decided_by_me": "Gestite da me",
+  "flows.actionInput.option.decided_by_me": "Deciso da me",
   "flows.actionInput.option.decider": "Editor",
   "flows.actionInput.option.decision": "Decisione",
   "flows.actionInput.option.decision_action": "Azione decisionale",
@@ -6862,16 +6863,16 @@ export default {
   "flows.actionInput.option.declined_by_person": "Rifiutato dalla persona",
   "flows.actionInput.option.default": "Predefinito",
   "flows.actionInput.option.delete": "Elimina",
-  "flows.actionInput.option.delete_columns": "Rimuovi colonna",
+  "flows.actionInput.option.delete_columns": "Elimina colonne",
   "flows.actionInput.option.delete_element": "Elimina elemento",
   "flows.actionInput.option.delete_field": "Elimina campo",
-  "flows.actionInput.option.delete_rows": "Rimuovi riga",
+  "flows.actionInput.option.delete_rows": "Elimina righe",
   "flows.actionInput.option.delete_sheet": "Elimina foglio",
   "flows.actionInput.option.delete_table": "Elimina tabella",
   "flows.actionInput.option.department": "Reparto",
-  "flows.actionInput.option.department_head": "Capo reparto",
+  "flows.actionInput.option.department_head": "Responsabile di reparto",
   "flows.actionInput.option.department_heads": "Responsabili di reparto",
-  "flows.actionInput.option.departments": "Reparto",
+  "flows.actionInput.option.departments": "Reparti",
   "flows.actionInput.option.desc": "Decrescente",
   "flows.actionInput.option.descending": "Decrescente",
   "flows.actionInput.option.designated": "Persone designate",
@@ -6905,9 +6906,9 @@ export default {
   "flows.actionInput.option.drafts": "Bozze",
   "flows.actionInput.option.drive": "Drive",
   "flows.actionInput.option.drive.file": "File di Drive",
-  "flows.actionInput.option.drive.folder": "Cartella del Drive",
-  "flows.actionInput.option.driveOrganize": "Organizza il Drive",
-  "flows.actionInput.option.drive_managers": "Gestori del Drive",
+  "flows.actionInput.option.drive.folder": "Cartella di Drive",
+  "flows.actionInput.option.driveOrganize": "Organizza Drive",
+  "flows.actionInput.option.drive_managers": "Gestori di Drive",
   "flows.actionInput.option.dropdown": "Elenco a discesa",
   "flows.actionInput.option.due": "Scadenza",
   "flows.actionInput.option.duplicate": "Duplicato",
@@ -7029,8 +7030,8 @@ export default {
   "flows.actionInput.option.jpg": "Immagine JPG",
   "flows.actionInput.option.kept": "Conservato",
   "flows.actionInput.option.keyword": "Parola chiave",
-  "flows.actionInput.option.knowledge.source": "Fonte di conoscenza",
-  "flows.actionInput.option.knowledge_fact": "Fatto della base di conoscenza",
+  "flows.actionInput.option.knowledge.source": "Fonte di conoscenze",
+  "flows.actionInput.option.knowledge_fact": "Fatto della knowledge base",
   "flows.actionInput.option.ko-KR": "Coreano (Corea del Sud)",
   "flows.actionInput.option.label": "Etichetta",
   "flows.actionInput.option.landscape": "Orizzontale",
@@ -7054,7 +7055,7 @@ export default {
   "flows.actionInput.option.manage": "Gestisci",
   "flows.actionInput.option.managed": "Modalità gestita",
   "flows.actionInput.option.manager": "Gestore",
-  "flows.actionInput.option.managers": "Gestore",
+  "flows.actionInput.option.managers": "Gestori",
   "flows.actionInput.option.manual": "Manuale",
   "flows.actionInput.option.master": "Schema",
   "flows.actionInput.option.mbox": "Archivio della casella di posta (MBOX)",
@@ -7127,7 +7128,7 @@ export default {
   "flows.actionInput.option.oppo": "OPPO",
   "flows.actionInput.option.ordered": "Elenco numerato",
   "flows.actionInput.option.org_admins": "Amministratori dell’organizzazione",
-  "flows.actionInput.option.org_roles": "Ruolo nell’organizzazione",
+  "flows.actionInput.option.org_roles": "Ruoli nell’organizzazione",
   "flows.actionInput.option.org_style": "Stile dell’organizzazione",
   "flows.actionInput.option.org_wide": "Intera organizzazione",
   "flows.actionInput.option.organization": "Organizzazione",
@@ -7150,11 +7151,11 @@ export default {
   "flows.actionInput.option.outside_write": "Scrittura esterna",
   "flows.actionInput.option.overdue": "In ritardo",
   "flows.actionInput.option.owner": "Proprietario",
-  "flows.actionInput.option.owners": "Proprietario",
+  "flows.actionInput.option.owners": "Proprietari",
   "flows.actionInput.option.owners_only": "Solo proprietari",
   "flows.actionInput.option.ows": "Open Workspace (OWS)",
   "flows.actionInput.option.page": "Pagina",
-  "flows.actionInput.option.paint-brush": "Penna",
+  "flows.actionInput.option.paint-brush": "Pennello",
   "flows.actionInput.option.palette": "Tavolozza",
   "flows.actionInput.option.panel": "Pannello",
   "flows.actionInput.option.paragraph": "Paragrafo",
@@ -7195,7 +7196,7 @@ export default {
   "flows.actionInput.option.primary_artifact": "Risultato principale",
   "flows.actionInput.option.private": "Privato",
   "flows.actionInput.option.proactive_message": "Messaggio proattivo",
-  "flows.actionInput.option.problem": "Domanda",
+  "flows.actionInput.option.problem": "Problema",
   "flows.actionInput.option.process": "Elabora",
   "flows.actionInput.option.production": "Ambiente di produzione",
   "flows.actionInput.option.professional": "Professionale",
@@ -7213,7 +7214,7 @@ export default {
   "flows.actionInput.option.purge": "Elimina definitivamente",
   "flows.actionInput.option.push": "Notifica push sul telefono",
   "flows.actionInput.option.question": "Domanda",
-  "flows.actionInput.option.questions": "Domanda",
+  "flows.actionInput.option.questions": "Domande",
   "flows.actionInput.option.queued": "In coda",
   "flows.actionInput.option.quiz": "Quiz",
   "flows.actionInput.option.range": "Intervallo di celle",
@@ -7271,7 +7272,7 @@ export default {
   "flows.actionInput.option.routine": "Attività di routine",
   "flows.actionInput.option.rtc.call": "Chiamata in tempo reale",
   "flows.actionInput.option.ru-RU": "Russo (Russia)",
-  "flows.actionInput.option.rule": "Regole",
+  "flows.actionInput.option.rule": "Regola",
   "flows.actionInput.option.running": "In esecuzione",
   "flows.actionInput.option.s3": "Archiviazione S3",
   "flows.actionInput.option.satisfied": "Soddisfatto",
@@ -7289,7 +7290,7 @@ export default {
   "flows.actionInput.option.self": "Conversazione con me stesso",
   "flows.actionInput.option.send": "Invia",
   "flows.actionInput.option.sent": "Inviato",
-  "flows.actionInput.option.sequential": "In ordine",
+  "flows.actionInput.option.sequential": "In sequenza",
   "flows.actionInput.option.set_body": "Imposta il corpo del testo",
   "flows.actionInput.option.set_color": "Imposta colore",
   "flows.actionInput.option.set_notes": "Imposta note",
@@ -7301,21 +7302,21 @@ export default {
   "flows.actionInput.option.shared-drives": "Drive condivisi",
   "flows.actionInput.option.shared-with-me": "Condivisi con me",
   "flows.actionInput.option.sheet": "Foglio",
-  "flows.actionInput.option.sheetCanvas": "Area di lavoro del foglio di lavoro",
-  "flows.actionInput.option.sheetGeneration": "Genera un foglio di lavoro",
+  "flows.actionInput.option.sheetCanvas": "Area del foglio di calcolo",
+  "flows.actionInput.option.sheetGeneration": "Genera un foglio di calcolo",
   "flows.actionInput.option.shield": "Scudo",
   "flows.actionInput.option.shiftForward": "Sposta a un orario successivo",
   "flows.actionInput.option.short_answer": "Risposta breve",
   "flows.actionInput.option.shorten": "Accorcia",
   "flows.actionInput.option.single": "Stesse pagine per tutte le lingue",
   "flows.actionInput.option.singleSelect": "Scelta singola",
-  "flows.actionInput.option.site": "Siti",
-  "flows.actionInput.option.sites.site": "Siti",
+  "flows.actionInput.option.site": "Sito",
+  "flows.actionInput.option.sites.site": "Sito",
   "flows.actionInput.option.sk-SK": "Slovacco (Slovacchia)",
-  "flows.actionInput.option.skill": "Competenze",
+  "flows.actionInput.option.skill": "Competenza",
   "flows.actionInput.option.skills": "Competenze",
   "flows.actionInput.option.skip": "Salta",
-  "flows.actionInput.option.skipped": "Ignorato",
+  "flows.actionInput.option.skipped": "Saltato",
   "flows.actionInput.option.slack": "Slack",
   "flows.actionInput.option.slide": "Diapositiva",
   "flows.actionInput.option.slide.element": "Elemento diapositiva",
@@ -7323,7 +7324,7 @@ export default {
   "flows.actionInput.option.slide.page": "Pagina della diapositiva",
   "flows.actionInput.option.smart_table": "Tabella intelligente",
   "flows.actionInput.option.smart_table_field": "Campo di tabella intelligente",
-  "flows.actionInput.option.smartdoc": "Documenti intelligenti",
+  "flows.actionInput.option.smartdoc": "Documento intelligente",
   "flows.actionInput.option.smooth": "Levigatura",
   "flows.actionInput.option.source": "Origine",
   "flows.actionInput.option.sources": "Fonti",
@@ -7356,12 +7357,12 @@ export default {
   "flows.actionInput.option.suggestRewrite": "Suggerisci una riscrittura",
   "flows.actionInput.option.suggestSlideTitle": "Suggerisci un titolo per la diapositiva",
   "flows.actionInput.option.suggestion": "Suggerimento",
-  "flows.actionInput.option.summaries": "Riepilogo",
+  "flows.actionInput.option.summaries": "Riepiloghi",
   "flows.actionInput.option.summarize": "Riassumi",
   "flows.actionInput.option.summarizeChat": "Riassumi la chat",
   "flows.actionInput.option.summarizeChatWithDocuments": "Riassumi la chat con i documenti",
   "flows.actionInput.option.summarizeConversation": "Riassumi la conversazione email",
-  "flows.actionInput.option.summarizeDriveDocument": "Riassumi il documento del Drive",
+  "flows.actionInput.option.summarizeDriveDocument": "Riassumi il documento di Drive",
   "flows.actionInput.option.summarizePassage": "Riassumi il brano",
   "flows.actionInput.option.summarizeSheet": "Riassumi il foglio",
   "flows.actionInput.option.summarizeSlide": "Riassumi la diapositiva",
@@ -7442,13 +7443,13 @@ export default {
   "flows.actionInput.option.webvtt": "Sottotitoli web (WebVTT)",
   "flows.actionInput.option.wecom": "WeCom",
   "flows.actionInput.option.weekly": "Ogni settimana",
-  "flows.actionInput.option.welcoming": "Ti diamo il benvenuto",
+  "flows.actionInput.option.welcoming": "Accogliente",
   "flows.actionInput.option.witch-hat": "Cappello da strega",
   "flows.actionInput.option.withdrawal": "Ritiro",
   "flows.actionInput.option.withdrawn": "Richiesta ritirata",
   "flows.actionInput.option.work": "Lavoro",
   "flows.actionInput.option.working": "In elaborazione",
-  "flows.actionInput.option.workspace": "Area di lavoro",
+  "flows.actionInput.option.workspace": "Spazio di lavoro",
   "flows.actionInput.option.write": "Scrittura",
   "flows.actionInput.option.wrong": "Errato",
   "flows.actionInput.option.xiaomi": "Xiaomi",
@@ -7488,7 +7489,7 @@ export default {
   "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
     "Coppie chiave-valore per gli attributi personalizzati della directory. Il valore null elimina la chiave.",
   "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
-    "Solo gli amministratori decidono se i membri senza privilegi vedono questa persona nelle ricerche e nelle schede della directory.",
+    "Solo gli amministratori possono decidere se questa persona è visibile ai membri ordinari nelle ricerche e nelle schede della directory.",
   "flows.actionInput.organization.directory.profile.update.location.hint":
     "Ufficio o sede di lavoro. Lascia vuoto o usa null per cancellare.",
   "flows.actionInput.organization.directory.profile.update.phone.hint":
@@ -7499,7 +7500,7 @@ export default {
     "Qualifica. Lascia vuoto o usa null per cancellare.",
   "flows.actionInput.organization.directory.profile.update.userId.hint": "ID utente del membro. Di norma il tuo.",
   "flows.actionInput.organization.group.browse.filter.hint":
-    "Visualizza i gruppi reperibili, quelli a cui partecipi o quelli che gestisci.",
+    "Visualizza i gruppi individuabili, quelli di cui fai parte o quelli che gestisci.",
   "flows.actionInput.organization.group.browse.filter.option.managed": "Gruppi che gestisco",
   "flows.actionInput.organization.group.browse.query.hint": "Cerca per nome, email o descrizione del gruppo.",
   "flows.actionInput.organization.group.create.avatarPng.hint": "Avatar del gruppo PNG di 96 × 96 pixel in Base64.",
@@ -7624,7 +7625,7 @@ export default {
   "flows.actionInput.projects.project.create.plan.featuredEvents.label": "Eventi in evidenza",
   "flows.actionInput.projects.project.create.plan.milestones.item.done.label": "Completato",
   "flows.actionInput.projects.project.create.plan.milestones.item.taskIds.label": "ID delle attività collegate",
-  "flows.actionInput.projects.project.create.plan.milestones.label": "Traguardo",
+  "flows.actionInput.projects.project.create.plan.milestones.label": "Traguardi",
   "flows.actionInput.projects.project.create.plan.objective.label": "Obiettivo del progetto",
   "flows.actionInput.projects.project.digest.summarize.label": "Genera un riepilogo della discussione",
   "flows.actionInput.projects.project.get.scheduleZone.hint":
@@ -7677,7 +7678,7 @@ export default {
   "flows.actionInput.projects.project.update.plan.featuredEvents.label": "Eventi in evidenza",
   "flows.actionInput.projects.project.update.plan.milestones.item.done.label": "Completato",
   "flows.actionInput.projects.project.update.plan.milestones.item.taskIds.label": "ID delle attività collegate",
-  "flows.actionInput.projects.project.update.plan.milestones.label": "Traguardo",
+  "flows.actionInput.projects.project.update.plan.milestones.label": "Traguardi",
   "flows.actionInput.projects.project.update.plan.objective.label": "Obiettivo del progetto",
   "flows.actionInput.recording.call.get.call.hint":
     "ID chiamata dai dettagli, dall’elenco delle chiamate o dall’esito dell’accesso alla riunione.",
@@ -7724,20 +7725,20 @@ export default {
   "flows.actionInput.region.residency.check.destination.hint":
     "Nome host di destinazione per l’invio, ad esempio api.example.com.",
   "flows.actionInput.region.residency.check.region.hint":
-    "Indica l’area geografica. Per archiviazione o elaborazione, se omessa vale quella della distribuzione attuale.",
+    "Indica l’area geografica. Per l’archiviazione o l’elaborazione, se omessa si usa quella della distribuzione attuale.",
   "flows.actionInput.rtc.call.end.call.hint":
     "ID chiamata dall’elenco, dalla notifica di chiamata in arrivo, da un evento o dall’app di origine.",
   "flows.actionInput.rtc.call.get.call.hint":
     "ID chiamata dall’elenco, dalla notifica di chiamata in arrivo, da un evento o dall’app di origine.",
   "flows.actionInput.rtc.call.get.stage.hint":
-    "I partecipanti ammessi possono richiedere solo persone legate al palco, mani alzate e richieste di accesso visibili. Di norma l’elenco è completo.",
+    "I partecipanti ammessi possono richiedere solo i partecipanti sul palco, le mani alzate e le richieste di accesso visibili. Di norma l’elenco è completo.",
   "flows.actionInput.rtc.call.invite.call.hint":
     "ID chiamata dall’elenco, dalla notifica di chiamata in arrivo, da un evento o dall’app di origine.",
-  "flows.actionInput.rtc.call.invite.user.hint": "ID utente del membro.",
+  "flows.actionInput.rtc.call.invite.user.hint": "ID utente del membro dello spazio di lavoro da invitare.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID chiamata dall’elenco, dalla notifica di chiamata in arrivo, da un evento o dall’app di origine.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":
-    "Dispositivo su cui lasciare la chiamata. Di norma tutti i tuoi dispositivi.",
+    "Dispositivo da scollegare dalla chiamata. Di norma tutti i tuoi dispositivi.",
   "flows.actionInput.rtc.call.leave.endpoint.label": "Dispositivo da scollegare dalla chiamata",
   "flows.actionInput.rtc.call.list.limit.hint": "20 per impostazione predefinita.",
   "flows.actionInput.rtc.call.update.call.hint":
@@ -7747,7 +7748,7 @@ export default {
   "flows.actionInput.rtc.hand.lower.hands.item.user.hint":
     "ID utente del partecipante nell’elenco della chiamata in corso.",
   "flows.actionInput.rtc.network.check.policy.hint":
-    "Criterio di trasporto ICE facoltativo. Scegli il relay per provare reti con la sola porta 443 aperta.",
+    "Criterio di trasporto ICE facoltativo. Scegli relay per testare reti con la sola porta 443 aperta.",
   "flows.actionInput.rtc.participant.admit.call.hint":
     "ID chiamata dall’elenco, dalla notifica di chiamata in arrivo, da un evento o dall’app di origine.",
   "flows.actionInput.rtc.participant.admit.participant.hint": "ID del partecipante dai dettagli della chiamata.",
@@ -7807,7 +7808,8 @@ export default {
   "flows.actionInput.sites.binding.query.fields.hint":
     "Seleziona i campi visibili per intestazione. Tutti per impostazione predefinita. Sono esclusi quelli nascosti.",
   "flows.actionInput.sites.binding.query.filters.hint": "I record devono soddisfare tutti i filtri dei campi visibili.",
-  "flows.actionInput.sites.binding.query.page.hint": "Le pagine partono da 1. Predefinita la prima pagina.",
+  "flows.actionInput.sites.binding.query.page.hint":
+    "Le pagine partono da 1. Prima pagina per impostazione predefinita.",
   "flows.actionInput.sites.binding.query.pageSize.hint": "50 record per pagina per impostazione predefinita.",
   "flows.actionInput.sites.binding.query.site.hint": "Trova l’ID del sito nell’elenco dei siti.",
   "flows.actionInput.sites.binding.query.sort.direction.hint": "Ordine crescente predefinito.",
@@ -7849,11 +7851,11 @@ export default {
   "flows.actionInput.sites.draft.update.settings.hint": "Aspetto del sito per questa versione.",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "Scegli una lingua supportata.",
   "flows.actionInput.sites.draft.update.settings.languages.hint":
-    "Si usa la scelta del visitatore, poi le preferenze e infine la lingua predefinita. prefix usa cartelle per lingua e la lingua predefinita se manca una pagina. single condivide le pagine. null cancella la dichiarazione.",
+    "Si usa la scelta del visitatore, poi le preferenze e infine la lingua predefinita. La modalità prefix usa cartelle per lingua e la lingua predefinita se manca una pagina. La modalità single condivide le pagine. null cancella la dichiarazione.",
   "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "Tag BCP 47 come en-US, fr-FR o ar-SA.",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "Percorso di file del sito o indirizzo HTTPS.",
   "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
-    "Percorso di pagina, indirizzo HTTPS o tipo e ID della risorsa dell’area di lavoro.",
+    "Percorso di pagina, indirizzo HTTPS o tipo e ID della risorsa dello spazio di lavoro.",
   "flows.actionInput.sites.draft.update.settings.theme.hint":
     "Nome del tema con colori (#rrggbb) e carattere personalizzabili.",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "Colore principale",
@@ -7901,7 +7903,7 @@ export default {
   "flows.actionInput.sites.project.create.template.option.advisor": "Consulente indipendente",
   "flows.actionInput.sites.project.create.template.option.blueprint": "Strumenti per sviluppatori",
   "flows.actionInput.sites.project.create.template.option.cinema": "Produzione cinematografica",
-  "flows.actionInput.sites.project.create.template.option.citrus": "Area di lavoro del gruppo",
+  "flows.actionInput.sites.project.create.template.option.citrus": "Spazio di lavoro del gruppo",
   "flows.actionInput.sites.project.create.template.option.crimson": "Studio di identità visiva",
   "flows.actionInput.sites.project.create.template.option.folio": "Portfolio fotografico",
   "flows.actionInput.sites.project.create.template.option.growth": "Crescita del pubblico",
@@ -7915,7 +7917,7 @@ export default {
   "flows.actionInput.sites.project.create.template.option.revenue": "Rapporto sui ricavi",
   "flows.actionInput.sites.project.create.template.option.services": "Servizi per il personale",
   "flows.actionInput.sites.project.create.template.option.studio": "Studio di architettura",
-  "flows.actionInput.sites.project.create.template.option.tower": "Immobili",
+  "flows.actionInput.sites.project.create.template.option.tower": "Immobiliare",
   "flows.actionInput.sites.project.create.template.option.type": "Curriculum da designer",
   "flows.actionInput.sites.project.create.template.option.valley": "Prodotto per il clima",
   "flows.actionInput.sites.project.get.site.hint":
@@ -7945,7 +7947,7 @@ export default {
     "Tutte le colonne sono mostrate come testo per impostazione predefinita. Per sceglierle copia le intestazioni della prima riga senza tradurle.",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "Valori selezionabili.",
   "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
-    "All’aggiunta il server inserisce mittente o ora. La pagina non può impostare questo campo.",
+    "All’aggiunta il server inserisce il mittente o l’ora. La pagina non può impostare questo campo.",
   "flows.actionInput.sites.proposal.create.content.fields.item.header.hint":
     "L’intestazione identifica il campo anche dopo aver inserito o spostato colonne.",
   "flows.actionInput.sites.proposal.create.content.fields.item.required.hint": "Campo obbligatorio del record.",
@@ -7957,7 +7959,7 @@ export default {
   "flows.actionInput.sites.proposal.create.content.hint":
     "Oggetto di collegamento con nome, file di origine, foglio e cella o intervallo di destinazione. Usa readwrite per gli input e read per ogni risultato di formula.",
   "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
-    "Percorso di pagina, indirizzo HTTPS o tipo e ID della risorsa dell’area di lavoro.",
+    "Percorso di pagina, indirizzo HTTPS o tipo e ID della risorsa dello spazio di lavoro.",
   "flows.actionInput.sites.proposal.create.content.items.label": "Elenco delle voci di navigazione",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "Percorso di file del sito o indirizzo HTTPS.",
   "flows.actionInput.sites.proposal.create.content.name.hint":
@@ -8077,9 +8079,9 @@ export default {
   "flows.actionInput.todos.item.list.view.hint":
     "Tutte le attività non ignorate per impostazione predefinita. Filtra per conferma, data, assegnazione, condivisione, stella o completamento.",
   "flows.actionInput.todos.item.list.view.option.assigned": "Assegnate a me",
-  "flows.actionInput.todos.item.list.view.option.open": "Aperto",
+  "flows.actionInput.todos.item.list.view.option.open": "Aperte",
   "flows.actionInput.todos.item.list.view.option.pending": "Da confermare",
-  "flows.actionInput.todos.item.list.view.option.shared": "Condivisi con me",
+  "flows.actionInput.todos.item.list.view.option.shared": "Condivise con me",
   "flows.actionInput.todos.item.list.view.option.undated": "Senza data",
   "flows.actionInput.todos.item.list.view.option.upcoming": "In programma",
   "flows.actionInput.todos.item.reopen.item.hint": "ID dell’attività nell’elenco delle attività.",
@@ -8126,10 +8128,10 @@ export default {
   "flows.actionInput.todos.list.delete.list.hint": "ID dell’elenco tra gli elenchi di attività.",
   "flows.actionInput.todos.list.share.list.hint": "ID dell’elenco tra gli elenchi di attività.",
   "flows.actionInput.todos.list.share.subject.hint":
-    "ID utente, gruppo o conversazione. I permessi della conversazione seguono le variazioni dei membri.",
+    "ID utente, gruppo o conversazione. Le autorizzazioni della conversazione seguono le variazioni dei membri.",
   "flows.actionInput.todos.list.unshare.list.hint": "ID dell’elenco tra gli elenchi di attività.",
   "flows.actionInput.todos.list.unshare.subject.hint":
-    "ID utente, gruppo o conversazione. I permessi della conversazione seguono le variazioni dei membri.",
+    "ID utente, gruppo o conversazione. Le autorizzazioni della conversazione seguono le variazioni dei membri.",
   "flows.actionInput.todos.list.update.list.hint": "ID dell’elenco tra gli elenchi di attività.",
   "flows.actionInput.transcription.transcript.file.preserveExisting.label": "Mantieni il documento esistente",
   "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
@@ -8173,7 +8175,7 @@ export default {
   "flows.actionInput.workbench.activity.list.to.hint":
     "Fine esclusa in millisecondi dall’epoca Unix. Le date oltre il periodo di conservazione dell’organizzazione sono escluse e il risultato è indicato come parziale.",
   "flows.actionInput.workbench.activity.summary.end.hint":
-    "Il giorno dopo l'ultimo. Per la settimana che inizia il 2026-11-30, inserisci 2026-12-07.",
+    "Il giorno dopo l’ultimo. Per la settimana che inizia il 2026-11-30, inserisci 2026-12-07.",
   "flows.actionInput.workbench.activity.summary.sources.hint": "Che cosa includere. Tutto, se lasciato vuoto.",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "Approvazioni",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "Attività",
@@ -8240,33 +8242,33 @@ export default {
   "flows.actionInput.workspace.subscription.create.types.hint":
     "Scegli un evento, tutti quelli di un modulo o tutti gli eventi.",
   "flows.actionInput.workspace.subscription.create.types.label": "Tipi di eventi",
-  "flows.actionInput.workspace.subscription.delete.id.label": "ID dell’abbonamento",
-  "flows.actionInput.workspace.subscription.get.id.label": "ID dell’abbonamento",
+  "flows.actionInput.workspace.subscription.delete.id.label": "ID sottoscrizione",
+  "flows.actionInput.workspace.subscription.get.id.label": "ID sottoscrizione",
   "flows.actionInput.workspace.subscription.list.before.hint": "ID dell’ultima sottoscrizione della pagina precedente.",
   "flows.actionInput.workspace.subscription.list.before.label": "Ultima sottoscrizione della pagina precedente",
   "flows.actionInput.workspace.subscription.list.kind.label": "Tipo di sottoscrizione",
-  "flows.actionInput.workspace.subscription.list.kind.option.callback": "Chiamata di ritorno",
+  "flows.actionInput.workspace.subscription.list.kind.option.callback": "Callback",
   "flows.actionInput.workspace.subscription.list.kind.option.subscription": "Sottoscrizione agli eventi",
   "flows.actionInput.workspace.subscription.list.limit.label": "Numero massimo di risultati",
   "flows.actionInput.workspace.subscription.list.state.label": "Stato della sottoscrizione",
-  "flows.actionInput.workspace.subscription.list.state.option.active": "Attivato",
-  "flows.actionInput.workspace.subscription.list.state.option.ended": "Terminato",
+  "flows.actionInput.workspace.subscription.list.state.option.active": "Attiva",
+  "flows.actionInput.workspace.subscription.list.state.option.ended": "Terminata",
   "flows.actionInput.workspace.subscription.list.state.option.paused": "In pausa",
-  "flows.actionInput.workspace.subscription.rotate.id.label": "ID dell’abbonamento",
+  "flows.actionInput.workspace.subscription.rotate.id.label": "ID sottoscrizione",
   "flows.actionInput.workspace.subscription.test.callback.hint":
     "Al termine dell’attività si invia una notifica firmata a questo indirizzo HTTPS. La chiave di firma viene restituita una sola volta.",
   "flows.actionInput.workspace.subscription.test.callback.label": "URL di callback",
-  "flows.actionInput.workspace.subscription.test.id.label": "ID dell’abbonamento",
+  "flows.actionInput.workspace.subscription.test.id.label": "ID sottoscrizione",
   "flows.actionInput.workspace.subscription.update.address.hint":
     "Indirizzo HTTPS raggiungibile dal server. Gli indirizzi interni richiedono l’autorizzazione dell’ambiente.",
   "flows.actionInput.workspace.subscription.update.address.label": "Indirizzo di ricezione",
   "flows.actionInput.workspace.subscription.update.description.label": "Descrizione della sottoscrizione",
-  "flows.actionInput.workspace.subscription.update.id.label": "ID dell’abbonamento",
+  "flows.actionInput.workspace.subscription.update.id.label": "ID sottoscrizione",
   "flows.actionInput.workspace.subscription.update.resource.hint":
     "Solo eventi relativi alla risorsa indicata, come nuovi file in una cartella.",
   "flows.actionInput.workspace.subscription.update.resource.label": "Risorsa collegata",
   "flows.actionInput.workspace.subscription.update.state.label": "Stato della sottoscrizione",
-  "flows.actionInput.workspace.subscription.update.state.option.active": "Attivato",
+  "flows.actionInput.workspace.subscription.update.state.option.active": "Attiva",
   "flows.actionInput.workspace.subscription.update.state.option.paused": "In pausa",
   "flows.actionInput.workspace.subscription.update.types.hint":
     "Scegli un evento, tutti quelli di un modulo o tutti gli eventi.",

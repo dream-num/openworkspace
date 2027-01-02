@@ -3,20 +3,21 @@ export default {
   "region.finding.elsewhere":
     "I dati si trovano in {source} e questa distribuzione in {home}. Richiedi il trasferimento dalla distribuzione che conserva i dati.",
   "region.finding.idle": "Nessuna attività in corso nell’organizzazione.",
-  "region.finding.missing": "Archiviazione richiesta non registrata nell’area {target}: {storage}.",
+  "region.finding.missing": "Archiviazione richiesta non registrata nella regione {target}: {storage}.",
   "region.finding.none": "Nessun fornitore ha indicato dove archivia o elabora i dati.",
   "region.finding.outside":
-    "Dopo il trasferimento il criterio di residenza escluderebbe i fornitori seguenti: {providers}.",
-  "region.finding.policy": "Il criterio di residenza consente l’archiviazione dei dati nell’area {target}.",
+    "Dopo il trasferimento il criterio di residenza escluderebbe i seguenti fornitori: {providers}.",
+  "region.finding.policy": "Il criterio di residenza consente l’archiviazione dei dati nella regione {target}.",
   "region.finding.providers": "Dopo il trasferimento tutti i fornitori rispetteranno ancora il criterio di residenza.",
-  "region.finding.same": "L’organizzazione appartiene già all’area {target}.",
+  "region.finding.same": "L’organizzazione appartiene già alla regione {target}.",
   "region.finding.source": "I dati dell’organizzazione si trovano qui, in {source}.",
-  "region.finding.target": "Archiviazione nell’area {target}: {storage}.",
+  "region.finding.target": "Archiviazione nella regione {target}: {storage}.",
   "region.finding.tasks":
-    "Attività in corso: {count, plural, other {#}}. Verranno sospese durante il passaggio e riprenderanno subito dopo.",
+    "{count, plural, one {# attività dell’organizzazione è in corso. Verrà sospesa durante il passaggio e riprenderà subito dopo.} other {# attività dell’organizzazione sono in corso. Verranno sospese durante il passaggio e riprenderanno subito dopo.}}",
   "region.finding.transport":
-    "Questa distribuzione a singola area non consente trasferimenti tra aree. Ogni area richiede una cella con archivi propri.",
-  "region.finding.unregistered": "L’amministratore della distribuzione deve prima registrare l’area {target}.",
+    "Questa distribuzione gestisce una sola regione e non consente trasferimenti verso altre regioni. Più regioni richiedono celle separate, ciascuna con i propri archivi.",
+  "region.finding.unregistered":
+    "La regione {target} non è registrata. Deve prima registrarla un amministratore della distribuzione.",
   "region.operations.complete": "Ogni lingua dell’interfaccia dispone di testi propri.",
   "region.operations.fallback":
     "L’ambiente non gestisce i formati di {tags}. Numeri e date usano formati alternativi. Esegui Node.js con ICU completo.",
@@ -29,7 +30,7 @@ export default {
   "region.operations.moves": "È possibile spostare le organizzazioni in un’altra regione.",
   "region.operations.noMoves":
     "Questa installazione usa una sola regione. È possibile pianificare uno spostamento ma non avviarlo.",
-  "region.operations.none": "Nessun modulo ha dichiarato fornitori esterni agli archivi dell’area di lavoro.",
+  "region.operations.none": "Nessun modulo ha dichiarato fornitori esterni agli archivi dello spazio di lavoro.",
   "region.operations.providerFailure":
     "{modules} non ha potuto indicare dove i fornitori archiviano ed elaborano i dati. {reason}",
   "region.operations.providers":
@@ -46,15 +47,15 @@ export default {
   "region.policy.home":
     "I dati si trovano in {region} e questa distribuzione in {home}. Qui non è possibile {action, select, store {archiviare} other {elaborare}} i dati.",
   "region.policy.moving":
-    "Trasferimento dell’organizzazione nell’area {region} in corso. Archiviazione, elaborazione e invio dei dati sono sospesi fino alla fine del passaggio.",
+    "Trasferimento dell’organizzazione nella regione {region} in corso. Archiviazione, elaborazione e invio dei dati sono sospesi fino alla fine del passaggio.",
   "region.policy.restricted":
-    "Non è consentito {action, select, store {archiviare} other {elaborare}} i dati dell’organizzazione in {region}. Il criterio consente solo {own}{otherRegions, select, yes { e {permitted}} other {}}.",
+    "Non è consentito {action, select, store {archiviare} other {elaborare}} i dati dell’organizzazione nella regione {region}. Il criterio consente {own}{otherRegions, select, yes { e {permitted}} other { e nessun’altra regione}}.",
   "region.policy.send":
-    "Destinazione vietata per i dati dell’organizzazione: {kind, select, region {l’area {target}} other {{target}}}. Destinazioni esterne consentite dal criterio: {outside, select, yes {{permitted}} other {nessuna}}.",
+    "Destinazione vietata per i dati dell’organizzazione: {kind, select, region {la regione {target}} other {{target}}}. Destinazioni esterne consentite dal criterio: {outside, select, yes {{permitted}} other {nessuna}}.",
   "region.policy.unavailable":
     "Impossibile verificare dove è consentito {action, select, store {archiviare} process {elaborare} other {inviare}} i dati. Operazione interrotta. {reason}",
   "region.policy.unknown":
-    "La distribuzione non riconosce l’area {region} dell’organizzazione. I dati non saranno utilizzati finché un operatore non registrerà l’area.",
+    "La distribuzione non riconosce la regione {region} dell’organizzazione. I dati non saranno utilizzati finché un operatore non registrerà la regione.",
   "region.policy.unspecified":
     "Il criterio di residenza dei dati limita le destinazioni, ma non ne è stata indicata alcuna.",
   "region.refusal.region": "Non esiste nessuna regione {region}.",

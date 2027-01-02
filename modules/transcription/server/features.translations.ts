@@ -10,7 +10,7 @@ export default {
     },
     "transcription.meetings": {
       name: "轉錄會議錄音",
-      description: "應要求將已錄製的麥克風音訊傳送給所選語音模型，或在組織啟用錄製後轉錄時自動傳送。",
+      description: "依要求將已錄製的麥克風音訊傳送給所選語音辨識模型，或在機構啟用錄製後自動轉錄時傳送。",
     },
   },
   "zh-HK": {
@@ -28,12 +28,12 @@ export default {
     "transcription.live": {
       name: "通話のリアルタイム字幕",
       description:
-        "リアルタイム字幕、音声通訳、許可された会議エージェントのために、マイク音声を選択した音声認識モデルへ送ります。字幕翻訳と音声通訳には別々のモデルを使います。",
+        "リアルタイム字幕、同時通訳、または許可された会議エージェントのために、マイク音声を選択した音声認識モデルへ送信します。字幕翻訳と同時通訳にはそれぞれ別のモデルを設定します。",
     },
     "transcription.meetings": {
       name: "会議の録音の文字起こし",
       description:
-        "依頼時、または組織が録音後の文字起こしを有効にしている場合は自動で、録音したマイク音声を選択した音声モデルに送信します。",
+        "録音したマイク音声を、必要に応じて選択した音声認識モデルに送信します。組織で録音後の自動文字起こしが有効な場合も自動で送信されます。",
     },
   },
   "ko-KR": {
@@ -103,7 +103,7 @@ export default {
         "Invia l’audio del microfono al modello di riconoscimento vocale per sottotitoli in tempo reale, interpretazione o un agente di riunione autorizzato. Traduzione dei sottotitoli e interpretazione usano modelli distinti.",
     },
     "transcription.meetings": {
-      name: "Trascrivi registrazioni delle riunioni",
+      name: "Trascrizione delle registrazioni delle riunioni",
       description:
         "Invia l’audio registrato dal microfono al modello vocale scelto su richiesta o automaticamente se l’organizzazione attiva la trascrizione dopo la registrazione.",
     },
@@ -117,14 +117,14 @@ export default {
     "transcription.meetings": {
       name: "Transcrever gravações de reuniões",
       description:
-        "Envia o áudio gravado do microfone ao modelo de voz selecionado a pedido ou automaticamente se a organização ativar a transcrição após a gravação.",
+        "Envia o áudio gravado do microfone ao modelo de voz selecionado sob demanda ou automaticamente, caso a organização ative a transcrição após a gravação.",
     },
   },
   "ru-RU": {
     "transcription.live": {
       name: "Субтитры в реальном времени в звонках",
       description:
-        "Отправляет звук микрофона выбранной модели распознавания речи для живых субтитров, устного перевода или уполномоченного агента встречи. Для перевода субтитров и устного перевода нужны отдельные модели.",
+        "Отправляет звук с микрофона выбранной модели распознавания речи для субтитров в реальном времени, синхронного перевода или уполномоченного агента встречи. Для перевода субтитров и озвучивания синхронного перевода настраиваются отдельные модели.",
     },
     "transcription.meetings": {
       name: "Расшифровка записей встреч",
@@ -136,7 +136,7 @@ export default {
     "transcription.live": {
       name: "Napisy na żywo podczas rozmów",
       description:
-        "Wysyła dźwięk mikrofonu do wybranego modelu rozpoznawania mowy na potrzeby napisów na żywo, tłumaczenia ustnego lub uprawnionego agenta spotkania. Tłumaczenie napisów i tłumaczenie ustne używają osobnych modeli.",
+        "Wysyła dźwięk z mikrofonu do wybranego modelu rozpoznawania mowy na potrzeby napisów na żywo, tłumaczenia ustnego lub uprawnionego agenta spotkania. Modele do tłumaczenia napisów i tłumaczenia ustnego konfiguruje się osobno.",
     },
     "transcription.meetings": {
       name: "Transkrypcja nagrań spotkań",
@@ -148,7 +148,7 @@ export default {
     "transcription.live": {
       name: "Živé titulky v hovoroch",
       description:
-        "Odošle zvuk mikrofónu vybranému modelu rozpoznávania reči pre živé titulky, tlmočenie alebo povereného agenta stretnutia. Preklad titulkov a tlmočenie využívajú samostatné modely.",
+        "Odošle zvuk z mikrofónu vybranému modelu rozpoznávania reči pre živé titulky, tlmočenie alebo povereného agenta stretnutia. Modely na preklad titulkov a tlmočenie sa nastavujú samostatne.",
     },
     "transcription.meetings": {
       name: "Prepis nahrávok stretnutí",
@@ -160,7 +160,7 @@ export default {
     "transcription.live": {
       name: "Teks langsung dalam panggilan",
       description:
-        "Mengirim audio mikrofon ke model pengenalan ucapan untuk teks langsung, interpretasi suara, atau agen rapat berwenang. Terjemahan teks dan interpretasi suara memakai model terpisah.",
+        "Mengirim audio mikrofon ke model pengenalan ucapan untuk teks langsung, interpretasi suara, atau agen rapat yang berwenang. Terjemahan teks dan interpretasi suara menggunakan model terpisah.",
     },
     "transcription.meetings": {
       name: "Transkripsi rekaman rapat",
@@ -182,14 +182,14 @@ export default {
   },
   "ar-SA": {
     "transcription.live": {
-      name: "التسميات التوضيحية المباشرة للمكالمات",
+      name: "النصوص التوضيحية المباشرة للمكالمات",
       description:
-        "يرسل صوت الميكروفون إلى نموذج التعرّف على الكلام المحدد للتسميات المباشرة أو الترجمة الصوتية أو وكيل اجتماع مخوّل. تستخدم ترجمة التسميات والترجمة الصوتية نموذجين منفصلين.",
+        "يرسل صوت الميكروفون إلى نموذج التعرّف على الكلام المحدّد للنصوص التوضيحية المباشرة أو الترجمة الفورية أو وكيل اجتماع مخوّل. تُضبط نماذج منفصلة لترجمة النصوص التوضيحية وللترجمة الصوتية الفورية.",
     },
     "transcription.meetings": {
-      name: "نسخ تسجيلات الاجتماعات",
+      name: "التفريغ النصي لتسجيلات الاجتماعات",
       description:
-        "يرسل صوت الميكروفون المسجّل إلى النموذج الصوتي المحدد عند الطلب أو تلقائيًا إذا فعّلت المؤسسة النسخ بعد التسجيل.",
+        "يرسل صوت الميكروفون المسجّل إلى نموذج التعرّف على الكلام المحدّد عند الطلب، أو تلقائيًا إذا فعّلت المؤسسة التفريغ النصي بعد التسجيل.",
     },
   },
   "fa-IR": {

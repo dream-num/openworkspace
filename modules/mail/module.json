@@ -9,7 +9,7 @@
     },
     "zh-TW": {
       "name": "郵件",
-      "description": "收發機構郵件，以會話串、標籤和搜尋整理信件。"
+      "description": "收發機構郵件，以會話群組、標籤和搜尋整理信件。"
     },
     "ja-JP": {
       "name": "メール",
@@ -29,7 +29,7 @@
     },
     "es-ES": {
       "name": "Correo",
-      "description": "Organiza el correo de la organización por conversaciones y etiquetas, y busca mensajes."
+      "description": "Correo electrónico para la organización: conversaciones, etiquetas y búsqueda."
     },
     "pt-BR": {
       "name": "E-mail",
@@ -65,7 +65,7 @@
     },
     "id-ID": {
       "name": "Email",
-      "description": "Email organisasi dengan percakapan, label, dan penelusuran."
+      "description": "Email organisasi dengan percakapan, label, dan pencarian."
     },
     "vi-VN": {
       "name": "Thư",

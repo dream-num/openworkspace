@@ -148,7 +148,7 @@ test("security scores use the selected digits on screen and in the accessible na
   const score = page.locator(".sp-gauge-value");
   await expect(score).toHaveText(/^[\u0660-\u0669]+$/);
   await expect(page.locator(".sp-gauge")).toHaveAccessibleName(
-    "セキュリティ スコア：\u0661\u0660\u0660 点中 " + (await score.textContent()) + " 点",
+    "セキュリティスコア：\u0661\u0660\u0660 点中 " + (await score.textContent()) + " 点",
   );
   await expect(page.locator(".sp-metric strong").first()).toHaveText(/^[\u0660-\u0669]+$/);
 

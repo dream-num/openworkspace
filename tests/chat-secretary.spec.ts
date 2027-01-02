@@ -394,7 +394,7 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     const filePreview = review.getByTestId("resource-card");
     await expect(filePreview).toContainText("Launch notes");
     await expect(filePreview.getByRole("link")).toHaveAttribute("target", "_blank");
-    await expect(filePreview.getByRole("button")).toHaveAccessibleName("Copy the link of Launch notes");
+    await expect(filePreview.getByRole("button")).toHaveAccessibleName("Copy link to Launch notes");
     const cover = filePreview.locator(".ow-rc-compact-cover");
     await expect(cover.locator("img, .ow-rc-miniature svg")).toBeVisible();
     const openingDraft = page.waitForEvent("popup");
@@ -508,7 +508,7 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await expect(preview.locator(".ch-post-asset")).toHaveCount(3);
     const second = preview.locator(".ch-copyable").nth(1);
     await second.hover();
-    await second.getByRole("button", { name: "Copy the link of Speakers" }).click();
+    await second.getByRole("button", { name: "Copy link to Speakers" }).click();
     await expect(second.getByRole("button")).toHaveAccessibleName("Link copied");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(materials[1]);
     await expect(permissions).toHaveCount(1);

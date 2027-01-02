@@ -2,22 +2,22 @@ export default {
   "notifications.digest.account":
     "{count, plural, zero {لم تُجمع عناصر} one {جُمع عنصر واحد للعلم أو مطوي} two {جُمع عنصران للعلم أو مطويان} few {جُمعت # عناصر للعلم أو مطوية} many {جُمع # عنصرًا للعلم أو مطويًا} other {جُمع # عنصر للعلم أو مطوي}}.",
   "notifications.notice.delivery.upgrade":
-    "توقف الإرسال بعد الترقية لتعذر التحقق من قائمة المستلمين الأصلية. تحقق ممن تلقى الإعلان قبل إعادة الإرسال.",
+    "توقّف الإرسال أثناء الترقية لتعذّر التحقق من قائمة المستلمين الأصلية. تحقّق ممّن تلقّى الإعلان قبل إعادة الإرسال.",
   "notifications.notice.delivery.audience": "تغيّرت قائمة المستلمين. راجع الإعلان مرة أخرى.",
   "notifications.notice.delivery.author": "لم يعد بإمكان المؤلف إرسال إعلانات.",
   "notifications.notice.delivery.cancelled": "أُلغي الإرسال.",
   "notifications.notice.delivery.stopped": "توقف الإرسال. راجع الأذونات والإعلان قبل إعادة المحاولة.",
   "notifications.request.fileReview": "طلب منك {who} الموافقة على الملف «{name}» (الإصدار {version})",
-  "notifications.request.review": "طلب {who} مراجعة التغييرات في «{name}»",
+  "notifications.request.review": "طلب {who} مراجعة «{name}»",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "تم التسليم: {title}",
   "notifications.call.missed": "مكالمة فائتة من {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "يتصل بك {actor}",
   "notifications.chat.title":
-    "{reason, select, direct {أرسل إليك {actor} رسالة} mention {أشار إليك {actor} في المحادثة} thread {ردّ {actor} في سلسلة محادثات تتابعها} other {نشر {actor} رسالة}}",
+    "{reason, select, direct {أرسل إليك {actor} رسالة} mention {أشار إليك {actor} في الدردشة} thread {ردّ {actor} في سلسلة محادثة تتابعها} other {نشر {actor} رسالة}}",
   "notifications.chat.unnamed":
-    "{reason, select, direct {رسالة خاصة جديدة} mention {أُشير إليك في المحادثة} thread {ردّ جديد في سلسلة محادثات تتابعها} other {رسالة جديدة في المحادثة}}",
+    "{reason, select, direct {رسالة خاصة جديدة} mention {أُشير إليك في الدردشة} thread {ردّ جديد في سلسلة محادثة تتابعها} other {رسالة جديدة في الدردشة}}",
   "notifications.commentAdded": "أضاف {actor} تعليقًا على ملف تتابعه",
   "notifications.commentReply": "ردّ {actor} على تعليقك",
   "notifications.delegateNeedsAccess": "اختر زميلًا لديه صلاحية التعامل مع هذا العنصر.",
@@ -59,5 +59,5 @@ export default {
   "notifications.attention.reason.handedOver": "سلّمه إليك {person}.",
   "notifications.attention.reason.handedOverNote": "سلّمه إليك {person}: {note}",
   "notifications.attention.reason.escalated":
-    "لم يتعامل أحد مع هذا خلال {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+    "لم يتعامل أحد مع هذا خلال {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}}.",
 };

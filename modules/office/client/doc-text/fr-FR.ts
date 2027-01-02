@@ -58,7 +58,7 @@ export default {
     beforeTax: "Hors taxes",
     schedule: "Calendrier de livraison",
     approval: "19 août   /   Valider la liste des prises de vue et réserver les deux journées.",
-    selection: "27 août   /   Choisir 24 clichés sur les planches-contacts. Regrouper les remarques en un seul envoi.",
+    selection: "27 août   /   Choisir 24 clichés sur les planches contact. Regrouper les remarques en un seul envoi.",
     transfer: "4 sept.   /   Recevoir par transfert privé les TIFF en pleine résolution et les JPEG pour le Web.",
     book: "Réservation",
     booking:
@@ -88,7 +88,7 @@ export default {
       "Sur les 960 nouveaux clients du stand, 298 ont repassé commande dans les 30 jours. À la gare, nous avons vendu tout le stock de packs de six avant midi à deux reprises.",
     experiment: "Essai de septembre",
     budget:
-      "Réaffecter 1 200 $ de la recherche à deux dégustations le samedi. Garder le prix du pack de six et utiliser un code promotionnel distinct par emplacement.",
+      "Réaffecter 1 200 $ de la recherche à deux dégustations le samedi. Maintenir le prix du pack de six et utiliser un code promotionnel distinct par emplacement.",
     owner: "Responsable",
     action: "Action",
     due: "Échéance",
@@ -188,10 +188,10 @@ export default {
     hall: "Billetterie",
     underway: "En cours",
     east: "Porte est",
-    waiting: "Accès en attente",
+    waiting: "En attente d’accès",
     risks: "Risques de retard",
     delay:
-      "La porte est reste fermée pendant l’inspection de la grue. Si l’accès reste bloqué après le 11 juin, les installateurs finiront d’abord les quatre panneaux de la billetterie.",
+      "La porte est reste fermée pendant l’inspection de la grue. Si l’accès est encore bloqué après le 11 juin, les installateurs finiront d’abord les quatre panneaux de la billetterie.",
     actions: "Trois prochaines actions",
     permit: "Confirmer l’autorisation d’accès avec la capitainerie.   /   Jo, 10 juin",
     map: "Vérifier le nouveau plan à hauteur de fauteuil roulant.   /   Iris, 11 juin",
@@ -221,7 +221,7 @@ export default {
     subject: "Relevé de la salle de lecture",
     greeting: "Madame,",
     visit:
-      "Merci d’avoir fait visiter la bibliothèque à notre équipe la semaine dernière. Je vous confirme notre passage dans la salle de lecture est le mardi 24 mars de 8 h à 10 h.",
+      "Merci d’avoir fait visiter la bibliothèque à notre équipe la semaine dernière. Je vous confirme notre passage dans la salle de lecture Est le mardi 24 mars, de 8 h à 10 h.",
     survey:
       "Deux techniciens mesureront les baies vitrées et relèveront l’emplacement des prises existantes. Nous pourrons terminer avant l’ouverture de la salle. Les tables et les rayonnages peuvent rester en place.",
     followUp:
@@ -370,7 +370,7 @@ export default {
     baristas: "Deux baristas essaient la nouvelle machine",
     opening: "À partir du 5 septembre, venez à deux pour la dégustation du samedi.",
     tasting:
-      "Ce matin, nous avons préparé notre premier expresso sur la nouvelle machine. Venez goûter le même café préparé de trois façons. Six places au comptoir et un carnet pour chaque participant vous attendent.",
+      "Ce matin, nous avons tiré notre premier expresso sur la nouvelle machine. Venez goûter le même café préparé de trois façons. Six places au comptoir et un carnet pour chaque participant vous attendent.",
     shop: "Sur place",
     home: "À la maison",
     next: "Le mois prochain",
@@ -379,7 +379,7 @@ export default {
     workshop: "Apportez votre moulin à notre atelier d’octobre.",
     reserve: "Réserver une place",
     booking:
-      "Indiquez le samedi choisi et le nombre de participants à cup@counter.example. Les dégustations commencent à 10 h et durent 45 minutes.",
+      "Écrivez à cup@counter.example en indiquant le samedi choisi et le nombre de participants. Les dégustations commencent à 10 h et durent 45 minutes.",
   },
   operating: {
     masthead: "NORTHLINE    /    EXPLOITATION                          09   /   2026",
@@ -410,7 +410,7 @@ export default {
     date: "Vendredi 12 juin 2026     /     de 10 h à 12 h",
     greeting: "Chère Kira,",
     invitation:
-      "Nous t’invitons à découvrir en avant-première les nouvelles salles de lecture de West Bay. Tes premières esquisses du port nous ont guidés pour placer chaque bureau. Nous aimerions te montrer la vue sur place.",
+      "Nous vous invitons à découvrir en avant-première les nouvelles salles de lecture de West Bay. Vos premières esquisses du port nous ont guidés pour placer chaque bureau. Nous aimerions vous montrer la vue sur place.",
     programme:
       "Retrouvons-nous à dix heures sur la terrasse autour d’un café. À dix heures et demie, les architectes nous feront visiter le bâtiment, puis nous déjeunerons dans la cour.",
     closing: "Merci encore,   Jo Hart     /     Direction du studio",

@@ -69,7 +69,7 @@ test("a library type can publish an upload that a member finds, previews and cop
       mimeType: "text/plain",
       buffer: Buffer.from("Morning count\nWe spotted nine swifts."),
     });
-    await admin.getByLabel(/I can share this content/).check();
+    await admin.getByLabel(/I have the rights to share this content/).check();
     await admin.getByRole("button", { name: "Publish template" }).click();
     await expect(admin.getByRole("table", { name: "Organization template gallery" })).toContainText(title);
 
@@ -326,7 +326,7 @@ test("a mixed upload keeps successful files exactly once and supports replacemen
       .getByLabel("Upload a template file")
       .setInputFiles([textFile("East", "Morning count"), textFile("Empty", ""), textFile("West", "Evening count")]);
     const dialog = admin.getByRole("dialog");
-    await dialog.getByLabel(/I can share this content/).check();
+    await dialog.getByLabel(/I have the rights to share this content/).check();
     await dialog.getByRole("button", { name: "Publish 3 templates" }).click();
     const retry = dialog.getByRole("button", { name: "Retry failed files" });
     await expect(retry).toBeEnabled();
@@ -344,7 +344,7 @@ test("a mixed upload keeps successful files exactly once and supports replacemen
     }
     await east.getByRole("button", { name: "Edit", exact: true }).click();
     await dialog.getByLabel("Replace content (optional)").setInputFiles(textFile("Revised", "Revised count"));
-    await dialog.getByLabel(/I can share this content/).check();
+    await dialog.getByLabel(/I have the rights to share this content/).check();
     await dialog.getByRole("button", { name: "Save changes" }).click();
     await expect(dialog).toHaveCount(0);
     const list = await call<{ title: string; preview: string }[]>(admin, "office.template.org.list");

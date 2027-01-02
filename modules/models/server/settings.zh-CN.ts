@@ -63,7 +63,7 @@ export default {
   "models.budget.replay": {
     label: "AI 模型：每月沙箱回放预算（美元）",
     description:
-      "专门用于 AI 配置发布沙箱回放的月度花费硬上限。每次回放预览前都会显示该预算状态，并在回放前与回放过程中强制执行。未设置时不单独限制回放线路。",
+      "专门用于 AI 配置发布沙箱回放的月度花费硬上限。每次回放预览前都会显示该预算状态，并在回放前与回放过程中强制执行。未设置时不单独限制沙箱回放。",
   },
   "models.budget.warnPercent": {
     label: "AI 模型：提醒阈值（预算的百分比）",
@@ -73,7 +73,7 @@ export default {
   "models.features.withheld": {
     label: "不提供的 AI 功能",
     description:
-      "本部署的任何组织都不能开启的 AI 功能，按 ID 列出（例如 copilot.assistant）。已开启的此类功能会停止服务。其他功能均由各组织在 管理 › 应用 › AI 模型与策略 › 功能 中自行开启。",
+      "本部署的任何组织都不能开启的 AI 功能，按 ID 列出（例如 copilot.assistant）。已开启的此类功能会停止服务。其他功能均由各组织在“管理 › 应用 › AI 模型与策略 › 功能”中自行开启。",
   },
   "models.traces.retentionDays": {
     label: "模型调用追踪保留天数",
@@ -82,17 +82,17 @@ export default {
   "models.personal.model": {
     label: "AI 模型：我的模型",
     description:
-      "用户为 Copilot 和写作帮助选择的模型，写作 <连接>/<模型>。仅在组织允许自选且允许该模型时使用；否则使用组织的模型，并说明原因。",
+      "用户为 Copilot 和写作辅助选择的模型，格式为 <连接>/<模型>。仅在组织允许自选且允许该模型时使用；否则使用组织的模型，并说明原因。",
   },
   "models.policy.allowedModels": {
     label: "AI 模型：允许的模型",
     description:
-      "组织的各用途、备用模型和用户可使用的模型，每项写作 <连接>/<模型>。未设置时，允许部署提供的所有模型。这是一项上限：部署的列表是组织最多可允许的范围。",
+      "组织的各用途、备用模型和用户可使用的模型，每项格式为 <连接>/<模型>。未设置时，允许部署提供的所有模型。这是一项上限：部署的列表是组织可允许的最大范围。",
   },
   "models.policy.personalChoice": {
     label: "AI 模型：用户可自选模型",
     description:
-      "允许每个用户在允许的模型中为 Copilot 和写作帮助自选模型。关闭后，所有人都使用组织的模型；用户的选择会保留，重新开启后再次生效。",
+      "允许每个用户在允许的模型中为 Copilot 和写作辅助自选模型。关闭后，所有人都使用组织的模型；用户的选择会保留，重新开启后再次生效。",
   },
   "models.policy.memberKeys": {
     label: "AI 模型：个人 API 密钥",
@@ -101,7 +101,7 @@ export default {
   "models.policy.privateData": {
     label: "AI 模型：保留在公司自有服务器上的数据",
     description:
-      "只发送到标记为私有（运行在公司自有机器上）的连接的数据类型：messages、documents、recordings、typed、files。发送这些数据的调用绝不会发往或改用外部提供商，而是等待或失败并说明原因。",
+      "只发送到标记为私有（运行在公司自有机器上）的连接的数据类型：messages、documents、recordings、typed、files。发送这些数据的调用绝不会发往或改用外部服务商，而是等待或失败并说明原因。",
   },
   "models.speech.maxCharacters": {
     label: "朗读：最长文本",
@@ -111,7 +111,7 @@ export default {
   "models.speech.voice": {
     label: "朗读：语音模型的声音",
     description:
-      "朗读时使用的提供方声音名称。未指定时，Gemini 语音模型使用 Zephyr，其他语音模型使用 alloy。设备自行选择本机声音。",
+      "朗读时使用的服务商声音名称。未指定时，Gemini 语音模型使用 Zephyr，其他语音模型使用 alloy。设备自行选择本机声音。",
   },
   "models.voice.companyOnly": {
     label: "语音输入：语音留在公司内部",
@@ -125,17 +125,17 @@ export default {
   },
   "models.voice.engine": {
     label: "语音输入：首选引擎",
-    description: "在允许的引擎中首先尝试的引擎。组织可以锁定它，不让个人自行选择。",
+    description: "在允许的引擎中优先尝试的引擎。组织可以锁定它，不让个人自行选择。",
     options: { device: "设备", server: "服务器", vendor: "厂商服务" },
   },
   "models.voice.engines": {
     label: "语音输入：允许的引擎",
     description:
-      "语音可以在哪里转成文字：server（工作区调用的语音模型）、device（使用者设备上的识别器，音频不离开设备）、vendor（浏览器或手机厂商自己的服务，会把音频发送给厂商）。这是部署的上限，组织可以将其收紧；设备识别和厂商服务另外各有一个开关。",
+      "允许在哪里将语音转为文字：server（工作区调用的语音模型）、device（用户设备上的识别器，音频不离开设备）、vendor（浏览器或手机厂商自己的服务，会把音频发送给厂商）。这是部署的上限，组织可以将其收紧；设备识别和厂商服务另外各有一个开关。",
   },
   "models.voice.language": {
     label: "语音输入：语言",
-    description: "使用者向输入框说话所用的语言，以 en-US 或 zh-CN 这样的标签表示。未设置时使用其界面语言。",
+    description: "用户在输入框进行语音输入时所用的语言，以 en-US 或 zh-CN 等标签表示。未设置时使用其界面语言。",
   },
   "models.voice.shortcut": {
     label: "语音输入：按住说话快捷键",
@@ -143,7 +143,7 @@ export default {
   },
   "models.voice.maxSeconds": {
     label: "语音输入：单次最长时长",
-    description: "一个人一次向输入框说话的最长时间（秒）。达到上限后，所说的内容会留在输入框中供检查。",
+    description: "单次在输入框进行语音输入的最长时长（秒）。达到上限后，所说的内容会留在输入框中供检查。",
   },
   "models.voice.messageMaxSeconds": {
     label: "语音消息：最长录音时长",
@@ -157,7 +157,7 @@ export default {
   "models.voice.onDevice": {
     label: "语音输入：设备端识别",
     description:
-      "允许在使用者自己的设备上运行的识别器：浏览器的设备端识别器或手机自带的识别器。音频和文字都不会离开设备，因此这是端到端加密对话唯一可以使用的引擎；服务器只记录发生过一次会话。关闭后，加密对话没有语音输入。",
+      "允许在用户自己的设备上运行的识别器：浏览器的设备端识别器或手机自带的识别器。音频和文字都不会离开设备，因此这是端到端加密对话唯一可以使用的引擎；服务器只记录发生过一次会话。关闭后，加密对话没有语音输入。",
   },
   "models.voice.silence": {
     label: "语音输入：停止说话后发送",
@@ -167,12 +167,12 @@ export default {
   "models.voice.tidy": {
     label: "语音输入：整理所说的内容",
     description:
-      "哪些语音用途的转写内容会在发送前由一个快速文本模型整理，按用途 ID 填写，例如 copilot.voice：去掉口头语和重复的开头，修正标点，不增加任何词，保持原意。模型只收到所说的话，不会收到其他内容。使用者会看到整理结果作为建议，并可以恢复为原话。未设置时为空，即不整理。",
+      "哪些语音用途的转写内容会在发送前由快速文本模型整理，按用途 ID 填写，例如 copilot.voice：去掉口头语和重复的开头，修正标点，不增加任何词，保持原意。模型只收到所说的话，不会收到其他内容。用户会看到整理结果作为建议，并可以恢复为原话。未设置时为空，即不整理。",
   },
   "models.voice.vendorService": {
     label: "语音输入：浏览器或手机厂商的服务",
     description:
-      "允许使用浏览器或手机厂商的语音服务，它会把音频发送给该公司：这是贵组织未配置的服务，所在区域也无人选定。除非在此开启，否则保持关闭，并且只有在部署的引擎（models.voice.engines）中列出 vendor 时才会提供。端到端加密对话、以及要求语音留在公司内部时，绝不会使用。",
+      "允许使用浏览器或手机厂商的语音服务，这会将音频发送给相应厂商（属于你的组织未自行配置、且未指定所在区域的服务）。默认关闭，仅在部署的引擎（models.voice.engines）中包含 vendor 且此处开启时才会提供。端到端加密对话以及要求语音留在公司内部时，绝不会使用该服务。",
   },
   "models.live.maxSeconds": {
     label: "实时语音单次发言时长上限（秒）",

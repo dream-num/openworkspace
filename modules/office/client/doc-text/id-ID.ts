@@ -17,7 +17,7 @@ export default {
     change: "Perubahan",
     buildings: "Bangunan dibuka kembali",
     area: "Luas terpakai (m²)",
-    occupancy: "Hunian setelah 90 hari",
+    occupancy: "Terisi setelah 90 hari",
     points: "+8 poin persentase",
     revenue: "Pendapatan proyek",
     previousRevenue: "US$7,4 jt",
@@ -34,16 +34,16 @@ export default {
   ceramics: {
     masthead: "LOAM    /    FOTOGRAFI        ESTIMASI 018",
     maker: "Perajin membentuk bejana tanah liat merah di roda putar",
-    series: "BENDA MATI    /    KERAMIK    /    KOLEKSI MUSIM GUGUR",
+    series: "ALAM BENDA    /    KERAMIK    /    KOLEKSI MUSIM GUGUR",
     title: "Tanah dan api",
     subtitle: "Proposal fotografi untuk Kiln House",
     summary:
-      "Delapan bejana, dari tanah liat basah hingga tuangan pertama. Kami memotret koleksi di bengkel dengan cahaya jendela dan mengambil detail tangan perajin.",
+      "Delapan bejana, dari tanah liat basah hingga tuangan pertama. Kami akan memotret koleksi ini di bengkel dengan cahaya jendela serta bidikan jarak dekat tangan perajin.",
     recipient: "UNTUK LIN WU    /    8 AGUSTUS 2026",
     scopeLabel: "LOAM    /    LINGKUP KERJA        02",
     scopeTitle: "Dua hari di bengkel",
     shoot:
-      "Hari pertama mengikuti pembentukan dan perapian satu bejana. Hari kedua kami memotret karya jadi di atas linen dan mengambil gambar setiap glasir dari atas.",
+      "Hari pertama mengikuti pembuatan satu bejana mulai dari pembentukan hingga merapikan bentuknya. Hari kedua kami memotret karya jadi di atas linen dan mengambil gambar setiap glasir dari atas.",
     estimate: "Estimasi",
     work: "Pekerjaan",
     delivery: "Hasil",
@@ -53,7 +53,7 @@ export default {
     photography: "Pemotretan",
     location: "Dua hari di lokasi",
     retouching: "Retus",
-    photos: "24 foto akhir",
+    photos: "24 foto final",
     total: "Total",
     beforeTax: "Sebelum pajak",
     schedule: "Jadwal penyerahan",
@@ -77,7 +77,7 @@ export default {
     spend: "Belanja",
     newOrders: "Pesanan baru",
     cost: "Biaya per pesanan",
-    cart: "Gerobak sampel",
+    cart: "Gerobak pencicipan",
     video: "Video pendek",
     search: "Pencarian",
     all: "Semua kanal",
@@ -115,10 +115,10 @@ export default {
     date: "ASSEMBLY    /    DESAIN LAYANAN        14 MEI 2026",
     scope: "Lingkup kerja",
     comparison:
-      "Satu loket di setiap klinik tetap memakai proses lama selama uji coba. Kami membandingkan kedua antrean pada jam yang sama.",
+      "Satu loket di setiap klinik tetap memakai proses saat ini selama uji coba. Kami akan membandingkan kedua antrean pada jam yang sama.",
     observe: "01    Amati    /    Minggu 1–2",
     shifts:
-      "Ikuti empat sif pagi. Catat waktu tiba, mendaftar, dan kontak pertama tanpa mengumpulkan nama atau detail medis.",
+      "Ikuti empat sif pagi. Catat waktu kedatangan, pendaftaran, dan kontak pertama tanpa mengumpulkan nama atau detail medis.",
     test: "02    Uji    /    Minggu 3–4",
     host: "Latih satu penyambut di tiap lokasi untuk memeriksa jadwal di pintu. Bagikan kartu bernomor dan amati bagian yang masih memerlukan bantuan.",
     handover: "03    Serahkan    /    Minggu 5–6",
@@ -141,7 +141,7 @@ export default {
     people: "Wajah baru",
     call: "Undangan terbuka",
     welcome: "Selamat datang Jo dan An di tim cetak. Temui mereka di dekat rak pengering lantai dua.",
-    sketch: "Kirim sketsa halaman sebelum 18 September. Kelompok kebun akan memilih tiga ide untuk diuji.",
+    sketch: "Kirim sketsa halaman dalam paling lambat 18 September. Kelompok kebun akan memilih tiga ide untuk diuji.",
     next: "EDISI BERIKUTNYA    /    Kirim ide ke inside@common.example paling lambat 24 September.",
   },
   casebook: {
@@ -152,7 +152,7 @@ export default {
     summary: "Cara kafe stasiun memangkas antrean pagi dengan dua rak pengambilan.",
     problem: "Sumber hambatan",
     queue:
-      "Pukul 08.15 antrean mencapai pintu peron. Pesanan berbayar menunggu di samping kasir yang masih mencari nama. Dua kali sehari barista kedua harus meninggalkan mesin untuk merapikan meja layanan.",
+      "Pukul 08.15 antrean mencapai pintu peron. Pesanan yang sudah dibayar menunggu di samping kasir sementara kasir mencari nama pemesan. Dua kali sehari barista kedua harus meninggalkan mesin untuk membereskan meja.",
     client: "KLIEN    /    PLATFORM COFFEE        3 LOKASI    •    6 MINGGU",
     results: "CATATAN LAPANGAN    /    HASIL UJI        02 / 02",
     solution: "Tempat untuk tiap pesanan",
@@ -195,8 +195,8 @@ export default {
     actions: "Tiga tindakan berikutnya",
     permit: "Pastikan izin masuk dengan pengelola pelabuhan.    /    Jo, 10 Juni",
     map: "Periksa peta baru setinggi kursi roda.    /    Iris, 11 Juni",
-    fixings: "Pesan pengikat pengganti pagar.    /    Ken, 12 Juni",
-    review: "PENANGGUNG JAWAB    /    IRIS LIN        TINJAUAN    14 JUNI",
+    fixings: "Pesan pengikat pengganti untuk pagar.    /    Ken, 12 Juni",
+    review: "PENANGGUNG JAWAB    /    IRIS LIN        TINJAUAN BERIKUTNYA    14 JUNI",
   },
   friday: {
     masthead: "JURNAL LAPANGAN    /    DESAIN        12–16 OKT",
@@ -211,7 +211,7 @@ export default {
     map: "Dua pembaca melipat peta di jalur bus yang sama. Menggeser jalur itu 8 mm ke kiri membuatnya tetap terlihat setelah dilipat.",
     next: "Pekerjaan minggu depan",
     plan: "Senin    /    Uji lipatan baru bersama pembaca.    Selasa    /    Setujui dua halaman terakhir.",
-    approval: "Perlu persetujuan    Bisakah kita menambah contoh cetak seharga US$80 sebelum produksi?",
+    approval: "Perlu persetujuan    Bisakah kita menambah contoh cetak kedua seharga US$80 sebelum produksi?",
   },
   formal: {
     reference: "ARSITEK    •    DESAIN KOTA        REF FP–2603–07",
@@ -223,7 +223,7 @@ export default {
     visit:
       "Terima kasih telah mengajak tim kami berkeliling perpustakaan minggu lalu. Kami mengonfirmasi kunjungan ke ruang baca timur pada Selasa, 24 Maret pukul 08.00–10.00.",
     survey:
-      "Dua surveyor akan mengukur ceruk jendela dan menandai posisi stopkontak. Pekerjaan selesai sebelum ruangan dibuka. Meja dan rak tidak perlu dipindahkan.",
+      "Dua surveyor akan mengukur ceruk jendela dan menandai posisi stopkontak yang ada. Pekerjaan ini dapat diselesaikan sebelum ruangan dibuka. Meja dan rak tidak perlu dipindahkan.",
     followUp:
       "Mohon beri tahu kami siapa yang dapat menemui kami di pintu samping. Kami akan mengirim gambar berskala dan daftar pertanyaan yang tersisa paling lambat 27 Maret.",
     closing: "Hormat kami,",
@@ -232,7 +232,7 @@ export default {
   decision: {
     masthead: "OPERASIONAL    /    KEPUTUSAN 014        BATAS 5 MEI",
     title: "Tutup lebih malam?",
-    request: "Permohonan    Setujui uji perpanjangan jam pasar setiap Kamis selama empat minggu.",
+    request: "Permohonan    Setujui uji coba perpanjangan jam buka pasar setiap Kamis selama empat minggu.",
     known: "01    Fakta yang diketahui",
     visitors:
       "Pasar tutup pukul 18.00 saat para pekerja baru tiba. Selama tiga Kamis kami menghitung 94 orang di depan pintu terkunci. Tujuh pedagang bersedia buka hingga pukul 20.00.",
@@ -240,7 +240,7 @@ export default {
     option: "Pilihan",
     cost: "Biaya tambahan",
     tradeoff: "Konsekuensi",
-    current: "Jam saat ini",
+    current: "Pertahankan jam saat ini",
     noAccess: "Tidak ada akses malam",
     thursdays: "Empat Kamis",
     shift: "Perlu satu sif tambahan",
@@ -293,13 +293,13 @@ export default {
     samples: "Sampel terpilih untuk program konser",
     programme: "01    PROGRAM    /    Tinta dan udara",
     score:
-      "Komponis dan seniman grafis membuat partitur lipat untuk konser musim semi. Penonton mengikuti selo dengan warna biru dan perkusi dengan merah muda.",
+      "Komponis dan seniman grafis membuat partitur lipat untuk konser musim semi. Penonton mengikuti bagian selo berwarna biru dan perkusi berwarna merah muda.",
     installation: "02    INSTALASI    /    Jejak kaki",
     dance:
-      "Seorang penari menelusuri langkah tarian solo singkat di lantai gudang. Arsitek mengubah tanda itu menjadi denah kursi dan lampu bergerak.",
+      "Seorang penari menandai jejak langkah tarian solo singkat di lantai gudang. Arsitek mengubah tanda itu menjadi denah kursi dan lampu bergerak.",
     lessons: "Yang akan dipertahankan",
     exchange:
-      "Setiap pasangan bertukar tugas selama sehari. Tahun depan kami akan memulainya di hari pertama dan mengundang pelajar.",
+      "Setiap pasangan bertukar tugas selama sehari. Tahun depan kami akan menjadikannya kegiatan hari pertama dan membukanya bagi pelajar.",
   },
   encore: {
     series: "MUSIK DI PENGGILINGAN    •    SERI III    •    12 NOVEMBER",
@@ -307,7 +307,7 @@ export default {
     stage: "Pemain selo di panggung penggilingan tua",
     venues: "Satu selo, tiga ruang",
     introduction:
-      "Berapa lama satu nada bertahan? Malam ini Mei Lu memainkan prelude yang sama di halaman, ruang ketel, dan aula utama. Dengarkan sisa nada C rendah saat berpindah ruangan.",
+      "Berapa lama satu nada bertahan? Malam ini, Mei Lu akan memainkan prelude yang sama di halaman, ruang ketel, dan aula utama. Dengarkan sisa nada C rendah saat penonton berpindah dari ruang ke ruang.",
     courtyard: "18.30    Halaman",
     boiler: "19.00    Ruang ketel",
     hall: "19.40    Aula utama",
@@ -337,7 +337,7 @@ export default {
     training: "Pelatihan",
     diploma: "Sekolah Teater Kanda    /    Diploma akting, 2005–2008",
     movement: "Gerak panggung    /    Kelas intensif musim panas bersama Rei Tan, 2024",
-    skills: "Keahlian dan jadwal",
+    skills: "Keahlian dan ketersediaan",
     availability:
       "Gitar klasik, suara tenor, dan anggar panggung. Siap tur mulai April. Rekaman penampilan dan sampel suara tersedia atas permintaan.",
     agent: "AGEN    /    North Gate Artists        casting@northgate.example",
@@ -348,7 +348,7 @@ export default {
     daisies: "Bunga daisi di padang rumput",
     date: "Sabtu, 18 April    /    Hari tanam musim semi",
     invitation:
-      "Kami mengubah lahan sempit di sisi balai warga menjadi kebun bagi serangga penyerbuk. Bertemu pukul 09.00 di gerbang hijau untuk minum teh dan melihat peragaan singkat.",
+      "Kami mengubah lahan sempit di sisi balai warga menjadi kebun bagi serangga penyerbuk. Mari berkumpul pukul 09.00 di gerbang hijau untuk minum teh dan melihat peragaan singkat.",
     when: "Waktu",
     what: "Kegiatan",
     where: "Lokasi",
@@ -369,16 +369,16 @@ export default {
     baristas: "Dua barista mencoba mesin baru",
     opening: "Mulai 5 September, ajak teman mencicipi kopi setiap Sabtu.",
     tasting:
-      "Tadi pagi kami menyeduh espresso pertama dari mesin baru. Yuk, coba kopi yang sama dengan tiga cara seduh. Kami menyiapkan enam kursi di bar dan buku catatan bagi tiap tamu.",
+      "Tadi pagi kami menyeduh espresso pertama dari mesin baru. Mari coba kopi yang sama dengan tiga cara seduh. Kami menyiapkan enam kursi di bar dan buku catatan bagi setiap tamu.",
     shop: "Di kedai",
     home: "Di rumah",
     next: "Bulan depan",
-    blend: "Coba campuran plum dan kakao di bar samping.",
+    blend: "Coba racikan plum dan kakao di bar samping.",
     card: "Ambil kartu setelan giling saat membeli biji kopi lagi.",
     workshop: "Bawa penggiling sendiri ke lokakarya Oktober.",
     reserve: "Pesan kursi",
     booking:
-      "Kirim tanggal Sabtu dan jumlah tamu ke cup@counter.example. Sesi dimulai pukul 10.00 dan berlangsung 45 menit.",
+      "Kirimkan pilihan hari Sabtu dan jumlah tamu ke cup@counter.example. Sesi dimulai pukul 10.00 dan berlangsung 45 menit.",
   },
   operating: {
     masthead: "NORTHLINE    /    OPERASIONAL LAYANAN        09 / 2026",
@@ -386,11 +386,11 @@ export default {
     subtitle: "Dukungan pelanggan    /    Tiga pusat layanan",
     response: "12 mnt",
     closed: "Kasus ditutup",
-    resolved: "Selesai hari itu",
+    resolved: "Selesai dalam sehari",
     reply: "Balasan pertama",
     trend: "Lebih banyak kasus selesai pada hari pertama",
     coverage:
-      "Kini ada dua orang pada sif pagi di North Quay. Di ketiga pusat, proporsi kasus selesai pada hari yang sama naik dari 89% menjadi 94%.",
+      "Kini ada dua orang pada sif pagi di North Quay. Di ketiga pusat layanan, proporsi kasus yang selesai dalam sehari naik dari 89% menjadi 94%.",
     centre: "Pusat",
     cases: "Kasus",
     sameDay: "Hari yang sama",
@@ -398,8 +398,8 @@ export default {
     parkTime: "11 mnt",
     hillTime: "15 mnt",
     capacity: "Kapasitas Oktober",
-    plan: "Hill Street menangani 38% tiket antara pukul 12.00 dan 14.00. Pada dua minggu pertama Oktober, kami akan memajukan satu sif sore dua jam.",
-    goal: "Sasaran    Balasan pertama di ketiga lokasi kurang dari 12 menit.",
+    plan: "Hill Street menangani 38% tiket antara pukul 12.00 dan 14.00. Pada dua minggu pertama Oktober, kami akan memajukan satu sif sore dua jam lebih awal.",
+    goal: "Sasaran     Pertahankan balasan pertama di bawah 12 menit di ketiga lokasi.",
     review: "PENYUSUN    /    FAYE LIN        TINJAUAN    15 OKT",
   },
   invitation: {
@@ -409,9 +409,9 @@ export default {
     date: "Jumat, 12 Juni 2026    /    10.00–12.00",
     greeting: "Kira yang terhormat,",
     invitation:
-      "Kami mengundang Anda melihat ruang baca baru di West Bay untuk pertama kalinya. Sketsa awal pelabuhan Anda membantu kami menempatkan setiap meja. Kami ingin menunjukkan pemandangannya secara langsung.",
+      "Kami mengundang Anda melihat ruang baca baru di West Bay untuk pertama kalinya. Sketsa awal pelabuhan karya Anda membantu kami menentukan letak setiap meja. Kami ingin menunjukkan pemandangannya secara langsung.",
     programme:
-      "Mari minum kopi di teras pukul sepuluh. Pukul setengah sebelas, para arsitek akan memandu tur singkat di gedung, dilanjutkan makan siang di halaman.",
+      "Mari minum kopi di teras pukul sepuluh. Pukul setengah sebelas, para arsitek akan memandu tur singkat keliling gedung, dilanjutkan makan siang di halaman.",
     closing: "Terima kasih, Jo Hart    /    Direktur Studio",
     rsvp: "Konfirmasi sebelum 2 Juni    /    hello@vista.example    /    6 West Bay Walk",
   },
@@ -426,7 +426,7 @@ export default {
     work: "Peran saya",
     handle:
       "Menguji empat sudut gagang bersama 18 juru masak rumahan. Membuat prototipe fungsional dan gambar produksi.",
-    tray: "Merancang baki lipat untuk kafe kampus. Mengurangi komponen dari sembilan menjadi lima setelah uji bengkel.",
+    tray: "Merancang baki lipat untuk kafe kampus. Mengurangi komponen dari sembilan menjadi lima setelah uji coba di bengkel.",
     experience: "Pengalaman",
     internship: "Magang produk    /    Acre Home        Jun–Agu 2025",
     models:
@@ -454,10 +454,10 @@ export default {
     costs: "Biaya operasional",
     drivers: "Pendorong perubahan",
     orders:
-      "Pesanan ulang menyumbang 60% penjualan. Proses produksi lebih panjang mempersingkat persiapan dan mengimbangi kenaikan ongkos angkut.",
+      "Pesanan berulang menyumbang 60% penjualan. Siklus produksi yang lebih panjang mempersingkat waktu persiapan dan mengimbangi kenaikan biaya angkut.",
     cash: "Posisi kas",
     balance:
-      "Kas awal US$420 ribu ditambah penerimaan US$1.345 ribu dan dikurangi pembayaran US$1.220 ribu menyisakan US$545 ribu di akhir triwulan. Tagihan terbuka terbesar jatuh tempo 12 Oktober.",
+      "Kas awal US$420 ribu ditambah penerimaan US$1.345 ribu dan dikurangi pembayaran US$1.220 ribu menyisakan US$545 ribu di akhir triwulan. Tagihan belum lunas terbesar jatuh tempo 12 Oktober.",
     review: "Tinjauan berikutnya    Pastikan penerimaan Oktober sebelum membayar uang muka peralatan.",
   },
 } satisfies DocTexts;

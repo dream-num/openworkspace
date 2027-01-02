@@ -26,14 +26,14 @@ export default {
   "images.change.unread": "Impossibile leggere l’immagine. Riprova.",
   "images.change.unusable": "Non è stato possibile usare la risposta del modello. Nessuna modifica applicata. Riprova.",
   "images.import.animated": "Non puoi modificare immagini animate qui perché rimarrebbe solo il primo fotogramma.",
-  "images.import.bytes": "Senza il server dell’area di lavoro puoi modificare immagini fino a 24 MB.",
+  "images.import.bytes": "Senza il server dello spazio di lavoro puoi modificare immagini fino a 24 MB.",
   "images.import.decode": "Impossibile leggere questa immagine.",
   "images.import.heic":
-    "L’area di lavoro non dispone di un lettore HEIC. Un amministratore può aggiungerlo. In alternativa, salva l’immagine in JPEG o PNG e caricala.",
+    "Questo spazio di lavoro non dispone di un lettore HEIC. Un amministratore può aggiungerlo. In alternativa, salva l’immagine in JPEG o PNG e caricala.",
   "images.import.large": "L’immagine è troppo grande per essere modificata qui.",
   "images.import.pages": "Non puoi modificare un TIFF multipagina qui perché rimarrebbe solo la prima pagina.",
   "images.import.renderer":
-    "Per modificare un TIFF serve il servizio immagini, che non è attivo in quest’area di lavoro. Un amministratore può configurarlo.",
+    "Per modificare un TIFF serve il servizio immagini, che non è attivo in questo spazio di lavoro. Un amministratore può configurarlo.",
   "images.import.time": "La lettura di questa immagine richiede troppo tempo o troppa memoria.",
   "images.import.type":
     "Non puoi modificare questo tipo di immagine qui. L’editor apre immagini PNG, JPEG, WebP, BMP, AVIF, SVG e TIFF.",

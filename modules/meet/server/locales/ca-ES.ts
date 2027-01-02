@@ -27,7 +27,7 @@ export default {
   "meet.notify.followupOverdue": "{agent}: «{title}» ({owner}) ha vençut (termini: {due})",
   "meet.notify.minutesReview": "L’acta de «{title}» està a punt per revisar-la abans de publicar-la",
   "meet.notify.waitingGuest":
-    "{name} espera per unir-se a la reunió. Revisa la sol·licitud de {agent} per deixar-lo entrar.",
+    "{name} espera per unir-se a la reunió. Revisa la sol·licitud de {agent} per permetre-li entrar.",
   "meet.speech.introduction": "Soc {name}, l’assistent d’IA de {owner}.",
   "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (venciment: {due})} other {}}",
   "meet.assist.noOwner": "responsable per confirmar",

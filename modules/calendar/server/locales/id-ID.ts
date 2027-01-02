@@ -13,7 +13,7 @@ export default {
     "Rahasiakan pesan ini. Siapa pun yang memiliki tautan tamu dapat membatalkan janji temu Anda.",
   "calendar.bookMail.reminder": "{title} — pengingat janji temu",
   "calendar.bookMail.visitorReminder":
-    "Gunakan link rapat pribadi dan kode akses di konfirmasi pemesanan untuk bergabung tanpa login.",
+    "Gunakan tautan rapat pribadi dan kode akses pada konfirmasi pemesanan Anda untuk bergabung tanpa masuk.",
   "calendar.import.booking": "Reservasi hotel",
   "calendar.import.confirmation": "Konfirmasi: {code}",
   "calendar.import.event": "Acara",
@@ -24,13 +24,13 @@ export default {
   "calendar.import.reservation": "Reservasi",
   "calendar.import.stay": "Menginap di {hotel}",
   "calendar.insightsDisabled":
-    "Analisis waktu dinonaktifkan untuk organisasi Anda. Administrator dapat mengaktifkannya di Admin › Aplikasi › Kalender.",
+    "Analisis waktu dinonaktifkan untuk organisasi Anda. Administrator dapat mengaktifkannya di Administrasi › Aplikasi › Kalender.",
   "calendar.invitation.cancelled": "{actor} membatalkan {hasTitle, select, yes {“{title}”} other {acara}}",
   "calendar.invitation.cancelledOccurrence":
     "{actor} membatalkan salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
   "calendar.invitation.changed": "{actor} mengubah waktu {hasTitle, select, yes {“{title}”} other {acara}}",
   "calendar.invitation.changedOccurrence":
-    "{actor} mengubah salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
+    "{actor} mengubah waktu salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
   "calendar.invitation.new": "{actor} mengundang Anda ke {hasTitle, select, yes {“{title}”} other {acara}}",
   "calendar.invitation.newOccurrence":
     "{actor} mengundang Anda ke salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
@@ -39,7 +39,7 @@ export default {
   "calendar.invitationMail.cancelled": "Dibatalkan: {title}",
   "calendar.invitationMail.subject": "Undangan: {title}",
   "calendar.locationDisabled": "Lokasi kerja dinonaktifkan untuk organisasi Anda.",
-  "calendar.reconnect.body": "Sinkronisasi {account} dijeda. Login lagi untuk melanjutkan.",
+  "calendar.reconnect.body": "Sinkronisasi untuk {account} dijeda. Masuk kembali untuk melanjutkan.",
   "calendar.reconnect.title": "Hubungkan kembali {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Acara kalender}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, sepanjang hari} other {Mulai {start}}}",

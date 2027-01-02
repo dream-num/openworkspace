@@ -33,7 +33,7 @@ export default {
   "localization.reload": "Ricarica impostazioni",
   "localization.packs.title": "Pacchetti lingua",
   "localization.packs.lead":
-    "I membri vedono i testi dell’interfaccia della tua organizzazione in priorità rispetto a quelli della versione. Modifica alcuni testi, come i nomi dei prodotti, o aggiungi una lingua intera se la distribuzione gestisce i pacchetti.",
+    "Testi personalizzati della tua organizzazione per le lingue dell’interfaccia, mostrati ai membri con priorità rispetto a quelli della versione. Modifica singoli testi, come i nomi dei prodotti, oppure aggiungi un’intera lingua se la distribuzione gestisce i pacchetti.",
   "localization.packs.loading": "Caricamento dei pacchetti lingua.",
   "localization.packs.mode.bundled":
     "Con i pacchetti inclusi, la tua organizzazione può modificare le traduzioni delle lingue già revisionate.",
@@ -55,7 +55,7 @@ export default {
   "localization.packs.languageLead":
     "Per i membri che usano questa lingua, i testi pubblicati qui hanno la precedenza. Ogni traduzione conserva l’originale inglese. Se cambia in una nuova versione, la traduzione rimane nascosta finché non viene aggiornata.",
   "localization.packs.coverage": "Copertura",
-  "localization.packs.current": "Versione {version}, pubblicata il {when}",
+  "localization.packs.current": "Versione {version}, pubblicata {when}",
   "localization.packs.notPublished": "La tua organizzazione non ha pubblicato pacchetti per questa lingua.",
   "localization.packs.counts":
     "Messaggi tradotti per questa versione: {translated} su {total}, revisionati: {reviewed}, obsoleti: {stale}",

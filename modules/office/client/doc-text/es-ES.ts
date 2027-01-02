@@ -34,7 +34,7 @@ export default {
   ceramics: {
     masthead: "LOAM   /   FOTOGRAFÍA        PRESUPUESTO 018",
     maker: "Una persona tornea una vasija de arcilla roja",
-    series: "NATURALEZA MUERTA    /    CERÁMICA    /    COLECCIÓN DE OTOÑO",
+    series: "BODEGÓN    /    CERÁMICA    /    COLECCIÓN DE OTOÑO",
     title: "Tierra y fuego",
     subtitle: "Propuesta fotográfica para Kiln House",
     summary:
@@ -71,7 +71,7 @@ export default {
     soda: "Refresco de naranja a la luz del verano",
     orders: "2.430 primeros pedidos",
     summary:
-      "El carrito de degustación solo supuso una cuarta parte del gasto. Atrajo más primeros pedidos que cada uno de los dos canales de pago.",
+      "El carrito de degustación solo supuso una cuarta parte del gasto. Atrajo más primeros pedidos que cualquiera de los dos canales de pago.",
     discovery: "Cómo nos encontraron",
     channel: "Canal",
     spend: "Gasto",
@@ -128,7 +128,7 @@ export default {
     kickoff: "Al inicio",
     delivery: "A la entrega",
     team: "Equipo de diseño",
-    start: "Para empezar, envíe los nombres de los dos responsables antes del 28 de mayo.",
+    start: "Para empezar, envía los nombres de los dos responsables antes del 28 de mayo.",
   },
   inside: {
     issue: "N.º 08   /   COMMON ROOM        SEPTIEMBRE DE 2026",
@@ -140,7 +140,7 @@ export default {
       "«Lo primero que medimos fue la vieja mesa del comedor. Hicimos dos más de la misma altura para que todo el equipo pudiera sentarse junto».",
     people: "Caras nuevas",
     call: "Convocatoria abierta",
-    welcome: "Damos la bienvenida a Jo y An al equipo de impresión. Están junto a los secaderos de la segunda planta.",
+    welcome: "Damos la bienvenida al equipo de impresión a Jo y An. Están junto a los secaderos de la segunda planta.",
     sketch:
       "Comparte un boceto del patio antes del 18 de septiembre. El grupo del jardín elegirá tres ideas para probar.",
     next: "PRÓXIMO NÚMERO    /    Envía ideas a inside@common.example antes del 24 de septiembre.",
@@ -185,11 +185,11 @@ export default {
     owner: "Responsable",
     status: "Estado",
     west: "Muelle oeste",
-    complete: "Completo",
+    complete: "Completado",
     hall: "Taquilla",
     underway: "En curso",
     east: "Puerta este",
-    waiting: "Sin acceso",
+    waiting: "Pendiente de acceso",
     risks: "Posibles retrasos",
     delay:
       "La puerta este sigue cerrada durante la inspección de la grúa. Si el acceso se retrasa más allá del 11 de junio, los instaladores terminarán primero las cuatro señales de la taquilla.",
@@ -231,7 +231,7 @@ export default {
     role: "Responsable de arquitectura del proyecto",
   },
   decision: {
-    masthead: "OPERACIONES    /    DECISIÓN 014        HASTA EL 5 DE MAYO",
+    masthead: "OPERACIONES    /    DECISIÓN 014        ANTES DEL 5 DE MAYO",
     title: "¿Cerramos más tarde?",
     request: "Solicitud    Aprobar una prueba de cuatro jueves de cierre tardío en el mercado.",
     known: "01    Lo que sabemos",
@@ -282,14 +282,14 @@ export default {
     source: "DATOS   /   Registro de plantación de North Fork   •   Actualizado el 30 sept 2026",
   },
   yearbook: {
-    title: "Lo bueno viene por pares",
+    title: "Lo bueno viene a pares",
     masthead: "TANDEM    /    ANUARIO DEL ESTUDIO 2026",
     summary:
       "Una tipógrafa y un poeta. Un arquitecto y una bailarina. Juntamos a personas que nunca habían compartido un encargo y les dimos un mes para crear algo en pareja.",
     commissions: "Encargos",
     collaborators: "Colaboradores",
     exhibitions: "Exposiciones",
-    selection: "TANDEM    /    OBRAS ELEGIDAS        02",
+    selection: "TANDEM    /    OBRAS SELECCIONADAS        02",
     sound: "Un color para cada sonido",
     samples: "Muestras elegidas para el programa del concierto",
     programme: "01    PROGRAMA    /    Tinta y aire",
@@ -308,7 +308,7 @@ export default {
     stage: "Violonchelista en el escenario del viejo molino",
     venues: "Un violonchelo, tres salas",
     introduction:
-      "¿Cuánto dura una nota? Esta noche, Mei Lu tocará el mismo preludio en el patio, la sala de calderas y la sala principal. Escuchen el último rastro del do grave al pasar de una sala a otra.",
+      "¿Cuánto dura una nota? Esta noche, Mei Lu tocará el mismo preludio en el patio, la sala de calderas y la sala principal. Escucha el último rastro del do grave al pasar de una sala a otra.",
     courtyard: "18:30    Patio",
     boiler: "19:00    Sala de calderas",
     hall: "19:40    Sala principal",
@@ -316,7 +316,7 @@ export default {
     songs: "Canciones para una sala pequeña",
     meet: "Conoce a la intérprete",
     arrival:
-      "Llegada   /   Entren por el camino del canal. El ascensor junto a la taquilla da acceso a los tres espacios. Pueden recoger el programa impreso en la puerta.",
+      "Llegada   /   Entra por el camino del canal. El ascensor junto a la taquilla da acceso a los tres espacios. Puedes recoger el programa impreso en la puerta.",
   },
   credits: {
     portrait: "Retrato de estudio de Jun Ito",
@@ -340,7 +340,7 @@ export default {
     movement: "Movimiento escénico    /    Intensivo de verano con Rei Tan, 2024",
     skills: "Habilidades y disponibilidad",
     availability:
-      "Guitarra clásica, voz de tenor y esgrima escénica. Disponible para giras desde abril. Vídeo y muestras de voz a petición.",
+      "Guitarra clásica, voz de tenor y esgrima escénica. Disponible para giras desde abril. Vídeo de presentación y muestras de voz bajo petición.",
     agent: "REPRESENTACIÓN    /    North Gate Artists        casting@northgate.example",
   },
   neighbours: {
@@ -368,13 +368,13 @@ export default {
     issue: "THE DAILY CUP    /    N.º 09        SEPTIEMBRE DE 2026",
     title: "En la barra",
     baristas: "Dos baristas prueban la cafetera nueva",
-    opening: "A partir del 5 de septiembre, ven con un amigo a una cata de sábado.",
+    opening: "A partir del 5 de septiembre, ven con un amigo a una cata los sábados.",
     tasting:
       "Esta mañana preparamos el primer expreso con la máquina nueva. Ven a probar el mismo café elaborado de tres maneras. Tenemos seis plazas en la barra y un cuaderno para cada invitado.",
     shop: "En la tienda",
     home: "En casa",
     next: "El mes que viene",
-    blend: "Prueba la mezcla de ciruela y cacao en la barra lateral.",
+    blend: "Prueba la mezcla de ciruela y cacao en la barra auxiliar.",
     card: "Pide una ficha de ajuste con tu próxima bolsa de café en grano.",
     workshop: "Trae tu molinillo al taller de octubre.",
     reserve: "Reserva plaza",
@@ -413,7 +413,7 @@ export default {
       "Te invitamos a conocer las nuevas salas de lectura de West Bay. Tus primeros bocetos del puerto nos ayudaron a decidir dónde colocar cada escritorio. Nos encantaría enseñarte las vistas en persona.",
     programme:
       "Te esperamos a las diez para tomar café en la terraza. A las diez y media, el equipo de arquitectura guiará una breve visita al edificio. Después almorzaremos en el patio.",
-    closing: "Con gratitud,   Jo Hart    /    Dirección del estudio",
+    closing: "Muchas gracias,   Jo Hart    /    Dirección del estudio",
     rsvp: "Confirma antes del 2 de junio   /   hello@vista.example   /   6 West Bay Walk",
   },
   graduatecv: {
@@ -459,6 +459,6 @@ export default {
     cash: "Tesorería",
     balance:
       "El saldo inicial de 420.000 $, los cobros de 1.345.000 $ y los pagos de 1.220.000 $ dejaron 545.000 $ al cierre del trimestre. La mayor factura pendiente vence el 12 de octubre.",
-    review: "Próxima revisión    Confirmar el cobro de octubre antes del anticipo del equipo.",
+    review: "Próxima revisión    Confirmar el cobro de octubre antes del anticipo del equipamiento.",
   },
 } satisfies DocTexts;

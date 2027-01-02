@@ -230,7 +230,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(suggestion.locator(".pc-email")).toBeVisible();
     await capture("01-suggested-owner");
     await reader.keyboard.press("Escape");
-    await suggestion.getByRole("button", { name: "\u52a0\u5165\u6bd4\u8f83" }).click();
+    await suggestion.getByRole("button", { name: "加入对比" }).click();
     await reader.getByRole("button", { name: "\u4ec5\u5171\u540c\u5173\u7cfb" }).click();
     await reader.locator(".pg-node").filter({ hasText: sheet.name }).click();
     await expect(reader.locator(".pg-proof")).toHaveCount(2);
@@ -424,7 +424,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await choose("\u5e94\u7528");
     await expect(entries.filter({ hasText: "\u65e5\u5386\u6d3b\u52a8" })).toBeVisible();
     await capture("18-apps");
-    await picker.getByRole("button", { name: "\u67e5\u627e\u6765\u6e90\u6216\u8d26\u6237" }).click();
+    await picker.getByRole("button", { name: "查找来源或账号" }).click();
     await search.fill("\u65e5\u5386");
     await entries.filter({ hasText: "\u65e5\u5386\u6d3b\u52a8" }).click();
     await expect(panel.locator(".cp-selected-source")).toHaveText("\u65e5\u5386\u6d3b\u52a8");
@@ -588,7 +588,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await reader.goto(server.origin + "/#/projects/p/" + release.id + "?section=graph");
     await expect(reader.locator(".pg-node").filter({ hasText: sheet.name })).toBeVisible();
     await reader.locator(".pg-discover").click();
-    await expect(reader.locator(".pg-candidates")).toContainText("\u6ca1\u6709\u627e\u5230\u5173\u8054");
+    await expect(reader.locator(".pg-candidates")).toContainText("未找到关联项目");
     await expect(reader.locator(".pg-candidates")).not.toContainText(delivery.title);
     await reader.setViewportSize({ width: 390, height: 844 });
     await reader.reload();
@@ -674,7 +674,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     });
     await page.goto(server.origin + "/#/projects/p/" + delivery.id + "?section=review");
     await page.reload();
-    await page.getByRole("button", { name: "\u5ba1\u9605\u5e76\u5206\u4eab" }).click({ timeout: 15_000 });
+    await page.getByRole("button", { name: "审阅并共享" }).click({ timeout: 15_000 });
     await expect(page.locator(".psect-draft-link")).toHaveAttribute("href", review.href);
     await capture("07-review", page);
     await page.getByRole("button", { name: "\u9009\u62e9\u8bfb\u8005" }).click();

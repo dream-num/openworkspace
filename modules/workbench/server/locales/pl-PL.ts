@@ -1,4 +1,4 @@
 export default {
-  "workbench.upload.app": "Obszar roboczy",
+  "workbench.upload.app": "Pulpit roboczy",
   "workbench.upload.backgrounds": "Tła",
 };

@@ -5,7 +5,7 @@ export default {
   "zh-TW": {
     "office.mention.quiet": {
       label: "靜音提及",
-      description: "在 Office 內文和留言中提及他人，或在智慧表格中選取人員和群組時，不傳送通知。",
+      description: "在內文和註解中提及他人，或在智慧表格中選取人員和群組時，不傳送通知。",
     },
     "exchange.clusterLicense": {
       label: "Office 伺服器授權",
@@ -32,7 +32,7 @@ export default {
         "啟用工作樹以供審核文件並套用代理程式的待審核變更政策。關閉後，無須強制審核的文件可直接修改，需要審核的變更則會遭到封鎖。現有工作樹會保留，但無法合併。",
     },
     "office.generation.maxSlides": {
-      label: "產生的簡報投影片數",
+      label: "產生簡報的投影片數",
       description:
         "每份產生的簡報可包含的投影片數量上限。預設為 20 張，最多 30 張，這是模型一次回覆能完整寫出的數量。Google 和 Microsoft 都未公布自家產品的這項數據。",
     },
@@ -153,7 +153,7 @@ export default {
     },
     "office.branding.useOrgBrand": {
       label: "沿用機構品牌設定",
-      description: "Office 設為沿用時，從「帳戶 › 品牌」取得預設字體、強調色和文件頁首文字。",
+      description: "當文件品牌設定為沿用時，會自動從「帳戶 › 品牌」讀取預設字體、強調色和頁首文字。",
     },
     "office.branding.fontFamily": {
       label: "預設文件字體",
@@ -185,7 +185,7 @@ export default {
       options: { light: "淺色", tinted: "淡彩", dark: "深色" },
     },
     "office.branding.sheetHeaderStyle": {
-      label: "試算表標題列樣式",
+      label: "預設試算表標題列樣式",
       description: "在新建試算表中，將機構強調色和品牌字體套用至第 1 列標題儲存格，並設定工作表分頁標籤的顏色。",
     },
     "office.template.maxPictureMegabytes": {
@@ -196,7 +196,7 @@ export default {
     "office.worktree.staleResyncDays": {
       label: "工作樹閒置後自動重新同步及提醒的日數",
       description:
-        "代理程式的工作樹尚未合併時，經過這段日數後自動與 main 重新同步，並向擁有者發送 P2 提醒。預設為 7 日，參考版本控制和提取要求的公開預設期限。",
+        "代理程式的工作樹尚未合併時，經過這段日數後自動重新同步，並向擁有者傳送 P2 提醒。預設為 7 日，參考版本控制和提取要求的公開預設期限。",
     },
     "office.worktree.staleDiscardDays": {
       label: "自動捨棄閒置工作樹的等候日數",
@@ -208,7 +208,7 @@ export default {
     "office.mention.quiet": {
       label: "メンションの通知をミュート",
       description:
-        "Office の本文やコメントのメンション、スマートテーブルでのユーザーやグループの選択による通知をミュートします。",
+        "本文やコメントでメンションしたときや、スマートテーブルでユーザーやグループを選択したときに通知を送信しません。",
     },
     "exchange.clusterLicense": {
       label: "Office サーバーライセンス",
@@ -218,23 +218,23 @@ export default {
     "exchange.automaticLicense": {
       label: "無料ライセンスの自動取得",
       description:
-        "サーバーライセンスが未設定の場合は Univer に無料ライセンスを申請し、自動更新します。オフにすると同梱の開発用ライセンスを使います。",
+        "サーバーライセンスが未設定の場合、Univer に無料ライセンスを申請して自動更新します。オフにすると同梱の開発用ライセンスを使用します。",
     },
     "exchange.unitRuntime": {
       label: "ドキュメントの処理場所",
       description:
-        "共同編集サービスが開いている文書に変更を適用し、エクスポート時に読み取る場所です。worker は専用スレッド、in-process はサーバー自身のスレッドを使います。",
+        "共同編集サービスが開いているドキュメントに変更を適用し、エクスポート時に読み取る処理場所です。worker は専用スレッド、in-process はサーバー自身のスレッドを使用します。",
       options: { worker: "バックグラウンドワーカー", "in-process": "現在のプロセス" },
     },
     "exchange.unitWorkers": {
       label: "ドキュメント処理のスレッド数",
       description:
-        "worker モードで文書を処理するスレッド数です。0 なら共同編集サービスがプロセッサとメモリに応じて決定します。",
+        "worker モードでドキュメントを処理するスレッド数です。0 の場合は、共同編集サービスがプロセッサとメモリに応じて自動決定します。",
     },
     "features.worktree.enabled": {
       label: "作業ツリーを有効化",
       description:
-        "文書のレビューとエージェントの保留中の変更ポリシーに作業ツリーを使います。オフの場合、レビュー不要の文書は直接編集でき、レビューが必須の変更はブロックされます。既存の作業ツリーは参照できますがマージできません。",
+        "ドキュメントのレビューとエージェントの保留中の変更ポリシーに作業ツリーを使用します。オフの場合、レビュー不要のドキュメントは直接編集でき、レビュー必須のドキュメントへの変更はブロックされます。既存の作業ツリーは参照できますが、マージはできません。",
     },
     "office.generation.maxSlides": {
       label: "生成するプレゼンテーションのスライド数",
@@ -242,27 +242,27 @@ export default {
         "生成するプレゼンテーション 1 件のスライド数の上限です。既定は 20 枚、最大はモデルが 1 回の回答で書き切れる 30 枚です。Google と Microsoft は自社製品の枚数を公表していません。",
     },
     "office.generation.maxSources": {
-      label: "リクエストあたりの参照文書数",
+      label: "リクエストあたりの参照ドキュメント数",
       description:
-        "モデルが事実を抽出するために 1 回のリクエストで指定できる文書数です。既定は 5 件、最大 10 件です。Google と Microsoft は自社製品の件数を公表していません。",
+        "モデルが事実を抽出するために 1 回のリクエストで指定できるドキュメント数の上限です。既定は 5 件、最大 10 件です。Google と Microsoft は自社製品の件数を公表していません。",
     },
     "office.generation.sourceCharacters": {
-      label: "参照文書ごとの読み取り文字数",
+      label: "参照ドキュメントごとの読み取り文字数",
       description:
-        "各参照文書からモデルに送る文字数です。一部のみを読んだ場合はユーザーに通知します。既定は Copilot が 1 回のツール応答から読む文字数と同じ 16,000 文字です。",
+        "各参照ドキュメントからモデルに送信する文字数です。一部のみを読み取った場合はユーザーに通知します。既定は Copilot が 1 回のツール応答から読み取る文字数と同じ 16,000 文字です。",
     },
     "office.branding.enabled": {
-      label: "ブランドの既定の文書設定を適用",
+      label: "ブランドの既定のドキュメント設定を適用",
       description:
         "新しいドキュメント、スマートドキュメント、スプレッドシート、プレゼンテーションに組織のフォント、アクセントカラー、ヘッダー文字、スライドテーマを自動で適用します。",
     },
     "office.branding.useOrgBrand": {
       label: "組織のブランド設定を継承",
       description:
-        "Office 側で継承を選んだ項目は「アカウント › ブランド」から既定フォント、アクセントカラー、文書のヘッダー文字を取得します。",
+        "Office 側で継承を選んだ項目は、「アカウント › ブランド」から既定フォント、アクセントカラー、ドキュメントのヘッダー文字を取得します。",
     },
     "office.branding.fontFamily": {
-      label: "既定の文書フォント",
+      label: "既定のドキュメントフォント",
       description:
         "新規ドキュメント、スプレッドシート、プレゼンテーションの既定フォントです。inherit を選ぶと「アカウント › ブランド」の設定を継承します。",
       options: {
@@ -278,14 +278,14 @@ export default {
       },
     },
     "office.branding.accentColor": {
-      label: "文書の既定のアクセントカラー",
+      label: "ドキュメントの既定のアクセントカラー",
       description:
-        "文書ヘッダー、表の見出しとシートタブ、スライドテーマのアクセントカラー（#rrggbb）です。inherit で「アカウント › ブランド」の色を継承します。",
+        "ドキュメントのヘッダー、表の見出し・シートタブ、スライドテーマのアクセントカラー（#rrggbb）です。inherit を指定すると「アカウント › ブランド」の色を継承します。",
     },
     "office.branding.headerText": {
-      label: "文書の既定のヘッダー文字",
+      label: "ドキュメントの既定のヘッダー文字",
       description:
-        "新規のページ形式の文書とスライドに追加するヘッダー文字です。inherit で組織のブランド名を使い、none で省略します。",
+        "新規のページ形式ドキュメントとプレゼンテーションに自動追加されるヘッダー文字です。inherit で組織のブランド名を使用し、none で追加しません。",
     },
     "office.branding.slideTheme": {
       label: "既定のスライドテーマ",
@@ -301,7 +301,7 @@ export default {
     "office.template.maxPictureMegabytes": {
       label: "テンプレートあたりの画像容量上限（MB）",
       description:
-        "組織のテンプレートに含められる画像の合計容量（MB）です。テンプレートは本文に画像を保存し、文書は各画像を 2 回保持するため、含まれる回数ごとに数えます。上限を超えると公開できません。既定はファイル構成要素の上限と同じ 50 です。",
+        "組織のテンプレートに含められる画像の合計容量（MB）です。テンプレートは本文に画像を保存し、ドキュメントは各画像を 2 回保持するため、出現回数ごとに数えます。上限を超えるテンプレートは公開できません。既定はファイル構成要素の上限と同じ 50 です。",
     },
     "office.worktree.staleResyncDays": {
       label: "古い作業ツリーの再同期と通知までの日数",
@@ -409,7 +409,7 @@ export default {
     "office.template.maxPictureMegabytes": {
       label: "템플릿당 최대 이미지 용량(MB)",
       description:
-        "조직 템플릿에 포함할 수 있는 이미지의 총크기(MB)입니다. 템플릿은 본문에 이미지를 저장하고 문서는 각 이미지를 두 번 저장하므로 포함된 횟수만큼 계산합니다. 한도 초과 시 게시할 수 없습니다. 기본값은 파일 구성 요소 한도와 같은 50입니다.",
+        "조직 템플릿에 포함할 수 있는 이미지의 총 크기(MB)입니다. 템플릿은 본문에 이미지를 저장하고 문서는 각 이미지를 두 번 저장하므로 포함된 횟수만큼 계산합니다. 한도 초과 시 게시할 수 없습니다. 기본값은 파일 구성 요소 한도와 같은 50입니다.",
     },
     "office.worktree.staleResyncDays": {
       label: "오래된 작업 트리 재동기화 및 알림 대기 일수",
@@ -426,7 +426,7 @@ export default {
     "office.mention.quiet": {
       label: "Mentions silencieuses",
       description:
-        "Désactivez les notifications de mention dans le texte et les commentaires Office et celles de sélection de personnes ou de groupes dans les tableaux intelligents.",
+        "Désactivez les notifications lors d’une mention dans le texte ou les commentaires Office, ou lors de la sélection de personnes ou de groupes dans les tableaux intelligents.",
     },
     "exchange.clusterLicense": {
       label: "Licence du serveur Office",
@@ -436,12 +436,12 @@ export default {
     "exchange.automaticLicense": {
       label: "Obtention automatique d’une licence gratuite",
       description:
-        "Si aucune licence serveur n’est configurée, demandez une licence gratuite à Univer et renouvelez-la automatiquement. Désactivez cette option pour utiliser la licence de développement fournie.",
+        "Si aucune licence serveur n’est configurée, demande automatiquement une licence gratuite auprès d’Univer et la renouvelle. Désactivez cette option pour utiliser la licence de développement intégrée.",
     },
     "exchange.unitRuntime": {
       label: "Emplacement du traitement des documents",
       description:
-        "Choisissez où le service de collaboration applique les modifications aux documents ouverts et où l’export les lit. worker utilise des threads dédiés et in-process celui du serveur.",
+        "Choisissez où le service de collaboration applique les modifications aux documents ouverts et où l’exportation les lit. L’option worker utilise des threads dédiés et in-process utilise celui du serveur.",
       options: { worker: "Traitement en arrière-plan", "in-process": "Processus actuel" },
     },
     "exchange.unitWorkers": {
@@ -452,7 +452,7 @@ export default {
     "features.worktree.enabled": {
       label: "Activer les arbres de travail",
       description:
-        "Activez les arbres de travail pour la révision des documents et la politique de modifications en attente de l’agent. Sinon, les modifications sans révision obligatoire peuvent être appliquées directement, les autres sont bloquées. Les arbres existants restent accessibles sans fusion.",
+        "Activez les arbres de travail pour permettre la révision des documents et l’envoi de propositions par l’agent selon la politique de modifications en attente. En cas de désactivation, les modifications sans révision obligatoire sont appliquées directement et les autres sont bloquées. Les arbres existants sont conservés sans être fusionnés.",
     },
     "office.generation.maxSlides": {
       label: "Diapositives par présentation générée",
@@ -477,7 +477,7 @@ export default {
     "office.branding.useOrgBrand": {
       label: "Hériter de la marque de l’organisation",
       description:
-        "Pour les valeurs héritées dans Office, reprenez la police par défaut, la couleur d’accentuation et le texte d’en-tête dans Compte › Marque.",
+        "Lorsque les paramètres de marque des documents sont définis sur hériter, reprend automatiquement la police par défaut, la couleur d’accentuation et le texte d’en-tête depuis Compte › Marque.",
     },
     "office.branding.fontFamily": {
       label: "Police par défaut des documents",
@@ -503,12 +503,12 @@ export default {
     "office.branding.headerText": {
       label: "Texte d’en-tête par défaut des documents",
       description:
-        "Texte d’en-tête ajouté aux nouveaux documents paginés et diapositives. Utilisez inherit pour reprendre le nom de marque de l’organisation ou none pour l’omettre.",
+        "Texte d’en-tête ajouté aux nouveaux documents paginés et nouvelles présentations. Utilisez inherit pour reprendre le nom de marque de l’organisation ou none pour l’omettre.",
     },
     "office.branding.slideTheme": {
       label: "Thème des diapositives par défaut",
       description:
-        "Thème de fond des nouvelles présentations, au choix light (clair), tinted (teinte légère de la marque) ou dark (sombre).",
+        "Thème de fond des nouvelles présentations, au choix : light (clair), tinted (teinte légère de la marque) ou dark (sombre).",
       options: { light: "Clair", tinted: "Teinté", dark: "Sombre" },
     },
     "office.branding.sheetHeaderStyle": {
@@ -517,9 +517,9 @@ export default {
         "Appliquez la couleur d’accentuation et la police de la marque aux cellules d’en-tête de la ligne 1 des nouvelles feuilles de calcul et colorez les onglets.",
     },
     "office.template.maxPictureMegabytes": {
-      label: "Taille totale maximale des images par modèle (MB)",
+      label: "Taille totale maximale des images par modèle (Mo)",
       description:
-        "Taille totale des images d’un modèle de l’organisation en MB. Les images sont intégrées au contenu et un document garde chaque image deux fois. Chaque occurrence compte. La publication est refusée au-delà de la limite. Par défaut, 50, comme pour un composant de fichier.",
+        "Taille totale maximale des images d’un modèle de l’organisation (en Mo). Les images sont intégrées au contenu et un document conserve chaque image en double ; chaque occurrence est donc comptée. La publication est refusée au-delà de cette limite. Par défaut : 50, comme pour un composant de fichier.",
     },
     "office.worktree.staleResyncDays": {
       label: "Délai de resynchronisation et de rappel pour un arbre de travail inactif (jours)",
@@ -536,12 +536,12 @@ export default {
     "office.mention.quiet": {
       label: "Stille Erwähnungen",
       description:
-        "Benachrichtigungen bei Erwähnungen in Office-Texten und -Kommentaren sowie bei Auswahl von Personen und Gruppen in intelligenten Tabellen stummschalten.",
+        "Benachrichtigungen bei Erwähnungen in Texten und Kommentaren sowie bei der Auswahl von Personen und Gruppen in intelligenten Tabellen stummschalten.",
     },
     "exchange.clusterLicense": {
       label: "Office-Serverlizenz",
       description:
-        "Die Bereitstellungsadministratoren legen das Univer-Lizenzdatenpaar in den Einstellungen für Univer Office fest. Es wird verschlüsselt gespeichert und ohne Ausfallzeit sofort übernommen.",
+        "Von Bereitstellungsadministratoren in den Einstellungen für Univer Office hinterlegte Univer-Lizenzdaten. Sie werden verschlüsselt gespeichert und ohne Ausfallzeit sofort wirksam.",
     },
     "exchange.automaticLicense": {
       label: "Kostenlose Lizenz automatisch beziehen",
@@ -551,7 +551,7 @@ export default {
     "exchange.unitRuntime": {
       label: "Ausführungsort der Dokumentverarbeitung",
       description:
-        "Hier übernimmt der Zusammenarbeitsdienst Änderungen an geöffneten Dokumenten und der Export liest sie aus. worker nutzt eigene Threads, in-process den Thread des Servers.",
+        "Legt fest, wo der Zusammenarbeitsdienst Änderungen auf geöffnete Dokumente anwendet und der Export sie ausliest: worker nutzt eigene Threads, in-process den Thread des Servers.",
       options: { worker: "Hintergrundverarbeitung", "in-process": "Aktueller Prozess" },
     },
     "exchange.unitWorkers": {
@@ -562,12 +562,12 @@ export default {
     "features.worktree.enabled": {
       label: "Arbeitsbäume aktivieren",
       description:
-        "Arbeitsbäume für Dokumentprüfung und die Richtlinie für ausstehende Agentenänderungen aktivieren. Bei deaktivierter Option können Änderungen ohne Prüfpflicht direkt wirksam werden. Prüfpflichtige Änderungen werden blockiert. Vorhandene Arbeitsbäume bleiben ohne Zusammenführung verfügbar.",
+        "Arbeitsbäume für die Dokumentprüfung und die Richtlinie zu ausstehenden Agentenänderungen aktivieren. Bei deaktivierter Option werden Änderungen an Dokumenten ohne Prüfpflicht direkt übernommen; prüfpflichtige Änderungen werden blockiert. Vorhandene Arbeitsbäume bleiben erhalten und werden nicht zusammengeführt.",
     },
     "office.generation.maxSlides": {
       label: "Folien pro erstellter Präsentation",
       description:
-        "Folienlimit je erstellter Präsentation. Standardmäßig 20, höchstens 30, so viele wie ein Modell in einer Antwort vollständig schreiben kann. Weder Google noch Microsoft veröffentlichen dazu Zahlen für ihre Produkte.",
+        "Maximale Folienanzahl pro erstellter Präsentation. Standardmäßig 20, höchstens 30 – so viele, wie ein Modell in einer Antwort vollständig erstellen kann. Weder Google noch Microsoft veröffentlichen entsprechende Zahlen für ihre Produkte.",
     },
     "office.generation.maxSources": {
       label: "Quelldokumente pro Anfrage",
@@ -577,7 +577,7 @@ export default {
     "office.generation.sourceCharacters": {
       label: "Gelesene Zeichen pro Quelle",
       description:
-        "Zeichenzahl, die pro Quelldokument an das Modell gesendet wird. Bei unvollständigem Lesen wird die Person benachrichtigt. Standardmäßig 16.000, so viele wie Copilot aus einer Toolantwort liest.",
+        "Anzahl der Zeichen, die pro Quelldokument an das Modell gesendet werden; wird eine Quelle nur teilweise gelesen, erfolgt ein Hinweis. Standardmäßig 16.000 – genauso viel, wie Copilot aus einer Toolantwort liest.",
     },
     "office.branding.enabled": {
       label: "Markenvorgaben für Dokumente anwenden",
@@ -587,7 +587,7 @@ export default {
     "office.branding.useOrgBrand": {
       label: "Markeneinstellungen der Organisation übernehmen",
       description:
-        "Bei vererbten Office-Einstellungen Standardschriftart, Akzentfarbe und Kopfzeilentext aus „Konto › Marke“ übernehmen.",
+        "Bei Übernahme der Markeneinstellungen Standardschriftart, Akzentfarbe und Kopfzeilentext aus „Konto › Marke“ beziehen.",
     },
     "office.branding.fontFamily": {
       label: "Standardschriftart für Dokumente",
@@ -608,17 +608,17 @@ export default {
     "office.branding.accentColor": {
       label: "Standardakzentfarbe für Dokumente",
       description:
-        "Primäre Akzentfarbe (#rrggbb) für Dokumentkopfzeilen, Tabellenüberschriften und -reiter sowie Foliendesigns. Mit inherit wird die Farbe aus „Konto › Marke“ übernommen.",
+        "Primäre Akzentfarbe (#rrggbb) für Dokumentkopfzeilen, Tabellenkopfzeilen, Blattreiter und Foliendesigns. Mit inherit wird die Farbe aus „Konto › Marke“ übernommen.",
     },
     "office.branding.headerText": {
       label: "Standardtext für Dokumentkopfzeilen",
       description:
-        "Kopfzeilentext für neue Dokumente mit Seiten und neue Folien. inherit übernimmt den Markennamen der Organisation, none lässt den Text weg.",
+        "Kopfzeilentext für neue paginierte Dokumente und Präsentationen. inherit übernimmt den Markennamen der Organisation, none lässt den Text weg.",
     },
     "office.branding.slideTheme": {
       label: "Standardfoliendesign",
       description:
-        "Standardhintergrund neuer Präsentationen mit light (hell), tinted (dezente Markenfarbe) oder dark (dunkel).",
+        "Standardhintergrund neuer Präsentationen: light (hell), tinted (dezente Markenfarbe) oder dark (dunkel).",
       options: { light: "Hell", tinted: "Getönt", dark: "Dunkel" },
     },
     "office.branding.sheetHeaderStyle": {
@@ -629,17 +629,17 @@ export default {
     "office.template.maxPictureMegabytes": {
       label: "Maximale Bilddatenmenge pro Vorlage (MB)",
       description:
-        "Bilddatenlimit pro Organisationsvorlage in MB. Vorlagen speichern Bilder im Inhalt und Dokumente jedes Bild zweimal. Jedes Vorkommen zählt. Größere Vorlagen lassen sich nicht veröffentlichen. Standardmäßig 50 wie bei einem Dateibestandteil.",
+        "Maximale Bilddatenmenge pro Organisationsvorlage in MB. Da Vorlagen Bilder im Inhalt speichern und Dokumente jedes Bild zweimal ablegen, wird jedes Vorkommen im Inhalt gezählt. Vorlagen über diesem Limit werden beim Veröffentlichen abgelehnt. Standardmäßig 50, analog zur maximalen Größe eines Dateibestandteils.",
     },
     "office.worktree.staleResyncDays": {
       label: "Frist für erneute Synchronisierung und Erinnerung bei veralteten Arbeitsbäumen (Tage)",
       description:
-        "Wartezeit in Tagen, bis ein nicht zusammengeführter Agenten-Arbeitsbaum automatisch mit main synchronisiert wird und der Eigentümer eine P2-Erinnerung erhält. Standardmäßig 7 Tage nach veröffentlichten Fristen für Versionsverwaltung und Pull Requests.",
+        "Wartezeit in Tagen, bis ein nicht zusammengeführter Agenten-Arbeitsbaum automatisch mit dem aktuellen Dokument abgeglichen wird und der Eigentümer eine P2-Erinnerung erhält. Standardmäßig 7 Tage, entsprechend gängigen Richtwerten für Versionsverwaltung und Pull Requests.",
     },
     "office.worktree.staleDiscardDays": {
       label: "Frist zum Verwerfen veralteter Arbeitsbäume (Tage)",
       description:
-        "Tage bis zum automatischen Verwerfen eines nicht zusammengeführten Agenten-Arbeitsbaums. Der Eigentümer wird benachrichtigt, der Vorgang protokolliert und ausstehende Änderungen laufen gemäß Aufbewahrungsrichtlinie ab. Standardmäßig 30 Tage nach veröffentlichten Fristen für Versionsverwaltung und Pull Requests.",
+        "Wartezeit in Tagen bis zum automatischen Verwerfen eines nicht zusammengeführten Agenten-Arbeitsbaums. Der Eigentümer wird benachrichtigt, der Vorgang im Audit-Protokoll erfasst und ein Compliance-Eintrag gemäß Aufbewahrungsrichtlinie aufbewahrt. Standardmäßig 30 Tage, entsprechend gängigen Richtwerten für Versionsverwaltung und Pull Requests.",
     },
   },
   "es-ES": {
@@ -651,12 +651,12 @@ export default {
     "exchange.clusterLicense": {
       label: "Licencia del servidor de Office",
       description:
-        "Los administradores del despliegue configuran el par de credenciales de licencia de Univer en los ajustes de Univer Office. Se guarda cifrado y se aplica al instante sin interrumpir el servicio.",
+        "Los administradores del despliegue configuran el par de credenciales de licencia de Univer en la configuración de Univer Office. Se guarda cifrado y se aplica al instante sin interrumpir el servicio.",
     },
     "exchange.automaticLicense": {
       label: "Obtener automáticamente una licencia gratuita",
       description:
-        "Si no hay licencia de servidor configurada, solicita una gratuita a Univer y renuévala automáticamente. Desactiva la opción para usar la licencia de desarrollo incluida.",
+        "Si no hay ninguna licencia de servidor configurada, solicita una gratuita a Univer y la renueva automáticamente. Desactiva esta opción para usar la licencia de desarrollo incluida.",
     },
     "exchange.unitRuntime": {
       label: "Dónde se procesan los documentos",
@@ -672,7 +672,7 @@ export default {
     "features.worktree.enabled": {
       label: "Activar árboles de trabajo",
       description:
-        "Activa árboles de trabajo para revisar documentos y aplicar la política de cambios pendientes del agente. Al desactivarlos se aplican directamente las ediciones sin revisión obligatoria y se bloquean las que la requieren. Los árboles existentes siguen disponibles sin fusionar.",
+        "Activa los árboles de trabajo para revisar documentos y aplicar la política de cambios pendientes del agente. Al desactivarlos, se aplican directamente las ediciones sin revisión obligatoria y se bloquean las que la requieren. Los árboles existentes siguen disponibles sin fusionar.",
     },
     "office.generation.maxSlides": {
       label: "Diapositivas por presentación generada",
@@ -687,7 +687,7 @@ export default {
     "office.generation.sourceCharacters": {
       label: "Caracteres leídos por fuente",
       description:
-        "Caracteres de cada documento enviados al modelo. Se avisa al usuario si la lectura es parcial. Por defecto, 16 000, los que Copilot lee de la respuesta de una herramienta.",
+        "Caracteres de cada documento enviados al modelo. Se avisa al usuario si la lectura es parcial. Por defecto son 16 000, los mismos que lee Copilot en la respuesta de una herramienta.",
     },
     "office.branding.enabled": {
       label: "Aplicar los valores de marca predeterminados a los documentos",
@@ -723,7 +723,7 @@ export default {
     "office.branding.headerText": {
       label: "Texto de encabezado predeterminado",
       description:
-        "Texto de encabezado que se añade a documentos paginados y diapositivas nuevos. Usa inherit para tomar el nombre de marca de la organización o none para omitirlo.",
+        "Texto de encabezado que se añade a los nuevos documentos paginados y presentaciones. Usa inherit para tomar el nombre de marca de la organización o none para omitirlo.",
     },
     "office.branding.slideTheme": {
       label: "Tema de diapositivas predeterminado",
@@ -766,12 +766,12 @@ export default {
     "exchange.automaticLicense": {
       label: "Obtén automàticament una llicència gratuïta",
       description:
-        "Si no hi ha cap llicència de servidor configurada, demaneu-ne una de gratuïta a Univer i renoveu-la automàticament. Desactiveu l’opció per utilitzar la llicència de desenvolupament inclosa.",
+        "Si no hi ha cap llicència de servidor configurada, se’n demana una de gratuïta a Univer i es renova automàticament. Desactiva l’opció per utilitzar la llicència de desenvolupament inclosa.",
     },
     "exchange.unitRuntime": {
       label: "On es processen els documents",
       description:
-        "On el servei de col·laboració aplica canvis als documents oberts i l’exportació els llegeix. worker fa servir fils independents i in-process el fil del servidor.",
+        "Lloc on el servei de col·laboració aplica els canvis als documents oberts i els llegeix en exportar-los. Amb worker fa servir fils independents i amb in-process, el fil del servidor.",
       options: { worker: "Procés en segon pla", "in-process": "Procés actual" },
     },
     "exchange.unitWorkers": {
@@ -792,7 +792,7 @@ export default {
     "office.generation.maxSources": {
       label: "Documents d’origen per sol·licitud",
       description:
-        "Documents que podeu indicar per sol·licitud perquè el model n’extregui dades. Per defecte 5 i com a màxim 10. Ni Google ni Microsoft publiquen aquesta xifra per als seus productes.",
+        "Documents que pots indicar per sol·licitud perquè el model n’extregui dades. Per defecte 5 i com a màxim 10. Ni Google ni Microsoft publiquen aquesta xifra per als seus productes.",
     },
     "office.generation.sourceCharacters": {
       label: "Caràcters llegits per font",
@@ -812,7 +812,7 @@ export default {
     "office.branding.fontFamily": {
       label: "Lletra per defecte dels documents",
       description:
-        "Lletra per defecte dels documents, fulls de càlcul i presentacions nous. Trieu inherit per fer servir la de Compte › Marca.",
+        "Lletra per defecte dels documents, fulls de càlcul i presentacions nous. Tria inherit per fer servir la de Compte › Marca.",
       options: {
         inherit: "Hereta la lletra de l’organització",
         Arial: "Arial",
@@ -828,17 +828,17 @@ export default {
     "office.branding.accentColor": {
       label: "Color d’èmfasi per defecte dels documents",
       description:
-        "Color d’èmfasi principal (#rrggbb) de les capçaleres de documents, les capçaleres i pestanyes de fulls i els temes de diapositives. Feu servir inherit per prendre el de Compte › Marca.",
+        "Color d’èmfasi principal (#rrggbb) de les capçaleres de documents, les capçaleres i pestanyes de fulls i els temes de diapositives. Fes servir inherit per prendre el de Compte › Marca.",
     },
     "office.branding.headerText": {
       label: "Text de capçalera per defecte dels documents",
       description:
-        "Text de capçalera afegit als documents paginats i les diapositives nous. Feu servir inherit per prendre el nom de marca de l’organització o none per ometre’l.",
+        "Text de capçalera afegit als documents paginats i les diapositives nous. Fes servir inherit per prendre el nom de marca de l’organització o none per ometre’l.",
     },
     "office.branding.slideTheme": {
       label: "Tema de diapositives per defecte",
       description:
-        "Tema de fons per defecte de les presentacions noves. Trieu light (clar), tinted (to suau de la marca) o dark (fosc).",
+        "Tema de fons per defecte de les presentacions noves. Tria light (clar), tinted (to suau de la marca) o dark (fosc).",
       options: { light: "Clar", tinted: "Tintat", dark: "Fosc" },
     },
     "office.branding.sheetHeaderStyle": {
@@ -881,7 +881,7 @@ export default {
     "exchange.unitRuntime": {
       label: "Dove elaborare i documenti",
       description:
-        "Dove il servizio di collaborazione applica le modifiche ai documenti aperti e l’esportazione li legge. worker usa thread dedicati e in-process il thread del server.",
+        "Dove il servizio di collaborazione applica le modifiche ai documenti aperti e dove li legge per l’esportazione: worker usa thread dedicati e in-process il thread del server.",
       options: { worker: "Processo in background", "in-process": "Processo corrente" },
     },
     "exchange.unitWorkers": {
@@ -892,25 +892,25 @@ export default {
     "features.worktree.enabled": {
       label: "Abilita gli alberi di lavoro",
       description:
-        "Abilita gli alberi di lavoro per la revisione dei documenti e i criteri delle modifiche in sospeso dell’agente. Se disattivati, le modifiche senza revisione obbligatoria possono avere effetto subito e le altre sono bloccate. Gli alberi esistenti restano disponibili senza unione.",
+        "Attiva gli alberi di lavoro per la revisione dei documenti e per i criteri sulle modifiche in sospeso dell’agente. Se disattivati, le modifiche senza revisione obbligatoria vengono applicate subito e le altre vengono bloccate. Gli alberi di lavoro esistenti restano disponibili senza essere uniti.",
     },
     "office.generation.maxSlides": {
       label: "Diapositive per presentazione generata",
       description:
-        "Limite di diapositive per presentazione generata. Il valore predefinito è 20, il massimo 30, quante il modello riesce a scrivere per intero in una risposta. Né Google né Microsoft pubblicano questo dato per i loro prodotti.",
+        "Limite di diapositive per presentazione generata. Il valore predefinito è 20, il massimo 30, ossia il numero massimo che il modello riesce a scrivere per intero in una risposta. Né Google né Microsoft pubblicano questo dato per i loro prodotti.",
     },
     "office.generation.maxSources": {
       label: "Documenti di origine per richiesta",
       description:
-        "Numero di documenti indicabili per richiesta da cui il modello può estrarre fatti. Il valore predefinito è 5, il massimo 10. Né Google né Microsoft pubblicano questo dato per i loro prodotti.",
+        "Numero massimo di documenti specificabili per ogni richiesta da cui il modello può estrarre dati. Il valore predefinito è 5, il massimo 10. Né Google né Microsoft pubblicano questo dato per i loro prodotti.",
     },
     "office.generation.sourceCharacters": {
       label: "Caratteri letti per fonte",
       description:
-        "Caratteri di ogni documento inviati al modello. L’utente riceve un avviso se la lettura è parziale. Il valore predefinito è 16.000, quanti ne legge Copilot nella risposta di uno strumento.",
+        "Caratteri di ogni documento inviati al modello. L’utente riceve un avviso se la lettura è parziale. Il valore predefinito è 16.000, lo stesso limite usato da Copilot nella risposta di uno strumento.",
     },
     "office.branding.enabled": {
-      label: "Applica ai documenti le impostazioni di marca predefinite",
+      label: "Applica ai documenti il marchio e il tema predefiniti",
       description:
         "Applica automaticamente carattere, colore principale, testo di intestazione e tema delle diapositive dell’organizzazione ai nuovi documenti, documenti intelligenti, fogli di lavoro e presentazioni.",
     },
@@ -943,7 +943,7 @@ export default {
     "office.branding.headerText": {
       label: "Testo predefinito di intestazione dei documenti",
       description:
-        "Testo dell’intestazione aggiunto ai nuovi documenti con pagine e alle diapositive. Usa inherit per il nome del marchio dell’organizzazione o none per ometterlo.",
+        "Testo dell’intestazione aggiunto ai nuovi documenti impaginati e alle diapositive. Usa inherit per il nome del marchio dell’organizzazione o none per ometterlo.",
     },
     "office.branding.slideTheme": {
       label: "Tema predefinito delle diapositive",
@@ -976,7 +976,7 @@ export default {
     "office.mention.quiet": {
       label: "Menções silenciosas",
       description:
-        "Silencie as notificações de menções no texto e nos comentários do Office e da seleção de pessoas ou grupos em tabelas inteligentes.",
+        "Silencie as notificações ao mencionar pessoas no texto ou nos comentários do Office e ao selecionar pessoas ou grupos em tabelas inteligentes.",
     },
     "exchange.clusterLicense": {
       label: "Licença do servidor do Office",
@@ -991,7 +991,7 @@ export default {
     "exchange.unitRuntime": {
       label: "Local de processamento dos documentos",
       description:
-        "Onde o serviço de colaboração aplica mudanças aos documentos abertos e a exportação os lê. worker usa threads próprias e in-process usa a thread do servidor.",
+        "Onde o serviço de colaboração aplica alterações aos documentos abertos e onde a exportação os lê: worker usa threads separadas e in-process usa a thread do servidor.",
       options: { worker: "Processo em segundo plano", "in-process": "Processo atual" },
     },
     "exchange.unitWorkers": {
@@ -1002,7 +1002,7 @@ export default {
     "features.worktree.enabled": {
       label: "Ativar árvores de trabalho",
       description:
-        "Ative árvores de trabalho para revisão de documentos e a política de alterações pendentes do agente. Se desativadas, edições sem revisão obrigatória podem ser aplicadas diretamente e as que exigem revisão são bloqueadas. As árvores existentes continuam disponíveis sem mesclagem.",
+        "Ative as árvores de trabalho para a revisão de documentos e para a política de alterações pendentes do agente. Se estiverem desativadas, edições sem revisão obrigatória podem ser aplicadas diretamente e as que exigem revisão são bloqueadas. As árvores existentes são mantidas sem mesclagem.",
     },
     "office.generation.maxSlides": {
       label: "Slides por apresentação gerada",
@@ -1069,12 +1069,12 @@ export default {
     "office.template.maxPictureMegabytes": {
       label: "Tamanho máximo das imagens por modelo (MB)",
       description:
-        "Limite total de imagens de um modelo da organização em MB. O modelo incorpora as imagens ao conteúdo e o documento armazena cada uma duas vezes. Cada ocorrência conta. Acima do limite, a publicação é recusada. Por padrão, 50, como para um componente de arquivo.",
+        "Limite total de imagens de um modelo da organização em MB. O modelo incorpora as imagens ao conteúdo e o documento armazena cada uma duas vezes, então cada ocorrência conta. Acima do limite, a publicação é recusada. O padrão é 50, o mesmo de um componente de arquivo.",
     },
     "office.worktree.staleResyncDays": {
       label: "Dias para ressincronizar uma árvore de trabalho inativa e enviar um lembrete",
       description:
-        "Dias de espera para ressincronizar automaticamente com main uma árvore de trabalho de agente ainda não mesclada e enviar um lembrete P2 ao proprietário. O padrão de 7 dias segue os prazos publicados para controle de versão e solicitações de mesclagem.",
+        "Dias de espera para ressincronizar automaticamente uma árvore de trabalho de agente não mesclada com main e enviar um lembrete P2 ao proprietário. O padrão de 7 dias segue os prazos publicados para controle de versão e solicitações de mesclagem.",
     },
     "office.worktree.staleDiscardDays": {
       label: "Dias para descartar uma árvore de trabalho inativa",
@@ -1086,7 +1086,7 @@ export default {
     "office.mention.quiet": {
       label: "Упоминания без уведомлений",
       description:
-        "Отключить уведомления об упоминаниях в тексте и комментариях Office и о выборе людей и групп в умных таблицах.",
+        "Отключить уведомления об упоминаниях в тексте и комментариях, а также при выборе пользователей и групп в смарт-таблицах.",
     },
     "exchange.clusterLicense": {
       label: "Лицензия сервера Office",
@@ -1101,33 +1101,33 @@ export default {
     "exchange.unitRuntime": {
       label: "Где обрабатываются документы",
       description:
-        "Где служба совместной работы применяет изменения к открытым документам и где они читаются при экспорте. worker использует отдельные потоки, in-process — поток сервера.",
+        "Где служба совместной работы применяет изменения к открытым документам и читает их при экспорте: в режиме worker используются отдельные потоки, в режиме in-process — поток сервера.",
       options: { worker: "Фоновый обработчик", "in-process": "Текущий процесс" },
     },
     "exchange.unitWorkers": {
       label: "Потоки обработки документов",
       description:
-        "Число потоков обработки документов в режиме worker. При значении 0 служба совместной работы выбирает число по доступным процессорам и памяти.",
+        "Число потоков обработки документов в режиме worker. При значении 0 служба совместной работы определяет его автоматически с учётом доступных процессоров и памяти.",
     },
     "features.worktree.enabled": {
       label: "Включить рабочие деревья",
       description:
-        "Использовать рабочие деревья для проверки документов и политики ожидающих изменений агента. При отключении правки без обязательной проверки можно применить сразу, а требующие проверки блокируются. Существующие рабочие деревья остаются доступны без слияния.",
+        "Позволяет требовать проверку изменений в документах и использовать рабочие деревья агента в соответствии с политикой отложенных изменений. При отключении правки, не требующие обязательной проверки, применяются напрямую, а требующие проверки — блокируются. Существующие рабочие деревья сохраняются без слияния.",
     },
     "office.generation.maxSlides": {
-      label: "Слайды в сгенерированной презентации",
+      label: "Число слайдов в создаваемой презентации",
       description:
-        "Число слайдов в создаваемой презентации. По умолчанию 20, максимум 30 — столько модель может полностью написать за один ответ. Ни Google, ни Microsoft не публикуют это число для своих продуктов.",
+        "Максимальное число слайдов в создаваемой презентации. По умолчанию 20, максимум 30 — столько модель может полностью подготовить за один ответ. Ни Google, ни Microsoft не раскрывают это ограничение для своих продуктов.",
     },
     "office.generation.maxSources": {
-      label: "Исходные документы в одном запросе",
+      label: "Число исходных документов в запросе",
       description:
-        "Число документов, из которых модель может извлечь факты по одному запросу. По умолчанию 5, максимум 10. Ни Google, ни Microsoft не публикуют это число для своих продуктов.",
+        "Число документов, из которых модель может извлечь факты в одном запросе. По умолчанию 5, максимум 10. Ни Google, ни Microsoft не публикуют это значение для своих продуктов.",
     },
     "office.generation.sourceCharacters": {
-      label: "Прочитанные символы на источник",
+      label: "Число символов на источник",
       description:
-        "Число символов из каждого документа, передаваемых модели. При частичном чтении пользователь получает уведомление. По умолчанию 16 000, столько Copilot читает в одном ответе инструмента.",
+        "Число символов из каждого документа, передаваемых модели. При частичном чтении пользователь получает уведомление. По умолчанию 16 000 — столько же Copilot читает из одного ответа инструмента.",
     },
     "office.branding.enabled": {
       label: "Применять фирменные настройки документов",
@@ -1161,9 +1161,9 @@ export default {
         "Основной акцентный цвет (#rrggbb) для колонтитулов документов, заголовков таблиц, вкладок листов и тем слайдов. Задайте inherit для наследования из раздела «Аккаунт › Бренд».",
     },
     "office.branding.headerText": {
-      label: "Текст колонтитула документа по умолчанию",
+      label: "Текст верхнего колонтитула документа по умолчанию",
       description:
-        "Текст верхнего колонтитула новых документов с разбивкой на страницы и слайдов. Значение inherit подставляет название бренда организации, none пропускает текст.",
+        "Текст верхнего колонтитула новых документов с разбивкой на страницы и слайдов. Значение inherit подставляет название бренда организации, а none отключает добавление текста.",
     },
     "office.branding.slideTheme": {
       label: "Тема слайдов по умолчанию",
@@ -1172,46 +1172,46 @@ export default {
       options: { light: "Светлый", tinted: "С оттенком", dark: "Тёмный" },
     },
     "office.branding.sheetHeaderStyle": {
-      label: "Стиль заголовков электронных таблиц",
+      label: "Стиль заголовков таблиц по умолчанию",
       description:
         "Применить акцентный цвет и фирменный шрифт организации к ячейкам заголовков в строке 1 новых таблиц и задать цвет вкладок листов.",
     },
     "office.template.maxPictureMegabytes": {
-      label: "Предельный объём изображений в шаблоне (MB)",
+      label: "Максимальный объём изображений в шаблоне (МБ)",
       description:
-        "Общий объём изображений в шаблоне организации в MB. Шаблон хранит изображения в содержимом, а документ сохраняет каждое дважды. Учитывается каждое вхождение. При превышении лимита публикация запрещена. По умолчанию 50, как для части файла.",
+        "Максимальный объём изображений в шаблоне организации в МБ. Шаблон хранит изображения в содержимом, а документ сохраняет каждое дважды, поэтому учитывается каждое вхождение. Шаблоны, превышающие лимит, не допускаются к публикации. По умолчанию 50 — как для максимальной части файла.",
     },
     "office.worktree.staleResyncDays": {
       label: "Срок до повторной синхронизации и напоминания об устаревшем рабочем дереве (дни)",
       description:
-        "Через сколько дней несведённое рабочее дерево агента автоматически синхронизируется с main, а владелец получит напоминание P2. По умолчанию 7 дней согласно опубликованным срокам для систем контроля версий и запросов на слияние.",
+        "Через сколько дней необъединённое рабочее дерево агента автоматически синхронизируется с main, а владелец получает напоминание P2. По умолчанию 7 дней — по отраслевым стандартам для систем контроля версий и запросов на слияние.",
     },
     "office.worktree.staleDiscardDays": {
       label: "Срок до удаления устаревшего рабочего дерева (дни)",
       description:
-        "Через сколько дней автоматически удаляется рабочее дерево агента без слияния. Владелец получит уведомление, операция попадёт в журнал аудита, а изменения в ожидании утратят силу с учётом правил хранения. По умолчанию 30 дней согласно опубликованным срокам для систем контроля версий и запросов на слияние.",
+        "Через сколько дней необъединённое рабочее дерево агента автоматически удаляется. При этом владелец получает уведомление, событие фиксируется в журнале аудита, а записи для соответствия требованиям сохраняются. По умолчанию 30 дней — по отраслевым стандартам для систем контроля версий и запросов на слияние.",
     },
   },
   "pl-PL": {
     "office.mention.quiet": {
       label: "Ciche wzmianki",
       description:
-        "Wycisz powiadomienia o wzmiankach w tekstach i komentarzach Office oraz o wyborze osób i grup w inteligentnych tabelach.",
+        "Wycisz powiadomienia o wzmiankach w treści i komentarzach oraz o wyborze osób i grup w inteligentnych tabelach.",
     },
     "exchange.clusterLicense": {
       label: "Licencja serwera Office",
       description:
-        "Administratorzy wdrożenia ustawiają parę danych uwierzytelniających licencji Univer w ustawieniach Univer Office. Dane są przechowywane w postaci zaszyfrowanej i stosowane od razu bez przestojów.",
+        "Dane uwierzytelniające licencji Univer ustawiane przez administratorów wdrożenia w ustawieniach Univer Office. Są przechowywane w formie zaszyfrowanej i zaczynają działać od razu, bez przestoju.",
     },
     "exchange.automaticLicense": {
       label: "Automatyczne uzyskiwanie bezpłatnej licencji",
       description:
-        "Jeśli nie skonfigurowano licencji serwera, uzyskaj bezpłatną licencję od Univer i odnawiaj ją automatycznie. Wyłącz, aby używać dołączonej licencji deweloperskiej.",
+        "Gdy nie skonfigurowano licencji serwera, automatycznie pobiera bezpłatną licencję od Univer i ją odnawia. Wyłącz, aby używać wbudowanej licencji deweloperskiej.",
     },
     "exchange.unitRuntime": {
       label: "Miejsce przetwarzania dokumentów",
       description:
-        "Miejsce nanoszenia zmian w otwartych dokumentach przez usługę współpracy i odczytu przy eksporcie. worker używa osobnych wątków, a in-process wątku serwera.",
+        "Określa, gdzie usługa współpracy nanosi zmiany w otwartych dokumentach i skąd odczytuje je przy eksporcie: tryb worker używa osobnych wątków, a in-process – wątku serwera.",
       options: { worker: "Proces w tle", "in-process": "Bieżący proces" },
     },
     "exchange.unitWorkers": {
@@ -1222,7 +1222,7 @@ export default {
     "features.worktree.enabled": {
       label: "Włącz drzewa robocze",
       description:
-        "Włącz drzewa robocze do sprawdzania dokumentów i obsługi zasad oczekujących zmian agenta. Po wyłączeniu zmiany bez obowiązkowego sprawdzenia mogą wejść w życie od razu, a pozostałe są blokowane. Istniejące drzewa pozostają dostępne bez scalania.",
+        "Po włączeniu dokumenty mogą wymagać sprawdzenia, a agenci przesyłają zmiany w drzewach roboczych zgodnie z zasadami oczekujących zmian. Po wyłączeniu dokumenty bez obowiązkowego sprawdzenia można edytować bezpośrednio, a w pozostałych takie zmiany są blokowane. Istniejące drzewa pozostają bez scalania.",
     },
     "office.generation.maxSlides": {
       label: "Slajdy w wygenerowanej prezentacji",
@@ -1237,7 +1237,7 @@ export default {
     "office.generation.sourceCharacters": {
       label: "Liczba znaków odczytywanych ze źródła",
       description:
-        "Liczba znaków wysyłanych do modelu z każdego dokumentu. Użytkownik jest informowany o odczytaniu tylko części. Domyślnie 16 000, tyle co Copilot odczytuje z jednej odpowiedzi narzędzia.",
+        "Liczba znaków wysyłanych do modelu z każdego dokumentu źródłowego. Jeśli dokument zostanie odczytany tylko częściowo, użytkownik zobaczy odpowiedni komunikat. Domyślnie 16 000 – tyle, ile Copilot odczytuje z jednej odpowiedzi narzędzia.",
     },
     "office.branding.enabled": {
       label: "Stosuj domyślne ustawienia marki do dokumentów",
@@ -1247,7 +1247,7 @@ export default {
     "office.branding.useOrgBrand": {
       label: "Dziedzicz ustawienia marki organizacji",
       description:
-        "Gdy ustawienia Office są dziedziczone, pobierz domyślną czcionkę, kolor akcentu i tekst nagłówka z sekcji Konto › Marka.",
+        "Gdy ustawienia marki dokumentów są dziedziczone, automatycznie pobiera domyślną czcionkę, kolor akcentu i tekst nagłówka z sekcji Konto › Marka.",
     },
     "office.branding.fontFamily": {
       label: "Domyślna czcionka dokumentów",
@@ -1273,7 +1273,7 @@ export default {
     "office.branding.headerText": {
       label: "Domyślny tekst nagłówka dokumentu",
       description:
-        "Tekst nagłówka dodawany do nowych dokumentów z podziałem na strony i slajdów. Użyj inherit, aby wstawić nazwę marki organizacji, lub none, aby ją pominąć.",
+        "Tekst nagłówka automatycznie dodawany do nowych dokumentów z podziałem na strony oraz prezentacji. Wpisz inherit, aby użyć nazwy marki organizacji, lub none, aby go nie dodawać.",
     },
     "office.branding.slideTheme": {
       label: "Domyślny motyw slajdów",
@@ -1289,39 +1289,39 @@ export default {
     "office.template.maxPictureMegabytes": {
       label: "Limit rozmiaru obrazów w szablonie (MB)",
       description:
-        "Łączny limit obrazów w szablonie organizacji w MB. Szablon przechowuje obrazy w treści, a dokument zapisuje każdy dwukrotnie. Liczy się każde wystąpienie. Powyżej limitu publikacja jest odrzucana. Domyślnie 50, jak dla części pliku.",
+        "Łączny limit rozmiaru obrazów (w MB) w szablonie organizacji. Szablon przechowuje obrazy w swojej treści, a dokument zapisuje każdy z nich dwukrotnie, dlatego obrazy są liczone według wystąpień w treści. Szablony przekraczające limit są odrzucane przy publikacji. Domyślnie 50 – tyle, ile wynosi maksymalny rozmiar części pliku.",
     },
     "office.worktree.staleResyncDays": {
       label: "Dni do ponownej synchronizacji i przypomnienia o nieaktualnym drzewie roboczym",
       description:
-        "Liczba dni przed automatyczną synchronizacją niescalonego drzewa roboczego agenta z main i wysłaniem właścicielowi przypomnienia P2. Domyślne 7 dni odpowiada opublikowanym terminom dla kontroli wersji i żądań scalenia.",
+        "Liczba dni oczekiwania przed automatyczną synchronizacją niescalonego drzewa roboczego agenta i wysłaniem właścicielowi przypomnienia P2. Domyślne 7 dni odpowiada standardom branżowym dla kontroli wersji i żądań scalenia.",
     },
     "office.worktree.staleDiscardDays": {
       label: "Dni do odrzucenia nieaktualnego drzewa roboczego",
       description:
-        "Liczba dni do automatycznego odrzucenia niescalonego drzewa roboczego agenta. Właściciel otrzyma powiadomienie, operacja trafi do dziennika audytu, a oczekujące zmiany wygasną zgodnie z zasadami przechowywania. Domyślne 30 dni odpowiada opublikowanym terminom dla kontroli wersji i żądań scalenia.",
+        "Liczba dni oczekiwania przed automatycznym odrzuceniem niescalonego drzewa roboczego agenta (z wysłaniem powiadomienia, zapisem w dzienniku audytu i zachowaniem zapisów zgodności). Domyślne 30 dni odpowiada standardom branżowym dla kontroli wersji i żądań scalenia.",
     },
   },
   "sk-SK": {
     "office.mention.quiet": {
       label: "Tiché zmienky",
       description:
-        "Stlmte upozornenia na zmienky v texte a komentároch Office a na výber ľudí a skupín v inteligentných tabuľkách.",
+        "Stlmte upozornenia pri zmienkach v texte a komentároch alebo pri výbere ľudí a skupín v inteligentných tabuľkách.",
     },
     "exchange.clusterLicense": {
       label: "Licencia servera Office",
       description:
-        "Správcovia nasadenia nastavia dvojicu prihlasovacích údajov licencie Univer v nastaveniach Univer Office. Údaje sa uložia zašifrované a použijú sa ihneď bez výpadku.",
+        "Správcovia nasadenia nastavia prihlasovacie údaje licencie Univer v nastaveniach Univer Office. Údaje sa uložia zašifrované a použijú sa ihneď bez výpadku.",
     },
     "exchange.automaticLicense": {
       label: "Automatické získanie bezplatnej licencie",
       description:
-        "Ak licencia servera nie je nastavená, vyžiadajte si od Univer bezplatnú licenciu a automaticky ju obnovujte. Po vypnutí sa použije dodaná vývojárska licencia.",
+        "Ak licencia servera nie je nastavená, vyžiadajte si od Univer bezplatnú licenciu a automaticky ju obnovujte. Po vypnutí sa použije vstavaná vývojárska licencia.",
     },
     "exchange.unitRuntime": {
       label: "Miesto spracovania dokumentov",
       description:
-        "Kde služba spolupráce upravuje otvorené dokumenty a kde sa čítajú pri exporte. worker používa samostatné vlákna, in-process vlákno servera.",
+        "Určuje, kde služba spolupráce upravuje otvorené dokumenty a kde ich číta pri exporte: worker používa samostatné vlákna, in-process vlákno servera.",
       options: { worker: "Spracovanie na pozadí", "in-process": "Aktuálny proces" },
     },
     "exchange.unitWorkers": {
@@ -1337,7 +1337,7 @@ export default {
     "office.generation.maxSlides": {
       label: "Počet snímok vo vygenerovanej prezentácii",
       description:
-        "Limit snímok vo vygenerovanej prezentácii. Predvolene 20, najviac 30, teda toľko, koľko model dokáže celé napísať v jednej odpovedi. Google ani Microsoft tento údaj pre svoje produkty nezverejňujú.",
+        "Maximálny počet snímok vo vygenerovanej prezentácii. Predvolene 20, najviac 30 – toľko, koľko model dokáže kompletne vytvoriť v jednej odpovedi. Google ani Microsoft tento údaj pre svoje produkty nezverejňujú.",
     },
     "office.generation.maxSources": {
       label: "Zdrojové dokumenty na požiadavku",
@@ -1347,7 +1347,7 @@ export default {
     "office.generation.sourceCharacters": {
       label: "Počet znakov načítaných z každého zdroja",
       description:
-        "Počet znakov z každého dokumentu odoslaných modelu. Používateľ dostane upozornenie, ak sa prečíta iba časť. Predvolene 16 000, toľko ako Copilot prečíta z jednej odpovede nástroja.",
+        "Počet znakov odoslaných modelu z každého zdrojového dokumentu. Ak sa načíta iba časť zdroja, používateľ dostane upozornenie. Predvolene 16 000 – rovnako ako Copilot načíta z jednej odpovede nástroja.",
     },
     "office.branding.enabled": {
       label: "Použiť predvolené nastavenia značky na dokumenty",
@@ -1357,12 +1357,12 @@ export default {
     "office.branding.useOrgBrand": {
       label: "Zdediť nastavenia značky organizácie",
       description:
-        "Ak Office dedí hodnoty, prevezmite predvolené písmo, farbu zvýraznenia a text hlavičky z časti Účet › Značka.",
+        "Keď sú nastavenia značky dokumentov nastavené na dedenie, automaticky sa prevezme predvolené písmo, farba zvýraznenia a text hlavičky z časti Účet › Značka.",
     },
     "office.branding.fontFamily": {
       label: "Predvolené písmo dokumentov",
       description:
-        "Predvolené písmo nových dokumentov, tabuliek a prezentácií. Výberom inherit použijete písmo z časti Účet › Značka.",
+        "Predvolené písmo nových dokumentov, tabuliek a prezentácií. Výberom možnosti inherit zdedíte písmo značky organizácie z časti Účet › Značka.",
       options: {
         inherit: "Zdediť písmo organizácie",
         Arial: "Arial",
@@ -1378,12 +1378,12 @@ export default {
     "office.branding.accentColor": {
       label: "Predvolená farba zvýraznenia dokumentov",
       description:
-        "Hlavná farba zvýraznenia (#rrggbb) hlavičiek dokumentov, hlavičiek a kariet hárkov a motívov snímok. Hodnota inherit prevezme farbu z časti Účet › Značka.",
+        "Hlavná farba zvýraznenia (#rrggbb) pre hlavičky dokumentov, hlavičky tabuliek, karty hárkov a motívy snímok. Hodnota inherit prevezme farbu značky z časti Účet › Značka.",
     },
     "office.branding.headerText": {
       label: "Predvolený text hlavičky dokumentu",
       description:
-        "Text hlavičky nových stránkovaných dokumentov a snímok. Hodnota inherit vloží názov značky organizácie a none ho vynechá.",
+        "Text hlavičky automaticky pridávaný do nových stránkovaných dokumentov a prezentácií. Hodnota inherit vloží názov značky organizácie a hodnota none ho vynechá.",
     },
     "office.branding.slideTheme": {
       label: "Predvolený motív snímok",
@@ -1392,24 +1392,24 @@ export default {
       options: { light: "Svetlé", tinted: "Tónované", dark: "Tmavé" },
     },
     "office.branding.sheetHeaderStyle": {
-      label: "Štýl riadkov hlavičky tabuľky",
+      label: "Predvolený štýl hlavičky tabuľky",
       description:
         "Na bunky hlavičky v riadku 1 nových tabuliek použite farbu zvýraznenia a písmo značky organizácie a nastavte farbu kariet hárkov.",
     },
     "office.template.maxPictureMegabytes": {
       label: "Limit veľkosti obrázkov v šablóne (MB)",
       description:
-        "Celkový limit obrázkov v šablóne organizácie v MB. Šablóna ukladá obrázky v obsahu a dokument ukladá každý dvakrát. Počíta sa každý výskyt. Po prekročení limitu sa šablóna nezverejní. Predvolene 50 ako pre časť súboru.",
+        "Maximálna veľkosť obrázkov v šablóne organizácie v MB. Šablóna ukladá obrázky priamo v obsahu a dokument ukladá každý obrázok dvakrát, preto sa započítava každý výskyt. Šablónu, ktorá limit prekročí, nemožno publikovať. Predvolene 50, rovnako ako limit najväčšej súčasti súboru.",
     },
     "office.worktree.staleResyncDays": {
       label: "Počet dní do opätovnej synchronizácie a pripomenutia zastaraného pracovného stromu",
       description:
-        "Počet dní pred automatickou synchronizáciou nezlúčeného pracovného stromu agenta s main a odoslaním pripomenutia P2 vlastníkovi. Predvolených 7 dní vychádza zo zverejnených lehôt pre správu verzií a žiadosti o zlúčenie.",
+        "Počet dní čakania pred automatickou synchronizáciou nezlúčeného pracovného stromu agenta a odoslaním pripomenutia P2 vlastníkovi. Predvolených 7 dní vychádza zo zaužívaných lehôt v správe verzií a žiadostiach o zlúčenie.",
     },
     "office.worktree.staleDiscardDays": {
       label: "Počet dní do zahodenia zastaraného pracovného stromu",
       description:
-        "Počet dní do automatického zahodenia nezlúčeného pracovného stromu agenta. Vlastník dostane upozornenie, vytvorí sa záznam auditu a čakajúce zmeny vypršia v súlade s pravidlami uchovávania. Predvolených 30 dní vychádza zo zverejnených lehôt pre správu verzií a žiadosti o zlúčenie.",
+        "Počet dní do automatického zahodenia nezlúčeného pracovného stromu agenta. Vlastník dostane upozornenie, vytvorí sa záznam auditu a čakajúce zmeny vypršia v súlade s pravidlami uchovávania. Predvolených 30 dní vychádza zo zaužívaných lehôt v správe verzií a žiadostiach o zlúčenie.",
     },
   },
   "id-ID": {
@@ -1431,7 +1431,7 @@ export default {
     "exchange.unitRuntime": {
       label: "Lokasi pemrosesan dokumen",
       description:
-        "Tempat layanan kolaborasi menerapkan perubahan pada dokumen terbuka dan membacanya saat ekspor. worker memakai utas terpisah, sedangkan in-process memakai utas server sendiri.",
+        "Tempat layanan kolaborasi menerapkan perubahan pada dokumen yang terbuka dan membacanya saat ekspor. Opsi worker memakai utas terpisah, sedangkan in-process memakai utas server sendiri.",
       options: { worker: "Pemroses latar belakang", "in-process": "Proses saat ini" },
     },
     "exchange.unitWorkers": {
@@ -1442,22 +1442,22 @@ export default {
     "features.worktree.enabled": {
       label: "Aktifkan pohon kerja",
       description:
-        "Aktifkan pohon kerja untuk peninjauan dokumen dan kebijakan perubahan tertunda agen. Jika nonaktif, perubahan tanpa kewajiban peninjauan dapat langsung berlaku dan perubahan yang memerlukan peninjauan diblokir. Pohon yang ada tetap tersedia tanpa penggabungan.",
+        "Aktifkan pohon kerja untuk peninjauan dokumen dan kebijakan perubahan agen yang tertunda. Jika nonaktif, perubahan tanpa kewajiban peninjauan dapat langsung diterapkan, sedangkan perubahan yang memerlukan peninjauan akan diblokir. Pohon kerja yang sudah ada tetap tersedia tanpa digabungkan.",
     },
     "office.generation.maxSlides": {
       label: "Slide per presentasi yang dibuat",
       description:
-        "Batas slide per presentasi yang dibuat. Defaultnya 20, maksimal 30, sebanyak yang dapat ditulis lengkap oleh model dalam satu jawaban. Google dan Microsoft tidak memublikasikan angka ini untuk produk mereka.",
+        "Batas slide per presentasi yang dibuat. Nilai default 20, maksimal 30, sebanyak yang dapat ditulis lengkap oleh model dalam satu jawaban. Google dan Microsoft tidak memublikasikan angka ini untuk produk mereka.",
     },
     "office.generation.maxSources": {
       label: "Dokumen sumber per permintaan",
       description:
-        "Jumlah dokumen yang dapat ditentukan per permintaan agar model mengambil fakta. Defaultnya 5, maksimal 10. Google dan Microsoft tidak memublikasikan angka ini untuk produk mereka.",
+        "Jumlah dokumen yang dapat ditentukan per permintaan agar model mengambil fakta. Nilai default 5, maksimal 10. Google dan Microsoft tidak memublikasikan angka ini untuk produk mereka.",
     },
     "office.generation.sourceCharacters": {
       label: "Karakter yang dibaca per sumber",
       description:
-        "Jumlah karakter setiap dokumen sumber yang dikirim ke model. Pengguna diberi tahu jika hanya sebagian yang dibaca. Defaultnya 16.000, sebanyak yang dibaca Copilot dari satu respons alat.",
+        "Jumlah karakter setiap dokumen sumber yang dikirim ke model. Pengguna diberi tahu jika hanya sebagian yang dibaca. Nilai default 16.000, sebanyak yang dibaca Copilot dari satu respons alat.",
     },
     "office.branding.enabled": {
       label: "Terapkan standar merek pada dokumen",
@@ -1509,7 +1509,7 @@ export default {
     "office.template.maxPictureMegabytes": {
       label: "Ukuran maksimum gambar per templat (MB)",
       description:
-        "Batas total gambar dalam templat organisasi dalam MB. Templat menyimpan gambar dalam konten dan dokumen menyimpan setiap gambar dua kali. Setiap kemunculan dihitung. Publikasi ditolak jika melebihi batas. Defaultnya 50, sama dengan batas bagian file.",
+        "Batas total gambar (dalam MB) untuk satu templat organisasi. Templat menyimpan gambar di dalam kontennya dan dokumen menyimpan setiap gambar dua kali, sehingga setiap kemunculan dihitung. Templat yang melebihi batas ditolak saat diterbitkan. Nilai default 50, sama dengan batas bagian file.",
     },
     "office.worktree.staleResyncDays": {
       label: "Jeda sinkronisasi ulang dan pengingat pohon kerja usang (hari)",
@@ -1536,7 +1536,7 @@ export default {
     "exchange.automaticLicense": {
       label: "Tự động lấy giấy phép miễn phí",
       description:
-        "Khi chưa định cấu hình giấy phép máy chủ, hãy yêu cầu giấy phép miễn phí từ Univer và tự động gia hạn. Tắt để dùng giấy phép phát triển đi kèm.",
+        "Tự động yêu cầu giấy phép miễn phí từ Univer và gia hạn khi chưa cấu hình giấy phép máy chủ. Tắt để dùng giấy phép phát triển đi kèm.",
     },
     "exchange.unitRuntime": {
       label: "Nơi xử lý tài liệu",
@@ -1547,7 +1547,7 @@ export default {
     "exchange.unitWorkers": {
       label: "Số luồng xử lý tài liệu",
       description:
-        "Số luồng xử lý tài liệu ở chế độ worker. Với 0, dịch vụ cộng tác tự chọn theo bộ xử lý và bộ nhớ hiện có.",
+        "Số luồng xử lý tài liệu ở chế độ worker. Đặt là 0 để dịch vụ cộng tác tự chọn theo bộ xử lý và bộ nhớ hiện có.",
     },
     "features.worktree.enabled": {
       label: "Bật cây làm việc",
@@ -1570,14 +1570,14 @@ export default {
         "Số ký tự gửi đến mô hình từ mỗi tài liệu nguồn. Người dùng được thông báo nếu chỉ đọc một phần. Mặc định là 16.000, bằng số ký tự Copilot đọc từ một phản hồi của công cụ.",
     },
     "office.branding.enabled": {
-      label: "Áp dụng mặc định thương hiệu cho tài liệu",
+      label: "Áp dụng thương hiệu mặc định cho tài liệu",
       description:
         "Tự động áp dụng phông chữ, màu nhấn, nội dung đầu trang và chủ đề trang chiếu của tổ chức cho tài liệu, tài liệu thông minh, bảng tính và bản trình bày mới.",
     },
     "office.branding.useOrgBrand": {
       label: "Kế thừa thương hiệu của tổ chức",
       description:
-        "Khi Office được đặt để kế thừa, lấy phông chữ mặc định, màu nhấn và nội dung đầu trang từ Tài khoản › Thương hiệu.",
+        "Khi thương hiệu tài liệu được đặt ở chế độ kế thừa, tự động lấy phông chữ mặc định, màu nhấn và nội dung đầu trang từ Tài khoản › Thương hiệu.",
     },
     "office.branding.fontFamily": {
       label: "Phông chữ mặc định của tài liệu",
@@ -1624,29 +1624,29 @@ export default {
     "office.worktree.staleResyncDays": {
       label: "Số ngày trước khi đồng bộ lại và nhắc về cây làm việc cũ",
       description:
-        "Số ngày chờ trước khi tự động đồng bộ lại cây làm việc chưa hợp nhất của tác nhân với main và gửi lời nhắc P2 cho chủ sở hữu. Mặc định 7 ngày theo thời hạn công bố cho hệ thống quản lý phiên bản và yêu cầu hợp nhất.",
+        "Số ngày chờ trước khi tự động đồng bộ lại cây làm việc chưa hợp nhất của tác nhân với main và gửi lời nhắc P2 cho chủ sở hữu. Mặc định 7 ngày, theo giá trị mặc định công bố của hệ thống quản lý phiên bản và yêu cầu hợp nhất.",
     },
     "office.worktree.staleDiscardDays": {
       label: "Số ngày trước khi loại bỏ cây làm việc cũ",
       description:
-        "Số ngày trước khi tự động loại bỏ cây làm việc chưa hợp nhất của tác nhân. Hệ thống thông báo cho chủ sở hữu, ghi nhật ký kiểm tra và cho thay đổi đang chờ hết hạn theo chính sách lưu giữ. Mặc định 30 ngày theo thời hạn công bố cho quản lý phiên bản và yêu cầu hợp nhất.",
+        "Số ngày trước khi tự động loại bỏ cây làm việc chưa hợp nhất của tác nhân. Hệ thống thông báo cho chủ sở hữu, ghi nhật ký kiểm tra và cho thay đổi đang chờ hết hạn theo chính sách lưu giữ. Mặc định 30 ngày, theo giá trị mặc định công bố của hệ thống quản lý phiên bản và yêu cầu hợp nhất.",
     },
   },
   "ar-SA": {
     "office.mention.quiet": {
       label: "إشارات صامتة",
       description:
-        "اكتم إشعارات الإشارات في نصوص Office وتعليقاتها وإشعارات اختيار الأشخاص والمجموعات في الجداول الذكية.",
+        "كتم الإشعارات عند الإشارة إلى الآخرين في نصوص Office وتعليقاتها، أو عند اختيار الأشخاص والمجموعات في الجداول الذكية.",
     },
     "exchange.clusterLicense": {
       label: "ترخيص خادم Office",
       description:
-        "يضبط مسؤولو النشر زوج بيانات اعتماد ترخيص Univer في إعدادات Univer Office. تُحفظ البيانات مشفّرة وتُطبَّق فورًا دون انقطاع الخدمة.",
+        "يضبط مشرفو النشر بيانات اعتماد ترخيص Univer في إعدادات Univer Office. تُحفظ البيانات مشفّرة وتُطبَّق فورًا دون انقطاع الخدمة.",
     },
     "exchange.automaticLicense": {
       label: "الحصول على ترخيص مجاني تلقائيًا",
       description:
-        "عند عدم إعداد ترخيص للخادم، اطلب ترخيصًا مجانيًا من Univer وجدّده تلقائيًا. عطّل الخيار لاستخدام ترخيص التطوير المرفق.",
+        "عند عدم إعداد ترخيص للخادم، يُطلب ترخيص مجاني من Univer ويُجدَّد تلقائيًا. عند التعطيل، يستخدم الخادم ترخيص التطوير المدمج.",
     },
     "exchange.unitRuntime": {
       label: "مكان معالجة المستندات",
@@ -1662,7 +1662,7 @@ export default {
     "features.worktree.enabled": {
       label: "تفعيل أشجار العمل",
       description:
-        "فعّل أشجار العمل لمراجعة المستندات وتطبيق سياسة تغييرات الوكيل المعلّقة. عند التعطيل يمكن تطبيق التعديلات التي لا تتطلب مراجعة مباشرةً وتُحظر التعديلات التي تتطلبها. تظل الأشجار الحالية متاحة دون دمج.",
+        "فعّل أشجار العمل لدعم مراجعة المستندات وسياسة التغييرات المعلّقة للوكيل. عند التعطيل، تُطبَّق التعديلات مباشرةً على المستندات التي لا تتطلب مراجعة إلزامية، وتُحظر على المستندات التي تتطلبها، بينما تبقى أشجار العمل الحالية متاحة دون دمج.",
     },
     "office.generation.maxSlides": {
       label: "عدد الشرائح في العرض التقديمي المُنشأ",
@@ -1713,7 +1713,7 @@ export default {
     "office.branding.headerText": {
       label: "نص رأس المستند الافتراضي",
       description:
-        "نص الرأس المضاف إلى المستندات المقسّمة إلى صفحات والشرائح الجديدة. استخدم inherit لأخذ اسم علامة المؤسسة التجارية أو none لحذفه.",
+        "نص الرأس المضاف إلى المستندات المقسّمة إلى صفحات والعروض التقديمية الجديدة. استخدم inherit لأخذ اسم علامة المؤسسة التجارية، أو none لعدم إضافته.",
     },
     "office.branding.slideTheme": {
       label: "مظهر الشرائح الافتراضي",
@@ -1745,62 +1745,64 @@ export default {
   "fa-IR": {
     "office.mention.quiet": {
       label: "اشاره‌های بی‌صدا",
-      description: "اعلان اشاره‌ها در متن و نظرهای Office و انتخاب افراد و گروه‌ها در جدول‌های هوشمند را بی‌صدا کنید.",
+      description:
+        "هنگام اشاره به دیگران در متن و نظرها یا انتخاب افراد و گروه‌ها در جدول‌های هوشمند، اعلانی ارسال نمی‌شود.",
     },
     "exchange.clusterLicense": {
       label: "مجوز سرور Office",
       description:
-        "مدیران استقرار جفت اطلاعات اعتبارسنجی مجوز Univer را در تنظیمات Univer Office تعیین می‌کنند. این اطلاعات به‌صورت رمزگذاری‌شده ذخیره و بی‌درنگ بدون توقف سرویس اعمال می‌شود.",
+        "اطلاعات اعتبار مجوز Univer که مدیران استقرار در «تنظیمات Univer Office» تنظیم می‌کنند، به‌صورت رمزگذاری‌شده ذخیره و بی‌درنگ بدون قطعی سرویس اعمال می‌شود.",
     },
     "exchange.automaticLicense": {
       label: "دریافت خودکار مجوز رایگان",
       description:
-        "اگر مجوز سرور تنظیم نشده است، از Univer مجوز رایگان بگیرید و آن را خودکار تمدید کنید. با خاموش کردن این گزینه مجوز توسعه همراه نرم‌افزار استفاده می‌شود.",
+        "اگر مجوز سرور تنظیم نشده باشد، به‌طور خودکار از Univer مجوز رایگان دریافت و تمدید می‌شود. با غیرفعال کردن این گزینه، از مجوز توسعهٔ داخلی استفاده می‌شود.",
     },
     "exchange.unitRuntime": {
       label: "محل پردازش اسناد",
       description:
-        "جایی که سرویس همکاری تغییرات را روی اسناد باز اعمال می‌کند و اسناد هنگام خروجی گرفتن خوانده می‌شوند. worker از رشته‌های جداگانه و in-process از رشته خود سرور استفاده می‌کند.",
-      options: { worker: "پردازشگر پس‌زمینه", "in-process": "فرایند جاری" },
+        "محلی که سرویس همکاری تغییرات را روی اسناد باز اعمال می‌کند و اسناد را هنگام برون‌بری می‌خواند: حالت worker از رشته‌های جداگانه و حالت in-process از رشتهٔ خود سرور استفاده می‌کند.",
+      options: { worker: "پردازشگر پس‌زمینه", "in-process": "فرایند فعلی" },
     },
     "exchange.unitWorkers": {
       label: "تعداد رشته‌های پردازش اسناد",
       description:
-        "تعداد رشته‌های پردازش اسناد در حالت worker. با مقدار 0، سرویس همکاری بر اساس پردازنده‌ها و حافظه موجود تصمیم می‌گیرد.",
+        "تعداد رشته‌های پردازش اسناد در حالت worker. با مقدار 0، سرویس همکاری بر اساس پردازنده‌ها و حافظهٔ موجود تصمیم می‌گیرد.",
     },
     "features.worktree.enabled": {
       label: "فعال‌سازی درخت‌های کاری",
       description:
-        "درخت‌های کاری را برای بازبینی اسناد و سیاست تغییرات در انتظار عامل فعال کنید. در حالت خاموش، ویرایش‌های بدون نیاز به بازبینی می‌توانند مستقیم اعمال شوند و ویرایش‌های نیازمند بازبینی مسدود می‌شوند. درخت‌های موجود بدون امکان ادغام در دسترس می‌مانند.",
+        "با فعال کردن این گزینه، اسناد می‌توانند نیازمند بازبینی باشند و عامل‌ها نیز طبق خط‌مشی تغییرات در انتظار، درخت کاری ارسال کنند. در حالت غیرفعال، ویرایش‌هایی که نیاز به بازبینی اجباری ندارند مستقیم اعمال می‌شوند و ویرایش‌های نیازمند بازبینی مسدود خواهند شد. درخت‌های کاری موجود بدون امکان ادغام باقی می‌مانند.",
     },
     "office.generation.maxSlides": {
-      label: "تعداد اسلایدهای هر ارائه تولیدشده",
+      label: "تعداد اسلایدهای هر ارائهٔ تولیدشده",
       description:
-        "سقف تعداد اسلایدها در هر ارائه تولیدشده. پیش‌فرض 20 و حداکثر 30 است، یعنی تعدادی که مدل در یک پاسخ به‌طور کامل می‌نویسد. Google و Microsoft این عدد را برای محصولات خود منتشر نکرده‌اند.",
+        "سقف تعداد اسلایدها در هر ارائهٔ تولیدشده. پیش‌فرض 20 و حداکثر 30 است؛ یعنی تعدادی که مدل در یک پاسخ به‌طور کامل می‌نویسد. Google و Microsoft این عدد را برای محصولات خود منتشر نکرده‌اند.",
     },
     "office.generation.maxSources": {
       label: "تعداد اسناد منبع در هر درخواست",
       description:
-        "تعداد اسنادی که می‌توان در هر درخواست برای استخراج واقعیت‌ها توسط مدل مشخص کرد. پیش‌فرض 5 و حداکثر 10 است. Google و Microsoft این عدد را برای محصولات خود منتشر نکرده‌اند.",
+        "تعداد اسناد منبعی که می‌توان در هر درخواست برای استخراج اطلاعات توسط مدل مشخص کرد. پیش‌فرض 5 و حداکثر 10 است. Google و Microsoft این عدد را برای محصولات خود منتشر نکرده‌اند.",
     },
     "office.generation.sourceCharacters": {
       label: "تعداد نویسه‌های خوانده‌شده از هر منبع",
       description:
-        "تعداد نویسه‌هایی که از هر سند منبع به مدل فرستاده می‌شود. در صورت خواندن بخشی از سند، به کاربر اطلاع داده می‌شود. مقدار پیش‌فرض 16٬000 است، برابر با تعدادی که Copilot از یک پاسخ ابزار می‌خواند.",
+        "تعداد نویسه‌هایی که از هر سند منبع به مدل ارسال می‌شود. اگر فقط بخشی از منبع خوانده شود، به کاربر اطلاع داده می‌شود. مقدار پیش‌فرض 16٬000 است، برابر با تعدادی که Copilot از یک پاسخ ابزار می‌خواند.",
     },
     "office.branding.enabled": {
       label: "اعمال پیش‌فرض‌های برند روی اسناد",
       description:
-        "قلم، رنگ تأکیدی، متن سربرگ و زمینه اسلاید سازمان را خودکار روی اسناد، اسناد هوشمند، صفحه‌گسترده‌ها و ارائه‌های جدید اعمال کنید.",
+        "قلم، رنگ تأکیدی، متن سربرگ و زمینهٔ اسلاید سازمان به‌طور خودکار روی سندها، سندهای هوشمند، صفحه‌گسترده‌ها و ارائه‌های جدید اعمال می‌شود.",
     },
     "office.branding.useOrgBrand": {
       label: "ارث‌بری از برند سازمان",
-      description: "هنگام انتخاب ارث‌بری در Office، قلم پیش‌فرض، رنگ تأکیدی و متن سربرگ را از «حساب › برند» بگیرید.",
+      description:
+        "وقتی تنظیمات برند سند روی ارث‌بری (inherit) باشد، قلم پیش‌فرض، رنگ تأکیدی و نام سربرگ به‌طور خودکار از «حساب › برند» خوانده می‌شود.",
     },
     "office.branding.fontFamily": {
       label: "قلم پیش‌فرض سند",
       description:
-        "قلم پیش‌فرض اسناد، صفحه‌گسترده‌ها و ارائه‌های جدید. برای استفاده از قلم «حساب › برند» گزینه inherit را انتخاب کنید.",
+        "قلم پیش‌فرض برای سندها، صفحه‌گسترده‌ها و ارائه‌های جدید. برای ارث‌بری از قلم برند سازمان، گزینهٔ inherit را انتخاب کنید.",
       options: {
         inherit: "ارث‌بری از قلم سازمان",
         Arial: "Arial",
@@ -1816,38 +1818,38 @@ export default {
     "office.branding.accentColor": {
       label: "رنگ تأکیدی پیش‌فرض سند",
       description:
-        "رنگ تأکیدی اصلی (#rrggbb) برای سربرگ سند، سرستون‌ها و زبانه‌های برگه و زمینه اسلاید. با مقدار inherit رنگ «حساب › برند» اعمال می‌شود.",
+        "رنگ تأکیدی اصلی (#rrggbb) برای سربرگ سند، سرستون‌ها و زبانه‌های برگه و زمینهٔ اسلاید. با مقدار inherit رنگ «حساب › برند» اعمال می‌شود.",
     },
     "office.branding.headerText": {
       label: "متن پیش‌فرض سربرگ سند",
       description:
-        "متن سربرگ که به سندهای صفحه‌بندی‌شده و اسلایدهای جدید افزوده می‌شود. برای نام برند سازمان از inherit و برای خالی گذاشتن از none استفاده کنید.",
+        "متن سربرگی که به‌طور خودکار به سندهای صفحه‌بندی‌شده و ارائه‌های جدید افزوده می‌شود. برای ارث‌بری نام برند سازمان مقدار inherit و برای افزوده نشدن سربرگ مقدار none را انتخاب کنید.",
     },
     "office.branding.slideTheme": {
-      label: "زمینه پیش‌فرض اسلاید",
+      label: "زمینهٔ پیش‌فرض اسلاید",
       description:
         "زمینه پیش‌فرض اسلایدهای ارائه‌های جدید. یکی از گزینه‌های light (روشن)، tinted (رنگ ملایم برند) یا dark (تیره) را انتخاب کنید.",
-      options: { light: "روشن", tinted: "رنگی ملایم", dark: "تیره" },
+      options: { light: "روشن", tinted: "رنگ ملایم", dark: "تیره" },
     },
     "office.branding.sheetHeaderStyle": {
       label: "سبک ردیف‌های سرستون صفحه‌گسترده",
       description:
-        "رنگ تأکیدی و قلم برند سازمان را روی سلول‌های سرستون ردیف 1 در صفحه‌گسترده‌های جدید اعمال کنید و رنگ زبانه‌های برگه را تنظیم کنید.",
+        "رنگ تأکیدی و قلم برند سازمان را بر سلول‌های سرستون ردیف 1 در صفحه‌گسترده‌های جدید اعمال و رنگ زبانه‌های برگه را تنظیم می‌کند.",
     },
     "office.template.maxPictureMegabytes": {
       label: "حداکثر حجم تصاویر هر الگو (MB)",
       description:
-        "سقف مجموع تصاویر هر الگوی سازمان بر حسب MB. الگو تصاویر را در محتوا نگه می‌دارد و سند هر تصویر را دو بار ذخیره می‌کند. هر بار درج تصویر به حساب می‌آید. انتشار الگوی بزرگ‌تر رد می‌شود. پیش‌فرض 50 و برابر سقف یک جزء فایل است.",
+        "حداکثر مجموع حجم تصاویر در هر الگوی سازمان بر حسب MB. الگو تصاویر را درون محتوای خود نگه می‌دارد و سند هر تصویر را دو بار ذخیره می‌کند؛ بنابراین تصاویر بر اساس تعداد دفعات حضور در محتوا محاسبه می‌شوند. انتشار الگوهای فراتر از این سقف رد می‌شود. پیش‌فرض 50 است که با حداکثر حجم یک جزء فایل برابر است.",
     },
     "office.worktree.staleResyncDays": {
       label: "مهلت همگام‌سازی دوباره و یادآوری درخت کاری قدیمی (روز)",
       description:
-        "تعداد روزها تا همگام‌سازی خودکار دوباره درخت کاری ادغام‌نشده عامل با main و ارسال یادآوری P2 به مالک. پیش‌فرض 7 روز و مطابق مهلت‌های منتشرشده برای کنترل نسخه و درخواست ادغام است.",
+        "تعداد روزهای انتظار تا همگام‌سازی خودکار دوبارهٔ درخت کاری ادغام‌نشدهٔ عامل با main و ارسال یادآوری P2 به مالک. پیش‌فرض 7 روز و مطابق با مقادیر پیش‌فرض کنترل نسخه و درخواست ادغام است.",
     },
     "office.worktree.staleDiscardDays": {
       label: "مهلت کنار گذاشتن درخت کاری قدیمی (روز)",
       description:
-        "تعداد روزها تا کنار گذاشتن خودکار درخت کاری ادغام‌نشده عامل. به مالک اطلاع داده می‌شود، عملیات در گزارش ممیزی ثبت می‌شود و تغییرات در انتظار طبق سیاست نگهداری منقضی می‌شوند. پیش‌فرض 30 روز و مطابق مهلت‌های منتشرشده برای کنترل نسخه و درخواست ادغام است.",
+        "تعداد روزهای انتظار تا کنار گذاشتن خودکار درخت کاری ادغام‌نشدهٔ عامل. پس از آن به مالک اطلاع داده می‌شود، رویداد در گزارش ممیزی ثبت می‌شود و تغییرات در انتظار طبق خط‌مشی نگهداری منقضی می‌شوند. پیش‌فرض 30 روز و مطابق با مقادیر پیش‌فرض کنترل نسخه و درخواست ادغام است.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

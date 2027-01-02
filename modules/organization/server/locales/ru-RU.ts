@@ -27,8 +27,7 @@ export default {
   "organization.csv.groupMissing": "Группа «{name}» не существует, а параметр createGroups отключён.",
   "organization.csv.groups": "группы: {value}",
   "organization.csv.header": "В заголовке CSV нужен столбец email.",
-  "organization.csv.lastOwner":
-    "Нельзя приостановить участие или понизить роль последнего активного владельца организации.",
+  "organization.csv.lastOwner": "Нельзя заблокировать или понизить в роли последнего активного владельца организации.",
   "organization.csv.length": "Длина поля «{label}» превышает {limit} символов.",
   "organization.csv.limit": "Достигнут лимит мест в организации (по лицензии: {limit}).",
   "organization.csv.managedGroup":
@@ -47,7 +46,7 @@ export default {
   "organization.csv.rolePath": "Неверный путь отдела «{path}» для роли организации.",
   "organization.csv.roles": "роли организации: {value}",
   "organization.csv.roleUnknown": "Неизвестная роль организации «{name}».",
-  "organization.csv.rows": "В CSV {rows} строк при максимуме {limit} за один импорт.",
+  "organization.csv.rows": "Количество строк в CSV ({rows}) превышает максимум за один импорт ({limit}).",
   "organization.csv.scim": "Деревом отделов управляет служба подготовки SCIM.",
   "organization.csv.self": "Участник не может быть собственным руководителем.",
   "organization.csv.size": "Размер содержимого CSV превышает {limit} байт.",
@@ -59,7 +58,7 @@ export default {
   "organization.csv.value.guest": "гость",
   "organization.csv.value.member": "участник",
   "organization.csv.value.owner": "владелец",
-  "organization.csv.value.suspended": "приостановлен",
+  "organization.csv.value.suspended": "заблокирован",
   "organization.departmentCsv.add":
     "Строка {row}: запрещено добавлять дополнительный отдел вне делегированной вам области.",
   "organization.departmentCsv.admin":
@@ -99,7 +98,8 @@ export default {
     "Строка {row}: участнику «{member}» нельзя назначить дополнительные отделы без основного.",
   "organization.departmentCsv.profile":
     "Строка {row}: обновление профиля «{member}» выходит за рамки назначенных вам отделов.",
-  "organization.departmentCsv.refused": "Импорт CSV отклонён. Ошибок проверки: {count}. {first}",
+  "organization.departmentCsv.refused":
+    "Импорт CSV отклонён ({count, plural, one {# ошибка проверки} few {# ошибки проверки} many {# ошибок проверки} other {# ошибки проверки}}). {first}",
   "organization.departmentCsv.remove":
     "Строка {row}: администраторы отделов не могут исключить участника из всех отделов.",
   "organization.departmentCsv.removeSecondary":
@@ -108,7 +108,7 @@ export default {
     "Строка {row}: участник «{member}» уже указан в строке {previous}. Приоритет у последующей строки.",
   "organization.departmentCsv.reportCycle":
     "Строка {row}: назначение руководителя приведёт к циклу в подчинении для «{member}».",
-  "organization.departmentCsv.rows": "В CSV {rows} строк при максимуме {limit}.",
+  "organization.departmentCsv.rows": "Количество строк в CSV ({rows}) превышает максимум ({limit}).",
   "organization.departmentCsv.scim": "Деревом отделов управляет служба подготовки SCIM.",
   "organization.departmentCsv.secondary":
     "Строка {row}: дополнительный отдел «{path}» совпадает с основным и пропущен.",
@@ -134,21 +134,22 @@ export default {
   "organization.roleCsv.member": "Не найден активный участник без статуса гостя с адресом «{email}».",
   "organization.roleCsv.path": "Неверный путь отдела «{path}».",
   "organization.roleCsv.role": "Неизвестная роль организации «{role}».",
-  "organization.roleCsv.rows": "В CSV {rows} строк при максимуме {limit}.",
+  "organization.roleCsv.rows": "Количество строк в CSV ({rows}) превышает максимум ({limit}).",
   "organization.roleCsv.scope": "Неверная область «{scope}». Используйте department_only или department_and_below.",
   "organization.roleCsv.size": "Размер содержимого CSV превышает {limit} байт.",
   "organization.sod.nested":
     "Конфликт разделения обязанностей: область роли «{first}» этого сотрудника в {parent} пересекается с областью роли «{second}» в {place}{suffix}.",
-  "organization.sod.root": "корневой каталог организации (/)",
+  "organization.sod.root": "корне организации (/)",
   "organization.sod.same":
     "Конфликт разделения обязанностей: этот сотрудник не может совмещать роли «{first}» и «{second}» в {place}{suffix}.",
   "organization.sod.wide":
     "Конфликт разделения обязанностей: роль «{first}» этого сотрудника во всей организации пересекается с областью роли «{second}» в {place}{suffix}.",
   "organization.refusal.lockedGroup":
-    "У этой группы есть роли администратора. Менять её участников может только администратор с разрешениями этих ролей.",
+    "У этой группы есть роли администратора. Менять её участников может только администратор с правами доступа этих ролей.",
   "organization.refusal.selfEditable":
-    "Люди могут сами изменять {attribute, select, title {свою должность} other {своё расположение}}, поэтому это поле не может определять состав группы. Сначала отключите такое изменение.",
+    "Участники могут сами изменять {attribute, select, title {свою должность} other {своё местоположение}}, поэтому это поле не может определять состав группы. Сначала отключите возможность его редактирования.",
   "organization.refusal.groupCreation": "В вашей организации создавать группы могут только администраторы.",
   "organization.refusal.alreadyMember": "Этот человек уже в группе. Измените его роль в списке участников.",
-  "organization.refusal.departed": "Этот человек покинул организацию. Сначала верните его, а затем вносите изменения.",
+  "organization.refusal.departed":
+    "Этот человек покинул организацию. Сначала восстановите его в организации, а затем вносите изменения.",
 };

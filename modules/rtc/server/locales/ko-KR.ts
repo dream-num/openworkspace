@@ -1,15 +1,15 @@
 export default {
   "rtc.invite.meeting": "진행 중인 회의에서만 전화를 걸 수 있습니다.",
-  "rtc.invite.present": "이미 회의에 참여했거나 입장을 기다리는 멤버입니다.",
+  "rtc.invite.present": "이미 회의에 참여 중이거나 입장을 기다리고 있습니다.",
   "rtc.hearing.media": "워크스페이스에 미디어 서비스가 없습니다. 통화 내용을 들을 수 없습니다.",
   "rtc.hearing.transcription":
     "실시간 자막과 회의실 음성 듣기에 필요한 텍스트 변환 모듈이 이 워크스페이스에서 실행되지 않습니다.",
   "rtc.hearing.voice":
     "워크스페이스에 통화 음성 서비스가 없습니다. 통화 내용을 들을 수 없습니다. 관리자가 주소와 비밀 키를 설정해야 합니다.",
   "rtc.media.forbidden":
-    "조직에서 {region} 지역의 데이터 처리를 허용하지 않습니다. 통화는 오디오와 비디오 없이 계속됩니다.",
+    "조직에서 {region} 리전의 데이터 처리를 허용하지 않습니다. 통화는 오디오와 비디오 없이 계속됩니다.",
   "rtc.media.incomplete":
-    "미디어 서비스 설정이 완료되지 않았습니다. 관리자는 관리 › 앱 › 통화에서 누락된 설정을 확인할 수 있습니다.",
+    "미디어 서비스 설정이 완료되지 않았습니다. 관리자는 관리 콘솔 › 앱 › 통화에서 누락된 설정을 확인할 수 있습니다.",
   "rtc.media.missing":
     "미디어 서비스가 설정되지 않았습니다. 벨이 울리고 통화에 참여할 수 있지만 오디오와 비디오는 사용할 수 없습니다.",
   "rtc.media.restricted":
@@ -48,7 +48,7 @@ export default {
     "{way}로 {seconds, number}초 이내에 응답이 없습니다. 방화벽이 차단했거나 수신 대기 중인 서비스가 없을 수 있습니다.",
   "rtc.probe.timeout": "{seconds, number}초 내에 {way}로 연결할 수 없습니다.",
   "rtc.status.allAddresses":
-    "미디어 서비스가 모든 주소에서 수신하지만 공개한 주소가 없습니다(WORKSPACE_RTC_ANNOUNCED_ADDRESS). 브라우저에 전달되는 서비스 자체 주소는 외부 네트워크에서 접근하지 못할 수 있습니다. {open}을 여세요.",
+    "미디어 서비스가 모든 주소에서 수신하지만 공개한 주소가 없습니다(WORKSPACE_RTC_ANNOUNCED_ADDRESS). 브라우저에 전달되는 서비스 자체 주소는 외부 네트워크에서 접근하지 못할 수 있습니다. 다음 포트를 여세요: {open}.",
   "rtc.status.and": " 및 ",
   "rtc.status.clients": "참여 가능한 외부 클라이언트는 {clients}입니다.",
   "rtc.status.connected":
@@ -60,10 +60,10 @@ export default {
   "rtc.status.lease":
     "워크스페이스가 {seconds}초 내에 권한을 갱신하지 않으면 미디어 서비스가 기기의 전송을 중단합니다. 서비스에 연결할 수 없어도 내보낸 참여자의 오디오와 비디오는 이 시간 내에 끊깁니다.",
   "rtc.status.mediaMissing":
-    "미디어 서비스가 설정되지 않았습니다 (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). 벨이 울리고 통화에 참여할 수 있지만 오디오와 비디오는 사용할 수 없습니다.",
+    "미디어 서비스가 설정되지 않았습니다(WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). 벨이 울리고 통화에 참여할 수 있지만 오디오와 비디오는 사용할 수 없습니다.",
   "rtc.status.minutes": "{count}분",
   "rtc.status.missingRegion":
-    "미디어 서비스 리전이 지정되지 않았습니다 (WORKSPACE_RTC_MEDIA_REGION). 데이터 처리 지역을 제한하는 조직은 통화에서 오디오와 비디오를 사용할 수 없습니다.",
+    "미디어 서비스 리전이 지정되지 않았습니다(WORKSPACE_RTC_MEDIA_REGION). 데이터 처리 리전을 제한하는 조직은 통화에서 오디오와 비디오를 사용할 수 없습니다.",
   "rtc.status.network":
     "미디어 서비스가 브라우저용 미디어 포트 주소를 알리지 않아 확인할 수 없습니다. 참여자에게 UDP 포트를 우선 열고 예비로 TCP도 열어야 합니다.",
   "rtc.status.noClients": "Matrix 클라이언트, SIP, 전화망 등 외부 클라이언트는 통화에 참여할 수 없습니다.",
@@ -76,14 +76,14 @@ export default {
   "rtc.status.port": "포트 {port}",
   "rtc.status.ports": "포트 {first}~{last}",
   "rtc.status.private":
-    "공개된 {addresses} 주소는 내부망에서만 접근할 수 있습니다. 외부에서는 TURN 중계가 있어야 오디오와 비디오를 사용할 수 있습니다. 공용 주소를 지정하세요(WORKSPACE_RTC_ANNOUNCED_ADDRESS). {open}을 여세요.",
+    "공개된 {addresses} 주소는 내부망에서만 접근할 수 있습니다. 외부에서는 TURN 중계가 있어야 오디오와 비디오를 사용할 수 있습니다. 공용 주소를 지정하고(WORKSPACE_RTC_ANNOUNCED_ADDRESS) 다음 포트를 여세요: {open}.",
   "rtc.status.protocol": "미디어 서비스의 프로토콜은 {media}이고 워크스페이스는 {workspace}입니다.",
   "rtc.status.provider":
-    "통화에는 {name} 및 워크스페이스의 신호 프로토콜 {signaling}, 미디어 프로토콜 {media}이 사용됩니다. {clients}",
-  "rtc.status.reachable":
-    "브라우저가 {open}을 통해 {addresses}의 미디어에 연결합니다. 방화벽에서 해당 포트를 열어야 합니다.",
+    "통화는 {name}에 연결되며 워크스페이스의 신호 프로토콜({signaling})과 미디어 프로토콜({media})을 사용합니다. {clients}",
+  "rtc.status.reachable": "브라우저가 {addresses}({open})의 미디어에 연결합니다. 방화벽에서 해당 포트를 열어야 합니다.",
   "rtc.status.refused": "미디어 서비스가 워크스페이스의 비밀 키를 거부했습니다. 양쪽에 동일한 키를 설정하세요.",
-  "rtc.status.region": "미디어 서비스가 지정한 {region} 리전에서 조직이 데이터 처리를 허용합니다.",
+  "rtc.status.region":
+    "미디어 서비스가 {region} 리전에 있는 것으로 지정되었으며, 조직에서 해당 리전의 데이터 처리를 허용합니다.",
   "rtc.status.secretMissing":
     "미디어 서비스 비밀 키(WORKSPACE_RTC_MEDIA_SECRET)가 없거나 {length}바이트 미만입니다. 모든 통화에서 오디오와 비디오가 차단됩니다.",
   "rtc.status.stun":
@@ -97,7 +97,7 @@ export default {
   "rtc.status.turnSecret":
     "TURN 서버는 설정됐지만 단기 인증 정보 생성에 필요한 비밀 키(WORKSPACE_RTC_TURN_SECRET)가 없습니다.",
   "rtc.status.udp":
-    "TURN이 UDP만 사용합니다. TCP 또는 TLS만 허용하는 네트워크는 미디어에 연결할 수 없습니다. turn:…?transport=tcp 또는 turns:… 을 추가하세요. 기기 인증 정보의 유효 기간은 {lifetime}입니다.",
+    "TURN이 UDP만 사용합니다. TCP 또는 TLS만 허용하는 네트워크는 미디어에 연결할 수 없습니다. turn:…?transport=tcp 또는 turns:… 주소를 추가하세요. 기기 인증 정보의 유효 기간은 {lifetime}입니다.",
   "rtc.status.worker": "{protocols} {ports}, 작업자당 포트 1개",
   "rtc.voice.media": "워크스페이스에 미디어 서비스가 없습니다. 에이전트가 통화에서 말할 수 없습니다.",
   "rtc.voice.missing":

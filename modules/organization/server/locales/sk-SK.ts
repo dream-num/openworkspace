@@ -93,7 +93,8 @@ export default {
     "Riadok {row}: členovi „{member}“ nemožno priradiť vedľajšie oddelenia bez hlavného.",
   "organization.departmentCsv.profile":
     "Riadok {row}: aktualizácia profilu člena „{member}“ je mimo rozsahu vám zverených oddelení.",
-  "organization.departmentCsv.refused": "Import CSV bol odmietnutý. Počet chýb overenia: {count}. {first}",
+  "organization.departmentCsv.refused":
+    "Import CSV bol odmietnutý pre {count, plural, one {# chybu overenia} few {# chyby overenia} many {# chyby overenia} other {# chýb overenia}}. {first}",
   "organization.departmentCsv.remove": "Riadok {row}: správcovia oddelení nemôžu odstrániť člena zo všetkých oddelení.",
   "organization.departmentCsv.removeSecondary":
     "Riadok {row}: nie je povolené odstrániť vedľajšie oddelenie mimo delegovaného rozsahu.",
@@ -132,12 +133,12 @@ export default {
   "organization.roleCsv.scope": "Neplatný rozsah „{scope}“. Použite department_only alebo department_and_below.",
   "organization.roleCsv.size": "Obsah CSV prekračuje maximálnu veľkosť {limit} bajtov.",
   "organization.sod.nested":
-    "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v {parent} sa prekrýva s rolou „{second}“ v {place}{suffix}.",
+    "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby pre {parent} sa prekrýva s rolou „{second}“ pre {place}{suffix}.",
   "organization.sod.root": "koreň organizácie (/)",
   "organization.sod.same":
-    "Konflikt oddelenia povinností: táto osoba nemôže súčasne zastávať roly „{first}“ a „{second}“ v {place}{suffix}.",
+    "Konflikt oddelenia povinností: táto osoba nemôže súčasne zastávať roly „{first}“ a „{second}“ pre {place}{suffix}.",
   "organization.sod.wide":
-    "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v celej organizácii sa prekrýva s rolou „{second}“ v {place}{suffix}.",
+    "Konflikt oddelenia povinností: rozsah roly „{first}“ tejto osoby v celej organizácii sa prekrýva s rolou „{second}“ pre {place}{suffix}.",
   "organization.refusal.lockedGroup":
     "Táto skupina má roly správcu. Jej členov môže meniť iba správca s oprávneniami týchto rolí.",
   "organization.refusal.selfEditable":

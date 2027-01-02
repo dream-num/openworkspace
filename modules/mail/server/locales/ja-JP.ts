@@ -1,7 +1,7 @@
 export default {
   "mail.ability.unsupported": "このメールサービスはこの機能に対応していません。",
   "mail.ability.offline": "組織のメールサーバーが未設定か、応答していません。",
-  "mail.ability.noHosting": "この環境ではメールサーバーを自前で運用できません。",
+  "mail.ability.noHosting": "この環境ではセルフホストのメールは利用できません。",
   "mail.ability.retained": "この保管済みメールボックスは読み取り専用です。",
   "mail.access.blocked": "組織の管理者が外部からの {protocol} アクセスを無効にしています。",
   "mail.access.guidance":
@@ -13,7 +13,7 @@ export default {
   "mail.gmail.manageAccounts": "Gmail アカウントは Google で管理してください。",
   "mail.gmail.body": "Gmail では本文だけを検索できません。「含む語句」でメール全体を検索してください。",
   "mail.imap.sharedMailboxes": "IMAP 経由では共有メールボックスを検出できません。",
-  "mail.imap.sendAs": "利用できる送信元アドレスは SMTP サーバーが決定します。",
+  "mail.imap.sendAs": "利用できる送信元アドレスは SMTP サーバー側の設定で決まります。",
   "mail.imap.threadHistory": "IMAP ではメールを 1 通ずつ読み取るため、スレッドに返信があるかどうかは確認できません。",
   "mail.imap.push": "このサーバーは IMAP IDLE に対応していません。新着メールを定期的に確認します。",
   "mail.imap.manageAccounts": "これらのアカウントはメールサーバーの管理者が管理します。",
@@ -29,10 +29,10 @@ export default {
   "mail.microsoft.labels":
     "Microsoft 365 ではフォルダと分類項目を使用します。ここでは分類項目をラベルとして使えません。",
   "mail.accounts.application":
-    "組織の {provider} アプリが未設定です。管理者が［管理コンソール › アプリ › メール］で設定できます。",
-  "mail.accounts.disabled": "組織の管理者が外部メール アカウントを無効にしています。",
+    "組織の {provider} アプリが未設定です。管理者が「管理コンソール › アプリ › メール」で設定できます。",
+  "mail.accounts.disabled": "組織の管理者が外部メールアカウントを無効にしています。",
   "mail.accounts.imap":
-    "組織ではまだ IMAP サーバーが許可されていません。管理者が［管理コンソール › アプリ › メール］で指定できます。",
+    "組織ではまだ IMAP サーバーが許可されていません。管理者が「管理コンソール › アプリ › メール」で指定できます。",
   "mail.accounts.providerDisabled": "組織ではここでのメールボックスの接続を許可していません。",
   "mail.accounts.secrets": "このサーバーは暗号化されたシークレットを保存しません。",
   "mail.delivery.gmail": "Gmail はメール受け付け後の処理結果を通知しません。",
@@ -52,25 +52,25 @@ export default {
   "mail.import.disabled": "組織の管理者が個人メールのインポートを無効にしています。",
   "mail.import.notify.ended": "{actor} さんがメールボックスの移行を終了しました。",
   "mail.import.notify.started": "{actor} さんがメールボックスのコピーを開始しました。",
-  "mail.outbound.problem.credentials": "標準メールサーバーのアドレス に認証情報を埋め込むことはできません。",
-  "mail.outbound.problem.empty": "標準メールサーバーのアドレス を空にすることはできません。",
+  "mail.outbound.problem.credentials": "標準メールサーバーのアドレスに認証情報を埋め込むことはできません。",
+  "mail.outbound.problem.empty": "標準メールサーバーのアドレスを空にすることはできません。",
   "mail.outbound.problem.local":
-    "ローカルテストはこのマシンでのみ待ち受けます。127.0.0.1、localhost または unix:// ソケットを使用してください。",
+    "ローカルテストはこのマシンでのみ待ち受けます。127.0.0.1、localhost、または unix:// ソケットを使用してください。",
   "mail.outbound.problem.noAnswer": "組織の標準メールサーバーが応答しません: {detail}",
   "mail.outbound.problem.noServer":
-    "組織にメールサーバーがありません。管理者は［管理コンソール › アプリ › メール］で標準メールサービスを設定できます。",
-  "mail.outbound.problem.notReady": "標準メールサーバーが準備未完了と報告しました。",
+    "組織にメールサーバーがありません。管理者は「管理コンソール › アプリ › メール」で標準メールサービスを設定できます。",
+  "mail.outbound.problem.notReady": "標準メールサーバーから準備未完了の応答がありました。",
   "mail.outbound.problem.protocol": "標準メールサーバーには unix://、HTTP、HTTPS で接続できます。",
   "mail.outbound.problem.remote": "別のマシンのインスタンスには HTTPS または unix:// ソケットで接続します。",
   "mail.outbound.problem.socket":
     "unix:// 形式のメールサーバーのアドレスには unix:///var/run/open-workspace-mail.sock のようなソケットの絶対パスを指定してください。",
-  "mail.outbound.problem.space": "標準メールサーバーのアドレス に空白文字は使えません。",
-  "mail.outbound.problem.syntax": "標準メールサーバーのアドレス が無効です。",
+  "mail.outbound.problem.space": "標準メールサーバーのアドレスに空白文字は使えません。",
+  "mail.outbound.problem.syntax": "標準メールサーバーのアドレスが無効です。",
   "mail.outbound.problem.unset":
-    "メールサーバーのアドレスが未設定です。管理者は［管理コンソール › アプリ › メール］で設定できます。",
+    "メールサーバーのアドレスが未設定です。管理者は「管理コンソール › アプリ › メール」で設定できます。",
   "mail.sync.arrival": "新着メールがあります。",
   "mail.welcome.guide": "スタートガイドを読む",
-  "mail.welcome.hello": "あなたのワークスペース エージェントです。",
+  "mail.welcome.hello": "ワークスペースエージェントです。",
   "mail.welcome.invite": "同僚を招待",
   "mail.welcome.people": "同僚を探す",
   "mail.welcome.phone": "スマートフォンでワークスペースを開く",

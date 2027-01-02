@@ -3,22 +3,22 @@ export default {
     "{count, plural, one {Собран # информационный или свёрнутый элемент} few {Собрано # информационных или свёрнутых элемента} many {Собрано # информационных или свёрнутых элементов} other {Собрано # информационного или свёрнутого элемента}}.",
   "notifications.notice.delivery.upgrade":
     "После обновления отправка остановлена. Проверить исходный список невозможно. Перед повторной отправкой проверьте, кто уже получил объявление.",
-  "notifications.notice.delivery.audience": "Список получателей изменился. Проверьте объявление еще раз.",
+  "notifications.notice.delivery.audience": "Список получателей изменился. Проверьте объявление ещё раз.",
   "notifications.notice.delivery.author": "Автор больше не может отправлять объявления.",
   "notifications.notice.delivery.cancelled": "Отправка отменена.",
   "notifications.notice.delivery.stopped":
     "Отправка остановлена. Перед повторной попыткой проверьте права и объявление.",
   "notifications.request.fileReview": "{who} просит вас согласовать файл «{name}» (версия {version})",
-  "notifications.request.review": "Запрос от {who} на рассмотрение изменений в «{name}»",
+  "notifications.request.review": "{who} просит проверить «{name}»",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Передано: {title}",
   "notifications.call.missed": "Пропущенный вызов от {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "Вам звонит {actor}",
   "notifications.chat.title":
-    "{reason, select, direct {Новое сообщение от {actor}} mention {{actor} упоминает вас в чате} thread {Ответ от {actor} в обсуждении, за которым вы следите} other {Новое сообщение от {actor}}}",
+    "{reason, select, direct {Новое сообщение от {actor}} mention {{actor} упоминает вас в чате} thread {Ответ от {actor} в ветке, за которой вы следите} other {Новое сообщение от {actor}}}",
   "notifications.chat.unnamed":
-    "{reason, select, direct {Новое личное сообщение} mention {Вас упомянули в чате} thread {Новый ответ в обсуждении, за которым вы следите} other {Новое сообщение в чате}}",
+    "{reason, select, direct {Новое личное сообщение} mention {Вас упомянули в чате} thread {Новый ответ в ветке, за которой вы следите} other {Новое сообщение в чате}}",
   "notifications.commentAdded": "Новый комментарий от {actor} к файлу, за которым вы следите",
   "notifications.commentReply": "Ответ на ваш комментарий от {actor}",
   "notifications.delegateNeedsAccess": "Выберите коллегу, у которого есть права на работу с этим элементом.",
@@ -45,7 +45,7 @@ export default {
   "notifications.outbound.problem.password": "Не задан пароль ретранслятора SMTP.",
   "notifications.outbound.problem.tls": "Без TLS доступен только локальный ретранслятор. Выберите STARTTLS или TLS.",
   "notifications.outbound.problem.unavailable":
-    "Ни одно приложение не предоставляет организации почтовый сервер. Выберите ретранслятор SMTP.",
+    "Ни одно приложение пока не предоставляет почтовый сервер для рабочего пространства. Выберите ретранслятор SMTP.",
   "notifications.outbound.test.subject": "Тестовое сообщение от {organization}",
   "notifications.outbound.test.text":
     "Это письмо проверяет отправку почты из рабочего пространства {organization}. Оно отправлено с адреса {from} {route, select, server {через собственный почтовый сервер организации} other {через SMTP-ретранслятор {host}}}.\n\nЕсли вы получили письмо, приглашения, уведомления и объявления будут приходить так же. Больше ничего делать не нужно.",
@@ -53,7 +53,7 @@ export default {
   "notifications.request.asked":
     "{kind, select, confirmation {{who} просит подтвердить действие} access {{named, select, yes {{who} запрашивает доступ к «{name}»} other {{who} запрашивает доступ к файлу}}} grant {{who} запрашивает разрешение} exception {{who} просит сделать исключение из правила} other {{who} просит вас принять решение}}",
   "notifications.request.ended":
-    "{state, select, approved {{kind, select, access {{named, select, yes {Вам открыт доступ к «{name}»} other {Ваш запрос доступа одобрен}}} other {Ваш запрос одобрен}}} declined {Ваш запрос отклонён} lapsed {Срок запроса истёк, так как решение не было принято вовремя} cancelled {Ваш запрос отозван} other {Ваш запрос закрыт}}",
+    "{state, select, approved {{kind, select, access {{named, select, yes {Вам открыт доступ к «{name}»} other {Ваш запрос на доступ одобрен}}} other {Ваш запрос одобрен}}} declined {Ваш запрос отклонён} lapsed {Срок запроса истёк, так как решение не было принято вовремя} cancelled {Ваш запрос отозван} other {Ваш запрос закрыт}}",
   "notifications.request.reason": "Причина: {text}",
   "notifications.someone": "Кто-то",
   "notifications.test.body": "Отправлено в {time}. Если вы видите это уведомление, устройство настроено.",
@@ -62,8 +62,8 @@ export default {
   "notifications.unavailable": "Подробности уведомления недоступны.",
   "notifications.attention.reason.delegated": "Вы замещаете отсутствующего коллегу.",
   "notifications.attention.reason.delegatedWith": "Вы замещаете отсутствующего коллегу. {reason}",
-  "notifications.attention.reason.handedOver": "Передано вам. Кто передал: {person}.",
-  "notifications.attention.reason.handedOverNote": "Передано вам. Кто передал: {person}. {note}",
+  "notifications.attention.reason.handedOver": "Передано от {person}.",
+  "notifications.attention.reason.handedOverNote": "Передано от {person}: {note}",
   "notifications.attention.reason.escalated":
     "Никто не занялся этим в течение {minutes, plural, one {# минуты} few {# минут} many {# минут} other {# минуты}}.",
 };

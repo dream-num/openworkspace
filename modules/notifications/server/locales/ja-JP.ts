@@ -7,14 +7,14 @@ export default {
   "notifications.notice.delivery.cancelled": "配信をキャンセルしました。",
   "notifications.notice.delivery.stopped": "配信を停止しました。再試行する前に権限とお知らせを確認してください。",
   "notifications.request.fileReview": "{who} さんが「{name}」（バージョン {version}）の承認を依頼しました",
-  "notifications.request.review": "{who} さんが「{name}」の変更の審査を申請しました",
+  "notifications.request.review": "{who} さんが「{name}」のレビューを依頼しました",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "引き継ぎ：{title}",
   "notifications.call.missed": "{actor} さんからの不在着信",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} さんからの着信です",
   "notifications.chat.title":
-    "{reason, select, direct {{actor} さんからメッセージが届きました} mention {{actor} さんがチャットであなたにメンションしました} thread {{actor} さんがフォロー中のスレッドに返信しました} other {{actor} さんがメッセージを投稿しました}}",
+    "{reason, select, direct {{actor} さんからメッセージが届きました} mention {{actor} さんがチャットでメンションしました} thread {{actor} さんがフォロー中のスレッドに返信しました} other {{actor} さんがメッセージを投稿しました}}",
   "notifications.chat.unnamed":
     "{reason, select, direct {新しいダイレクトメッセージ} mention {チャットでメンションされました} thread {フォロー中のスレッドに新しい返信があります} other {チャットに新しいメッセージがあります}}",
   "notifications.commentAdded": "{actor} さんがフォロー中のファイルにコメントしました",
@@ -31,7 +31,7 @@ export default {
   "notifications.mention.hidden":
     "メンションされた場所を開く権限がまだありません。{actor} さんに共有を依頼してください。",
   "notifications.mention.title":
-    "{where, select, comment {{actor} さんがコメントであなたにメンションしました} message {{actor} さんがメッセージであなたにメンションしました} todo {{actor} さんがタスクであなたにメンションしました} other {{actor} さんがあなたにメンションしました}}",
+    "{where, select, comment {{actor} さんがコメントでメンションしました} message {{actor} さんがメッセージでメンションしました} todo {{actor} さんがタスクでメンションしました} other {{actor} さんがメンションしました}}",
   "notifications.notice.body": "{text}",
   "notifications.notice.title": "{organization}：{title}",
   "notifications.outbound.problem.address":
@@ -52,7 +52,7 @@ export default {
   "notifications.request.asked":
     "{kind, select, confirmation {{who} さんが操作の確認を求めています} access {{named, select, yes {{who} さんが「{name}」へのアクセスをリクエストしています} other {{who} さんがファイルへのアクセスをリクエストしています}}} grant {{who} さんが権限の付与を求めています} exception {{who} さんがルールの例外を求めています} other {{who} さんが判断を求めています}}",
   "notifications.request.ended":
-    "{state, select, approved {{kind, select, access {{named, select, yes {「{name}」にアクセスできるようになりました} other {アクセス リクエストが承認されました}}} other {リクエストが承認されました}}} declined {リクエストが却下されました} lapsed {期限内に判断されなかったため、リクエストは失効しました} cancelled {リクエストが取り下げられました} other {リクエストが終了しました}}",
+    "{state, select, approved {{kind, select, access {{named, select, yes {「{name}」にアクセスできるようになりました} other {アクセスリクエストが承認されました}}} other {リクエストが承認されました}}} declined {リクエストが却下されました} lapsed {期限内に判断されなかったため、リクエストは失効しました} cancelled {リクエストが取り下げられました} other {リクエストが終了しました}}",
   "notifications.request.reason": "理由：{text}",
   "notifications.someone": "誰か",
   "notifications.test.body": "送信時刻は {time} です。この通知が表示されればデバイスの設定は完了です。",
@@ -61,7 +61,7 @@ export default {
   "notifications.unavailable": "通知の詳細を表示できません。",
   "notifications.attention.reason.delegated": "不在の同僚に代わって対応をお願いしています。",
   "notifications.attention.reason.delegatedWith": "不在の同僚に代わって対応をお願いしています。{reason}",
-  "notifications.attention.reason.handedOver": "{person} さんから引き継がれました。",
-  "notifications.attention.reason.handedOverNote": "{person} さんから引き継がれました：{note}",
+  "notifications.attention.reason.handedOver": "{person} さんから引き継いだ項目です。",
+  "notifications.attention.reason.handedOverNote": "{person} さんから引き継いだ項目です：{note}",
   "notifications.attention.reason.escalated": "{minutes, plural, other {# 分}}以内に誰も対応しませんでした。",
 };

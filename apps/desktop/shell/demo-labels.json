@@ -248,7 +248,6 @@
     "copilot.copyQuestion": "copilot.copyQuestion",
     "copilot.editQuestion": "copilot.editQuestion",
     "copilot.voiceInBrowser": "copilot.voiceInBrowser",
-    "drive.kind.site": "drive.kind.site",
     "drive.openInBrowser": "drive.openInBrowser",
     "drive.page.sync": "drive.page.sync",
     "drive.sync.copy.conflict": "drive.sync.copy.conflict",
@@ -535,6 +534,7 @@
   },
   "modules/organization/client": {
     "drive.kind.form": "organization.accessReview.type.forms.form",
+    "drive.kind.site": "organization.accessReview.type.sites.site",
     "shell.settings": "organization.groups.app.tabSettings"
   },
   "modules/meet/client": {

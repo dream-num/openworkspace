@@ -1,33 +1,34 @@
 export default {
   "flows.actionDescription.copilot.assets.check":
-    "Kiểm tra xem các phần phụ thuộc cá nhân có chặn quy trình hay không mà không trả về nguồn hoặc nội dung bộ nhớ.",
+    "Kiểm tra xem các phụ thuộc cá nhân có chặn luồng chạy hay không mà không trả về nguồn hoặc nội dung bộ nhớ.",
   "flows.actionDescription.projects.progress.draft":
-    "Tạo bản nháp riêng cho người quản lý dựa trên số lượng nhiệm vụ hiện tại.",
+    "Soạn bản nháp chỉ người phụ trách xem được dựa trên thống kê nhiệm vụ hiện tại, không tự động đăng.",
   "flows.actionDescription.projects.progress.get":
-    "Chỉ đọc thông tin đã đăng, không gồm nhiệm vụ, người tham gia, nguồn hay bản nháp.",
+    "Chỉ xem tiến độ đã đăng, không gồm nhiệm vụ, người tham gia, nguồn hay bản nháp.",
   "flows.actionDescription.projects.progress.change":
-    "Gửi hoặc rút nhiệm vụ. Người quản lý chọn nhóm, không gian và trực tiếp xác nhận đăng.",
+    "Gửi hoặc rút nhiệm vụ. Người phụ trách có thể chọn nhóm và không gian; việc đăng phải do chính bạn xác nhận.",
   "flows.actionDescription.projects.thread.attach":
-    "Liên kết luồng trò chuyện mà bạn đọc được trong không gian dự án với nhiệm vụ. Trả lời trong cùng luồng.",
+    "Liên kết chuỗi trò chuyện hiển thị trong không gian dự án với nhiệm vụ; phản hồi tiếp tục trong cùng chuỗi.",
   "flows.actionDescription.projects.work.query":
-    "Tìm công việc trên tối đa 50 dự án. Dùng @me cho tác vụ của bạn. Đếm mỗi tác vụ một lần và xem trước tác động của thay đổi lên các tác vụ phụ thuộc mà không di chuyển chúng.",
+    "Tìm công việc trong tối đa 50 dự án. Dùng @me để lọc nhiệm vụ của bạn. Khi tổng hợp, mỗi nhiệm vụ chỉ tính một lần và có thể xem trước tác động của thay đổi lịch trình lên các nhiệm vụ phụ thuộc mà không di chuyển chúng.",
   "flows.actionDescription.projects.work.change":
-    "Cập nhật cùng lúc giai đoạn, mức độ ưu tiên hoặc các trường tùy chỉnh. Gửi giá trị trước đó cho từng trường để giữ lại các thay đổi không liên quan.",
+    "Cập nhật cùng lúc giai đoạn, mức độ ưu tiên hoặc trường tùy chỉnh của nhiệm vụ. Cung cấp giá trị ban đầu cho từng trường để giữ lại chỉnh sửa của người khác ở các trường khác.",
   "flows.actionDescription.projects.work.check":
-    "Kiểm tra người liên hệ, yếu tố cản trở hiển thị và các yêu cầu còn thiếu trước khi chuyển tác vụ sang một giai đoạn.",
+    "Kiểm tra người liên hệ ở giai đoạn đích, các nhiệm vụ đang chặn mà bạn xem được và những điều kiện chưa đáp ứng trước khi chuyển nhiệm vụ.",
   "flows.actionDescription.projects.preferences.get":
-    "Đọc chế độ xem riêng tư và các thẻ đã ghim cho một dự án hoặc bộ sưu tập và mục đang theo dõi trên trang chủ.",
+    "Đọc chế độ xem cá nhân và thẻ đã ghim theo từng dự án, hoặc bộ sưu tập và mục đang theo dõi trên trang chủ.",
   "flows.actionDescription.projects.preferences.save":
     "Lưu chế độ xem cá nhân và các thẻ đã ghim hoặc bộ sưu tập và mục đang theo dõi trên trang chủ dựa trên phiên bản gần nhất. Thao tác này không cấp quyền truy cập.",
   "flows.actionDescription.projects.project.actions":
-    "Đề xuất tác vụ ở chế độ riêng tư từ các thảo luận, email đã ghim và bản tóm tắt cuộc họp tùy chọn. Xem lại trước khi tạo tác vụ.",
+    "Gợi ý riêng cho bạn các nhiệm vụ từ thảo luận liên kết, email đã ghim và tóm tắt cuộc họp (nếu chọn). Hãy xem lại trước khi tạo nhiệm vụ.",
   "flows.actionDescription.workbench.desk.get":
     "Hiển thị các tiện ích trên bàn làm việc của bạn, thứ tự và kích thước của chúng, cùng các tiện ích có thể thêm.",
   "flows.actionDescription.workbench.desk.restore": "Đưa bàn làm việc của bạn về phiên bản trước hoặc bố cục mặc định.",
   "flows.actionDescription.workbench.desk.update":
-    "Thêm hoặc bớt tiện ích, hoặc thay đổi thứ tự và kích thước, không động đến nội dung trong ứng dụng.",
+    "Thêm, gỡ tiện ích hoặc thay đổi thứ tự và kích thước mà không ảnh hưởng đến nội dung trong ứng dụng.",
   "flows.actionDescription.workbench.upload.prepare": "Chuẩn bị thư mục Drive để lưu ảnh nền của bàn làm việc.",
-  "flows.actionDescription.notifications.notice.preview": "Kiểm tra bản nháp và đếm người nhận mà không gửi thông báo.",
+  "flows.actionDescription.notifications.notice.preview":
+    "Kiểm tra bản nháp thông báo và số người nhận hiện tại mà không gửi.",
   "flows.actionDescription.rtc.phone.history":
     "Liệt kê các cuộc gọi điện thoại gần đây mà bạn được phép xem trước mốc thời gian đã chỉ định.",
   "flows.actionDescription.rtc.phone.prepare":
@@ -36,23 +37,23 @@ export default {
     "Hiển thị số máy lẻ của bạn, các đường dây khả dụng, cuộc gọi đang đổ chuông và cuộc gọi đang diễn ra.",
   "flows.actionDescription.admin.appearance.get": "Đọc lựa chọn của bạn về giao diện, màu sắc và bố cục ứng dụng.",
   "flows.actionDescription.admin.appearance.update":
-    "Điều chỉnh giao diện cá nhân, màu được phép thay đổi và bố cục ứng dụng cho từng giao diện.",
+    "Điều chỉnh chủ đề cá nhân, màu được phép thay đổi và bố cục ứng dụng cho từng giao diện.",
   "flows.actionDescription.admin.brand.color.check": "Kiểm tra độ tương phản của màu được chọn làm màu thương hiệu.",
   "flows.actionDescription.admin.brand.get":
-    "Lấy tên, biểu trưng và phong cách thương hiệu của tổ chức đang dùng trong không gian làm việc.",
+    "Lấy tên, logo và phong cách thương hiệu của tổ chức đang áp dụng trong không gian làm việc.",
   "flows.actionDescription.admin.export.personal.cancel":
     "Hủy tác vụ xuất dữ liệu cá nhân của bạn đang chờ hoặc đang chạy.",
   "flows.actionDescription.admin.export.personal.create":
     "Tạo tác vụ nền để xuất dữ liệu cá nhân của bạn từ các ứng dụng đã chọn.",
-  "flows.actionDescription.admin.export.personal.get": "Xem trạng thái một lần xuất dữ liệu cá nhân và các tệp đã tạo.",
+  "flows.actionDescription.admin.export.personal.get": "Xem trạng thái lần xuất dữ liệu cá nhân và các tệp đã tạo.",
   "flows.actionDescription.admin.export.personal.list": "Xem lịch sử và tiến độ xuất dữ liệu cá nhân của bạn.",
   "flows.actionDescription.admin.export.personal.sources": "Liệt kê các ứng dụng cho phép bạn xuất dữ liệu cá nhân.",
-  "flows.actionDescription.admin.feedback.get": "Xem chi tiết và tệp đính kèm của một ý kiến phản hồi.",
+  "flows.actionDescription.admin.feedback.get": "Xem chi tiết và tệp đính kèm của một phản hồi.",
   "flows.actionDescription.admin.feedback.list": "Xem phản hồi về sản phẩm đã gửi trong tổ chức và trạng thái xử lý.",
   "flows.actionDescription.admin.feedback.submit": "Gửi ý kiến về sản phẩm, có thể kèm ảnh chụp màn hình đã chỉnh sửa.",
   "flows.actionDescription.admin.import.cancel": "Dừng tác vụ nhập đang xem trước, đang chờ hoặc đang chạy.",
   "flows.actionDescription.admin.import.get": "Xem tiến độ, kết quả và thông báo lỗi của một lần nhập.",
-  "flows.actionDescription.admin.import.list": "Tra cứu các tác vụ nhập dữ liệu của tổ chức và trạng thái của chúng.",
+  "flows.actionDescription.admin.import.list": "Tra cứu các tác vụ nhập dữ liệu của tổ chức kèm trạng thái.",
   "flows.actionDescription.admin.import.preview": "Kiểm tra tệp lưu trữ đã tải lên và xem trước nội dung có thể nhập.",
   "flows.actionDescription.admin.import.start": "Xác nhận bản xem trước và đưa dữ liệu đã chọn vào hàng đợi nhập.",
   "flows.actionDescription.admin.interface.get": "Xem các tùy chọn giao diện tổ chức cung cấp cho tài khoản hiện tại.",
@@ -62,21 +63,21 @@ export default {
   "flows.actionDescription.approvals.category.list":
     "Liệt kê danh mục phê duyệt, cách gộp danh mục, bộ lọc phòng ban và quyền quản lý của bạn.",
   "flows.actionDescription.approvals.hub.list":
-    "Tập hợp các phê duyệt bạn tham gia trên nhiều ứng dụng để xử lý tại một nơi.",
+    "Tổng hợp các phê duyệt bạn tham gia trên các ứng dụng để xử lý tập trung.",
   "flows.actionDescription.approvals.request.comment": "Thêm bình luận vào phần thảo luận của yêu cầu đã chọn.",
   "flows.actionDescription.approvals.request.create":
     "Gửi biểu mẫu đã điền theo mẫu đã xuất bản và bắt đầu quy trình phê duyệt.",
   "flows.actionDescription.approvals.request.decide":
     "Ghi nhận quyết định chấp thuận hoặc từ chối ở bước đang đến lượt bạn xử lý.",
   "flows.actionDescription.approvals.request.get":
-    "Xem nội dung đơn, các bước phê duyệt, người tham gia và lịch sử xử lý.",
+    "Xem nội dung yêu cầu, các bước phê duyệt, người tham gia và lịch sử xử lý.",
   "flows.actionDescription.approvals.request.list": "Lọc các yêu cầu phê duyệt theo mẫu mà bạn có quyền xem.",
   "flows.actionDescription.approvals.request.preview":
-    "Tính lộ trình phê duyệt theo nội dung biểu mẫu trước khi gửi mà không tạo yêu cầu.",
+    "Xác định lộ trình phê duyệt thực tế dựa trên nội dung biểu mẫu trước khi gửi mà không tạo yêu cầu.",
   "flows.actionDescription.approvals.request.remind": "Gửi lời nhắc đến những người phê duyệt chưa xử lý yêu cầu.",
   "flows.actionDescription.approvals.request.resubmit": "Sửa yêu cầu bị trả lại của bạn rồi gửi lại để phê duyệt.",
   "flows.actionDescription.approvals.request.return":
-    "Trả yêu cầu cho người gửi kèm ý kiến sửa đổi bắt buộc và giữ lại lịch sử phê duyệt.",
+    "Trả yêu cầu về cho người gửi (bắt buộc nêu rõ yêu cầu chỉnh sửa) và giữ lại lịch sử phê duyệt.",
   "flows.actionDescription.approvals.request.summarize":
     "Tóm tắt số tiền đã xác minh, rủi ro và tiến độ phê duyệt cho người tham gia hoặc tác nhân của họ.",
   "flows.actionDescription.approvals.request.withdraw": "Rút yêu cầu đang chờ phê duyệt hoặc đã bị trả lại của bạn.",
@@ -123,7 +124,7 @@ export default {
   "flows.actionDescription.automation.datasync.sync":
     "Đồng bộ bản ghi từ nút dữ liệu hoặc kết nối cá nhân chỉ đọc vào bảng tính hoặc bảng thông minh.",
   "flows.actionDescription.automation.decision.ask":
-    "Yêu cầu người phê duyệt được chỉ định quyết định và tiếp tục khi nhận chấp thuận hoặc từ chối đầu tiên.",
+    "Yêu cầu người phê duyệt được chỉ định đưa ra quyết định và tiếp tục khi nhận được phản hồi chấp thuận hoặc từ chối đầu tiên.",
   "flows.actionDescription.automation.driver.declare":
     "Chỉ định không gian làm việc hay hệ thống bên ngoài điều khiển luồng và đặt các điểm bàn giao.",
   "flows.actionDescription.automation.driver.get":
@@ -135,7 +136,7 @@ export default {
   "flows.actionDescription.automation.externalRef.get":
     "Đọc tham chiếu đã lưu đến bản ghi bên ngoài theo mã hoặc nguồn.",
   "flows.actionDescription.automation.externalRef.list":
-    "Tra cứu liên kết của bản ghi bên ngoài, không kèm dữ liệu nghiệp vụ gốc.",
+    "Tra cứu tham chiếu của bản ghi bên ngoài, không kèm dữ liệu nghiệp vụ gốc.",
   "flows.actionDescription.automation.externalRef.refreshStatus":
     "Cập nhật trạng thái và thời điểm quan sát gần nhất của bản ghi bên ngoài.",
   "flows.actionDescription.automation.externalRef.resolveAnchor":
@@ -151,11 +152,12 @@ export default {
     "Ghi nhận một lần quan sát kết nối bên ngoài để đánh giá tình trạng dịch vụ.",
   "flows.actionDescription.automation.mentiontask.dispatch":
     "Chuyển lượt đề cập cho trình kết nối tác nhân được phép và theo dõi tiến độ nhiệm vụ.",
-  "flows.actionDescription.automation.outcomes.list": "Tra cứu kết quả ghi ra ngoài đã lưu và mức xác nhận.",
+  "flows.actionDescription.automation.outcomes.list":
+    "Tra cứu kết quả ghi vào hệ thống bên ngoài đã lưu và mức độ xác nhận.",
   "flows.actionDescription.automation.outcomes.record":
     "Ghi lại kết quả ghi vào hệ thống bên ngoài hoặc cập nhật tiến độ xác nhận.",
   "flows.actionDescription.automation.outcomes.summary":
-    "Thống kê kết quả ghi ra ngoài còn hiệu lực theo mức xác nhận.",
+    "Thống kê kết quả ghi vào hệ thống bên ngoài còn hiệu lực theo mức độ xác nhận.",
   "flows.actionDescription.automation.outsideAgents.telemetry.record":
     "Ghi lại một lần tương tác với tác nhân bên ngoài và các chỉ số liên quan.",
   "flows.actionDescription.automation.outsideAgents.telemetry.summary":
@@ -164,13 +166,12 @@ export default {
     "Ghi lại thời lượng và nguyên nhân lỗi của bước trong luồng hoặc bước quyết định.",
   "flows.actionDescription.automation.stages.summary": "Tổng hợp thời gian xử lý và loại lỗi theo từng giai đoạn.",
   "flows.actionDescription.automation.table.find":
-    "Lọc bảng hoặc dải ô được đặt tên theo cột và chỉ trả về bản ghi thỏa mọi điều kiện.",
+    "Lọc bảng hoặc dải ô được đặt tên theo cột và chỉ trả về bản ghi đáp ứng mọi điều kiện.",
   "flows.actionDescription.automation.time.until":
-    "Tạm dừng luồng đến thời điểm UTC chỉ định. Nếu đã qua giờ, luồng tiếp tục ngay.",
-  "flows.actionDescription.automation.trace.list":
-    "Tìm dấu vết thực thi gần đây giữa các hệ thống và các bước liên quan.",
+    "Tạm dừng luồng đến thời điểm UTC chỉ định. Nếu thời điểm đó đã qua, luồng sẽ tiếp tục ngay.",
+  "flows.actionDescription.automation.trace.list": "Tìm chuỗi thực thi liên hệ thống gần đây và các bước liên quan.",
   "flows.actionDescription.automation.trace.timeline":
-    "Sắp xếp nhật ký thực thi liên hệ thống mà bạn được xem theo dòng thời gian.",
+    "Sắp xếp các bản ghi thực thi liên hệ thống mà bạn có quyền xem theo dòng thời gian.",
   "flows.actionDescription.calendar.access.list": "Xem lịch được chia sẻ với ai và quyền của từng người.",
   "flows.actionDescription.calendar.access.remove": "Ngừng chia sẻ lịch với người hoặc nhóm được chỉ định.",
   "flows.actionDescription.calendar.access.share":
@@ -191,11 +192,11 @@ export default {
   "flows.actionDescription.calendar.appointment.update":
     "Thay thế toàn bộ cài đặt lịch hẹn dựa trên phiên bản hiện tại.",
   "flows.actionDescription.calendar.appointment.withdraw":
-    "Vô hiệu hóa liên kết đặt lịch công khai và giữ các cuộc hẹn đã xác nhận.",
+    "Vô hiệu hóa liên kết đặt lịch công khai nhưng vẫn giữ các cuộc hẹn đã xác nhận.",
   "flows.actionDescription.calendar.booking.cancel":
     "Xác minh danh tính người nhận lịch hẹn rồi hủy cuộc hẹn và giải phóng khung giờ.",
   "flows.actionDescription.calendar.booking.get":
-    "Kiểm tra cuộc hẹn bạn đã nhận qua liên kết lịch trong xác nhận đặt chỗ.",
+    "Kiểm tra cuộc hẹn bạn đã nhận qua liên kết lịch trong xác nhận đặt lịch.",
   "flows.actionDescription.calendar.building.list":
     "Liệt kê các tòa nhà tổ chức đã thiết lập cho phòng họp và tài nguyên khác.",
   "flows.actionDescription.calendar.businesscalendar.compare":
@@ -206,7 +207,7 @@ export default {
   "flows.actionDescription.calendar.calendar.create": "Tạo lịch cá nhân hoặc lịch dùng chung của nhóm.",
   "flows.actionDescription.calendar.calendar.delete": "Xóa lịch bạn đã tạo và mọi sự kiện trong đó.",
   "flows.actionDescription.calendar.calendar.discover":
-    "Tìm lịch dùng chung trong tổ chức mà bạn có thể tìm thấy và đăng ký.",
+    "Khám phá các lịch dùng chung trong tổ chức mà bạn có thể đăng ký.",
   "flows.actionDescription.calendar.calendar.list": "Xem lịch của bạn và lịch người khác chia sẻ với bạn.",
   "flows.actionDescription.calendar.calendar.subscribe": "Thêm lịch dùng chung đã chọn vào danh sách đăng ký của bạn.",
   "flows.actionDescription.calendar.calendar.unsubscribe": "Xóa đăng ký khỏi danh sách của bạn và giữ lại lịch gốc.",
@@ -214,7 +215,7 @@ export default {
   "flows.actionDescription.calendar.conflict.get":
     "Xem giờ sự kiện Google bị xung đột để đối chiếu với giờ đã lưu cục bộ.",
   "flows.actionDescription.calendar.conflict.resolve":
-    "Giải quyết xung đột của lần này bằng cách giữ giờ trong không gian làm việc hoặc Google.",
+    "Giải quyết xung đột cho lần sự kiện này bằng cách giữ giờ trong không gian làm việc hoặc Google.",
   "flows.actionDescription.calendar.event.create":
     "Đặt tiêu đề và thời gian sự kiện, có thể mời người tham gia hoặc đặt lặp lại. Mặc định dùng lịch của bạn.",
   "flows.actionDescription.calendar.event.delete":
@@ -241,7 +242,7 @@ export default {
     "Làm mới giờ bận của một hoặc nhiều lịch bên ngoài trong khoảng thời gian đã chọn.",
   "flows.actionDescription.calendar.externalAccount.update": "Cập nhật cài đặt tài khoản lịch bên ngoài đã kết nối.",
   "flows.actionDescription.calendar.freebusy.query":
-    "Tra cứu giờ bận của mọi người hoặc lịch trong khoảng thời gian chỉ định.",
+    "Tra cứu giờ bận của người dùng hoặc lịch trong khoảng thời gian chỉ định.",
   "flows.actionDescription.calendar.google.list": "Liệt kê các lịch có quyền ghi trong tài khoản Google đã kết nối.",
   "flows.actionDescription.calendar.google.sync":
     "Đồng bộ thay đổi giữa lịch cá nhân và các cuộc họp Google đã liên kết rõ ràng.",
@@ -268,7 +269,8 @@ export default {
     "Chuyển đổi giữa ngày giờ địa phương và thời điểm tuyệt đối theo múi giờ chỉ định.",
   "flows.actionDescription.calendar.timezone.list":
     "Liệt kê múi giờ IANA máy chủ hỗ trợ, phiên bản cơ sở dữ liệu và độ tin cậy khi lên lịch.",
-  "flows.actionDescription.calendar.workingday.add": "Tính ngày đích từ ngày chỉ định, bỏ qua các ngày không làm việc.",
+  "flows.actionDescription.calendar.workingday.add":
+    "Tính ngày đích theo ngày làm việc kể từ ngày chỉ định, bỏ qua ngày nghỉ.",
   "flows.actionDescription.calendar.worklocation.clear":
     "Xóa địa điểm làm việc riêng của ngày chỉ định và khôi phục lịch mặc định.",
   "flows.actionDescription.calendar.worklocation.list":
@@ -276,29 +278,30 @@ export default {
   "flows.actionDescription.calendar.worklocation.set":
     "Đặt nơi làm việc tại nhà, văn phòng hoặc địa điểm khác cho ngày chỉ định.",
   "flows.actionDescription.chat.agent.answer":
-    "Tác nhân của không gian trả lời trong chuỗi gốc dựa trên tài liệu mà mọi thành viên đều đọc được.",
+    "Để tác nhân của không gian trả lời câu hỏi trong chuỗi gốc dựa trên tài liệu mà mọi thành viên đều đọc được.",
   "flows.actionDescription.chat.agent.appoint": "Chỉ định tác nhân cho không gian trò chuyện và đặt nhiệm vụ.",
   "flows.actionDescription.chat.agent.ask":
     "Hỏi riêng tác nhân của tổ chức trong không gian chung. Câu trả lời có thể trích dẫn tệp có quyền đọc.",
   "flows.actionDescription.chat.agent.catchup":
     "Tóm tắt riêng cho bạn các tin chưa đọc trong không gian kèm liên kết đến tin gốc.",
-  "flows.actionDescription.chat.agent.conclude": "Đăng kết luận thảo luận làm câu trả lời cuối chuỗi.",
-  "flows.actionDescription.chat.agent.decision": "Thêm một quyết định vào nhật ký quyết định của không gian.",
-  "flows.actionDescription.chat.agent.digest": "Tác nhân của không gian tổng hợp và tóm tắt tin nhắn.",
+  "flows.actionDescription.chat.agent.conclude": "Đăng kết luận thảo luận làm phản hồi cuối cùng của chuỗi.",
+  "flows.actionDescription.chat.agent.decision": "Thêm quyết định vào nhật ký quyết định của không gian.",
+  "flows.actionDescription.chat.agent.digest": "Để tác nhân của không gian tổng hợp và tóm tắt tin nhắn.",
   "flows.actionDescription.chat.agent.feedback": "Đánh giá câu trả lời của tác nhân.",
   "flows.actionDescription.chat.agent.get": "Xem tác nhân hiện được chỉ định cho không gian và cài đặt của tác nhân.",
   "flows.actionDescription.chat.agent.home": "Xem các tác nhân tổ chức đã thiết lập và cách truy cập.",
-  "flows.actionDescription.chat.agent.mode.set": "Bật hoặc tắt chế độ được quản lý của tác nhân trong không gian.",
+  "flows.actionDescription.chat.agent.mode.set": "Bật hoặc tắt chế độ tác nhân quản lý trong không gian.",
   "flows.actionDescription.chat.agent.sources": "Tìm tài liệu đã chia sẻ với tác nhân của tổ chức.",
   "flows.actionDescription.chat.agent.stop": "Hủy chỉ định tác nhân trong không gian và dừng các công việc tiếp theo.",
   "flows.actionDescription.chat.agent.todos.propose":
     "Trích xuất việc thành viên đã cam kết trong tin nhắn và đề xuất việc cần làm.",
   "flows.actionDescription.chat.agent.todos.remind":
-    "Nhắc người phụ trách việc trong không gian một lần trước hoặc sau hạn chót.",
-  "flows.actionDescription.chat.agent.todos.weekly": "Đăng danh sách việc chưa hoàn tất trong tuần này lên không gian.",
+    "Nhắc người phụ trách việc cần làm trong không gian một lần trước hoặc sau hạn chót.",
+  "flows.actionDescription.chat.agent.todos.weekly":
+    "Đăng danh sách việc cần làm chưa hoàn tất trong tuần này lên không gian.",
   "flows.actionDescription.chat.agent.update": "Thay đổi tên hoặc hướng dẫn công việc của trợ lý riêng.",
   "flows.actionDescription.chat.agent.welcome":
-    "Tác nhân chào đón các thành viên mới trong một tin nhắn và giới thiệu quy tắc của không gian.",
+    "Để tác nhân chào đón các thành viên mới trong một tin nhắn và giới thiệu quy tắc của không gian.",
   "flows.actionDescription.chat.call.start":
     "Bắt đầu cuộc gọi hoặc thảo luận thoại trong cuộc trò chuyện hiện tại, hoặc tham gia nếu đã có.",
   "flows.actionDescription.chat.conversation.avatar.clear":
@@ -309,7 +312,7 @@ export default {
   "flows.actionDescription.chat.conversation.clear":
     "Xóa lịch sử trò chuyện trên mọi thiết bị của bạn mà không ảnh hưởng đến thành viên khác.",
   "flows.actionDescription.chat.conversation.common":
-    "Liệt kê nhóm và không gian chung với một thành viên đang hoạt động khác theo hoạt động mới nhất, tối đa 10 mục mỗi trang. Dùng vị trí trả về từ trang trước để tiếp tục.",
+    "Liệt kê nhóm và không gian chung với một thành viên khác đang hoạt động theo thứ tự hoạt động gần nhất, tối đa 10 mục mỗi trang. Dùng vị trí trả về từ trang trước để tiếp tục.",
   "flows.actionDescription.chat.conversation.create":
     "Bắt đầu nhắn tin riêng, trò chuyện nhóm hoặc tạo không gian trò chuyện.",
   "flows.actionDescription.chat.conversation.delete": "Xóa không gian và nội dung bên trong cho mọi thành viên.",
@@ -323,7 +326,7 @@ export default {
     "Mở cuộc trò chuyện riêng với chính bạn để lưu ghi chú và tin nhắn chuyển tiếp.",
   "flows.actionDescription.chat.conversation.update": "Sửa tên, mô tả và thông tin cơ bản khác của không gian.",
   "flows.actionDescription.chat.digest.get": "Cho phép người quản lý xem cài đặt đăng bản tin tóm tắt của không gian.",
-  "flows.actionDescription.chat.digest.set": "Đặt lịch đăng bản tóm tắt hằng ngày, hằng tuần hoặc tắt đăng.",
+  "flows.actionDescription.chat.digest.set": "Đặt lịch đăng bản tóm tắt hằng ngày, hằng tuần hoặc tắt.",
   "flows.actionDescription.chat.digest.subscribe": "Đăng ký hoặc hủy nhận riêng bản tóm tắt của không gian.",
   "flows.actionDescription.chat.direct.find": "Tìm cuộc trò chuyện riêng hiện có giữa bạn và thành viên khác.",
   "flows.actionDescription.chat.emoji.list":
@@ -341,7 +344,8 @@ export default {
   "flows.actionDescription.chat.flowmessage.send":
     "Chỉ gửi văn bản đã chọn đến người nhận chỉ định. Tin nhắn cho cuộc trò chuyện bên ngoài được phép sẽ vào hàng đợi.",
   "flows.actionDescription.chat.forward.preview": "Xem trước nội dung sẽ được gửi kèm khi chuyển tiếp một tin nhắn.",
-  "flows.actionDescription.chat.forwardrule.create": "Người quản lý không gian bật quy tắc chuyển tiếp tự động.",
+  "flows.actionDescription.chat.forwardrule.create":
+    "Bật quy tắc chuyển tiếp tự động với tư cách người quản lý không gian.",
   "flows.actionDescription.chat.forwardrule.customize": "Mở quy tắc chuyển tiếp dưới dạng luồng riêng để chỉnh sửa.",
   "flows.actionDescription.chat.forwardrule.list": "Xem quy tắc chuyển tiếp tự động đã đặt cho cuộc trò chuyện.",
   "flows.actionDescription.chat.forwardrule.members":
@@ -394,13 +398,14 @@ export default {
   "flows.actionDescription.chat.message.send": "Đăng tin nhắn vào cuộc trò chuyện hoặc chuỗi đã chọn.",
   "flows.actionDescription.chat.message.star": "Thêm tin nhắn vào danh sách gắn sao riêng của bạn.",
   "flows.actionDescription.chat.message.to.inbox": "Chuyển tiếp một tin nhắn có quyền đọc vào hộp thư đến của bạn.",
-  "flows.actionDescription.chat.message.to.task": "Tạo việc cá nhân từ tin nhắn trò chuyện để tiện theo dõi.",
+  "flows.actionDescription.chat.message.to.task": "Tạo việc cần làm cá nhân từ tin nhắn trò chuyện để tiện theo dõi.",
   "flows.actionDescription.chat.message.unpin": "Bỏ ghim tin nhắn đã chọn và giữ lại nội dung gốc.",
-  "flows.actionDescription.chat.message.unstar": "Bỏ tin nhắn khỏi danh sách gắn sao và giữ lại bản gốc.",
+  "flows.actionDescription.chat.message.unstar": "Bỏ tin nhắn khỏi danh sách gắn sao và giữ lại nội dung gốc.",
   "flows.actionDescription.chat.notification.get": "Mở thông báo để xem nội dung trò chuyện liên quan.",
-  "flows.actionDescription.chat.notification.list": "Liệt kê thông báo trò chuyện bạn đã nhận, mới nhất trước.",
+  "flows.actionDescription.chat.notification.list":
+    "Liệt kê thông báo trò chuyện bạn đã nhận theo thứ tự mới nhất trước.",
   "flows.actionDescription.chat.push.send":
-    "Gửi văn bản từ tài khoản dịch vụ đến một nhóm nội bộ, không gian hoặc thành viên được cho phép mà không tham gia hay xem lịch sử trò chuyện.",
+    "Gửi tin nhắn văn bản từ tài khoản dịch vụ đến một nhóm nội bộ, không gian hoặc thành viên được cho phép mà không tham gia hay xem lịch sử trò chuyện.",
   "flows.actionDescription.chat.pin.list": "Xem tất cả tin nhắn đã ghim trong cuộc trò chuyện.",
   "flows.actionDescription.chat.poll.close": "Đóng cuộc bình chọn và đăng kết quả vào cuộc trò chuyện.",
   "flows.actionDescription.chat.poll.create": "Tạo cuộc bình chọn có từ 2 đến 10 lựa chọn trong cuộc trò chuyện.",
@@ -409,7 +414,7 @@ export default {
   "flows.actionDescription.chat.poll.remind": "Nhắc thành viên tham gia trong chuỗi bình chọn.",
   "flows.actionDescription.chat.poll.vote": "Gửi lựa chọn của bạn trong cuộc bình chọn đang mở.",
   "flows.actionDescription.chat.preference.update": "Điều chỉnh cách hiển thị và thông báo cuộc trò chuyện của bạn.",
-  "flows.actionDescription.chat.reaction.add": "Bày tỏ cảm xúc với tin nhắn đã chọn bằng biểu tượng cảm xúc.",
+  "flows.actionDescription.chat.reaction.add": "Phản hồi tin nhắn đã chọn bằng biểu tượng cảm xúc.",
   "flows.actionDescription.chat.reaction.remove": "Gỡ biểu tượng cảm xúc bạn đã dùng để phản hồi tin nhắn.",
   "flows.actionDescription.chat.read.mark": "Cập nhật vị trí bạn đã đọc trên dòng thời gian chính của cuộc trò chuyện.",
   "flows.actionDescription.chat.receipt.list":
@@ -427,7 +432,7 @@ export default {
     "Liệt kê các không gian bạn quản lý và có thể liên kết, cùng cài đặt đồng bộ của nhóm đã chọn.",
   "flows.actionDescription.chat.spacegroup.preview":
     "Xem trước thay đổi thành viên và lời mời khi liên kết nhóm với không gian mới hoặc hiện có.",
-  "flows.actionDescription.chat.standup.compile": "Tổng hợp tiến độ đã nộp cho buổi họp nhanh này.",
+  "flows.actionDescription.chat.standup.compile": "Tổng hợp tiến độ đã gửi cho buổi họp nhanh này.",
   "flows.actionDescription.chat.standup.get": "Đọc lịch họp nhanh hằng ngày của không gian.",
   "flows.actionDescription.chat.standup.run": "Bắt đầu buổi họp nhanh và thu thập tiến độ từ thành viên.",
   "flows.actionDescription.chat.standup.set": "Đặt giờ và câu hỏi cho buổi họp nhanh hằng ngày của không gian.",
@@ -446,20 +451,20 @@ export default {
   "flows.actionDescription.chat.thread.resolve": "Đánh dấu một chuỗi trò chuyện là đã giải quyết.",
   "flows.actionDescription.chat.todos.board": "Xem bảng công việc chung của không gian và tiến độ.",
   "flows.actionDescription.chat.todos.preferences.set":
-    "Chọn nhận lời nhắc việc của không gian riêng tư hoặc trong chuỗi.",
+    "Chọn nhận riêng lời nhắc việc cần làm của không gian hoặc nhận trong chuỗi.",
   "flows.actionDescription.chat.unread.get": "Đếm số tin chưa đọc của bạn trong từng cuộc trò chuyện.",
   "flows.actionDescription.chat.unread.mark": "Đánh dấu chưa đọc từ tin nhắn được chỉ định.",
   "flows.actionDescription.chat.upload.prepare": "Chuẩn bị thư mục Drive để lưu tệp tải lên trong cuộc trò chuyện.",
   "flows.actionDescription.chat.voice.get": "Đọc bản ghi âm của tin nhắn thoại có quyền truy cập.",
   "flows.actionDescription.chat.voice.send": "Gửi bản ghi âm dưới dạng tin nhắn thoại vào cuộc trò chuyện.",
   "flows.actionDescription.chat.style.get":
-    "Đọc kiểu tin nhắn của người dùng hiện tại: bong bóng, vị trí tin nhắn của chính họ, vị trí trình đơn, cách hiện tên và thời gian, ai đã đặt kiểu và người dùng có được đổi hay không.",
+    "Đọc kiểu tin nhắn của bạn: bong bóng, vị trí tin nhắn của bạn, vị trí menu, cách hiển thị tên và thời gian, ai đã thiết lập và bạn có được thay đổi hay không.",
   "flows.actionDescription.chat.style.update":
-    "Thay đổi kiểu tin nhắn của người dùng hiện tại trên mọi thiết bị: chọn cả bộ kiểu, từng mục riêng hoặc trở lại kiểu kế thừa. Bị từ chối nếu tổ chức không cho phép tự chọn.",
+    "Thay đổi kiểu tin nhắn của bạn trên mọi thiết bị: chọn cả bộ kiểu, chỉnh từng mục riêng hoặc quay lại dùng cài đặt của tổ chức. Thao tác bị từ chối nếu tổ chức không cho phép cá nhân tự thay đổi.",
   "flows.actionDescription.contacts.addressbook.resolve":
     "Tra thông tin liên hệ đầy đủ từ người, nhóm, tác nhân, nhãn hoặc địa chỉ email.",
   "flows.actionDescription.contacts.addressbook.search":
-    "Tìm đồng thời trong thư mục tổ chức và danh bạ để gợi ý khi nhập.",
+    "Tìm đồng thời trong danh bạ tổ chức và danh bạ cá nhân để gợi ý khi nhập.",
   "flows.actionDescription.contacts.batch.create": "Thêm hàng loạt liên hệ đã kiểm tra vào danh bạ.",
   "flows.actionDescription.contacts.contact.combine":
     "Hợp nhất nhiều nhóm liên hệ đã kiểm tra cùng lúc, giữ liên hệ đầu tiên của mỗi nhóm.",
@@ -484,7 +489,7 @@ export default {
   "flows.actionDescription.contacts.external.list": "Duyệt các liên hệ bên ngoài dùng chung do quản trị viên quản lý.",
   "flows.actionDescription.contacts.frequent.list":
     "Liệt kê liên hệ thường xuyên, kể cả chưa lưu, theo tương tác và dấu sao. Lọc theo tên, email, điện thoại, chức danh hoặc công ty.",
-  "flows.actionDescription.contacts.label.assign": "Thêm hoặc loại liên hệ khỏi nhãn chỉ định.",
+  "flows.actionDescription.contacts.label.assign": "Thêm liên hệ vào hoặc gỡ khỏi nhãn chỉ định.",
   "flows.actionDescription.contacts.label.create": "Tạo nhãn để phân loại liên hệ cá nhân.",
   "flows.actionDescription.contacts.label.delete": "Xóa nhãn và giữ lại các liên hệ trong nhãn.",
   "flows.actionDescription.contacts.label.list": "Liệt kê tất cả nhãn bạn dùng để sắp xếp liên hệ.",
@@ -513,7 +518,7 @@ export default {
     "Tóm tắt hoạt động trong không gian làm việc mà bạn cần chú ý hôm nay.",
   "flows.actionDescription.copilot.briefing.list": "Xem các bản tin hằng ngày được tạo gần đây cho bạn.",
   "flows.actionDescription.copilot.context.resolve":
-    "Kiểm tra trang và phần chọn hiện tại để xác định ngữ cảnh trợ lý có thể dùng.",
+    "Kiểm tra trang và nội dung đang chọn hiện tại để xác định ngữ cảnh trợ lý có thể dùng.",
   "flows.actionDescription.copilot.deck.create": "Tạo bản trình bày theo yêu cầu trong cuộc trò chuyện.",
   "flows.actionDescription.copilot.feedback.candidates.decide":
     "Chấp nhận hoặc bỏ qua trường hợp được đề xuất để đánh giá.",
@@ -534,15 +539,15 @@ export default {
   "flows.actionDescription.copilot.feedbackRequest.list":
     "Liệt kê các đợt lấy ý kiến đã triển khai cho đối tượng cụ thể.",
   "flows.actionDescription.copilot.feedbackRequest.next":
-    "Kiểm tra xem có đề nghị góp ý nào phù hợp với người dùng hiện tại và kết quả của AI hay không.",
+    "Kiểm tra xem có đề nghị góp ý nào phù hợp với bạn và kết quả của AI hay không.",
   "flows.actionDescription.copilot.feedbackRequest.stop": "Kết thúc trước hạn một đợt lấy ý kiến đang diễn ra.",
-  "flows.actionDescription.copilot.gem.create": "Lưu vai trò và chỉ dẫn để tạo trợ lý tuỳ chỉnh có thể dùng nhiều lần.",
-  "flows.actionDescription.copilot.gem.delete": "Xoá vĩnh viễn trợ lý tuỳ chỉnh đã chỉ định.",
-  "flows.actionDescription.copilot.gem.get": "Hiển thị chỉ dẫn và chế độ cài đặt của trợ lý tuỳ chỉnh đã chỉ định.",
-  "flows.actionDescription.copilot.gem.list": "Liệt kê các trợ lý tuỳ chỉnh có thể dùng nhiều lần.",
+  "flows.actionDescription.copilot.gem.create": "Lưu vai trò và chỉ dẫn để tạo trợ lý tùy chỉnh có thể dùng nhiều lần.",
+  "flows.actionDescription.copilot.gem.delete": "Xóa vĩnh viễn trợ lý tùy chỉnh đã chỉ định.",
+  "flows.actionDescription.copilot.gem.get": "Hiển thị chỉ dẫn và chế độ cài đặt của trợ lý tùy chỉnh đã chỉ định.",
+  "flows.actionDescription.copilot.gem.list": "Liệt kê các trợ lý tùy chỉnh có thể dùng nhiều lần.",
   "flows.actionDescription.copilot.gem.run": "Yêu cầu trợ lý đã chọn xử lý yêu cầu này theo chỉ dẫn đã lưu.",
   "flows.actionDescription.copilot.gem.update":
-    "Thay đổi tên, chỉ dẫn và các chế độ cài đặt khác của trợ lý tuỳ chỉnh.",
+    "Thay đổi tên, chỉ dẫn và các chế độ cài đặt khác của trợ lý tùy chỉnh.",
   "flows.actionDescription.copilot.image.edit": "Chỉnh sửa ảnh do trợ lý tạo hoặc nhận được theo yêu cầu.",
   "flows.actionDescription.copilot.image.generate": "Tạo hình ảnh từ nội dung mô tả bằng văn bản.",
   "flows.actionDescription.copilot.mail.answer":
@@ -576,15 +581,15 @@ export default {
     "Kiểm tra các yêu cầu và lời hứa chưa được phản hồi trong email của bạn rồi gợi ý riêng những việc cần làm.",
   "flows.actionDescription.copilot.routine.weekly":
     "Soạn báo cáo tuần cá nhân có thể chỉnh sửa trong giờ làm việc, lưu vào Drive rồi gửi riêng cho bạn.",
-  "flows.actionDescription.copilot.run.cancel": "Dừng tác vụ trợ lý đang thực hiện và huỷ các bước xử lý tiếp theo.",
+  "flows.actionDescription.copilot.run.cancel": "Dừng tác vụ trợ lý đang thực hiện và hủy các bước xử lý tiếp theo.",
   "flows.actionDescription.copilot.run.read":
     "Hiển thị tiến độ, các bước xử lý và câu trả lời cho một câu hỏi của bạn.",
   "flows.actionDescription.copilot.run.speak": "Đọc to câu trả lời đã chỉ định bằng mô hình giọng nói do tổ chức chọn.",
-  "flows.actionDescription.copilot.run.start": "Đặt câu hỏi cho trợ lý dưới tên bạn và bắt đầu xử lý.",
+  "flows.actionDescription.copilot.run.start": "Đặt câu hỏi cho trợ lý với tư cách của bạn và bắt đầu xử lý.",
   "flows.actionDescription.copilot.session.list": "Hiển thị các cuộc trò chuyện trước đây của bạn với trợ lý.",
   "flows.actionDescription.copilot.session.read":
     "Đọc câu hỏi, câu trả lời và lịch sử thao tác trong cuộc trò chuyện đã chỉ định.",
-  "flows.actionDescription.copilot.session.remove": "Xoá vĩnh viễn một cuộc trò chuyện giữa bạn và trợ lý.",
+  "flows.actionDescription.copilot.session.remove": "Xóa vĩnh viễn một cuộc trò chuyện giữa bạn và trợ lý.",
   "flows.actionDescription.copilot.skill.roles":
     "Liệt kê các kỹ năng đã xuất bản để chủ trì cuộc họp hoặc quản lý không gian trò chuyện.",
   "flows.actionDescription.copilot.time.resolve":
@@ -597,7 +602,7 @@ export default {
   "flows.actionDescription.drive.ai.organize.apply": "Di chuyển tệp theo phương án sắp xếp đã xem trước.",
   "flows.actionDescription.drive.ai.organize.preview":
     "Xem trước phương án sắp xếp do AI đề xuất mà chưa di chuyển tệp.",
-  "flows.actionDescription.drive.approval.cancel": "Huỷ yêu cầu phê duyệt tệp đang chờ xử lý.",
+  "flows.actionDescription.drive.approval.cancel": "Hủy yêu cầu phê duyệt tệp đang chờ xử lý.",
   "flows.actionDescription.drive.approval.decide":
     "Ghi nhận quyết định phê duyệt hoặc từ chối với tư cách người phê duyệt được chỉ định.",
   "flows.actionDescription.drive.approval.get":
@@ -606,10 +611,9 @@ export default {
   "flows.actionDescription.drive.approval.request":
     "Mời người phê duyệt xem xét phiên bản tệp đã chỉ định và gắn kết quả với phiên bản đó.",
   "flows.actionDescription.drive.archive.read":
-    "Liệt kê các tệp trong kho ZIP trên Drive và trích đoạn văn bản cùng nội dung PDF. Bạn có thể chỉ định đường dẫn tệp.",
+    "Liệt kê các tệp trong tệp nén ZIP trên Drive và trích xuất văn bản cùng trích đoạn PDF. Bạn có thể chỉ định đường dẫn tệp.",
   "flows.actionDescription.drive.draft.copy": "Lưu bản nháp thành tệp riêng để tránh ghi đè tệp gốc.",
-  "flows.actionDescription.drive.draft.discard":
-    "Loại bỏ các thay đổi chưa lưu của bạn và giữ nguyên nội dung tệp gốc.",
+  "flows.actionDescription.drive.draft.discard": "Bỏ các thay đổi chưa lưu của bạn và giữ nguyên nội dung tệp gốc.",
   "flows.actionDescription.drive.draft.get": "Đọc bản nháp cá nhân và phiên bản tệp gốc tương ứng.",
   "flows.actionDescription.drive.draft.keep": "Giữ các thay đổi chưa lưu của tệp dưới dạng bản nháp cá nhân.",
   "flows.actionDescription.drive.draft.list": "Tìm các bản nháp của bạn chưa được ghi vào tệp gốc.",
@@ -624,14 +628,14 @@ export default {
   "flows.actionDescription.drive.drive.list": "Liệt kê các bộ nhớ dùng chung mà bạn đã tham gia.",
   "flows.actionDescription.drive.drive.member.add":
     "Thêm người hoặc tài khoản dịch vụ của tổ chức vào bộ nhớ dùng chung và gán vai trò.",
-  "flows.actionDescription.drive.drive.member.remove": "Rời khỏi bộ nhớ dùng chung hoặc xoá thành viên đã chỉ định.",
+  "flows.actionDescription.drive.drive.member.remove": "Rời khỏi bộ nhớ dùng chung hoặc xóa thành viên đã chỉ định.",
   "flows.actionDescription.drive.drive.member.update":
     "Thay đổi vai trò truy cập của thành viên đã chỉ định trong bộ nhớ dùng chung.",
   "flows.actionDescription.drive.drive.serviceaccount.list":
     "Liệt kê các tài khoản dịch vụ đang hoạt động của tổ chức có thể thêm vào bộ nhớ dùng chung.",
   "flows.actionDescription.drive.drive.storage.get": "Hiển thị dung lượng hiện dùng của bộ nhớ dùng chung đã chỉ định.",
   "flows.actionDescription.drive.drive.update":
-    "Đổi tên bộ nhớ dùng chung hoặc các chế độ cài đặt mà quản trị viên chưa khoá.",
+    "Đổi tên bộ nhớ dùng chung hoặc các chế độ cài đặt mà quản trị viên chưa khóa.",
   "flows.actionDescription.drive.file.access.check":
     "Trước khi gửi, kiểm tra xem người nhận hoặc nhóm có quyền mở tệp hay không.",
   "flows.actionDescription.drive.file.copy": "Sao chép tệp cùng nội dung để tạo bản sao có thể chỉnh sửa độc lập.",
@@ -641,63 +645,63 @@ export default {
     "Gỡ nhãn phân loại đã chỉ định khỏi tệp nhưng vẫn giữ định nghĩa nhãn.",
   "flows.actionDescription.drive.file.label.set": "Áp dụng cho tệp một nhãn phân loại còn hoạt động của tổ chức.",
   "flows.actionDescription.drive.file.list": "Liệt kê các tệp bạn sở hữu hoặc có quyền mở kèm thông tin cơ bản.",
-  "flows.actionDescription.drive.file.lock": "Khoá tệp để ngăn việc tiếp tục chỉnh sửa hoặc lưu nội dung.",
+  "flows.actionDescription.drive.file.lock": "Khóa tệp để ngăn việc tiếp tục chỉnh sửa hoặc lưu nội dung.",
   "flows.actionDescription.drive.file.lookup":
-    "Tìm tệp có quyền truy cập theo từ khoá và loại tệp, hiển thị kết quả theo trang.",
+    "Tìm tệp có quyền truy cập theo từ khóa và loại tệp, hiển thị kết quả theo trang.",
   "flows.actionDescription.drive.file.move.batch": "Di chuyển tối đa 100 tệp hoặc thư mục đến vị trí đích.",
   "flows.actionDescription.drive.file.part.fromimage": "Sao chép ảnh đã tải lên hoặc chỉnh sửa vào tệp chỉ định.",
   "flows.actionDescription.drive.file.part.get": "Đọc nội dung tài nguyên đính kèm tệp chỉ định theo tên.",
-  "flows.actionDescription.drive.file.part.list":
-    "Liệt kê các tài nguyên đính kèm tệp như hình ảnh cùng tên của chúng.",
-  "flows.actionDescription.drive.file.part.put": "Lưu một tài nguyên nhị phân như một phần của tệp.",
+  "flows.actionDescription.drive.file.part.list": "Liệt kê các tài nguyên đính kèm tệp như hình ảnh và tên tương ứng.",
+  "flows.actionDescription.drive.file.part.put": "Lưu một tài nguyên nhị phân làm một phần của tệp.",
   "flows.actionDescription.drive.file.read": "Đọc nội dung và thông tin phiên bản mới nhất theo mã tệp.",
   "flows.actionDescription.drive.file.restore": "Khôi phục tệp hoặc thư mục đã chỉ định từ thùng rác.",
-  "flows.actionDescription.drive.file.search": "Tìm tệp theo tên và cho phép lọc theo loại tệp hoặc tiêu chí khác.",
-  "flows.actionDescription.drive.file.sent.list": "Hiển thị các ứng dụng và vị trí mà tệp đã được gửi đến.",
+  "flows.actionDescription.drive.file.search":
+    "Tìm tệp theo tên, có thể lọc thêm theo loại tệp hoặc các tiêu chí khác.",
+  "flows.actionDescription.drive.file.sent.list": "Hiển thị các ứng dụng và vị trí tệp từng được gửi đến.",
   "flows.actionDescription.drive.file.space.free":
-    "Giải phóng dung lượng bằng cách xoá vĩnh viễn hình ảnh và tài nguyên khác không còn được cả nội dung tệp hiện tại lẫn các bản nháp đang mở tham chiếu.",
-  "flows.actionDescription.drive.file.space.get": "Hiển thị dung lượng tệp chiếm và dung lượng có thể giải phóng.",
+    "Giải phóng dung lượng lưu trữ bằng cách xóa vĩnh viễn hình ảnh và các tài nguyên khác mà cả tệp hiện tại lẫn bản nháp đang mở đều không còn tham chiếu.",
+  "flows.actionDescription.drive.file.space.get": "Hiển thị dung lượng tệp đang chiếm và dung lượng có thể giải phóng.",
   "flows.actionDescription.drive.file.trash": "Chuyển tệp hoặc thư mục cùng toàn bộ nội dung vào thùng rác.",
-  "flows.actionDescription.drive.file.unlock": "Mở khoá tệp để tiếp tục chỉnh sửa và ghi lại thao tác.",
-  "flows.actionDescription.drive.file.update": "Đổi tên, vị trí hoặc dấu sao của tệp hay thư mục.",
-  "flows.actionDescription.drive.file.versions": "Hiển thị phiên bản hiện tại và nhật ký phiên bản của tệp.",
+  "flows.actionDescription.drive.file.unlock": "Mở khóa tệp, ghi lại thao tác và cho phép tiếp tục chỉnh sửa.",
+  "flows.actionDescription.drive.file.update": "Đổi tên, di chuyển vị trí hoặc gắn/bỏ dấu sao cho tệp hoặc thư mục.",
+  "flows.actionDescription.drive.file.versions": "Hiển thị phiên bản hiện tại và lịch sử phiên bản của tệp.",
   "flows.actionDescription.drive.folder.create":
     "Tạo thư mục ở vị trí đã chọn. Nếu chọn bộ nhớ dùng chung, hệ thống sẽ tạo ở cấp cao nhất để cả nhóm cùng quản lý.",
   "flows.actionDescription.drive.image.read":
     "Nhận dạng chữ trong ảnh tải lên Drive theo chính sách OCR do quản trị viên thiết lập.",
   "flows.actionDescription.drive.label.definition.list":
-    "Liệt kê các nhãn phân loại tệp do tổ chức cung cấp và định nghĩa của chúng.",
+    "Liệt kê các nhãn phân loại tệp và định nghĩa do tổ chức cung cấp.",
   "flows.actionDescription.drive.pdf.ask": "Trả lời câu hỏi dựa trên nội dung tệp PDF trong Drive.",
   "flows.actionDescription.drive.pdf.read":
     "Trích xuất văn bản PDF theo từng trang và nhận dạng các trang quét đủ điều kiện theo chính sách OCR của quản trị viên.",
   "flows.actionDescription.drive.pdf.spoken": "Tạo bản tóm tắt bằng giọng nói từ nội dung PDF.",
   "flows.actionDescription.drive.policy.approvals.get": "Hiển thị quy tắc hiện hành của tổ chức về phê duyệt tệp.",
   "flows.actionDescription.drive.policy.creation.get":
-    "Hiển thị các quy tắc áp dụng khi bạn tạo tệp hoặc tài liệu Office.",
+    "Hiển thị các quy tắc áp dụng khi bạn tạo tệp hoặc tài liệu văn phòng.",
   "flows.actionDescription.drive.policy.shareddrive.get":
     "Hiển thị các hạn chế áp dụng khi bạn tạo và sử dụng bộ nhớ dùng chung.",
   "flows.actionDescription.drive.publish.get": "Đọc thông tin tệp và tiến độ xử lý của yêu cầu xuất bản đã chỉ định.",
   "flows.actionDescription.drive.publish.list": "Tìm yêu cầu xuất bản có kiểm soát mà bạn có quyền xem.",
   "flows.actionDescription.drive.publish.request":
     "Gửi tệp để bắt đầu xét duyệt theo quy trình xuất bản có kiểm soát của tổ chức.",
-  "flows.actionDescription.drive.samples.get": "Hiển thị các tệp mẫu cho người mới của bạn và trạng thái hiện tại.",
-  "flows.actionDescription.drive.samples.remove": "Xoá khỏi Drive của bạn các tệp mẫu được cung cấp khi dùng lần đầu.",
+  "flows.actionDescription.drive.samples.get": "Hiển thị các tệp mẫu làm quen của bạn và trạng thái hiện tại.",
+  "flows.actionDescription.drive.samples.remove": "Xóa các tệp mẫu được cung cấp khi dùng lần đầu khỏi Drive của bạn.",
   "flows.actionDescription.drive.source.browse": "Duyệt nội dung thư mục đã chỉ định trong nguồn bên ngoài.",
   "flows.actionDescription.drive.source.list": "Liệt kê các nguồn tệp bên ngoài đã kết nối với không gian làm việc.",
-  "flows.actionDescription.drive.source.mount": "Gắn tệp bên ngoài vào Drive và giữ nội dung ở vị trí gốc.",
-  "flows.actionDescription.drive.source.unmount": "Tháo tệp khỏi Drive và giữ nguyên tệp gốc bên ngoài.",
+  "flows.actionDescription.drive.source.mount": "Gắn tệp bên ngoài vào Drive nhưng vẫn giữ nội dung tại vị trí gốc.",
+  "flows.actionDescription.drive.source.unmount": "Gỡ tệp đã gắn khỏi Drive và giữ nguyên tệp gốc bên ngoài.",
   "flows.actionDescription.drive.storage.summary":
     "Tổng hợp dung lượng cá nhân đã dùng theo ứng dụng và hiển thị hạn mức áp dụng.",
   "flows.actionDescription.forms.ai.draft":
     "Tạo bản nháp biểu mẫu hoàn chỉnh với tiêu đề, các phần và câu hỏi theo yêu cầu.",
   "flows.actionDescription.forms.ai.suggest":
-    "Gợi ý câu hỏi tiếp theo dựa trên biểu mẫu hoặc lựa chọn cho câu hỏi chỉ định. Cần quyền chỉnh sửa nhưng không thay đổi biểu mẫu.",
+    "Gợi ý câu hỏi tiếp theo dựa trên biểu mẫu hiện có, hoặc gợi ý các lựa chọn cho câu hỏi chỉ định. Cần quyền chỉnh sửa nhưng thao tác này không làm thay đổi biểu mẫu.",
   "flows.actionDescription.forms.ai.summarize":
     "Tóm tắt phản hồi biểu mẫu và nhóm câu trả lời cho câu hỏi mở theo chủ đề.",
-  "flows.actionDescription.forms.form.create": "Tạo biểu mẫu và liên kết với bảng thông minh mới hoặc hiện có.",
-  "flows.actionDescription.forms.form.delete": "Xoá định nghĩa biểu mẫu và dữ liệu phản hồi.",
+  "flows.actionDescription.forms.form.create": "Tạo biểu mẫu và liên kết với Base mới hoặc hiện có.",
+  "flows.actionDescription.forms.form.delete": "Xóa định nghĩa biểu mẫu và dữ liệu phản hồi.",
   "flows.actionDescription.forms.form.fields":
-    "Liệt kê các bảng trong bảng thông minh bạn có thể chỉnh sửa, cùng các trường và lựa chọn của bảng đã chọn. Không trả về bản ghi.",
+    "Liệt kê các bảng trong Base mà bạn có thể chỉnh sửa, cùng các trường và lựa chọn của bảng đã chọn. Không trả về bản ghi.",
   "flows.actionDescription.forms.form.get": "Đọc câu hỏi và chế độ cài đặt theo mã biểu mẫu hoặc mã tệp Drive.",
   "flows.actionDescription.forms.form.list": "Tìm các biểu mẫu bạn có quyền xem trong tổ chức hiện tại.",
   "flows.actionDescription.forms.form.publish":
@@ -709,31 +713,31 @@ export default {
     "Chấm điểm thủ công các câu hỏi mở hoặc dạng đoạn văn trong bài kiểm tra.",
   "flows.actionDescription.forms.quiz.release": "Công bố điểm và nhận xét của bài kiểm tra cho người trả lời.",
   "flows.actionDescription.forms.response.delete": "Xoá một phản hồi và bản ghi liên kết.",
-  "flows.actionDescription.forms.response.get": "Đọc chi tiết một lần gửi theo mã phản hồi.",
+  "flows.actionDescription.forms.response.get": "Đọc chi tiết một phản hồi đã gửi theo mã phản hồi.",
   "flows.actionDescription.forms.response.list": "Hiển thị các phản hồi đã nhận cho biểu mẫu chỉ định.",
-  "flows.actionDescription.forms.response.mine": "Tìm các phản hồi bạn đã gửi có ghi tên mình.",
+  "flows.actionDescription.forms.response.mine": "Tìm các phản hồi bạn đã gửi dưới tên của mình.",
   "flows.actionDescription.forms.response.submit": "Gửi một phản hồi cho biểu mẫu đã xuất bản.",
   "flows.actionDescription.forms.response.summary":
     "Tổng hợp phản hồi theo từng câu hỏi và tạo số liệu thống kê để vẽ biểu đồ.",
   "flows.actionDescription.forms.response.update":
-    "Cập nhật phản hồi bạn đã gửi có ghi tên mình nếu được phép chỉnh sửa.",
+    "Cập nhật phản hồi bạn đã gửi dưới tên của mình nếu được phép chỉnh sửa.",
   "flows.actionDescription.forms.sheet.link": "Liên kết bảng tính trên Drive để nhận phản hồi.",
   "flows.actionDescription.forms.templates.list":
     "Hiển thị các mẫu có sẵn và công dụng để bạn chọn làm cơ sở tạo biểu mẫu.",
-  "flows.actionDescription.forms.templates.search": "Tìm mẫu biểu mẫu hiện có theo từ khoá.",
+  "flows.actionDescription.forms.templates.search": "Tìm mẫu biểu mẫu hiện có theo từ khóa.",
   "flows.actionDescription.identity.account.avatar.remove":
-    "Xoá ảnh đại diện đã chọn hoặc tải lên và khôi phục ảnh mặc định.",
-  "flows.actionDescription.identity.account.avatar.set": "Chọn hình đại diện có sẵn hoặc tải ảnh đại diện của bạn lên.",
+    "Xóa ảnh đại diện đã chọn hoặc tải lên và khôi phục ảnh mặc định.",
+  "flows.actionDescription.identity.account.avatar.set": "Chọn ảnh đại diện có sẵn hoặc tải ảnh đại diện của bạn lên.",
   "flows.actionDescription.identity.account.profile.update":
     "Cập nhật tên hiển thị và hồ sơ của bạn trong phạm vi tổ chức cho phép.",
   "flows.actionDescription.identity.activity.list":
     "Hiển thị theo thời gian các tác vụ và thao tác tác nhân đã thực hiện thay bạn.",
   "flows.actionDescription.identity.agent.list":
-    "Hiển thị tác nhân, trạng thái của chúng và các ứng dụng đã kết nối trong từng tổ chức bạn tham gia.",
+    "Hiển thị các tác nhân, trạng thái và ứng dụng đã kết nối của bạn trong từng tổ chức.",
   "flows.actionDescription.identity.agent.pause":
     "Tạm dừng tác nhân không gian làm việc của bạn cho đến khi bạn cho chạy lại.",
   "flows.actionDescription.identity.delegation.list":
-    "Hiển thị các vai trò bạn đã uỷ quyền cho tác nhân trong tổ chức hiện tại.",
+    "Hiển thị các vai trò bạn đã ủy quyền cho tác nhân trong tổ chức hiện tại.",
   "flows.actionDescription.identity.onboarding.defer": "Tạm bỏ qua phần hướng dẫn ban đầu để tiếp tục sau.",
   "flows.actionDescription.identity.onboarding.finish":
     "Đánh dấu đã hoàn thành toàn bộ hướng dẫn ban đầu trong tổ chức hiện tại.",
@@ -746,7 +750,7 @@ export default {
   "flows.actionDescription.identity.platform.link.list":
     "Liệt kê các tài khoản trò chuyện bên ngoài bạn đã liên kết trong tổ chức hiện tại.",
   "flows.actionDescription.identity.platform.link.remove":
-    "Huỷ liên kết danh tính trò chuyện đã chỉ định với tài khoản hiện tại.",
+    "Hủy liên kết danh tính trò chuyện đã chỉ định khỏi tài khoản hiện tại.",
   "flows.actionDescription.identity.platform.mention.reply":
     "Đưa câu trả lời của bot cho lượt đề cập đã xác minh vào hàng đợi gửi.",
   "flows.actionDescription.identity.platform.mentionsource.get":
@@ -755,15 +759,16 @@ export default {
     "Tìm cuộc trò chuyện bên ngoài nơi lượt đề cập đến bạn có thể kích hoạt luồng.",
   "flows.actionDescription.identity.platform.mentionsource.match":
     "Kiểm tra xem lượt đề cập đã xác minh có đến từ cuộc trò chuyện đã chọn và nhắc đến bạn không.",
-  "flows.actionDescription.knowledge.answer": "Trả lời dựa trên những đoạn bạn có quyền đọc và nêu căn cứ.",
+  "flows.actionDescription.knowledge.answer":
+    "Trả lời câu hỏi dựa trên những đoạn nội dung bạn có quyền đọc và nêu rõ căn cứ.",
   "flows.actionDescription.knowledge.conflict.list":
-    "Tìm các trường hợp nhiều nguồn mô tả khác nhau về cùng một sự việc.",
+    "Tìm các trường hợp nhiều nguồn mô tả khác nhau về cùng một dữ kiện.",
   "flows.actionDescription.knowledge.entity.get": "Đọc một thực thể trong đồ thị tri thức theo mã hoặc nguồn.",
   "flows.actionDescription.knowledge.entity.related":
-    "Tìm các thực thể lân cận theo quan hệ của thực thể chỉ định và cho phép lọc theo loại quan hệ.",
-  "flows.actionDescription.knowledge.entity.search": "Tìm các thực thể trong đồ thị tri thức theo từ khoá.",
+    "Tìm các thực thể liên quan theo quan hệ của thực thể chỉ định, có thể lọc theo loại quan hệ.",
+  "flows.actionDescription.knowledge.entity.search": "Tìm các thực thể trong đồ thị tri thức theo từ khóa.",
   "flows.actionDescription.knowledge.expertise.mine":
-    "Rà soát các tài liệu có thể xem dùng để thể hiện kinh nghiệm chuyên môn của bạn.",
+    "Rà soát các tài liệu bạn có thể xem dùng để thể hiện kinh nghiệm chuyên môn của mình.",
   "flows.actionDescription.knowledge.expertise.search":
     "Tìm đồng nghiệp am hiểu một lĩnh vực dựa trên kết quả công việc bạn có thể xem.",
   "flows.actionDescription.knowledge.fact.history":
@@ -774,18 +779,18 @@ export default {
     "Tra cứu dữ kiện và thời hạn hiệu lực theo chủ đề, thời gian hoặc tiêu chí khác.",
   "flows.actionDescription.knowledge.graph.context":
     "Tra cứu các quan hệ nghiệp vụ được phép xem, vấn đề cần chú ý, căn cứ và các bước tiếp theo có thể thực hiện.",
-  "flows.actionDescription.knowledge.notebook.ask": "Chỉ trả lời dựa trên các nguồn đã chọn trong sổ tay.",
+  "flows.actionDescription.knowledge.notebook.ask": "Trả lời câu hỏi chỉ dựa trên các nguồn đã chọn trong sổ tay.",
   "flows.actionDescription.knowledge.notebook.brief":
     "Tạo tài liệu hướng dẫn học tập, bản tóm tắt, câu hỏi thường gặp hoặc dòng thời gian có trích dẫn các nguồn đã chọn.",
   "flows.actionDescription.knowledge.notebook.create": "Tạo sổ tay nghiên cứu cá nhân trong tổ chức hiện tại.",
-  "flows.actionDescription.knowledge.notebook.delete": "Xoá vĩnh viễn sổ tay nghiên cứu cá nhân đã chỉ định.",
+  "flows.actionDescription.knowledge.notebook.delete": "Xóa vĩnh viễn sổ tay nghiên cứu cá nhân đã chỉ định.",
   "flows.actionDescription.knowledge.notebook.get":
     "Đọc các nguồn đã chọn, ghi chú và nội dung nghiên cứu trong sổ tay.",
   "flows.actionDescription.knowledge.notebook.list":
     "Hiển thị các sổ tay nghiên cứu bạn đã tạo trong tổ chức hiện tại.",
   "flows.actionDescription.knowledge.notebook.source.add":
-    "Thêm tài nguyên trong không gian làm việc mà bạn được đọc hoặc ghi chú đã dán làm nguồn.",
-  "flows.actionDescription.knowledge.notebook.source.remove": "Xoá tham chiếu nguồn hoặc ghi chú đã dán khỏi sổ tay.",
+    "Thêm tài nguyên không gian làm việc bạn có quyền đọc hoặc ghi chú đã dán vào danh sách nguồn.",
+  "flows.actionDescription.knowledge.notebook.source.remove": "Xóa tham chiếu nguồn hoặc ghi chú đã dán khỏi sổ tay.",
   "flows.actionDescription.knowledge.notebook.update": "Thay đổi tiêu đề hoặc mô tả sổ tay của bạn.",
   "flows.actionDescription.knowledge.ontology.apply":
     "Áp dụng thuật ngữ của tổ chức trong phiên bản đã xuất bản được chỉ định cho một thực thể trong đồ thị tri thức.",
@@ -799,7 +804,7 @@ export default {
     "Đọc đoạn văn gốc từ nguồn chỉ định sau khi kiểm tra lại quyền truy cập.",
   "flows.actionDescription.knowledge.search":
     "Tìm các đoạn liên quan trong nội dung bạn được phép đọc, kèm phiên bản và vị trí trong bản gốc.",
-  "flows.actionDescription.knowledge.search.rebuild": "Tạo lại chỉ mục từ khoá cục bộ cho nội dung của tổ chức.",
+  "flows.actionDescription.knowledge.search.rebuild": "Tạo lại chỉ mục từ khóa cục bộ cho nội dung của tổ chức.",
   "flows.actionDescription.knowledge.searchbackend.status":
     "Cho phép quản trị viên kiểm tra dịch vụ tìm kiếm đã cấu hình cho tổ chức có khả dụng không.",
   "flows.actionDescription.knowledge.source.list":
@@ -807,7 +812,7 @@ export default {
   "flows.actionDescription.localization.preferences.get":
     "Hiển thị ngôn ngữ, định dạng khu vực, múi giờ hiện tại và nguồn của từng chế độ cài đặt.",
   "flows.actionDescription.localization.preferences.reset":
-    "Xoá chế độ cài đặt cá nhân đã chọn và khôi phục giá trị mặc định của tổ chức hoặc hệ thống.",
+    "Xóa chế độ cài đặt cá nhân đã chọn và khôi phục giá trị mặc định của tổ chức hoặc hệ thống.",
   "flows.actionDescription.localization.preferences.update":
     "Lưu lựa chọn ngôn ngữ và khu vực của bạn trong tổ chức hiện tại.",
   "flows.actionDescription.localization.resolution.explain":
@@ -817,15 +822,15 @@ export default {
   "flows.actionDescription.mail.account.imap.add": "Kết nối hộp thư bằng IMAP để nhận và SMTP để gửi thư.",
   "flows.actionDescription.mail.account.list": "Hiển thị các hộp thư bạn đã kết nối và trạng thái kết nối.",
   "flows.actionDescription.mail.account.remove":
-    "Ngắt kết nối hộp thư của bạn và xoá thông tin kết nối khỏi không gian làm việc.",
-  "flows.actionDescription.mail.account.shared.add": "Mở hộp thư người khác đã chia sẻ hoặc uỷ quyền cho bạn.",
+    "Ngắt kết nối hộp thư của bạn và xóa thông tin kết nối khỏi không gian làm việc.",
+  "flows.actionDescription.mail.account.shared.add": "Mở hộp thư người khác đã chia sẻ hoặc ủy quyền cho bạn.",
   "flows.actionDescription.mail.account.shared.find":
     "Tìm các hộp thư dùng chung mà Microsoft 365 cho phép bạn truy cập.",
   "flows.actionDescription.mail.ai.ask":
     "Trả lời câu hỏi về chuỗi thư đang mở hoặc thư bạn có quyền đọc trong hộp thư, kèm trích dẫn.",
   "flows.actionDescription.mail.ai.crm.context":
     "Tìm người liên hệ, công ty và cơ hội kinh doanh trong CRM dựa trên nội dung email.",
-  "flows.actionDescription.mail.ai.draft": "Soạn email mới hoặc trau chuốt bản nháp theo yêu cầu để bạn xem lại.",
+  "flows.actionDescription.mail.ai.draft": "Soạn email mới hoặc hoàn thiện bản nháp theo yêu cầu để bạn xem lại.",
   "flows.actionDescription.mail.ai.reply": "Gợi ý các phương án trả lời dựa trên nội dung chuỗi thư hiện tại.",
   "flows.actionDescription.mail.ai.summarize": "Tóm tắt ngắn gọn cuộc trao đổi email mà bạn có quyền đọc.",
   "flows.actionDescription.mail.ai.times.suggest":
@@ -833,32 +838,31 @@ export default {
   "flows.actionDescription.mail.alias.list": "Tra cứu các địa chỉ bí danh đã thiết lập cho hộp thư.",
   "flows.actionDescription.mail.anchor.resolve": "Tìm lại đoạn trích đã ghim trước đây trong nội dung email hiện tại.",
   "flows.actionDescription.mail.app.password.list": "Liệt kê các bản ghi mật khẩu ứng dụng còn hiệu lực của bạn.",
-  "flows.actionDescription.mail.app.password.revoke":
-    "Thu hồi một mật khẩu ứng dụng để ngăn truy cập tiếp bằng mật khẩu đó.",
+  "flows.actionDescription.mail.app.password.revoke": "Thu hồi một mật khẩu ứng dụng để chặn các lượt truy cập sau đó.",
   "flows.actionDescription.mail.attachment.get": "Đọc nội dung tệp đính kèm trong email chỉ định.",
   "flows.actionDescription.mail.attachment.preview": "Mở email nhận được dưới dạng tệp đính kèm để xem trước nội dung.",
-  "flows.actionDescription.mail.bulk.send": "Trộn dữ liệu người nhận vào mẫu thư và gửi riêng từng email cá nhân hoá.",
+  "flows.actionDescription.mail.bulk.send": "Trộn dữ liệu người nhận vào mẫu thư và gửi riêng từng email cá nhân hóa.",
   "flows.actionDescription.mail.card.check":
     "Trước khi gửi, kiểm tra từng người nhận có mở được thẻ tệp của không gian làm việc trong email hay không.",
   "flows.actionDescription.mail.delivery.get": "Hiển thị kết quả chuyển phát email đã gửi cho từng người nhận.",
-  "flows.actionDescription.mail.draft.discard": "Loại bỏ bản nháp đã chọn mà không gửi email.",
+  "flows.actionDescription.mail.draft.discard": "Hủy bản nháp đã chọn mà không gửi email.",
   "flows.actionDescription.mail.draft.get": "Mở bản nháp email đã lưu để tiếp tục chỉnh sửa.",
   "flows.actionDescription.mail.draft.proofread": "Soát toàn bộ bản nháp email và gợi ý sửa câu chữ.",
-  "flows.actionDescription.mail.draft.save": "Lưu email chưa gửi vào thư mục nháp của hộp thư chỉ định.",
+  "flows.actionDescription.mail.draft.save": "Lưu email chưa gửi vào thư mục Thư nháp của hộp thư chỉ định.",
   "flows.actionDescription.mail.draft.send": "Gửi email theo danh sách người nhận và nội dung đã lưu trong bản nháp.",
   "flows.actionDescription.mail.draft.suggest":
-    "Gợi ý nội dung email văn bản thuần tuý theo yêu cầu để bạn chỉnh sửa trước khi gửi.",
+    "Gợi ý nội dung email văn bản thuần túy theo yêu cầu để bạn chỉnh sửa trước khi gửi.",
   "flows.actionDescription.mail.external.policy.get":
     "Cho biết tổ chức cho phép kết nối những hộp thư bên ngoài nào và các hạn chế liên quan.",
   "flows.actionDescription.mail.external.sync": "Đồng bộ thư và trạng thái mới nhất từ hộp thư bên ngoài đã kết nối.",
   "flows.actionDescription.mail.folder.list": "Hiển thị các thư mục và cấu trúc phân cấp trong hộp thư chỉ định.",
   "flows.actionDescription.mail.group.identities":
-    "Liệt kê các địa chỉ nhóm thành viên hiện tại có thể sử dụng và quyền gửi thư ra bên ngoài.",
+    "Liệt kê các địa chỉ thư nhóm mà thành viên hiện tại có thể dùng và quyền gửi thư ra bên ngoài.",
   "flows.actionDescription.mail.import.personal.create":
     "Thiết lập nhập thư từ hộp thư IMAP vào hộp thư của bạn nếu tổ chức cho phép.",
   "flows.actionDescription.mail.import.personal.end":
-    "Kết thúc quá trình di chuyển và xoá vĩnh viễn các bản sao tạm thời, giữ lại thư trong cả hai hộp thư.",
-  "flows.actionDescription.mail.import.personal.job.cancel": "Huỷ tác vụ nhập thư đã chỉ định mà bạn khởi chạy.",
+    "Kết thúc quá trình di chuyển và xóa vĩnh viễn các bản sao tạm thời, giữ lại thư trong cả hai hộp thư.",
+  "flows.actionDescription.mail.import.personal.job.cancel": "Hủy tác vụ nhập thư đã chỉ định mà bạn khởi chạy.",
   "flows.actionDescription.mail.import.personal.job.get": "Hiển thị tiến độ nhập và tóm tắt lỗi theo từng thư mục.",
   "flows.actionDescription.mail.import.personal.job.list":
     "Kiểm tra tổ chức có cho phép nhập thư cũ không và liệt kê các tác vụ nhập của bạn.",
@@ -869,29 +873,29 @@ export default {
   "flows.actionDescription.mail.import.personal.retry":
     "Chỉ thử lại với những thư không sao chép được trong lần di chuyển trước.",
   "flows.actionDescription.mail.import.personal.run":
-    "Bắt đầu di chuyển trong nền hoặc tiếp tục từ vị trí tạm dừng gần nhất.",
+    "Bắt đầu di chuyển dưới nền hoặc tiếp tục từ vị trí tạm dừng gần nhất.",
   "flows.actionDescription.mail.import.personal.stop": "Tạm dừng sao chép và lưu tiến độ để tiếp tục di chuyển sau.",
   "flows.actionDescription.mail.label.create": "Tạo nhãn để sắp xếp thư trong hộp thư đã chọn.",
-  "flows.actionDescription.mail.label.delete": "Xoá nhãn khỏi hộp thư và giữ lại các thư đã gắn nhãn đó.",
+  "flows.actionDescription.mail.label.delete": "Xóa nhãn khỏi hộp thư và giữ lại các thư đã gắn nhãn đó.",
   "flows.actionDescription.mail.label.rename": "Đổi tên hiển thị của nhãn thư hiện có.",
   "flows.actionDescription.mail.mailbox.list": "Liệt kê các hộp thư bạn có thể dùng và quyền truy cập tương ứng.",
   "flows.actionDescription.mail.mailbox.watch":
     "Theo dõi thư mới trong hộp thư đến đã chỉ định trong 5 phút tiếp theo.",
   "flows.actionDescription.mail.message.forward": "Chuyển tiếp email đã chọn cho người nhận mới.",
-  "flows.actionDescription.mail.message.label": "Thêm hoặc xoá hàng loạt nhãn trên các thư đã chọn.",
+  "flows.actionDescription.mail.message.label": "Thêm hoặc xóa hàng loạt nhãn cho các thư đã chọn.",
   "flows.actionDescription.mail.message.mark": "Đánh dấu các thư đã chọn là đã đọc hoặc chưa đọc.",
   "flows.actionDescription.mail.message.move": "Lưu trữ thư hoặc chuyển thư đến vị trí chỉ định.",
-  "flows.actionDescription.mail.message.original.get": "Lấy email gốc để xem đầy đủ phần đầu và nội dung nguồn.",
+  "flows.actionDescription.mail.message.original.get": "Lấy thư gốc để xem đầy đủ thông tin đầu thư và nội dung nguồn.",
   "flows.actionDescription.mail.message.reply": "Trả lời email đã chọn trong chuỗi thư gốc.",
   "flows.actionDescription.mail.message.search": "Tìm email trong hộp thư đã chọn, hiển thị kết quả mới nhất trước.",
   "flows.actionDescription.mail.message.send":
-    "Gửi email mới từ hộp thư đã chọn, có thể thêm người nhận bản sao và tệp đính kèm.",
+    "Gửi email mới từ hộp thư đã chọn đến người nhận, có thể kèm CC và tệp đính kèm.",
   "flows.actionDescription.mail.message.star": "Gắn hoặc bỏ dấu sao cho thư bạn có quyền sửa đổi.",
-  "flows.actionDescription.mail.outbox.get": "Cho biết yêu cầu gửi thư của bạn còn chờ hay thư đã được gửi.",
+  "flows.actionDescription.mail.outbox.get": "Cho biết yêu cầu gửi thư của bạn đang chờ xử lý hay đã được gửi đi.",
   "flows.actionDescription.mail.outbox.retry":
     "Kiểm tra yêu cầu gửi chưa rõ kết quả trước khi quyết định có thử lại không.",
-  "flows.actionDescription.mail.outbox.undo": "Huỷ email đang chờ gửi trước khi hết thời hạn hoàn tác gửi.",
-  "flows.actionDescription.mail.remote.get": "Tải theo yêu cầu các hình ảnh từ xa được tham chiếu trong nội dung thư.",
+  "flows.actionDescription.mail.outbox.undo": "Hủy email đang chờ gửi trước khi hết thời hạn hoàn tác.",
+  "flows.actionDescription.mail.remote.get": "Tải các hình ảnh từ xa được tham chiếu trong nội dung thư theo yêu cầu.",
   "flows.actionDescription.mail.security.policy.get": "Đọc quy tắc bảo mật của tổ chức đối với thư đến và thư đi.",
   "flows.actionDescription.mail.sender.block": "Thêm địa chỉ người gửi hoặc toàn bộ miền vào danh sách chặn cá nhân.",
   "flows.actionDescription.mail.sender.list": "Hiển thị địa chỉ người gửi và miền bạn đã chặn.",
@@ -901,13 +905,13 @@ export default {
   "flows.actionDescription.mail.shared.member.set":
     "Đặt quyền thao tác trong hộp thư dùng chung cho thành viên chỉ định.",
   "flows.actionDescription.mail.signature.get":
-    "Hiển thị chữ ký dạng văn bản thuần tuý khi gửi thư và cho biết hộp thư có hỗ trợ không.",
-  "flows.actionDescription.mail.signature.update": "Đặt chữ ký dạng văn bản thuần tuý cho thư gửi từ hộp thư của bạn.",
+    "Hiển thị chữ ký dạng văn bản thuần túy khi gửi thư và cho biết hộp thư có hỗ trợ không.",
+  "flows.actionDescription.mail.signature.update": "Đặt chữ ký dạng văn bản thuần túy cho thư gửi từ hộp thư của bạn.",
   "flows.actionDescription.mail.status.get":
     "Kiểm tra tổ chức có cung cấp dịch vụ email không và những tính năng hiện có.",
-  "flows.actionDescription.mail.thread.get": "Đọc ngữ cảnh chuỗi hội thoại chứa một email cụ thể.",
+  "flows.actionDescription.mail.thread.get": "Đọc ngữ cảnh của chuỗi thư chứa email chỉ định.",
   "flows.actionDescription.mail.undo.preference.get":
-    "Hiển thị thời hạn hoàn tác gửi bạn đã đặt và giá trị mặc định của tổ chức.",
+    "Hiển thị thời gian hoàn tác gửi bạn đã đặt và giá trị mặc định của tổ chức.",
   "flows.actionDescription.mail.undo.preference.update":
     "Điều chỉnh thời gian cho phép huỷ các email tiếp theo trước khi thư thực sự được gửi.",
   "flows.actionDescription.mail.upload.prepare":
@@ -915,13 +919,13 @@ export default {
   "flows.actionDescription.mail.vacation.get":
     "Hiển thị nội dung và thời gian hiệu lực của thư trả lời tự động hiện tại.",
   "flows.actionDescription.mail.vacation.update": "Bật, lên lịch hoặc dừng trả lời tự động khi nghỉ phép.",
-  "flows.actionDescription.media.image.background.remove": "Tách chủ thể của ảnh và xoá nền.",
+  "flows.actionDescription.media.image.background.remove": "Tách chủ thể của ảnh và xóa nền.",
   "flows.actionDescription.media.image.create": "Tạo tệp để tiếp tục xử lý trong trình chỉnh sửa ảnh.",
   "flows.actionDescription.media.image.edit": "Chỉnh sửa ảnh đã chỉ định theo mô tả bằng văn bản.",
   "flows.actionDescription.media.image.export": "Lưu kết quả chỉnh sửa hiện tại dưới dạng ảnh PNG hoặc JPEG.",
   "flows.actionDescription.media.image.get": "Đọc ảnh gốc và các chế độ chỉnh sửa đang áp dụng.",
-  "flows.actionDescription.media.image.reset": "Hoàn tác các phép biến đổi và khôi phục ảnh như khi nhập.",
-  "flows.actionDescription.media.image.text.set": "Thay thế, xoá hoặc thêm văn bản trong ảnh.",
+  "flows.actionDescription.media.image.reset": "Hoàn tác các phép biến đổi và khôi phục ảnh về trạng thái khi nhập.",
+  "flows.actionDescription.media.image.text.set": "Thay thế, xóa hoặc thêm văn bản trong ảnh.",
   "flows.actionDescription.media.image.transform":
     "Điều chỉnh vùng cắt, góc xoay và các thông số hiển thị khác của ảnh.",
   "flows.actionDescription.meet.agenda.advance": "Chuyển sang mục thảo luận tiếp theo trong chương trình họp.",
@@ -943,7 +947,7 @@ export default {
     "Giao lại quyền chủ trì cho tác nhân để tiếp tục công việc theo kế hoạch.",
   "flows.actionDescription.meet.agent.stop": "Kết thúc công việc của tác nhân chủ trì trong cuộc gọi này.",
   "flows.actionDescription.meet.agent.update":
-    "Điều chỉnh các danh sách được dùng và chế độ làm việc của tác nhân chủ trì.",
+    "Điều chỉnh danh sách được phép dùng và chế độ làm việc của tác nhân chủ trì.",
   "flows.actionDescription.meet.assistant.ask": "Hỏi trợ lý về những nội dung đã thảo luận trong cuộc họp.",
   "flows.actionDescription.meet.attendance.export": "Xuất báo cáo tham dự cuối cùng của cuộc họp này dưới dạng CSV.",
   "flows.actionDescription.meet.attendance.get":
@@ -951,13 +955,13 @@ export default {
   "flows.actionDescription.meet.attendance.set": "Cho phép người tổ chức bật hoặc tạm dừng theo dõi việc tham dự.",
   "flows.actionDescription.meet.attendee.agent.availability":
     "Kiểm tra thành viên hiện tại có thể cử tác nhân cá nhân dự họp thay mình không.",
-  "flows.actionDescription.meet.attendee.agent.set": "Lên lịch hoặc huỷ việc tác nhân cá nhân dự họp thay bạn.",
+  "flows.actionDescription.meet.attendee.agent.set": "Lên lịch hoặc hủy việc tác nhân cá nhân dự họp thay bạn.",
   "flows.actionDescription.meet.attendee.notes.get":
-    "Đọc ghi chú họp riêng tư do tác nhân dự họp thay bạn soạn riêng cho bạn.",
+    "Đọc ghi chú cuộc họp riêng tư do tác nhân cá nhân tổng hợp riêng cho bạn.",
   "flows.actionDescription.meet.attendee.notes.list":
     "Liệt kê ghi chú riêng tư từ các cuộc họp mà tác nhân đã tham dự thay bạn.",
   "flows.actionDescription.meet.breakout.assign":
-    "Phân những người đã được phép tham gia cuộc gọi vào các phòng thảo luận nhóm.",
+    "Phân bổ những người đã được phép tham gia cuộc gọi vào các phòng thảo luận nhóm.",
   "flows.actionDescription.meet.breakout.broadcast": "Phát thông báo đến tất cả các phòng thảo luận nhóm đang mở.",
   "flows.actionDescription.meet.breakout.close":
     "Đóng tất cả phòng thảo luận nhóm ngay lập tức hoặc sau khi đếm ngược.",
@@ -975,22 +979,22 @@ export default {
   "flows.actionDescription.meet.followup.list": "Liệt kê các đầu việc của cuộc họp đang được theo dõi.",
   "flows.actionDescription.meet.followup.mute": "Ngừng nhận lời nhắc theo dõi cho đầu việc đã chỉ định.",
   "flows.actionDescription.meet.guestlink.revoke":
-    "Tắt đường liên kết dùng chung cho khách và mời những khách đã tham gia bằng đường liên kết này ra khỏi cuộc họp. Giữ nguyên lời mời riêng.",
+    "Tắt liên kết dùng chung cho khách và mời những khách đã tham gia qua liên kết này ra khỏi cuộc họp. Giữ nguyên lời mời riêng.",
   "flows.actionDescription.meet.hand.next": "Mời người tham dự tiếp theo phát biểu đúng theo thứ tự giơ tay.",
   "flows.actionDescription.meet.host.delegate":
-    "Cho phép người tổ chức chỉ định hoặc bãi nhiệm người đồng tổ chức hay chuyển giao vai trò tổ chức.",
+    "Cho phép người tổ chức chỉ định hoặc gỡ người đồng tổ chức, hay chuyển giao quyền tổ chức.",
   "flows.actionDescription.meet.listening.set": "Đặt quyền nghe nội dung cuộc họp cho tác nhân chỉ định.",
   "flows.actionDescription.meet.media.get":
     "Tổng hợp thông tin người tham gia, bản ghi và bản chép lời bạn có quyền xem.",
   "flows.actionDescription.meet.media.recording.get": "Lấy bản ghi cuộc họp mà bạn có quyền truy cập.",
   "flows.actionDescription.meet.media.transcript.get":
     "Đọc bản chép lời trực tiếp hoặc từ bản ghi dưới dạng đoạn có dấu thời gian hoặc phụ đề WebVTT.",
-  "flows.actionDescription.meet.meeting.create": "Tạo cuộc họp kèm đường liên kết để tham gia ngay hoặc sau này.",
+  "flows.actionDescription.meet.meeting.create": "Tạo cuộc họp kèm liên kết để tham gia ngay hoặc sau này.",
   "flows.actionDescription.meet.meeting.get": "Tra cứu thông tin và cách tham gia bằng mã cuộc họp.",
   "flows.actionDescription.meet.meeting.list": "Hiển thị các cuộc họp bạn tổ chức, đồng tổ chức hoặc được mời tham dự.",
   "flows.actionDescription.meet.meeting.update":
     "Cho phép người tổ chức hoặc đồng tổ chức thay đổi chế độ cài đặt cuộc họp.",
-  "flows.actionDescription.meet.message.list": "Hiển thị các tin nhắn gửi trong phần trò chuyện khi gọi.",
+  "flows.actionDescription.meet.message.list": "Hiển thị các tin nhắn gửi trong phần trò chuyện của cuộc gọi.",
   "flows.actionDescription.meet.message.post": "Gửi tin nhắn vào phần trò chuyện của cuộc gọi.",
   "flows.actionDescription.meet.minutes.post":
     "Phê duyệt hoặc đăng biên bản cuộc họp dưới dạng thẻ tệp trong cuộc trò chuyện liên kết.",
@@ -1004,9 +1008,9 @@ export default {
     "Hiển thị một cuộc thăm dò cụ thể hoặc tất cả cuộc thăm dò và bài kiểm tra trong cuộc gọi.",
   "flows.actionDescription.meet.poll.vote": "Gửi lựa chọn của bạn trong cuộc thăm dò hoặc bài kiểm tra.",
   "flows.actionDescription.meet.preferences.get":
-    "Hiển thị các lựa chọn đã lưu về thiết bị, âm thanh và video cuộc họp.",
+    "Hiển thị các tùy chọn đã lưu về thiết bị, âm thanh và video cho cuộc họp.",
   "flows.actionDescription.meet.preferences.update":
-    "Lưu tuỳ chọn âm thanh và video như tính năng khử tiếng ồn của micrô.",
+    "Lưu tùy chọn âm thanh và video như tính năng khử tiếng ồn của micrô.",
   "flows.actionDescription.meet.present.get": "Hiển thị tệp đang được trình bày trong cuộc gọi và chế độ xem hiện tại.",
   "flows.actionDescription.meet.present.narrate":
     "Yêu cầu tác nhân chủ trì giải thích bằng giọng nói nội dung đang trình bày.",
@@ -1019,7 +1023,8 @@ export default {
   "flows.actionDescription.meet.question.hide": "Ẩn hoặc hiển thị lại một câu hỏi.",
   "flows.actionDescription.meet.question.list":
     "Hiển thị các câu hỏi đang chờ và đã được trả lời trong cuộc gọi hiện tại.",
-  "flows.actionDescription.meet.question.submit": "Gửi câu hỏi có tên hoặc ẩn danh vào phần hỏi đáp của cuộc họp.",
+  "flows.actionDescription.meet.question.submit":
+    "Gửi câu hỏi dưới tên của bạn hoặc ẩn danh vào phần hỏi đáp của cuộc họp.",
   "flows.actionDescription.meet.question.vote": "Bình chọn cho một câu hỏi hoặc rút lại phiếu của bạn.",
   "flows.actionDescription.meet.reaction.send": "Gửi biểu tượng cảm xúc hiển thị trong giây lát trong cuộc gọi.",
   "flows.actionDescription.meet.reaction.set": "Bật hoặc tắt phản ứng bằng biểu tượng cảm xúc cho toàn bộ cuộc gọi.",
@@ -1027,11 +1032,11 @@ export default {
     "Cho biết phản ứng bằng biểu tượng cảm xúc có được bật không và tổng hợp số lượt phản ứng.",
   "flows.actionDescription.meet.session.create":
     "Bắt đầu cuộc gọi trong cuộc họp hoặc trả về phiên hiện tại nếu đã có cuộc gọi.",
-  "flows.actionDescription.meet.session.list": "Liệt kê các cuộc gọi đã diễn ra qua cùng một đường liên kết họp.",
+  "flows.actionDescription.meet.session.list": "Liệt kê các cuộc gọi đã diễn ra qua cùng một liên kết họp.",
   "flows.actionDescription.meet.sources.list":
     "Hiển thị tài liệu được trích dẫn trong câu trả lời công khai và các nguồn liên quan.",
   "flows.actionDescription.meet.translation.captions":
-    "Đọc phụ đề đã hoàn chỉnh kể từ khi bạn tham gia cuộc gọi và bản dịch tương ứng.",
+    "Đọc phụ đề đầy đủ và bản dịch tương ứng được tạo kể từ khi bạn tham gia cuộc gọi.",
   "flows.actionDescription.meet.translation.get": "Hiển thị chế độ cài đặt dịch phụ đề trực tiếp của bạn.",
   "flows.actionDescription.meet.translation.interpret": "Tổng hợp bản dịch thành lời phiên dịch mà chỉ bạn nghe được.",
   "flows.actionDescription.meet.translation.set": "Đặt ngôn ngữ đích cho phụ đề trực tiếp của bạn.",
@@ -1042,7 +1047,7 @@ export default {
   "flows.actionDescription.minutes.summary.edit": "Chỉnh sửa một ý chính trong biên bản cuộc họp riêng tư.",
   "flows.actionDescription.minutes.summary.export": "Xuất biên bản cuộc họp bạn hiện được phép xem dưới dạng Markdown.",
   "flows.actionDescription.minutes.summary.find":
-    "Tìm biên bản bạn đã tạo hoặc được người tổ chức chia sẻ cho phiên bản chỉ định.",
+    "Tìm biên bản ở phiên bản chỉ định mà bạn đã tạo hoặc được người tổ chức chia sẻ.",
   "flows.actionDescription.minutes.summary.generate": "Tạo biên bản riêng tư từ bản chép lời cuộc họp.",
   "flows.actionDescription.minutes.summary.get": "Đọc bản tóm tắt cuộc họp bạn có quyền truy cập cùng các trích dẫn.",
   "flows.actionDescription.minutes.summary.notify": "Thông báo cho bạn một lần khi biên bản đã sẵn sàng.",
@@ -1053,35 +1058,36 @@ export default {
   "flows.actionDescription.models.disclosure.inspect":
     "Kiểm tra dấu hiệu nội dung do AI tạo trong tệp được phép đọc hoặc nội dung tải lên.",
   "flows.actionDescription.models.disclosure.preferences.get":
-    "Hiển thị lựa chọn của bạn về cách hiện nhãn nội dung do AI tạo.",
-  "flows.actionDescription.models.disclosure.preferences.set": "Điều chỉnh cách hiển thị nhãn nội dung AI chỉ cho bạn.",
+    "Xem lựa chọn của bạn về cách hiển thị nhãn nội dung do AI tạo.",
+  "flows.actionDescription.models.disclosure.preferences.set":
+    "Điều chỉnh cách hiển thị nhãn nội dung AI cho riêng bạn mà không làm thay đổi chế độ hiển thị của người khác.",
   "flows.actionDescription.models.learning.capture.list":
     "Hiển thị nhật ký thu thập dữ liệu học của tổ chức và siêu dữ liệu liên quan.",
   "flows.actionDescription.models.learning.capture.record":
     "Ghi nhận kết quả sử dụng bản nháp do AI tạo, chẳng hạn như chấp nhận, sửa hoặc từ chối.",
   "flows.actionDescription.models.learning.dataset.create": "Tạo tập dữ liệu học theo nguồn và điều kiện lọc đã chọn.",
-  "flows.actionDescription.models.learning.dataset.delete": "Xoá định nghĩa tập dữ liệu và các bản ghi liên quan.",
+  "flows.actionDescription.models.learning.dataset.delete": "Xóa định nghĩa tập dữ liệu và các bản ghi liên quan.",
   "flows.actionDescription.models.learning.dataset.list":
     "Hiển thị định nghĩa tập dữ liệu và điều kiện lọc do tổ chức thiết lập.",
   "flows.actionDescription.models.learning.dataset.update":
     "Thay đổi điều kiện lọc và các chế độ cài đặt khác của tập dữ liệu hiện có.",
   "flows.actionDescription.models.learning.erasure.list":
-    "Hiển thị nhật ký xoá dữ liệu học và thông báo cho quản trị viên.",
-  "flows.actionDescription.models.learning.erasure.request": "Yêu cầu xoá dữ liệu học của người được chỉ định.",
+    "Hiển thị nhật ký xóa dữ liệu học và thông báo cho quản trị viên.",
+  "flows.actionDescription.models.learning.erasure.request": "Yêu cầu xóa dữ liệu học của người được chỉ định.",
   "flows.actionDescription.models.learning.evaluation.get":
     "Hiển thị chỉ số tổng hợp và kết quả chi tiết của một lần đánh giá so sánh.",
   "flows.actionDescription.models.learning.evaluation.list":
-    "Liệt kê các lần đánh giá so sánh mô hình đã bắt đầu trong tổ chức.",
+    "Liệt kê các lần đánh giá so sánh mô hình đã khởi chạy trong tổ chức.",
   "flows.actionDescription.models.learning.evaluation.run":
     "So sánh hiệu suất của mô hình ứng viên và mô hình cơ sở trên các mẫu đánh giá.",
   "flows.actionDescription.models.learning.export.create":
     "Đưa tác vụ xuất vào hàng đợi để tạo tệp JSONL dùng cho huấn luyện.",
-  "flows.actionDescription.models.learning.export.get": "Hiển thị tiến độ xuất, tổng kiểm tra tệp và kết quả xuất.",
+  "flows.actionDescription.models.learning.export.get": "Hiển thị tiến độ xuất, mã kiểm tra tệp và kết quả xuất.",
   "flows.actionDescription.models.learning.export.list":
     "Tra cứu tác vụ xuất của tổ chức hoặc một bản phát hành cụ thể.",
   "flows.actionDescription.models.learning.notice.get":
     "Hiển thị thông báo của tổ chức cho nhân viên về cách sử dụng dữ liệu học.",
-  "flows.actionDescription.models.learning.optout.set": "Đặt lựa chọn từ chối thu thập dữ liệu học của bạn.",
+  "flows.actionDescription.models.learning.optout.set": "Thiết lập việc bạn có từ chối thu thập dữ liệu học hay không.",
   "flows.actionDescription.models.learning.outcomes.attribute":
     "Liên kết kết quả nghiệp vụ đã xác nhận với bản ghi học và chỉ tính một lần nếu gửi trùng.",
   "flows.actionDescription.models.learning.outcomes.list":
@@ -1092,7 +1098,7 @@ export default {
   "flows.actionDescription.models.learning.policy.set":
     "Đặt dữ liệu được phép thu thập và phạm vi thu thập cho tổ chức hoặc phòng ban.",
   "flows.actionDescription.models.learning.release.approve":
-    "Phê duyệt bản phát hành tập dữ liệu đã xem xét để cho phép xuất.",
+    "Phê duyệt bản phát hành tập dữ liệu đã xét duyệt để cho phép xuất.",
   "flows.actionDescription.models.learning.release.build":
     "Tạo bản phát hành tập dữ liệu mới từ các bản ghi đủ điều kiện.",
   "flows.actionDescription.models.learning.release.get":
@@ -1110,23 +1116,24 @@ export default {
   "flows.actionDescription.models.learning.sample.list":
     "Hiển thị các mẫu đã loại bỏ thông tin định danh đang chờ người xét duyệt.",
   "flows.actionDescription.models.learning.sample.review":
-    "Ghi nhận quyết định phê duyệt hoặc từ chối mẫu chỉ định của người xét duyệt.",
+    "Ghi nhận quyết định phê duyệt hoặc từ chối của người xét duyệt đối với mẫu chỉ định.",
   "flows.actionDescription.models.learning.stats": "Tổng hợp tình hình thu thập dữ liệu học trong tổ chức.",
-  "flows.actionDescription.models.voice.tidy": "Chỉnh lại văn bản nhập bằng giọng nói trước khi gửi và giữ nguyên ý.",
+  "flows.actionDescription.models.voice.tidy":
+    "Chỉnh lại văn bản nhập bằng giọng nói trước khi gửi nhưng vẫn giữ nguyên ý.",
   "flows.actionDescription.nextcloud.account.get":
     "Kiểm tra tài khoản Nextcloud của bạn đã kết nối trong tổ chức hiện tại chưa.",
   "flows.actionDescription.notifications.attention.act":
     "Thực hiện thao tác gắn với thông báo. Nếu cần kiểm tra, trước tiên hãy mở phần chi tiết.",
   "flows.actionDescription.notifications.attention.collapse":
-    "Thu thông báo quan trọng hoặc thông thường chưa tương tác về trung tâm thông báo và giữ trạng thái chưa đọc.",
+    "Đưa thông báo quan trọng hoặc thông thường chưa xử lý về trung tâm thông báo và giữ trạng thái chưa đọc.",
   "flows.actionDescription.notifications.attention.create":
     "Tạo thông báo theo loại và mức ưu tiên chỉ định, có thể kèm căn cứ và thao tác được phép.",
   "flows.actionDescription.notifications.attention.digest":
     "Gộp các tin nhắn ưu tiên thấp chưa được tổng hợp vào một bản tóm tắt.",
   "flows.actionDescription.notifications.attention.dismiss":
-    "Bỏ thông báo khỏi hộp thư đến và đánh dấu đã đọc, giữ lại yêu cầu gốc.",
+    "Gỡ thông báo khỏi hộp thư đến và đánh dấu đã đọc, vẫn giữ lại yêu cầu gốc.",
   "flows.actionDescription.notifications.attention.get":
-    "Hiển thị dữ kiện, căn cứ, hệ quả thao tác và tuỳ chọn có sẵn của thông báo.",
+    "Hiển thị dữ kiện, căn cứ, hệ quả thao tác và tùy chọn có sẵn của thông báo.",
   "flows.actionDescription.notifications.attention.kinds":
     "Hiển thị các loại thông báo, mức ưu tiên mặc định và thao tác khả dụng theo ứng dụng.",
   "flows.actionDescription.notifications.attention.list":
@@ -1138,7 +1145,7 @@ export default {
   "flows.actionDescription.notifications.attention.open":
     "Ghi nhận bạn đã mở chi tiết thông báo cho các thao tác cần kiểm tra trước.",
   "flows.actionDescription.notifications.attention.preferences.get":
-    "Hiển thị các lựa chọn như giờ nhận thông báo khẩn và thời gian chờ thu gọn thẻ.",
+    "Hiển thị các tùy chọn như khung giờ nhận thông báo khẩn cấp và thời gian chờ thu gọn thẻ.",
   "flows.actionDescription.notifications.attention.preferences.update":
     "Điều chỉnh cách thông báo ngoài giờ làm việc và thời gian hiển thị thẻ.",
   "flows.actionDescription.notifications.attention.present":
@@ -1147,28 +1154,28 @@ export default {
     "Khôi phục thông báo đã bỏ qua vào hộp thư đến và giữ trạng thái đã đọc.",
   "flows.actionDescription.notifications.attention.snooze": "Tạm ẩn thông báo và nhắc lại vào thời điểm chỉ định.",
   "flows.actionDescription.notifications.attention.summary":
-    "Đếm thông báo hôm nay của bạn: bao nhiêu thông báo đến theo giờ và theo ứng dụng, bao nhiêu đã làm gián đoạn bạn.",
+    "Thống kê số thông báo bạn nhận được hôm nay theo từng giờ và từng ứng dụng, kèm số thông báo đã làm gián đoạn bạn.",
   "flows.actionDescription.notifications.device.list": "Hiển thị điện thoại bạn đã đăng ký nhận thông báo đẩy.",
   "flows.actionDescription.notifications.device.register":
     "Đăng ký địa chỉ nhận thông báo đẩy cho thiết bị đang chạy ứng dụng này.",
   "flows.actionDescription.notifications.device.revoke":
     "Thu hồi quyền nhận thông báo đẩy của thiết bị đã chỉ định từ xa.",
   "flows.actionDescription.notifications.device.unregister":
-    "Huỷ đăng ký thiết bị chỉ định và ngừng gửi thông báo đẩy đến thiết bị đó.",
+    "Hủy đăng ký thiết bị chỉ định và ngừng gửi thông báo đẩy đến thiết bị đó.",
   "flows.actionDescription.notifications.mention.pending":
     "Hiển thị những lượt bạn đề cập đến người khác mà họ chưa được thông báo.",
   "flows.actionDescription.notifications.mention.undo": "Thu hồi một lượt đề cập của bạn trước khi gửi thông báo.",
   "flows.actionDescription.notifications.notice.list":
     "Hiển thị thông báo chung do quản trị viên tổ chức gửi và trạng thái chuyển phát.",
   "flows.actionDescription.notifications.notice.send":
-    "Đăng thông báo chung với tư cách quản trị viên cho toàn bộ thành viên, một nhóm hoặc một người.",
+    "Gửi thông báo chung với tư cách quản trị viên đến toàn bộ thành viên, một nhóm hoặc một người.",
   "flows.actionDescription.notifications.notification.count": "Đếm thông báo chưa đọc của tài khoản hiện tại.",
   "flows.actionDescription.notifications.notification.list":
-    "Hiển thị thông báo bằng ngôn ngữ người nhận, từ mới nhất đến cũ nhất.",
+    "Hiển thị thông báo bằng ngôn ngữ của người nhận, từ mới nhất đến cũ nhất.",
   "flows.actionDescription.notifications.notification.read":
-    "Đánh dấu thông báo đã chỉ định là đã đọc hoặc trở lại chưa đọc.",
+    "Đánh dấu thông báo đã chỉ định là đã đọc hoặc chuyển lại thành chưa đọc.",
   "flows.actionDescription.notifications.notification.remove":
-    "Xoá vĩnh viễn các mục chỉ định khỏi danh sách thông báo của bạn.",
+    "Xóa vĩnh viễn các mục chỉ định khỏi danh sách thông báo của bạn.",
   "flows.actionDescription.notifications.notification.test":
     "Gửi cho bạn một thông báo thử để kiểm tra việc chuyển phát.",
   "flows.actionDescription.notifications.preference.get":
@@ -1180,29 +1187,29 @@ export default {
   "flows.actionDescription.notifications.subscription.get":
     "Hiển thị chế độ thông báo về nhận xét và chỉnh sửa của tài nguyên chỉ định trong không gian làm việc.",
   "flows.actionDescription.notifications.subscription.list":
-    "Liệt kê tài nguyên trong không gian làm việc mà bạn đã tuỳ chỉnh thông báo nhận xét hoặc chỉnh sửa.",
+    "Liệt kê tài nguyên trong không gian làm việc mà bạn đã tùy chỉnh thông báo nhận xét hoặc chỉnh sửa.",
   "flows.actionDescription.notifications.subscription.set":
     "Đặt mức thông báo về nhận xét và chỉnh sửa nội dung cho tài nguyên chỉ định trong không gian làm việc.",
-  "flows.actionDescription.office.base.read": "Đọc các bảng, trường và bản ghi trong bảng thông minh.",
-  "flows.actionDescription.office.base.reshape": "Điều chỉnh cấu trúc các bảng và trường trong bảng thông minh.",
-  "flows.actionDescription.office.base.write": "Thêm hoặc chỉnh sửa bản ghi theo trường trong bảng thông minh.",
+  "flows.actionDescription.office.base.read": "Đọc các bảng, trường và bản ghi trong Base.",
+  "flows.actionDescription.office.base.reshape": "Điều chỉnh cấu trúc các bảng và trường trong Base.",
+  "flows.actionDescription.office.base.write": "Thêm hoặc chỉnh sửa bản ghi theo trường trong Base.",
   "flows.actionDescription.office.board.add": "Thêm lần lượt các thành phần như ghi chú dán vào bảng trắng.",
   "flows.actionDescription.office.board.change":
     "Sửa văn bản hoặc thuộc tính khác của thành phần chỉ định trên bảng trắng.",
   "flows.actionDescription.office.board.read": "Đọc các thành phần trên bảng trắng, nội dung và vị trí của chúng.",
   "flows.actionDescription.office.branding.defaults.get":
-    "Hiển thị kiểu thương hiệu mặc định tổ chức đặt cho tài liệu mới.",
+    "Hiển thị kiểu thương hiệu mặc định mà tổ chức thiết lập cho tài liệu mới.",
   "flows.actionDescription.office.comment.add": "Bắt đầu chuỗi nhận xét tại vị trí đã chỉ định trong tài liệu.",
-  "flows.actionDescription.office.comment.delete": "Xoá nhận xét hoặc chuỗi nhận xét mà bạn có quyền xoá.",
+  "flows.actionDescription.office.comment.delete": "Xóa nhận xét hoặc chuỗi nhận xét mà bạn có quyền xóa.",
   "flows.actionDescription.office.comment.edit": "Thay thế nội dung nhận xét bạn đã đăng.",
-  "flows.actionDescription.office.comment.list": "Đọc các chuỗi bình luận và câu trả lời trong tài liệu.",
+  "flows.actionDescription.office.comment.list": "Đọc các chuỗi nhận xét và câu trả lời trong tài liệu.",
   "flows.actionDescription.office.comment.reaction.set":
-    "Thêm hoặc gỡ biểu tượng cảm xúc bạn dùng để phản hồi một bình luận.",
-  "flows.actionDescription.office.comment.reply": "Thêm câu trả lời vào chuỗi bình luận hiện có.",
+    "Thêm hoặc gỡ biểu tượng cảm xúc của bạn để phản hồi một nhận xét.",
+  "flows.actionDescription.office.comment.reply": "Thêm câu trả lời vào chuỗi nhận xét hiện có.",
   "flows.actionDescription.office.comment.resolve":
-    "Dùng ID tệp và ID chuỗi bình luận để đánh dấu chuỗi là đã giải quyết và trả về trạng thái giải quyết.",
-  "flows.actionDescription.office.comment.translate": "Dịch một bình luận bạn có thể xem sang ngôn ngữ đích.",
-  "flows.actionDescription.office.doc.condense": "Tóm tắt ngắn gọn tài liệu hoặc đoạn văn đã chọn.",
+    "Dùng ID tệp và ID chuỗi nhận xét để đánh dấu chuỗi nhận xét là đã giải quyết và trả về trạng thái giải quyết.",
+  "flows.actionDescription.office.comment.translate": "Dịch một nhận xét bạn có thể xem sang ngôn ngữ đích.",
+  "flows.actionDescription.office.doc.condense": "Rút gọn tài liệu hoặc đoạn văn đã chọn cho súc tích hơn.",
   "flows.actionDescription.office.doc.draft": "Soạn bản nháp tài liệu có tiêu đề và đoạn văn theo hướng dẫn.",
   "flows.actionDescription.office.doc.illustrate": "Tạo hình minh họa cho tài liệu thường hoặc tài liệu thông minh.",
   "flows.actionDescription.office.doc.image.place":
@@ -1227,11 +1234,11 @@ export default {
   "flows.actionDescription.office.mention.create":
     "Thêm lượt nhắc đến một người tại vị trí chỉ định trong văn bản của tệp.",
   "flows.actionDescription.office.mention.list":
-    "Hiển thị những người được nhắc đến trong văn bản và bình luận của tệp văn phòng.",
+    "Hiển thị những người được nhắc đến trong nội dung và nhận xét của tệp văn phòng.",
   "flows.actionDescription.office.mention.preference.get":
     "Cho biết theo mặc định, khi bạn nhắc đến ai đó trong tài liệu thì người đó có nhận được thông báo hay không.",
   "flows.actionDescription.office.mention.preference.set":
-    "Đặt xem có mặc định tắt thông báo cho người mới được nhắc đến hay không.",
+    "Thiết lập xem các lượt nhắc đến mới có mặc định tắt thông báo cho người được nhắc hay không.",
   "flows.actionDescription.office.minutes.create":
     "Lưu biên bản cuộc họp dưới dạng tài liệu thông minh riêng tư mà bạn có thể chỉnh sửa.",
   "flows.actionDescription.office.part.explain":
@@ -1259,7 +1266,7 @@ export default {
     "Cho biết các thay đổi của tác nhân trong tài liệu này có cần người xét duyệt hay không.",
   "flows.actionDescription.office.review.update":
     "Đặt xem các thay đổi tài liệu do tác nhân gửi có cần xét duyệt hay không.",
-  "flows.actionDescription.office.sheet.ai.cell": "Dùng AI do tổ chức thiết lập để xử lý nội dung ô theo câu lệnh.",
+  "flows.actionDescription.office.sheet.ai.cell": "Dùng AI do tổ chức thiết lập để xử lý nội dung ô theo yêu cầu.",
   "flows.actionDescription.office.sheet.canvas":
     "Tạo vùng làm việc có thể chỉnh sửa cho bảng tính hoặc tinh chỉnh theo yêu cầu tiếp theo.",
   "flows.actionDescription.office.sheet.cell.get":
@@ -1278,7 +1285,8 @@ export default {
   "flows.actionDescription.office.sheet.revise":
     "Điều chỉnh dải ô, giá trị hoặc công thức hiện có theo hướng dẫn. Bạn có thể xem trước thay đổi rồi quyết định có áp dụng hay không.",
   "flows.actionDescription.office.sheet.write": "Ghi nhiều hàng dữ liệu vào trang tính từ vị trí chỉ định.",
-  "flows.actionDescription.office.skill.read": "Đọc từng phần hướng dẫn tạo và các bước kiểm tra loại tệp chỉ định.",
+  "flows.actionDescription.office.skill.read":
+    "Đọc từng phần của hướng dẫn tạo và các bước kiểm tra cho loại tệp chỉ định.",
   "flows.actionDescription.office.slide.add":
     "Thêm một hoặc nhiều trang trình bày vào bài thuyết trình theo nội dung được cung cấp.",
   "flows.actionDescription.office.slide.change":
@@ -1332,7 +1340,7 @@ export default {
     "Hiển thị các nhóm đối tượng chia sẻ do quản trị viên thiết lập trước.",
   "flows.actionDescription.organization.department.get": "Tra cứu thông tin chi tiết của phòng ban theo ID.",
   "flows.actionDescription.organization.department.list":
-    "Hiển thị hệ thống phân cấp phòng ban của tổ chức và đường dẫn đến các phòng ban cấp trên của từng phòng ban.",
+    "Hiển thị hệ thống phân cấp phòng ban của tổ chức và đường dẫn cấp trên của từng phòng ban.",
   "flows.actionDescription.organization.department.members":
     "Liệt kê thành viên phòng ban cùng thông tin về phòng ban chính và kiêm nhiệm của họ.",
   "flows.actionDescription.organization.directory.attribute.list":
@@ -1342,12 +1350,12 @@ export default {
   "flows.actionDescription.organization.directory.profile.update":
     "Cập nhật hồ sơ thành viên trong danh bạ nhân viên, gồm cách đọc tên, chức vụ và thông tin khác.",
   "flows.actionDescription.organization.directory.settings.get":
-    "Hiển thị chế độ cài đặt hiển thị và quản lý danh bạ nhân viên của tổ chức.",
+    "Xem cài đặt hiển thị và quản lý danh bạ nhân viên của tổ chức.",
   "flows.actionDescription.organization.group.browse": "Tìm các nhóm bạn đã tham gia hoặc có quyền tìm thấy.",
   "flows.actionDescription.organization.group.create":
     "Tạo nhóm để thảo luận hoặc phân phối email và đặt tên cùng địa chỉ nhóm.",
   "flows.actionDescription.organization.group.creation":
-    "Kiểm tra xem chế độ cài đặt của tổ chức hiện tại có cho phép thành viên này tạo nhóm cộng tác hay không.",
+    "Kiểm tra xem cài đặt của tổ chức hiện tại có cho phép thành viên này tạo nhóm cộng tác hay không.",
   "flows.actionDescription.organization.group.get":
     "Hiển thị hồ sơ nhóm, quy tắc tham gia, trạng thái khóa của quản trị viên và vai trò của bạn.",
   "flows.actionDescription.organization.group.join":
@@ -1357,7 +1365,7 @@ export default {
   "flows.actionDescription.organization.group.joinrequest.list":
     "Cho phép người quản lý nhóm xem yêu cầu tham gia và trạng thái xử lý.",
   "flows.actionDescription.organization.group.leave":
-    "Rời nhóm bạn đã tham gia trực tiếp. Bạn có thể không rời được nhóm do quản trị viên khóa.",
+    "Rời nhóm bạn đã tham gia trực tiếp. Bạn có thể không rời được nếu nhóm đã bị quản trị viên khóa.",
   "flows.actionDescription.organization.group.list":
     "Liệt kê các nhóm của tổ chức theo tên cùng địa chỉ email và mục đích sử dụng.",
   "flows.actionDescription.organization.group.member.add": "Thêm trực tiếp một người hoặc nhóm con vào nhóm chỉ định.",
@@ -1393,7 +1401,7 @@ export default {
   "flows.actionDescription.organization.member.list":
     "Liệt kê thành viên tổ chức theo tên cùng email, vai trò và trạng thái.",
   "flows.actionDescription.organization.organization.get":
-    "Hiển thị tên, cách tham gia và chế độ cài đặt thành viên của tổ chức hiện tại.",
+    "Hiển thị tên, cách tham gia và cài đặt thành viên của tổ chức hiện tại.",
   "flows.actionDescription.organization.orgchart.get":
     "Hiển thị cấp trên, cấp dưới và đồng nghiệp cùng cấp của thành viên đã chọn.",
   "flows.actionDescription.organization.people.get":
@@ -1418,7 +1426,7 @@ export default {
   "flows.actionDescription.projects.policy.answerForDate":
     "Chỉ trả lời dựa trên các chính sách bạn được phép đọc và có hiệu lực vào ngày chỉ định.",
   "flows.actionDescription.projects.policy.approveAndLock":
-    "Phê duyệt và khoá một phiên bản chính sách để không thể chỉnh sửa trực tiếp về sau.",
+    "Phê duyệt và khóa phiên bản chính sách để không thể chỉnh sửa trực tiếp về sau.",
   "flows.actionDescription.projects.policy.createDraft":
     "Tạo bản nháp chính sách và có thể liên kết với một phiên bản hiện có.",
   "flows.actionDescription.projects.policy.get":
@@ -1445,10 +1453,10 @@ export default {
     "Đọc thông tin chi tiết, người tham gia và tài liệu liên kết của dự án.",
   "flows.actionDescription.projects.project.list": "Tìm các dự án bạn có quyền truy cập.",
   "flows.actionDescription.projects.project.participants.set":
-    "Thay danh sách người tham gia dự án và chỉ định vai trò cho từng người.",
+    "Thay thế danh sách người tham gia dự án và chỉ định vai trò cho từng người.",
   "flows.actionDescription.projects.project.remove":
-    "Cho phép chủ sở hữu xoá dự án đã lưu trữ. Quy tắc lưu giữ hoặc tham chiếu trong phê duyệt có thể ngăn việc xoá.",
-  "flows.actionDescription.projects.project.reopen": "Mở lại dự án đã lưu trữ hoặc huỷ để tiếp tục công việc.",
+    "Cho phép chủ sở hữu xóa dự án đã lưu trữ. Quy tắc lưu giữ hoặc tham chiếu phê duyệt có thể ngăn việc xóa.",
+  "flows.actionDescription.projects.project.reopen": "Mở lại dự án đã lưu trữ hoặc đã hủy để tiếp tục công việc.",
   "flows.actionDescription.projects.project.report.generate":
     "Tạo trang web tóm tắt, tài liệu hoặc bản trình bày dựa trên dự án kèm nguồn có thể xác minh.",
   "flows.actionDescription.projects.project.report.list":
@@ -1460,18 +1468,18 @@ export default {
   "flows.actionDescription.projects.project.share.list":
     "Hiển thị những người, nhóm hoặc phòng ban có quyền truy cập dự án.",
   "flows.actionDescription.projects.project.share.revoke":
-    "Thu hồi quyền truy cập dự án đã chia sẻ cho đối tượng được chỉ định.",
+    "Thu hồi quyền truy cập dự án đã chia sẻ của đối tượng chỉ định.",
   "flows.actionDescription.projects.project.transfer":
     "Cho phép chủ sở hữu hiện tại chuyển dự án ở phiên bản đã chỉ định cho một người đang tham gia.",
   "flows.actionDescription.projects.project.unbind":
-    "Huỷ liên kết giữa dự án và tài nguyên nhưng vẫn giữ nội dung gốc.",
+    "Hủy liên kết giữa dự án và tài nguyên nhưng vẫn giữ nội dung gốc.",
   "flows.actionDescription.projects.project.update": "Thay đổi tiêu đề, nội dung tóm tắt hoặc hạn chót của dự án.",
   "flows.actionDescription.projects.project.watch.create": "Đặt lời nhắc dự án theo ngày hoặc khi có thay đổi ở tệp.",
   "flows.actionDescription.projects.project.watch.dismiss": "Tắt lời nhắc dự án không còn cần thiết.",
   "flows.actionDescription.projects.project.watch.evaluate":
     "Kiểm tra các lời nhắc đến hạn của dự án đang hoạt động và liệt kê những lời nhắc được kích hoạt lần này.",
   "flows.actionDescription.projects.project.watch.list": "Hiển thị các lời nhắc theo dõi đã đặt cho dự án.",
-  "flows.actionDescription.recording.call.get": "Cho biết cuộc gọi bạn đang tham gia đã bắt đầu được ghi lại hay chưa.",
+  "flows.actionDescription.recording.call.get": "Cho biết cuộc gọi bạn đang tham gia đã bắt đầu ghi hay chưa.",
   "flows.actionDescription.recording.permission.check":
     "Kiểm tra xem bạn có quyền bắt đầu hoặc dừng ghi cuộc gọi hiện tại hay không.",
   "flows.actionDescription.recording.recording.delete":
@@ -1485,7 +1493,7 @@ export default {
   "flows.actionDescription.recording.recording.stop": "Dừng ghi cuộc gọi do bạn chủ trì và chờ tạo tệp bản ghi.",
   "flows.actionDescription.region.assignment.get": "Hiển thị khu vực dữ liệu của tổ chức và thời điểm có hiệu lực.",
   "flows.actionDescription.region.compliance.report":
-    "Tổng hợp phân bố dữ liệu được lưu trữ của tổ chức và kiểm tra việc tuân thủ yêu cầu khu vực.",
+    "Tổng hợp phân bố dữ liệu đã lưu trữ của tổ chức và kiểm tra việc tuân thủ yêu cầu khu vực.",
   "flows.actionDescription.region.department.list":
     "Hiển thị quy tắc lưu trú dữ liệu được đặt trực tiếp hoặc kế thừa của các phòng ban đang hoạt động và trạng thái tuân thủ.",
   "flows.actionDescription.region.region.list":
@@ -1496,30 +1504,33 @@ export default {
     "Kết thúc cuộc gọi cho tất cả người tham gia và dừng truyền âm thanh, hình ảnh.",
   "flows.actionDescription.rtc.call.get": "Đọc thông tin chi tiết cuộc gọi bạn tham gia hoặc được mời.",
   "flows.actionDescription.rtc.call.invite":
-    "Người chủ trì hoặc đồng chủ trì gọi một thành viên trong không gian làm việc tham gia cuộc họp hiện tại. Nếu cuộc gọi vẫn đang đổ chuông, lời mời cũ sẽ được dùng lại. Khi trả lời, thành viên vẫn phải tuân theo quy tắc vào họp.",
+    "Người chủ trì hoặc đồng chủ trì gọi thành viên trong không gian làm việc tham gia cuộc họp hiện tại. Nếu đang đổ chuông, lời mời hiện tại sẽ được dùng lại. Khi nhận cuộc gọi, thành viên vẫn phải tuân theo quy tắc vào họp.",
   "flows.actionDescription.rtc.call.leave": "Rời cuộc gọi trên một hoặc tất cả thiết bị của bạn.",
   "flows.actionDescription.rtc.call.list":
     "Liệt kê các cuộc gọi bạn đã tham gia hoặc được mời, từ mới nhất đến cũ nhất.",
-  "flows.actionDescription.rtc.call.ringing": "Tra cứu các lời mời gọi đang đổ chuông cho bạn và chưa hết hạn.",
+  "flows.actionDescription.rtc.call.ringing":
+    "Tra cứu các lời mời tham gia cuộc gọi đang đổ chuông cho bạn và chưa hết hạn.",
   "flows.actionDescription.rtc.call.update": "Cho phép người chủ trì thay đổi quy tắc khóa và tham gia cuộc gọi.",
   "flows.actionDescription.rtc.hand.lower":
     "Cho phép người chủ trì hoặc đồng chủ trì hạ tay của một hoặc nhiều người tham gia.",
   "flows.actionDescription.rtc.network.check": "Chuẩn bị kiểm tra kết nối mạng trên thiết bị hiện tại trước cuộc gọi.",
   "flows.actionDescription.rtc.participant.admit": "Cho phép hoặc từ chối người đang chờ tham gia cuộc gọi.",
-  "flows.actionDescription.rtc.participant.hand": "Giơ tay xin phát biểu trong cuộc gọi hoặc hạ tay của bạn.",
-  "flows.actionDescription.rtc.participant.remove": "Cho phép người chủ trì loại người tham gia đã chọn khỏi cuộc gọi.",
+  "flows.actionDescription.rtc.participant.hand": "Giơ tay xin phát biểu trong cuộc gọi hoặc hạ tay xuống.",
+  "flows.actionDescription.rtc.participant.remove": "Cho phép người chủ trì xóa người tham gia đã chọn khỏi cuộc gọi.",
   "flows.actionDescription.rtc.participant.restrict":
-    "Cho phép người chủ trì tắt micrô, camera hoặc tính năng chia sẻ màn hình của người tham gia.",
-  "flows.actionDescription.rtc.service.get": "Hiển thị các tính năng gọi mà tổ chức hiện hỗ trợ và trạng thái dịch vụ.",
+    "Cho phép người chủ trì hạn chế người tham gia sử dụng micrô, camera hoặc chia sẻ màn hình.",
+  "flows.actionDescription.rtc.service.get":
+    "Hiển thị các tính năng cuộc gọi mà tổ chức hiện hỗ trợ và trạng thái dịch vụ.",
   "flows.actionDescription.sites.analytics.get":
-    "Tổng hợp lượt xem trang web và bảo vệ quyền riêng tư của khách truy cập.",
+    "Tổng hợp lượt xem trang web đồng thời bảo vệ quyền riêng tư của khách truy cập.",
   "flows.actionDescription.sites.binding.cell.read": "Đọc một ô mà trang web được phép truy cập.",
   "flows.actionDescription.sites.binding.cell.write": "Lưu giá trị chỉ định vào ô mà trang web được phép chỉnh sửa.",
   "flows.actionDescription.sites.binding.describe":
     "Hiển thị các kết nối dữ liệu mà khách truy cập có thể dùng trên trang web đã xuất bản.",
   "flows.actionDescription.sites.binding.export":
     "Tải xuống các bản ghi liên kết với danh sách trên trang web và được phép xuất.",
-  "flows.actionDescription.sites.binding.list": "Hiển thị bảng tính, trang tính và dải dữ liệu liên kết với trang web.",
+  "flows.actionDescription.sites.binding.list":
+    "Hiển thị bảng tính, trang tính và vùng dữ liệu liên kết với trang web.",
   "flows.actionDescription.sites.binding.mutate":
     "Thêm một bản ghi vào bảng tính qua biểu mẫu đã thiết lập trên trang web.",
   "flows.actionDescription.sites.binding.query":
@@ -1541,11 +1552,11 @@ export default {
   "flows.actionDescription.sites.preview.create":
     "Tạo địa chỉ xem trước bản nháp để kiểm tra trang web trước khi xuất bản.",
   "flows.actionDescription.sites.project.create": "Tạo bản nháp trang web từ mẫu hoặc các tệp trang web hiện có.",
-  "flows.actionDescription.sites.project.get": "Đọc tên, địa chỉ xuất bản và chế độ cài đặt hiện tại của trang web.",
+  "flows.actionDescription.sites.project.get": "Đọc tên, địa chỉ xuất bản và cài đặt hiện tại của trang web.",
   "flows.actionDescription.sites.project.list":
     "Liệt kê các trang web mà bạn có thể chỉnh sửa bản nháp hoặc xem nội dung đã xuất bản.",
   "flows.actionDescription.sites.project.update":
-    "Điều chỉnh địa chỉ xuất bản, giao diện hoặc chế độ cài đặt khác của trang web.",
+    "Điều chỉnh địa chỉ xuất bản, giao diện hoặc các cài đặt khác của trang web.",
   "flows.actionDescription.sites.proposal.accept":
     "Kiểm tra và áp dụng thay đổi được đề xuất theo quyền của người chấp nhận.",
   "flows.actionDescription.sites.proposal.create": "Đề xuất thay đổi trang web để người có quyền xét duyệt.",
@@ -1553,21 +1564,23 @@ export default {
   "flows.actionDescription.sites.proposal.reject":
     "Từ chối đề xuất và lưu lại quyết định, giữ nguyên nội dung trang web.",
   "flows.actionDescription.sites.release.list": "Hiển thị lịch sử xuất bản trang web từ phiên bản mới nhất.",
-  "flows.actionDescription.sites.release.publish": "Xuất bản phiên bản nháp đã chọn tại địa chỉ trang web.",
+  "flows.actionDescription.sites.release.publish": "Xuất bản phiên bản nháp đã chọn lên địa chỉ trang web.",
   "flows.actionDescription.sites.release.restore":
     "Xuất bản lại phiên bản trước để khôi phục nội dung trang web lúc đó.",
-  "flows.actionDescription.sites.release.unpublish": "Ngừng cung cấp trang web đã xuất bản ngay lập tức.",
+  "flows.actionDescription.sites.release.unpublish": "Ngừng công khai trang web đã xuất bản ngay lập tức.",
   "flows.actionDescription.todos.item.assign": "Giao một việc cần làm của bạn cho thành viên khác trong tổ chức.",
   "flows.actionDescription.todos.item.complete":
     "Đánh dấu việc cần làm là đã hoàn thành và cập nhật đồng thời mọi chế độ xem.",
   "flows.actionDescription.todos.item.confirm":
-    "Chấp nhận việc được đề xuất hoặc giao cho bạn và cho phép điều chỉnh tiêu đề, hạn chót và danh sách.",
+    "Chấp nhận việc cần làm được đề xuất hoặc giao cho bạn, đồng thời có thể điều chỉnh tiêu đề, hạn chót và danh sách.",
   "flows.actionDescription.todos.item.create": "Tạo việc cần làm trong “Việc cần làm của tôi” hoặc danh sách chỉ định.",
-  "flows.actionDescription.todos.item.delegate": "Giao việc chưa hoàn thành cho tác nhân cá nhân để chuẩn bị bản nháp.",
+  "flows.actionDescription.todos.item.delegate":
+    "Giao việc cần làm chưa hoàn thành cho tác nhân cá nhân để chuẩn bị bản nháp.",
   "flows.actionDescription.todos.item.delete": "Xóa việc cần làm của bạn và tất cả các bước liên quan.",
-  "flows.actionDescription.todos.item.dismiss": "Bỏ qua việc được đề xuất hoặc trả lại việc đã giao cho người giao.",
+  "flows.actionDescription.todos.item.dismiss":
+    "Bỏ qua việc cần làm được đề xuất hoặc trả lại việc đã giao cho người giao.",
   "flows.actionDescription.todos.item.follow":
-    "Hiển thị hoặc ẩn việc của thành viên khác trong không gian ở mục “Việc cần làm của tôi” và giữ nguyên người phụ trách cùng các quyền.",
+    "Hiển thị hoặc ẩn việc trong không gian của thành viên khác ở mục “Việc cần làm của tôi”, vẫn giữ nguyên người phụ trách và quyền.",
   "flows.actionDescription.todos.item.get": "Đọc nội dung, hạn chót và tiến độ của việc cần làm.",
   "flows.actionDescription.todos.item.list": "Hiển thị việc cần làm cá nhân và được chia sẻ mà bạn có quyền xem.",
   "flows.actionDescription.todos.item.reopen":
@@ -1610,18 +1623,19 @@ export default {
   "flows.actionDescription.translation.status.get":
     "Kiểm tra xem bạn có thể dùng dịch vụ dịch thuật của không gian làm việc hay không.",
   "flows.actionDescription.workbench.activity.list":
-    "Hiển thị hoạt động công việc và số liệu thống kê của bạn theo khoảng ngày.",
+    "Hiển thị hoạt động công việc và số liệu thống kê của bạn theo khoảng thời gian.",
   "flows.actionDescription.workbench.activity.summary":
-    "Tóm tắt công việc của bạn giữa hai ngày: việc đã xong, tệp đã tạo và chỉnh sửa, phê duyệt đã gửi và đã quyết định, cùng các cuộc trò chuyện bạn đã viết.",
+    "Tóm tắt công việc của bạn trong khoảng thời gian: việc đã hoàn thành, tệp đã tạo và chỉnh sửa, yêu cầu phê duyệt đã gửi và đã xử lý, cùng các cuộc trò chuyện bạn đã nhắn tin.",
   "flows.actionDescription.workspace.delivery.list":
     "Hiển thị sự kiện đã đăng ký, số lần thử và kết quả từ lần gửi gần nhất.",
   "flows.actionDescription.workspace.event.list":
     "Tiếp tục lấy sự kiện của tổ chức từ vị trí đọc cuối cùng, mặc định từ cũ đến mới.",
-  "flows.actionDescription.workspace.request.cancel": "Rút yêu cầu đang chờ do bạn gửi và dừng quy trình phê duyệt.",
+  "flows.actionDescription.workspace.request.cancel":
+    "Rút lại yêu cầu đang chờ do bạn gửi và dừng quy trình phê duyệt.",
   "flows.actionDescription.workspace.request.get":
     "Hiển thị người đang xử lý yêu cầu, thời hạn xử lý và các quyết định đã đưa ra.",
   "flows.actionDescription.workspace.request.list":
-    "Lọc theo vai trò và trạng thái các yêu cầu bạn đã gửi, đang chờ bạn xử lý hoặc đã được bạn xử lý. Mặc định hiển thị 50 yêu cầu gần nhất.",
+    "Lọc theo vai trò và trạng thái các yêu cầu bạn đã gửi, đang chờ bạn xử lý hoặc bạn đã xử lý. Mặc định hiển thị 50 yêu cầu gần nhất.",
   "flows.actionDescription.workspace.startpage.get":
     "Xác định trang và đường dẫn thực tế sau khi đăng nhập theo cài đặt cá nhân, nhóm và tổ chức.",
   "flows.actionDescription.workspace.startpage.set":
@@ -1635,7 +1649,7 @@ export default {
   "flows.actionDescription.workspace.subscription.list":
     "Liệt kê các đăng ký bạn có quyền truy cập theo thời gian tạo, từ mới nhất đến cũ nhất.",
   "flows.actionDescription.workspace.subscription.rotate":
-    "Tạo khóa ký mới cho đăng ký và chỉ hiển thị một lần. Trong một ngày tiếp theo, các lần gửi cũng đính kèm chữ ký bằng khóa cũ.",
+    "Tạo khóa ký mới cho đăng ký và chỉ hiển thị một lần. Trong ngày tiếp theo, các lần gửi cũng đính kèm chữ ký bằng khóa cũ.",
   "flows.actionDescription.workspace.subscription.test":
     "Gửi một sự kiện thử nghiệm có chữ ký đến địa chỉ nhận để kiểm tra khả năng tiếp nhận.",
   "flows.actionDescription.workspace.subscription.update":

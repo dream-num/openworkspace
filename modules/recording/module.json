@@ -22,7 +22,7 @@
     },
     "de-DE": {
       "name": "Aufzeichnung",
-      "description": "Anrufe und Konferenzen auf getrennten Spuren mit gemeinsamer Zeitachse aufzeichnen. Die Aufzeichnungen werden privat gespeichert und haben eigene Zugriffsrechte."
+      "description": "Anrufe und Besprechungen auf getrennten Spuren mit gemeinsamer Zeitachse aufzeichnen. Die Aufzeichnungen werden privat gespeichert und haben eigene Zugriffsrechte."
     },
     "fr-FR": {
       "name": "Enregistrement",
@@ -38,11 +38,11 @@
     },
     "ar-SA": {
       "name": "التسجيل",
-      "description": "سجّل المكالمات والاجتماعات على مسارات منفصلة ضمن خط زمني واحد. تُحفظ التسجيلات في مساحة خاصة ولها أذونات وصول مستقلة."
+      "description": "تسجيلات المكالمات والاجتماعات: مسارات منفصلة ضمن خط زمني واحد، تُحفظ في مساحة تخزين خاصة وتُدار أذوناتها بشكل مستقل."
     },
     "zh-HK": {
       "name": "錄製",
-      "description": "錄製通話和會議，在同一時間軸上保留獨立音軌和視訊軌，私密儲存並獨立授權。"
+      "description": "錄製通話和會議，在同一時間軸上保留獨立音軌和影片軌，私密儲存並獨立授權。"
     },
     "ca-ES": {
       "name": "Enregistrament",
@@ -70,7 +70,7 @@
     },
     "vi-VN": {
       "name": "Ghi âm và ghi hình",
-      "description": "Bản ghi cuộc gọi và cuộc họp có các rãnh riêng trên một dòng thời gian, được lưu riêng tư và cấp quyền độc lập."
+      "description": "Bản ghi cuộc gọi và cuộc họp: các luồng riêng biệt trên cùng một dòng thời gian, lưu trữ riêng tư và cấp quyền độc lập."
     },
     "fa-IR": {
       "name": "ضبط",

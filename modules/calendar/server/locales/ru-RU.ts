@@ -16,7 +16,7 @@ export default {
     "Чтобы присоединиться без входа в аккаунт, используйте личную ссылку на встречу и код доступа из подтверждения бронирования.",
   "calendar.import.booking": "Бронирование отеля",
   "calendar.import.confirmation": "Подтверждение: {code}",
-  "calendar.import.event": "Событие",
+  "calendar.import.event": "Мероприятие",
   "calendar.import.flight": "Рейс",
   "calendar.import.flightNumber": "Рейс {number}{route}",
   "calendar.import.hotel": "Проживание в отеле",
@@ -24,7 +24,7 @@ export default {
   "calendar.import.reservation": "Бронирование",
   "calendar.import.stay": "Проживание в {hotel}",
   "calendar.insightsDisabled":
-    "В вашей организации отключён анализ времени. Администратор может включить его в разделе «Администрирование › Приложения › Календарь».",
+    "В вашей организации отключена статистика времени. Администратор может включить её в разделе «Администрирование › Приложения › Календарь».",
   "calendar.invitation.cancelled": "{actor} отменил(а) {hasTitle, select, yes {«{title}»} other {мероприятие}}",
   "calendar.invitation.cancelledOccurrence":
     "{actor} отменил(а) одну встречу из серии {hasTitle, select, yes {«{title}»} other {в календаре}}",

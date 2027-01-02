@@ -20,7 +20,7 @@ export default {
   "approvals.structure.questionId": "Ogni domanda deve avere un ID.",
   "approvals.structure.duplicateQuestion": "ID domanda «{id}» duplicato.",
   "approvals.structure.questionSection": "La domanda «{title}» fa riferimento alla sezione sconosciuta «{id}».",
-  "approvals.structure.pattern": "Il modello di convalida non è valido o sicuro.",
+  "approvals.structure.pattern": "Il pattern di convalida non è valido o non è sicuro.",
   "approvals.structure.option": "L’opzione «{title}» rimanda alla sezione sconosciuta «{id}».",
   "approvals.design.unconfirmed":
     "Non è stato possibile verificare il revisore proposto in base alle tue istruzioni. Riprova con il nome completo o l’email di lavoro.",
@@ -70,18 +70,18 @@ export default {
   "approvals.error.categoryUsed": "Sposta i modelli o unisci la categoria prima di disattivarla.",
   "approvals.error.categoryName": "Inserisci un nome di categoria univoco.",
   "approvals.error.catalogConflict": "Qualcuno ha salvato delle modifiche. Aggiorna e riprova.",
-  "approvals.error.catalogAccess": "Serve l’autorizzazione a gestire le categorie aziendali.",
+  "approvals.error.catalogAccess": "Serve l’autorizzazione per gestire le categorie aziendali.",
   "approvals.error.analyticsAccess": "Non hai accesso a queste statistiche.",
   "approvals.report.stage": "{template} · {step}",
-  "approvals.error.reportName": "Inserisci un nome di rapporto univoco.",
+  "approvals.error.reportName": "Inserisci un nome univoco per il report.",
   "approvals.error.reportDates": "La data di fine non può precedere quella di inizio.",
-  "approvals.error.reportingNotifications": "Attiva le notifiche per ricevere i riepiloghi dei rapporti.",
+  "approvals.error.reportingNotifications": "Attiva le notifiche per ricevere i riepiloghi dei report.",
   "approvals.route.departments":
     "{step} richiede revisori idonei di almeno due reparti. Controlla i responsabili e le assegnazioni sovrapposte.",
   "approvals.error.awayConflict": "La persona delegata è assente in queste date. Scegline un’altra.",
   "approvals.error.coverScope": "Scegli un modello pubblicato per la delega.",
   "approvals.error.existingCover":
-    "È già prevista una delega. Verificala nel Centro approvazioni prima di disporne un’altra.",
+    "È già prevista una delega. Verificala nel Centro approvazioni prima di configurarne una nuova.",
   "approvals.route.awayConflict": "Anche il delegato è assente. È stato mantenuto il revisore originale ({step}).",
   "approvals.progress.upcoming": "Prossima revisione",
   "approvals.attention.needed": "Approvazione richiesta: {title} ({step})",
@@ -91,7 +91,7 @@ export default {
   "approvals.attention.reject": "Rifiuta",
   "approvals.attention.overdue": "Il passaggio di approvazione è scaduto.",
   "approvals.attention.today": "Il passaggio di approvazione scade oggi.",
-  "approvals.attention.question": "Approvare “{title}”?",
+  "approvals.attention.question": "Approvare «{title}»?",
   "approvals.error.selfLink": "Una richiesta non può essere collegata a sé stessa.",
   "approvals.error.attachment": "Scegli un file da allegare.",
   "approvals.error.requestMissing": "Richiesta di approvazione non trovata o non accessibile.",
@@ -108,7 +108,7 @@ export default {
   "approvals.error.unpublished": "È possibile inviare richieste solo con modelli di approvazione pubblicati.",
   "approvals.error.audience": "Non rientri tra i richiedenti autorizzati per questo modello.",
   "approvals.error.paused":
-    "Il tuo agente personale dell’area di lavoro è in pausa o inattivo e non può decidere sulle richieste di approvazione.",
+    "Il tuo Agente dello spazio di lavoro personale è in pausa o inattivo e non può decidere sulle richieste di approvazione.",
   "approvals.error.adHoc":
     "Gli agenti non possono decidere su approvazioni occasionali senza una delega esplicita per il modello.",
   "approvals.error.expired": "La delega all’agente per l’approvazione con questo modello è scaduta.",
@@ -124,7 +124,7 @@ export default {
   "approvals.error.assigned": "Non sei tra gli approvatori assegnati al passaggio attuale.",
   "approvals.error.decided": "Hai già registrato un’approvazione in questo passaggio.",
   "approvals.error.signIn":
-    "Solo una persona con accesso effettuato e incaricata dell’approvazione può restituire la richiesta.",
+    "Solo una persona incaricata dell’approvazione che ha effettuato l’accesso può restituire la richiesta.",
   "approvals.error.reason": "Per restituire la richiesta, spiega in un commento le modifiche necessarie.",
   "approvals.error.returnDenied": "Solo un approvatore attivo assegnato può restituire questa richiesta.",
   "approvals.error.resubmitDenied":
@@ -141,8 +141,8 @@ export default {
   "approvals.error.noPending": "Nessun approvatore attivo ha azioni in sospeso.",
   "approvals.error.allDecided": "Tutti gli approvatori assegnati a questo passaggio hanno già deciso.",
   "approvals.error.reporting":
-    "Indica l’ID del file della tabella intelligente dei rapporti (baseFileId) o collegalo prima al modello.",
-  "approvals.error.office": "La sincronizzazione dei rapporti delle tabelle intelligenti richiede il modulo Office.",
+    "Indica l’ID del file della tabella intelligente per i report (baseFileId) o collegalo prima al modello.",
+  "approvals.error.office": "La sincronizzazione dei report su tabella intelligente richiede il modulo Office.",
   "approvals.error.away": "La delega per assenza va configurata di persona. Gli agenti non possono farlo.",
   "approvals.error.delegateSelf": "Non puoi delegare le approvazioni a te stesso.",
   "approvals.error.delegateMember":
@@ -183,7 +183,7 @@ export default {
   "approvals.hub.agent": "Conferma dell’agente",
   "approvals.record.autoPassed": "Approvazione automatica: già approvato da {name}",
   "approvals.record.revision": "Reinvio n. {count}",
-  "approvals.record.resubmitted": "Modificato e reinviato (revisione n. {count}).",
+  "approvals.record.resubmitted": "Modificata e reinviata (revisione n. {count}).",
   "approvals.record.withdrawn": "Ritirata: {reason}",
   "approvals.record.added": "{actor} ha aggiunto {user} come approvatore",
   "approvals.record.inserted": "Inserito da {actor}",
@@ -234,7 +234,7 @@ export default {
   "approvals.route.excluded": "Motivo dell’esclusione: {reason}",
   "approvals.route.skipped": "L’approvatore è il richiedente (ignorato)",
   "approvals.route.missing":
-    "Nessun approvatore idoneo per «{step}». Prima dell’invio assegna un responsabile o titolare di ruolo o aggiorna le regole di inoltro del modello.",
+    "Nessun approvatore idoneo per «{step}». Prima dell’invio assegna un responsabile o un titolare di ruolo oppure aggiorna le regole di inoltro del modello.",
   "approvals.route.fallback": "Usato il percorso alternativo per mancanza di un approvatore diretto in «{step}».",
   "approvals.route.unresolved":
     "Anche il percorso alternativo per «{step}» non ha trovato approvatori idonei oltre al richiedente.",
@@ -267,16 +267,16 @@ export default {
     "L’assistente può creare riepiloghi e promemoria. Salvo delega esplicita per questo modello, la decisione di approvare o rifiutare spetta alla persona.",
   "approvals.summary.status.pending": "In sospeso",
   "approvals.summary.status.returned": "Restituita",
-  "approvals.summary.status.approved": "ha approvato",
-  "approvals.summary.status.declined": "Rifiutato",
+  "approvals.summary.status.approved": "Approvata",
+  "approvals.summary.status.declined": "Rifiutata",
   "approvals.summary.status.withdrawn": "Ritirata",
-  "approvals.summary.status.expired": "Scaduto",
+  "approvals.summary.status.expired": "Scaduta",
   "approvals.notify.report": "{name} · Richieste: {total}, in attesa: {pending}, in ritardo: {overdue}",
   "approvals.notify.assigned": "Approvazione richiesta: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Hai ricevuto una copia della richiesta di approvazione: {title}",
   "approvals.notify.completed":
-    "Richiesta: {outcome, select, approved {approvata} declined {rifiutata} returned {restituita} expired {scaduta} withdrawn {ritirata} other {elaborata}} · {title}",
+    "Richiesta {outcome, select, approved {approvata} declined {rifiutata} returned {restituita} expired {scaduta} withdrawn {ritirata} other {aggiornata}}: {title}",
   "approvals.notify.returned": "Modifiche richieste per l’approvazione: {title}",
   "approvals.notify.reminder": "Promemoria: «{title}» ({step}) attende la tua approvazione",
 };

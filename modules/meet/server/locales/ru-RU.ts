@@ -26,7 +26,7 @@ export default {
   "meet.notify.followupOverdue": "{agent}: срок для «{title}» ({owner}) истёк {due}",
   "meet.notify.minutesReview": "Протокол встречи «{title}» готов. Проверьте его перед публикацией",
   "meet.notify.waitingGuest": "{name} ожидает входа на встречу. Проверьте запрос на допуск от {agent}.",
-  "meet.speech.introduction": "Я {name}, ИИ-помощник пользователя {owner}.",
+  "meet.speech.introduction": "Я {name}, ИИ-ассистент пользователя {owner}.",
   "meet.assist.action": "{text} — {owner}{hasDue, select, yes { (срок: {due})} other {}}",
   "meet.assist.noOwner": "ответственный не определён",
   "meet.assist.found": "Что об этом есть во встрече:",

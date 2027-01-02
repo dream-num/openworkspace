@@ -5,7 +5,7 @@ export default {
   "meet.guestMail.passcode": "Código de acesso à reunião: {password}",
   "meet.guestMail.title": "Convite para reunião",
   "meet.minutesPost.accepted": "aceito na reunião",
-  "meet.minutesPost.actions": "Ações a realizar:",
+  "meet.minutesPost.actions": "Itens de ação:",
   "meet.minutesPost.decisions": "Decisões:",
   "meet.minutesPost.parked": "Itens adiados:",
   "meet.minutesPost.questions": "Perguntas em aberto:",
@@ -25,7 +25,8 @@ export default {
   "meet.notify.followupMuted": "{owner} pediu a {agent} para parar de enviar lembretes de “{title}”",
   "meet.notify.followupOverdue": "{agent}: “{title}” ({owner}) está em atraso (prazo: {due})",
   "meet.notify.minutesReview": "A ata de “{title}” está pronta para revisão antes da publicação",
-  "meet.notify.waitingGuest": "{name} aguarda para entrar na reunião. Analise a solicitação de entrada de {agent}.",
+  "meet.notify.waitingGuest":
+    "{name} aguarda para entrar na reunião. Analise a solicitação de {agent} para liberar a entrada.",
   "meet.speech.introduction": "Sou {name}, o assistente de IA de {owner}.",
   "meet.assist.action": "{text} – {owner}{hasDue, select, yes { (prazo: {due})} other {}}",
   "meet.assist.noOwner": "responsável a confirmar",

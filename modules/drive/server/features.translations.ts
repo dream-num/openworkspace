@@ -26,7 +26,7 @@ export default {
     "drive.ai": {
       name: "ドライブの AI アシスタント",
       description:
-        "PDF について質問して参照ページ付きの回答を得たり、ドライブで AI によるファイル整理案をプレビューしたりできます。",
+        "PDF の内容について質問してページ番号付きの回答や要約を得たり、AI によるファイル整理案をプレビューして確定したりできます。",
     },
     "drive.spokenPdf": {
       name: "PDF の音声要約",
@@ -59,7 +59,7 @@ export default {
     "drive.ai": {
       name: "KI-Assistent für Drive",
       description:
-        "Fragen zu PDFs mit Seitenverweisen beantworten lassen und Vorschläge der KI zur Dateiorganisation in Drive ansehen.",
+        "Fragen zu PDFs mit Seitenverweisen beantworten und zusammenfassen lassen sowie Vorschläge der KI zur Dateiorganisation in Drive ansehen und bestätigen.",
     },
     "drive.spokenPdf": {
       name: "PDF-Zusammenfassungen zum Anhören",
@@ -92,7 +92,7 @@ export default {
     "drive.ai": {
       name: "Assistente IA di Drive",
       description:
-        "Fai domande sui PDF con riferimenti alle pagine e visualizza in anteprima l’organizzazione dei file proposta dall’IA in Drive.",
+        "Fai domande e ottieni riepiloghi sui PDF con riferimenti alle pagine, e visualizza in anteprima e conferma l’organizzazione dei file proposta dall’IA.",
     },
     "drive.spokenPdf": {
       name: "Riepiloghi audio dei PDF",
@@ -103,7 +103,7 @@ export default {
     "drive.ai": {
       name: "Assistente de IA do Drive",
       description:
-        "Faça perguntas sobre PDFs com referências às páginas e visualize a organização de arquivos sugerida pela IA no Drive.",
+        "Faça perguntas e obtenha resumos de PDFs com referências de página, além de visualizar e confirmar sugestões de organização de arquivos por IA.",
     },
     "drive.spokenPdf": {
       name: "Resumos de PDF em áudio",
@@ -112,9 +112,9 @@ export default {
   },
   "ru-RU": {
     "drive.ai": {
-      name: "ИИ-помощник Диска",
+      name: "ИИ-ассистент Диска",
       description:
-        "Задавайте вопросы по PDF и получайте ответы со ссылками на страницы. На Диске можно просмотреть предложенный ИИ порядок файлов.",
+        "Отвечает на вопросы по PDF-файлам и составляет сводки со ссылками на страницы, а также позволяет просмотреть и подтвердить предложенную ИИ структуру файлов.",
     },
     "drive.spokenPdf": {
       name: "Аудиосводки по PDF",
@@ -125,7 +125,7 @@ export default {
     "drive.ai": {
       name: "Asystent AI Dysku",
       description:
-        "Zadawaj pytania o pliki PDF i otrzymuj odpowiedzi z odwołaniami do stron. Zobacz podgląd porządkowania plików na Dysku przez AI.",
+        "Uzyskuj podsumowania i odpowiedzi na pytania dotyczące plików PDF z odwołaniami do stron oraz przeglądaj i zatwierdzaj propozycje porządkowania plików przez AI.",
     },
     "drive.spokenPdf": {
       name: "Podsumowania głosowe plików PDF",
@@ -136,7 +136,7 @@ export default {
     "drive.ai": {
       name: "Asistent AI pre Disk",
       description:
-        "Pýtajte sa na súbory PDF, získajte odpovede s odkazmi na strany a pozrite si náhľad usporiadania súborov na Disku podľa návrhu AI.",
+        "Získavajte súhrny a odpovede s odkazmi na strany z obsahu súborov PDF a prezerajte si aj potvrdzujte návrhy na usporiadanie súborov pomocou AI.",
     },
     "drive.spokenPdf": {
       name: "Zvukové súhrny súborov PDF",
@@ -147,7 +147,7 @@ export default {
     "drive.ai": {
       name: "Asisten AI Drive",
       description:
-        "Ajukan pertanyaan tentang PDF dengan rujukan halaman dan pratinjau penataan file yang disarankan AI di Drive.",
+        "Ajukan pertanyaan dan buat ringkasan PDF dengan rujukan halaman, serta pratinjau dan konfirmasi penataan file yang disarankan AI di Drive.",
     },
     "drive.spokenPdf": {
       name: "Ringkasan audio PDF",
@@ -158,7 +158,7 @@ export default {
     "drive.ai": {
       name: "Trợ lý AI của Drive",
       description:
-        "Đặt câu hỏi về tệp PDF, nhận câu trả lời có trích dẫn số trang và xem trước cách AI sắp xếp tệp trong Drive.",
+        "Hỏi đáp và tóm tắt nội dung PDF kèm trích dẫn số trang, đồng thời xem trước và xác nhận phương án sắp xếp tệp bằng AI.",
     },
     "drive.spokenPdf": {
       name: "Tóm tắt PDF bằng giọng nói",
@@ -169,7 +169,7 @@ export default {
     "drive.ai": {
       name: "مساعد الذكاء الاصطناعي في Drive",
       description:
-        "اطرح أسئلة عن ملفات PDF مع إحالات إلى الصفحات وعاين تنظيم الملفات الذي يقترحه الذكاء الاصطناعي في Drive.",
+        "اطرح أسئلة واحصل على ملخصات لملفات PDF مع إحالات إلى أرقام الصفحات، وعاين خطط تنظيم الملفات المقترحة بالذكاء الاصطناعي في Drive وأكّدها.",
     },
     "drive.spokenPdf": {
       name: "ملخصات صوتية لملفات PDF",
@@ -178,13 +178,13 @@ export default {
   },
   "fa-IR": {
     "drive.ai": {
-      name: "دستیار هوش مصنوعی Drive",
+      name: "دستیار هوش مصنوعی درایو",
       description:
-        "دربارهٔ فایل‌های PDF سؤال کنید، پاسخ را با ارجاع به صفحه بگیرید و پیش‌نمایش سامان‌دهی پیشنهادی هوش مصنوعی برای فایل‌ها را در Drive ببینید.",
+        "دربارهٔ فایل‌های PDF سؤال کنید، پاسخ را با ارجاع به صفحه بگیرید و پیش‌نمایش سامان‌دهی پیشنهادی هوش مصنوعی برای فایل‌ها را در درایو ببینید.",
     },
     "drive.spokenPdf": {
       name: "خلاصه‌های صوتی PDF",
-      description: "برای فایل‌های PDF در Drive خلاصه‌های صوتی قابل پخش می‌سازد.",
+      description: "برای فایل‌های PDF در درایو خلاصه‌های صوتی قابل پخش می‌سازد.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

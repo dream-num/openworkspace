@@ -21,7 +21,7 @@ export default {
     briefInstructions:
       "Tulis ringkasan satu halaman tentang topik dalam materi. Jelaskan topiknya, alasan pentingnya, dan langkah berikutnya.",
     announcementInstructions:
-      "Buat pengumuman Chat internal singkat sesuai tujuan dalam materi. Gunakan hanya fakta yang diberikan. Sapa anggota ruang secara langsung dan kembalikan hanya isi pengumuman.",
+      "Buat pengumuman Chat internal singkat sesuai tujuan dalam materi. Gunakan hanya fakta yang diberikan. Sapa anggota ruang secara langsung dan berikan hanya isi pengumuman.",
     announcement: "Ingatkan setiap anggota tim untuk menyiapkan satu pertanyaan untuk pengarahan mingguan.",
     digest: "Ringkasan sumber mingguan",
     digestInstructions:
@@ -36,7 +36,7 @@ export default {
     saveAgenda: "Simpan agenda pribadi ini ke Drive Anda?",
     longAgenda:
       "Periksa draf lengkap pada langkah agenda proses ini. Setujui untuk menyimpannya di Drive pribadi Anda.",
-    reserve: "Pesan waktu pribadi berikut di kalender untuk tindakan rapat ini?",
+    reserve: "Cadangkan waktu pribadi berikut di kalender untuk tindakan rapat ini?",
     longActions: "Periksa semua tindakan pada tanggal ini di langkah notulen proses ini.",
     onlyYou: "Hanya Anda yang mengikuti acara ini.",
     noOpening:
@@ -46,12 +46,12 @@ export default {
     saveDraft: "Simpan draf tanpa penerima di kotak surat ini?",
     subject: "Subjek",
     longDraft: "Periksa keputusan dan tindakan di langkah notulen proses ini. Draf memuat teks lengkapnya.",
-    reportLink: "Tempel link versi yang ditinjau dari tugas karyawan atau dialog berbagi laporan.",
+    reportLink: "Tempel tautan versi yang ditinjau dari tugas karyawan atau dialog berbagi laporan.",
     reportSender: "Alamat internal yang diberikan kepada agen organisasi.",
     reportRecipient: "Alamat email penerima laporan.",
     reportSubject: "Subjek yang akan dilihat penerima.",
     instructions:
-      "Gunakan deskripsi kalender sebagai tujuan rapat. Tulis catatan persiapan pribadi singkat dalam bahasa tujuan. Nyatakan hasil yang diharapkan, usulkan agenda sesuai durasi, dan daftar pertanyaan persiapan serta keputusan yang diperlukan. Bedakan usulan dan fakta. Gunakan hanya detail yang tersedia dan jangan pernah mengaku telah membaca lampiran.",
+      "Gunakan deskripsi kalender sebagai tujuan rapat. Tulis catatan persiapan pribadi singkat dalam bahasa tujuan. Nyatakan hasil yang diharapkan, usulkan agenda sesuai durasi, serta cantumkan pertanyaan persiapan dan keputusan yang diperlukan. Bedakan usulan dan fakta. Gunakan hanya detail yang tersedia dan jangan pernah mengaku telah membaca lampiran.",
   },
   labels: {
     summarize: {
@@ -63,7 +63,7 @@ export default {
     brief: {
       name: "Tulis ringkasan satu halaman",
       description:
-        "Sebutkan topik, lalu model menulis ringkasan satu halaman dan menyimpannya sebagai dokumen di Drive.",
+        "Masukkan topik, lalu model akan menulis ringkasan satu halaman dan menyimpannya sebagai dokumen di Drive.",
       steps: ["Masukkan topik untuk memulai", "Tulis ringkasan sebagai dokumen"],
     },
     research: {
@@ -78,28 +78,27 @@ export default {
     },
     "new-file": {
       name: "Beri tahu percakapan saat spreadsheet dibuat",
-      description:
-        "Saat seseorang membuat spreadsheet di Drive, posting namanya dalam percakapan Chat yang Anda pilih.",
-      steps: ["Saat spreadsheet dibuat di Drive", "Posting namanya dalam percakapan Chat"],
+      description: "Saat seseorang membuat spreadsheet di Drive, kirim namanya ke percakapan Chat yang Anda pilih.",
+      steps: ["Saat spreadsheet dibuat di Drive", "Kirim namanya ke percakapan Chat"],
     },
     "reviewed-announcement": {
-      name: "Tinjau pengumuman mingguan ruang",
+      name: "Tinjau pengumuman ruang mingguan",
       description:
         "Beri agen organisasi tujuan dan pilih ruang Chat internal. Sesuai jadwal, agen menyusun pengumuman untuk ditinjau penanggung jawab sebelum diposting.",
       steps: [
         "Mulai sesuai jadwal mingguan",
         "Buat draf pengumuman berdasarkan tujuan Anda",
-        "Minta penanggung jawab meninjau sebelum memposting di ruang",
+        "Minta penanggung jawab meninjau sebelum diposting ke ruang",
       ],
     },
     "addressed-announcement": {
       name: "Tinjau tujuan yang diberikan kepada agen organisasi",
       description:
-        "Izinkan karyawan memilih agen organisasi di satu ruang Chat internal. Penanggung jawab meninjau respons sebelum diposting di ruang tersebut.",
+        "Izinkan karyawan memilih agen organisasi di ruang Chat internal tertentu. Penanggung jawab meninjau respons sebelum diposting di ruang tersebut.",
       steps: [
-        "Karyawan memilih agen di ruangnya",
+        "Karyawan memilih agen di ruang",
         "Buat draf respons berdasarkan pesan yang diterima",
-        "Minta penanggung jawab meninjau sebelum memposting",
+        "Minta penanggung jawab meninjau sebelum diposting",
       ],
     },
     "meeting-minutes": {
@@ -111,7 +110,7 @@ export default {
     "meeting-notes-doc": {
       name: "Simpan notulen rapat saya sebagai dokumen pribadi",
       description:
-        "Setelah notulen selesai, simpan teks beserta kutipannya di Drive dan terima satu notifikasi dengan link ke dokumen.",
+        "Setelah notulen selesai, simpan teks beserta kutipannya di Drive dan terima notifikasi berisi tautan ke dokumen.",
       steps: [
         "Notulen pribadi Anda sudah siap",
         "Buat dokumen pribadi untuk versi tersebut",
@@ -128,30 +127,30 @@ export default {
       ],
     },
     "org-database-sync": {
-      name: "Sinkronkan simpul basis data yang dipublikasikan ke spreadsheet (akun layanan)",
+      name: "Sinkronkan simpul basis data yang diterbitkan ke spreadsheet (akun layanan)",
       description:
         "Template organisasi ini berjalan sesuai jadwal menggunakan akun layanan organisasi. Sinkronisasi penting dari basis data ke spreadsheet tetap berjalan saat karyawan keluar atau cuti.",
       steps: [
         "Mulai setiap malam sesuai jadwal",
-        "Sinkronkan baris simpul basis data yang dipublikasikan ke spreadsheet, pertahankan label sensitivitas, dan periksa perubahan skema",
+        "Sinkronkan baris simpul basis data yang diterbitkan ke spreadsheet, pertahankan label sensitivitas, dan periksa perubahan skema",
       ],
     },
     "org-api-sync": {
-      name: "Sinkronkan simpul API yang dipublikasikan ke tabel cerdas (akun layanan)",
+      name: "Sinkronkan simpul API yang diterbitkan ke tabel cerdas (akun layanan)",
       description:
         "Template organisasi ini menggunakan akun layanan organisasi agar sinkronisasi dari API ke tabel cerdas terus berjalan meski karyawan sedang cuti.",
       steps: [
         "Mulai sesuai jadwal harian",
-        "Sinkronkan baris simpul API yang dipublikasikan ke tabel cerdas, tampilkan indikator keterkinian data, dan periksa perubahan skema",
+        "Sinkronkan baris simpul API yang diterbitkan ke tabel cerdas, tampilkan indikator keterkinian data, dan periksa perubahan skema",
       ],
     },
     "watch-sources-weekly": {
       name: "Pantau sumber ini setiap minggu",
       description:
-        "Setiap Senin pagi, baca pembaruan dari layanan penelusuran atau ekstraksi konten yang terhubung, rangkum perubahan penting beserta kutipannya, lalu simpan ringkasan sebagai dokumen di Drive.",
+        "Setiap Senin pagi, baca pembaruan dari layanan pencarian atau ekstraksi konten yang terhubung, rangkum perubahan penting beserta kutipannya, lalu simpan ringkasan sebagai dokumen di Drive.",
       steps: [
         "Mulai setiap Senin pukul 09.00",
-        "Baca dari layanan penelusuran atau pembacaan eksternal yang terhubung",
+        "Baca dari layanan pencarian atau pembacaan eksternal yang terhubung",
         "Rangkum temuan beserta kutipannya dalam dokumen di Drive",
       ],
     },

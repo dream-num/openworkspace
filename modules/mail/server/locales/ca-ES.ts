@@ -9,7 +9,8 @@ export default {
   "mail.ai.enableAssistant": "Instal·la els models d’IA i activa l’assistent d’IA del Correu.",
   "mail.ai.enableWriting": "Instal·la els models d’IA i activa la redacció al Correu.",
   "mail.gmail.sendAs": "Configura altres adreces d’enviament a Gmail.",
-  "mail.gmail.push": "Mentre el Correu és obert, consulta Gmail periòdicament sense utilitzar Cloud Pub/Sub.",
+  "mail.gmail.push":
+    "Mentre el Correu és obert, comprova periòdicament si hi ha missatges nous a Gmail en lloc d’utilitzar Cloud Pub/Sub.",
   "mail.gmail.manageAccounts": "Gestiona els comptes de Gmail a Google.",
   "mail.gmail.body":
     "Gmail no permet cercar només al cos del missatge. Utilitza «Conté les paraules» per cercar a tot el missatge.",
@@ -20,14 +21,14 @@ export default {
   "mail.imap.push": "Aquest servidor no admet IMAP IDLE. Es comprova periòdicament si hi ha missatges nous.",
   "mail.imap.manageAccounts": "L’administrador del servidor gestiona aquests comptes.",
   "mail.imap.drafts": "El servidor IMAP no té cap carpeta d’esborranys.",
-  "mail.imap.labels": "IMAP organitza el correu en carpetes i no admet etiquetes.",
+  "mail.imap.labels": "IMAP desa cada missatge en una sola carpeta i no admet etiquetes.",
   "mail.imap.archive": "Per arxivar calen IMAP MOVE i una carpeta d’arxiu.",
   "mail.imap.trash": "Per suprimir calen IMAP MOVE i una paperera.",
   "mail.imap.hasAttachment": "IMAP no permet filtrar els missatges segons si tenen fitxers adjunts.",
   "mail.imap.reconnect":
     "Selecciona «Afegeix una altra bústia» i després «Altres serveis de correu (IMAP)» per tornar-te a connectar i comprovar les funcions del servidor.",
   "mail.microsoft.push":
-    "Mentre el Correu és obert, cerca missatges nous periòdicament sense utilitzar les notificacions de Microsoft Graph.",
+    "Mentre el Correu és obert, comprova periòdicament si hi ha missatges nous en lloc d’utilitzar les notificacions de Microsoft Graph.",
   "mail.microsoft.manageAccounts": "Gestiona les bústies i la compartició a Microsoft 365.",
   "mail.microsoft.labels":
     "Microsoft 365 utilitza carpetes i categories. Aquí no pots fer servir les categories com a etiquetes.",
@@ -78,9 +79,9 @@ export default {
   "mail.welcome.phone": "Obre l’espai de treball al mòbil",
   "mail.welcome.subject": "Et donem la benvinguda a Open Workspace",
   "mail.welcome.work":
-    "Quan l’administrador connecti un model, obre Agent per llegir un fitxer que pengis, organitzar la setmana o redactar una invitació per a l’equip.",
+    "Quan l’administrador connecti un model, obre l’Agent per llegir un fitxer que pugis, organitzar la setmana o redactar una invitació per a l’equip.",
   "mail.refusal.notConnected": "No has connectat la bústia {address}.",
-  "mail.refusal.gmailShared": "El Gmail no mostra les bústies compartides amb tu. Escriu l’adreça de la bústia.",
+  "mail.refusal.gmailShared": "Gmail no mostra les bústies compartides amb tu. Escriu l’adreça de la bústia.",
   "mail.refusal.mailbox": "No tens accés a la bústia {address}.",
   "mail.refusal.draft": "Aquest missatge no és un esborrany.",
   "mail.refusal.shared": "No hi ha cap bústia compartida {address}.",

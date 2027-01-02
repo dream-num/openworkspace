@@ -13,7 +13,7 @@ export default {
     "Mantenha esta mensagem em sigilo. Qualquer pessoa com o link de convidado pode cancelar seu compromisso.",
   "calendar.bookMail.reminder": "{title} — Lembrete de compromisso",
   "calendar.bookMail.visitorReminder":
-    "Use o link particular da reunião e o código de acesso da confirmação de reserva para participar sem fazer login.",
+    "Use o link privado da reunião e o código de acesso da confirmação de reserva para participar sem fazer login.",
   "calendar.import.booking": "Reserva de hotel",
   "calendar.import.confirmation": "Confirmação: {code}",
   "calendar.import.event": "Evento",
@@ -39,7 +39,7 @@ export default {
   "calendar.invitationMail.cancelled": "Cancelamento: {title}",
   "calendar.invitationMail.subject": "Convite: {title}",
   "calendar.locationDisabled": "Os locais de trabalho estão desativados na sua organização.",
-  "calendar.reconnect.body": "A sincronização de {account} está pausada. Faça login de novo para retomá-la.",
+  "calendar.reconnect.body": "A sincronização de {account} está pausada. Faça login novamente para retomá-la.",
   "calendar.reconnect.title": "Reconectar {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Evento da agenda}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, o dia todo} other {Início: {start}}}",

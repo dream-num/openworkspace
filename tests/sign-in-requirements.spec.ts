@@ -185,7 +185,7 @@ test("a group that must use security keys signs in with one, and a synced passke
     await expect(keys).toContainText("Security key");
     await keys.getByRole("button", { name: "Remove" }).click();
     const removing = hedy.getByRole("dialog");
-    await expect(removing).toContainText("It no longer signs in");
+    await expect(removing).toContainText("It can no longer be used to sign in");
     await removing.getByRole("button", { name: "Remove" }).click();
     await expect(hedy.getByRole("status").filter({ hasText: "they were signed out" })).toBeVisible();
     await expect(hedy.getByText("This member has no passkey.")).toBeVisible();

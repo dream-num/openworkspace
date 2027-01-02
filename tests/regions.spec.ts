@@ -223,7 +223,7 @@ test("a move is planned and reviewed, cancelled while it copies, then started ag
   const here = await request.post(api("regionfixture.data.handle"), { data: { service: "search", action: "store" } });
   expect(here.status()).toBe(403);
   expect((await here.json()).message).toBe(
-    `This organization's data lives in region ${TARGET}, and this deployment is region local-primary. Nothing of it is stored here.`,
+    `This organization's data lives in region ${TARGET}, and this deployment is region local-primary. None of it is stored here.`,
   );
   await plan.getByLabel("Move to").selectOption("local-primary");
   await plan.getByRole("button", { name: "Plan the move" }).click();

@@ -99,7 +99,8 @@ export default {
     "Linha {row}: não é possível atribuir departamentos secundários a “{member}” sem um principal.",
   "organization.departmentCsv.profile":
     "Linha {row}: atualizar o perfil de “{member}” está fora do escopo dos departamentos delegados a você.",
-  "organization.departmentCsv.refused": "Importação do CSV recusada. Erros de validação: {count}. {first}",
+  "organization.departmentCsv.refused":
+    "Importação do CSV recusada com {count, plural, one {# erro de validação} other {# erros de validação}}. {first}",
   "organization.departmentCsv.remove":
     "Linha {row}: administradores de departamento não podem remover um membro de todos os departamentos.",
   "organization.departmentCsv.removeSecondary":

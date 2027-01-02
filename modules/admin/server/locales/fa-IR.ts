@@ -31,7 +31,7 @@ export default {
   "admin.explain.layer.installation": "نصب",
   "admin.explain.layer.organization": "سازمان",
   "admin.explain.layer.user": "کاربر",
-  "admin.explain.limit": "محدودیت فقط قابل تشدید است",
+  "admin.explain.limit": "محدودیت فقط تشدیدپذیر",
   "admin.explain.lock": "قفل‌شده توسط «{layer}»: {reason}",
   "admin.explain.locked":
     "تنظیم {key} در سطح «{lock}» قفل شده است. در سطوح پایین‌تر نمی‌توان مقدار {value} از «{source}» را تغییر داد.",
@@ -41,40 +41,41 @@ export default {
   "admin.explain.secretSet": "[مقدار محرمانه تنظیم شده]",
   "admin.explain.stored": "مقدار در این سطح تنظیم شده است ({layer}).",
   "admin.exportSource.admin": "مدیریت",
-  "admin.exportSource.admin.description": "تنظیمات سازمان بدون اطلاعات محرمانه و سوابق اخیر ممیزی.",
+  "admin.exportSource.admin.description": "تنظیمات سازمان (بدون اطلاعات محرمانه) و سوابق اخیر ممیزی.",
   "admin.exportSource.calendar": "تقویم",
-  "admin.exportSource.calendar.description": "تقویم‌های سازمان، رویدادها و تقویم‌های کاری بدون توکن‌های مدیریت مهمان.",
+  "admin.exportSource.calendar.description": "تقویم‌های سازمان، رویدادها و تقویم‌های کاری (بدون توکن‌های مدیریت مهمان).",
   "admin.exportSource.chat": "گپ",
   "admin.exportSource.chat.description": "فضاهای گپ، گفتگوهای گروهی، پیام‌های مستقیم، عضویت‌ها و سابقه پیام‌ها.",
-  "admin.exportSource.contacts": "مخاطبان",
+  "admin.exportSource.contacts": "مخاطبین",
   "admin.exportSource.contacts.description":
-    "مخاطبان دفترچه نشانی شخصی، برچسب‌ها، سایر مخاطبان و مخاطبان بیرونی مشترک سازمان.",
+    "مخاطبین دفترچهٔ نشانی شخصی، برچسب‌ها، سایر مخاطبین و مخاطبین بیرونی مشترک سازمان.",
   "admin.exportSource.drive": "درایو",
   "admin.exportSource.drive.description":
-    "فراداده فهرست درایو، درایوهای مشترک و اعضا، تصویرهای لحظه‌ای اسناد Office، فایل‌های بارگذاری‌شده و اجزای فایل‌ها.",
+    "فرادادهٔ فهرست درایو، درایوهای اشتراکی و اعضا، تصویرهای لحظه‌ای اسناد Office، فایل‌های بارگذاری‌شده و اجزای فایل‌ها.",
   "admin.exportSource.mail": "ایمیل",
   "admin.exportSource.mail.description":
-    "تخصیص صندوق‌ها، نام‌های مستعار ایمیل، فراداده تحویل و قوانین ایمیل سازمان بدون اطلاعات ورود و توکن‌ها.",
+    "تخصیص صندوق‌ها، نام‌های مستعار ایمیل، فرادادهٔ تحویل و قوانین ایمیل سازمان (بدون اطلاعات ورود و توکن‌ها).",
   "admin.exportSource.organization": "سازمان",
   "admin.exportSource.organization.description":
-    "نمایه سازمان، فهرست اعضا، گروه‌ها، دامنه‌های تأییدشده، دامنه‌های شرکای مورد اعتماد و دعوت‌ها بدون توکن‌های پیوند دعوت.",
+    "نمایهٔ سازمان، فهرست اعضا، گروه‌ها، دامنه‌های تأییدشده، دامنه‌های شرکای مورد اعتماد و دعوت‌ها (بدون توکن‌های پیوند دعوت).",
   "admin.incidentText.component": "مؤلفه: {component}",
-  "admin.incidentText.correlated": "تعداد سیگنال‌های دیگری که به رخداد مرتبط شدند: {count, number} ({titles}).",
+  "admin.incidentText.correlated":
+    "{count, plural, one {# سیگنال دیگر به رخداد مرتبط شد ({titles}).} other {# سیگنال دیگر به رخداد مرتبط شد ({titles}).}}",
   "admin.incidentText.count": "سیگنال‌های مرتبط: {count, number}",
   "admin.incidentText.date": "تاریخ پیش‌بینی‌شده: {date, date, medium}",
   "admin.incidentText.days": "روزهای باقی‌مانده: {days, number}",
   "admin.incidentText.diagnose": "عیب‌یابی",
   "admin.incidentText.drift": "تغییر ساختار همگام‌سازی داده‌ها شناسایی شد ({id})",
-  "admin.incidentText.failure": "جریان {id} وارد وضعیت خطا شد ({code}).",
-  "admin.incidentText.fallback": "همهٔ ارائه‌دهندگان {use} از دسترس خارج شدند. حالت استفادهٔ صرف از قواعد فعال شد.",
-  "admin.incidentText.flow": "خطای جریان خودکارسازی ({id})",
+  "admin.incidentText.failure": "گردش‌کار {id} وارد وضعیت خطا شد ({code}).",
+  "admin.incidentText.fallback": "همهٔ ارائه‌دهندگان {use} از دسترس خارج شدند. حالت محدود به قواعد فعال شد.",
+  "admin.incidentText.flow": "خطای گردش‌کار خودکارسازی ({id})",
   "admin.incidentText.mail": "رخداد تحویل ایمیل · سیگنال‌های مرتبط: {count, number}",
   "admin.incidentText.multiple": "رخداد عملیاتی در {component} · سیگنال‌های مرتبط: {count, number}",
   "admin.incidentText.open": "بررسی رخداد در مرکز هشدارهای مدیریت",
   "admin.incidentText.opened":
-    "رخداد {severity} بر پایهٔ {count, number} سیگنال مرتبط ایجاد و به دارندگان مجوز {privilege} ارجاع شد.",
+    "رخداد {severity} بر پایهٔ {count, plural, one {# سیگنال مرتبط} other {# سیگنال مرتبط}} ایجاد و به دارندگان مجوز {privilege} ارجاع شد.",
   "admin.incidentText.paused":
-    "همگام‌سازی داده‌های {id} به دلیل تغییر ساختار متوقف شد (ستون‌های حذف‌شده: {missing, number}، افزوده‌شده: {added, number}).",
+    "گردش‌کار همگام‌سازی دادهٔ {id} به دلیل تغییر ساختار متوقف شد (ستون‌های حذف‌شده: {missing, number}، افزوده‌شده: {added, number}).",
   "admin.incidentText.predicted.budget_exhaustion":
     "پیش‌بینی بررسی روزانه: بودجهٔ مدل‌ها در {date, date, medium} تمام می‌شود.",
   "admin.incidentText.predicted.certificate_expiry":
@@ -89,9 +90,9 @@ export default {
   "admin.incidentText.resolve": "علامت‌گذاری به‌عنوان حل‌شده",
   "admin.incidentText.retries": "کار پس‌زمینهٔ {id} ({label}) پس از تمام تلاش‌های مجدد ناموفق بود.",
   "admin.incidentText.runbook": "راهنمای عملیات: {skill}",
-  "admin.incidentText.security": "مرکز هشدارهای امنیتی: {kind} ({count, number} رویداد).",
+  "admin.incidentText.security": "مرکز هشدارهای امنیتی: {kind} ({count, plural, one {# رویداد} other {# رویداد}}).",
   "admin.incidentText.stewards":
-    "رخداد {severity} بر پایهٔ {count, number} سیگنال مرتبط ایجاد و به دارندگان مجوز {privilege} و {stewards, number} متولی ارجاع شد.",
+    "رخداد {severity} بر پایهٔ {count, plural, one {# سیگنال مرتبط} other {# سیگنال مرتبط}} ایجاد و به دارندگان مجوز {privilege} و {stewards, plural, one {# متولی} other {# متولی}} ارجاع شد.",
   "admin.incidentText.task": "کار پس‌زمینه به صف پیام‌های تحویل‌نشده منتقل شد ({label})",
   "admin.notify.emergencyStop.activated": "P0: توقف اضطراری سازمان فعال شد",
   "admin.notify.emergencyStop.activatedBody":
@@ -118,13 +119,13 @@ export default {
   "admin.patrol.age": "آخرین پشتیبان‌گیری تأییدشده {hours, number} ساعت پیش به پایان رسید.",
   "admin.patrol.approaching": "گواهی TLS به‌زودی منقضی می‌شود",
   "admin.patrol.backlog": "انباشت کار در صف شناسایی شد (در صف: {queued, number}، ناموفق: {failed, number})",
-  "admin.patrol.backupHeld": "سرور پس از بازیابی در حالت تعلیق است. بررسی را انجام دهید و تعلیق را بردارید.",
+  "admin.patrol.backupHeld": "سرور پس از بازیابی در حالت تعلیق است. بررسی کنید و تعلیق را بردارید.",
   "admin.patrol.backupMissing":
     "نسخهٔ پشتیبان تأییدشده‌ای یافت نشد. پشتیبان‌گیری خودکار را تنظیم یا دستور ows backup را اجرا کنید.",
   "admin.patrol.backupRecent": "آخرین پشتیبان‌گیری تأییدشده {hours, number} ساعت پیش به پایان رسید.",
   "admin.patrol.backupStale":
-    "آخرین پشتیبان‌گیری تأییدشده {hours, number} ساعت پیش به پایان رسید (بیش از حد هدف ۲۴ ساعت).",
-  "admin.patrol.backups": "نسخه‌های پشتیبان اخیر تأییدشده",
+    "آخرین پشتیبان‌گیری تأییدشده {hours, number} ساعت پیش به پایان رسید (بیش از هدف ۲۴ ساعته).",
+  "admin.patrol.backups": "نسخه‌های پشتیبان تأییدشدهٔ اخیر",
   "admin.patrol.budget": "هزینهٔ کنونی مدل‌ها {percent, number, ::percent scale/0.01} بودجهٔ ماهانه است.",
   "admin.patrol.budgetAlert": "هزینهٔ مدل‌ها به {percent, number, ::percent scale/0.01} بودجه رسیده است",
   "admin.patrol.budgetDegraded":
@@ -142,10 +143,10 @@ export default {
   "admin.patrol.disk": "فضای آزاد دیسک و پیش‌بینی رشد مصرف",
   "admin.patrol.expiry": "گواهی TLS تا {days, number} روز دیگر منقضی می‌شود",
   "admin.patrol.failures":
-    "خطا در همگام‌سازی داده یا جریان‌ها (جریان ناموفق: {flows, number}، خطای همگام‌سازی: {errors, number})",
-  "admin.patrol.flows": "اجرای جریان‌های خودکار",
-  "admin.patrol.flowsFailed": "تعداد اجراهای ناموفق جریان‌ها: {count, number}.",
-  "admin.patrol.flowsOk": "اجرای ناموفقی در جریان‌ها شناسایی نشد.",
+    "خطا در همگام‌سازی داده یا گردش‌کارها (گردش‌کار ناموفق: {flows, number}، خطای همگام‌سازی: {errors, number})",
+  "admin.patrol.flows": "اجرای گردش‌کارهای خودکار",
+  "admin.patrol.flowsFailed": "تعداد اجراهای ناموفق گردش‌کارها: {count, number}.",
+  "admin.patrol.flowsOk": "اجرای ناموفقی در گردش‌کارها شناسایی نشد.",
   "admin.patrol.full":
     "با این روند، دیسک تا حدود {days, number} روز دیگر پر می‌شود (تاریخ پیش‌بینی‌شده: {date, date, medium}).",
   "admin.patrol.growth":
@@ -155,8 +156,8 @@ export default {
   "admin.patrol.noCert": "در این گره هیچ فایل گواهی محلی TLS پایش نمی‌شود.",
   "admin.patrol.overdue": "مهلت تأیید نسخهٔ پشتیبان گذشته است ({hours, number} ساعت)",
   "admin.patrol.prediction": "گواهی TLS تا حدود {days, number} روز دیگر منقضی می‌شود ({date, date, medium}).",
-  "admin.patrol.providerWarning": "تعداد اتصال‌های دچار افت کیفیت به ارائه‌دهندگان مدل هوش مصنوعی: {count, number}",
-  "admin.patrol.queueSummary": "صف‌ها: در صف: {queued, number}، ناموفق: {failed, number}.",
+  "admin.patrol.providerWarning": "تعداد اتصال‌های با افت عملکرد به ارائه‌دهندگان مدل هوش مصنوعی: {count, number}",
+  "admin.patrol.queueSummary": "صف‌ها: {queued, number} در صف، {failed, number} ناموفق.",
   "admin.patrol.queues": "طول صف‌های کار و سلامت پردازشگرها",
   "admin.patrol.restore": "سرور بازیابی‌شده تا زمان تأیید نسخهٔ پشتیبان در تعلیق است",
   "admin.patrol.result":
@@ -200,11 +201,11 @@ export default {
   "admin.posture.directory.admin_hygiene.current": "خط‌مشی عضویت: {policy}، مدیران: {admins, number}/{members, number}",
   "admin.posture.directory.admin_hygiene.excess":
     "از {members, number} عضو فعال، {admins, number} نفر مدیر سازمان هستند.",
-  "admin.posture.directory.admin_hygiene.open": "هر حساب احرازهویت‌شده‌ای می‌تواند به‌طور خودکار عضو شود.",
+  "admin.posture.directory.admin_hygiene.open": "هر حساب احراز هویت‌شده‌ای می‌تواند به‌طور خودکار عضو شود.",
   "admin.posture.directory.admin_hygiene.pass":
     "خط‌مشی عضویت: {policy}. از {members, number} عضو فعال، {admins, number} نفر مدیر سازمان هستند.",
   "admin.posture.directory.admin_hygiene.recommendation":
-    "عضویت را به دعوت‌نامه یا دامنهٔ تأییدشده و نقش‌های مدیریت سازمان را به مسئولان مربوطه در بخش فناوری اطلاعات محدود کنید.",
+    "عضویت را به دعوت‌نامه یا دامنهٔ تأییدشده و نقش‌های مدیریت سازمان را به مسئولان اختصاصی فناوری اطلاعات محدود کنید.",
   "admin.posture.directory.admin_hygiene.title": "اعمال حداقل دسترسی مدیران و کنترل خط‌مشی عضویت",
   "admin.posture.directory.scim.current": "توکن‌های فعال: {count, number}",
   "admin.posture.directory.scim.fail":
@@ -224,7 +225,7 @@ export default {
   "admin.posture.mail.security.fail":
     "کاستی‌هایی در حفاظت ایمیل شناسایی شد (فیلتر هرزنامه: {spam}، ویروس‌یابی: {virus}، مسدودسازی فایل‌های اجرایی: {block}).",
   "admin.posture.mail.security.pass":
-    "فیلتر هرزنامه، ویروس‌یابی و مسدودسازی پیوست‌های اجرایی فعال‌اند{domains, plural, =0 {} other { (دامنه‌های تأییدشده: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
+    "فیلتر هرزنامه، ویروس‌یابی و مسدودسازی پیوست‌های اجرایی فعال‌اند{domains, plural, =0 {} other { (دامنه‌های تأییدشده: DKIM {dkim, number}/#، SPF {spf, number}/#، DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
     "فیلتر هرزنامه، اسکن بدافزار و مسدودسازی پیوست‌های اجرایی را فعال نگه دارید. رکوردهای SPF، DKIM و DMARC همهٔ دامنه‌های ایمیل را بررسی کنید.",
   "admin.posture.mail.security.title": "بررسی فیلترهای امنیتی ایمیل و حفاظت SPF/DKIM/DMARC",
@@ -238,18 +239,18 @@ export default {
   "admin.posture.sharing.trusted_domains.title": "محدودسازی اشتراک‌گذاری خارجی و دعوت مهمان به دامنه‌های مورد اعتماد",
   "admin.posture.sharing.trusted_domains.unrestricted": "دامنه‌های خارجی بدون محدودیت",
   "admin.posture.transport.https.current": "اجباری: {enabled}، نشانی استقرار: {scheme}",
-  "admin.posture.transport.https.off": "سازمان در حال حاضر اتصال رمزگذاری‌شده (TLS/HSTS) را الزامی نمی‌داند.",
+  "admin.posture.transport.https.off": "سازمان در حال حاضر اتصال رمزگذاری‌شده (TLS/HSTS) را الزامی نمی‌کند.",
   "admin.posture.transport.https.pass": "HTTPS و HSTS فعال‌اند و درخواست‌های رمزگذاری‌نشده رد می‌شوند.",
   "admin.posture.transport.https.recommendation":
     "فضای کاری را از طریق HTTPS ارائه کنید و اتصال رمزگذاری‌شده را الزامی کنید تا همهٔ ورودها، فراخوانی‌های API و درخواست‌های SCIM از TLS استفاده کنند.",
   "admin.posture.transport.https.title": "الزام اتصال رمزگذاری‌شدهٔ HTTPS/TLS",
-  "admin.posture.transport.https.url": "رمزگذاری الزامی است اما نشانی فضای کاری از HTTPS استفاده نمی‌کند.",
+  "admin.posture.transport.https.url": "الزام اتصال رمزگذاری‌شده فعال است، اما نشانی فضای کاری از HTTPS استفاده نمی‌کند.",
   "admin.posture.value.anyone": "همه",
   "admin.posture.value.configured": "تنظیم‌شده",
   "admin.posture.value.disabled": "غیرفعال",
   "admin.posture.value.domain": "دامنهٔ تأییدشده",
   "admin.posture.value.invitation": "فقط با دعوت",
-  "admin.posture.value.notConfigured": "پیکربندی نشده",
+  "admin.posture.value.notConfigured": "تنظیم‌نشده",
   "admin.posture.value.off": "خاموش",
   "admin.posture.value.on": "روشن",
   "admin.posture.value.optional": "اختیاری",
@@ -262,7 +263,7 @@ export default {
   "admin.runbook.backlog": "شواهد رخداد از انباشت صف یا خرابی فرایند پردازش خبر می‌دهد.",
   "admin.runbook.backup": "بررسی تکمیل پشتیبان‌گیری‌های اخیر و وضعیت تأیید بازیابی",
   "admin.runbook.backupCause":
-    "مقصد پشتیبان‌گیری در دسترس نیست، اعتبار اطلاعات ورود تمام شده یا فضای دیسک هنگام تخلیهٔ داده‌ها تمام شده است.",
+    "مقصد پشتیبان‌گیری در دسترس نیست، اعتبار اطلاعات ورود منقضی شده یا فضای دیسک هنگام تخلیهٔ داده‌ها پر شده است.",
   "admin.runbook.backupFallback":
     "پیش از اجرای مجدد، اطلاعات ورود به فضای ذخیره‌سازی اشیا و فضای خالی دیسک مقصد را بررسی کنید.",
   "admin.runbook.backupInfo":
@@ -277,7 +278,7 @@ export default {
   "admin.runbook.certCause": "تمدید خودکار ACME ناموفق بود یا گواهی TLS نصب‌شده به‌صورت دستی در آستانهٔ انقضاست.",
   "admin.runbook.certCount": "{count, number} گواهی ظرف ۱۴ روز منقضی می‌شود.",
   "admin.runbook.certificate": "بررسی انقضای گواهی‌های فعال TLS برای HTTPS، شبکهٔ LAN و دروازه",
-  "admin.runbook.cleanup": "پاک‌سازی خروجی‌ها و موارد منقضی سطل زباله و تنظیم محدودیت ذخیره‌سازی",
+  "admin.runbook.cleanup": "پاک‌سازی خروجی‌ها و موارد منقضی زباله‌دان و تنظیم محدودیت ذخیره‌سازی",
   "admin.runbook.cleanupFallback":
     "حجم دیسک میزبان را افزایش دهید یا فضای ذخیره‌سازی اشیای سازگار با S3 را تنظیم کنید (`WORKSPACE_STORAGE=s3`).",
   "admin.runbook.cleanupInfo":
@@ -290,16 +291,16 @@ export default {
   "admin.runbook.collabState": "شواهد رخداد از افت کیفیت نشست‌های همکاری خبر می‌دهد.",
   "admin.runbook.contact":
     "مخاطب خارجی ثبت‌شده برای نمایش: {contact}. فقط متولی به‌صورت دستی تماس می‌گیرد. ایمیل خودکار ارسال نمی‌شود.",
-  "admin.runbook.credential.aging_key": "کلید API در آستانهٔ انقضاست",
+  "admin.runbook.credential.aging_key": "کلید API رو به انقضا",
   "admin.runbook.credential.oauth_refresh_error": "خطای نوسازی OAuth",
-  "admin.runbook.credential.refused_signin": "ورود رد شد",
+  "admin.runbook.credential.refused_signin": "رد شدن ورود",
   "admin.runbook.credentialCause": "مشکل اعتبارنامهٔ اتصال خارجی ({issue}) باعث خطاهای مکرر می‌شود.",
   "admin.runbook.credentialIssue":
     "مشکل اعتبارنامه شناسایی شد ({issue}). متولی باید آن را در بخش مدیریت به‌روز کند. هرگز اطلاعات ورود مدیر خارجی را درخواست نکنید.",
   "admin.runbook.credentials": "بررسی شاخص‌های اعتبارنامه، فراخوان برگشتی و تأخیر همگام‌سازی",
   "admin.runbook.disk": "بررسی ظرفیت دیسک میزبان و استفاده از مخزن ذخیره‌سازی",
   "admin.runbook.diskCause":
-    "حجم اشیای دودویی، خروجی‌ها یا ضبط‌ها به‌سرعت زیاد شده یا موارد منقضی سطل زباله و نسخه‌های کاری فضای مخزن را گرفته‌اند.",
+    "حجم اشیای دودویی، خروجی‌ها یا ضبط‌ها به‌سرعت زیاد شده یا موارد منقضی زباله‌دان و نسخه‌های کاری فضای مخزن را گرفته‌اند.",
   "admin.runbook.diskState": "شواهد رخداد نشان می‌دهد فضای دیسک کم است یا پیش‌بینی می‌شود تمام شود.",
   "admin.runbook.dns": "بررسی رکوردهای DNS، SPF، DKIM و DMARC دامنه",
   "admin.runbook.dnsCause": "تغییر رکورد DNS یا DKIM باعث شد احراز هویت در سرورهای ایمیل گیرنده ناموفق باشد.",
@@ -314,8 +315,8 @@ export default {
   "admin.runbook.fallbackVerify":
     "موفقیت `models.connection.test` و تکمیل فراخوانی‌های Copilot و هوش مصنوعی بدون خطای ارائه‌دهنده را بررسی کنید.",
   "admin.runbook.held":
-    "قطع‌کنندهٔ مدار برای محافظت از جریان‌های فضای کاری، {name} را جدا کرد (اجراهای تعلیق‌شده: {count, number}).",
-  "admin.runbook.isolated": "قطع‌کنندهٔ مدار برای محافظت از جریان‌های فضای کاری، {name} را جدا کرد.",
+    "قطع‌کنندهٔ مدار برای محافظت از گردش‌کارهای فضای کاری، {name} را جدا کرد (اجراهای تعلیق‌شده: {count, number}).",
+  "admin.runbook.isolated": "قطع‌کنندهٔ مدار برای محافظت از گردش‌کارهای فضای کاری، {name} را جدا کرد.",
   "admin.runbook.mailCause": "رلهٔ ایمیل خروجی یا تأیید دامنه نیاز به بررسی دارد.",
   "admin.runbook.mailDelivery": "بررسی داده‌های تحویل و برگشت ایمیل‌های خروجی",
   "admin.runbook.mailTls": "بررسی تاریخ انقضای گواهی TLS انتقال ایمیل",
@@ -326,9 +327,9 @@ export default {
   "admin.runbook.noDrift": "شواهد تغییری در رکوردهای DNS یا DKIM نشان نمی‌دهد.",
   "admin.runbook.outside": "اتصال خارجی",
   "admin.runbook.outsideCause": "تعداد خطاهای پیاپی نقطهٔ پایانی خارجی {name} از آستانهٔ قطع‌کنندهٔ مدار گذشته است.",
-  "admin.runbook.pause": "آزمایش اتصال معیوب داده و توقف موقت جریان‌های ناموفق",
+  "admin.runbook.pause": "آزمایش اتصال معیوب داده و توقف موقت اجرای گردش‌کارهای ناموفق",
   "admin.runbook.pauseFallback":
-    "در «مدیریت › برنامه‌ها › همگام‌سازی داده‌ها» اطلاعات اعتبار اتصال خارجی را عوض و تغییر ساختار را تأیید کنید.",
+    "در «مدیریت › برنامه‌ها › همگام‌سازی داده‌ها» اعتبارنامهٔ اتصال خارجی را تغییر دهید و تغییر ساختار را تأیید کنید.",
   "admin.runbook.pauseInfo":
     "همگام‌سازی خودکار ناموفق را برای جلوگیری از خطاهای پیاپی متوقف و اتصال را بدون حذف رکوردهای همگام‌شده آزمایش می‌کند.",
   "admin.runbook.pauseVerify": "موفقیت آزمایش اتصال و به‌روزرسانی درست زمان همگام‌سازی را بررسی کنید.",
@@ -336,7 +337,7 @@ export default {
   "admin.runbook.probeFallback":
     "قطع‌کننده را باز نگه دارید تا فراخوانی‌های ناموفق جدا شوند و از متولی بخواهید مستقیماً با مخاطب خارجی هماهنگ کند. ایمیل خودکار نفرستید. هرگز اطلاعات ورود مدیر خارجی را درخواست نکنید.",
   "admin.runbook.probeInfo":
-    "قطع‌کنندهٔ اتصال را نیمه‌باز می‌کند و یک درخواست فقط‌خواندنی می‌فرستد. اگر اتصال سالم باشد، قطع‌کننده را می‌بندد و جریان‌ها را از سر می‌گیرد. سیستم خارجی را تعمیر نمی‌کند و به مخاطبان خارجی ایمیل نمی‌فرستد.",
+    "قطع‌کنندهٔ اتصال را نیمه‌باز می‌کند و یک درخواست فقط‌خواندنی می‌فرستد. اگر اتصال سالم باشد، قطع‌کننده را می‌بندد و گردش‌کارهای معلق را از سر می‌گیرد. سیستم خارجی را تعمیر نمی‌کند و به مخاطبان خارجی ایمیل نمی‌فرستد.",
   "admin.runbook.probeVerify":
     "بررسی کنید که automation.health.get مقدار breakerState === 'closed' را گزارش می‌دهد و اجراهای معلق از سر گرفته شده‌اند.",
   "admin.runbook.queueCause":
@@ -367,11 +368,11 @@ export default {
   "admin.runbook.retryInfo":
     "کارهای بازیابی‌پذیر را با تأخیر افزایشی به صف برمی‌گرداند و کارهای دارای خطای مکرر را بدون از دست رفتن رویدادهای خروجی جدا می‌کند.",
   "admin.runbook.retryVerify": "کاهش طول صف و رسیدن تأخیر خروجی به کمتر از ۱۰ ثانیه را بررسی کنید.",
-  "admin.runbook.revoke": "لغو نشست‌های مشکوک و اجباری کردن تأیید دومرحله‌ای",
+  "admin.runbook.revoke": "لغو نشست‌های مشکوک و الزامی کردن درستی‌سنجی دومرحله‌ای",
   "admin.runbook.revokeFallback":
     "اگر به نفوذ جاری مشکوک هستید، توقف اضطراری کل سازمان را فعال و کلیدهای امضای SSO را تعویض کنید.",
   "admin.runbook.revokeInfo":
-    "نشست‌های هدف را فوراً پایان می‌دهد و بدون حذف حساب کاربران، سیاست ورود را سخت‌گیرانه‌تر می‌کند.",
+    "نشست‌های هدف را فوراً پایان می‌دهد و بدون حذف حساب کاربران، خط‌مشی ورود را سخت‌گیرانه‌تر می‌کند.",
   "admin.runbook.revokeVerify": "کاهش نرخ ورود ناموفق و نبود نشست فعال غیرمجاز در حساب‌های متأثر را بررسی کنید.",
   "admin.runbook.rooms":
     "اتاق‌های همکاری فعال: {rooms, number}، شرکت‌کنندگان: {people, number}، سوکت‌های فعال: {sockets, number}.",
@@ -393,7 +394,7 @@ export default {
   "admin.runbook.state.held": "متوقف موقت",
   "admin.runbook.state.ok": "فعال",
   "admin.runbook.state.running": "در حال اجرا",
-  "admin.runbook.sync": "بررسی جریان‌های ناموفق، اتصال‌های همگام‌سازی داده‌ها و تغییرات ساختار",
+  "admin.runbook.sync": "بررسی گردش‌کارهای ناموفق، اتصال‌های همگام‌سازی داده‌ها و تغییرات ساختار",
   "admin.runbook.syncCause":
     "ساختار منبع تغییر کرده، اعتبار اطلاعات اتصال خارجی تمام شده یا نرخ درخواست از حد مجاز گذشته است.",
   "admin.runbook.syncState": "در اجراهای اخیر خطاهایی در همگام‌سازی یا وارد کردن داده‌ها مشاهده شد.",
@@ -415,8 +416,8 @@ export default {
   "admin.stop.note": "یادداشت: {note}",
   "admin.stop.open": "باز کردن مرکز هشدارهای مدیر",
   "admin.stop.reason": "دلیل: {reason}",
-  "admin.verify.breaker": "مدارشکن بسته شد. تعداد اجراهای متوقف‌شده که از سر گرفته شدند: {count, number}.",
-  "admin.verify.breakerOpen": "مدارشکن برای محافظت از جریان‌ها باز می‌ماند.",
+  "admin.verify.breaker": "قطع‌کنندهٔ مدار بسته شد. تعداد اجراهای متوقف‌شده که از سر گرفته شدند: {count, number}.",
+  "admin.verify.breakerOpen": "قطع‌کنندهٔ مدار برای محافظت از گردش‌کارها باز می‌ماند.",
   "admin.verify.collaboration": "سرویس همکاری آماده و پایگاه داده متصل است.",
   "admin.verify.confirmed": "بررسی زنده بازیابی را تأیید کرد. {detail}",
   "admin.verify.disk": "میزان استفاده از دیسک خوانده نشد.",
@@ -445,7 +446,7 @@ export default {
     "سرویس ارسال آماده است. پیام آزمایشی در صف قرار گرفت و اعتبار هیچ گواهی TLS تا ۱۴ روز آینده تمام نمی‌شود.",
   "admin.verify.senderReady": "سرویس ارسال آماده است.",
   "admin.verify.senderUnavailable": "سرویس ارسال آماده نیست.",
-  "admin.verify.sync": "جریان‌های ناموفق: {failed, number}. خطاهای همگام‌سازی: {errors, number}.",
+  "admin.verify.sync": "گردش‌کارهای ناموفق: {failed, number}. خطاهای همگام‌سازی: {errors, number}.",
   "admin.verify.testFail": "درستی‌سنجی پس از اقدام ناموفق بود (بررسی آزمایشی): {check}",
   "admin.verify.testPass": "درستی‌سنجی پس از اقدام موفق بود (بررسی آزمایشی): {check}",
   "admin.verify.tls": "همهٔ گواهی‌های TLS تحت پایش بیش از ۱۴ روز دیگر اعتبار دارند.",

@@ -37,7 +37,7 @@ export default {
     people: "Membres de l’équipe",
     nameAndRole: "Nom · Rôle",
     helpCenter: "Centre d’aide",
-    help: "Comment pouvons-nous vous aider ?",
+    help: "Comment pouvons-nous vous aider ?",
     gettingStarted: "Premiers pas",
     steps: "Les premières étapes.",
     questions: "Questions",
@@ -50,7 +50,7 @@ export default {
   starter: {
     studio: {
       name: "Stillform",
-      discipline: "Architecture et intérieurs",
+      discipline: "Architecture et design d’intérieur",
       city: "Nagano, Japon",
       work: "Sélection de projets",
       info: "Studio",
@@ -60,10 +60,10 @@ export default {
       image: "Un salon en béton ouvert sur la pinède au crépuscule",
       headline: "Une pièce pour les derniers rayons.",
       story:
-        "Une seule ouverture encadre la crête. Au couchant, le plafond en chêne et le sol de pierre prennent la couleur des montagnes.",
+        "Une seule ouverture encadre la crête. Au couchant, le plafond en chêne et le sol en pierre prennent la couleur des montagnes.",
       materials: "Chêne fumé, béton, travertin",
       practice:
-        "Notre petite agence conçoit des maisons autour de la lumière du jour, des matériaux locaux et des façons de se réunir.",
+        "Notre petit studio conçoit des maisons autour de la lumière du jour, des matériaux locaux et des manières de se retrouver.",
       contact: "Demandes de projet",
       back: "Haut de page",
     },
@@ -88,7 +88,7 @@ export default {
     hub: {
       name: "Headland",
       home: "Accueil de l’équipe",
-      title: "Bienvenue à bord !",
+      title: "Bienvenue à bord !",
       subtitle: "Actualités, événements et outils du quotidien pour toute l’équipe.",
       news: "Derniers articles",
       schedule: "Cette semaine",
@@ -108,12 +108,12 @@ export default {
         "Apportez une photo à notre prochaine critique ouverte. Tout le monde est bienvenu, même les débutants.",
       ],
       actions: [
-        "Configurez votre compte, rencontrez votre binôme et inscrivez-vous à l’accueil.",
+        "Configurez votre compte, rencontrez votre binôme et inscrivez-vous à la session d’intégration.",
         "Découvrez les équipes, leurs missions et leurs coordonnées.",
         "Pour toute aide sur un appareil ou un compte, indiquez le nom de l’appareil et une brève description.",
       ],
       teams: ["Opérations", "Design", "Membres de l’équipe"],
-      events: ["Accueil des recrues", "Présentation des projets", "Balade côtière"],
+      events: ["Session d’intégration", "Présentation des projets", "Balade côtière"],
       days: ["Lun.", "Mer.", "Ven."],
       rooms: ["Atrium", "Studio deux", "Entrée ouest"],
       back: "Haut de page",
@@ -139,7 +139,7 @@ export default {
       allTime: "Toutes les périodes",
       recent: "Moitié la plus récente",
       empty: "Aucune ligne à afficher.",
-      unavailable: "La feuille liée est indisponible. Vérifiez les droits d’accès et la plage sélectionnée.",
+      unavailable: "La feuille liée est indisponible. Vérifiez les autorisations d’accès et la plage sélectionnée.",
       loading: "Lecture de la feuille…",
       invalid: "Vérifiez les colonnes de période, de canal et de valeurs numériques de la feuille liée.",
       refresh: "Actualiser",
@@ -152,7 +152,7 @@ export default {
     routes: ["Vélo", "Bus", "Train"],
     services: {
       name: "Grove",
-      title: "Comment pouvons-nous vous aider ?",
+      title: "Comment pouvons-nous vous aider ?",
       intro: "Services aux employés",
       more: "Rechercher un service",
       action: "Contacter l’équipe",
@@ -170,7 +170,7 @@ export default {
       name: "Notes de terrain",
       title: "Yun Shao",
       intro:
-        "Portraits et scènes de rue à Shanghai. Je photographie sur pellicule et réalise de petits tirages en chambre noire.",
+        "Portraits et scènes de rue à Shanghai. Je photographie en argentique et réalise des tirages en petite série en chambre noire.",
       more: "Index des tirages",
       action: "Demander un tirage",
       items: [
@@ -204,7 +204,7 @@ export default {
       items: [
         [
           "Activité indépendante",
-          "Depuis 2023, je collabore avec des éditeurs indépendants sur des livres, des identités visuelles et des signalétiques d’exposition.",
+          "Depuis 2023, je collabore avec des éditeurs indépendants sur des livres, des identités visuelles et la signalétique d’exposition.",
         ],
         [
           "Agence de design",
@@ -224,7 +224,7 @@ export default {
           "La traversée",
           "Un court métrage de douze minutes tourné sur le dernier bateau du soir. Sous-titres en anglais et en chinois.",
         ],
-        ["Son", "La musique mêle le moteur, un portail métallique et les cloches le long du fleuve."],
+        ["Son", "La bande-son mêle bruit de moteur, portail métallique et cloches le long du fleuve."],
         [
           "Projections",
           "Indiquez votre lieu et la date souhaitée. Nous pouvons participer à un échange après la projection.",
@@ -237,11 +237,14 @@ export default {
       intro:
         "Trois commandes récentes d’espaces publics, d’une galerie dans les champs à une salle de lecture en ville.",
       more: "Index des projets",
-      action: "Discuter d’un site",
+      action: "Parler d’un lieu",
       items: [
-        ["Galerie des champs", "L’acier patinable marque l’entrée d’une galerie ouverte sur la prairie indigène."],
+        ["Galerie des champs", "L’acier patinable marque l’entrée d’une galerie ouverte sur la prairie naturelle."],
         ["Escalier du jardin", "Une balustrade courbe en chêne guide les visiteurs de la rue vers une serre publique."],
-        ["La salle en bois", "Un mur de blocs empilés filtre la lumière de l’après-midi sur les tables de lecture."],
+        [
+          "La salle en bois",
+          "Un mur de blocs de bois empilés filtre la lumière de l’après-midi sur les tables de lecture.",
+        ],
       ],
     },
     advisor: {
@@ -254,12 +257,15 @@ export default {
       items: [
         [
           "Visite du site",
-          "Nous suivons une matinée les parcours du personnel et des visiteurs puis indiquons les obstacles sur un plan.",
+          "Pendant une matinée, nous suivons les parcours du personnel et des visiteurs, puis notons les points de blocage sur un plan.",
         ],
-        ["Étude de faisabilité", "Comparer deux agencements, leur fourchette de coûts et les éléments à conserver."],
+        [
+          "Étude de faisabilité",
+          "Comparer deux agencements, estimer leur fourchette de coûts et lister les éléments à conserver.",
+        ],
         [
           "Revue de conception",
-          "Un examen indépendant avant appel d’offres sur l’accès, les matériaux et l’entretien à long terme.",
+          "Un examen indépendant avant appel d’offres sur l’accessibilité, les matériaux et l’entretien à long terme.",
         ],
       ],
     },
@@ -272,12 +278,12 @@ export default {
       items: [
         [
           "Étages de bureaux",
-          "Choisissez un bureau meublé pour huit ou un étage complet avec salles de réunion privées.",
+          "Choisissez un bureau meublé pour huit personnes ou un étage complet avec salles de réunion privées.",
         ],
         ["Accès", "L’entrée donne sur la promenade au bord de l’eau. Le local à vélos est à côté du hall est."],
         [
           "Visites",
-          "En semaine, les visites partent de l’accueil. Envoyez-nous par e-mail la taille du groupe et l’heure souhaitée.",
+          "En semaine, les visites partent de l’accueil. Envoyez-nous par e-mail le nombre de personnes et le créneau souhaité.",
         ],
       ],
     },
@@ -305,18 +311,18 @@ export default {
       items: [
         [
           "Identité",
-          "Un logo typographique, une palette et des caractères testés sur enseignes, emballages et écrans.",
+          "Un logotype, une palette et une typographie testés sur les enseignes, les emballages et les écrans.",
         ],
         ["Campagne", "Du casting aux images finales, une seule équipe créative suit le projet."],
         [
           "Publication",
-          "Éditions imprimées saisonnières, livres de collections et catalogues numériques, avec contrôle en imprimerie.",
+          "Éditions imprimées saisonnières, lookbooks et catalogues numériques, avec suivi d’impression.",
         ],
       ],
     },
     puppet: {
       name: "Tuft Club",
-      title: "Voici Pip !",
+      title: "Voici Pip !",
       intro: "Nous créons de petits mondes et leur donnons vie, image par image.",
       more: "En coulisses",
       action: "Écrivez-nous",
@@ -326,7 +332,7 @@ export default {
           "Pip est un alpaga curieux. Nous avons teint la laine avec des pelures d’oignon et tricoté la veste avec de minuscules aiguilles.",
         ],
         ["Le décor", "Une table de l’atelier est devenue une colline couverte de chutes de feutre et de mousse."],
-        ["Le tournage", "Nous créons douze poses par seconde de film. Même un clignement d’œil a son dessin."],
+        ["Le tournage", "Il faut douze poses par seconde de film. Même un clignement d’œil a son dessin."],
       ],
     },
     valley: {
@@ -341,7 +347,7 @@ export default {
         ["Planifier la semaine", "Fixez vos jours au bureau et organisez le covoiturage sans publier votre adresse."],
         [
           "Faire le point ensemble",
-          "Examinez les totaux mensuels de l’équipe et voyez où améliorer le stationnement vélo ou ajouter une navette.",
+          "Consultez le bilan mensuel de l’équipe pour voir où améliorer le stationnement vélo ou ajouter une navette.",
         ],
       ],
     },
@@ -349,7 +355,7 @@ export default {
       name: "Lattice",
       title: "Construisez par blocs.",
       intro:
-        "Connectez des sources, transformez les données et envoyez le résultat à votre application. Chaque test peut être répété.",
+        "Connectez des sources de données, appliquez des transformations et envoyez le résultat vers vos applications. Chaque étape dispose de tests reproductibles.",
       more: "Lire le guide",
       action: "Parler à un ingénieur",
       items: [
@@ -370,14 +376,14 @@ export default {
     citrus: {
       name: "Pomelo",
       title: "Un bureau partagé pour les petites équipes",
-      intro: "De la première esquisse au lancement, gardez le brief, les travaux et les retours ensemble.",
+      intro: "De la première esquisse au lancement, centralisez le brief, les créations et les retours.",
       more: "Voir le processus",
       action: "Rejoindre le projet pilote",
       items: [
         ["Brief", "Rassemblez l’objectif, la date limite et les références sur une page et invitez les participants."],
         [
           "Révision",
-          "Laissez vos avis près du brouillon. Le responsable peut résoudre les commentaires et demander une nouvelle lecture.",
+          "Laissez vos retours à côté du brouillon. Le responsable peut clôturer les commentaires et demander une relecture.",
         ],
         ["Lancement", "Cochez les dernières tâches et envoyez la version approuvée à l’équipe."],
       ],
@@ -385,7 +391,7 @@ export default {
     launch: {
       name: "Relay",
       title: "Suivez chaque version au même endroit.",
-      intro: "Voyez les changements, les contrôles réussis et qui peut approuver le déploiement.",
+      intro: "Consultez les changements, les contrôles validés et les personnes habilitées à approuver le déploiement.",
       more: "Guide de publication",
       action: "Réserver une démo",
       items: [
@@ -393,9 +399,9 @@ export default {
           "Compilation",
           "Chaque compilation renvoie au changement qui l’a déclenchée et enregistre la version de l’application.",
         ],
-        ["Vérifier", "Examinez les résultats des tests de cette version avant le passage en préproduction."],
+        ["Vérification", "Examinez les résultats des tests de cette version avant le passage en préproduction."],
         [
-          "Approuver",
+          "Approbation",
           "Le responsable de la version confirme l’environnement cible et la version à rétablir en cas d’échec d’un contrôle.",
         ],
       ],

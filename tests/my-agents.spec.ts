@@ -293,7 +293,7 @@ test("an administrator reads what a service account did from where service accou
   await row.getByRole("link", { name: "Overview", exact: true }).click();
   const detail = hedy.getByRole("region", { name, exact: true });
   await detail.getByRole("tab", { name: "Activity", exact: true }).click();
-  const tasks = detail.getByRole("list", { name: `Activity of ${name}`, exact: true });
+  const tasks = detail.getByRole("list", { name: `Activity for ${name}`, exact: true });
   await expect(tasks.locator(".ma-task").first().locator("summary")).toContainText(
     `${name} did this for the organization`,
   );

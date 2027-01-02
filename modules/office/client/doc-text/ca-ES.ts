@@ -140,7 +140,7 @@ export default {
     people: "Cares noves",
     call: "Convocatòria oberta",
     welcome:
-      "Donem la benvinguda a Jo i An a l’equip d’impressió. Els trobareu al costat dels assecadors de la segona planta.",
+      "Donem la benvinguda a Jo i An a l’equip d’impressió. Els trobaràs al costat dels assecadors de la segona planta.",
     sketch: "Comparteix un esbós del pati abans del 18 de setembre. El grup del jardí triarà tres idees per provar.",
     next: "NÚMERO VINENT    /    Envia idees a inside@common.example abans del 24 de setembre.",
   },
@@ -188,15 +188,15 @@ export default {
     hall: "Taquilles",
     underway: "En curs",
     east: "Porta est",
-    waiting: "Sense accés",
+    waiting: "Pendent d’accés",
     risks: "Possibles retards",
     delay:
-      "La porta est continua tancada durant la inspecció de la grua. Si no hi ha accés l’11 de juny, els instal·ladors acabaran primer els quatre senyals de les taquilles.",
+      "La porta est continua tancada durant la inspecció de la grua. Si l’accés es retarda més enllà de l’11 de juny, els instal·ladors acabaran primer els quatre senyals de les taquilles.",
     actions: "Tres accions següents",
-    permit: "Confirmar el permís d’accés amb operacions del port.   /   Jo, 10 juny",
-    map: "Revisar el nou mapa a l’alçada d’una cadira de rodes.   /   Iris, 11 juny",
-    fixings: "Demanar fixacions de recanvi per a les baranes.   /   Ken, 12 juny",
-    review: "RESPONSABLE   /   IRIS LIN        PROPERA REVISIÓ    14 JUNY",
+    permit: "Confirmar el permís d’accés amb operacions del port.   /   Jo, 10 de juny",
+    map: "Revisar el nou mapa a l’alçada d’una cadira de rodes.   /   Iris, 11 de juny",
+    fixings: "Demanar fixacions de recanvi per a les baranes.   /   Ken, 12 de juny",
+    review: "RESPONSABLE   /   IRIS LIN        PROPERA REVISIÓ    14 DE JUNY",
   },
   friday: {
     masthead: "DIARI DE CAMP    /    DISSENY        12–16 OCT.",
@@ -232,7 +232,7 @@ export default {
   decision: {
     masthead: "OPERACIONS    /    DECISIÓ 014        FINS AL 5 DE MAIG",
     title: "Tanquem més tard?",
-    request: "Petició    Aprovar una prova de quatre dijous de tancament tardà al mercat.",
+    request: "Petició    Aprovar una prova per tancar més tard quatre dijous al mercat.",
     known: "01    Què sabem",
     visitors:
       "El mercat tanca a les 18 h, just quan arriba la gent de la feina. En tres dijous vam comptar 94 persones davant les portes tancades. Set venedors es van oferir a quedar-se fins a les 20 h.",
@@ -278,7 +278,7 @@ export default {
     method: "Com hem comptat",
     count:
       "Al març vam etiquetar cada plançó. Al setembre els equips van revisar cada etiqueta i van anotar els brots vius. Comptem com a pèrdues els arbres absents. Excloem els plançons espontanis.",
-    source: "DADES   /   Registre de plantació de North Fork   •   Actualitzat el 30 set. 2026",
+    source: "DADES   /   Registre de plantació de North Fork   •   Actualitzat el 30 de set. de 2026",
   },
   yearbook: {
     title: "Les coses bones van de dues en dues",
@@ -425,12 +425,12 @@ export default {
     project: "Projecte",
     work: "La meva aportació",
     handle:
-      "Vaig provar quatre angles de mànec amb 18 persones que cuinen a casa. Vaig construir un prototip funcional i traçar un plànol de fabricació.",
+      "Vaig provar quatre angles de mànec amb 18 persones que cuinen a casa. Vaig construir un prototip funcional i vaig traçar un plànol de fabricació.",
     tray: "Vaig dissenyar una safata plegable per a una cafeteria del campus. Després d’una prova al taller vaig reduir les peces de nou a cinc.",
     experience: "Experiència",
     internship: "Pràctiques de producte    /    Acre Home        Juny–ag. 2025",
     models:
-      "Vaig fer models d’escuma i fotografiar proves d’adherència. L’equip va fer servir les meves comparatives per triar dos mànecs per a la fabricació de motlles.",
+      "Vaig fer models d’escuma i vaig fotografiar proves d’adherència. L’equip va fer servir les meves comparatives per triar dos mànecs per a la fabricació de motlles.",
     education: "Formació i aptituds",
     degree: "East Lake College    /    Grau en Disseny Industrial, 2022–2026",
     skills: "Modelatge CAD    •    Prototips al taller    •    Entrevistes en mandarí i anglès",
@@ -458,6 +458,6 @@ export default {
     cash: "Tresoreria",
     balance:
       "El saldo inicial de 420.000 $, els cobraments d’1.345.000 $ i els pagaments d’1.220.000 $ van deixar 545.000 $ al tancament del trimestre. La factura pendent més gran venç el 12 d’octubre.",
-    review: "Propera revisió    Confirmar el cobrament d’octubre abans de la bestreta de l’equip.",
+    review: "Propera revisió    Confirmar el cobrament d’octubre abans de la bestreta de l’equipament.",
   },
 } satisfies DocTexts;

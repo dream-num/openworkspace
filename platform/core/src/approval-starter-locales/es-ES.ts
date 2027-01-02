@@ -1,7 +1,7 @@
 export default {
   "simple-memo": {
     name: "Solicitud general",
-    description: "Redacta una propuesta y adjunta los justificantes.",
+    description: "Redacta una propuesta y adjunta la documentación de apoyo.",
     "field.reason": "Propuesta",
     "node.manager": "Revisión del responsable",
   },
@@ -32,7 +32,7 @@ export default {
   "expense-claim": {
     name: "Solicitud de reembolso de gastos",
     description:
-      "Desglosa los gastos de trabajo. El servidor calcula el total. Si supera los 10 000, la solicitud pasa al jefe de departamento tras la revisión del responsable.",
+      "Solicita el reembolso de gastos de trabajo con partidas desglosadas y totales calculados en el servidor. Si supera los 10 000, pasa al jefe de departamento tras la revisión del responsable.",
     "field.title": "Título del gasto",
     "field.title.placeholder": "Reembolso de viajes a clientes del cuarto trimestre",
     "field.currency": "Moneda",
@@ -44,7 +44,7 @@ export default {
     "field.totalAmount": "Importe total",
     "field.totalAmount.description": "El servidor lo calcula automáticamente a partir de las partidas.",
     "field.costCenter": "Centro de costes",
-    "field.notes": "Justificación comercial",
+    "field.notes": "Justificación empresarial",
     "node.step-manager": "Revisión del responsable directo",
     "node.branch-high-value": "Elevar importes altos al jefe de departamento",
     "node.branch-high-value.legacy": "Elevar importes altos a Finanzas",
@@ -55,7 +55,7 @@ export default {
   "leave-request": {
     name: "Solicitud de permiso",
     description:
-      "Solicita vacaciones, baja médica, permiso personal o parental. Si supera 5 días, se envía al jefe de departamento.",
+      "Solicita vacaciones, baja médica, permiso personal o parental. Si supera los 5 días, pasa al jefe de departamento.",
     "field.leaveType": "Tipo de permiso",
     "field.leaveType.option.0": "Vacaciones",
     "field.leaveType.option.1": "Baja médica",
@@ -74,7 +74,7 @@ export default {
   "business-trip": {
     name: "Viaje de trabajo",
     description:
-      "Aprueba de antemano el itinerario y presupuesto estimado. Por encima de 5000 se requiere aprobación del jefe de departamento.",
+      "Preaprueba el itinerario y el presupuesto estimado. Los viajes de más de 5000 requieren la aprobación del jefe de departamento.",
     "field.destination": "Destino",
     "field.startDate": "Fecha de salida",
     "field.endDate": "Fecha de vuelta",
@@ -89,7 +89,7 @@ export default {
   "purchase-request": {
     name: "Solicitud de compra",
     description:
-      "Adquiere bienes o software con precios desglosados y escalamiento jerárquico según los límites de delegación de autoridad (DoA).",
+      "Adquiere bienes o software con precios desglosados y escalado jerárquico según los límites de delegación de autoridad (DoA).",
     "field.vendor": "Nombre del proveedor",
     "field.category": "Categoría de compra",
     "field.category.option.0": "Software",
@@ -103,7 +103,7 @@ export default {
     "field.items.column.quantity": "Cant.",
     "field.items.column.subtotal": "Subtotal",
     "field.totalAmount": "Importe total de la compra",
-    "field.justification": "Justificación comercial",
+    "field.justification": "Justificación empresarial",
     "node.step-doa-chain": "Cadena de aprobación DoA (hasta tener autoridad suficiente)",
   },
   "contract-review": {
@@ -126,13 +126,13 @@ export default {
   "engagement-signoff-discount": {
     name: "Aprobación del encargo y del descuento",
     description:
-      "Aprueba nuevos enunciados de trabajo, compromisos de precio fijo y descuentos fuera de tarifa antes de enviarlos al cliente.",
+      "Aprueba nuevas declaraciones de trabajo (SOW), compromisos de tarifa fija y descuentos fuera de tarifa antes de enviarlos al cliente.",
     "field.clientName": "Nombre del cliente",
     "field.engagementTitle": "Título del encargo",
     "field.feeStructure": "Estructura de tarifas",
     "field.feeStructure.option.0": "Tiempo y materiales",
     "field.feeStructure.option.1": "Tarifa fija",
-    "field.feeStructure.option.2": "Anticipo de honorarios",
+    "field.feeStructure.option.2": "Iguala",
     "field.feeStructure.option.3": "Por hitos",
     "field.currency": "Moneda",
     "field.contractValue": "Valor total del contrato",
@@ -140,7 +140,7 @@ export default {
     "field.conflictCleared": "Comprobación de conflictos completada",
     "field.conflictCleared.option.0": "Sí",
     "field.conflictCleared.option.1": "Pendiente de revisión",
-    "field.scopeSummary": "Entregables, personal y notas sobre el margen",
+    "field.scopeSummary": "Entregables, equipo asignado y notas sobre el margen",
     "node.step-practice-lead": "Revisión del responsable del área",
     "node.branch-partner-signoff": "Elevar al socio si el descuento supera el 15 % o el valor supera los 50 000",
     "branch.partner-required": "Descuento > 15 % o valor > 50 000",
@@ -182,22 +182,22 @@ export default {
     "field.carrierName": "Transportista / socio logístico",
     "field.routeLane": "Ruta origen → destino",
     "field.currency": "Moneda",
-    "field.estimatedCost": "Transporte o gasto anual estimado",
+    "field.estimatedCost": "Coste de envío o gasto anual estimado",
     "field.slaCommit": "Llegada comprometida (ETA) / SLA",
     "field.justification": "Impacto operativo y causa raíz",
     "node.step-wh-supervisor": "Revisión del supervisor de almacén o envíos",
-    "node.branch-sc-director": "Aprobación del director de logística si supera 5000 o hay nuevo transportista",
+    "node.branch-sc-director": "Aprobación del director de logística si supera los 5000 o es un nuevo transportista",
     "branch.director-required": "Coste > 5000 o alta de transportista",
     "node.step-sc-director": "Aprobación del director de logística",
   },
   "variation-order-payment-cert": {
-    name: "Orden de cambio y certificado de pago por avance",
+    name: "Orden de cambio y certificación de pago por avance",
     description:
       "Tras la verificación del aparejador, aprueba cambios de obra y certificaciones de pago parcial a subcontratistas.",
     "field.projectCode": "Código de proyecto / WBS",
-    "field.certificateType": "Tipo de certificado",
+    "field.certificateType": "Tipo de certificación",
     "field.certificateType.option.0": "Orden de cambio (VO)",
-    "field.certificateType.option.1": "Certificado de pago parcial (IPC)",
+    "field.certificateType.option.1": "Certificación de pago parcial (IPC)",
     "field.certificateType.option.2": "Liberación de retención",
     "field.contractor": "Subcontratista / lote de obra",
     "field.currency": "Moneda",
@@ -212,7 +212,7 @@ export default {
   "medical-supply-requisition": {
     name: "Solicitud de suministros médicos",
     description:
-      "Solicita consumibles clínicos, vacunas o reactivos de diagnóstico con enrutamiento según la cadena de frío y la urgencia.",
+      "Solicita consumibles clínicos, vacunas o reactivos de diagnóstico con tramitación según la cadena de frío y la urgencia.",
     "field.clinicUnit": "Unidad clínica",
     "field.clinicUnit.option.0": "Atención primaria",
     "field.clinicUnit.option.1": "Enfermería y procedimientos",
@@ -220,7 +220,7 @@ export default {
     "field.clinicUnit.option.3": "Laboratorio y diagnóstico",
     "field.urgency": "Urgencia",
     "field.urgency.option.0": "Reposición rutinaria",
-    "field.urgency.option.1": "Prioritario (48 h)",
+    "field.urgency.option.1": "Prioritaria (48 h)",
     "field.urgency.option.2": "Emergencia",
     "field.currency": "Moneda",
     "field.totalCost": "Total estimado del pedido",
@@ -229,14 +229,14 @@ export default {
     "field.coldChainRequired.option.1": "No",
     "field.clinicalJustification": "Artículos, justificación del lote o nivel de existencias y proveedor",
     "node.step-ops-manager": "Revisión de operaciones clínicas o farmacia",
-    "node.branch-medical-director": "Aprobación del director médico si supera 3000 o es urgente",
+    "node.branch-medical-director": "Aprobación del director médico si supera los 3000 o es de emergencia",
     "branch.director-signoff": "Total > 3000 o emergencia",
     "node.step-medical-director": "Aprobación del director médico",
   },
   "clinical-incident-review": {
     name: "Revisión de incidente clínico",
     description:
-      "Registra incidentes de seguridad clínica o cuasiincidentes sin identificadores y envíalos al director médico y a calidad para revisión.",
+      "Registra incidentes de seguridad clínica o cuasiincidentes sin datos identificativos y envíalos al director médico y a calidad para su revisión.",
     "field.incidentDate": "Fecha del incidente",
     "field.severity": "Gravedad",
     "field.severity.option.0": "Cuasiincidente",
@@ -246,8 +246,8 @@ export default {
     "field.departmentUnit": "Área clínica",
     "field.patientPrivacyCheck":
       "¿Confirmas que el formulario no contiene información médica protegida (PHI) identificable?",
-    "field.patientPrivacyCheck.option.0": "Sí, sin identificadores",
-    "field.summary": "Resumen sin identificadores y contención inmediata",
+    "field.patientPrivacyCheck.option.0": "Sí, sin datos identificativos",
+    "field.summary": "Resumen sin datos identificativos y medidas de contención inmediata",
     "field.preventiveAction": "Mejora preventiva propuesta",
     "node.step-nurse-ops": "Revisión del supervisor de unidad",
     "node.step-med-director": "Cierre por dirección médica y calidad",
@@ -255,7 +255,7 @@ export default {
   "course-launch-approval": {
     name: "Aprobación de lanzamiento de curso",
     description:
-      "Revisa y aprueba el temario, profesorado y objetivo de matrícula de un curso nuevo antes de abrir las inscripciones.",
+      "Revisa y aprueba el temario, el profesorado y el objetivo de matriculación de un curso nuevo antes de abrir las inscripciones.",
     "field.courseTitle": "Título del curso",
     "field.modality": "Modalidad de enseñanza",
     "field.modality.option.0": "Presencial",
@@ -280,13 +280,13 @@ export default {
     "field.requestKind.option.3": "Reembolso parcial de matrícula",
     "field.cohortCode": "Código de grupo / curso",
     "field.currency": "Moneda",
-    "field.amount": "Importe de ayuda o reembolso",
-    "field.policyBasis": "Plazo de admisión según la política",
+    "field.amount": "Importe de la ayuda o el reembolso",
+    "field.policyBasis": "Plazo de solicitud según la normativa",
     "field.policyBasis.option.0": "Dentro del plazo estándar",
-    "field.policyBasis.option.1": "Excepción solicitada",
+    "field.policyBasis.option.1": "Solicitud de excepción",
     "field.rationale": "Justificación e ID de estudiante",
     "node.step-coordinator": "Revisión de coordinación del programa o admisiones",
-    "node.branch-admissions-dean": "Elevar si supera 1000 o hay excepción",
+    "node.branch-admissions-dean": "Elevar si supera los 1000 o hay una excepción",
     "branch.escalate-high": "Importe > 1000 o excepción",
     "node.step-dean-admissions": "Aprobación del jefe de admisiones o decano",
   },

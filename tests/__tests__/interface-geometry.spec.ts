@@ -45,7 +45,7 @@ for (const route of ["chat", "mail", "calendar", "doc"]) {
     const panel = page.locator('aside[data-panel="copilot"]');
     await expect(trigger).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    if (route === "mail") await expect(page.getByRole("main", { name: "Mail of reader@example.test" })).toBeVisible();
+    if (route === "mail") await expect(page.getByRole("main", { name: "Mail for reader@example.test" })).toBeVisible();
     const original = await box(header);
     expect(original.width).toBe(1440);
     const button = await box(trigger);

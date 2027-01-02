@@ -24,15 +24,15 @@ export default {
   "calendar.import.stay": "{hotel} 숙박",
   "calendar.insightsDisabled":
     "조직에서 시간 분석을 사용 중지했습니다. 관리자가 관리 콘솔 › 앱 › 캘린더에서 사용 설정할 수 있습니다.",
-  "calendar.invitation.cancelled": "{actor}님이 {hasTitle, select, yes {‘{title}’} other {일정}}을 취소했습니다",
+  "calendar.invitation.cancelled": "{actor}님이 {hasTitle, select, yes {‘{title}’ 일정을} other {일정을}} 취소했습니다",
   "calendar.invitation.cancelledOccurrence":
-    "{actor}님이 {hasTitle, select, yes {‘{title}’} other {일정}} 반복 일정 중 한 건을 취소했습니다",
+    "{actor}님이 {hasTitle, select, yes {‘{title}’ } other {}}반복 일정 중 한 건을 취소했습니다",
   "calendar.invitation.changed": "{actor}님이 {hasTitle, select, yes {‘{title}’} other {일정}} 시간을 변경했습니다",
   "calendar.invitation.changedOccurrence":
-    "{actor}님이 {hasTitle, select, yes {‘{title}’} other {일정}} 반복 일정 중 한 건의 시간을 변경했습니다",
+    "{actor}님이 {hasTitle, select, yes {‘{title}’ } other {}}반복 일정 중 한 건의 시간을 변경했습니다",
   "calendar.invitation.new": "{actor}님이 {hasTitle, select, yes {‘{title}’} other {일정}}에 초대했습니다",
   "calendar.invitation.newOccurrence":
-    "{actor}님이 {hasTitle, select, yes {‘{title}’} other {일정}} 반복 일정 중 한 건에 초대했습니다",
+    "{actor}님이 {hasTitle, select, yes {‘{title}’ } other {}}반복 일정 중 한 건에 초대했습니다",
   "calendar.invitation.when":
     "{allDay, select, yes {{start} 종일} other {{start}}}{repeats, select, yes {, 반복} other {}}",
   "calendar.invitationMail.cancelled": "취소됨: {title}",
@@ -52,8 +52,8 @@ export default {
   "calendar.syncConflict.roster":
     "{dated, select, yes {해당 일정: {occurrence}. } other {}}Google에서 일부 참석자 목록만 반환했습니다. Google Calendar에서 참석자를 업데이트하세요.",
   "calendar.syncConflict.title": "캘린더 동기화 충돌 · {named, select, yes {{title}} other {제목 없는 회의}}",
-  "calendar.refusal.calendar": "이 캘린더가 없거나 공유되지 않았습니다.",
-  "calendar.refusal.event": "이 일정이 없거나 볼 수 없습니다.",
-  "calendar.refusal.resource": "이 회의실이나 리소스는 더 이상 예약할 수 없습니다. 다른 것을 선택하세요.",
+  "calendar.refusal.calendar": "해당 캘린더가 없거나 공유되지 않았습니다.",
+  "calendar.refusal.event": "해당 일정이 없거나 볼 수 없습니다.",
+  "calendar.refusal.resource": "이 회의실이나 리소스는 더 이상 예약할 수 없습니다. 다른 항목을 선택하세요.",
   "calendar.refusal.external": "아직 외부 캘린더를 연결하지 않았습니다.",
 };

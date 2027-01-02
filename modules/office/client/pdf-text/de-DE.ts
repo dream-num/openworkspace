@@ -114,7 +114,7 @@ export default {
   },
   facilitate: {
     series: "MODERATION / 45 MIN.",
-    title: ["Macht es", "greifbar."],
+    title: ["Machen Sie", "es greifbar."],
     subtitle: "Schnell zum Prototyp",
     teams: "Dreierteams / Papier, Klebeband und Stift",
     test: "Eine Annahme prüfen",
@@ -201,7 +201,7 @@ export default {
     bank: "Am stillen Ufer vorbei am Fähranleger und über die Treppe zum Rosengarten.",
     lights: "Hafenlichter",
     sunset: "Der Sonne hinter dem Konzertsaal nachsehen. Bus 4 fährt zurück zum Markt.",
-    distance: "4,2 KM / START UND ZIEL AN DER MARKET HALL",
+    distance: "4,2 KM / START UND ZIEL AN DER MARKTHALLE",
   },
   orchard: {
     venue: "DER MAUERGARTEN",

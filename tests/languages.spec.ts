@@ -361,7 +361,7 @@ test("Chinese Sites offers localized gallery titles, blank drafts and flow cards
   await expect(cards.filter({ hasText: "Architecture studio" })).toHaveCount(0);
   await expect(cards.filter({ hasText: "活动" })).toHaveCount(0);
   await cards.first().click();
-  await expect(page.frameLocator("iframe.ss-frame").getByRole("heading", { name: "您的网页标题" })).toBeVisible();
+  await expect(page.frameLocator("iframe.ss-frame").getByRole("heading", { name: "你的网页标题" })).toBeVisible();
   await page.goto("/#/flows");
   for (const name of ["将已发布的数据库节点同步到电子表格", "将已发布的 API 节点同步到智能表格"]) {
     const card = page.locator(".fl-template").filter({ hasText: name });

@@ -3,8 +3,8 @@ import type { FeatureTranslation } from "@open-workspace/server-core/models";
 
 export default {
   "translation.chat": {
-    name: "Chat 中的翻译",
-    description: "为阅读者翻译 Chat 消息，会发送这些消息的文字。",
+    name: "聊天翻译",
+    description: "为读者翻译聊天消息时，会发送这些消息的文字内容。",
   },
   "translation.documents": {
     name: "文档翻译",

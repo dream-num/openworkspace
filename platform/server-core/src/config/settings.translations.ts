@@ -59,13 +59,13 @@ export default {
     },
     "workspace.auth": {
       label: "登入方式",
-      description: "個人工作區使用 local，公司身分識別提供者登入使用 oidc，工作區自行管理的帳戶使用 accounts。",
-      options: { local: "個人工作區", oidc: "公司登入服務（OIDC）", accounts: "工作區帳戶" },
+      description: "個人工作區使用 local，公司身分識別提供者登入使用 oidc，工作區自行管理的帳號使用 accounts。",
+      options: { local: "個人工作區", oidc: "公司登入服務（OIDC）", accounts: "工作區帳號" },
     },
     "workspace.brand.color": {
       label: "品牌顏色",
       description:
-        "以 #rrggbb 指定組織的介面主色，系統會據此產生較淺和較深的色階。若文字使用此色或以此色為背景時對比不足，系統會拒絕並顯示實測對比度（4.5:1，WCAG 2.2）。未設定時沿用原色。",
+        "以 #rrggbb 指定機構的介面主色，系統會據此產生較淺和較深的色階。若文字使用此色或以此色為背景時對比不足，系統會拒絕並顯示實測對比度（4.5:1，WCAG 2.2）。未設定時沿用原色。",
     },
     "workspace.brand.font": {
       label: "字型",
@@ -74,24 +74,24 @@ export default {
     },
     "workspace.brand.imageHeight": {
       label: "品牌圖片高度上限",
-      description: "組織標誌或小型標誌的高度上限（像素）。預設為 132，與 Google Workspace 顯示自訂標誌時相同。",
+      description: "機構標誌或小型標誌的高度上限（像素）。預設為 132，與 Google Workspace 顯示自訂標誌時相同。",
     },
     "workspace.brand.imageKilobytes": {
       label: "品牌圖片大小上限",
       description:
-        "組織標誌或小型標誌的大小上限（KB）。預設為 10，與 Microsoft 365 的組織標誌限制相同。Google Workspace 未公布此限制。",
+        "機構標誌或小型標誌的大小上限（KB）。預設為 10，與 Microsoft 365 的機構標誌限制相同。Google Workspace 未公布此限制。",
     },
     "workspace.brand.imageWidth": {
       label: "品牌圖片寬度上限",
-      description: "組織標誌或小型標誌的寬度上限（像素）。預設為 320，與 Google Workspace 顯示自訂標誌時相同。",
+      description: "機構標誌或小型標誌的寬度上限（像素）。預設為 320，與 Google Workspace 顯示自訂標誌時相同。",
     },
     "workspace.brand.sharedLogo": {
       label: "淺色主題標誌",
-      description: "瀏覽器分頁、登入頁、頁首及小型標誌的預設圖片。預設組織的共用標誌會公開顯示。",
+      description: "瀏覽器分頁、登入頁、頁首及小型標誌的預設圖片。預設機構的共用標誌會公開顯示。",
     },
     "workspace.brand.sharedLogoDark": {
       label: "深色主題標誌",
-      description: "深色模式的共用標誌。若只上傳一張，兩種主題都會使用該圖。預設組織的共用標誌會公開顯示。",
+      description: "深色模式的共用標誌。若只上傳一張，兩種主題都會使用該圖。預設機構的共用標誌會公開顯示。",
     },
     "workspace.brand.logoDark": {
       label: "深色主題頁首標誌",
@@ -103,24 +103,24 @@ export default {
     },
     "workspace.brand.favicon": {
       label: "瀏覽器分頁圖示",
-      description: "瀏覽器分頁上的圖示。預設組織的設定也適用於公開登入頁。",
+      description: "瀏覽器分頁上的圖示。預設機構的設定也適用於公開登入頁。",
     },
     "workspace.brand.signInLogo": {
       label: "登入頁面標誌",
-      description: "入口頁面的標誌。預設組織的設定也適用於公開登入頁。",
+      description: "入口頁面的標誌。預設機構的設定也適用於公開登入頁。",
     },
     "workspace.brand.signInLogoDark": {
       label: "深色主題登入頁面標誌",
-      description: "深色模式下入口頁面的標誌。預設組織的設定也適用於公開登入頁。",
+      description: "深色模式下入口頁面的標誌。預設機構的設定也適用於公開登入頁。",
     },
     "workspace.brand.productName": {
       label: "產品名稱",
-      description: "顯示在網頁標題及入口頁面的產品名稱。預設組織的設定也適用於公開登入頁。",
+      description: "顯示在網頁標題及入口頁面的產品名稱。預設機構的設定也適用於公開登入頁。",
     },
     "workspace.brand.logo": {
       label: "頁首標誌",
       description:
-        "顯示在各頁首帳戶旁的組織標誌。admin.brand.image.set 會寫入工作區儲存的點陣圖參照（靜態 SVG 上傳後轉為 PNG），並套用下列限制。無法透過部署環境變數設定。",
+        "顯示在各頁首帳號旁的機構標誌。admin.brand.image.set 會寫入工作區儲存的點陣圖參照（靜態 SVG 上傳後轉為 PNG），並套用下列限制。無法透過部署環境變數設定。",
     },
     "workspace.brand.mark": {
       label: "小型標誌",
@@ -128,17 +128,18 @@ export default {
     },
     "workspace.brand.name": {
       label: "品牌名稱",
-      description: "顯示在標誌旁的組織名稱，沒有標誌時會取代標誌。最多 200 個字元。未設定時只顯示工作區本身的名稱。",
+      description: "顯示在標誌旁的機構名稱，沒有標誌時會取代標誌。最多 200 個字元。未設定時只顯示工作區本身的名稱。",
     },
     "workspace.brand.navigation": {
       label: "導覽連結",
       description:
-        "依序列出組織要加入應用程式啟動器的連結，每項使用標籤、直線及網址（如 Intranet|https://intranet.example）。可使用工作區頁面（#/…）或 https 網址，最多 12 個。",
+        "依序列出機構要加入應用程式啟動器的連結，每項使用標籤、垂直線及網址（如 Intranet|https://intranet.example）。可使用工作區頁面（#/…）或 https 網址，最多 12 個。",
     },
     "workspace.brand.shape": {
       label: "邊角形狀",
-      description: "default 保留介面原有的邊角，soft 讓每個角稍微變圓，square 使用直角。人物相片保持圓形。",
-      options: { default: "介面預設值", soft: "小圓角", square: "直角" },
+      description:
+        "default 保留介面原有的樣式，soft 讓每個邊角略帶圓角（非全圓角），square 不使用圓角。人物頭像維持圓形。",
+      options: { default: "介面預設", soft: "小圓角", square: "直角" },
     },
     "workspace.desktopPackages": {
       label: "電腦版應用程式",
@@ -152,13 +153,13 @@ export default {
     },
     "workspace.interface.theme": {
       label: "外觀主題",
-      description: "個人的色彩偏好。system 跟隨裝置，light 固定淺色，dark 固定深色。",
+      description: "個人的深淺色偏好：system 跟隨系統，light 固定淺色，dark 固定深色。",
       options: { system: "跟隨系統", light: "淺色", dark: "深色" },
     },
     "workspace.interface.palette": {
       label: "調色盤",
       description:
-        "目前介面套件的配色（例如 blue, slate, emerald, plum）。組織管理員可設定預設值，也可鎖定以防成員變更。",
+        "目前介面套件的配色（例如 blue、slate、emerald、plum）。組織管理員可設定預設值，也可鎖定以防成員變更。",
     },
     "workspace.interface.layout": {
       label: "個人介面配置",
@@ -173,7 +174,7 @@ export default {
     "workspace.bus": {
       label: "訊息匯流排",
       description:
-        "單機預設使用記憶體。叢集請共用 Redis 或相容的 Valkey，位址以 redis:// 或 rediss:// 開頭。多個節點以逗號分隔。位址可能包含密碼。",
+        "單機預設使用記憶體匯流排。叢集請共用 Redis 或相容的 Valkey 服務，位址以 redis:// 或 rediss:// 開頭。多個節點以逗號分隔。位址可能包含密碼。",
     },
     "workspace.chatBatchReads": {
       label: "批次處理即時通訊已讀標記",
@@ -188,8 +189,8 @@ export default {
       description: "優先處理對話寫入的叢集節點 ID。無法使用時，閘道會改用其他就緒的 API 程序。",
     },
     "workspace.liveDedicated": {
-      label: "專用即時推送程序",
-      description: "僅允許專用即時推送程序處理 WebSocket 連線，不回退至 API 程序。",
+      label: "專用即時推播程序",
+      description: "僅允許專用即時推播程序處理 WebSocket 連線，不回退至 API 程序。",
     },
     "workspace.liveDirect": {
       label: "直接即時傳送",
@@ -239,15 +240,15 @@ export default {
     },
     "workspace.databaseFailoverWait": {
       label: "容錯移轉等待時間",
-      description: "PostgreSQL 容錯移轉時，呼叫等候主資料庫的秒數。逾時後拒絕呼叫並允許重試。",
+      description: "PostgreSQL 容錯移轉期間，單次請求等待主資料庫的秒數。逾時後將拒絕請求，並可進行重試。",
     },
     "workspace.databasePool": {
       label: "PostgreSQL 連線數",
       description: "每個處理程序最多維持的 PostgreSQL 連線數。",
     },
     "workspace.databaseReplicaUrl": {
-      label: "PostgreSQL 複本位址",
-      description: "用於報表及其他可容許些許延遲之查詢的 PostgreSQL 唯讀複本位址。其中包含密碼。",
+      label: "PostgreSQL 唯讀複本位址",
+      description: "PostgreSQL 唯讀複本位址，用於報表及其他可容許略微延遲的讀取作業。其中包含密碼。",
     },
     "workspace.databaseUrl": {
       label: "PostgreSQL 位址",
@@ -259,29 +260,30 @@ export default {
     },
     "workspace.feedbackIssueUrl": {
       label: "意見回饋議題 Webhook",
-      description: "接收已去除敏感資訊之產品意見摘要的選用 HTTP 或 HTTPS Webhook。未設定時仍會在本機儲存所有意見。",
+      description:
+        "選用的 HTTP 或 HTTPS Webhook，用來接收已去除敏感資訊的產品意見摘要。即使未設定，所有意見仍會儲存在本機資料庫中。",
     },
     "workspace.drainSeconds": {
       label: "停止前的等待時間",
       description: "程序收到停止要求後，等待現有請求和工作完成的秒數。逾時後，剩餘工作交由其他背景程序處理。",
     },
     "workspace.embedOrigins": {
-      label: "嵌入式入口網站來源",
+      label: "入口網站嵌入來源",
       description: "允許嵌入此組織檔案選擇器和編輯器的完整 HTTPS 來源。本機開發伺服器可使用回送 HTTP 來源。",
     },
     "workspace.events.storageDays": {
       label: "工作活動保留期限",
       description:
-        "控制工作台歷程範圍及已分派事件的保留期限。縮短後，下次清理會永久刪除逾期事件，延長期限也無法復原。稽核記錄及訂閱重播另有規則。",
+        "控制工作台可檢視的歷程範圍及已分派事件的保留期限。縮短後，下次清理會永久刪除超過期限的事件；延長後也無法復原已清理的記錄。稽核記錄及訂閱重播另有規則。",
       options: { "30": "30 天", "90": "90 天", "180": "180 天", "365": "365 天" },
     },
     "workspace.events.retentionDays": {
       label: "事件回讀天數",
-      description: "應用程式或管理員可從游標位置回讀幾天內的組織事件，以補上訂閱遺漏的事件。",
+      description: "應用程式或管理員可從游標位置回讀組織事件的天數，以補上訂閱遺漏的內容。",
     },
     "workspace.gateway.tlsCertificate": {
       label: "閘道憑證",
-      description: "閘道提供 TLS 的憑證 PEM 檔案。未提供憑證及金鑰時，在處理 TLS 的元件後方使用純 HTTP。",
+      description: "閘道提供 TLS 所用憑證的 PEM 檔案。未提供憑證及金鑰時，在處理 TLS 的元件後方使用純 HTTP。",
     },
     "workspace.gateway.tlsKey": {
       label: "閘道金鑰",
@@ -290,12 +292,12 @@ export default {
     "workspace.journal": {
       label: "撤銷日誌",
       description:
-        "每次撤銷及其稽核記錄會立即另存於主機外的另一個磁碟區目錄、syslog://host:514 或 s3://bucket/prefix。還原時會重新套用比備份新的撤銷記錄。企業部署必填。",
+        "每次撤銷及其稽核記錄發生時，會立即寫入本機以外的位置：另一個磁碟區上的目錄、syslog://host:514 或 s3://bucket/prefix。還原時會重新套用比備份更新的撤銷記錄。企業部署必須設定。",
     },
     "workspace.log": {
       label: "記錄格式",
       description:
-        "text 以便於閱讀的文字行記錄。json 每行一個物件，包含時間、層級、訊息、主機、角色和要求 ID，供記錄收集器使用。",
+        "伺服器寫入記錄的格式：text 為便於閱讀的純文字行；json 為每行一個物件，包含時間、層級、訊息、主機、角色和要求 ID，供記錄收集器讀取。",
       options: { json: "JSON", text: "純文字" },
     },
     "workspace.logLevel": {
@@ -315,10 +317,10 @@ export default {
     "workspace.metrics": {
       label: "Prometheus 指標",
       description:
-        "此程序透過獨立監聽器的 /metrics 回應 Prometheus。請填寫 host:port，例如 127.0.0.1:9464。入口不會轉送至此。預設關閉。",
+        "此程序在 /metrics 上回應 Prometheus 的位置：獨立監聽器的 host:port（例如 127.0.0.1:9464），外部入口不會轉送至此。預設關閉。",
     },
     "workspace.modelProxies": {
-      label: "模型 Proxy 設定檔",
+      label: "模型 Proxy 設定",
       description: "核准的模型 Proxy 名稱與 HTTP、HTTPS 或 SOCKS5 網址的 JSON 對應表。憑證只保留在伺服器上。",
     },
     "workspace.metricsToken": {
@@ -335,7 +337,7 @@ export default {
     },
     "workspace.nativeMail.endpoint": {
       label: "原生郵件端點",
-      description: "工作區連線至 `open-workspace-mail` 的位址（`unix:///...`, `http://...`, `https://...`）。",
+      description: "工作區連線至 `open-workspace-mail` 的位址（`unix:///...`、`http://...` 或 `https://...`）。",
     },
     "workspace.nativeMail.engine": {
       label: "郵件引擎",
@@ -368,8 +370,8 @@ export default {
       description: "供 `open-workspace-mail` 使用的選用 Rspamd 輔助服務 URL。",
     },
     "workspace.nativeMail.smtpBind": {
-      label: "入站 SMTP 監聽位址",
-      description: "`open-workspace-mail` 監聽入站 SMTP 郵件的位址。",
+      label: "傳入 SMTP 監聽位址",
+      description: "`open-workspace-mail` 監聽傳入 SMTP 郵件的位址。",
     },
     "workspace.nativeMail.submissionBind": {
       label: "郵件提交監聽位址",
@@ -423,7 +425,7 @@ export default {
     },
     "workspace.s3.accessKeyId": {
       label: "存取金鑰 ID",
-      description: "工作區存取物件儲存服務的金鑰 ID。未指定時使用 AWS 工具找到的預設憑證。",
+      description: "工作區存取物件儲存服務的金鑰 ID。未指定時使用 AWS 的預設憑證。",
     },
     "workspace.s3.bucket": {
       label: "儲存貯體",
@@ -456,7 +458,7 @@ export default {
     },
     "workspace.service.lanHttps": {
       label: "區域網路 HTTPS",
-      description: "使用已登錄的私人 IPv4 位址啟動已安裝系統服務的 HTTPS 監聽器。",
+      description: "使用已設定的區域網路 IPv4 位址啟動已安裝系統服務的 HTTPS 監聽器。",
     },
     "workspace.servicesOff": {
       label: "停用的服務",
@@ -466,7 +468,7 @@ export default {
     "workspace.startPage": {
       label: "起始頁",
       description:
-        "登入後開啟的應用程式 ID（drive, chat, mail, calendar, tasks, meet, sites 等）或公司首頁（company）。留空時，若已指定並發布公司首頁且開啟 sites.home.landing，就開啟公司首頁，否則開啟雲端硬碟。",
+        "登入後開啟的應用程式 ID（drive、chat、mail、calendar、tasks、meet 或 sites）或公司首頁（company）。留空時，若已指定並發布公司首頁且開啟 sites.home.landing，就會開啟公司首頁，否則開啟雲端硬碟。",
     },
     "workspace.startPage.personal": {
       label: "允許成員自行選擇起始頁",
@@ -483,15 +485,15 @@ export default {
     },
     "workspace.trustedOrigins": {
       label: "受信任的工作區網址",
-      description: "可使用此工作區的其他完整 HTTP 或 HTTPS 來源。連結和回呼仍使用主要網址。",
+      description: "允許存取此工作區的其他完整 HTTP 或 HTTPS 來源。分享連結和登入回呼仍使用主要網址。",
     },
     "workspace.trustedProxies": {
       label: "受信任的 Proxy",
       description:
-        "檢查加密連線時，信任其 X-Forwarded-Proto 標頭的反向 Proxy IP 位址或 CIDR 範圍（例如 127.0.0.1, 10.0.0.0/8）。留空時不信任任何轉送標頭。",
+        "檢查加密連線時，信任其 X-Forwarded-Proto 標頭的反向 Proxy IP 位址或 CIDR 範圍（例如 127.0.0.1、10.0.0.0/8）。留空時不信任任何轉送標頭。",
     },
     "workspace.url": {
-      label: "地址",
+      label: "網址",
       description: "使用者開啟工作區的網址。",
     },
     "workspace.webRoot": {
@@ -501,17 +503,17 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "投遞至私人網路",
       description:
-        "允許外部訂閱和回呼投遞至公司私人網路（10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7）。關閉時僅限公用網際網路。一律禁止回送位址及雲端中繼資料服務使用的連結本機位址。",
+        "允許外部訂閱和回呼投遞至公司私人網路（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16、fc00::/7）。關閉時僅限公用網際網路。一律禁止回送位址及雲端中繼資料服務使用的連結本機位址。",
     },
     "workspace.worker": {
       label: "背景工作程序",
       description:
-        "背景程序負責傳送事件和執行工作。embedded 與 API 一起執行，off 僅執行 API，only 僅執行背景工作。多個程序共用佇列。",
+        "此程序是否傳送事件並執行工作：embedded 與 API 同程序執行，off 僅執行 API，only 僅執行背景工作程序。多個程序共用佇列。",
       options: { embedded: "與 API 同程序執行", off: "僅執行 API", only: "僅執行背景工作程序" },
     },
     "workspace.workerInterval": {
       label: "背景工作輪詢間隔",
-      description: "未收到通知時，背景程序每隔幾毫秒檢查一次待處理工作。",
+      description: "未收到通知時，背景工作程序檢查待處理工作的間隔時間（以毫秒為單位）。",
     },
   },
   "zh-HK": {
@@ -521,7 +523,7 @@ export default {
     },
     "workspace.phoneSipBind": {
       label: "SIP 監聽地址",
-      description: "供受信任的 SIP 連線使用的本機 UDP 地址和連接埠。",
+      description: "供受信任的 SIP 連接使用的本機 UDP 地址和連接埠。",
     },
     "workspace.phoneTlsBind": {
       label: "安全 SIP 監聽地址",
@@ -541,7 +543,7 @@ export default {
     },
     "workspace.phonePublicIp": {
       label: "電話服務公用 IP",
-      description: "向通話對端公布的 IP 地址。",
+      description: "向通話對端公佈的 IP 地址。",
     },
     "workspace.phoneHosts": {
       label: "SIP 目標主機",
@@ -571,7 +573,7 @@ export default {
     },
     "workspace.auth": {
       label: "登入方式",
-      description: "個人工作區使用 local，公司身分識別供應商登入使用 oidc，工作區自行管理的帳戶使用 accounts。",
+      description: "個人工作區使用 local，公司身份識別供應商登入使用 oidc，工作區自行管理的帳戶使用 accounts。",
       options: { local: "個人工作區", oidc: "公司登入服務（OIDC）", accounts: "工作區帳戶" },
     },
     "workspace.brand.color": {
@@ -581,7 +583,7 @@ export default {
     },
     "workspace.brand.font": {
       label: "字型",
-      description: "default 保留介面字體，system 使用裝置字體，serif 使用裝置上的襯線字體。絕不從其他網站下載字體。",
+      description: "default 保留介面字型，system 使用裝置字型，serif 使用裝置上的襯線字型。絕不從其他網站下載字型。",
       options: { default: "介面預設值", system: "裝置字型", serif: "襯線字型" },
     },
     "workspace.brand.imageHeight": {
@@ -598,11 +600,11 @@ export default {
       description: "機構標誌或小型標誌的寬度上限（像素）。預設為 320，與 Google Workspace 顯示自訂標誌時相同。",
     },
     "workspace.brand.sharedLogo": {
-      label: "淺色模式標誌",
+      label: "淺色模式共用標誌",
       description: "瀏覽器分頁、登入頁、頁首及小型標誌的預設圖片。預設機構的共用標誌會公開顯示。",
     },
     "workspace.brand.sharedLogoDark": {
-      label: "深色模式標誌",
+      label: "深色模式共用標誌",
       description: "深色模式的共用標誌。如只上載一張，兩種主題均會使用該圖。預設機構的共用標誌會公開顯示。",
     },
     "workspace.brand.logoDark": {
@@ -636,7 +638,7 @@ export default {
     },
     "workspace.brand.mark": {
       label: "小型標誌",
-      description: "標誌放不下時（如手機頁首）顯示的近方形小圖。儲存方式及限制與標誌相同。",
+      description: "空間不足以顯示標誌時（如手機頁首）顯示的近方形小圖。儲存方式及限制與標誌相同。",
     },
     "workspace.brand.name": {
       label: "品牌名稱",
@@ -645,17 +647,17 @@ export default {
     "workspace.brand.navigation": {
       label: "導覽連結",
       description:
-        "依序列出機構要加入應用程式啟動器的連結，每項使用標籤、直線及網址（如 Intranet|https://intranet.example）。可使用工作區頁面（#/…）或 https 網址，最多 12 個。",
+        "依序列出機構要加入應用程式啟動器的連結，每項使用標籤、垂直線（|）及網址（如 Intranet|https://intranet.example）。可使用工作區頁面（#/…）或 https 網址，最多 12 個。",
     },
     "workspace.brand.shape": {
       label: "邊角形狀",
-      description: "default 保留介面原有的邊角，soft 讓每個角稍微變圓，square 使用直角。人物相片保持圓形。",
+      description: "default 保留介面原有的邊角，soft 讓每個角稍微變圓，square 使用直角。頭像保持圓形。",
       options: { default: "介面預設值", soft: "小圓角", square: "直角" },
     },
     "workspace.desktopPackages": {
       label: "桌面應用程式",
       description:
-        "工作區自行分發桌面應用程式時，存放 desktop.json、其簽署和安裝套件的資料夾。未設定時，會從項目的發佈位置取得與此版本對應的應用程式。",
+        "工作區自行分發桌面應用程式時，存放 desktop.json、其簽署檔案和安裝套件的資料夾。未設定時，會從項目的發佈位置取得與此版本對應的應用程式。",
     },
     "workspace.interface.pack": {
       label: "介面套件",
@@ -664,13 +666,13 @@ export default {
     },
     "workspace.interface.theme": {
       label: "外觀主題",
-      description: "個人的色彩偏好。system 跟隨裝置，light 固定淺色，dark 固定深色。",
+      description: "個人的深淺色偏好。system 跟隨裝置，light 固定淺色，dark 固定深色。",
       options: { system: "跟隨系統", light: "淺色", dark: "深色" },
     },
     "workspace.interface.palette": {
       label: "色彩組合",
       description:
-        "目前介面套件的配色（例如 blue, slate, emerald, plum）。機構管理員可設定預設值，也可鎖定以防成員更改。",
+        "目前介面套件的配色（例如 blue、slate、emerald、plum）。機構管理員可設定預設值，也可鎖定以防成員更改。",
     },
     "workspace.interface.layout": {
       label: "個人介面佈局",
@@ -679,13 +681,13 @@ export default {
     "workspace.brand.sound": {
       label: "提示音效包",
       description:
-        "語音直達、來電鈴聲與會議室提示音使用的內置合成音效風格：crystal（預設，靈動水晶 C 大調）、marimba（溫潤木琴 F 大調）、rhodes（暖電鋼琴 D 大調）。全部在瀏覽器本地即時合成，毋須外部音訊檔案。",
+        "語音直達、來電鈴聲與會議室提示音使用的內置合成音效風格：crystal（預設，靈動水晶 C 大調）、marimba（溫潤木琴 F 大調）、rhodes（暖電鋼琴 D 大調）。全部在瀏覽器本機即時合成，毋須外部音訊檔案。",
       options: { crystal: "靈動水晶（預設）", marimba: "溫潤木琴", rhodes: "暖電鋼琴" },
     },
     "workspace.bus": {
       label: "訊息總線",
       description:
-        "單機預設使用記憶體。叢集請共用 Redis 或兼容的 Valkey，地址以 redis:// 或 rediss:// 開頭。多個節點以逗號分隔。地址可能包含密碼。",
+        "單機預設使用記憶體總線。叢集請共用 Redis 或兼容的 Valkey 服務，地址以 redis:// 或 rediss:// 開頭。多個節點以逗號分隔。地址可能包含密碼。",
     },
     "workspace.chatBatchReads": {
       label: "批次處理即時通訊已讀標記",
@@ -705,11 +707,11 @@ export default {
     },
     "workspace.liveDirect": {
       label: "直接即時傳送",
-      description: "將私人事件和雙人訊息傳送至收件者的頻道。請在所有叢集程序升級後才開啟。",
+      description: "將個人事件和雙人訊息傳送至收件者的頻道。請在所有叢集程序升級後才開啟。",
     },
     "workspace.liveRouter": {
       label: "即時訂閱索引",
-      description: "可信的 ows_live.wasm 檔案路徑。留空時由 API 程序直接掃描訂閱。",
+      description: "受信任的 ows_live.wasm 檔案路徑。留空時由 API 程序直接掃描訂閱。",
     },
     "workspace.configFile": {
       label: "部署檔案",
@@ -725,15 +727,15 @@ export default {
     },
     "workspace.data": {
       label: "資料目錄",
-      description: "伺服器存放上載檔案、轉換後的檔案和 SQLite 資料庫（如有）的位置。",
+      description: "伺服器存放上載檔案、轉換後的檔案和 SQLite 數據庫（如有）的位置。",
     },
     "workspace.dataSync.sqliteDirs": {
       label: "SQLite 資料同步目錄",
       description: "允許機構和部門的 SQLite 資料同步連接開啟的目錄清單，可不設定。一律禁止開啟工作區資料目錄。",
     },
     "workspace.database": {
-      label: "資料庫",
-      description: "用來儲存工作區資料的資料庫。",
+      label: "數據庫",
+      description: "用來儲存工作區資料的數據庫。",
       options: { sqlite: "SQLite", postgres: "PostgreSQL" },
     },
     "workspace.ocrPort": {
@@ -746,12 +748,12 @@ export default {
     },
     "workspace.searchEngine": {
       label: "關鍵字搜尋",
-      description: "使用內置 Tantivy 索引、直接搜尋工作區資料庫，或將查詢傳送至專用搜尋節點。",
-      options: { tantivy: "內置 Tantivy 索引", database: "工作區資料庫", replicas: "專用搜尋節點" },
+      description: "使用內置 Tantivy 索引、直接搜尋工作區數據庫，或將查詢傳送至專用搜尋節點。",
+      options: { tantivy: "內置 Tantivy 索引", database: "工作區數據庫", replicas: "專用搜尋節點" },
     },
     "workspace.databaseFailoverWait": {
       label: "故障轉移等候時間",
-      description: "PostgreSQL 故障轉移期間，呼叫等候主資料庫的秒數。逾時後拒絕呼叫並允許重試。",
+      description: "PostgreSQL 故障轉移期間，呼叫等候主數據庫的秒數。逾時後拒絕呼叫並允許重試。",
     },
     "workspace.databasePool": {
       label: "PostgreSQL 連接數",
@@ -763,7 +765,7 @@ export default {
     },
     "workspace.databaseUrl": {
       label: "PostgreSQL 地址",
-      description: "PostgreSQL 資料庫的地址。其中包含密碼。",
+      description: "PostgreSQL 數據庫的地址。其中包含密碼。",
     },
     "workspace.feedbackIssueToken": {
       label: "意見反映議題權杖",
@@ -802,7 +804,7 @@ export default {
     "workspace.journal": {
       label: "撤銷日誌",
       description:
-        "每次撤銷及其審計記錄會即時另存於主機以外的另一個磁碟區目錄、syslog://host:514 或 s3://bucket/prefix。還原時會重新套用比備份新的撤銷記錄。企業部署必填。",
+        "每次撤銷及其審計記錄會即時另存於主機以外的位置：另一個磁碟區上的目錄、syslog://host:514 或 s3://bucket/prefix。還原時會重新套用比備份新的撤銷記錄。企業部署必填。",
     },
     "workspace.log": {
       label: "日誌格式",
@@ -817,7 +819,7 @@ export default {
     },
     "workspace.mailBackupDir": {
       label: "電郵封存目錄",
-      description: "可選的電郵封存或備份目錄。網上備份會包括此目錄，並隨工作區資料一併還原。",
+      description: "可選的電郵封存或備份目錄。線上備份會包括此目錄，並隨工作區資料一併還原。",
     },
     "workspace.mcpAdministration": {
       label: "透過 MCP 管理",
@@ -847,7 +849,7 @@ export default {
     },
     "workspace.nativeMail.endpoint": {
       label: "原生電郵端點",
-      description: "工作區連接 `open-workspace-mail` 的地址（`unix:///...`, `http://...`, `https://...`）。",
+      description: "工作區連接 `open-workspace-mail` 的地址（`unix:///...`、`http://...` 或 `https://...`）。",
     },
     "workspace.nativeMail.engine": {
       label: "電郵引擎",
@@ -901,22 +903,22 @@ export default {
     },
     "workspace.oidc.clientId": {
       label: "用戶端 ID",
-      description: "工作區在身分識別供應商註冊的 ID。",
+      description: "工作區在身份識別供應商註冊的 ID。",
     },
     "workspace.oidc.clientSecret": {
       label: "用戶端密鑰",
-      description: "工作區在身分識別供應商取得的密鑰。",
+      description: "工作區在身份識別供應商取得的密鑰。",
     },
     "workspace.oidc.domains": {
       label: "允許的網域",
       description: "只允許電郵地址已驗證且屬於這些網域的用戶登入。",
     },
     "workspace.oidc.issuer": {
-      label: "OpenID Connect 身分識別供應商",
-      description: "用戶登入時使用的身分識別供應商。",
+      label: "OpenID Connect 身份識別供應商",
+      description: "用戶登入時使用的身份識別供應商。",
     },
     "workspace.oidc.name": {
-      label: "身分識別供應商名稱",
+      label: "身份識別供應商名稱",
       description: "登入按鈕上顯示的供應商名稱。",
     },
     "workspace.renderPage": {
@@ -968,7 +970,7 @@ export default {
     },
     "workspace.service.lanHttps": {
       label: "區域網絡 HTTPS",
-      description: "使用已登記的私人 IPv4 地址啟動已安裝系統服務的 HTTPS 接聽器。",
+      description: "使用已登記的私人 IPv4 地址啟動已安裝系統服務的 HTTPS 監聽器。",
     },
     "workspace.servicesOff": {
       label: "已停用的服務",
@@ -978,11 +980,11 @@ export default {
     "workspace.startPage": {
       label: "首頁",
       description:
-        "登入後開啟的應用程式 ID（drive, chat, mail, calendar, tasks, meet, sites 等）或公司首頁（company）。留空時，如已指定並發佈公司首頁且開啟 sites.home.landing，便會開啟公司首頁，否則開啟雲端硬碟。",
+        "登入後開啟的應用程式 ID（drive、chat、mail、calendar、tasks、meet、sites 等）或公司首頁（company）。留空時，如已指定並發佈公司首頁且開啟 sites.home.landing，便會開啟公司首頁，否則開啟雲端硬碟。",
     },
     "workspace.startPage.personal": {
       label: "允許成員自行選擇首頁",
-      description: "允許成員在「設定 › 一般」中選擇起始頁。關閉後，一律使用機構或群組的起始頁。",
+      description: "允許成員在「設定 › 一般」中選擇首頁。關閉後，一律使用機構或群組的首頁。",
     },
     "workspace.storage": {
       label: "儲存空間",
@@ -1000,7 +1002,7 @@ export default {
     "workspace.trustedProxies": {
       label: "受信任的代理",
       description:
-        "檢查加密連接時，信任其 X-Forwarded-Proto 標頭的反向代理 IP 地址或 CIDR 範圍（例如 127.0.0.1, 10.0.0.0/8）。留空時不信任任何轉送標頭。",
+        "檢查加密連接時，信任其 X-Forwarded-Proto 標頭的反向代理 IP 地址或 CIDR 範圍（例如 127.0.0.1 或 10.0.0.0/8）。留空時不信任任何轉送標頭。",
     },
     "workspace.url": {
       label: "地址",
@@ -1013,7 +1015,7 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "傳送至私人網絡",
       description:
-        "允許外部訂閱及回調傳送至公司私人網絡（10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7）。關閉時只限公開互聯網。一律禁止回送地址及雲端元資料服務使用的鏈路本地地址。",
+        "允許外部訂閱及回調傳送至公司私人網絡（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16、fc00::/7）。關閉時只限公開互聯網。一律禁止回送地址及雲端元資料服務使用的鏈路本地地址。",
     },
     "workspace.worker": {
       label: "背景工作程序",
@@ -1084,7 +1086,7 @@ export default {
     "workspace.auth": {
       label: "ログイン方法",
       description:
-        "個人用ワークスペースは local、会社の認証プロバイダーでログインする場合は oidc、ワークスペースが管理するアカウントは accounts を使います。",
+        "個人用ワークスペースは local、会社の認証プロバイダでログインする場合は oidc、ワークスペースが管理するアカウントは accounts を使用します。",
       options: {
         local: "個人用ワークスペース",
         oidc: "会社のログインサービス（OIDC）",
@@ -1094,7 +1096,7 @@ export default {
     "workspace.brand.color": {
       label: "ブランドカラー",
       description:
-        "組織のメインカラーを #rrggbb で指定します。明暗の階調は自動生成されます。文字色または背景色として読みづらい場合は拒否し、実測コントラストを表示します（4.5:1、WCAG 2.2）。空欄では元の色を使います。",
+        "組織のメインカラーを #rrggbb で指定します。明暗の階調は自動生成されます。文字色または背景色として視認性が不十分な場合は受け付けられず、実測のコントラスト比が表示されます（4.5:1、WCAG 2.2）。未設定時は元の色が使われます。",
     },
     "workspace.brand.font": {
       label: "フォント",
@@ -1110,7 +1112,7 @@ export default {
     "workspace.brand.imageKilobytes": {
       label: "ブランド画像の最大サイズ",
       description:
-        "組織のロゴやマークの上限（KB）です。既定は Microsoft 365 の組織ロゴと同じ 10 です。Google Workspace では上限が公開されていません。",
+        "組織のロゴやマークのサイズ上限（KB）です。既定は Microsoft 365 の組織ロゴと同じ 10 です。Google Workspace では上限が公開されていません。",
     },
     "workspace.brand.imageWidth": {
       label: "ブランド画像の最大幅",
@@ -1120,12 +1122,12 @@ export default {
     "workspace.brand.sharedLogo": {
       label: "ライトテーマのロゴ",
       description:
-        "ブラウザのタブ、ログインページ、ヘッダー、小型マークの既定画像です。既定の組織の共通ロゴは一般公開されます。",
+        "ブラウザのタブ、ログインページ、ヘッダー、小型ロゴの既定画像です。既定の組織の共通ロゴは一般公開されます。",
     },
     "workspace.brand.sharedLogoDark": {
       label: "ダークテーマのロゴ",
       description:
-        "ダークモードの共通ロゴです。画像が 1 つだけなら両方のテーマで使います。既定の組織の共通ロゴは一般公開されます。",
+        "ダークモード用の共通ロゴです。共通ロゴが 1 つだけの場合は、ライトとダークの両テーマで使用します。既定の組織の共通ロゴは一般公開されます。",
     },
     "workspace.brand.logoDark": {
       label: "ダークテーマのヘッダーのロゴ",
@@ -1133,7 +1135,7 @@ export default {
     },
     "workspace.brand.markDark": {
       label: "ダークテーマの小型ロゴ",
-      description: "ダークテーマの小型マークです。未設定時は通常のマークを使用します。",
+      description: "ダークテーマ用の小型ロゴです。未設定時は通常の小型ロゴを使用します。",
     },
     "workspace.brand.favicon": {
       label: "ブラウザタブのアイコン",
@@ -1155,7 +1157,7 @@ export default {
     "workspace.brand.logo": {
       label: "ヘッダーのロゴ",
       description:
-        "各ヘッダーのアカウント横に表示する組織のロゴです。admin.brand.image.set が保存済みのラスター画像への参照を書き込みます。静的 SVG は PNG に変換され、以下の制限が適用されます。環境変数では設定できません。",
+        "各ヘッダーのアカウント横に表示する組織のロゴです。admin.brand.image.set によりワークスペース内のラスター画像への参照として保存されます（静的 SVG は PNG に変換）。以下の制限が適用され、環境変数では設定できません。",
     },
     "workspace.brand.mark": {
       label: "小型ロゴ",
@@ -1165,38 +1167,38 @@ export default {
     "workspace.brand.name": {
       label: "ブランド名",
       description:
-        "ロゴの横、ロゴがない場合はその位置に表示する組織名です。最大 200 文字。未設定の場合はワークスペースの名前のみ表示します。",
+        "ロゴの横、ロゴがない場合はその位置に表示する組織名です。上限は 200 文字です。未設定の場合はワークスペースの名前のみ表示します。",
     },
     "workspace.brand.navigation": {
       label: "ナビゲーションリンク",
       description:
-        "アプリランチャーに追加するリンクを表示順に、ラベル、縦棒、アドレスの形式（Intranet|https://intranet.example）で指定します。ワークスペースのページ（#/…）または https アドレスを最大 12 件追加できます。",
+        "アプリランチャーに追加するリンクを、ラベル、縦棒（|）、アドレスの形式（Intranet|https://intranet.example）で表示順に指定します。ワークスペース内のページ（#/…）または https アドレスを最大 12 件追加できます。",
     },
     "workspace.brand.shape": {
       label: "角の形",
       description:
-        "default は元の角の形、soft はすべての角を少し丸く、square は直角にします。人物写真は円形のままです。",
+        "default は元のスタイルをそのまま使い、soft はすべての角に少し丸みを付け、square は角を直角にします。プロフィール画像は円形のままです。",
       options: { default: "画面の既定値", soft: "少し丸める", square: "直角" },
     },
     "workspace.desktopPackages": {
-      label: "デスクトップ アプリ",
+      label: "デスクトップアプリ",
       description:
-        "ワークスペースがデスクトップ アプリを自ら配布する場合に、desktop.json とその署名、インストール パッケージを置くフォルダです。未指定の場合は、このリリースに対応するアプリをプロジェクトの公開元から入手します。",
+        "ワークスペースでデスクトップアプリを独自に配布する場合に、desktop.json とその署名、およびインストールパッケージを配置するフォルダです。未指定の場合は、このリリースに対応するアプリをプロジェクトの配布元から取得します。",
     },
     "workspace.interface.pack": {
       label: "インターフェースパック",
       description:
-        "組織全体で使うレイアウトと外観（例 google、slack）です。共同作業者が同じレイアウトを使えるよう、グループや個人では変更できません。",
+        "組織全体で使うレイアウトと外観（例: google、slack）です。共同作業者が同じレイアウトを使えるよう、グループや個人では変更できません。",
     },
     "workspace.interface.theme": {
       label: "外観テーマ",
-      description: "個人の配色設定です。system は端末に合わせ、light はライト、dark はダークに固定します。",
+      description: "個人の外観テーマ設定です。system は端末の設定に合わせ、light はライト、dark はダークに固定します。",
       options: { system: "システムに合わせる", light: "ライト", dark: "ダーク" },
     },
     "workspace.interface.palette": {
       label: "カラーパレット",
       description:
-        "使用中のインターフェースパックの配色（例 blue, slate, emerald, plum）です。組織の管理者が既定値を設定し、変更を禁止できます。",
+        "使用中のインターフェースパックに含まれる配色（例: blue、slate、emerald、plum）です。組織の管理者が既定値を設定し、必要に応じてロックできます。",
     },
     "workspace.interface.layout": {
       label: "個人の画面レイアウト",
@@ -1206,27 +1208,27 @@ export default {
     "workspace.brand.sound": {
       label: "サウンドパック",
       description:
-        "音声呼び出し、着信音、会議のチャイムに使われる内蔵シンセサイザー音響テーマ：crystal（既定、軽やかなハ長調のチャイム）、marimba（温かみのあるヘ長調の木製打楽器）、rhodes（滑らかなニ長調のエレクトリックピアノ和音）。外部音声ファイルを使わず、ブラウザ内でローカル合成されます。",
+        "音声呼び出し、着信音、会議のチャイムに使う内蔵シンセサイザーのサウンドテーマです。crystal（既定、軽やかなハ長調のチャイム）、marimba（温かみのあるヘ長調のマリンバ）、rhodes（柔らかなニ長調のエレクトリックピアノ和音）から選べます。外部音声ファイルは不要で、すべてブラウザ内でリアルタイムに合成されます。",
       options: { crystal: "クリスタル（既定）", marimba: "マリンバ", rhodes: "ローズ" },
     },
     "workspace.bus": {
       label: "メッセージバス",
       description:
-        "単一マシンでは既定でメモリを使います。クラスターでは redis:// または rediss:// で始まる共有 Redis または互換 Valkey のアドレスを指定します。ノードはカンマで区切ります。アドレスにはパスワードが含まれる場合があります。",
+        "単一マシン構成では既定でインメモリバスを使用します。クラスターでは redis:// または rediss:// で始まる共有の Redis または互換 Valkey サービスのアドレスを指定します。複数ノードはカンマで区切ります。アドレスにパスワードが含まれる場合があります。",
     },
     "workspace.chatBatchReads": {
       label: "チャットの既読を一括処理",
-      description: "独立した既読記録を 1 つの PostgreSQL トランザクションでまとめて処理する試験機能です。",
+      description: "独立した既読マークを 1 つの PostgreSQL トランザクションで一括処理する試験的な機能です。",
     },
     "workspace.chatWriters": {
       label: "チャット書き込みプロセス数",
       description:
-        "コンシステントハッシュで会話の書き込みを分担する API プロセス数です。優先ノードがあれば既定は 1、なければ通常のラウンドロビンです。",
+        "コンシステントハッシュで会話の書き込みを分担する API プロセス数です。未指定の場合、優先ノードが指定されていれば 1 プロセスを使用し、指定されていなければ通常のラウンドロビンを使用します。",
     },
     "workspace.chatWriterNode": {
       label: "チャット書き込みの優先ノード",
       description:
-        "会話の書き込みを優先するクラスターノードの ID です。利用できない場合は他の準備済み API プロセスに切り替わります。",
+        "会話の書き込みを優先するクラスターノードの ID です。利用できない場合は、利用可能な他の API プロセスに切り替わります。",
     },
     "workspace.liveDedicated": {
       label: "専用リアルタイムプロセス",
@@ -1235,7 +1237,7 @@ export default {
     "workspace.liveDirect": {
       label: "リアルタイム直接配信",
       description:
-        "プライベートイベントと 1 対 1 のメッセージを受信者のチャンネルに送ります。クラスター内の全プロセスのアップグレード後にのみ有効にしてください。",
+        "個人イベントと 1 対 1 のメッセージを受信者のチャンネルにルーティングします。クラスター内の全プロセスをアップグレードしてから有効にしてください。",
     },
     "workspace.liveRouter": {
       label: "リアルタイム購読インデックス",
@@ -1243,7 +1245,7 @@ export default {
     },
     "workspace.configFile": {
       label: "デプロイファイル",
-      description: "キーごとに設定を記述する JSON ファイルです。先に読み込まれ、環境変数で上書きされます。",
+      description: "キーごとに設定を記述する JSON ファイルです。環境変数より先に読み込まれ、環境変数で上書きされます。",
     },
     "workspace.coversUrl": {
       label: "表紙生成サービスのアドレス",
@@ -1252,7 +1254,8 @@ export default {
     },
     "workspace.coversDebounceSeconds": {
       label: "表紙を再描画するまでの待機時間（秒）",
-      description: "連続した編集が止まってから既存の表紙をバックグラウンドで再描画するまでの秒数（0～300）です。",
+      description:
+        "連続した編集が止まってから既存の表紙をバックグラウンドで再描画するまでの待機時間（0～300 秒、既定は 30 秒）です。",
     },
     "workspace.data": {
       label: "データディレクトリ",
@@ -1261,7 +1264,7 @@ export default {
     "workspace.dataSync.sqliteDirs": {
       label: "SQLite データ同期ディレクトリ",
       description:
-        "組織と部門の SQLite データ同期接続に許可するディレクトリの一覧です（任意）。ワークスペースのデータディレクトリは常に拒否されます。",
+        "組織や部門の SQLite データ同期接続で開くことを許可するディレクトリのリスト（任意）です。ワークスペース自身のデータディレクトリへのアクセスは常に拒否されます。",
     },
     "workspace.database": {
       label: "データベース",
@@ -1278,7 +1281,8 @@ export default {
     },
     "workspace.searchEngine": {
       label: "キーワード検索",
-      description: "組み込みの Tantivy を使うか、データベースを直接検索するか、専用の検索ノードにクエリを送信します。",
+      description:
+        "組み込みの Tantivy インデックスを使用するか、データベースを直接検索するか、専用の検索ノードにクエリを送信するかを指定します。",
       options: {
         tantivy: "組み込みの Tantivy インデックス",
         database: "ワークスペースのデータベース",
@@ -1288,44 +1292,45 @@ export default {
     "workspace.databaseFailoverWait": {
       label: "フェイルオーバーの待機時間",
       description:
-        "フェイルオーバー中に PostgreSQL のプライマリを待つ秒数です。時間を超えた呼び出しは再試行可能なエラーになります。",
+        "PostgreSQL プライマリのフェイルオーバー中に呼び出しが待機する秒数です。タイムアウトした呼び出しは再試行可能なエラーとして拒否されます。",
     },
     "workspace.databasePool": {
       label: "PostgreSQL 接続数",
       description: "各プロセスが維持する PostgreSQL 接続の最大数です。",
     },
     "workspace.databaseReplicaUrl": {
-      label: "PostgreSQL レプリカのアドレス",
+      label: "PostgreSQL リードレプリカのアドレス",
       description:
-        "レポートなど多少の遅延を許容できる読み取り用の PostgreSQL レプリカのアドレスです。パスワードが含まれます。",
+        "レポートなど、多少の遅延を許容できる読み取り処理用の PostgreSQL リードレプリカのアドレスです。パスワードが含まれます。",
     },
     "workspace.databaseUrl": {
       label: "PostgreSQL のアドレス",
       description: "PostgreSQL データベースのアドレスです。パスワードが含まれます。",
     },
     "workspace.feedbackIssueToken": {
-      label: "フィードバック課題のトークン",
+      label: "製品フィードバック Webhook トークン",
       description:
-        "製品フィードバックの転送時に WORKSPACE_FEEDBACK_ISSUE_URL に送信する任意の Bearer トークンです。ログに残さず、クライアントにも返しません。",
+        "WORKSPACE_FEEDBACK_ISSUE_URL へ製品フィードバックを同期する際に付与する任意の Bearer トークンです。ログへの記録やクライアントへの返却は一切行われません。",
     },
     "workspace.feedbackIssueUrl": {
-      label: "フィードバック課題の Webhook",
+      label: "製品フィードバック Webhook アドレス",
       description:
-        "機密情報を除いた製品フィードバックの概要を受け取る任意の HTTP または HTTPS Webhook です。未設定でもすべての投稿をローカルに保存します。",
+        "機密情報を除いた製品フィードバックの概要を受け取る任意の HTTP または HTTPS Webhook アドレスです。未設定の場合でも、すべてのフィードバックはローカルデータベースに保存されます。",
     },
     "workspace.drainSeconds": {
       label: "停止時の猶予時間",
-      description: "停止要求後に処理中のリクエストとタスクの完了を待つ秒数です。残ったタスクは他のワーカーに戻します。",
+      description:
+        "プロセスへの停止要求後、処理中のリクエストやタスクの完了を待つ時間（秒）です。タイムアウト後に残ったタスクは他のワーカーに引き継がれます。",
     },
     "workspace.embedOrigins": {
       label: "埋め込みポータルのオリジン",
       description:
-        "組織のファイル選択画面とエディターを埋め込める HTTPS オリジンを完全一致で指定します。ローカル開発では HTTP のループバックを使用できます。",
+        "組織のファイル選択画面とエディターを埋め込める HTTPS オリジンを完全一致で指定します。ローカル開発時のみ、HTTP のループバックアドレスを使用できます。",
     },
     "workspace.events.storageDays": {
       label: "作業履歴の保存期間",
       description:
-        "ワークベンチの履歴と配信済みイベントの保存期間です。短縮すると次回の整理時に期限切れのイベントが完全に削除され、延長しても復元できません。監査記録と購読の再生には別のルールが適用されます。",
+        "ワークベンチで振り返ることができる履歴期間と配信済みイベントの保存期間です。期間を短縮すると次回のクリーンアップ時に期限切れのイベントが完全に削除され、後から延長しても削除済みの記録は復元できません。監査ログと購読の再取得には別のルールが適用されます。",
       options: { "30": "30 日", "90": "90 日", "180": "180 日", "365": "365 日" },
     },
     "workspace.events.retentionDays": {
@@ -1335,7 +1340,7 @@ export default {
     "workspace.gateway.tlsCertificate": {
       label: "ゲートウェイ証明書",
       description:
-        "ゲートウェイの TLS 証明書の PEM ファイルです。証明書と鍵がない場合は TLS を処理する機器の背後で平文 HTTP を使います。",
+        "ゲートウェイの TLS に使用する証明書の PEM ファイルです。証明書と秘密鍵がない場合は、TLS を提供するコンポーネントの背後で平文 HTTP を使用します。",
     },
     "workspace.gateway.tlsKey": {
       label: "ゲートウェイの鍵",
@@ -1344,12 +1349,12 @@ export default {
     "workspace.journal": {
       label: "取り消しジャーナル",
       description:
-        "取り消しと監査記録を発生時に別ボリュームのディレクトリ、syslog://host:514 または s3://bucket/prefix にも保存します。復元時はバックアップ以降の取り消しを再適用します。企業向け環境では必須です。",
+        "取り消し操作とその監査記録が発生するたびに、別ボリュームのディレクトリ、syslog://host:514、または s3://bucket/prefix といった外部の場所にも同時に書き込みます。復元時にはバックアップ以降の取り消しが再適用されます。エンタープライズ環境では必須です。",
     },
     "workspace.log": {
       label: "ログ形式",
       description:
-        "text は読みやすいテキスト行、json は収集用に時刻、レベル、メッセージ、マシン、役割、リクエスト ID を含むオブジェクトを 1 行ずつ出力します。",
+        "サーバーのログ出力形式です。text は人が読みやすいテキスト行、json はログ収集用に時刻、レベル、メッセージ、マシン、役割、リクエスト ID を含む JSON オブジェクトを 1 行ずつ出力します。",
       options: { json: "JSON", text: "テキスト" },
     },
     "workspace.logLevel": {
@@ -1365,22 +1370,22 @@ export default {
     "workspace.mcpAdministration": {
       label: "MCP 経由の管理",
       description:
-        "管理権限のあるアプリが MCP 経由で組織の設定、メンバー、アプリの権限を変更できます。オフの場合、MCP クライアントに管理機能を一切提供しません。",
+        "管理権限を付与されたアプリが MCP 経由で組織を管理（組織設定、メンバー、アプリの許可範囲の変更）できるようにします。オフの場合、MCP クライアントには管理機能を一切公開しません。",
     },
     "workspace.metrics": {
       label: "Prometheus メトリクス",
       description:
-        "Prometheus に /metrics で応答する専用リスナーの host:port（例 127.0.0.1:9464）です。入口からはアクセスできません。既定はオフです。",
+        "このプロセスが /metrics で Prometheus に応答するための専用リスナー（host:port、例: 127.0.0.1:9464）です。外部からのイングレス経由では到達できません。既定はオフです。",
     },
     "workspace.modelProxies": {
       label: "モデルプロキシのプロファイル",
       description:
-        "承認済みモデルプロキシ名と HTTP、HTTPS、SOCKS5 の URL を対応付ける JSON です。認証情報はサーバーにのみ保存します。",
+        "承認済みのモデルプロキシ名と HTTP、HTTPS、SOCKS5 アドレスをマッピングする JSON です。認証情報はサーバー内のみに保持されます。",
     },
     "workspace.metricsToken": {
       label: "メトリクストークン",
       description:
-        "Prometheus がメトリクスの取得に使う Bearer トークンです。未設定の場合、リスナーに接続できる人は誰でも読み取れます。",
+        "Prometheus がメトリクスの取得に使用する Bearer トークンです。未設定の場合、リスナーにアクセスできるユーザーは誰でも読み取れます。",
     },
     "workspace.modules": {
       label: "モジュール",
@@ -1436,7 +1441,8 @@ export default {
     },
     "workspace.nativeMail.testPeerAddr": {
       label: "メールテスト用の接続先アドレス",
-      description: "テストモードでリモート配信を模擬するための接続先の上書きです。ループバックのみ指定できます。",
+      description:
+        "テストモードで外部配信をシミュレートする際に使用する、ループバック用の接続先アドレス上書き設定です。",
     },
     "workspace.nativeMail.tlsCert": {
       label: "メールの TLS 証明書",
@@ -1473,17 +1479,17 @@ export default {
     "workspace.requestLifeDays": {
       label: "申請の有効日数",
       description:
-        "権限付与、確認、アクセス、例外の申請が決定を待つ日数です。期限後は次の決定者に回るか失効します。申請対象の有効期間とは別です（AGP-032）。",
+        "権限付与、確認、アクセス権限、例外の申請が承認者の判断を待つ日数です。期限を過ぎると次の承認者に引き継がれるか失効します。申請内容自体の有効期間とは異なります（AGP-032）。",
     },
     "workspace.roles": {
       label: "役割",
       description:
-        "api, collab, worker は任意の組み合わせ、gateway, live, search, exchange はそれぞれ単独で実行します。専用の exchange ノードは Office の入出力を処理します。未指定ならクラスター参加時の役割または最初の 3 つを使います。ows start --roles で設定します。",
+        "このプロセスで実行する役割です。api、collab、worker は任意の組み合わせで、gateway、live、search、exchange はそれぞれ単独で実行します。専用の exchange ノードは Office のインポート・エクスポート処理を担当します。未設定の場合は、クラスター参加時の役割、または api、collab、worker の 3 つを実行します。ows start --roles で設定できます。",
     },
     "workspace.s3.accessKeyId": {
       label: "アクセスキー ID",
       description:
-        "ストレージへのアクセスに使うキーの ID です。未指定の場合は AWS ツールが検出する認証情報を使用します。",
+        "オブジェクトストレージへのアクセスに使うキー ID です。未指定の場合は AWS の既定の認証情報を使用します。",
     },
     "workspace.s3.bucket": {
       label: "バケット",
@@ -1491,15 +1497,18 @@ export default {
     },
     "workspace.s3.endpoint": {
       label: "オブジェクトストレージのアドレス",
-      description: "S3 互換ストレージのアドレス（例 http://seaweedfs:8333）です。Amazon S3 の場合は空欄にします。",
+      description:
+        "S3 互換サービスのアドレス（例: http://seaweedfs:8333）です。Amazon S3 を使用する場合は空欄にします。",
     },
     "workspace.s3.pathStyle": {
       label: "パスでバケットを指定",
-      description: "URL のパスにバケット名を含めます。ストレージのアドレスを指定すると既定でオンになります。",
+      description:
+        "URL のパス部分にバケット名を含めます。オブジェクトストレージのアドレスを指定すると既定でオンになります。",
     },
     "workspace.s3.prefix": {
-      label: "キーのプレフィックス",
-      description: "書き込むすべてのキーの先頭に付け、複数のワークスペースでバケットを共有できるようにします。",
+      label: "オブジェクトキーのプレフィックス",
+      description:
+        "ワークスペースが書き込むすべてのオブジェクトキーの先頭に付与するプレフィックスです。複数のワークスペースで 1 つのバケットを共有する際に便利です。",
     },
     "workspace.s3.region": {
       label: "オブジェクトストレージのリージョン",
@@ -1507,7 +1516,7 @@ export default {
     },
     "workspace.s3.secretAccessKey": {
       label: "シークレットアクセスキー",
-      description: "上記のアクセスキーペアのシークレットです。",
+      description: "アクセスキー ID と対になるシークレットキーです。",
     },
     "workspace.secretKey": {
       label: "秘密鍵",
@@ -1517,27 +1526,27 @@ export default {
     "workspace.service.lanHttps": {
       label: "ローカルネットワークの HTTPS",
       description:
-        "インストール済みのシステムサービスを、登録済みプライベート IPv4 アドレスの HTTPS リスナーで起動します。",
+        "インストール済みのシステムサービスが、設定済みのローカルネットワーク IPv4 アドレスで HTTPS を提供するよう設定します。",
     },
     "workspace.servicesOff": {
       label: "無効なサービス",
       description:
-        "停止するサービスをモジュール ID（例 chat）で指定します。機能へのアクセスが拒否され、アプリがランチャーから消え、タスクが停止します。他の全サービスが依存し停止できないものは管理コンソールの概要に表示されます。",
+        "組織のメンバーが使用できないよう無効化するサービスをモジュール ID（例: chat）で指定します。該当する機能へのアクセスが拒否され、アプリランチャーから非表示になり、関連タスクも停止します。他のすべてのサービスが依存しているため無効化できないサービスは、管理コンソールの概要画面に表示されます。",
     },
     "workspace.startPage": {
       label: "スタートページ",
       description:
-        "ログイン後に開くアプリの ID（drive, chat, mail, calendar, tasks, meet, sites など）または会社のホーム（company）を指定します。未設定の場合、会社のホームが指定・公開済みで sites.home.landing がオンならそのホーム、それ以外はドライブを開きます。",
+        "ログイン後に開くページとして、アプリ ID（drive、chat、mail、calendar、tasks、meet、sites など）または会社のホーム（company）を指定します。未設定の場合は既定の動作となり、会社のホームが設定・公開済みで sites.home.landing が有効な場合は会社のホームを、それ以外の場合はドライブを開きます。",
     },
     "workspace.startPage.personal": {
       label: "メンバーがスタートページを選択できるようにする",
       description:
-        "「設定 › 全般」で各自がスタートページを選べます。オフにすると全員が組織またはグループの設定に従います。",
+        "メンバーが「設定 › 全般」で各自のスタートページを選択できるようにするかどうかを設定します。オフにすると、すべてのメンバーが組織またはグループの設定に従います。",
     },
     "workspace.storage": {
       label: "ストレージ",
       description:
-        "ファイルの内容をローカルのデータディレクトリまたは複数のマシンで共有する S3 互換オブジェクトストレージに保存します。",
+        "ファイルの内容を、ローカルのデータディレクトリ、または複数サーバーで共有する S3 互換オブジェクトストレージに保存します。",
       options: { local: "ローカルストレージ", s3: "S3 オブジェクトストレージ" },
     },
     "workspace.testing": {
@@ -1547,12 +1556,12 @@ export default {
     "workspace.trustedOrigins": {
       label: "信頼済みワークスペースアドレス",
       description:
-        "このワークスペースを利用できる追加の HTTP または HTTPS オリジンを完全一致で指定します。リンクとコールバックにはメインアドレスを使います。",
+        "このワークスペースへのアクセスを許可する追加の HTTP または HTTPS アドレスを完全一致で指定します。共有リンクやログインコールバックには引き続きメインアドレスが使用されます。",
     },
     "workspace.trustedProxies": {
       label: "信頼済みプロキシ",
       description:
-        "暗号化接続の確認時に X-Forwarded-Proto を信頼するリバースプロキシの IP アドレスまたは CIDR 範囲（例 127.0.0.1, 10.0.0.0/8）です。空欄では転送ヘッダーを信頼しません。",
+        "暗号化接続の確認時に X-Forwarded-Proto ヘッダーを信頼するリバースプロキシの IP アドレスまたは CIDR 範囲（例: 127.0.0.1、10.0.0.0/8）です。空欄の場合は、いずれの転送ヘッダーも信頼しません。",
     },
     "workspace.url": {
       label: "アドレス",
@@ -1560,17 +1569,17 @@ export default {
     },
     "workspace.webRoot": {
       label: "ウェブページ",
-      description: "ブラウザーに配信するビルド済みページです。未指定ならサーバーは API のみ提供します。",
+      description: "ブラウザに配信するビルド済みのページです。未指定の場合、サーバーは API のみを提供します。",
     },
     "workspace.webhooks.privateAddresses": {
       label: "プライベートネットワークへの配信",
       description:
-        "外部の購読とコールバックから社内のプライベートネットワーク（10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7）への配信を許可します。オフでは公開アドレスのみです。ループバックとクラウドのメタデータサービスが使うリンクローカルは常に拒否します。",
+        "外部の購読およびコールバックから、社内ネットワーク向けのプライベートアドレス（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16、fc00::/7）への配信を許可します。オフの場合はパブリックアドレスにのみ配信します。ループバックアドレスと、クラウドのメタデータサービスが使用するリンクローカルアドレスへの配信は常に拒否されます。",
     },
     "workspace.worker": {
       label: "ワーカープロセス",
       description:
-        "イベントの配信とタスク実行を担当します。embedded は API と同時に、off は API のみ、only はワーカーのみを実行します。キューは複数のプロセスで共有します。",
+        "このプロセスでイベント配信とタスク実行を行うかどうかを指定します。embedded は API と同じプロセスで実行、off は API のみ実行、only はワーカーのみを実行します。キューは複数のプロセス間で共有されます。",
       options: { embedded: "API と同じプロセスで実行", off: "API のみ", only: "ワーカーのみ" },
     },
     "workspace.workerInterval": {
@@ -1642,7 +1651,7 @@ export default {
     "workspace.brand.color": {
       label: "브랜드 색상",
       description:
-        "조직의 기본 색상을 #rrggbb 형식으로 지정합니다. 밝고 어두운 단계는 자동 생성됩니다. 글자색이나 배경색으로 쓸 때 읽기 어려우면 거부하고 측정된 대비를 표시합니다(4.5:1, WCAG 2.2). 비우면 원래 색상을 유지합니다.",
+        "조직의 기본 색상을 #rrggbb 형식으로 지정합니다. 밝고 어두운 단계는 자동으로 생성됩니다. 텍스트 색상이나 배경색으로 쓸 때 잘 보이지 않으면 적용이 거부되며 측정된 대비가 표시됩니다(4.5:1, WCAG 2.2). 비워 두면 원래 색상을 유지합니다.",
     },
     "workspace.brand.font": {
       label: "글꼴",
@@ -1673,15 +1682,15 @@ export default {
     "workspace.brand.sharedLogoDark": {
       label: "다크 테마 로고",
       description:
-        "어두운 모드의 공용 로고입니다. 하나만 올리면 두 테마에 모두 사용합니다. 기본 조직의 공용 로고는 공개됩니다.",
+        "다크 테마용 공용 로고입니다. 하나만 올리면 라이트·다크 테마에 모두 사용합니다. 기본 조직의 공용 로고는 공개됩니다.",
     },
     "workspace.brand.logoDark": {
       label: "다크 테마 헤더 로고",
-      description: "어두운 테마의 헤더 로고입니다. 비우면 일반 로고를 사용합니다.",
+      description: "다크 테마의 헤더 로고입니다. 비워 두면 일반 로고를 사용합니다.",
     },
     "workspace.brand.markDark": {
       label: "다크 테마 소형 로고",
-      description: "어두운 테마의 작은 아이콘입니다. 비우면 일반 아이콘을 사용합니다.",
+      description: "다크 테마의 작은 아이콘입니다. 비워 두면 일반 아이콘을 사용합니다.",
     },
     "workspace.brand.favicon": {
       label: "브라우저 탭 아이콘",
@@ -1693,7 +1702,7 @@ export default {
     },
     "workspace.brand.signInLogoDark": {
       label: "다크 테마 로그인 로고",
-      description: "어두운 테마의 시작 화면 로고입니다. 기본 조직 설정은 공개 로그인 페이지에도 적용됩니다.",
+      description: "다크 테마의 시작 화면 로고입니다. 기본 조직 설정은 공개 로그인 페이지에도 적용됩니다.",
     },
     "workspace.brand.productName": {
       label: "제품 이름",
@@ -1703,7 +1712,7 @@ export default {
     "workspace.brand.logo": {
       label: "헤더 로고",
       description:
-        "각 헤더의 계정 옆에 표시할 조직 로고입니다. admin.brand.image.set 명령이 워크스페이스에 저장된 비트맵 참조를 기록합니다. 정적 SVG는 PNG로 변환되며 아래 제한이 적용됩니다. 환경 변수로는 설정할 수 없습니다.",
+        "각 헤더의 계정 옆에 표시되는 조직 로고입니다. admin.brand.image.set으로 워크스페이스에 저장된 비트맵 이미지를 지정하며(정적 SVG는 업로드 시 PNG로 변환) 아래 제한이 적용됩니다. 환경 변수로는 설정할 수 없습니다.",
     },
     "workspace.brand.mark": {
       label: "소형 로고",
@@ -1729,16 +1738,17 @@ export default {
     "workspace.desktopPackages": {
       label: "데스크톱 앱",
       description:
-        "워크스페이스에서 데스크톱 앱을 직접 배포할 때 desktop.json과 서명, 설치 패키지를 두는 폴더입니다. 설정하지 않으면 이 릴리스에 맞는 앱을 프로젝트가 게시한 위치에서 받습니다.",
+        "워크스페이스에서 데스크톱 앱을 직접 배포할 때 desktop.json, 서명 파일, 설치 패키지를 두는 폴더입니다. 설정하지 않으면 현재 버전에 맞는 앱을 프로젝트 배포처에서 가져옵니다.",
     },
     "workspace.interface.pack": {
       label: "인터페이스 팩",
       description:
-        "조직 전체에 적용되는 레이아웃과 디자인입니다(예: google, slack). 공동작업자가 같은 레이아웃을 사용하도록 그룹이나 개인이 재정의할 수 없습니다.",
+        "조직 전체에 적용되는 레이아웃과 디자인입니다(예: google, slack). 공동작업자가 모두 일관된 화면 구조를 볼 수 있도록 그룹이나 개인이 임의로 변경할 수 없습니다.",
     },
     "workspace.interface.theme": {
       label: "화면 테마",
-      description: "개인 색상 설정입니다. system은 기기를 따르고 light는 밝게, dark는 어둡게 유지합니다.",
+      description:
+        "개인의 화면 테마 설정입니다. system은 시스템 설정을 따르고, light는 밝게, dark는 어둡게 표시합니다.",
       options: { system: "시스템 설정 따르기", light: "밝게", dark: "어둡게" },
     },
     "workspace.interface.palette": {
@@ -1759,11 +1769,11 @@ export default {
     "workspace.bus": {
       label: "메시지 버스",
       description:
-        "단일 컴퓨터에서는 기본적으로 메모리를 사용합니다. 클러스터에서는 redis:// 또는 rediss://로 시작하는 공유 Redis 또는 호환 Valkey 주소를 사용하세요. 노드는 쉼표로 구분합니다. 주소에 비밀번호가 포함될 수 있습니다.",
+        "단일 서버에서는 기본적으로 메모리 버스를 사용합니다. 클러스터에서는 redis:// 또는 rediss://로 시작하는 공유 Redis 또는 호환 Valkey 주소를 사용하세요. 노드는 쉼표로 구분합니다. 주소에 비밀번호가 포함될 수 있습니다.",
     },
     "workspace.chatBatchReads": {
       label: "채팅 읽음 표시 일괄 처리",
-      description: "독립적인 읽음 표시를 하나의 PostgreSQL 트랜잭션에서 처리하는 실험적 기능입니다.",
+      description: "독립적인 읽음 표시를 하나의 PostgreSQL 트랜잭션으로 일괄 처리하는 실험적 기능입니다.",
     },
     "workspace.chatWriters": {
       label: "채팅 쓰기 프로세스 수",
@@ -1816,7 +1826,7 @@ export default {
     },
     "workspace.ocrPort": {
       label: "로컬 OCR 포트",
-      description: "선택적 OCR 서비스가 이 컴퓨터의 루프백 주소에서 수신 대기하는 포트입니다.",
+      description: "선택적 OCR 서비스가 로컬 루프백 주소에서 수신 대기하는 포트입니다.",
     },
     "workspace.ocrRegion": {
       label: "로컬 OCR 처리 리전",
@@ -1830,14 +1840,14 @@ export default {
     "workspace.databaseFailoverWait": {
       label: "장애 조치 대기 시간",
       description:
-        "장애 조치 중 PostgreSQL 기본 서버를 기다리는 시간(초)입니다. 시간이 지나면 호출이 거부되며 재시도할 수 있습니다.",
+        "장애 조치 중 PostgreSQL 기본 서버를 기다리는 시간(초)입니다. 시간이 지나면 요청이 거부되며 다시 시도할 수 있습니다.",
     },
     "workspace.databasePool": {
       label: "PostgreSQL 연결 수",
       description: "각 프로세스가 유지하는 최대 PostgreSQL 연결 수입니다.",
     },
     "workspace.databaseReplicaUrl": {
-      label: "PostgreSQL 복제본 주소",
+      label: "PostgreSQL 읽기 복제본 주소",
       description: "보고서 등 약간의 지연을 허용하는 조회용 PostgreSQL 읽기 복제본 주소입니다. 비밀번호가 포함됩니다.",
     },
     "workspace.databaseUrl": {
@@ -1847,7 +1857,7 @@ export default {
     "workspace.feedbackIssueToken": {
       label: "피드백 이슈 토큰",
       description:
-        "제품 피드백을 복제할 때 WORKSPACE_FEEDBACK_ISSUE_URL로 보내는 선택적 Bearer 토큰입니다. 로그에 기록하거나 클라이언트에 반환하지 않습니다.",
+        "제품 피드백을 동기화할 때 WORKSPACE_FEEDBACK_ISSUE_URL로 보내는 선택적 Bearer 토큰입니다. 로그에 기록하거나 클라이언트에 반환하지 않습니다.",
     },
     "workspace.feedbackIssueUrl": {
       label: "피드백 이슈 웹훅",
@@ -1867,7 +1877,7 @@ export default {
     "workspace.events.storageDays": {
       label: "작업 활동 보관 기간",
       description:
-        "업무 홈 기록과 전달된 이벤트의 보관 기간입니다. 단축하면 다음 정리 때 오래된 이벤트가 영구 삭제되며 연장해도 복구되지 않습니다. 감사 기록과 구독 재생에는 별도 규칙이 적용됩니다.",
+        "업무 홈 기록과 전달된 이벤트의 보관 기간입니다. 기간을 줄이면 다음 정리 시 만료된 이벤트가 영구 삭제되며, 기간을 늘려도 이미 정리된 기록은 복구되지 않습니다. 감사 로그와 구독 다시 읽기에는 별도 규칙이 적용됩니다.",
       options: { "30": "30일", "90": "90일", "180": "180일", "365": "365일" },
     },
     "workspace.events.retentionDays": {
@@ -1886,12 +1896,12 @@ export default {
     "workspace.journal": {
       label: "취소 저널",
       description:
-        "취소와 감사 기록을 즉시 컴퓨터 외부의 다른 볼륨 디렉터리, syslog://host:514 또는 s3://bucket/prefix에도 저장합니다. 복원 시 백업 이후의 취소를 다시 적용합니다. 엔터프라이즈 배포에 필수입니다.",
+        "취소와 감사 기록을 즉시 외부 위치(다른 볼륨의 디렉터리, syslog://host:514 또는 s3://bucket/prefix)에도 저장합니다. 복원 시 백업 이후의 취소 내역을 다시 적용합니다. 엔터프라이즈 배포에서는 필수입니다.",
     },
     "workspace.log": {
       label: "로그 형식",
       description:
-        "text는 사람이 읽기 쉬운 줄로 기록하고 json은 수집기용으로 시간, 수준, 메시지, 컴퓨터, 역할, 요청 ID가 포함된 객체를 한 줄에 하나씩 기록합니다.",
+        "text는 사람이 읽기 쉬운 줄 단위로 기록하고 json은 로그 수집기용으로 시간, 수준, 메시지, 머신, 역할, 요청 ID가 포함된 객체를 한 줄에 하나씩 기록합니다.",
       options: { json: "JSON", text: "텍스트" },
     },
     "workspace.logLevel": {
@@ -1952,11 +1962,11 @@ export default {
     },
     "workspace.nativeMail.internalSecret": {
       label: "네이티브 메일 내부 보안 비밀",
-      description: "API 서버와 `open-workspace-mail`이 공유하는 Bearer 비밀 값입니다.",
+      description: "API 서버와 `open-workspace-mail`이 공유하는 Bearer 보안 비밀입니다.",
     },
     "workspace.nativeMail.proxyProtocol": {
       label: "메일 PROXY 프로토콜",
-      description: "`open-workspace-mail` 외부 수신기에서 HAProxy PROXY 프로토콜 헤더를 기대할지 정합니다.",
+      description: "`open-workspace-mail` 외부 수신기에서 HAProxy PROXY 프로토콜 헤더를 사용할지 설정합니다.",
     },
     "workspace.nativeMail.rspamdFailMode": {
       label: "Rspamd 장애 처리 방식",
@@ -1968,7 +1978,7 @@ export default {
       description: "`open-workspace-mail`에서 사용하는 선택적 Rspamd 보조 서비스 URL입니다.",
     },
     "workspace.nativeMail.smtpBind": {
-      label: "수신 SMTP 바인딩 주소",
+      label: "메일 SMTP 수신 대기 주소",
       description: "`open-workspace-mail`에서 수신 SMTP 메일을 받는 주소입니다.",
     },
     "workspace.nativeMail.submissionBind": {
@@ -1997,7 +2007,7 @@ export default {
     },
     "workspace.oidc.domains": {
       label: "허용된 도메인",
-      description: "이 도메인 중 하나에서 확인된 이메일 주소가 있는 사용자만 로그인할 수 있습니다.",
+      description: "이 도메인 중 하나의 확인된 이메일 주소를 사용하는 사용자만 로그인할 수 있습니다.",
     },
     "workspace.oidc.issuer": {
       label: "OpenID Connect 공급자",
@@ -2019,11 +2029,11 @@ export default {
     "workspace.roles": {
       label: "역할",
       description:
-        "api, collab, worker는 조합할 수 있고 gateway, live, search, exchange는 각각 단독 실행합니다. 전용 exchange 노드가 Office 가져오기와 내보내기를 처리합니다. 설정하지 않으면 클러스터 참여 시 역할이나 첫 세 역할을 사용합니다. ows start --roles 명령으로 설정하세요.",
+        "api, collab, worker는 조합할 수 있고 gateway, live, search, exchange는 각각 단독 실행합니다. 전용 exchange 노드가 Office 가져오기와 내보내기를 처리합니다. 설정하지 않으면 클러스터 참여 시 지정된 역할 또는 앞의 세 역할(api, collab, worker)을 모두 사용합니다. ows start --roles 명령으로 설정하세요.",
     },
     "workspace.s3.accessKeyId": {
       label: "액세스 키 ID",
-      description: "스토리지에 접근할 키의 ID입니다. 비워 두면 AWS 도구가 찾은 기본 인증 정보를 사용합니다.",
+      description: "스토리지에 접근할 키의 ID입니다. 비워 두면 AWS 기본 인증 정보를 사용합니다.",
     },
     "workspace.s3.bucket": {
       label: "버킷",
@@ -2069,13 +2079,13 @@ export default {
         "로그인 후 열 앱 ID(예: drive, chat, mail, calendar, tasks, meet, sites) 또는 회사 홈(company)을 지정합니다. 비워 두면 회사 홈이 지정 및 게시되고 sites.home.landing이 켜진 경우 회사 홈을, 그 외에는 드라이브를 엽니다.",
     },
     "workspace.startPage.personal": {
-      label: "멤버의 시작 페이지 선택 허용",
+      label: "구성원의 시작 페이지 선택 허용",
       description:
         "설정 › 일반에서 각자 시작 페이지를 선택할 수 있습니다. 끄면 모두 조직 또는 그룹의 시작 페이지를 사용합니다.",
     },
     "workspace.storage": {
-      label: "저장용량",
-      description: "파일 내용을 로컬 데이터 디렉터리 또는 여러 컴퓨터가 공유하는 S3 호환 객체 스토리지에 저장합니다.",
+      label: "파일 스토리지",
+      description: "파일 내용을 로컬 데이터 디렉터리 또는 여러 서버가 공유하는 S3 호환 객체 스토리지에 저장합니다.",
       options: { local: "로컬 스토리지", s3: "S3 객체 스토리지" },
     },
     "workspace.testing": {
@@ -2109,7 +2119,7 @@ export default {
       label: "백그라운드 작업자",
       description:
         "이벤트를 전달하고 작업을 실행합니다. embedded는 API와 함께, off는 API만, only는 작업자만 실행합니다. 여러 프로세스가 대기열을 공유합니다.",
-      options: { embedded: "API와 같은 프로세스에서 실행", off: "API만", only: "작업자만" },
+      options: { embedded: "API와 같은 프로세스에서 실행", off: "API만 실행", only: "작업자만 실행" },
     },
     "workspace.workerInterval": {
       label: "작업자 폴링 간격",
@@ -2264,7 +2274,7 @@ export default {
     "workspace.brand.name": {
       label: "Nom de la marque",
       description:
-        "Nom de l’organisation affiché à côté du logo ou à sa place en son absence. Maximum 200 caractères. Si vide, seuls les noms de l’espace s’affichent.",
+        "Nom de l’organisation affiché à côté du logo ou à sa place en son absence. Maximum 200 caractères. Si vide, seul le nom de l’espace de travail s’affiche.",
     },
     "workspace.brand.navigation": {
       label: "Liens de navigation",
@@ -2312,7 +2322,7 @@ export default {
     "workspace.bus": {
       label: "Bus de messages",
       description:
-        "Une machine seule utilise par défaut la mémoire. Pour un cluster, partagez une adresse Redis ou Valkey compatible en redis:// ou rediss://. Séparez les nœuds par des virgules. L’adresse peut contenir un mot de passe.",
+        "Une machine seule utilise par défaut le bus en mémoire. Pour un cluster, utilisez en commun une adresse Redis ou Valkey compatible en redis:// ou rediss://. Séparez les nœuds par des virgules. L’adresse peut contenir un mot de passe.",
     },
     "workspace.chatBatchReads": {
       label: "Regrouper les marques de lecture du chat",
@@ -2337,7 +2347,7 @@ export default {
     "workspace.liveDirect": {
       label: "Distribution directe en temps réel",
       description:
-        "Achemine les événements privés et les messages individuels vers les canaux des destinataires. Activez uniquement après la mise à niveau de tous les processus du cluster.",
+        "Achemine les événements privés et les messages individuels vers les canaux des destinataires. À n’activer qu’après la mise à niveau de tous les processus du cluster.",
     },
     "workspace.liveRouter": {
       label: "Index des abonnements en temps réel",
@@ -2591,7 +2601,7 @@ export default {
     "workspace.roles": {
       label: "Rôles",
       description:
-        "Combinez api, collab, worker ou exécutez un seul rôle parmi gateway, live, search, exchange. Le nœud exchange dédié gère les imports et exports Office. Par défaut, les rôles choisis à l’entrée dans le cluster ou les trois premiers sont utilisés. Réglez avec ows start --roles.",
+        "Combinez api, collab, worker ou exécutez un seul rôle parmi gateway, live, search, exchange. Le nœud exchange dédié gère les imports et exports Office. Par défaut, les rôles choisis à l’entrée dans le cluster ou les trois premiers sont utilisés. Défini via ows start --roles.",
     },
     "workspace.s3.accessKeyId": {
       label: "ID de clé d’accès",
@@ -2698,11 +2708,11 @@ export default {
       description: "Optionaler Pfad zur Programmdatei des nativen Dienstes OWS Phone.",
     },
     "workspace.phoneSipBind": {
-      label: "SIP-Lauschadresse",
+      label: "SIP-Bindeadresse",
       description: "Lokale UDP-Adresse und Port für vertrauenswürdige SIP-Verbindungen.",
     },
     "workspace.phoneTlsBind": {
-      label: "Sichere SIP-Lauschadresse",
+      label: "Sichere SIP-Bindeadresse",
       description: "Optionale lokale Adresse und Port für eingehende SIP-Verbindungen über TLS.",
     },
     "workspace.phoneTlsCert": {
@@ -2737,7 +2747,7 @@ export default {
     "workspace.phonePorts": {
       label: "UDP-Ports für Telefonie",
       description:
-        "Optionaler Bereich der UDP-Ports für Medien. Trenne die erste und letzte Portnummer durch einen Bindestrich.",
+        "Optionaler Bereich der UDP-Ports für Medien. Trennen Sie die erste und letzte Portnummer durch einen Bindestrich.",
     },
     "workspace.androidApps": {
       label: "Android-Apps",
@@ -2752,7 +2762,7 @@ export default {
     "workspace.auth": {
       label: "Anmeldeverfahren",
       description:
-        "local für einen persönlichen Arbeitsbereich, oidc für die Anmeldung über den Identitätsanbieter der Firma oder accounts für vom Arbeitsbereich verwaltete Konten.",
+        "local für einen persönlichen Arbeitsbereich, oidc für die Anmeldung über den Identitätsanbieter des Unternehmens oder accounts für vom Arbeitsbereich verwaltete Konten.",
       options: {
         local: "Persönlicher Arbeitsbereich",
         oidc: "Unternehmensanmeldung (OIDC)",
@@ -2826,17 +2836,17 @@ export default {
     "workspace.brand.logo": {
       label: "Logo für die Kopfzeile",
       description:
-        "Organisationslogo neben dem Konto in jeder Kopfzeile. admin.brand.image.set speichert den Verweis auf eine Rastergrafik im Arbeitsbereich. Statische SVG werden in PNG umgewandelt. Die folgenden Grenzen gelten. Nicht per Umgebungsvariable einstellbar.",
+        "Organisationslogo neben dem Konto in jeder Kopfzeile. admin.brand.image.set speichert den Verweis auf eine Rastergrafik im Arbeitsbereich. Statische SVG-Dateien werden in PNG umgewandelt. Es gelten die unten stehenden Grenzwerte. Nicht per Umgebungsvariable einstellbar.",
     },
     "workspace.brand.mark": {
       label: "Kompaktes Logo",
       description:
-        "Kleines, fast quadratisches Bild, wenn das Logo etwa im mobilen Kopfbereich nicht passt. Speicherung und Grenzen wie beim Logo.",
+        "Kleines, fast quadratisches Bild, wenn das Logo etwa im mobilen Kopfbereich nicht passt. Speicherung und Grenzwerte wie beim Logo.",
     },
     "workspace.brand.name": {
       label: "Markenname",
       description:
-        "Organisationsname neben dem Logo oder an dessen Stelle, wenn es fehlt. Höchstens 200 Zeichen. Ohne Angabe erscheinen nur die Namen des Arbeitsbereichs.",
+        "Organisationsname neben dem Logo oder an dessen Stelle, wenn es fehlt. Höchstens 200 Zeichen. Ohne Angabe erscheint nur der Name des Arbeitsbereichs.",
     },
     "workspace.brand.navigation": {
       label: "Navigationslinks",
@@ -2954,7 +2964,7 @@ export default {
     "workspace.searchEngine": {
       label: "Stichwortsuche",
       description:
-        "Den integrierten Tantivy-Index nutzen, die Datenbank direkt durchsuchen oder Anfragen an eigene Suchknoten senden.",
+        "Den integrierten Tantivy-Index nutzen, die Arbeitsbereichsdatenbank direkt durchsuchen oder Anfragen an dedizierte Suchknoten senden.",
       options: {
         tantivy: "Integrierter Tantivy-Index",
         database: "Arbeitsbereichsdatenbank",
@@ -2962,16 +2972,16 @@ export default {
       },
     },
     "workspace.databaseFailoverWait": {
-      label: "Wartezeit bei Ausfallsicherung",
+      label: "Failover-Wartezeit",
       description:
-        "Wartezeit in Sekunden auf den primären PostgreSQL-Server beim Failover. Danach wird der Aufruf mit Wiederholungsmöglichkeit abgelehnt.",
+        "Wartezeit in Sekunden auf den primären PostgreSQL-Server beim Failover. Danach wird der Aufruf abgelehnt und kann wiederholt werden.",
     },
     "workspace.databasePool": {
       label: "PostgreSQL-Verbindungen",
       description: "Maximale Anzahl offener PostgreSQL-Verbindungen pro Prozess.",
     },
     "workspace.databaseReplicaUrl": {
-      label: "Adresse des PostgreSQL-Replikats",
+      label: "Adresse des PostgreSQL-Lesereplikats",
       description:
         "Adresse des PostgreSQL-Lesereplikats für Berichte und andere Abfragen, die leichte Verzögerungen zulassen. Sie enthält ein Passwort.",
     },
@@ -2995,7 +3005,7 @@ export default {
         "Sekunden, die ein Prozess beim Beenden auf laufende Anfragen und Aufgaben wartet, bevor er übrige Aufgaben an andere Hintergrundprozesse abgibt.",
     },
     "workspace.embedOrigins": {
-      label: "Ursprünge für eingebettete Portale",
+      label: "Ursprünge für das Einbetten in Portale",
       description:
         "Exakte HTTPS-Ursprünge, die Dateiauswahl und Editor der Organisation einbetten dürfen. Lokale Entwicklungsserver dürfen HTTP über Loopback nutzen.",
     },
@@ -3008,7 +3018,7 @@ export default {
     "workspace.events.retentionDays": {
       label: "Abruffrist für vergangene Ereignisse",
       description:
-        "Tage, in denen Apps oder Administratoren verpasste Organisationsereignisse eines Abonnements ab einem Cursor erneut abrufen können.",
+        "Zeitraum in Tagen, für den Apps oder Administratoren verpasste Organisationsereignisse eines Abonnements ab einem Cursor erneut abrufen können.",
     },
     "workspace.gateway.tlsCertificate": {
       label: "Gateway-Zertifikat",
@@ -3022,7 +3032,7 @@ export default {
     "workspace.journal": {
       label: "Widerrufsprotokoll",
       description:
-        "Jeder Widerruf und sein Prüfprotokoll werden sofort extern in einem Verzeichnis auf einem anderen Volume, unter syslog://host:514 oder s3://bucket/prefix gespeichert. Beim Wiederherstellen werden neuere Widerrufe als die Sicherung erneut angewendet. Für Unternehmensinstallationen erforderlich.",
+        "Jeder Widerruf und sein Prüfprotokoll werden sofort extern in einem Verzeichnis auf einem anderen Volume, unter syslog://host:514 oder s3://bucket/prefix gespeichert. Beim Wiederherstellen werden alle Widerrufe erneut angewendet, die neuer als die Sicherung sind. Für Unternehmensinstallationen erforderlich.",
     },
     "workspace.log": {
       label: "Protokollformat",
@@ -3048,7 +3058,7 @@ export default {
     "workspace.metrics": {
       label: "Prometheus-Metriken",
       description:
-        "Adresse host:port des eigenen Listeners für Prometheus unter /metrics, etwa 127.0.0.1:9464. Über den Eingang nicht erreichbar. Standardmäßig aus.",
+        "Adresse host:port des eigenen Listeners für Prometheus unter /metrics, etwa 127.0.0.1:9464. Über den Ingress nicht erreichbar. Standardmäßig aus.",
     },
     "workspace.modelProxies": {
       label: "Proxyprofile für Modelle",
@@ -3083,7 +3093,7 @@ export default {
       description: "Basis-URL für Rückrufe von `open-workspace-mail` an `/internal/mail-gateway/v1/*`.",
     },
     "workspace.nativeMail.imapBind": {
-      label: "IMAP-Lauschadresse für E-Mail",
+      label: "IMAP-Listen-Adresse für E-Mail",
       description: "Adresse, an der `open-workspace-mail` auf IMAP-Verbindungen wartet.",
     },
     "workspace.nativeMail.internalSecret": {
@@ -3105,11 +3115,11 @@ export default {
       description: "Optionale URL des Rspamd-Begleitdienstes für `open-workspace-mail`.",
     },
     "workspace.nativeMail.smtpBind": {
-      label: "Lauschadresse für eingehendes SMTP",
+      label: "Listen-Adresse für eingehendes SMTP",
       description: "Adresse, an der `open-workspace-mail` eingehende SMTP-Nachrichten annimmt.",
     },
     "workspace.nativeMail.submissionBind": {
-      label: "Lauschadresse für die E-Mail-Einlieferung",
+      label: "Listen-Adresse für die E-Mail-Einlieferung",
       description: "Adresse für die authentifizierte SMTP-Einlieferung bei `open-workspace-mail`.",
     },
     "workspace.nativeMail.testPeerAddr": {
@@ -3138,7 +3148,7 @@ export default {
       description: "Nur Personen mit bestätigter E-Mail-Adresse einer dieser Domains können sich anmelden.",
     },
     "workspace.oidc.issuer": {
-      label: "OpenID Connect-Anbieter",
+      label: "OpenID-Connect-Anbieter",
       description: "Identitätsanbieter für die Anmeldung.",
     },
     "workspace.oidc.name": {
@@ -3174,7 +3184,7 @@ export default {
     },
     "workspace.s3.pathStyle": {
       label: "Bucket im Pfad",
-      description: "Setzt den Bucket-Namen in den URL-Pfad. Bei angegebener Speicheradresse standardmäßig ein.",
+      description: "Setzt den Bucket-Namen in den URL-Pfad. Bei angegebener Speicheradresse standardmäßig aktiviert.",
     },
     "workspace.s3.prefix": {
       label: "Schlüsselpräfix",
@@ -3214,7 +3224,7 @@ export default {
         "Erlaubt die persönliche Startseitenwahl unter Einstellungen › Allgemein. Sonst gilt für alle die Startseite der Organisation oder Gruppe.",
     },
     "workspace.storage": {
-      label: "Speicherplatz",
+      label: "Dateispeicher",
       description:
         "Dateiinhalte im lokalen Datenverzeichnis oder in einem von mehreren Rechnern genutzten S3-kompatiblen Objektspeicher ablegen.",
       options: { local: "Lokaler Speicher", s3: "S3-Objektspeicher" },
@@ -3231,7 +3241,7 @@ export default {
     "workspace.trustedProxies": {
       label: "Vertrauenswürdige Proxys",
       description:
-        "IP-Adressen oder CIDR-Bereiche von Reverse-Proxys, deren X-Forwarded-Proto bei der Verschlüsselungsprüfung vertraut wird (etwa 127.0.0.1, 10.0.0.0/8). Leer sind keine weitergeleiteten Header vertrauenswürdig.",
+        "IP-Adressen oder CIDR-Bereiche von Reverse-Proxys, deren X-Forwarded-Proto bei der Verschlüsselungsprüfung vertraut wird (etwa 127.0.0.1, 10.0.0.0/8). Bleibt das Feld leer, wird keinem weitergeleiteten Header vertraut.",
     },
     "workspace.url": {
       label: "Adresse",
@@ -3306,17 +3316,17 @@ export default {
     "workspace.androidApps": {
       label: "Aplicaciones Android",
       description:
-        "Aplicaciones Android que abren enlaces del espacio. Indica el paquete y la huella SHA-256 del certificado de firma, por ejemplo com.example.workspace@AB:CD:….",
+        "Aplicaciones Android que abren enlaces del espacio de trabajo. Indica el paquete y la huella SHA-256 del certificado de firma, por ejemplo com.example.workspace@AB:CD:….",
     },
     "workspace.appleApps": {
       label: "Aplicaciones iOS",
       description:
-        "Aplicaciones iOS que abren enlaces del espacio. Indica el ID de equipo y el ID del paquete, por ejemplo ABCDE12345.com.example.workspace.",
+        "Aplicaciones iOS que abren enlaces del espacio de trabajo. Indica el ID de equipo y el ID del paquete, por ejemplo ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
       label: "Método de acceso",
       description:
-        "Usa local para un espacio personal, oidc para el proveedor de identidad de la empresa o accounts para cuentas gestionadas por el espacio.",
+        "Usa local para un espacio personal, oidc para el proveedor de identidad de la empresa o accounts para cuentas gestionadas por el espacio de trabajo.",
       options: {
         local: "Espacio personal",
         oidc: "Acceso de empresa (OIDC)",
@@ -3326,18 +3336,18 @@ export default {
     "workspace.brand.color": {
       label: "Color de la marca",
       description:
-        "Color principal de la organización en #rrggbb. Se calculan tonos más claros y oscuros. Si dificulta la lectura como texto o fondo, se rechaza y se muestra el contraste medido (4.5:1, WCAG 2.2). En blanco conserva el color original.",
+        "Color principal de la organización en #rrggbb. Se calculan tonos más claros y oscuros. Si dificulta la lectura como texto o fondo, se rechaza y se muestra el contraste medido (4.5:1, WCAG 2.2). Si se deja vacío, conserva el color original.",
     },
     "workspace.brand.font": {
       label: "Fuente",
       description:
-        "default conserva la fuente de la interfaz, system usa la del dispositivo y serif una con remates del dispositivo. Nunca se descargan fuentes de otros sitios.",
+        "default conserva la fuente de la interfaz, system usa la del dispositivo y serif utiliza una fuente con serifa del dispositivo. Nunca se descargan fuentes de otros sitios.",
       options: { default: "Predeterminado de la interfaz", system: "Fuente del dispositivo", serif: "Con serifa" },
     },
     "workspace.brand.imageHeight": {
       label: "Altura máxima de imagen de marca",
       description:
-        "Altura máxima del logotipo o icono en píxeles. Por defecto 132, como al mostrar logotipos personalizados en Google Workspace.",
+        "Altura máxima del logotipo o icono en píxeles. Por defecto es 132, como al mostrar logotipos personalizados en Google Workspace.",
     },
     "workspace.brand.imageKilobytes": {
       label: "Tamaño máximo de imagen de marca",
@@ -3347,7 +3357,7 @@ export default {
     "workspace.brand.imageWidth": {
       label: "Ancho máximo de imagen de marca",
       description:
-        "Ancho máximo del logotipo o icono en píxeles. Por defecto 320, como al mostrar logotipos personalizados en Google Workspace.",
+        "Ancho máximo del logotipo o icono en píxeles. Por defecto es 320, como al mostrar logotipos personalizados en Google Workspace.",
     },
     "workspace.brand.sharedLogo": {
       label: "Logotipo del tema claro",
@@ -3370,27 +3380,27 @@ export default {
     "workspace.brand.favicon": {
       label: "Icono de la pestaña del navegador",
       description:
-        "Icono de las pestañas del navegador. El ajuste de la organización predeterminada también se aplica al acceso público.",
+        "Icono de las pestañas del navegador. La configuración de la organización predeterminada también se aplica al acceso público.",
     },
     "workspace.brand.signInLogo": {
       label: "Logotipo de inicio de sesión",
       description:
-        "Logotipo de las páginas de entrada. El ajuste de la organización predeterminada también se aplica al acceso público.",
+        "Logotipo de las páginas de acceso. La configuración de la organización predeterminada también se aplica al acceso público.",
     },
     "workspace.brand.signInLogoDark": {
       label: "Logotipo de inicio de sesión del tema oscuro",
       description:
-        "Logotipo de las páginas de entrada en modo oscuro. El ajuste de la organización predeterminada también se aplica al acceso público.",
+        "Logotipo de las páginas de acceso en modo oscuro. La configuración de la organización predeterminada también se aplica al acceso público.",
     },
     "workspace.brand.productName": {
       label: "Nombre del producto",
       description:
-        "Nombre del producto en títulos y páginas de entrada. El ajuste de la organización predeterminada también se aplica al acceso público.",
+        "Nombre del producto en títulos y páginas de acceso. La configuración de la organización predeterminada también se aplica al acceso público.",
     },
     "workspace.brand.logo": {
       label: "Logotipo de la cabecera",
       description:
-        "Logotipo junto a la cuenta en cada encabezado. admin.brand.image.set guarda la referencia a una imagen de mapa de bits del espacio sujeta a los límites siguientes. Los SVG estáticos se convierten a PNG. No se configura mediante variables de entorno.",
+        "Logotipo junto a la cuenta en cada encabezado. admin.brand.image.set guarda la referencia a una imagen de mapa de bits del espacio de trabajo sujeta a los límites siguientes. Los SVG estáticos se convierten a PNG. No se configura mediante variables de entorno.",
     },
     "workspace.brand.mark": {
       label: "Logotipo compacto",
@@ -3400,23 +3410,23 @@ export default {
     "workspace.brand.name": {
       label: "Nombre de la marca",
       description:
-        "Nombre de la organización junto al logotipo o en su lugar si no lo hay. Máximo 200 caracteres. Si se omite, solo aparecen los nombres del espacio.",
+        "Nombre de la organización junto al logotipo o en su lugar si no lo hay. Máximo 200 caracteres. Si se omite, solo aparece el nombre del espacio de trabajo.",
     },
     "workspace.brand.navigation": {
       label: "Enlaces de navegación",
       description:
-        "Enlaces del lanzador en orden, con etiqueta, barra vertical y dirección (Intranet|https://intranet.example). Hasta 12 páginas del espacio (#/…) o direcciones https.",
+        "Enlaces del lanzador en orden, con etiqueta, barra vertical y dirección (Intranet|https://intranet.example). Hasta 12 páginas del espacio de trabajo (#/…) o direcciones https.",
     },
     "workspace.brand.shape": {
       label: "Forma de las esquinas",
       description:
-        "default conserva las esquinas de la interfaz, soft las redondea ligeramente y square las deja rectas. Los retratos siguen siendo circulares.",
+        "default conserva las esquinas de la interfaz, soft las redondea ligeramente y square las deja rectas. Los avatares siguen siendo circulares.",
       options: { default: "Predeterminado de la interfaz", soft: "Ligeramente redondeadas", square: "Rectas" },
     },
     "workspace.desktopPackages": {
       label: "Aplicación de escritorio",
       description:
-        "Carpeta con desktop.json, su firma y los paquetes de instalación de la aplicación de escritorio, si el espacio los distribuye por su cuenta. Sin ella, la aplicación correspondiente a esta versión se obtiene de donde la publica el proyecto.",
+        "Carpeta con desktop.json, su firma y los paquetes de instalación de la aplicación de escritorio, si el espacio de trabajo los distribuye por su cuenta. Sin ella, la aplicación correspondiente a esta versión se obtiene de donde la publica el proyecto.",
     },
     "workspace.interface.pack": {
       label: "Paquete de interfaz",
@@ -3448,7 +3458,7 @@ export default {
     "workspace.bus": {
       label: "Bus de mensajes",
       description:
-        "En un equipo se usa la memoria por defecto. En un clúster usa una dirección compartida de Redis o Valkey compatible con redis:// o rediss://. Separa los nodos con comas. La dirección puede incluir una contraseña.",
+        "En un solo equipo se usa el bus en memoria por defecto. En un clúster, usa una dirección compartida de Redis o Valkey compatible con redis:// o rediss://. Separa los nodos con comas. La dirección puede incluir una contraseña.",
     },
     "workspace.chatBatchReads": {
       label: "Agrupar marcas de lectura del chat",
@@ -3482,7 +3492,7 @@ export default {
     "workspace.configFile": {
       label: "Archivo de implementación",
       description:
-        "Archivo JSON con ajustes por clave. Se lee antes de las variables de entorno, que tienen prioridad.",
+        "Archivo JSON de configuración por clave. Se lee antes de las variables de entorno, que tienen prioridad.",
     },
     "workspace.coversUrl": {
       label: "Dirección del servicio de portadas",
@@ -3502,7 +3512,7 @@ export default {
     "workspace.dataSync.sqliteDirs": {
       label: "Directorios de sincronización de datos SQLite",
       description:
-        "Lista opcional de directorios permitidos para la sincronización SQLite de la organización y los departamentos. El directorio de datos del espacio siempre está bloqueado.",
+        "Lista opcional de directorios permitidos para la sincronización SQLite de la organización y los departamentos. El directorio de datos del espacio de trabajo siempre está bloqueado.",
     },
     "workspace.database": {
       label: "Base de datos",
@@ -3604,12 +3614,12 @@ export default {
     "workspace.mailBackupDir": {
       label: "Directorio del archivo de correo",
       description:
-        "Directorio opcional de archivo o copia de correo incluido en copias en línea y restaurado con los datos del espacio.",
+        "Directorio opcional de archivo o copia de seguridad de correo incluido en las copias en línea y restaurado con los datos del espacio de trabajo.",
     },
     "workspace.mcpAdministration": {
       label: "Administración por MCP",
       description:
-        "Permite a las apps autorizadas cambiar por MCP los ajustes de la organización, sus miembros y los permisos de las apps. Si se desactiva, los clientes MCP no disponen de funciones administrativas.",
+        "Permite a las apps autorizadas cambiar por MCP la configuración de la organización, sus miembros y los permisos de las apps. Si se desactiva, los clientes MCP no disponen de funciones administrativas.",
     },
     "workspace.metrics": {
       label: "Métricas de Prometheus",
@@ -3637,7 +3647,7 @@ export default {
     "workspace.nativeMail.endpoint": {
       label: "Punto de conexión del correo nativo",
       description:
-        "Dirección de conexión del espacio a `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
+        "Dirección de conexión del espacio de trabajo con `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
     },
     "workspace.nativeMail.engine": {
       label: "Motor de correo",
@@ -3722,7 +3732,7 @@ export default {
     "workspace.roles": {
       label: "Roles",
       description:
-        "Combina api, collab, worker o ejecuta un solo rol entre gateway, live, search, exchange. El nodo exchange se dedica a importar y exportar archivos de Office. Por defecto se usan los roles asignados al unirse al clúster o los tres primeros. Configura con ows start --roles.",
+        "Combina api, collab y worker, o ejecuta un solo rol: gateway, live, search o exchange. El nodo exchange se dedica a importar y exportar archivos de Office. Por defecto se usan los roles asignados al unirse al clúster o los tres primeros. Se configura con ows start --roles.",
     },
     "workspace.s3.accessKeyId": {
       label: "ID de clave de acceso",
@@ -3793,12 +3803,12 @@ export default {
     "workspace.trustedOrigins": {
       label: "Direcciones de confianza del espacio de trabajo",
       description:
-        "Orígenes HTTP o HTTPS adicionales exactos para acceder al espacio. Los enlaces y las llamadas de retorno usan la dirección principal.",
+        "Orígenes HTTP o HTTPS adicionales exactos para acceder al espacio de trabajo. Los enlaces y las llamadas de retorno usan la dirección principal.",
     },
     "workspace.trustedProxies": {
       label: "Proxies de confianza",
       description:
-        "Direcciones IP o rangos CIDR de proxies inversos cuya cabecera X-Forwarded-Proto se acepta al verificar el cifrado (p. ej., 127.0.0.1, 10.0.0.0/8). En blanco, no se confía en ninguna cabecera reenviada.",
+        "Direcciones IP o rangos CIDR de proxies inversos cuya cabecera X-Forwarded-Proto se acepta al verificar el cifrado (p. ej., 127.0.0.1, 10.0.0.0/8). Si se deja vacío, no se confía en ninguna cabecera reenviada.",
     },
     "workspace.url": {
       label: "Dirección",
@@ -3811,7 +3821,7 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "Entregas a redes privadas",
       description:
-        "Permite suscripciones externas y llamadas de retorno a redes privadas de la empresa (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Desactivado, solo se llega a Internet pública. Se excluyen siempre las direcciones de bucle local y de enlace local usadas para metadatos de la nube.",
+        "Permite suscripciones externas y llamadas de retorno a redes privadas de la empresa (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Si se desactiva, solo se envían a direcciones públicas. Se excluyen siempre las direcciones de bucle local y de enlace local usadas para metadatos de la nube.",
     },
     "workspace.worker": {
       label: "Proceso en segundo plano",
@@ -3874,30 +3884,34 @@ export default {
     "workspace.androidApps": {
       label: "Aplicacions Android",
       description:
-        "Aplicacions Android que obren enllaços de l’espai. Indica el paquet i l’empremta SHA-256 del certificat de signatura, per exemple com.example.workspace@AB:CD:….",
+        "Aplicacions Android que obren enllaços de l’espai de treball. Indica el paquet i l’empremta SHA-256 del certificat de signatura, per exemple com.example.workspace@AB:CD:….",
     },
     "workspace.appleApps": {
       label: "Aplicacions iOS",
       description:
-        "Aplicacions iOS que obren enllaços de l’espai. Indica l’ID d’equip i l’ID del paquet, per exemple ABCDE12345.com.example.workspace.",
+        "Aplicacions iOS que obren enllaços de l’espai de treball. Indica l’ID d’equip i l’ID del paquet, per exemple ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
-      label: "Mètode d’accés",
+      label: "Mètode d’inici de sessió",
       description:
-        "Utilitza local per a un espai personal, oidc per al proveïdor d’identitat de l’empresa o accounts per als comptes gestionats per l’espai.",
-      options: { local: "Espai personal", oidc: "Accés d’empresa (OIDC)", accounts: "Comptes de l’espai de treball" },
+        "Utilitza local per a un espai de treball personal, oidc per al proveïdor d’identitat de l’empresa o accounts per als comptes gestionats per l’espai de treball.",
+      options: {
+        local: "Espai de treball personal",
+        oidc: "Inici de sessió d’empresa (OIDC)",
+        accounts: "Comptes de l’espai de treball",
+      },
     },
     "workspace.brand.color": {
       label: "Color de la marca",
       description:
-        "Color principal de l’organització en #rrggbb. Se’n calculen tons més clars i foscos. Si dificulta la lectura com a text o fons, es rebutja i es mostra el contrast mesurat (4.5:1, WCAG 2.2). En blanc conserva el color original.",
+        "Color principal de l’organització en format #rrggbb. Se’n calculen tons més clars i foscos. Si dificulta la lectura com a text o fons, es rebutja i es mostra el contrast mesurat (4.5:1, WCAG 2.2). Si es deixa en blanc, la interfície conserva el color original.",
     },
     "workspace.brand.font": {
       label: "Tipus de lletra",
       description:
-        "default manté el tipus de lletra de la interfície, system usa el del dispositiu i serif un amb serifes del dispositiu. No es baixen mai tipus de lletra d’altres llocs.",
+        "default manté el tipus de lletra de la interfície, system usa el del dispositiu i serif un tipus amb serifa del dispositiu. No es baixen mai tipus de lletra d’altres llocs.",
       options: {
-        default: "Per defecte de la interfície",
+        default: "Predeterminat de la interfície",
         system: "Tipus de lletra del dispositiu",
         serif: "Amb serifa",
       },
@@ -3905,7 +3919,7 @@ export default {
     "workspace.brand.imageHeight": {
       label: "Alçada màxima d’imatge de marca",
       description:
-        "Alçada màxima del logotip o la icona en píxels. Per defecte 132, com en mostrar logotips personalitzats a Google Workspace.",
+        "Alçada màxima del logotip o la icona en píxels. El valor per defecte és 132, com en mostrar logotips personalitzats a Google Workspace.",
     },
     "workspace.brand.imageKilobytes": {
       label: "Mida màxima d’imatge de marca",
@@ -3915,12 +3929,12 @@ export default {
     "workspace.brand.imageWidth": {
       label: "Amplada màxima d’imatge de marca",
       description:
-        "Amplada màxima del logotip o la icona en píxels. Per defecte 320, com en mostrar logotips personalitzats a Google Workspace.",
+        "Amplada màxima del logotip o la icona en píxels. El valor per defecte és 320, com en mostrar logotips personalitzats a Google Workspace.",
     },
     "workspace.brand.sharedLogo": {
       label: "Logotip del tema clar",
       description:
-        "Logotip predeterminat per a pestanyes, pàgines d’accés, capçaleres i icones petites. Els logotips compartits de l’organització predeterminada són públics.",
+        "Logotip predeterminat per a pestanyes, pàgines d’inici de sessió, capçaleres i icones petites. Els logotips compartits de l’organització predeterminada són públics.",
     },
     "workspace.brand.sharedLogoDark": {
       label: "Logotip del tema fosc",
@@ -3929,36 +3943,36 @@ export default {
     },
     "workspace.brand.logoDark": {
       label: "Logotip de la capçalera del tema fosc",
-      description: "Logotip de capçalera del tema fosc. Per defecte s’utilitza l’habitual.",
+      description: "Logotip de la capçalera del tema fosc. Si no es defineix, s’utilitza el logotip normal.",
     },
     "workspace.brand.markDark": {
       label: "Logotip compacte del tema fosc",
-      description: "Icona petita del tema fosc. Per defecte s’utilitza l’habitual.",
+      description: "Logotip compacte del tema fosc. Si no es defineix, s’utilitza el logotip compacte normal.",
     },
     "workspace.brand.favicon": {
       label: "Icona de la pestanya del navegador",
       description:
-        "Icona de les pestanyes del navegador. La configuració de l’organització predeterminada també s’aplica a la pàgina d’accés pública.",
+        "Icona de les pestanyes del navegador. La configuració de l’organització predeterminada també s’aplica a la pàgina pública d’inici de sessió.",
     },
     "workspace.brand.signInLogo": {
       label: "Logotip d’inici de sessió",
       description:
-        "Logotip de les pàgines d’entrada. La configuració de l’organització predeterminada també s’aplica a la pàgina d’accés pública.",
+        "Logotip de les pàgines d’entrada. La configuració de l’organització predeterminada també s’aplica a la pàgina pública d’inici de sessió.",
     },
     "workspace.brand.signInLogoDark": {
       label: "Logotip d’inici de sessió del tema fosc",
       description:
-        "Logotip de les pàgines d’entrada en mode fosc. La configuració de l’organització predeterminada també s’aplica a la pàgina d’accés pública.",
+        "Logotip de les pàgines d’entrada en mode fosc. La configuració de l’organització predeterminada també s’aplica a la pàgina pública d’inici de sessió.",
     },
     "workspace.brand.productName": {
       label: "Nom del producte",
       description:
-        "Nom del producte als títols i les pàgines d’entrada. La configuració de l’organització predeterminada també s’aplica a la pàgina d’accés pública.",
+        "Nom del producte als títols i les pàgines d’entrada. La configuració de l’organització predeterminada també s’aplica a la pàgina pública d’inici de sessió.",
     },
     "workspace.brand.logo": {
       label: "Logotip de la capçalera",
       description:
-        "Logotip al costat del compte a cada capçalera. admin.brand.image.set desa la referència a una imatge de mapa de bits de l’espai amb els límits següents. Els SVG estàtics es converteixen a PNG. No es configura amb variables d’entorn.",
+        "Logotip al costat del compte a cada capçalera. admin.brand.image.set desa la referència a una imatge de mapa de bits de l’espai de treball amb els límits següents. Els SVG estàtics es converteixen a PNG. No es configura amb variables d’entorn.",
     },
     "workspace.brand.mark": {
       label: "Logotip compacte",
@@ -3968,23 +3982,23 @@ export default {
     "workspace.brand.name": {
       label: "Nom de la marca",
       description:
-        "Nom de l’organització al costat del logotip o al seu lloc si no n’hi ha. Màxim 200 caràcters. Si s’omet, només apareixen els noms de l’espai.",
+        "Nom de l’organització al costat del logotip o al seu lloc si no n’hi ha. Màxim 200 caràcters. Si s’omet, només es mostra el nom de l’espai de treball.",
     },
     "workspace.brand.navigation": {
       label: "Enllaços de navegació",
       description:
-        "Enllaços del llançador en ordre, amb etiqueta, barra vertical i adreça (Intranet|https://intranet.example). Fins a 12 pàgines de l’espai (#/…) o adreces https.",
+        "Enllaços del llançador en ordre, amb etiqueta, barra vertical i adreça (Intranet|https://intranet.example). Fins a 12 pàgines de l’espai de treball (#/…) o adreces https.",
     },
     "workspace.brand.shape": {
       label: "Forma de les cantonades",
       description:
-        "default conserva les cantonades de la interfície, soft les arrodoneix lleugerament i square les deixa rectes. Els retrats continuen sent circulars.",
-      options: { default: "Per defecte de la interfície", soft: "Lleugerament arrodonides", square: "Rectes" },
+        "default conserva les cantonades de la interfície, soft les arrodoneix lleugerament i square les deixa rectes. Les imatges de perfil continuen sent circulars.",
+      options: { default: "Predeterminades de la interfície", soft: "Lleugerament arrodonides", square: "Rectes" },
     },
     "workspace.desktopPackages": {
       label: "Aplicació d’escriptori",
       description:
-        "Carpeta amb desktop.json, la seva signatura i els paquets d’instal·lació de l’aplicació d’escriptori, si l’espai els distribueix pel seu compte. Sense aquesta carpeta, l’aplicació corresponent a aquesta versió s’obté d’on la publica el projecte.",
+        "Carpeta amb desktop.json, la seva signatura i els paquets d’instal·lació de l’aplicació d’escriptori, si l’espai de treball els distribueix pel seu compte. Sense aquesta carpeta, l’aplicació corresponent a aquesta versió s’obté d’on la publica el projecte.",
     },
     "workspace.interface.pack": {
       label: "Paquet d’interfície",
@@ -4016,7 +4030,7 @@ export default {
     "workspace.bus": {
       label: "Bus de missatges",
       description:
-        "En un equip s’utilitza la memòria per defecte. En un clúster utilitza una adreça compartida de Redis o Valkey compatible amb redis:// o rediss://. Separa els nodes amb comes. L’adreça pot incloure una contrasenya.",
+        "En un sol equip s’utilitza la memòria per defecte. En un clúster s’utilitza una adreça compartida de Redis o Valkey compatible amb redis:// o rediss://. Separa els nodes amb comes. L’adreça pot incloure una contrasenya.",
     },
     "workspace.chatBatchReads": {
       label: "Agrupa les marques de lectura del xat",
@@ -4070,7 +4084,7 @@ export default {
     "workspace.dataSync.sqliteDirs": {
       label: "Directoris de sincronització de dades SQLite",
       description:
-        "Llista opcional de directoris permesos per a la sincronització SQLite de l’organització i els departaments. El directori de dades de l’espai sempre està bloquejat.",
+        "Llista opcional de directoris permesos per a la sincronització SQLite de l’organització i els departaments. El directori de dades de l’espai de treball sempre està bloquejat.",
     },
     "workspace.database": {
       label: "Base de dades",
@@ -4114,12 +4128,12 @@ export default {
       description: "Adreça de la base de dades PostgreSQL. Conté una contrasenya.",
     },
     "workspace.feedbackIssueToken": {
-      label: "Testimoni d’incidències de comentaris",
+      label: "Testimoni d’incidències de comentaris del producte",
       description:
-        "Testimoni Bearer opcional enviat a WORKSPACE_FEEDBACK_ISSUE_URL en replicar comentaris del producte. No es registra ni es retorna mai als clients.",
+        "Testimoni Bearer opcional enviat a WORKSPACE_FEEDBACK_ISSUE_URL en sincronitzar comentaris del producte. No es registra ni es retorna mai als clients.",
     },
     "workspace.feedbackIssueUrl": {
-      label: "Webhook d’incidències de comentaris",
+      label: "Webhook d’incidències de comentaris del producte",
       description:
         "Webhook HTTP o HTTPS opcional que rep resums de comentaris del producte sense dades sensibles. Tots els enviaments es desen localment encara que no es configuri.",
     },
@@ -4129,14 +4143,14 @@ export default {
         "Segons d’espera en aturar el procés per acabar sol·licituds i tasques en curs abans de retornar les pendents a altres processos.",
     },
     "workspace.embedOrigins": {
-      label: "Orígens de portals d’inserció",
+      label: "Orígens per inserir en portals",
       description:
         "Orígens HTTPS exactes on es permet inserir el selector i l’editor de l’organització. En desenvolupament local s’admet HTTP de bucle local.",
     },
     "workspace.events.storageDays": {
       label: "Conservació de l’activitat de treball",
       description:
-        "Defineix l’historial de l’espai de treball i la durada dels esdeveniments distribuïts. Escurçar el termini elimina definitivament els antics en la propera neteja. Ampliar-lo no els recupera. L’auditoria i la reproducció de subscripcions tenen regles pròpies.",
+        "Defineix l’historial del tauler de treball i la durada dels esdeveniments distribuïts. Escurçar el termini elimina definitivament els esdeveniments antics en la propera neteja. Ampliar-lo no els recupera. L’auditoria i la reproducció de subscripcions tenen regles pròpies.",
       options: { "30": "30 dies", "90": "90 dies", "180": "180 dies", "365": "365 dies" },
     },
     "workspace.events.retentionDays": {
@@ -4172,7 +4186,7 @@ export default {
     "workspace.mailBackupDir": {
       label: "Directori de l’arxiu de correu",
       description:
-        "Directori opcional d’arxiu o còpia del correu inclòs en les còpies en línia i restaurat amb les dades de l’espai.",
+        "Directori opcional d’arxiu o còpia del correu inclòs en les còpies en línia i restaurat amb les dades de l’espai de treball.",
     },
     "workspace.mcpAdministration": {
       label: "Administració per MCP",
@@ -4187,12 +4201,12 @@ export default {
     "workspace.modelProxies": {
       label: "Perfils de servidor intermediari dels models",
       description:
-        "Mapa JSON dels noms de servidors intermediaris de models aprovats a URL HTTP, HTTPS o SOCKS5. Les credencials es queden al servidor.",
+        "Objecte JSON que associa noms aprovats de servidors intermediaris de models amb URL HTTP, HTTPS o SOCKS5. Les credencials es queden al servidor.",
     },
     "workspace.metricsToken": {
       label: "Testimoni de mètriques",
       description:
-        "Testimoni Bearer que utilitza Prometheus per llegir mètriques. Sense aquest, qualsevol persona amb accés a la interfície les pot llegir.",
+        "Testimoni Bearer que utilitza Prometheus per llegir mètriques. Si no es defineix, qualsevol persona amb accés a la interfície les pot llegir.",
     },
     "workspace.modules": {
       label: "Mòduls",
@@ -4205,7 +4219,7 @@ export default {
     "workspace.nativeMail.endpoint": {
       label: "Punt de connexió del correu natiu",
       description:
-        "Adreça de connexió de l’espai a `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
+        "Adreça de connexió de l’espai de treball a `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
     },
     "workspace.nativeMail.engine": {
       label: "Motor de correu",
@@ -4361,12 +4375,12 @@ export default {
     "workspace.trustedOrigins": {
       label: "Adreces de confiança de l’espai de treball",
       description:
-        "Orígens HTTP o HTTPS addicionals exactes per accedir a l’espai. Els enllaços i les crides de retorn usen l’adreça principal.",
+        "Orígens HTTP o HTTPS addicionals exactes per accedir a l’espai de treball. Els enllaços i les crides de retorn usen l’adreça principal.",
     },
     "workspace.trustedProxies": {
       label: "Servidors intermediaris de confiança",
       description:
-        "Adreces IP o intervals CIDR de servidors intermediaris inversos amb capçalera X-Forwarded-Proto fiable per comprovar el xifratge (p. ex., 127.0.0.1, 10.0.0.0/8). En blanc, no es confia en cap capçalera reenviada.",
+        "Adreces IP o intervals CIDR de servidors intermediaris inversos amb capçalera X-Forwarded-Proto fiable per comprovar el xifratge (p. ex., 127.0.0.1, 10.0.0.0/8). Si es deixa en blanc, no es confia en cap capçalera reenviada.",
     },
     "workspace.url": {
       label: "Adreça",
@@ -4379,7 +4393,7 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "Lliuraments a xarxes privades",
       description:
-        "Permet subscripcions externes i crides de retorn a xarxes privades de l’empresa (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Si es desactiva, només s’accedeix a Internet pública. Sempre s’exclouen les adreces de bucle local i d’enllaç local usades per a metadades del núvol.",
+        "Permet subscripcions externes i crides de retorn a xarxes privades de l’empresa (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Si es desactiva, només s’accedeix a adreces públiques. Sempre s’exclouen les adreces de bucle local i d’enllaç local usades per a metadades del núvol.",
     },
     "workspace.worker": {
       label: "Procés en segon pla",
@@ -4442,18 +4456,22 @@ export default {
     "workspace.androidApps": {
       label: "App Android",
       description:
-        "App Android che aprono i link dell’area. Specifica il pacchetto e l’impronta SHA-256 del certificato di firma, ad esempio com.example.workspace@AB:CD:….",
+        "App Android che aprono i link dello spazio di lavoro. Specifica il pacchetto e l’impronta SHA-256 del certificato di firma, ad esempio com.example.workspace@AB:CD:….",
     },
     "workspace.appleApps": {
       label: "App iOS",
       description:
-        "App iOS che aprono i link dell’area. Specifica ID team e ID bundle, ad esempio ABCDE12345.com.example.workspace.",
+        "App iOS che aprono i link dello spazio di lavoro. Specifica ID team e ID bundle, ad esempio ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
       label: "Metodo di accesso",
       description:
-        "Usa local per un’area personale, oidc per il provider di identità aziendale o accounts per gli account gestiti dall’area.",
-      options: { local: "Area personale", oidc: "Accesso aziendale (OIDC)", accounts: "Account dell’area di lavoro" },
+        "Usa local per uno spazio di lavoro personale, oidc per il provider di identità aziendale o accounts per gli account gestiti dallo spazio di lavoro.",
+      options: {
+        local: "Spazio di lavoro personale",
+        oidc: "Accesso aziendale (OIDC)",
+        accounts: "Account dello spazio di lavoro",
+      },
     },
     "workspace.brand.color": {
       label: "Colore del marchio",
@@ -4467,17 +4485,17 @@ export default {
       options: { default: "Predefinito dell’interfaccia", system: "Carattere del dispositivo", serif: "Con grazie" },
     },
     "workspace.brand.imageHeight": {
-      label: "Altezza massima dell’immagine del brand",
+      label: "Altezza massima dell’immagine del marchio",
       description:
         "Altezza massima del logo o dell’icona in pixel. Il valore predefinito è 132, come per i loghi personalizzati in Google Workspace.",
     },
     "workspace.brand.imageKilobytes": {
-      label: "Dimensione massima dell’immagine del brand",
+      label: "Dimensione massima dell’immagine del marchio",
       description:
         "Dimensione massima di logo o icona in KB. Il valore predefinito di 10 segue il limite di Microsoft 365 per i loghi aziendali. Google Workspace non pubblica un limite.",
     },
     "workspace.brand.imageWidth": {
-      label: "Larghezza massima dell’immagine del brand",
+      label: "Larghezza massima dell’immagine del marchio",
       description:
         "Larghezza massima del logo o dell’icona in pixel. Il valore predefinito è 320, come per i loghi personalizzati in Google Workspace.",
     },
@@ -4522,7 +4540,7 @@ export default {
     "workspace.brand.logo": {
       label: "Logo dell’intestazione",
       description:
-        "Logo dell’organizzazione accanto all’account in ogni intestazione. admin.brand.image.set salva il riferimento a un’immagine raster dell’area, soggetta ai limiti seguenti. Gli SVG statici sono convertiti in PNG. Non configurabile con variabili d’ambiente.",
+        "Logo dell’organizzazione accanto all’account in ogni intestazione. admin.brand.image.set salva il riferimento a un’immagine raster dello spazio di lavoro, soggetta ai limiti seguenti. Gli SVG statici sono convertiti in PNG. Non configurabile con variabili d’ambiente.",
     },
     "workspace.brand.mark": {
       label: "Logo compatto",
@@ -4532,23 +4550,23 @@ export default {
     "workspace.brand.name": {
       label: "Nome del marchio",
       description:
-        "Nome dell’organizzazione accanto al logo o al suo posto se manca. Massimo 200 caratteri. Se vuoto, vengono mostrati solo i nomi dell’area.",
+        "Nome dell’organizzazione accanto al logo o al suo posto se manca. Massimo 200 caratteri. Se vuoto, viene mostrato solo il nome dello spazio di lavoro.",
     },
     "workspace.brand.navigation": {
       label: "Link di navigazione",
       description:
-        "Link aggiunti all’avvio delle app in ordine, con etichetta, barra verticale e indirizzo (Intranet|https://intranet.example). Fino a 12 pagine dell’area (#/…) o indirizzi https.",
+        "Link aggiunti al menu delle app in ordine, ciascuno con etichetta, barra verticale e indirizzo (Intranet|https://intranet.example). Fino a 12 pagine dello spazio di lavoro (#/…) o indirizzi https.",
     },
     "workspace.brand.shape": {
       label: "Forma degli angoli",
       description:
-        "default mantiene gli angoli dell’interfaccia, soft li arrotonda leggermente e square li rende retti. I ritratti restano circolari.",
+        "default mantiene gli angoli dell’interfaccia, soft li arrotonda leggermente e square li rende retti. Le foto profilo restano circolari.",
       options: { default: "Predefinito dell’interfaccia", soft: "Leggermente arrotondati", square: "Retti" },
     },
     "workspace.desktopPackages": {
       label: "App desktop",
       description:
-        "Cartella con desktop.json, la relativa firma e i pacchetti di installazione dell’app desktop, se è l’area a distribuirli. Senza di essa, l’app corrispondente a questa versione viene scaricata da dove la pubblica il progetto.",
+        "Cartella con desktop.json, la relativa firma e i pacchetti di installazione dell’app desktop, se è lo spazio di lavoro a distribuirli. Se non impostata, l’app corrispondente a questa versione viene scaricata dalla posizione di pubblicazione del progetto.",
     },
     "workspace.interface.pack": {
       label: "Pacchetto dell’interfaccia",
@@ -4580,7 +4598,7 @@ export default {
     "workspace.bus": {
       label: "Bus di messaggi",
       description:
-        "Su una sola macchina si usa la memoria per impostazione predefinita. Per un cluster usa un indirizzo condiviso Redis o Valkey compatibile con redis:// o rediss://. Separa i nodi con virgole. L’indirizzo può contenere una password.",
+        "Su una sola macchina si usa la memoria per impostazione predefinita. Per un cluster usa un servizio condiviso Redis o Valkey compatibile con indirizzo che inizia per redis:// o rediss://. Separa i nodi con virgole. L’indirizzo può contenere una password.",
     },
     "workspace.chatBatchReads": {
       label: "Raggruppa le conferme di lettura della chat",
@@ -4631,11 +4649,11 @@ export default {
     "workspace.dataSync.sqliteDirs": {
       label: "Directory di sincronizzazione dati SQLite",
       description:
-        "Elenco facoltativo di directory consentite per la sincronizzazione SQLite di organizzazione e reparti. La directory dei dati dell’area è sempre vietata.",
+        "Elenco facoltativo di directory consentite per la sincronizzazione SQLite di organizzazione e reparti. La directory dei dati dello spazio di lavoro è sempre vietata.",
     },
     "workspace.database": {
       label: "Database",
-      description: "Database che conserva i dati dell’area di lavoro.",
+      description: "Database che conserva i dati dello spazio di lavoro.",
       options: { sqlite: "SQLite", postgres: "PostgreSQL" },
     },
     "workspace.ocrPort": {
@@ -4652,7 +4670,7 @@ export default {
         "Usa l’indice Tantivy integrato, cerca direttamente nel database o invia le query a nodi di ricerca dedicati.",
       options: {
         tantivy: "Indice Tantivy integrato",
-        database: "Database dell’area di lavoro",
+        database: "Database dello spazio di lavoro",
         replicas: "Nodi di ricerca dedicati",
       },
     },
@@ -4697,7 +4715,7 @@ export default {
     "workspace.events.storageDays": {
       label: "Conservazione dell’attività lavorativa",
       description:
-        "Definisce la cronologia dell’area di lavoro e la durata degli eventi distribuiti. Riducendola si eliminano definitivamente gli eventi meno recenti alla prossima pulizia. Estenderla non li recupera. Audit e riproduzione delle sottoscrizioni hanno regole proprie.",
+        "Definisce la cronologia dell’area operativa e la durata degli eventi distribuiti. Riducendola si eliminano definitivamente gli eventi meno recenti alla prossima pulizia. Estenderla non li recupera. Audit e riproduzione delle sottoscrizioni hanno regole proprie.",
       options: { "30": "30 giorni", "90": "90 giorni", "180": "180 giorni", "365": "365 giorni" },
     },
     "workspace.events.retentionDays": {
@@ -4733,12 +4751,12 @@ export default {
     "workspace.mailBackupDir": {
       label: "Directory dell’archivio di posta",
       description:
-        "Directory facoltativa di archivio o backup della posta, inclusa nei backup online e ripristinata con i dati dell’area.",
+        "Directory facoltativa di archivio o backup della posta, inclusa nei backup online e ripristinata con i dati dello spazio di lavoro.",
     },
     "workspace.mcpAdministration": {
       label: "Amministrazione tramite MCP",
       description:
-        "Consente alle app autorizzate di modificare tramite MCP le impostazioni dell’organizzazione, i membri e i permessi delle app. Se disattivata, nessuna funzione amministrativa è disponibile ai client MCP.",
+        "Consente alle app autorizzate di modificare tramite MCP le impostazioni dell’organizzazione, i membri e le autorizzazioni delle app. Se disattivata, nessuna funzione amministrativa è disponibile ai client MCP.",
     },
     "workspace.metrics": {
       label: "Metriche per Prometheus",
@@ -4766,11 +4784,11 @@ export default {
     "workspace.nativeMail.endpoint": {
       label: "Endpoint della posta nativa",
       description:
-        "Indirizzo di connessione dell’area a `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
+        "Indirizzo di connessione dello spazio di lavoro a `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
     },
     "workspace.nativeMail.engine": {
       label: "Motore di posta",
-      description: "Motore di posta su server proprio `native` (`open-workspace-mail`).",
+      description: "Motore di posta su server proprio: `native` (`open-workspace-mail`).",
       options: { native: "Motore nativo" },
     },
     "workspace.nativeMail.gatewayUrl": {
@@ -4821,11 +4839,11 @@ export default {
     },
     "workspace.oidc.clientId": {
       label: "ID client",
-      description: "ID dell’area di lavoro presso il provider.",
+      description: "ID dello spazio di lavoro presso il provider.",
     },
     "workspace.oidc.clientSecret": {
       label: "Segreto client",
-      description: "Segreto dell’area di lavoro presso il provider.",
+      description: "Segreto dello spazio di lavoro presso il provider.",
     },
     "workspace.oidc.domains": {
       label: "Domini consentiti",
@@ -4874,7 +4892,8 @@ export default {
     },
     "workspace.s3.prefix": {
       label: "Prefisso della chiave",
-      description: "Si antepone a ogni chiave scritta dall’area di lavoro per consentire la condivisione del bucket.",
+      description:
+        "Si antepone a ogni chiave scritta dallo spazio di lavoro per consentire la condivisione del bucket.",
     },
     "workspace.s3.region": {
       label: "Regione dell’archivio di oggetti",
@@ -4897,7 +4916,7 @@ export default {
     "workspace.servicesOff": {
       label: "Servizi disattivati",
       description:
-        "Indica i servizi disattivati per ID modulo, ad esempio chat. Le funzioni sono bloccate, le app rimosse dall’avvio e le attività interrotte. La panoramica di amministrazione indica i servizi essenziali che non si possono disattivare.",
+        "Indica i servizi disattivati per ID modulo, ad esempio chat. Le funzioni sono bloccate, le app rimosse dal menu delle app e le attività interrotte. La panoramica della Console di amministrazione indica i servizi essenziali che non si possono disattivare.",
     },
     "workspace.startPage": {
       label: "Pagina iniziale",
@@ -4920,9 +4939,9 @@ export default {
       description: "Aggiunge le funzioni necessarie ai test end-to-end. Non attivare mai in altri contesti.",
     },
     "workspace.trustedOrigins": {
-      label: "Indirizzi attendibili dell’area di lavoro",
+      label: "Indirizzi attendibili dello spazio di lavoro",
       description:
-        "Origini HTTP o HTTPS aggiuntive esatte per accedere all’area. Link e callback usano l’indirizzo principale.",
+        "Origini HTTP o HTTPS aggiuntive esatte per accedere allo spazio di lavoro. Link e callback usano l’indirizzo principale.",
     },
     "workspace.trustedProxies": {
       label: "Proxy attendibili",
@@ -4931,7 +4950,7 @@ export default {
     },
     "workspace.url": {
       label: "Indirizzo",
-      description: "Indirizzo per aprire l’area di lavoro.",
+      description: "Indirizzo per aprire lo spazio di lavoro.",
     },
     "workspace.webRoot": {
       label: "Pagina web",
@@ -4940,7 +4959,7 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "Consegne a reti private",
       description:
-        "Consente sottoscrizioni esterne e callback verso reti private aziendali (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Se disattivato, si raggiunge solo Internet pubblica. Gli indirizzi di loopback e link-local usati per i metadati cloud sono sempre esclusi.",
+        "Consente sottoscrizioni esterne e callback verso reti private aziendali (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Se disattivato, raggiunge solo indirizzi pubblici. Gli indirizzi di loopback e link-local usati per i metadati cloud sono sempre esclusi.",
     },
     "workspace.worker": {
       label: "Processo in background",
@@ -4963,16 +4982,16 @@ export default {
       description: "Endereço e porta UDP locais para conexões SIP confiáveis.",
     },
     "workspace.phoneTlsBind": {
-      label: "Endereço de escuta SIP segura",
+      label: "Endereço de escuta de SIP seguro",
       description: "Endereço e porta locais opcionais para conexões SIP de entrada via TLS.",
     },
     "workspace.phoneTlsCert": {
       label: "Certificado SIP",
-      description: "Caminho da cadeia de certificados PEM para a escuta SIP segura.",
+      description: "Caminho da cadeia de certificados PEM para a escuta de SIP seguro.",
     },
     "workspace.phoneTlsKey": {
       label: "Arquivo de chave privada SIP",
-      description: "Caminho local da chave privada PEM para a escuta SIP segura.",
+      description: "Caminho local da chave privada PEM para a escuta de SIP seguro.",
     },
     "workspace.phoneTlsCa": {
       label: "Autoridades de certificação SIP confiáveis",
@@ -4985,15 +5004,15 @@ export default {
     },
     "workspace.phoneHosts": {
       label: "Destinos SIP",
-      description: "Nomes de host SIP permitidos com portas opcionais, separados por vírgulas.",
+      description: "Nomes de host SIP permitidos com portas opcionais, separados por vírgula.",
     },
     "workspace.phoneSources": {
       label: "Redes SIP de entrada",
-      description: "Redes de sinalização confiáveis em notação CIDR, separadas por vírgulas.",
+      description: "Redes de sinalização confiáveis em notação CIDR, separadas por vírgula.",
     },
     "workspace.phoneMedia": {
       label: "Redes de mídia de telefonia",
-      description: "Redes RTP permitidas em notação CIDR, separadas por vírgulas.",
+      description: "Redes RTP permitidas em notação CIDR, separadas por vírgula.",
     },
     "workspace.phonePorts": {
       label: "Portas UDP de telefonia",
@@ -5002,18 +5021,22 @@ export default {
     "workspace.androidApps": {
       label: "Apps Android",
       description:
-        "Apps Android que abrem links do espaço. Informe o pacote e a impressão digital SHA-256 do certificado de assinatura, como com.example.workspace@AB:CD:….",
+        "Apps Android que abrem links do espaço de trabalho. Informe o pacote e a impressão digital SHA-256 do certificado de assinatura, como com.example.workspace@AB:CD:….",
     },
     "workspace.appleApps": {
       label: "Apps iOS",
       description:
-        "Apps iOS que abrem links do espaço. Informe o ID da equipe e o ID do pacote, como ABCDE12345.com.example.workspace.",
+        "Apps iOS que abrem links do espaço de trabalho. Informe o ID da equipe e o ID do pacote, como ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
       label: "Método de login",
       description:
-        "Use local para um espaço pessoal, oidc para o provedor de identidade da empresa ou accounts para contas gerenciadas pelo espaço.",
-      options: { local: "Espaço pessoal", oidc: "Login corporativo (OIDC)", accounts: "Contas do espaço de trabalho" },
+        "Use local para um espaço de trabalho pessoal, oidc para o provedor de identidade da empresa ou accounts para contas gerenciadas pelo espaço de trabalho.",
+      options: {
+        local: "Espaço de trabalho pessoal",
+        oidc: "Login corporativo (OIDC)",
+        accounts: "Contas do espaço de trabalho",
+      },
     },
     "workspace.brand.color": {
       label: "Cor da marca",
@@ -5029,7 +5052,7 @@ export default {
     "workspace.brand.imageHeight": {
       label: "Altura máxima da imagem da marca",
       description:
-        "Altura máxima do logotipo ou ícone em pixels. Por padrão 132, como na exibição de logotipos personalizados no Google Workspace.",
+        "Altura máxima do logotipo ou ícone em pixels. O padrão é 132, como na exibição de logotipos personalizados no Google Workspace.",
     },
     "workspace.brand.imageKilobytes": {
       label: "Tamanho máximo da imagem da marca",
@@ -5039,7 +5062,7 @@ export default {
     "workspace.brand.imageWidth": {
       label: "Largura máxima da imagem da marca",
       description:
-        "Largura máxima do logotipo ou ícone em pixels. Por padrão 320, como na exibição de logotipos personalizados no Google Workspace.",
+        "Largura máxima do logotipo ou ícone em pixels. O padrão é 320, como na exibição de logotipos personalizados no Google Workspace.",
     },
     "workspace.brand.sharedLogo": {
       label: "Logotipo do tema claro",
@@ -5057,7 +5080,7 @@ export default {
     },
     "workspace.brand.markDark": {
       label: "Logotipo compacto do tema escuro",
-      description: "Ícone compacto no tema escuro. Por padrão, usa o ícone normal.",
+      description: "Logotipo compacto no tema escuro. Por padrão, usa a versão normal.",
     },
     "workspace.brand.favicon": {
       label: "Ícone da guia do navegador",
@@ -5082,7 +5105,7 @@ export default {
     "workspace.brand.logo": {
       label: "Logotipo do cabeçalho",
       description:
-        "Logotipo ao lado da conta em cada cabeçalho. admin.brand.image.set grava a referência a uma imagem raster do espaço com os limites abaixo. Arquivos SVG estáticos são convertidos em PNG. Não pode ser definido por variável de ambiente.",
+        "Logotipo ao lado da conta em cada cabeçalho. admin.brand.image.set grava a referência a uma imagem raster do espaço de trabalho com os limites abaixo. Arquivos SVG estáticos são convertidos em PNG. Não pode ser definido por variável de ambiente.",
     },
     "workspace.brand.mark": {
       label: "Logotipo compacto",
@@ -5092,12 +5115,12 @@ export default {
     "workspace.brand.name": {
       label: "Nome da marca",
       description:
-        "Nome da organização ao lado do logotipo ou no lugar dele se não houver um. Até 200 caracteres. Se vazio, aparecem apenas os nomes do espaço.",
+        "Nome da organização ao lado do logotipo ou no lugar dele se não houver um. Até 200 caracteres. Se vazio, aparecem apenas os nomes do espaço de trabalho.",
     },
     "workspace.brand.navigation": {
       label: "Links de navegação",
       description:
-        "Links do inicializador em ordem, com rótulo, barra vertical e endereço (Intranet|https://intranet.example). Até 12 páginas do espaço (#/…) ou endereços https.",
+        "Links do inicializador em ordem, com rótulo, barra vertical e endereço (Intranet|https://intranet.example). Até 12 páginas do espaço de trabalho (#/…) ou endereços https.",
     },
     "workspace.brand.shape": {
       label: "Forma dos cantos",
@@ -5108,7 +5131,7 @@ export default {
     "workspace.desktopPackages": {
       label: "App para computador",
       description:
-        "Pasta com desktop.json, a assinatura dele e os pacotes de instalação do app para computador, quando o próprio espaço faz a distribuição. Sem ela, o app correspondente a esta versão é baixado de onde o projeto o publica.",
+        "Pasta com desktop.json, a assinatura dele e os pacotes de instalação do app para computador, quando o próprio espaço de trabalho faz a distribuição. Sem ela, o app correspondente a esta versão é baixado de onde o projeto o publica.",
     },
     "workspace.interface.pack": {
       label: "Pacote de interface",
@@ -5140,7 +5163,7 @@ export default {
     "workspace.bus": {
       label: "Barramento de mensagens",
       description:
-        "Em uma máquina, usa a memória por padrão. Em um cluster, use um endereço compartilhado do Redis ou do Valkey compatível com redis:// ou rediss://. Separe nós com vírgulas. O endereço pode incluir uma senha.",
+        "Em uma máquina, usa a memória por padrão. Em um cluster, use um endereço compartilhado do Redis ou do Valkey compatível com redis:// ou rediss://. Separe os nós com vírgula. O endereço pode incluir uma senha.",
     },
     "workspace.chatBatchReads": {
       label: "Agrupar marcações de leitura do chat",
@@ -5192,7 +5215,7 @@ export default {
     "workspace.dataSync.sqliteDirs": {
       label: "Diretórios de sincronização de dados SQLite",
       description:
-        "Lista opcional de diretórios permitidos para sincronização SQLite da organização e dos departamentos. O diretório de dados do espaço é sempre bloqueado.",
+        "Lista opcional de diretórios permitidos para sincronização SQLite da organização e dos departamentos. O diretório de dados do espaço de trabalho é sempre bloqueado.",
     },
     "workspace.database": {
       label: "Banco de dados",
@@ -5294,7 +5317,7 @@ export default {
     "workspace.mailBackupDir": {
       label: "Diretório de arquivamento de e-mail",
       description:
-        "Diretório opcional de arquivo ou backup de e-mail incluído nos backups online e restaurado com os dados do espaço.",
+        "Diretório opcional de arquivamento ou backup de e-mail incluído nos backups online e restaurado com os dados do espaço de trabalho.",
     },
     "workspace.mcpAdministration": {
       label: "Administração via MCP",
@@ -5327,7 +5350,7 @@ export default {
     "workspace.nativeMail.endpoint": {
       label: "Endpoint do e-mail nativo",
       description:
-        "Endereço de conexão do espaço ao `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
+        "Endereço de conexão do espaço de trabalho ao `open-workspace-mail` (`unix:///...`, `http://...` ou `https://...`).",
     },
     "workspace.nativeMail.engine": {
       label: "Mecanismo de e-mail",
@@ -5370,7 +5393,8 @@ export default {
     },
     "workspace.nativeMail.testPeerAddr": {
       label: "Endereço do par de teste de e-mail",
-      description: "Substitui o endereço do par no modo de teste para simular a entrega remota. Somente loopback.",
+      description:
+        "Endereço alternativo do par (somente loopback) usado apenas no modo de teste para simular entrega externa.",
     },
     "workspace.nativeMail.tlsCert": {
       label: "Certificado TLS de e-mail",
@@ -5409,12 +5433,12 @@ export default {
     "workspace.requestLifeDays": {
       label: "Validade das solicitações",
       description:
-        "Dias de espera por decisão sobre autorização, confirmação, acesso ou exceção antes de passar aos próximos responsáveis ou expirar. Independe do prazo solicitado (AGP-032).",
+        "Dias que uma solicitação de autorização, confirmação, acesso ou exceção aguarda decisão antes de passar aos próximos responsáveis ou expirar. Independe da duração do que foi solicitado (AGP-032).",
     },
     "workspace.roles": {
       label: "Funções",
       description:
-        "Combine api, collab, worker ou execute apenas uma função entre gateway, live, search, exchange. O nó exchange dedicado importa e exporta arquivos do Office. Por padrão, são usadas as funções de entrada no cluster ou as três primeiras. Configure com ows start --roles.",
+        "Qualquer combinação de api, collab e worker, ou apenas gateway, live, search ou exchange. O nó exchange dedicado lida com importações e exportações do Office. Se não for definido, usa as funções com que a máquina entrou no cluster ou as três primeiras. Defina com ows start --roles.",
     },
     "workspace.s3.accessKeyId": {
       label: "ID da chave de acesso",
@@ -5433,7 +5457,7 @@ export default {
     "workspace.s3.pathStyle": {
       label: "Bucket no caminho",
       description:
-        "Inclui o nome do bucket no caminho do URL. Ativado por padrão quando se informa o endereço do armazenamento.",
+        "Inclui o nome do bucket no caminho da URL. Ativado por padrão quando o endereço do armazenamento é informado.",
     },
     "workspace.s3.prefix": {
       label: "Prefixo de chave",
@@ -5455,7 +5479,7 @@ export default {
     },
     "workspace.service.lanHttps": {
       label: "HTTPS na rede local",
-      description: "Inicia o serviço de sistema instalado com escuta HTTPS no endereço IPv4 privado registrado.",
+      description: "Inicia o serviço do sistema instalado com escuta HTTPS no endereço IPv4 de rede local configurado.",
     },
     "workspace.servicesOff": {
       label: "Serviços desativados",
@@ -5475,7 +5499,7 @@ export default {
     "workspace.storage": {
       label: "Armazenamento",
       description:
-        "Armazena arquivos no diretório local de dados ou em um armazenamento de objetos compatível com S3 compartilhado entre máquinas.",
+        "Mantém os arquivos no diretório local de dados ou em um armazenamento de objetos compatível com S3 compartilhado entre máquinas.",
       options: { local: "Armazenamento local", s3: "Armazenamento de objetos S3" },
     },
     "workspace.testing": {
@@ -5485,12 +5509,12 @@ export default {
     "workspace.trustedOrigins": {
       label: "Endereços confiáveis do espaço de trabalho",
       description:
-        "Origens HTTP ou HTTPS adicionais exatas para acessar o espaço. Links e chamadas de retorno usam o endereço principal.",
+        "Origens HTTP ou HTTPS exatas adicionais permitidas para acessar o espaço de trabalho. Links de compartilhamento e callbacks de login usam o endereço principal.",
     },
     "workspace.trustedProxies": {
       label: "Proxies confiáveis",
       description:
-        "Endereços IP ou faixas CIDR de proxies reversos cujo cabeçalho X-Forwarded-Proto é confiável para verificar a criptografia (como 127.0.0.1, 10.0.0.0/8). Em branco, nenhum cabeçalho encaminhado é confiável.",
+        "Endereços IP ou faixas CIDR de proxies reversos cujo cabeçalho X-Forwarded-Proto é aceito ao verificar conexões criptografadas (como 127.0.0.1 ou 10.0.0.0/8). Deixe em branco para não confiar em nenhum cabeçalho encaminhado.",
     },
     "workspace.url": {
       label: "Endereço",
@@ -5503,7 +5527,7 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "Entregas a redes privadas",
       description:
-        "Permite entregas de assinaturas externas e chamadas de retorno a redes privadas da empresa (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Se desativado, só a internet pública é acessada. Endereços de loopback e de link local usados para metadados da nuvem são sempre bloqueados.",
+        "Permite entregas de assinaturas externas e callbacks para redes privadas da empresa (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Se desativado, entrega apenas a endereços públicos. Endereços de loopback e de link local, usados por serviços de metadados na nuvem, são sempre bloqueados.",
     },
     "workspace.worker": {
       label: "Processo em segundo plano",
@@ -5513,7 +5537,7 @@ export default {
     },
     "workspace.workerInterval": {
       label: "Intervalo de consulta do processo em segundo plano",
-      description: "Intervalo em milissegundos para procurar tarefas sem receber notificações.",
+      description: "Intervalo em milissegundos para buscar novas tarefas quando nenhuma notificação for recebida.",
     },
   },
   "ru-RU": {
@@ -5566,32 +5590,32 @@ export default {
     "workspace.androidApps": {
       label: "Приложения Android",
       description:
-        "Приложения Android, открывающие ссылки рабочей области. Укажите пакет и отпечаток SHA-256 сертификата подписи, например com.example.workspace@AB:CD:….",
+        "Приложения Android, открывающие ссылки рабочего пространства. Укажите пакет и отпечаток SHA-256 сертификата подписи, например com.example.workspace@AB:CD:….",
     },
     "workspace.appleApps": {
       label: "Приложения iOS",
       description:
-        "Приложения iOS, открывающие ссылки рабочей области. Укажите идентификаторы команды и пакета, например ABCDE12345.com.example.workspace.",
+        "Приложения iOS, открывающие ссылки рабочего пространства. Укажите идентификаторы команды и пакета, например ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
       label: "Способ входа",
       description:
-        "Выберите local для личной рабочей области, oidc для входа через корпоративного поставщика удостоверений или accounts для аккаунтов самой рабочей области.",
+        "Выберите local для личного рабочего пространства, oidc для входа через корпоративного поставщика удостоверений или accounts для аккаунтов самого рабочего пространства.",
       options: {
-        local: "Личная рабочая область",
+        local: "Личное рабочее пространство",
         oidc: "Корпоративный вход (OIDC)",
-        accounts: "Аккаунты рабочей области",
+        accounts: "Аккаунты рабочего пространства",
       },
     },
     "workspace.brand.color": {
       label: "Фирменный цвет",
       description:
-        "Основной цвет организации в формате #rrggbb. Светлые и тёмные оттенки вычисляются автоматически. Если текст такого цвета или на таком фоне плохо читается, цвет отклоняется с указанием контраста (4.5:1, WCAG 2.2). Если пусто, сохраняется исходный цвет.",
+        "Основной цвет организации в формате #rrggbb. Светлые и тёмные оттенки вычисляются автоматически. Если текст такого цвета или на таком фоне плохо читается, цвет отклоняется с указанием контрастности (4.5:1, WCAG 2.2). Если цвет не задан, сохраняется исходный цвет интерфейса.",
     },
     "workspace.brand.font": {
       label: "Шрифт",
       description:
-        "default сохраняет шрифт интерфейса, system использует системный шрифт устройства, serif — местный шрифт с засечками. Шрифты с других сайтов не загружаются.",
+        "default сохраняет шрифт интерфейса, system использует системный шрифт устройства, serif — шрифт с засечками на устройстве. Шрифты с других сайтов не загружаются.",
       options: { default: "Как в интерфейсе", system: "Шрифт устройства", serif: "С засечками" },
     },
     "workspace.brand.imageHeight": {
@@ -5610,18 +5634,18 @@ export default {
         "Максимальная ширина логотипа или значка в пикселях. По умолчанию 320, как при показе своего логотипа в Google Workspace.",
     },
     "workspace.brand.sharedLogo": {
-      label: "Логотип светлой темы",
+      label: "Общий логотип для светлой темы",
       description:
-        "Логотип по умолчанию для вкладок, страниц входа, заголовков и небольших значков. Общие логотипы организации по умолчанию видны всем.",
+        "Логотип по умолчанию для вкладок браузера, страниц входа, шапок приложений и небольших значков. Общие логотипы организации по умолчанию видны всем.",
     },
     "workspace.brand.sharedLogoDark": {
-      label: "Логотип тёмной темы",
+      label: "Общий логотип для тёмной темы",
       description:
-        "Общий логотип для тёмной темы. Если он один, его используют обе темы. Общие логотипы организации по умолчанию видны всем.",
+        "Общий логотип для тёмной темы. Если загружен только один общий логотип, он используется в обеих темах. Общие логотипы организации по умолчанию видны всем.",
     },
     "workspace.brand.logoDark": {
       label: "Логотип в шапке для тёмной темы",
-      description: "Логотип заголовка для тёмной темы. По умолчанию используется обычный логотип.",
+      description: "Логотип в шапке для тёмной темы. По умолчанию используется обычный логотип.",
     },
     "workspace.brand.markDark": {
       label: "Компактный логотип для тёмной темы",
@@ -5650,7 +5674,7 @@ export default {
     "workspace.brand.logo": {
       label: "Логотип в шапке",
       description:
-        "Логотип организации рядом с аккаунтом в каждом заголовке. admin.brand.image.set записывает ссылку на растровое изображение в рабочей области с указанными ниже ограничениями. Статические SVG преобразуются в PNG. Задать через переменную окружения нельзя.",
+        "Логотип организации рядом с аккаунтом в шапке каждого приложения. Команда admin.brand.image.set сохраняет ссылку на растровое изображение в рабочем пространстве с указанными ниже ограничениями. Статические SVG преобразуются в PNG. Задать через переменную окружения нельзя.",
     },
     "workspace.brand.mark": {
       label: "Компактный логотип",
@@ -5660,12 +5684,12 @@ export default {
     "workspace.brand.name": {
       label: "Название бренда",
       description:
-        "Название организации рядом с логотипом или вместо него, если логотипа нет. До 200 символов. Без настройки видны только названия рабочей области.",
+        "Название организации рядом с логотипом или вместо него, если логотипа нет. До 200 символов. Если не задано, отображается только название рабочего пространства.",
     },
     "workspace.brand.navigation": {
       label: "Ссылки навигации",
       description:
-        "Ссылки в меню приложений по порядку. Отделите название от адреса вертикальной чертой (Intranet|https://intranet.example). До 12 страниц рабочей области (#/…) или адресов https.",
+        "Ссылки в меню приложений по порядку. Отделите название от адреса вертикальной чертой (Intranet|https://intranet.example). Максимум 12 ссылок — на страницы рабочего пространства (#/…) или адреса https.",
     },
     "workspace.brand.shape": {
       label: "Форма углов",
@@ -5676,7 +5700,7 @@ export default {
     "workspace.desktopPackages": {
       label: "Приложение для компьютера",
       description:
-        "Папка с файлом desktop.json, его подписью и установочными пакетами приложения для компьютера, если рабочая область распространяет их сама. Без неё приложение, соответствующее этому выпуску, загружается оттуда, где его публикует проект.",
+        "Папка с файлом desktop.json, его подписью и установочными пакетами приложения для компьютера, если рабочее пространство распространяет их самостоятельно. Если папка не задана, клиент этой версии загружается из выпусков проекта.",
     },
     "workspace.interface.pack": {
       label: "Пакет интерфейса",
@@ -5703,12 +5727,12 @@ export default {
       label: "Набор звуков",
       description:
         "Синтезированная звуковая тема для голосового вызова, звонков и сигналов встреч: crystal (по умолчанию, лёгкие колокольчики в до мажоре), marimba (тёплая деревянная перкуссия в фа мажоре) или rhodes (мягкие аккорды электропиано в ре мажоре). Синтезируется локально в браузере без внешних аудиофайлов.",
-      options: { crystal: "Crystal (по умолчанию)", marimba: "Маримба", rhodes: "Родес" },
+      options: { crystal: "Кристалл (по умолчанию)", marimba: "Маримба", rhodes: "Родес" },
     },
     "workspace.bus": {
       label: "Шина сообщений",
       description:
-        "На одной машине по умолчанию используется память. Для кластера укажите общий адрес Redis или совместимого Valkey с redis:// или rediss://. Разделяйте узлы запятыми. Адрес может содержать пароль.",
+        "На одном сервере по умолчанию используется шина в памяти. Для кластера укажите общий адрес Redis или совместимого Valkey (redis:// или rediss://). Несколько узлов разделяйте запятыми. Адрес может содержать пароль.",
     },
     "workspace.chatBatchReads": {
       label: "Группировать отметки о прочтении в чате",
@@ -5756,16 +5780,16 @@ export default {
     "workspace.data": {
       label: "Каталог данных",
       description:
-        "Где сервер хранит загруженные и преобразованные файлы, а при использовании SQLite также базы данных.",
+        "Каталог, в котором сервер хранит загруженные и преобразованные файлы, а при использовании SQLite — также базы данных.",
     },
     "workspace.dataSync.sqliteDirs": {
       label: "Каталоги синхронизации данных SQLite",
       description:
-        "Необязательный список каталогов, разрешённых для синхронизации SQLite организации и отделов. Доступ к каталогу данных рабочей области всегда запрещён.",
+        "Необязательный список каталогов, разрешённых для подключений синхронизации SQLite организации и отделов. Доступ к каталогу данных рабочего пространства всегда запрещён.",
     },
     "workspace.database": {
       label: "База данных",
-      description: "База данных для хранения данных рабочей области.",
+      description: "База данных для хранения данных рабочего пространства.",
       options: { sqlite: "SQLite", postgres: "PostgreSQL" },
     },
     "workspace.ocrPort": {
@@ -5782,7 +5806,7 @@ export default {
         "Используйте встроенный индекс Tantivy, ищите напрямую в базе данных или отправляйте запросы выделенным узлам поиска.",
       options: {
         tantivy: "Встроенный индекс Tantivy",
-        database: "База данных рабочей области",
+        database: "База данных рабочего пространства",
         replicas: "Выделенные узлы поиска",
       },
     },
@@ -5807,7 +5831,7 @@ export default {
     "workspace.feedbackIssueToken": {
       label: "Токен для обращений с отзывами",
       description:
-        "Необязательный токен Bearer, передаваемый на WORKSPACE_FEEDBACK_ISSUE_URL при копировании отзывов о продукте. Не попадает в журнал и не возвращается клиентам.",
+        "Необязательный токен Bearer, передаваемый на WORKSPACE_FEEDBACK_ISSUE_URL при синхронизации отзывов о продукте. Не попадает в журнал и не возвращается клиентам.",
     },
     "workspace.feedbackIssueUrl": {
       label: "Вебхук для обращений с отзывами",
@@ -5827,7 +5851,7 @@ export default {
     "workspace.events.storageDays": {
       label: "Срок хранения рабочих действий",
       description:
-        "Задаёт глубину истории рабочей области и срок хранения отправленных событий. При сокращении срока старые события безвозвратно удаляются при следующей очистке. Продление их не вернёт. Для аудита и повторной доставки по подписке действуют отдельные правила.",
+        "Задаёт глубину истории рабочего стола и срок хранения отправленных событий. При сокращении срока устаревшие события безвозвратно удаляются при следующей очистке, а при продлении удалённые записи не восстанавливаются. Для журнала аудита и повторного чтения по подписке действуют отдельные правила.",
       options: { "30": "30 дней", "90": "90 дней", "180": "180 дней", "365": "365 дней" },
     },
     "workspace.events.retentionDays": {
@@ -5847,7 +5871,7 @@ export default {
     "workspace.journal": {
       label: "Журнал отзывов доступа",
       description:
-        "Каждый отзыв и запись аудита сразу дублируются вне машины в каталоге на другом томе, syslog://host:514 или s3://bucket/prefix. При восстановлении повторно применяются отзывы, сделанные после резервного копирования. Обязательно для корпоративных установок.",
+        "Каждый отзыв доступа и запись аудита сразу дублируются вне машины в каталоге на другом томе, syslog://host:514 или s3://bucket/prefix. При восстановлении повторно применяются отзывы, сделанные после резервного копирования. Обязательно для корпоративных установок.",
     },
     "workspace.log": {
       label: "Формат журнала",
@@ -5863,7 +5887,7 @@ export default {
     "workspace.mailBackupDir": {
       label: "Каталог архива почты",
       description:
-        "Необязательный каталог архива или резервных копий почты. Включается в резервные копии без остановки сервера и восстанавливается с данными рабочей области.",
+        "Необязательный каталог архива или резервных копий почты. Включается в резервные копии без остановки сервера и восстанавливается вместе с данными рабочего пространства.",
     },
     "workspace.mcpAdministration": {
       label: "Управление через MCP",
@@ -5896,7 +5920,7 @@ export default {
     "workspace.nativeMail.endpoint": {
       label: "Адрес встроенной почтовой службы",
       description:
-        "Адрес для подключения рабочей области к `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
+        "Адрес для подключения рабочего пространства к `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
     },
     "workspace.nativeMail.engine": {
       label: "Почтовый движок",
@@ -5950,11 +5974,11 @@ export default {
     },
     "workspace.oidc.clientId": {
       label: "Идентификатор клиента",
-      description: "Идентификатор рабочей области у поставщика.",
+      description: "Идентификатор рабочего пространства у поставщика.",
     },
     "workspace.oidc.clientSecret": {
       label: "Секрет клиента",
-      description: "Секрет рабочей области у поставщика.",
+      description: "Секрет рабочего пространства у поставщика.",
     },
     "workspace.oidc.domains": {
       label: "Разрешённые домены",
@@ -6002,7 +6026,7 @@ export default {
     "workspace.s3.prefix": {
       label: "Префикс ключа",
       description:
-        "Добавляется в начало каждого ключа рабочей области, чтобы несколько областей могли использовать один бакет.",
+        "Добавляется в начало каждого ключа рабочего пространства, чтобы несколько рабочих пространств могли использовать один бакет.",
     },
     "workspace.s3.region": {
       label: "Регион объектного хранилища",
@@ -6025,7 +6049,7 @@ export default {
     "workspace.servicesOff": {
       label: "Отключённые службы",
       description:
-        "Укажите отключённые службы по идентификатору модуля, например chat. Их функции блокируются, приложения исчезают из меню, задачи останавливаются. В обзоре администратора указаны обязательные службы, которые нельзя отключить.",
+        "Службы, недоступные участникам, по идентификатору модуля, например chat. Их функции блокируются, приложения исчезают из меню, а задачи останавливаются. В обзоре консоли администратора указаны обязательные службы, которые нельзя отключить.",
     },
     "workspace.startPage": {
       label: "Начальная страница",
@@ -6035,7 +6059,7 @@ export default {
     "workspace.startPage.personal": {
       label: "Разрешить участникам выбирать начальную страницу",
       description:
-        "Позволяет выбрать стартовую страницу в разделе «Настройки › Общие». Если отключено, все используют страницу организации или группы.",
+        "Позволяет выбрать начальную страницу в разделе «Настройки › Общие». Если отключено, все используют страницу организации или группы.",
     },
     "workspace.storage": {
       label: "Хранилище",
@@ -6048,18 +6072,18 @@ export default {
       description: "Добавляет функции для сквозных тестов. Никогда не включайте в других случаях.",
     },
     "workspace.trustedOrigins": {
-      label: "Доверенные адреса рабочей области",
+      label: "Доверенные адреса рабочего пространства",
       description:
-        "Дополнительные точные источники HTTP или HTTPS для доступа к рабочей области. Ссылки и обратные вызовы используют основной адрес.",
+        "Дополнительные точные источники HTTP или HTTPS для доступа к рабочему пространству. Ссылки и обратные вызовы используют основной адрес.",
     },
     "workspace.trustedProxies": {
       label: "Доверенные прокси",
       description:
-        "IP-адреса или диапазоны CIDR обратных прокси, чьему заголовку X-Forwarded-Proto сервер доверяет при проверке шифрования (например 127.0.0.1, 10.0.0.0/8). Если пусто, пересылаемые заголовки не учитываются.",
+        "IP-адреса или диапазоны CIDR обратных прокси, чьему заголовку X-Forwarded-Proto сервер доверяет при проверке шифрования (например, 127.0.0.1 или 10.0.0.0/8). Если они не указаны, пересылаемые заголовки не учитываются.",
     },
     "workspace.url": {
       label: "Адрес",
-      description: "Адрес для открытия рабочей области.",
+      description: "Адрес для открытия рабочего пространства.",
     },
     "workspace.webRoot": {
       label: "Веб-страница",
@@ -6068,7 +6092,7 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "Доставка в частные сети",
       description:
-        "Разрешает доставку внешних подписок и обратных вызовов в частные сети компании (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). При отключении доступен только публичный интернет. Петлевые и локальные адреса канала для облачных метаданных всегда запрещены.",
+        "Разрешает доставку внешних подписок и обратных вызовов в частные сети компании (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). При отключении доступен только публичный интернет. Петлевые адреса (loopback) и канальные адреса (link-local), где работают службы метаданных облака, всегда запрещены.",
     },
     "workspace.worker": {
       label: "Фоновый обработчик",
@@ -6112,7 +6136,7 @@ export default {
       description: "Adres IP podawany innym węzłom sieci telefonicznej.",
     },
     "workspace.phoneHosts": {
-      label: "Miejsca docelowe SIP",
+      label: "Docelowe serwery SIP",
       description: "Dozwolone nazwy hostów SIP z opcjonalnymi portami, rozdzielone przecinkami.",
     },
     "workspace.phoneSources": {
@@ -6131,17 +6155,17 @@ export default {
     "workspace.androidApps": {
       label: "Aplikacje Android",
       description:
-        "Aplikacje Android otwierające linki do obszaru. Podaj nazwę pakietu i odcisk SHA-256 certyfikatu podpisu, np. com.example.workspace@AB:CD:….",
+        "Aplikacje Android otwierające linki do obszaru roboczego. Podaj nazwę pakietu i odcisk SHA-256 certyfikatu podpisu, np. com.example.workspace@AB:CD:….",
     },
     "workspace.appleApps": {
       label: "Aplikacje iOS",
       description:
-        "Aplikacje iOS otwierające linki do obszaru. Podaj identyfikator zespołu i pakietu, np. ABCDE12345.com.example.workspace.",
+        "Aplikacje iOS otwierające linki do obszaru roboczego. Podaj identyfikator zespołu i pakietu, np. ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
       label: "Metoda logowania",
       description:
-        "Wybierz local dla obszaru osobistego, oidc dla firmowego dostawcy tożsamości lub accounts dla kont zarządzanych przez obszar.",
+        "Wybierz local dla osobistego obszaru roboczego, oidc dla firmowego dostawcy tożsamości lub accounts dla kont zarządzanych przez obszar roboczy.",
       options: {
         local: "Osobisty obszar roboczy",
         oidc: "Logowanie firmowe (OIDC)",
@@ -6157,7 +6181,7 @@ export default {
       label: "Czcionka",
       description:
         "default zachowuje czcionkę interfejsu, system używa czcionki urządzenia, a serif lokalnej czcionki szeryfowej. Czcionki nigdy nie są pobierane z innych stron.",
-      options: { default: "Domyślne dla interfejsu", system: "Czcionka urządzenia", serif: "Szeryfowa" },
+      options: { default: "Domyślna dla interfejsu", system: "Czcionka urządzenia", serif: "Szeryfowa" },
     },
     "workspace.brand.imageHeight": {
       label: "Maksymalna wysokość obrazu marki",
@@ -6197,11 +6221,11 @@ export default {
       description: "Ikona kart przeglądarki. Ustawienie domyślnej organizacji dotyczy też publicznej strony logowania.",
     },
     "workspace.brand.signInLogo": {
-      label: "Logo logowania",
+      label: "Logo strony logowania",
       description: "Logo stron wejściowych. Ustawienie domyślnej organizacji dotyczy też publicznej strony logowania.",
     },
     "workspace.brand.signInLogoDark": {
-      label: "Logo logowania w ciemnym motywie",
+      label: "Logo strony logowania w ciemnym motywie",
       description:
         "Logo stron wejściowych w trybie ciemnym. Ustawienie domyślnej organizacji dotyczy też publicznej strony logowania.",
     },
@@ -6213,7 +6237,7 @@ export default {
     "workspace.brand.logo": {
       label: "Logo nagłówka",
       description:
-        "Logo organizacji obok konta w każdym nagłówku. admin.brand.image.set zapisuje odwołanie do obrazu rastrowego w obszarze z poniższymi ograniczeniami. Statyczne SVG są konwertowane na PNG. Nie można ustawić przez zmienną środowiskową.",
+        "Logo organizacji obok konta w każdym nagłówku. admin.brand.image.set zapisuje odwołanie do obrazu rastrowego w obszarze roboczym z poniższymi ograniczeniami. Statyczne SVG są konwertowane na PNG. Nie można ustawić przez zmienną środowiskową.",
     },
     "workspace.brand.mark": {
       label: "Małe logo",
@@ -6223,12 +6247,12 @@ export default {
     "workspace.brand.name": {
       label: "Nazwa marki",
       description:
-        "Nazwa organizacji obok logo lub zamiast niego, jeśli go brak. Maksymalnie 200 znaków. Jeśli pole jest puste, widoczne są tylko nazwy obszaru.",
+        "Nazwa organizacji wyświetlana obok logo lub zamiast niego, jeśli go brak. Maksymalnie 200 znaków. Jeśli pole jest puste, widoczna jest tylko nazwa obszaru roboczego.",
     },
     "workspace.brand.navigation": {
       label: "Linki nawigacyjne",
       description:
-        "Linki w menu aplikacji w podanej kolejności. Oddziel etykietę od adresu pionową kreską (Intranet|https://intranet.example). Do 12 stron obszaru (#/…) lub adresów https.",
+        "Linki w menu aplikacji w podanej kolejności. Oddziel etykietę od adresu pionową kreską (Intranet|https://intranet.example). Do 12 stron obszaru roboczego (#/…) lub adresów https.",
     },
     "workspace.brand.shape": {
       label: "Kształt rogów",
@@ -6239,7 +6263,7 @@ export default {
     "workspace.desktopPackages": {
       label: "Aplikacja na komputer",
       description:
-        "Folder z plikiem desktop.json, jego podpisem i pakietami instalacyjnymi aplikacji na komputer, jeśli obszar udostępnia je samodzielnie. Bez niego aplikacja zgodna z tym wydaniem jest pobierana z miejsca, w którym publikuje ją projekt.",
+        "Folder z plikiem desktop.json, jego podpisem i pakietami instalacyjnymi aplikacji na komputer, jeśli obszar roboczy udostępnia je samodzielnie. Bez niego aplikacja zgodna z tym wydaniem jest pobierana z miejsca, w którym publikuje ją projekt.",
     },
     "workspace.interface.pack": {
       label: "Pakiet interfejsu",
@@ -6265,13 +6289,13 @@ export default {
     "workspace.brand.sound": {
       label: "Zestaw dźwięków",
       description:
-        "Syntetyzowany motyw akustyczny używany przy wywołaniu głosowym, połączeniach i sygnałach spotkań: crystal (domyślny, lekkie dzwonki w C-dur), marimba (ciepła drewniana perkusja w F-dur) lub rhodes (łagodne akordy pianina elektrycznego w D-dur). Syntetyzowany lokalnie w przeglądarce bez zewnętrznych plików audio.",
+        "Motyw dźwiękowy używany przy wywołaniu głosowym, połączeniach i sygnałach spotkań: crystal (domyślny, lekkie dzwonki w C-dur), marimba (ciepła marimba w F-dur) lub rhodes (łagodne akordy pianina elektrycznego w D-dur). Całość jest syntetyzowana lokalnie w przeglądarce bez zewnętrznych plików audio.",
       options: { crystal: "Crystal (domyślny)", marimba: "Marimba", rhodes: "Rhodes" },
     },
     "workspace.bus": {
       label: "Magistrala komunikatów",
       description:
-        "Jeden komputer domyślnie używa pamięci. W klastrze podaj wspólny adres Redis lub zgodnego Valkey z redis:// lub rediss://. Węzły oddziel przecinkami. Adres może zawierać hasło.",
+        "Pojedyncza instancja domyślnie używa pamięci. W klastrze podaj wspólny adres usługi Redis lub zgodnego Valkey z prefiksem redis:// lub rediss://. Węzły oddziel przecinkami. Adres może zawierać hasło.",
     },
     "workspace.chatBatchReads": {
       label: "Grupuj oznaczenia przeczytania w czacie",
@@ -6313,7 +6337,8 @@ export default {
     },
     "workspace.coversDebounceSeconds": {
       label: "Czas oczekiwania na odświeżenie okładki w sekundach",
-      description: "Sekundy przerwy w edycji przed ponownym utworzeniem istniejącej okładki w tle (od 0 do 300).",
+      description:
+        "Czas przerwy w edycji (w sekundach) przed ponownym utworzeniem istniejącej okładki w tle (od 0 do 300, domyślnie 30).",
     },
     "workspace.data": {
       label: "Katalog danych",
@@ -6323,7 +6348,7 @@ export default {
     "workspace.dataSync.sqliteDirs": {
       label: "Katalogi synchronizacji danych SQLite",
       description:
-        "Opcjonalna lista katalogów dozwolonych dla synchronizacji SQLite organizacji i działów. Katalog danych obszaru jest zawsze zablokowany.",
+        "Opcjonalna lista katalogów dozwolonych dla synchronizacji SQLite organizacji i działów. Katalog danych obszaru roboczego jest zawsze zablokowany.",
     },
     "workspace.database": {
       label: "Baza danych",
@@ -6389,7 +6414,7 @@ export default {
     "workspace.events.storageDays": {
       label: "Okres przechowywania aktywności w pracy",
       description:
-        "Określa zakres historii obszaru roboczego i czas życia wysłanych zdarzeń. Skrócenie trwale usuwa starsze zdarzenia przy następnym czyszczeniu. Wydłużenie ich nie przywraca. Audyt i odtwarzanie subskrypcji mają osobne zasady.",
+        "Określa zakres historii w Pulpicie roboczym i czas życia wysłanych zdarzeń. Skrócenie trwale usuwa starsze zdarzenia przy następnym czyszczeniu. Wydłużenie ich nie przywraca. Audyt i odtwarzanie subskrypcji mają osobne zasady.",
       options: { "30": "30 dni", "90": "90 dni", "180": "180 dni", "365": "365 dni" },
     },
     "workspace.events.retentionDays": {
@@ -6425,7 +6450,7 @@ export default {
     "workspace.mailBackupDir": {
       label: "Katalog archiwum poczty",
       description:
-        "Opcjonalny katalog archiwum lub kopii poczty uwzględniany w kopiach online i odtwarzany z danymi obszaru.",
+        "Opcjonalny katalog archiwum lub kopii poczty uwzględniany w kopiach online i odtwarzany z danymi obszaru roboczego.",
     },
     "workspace.mcpAdministration": {
       label: "Administracja przez MCP",
@@ -6457,11 +6482,12 @@ export default {
     },
     "workspace.nativeMail.endpoint": {
       label: "Punkt końcowy poczty natywnej",
-      description: "Adres połączenia obszaru z `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
+      description:
+        "Adres połączenia obszaru roboczego z `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
     },
     "workspace.nativeMail.engine": {
       label: "Silnik poczty",
-      description: "Silnik poczty na własnym serwerze `native` (`open-workspace-mail`).",
+      description: "Silnik poczty na własnym serwerze: `native` (`open-workspace-mail`).",
       options: { native: "Silnik natywny" },
     },
     "workspace.nativeMail.gatewayUrl": {
@@ -6496,11 +6522,12 @@ export default {
     },
     "workspace.nativeMail.submissionBind": {
       label: "Adres nasłuchiwania dla wysyłki poczty",
-      description: "Adres nasłuchiwania `open-workspace-mail` dla uwierzytelnionego wysyłania przez SMTP.",
+      description: "Adres, na którym `open-workspace-mail` nasłuchuje uwierzytelnionego wysyłania przez SMTP.",
     },
     "workspace.nativeMail.testPeerAddr": {
       label: "Adres testowego węzła poczty",
-      description: "Zastępuje adres węzła w trybie testowym, aby symulować zdalne doręczenie. Tylko pętla zwrotna.",
+      description:
+        "Zastępuje adres węzła w trybie testowym, aby symulować doręczenie zewnętrzne. Dotyczy wyłącznie pętli zwrotnej.",
     },
     "workspace.nativeMail.tlsCert": {
       label: "Certyfikat TLS poczty",
@@ -6538,17 +6565,17 @@ export default {
     "workspace.requestLifeDays": {
       label: "Okres ważności wniosku",
       description:
-        "Ile dni wniosek o uprawnienie, potwierdzenie, dostęp lub wyjątek czeka na decyzję przed przekazaniem kolejnym osobom lub wygaśnięciem. Niezależnie od wnioskowanego okresu (AGP-032).",
+        "Liczba dni, przez jakie wniosek o uprawnienie, potwierdzenie, dostęp lub wyjątek czeka na decyzję przed przekazaniem kolejnym osobom lub wygaśnięciem. Dotyczy samego wniosku, niezależnie od wnioskowanego czasu trwania (AGP-032).",
     },
     "workspace.roles": {
       label: "Role",
       description:
-        "Łącz role api, collab, worker lub uruchom jedną z ról gateway, live, search, exchange. Węzeł exchange obsługuje import i eksport Office. Domyślnie obowiązują role przypisane przy dołączeniu do klastra lub pierwsze trzy. Ustaw za pomocą ows start --roles.",
+        "Łącz role api, collab i worker lub uruchom pojedynczą rolę: gateway, live, search albo exchange. Węzeł exchange obsługuje import i eksport Office. Domyślnie używane są role przypisane przy dołączeniu do klastra lub pierwsze trzy. Ustawia to polecenie ows start --roles.",
     },
     "workspace.s3.accessKeyId": {
       label: "Identyfikator klucza dostępu",
       description:
-        "Identyfikator klucza dostępu do magazynu. Jeśli go nie podasz, zostaną użyte dane wykryte przez narzędzia AWS.",
+        "Identyfikator klucza dostępu do magazynu. Jeśli go nie podasz, zostaną użyte domyślne poświadczenia AWS.",
     },
     "workspace.s3.bucket": {
       label: "Zasobnik",
@@ -6556,7 +6583,8 @@ export default {
     },
     "workspace.s3.endpoint": {
       label: "Adres magazynu obiektów",
-      description: "Adres magazynu zgodnego z S3, np. http://seaweedfs:8333. Dla Amazon S3 pozostaw puste.",
+      description:
+        "Adres magazynu zgodnego z S3, np. http://seaweedfs:8333. W przypadku Amazon S3 pozostaw to pole puste.",
     },
     "workspace.s3.pathStyle": {
       label: "Zasobnik w ścieżce",
@@ -6578,7 +6606,7 @@ export default {
     "workspace.secretKey": {
       label: "Tajny klucz",
       description:
-        "Klucz o długości 32 bajtów zakodowany w Base64 do szyfrowania sekretów. Jeśli go nie podasz, serwer zachowa klucz w katalogu danych.",
+        "Klucz o długości 32 bajtów zakodowany w Base64 do szyfrowania sekretów. Jeśli go nie podasz, serwer zapisze klucz w katalogu danych.",
     },
     "workspace.service.lanHttps": {
       label: "HTTPS w sieci lokalnej",
@@ -6588,37 +6616,37 @@ export default {
     "workspace.servicesOff": {
       label: "Wyłączone usługi",
       description:
-        "Podaj wyłączone usługi według ID modułu, np. chat. Ich funkcje są blokowane, aplikacje znikają z menu, a zadania są zatrzymywane. Przegląd w konsoli administratora pokazuje usługi niezbędne pozostałym, których nie można wyłączyć.",
+        "Podaj wyłączone usługi według ID modułu, np. chat. Ich funkcje są blokowane, aplikacje znikają z menu aplikacji, a zadania są zatrzymywane. Przegląd w Konsoli administracyjnej wskazuje usługi wymagane przez pozostałe, których nie można wyłączyć.",
     },
     "workspace.startPage": {
       label: "Strona startowa",
       description:
-        "ID aplikacji otwieranej po zalogowaniu (drive, chat, mail, calendar, tasks, meet, sites) lub company dla strony firmowej. Domyślnie otwiera się wybrana i opublikowana strona firmowa przy włączonym sites.home.landing, w przeciwnym razie Dysk.",
+        "ID aplikacji otwieranej po zalogowaniu (drive, chat, mail, calendar, tasks, meet lub sites) albo company dla strony firmowej. Domyślnie otwiera się wybrana i opublikowana strona firmowa (gdy ustawienie sites.home.landing jest włączone), a w przeciwnym razie Dysk.",
     },
     "workspace.startPage.personal": {
       label: "Zezwalaj członkom na wybór strony startowej",
       description:
-        "Pozwala wybrać stronę startową w sekcji Ustawienia › Ogólne. Po wyłączeniu wszyscy używają strony organizacji lub grupy.",
+        "Pozwala członkom wybrać stronę startową w sekcji Ustawienia › Ogólne. Po wyłączeniu wszyscy korzystają ze strony startowej organizacji lub grupy.",
     },
     "workspace.storage": {
-      label: "Miejsce na dane",
+      label: "Magazyn plików",
       description:
-        "Pliki są przechowywane w lokalnym katalogu danych lub w magazynie obiektów zgodnym z S3, współdzielonym przez kilka komputerów.",
+        "Zawartość plików jest przechowywana w lokalnym katalogu danych lub w magazynie obiektów zgodnym z S3, współdzielonym przez wiele serwerów.",
       options: { local: "Magazyn lokalny", s3: "Magazyn obiektów S3" },
     },
     "workspace.testing": {
       label: "Testowanie",
-      description: "Dodaje funkcje potrzebne do testów kompleksowych. Nigdy nie włączaj poza tymi testami.",
+      description: "Dodaje funkcje potrzebne do testów kompleksowych. Nigdy nie włączaj poza testami.",
     },
     "workspace.trustedOrigins": {
       label: "Zaufane adresy obszaru roboczego",
       description:
-        "Dodatkowe dokładne źródła HTTP lub HTTPS umożliwiające dostęp do obszaru. Linki i wywołania zwrotne używają głównego adresu.",
+        "Dodatkowe pełne adresy HTTP lub HTTPS umożliwiające dostęp do obszaru roboczego. Linki do udostępniania i wywołania zwrotne logowania nadal używają głównego adresu.",
     },
     "workspace.trustedProxies": {
       label: "Zaufane serwery proxy",
       description:
-        "Adresy IP lub zakresy CIDR odwrotnych serwerów proxy, których nagłówek X-Forwarded-Proto jest zaufany przy kontroli szyfrowania (np. 127.0.0.1, 10.0.0.0/8). Puste pole oznacza brak zaufania do przekazanych nagłówków.",
+        "Adresy IP lub zakresy CIDR serwerów reverse proxy, których nagłówkowi X-Forwarded-Proto serwer ufa podczas sprawdzania szyfrowania (np. 127.0.0.1, 10.0.0.0/8). Pozostaw puste, aby nie ufać żadnym przekazywanym nagłówkom.",
     },
     "workspace.url": {
       label: "Adres",
@@ -6631,17 +6659,17 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "Dostarczanie do sieci prywatnych",
       description:
-        "Pozwala kierować zewnętrzne subskrypcje i wywołania zwrotne do sieci prywatnych firmy (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Po wyłączeniu dostępny jest tylko publiczny internet. Adresy pętli zwrotnej i łącza lokalnego używane przez metadane chmury są zawsze wykluczone.",
+        "Pozwala kierować zewnętrzne subskrypcje i wywołania zwrotne do sieci prywatnych firmy (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Po wyłączeniu ruch trafia tylko pod adresy publiczne. Adresy pętli zwrotnej i łącza lokalnego (używane przez usługi metadanych chmury) są zawsze wykluczone.",
     },
     "workspace.worker": {
       label: "Proces roboczy",
       description:
-        "Dostarcza zdarzenia i wykonuje zadania. Tryb embedded działa z API, off uruchamia tylko API, a only tylko proces roboczy. Procesy współdzielą kolejki.",
+        "Określa, czy ten proces dostarcza zdarzenia i wykonuje zadania: tryb embedded działa razem z API, off uruchamia tylko API, a only – wyłącznie proces roboczy. Wiele procesów może współdzielić te kolejki.",
       options: { embedded: "W tym samym procesie co API", off: "Tylko API", only: "Tylko proces roboczy" },
     },
     "workspace.workerInterval": {
       label: "Odstęp odpytywania procesu roboczego",
-      description: "Co ile milisekund proces sprawdza zadania, o których nie dostał powiadomienia.",
+      description: "Co ile milisekund proces roboczy sprawdza oczekujące zadania, jeśli nie otrzymał powiadomienia.",
     },
   },
   "sk-SK": {
@@ -6693,17 +6721,17 @@ export default {
     "workspace.androidApps": {
       label: "Aplikácie Android",
       description:
-        "Aplikácie Android otvárajúce odkazy priestoru. Uveďte balík a odtlačok SHA-256 podpisového certifikátu, napríklad com.example.workspace@AB:CD:….",
+        "Aplikácie Android otvárajúce odkazy pracovného priestoru. Uveďte balík a odtlačok SHA-256 podpisového certifikátu, napríklad com.example.workspace@AB:CD:….",
     },
     "workspace.appleApps": {
       label: "Aplikácie iOS",
       description:
-        "Aplikácie iOS otvárajúce odkazy priestoru. Uveďte ID tímu a ID balíka, napríklad ABCDE12345.com.example.workspace.",
+        "Aplikácie iOS otvárajúce odkazy pracovného priestoru. Uveďte ID tímu a ID balíka, napríklad ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
       label: "Spôsob prihlásenia",
       description:
-        "Použite local pre osobný priestor, oidc pre firemného poskytovateľa identity alebo accounts pre účty spravované pracovným priestorom.",
+        "Použite local pre osobný pracovný priestor, oidc pre firemného poskytovateľa identity alebo accounts pre účty spravované pracovným priestorom.",
       options: {
         local: "Osobný pracovný priestor",
         oidc: "Firemné prihlásenie (OIDC)",
@@ -6744,7 +6772,7 @@ export default {
     "workspace.brand.sharedLogoDark": {
       label: "Logo tmavej témy",
       description:
-        "Zdieľané logo tmavého režimu. Jediné logo platí pre obe témy. Zdieľané logá predvolenej organizácie sú verejné.",
+        "Zdieľané logo tmavého režimu. Ak nahráte iba jedno zdieľané logo, použije sa pre svetlú aj tmavú tému. Zdieľané logá predvolenej organizácie sú verejné.",
     },
     "workspace.brand.logoDark": {
       label: "Logo hlavičky v tmavej téme",
@@ -6772,12 +6800,12 @@ export default {
     "workspace.brand.productName": {
       label: "Názov produktu",
       description:
-        "Názov produktu v názvoch a na vstupných stránkach. Nastavenie predvolenej organizácie platí aj na verejnej prihlasovacej stránke.",
+        "Názov produktu v názvoch stránok a na vstupných stránkach. Nastavenie predvolenej organizácie platí aj na verejnej prihlasovacej stránke.",
     },
     "workspace.brand.logo": {
       label: "Logo hlavičky",
       description:
-        "Logo organizácie pri účte v každej hlavičke. admin.brand.image.set uloží odkaz na rastrový obrázok v priestore s nižšie uvedenými limitmi. Statické SVG sa skonvertujú na PNG. Nedá sa nastaviť cez premennú prostredia.",
+        "Logo organizácie pri účte v každej hlavičke. admin.brand.image.set uloží odkaz na rastrový obrázok v pracovnom priestore s nižšie uvedenými limitmi. Statické SVG sa skonvertujú na PNG. Nedá sa nastaviť cez premennú prostredia.",
     },
     "workspace.brand.mark": {
       label: "Malé logo",
@@ -6787,12 +6815,12 @@ export default {
     "workspace.brand.name": {
       label: "Názov značky",
       description:
-        "Názov organizácie vedľa loga alebo namiesto neho, ak chýba. Najviac 200 znakov. Bez nastavenia sa zobrazia len názvy priestoru.",
+        "Názov organizácie vedľa loga alebo namiesto neho, ak chýba. Najviac 200 znakov. Bez nastavenia sa zobrazí len vlastný názov pracovného priestoru.",
     },
     "workspace.brand.navigation": {
       label: "Navigačné odkazy",
       description:
-        "Odkazy v spúšťači aplikácií v zadanom poradí. Menovku oddeľte od adresy zvislou čiarou (Intranet|https://intranet.example). Najviac 12 stránok priestoru (#/…) alebo adries https.",
+        "Odkazy v spúšťači aplikácií v zadanom poradí. Menovku oddeľte od adresy zvislou čiarou (Intranet|https://intranet.example). Najviac 12 stránok pracovného priestoru (#/…) alebo adries https.",
     },
     "workspace.brand.shape": {
       label: "Tvar rohov",
@@ -6803,7 +6831,7 @@ export default {
     "workspace.desktopPackages": {
       label: "Aplikácia pre počítač",
       description:
-        "Priečinok so súborom desktop.json, jeho podpisom a inštalačnými balíkmi aplikácie pre počítač, ak ich priestor poskytuje sám. Bez neho sa aplikácia zodpovedajúca tomuto vydaniu získava z miesta, kde ju zverejňuje projekt.",
+        "Priečinok so súborom desktop.json, jeho podpisom a inštalačnými balíkmi aplikácie pre počítač, ak ich pracovný priestor poskytuje sám. Bez neho sa aplikácia zodpovedajúca tomuto vydaniu získava z miesta, kde ju zverejňuje projekt.",
     },
     "workspace.interface.pack": {
       label: "Balík rozhrania",
@@ -6828,7 +6856,7 @@ export default {
     "workspace.brand.sound": {
       label: "Zvukový balík",
       description:
-        "Syntetizovaný akustický motív používaný pre hlasové vyvolanie, hovory a zvonenia schôdzok: crystal (predvolené, vzdušné zvončeky v C dur), marimba (hrejivé drevené perkusie v F dur) alebo rhodes (jemné akordy elektrického piana v D dur). Syntetizované lokálne v prehliadači bez externých zvukových súborov.",
+        "Syntetizovaný akustický motív používaný pre hlasové vyvolanie, hovory a zvonenia stretnutí: crystal (predvolené, vzdušné zvončeky v C dur), marimba (hrejivé drevené perkusie v F dur) alebo rhodes (jemné akordy elektrického piana v D dur). Syntetizované lokálne v prehliadači bez externých zvukových súborov.",
       options: { crystal: "Crystal (predvolené)", marimba: "Marimba", rhodes: "Rhodes" },
     },
     "workspace.bus": {
@@ -6948,7 +6976,7 @@ export default {
     "workspace.events.storageDays": {
       label: "Uchovávanie pracovnej aktivity",
       description:
-        "Určuje históriu pracovného priestoru a životnosť odoslaných udalostí. Skrátením sa staršie udalosti pri ďalšom čistení natrvalo odstránia. Predĺženie ich neobnoví. Audit a prehrávanie odberov majú vlastné pravidlá.",
+        "Určuje históriu pracovného prehľadu a životnosť odoslaných udalostí. Skrátením sa staršie udalosti pri ďalšom čistení natrvalo odstránia. Predĺženie ich neobnoví. Audit a prehrávanie odberov majú vlastné pravidlá.",
       options: { "30": "30 dní", "90": "90 dní", "180": "180 dní", "365": "365 dní" },
     },
     "workspace.events.retentionDays": {
@@ -6984,7 +7012,7 @@ export default {
     "workspace.mailBackupDir": {
       label: "Adresár archívu pošty",
       description:
-        "Voliteľný adresár archívu alebo zálohy pošty zahrnutý do online záloh a obnovený spolu s údajmi priestoru.",
+        "Voliteľný adresár archívu alebo zálohy pošty zahrnutý do online záloh a obnovený spolu s údajmi pracovného priestoru.",
     },
     "workspace.mcpAdministration": {
       label: "Správa cez MCP",
@@ -7017,7 +7045,7 @@ export default {
     "workspace.nativeMail.endpoint": {
       label: "Koncový bod natívnej pošty",
       description:
-        "Adresa na pripojenie priestoru k `open-workspace-mail` (`unix:///...`, `http://...`, `https://...`).",
+        "Adresa na pripojenie pracovného priestoru k `open-workspace-mail` (`unix:///...`, `http://...` alebo `https://...`).",
     },
     "workspace.nativeMail.engine": {
       label: "Poštové jadro",
@@ -7033,8 +7061,8 @@ export default {
       description: "Adresa, na ktorej `open-workspace-mail` počúva pripojenia IMAP.",
     },
     "workspace.nativeMail.internalSecret": {
-      label: "Interné tajomstvo natívnej pošty",
-      description: "Zdieľané tajomstvo Bearer servera API a `open-workspace-mail`.",
+      label: "Interný tajný kľúč natívnej pošty",
+      description: "Zdieľaný tajný kľúč Bearer medzi serverom API a `open-workspace-mail`.",
     },
     "workspace.nativeMail.proxyProtocol": {
       label: "Protokol PROXY pre poštu",
@@ -7145,37 +7173,38 @@ export default {
     "workspace.servicesOff": {
       label: "Vypnuté služby",
       description:
-        "Zadajte vypnuté služby podľa ID modulu, napríklad chat. Funkcie sa zablokujú, aplikácie zmiznú zo spúšťača a úlohy sa zastavia. Prehľad správcu uvádza nevyhnutné služby, ktoré nemožno vypnúť.",
+        "Zadajte služby, ktoré členovia organizácie nemôžu používať, podľa ID modulu, napríklad chat. Ich funkcie sa zablokujú, aplikácie sa odstránia zo spúšťača aplikácií a úlohy sa zastavia. Služby, od ktorých závisia všetky ostatné, nemožno vypnúť; nájdete ich v prehľade Správcovskej konzoly.",
     },
     "workspace.startPage": {
       label: "Úvodná stránka",
       description:
-        "ID aplikácie po prihlásení (drive, chat, mail, calendar, tasks, meet, sites) alebo company pre firemnú stránku. Predvolene sa otvorí určená a publikovaná firemná stránka pri zapnutom sites.home.landing, inak Disk.",
+        "Stránka po prihlásení člena: ID aplikácie (drive, chat, mail, calendar, tasks, meet alebo sites) alebo company pre firemnú stránku. Ak zostane prázdne, použije sa predvolená stránka (určená a publikovaná firemná stránka, ak je zapnuté sites.home.landing, inak Disk).",
     },
     "workspace.startPage.personal": {
       label: "Povoliť členom výber úvodnej stránky",
       description:
-        "Umožní vybrať úvodnú stránku v časti Nastavenia › Všeobecné. Po vypnutí všetci použijú stránku organizácie alebo skupiny.",
+        "Umožní členom vybrať si úvodnú stránku v časti Nastavenia › Všeobecné. Po vypnutí sa pre všetkých členov použije úvodná stránka organizácie alebo skupiny.",
     },
     "workspace.storage": {
       label: "Úložisko",
       description:
-        "Obsah súborov sa ukladá v miestnom adresári údajov alebo v objektovom úložisku kompatibilnom s S3 zdieľanom viacerými počítačmi.",
+        "Obsah súborov sa ukladá v miestnom adresári údajov alebo v objektovom úložisku kompatibilnom s S3, ktoré zdieľa viacero serverov.",
       options: { local: "Miestne úložisko", s3: "Objektové úložisko S3" },
     },
     "workspace.testing": {
       label: "Testovanie",
-      description: "Pridá funkcie pre komplexné testy celého systému. Mimo týchto testov nikdy nezapínajte.",
+      description:
+        "Pridá funkcie potrebné na komplexné testy celého systému. V ostatných prípadoch toto nastavenie nikdy nezapínajte.",
     },
     "workspace.trustedOrigins": {
       label: "Dôveryhodné adresy pracovného priestoru",
       description:
-        "Ďalšie presné pôvody HTTP alebo HTTPS na prístup k priestoru. Odkazy a spätné volania používajú hlavnú adresu.",
+        "Ďalšie úplné adresy HTTP alebo HTTPS na prístup k tomuto pracovnému priestoru. Odkazy na zdieľanie a spätné volania prihlásenia naďalej používajú hlavnú adresu.",
     },
     "workspace.trustedProxies": {
       label: "Dôveryhodné proxy servery",
       description:
-        "Adresy IP alebo rozsahy CIDR reverzných proxy, ktorých hlavičke X-Forwarded-Proto sa dôveruje pri overovaní šifrovania (napr. 127.0.0.1, 10.0.0.0/8). Ak pole ostane prázdne, preposlaným hlavičkám sa nedôveruje.",
+        "Adresy IP alebo rozsahy CIDR reverzných proxy serverov, ktorých hlavičke X-Forwarded-Proto server dôveruje pri overovaní šifrovaného pripojenia (napr. 127.0.0.1 alebo 10.0.0.0/8). Ak pole zostane prázdne, server nedôveruje žiadnym preposlaným hlavičkám.",
     },
     "workspace.url": {
       label: "Adresa",
@@ -7188,17 +7217,17 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "Doručovanie do súkromných sietí",
       description:
-        "Povolí doručovanie externých odberov a spätných volaní do súkromných sietí firmy (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Po vypnutí je dostupný iba verejný internet. Adresy spätnej slučky a lokálneho spojenia pre cloudové metadáta sú vždy vylúčené.",
+        "Povolí doručovanie externých odberov a spätných volaní na adresy v súkromných sieťach (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) pre príjemcov vo firemnej sieti. Po vypnutí sa doručuje iba na verejné adresy. Adresy spätnej slučky (loopback) a link-local adresy (kde bežia služby cloudových metadát) sú vždy vylúčené.",
     },
     "workspace.worker": {
       label: "Pracovný proces",
       description:
-        "Doručuje udalosti a vykonáva úlohy. Režim embedded beží s API, off spustí len API a only len pracovný proces. Procesy zdieľajú fronty.",
+        "Určuje, či tento proces doručuje udalosti a vykonáva úlohy: režim embedded beží v rovnakom procese ako API, off spustí len API a only len pracovný proces. Viaceré procesy zdieľajú rovnaké fronty.",
       options: { embedded: "V rovnakom procese ako API", off: "Len API", only: "Len pracovný proces" },
     },
     "workspace.workerInterval": {
       label: "Interval kontroly pracovného procesu",
-      description: "Ako často v milisekundách proces hľadá úlohy bez upozornenia.",
+      description: "Interval v milisekundách, v ktorom pracovný proces hľadá úlohy, ak nedostane upozornenie.",
     },
   },
   "id-ID": {
@@ -7207,11 +7236,11 @@ export default {
       description: "Jalur opsional ke file eksekusi layanan bawaan OWS Phone.",
     },
     "workspace.phoneSipBind": {
-      label: "Alamat pemantauan SIP",
+      label: "Alamat dengar SIP",
       description: "Alamat dan port UDP lokal untuk koneksi SIP tepercaya.",
     },
     "workspace.phoneTlsBind": {
-      label: "Alamat pemantauan SIP aman",
+      label: "Alamat dengar SIP aman",
       description: "Alamat dan port lokal opsional untuk koneksi SIP masuk melalui TLS.",
     },
     "workspace.phoneTlsCert": {
@@ -7249,7 +7278,7 @@ export default {
     "workspace.androidApps": {
       label: "Aplikasi Android",
       description:
-        "Aplikasi Android yang membuka tautan ruang kerja. Masukkan paket dan sidik jari SHA-256 sertifikat penandatanganan, misalnya com.example.workspace@AB:CD:….",
+        "Aplikasi Android yang membuka tautan ruang kerja. Masukkan nama paket dan sidik jari SHA-256 sertifikat penandatanganan, misalnya com.example.workspace@AB:CD:….",
     },
     "workspace.appleApps": {
       label: "Aplikasi iOS",
@@ -7257,20 +7286,20 @@ export default {
         "Aplikasi iOS yang membuka tautan ruang kerja. Masukkan ID tim dan ID bundel, misalnya ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
-      label: "Metode login",
+      label: "Metode masuk",
       description:
-        "Gunakan local untuk ruang pribadi, oidc untuk penyedia identitas perusahaan, atau accounts untuk akun yang dikelola ruang kerja.",
-      options: { local: "Ruang kerja pribadi", oidc: "Login perusahaan (OIDC)", accounts: "Akun ruang kerja" },
+        "Gunakan local untuk ruang kerja pribadi, oidc untuk penyedia identitas perusahaan, atau accounts untuk akun yang dikelola ruang kerja.",
+      options: { local: "Ruang kerja pribadi", oidc: "Layanan masuk perusahaan (OIDC)", accounts: "Akun ruang kerja" },
     },
     "workspace.brand.color": {
       label: "Warna merek",
       description:
-        "Warna utama organisasi dalam format #rrggbb. Corak terang dan gelap dihitung darinya. Jika teks sulit dibaca dengan warna ini sebagai teks atau latar, warna ditolak dan kontras terukur ditampilkan (4.5:1, WCAG 2.2). Kosongkan untuk mempertahankan warna asli.",
+        "Warna utama organisasi dalam format #rrggbb. Corak yang lebih terang dan lebih gelap dihasilkan dari warna ini. Jika teks sulit dibaca saat menggunakan warna ini sebagai warna teks atau latar belakang, warna akan ditolak dan rasio kontras terukur ditampilkan (4.5:1, WCAG 2.2). Kosongkan untuk mempertahankan warna bawaan.",
     },
     "workspace.brand.font": {
       label: "Font",
       description:
-        "default mempertahankan fon antarmuka, system memakai fon perangkat, dan serif memakai fon berkait pada perangkat. Fon tidak pernah diambil dari situs lain.",
+        "default mempertahankan font antarmuka, system menggunakan font perangkat, dan serif menggunakan font serif perangkat. Font tidak pernah diambil dari situs lain.",
       options: { default: "Default antarmuka", system: "Font perangkat", serif: "Serif" },
     },
     "workspace.brand.imageHeight": {
@@ -7291,7 +7320,7 @@ export default {
     "workspace.brand.sharedLogo": {
       label: "Logo tema terang",
       description:
-        "Logo default untuk tab browser, halaman login, tajuk, dan ikon kecil. Logo bersama organisasi default bersifat publik.",
+        "Logo default untuk tab browser, halaman masuk, header, dan ikon kecil. Logo bersama organisasi default bersifat publik.",
     },
     "workspace.brand.sharedLogoDark": {
       label: "Logo tema gelap",
@@ -7300,39 +7329,39 @@ export default {
     },
     "workspace.brand.logoDark": {
       label: "Logo header tema gelap",
-      description: "Logo tajuk untuk tema gelap. Secara default memakai logo biasa.",
+      description: "Logo header untuk tema gelap. Secara default menggunakan logo biasa.",
     },
     "workspace.brand.markDark": {
       label: "Logo ringkas tema gelap",
-      description: "Ikon kecil untuk tema gelap. Secara default memakai ikon biasa.",
+      description: "Logo ringkas untuk tema gelap. Secara default menggunakan logo ringkas biasa.",
     },
     "workspace.brand.favicon": {
       label: "Ikon tab browser",
-      description: "Ikon tab browser. Setelan organisasi default juga berlaku di halaman login publik.",
+      description: "Ikon tab browser. Setelan organisasi default juga berlaku di halaman masuk publik.",
     },
     "workspace.brand.signInLogo": {
-      label: "Logo halaman login",
-      description: "Logo halaman masuk. Setelan organisasi default juga berlaku di halaman login publik.",
+      label: "Logo halaman masuk",
+      description: "Logo halaman masuk. Setelan organisasi default juga berlaku di halaman masuk publik.",
     },
     "workspace.brand.signInLogoDark": {
-      label: "Logo halaman login tema gelap",
+      label: "Logo halaman masuk tema gelap",
       description:
-        "Logo halaman masuk dalam mode gelap. Setelan organisasi default juga berlaku di halaman login publik.",
+        "Logo halaman masuk dalam mode gelap. Setelan organisasi default juga berlaku di halaman masuk publik.",
     },
     "workspace.brand.productName": {
       label: "Nama produk",
       description:
-        "Nama produk pada judul dan halaman masuk. Setelan organisasi default juga berlaku di halaman login publik.",
+        "Nama produk pada judul dan halaman masuk. Setelan organisasi default juga berlaku di halaman masuk publik.",
     },
     "workspace.brand.logo": {
       label: "Logo header",
       description:
-        "Logo organisasi di samping akun di tiap tajuk. admin.brand.image.set menulis referensi ke gambar raster yang disimpan ruang kerja dengan batas di bawah. SVG statis dikonversi ke PNG. Tidak dapat diatur lewat variabel lingkungan.",
+        "Logo organisasi di samping akun di setiap header. admin.brand.image.set menulis referensi ke gambar raster yang disimpan ruang kerja sesuai batas di bawah. SVG statis dikonversi ke PNG. Tidak dapat diatur melalui variabel lingkungan.",
     },
     "workspace.brand.mark": {
       label: "Logo ringkas",
       description:
-        "Gambar kecil hampir persegi untuk ruang yang tidak cukup bagi logo, seperti tajuk di ponsel. Penyimpanan dan batasnya sama dengan logo.",
+        "Gambar kecil hampir persegi untuk area yang terlalu sempit bagi logo, seperti header di ponsel. Penyimpanan dan batasnya sama dengan logo.",
     },
     "workspace.brand.name": {
       label: "Nama merek",
@@ -7342,7 +7371,7 @@ export default {
     "workspace.brand.navigation": {
       label: "Tautan navigasi",
       description:
-        "Tautan peluncur aplikasi sesuai urutan dengan label, garis vertikal, dan alamat (Intranet|https://intranet.example). Maksimal 12 halaman ruang kerja (#/…) atau alamat https.",
+        "Tautan peluncur aplikasi secara berurutan dengan format label, garis vertikal, dan alamat (Intranet|https://intranet.example). Maksimal 12 halaman ruang kerja (#/…) atau alamat https.",
     },
     "workspace.brand.shape": {
       label: "Bentuk sudut",
@@ -7353,7 +7382,7 @@ export default {
     "workspace.desktopPackages": {
       label: "Aplikasi desktop",
       description:
-        "Folder berisi desktop.json, tanda tangannya, dan paket instalasi aplikasi desktop, jika ruang kerja membagikannya sendiri. Tanpanya, aplikasi yang sesuai dengan rilis ini diambil dari tempat proyek memublikasikannya.",
+        "Folder berisi desktop.json, tanda tangannya, dan paket penginstal aplikasi desktop jika ruang kerja mendistribusikannya sendiri. Jika kosong, aplikasi yang sesuai dengan rilis ini diambil dari lokasi rilis proyek.",
     },
     "workspace.interface.pack": {
       label: "Paket antarmuka",
@@ -7384,11 +7413,12 @@ export default {
     "workspace.bus": {
       label: "Bus pesan",
       description:
-        "Satu mesin memakai memori secara default. Untuk kluster gunakan alamat bersama Redis atau Valkey yang kompatibel dengan awalan redis:// atau rediss://. Pisahkan simpul dengan koma. Alamat dapat berisi sandi.",
+        "Satu mesin menggunakan memori secara default. Untuk klaster, gunakan alamat bersama Redis atau Valkey yang kompatibel dengan awalan redis:// atau rediss://. Pisahkan simpul dengan koma. Alamat dapat berisi kata sandi.",
     },
     "workspace.chatBatchReads": {
-      label: "Kelompokkan tanda baca pesan chat",
-      description: "Fitur eksperimental untuk mengelompokkan penanda baca independen dalam satu transaksi PostgreSQL.",
+      label: "Kelompokkan penanda dibaca chat",
+      description:
+        "Fitur eksperimental untuk mengelompokkan penanda dibaca independen dalam satu transaksi PostgreSQL.",
     },
     "workspace.chatWriters": {
       label: "Proses penulisan chat",
@@ -7398,7 +7428,7 @@ export default {
     "workspace.chatWriterNode": {
       label: "Simpul pilihan untuk penulisan chat",
       description:
-        "ID simpul kluster pilihan untuk menulis percakapan. Jika tidak tersedia, gateway memakai proses API lain yang siap.",
+        "ID simpul klaster pilihan untuk menulis percakapan. Jika tidak tersedia, gateway menggunakan proses API lain yang siap.",
     },
     "workspace.liveDedicated": {
       label: "Proses waktu nyata khusus",
@@ -7407,7 +7437,7 @@ export default {
     "workspace.liveDirect": {
       label: "Pengiriman langsung waktu nyata",
       description:
-        "Arahkan peristiwa pribadi dan pesan satu lawan satu ke saluran penerima. Aktifkan hanya setelah semua proses kluster diperbarui.",
+        "Arahkan peristiwa pribadi dan pesan satu lawan satu ke saluran penerima. Aktifkan hanya setelah semua proses klaster diperbarui.",
     },
     "workspace.liveRouter": {
       label: "Indeks langganan waktu nyata",
@@ -7425,7 +7455,7 @@ export default {
     "workspace.coversDebounceSeconds": {
       label: "Jeda pembaruan sampul (detik)",
       description:
-        "Detik jeda setelah penyuntingan beruntun sebelum menggambar ulang sampul yang ada di latar belakang (0 hingga 300).",
+        "Jeda dalam detik setelah sesi penyuntingan berakhir sebelum sampul file yang ada digambar ulang di latar belakang (0 hingga 300).",
     },
     "workspace.data": {
       label: "Direktori data",
@@ -7434,7 +7464,7 @@ export default {
     "workspace.dataSync.sqliteDirs": {
       label: "Direktori sinkronisasi data SQLite",
       description:
-        "Daftar opsional direktori yang boleh dibuka koneksi sinkronisasi SQLite organisasi dan departemen. Direktori data ruang kerja selalu ditolak.",
+        "Daftar opsional direktori yang boleh diakses oleh koneksi sinkronisasi SQLite organisasi dan departemen. Direktori data ruang kerja selalu ditolak.",
     },
     "workspace.database": {
       label: "Basis data",
@@ -7480,7 +7510,7 @@ export default {
     "workspace.feedbackIssueToken": {
       label: "Token tiket masukan",
       description:
-        "Token Bearer opsional yang dikirim ke WORKSPACE_FEEDBACK_ISSUE_URL saat menyalin masukan produk. Tidak pernah dicatat di log atau dikembalikan ke klien.",
+        "Token Bearer opsional yang dikirim ke WORKSPACE_FEEDBACK_ISSUE_URL saat menyinkronkan masukan produk. Tidak pernah dicatat di log atau dikembalikan ke klien.",
     },
     "workspace.feedbackIssueUrl": {
       label: "Webhook tiket masukan",
@@ -7490,7 +7520,7 @@ export default {
     "workspace.drainSeconds": {
       label: "Waktu tunggu penghentian",
       description:
-        "Detik yang diberikan untuk menyelesaikan permintaan dan tugas saat proses dihentikan sebelum sisa tugas dialihkan ke proses lain.",
+        "Waktu dalam detik yang diberikan untuk menyelesaikan permintaan dan tugas saat proses dihentikan sebelum sisa tugas dialihkan ke proses lain.",
     },
     "workspace.embedOrigins": {
       label: "Asal portal penyematan",
@@ -7500,7 +7530,7 @@ export default {
     "workspace.events.storageDays": {
       label: "Retensi aktivitas kerja",
       description:
-        "Atur riwayat ruang kerja dan masa simpan peristiwa terkirim. Memperpendek masa ini menghapus permanen peristiwa lama saat pembersihan berikutnya. Memperpanjangnya tidak memulihkannya. Audit dan pemutaran ulang langganan memiliki aturan tersendiri.",
+        "Mengatur riwayat beranda kerja dan masa simpan peristiwa terkirim. Memperpendek masa simpan akan menghapus permanen peristiwa lama saat pembersihan berikutnya. Memperpanjangnya tidak memulihkan data yang telah terhapus. Audit dan pemutaran ulang langganan memiliki aturan tersendiri.",
       options: { "30": "30 hari", "90": "90 hari", "180": "180 hari", "365": "365 hari" },
     },
     "workspace.events.retentionDays": {
@@ -7520,7 +7550,7 @@ export default {
     "workspace.journal": {
       label: "Jurnal pencabutan",
       description:
-        "Setiap pencabutan dan catatan auditnya langsung disalin ke luar mesin dalam direktori volume lain, syslog://host:514, atau s3://bucket/prefix. Pemulihan menerapkan kembali pencabutan setelah pencadangan. Wajib untuk penerapan perusahaan.",
+        "Setiap pencabutan dan catatan auditnya langsung disalin ke luar mesin, seperti ke direktori di volume lain, syslog://host:514, atau s3://bucket/prefix. Pemulihan menerapkan kembali pencabutan setelah pencadangan. Wajib untuk penerapan perusahaan.",
     },
     "workspace.log": {
       label: "Format log",
@@ -7586,7 +7616,7 @@ export default {
     },
     "workspace.nativeMail.internalSecret": {
       label: "Rahasia internal email bawaan",
-      description: "Rahasia Bearer bersama server API dan `open-workspace-mail`.",
+      description: "Rahasia Bearer bersama antara server API dan `open-workspace-mail`.",
     },
     "workspace.nativeMail.proxyProtocol": {
       label: "Protokol PROXY email",
@@ -7607,7 +7637,7 @@ export default {
       description: "Alamat tempat `open-workspace-mail` menerima email SMTP masuk.",
     },
     "workspace.nativeMail.submissionBind": {
-      label: "Alamat dengar pengajuan email",
+      label: "Alamat dengar pengiriman email",
       description: "Alamat tempat `open-workspace-mail` mendengarkan pengiriman SMTP terautentikasi.",
     },
     "workspace.nativeMail.testPeerAddr": {
@@ -7633,15 +7663,15 @@ export default {
     },
     "workspace.oidc.domains": {
       label: "Domain yang diizinkan",
-      description: "Hanya pengguna dengan alamat email terverifikasi di salah satu domain ini yang dapat login.",
+      description: "Hanya pengguna dengan alamat email terverifikasi di salah satu domain ini yang dapat masuk.",
     },
     "workspace.oidc.issuer": {
       label: "Penyedia OpenID Connect",
-      description: "Penyedia identitas untuk login.",
+      description: "Penyedia identitas untuk masuk.",
     },
     "workspace.oidc.name": {
       label: "Nama penyedia",
-      description: "Nama penyedia yang muncul di tombol login.",
+      description: "Nama penyedia yang muncul di tombol masuk.",
     },
     "workspace.renderPage": {
       label: "Halaman render",
@@ -7655,7 +7685,7 @@ export default {
     "workspace.roles": {
       label: "Peran",
       description:
-        "Gabungkan api, collab, worker atau jalankan satu peran dari gateway, live, search, exchange. Simpul khusus exchange menangani impor dan ekspor Office. Defaultnya peran saat bergabung ke kluster atau tiga peran pertama. Atur dengan ows start --roles.",
+        "Gabungkan api, collab, worker atau jalankan satu peran dari gateway, live, search, exchange. Simpul khusus exchange menangani impor dan ekspor Office. Secara default menggunakan peran saat bergabung ke klaster atau tiga peran pertama. Atur dengan ows start --roles.",
     },
     "workspace.s3.accessKeyId": {
       label: "ID kunci akses",
@@ -7703,7 +7733,7 @@ export default {
     "workspace.startPage": {
       label: "Halaman awal",
       description:
-        "ID aplikasi yang dibuka setelah login (drive, chat, mail, calendar, tasks, meet, sites) atau company untuk beranda perusahaan. Secara default beranda dibuka jika ditetapkan, dipublikasikan, dan sites.home.landing aktif. Jika tidak, Drive dibuka.",
+        "ID aplikasi yang dibuka setelah masuk (drive, chat, mail, calendar, tasks, meet, sites) atau company untuk beranda perusahaan. Secara default beranda dibuka jika ditetapkan, diterbitkan, dan sites.home.landing aktif. Jika tidak, Drive dibuka.",
     },
     "workspace.startPage.personal": {
       label: "Izinkan anggota memilih halaman awal sendiri",
@@ -7794,7 +7824,7 @@ export default {
       description: "Các mạng báo hiệu đáng tin cậy theo ký hiệu CIDR, phân tách bằng dấu phẩy.",
     },
     "workspace.phoneMedia": {
-      label: "Mạng truyền dữ liệu đa phương tiện cho cuộc gọi",
+      label: "Mạng đa phương tiện cuộc gọi",
       description: "Các mạng RTP được phép theo ký hiệu CIDR, phân tách bằng dấu phẩy.",
     },
     "workspace.phonePorts": {
@@ -7810,7 +7840,7 @@ export default {
     "workspace.appleApps": {
       label: "Ứng dụng iOS",
       description:
-        "Ứng dụng iOS mở liên kết không gian làm việc. Nhập ID nhóm và ID gói, ví dụ ABCDE12345.com.example.workspace.",
+        "Ứng dụng iOS mở liên kết không gian làm việc. Nhập Team ID và Bundle ID, ví dụ ABCDE12345.com.example.workspace.",
     },
     "workspace.auth": {
       label: "Phương thức đăng nhập",
@@ -7825,18 +7855,18 @@ export default {
     "workspace.brand.color": {
       label: "Màu thương hiệu",
       description:
-        "Màu chính của tổ chức theo dạng #rrggbb. Hệ thống tự tính các sắc độ sáng và tối. Nếu khó đọc khi dùng làm màu chữ hoặc nền, màu bị từ chối và độ tương phản đo được sẽ hiển thị (4.5:1, WCAG 2.2). Để trống để giữ màu gốc.",
+        "Màu chính của tổ chức theo dạng #rrggbb. Các sắc độ sáng và tối hơn được suy ra từ màu này. Nếu chữ khó đọc khi dùng màu này hoặc hiển thị trên nền màu này, màu sẽ bị từ chối kèm độ tương phản đo được (4.5:1, WCAG 2.2). Để trống để giữ màu mặc định của giao diện.",
     },
     "workspace.brand.font": {
       label: "Phông chữ",
       description:
-        "default giữ phông giao diện, system dùng phông hệ thống và serif dùng phông có chân trên thiết bị. Không bao giờ tải phông từ trang khác.",
-      options: { default: "Mặc định của giao diện", system: "Phông chữ thiết bị", serif: "Có chân" },
+        "default giữ phông chữ mặc định của giao diện, system dùng phông chữ của thiết bị và serif dùng phông chữ có chân trên thiết bị. Không bao giờ tải phông chữ từ trang web khác.",
+      options: { default: "Mặc định của giao diện", system: "Phông chữ thiết bị", serif: "Phông chữ có chân" },
     },
     "workspace.brand.imageHeight": {
       label: "Chiều cao ảnh thương hiệu tối đa",
       description:
-        "Chiều cao tối đa của biểu trưng hoặc biểu tượng theo pixel. Mặc định 132 như cách Google Workspace hiển thị biểu trưng tuỳ chỉnh.",
+        "Chiều cao tối đa tính bằng pixel của biểu trưng hoặc biểu tượng. Mặc định là 132, tương ứng chiều cao hiển thị biểu trưng tùy chỉnh của Google Workspace.",
     },
     "workspace.brand.imageKilobytes": {
       label: "Dung lượng ảnh thương hiệu tối đa",
@@ -7846,7 +7876,7 @@ export default {
     "workspace.brand.imageWidth": {
       label: "Chiều rộng ảnh thương hiệu tối đa",
       description:
-        "Chiều rộng tối đa của biểu trưng hoặc biểu tượng theo pixel. Mặc định 320 như cách Google Workspace hiển thị biểu trưng tuỳ chỉnh.",
+        "Chiều rộng tối đa tính bằng pixel của biểu trưng hoặc biểu tượng. Mặc định là 320, tương ứng chiều rộng hiển thị biểu trưng tùy chỉnh của Google Workspace.",
     },
     "workspace.brand.sharedLogo": {
       label: "Biểu trưng giao diện sáng",
@@ -7902,20 +7932,20 @@ export default {
         "Tên tổ chức cạnh biểu trưng hoặc thay thế nếu không có biểu trưng. Tối đa 200 ký tự. Để trống để chỉ hiện tên của không gian làm việc.",
     },
     "workspace.brand.navigation": {
-      label: "Đường liên kết điều hướng",
+      label: "Liên kết điều hướng",
       description:
-        "Liên kết trong trình khởi chạy theo thứ tự, gồm nhãn, dấu gạch đứng và địa chỉ (Intranet|https://intranet.example). Tối đa 12 trang trong không gian làm việc (#/…) hoặc địa chỉ https.",
+        "Liên kết mà tổ chức thêm vào trình khởi chạy ứng dụng theo thứ tự, mỗi mục gồm nhãn, dấu gạch đứng và địa chỉ (Intranet|https://intranet.example). Địa chỉ có thể là trang trong không gian làm việc (#/…) hoặc địa chỉ https. Tối đa 12 liên kết.",
     },
     "workspace.brand.shape": {
       label: "Kiểu góc",
       description:
-        "default giữ góc của giao diện, soft bo nhẹ mọi góc và square tạo góc vuông. Ảnh chân dung vẫn tròn.",
+        "default giữ kiểu góc của giao diện, soft bo nhẹ mọi góc và square tạo góc vuông. Ảnh đại diện vẫn giữ hình tròn.",
       options: { default: "Mặc định của giao diện", soft: "Bo tròn nhẹ", square: "Vuông" },
     },
     "workspace.desktopPackages": {
       label: "Ứng dụng máy tính",
       description:
-        "Thư mục chứa desktop.json, chữ ký của tệp này và các gói cài đặt ứng dụng máy tính, dành cho không gian làm việc tự phân phối. Nếu không đặt, ứng dụng tương ứng với bản phát hành này được tải từ nơi dự án phát hành.",
+        "Thư mục chứa desktop.json, chữ ký của tệp này và các gói cài đặt ứng dụng máy tính khi không gian làm việc tự phân phối. Nếu để trống, ứng dụng tương ứng với bản phát hành này sẽ được tải từ trang phát hành của dự án.",
     },
     "workspace.interface.pack": {
       label: "Gói giao diện",
@@ -7924,7 +7954,7 @@ export default {
     },
     "workspace.interface.theme": {
       label: "Chủ đề giao diện",
-      description: "Tuỳ chọn màu cá nhân. system theo thiết bị, light luôn sáng và dark luôn tối.",
+      description: "Tùy chọn giao diện sáng/tối cá nhân: system theo thiết bị, light luôn sáng và dark luôn tối.",
       options: { system: "Theo hệ thống", light: "Sáng", dark: "Tối" },
     },
     "workspace.interface.palette": {
@@ -7946,7 +7976,7 @@ export default {
     "workspace.bus": {
       label: "Bus thông điệp",
       description:
-        "Một máy mặc định dùng bộ nhớ. Với cụm, dùng địa chỉ Redis chung hoặc Valkey tương thích bắt đầu bằng redis:// hoặc rediss://. Phân tách các nút bằng dấu phẩy. Địa chỉ có thể chứa mật khẩu.",
+        "Chạy đơn lẻ mặc định dùng bus trong bộ nhớ. Với cụm, dùng chung Redis hoặc dịch vụ Valkey tương thích, bắt đầu bằng redis:// hoặc rediss://. Phân tách nhiều nút bằng dấu phẩy. Địa chỉ có thể chứa mật khẩu.",
     },
     "workspace.chatBatchReads": {
       label: "Xử lý hàng loạt dấu đã đọc trong trò chuyện",
@@ -7983,7 +8013,7 @@ export default {
     },
     "workspace.coversUrl": {
       label: "Địa chỉ dịch vụ ảnh bìa",
-      description: "Dịch vụ tuỳ chọn tạo ảnh bìa tệp từ nội dung đã lưu và tệp ảnh cho chương trình.",
+      description: "Dịch vụ tùy chọn vẽ ảnh bìa tệp từ nội dung đã lưu và kết xuất tệp hình ảnh cho các chương trình.",
     },
     "workspace.coversDebounceSeconds": {
       label: "Thời gian chờ vẽ lại ảnh bìa (giây)",
@@ -7997,7 +8027,7 @@ export default {
     "workspace.dataSync.sqliteDirs": {
       label: "Thư mục đồng bộ dữ liệu SQLite",
       description:
-        "Danh sách tuỳ chọn các thư mục cho phép kết nối đồng bộ SQLite của tổ chức và phòng ban mở. Thư mục dữ liệu không gian làm việc luôn bị chặn.",
+        "Danh sách thư mục cho phép kết nối đồng bộ dữ liệu SQLite của tổ chức và phòng ban truy cập (không bắt buộc). Thư mục dữ liệu của không gian làm việc luôn bị từ chối.",
     },
     "workspace.database": {
       label: "Cơ sở dữ liệu",
@@ -8025,7 +8055,7 @@ export default {
     "workspace.databaseFailoverWait": {
       label: "Thời gian chờ chuyển đổi dự phòng",
       description:
-        "Số giây chờ máy chủ chính PostgreSQL khi chuyển đổi dự phòng. Quá hạn, lệnh gọi bị từ chối và có thể thử lại.",
+        "Số giây chờ máy chủ chính PostgreSQL khi chuyển đổi dự phòng. Nếu quá thời gian này, lệnh gọi sẽ bị từ chối và có thể thử lại.",
     },
     "workspace.databasePool": {
       label: "Số kết nối PostgreSQL",
@@ -8043,7 +8073,7 @@ export default {
     "workspace.feedbackIssueToken": {
       label: "Mã truy cập phiếu phản hồi",
       description:
-        "Mã Bearer tuỳ chọn gửi tới WORKSPACE_FEEDBACK_ISSUE_URL khi sao chép phản hồi sản phẩm. Không bao giờ ghi nhật ký hoặc trả về máy khách.",
+        "Mã Bearer tùy chọn gửi tới WORKSPACE_FEEDBACK_ISSUE_URL khi đồng bộ phản hồi sản phẩm. Không bao giờ được ghi vào nhật ký hoặc trả về máy khách.",
     },
     "workspace.feedbackIssueUrl": {
       label: "Webhook phiếu phản hồi",
@@ -8056,14 +8086,14 @@ export default {
         "Số giây chờ hoàn tất yêu cầu và tác vụ đang xử lý khi dừng tiến trình trước khi giao tác vụ còn lại cho tiến trình khác.",
     },
     "workspace.embedOrigins": {
-      label: "Nguồn gốc cổng nhúng",
+      label: "Nguồn nhúng vào cổng thông tin",
       description:
         "Các nguồn HTTPS chính xác được phép nhúng bộ chọn và trình chỉnh sửa của tổ chức. Máy chủ phát triển cục bộ có thể dùng nguồn HTTP vòng lặp.",
     },
     "workspace.events.storageDays": {
       label: "Thời hạn lưu hoạt động công việc",
       description:
-        "Đặt khoảng lịch sử không gian làm việc và thời hạn lưu sự kiện đã gửi. Rút ngắn sẽ xoá vĩnh viễn sự kiện cũ ở lần dọn dẹp tiếp theo. Kéo dài không thể khôi phục chúng. Nhật ký kiểm tra và phát lại đăng ký có quy tắc riêng.",
+        "Kiểm soát khoảng thời gian xem lại trên bàn làm việc và thời hạn lưu sự kiện đã gửi. Rút ngắn sẽ xóa vĩnh viễn sự kiện quá hạn ở lần dọn dẹp tiếp theo; kéo dài cũng không thể khôi phục các bản ghi đã dọn dẹp. Nhật ký kiểm tra và đọc lại đăng ký tuân theo quy tắc riêng.",
       options: { "30": "30 ngày", "90": "90 ngày", "180": "180 ngày", "365": "365 ngày" },
     },
     "workspace.events.retentionDays": {
@@ -8112,7 +8142,7 @@ export default {
         "Địa chỉ host:port của trình lắng nghe riêng trả lời Prometheus tại /metrics, ví dụ 127.0.0.1:9464. Không thể truy cập qua điểm vào. Mặc định tắt.",
     },
     "workspace.modelProxies": {
-      label: "Hồ sơ proxy mô hình",
+      label: "Cấu hình proxy mô hình",
       description:
         "Ánh xạ JSON từ tên proxy mô hình đã duyệt tới URL HTTP, HTTPS hoặc SOCKS5. Thông tin xác thực chỉ lưu trên máy chủ.",
     },
@@ -8174,9 +8204,9 @@ export default {
       description: "Địa chỉ `open-workspace-mail` lắng nghe yêu cầu gửi thư SMTP đã xác thực.",
     },
     "workspace.nativeMail.testPeerAddr": {
-      label: "Địa chỉ máy ngang hàng thử thư",
+      label: "Địa chỉ máy ngang hàng kiểm thử thư",
       description:
-        "Ghi đè địa chỉ máy ngang hàng trong chế độ thử để mô phỏng chuyển thư từ xa. Chỉ dùng địa chỉ vòng lặp.",
+        "Ghi đè địa chỉ máy ngang hàng trong chế độ kiểm thử để mô phỏng chuyển thư từ xa. Chỉ dùng địa chỉ vòng lặp.",
     },
     "workspace.nativeMail.tlsCert": {
       label: "Chứng chỉ TLS của thư",
@@ -8255,7 +8285,7 @@ export default {
     },
     "workspace.service.lanHttps": {
       label: "HTTPS trong mạng cục bộ",
-      description: "Khởi động dịch vụ hệ thống đã cài với trình lắng nghe HTTPS trên địa chỉ IPv4 riêng đã đăng ký.",
+      description: "Cho phép dịch vụ hệ thống đã cài đặt cung cấp HTTPS qua địa chỉ IPv4 mạng cục bộ đã cấu hình.",
     },
     "workspace.servicesOff": {
       label: "Dịch vụ đã tắt",
@@ -8303,7 +8333,7 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "Chuyển đến mạng riêng",
       description:
-        "Cho phép gửi đăng ký ngoài và lệnh gọi lại tới mạng riêng của công ty (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Khi tắt, chỉ truy cập được Internet công cộng. Luôn chặn địa chỉ vòng lặp và địa chỉ liên kết cục bộ dùng cho siêu dữ liệu đám mây.",
+        "Cho phép gửi đăng ký ngoài và lệnh gọi lại tới các địa chỉ trong mạng riêng của công ty (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). Khi tắt, chỉ gửi tới địa chỉ công khai. Địa chỉ vòng lặp và địa chỉ liên kết cục bộ (nơi đặt dịch vụ siêu dữ liệu đám mây) luôn bị chặn.",
     },
     "workspace.worker": {
       label: "Tiến trình nền",
@@ -8374,7 +8404,7 @@ export default {
     "workspace.auth": {
       label: "طريقة تسجيل الدخول",
       description: "استخدم local لمساحة شخصية أو oidc لموفّر هوية الشركة أو accounts للحسابات التي تديرها مساحة العمل.",
-      options: { local: "مساحة عمل شخصية", oidc: "تسجيل دخول الشركة (OIDC)", accounts: "حسابات مساحة العمل" },
+      options: { local: "مساحة عمل شخصية", oidc: "تسجيل الدخول المؤسسي (OIDC)", accounts: "حسابات مساحة العمل" },
     },
     "workspace.brand.color": {
       label: "لون العلامة التجارية",
@@ -8405,37 +8435,38 @@ export default {
     "workspace.brand.sharedLogo": {
       label: "شعار المظهر الفاتح",
       description:
-        "الشعار التلقائي لعلامات تبويب المتصفح وصفحات الدخول والترويسات والرموز الصغيرة. الشعارات المشتركة للمؤسسة التلقائية متاحة للعامة.",
+        "الشعار التلقائي لعلامات تبويب المتصفح وصفحات تسجيل الدخول والترويسات والرموز الصغيرة. الشعارات المشتركة للمؤسسة التلقائية متاحة للعامة.",
     },
     "workspace.brand.sharedLogoDark": {
       label: "شعار المظهر الداكن",
       description:
-        "شعار مشترك للوضع الداكن. إذا وُجد شعار واحد استُخدم في المظهرين. الشعارات المشتركة للمؤسسة التلقائية متاحة للعامة.",
+        "شعار مشترك للمظهر الداكن. إذا وُجد شعار واحد استُخدم في المظهرين. الشعارات المشتركة للمؤسسة التلقائية متاحة للعامة.",
     },
     "workspace.brand.logoDark": {
       label: "شعار رأس الصفحة في المظهر الداكن",
-      description: "شعار الترويسة للمظهر الداكن. يُستخدم الشعار العادي تلقائيًا.",
+      description: "شعار الترويسة للمظهر الداكن. عند عدم تعيينه، يُستخدم الشعار العادي تلقائيًا.",
     },
     "workspace.brand.markDark": {
       label: "الشعار المصغّر في المظهر الداكن",
-      description: "رمز مصغّر للمظهر الداكن. يُستخدم الرمز العادي تلقائيًا.",
+      description: "شعار مصغّر للمظهر الداكن. عند عدم تعيينه، يُستخدم الشعار المصغّر العادي تلقائيًا.",
     },
     "workspace.brand.favicon": {
       label: "أيقونة علامة تبويب المتصفح",
-      description: "أيقونة علامات تبويب المتصفح. ينطبق إعداد المؤسسة التلقائية أيضًا على صفحة الدخول العامة.",
+      description: "أيقونة علامات تبويب المتصفح. ينطبق إعداد المؤسسة التلقائية أيضًا على صفحة تسجيل الدخول العامة.",
     },
     "workspace.brand.signInLogo": {
       label: "شعار تسجيل الدخول",
-      description: "شعار صفحات الدخول. ينطبق إعداد المؤسسة التلقائية أيضًا على صفحة الدخول العامة.",
+      description: "شعار صفحات تسجيل الدخول. ينطبق إعداد المؤسسة التلقائية أيضًا على صفحة تسجيل الدخول العامة.",
     },
     "workspace.brand.signInLogoDark": {
       label: "شعار تسجيل الدخول في المظهر الداكن",
-      description: "شعار صفحات الدخول في الوضع الداكن. ينطبق إعداد المؤسسة التلقائية أيضًا على صفحة الدخول العامة.",
+      description:
+        "شعار صفحات تسجيل الدخول في المظهر الداكن. ينطبق إعداد المؤسسة التلقائية أيضًا على صفحة تسجيل الدخول العامة.",
     },
     "workspace.brand.productName": {
       label: "اسم المنتج",
       description:
-        "اسم المنتج في عناوين الصفحات وصفحات الدخول. ينطبق إعداد المؤسسة التلقائية أيضًا على صفحة الدخول العامة.",
+        "اسم المنتج في عناوين الصفحات وصفحات تسجيل الدخول. ينطبق إعداد المؤسسة التلقائية أيضًا على صفحة تسجيل الدخول العامة.",
     },
     "workspace.brand.logo": {
       label: "شعار رأس الصفحة",
@@ -8450,12 +8481,12 @@ export default {
     "workspace.brand.name": {
       label: "اسم العلامة التجارية",
       description:
-        "اسم المؤسسة بجوار الشعار أو مكانه عند غيابه. الحد الأقصى 200 حرف. عند تركه فارغًا تظهر أسماء مساحة العمل وحدها.",
+        "اسم المؤسسة بجوار الشعار أو مكانه عند غيابه. الحد الأقصى 200 حرف. عند تركه فارغًا يظهر اسم مساحة العمل وحده.",
     },
     "workspace.brand.navigation": {
       label: "روابط التنقل",
       description:
-        "روابط مشغّل التطبيقات بالترتيب، مع تسمية وخط عمودي وعنوان (Intranet|https://intranet.example). يمكن إضافة حتى 12 صفحة من مساحة العمل (#/…) أو عنوان https.",
+        "روابط مشغّل التطبيقات بالترتيب، بصيغة التسمية ثم خط عمودي ثم العنوان (Intranet|https://intranet.example). يمكن أن يشير العنوان إلى صفحة في مساحة العمل (#/…) أو رابط https، بحد أقصى 12 رابطًا.",
     },
     "workspace.brand.shape": {
       label: "شكل الزوايا",
@@ -8463,9 +8494,9 @@ export default {
       options: { default: "الإعداد التلقائي للواجهة", soft: "مستديرة قليلًا", square: "قائمة" },
     },
     "workspace.desktopPackages": {
-      label: "تطبيق الكمبيوتر",
+      label: "تطبيق سطح المكتب",
       description:
-        "المجلد الذي يضم desktop.json وتوقيعه وحِزم تثبيت تطبيق الكمبيوتر، عندما توزّعها مساحة العمل بنفسها. بدونه، يتم الحصول على التطبيق الموافق لهذا الإصدار من موقع نشر المشروع.",
+        "المجلد الذي يضم desktop.json وتوقيعه وحِزم تثبيت تطبيق سطح المكتب، عندما توزّعها مساحة العمل بنفسها. وعند عدم تعيينه، يُجلب التطبيق الموافق لهذا الإصدار من موقع نشر المشروع.",
     },
     "workspace.interface.pack": {
       label: "حزمة الواجهة",
@@ -8499,22 +8530,22 @@ export default {
         "يستخدم الجهاز الواحد الذاكرة تلقائيًا. للعنقود، استخدم عنوانًا مشتركًا لخدمة Redis أو Valkey المتوافقة يبدأ بـ redis:// أو rediss://. افصل العُقد بفواصل. قد يتضمن العنوان كلمة مرور.",
     },
     "workspace.chatBatchReads": {
-      label: "تجميع علامات القراءة في المحادثات",
+      label: "تجميع علامات القراءة في الدردشة",
       description: "ميزة تجريبية تجمع علامات قراءة مستقلة في معاملة PostgreSQL واحدة.",
     },
     "workspace.chatWriters": {
-      label: "عمليات كتابة المحادثات",
+      label: "عمليات كتابة الدردشة",
       description:
-        "عدد عمليات API التي توزّع كتابة المحادثات بالتجزئة المتسقة. تلقائيًا تُستخدم عملية واحدة عند وجود عقدة مفضّلة، وإلا فيُستخدم التناوب المعتاد.",
+        "عدد عمليات API التي توزّع كتابة الدردشة بالتجزئة المتسقة. عند تركه فارغًا، تُستخدم عملية واحدة عند وجود عقدة مفضّلة، وإلا فيُستخدم التناوب المعتاد.",
     },
     "workspace.chatWriterNode": {
-      label: "العقدة المفضّلة لكتابة المحادثات",
+      label: "العقدة المفضّلة لكتابة الدردشة",
       description:
-        "معرّف عقدة العنقود المفضّلة لكتابة المحادثات. عند تعذّر استخدامها تنتقل البوابة إلى عمليات API أخرى جاهزة.",
+        "معرّف عقدة العنقود المفضّلة لكتابة الدردشة. عند تعذّر استخدامها تنتقل البوابة إلى عمليات API أخرى جاهزة.",
     },
     "workspace.liveDedicated": {
       label: "عمليات مخصّصة للتحديث الفوري",
-      description: "تتطلب اتصالات WebSocket عمليات فورية مخصّصة دون الرجوع إلى عمليات API.",
+      description: "تتطلب اتصالات WebSocket عمليات تحديث فوري مخصّصة دون الرجوع إلى عمليات API.",
     },
     "workspace.liveDirect": {
       label: "التسليم الفوري المباشر",
@@ -8583,7 +8614,7 @@ export default {
     "workspace.feedbackIssueToken": {
       label: "رمز تذاكر الملاحظات",
       description:
-        "رمز Bearer اختياري يُرسل إلى WORKSPACE_FEEDBACK_ISSUE_URL عند نسخ ملاحظات المنتج. لا يُسجّل ولا يُعاد إلى العملاء أبدًا.",
+        "رمز Bearer اختياري يُرسل إلى WORKSPACE_FEEDBACK_ISSUE_URL عند مزامنة ملاحظات المنتج. لا يُسجّل ولا يُعاد إلى العملاء أبدًا.",
     },
     "workspace.feedbackIssueUrl": {
       label: "خطاف ويب لتذاكر الملاحظات",
@@ -8604,7 +8635,7 @@ export default {
       label: "مدة الاحتفاظ بنشاط العمل",
       description:
         "يحدّد فترة سجل لوحة العمل وعمر الأحداث المرسلة. يؤدي تقصيرها إلى حذف الأحداث القديمة نهائيًا عند التنظيف التالي ولا يعيدها تمديدها. للتدقيق وإعادة تشغيل الاشتراكات قواعد مستقلة.",
-      options: { "30": "٣٠ يومًا", "90": "٩٠ يومًا", "180": "١٨٠ يومًا", "365": "٣٦٥ يومًا" },
+      options: { "30": "30 يومًا", "90": "90 يومًا", "180": "180 يومًا", "365": "365 يومًا" },
     },
     "workspace.events.retentionDays": {
       label: "عدد أيام إعادة قراءة الأحداث",
@@ -8623,7 +8654,7 @@ export default {
     "workspace.journal": {
       label: "سجل الإلغاءات",
       description:
-        "يُنسخ كل إلغاء وسجل تدقيقه فورًا خارج الجهاز إلى دليل على وحدة تخزين أخرى أو syslog://host:514 أو s3://bucket/prefix. تُعاد عند الاستعادة عمليات الإلغاء الأحدث من النسخة الاحتياطية. مطلوب للنشر المؤسسي.",
+        "يُنسخ كل إلغاء وسجل تدقيقه فورًا خارج الجهاز إلى دليل على وحدة تخزين أخرى أو syslog://host:514 أو s3://bucket/prefix. يُعاد عند الاستعادة تطبيق عمليات الإلغاء الأحدث من النسخة الاحتياطية. مطلوب للنشر المؤسسي.",
     },
     "workspace.log": {
       label: "تنسيق السجل",
@@ -8713,7 +8744,7 @@ export default {
       description: "العنوان الذي يستمع عليه `open-workspace-mail` لطلبات إرسال SMTP الموثقة.",
     },
     "workspace.nativeMail.testPeerAddr": {
-      label: "عنوان نظير اختبار البريد",
+      label: "عنوان النظير لاختبار البريد",
       description: "يستبدل عنوان النظير في وضع الاختبار لمحاكاة التسليم عن بُعد. يُسمح بعنوان الاسترجاع المحلي فقط.",
     },
     "workspace.nativeMail.tlsCert": {
@@ -8734,7 +8765,7 @@ export default {
     },
     "workspace.oidc.domains": {
       label: "النطاقات المسموح بها",
-      description: "لا يُسمح بالدخول إلا لمن لديه عنوان بريد موثّق ضمن أحد هذه النطاقات.",
+      description: "لا يُسمح بتسجيل الدخول إلا لمن لديه عنوان بريد موثّق ضمن أحد هذه النطاقات.",
     },
     "workspace.oidc.issuer": {
       label: "موفّر OpenID Connect",
@@ -8802,7 +8833,7 @@ export default {
     "workspace.startPage": {
       label: "صفحة البدء",
       description:
-        "معرّف التطبيق بعد الدخول (drive, chat, mail, calendar, tasks, meet, sites) أو company لصفحة الشركة الرئيسية. تُفتح الصفحة تلقائيًا إذا حُدّدت ونُشرت وفُعّل sites.home.landing، وإلا يُفتح Drive.",
+        "معرّف التطبيق بعد تسجيل الدخول (drive, chat, mail, calendar, tasks, meet, sites) أو company لصفحة الشركة الرئيسية. تُفتح الصفحة تلقائيًا إذا حُدّدت ونُشرت وفُعّل sites.home.landing، وإلا يُفتح Drive.",
     },
     "workspace.startPage.personal": {
       label: "السماح للأعضاء باختيار صفحة البدء",
@@ -8838,7 +8869,7 @@ export default {
     "workspace.webhooks.privateAddresses": {
       label: "التسليم إلى الشبكات الخاصة",
       description:
-        "يسمح بتسليم الاشتراكات الخارجية وعمليات معاودة الاتصال إلى شبكات الشركة الخاصة (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). عند الإيقاف يقتصر الوصول على الإنترنت العام. تُحظر دائمًا عناوين الاسترجاع والربط المحلي التي تستخدمها خدمات بيانات السحابة الوصفية.",
+        "يسمح بتسليم الاشتراكات الخارجية وعمليات معاودة الاتصال إلى شبكات الشركة الخاصة (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7). عند الإيقاف يقتصر التسليم على العناوين العامة. تُحظر دائمًا عناوين الاسترجاع والربط المحلي التي تستخدمها خدمات بيانات السحابة الوصفية.",
     },
     "workspace.worker": {
       label: "عملية معالجة الخلفية",
@@ -8909,7 +8940,7 @@ export default {
     "workspace.auth": {
       label: "روش ورود",
       description:
-        "برای فضای شخصی local، برای ورود با ارائه‌دهندهٔ هویت شرکت oidc و برای حساب‌های تحت مدیریت فضای کاری accounts را انتخاب کنید.",
+        "برای فضای کاری شخصی local، برای ورود با ارائه‌دهندهٔ هویت شرکت oidc و برای حساب‌های تحت مدیریت فضای کاری accounts را انتخاب کنید.",
       options: { local: "فضای کاری شخصی", oidc: "ورود شرکتی (OIDC)", accounts: "حساب‌های فضای کاری" },
     },
     "workspace.brand.color": {
@@ -8939,12 +8970,12 @@ export default {
     "workspace.brand.sharedLogo": {
       label: "نشان زمینهٔ روشن",
       description:
-        "نشان پیش‌فرض زبانه‌های مرورگر، صفحه‌های ورود، سربرگ‌ها و نمادهای کوچک. نشان‌های مشترک سازمان پیش‌فرض عمومی هستند.",
+        "نشان پیش‌فرض زبانه‌های مرورگر، صفحه‌های ورود، سربرگ‌ها و نمادهای کوچک. نشان مشترک سازمان پیش‌فرض، عمومی است.",
     },
     "workspace.brand.sharedLogoDark": {
       label: "نشان زمینهٔ تیره",
       description:
-        "نشان مشترک حالت تیره. اگر فقط یک نشان باشد، هر دو پوسته از آن استفاده می‌کنند. نشان‌های مشترک سازمان پیش‌فرض عمومی هستند.",
+        "نشان مشترک حالت تیره. اگر فقط یک نشان بارگذاری شده باشد، هر دو پوسته از آن استفاده می‌کنند. نشان مشترک سازمان پیش‌فرض، عمومی است.",
     },
     "workspace.brand.logoDark": {
       label: "نشان سربرگ در زمینهٔ تیره",
@@ -8994,7 +9025,7 @@ export default {
       label: "شکل گوشه‌ها",
       description:
         "گزینهٔ default گوشه‌های رابط را نگه می‌دارد، soft آن‌ها را کمی گرد و square آن‌ها را قائم می‌کند. عکس افراد گرد می‌ماند.",
-      options: { default: "پیش‌فرض رابط کاربری", soft: "کمی گرد", square: "قائمه" },
+      options: { default: "پیش‌فرض رابط کاربری", soft: "کمی گرد", square: "قائم" },
     },
     "workspace.desktopPackages": {
       label: "برنامهٔ دسکتاپ",
@@ -9014,7 +9045,7 @@ export default {
     "workspace.interface.palette": {
       label: "پالت رنگ",
       description:
-        "پالت بستهٔ رابط فعال (مانند blue, slate, emerald, plum). مدیران می‌توانند مقدار پیش‌فرض را تعیین و برای اعضا قفل کنند.",
+        "پالت بستهٔ رابط فعال (مانند blue, slate, emerald, plum). مدیران می‌توانند مقدار پیش‌فرض را تعیین کنند و برای اعضا قفل کنند.",
     },
     "workspace.interface.layout": {
       label: "چیدمان شخصی رابط",
@@ -9023,7 +9054,7 @@ export default {
     "workspace.brand.sound": {
       label: "بستهٔ صدا",
       description:
-        "تم صوتی ترکیب‌شده برای فراخوانی صوتی، زنگ تماس و زنگ نشست‌ها: crystal (پیش‌فرض، زنگ‌های سبک در دو ماژور)، marimba (کوبه‌ای چوبی گرم در فا ماژور) یا rhodes (آکوردهای نرم پیانوی برقی در ر ماژور). به‌صورت محلی در مرورگر و بدون فایل صوتی بیرونی ساخته می‌شود.",
+        "تم صوتی ترکیبی برای فراخوانی صوتی، زنگ تماس و زنگ اتاق‌های جلسه: crystal (پیش‌فرض، زنگ‌های سبک در دو ماژور)، marimba (کوبه‌ای چوبی گرم در فا ماژور) یا rhodes (آکوردهای نرم پیانوی برقی در ر ماژور). به‌صورت محلی در مرورگر و بدون فایل صوتی بیرونی ساخته می‌شود.",
       options: { crystal: "کریستال (پیش‌فرض)", marimba: "ماریمبا", rhodes: "رودز" },
     },
     "workspace.bus": {
@@ -9086,7 +9117,7 @@ export default {
     },
     "workspace.ocrPort": {
       label: "درگاه محلی OCR",
-      description: "سرویس اختیاری OCR روی این درگاه از نشانی حلقهٔ محلی دستگاه گوش می‌دهد.",
+      description: "سرویس اختیاری OCR روی این درگاه در نشانی حلقهٔ محلی دستگاه شنود می‌کند.",
     },
     "workspace.ocrRegion": {
       label: "منطقهٔ OCR محلی",
@@ -9117,14 +9148,14 @@ export default {
       description: "نشانی پایگاه دادهٔ PostgreSQL. این نشانی شامل گذرواژه است.",
     },
     "workspace.feedbackIssueToken": {
-      label: "توکن درخواست‌های بازخورد",
+      label: "توکن وب‌هوک بازخورد محصول",
       description:
-        "توکن اختیاری Bearer که هنگام کپی بازخورد محصول به WORKSPACE_FEEDBACK_ISSUE_URL فرستاده می‌شود. هرگز ثبت یا به کلاینت‌ها بازگردانده نمی‌شود.",
+        "توکن اختیاری Bearer که هنگام همگام‌سازی بازخورد محصول با WORKSPACE_FEEDBACK_ISSUE_URL ارسال می‌شود. هرگز در گزارش‌ها ثبت نمی‌شود و به کلاینت‌ها بازگردانده نمی‌شود.",
     },
     "workspace.feedbackIssueUrl": {
-      label: "وب‌هوک درخواست‌های بازخورد",
+      label: "نشانی وب‌هوک بازخورد محصول",
       description:
-        "وب‌هوک اختیاری HTTP یا HTTPS برای دریافت خلاصهٔ بازخورد محصول پس از حذف اطلاعات حساس. حتی بدون تنظیم آن، همهٔ موارد ارسالی محلی ذخیره می‌شوند.",
+        "نشانی وب‌هوک اختیاری HTTP یا HTTPS برای دریافت خلاصهٔ بازخورد محصول پس از حذف اطلاعات حساس. حتی اگر تنظیم نشود، همهٔ بازخوردها در پایگاه دادهٔ محلی ذخیره می‌شوند.",
     },
     "workspace.drainSeconds": {
       label: "مهلت توقف",
@@ -9132,14 +9163,14 @@ export default {
         "تعداد ثانیه‌های انتظار برای پایان درخواست‌ها و کارهای جاری هنگام توقف فرایند، پیش از سپردن باقی کارها به پردازشگرهای دیگر.",
     },
     "workspace.embedOrigins": {
-      label: "مبدأهای درگاه جاسازی",
+      label: "مبدأهای جاسازی در درگاه",
       description:
-        "مبدأهای دقیق HTTPS مجاز برای جاسازی انتخابگر و ویرایشگر سازمان. سرور توسعهٔ محلی می‌تواند از مبدأ HTTP روی حلقهٔ محلی استفاده کند.",
+        "مبدأهای دقیق HTTPS مجاز برای جاسازی انتخابگر فایل و ویرایشگر سازمان. سرور توسعهٔ محلی می‌تواند از مبدأ HTTP روی نشانی حلقهٔ محلی استفاده کند.",
     },
     "workspace.events.storageDays": {
       label: "مدت نگهداری فعالیت‌های کاری",
       description:
-        "بازهٔ تاریخچهٔ فضای کاری و مدت نگهداری رویدادهای ارسال‌شده را تعیین می‌کند. با کاهش آن، رویدادهای قدیمی در پاک‌سازی بعدی برای همیشه حذف می‌شوند و افزایش مدت آن‌ها را بازنمی‌گرداند. ممیزی و پخش دوبارهٔ اشتراک‌ها قواعد جداگانه دارند.",
+        "بازهٔ تاریخچهٔ میز کار و مدت نگهداری رویدادهای ارسال‌شده را تعیین می‌کند. با کاهش آن، رویدادهای قدیمی در پاک‌سازی بعدی برای همیشه حذف می‌شوند و افزایش مدت، آن‌ها را بازنمی‌گرداند. گزارش ممیزی و بازپخش اشتراک‌ها قواعد جداگانه دارند.",
       options: { "30": "۳۰ روز", "90": "۹۰ روز", "180": "۱۸۰ روز", "365": "۳۶۵ روز" },
     },
     "workspace.events.retentionDays": {
@@ -9150,11 +9181,11 @@ export default {
     "workspace.gateway.tlsCertificate": {
       label: "گواهی دروازه",
       description:
-        "پروندهٔ PEM گواهی TLS دروازه. بدون گواهی و کلید، پشت سرویسی که TLS را فراهم می‌کند از HTTP بدون رمزگذاری استفاده می‌شود.",
+        "فایل PEM گواهی TLS دروازه. بدون گواهی و کلید، پشت سرویسی که TLS را فراهم می‌کند از HTTP بدون رمزگذاری استفاده می‌شود.",
     },
     "workspace.gateway.tlsKey": {
       label: "کلید دروازه",
-      description: "پروندهٔ PEM کلید خصوصی دروازه.",
+      description: "فایل PEM کلید خصوصی دروازه.",
     },
     "workspace.journal": {
       label: "دفتر ثبت لغو دسترسی‌ها",
@@ -9164,7 +9195,7 @@ export default {
     "workspace.log": {
       label: "قالب گزارش",
       description:
-        "قالب text سطرهای خوانا می‌نویسد. قالب json برای گردآورنده در هر سطر یک شیء شامل زمان، سطح، پیام، دستگاه، نقش‌ها و شناسهٔ درخواست می‌نویسد.",
+        "قالب text سطرهای خوانا برای انسان می‌نویسد. قالب json برای گردآورندهٔ گزارش‌ها در هر سطر یک شیء شامل زمان، سطح، پیام، دستگاه، نقش‌ها و شناسهٔ درخواست می‌نویسد.",
       options: { json: "JSON", text: "متن" },
     },
     "workspace.logLevel": {
@@ -9180,12 +9211,12 @@ export default {
     "workspace.mcpAdministration": {
       label: "مدیریت از طریق MCP",
       description:
-        "به برنامه‌های مجاز اجازه می‌دهد تنظیمات سازمان، اعضا و مجوزهای برنامه‌ها را از طریق MCP تغییر دهند. در حالت خاموش هیچ قابلیت مدیریتی به کلاینت‌های MCP ارائه نمی‌شود.",
+        "به برنامه‌های مجاز اجازه می‌دهد تنظیمات سازمان، اعضا و مجوزهای برنامه‌ها را از طریق MCP تغییر دهند. در حالت خاموش، هیچ قابلیت مدیریتی به کلاینت‌های MCP ارائه نمی‌شود.",
     },
     "workspace.metrics": {
       label: "سنجه‌های Prometheus",
       description:
-        "نشانی host:port شنوندهٔ مستقل پاسخ به Prometheus در /metrics، مانند 127.0.0.1:9464. از نقطهٔ ورودی در دسترس نیست. پیش‌فرض خاموش است.",
+        "نشانی host:port شنوندهٔ مستقل برای پاسخ‌گویی به Prometheus در مسیر /metrics، مانند 127.0.0.1:9464. از نقطهٔ ورودی در دسترس نیست و به‌طور پیش‌فرض خاموش است.",
     },
     "workspace.modelProxies": {
       label: "نمایه‌های پراکسی مدل‌ها",
@@ -9195,7 +9226,7 @@ export default {
     "workspace.metricsToken": {
       label: "توکن سنجه‌ها",
       description:
-        "توکن Bearer که Prometheus برای خواندن سنجه‌ها می‌فرستد. بدون آن هرکس به شنونده دسترسی داشته باشد می‌تواند سنجه‌ها را بخواند.",
+        "توکن Bearer که Prometheus برای خواندن سنجه‌ها می‌فرستد. بدون آن، هرکس به شنونده دسترسی داشته باشد می‌تواند سنجه‌ها را بخواند.",
     },
     "workspace.modules": {
       label: "ماژول‌ها",
@@ -9246,7 +9277,7 @@ export default {
     },
     "workspace.nativeMail.submissionBind": {
       label: "نشانی پذیرش ایمیل ارسالی",
-      description: "نشانی پذیرش ارسال احرازهویت‌شدهٔ SMTP توسط `open-workspace-mail`.",
+      description: "نشانی پذیرش ارسال احراز هویت‌شدهٔ SMTP توسط `open-workspace-mail`.",
     },
     "workspace.nativeMail.testPeerAddr": {
       label: "نشانی همتای آزمایشی ایمیل",
@@ -9282,25 +9313,25 @@ export default {
     },
     "workspace.renderPage": {
       label: "صفحهٔ رندر",
-      description: "صفحهٔ ساخته‌شده برای ترسیم جلد پرونده‌ها.",
+      description: "صفحهٔ ساخته‌شده برای ترسیم جلد فایل‌ها.",
     },
     "workspace.requestLifeDays": {
       label: "مدت اعتبار درخواست",
       description:
-        "تعداد روزهای انتظار درخواست مجوز، تأیید، دسترسی یا استثنا پیش از ارجاع به تصمیم‌گیرندگان بعدی یا انقضا. این زمان مستقل از مدت درخواستی است (AGP-032).",
+        "تعداد روزهای انتظار درخواست مجوز، تأیید، دسترسی یا استثنا پیش از ارجاع به تصمیم‌گیرندگان بعدی یا انقضا. این مهلت مستقل از مدت اعتبار مورد درخواستی است (AGP-032).",
     },
     "workspace.roles": {
       label: "نقش‌ها",
       description:
-        "نقش‌های api, collab, worker را ترکیب کنید یا یکی از gateway, live, search, exchange را به‌تنهایی اجرا کنید. گره اختصاصی exchange ورود و خروج پرونده‌های Office را انجام می‌دهد. پیش‌فرض نقش‌های زمان پیوستن به خوشه یا سه نقش نخست است. با ows start --roles تنظیم کنید.",
+        "ترکیبی از نقش‌های api, collab, worker یا به‌تنهایی یکی از gateway, live, search, exchange. گرهٔ اختصاصی exchange کارهای درون‌ریزی و برون‌بری فایل‌های Office را انجام می‌دهد. اگر تنظیم نشود، نقش‌های زمان پیوستن به خوشه یا هر سه نقش نخست استفاده می‌شود. با ows start --roles تنظیم می‌شود.",
     },
     "workspace.s3.accessKeyId": {
       label: "شناسهٔ کلید دسترسی",
-      description: "شناسهٔ کلید دسترسی به مخزن. اگر خالی باشد از اطلاعات ورودی که ابزارهای AWS می‌یابند استفاده می‌شود.",
+      description: "شناسهٔ کلید دسترسی به مخزن اشیا. اگر خالی باشد، از اعتبارنامه‌های پیش‌فرض AWS استفاده می‌شود.",
     },
     "workspace.s3.bucket": {
       label: "سطل",
-      description: "سطل موجود برای ذخیرهٔ محتوای پرونده‌ها.",
+      description: "سطل موجود برای ذخیرهٔ محتوای فایل‌ها.",
     },
     "workspace.s3.endpoint": {
       label: "نشانی مخزن اشیا",
@@ -9312,7 +9343,8 @@ export default {
     },
     "workspace.s3.prefix": {
       label: "پیشوند کلید",
-      description: "به ابتدای هر کلید نوشته‌شده در فضای کاری افزوده می‌شود تا بتوان سطل را مشترکاً استفاده کرد.",
+      description:
+        "به ابتدای هر کلید نوشته‌شده توسط فضای کاری افزوده می‌شود تا چند فضای کاری بتوانند به‌طور مشترک از یک سطل استفاده کنند.",
     },
     "workspace.s3.region": {
       label: "منطقهٔ مخزن اشیا",
@@ -9325,31 +9357,31 @@ export default {
     "workspace.secretKey": {
       label: "کلید محرمانه",
       description:
-        "کلید 32 بایتی با کدگذاری Base64 برای رمزگذاری اطلاعات محرمانه. اگر تنظیم نشود سرور کلیدی در پوشهٔ داده‌ها نگه می‌دارد.",
+        "کلید 32 بایتی با کدگذاری Base64 برای رمزگذاری اطلاعات محرمانه. اگر تنظیم نشود، سرور یک کلید در پوشهٔ داده‌ها نگه می‌دارد.",
     },
     "workspace.service.lanHttps": {
       label: "HTTPS شبکهٔ محلی",
       description: "سرویس نصب‌شدهٔ سیستم را با شنوندهٔ HTTPS روی نشانی خصوصی ثبت‌شدهٔ IPv4 اجرا می‌کند.",
     },
     "workspace.servicesOff": {
-      label: "سرویس‌های خاموش",
+      label: "سرویس‌های غیرفعال",
       description:
-        "سرویس‌های غیرفعال را با شناسهٔ ماژول مانند chat تعیین کنید. امکاناتشان مسدود، برنامه‌هایشان از راه‌انداز حذف و کارهایشان متوقف می‌شود. نمای کلی مدیریت سرویس‌های ضروری و غیرقابل غیرفعال‌سازی را نشان می‌دهد.",
+        "سرویس‌هایی را که اعضای سازمان نباید به آن‌ها دسترسی داشته باشند، با شناسهٔ ماژول (مانند chat) وارد کنید. قابلیت‌های آن‌ها مسدود، برنامه‌هایشان از راه‌انداز برنامه حذف و کارهایشان متوقف می‌شود. سرویس‌هایی را که سایر سرویس‌ها به آن‌ها وابسته‌اند نمی‌توان غیرفعال کرد؛ نمای کلی کنسول مدیریت آن‌ها را مشخص می‌کند.",
     },
     "workspace.startPage": {
       label: "صفحهٔ آغازین",
       description:
-        "شناسهٔ برنامهٔ پس از ورود (drive, chat, mail, calendar, tasks, meet, sites) یا company برای صفحهٔ اصلی شرکت. به‌طور پیش‌فرض اگر صفحه تعیین و منتشر شده و sites.home.landing فعال باشد، همان صفحه باز می‌شود وگرنه درایو.",
+        "صفحه‌ای که اعضا پس از ورود به آن هدایت می‌شوند: شناسهٔ برنامه (drive, chat, mail, calendar, tasks, meet یا sites) یا company برای صفحهٔ اصلی شرکت. اگر خالی بماند، در صورت تعیین و انتشار صفحهٔ اصلی شرکت و فعال بودن sites.home.landing، همان صفحه باز می‌شود؛ در غیر این صورت درایو باز می‌شود.",
     },
     "workspace.startPage.personal": {
       label: "اجازهٔ انتخاب صفحهٔ آغازین به اعضا",
       description:
-        "اعضا می‌توانند در تنظیمات › عمومی صفحهٔ شروع را انتخاب کنند. با خاموش کردن، همه از صفحهٔ سازمان یا گروه استفاده می‌کنند.",
+        "اعضا می‌توانند در «تنظیمات › عمومی» صفحهٔ آغازین خود را انتخاب کنند. در حالت خاموش، همهٔ اعضا از صفحهٔ آغازین سازمان یا گروه استفاده می‌کنند.",
     },
     "workspace.storage": {
       label: "فضای ذخیره‌سازی",
       description:
-        "محتوای پرونده‌ها در پوشهٔ دادهٔ محلی یا فضای ذخیره‌سازی اشیای سازگار با S3 و مشترک میان چند دستگاه نگهداری می‌شود.",
+        "محتوای فایل‌ها در پوشهٔ دادهٔ محلی یا فضای ذخیره‌سازی اشیای سازگار با S3 و مشترک میان چند سرور نگهداری می‌شود.",
       options: { local: "ذخیره‌سازی محلی", s3: "ذخیره‌سازی اشیای S3" },
     },
     "workspace.testing": {
@@ -9359,25 +9391,25 @@ export default {
     "workspace.trustedOrigins": {
       label: "نشانی‌های مورد اعتماد فضای کاری",
       description:
-        "مبدأهای دقیق دیگر HTTP یا HTTPS برای دسترسی به فضای کاری. پیوندها و فراخوانی‌های بازگشتی از نشانی اصلی استفاده می‌کنند.",
+        "سایر مبدأهای دقیق HTTP یا HTTPS مجاز برای دسترسی به فضای کاری. پیوندهای اشتراک‌گذاری و فراخوانی‌های بازگشتی ورود همچنان از نشانی اصلی استفاده می‌کنند.",
     },
     "workspace.trustedProxies": {
       label: "پراکسی‌های مورد اعتماد",
       description:
-        "نشانی‌های IP یا بازه‌های CIDR پراکسی‌های معکوسی که هنگام بررسی رمزگذاری به سرآیند X-Forwarded-Proto آن‌ها اعتماد می‌شود (مانند 127.0.0.1, 10.0.0.0/8). اگر خالی باشد به هیچ سرآیند ارسالی اعتماد نمی‌شود.",
+        "نشانی‌های IP یا بازه‌های CIDR پراکسی‌های معکوسی که هنگام بررسی رمزگذاری به سرآیند X-Forwarded-Proto آن‌ها اعتماد می‌شود (مانند 127.0.0.1, 10.0.0.0/8). اگر خالی باشد، به هیچ سرآیند فورواردی اعتماد نمی‌شود.",
     },
     "workspace.url": {
       label: "نشانی",
-      description: "نشانی باز کردن فضای کاری.",
+      description: "نشانی مورد استفادهٔ کاربران برای باز کردن فضای کاری.",
     },
     "workspace.webRoot": {
       label: "صفحهٔ وب",
-      description: "صفحهٔ ساخته‌شده‌ای که سرور به مرورگرها می‌دهد. بدون آن فقط API در دسترس است.",
+      description: "صفحهٔ ساخته‌شده‌ای که سرور به مرورگرها ارائه می‌دهد. بدون تنظیم آن، فقط API در دسترس است.",
     },
     "workspace.webhooks.privateAddresses": {
       label: "تحویل به شبکه‌های خصوصی",
       description:
-        "تحویل اشتراک‌های بیرونی و فراخوانی‌های بازگشتی به شبکه‌های خصوصی شرکت (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) را مجاز می‌کند. در حالت خاموش فقط اینترنت عمومی در دسترس است. نشانی‌های حلقهٔ محلی و پیوند محلی خدمات فرادادهٔ ابری همیشه مسدودند.",
+        "تحویل اشتراک‌های خارجی و فراخوانی‌های بازگشتی به نشانی‌های شبکهٔ خصوصی شرکت (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) را مجاز می‌کند. در حالت خاموش، تحویل فقط به نشانی‌های عمومی انجام می‌شود. نشانی‌های حلقهٔ محلی و پیوند محلی (جایی که سرویس‌های فرادادهٔ ابری قرار دارند) همیشه مسدود هستند.",
     },
     "workspace.worker": {
       label: "پردازشگر پس‌زمینه",
@@ -9387,7 +9419,8 @@ export default {
     },
     "workspace.workerInterval": {
       label: "فاصلهٔ بررسی پردازشگر پس‌زمینه",
-      description: "فاصلهٔ جست‌وجوی کارهایی که اعلانی برای آن‌ها نرسیده است، به میلی‌ثانیه.",
+      description:
+        "فاصلهٔ زمانی (به میلی‌ثانیه) که پردازشگر پس‌زمینه در صورت نرسیدن اعلان، برای یافتن کار بررسی انجام می‌دهد.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

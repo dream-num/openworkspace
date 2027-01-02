@@ -9,7 +9,7 @@ export default {
     resultsLabel: "AXIS    /    PERFORMANCE                                                      02",
     resultsTitle: "More space, less demolition",
     results:
-      "We reopened 18 buildings this year. Across those sites, 34,800 square metres of vacant offices now house workshops, clinics and classrooms. In the largest project we kept the frame and façades of a former print works.",
+      "We reopened 18 buildings this year. Across those sites, 34,800 square meters of vacant offices now house workshops, clinics and classrooms. In the largest project we kept the frame and façades of a former print works.",
     portfolio: "Portfolio",
     change: "Change",
     buildings: "Buildings reopened",
@@ -89,7 +89,7 @@ export default {
     owner: "Owner",
     action: "Action",
     due: "Due",
-    times: "Agree times with the station manager",
+    times: "Agree on times with the station manager",
     timesDue: "Sep 02",
     codes: "Print the two codes and test checkout",
     codesDue: "Sep 04",
@@ -154,7 +154,7 @@ export default {
     results: "FIELD NOTES     /     PILOT RESULTS                          02   /   02",
     solution: "A place for every order",
     shelves:
-      "We labelled the shelves by order number. The printed receipt used the same two colours, so customers could step away from the till and collect their own cups.",
+      "We labeled the shelves by order number. The printed receipt used the same two colors, so customers could step away from the till and collect their own cups.",
     team: "The morning service team",
     morning: "Weekday mornings, 7–9 am",
     metric: "Measure",
@@ -171,7 +171,7 @@ export default {
   },
   progress: {
     masthead: "LIGHTHOUSE    /    DELIVERY                              WEEK  07   OF   10",
-    title: "Harbour signs",
+    title: "Harbor signs",
     statusLine: "●    ON TRACK                 42 of 60 signs installed",
     summary:
       "The west pier opened on Monday. Six volunteers tested the new route to the ferry. All six found the ticket hall without asking staff.",
@@ -198,7 +198,7 @@ export default {
   friday: {
     masthead: "FIELD JOURNAL    /    DESIGN                               12–16 OCT",
     title: "Friday notes",
-    swatches: "Colour swatches on the workbench",
+    swatches: "Color swatches on the workbench",
     proof:
       "Our second paper proof arrived on Wednesday. The warm stock holds the red ink well, and the tiny map labels are finally legible.",
     pages: "Pages approved",
@@ -207,16 +207,16 @@ export default {
     lesson: "One thing we learned",
     map: "Two readers folded the map along the same bus route. Moving that route 8 mm to the left keeps it visible after folding.",
     next: "On the desk next week",
-    plan: "Mon   /   Check the revised fold with readers.          Tue   /   Sign off the last two pages.",
+    plan: "Mon   /   Check the revised fold with readers.          Tue   /   Sign off on the last two pages.",
     approval: "Approval needed     Can we add a second proof for $80 before the print run?",
   },
   formal: {
     reference: "ARCHITECTS     •     URBAN DESIGN                        REF   FP–2603–07",
     date: "18 March 2026",
-    recipient: "Ms Nina Park",
+    recipient: "Ms. Nina Park",
     position: "Facilities Director, Eastbank Library",
     subject: "Reading room survey",
-    greeting: "Dear Ms Park,",
+    greeting: "Dear Ms. Park,",
     visit:
       "Thank you for showing our team around the library last week. I am writing to confirm our visit to the east reading room on Tuesday, March 24, from 8 to 10 am.",
     survey:
@@ -286,9 +286,9 @@ export default {
     collaborators: "Collaborators",
     exhibitions: "Exhibitions",
     selection: "TANDEM    /    SELECTED WORK                          02",
-    sound: "A colour for each sound",
-    samples: "Samples selected for the concert programme",
-    programme: "01      PROGRAMME     /     Ink and air",
+    sound: "A color for each sound",
+    samples: "Samples selected for the concert program",
+    programme: "01      PROGRAM     /     Ink and air",
     score:
       "A composer and a printmaker made a foldout score for the spring concert. The audience followed the cello line in blue and the percussion in pink.",
     installation: "02      INSTALLATION     /     Footprints",
@@ -311,7 +311,7 @@ export default {
     songs: "Songs for a small room",
     meet: "Meet the musician",
     arrival:
-      "Arrival   /   Enter from the canal path. The lift beside the box office serves all three venues. A printed programme is available at the door.",
+      "Arrival   /   Enter from the canal path. The lift beside the box office serves all three venues. A printed program is available at the door.",
   },
   credits: {
     portrait: "Studio portrait of Jun Ito",
@@ -363,7 +363,7 @@ export default {
     issue: "THE DAILY CUP    /    NO. 09                           SEPTEMBER   2026",
     title: "At the counter",
     baristas: "Two baristas trying the new machine",
-    opening: "From September 5, bring a friend for a Saturday tasting.",
+    opening: "Starting September 5, bring a friend for a Saturday tasting.",
     tasting:
       "We pulled our first shot on the new machine this morning. Come and try the same coffee brewed three ways. We have six seats at the counter and a notebook ready for each guest.",
     shop: "In the shop",
@@ -379,15 +379,15 @@ export default {
   operating: {
     masthead: "NORTHLINE    /    SERVICE OPERATIONS                          09   /   2026",
     title: "September in review",
-    subtitle: "Customer support   /   Three service centres",
+    subtitle: "Customer support   /   Three service centers",
     response: "12 min",
     closed: "Cases closed",
     resolved: "Resolved in a day",
     reply: "First reply",
     trend: "More cases closed on the first day",
     coverage:
-      "A second person now covers the early shift at North Quay. Across all three centres, the share of cases resolved in a day rose from 89% to 94%.",
-    centre: "Centre",
+      "A second person now covers the early shift at North Quay. Across all three centers, the share of cases resolved in a day rose from 89% to 94%.",
+    centre: "Center",
     cases: "Cases",
     sameDay: "Same day",
     quayTime: "10 min",
@@ -405,7 +405,7 @@ export default {
     date: "Friday 12 June 2026     /     10 am – 12 pm",
     greeting: "Dear Kira,",
     invitation:
-      "Please join us for a first look at the new reading rooms at West Bay. Your early sketches of the harbour helped us choose where to place every desk. We would love to show you the view in person.",
+      "Please join us for a first look at the new reading rooms at West Bay. Your early sketches of the harbor helped us choose where to place every desk. We would love to show you the view in person.",
     programme:
       "Meet us for coffee on the terrace at ten. The architects will lead a short walk through the building at half past ten, followed by lunch in the courtyard.",
     closing: "With thanks,   Jo Hart     /     Studio Director",
@@ -428,7 +428,7 @@ export default {
       "Made foam models and photographed grip tests. The team used my comparison sheets to select two handles for tooling.",
     education: "Education and skills",
     degree: "East Lake College    /    BDes in Industrial Design, 2022–2026",
-    skills: "CAD modelling    •    Workshop prototyping    •    Interviewing in Mandarin and English",
+    skills: "CAD modeling    •    Workshop prototyping    •    Interviewing in Mandarin and English",
   },
   finance: {
     masthead: "HARBOR WORKS    /    FINANCE                         Q3    •    2026",

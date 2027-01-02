@@ -304,7 +304,7 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   await expect(altPanel.locator(".office-alt-grid .office-alt-swatch")).toHaveCount(12);
   // Pick the green palette (index 2) and toggle Footer on.
   await altPanel.locator(".office-alt-grid .office-alt-swatch").nth(2).click();
-  await altPanel.getByLabel("页脚").check();
+  await altPanel.getByLabel("表尾").check();
   await page.waitForTimeout(250);
   await shot(page, info, "09-sheets-alternating-colors-range-zh");
   // Remove alternating colors cleanly before converting the range to a Table.

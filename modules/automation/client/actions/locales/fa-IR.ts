@@ -1,31 +1,32 @@
 export default {
   "flows.actionDescription.copilot.assets.check":
-    "بررسی کنید که آیا وابستگی‌های شخصی مانع اجرای گردش کار می‌شوند، بدون بازگرداندن منابع یا محتوای حافظه.",
-  "flows.actionDescription.projects.progress.draft": "از آمار فعلی کارها پیش‌نویسی خصوصی برای مدیر تهیه کنید.",
+    "بررسی کنید که آیا وابستگی‌های شخصی مانع اجرای گردش‌کار می‌شوند یا خیر، بدون بازگرداندن منابع یا محتوای حافظه.",
+  "flows.actionDescription.projects.progress.draft":
+    "بر اساس آمار فعلی کارها پیش‌نویسی تهیه کنید که فقط برای مدیر قابل مشاهده است و به‌طور خودکار منتشر نمی‌شود.",
   "flows.actionDescription.projects.progress.get":
     "فقط گزارش‌های منتشرشده را بدون کارها، افراد، منابع یا پیش‌نویس‌ها بخوانید.",
   "flows.actionDescription.projects.progress.change":
-    "کاری را ارسال کنید یا پس بگیرید. مدیر تیم و فضا را انتخاب و انتشار را شخصاً تأیید می‌کند.",
+    "کاری را ارسال کنید یا پس بگیرید. مدیر، تیم و فضا را مشخص می‌کند و انتشار را شخصاً تأیید می‌کند.",
   "flows.actionDescription.projects.thread.attach":
-    "یک گفتگوی قابل مشاهده در فضای پروژه را به کاری پیوند دهید. پاسخ‌ها در همان گفتگو می‌مانند.",
+    "یک رشتهٔ گفتگوی قابل مشاهده در فضای پروژه را به کاری پیوند دهید. پاسخ‌ها در همان رشته ادامه می‌یابند.",
   "flows.actionDescription.projects.work.query":
-    "کارها را در حداکثر ۵۰ پروژه پیدا کنید. برای وظایف خود از @me استفاده کنید. هر وظیفه را یک بار بشمارید و اثر تغییر بر وظایف وابسته را بدون جابه‌جایی آن‌ها پیش‌نمایش کنید.",
+    "کارها را در حداکثر ۵۰ پروژه جستجو کنید. برای فیلتر کردن کارهای خود از @me استفاده کنید. در جمع‌بندی هر کار یک بار شمرده می‌شود و می‌توانید اثر تغییر زمان‌بندی بر کارهای بعدی را بدون جابه‌جایی آن‌ها پیش‌نمایش ببینید.",
   "flows.actionDescription.projects.work.change":
     "مرحله، اولویت یا فیلدهای سفارشی را هم‌زمان به‌روزرسانی کنید. برای حفظ تغییرات نامرتبط، مقدار قبلی هر فیلد را ارسال کنید.",
   "flows.actionDescription.projects.work.check":
-    "پیش از انتقال وظیفه به یک مرحله، فرد رابط، موانع قابل مشاهده و الزامات ناقص را بررسی کنید.",
+    "پیش از انتقال کار به یک مرحله، فرد رابط، موانع قابل مشاهده و شرایط برآورده‌نشده را بررسی کنید.",
   "flows.actionDescription.projects.preferences.get":
-    "نماهای خصوصی و زبانه‌های سنجاق‌شده یک پروژه، یا مجموعه‌ها و موارد دنبال‌شده خود در صفحه اصلی را بخوانید.",
+    "نماهای شخصی و زبانه‌های سنجاق‌شدهٔ یک پروژه، یا مجموعه‌ها و موارد دنبال‌شدهٔ خود در صفحهٔ اصلی را بخوانید.",
   "flows.actionDescription.projects.preferences.save":
-    "نماهای شخصی و زبانه‌های سنجاق‌شده یا مجموعه‌ها و موارد دنبال‌شده صفحه اصلی را با آخرین نسخه ذخیره کنید. این کار دسترسی اعطا نمی‌کند.",
+    "نماهای شخصی و زبانه‌های سنجاق‌شده یا مجموعه‌ها و موارد دنبال‌شدهٔ صفحهٔ اصلی را با آخرین نسخهٔ خوانده‌شده ذخیره کنید. این کار دسترسی اعطا نمی‌کند.",
   "flows.actionDescription.projects.project.actions":
-    "به‌صورت خصوصی از گفتگوها، ایمیل‌های سنجاق‌شده و خلاصه اختیاری جلسه، وظایفی پیشنهاد دهید. پیش از ایجاد وظایف آن‌ها را بررسی کنید.",
+    "به‌صورت خصوصی از گفتگوهای مرتبط، ایمیل‌های سنجاق‌شده و خلاصهٔ اختیاری جلسه، کارهایی را استخراج و پیشنهاد کنید. پیش از ایجاد کارها آن‌ها را بررسی کنید.",
   "flows.actionDescription.workbench.desk.get":
-    "ابزارک‌های فضای کاری شما، ترتیب و اندازهٔ آن‌ها و ابزارک‌هایی را که می‌توانید اضافه کنید نشان می‌دهد.",
-  "flows.actionDescription.workbench.desk.restore": "فضای کاری شما را به نسخه‌ای پیشین یا چیدمان پیش‌فرض برمی‌گرداند.",
+    "ابزارک‌های میز کار شما، ترتیب و اندازهٔ آن‌ها و ابزارک‌هایی را که می‌توانید اضافه کنید نشان می‌دهد.",
+  "flows.actionDescription.workbench.desk.restore": "میز کار شما را به نسخه‌ای پیشین یا چیدمان پیش‌فرض برمی‌گرداند.",
   "flows.actionDescription.workbench.desk.update":
-    "ابزارک‌ها را اضافه یا حذف می‌کند یا ترتیب و اندازهٔ آن‌ها را تغییر می‌دهد، بدون دست زدن به محتوای برنامه‌ها.",
-  "flows.actionDescription.workbench.upload.prepare": "پوشهٔ Drive را برای تصویرهای پس‌زمینهٔ فضای کاری آماده می‌کند.",
+    "ابزارک‌ها را اضافه یا حذف می‌کند یا ترتیب و اندازهٔ آن‌ها را تغییر می‌دهد، بدون اینکه محتوای برنامه‌ها تغییر کند.",
+  "flows.actionDescription.workbench.upload.prepare": "پوشهٔ درایو را برای تصویرهای پس‌زمینهٔ میز کار آماده می‌کند.",
   "flows.actionDescription.notifications.notice.preview":
     "پیش‌نویس را بررسی و تعداد گیرندگان را بدون ارسال اطلاعیه محاسبه می‌کند.",
   "flows.actionDescription.rtc.phone.history":
@@ -37,10 +38,12 @@ export default {
   "flows.actionDescription.admin.appearance.get": "تنظیمات شخصی طرح زمینه، رنگ‌ها و چیدمان برنامه‌ها را می‌خواند.",
   "flows.actionDescription.admin.appearance.update":
     "طرح زمینهٔ شخصی، رنگ‌های مجاز و چیدمان برنامه‌ها در هر رابط را تغییر می‌دهد.",
-  "flows.actionDescription.admin.brand.color.check": "تضاد رنگی رنگ انتخابی را برای استفاده در نشان تجاری بررسی می‌کند.",
+  "flows.actionDescription.admin.brand.color.check":
+    "تضاد رنگی رنگ انتخابی را برای استفاده به‌عنوان رنگ برند بررسی می‌کند.",
   "flows.actionDescription.admin.brand.get":
     "نام، نشان و سبک برند سازمان را که در فضای کاری نمایش داده می‌شود دریافت می‌کند.",
-  "flows.actionDescription.admin.export.personal.cancel": "صدور داده‌های شخصی شما را در صف یا حین اجرا لغو می‌کند.",
+  "flows.actionDescription.admin.export.personal.cancel":
+    "صدور داده‌های شخصی شما را که در صف است یا در حال اجراست لغو می‌کند.",
   "flows.actionDescription.admin.export.personal.create":
     "کاری در پس‌زمینه برای صدور داده‌های شخصی شما از برنامه‌های انتخاب‌شده ایجاد می‌کند.",
   "flows.actionDescription.admin.export.personal.get":
@@ -83,7 +86,7 @@ export default {
   "flows.actionDescription.approvals.request.resubmit":
     "درخواست بازگردانده‌شدهٔ شما را ویرایش می‌کند و دوباره برای تأیید می‌فرستد.",
   "flows.actionDescription.approvals.request.return":
-    "درخواست را با توضیحات الزامی اصلاحات به فرستنده برمی‌گرداند و سابقهٔ تأیید را حفظ می‌کند.",
+    "درخواست را با ذکر اصلاحات لازم به فرستنده برمی‌گرداند و سابقهٔ تأیید را حفظ می‌کند.",
   "flows.actionDescription.approvals.request.summarize":
     "مبالغ تأییدشده، خطرها و پیشرفت تأیید را برای شرکت‌کننده یا عامل او خلاصه می‌کند.",
   "flows.actionDescription.approvals.request.withdraw": "درخواست در انتظار تأیید یا بازگردانده‌شدهٔ شما را پس می‌گیرد.",
@@ -92,7 +95,8 @@ export default {
   "flows.actionDescription.approvals.template.starters":
     "الگوهای تأیید تک‌مرحله‌ای و پیشرفتهٔ آماده برای انتشار یا سفارشی‌سازی را دریافت می‌کند.",
   "flows.actionDescription.authorization.project.policy.get": "نشان می‌دهد چه کسانی در سازمان اجازهٔ آغاز پروژه دارند.",
-  "flows.actionDescription.authorization.project.policy.set": "به همهٔ اعضا یا افراد مشخص اجازهٔ آغاز پروژه می‌دهد.",
+  "flows.actionDescription.authorization.project.policy.set":
+    "تعیین می‌کند همهٔ اعضا یا فقط افراد مشخص‌شده اجازهٔ آغاز پروژه داشته باشند.",
   "flows.actionDescription.authorization.resourceroles.list":
     "مجوزهای دسترسی متناظر با نقش‌های منابع را در هر ماژول نمایش می‌دهد.",
   "flows.actionDescription.automation.agent.send": "از طریق اتصال تنظیم‌شده به عامل خارجی مشخص‌شده پیام می‌فرستد.",
@@ -101,7 +105,7 @@ export default {
   "flows.actionDescription.automation.ai.classify": "از میان دسته‌های داده‌شده مناسب‌ترین دسته را برای متن انتخاب می‌کند.",
   "flows.actionDescription.automation.ai.decide": "شرط را ارزیابی می‌کند و با ذکر دلیل پاسخ بله یا خیر می‌دهد.",
   "flows.actionDescription.automation.ai.document":
-    "بر پایهٔ دستورها و نتایج قبلی سندی می‌نویسد و در فایلی جدید در Drive ذخیره می‌کند.",
+    "بر پایهٔ دستورالعمل‌ها و نتایج گام‌های قبلی سندی می‌نویسد و آن را به‌صورت فایلی جدید در درایو ذخیره می‌کند.",
   "flows.actionDescription.automation.ai.extract":
     "مقادیر فیلدهای مشخص را از متن استخراج می‌کند تا در گام‌های بعدی جداگانه به آن‌ها ارجاع داده شود.",
   "flows.actionDescription.automation.ai.research":
@@ -124,7 +128,7 @@ export default {
   "flows.actionDescription.automation.datasync.adhoc":
     "اگر اتصال و مجوزها اجازه دهند، پرس‌وجوی فقط‌خواندنی SQL را با محدودیت تعداد سطر اجرا می‌کند.",
   "flows.actionDescription.automation.datasync.sync":
-    "رکوردهای گره داده یا اتصال شخصی فقط‌خواندنی را با صفحه‌گسترده یا جدول هوشمند همگام می‌کند.",
+    "رکوردهای گره داده یا اتصال شخصی فقط‌خواندنی را با صفحه‌گسترده یا جدول هوشمند همگام‌سازی می‌کند.",
   "flows.actionDescription.automation.decision.ask":
     "از تأییدکنندگان مشخص‌شده تصمیم می‌خواهد و پس از نخستین تأیید یا رد ادامه می‌دهد.",
   "flows.actionDescription.automation.driver.declare":
@@ -145,7 +149,7 @@ export default {
   "flows.actionDescription.automation.health.get": "وضعیت سلامت و شاخص‌های عملکرد یک اتصال خارجی را نمایش می‌دهد.",
   "flows.actionDescription.automation.health.list": "دسترس‌پذیری و وضعیت عملکرد اتصال‌های خارجی را مقایسه می‌کند.",
   "flows.actionDescription.automation.health.probe":
-    "با یک درخواست فقط‌خواندنی بررسی می‌کند که آیا اتصال متوقف‌شده قابل بازیابی است.",
+    "با یک درخواست فقط‌خواندنی بررسی می‌کند که آیا اتصال متوقف‌شده قابل بازیابی است یا خیر.",
   "flows.actionDescription.automation.health.recordObservation":
     "برای بررسی سلامت سرویس، وضعیت اتصال خارجی را یک بار ثبت می‌کند.",
   "flows.actionDescription.automation.mentiontask.dispatch":
@@ -153,7 +157,7 @@ export default {
   "flows.actionDescription.automation.outcomes.list":
     "نتایج ثبت‌شدهٔ نوشتن در سامانه‌های خارجی و سطح تأیید آن‌ها را می‌یابد.",
   "flows.actionDescription.automation.outcomes.record":
-    "نتیجهٔ نوشتن در سامانهٔ خارجی را ثبت یا وضعیت تأیید آن را به‌روز می‌کند.",
+    "نتیجهٔ نوشتن در سامانهٔ خارجی را ثبت می‌کند یا وضعیت تأیید آن را به‌روزرسانی می‌کند.",
   "flows.actionDescription.automation.outcomes.summary":
     "نتایج معتبر فعلی نوشتن در سامانه‌های خارجی را بر پایهٔ سطح تأیید جمع‌بندی می‌کند.",
   "flows.actionDescription.automation.outsideAgents.telemetry.record":
@@ -166,7 +170,7 @@ export default {
     "جدول یا محدودهٔ نام‌گذاری‌شده را بر اساس ستون فیلتر می‌کند و فقط رکوردهای دارای همهٔ شرایط را برمی‌گرداند.",
   "flows.actionDescription.automation.time.until":
     "جریان را تا زمان مشخص‌شده به وقت UTC متوقف می‌کند. اگر آن زمان گذشته باشد، بی‌درنگ ادامه می‌دهد.",
-  "flows.actionDescription.automation.trace.list": "ردهای اخیر اجرا در چند سامانه و گام‌های مرتبط را می‌یابد.",
+  "flows.actionDescription.automation.trace.list": "ردیابی‌های اخیر اجرا در چند سامانه و گام‌های مرتبط را می‌یابد.",
   "flows.actionDescription.automation.trace.timeline":
     "سوابق اجرای قابل‌مشاهده برای شما در سامانه‌های مختلف را به ترتیب زمان کنار هم می‌گذارد.",
   "flows.actionDescription.calendar.access.list":
@@ -241,14 +245,14 @@ export default {
   "flows.actionDescription.calendar.insights.get":
     "زمانی را که در بازهٔ مشخص به جلسات و فعالیت‌های دیگر اختصاص داده‌اید محاسبه می‌کند.",
   "flows.actionDescription.calendar.mail.preference.get":
-    "بررسی می‌کند آیا استخراج خودکار رویدادها از ایمیل شما فعال است.",
+    "بررسی می‌کند آیا استخراج خودکار رویدادها از ایمیل شما فعال است یا خیر.",
   "flows.actionDescription.calendar.mail.preference.set":
     "ایجاد خودکار رویدادها از ایمیل شما را فعال یا غیرفعال می‌کند.",
   "flows.actionDescription.calendar.mail.sync":
     "ایمیل‌های قابل خواندن شما را بررسی می‌کند و رویدادهای شناسایی‌شده را با تقویم همگام می‌کند.",
   "flows.actionDescription.calendar.provider.list":
     "سرویس‌های تقویم داخلی و روش‌های پشتیبانی‌شدهٔ اتصال و همگام‌سازی را نمایش می‌دهد.",
-  "flows.actionDescription.calendar.reminder.set": "زمان یادآوری شخصی رویداد را تنظیم یا آن را غیرفعال می‌کند.",
+  "flows.actionDescription.calendar.reminder.set": "زمان یادآوری شخصی رویداد را تنظیم می‌کند یا آن را غیرفعال می‌کند.",
   "flows.actionDescription.calendar.resource.availability":
     "دسترس‌پذیری منابع را در لحظه بررسی می‌کند و زمان‌های پر هم‌پوشان را ادغام می‌کند.",
   "flows.actionDescription.calendar.resource.list": "اتاق‌های جلسه و سایر منابع قابل رزرو سازمان را می‌یابد.",
@@ -265,7 +269,7 @@ export default {
   "flows.actionDescription.calendar.workingday.add":
     "تاریخ مقصد را از تاریخ مشخص با شمارش روزهای کاری و حذف روزهای تعطیل محاسبه می‌کند.",
   "flows.actionDescription.calendar.worklocation.clear":
-    "تنظیم ویژهٔ محل کار در تاریخ مشخص را پاک و برنامهٔ پیش‌فرض را بازیابی می‌کند.",
+    "تنظیم ویژهٔ محل کار در تاریخ مشخص را پاک می‌کند و برنامهٔ پیش‌فرض را بازیابی می‌کند.",
   "flows.actionDescription.calendar.worklocation.list": "محل کار تعیین‌شده برای هر روز بازهٔ زمانی را نشان می‌دهد.",
   "flows.actionDescription.calendar.worklocation.set":
     "برای تاریخ مشخص تعیین می‌کند در خانه، دفتر یا جایی دیگر کار می‌کنید.",
@@ -273,7 +277,7 @@ export default {
     "عامل فضا در رشتهٔ اصلی بر اساس منابعی پاسخ می‌دهد که همهٔ اعضا می‌توانند بخوانند.",
   "flows.actionDescription.chat.agent.appoint": "برای فضای گفتگو عامل تعیین می‌کند و وظایفش را مشخص می‌کند.",
   "flows.actionDescription.chat.agent.ask":
-    "در فضای مشترک به‌طور خصوصی از عامل سازمان می‌پرسد. پاسخ می‌تواند به فایل‌های خواندنی ارجاع دهد.",
+    "در فضای مشترک به‌طور خصوصی از عامل سازمان سؤال می‌پرسد. پاسخ می‌تواند به فایل‌های قابل خواندن ارجاع دهد.",
   "flows.actionDescription.chat.agent.catchup":
     "پیام‌های خوانده‌نشدهٔ فضا را برای شما همراه با پیوند به پیام‌های اصلی خلاصه می‌کند.",
   "flows.actionDescription.chat.agent.conclude": "نتیجهٔ بحث را به‌عنوان آخرین پاسخ در رشته منتشر می‌کند.",
@@ -284,8 +288,9 @@ export default {
   "flows.actionDescription.chat.agent.home": "عامل‌های تنظیم‌شدهٔ سازمان و راه دسترسی به آن‌ها را نشان می‌دهد.",
   "flows.actionDescription.chat.agent.mode.set": "حالت مدیریت‌شدهٔ عامل فضا را فعال یا غیرفعال می‌کند.",
   "flows.actionDescription.chat.agent.sources": "منابع به‌اشتراک‌گذاشته‌شده با عامل سازمان را جستجو می‌کند.",
-  "flows.actionDescription.chat.agent.stop": "انتصاب عامل فضا را لغو می‌کند و کارهای بعدی او را متوقف می‌کند.",
-  "flows.actionDescription.chat.agent.todos.propose": "تعهد عضو را از پیام استخراج می‌کند و کاری به او پیشنهاد می‌دهد.",
+  "flows.actionDescription.chat.agent.stop": "انتصاب عامل فضا را لغو می‌کند و کارهای بعدی آن را متوقف می‌کند.",
+  "flows.actionDescription.chat.agent.todos.propose":
+    "تعهدات اعضا را از پیام‌ها استخراج می‌کند و کارهای پیشنهادی می‌سازد.",
   "flows.actionDescription.chat.agent.todos.remind": "پیش یا پس از سررسید یک بار به مسئول کار در فضا یادآوری می‌کند.",
   "flows.actionDescription.chat.agent.todos.weekly": "فهرست کارهای ناتمام این هفته را در فضا منتشر می‌کند.",
   "flows.actionDescription.chat.agent.update": "نام یا دستورهای کاری دستیار اختصاصی را تغییر می‌دهد.",
@@ -310,10 +315,10 @@ export default {
   "flows.actionDescription.chat.conversation.leave": "از گفتگوی گروهی یا فضایی که در آن عضو هستید خارج می‌شود.",
   "flows.actionDescription.chat.conversation.list": "پیام‌های خصوصی، گفتگوهای گروهی و فضاهای شما را نمایش می‌دهد.",
   "flows.actionDescription.chat.conversation.self":
-    "گفتگوی خصوصی با خودتان را برای ذخیرهٔ یادداشت‌ها و پیام‌های بازفرستاده باز می‌کند.",
+    "گفتگوی خصوصی با خودتان را برای ذخیرهٔ یادداشت‌ها و پیام‌های بازفرستاده‌شده باز می‌کند.",
   "flows.actionDescription.chat.conversation.update": "نام، توضیحات و دیگر اطلاعات اصلی فضا را تغییر می‌دهد.",
   "flows.actionDescription.chat.digest.get": "تنظیمات انتشار خلاصهٔ فضا را به مدیران نشان می‌دهد.",
-  "flows.actionDescription.chat.digest.set": "انتشار خلاصه را روزانه یا هفتگی تنظیم یا غیرفعال می‌کند.",
+  "flows.actionDescription.chat.digest.set": "انتشار خلاصه را روزانه یا هفتگی تنظیم می‌کند یا آن را غیرفعال می‌کند.",
   "flows.actionDescription.chat.digest.subscribe": "اشتراک دریافت خصوصی خلاصهٔ فضا را فعال یا لغو می‌کند.",
   "flows.actionDescription.chat.direct.find": "گفتگوی خصوصی موجود شما با عضو دیگر را می‌یابد.",
   "flows.actionDescription.chat.emoji.list": "شکلک‌های سازمان را برای گفتگو و واکنش می‌یابد.",
@@ -323,8 +328,8 @@ export default {
   "flows.actionDescription.chat.faq.update": "یک پرسش متداول را می‌پذیرد، ویرایش یا حذف می‌کند.",
   "flows.actionDescription.chat.file.check":
     "پیش از ارسال بررسی می‌کند که اعضای گفتگو بتوانند فایل‌های انتخاب‌شده را باز کنند.",
-  "flows.actionDescription.chat.file.grant": "از طریق Drive به گیرندگان گفتگو دسترسی به فایل‌ها می‌دهد.",
-  "flows.actionDescription.chat.file.list": "فایل‌های Drive به‌اشتراک‌گذاشته‌شده در گفتگو را فهرست می‌کند.",
+  "flows.actionDescription.chat.file.grant": "از طریق درایو به گیرندگان گفتگو دسترسی به فایل‌ها می‌دهد.",
+  "flows.actionDescription.chat.file.list": "فایل‌های درایو به‌اشتراک‌گذاشته‌شده در گفتگو را فهرست می‌کند.",
   "flows.actionDescription.chat.flag.list": "محتوای مشکوک به تخلف را که عامل به‌طور خصوصی علامت زده است نمایش می‌دهد.",
   "flows.actionDescription.chat.flag.resolve": "هشدار خصوصی نقض مقررات را تأیید می‌کند یا نادیده می‌گیرد.",
   "flows.actionDescription.chat.flowmessage.send":
@@ -368,13 +373,13 @@ export default {
   "flows.actionDescription.chat.member.update": "مجوز مدیریت فضا را به عضو می‌دهد یا از او می‌گیرد.",
   "flows.actionDescription.chat.mention.list": "پیام‌هایی را که در گفتگوها به شما اشاره کرده‌اند می‌یابد.",
   "flows.actionDescription.chat.message.cards":
-    "فایل‌ها و پیوندهای فضای کاری را از خط زمانی اصلی گفتگو می‌خواند و پیام‌های دور از دسترس با مجوزهای فعلی را رد می‌کند.",
+    "فایل‌ها و پیوندهای فضای کاری را از خط زمانی اصلی گفتگو می‌خواند و پیام‌هایی را که با مجوزهای فعلی قابل مشاهده نیستند نادیده می‌گیرد.",
   "flows.actionDescription.chat.message.edit": "متن پیامی را که فرستاده‌اید ویرایش می‌کند.",
   "flows.actionDescription.chat.message.forward": "یک پیام در دسترس را به گفتگوهای انتخابی بازمی‌فرستد.",
   "flows.actionDescription.chat.message.get": "یک پیام را که مجاز به مشاهده‌اش هستید می‌خواند.",
   "flows.actionDescription.chat.message.list": "پیام‌های خط زمانی اصلی یا یک رشتهٔ گفتگو را صفحه‌به‌صفحه می‌خواند.",
   "flows.actionDescription.chat.message.locate": "گفتگو، رشته یا پیام را از روی پیوند پیدا می‌کند.",
-  "flows.actionDescription.chat.message.pin": "پیام مهمی را در گفتگو سنجاق می‌کند تا اعضا آن را آسان پیدا کنند.",
+  "flows.actionDescription.chat.message.pin": "پیام مهمی را در گفتگو سنجاق می‌کند تا اعضا به‌آسانی آن را پیدا کنند.",
   "flows.actionDescription.chat.message.remove": "پیام را برای همهٔ شرکت‌کنندگان حذف می‌کند یا پس می‌گیرد.",
   "flows.actionDescription.chat.message.search": "پیام‌های در دسترس را با کلیدواژه‌ها و فیلترها جستجو می‌کند.",
   "flows.actionDescription.chat.message.send": "پیامی در گفتگو یا رشتهٔ انتخابی منتشر می‌کند.",
@@ -386,7 +391,7 @@ export default {
   "flows.actionDescription.chat.notification.get": "اعلانی را باز می‌کند تا محتوای گفتگوی مرتبط را نشان دهد.",
   "flows.actionDescription.chat.notification.list": "اعلان‌های گفتگوی شما را از جدیدترین به قدیمی‌ترین نشان می‌دهد.",
   "flows.actionDescription.chat.push.send":
-    "از حساب خدماتی به یک گروه داخلی، فضا یا عضو مجاز پیام متنی بفرستید، بدون عضویت یا دسترسی به سابقه گفتگو.",
+    "با حساب خدماتی به یک گروه داخلی، فضا یا عضو مجاز پیام متنی می‌فرستد، بدون اینکه عضو گفتگو شود یا به سابقهٔ آن دسترسی داشته باشد.",
   "flows.actionDescription.chat.pin.list": "همهٔ پیام‌های سنجاق‌شده در گفتگو را نشان می‌دهد.",
   "flows.actionDescription.chat.poll.close": "نظرسنجی را می‌بندد و نتایج را در گفتگو منتشر می‌کند.",
   "flows.actionDescription.chat.poll.create": "در گفتگو نظرسنجی با ۲ تا ۱۰ گزینه ایجاد می‌کند.",
@@ -399,7 +404,7 @@ export default {
   "flows.actionDescription.chat.reaction.remove": "واکنش شکلکی شما را از پیام حذف می‌کند.",
   "flows.actionDescription.chat.read.mark": "موقعیت خوانده‌شدهٔ شما را در خط زمانی اصلی گفتگو به‌روز می‌کند.",
   "flows.actionDescription.chat.receipt.list":
-    "فهرست خوانندگان و ناخوانندگان پیام گروهی، تعداد خوانندگان یا وضعیت خوانده شدن پیام خصوصی را نشان می‌دهد.",
+    "فهرست افرادی را که پیام گروهی را خوانده‌اند یا نخوانده‌اند، تعداد خوانندگان یا وضعیت خوانده شدن پیام خصوصی را نشان می‌دهد.",
   "flows.actionDescription.chat.recipient.search": "افراد و گفتگوهایی را که می‌توانید برایشان پیام بفرستید پیدا می‌کند.",
   "flows.actionDescription.chat.section.assign": "یکی از گفتگوهای شما را در بخش مشخص‌شده قرار می‌دهد.",
   "flows.actionDescription.chat.section.create": "بخشی برای مرتب‌سازی گفتگوها به نوار کناری شما می‌افزاید.",
@@ -435,13 +440,13 @@ export default {
     "تعیین می‌کند یادآوری کارهای فضا را خصوصی دریافت کنید یا در رشتهٔ گفتگو.",
   "flows.actionDescription.chat.unread.get": "پیام‌های خوانده‌نشدهٔ شما در هر گفتگو را می‌شمارد.",
   "flows.actionDescription.chat.unread.mark": "پیام‌ها را از پیام مشخص‌شده به بعد خوانده‌نشده علامت می‌زند.",
-  "flows.actionDescription.chat.upload.prepare": "پوشهٔ Drive را برای ذخیرهٔ فایل‌های بارگذاری‌شده در گفتگو آماده می‌کند.",
+  "flows.actionDescription.chat.upload.prepare": "پوشهٔ درایو را برای ذخیرهٔ فایل‌های بارگذاری‌شده در گفتگو آماده می‌کند.",
   "flows.actionDescription.chat.voice.get": "صدای ضبط‌شدهٔ یک پیام صوتی در دسترس را دریافت می‌کند.",
   "flows.actionDescription.chat.voice.send": "صدای ضبط‌شده را به‌صورت پیام صوتی در گفتگو می‌فرستد.",
   "flows.actionDescription.chat.style.get":
-    "سبک پیام‌های کاربر فعلی را می‌خواند: حباب‌ها، سمت پیام‌های خودش، جای منو، نمایش نام‌ها و زمان‌ها، اینکه چه کسی آن را تعیین کرده و آیا کاربر می‌تواند تغییرش دهد.",
+    "سبک پیام‌های کاربر فعلی را می‌خواند: حباب‌ها، سمت پیام‌های خود کاربر، جایگاه منو، نحوهٔ نمایش نام‌ها و زمان‌ها، اینکه چه کسی آن را تعیین کرده است و آیا کاربر می‌تواند تغییرش دهد یا خیر.",
   "flows.actionDescription.chat.style.update":
-    "سبک پیام‌های کاربر فعلی را در همهٔ دستگاه‌ها تغییر می‌دهد: یک سبک کامل، گزینه‌های جداگانه یا بازگشت به سبک ارث‌برده. اگر سازمان انتخاب شخصی را مجاز نداند، رد می‌شود.",
+    "سبک پیام‌های کاربر فعلی را در همهٔ دستگاه‌ها تغییر می‌دهد: یک سبک کامل، گزینه‌های جداگانه یا بازگشت به سبک پیش‌فرض سازمان. اگر سازمان تغییر شخصی را مجاز نداند، درخواست رد می‌شود.",
   "flows.actionDescription.contacts.addressbook.resolve":
     "اطلاعات کامل تماس را از روی افراد، گروه‌ها، عامل‌ها، برچسب‌ها یا نشانی‌های ایمیل می‌یابد.",
   "flows.actionDescription.contacts.addressbook.search":
@@ -494,7 +499,7 @@ export default {
     "کار را به عامل شخصی مالک جریان می‌سپارد و فقط ابزارهای مشخص‌شده در این گام را مجاز می‌داند.",
   "flows.actionDescription.copilot.agent.stop": "کار در حال اجرای عامل مشخص‌شده را فوراً متوقف می‌کند.",
   "flows.actionDescription.copilot.agent.wake":
-    "عامل شخصی شما را بی‌درنگ بیدار می‌کند و در صورت نیاز کاری به او می‌سپارد.",
+    "عامل شخصی شما را بی‌درنگ بیدار می‌کند و در صورت نیاز کاری به آن می‌سپارد.",
   "flows.actionDescription.copilot.apps.status":
     "برنامه‌های نصب‌شدهٔ فضای کاری و قابلیت‌های در دسترس دستیار را بررسی می‌کند.",
   "flows.actionDescription.copilot.briefing.daily":
@@ -565,11 +570,11 @@ export default {
   "flows.actionDescription.copilot.routine.mail":
     "در ایمیل‌هایتان درخواست‌ها و قول‌های بی‌پاسخ را پیدا می‌کند و به‌طور خصوصی کارهایی پیشنهاد می‌دهد.",
   "flows.actionDescription.copilot.routine.weekly":
-    "در ساعات کاری گزارشی هفتگی و قابل ویرایش برایتان آماده می‌کند، آن را در Drive ذخیره می‌کند و در پیام خصوصی برایتان می‌فرستد.",
+    "در ساعات کاری گزارشی هفتگی و قابل ویرایش برایتان آماده می‌کند، آن را در درایو ذخیره می‌کند و در پیام خصوصی برایتان می‌فرستد.",
   "flows.actionDescription.copilot.run.cancel": "کار در حال اجرای دستیار را متوقف می‌کند و پردازش‌های بعدی را لغو می‌کند.",
   "flows.actionDescription.copilot.run.read": "پیشرفت، مراحل پردازش و پاسخ یکی از پرسش‌هایتان را نشان می‌دهد.",
   "flows.actionDescription.copilot.run.speak": "پاسخ مشخص‌شده را با مدل گفتاری منتخب سازمان با صدای بلند می‌خواند.",
-  "flows.actionDescription.copilot.run.start": "از طرف شما پرسشی از دستیار می‌پرسد و پردازش را آغاز می‌کند.",
+  "flows.actionDescription.copilot.run.start": "از طرف شما پرسشی از دستیار مطرح می‌کند و پردازش را آغاز می‌کند.",
   "flows.actionDescription.copilot.session.list": "گفتگوهای پیشین شما با دستیار را نشان می‌دهد.",
   "flows.actionDescription.copilot.session.read": "پرسش‌ها، پاسخ‌ها و سابقهٔ اقدامات گفتگوی مشخص‌شده را می‌خواند.",
   "flows.actionDescription.copilot.session.remove": "یکی از گفتگوهایتان با دستیار را برای همیشه حذف می‌کند.",
@@ -593,7 +598,7 @@ export default {
   "flows.actionDescription.drive.approval.request":
     "از تأییدکنندگان می‌خواهد نسخهٔ مشخصی از فایل را بررسی کنند و نتیجه را به همان نسخه پیوند می‌دهد.",
   "flows.actionDescription.drive.archive.read":
-    "فایل‌های بایگانی ZIP در Drive را فهرست و بخش‌هایی از متن و PDF را استخراج می‌کند. می‌توانید مسیر فایل را مشخص کنید.",
+    "فایل‌های بایگانی ZIP در درایو را فهرست می‌کند و بخش‌هایی از متن و PDF را استخراج می‌کند. می‌توانید مسیر فایل را مشخص کنید.",
   "flows.actionDescription.drive.draft.copy": "پیش‌نویس را بدون بازنویسی فایل اصلی در فایلی جداگانه ذخیره می‌کند.",
   "flows.actionDescription.drive.draft.discard":
     "تغییرات ذخیره‌نشدهٔ شما را کنار می‌گذارد و فایل اصلی را دست‌نخورده نگه می‌دارد.",
@@ -601,7 +606,7 @@ export default {
   "flows.actionDescription.drive.draft.keep": "تغییرات ذخیره‌نشدهٔ فایل را به‌صورت پیش‌نویس شخصی نگه می‌دارد.",
   "flows.actionDescription.drive.draft.list": "پیش‌نویس‌های شما را که هنوز در فایل‌های اصلی اعمال نشده‌اند پیدا می‌کند.",
   "flows.actionDescription.drive.drive.create": "برای سازمان درایو مشترک می‌سازد و سازندهٔ آن را نخستین مدیر قرار می‌دهد.",
-  "flows.actionDescription.drive.drive.delete": "درایو مشترکی را که مدیریت می‌کنید به سطل زباله منتقل می‌کند.",
+  "flows.actionDescription.drive.drive.delete": "درایو مشترکی را که مدیریت می‌کنید به زباله‌دان منتقل می‌کند.",
   "flows.actionDescription.drive.drive.get": "تنظیمات، قواعد مدیریت و اعضای درایو مشترک را نشان می‌دهد.",
   "flows.actionDescription.drive.drive.governance.get": "قواعد جاری مدیریت درایو مشترک را می‌خواند.",
   "flows.actionDescription.drive.drive.governance.update":
@@ -634,22 +639,22 @@ export default {
   "flows.actionDescription.drive.file.part.list": "منابع پیوست فایل، مانند تصاویر، را همراه با نامشان فهرست می‌کند.",
   "flows.actionDescription.drive.file.part.put": "منبع دودویی را به‌عنوان بخشی از فایل ذخیره می‌کند.",
   "flows.actionDescription.drive.file.read": "محتوا و اطلاعات آخرین نسخه را با شناسهٔ فایل می‌خواند.",
-  "flows.actionDescription.drive.file.restore": "فایل یا پوشهٔ مشخص‌شده را از سطل زباله بازیابی می‌کند.",
+  "flows.actionDescription.drive.file.restore": "فایل یا پوشهٔ مشخص‌شده را از زباله‌دان بازیابی می‌کند.",
   "flows.actionDescription.drive.file.search":
     "فایل‌ها را بر اساس نام جستجو می‌کند و امکان محدود کردن نتایج بر پایهٔ نوع فایل و معیارهای دیگر را می‌دهد.",
   "flows.actionDescription.drive.file.sent.list": "برنامه‌ها و مکان‌هایی را که فایل به آن‌ها ارسال شده است نشان می‌دهد.",
   "flows.actionDescription.drive.file.space.free":
-    "با حذف دائمی تصاویر و منابع دیگری که نه محتوای فعلی فایل و نه پیش‌نویس‌های باز به آن‌ها ارجاع ندارند فضا آزاد می‌کند.",
+    "با حذف دائمی تصاویر و منابع دیگری که نه محتوای فعلی فایل و نه پیش‌نویس‌های باز به آن‌ها ارجاع ندارند، فضای ذخیره‌سازی را آزاد می‌کند.",
   "flows.actionDescription.drive.file.space.get": "حجم اشغال‌شده توسط فایل و میزان فضای قابل آزادسازی را نشان می‌دهد.",
-  "flows.actionDescription.drive.file.trash": "فایل یا پوشه را همراه با همهٔ محتوایش به سطل زباله منتقل می‌کند.",
+  "flows.actionDescription.drive.file.trash": "فایل یا پوشه را همراه با همهٔ محتوایش به زباله‌دان منتقل می‌کند.",
   "flows.actionDescription.drive.file.unlock": "قفل فایل را برای ادامهٔ ویرایش باز می‌کند و این اقدام را ثبت می‌کند.",
   "flows.actionDescription.drive.file.update": "نام، مکان یا وضعیت ستاره‌دار بودن فایل یا پوشه را تغییر می‌دهد.",
   "flows.actionDescription.drive.file.versions": "نسخهٔ فعلی و سابقهٔ نسخه‌های فایل را نشان می‌دهد.",
   "flows.actionDescription.drive.folder.create":
     "در محل انتخاب‌شده پوشه می‌سازد. اگر درایو مشترک را انتخاب کنید، در بالاترین سطح ساخته می‌شود تا تیم با هم آن را مدیریت کند.",
-  "flows.actionDescription.drive.image.read": "متن تصاویر بارگذاری‌شده در Drive را طبق خط‌مشی OCR مدیر تشخیص می‌دهد.",
+  "flows.actionDescription.drive.image.read": "متن تصاویر بارگذاری‌شده در درایو را طبق خط‌مشی OCR مدیر تشخیص می‌دهد.",
   "flows.actionDescription.drive.label.definition.list": "برچسب‌های طبقه‌بندی فایل سازمان و تعریف آن‌ها را فهرست می‌کند.",
-  "flows.actionDescription.drive.pdf.ask": "بر اساس محتوای فایل PDF در Drive به پرسش‌ها پاسخ می‌دهد.",
+  "flows.actionDescription.drive.pdf.ask": "بر اساس محتوای فایل PDF در درایو به پرسش‌ها پاسخ می‌دهد.",
   "flows.actionDescription.drive.pdf.read":
     "متن PDF را صفحه‌به‌صفحه استخراج می‌کند و صفحات اسکن‌شدهٔ واجد شرایط را طبق خط‌مشی OCR مدیر بازشناسی می‌کند.",
   "flows.actionDescription.drive.pdf.spoken": "از محتوای PDF خلاصهٔ صوتی می‌سازد.",
@@ -663,42 +668,42 @@ export default {
     "درخواست‌های انتشار کنترل‌شده‌ای را که مجاز به مشاهدهٔ آن‌ها هستید پیدا می‌کند.",
   "flows.actionDescription.drive.publish.request": "فایل را طبق فرایند انتشار کنترل‌شدهٔ سازمان برای بررسی ارسال می‌کند.",
   "flows.actionDescription.drive.samples.get": "فایل‌های نمونهٔ آغازین شما و وضعیت کنونی آن‌ها را نشان می‌دهد.",
-  "flows.actionDescription.drive.samples.remove": "فایل‌های نمونهٔ ارائه‌شده در نخستین استفاده را از Drive شما برمی‌دارد.",
+  "flows.actionDescription.drive.samples.remove": "فایل‌های نمونهٔ ارائه‌شده در نخستین استفاده را از درایو شما برمی‌دارد.",
   "flows.actionDescription.drive.source.browse": "محتوای پوشهٔ مشخص‌شده در منبع خارجی را نمایش می‌دهد.",
   "flows.actionDescription.drive.source.list": "منابع فایل خارجی متصل به فضای کاری را فهرست می‌کند.",
   "flows.actionDescription.drive.source.mount":
-    "فایل خارجی را به Drive متصل می‌کند و محتوایش را در محل اصلی نگه می‌دارد.",
+    "فایل خارجی را به درایو متصل می‌کند و محتوایش را در محل اصلی نگه می‌دارد.",
   "flows.actionDescription.drive.source.unmount":
-    "اتصال فایل را از Drive قطع می‌کند و فایل اصلی را در منبع خارجی نگه می‌دارد.",
+    "اتصال فایل را از درایو قطع می‌کند و فایل اصلی را در منبع خارجی نگه می‌دارد.",
   "flows.actionDescription.drive.storage.summary":
     "مصرف فضای ذخیره‌سازی شما را به تفکیک برنامه جمع‌بندی می‌کند و سقف مجاز را نشان می‌دهد.",
   "flows.actionDescription.forms.ai.draft": "طبق درخواست، پیش‌نویس کامل فرم را با عنوان، بخش‌ها و پرسش‌ها می‌سازد.",
   "flows.actionDescription.forms.ai.suggest":
-    "با توجه به فرم موجود پرسش‌های بعدی یا گزینه‌های یک پرسش مشخص را پیشنهاد می‌دهد. به اجازهٔ ویرایش نیاز دارد ولی فرم را تغییر نمی‌دهد.",
+    "با توجه به فرم موجود، پرسش‌های بعدی یا گزینه‌های یک پرسش مشخص را پیشنهاد می‌دهد. به مجوز ویرایش نیاز دارد ولی فرم را تغییر نمی‌دهد.",
   "flows.actionDescription.forms.ai.summarize": "پاسخ‌های فرم را خلاصه و پاسخ‌های تشریحی را بر اساس موضوع گروه‌بندی می‌کند.",
-  "flows.actionDescription.forms.form.create": "فرمی می‌سازد و آن را به جدول هوشمند جدید یا موجود پیوند می‌دهد.",
+  "flows.actionDescription.forms.form.create": "فرمی می‌سازد و آن را به پایگاه دادهٔ جدید یا موجود پیوند می‌دهد.",
   "flows.actionDescription.forms.form.delete": "تعریف فرم و داده‌های پاسخ‌های آن را حذف می‌کند.",
   "flows.actionDescription.forms.form.fields":
-    "جدول‌های درون جدول هوشمند قابل ویرایش و فیلدها و گزینه‌های جدول انتخابی را فهرست می‌کند. رکوردی برنمی‌گرداند.",
-  "flows.actionDescription.forms.form.get": "پرسش‌ها و تنظیمات را با شناسهٔ فرم یا شناسهٔ فایل Drive می‌خواند.",
+    "جدول‌های درون پایگاه دادهٔ قابل ویرایش و فیلدها و گزینه‌های جدول انتخابی را فهرست می‌کند. رکوردی برنمی‌گرداند.",
+  "flows.actionDescription.forms.form.get": "پرسش‌ها و تنظیمات را با شناسهٔ فرم یا شناسهٔ فایل درایو می‌خواند.",
   "flows.actionDescription.forms.form.list": "فرم‌هایی را که مجاز به مشاهده‌شان در سازمان فعلی هستید پیدا می‌کند.",
   "flows.actionDescription.forms.form.publish":
     "فرم را برای پاسخ‌دهندگان انتخاب‌شده منتشر می‌کند و گردآوری پاسخ‌ها را آغاز می‌کند.",
   "flows.actionDescription.forms.form.unpublish":
     "پذیرش پاسخ‌های جدید را متوقف می‌کند یا فرم منتشرشده را به حالت پیش‌نویس برمی‌گرداند.",
-  "flows.actionDescription.forms.form.update": "عنوان، توضیح، زمینه یا پرسش‌های فرم را تغییر می‌دهد.",
+  "flows.actionDescription.forms.form.update": "عنوان، توضیح، پوسته یا پرسش‌های فرم را تغییر می‌دهد.",
   "flows.actionDescription.forms.policy.get": "قواعد جاری مدیریت و استفاده از فرم‌ها را نشان می‌دهد.",
   "flows.actionDescription.forms.quiz.grade": "امکان نمره‌دهی دستی به پرسش‌های تشریحی یا پاراگرافی آزمون را فراهم می‌کند.",
   "flows.actionDescription.forms.quiz.release": "نمره‌ها و بازخوردهای آزمون را به پاسخ‌دهندگان اعلام می‌کند.",
   "flows.actionDescription.forms.response.delete": "یک پاسخ و رکورد مرتبط با آن را حذف می‌کند.",
-  "flows.actionDescription.forms.response.get": "جزئیات یک ارسال را با شناسهٔ پاسخ می‌خواند.",
+  "flows.actionDescription.forms.response.get": "جزئیات یک پاسخ ارسالی را با شناسهٔ پاسخ می‌خواند.",
   "flows.actionDescription.forms.response.list": "پاسخ‌های دریافت‌شده برای فرم مشخص‌شده را نشان می‌دهد.",
   "flows.actionDescription.forms.response.mine": "پاسخ‌هایی را که با نام خودتان ارسال کرده‌اید پیدا می‌کند.",
   "flows.actionDescription.forms.response.submit": "پاسخی برای فرم منتشرشده ارسال می‌کند.",
   "flows.actionDescription.forms.response.summary": "پاسخ‌های هر پرسش را جمع‌بندی می‌کند و آمار مناسب رسم نمودار می‌سازد.",
   "flows.actionDescription.forms.response.update":
-    "اگر ویرایش مجاز باشد، پاسخی را که با نام خودتان فرستاده‌اید به‌روز می‌کند.",
-  "flows.actionDescription.forms.sheet.link": "صفحه‌گسترده‌ای در Drive را برای دریافت پاسخ‌ها پیوند می‌دهد.",
+    "اگر ویرایش مجاز باشد، پاسخی را که با نام خودتان فرستاده‌اید به‌روزرسانی می‌کند.",
+  "flows.actionDescription.forms.sheet.link": "صفحه‌گسترده‌ای در درایو را برای دریافت پاسخ‌ها پیوند می‌دهد.",
   "flows.actionDescription.forms.templates.list":
     "الگوهای داخلی و کاربردشان را نشان می‌دهد تا مبنایی برای ساخت فرم انتخاب کنید.",
   "flows.actionDescription.forms.templates.search": "الگوهای فرم موجود را بر اساس کلیدواژه جستجو می‌کند.",
@@ -707,7 +712,7 @@ export default {
   "flows.actionDescription.identity.account.avatar.set":
     "یک آواتار آماده انتخاب می‌کند یا تصویر نمایهٔ خودتان را بارگذاری می‌کند.",
   "flows.actionDescription.identity.account.profile.update":
-    "نام نمایشی و نمایهٔ شما را در محدودهٔ مجاز سازمان به‌روز می‌کند.",
+    "نام نمایشی و نمایهٔ شما را در محدودهٔ مجاز سازمان به‌روزرسانی می‌کند.",
   "flows.actionDescription.identity.activity.list":
     "کارها و اقدامات انجام‌شده توسط عامل‌ها از طرف شما را به ترتیب زمان نشان می‌دهد.",
   "flows.actionDescription.identity.agent.list":
@@ -721,7 +726,7 @@ export default {
   "flows.actionDescription.identity.onboarding.step.complete":
     "یکی از مراحل راهنمای نمایه، عامل یا مهارت‌ها را تکمیل‌شده علامت می‌زند.",
   "flows.actionDescription.identity.platform.agent.run":
-    "پس از راستی‌آزمایی اشاره، پردازش آن را به عامل فضای کاری حساب پیوندی می‌سپارد.",
+    "پس از تأیید اشاره، پردازش آن را به عامل فضای کاری حساب پیوندشده می‌سپارد.",
   "flows.actionDescription.identity.platform.link.list":
     "حساب‌های گفتگوی خارجی را که در سازمان فعلی پیوند داده‌اید فهرست می‌کند.",
   "flows.actionDescription.identity.platform.link.remove": "پیوند هویت گفتگوی مشخص‌شده را با حساب فعلی قطع می‌کند.",
@@ -733,16 +738,16 @@ export default {
   "flows.actionDescription.identity.platform.mentionsource.match":
     "بررسی می‌کند که اشارهٔ تأییدشده از گفتگوی انتخابی و خطاب به شما باشد.",
   "flows.actionDescription.knowledge.answer":
-    "بر اساس بخش‌هایی از متن که اجازهٔ خواندنشان را دارید پاسخ می‌دهد و مستندات را ارائه می‌کند.",
+    "بر اساس بخش‌هایی از متن که اجازهٔ خواندنشان را دارید، پاسخ می‌دهد و مستندات را ارائه می‌کند.",
   "flows.actionDescription.knowledge.conflict.list": "اختلاف گزارش چند منبع دربارهٔ یک واقعیت را پیدا می‌کند.",
   "flows.actionDescription.knowledge.entity.get": "موجودیتی از گراف دانش را با شناسه یا منبع می‌خواند.",
   "flows.actionDescription.knowledge.entity.related":
     "با دنبال کردن روابط موجودیت مشخص‌شده، موجودیت‌های همسایه را پیدا می‌کند و امکان پالایش بر اساس نوع رابطه را می‌دهد.",
   "flows.actionDescription.knowledge.entity.search": "موجودیت‌های گراف دانش را با کلیدواژه جستجو می‌کند.",
   "flows.actionDescription.knowledge.expertise.mine":
-    "امکان بررسی مدارک قابل مشاهده‌ای را می‌دهد که برای نمایش تجربهٔ حرفه‌ای شما به کار می‌روند.",
+    "امکان بررسی مطالب قابل مشاهده‌ای را می‌دهد که برای نمایش تجربهٔ حرفه‌ای شما به کار می‌روند.",
   "flows.actionDescription.knowledge.expertise.search":
-    "از روی دستاوردهای کاری قابل مشاهده برای شما همکاران آشنا با یک حوزه را پیدا می‌کند.",
+    "از روی دستاوردهای کاری قابل مشاهده برای شما، همکاران آشنا با یک حوزه را پیدا می‌کند.",
   "flows.actionDescription.knowledge.fact.history": "همهٔ نسخه‌های یک واقعیت را با زمان ثبت و آغاز اعتبارشان نشان می‌دهد.",
   "flows.actionDescription.knowledge.fact.record":
     "واقعیتی را ثبت یا اصلاح می‌کند و نسخه‌های قبلی و دورهٔ اعتبارشان را نگه می‌دارد.",
@@ -760,7 +765,7 @@ export default {
   "flows.actionDescription.knowledge.notebook.source.add":
     "منبع قابل خواندن در فضای کاری یا یادداشت جای‌گذاری‌شده را به فهرست منابع می‌افزاید.",
   "flows.actionDescription.knowledge.notebook.source.remove":
-    "ارجاع به منبع یا یادداشت جای‌گذاری‌شده را از دفترچه حذف می‌کند.",
+    "ارجاع به منبع یا یادداشت جای‌گذاری‌شده را از دفترچه برمی‌دارد.",
   "flows.actionDescription.knowledge.notebook.update": "عنوان یا توضیح دفترچهٔ شما را تغییر می‌دهد.",
   "flows.actionDescription.knowledge.ontology.apply":
     "اصطلاح سازمانی را از نسخهٔ منتشرشدهٔ مشخص روی موجودیتی در گراف دانش اعمال می‌کند.",
@@ -796,13 +801,13 @@ export default {
   "flows.actionDescription.mail.account.shared.find":
     "صندوق‌های پستی مشترکی را پیدا می‌کند که Microsoft 365 اجازهٔ دسترسی به آن‌ها را به شما داده است.",
   "flows.actionDescription.mail.ai.ask":
-    "به پرسش‌های مربوط به رشتهٔ باز ایمیل یا پیام‌های قابل خواندن صندوق پستی با ذکر منبع پاسخ می‌دهد.",
+    "به پرسش‌های مربوط به رشتهٔ ایمیل باز یا پیام‌های قابل خواندن در صندوق پستی، با ذکر منبع پاسخ می‌دهد.",
   "flows.actionDescription.mail.ai.crm.context":
     "بر اساس محتوای ایمیل، مخاطبان، شرکت‌ها و فرصت‌های فروش را در CRM پیدا می‌کند.",
   "flows.actionDescription.mail.ai.draft":
     "طبق درخواست، ایمیل جدیدی می‌نویسد یا پیش‌نویس موجود را برای بازبینی شما بهبود می‌دهد.",
   "flows.actionDescription.mail.ai.reply": "بر اساس محتوای رشتهٔ ایمیل فعلی چند پاسخ پیشنهاد می‌دهد.",
-  "flows.actionDescription.mail.ai.summarize": "گفتگوی ایمیلی را که مجاز به خواندنش هستید به‌اختصار خلاصه می‌کند.",
+  "flows.actionDescription.mail.ai.summarize": "گفتگوی ایمیلی را که مجاز به خواندنش هستید به‌طور خلاصه جمع‌بندی می‌کند.",
   "flows.actionDescription.mail.ai.times.suggest":
     "نیاز به هماهنگی جلسه را در ایمیل‌ها تشخیص می‌دهد و زمان‌های آزاد را پیشنهاد می‌کند.",
   "flows.actionDescription.mail.alias.list": "نشانی‌های مستعار تنظیم‌شده برای صندوق پستی را نشان می‌دهد.",
@@ -810,10 +815,10 @@ export default {
   "flows.actionDescription.mail.app.password.list":
     "سوابق گذرواژه‌های اختصاصی برنامهٔ شما را که هنوز معتبرند فهرست می‌کند.",
   "flows.actionDescription.mail.app.password.revoke":
-    "یک گذرواژهٔ اختصاصی برنامه را لغو می‌کند تا دیگر نتوان با آن دسترسی گرفت.",
+    "یک گذرواژهٔ اختصاصی برنامه را لغو می‌کند تا دسترسی بعدی با آن متوقف شود.",
   "flows.actionDescription.mail.attachment.get": "محتوای فایل پیوست ایمیل مشخص‌شده را می‌خواند.",
   "flows.actionDescription.mail.attachment.preview":
-    "ایمیلی را که به‌صورت پیوست دریافت شده برای پیش‌نمایش محتوایش باز می‌کند.",
+    "ایمیلی را که به‌صورت پیوست دریافت شده است، برای پیش‌نمایش محتوایش باز می‌کند.",
   "flows.actionDescription.mail.bulk.send":
     "داده‌های گیرندگان را در الگوی ایمیل ادغام می‌کند و برای هر گیرنده جداگانه ایمیل شخصی‌سازی‌شده می‌فرستد.",
   "flows.actionDescription.mail.card.check":
@@ -828,7 +833,8 @@ export default {
     "طبق دستور شما متن سادهٔ ایمیل را برای ویرایش پیش از ارسال پیشنهاد می‌دهد.",
   "flows.actionDescription.mail.external.policy.get":
     "صندوق‌های پستی خارجی مجاز برای اتصال در سازمان و محدودیت‌های مربوط را نشان می‌دهد.",
-  "flows.actionDescription.mail.external.sync": "ایمیل‌ها و آخرین وضعیت آن‌ها را از صندوق پستی خارجی متصل همگام می‌کند.",
+  "flows.actionDescription.mail.external.sync":
+    "ایمیل‌ها و آخرین وضعیت آن‌ها را از صندوق پستی خارجی متصل همگام‌سازی می‌کند.",
   "flows.actionDescription.mail.folder.list": "پوشه‌ها و سلسله‌مراتب آن‌ها را در صندوق پستی مشخص‌شده نشان می‌دهد.",
   "flows.actionDescription.mail.group.identities":
     "نشانی‌های گروهی قابل استفاده برای عضو فعلی و مجوز ارسال به خارج از سازمان را فهرست می‌کند.",
@@ -846,7 +852,7 @@ export default {
   "flows.actionDescription.mail.import.personal.list":
     "امکان ورود ایمیل‌های قدیمی به صندوق پستی شخصی فعلی را بررسی می‌کند و کارهای شما را نشان می‌دهد.",
   "flows.actionDescription.mail.import.personal.retry":
-    "فقط کپی پیام‌هایی را دوباره امتحان می‌کند که در انتقال قبلی کپی نشدند.",
+    "فقط پیام‌هایی را که در انتقال قبلی کپی نشدند، دوباره امتحان می‌کند.",
   "flows.actionDescription.mail.import.personal.run":
     "انتقال را در پس‌زمینه آغاز می‌کند یا از آخرین نقطهٔ توقف ادامه می‌دهد.",
   "flows.actionDescription.mail.import.personal.stop":
@@ -893,7 +899,7 @@ export default {
   "flows.actionDescription.mail.undo.preference.update":
     "زمان مجاز برای لغو ایمیل‌های بعدی پیش از ارسال واقعی را تغییر می‌دهد.",
   "flows.actionDescription.mail.upload.prepare":
-    "پوشهٔ Drive برای ذخیرهٔ پیوست‌های بارگذاری‌شده از صندوق پستی فعلی را پیدا می‌کند یا می‌سازد.",
+    "پوشهٔ درایو برای ذخیرهٔ پیوست‌های بارگذاری‌شده از صندوق پستی فعلی را پیدا می‌کند یا می‌سازد.",
   "flows.actionDescription.mail.vacation.get": "متن پاسخ خودکار فعلی صندوق پستی و دورهٔ فعال بودنش را نشان می‌دهد.",
   "flows.actionDescription.mail.vacation.update": "پاسخ خودکار تعطیلات را فعال، زمان‌بندی یا متوقف می‌کند.",
   "flows.actionDescription.media.image.background.remove": "سوژهٔ تصویر را جدا و پس‌زمینه را حذف می‌کند.",
@@ -901,12 +907,13 @@ export default {
   "flows.actionDescription.media.image.edit": "تصویر مشخص‌شده را طبق توضیح متنی ویرایش می‌کند.",
   "flows.actionDescription.media.image.export": "نتیجهٔ فعلی ویرایش را به‌صورت تصویر PNG یا JPEG ذخیره می‌کند.",
   "flows.actionDescription.media.image.get": "تصویر اصلی و تنظیمات ویرایش اعمال‌شده را می‌خواند.",
-  "flows.actionDescription.media.image.reset": "تبدیل‌های تصویر را لغو می‌کند و آن را به وضعیت زمان ورود بازمی‌گرداند.",
+  "flows.actionDescription.media.image.reset":
+    "تبدیل‌های تصویر را لغو می‌کند و آن را به وضعیت هنگام وارد کردن بازمی‌گرداند.",
   "flows.actionDescription.media.image.text.set": "متن تصویر را جایگزین یا حذف می‌کند یا متن تازه‌ای می‌افزاید.",
   "flows.actionDescription.media.image.transform": "برش، چرخش و دیگر تنظیمات نمایش تصویر را تغییر می‌دهد.",
   "flows.actionDescription.meet.agenda.advance": "به مورد بعدی دستور جلسه می‌رود.",
   "flows.actionDescription.meet.agenda.decide": "تصمیم مربوط به یک مورد دستور جلسه را ثبت، اصلاح یا تأیید می‌کند.",
-  "flows.actionDescription.meet.agenda.get": "دستور جلسه یا تماس در حال انجام را می‌خواند.",
+  "flows.actionDescription.meet.agenda.get": "دستور کار یک جلسه یا تماس در حال انجام را می‌خواند.",
   "flows.actionDescription.meet.agenda.park": "موضوعی خارج از بحث فعلی را برای بررسی در فرصت بعدی یادداشت می‌کند.",
   "flows.actionDescription.meet.agenda.update": "موارد دستور جلسه و زمان‌بندی آن‌ها را تعیین یا تغییر می‌دهد.",
   "flows.actionDescription.meet.agent.appoint": "عامل فضای کاری شما را برای کمک به میزبانی تماس تعیین می‌کند.",
@@ -917,7 +924,7 @@ export default {
     "کنترل تماس را به میزبان می‌دهد و گفتار و اقدامات عامل را موقتاً متوقف می‌کند.",
   "flows.actionDescription.meet.agent.instruct": "دستورهای میزبان را به عاملی که در ادارهٔ جلسه کمک می‌کند می‌فرستد.",
   "flows.actionDescription.meet.agent.resume": "ادارهٔ تماس را به عامل برمی‌گرداند تا کارهای برنامه‌ریزی‌شده را ادامه دهد.",
-  "flows.actionDescription.meet.agent.stop": "کار عامل میزبان را در این تماس پایان می‌دهد.",
+  "flows.actionDescription.meet.agent.stop": "به کار عامل میزبان در این تماس پایان می‌دهد.",
   "flows.actionDescription.meet.agent.update": "فهرست‌های در دسترس و تنظیمات کاری عامل میزبان را تغییر می‌دهد.",
   "flows.actionDescription.meet.assistant.ask": "از دستیار دربارهٔ مطالبی که در جلسه مطرح شده‌اند سؤال می‌کند.",
   "flows.actionDescription.meet.attendance.export": "گزارش نهایی حضور در این جلسه را با قالب CSV صادر می‌کند.",
@@ -936,27 +943,28 @@ export default {
   "flows.actionDescription.meet.breakout.close": "همهٔ اتاق‌های گروهی را فوری یا پس از شمارش معکوس می‌بندد.",
   "flows.actionDescription.meet.breakout.create": "تا ۱۰۰ اتاق گروهی برای جلسه می‌سازد.",
   "flows.actionDescription.meet.breakout.get": "اتاق‌های گروهی، تقسیم اعضا و پیشرفت فعلی را نشان می‌دهد.",
-  "flows.actionDescription.meet.breakout.help": "از داخل اتاق گروه خودتان از میزبان کمک می‌خواهد.",
+  "flows.actionDescription.meet.breakout.help": "از داخل اتاق گروهی خودتان از میزبان کمک می‌خواهد.",
   "flows.actionDescription.meet.breakout.open": "در هر اتاق گروهی تماسی زنده و جداگانه آغاز می‌کند.",
   "flows.actionDescription.meet.call.answer.agent":
     "عامل شخصی را می‌فرستد تا به‌جای شما به تماس ورودی یا دعوت جلسه پاسخ دهد.",
   "flows.actionDescription.meet.call.start": "از برنامهٔ «جلسه‌ها» با یک یا چند نفر تماس می‌گیرد.",
   "flows.actionDescription.meet.external.invite": "برای شرکت‌کننده‌ای بیرونی از سازمانی دیگر دعوت‌نامه می‌فرستد.",
   "flows.actionDescription.meet.external.revoke": "دعوت‌نامه و حق پیوستن شرکت‌کنندهٔ بیرونی را لغو می‌کند.",
-  "flows.actionDescription.meet.file.list": "شناسه‌های فایل‌های Drive ارسال‌شده در تماس را فهرست می‌کند.",
+  "flows.actionDescription.meet.file.list": "شناسه‌های فایل‌های درایو ارسال‌شده در تماس را فهرست می‌کند.",
   "flows.actionDescription.meet.followup.check":
     "پیشرفت کارهای تعیین‌شده را بررسی می‌کند و موارد نیازمند پیگیری را مشخص می‌کند.",
   "flows.actionDescription.meet.followup.list": "کارهای در حال پیگیری جلسه را فهرست می‌کند.",
   "flows.actionDescription.meet.followup.mute": "دریافت یادآورهای پیگیری کار مشخص‌شده را متوقف می‌کند.",
   "flows.actionDescription.meet.guestlink.revoke":
-    "پیوند مشترک مهمانان را غیرفعال کنید و مهمانانی را که با آن وارد جلسه شده‌اند بیرون ببرید. دعوت‌های شخصی معتبر می‌مانند.",
+    "پیوند مشترک مهمانان را غیرفعال می‌کند و مهمانانی را که با آن وارد جلسه شده‌اند خارج می‌کند؛ دعوت‌های شخصی معتبر می‌مانند.",
   "flows.actionDescription.meet.hand.next": "شرکت‌کنندهٔ بعدی را دقیقاً به ترتیب بالا بردن دست‌ها به صحبت دعوت می‌کند.",
   "flows.actionDescription.meet.host.delegate":
     "به میزبان امکان می‌دهد هم‌میزبان تعیین یا برکنار کند یا میزبانی را واگذار کند.",
   "flows.actionDescription.meet.listening.set": "تعیین می‌کند که عامل مشخص‌شده مجاز به شنیدن محتوای جلسه باشد یا نه.",
   "flows.actionDescription.meet.media.get":
-    "اطلاعات در دسترس شما دربارهٔ شرکت‌کنندگان، ضبط‌ها و متن پیاده‌شده را جمع‌بندی می‌کند.",
-  "flows.actionDescription.meet.media.recording.get": "ضبط جلسه‌ای را که مجاز به دریافت آن هستید می‌گیرد.",
+    "اطلاعات در دسترس شما دربارهٔ شرکت‌کنندگان، جلسه‌های ضبط‌شده و متن پیاده‌شده را جمع‌بندی می‌کند.",
+  "flows.actionDescription.meet.media.recording.get":
+    "نسخهٔ ضبط‌شدهٔ جلسه‌ای را که مجاز به دسترسی به آن هستید دریافت می‌کند.",
   "flows.actionDescription.meet.media.transcript.get":
     "متن پیاده‌شدهٔ زنده یا ضبط‌شده را در قطعه‌های دارای برچسب زمانی یا به‌صورت زیرنویس WebVTT دریافت می‌کند.",
   "flows.actionDescription.meet.meeting.create": "جلسه‌ای با پیوند پیوستن برای استفادهٔ فوری یا بعدی می‌سازد.",
@@ -982,7 +990,7 @@ export default {
   "flows.actionDescription.meet.present.start": "ارائهٔ فایل فضای کاری به شرکت‌کنندگان تماس را آغاز می‌کند.",
   "flows.actionDescription.meet.present.stop": "ارائهٔ فایل فعلی را بدون تغییر محتوای اصلی آن متوقف می‌کند.",
   "flows.actionDescription.meet.present.view":
-    "ورق زدن، نشانگر، پیمایش و بزرگ‌نمایی ارائه را بدون تغییر فایل همگام می‌کند.",
+    "ورق زدن، نشانگر، پیمایش و بزرگ‌نمایی ارائه را بدون تغییر فایل همگام‌سازی می‌کند.",
   "flows.actionDescription.meet.question.answer": "پرسشی را در بخش پرسش و پاسخ، پاسخ‌داده‌شده علامت می‌زند.",
   "flows.actionDescription.meet.question.hide": "پرسشی را پنهان می‌کند یا دوباره نشان می‌دهد.",
   "flows.actionDescription.meet.question.list": "پرسش‌های در انتظار و پاسخ‌داده‌شدهٔ تماس فعلی را نشان می‌دهد.",
@@ -993,7 +1001,7 @@ export default {
   "flows.actionDescription.meet.reaction.set": "واکنش‌های ایموجی را برای کل تماس فعال یا غیرفعال می‌کند.",
   "flows.actionDescription.meet.reaction.summary": "وضعیت فعال بودن واکنش‌های ایموجی و تعداد آن‌ها را نشان می‌دهد.",
   "flows.actionDescription.meet.session.create":
-    "تماس جلسه را آغاز می‌کند یا اگر تماس در جریان باشد نشست فعلی را برمی‌گرداند.",
+    "تماس جلسه را آغاز می‌کند یا اگر تماس در جریان باشد، نشست فعلی را برمی‌گرداند.",
   "flows.actionDescription.meet.session.list": "تماس‌هایی را که با همان پیوند جلسه انجام شده‌اند فهرست می‌کند.",
   "flows.actionDescription.meet.sources.list": "مطالب ارجاع‌شده در پاسخ‌های عمومی و منابع مرتبط را نشان می‌دهد.",
   "flows.actionDescription.meet.translation.captions":
@@ -1004,7 +1012,7 @@ export default {
   "flows.actionDescription.meet.upload.prepare": "پوشه‌ای برای ذخیرهٔ فایل‌هایی که در جلسه بارگذاری می‌کنید آماده می‌کند.",
   "flows.actionDescription.minutes.brief.get": "فقط متن صورت‌جلسهٔ مشترک را بدون متن گفت‌وگو یا فایل ضبط‌شده بخوانید.",
   "flows.actionDescription.minutes.recording.request":
-    "یادداشت‌های خصوصی همراه با نقل‌قول مستقیم از ضبط را درخواست می‌کند.",
+    "یادداشت‌های خصوصی همراه با نقل‌قول مستقیم از جلسهٔ ضبط‌شده را درخواست می‌کند.",
   "flows.actionDescription.minutes.summary.edit": "یک مورد از صورت‌جلسهٔ خصوصی را ویرایش می‌کند.",
   "flows.actionDescription.minutes.summary.export":
     "صورت‌جلسه‌ای را که اکنون مجاز به دیدنش هستید با قالب Markdown صادر می‌کند.",
@@ -1046,7 +1054,7 @@ export default {
   "flows.actionDescription.models.learning.notice.get":
     "اطلاعیهٔ سازمان به کارکنان دربارهٔ نحوهٔ استفاده از داده‌های یادگیری را نشان می‌دهد.",
   "flows.actionDescription.models.learning.optout.set":
-    "تعیین می‌کند که با گردآوری داده‌های خود برای یادگیری مخالفت می‌کنید یا نه.",
+    "تعیین می‌کند که از گردآوری داده‌های خود برای یادگیری انصراف می‌دهید یا نه.",
   "flows.actionDescription.models.learning.outcomes.attribute":
     "نتیجهٔ کاری تأییدشده را به سابقهٔ یادگیری پیوند می‌دهد و ارسال‌های تکراری را فقط یک بار می‌شمارد.",
   "flows.actionDescription.models.learning.outcomes.list": "برچسب‌های نتایج کاری مرتبط را به ترتیب وزن نشان می‌دهد.",
@@ -1056,7 +1064,7 @@ export default {
   "flows.actionDescription.models.learning.policy.set":
     "داده‌های مجاز برای گردآوری و دامنهٔ گردآوری آن‌ها را برای سازمان یا بخش تعیین می‌کند.",
   "flows.actionDescription.models.learning.release.approve": "انتشار بازبینی‌شدهٔ مجموعه‌داده را برای صدور تأیید می‌کند.",
-  "flows.actionDescription.models.learning.release.build": "از رکوردهای واجد شرایط انتشار جدیدی از مجموعه‌داده می‌سازد.",
+  "flows.actionDescription.models.learning.release.build": "از رکوردهای واجد شرایط، انتشار جدیدی از مجموعه‌داده می‌سازد.",
   "flows.actionDescription.models.learning.release.get":
     "تعریف کامل و آمار مجموعه‌داده را در زمان ایجاد انتشار مشخص‌شده می‌خواند.",
   "flows.actionDescription.models.learning.release.list":
@@ -1067,7 +1075,7 @@ export default {
   "flows.actionDescription.models.learning.rollout.rollback":
     "تقسیم درخواست‌ها را فوری متوقف می‌کند و آن‌ها را به مدل اصلی بازمی‌گرداند.",
   "flows.actionDescription.models.learning.rollout.update":
-    "درصد درخواست‌های ارسالی به مدل جدید را بین ۰ تا ۱۰۰ درصد تنظیم می‌کند.",
+    "درصد درخواست‌های ارسالی به مدل جدید را از ۰ تا ۱۰۰ تنظیم می‌کند.",
   "flows.actionDescription.models.learning.sample.list":
     "نمونه‌های هویت‌زدایی‌شدهٔ در انتظار بازبینی انسانی را نشان می‌دهد.",
   "flows.actionDescription.models.learning.sample.review": "تصمیم بازبین برای تأیید یا رد نمونهٔ مشخص‌شده را ثبت می‌کند.",
@@ -1083,7 +1091,7 @@ export default {
   "flows.actionDescription.notifications.attention.digest":
     "پیام‌های کم‌اولویتی را که هنوز خلاصه نشده‌اند در یک گزارش کوتاه گرد می‌آورد.",
   "flows.actionDescription.notifications.attention.dismiss":
-    "اعلان را از صندوق ورودی برمی‌دارد و خوانده‌شده علامت می‌زند و درخواست اصلی را نگه می‌دارد.",
+    "اعلان را از صندوق ورودی برمی‌دارد، خوانده‌شده علامت می‌زند و درخواست اصلی را نگه می‌دارد.",
   "flows.actionDescription.notifications.attention.get":
     "واقعیت‌ها، شواهد، پیامد اقدامات و گزینه‌های موجود برای اعلان را نشان می‌دهد.",
   "flows.actionDescription.notifications.attention.kinds":
@@ -1140,12 +1148,12 @@ export default {
     "منابع فضای کاری را که اعلان نظر یا ویرایششان را سفارشی کرده‌اید فهرست می‌کند.",
   "flows.actionDescription.notifications.subscription.set":
     "سطح اعلان نظرها و ویرایش‌های محتوای منبع مشخص‌شدهٔ فضای کاری را تعیین می‌کند.",
-  "flows.actionDescription.office.base.read": "جدول‌ها، فیلدها و رکوردهای جدول هوشمند را می‌خواند.",
-  "flows.actionDescription.office.base.reshape": "ساختار جدول‌ها و فیلدهای جدول هوشمند را تغییر می‌دهد.",
-  "flows.actionDescription.office.base.write": "رکوردهای جدول هوشمند را بر اساس فیلد اضافه یا ویرایش می‌کند.",
-  "flows.actionDescription.office.board.add": "عناصری مانند یادداشت‌های چسبان را به‌ترتیب به تختهٔ سفید می‌افزاید.",
-  "flows.actionDescription.office.board.change": "متن یا دیگر ویژگی‌های عنصر مشخص‌شده روی تختهٔ سفید را تغییر می‌دهد.",
-  "flows.actionDescription.office.board.read": "عناصر روی تختهٔ سفید، محتوا و موقعیتشان را می‌خواند.",
+  "flows.actionDescription.office.base.read": "جدول‌ها، فیلدها و رکوردهای پایگاه داده را می‌خواند.",
+  "flows.actionDescription.office.base.reshape": "ساختار جدول‌ها و فیلدهای پایگاه داده را تغییر می‌دهد.",
+  "flows.actionDescription.office.base.write": "رکوردهای پایگاه داده را بر اساس فیلد اضافه یا ویرایش می‌کند.",
+  "flows.actionDescription.office.board.add": "عناصری مانند یادداشت‌های چسبان را به‌ترتیب به تخته سفید می‌افزاید.",
+  "flows.actionDescription.office.board.change": "متن یا دیگر ویژگی‌های عنصر مشخص‌شده روی تخته سفید را تغییر می‌دهد.",
+  "flows.actionDescription.office.board.read": "عناصر روی تخته سفید، محتوا و موقعیتشان را می‌خواند.",
   "flows.actionDescription.office.branding.defaults.get":
     "سبک پیش‌فرض نشان تجاری سازمان برای سندهای جدید را نشان می‌دهد.",
   "flows.actionDescription.office.comment.add": "رشته‌ای از نظرها را در محل مشخص‌شدهٔ سند آغاز می‌کند.",
@@ -1157,11 +1165,11 @@ export default {
   "flows.actionDescription.office.comment.resolve":
     "با شناسه‌های فایل و رشته، رشته‌نظر را حل‌شده علامت می‌زند و وضعیت حل آن را برمی‌گرداند.",
   "flows.actionDescription.office.comment.translate": "یکی از نظرهایی را که می‌توانید ببینید به زبان مقصد ترجمه می‌کند.",
-  "flows.actionDescription.office.doc.condense": "سند یا بخش انتخاب‌شده را به‌اختصار خلاصه می‌کند.",
+  "flows.actionDescription.office.doc.condense": "سند یا بخش انتخاب‌شده را به متنی فشرده‌تر و کوتاه‌تر تبدیل می‌کند.",
   "flows.actionDescription.office.doc.draft": "طبق دستورها، پیش‌نویس سندی با عنوان‌ها و بندها تهیه می‌کند.",
   "flows.actionDescription.office.doc.illustrate": "برای سند معمولی یا هوشمند تصویرسازی می‌کند.",
   "flows.actionDescription.office.doc.image.place":
-    "تصویر بازبینی‌شده با قالب PNG، JPEG یا WebP را پیش از بند مشخص‌شده یا در صورت تعیین نشدن بند، در انتهای سند درج می‌کند.",
+    "تصویر بازبینی‌شده با قالب PNG، JPEG یا WebP را پیش از بند مشخص‌شده درج می‌کند؛ اگر بندی تعیین نشود، در انتهای سند قرار می‌گیرد.",
   "flows.actionDescription.office.doc.place": "عنوان‌ها و بندهای پیش‌نویس بازبینی‌شده را در سند درج می‌کند.",
   "flows.actionDescription.office.doc.proofread": "کل سند یا متن انتخاب‌شده را بررسی می‌کند و اصلاحاتی پیشنهاد می‌دهد.",
   "flows.actionDescription.office.doc.read":
@@ -1173,7 +1181,7 @@ export default {
     "طبق حالت نوشتن تعیین‌شده، متنی را در سند معمولی یا هوشمند اضافه یا جایگزین می‌کند.",
   "flows.actionDescription.office.document.create": "فایل اداری قابل‌ویرایش با نام و نوع مشخص‌شده می‌سازد.",
   "flows.actionDescription.office.document.export":
-    "سند اداری را به قالب مشخص‌شده تبدیل می‌کند و فایلی برای دانلود می‌سازد.",
+    "سند اداری را به قالب مشخص‌شده تبدیل می‌کند و فایلی برای بارگیری می‌سازد.",
   "flows.actionDescription.office.document.locale.get": "زبان و قالب منطقه‌ای خود سند را نمایش می‌دهد.",
   "flows.actionDescription.office.document.locale.update": "زبان محتوا یا قالب منطقه‌ای سند را تغییر می‌دهد.",
   "flows.actionDescription.office.export.get": "نسخهٔ مبدأ و تنظیمات به‌کاررفته برای خروجی گرفتن از فایل را نمایش می‌دهد.",
@@ -1186,7 +1194,7 @@ export default {
   "flows.actionDescription.office.mention.preference.set":
     "تعیین می‌کند که آیا اشاره‌های جدید به‌طور پیش‌فرض بدون اعلان برای مخاطب باشند یا خیر.",
   "flows.actionDescription.office.minutes.create":
-    "صورت‌جلسه را در قالب سند هوشمند خصوصی ذخیره می‌کند که می‌توانید ویرایش کنید.",
+    "صورت‌جلسه را در قالب سند هوشمند خصوصی ذخیره می‌کند که می‌توانید آن را ویرایش کنید.",
   "flows.actionDescription.office.part.explain":
     "نشان می‌دهد که آیا می‌توانید بخش مشخص‌شدهٔ سند را تغییر دهید و دلیل آن را توضیح می‌دهد.",
   "flows.actionDescription.office.part.grant":
@@ -1212,7 +1220,7 @@ export default {
   "flows.actionDescription.office.review.get":
     "نشان می‌دهد آیا تغییرات عامل‌ها در این سند نیاز به بازبینی انسانی دارند یا خیر.",
   "flows.actionDescription.office.review.update":
-    "تعیین می‌کند آیا تغییرات سند که عامل‌ها ارسال می‌کنند نیاز به بازبینی دارند یا خیر.",
+    "تعیین می‌کند آیا تغییراتی که عامل‌ها برای سند ارسال می‌کنند نیاز به بازبینی دارند یا خیر.",
   "flows.actionDescription.office.sheet.ai.cell":
     "محتوای سلول‌ها را طبق دستور با هوش مصنوعی پیکربندی‌شدهٔ سازمان پردازش می‌کند.",
   "flows.actionDescription.office.sheet.canvas":
@@ -1234,7 +1242,7 @@ export default {
   "flows.actionDescription.office.sheet.write": "چند سطر داده را از محل مشخص‌شده در کاربرگ می‌نویسد.",
   "flows.actionDescription.office.skill.read": "راهنمای تولید و مراحل بررسی نوع فایل مشخص‌شده را بخش‌به‌بخش می‌خواند.",
   "flows.actionDescription.office.slide.add": "بر اساس محتوای دریافتی یک یا چند اسلاید به ارائه اضافه می‌کند.",
-  "flows.actionDescription.office.slide.change": "متن یا سایر عناصر اسلاید مشخص‌شده را به‌روز می‌کند.",
+  "flows.actionDescription.office.slide.change": "متن یا سایر عناصر اسلاید مشخص‌شده را به‌روزرسانی می‌کند.",
   "flows.actionDescription.office.slide.compile":
     "فایل SVG را به اسلاید قابل‌ویرایش تبدیل می‌کند و نتایج بررسی صفحه را برمی‌گرداند.",
   "flows.actionDescription.office.slide.draft":
@@ -1261,7 +1269,7 @@ export default {
     "عملیات پس‌زمینهٔ سند را در صف می‌گذارد و شناسهٔ کار را برای دریافت نتیجه برمی‌گرداند.",
   "flows.actionDescription.office.version.current": "نسخهٔ فعلی محتوای فایل را برای بررسی تغییرات بعدی می‌خواند.",
   "flows.actionDescription.office.version.snapshot":
-    "از نسخهٔ قبلی مشخص‌شده تصویری فقط‌خواندنی می‌سازد و نسخهٔ فعلی را تغییر نمی‌دهد.",
+    "از نسخهٔ قبلی مشخص‌شده نسخهٔ لحظه‌ای فقط‌خواندنی می‌سازد و نسخهٔ فعلی را تغییر نمی‌دهد.",
   "flows.actionDescription.office.worktree.discard": "نسخهٔ کاری در حال ویرایش یا در انتظار بازبینی را کنار می‌گذارد.",
   "flows.actionDescription.office.worktree.get":
     "وضعیت، نسخهٔ مبدأ و اقدامات در دسترس برای نسخهٔ کاری مشخص‌شده را نشان می‌دهد.",
@@ -1287,7 +1295,7 @@ export default {
   "flows.actionDescription.organization.directory.export":
     "فهرست اعضای قابل‌مشاهده برای شما را به فایل CSV صادر می‌کند و مانع تفسیر محتوا به‌عنوان فرمول در صفحه‌گسترده می‌شود.",
   "flows.actionDescription.organization.directory.profile.update":
-    "اطلاعات نمایهٔ عضو در فهرست کارکنان، مانند تلفظ نام و سمت را تغییر می‌دهد.",
+    "اطلاعات نمایهٔ عضو مانند تلفظ نام و سمت را در فهرست کارکنان تغییر می‌دهد.",
   "flows.actionDescription.organization.directory.settings.get":
     "تنظیمات نمایش و مدیریت فهرست کارکنان سازمان را نشان می‌دهد.",
   "flows.actionDescription.organization.group.browse":
@@ -1335,7 +1343,7 @@ export default {
     "مسئول گفتگو یا وضعیت رسیدگی به آن را در صندوق ورودی مشترک به‌روز می‌کند.",
   "flows.actionDescription.organization.invitation.arrival": "مقصد شما را در فضای کاری پس از پذیرش دعوت پیدا می‌کند.",
   "flows.actionDescription.organization.invitation.enter":
-    "پس از تأیید دسترسی توسط برنامهٔ مقصد، مقصد دعوت پذیرفته‌شده را باز می‌کند.",
+    "پس از تأیید دسترسی توسط برنامهٔ مقصد، محل مشخص‌شده در دعوت پذیرفته‌شده را باز می‌کند.",
   "flows.actionDescription.organization.member.list":
     "اعضای سازمان را به‌ترتیب نام همراه با ایمیل، نقش و وضعیتشان فهرست می‌کند.",
   "flows.actionDescription.organization.organization.get":
@@ -1350,15 +1358,14 @@ export default {
   "flows.actionDescription.organization.role.get": "تنظیمات نقش سازمانی مشخص‌شده و افراد گمارده‌شده به آن را نشان می‌دهد.",
   "flows.actionDescription.organization.role.list":
     "نقش‌های سازمانی را برای انتخاب هنگام واگذاری مسئولیت‌ها یا تأیید درخواست‌ها فهرست می‌کند.",
-  "flows.actionDescription.organization.role.resolve":
-    "افراد فعلی دارای این نقش و سقف مبلغ مجاز برای تأیید آن‌ها را مشخص می‌کند.",
+  "flows.actionDescription.organization.role.resolve": "افراد فعلی دارای این نقش و سقف مجاز تأیید آن‌ها را مشخص می‌کند.",
   "flows.actionDescription.organization.seats.get":
     "تعداد کل، استفاده‌شده و باقی‌ماندهٔ مجوزهای Business Plus سازمان را محاسبه می‌کند.",
   "flows.actionDescription.organization.welcome.get":
     "پیام خوشامدگویی سازمان و مهارت‌های منتشرشدهٔ پیشنهادی برای اعضای جدید را می‌خواند.",
   "flows.actionDescription.projects.identity.me": "مجوزها و مسئولیت‌های شما در پروژه‌ها را نشان می‌دهد.",
   "flows.actionDescription.projects.material.read":
-    "اگر هنوز به پروژه و فایل اصلی دسترسی دارید، نسخهٔ ذخیره‌شدهٔ فایل هنگام پیوند را باز می‌کند.",
+    "اگر هنوز به پروژه و فایل اصلی دسترسی دارید، نسخه‌ای از فایل را که هنگام پیوند دادن ذخیره شده است می‌خواند.",
   "flows.actionDescription.projects.policy.answerForDate":
     "فقط بر اساس خط‌مشی‌هایی پاسخ می‌دهد که اجازهٔ خواندنشان را دارید و در تاریخ مشخص‌شده معتبر بوده‌اند.",
   "flows.actionDescription.projects.policy.approveAndLock":
@@ -1390,11 +1397,11 @@ export default {
     "به مالک اجازه می‌دهد پروژهٔ بایگانی‌شده را حذف کند. قواعد نگهداری یا ارجاع در درخواست‌های تأیید ممکن است مانع حذف شوند.",
   "flows.actionDescription.projects.project.reopen": "پروژهٔ بایگانی‌شده یا لغوشده را برای ادامهٔ کار دوباره باز می‌کند.",
   "flows.actionDescription.projects.project.report.generate":
-    "از روی پروژه وب‌سایت خلاصه، سند یا ارائه‌ای با منابع قابل بررسی می‌سازد.",
+    "بر اساس پروژه، وب‌سایت خلاصه، سند یا ارائه‌ای با منابع قابل بررسی می‌سازد.",
   "flows.actionDescription.projects.project.report.list":
     "ارائه‌ها، سندها و دیگر گزارش‌های ساخته‌شده از پروژه را فهرست می‌کند.",
   "flows.actionDescription.projects.project.report.resource":
-    "بررسی می‌کند که آیا فایل بازشده گزارش پروژه است و پروژهٔ مربوط را پیدا می‌کند.",
+    "بررسی می‌کند که آیا فایل بازشده گزارش پروژه است یا خیر، و پروژهٔ مربوط به آن را پیدا می‌کند.",
   "flows.actionDescription.projects.project.share.grant":
     "به اعضای انتخاب‌شده یا افراد در محدودهٔ مشخصی از سازمان دسترسی به پروژه می‌دهد.",
   "flows.actionDescription.projects.project.share.list":
@@ -1409,7 +1416,7 @@ export default {
     "برای تاریخی مشخص یا هنگام تغییر فایل یادآور پروژه تنظیم می‌کند.",
   "flows.actionDescription.projects.project.watch.dismiss": "یادآور پروژه‌ای را که دیگر لازم نیست غیرفعال می‌کند.",
   "flows.actionDescription.projects.project.watch.evaluate":
-    "یادآورهای سررسیدهٔ پروژهٔ فعال را بررسی می‌کند و مواردی را که در این بررسی فعال شدند فهرست می‌کند.",
+    "یادآورهای سررسیدشدهٔ پروژهٔ فعال را بررسی می‌کند و مواردی را که در این بررسی فعال شدند فهرست می‌کند.",
   "flows.actionDescription.projects.project.watch.list": "یادآورهای پیگیری تنظیم‌شده برای پروژه را نشان می‌دهد.",
   "flows.actionDescription.recording.call.get": "نشان می‌دهد آیا ضبط تماسی که در آن حضور دارید آغاز شده است یا خیر.",
   "flows.actionDescription.recording.permission.check":
@@ -1436,7 +1443,7 @@ export default {
     "تماس را برای همهٔ شرکت‌کنندگان پایان می‌دهد و انتقال صدا و تصویر را متوقف می‌کند.",
   "flows.actionDescription.rtc.call.get": "جزئیات تماسی را که در آن شرکت دارید یا به آن دعوت شده‌اید می‌خواند.",
   "flows.actionDescription.rtc.call.invite":
-    "میزبان یا میزبان مشترک با یکی از اعضای فضای کاری تماس می‌گیرد تا به جلسهٔ فعلی بپیوندد. اگر تماس هنوز در حال زنگ خوردن باشد، از همان دعوت استفاده می‌شود. هنگام پاسخ نیز قوانین ورود به جلسه اعمال می‌شود.",
+    "میزبان یا هم‌میزبان با یکی از اعضای فضای کاری تماس می‌گیرد تا به جلسهٔ فعلی بپیوندد. اگر تماس هنوز در حال زنگ خوردن باشد، از همان دعوت استفاده می‌شود. هنگام پاسخ نیز قوانین ورود به جلسه اعمال می‌شود.",
   "flows.actionDescription.rtc.call.leave": "از تماس در یک یا همهٔ دستگاه‌های شما خارج می‌شود.",
   "flows.actionDescription.rtc.call.list":
     "تماس‌هایی را که در آن‌ها شرکت کرده یا به آن‌ها دعوت شده‌اید از جدیدترین به قدیمی‌ترین فهرست می‌کند.",
@@ -1448,7 +1455,7 @@ export default {
   "flows.actionDescription.rtc.participant.hand": "دست شما را برای درخواست صحبت در تماس بالا می‌برد یا پایین می‌آورد.",
   "flows.actionDescription.rtc.participant.remove": "به میزبان امکان حذف شرکت‌کنندهٔ انتخاب‌شده از تماس را می‌دهد.",
   "flows.actionDescription.rtc.participant.restrict":
-    "به میزبان امکان خاموش کردن میکروفون، دوربین یا اشتراک‌گذاری صفحهٔ شرکت‌کننده را می‌دهد.",
+    "به میزبان امکان محدود کردن استفادهٔ شرکت‌کننده از میکروفون، دوربین یا اشتراک‌گذاری صفحه را می‌دهد.",
   "flows.actionDescription.rtc.service.get": "قابلیت‌های تماس فعلی سازمان و وضعیت سرویس را نشان می‌دهد.",
   "flows.actionDescription.sites.analytics.get": "آمار بازدید سایت را با حفظ حریم خصوصی بازدیدکنندگان خلاصه می‌کند.",
   "flows.actionDescription.sites.binding.cell.read": "یک سلول را که سایت مجاز به دسترسی به آن است می‌خواند.",
@@ -1456,12 +1463,12 @@ export default {
     "مقدار مشخص‌شده را در سلولی ذخیره می‌کند که سایت اجازهٔ ویرایش آن را دارد.",
   "flows.actionDescription.sites.binding.describe": "اتصال‌های دادهٔ در دسترس بازدیدکنندگان سایت منتشرشده را نشان می‌دهد.",
   "flows.actionDescription.sites.binding.export":
-    "رکوردهای مرتبط با فهرست سایت را که امکان خروجی گرفتن از آن‌ها وجود دارد دانلود می‌کند.",
+    "رکوردهای مرتبط با فهرست سایت را که امکان خروجی گرفتن از آن‌ها وجود دارد بارگیری می‌کند.",
   "flows.actionDescription.sites.binding.list": "صفحه‌گسترده‌ها، کاربرگ‌ها و محدوده‌های دادهٔ متصل به سایت را نشان می‌دهد.",
   "flows.actionDescription.sites.binding.mutate": "از طریق فرم تنظیم‌شده در سایت، یک رکورد به صفحه‌گسترده اضافه می‌کند.",
   "flows.actionDescription.sites.binding.query": "رکوردهای مجاز برای نمایش در فهرست سایت را صفحه‌به‌صفحه می‌خواند.",
   "flows.actionDescription.sites.binding.try":
-    "رکوردی را که فرم سایت می‌سازد بدون ثبت در صفحه‌گسترده آزمایشی محاسبه می‌کند.",
+    "رکوردی را که فرم سایت می‌سازد، بدون ثبت در صفحه‌گسترده، به‌صورت آزمایشی محاسبه می‌کند.",
   "flows.actionDescription.sites.binding.validate":
     "هر اتصال داده در پیش‌نویس را بررسی می‌کند تا مشخص شود هنوز قابل‌استفاده است یا خیر.",
   "flows.actionDescription.sites.draft.update":
@@ -1512,7 +1519,7 @@ export default {
     "نشان می‌دهد فهرست با چه کسانی به اشتراک گذاشته شده و هرکدام چه مجوزهایی دارند.",
   "flows.actionDescription.todos.list.create": "علاوه بر فهرست پیش‌فرض، فهرستی شخصی از کارها می‌سازد.",
   "flows.actionDescription.todos.list.delete": "فهرست شما و همهٔ کارهای آن را حذف می‌کند.",
-  "flows.actionDescription.todos.list.list": "فهرست‌های کار شما را از «کارهای من» به بعد نشان می‌دهد.",
+  "flows.actionDescription.todos.list.list": "فهرست‌های کار شما را با اولویت «کارهای من» نشان می‌دهد.",
   "flows.actionDescription.todos.list.share": "گیرندگان را انتخاب می‌کند و به آن‌ها دسترسی به فهرست کارها را می‌دهد.",
   "flows.actionDescription.todos.list.unshare": "اشتراک‌گذاری فهرست با گیرندهٔ مشخص‌شده را متوقف می‌کند.",
   "flows.actionDescription.todos.list.update": "پس از بررسی نسخه، نام فهرست شما را تغییر می‌دهد.",
@@ -1520,7 +1527,7 @@ export default {
     "برای ضبط، رونوشت خصوصی همراه با برچسب‌های زمانی درخواست می‌کند.",
   "flows.actionDescription.transcription.transcript.edit": "متن رونوشت یا اطلاعات تأییدشدهٔ گوینده را اصلاح می‌کند.",
   "flows.actionDescription.transcription.transcript.export":
-    "نسخهٔ مشخص‌شدهٔ رونوشت تکمیل‌شده را به‌صورت زیرنویس WebVTT دانلود می‌کند.",
+    "نسخهٔ مشخص‌شدهٔ رونوشت تکمیل‌شده را به‌صورت زیرنویس WebVTT بارگیری می‌کند.",
   "flows.actionDescription.transcription.transcript.file":
     "رونوشت را به‌صورت سندی در درایو ذخیره می‌کند و امکان دادن دسترسی خواندن به دیگران را فراهم می‌کند.",
   "flows.actionDescription.transcription.transcript.find": "رونوشت شما را که به ضبط موردنظر مربوط است پیدا می‌کند.",

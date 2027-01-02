@@ -5,21 +5,20 @@ export default {
     "Um membro marcou uma resposta do agente do espaço como incorreta. Faça a correção na conversa e marque a resposta como corrigida.",
   "chat.agentDisputed.title": "A resposta de um agente foi contestada",
   "chat.agentFlag.body":
-    "O agente do espaço sinalizou uma mensagem para os administradores verificarem se ela segue as regras do espaço.",
+    "O agente do espaço sinalizou uma mensagem para os gerentes verificarem se ela segue as regras do espaço.",
   "chat.agentFlag.title": "Uma mensagem pode violar uma regra do espaço",
   "chat.agentInactive.body":
-    "O agente do espaço encontrou membros inativos para os administradores analisarem. Total: {count, number}.",
+    "O agente do espaço encontrou membros inativos para os gerentes analisarem. Total: {count, number}.",
   "chat.agentInactive.title": "Membros inativos do espaço para analisar",
   "chat.agentLimit.body":
     "O agente atingiu o limite de publicações autônomas no espaço. As perguntas pendentes ficaram para os membros responderem.",
   "chat.agentLimit.title": "O agente do espaço parou de responder temporariamente",
   "chat.agentStopped.appointerLeft":
-    "{agent} não atua mais no espaço porque a pessoa que o designou saiu ou deixou de ser administradora. Outro administrador pode designar um agente.",
-  "chat.agentStopped.expired":
-    "A designação de {agent} para o espaço expirou. Um administrador pode designar um agente novamente.",
-  "chat.agentStopped.other": "{agent} não atua mais no espaço. Um administrador pode designar um agente novamente.",
+    "{agent} não atua mais no espaço porque a pessoa que o designou saiu ou deixou de ser gerente. Outro gerente pode designar um agente.",
+  "chat.agentStopped.expired": "A designação de {agent} para o espaço expirou. Um gerente pode designá-lo novamente.",
+  "chat.agentStopped.other": "{agent} não atua mais no espaço. Um gerente pode designar um agente novamente.",
   "chat.agentStopped.stopped":
-    "{agent} foi interrompido e não atua mais no espaço. Um administrador pode designar um agente novamente.",
+    "{agent} foi interrompido e não atua mais no espaço. Um gerente pode designar um agente novamente.",
   "chat.agentStopped.title": "O agente de um espaço foi interrompido",
   "chat.answer.cannot": "Não posso responder aqui porque nem todos neste espaço podem ler as fontes necessárias.",
   "chat.answer.duplicate": "Esta pergunta já foi feita e discutida: {link}",
@@ -30,7 +29,7 @@ export default {
   "chat.answer.unknown": "Não encontrei a resposta nas fontes deste espaço.",
   "chat.approvalCard.message": "Aprovação solicitada: {title}\n{summary}\nAbrir em Aprovações: {link}",
   "chat.approvalCard.sender": "Aprovações",
-  "chat.cardKind.base": "Tabelas inteligentes",
+  "chat.cardKind.base": "Base",
   "chat.cardKind.board": "Quadros brancos",
   "chat.cardKind.doc": "Documentos",
   "chat.cardKind.event": "Evento",
@@ -53,7 +52,7 @@ export default {
   "chat.conclusion.heading": "Conclusão",
   "chat.conclusion.outcome": "Resultado: {outcome}",
   "chat.decisionLog.card":
-    "O registro do espaço inclui a data, quem decidiu e a conversa de cada decisão. Os membros podem editá-lo.",
+    "O registro de decisões deste espaço inclui a data, quem decidiu e a conversa de cada decisão. Os membros podem editá-lo.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Decisão de {by}} other {}} · {link}",
   "chat.decisionLog.title": "Registro de decisões · {space}",
   "chat.digest.daily": "Resumo diário · {period}",
@@ -73,7 +72,7 @@ export default {
   "chat.meeting.decisions": "Decisões:",
   "chat.meeting.defaultTitle": "Reunião do espaço",
   "chat.meeting.discuss": "Discutir “{title}”",
-  "chat.meeting.link": "Link do Meet: {link}",
+  "chat.meeting.link": "Link da reunião: {link}",
   "chat.meeting.minutesHeader": "Ata da reunião “{title}”",
   "chat.meeting.minutesTitle": "Ata · {title}",
   "chat.meeting.next": "Revisar as questões em aberto da conversa e definir os próximos passos",
@@ -82,7 +81,7 @@ export default {
     "Não há horários livres em comum no expediente de todos nesse período. Amplie o período ou reduza a duração.",
   "chat.meeting.now": "“{title}” começa agora.",
   "chat.meeting.poll":
-    "Horários propostos para “{title}” ({minutes, number} min). Vote nos que funcionam para você para que o organizador possa confirmar:",
+    "Horários propostos para “{title}” ({minutes, number} min). Vote nas opções disponíveis para que o organizador possa confirmar:",
   "chat.meeting.reminder": "Lembrete: “{title}” começa em {minutes, plural, one {# minuto} other {# minutos}}.",
   "chat.poll.anonymousTotal": "Votantes na enquete anônima: {count, number}",
   "chat.poll.closed": "**Enquete encerrada**: {question}",
@@ -93,7 +92,7 @@ export default {
   "chat.report.answer": "{name}: {answer}",
   "chat.ruleStopped.connectionOff": "A conexão está desativada.",
   "chat.ruleStopped.encrypted": "A conversa de origem agora está criptografada.",
-  "chat.ruleStopped.guests": "A política da organização exclui conversas com visitantes.",
+  "chat.ruleStopped.guests": "A política da organização exclui conversas com convidados.",
   "chat.ruleStopped.other": "A entrega não foi confirmada. Confira o destino antes de retomar.",
   "chat.ruleStopped.policy": "A associação ou a política atual não permite mais o encaminhamento.",
   "chat.ruleStopped.targetRemoved": "O destino não está mais disponível.",
@@ -119,7 +118,7 @@ export default {
   "chat.secretary.single": "Escolha única",
   "chat.secretary.survey": "Iniciar uma pesquisa de {name} em {destination}",
   "chat.server.notConfigured":
-    "Não há servidor de mensagens para o chat desta organização. Um administrador pode configurá-lo em Administração › Apps › Chat.",
+    "Não há servidor de mensagens para o Chat desta organização. Um administrador pode configurá-lo em Administração › Apps › Chat.",
   "chat.spaceAgent.defaultName": "Assistente do grupo",
   "chat.standup.blockerQuestion": "Há algum impedimento?",
   "chat.standup.blockers": "**Impedimentos**",
@@ -168,5 +167,5 @@ export default {
   "chat.welcome.rules": "Regras do espaço:",
   "chat.welcome.start": "Por onde começar:",
   "chat.refusal.joinDirectly": "Você pode entrar neste espaço sem pedir antes.",
-  "chat.refusal.standup": "Configure primeiro um stand-up para este espaço.",
+  "chat.refusal.standup": "Configure primeiro uma reunião diária para este espaço.",
 };

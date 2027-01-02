@@ -15,7 +15,7 @@ export default {
     "Des sources ({count, number}) indiquent des valeurs différentes pour {factKey} sur une même période de validité. Choisissez la valeur de référence dans Administration › Applications › Connaissances.",
   "knowledge.notify.conflict.title": "Informations contradictoires pour {entityType} ({predicate})",
   "knowledge.notify.sourceReview.body":
-    "Sources signalées par les utilisateurs pour « {reason} » : {count, number}. Problèmes d’obsolescence ou de conflit : {conflicts, number}. Vérifiez les sources dans Administration › Applications › Connaissances avant d’ajuster les modèles.",
+    "Sources signalées par les utilisateurs pour « {reason} » : {count, number}. Problèmes d’obsolescence ou de conflit : {conflicts, number}. Vérifiez les sources dans Administration › Applications › Connaissances avant d’ajuster les modèles.",
   "knowledge.notify.sourceReview.missingSources": "sources manquantes",
   "knowledge.notify.sourceReview.outOfDate": "informations obsolètes",
   "knowledge.notify.sourceReview.title": "Vérification d’une source de connaissances demandée ({reason})",

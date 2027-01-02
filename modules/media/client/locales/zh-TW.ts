@@ -45,7 +45,7 @@ export default {
   "images.menu.file.details": "詳細資料",
   "images.menu.file.download": "下載",
   "images.menu.file.download.jpg": "JPEG 圖片（.jpg）",
-  "images.menu.file.download.png": "PNG 圖片 (.png)",
+  "images.menu.file.download.png": "PNG 圖片（.png）",
   "images.menu.file.move": "移動",
   "images.menu.file.rename": "重新命名",
   "images.menu.file.trash": "移至垃圾桶",

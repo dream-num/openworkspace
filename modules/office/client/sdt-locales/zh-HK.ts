@@ -84,7 +84,7 @@ export default {
       storage: "XML 內容儲存格式",
       listItems: "清單項目（顯示文字 | 值，每行一項）",
       sectionTitle: "重複區段標題",
-      preventInsertDelete: "使用者不得新增或移除區段",
+      preventInsertDelete: "不允許用戶新增或移除區段",
       gallery: "建置組塊庫",
       category: "類別",
       unique: "使用唯一的建置組塊",

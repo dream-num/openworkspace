@@ -3,19 +3,20 @@ export default {
   "models.learning.proposal.enable": "Aceptar y activar",
   "models.learning.proposal.decline": "Rechazar",
   "models.learning.proposal.weekly":
-    "Horario semanal sugerido para {weekday} a las 09:00 ({zone}). Puedes cambiar la hora antes de activar el flujo. Aceptar sin activar guarda un borrador inactivo. Rechazar no crea ningún flujo.",
+    "Sugerimos ejecutarlo cada {weekday} a las 09:00 ({zone}). Puedes cambiar la hora en tus propuestas de trabajo antes de activarlo. «Aceptar y activar» usa la hora elegida. «Aceptar» guarda un borrador inactivo para más adelante en Flujos de trabajo. «Rechazar» no crea ningún flujo.",
   "models.learning.proposal.weeklyTime": "Cada {weekday} a las {time} ({zone}).",
   "models.learning.proposal.saveDraft": "Guardar borrador",
   "models.learning.proposal.enableWeekly": "Activar cada semana",
-  "models.learning.proposal.varying": "El horario varía. Guarda un borrador o elige la hora antes de activar.",
+  "models.learning.proposal.varying": "El horario varía. Guarda un borrador ahora o elige una hora antes de activarlo.",
   "models.learning.proposal.manual":
     "La vista previa no modifica nada. Cada ejecución manual puede presentar una solicitud y avisar a revisores y destinatarios en copia. Las personas deciden.\n{paths}",
   "models.learning.proposal.preview": "Vista previa",
   "models.learning.proposal.saved": "Abrir flujo guardado",
-  "models.learning.proposal.inactive": "Guardado sin activar. Revisa los pasos y el horario en Flujos.",
-  "models.learning.proposal.active": "Flujo activado. Revisa el activador y los pasos en Flujos.",
-  "models.learning.proposal.route": "Revisa las rutas de aprobación de {count} solicitudes",
-  "models.learning.proposal.pair": "Elige una habilidad manual, un horario o ambos. Confirma cada opción.",
+  "models.learning.proposal.inactive": "Guardado sin activar. Revisa los pasos y el horario en Flujos de trabajo.",
+  "models.learning.proposal.active": "Flujo activado. Revisa el activador y los pasos en Flujos de trabajo.",
+  "models.learning.proposal.route": "Revisa las rutas de aprobación aprendidas de {count} solicitudes",
+  "models.learning.proposal.pair":
+    "Elige una habilidad manual, un horario o ambos. Cada opción requiere tu aprobación.",
   "models.connect.key":
     "El proveedor ha rechazado la clave (401). No se ha guardado nada. Comprueba la clave de API y vuelve a intentarlo.",
   "models.connect.denied":
@@ -41,7 +42,7 @@ export default {
   "models.feature.withheld":
     "Este despliegue no ofrece {name}. Sus administradores pueden ofrecerlo quitando {id} de {setting}.",
   "models.learning.erasure.notify.body":
-    "Una persona ha solicitado borrar sus datos de aprendizaje. Versiones exportadas afectadas: {count, number} ({releases}). Las próximas versiones excluirán estos datos. Es necesario volver a entrenar los modelos externos que los usaron.",
+    "Una persona ha solicitado borrar los datos de aprendizaje incluidos en {count, plural, one {# versión exportada} other {# versiones exportadas}} ({releases}). Las próximas versiones los excluirán; es necesario volver a entrenar los modelos externos que los usaron.",
   "models.learning.erasure.notify.title":
     "La eliminación de datos de aprendizaje afecta a las versiones exportadas de conjuntos de datos",
   "models.learning.proposal.flow.body":
@@ -55,7 +56,7 @@ export default {
   "models.learning.proposal.flow.tuesday": "martes",
   "models.learning.proposal.flow.wednesday": "miércoles",
   "models.member.denied":
-    "No se puede acceder al modelo personal. Revisa la política de tu organización o vuelve a abrir los ajustes.",
+    "No se puede acceder al modelo personal. Revisa la política de tu organización o vuelve a abrir Configuración.",
   "models.member.failed":
     "No se ha podido verificar el modelo personal o conectar con él. Comprueba la clave y el modelo.",
   "models.provider.degraded.body":
@@ -79,5 +80,5 @@ export default {
   "models.release.guardrail.breach.number":
     "{measure, select, cycleTime {Duración del ciclo en minutos} costPerCase {Coste por caso en USD} satisfaction {Puntuación de satisfacción} throughput {Casos por persona y semana} p0Alerts {Alertas P0 por persona y día} timeToDecision {Tiempo hasta la decisión en minutos} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (límite {limit, number})",
   "models.refusal.replayBudget":
-    "Esta repetición costaría unos {cost} y quedan {left} del presupuesto de repeticiones de este mes. Un administrador puede aumentarlo.",
+    "Esta reproducción costaría aproximadamente {cost}, y quedan {left} del presupuesto de reproducciones de este mes. Un administrador puede aumentarlo.",
 };

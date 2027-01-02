@@ -10,7 +10,7 @@ export default {
     "automation.flowDrafts": {
       name: "用文字建立流程",
       description: "依要求草擬流程並建議後續步驟。會傳送目標、相關觸發條件和步驟的識別碼，以及目錄說明。",
-      off: "組織尚未啟用以文字建立流程的功能。管理員可在「AI 模型與政策」的「功能」中啟用。",
+      off: "機構尚未啟用以文字建立流程的功能。管理員可在「AI 模型與政策」的「功能」中啟用。",
     },
     "automation.flowResearch": {
       name: "流程中的研究",
@@ -35,7 +35,8 @@ export default {
   "ja-JP": {
     "automation.aiSteps": {
       name: "フローの AI ステップ",
-      description: "フローの実行時にステップの指示と収集した内容を送信し、AI ステップを実行して文書を作成します。",
+      description:
+        "フローの実行時にステップの指示と収集した内容を送信し、AI ステップを実行してドキュメントを作成します。",
     },
     "automation.flowDrafts": {
       name: "文章からフローを作成",
@@ -51,19 +52,20 @@ export default {
   },
   "ko-KR": {
     "automation.aiSteps": {
-      name: "흐름의 AI 단계",
-      description: "흐름 실행 시 단계의 지시와 흐름이 수집한 내용을 전송해 AI 단계를 실행하고 문서를 작성합니다.",
+      name: "워크플로의 AI 단계",
+      description:
+        "워크플로 실행 시 단계의 지시와 워크플로가 수집한 내용을 전송해 AI 단계를 실행하고 문서를 작성합니다.",
     },
     "automation.flowDrafts": {
-      name: "텍스트로 흐름 만들기",
+      name: "텍스트로 워크플로 만들기",
       description:
-        "요청 시 흐름 초안을 만들고 다음 단계를 추천합니다. 목표, 관련 트리거와 단계 ID, 카탈로그 설명을 전송합니다.",
-      off: "조직에서 텍스트로 흐름 만들기를 사용 설정하지 않았습니다. 관리자가 AI 모델 및 정책 › 기능에서 켤 수 있습니다.",
+        "요청 시 워크플로 초안을 만들고 다음 단계를 추천합니다. 목표, 관련 트리거와 단계 ID, 카탈로그 설명을 전송합니다.",
+      off: "조직에서 텍스트로 워크플로 만들기를 사용 설정하지 않았습니다. 관리자가 AI 모델 및 정책 › 기능에서 켤 수 있습니다.",
     },
     "automation.flowResearch": {
-      name: "흐름 내 조사",
+      name: "워크플로 내 조사",
       description:
-        "흐름 실행 시 단계의 질문에 대한 보고서를 작성합니다. 흐름 소유자가 읽을 수 있는 워크스페이스 구절을 전송합니다.",
+        "워크플로 실행 시 단계의 질문에 대한 보고서를 작성합니다. 워크플로 소유자가 읽을 수 있는 워크스페이스 내용을 전송합니다.",
     },
   },
   "fr-FR": {
@@ -94,7 +96,7 @@ export default {
       name: "Abläufe aus Text erstellen",
       description:
         "Entwirft auf Wunsch Abläufe und empfiehlt nächste Schritte. Sendet Ziel, Kennungen der relevanten Auslöser und Schritte sowie Katalogbeschreibungen.",
-      off: "Ihre Organisation hat die Erstellung von Abläufen aus Text deaktiviert. Die Administration kann sie unter „KI-Modelle und Richtlinien › Funktionen“ aktivieren.",
+      off: "Ihre Organisation hat die Erstellung von Abläufen aus Text noch nicht aktiviert. Die Administration kann sie unter „KI-Modelle und Richtlinien › Funktionen“ aktivieren.",
     },
     "automation.flowResearch": {
       name: "Recherche in Abläufen",
@@ -153,7 +155,7 @@ export default {
     "automation.flowResearch": {
       name: "Ricerca nei flussi",
       description:
-        "Durante il flusso redige un rapporto sulla domanda di un passaggio. Invia brani dell’area di lavoro accessibili al proprietario del flusso.",
+        "Durante il flusso redige un rapporto sulla domanda di un passaggio. Invia brani dello spazio di lavoro accessibili al proprietario del flusso.",
     },
   },
   "pt-BR": {
@@ -176,26 +178,26 @@ export default {
   },
   "ru-RU": {
     "automation.aiSteps": {
-      name: "Шаги ИИ в процессах",
+      name: "Шаги ИИ в потоках",
       description:
-        "Выполняет шаги ИИ и пишет документы во время работы процесса. Отправляет инструкции шага и собранные данные.",
+        "Выполняет шаги ИИ и пишет документы во время работы потока. Отправляет инструкции шага и собранные данные.",
     },
     "automation.flowDrafts": {
-      name: "Создание процессов по описанию",
+      name: "Создание потоков по описанию",
       description:
-        "По запросу создаёт черновики процессов и предлагает следующие шаги. Отправляет цель, идентификаторы подходящих триггеров и шагов, а также описания из каталога.",
-      off: "В организации отключено создание процессов по описанию. Администратор может включить его в разделе «Модели и политики ИИ › Функции».",
+        "По запросу создаёт черновики потоков и предлагает следующие шаги. Отправляет цель, идентификаторы подходящих триггеров и шагов, а также описания из каталога.",
+      off: "В организации отключено создание потоков по описанию. Администратор может включить его в разделе «Модели и политики ИИ › Функции».",
     },
     "automation.flowResearch": {
-      name: "Исследования в процессах",
+      name: "Исследования в потоках",
       description:
-        "При выполнении процесса составляет отчёт по вопросу шага. Отправляет фрагменты рабочего пространства, доступные владельцу процесса.",
+        "При выполнении потока составляет отчёт по вопросу шага. Отправляет фрагменты рабочего пространства, доступные владельцу потока.",
     },
   },
   "pl-PL": {
     "automation.aiSteps": {
       name: "Kroki AI w przepływach",
-      description: "W trakcie przepływu wykonuje kroki AI i pisze dokumenty. Wysyła instrukcje kroku i zebrane dane.",
+      description: "W trakcie przepływu wykonuje kroki AI i tworzy dokumenty. Wysyła instrukcje kroku i zebrane dane.",
     },
     "automation.flowDrafts": {
       name: "Tworzenie przepływów z opisu",
@@ -211,19 +213,19 @@ export default {
   },
   "sk-SK": {
     "automation.aiSteps": {
-      name: "Kroky AI v postupoch",
-      description: "Počas postupu vykonáva kroky AI a píše dokumenty. Odosiela pokyny kroku a zhromaždené údaje.",
+      name: "Kroky AI v tokoch",
+      description: "Počas toku vykonáva kroky AI a píše dokumenty. Odosiela pokyny kroku a zhromaždené údaje.",
     },
     "automation.flowDrafts": {
-      name: "Tvorba postupov z opisu",
+      name: "Tvorba tokov z opisu",
       description:
-        "Na požiadanie navrhne postupy a odporučí ďalšie kroky. Odošle cieľ, identifikátory príslušných spúšťačov a krokov a opisy z katalógu.",
-      off: "Organizácia nezapla tvorbu postupov z opisu. Správca ju môže zapnúť v časti Modely a pravidlá AI › Funkcie.",
+        "Na požiadanie navrhne toky a odporučí ďalšie kroky. Odošle cieľ, identifikátory príslušných spúšťačov a krokov a opisy z katalógu.",
+      off: "Organizácia nezapla tvorbu tokov z opisu. Správca ju môže zapnúť v časti Modely a pravidlá AI › Funkcie.",
     },
     "automation.flowResearch": {
-      name: "Prieskum v postupoch",
+      name: "Prieskum v tokoch",
       description:
-        "Počas postupu pripraví správu k otázke z kroku. Odošle úryvky z pracovného priestoru prístupné vlastníkovi postupu.",
+        "Počas toku pripraví správu k otázke z kroku. Odošle úryvky z pracovného priestoru prístupné vlastníkovi toku.",
     },
   },
   "id-ID": {
@@ -235,38 +237,37 @@ export default {
     "automation.flowDrafts": {
       name: "Buat alur dari teks",
       description:
-        "Menyusun draf alur dan menyarankan langkah berikutnya atas permintaan. Mengirim tujuan, ID pemicu dan langkah terkait, serta deskripsi katalog.",
+        "Menyusun draf alur atau menyarankan langkah berikutnya sesuai permintaan. Mengirim tujuan pengguna, ID pemicu dan langkah terkait, serta deskripsi kemampuan.",
       off: "Organisasi Anda belum mengaktifkan pembuatan alur dari teks. Administrator dapat mengaktifkannya di Model dan kebijakan AI › Fitur.",
     },
     "automation.flowResearch": {
       name: "Riset dalam alur",
       description:
-        "Saat alur berjalan, menulis laporan tentang pertanyaan suatu langkah. Mengirim kutipan ruang kerja yang dapat dibaca pemilik alur.",
+        "Menulis laporan untuk pertanyaan dalam suatu langkah saat alur berjalan. Mengirim kutipan dari ruang kerja yang dapat dibaca pemilik alur.",
     },
   },
   "vi-VN": {
     "automation.aiSteps": {
-      name: "Bước AI trong quy trình",
-      description:
-        "Chạy các bước AI và soạn tài liệu khi quy trình chạy, gửi chỉ dẫn của bước và nội dung đã thu thập.",
+      name: "Bước AI trong luồng",
+      description: "Chạy các bước AI và soạn tài liệu khi luồng chạy, gửi chỉ dẫn của bước và nội dung đã thu thập.",
     },
     "automation.flowDrafts": {
-      name: "Tạo quy trình từ mô tả",
+      name: "Tạo luồng từ mô tả",
       description:
-        "Soạn quy trình và đề xuất bước tiếp theo theo yêu cầu. Gửi mục tiêu, mã nhận dạng của điều kiện kích hoạt và bước liên quan, cùng mô tả trong danh mục.",
-      off: "Tổ chức chưa bật tính năng tạo quy trình từ mô tả. Quản trị viên có thể bật trong Mô hình và chính sách AI › Tính năng.",
+        "Soạn luồng và đề xuất bước tiếp theo theo yêu cầu. Gửi mục tiêu, mã nhận dạng của điều kiện kích hoạt và bước liên quan, cùng mô tả trong danh mục.",
+      off: "Tổ chức chưa bật tính năng tạo luồng từ mô tả. Quản trị viên có thể bật trong Mô hình và chính sách AI › Tính năng.",
     },
     "automation.flowResearch": {
-      name: "Nghiên cứu trong quy trình",
+      name: "Nghiên cứu trong luồng",
       description:
-        "Khi chạy quy trình, viết báo cáo về câu hỏi của một bước và gửi các đoạn trong không gian làm việc mà chủ quy trình có quyền đọc.",
+        "Khi luồng chạy, viết báo cáo về câu hỏi của một bước và gửi các đoạn trong không gian làm việc mà chủ sở hữu luồng có quyền đọc.",
     },
   },
   "ar-SA": {
     "automation.aiSteps": {
       name: "خطوات الذكاء الاصطناعي في مسارات العمل",
       description:
-        "ينفّذ خطوات الذكاء الاصطناعي ويكتب المستندات أثناء تشغيل المسار، ويرسل تعليمات الخطوة والمحتوى الذي جُمع.",
+        "ينفّذ خطوات الذكاء الاصطناعي ويكتب المستندات أثناء تشغيل مسار العمل، ويرسل تعليمات الخطوة والمحتوى الذي جُمع.",
     },
     "automation.flowDrafts": {
       name: "إنشاء مسارات العمل من وصف",
@@ -277,25 +278,25 @@ export default {
     "automation.flowResearch": {
       name: "البحث في مسارات العمل",
       description:
-        "يكتب تقريرًا عن سؤال الخطوة عند تشغيل المسار ويرسل المقاطع التي يستطيع مالك المسار قراءتها في مساحة العمل.",
+        "يكتب تقريرًا عن سؤال الخطوة عند تشغيل مسار العمل، ويرسل المقاطع التي يستطيع مالك مسار العمل قراءتها في مساحة العمل.",
     },
   },
   "fa-IR": {
     "automation.aiSteps": {
-      name: "مراحل هوش مصنوعی در گردش‌های کار",
+      name: "مراحل هوش مصنوعی در گردش‌کارها",
       description:
-        "هنگام اجرای گردش کار، مراحل هوش مصنوعی را اجرا و اسناد را تهیه می‌کند. دستورهای مرحله و اطلاعات گردآوری‌شده را می‌فرستد.",
+        "هنگام اجرای گردش‌کار، مراحل هوش مصنوعی را اجرا و اسناد را تهیه می‌کند. دستورهای مرحله و اطلاعات گردآوری‌شده را می‌فرستد.",
     },
     "automation.flowDrafts": {
-      name: "ساخت گردش کار از متن",
+      name: "ساخت گردش‌کار از متن",
       description:
-        "به درخواست کاربر پیش‌نویس گردش کار می‌سازد و مراحل بعدی را پیشنهاد می‌کند. هدف، شناسه‌های آغازگرها و مراحل مربوط و شرح‌های فهرست را می‌فرستد.",
-      off: "ساخت گردش کار از متن در سازمان شما غیرفعال است. مدیر می‌تواند آن را در «مدل‌ها و سیاست‌های هوش مصنوعی › قابلیت‌ها» فعال کند.",
+        "به درخواست کاربر پیش‌نویس گردش‌کار می‌سازد و مراحل بعدی را پیشنهاد می‌کند. هدف، شناسه‌های آغازگرها و مراحل مربوط و شرح‌های فهرست را می‌فرستد.",
+      off: "ساخت گردش‌کار از متن در سازمان شما غیرفعال است. مدیر می‌تواند آن را در «مدل‌ها و سیاست‌های هوش مصنوعی › قابلیت‌ها» فعال کند.",
     },
     "automation.flowResearch": {
-      name: "پژوهش در گردش‌های کار",
+      name: "پژوهش در گردش‌کارها",
       description:
-        "هنگام اجرا دربارهٔ پرسش مرحله گزارش می‌نویسد و بخش‌هایی از فضای کاری را که مالک گردش کار می‌تواند بخواند می‌فرستد.",
+        "هنگام اجرا دربارهٔ پرسش مرحله گزارش می‌نویسد و بخش‌هایی از فضای کاری را که مالک گردش‌کار می‌تواند بخواند می‌فرستد.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

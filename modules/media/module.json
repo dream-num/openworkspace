@@ -5,7 +5,7 @@
   "requires": ["drive"],
   "translations": {
     "zh-CN": {
-      "name": "图片编辑",
+      "name": "图片编辑器",
       "description": "裁剪和旋转云端硬盘中的图片，不改动原图。"
     },
     "zh-TW": {
@@ -25,8 +25,8 @@
       "description": "Bilder in Drive zuschneiden und drehen, ohne das Original zu ändern."
     },
     "fr-FR": {
-      "name": "Retouche d'images",
-      "description": "Recadrez et faites pivoter les images de Drive sans modifier l'original."
+      "name": "Éditeur d’images",
+      "description": "Recadrez et faites pivoter les images de Drive sans modifier l’original."
     },
     "es-ES": {
       "name": "Editor de imágenes",
@@ -34,7 +34,7 @@
     },
     "pt-BR": {
       "name": "Editor de imagens",
-      "description": "Corte e gire as imagens do Drive sem alterar o original."
+      "description": "Corte e gire imagens armazenadas no Drive sem alterar o arquivo original."
     },
     "ar-SA": {
       "name": "محرر الصور",
@@ -46,7 +46,7 @@
     },
     "ca-ES": {
       "name": "Editor d’imatges",
-      "description": "Retalla i gira les imatges de la unitat sense modificar-ne l’original."
+      "description": "Retalla i gira les imatges de Drive sense modificar-ne l’original."
     },
     "it-IT": {
       "name": "Editor di immagini",

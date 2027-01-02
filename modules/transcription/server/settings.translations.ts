@@ -18,12 +18,12 @@ export default {
     "transcription.fileInDrive": {
       label: "文字起こしをドライブに自動保存",
       description:
-        "会議の自動文字起こしが完了すると、主催者のドライブの「Meet Recordings」フォルダに文書として保存します。",
+        "会議の自動文字起こしが完了すると、主催者のドライブの「Meet Recordings」フォルダにドキュメントとして保存します。",
     },
   },
   "ko-KR": {
     "transcription.fileInDrive": {
-      label: "스크립트를 드라이브에 자동 저장",
+      label: "회의 스크립트를 드라이브에 자동 저장",
       description: "회의 자동 스크립트가 완성되면 주최자의 드라이브에 있는 Meet Recordings 폴더에 문서로 저장합니다.",
     },
   },
@@ -80,19 +80,19 @@ export default {
     "transcription.fileInDrive": {
       label: "Automatycznie zapisuj transkrypcje na Dysku",
       description:
-        "Zapisuje gotową automatyczną transkrypcję jako dokument w folderze Meet Recordings na Dysku organizatora.",
+        "Zapisuje gotową automatyczną transkrypcję jako dokument w folderze „Meet Recordings” na Dysku organizatora.",
     },
   },
   "sk-SK": {
     "transcription.fileInDrive": {
       label: "Automaticky ukladať prepisy na Disk",
       description:
-        "Hotový automatický prepis stretnutia uloží ako dokument do priečinka Meet Recordings na Disku organizátora.",
+        "Hotový automatický prepis stretnutia uloží ako dokument do priečinka „Meet Recordings“ na Disku organizátora.",
     },
   },
   "id-ID": {
     "transcription.fileInDrive": {
-      label: "Otomatis simpan transkrip ke Drive",
+      label: "Simpan transkrip rapat ke Drive secara otomatis",
       description:
         "Menyimpan transkrip otomatis rapat yang selesai sebagai dokumen di folder Meet Recordings di Drive penyelenggara.",
     },
@@ -106,15 +106,16 @@ export default {
   },
   "ar-SA": {
     "transcription.fileInDrive": {
-      label: "حفظ النصوص المنسوخة تلقائيًا في Drive",
-      description: "يحفظ النص التلقائي للاجتماع بعد اكتماله كمستند في مجلد Meet Recordings على Drive لدى المنظّم.",
+      label: "حفظ التفريغ النصي للاجتماعات تلقائيًا في Drive",
+      description:
+        "يحفظ التفريغ النصي التلقائي للاجتماع عند اكتماله كمستند في مجلد «Meet Recordings» في Drive لدى المنظّم.",
     },
   },
   "fa-IR": {
     "transcription.fileInDrive": {
-      label: "ذخیرهٔ خودکار رونوشت‌ها در Drive",
+      label: "ذخیرهٔ خودکار رونوشت‌ها در درایو",
       description:
-        "رونوشت خودکار جلسه را پس از تکمیل به‌صورت سند در پوشهٔ Meet Recordings در Drive برگزارکننده ذخیره می‌کند.",
+        "رونوشت خودکار جلسه را پس از تکمیل به‌صورت سند در پوشهٔ «Meet Recordings» در درایو برگزارکننده ذخیره می‌کند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

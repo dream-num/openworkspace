@@ -272,7 +272,7 @@ test("Chat app filters follow the Chinese catalog and the active interface pack"
       await visit(grace, `?pack=${pack}#/chat/mentions`);
       await expect(grace.locator("html")).toHaveAttribute("lang", "zh-CN");
       await expect(grace.getByRole("heading", { name: "提及", exact: true })).toBeVisible();
-      const nav = grace.getByRole("navigation", { name: "Chat" });
+      const nav = grace.getByRole("navigation", { name: "聊天" });
       await nav.getByRole("button", { name: "收起应用列表", exact: true }).click();
       await nav.getByRole("button", { name: "展开应用列表", exact: true }).click();
       await expect(nav.getByRole("button", { name: "收起应用列表", exact: true })).toHaveAttribute(

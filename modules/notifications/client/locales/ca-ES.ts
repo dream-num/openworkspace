@@ -1,10 +1,10 @@
 export default {
   "notifications.admin.compare": "Per defecte {base} · Actual {current} · Escalat (min) {minutes}",
-  "notifications.admin.noOverrideAccess": "No podeu editar la prioritat de l’organització.",
+  "notifications.admin.noOverrideAccess": "No pots editar la prioritat de l’organització.",
   "notifications.admin.urgentRisk": "P0 emet un avís urgent i compta per al límit diari.",
-  "notifications.admin.rebase": "Conservar l’esborrany amb el valor actual",
-  "notifications.admin.concurrent": "No s’ha verificat {kind}. Reviseu les normes i torneu a desar.",
-  "notifications.admin.resetKind": "Restablir {kind}",
+  "notifications.admin.rebase": "Conserva l’esborrany amb el valor actual",
+  "notifications.admin.concurrent": "No s’ha verificat {kind}. Revisa les últimes normes i torna a desar l’esborrany.",
+  "notifications.admin.resetKind": "Restableix {kind}",
   "notifications.admin.onlyOverrides": "Només excepcions",
   "notifications.admin.groupCount": "{total} tipus · {edited} editats",
   "notifications.admin.noKinds": "Cap coincidència",
@@ -132,7 +132,7 @@ export default {
   "notifications.attention.factsCellsDeleted": "Cel·les suprimides: {count}",
   "notifications.attention.factsExternal": "Afecta tercers fora de l’organització",
   "notifications.attention.factsParagraphsDeleted": "Paràgrafs suprimits: {count}",
-  "notifications.attention.filterDone": "Completada",
+  "notifications.attention.filterDone": "Completat",
   "notifications.attention.filterKind": "Filtra per tipus",
   "notifications.attention.filterKinds": "Filtra els tipus de notificació",
   "notifications.attention.filterTodo": "Pendent",
@@ -167,14 +167,15 @@ export default {
   "notifications.attention.state.new": "Nou",
   "notifications.attention.state.presented": "Mostrat",
   "notifications.attention.state.seen": "Vist",
-  "notifications.attention.state.snoozed": "Posposats",
+  "notifications.attention.state.snoozed": "Ajornat",
   "notifications.attention.stopSuggesting": "Deixa de suggerir aquest tipus",
   "notifications.attention.undo": "Desfés",
   "notifications.attention.unmuteKind": "Restaura {kind}",
   "notifications.attention.urgent": "Urgent",
   "notifications.attention.viewDetails": "Mostra els detalls",
   "notifications.attention.viewResult": "Mostra el resultat",
-  "notifications.bellUnread": "Notificacions sense llegir: {count, number}",
+  "notifications.bellUnread":
+    "{count, plural, one {Notificacions: # sense llegir} other {Notificacions: # sense llegir}}",
   "notifications.channel.apns": "Apple (APNs)",
   "notifications.channel.calls": "Passarel·la de trucades d’Android",
   "notifications.channel.fcm": "Android (FCM)",
@@ -184,7 +185,7 @@ export default {
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
   "notifications.desk.day.allQuiet":
-    "{count, plural, one {L’única que ha arribat només ha anat a la llista} other {Totes # només han anat a la llista}}",
+    "{count, plural, one {L’única que ha arribat només ha anat a la llista} other {Les # només han anat a la llista}}",
   "notifications.desk.day.app":
     "{app}: {count, plural, one {# interrupció} other {# interrupcions}}, {quiet, plural, one {# només a la llista} other {# només a la llista}}. Obre’n les notificacions",
   "notifications.desk.day.chart":
@@ -192,7 +193,7 @@ export default {
   "notifications.desk.day.hour":
     "{hour}: {count, plural, one {# interrupció} other {# interrupcions}}, {quiet, plural, one {# només a la llista} other {# només a la llista}}",
   "notifications.desk.day.interrupted":
-    "{count, plural, =0 {Avui res no t’ha interromput} one {T’ha interromput una vegada} other {T’han interromput # vegades}}",
+    "{count, plural, =0 {Avui no t’ha interromput res} one {T’ha interromput una vegada} other {T’han interromput # vegades}}",
   "notifications.desk.day.listOnly": "Només a la llista",
   "notifications.desk.day.loud": "T’han interromput",
   "notifications.desk.day.means": "Mostrades com a targeta o enviades al telèfon",
@@ -248,7 +249,7 @@ export default {
   "notifications.desk.waiting": "{count, plural, one {# decisió t’espera} other {# decisions t’esperen}}",
   "notifications.desktop.ask": "El navegador et preguntarà si aquest lloc pot mostrar notificacions.",
   "notifications.desktop.blocked":
-    "Aquest navegador bloqueja les notificacions del lloc. Permet-les primer a la configuració del lloc del navegador.",
+    "Aquest navegador bloqueja les notificacions d’aquest lloc. Permet-les primer a la configuració del lloc del navegador.",
   "notifications.desktop.label": "Mostra notificacions a l’escriptori",
   "notifications.desktop.note":
     "Aquest navegador mostra cada notificació nova mentre hi tinguis obert l’espai de treball.",
@@ -257,8 +258,8 @@ export default {
   "notifications.devices.none": "No hi ha cap telèfon registrat.",
   "notifications.devices.note":
     "Les aplicacions mòbils registren el telèfon quan inicies la sessió. Si treus un telèfon, no rebrà res fins que l’aplicació el torni a registrar.",
-  "notifications.devices.remove": "Suprimeix",
-  "notifications.devices.removeNamed": "Suprimeix {name}",
+  "notifications.devices.remove": "Treu",
+  "notifications.devices.removeNamed": "Treu {name}",
   "notifications.devices.revoked.grant": "l’aplicació ja no té accés al teu compte",
   "notifications.devices.revoked.membership": "ja no pertanyies a l’organització",
   "notifications.devices.revoked.person": "l’has tret",
@@ -320,7 +321,7 @@ export default {
   "notifications.push.receipt.pending": "S’està esperant la confirmació del proveïdor",
   "notifications.push.refresh": "Actualitza els resultats",
   "notifications.push.statusNote":
-    "L’estat de les credencials indica quins proveïdors tenen tots els paràmetres necessaris. Envia una prova per comprovar la connexió.",
+    "L’estat de les credencials indica quins proveïdors tenen tots els paràmetres necessaris. Envia una prova per verificar la connexió.",
   "notifications.push.testHeading": "Prova l’enviament als teus telèfons",
   "notifications.push.testNotCreated":
     "Activa les notificacions de prova dins de l’aplicació a la configuració de notificacions i torna-ho a provar.",
@@ -350,9 +351,9 @@ export default {
   "notifications.unread": "Sense llegir",
   "notifications.unreadOnly": "Sense llegir",
   "notifications.widget.decisions.description":
-    "El que espera la teva decisió: la xifra clau, la pregunta i els botons per decidir-ho aquí.",
+    "Assumptes que esperen la teva decisió: les xifres clau, què cal decidir i botons per decidir al moment.",
   "notifications.widget.decisions.label": "Decisions",
   "notifications.widget.statistics.description":
-    "Quantes vegades t’han interromput avui les notificacions, per hora i per aplicació, i un suggeriment per tenir més calma.",
+    "Quantes notificacions han arribat avui, quantes vegades t’han interromput i l’opció de deixar la que més et molesta només a la llista.",
   "notifications.widget.statistics.label": "Estadístiques de notificacions",
 };

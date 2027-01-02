@@ -44,7 +44,7 @@ export default {
   "notifications.request.review": "{who} requested a review of {name}",
   "notifications.request.fileReview": "{who} requested your approval of {name} (version {version})",
   "notifications.request.asked":
-    "{kind, select, confirmation {{who} asks you to confirm an act} access {{named, select, yes {{who} asks for access to {name}} other {{who} asks for access to a file}}} grant {{who} asks you for a permission} exception {{who} asks for an exception to a rule} other {{who} asks for your decision}}",
+    "{kind, select, confirmation {{who} asks you to confirm an act} access {{named, select, yes {{who} asks for access to {name}} other {{who} asks for access to a file}}} grant {{who} asks you for permission} exception {{who} asks for an exception to a rule} other {{who} asks for your decision}}",
   "notifications.request.ended":
     "{state, select, approved {{kind, select, access {{named, select, yes {You now have access to {name}} other {Your request for access was approved}}} other {Your request was approved}}} declined {Your request was declined} lapsed {Nobody decided your request in time, so it lapsed} cancelled {Your request was taken back} other {Your request ended}}",
   "notifications.request.about": "{text}",

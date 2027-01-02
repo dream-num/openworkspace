@@ -29,11 +29,11 @@ export default {
   "images.import.bytes": "Sense el servidor de l’espai de treball pots editar imatges de fins a 24 MB.",
   "images.import.decode": "No s’ha pogut llegir aquesta imatge.",
   "images.import.heic":
-    "Aquest espai no té cap lector d’imatges HEIC. Un administrador n’hi pot afegir un. També pots desar la imatge com a JPEG o PNG i pujar-la.",
+    "Aquest espai de treball no té cap lector d’imatges HEIC. Un administrador n’hi pot afegir un. També pots desar la imatge com a JPEG o PNG i pujar-la.",
   "images.import.large": "La imatge és massa gran per editar-la aquí.",
   "images.import.pages": "Aquí no es pot editar un TIFF de diverses pàgines perquè només es conservaria la primera.",
   "images.import.renderer":
-    "Per editar un TIFF cal el servei d’imatges, que no està actiu en aquest espai. Un administrador pot configurar-lo.",
+    "Per editar un TIFF cal el servei d’imatges, que no està actiu en aquest espai de treball. Un administrador pot configurar-lo.",
   "images.import.time": "Llegir aquesta imatge requereix massa temps o memòria.",
   "images.import.type":
     "Aquí no es pot editar aquest tipus d’imatge. L’editor obre imatges PNG, JPEG, WebP, BMP, AVIF, SVG i TIFF.",

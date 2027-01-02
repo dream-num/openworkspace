@@ -10,19 +10,19 @@
     },
     "zh-TW": {
       "name": "網站",
-      "description": "無須撰寫程式碼，即可為團隊和專案建立網站。"
+      "description": "使用範本或 AI 建立網站，與團隊共同編輯，並在發布前預覽。"
     },
     "ja-JP": {
       "name": "サイト",
-      "description": "コードを書かずにチームやプロジェクトのウェブサイトを作成します。"
+      "description": "テンプレートまたは AI でサイトを作成し、共同で編集して公開前にプレビューできます。"
     },
     "ko-KR": {
       "name": "사이트",
-      "description": "코드를 작성하지 않고 팀과 프로젝트를 위한 웹사이트를 만듭니다."
+      "description": "템플릿이나 AI로 사이트를 만들고 팀과 함께 편집한 다음 게시 전에 미리 보세요."
     },
     "de-DE": {
       "name": "Websites",
-      "description": "Websites für Teams und Projekte ohne Programmierung erstellen."
+      "description": "Eine Website aus einer Vorlage oder mit KI erstellen, gemeinsam bearbeiten und vor dem Veröffentlichen in der Vorschau ansehen."
     },
     "fr-FR": {
       "name": "Sites",
@@ -30,15 +30,15 @@
     },
     "es-ES": {
       "name": "Sitios",
-      "description": "Crea sitios web para equipos y proyectos sin programar."
+      "description": "Crea un sitio web con una plantilla o con IA, edítalo en equipo y previsualízalo antes de publicarlo."
     },
     "pt-BR": {
       "name": "Sites",
-      "description": "Crie sites para equipes e projetos sem programar."
+      "description": "Crie um site com um modelo ou com IA, edite em equipe e visualize antes de publicar."
     },
     "ar-SA": {
       "name": "المواقع",
-      "description": "أنشئ مواقع للفرق والمشاريع من دون برمجة."
+      "description": "أنشئ موقعًا من قالب أو باستخدام الذكاء الاصطناعي، وعدّله مع فريقك وعاينه قبل نشره."
     },
     "zh-HK": {
       "name": "網站",
@@ -58,15 +58,15 @@
     },
     "pl-PL": {
       "name": "Witryny",
-      "description": "Utwórz witrynę z szablonu lub przy pomocy AI, edytuj ją wspólnie i wyświetl podgląd przed publikacją."
+      "description": "Utwórz witrynę z szablonu lub z pomocą AI, edytuj ją z zespołem i wyświetl podgląd przed publikacją."
     },
     "sk-SK": {
-      "name": "Webové lokality",
-      "description": "Vytvorte web zo šablóny alebo pomocou AI, upravujte ho spoločne a pred zverejnením si pozrite ukážku."
+      "name": "Weby",
+      "description": "Vytvorte web zo šablóny alebo pomocou AI, spoločne ho upravujte a pred publikovaním si pozrite ukážku."
     },
     "id-ID": {
       "name": "Situs",
-      "description": "Buat situs dari template atau dengan AI, edit bersama, dan pratinjau sebelum dipublikasikan."
+      "description": "Buat situs dari template atau dengan AI, edit bersama, dan pratinjau sebelum diterbitkan."
     },
     "vi-VN": {
       "name": "Trang web",

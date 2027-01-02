@@ -76,7 +76,7 @@ test("group owners and administrators grant and revoke separate push destination
     await expect(admin.getByRole("heading", { name })).toBeVisible();
     await admin.getByRole("tab", { name: "消息推送" }).click();
     const edit = admin.getByRole("tabpanel", { name: "消息推送" });
-    await expect(edit.getByText("本次设置仅对「" + name + "」生效。")).toBeVisible();
+    await expect(edit.getByText("本次设置仅对“" + name + "”生效。")).toBeVisible();
     const personal = edit.getByRole("switch", { name: "个人通知" });
     await expect(personal).not.toBeChecked();
     await personal.click();
@@ -91,7 +91,7 @@ test("group owners and administrators grant and revoke separate push destination
     expect(await edit.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     if (viewport) await admin.setViewportSize(viewport);
     await edit.getByRole("button", { name: "保存" }).click();
-    await expect(edit.getByText("已保存「" + name + "」的推送权限")).toBeVisible();
+    await expect(edit.getByText("已保存“" + name + "”的推送权限")).toBeVisible();
     expect(await enabled(admin, { user })).toBe(true);
     await group.click();
     await expect(group).not.toBeChecked();
@@ -108,7 +108,7 @@ test("group owners and administrators grant and revoke separate push destination
     await expect(personal).toBeChecked();
     await personal.click();
     await edit.getByRole("button", { name: "保存" }).click();
-    await expect(edit.getByText("已保存「" + name + "」的推送权限")).toBeVisible();
+    await expect(edit.getByText("已保存“" + name + "”的推送权限")).toBeVisible();
     expect(await enabled(admin, { user })).toBe(false);
   } finally {
     await setAccountLanguage(admin, "en-US");

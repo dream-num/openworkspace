@@ -30,7 +30,7 @@ export default {
     "translation.documents": {
       name: "ドキュメント翻訳",
       description:
-        "依頼された文書、スプレッドシート、プレゼンテーションのテキストを送信し、翻訳結果を新しいファイルに保存します。",
+        "依頼されたドキュメント、スプレッドシート、スライドのテキストを送信し、翻訳結果を新しいファイルとして保存します。",
     },
   },
   "ko-KR": {
@@ -150,7 +150,7 @@ export default {
     "translation.documents": {
       name: "Preklad dokumentov",
       description:
-        "Na požiadanie odošle text dokumentu, tabuľky alebo prezentácie na preklad a uloží ho do nového súboru.",
+        "Na požiadanie používateľa preloží dokument, tabuľku alebo prezentáciu do nového súboru a odošle ich text.",
     },
   },
   "id-ID": {
@@ -173,7 +173,7 @@ export default {
     },
     "translation.documents": {
       name: "Dịch tài liệu",
-      description: "Gửi văn bản trong tài liệu, bảng tính hoặc bản trình bày để dịch thành tệp mới theo yêu cầu.",
+      description: "Gửi văn bản trong tài liệu, trang tính hoặc trang trình bày để dịch thành tệp mới theo yêu cầu.",
     },
   },
   "ar-SA": {
@@ -188,9 +188,8 @@ export default {
   },
   "fa-IR": {
     "translation.chat": {
-      name: "ترجمه در گفتگو",
-      description:
-        "متن پیام‌های گفتگو را به درخواست خواننده یا در صورت فعال بودن گزینه به‌طور خودکار برای ترجمه می‌فرستد.",
+      name: "ترجمه در گپ",
+      description: "متن پیام‌های گپ را به درخواست خواننده یا در صورت فعال بودن گزینه به‌طور خودکار برای ترجمه می‌فرستد.",
     },
     "translation.documents": {
       name: "ترجمهٔ سند",

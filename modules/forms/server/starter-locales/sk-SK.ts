@@ -7,7 +7,8 @@ export default {
   confirmation: "Vaša odpoveď bola zaznamenaná.",
   responses: (title: string) => `${title} (odpovede)`,
   noQuestions: "Model nevrátil použiteľné nové otázky. Skúste konkrétnejšie zadanie.",
-  choiceRequired: "Vyberte existujúcu otázku s jednou voľbou, políčkami alebo rozbaľovacím zoznamom.",
+  choiceRequired:
+    "Vyberte existujúcu otázku s výberom jednej možnosti, začiarkavacími políčkami alebo rozbaľovacím zoznamom.",
   modelUnavailable: "V tomto pracovnom priestore nie je dostupná služba modelov AI.",
   writtenResponseRequired: "Súhrn vyžaduje aspoň jednu písomnú odpoveď.",
   missingSummary: "Model nevrátil súhrn odpovedí. Skúste to znova.",
@@ -18,6 +19,6 @@ export default {
   titleRequired: "Vyžaduje sa názov formulára.",
   fieldAccess: "Vyberte inteligentnú tabuľku, ktorú môžete upravovať.",
   fieldChanged: "Prepojené pole sa zmenilo. Editor formulára ho musí znova vybrať.",
-  invalidBinding: "Každé pole vyberte raz z rovnakej tabuľky. Skontrolujte typy polí a možnosti.",
+  invalidBinding: "Vyberte každé pole len raz a z tej istej tabuľky. Skontrolujte typy polí a možnosti.",
   options: ["Možnosť 1", "Možnosť 2"],
 };

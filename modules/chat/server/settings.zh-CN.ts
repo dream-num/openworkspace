@@ -7,15 +7,15 @@ export default {
     description: "允许聊天室管理员委任专属智能体、个人智能体或已获授权的组织智能体。关闭后暂停现有智能体并保留设置。",
   },
   "chat.provider": {
-    label: "Chat 存储后端",
+    label: "聊天存储后端",
     description:
-      "选择 Chat 消息内容和语音录音的存储方式：auto（默认）在配置了 chat.matrix.url 时使用 Matrix，否则使用内置工作区数据库（SQLite/PostgreSQL）；builtin 强制使用内置数据库；matrix 要求外部 Matrix 服务器（Tuwunel）；none 禁用此组织的 Chat。",
+      "选择聊天消息内容和语音录音的存储方式：auto（默认）在配置了 chat.matrix.url 时使用 Matrix，否则使用内置工作区数据库（SQLite/PostgreSQL）；builtin 强制使用内置数据库；matrix 要求外部 Matrix 服务器（Tuwunel）；none 为此组织停用聊天。",
     options: { auto: "自动选择", builtin: "内置数据库", matrix: "Matrix", none: "停用聊天" },
   },
   "chat.matrix.url": {
     label: "可选 Matrix 消息服务器",
     description:
-      "可选的组织 Matrix 服务器（Tuwunel）地址，仅由工作区服务端访问。留空则默认使用内置 Chat；与 chat.matrix.jwtKey 一同配置后将替代内置 Chat。",
+      "可选的组织 Matrix 服务器（Tuwunel）地址，仅由工作区服务端访问。留空则默认使用内置聊天服务；与 chat.matrix.jwtKey 一同配置后将替代内置聊天服务。",
   },
   "chat.agents.inactiveDays": {
     label: "判定聊天室成员长期未活跃的天数",
@@ -67,13 +67,13 @@ export default {
     label: "外部消息策略",
     description:
       "控制与外部成员（组织访客）的私聊和群聊：off 禁止全部外部消息，trusted_domains 仅允许受信任合作伙伴域的访客，anyone 允许所有已准入访客。",
-    options: { off: "关闭", trusted_domains: "仅限受信任的网域", anyone: "任何人" },
+    options: { off: "关闭", trusted_domains: "仅限受信任的域名", anyone: "任何人" },
   },
   "chat.externalSpaces": {
     label: "外部聊天室策略",
     description:
       "控制包含外部成员的聊天室：off 禁止创建外部聊天室或添加外部成员，trusted_domains 仅允许受信任合作伙伴域的访客，anyone 允许所有已准入访客。",
-    options: { off: "关闭", trusted_domains: "仅限受信任的网域", anyone: "任何人" },
+    options: { off: "关闭", trusted_domains: "仅限受信任的域名", anyone: "任何人" },
   },
   "chat.fileSharing": {
     label: "会话中的文件共享限制",
@@ -97,37 +97,37 @@ export default {
   },
   "chat.messageTakeBack": {
     label: "消息撤回/删除模式",
-    description: "作者收回已发消息的方式：remove（默认）不限时删除消息，recall 在限时内撤回并保留撤回提示。",
+    description: "发送者收回已发消息的方式：remove（默认）不限时删除消息，recall 在限时内撤回并保留撤回提示。",
     options: { remove: "删除消息", recall: "限时撤回" },
   },
   "chat.recallWindowMinutes": {
     label: "消息撤回时限（分钟）",
-    description: "启用撤回模式后，作者发送消息后允许撤回的分钟数（2 至 10080，默认 1440 即 24 小时）。",
+    description: "启用撤回模式后，发送者发送消息后允许撤回的分钟数（2 至 10080，默认 1440 即 24 小时）。",
   },
   "chat.recallReedit": {
     label: "允许撤回后重新编辑",
-    description: "是否允许作者在撤回文字消息后的短时间内将原文重新载入输入框进行编辑。",
+    description: "是否允许发送者在撤回文字消息后的短时间内将原文重新载入输入框进行编辑。",
   },
   "chat.recallReeditMinutes": {
     label: "撤回后重新编辑时限（分钟）",
-    description: "撤回文字消息后客户端提供重新编辑的分钟数（1 至 60，默认 5 分钟）。",
+    description: "撤回文字消息后允许重新编辑的分钟数（1 至 60，默认 5 分钟）。",
   },
   "chat.messageEditEnabled": {
-    label: "允许作者编辑已发送消息",
-    description: "是否允许作者在发送后编辑自己的普通消息（默认开启）。",
+    label: "允许发送者编辑已发送消息",
+    description: "是否允许发送者在发送后编辑自己的普通消息（默认开启）。",
   },
   "chat.messageEditWindowMinutes": {
     label: "消息编辑时限（分钟）",
-    description: "作者发送普通消息后允许编辑的分钟数（0 表示不限时，最高 10080 即 7 天）。",
+    description: "发送者发送普通消息后允许编辑的分钟数（0 表示不限时，最高 10080 即 7 天）。",
   },
   "chat.messageDeleteEnabled": {
-    label: "允许作者删除已发送消息",
-    description: "是否允许作者在发送后删除或移除自己的普通消息（默认开启）。聊天室管理员与组织管理员不受时限约束。",
+    label: "允许发送者删除已发送消息",
+    description: "是否允许发送者在发送后删除或移除自己的普通消息（默认开启）。聊天室管理员与组织管理员不受时限约束。",
   },
   "chat.messageDeleteWindowMinutes": {
     label: "消息删除时限（分钟）",
     description:
-      "作者发送普通消息后允许删除或移除的分钟数（0 表示不限时，最高 10080 即 7 天）。聊天室管理员与组织管理员不受时限约束。",
+      "发送者发送普通消息后允许删除或移除的分钟数（0 表示不限时，最高 10080 即 7 天）。聊天室管理员与组织管理员不受时限约束。",
   },
   "chat.ephemeral.enabled": {
     label: "阅后即焚会话",
@@ -169,7 +169,7 @@ export default {
   "chat.linkPreviews.outside": {
     label: "外部链接预览",
     description:
-      "是否为外部 https 链接由服务端为发送者抓取预览卡片，并将图片转存至工作区对象存储，使阅读者绝不直接访问外部站点。",
+      "是否由服务端为发送者抓取外部 https 链接的预览卡片，并将图片转存至工作区对象存储，避免查看者直接访问外部网站。",
   },
   "chat.linkPreviews.withGuests": {
     label: "含访客会话中的外部链接预览",
@@ -201,7 +201,7 @@ export default {
   "chat.videoMessages.enabled": {
     label: "视频消息",
     description:
-      "输入框的录制菜单是否提供“视频消息”：成员录制自己的摄像头和麦克风，回看后可以重录或发送。视频和其他上传一样，保存在发送者的 Drive 中。默认开启，与 Google Chat 一致。",
+      "输入框的录制菜单是否提供“视频消息”：成员使用摄像头和麦克风录制视频，回看后可以重录或发送。视频与其他上传文件一样，保存在发送者的云端硬盘中。默认开启，与 Google Chat 一致。",
   },
   "chat.videoMessage.maxSeconds": {
     label: "视频消息最长时长（秒）",
@@ -256,8 +256,8 @@ export default {
     options: { none: "禁止添加", managers: "仅管理员", members: "所有成员" },
   },
   "chat.guests.domains": {
-    label: "访客网域",
-    description: "允许添加访客的邮箱网域，例如 partner.example。留空时允许组织认可的所有访客网域。",
+    label: "访客域名",
+    description: "允许添加访客的邮箱域名，例如 partner.example。留空则允许组织认可的所有访客域名。",
   },
   "chat.guests.directMessages": {
     label: "访客发起私聊",

@@ -8,7 +8,7 @@ export default {
   "calendar.bookMail.guest": "Gérez ce rendez-vous avec votre lien invité privé :",
   "calendar.bookMail.heading": "Rappel de rendez-vous",
   "calendar.bookMail.join": "Connectez-vous pour participer avec Open Meet :",
-  "calendar.bookMail.passcode": "Code d’accès à la réunion : {password}",
+  "calendar.bookMail.passcode": "Code d’accès à la réunion : {password}",
   "calendar.bookMail.privacy":
     "Gardez ce message confidentiel. Toute personne disposant du lien invité peut annuler votre rendez-vous.",
   "calendar.bookMail.reminder": "{title} — Rappel de rendez-vous",
@@ -25,25 +25,25 @@ export default {
   "calendar.import.stay": "Séjour à {hotel}",
   "calendar.insightsDisabled":
     "L’analyse du temps est désactivée pour votre organisation. Un administrateur peut l’activer dans Administration › Applications › Agenda.",
-  "calendar.invitation.cancelled": "{actor} a annulé {hasTitle, select, yes {« {title} »} other {un événement}}",
+  "calendar.invitation.cancelled": "{actor} a annulé {hasTitle, select, yes {« {title} »} other {un événement}}",
   "calendar.invitation.cancelledOccurrence":
-    "{actor} a annulé une occurrence de {hasTitle, select, yes {« {title} »} other {cet événement}}",
+    "{actor} a annulé une occurrence de {hasTitle, select, yes {« {title} »} other {cet événement}}",
   "calendar.invitation.changed":
-    "{actor} a modifié l’heure {hasTitle, select, yes {de « {title} »} other {d’un événement}}",
+    "{actor} a modifié l’heure {hasTitle, select, yes {de « {title} »} other {d’un événement}}",
   "calendar.invitation.changedOccurrence":
-    "{actor} a modifié l’heure d’une occurrence de {hasTitle, select, yes {« {title} »} other {cet événement}}",
-  "calendar.invitation.new": "{actor} vous a invité à {hasTitle, select, yes {« {title} »} other {un événement}}",
+    "{actor} a modifié l’heure d’une occurrence de {hasTitle, select, yes {« {title} »} other {cet événement}}",
+  "calendar.invitation.new": "{actor} vous a invité à {hasTitle, select, yes {« {title} »} other {un événement}}",
   "calendar.invitation.newOccurrence":
-    "{actor} vous a invité à une occurrence de {hasTitle, select, yes {« {title} »} other {cet événement}}",
+    "{actor} vous a invité à une occurrence de {hasTitle, select, yes {« {title} »} other {cet événement}}",
   "calendar.invitation.when":
     "{allDay, select, yes {{start}, toute la journée} other {{start}}}{repeats, select, yes {, récurrent} other {}}",
-  "calendar.invitationMail.cancelled": "Annulation : {title}",
-  "calendar.invitationMail.subject": "Invitation : {title}",
+  "calendar.invitationMail.cancelled": "Annulation : {title}",
+  "calendar.invitationMail.subject": "Invitation : {title}",
   "calendar.locationDisabled": "Les lieux de travail sont désactivés pour votre organisation.",
   "calendar.reconnect.body": "La synchronisation de {account} est suspendue. Reconnectez-vous pour la reprendre.",
   "calendar.reconnect.title": "Reconnecter {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Événement d’agenda}}",
-  "calendar.reminder.when": "{allDay, select, yes {{start}, toute la journée} other {Début : {start}}}",
+  "calendar.reminder.when": "{allDay, select, yes {{start}, toute la journée} other {Début : {start}}}",
   "calendar.syncConflict.address":
     "{dated, select, yes {Occurrence du {occurrence}. } other {}}Pour synchroniser cette réunion, ajoutez une adresse e-mail pour chaque membre invité de l’espace de travail.",
   "calendar.syncConflict.body":

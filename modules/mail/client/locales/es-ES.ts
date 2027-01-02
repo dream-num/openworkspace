@@ -30,7 +30,7 @@ export default {
   "mail.add.back": "Atrás",
   "mail.add.checking": "Comprobando…",
   "mail.add.close": "Cerrar",
-  "mail.add.delegated": "Buzón delegado en ti en Gmail",
+  "mail.add.delegated": "Buzón que te han delegado en Gmail",
   "mail.add.delegatedAddress": "Buzón delegado",
   "mail.add.delegatedHint":
     "Gmail comprueba si el propietario te ha delegado el buzón y si has aceptado. Puedes leer, enviar y eliminar mensajes según los permisos de delegación de Gmail. Figuras como remitente de lo que envías.",
@@ -118,7 +118,7 @@ export default {
   "mail.admin.connectedMailboxes": "Buzones conectados",
   "mail.admin.connectHint": "Una instancia que la organización ya utiliza, accesible mediante HTTPS.",
   "mail.admin.connectHow":
-    "En los ajustes siguientes, cambia «Servidor de correo» a «Conectado» e indica su dirección, administrador y secreto.",
+    "En la configuración siguiente, cambia «Servidor de correo» a «Conectado» e indica su dirección, administrador y secreto.",
   "mail.admin.createMailbox": "Crear y asignar buzón",
   "mail.admin.createShared": "Crear buzón compartido",
   "mail.admin.deliverability.checking": "Comprobando DNS…",
@@ -205,10 +205,10 @@ export default {
   "mail.admin.gateway.enable": "Dirigir el correo saliente externo a través de esta pasarela SMTP",
   "mail.admin.gateway.from": "Dirección del remitente (opcional)",
   "mail.admin.gateway.fromName": "Nombre del remitente (opcional)",
-  "mail.admin.gateway.fromNamePlaceholder": "Workspace Mail",
+  "mail.admin.gateway.fromNamePlaceholder": "Correo del espacio de trabajo",
   "mail.admin.gateway.fromPlaceholder": "no-reply@example.com",
   "mail.admin.gateway.hint":
-    "Dirige todo el correo saliente externo a través de una pasarela de relé SMTP común a la organización.",
+    "Dirige todo el correo saliente externo a través de una pasarela de relé SMTP para toda la organización.",
   "mail.admin.gateway.host": "Host de la pasarela",
   "mail.admin.gateway.hostPlaceholder": "smtp.relay.example.com",
   "mail.admin.gateway.incomplete": "Configuración de la pasarela incompleta",
@@ -241,7 +241,8 @@ export default {
   "mail.admin.membersOf": "Miembros de {address}",
   "mail.admin.microsoftGuide":
     "Configura la aplicación de Microsoft, el inquilino y la URL de retorno. Después, cada miembro autoriza el acceso a su buzón.",
-  "mail.admin.needProvider": "Activa un proveedor y completa sus ajustes a continuación antes de conectar un buzón.",
+  "mail.admin.needProvider":
+    "Activa un proveedor y completa su configuración a continuación antes de conectar un buzón.",
   "mail.admin.nextPage": "Página siguiente",
   "mail.admin.noImapServers": "Aún no se permite ningún servidor IMAP ni SMTP.",
   "mail.admin.noMember": "Ningún miembro coincide",
@@ -271,12 +272,12 @@ export default {
   "mail.admin.providerNeedsApp": "Configura la aplicación OAuth a continuación.",
   "mail.admin.providerNeedsServer": "Permite los siguientes servidores IMAP de entrada y SMTP de salida.",
   "mail.admin.providers": "Servicios donde se puede conectar un buzón",
-  "mail.admin.providerSettings": "Ajustes del proveedor",
+  "mail.admin.providerSettings": "Configuración del proveedor",
   "mail.admin.provisionNew": "Crear un buzón de la organización",
   "mail.admin.read": "Leer",
   "mail.admin.redirectUri": "URI de redirección que debes registrar en Google y Microsoft:",
   "mail.admin.region": "correo almacenado en {region}",
-  "mail.admin.removeMember": "Quitar {name}",
+  "mail.admin.removeMember": "Quitar a {name}",
   "mail.admin.removeShared": "Quitar buzón compartido",
   "mail.admin.requiresServer": "Conecta un servidor de correo operativo para gestionar los buzones de la organización.",
   "mail.admin.retain": "Conservar un buzón",
@@ -310,7 +311,7 @@ export default {
   "mail.admin.rules.title": "Reglas de filtrado de correo de la organización",
   "mail.admin.rules.toggle": "Activar la regla «{name}»",
   "mail.admin.rules.value.reject": "Motivo del rechazo",
-  "mail.admin.rules.value.route": "Dirección de destino de la ruta",
+  "mail.admin.rules.value.route": "Dirección de destino",
   "mail.admin.rules.value.tag": "Etiqueta del asunto",
   "mail.admin.runningTest": "Prueba local en curso",
   "mail.admin.saved": "Cambios guardados.",
@@ -338,8 +339,9 @@ export default {
   "mail.admin.senders": "Direcciones de envío de la organización",
   "mail.admin.sendersHint":
     "Elige un buzón exclusivo en este servidor. La cuenta de servicio podrá enviar correo nuevo cuando lo apruebe el revisor del flujo de trabajo.",
-  "mail.admin.server": "Estado",
-  "mail.admin.serverHint": "Indica si la organización tiene un servidor de correo y si responde ahora.",
+  "mail.admin.server": "Estado del servidor de correo de OWS",
+  "mail.admin.serverHint":
+    "Las organizaciones que solo conectan buzones existentes pueden dejar el servidor de correo de OWS sin configurar.",
   "mail.admin.settings": "Configuración",
   "mail.admin.setupDomain": "Verifica un dominio de tu organización y comprueba la entrega de correo.",
   "mail.admin.setupExternal": "Conecta Gmail, Microsoft 365 o un buzón IMAP como iCloud.",
@@ -363,7 +365,7 @@ export default {
     "Verifica la propiedad del dominio y comprueba si el servidor de correo acepta mensajes para ese dominio.",
   "mail.admin.tabs.external": "Servicios de correo",
   "mail.admin.tabs.externalHelp":
-    "Elige qué proveedores pueden conectar los miembros. Cada miembro inicia sesión en su propio buzón en Correo.",
+    "Gestiona los dominios de correo electrónico, el acceso de proveedores y las conexiones de servidores.",
   "mail.admin.tabs.mailboxes": "Buzones",
   "mail.admin.tabs.mailboxesHelp":
     "Busca un miembro para asignarle un buzón, gestionar direcciones compartidas o traspasar el correo.",
@@ -372,7 +374,7 @@ export default {
     "Copia mensajes antiguos en los buzones de la organización. Las cuentas personales se conectan por separado.",
   "mail.admin.tabs.overview": "Configuración",
   "mail.admin.tabs.overviewHelp":
-    "Elige cómo recibir el correo. Usa tu propio dominio para los buzones de la organización o permite que los miembros conecten cuentas existentes.",
+    "Los empleados pueden usar buzones existentes de la empresa o buzones alojados en OWS. Configura las notificaciones del sistema por separado.",
   "mail.admin.tabs.rules": "Enrutamiento y seguridad",
   "mail.admin.tabs.rulesHelp":
     "Define reglas de entrega, clientes permitidos y políticas de filtrado y de pasarela para el correo de la organización.",
@@ -391,7 +393,7 @@ export default {
   "mail.admin.working": "Funciona",
   "mail.ai.ask.answer": "Respuesta de la IA de Correo",
   "mail.ai.ask.citations": "Fuentes",
-  "mail.ai.ask.openThread": "Conversación: {subject}",
+  "mail.ai.ask.openThread": "Hilo: {subject}",
   "mail.ai.ask.placeholder": "Haz una pregunta sobre este buzón…",
   "mail.ai.ask.placeholderThread": "Haz una pregunta sobre esta conversación…",
   "mail.ai.ask.scope": "Ámbito de la pregunta",
@@ -405,7 +407,7 @@ export default {
   "mail.starters.attachments": "Mostrar solo correos con archivos adjuntos",
   "mail.starters.recent": "Resume mis correos recientes",
   "mail.starters.replies": "¿Qué correos recientes debo responder?",
-  "mail.starters.deadlines": "¿Qué plazos de mis correos están por vencer?",
+  "mail.starters.deadlines": "¿Qué plazos vencen pronto en mis correos?",
   "mail.starters.actions": "Enumera las tareas pendientes de esta conversación",
   "mail.ai.ask.title": "Preguntar sobre el correo",
   "mail.ai.ask.working": "Respondiendo…",
@@ -437,18 +439,18 @@ export default {
   "mail.ai.reply.saveDraft": "Guardar en Borradores",
   "mail.ai.reply.title": "Respuestas sugeridas",
   "mail.ai.reply.working": "Redactando respuestas…",
-  "mail.ai.summary.action": "Resumir conversación",
+  "mail.ai.summary.action": "Resumir hilo",
   "mail.ai.summary.actionItems": "Tareas pendientes",
-  "mail.ai.summary.title": "Resumen de la conversación",
+  "mail.ai.summary.title": "Resumen del hilo",
   "mail.ai.summary.working": "Resumiendo…",
-  "mail.ai.threadActions": "Acciones de la IA de Correo en la conversación",
+  "mail.ai.threadActions": "Acciones de la IA de Correo en el hilo",
   "mail.ai.times.action": "Sugerir horarios de reunión",
   "mail.ai.times.book": "Reservar en Calendario",
   "mail.ai.times.booked": "Reservado · Abrir Calendario",
   "mail.ai.times.booking": "Reservando…",
   "mail.ai.times.calendarChecked": "Disponibilidad comprobada en Calendario",
   "mail.ai.times.defaultTitle": "Reunión creada desde un correo",
-  "mail.ai.times.eventDescription": "Programada desde la conversación: {subject}",
+  "mail.ai.times.eventDescription": "Programada desde el hilo de correo: {subject}",
   "mail.ai.times.insertReply": "Insertar horarios en la respuesta",
   "mail.ai.times.meta": "{minutes, number} min · {zone}",
   "mail.ai.times.none": "No se han encontrado huecos en los próximos días.",
@@ -460,14 +462,14 @@ export default {
   "mail.ai.tone.professional": "Profesional",
   "mail.ai.unavailable":
     "El asistente de IA de Correo no está disponible. Un administrador puede activarlo en Administración › Aplicaciones › Modelos y políticas de IA.",
-  "mail.aiDisclosure.containsAi": "Contiene contenido generado por IA",
+  "mail.aiDisclosure.containsAi": "Incluye contenido generado por IA",
   "mail.aiDisclosure.sentByAi": "Generado por IA y enviado por el asistente de IA",
   "mail.aliases.help":
     "Los mensajes enviados a estos alias se entregan en {mailbox}. Los administradores gestionan los alias en Administración › Aplicaciones › Correo.",
   "mail.aliases.list": "Alias del buzón",
   "mail.aliases.none": "Este buzón no tiene alias asignados.",
   "mail.aliases.title": "Mis alias",
-  "mail.anchor.moved": "Este pasaje se ha movido.",
+  "mail.anchor.moved": "Este fragmento se ha movido.",
   "mail.anchor.unavailable.deleted": "La ubicación de origen no está disponible. Se ha eliminado este mensaje.",
   "mail.anchor.unavailable.notFound":
     "La ubicación de origen no está disponible. No se ha encontrado el fragmento citado en este mensaje.",
@@ -660,7 +662,8 @@ export default {
   "mail.folder.spam": "Spam",
   "mail.folder.trash": "Papelera",
   "mail.import.again": "Volver a ejecutar",
-  "mail.import.allowedHost": "Tu organización debe permitir las conexiones IMAP a {host} en los ajustes de Correo.",
+  "mail.import.allowedHost":
+    "Tu organización debe permitir las conexiones IMAP a {host} en la configuración de Correo.",
   "mail.import.authentication": "Método de inicio de sesión",
   "mail.import.authorize": "Autorizar esta importación con {service}",
   "mail.import.authorizeAgain":
@@ -936,7 +939,7 @@ export default {
   "mail.routing.department": "Departamento",
   "mail.routing.departmentHint": "Se aplica a los buzones personales de este departamento y sus subdepartamentos.",
   "mail.routing.distributionOff":
-    "La distribución está desactivada. Actívala en los ajustes del grupo para que los miembros reciban copias.",
+    "La distribución está desactivada. Actívala en la configuración del grupo para que los miembros reciban copias.",
   "mail.routing.distributionOn":
     "Cuando el grupo acepta un mensaje, los miembros suscritos con buzón local reciben una copia. La tabla muestra los permisos guardados.",
   "mail.routing.domainError":
@@ -1015,7 +1018,7 @@ export default {
     "Se comprueban el mensaje original y sus destinatarios. No basta con que el asunto empiece por «Re:».",
   "mail.routing.replySender": "Responder al remitente",
   "mail.routing.request":
-    "@admin-group-mail Revisa el correo externo de {scope} ({target}). Explica quién puede enviar y recibir, adónde llegan las respuestas y qué reglas se aplican. Muestra antes cualquier cambio propuesto. No cambies ajustes ni envíes correos.",
+    "@admin-group-mail Revisa el correo externo de {scope} ({target}). Explica quién puede enviar y recibir, adónde llegan las respuestas y qué reglas se aplican. Muestra antes cualquier cambio propuesto. No cambies la configuración ni envíes correos.",
   "mail.routing.reset": "Restablecer",
   "mail.routing.reviewUnavailable":
     "No se han podido verificar los permisos de los miembros. Revisa el acceso en el directorio de grupos.",
@@ -1068,7 +1071,7 @@ export default {
   "mail.services.match": "Los MX coinciden. Confirma la recepción en el buzón de prueba.",
   "mail.services.mismatch": "Comprueba los destinos MX y la propagación del DNS antes de retirar el servicio anterior.",
   "mail.services.name": "Nombre del servicio",
-  "mail.services.observed": "Registros MX actuales {records}",
+  "mail.services.observed": "Registros MX actuales: {records}",
   "mail.services.pause": "Bloquear envío externo",
   "mail.services.pending": "Revisar configuración",
   "mail.services.primary": "Principal",
@@ -1095,7 +1098,7 @@ export default {
   "mail.setup.accepted": "El relé SMTP ha aceptado el mensaje. Comprueba la bandeja de entrada de {to}.",
   "mail.setup.access": "Permitir el acceso desde clientes de correo",
   "mail.setup.addDomain": "Añadir dominio",
-  "mail.setup.advanced": "Ajustes avanzados",
+  "mail.setup.advanced": "Configuración avanzada",
   "mail.setup.alibaba": "Alibaba Mail",
   "mail.setup.allowBoth": "Permite a los empleados enviar, recibir e importar correo a través de estos servidores.",
   "mail.setup.allowed": "Servidores permitidos · {hosts}",
@@ -1194,7 +1197,7 @@ export default {
   "mail.setup.internalHint":
     "No hace falta cambiar los registros MX. Se mantienen los permisos de envío y las excepciones individuales.",
   "mail.setup.internalTitle": "Valor predeterminado de la organización",
-  "mail.setup.intro": "Configura buzones de empleados o notificaciones del sistema.",
+  "mail.setup.intro": "Conecta buzones existentes o aloja el correo de los empleados en OWS.",
   "mail.setup.invalidPreset": "Comprueba que ambos hosts estén permitidos y usen TLS o STARTTLS.",
   "mail.setup.keep": "Tu proveedor sigue recibiendo el correo. No hace falta cambiar los registros MX.",
   "mail.setup.keepMx": "Conserva los registros MX actuales. Este ajuste solo limita lo que recibe OWS.",
@@ -1267,10 +1270,10 @@ export default {
   "mail.setup.scanHelp":
     "OWS solicita a tus servicios que analicen el correo entrante. Rspamd detecta spam y ClamAV busca software malicioso.",
   "mail.setup.scanHint": "Conecta los analizadores a través de una red privada.",
-  "mail.setup.scannerConfig": "Ajustes avanzados · Configuración de los analizadores",
+  "mail.setup.scannerConfig": "Configuración avanzada · Configuración de los analizadores",
   "mail.setup.sender": "Elegir remitente y ruta",
   "mail.setup.senderHint":
-    "En «Correo del espacio de trabajo», elige el servidor de OWS o un relé SMTP independiente y define allí el nombre y la dirección del remitente. Los ajustes de entrega de los empleados no cambian.",
+    "En «Correo del espacio de trabajo», elige el servidor de OWS o un relé SMTP independiente y define allí el nombre y la dirección del remitente. La configuración de entrega de los empleados no cambia.",
   "mail.setup.sendTest":
     "En «Correo del espacio de trabajo», envía una prueba a una dirección que controles y confirma la recepción. Actualiza esta página para comprobar el estado del remitente.",
   "mail.setup.smtp": "Configuración de SMTP",
@@ -1312,7 +1315,7 @@ export default {
   "mail.signature.missing": "El borrador se ha abierto sin firma. {reason}",
   "mail.signature.text": "Texto de la firma",
   "mail.signature.title": "Firma",
-  "mail.sync.advanced": "Ajustes avanzados de sincronización",
+  "mail.sync.advanced": "Configuración avanzada de sincronización",
   "mail.sync.alerts": "Recibir notificaciones con Correo cerrado",
   "mail.sync.days": "{count, plural, one {# día} other {# días}}",
   "mail.sync.mode": "Modo de sincronización",
@@ -1324,12 +1327,12 @@ export default {
     "Solo se guardan temporalmente en caché los resúmenes recientes y los mensajes que abres. Puedes seguir buscando correos antiguos. Los adjuntos no se guardan en caché.",
   "mail.sync.window": "Guardar en caché el correo reciente",
   "mail.undo.help": "Correo espera este tiempo antes de entregar el mensaje.",
-  "mail.undo.inherit": "Usar el ajuste de la organización ({seconds} s)",
+  "mail.undo.inherit": "Usar la configuración de la organización ({seconds} s)",
   "mail.undo.locked": "Definido por tu organización: {reason}",
   "mail.undo.period": "Plazo de cancelación",
   "mail.undo.seconds": "{seconds, plural, one {# segundo} other {# segundos}}",
   "mail.undo.sessionChanged":
-    "Ha cambiado tu espacio de trabajo o tu cuenta. Vuelve a cargar Correo para editar estos ajustes.",
+    "Ha cambiado tu espacio de trabajo o tu cuenta. Vuelve a cargar Correo para editar esta configuración.",
   "mail.undo.title": "Deshacer el envío",
   "mail.vacation.filter":
     "Un filtro de correo activo controla la entrega. Cambia esa regla antes de editar las respuestas automáticas por vacaciones.",
@@ -1342,7 +1345,7 @@ export default {
   "mail.vacation.reload": "Recargar configuración",
   "mail.vacation.rich": "Este buzón usa una respuesta con formato. Puedes activarla o desactivarla aquí.",
   "mail.vacation.save": "Guardar cambios",
-  "mail.vacation.title": "Respuesta automática por vacaciones",
+  "mail.vacation.title": "Respuesta automática",
   "mail.vacation.zone":
     "Las fechas usan la zona horaria {zone}. Deja en blanco el último día para seguir enviando respuestas hasta que las desactives.",
   "mail.web.addMailbox": "Añadir otro buzón",
@@ -1415,7 +1418,7 @@ export default {
   "mail.web.notSyncedYet": "Aún sin sincronizar",
   "mail.web.older": "Más antiguos",
   "mail.web.range": "{first}–{last} de {total}",
-  "mail.web.readOnly": "Puedes leer los mensajes de este buzón, pero no enviarlos desde él.",
+  "mail.web.readOnly": "Puedes leer los mensajes de este buzón, pero no enviar correo desde él.",
   "mail.web.receivedAt": "Recibido el {time}",
   "mail.web.reconnect": "Volver a conectar",
   "mail.web.reconnectNeeded": "Volver a conectar",

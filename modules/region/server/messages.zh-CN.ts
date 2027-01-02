@@ -19,11 +19,11 @@ export default {
   "region.policy.moving": "组织正在迁移至区域 {region}。切换完成前不会存储、处理或发送组织数据。",
   "region.policy.unspecified": "组织的数据驻留策略限制了发送目的地，但此操作没有指定目的地。",
   "region.policy.send":
-    "组织数据不可发送至{kind, select, region {区域 {target}} other {{target}}}。{outside, select, yes {驻留策略允许的目的地为 {permitted}。} other {驻留策略不允许向外部发送数据。}}",
+    "组织数据不可发送至{kind, select, region {区域 {target}} other { {target}}}。{outside, select, yes {驻留策略允许的目的地为 {permitted}。} other {驻留策略不允许向外部发送数据。}}",
   "region.policy.home":
     "组织数据位于区域 {region}，本部署位于区域 {home}，无法在此{action, select, store {存储} other {处理}}组织数据。",
   "region.policy.restricted":
-    "不可在区域 {region} {action, select, store {存储} other {处理}}组织数据。驻留策略仅允许所属区域 {own}{otherRegions, select, yes {和 {permitted}} other {}}。",
+    "不可在区域 {region} {action, select, store {存储} other {处理}}组织数据。驻留策略仅允许所属区域 {own}{otherRegions, select, yes { 和 {permitted}} other {}}。",
   "region.policy.unavailable":
     "无法检查组织数据允许{action, select, store {存储的位置} process {处理的位置} other {发送的目的地}}，操作已停止。{reason}",
   "region.operations.icu": "运行环境支持全部 {count, number} 种界面语言的格式（ICU {version}）。",
@@ -35,10 +35,10 @@ export default {
   "region.operations.languages": "{count, number} 种界面语言中，有 {missing, number} 种的译文待校审。",
   "region.operations.complete": "所有界面语言均有对应译文。",
   "region.operations.fonts": "此服务器未注册字体集，尚未管理中文、日文、韩文和阿拉伯文所用的字体及版本。",
-  "region.operations.providerFailure": "{modules} 无法说明其提供商在哪里存储和处理数据。{reason}",
-  "region.operations.providers": "{count, number} 个提供商已声明数据存储和处理位置。",
-  "region.operations.none": "没有模块声明使用工作区自有存储之外的提供商。",
-  "region.operations.residency": "数据驻留检查运行正常。政策来自 {keys}。",
+  "region.operations.providerFailure": "{modules} 无法说明其提供方在哪里存储和处理数据。{reason}",
+  "region.operations.providers": "{count, number} 个提供方已声明数据存储和处理位置。",
+  "region.operations.none": "没有模块声明使用工作区自有存储之外的提供方。",
+  "region.operations.residency": "数据驻留检查运行正常。策略读取自 {keys}。",
   "region.operations.residencyFailure": "无法执行数据驻留检查，已暂停存储、处理或发送组织数据的工作。{reason}",
   "region.operations.moves": "可将组织迁往其他区域。",
   "region.operations.noMoves": "此部署仅运行一个区域。可以制定迁移计划，但无法启动迁移。",

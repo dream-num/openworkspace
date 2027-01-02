@@ -1,9 +1,10 @@
 export default {
   "region.finding.blocked": "No es pot iniciar el pla: {findings}",
   "region.finding.elsewhere":
-    "Les dades són a {source} i aquest desplegament a {home}. Demana el trasllat des del desplegament que conté les dades.",
+    "Les dades d’aquesta organització són a la regió {source}, i aquest desplegament és a la regió {home}. El trasllat s’ha de sol·licitar des del desplegament que conté les dades.",
   "region.finding.idle": "No hi ha tasques en curs a l’organització.",
-  "region.finding.missing": "Falta registrar l’emmagatzematge necessari a {target}: {storage}.",
+  "region.finding.missing":
+    "La regió {target} no està registrada per emmagatzemar {storage}, que l’organització necessita sigui on sigui.",
   "region.finding.none": "Cap proveïdor ha indicat on desa o processa les dades.",
   "region.finding.outside":
     "Després del trasllat, la política de residència no permetria aquests proveïdors: {providers}.",
@@ -14,10 +15,11 @@ export default {
   "region.finding.source": "Les dades de l’organització són aquí, a {source}.",
   "region.finding.target": "Emmagatzematge a la regió {target}: {storage}.",
   "region.finding.tasks":
-    "Tasques en curs: {count, plural, other {#}}. Es posaran en pausa durant el canvi i es reprendran després.",
+    "{count, plural, one {Hi ha # tasca de l’organització en curs. Es posarà en pausa durant el canvi i es reprendrà després.} other {Hi ha # tasques de l’organització en curs. Es posaran en pausa durant el canvi i es reprendran després.}}",
   "region.finding.transport":
     "Aquest desplegament d’una sola regió no permet transferències entre regions. Cada regió necessita una cel·la amb emmagatzematge propi.",
-  "region.finding.unregistered": "Un administrador del desplegament ha de registrar primer la regió {target}.",
+  "region.finding.unregistered":
+    "La regió {target} no està registrada. Un administrador del desplegament l’ha de registrar primer.",
   "region.operations.complete": "Tots els idiomes de la interfície tenen textos propis.",
   "region.operations.fallback":
     "L’entorn d’execució no admet els formats de {tags}. Els nombres i les dates fan servir formats alternatius. Executa Node.js amb ICU complet.",
@@ -45,7 +47,7 @@ export default {
   "region.operations.zoneFailure":
     "Els fusos horaris no són fiables aquí ({reason}). S’aturen els horaris i terminis que en depenen.",
   "region.policy.home":
-    "Les dades són a {region} i aquest desplegament a {home}. Aquí no es poden {action, select, store {emmagatzemar} other {processar}} les dades.",
+    "Les dades de l’organització són a la regió {region} i aquest desplegament és la regió {home}. Aquí no se’n pot {action, select, store {emmagatzemar} other {processar}} res.",
   "region.policy.moving":
     "L’organització es trasllada a la regió {region}. No es desen, processen ni envien dades fins que acabi el canvi.",
   "region.policy.restricted":

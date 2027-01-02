@@ -28,7 +28,7 @@ export default {
   },
   "ja-JP": {
     "media.backgroundRemoval": {
-      name: "画像の背景の削除",
+      name: "画像の背景を削除",
       description:
         "画像エディタで被写体を残して背景を削除します。いつでも元の画像に戻せます。切り取った部分を除く表示中の画像と、残す対象の任意の説明を選択した画像モデルに送信します。",
     },
@@ -47,38 +47,38 @@ export default {
     "media.imageEditing": {
       name: "프롬프트로 이미지 편집",
       description:
-        "설명에 따라 이미지 전체 또는 선택한 영역만 수정합니다. 영역 밖은 유지되며 원본을 복원할 수 있습니다. 잘라낸 부분을 제외한 현재 이미지와 설명을 선택한 이미지 모델로 보냅니다.",
+        "이미지 편집기에서 설명에 따라 이미지 전체 또는 선택한 영역만 수정합니다. 영역 밖은 유지되며 언제든 원본을 복원할 수 있습니다. 잘라낸 부분을 제외한 현재 이미지와 설명을 선택한 이미지 모델로 보냅니다.",
     },
   },
   "fr-FR": {
     "media.backgroundRemoval": {
       name: "Suppression de l’arrière-plan des images",
       description:
-        "Retire l’arrière-plan dans l’éditeur en gardant le sujet. L’original reste récupérable. Envoie au modèle choisi l’image affichée sans les parties rognées et, au choix, une description du sujet à conserver.",
+        "Retire l’arrière-plan dans l’éditeur d’images tout en conservant le sujet. L’image d’origine est conservée et peut être rétablie à tout moment. Envoie au modèle choisi l’image affichée, sans les parties recadrées, ainsi qu’une description facultative du sujet.",
     },
     "media.imageEditing": {
-      name: "Retouche d’image par consigne",
+      name: "Retouche d’image par instruction",
       description:
-        "Modifie toute l’image ou la zone décrite sans toucher au reste. L’original reste récupérable. Envoie au modèle choisi la description et l’image affichée sans les parties rognées.",
+        "Modifie l’image entière ou la zone sélectionnée selon la description de l’utilisateur, sans toucher au reste. L’image d’origine est conservée et peut être rétablie à tout moment. Envoie au modèle d’image choisi l’image affichée, sans les parties recadrées, ainsi que la description.",
     },
   },
   "de-DE": {
     "media.backgroundRemoval": {
       name: "Bildhintergrund entfernen",
       description:
-        "Entfernt im Bildeditor den Hintergrund und behält das Motiv bei. Das Original bleibt wiederherstellbar. Sendet das sichtbare Bild ohne abgeschnittene Teile und optional eine Beschreibung des Motivs an das gewählte Bildmodell.",
+        "Entfernt im Bildeditor den Hintergrund und behält das Motiv bei. Das Original bleibt erhalten und lässt sich jederzeit wiederherstellen. Sendet das sichtbare Bild ohne abgeschnittene Teile und optional eine Beschreibung des Motivs an das gewählte Bildmodell.",
     },
     "media.imageEditing": {
       name: "Bilder per Texteingabe bearbeiten",
       description:
-        "Bearbeitet nach Beschreibung das ganze Bild oder nur die Auswahl. Der Rest bleibt unverändert, das Original wiederherstellbar. Sendet das sichtbare Bild ohne abgeschnittene Teile und die Beschreibung an das gewählte Bildmodell.",
+        "Bearbeitet nach Beschreibung das ganze Bild oder nur die Auswahl. Der Rest bleibt unverändert, und das Original lässt sich jederzeit wiederherstellen. Sendet das sichtbare Bild ohne abgeschnittene Teile und die Beschreibung an das gewählte Bildmodell.",
     },
   },
   "es-ES": {
     "media.backgroundRemoval": {
       name: "Quitar el fondo de las imágenes",
       description:
-        "Quita el fondo en el editor y conserva el sujeto. Puedes recuperar el original. Envía al modelo elegido la imagen visible sin las partes recortadas y, si se desea, una descripción de lo que se debe conservar.",
+        "Quita el fondo en el editor y conserva el sujeto. Puedes recuperar el original. Envía al modelo elegido la imagen visible sin las partes recortadas y, si quieres, una descripción de lo que debe conservarse.",
     },
     "media.imageEditing": {
       name: "Editar imágenes con instrucciones",
@@ -102,7 +102,7 @@ export default {
     "media.backgroundRemoval": {
       name: "Rimozione dello sfondo delle immagini",
       description:
-        "Rimuove lo sfondo nell’editor mantenendo il soggetto. L’originale resta ripristinabile. Invia al modello scelto l’immagine visibile senza le parti ritagliate e la descrizione facoltativa del soggetto da tenere.",
+        "Rimuove lo sfondo nell’editor mantenendo solo il soggetto; l’originale resta sempre ripristinabile. Invia al modello di immagini scelto l’immagine visibile (escluse le parti ritagliate) e l’eventuale descrizione del soggetto.",
     },
     "media.imageEditing": {
       name: "Modifica immagini con istruzioni",
@@ -138,48 +138,48 @@ export default {
     "media.backgroundRemoval": {
       name: "Usuwanie tła obrazów",
       description:
-        "Usuwa tło w edytorze, zachowując obiekt. Można przywrócić oryginał. Wysyła do wybranego modelu widoczny obraz bez przyciętych fragmentów i opcjonalny opis tego, co zachować.",
+        "Usuwa tło w edytorze obrazów, pozostawiając sam obiekt. Oryginał zostaje zachowany i można go w każdej chwili przywrócić. Wysyła do wybranego modelu widoczny obraz (bez przyciętych fragmentów) oraz opcjonalny opis obiektu.",
     },
     "media.imageEditing": {
-      name: "Edycja obrazów za pomocą polecenia",
+      name: "Edycja obrazów na podstawie opisu",
       description:
-        "Zmienia cały obraz lub tylko zaznaczenie zgodnie z opisem. Reszta pozostaje bez zmian i można przywrócić oryginał. Wysyła do modelu opis oraz widoczny obraz bez przyciętych fragmentów.",
+        "Zmienia cały obraz lub zaznaczony fragment zgodnie z opisem. Reszta pozostaje bez zmian, a oryginał można w każdej chwili przywrócić. Wysyła do modelu obrazów opis oraz widoczny obraz (bez przyciętych fragmentów).",
     },
   },
   "sk-SK": {
     "media.backgroundRemoval": {
       name: "Odstránenie pozadia obrázkov",
       description:
-        "Odstráni pozadie v editore a zachová hlavný objekt. Originál sa dá obnoviť. Vybranému modelu odošle zobrazený obrázok bez orezaných častí a voliteľný opis toho, čo ponechať.",
+        "Odstráni pozadie v editore a zachová hlavný objekt. Originál sa dá obnoviť. Vybranému obrazovému modelu odošle zobrazený obrázok bez orezaných častí a voliteľný opis toho, čo ponechať.",
     },
     "media.imageEditing": {
       name: "Úprava obrázkov pomocou pokynu",
       description:
-        "Upraví celý obrázok alebo iba výber podľa opisu. Zvyšok ostáva nezmenený a originál sa dá obnoviť. Vybranému modelu odošle opis a zobrazený obrázok bez orezaných častí.",
+        "Upraví celý obrázok alebo iba výber podľa opisu. Zvyšok ostáva nezmenený a originál sa dá obnoviť. Vybranému obrazovému modelu odošle opis a zobrazený obrázok bez orezaných častí.",
     },
   },
   "id-ID": {
     "media.backgroundRemoval": {
       name: "Penghapusan latar belakang gambar",
       description:
-        "Menghapus latar belakang di editor dan menjaga subjek. Gambar asli dapat dipulihkan. Mengirim gambar yang terlihat tanpa bagian yang dipangkas serta deskripsi opsional bagian yang dipertahankan ke model gambar terpilih.",
+        "Menghapus latar belakang gambar di editor dan mempertahankan subjeknya. Gambar asli tetap tersimpan dan dapat dipulihkan kapan saja. Mengirim gambar yang ditampilkan (tanpa bagian yang dipangkas) serta deskripsi opsional subjek ke model gambar yang dipilih.",
     },
     "media.imageEditing": {
       name: "Edit gambar dengan perintah",
       description:
-        "Mengedit seluruh gambar atau hanya area terpilih sesuai deskripsi. Bagian lain tetap sama dan gambar asli dapat dipulihkan. Mengirim deskripsi dan gambar yang terlihat tanpa bagian yang dipangkas ke model terpilih.",
+        "Mengedit seluruh gambar atau area yang dipilih sesuai deskripsi pengguna. Bagian lainnya tetap sama, dan gambar asli tetap tersimpan serta dapat dipulihkan. Mengirim deskripsi dan gambar yang ditampilkan (tanpa bagian yang dipangkas) ke model yang dipilih.",
     },
   },
   "vi-VN": {
     "media.backgroundRemoval": {
       name: "Xóa nền ảnh",
       description:
-        "Xóa nền trong trình chỉnh sửa và giữ chủ thể. Có thể khôi phục ảnh gốc. Gửi ảnh đang hiển thị, không gồm phần đã cắt, cùng mô tả tùy chọn về phần cần giữ đến mô hình đã chọn.",
+        "Xóa nền ảnh trong trình chỉnh sửa và chỉ giữ lại chủ thể; ảnh gốc được giữ nguyên để bạn khôi phục bất cứ lúc nào. Hệ thống sẽ gửi ảnh đang hiển thị (không gồm phần đã cắt) cùng mô tả tùy chọn về chủ thể tới mô hình hình ảnh đã chọn.",
     },
     "media.imageEditing": {
       name: "Chỉnh sửa ảnh bằng câu lệnh",
       description:
-        "Sửa toàn ảnh hoặc chỉ vùng chọn theo mô tả. Phần còn lại giữ nguyên và có thể phục hồi ảnh gốc. Gửi mô tả và ảnh đang hiển thị, không gồm phần đã cắt, đến mô hình đã chọn.",
+        "Chỉnh sửa toàn bộ ảnh hoặc vùng đã chọn theo mô tả của bạn; phần còn lại giữ nguyên và ảnh gốc được giữ lại để bạn khôi phục bất cứ lúc nào. Hệ thống sẽ gửi ảnh đang hiển thị (không gồm phần đã cắt) cùng mô tả của bạn tới mô hình hình ảnh đã chọn.",
     },
   },
   "ar-SA": {
@@ -198,12 +198,12 @@ export default {
     "media.backgroundRemoval": {
       name: "حذف پس‌زمینهٔ تصویر",
       description:
-        "در ویرایشگر، پس‌زمینه را حذف و سوژه را حفظ می‌کند. بازیابی اصل تصویر ممکن است. تصویر نمایش‌داده‌شده را بدون بخش‌های بریده‌شده و با توضیح اختیاری سوژه برای مدل تصویری انتخابی می‌فرستد.",
+        "در ویرایشگر تصویر، پس‌زمینه را حذف و سوژه را حفظ می‌کند؛ تصویر اصلی نگه داشته می‌شود و هر زمان می‌توانید آن را بازیابی کنید. تصویر نمایش‌داده‌شده (بدون بخش‌های برش‌خورده) و توضیح اختیاری سوژه را به مدل تصویر انتخابی می‌فرستد.",
     },
     "media.imageEditing": {
       name: "ویرایش تصویر با دستور",
       description:
-        "طبق توضیحات، همهٔ تصویر یا فقط بخش انتخابی را ویرایش می‌کند. بیرون انتخاب تغییری نمی‌کند و اصل تصویر قابل بازیابی است. توضیحات و تصویر نمایان را بدون قسمت‌های بریده‌شده به مدل انتخابی می‌فرستد.",
+        "در ویرایشگر تصویر، کل تصویر یا بخش انتخاب‌شده را مطابق شرح کاربر ویرایش می‌کند؛ بخش‌های بیرون از ناحیهٔ انتخاب‌شده بدون تغییر می‌مانند و تصویر اصلی نیز حفظ می‌شود و هر زمان قابل بازیابی است. تصویر نمایش‌داده‌شده (بدون قسمت‌های برش‌خورده) و شرح کاربر را به مدل تصویر انتخابی می‌فرستد.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

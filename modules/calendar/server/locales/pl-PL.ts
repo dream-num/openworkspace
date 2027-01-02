@@ -2,16 +2,16 @@ export default {
   "calendar.bookMail.account": "Zarządzaj za pomocą zweryfikowanego konta obszaru roboczego:",
   "calendar.bookMail.by": "Osoba rezerwująca",
   "calendar.bookMail.cancel": "Spotkanie odwołane",
-  "calendar.bookMail.cancelled": "{title} — spotkanie odwołane",
+  "calendar.bookMail.cancelled": "{title} – spotkanie odwołane",
   "calendar.bookMail.change": "Aby zmienić termin, użyj pierwotnej wiadomości e-mail z potwierdzeniem.",
-  "calendar.bookMail.confirmation": "{title} — potwierdzenie rezerwacji",
+  "calendar.bookMail.confirmation": "{title} – potwierdzenie rezerwacji",
   "calendar.bookMail.guest": "Zarządzaj za pomocą prywatnego linku dla gościa:",
   "calendar.bookMail.heading": "Przypomnienie o spotkaniu",
   "calendar.bookMail.join": "Zaloguj się, aby dołączyć przez Open Meet:",
   "calendar.bookMail.passcode": "Kod dostępu do spotkania: {password}",
   "calendar.bookMail.privacy":
     "Zachowaj tę wiadomość dla siebie. Każdy, kto ma link dla gościa, może odwołać spotkanie.",
-  "calendar.bookMail.reminder": "{title} — przypomnienie o spotkaniu",
+  "calendar.bookMail.reminder": "{title} – przypomnienie o spotkaniu",
   "calendar.bookMail.visitorReminder":
     "Aby dołączyć bez logowania, użyj prywatnego linku do spotkania i kodu dostępu z potwierdzenia rezerwacji.",
   "calendar.import.booking": "Rezerwacja hotelu",
@@ -22,9 +22,9 @@ export default {
   "calendar.import.hotel": "Pobyt w hotelu",
   "calendar.import.invitation": "Zaproszenie z kalendarza",
   "calendar.import.reservation": "Rezerwacja",
-  "calendar.import.stay": "Pobyt w {hotel}",
+  "calendar.import.stay": "Pobyt: {hotel}",
   "calendar.insightsDisabled":
-    "W Twojej organizacji wyłączono analizę czasu. Administrator może ją włączyć w sekcji Administracja › Aplikacje › Kalendarz.",
+    "W Twojej organizacji wyłączono funkcję Statystyki czasu. Administrator może ją włączyć w sekcji Administracja › Aplikacje › Kalendarz.",
   "calendar.invitation.cancelled": "{actor} odwołuje {hasTitle, select, yes {„{title}”} other {wydarzenie}}",
   "calendar.invitation.cancelledOccurrence":
     "{actor} odwołuje jedno wystąpienie wydarzenia {hasTitle, select, yes {„{title}”} other {w kalendarzu}}",
@@ -39,9 +39,9 @@ export default {
     "{allDay, select, yes {{start}, cały dzień} other {{start}}}{repeats, select, yes {, cyklicznie} other {}}",
   "calendar.invitationMail.cancelled": "Odwołano: {title}",
   "calendar.invitationMail.subject": "Zaproszenie: {title}",
-  "calendar.locationDisabled": "W Twojej organizacji wyłączono lokalizacje pracy.",
+  "calendar.locationDisabled": "W Twojej organizacji wyłączono miejsca pracy.",
   "calendar.reconnect.body": "Synchronizacja konta {account} jest wstrzymana. Zaloguj się ponownie, aby ją wznowić.",
-  "calendar.reconnect.title": "Połącz ponownie z {calendar}",
+  "calendar.reconnect.title": "Połącz ponownie: {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Wydarzenie w kalendarzu}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, cały dzień} other {Początek: {start}}}",
   "calendar.syncConflict.address":
@@ -58,6 +58,6 @@ export default {
     "Konflikt synchronizacji kalendarza · {named, select, yes {{title}} other {Spotkanie bez tytułu}}",
   "calendar.refusal.calendar": "Nie ma takiego kalendarza lub nie został Ci udostępniony.",
   "calendar.refusal.event": "Nie ma takiego wydarzenia lub nie możesz go zobaczyć.",
-  "calendar.refusal.resource": "Tej sali lub zasobu nie można już zarezerwować. Wybierz coś innego.",
+  "calendar.refusal.resource": "Tej sali ani tego zasobu nie można już zarezerwować. Wybierz inną opcję.",
   "calendar.refusal.external": "Nie połączono jeszcze zewnętrznego kalendarza.",
 };

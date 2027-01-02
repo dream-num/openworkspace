@@ -63,7 +63,7 @@ export default {
       dateFormat: "Format daty",
       multiline: "Zezwalaj na podziały wierszy",
       temporary: "Usuń po edycji",
-      resetPlaceholder: "Resetuj symbol zastępczy",
+      resetPlaceholder: "Resetuj tekst zastępczy",
       properties: "Właściwości",
     },
     properties: {

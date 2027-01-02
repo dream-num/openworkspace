@@ -1,21 +1,23 @@
 export default {
   "region.finding.blocked": "Nie można uruchomić planu: {findings}",
   "region.finding.elsewhere":
-    "Dane znajdują się w regionie {source}, a to wdrożenie w {home}. Zleć przeniesienie we wdrożeniu przechowującym dane.",
+    "Dane tej organizacji znajdują się w regionie {source}, a to wdrożenie działa w regionie {home}. Przeniesienie należy zlecić we wdrożeniu przechowującym dane.",
   "region.finding.idle": "W organizacji nie ma zadań w toku.",
   "region.finding.missing": "W regionie {target} nie zarejestrowano wymaganego magazynu: {storage}.",
   "region.finding.none": "Żaden dostawca nie określił miejsca przechowywania ani przetwarzania danych.",
-  "region.finding.outside": "Po przeniesieniu zasady lokalizacji wykluczą tych dostawców: {providers}.",
+  "region.finding.outside":
+    "Po przeniesieniu zasady lokalizacji danych nie zezwolą na korzystanie z następujących dostawców: {providers}.",
   "region.finding.policy": "Zasady lokalizacji zezwalają na przechowywanie danych w regionie {target}.",
   "region.finding.providers": "Po przeniesieniu wszyscy dostawcy nadal będą zgodni z zasadami lokalizacji danych.",
   "region.finding.same": "Organizacja już należy do regionu {target}.",
   "region.finding.source": "Dane organizacji są tutaj, w regionie {source}.",
   "region.finding.target": "Magazyny w regionie {target}: {storage}.",
   "region.finding.tasks":
-    "Liczba zadań w toku: {count, plural, other {#}}. Zostaną wstrzymane na czas przełączenia, a potem wznowione.",
+    "{count, plural, one {# zadanie organizacji jest w toku. Zostanie wstrzymane na czas przełączenia, a potem wznowione.} few {# zadania organizacji są w toku. Zostaną wstrzymane na czas przełączenia, a potem wznowione.} many {# zadań organizacji jest w toku. Zostaną wstrzymane na czas przełączenia, a potem wznowione.} other {# zadania organizacji jest w toku. Zostanie wstrzymane na czas przełączenia, a potem wznowione.}}",
   "region.finding.transport":
     "To wdrożenie ma jeden region i nie obsługuje transferu między regionami. Każdy region wymaga osobnej komórki z własnym magazynem.",
-  "region.finding.unregistered": "Administrator wdrożenia musi najpierw zarejestrować region {target}.",
+  "region.finding.unregistered":
+    "Region {target} nie jest zarejestrowany. Administrator wdrożenia musi go najpierw zarejestrować.",
   "region.operations.complete": "Każdy język interfejsu ma własne teksty.",
   "region.operations.fallback":
     "Środowisko nie obsługuje formatów {tags}. Liczby i daty używają formatów zastępczych. Uruchom Node.js z pełnym ICU.",
@@ -32,7 +34,7 @@ export default {
   "region.operations.providerFailure":
     "Nie udało się uzyskać od {modules} informacji o miejscu przechowywania i przetwarzania danych przez dostawców. {reason}",
   "region.operations.providers":
-    "Liczba dostawców, którzy wskazali miejsce przechowywania i przetwarzania danych: {count, number}.",
+    "{count, plural, one {# dostawca wskazał miejsce przechowywania i przetwarzania danych.} few {# dostawców wskazało miejsce przechowywania i przetwarzania danych.} many {# dostawców wskazało miejsce przechowywania i przetwarzania danych.} other {# dostawcy wskazało miejsce przechowywania i przetwarzania danych.}}",
   "region.operations.residency": "Kontrola lokalizacji danych odpowiada. Zasady są odczytywane z {keys}.",
   "region.operations.residencyFailure":
     "Nie można sprawdzić lokalizacji danych. Zadania zapisujące, przetwarzające lub wysyłające dane organizacji zostają wstrzymane. {reason}",
@@ -43,11 +45,11 @@ export default {
   "region.operations.zoneFailure":
     "Dane stref czasowych są niewiarygodne ({reason}). Obsługa zależnych od nich harmonogramów i terminów zostaje wstrzymana.",
   "region.policy.home":
-    "Dane organizacji znajdują się w regionie {region}, a to wdrożenie w {home}. Tutaj nie można {action, select, store {przechowywać} other {przetwarzać}} danych.",
+    "Dane tej organizacji znajdują się w regionie {region}, a to wdrożenie działa w regionie {home}. Tutaj nie można {action, select, store {przechowywać} other {przetwarzać}} jej danych.",
   "region.policy.moving":
     "Trwa przenoszenie organizacji do regionu {region}. Do zakończenia przełączenia dane nie będą zapisywane, przetwarzane ani wysyłane.",
   "region.policy.restricted":
-    "Nie można {action, select, store {przechowywać} other {przetwarzać}} danych organizacji w regionie {region}. Zasady zezwalają tylko na {own}{otherRegions, select, yes { i {permitted}} other {}}.",
+    "Nie można {action, select, store {przechowywać} other {przetwarzać}} danych organizacji w regionie {region}. Zasady lokalizacji zezwalają na własny region ({own}){otherRegions, select, yes { oraz {permitted}} other { i na żaden inny}}.",
   "region.policy.send":
     "Niedozwolone miejsce docelowe dla danych organizacji: {kind, select, region {region {target}} other {{target}}}. Dozwolone cele zewnętrzne: {outside, select, yes {{permitted}} other {brak}}.",
   "region.policy.unavailable":

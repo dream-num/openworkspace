@@ -20,11 +20,11 @@ export default {
   "flows.actionDescription.projects.preferences.save":
     "Persönliche Ansichten und angeheftete Tabs oder Sammlungen und gefolgte Elemente auf der Startseite anhand der letzten Version speichern. Dies erteilt keinen Zugriff.",
   "flows.actionDescription.projects.project.actions":
-    "Aufgaben privat aus Diskussionen, angehefteten E-Mails und einer optionalen Meeting-Zusammenfassung vorschlagen. Vor dem Erstellen von Aufgaben prüfen.",
+    "Aufgaben privat aus Diskussionen, angehefteten E-Mails und einer optionalen Besprechungszusammenfassung vorschlagen. Vor dem Erstellen von Aufgaben prüfen.",
   "flows.actionDescription.workbench.desk.get":
-    "Zeigt die Widgets deiner Arbeitsübersicht mit Reihenfolge und Größe sowie die Widgets, die du hinzufügen kannst.",
+    "Zeigt die Widgets Ihrer Arbeitsübersicht mit Reihenfolge und Größe sowie die Widgets an, die Sie hinzufügen können.",
   "flows.actionDescription.workbench.desk.restore":
-    "Setzt deine Arbeitsübersicht auf eine frühere Version oder die Standardanordnung zurück.",
+    "Setzt Ihre Arbeitsübersicht auf eine frühere Version oder die Standardanordnung zurück.",
   "flows.actionDescription.workbench.desk.update":
     "Fügt Widgets hinzu, entfernt sie oder ändert Reihenfolge und Größe, ohne Inhalte der Apps zu ändern.",
   "flows.actionDescription.workbench.upload.prepare":
@@ -32,27 +32,27 @@ export default {
   "flows.actionDescription.notifications.notice.preview":
     "Prüft den Entwurf und zählt die Empfänger, ohne die Mitteilung zu senden.",
   "flows.actionDescription.rtc.phone.history":
-    "Listet die letzten Telefonanrufe vor dem angegebenen Zeitpunkt auf, die du sehen darfst.",
+    "Listet die letzten Telefonanrufe vor dem angegebenen Zeitpunkt auf, die Sie sehen dürfen.",
   "flows.actionDescription.rtc.phone.prepare":
     "Zeigt die zulässige Zielrufnummer und die Anrufernummer zur Prüfung an, ohne einen Anruf zu starten.",
   "flows.actionDescription.rtc.phone.status":
-    "Zeigt deine Durchwahl, verfügbare Leitungen sowie eingehende und laufende Telefonanrufe an.",
-  "flows.actionDescription.admin.appearance.get": "Ruft deine Einstellungen für Design, Farben und App-Anordnung ab.",
+    "Zeigt Ihre Durchwahl, verfügbare Leitungen sowie eingehende und laufende Telefonanrufe an.",
+  "flows.actionDescription.admin.appearance.get": "Ruft Ihre Einstellungen für Design, Farben und App-Anordnung ab.",
   "flows.actionDescription.admin.appearance.update":
-    "Ändert dein Design, die freigegebenen Farben und die App-Anordnung je Oberfläche.",
+    "Ändert Ihr Design, die freigegebenen Farben und die App-Anordnung je Oberfläche.",
   "flows.actionDescription.admin.brand.color.check": "Prüft den Kontrast der gewählten Farbe als Markenfarbe.",
   "flows.actionDescription.admin.brand.get":
     "Ruft den im Arbeitsbereich angezeigten Organisationsnamen, das Logo und das Markendesign ab.",
   "flows.actionDescription.admin.export.personal.cancel":
-    "Bricht deinen wartenden oder laufenden Export persönlicher Daten ab.",
+    "Bricht Ihren wartenden oder laufenden Export persönlicher Daten ab.",
   "flows.actionDescription.admin.export.personal.create":
-    "Erstellt einen Hintergrundauftrag zum Export deiner persönlichen Daten aus den ausgewählten Apps.",
+    "Erstellt einen Hintergrundauftrag zum Export Ihrer persönlichen Daten aus den ausgewählten Apps.",
   "flows.actionDescription.admin.export.personal.get":
     "Zeigt den Status eines persönlichen Datenexports und die erstellten Dateien an.",
   "flows.actionDescription.admin.export.personal.list":
-    "Zeigt Verlauf und Fortschritt deiner persönlichen Datenexporte an.",
+    "Zeigt Verlauf und Fortschritt Ihrer persönlichen Datenexporte an.",
   "flows.actionDescription.admin.export.personal.sources":
-    "Listet die Apps auf, aus denen du deine persönlichen Daten exportieren darfst.",
+    "Listet die Apps auf, aus denen Sie Ihre persönlichen Daten exportieren dürfen.",
   "flows.actionDescription.admin.feedback.get": "Zeigt die Details und Anhänge einer Rückmeldung an.",
   "flows.actionDescription.admin.feedback.list":
     "Zeigt eingereichte Produktrückmeldungen der Organisation und ihren Bearbeitungsstand an.",
@@ -67,34 +67,34 @@ export default {
     "Bestätigt die Vorschau und stellt die ausgewählten Daten in die Importwarteschlange.",
   "flows.actionDescription.admin.interface.get":
     "Zeigt die von der Organisation für dieses Konto bereitgestellten Oberflächenoptionen an.",
-  "flows.actionDescription.admin.me": "Zeigt deine aktuellen Verwaltungsrechte und ihren Geltungsbereich an.",
+  "flows.actionDescription.admin.me": "Zeigt Ihre aktuellen Verwaltungsrechte und deren Geltungsbereich an.",
   "flows.actionDescription.approvals.approver.add":
     "Fügt dem aktuellen Schritt eine genehmigende Person oder direkt danach einen neuen Genehmigungsschritt hinzu.",
   "flows.actionDescription.approvals.category.list":
-    "Listet Genehmigungskategorien, deren Zusammenführungen, Abteilungsfilter und deine Verwaltungsrechte auf.",
-  "flows.actionDescription.approvals.hub.list": "Bündelt die Genehmigungen aus allen Apps, an denen du beteiligt bist.",
+    "Listet Genehmigungskategorien, deren Zusammenführungen, Abteilungsfilter und Ihre Verwaltungsrechte auf.",
+  "flows.actionDescription.approvals.hub.list":
+    "Bündelt die Genehmigungen aus allen Apps, an denen Sie beteiligt sind.",
   "flows.actionDescription.approvals.request.comment":
     "Fügt der Diskussion zum angegebenen Antrag einen Kommentar hinzu.",
   "flows.actionDescription.approvals.request.create":
     "Reicht das anhand einer veröffentlichten Vorlage ausgefüllte Formular ein und startet die Genehmigung.",
   "flows.actionDescription.approvals.request.decide":
-    "Erfasst deine Genehmigung oder Ablehnung für den aktuell dir zugewiesenen Schritt.",
+    "Erfasst Ihre Genehmigung oder Ablehnung für den Ihnen aktuell zugewiesenen Schritt.",
   "flows.actionDescription.approvals.request.get":
     "Zeigt Antragsinhalt, Genehmigungsschritte, Beteiligte und Bearbeitungsverlauf an.",
   "flows.actionDescription.approvals.request.list":
-    "Filtert die für dich sichtbaren Genehmigungsanträge auf Vorlagenbasis.",
+    "Filtert die für Sie sichtbaren Genehmigungsanträge auf Vorlagenbasis.",
   "flows.actionDescription.approvals.request.preview":
     "Zeigt vor dem Absenden den aus den Formulardaten ermittelten Genehmigungsweg an, ohne einen Antrag anzulegen.",
   "flows.actionDescription.approvals.request.remind":
     "Erinnert die Personen, deren Entscheidung über den Antrag noch aussteht.",
   "flows.actionDescription.approvals.request.resubmit":
-    "Bearbeitet deinen zurückgesendeten Antrag und reicht ihn erneut zur Genehmigung ein.",
+    "Bearbeitet Ihren zurückgesendeten Antrag und reicht ihn erneut zur Genehmigung ein.",
   "flows.actionDescription.approvals.request.return":
     "Sendet den Antrag mit obligatorischen Änderungshinweisen zurück und bewahrt den Genehmigungsverlauf.",
   "flows.actionDescription.approvals.request.summarize":
     "Fasst bestätigte Beträge, Risiken und Genehmigungsfortschritt für Beteiligte oder deren Agenten zusammen.",
-  "flows.actionDescription.approvals.request.withdraw":
-    "Zieht deinen ausstehenden oder zurückgesendeten Antrag zurück.",
+  "flows.actionDescription.approvals.request.withdraw": "Zieht Ihren ausstehenden oder zurückgesendeten Antrag zurück.",
   "flows.actionDescription.approvals.template.get":
     "Liest Formularstruktur und Genehmigungsablauf der angegebenen Vorlage aus.",
   "flows.actionDescription.approvals.template.list":
@@ -141,7 +141,7 @@ export default {
   "flows.actionDescription.automation.datasync.adhoc":
     "Führt eine reine SQL-Leseabfrage mit Zeilenlimit aus, sofern Verbindung und Rechte dies erlauben.",
   "flows.actionDescription.automation.datasync.sync":
-    "Synchronisiert Datensätze eines Datenknotens oder einer persönlichen Leseverbindung mit einem Tabellenblatt oder einer intelligenten Tabelle.",
+    "Synchronisiert Datensätze eines Datenknotens oder einer persönlichen Leseverbindung mit einer Tabelle oder Smart-Tabelle.",
   "flows.actionDescription.automation.decision.ask":
     "Bittet die angegebenen Personen um eine Entscheidung und fährt nach der ersten Genehmigung oder Ablehnung fort.",
   "flows.actionDescription.automation.driver.declare":
@@ -192,7 +192,7 @@ export default {
   "flows.actionDescription.automation.trace.list":
     "Sucht nach aktuellen systemübergreifenden Ausführungsspuren und zugehörigen Schritten.",
   "flows.actionDescription.automation.trace.timeline":
-    "Ordnet die für dich sichtbaren Ausführungsdaten systemübergreifend chronologisch.",
+    "Ordnet die für Sie sichtbaren Ausführungsdaten systemübergreifend chronologisch.",
   "flows.actionDescription.calendar.access.list":
     "Zeigt, für wen der Kalender freigegeben ist und welche Rechte jeweils gelten.",
   "flows.actionDescription.calendar.access.remove":
@@ -208,7 +208,7 @@ export default {
   "flows.actionDescription.calendar.appointment.get":
     "Zeigt die Terminplaneinstellungen und den aktuellen öffentlichen Link an.",
   "flows.actionDescription.calendar.appointment.list":
-    "Listet je Kalender die von dir als Veranstalter erstellten Terminpläne auf.",
+    "Listet je Kalender die von Ihnen als Veranstalter erstellten Terminpläne auf.",
   "flows.actionDescription.calendar.appointment.publish":
     "Veröffentlicht die aktuelle Buchungsseite für alle mit dem öffentlichen Link.",
   "flows.actionDescription.calendar.appointment.reserve":
@@ -220,23 +220,23 @@ export default {
   "flows.actionDescription.calendar.booking.cancel":
     "Prüft die Identität des Buchungsempfängers, storniert den Termin und gibt das Zeitfenster frei.",
   "flows.actionDescription.calendar.booking.get":
-    "Ruft deinen Termin über den Kalenderlink in der Buchungsbestätigung ab.",
+    "Ruft Ihren Termin über den Kalenderlink in der Buchungsbestätigung ab.",
   "flows.actionDescription.calendar.building.list":
     "Listet die für Besprechungsräume und andere Ressourcen eingerichteten Gebäude der Organisation auf.",
   "flows.actionDescription.calendar.businesscalendar.compare":
     "Vergleicht die Arbeitstage zweier Versionen und zeigt Datumsverschiebungen an, ohne den Kalender zu ändern.",
   "flows.actionDescription.calendar.businesscalendar.get": "Ruft Arbeits-, Ruhe- und Ausnahmetage ab.",
   "flows.actionDescription.calendar.businesscalendar.list":
-    "Listet die für dich verfügbaren Arbeitskalender und ihre Versionen auf.",
+    "Listet die für Sie verfügbaren Arbeitskalender und ihre Versionen auf.",
   "flows.actionDescription.calendar.calendar.create": "Erstellt einen persönlichen oder gemeinsamen Teamkalender.",
-  "flows.actionDescription.calendar.calendar.delete": "Löscht den von dir erstellten Kalender samt allen Terminen.",
+  "flows.actionDescription.calendar.calendar.delete": "Löscht den von Ihnen erstellten Kalender samt allen Terminen.",
   "flows.actionDescription.calendar.calendar.discover":
     "Sucht in der Organisation nach auffindbaren freigegebenen Kalendern zum Abonnieren.",
-  "flows.actionDescription.calendar.calendar.list": "Zeigt deine eigenen und die für dich freigegebenen Kalender an.",
+  "flows.actionDescription.calendar.calendar.list": "Zeigt Ihre eigenen und die für Sie freigegebenen Kalender an.",
   "flows.actionDescription.calendar.calendar.subscribe":
-    "Fügt den ausgewählten freigegebenen Kalender deinen Abonnements hinzu.",
+    "Fügt den ausgewählten freigegebenen Kalender Ihren Abonnements hinzu.",
   "flows.actionDescription.calendar.calendar.unsubscribe":
-    "Entfernt das Abonnement aus deiner Liste und lässt den ursprünglichen Kalender bestehen.",
+    "Entfernt das Abonnement aus Ihrer Liste und lässt den ursprünglichen Kalender bestehen.",
   "flows.actionDescription.calendar.calendar.update":
     "Ändert Einstellungen wie Name, Beschreibung, Farbe oder Zeitzone des Kalenders.",
   "flows.actionDescription.calendar.conflict.get":
@@ -244,7 +244,7 @@ export default {
   "flows.actionDescription.calendar.conflict.resolve":
     "Löst den Konflikt für diesen Termin mit der gewählten Zeit aus dem Arbeitsbereich oder von Google.",
   "flows.actionDescription.calendar.event.create":
-    "Legt Titel und Zeit fest, auf Wunsch mit Gästen oder Wiederholung. Standardmäßig wird dein Kalender verwendet.",
+    "Legt Titel und Zeit fest, auf Wunsch mit Gästen oder Wiederholung. Standardmäßig wird Ihr Kalender verwendet.",
   "flows.actionDescription.calendar.event.delete":
     "Löscht den Termin. Bei Serien kann nur dieser oder dieser und alle folgenden Termine gelöscht werden.",
   "flows.actionDescription.calendar.event.export":
@@ -253,17 +253,17 @@ export default {
   "flows.actionDescription.calendar.event.import": "Importiert iCalendar-Text in den angegebenen Kalender.",
   "flows.actionDescription.calendar.event.list":
     "Listet Termine im Zeitraum und jede Wiederholung mit ihrer tatsächlichen Uhrzeit auf.",
-  "flows.actionDescription.calendar.event.respond": "Beantwortet deine Termineinladung mit Ja, Vielleicht oder Nein.",
+  "flows.actionDescription.calendar.event.respond": "Beantwortet Ihre Termineinladung mit Ja, Vielleicht oder Nein.",
   "flows.actionDescription.calendar.event.update":
     "Ändert den Termin anhand der gelesenen Version, damit Änderungen anderer erhalten bleiben.",
   "flows.actionDescription.calendar.external.write":
     "Trägt eine Besprechung aus dem Arbeitsbereich oder einen angegebenen Termin in einen beschreibbaren externen Kalender ein.",
   "flows.actionDescription.calendar.externalAccount.connect":
-    "Verbindet dein externes Kalenderkonto mit dem aktuellen Arbeitsbereich.",
+    "Verbindet Ihr externes Kalenderkonto mit dem aktuellen Arbeitsbereich.",
   "flows.actionDescription.calendar.externalAccount.disconnect":
     "Trennt das angegebene externe Kalenderkonto vom Arbeitsbereich.",
   "flows.actionDescription.calendar.externalAccount.list":
-    "Zeigt deine verbundenen externen Kalenderkonten und ihren Synchronisierungsstatus an.",
+    "Zeigt Ihre verbundenen externen Kalenderkonten und deren Synchronisierungsstatus an.",
   "flows.actionDescription.calendar.externalAccount.sync":
     "Aktualisiert belegte Zeiten eines oder mehrerer externer Kalender im gewählten Zeitraum.",
   "flows.actionDescription.calendar.externalAccount.update":
@@ -275,27 +275,27 @@ export default {
     "Synchronisiert Änderungen zwischen dem persönlichen Kalender und ausdrücklich verknüpften Google-Terminen.",
   "flows.actionDescription.calendar.ics.import": "Importiert Termine einer ICS-Datei in einen beschreibbaren Kalender.",
   "flows.actionDescription.calendar.insights.get":
-    "Berechnet deine Zeit für Besprechungen und andere Aktivitäten im gewählten Zeitraum.",
+    "Berechnet Ihre Zeit für Besprechungen und andere Aktivitäten im gewählten Zeitraum.",
   "flows.actionDescription.calendar.mail.preference.get":
-    "Prüft, ob Termine automatisch aus deinen E-Mails übernommen werden.",
+    "Prüft, ob Termine automatisch aus Ihren E-Mails übernommen werden.",
   "flows.actionDescription.calendar.mail.preference.set":
-    "Schaltet die automatische Terminerstellung aus deinen E-Mails ein oder aus.",
+    "Schaltet die automatische Terminerstellung aus Ihren E-Mails ein oder aus.",
   "flows.actionDescription.calendar.mail.sync":
-    "Durchsucht lesbare E-Mails und synchronisiert erkannte Termine mit deinem Kalender.",
+    "Durchsucht lesbare E-Mails und synchronisiert erkannte Termine mit Ihrem Kalender.",
   "flows.actionDescription.calendar.provider.list":
     "Zeigt integrierte Kalenderdienste und ihre Verbindungs- und Synchronisierungsmethoden an.",
   "flows.actionDescription.calendar.reminder.set":
-    "Legt die Zeit deiner persönlichen Terminerinnerung fest oder schaltet sie aus.",
+    "Legt die Zeit Ihrer persönlichen Terminerinnerung fest oder schaltet sie aus.",
   "flows.actionDescription.calendar.resource.availability":
     "Prüft die Ressourcenverfügbarkeit in Echtzeit und fasst überlappende Belegungszeiten zusammen.",
   "flows.actionDescription.calendar.resource.list":
     "Sucht buchbare Besprechungsräume und andere Ressourcen der Organisation.",
   "flows.actionDescription.calendar.scheduling.personal":
-    "Sucht am gewählten Tag in deiner Zeitzone und Arbeitszeit das erste ausreichend lange Zeitfenster.",
+    "Sucht am gewählten Tag in Ihrer Zeitzone und Arbeitszeit das erste ausreichend lange Zeitfenster.",
   "flows.actionDescription.calendar.scheduling.reserve":
-    "Prüft das Zeitfenster erneut und erstellt einen privaten Termin ohne Gäste in deinem Hauptkalender.",
+    "Prüft das Zeitfenster erneut und erstellt einen privaten Termin ohne Gäste in Ihrem Hauptkalender.",
   "flows.actionDescription.calendar.scheduling.suggest":
-    "Schlägt einen Termin vor, an dem du und ein weiteres Mitglied Zeit haben.",
+    "Schlägt einen Termin vor, an dem Sie und ein weiteres Mitglied Zeit haben.",
   "flows.actionDescription.calendar.time.resolve":
     "Rechnet zwischen lokaler Datums- und Zeitangabe und absolutem Zeitpunkt in der gewählten Zeitzone um.",
   "flows.actionDescription.calendar.timezone.list":
@@ -307,14 +307,14 @@ export default {
   "flows.actionDescription.calendar.worklocation.list":
     "Zeigt die geltenden Arbeitsorte pro Tag im angegebenen Zeitraum an.",
   "flows.actionDescription.calendar.worklocation.set":
-    "Legt für den gewählten Tag deine Arbeit zu Hause, im Büro oder an einem anderen Ort fest.",
+    "Legt für den gewählten Tag Ihre Arbeit zu Hause, im Büro oder an einem anderen Ort fest.",
   "flows.actionDescription.chat.agent.answer":
     "Der Agent des Chatbereichs antwortet im ursprünglichen Thread anhand von Quellen, die alle Mitglieder lesen können.",
   "flows.actionDescription.chat.agent.appoint": "Weist dem Chatbereich einen Agenten zu und legt seine Aufgaben fest.",
   "flows.actionDescription.chat.agent.ask":
     "Fragt den Organisationsagenten im gemeinsamen Chatbereich privat. Die Antwort kann lesbare Dateien zitieren.",
   "flows.actionDescription.chat.agent.catchup":
-    "Fasst ungelesene Nachrichten im Chatbereich für dich zusammen und verlinkt die Originale.",
+    "Fasst ungelesene Nachrichten im Chatbereich für Sie zusammen und verlinkt die Originale.",
   "flows.actionDescription.chat.agent.conclude": "Veröffentlicht das Diskussionsergebnis als letzte Antwort im Thread.",
   "flows.actionDescription.chat.agent.decision":
     "Trägt eine Entscheidung ins Entscheidungsprotokoll des Chatbereichs ein.",
@@ -347,9 +347,9 @@ export default {
     "Lädt ein Bild hoch und verwendet es als Profilbild der aktuellen Unterhaltung.",
   "flows.actionDescription.chat.conversation.browse": "Zeigt auffindbare Chatbereiche der Organisation an.",
   "flows.actionDescription.chat.conversation.clear":
-    "Löscht deinen Gesprächsverlauf auf allen Geräten, ohne andere Mitglieder zu betreffen.",
+    "Löscht Ihren Gesprächsverlauf auf allen Geräten, ohne andere Mitglieder zu betreffen.",
   "flows.actionDescription.chat.conversation.common":
-    "Listet gemeinsame Gruppen und Chatbereiche mit einem anderen aktiven Mitglied nach letzter Aktivität auf, höchstens 10 pro Seite. Verwende zum Fortsetzen die Position der vorherigen Seite.",
+    "Listet gemeinsame Gruppen und Chatbereiche mit einem anderen aktiven Mitglied nach letzter Aktivität auf, höchstens 10 pro Seite. Verwenden Sie zum Fortsetzen die Position der vorherigen Seite.",
   "flows.actionDescription.chat.conversation.create":
     "Startet eine Direktnachricht oder Gruppenunterhaltung oder erstellt einen Chatbereich.",
   "flows.actionDescription.chat.conversation.delete": "Löscht den Chatbereich und seine Inhalte für alle Mitglieder.",
@@ -360,11 +360,11 @@ export default {
   "flows.actionDescription.chat.conversation.join":
     "Tritt einem Bereich bei, der Mitgliedern der Organisation offensteht.",
   "flows.actionDescription.chat.conversation.leave":
-    "Verlässt eine Gruppenunterhaltung oder einen Chatbereich, dem du angehörst.",
+    "Verlässt eine Gruppenunterhaltung oder einen Chatbereich, dem Sie angehören.",
   "flows.actionDescription.chat.conversation.list":
-    "Zeigt deine Direktnachrichten, Gruppenunterhaltungen und Chatbereiche an.",
+    "Zeigt Ihre Direktnachrichten, Gruppenunterhaltungen und Chatbereiche an.",
   "flows.actionDescription.chat.conversation.self":
-    "Öffnet deinen privaten Chat mit dir selbst für Notizen und weitergeleitete Nachrichten.",
+    "Öffnet Ihren privaten Chat für Notizen und weitergeleitete Nachrichten.",
   "flows.actionDescription.chat.conversation.update": "Ändert Grunddaten des Chatbereichs wie Name und Beschreibung.",
   "flows.actionDescription.chat.digest.get":
     "Zeigt der Bereichsverwaltung die Veröffentlichungseinstellungen für die Zusammenfassung an.",
@@ -372,7 +372,7 @@ export default {
     "Legt eine tägliche oder wöchentliche Veröffentlichung der Zusammenfassung fest oder schaltet sie aus.",
   "flows.actionDescription.chat.digest.subscribe":
     "Abonniert die private Zustellung der Bereichszusammenfassung oder beendet das Abo.",
-  "flows.actionDescription.chat.direct.find": "Sucht deine bestehende Direktunterhaltung mit einem anderen Mitglied.",
+  "flows.actionDescription.chat.direct.find": "Sucht Ihre bestehende Direktunterhaltung mit einem anderen Mitglied.",
   "flows.actionDescription.chat.emoji.list": "Sucht Organisations-Emojis für Chats und Reaktionen.",
   "flows.actionDescription.chat.emoji.upload":
     "Reicht ein Emoji-Bild mit höchstens 256 KB und 1024 Pixeln pro Seite ein. Nach Freigabe ist es nutzbar.",
@@ -410,7 +410,7 @@ export default {
     "Zeigt länger inaktive Mitglieder, deren Überprüfung der Agent empfiehlt.",
   "flows.actionDescription.chat.inactive.scan":
     "Ermittelt länger inaktive Mitglieder des Chatbereichs zur Überprüfung durch die Verwaltung.",
-  "flows.actionDescription.chat.invitation.list": "Zeigt Chat-Einladungen an, die auf deine Antwort warten.",
+  "flows.actionDescription.chat.invitation.list": "Zeigt Chat-Einladungen an, die auf Ihre Antwort warten.",
   "flows.actionDescription.chat.invitation.respond": "Nimmt die ausgewählte Chat-Einladung an oder lehnt sie ab.",
   "flows.actionDescription.chat.join.admit":
     "Genehmigt den Beitrittsantrag eines Organisationsmitglieds zum Chatbereich.",
@@ -428,7 +428,7 @@ export default {
     "Veröffentlicht das Protokoll mit Entscheidungen und Aufgaben in der Unterhaltung.",
   "flows.actionDescription.chat.meeting.propose":
     "Sucht bis zu drei gemeinsame freie Zeitfenster und schlägt sie für die Besprechung vor.",
-  "flows.actionDescription.chat.meeting.vote": "Erfasst deine Stimme für einen Terminvorschlag oder nimmt sie zurück.",
+  "flows.actionDescription.chat.meeting.vote": "Erfasst Ihre Stimme für einen Terminvorschlag oder nimmt sie zurück.",
   "flows.actionDescription.chat.member.add":
     "Lädt Organisationsmitglieder zu einer Gruppenunterhaltung oder einem Chatbereich ein.",
   "flows.actionDescription.chat.member.list": "Zeigt die Teilnehmenden der Unterhaltung und ihre Rollen an.",
@@ -436,13 +436,13 @@ export default {
     "Entfernt das angegebene Mitglied aus einer Gruppenunterhaltung oder einem Chatbereich.",
   "flows.actionDescription.chat.member.update":
     "Erteilt oder entzieht einem Mitglied Verwaltungsrechte für den Chatbereich.",
-  "flows.actionDescription.chat.mention.list": "Sucht in Unterhaltungen nach Nachrichten, die dich erwähnen.",
+  "flows.actionDescription.chat.mention.list": "Sucht in Unterhaltungen nach Nachrichten, die Sie erwähnen.",
   "flows.actionDescription.chat.message.cards":
-    "Liest Dateien und Arbeitsbereichslinks aus der Hauptansicht der Unterhaltung und überspringt Nachrichten, die du derzeit nicht lesen darfst.",
-  "flows.actionDescription.chat.message.edit": "Ändert den Text einer von dir gesendeten Nachricht.",
+    "Liest Dateien und Arbeitsbereichslinks aus der Hauptansicht der Unterhaltung und überspringt Nachrichten, die Sie derzeit nicht lesen dürfen.",
+  "flows.actionDescription.chat.message.edit": "Ändert den Text einer von Ihnen gesendeten Nachricht.",
   "flows.actionDescription.chat.message.forward":
     "Leitet eine lesbare Nachricht an die ausgewählten Unterhaltungen weiter.",
-  "flows.actionDescription.chat.message.get": "Liest eine Nachricht, für die du Leserechte hast.",
+  "flows.actionDescription.chat.message.get": "Liest eine Nachricht, für die Sie Leserechte haben.",
   "flows.actionDescription.chat.message.list": "Liest Nachrichten der Hauptansicht oder eines Threads seitenweise.",
   "flows.actionDescription.chat.message.locate":
     "Ermittelt anhand eines Links die Unterhaltung, den Thread oder die Nachricht.",
@@ -451,16 +451,16 @@ export default {
   "flows.actionDescription.chat.message.remove": "Entfernt eine Nachricht für alle Teilnehmenden oder ruft sie zurück.",
   "flows.actionDescription.chat.message.search": "Durchsucht lesbare Nachrichten nach Stichwörtern und Filtern.",
   "flows.actionDescription.chat.message.send": "Sendet eine Nachricht in der gewählten Unterhaltung oder im Thread.",
-  "flows.actionDescription.chat.message.star": "Fügt eine Nachricht deiner privaten Favoritenliste hinzu.",
-  "flows.actionDescription.chat.message.to.inbox": "Leitet eine lesbare Nachricht an deinen E-Mail-Posteingang weiter.",
+  "flows.actionDescription.chat.message.star": "Fügt eine Nachricht Ihrer privaten Favoritenliste hinzu.",
+  "flows.actionDescription.chat.message.to.inbox": "Leitet eine lesbare Nachricht an Ihren E-Mail-Posteingang weiter.",
   "flows.actionDescription.chat.message.to.task":
     "Erstellt aus einer Chatnachricht eine persönliche Aufgabe zum Nachfassen.",
   "flows.actionDescription.chat.message.unpin": "Löst die angeheftete Nachricht und behält das Original bei.",
   "flows.actionDescription.chat.message.unstar":
-    "Entfernt die Nachricht aus deinen Favoriten und behält das Original bei.",
+    "Entfernt die Nachricht aus Ihren Favoriten und behält das Original bei.",
   "flows.actionDescription.chat.notification.get":
     "Öffnet eine Benachrichtigung und zeigt den zugehörigen Chatinhalt an.",
-  "flows.actionDescription.chat.notification.list": "Zeigt deine Chatbenachrichtigungen mit den neuesten zuerst an.",
+  "flows.actionDescription.chat.notification.list": "Zeigt Ihre Chatbenachrichtigungen mit den neuesten zuerst an.",
   "flows.actionDescription.chat.push.send":
     "Als Dienstkonto Text an genau eine freigegebene interne Gruppe, einen Bereich oder ein Mitglied senden. Kein Beitritt oder Zugriff auf den Verlauf.",
   "flows.actionDescription.chat.pin.list": "Zeigt alle angepinnten Nachrichten der Unterhaltung an.",
@@ -468,30 +468,30 @@ export default {
     "Schließt die Umfrage und veröffentlicht das Ergebnis in der Unterhaltung.",
   "flows.actionDescription.chat.poll.create": "Startet in der Unterhaltung eine Umfrage mit 2 bis 10 Optionen.",
   "flows.actionDescription.chat.poll.get": "Ruft die Umfrageoptionen und den aktuellen Stimmenstand ab.",
-  "flows.actionDescription.chat.poll.list": "Zeigt die für dich sichtbaren Umfragen dieser Unterhaltung an.",
+  "flows.actionDescription.chat.poll.list": "Zeigt die für Sie sichtbaren Umfragen dieser Unterhaltung an.",
   "flows.actionDescription.chat.poll.remind": "Erinnert die Mitglieder im Umfrage-Thread ans Abstimmen.",
-  "flows.actionDescription.chat.poll.vote": "Gibt deine Stimme in einer laufenden Umfrage ab.",
+  "flows.actionDescription.chat.poll.vote": "Gibt Ihre Stimme in einer laufenden Umfrage ab.",
   "flows.actionDescription.chat.preference.update":
-    "Ändert deine Anzeige- und Benachrichtigungseinstellungen für Unterhaltungen.",
+    "Ändert Ihre Anzeige- und Benachrichtigungseinstellungen für Unterhaltungen.",
   "flows.actionDescription.chat.reaction.add": "Reagiert mit einem Emoji auf die angegebene Nachricht.",
-  "flows.actionDescription.chat.reaction.remove": "Entfernt deine Emoji-Reaktion auf die Nachricht.",
-  "flows.actionDescription.chat.read.mark": "Aktualisiert deinen Lesestand im Hauptverlauf der Unterhaltung.",
+  "flows.actionDescription.chat.reaction.remove": "Entfernt Ihre Emoji-Reaktion auf die Nachricht.",
+  "flows.actionDescription.chat.read.mark": "Aktualisiert Ihren Lesestand im Hauptverlauf der Unterhaltung.",
   "flows.actionDescription.chat.receipt.list":
     "Zeigt, wer eine Gruppennachricht gelesen hat und wer nicht, die Leserzahl oder den Lesestatus einer Direktnachricht.",
   "flows.actionDescription.chat.recipient.search":
-    "Sucht Personen und Unterhaltungen, an die du Nachrichten senden kannst.",
-  "flows.actionDescription.chat.section.assign": "Ordnet eine deiner Unterhaltungen dem angegebenen Abschnitt zu.",
+    "Sucht Personen und Unterhaltungen, an die Sie Nachrichten senden können.",
+  "flows.actionDescription.chat.section.assign": "Ordnet eine Ihrer Unterhaltungen dem angegebenen Abschnitt zu.",
   "flows.actionDescription.chat.section.create":
-    "Erstellt zum Ordnen deiner Unterhaltungen einen Abschnitt in deiner Seitenleiste.",
+    "Erstellt zum Ordnen Ihrer Unterhaltungen einen Abschnitt in Ihrer Seitenleiste.",
   "flows.actionDescription.chat.section.delete":
     "Entfernt den Abschnitt aus der Seitenleiste und behält die Unterhaltungen bei.",
-  "flows.actionDescription.chat.section.list": "Listet eigene Abschnitte deiner Chat-Seitenleiste auf.",
-  "flows.actionDescription.chat.section.reorder": "Ändert die Reihenfolge der Abschnitte in deiner Seitenleiste.",
+  "flows.actionDescription.chat.section.list": "Listet eigene Abschnitte Ihrer Chat-Seitenleiste auf.",
+  "flows.actionDescription.chat.section.reorder": "Ändert die Reihenfolge der Abschnitte in Ihrer Seitenleiste.",
   "flows.actionDescription.chat.section.update": "Benennt einen persönlichen Chatabschnitt um.",
   "flows.actionDescription.chat.spacegroup.apply":
-    "Erstellt, ändert oder löst die Verknüpfung von Gruppe und Chatbereich. Du musst beide verwalten, die aktuelle Vorschau verwenden und die Liste vor dem Entfernen von Mitgliedern oder Widerrufen von Einladungen bestätigen.",
+    "Erstellt, ändert oder löst die Verknüpfung von Gruppe und Chatbereich. Sie müssen beide verwalten, die aktuelle Vorschau verwenden und die Liste vor dem Entfernen von Mitgliedern oder dem Widerrufen von Einladungen bestätigen.",
   "flows.actionDescription.chat.spacegroup.list":
-    "Zeigt die von dir verwalteten verknüpfbaren Chatbereiche und die Synchronisierungseinstellungen der gewählten Gruppe an.",
+    "Zeigt die von Ihnen verwalteten verknüpfbaren Chatbereiche und die Synchronisierungseinstellungen der gewählten Gruppe an.",
   "flows.actionDescription.chat.spacegroup.preview":
     "Zeigt vorab, wie die Gruppenverknüpfung Mitglieder und Einladungen eines neuen oder bestehenden Chatbereichs ändert.",
   "flows.actionDescription.chat.standup.compile":
@@ -502,8 +502,8 @@ export default {
   "flows.actionDescription.chat.standup.set":
     "Legt Uhrzeit und Fragen der täglichen Kurzbesprechung im Chatbereich fest.",
   "flows.actionDescription.chat.standup.submit":
-    "Gibt deinen Fortschrittsbericht für die aktuelle Kurzbesprechung ab oder ändert ihn.",
-  "flows.actionDescription.chat.starred.list": "Zeigt deine weiterhin lesbaren Nachrichten mit Stern an.",
+    "Gibt Ihren Fortschrittsbericht für die aktuelle Kurzbesprechung ab oder ändert ihn.",
+  "flows.actionDescription.chat.starred.list": "Zeigt Ihre weiterhin lesbaren Nachrichten mit Stern an.",
   "flows.actionDescription.chat.status.get": "Prüft den Chatdienst der Organisation und die verfügbaren Funktionen.",
   "flows.actionDescription.chat.summary.create":
     "Fasst aktuelle Nachrichten einer unverschlüsselten Unterhaltung zusammen.",
@@ -523,8 +523,8 @@ export default {
   "flows.actionDescription.chat.todos.board":
     "Zeigt das gemeinsame Aufgabenboard im Chatbereich und den Fortschritt an.",
   "flows.actionDescription.chat.todos.preferences.set":
-    "Legt fest, ob du Aufgabenerinnerungen privat oder im Thread des Chatbereichs erhältst.",
-  "flows.actionDescription.chat.unread.get": "Zählt deine ungelesenen Nachrichten je Unterhaltung.",
+    "Legt fest, ob Sie Aufgabenerinnerungen privat oder im Thread des Chatbereichs erhalten.",
+  "flows.actionDescription.chat.unread.get": "Zählt Ihre ungelesenen Nachrichten je Unterhaltung.",
   "flows.actionDescription.chat.unread.mark": "Markiert Nachrichten ab der angegebenen Nachricht als ungelesen.",
   "flows.actionDescription.chat.upload.prepare": "Bereitet den Drive-Ordner für im Chat hochgeladene Dateien vor.",
   "flows.actionDescription.chat.voice.get": "Ruft die Aufnahme einer zugänglichen Sprachnachricht ab.",
@@ -543,14 +543,14 @@ export default {
   "flows.actionDescription.contacts.contact.create":
     "Speichert Namen, E-Mail-Adresse und weitere Angaben als persönlichen Kontakt.",
   "flows.actionDescription.contacts.contact.delete":
-    "Prüft die Version und löscht den angegebenen Kontakt aus deinem Adressbuch.",
+    "Prüft die Version und löscht den angegebenen Kontakt aus Ihrem Adressbuch.",
   "flows.actionDescription.contacts.contact.duplicates":
     "Sucht weitere Einträge mit ähnlichen Daten wie beim angegebenen Kontakt.",
   "flows.actionDescription.contacts.contact.duplicates.all": "Zeigt alle möglichen Duplikate im Adressbuch an.",
-  "flows.actionDescription.contacts.contact.get": "Liest die Details des angegebenen Kontakts aus deinem Adressbuch.",
+  "flows.actionDescription.contacts.contact.get": "Liest die Details des angegebenen Kontakts aus Ihrem Adressbuch.",
   "flows.actionDescription.contacts.contact.hide":
     "Prüft die Version, verschiebt den Kontakt von „Meine Kontakte“ nach „Weitere Kontakte“ und gibt die ursprüngliche ID und den verschobenen Eintrag zurück.",
-  "flows.actionDescription.contacts.contact.list": "Durchsucht dein Adressbuch nach Namen oder anderen Angaben.",
+  "flows.actionDescription.contacts.contact.list": "Durchsucht Ihr Adressbuch nach Namen oder anderen Angaben.",
   "flows.actionDescription.contacts.contact.merge":
     "Bestätigt, dass zwei vorgeschlagene Kontakte dieselbe Person sind, und führt sie zusammen.",
   "flows.actionDescription.contacts.contact.trash":
@@ -566,9 +566,9 @@ export default {
   "flows.actionDescription.contacts.frequent.list":
     "Listet häufige Kontakte nach Interaktionen und Sternen auf, auch ungespeicherte. Filtert nach Name, E-Mail, Telefon, Position oder Firma.",
   "flows.actionDescription.contacts.label.assign": "Ordnet Kontakte dem angegebenen Label zu oder entfernt sie daraus.",
-  "flows.actionDescription.contacts.label.create": "Erstellt ein Label zum Sortieren deiner persönlichen Kontakte.",
+  "flows.actionDescription.contacts.label.create": "Erstellt ein Label zum Sortieren Ihrer persönlichen Kontakte.",
   "flows.actionDescription.contacts.label.delete": "Löscht das Label und behält die zugeordneten Kontakte bei.",
-  "flows.actionDescription.contacts.label.list": "Listet alle Labels zum Organisieren deiner Kontakte auf.",
+  "flows.actionDescription.contacts.label.list": "Listet alle Labels zum Organisieren Ihrer Kontakte auf.",
   "flows.actionDescription.contacts.label.resolve": "Löst das Kontaktlabel auf und ruft die Empfängerdaten ab.",
   "flows.actionDescription.contacts.label.update": "Ändert Namen oder Farbe eines Kontaktlabels.",
   "flows.actionDescription.contacts.other.dismiss":
@@ -578,27 +578,26 @@ export default {
   "flows.actionDescription.contacts.other.promote":
     "Speichert eine automatisch erfasste Person im persönlichen Adressbuch.",
   "flows.actionDescription.contacts.other.record":
-    "Erfasst eine Person, mit der du interagiert hast, unter „Weitere Kontakte“.",
+    "Erfasst eine Person, mit der Sie interagiert haben, unter „Weitere Kontakte“.",
   "flows.actionDescription.contacts.source.export": "Exportiert Kontakte als Google CSV, Outlook CSV oder vCard.",
   "flows.actionDescription.contacts.source.import":
     "Importiert bis zu 100 Kontakte aus einer UTF-8-kodierten vCard-Datei der Version 3.0 oder 4.0.",
-  "flows.actionDescription.contacts.source.list": "Zeigt verfügbare Quellen deines persönlichen Adressbuchs an.",
+  "flows.actionDescription.contacts.source.list": "Zeigt verfügbare Quellen Ihres persönlichen Adressbuchs an.",
   "flows.actionDescription.contacts.trash.change": "Stellt ausgewählte Kontakte wieder her oder löscht sie endgültig.",
-  "flows.actionDescription.contacts.trash.list": "Zeigt Kontakte aus deinem Adressbuch im Papierkorb an.",
-  "flows.actionDescription.copilot.agent.face":
-    "Zeichnet das aktuelle Aussehen deines Agenten als statisches SVG-Bild.",
-  "flows.actionDescription.copilot.agent.get": "Zeigt Identität und Einstellungen deines Arbeitsbereichsagenten an.",
-  "flows.actionDescription.copilot.agent.status": "Zeigt laufende Aufgaben und Status deines persönlichen Agenten an.",
+  "flows.actionDescription.contacts.trash.list": "Zeigt Kontakte aus Ihrem Adressbuch im Papierkorb an.",
+  "flows.actionDescription.copilot.agent.face": "Zeichnet das aktuelle Aussehen Ihres Agenten als statisches SVG-Bild.",
+  "flows.actionDescription.copilot.agent.get": "Zeigt Identität und Einstellungen Ihres Arbeitsbereich-Agenten an.",
+  "flows.actionDescription.copilot.agent.status": "Zeigt laufende Aufgaben und Status Ihres persönlichen Agenten an.",
   "flows.actionDescription.copilot.agent.step":
     "Übergibt die Aufgabe dem persönlichen Agenten des Ablaufinhabers und erlaubt nur die für diesen Schritt angegebenen Werkzeuge.",
   "flows.actionDescription.copilot.agent.stop": "Stoppt sofort die laufende Arbeit des angegebenen Agenten.",
   "flows.actionDescription.copilot.agent.wake":
-    "Aktiviert deinen persönlichen Agenten sofort, auf Wunsch mit einer Aufgabe.",
+    "Aktiviert Ihren persönlichen Agenten sofort, auf Wunsch mit einer Aufgabe.",
   "flows.actionDescription.copilot.apps.status":
     "Prüft installierte Apps im Arbeitsbereich und die für den Assistenten verfügbaren Funktionen.",
   "flows.actionDescription.copilot.briefing.daily":
-    "Fasst für dich wichtige Aktivitäten des Tages im Arbeitsbereich zusammen.",
-  "flows.actionDescription.copilot.briefing.list": "Zeigt die zuletzt für dich erstellten Tagesübersichten an.",
+    "Fasst für Sie wichtige Aktivitäten des Tages im Arbeitsbereich zusammen.",
+  "flows.actionDescription.copilot.briefing.list": "Zeigt die zuletzt für Sie erstellten Tagesübersichten an.",
   "flows.actionDescription.copilot.context.resolve":
     "Prüft die aktuelle Seite und Auswahl, um den nutzbaren Kontext des Assistenten zu bestimmen.",
   "flows.actionDescription.copilot.deck.create": "Erstellt eine Präsentation nach den Vorgaben der Unterhaltung.",
@@ -606,12 +605,12 @@ export default {
     "Übernimmt oder verwirft einen vorgeschlagenen Testfall für die Bewertung.",
   "flows.actionDescription.copilot.feedback.candidates.list":
     "Listet aus Rückmeldungen abgeleitete Vorschläge für Bewertungsfälle auf.",
-  "flows.actionDescription.copilot.feedback.delete": "Löscht eine deiner Rückmeldungen zur KI endgültig.",
-  "flows.actionDescription.copilot.feedback.list": "Zeigt deine eingereichten Rückmeldungen zur KI an.",
+  "flows.actionDescription.copilot.feedback.delete": "Löscht eine Ihrer Rückmeldungen zur KI endgültig.",
+  "flows.actionDescription.copilot.feedback.list": "Zeigt Ihre eingereichten Rückmeldungen zur KI an.",
   "flows.actionDescription.copilot.feedback.preferences.get":
-    "Zeigt deine Einstellungen zur Teilnahme an KI-Feedback an.",
+    "Zeigt Ihre Einstellungen zur Teilnahme an KI-Feedback an.",
   "flows.actionDescription.copilot.feedback.preferences.set":
-    "Ändert deine Einstellungen zur Beteiligung an Feedback und Qualitätsverbesserung.",
+    "Ändert Ihre Einstellungen zur Beteiligung an Feedback und Qualitätsverbesserung.",
   "flows.actionDescription.copilot.feedback.signal":
     "Erfasst die tatsächliche Nutzung von KI-Ergebnissen zur Qualitätsverbesserung.",
   "flows.actionDescription.copilot.feedback.stats":
@@ -645,11 +644,11 @@ export default {
   "flows.actionDescription.copilot.meeting.distribute":
     "Sendet die genehmigten Kernpunkte der Besprechung unverändert an die nachweislich anwesenden Beschäftigten.",
   "flows.actionDescription.copilot.memory.list":
-    "Zeigt die Einträge an, die dein Agent für dich im Gedächtnis gespeichert hat.",
+    "Zeigt die Einträge an, die Ihr Agent für Sie im Gedächtnis gespeichert hat.",
   "flows.actionDescription.copilot.pendingchange.get":
     "Zeigt Inhalt und Bearbeitungsstand einer Änderung an, die noch bestätigt werden muss.",
   "flows.actionDescription.copilot.pendingchange.list":
-    "Listet Änderungen im Arbeitsbereich auf, die du noch bestätigen musst.",
+    "Listet Änderungen im Arbeitsbereich auf, die Sie noch bestätigen müssen.",
   "flows.actionDescription.copilot.place.memory.add":
     "Fügt dem Gedächtnis des gemeinsamen Bereichs einen Eintrag hinzu, der für alle Mitglieder geeignet ist.",
   "flows.actionDescription.copilot.place.memory.get":
@@ -662,30 +661,29 @@ export default {
     "Listet die Regeln für den persönlichen Agenten in der Organisation auf.",
   "flows.actionDescription.copilot.process.context":
     "Zeigt den üblichen Ablauf und den Kontext eines erfassten Geschäftsprozesses an.",
-  "flows.actionDescription.copilot.profile.read":
-    "Ruft das Profil deines Assistenten in der aktuellen Organisation ab.",
+  "flows.actionDescription.copilot.profile.read": "Ruft das Profil Ihres Assistenten in der aktuellen Organisation ab.",
   "flows.actionDescription.copilot.research.create":
     "Prüft schrittweise zugängliche Unterlagen im Arbeitsbereich und erstellt einen Recherchebericht mit Quellenangaben.",
   "flows.actionDescription.copilot.research.get": "Öffnet einen zuvor erstellten und gespeicherten Recherchebericht.",
-  "flows.actionDescription.copilot.research.list": "Sucht nach deinen früheren Rechercheberichten.",
+  "flows.actionDescription.copilot.research.list": "Sucht nach Ihren früheren Rechercheberichten.",
   "flows.actionDescription.copilot.routine.daily":
-    "Sendet dir den bestätigten Tagesbericht nach deinem Zeitplan als private Nachricht. Der Ablauf kann keinen anderen Empfänger wählen.",
+    "Sendet Ihnen den bestätigten Tagesbericht nach Ihrem Zeitplan als private Nachricht. Der Ablauf kann keinen anderen Empfänger wählen.",
   "flows.actionDescription.copilot.routine.mail":
-    "Sucht in deinen E-Mails nach offenen Anfragen und Zusagen und schlägt dir privat Aufgaben vor.",
+    "Sucht in Ihren E-Mails nach offenen Anfragen und Zusagen und schlägt Ihnen privat Aufgaben vor.",
   "flows.actionDescription.copilot.routine.weekly":
-    "Erstellt während der Arbeitszeit deinen bearbeitbaren Wochenbericht, speichert ihn in Drive und sendet ihn dir privat.",
+    "Erstellt während der Arbeitszeit Ihren bearbeitbaren Wochenbericht, speichert ihn in Drive und sendet ihn Ihnen privat.",
   "flows.actionDescription.copilot.run.cancel":
     "Stoppt eine laufende Aufgabe des Assistenten und bricht die weitere Verarbeitung ab.",
   "flows.actionDescription.copilot.run.read":
-    "Zeigt Fortschritt, Bearbeitungsschritte und Antwort zu einer deiner Fragen an.",
+    "Zeigt Fortschritt, Bearbeitungsschritte und Antwort zu einer Ihrer Fragen an.",
   "flows.actionDescription.copilot.run.speak":
     "Liest die angegebene Antwort mit dem von der Organisation gewählten Sprachsynthesemodell vor.",
   "flows.actionDescription.copilot.run.start":
-    "Stellt dem Assistenten in deinem Namen eine Frage und startet die Verarbeitung.",
-  "flows.actionDescription.copilot.session.list": "Zeigt deine bisherigen Unterhaltungen mit dem Assistenten an.",
+    "Stellt dem Assistenten in Ihrem Namen eine Frage und startet die Verarbeitung.",
+  "flows.actionDescription.copilot.session.list": "Zeigt Ihre bisherigen Unterhaltungen mit dem Assistenten an.",
   "flows.actionDescription.copilot.session.read":
     "Ruft Fragen, Antworten und den Aktionsverlauf der angegebenen Unterhaltung ab.",
-  "flows.actionDescription.copilot.session.remove": "Löscht eine deiner Unterhaltungen mit dem Assistenten endgültig.",
+  "flows.actionDescription.copilot.session.remove": "Löscht eine Ihrer Unterhaltungen mit dem Assistenten endgültig.",
   "flows.actionDescription.copilot.skill.roles":
     "Listet veröffentlichte Fähigkeiten zum Leiten von Besprechungen oder Verwalten von Chatbereichen auf.",
   "flows.actionDescription.copilot.time.resolve":
@@ -705,29 +703,30 @@ export default {
     "Erfasst als zuständige Person die Entscheidung, zu genehmigen oder abzulehnen.",
   "flows.actionDescription.drive.approval.get":
     "Ruft Status, Dateiversion und zuständige Personen eines Genehmigungsantrags ab.",
-  "flows.actionDescription.drive.approval.list": "Sucht nach Anträgen auf Dateigenehmigung, die du einsehen darfst.",
+  "flows.actionDescription.drive.approval.list": "Sucht nach Anträgen auf Dateigenehmigung, die Sie einsehen dürfen.",
   "flows.actionDescription.drive.approval.request":
     "Bittet die zuständigen Personen, eine bestimmte Dateiversion zu prüfen, und bindet die Entscheidung an diese Version.",
   "flows.actionDescription.drive.archive.read":
-    "Listet Dateien eines ZIP-Archivs in Drive auf und extrahiert Text- und PDF-Auszüge. Du kannst einen Dateipfad angeben.",
+    "Listet Dateien eines ZIP-Archivs in Drive auf und extrahiert Text- und PDF-Auszüge. Sie können auch einen Dateipfad angeben.",
   "flows.actionDescription.drive.draft.copy":
     "Speichert den Entwurf als eigene Datei, ohne das Original zu überschreiben.",
   "flows.actionDescription.drive.draft.discard":
-    "Verwirft deine ungespeicherten Änderungen und lässt die Originaldatei unverändert.",
-  "flows.actionDescription.drive.draft.get": "Ruft deinen Entwurf und die zugehörige Version der Originaldatei ab.",
+    "Verwirft Ihre ungespeicherten Änderungen und lässt die Originaldatei unverändert.",
+  "flows.actionDescription.drive.draft.get": "Ruft Ihren Entwurf und die zugehörige Version der Originaldatei ab.",
   "flows.actionDescription.drive.draft.keep": "Bewahrt ungespeicherte Dateiänderungen als persönlichen Entwurf auf.",
   "flows.actionDescription.drive.draft.list":
-    "Sucht deine Entwürfe, die noch nicht in die Originaldateien übernommen wurden.",
+    "Sucht Ihre Entwürfe, die noch nicht in die Originaldateien übernommen wurden.",
   "flows.actionDescription.drive.drive.create":
     "Erstellt eine geteilte Ablage für die Organisation. Wer sie erstellt, übernimmt als Erstes die Verwaltung.",
-  "flows.actionDescription.drive.drive.delete": "Verschiebt eine von dir verwaltete geteilte Ablage in den Papierkorb.",
+  "flows.actionDescription.drive.drive.delete":
+    "Verschiebt eine von Ihnen verwaltete geteilte Ablage in den Papierkorb.",
   "flows.actionDescription.drive.drive.get":
     "Zeigt Einstellungen, Verwaltungsregeln und Mitglieder einer geteilten Ablage an.",
   "flows.actionDescription.drive.drive.governance.get":
     "Ruft die geltenden Verwaltungsregeln einer geteilten Ablage ab.",
   "flows.actionDescription.drive.drive.governance.update":
     "Ändert Verwaltungsregeln und Nutzungsbeschränkungen der angegebenen geteilten Ablage.",
-  "flows.actionDescription.drive.drive.list": "Listet die geteilten Ablagen auf, in denen du Mitglied bist.",
+  "flows.actionDescription.drive.drive.list": "Listet die geteilten Ablagen auf, in denen Sie Mitglied sind.",
   "flows.actionDescription.drive.drive.member.add":
     "Fügt einer geteilten Ablage eine Person oder ein Dienstkonto der Organisation hinzu und weist eine Rolle zu.",
   "flows.actionDescription.drive.drive.member.remove":
@@ -751,7 +750,7 @@ export default {
   "flows.actionDescription.drive.file.label.set":
     "Weist der Datei ein aktives Klassifizierungslabel der Organisation zu.",
   "flows.actionDescription.drive.file.list":
-    "Listet deine eigenen und für dich zugänglichen Dateien mit den wichtigsten Angaben auf.",
+    "Listet Ihre eigenen und für Sie zugänglichen Dateien mit den wichtigsten Angaben auf.",
   "flows.actionDescription.drive.file.lock": "Sperrt die Datei gegen weiteres Bearbeiten oder Speichern des Inhalts.",
   "flows.actionDescription.drive.file.lookup":
     "Sucht zugängliche Dateien nach Stichwort und Dateityp und zeigt die Ergebnisse seitenweise an.",
@@ -780,7 +779,7 @@ export default {
     "Ändert Namen, Speicherort oder Sternmarkierung einer Datei oder eines Ordners.",
   "flows.actionDescription.drive.file.versions": "Zeigt die aktuelle Dateiversion und den Versionsverlauf an.",
   "flows.actionDescription.drive.folder.create":
-    "Erstellt am gewählten Ort einen Ordner. Eine geteilte Ablage wird zur gemeinsamen Verwaltung durch das Team auf oberster Ebene erstellt.",
+    "Erstellt am gewählten Ort einen Ordner. Bei Auswahl einer geteilten Ablage wird er zur gemeinsamen Verwaltung durch das Team auf oberster Ebene erstellt.",
   "flows.actionDescription.drive.image.read":
     "Erkennt Text in einem in Drive hochgeladenen Bild nach den administrativ festgelegten OCR-Regeln.",
   "flows.actionDescription.drive.label.definition.list":
@@ -792,19 +791,19 @@ export default {
   "flows.actionDescription.drive.policy.approvals.get":
     "Zeigt die aktuellen Organisationsregeln für Dateigenehmigungen an.",
   "flows.actionDescription.drive.policy.creation.get":
-    "Zeigt die Regeln an, die für dich beim Erstellen von Dateien oder Office-Dokumenten gelten.",
+    "Zeigt die Regeln an, die für Sie beim Erstellen von Dateien oder Office-Dokumenten gelten.",
   "flows.actionDescription.drive.policy.shareddrive.get":
-    "Zeigt deine Einschränkungen beim Erstellen und Verwenden geteilter Ablagen an.",
+    "Zeigt Ihre Einschränkungen beim Erstellen und Verwenden geteilter Ablagen an.",
   "flows.actionDescription.drive.publish.get":
     "Ruft Dateiinformationen und Bearbeitungsstand des angegebenen Veröffentlichungsantrags ab.",
   "flows.actionDescription.drive.publish.list":
-    "Sucht nach für dich einsehbaren Anträgen auf kontrollierte Veröffentlichung.",
+    "Sucht nach für Sie einsehbaren Anträgen auf kontrollierte Veröffentlichung.",
   "flows.actionDescription.drive.publish.request":
     "Reicht eine Datei zur Prüfung im Verfahren der Organisation für kontrollierte Veröffentlichungen ein.",
   "flows.actionDescription.drive.samples.get":
-    "Zeigt deine Beispieldateien für den Einstieg und ihren aktuellen Status an.",
+    "Zeigt Ihre Beispieldateien für den Einstieg und ihren aktuellen Status an.",
   "flows.actionDescription.drive.samples.remove":
-    "Entfernt die beim ersten Start bereitgestellten Beispieldateien aus deinem Drive.",
+    "Entfernt die beim ersten Start bereitgestellten Beispieldateien aus Ihrem Drive.",
   "flows.actionDescription.drive.source.browse": "Zeigt den Inhalt des angegebenen Ordners einer externen Quelle an.",
   "flows.actionDescription.drive.source.list":
     "Listet die mit dem Arbeitsbereich verbundenen externen Dateiquellen auf.",
@@ -813,9 +812,9 @@ export default {
   "flows.actionDescription.drive.source.unmount":
     "Hebt die Einbindung in Drive auf und behält die externe Originaldatei bei.",
   "flows.actionDescription.drive.storage.summary":
-    "Fasst deinen Speicherverbrauch nach App zusammen und zeigt das geltende Speicherlimit an.",
+    "Fasst Ihren Speicherverbrauch nach App zusammen und zeigt das geltende Speicherlimit an.",
   "flows.actionDescription.forms.ai.draft":
-    "Erstellt nach deinen Vorgaben einen vollständigen Formularentwurf mit Titel, Abschnitten und Fragen.",
+    "Erstellt nach Ihren Vorgaben einen vollständigen Formularentwurf mit Titel, Abschnitten und Fragen.",
   "flows.actionDescription.forms.ai.suggest":
     "Schlägt Folgefragen zum Formular oder Antwortoptionen für eine bestimmte Frage vor. Erfordert Bearbeitungsrechte, ändert aber das Formular nicht.",
   "flows.actionDescription.forms.ai.summarize":
@@ -828,7 +827,7 @@ export default {
   "flows.actionDescription.forms.form.get":
     "Ruft Fragen und Einstellungen über die Formular-ID oder die Drive-Datei-ID ab.",
   "flows.actionDescription.forms.form.list":
-    "Sucht nach Formularen, die du in der aktuellen Organisation einsehen darfst.",
+    "Sucht nach Formularen, die Sie in der aktuellen Organisation einsehen dürfen.",
   "flows.actionDescription.forms.form.publish":
     "Veröffentlicht das Formular für die ausgewählten Personen und beginnt, Antworten zu sammeln.",
   "flows.actionDescription.forms.form.unpublish":
@@ -842,12 +841,12 @@ export default {
   "flows.actionDescription.forms.response.delete": "Löscht eine Antwort und den zugehörigen Datensatz.",
   "flows.actionDescription.forms.response.get": "Ruft die Details einer Einsendung über die Antwort-ID ab.",
   "flows.actionDescription.forms.response.list": "Zeigt die eingegangenen Antworten zum angegebenen Formular an.",
-  "flows.actionDescription.forms.response.mine": "Sucht nach Antworten, die du unter deinem Namen eingereicht hast.",
+  "flows.actionDescription.forms.response.mine": "Sucht nach Antworten, die Sie unter Ihrem Namen eingereicht haben.",
   "flows.actionDescription.forms.response.submit": "Sendet eine Antwort auf ein veröffentlichtes Formular.",
   "flows.actionDescription.forms.response.summary":
     "Fasst die Antworten je Frage zu Statistiken für Diagramme zusammen.",
   "flows.actionDescription.forms.response.update":
-    "Aktualisiert deine unter eigenem Namen eingereichte Antwort, wenn Änderungen erlaubt sind.",
+    "Aktualisiert Ihre unter eigenem Namen eingereichte Antwort, wenn Änderungen erlaubt sind.",
   "flows.actionDescription.forms.sheet.link": "Verknüpft eine Tabelle in Drive zum Erfassen der Antworten.",
   "flows.actionDescription.forms.templates.list":
     "Zeigt integrierte Vorlagen und ihre Zwecke zur Auswahl einer Grundlage für das Formular an.",
@@ -855,29 +854,29 @@ export default {
   "flows.actionDescription.identity.account.avatar.remove":
     "Entfernt das ausgewählte oder hochgeladene Profilbild und stellt die Standardanzeige wieder her.",
   "flows.actionDescription.identity.account.avatar.set":
-    "Wählt einen integrierten Avatar aus oder lädt dein eigenes Profilbild hoch.",
+    "Wählt einen integrierten Avatar aus oder lädt Ihr eigenes Profilbild hoch.",
   "flows.actionDescription.identity.account.profile.update":
-    "Aktualisiert deinen Anzeigenamen und dein Profil im von der Organisation erlaubten Rahmen.",
+    "Aktualisiert Ihren Anzeigenamen und Ihr Profil im von der Organisation erlaubten Rahmen.",
   "flows.actionDescription.identity.activity.list":
-    "Zeigt die von Agenten in deinem Namen erledigten Aufgaben und Aktionen nach Zeitpunkt an.",
+    "Zeigt die von Agenten in Ihrem Namen erledigten Aufgaben und Aktionen nach Zeitpunkt an.",
   "flows.actionDescription.identity.agent.list":
-    "Zeigt deine Agenten, deren Status und die verbundenen Apps in all deinen Organisationen an.",
+    "Zeigt Ihre Agenten, deren Status und die verbundenen Apps in all Ihren Organisationen an.",
   "flows.actionDescription.identity.agent.pause":
-    "Pausiert deinen Arbeitsbereichsagenten, bis du ihn wieder aktivierst.",
+    "Pausiert Ihren Arbeitsbereich-Agenten, bis Sie ihn wieder aktivieren.",
   "flows.actionDescription.identity.delegation.list":
-    "Zeigt deine Aufträge an Agenten in der aktuellen Organisation an.",
+    "Zeigt Ihre Aufträge an Agenten in der aktuellen Organisation an.",
   "flows.actionDescription.identity.onboarding.defer":
-    "Überspringt die Einführung vorerst, damit du sie später fortsetzen kannst.",
+    "Überspringt die Einführung vorerst, damit Sie sie später fortsetzen können.",
   "flows.actionDescription.identity.onboarding.finish":
     "Markiert die Einführung in der aktuellen Organisation als vollständig abgeschlossen.",
   "flows.actionDescription.identity.onboarding.get":
-    "Zeigt deinen Fortschritt bei der Einführung in der aktuellen Organisation an.",
+    "Zeigt Ihren Fortschritt bei der Einführung in der aktuellen Organisation an.",
   "flows.actionDescription.identity.onboarding.step.complete":
     "Markiert einen Einführungsschritt zu Profil, Agent oder Fähigkeiten als abgeschlossen.",
   "flows.actionDescription.identity.platform.agent.run":
-    "Übergibt eine bestätigte Erwähnung zur Bearbeitung an den Arbeitsbereichsagenten des verknüpften Kontos.",
+    "Übergibt eine bestätigte Erwähnung zur Bearbeitung an den Arbeitsbereich-Agenten des verknüpften Kontos.",
   "flows.actionDescription.identity.platform.link.list":
-    "Listet deine in der aktuellen Organisation verknüpften externen Chatkonten auf.",
+    "Listet Ihre in der aktuellen Organisation verknüpften externen Chatkonten auf.",
   "flows.actionDescription.identity.platform.link.remove":
     "Hebt die Verknüpfung der angegebenen Chatidentität mit dem aktuellen Konto auf.",
   "flows.actionDescription.identity.platform.mention.reply":
@@ -885,11 +884,11 @@ export default {
   "flows.actionDescription.identity.platform.mentionsource.get":
     "Ruft die Einstellungen der angegebenen externen Unterhaltung als Quelle für Erwähnungen ab.",
   "flows.actionDescription.identity.platform.mentionsource.list":
-    "Sucht externe Unterhaltungen, in denen eine Erwähnung von dir einen Ablauf auslösen kann.",
+    "Sucht externe Unterhaltungen, in denen eine Erwähnung von Ihnen einen Ablauf auslösen kann.",
   "flows.actionDescription.identity.platform.mentionsource.match":
-    "Prüft, ob die bestätigte Erwähnung aus der ausgewählten Unterhaltung stammt und dir gilt.",
+    "Prüft, ob die bestätigte Erwähnung aus der ausgewählten Unterhaltung stammt und Ihnen gilt.",
   "flows.actionDescription.knowledge.answer":
-    "Beantwortet Fragen anhand für dich lesbarer Textstellen und nennt die Belege.",
+    "Beantwortet Fragen anhand für Sie lesbarer Textstellen und nennt die Belege.",
   "flows.actionDescription.knowledge.conflict.list": "Findet Widersprüche zwischen Quellen zum selben Sachverhalt.",
   "flows.actionDescription.knowledge.entity.get":
     "Ruft eine Entität des Wissensgraphen anhand ihrer ID oder Quelle ab.",
@@ -897,7 +896,7 @@ export default {
     "Folgt den Beziehungen der angegebenen Entität zu benachbarten Entitäten, auf Wunsch nach Beziehungstyp gefiltert.",
   "flows.actionDescription.knowledge.entity.search": "Sucht im Wissensgraphen nach Entitäten anhand eines Stichworts.",
   "flows.actionDescription.knowledge.expertise.mine":
-    "Zeigt die sichtbaren Nachweise deiner fachlichen Erfahrung zur Überprüfung an.",
+    "Zeigt die sichtbaren Nachweise Ihrer fachlichen Erfahrung zur Überprüfung an.",
   "flows.actionDescription.knowledge.expertise.search":
     "Findet anhand einsehbarer Arbeitsergebnisse Kolleginnen und Kollegen mit Erfahrung in einem Fachgebiet.",
   "flows.actionDescription.knowledge.fact.history":
@@ -919,12 +918,12 @@ export default {
   "flows.actionDescription.knowledge.notebook.get":
     "Ruft ausgewählte Quellen, Notizen und Rechercheergebnisse des Notizbuchs ab.",
   "flows.actionDescription.knowledge.notebook.list":
-    "Zeigt deine in der aktuellen Organisation erstellten Recherchenotizbücher an.",
+    "Zeigt Ihre in der aktuellen Organisation erstellten Recherchenotizbücher an.",
   "flows.actionDescription.knowledge.notebook.source.add":
     "Fügt eine lesbare Ressource aus dem Arbeitsbereich oder eine eingefügte Notiz als Quelle hinzu.",
   "flows.actionDescription.knowledge.notebook.source.remove":
     "Entfernt einen Quellenverweis oder eine eingefügte Notiz aus dem Notizbuch.",
-  "flows.actionDescription.knowledge.notebook.update": "Ändert Titel oder Beschreibung deines Notizbuchs.",
+  "flows.actionDescription.knowledge.notebook.update": "Ändert Titel oder Beschreibung Ihres Notizbuchs.",
   "flows.actionDescription.knowledge.ontology.apply":
     "Wendet einen Organisationsbegriff aus der angegebenen veröffentlichten Version auf eine Entität des Wissensgraphen an.",
   "flows.actionDescription.knowledge.ontology.describe":
@@ -936,7 +935,7 @@ export default {
   "flows.actionDescription.knowledge.passage.get":
     "Prüft die Zugriffsrechte erneut und ruft die Textstelle aus der angegebenen Originalquelle ab.",
   "flows.actionDescription.knowledge.search":
-    "Sucht relevante Passagen in für dich lesbaren Inhalten und gibt Version und Fundstelle im Original an.",
+    "Sucht relevante Passagen in für Sie lesbaren Inhalten und gibt Version und Fundstelle im Original an.",
   "flows.actionDescription.knowledge.search.rebuild":
     "Erstellt den lokalen Stichwortindex für die Inhalte der Organisation neu.",
   "flows.actionDescription.knowledge.searchbackend.status":
@@ -948,34 +947,34 @@ export default {
   "flows.actionDescription.localization.preferences.reset":
     "Entfernt die gewählten persönlichen Einstellungen und stellt die Organisations- oder Systemvorgaben wieder her.",
   "flows.actionDescription.localization.preferences.update":
-    "Speichert deine Sprach- und Regionseinstellungen in der aktuellen Organisation.",
+    "Speichert Ihre Sprach- und Regionseinstellungen in der aktuellen Organisation.",
   "flows.actionDescription.localization.resolution.explain":
     "Erklärt die Rangfolge der Einstellungen und wie die aktuelle Sprache, Formate und Zeitzone ermittelt werden.",
   "flows.actionDescription.mail.access.policy.get":
     "Zeigt an, ob die Organisation externen Clients den E-Mail-Empfang über POP oder IMAP erlaubt.",
   "flows.actionDescription.mail.account.imap.add":
     "Verbindet ein Postfach mit IMAP für den Empfang und SMTP für den Versand.",
-  "flows.actionDescription.mail.account.list": "Zeigt deine verbundenen Postfächer und deren Verbindungsstatus an.",
+  "flows.actionDescription.mail.account.list": "Zeigt Ihre verbundenen Postfächer und deren Verbindungsstatus an.",
   "flows.actionDescription.mail.account.remove":
-    "Trennt dein Postfach und entfernt die Verbindungsdaten aus dem Arbeitsbereich.",
+    "Trennt Ihr Postfach und entfernt die Verbindungsdaten aus dem Arbeitsbereich.",
   "flows.actionDescription.mail.account.shared.add":
-    "Öffnet ein für dich freigegebenes oder an dich delegiertes Postfach.",
+    "Öffnet ein für Sie freigegebenes oder an Sie delegiertes Postfach.",
   "flows.actionDescription.mail.account.shared.find":
-    "Sucht freigegebene Postfächer, auf die Microsoft 365 dir Zugriff gewährt.",
+    "Sucht freigegebene Postfächer, auf die Microsoft 365 Ihnen Zugriff gewährt.",
   "flows.actionDescription.mail.ai.ask":
     "Beantwortet Fragen zum geöffneten E-Mail-Verlauf oder zu lesbaren Nachrichten im Postfach mit Quellenangaben.",
   "flows.actionDescription.mail.ai.crm.context":
     "Sucht im CRM anhand der E-Mail nach Kontakten, Unternehmen und Verkaufschancen.",
   "flows.actionDescription.mail.ai.draft":
-    "Entwirft eine neue E-Mail oder überarbeitet einen Entwurf nach deinen Vorgaben zur Durchsicht.",
+    "Entwirft eine neue E-Mail oder überarbeitet einen Entwurf nach Ihren Vorgaben zur Durchsicht.",
   "flows.actionDescription.mail.ai.reply": "Schlägt passende Antworten zum aktuellen E-Mail-Verlauf vor.",
-  "flows.actionDescription.mail.ai.summarize": "Fasst einen für dich lesbaren E-Mail-Verlauf kurz zusammen.",
+  "flows.actionDescription.mail.ai.summarize": "Fasst einen für Sie lesbaren E-Mail-Verlauf kurz zusammen.",
   "flows.actionDescription.mail.ai.times.suggest":
     "Erkennt in E-Mails den Wunsch nach einer Besprechung und schlägt freie Termine vor.",
   "flows.actionDescription.mail.alias.list": "Zeigt die für das Postfach eingerichteten Aliasadressen an.",
   "flows.actionDescription.mail.anchor.resolve":
     "Findet die zuvor angeheftete zitierte Passage im aktuellen E-Mail-Text wieder.",
-  "flows.actionDescription.mail.app.password.list": "Listet die Einträge deiner noch gültigen App-Passwörter auf.",
+  "flows.actionDescription.mail.app.password.list": "Listet die Einträge Ihrer noch gültigen App-Passwörter auf.",
   "flows.actionDescription.mail.app.password.revoke":
     "Widerruft ein App-Passwort und verhindert weiteren Zugriff damit.",
   "flows.actionDescription.mail.attachment.get": "Liest den Inhalt eines Anhangs der angegebenen E-Mail.",
@@ -995,7 +994,7 @@ export default {
   "flows.actionDescription.mail.draft.send":
     "Sendet die E-Mail mit den im Entwurf gespeicherten Empfängern und dem gespeicherten Text.",
   "flows.actionDescription.mail.draft.suggest":
-    "Schlägt nach deinen Vorgaben einen vor dem Versand bearbeitbaren E-Mail-Text ohne Formatierung vor.",
+    "Schlägt nach Ihren Vorgaben einen vor dem Versand bearbeitbaren E-Mail-Text ohne Formatierung vor.",
   "flows.actionDescription.mail.external.policy.get":
     "Zeigt an, welche externen Postfächer die Organisation zum Verbinden zulässt und welche Einschränkungen gelten.",
   "flows.actionDescription.mail.external.sync":
@@ -1004,19 +1003,19 @@ export default {
   "flows.actionDescription.mail.group.identities":
     "Listet nutzbare Gruppenadressen des aktuellen Mitglieds und deren Berechtigungen für den externen Versand auf.",
   "flows.actionDescription.mail.import.personal.create":
-    "Richtet den Import von Nachrichten aus einem IMAP-Postfach in dein Postfach ein, sofern die Organisation dies erlaubt.",
+    "Richtet den Import von Nachrichten aus einem IMAP-Postfach in Ihr Postfach ein, sofern die Organisation dies erlaubt.",
   "flows.actionDescription.mail.import.personal.end":
     "Beendet die Migration und löscht temporäre Kopien endgültig. Die E-Mails in beiden Postfächern bleiben erhalten.",
   "flows.actionDescription.mail.import.personal.job.cancel":
-    "Bricht den angegebenen, von dir gestarteten E-Mail-Import ab.",
+    "Bricht den angegebenen, von Ihnen gestarteten E-Mail-Import ab.",
   "flows.actionDescription.mail.import.personal.job.get":
     "Zeigt Importfortschritt und Fehlerübersicht für jeden Ordner an.",
   "flows.actionDescription.mail.import.personal.job.list":
-    "Prüft, ob die Organisation den Import älterer E-Mails erlaubt, und listet deine Importaufträge auf.",
+    "Prüft, ob die Organisation den Import älterer E-Mails erlaubt, und listet Ihre Importaufträge auf.",
   "flows.actionDescription.mail.import.personal.job.start":
-    "Importiert E-Mails aus einem IMAP-Postfach, einem MBOX-Archiv oder EML-Dateien in dein Postfach.",
+    "Importiert E-Mails aus einem IMAP-Postfach, einem MBOX-Archiv oder EML-Dateien in Ihr Postfach.",
   "flows.actionDescription.mail.import.personal.list":
-    "Prüft, ob sich ältere E-Mails in dein aktuelles Postfach importieren lassen, und zeigt deine Aufträge an.",
+    "Prüft, ob sich ältere E-Mails in Ihr aktuelles Postfach importieren lassen, und zeigt Ihre Aufträge an.",
   "flows.actionDescription.mail.import.personal.retry":
     "Versucht nur die bei der letzten Migration nicht kopierten E-Mails erneut zu kopieren.",
   "flows.actionDescription.mail.import.personal.run":
@@ -1028,7 +1027,7 @@ export default {
     "Entfernt ein Label aus dem Postfach und behält die damit markierten Nachrichten bei.",
   "flows.actionDescription.mail.label.rename": "Ändert den Anzeigenamen eines vorhandenen E-Mail-Labels.",
   "flows.actionDescription.mail.mailbox.list":
-    "Listet deine verfügbaren Postfächer und die jeweiligen Zugriffsrechte auf.",
+    "Listet Ihre verfügbaren Postfächer und die jeweiligen Zugriffsrechte auf.",
   "flows.actionDescription.mail.mailbox.watch":
     "Überwacht den angegebenen Posteingang für die nächsten 5 Minuten auf neue E-Mails.",
   "flows.actionDescription.mail.message.forward": "Leitet die ausgewählte E-Mail an neue Empfänger weiter.",
@@ -1045,7 +1044,7 @@ export default {
     "Sendet eine neue E-Mail aus dem ausgewählten Postfach, auf Wunsch mit Cc und Anhängen.",
   "flows.actionDescription.mail.message.star": "Setzt oder entfernt den Stern bei einer bearbeitbaren E-Mail.",
   "flows.actionDescription.mail.outbox.get":
-    "Zeigt an, ob deine E-Mail noch auf den Versand wartet oder bereits gesendet wurde.",
+    "Zeigt an, ob Ihre E-Mail noch auf den Versand wartet oder bereits gesendet wurde.",
   "flows.actionDescription.mail.outbox.retry":
     "Prüft einen Sendeauftrag mit unklarem Ergebnis, bevor über einen erneuten Versuch entschieden wird.",
   "flows.actionDescription.mail.outbox.undo":
@@ -1054,25 +1053,25 @@ export default {
   "flows.actionDescription.mail.security.policy.get":
     "Ruft die Sicherheitsregeln der Organisation für ein- und ausgehende E-Mails ab.",
   "flows.actionDescription.mail.sender.block":
-    "Fügt eine Absenderadresse oder eine ganze Domain deiner persönlichen Sperrliste hinzu.",
-  "flows.actionDescription.mail.sender.list": "Zeigt die von dir blockierten Absenderadressen und Domains an.",
+    "Fügt eine Absenderadresse oder eine ganze Domain Ihrer persönlichen Sperrliste hinzu.",
+  "flows.actionDescription.mail.sender.list": "Zeigt die von Ihnen blockierten Absenderadressen und Domains an.",
   "flows.actionDescription.mail.sender.unblock":
     "Hebt die Blockierung der angegebenen Absenderadresse oder Domain auf.",
   "flows.actionDescription.mail.shared.list":
-    "Zeigt die von dir verwalteten freigegebenen Postfächer und ihre Mitglieder an.",
+    "Zeigt die von Ihnen verwalteten freigegebenen Postfächer und ihre Mitglieder an.",
   "flows.actionDescription.mail.shared.member.set":
     "Legt fest, was das angegebene Mitglied in einem freigegebenen Postfach tun darf.",
   "flows.actionDescription.mail.signature.get":
     "Zeigt die Nur-Text-Signatur für den Versand und die Unterstützung durch das Postfach an.",
   "flows.actionDescription.mail.signature.update":
-    "Legt die Nur-Text-Signatur für aus deinem Postfach gesendete E-Mails fest.",
+    "Legt die Nur-Text-Signatur für aus Ihrem Postfach gesendete E-Mails fest.",
   "flows.actionDescription.mail.status.get":
     "Prüft, ob die Organisation E-Mail anbietet und welche Funktionen verfügbar sind.",
   "flows.actionDescription.mail.thread.get": "Ruft zu einer E-Mail den Kontext des zugehörigen Verlaufs ab.",
   "flows.actionDescription.mail.undo.preference.get":
-    "Zeigt deine Frist zum Rückgängigmachen des Versands und die Vorgabe der Organisation an.",
+    "Zeigt Ihre Frist zum Rückgängigmachen des Versands und die Vorgabe der Organisation an.",
   "flows.actionDescription.mail.undo.preference.update":
-    "Ändert die Frist, in der du künftige E-Mails vor dem tatsächlichen Versand zurückhalten kannst.",
+    "Ändert die Frist, in der Sie künftige E-Mails vor dem tatsächlichen Versand zurückhalten können.",
   "flows.actionDescription.mail.upload.prepare":
     "Sucht oder erstellt den Drive-Ordner für Anhänge, die im aktuellen Postfach hochgeladen werden.",
   "flows.actionDescription.mail.vacation.get":
@@ -1096,7 +1095,7 @@ export default {
     "Hält einen vom Thema abweichenden Punkt für eine spätere Diskussion fest.",
   "flows.actionDescription.meet.agenda.update": "Legt Tagesordnungspunkte und Zeitplan fest oder ändert sie.",
   "flows.actionDescription.meet.agent.appoint":
-    "Beauftragt deinen Arbeitsbereichsagenten, die Gesprächsleitung zu unterstützen.",
+    "Beauftragt Ihren Arbeitsbereich-Agenten, die Gesprächsleitung zu unterstützen.",
   "flows.actionDescription.meet.agent.ask": "Stellt dem Agenten, der das aktuelle Gespräch leitet, eine Frage.",
   "flows.actionDescription.meet.agent.floor":
     "Koordiniert die Redereihenfolge der Agenten und gibt dem leitenden Agenten Vorrang.",
@@ -1121,11 +1120,11 @@ export default {
   "flows.actionDescription.meet.attendee.agent.availability":
     "Prüft, ob das aktuelle Mitglied seinen persönlichen Agenten stellvertretend zur Besprechung schicken kann.",
   "flows.actionDescription.meet.attendee.agent.set":
-    "Plant die Teilnahme deines Agenten an deiner Stelle oder hebt die Vertretung auf.",
+    "Plant die Teilnahme Ihres Agenten an Ihrer Stelle oder hebt die Vertretung auf.",
   "flows.actionDescription.meet.attendee.notes.get":
-    "Ruft die privaten Besprechungsnotizen ab, die dein Agent bei der Teilnahme für dich erstellt hat.",
+    "Ruft die privaten Besprechungsnotizen ab, die Ihr Agent bei der Teilnahme für Sie erstellt hat.",
   "flows.actionDescription.meet.attendee.notes.list":
-    "Listet deine privaten Notizen aus Besprechungen auf, bei denen dein Agent dich vertreten hat.",
+    "Listet Ihre privaten Notizen aus Besprechungen auf, bei denen Ihr Agent Sie vertreten hat.",
   "flows.actionDescription.meet.breakout.assign": "Teilt die zum Gespräch zugelassenen Personen auf Gruppenräume auf.",
   "flows.actionDescription.meet.breakout.broadcast": "Sendet eine Nachricht an alle geöffneten Gruppenräume.",
   "flows.actionDescription.meet.breakout.close": "Schließt alle Gruppenräume sofort oder nach einem Countdown.",
@@ -1134,7 +1133,7 @@ export default {
   "flows.actionDescription.meet.breakout.help": "Ruft den Gastgeber im eigenen Gruppenraum zu Hilfe.",
   "flows.actionDescription.meet.breakout.open": "Startet in jedem Gruppenraum ein eigenes Livegespräch.",
   "flows.actionDescription.meet.call.answer.agent":
-    "Lässt deinen persönlichen Agenten einen Anruf oder eine Besprechungseinladung für dich annehmen.",
+    "Lässt Ihren persönlichen Agenten einen Anruf oder eine Besprechungseinladung für Sie annehmen.",
   "flows.actionDescription.meet.call.start": "Ruft eine oder mehrere Personen aus der App „Besprechungen“ an.",
   "flows.actionDescription.meet.external.invite":
     "Sendet eine Einladung an eine externe Person aus einer anderen Organisation.",
@@ -1146,7 +1145,7 @@ export default {
   "flows.actionDescription.meet.followup.list": "Listet die nachverfolgten Aufgaben der Besprechung auf.",
   "flows.actionDescription.meet.followup.mute": "Schaltet Erinnerungen zur Nachverfolgung der angegebenen Aufgabe aus.",
   "flows.actionDescription.meet.guestlink.revoke":
-    "Den gemeinsamen Gastlink deaktivieren und Gäste entfernen, die der Besprechung darüber beigetreten sind. Persönliche Einladungen bleiben gültig.",
+    "Deaktiviert den gemeinsamen Gastlink und entfernt Gäste, die der Besprechung darüber beigetreten sind. Persönliche Einladungen bleiben gültig.",
   "flows.actionDescription.meet.hand.next":
     "Erteilt der nächsten Person streng nach der Reihenfolge der Wortmeldungen das Wort.",
   "flows.actionDescription.meet.host.delegate":
@@ -1154,14 +1153,14 @@ export default {
   "flows.actionDescription.meet.listening.set": "Legt fest, ob der eingesetzte Agent die Besprechung mithören darf.",
   "flows.actionDescription.meet.media.get":
     "Fasst einsehbare Informationen zu Teilnehmenden, Aufzeichnungen und Transkripten zusammen.",
-  "flows.actionDescription.meet.media.recording.get": "Ruft die für dich zugängliche Besprechungsaufzeichnung ab.",
+  "flows.actionDescription.meet.media.recording.get": "Ruft die für Sie zugängliche Besprechungsaufzeichnung ab.",
   "flows.actionDescription.meet.media.transcript.get":
     "Ruft ein Live- oder Aufzeichnungstranskript als Abschnitte mit Zeitstempeln oder WebVTT-Untertitel ab.",
   "flows.actionDescription.meet.meeting.create": "Erstellt eine Besprechung mit Teilnahmelink für sofort oder später.",
   "flows.actionDescription.meet.meeting.get":
     "Ruft über den Besprechungscode die Details und Teilnahmemöglichkeiten ab.",
   "flows.actionDescription.meet.meeting.list":
-    "Zeigt Besprechungen an, bei denen du Gastgeber, Co-Gastgeber oder eingeladen bist.",
+    "Zeigt Besprechungen an, bei denen Sie Gastgeber, Co-Gastgeber oder eingeladen sind.",
   "flows.actionDescription.meet.meeting.update":
     "Ermöglicht Gastgebern und Co-Gastgebern, die Besprechungseinstellungen zu ändern.",
   "flows.actionDescription.meet.message.list": "Zeigt die während des Gesprächs im Chat gesendeten Nachrichten an.",
@@ -1176,11 +1175,11 @@ export default {
   "flows.actionDescription.meet.poll.create": "Startet im Gespräch eine Umfrage oder ein kurzes Quiz.",
   "flows.actionDescription.meet.poll.get":
     "Zeigt eine bestimmte Umfrage oder alle Umfragen und Quizfragen dieses Gesprächs an.",
-  "flows.actionDescription.meet.poll.vote": "Übermittelt deine Auswahl für eine Umfrage oder ein Quiz.",
+  "flows.actionDescription.meet.poll.vote": "Übermittelt Ihre Auswahl für eine Umfrage oder ein Quiz.",
   "flows.actionDescription.meet.preferences.get":
-    "Zeigt deine gespeicherten Geräte-, Audio- und Videoeinstellungen für Besprechungen an.",
+    "Zeigt Ihre gespeicherten Geräte-, Audio- und Videoeinstellungen für Besprechungen an.",
   "flows.actionDescription.meet.preferences.update":
-    "Speichert deine Audio- und Videooptionen wie die Rauschunterdrückung des Mikrofons.",
+    "Speichert Ihre Audio- und Videooptionen wie die Rauschunterdrückung des Mikrofons.",
   "flows.actionDescription.meet.present.get": "Zeigt die im Gespräch präsentierte Datei und die aktuelle Ansicht an.",
   "flows.actionDescription.meet.present.narrate":
     "Lässt den moderierenden Agenten den aktuell präsentierten Inhalt mündlich erklären.",
@@ -1193,8 +1192,8 @@ export default {
   "flows.actionDescription.meet.question.hide": "Blendet eine Frage aus oder wieder ein.",
   "flows.actionDescription.meet.question.list": "Zeigt offene und beantwortete Fragen im aktuellen Gespräch an.",
   "flows.actionDescription.meet.question.submit":
-    "Stellt im Fragebereich der Besprechung eine Frage unter deinem Namen oder anonym.",
-  "flows.actionDescription.meet.question.vote": "Gibt einer Frage deine Stimme oder zieht sie zurück.",
+    "Stellt im Fragebereich der Besprechung eine Frage unter Ihrem Namen oder anonym.",
+  "flows.actionDescription.meet.question.vote": "Gibt einer Frage Ihre Stimme oder zieht sie zurück.",
   "flows.actionDescription.meet.reaction.send": "Sendet im Gespräch eine kurz eingeblendete Emoji-Reaktion.",
   "flows.actionDescription.meet.reaction.set": "Aktiviert oder deaktiviert Emoji-Reaktionen für das ganze Gespräch.",
   "flows.actionDescription.meet.reaction.summary":
@@ -1205,13 +1204,13 @@ export default {
   "flows.actionDescription.meet.sources.list":
     "Zeigt die in öffentlichen Antworten zitierten Materialien und die zugehörigen Quellen an.",
   "flows.actionDescription.meet.translation.captions":
-    "Ruft die seit deinem Beitritt zum Gespräch erstellten endgültigen Untertitel und Übersetzungen ab.",
-  "flows.actionDescription.meet.translation.get": "Zeigt deine Übersetzungseinstellungen für Liveuntertitel an.",
+    "Ruft die seit Ihrem Beitritt zum Gespräch erstellten endgültigen Untertitel und Übersetzungen ab.",
+  "flows.actionDescription.meet.translation.get": "Zeigt Ihre Übersetzungseinstellungen für Liveuntertitel an.",
   "flows.actionDescription.meet.translation.interpret":
-    "Wandelt die Übersetzung in eine Sprachausgabe um, die nur du hören kannst.",
-  "flows.actionDescription.meet.translation.set": "Legt die Zielsprache für deine Liveuntertitel fest.",
+    "Wandelt die Übersetzung in eine Sprachausgabe um, die nur Sie hören können.",
+  "flows.actionDescription.meet.translation.set": "Legt die Zielsprache für Ihre Liveuntertitel fest.",
   "flows.actionDescription.meet.upload.prepare":
-    "Bereitet den Ordner für Dateien vor, die du in der Besprechung hochlädst.",
+    "Bereitet den Ordner für Dateien vor, die Sie in der Besprechung hochladen.",
   "flows.actionDescription.minutes.brief.get":
     "Nur den Text des geteilten Protokolls ohne Transkript oder Aufzeichnung lesen.",
   "flows.actionDescription.minutes.recording.request":
@@ -1220,21 +1219,20 @@ export default {
   "flows.actionDescription.minutes.summary.export":
     "Exportiert das aktuell einsehbare Besprechungsprotokoll als Markdown.",
   "flows.actionDescription.minutes.summary.find":
-    "Sucht für die angegebene Version dein eigenes oder das vom Organisator geteilte Protokoll.",
+    "Sucht für die angegebene Version Ihr eigenes oder das vom Organisator geteilte Protokoll.",
   "flows.actionDescription.minutes.summary.generate": "Erstellt aus dem Besprechungstranskript ein privates Protokoll.",
   "flows.actionDescription.minutes.summary.get":
-    "Ruft die für dich zugängliche Besprechungszusammenfassung mit Zitaten ab.",
-  "flows.actionDescription.minutes.summary.notify": "Benachrichtigt dich einmal, sobald das Protokoll fertig ist.",
+    "Ruft die für Sie zugängliche Besprechungszusammenfassung mit Zitaten ab.",
+  "flows.actionDescription.minutes.summary.notify": "Benachrichtigt Sie einmal, sobald das Protokoll fertig ist.",
   "flows.actionDescription.minutes.summary.propose":
     "Ermöglicht dem Organisator, jeden Aktionspunkt im Protokoll als zu bestätigende Aufgabe vorzuschlagen.",
   "flows.actionDescription.models.allowances.get":
-    "Zeigt deine verfügbaren KI-Funktionen und Kontingente in der aktuellen Organisation an.",
+    "Zeigt Ihre verfügbaren KI-Funktionen und Kontingente in der aktuellen Organisation an.",
   "flows.actionDescription.models.disclosure.inspect":
     "Prüft lesbare Dateien oder hochgeladene Inhalte auf Kennzeichnungen für KI-generierte Inhalte.",
   "flows.actionDescription.models.disclosure.preferences.get":
-    "Zeigt deine Anzeigeeinstellungen für die Kennzeichnung KI-generierter Inhalte an.",
-  "flows.actionDescription.models.disclosure.preferences.set":
-    "Ändert die Anzeige von KI-Kennzeichnungen nur für dich.",
+    "Zeigt Ihre Anzeigeeinstellungen für die Kennzeichnung KI-generierter Inhalte an.",
+  "flows.actionDescription.models.disclosure.preferences.set": "Ändert die Anzeige von KI-Kennzeichnungen nur für Sie.",
   "flows.actionDescription.models.learning.capture.list":
     "Zeigt die Erfassungsprotokolle für Lerndaten der Organisation und zugehörige Metadaten an.",
   "flows.actionDescription.models.learning.capture.record":
@@ -1265,7 +1263,7 @@ export default {
   "flows.actionDescription.models.learning.notice.get":
     "Zeigt den Hinweis der Organisation für Beschäftigte zur Verwendung von Lerndaten an.",
   "flows.actionDescription.models.learning.optout.set":
-    "Legt fest, ob du der Erfassung deiner Lerndaten widersprichst.",
+    "Legt fest, ob Sie der Erfassung Ihrer Lerndaten widersprechen.",
   "flows.actionDescription.models.learning.outcomes.attribute":
     "Verknüpft ein bestätigtes Geschäftsergebnis mit einem Lerneintrag und zählt wiederholte Übermittlungen nur einmal.",
   "flows.actionDescription.models.learning.outcomes.list":
@@ -1299,9 +1297,9 @@ export default {
   "flows.actionDescription.models.voice.tidy":
     "Glättet den diktierten Text vor dem Senden, ohne den Sinn zu verändern.",
   "flows.actionDescription.nextcloud.account.get":
-    "Prüft, ob dein Nextcloud-Konto in der aktuellen Organisation verbunden ist.",
+    "Prüft, ob Ihr Nextcloud-Konto in der aktuellen Organisation verbunden ist.",
   "flows.actionDescription.notifications.attention.act":
-    "Führt die Aktion zur Benachrichtigung aus. Öffne bei erforderlicher Prüfung zuerst die Details.",
+    "Führt die Aktion zur Benachrichtigung aus. Öffnen Sie bei erforderlicher Prüfung zuerst die Details.",
   "flows.actionDescription.notifications.attention.collapse":
     "Legt eine unberührte wichtige oder normale Benachrichtigung ungelesen in die Benachrichtigungszentrale zurück.",
   "flows.actionDescription.notifications.attention.create":
@@ -1315,13 +1313,13 @@ export default {
   "flows.actionDescription.notifications.attention.kinds":
     "Zeigt je App unterstützte Benachrichtigungstypen, Standardprioritäten und verfügbare Aktionen an.",
   "flows.actionDescription.notifications.attention.list":
-    "Zeigt Benachrichtigungen im Posteingang nach Zeit an. Filtere nach ungelesenen, offenen, erledigten oder ausgeblendeten Einträgen.",
+    "Zeigt Benachrichtigungen im Posteingang nach Zeit an. Filtern Sie nach ungelesenen, offenen, erledigten oder ausgeblendeten Einträgen.",
   "flows.actionDescription.notifications.attention.mutekind":
     "Reduziert aktive Hinweise des angegebenen Typs. Sie bleiben in der Benachrichtigungszentrale sichtbar.",
   "flows.actionDescription.notifications.attention.nextcard":
     "Wählt anhand von Arbeitszeiten, Besprechungen und Fokusstatus die nächste anzuzeigende Benachrichtigungskarte aus.",
   "flows.actionDescription.notifications.attention.open":
-    "Vermerkt für Aktionen mit vorheriger Prüfung, dass du die Benachrichtigungsdetails geöffnet hast.",
+    "Vermerkt für Aktionen mit vorheriger Prüfung, dass Sie die Benachrichtigungsdetails geöffnet haben.",
   "flows.actionDescription.notifications.attention.preferences.get":
     "Zeigt Einstellungen wie Empfangszeiten für dringende Hinweise und die Zeit bis zum Einklappen von Karten an.",
   "flows.actionDescription.notifications.attention.preferences.update":
@@ -1331,11 +1329,11 @@ export default {
   "flows.actionDescription.notifications.attention.restore":
     "Legt die ausgeblendete Benachrichtigung als gelesen zurück in den Posteingang.",
   "flows.actionDescription.notifications.attention.snooze":
-    "Blendet die Benachrichtigung vorübergehend aus und erinnert dich zum angegebenen Zeitpunkt erneut.",
+    "Blendet die Benachrichtigung vorübergehend aus und erinnert Sie zum angegebenen Zeitpunkt erneut.",
   "flows.actionDescription.notifications.attention.summary":
-    "Zählt deine heutigen Benachrichtigungen: wie viele je Stunde und App eingingen und wie viele dich unterbrochen haben.",
+    "Zählt Ihre heutigen Benachrichtigungen: wie viele je Stunde und App eingingen und wie viele Sie unterbrochen haben.",
   "flows.actionDescription.notifications.device.list":
-    "Zeigt die für deine Push-Benachrichtigungen registrierten Telefone an.",
+    "Zeigt die für Ihre Push-Benachrichtigungen registrierten Telefone an.",
   "flows.actionDescription.notifications.device.register":
     "Registriert die Push-Adresse des Geräts, auf dem die aktuelle App läuft.",
   "flows.actionDescription.notifications.device.revoke":
@@ -1343,9 +1341,9 @@ export default {
   "flows.actionDescription.notifications.device.unregister":
     "Hebt die Registrierung des angegebenen Geräts auf und stoppt Push-Benachrichtigungen an dieses Gerät.",
   "flows.actionDescription.notifications.mention.pending":
-    "Zeigt deine Erwähnungen an, über die die betreffenden Personen noch nicht benachrichtigt wurden.",
+    "Zeigt Ihre Erwähnungen an, über die die betreffenden Personen noch nicht benachrichtigt wurden.",
   "flows.actionDescription.notifications.mention.undo":
-    "Nimmt eine deiner Erwähnungen zurück, bevor die Benachrichtigung gesendet wird.",
+    "Nimmt eine Ihrer Erwähnungen zurück, bevor die Benachrichtigung gesendet wird.",
   "flows.actionDescription.notifications.notice.list":
     "Zeigt die Ankündigungen der Organisationsadministratoren und deren Zustellstatus an.",
   "flows.actionDescription.notifications.notice.send":
@@ -1357,11 +1355,11 @@ export default {
   "flows.actionDescription.notifications.notification.read":
     "Markiert die angegebenen Benachrichtigungen als gelesen oder wieder als ungelesen.",
   "flows.actionDescription.notifications.notification.remove":
-    "Entfernt die angegebenen Einträge endgültig aus deiner Benachrichtigungsliste.",
+    "Entfernt die angegebenen Einträge endgültig aus Ihrer Benachrichtigungsliste.",
   "flows.actionDescription.notifications.notification.test":
-    "Sendet dir eine Testbenachrichtigung, um die Zustellung zu prüfen.",
+    "Sendet Ihnen eine Testbenachrichtigung, um die Zustellung zu prüfen.",
   "flows.actionDescription.notifications.preference.get":
-    "Zeigt für jede App an, ob sie dir In-App- und mobile Push-Benachrichtigungen senden darf.",
+    "Zeigt für jede App an, ob sie Ihnen In-App- und mobile Push-Benachrichtigungen senden darf.",
   "flows.actionDescription.notifications.preference.update":
     "Ändert die In-App- und mobilen Push-Benachrichtigungen der angegebenen App.",
   "flows.actionDescription.notifications.status.get":
@@ -1369,7 +1367,7 @@ export default {
   "flows.actionDescription.notifications.subscription.get":
     "Zeigt die Einstellungen für Kommentar- und Bearbeitungsbenachrichtigungen zur angegebenen Arbeitsbereichsressource an.",
   "flows.actionDescription.notifications.subscription.list":
-    "Listet Ressourcen im Arbeitsbereich auf, für die du Hinweise zu Kommentaren oder Änderungen angepasst hast.",
+    "Listet Ressourcen im Arbeitsbereich auf, für die Sie Hinweise zu Kommentaren oder Änderungen angepasst haben.",
   "flows.actionDescription.notifications.subscription.set":
     "Legt die Benachrichtigungsstufen für Kommentare und Inhaltsänderungen zur angegebenen Arbeitsbereichsressource fest.",
   "flows.actionDescription.office.base.read": "Liest Tabellen, Felder und Einträge einer intelligenten Tabelle.",
@@ -1384,16 +1382,16 @@ export default {
     "Zeigt das Standardmarkendesign der Organisation für neue Dokumente an.",
   "flows.actionDescription.office.comment.add": "Startet an der angegebenen Stelle im Dokument einen Kommentarverlauf.",
   "flows.actionDescription.office.comment.delete":
-    "Löscht einen Kommentar oder einen ganzen Kommentarverlauf, für den du Löschrechte hast.",
-  "flows.actionDescription.office.comment.edit": "Ersetzt den Text eines von dir veröffentlichten Kommentars.",
+    "Löscht einen Kommentar oder einen ganzen Kommentarverlauf, für den Sie Löschrechte haben.",
+  "flows.actionDescription.office.comment.edit": "Ersetzt den Text eines von Ihnen veröffentlichten Kommentars.",
   "flows.actionDescription.office.comment.list": "Liest die Kommentarverläufe des Dokuments samt Antworten.",
   "flows.actionDescription.office.comment.reaction.set":
-    "Fügt deine Emoji-Reaktion auf einen Kommentar hinzu oder entfernt sie.",
+    "Fügt Ihre Emoji-Reaktion auf einen Kommentar hinzu oder entfernt sie.",
   "flows.actionDescription.office.comment.reply": "Fügt einem bestehenden Kommentarverlauf eine Antwort hinzu.",
   "flows.actionDescription.office.comment.resolve":
     "Markiert den Kommentarverlauf anhand der Datei- und Verlaufs-ID als erledigt und gibt den Bearbeitungsstatus zurück.",
   "flows.actionDescription.office.comment.translate":
-    "Übersetzt einen für dich sichtbaren Kommentar in die Zielsprache.",
+    "Übersetzt einen für Sie sichtbaren Kommentar in die Zielsprache.",
   "flows.actionDescription.office.doc.condense": "Fasst das Dokument oder den ausgewählten Abschnitt knapp zusammen.",
   "flows.actionDescription.office.doc.draft":
     "Erstellt nach Vorgabe einen Dokumententwurf mit Überschriften und Absätzen.",
@@ -1427,13 +1425,13 @@ export default {
   "flows.actionDescription.office.mention.list":
     "Zeigt die Personen an, die im Text und in den Kommentaren der Office-Datei erwähnt werden.",
   "flows.actionDescription.office.mention.preference.get":
-    "Zeigt an, ob du Personen in Dokumenten standardmäßig ohne Benachrichtigung erwähnst.",
+    "Zeigt an, ob Sie Personen in Dokumenten standardmäßig ohne Benachrichtigung erwähnen.",
   "flows.actionDescription.office.mention.preference.set":
     "Legt fest, ob neue Erwähnungen standardmäßig ohne Benachrichtigung erfolgen.",
   "flows.actionDescription.office.minutes.create":
-    "Speichert das Besprechungsprotokoll als privates intelligentes Dokument, das du bearbeiten kannst.",
+    "Speichert das Besprechungsprotokoll als privates intelligentes Dokument, das Sie bearbeiten können.",
   "flows.actionDescription.office.part.explain":
-    "Zeigt, ob und warum du den angegebenen Teil des Dokuments ändern darfst.",
+    "Zeigt, ob und warum Sie den angegebenen Teil des Dokuments ändern dürfen.",
   "flows.actionDescription.office.part.grant":
     "Erlaubt den angegebenen Nutzern, Gruppen oder Organisationsmitgliedern, den geschützten Bereich zu bearbeiten.",
   "flows.actionDescription.office.part.list":
@@ -1454,7 +1452,7 @@ export default {
   "flows.actionDescription.office.range.list":
     "Findet benannte Bereiche und Tabellen, die beim Verschieben von Zellen mitwandern.",
   "flows.actionDescription.office.range.name":
-    "Vergibt einen Namen für den angegebenen Zellbereich, damit du später darüber auf ihn verweisen kannst.",
+    "Vergibt einen Namen für den angegebenen Zellbereich, damit Sie später darüber auf ihn verweisen können.",
   "flows.actionDescription.office.range.read":
     "Liest einen benannten Bereich oder eine Tabelle der Arbeitsmappe anhand der ID.",
   "flows.actionDescription.office.range.remove":
@@ -1485,7 +1483,7 @@ export default {
   "flows.actionDescription.office.sheet.reshape":
     "Ändert die Struktur des Arbeitsblatts, etwa durch Einfügen oder Löschen von Zeilen und Spalten.",
   "flows.actionDescription.office.sheet.revise":
-    "Ändert vorhandene Zellbereiche, Werte oder Formeln nach Vorgabe. Du kannst die Änderungen vor dem Übernehmen in der Vorschau prüfen.",
+    "Ändert vorhandene Zellbereiche, Werte oder Formeln nach Vorgabe. Sie können die Änderungen vor dem Übernehmen in der Vorschau prüfen.",
   "flows.actionDescription.office.sheet.write":
     "Schreibt ab der angegebenen Position mehrere Datenzeilen ins Arbeitsblatt.",
   "flows.actionDescription.office.skill.read":
@@ -1508,9 +1506,9 @@ export default {
     "Prüft Folientexte und Vortragsnotizen und schlägt Rechtschreib- und Textkorrekturen vor.",
   "flows.actionDescription.office.slide.read": "Liest die Folien der Präsentation und ihre Inhalte der Reihe nach.",
   "flows.actionDescription.office.template.builtin.gallery":
-    "Zeigt die für dich in der App ausgeblendeten integrierten Vorlagen und sichtbaren Kategorieänderungen an. Andere Vorlagen behalten ihre Standardkategorie.",
+    "Zeigt die für Sie in der App ausgeblendeten integrierten Vorlagen und sichtbaren Kategorieänderungen an. Andere Vorlagen behalten ihre Standardkategorie.",
   "flows.actionDescription.office.template.builtin.hidden":
-    "Zeigt die für dich ausgeblendeten integrierten Vorlagen an. Administratoren können auch die Vorlagen sehen, die sie wiederherstellen dürfen.",
+    "Zeigt die für Sie ausgeblendeten integrierten Vorlagen an. Administratoren können auch die Vorlagen sehen, die sie wiederherstellen dürfen.",
   "flows.actionDescription.office.template.org.cover":
     "Ruft das Titelbild der angegebenen Vorlagenversion oder den Fortschritt seiner Erstellung ab.",
   "flows.actionDescription.office.template.org.list":
@@ -1532,8 +1530,7 @@ export default {
     "Listet die unabhängigen Arbeitskopien des Dokuments auf, die neueste zuerst.",
   "flows.actionDescription.office.worktree.merge":
     "Übernimmt die geprüften Änderungen der Arbeitskopie ins Hauptdokument.",
-  "flows.actionDescription.office.worktree.open":
-    "Öffnet deine Arbeitskopie, um das Dokument unabhängig zu bearbeiten.",
+  "flows.actionDescription.office.worktree.open": "Öffnet Ihre Arbeitskopie, um das Dokument unabhängig zu bearbeiten.",
   "flows.actionDescription.office.worktree.preview":
     "Zeigt eine Vorschau des Ergebnisses und möglicher Konflikte beim Übernehmen der eingereichten Änderungen ins Hauptdokument.",
   "flows.actionDescription.office.worktree.review":
@@ -1554,18 +1551,19 @@ export default {
   "flows.actionDescription.organization.directory.attribute.list":
     "Listet die benutzerdefinierten Felder für Mitarbeiterprofile und ihre Eingaberegeln auf.",
   "flows.actionDescription.organization.directory.export":
-    "Exportiert das für dich sichtbare Mitgliederverzeichnis als CSV-Datei und verhindert, dass Tabellenprogramme Inhalte als Formeln auswerten.",
+    "Exportiert das für Sie sichtbare Mitgliederverzeichnis als CSV-Datei und verhindert, dass Tabellenprogramme Inhalte als Formeln auswerten.",
   "flows.actionDescription.organization.directory.profile.update":
     "Ändert Profildaten eines Mitglieds im Mitarbeiterverzeichnis, etwa die Aussprache des Namens und die Position.",
   "flows.actionDescription.organization.directory.settings.get":
     "Zeigt die Anzeige- und Verwaltungseinstellungen für das Mitarbeiterverzeichnis der Organisation an.",
-  "flows.actionDescription.organization.group.browse": "Findet Gruppen, denen du angehörst oder die du finden darfst.",
+  "flows.actionDescription.organization.group.browse":
+    "Findet Gruppen, denen Sie angehören oder die Sie entdecken dürfen.",
   "flows.actionDescription.organization.group.create":
     "Erstellt eine Gruppe für Teamdiskussionen oder den E-Mail-Versand und legt ihren Namen und ihre Adresse fest.",
   "flows.actionDescription.organization.group.creation":
     "Prüft, ob dieses Mitglied in der aktuellen Organisation Gruppen für die Zusammenarbeit erstellen darf.",
   "flows.actionDescription.organization.group.get":
-    "Zeigt das Gruppenprofil, die Beitrittsregeln, den Sperrstatus durch Administratoren und deine Rolle an.",
+    "Zeigt das Gruppenprofil, die Beitrittsregeln, den Sperrstatus durch Administratoren und Ihre Rolle an.",
   "flows.actionDescription.organization.group.join":
     "Tritt einer offenen Gruppe direkt bei oder sendet eine Beitrittsanfrage, wenn eine Genehmigung nötig ist.",
   "flows.actionDescription.organization.group.joinrequest.decide":
@@ -1573,7 +1571,7 @@ export default {
   "flows.actionDescription.organization.group.joinrequest.list":
     "Zeigt Gruppenverantwortlichen die Beitrittsanfragen und ihren Bearbeitungsstatus an.",
   "flows.actionDescription.organization.group.leave":
-    "Verlässt eine Gruppe, der du direkt angehörst. Eine administrative Sperre kann den Austritt verhindern.",
+    "Verlässt eine Gruppe, der Sie direkt angehören. Eine administrative Sperre kann den Austritt verhindern.",
   "flows.actionDescription.organization.group.list":
     "Listet die Gruppen der Organisation nach Namen mit E-Mail-Adresse und Verwendungszweck auf.",
   "flows.actionDescription.organization.group.member.add":
@@ -1599,15 +1597,15 @@ export default {
   "flows.actionDescription.organization.group.topic.create":
     "Startet eine Gruppendiskussion, prüft Beiträge nach den Gruppenregeln und verteilt freigegebene Inhalte.",
   "flows.actionDescription.organization.group.topic.get":
-    "Liest das angegebene Thema und die Antworten, die du sehen darfst.",
+    "Liest das angegebene Thema und die Antworten, die Sie sehen dürfen.",
   "flows.actionDescription.organization.group.topic.list":
     "Zeigt Diskussionsthemen der Gruppe oder Unterhaltungen im gemeinsamen Posteingang an.",
   "flows.actionDescription.organization.group.topic.manage":
     "Aktualisiert die Zuständigkeit oder den Bearbeitungsstand einer Unterhaltung im gemeinsamen Posteingang.",
   "flows.actionDescription.organization.invitation.arrival":
-    "Ermittelt, wohin du nach der Annahme der Einladung im Arbeitsbereich gelangst.",
+    "Ermittelt, wohin Sie nach der Annahme der Einladung im Arbeitsbereich gelangen.",
   "flows.actionDescription.organization.invitation.enter":
-    "Öffnet das Ziel der angenommenen Einladung, sobald die Ziel-App deine Zugriffsrechte bestätigt hat.",
+    "Öffnet das Ziel der angenommenen Einladung, sobald die Ziel-App Ihre Zugriffsrechte bestätigt hat.",
   "flows.actionDescription.organization.member.list":
     "Listet die Mitglieder der Organisation nach Namen mit E-Mail-Adresse, Rolle und Status auf.",
   "flows.actionDescription.organization.organization.get":
@@ -1627,14 +1625,14 @@ export default {
   "flows.actionDescription.organization.role.resolve":
     "Ermittelt die aktuellen Rolleninhaber und ihre Genehmigungsgrenze.",
   "flows.actionDescription.organization.seats.get":
-    "Ermittelt die Gesamtzahl der Business Plus-Lizenzen der Organisation sowie die belegten und freien Plätze.",
+    "Ermittelt die Gesamtzahl der Lizenzen für Business Plus der Organisation sowie die belegten und freien Plätze.",
   "flows.actionDescription.organization.welcome.get":
     "Liest den Begrüßungstext der Organisation und die für neue Mitglieder empfohlenen veröffentlichten Fähigkeiten.",
-  "flows.actionDescription.projects.identity.me": "Zeigt deine Berechtigungen und Zuständigkeiten für Projekte an.",
+  "flows.actionDescription.projects.identity.me": "Zeigt Ihre Berechtigungen und Zuständigkeiten für Projekte an.",
   "flows.actionDescription.projects.material.read":
-    "Öffnet die beim Verknüpfen gespeicherte Dateiversion, sofern du noch Zugriff auf Projekt und Quelldatei hast.",
+    "Öffnet die beim Verknüpfen gespeicherte Dateiversion, sofern Sie noch Zugriff auf Projekt und Quelldatei haben.",
   "flows.actionDescription.projects.policy.answerForDate":
-    "Beantwortet Fragen nur anhand der für dich lesbaren Richtlinien, die am angegebenen Datum galten.",
+    "Beantwortet Fragen nur anhand der für Sie lesbaren Richtlinien, die am angegebenen Datum galten.",
   "flows.actionDescription.projects.policy.approveAndLock":
     "Genehmigt und sperrt eine Richtlinienversion, damit sie nicht mehr direkt geändert werden kann.",
   "flows.actionDescription.projects.policy.createDraft":
@@ -1644,8 +1642,8 @@ export default {
   "flows.actionDescription.projects.policy.inForce":
     "Sucht nach genehmigten Richtlinien, die am angegebenen Datum galten.",
   "flows.actionDescription.projects.policy.markOpened":
-    "Hält fest, dass du eine für dich lesbare Richtlinienversion geöffnet hast.",
-  "flows.actionDescription.projects.policy.mine": "Zeigt die derzeit für dich geltenden Richtlinien an.",
+    "Hält fest, dass Sie eine für Sie lesbare Richtlinienversion geöffnet haben.",
+  "flows.actionDescription.projects.policy.mine": "Zeigt die derzeit für Sie geltenden Richtlinien an.",
   "flows.actionDescription.projects.policy.updateDraft": "Bearbeitet einen noch nicht genehmigten Richtlinienentwurf.",
   "flows.actionDescription.projects.project.advisor.list": "Zeigt die Ergebnisse der Projektprüfung an.",
   "flows.actionDescription.projects.project.advisor.run":
@@ -1660,15 +1658,15 @@ export default {
     "Verknüpft eine Datei, eine Besprechung, einen Chat oder eine andere Ressource mit dem Projekt.",
   "flows.actionDescription.projects.project.create": "Erstellt ein Projekt im von der Organisation erlaubten Rahmen.",
   "flows.actionDescription.projects.project.digest":
-    "Fasst Projektfortschritt, offene Fragen und Risiken aus den jüngsten für dich einsehbaren Diskussionen zusammen.",
+    "Fasst Projektfortschritt, offene Fragen und Risiken aus den jüngsten für Sie einsehbaren Diskussionen zusammen.",
   "flows.actionDescription.projects.project.get": "Ruft Projektdetails, Beteiligte und verknüpfte Unterlagen ab.",
-  "flows.actionDescription.projects.project.list": "Sucht nach Projekten, auf die du Zugriff hast.",
+  "flows.actionDescription.projects.project.list": "Sucht nach Projekten, auf die Sie Zugriff haben.",
   "flows.actionDescription.projects.project.participants.set":
     "Ersetzt die Liste der Projektbeteiligten und weist jeder Person eine Rolle zu.",
   "flows.actionDescription.projects.project.remove":
     "Der Inhaber kann ein archiviertes Projekt löschen. Aufbewahrungsregeln oder Verweise in Genehmigungen können dies verhindern.",
   "flows.actionDescription.projects.project.reopen":
-    "Öffnet ein archiviertes oder abgebrochenes Projekt erneut, damit du weiterarbeiten kannst.",
+    "Öffnet ein archiviertes oder abgebrochenes Projekt erneut, damit Sie weiterarbeiten können.",
   "flows.actionDescription.projects.project.report.generate":
     "Erstellt aus dem Projekt eine Übersichtswebsite, ein Dokument oder eine Präsentation mit überprüfbaren Quellen.",
   "flows.actionDescription.projects.project.report.list":
@@ -1695,21 +1693,21 @@ export default {
   "flows.actionDescription.projects.project.watch.list":
     "Zeigt die für das Projekt eingerichteten Erinnerungen zur Nachverfolgung an.",
   "flows.actionDescription.recording.call.get":
-    "Zeigt an, ob der Anruf, an dem du teilnimmst, bereits aufgezeichnet wird.",
+    "Zeigt an, ob der Anruf, an dem Sie teilnehmen, bereits aufgezeichnet wird.",
   "flows.actionDescription.recording.permission.check":
-    "Prüft, ob du die Aufzeichnung des aktuellen Anrufs starten oder beenden darfst.",
+    "Prüft, ob Sie die Aufzeichnung des aktuellen Anrufs starten oder beenden dürfen.",
   "flows.actionDescription.recording.recording.delete":
-    "Löscht eine Aufzeichnung, die dir gehört, und alle daraus erstellten Dateien endgültig.",
+    "Löscht eine Aufzeichnung, die Ihnen gehört, und alle daraus erstellten Dateien endgültig.",
   "flows.actionDescription.recording.recording.export":
     "Exportiert die Aufzeichnungsdateien. Dafür sind Inhaber- oder Bearbeitungsrechte erforderlich.",
   "flows.actionDescription.recording.recording.get":
-    "Zeigt die für dich zugängliche Aufzeichnung und ihren Verarbeitungsstatus an.",
+    "Zeigt die für Sie zugängliche Aufzeichnung und ihren Verarbeitungsstatus an.",
   "flows.actionDescription.recording.recording.list":
-    "Listet die für dich zugänglichen Aufzeichnungen des angegebenen Anrufs auf.",
+    "Listet die für Sie zugänglichen Aufzeichnungen des angegebenen Anrufs auf.",
   "flows.actionDescription.recording.recording.share": "Gewährt der angegebenen Person Zugriff auf die Aufzeichnung.",
-  "flows.actionDescription.recording.recording.start": "Startet die Aufzeichnung eines von dir geleiteten Anrufs.",
+  "flows.actionDescription.recording.recording.start": "Startet die Aufzeichnung eines von Ihnen geleiteten Anrufs.",
   "flows.actionDescription.recording.recording.stop":
-    "Beendet die Aufzeichnung des von dir geleiteten Anrufs und wartet, bis die Dateien erstellt sind.",
+    "Beendet die Aufzeichnung des von Ihnen geleiteten Anrufs und wartet, bis die Dateien erstellt sind.",
   "flows.actionDescription.region.assignment.get":
     "Zeigt die Datenregion der Organisation und den Zeitpunkt ihrer Zuweisung an.",
   "flows.actionDescription.region.compliance.report":
@@ -1723,14 +1721,14 @@ export default {
   "flows.actionDescription.rtc.call.end":
     "Beendet den Anruf für alle Teilnehmenden und stoppt die Audio- und Videoübertragung.",
   "flows.actionDescription.rtc.call.get":
-    "Liest die Details eines Anrufs, an dem du teilnimmst oder zu dem du eingeladen wurdest.",
+    "Liest die Details eines Anrufs, an dem Sie teilnehmen oder zu dem Sie eingeladen wurden.",
   "flows.actionDescription.rtc.call.invite":
     "Gastgeber und Co-Hosts können ein Mitglied des Arbeitsbereichs zur laufenden Besprechung anrufen. Klingelt es bereits, gilt die bestehende Einladung. Auch nach der Annahme gelten die Beitrittsregeln.",
-  "flows.actionDescription.rtc.call.leave": "Verlässt den Anruf auf einem oder allen deinen Geräten.",
+  "flows.actionDescription.rtc.call.leave": "Verlässt den Anruf auf einem oder allen Ihren Geräten.",
   "flows.actionDescription.rtc.call.list":
-    "Listet die Anrufe, an denen du teilgenommen hast oder zu denen du eingeladen warst, vom neuesten zum ältesten auf.",
+    "Listet die Anrufe, an denen Sie teilgenommen haben oder zu denen Sie eingeladen waren, vom neuesten zum ältesten auf.",
   "flows.actionDescription.rtc.call.ringing":
-    "Zeigt noch gültige Anrufeinladungen an, bei denen es gerade bei dir klingelt.",
+    "Zeigt noch gültige Anrufeinladungen an, bei denen es gerade bei Ihnen klingelt.",
   "flows.actionDescription.rtc.call.update":
     "Ermöglicht dem Gastgeber, die Regeln für Anrufsperre und Beitritt zu ändern.",
   "flows.actionDescription.rtc.hand.lower":
@@ -1738,8 +1736,7 @@ export default {
   "flows.actionDescription.rtc.network.check":
     "Bereitet die Prüfung der Netzwerkverbindung auf diesem Gerät vor dem Anruf vor.",
   "flows.actionDescription.rtc.participant.admit": "Lässt wartende Personen zum Anruf zu oder lehnt sie ab.",
-  "flows.actionDescription.rtc.participant.hand":
-    "Hebt deine Hand im Anruf für eine Wortmeldung oder senkt sie wieder.",
+  "flows.actionDescription.rtc.participant.hand": "Hebt Ihre Hand im Anruf für eine Wortmeldung oder senkt sie wieder.",
   "flows.actionDescription.rtc.participant.remove":
     "Ermöglicht dem Gastgeber, die ausgewählte Person aus dem Anruf zu entfernen.",
   "flows.actionDescription.rtc.participant.restrict":
@@ -1784,7 +1781,7 @@ export default {
   "flows.actionDescription.sites.project.get":
     "Liest den Namen, die Veröffentlichungsadresse und die aktuellen Einstellungen der Website.",
   "flows.actionDescription.sites.project.list":
-    "Listet Websites auf, deren Entwurf du bearbeiten oder deren veröffentlichte Inhalte du sehen darfst.",
+    "Listet Websites auf, deren Entwurf Sie bearbeiten oder deren veröffentlichte Inhalte Sie sehen dürfen.",
   "flows.actionDescription.sites.project.update":
     "Ändert die Veröffentlichungsadresse, das Erscheinungsbild oder andere Einstellungen der Website.",
   "flows.actionDescription.sites.proposal.accept":
@@ -1802,21 +1799,21 @@ export default {
   "flows.actionDescription.sites.release.restore":
     "Veröffentlicht eine frühere Version erneut und stellt damit die damaligen Websiteinhalte wieder her.",
   "flows.actionDescription.sites.release.unpublish": "Nimmt die veröffentlichte Website sofort offline.",
-  "flows.actionDescription.todos.item.assign": "Weist eine deiner Aufgaben einem anderen Mitglied der Organisation zu.",
+  "flows.actionDescription.todos.item.assign": "Weist eine Ihrer Aufgaben einem anderen Mitglied der Organisation zu.",
   "flows.actionDescription.todos.item.complete":
     "Markiert die Aufgabe als erledigt und aktualisiert alle Ansichten gleichzeitig.",
   "flows.actionDescription.todos.item.confirm":
-    "Nimmt eine dir vorgeschlagene oder zugewiesene Aufgabe an. Titel, Fälligkeit und Liste sind anpassbar.",
+    "Nimmt eine Ihnen vorgeschlagene oder zugewiesene Aufgabe an. Titel, Fälligkeit und Liste sind anpassbar.",
   "flows.actionDescription.todos.item.create": "Erstellt eine Aufgabe in „Meine Aufgaben“ oder der angegebenen Liste.",
   "flows.actionDescription.todos.item.delegate":
-    "Übergibt eine offene Aufgabe deinem persönlichen Agenten, damit er einen Entwurf vorbereitet.",
-  "flows.actionDescription.todos.item.delete": "Löscht deine Aufgabe und alle zugehörigen Schritte.",
+    "Übergibt eine offene Aufgabe Ihrem persönlichen Agenten, damit er einen Entwurf vorbereitet.",
+  "flows.actionDescription.todos.item.delete": "Löscht Ihre Aufgabe und alle zugehörigen Schritte.",
   "flows.actionDescription.todos.item.dismiss":
     "Verwirft eine vorgeschlagene Aufgabe oder gibt eine zugewiesene Aufgabe an den Auftraggeber zurück.",
   "flows.actionDescription.todos.item.follow":
     "Blendet die Chatbereichsaufgabe eines anderen Mitglieds in „Meine Aufgaben“ ein oder aus. Zuständigkeit und Berechtigungen bleiben erhalten.",
   "flows.actionDescription.todos.item.get": "Liest Inhalt, Fälligkeit und Fortschritt einer Aufgabe.",
-  "flows.actionDescription.todos.item.list": "Zeigt deine sichtbaren persönlichen und freigegebenen Aufgaben an.",
+  "flows.actionDescription.todos.item.list": "Zeigt Ihre sichtbaren persönlichen und freigegebenen Aufgaben an.",
   "flows.actionDescription.todos.item.reopen":
     "Hebt die Erledigt-Markierung auf und setzt die Aufgabe wieder auf die Liste der offenen Aufgaben.",
   "flows.actionDescription.todos.item.review":
@@ -1829,12 +1826,12 @@ export default {
   "flows.actionDescription.todos.list.access":
     "Zeigt an, für wen die Liste freigegeben ist und welche Zugriffsrechte jeweils gelten.",
   "flows.actionDescription.todos.list.create": "Erstellt zusätzlich zur Standardliste eine persönliche Aufgabenliste.",
-  "flows.actionDescription.todos.list.delete": "Löscht deine Liste und alle darin enthaltenen Aufgaben.",
-  "flows.actionDescription.todos.list.list": "Zeigt deine Aufgabenlisten an, „Meine Aufgaben“ zuerst.",
+  "flows.actionDescription.todos.list.delete": "Löscht Ihre Liste und alle darin enthaltenen Aufgaben.",
+  "flows.actionDescription.todos.list.list": "Zeigt Ihre Aufgabenlisten an, „Meine Aufgaben“ zuerst.",
   "flows.actionDescription.todos.list.share":
     "Wählt die Empfänger aus und gewährt ihnen Zugriff auf die Aufgabenliste.",
   "flows.actionDescription.todos.list.unshare": "Beendet die Freigabe der Liste für den angegebenen Empfänger.",
-  "flows.actionDescription.todos.list.update": "Benennt deine Liste nach der Versionsprüfung um.",
+  "flows.actionDescription.todos.list.update": "Benennt Ihre Liste nach der Versionsprüfung um.",
   "flows.actionDescription.transcription.transcript.create":
     "Fordert ein privates Transkript der Aufzeichnung mit Zeitstempeln an.",
   "flows.actionDescription.transcription.transcript.edit":
@@ -1843,13 +1840,13 @@ export default {
     "Lädt die angegebene Version des fertigen Transkripts als WebVTT-Untertitel herunter.",
   "flows.actionDescription.transcription.transcript.file":
     "Speichert das Transkript als Dokument in Drive und gewährt anderen auf Wunsch Lesezugriff.",
-  "flows.actionDescription.transcription.transcript.find": "Sucht dein zur Aufzeichnung gehörendes Transkript.",
+  "flows.actionDescription.transcription.transcript.find": "Sucht Ihr zur Aufzeichnung gehörendes Transkript.",
   "flows.actionDescription.transcription.transcript.get":
     "Zeigt Inhalt, Version und Verarbeitungsstatus eines privaten Transkripts an.",
   "flows.actionDescription.transcription.transcript.search":
     "Sucht relevante Passagen im fertigen Transkript und ermittelt ihre Position.",
   "flows.actionDescription.translation.automatic.set":
-    "Schaltet die automatische Übersetzung von Chatnachrichten für dich ein oder aus.",
+    "Schaltet die automatische Übersetzung von Chatnachrichten für Sie ein oder aus.",
   "flows.actionDescription.translation.document.create":
     "Erstellt eine in die Zielsprache übersetzte Kopie des Dokuments, der Tabelle oder der Präsentation.",
   "flows.actionDescription.translation.glossary.list":
@@ -1857,23 +1854,23 @@ export default {
   "flows.actionDescription.translation.message.translate":
     "Übersetzt Chatnachrichten in die von der lesenden Person gewählte Sprache.",
   "flows.actionDescription.translation.status.get":
-    "Prüft, ob du den Übersetzungsdienst des Arbeitsbereichs nutzen kannst.",
+    "Prüft, ob Sie den Übersetzungsdienst des Arbeitsbereichs nutzen können.",
   "flows.actionDescription.workbench.activity.list":
-    "Zeigt deine Arbeitsaktivitäten und Statistiken für einen Datumsbereich an.",
+    "Zeigt Ihre Arbeitsaktivitäten und Statistiken für einen Datumsbereich an.",
   "flows.actionDescription.workbench.activity.summary":
-    "Fasst deine Arbeit zwischen zwei Daten zusammen: erledigte Aufgaben, erstellte und bearbeitete Dateien, eingereichte und entschiedene Genehmigungen sowie Chats, in denen du geschrieben hast.",
+    "Fasst Ihre Arbeit zwischen zwei Daten zusammen: erledigte Aufgaben, erstellte und bearbeitete Dateien, eingereichte und entschiedene Genehmigungen sowie Chats, in denen Sie geschrieben haben.",
   "flows.actionDescription.workspace.delivery.list":
     "Zeigt Ereignisse, Anzahl der Zustellversuche und Ergebnisse eines Abonnements an, die letzte Zustellung zuerst.",
   "flows.actionDescription.workspace.event.list":
     "Liest die Ereignisse der Organisation ab der letzten Leseposition weiter, standardmäßig die ältesten zuerst.",
   "flows.actionDescription.workspace.request.cancel":
-    "Zieht deine noch offene Anfrage zurück und beendet die weitere Genehmigung.",
+    "Zieht Ihre noch offene Anfrage zurück und beendet die weitere Genehmigung.",
   "flows.actionDescription.workspace.request.get":
     "Zeigt an, wer die Anfrage bearbeitet, welche Frist gilt und was bereits entschieden wurde.",
   "flows.actionDescription.workspace.request.list":
-    "Filtert deine eigenen, noch von dir zu bearbeitenden oder schon bearbeiteten Anfragen nach Rolle und Status. Standardmäßig werden die 50 neuesten angezeigt.",
+    "Filtert Ihre eigenen, noch von Ihnen zu bearbeitenden oder schon bearbeiteten Anfragen nach Rolle und Status. Standardmäßig werden die 50 neuesten angezeigt.",
   "flows.actionDescription.workspace.startpage.get":
-    "Ermittelt anhand deiner persönlichen Einstellungen sowie der Gruppen- und Organisationseinstellungen die Seite und den Pfad nach der Anmeldung.",
+    "Ermittelt anhand Ihrer persönlichen Einstellungen sowie der Gruppen- und Organisationseinstellungen die Seite und den Pfad nach der Anmeldung.",
   "flows.actionDescription.workspace.startpage.set":
     "Legt für eine Person, eine Gruppe oder die gesamte Organisation fest, welche Seite des Arbeitsbereichs nach der Anmeldung geöffnet wird.",
   "flows.actionDescription.workspace.subscription.create":
@@ -1883,7 +1880,7 @@ export default {
   "flows.actionDescription.workspace.subscription.get":
     "Zeigt Empfängeradresse, Ereignisumfang, Ressource und Aktivierungsstatus des Abonnements an.",
   "flows.actionDescription.workspace.subscription.list":
-    "Listet die für dich zugänglichen Abonnements nach Erstellungsdatum auf, die neuesten zuerst.",
+    "Listet die für Sie zugänglichen Abonnements nach Erstellungsdatum auf, die neuesten zuerst.",
   "flows.actionDescription.workspace.subscription.rotate":
     "Erzeugt einen neuen Signaturschlüssel für das Abonnement und zeigt ihn nur einmal an. Einen Tag lang enthalten Zustellungen zusätzlich eine Signatur mit dem bisherigen Schlüssel.",
   "flows.actionDescription.workspace.subscription.test":

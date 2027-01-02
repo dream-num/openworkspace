@@ -1,7 +1,7 @@
 export default {
   "mail.ability.unsupported": "لا يدعم مزوّد البريد هذه الميزة.",
-  "mail.ability.offline": "خادم بريد مؤسستك غير معدّ أو لا يستجيب.",
-  "mail.ability.noHosting": "لا يدعم هذا التثبيت استضافة البريد ذاتيًا.",
+  "mail.ability.offline": "خادم بريد المؤسسة غير مُعدّ أو لا يستجيب.",
+  "mail.ability.noHosting": "لا يوفّر هذا النشر خدمة بريد مستضافة ذاتيًا.",
   "mail.ability.retained": "صندوق البريد المحفوظ هذا للقراءة فقط.",
   "mail.access.blocked": "أوقف مشرف مؤسستك الوصول الخارجي عبر {protocol}.",
   "mail.access.guidance":
@@ -18,7 +18,7 @@ export default {
   "mail.imap.push": "لا يتيح هذا الخادم استخدام IMAP IDLE. يتحقق البريد دوريًا من الرسائل الجديدة.",
   "mail.imap.manageAccounts": "يدير مشرف الخادم هذه الحسابات.",
   "mail.imap.drafts": "لا يوجد مجلد للمسودات على خادم IMAP.",
-  "mail.imap.labels": "ينظّم IMAP الرسائل في مجلدات ولا يتيح التصنيفات.",
+  "mail.imap.labels": "يحفظ IMAP كل رسالة في مجلد واحد في كل مرة ولا يتيح التصنيفات.",
   "mail.imap.archive": "تتطلب الأرشفة دعم IMAP MOVE ومجلدًا للأرشيف.",
   "mail.imap.trash": "يتطلب الحذف دعم IMAP MOVE ومجلدًا للمهملات.",
   "mail.imap.hasAttachment": "لا يتيح IMAP فلترة الرسائل حسب وجود مرفقات.",
@@ -71,7 +71,7 @@ export default {
   "mail.welcome.phone": "فتح مساحة العمل على الهاتف",
   "mail.welcome.subject": "مرحبًا بك في Open Workspace",
   "mail.welcome.work":
-    "بعد أن يربط المسؤول نموذجًا، افتح «الوكيل» لقراءة ملف ترفعه أو تنظيم جدول هذا الأسبوع أو صياغة دعوة لفريقك.",
+    "عندما يربط المشرف نموذجًا، افتح «الوكيل» لقراءة ملف ترفعه أو تنظيم جدول هذا الأسبوع أو صياغة دعوة لفريقك.",
   "mail.refusal.notConnected": "لم تربط صندوق البريد {address}.",
   "mail.refusal.gmailShared": "لا يعرض Gmail قائمة صناديق البريد المشتركة معك. أدخل عنوان صندوق البريد بدلًا من ذلك.",
   "mail.refusal.mailbox": "ليس لديك حق الوصول إلى صندوق البريد {address}.",

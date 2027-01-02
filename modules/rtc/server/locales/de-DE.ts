@@ -1,17 +1,17 @@
 export default {
   "rtc.invite.meeting": "Anrufe sind nur in einer laufenden Besprechung möglich.",
   "rtc.invite.present": "Diese Person nimmt bereits teil oder wartet auf Einlass.",
-  "rtc.hearing.media": "In diesem Arbeitsbereich fehlt der Mediendienst. Die Anrufe sind nicht zu hören.",
+  "rtc.hearing.media": "In diesem Arbeitsbereich fehlt der Mediendienst, daher ist bei Anrufen kein Ton zu hören.",
   "rtc.hearing.transcription":
     "Für Liveuntertitel und das Mithören im Raum ist das Transkriptionsmodul nötig. Es läuft in diesem Arbeitsbereich nicht.",
   "rtc.hearing.voice":
-    "Der Sprachdienst für Anrufe fehlt in diesem Arbeitsbereich. Die Anrufe sind nicht zu hören. Ein Administrator muss Adresse und Geheimnis einrichten.",
+    "In diesem Arbeitsbereich fehlt der Sprachdienst für Anrufe, daher ist bei Anrufen kein Ton zu hören. Die Administration muss Adresse und Geheimnis einrichten.",
   "rtc.media.forbidden":
     "Ihre Organisation erlaubt keine Datenverarbeitung in der Region {region}. Anrufe werden ohne Ton und Bild fortgesetzt.",
   "rtc.media.incomplete":
     "Die Einrichtung des Mediendienstes ist unvollständig. Administratoren sehen unter Verwaltung › Apps › Anrufe, was fehlt.",
   "rtc.media.missing":
-    "Kein Mediendienst ist eingerichtet. Anrufe klingeln und man kann ihnen beitreten, jedoch ohne Ton oder Bild.",
+    "Es ist kein Mediendienst eingerichtet. Anrufe klingeln und Teilnehmende können beitreten, jedoch ohne Ton und Bild.",
   "rtc.media.restricted":
     "Die aktuelle Datenregionsrichtlinie verhindert die Medienverarbeitung. Anrufe werden ohne Ton und Bild fortgesetzt.",
   "rtc.media.unavailable": "Für einen neuen Anruf ist kein aktiver Medienserver verfügbar.",
@@ -21,17 +21,17 @@ export default {
   "rtc.probe.allocation":
     "Zuweisung vor der Abfrage von Anmeldedaten abgelehnt{coded, select, yes { ({status})} other {}}.",
   "rtc.probe.answers":
-    "Antwort über {way}{mapped, select, yes {, Arbeitsbereichsserver unter {address} erkannt} other {}}.",
+    "Antwort über {way}{mapped, select, yes { – der Server des Arbeitsbereichs wurde unter {address} erkannt} other {}}.",
   "rtc.probe.binding": "Fehler als Antwort auf die Binding-Anfrage.",
   "rtc.probe.blocked":
-    "Linklokale, Cloud-Metadaten-, unspezifizierte und Loopback-Adressen sind als Relay-Ziele unzulässig.",
+    "Link-lokale, Cloud-Metadaten-, unspezifizierte und Loopback-Adressen sind als Relay-Ziele unzulässig.",
   "rtc.probe.certificate": "Das TLS-Zertifikat ist für diesen Hostnamen ungültig.",
   "rtc.probe.configure": "Nur Bereitstellungsadministratoren dürfen Anruf-Relays konfigurieren.",
   "rtc.probe.distinct": "Unterschiedliche STUN- oder TURN-URLs verwenden.",
-  "rtc.probe.dns": "Hostname kann nicht aufgelöst werden.",
+  "rtc.probe.dns": "Der Hostname kann nicht aufgelöst werden.",
   "rtc.probe.failed": "Anfrage über {way} fehlgeschlagen.",
   "rtc.probe.format": "Gültige STUN- oder TURN-URL nach RFC 7064/7065 verwenden (stun:, stuns:, turn:, turns:).",
-  "rtc.probe.host": "Linklokale, Cloud-Metadaten- und unspezifizierte Adressen sind als Relay-Ziele unzulässig.",
+  "rtc.probe.host": "Link-lokale, Cloud-Metadaten- und unspezifizierte Adressen sind als Relay-Ziele unzulässig.",
   "rtc.probe.invalid": "Keine STUN- oder TURN-Adresse.",
   "rtc.probe.loopback": "Loopback-Hosts sind als Relay-Ziele unzulässig.",
   "rtc.probe.mismatch":
@@ -44,7 +44,8 @@ export default {
   "rtc.probe.refused": "Verbindung über {way} abgelehnt.",
   "rtc.probe.relays":
     "Relay über {way} mit den Anmeldedaten des Arbeitsbereichs{mapped, select, yes { ({address})} other {}}.",
-  "rtc.probe.required": "Relay-Adressen und Gültigkeitsdauer angeben oder Host-Einstellungen übernehmen.",
+  "rtc.probe.required":
+    "Geben Sie die Relay-Adressen und die Gültigkeitsdauer an oder übernehmen Sie die Host-Einstellungen.",
   "rtc.probe.secret": "Anmeldedaten erforderlich. Zum Erstellen fehlt das TURN-Geheimnis (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.silent":
     "Keine Antwort über {way} innerhalb von {seconds, number} s. Möglicherweise blockiert eine Firewall die Verbindung oder kein Dienst lauscht dort.",
@@ -63,7 +64,7 @@ export default {
   "rtc.status.lease":
     "Ohne Verlängerung durch den Arbeitsbereich stoppt der Dienst die Medien des Geräts nach {seconds} Sekunden. Wer entfernt wurde, verliert in dieser Zeit Ton und Bild, selbst wenn der Dienst nicht erreichbar ist.",
   "rtc.status.mediaMissing":
-    "Kein Mediendienst ist eingerichtet (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). Anrufe klingeln und man kann ihnen beitreten, jedoch ohne Ton oder Bild.",
+    "Es ist kein Mediendienst eingerichtet (WORKSPACE_RTC_MEDIA_URL und WORKSPACE_RTC_MEDIA_SECRET). Anrufe klingeln und Teilnehmer können beitreten, jedoch ohne Ton oder Bild.",
   "rtc.status.minutes": "{count} Min.",
   "rtc.status.missingRegion":
     "Die Region des Mediendienstes ist nicht angegeben (WORKSPACE_RTC_MEDIA_REGION). Organisationen mit regionalen Beschränkungen für die Datenverarbeitung telefonieren ohne Ton und Bild.",

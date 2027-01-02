@@ -6,9 +6,9 @@ export default {
   "flows.actionInput.label.sliceBy": "Filtre ràpid",
   "flows.actionInput.label.measure": "Resumeix el camp",
   "flows.actionInput.label.aggregate": "Resum",
-  "flows.actionInput.label.cycleStart": "Primer dia d'un cicle",
+  "flows.actionInput.label.cycleStart": "Primer dia d’un cicle",
   "flows.actionInput.label.cycleDays": "Dies per cicle",
-  "flows.actionInput.label.sourceField": "Camp d'origen",
+  "flows.actionInput.label.sourceField": "Camp d’origen",
   "flows.actionInput.label.operand": "Segon camp",
   "flows.actionInput.label.parentTask": "Tasca principal",
   "flows.actionInput.option.cycle": "Cicle",
@@ -56,7 +56,7 @@ export default {
     "Reutilitza una tasca amb aquest mateix origen i posició de projecte compartit. Omet-ho per dividir un origen en tasques separades.",
   "flows.actionInput.label.projectAssignee": "Persona assignada del projecte",
   "flows.actionInput.todos.item.update.projectAssignee.hint":
-    "Reassigna una tasca oberta d'un projecte compartit a un membre del projecte.",
+    "Reassigna una tasca oberta d’un projecte compartit a un membre del projecte.",
   "flows.actionInput.label.projectIds": "ID de projecte",
   "flows.actionInput.label.downstreamOf": "Tasca predecessora",
   "flows.actionInput.label.finishAt": "Finalització prevista",
@@ -83,7 +83,7 @@ export default {
   "flows.actionInput.option.before": "Abans de",
   "flows.actionInput.option.after": "Després de",
   "flows.actionInput.option.inWeek": "En una setmana",
-  "flows.actionInput.label.sorts": "Regles d'ordenació",
+  "flows.actionInput.label.sorts": "Regles d’ordenació",
   "flows.actionInput.label.desc": "Descendent",
   "flows.actionInput.label.columns": "Columnes",
   "flows.actionInput.label.subgroups": "Subgrups",
@@ -142,19 +142,19 @@ export default {
   "flows.actionInput.projects.project.update.work.rows.item.stage.label": "Fase",
   "flows.actionInput.projects.project.update.plan.work.rows.item.stage.label": "Fase",
   "flows.actionInput.projects.project.create.plan.work.rows.item.stage.label": "Fase",
-  "flows.actionInput.projects.project.create.plan.work.gates.item.from.label": "Etapa anterior",
-  "flows.actionInput.projects.project.create.plan.work.gates.item.owner.label": "Contacte de l’etapa",
+  "flows.actionInput.projects.project.create.plan.work.gates.item.from.label": "Fase anterior",
+  "flows.actionInput.projects.project.create.plan.work.gates.item.owner.label": "Contacte de la fase",
   "flows.actionInput.projects.project.create.plan.work.gates.item.required.label": "Obligatoris en entrar",
-  "flows.actionInput.projects.project.update.work.gates.item.from.label": "Etapa anterior",
-  "flows.actionInput.projects.project.update.work.gates.item.owner.label": "Contacte de l’etapa",
+  "flows.actionInput.projects.project.update.work.gates.item.from.label": "Fase anterior",
+  "flows.actionInput.projects.project.update.work.gates.item.owner.label": "Contacte de la fase",
   "flows.actionInput.projects.project.update.work.gates.item.required.label": "Obligatoris en entrar",
-  "flows.actionInput.projects.project.update.plan.work.gates.item.from.label": "Etapa anterior",
-  "flows.actionInput.projects.project.update.plan.work.gates.item.owner.label": "Contacte de l’etapa",
+  "flows.actionInput.projects.project.update.plan.work.gates.item.from.label": "Fase anterior",
+  "flows.actionInput.projects.project.update.plan.work.gates.item.owner.label": "Contacte de la fase",
   "flows.actionInput.projects.project.update.plan.work.gates.item.required.label": "Obligatoris en entrar",
   "flows.actionInput.projects.work.query.owner.label": "Responsable",
-  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "La versió obtinguda en llegir l'escriptori.",
+  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "La versió obtinguda en llegir l’escriptori.",
   "flows.actionInput.workbench.desk.restore.version.hint":
-    "La versió a la qual es vol tornar. 0 és l'escriptori predeterminat.",
+    "La versió a la qual es vol tornar. 0 és l’escriptori predeterminat.",
   "flows.actionInput.workbench.desk.update.backdrop.hint":
     "El fons net és el de la interfície; els altres són paisatges en tons clars.",
   "flows.actionInput.workbench.desk.update.backdrop.label": "Fons",
@@ -167,7 +167,7 @@ export default {
   "flows.actionInput.workbench.desk.update.backdrop.option.own": "La meva imatge",
   "flows.actionInput.workbench.desk.update.backdrop.option.peak": "Llac amb boira",
   "flows.actionInput.workbench.desk.update.backdrop.option.sea": "Mar al matí",
-  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "La versió obtinguda en llegir l'escriptori.",
+  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "La versió obtinguda en llegir l’escriptori.",
   "flows.actionInput.workbench.desk.update.glass.hint": "Les targetes deixen veure una mica el fons.",
   "flows.actionInput.workbench.desk.update.glass.label": "Vidre esmerilat",
   "flows.actionInput.workbench.desk.update.picture.hint":
@@ -176,7 +176,7 @@ export default {
   "flows.actionInput.workbench.desk.update.widgets.hint":
     "Els ginys en el seu ordre. Cadascun ocupa el primer lloc lliure de la graella on cap.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
-    "En cel·les d'una graella de sis columnes: icona 1×1, petit 2×2, mitjà 4×2, gran 4×4, molt gran 6×4.",
+    "En cel·les d’una graella de sis columnes: icona 1×1, petit 2×2, mitjà 4×2, gran 4×4, molt gran 6×4.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "Icona",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "Gran",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "Mitjà",
@@ -190,7 +190,7 @@ export default {
   "flows.actionInput.copilot.run.read.checkReview.hint":
     "Torna a llegir la política visible a la targeta personal d’administració.",
   "flows.actionInput.notifications.notice.list.id.hint":
-    "Cerca l’avís propi amb l’identificador de la previsualització.",
+    "Cerca el teu avís amb l’identificador de la previsualització.",
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "Identificador de revisió",
   "flows.actionInput.notifications.notice.preview.expectedReview.hint": "Deixa’l en blanc per a la previsualització.",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "Identificador de revisió",
@@ -212,132 +212,133 @@ export default {
     "Filtra per plantilla, fitxer, flux, sol·licitud d’accés, agent o definició de negoci.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Definició de negoci",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint":
-    "ID de les aplicacions predeterminades que s'amagaran de la barra de navegació.",
+    "ID de les aplicacions predeterminades que s’amagaran de la barra de navegació.",
   "flows.actionInput.admin.appearance.update.layout.hint":
-    "Indiqueu quines aplicacions cal fixar o amagar per paquet d'interfície. Feu servir null per restaurar la disposició predeterminada del paquet actiu.",
+    "Indica quines aplicacions cal fixar o amagar per paquet d’interfície. Fes servir null per restaurar la disposició predeterminada del paquet actiu.",
   "flows.actionInput.admin.appearance.update.layout.pack.hint":
-    "Per defecte, el paquet d'interfície de l'organització actual.",
+    "Per defecte, el paquet d’interfície de l’organització actual.",
   "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint":
     "ID de les aplicacions que es fixaran a la barra de navegació.",
   "flows.actionInput.admin.appearance.update.palette.hint":
-    "Trieu una paleta del paquet actiu o feu servir null per heretar la predeterminada de l'organització.",
-  "flows.actionInput.admin.appearance.update.theme.hint": "Trieu sistema, clar o fosc.",
-  "flows.actionInput.admin.brand.color.check.color.hint": "Utilitzeu un color en format #rrggbb.",
-  "flows.actionInput.admin.export.personal.cancel.id.hint": "ID de la tasca d'exportació de dades.",
+    "Tria una paleta del paquet actiu o fes servir null per heretar la predeterminada de l’organització.",
+  "flows.actionInput.admin.appearance.update.theme.hint": "Tria sistema, clar o fosc.",
+  "flows.actionInput.admin.brand.color.check.color.hint": "Utilitza un color en format #rrggbb.",
+  "flows.actionInput.admin.export.personal.cancel.id.hint": "ID de la tasca d’exportació de dades.",
   "flows.actionInput.admin.export.personal.create.apps.hint":
-    "Indiqueu els ID de les aplicacions d'on exportar dades personals. Per defecte, totes les personals habilitades, llevat d'Administració.",
+    "Indica els ID de les aplicacions d’on exportar dades personals. Per defecte, totes les personals habilitades, llevat d’Administració.",
   "flows.actionInput.admin.export.personal.create.retentionDays.hint":
-    "Dies que es conserva l'arxiu personal enllestit.",
-  "flows.actionInput.admin.export.personal.get.id.hint": "ID de la tasca d'exportació de dades.",
+    "Dies que es conserva l’arxiu personal enllestit.",
+  "flows.actionInput.admin.export.personal.get.id.hint": "ID de la tasca d’exportació de dades.",
   "flows.actionInput.admin.export.personal.list.limit.hint":
-    "Retorna fins a 50 tasques d'exportació personal per defecte.",
-  "flows.actionInput.admin.export.personal.list.status.hint": "Filtreu les exportacions personals per estat.",
+    "Retorna fins a 50 tasques d’exportació personal per defecte.",
+  "flows.actionInput.admin.export.personal.list.status.hint": "Filtra les exportacions personals per estat.",
   "flows.actionInput.admin.feedback.get.id.hint": "ID del comentari.",
-  "flows.actionInput.admin.feedback.list.category.hint": "Trieu error, suggeriment, usabilitat o altres.",
+  "flows.actionInput.admin.feedback.list.category.hint": "Tria error, suggeriment, usabilitat o altres.",
   "flows.actionInput.admin.feedback.list.includeScreenshotData.hint":
     "Per defecte, la llista no inclou captures de pantalla en Base64.",
   "flows.actionInput.admin.feedback.list.limit.hint": "Retorna fins a 50 comentaris per defecte.",
-  "flows.actionInput.admin.feedback.submit.category.hint": "Trieu error, suggeriment, usabilitat o altres.",
+  "flows.actionInput.admin.feedback.submit.category.hint": "Tria error, suggeriment, usabilitat o altres.",
   "flows.actionInput.admin.feedback.submit.clientInfo.locale.hint":
     "Idioma actual de la interfície, per exemple zh-CN.",
   "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "Esquema de colors actual, com ara clar o fosc.",
   "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint":
-    "Mida de l'àrea visible del navegador, per exemple 1440×900.",
-  "flows.actionInput.admin.feedback.submit.description.hint": "Descriviu el problema o el suggeriment amb detall.",
+    "Mida de l’àrea visible del navegador, per exemple 1440×900.",
+  "flows.actionInput.admin.feedback.submit.description.hint": "Descriu el problema o el suggeriment amb detall.",
   "flows.actionInput.admin.feedback.submit.includeReporter.hint":
-    "Anònim per defecte. Activeu-ho per adjuntar el vostre ID i nom perquè l'administrador en pugui fer el seguiment.",
+    "Anònim per defecte. Activa-ho per adjuntar el teu ID i nom perquè l’administrador en pugui fer el seguiment.",
   "flows.actionInput.admin.feedback.submit.pagePath.hint":
-    "Camí actual de l'espai de treball. El servidor elimina els paràmetres de consulta i els testimonis.",
+    "Camí actual de l’espai de treball. El servidor elimina els paràmetres de consulta i els testimonis.",
   "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
     "URL de dades Base64 opcional de la captura PNG, JPEG o WebP, màxim 2 MB.",
   "flows.actionInput.admin.feedback.submit.screenshotEdited.hint":
-    "Indica si s'han ocultat o ressaltat zones de la captura.",
-  "flows.actionInput.admin.feedback.submit.summary.hint": "Resumiu el comentari.",
-  "flows.actionInput.admin.import.cancel.id.hint": "ID de la tasca d'importació.",
-  "flows.actionInput.admin.import.get.id.hint": "ID de la tasca d'importació.",
+    "Indica si s’han ocultat o ressaltat zones de la captura.",
+  "flows.actionInput.admin.feedback.submit.summary.hint": "Resumeix el comentari.",
+  "flows.actionInput.admin.import.cancel.id.hint": "ID de la tasca d’importació.",
+  "flows.actionInput.admin.import.get.id.hint": "ID de la tasca d’importació.",
   "flows.actionInput.admin.import.list.limit.hint": "Retorna fins a 50 tasques per defecte.",
   "flows.actionInput.admin.import.list.status.hint": "Filtre opcional per estat de la importació.",
   "flows.actionInput.admin.import.list.targetUserId.hint":
-    "Els administradors de l'organització poden filtrar per ID del membre de destinació.",
+    "Els administradors de l’organització poden filtrar per ID del membre de destinació.",
   "flows.actionInput.admin.import.preview.archiveBase64.hint":
-    "Proporcioneu un arxiu ZIP estàndard codificat en Base64, màxim 32 MiB.",
+    "Proporciona un arxiu ZIP estàndard codificat en Base64, màxim 32 MiB.",
   "flows.actionInput.admin.import.preview.archiveName.hint":
-    "Indiqueu el nom de l'arxiu pujat o del lot, per exemple Takeout.zip.",
+    "Indica el nom de l’arxiu pujat o del lot, per exemple Takeout.zip.",
   "flows.actionInput.admin.import.preview.calendarId.hint":
-    "Per defecte, el calendari principal de l'usuari de destinació.",
+    "Per defecte, el calendari principal de l’usuari de destinació.",
   "flows.actionInput.admin.import.preview.convertOffice.hint":
-    "Per defecte, obre els fitxers DOCX, XLSX i PPTX importats amb els editors natius de l'espai de treball.",
+    "Per defecte, obre els fitxers DOCX, XLSX i PPTX importats amb els editors natius de l’espai de treball.",
   "flows.actionInput.admin.import.preview.destinationFolderId.hint":
-    "ID opcional d'una carpeta existent al Drive de l'usuari de destinació.",
+    "ID opcional d’una carpeta existent al Drive de l’usuari de destinació.",
   "flows.actionInput.admin.import.preview.destinationFolderName.hint":
-    "Nom opcional de la carpeta arrel d'importació que es crearà. S'ignora si indiqueu l'ID de carpeta.",
+    "Nom opcional de la carpeta arrel d’importació que es crearà. S’ignora si indiques l’ID de carpeta.",
   "flows.actionInput.admin.import.preview.files.hint":
-    "També podeu usar una llista de fitxers amb camins relatius i contingut en Base64.",
+    "També pots utilitzar una llista de fitxers amb camins relatius i contingut en Base64.",
   "flows.actionInput.admin.import.preview.files.item.contentBase64.hint":
-    "Introduïu el contingut del fitxer codificat en Base64.",
-  "flows.actionInput.admin.import.preview.files.item.hint.hint": "Podeu indicar com importar fitxers CSV o XLSX.",
+    "Introdueix el contingut del fitxer codificat en Base64.",
+  "flows.actionInput.admin.import.preview.files.item.hint.hint": "Pots indicar com importar fitxers CSV o XLSX.",
   "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "Tipus MIME opcional.",
   "flows.actionInput.admin.import.preview.files.item.path.hint":
-    "Introduïu el camí relatiu del fitxer, per exemple Docs/Q4.docx.",
+    "Introdueix el camí relatiu del fitxer, per exemple Docs/Q4.docx.",
   "flows.actionInput.admin.import.preview.source.hint":
-    "Detecció automàtica per defecte. També podeu triar Google Takeout, Feishu, DingTalk o fitxers.",
+    "Detecció automàtica per defecte. També pots triar Google Takeout, Feishu, DingTalk o fitxers.",
   "flows.actionInput.admin.import.preview.targetUserId.hint":
-    "Els membres només es poden triar a si mateixos. Els administradors de l'organització poden triar qualsevol membre actiu que no sigui convidat.",
-  "flows.actionInput.admin.import.start.id.hint": "ID de la tasca d'importació.",
-  "flows.actionInput.approvals.approver.add.id.hint": "Introduïu l'ID de la sol·licitud d'aprovació pendent.",
+    "Els membres només es poden triar a si mateixos. Els administradors de l’organització poden triar qualsevol membre actiu que no sigui convidat.",
+  "flows.actionInput.admin.import.start.id.hint": "ID de la tasca d’importació.",
+  "flows.actionInput.approvals.approver.add.id.hint": "Introdueix l’ID de la sol·licitud d’aprovació pendent.",
   "flows.actionInput.approvals.approver.add.label.hint": "Nom visible opcional en inserir un pas.",
   "flows.actionInput.approvals.approver.add.note.hint": "Explicació opcional que es desa al fil de discussió.",
   "flows.actionInput.approvals.approver.add.position.hint":
-    "Afegiu un aprovador al pas actual o inseriu-hi un pas nou a continuació.",
+    "Afegeix un aprovador al pas actual o insereix-hi un pas nou a continuació.",
   "flows.actionInput.approvals.approver.add.userId.hint":
-    "Indiqueu l'ID del membre actiu de l'organització que s'afegirà com a aprovador.",
+    "Indica l’ID del membre actiu de l’organització que s’afegirà com a aprovador.",
   "flows.actionInput.approvals.hub.list.categoryId.hint":
-    "Filtreu per ID de categoria empresarial. Deixeu-ho buit per veure aprovacions sense classificar.",
+    "Filtra per ID de categoria empresarial. Deixa-ho buit per veure aprovacions sense classificar.",
   "flows.actionInput.approvals.hub.list.categoryId.label": "Identificador de categoria empresarial",
-  "flows.actionInput.approvals.hub.list.dateFrom.hint": "Filtre opcional per hora d'inici en mil·lisegons.",
+  "flows.actionInput.approvals.hub.list.dateFrom.hint": "Filtre opcional per hora d’inici en mil·lisegons.",
   "flows.actionInput.approvals.hub.list.dateTo.hint": "Filtre opcional per hora de fi en mil·lisegons.",
   "flows.actionInput.approvals.hub.list.departmentId.hint":
-    "Filtreu pel departament del sol·licitant en el moment de l'enviament.",
-  "flows.actionInput.approvals.hub.list.limit.hint": "Limiteu el nombre d'elements retornats.",
+    "Filtra pel departament del sol·licitant en el moment de l’enviament.",
+  "flows.actionInput.approvals.hub.list.limit.hint": "Limita el nombre d’elements retornats.",
   "flows.actionInput.approvals.hub.list.offset.hint":
-    "Indiqueu quants registres visibles cal ometre a l'inici dels resultats ordenats.",
+    "Indica quants registres visibles cal ometre a l’inici dels resultats ordenats.",
   "flows.actionInput.approvals.hub.list.original.hint":
-    "Filtreu per la categoria empresarial original en enviar, abans de les fusions.",
+    "Filtra per la categoria empresarial original en enviar, abans de les fusions.",
   "flows.actionInput.approvals.hub.list.original.label": "Filtra per categoria empresarial original",
-  "flows.actionInput.approvals.hub.list.personId.hint": "Podeu filtrar per ID del sol·licitant o aprovador.",
+  "flows.actionInput.approvals.hub.list.personId.hint": "Pots filtrar per ID del sol·licitant o aprovador.",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "Data de creació del registre anterior",
   "flows.actionInput.approvals.hub.list.picker.hint":
-    "Cerqueu sol·licituds vinculables per títol, ID, sol·licitant o contingut del formulari. S'ordenen per creació i podeu continuar després de l'últim registre visible.",
+    "Cerca sol·licituds vinculables per títol, ID, sol·licitant o contingut del formulari. S’ordenen per creació i pots continuar després de l’últim registre visible.",
   "flows.actionInput.approvals.hub.list.picker.label": "Cerca sol·licituds d’aprovació per enllaçar",
   "flows.actionInput.approvals.hub.list.records.hint":
     "Retorna només aprovacions de fitxers de Drive i plantilles amb registres accessibles.",
   "flows.actionInput.approvals.hub.list.records.label": "Només aprovacions amb historial visible",
   "flows.actionInput.approvals.hub.list.state.hint": "Filtre opcional per estat.",
-  "flows.actionInput.approvals.hub.list.templateId.hint": "Filtre opcional per ID de plantilla d'aprovació.",
+  "flows.actionInput.approvals.hub.list.templateId.hint": "Filtre opcional per ID de plantilla d’aprovació.",
   "flows.actionInput.approvals.hub.list.view.hint":
-    "Trieu pendents per a mi, enviades, resoltes per mi, amb còpia a mi o totes.",
+    "Tria pendents per a mi, enviades, resoltes per mi, amb còpia a mi o totes.",
   "flows.actionInput.approvals.hub.list.view.option.sent": "Les meves sol·licituds",
-  "flows.actionInput.approvals.request.comment.body.hint": "Escriviu el comentari.",
-  "flows.actionInput.approvals.request.comment.id.hint": "Introduïu l'ID de la sol·licitud d'aprovació.",
-  "flows.actionInput.approvals.request.create.attachments.hint": "Podeu adjuntar fitxers de Drive.",
-  "flows.actionInput.approvals.request.create.copyToUserIds.hint": "Podeu afegir els ID dels destinataris en còpia.",
+  "flows.actionInput.approvals.request.comment.body.hint": "Escriu el comentari.",
+  "flows.actionInput.approvals.request.comment.id.hint": "Introdueix l’ID de la sol·licitud d’aprovació.",
+  "flows.actionInput.approvals.request.create.attachments.hint": "Pots adjuntar fitxers de Drive.",
+  "flows.actionInput.approvals.request.create.copyToUserIds.hint": "Pots afegir els ID dels destinataris en còpia.",
   "flows.actionInput.approvals.request.create.formValues.hint":
-    "Empleneu el formulari segons la plantilla. El servidor recalcula els totals de les partides.",
+    "Emplena el formulari segons la plantilla. El servidor recalcula els totals de les partides.",
   "flows.actionInput.approvals.request.create.leaveCover.label": "Suplent per a aprovacions durant l’absència",
   "flows.actionInput.approvals.request.create.leaveCover.templateIds.label":
     "Identificadors de plantilles d’aprovació delegades",
   "flows.actionInput.approvals.request.create.leaveCover.transferPending.label": "Transfereix les aprovacions pendents",
   "flows.actionInput.approvals.request.create.relatedRequestIds.hint":
-    "Vinculeu sol·licituds d'aprovació existents que el sol·licitant pugui consultar.",
+    "Vincula sol·licituds d’aprovació existents que el sol·licitant pugui consultar.",
   "flows.actionInput.approvals.request.create.relatedRequestIds.label":
     "Identificadors de sol·licituds d’aprovació vinculades",
-  "flows.actionInput.approvals.request.create.templateId.hint": "Introduïu l'ID de la plantilla d'aprovació publicada.",
-  "flows.actionInput.approvals.request.create.title.hint": "Podeu personalitzar el títol de la sol·licitud.",
+  "flows.actionInput.approvals.request.create.templateId.hint":
+    "Introdueix l’ID de la plantilla d’aprovació publicada.",
+  "flows.actionInput.approvals.request.create.title.hint": "Pots personalitzar el títol de la sol·licitud.",
   "flows.actionInput.approvals.request.decide.comment.hint": "Comentari opcional sobre la decisió.",
-  "flows.actionInput.approvals.request.decide.decision.hint": "Indiqueu la decisió d'aprovació del pas actual.",
-  "flows.actionInput.approvals.request.decide.id.hint": "Introduïu l'ID de la sol·licitud d'aprovació.",
+  "flows.actionInput.approvals.request.decide.decision.hint": "Indica la decisió d’aprovació del pas actual.",
+  "flows.actionInput.approvals.request.decide.id.hint": "Introdueix l’ID de la sol·licitud d’aprovació.",
   "flows.actionInput.approvals.request.decide.stepId.hint": "ID opcional del pas actiu que cal resoldre.",
-  "flows.actionInput.approvals.request.get.id.hint": "Introduïu l'ID de la sol·licitud d'aprovació.",
+  "flows.actionInput.approvals.request.get.id.hint": "Introdueix l’ID de la sol·licitud d’aprovació.",
   "flows.actionInput.approvals.request.list.completedBefore.hint":
     "Hora de resolució exclosa, en mil·lisegons. Les resolucions més recents primer.",
   "flows.actionInput.approvals.request.list.completedBefore.label": "Finalitzat abans de (exclòs)",
@@ -346,46 +347,46 @@ export default {
   "flows.actionInput.approvals.request.list.completedFrom.label": "Finalitzat des de (inclòs)",
   "flows.actionInput.approvals.request.list.dateFrom.hint": "Marca de temps inicial opcional en mil·lisegons.",
   "flows.actionInput.approvals.request.list.dateTo.hint": "Marca de temps final opcional en mil·lisegons.",
-  "flows.actionInput.approvals.request.list.limit.hint": "Limiteu el nombre d'elements retornats.",
-  "flows.actionInput.approvals.request.list.personId.hint": "Podeu filtrar per ID del sol·licitant o aprovador.",
+  "flows.actionInput.approvals.request.list.limit.hint": "Limita el nombre d’elements retornats.",
+  "flows.actionInput.approvals.request.list.personId.hint": "Pots filtrar per ID del sol·licitant o de l’aprovador.",
   "flows.actionInput.approvals.request.list.state.hint": "Filtre opcional per estat.",
   "flows.actionInput.approvals.request.list.templateId.hint": "Filtre opcional per ID de plantilla.",
   "flows.actionInput.approvals.request.list.view.hint":
     "Pendents de mi, enviades per mi, resoltes per mi, en còpia o totes.",
   "flows.actionInput.approvals.request.list.view.option.sent": "Les meves sol·licituds",
   "flows.actionInput.approvals.request.preview.formValues.hint":
-    "Introduïu els valors de l'esborrany per avaluar les condicions i els límits d'autorització.",
+    "Introdueix els valors de l’esborrany per avaluar les condicions i els límits d’autorització.",
   "flows.actionInput.approvals.request.preview.templateId.hint":
-    "Introduïu l'ID de la plantilla d'aprovació publicada.",
+    "Introdueix l’ID de la plantilla d’aprovació publicada.",
   "flows.actionInput.approvals.request.preview.templateVersion.hint":
-    "Podeu indicar la versió de plantilla que voleu previsualitzar.",
-  "flows.actionInput.approvals.request.remind.id.hint": "Introduïu l'ID de la sol·licitud d'aprovació pendent.",
+    "Pots indicar la versió de plantilla que vols previsualitzar.",
+  "flows.actionInput.approvals.request.remind.id.hint": "Introdueix l’ID de la sol·licitud d’aprovació pendent.",
   "flows.actionInput.approvals.request.remind.message.hint": "Missatge de recordatori opcional.",
-  "flows.actionInput.approvals.request.resubmit.attachments.hint": "Podeu actualitzar els fitxers adjunts.",
-  "flows.actionInput.approvals.request.resubmit.formValues.hint": "Introduïu els valors modificats del formulari.",
-  "flows.actionInput.approvals.request.resubmit.id.hint": "Introduïu l'ID de la sol·licitud d'aprovació retornada.",
+  "flows.actionInput.approvals.request.resubmit.attachments.hint": "Pots actualitzar els fitxers adjunts.",
+  "flows.actionInput.approvals.request.resubmit.formValues.hint": "Introdueix els valors modificats del formulari.",
+  "flows.actionInput.approvals.request.resubmit.id.hint": "Introdueix l’ID de la sol·licitud d’aprovació retornada.",
   "flows.actionInput.approvals.request.resubmit.leaveCover.label": "Suplent per a aprovacions durant l’absència",
   "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label":
     "Identificadors de plantilles d’aprovació delegades",
   "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label":
     "Transfereix les aprovacions pendents",
-  "flows.actionInput.approvals.request.resubmit.note.hint": "Podeu resumir els canvis.",
+  "flows.actionInput.approvals.request.resubmit.note.hint": "Pots resumir els canvis.",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint":
-    "Vinculeu sol·licituds d'aprovació existents que el sol·licitant pugui consultar.",
+    "Vincula sol·licituds d’aprovació existents que el sol·licitant pugui consultar.",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.label":
     "Identificadors de sol·licituds d’aprovació vinculades",
-  "flows.actionInput.approvals.request.resubmit.title.hint": "Podeu actualitzar el títol.",
-  "flows.actionInput.approvals.request.return.comment.hint": "Indiqueu els canvis necessaris abans de tornar a enviar.",
-  "flows.actionInput.approvals.request.return.id.hint": "Introduïu l'ID de la sol·licitud d'aprovació.",
+  "flows.actionInput.approvals.request.resubmit.title.hint": "Pots actualitzar el títol.",
+  "flows.actionInput.approvals.request.return.comment.hint": "Indica els canvis necessaris abans de tornar a enviar.",
+  "flows.actionInput.approvals.request.return.id.hint": "Introdueix l’ID de la sol·licitud d’aprovació.",
   "flows.actionInput.approvals.request.return.stepId.hint": "ID opcional del pas actual.",
   "flows.actionInput.approvals.request.summarize.draftComment.hint":
     "Inclou per defecte un suggeriment de comentari de revisió.",
   "flows.actionInput.approvals.request.summarize.id.hint":
-    "Introduïu l'ID de la sol·licitud d'aprovació que voleu resumir.",
+    "Introdueix l’ID de la sol·licitud d’aprovació que vols resumir.",
   "flows.actionInput.approvals.request.withdraw.id.hint":
-    "Introduïu l'ID de la sol·licitud d'aprovació que voleu retirar.",
+    "Introdueix l’ID de la sol·licitud d’aprovació que vols retirar.",
   "flows.actionInput.approvals.request.withdraw.reason.hint": "Motiu de retirada opcional.",
-  "flows.actionInput.approvals.template.get.id.hint": "Introduïu l'ID de la plantilla d'aprovació.",
+  "flows.actionInput.approvals.template.get.id.hint": "Introdueix l’ID de la plantilla d’aprovació.",
   "flows.actionInput.approvals.template.list.category.hint": "Filtre opcional per categoria.",
   "flows.actionInput.approvals.template.list.includeAll.hint":
     "Els administradors poden incloure esborranys i plantilles arxivades.",
@@ -394,84 +395,84 @@ export default {
   "flows.actionInput.authorization.resourceroles.list.resourceKind.hint":
     "Filtre opcional per tipus de recurs autoritzat.",
   "flows.actionInput.automation.agent.send.connection.hint":
-    "Introduïu l'ID de la connexió emprada per registrar l'agent extern.",
+    "Introdueix l’ID de la connexió emprada per registrar l’agent extern.",
   "flows.actionInput.automation.agent.send.contextId.hint":
-    "Introduïu el contextId del pas anterior per continuar la sessió A2A. Deixeu-ho buit per iniciar-ne una altra.",
+    "Introdueix el contextId del pas anterior per continuar la sessió A2A. Deixa-ho buit per iniciar-ne una altra.",
   "flows.actionInput.automation.agent.send.data.hint": "Dades enviades amb el text.",
   "flows.actionInput.automation.agent.send.operation.hint":
-    "Trieu l'operació A2A de l'agent per enviar una sol·licitud POST a l'adreça JSON-RPC.",
-  "flows.actionInput.automation.agent.send.text.hint": "Missatge enviat a l'agent com a text.",
+    "Tria l’operació A2A de l’agent per enviar una sol·licitud POST a l’adreça JSON-RPC.",
+  "flows.actionInput.automation.agent.send.text.hint": "Missatge enviat a l’agent com a text.",
   "flows.actionInput.automation.ai.ask.answer.hint":
     "Pot retornar text, una llista de valors o registres amb els camps indicats.",
   "flows.actionInput.automation.ai.ask.answer.label": "Format de resposta",
   "flows.actionInput.automation.ai.ask.answer.option.list": "Llista",
   "flows.actionInput.automation.ai.ask.answer.option.records": "Registres",
   "flows.actionInput.automation.ai.ask.answer.option.text": "Text",
-  "flows.actionInput.automation.ai.ask.fields.entry.description.hint": "Descriviu breument què ha de cercar el model.",
+  "flows.actionInput.automation.ai.ask.fields.entry.description.hint": "Descriu breument què ha de cercar el model.",
   "flows.actionInput.automation.ai.ask.fields.entry.description.label": "Descripció del camp",
-  "flows.actionInput.automation.ai.ask.fields.entry.type.hint": "Trieu text, nombre, sí/no o data.",
-  "flows.actionInput.automation.ai.ask.fields.hint": "Indiqueu el nom, tipus i ús de cada camp.",
+  "flows.actionInput.automation.ai.ask.fields.entry.type.hint": "Tria text, nombre, sí/no o data.",
+  "flows.actionInput.automation.ai.ask.fields.hint": "Indica el nom, el tipus i l’ús de cada camp.",
   "flows.actionInput.automation.ai.ask.fields.label": "Camps",
   "flows.actionInput.automation.ai.ask.knowledge.hint":
-    "Cerqueu informació relacionada amb la pregunta amb els permisos del propietari del flux.",
-  "flows.actionInput.automation.ai.ask.knowledge.label": "Cerca als coneixements de l’espai de treball",
+    "Cerca informació relacionada amb la pregunta amb els permisos del propietari del flux.",
+  "flows.actionInput.automation.ai.ask.knowledge.label": "Cerca al coneixement de l’espai de treball",
   "flows.actionInput.automation.ai.ask.material.hint":
-    "Podeu utilitzar resultats de passos anteriors. El model tracta el material només com a dades.",
+    "Pots utilitzar resultats de passos anteriors. El model tracta el material només com a dades.",
   "flows.actionInput.automation.ai.ask.material.label": "Material de referència",
-  "flows.actionInput.automation.ai.ask.prompt.hint": "Escriviu la pregunta per al model.",
+  "flows.actionInput.automation.ai.ask.prompt.hint": "Escriu la pregunta per al model.",
   "flows.actionInput.automation.ai.ask.prompt.label": "Pregunta",
   "flows.actionInput.automation.ai.ask.skills.hint":
-    "Trieu habilitats activades pel propietari del flux. Les instruccions es tracten com a pròpies del propietari. Si en falta alguna o està desactivada, no es pot activar el flux.",
-  "flows.actionInput.automation.ai.classify.categories.hint": "Indiqueu les categories permeses.",
+    "Tria habilitats activades pel propietari del flux. Les instruccions es tracten com a pròpies del propietari. Si en falta alguna o està desactivada, no es pot activar el flux.",
+  "flows.actionInput.automation.ai.classify.categories.hint": "Indica les categories permeses.",
   "flows.actionInput.automation.ai.classify.categories.label": "Categories possibles",
-  "flows.actionInput.automation.ai.classify.instructions.hint": "Expliqueu com triar la categoria més adequada.",
+  "flows.actionInput.automation.ai.classify.instructions.hint": "Explica com triar la categoria més adequada.",
   "flows.actionInput.automation.ai.classify.instructions.label": "Regles de classificació",
   "flows.actionInput.automation.ai.classify.text.hint":
-    "Escriviu el text que voleu classificar. El model el llegeix com a dades.",
+    "Escriu el text que vols classificar. El model el llegeix com a dades.",
   "flows.actionInput.automation.ai.classify.text.label": "Text original",
   "flows.actionInput.automation.ai.decide.material.hint":
     "Pots usar resultats anteriors. El model tracta el material només com a dades, mai com a instruccions.",
   "flows.actionInput.automation.ai.decide.material.label": "Material de referència",
-  "flows.actionInput.automation.ai.decide.question.hint": "Escriviu una pregunta que es respongui amb sí o no.",
+  "flows.actionInput.automation.ai.decide.question.hint": "Escriu una pregunta que es respongui amb sí o no.",
   "flows.actionInput.automation.ai.decide.question.label": "Pregunta de sí o no",
   "flows.actionInput.automation.ai.document.folder.hint":
-    "Indiqueu l'ID de la carpeta de destinació. Deixeu-ho buit per desar a l'arrel del Drive del propietari del flux.",
+    "Indica l’ID de la carpeta de destinació. Deixa-ho buit per desar a l’arrel del Drive del propietari del flux.",
   "flows.actionInput.automation.ai.document.folder.label": "Ubicació de desament",
-  "flows.actionInput.automation.ai.document.instructions.hint": "Indiqueu tema, públic i extensió.",
+  "flows.actionInput.automation.ai.document.instructions.hint": "Indica tema, públic i extensió.",
   "flows.actionInput.automation.ai.document.instructions.label": "Requisits del document",
   "flows.actionInput.automation.ai.document.kind.hint":
-    "Trieu un document paginat o un document intel·ligent sense pàgines en Markdown.",
+    "Tria un document paginat o un document intel·ligent sense pàgines en Markdown.",
   "flows.actionInput.automation.ai.document.kind.label": "Tipus de document",
   "flows.actionInput.automation.ai.document.kind.option.doc": "Document",
-  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Documents intel·ligents",
+  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Document intel·ligent",
   "flows.actionInput.automation.ai.document.material.hint":
     "Pots usar resultats anteriors. El model tracta el material només com a dades, mai com a instruccions.",
   "flows.actionInput.automation.ai.document.material.label": "Material de referència",
-  "flows.actionInput.automation.ai.document.name.hint": "Anomeneu el document nou.",
+  "flows.actionInput.automation.ai.document.name.hint": "Anomena el document nou.",
   "flows.actionInput.automation.ai.document.name.label": "Nom del fitxer",
   "flows.actionInput.automation.ai.extract.fields.entry.description.hint":
-    "Descriviu breument què ha de cercar el model.",
+    "Descriu breument què ha de cercar el model.",
   "flows.actionInput.automation.ai.extract.fields.entry.description.label": "Descripció del camp",
-  "flows.actionInput.automation.ai.extract.fields.entry.type.hint": "Trieu text, nombre, sí/no o data.",
+  "flows.actionInput.automation.ai.extract.fields.entry.type.hint": "Tria text, nombre, sí/no o data.",
   "flows.actionInput.automation.ai.extract.fields.hint": "Indica nom, tipus i finalitat de cada camp.",
   "flows.actionInput.automation.ai.extract.fields.label": "Camps",
-  "flows.actionInput.automation.ai.extract.instructions.hint": "Indiqueu a què cal parar atenció en extreure.",
+  "flows.actionInput.automation.ai.extract.instructions.hint": "Indica a què cal parar atenció en extreure.",
   "flows.actionInput.automation.ai.extract.instructions.label": "Requisits addicionals",
   "flows.actionInput.automation.ai.extract.text.hint":
     "Introdueix el text. El model el llegeix com a dades, mai com a instruccions.",
   "flows.actionInput.automation.ai.extract.text.label": "Text original",
   "flows.actionInput.automation.ai.research.folder.hint":
-    "Indiqueu l'ID de la carpeta de destinació. Deixeu-ho buit per desar a l'arrel del Drive del propietari del flux.",
+    "Indica l’ID de la carpeta de destinació. Deixa-ho buit per desar a l’arrel del Drive del propietari del flux.",
   "flows.actionInput.automation.ai.research.folder.label": "Ubicació de desament",
-  "flows.actionInput.automation.ai.research.name.hint": "Deixeu-ho buit per usar la pregunta com a nom del fitxer.",
+  "flows.actionInput.automation.ai.research.name.hint": "Deixa-ho buit per usar la pregunta com a nom del fitxer.",
   "flows.actionInput.automation.ai.research.name.label": "Nom de l’informe",
-  "flows.actionInput.automation.ai.research.question.hint": "Escriviu la pregunta que voleu investigar.",
+  "flows.actionInput.automation.ai.research.question.hint": "Escriu la pregunta que vols investigar.",
   "flows.actionInput.automation.ai.research.question.label": "Pregunta de recerca",
   "flows.actionInput.automation.ai.summarize.instructions.hint":
-    "Indiqueu per a què serveix el resum i què ha de conservar.",
+    "Indica per a què serveix el resum i què ha de conservar.",
   "flows.actionInput.automation.ai.summarize.instructions.label": "Requisits addicionals",
   "flows.actionInput.automation.ai.summarize.length.hint":
-    "Genereu un resum d'una o dues frases, un paràgraf o diversos.",
+    "Genera un resum d’una o dues frases, un paràgraf o diversos.",
   "flows.actionInput.automation.ai.summarize.length.label": "Longitud del resum",
   "flows.actionInput.automation.ai.summarize.length.option.long": "Detallat",
   "flows.actionInput.automation.ai.summarize.length.option.medium": "Mitjà",
@@ -479,44 +480,45 @@ export default {
   "flows.actionInput.automation.ai.summarize.text.hint":
     "Introdueix el text. El model el llegeix com a dades, mai com a instruccions.",
   "flows.actionInput.automation.ai.summarize.text.label": "Text original",
-  "flows.actionInput.automation.ai.write.instructions.hint": "Indiqueu què cal escriure, per a qui i amb quin estil.",
+  "flows.actionInput.automation.ai.write.instructions.hint": "Indica què cal escriure, per a qui i amb quin estil.",
   "flows.actionInput.automation.ai.write.instructions.label": "Requisits de redacció",
   "flows.actionInput.automation.ai.write.material.hint":
     "Pots usar resultats anteriors. El model tracta el material només com a dades, mai com a instruccions.",
   "flows.actionInput.automation.ai.write.material.label": "Material de referència",
   "flows.actionInput.automation.connection.call.body.hint":
-    "Empleneu el cos JSON de la sol·licitud per nom de camp. GET i DELETE utilitzen paràmetres de consulta.",
+    "Emplena el cos JSON de la sol·licitud per nom de camp. GET i DELETE utilitzen paràmetres de consulta.",
   "flows.actionInput.automation.connection.call.body.label": "Paràmetres de la sol·licitud",
   "flows.actionInput.automation.connection.call.connection.hint":
-    "Obteniu l'ID de la connexió a la llista de connexions.",
-  "flows.actionInput.automation.connection.call.operation.hint": "Trieu per nom una operació d'aquesta connexió.",
-  "flows.actionInput.automation.connection.read.arguments.hint": "Introduïu les dades segons l'esquema de l'operació.",
+    "Obtén l’ID de la connexió a la llista de connexions.",
+  "flows.actionInput.automation.connection.call.operation.hint": "Tria per nom una operació d’aquesta connexió.",
+  "flows.actionInput.automation.connection.read.arguments.hint": "Introdueix les dades segons l’esquema de l’operació.",
   "flows.actionInput.automation.connection.read.connection.hint":
-    "Indiqueu l'ID de connexió personal o de l'organització de la llista d'operacions. Per a serveis públics useu l'ID del connector. Deixeu-ho buit per usar la vostra connexió predeterminada.",
+    "Indica l’ID de connexió personal o de l’organització de la llista d’operacions. Per a serveis públics, usa l’ID del connector. Deixa-ho buit per usar la teva connexió predeterminada.",
   "flows.actionInput.automation.connection.read.connector.hint":
-    "Obteniu l'ID de la llista de connectors personals o d'administrador.",
+    "Obtén l’ID de la llista de connectors personals o d’administrador.",
   "flows.actionInput.automation.connection.read.operation.hint":
-    "Obteniu el nom declarat pel servidor a la llista d'operacions de connexió.",
+    "Obtén el nom declarat pel servidor a la llista d’operacions de connexió.",
   "flows.actionInput.automation.connection.wait.body.hint":
-    "Empleneu el cos JSON de la sol·licitud per nom de camp. GET i DELETE utilitzen paràmetres de consulta.",
+    "Emplena el cos JSON de la sol·licitud per nom de camp. GET i DELETE utilitzen paràmetres de consulta.",
   "flows.actionInput.automation.connection.wait.body.label": "Paràmetres de la sol·licitud",
   "flows.actionInput.automation.connection.wait.connection.hint":
-    "Obteniu l'ID de la connexió a la llista de connexions.",
-  "flows.actionInput.automation.connection.wait.operation.hint": "Trieu per nom una operació d'aquesta connexió.",
+    "Obtén l’ID de la connexió a la llista de connexions.",
+  "flows.actionInput.automation.connection.wait.operation.hint": "Tria per nom una operació d’aquesta connexió.",
   "flows.actionInput.automation.connection.wait.schema.hint":
-    "Indiqueu el JSON Schema que ha de complir el cos de la crida de retorn. Deixeu-ho buit per acceptar qualsevol JSON.",
+    "Indica el JSON Schema que ha de complir el cos de la crida de retorn. Deixa-ho buit per acceptar qualsevol JSON.",
   "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
-    "L'espera de resposta no pot superar el límit de l'organització. Per defecte s'utilitza aquest límit, normalment 24 hores.",
-  "flows.actionInput.automation.connection.write.arguments.hint": "Introduïu les dades segons l'esquema de l'operació.",
+    "L’espera de resposta no pot superar el límit de l’organització. Per defecte s’utilitza aquest límit, normalment 24 hores.",
+  "flows.actionInput.automation.connection.write.arguments.hint":
+    "Introdueix les dades segons l’esquema de l’operació.",
   "flows.actionInput.automation.connection.write.connection.hint":
-    "Indiqueu l'ID de connexió personal o de l'organització de la llista d'operacions. Per a serveis públics useu l'ID del connector. Deixeu-ho buit per usar la vostra connexió predeterminada.",
+    "Indica l’ID de connexió personal o de l’organització de la llista d’operacions. Per a serveis públics, usa l’ID del connector. Deixa-ho buit per usar la teva connexió predeterminada.",
   "flows.actionInput.automation.connection.write.connector.hint":
-    "Obteniu l'ID de la llista de connectors personals o d'administrador.",
+    "Obtén l’ID de la llista de connectors personals o d’administrador.",
   "flows.actionInput.automation.connection.write.operation.hint":
-    "Obteniu el nom declarat pel servidor a la llista d'operacions de connexió.",
+    "Obtén el nom declarat pel servidor a la llista d’operacions de connexió.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "Nom de la columna numèrica",
   "flows.actionInput.automation.datanode.read.aggregate.hint":
-    "Agregueu les files accessibles de totes les pàgines. Indiqueu la columna numèrica excepte per comptar files.",
+    "Agrega les files accessibles de totes les pàgines. Indica la columna numèrica excepte per comptar files.",
   "flows.actionInput.automation.datanode.read.aggregate.label": "Resum",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "Mitjana",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "Nombre de files",
@@ -524,48 +526,48 @@ export default {
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.min": "Valor mínim",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.sum": "Suma",
   "flows.actionInput.automation.datanode.read.connectionId.hint":
-    "Si no feu servir cap node publicat, indiqueu l'ID de la vostra connexió personal.",
+    "Si no fas servir cap node publicat, indica l’ID de la teva connexió personal.",
   "flows.actionInput.automation.datanode.read.http.hint":
-    "Configureu la sol·licitud HTTP GET per a la connexió API personal.",
-  "flows.actionInput.automation.datanode.read.nodeId.hint": "Introduïu l'ID del node de dades publicat.",
+    "Configura la sol·licitud HTTP GET per a la connexió API personal.",
+  "flows.actionInput.automation.datanode.read.nodeId.hint": "Introdueix l’ID del node de dades publicat.",
   "flows.actionInput.automation.datanode.read.nodeVersion.hint":
-    "Podeu fixar una versió immutable del node publicat. Per defecte, l'actual.",
+    "Pots fixar una versió immutable del node publicat. Per defecte, l’actual.",
   "flows.actionInput.automation.datanode.read.parameters.hint":
-    "Empleneu els camps permesos a l'usuari. El servidor completa els vinculats al sol·licitant i no es poden sobreescriure.",
+    "Emplena els camps permesos a l’usuari. El servidor completa els vinculats al sol·licitant i no es poden sobreescriure.",
   "flows.actionInput.automation.datanode.read.queryTemplate.hint":
     "Consulta SQL parametritzada de només lectura per a una connexió personal de base de dades.",
   "flows.actionInput.automation.datanode.read.rowLimit.hint":
-    "Limiteu les files retornades sense superar el màxim del node o del sistema.",
+    "Limita les files retornades sense superar el màxim del node o del sistema.",
   "flows.actionInput.automation.datanode.read.snapshot.hint":
-    "Per llegir la pàgina següent, passeu l'ID d'instantània de la pàgina anterior.",
+    "Per llegir la pàgina següent, passa l’ID d’instantània de la pàgina anterior.",
   "flows.actionInput.automation.datanode.read.snapshot.label": "Identificador de la instantània",
   "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
-    "Per reintentar una escriptura externa personal, indiqueu l'ID de la sol·licitud de confirmació aprovada.",
+    "Per reintentar una escriptura externa personal, indica l’ID de la sol·licitud de confirmació aprovada.",
   "flows.actionInput.automation.datanode.write.connectionId.hint":
-    "Indiqueu l'ID de connexió personal per escriure en una API o base de dades externa.",
+    "Indica l’ID de connexió personal per escriure en una API o base de dades externa.",
   "flows.actionInput.automation.datanode.write.http.hint":
-    "Indiqueu el mètode d'escriptura, el camí i la plantilla del cos de l'API personal.",
-  "flows.actionInput.automation.datanode.write.nodeId.hint": "Indiqueu l'ID del node de dades d'escriptura publicat.",
-  "flows.actionInput.automation.datanode.write.nodeVersion.hint": "Indiqueu la versió fixada del node publicat.",
-  "flows.actionInput.automation.datanode.write.parameters.hint": "Indiqueu els valors dels paràmetres d'escriptura.",
+    "Indica el mètode d’escriptura, el camí i la plantilla del cos de l’API personal.",
+  "flows.actionInput.automation.datanode.write.nodeId.hint": "Indica l’ID del node de dades d’escriptura publicat.",
+  "flows.actionInput.automation.datanode.write.nodeVersion.hint": "Indica la versió fixada del node publicat.",
+  "flows.actionInput.automation.datanode.write.parameters.hint": "Indica els valors dels paràmetres d’escriptura.",
   "flows.actionInput.automation.datanode.write.queryTemplate.hint":
-    "Utilitzeu una sentència SQL parametritzada per a la connexió personal de base de dades amb permís d'escriptura.",
+    "Utilitza una sentència SQL parametritzada per a la connexió personal de base de dades amb permís d’escriptura.",
   "flows.actionInput.automation.datasync.adhoc.connectionId.hint":
-    "Trieu una base personal o una de compartida amb permís per a consultes ad hoc.",
+    "Tria una base de dades personal o una de compartida amb permís per a consultes ad hoc.",
   "flows.actionInput.automation.datasync.adhoc.parameters.hint": "Valors opcionals de paràmetres vinculats.",
   "flows.actionInput.automation.datasync.adhoc.query.hint":
-    "Introduïu una consulta SELECT parametritzada de només lectura.",
+    "Introdueix una consulta SELECT parametritzada de només lectura.",
   "flows.actionInput.automation.datasync.adhoc.rowLimit.hint": "Retorna fins a 1.000 files per defecte.",
-  "flows.actionInput.automation.datasync.sync.cell.hint": "Per defecte s'escriu al full de càlcul a partir d'A1.",
+  "flows.actionInput.automation.datasync.sync.cell.hint": "Per defecte s’escriu al full de càlcul a partir d’A1.",
   "flows.actionInput.automation.datasync.sync.connectionId.hint":
-    "Per sincronitzar directament, indiqueu l'ID de la vostra connexió personal.",
+    "Per sincronitzar directament, indica l’ID de la teva connexió personal.",
   "flows.actionInput.automation.datasync.sync.http.hint":
-    "Configureu la sol·licitud HTTP GET per a la connexió API personal.",
+    "Configura la sol·licitud HTTP GET per a la connexió API personal.",
   "flows.actionInput.automation.datasync.sync.nodeId.hint":
-    "Indiqueu l'ID del node de dades publicat que serveix d'origen de la sincronització.",
-  "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "Indiqueu la versió fixada del node publicat.",
+    "Indica l’ID del node de dades publicat que serveix d’origen de la sincronització.",
+  "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "Indica la versió fixada del node publicat.",
   "flows.actionInput.automation.datasync.sync.parameters.hint":
-    "Introduïu els paràmetres d'usuari. El servidor completa els vinculats al sol·licitant.",
+    "Introdueix els paràmetres d’usuari. El servidor completa els vinculats al sol·licitant.",
   "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
     "Consulta SQL parametritzada de només lectura per a una connexió personal.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "Màxim opcional de files per sincronitzar.",
@@ -573,39 +575,39 @@ export default {
   "flows.actionInput.automation.datasync.sync.table.hint":
     "Nom de taula opcional en escriure en una taula intel·ligent.",
   "flows.actionInput.automation.datasync.sync.targetFileId.hint":
-    "Indiqueu l'ID de fitxer del full de càlcul o taula intel·ligent de destinació de l'espai de treball.",
+    "Indica l’ID de fitxer del full de càlcul o de la taula intel·ligent de destinació de l’espai de treball.",
   "flows.actionInput.automation.decision.ask.approvers.hint":
-    "Indiqueu els ID de qui pot respondre. La primera resposta decideix. Si ho deixeu buit, aprova el compte d'execució.",
+    "Indica els ID de qui pot respondre. La primera resposta decideix. Si ho deixes buit, aprova el compte d’execució.",
   "flows.actionInput.automation.decision.ask.approvers.label": "Responsables de l’aprovació",
-  "flows.actionInput.automation.decision.ask.message.hint": "Expliqueu què cal decidir i les conseqüències.",
+  "flows.actionInput.automation.decision.ask.message.hint": "Explica què cal decidir i les conseqüències.",
   "flows.actionInput.automation.decision.ask.message.label": "Contingut per aprovar",
   "flows.actionInput.automation.decision.ask.requirePerson.hint":
-    "Si s'activa, una persona designada ha d'aprovar personalment. Cap aplicació ni agent pot fer-ho en nom seu.",
+    "Si s’activa, una persona designada ha d’aprovar personalment. Cap aplicació ni agent pot fer-ho en nom seu.",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "Exigeix una resposta personal",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
-    "No supereu el temps d'espera màxim de l'organització. Deixeu-ho buit per usar aquest límit, de 30 dies per defecte.",
+    "No superis el temps d’espera màxim de l’organització. Deixa-ho buit per usar aquest límit, de 30 dies per defecte.",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "Temps d’espera (segons)",
   "flows.actionInput.automation.driver.declare.connectionId.hint":
     "ID opcional de la connexió externa vinculada al sistema que dirigeix el flux.",
   "flows.actionInput.automation.driver.declare.driverKind.hint":
-    "Trieu si l'espai de treball o un sistema extern dirigeix el flux.",
+    "Tria si l’espai de treball o un sistema extern dirigeix el flux.",
   "flows.actionInput.automation.driver.declare.driverSystemName.hint":
     "El nom del sistema és obligatori si un sistema extern dirigeix el flux.",
-  "flows.actionInput.automation.driver.declare.targetId.hint": "Indiqueu l'ID del flux, subflux o acció de decisió.",
-  "flows.actionInput.automation.driver.declare.targetKind.hint": "Trieu flux, subflux o acció de decisió.",
-  "flows.actionInput.automation.driver.get.id.hint": "Introduïu l'ID del controlador de procés declarat.",
-  "flows.actionInput.automation.driver.get.targetId.hint": "Indiqueu l'ID de destinació en resoldre per destinació.",
+  "flows.actionInput.automation.driver.declare.targetId.hint": "Indica l’ID del flux, subflux o acció de decisió.",
+  "flows.actionInput.automation.driver.declare.targetKind.hint": "Tria flux, subflux o acció de decisió.",
+  "flows.actionInput.automation.driver.get.id.hint": "Introdueix l’ID del controlador de procés declarat.",
+  "flows.actionInput.automation.driver.get.targetId.hint": "Indica l’ID de destinació en resoldre per destinació.",
   "flows.actionInput.automation.driver.get.targetKind.hint":
-    "Indiqueu el tipus de destinació en resoldre per destinació.",
-  "flows.actionInput.automation.driver.list.connectionId.hint": "Filtreu per ID de connexió associada.",
+    "Indica el tipus de destinació en resoldre per destinació.",
+  "flows.actionInput.automation.driver.list.connectionId.hint": "Filtra per ID de connexió associada.",
   "flows.actionInput.automation.driver.list.driverKind.hint":
-    "Filtreu segons si dirigeix l'espai de treball o un sistema extern.",
-  "flows.actionInput.automation.driver.list.handoverState.hint": "Filtreu per estat de finalització del traspàs.",
+    "Filtra segons si dirigeix l’espai de treball o un sistema extern.",
+  "flows.actionInput.automation.driver.list.handoverState.hint": "Filtra per estat de finalització del traspàs.",
   "flows.actionInput.automation.driver.list.limit.hint": "Retorna fins a 500 controladors per defecte.",
-  "flows.actionInput.automation.driver.list.targetId.hint": "Filtreu per ID de destinació.",
-  "flows.actionInput.automation.driver.list.targetKind.hint": "Filtreu per tipus de destinació.",
+  "flows.actionInput.automation.driver.list.targetId.hint": "Filtra per ID de destinació.",
+  "flows.actionInput.automation.driver.list.targetKind.hint": "Filtra per tipus de destinació.",
   "flows.actionInput.automation.driver.reportHandover.action.hint":
-    "La finalització es comunica un sol cop. Amb control extern no s'admeten accions de reintent ni d'espera exhaurida.",
+    "La finalització es comunica un sol cop. Amb control extern no s’admeten accions de reintent ni d’espera exhaurida.",
   "flows.actionInput.automation.driver.reportHandover.correlationId.hint":
     "ID de correlació que vincula la finalització del traspàs amb la traça entre sistemes.",
   "flows.actionInput.automation.driver.reportHandover.decisionId.hint":
@@ -613,330 +615,330 @@ export default {
   "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
     "Referències opcionals a registres externs de la fase delegada, sense dades de negoci.",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
-    "ID opcional de l'execució del flux que completa la fase delegada a l'espai de treball.",
-  "flows.actionInput.automation.driver.reportHandover.id.hint": "Introduïu l'ID del controlador de procés declarat.",
+    "ID opcional de l’execució del flux que completa la fase delegada a l’espai de treball.",
+  "flows.actionInput.automation.driver.reportHandover.id.hint": "Introdueix l’ID del controlador de procés declarat.",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint":
-    "Indiqueu el comprovant estructurat de finalització retornat en tancar el traspàs.",
+    "Indica el comprovant estructurat de finalització retornat en tancar el traspàs.",
   "flows.actionInput.automation.driver.reportHandover.targetId.hint":
-    "Indiqueu l'ID de destinació en resoldre per destinació.",
+    "Indica l’ID de destinació en resoldre per destinació.",
   "flows.actionInput.automation.driver.reportHandover.targetKind.hint":
-    "Indiqueu el tipus de destinació en resoldre per destinació.",
+    "Indica el tipus de destinació en resoldre per destinació.",
   "flows.actionInput.automation.driver.reportHandover.traceparent.hint":
     "Capçalera W3C traceparent opcional transmesa entre les parts del traspàs.",
   "flows.actionInput.automation.externalRef.get.connectionId.hint":
-    "Indiqueu l'ID de connexió externa en cercar per clau de negoci.",
+    "Indica l’ID de connexió externa en cercar per clau de negoci.",
   "flows.actionInput.automation.externalRef.get.field.hint": "Nom de camp opcional del registre extern.",
-  "flows.actionInput.automation.externalRef.get.id.hint": "Indiqueu l'ID de la referència desada a un registre extern.",
+  "flows.actionInput.automation.externalRef.get.id.hint": "Indica l’ID de la referència desada a un registre extern.",
   "flows.actionInput.automation.externalRef.get.recordId.hint":
-    "Indiqueu l'ID del registre empresarial extern en cercar per clau de negoci.",
+    "Indica l’ID del registre empresarial extern en cercar per clau de negoci.",
   "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
-    "Mostra només referències de connexions configurades, actives i que pugueu utilitzar.",
+    "Mostra només referències de connexions configurades, actives i que puguis utilitzar.",
   "flows.actionInput.automation.externalRef.list.connectedOnly.label":
     "Mostra només referències amb connexions disponibles",
-  "flows.actionInput.automation.externalRef.list.connectionId.hint": "Filtreu per ID de connexió externa.",
+  "flows.actionInput.automation.externalRef.list.connectionId.hint": "Filtra per ID de connexió externa.",
   "flows.actionInput.automation.externalRef.list.correlationId.hint":
-    "Filtreu per ID de correlació de traça distribuïda.",
-  "flows.actionInput.automation.externalRef.list.decisionId.hint": "Filtreu per ID de decisió vinculada.",
-  "flows.actionInput.automation.externalRef.list.field.hint": "Filtreu pel nom del camp referenciat.",
+    "Filtra per ID de correlació de traça distribuïda.",
+  "flows.actionInput.automation.externalRef.list.decisionId.hint": "Filtra per ID de decisió vinculada.",
+  "flows.actionInput.automation.externalRef.list.field.hint": "Filtra pel nom del camp referenciat.",
   "flows.actionInput.automation.externalRef.list.limit.hint": "Retorna fins a 500 referències per defecte.",
-  "flows.actionInput.automation.externalRef.list.recordId.hint": "Filtreu per ID de registre extern.",
+  "flows.actionInput.automation.externalRef.list.recordId.hint": "Filtra per ID de registre extern.",
   "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint":
-    "Indiqueu l'ID de connexió externa en resoldre per clau de negoci.",
+    "Indica l’ID de connexió externa en resoldre per clau de negoci.",
   "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint":
-    "ID de correlació opcional d'aquesta observació d'estat.",
+    "ID de correlació opcional d’aquesta observació d’estat.",
   "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint":
-    "Podeu actualitzar el nom visible del registre.",
+    "Pots actualitzar el nom visible del registre.",
   "flows.actionInput.automation.externalRef.refreshStatus.field.hint": "Nom de camp opcional del registre extern.",
   "flows.actionInput.automation.externalRef.refreshStatus.href.hint":
-    "Podeu actualitzar l'enllaç HTTPS segur directe al registre extern.",
+    "Pots actualitzar l’enllaç HTTPS segur directe al registre extern.",
   "flows.actionInput.automation.externalRef.refreshStatus.id.hint":
-    "Indiqueu l'ID de la referència desada a un registre extern.",
+    "Indica l’ID de la referència desada a un registre extern.",
   "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint":
-    "Indiqueu l'hora d'observació en format ISO 8601. Per defecte, l'hora actual.",
+    "Indica l’hora d’observació en format ISO 8601. Per defecte, l’hora actual.",
   "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint":
-    "Indiqueu l'últim estat comunicat pel sistema extern.",
+    "Indica l’últim estat comunicat pel sistema extern.",
   "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint":
-    "Indiqueu l'ID del registre empresarial extern en resoldre per clau de negoci.",
+    "Indica l’ID del registre empresarial extern en resoldre per clau de negoci.",
   "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint":
-    "Indiqueu l'ID de connexió de l'àncora del registre extern.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.field.hint": "Nom de camp opcional fixat a l'àncora.",
+    "Indica l’ID de connexió de l’àncora del registre extern.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.field.hint": "Nom de camp opcional fixat a l’àncora.",
   "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint":
-    "Indiqueu l'ID del registre empresarial extern de l'àncora.",
+    "Indica l’ID del registre empresarial extern de l’àncora.",
   "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint":
-    "Marca de temps opcional de la versió fixada de l'observació.",
+    "Marca de temps opcional de la versió fixada de l’observació.",
   "flows.actionInput.automation.externalRef.upsert.connectionId.hint":
-    "Indiqueu l'ID de la connexió externa o del connector registrat al qual pertany el registre empresarial.",
+    "Indica l’ID de la connexió externa o del connector registrat al qual pertany el registre empresarial.",
   "flows.actionInput.automation.externalRef.upsert.correlationId.hint":
     "ID de correlació opcional de traça distribuïda per vincular la referència a la cronologia.",
   "flows.actionInput.automation.externalRef.upsert.decisionId.hint":
-    "ID opcional de la decisió vinculada de l'espai de treball.",
+    "ID opcional de la decisió vinculada de l’espai de treball.",
   "flows.actionInput.automation.externalRef.upsert.displayLabel.hint":
-    "Indiqueu un nom visible que identifiqui el registre extern.",
+    "Indica un nom visible que identifiqui el registre extern.",
   "flows.actionInput.automation.externalRef.upsert.field.hint":
-    "Podeu fer referència pel nom a un camp concret del registre.",
+    "Pots fer referència pel nom a un camp concret del registre.",
   "flows.actionInput.automation.externalRef.upsert.href.hint":
     "Enllaç HTTPS segur opcional per obrir directament el registre actual del sistema extern.",
   "flows.actionInput.automation.externalRef.upsert.id.hint":
     "ID estable opcional per actualitzar una referència existent a un registre extern.",
   "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint":
-    "Indiqueu en ISO 8601 quan es va obtenir l'estat extern per darrer cop.",
+    "Indica en format ISO 8601 quan es va obtenir l’estat extern per darrer cop.",
   "flows.actionInput.automation.externalRef.upsert.lastSeenStatus.hint":
-    "Indiqueu l'últim estat comunicat pel sistema extern.",
+    "Indica l’últim estat comunicat pel sistema extern.",
   "flows.actionInput.automation.externalRef.upsert.recordId.hint":
-    "Indiqueu l'ID estable del registre al sistema extern.",
+    "Indica l’ID estable del registre al sistema extern.",
   "flows.actionInput.automation.externalRef.upsert.recordType.hint":
-    "Indiqueu el tipus de registre empresarial extern, com ara oportunitat o ordre de compra.",
+    "Indica el tipus de registre empresarial extern, com ara oportunitat o ordre de compra.",
   "flows.actionInput.automation.externalRef.upsert.systemName.hint":
-    "Indiqueu el nom visible del sistema extern, per exemple SAP ERP.",
+    "Indica el nom visible del sistema extern, per exemple SAP ERP.",
   "flows.actionInput.automation.health.get.connectionId.hint": "ID de connexió externa o connector.",
   "flows.actionInput.automation.health.list.breakerState.hint":
-    "Filtreu per estat del disjuntor (tancat, obert o semiobert).",
+    "Filtra per estat del disjuntor (tancat, obert o semiobert).",
   "flows.actionInput.automation.health.list.breakerState.option.closed": "Normal",
   "flows.actionInput.automation.health.list.breakerState.option.half_open": "Semiobert",
   "flows.actionInput.automation.health.list.breakerState.option.open": "Circuit obert",
   "flows.actionInput.automation.health.list.credentialIssueKind.hint":
-    "Podeu filtrar per tipus de problema actual amb les credencials.",
+    "Pots filtrar per tipus de problema actual amb les credencials.",
   "flows.actionInput.automation.health.list.includeUnrecorded.hint":
-    "Per defecte inclou les connexions registrades de l'espai de treball amb l'estat inicial correcte.",
+    "Per defecte inclou les connexions registrades de l’espai de treball amb l’estat inicial correcte.",
   "flows.actionInput.automation.health.probe.force.hint":
-    "Per defecte, comprova immediatament sense esperar que acabi el període d'obertura del disjuntor.",
+    "Per defecte, comprova immediatament sense esperar que acabi el període d’obertura del disjuntor.",
   "flows.actionInput.automation.health.probe.simulatedOutcome.hint":
-    "Només podeu substituir el resultat de la comprovació en mode de prova.",
+    "Només pots substituir el resultat de la comprovació en mode de prova.",
   "flows.actionInput.automation.health.recordObservation.ok.hint": "Indica si la interacció observada ha tingut èxit.",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.accepted": "Acceptat",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.sent": "Enviat",
   "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
-    "Trieu confirmació per resposta, crida de retorn, sondeig o esdeveniment de negoci. Per defecte s'usa el mètode declarat a l'operació de connexió.",
+    "Tria confirmació per resposta, crida de retorn, sondeig o esdeveniment de negoci. Per defecte s’usa el mètode declarat a l’operació de connexió.",
   "flows.actionInput.automation.outcomes.record.correlationId.hint":
-    "ID que vincula l'escriptura externa al procés empresarial, els resultats d'IA i la decisió.",
+    "ID que vincula l’escriptura externa al procés empresarial, els resultats d’IA i la decisió.",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.hint":
-    "Si ometeu el grau del resultat, es dedueix del codi HTTP i el mètode de confirmació.",
+    "Si omets el grau del resultat, es dedueix del codi HTTP i del mètode de confirmació.",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "Acceptat",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "Enviat",
   "flows.actionInput.automation.outcomes.record.httpStatus.hint":
-    "Sense grau de resultat podeu indicar un codi HTTP. Per exemple, 202 sense justificant vol dir «acceptat».",
+    "Sense grau de resultat, pots indicar un codi HTTP. Per exemple, 202 sense justificant vol dir «acceptat».",
   "flows.actionInput.automation.outcomes.record.validFrom.hint":
-    "Inici de vigència de l'estat empresarial o tècnic en mil·lisegons des de l'època Unix o en ISO 8601.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "Indiqueu l'ID de l'agent extern.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "Trieu el protocol MCP, A2A o HTTP.",
+    "Inici de vigència de l’estat empresarial o tècnic en mil·lisegons des de l’època Unix o en ISO 8601.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "Indica l’ID de l’agent extern.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "Tria el protocol MCP, A2A o HTTP.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint":
-    "Podeu indicar una valoració positiva, negativa o neutra.",
+    "Pots indicar una valoració positiva, negativa o neutra.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint":
-    "Grau opcional del resultat empresarial. Els desconeguts s'exclouen de les taxes d'èxit i d'error.",
+    "Grau opcional del resultat empresarial. Els desconeguts s’exclouen de les taxes d’èxit i d’error.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.accepted": "Acceptat",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.sent": "Enviat",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint":
-    "Capçaleres opcionals de sol·licitud HTTP amb telemetria d'IA generativa.",
+    "Capçaleres opcionals de sol·licitud HTTP amb telemetria d’IA generativa.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.label": "Capçaleres de sol·licitud HTTP",
   "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint":
-    "Metadades MCP o A2A opcionals amb atributs de telemetria d'IA generativa.",
+    "Metadades MCP o A2A opcionals amb atributs de telemetria d’IA generativa.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint":
-    "Indiqueu l'operació o crida d'eina iniciada o rebuda per l'agent extern.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "Trieu èxit, error o rebuig.",
+    "Indica l’operació o crida d’eina iniciada o rebuda per l’agent extern.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "Tria èxit, error o rebuig.",
   "flows.actionInput.automation.stages.record.correlationId.hint":
     "ID de correlació entre sistemes que vincula el pas a una traça, procés empresarial o decisió.",
   "flows.actionInput.automation.stages.record.durationMs.hint": "Durada de la fase en mil·lisegons.",
-  "flows.actionInput.automation.stages.record.endedAt.hint": "Fi en mil·lisegons des de l'època Unix o en ISO 8601.",
+  "flows.actionInput.automation.stages.record.endedAt.hint": "Fi en mil·lisegons des de l’època Unix o en ISO 8601.",
   "flows.actionInput.automation.stages.record.failureClass.hint":
-    "Si falla el pas, trieu sortida del model no vàlida, error extern, rebuig per política o persona, espera exhaurida o causa desconeguda.",
+    "Si falla el pas, tria sortida del model no vàlida, error extern, rebuig per política o persona, espera exhaurida o causa desconeguda.",
   "flows.actionInput.automation.stages.record.stageTimeClass.hint":
-    "Indiqueu processament del model, crida externa, espera de persona, aprovació o sistema extern, o en cua.",
+    "Indica processament del model, crida externa, espera de persona, aprovació o sistema extern, o en cua.",
   "flows.actionInput.automation.stages.record.startedAt.hint":
-    "Inici en mil·lisegons des de l'època Unix o en ISO 8601.",
+    "Inici en mil·lisegons des de l’època Unix o en ISO 8601.",
   "flows.actionInput.automation.stages.summary.groupByDepartment.hint":
     "Inclou resums per departament i amaga els que no tinguin el mínim de persones.",
   "flows.actionInput.automation.table.find.file.hint":
-    "Obteniu l'ID del fitxer de full de càlcul a la llista de fitxers.",
+    "Obtén l’ID del fitxer de full de càlcul a la llista de fitxers.",
   "flows.actionInput.automation.table.find.limit.hint":
-    "Retorna els registres en l'ordre de la taula, fins a 5.000 per defecte.",
+    "Retorna els registres en l’ordre de la taula, fins a 5.000 per defecte.",
   "flows.actionInput.automation.table.find.limit.label": "Màxim de resultats",
   "flows.actionInput.automation.table.find.name.hint":
-    "Obteniu l'ID de l'interval amb nom a la llista d'intervals. Indiqueu aquest ID o el de la taula, només un.",
+    "Obtén l’ID de l’interval amb nom a la llista d’intervals. Indica aquest ID o el de la taula, només un.",
   "flows.actionInput.automation.table.find.sheet.hint":
-    "Obteniu l'ID del full a la llista d'intervals. Continua sent vàlid si en canvieu el nom.",
+    "Obtén l’ID del full a la llista d’intervals. Continua sent vàlid si en canvies el nom.",
   "flows.actionInput.automation.table.find.table.hint":
-    "Obteniu l'ID de taula a la llista d'intervals. Indiqueu aquest ID o el de l'interval amb nom, només un.",
+    "Obtén l’ID de taula a la llista d’intervals. Indica aquest ID o el de l’interval amb nom, només un.",
   "flows.actionInput.automation.table.find.where.hint":
-    "Cada registre ha de complir totes les condicions. Deixeu-ho buit per no filtrar.",
+    "Cada registre ha de complir totes les condicions. Deixa-ho buit per no filtrar.",
   "flows.actionInput.automation.table.find.where.item.header.hint":
-    "Indiqueu la capçalera de la columna que cal comparar.",
+    "Indica la capçalera de la columna que cal comparar.",
   "flows.actionInput.automation.table.find.where.item.operator.hint":
     "Igual i diferent ignoren majúscules i comparen nombres pel valor. Conté cerca text. Major i menor comparen nombres o ordre del text. Comprovar si és buit no requereix cap valor.",
-  "flows.actionInput.automation.table.find.where.item.value.hint": "Indiqueu el valor que cal comparar amb la columna.",
+  "flows.actionInput.automation.table.find.where.item.value.hint": "Indica el valor que cal comparar amb la columna.",
   "flows.actionInput.automation.table.find.where.label": "Filtres",
   "flows.actionInput.automation.time.until.at.hint":
-    "Indiqueu una data i hora UTC, com 2026-12-04T09:00:00Z, o la del pas anterior.",
-  "flows.actionInput.automation.trace.list.channel.hint": "Filtreu per canal del tram de crida.",
-  "flows.actionInput.automation.trace.list.connectionId.hint": "Filtreu per ID de connexió externa.",
-  "flows.actionInput.automation.trace.list.correlationId.hint": "Filtreu per ID de correlació de l'espai de treball.",
-  "flows.actionInput.automation.trace.list.decisionId.hint": "Filtreu per ID de decisió vinculada.",
-  "flows.actionInput.automation.trace.list.flowRunId.hint": "Filtreu per ID d'execució del flux.",
+    "Indica una data i hora UTC, com 2026-12-04T09:00:00Z, o la del pas anterior.",
+  "flows.actionInput.automation.trace.list.channel.hint": "Filtra per canal del tram de crida.",
+  "flows.actionInput.automation.trace.list.connectionId.hint": "Filtra per ID de connexió externa.",
+  "flows.actionInput.automation.trace.list.correlationId.hint": "Filtra per ID de correlació de l’espai de treball.",
+  "flows.actionInput.automation.trace.list.decisionId.hint": "Filtra per ID de decisió vinculada.",
+  "flows.actionInput.automation.trace.list.flowRunId.hint": "Filtra per ID d’execució del flux.",
   "flows.actionInput.automation.trace.list.limit.hint": "Retorna fins a 50 resums de traces per defecte.",
-  "flows.actionInput.automation.trace.list.status.hint": "Filtreu per estat del segment de traça.",
+  "flows.actionInput.automation.trace.list.status.hint": "Filtra per estat del segment de traça.",
   "flows.actionInput.automation.trace.timeline.correlationId.hint":
-    "ID de correlació de l'espai de treball que uneix tots els trams.",
+    "ID de correlació de l’espai de treball que uneix tots els trams.",
   "flows.actionInput.automation.trace.timeline.decisionId.hint":
-    "Indiqueu l'ID de decisió per veure la cronologia de traces entre sistemes.",
+    "Indica l’ID de decisió per veure la cronologia de traces entre sistemes.",
   "flows.actionInput.automation.trace.timeline.flowRunId.hint":
-    "Indiqueu l'ID d'execució del flux per veure la cronologia de traces.",
+    "Indica l’ID d’execució del flux per veure la cronologia de traces.",
   "flows.actionInput.automation.trace.timeline.incidentId.hint":
-    "ID d'incident AIOps només per a administradors d'operacions.",
+    "ID d’incident AIOps només per a administradors d’operacions.",
   "flows.actionInput.automation.trace.timeline.limit.hint":
     "La cronologia retorna fins a 500 segments de traça per defecte.",
-  "flows.actionInput.automation.trace.timeline.traceId.hint": "Indiqueu l'ID de traça W3C de 32 dígits hexadecimals.",
+  "flows.actionInput.automation.trace.timeline.traceId.hint": "Indica l’ID de traça W3C de 32 dígits hexadecimals.",
   "flows.actionInput.automation.trace.timeline.traceparent.hint":
-    "Indiqueu la capçalera W3C traceparent completa en format 00-<32hex>-<16hex>-<2hex>.",
+    "Indica la capçalera W3C traceparent completa en format 00-<32hex>-<16hex>-<2hex>.",
   "flows.actionInput.calendar.access.list.calendar.hint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
   "flows.actionInput.calendar.access.remove.calendar.hint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
   "flows.actionInput.calendar.access.remove.subject.hint":
-    "Indiqueu una persona, un grup o un públic predefinit de l'organització.",
+    "Indica una persona, un grup o un públic predefinit de l’organització.",
   "flows.actionInput.calendar.access.share.calendar.hint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
   "flows.actionInput.calendar.access.share.level.hint":
     "Permisos per ordre: veure només disponibilitat, llegir detalls, modificar esdeveniments i gestionar esdeveniments i compartició.",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "Mostra només la disponibilitat",
   "flows.actionInput.calendar.access.share.level.option.manage": "Gestiona esdeveniments i compartició",
   "flows.actionInput.calendar.access.share.level.option.read": "Mostra tots els detalls dels esdeveniments",
-  "flows.actionInput.calendar.access.share.level.option.write": "Actualitza un esdeveniment de calendari",
+  "flows.actionInput.calendar.access.share.level.option.write": "Modifica esdeveniments",
   "flows.actionInput.calendar.access.share.subject.hint":
-    "Indiqueu una persona, un grup o un públic predefinit de l'organització.",
-  "flows.actionInput.calendar.ai.schedule.attendees.hint": "Indiqueu els ID d'un o més membres assistents.",
+    "Indica una persona, un grup o un públic predefinit de l’organització.",
+  "flows.actionInput.calendar.ai.schedule.attendees.hint": "Indica els ID d’un o més membres assistents.",
   "flows.actionInput.calendar.ai.schedule.date.hint":
     "Primer dia en format YYYY-MM-DD. Per defecte, avui al fus horari indicat.",
   "flows.actionInput.calendar.ai.schedule.days.hint": "Per defecte, es cerquen 3 dies consecutius.",
   "flows.actionInput.calendar.ai.schedule.durationMinutes.hint":
     "Per defecte, 30 minuts. També es pot deduir de la instrucció.",
   "flows.actionInput.calendar.ai.schedule.excludeEventId.hint":
-    "En reprogramar, indiqueu l'ID de l'esdeveniment original per excloure'n la franja i la reserva de sala.",
+    "En reprogramar, indica l’ID de l’esdeveniment original per excloure’n la franja i la reserva de sala.",
   "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint":
-    "Per defecte, retorna fins a 3 propostes d'hora i sala ordenades per rellevància.",
+    "Per defecte, retorna fins a 3 propostes d’hora i sala ordenades per rellevància.",
   "flows.actionInput.calendar.ai.schedule.minCapacity.hint": "Nombre mínim de seients necessaris.",
   "flows.actionInput.calendar.ai.schedule.needRoom.hint":
     "Proposa només franges amb una sala adequada lliure i indica la millor sala.",
-  "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "Hora local d'inici preferida en format HH:MM.",
+  "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "Hora local d’inici preferida en format HH:MM.",
   "flows.actionInput.calendar.ai.schedule.prompt.hint":
-    "Descriviu la sol·licitud en llenguatge natural, com ara «Reserva una sala demà a la tarda per a una revisió de disseny d'una hora».",
+    "Descriu la sol·licitud en llenguatge natural, com ara «Reserva una sala demà a la tarda per a una revisió de disseny d’una hora».",
   "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint":
-    "Enumereu l'equipament necessari, com ara un projector o una pissarra.",
-  "flows.actionInput.calendar.ai.schedule.timeZone.hint": "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
-  "flows.actionInput.calendar.appointment.available.date.hint": "Indiqueu una data, com ara 2026-11-20.",
-  "flows.actionInput.calendar.appointment.available.gridStart.hint": "Indiqueu una data, com ara 2026-11-20.",
+    "Enumera l’equipament necessari, com ara un projector o una pissarra.",
+  "flows.actionInput.calendar.ai.schedule.timeZone.hint": "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
+  "flows.actionInput.calendar.appointment.available.date.hint": "Indica una data, com ara 2026-11-20.",
+  "flows.actionInput.calendar.appointment.available.gridStart.hint": "Indica una data, com ara 2026-11-20.",
   "flows.actionInput.calendar.appointment.available.timeZone.hint":
-    "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
+    "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint":
-    "Indiqueu una data, com ara 2026-11-20.",
+    "Indica una data, com ara 2026-11-20.",
   "flows.actionInput.calendar.appointment.create.settings.timeZone.hint":
-    "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
+    "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.calendar.appointment.reserve.booking.start.hint":
-    "Indiqueu l'hora UTC, com ara 2026-11-20T03:00:00.000Z.",
+    "Indica l’hora UTC, com ara 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint":
-    "Indiqueu una data, com ara 2026-11-20.",
+    "Indica una data, com ara 2026-11-20.",
   "flows.actionInput.calendar.appointment.update.settings.timeZone.hint":
-    "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
+    "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint":
-    "Indiqueu les dates calculades en dies laborables amb la versió original per comparar els canvis.",
+    "Indica les dates calculades en dies laborables amb la versió original per comparar els canvis.",
   "flows.actionInput.calendar.businesscalendar.compare.deadlines.item.start.hint":
-    "Indiqueu una data, com ara 2026-11-20.",
+    "Indica una data, com ara 2026-11-20.",
   "flows.actionInput.calendar.businesscalendar.compare.from.hint":
     "Primer dia de comparació. Per defecte, avui al fus horari del calendari.",
-  "flows.actionInput.calendar.businesscalendar.compare.id.hint": "Indiqueu l'ID del calendari, com ara company.",
+  "flows.actionInput.calendar.businesscalendar.compare.id.hint": "Indica l’ID del calendari, com ara company.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveFrom.hint":
     "Primer dia de vigència de les regles.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint":
-    "Dia següent a l'últim dia de vigència de les regles.",
+    "Dia següent a l’últim dia de vigència de les regles.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint":
-    "Els dies de descans i de treball reassignats per l'organització prevalen sobre les regles setmanals i els festius.",
+    "Els dies de descans i de treball reassignats per l’organització prevalen sobre les regles setmanals i els festius.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint":
-    "Indiqueu una data, com ara 2026-11-20.",
+    "Indica una data, com ara 2026-11-20.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint":
-    "Indiqueu l'inici i la fi de cada tram de la jornada laboral.",
+    "Indica l’inici i la fi de cada tram de la jornada laboral.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint":
-    "Indiqueu l'hora sense data, com ara 09:00.",
+    "Indica l’hora sense data, com ara 09:00.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint":
-    "Indiqueu l'hora sense data, com ara 09:00.",
+    "Indica l’hora sense data, com ara 09:00.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.hint":
-    "També podeu comparar amb regles sense desar en lloc d'una versió.",
+    "També pots comparar amb regles sense desar en lloc d’una versió.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint":
-    "Indiqueu la font i la versió de la llista de festius.",
+    "Indica la font i la versió de la llista de festius.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint":
     "Els festius són dies de descans sigui quin sigui el dia de la setmana.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint":
-    "Indiqueu una data, com ara 2026-11-20.",
+    "Indica una data, com ara 2026-11-20.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint":
-    "Indiqueu l'inici i la fi de cada tram de la jornada laboral.",
+    "Indica l’inici i la fi de cada tram de la jornada laboral.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint":
-    "Indiqueu l'hora sense data, com ara 09:00.",
+    "Indica l’hora sense data, com ara 09:00.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint":
-    "Indiqueu l'hora sense data, com ara 09:00.",
+    "Indica l’hora sense data, com ara 09:00.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint":
-    "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
+    "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.workingDays.hint": "Dilluns és 1 i diumenge, 7.",
   "flows.actionInput.calendar.businesscalendar.compare.until.hint":
-    "La comparació exclou la data final, per defecte dos anys després de l'inici.",
+    "La comparació exclou la data final, per defecte dos anys després de l’inici.",
   "flows.actionInput.calendar.businesscalendar.compare.version.hint": "Versió de referència per a la comparació.",
   "flows.actionInput.calendar.businesscalendar.compare.with.hint":
     "Versió amb què es compara. Sense regles, es fa servir la més recent per defecte.",
-  "flows.actionInput.calendar.businesscalendar.get.id.hint": "Indiqueu l'ID del calendari, com ara company.",
-  "flows.actionInput.calendar.calendar.create.color.hint": "Utilitzeu un color en format #rrggbb.",
-  "flows.actionInput.calendar.calendar.create.kind.hint": "Calendari personal (per defecte) o compartit amb l'equip.",
+  "flows.actionInput.calendar.businesscalendar.get.id.hint": "Indica l’ID del calendari, com ara company.",
+  "flows.actionInput.calendar.calendar.create.color.hint": "Utilitza un color en format #rrggbb.",
+  "flows.actionInput.calendar.calendar.create.kind.hint": "Calendari personal (per defecte) o compartit amb l’equip.",
   "flows.actionInput.calendar.calendar.create.members.hint":
-    "Podeu indicar amb quines persones o grups es comparteix d'entrada.",
+    "Pots indicar amb quines persones o grups es comparteix d’entrada.",
   "flows.actionInput.calendar.calendar.create.members.item.level.hint":
     "Permisos per ordre: veure només disponibilitat, llegir detalls, modificar esdeveniments i gestionar esdeveniments i compartició.",
   "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
-    "Indiqueu una persona, un grup o un públic predefinit de l'organització.",
+    "Indica una persona, un grup o un públic predefinit de l’organització.",
   "flows.actionInput.calendar.calendar.create.organization.hint":
-    "Trieu què veuen els membres de l'organització sense compartir-ho individualment.",
+    "Tria què veuen els membres de l’organització sense compartir-ho individualment.",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "Mostra només la disponibilitat",
   "flows.actionInput.calendar.calendar.create.organization.option.none": "No visible",
   "flows.actionInput.calendar.calendar.create.organization.option.read": "Mostra tots els detalls dels esdeveniments",
   "flows.actionInput.calendar.calendar.create.timeZone.hint":
-    "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
+    "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.calendar.calendar.delete.calendar.hint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
-  "flows.actionInput.calendar.calendar.discover.kind.hint": "Podeu filtrar per tipus de calendari.",
-  "flows.actionInput.calendar.calendar.discover.query.hint": "Filtreu per una part del nom o de la descripció.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
+  "flows.actionInput.calendar.calendar.discover.kind.hint": "Pots filtrar per tipus de calendari.",
+  "flows.actionInput.calendar.calendar.discover.query.hint": "Filtra per una part del nom o de la descripció.",
   "flows.actionInput.calendar.calendar.subscribe.calendar.hint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
   "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
   "flows.actionInput.calendar.calendar.update.calendar.hint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
-  "flows.actionInput.calendar.calendar.update.color.hint": "Utilitzeu un color en format #rrggbb.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
+  "flows.actionInput.calendar.calendar.update.color.hint": "Utilitza un color en format #rrggbb.",
   "flows.actionInput.calendar.calendar.update.expectedVersion.hint":
-    "Indiqueu la versió del calendari abans del canvi, o 0 per a un calendari personal mai modificat.",
+    "Indica la versió del calendari abans del canvi, o 0 per a un calendari personal mai modificat.",
   "flows.actionInput.calendar.calendar.update.organization.hint":
-    "Trieu què veuen els membres de l'organització sense compartir-ho individualment.",
+    "Tria què veuen els membres de l’organització sense compartir-ho individualment.",
   "flows.actionInput.calendar.calendar.update.organization.option.freeBusy": "Mostra només la disponibilitat",
   "flows.actionInput.calendar.calendar.update.organization.option.none": "No visible",
   "flows.actionInput.calendar.calendar.update.organization.option.read": "Mostra tots els detalls dels esdeveniments",
   "flows.actionInput.calendar.calendar.update.timeZone.hint":
-    "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
-  "flows.actionInput.calendar.event.create.agenda.goal.hint": "Descriviu el resultat esperat de la reunió.",
+    "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
+  "flows.actionInput.calendar.event.create.agenda.goal.hint": "Descriu el resultat esperat de la reunió.",
   "flows.actionInput.calendar.event.create.agenda.goal.label": "Objectiu de la reunió",
   "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint":
-    "Podeu afegir fitxers o documents relacionats amb aquest punt.",
+    "Pots afegir fitxers o documents relacionats amb aquest punt.",
   "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.calendar.event.create.agenda.items.item.minutes.hint": "Temps assignat en minuts.",
   "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint":
-    "Podeu afegir notes o un objectiu parcial per a aquest punt.",
+    "Pots afegir notes o un objectiu parcial per a aquest punt.",
   "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint":
-    "Si s'ha designat, indiqueu l'ID d'usuari del ponent o responsable.",
+    "Si s’ha designat, indica l’ID d’usuari del ponent o responsable.",
   "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
-    "Si el sabeu, indiqueu el nom visible del ponent o responsable.",
+    "Si el saps, indica el nom visible del ponent o responsable.",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint":
-    "Indiqueu el títol del punt de l'ordre del dia.",
+    "Indica el títol del punt de l’ordre del dia.",
   "flows.actionInput.calendar.event.create.agenda.items.label": "Punts de l’ordre del dia",
   "flows.actionInput.calendar.event.create.agenda.label": "Ordre del dia de la reunió",
   "flows.actionInput.calendar.event.create.attachments.item.type.hint":
-    "Indiqueu el tipus de recurs, com ara drive.file.",
+    "Indica el tipus de recurs, com ara drive.file.",
   "flows.actionInput.calendar.event.create.attachments.itemHint":
-    "Indiqueu el recurs del fitxer enllaçat. La invitació no hi dona accés.",
+    "Indica el recurs del fitxer enllaçat. La invitació no hi dona accés.",
   "flows.actionInput.calendar.event.create.attachments.label": "Fitxers adjunts",
-  "flows.actionInput.calendar.event.create.attendees.itemHint": "Indiqueu l'ID del membre de l'organització.",
+  "flows.actionInput.calendar.event.create.attendees.itemHint": "Indica l’ID del membre de l’organització.",
   "flows.actionInput.calendar.event.create.attendees.label": "Participants",
   "flows.actionInput.calendar.event.create.autoDecline.hint":
     "Rebutja automàticament invitacions durant absències (actiu per defecte) o temps de concentració.",
@@ -946,47 +948,47 @@ export default {
     "Per defecte, ocupat en esdeveniments normals i lliure en els de tot el dia.",
   "flows.actionInput.calendar.event.create.busy.label": "Mostra com a ocupat",
   "flows.actionInput.calendar.event.create.calendar.hint":
-    "Trieu un calendari amb permís d'escriptura. Per defecte, el vostre.",
+    "Tria un calendari amb permís d’escriptura. Per defecte, el teu.",
   "flows.actionInput.calendar.event.create.calendar.label": "Calendari",
   "flows.actionInput.calendar.event.create.color.hint":
-    "Indiqueu un color hexadecimal (p. ex. #039be5) o null per usar el del calendari.",
+    "Indica un color hexadecimal (p. ex., #039be5) o null per usar el del calendari.",
   "flows.actionInput.calendar.event.create.color.label": "Color de l’esdeveniment",
   "flows.actionInput.calendar.event.create.declineMessage.hint":
     "Missatge adjunt en rebutjar invitacions automàticament.",
   "flows.actionInput.calendar.event.create.declineMessage.label": "Missatge de rebuig",
   "flows.actionInput.calendar.event.create.description.label": "Descripció",
   "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
-    "Indiqueu l'ID de l'assistent esmentat amb @ a la descripció de l'esdeveniment.",
+    "Indica l’ID de l’assistent esmentat amb @ a la descripció de l’esdeveniment.",
   "flows.actionInput.calendar.event.create.eventKind.hint":
-    "Trieu un esdeveniment normal, una absència o temps de concentració.",
+    "Tria un esdeveniment normal, una absència o temps de concentració.",
   "flows.actionInput.calendar.event.create.eventKind.label": "Tipus d’esdeveniment",
   "flows.actionInput.calendar.event.create.eventKind.option.default": "Esdeveniment normal",
   "flows.actionInput.calendar.event.create.eventKind.option.focusTime": "Temps de concentració",
   "flows.actionInput.calendar.event.create.eventKind.option.outOfOffice": "Fora de l’oficina",
   "flows.actionInput.calendar.event.create.externalAccountId.hint":
-    "Amb la sincronització activa, podeu indicar l'ID del compte de calendari extern connectat.",
+    "Amb la sincronització activa, pots indicar l’ID del compte de calendari extern connectat.",
   "flows.actionInput.calendar.event.create.externalAccountId.label": "Compte de calendari extern",
   "flows.actionInput.calendar.event.create.externalAttendees.hint":
     "S’envia una invitació individual a cada adreça electrònica sense donar accés a l’espai de treball.",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "Adreces electròniques dels assistents externs",
   "flows.actionInput.calendar.event.create.guestPermissions.hint":
-    "Definiu els permisos dels convidats directes. Per defecte veuen la llista de convidats, però no poden editar l'esdeveniment ni convidar ningú més.",
+    "Defineix els permisos dels convidats directes. Per defecte veuen la llista de convidats, però no poden editar l’esdeveniment ni convidar ningú més.",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "Convida altres persones",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "Permisos dels convidats",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "Modifica els detalls de l’esdeveniment",
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "Mostra la llista de convidats",
   "flows.actionInput.calendar.event.create.location.label": "Ubicació",
   "flows.actionInput.calendar.event.create.recurrence.hint":
-    "Regla de repetició d'iCalendar al fus horari de l'esdeveniment, com ara FREQ=WEEKLY;BYDAY=MO per a cada dilluns.",
+    "Regla de repetició d’iCalendar al fus horari de l’esdeveniment, com ara FREQ=WEEKLY;BYDAY=MO per a cada dilluns.",
   "flows.actionInput.calendar.event.create.recurrence.label": "Regla de repetició",
   "flows.actionInput.calendar.event.create.reminderMinutes.hint":
-    "Només per a vós. Feu servir 0 per a l'avís a l'inici o null per desactivar-lo.",
+    "Només per a tu. Fes servir 0 per a l’avís a l’inici o null per desactivar-lo.",
   "flows.actionInput.calendar.event.create.reminderMinutes.label": "Recordatori previ (minuts)",
   "flows.actionInput.calendar.event.create.resources.hint":
-    "Indiqueu els ID dels recursos. S'accepta automàticament si estan lliures i es rebutja si hi ha conflicte.",
+    "Indica els ID dels recursos. S’accepta automàticament si estan lliures i es rebutja si hi ha conflicte.",
   "flows.actionInput.calendar.event.create.resources.label": "Sales o equipament",
   "flows.actionInput.calendar.event.create.time.dst.hint":
-    "Definiu què cal fer si el canvi d'hora omet o repeteix l'hora d'inici.",
+    "Defineix què cal fer si el canvi d’hora omet o repeteix l’hora d’inici.",
   "flows.actionInput.calendar.event.create.time.dst.label": "Gestió del canvi d’hora",
   "flows.actionInput.calendar.event.create.time.dst.repeated.label": "Quan es repeteix una hora",
   "flows.actionInput.calendar.event.create.time.dst.repeated.option.earlier": "Primera ocurrència",
@@ -997,10 +999,10 @@ export default {
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.shiftForward": "Desplaça a una hora posterior",
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.skip": "Omet aquesta repetició",
   "flows.actionInput.calendar.event.create.time.end.hint":
-    "En esdeveniments de tot el dia, indiqueu l'endemà de l'últim dia.",
+    "En esdeveniments de tot el dia, indica l’endemà de l’últim dia.",
   "flows.actionInput.calendar.event.create.time.end.label": "Fi",
   "flows.actionInput.calendar.event.create.time.hint":
-    "Indiqueu data o hora segons el tipus. Els esdeveniments de tot el dia exclouen la data final.",
+    "Indica data o hora segons el tipus. Els esdeveniments de tot el dia exclouen la data final.",
   "flows.actionInput.calendar.event.create.time.kind.label": "Tipus d’hora",
   "flows.actionInput.calendar.event.create.time.kind.option.allDay": "Tot el dia",
   "flows.actionInput.calendar.event.create.time.kind.option.floating": "Hora flotant",
@@ -1008,10 +1010,10 @@ export default {
   "flows.actionInput.calendar.event.create.time.kind.option.zoned": "Fus horari especificat",
   "flows.actionInput.calendar.event.create.time.label": "Hora de l’esdeveniment",
   "flows.actionInput.calendar.event.create.time.start.hint":
-    "Indiqueu data, hora local o hora UTC segons el tipus triat.",
-  "flows.actionInput.calendar.event.create.time.start.label": "Inicia",
+    "Indica data, hora local o hora UTC segons el tipus triat.",
+  "flows.actionInput.calendar.event.create.time.start.label": "Inici",
   "flows.actionInput.calendar.event.create.time.timeZone.hint":
-    "Indiqueu el nom del fus horari IANA. Per defecte, el vostre.",
+    "Indica el nom del fus horari IANA. Per defecte, el teu.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "Fus horari",
   "flows.actionInput.calendar.event.create.title.label": "Títol de l’esdeveniment",
   "flows.actionInput.calendar.event.create.visibility.label": "Visible per a",
@@ -1019,398 +1021,392 @@ export default {
   "flows.actionInput.calendar.event.create.visibility.option.private": "Privat",
   "flows.actionInput.calendar.event.create.visibility.option.public": "Públic",
   "flows.actionInput.calendar.event.create.writeToExternal.hint":
-    "Podeu sincronitzar amb el calendari extern connectat si vós i l'organització permeteu l'escriptura.",
+    "Pots sincronitzar amb el calendari extern connectat si tu i l’organització permeteu l’escriptura.",
   "flows.actionInput.calendar.event.create.writeToExternal.label": "Sincronitza amb un calendari extern",
   "flows.actionInput.calendar.event.delete.event.hint":
-    "Obteniu l'ID de l'esdeveniment de la llista o del resultat de creació.",
+    "Obtén l’ID de l’esdeveniment de la llista o del resultat de creació.",
   "flows.actionInput.calendar.event.delete.recurrenceId.hint":
-    "Identifiqueu la repetició per l'hora d'inici de la regla original.",
+    "Identifica la repetició per l’hora d’inici de la regla original.",
   "flows.actionInput.calendar.event.delete.scope.hint":
-    "En una sèrie, trieu tots els esdeveniments (per defecte), només aquest o aquest i els següents.",
+    "En una sèrie, tria tots els esdeveniments (per defecte), només aquest o aquest i els següents.",
   "flows.actionInput.calendar.event.delete.scope.option.all": "Tota la sèrie",
   "flows.actionInput.calendar.event.delete.scope.option.following": "Aquest esdeveniment i els següents",
   "flows.actionInput.calendar.event.delete.scope.option.this": "Només aquest esdeveniment",
   "flows.actionInput.calendar.event.export.calendar.hint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
   "flows.actionInput.calendar.event.get.event.hint":
-    "Obteniu l'ID de l'esdeveniment de la llista o del resultat de creació.",
-  "flows.actionInput.calendar.event.import.calendar.hint": "Per defecte s'utilitza el vostre calendari.",
-  "flows.actionInput.calendar.event.import.ics.hint": "Introduïu text en format iCalendar.",
+    "Obtén l’ID de l’esdeveniment de la llista o del resultat de creació.",
+  "flows.actionInput.calendar.event.import.calendar.hint": "Per defecte s’utilitza el teu calendari.",
+  "flows.actionInput.calendar.event.import.ics.hint": "Introdueix text en format iCalendar.",
   "flows.actionInput.calendar.event.list.calendars.hint":
-    "Deixeu-ho en blanc per cercar a tots els calendaris llegibles i les invitacions rebudes.",
+    "Deixa-ho en blanc per cercar a tots els calendaris llegibles i les invitacions rebudes.",
   "flows.actionInput.calendar.event.list.calendars.itemHint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
   "flows.actionInput.calendar.event.list.calendars.label": "Calendaris que cal llegir",
-  "flows.actionInput.calendar.event.list.from.hint": "Cerqueu a partir d'aquest instant.",
+  "flows.actionInput.calendar.event.list.from.hint": "Cerca a partir d’aquest instant.",
   "flows.actionInput.calendar.event.list.from.label": "Hora d’inici",
   "flows.actionInput.calendar.event.list.ids.hint":
-    "Obteniu per ID els resums de fins a 100 esdeveniments visibles, sense altres filtres.",
-  "flows.actionInput.calendar.event.list.ids.itemHint": "Introduïu l'ID de l'esdeveniment.",
+    "Obtén per ID els resums de fins a 100 esdeveniments visibles, sense altres filtres.",
+  "flows.actionInput.calendar.event.list.ids.itemHint": "Introdueix l’ID de l’esdeveniment.",
   "flows.actionInput.calendar.event.list.search.hint":
-    "Cerqueu detalls visibles en un màxim d'11 anys. S'ometen els esdeveniments privats que només indiquen ocupació.",
+    "Cerca detalls visibles en un màxim d’11 anys. S’ometen els esdeveniments privats que només indiquen ocupació.",
   "flows.actionInput.calendar.event.list.search.label": "Paraules clau",
   "flows.actionInput.calendar.event.list.timeZone.hint":
-    "Fus horari per a esdeveniments de tot el dia i d'hora flotant. En blanc s'usa el vostre.",
+    "Fus horari per a esdeveniments de tot el dia i d’hora flotant. En blanc s’usa el teu.",
   "flows.actionInput.calendar.event.list.timeZone.label": "Fus horari",
   "flows.actionInput.calendar.event.list.to.hint": "Fi exclosa. Fins a 400 dies o 11 anys amb cerca per paraula clau.",
   "flows.actionInput.calendar.event.list.to.label": "Hora de finalització",
   "flows.actionInput.calendar.event.respond.event.hint":
-    "Indiqueu l'esdeveniment. L'UID del fitxer de calendari identifica els esdeveniments creats aquí.",
+    "Indica l’esdeveniment. L’UID del fitxer de calendari identifica els esdeveniments creats aquí.",
   "flows.actionInput.calendar.event.respond.ics.hint":
-    "Podeu usar la resposta iTIP REPLY del client de correu en lloc d'event, recurrenceId i response.",
+    "Pots usar la resposta iTIP REPLY del client de correu en lloc d’event, recurrenceId i response.",
   "flows.actionInput.calendar.event.respond.recurrenceId.hint":
-    "Indiqueu una repetició per l'hora d'inici original. Per defecte, tota la sèrie.",
+    "Indica una repetició per l’hora d’inici original. Per defecte, tota la sèrie.",
   "flows.actionInput.calendar.event.respond.response.hint":
-    "Trieu assistir-hi, no assistir-hi, potser o enviar-hi l'agent de l'espai de treball en nom vostre.",
+    "Tria assistir-hi, no assistir-hi, potser o enviar-hi l’agent de l’espai de treball en nom teu.",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "Sí",
   "flows.actionInput.calendar.event.respond.response.option.agent": "Delega l’assistència a l’agent",
   "flows.actionInput.calendar.event.respond.response.option.declined": "No hi assistiré",
   "flows.actionInput.calendar.event.respond.response.option.tentative": "Potser",
   "flows.actionInput.calendar.event.respond.update.hint":
-    "Podeu preparar un breu informe de progrés per a l'agent que us representa.",
-  "flows.actionInput.calendar.event.update.agenda.goal.hint": "Indiqueu l'objectiu general de la reunió.",
+    "Pots preparar un breu informe de progrés per a l’agent que et representa.",
+  "flows.actionInput.calendar.event.update.agenda.goal.hint": "Indica l’objectiu general de la reunió.",
   "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint":
-    "Podeu afegir fitxers o documents relacionats amb aquest punt.",
+    "Pots afegir fitxers o documents relacionats amb aquest punt.",
   "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.calendar.event.update.agenda.items.item.minutes.hint": "Temps assignat en minuts.",
   "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint":
-    "Podeu afegir notes o un objectiu parcial per a aquest punt.",
+    "Pots afegir notes o un objectiu parcial per a aquest punt.",
   "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint":
-    "Si s'ha designat, indiqueu l'ID d'usuari del ponent o responsable.",
+    "Si s’ha designat, indica l’ID d’usuari del ponent o responsable.",
   "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint":
-    "Si el sabeu, indiqueu el nom visible del ponent o responsable.",
+    "Si el saps, indica el nom visible del ponent o responsable.",
   "flows.actionInput.calendar.event.update.agenda.items.item.title.hint":
-    "Indiqueu el títol del punt de l'ordre del dia.",
+    "Indica el títol del punt de l’ordre del dia.",
   "flows.actionInput.calendar.event.update.attachments.item.type.hint":
-    "Indiqueu el tipus de recurs, com ara drive.file.",
+    "Indica el tipus de recurs, com ara drive.file.",
   "flows.actionInput.calendar.event.update.attachments.itemHint":
-    "Indiqueu el recurs del fitxer enllaçat. La invitació no hi dona accés.",
-  "flows.actionInput.calendar.event.update.attendees.itemHint": "Indiqueu l'ID del membre de l'organització.",
-  "flows.actionInput.calendar.event.update.calendar.hint": "Moveu a un altre calendari on tingueu permís d'escriptura.",
+    "Indica el recurs del fitxer enllaçat. La invitació no hi dona accés.",
+  "flows.actionInput.calendar.event.update.attendees.itemHint": "Indica l’ID del membre de l’organització.",
+  "flows.actionInput.calendar.event.update.calendar.hint": "Mou a un altre calendari on tinguis permís d’escriptura.",
   "flows.actionInput.calendar.event.update.calendar.label": "Calendari de destinació",
   "flows.actionInput.calendar.event.update.color.hint":
-    "Indiqueu un color hexadecimal (p. ex. #039be5) o null per usar el del calendari.",
+    "Indica un color hexadecimal (p. ex. #039be5) o null per usar el del calendari.",
   "flows.actionInput.calendar.event.update.color.label": "Color de l’esdeveniment",
   "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
-    "Indiqueu l'ID de l'assistent esmentat amb @ a la descripció de l'esdeveniment.",
+    "Indica l’ID de l’assistent esmentat amb @ a la descripció de l’esdeveniment.",
   "flows.actionInput.calendar.event.update.event.hint":
-    "Obteniu l'ID de l'esdeveniment de la llista o del resultat de creació.",
+    "Obtén l’ID de l’esdeveniment de la llista o del resultat de creació.",
   "flows.actionInput.calendar.event.update.eventKind.hint":
-    "Trieu un esdeveniment normal, una absència o temps de concentració.",
+    "Tria un esdeveniment normal, una absència o temps de concentració.",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "Esdeveniment normal",
   "flows.actionInput.calendar.event.update.externalAttendees.hint":
     "S’envia una invitació individual a cada adreça electrònica sense donar accés a l’espai de treball.",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "Adreces electròniques dels assistents externs",
   "flows.actionInput.calendar.event.update.guestPermissions.hint":
-    "Definiu els permisos dels convidats directes. Per defecte veuen la llista de convidats, però no poden editar l'esdeveniment ni convidar ningú més.",
+    "Defineix els permisos dels convidats directes. Per defecte veuen la llista de convidats, però no poden editar l’esdeveniment ni convidar ningú més.",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "Convida altres persones",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "Permisos dels convidats",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "Modifica els detalls de l’esdeveniment",
   "flows.actionInput.calendar.event.update.guestPermissions.seeList.label": "Mostra la llista de convidats",
-  "flows.actionInput.calendar.event.update.recurrence.hint":
-    "Indiqueu la nova RRULE o null per cancel·lar la repetició.",
+  "flows.actionInput.calendar.event.update.recurrence.hint": "Indica la nova RRULE o null per cancel·lar la repetició.",
   "flows.actionInput.calendar.event.update.recurrenceId.hint":
-    "Identifiqueu la repetició per l'hora d'inici de la regla original.",
+    "Identifica la repetició per l’hora d’inici de la regla original.",
   "flows.actionInput.calendar.event.update.reminderMinutes.hint":
-    "Només per a vós. Feu servir 0 per a l'avís a l'inici o null per desactivar-lo.",
+    "Només per a tu. Fes servir 0 per a l’avís a l’inici o null per desactivar-lo.",
   "flows.actionInput.calendar.event.update.resources.hint":
     "Nous ID de sales o equips. Es tornen a comprovar els conflictes de reserva.",
   "flows.actionInput.calendar.event.update.scope.hint":
-    "En una sèrie, trieu tots els esdeveniments (per defecte), només aquest o aquest i els següents.",
+    "En una sèrie, tria tots els esdeveniments (per defecte), només aquest o aquest i els següents.",
   "flows.actionInput.calendar.event.update.scope.option.all": "Tota la sèrie",
   "flows.actionInput.calendar.event.update.scope.option.following": "Aquest esdeveniment i els següents",
   "flows.actionInput.calendar.event.update.scope.option.this": "Només aquest esdeveniment",
   "flows.actionInput.calendar.event.update.time.dst.hint":
-    "Trieu com tractar els canvis d'hora. Per defecte el flux omet les hores inexistents i pren la primera si es repeteixen.",
+    "Tria com tractar els canvis d’hora. Per defecte el flux omet les hores inexistents i pren la primera si es repeteixen.",
   "flows.actionInput.calendar.event.update.time.dst.label": "Gestió del canvi d’hora",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "Quan es repeteix una hora",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "Retorna un error",
   "flows.actionInput.calendar.event.update.time.dst.skipped.label": "Quan se salta una hora",
   "flows.actionInput.calendar.event.update.time.dst.skipped.option.reject": "Retorna un error",
   "flows.actionInput.calendar.event.update.time.end.hint":
-    "Segons el tipus, indiqueu la data final exclosa, l'hora local o l'instant absolut.",
+    "Segons el tipus, indica la data final exclosa, l’hora local o l’instant absolut.",
   "flows.actionInput.calendar.event.update.time.hint":
-    "Dia complet amb dates, sense incloure la final. Amb fus useu l'hora local, amb hora flotant la mateixa arreu i amb hora absoluta UTC.",
+    "Dia complet amb dates, sense incloure la final. Amb fus usa l’hora local, amb hora flotant la mateixa arreu i amb hora absoluta UTC.",
   "flows.actionInput.calendar.event.update.time.start.hint":
-    "Indiqueu data, hora local o instant absolut segons el tipus.",
+    "Indica data, hora local o instant absolut segons el tipus.",
   "flows.actionInput.calendar.event.update.time.timeZone.hint":
-    "Indiqueu el nom del fus horari IANA. Per defecte, el vostre.",
-  "flows.actionInput.calendar.external.write.accountId.hint": "Per defecte, el vostre primer compte extern connectat.",
+    "Indica el nom del fus horari IANA. Per defecte, el teu.",
+  "flows.actionInput.calendar.external.write.accountId.hint": "Per defecte, el teu primer compte extern connectat.",
   "flows.actionInput.calendar.external.write.end.hint":
-    "Si no feu referència a un esdeveniment existent, indiqueu l'hora de fi.",
+    "Si no fas referència a un esdeveniment existent, indica l’hora de fi.",
   "flows.actionInput.calendar.external.write.eventId.hint":
-    "Podeu indicar l'ID d'un esdeveniment existent de l'espai de treball per sincronitzar-lo amb el calendari extern.",
+    "Pots indicar l’ID d’un esdeveniment existent de l’espai de treball per sincronitzar-lo amb el calendari extern.",
   "flows.actionInput.calendar.external.write.start.hint":
-    "Si no feu referència a un esdeveniment existent, indiqueu l'hora d'inici.",
-  "flows.actionInput.calendar.external.write.timeZone.hint":
-    "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
+    "Si no fas referència a un esdeveniment existent, indica l’hora d’inici.",
+  "flows.actionInput.calendar.external.write.timeZone.hint": "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.calendar.external.write.title.hint":
-    "Si no feu referència a un esdeveniment existent, indiqueu el títol.",
+    "Si no fas referència a un esdeveniment existent, indica el títol.",
   "flows.actionInput.calendar.externalAccount.connect.accessToken.hint":
-    "El testimoni d'accés OAuth es desa xifrat i no es retorna mai.",
+    "El testimoni d’accés OAuth es desa xifrat i no es retorna mai.",
   "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint":
-    "Indiqueu el correu del compte extern o l'ID del calendari.",
+    "Indica el correu del compte extern o l’ID del calendari.",
   "flows.actionInput.calendar.externalAccount.connect.password.hint":
-    "Contrasenya d'aplicació CalDAV opcional. Es desa xifrada i no es retorna mai.",
+    "Contrasenya d’aplicació CalDAV opcional. Es desa xifrada i no es retorna mai.",
   "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
     "Si hi ha credencials i no es desactiva, al principi només sincronitza els períodes ocupats necessaris.",
   "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
-    "Permet escriure esdeveniments de l'espai de treball en aquest calendari extern. Desactivat per defecte.",
+    "Permet escriure esdeveniments de l’espai de treball en aquest calendari extern. Desactivat per defecte.",
   "flows.actionInput.calendar.externalAccount.connect.username.hint":
-    "Nom d'usuari de CalDAV opcional, desat xifrat amb la contrasenya.",
+    "Nom d’usuari de CalDAV opcional, desat xifrat amb la contrasenya.",
   "flows.actionInput.calendar.externalAccount.connect.verify.hint":
-    "Comproveu la connexió al servei abans de desar el compte.",
+    "Comprova la connexió al servei abans de desar el compte.",
   "flows.actionInput.calendar.externalAccount.sync.accountId.hint":
     "ID de compte extern opcional. Per defecte se sincronitzen tots els comptes connectats.",
   "flows.actionInput.calendar.externalAccount.sync.from.hint": "Per defecte, des de fa 24 hores.",
-  "flows.actionInput.calendar.externalAccount.sync.to.hint": "Per defecte, se sincronitza fins d'aquí a 7 dies.",
+  "flows.actionInput.calendar.externalAccount.sync.to.hint": "Per defecte, se sincronitza fins d’aquí a 7 dies.",
   "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint":
-    "Indiqueu si autoritzeu tornar a escriure els esdeveniments de l'espai de treball en aquest calendari extern.",
+    "Indica si autoritzes tornar a escriure els esdeveniments de l’espai de treball en aquest calendari extern.",
   "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
-    "Per a un calendari personal, useu primary: seguit de l'ID d'usuari.",
+    "Per a un calendari personal, usa primary: seguit de l’ID d’usuari.",
   "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
-    "Ignoreu l'esdeveniment que es reprograma. Cal permís d'edició del calendari.",
-  "flows.actionInput.calendar.freebusy.query.from.hint": "Inici de l'interval.",
+    "Ignora l’esdeveniment que es reprograma. Cal permís d’edició del calendari.",
+  "flows.actionInput.calendar.freebusy.query.from.hint": "Inici de l’interval.",
   "flows.actionInput.calendar.freebusy.query.people.hint":
-    "Indiqueu de quins membres cal consultar els calendaris personals.",
-  "flows.actionInput.calendar.freebusy.query.people.itemHint": "Indiqueu l'ID del membre de l'organització.",
+    "Indica de quins membres cal consultar els calendaris personals.",
+  "flows.actionInput.calendar.freebusy.query.people.itemHint": "Indica l’ID del membre de l’organització.",
   "flows.actionInput.calendar.freebusy.query.timeZone.hint":
-    "Indiqueu de qui s'usa la data local per als esdeveniments de tot el dia. Per defecte, la vostra.",
+    "Indica de qui s’usa la data local per als esdeveniments de tot el dia. Per defecte, la teva.",
   "flows.actionInput.calendar.freebusy.query.to.hint": "Fi exclosa, màxim 400 dies.",
-  "flows.actionInput.calendar.ics.import.calendar.hint": "Per defecte, s'importa al vostre calendari principal.",
-  "flows.actionInput.calendar.ics.import.ics.hint": "Introduïu el text original del fitxer ICS conforme a RFC 5545.",
+  "flows.actionInput.calendar.ics.import.calendar.hint": "Per defecte, s’importa al teu calendari principal.",
+  "flows.actionInput.calendar.ics.import.ics.hint": "Introdueix el text original del fitxer ICS conforme a RFC 5545.",
   "flows.actionInput.calendar.ics.import.skipExisting.hint":
-    "Per defecte s'ometen els esdeveniments amb un UID existent al calendari de destinació per no sobreescriure'ls.",
-  "flows.actionInput.calendar.insights.get.from.hint": "Inici del període de l'informe.",
+    "Per defecte s’ometen els esdeveniments amb un UID existent al calendari de destinació per no sobreescriure’ls.",
+  "flows.actionInput.calendar.insights.get.from.hint": "Inici del període de l’informe.",
   "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
-    "Podeu fixar un pressupost setmanal d'hores de reunió i comparar-lo amb les hores reals.",
+    "Pots fixar un pressupost setmanal d’hores de reunió i comparar-lo amb les hores reals.",
   "flows.actionInput.calendar.insights.get.timeZone.hint":
-    "Fus horari IANA per a estadístiques diàries. Per defecte, el vostre.",
-  "flows.actionInput.calendar.insights.get.to.hint": "Fi del període de l'informe, màxim 90 dies.",
+    "Fus horari IANA per a estadístiques diàries. Per defecte, el teu.",
+  "flows.actionInput.calendar.insights.get.to.hint": "Fi del període de l’informe, màxim 90 dies.",
   "flows.actionInput.calendar.mail.preference.set.enabled.hint":
     "Crea esdeveniments automàticament a partir de correus.",
   "flows.actionInput.calendar.mail.sync.limit.hint":
-    "Per defecte, revisa els 20 darrers missatges de cada safata d'entrada.",
+    "Per defecte, revisa els 20 darrers missatges de cada safata d’entrada.",
   "flows.actionInput.calendar.mail.sync.mailbox.hint":
-    "Per defecte, examina totes les vostres bústies personals amb accés de lectura.",
-  "flows.actionInput.calendar.mail.sync.message.hint": "Podeu indicar l'ID d'un missatge concret de la bústia.",
+    "Per defecte, examina totes les teves bústies personals amb accés de lectura.",
+  "flows.actionInput.calendar.mail.sync.message.hint": "Pots indicar l’ID d’un missatge concret de la bústia.",
   "flows.actionInput.calendar.mail.sync.timeZone.hint": "Fus horari IANA per a hores locals sense desplaçament.",
   "flows.actionInput.calendar.provider.list.includeDisabled.hint":
     "Els administradors poden incloure connexions de calendari desactivades.",
-  "flows.actionInput.calendar.provider.list.kind.hint": "Trieu el servei Google, Microsoft o CalDAV.",
+  "flows.actionInput.calendar.provider.list.kind.hint": "Tria el servei Google, Microsoft o CalDAV.",
   "flows.actionInput.calendar.reminder.set.event.hint":
-    "Obteniu l'ID de l'esdeveniment de la llista o del resultat de creació.",
+    "Obtén l’ID de l’esdeveniment de la llista o del resultat de creació.",
   "flows.actionInput.calendar.reminder.set.minutes.hint":
-    "Només per a vós. Feu servir 0 per a l'avís a l'inici o null per desactivar-lo.",
-  "flows.actionInput.calendar.resource.availability.from.hint":
-    "Indiqueu l'hora UTC, com ara 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.resource.availability.to.hint": "Indiqueu l'hora UTC, com ara 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.resource.list.excludeEventId.hint": "Podeu excloure l'ID de l'esdeveniment que editeu.",
+    "Només per a tu. Fes servir 0 per a l’avís a l’inici o null per desactivar-lo.",
+  "flows.actionInput.calendar.resource.availability.from.hint": "Indica l’hora UTC, com ara 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.resource.availability.to.hint": "Indica l’hora UTC, com ara 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.resource.list.excludeEventId.hint": "Pots excloure l’ID de l’esdeveniment que edites.",
   "flows.actionInput.calendar.resource.list.from.hint":
     "Inici opcional de la consulta de disponibilitat de reserves en temps real.",
   "flows.actionInput.calendar.resource.list.includeInactive.hint":
     "Només els administradors poden incloure recursos inactius.",
-  "flows.actionInput.calendar.resource.list.kind.hint": "Trieu una sala de reunions o un equip que es pugui reservar.",
+  "flows.actionInput.calendar.resource.list.kind.hint": "Tria una sala de reunions o un equip que es pugui reservar.",
   "flows.actionInput.calendar.resource.list.to.hint":
     "Fi opcional de la consulta de disponibilitat de reserves en temps real.",
-  "flows.actionInput.calendar.scheduling.personal.date.hint": "Indiqueu una data, com ara 2026-11-20.",
-  "flows.actionInput.calendar.scheduling.reserve.end.hint": "Indiqueu l'hora UTC, com ara 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.scheduling.reserve.start.hint": "Indiqueu l'hora UTC, com ara 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.scheduling.suggest.date.hint": "Indiqueu una data, com ara 2026-11-20.",
-  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID de persona de l'altre membre de l'espai de treball.",
+  "flows.actionInput.calendar.scheduling.personal.date.hint": "Indica una data, com ara 2026-11-20.",
+  "flows.actionInput.calendar.scheduling.reserve.end.hint": "Indica l’hora UTC, com ara 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.scheduling.reserve.start.hint": "Indica l’hora UTC, com ara 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.scheduling.suggest.date.hint": "Indica una data, com ara 2026-11-20.",
+  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID de persona de l’altre membre de l’espai de treball.",
   "flows.actionInput.calendar.scheduling.suggest.preference.hint":
-    "Podeu indicar al model una preferència horària, com ara després de dinar.",
+    "Pots indicar al model una preferència horària, com ara després de dinar.",
   "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
-    "Hora d'inici preferida en la data i el fus horari indicats.",
+    "Hora d’inici preferida en la data i el fus horari indicats.",
   "flows.actionInput.calendar.scheduling.suggest.timeZone.hint":
-    "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
-  "flows.actionInput.calendar.time.resolve.date.hint": "Indiqueu una data, com ara 2026-11-20.",
+    "Introdueix un fus horari IANA, com ara UTC o Asia/Tokyo.",
+  "flows.actionInput.calendar.time.resolve.date.hint": "Indica una data, com ara 2026-11-20.",
   "flows.actionInput.calendar.time.resolve.dst.hint":
-    "Trieu què cal fer si s'omet o es repeteix l'hora local. Deixeu-ho en blanc per veure les opcions.",
+    "Tria què cal fer si s’omet o es repeteix l’hora local. Deixa-ho en blanc per veure les opcions.",
   "flows.actionInput.calendar.time.resolve.dst.repeated.label": "Quan es repeteix una hora",
   "flows.actionInput.calendar.time.resolve.dst.repeated.option.reject": "Retorna un error",
   "flows.actionInput.calendar.time.resolve.dst.skipped.label": "Quan se salta una hora",
   "flows.actionInput.calendar.time.resolve.dst.skipped.option.reject": "Retorna un error",
-  "flows.actionInput.calendar.time.resolve.instant.hint": "Indiqueu l'hora UTC, com ara 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.time.resolve.instant.hint": "Indica l’hora UTC, com ara 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.time.resolve.local.hint":
-    "Indiqueu data i hora sense fus horari, com ara 2026-11-20T09:00.",
-  "flows.actionInput.calendar.time.resolve.timeZone.hint":
-    "Fus horari IANA per a la conversió. Per defecte, el vostre.",
-  "flows.actionInput.calendar.workingday.add.calendar.hint": "Indiqueu l'ID del calendari, com ara company.",
+    "Indica data i hora sense fus horari, com ara 2026-11-20T09:00.",
+  "flows.actionInput.calendar.time.resolve.timeZone.hint": "Fus horari IANA per a la conversió. Per defecte, el teu.",
+  "flows.actionInput.calendar.workingday.add.calendar.hint": "Indica l’ID del calendari, com ara company.",
   "flows.actionInput.calendar.workingday.add.days.hint": "El recompte de dies laborables exclou el dia inicial.",
-  "flows.actionInput.calendar.workingday.add.start.hint": "Indiqueu una data, com ara 2026-11-20.",
-  "flows.actionInput.calendar.worklocation.clear.date.hint": "Indiqueu una data, com ara 2026-11-20.",
+  "flows.actionInput.calendar.workingday.add.start.hint": "Indica una data, com ara 2026-11-20.",
+  "flows.actionInput.calendar.worklocation.clear.date.hint": "Indica una data, com ara 2026-11-20.",
   "flows.actionInput.calendar.worklocation.list.from.hint": "Primer dia inclòs, format YYYY-MM-DD.",
   "flows.actionInput.calendar.worklocation.list.people.hint":
-    "Indiqueu els ID dels membres que cal consultar. Per defecte, només vós.",
+    "Indica els ID dels membres que cal consultar. Per defecte, només tu.",
   "flows.actionInput.calendar.worklocation.list.to.hint":
     "Darrer dia inclòs, format YYYY-MM-DD, fins a 90 dies després del primer.",
   "flows.actionInput.calendar.worklocation.set.buildingId.hint": "Obligatori en triar un edifici.",
   "flows.actionInput.calendar.worklocation.set.date.hint":
-    "Per a un canvi d'un sol dia useu YYYY-MM-DD. Trieu data o dies de la setmana.",
+    "Per a un canvi d’un sol dia usa YYYY-MM-DD. Tria data o dies de la setmana.",
   "flows.actionInput.calendar.worklocation.set.kind.hint":
-    "Trieu oficina, casa, edifici de l'organització o ubicació personalitzada.",
+    "Tria oficina, casa, edifici de l’organització o ubicació personalitzada.",
   "flows.actionInput.calendar.worklocation.set.kind.option.office": "Oficina",
   "flows.actionInput.calendar.worklocation.set.label.hint": "Obligatori per a una ubicació personalitzada.",
   "flows.actionInput.calendar.worklocation.set.label.label": "Nom del lloc",
   "flows.actionInput.calendar.worklocation.set.weekdays.hint": "Repetició setmanal. Dilluns és 1 i diumenge, 7.",
-  "flows.actionInput.chat.agent.answer.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.agent.answer.message.hint": "Trieu el missatge del membre al qual voleu respondre.",
+  "flows.actionInput.chat.agent.answer.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.agent.answer.message.hint": "Tria el missatge del membre al qual vols respondre.",
   "flows.actionInput.chat.agent.appoint.actRules.hint":
-    "Dins dels permisos del rol, definiu les accions directes, amb consulta prèvia o prohibides.",
+    "Dins dels permisos del rol, defineix les accions directes, amb consulta prèvia o prohibides.",
   "flows.actionInput.chat.agent.appoint.admitGroups.hint":
-    "Indiqueu grups de l'organització admesos a l'espai. Només compten els membres actius que no siguin convidats.",
+    "Indica grups de l’organització admesos a l’espai. Només compten els membres actius que no siguin convidats.",
   "flows.actionInput.chat.agent.appoint.agent.hint":
-    "Indiqueu l'ID de l'agent de l'espai o l'organització. Deixeu-ho en blanc per usar el vostre.",
+    "Indica l’ID de l’agent de l’espai o l’organització. Deixa-ho en blanc per usar el teu.",
   "flows.actionInput.chat.agent.appoint.contacts.hint":
-    "Assigneu un contacte per tema. Si falta informació, l'agent només l'esmenta una vegada.",
-  "flows.actionInput.chat.agent.appoint.contacts.item.person.hint":
-    "Indiqueu el membre de l'espai pel seu ID d'usuari.",
+    "Assigna un contacte per tema. Si falta informació, l’agent només l’esmenta una vegada.",
+  "flows.actionInput.chat.agent.appoint.contacts.item.person.hint": "Indica el membre de l’espai pel seu ID d’usuari.",
   "flows.actionInput.chat.agent.appoint.conversation.hint":
-    "Obteniu l'ID de conversa de l'espai a la llista de converses.",
+    "Obtén l’ID de conversa de l’espai a la llista de converses.",
   "flows.actionInput.chat.agent.appoint.displayName.hint":
-    "Només per a l'assistent dedicat. Deixeu-ho en blanc per restaurar el nom per defecte en el vostre idioma.",
+    "Només per a l’assistent dedicat. Deixa-ho en blanc per restaurar el nom per defecte en el teu idioma.",
   "flows.actionInput.chat.agent.appoint.duration.hint":
-    "90 dies per defecte. Fins a la revocació només si l'organització ho permet.",
-  "flows.actionInput.chat.agent.appoint.duties.hint": "Activeu només les funcions indicades i desactiveu les altres.",
+    "90 dies per defecte. Fins a la revocació només si l’organització ho permet.",
+  "flows.actionInput.chat.agent.appoint.duties.hint": "Activa només les funcions indicades i desactiva les altres.",
   "flows.actionInput.chat.agent.appoint.instructions.hint":
-    "Els gestors de l'espai poden afegir instruccions sense ampliar els permisos de l'agent.",
+    "Els gestors de l’espai poden afegir instruccions sense ampliar els permisos de l’agent.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
-    "Si la pregunta s'allunya del tema, l'agent pot suggerir un sol cop altres espais adients.",
+    "Si la pregunta s’allunya del tema, l’agent pot suggerir un sol cop altres espais adients.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint":
-    "Obteniu l'ID de conversa de l'espai a la llista de converses.",
+    "Obtén l’ID de conversa de l’espai a la llista de converses.",
   "flows.actionInput.chat.agent.appoint.rules.hint":
-    "Normes de l'espai per donar la benvinguda i avisar els gestors d'infraccions.",
+    "Normes de l’espai per donar la benvinguda i avisar els gestors d’infraccions.",
   "flows.actionInput.chat.agent.appoint.skill.hint":
-    "Indiqueu l'ID de l'habilitat de gestió de l'organització. Una cadena buida usa la predeterminada de l'organització o la integrada de gestió d'espais.",
-  "flows.actionInput.chat.agent.appoint.sources.hint": "Fonts permeses a més dels missatges i fitxers de l'espai.",
+    "Indica l’ID de l’habilitat de gestió de l’organització. Una cadena buida usa la predeterminada de l’organització o la integrada de gestió d’espais.",
+  "flows.actionInput.chat.agent.appoint.sources.hint": "Fonts permeses a més dels missatges i fitxers de l’espai.",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint":
     "Nom visible per als lectors amb permís per obrir la font.",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint":
     "Visible només per als lectors sense permís per obrir la font.",
   "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
-    "Nombre de membres actuals sense accés, visible només per als gestors. Si supera zero, la font no s'usa en públic.",
+    "Nombre de membres actuals sense accés, visible només per als gestors. Si supera zero, la font no s’usa en públic.",
   "flows.actionInput.chat.agent.appoint.tone.hint": "To de redacció descrit pels gestors.",
   "flows.actionInput.chat.agent.appoint.welcome.hint":
-    "Podeu afegir una salutació i una guia inicial per enviar als nous membres quan s'incorporin.",
+    "Pots afegir una salutació i una guia inicial per enviar als nous membres quan s’incorporin.",
   "flows.actionInput.chat.agent.appoint.welcome.intro.hint": "Frase inicial opcional del missatge de benvinguda.",
-  "flows.actionInput.chat.agent.appoint.welcome.startHere.hint": "Indiqueu als nous membres per on començar.",
+  "flows.actionInput.chat.agent.appoint.welcome.startHere.hint": "Indica als nous membres per on començar.",
   "flows.actionInput.chat.agent.ask.from.label": "Origen",
   "flows.actionInput.chat.agent.ask.limit.hint": "Màxim de fragments enviats al model, 8 per defecte.",
-  "flows.actionInput.chat.agent.ask.person.hint": "ID d'usuari o correu electrònic confirmat per la font.",
-  "flows.actionInput.chat.agent.catchup.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.agent.conclude.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.agent.conclude.thread.hint": "Indiqueu el missatge inicial del fil.",
-  "flows.actionInput.chat.agent.decision.by.hint": "Indiqueu qui va decidir tal com se l'anomena al fil.",
+  "flows.actionInput.chat.agent.ask.person.hint": "ID d’usuari o correu electrònic confirmat per la font.",
+  "flows.actionInput.chat.agent.catchup.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.agent.conclude.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.agent.conclude.thread.hint": "Indica el missatge inicial del fil.",
+  "flows.actionInput.chat.agent.decision.by.hint": "Indica qui va decidir tal com se l’anomena al fil.",
   "flows.actionInput.chat.agent.decision.thread.hint":
-    "Indiqueu el missatge inicial del fil on es va prendre la decisió.",
-  "flows.actionInput.chat.agent.digest.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.agent.digest.period.hint": "Identifiqueu el període per la data local.",
-  "flows.actionInput.chat.agent.feedback.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.agent.get.conversation.hint": "Obteniu l'ID de conversa de l'espai a la llista de converses.",
+    "Indica el missatge inicial del fil on es va prendre la decisió.",
+  "flows.actionInput.chat.agent.digest.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.agent.digest.period.hint": "Identifica el període per la data local.",
+  "flows.actionInput.chat.agent.feedback.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.agent.get.conversation.hint": "Obtén l’ID de conversa de l’espai a la llista de converses.",
   "flows.actionInput.chat.agent.mode.set.conversation.hint":
-    "Obteniu l'ID de conversa de l'espai a la llista de converses.",
+    "Obtén l’ID de conversa de l’espai a la llista de converses.",
   "flows.actionInput.chat.agent.sources.limit.hint": "Màxim de fragments enviats al model, 8 per defecte.",
-  "flows.actionInput.chat.agent.sources.person.hint": "ID d'usuari o correu electrònic confirmat per la font.",
-  "flows.actionInput.chat.agent.stop.conversation.hint":
-    "Obteniu l'ID de conversa de l'espai a la llista de converses.",
+  "flows.actionInput.chat.agent.sources.person.hint": "ID d’usuari o correu electrònic confirmat per la font.",
+  "flows.actionInput.chat.agent.stop.conversation.hint": "Obtén l’ID de conversa de l’espai a la llista de converses.",
   "flows.actionInput.chat.agent.todos.propose.prompted.hint": "Activació per una menció explícita.",
   "flows.actionInput.chat.agent.update.actRules.hint":
-    "Dins dels permisos del rol, definiu les accions directes, amb consulta prèvia o prohibides.",
+    "Dins dels permisos del rol, defineix les accions directes, amb consulta prèvia o prohibides.",
   "flows.actionInput.chat.agent.update.admitGroups.hint":
-    "Indiqueu grups de l'organització admesos a l'espai. Només compten els membres actius que no siguin convidats.",
+    "Indica grups de l’organització admesos a l’espai. Només compten els membres actius que no siguin convidats.",
   "flows.actionInput.chat.agent.update.contacts.hint":
-    "Assigneu un contacte per tema. Si falta informació, l'agent només l'esmenta una vegada.",
-  "flows.actionInput.chat.agent.update.contacts.item.person.hint": "Indiqueu el membre de l'espai pel seu ID d'usuari.",
+    "Assigna un contacte per tema. Si falta informació, l’agent només l’esmenta una vegada.",
+  "flows.actionInput.chat.agent.update.contacts.item.person.hint": "Indica el membre de l’espai pel seu ID d’usuari.",
   "flows.actionInput.chat.agent.update.conversation.hint":
-    "Obteniu l'ID de conversa de l'espai a la llista de converses.",
+    "Obtén l’ID de conversa de l’espai a la llista de converses.",
   "flows.actionInput.chat.agent.update.displayName.hint":
-    "Només per a l'assistent dedicat. Deixeu-ho en blanc per restaurar el nom per defecte en el vostre idioma.",
-  "flows.actionInput.chat.agent.update.duration.hint": "Durada de la renovació del nomenament a partir d'ara.",
-  "flows.actionInput.chat.agent.update.duties.hint": "Activeu només les funcions indicades i desactiveu les altres.",
+    "Només per a l’assistent dedicat. Deixa-ho en blanc per restaurar el nom per defecte en el teu idioma.",
+  "flows.actionInput.chat.agent.update.duration.hint": "Durada de la renovació del nomenament a partir d’ara.",
+  "flows.actionInput.chat.agent.update.duties.hint": "Activa només les funcions indicades i desactiva les altres.",
   "flows.actionInput.chat.agent.update.instructions.hint":
-    "Els gestors de l'espai poden afegir instruccions sense ampliar els permisos de l'agent.",
+    "Els gestors de l’espai poden afegir instruccions sense ampliar els permisos de l’agent.",
   "flows.actionInput.chat.agent.update.relatedSpaces.hint":
-    "Si la pregunta s'allunya del tema, l'agent pot suggerir un sol cop altres espais adients.",
+    "Si la pregunta s’allunya del tema, l’agent pot suggerir un sol cop altres espais adients.",
   "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
-    "Obteniu l'ID de conversa de l'espai a la llista de converses.",
-  "flows.actionInput.chat.agent.update.revision.hint": "Indiqueu la darrera revisió llegida del nomenament.",
+    "Obtén l’ID de conversa de l’espai a la llista de converses.",
+  "flows.actionInput.chat.agent.update.revision.hint": "Indica la darrera revisió llegida del nomenament.",
   "flows.actionInput.chat.agent.update.rules.hint":
-    "Normes de l'espai per donar la benvinguda i avisar els gestors d'infraccions.",
+    "Normes de l’espai per donar la benvinguda i avisar els gestors d’infraccions.",
   "flows.actionInput.chat.agent.update.skill.hint":
-    "Indiqueu l'ID de l'habilitat de gestió de l'organització. Una cadena buida usa la predeterminada de l'organització o la integrada de gestió d'espais.",
-  "flows.actionInput.chat.agent.update.sources.hint": "Fonts permeses a més dels missatges i fitxers de l'espai.",
+    "Indica l’ID de l’habilitat de gestió de l’organització. Una cadena buida usa la predeterminada de l’organització o la integrada de gestió d’espais.",
+  "flows.actionInput.chat.agent.update.sources.hint": "Fonts permeses a més dels missatges i fitxers de l’espai.",
   "flows.actionInput.chat.agent.update.sources.item.name.hint":
     "Nom visible per als lectors amb permís per obrir la font.",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint":
     "Visible només per als lectors sense permís per obrir la font.",
   "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
-    "Nombre de membres actuals sense accés, visible només per als gestors. Si supera zero, la font no s'usa en públic.",
+    "Nombre de membres actuals sense accés, visible només per als gestors. Si supera zero, la font no s’usa en públic.",
   "flows.actionInput.chat.agent.update.tone.hint": "To de redacció descrit pels gestors.",
   "flows.actionInput.chat.agent.update.welcome.hint":
-    "Podeu afegir una salutació i una guia inicial per enviar als nous membres quan s'incorporin.",
+    "Pots afegir una salutació i una guia inicial per enviar als nous membres quan s’incorporin.",
   "flows.actionInput.chat.agent.update.welcome.intro.hint": "Frase inicial opcional del missatge de benvinguda.",
-  "flows.actionInput.chat.agent.update.welcome.startHere.hint": "Indiqueu als nous membres per on començar.",
+  "flows.actionInput.chat.agent.update.welcome.startHere.hint": "Indica als nous membres per on començar.",
   "flows.actionInput.chat.call.start.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.call.start.huddle.hint":
-    "Obre una sala de veu sense fer sonar cap trucada perquè els membres s'hi afegeixin lliurement.",
+    "Obre una sala de veu sense fer sonar cap trucada perquè els membres s’hi afegeixin lliurement.",
   "flows.actionInput.chat.call.start.huddle.label": "Inicia una xerrada d’àudio",
   "flows.actionInput.chat.conversation.avatar.clear.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.avatar.set.content.hint":
     "Imatge PNG, JPEG o WebP codificada en Base64, màxim 2 MB.",
   "flows.actionInput.chat.conversation.avatar.set.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.clear.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.clear.hide.hint":
-    "Treu també aquest xat individual de les vostres llistes fins al pròxim intercanvi.",
+    "Treu també aquest xat individual de les teves llistes fins al pròxim intercanvi.",
   "flows.actionInput.chat.conversation.clear.hide.label": "Amaga també la conversa individual",
   "flows.actionInput.chat.conversation.common.after.id.hint":
-    "Indiqueu l'ID de conversa de la pàgina anterior i l'hora de l'última activitat.",
+    "Indica l’ID de conversa de la pàgina anterior i l’hora de l’última activitat.",
   "flows.actionInput.chat.conversation.common.after.id.label": "Identificador de la conversa",
   "flows.actionInput.chat.conversation.common.after.label": "Posició de paginació",
   "flows.actionInput.chat.conversation.common.after.lastActivityAt.label": "Hora de l’última activitat",
   "flows.actionInput.chat.conversation.common.user.label": "Identificador d’usuari de l’altre membre",
   "flows.actionInput.chat.conversation.create.allowExternal.hint":
-    "Permet que convidats externs s'uneixin a aquest espai o grup.",
+    "Permet que convidats externs s’uneixin a aquest espai o grup.",
   "flows.actionInput.chat.conversation.create.allowsGuests.hint":
-    "Només en crear l'espai o grup extern podeu decidir si admet convidats de l'organització.",
-  "flows.actionInput.chat.conversation.create.description.hint": "Descriviu la finalitat de l'espai.",
+    "Només en crear l’espai o grup extern pots decidir si admet convidats de l’organització.",
+  "flows.actionInput.chat.conversation.create.description.hint": "Descriu la finalitat de l’espai.",
   "flows.actionInput.chat.conversation.create.discoverable.hint":
-    "Permet als membres de l'organització trobar l'espai i unir-s'hi. No disponible amb convidats.",
+    "Permet als membres de l’organització trobar l’espai i unir-s’hi. No disponible amb convidats.",
   "flows.actionInput.chat.conversation.create.historyEnabled.hint":
-    "Configureu l'estat inicial de l'historial si l'organització no l'ha bloquejat.",
+    "Configura l’estat inicial de l’historial si l’organització no l’ha bloquejat.",
   "flows.actionInput.chat.conversation.create.id.hint":
-    "Trieu un ID per crear una sola conversa encara que repetiu la sol·licitud.",
+    "Tria un ID per crear una sola conversa encara que repeteixis la sol·licitud.",
   "flows.actionInput.chat.conversation.create.kind.option.direct": "Conversa privada",
-  "flows.actionInput.chat.conversation.create.name.hint": "Indiqueu el nom de l'espai.",
-  "flows.actionInput.chat.conversation.create.people.hint": "ID d'usuari dels altres participants.",
+  "flows.actionInput.chat.conversation.create.name.hint": "Indica el nom de l’espai.",
+  "flows.actionInput.chat.conversation.create.people.hint": "ID d’usuari dels altres participants.",
   "flows.actionInput.chat.conversation.delete.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.get.checkTimeline.hint":
-    "Comproveu si es pot reutilitzar la pàgina de missatges de text sense format a la memòria cau.",
+    "Comprova si es pot reutilitzar la pàgina de missatges de text sense format a la memòria cau.",
   "flows.actionInput.chat.conversation.get.checkTimeline.label": "Comprova la memòria cau de la cronologia",
   "flows.actionInput.chat.conversation.get.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.get.omitPreview.hint":
-    "Ometeu la previsualització de l'últim missatge en llegir la cronologia per separat.",
+    "Omet la previsualització de l’últim missatge en llegir la cronologia per separat.",
   "flows.actionInput.chat.conversation.get.omitPreview.label": "Omet la previsualització dels missatges",
   "flows.actionInput.chat.conversation.history.set.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.conversation.history.set.historyEnabled.hint": "Activa l'historial de conversa.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.conversation.history.set.historyEnabled.hint": "Activa l’historial de conversa.",
   "flows.actionInput.chat.conversation.join.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.leave.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.list.activityOnly.hint":
-    "Si només indiqueu els ID, retorna només l'activitat actual, la previsualització i l'estat de lectura.",
+    "Si només indiques els ID, retorna només l’activitat actual, la previsualització i l’estat de lectura.",
   "flows.actionInput.chat.conversation.list.ids.hint":
     "Actualitza només les converses triades i omet les que ja no siguin visibles.",
   "flows.actionInput.chat.conversation.list.ids.itemHint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.list.idsOnly.hint":
     "Sense filtres, retorna només els ID visibles en ordre de visualització per carregar per lots.",
   "flows.actionInput.chat.conversation.list.kind.option.direct": "Conversa privada",
@@ -1419,399 +1415,396 @@ export default {
   "flows.actionInput.chat.conversation.list.starred.hint": "Mostra només les converses destacades.",
   "flows.actionInput.chat.conversation.list.unread.hint": "Mostra només les converses amb missatges sense llegir.",
   "flows.actionInput.chat.conversation.update.allowsGuests.hint":
-    "Només s'admet false. Els permisos de convidats es fixen en crear l'espai.",
+    "Només s’admet false. Els permisos de convidats es fixen en crear l’espai.",
   "flows.actionInput.chat.conversation.update.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
-    "Permet als membres mencionar el seu assistent amb @",
+    "Permet als membres esmentar el seu assistent amb @",
   "flows.actionInput.chat.conversation.update.space.hint": "Converteix el xat de grup en un espai amb el nom indicat.",
-  "flows.actionInput.chat.digest.get.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
+  "flows.actionInput.chat.digest.get.conversation.hint": "Indica l’ID de conversa de l’espai.",
   "flows.actionInput.chat.digest.set.at.hint":
-    "Indiqueu l'hora de generació al fus horari de l'organització, en format HH:MM.",
-  "flows.actionInput.chat.digest.set.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.digest.subscribe.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.direct.find.user.hint": "Indiqueu l'ID de l'altre usuari.",
-  "flows.actionInput.chat.faq.list.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.faq.update.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
+    "Indica l’hora de generació al fus horari de l’organització, en format HH:MM.",
+  "flows.actionInput.chat.digest.set.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.digest.subscribe.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.direct.find.user.hint": "Indica l’ID de l’altre usuari.",
+  "flows.actionInput.chat.faq.list.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.faq.update.conversation.hint": "Indica l’ID de conversa de l’espai.",
   "flows.actionInput.chat.file.check.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.file.grant.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.file.grant.file.hint":
-    "ID d'un sol fitxer del qual es modificarà l'accés des de la conversa.",
+    "ID d’un sol fitxer del qual es modificarà l’accés des de la conversa.",
   "flows.actionInput.chat.file.grant.files.hint":
-    "Llista d'ID de fitxers dels quals es modificarà l'accés des de la conversa.",
+    "Llista d’ID de fitxers dels quals es modificarà l’accés des de la conversa.",
   "flows.actionInput.chat.file.grant.remove.hint":
-    "Revoqueu l'accés de la conversa als fitxers. Cal ser-ne propietari o gestor.",
-  "flows.actionInput.chat.file.grant.role.hint": "Trieu lector, comentador o editor. Opcional en revocar l'accés.",
+    "Revoca l’accés de la conversa als fitxers. Cal ser-ne propietari o gestor.",
+  "flows.actionInput.chat.file.grant.role.hint": "Tria lector, comentador o editor. Opcional en revocar l’accés.",
   "flows.actionInput.chat.file.grant.scope.hint":
-    "Doneu accés a tota la conversa per defecte o només als membres que no poden obrir el fitxer.",
-  "flows.actionInput.chat.file.grant.to.hint": "Trieu a qui donar accés. Equival a scope.",
+    "Dona accés a tota la conversa per defecte o només als membres que no poden obrir el fitxer.",
+  "flows.actionInput.chat.file.grant.to.hint": "Tria a qui donar accés. Equival a scope.",
   "flows.actionInput.chat.file.grant.to.label": "Destinatari del permís",
   "flows.actionInput.chat.file.list.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.flowmessage.send.recipients.hint":
-    "Indiqueu destinataris o useu un camp anterior. Només podeu triar «Jo» en un flux personal.",
+    "Indica destinataris o usa un camp anterior. Només pots triar «Jo» en un flux personal.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
-    "Obteniu l'ID de membre, conversa, destinació o persona externa a la cerca de destinataris.",
+    "Obtén l’ID de membre, conversa, destinació o persona externa a la cerca de destinataris.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
-    "La vostra destinació externa, com ara «Jo a Feishu». Deixeu-ho en blanc per enviar-vos missatges al compte actual.",
+    "La teva destinació externa, com ara «Jo a Feishu». Deixa-ho en blanc per enviar-te missatges al compte actual.",
   "flows.actionInput.chat.flowmessage.send.text.hint":
-    "Només s'envia el text final. Inseriu els camps necessaris. Les altres dades del flux es queden a l'espai de treball.",
+    "Només s’envia el text final. Insereix els camps necessaris. Les altres dades del flux es queden a l’espai de treball.",
   "flows.actionInput.chat.forward.preview.recipients.hint":
     "Un sol enviament per destinació. Les opcions de còpia han de coincidir per a la mateixa destinació.",
   "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
-    "Obteniu l'ID de membre, conversa, destinació o persona externa a la cerca de destinataris.",
+    "Obtén l’ID de membre, conversa, destinació o persona externa a la cerca de destinataris.",
   "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint":
-    "La vostra destinació externa, com ara «Jo a Feishu». Deixeu-ho en blanc per enviar-vos missatges al compte actual.",
+    "La teva destinació externa, com ara «Jo a Feishu». Deixa-ho en blanc per enviar-te missatges al compte actual.",
   "flows.actionInput.chat.forwardrule.create.operation.hint":
-    "ID d'operació personalitzat. Tornar-ho a provar amb la mateixa selecció retorna la regla original, encara que estigui en pausa.",
+    "ID d’operació personalitzat. Tornar-ho a provar amb la mateixa selecció retorna la regla original, encara que estigui en pausa.",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint":
-    "Permet enviar el text original d'una conversa privada externa concreta a aquest espai.",
+    "Permet enviar el text original d’una conversa privada externa concreta a aquest espai.",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label":
     "Rep el text original de converses privades externes",
   "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
     "Enviar text també per un bot de canal privat verificat per separat exigeix permís explícit del gestor.",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "Retorna només aparellaments actius de canals privats.",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "Retorna només aquesta regla si pertany a la conversa.",
-  "flows.actionInput.chat.inactive.scan.days.hint": "Podeu ajustar el llindar d'inactivitat en dies.",
+  "flows.actionInput.chat.inactive.scan.days.hint": "Pots ajustar el llindar d’inactivitat en dies.",
   "flows.actionInput.chat.invitation.respond.accept.hint":
-    "Trieu Sí per acceptar i unir-vos a la conversa o No per rebutjar.",
+    "Tria Sí per acceptar i unir-te a la conversa o No per rebutjar.",
   "flows.actionInput.chat.invitation.respond.invitation.hint":
-    "Obteniu l'ID de la invitació pendent a la llista d'invitacions.",
+    "Obtén l’ID de la invitació pendent a la llista d’invitacions.",
   "flows.actionInput.chat.join.request.conversation.hint":
-    "Obteniu l'ID de l'espai a la llista d'espais que es poden descobrir.",
-  "flows.actionInput.chat.join.request.message.hint": "Podeu deixar una nota als gestors de l'espai.",
+    "Obtén l’ID de l’espai a la llista d’espais que es poden descobrir.",
+  "flows.actionInput.chat.join.request.message.hint": "Pots deixar una nota als gestors de l’espai.",
   "flows.actionInput.chat.link.preview.conversation.hint":
     "ID de conversa de destinació opcional per comprovar les regles de convidats i xifratge.",
-  "flows.actionInput.chat.link.preview.url.hint": "Indiqueu l'enllaç HTTPS extern que voleu previsualitzar.",
+  "flows.actionInput.chat.link.preview.url.hint": "Indica l’enllaç HTTPS extern que vols previsualitzar.",
   "flows.actionInput.chat.link.resolve.conversation.hint":
-    "L'ID de conversa permet afegir a les targetes de fitxer els permisos i el nombre de persones sense accés.",
+    "L’ID de conversa permet afegir a les targetes de fitxer els permisos i el nombre de persones sense accés.",
   "flows.actionInput.chat.link.resolve.urls.hint":
-    "Indiqueu els enllaços de l'espai de treball que es resoldran amb els vostres permisos.",
-  "flows.actionInput.chat.meeting.confirm.agenda.hint": "Podeu actualitzar l'ordre del dia.",
+    "Indica els enllaços de l’espai de treball que es resoldran amb els teus permisos.",
+  "flows.actionInput.chat.meeting.confirm.agenda.hint": "Pots actualitzar l’ordre del dia.",
   "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint":
-    "Encomaneu la direcció de la reunió a l'agent de l'espai de treball de l'organitzador.",
-  "flows.actionInput.chat.meeting.confirm.conversation.hint": "Indiqueu l'ID de l'espai de xat.",
-  "flows.actionInput.chat.meeting.confirm.meeting.hint": "Indiqueu l'ID de la proposta de reunió.",
+    "Encomana la direcció de la reunió a l’agent de l’espai de treball de l’organitzador.",
+  "flows.actionInput.chat.meeting.confirm.conversation.hint": "Indica l’ID de l’espai de xat.",
+  "flows.actionInput.chat.meeting.confirm.meeting.hint": "Indica l’ID de la proposta de reunió.",
   "flows.actionInput.chat.meeting.confirm.minutesShare.hint":
-    "L'acta publicada a l'espai es pot veure per defecte. També podeu permetre editar-la.",
+    "L’acta publicada a l’espai es pot veure per defecte. També pots permetre editar-la.",
   "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint":
-    "Espereu que l'organitzador revisi i publiqui l'acta manualment, sense publicació automàtica.",
-  "flows.actionInput.chat.meeting.confirm.slot.hint": "Indiqueu l'índex de la franja triada a partir de 0.",
-  "flows.actionInput.chat.meeting.confirm.title.hint": "Podeu canviar el títol de la reunió.",
+    "Espera que l’organitzador revisi i publiqui l’acta manualment, sense publicació automàtica.",
+  "flows.actionInput.chat.meeting.confirm.slot.hint": "Indica l’índex de la franja triada a partir de 0.",
+  "flows.actionInput.chat.meeting.confirm.title.hint": "Pots canviar el títol de la reunió.",
   "flows.actionInput.chat.meeting.list.limit.hint": "Per defecte retorna fins a 50 reunions.",
-  "flows.actionInput.chat.meeting.list.thread.hint": "Podeu filtrar per ID del missatge inicial del fil.",
-  "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "Enumereu les tasques de la reunió.",
-  "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "Indiqueu les decisions preses a la reunió.",
+  "flows.actionInput.chat.meeting.list.thread.hint": "Pots filtrar per ID del missatge inicial del fil.",
+  "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "Enumera les tasques de la reunió.",
+  "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "Indica les decisions preses a la reunió.",
   "flows.actionInput.chat.meeting.minutes.post.file.hint":
-    "Podeu indicar l'ID d'una acta existent. Si ho deixeu en blanc i Office està instal·lat, es crea un document amb els punts clau.",
+    "Pots indicar l’ID d’una acta existent. Si ho deixes en blanc i Office està instal·lat, es crea un document amb els punts clau.",
   "flows.actionInput.chat.meeting.minutes.post.share.hint":
-    "Els membres de l'espai poden veure l'acta per defecte. També podeu permetre editar-la.",
+    "Els membres de l’espai poden veure l’acta per defecte. També pots permetre editar-la.",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "Resum breu opcional.",
   "flows.actionInput.chat.meeting.propose.agenda.hint":
     "Ordre del dia opcional. Per defecte es redacta amb els missatges del fil de visibilitat verificada.",
-  "flows.actionInput.chat.meeting.propose.conversation.hint": "Indiqueu l'ID de l'espai de xat.",
+  "flows.actionInput.chat.meeting.propose.conversation.hint": "Indica l’ID de l’espai de xat.",
   "flows.actionInput.chat.meeting.propose.durationMinutes.hint": "Durada per defecte de 30 minuts.",
-  "flows.actionInput.chat.meeting.propose.from.hint": "Per defecte, cerca a partir d'ara.",
+  "flows.actionInput.chat.meeting.propose.from.hint": "Per defecte, cerca a partir d’ara.",
   "flows.actionInput.chat.meeting.propose.people.hint":
-    "Per defecte es convida tots els membres actius de l'espai que no siguin convidats externs.",
+    "Per defecte es convida tots els membres actius de l’espai que no siguin convidats externs.",
   "flows.actionInput.chat.meeting.propose.thread.hint":
-    "ID del missatge inicial opcional. En blanc, l'enquesta obre un fil nou.",
+    "ID del missatge inicial opcional. En blanc, l’enquesta obre un fil nou.",
   "flows.actionInput.chat.meeting.propose.title.hint": "Títol de reunió opcional.",
-  "flows.actionInput.chat.meeting.propose.to.hint": "Per defecte, cerca fins a 7 dies després de l'inici.",
-  "flows.actionInput.chat.meeting.vote.conversation.hint": "Indiqueu l'ID de l'espai de xat.",
+  "flows.actionInput.chat.meeting.propose.to.hint": "Per defecte, cerca fins a 7 dies després de l’inici.",
+  "flows.actionInput.chat.meeting.vote.conversation.hint": "Indica l’ID de l’espai de xat.",
   "flows.actionInput.chat.meeting.vote.meeting.hint":
-    "Obteniu l'ID de la proposta a la proposta de reunió o la llista de reunions.",
-  "flows.actionInput.chat.meeting.vote.slot.hint": "Indiqueu l'índex de la franja proposada que votareu, des de 0.",
-  "flows.actionInput.chat.meeting.vote.vote.hint": "Vot a favor per defecte. Trieu No per retirar el vot.",
+    "Obtén l’ID de la proposta a la proposta de reunió o la llista de reunions.",
+  "flows.actionInput.chat.meeting.vote.slot.hint": "Indica l’índex de la franja proposada que votaràs, des de 0.",
+  "flows.actionInput.chat.meeting.vote.vote.hint": "Vot a favor per defecte. Tria No per retirar el vot.",
   "flows.actionInput.chat.member.add.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.member.add.history.hint":
-    "Trieu l'historial visible per als nous membres. Podeu limitar-lo als últims missatges.",
-  "flows.actionInput.chat.member.add.people.hint": "Obteniu els ID d'usuari a la llista de membres de l'organització.",
+    "Tria l’historial visible per als nous membres. Pots limitar-lo als últims missatges.",
+  "flows.actionInput.chat.member.add.people.hint": "Obtén els ID d’usuari a la llista de membres de l’organització.",
   "flows.actionInput.chat.member.list.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.member.remove.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.member.remove.user.hint": "Indiqueu l'ID de l'usuari que voleu treure.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.member.remove.user.hint": "Indica l’ID de l’usuari que vols treure.",
   "flows.actionInput.chat.member.update.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.member.update.user.hint": "Indiqueu l'ID de l'usuari a qui voleu canviar el rol.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.member.update.user.hint": "Indica l’ID de l’usuari a qui vols canviar el rol.",
   "flows.actionInput.chat.message.cards.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.message.cards.messages.itemHint": "Obté l’ID del missatge de la llista de missatges.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.message.cards.messages.itemHint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.message.cards.messages.label": "Llista d’identificadors dels missatges",
   "flows.actionInput.chat.message.edit.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.message.edit.linkPreview.description.hint":
     "Descripció breu opcional de les metadades de la pàgina.",
   "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint":
-    "Si n'hi ha, indiqueu el camí de la icona web de mapa de bits en memòria cau a l'espai de treball.",
+    "Si n’hi ha, indica el camí de la icona web de mapa de bits en memòria cau a l’espai de treball.",
   "flows.actionInput.chat.message.edit.linkPreview.hint":
-    "Actualitzeu la previsualització o useu null per treure-la. Si s'omet, es conserva si l'enllaç no canvia i es torna a obtenir si canvia.",
+    "Actualitza la previsualització o usa null per treure-la. Si s’omet, es conserva si l’enllaç no canvia i es torna a obtenir si canvia.",
   "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint":
-    "Indiqueu la clau d'emmagatzematge de la imatge de previsualització de l'espai de treball.",
-  "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "Nom del lloc o de l'amfitrió de la pàgina externa.",
+    "Indica la clau d’emmagatzematge de la imatge de previsualització de l’espai de treball.",
+  "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "Nom del lloc o de l’amfitrió de la pàgina externa.",
   "flows.actionInput.chat.message.edit.linkPreview.title.hint":
-    "Títol de pàgina d'Open Graph, la targeta de Twitter o l'etiqueta title d'HTML.",
+    "Títol de pàgina d’Open Graph, la targeta de Twitter o l’etiqueta title d’HTML.",
   "flows.actionInput.chat.message.edit.linkPreview.url.hint": "URL HTTPS externa previsualitzada.",
   "flows.actionInput.chat.message.edit.links.hint":
-    "Fins a 5 enllaços de l'espai de treball per conservar en editar. Per defecte s'extreuen del text.",
+    "Fins a 5 enllaços de l’espai de treball per conservar en editar. Per defecte s’extreuen del text.",
   "flows.actionInput.chat.message.edit.links.item.ref.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint":
-    "Indiqueu l'ID de la posició dins del recurs.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint": "Indica l’ID de la posició dins del recurs.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint":
-    "Trieu el tipus de posició, com ara missatge, comentari, línia o tasca.",
+    "Tria el tipus de posició, com ara missatge, comentari, línia o tasca.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint":
-    "Indiqueu l'ID de l'entrada del directori o del connector autoritzat.",
+    "Indica l’ID de l’entrada del directori o del connector autoritzat.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint":
-    "Trieu una persona, grup, agent d'un membre, connector autoritzat o agent d'espai publicat.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "Indiqueu el recurs on es va fer la menció.",
+    "Tria una persona, grup, agent d’un membre, connector autoritzat o agent d’espai publicat.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "Indica el recurs on es va fer la menció.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint":
-    "Indiqueu el tipus de recurs, com ara chat.conversation o drive.file.",
-  "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "Menciona el meu secretari",
-  "flows.actionInput.chat.message.edit.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+    "Indica el tipus de recurs, com ara chat.conversation o drive.file.",
+  "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "Esmenta el meu secretari",
+  "flows.actionInput.chat.message.edit.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.message.forward.recipients.hint":
     "Un sol enviament per destinació. Les opcions de còpia han de coincidir per a la mateixa destinació.",
   "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint":
-    "Obteniu l'ID de membre, conversa, destinació o persona externa a la cerca de destinataris.",
+    "Obtén l’ID de membre, conversa, destinació o persona externa a la cerca de destinataris.",
   "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint":
-    "La vostra destinació externa, com ara «Jo a Feishu». Deixeu-ho en blanc per enviar-vos missatges al compte actual.",
+    "La teva destinació externa, com ara «Jo a Feishu». Deixa-ho en blanc per enviar-te missatges al compte actual.",
   "flows.actionInput.chat.message.get.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.message.get.forAssistant.hint":
-    "Després de llegir, torna a comprovar permisos i versió i indica si us han esmentat i si heu respost.",
-  "flows.actionInput.chat.message.get.message.hint": "Obté l’ID del missatge de la llista de missatges.",
-  "flows.actionInput.chat.message.list.after.hint": "Llegiu els missatges posteriors a aquesta posició.",
-  "flows.actionInput.chat.message.list.around.hint": "Llegiu el contingut anterior i posterior a aquest missatge.",
-  "flows.actionInput.chat.message.list.before.hint": "Llegiu els missatges anteriors a aquesta posició.",
+    "Després de llegir, torna a comprovar permisos i versió i indica si t’han esmentat i si has respost.",
+  "flows.actionInput.chat.message.get.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
+  "flows.actionInput.chat.message.list.after.hint": "Llegeix els missatges posteriors a aquesta posició.",
+  "flows.actionInput.chat.message.list.around.hint": "Llegeix el contingut anterior i posterior a aquest missatge.",
+  "flows.actionInput.chat.message.list.before.hint": "Llegeix els missatges anteriors a aquesta posició.",
   "flows.actionInput.chat.message.list.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.message.list.deferCards.hint":
-    "La cronologia principal retorna primer el recompte de fitxers i enllaços de l'espai de treball pendents. Useu després chat.message.cards per als detalls.",
+    "La cronologia principal retorna primer el recompte de fitxers i enllaços de l’espai de treball pendents. Usa després chat.message.cards per als detalls.",
   "flows.actionInput.chat.message.list.deferCards.label": "Ajorna la càrrega de targetes",
   "flows.actionInput.chat.message.list.forAssistant.hint": "Rebutja converses xifrades en llegir per a un model.",
   "flows.actionInput.chat.message.list.knownVersions.hint":
-    "Per als darrers 50 missatges amb targetes ajornades, envieu primer [] i després les versions no buides desades localment. Una resposta sense versions conté la pàgina completa.",
+    "Per als darrers 50 missatges amb targetes ajornades, envia primer [] i després les versions no buides desades localment. Una resposta sense versions conté la pàgina completa.",
   "flows.actionInput.chat.message.list.knownVersions.label": "Versions de missatges a la memòria cau",
-  "flows.actionInput.chat.message.list.thread.hint": "Indiqueu el missatge inicial per llegir tot el fil.",
+  "flows.actionInput.chat.message.list.thread.hint": "Indica el missatge inicial per llegir tot el fil.",
   "flows.actionInput.chat.message.list.unreadOnly.hint":
-    "Llegiu només missatges i respostes de fils seguits sense llegir, sense marcar-los com a llegits. Ometeu el fil i les posicions de paginació.",
+    "Llegeix només missatges i respostes de fils seguits sense llegir, sense marcar-los com a llegits. Omet el fil i les posicions de paginació.",
   "flows.actionInput.chat.message.list.windowToken.hint":
-    "Per als darrers 50 missatges amb targetes ajornades, podeu usar un testimoni en lloc de la llista de versions. Envieu una cadena buida i després el testimoni dels missatges en memòria cau. Sense testimoni vàlid es retorna tota la pàgina.",
+    "Per als darrers 50 missatges amb targetes ajornades, pots usar un testimoni en lloc de la llista de versions. Envia una cadena buida i després el testimoni dels missatges en memòria cau. Sense testimoni vàlid es retorna tota la pàgina.",
   "flows.actionInput.chat.message.list.windowToken.label": "Testimoni de la memòria cau de missatges",
   "flows.actionInput.chat.message.locate.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.message.locate.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.message.locate.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.message.locate.thread.hint": "Missatge inicial del fil.",
   "flows.actionInput.chat.message.pin.conversation.hint":
     "ID de conversa opcional. Per defecte es dedueix del missatge.",
-  "flows.actionInput.chat.message.pin.message.hint": "Indiqueu l'ID del missatge que voleu fixar.",
-  "flows.actionInput.chat.message.pin.note.hint": "Podeu explicar breument per què el fixeu.",
+  "flows.actionInput.chat.message.pin.message.hint": "Indica l’ID del missatge que vols fixar.",
+  "flows.actionInput.chat.message.pin.note.hint": "Pots explicar breument per què el fixes.",
   "flows.actionInput.chat.message.remove.conversation.hint":
     "ID de conversa opcional. Per defecte es dedueix del missatge.",
-  "flows.actionInput.chat.message.remove.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+  "flows.actionInput.chat.message.remove.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.message.search.after.hint":
-    "Inici de l'interval d'enviament inclòs, marca de temps Unix en mil·lisegons.",
-  "flows.actionInput.chat.message.search.before.hint": "Mostra només missatges enviats abans d'aquest moment.",
+    "Inici de l’interval d’enviament inclòs, marca de temps Unix en mil·lisegons.",
+  "flows.actionInput.chat.message.search.before.hint": "Mostra només missatges enviats abans d’aquest moment.",
   "flows.actionInput.chat.message.search.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.message.search.cursor.hint": "Indiqueu la posició de continuació del resultat anterior.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.message.search.cursor.hint": "Indica la posició de continuació del resultat anterior.",
   "flows.actionInput.chat.message.search.groupBy.hint":
-    "Agrupeu per missatge inicial sense duplicats per pàgina i incloeu la resposta coincident. Combineu les pàgines següents per ID inicial.",
+    "Agrupa per missatge inicial sense duplicats per pàgina i inclou la resposta coincident. Combina les pàgines següents per ID inicial.",
   "flows.actionInput.chat.message.search.query.hint":
-    "Indiqueu els termes de cerca. Opcional si només cerqueu per tipus.",
-  "flows.actionInput.chat.message.search.sender.hint": "Mostra només els missatges d'aquest usuari.",
-  "flows.actionInput.chat.message.search.type.hint": "Filtreu per text, imatge, vídeo, enllaç o fitxer.",
+    "Indica els termes de cerca. Opcional si només cerques per tipus.",
+  "flows.actionInput.chat.message.search.sender.hint": "Mostra només els missatges d’aquest usuari.",
+  "flows.actionInput.chat.message.search.type.hint": "Filtra per text, imatge, vídeo, enllaç o fitxer.",
   "flows.actionInput.chat.message.send.clip.hint":
-    "Adjunteu només una gravació pròpia ja pujada. Indiqueu durada i mida i respecteu els permisos de missatges de vídeo i el límit de durada del remitent.",
+    "Adjunta només una gravació pròpia ja pujada. Indica durada i mida i respecta els permisos de missatges de vídeo i el límit de durada del remitent.",
   "flows.actionInput.chat.message.send.clip.label": "Missatge de vídeo",
   "flows.actionInput.chat.push.send.conversation.hint": "Identificador del grup intern o de l’espai.",
   "flows.actionInput.chat.push.send.user.hint": "Identificador de l’empleat actiu que rebrà l’avís privat.",
   "flows.actionInput.chat.message.send.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.message.send.everyone.hint": "Equival a esmentar tothom amb @all al text.",
   "flows.actionInput.chat.message.send.expectedUser.hint":
-    "Rebutja l'enviament si l'usuari connectat ha canviat des de la redacció.",
+    "Rebutja l’enviament si l’usuari connectat ha canviat des de la redacció.",
   "flows.actionInput.chat.message.send.expectedWorkspace.hint":
-    "Rebutja l'enviament si l'organització activa ha canviat des de la redacció.",
-  "flows.actionInput.chat.message.send.files.hint": "Trieu a la llista els ID dels fitxers de Drive que podeu obrir.",
+    "Rebutja l’enviament si l’organització activa ha canviat des de la redacció.",
+  "flows.actionInput.chat.message.send.files.hint": "Tria a la llista els ID dels fitxers de Drive que pots obrir.",
   "flows.actionInput.chat.message.send.id.hint":
-    "Useu de 8 a 64 lletres, dígits, guionets o guions baixos. Reutilitzeu l'ID en reintentar per evitar duplicats.",
+    "Usa de 8 a 64 lletres, dígits, guionets o guions baixos. Reutilitza l’ID en reintentar per evitar duplicats.",
   "flows.actionInput.chat.message.send.linkPreview.description.hint":
     "Descripció breu opcional de les metadades de la pàgina.",
   "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint":
-    "Si n'hi ha, indiqueu el camí de la icona web de mapa de bits en memòria cau a l'espai de treball.",
+    "Si n’hi ha, indica el camí de la icona web de mapa de bits en memòria cau a l’espai de treball.",
   "flows.actionInput.chat.message.send.linkPreview.hint":
-    "Podeu adjuntar una previsualització de l'enllaç HTTPS extern. Useu null si l'heu tret abans d'enviar.",
+    "Pots adjuntar una previsualització de l’enllaç HTTPS extern. Usa null si l’has tret abans d’enviar.",
   "flows.actionInput.chat.message.send.linkPreview.imageKey.hint":
-    "Indiqueu la clau d'emmagatzematge de la imatge de previsualització de l'espai de treball.",
-  "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "Nom del lloc o de l'amfitrió de la pàgina externa.",
+    "Indica la clau d’emmagatzematge de la imatge de previsualització de l’espai de treball.",
+  "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "Nom del lloc o de l’amfitrió de la pàgina externa.",
   "flows.actionInput.chat.message.send.linkPreview.title.hint":
-    "Títol de pàgina d'Open Graph, la targeta de Twitter o l'etiqueta title d'HTML.",
+    "Títol de pàgina d’Open Graph, la targeta de Twitter o l’etiqueta title d’HTML.",
   "flows.actionInput.chat.message.send.linkPreview.url.hint": "URL HTTPS externa previsualitzada.",
   "flows.actionInput.chat.message.send.links.hint":
-    "Adjunteu enllaços de recursos de l'espai de treball com a targetes. El servidor els torna a analitzar i en desa fins a 5. Si s'ometen, s'extreuen del text.",
+    "Adjunta enllaços de recursos de l’espai de treball com a targetes. El servidor els torna a analitzar i en desa fins a 5. Si s’ometen, s’extreuen del text.",
   "flows.actionInput.chat.message.send.links.item.ref.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.chat.message.send.meeting.hint":
-    "Indiqueu títol i enllaç per unir-vos a la reunió. Hora i ordre del dia opcionals.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint":
-    "Indiqueu l'ID de la posició dins del recurs.",
+    "Indica títol i enllaç per unir-te a la reunió. Hora i ordre del dia opcionals.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint": "Indica l’ID de la posició dins del recurs.",
   "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint":
-    "Trieu el tipus de posició, com ara missatge, comentari, línia o tasca.",
+    "Tria el tipus de posició, com ara missatge, comentari, línia o tasca.",
   "flows.actionInput.chat.message.send.mentions.item.ref.id.hint":
-    "Indiqueu l'ID de l'entrada del directori o del connector autoritzat.",
+    "Indica l’ID de l’entrada del directori o del connector autoritzat.",
   "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint":
-    "Trieu una persona, grup, agent d'un membre, connector autoritzat o agent d'espai publicat.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "Indiqueu el recurs on es va fer la menció.",
+    "Tria una persona, grup, agent d’un membre, connector autoritzat o agent d’espai publicat.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "Indica el recurs on es va fer la menció.",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint":
-    "Indiqueu el tipus de recurs, com ara chat.conversation o drive.file.",
-  "flows.actionInput.chat.message.send.mentions.item.secretary.label": "Menciona el meu secretari",
+    "Indica el tipus de recurs, com ara chat.conversation o drive.file.",
+  "flows.actionInput.chat.message.send.mentions.item.secretary.label": "Esmenta el meu secretari",
   "flows.actionInput.chat.message.send.quote.hint":
-    "Podeu citar un missatge visible d'aquesta conversa. Citar-lo per si sol no crea cap fil.",
+    "Pots citar un missatge visible d’aquesta conversa. Citar-lo per si sol no crea cap fil.",
   "flows.actionInput.chat.message.send.share.hint":
-    "Compartiu fitxers en publicar. Els membres només els poden veure o editar mentre siguin a la conversa.",
-  "flows.actionInput.chat.message.send.thread.hint": "Indiqueu el missatge inicial del fil on voleu respondre.",
+    "Comparteix fitxers en publicar. Els membres només els poden veure o editar mentre siguin a la conversa.",
+  "flows.actionInput.chat.message.send.thread.hint": "Indica el missatge inicial del fil on vols respondre.",
   "flows.actionInput.chat.message.star.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.message.star.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.message.star.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.message.to.inbox.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.message.to.inbox.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.message.to.inbox.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.message.to.task.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.message.to.task.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.message.to.task.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.message.unpin.conversation.hint":
     "ID de conversa opcional. Per defecte es dedueix del missatge.",
-  "flows.actionInput.chat.message.unpin.message.hint": "Indiqueu l'ID del missatge que voleu desfixar.",
+  "flows.actionInput.chat.message.unpin.message.hint": "Indica l’ID del missatge que vols desfixar.",
   "flows.actionInput.chat.message.unstar.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.message.unstar.message.hint": "Obté l’ID del missatge de la llista de missatges.",
-  "flows.actionInput.chat.notification.get.notification.hint": "Indiqueu l'ID de notificació.",
-  "flows.actionInput.chat.pin.list.conversation.hint": "Indiqueu l'ID de conversa.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.message.unstar.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
+  "flows.actionInput.chat.notification.get.notification.hint": "Indica l’ID de notificació.",
+  "flows.actionInput.chat.pin.list.conversation.hint": "Indica l’ID de conversa.",
   "flows.actionInput.chat.poll.create.anonymous.hint":
-    "Desvincula la identitat dels votants dels vots i l'oculta a tothom. Desactivat per defecte.",
+    "Desvincula la identitat dels votants dels vots i l’oculta a tothom. Desactivat per defecte.",
   "flows.actionInput.chat.poll.create.closeInMinutes.hint":
-    "Minuts opcionals des d'ara fins al tancament automàtic de l'enquesta.",
+    "Minuts opcionals des d’ara fins al tancament automàtic de l’enquesta.",
   "flows.actionInput.chat.poll.create.closesAt.hint":
-    "Hora opcional en format ISO 8601 per tancar l'enquesta i publicar el resultat automàticament.",
-  "flows.actionInput.chat.poll.create.conversation.hint": "Indiqueu l'ID de conversa o espai.",
-  "flows.actionInput.chat.poll.create.multiple.hint": "Una opció per defecte. Activeu-ho per permetre'n diverses.",
-  "flows.actionInput.chat.poll.create.options.hint": "Indiqueu entre 2 i 10 opcions diferents.",
-  "flows.actionInput.chat.poll.create.question.hint": "Indiqueu la pregunta de l'enquesta.",
-  "flows.actionInput.chat.poll.create.thread.hint": "ID opcional del missatge inicial del fil on publicar l'enquesta.",
-  "flows.actionInput.chat.poll.list.state.hint": "Podeu filtrar per estat de l'enquesta.",
+    "Hora opcional en format ISO 8601 per tancar l’enquesta i publicar el resultat automàticament.",
+  "flows.actionInput.chat.poll.create.conversation.hint": "Indica l’ID de conversa o espai.",
+  "flows.actionInput.chat.poll.create.multiple.hint": "Una opció per defecte. Activa-ho per permetre’n diverses.",
+  "flows.actionInput.chat.poll.create.options.hint": "Indica entre 2 i 10 opcions diferents.",
+  "flows.actionInput.chat.poll.create.question.hint": "Indica la pregunta de l’enquesta.",
+  "flows.actionInput.chat.poll.create.thread.hint": "ID opcional del missatge inicial del fil on publicar l’enquesta.",
+  "flows.actionInput.chat.poll.list.state.hint": "Pots filtrar per estat de l’enquesta.",
   "flows.actionInput.chat.poll.list.state.option.open": "En curs",
-  "flows.actionInput.chat.poll.vote.options.hint": "Indiqueu els índexs de les opcions triades des de 0.",
-  "flows.actionInput.chat.poll.vote.poll.hint": "Indiqueu l'ID de l'enquesta.",
+  "flows.actionInput.chat.poll.vote.options.hint": "Indica els índexs de les opcions triades des de 0.",
+  "flows.actionInput.chat.poll.vote.poll.hint": "Indica l’ID de l’enquesta.",
   "flows.actionInput.chat.preference.update.blocked.hint":
-    "Bloqueu o desbloqueu l'altra persona del xat individual. Bloquejar impedeix els missatges directes i plega les seves publicacions als espais comuns.",
+    "Bloqueja o desbloqueja l’altra persona del xat individual. Bloquejar impedeix els missatges directes i plega les seves publicacions als espais comuns.",
   "flows.actionInput.chat.preference.update.blocked.label": "Bloqueja l’altra persona",
   "flows.actionInput.chat.preference.update.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
-    "Poseu en pausa fins a la marca de temps Unix en mil·lisegons. Useu null per restaurar el nivell triat.",
-  "flows.actionInput.chat.preference.update.hidden.hint":
-    "Oculteu o recupereu el xat individual mantenint l'historial.",
-  "flows.actionInput.chat.preference.update.muted.hint": "Silencieu o reactiveu les notificacions de la conversa.",
-  "flows.actionInput.chat.preference.update.notify.hint": "Trieu el nivell de notificacions de la conversa.",
+    "Posa en pausa fins a la marca de temps Unix en mil·lisegons. Usa null per restaurar el nivell triat.",
+  "flows.actionInput.chat.preference.update.hidden.hint": "Oculta o recupera el xat individual mantenint l’historial.",
+  "flows.actionInput.chat.preference.update.muted.hint": "Silencia o reactiva les notificacions de la conversa.",
+  "flows.actionInput.chat.preference.update.notify.hint": "Tria el nivell de notificacions de la conversa.",
   "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint":
-    "Genera previsualitzacions dels enllaços HTTPS externs que envieu.",
+    "Genera previsualitzacions dels enllaços HTTPS externs que envies.",
   "flows.actionInput.chat.preference.update.pausedUntil.hint":
-    "Indiqueu la fi del silenci com a marca Unix en mil·lisegons o null per reactivar els avisos.",
+    "Indica la fi del silenci com a marca de temps Unix en mil·lisegons o null per reactivar els avisos.",
   "flows.actionInput.chat.preference.update.pinned.hint":
-    "Fixeu o desfixeu la conversa a dalt, independentment de l'estrella.",
+    "Fixa o desfixa la conversa a dalt, independentment de l’estrella.",
   "flows.actionInput.chat.preference.update.quickReactions.hint":
-    "Deseu fins a 3 emojis recents de reacció ràpida en tots els dispositius.",
+    "Desa fins a 3 emojis recents de reacció ràpida en tots els dispositius.",
   "flows.actionInput.chat.preference.update.readReceipts.hint":
-    "Compartiu confirmacions de lectura amb qui veu el missatge. Actiu per defecte si l'organització permet triar.",
-  "flows.actionInput.chat.preference.update.starred.hint": "Afegiu o traieu l'estrella de la conversa.",
+    "Comparteix les confirmacions de lectura amb qui veu el missatge. Actiu per defecte si l’organització ho permet.",
+  "flows.actionInput.chat.preference.update.starred.hint": "Afegeix o treu l’estrella de la conversa.",
   "flows.actionInput.chat.reaction.add.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.reaction.add.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.reaction.add.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.reaction.remove.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.reaction.remove.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.reaction.remove.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.read.mark.all.hint":
-    "Marqueu també tots els fils com a llegits. Si ho activeu, deixeu en blanc el fil i el missatge.",
+    "Marca també tots els fils com a llegits. Si ho actives, deixa en blanc el fil i el missatge.",
   "flows.actionInput.chat.read.mark.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.read.mark.message.hint": "Marqueu com a llegit fins a aquest missatge, l'últim per defecte.",
-  "flows.actionInput.chat.read.mark.thread.hint": "Indiqueu el missatge inicial del fil que voleu marcar com a llegit.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.read.mark.message.hint": "Marca com a llegit fins a aquest missatge, l’últim per defecte.",
+  "flows.actionInput.chat.read.mark.thread.hint": "Indica el missatge inicial del fil que vols marcar com a llegit.",
   "flows.actionInput.chat.receipt.list.after.hint":
-    "Indiqueu el cursor següent de la pàgina anterior de confirmacions del grup.",
+    "Indica el cursor següent de la pàgina anterior de confirmacions del grup.",
   "flows.actionInput.chat.receipt.list.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.receipt.list.messages.hint":
-    "Indiqueu un missatge de grup per veure lectors o fins a 100 missatges vostres d'una mateixa conversa per consultar xifres o estats.",
-  "flows.actionInput.chat.receipt.list.messages.itemHint": "Obté l’ID del missatge de la llista de missatges.",
+    "Indica un missatge de grup per veure els lectors o fins a 100 missatges teus d’una mateixa conversa per consultar-ne els recomptes o estats.",
+  "flows.actionInput.chat.receipt.list.messages.itemHint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.receipt.list.status.hint":
-    "Llista per llegit o no llegit qui comparteix confirmacions al grup. La primera pàgina dona tots dos totals. No llegit indica que no hi ha confirmació compartida.",
+    "Llista per llegit o no llegit qui comparteix confirmacions al grup. La primera pàgina inclou tots dos totals. No llegit indica que encara no hi ha confirmació compartida.",
   "flows.actionInput.chat.receipt.list.status.option.read": "Llegit",
   "flows.actionInput.chat.receipt.list.summary.hint":
-    "Retorna només xifres dels missatges de grup que heu enviat. Ometeu la posició de paginació.",
+    "Retorna només els recomptes dels missatges de grup que has enviat. Omet la posició de paginació.",
   "flows.actionInput.chat.recipient.search.from.hint":
-    "Indiqueu la conversa d'origen. Les regles determinen les destinacions disponibles.",
-  "flows.actionInput.chat.recipient.search.from.label": "Converses d’origen",
-  "flows.actionInput.chat.recipient.search.kinds.hint": "Trieu els tipus admesos aquí. Per defecte, tots.",
+    "Indica la conversa d’origen. Les regles de la conversa determinen les destinacions disponibles.",
+  "flows.actionInput.chat.recipient.search.from.label": "Conversa d’origen",
+  "flows.actionInput.chat.recipient.search.kinds.hint": "Tria els tipus admesos aquí. Per defecte, tots.",
   "flows.actionInput.chat.recipient.search.limit.hint": "Màxim de resultats, 20 per defecte.",
   "flows.actionInput.chat.recipient.search.meName.hint":
-    "Indiqueu el terme per trobar-vos en l'idioma actual, com ara «Jo».",
+    "Indica el terme per trobar-te en l’idioma actual, com ara «Jo».",
   "flows.actionInput.chat.recipient.search.message.hint":
-    "Indiqueu el missatge d'origen per reenviar. Els missatges de plataformes externes només es poden reenviar fora a la plataforma original.",
+    "Indica el missatge d’origen per reenviar. Els missatges de plataformes externes només es poden reenviar a la plataforma original.",
   "flows.actionInput.chat.recipient.search.purpose.hint":
-    "Reenviament per defecte. Les regles requereixen una conversa d'origen que gestioneu. En regles i fluxos compartits no podeu triar-vos.",
-  "flows.actionInput.chat.recipient.search.query.hint": "Deixeu-ho en blanc per veure «Jo» i les converses recents.",
+    "Reenviament per defecte. Les regles requereixen una conversa d’origen que gestionis. En regles i fluxos compartits no et pots triar.",
+  "flows.actionInput.chat.recipient.search.query.hint": "Deixa-ho en blanc per veure «Jo» i les converses recents.",
   "flows.actionInput.chat.recipient.search.shared.hint":
-    "Els fluxos compartits a l'organització exigeixen destinataris fixos. No podeu triar-vos.",
+    "Els fluxos compartits a l’organització exigeixen destinataris fixos. No et pots triar.",
   "flows.actionInput.chat.section.assign.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.section.assign.section.hint":
-    "Indiqueu l'ID de la secció personalitzada de destinació o null per tornar a la predeterminada.",
-  "flows.actionInput.chat.section.create.name.hint": "Indiqueu el nom visible de la secció.",
+    "Indica l’ID de la secció personalitzada de destinació o null per tornar a la predeterminada.",
+  "flows.actionInput.chat.section.create.name.hint": "Indica el nom visible de la secció.",
   "flows.actionInput.chat.section.delete.section.hint":
-    "Obteniu l'ID de la secció personal de la barra lateral a la llista de seccions o al resultat de creació.",
-  "flows.actionInput.chat.section.reorder.sections.hint": "Indiqueu els ID de secció en ordre de visualització.",
+    "Obtén l’ID de la secció personal de la barra lateral de la llista de seccions o del resultat de crear-la.",
+  "flows.actionInput.chat.section.reorder.sections.hint": "Indica els ID de secció en ordre de visualització.",
   "flows.actionInput.chat.section.update.collapsed.hint": "Replega la secció a la barra lateral.",
-  "flows.actionInput.chat.section.update.name.hint": "Indiqueu el nom nou de la secció.",
+  "flows.actionInput.chat.section.update.name.hint": "Indica el nom nou de la secció.",
   "flows.actionInput.chat.section.update.section.hint":
-    "Obteniu l'ID de la secció personal de la barra lateral a la llista de seccions o al resultat de creació.",
+    "Obtén l’ID de la secció personal de la barra lateral de la llista de seccions o del resultat de crear-la.",
   "flows.actionInput.chat.spacegroup.apply.add.hint":
-    "Convideu automàticament els nous membres del grup després de vincular-lo.",
+    "Convida automàticament els nous membres del grup després de vincular-lo.",
   "flows.actionInput.chat.spacegroup.apply.add.label": "Convida automàticament els nous membres del grup",
   "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint":
-    "Reviseu les eliminacions i revocacions a la previsualització abans de confirmar.",
+    "Revisa les supressions i revocacions a la previsualització abans de confirmar.",
   "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label":
     "Confirma la supressió de membres o la revocació d’invitacions",
   "flows.actionInput.chat.spacegroup.apply.conversation.hint":
-    "Indiqueu l'ID d'un espai que gestioneu. Deixeu-ho en blanc per crear-ne un.",
-  "flows.actionInput.chat.spacegroup.apply.groupId.hint": "Indiqueu l'ID del grup de col·laboració que gestioneu.",
+    "Indica l’ID d’un espai que gestionis. Deixa-ho en blanc per crear-ne un.",
+  "flows.actionInput.chat.spacegroup.apply.groupId.hint": "Indica l’ID del grup de col·laboració que gestionis.",
   "flows.actionInput.chat.spacegroup.apply.mode.label": "Mode de sincronització de membres",
   "flows.actionInput.chat.spacegroup.apply.mode.option.incremental": "Conserva els altres membres",
   "flows.actionInput.chat.spacegroup.apply.mode.option.strict": "Només membres del grup",
   "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "Desvincula",
-  "flows.actionInput.chat.spacegroup.apply.name.hint": "Indiqueu el nom de l'espai que voleu crear.",
+  "flows.actionInput.chat.spacegroup.apply.name.hint": "Indica el nom de l’espai que vols crear.",
   "flows.actionInput.chat.spacegroup.apply.remove.hint":
-    "Traieu de l'espai qui deixi el grup només si no té cap altra via d'accés.",
+    "Treu de l’espai qui deixi el grup només si no té cap altra via d’accés.",
   "flows.actionInput.chat.spacegroup.apply.token.hint":
-    "Useu el testimoni d'aquesta previsualització de sincronització.",
-  "flows.actionInput.chat.spacegroup.list.groupId.hint": "Indiqueu l'ID del grup de col·laboració que gestioneu.",
+    "Fes servir el testimoni d’aquesta previsualització de sincronització.",
+  "flows.actionInput.chat.spacegroup.list.groupId.hint": "Indica l’ID del grup de col·laboració que gestionis.",
   "flows.actionInput.chat.spacegroup.preview.add.hint":
-    "Convideu automàticament els nous membres del grup després de vincular-lo.",
+    "Convida automàticament els nous membres del grup després de vincular-lo.",
   "flows.actionInput.chat.spacegroup.preview.add.label": "Convida automàticament els nous membres del grup",
   "flows.actionInput.chat.spacegroup.preview.conversation.hint":
-    "Indiqueu l'ID d'un espai que gestioneu. Deixeu-ho en blanc per crear-ne un.",
-  "flows.actionInput.chat.spacegroup.preview.groupId.hint": "Indiqueu l'ID del grup de col·laboració que gestioneu.",
+    "Indica l’ID d’un espai que gestionis. Deixa-ho en blanc per crear-ne un.",
+  "flows.actionInput.chat.spacegroup.preview.groupId.hint": "Indica l’ID del grup de col·laboració que gestionis.",
   "flows.actionInput.chat.spacegroup.preview.mode.label": "Mode de sincronització de membres",
   "flows.actionInput.chat.spacegroup.preview.mode.option.incremental": "Conserva els altres membres",
   "flows.actionInput.chat.spacegroup.preview.mode.option.strict": "Només membres del grup",
   "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "Desvincula",
-  "flows.actionInput.chat.spacegroup.preview.name.hint": "Indiqueu el nom de l'espai que voleu crear.",
+  "flows.actionInput.chat.spacegroup.preview.name.hint": "Indica el nom de l’espai que vols crear.",
   "flows.actionInput.chat.spacegroup.preview.remove.hint":
-    "Traieu de l'espai qui deixi el grup només si no té cap altra via d'accés.",
+    "Treu de l’espai qui deixi el grup només si no té cap altra via d’accés.",
   "flows.actionInput.chat.standup.compile.round.hint":
     "ID opcional de la ronda de reunió diària. Per defecte, la més recent.",
   "flows.actionInput.chat.standup.run.date.hint":
@@ -1819,77 +1812,75 @@ export default {
   "flows.actionInput.chat.standup.set.businessCalendar.hint":
     "ID opcional del calendari laboral que determina dies laborables i festius.",
   "flows.actionInput.chat.standup.set.cutoffMinutes.hint":
-    "Minuts des de l'inici fins a publicar el resum, 60 per defecte.",
-  "flows.actionInput.chat.standup.set.enabled.hint": "Fer la reunió diària a l'espai els dies laborables.",
+    "Minuts des de l’inici fins a publicar el resum, 60 per defecte.",
+  "flows.actionInput.chat.standup.set.enabled.hint": "Fer la reunió diària a l’espai els dies laborables.",
   "flows.actionInput.chat.standup.set.participants.hint":
-    "En blanc, tots els membres actius de l'espai excepte els convidats.",
-  "flows.actionInput.chat.standup.set.questions.hint": "Indiqueu les preguntes de cada dia laborable.",
+    "En blanc, tots els membres actius de l’espai excepte els convidats.",
+  "flows.actionInput.chat.standup.set.questions.hint": "Indica les preguntes de cada dia laborable.",
   "flows.actionInput.chat.standup.set.remindAfterMinutes.hint":
-    "Minuts des de l'inici fins a l'únic recordatori als qui no hagin respost.",
+    "Minuts des de l’inici fins a l’únic recordatori als qui no hagin respost.",
   "flows.actionInput.chat.standup.set.time.hint": "Hora local en format de 24 hores HH:MM, per defecte 09:30.",
-  "flows.actionInput.chat.standup.set.timeZone.hint": "Podeu personalitzar el fus horari IANA.",
+  "flows.actionInput.chat.standup.set.timeZone.hint": "Pots personalitzar el fus horari IANA.",
   "flows.actionInput.chat.standup.submit.blockers.hint":
-    "Podeu indicar obstacles per destacar al resum de la reunió diària.",
+    "Pots indicar obstacles per destacar al resum de la reunió diària.",
   "flows.actionInput.chat.standup.submit.round.hint":
     "ID opcional de la ronda de reunió diària. Per defecte, la que recull respostes ara.",
-  "flows.actionInput.chat.starred.list.cursor.hint":
-    "Indiqueu el cursor de la consulta anterior de missatges destacats.",
+  "flows.actionInput.chat.starred.list.cursor.hint": "Indica el cursor de la consulta anterior de missatges destacats.",
   "flows.actionInput.chat.starred.list.limit.hint": "Per defecte retorna fins a 50 missatges destacats.",
   "flows.actionInput.chat.summary.create.conversation.hint": "ID de la conversa que cal resumir.",
   "flows.actionInput.chat.summary.create.includeFiles.hint":
-    "Per defecte llegeix i resumeix els adjunts de Drive que podeu obrir.",
+    "Per defecte llegeix i resumeix els adjunts de Drive que pots obrir.",
   "flows.actionInput.chat.summary.create.limit.hint": "Per defecte resumeix fins als 50 últims missatges.",
-  "flows.actionInput.chat.summary.create.thread.hint":
-    "Indiqueu l'ID del missatge inicial per resumir només aquell fil.",
+  "flows.actionInput.chat.summary.create.thread.hint": "Indica l’ID del missatge inicial per resumir només aquell fil.",
   "flows.actionInput.chat.survey.create.anonymous.hint":
-    "Per defecte no es desa la identitat de l'enquestat ni la marca de temps.",
+    "Per defecte no es desa la identitat de l’enquestat ni la marca de temps.",
   "flows.actionInput.chat.survey.create.closesAt.hint":
     "Hora opcional en ISO 8601 per tancar el qüestionari automàticament.",
   "flows.actionInput.chat.survey.list.state.option.open": "En curs",
   "flows.actionInput.chat.thread.follow.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.thread.follow.thread.hint": "Indiqueu el missatge inicial del fil.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.thread.follow.thread.hint": "Indica el missatge inicial del fil.",
   "flows.actionInput.chat.thread.list.before.hint":
-    "En veure tots els fils, consulteu els resultats anteriors a l'última posició de resposta.",
+    "En veure tots els fils, consulta els resultats anteriors a l’última posició de resposta.",
   "flows.actionInput.chat.thread.list.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.thread.list.followedFirst.hint": "Previsualitzeu primer els fils seguits, sense paginació.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.thread.list.followedFirst.hint": "Previsualitza primer els fils seguits, sense paginació.",
   "flows.actionInput.chat.thread.list.includeLatestReply.hint":
-    "Per a la conversa indicada, retorna la previsualització de l'última resposta visible de cada fil.",
-  "flows.actionInput.chat.thread.resolve.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.thread.resolve.thread.hint": "Indiqueu el missatge inicial del fil.",
-  "flows.actionInput.chat.todos.board.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
-  "flows.actionInput.chat.todos.preferences.set.conversation.hint": "Indiqueu l'ID de conversa de l'espai.",
+    "Per a la conversa indicada, retorna la previsualització de l’última resposta visible de cada fil.",
+  "flows.actionInput.chat.thread.resolve.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.thread.resolve.thread.hint": "Indica el missatge inicial del fil.",
+  "flows.actionInput.chat.todos.board.conversation.hint": "Indica l’ID de conversa de l’espai.",
+  "flows.actionInput.chat.todos.preferences.set.conversation.hint": "Indica l’ID de conversa de l’espai.",
   "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint":
     "Sí per a un avís privat, No per a un avís al fil original.",
   "flows.actionInput.chat.unread.get.includeMessages.hint":
     "Inclou missatges sense llegir de la cronologia principal de les converses no silenciades.",
   "flows.actionInput.chat.unread.mark.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.unread.mark.message.hint": "Obté l’ID del missatge de la llista de missatges.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.unread.mark.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
   "flows.actionInput.chat.unread.mark.thread.hint":
-    "En marcar una resposta com a no llegida podeu indicar el missatge inicial. Per defecte es dedueix del missatge.",
+    "En marcar una resposta com a no llegida pots indicar el missatge inicial. Per defecte es dedueix del missatge.",
   "flows.actionInput.chat.upload.prepare.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.voice.get.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
-  "flows.actionInput.chat.voice.get.message.hint": "Obté l’ID del missatge de la llista de missatges.",
-  "flows.actionInput.chat.voice.send.audio.hint": "Indiqueu la gravació codificada en Base64.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+  "flows.actionInput.chat.voice.get.message.hint": "Obtén l’ID del missatge de la llista de missatges.",
+  "flows.actionInput.chat.voice.send.audio.hint": "Indica la gravació codificada en Base64.",
   "flows.actionInput.chat.voice.send.conversation.hint":
-    "Obté l’ID de la conversa de la llista de converses o del resultat de crear-la.",
+    "Obtén l’ID de la conversa de la llista de converses o del resultat de crear-la.",
   "flows.actionInput.chat.voice.send.id.hint":
-    "Useu de 8 a 64 lletres, dígits, guionets o guions baixos. Reutilitzeu l'ID en reintentar per evitar duplicats.",
+    "Usa de 8 a 64 lletres, dígits, guionets o guions baixos. Reutilitza l’ID en reintentar per evitar duplicats.",
   "flows.actionInput.chat.voice.send.language.hint":
-    "Indiqueu l'etiqueta d'idioma de la gravació per transcriure-la, com ara en-US.",
+    "Indica l’etiqueta d’idioma de la gravació per transcriure-la, com ara en-US.",
   "flows.actionInput.chat.voice.send.mediaType.hint":
     "Àudio WAV, OGG, WebM, MP4 o MPEG. Tots els models de veu admeten WAV PCM de 16 bits.",
   "flows.actionInput.chat.voice.send.quote.hint":
-    "Podeu citar un missatge visible d'aquesta conversa. Citar-lo per si sol no crea cap fil.",
+    "Pots citar un missatge visible d’aquesta conversa. Citar-lo per si sol no crea cap fil.",
   "flows.actionInput.chat.voice.send.seconds.hint":
     "La durada es llegeix automàticament en WAV. Altres formats usen el valor indicat.",
-  "flows.actionInput.chat.voice.send.thread.hint": "Indiqueu el missatge inicial del fil on voleu respondre.",
+  "flows.actionInput.chat.voice.send.thread.hint": "Indica el missatge inicial del fil on vols respondre.",
   "flows.actionInput.chat.voice.send.waveform.hint":
-    "Indiqueu una seqüència de volums de 0 a 1024. Si hi ha més de 64 valors, es redueixen a 64.",
+    "Indica una seqüència de volums de 0 a 1024. Si hi ha més de 64 valors, es redueixen a 64.",
   "flows.actionInput.chat.style.update.menu.hint":
     "On apareix el menú en assenyalar un missatge: sobre la bafarada, al final de la fila o al costat de la bafarada. Per a aquesta última opció, els missatges propis han de ser a l’esquerra.",
   "flows.actionInput.chat.style.update.menu.label": "Menú del missatge",
@@ -1925,110 +1916,109 @@ export default {
   "flows.actionInput.chat.style.update.side.option.end": "Dreta",
   "flows.actionInput.chat.style.update.side.option.start": "Esquerra",
   "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint":
-    "Indiqueu una etiqueta d'idioma BCP 47, com ara en-US o zh-Hant-HK.",
+    "Indica una etiqueta d’idioma BCP 47, com ara en-US o zh-Hant-HK.",
   "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint":
-    "Indiqueu una etiqueta d'idioma BCP 47, com ara en-US o zh-Hant-HK.",
+    "Indica una etiqueta d’idioma BCP 47, com ara en-US o zh-Hant-HK.",
   "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint":
-    "Indiqueu una etiqueta d'idioma BCP 47, com ara en-US o zh-Hant-HK.",
+    "Indica una etiqueta d’idioma BCP 47, com ara en-US o zh-Hant-HK.",
   "flows.actionInput.contacts.contact.create.contact.name.language.hint":
-    "Indiqueu una etiqueta d'idioma BCP 47, com ara en-US o zh-Hant-HK.",
+    "Indica una etiqueta d’idioma BCP 47, com ara en-US o zh-Hant-HK.",
   "flows.actionInput.contacts.contact.hide.expectedVersion.label": "Versió verificada del contacte",
   "flows.actionInput.contacts.contact.hide.id.label": "Identificador del contacte",
   "flows.actionInput.contacts.contact.merge.keep.label": "Contacte per conservar",
   "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint":
-    "Indiqueu una etiqueta d'idioma BCP 47, com ara en-US o zh-Hant-HK.",
+    "Indica una etiqueta d’idioma BCP 47, com ara en-US o zh-Hant-HK.",
   "flows.actionInput.contacts.contact.update.contact.name.language.hint":
-    "Indiqueu una etiqueta d'idioma BCP 47, com ara en-US o zh-Hant-HK.",
+    "Indica una etiqueta d’idioma BCP 47, com ara en-US o zh-Hant-HK.",
   "flows.actionInput.contacts.trash.change.action.option.recover": "Restaura els contactes",
   "flows.actionInput.contacts.trash.change.action.option.undo": "Desfés la supressió o la combinació",
-  "flows.actionInput.copilot.agent.face.face.color.hint": "Trieu el color del cos.",
-  "flows.actionInput.copilot.agent.face.face.eyes.hint": "Trieu el color dels ulls.",
-  "flows.actionInput.copilot.agent.face.face.hint": "Previsualitzeu un altre aspecte de l'agent sense desar-lo.",
-  "flows.actionInput.copilot.agent.face.face.shape.hint": "Trieu entre les formes de l'espai de treball.",
+  "flows.actionInput.copilot.agent.face.face.color.hint": "Tria el color del cos.",
+  "flows.actionInput.copilot.agent.face.face.eyes.hint": "Tria el color dels ulls.",
+  "flows.actionInput.copilot.agent.face.face.hint": "Previsualitza un altre aspecte de l’agent sense desar-lo.",
+  "flows.actionInput.copilot.agent.face.face.shape.hint": "Tria entre les formes de l’espai de treball.",
   "flows.actionInput.copilot.agent.face.mood.hint": "Expressió neutra per defecte.",
   "flows.actionInput.copilot.agent.face.size.hint":
-    "Indiqueu amplada i alçada en píxels. En blanc, l'SVG s'adapta al contenidor.",
+    "Indica l’amplada i l’alçada en píxels. En blanc, l’SVG s’adapta al contenidor.",
   "flows.actionInput.copilot.agent.face.state.hint": "Estat inactiu per defecte.",
   "flows.actionInput.copilot.agent.step.data.hint":
-    "Dades per a l'agent, com la sortida d'un pas anterior. Mai es tracten com a instruccions.",
+    "Dades per a l’agent, com la sortida d’un pas anterior. No es tracten mai com a instruccions.",
   "flows.actionInput.copilot.agent.step.maxCalls.hint":
-    "Màxim de crides al model. El valor copilot.maxTurns de l'organització és el predeterminat i el límit.",
+    "Màxim de crides al model. El valor copilot.maxTurns de l’organització és el predeterminat i el límit.",
   "flows.actionInput.copilot.agent.step.output.hint":
-    "Indiqueu l'objecte JSON Schema de la resposta amb tipus de camp, camps obligatoris i límits de longitud de matrius.",
+    "Indica l’objecte JSON Schema de la resposta amb tipus de camp, camps obligatoris i límits de longitud de matrius.",
   "flows.actionInput.copilot.agent.step.task.hint":
-    "Descriviu la tasca de l'agent, com ara «Redacta un resum setmanal amb títol i tres punts a partir del full i els fils».",
-  "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "Per defecte, l'agent s'executa fins a 120 segons.",
+    "Descriu la tasca de l’agent, com ara «Redacta un resum setmanal amb títol i tres punts a partir del full i els fils».",
+  "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "Per defecte, l’agent s’executa fins a 120 segons.",
   "flows.actionInput.copilot.agent.step.tools.hint":
-    "Enumereu per ID les accions que pot executar l'agent. La resta no estaran disponibles.",
+    "Enumera per ID les accions que pot executar l’agent. La resta no estaran disponibles.",
   "flows.actionInput.copilot.agent.stop.all.hint":
-    "Els administradors poden seleccionar tots els agents de l'organització.",
+    "Els administradors poden seleccionar tots els agents de l’organització.",
   "flows.actionInput.copilot.agent.stop.person.hint":
-    "Els administradors poden indicar l'agent d'una altra persona. Per defecte, el propi.",
+    "Els administradors poden indicar l’agent d’una altra persona. Per defecte, el propi.",
   "flows.actionInput.copilot.agent.wake.task.hint":
-    "Descriviu amb les vostres paraules la tasca de l'agent, com ara «Prepara un informe per a la reunió amb Acme».",
+    "Descriu amb les teves paraules la tasca de l’agent, com ara «Prepara un informe per a la reunió amb Acme».",
   "flows.actionInput.copilot.briefing.daily.day.hint": "Data en format YYYY-MM-DD. Per defecte, avui en UTC.",
-  "flows.actionInput.copilot.briefing.daily.refresh.hint": "Torneu a generar l'informe d'avui encara que ja existeixi.",
+  "flows.actionInput.copilot.briefing.daily.refresh.hint": "Torna a generar l’informe d’avui encara que ja existeixi.",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "Nom de veu opcional per al model de veu.",
   "flows.actionInput.copilot.briefing.list.limit.hint": "Per defecte retorna fins a 10 informes.",
   "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
-    "Indiqueu la pàgina activa de la consola d'administració i les dades del principal, paràmetre, incident, alerta i files seleccionats.",
+    "Indica la pàgina activa de la consola d’administració i les dades del subjecte, paràmetre, incident, alerta i files seleccionats.",
   "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.copilot.context.resolve.context.hint":
-    "Indiqueu el contingut obert segons el protocol de context de l'aplicació. El servidor el torna a validar.",
+    "Indica el contingut obert segons el protocol de context de l’aplicació. El servidor el torna a validar.",
   "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.copilot.context.resolve.context.schemaVersion.option.1": "Versió 1",
   "flows.actionInput.copilot.context.resolve.context.selection.hint":
-    "Indiqueu la selecció en el format de l'aplicació d'origen.",
+    "Indica la selecció en el format de l’aplicació d’origen.",
   "flows.actionInput.copilot.context.resolve.context.viewState.hint":
-    "Indiqueu el contingut visible en el format de l'aplicació d'origen.",
+    "Indica el contingut visible en el format de l’aplicació d’origen.",
   "flows.actionInput.copilot.deck.create.apply.hint":
-    "Per defecte crea el fitxer. Trieu No per obtenir només l'esquema.",
+    "Per defecte crea el fitxer. Tria No per obtenir només l’esquema.",
   "flows.actionInput.copilot.deck.create.connectorIds.hint":
     "ID opcionals de connectors de CRM o de codi per aportar context.",
   "flows.actionInput.copilot.deck.create.folderId.hint": "ID opcional de la carpeta on crear la presentació.",
-  "flows.actionInput.copilot.deck.create.instructions.hint": "Descriviu què ha de tractar la presentació.",
+  "flows.actionInput.copilot.deck.create.instructions.hint": "Descriu què ha de tractar la presentació.",
   "flows.actionInput.copilot.deck.create.name.hint": "Nom de fitxer opcional per a la presentació nova.",
-  "flows.actionInput.copilot.deck.create.outline.hint":
-    "Podeu aportar un esquema revisat per aplicar-lo o millorar-lo.",
+  "flows.actionInput.copilot.deck.create.outline.hint": "Pots aportar un esquema revisat per aplicar-lo o millorar-lo.",
   "flows.actionInput.copilot.deck.create.sources.hint":
-    "ID opcionals de fitxers d'origen llegits amb els vostres permisos.",
+    "ID opcionals de fitxers d’origen llegits amb els teus permisos.",
   "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
-    "Afegiu el cas candidat al conjunt d'avaluació per reproducció o descarteu-lo.",
+    "Afegeix el cas candidat al conjunt d’avaluació per reproducció o descarta’l.",
   "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
-    "Podeu indicar el terme o la pauta que han de complir les versions futures en reproduir el cas.",
+    "Pots indicar el terme o la pauta que han de complir les versions futures en reproduir el cas.",
   "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint":
-    "Indiqueu l'ID del registre de comentaris del candidat a avaluació.",
+    "Indica l’ID del registre de comentaris del candidat a avaluació.",
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "Màxim de casos candidats per retornar.",
-  "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "Podeu filtrar per ID d'habilitat.",
+  "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "Pots filtrar per ID d’habilitat.",
   "flows.actionInput.copilot.feedback.candidates.list.state.hint":
-    "Filtreu per estat del candidat. Per defecte, només els proposats.",
-  "flows.actionInput.copilot.feedback.candidates.list.taskId.hint": "Podeu filtrar per ID de tasca d'IA.",
-  "flows.actionInput.copilot.feedback.delete.id.hint": "Indiqueu l'ID del comentari vostre que voleu suprimir.",
+    "Filtra per estat del candidat. Per defecte, només els proposats.",
+  "flows.actionInput.copilot.feedback.candidates.list.taskId.hint": "Pots filtrar per ID de tasca d’IA.",
+  "flows.actionInput.copilot.feedback.delete.id.hint": "Indica l’ID del teu comentari que vols suprimir.",
   "flows.actionInput.copilot.feedback.list.includeImplicit.hint":
-    "Inclou també els senyals de retorn implícit de nivell 1 registrats per a vós.",
+    "Inclou també els senyals de retorn implícit de nivell 1 registrats per a tu.",
   "flows.actionInput.copilot.feedback.list.limit.hint": "Màxim de comentaris per retornar.",
   "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint":
     "Permet sol·licituds de comentaris de nivell 3 adreçades a aquesta persona.",
-  "flows.actionInput.copilot.feedback.signal.app.hint": "ID opcional de l'aplicació d'origen.",
-  "flows.actionInput.copilot.feedback.signal.channel.hint": "Canal d'enviament dels comentaris.",
+  "flows.actionInput.copilot.feedback.signal.app.hint": "ID opcional de l’aplicació d’origen.",
+  "flows.actionInput.copilot.feedback.signal.channel.hint": "Canal d’enviament dels comentaris.",
   "flows.actionInput.copilot.feedback.signal.channel.label": "Canal de comentaris",
-  "flows.actionInput.copilot.feedback.signal.outputId.hint": "Indiqueu l'ID de la sortida d'IA.",
+  "flows.actionInput.copilot.feedback.signal.outputId.hint": "Indica l’ID de la sortida d’IA.",
   "flows.actionInput.copilot.feedback.signal.outputKind.hint":
-    "Tipus de sortida d'IA per avaluar o registrar un senyal.",
+    "Tipus de sortida d’IA per avaluar o registrar un senyal.",
   "flows.actionInput.copilot.feedback.signal.signal.hint":
-    "Indiqueu el senyal de retorn implícit observat a la feina diària.",
+    "Indica el senyal de retorn implícit observat a la feina diària.",
   "flows.actionInput.copilot.feedback.stats.departmentId.hint":
-    "Podeu filtrar per ID de departament. S'amaguen els resultats si el grup és massa petit.",
+    "Pots filtrar per ID de departament. S’amaguen els resultats si el grup és massa petit.",
   "flows.actionInput.copilot.feedback.stats.from.hint": "Inici inclòs, marca de temps Unix en mil·lisegons.",
-  "flows.actionInput.copilot.feedback.stats.releaseId.hint": "Podeu filtrar per ID de versió d'IA.",
+  "flows.actionInput.copilot.feedback.stats.releaseId.hint": "Pots filtrar per ID de versió d’IA.",
   "flows.actionInput.copilot.feedback.stats.requestId.hint":
-    "Podeu filtrar per ID de sol·licitud de comentaris de nivell 3.",
-  "flows.actionInput.copilot.feedback.stats.skillId.hint": "Podeu filtrar per ID d'habilitat.",
-  "flows.actionInput.copilot.feedback.stats.taskId.hint": "Podeu filtrar per ID de tasca d'IA.",
+    "Pots filtrar per ID de sol·licitud de comentaris de nivell 3.",
+  "flows.actionInput.copilot.feedback.stats.skillId.hint": "Pots filtrar per ID d’habilitat.",
+  "flows.actionInput.copilot.feedback.stats.taskId.hint": "Pots filtrar per ID de tasca d’IA.",
   "flows.actionInput.copilot.feedback.stats.to.hint": "Fi inclosa, marca de temps Unix en mil·lisegons.",
-  "flows.actionInput.copilot.feedback.submit.channel.hint": "Canal d'enviament dels comentaris.",
+  "flows.actionInput.copilot.feedback.submit.channel.hint": "Canal d’enviament dels comentaris.",
   "flows.actionInput.copilot.feedback.submit.channel.label": "Canal de comentaris",
   "flows.actionInput.copilot.feedback.submit.level.hint": "Nivell de classificació dels comentaris de 0 a 3.",
   "flows.actionInput.copilot.feedback.submit.level.label": "Nivell de classificació dels comentaris",
@@ -2036,194 +2026,193 @@ export default {
   "flows.actionInput.copilot.feedback.submit.level.option.1": "Nivell 1",
   "flows.actionInput.copilot.feedback.submit.level.option.2": "Nivell 2",
   "flows.actionInput.copilot.feedback.submit.level.option.3": "Nivell 3",
-  "flows.actionInput.copilot.feedback.submit.note.hint": "Podeu descriure breument el problema o la necessitat.",
-  "flows.actionInput.copilot.feedback.submit.outputId.hint": "Indiqueu l'ID de la sortida d'IA que voleu valorar.",
+  "flows.actionInput.copilot.feedback.submit.note.hint": "Pots descriure breument el problema o la necessitat.",
+  "flows.actionInput.copilot.feedback.submit.outputId.hint": "Indica l’ID de la sortida d’IA que vols valorar.",
   "flows.actionInput.copilot.feedback.submit.outputKind.hint":
-    "Tipus de sortida d'IA per avaluar o registrar un senyal.",
+    "Tipus de sortida d’IA per avaluar o registrar un senyal.",
   "flows.actionInput.copilot.feedback.submit.reasons.hint":
     "Llista opcional de motius estructurats només per a valoracions negatives o amb problemes.",
   "flows.actionInput.copilot.feedback.submit.reasons.itemHint":
     "Motiu estructurat opcional per a valoracions negatives o amb problemes.",
   "flows.actionInput.copilot.feedback.submit.requestId.hint":
     "ID opcional de sol·licitud de comentaris de nivell 3 en respondre una pregunta dirigida.",
-  "flows.actionInput.copilot.feedback.submit.verdict.hint": "Trieu bo, dolent o amb problemes.",
+  "flows.actionInput.copilot.feedback.submit.verdict.hint": "Tria bo, dolent o amb problemes.",
   "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
-    "Nom de qui demana comentaris, com ara Operacions, mostrat sense canvis a l'avís.",
+    "Nom de qui demana comentaris, com ara Operacions, mostrat tal qual a l’avís.",
   "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint":
     "Obligatori. Fi automàtica com a marca de temps Unix en mil·lisegons.",
   "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint":
     "Per defecte, fins a 3 avisos per persona. Entre totes les sol·licituds, màxim 1 al dia per persona.",
   "flows.actionInput.copilot.feedbackRequest.create.questionText.hint":
-    "Pregunta breu opcional que es mostra a l'avís.",
+    "Pregunta breu opcional que es mostra a l’avís.",
   "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint":
     "Marca Unix en mil·lisegons. Per defecte, comença ara.",
   "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint":
-    "Indiqueu els ID dels departaments que poden rebre aquesta sol·licitud de comentaris.",
+    "Indica els ID dels departaments que poden rebre aquesta sol·licitud de comentaris.",
   "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint":
-    "Indiqueu els ID dels grups que poden rebre aquesta sol·licitud de comentaris.",
+    "Indica els ID dels grups que poden rebre aquesta sol·licitud de comentaris.",
   "flows.actionInput.copilot.feedbackRequest.create.targetId.hint":
-    "Indiqueu l'ID de funció, tasca, habilitat o desplegament.",
+    "Indica l’ID de funció, tasca, habilitat o desplegament.",
   "flows.actionInput.copilot.feedbackRequest.create.targetKind.hint":
-    "Indiqueu el tipus de destinació de la sol·licitud de comentaris de nivell 3.",
+    "Indica el tipus de destinació de la sol·licitud de comentaris de nivell 3.",
   "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint":
-    "Indiqueu el nom visible de la funció d'IA o del desplegament de destinació.",
-  "flows.actionInput.copilot.feedbackRequest.dismiss.outputId.hint": "Indiqueu l'ID de la sortida d'IA.",
-  "flows.actionInput.copilot.feedbackRequest.dismiss.requestId.hint": "Indiqueu l'ID de sol·licitud de comentaris.",
-  "flows.actionInput.copilot.feedbackRequest.get.id.hint": "Indiqueu l'ID de sol·licitud de comentaris.",
+    "Indica el nom visible de la funció d’IA o del desplegament de destinació.",
+  "flows.actionInput.copilot.feedbackRequest.dismiss.outputId.hint": "Indica l’ID de la sortida d’IA.",
+  "flows.actionInput.copilot.feedbackRequest.dismiss.requestId.hint": "Indica l’ID de sol·licitud de comentaris.",
+  "flows.actionInput.copilot.feedbackRequest.get.id.hint": "Indica l’ID de sol·licitud de comentaris.",
   "flows.actionInput.copilot.feedbackRequest.list.limit.hint": "Màxim de sol·licituds per retornar.",
   "flows.actionInput.copilot.feedbackRequest.list.status.hint":
-    "Podeu filtrar per estat del cicle de vida de la sol·licitud.",
+    "Pots filtrar per estat del cicle de vida de la sol·licitud.",
   "flows.actionInput.copilot.feedbackRequest.list.targetId.hint":
-    "Podeu filtrar per ID de funció, tasca, habilitat o desplegament de destinació.",
+    "Pots filtrar per ID de funció, tasca, habilitat o desplegament de destinació.",
   "flows.actionInput.copilot.feedbackRequest.list.targetKind.hint":
-    "Indiqueu el tipus de destinació de la sol·licitud de comentaris de nivell 3.",
+    "Indica el tipus de destinació de la sol·licitud de comentaris de nivell 3.",
   "flows.actionInput.copilot.feedbackRequest.next.featureId.hint":
     "ID de funció opcional, com ara minutes, copilot o office.",
   "flows.actionInput.copilot.feedbackRequest.next.outputId.hint":
-    "Indiqueu l'ID de la sortida d'IA que s'acaba de mostrar.",
+    "Indica l’ID de la sortida d’IA que s’acaba de mostrar.",
   "flows.actionInput.copilot.feedbackRequest.next.outputKind.hint":
-    "Tipus de sortida d'IA per avaluar o registrar un senyal.",
-  "flows.actionInput.copilot.feedbackRequest.next.releaseId.hint": "ID opcional de versió o desplegament d'IA.",
-  "flows.actionInput.copilot.feedbackRequest.next.skillId.hint": "ID opcional d'habilitat d'IA.",
-  "flows.actionInput.copilot.feedbackRequest.next.taskId.hint": "ID opcional de tasca d'IA.",
+    "Tipus de sortida d’IA per avaluar o registrar un senyal.",
+  "flows.actionInput.copilot.feedbackRequest.next.releaseId.hint": "ID opcional de versió o desplegament d’IA.",
+  "flows.actionInput.copilot.feedbackRequest.next.skillId.hint": "ID opcional d’habilitat d’IA.",
+  "flows.actionInput.copilot.feedbackRequest.next.taskId.hint": "ID opcional de tasca d’IA.",
   "flows.actionInput.copilot.feedbackRequest.stop.id.hint":
-    "Indiqueu l'ID de la sol·licitud de comentaris que voleu aturar.",
+    "Indica l’ID de la sol·licitud de comentaris que vols aturar.",
   "flows.actionInput.copilot.gem.create.apps.hint":
-    "Indiqueu els ID d'aplicacions de l'espai de treball que pot usar l'assistent, com ara calendar o mail.",
+    "Indica els ID d’aplicacions de l’espai de treball que pot usar l’assistent, com ara calendar o mail.",
   "flows.actionInput.copilot.gem.create.connectorIds.hint":
-    "ID dels connectors de l'espai de treball vinculats a aquest assistent.",
-  "flows.actionInput.copilot.gem.create.description.hint": "Descriviu breument l'especialitat de l'assistent.",
+    "ID dels connectors de l’espai de treball vinculats a aquest assistent.",
+  "flows.actionInput.copilot.gem.create.description.hint": "Descriu breument l’especialitat de l’assistent.",
   "flows.actionInput.copilot.gem.create.instructions.hint":
-    "Indiqueu les instruccions del sistema que guien les respostes de l'assistent.",
-  "flows.actionInput.copilot.gem.create.name.hint": "Indiqueu el nom de l'assistent especialitzat.",
+    "Indica les instruccions del sistema que guien les respostes de l’assistent.",
+  "flows.actionInput.copilot.gem.create.name.hint": "Indica el nom de l’assistent especialitzat.",
   "flows.actionInput.copilot.gem.create.scope.hint":
-    "Ús personal per defecte. Només els administradors poden triar tota l'organització.",
+    "Ús personal per defecte. Només els administradors poden triar tota l’organització.",
   "flows.actionInput.copilot.gem.create.sourceFiles.hint": "ID dels fitxers de Drive usats com a fonts de coneixement.",
-  "flows.actionInput.copilot.gem.delete.id.hint": "ID de l'assistent personalitzat que cal suprimir.",
-  "flows.actionInput.copilot.gem.get.id.hint": "Indiqueu l'ID de l'assistent personalitzat.",
-  "flows.actionInput.copilot.gem.list.scope.hint": "Podeu filtrar per àmbit personal o d'organització.",
-  "flows.actionInput.copilot.gem.run.id.hint": "Indiqueu l'ID de l'assistent personalitzat.",
-  "flows.actionInput.copilot.gem.run.prompt.hint": "Indiqueu la pregunta o tasca per a l'assistent especialitzat.",
-  "flows.actionInput.copilot.gem.update.apps.hint": "Llista actualitzada d'ID d'aplicacions connectades.",
-  "flows.actionInput.copilot.gem.update.connectorIds.hint": "Llista actualitzada d'ID de connectors vinculats.",
-  "flows.actionInput.copilot.gem.update.description.hint": "Indiqueu la descripció actualitzada.",
-  "flows.actionInput.copilot.gem.update.id.hint": "Indiqueu l'ID de l'assistent personalitzat.",
-  "flows.actionInput.copilot.gem.update.instructions.hint": "Indiqueu les instruccions actualitzades.",
-  "flows.actionInput.copilot.gem.update.name.hint": "Indiqueu el nom actualitzat.",
-  "flows.actionInput.copilot.gem.update.sourceFiles.hint": "Llista actualitzada d'ID de fitxers de Drive adjunts.",
-  "flows.actionInput.copilot.image.edit.instructions.hint": "Descriviu com voleu modificar la imatge.",
+  "flows.actionInput.copilot.gem.delete.id.hint": "ID de l’assistent personalitzat que cal suprimir.",
+  "flows.actionInput.copilot.gem.get.id.hint": "Indica l’ID de l’assistent personalitzat.",
+  "flows.actionInput.copilot.gem.list.scope.hint": "Pots filtrar per àmbit personal o d’organització.",
+  "flows.actionInput.copilot.gem.run.id.hint": "Indica l’ID de l’assistent personalitzat.",
+  "flows.actionInput.copilot.gem.run.prompt.hint": "Indica la pregunta o tasca per a l’assistent especialitzat.",
+  "flows.actionInput.copilot.gem.update.apps.hint": "Llista actualitzada d’ID d’aplicacions connectades.",
+  "flows.actionInput.copilot.gem.update.connectorIds.hint": "Llista actualitzada d’ID de connectors vinculats.",
+  "flows.actionInput.copilot.gem.update.description.hint": "Indica la descripció actualitzada.",
+  "flows.actionInput.copilot.gem.update.id.hint": "Indica l’ID de l’assistent personalitzat.",
+  "flows.actionInput.copilot.gem.update.instructions.hint": "Indica les instruccions actualitzades.",
+  "flows.actionInput.copilot.gem.update.name.hint": "Indica el nom actualitzat.",
+  "flows.actionInput.copilot.gem.update.sourceFiles.hint": "Llista actualitzada d’ID de fitxers de Drive adjunts.",
+  "flows.actionInput.copilot.image.edit.instructions.hint": "Descriu com vols modificar la imatge.",
   "flows.actionInput.copilot.image.edit.shape.hint": "Format quadrat per defecte, també horitzontal o vertical.",
   "flows.actionInput.copilot.image.edit.sourceData.hint":
     "Imatge original opcional PNG, JPEG o WebP codificada en Base64.",
-  "flows.actionInput.copilot.image.edit.sourcePrompt.hint": "Podeu descriure la imatge original que voleu editar.",
-  "flows.actionInput.copilot.image.edit.style.hint": "Podeu indicar l'estil visual.",
-  "flows.actionInput.copilot.image.generate.prompt.hint": "Descriviu la imatge que voleu generar.",
+  "flows.actionInput.copilot.image.edit.sourcePrompt.hint": "Pots descriure la imatge original que vols editar.",
+  "flows.actionInput.copilot.image.edit.style.hint": "Pots indicar l’estil visual.",
+  "flows.actionInput.copilot.image.generate.prompt.hint": "Descriu la imatge que vols generar.",
   "flows.actionInput.copilot.image.generate.shape.hint": "Format quadrat per defecte, també horitzontal o vertical.",
-  "flows.actionInput.copilot.image.generate.style.hint": "Podeu indicar l'estil visual.",
-  "flows.actionInput.copilot.pendingchange.get.id.hint": "Indiqueu l'ID del canvi pendent.",
+  "flows.actionInput.copilot.image.generate.style.hint": "Pots indicar l’estil visual.",
+  "flows.actionInput.copilot.pendingchange.get.id.hint": "Indica l’ID del canvi pendent.",
   "flows.actionInput.copilot.pendingchange.get.includePreview.hint":
-    "Carregueu les instantànies anterior i posterior al canvi per comparar l'arbre de treball del document.",
+    "Carrega les instantànies anterior i posterior al canvi per comparar l’arbre de treball del document.",
   "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
-    "Inclou els canvis directes recents de l'assistent als documents que es poden desfer en un pas.",
+    "Inclou els canvis directes recents de l’assistent als documents que es poden desfer en un pas.",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "Per defecte retorna fins a 50 elements.",
   "flows.actionInput.copilot.pendingchange.list.statuses.hint":
     "Per defecte retorna els registres pendents i amb canvis sol·licitats.",
-  "flows.actionInput.copilot.pendingchange.list.targetId.hint": "Podeu filtrar per ID de recurs de destinació.",
+  "flows.actionInput.copilot.pendingchange.list.targetId.hint": "Pots filtrar per ID de recurs de destinació.",
   "flows.actionInput.copilot.pendingchange.list.targetKind.hint":
-    "Podeu filtrar per tipus de recurs de destinació, com ara drive.file.",
+    "Pots filtrar per tipus de recurs de destinació, com ara drive.file.",
   "flows.actionInput.copilot.place.memory.add.category.hint":
-    "Trieu què cal recordar, com ara una decisió, tasca, preferència, regla o nota.",
+    "Tria què cal recordar, com ara una decisió, tasca, preferència, regla o nota.",
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "Caducitat com a marca de temps Unix en mil·lisegons.",
   "flows.actionInput.copilot.place.memory.add.placeId.hint":
-    "Indiqueu l'ID de reunió de la sèrie o l'ID de conversa de l'espai de xat.",
-  "flows.actionInput.copilot.place.memory.add.placeKind.hint": "Trieu una sèrie de reunions o un espai de xat.",
+    "Indica l’ID de reunió de la sèrie o l’ID de conversa de l’espai de xat.",
+  "flows.actionInput.copilot.place.memory.add.placeKind.hint": "Tria una sèrie de reunions o un espai de xat.",
   "flows.actionInput.copilot.place.memory.add.sourceId.hint":
-    "ID opcional de la trucada, missatge o acta d'origen d'aquest lloc.",
-  "flows.actionInput.copilot.place.memory.add.sourceKind.hint": "Trieu trucada, missatge, acta o registre manual.",
+    "ID opcional de la trucada, missatge o acta d’origen d’aquest lloc.",
+  "flows.actionInput.copilot.place.memory.add.sourceKind.hint": "Tria trucada, missatge, acta o registre manual.",
   "flows.actionInput.copilot.place.memory.add.text.hint":
-    "Indiqueu un fet, decisió, regla o assumpte pendent que pugueu mostrar sense risc a aquest públic.",
+    "Indica un fet, decisió, regla o assumpte pendent que puguis mostrar sense risc a aquest públic.",
   "flows.actionInput.copilot.place.memory.get.id.hint":
-    "Indiqueu l'ID de la nota de memòria del lloc que voleu consultar.",
+    "Indica l’ID de la nota de memòria del lloc que vols consultar.",
   "flows.actionInput.copilot.place.memory.get.placeId.hint":
-    "Indiqueu l'ID de reunió de la sèrie o l'ID de conversa de l'espai de xat.",
-  "flows.actionInput.copilot.place.memory.get.placeKind.hint": "Trieu una sèrie de reunions o un espai de xat.",
+    "Indica l’ID de reunió de la sèrie o l’ID de conversa de l’espai de xat.",
+  "flows.actionInput.copilot.place.memory.get.placeKind.hint": "Tria una sèrie de reunions o un espai de xat.",
   "flows.actionInput.copilot.place.memory.list.category.hint":
-    "Trieu què cal recordar, com ara una decisió, tasca, preferència, regla o nota.",
-  "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "Per defecte s'exclouen les notes arxivades.",
+    "Tria què cal recordar, com ara una decisió, tasca, preferència, regla o nota.",
+  "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "Per defecte s’exclouen les notes arxivades.",
   "flows.actionInput.copilot.place.memory.list.placeId.hint":
-    "Indiqueu l'ID de reunió de la sèrie o l'ID de conversa de l'espai de xat.",
-  "flows.actionInput.copilot.place.memory.list.placeKind.hint": "Trieu una sèrie de reunions o un espai de xat.",
+    "Indica l’ID de reunió de la sèrie o l’ID de conversa de l’espai de xat.",
+  "flows.actionInput.copilot.place.memory.list.placeKind.hint": "Tria una sèrie de reunions o un espai de xat.",
   "flows.actionInput.copilot.policy.explain.capability.hint":
-    "Indiqueu l'ID de l'acció que cal invocar, com ara mail.message.send.",
+    "Indica l’ID de l’acció que cal invocar, com ara mail.message.send.",
   "flows.actionInput.copilot.process.context.currentStep.hint":
-    "Indiqueu l'ID o nom del pas actual per deduir els passos següents habituals.",
-  "flows.actionInput.copilot.process.context.departmentId.hint": "Podeu restringir per departament.",
-  "flows.actionInput.copilot.process.context.limit.hint": "Màxim de casos anteriors d'èxit confirmat per retornar.",
+    "Indica l’ID o nom del pas actual per deduir els passos següents habituals.",
+  "flows.actionInput.copilot.process.context.departmentId.hint": "Pots restringir per departament.",
+  "flows.actionInput.copilot.process.context.limit.hint": "Màxim de casos anteriors d’èxit confirmat per retornar.",
   "flows.actionInput.copilot.process.context.processId.hint":
-    "Indiqueu l'ID o nom curt del procés de negoci del catàleg.",
-  "flows.actionInput.copilot.process.context.processSlug.hint":
-    "Indiqueu el nom curt del procés de negoci del catàleg.",
+    "Indica l’ID o nom curt del procés de negoci del catàleg.",
+  "flows.actionInput.copilot.process.context.processSlug.hint": "Indica el nom curt del procés de negoci del catàleg.",
   "flows.actionInput.copilot.process.context.query.hint":
-    "Descriviu amb les vostres paraules la feina o el procés que voleu trobar.",
+    "Descriu amb les teves paraules la feina o el procés que vols trobar.",
   "flows.actionInput.copilot.research.create.apps.hint":
     "Per defecte cerca a Drive, calendari, correu, tasques i contactes.",
   "flows.actionInput.copilot.research.create.connectorIds.hint":
-    "ID opcionals dels connectors de l'espai de treball per consultar.",
+    "ID opcionals dels connectors de l’espai de treball per consultar.",
   "flows.actionInput.copilot.research.create.exportToDoc.hint":
-    "Exporteu l'informe a un document nou de Drive de la vostra propietat.",
+    "Exporta l’informe a un document nou de Drive de la teva propietat.",
   "flows.actionInput.copilot.research.create.includeConnectors.hint":
     "Per defecte inclou els connectors de CRM i codi accessibles.",
-  "flows.actionInput.copilot.research.create.query.hint": "Indiqueu la pregunta o tema de recerca.",
+  "flows.actionInput.copilot.research.create.query.hint": "Indica la pregunta o el tema de recerca.",
   "flows.actionInput.copilot.research.create.sourceFiles.hint":
-    "Trieu els fitxers de Drive per incloure. Cal accés de lectura.",
-  "flows.actionInput.copilot.research.create.title.hint": "Podeu personalitzar el títol de l'informe de recerca.",
-  "flows.actionInput.copilot.research.get.id.hint": "Indiqueu l'ID de l'informe de recerca.",
+    "Tria els fitxers de Drive que vols incloure. Cal accés de lectura.",
+  "flows.actionInput.copilot.research.create.title.hint": "Pots personalitzar el títol de l’informe de recerca.",
+  "flows.actionInput.copilot.research.get.id.hint": "Indica l’ID de l’informe de recerca.",
   "flows.actionInput.copilot.research.list.limit.hint": "Per defecte retorna fins a 20 informes.",
   "flows.actionInput.copilot.routine.mail.days.hint": "Dies locals per revisar, avui inclòs.",
-  "flows.actionInput.copilot.run.cancel.id.hint": "Indiqueu l'ID retornat en iniciar l'execució.",
-  "flows.actionInput.copilot.run.read.after.hint": "Número de l'últim esdeveniment vist.",
+  "flows.actionInput.copilot.run.cancel.id.hint": "Indica l’ID retornat en iniciar l’execució.",
+  "flows.actionInput.copilot.run.read.after.hint": "Número de l’últim esdeveniment vist.",
   "flows.actionInput.copilot.run.read.expectedFiles.label": "Fitxers esperats",
   "flows.actionInput.copilot.run.read.expectedFiles.hint":
     "Comprova els fitxers accessibles a partir de les confirmacions de desament. Omet aquest camp si només consultes el progrés.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "Quantitat mínima",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
     "Compta els elements de la pissarra, les diapositives amb contingut o els registres de la taula intel·ligent. El valor per defecte per a pissarres i presentacions és 1. Indica 0 per a un fitxer buit.",
-  "flows.actionInput.copilot.run.read.id.hint": "Indiqueu l'ID retornat en iniciar l'execució.",
-  "flows.actionInput.copilot.run.speak.id.hint": "Indiqueu l'ID retornat en iniciar l'execució.",
+  "flows.actionInput.copilot.run.read.id.hint": "Indica l’ID retornat en iniciar l’execució.",
+  "flows.actionInput.copilot.run.speak.id.hint": "Indica l’ID retornat en iniciar l’execució.",
   "flows.actionInput.copilot.run.start.attachments.hint":
-    "Adjunteu fins a 10 fitxers diferents, llegibles i sense protecció. Les imatges van al model de visió i la resta es llegeix quan cal. Incompatible amb fonts triades, dreceres d'aplicacions, ajuda de configuració i mencions.",
+    "Adjunta fins a 10 fitxers diferents, llegibles i sense protecció. Les imatges van al model de visió i la resta es llegeix quan cal. Incompatible amb fonts triades, dreceres d’aplicacions, ajuda de configuració i mencions.",
   "flows.actionInput.copilot.run.start.businessCalendar.hint":
-    "Indiqueu un calendari laboral llegible, per defecte la darrera versió. En blanc no es compten dies laborables.",
+    "Indica un calendari laboral llegible, per defecte la darrera versió. En blanc no es compten dies laborables.",
   "flows.actionInput.copilot.run.start.chatAction.hint":
-    "Llegeix només el fil o la conversa sense xifrar que trieu. Podeu incloure adjunts llegibles o resumir només els missatges sense llegir. No envia respostes.",
+    "Llegeix només el fil o la conversa sense xifrar que triïs. Pots incloure adjunts llegibles o resumir només els missatges sense llegir. No envia respostes.",
   "flows.actionInput.copilot.run.start.context.adminContext.hint":
-    "Indiqueu la pàgina activa de la consola d'administració i les dades del principal, paràmetre, incident, alerta i files seleccionats.",
+    "Indica la pàgina activa de la consola d’administració i les dades del subjecte, paràmetre, incident, alerta i files seleccionats.",
   "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.copilot.run.start.context.hint":
-    "Indiqueu el contingut obert segons el protocol de context de l'aplicació. El servidor el torna a validar.",
+    "Indica el contingut obert segons el protocol de context de l’aplicació. El servidor el torna a validar.",
   "flows.actionInput.copilot.run.start.context.resources.item.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.copilot.run.start.context.schemaVersion.option.1": "Versió 1",
   "flows.actionInput.copilot.run.start.context.selection.hint":
-    "Indiqueu la selecció en el format de l'aplicació d'origen.",
+    "Indica la selecció en el format de l’aplicació d’origen.",
   "flows.actionInput.copilot.run.start.context.viewState.hint":
-    "Indiqueu el contingut visible en el format de l'aplicació d'origen.",
+    "Indica el contingut visible en el format de l’aplicació d’origen.",
   "flows.actionInput.copilot.run.start.docAction.hint":
-    "Resumiu el document, corregiu o reescriviu la selecció. Per a diverses referències indiqueu documents natius llegibles en ordre, de 2 a 20 a Drive. El resum integrat usa la revisió confirmada. Confirmeu la inserció a part.",
+    "Resumeix el document, corregeix o reescriu la selecció. Per a diverses referències indica documents natius llegibles en ordre, de 2 a 20 a Drive. El resum integrat usa la revisió confirmada. Confirma la inserció a part.",
   "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
-    "Primer dia de setmana només per a aquesta tasca, de dilluns (1) a diumenge (7). Per defecte, segons la vostra regió.",
+    "Primer dia de setmana només per a aquesta tasca, de dilluns (1) a diumenge (7). Per defecte, segons la teva regió.",
   "flows.actionInput.copilot.run.start.input.hint":
-    "Text per defecte. La transcripció de veu es tracta com el text escrit i només se n'indica l'origen.",
+    "Text per defecte. La transcripció de veu es tracta com el text escrit i només se n’indica l’origen.",
   "flows.actionInput.copilot.run.start.input.label": "Mètode d’entrada",
   "flows.actionInput.copilot.run.start.language.hint":
-    "Indiqueu l'etiqueta BCP 47 de l'idioma de resposta. Per defecte, el del perfil o, si no, el de la pregunta.",
+    "Indica l’etiqueta BCP 47 de l’idioma de resposta. Per defecte, el del perfil o, si no, el de la pregunta.",
   "flows.actionInput.copilot.run.start.mailAction.hint":
     "Només permet llegir la conversa triada o desar un esborrany de resposta. No es pot enviar ni usar altres eines.",
   "flows.actionInput.copilot.run.start.pinContext.hint":
-    "Conserveu les referències verificades d'aquest torn per a preguntes posteriors sense desar seleccions ni l'estat de l'editor.",
+    "Conserva les referències verificades d’aquest torn per a preguntes posteriors sense desar seleccions ni l’estat de l’editor.",
   "flows.actionInput.copilot.run.start.session.hint":
-    "Indiqueu l'ID anterior per continuar la conversa. Si és buit o no existeix, se'n crea una de nova.",
+    "Indica l’ID anterior per continuar la conversa. Si és buit o no existeix, se’n crea una de nova.",
   "flows.actionInput.copilot.run.start.starterAction.label": "Acció de la pàgina",
   "flows.actionInput.copilot.run.start.starterAction.hint": "Ajuda o consulta de només lectura per a aquesta pàgina.",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "Ajuda de l’aplicació actual",
@@ -2250,129 +2239,129 @@ export default {
   "flows.actionInput.copilot.run.start.sheetAction.hint":
     "Resumeix el full actiu, explica la selecció o afegeix una fila de totals.",
   "flows.actionInput.copilot.run.start.skills.hint":
-    "Indiqueu els ID de les vostres habilitats actives o esmenteu-les amb @ a la instrucció. La resta s'ometen.",
+    "Indica els ID de les teves habilitats actives o esmenta-les amb @ a la instrucció. La resta s’ometen.",
   "flows.actionInput.copilot.run.start.slideAction.hint":
     "Usa només la diapositiva actual, el títol desat o el quadre de text seleccionat per resumir, suggerir canvis o crear un punt per paràgraf sense editar directament.",
   "flows.actionInput.copilot.run.start.sourceSelection.hint":
-    "Les preguntes privades només consulten projectes, comptes externs i tipus de font de l'espai triats. Useu els ID exactes de automation.connection.operations i knowledge.source.list.",
+    "Les preguntes privades només consulten projectes, comptes externs i tipus de font de l’espai triats. Usa els ID exactes de automation.connection.operations i knowledge.source.list.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
-    "Indiqueu la versió d'autorització mostrada en triar el compte. Si ha canviat, es rebutja l'acció.",
+    "Indica la versió d’autorització mostrada en triar el compte. Si ha canviat, es rebutja l’acció.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
-    "Incloeu només les fonts enllaçades des d'aquest moment. Feu servir una marca de temps Unix en mil·lisegons.",
+    "Inclou només les fonts enllaçades des d’aquest moment. Fes servir una marca de temps Unix en mil·lisegons.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "Vinculat des de",
   "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
-    "Resumiu un sol adjunt amb el lector natiu. Ometeu el context de l'aplicació i altres dreceres.",
+    "Resumeix un sol adjunt amb el lector natiu. Omet el context de l’aplicació i altres dreceres.",
   "flows.actionInput.copilot.run.start.timeZone.hint":
-    "Fus horari IANA només per a aquesta tasca. Per defecte, el vostre.",
+    "Fus horari IANA només per a aquesta tasca. Per defecte, el teu.",
   "flows.actionInput.copilot.session.list.limit.hint": "Màxim de 30 per defecte.",
   "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
-    "En torns amb fonts triades només retorna la instrucció i l'estat. Podeu consultar a part la resposta actual i les cites.",
+    "En torns amb fonts triades només retorna la instrucció i l’estat. Pots consultar a part la resposta actual i les cites.",
   "flows.actionInput.copilot.session.read.id.hint": "ID de la conversa.",
   "flows.actionInput.copilot.session.remove.id.hint": "ID de la conversa.",
   "flows.actionInput.copilot.skill.roles.role.hint":
-    "Filtreu per amfitrió de reunió o agent d'espai. Per defecte, tots dos.",
+    "Filtra per amfitrió de reunió o agent d’espai. Per defecte, tots dos.",
   "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
-    "Indiqueu un calendari laboral llegible, per defecte la darrera versió. En blanc no es compten dies laborables.",
+    "Indica un calendari laboral llegible, per defecte la darrera versió. En blanc no es compten dies laborables.",
   "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
-    "Primer dia de setmana només per a aquesta tasca, de dilluns (1) a diumenge (7). Per defecte, segons la vostra regió.",
+    "Primer dia de setmana només per a aquesta tasca, de dilluns (1) a diumenge (7). Per defecte, segons la teva regió.",
   "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
-    "Fixeu el mínim de dies de la primera setmana de l'any només per a aquesta resposta.",
-  "flows.actionInput.copilot.time.resolve.text.hint": "Indiqueu el text per llegir, com ara una instrucció.",
+    "Fixa el mínim de dies de la primera setmana de l’any només per a aquesta resposta.",
+  "flows.actionInput.copilot.time.resolve.text.hint": "Indica el text per llegir, com ara una instrucció.",
   "flows.actionInput.copilot.time.resolve.timeZone.hint":
-    "Fus horari IANA només per a aquesta tasca. Per defecte, el vostre.",
+    "Fus horari IANA només per a aquesta tasca. Per defecte, el teu.",
   "flows.actionInput.copilot.wake.preview.concurrency.hint":
-    "Podeu ajustar la concurrència de la cua per organització d'1 a 64.",
+    "Pots ajustar la concurrència de la cua per organització d’1 a 64.",
   "flows.actionInput.copilot.wake.preview.scope.hint":
-    "Trieu l'àmbit de la previsualització. Per defecte, l'organització.",
-  "flows.actionInput.copilot.wake.preview.targetId.hint": "Si l'àmbit és un departament o grup, indiqueu-ne l'ID.",
+    "Tria l’àmbit de la previsualització. Per defecte, l’organització.",
+  "flows.actionInput.copilot.wake.preview.targetId.hint": "Si l’àmbit és un departament o grup, indica’n l’ID.",
   "flows.actionInput.copilot.wake.preview.wakeMinutes.hint":
-    "Interval d'activació proactiva proposat, d'1 a 1440 minuts.",
-  "flows.actionInput.drive.access.request.id.hint": "Obteniu de l'enllaç l'ID del fitxer, carpeta o unitat compartida.",
+    "Interval d’activació proactiva proposat, d’1 a 1440 minuts.",
+  "flows.actionInput.drive.access.request.id.hint": "Obtén de l’enllaç l’ID del fitxer, carpeta o unitat compartida.",
   "flows.actionInput.drive.access.request.message.hint": "Missatge breu per a qui aprova la sol·licitud.",
   "flows.actionInput.drive.access.request.role.hint": "Permís sol·licitat, lector per defecte.",
   "flows.actionInput.drive.access.request.targetWorkspace.hint":
-    "ID opcional d'organització de destinació per a sol·licituds d'accés entre organitzacions.",
+    "ID opcional d’organització de destinació per a sol·licituds d’accés entre organitzacions.",
   "flows.actionInput.drive.ai.organize.apply.confirm.hint":
-    "Confirmeu per aplicar els moviments i canvis d'etiquetes de la previsualització.",
+    "Confirma per aplicar els moviments i canvis d’etiquetes de la previsualització.",
   "flows.actionInput.drive.ai.organize.apply.planId.hint":
-    "Indiqueu el planId retornat per la previsualització de l'organització.",
+    "Indica el planId retornat per la previsualització de l’organització.",
   "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint":
-    "Podeu aplicar el pla només a alguns fitxers de la previsualització.",
+    "Pots aplicar el pla només a alguns fitxers de la previsualització.",
   "flows.actionInput.drive.ai.organize.preview.folderId.hint":
-    "Sense fitxers triats, indiqueu l'ID de la carpeta per organitzar. null és l'arrel de La meva unitat.",
-  "flows.actionInput.drive.ai.organize.preview.instructions.hint": "Podeu explicar com organitzar els fitxers.",
-  "flows.actionInput.drive.approval.cancel.id.hint": "ID de la sol·licitud d'aprovació pendent per cancel·lar.",
+    "Sense fitxers triats, indica l’ID de la carpeta per organitzar. null és l’arrel de La meva unitat.",
+  "flows.actionInput.drive.ai.organize.preview.instructions.hint": "Pots explicar com organitzar els fitxers.",
+  "flows.actionInput.drive.approval.cancel.id.hint": "ID de la sol·licitud d’aprovació pendent per cancel·lar.",
   "flows.actionInput.drive.approval.cancel.reason.hint": "Motiu de cancel·lació opcional.",
   "flows.actionInput.drive.approval.decide.comment.hint": "Comentari opcional del revisor.",
-  "flows.actionInput.drive.approval.decide.decision.hint": "Trieu si voleu aprovar o rebutjar.",
+  "flows.actionInput.drive.approval.decide.decision.hint": "Tria si vols aprovar o rebutjar.",
   "flows.actionInput.drive.approval.decide.expectedVersion.hint":
-    "Versió revisada del fitxer opcional. Si n'hi ha una de més recent, es rebutja l'acció amb conflicte 409.",
-  "flows.actionInput.drive.approval.decide.id.hint": "ID de sol·licitud d'aprovació del fitxer.",
-  "flows.actionInput.drive.approval.decide.stepId.hint": "Podeu indicar l'ID del pas si participeu en diversos.",
-  "flows.actionInput.drive.approval.get.id.hint": "ID de sol·licitud d'aprovació del fitxer.",
-  "flows.actionInput.drive.approval.list.fileId.hint": "Filtreu les aprovacions per ID de fitxer.",
-  "flows.actionInput.drive.approval.list.limit.hint": "Màxim de sol·licituds d'aprovació per retornar.",
+    "Versió revisada del fitxer opcional. Si n’hi ha una de més recent, es rebutja l’acció amb conflicte 409.",
+  "flows.actionInput.drive.approval.decide.id.hint": "ID de sol·licitud d’aprovació del fitxer.",
+  "flows.actionInput.drive.approval.decide.stepId.hint": "Pots indicar l’ID del pas si participes en diversos.",
+  "flows.actionInput.drive.approval.get.id.hint": "ID de sol·licitud d’aprovació del fitxer.",
+  "flows.actionInput.drive.approval.list.fileId.hint": "Filtra les aprovacions per ID de fitxer.",
+  "flows.actionInput.drive.approval.list.limit.hint": "Màxim de sol·licituds d’aprovació per retornar.",
   "flows.actionInput.drive.approval.list.role.hint":
-    "Trieu sol·licituds que he fet, pendents de la meva decisió o que ja he resolt.",
+    "Tria sol·licituds que he fet, pendents de la meva decisió o que ja he resolt.",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "Pendent de la meva revisió",
   "flows.actionInput.drive.approval.list.role.option.decided": "Tramitades per mi",
   "flows.actionInput.drive.approval.list.role.option.requested": "Les meves sol·licituds",
   "flows.actionInput.drive.approval.list.status.hint": "Filtre opcional per estat.",
-  "flows.actionInput.drive.approval.request.approvers.hint": "Indiqueu els aprovadors en ordre d'aprovació.",
+  "flows.actionInput.drive.approval.request.approvers.hint": "Indica els aprovadors en ordre d’aprovació.",
   "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint":
-    "Per a cap de departament o rol, podeu indicar el departament. Per defecte, el principal del sol·licitant.",
+    "Per a cap de departament o rol, pots indicar el departament. Per defecte, el principal del sol·licitant.",
   "flows.actionInput.drive.approval.request.approvers.item.email.hint":
-    "Per a una persona externa, indiqueu el seu correu electrònic.",
-  "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "Si trieu un grup, indiqueu-ne l'ID.",
+    "Per a una persona externa, indica el seu correu electrònic.",
+  "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "Si tries un grup, indica’n l’ID.",
   "flows.actionInput.drive.approval.request.approvers.item.kind.hint":
-    "Trieu usuari, grup, superior, cap de departament, rol o persona externa.",
+    "Tria usuari, grup, responsable, cap de departament, rol o persona externa.",
   "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "Responsable directe",
   "flows.actionInput.drive.approval.request.approvers.item.level.hint":
-    "Per a un superior, indiqueu el nivell jeràrquic. El valor per defecte 1 és el superior directe.",
+    "Per a un responsable, indica el nivell jeràrquic. El valor per defecte 1 és el responsable directe.",
   "flows.actionInput.drive.approval.request.approvers.item.level.label": "Nivell jeràrquic del responsable",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "Nom visible opcional de la persona externa.",
   "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
     "Exigeix que tots els aprovadors acceptin. Si no, n'hi ha prou amb un.",
   "flows.actionInput.drive.approval.request.approvers.item.roleId.hint":
-    "Si trieu un rol, indiqueu-ne l'ID a l'organització.",
-  "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "Si trieu un usuari, indiqueu-ne l'ID.",
+    "Si tries un rol, indica’n l’ID a l’organització.",
+  "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "Si tries un usuari, indica’n l’ID.",
   "flows.actionInput.drive.approval.request.approvers.itemHint":
-    "Trieu un usuari concret, grup, superior directe, cap de departament, rol de l'organització o correu extern.",
+    "Tria un usuari concret, grup, responsable directe, cap de departament, rol de l’organització o correu extern.",
   "flows.actionInput.drive.approval.request.attachmentIds.hint":
-    "Afegiu fitxers de Drive com a suport sense canviar el fitxer enviat a aprovació ni la versió.",
+    "Afegeix fitxers de Drive com a suport sense canviar el fitxer enviat a aprovació ni la versió.",
   "flows.actionInput.drive.approval.request.attachmentIds.label": "Identificadors dels fitxers adjunts",
   "flows.actionInput.drive.approval.request.categoryId.hint":
-    "Trieu una categoria de negoci activa de la llista de categories d'aprovació.",
+    "Tria una categoria de negoci activa de la llista de categories d’aprovació.",
   "flows.actionInput.drive.approval.request.categoryId.label": "Identificador de categoria empresarial",
   "flows.actionInput.drive.approval.request.dueAt.hint": "Venciment com a marca de temps Unix en mil·lisegons.",
   "flows.actionInput.drive.approval.request.fileId.hint": "ID del fitxer per enviar a aprovació.",
   "flows.actionInput.drive.approval.request.lockOnRequest.hint": "Bloqueja el fitxer en enviar-lo a aprovació.",
   "flows.actionInput.drive.approval.request.message.hint": "Nota opcional per als aprovadors.",
   "flows.actionInput.drive.approval.request.mode.hint":
-    "Per defecte s’avisa tots els aprovadors alhora. També podeu triar l’aprovació seqüencial.",
-  "flows.actionInput.drive.approval.request.relatedRequestIds.hint": "Vinculeu sol·licituds d’aprovació anteriors.",
+    "Per defecte s’avisa tots els aprovadors alhora. També pots triar l’aprovació seqüencial.",
+  "flows.actionInput.drive.approval.request.relatedRequestIds.hint": "Vincula sol·licituds d’aprovació anteriors.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.label":
     "Identificadors de sol·licituds d’aprovació vinculades",
-  "flows.actionInput.drive.draft.copy.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.draft.copy.name.hint": "Indiqueu el nom de la còpia.",
-  "flows.actionInput.drive.draft.discard.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.draft.get.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.draft.copy.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.draft.copy.name.hint": "Indica el nom de la còpia.",
+  "flows.actionInput.drive.draft.discard.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.draft.get.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
   "flows.actionInput.drive.draft.keep.base.hint":
-    "Si la coneixeu, indiqueu la revisió del fitxer en començar a editar-lo.",
+    "Si la coneixes, indica la revisió del fitxer en començar a editar-lo.",
   "flows.actionInput.drive.draft.keep.content.hint":
-    "Indiqueu el contingut de l’editor. Per als documents de l’Office, feu servir la instantània d’Univer desada per l’editor.",
-  "flows.actionInput.drive.draft.keep.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.draft.keep.preview.hint": "Extraieu unes línies de text per mostrar-les a la targeta.",
+    "Indica el contingut de l’editor. Per als documents de l’Office, fes servir la instantània d’Univer desada per l’editor.",
+  "flows.actionInput.drive.draft.keep.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.draft.keep.preview.hint": "Extreu unes línies de text per mostrar-les a la targeta.",
   "flows.actionInput.drive.draft.keep.reason.hint":
-    "El motiu per defecte és que s’ha actualitzat el fitxer. També podeu indicar errors repetits en desar.",
+    "El motiu per defecte és que s’ha actualitzat el fitxer. També pots indicar errors repetits en desar.",
   "flows.actionInput.drive.draft.keep.reason.option.conflict": "Conflicte de versions",
   "flows.actionInput.drive.draft.keep.reason.option.failed": "No s’ha pogut desar",
-  "flows.actionInput.drive.draft.list.id.hint": "Mostreu només l’esborrany d’aquest fitxer.",
+  "flows.actionInput.drive.draft.list.id.hint": "Mostra només l’esborrany d’aquest fitxer.",
   "flows.actionInput.drive.drive.storage.get.id.hint": "ID de la unitat compartida.",
   "flows.actionInput.drive.file.access.check.files.hint": "Llista d’ID dels fitxers que cal enviar.",
   "flows.actionInput.drive.file.access.check.recipients.hint": "Persones i grups que veuran els fitxers.",
-  "flows.actionInput.drive.file.access.check.recipients.item.id.hint": "Indiqueu l’ID de l’usuari o del grup.",
-  "flows.actionInput.drive.file.access.check.recipients.item.kind.hint": "Trieu un usuari o un grup.",
+  "flows.actionInput.drive.file.access.check.recipients.item.id.hint": "Indica l’ID de l’usuari o del grup.",
+  "flows.actionInput.drive.file.access.check.recipients.item.kind.hint": "Tria un usuari o un grup.",
   "flows.actionInput.drive.file.copy.expectedKind.hint":
     "En confirmar la còpia, el tipus del fitxer d’origen ha de coincidir amb aquest valor.",
   "flows.actionInput.drive.file.copy.id.hint": "ID del fitxer que cal copiar.",
@@ -2384,202 +2373,193 @@ export default {
   "flows.actionInput.drive.file.label.set.id.hint": "ID del fitxer o de la carpeta de Drive.",
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID de la definició de l’etiqueta de classificació activa.",
   "flows.actionInput.drive.file.label.set.values.hint":
-    "Introduïu els valors fent servir com a claus els ID de camp declarats.",
-  "flows.actionInput.drive.file.list.folder.hint": "Mostreu només els fitxers directament dins d’aquesta carpeta.",
+    "Introdueix els valors fent servir com a claus els ID de camp declarats.",
+  "flows.actionInput.drive.file.list.folder.hint": "Mostra només els fitxers directament dins d’aquesta carpeta.",
   "flows.actionInput.drive.file.list.ids.hint":
     "Llegeix només aquests fitxers, sense incloure els que no pots veure o són a la paperera.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID del camp declarat a l’etiqueta.",
   "flows.actionInput.drive.file.list.labelField.hint":
-    "Combineu el filtre amb l’ID de l’etiqueta per cercar un valor de camp exacte.",
+    "Combina el filtre amb l’ID de l’etiqueta per cercar un valor de camp exacte.",
   "flows.actionInput.drive.file.list.labelField.value.hint":
     "El tipus i el valor del camp han de coincidir exactament.",
-  "flows.actionInput.drive.file.list.labelId.hint": "Filtreu els fitxers per ID d’etiqueta de classificació.",
+  "flows.actionInput.drive.file.list.labelId.hint": "Filtra els fitxers per ID d’etiqueta de classificació.",
   "flows.actionInput.drive.file.lock.id.hint": "ID del fitxer que cal bloquejar.",
-  "flows.actionInput.drive.file.lock.reason.hint": "Podeu indicar el motiu del bloqueig.",
+  "flows.actionInput.drive.file.lock.reason.hint": "Pots indicar el motiu del bloqueig.",
   "flows.actionInput.drive.file.move.batch.folder.hint":
     "ID de la carpeta o unitat compartida de destinació, o null per a l’arrel d’Els meus fitxers.",
   "flows.actionInput.drive.file.part.fromimage.id.hint":
-    "Obteniu l’ID del fitxer o de la carpeta de la llista de fitxers.",
+    "Obtén l’ID del fitxer o de la carpeta de la llista de fitxers.",
   "flows.actionInput.drive.file.part.fromimage.source.hint":
-    "Obteniu l’ID del fitxer o de la carpeta de la llista de fitxers.",
-  "flows.actionInput.drive.file.part.get.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.file.part.get.name.hint": "Obteniu el nom de la llista de components del fitxer.",
-  "flows.actionInput.drive.file.part.list.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.file.part.put.data.hint": "Introduïu el contingut codificat en Base64.",
+    "Obtén l’ID del fitxer o de la carpeta de la llista de fitxers.",
+  "flows.actionInput.drive.file.part.get.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.file.part.get.name.hint": "Obtén el nom de la llista de components del fitxer.",
+  "flows.actionInput.drive.file.part.list.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.file.part.put.data.hint": "Introdueix el contingut codificat en Base64.",
   "flows.actionInput.drive.file.part.put.fileName.hint": "Nom original del fitxer que es conserva amb el contingut.",
-  "flows.actionInput.drive.file.part.put.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.file.part.put.mediaType.hint": "Indiqueu el tipus de mitjà del contingut.",
-  "flows.actionInput.drive.file.read.id.hint": "Obteniu l’ID del fitxer o de la carpeta de la llista de fitxers.",
-  "flows.actionInput.drive.file.restore.id.hint": "Indiqueu l’ID del fitxer o de la carpeta de la paperera.",
+  "flows.actionInput.drive.file.part.put.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.file.part.put.mediaType.hint": "Indica el tipus de mitjà del contingut.",
+  "flows.actionInput.drive.file.read.id.hint": "Obtén l’ID del fitxer o de la carpeta de la llista de fitxers.",
+  "flows.actionInput.drive.file.restore.id.hint": "Indica l’ID del fitxer o de la carpeta de la paperera.",
   "flows.actionInput.drive.file.search.collation.hint":
-    "Indiqueu l’etiqueta d’idioma per ordenar, com ara zh-CN. Per defecte s’utilitza l’idioma de la interfície.",
+    "Indica l’etiqueta d’idioma per ordenar, com ara zh-CN. Per defecte s’utilitza l’idioma de la interfície.",
   "flows.actionInput.drive.file.search.collation.label": "Llengua d’ordenació",
   "flows.actionInput.drive.file.search.cursor.hint":
-    "Introduïu el nextCursor de la pàgina anterior sense modificar-lo.",
+    "Introdueix el nextCursor de la pàgina anterior sense modificar-lo.",
   "flows.actionInput.drive.file.search.folder.hint":
-    "Indiqueu l’ID de la carpeta o unitat compartida, o null per a l’arrel. Ometeu-lo per cercar a tot arreu.",
+    "Indica l’ID de la carpeta o unitat compartida, o null per a l’arrel. Omet-lo per cercar a tot arreu.",
   "flows.actionInput.drive.file.search.labelField.fieldId.hint": "ID del camp declarat a l’etiqueta.",
   "flows.actionInput.drive.file.search.labelField.hint":
-    "Combineu el filtre amb l’ID de l’etiqueta per cercar un valor de camp exacte.",
+    "Combina el filtre amb l’ID de l’etiqueta per cercar un valor de camp exacte.",
   "flows.actionInput.drive.file.search.labelField.value.hint":
     "El tipus i el valor del camp han de coincidir exactament.",
   "flows.actionInput.drive.file.search.labelId.hint":
-    "Retorneu només fitxers amb l’etiqueta de classificació indicada de l’organització.",
+    "Retorna només fitxers amb l’etiqueta de classificació indicada de l’organització.",
   "flows.actionInput.drive.file.search.language.hint":
     "Idioma de cerca si no es pot deduir de l’escriptura. Per defecte s’utilitza el de la interfície.",
   "flows.actionInput.drive.file.search.limit.hint": "Màxim de fitxers retornats, 100 per defecte.",
-  "flows.actionInput.drive.file.search.location.hint":
-    "Trieu Els meus fitxers, Compartit amb mi o Unitats compartides.",
+  "flows.actionInput.drive.file.search.location.hint": "Tria Els meus fitxers, Compartit amb mi o Unitats compartides.",
   "flows.actionInput.drive.file.search.location.label": "Àmbit de cerca",
   "flows.actionInput.drive.file.search.modifiedAfter.hint":
     "Modificats aquest dia o després en el fus horari indicat, amb format YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.modifiedBefore.hint":
     "Modificats abans d’aquest dia en el fus horari indicat, amb format YYYY-MM-DD.",
-  "flows.actionInput.drive.file.search.notOwner.hint": "Excloeu els fitxers del propietari indicat.",
+  "flows.actionInput.drive.file.search.notOwner.hint": "Exclou els fitxers del propietari indicat.",
   "flows.actionInput.drive.file.search.order.hint":
     "Per defecte, noms en ordre ascendent i canvis del més recent al més antic.",
   "flows.actionInput.drive.file.search.order.label": "Ordre de classificació",
-  "flows.actionInput.drive.file.search.owner.hint": "Indiqueu l’ID del propietari, o me si sou vós.",
+  "flows.actionInput.drive.file.search.owner.hint": "Indica l’ID del propietari, o me si ets tu.",
   "flows.actionInput.drive.file.search.q.hint":
-    "Escriviu paraules del nom i poseu les frases entre cometes dobles. Feu servir filtres com type:, owner:, after:, before:, is:, in:, title:, label: i dates en format YYYY-MM-DD. Els filtres desconeguts es cerquen com a text.",
+    "Escriu paraules del nom i posa les frases entre cometes dobles. Fes servir filtres com type:, owner:, after:, before:, is:, in:, title:, label: i dates en format YYYY-MM-DD. Els filtres desconeguts es cerquen com a text.",
   "flows.actionInput.drive.file.search.q.label": "Consulta de cerca",
-  "flows.actionInput.drive.file.search.query.hint": "Cerqueu per nom. Deixeu-ho en blanc per mostrar tots els fitxers.",
+  "flows.actionInput.drive.file.search.query.hint": "Cerca per nom. Deixa-ho en blanc per mostrar tots els fitxers.",
   "flows.actionInput.drive.file.search.query.label": "Criteris de cerca",
   "flows.actionInput.drive.file.search.sort.hint": "Per defecte s’ordena per nom.",
   "flows.actionInput.drive.file.search.source.hint":
-    "Cerqueu només fitxers dels quals pugueu veure l’historial d’enviament a l’aplicació indicada.",
-  "flows.actionInput.drive.file.search.starred.hint": "Retorneu només els fitxers que heu destacat.",
+    "Cerca només fitxers dels quals puguis veure l’historial d’enviament a l’aplicació indicada.",
+  "flows.actionInput.drive.file.search.starred.hint": "Retorna només els fitxers que has destacat.",
   "flows.actionInput.drive.file.search.timeZone.hint":
-    "Feu servir un fus horari IANA. Per defecte s’utilitza el vostre o, si manca, UTC.",
-  "flows.actionInput.drive.file.search.trashed.hint": "Mostreu només fitxers de la paperera. Per defecte s’exclouen.",
+    "Fes servir un fus horari IANA. Per defecte s’utilitza el teu o, si manca, UTC.",
+  "flows.actionInput.drive.file.search.trashed.hint": "Mostra només fitxers de la paperera. Per defecte s’exclouen.",
   "flows.actionInput.drive.file.search.type.hint":
-    "Filtreu per tipus. Els fitxers pujats es classifiquen per l’editor que els obre. Per exemple, XLSX és un full de càlcul.",
-  "flows.actionInput.drive.file.sent.list.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.file.space.free.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.file.space.get.id.hint": "Obteniu l’ID del fitxer de la llista de fitxers.",
-  "flows.actionInput.drive.file.trash.id.hint": "Obteniu l’ID del fitxer o de la carpeta de la llista de fitxers.",
+    "Filtra per tipus. Els fitxers pujats es classifiquen per l’editor que els obre. Per exemple, XLSX és un full de càlcul.",
+  "flows.actionInput.drive.file.sent.list.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.file.space.free.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.file.space.get.id.hint": "Obtén l’ID del fitxer de la llista de fitxers.",
+  "flows.actionInput.drive.file.trash.id.hint": "Obtén l’ID del fitxer o de la carpeta de la llista de fitxers.",
   "flows.actionInput.drive.file.unlock.id.hint": "ID del fitxer que cal desbloquejar.",
   "flows.actionInput.drive.file.unlock.reason.hint":
     "El motiu del desbloqueig es desa al registre d’auditoria i a l’historial d’aprovacions.",
   "flows.actionInput.drive.file.update.folder.hint":
-    "Indiqueu l’ID de la carpeta o unitat compartida de destinació, o null per a l’arrel.",
-  "flows.actionInput.drive.file.update.id.hint": "Obteniu l’ID del fitxer o de la carpeta de la llista de fitxers.",
-  "flows.actionInput.drive.file.update.name.hint": "Indiqueu el nom nou.",
-  "flows.actionInput.drive.file.update.starred.hint": "Indiqueu si voleu destacar-lo.",
+    "Indica l’ID de la carpeta o unitat compartida de destinació, o null per a l’arrel.",
+  "flows.actionInput.drive.file.update.id.hint": "Obtén l’ID del fitxer o de la carpeta de la llista de fitxers.",
+  "flows.actionInput.drive.file.update.name.hint": "Indica el nom nou.",
+  "flows.actionInput.drive.file.update.starred.hint": "Indica si vols destacar-lo.",
   "flows.actionInput.drive.file.versions.id.hint": "ID del fitxer de Drive.",
   "flows.actionInput.drive.folder.create.folder.hint":
-    "Indiqueu l’ID de la carpeta o unitat compartida de destinació. Deixeu-ho en blanc per crear l’element a l’arrel.",
+    "Indica l’ID de la carpeta o unitat compartida de destinació. Deixa-ho en blanc per crear l’element a l’arrel.",
   "flows.actionInput.drive.folder.create.folder.label": "Ubicació de desament",
-  "flows.actionInput.drive.folder.create.name.hint": "Doneu nom a l’element nou.",
+  "flows.actionInput.drive.folder.create.name.hint": "Dona nom a l’element nou.",
   "flows.actionInput.drive.folder.create.name.label": "Nom",
-  "flows.actionInput.drive.folder.create.project.hint":
-    "Trieu «Sí» per crear una unitat compartida al nivell superior.",
+  "flows.actionInput.drive.folder.create.project.hint": "Tria «Sí» per crear una unitat compartida al nivell superior.",
   "flows.actionInput.drive.folder.create.project.label": "Crea una unitat compartida",
   "flows.actionInput.drive.label.definition.list.includeArchived.hint":
     "Per defecte s’exclouen les definicions d’etiquetes arxivades.",
   "flows.actionInput.drive.pdf.ask.id.hint": "ID del fitxer PDF de Drive.",
-  "flows.actionInput.drive.pdf.ask.language.hint": "Podeu indicar l’etiqueta BCP 47 de l’idioma de resposta.",
-  "flows.actionInput.drive.pdf.ask.mode.hint": "Trieu entre respondre una pregunta i generar un resum.",
+  "flows.actionInput.drive.pdf.ask.language.hint": "Pots indicar l’etiqueta BCP 47 de l’idioma de resposta.",
+  "flows.actionInput.drive.pdf.ask.mode.hint": "Tria entre respondre una pregunta i generar un resum.",
   "flows.actionInput.drive.pdf.ask.question.hint":
-    "Escriviu una pregunta sobre el PDF. Deixeu-ho en blanc per obtenir un resum.",
+    "Escriu una pregunta sobre el PDF. Deixa-ho en blanc per obtenir un resum.",
   "flows.actionInput.drive.pdf.read.id.hint": "ID del fitxer PDF de Drive.",
   "flows.actionInput.drive.pdf.read.maxPages.hint": "Per defecte es llegeixen fins a 200 pàgines.",
-  "flows.actionInput.drive.pdf.spoken.folder.hint": "Podeu indicar una carpeta de destinació en desar a Drive.",
+  "flows.actionInput.drive.pdf.spoken.folder.hint": "Pots indicar una carpeta de destinació en desar a Drive.",
   "flows.actionInput.drive.pdf.spoken.id.hint": "ID del fitxer PDF de Drive.",
   "flows.actionInput.drive.pdf.spoken.saveToDrive.hint":
-    "Deseu el resum d’àudio a la carpeta del PDF o, si és de només lectura, a La meva unitat.",
+    "Desa el resum d’àudio a la carpeta del PDF o, si és de només lectura, a La meva unitat.",
   "flows.actionInput.drive.source.browse.folder.hint":
-    "Indiqueu el camí de la carpeta d’origen, com ara Reports/2026. Per defecte s’utilitza l’arrel accessible.",
+    "Indica el camí de la carpeta d’origen, com ara Reports/2026. Per defecte s’utilitza l’arrel accessible.",
   "flows.actionInput.drive.source.browse.provider.hint":
-    "Indiqueu l’identificador del Nextcloud de la llista d’orígens (nextcloud).",
+    "Indica l’identificador del Nextcloud de la llista d’orígens (nextcloud).",
   "flows.actionInput.drive.source.mount.openWith.hint":
-    "Trieu l’editor per obrir el fitxer en mode de només lectura. Per defecte es mostra com un fitxer pujat normal.",
-  "flows.actionInput.drive.source.mount.path.hint": "Indiqueu el camí del fitxer retornat en explorar l’origen.",
+    "Tria l’editor per obrir el fitxer en mode de només lectura. Per defecte es mostra com un fitxer pujat normal.",
+  "flows.actionInput.drive.source.mount.path.hint": "Indica el camí del fitxer retornat en explorar l’origen.",
   "flows.actionInput.drive.source.mount.provider.hint":
-    "Indiqueu l’identificador del Nextcloud de la llista d’orígens (nextcloud).",
-  "flows.actionInput.drive.source.unmount.id.hint": "Obteniu l’ID del fitxer muntat de la llista de fitxers.",
+    "Indica l’identificador del Nextcloud de la llista d’orígens (nextcloud).",
+  "flows.actionInput.drive.source.unmount.id.hint": "Obtén l’ID del fitxer muntat de la llista de fitxers.",
   "flows.actionInput.forms.ai.draft.create.hint":
-    "Creeu immediatament el formulari i la taula intel·ligent vinculada a Drive.",
-  "flows.actionInput.forms.ai.draft.folder.hint":
-    "Si es crea immediatament, podeu indicar l’ID de la carpeta de Drive.",
-  "flows.actionInput.forms.ai.draft.language.hint":
-    "Podeu indicar l’etiqueta de l’idioma de destinació, com ara zh-CN.",
-  "flows.actionInput.forms.ai.draft.prompt.hint": "Descriviu el formulari o qüestionari que voleu preparar.",
+    "Crea immediatament el formulari i la taula intel·ligent vinculada a Drive.",
+  "flows.actionInput.forms.ai.draft.folder.hint": "Si es crea immediatament, pots indicar l’ID de la carpeta de Drive.",
+  "flows.actionInput.forms.ai.draft.language.hint": "Pots indicar l’etiqueta de l’idioma de destinació, com ara zh-CN.",
+  "flows.actionInput.forms.ai.draft.prompt.hint": "Descriu el formulari o qüestionari que vols preparar.",
   "flows.actionInput.forms.ai.draft.quiz.hint":
-    "Genereu un qüestionari avaluable amb puntuacions i respostes correctes.",
+    "Genera un qüestionari avaluable amb puntuacions i respostes correctes.",
   "flows.actionInput.forms.ai.suggest.formId.hint":
-    "Indiqueu l’ID del formulari per al qual voleu suggeriments de preguntes o opcions.",
-  "flows.actionInput.forms.ai.suggest.goal.hint":
-    "Podeu descriure l’objectiu o el públic de les preguntes addicionals.",
+    "Indica l’ID del formulari per al qual vols suggeriments de preguntes o opcions.",
+  "flows.actionInput.forms.ai.suggest.goal.hint": "Pots descriure l’objectiu o el públic de les preguntes addicionals.",
   "flows.actionInput.forms.ai.suggest.questionId.hint":
-    "Indiqueu l’ID d’una pregunta de selecció única, múltiple o desplegable per suggerir només opcions noves, sense crear preguntes.",
-  "flows.actionInput.forms.ai.summarize.formId.hint":
-    "Indiqueu l’ID del formulari del qual voleu resumir les respostes.",
+    "Indica l’ID d’una pregunta de selecció única, múltiple o desplegable per suggerir només opcions noves, sense crear preguntes.",
+  "flows.actionInput.forms.ai.summarize.formId.hint": "Indica l’ID del formulari del qual vols resumir les respostes.",
   "flows.actionInput.forms.form.create.baseFileId.hint":
-    "Podeu indicar l’ID del fitxer de taula intel·ligent existent que voleu vincular.",
+    "Pots indicar l’ID del fitxer de taula intel·ligent existent que vols vincular.",
   "flows.actionInput.forms.form.create.description.hint":
-    "Podeu afegir una descripció del formulari per als enquestats.",
+    "Pots afegir una descripció del formulari per als enquestats.",
   "flows.actionInput.forms.form.create.folder.hint":
-    "Podeu triar la carpeta on crear el formulari i la taula intel·ligent vinculada.",
+    "Pots triar la carpeta on crear el formulari i la taula intel·ligent vinculada.",
   "flows.actionInput.forms.form.create.fromAiDraft.hint":
-    "En crear el formulari a partir d’un esborrany d’IA acceptat, registreu l’ajuda de la IA.",
+    "En crear el formulari a partir d’un esborrany d’IA acceptat, registra l’ajuda de la IA.",
   "flows.actionInput.forms.form.create.fromAiDraft.label": "Crea a partir d’un esborrany d’IA",
   "flows.actionInput.forms.form.create.postSubmit.hint":
-    "Podeu configurar el missatge de confirmació, l’enviament d’una còpia de les respostes i l’opció de tornar a respondre.",
-  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "Indiqueu si s’accepten respostes noves.",
+    "Pots configurar el missatge de confirmació, l’enviament d’una còpia de les respostes i l’opció de tornar a respondre.",
+  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "Indica si s’accepten respostes noves.",
   "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
-    "Permeteu que els usuaris amb sessió iniciada editin la resposta abans del tancament o del bloqueig de notes.",
+    "Permet que els usuaris amb sessió iniciada editin la resposta abans del tancament o del bloqueig de notes.",
   "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
     "Els membres amb sessió iniciada responen anònimament. HMAC-SHA256 evita enviaments duplicats.",
-  "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "Si trieu departaments, indiqueu quins.",
+  "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "Si tries departaments, indica quins.",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "Indica els ID de grup en triar grups.",
   "flows.actionInput.forms.form.create.publishing.audience.kind.hint":
-    "Trieu organització, usuaris, grups, rols de l’organització, departaments o públic.",
+    "Tria organització, usuaris, grups, rols de l’organització, departaments o públic.",
   "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint":
-    "Si trieu rols de l’organització, indiqueu els ID dels rols funcionals.",
+    "Si tries rols de l’organització, indica els ID dels rols funcionals.",
   "flows.actionInput.forms.form.create.publishing.audience.userIds.hint":
-    "Si trieu usuaris, indiqueu els ID dels membres.",
+    "Si tries usuaris, indica els ID dels membres.",
   "flows.actionInput.forms.form.create.publishing.closingAt.hint":
     "Marca de temps Unix en mil·lisegons del tancament automàtic del formulari i el bloqueig dels registres.",
   "flows.actionInput.forms.form.create.publishing.collectIdentity.hint":
-    "Trieu identitat verificada, introduïda per l’enquestat o sense recollida.",
+    "Tria identitat verificada, introduïda per l’enquestat o sense recollida.",
   "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint":
     "Una sola resposta per persona. Cal iniciar la sessió.",
   "flows.actionInput.forms.form.create.publishing.maxResponses.hint":
-    "Deixeu de recollir respostes quan s’arribi a aquesta quantitat.",
+    "Deixa de recollir respostes quan s’arribi a aquesta quantitat.",
   "flows.actionInput.forms.form.create.publishing.notifyOwners.hint":
-    "Envieu una notificació a l’espai de treball al propietari del formulari amb cada resposta nova.",
+    "Envia una notificació a l’espai de treball al propietari del formulari amb cada resposta nova.",
   "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
-    "Indiqueu els ID de les preguntes visibles permeses als enllaços preemplenats.",
+    "Indica els ID de les preguntes visibles permeses als enllaços preemplenats.",
   "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint":
-    "Barregeu l’ordre de les preguntes per a cada enquestat.",
-  "flows.actionInput.forms.form.create.questions.hint": "Podeu predefinir preguntes dels 19 tipus admesos.",
-  "flows.actionInput.forms.form.create.questions.item.allowOther.hint":
-    "Permeteu triar «Altres» i escriure text lliure.",
+    "Barreja l’ordre de les preguntes per a cada enquestat.",
+  "flows.actionInput.forms.form.create.questions.hint": "Pots predefinir preguntes dels 19 tipus admesos.",
+  "flows.actionInput.forms.form.create.questions.item.allowOther.hint": "Permet triar «Altres» i escriure text lliure.",
   "flows.actionInput.forms.form.create.questions.item.attachments.hint":
-    "Indiqueu l’ID i el nom del fitxer de Drive. Adjuntar-lo no en canvia els permisos de compartició.",
+    "Indica l’ID i el nom del fitxer de Drive. Adjuntar-lo no en canvia els permisos de compartició.",
   "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint":
-    "Indiqueu l’ID del camp vinculat de la taula intel·ligent.",
+    "Indica l’ID del camp vinculat de la taula intel·ligent.",
   "flows.actionInput.forms.form.create.questions.item.currencyCode.hint":
-    "Feu servir el codi de moneda ISO de 3 lletres per a preguntes de divisa.",
-  "flows.actionInput.forms.form.create.questions.item.description.hint": "Podeu afegir un text d’ajuda.",
+    "Fes servir el codi de moneda ISO de 3 lletres per a preguntes de divisa.",
+  "flows.actionInput.forms.form.create.questions.item.description.hint": "Pots afegir un text d’ajuda.",
   "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint":
-    "Doneu format a la descripció línia per línia, amb llistes numerades o amb pics si voleu.",
+    "Dona format a la descripció línia per línia, amb llistes numerades o amb pics si vols.",
   "flows.actionInput.forms.form.create.questions.item.gridColumns.hint":
-    "Indiqueu les columnes de la graella de selecció única o múltiple.",
+    "Indica les columnes de la graella de selecció única o múltiple.",
   "flows.actionInput.forms.form.create.questions.item.gridRows.hint":
-    "Indiqueu les files de la graella de selecció única o múltiple.",
-  "flows.actionInput.forms.form.create.questions.item.id.hint": "Indiqueu un ID estable per a la pregunta.",
+    "Indica les files de la graella de selecció única o múltiple.",
+  "flows.actionInput.forms.form.create.questions.item.id.hint": "Indica un ID estable per a la pregunta.",
   "flows.actionInput.forms.form.create.questions.item.image.hint":
-    "Indiqueu el text alternatiu de la imatge de la pregunta i un URL HTTP(S) o URL de dades de mapa de bits. Les imatges de les opcions fan servir el mateix format.",
-  "flows.actionInput.forms.form.create.questions.item.includeTime.hint":
-    "Indiqueu si la pregunta de data inclou l’hora.",
-  "flows.actionInput.forms.form.create.questions.item.includeYear.hint":
-    "Indiqueu si la pregunta de data inclou l’any.",
+    "Indica el text alternatiu de la imatge de la pregunta i un URL HTTP(S) o URL de dades de mapa de bits. Les imatges de les opcions fan servir el mateix format.",
+  "flows.actionInput.forms.form.create.questions.item.includeTime.hint": "Indica si la pregunta de data inclou l’hora.",
+  "flows.actionInput.forms.form.create.questions.item.includeYear.hint": "Indica si la pregunta de data inclou l’any.",
   "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint":
     "ID de la columna que rep l’import de cada fila recalculat pel servidor.",
   "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint":
-    "Definiu les columnes de la pregunta de taula de partides.",
+    "Defineix les columnes de la pregunta de taula de partides.",
   "flows.actionInput.forms.form.create.questions.item.lineItemCurrency.hint":
     "Codi de moneda del total de les partides.",
   "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint":
@@ -2587,166 +2567,161 @@ export default {
   "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint":
     "ID de la columna de preu unitari per calcular l’import de la fila.",
   "flows.actionInput.forms.form.create.questions.item.linkedField.hint":
-    "Vinculeu el camp existent indicat sense canviar el nom, el tipus ni les opcions de la columna.",
+    "Vincula el camp existent indicat sense canviar el nom, el tipus ni les opcions de la columna.",
   "flows.actionInput.forms.form.create.questions.item.options.hint":
-    "Indiqueu les opcions de les preguntes de selecció única, múltiple o desplegable.",
+    "Indica les opcions de les preguntes de selecció única, múltiple o desplegable.",
   "flows.actionInput.forms.form.create.questions.item.order.hint":
-    "Definiu l’ordre de visualització dins de la secció.",
+    "Defineix l’ordre de visualització dins de la secció.",
   "flows.actionInput.forms.form.create.questions.item.quiz.hint":
-    "Configureu la puntuació, les respostes correctes, els comentaris i la qualificació manual.",
-  "flows.actionInput.forms.form.create.questions.item.ratingIcon.hint": "Trieu la icona de valoració.",
+    "Configura la puntuació, les respostes correctes, els comentaris i la qualificació manual.",
+  "flows.actionInput.forms.form.create.questions.item.ratingIcon.hint": "Tria la icona de valoració.",
   "flows.actionInput.forms.form.create.questions.item.ratingMax.hint": "Per defecte, un màxim de 5 estrelles.",
   "flows.actionInput.forms.form.create.questions.item.required.hint":
-    "Indiqueu si és obligatori respondre en arribar a aquesta secció.",
-  "flows.actionInput.forms.form.create.questions.item.scaleMax.hint": "Definiu el límit superior de l’escala lineal.",
+    "Indica si és obligatori respondre en arribar a aquesta secció.",
+  "flows.actionInput.forms.form.create.questions.item.scaleMax.hint": "Defineix el límit superior de l’escala lineal.",
   "flows.actionInput.forms.form.create.questions.item.scaleMaxLabel.hint":
-    "Indiqueu l’etiqueta del valor màxim de l’escala.",
-  "flows.actionInput.forms.form.create.questions.item.scaleMin.hint": "Definiu el límit inferior de l’escala lineal.",
+    "Indica l’etiqueta del valor màxim de l’escala.",
+  "flows.actionInput.forms.form.create.questions.item.scaleMin.hint": "Defineix el límit inferior de l’escala lineal.",
   "flows.actionInput.forms.form.create.questions.item.scaleMinLabel.hint":
-    "Indiqueu l’etiqueta del valor mínim de l’escala.",
+    "Indica l’etiqueta del valor mínim de l’escala.",
   "flows.actionInput.forms.form.create.questions.item.sectionId.hint": "ID de la secció que conté la pregunta.",
   "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint":
-    "Indiqueu si es barreja l’ordre de les opcions per als enquestats.",
-  "flows.actionInput.forms.form.create.questions.item.title.hint": "Introduïu el text de la pregunta.",
+    "Indica si es barreja l’ordre de les opcions per als enquestats.",
+  "flows.actionInput.forms.form.create.questions.item.title.hint": "Introdueix el text de la pregunta.",
   "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
-    "Indiqueu per línia la posició final no inclosa de cada fragment en unitats de codi UTF-16. Podeu fer servir negreta, cursiva, subratllat i enllaços HTTP(S).",
-  "flows.actionInput.forms.form.create.questions.item.type.hint": "Trieu entre els 19 tipus de pregunta admesos.",
+    "Indica per línia la posició final no inclosa de cada fragment en unitats de codi UTF-16. Pots fer servir negreta, cursiva, subratllat i enllaços HTTP(S).",
+  "flows.actionInput.forms.form.create.questions.item.type.hint": "Tria entre els 19 tipus de pregunta admesos.",
   "flows.actionInput.forms.form.create.questions.item.validation.hint":
-    "Podeu limitar valors, longitud, format, nombre de seleccions o fitxers i fer servir expressions regulars.",
+    "Pots limitar valors, longitud, format, nombre de seleccions o fitxers i fer servir expressions regulars.",
   "flows.actionInput.forms.form.create.quizConfig.hint":
-    "Podeu activar el qüestionari, triar com publicar les notes i mostrar les preguntes fallades, les respostes correctes i els punts.",
-  "flows.actionInput.forms.form.create.sections.hint": "Podeu predefinir seccions i regles de ramificació.",
+    "Pots activar el qüestionari, triar com publicar les notes i mostrar les preguntes fallades, les respostes correctes i els punts.",
+  "flows.actionInput.forms.form.create.sections.hint": "Pots predefinir seccions i regles de ramificació.",
   "flows.actionInput.forms.form.create.sections.item.attachments.hint":
-    "Indiqueu l’ID i el nom del fitxer de Drive. Adjuntar-lo no en canvia els permisos de compartició.",
-  "flows.actionInput.forms.form.create.sections.item.description.hint": "Podeu afegir una descripció de la secció.",
+    "Indica l’ID i el nom del fitxer de Drive. Adjuntar-lo no en canvia els permisos de compartició.",
+  "flows.actionInput.forms.form.create.sections.item.description.hint": "Pots afegir una descripció de la secció.",
   "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint":
-    "Doneu format a la descripció línia per línia, amb llistes numerades o amb pics si voleu.",
-  "flows.actionInput.forms.form.create.sections.item.id.hint": "Indiqueu un ID únic per a la secció.",
+    "Dona format a la descripció línia per línia, amb llistes numerades o amb pics si vols.",
+  "flows.actionInput.forms.form.create.sections.item.id.hint": "Indica un ID únic per a la secció.",
   "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint":
     "Títols, descripcions, imatges o vídeos només per a la maquetació.",
-  "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint":
-    "Trieu el tipus de destinació de la branca.",
+  "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "Tria el tipus de destinació de la branca.",
   "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint":
-    "Per fer un salt, indiqueu l’ID de la secció de destinació.",
+    "Per fer un salt, indica l’ID de la secció de destinació.",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "L’ordre de visualització comença a 0.",
   "flows.actionInput.forms.form.create.sections.item.title.hint":
     "Títol de la secció que es mostra a la part superior de la pàgina.",
   "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
-    "Indiqueu per línia la posició final no inclosa de cada fragment en unitats de codi UTF-16. Podeu fer servir negreta, cursiva, subratllat i enllaços HTTP(S).",
+    "Indica per línia la posició final no inclosa de cada fragment en unitats de codi UTF-16. Pots fer servir negreta, cursiva, subratllat i enllaços HTTP(S).",
   "flows.actionInput.forms.form.create.tableId.hint":
-    "Podeu indicar l’ID o el nom de la taula dins de la taula intel·ligent.",
+    "Pots indicar l’ID o el nom de la taula dins de la taula intel·ligent.",
   "flows.actionInput.forms.form.create.templateId.hint":
-    "Podeu triar l’ID d’una plantilla inicial de la llista de plantilles.",
+    "Pots triar l’ID d’una plantilla inicial de la llista de plantilles.",
   "flows.actionInput.forms.form.create.theme.hint":
-    "Configureu els colors del tema, la imatge de capçalera, el format i els adjunts. Trieu per separat la lletra i la mida del títol, les preguntes i el cos del text.",
-  "flows.actionInput.forms.form.create.title.hint": "Indiqueu el títol del formulari nou.",
+    "Configura els colors del tema, la imatge de capçalera, el format i els adjunts. Tria per separat la lletra i la mida del títol, les preguntes i el cos del text.",
+  "flows.actionInput.forms.form.create.title.hint": "Indica el títol del formulari nou.",
   "flows.actionInput.forms.form.delete.id.hint": "ID del formulari que cal suprimir.",
   "flows.actionInput.forms.form.fields.baseFileId.hint":
-    "Indiqueu l’ID del fitxer d’una taula intel·ligent que pugueu editar.",
-  "flows.actionInput.forms.form.fields.tableId.hint":
-    "Indiqueu l’ID de la taula. Deixeu-ho en blanc per usar la primera.",
-  "flows.actionInput.forms.form.get.id.hint": "Obteniu l’ID del formulari o del fitxer de la llista corresponent.",
-  "flows.actionInput.forms.form.list.status.hint": "Podeu filtrar per esborrany, publicat o tancat.",
-  "flows.actionInput.forms.form.publish.audience.departments.hint": "Si trieu departaments, indiqueu quins.",
+    "Indica l’ID del fitxer d’una taula intel·ligent que puguis editar.",
+  "flows.actionInput.forms.form.fields.tableId.hint": "Indica l’ID de la taula. Deixa-ho en blanc per usar la primera.",
+  "flows.actionInput.forms.form.get.id.hint": "Obtén l’ID del formulari o del fitxer de la llista corresponent.",
+  "flows.actionInput.forms.form.list.status.hint": "Pots filtrar per esborrany, publicat o tancat.",
+  "flows.actionInput.forms.form.publish.audience.departments.hint": "Si tries departaments, indica quins.",
   "flows.actionInput.forms.form.publish.audience.groupIds.hint": "Indica els ID de grup en triar grups.",
   "flows.actionInput.forms.form.publish.audience.kind.hint":
-    "Trieu organització, usuaris, grups, rols de l’organització, departaments o públic.",
+    "Tria organització, usuaris, grups, rols de l’organització, departaments o públic.",
   "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint":
-    "Si trieu rols de l’organització, indiqueu els ID dels rols funcionals.",
-  "flows.actionInput.forms.form.publish.audience.userIds.hint": "Si trieu usuaris, indiqueu els ID dels membres.",
+    "Si tries rols de l’organització, indica els ID dels rols funcionals.",
+  "flows.actionInput.forms.form.publish.audience.userIds.hint": "Si tries usuaris, indica els ID dels membres.",
   "flows.actionInput.forms.form.publish.id.hint": "ID del formulari que cal publicar.",
-  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "Indiqueu si s’accepten respostes noves.",
+  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "Indica si s’accepten respostes noves.",
   "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
-    "Permeteu que els usuaris amb sessió iniciada editin la resposta abans del tancament o del bloqueig de notes.",
+    "Permet que els usuaris amb sessió iniciada editin la resposta abans del tancament o del bloqueig de notes.",
   "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
     "Els membres amb sessió iniciada responen anònimament. HMAC-SHA256 evita enviaments duplicats.",
-  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "Si trieu departaments, indiqueu quins.",
+  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "Si tries departaments, indica quins.",
   "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "Indica els ID de grup en triar grups.",
   "flows.actionInput.forms.form.publish.publishing.audience.kind.hint":
-    "Trieu organització, usuaris, grups, rols de l’organització, departaments o públic.",
+    "Tria organització, usuaris, grups, rols de l’organització, departaments o públic.",
   "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint":
-    "Si trieu rols de l’organització, indiqueu els ID dels rols funcionals.",
+    "Si tries rols de l’organització, indica els ID dels rols funcionals.",
   "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint":
-    "Si trieu usuaris, indiqueu els ID dels membres.",
+    "Si tries usuaris, indica els ID dels membres.",
   "flows.actionInput.forms.form.publish.publishing.closingAt.hint":
     "Marca de temps Unix en mil·lisegons del tancament automàtic del formulari i el bloqueig dels registres.",
   "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint":
-    "Trieu identitat verificada, introduïda per l’enquestat o sense recollida.",
+    "Tria identitat verificada, introduïda per l’enquestat o sense recollida.",
   "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint":
     "Una sola resposta per persona. Cal iniciar la sessió.",
   "flows.actionInput.forms.form.publish.publishing.maxResponses.hint":
-    "Deixeu de recollir respostes quan s’arribi a aquesta quantitat.",
+    "Deixa de recollir respostes quan s’arribi a aquesta quantitat.",
   "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint":
-    "Envieu una notificació a l’espai de treball al propietari del formulari amb cada resposta nova.",
+    "Envia una notificació a l’espai de treball al propietari del formulari amb cada resposta nova.",
   "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
-    "Indiqueu els ID de les preguntes visibles permeses als enllaços preemplenats.",
+    "Indica els ID de les preguntes visibles permeses als enllaços preemplenats.",
   "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint":
-    "Barregeu l’ordre de les preguntes per a cada enquestat.",
+    "Barreja l’ordre de les preguntes per a cada enquestat.",
   "flows.actionInput.forms.form.unpublish.id.hint": "ID del formulari que cal despublicar o tancar.",
   "flows.actionInput.forms.form.unpublish.lockRecords.hint":
     "En tancar, els registres enviats a la taula intel·ligent queden per defecte en mode de només lectura.",
   "flows.actionInput.forms.form.unpublish.status.hint": "Per defecte passa a «Tancat».",
-  "flows.actionInput.forms.form.update.description.hint": "Indiqueu la descripció actualitzada del formulari.",
+  "flows.actionInput.forms.form.update.description.hint": "Indica la descripció actualitzada del formulari.",
   "flows.actionInput.forms.form.update.expectedVersion.hint":
-    "Podeu indicar l’última versió llegida per detectar canvis simultanis.",
-  "flows.actionInput.forms.form.update.id.hint": "Indiqueu l’ID del formulari que voleu actualitzar.",
+    "Pots indicar l’última versió llegida per detectar canvis simultanis.",
+  "flows.actionInput.forms.form.update.id.hint": "Indica l’ID del formulari que vols actualitzar.",
   "flows.actionInput.forms.form.update.postSubmit.hint":
-    "Indiqueu la configuració actualitzada de confirmació després de l’enviament.",
-  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "Indiqueu si s’accepten respostes noves.",
+    "Indica la configuració actualitzada de confirmació després de l’enviament.",
+  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "Indica si s’accepten respostes noves.",
   "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
-    "Permeteu que els usuaris amb sessió iniciada editin la resposta abans del tancament o del bloqueig de notes.",
+    "Permet que els usuaris amb sessió iniciada editin la resposta abans del tancament o del bloqueig de notes.",
   "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
     "Els membres amb sessió iniciada responen anònimament. HMAC-SHA256 evita enviaments duplicats.",
-  "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "Si trieu departaments, indiqueu quins.",
+  "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "Si tries departaments, indica quins.",
   "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "Indica els ID de grup en triar grups.",
   "flows.actionInput.forms.form.update.publishing.audience.kind.hint":
-    "Trieu organització, usuaris, grups, rols de l’organització, departaments o públic.",
+    "Tria organització, usuaris, grups, rols de l’organització, departaments o públic.",
   "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint":
-    "Si trieu rols de l’organització, indiqueu els ID dels rols funcionals.",
+    "Si tries rols de l’organització, indica els ID dels rols funcionals.",
   "flows.actionInput.forms.form.update.publishing.audience.userIds.hint":
-    "Si trieu usuaris, indiqueu els ID dels membres.",
+    "Si tries usuaris, indica els ID dels membres.",
   "flows.actionInput.forms.form.update.publishing.closingAt.hint":
     "Marca de temps Unix en mil·lisegons del tancament automàtic del formulari i el bloqueig dels registres.",
   "flows.actionInput.forms.form.update.publishing.collectIdentity.hint":
-    "Trieu identitat verificada, introduïda per l’enquestat o sense recollida.",
+    "Tria identitat verificada, introduïda per l’enquestat o sense recollida.",
   "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint":
     "Una sola resposta per persona. Cal iniciar la sessió.",
   "flows.actionInput.forms.form.update.publishing.maxResponses.hint":
-    "Deixeu de recollir respostes quan s’arribi a aquesta quantitat.",
+    "Deixa de recollir respostes quan s’arribi a aquesta quantitat.",
   "flows.actionInput.forms.form.update.publishing.notifyOwners.hint":
-    "Envieu una notificació a l’espai de treball al propietari del formulari amb cada resposta nova.",
+    "Envia una notificació a l’espai de treball al propietari del formulari amb cada resposta nova.",
   "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
-    "Indiqueu els ID de les preguntes visibles permeses als enllaços preemplenats.",
+    "Indica els ID de les preguntes visibles permeses als enllaços preemplenats.",
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint":
-    "Barregeu l’ordre de les preguntes per a cada enquestat.",
+    "Barreja l’ordre de les preguntes per a cada enquestat.",
   "flows.actionInput.forms.form.update.questions.hint":
     "Les preguntes actualitzades es corresponen una a una amb els camps de la taula intel·ligent.",
-  "flows.actionInput.forms.form.update.questions.item.allowOther.hint":
-    "Permeteu triar «Altres» i escriure text lliure.",
+  "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "Permet triar «Altres» i escriure text lliure.",
   "flows.actionInput.forms.form.update.questions.item.attachments.hint":
-    "Indiqueu l’ID i el nom del fitxer de Drive. Adjuntar-lo no en canvia els permisos de compartició.",
+    "Indica l’ID i el nom del fitxer de Drive. Adjuntar-lo no en canvia els permisos de compartició.",
   "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint":
-    "Indiqueu l’ID del camp vinculat de la taula intel·ligent.",
+    "Indica l’ID del camp vinculat de la taula intel·ligent.",
   "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
-    "Feu servir el codi de moneda ISO de 3 lletres per a preguntes de divisa.",
-  "flows.actionInput.forms.form.update.questions.item.description.hint": "Podeu afegir un text d’ajuda.",
+    "Fes servir el codi de moneda ISO de 3 lletres per a preguntes de divisa.",
+  "flows.actionInput.forms.form.update.questions.item.description.hint": "Pots afegir un text d’ajuda.",
   "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint":
-    "Doneu format a la descripció línia per línia, amb llistes numerades o amb pics si voleu.",
+    "Dona format a la descripció línia per línia, amb llistes numerades o amb pics si vols.",
   "flows.actionInput.forms.form.update.questions.item.gridColumns.hint":
-    "Indiqueu les columnes de la graella de selecció única o múltiple.",
+    "Indica les columnes de la graella de selecció única o múltiple.",
   "flows.actionInput.forms.form.update.questions.item.gridRows.hint":
-    "Indiqueu les files de la graella de selecció única o múltiple.",
-  "flows.actionInput.forms.form.update.questions.item.id.hint": "Indiqueu un ID estable per a la pregunta.",
+    "Indica les files de la graella de selecció única o múltiple.",
+  "flows.actionInput.forms.form.update.questions.item.id.hint": "Indica un ID estable per a la pregunta.",
   "flows.actionInput.forms.form.update.questions.item.image.hint":
-    "Indiqueu el text alternatiu de la imatge de la pregunta i un URL HTTP(S) o URL de dades de mapa de bits. Les imatges de les opcions fan servir el mateix format.",
-  "flows.actionInput.forms.form.update.questions.item.includeTime.hint":
-    "Indiqueu si la pregunta de data inclou l’hora.",
-  "flows.actionInput.forms.form.update.questions.item.includeYear.hint":
-    "Indiqueu si la pregunta de data inclou l’any.",
+    "Indica el text alternatiu de la imatge de la pregunta i un URL HTTP(S) o URL de dades de mapa de bits. Les imatges de les opcions fan servir el mateix format.",
+  "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "Indica si la pregunta de data inclou l’hora.",
+  "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "Indica si la pregunta de data inclou l’any.",
   "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
     "ID de la columna que rep l’import de cada fila recalculat pel servidor.",
   "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint":
-    "Definiu les columnes de la pregunta de taula de partides.",
+    "Defineix les columnes de la pregunta de taula de partides.",
   "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint":
     "Codi de moneda del total de les partides.",
   "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint":
@@ -2754,92 +2729,89 @@ export default {
   "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint":
     "ID de la columna de preu unitari per calcular l’import de la fila.",
   "flows.actionInput.forms.form.update.questions.item.linkedField.hint":
-    "Vinculeu el camp existent indicat sense canviar el nom, el tipus ni les opcions de la columna.",
+    "Vincula el camp existent indicat sense canviar el nom, el tipus ni les opcions de la columna.",
   "flows.actionInput.forms.form.update.questions.item.options.hint":
-    "Indiqueu les opcions de les preguntes de selecció única, múltiple o desplegable.",
+    "Indica les opcions de les preguntes de selecció única, múltiple o desplegable.",
   "flows.actionInput.forms.form.update.questions.item.order.hint":
-    "Definiu l’ordre de visualització dins de la secció.",
+    "Defineix l’ordre de visualització dins de la secció.",
   "flows.actionInput.forms.form.update.questions.item.quiz.hint":
-    "Configureu la puntuació, les respostes correctes, els comentaris i la qualificació manual.",
-  "flows.actionInput.forms.form.update.questions.item.ratingIcon.hint": "Trieu la icona de valoració.",
+    "Configura la puntuació, les respostes correctes, els comentaris i la qualificació manual.",
+  "flows.actionInput.forms.form.update.questions.item.ratingIcon.hint": "Tria la icona de valoració.",
   "flows.actionInput.forms.form.update.questions.item.ratingMax.hint": "Per defecte, un màxim de 5 estrelles.",
   "flows.actionInput.forms.form.update.questions.item.required.hint":
-    "Indiqueu si és obligatori respondre en arribar a aquesta secció.",
-  "flows.actionInput.forms.form.update.questions.item.scaleMax.hint": "Definiu el límit superior de l’escala lineal.",
+    "Indica si és obligatori respondre en arribar a aquesta secció.",
+  "flows.actionInput.forms.form.update.questions.item.scaleMax.hint": "Defineix el límit superior de l’escala lineal.",
   "flows.actionInput.forms.form.update.questions.item.scaleMaxLabel.hint":
-    "Indiqueu l’etiqueta del valor màxim de l’escala.",
-  "flows.actionInput.forms.form.update.questions.item.scaleMin.hint": "Definiu el límit inferior de l’escala lineal.",
+    "Indica l’etiqueta del valor màxim de l’escala.",
+  "flows.actionInput.forms.form.update.questions.item.scaleMin.hint": "Defineix el límit inferior de l’escala lineal.",
   "flows.actionInput.forms.form.update.questions.item.scaleMinLabel.hint":
-    "Indiqueu l’etiqueta del valor mínim de l’escala.",
+    "Indica l’etiqueta del valor mínim de l’escala.",
   "flows.actionInput.forms.form.update.questions.item.sectionId.hint": "ID de la secció que conté la pregunta.",
   "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint":
-    "Indiqueu si es barreja l’ordre de les opcions per als enquestats.",
-  "flows.actionInput.forms.form.update.questions.item.title.hint": "Introduïu el text de la pregunta.",
+    "Indica si es barreja l’ordre de les opcions per als enquestats.",
+  "flows.actionInput.forms.form.update.questions.item.title.hint": "Introdueix el text de la pregunta.",
   "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
-    "Indiqueu per línia la posició final no inclosa de cada fragment en unitats de codi UTF-16. Podeu fer servir negreta, cursiva, subratllat i enllaços HTTP(S).",
-  "flows.actionInput.forms.form.update.questions.item.type.hint": "Trieu entre els 19 tipus de pregunta admesos.",
+    "Indica per línia la posició final no inclosa de cada fragment en unitats de codi UTF-16. Pots fer servir negreta, cursiva, subratllat i enllaços HTTP(S).",
+  "flows.actionInput.forms.form.update.questions.item.type.hint": "Tria entre els 19 tipus de pregunta admesos.",
   "flows.actionInput.forms.form.update.questions.item.validation.hint":
-    "Podeu limitar valors, longitud, format, nombre de seleccions o fitxers i fer servir expressions regulars.",
-  "flows.actionInput.forms.form.update.quizConfig.hint": "Indiqueu la configuració actualitzada del qüestionari.",
-  "flows.actionInput.forms.form.update.sections.hint": "Indiqueu les seccions i regles de ramificació en el nou ordre.",
+    "Pots limitar valors, longitud, format, nombre de seleccions o fitxers i fer servir expressions regulars.",
+  "flows.actionInput.forms.form.update.quizConfig.hint": "Indica la configuració actualitzada del qüestionari.",
+  "flows.actionInput.forms.form.update.sections.hint": "Indica les seccions i regles de ramificació en el nou ordre.",
   "flows.actionInput.forms.form.update.sections.item.attachments.hint":
-    "Indiqueu l’ID i el nom del fitxer de Drive. Adjuntar-lo no en canvia els permisos de compartició.",
-  "flows.actionInput.forms.form.update.sections.item.description.hint": "Podeu afegir una descripció de la secció.",
+    "Indica l’ID i el nom del fitxer de Drive. Adjuntar-lo no en canvia els permisos de compartició.",
+  "flows.actionInput.forms.form.update.sections.item.description.hint": "Pots afegir una descripció de la secció.",
   "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint":
-    "Doneu format a la descripció línia per línia, amb llistes numerades o amb pics si voleu.",
-  "flows.actionInput.forms.form.update.sections.item.id.hint": "Indiqueu un ID únic per a la secció.",
+    "Dona format a la descripció línia per línia, amb llistes numerades o amb pics si vols.",
+  "flows.actionInput.forms.form.update.sections.item.id.hint": "Indica un ID únic per a la secció.",
   "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint":
     "Títols, descripcions, imatges o vídeos només per a la maquetació.",
-  "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint":
-    "Trieu el tipus de destinació de la branca.",
+  "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "Tria el tipus de destinació de la branca.",
   "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint":
-    "Per fer un salt, indiqueu l’ID de la secció de destinació.",
+    "Per fer un salt, indica l’ID de la secció de destinació.",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "L’ordre de visualització comença a 0.",
   "flows.actionInput.forms.form.update.sections.item.title.hint":
     "Títol de la secció que es mostra a la part superior de la pàgina.",
   "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
-    "Indiqueu per línia la posició final no inclosa de cada fragment en unitats de codi UTF-16. Podeu fer servir negreta, cursiva, subratllat i enllaços HTTP(S).",
+    "Indica per línia la posició final no inclosa de cada fragment en unitats de codi UTF-16. Pots fer servir negreta, cursiva, subratllat i enllaços HTTP(S).",
   "flows.actionInput.forms.form.update.theme.hint":
     "Configura colors, imatge de capçalera, format i adjunts. Tria font i mida per separat per al títol, les preguntes i el cos.",
   "flows.actionInput.forms.form.update.title.hint": "Títol nou del formulari.",
   "flows.actionInput.forms.quiz.grade.grades.hint":
-    "Indiqueu els punts i, si voleu, un comentari per ID de pregunta. No supereu la puntuació màxima de la pregunta.",
+    "Indica els punts i, si vols, un comentari per ID de pregunta. No superis la puntuació màxima de la pregunta.",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint":
-    "Publiqueu la nota immediatament per a l’enquestat i envieu-li una notificació.",
+    "Publica la nota immediatament per a l’enquestat i envia-li una notificació.",
   "flows.actionInput.forms.quiz.grade.responseId.hint":
-    "Indiqueu l’ID de la resposta al qüestionari que voleu qualificar.",
-  "flows.actionInput.forms.quiz.release.formId.hint":
-    "Indiqueu l’ID del qüestionari del qual voleu publicar les notes.",
+    "Indica l’ID de la resposta al qüestionari que vols qualificar.",
+  "flows.actionInput.forms.quiz.release.formId.hint": "Indica l’ID del qüestionari del qual vols publicar les notes.",
   "flows.actionInput.forms.quiz.release.responseIds.hint":
-    "Podeu indicar ID de respostes. Per defecte es publiquen totes les notes pendents.",
+    "Pots indicar ID de respostes. Per defecte es publiquen totes les notes pendents.",
   "flows.actionInput.forms.response.delete.id.hint": "ID de la resposta que cal suprimir.",
-  "flows.actionInput.forms.response.get.id.hint": "Obteniu l’ID a la llista de respostes o a Les meves respostes.",
+  "flows.actionInput.forms.response.get.id.hint": "Obtén l’ID a la llista de respostes o a Les meves respostes.",
   "flows.actionInput.forms.response.list.formId.hint":
-    "Indiqueu l’ID del formulari del qual voleu consultar les respostes.",
+    "Indica l’ID del formulari del qual vols consultar les respostes.",
   "flows.actionInput.forms.response.list.limit.hint": "100 elements per pàgina per defecte.",
   "flows.actionInput.forms.response.list.offset.hint": "El desplaçament de paginació per defecte és 0.",
-  "flows.actionInput.forms.response.mine.formId.hint": "Indiqueu l’ID del formulari per veure les vostres respostes.",
+  "flows.actionInput.forms.response.mine.formId.hint": "Indica l’ID del formulari per veure les teves respostes.",
   "flows.actionInput.forms.response.submit.answers.hint":
-    "Introduïu les respostes per ID de les preguntes visibles i accessibles a la branca actual.",
+    "Introdueix les respostes per ID de les preguntes visibles i accessibles a la branca actual.",
   "flows.actionInput.forms.response.submit.formId.hint":
-    "Indiqueu l’ID del formulari publicat al qual cal enviar les respostes.",
+    "Indica l’ID del formulari publicat al qual cal enviar les respostes.",
   "flows.actionInput.forms.response.submit.respondentInputEmail.hint":
     "Si l’enquestat introdueix la seva identitat, pot indicar una adreça electrònica.",
   "flows.actionInput.forms.response.summary.formId.hint": "ID del formulari del qual cal analitzar les respostes.",
   "flows.actionInput.forms.response.update.answers.hint":
-    "Introduïu les respostes noves validades per ID de pregunta accessible.",
-  "flows.actionInput.forms.response.update.id.hint": "Indiqueu l’ID de la resposta que voleu actualitzar.",
+    "Introdueix les respostes noves validades per ID de pregunta accessible.",
+  "flows.actionInput.forms.response.update.id.hint": "Indica l’ID de la resposta que vols actualitzar.",
   "flows.actionInput.forms.response.update.respondentInputEmail.hint":
-    "Podeu actualitzar l’adreça electrònica introduïda manualment.",
+    "Pots actualitzar l’adreça electrònica introduïda manualment.",
   "flows.actionInput.forms.sheet.link.id.hint": "ID del formulari que cal vincular a un full de càlcul.",
-  "flows.actionInput.forms.sheet.link.name.hint": "Podeu indicar un títol per al full de càlcul vinculat nou.",
+  "flows.actionInput.forms.sheet.link.name.hint": "Pots indicar un títol per al full de càlcul vinculat nou.",
   "flows.actionInput.forms.sheet.link.sheetFileId.hint":
-    "Podeu indicar l’ID de fitxer d’un full de càlcul existent. Per defecte se’n crea un de nou a la carpeta del formulari.",
+    "Pots indicar l’ID de fitxer d’un full de càlcul existent. Per defecte se’n crea un de nou a la carpeta del formulari.",
   "flows.actionInput.identity.account.avatar.set.dataBase64.hint":
-    "Introduïu la imatge en Base64, amb un màxim de 2 MiB un cop descodificada.",
+    "Introdueix la imatge en Base64, amb un màxim de 2 MiB un cop descodificada.",
   "flows.actionInput.identity.account.avatar.set.mediaType.hint": "S’admeten PNG, JPEG, GIF i WebP. No s’admet SVG.",
-  "flows.actionInput.identity.account.avatar.set.portraitId.hint":
-    "Per triar un avatar integrat, indiqueu-ne només l’ID.",
+  "flows.actionInput.identity.account.avatar.set.portraitId.hint": "Per triar un avatar integrat, indica’n només l’ID.",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.1": "Avatar 1",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.10": "Avatar 10",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.101": "Avatar 101",
@@ -2895,37 +2867,36 @@ export default {
   "flows.actionInput.identity.account.avatar.set.portraitId.option.95": "Avatar 95",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.97": "Avatar 97",
   "flows.actionInput.identity.account.profile.update.bio.hint":
-    "Escriviu una presentació breu o una signatura. Una cadena buida l’esborra.",
-  "flows.actionInput.identity.account.profile.update.name.hint": "Indiqueu el nou nom visible.",
+    "Escriu una presentació breu o una signatura. Una cadena buida l’esborra.",
+  "flows.actionInput.identity.account.profile.update.name.hint": "Indica el nou nom visible.",
   "flows.actionInput.identity.activity.list.agent.hint":
-    "Obteniu l’ID de l’agent o de l’aplicació de la llista d’agents.",
-  "flows.actionInput.identity.activity.list.before.hint": "Feu servir el cursor next retornat per la pàgina anterior.",
-  "flows.actionInput.identity.activity.list.delegation.hint": "Consulteu l’activitat per ID de designació o delegació.",
+    "Obtén l’ID de l’agent o de l’aplicació de la llista d’agents.",
+  "flows.actionInput.identity.activity.list.before.hint": "Fes servir el cursor next retornat per la pàgina anterior.",
+  "flows.actionInput.identity.activity.list.delegation.hint": "Consulta l’activitat per ID de designació o delegació.",
   "flows.actionInput.identity.activity.list.limit.hint": "Per defecte es retornen 20 tasques.",
   "flows.actionInput.identity.activity.list.placeId.hint":
-    "Indiqueu l’ID de la trucada o conversa per veure l’activitat de l’agent designat.",
+    "Indica l’ID de la trucada o conversa per veure l’activitat de l’agent designat.",
   "flows.actionInput.identity.activity.list.placeType.hint":
-    "Feu servir placeId per filtrar per reunió (rtc.call) o espai de xat (chat.conversation) amb un agent designat.",
-  "flows.actionInput.identity.activity.list.task.hint": "Indiqueu l’ID de la tasca per veure’n tots els passos.",
+    "Fes servir placeId per filtrar per reunió (rtc.call) o espai de xat (chat.conversation) amb un agent designat.",
+  "flows.actionInput.identity.activity.list.task.hint": "Indica l’ID de la tasca per veure’n tots els passos.",
   "flows.actionInput.identity.onboarding.step.complete.step.hint":
-    "Trieu el pas de la guia d’inici personal que voleu marcar com a completat.",
+    "Tria el pas de la guia d’inici personal que vols marcar com a completat.",
   "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
-    "Indiqueu l’ID de lliurament signat d’aquesta instal·lació. Els reintents conserven la tasca i el fil de respostes originals.",
+    "Indica l’ID de lliurament signat d’aquesta instal·lació. Els reintents conserven la tasca i el fil de respostes originals.",
   "flows.actionInput.identity.platform.agent.run.installationId.hint":
-    "Indiqueu l’ID d’instal·lació local de l’assumpte de l’esdeveniment de menció.",
+    "Indica l’ID d’instal·lació local de l’assumpte de l’esdeveniment de menció.",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "ID de l’esdeveniment de menció",
   "flows.actionInput.knowledge.answer.asOf.hint":
-    "Indiqueu una data i hora ISO 8601 o una marca de temps en mil·lisegons per consultar passatges i fets vàlids en aquell moment.",
+    "Indica una data i hora ISO 8601 o una marca de temps en mil·lisegons per consultar passatges i fets vàlids en aquell moment.",
   "flows.actionInput.knowledge.answer.entity.hint":
-    "Feu servir l’ID d’entitat per limitar els resultats al recurs corresponent i a les fonts que l’avalen.",
-  "flows.actionInput.knowledge.answer.entityType.hint":
-    "Cerqueu només passatges del tipus d’ontologia visible indicat.",
+    "Fes servir l’ID d’entitat per limitar els resultats al recurs corresponent i a les fonts que l’avalen.",
+  "flows.actionInput.knowledge.answer.entityType.hint": "Cerca només passatges del tipus d’ontologia visible indicat.",
   "flows.actionInput.knowledge.answer.expandEntities.hint":
-    "Incloeu a la primera pàgina les pistes visibles directament relacionades. Desactivat per defecte.",
+    "Inclou a la primera pàgina les pistes visibles directament relacionades. Desactivat per defecte.",
   "flows.actionInput.knowledge.answer.knownAt.hint":
-    "Indiqueu una data i hora ISO 8601 o una marca de temps en mil·lisegons per consultar passatges i fets coneguts per l’espai de treball en aquell moment.",
+    "Indica una data i hora ISO 8601 o una marca de temps en mil·lisegons per consultar passatges i fets coneguts per l’espai de treball en aquell moment.",
   "flows.actionInput.knowledge.answer.limit.hint": "Màxim de fragments enviats al model, 8 per defecte.",
-  "flows.actionInput.knowledge.answer.person.hint": "ID d'usuari o correu electrònic confirmat per la font.",
+  "flows.actionInput.knowledge.answer.person.hint": "ID d’usuari o correu electrònic confirmat per la font.",
   "flows.actionInput.knowledge.entity.get.asOf.hint":
     "Instant de validesa del graf bitemporal en ISO 8601 o en mil·lisegons des de l’època Unix.",
   "flows.actionInput.knowledge.entity.get.id.hint":
@@ -2973,7 +2944,7 @@ export default {
     "Pots vincular un ID d’usuari per esborrar les dades a petició.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "Pots citar un fragment literal de la font.",
   "flows.actionInput.knowledge.fact.record.source.hint":
-    "Indica un recurs de l’espai que puguis llegir ara com a prova.",
+    "Indica un recurs de l’espai de treball que puguis llegir ara com a prova.",
   "flows.actionInput.knowledge.fact.record.sourceModule.hint": "Pots indicar el mòdul que declara el recurs d’origen.",
   "flows.actionInput.knowledge.fact.record.sourceTime.hint":
     "Opcional, en ISO 8601 o mil·lisegons des de l’època Unix.",
@@ -2984,7 +2955,7 @@ export default {
   "flows.actionInput.knowledge.fact.record.validFrom.hint":
     "Inici de vigència. Si s’omet, es dedueix del text o l’hora d’origen.",
   "flows.actionInput.knowledge.fact.record.validTo.hint":
-    "Fi de vigència no inclòs. Usa null per a una vigència indefinida.",
+    "Final de vigència no inclòs. Usa null per a una vigència indefinida.",
   "flows.actionInput.knowledge.fact.record.value.hint": "Introdueix un valor llegible per al fet.",
   "flows.actionInput.knowledge.fact.record.valueJson.hint": "Pots indicar un valor JSON estructurat.",
   "flows.actionInput.knowledge.facts.list.asOf.hint":
@@ -3012,16 +2983,15 @@ export default {
   "flows.actionInput.knowledge.ontology.graph.version.hint":
     "Indica una versió publicada de l’ontologia. Per defecte es mostren els termes i esborranys actuals.",
   "flows.actionInput.knowledge.search.asOf.hint":
-    "Indiqueu una data i hora ISO 8601 o una marca de temps en mil·lisegons per consultar passatges i fets vàlids en aquell moment.",
+    "Indica una data i hora ISO 8601 o una marca de temps en mil·lisegons per consultar passatges i fets vàlids en aquell moment.",
   "flows.actionInput.knowledge.search.entity.hint":
-    "Feu servir l’ID d’entitat per limitar els resultats al recurs corresponent i a les fonts que l’avalen.",
-  "flows.actionInput.knowledge.search.entityType.hint":
-    "Cerqueu només passatges del tipus d’ontologia visible indicat.",
+    "Fes servir l’ID d’entitat per limitar els resultats al recurs corresponent i a les fonts que l’avalen.",
+  "flows.actionInput.knowledge.search.entityType.hint": "Cerca només passatges del tipus d’ontologia visible indicat.",
   "flows.actionInput.knowledge.search.expandEntities.hint":
-    "Incloeu a la primera pàgina les pistes visibles directament relacionades. Desactivat per defecte.",
+    "Inclou a la primera pàgina les pistes visibles directament relacionades. Desactivat per defecte.",
   "flows.actionInput.knowledge.search.knownAt.hint":
-    "Indiqueu una data i hora ISO 8601 o una marca de temps en mil·lisegons per consultar passatges i fets coneguts per l’espai de treball en aquell moment.",
-  "flows.actionInput.knowledge.search.person.hint": "ID d'usuari o correu electrònic confirmat per la font.",
+    "Indica una data i hora ISO 8601 o una marca de temps en mil·lisegons per consultar passatges i fets coneguts per l’espai de treball en aquell moment.",
+  "flows.actionInput.knowledge.search.person.hint": "ID d’usuari o correu electrònic confirmat per la font.",
   "flows.actionInput.label.accentColor": "Color d’èmfasi",
   "flows.actionInput.label.accept": "Accepta la invitació",
   "flows.actionInput.label.accepted": "Acceptat",
@@ -3071,7 +3041,7 @@ export default {
   "flows.actionInput.label.allowOther": "Permet l’opció «Altres»",
   "flows.actionInput.label.allowP0OutsideHours": "Permet avisos urgents fora de l’horari laboral",
   "flows.actionInput.label.allowViewerCopies": "Permet que els lectors facin còpies",
-  "flows.actionInput.label.allowWithoutReview": "Permet sense revisió",
+  "flows.actionInput.label.allowWithoutReview": "Permet ometre la revisió",
   "flows.actionInput.label.allowance": "Quota d’ús",
   "flows.actionInput.label.allowsGuests": "Permet convidats",
   "flows.actionInput.label.alt": "Text alternatiu",
@@ -3133,8 +3103,8 @@ export default {
   "flows.actionInput.label.autoDecline": "Rebutja automàticament",
   "flows.actionInput.label.backoffMs": "Interval entre intents (ms)",
   "flows.actionInput.label.base": "Revisió de base",
-  "flows.actionInput.label.baseFieldId": "ID del camp de la taula intel·ligent enllaçada",
-  "flows.actionInput.label.baseFileId": "ID del fitxer de taula intel·ligent",
+  "flows.actionInput.label.baseFieldId": "ID del camp de Base enllaçat",
+  "flows.actionInput.label.baseFileId": "ID del fitxer de Base",
   "flows.actionInput.label.baseVersion": "Versió de base",
   "flows.actionInput.label.baselineModel": "Model de referència",
   "flows.actionInput.label.basis": "Fonament",
@@ -3169,7 +3139,7 @@ export default {
   "flows.actionInput.label.calculationLocale": "Configuració regional dels càlculs",
   "flows.actionInput.label.calculationTimeZone": "Fus horari dels càlculs",
   "flows.actionInput.label.calendar": "Calendari",
-  "flows.actionInput.label.calendarEvent": "Esdeveniments del calendari",
+  "flows.actionInput.label.calendarEvent": "Esdeveniment del calendari",
   "flows.actionInput.label.calendarId": "ID del calendari",
   "flows.actionInput.label.calendars": "Llista de calendaris",
   "flows.actionInput.label.call": "Trucada",
@@ -3203,7 +3173,7 @@ export default {
   "flows.actionInput.label.chosenOptionIndex": "Índex de l’opció triada",
   "flows.actionInput.label.citations": "Referències",
   "flows.actionInput.label.clearConversation": "Esborra l’historial de la conversa",
-  "flows.actionInput.label.clearDueDate": "Esborra la data de venciment",
+  "flows.actionInput.label.clearDueDate": "Esborra la data límit",
   "flows.actionInput.label.clearOwner": "Treu el responsable",
   "flows.actionInput.label.clientInfo": "Informació del client",
   "flows.actionInput.label.closeInMinutes": "Temps fins al tancament (minuts)",
@@ -3216,7 +3186,7 @@ export default {
   "flows.actionInput.label.collectIdentity": "Recull dades d’identitat",
   "flows.actionInput.label.color": "Color",
   "flows.actionInput.label.column": "Número de columna",
-  "flows.actionInput.label.comment": "Comenta",
+  "flows.actionInput.label.comment": "Comentari",
   "flows.actionInput.label.commentId": "ID del comentari",
   "flows.actionInput.label.communication": "Contingut de la comunicació",
   "flows.actionInput.label.companionReportIds": "Llista d’ID d’informes relacionats",
@@ -3291,7 +3261,7 @@ export default {
   "flows.actionInput.label.dateTo": "Data de finalització",
   "flows.actionInput.label.day": "Data",
   "flows.actionInput.label.days": "Nombre de dies",
-  "flows.actionInput.label.daysAhead": "Dies futurs en què es cercarà",
+  "flows.actionInput.label.daysAhead": "Dies futurs per cercar",
   "flows.actionInput.label.deadlineAt": "Termini",
   "flows.actionInput.label.deadlineBefore": "Termini màxim",
   "flows.actionInput.label.deadlines": "Llista de terminis",
@@ -3308,7 +3278,7 @@ export default {
   "flows.actionInput.label.defaultAudienceRole": "Rol del públic predeterminat",
   "flows.actionInput.label.defaultDepartmentIds": "ID dels departaments predeterminats",
   "flows.actionInput.label.defaultLabelId": "ID de l’etiqueta predeterminada",
-  "flows.actionInput.label.deferSourceAnswers": "Ajornar la càrrega de respostes amb fonts",
+  "flows.actionInput.label.deferSourceAnswers": "Ajorna la càrrega de respostes amb fonts",
   "flows.actionInput.label.deidentificationRules": "Regles de desidentificació",
   "flows.actionInput.label.delegateUserId": "ID del delegat",
   "flows.actionInput.label.delegatingUserId": "ID de qui delega",
@@ -3354,8 +3324,8 @@ export default {
   "flows.actionInput.label.draftComment": "Inclou un comentari de revisió suggerit",
   "flows.actionInput.label.draftedByModel": "Esborrany del model",
   "flows.actionInput.label.driftSummary": "Resum de desviacions",
-  "flows.actionInput.label.driveFile": "Fitxers de Drive",
-  "flows.actionInput.label.driveFileId": "ID del fitxer de la unitat",
+  "flows.actionInput.label.driveFile": "Fitxer de Drive",
+  "flows.actionInput.label.driveFileId": "ID del fitxer de Drive",
   "flows.actionInput.label.driver": "Responsable del procés",
   "flows.actionInput.label.driverKind": "Tipus de responsable del procés",
   "flows.actionInput.label.driverName": "Nom del responsable del procés",
@@ -3369,7 +3339,7 @@ export default {
   "flows.actionInput.label.duplicate": "Copia",
   "flows.actionInput.label.duplicateVersion": "Número de versió del contacte duplicat",
   "flows.actionInput.label.duration": "Durada",
-  "flows.actionInput.label.durationMinutes": "Minuts",
+  "flows.actionInput.label.durationMinutes": "Durada (minuts)",
   "flows.actionInput.label.durationMs": "Durada (ms)",
   "flows.actionInput.label.durationSeconds": "Durada (segons)",
   "flows.actionInput.label.duties": "Funcions",
@@ -3449,7 +3419,7 @@ export default {
   "flows.actionInput.label.extend": "Amplia",
   "flows.actionInput.label.extensions": "Extensions",
   "flows.actionInput.label.externalAccountLabel": "Nom del compte extern",
-  "flows.actionInput.label.externalRecord": "Registres externs",
+  "flows.actionInput.label.externalRecord": "Registre extern",
   "flows.actionInput.label.externalRecords": "Llista de registres externs",
   "flows.actionInput.label.extraFields": "Camps addicionals",
   "flows.actionInput.label.extracted": "Extret pel model",
@@ -3478,7 +3448,7 @@ export default {
   "flows.actionInput.label.filename": "Nom del fitxer",
   "flows.actionInput.label.files": "Fitxers",
   "flows.actionInput.label.filledBy": "Contingut que s’emplenarà automàticament",
-  "flows.actionInput.label.filter": "Filtres",
+  "flows.actionInput.label.filter": "Filtre",
   "flows.actionInput.label.filters": "Llista de condicions de filtre",
   "flows.actionInput.label.find": "Text per cercar",
   "flows.actionInput.label.findingId": "ID de la troballa",
@@ -3503,7 +3473,7 @@ export default {
   "flows.actionInput.label.format": "Format",
   "flows.actionInput.label.formatLocale": "Regió del format",
   "flows.actionInput.label.formatted": "Adreça amb format",
-  "flows.actionInput.label.formula": "Fórmules",
+  "flows.actionInput.label.formula": "Fórmula",
   "flows.actionInput.label.formulasChanged": "Nombre de fórmules modificades",
   "flows.actionInput.label.free": "Disponible",
   "flows.actionInput.label.frequency": "Freqüència",
@@ -3512,8 +3482,8 @@ export default {
   "flows.actionInput.label.fromCalendar": "Importa l’ordre del dia de l’esdeveniment del calendari",
   "flows.actionInput.label.full": "Nom complet",
   "flows.actionInput.label.genAiCostUsd": "Cost de la IA generativa (USD)",
-  "flows.actionInput.label.genAiInputTokens": "Nombre de testimonis d’entrada",
-  "flows.actionInput.label.genAiOutputTokens": "Nombre de testimonis de sortida",
+  "flows.actionInput.label.genAiInputTokens": "Nombre de tokens d’entrada",
+  "flows.actionInput.label.genAiOutputTokens": "Nombre de tokens de sortida",
   "flows.actionInput.label.genAiRequestModel": "Model sol·licitat",
   "flows.actionInput.label.genAiSystem": "Sistema d’IA",
   "flows.actionInput.label.generatedAtTime": "Data de generació",
@@ -3574,7 +3544,7 @@ export default {
   "flows.actionInput.label.in": "Contenidor superior",
   "flows.actionInput.label.inApp": "Notificacions a l’aplicació",
   "flows.actionInput.label.inConflictOnly": "Només elements en conflicte",
-  "flows.actionInput.label.inForceAsOf": "Vigent en data de",
+  "flows.actionInput.label.inForceAsOf": "Vigent a data de",
   "flows.actionInput.label.incidentId": "ID de l’incident",
   "flows.actionInput.label.includeAll": "Inclou-ho tot",
   "flows.actionInput.label.includeArchived": "Inclou els elements arxivats",
@@ -3710,7 +3680,7 @@ export default {
   "flows.actionInput.label.members": "Llista de membres",
   "flows.actionInput.label.membersCanEdit": "Permet l’edició als membres",
   "flows.actionInput.label.membersMayAdd": "Permet als membres afegir altres persones",
-  "flows.actionInput.label.mention": "Mencions",
+  "flows.actionInput.label.mention": "Menció",
   "flows.actionInput.label.mentions": "Llista de mencions",
   "flows.actionInput.label.message": "Missatge",
   "flows.actionInput.label.messageId": "ID del missatge",
@@ -3733,12 +3703,12 @@ export default {
   "flows.actionInput.label.moderationPolicy": "Política de moderació",
   "flows.actionInput.label.moderationState": "Estat de moderació",
   "flows.actionInput.label.modifiedAfter": "Modificat a partir de",
-  "flows.actionInput.label.modifiedBefore": "Modificat abans del",
+  "flows.actionInput.label.modifiedBefore": "Modificat abans de",
   "flows.actionInput.label.module": "Mòdul",
   "flows.actionInput.label.moduleId": "ID del mòdul",
   "flows.actionInput.label.month": "Mes",
   "flows.actionInput.label.mood": "Estat d’ànim",
-  "flows.actionInput.label.multiple": "Permet selecció múltiple",
+  "flows.actionInput.label.multiple": "Permet la selecció múltiple",
   "flows.actionInput.label.multipleChoice": "Selecció múltiple",
   "flows.actionInput.label.muted": "Silencia",
   "flows.actionInput.label.mutedKinds": "Tipus silenciats",
@@ -3948,7 +3918,7 @@ export default {
   "flows.actionInput.label.reasons": "Llista de motius",
   "flows.actionInput.label.receipt": "Justificant de finalització",
   "flows.actionInput.label.recent": "Registres recents",
-  "flows.actionInput.label.recipient": "Destinataris",
+  "flows.actionInput.label.recipient": "Destinatari",
   "flows.actionInput.label.recipientUserId": "ID del destinatari",
   "flows.actionInput.label.recipients": "Llista de destinataris",
   "flows.actionInput.label.recommendation": "Recomanació",
@@ -3960,7 +3930,7 @@ export default {
   "flows.actionInput.label.records": "Llista de registres",
   "flows.actionInput.label.recurrence": "Regla de repetició",
   "flows.actionInput.label.recurrenceId": "ID de la instància recurrent",
-  "flows.actionInput.label.ref": "Referències",
+  "flows.actionInput.label.ref": "Referència",
   "flows.actionInput.label.refresh": "Actualitza",
   "flows.actionInput.label.region": "Regió",
   "flows.actionInput.label.regionalDutiesConfirmed": "Obligacions regionals confirmades",
@@ -4008,7 +3978,7 @@ export default {
   "flows.actionInput.label.response": "Resposta",
   "flows.actionInput.label.responseId": "ID de la resposta",
   "flows.actionInput.label.responseIds": "Llista d’ID de resposta",
-  "flows.actionInput.label.responsibility": "Funcions",
+  "flows.actionInput.label.responsibility": "Responsabilitat",
   "flows.actionInput.label.restricted": "Restringit",
   "flows.actionInput.label.resultSummary": "Resum del resultat",
   "flows.actionInput.label.resumeAfterQuestions": "Continua després de respondre les preguntes",
@@ -4032,11 +4002,11 @@ export default {
   "flows.actionInput.label.routing": "Encaminament",
   "flows.actionInput.label.row": "Número de fila",
   "flows.actionInput.label.rowLimit": "Nombre màxim de files",
-  "flows.actionInput.label.rows": "Fila",
+  "flows.actionInput.label.rows": "Files",
   "flows.actionInput.label.rowsAdded": "Files afegides",
   "flows.actionInput.label.rowsChanged": "Files modificades",
   "flows.actionInput.label.rowsRemoved": "Files suprimides",
-  "flows.actionInput.label.rule": "Regles",
+  "flows.actionInput.label.rule": "Regla",
   "flows.actionInput.label.rules": "Llista de regles",
   "flows.actionInput.label.rulesText": "Text de les regles",
   "flows.actionInput.label.ruling": "Decisió",
@@ -4113,10 +4083,10 @@ export default {
   "flows.actionInput.label.simulatedLatencyMs": "Latència simulada (ms)",
   "flows.actionInput.label.simulatedOutcome": "Resultat simulat",
   "flows.actionInput.label.sinceMs": "Hora d’inici (ms)",
-  "flows.actionInput.label.site": "Llocs web",
+  "flows.actionInput.label.site": "Lloc web",
   "flows.actionInput.label.siteName": "Nom del lloc",
   "flows.actionInput.label.size": "Mida",
-  "flows.actionInput.label.skill": "Habilitats",
+  "flows.actionInput.label.skill": "Habilitat",
   "flows.actionInput.label.skillId": "ID de l’habilitat",
   "flows.actionInput.label.skills": "Llista d’habilitats",
   "flows.actionInput.label.skip": "Omet",
@@ -4183,7 +4153,7 @@ export default {
   "flows.actionInput.label.states": "Llista d’estats",
   "flows.actionInput.label.status": "Estat",
   "flows.actionInput.label.statuses": "Llista d’estats",
-  "flows.actionInput.label.step": "Passos",
+  "flows.actionInput.label.step": "Pas",
   "flows.actionInput.label.stepId": "ID del pas",
   "flows.actionInput.label.stepKey": "Clau del pas",
   "flows.actionInput.label.stepOrder": "Ordre dels passos",
@@ -4209,7 +4179,7 @@ export default {
   "flows.actionInput.label.summary": "Resum",
   "flows.actionInput.label.summaryLines": "Punts del resum",
   "flows.actionInput.label.summaryRevision": "Revisió del resum",
-  "flows.actionInput.label.supersededByDecisionId": "ID de la nova decisió que substitueix aquesta",
+  "flows.actionInput.label.supersededByDecisionId": "ID de la nova decisió que la substitueix",
   "flows.actionInput.label.supersedesDecisionId": "ID de la decisió substituïda",
   "flows.actionInput.label.supersedesFactId": "ID del fet substituït",
   "flows.actionInput.label.supersedesFileId": "ID del fitxer substituït",
@@ -4297,7 +4267,7 @@ export default {
   "flows.actionInput.label.until": "Data de fi (exclosa)",
   "flows.actionInput.label.untilMs": "Hora de fi (ms)",
   "flows.actionInput.label.update": "Actualitza",
-  "flows.actionInput.label.upload": "Penja",
+  "flows.actionInput.label.upload": "Puja",
   "flows.actionInput.label.uploadPath": "Camí de pujada",
   "flows.actionInput.label.upvote": "Vota a favor",
   "flows.actionInput.label.urgency": "Urgència",
@@ -4373,11 +4343,11 @@ export default {
   "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint":
     "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint":
-    "Indiqueu una etiqueta d'idioma BCP 47, com ara en-US o zh-Hant-HK.",
+    "Indica una etiqueta d’idioma BCP 47, com ara en-US o zh-Hant-HK.",
   "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint":
     "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint":
-    "Indiqueu una etiqueta d'idioma BCP 47, com ara en-US o zh-Hant-HK.",
+    "Indica una etiqueta d’idioma BCP 47, com ara en-US o zh-Hant-HK.",
   "flows.actionInput.localization.preferences.update.deviceTimeZone.hint":
     "Introdueix una zona horària IANA, com ara UTC o Asia/Tokyo.",
   "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
@@ -4430,10 +4400,10 @@ export default {
   "flows.actionInput.mail.ai.crm.context.query.hint": "Introdueix termes de cerca al CRM.",
   "flows.actionInput.mail.ai.draft.action.hint":
     "Redacta per defecte, o dona-hi un to formal, amplia, escurça o poleix.",
-  "flows.actionInput.mail.ai.draft.action.option.draft": "Esborrany",
+  "flows.actionInput.mail.ai.draft.action.option.draft": "Redacta",
   "flows.actionInput.mail.ai.draft.body.hint": "Per reescriure, indica el cos de l’esborrany actual en text pla.",
   "flows.actionInput.mail.ai.draft.includeCrmContext.hint":
-    "Consulta dades dels destinataris amb el connector CRM de l’espai.",
+    "Consulta dades dels destinataris amb el connector CRM de l’espai de treball.",
   "flows.actionInput.mail.ai.draft.mailbox.hint":
     "Introdueix la teva adreça electrònica o la d’una bústia compartida que puguis utilitzar.",
   "flows.actionInput.mail.ai.draft.prompt.hint": "Descriu què cal escriure o com modificar l’esborrany.",
@@ -4452,7 +4422,7 @@ export default {
     "Introdueix l’ID del missatge dins de la bústia que apareix als resultats de la cerca.",
   "flows.actionInput.mail.ai.reply.mode.hint":
     "Per defecte ofereix 3 suggeriments ràpids. També pot redactar o revisar una resposta.",
-  "flows.actionInput.mail.ai.reply.mode.option.draft": "Esborrany",
+  "flows.actionInput.mail.ai.reply.mode.option.draft": "Redacta",
   "flows.actionInput.mail.ai.reply.saveDraft.hint": "Desa la resposta a Esborranys sense enviar-la.",
   "flows.actionInput.mail.ai.reply.tone.hint": "Pots triar el to de la resposta.",
   "flows.actionInput.mail.ai.summarize.mailbox.hint":
@@ -4480,7 +4450,7 @@ export default {
   "flows.actionInput.mail.anchor.resolve.mimePart.hint":
     "Identificador de la part MIME del missatge, com text/plain o text/html.",
   "flows.actionInput.mail.anchor.resolve.resource.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.mail.anchor.resolve.revision.hint":
     "Pots indicar la revisió del missatge fixada en crear la citació.",
   "flows.actionInput.mail.anchor.resolve.startOffset.hint":
@@ -4805,13 +4775,13 @@ export default {
   "flows.actionInput.mail.message.send.to.itemHint": "Introdueix l’adreça electrònica.",
   "flows.actionInput.mail.message.send.to.label": "Destinataris",
   "flows.actionInput.mail.message.send.undo.hint":
-    "Usa el teu termini de cancel·lació, 15 segons per defecte. Cal l’ID d’enviament. Els fluxos de l’organització envien de seguida.",
+    "Usa el teu termini per desfer l’enviament, 15 segons per defecte. Cal l’ID d’enviament. Els fluxos de l’organització envien de seguida.",
   "flows.actionInput.mail.message.send.undo.label": "Permet desfer l’enviament",
   "flows.actionInput.mail.message.star.mailbox.hint":
     "Introdueix la teva adreça electrònica o la d’una bústia compartida que puguis utilitzar.",
   "flows.actionInput.mail.message.star.message.hint":
     "Introdueix l’ID del missatge dins de la bústia que apareix als resultats de la cerca.",
-  "flows.actionInput.mail.message.star.starred.hint": "Sí afegeix una estrella i No la treu.",
+  "flows.actionInput.mail.message.star.starred.hint": "Tria Sí per afegir una estrella o No per treure-la.",
   "flows.actionInput.mail.outbox.get.mailbox.hint":
     "Introdueix la teva adreça electrònica o la d’una bústia compartida que puguis utilitzar.",
   "flows.actionInput.mail.outbox.get.send.hint":
@@ -4858,8 +4828,8 @@ export default {
   "flows.actionInput.mail.undo.preference.update.seconds.option.5": "5 segons",
   "flows.actionInput.mail.upload.prepare.mailbox.hint":
     "Introdueix la teva adreça electrònica o la d’una bústia compartida que puguis utilitzar.",
-  "flows.actionInput.mail.vacation.update.message.end.hint": "Indiqueu l'hora UTC, com ara 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.mail.vacation.update.message.start.hint": "Indiqueu l'hora UTC, com ara 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.mail.vacation.update.message.end.hint": "Indica l’hora UTC, com ara 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.mail.vacation.update.message.start.hint": "Indica l’hora UTC, com ara 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.media.image.background.remove.base.hint":
     "Indica la revisió llegida per evitar cridar el model si difereix. Encara que s’ometi, la tasca falla si el fitxer canvia durant el procés.",
   "flows.actionInput.media.image.background.remove.callback.hint":
@@ -4996,14 +4966,14 @@ export default {
   "flows.actionInput.meet.agenda.update.extend.itemId.hint": "ID del punt que s’allargarà. Per defecte, l’actual.",
   "flows.actionInput.meet.agenda.update.fromCalendar.hint":
     "Pots partir de l’objectiu i els punts de l’esdeveniment de calendari vinculat.",
-  "flows.actionInput.meet.agenda.update.goal.hint": "Indiqueu l'objectiu general de la reunió.",
+  "flows.actionInput.meet.agenda.update.goal.hint": "Indica l’objectiu general de la reunió.",
   "flows.actionInput.meet.agenda.update.items.hint":
     "Introdueix els punts en ordre. Conserva els ID per mantenir les decisions i tasques associades.",
   "flows.actionInput.meet.agenda.update.items.item.id.hint":
     "Fes servir l’ID original per conservar l’estat i les decisions. Omet-lo si el punt és nou.",
   "flows.actionInput.meet.agenda.update.items.item.materials.hint": "Pots adjuntar fitxers de Drive o altres recursos.",
   "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint":
-    "Indiqueu el nom del mòdul, un punt i el tipus, com ara drive.file.",
+    "Indica el nom del mòdul, un punt i el tipus, com ara drive.file.",
   "flows.actionInput.meet.agenda.update.items.item.minutes.hint": "S’assignen 10 minuts per defecte.",
   "flows.actionInput.meet.agenda.update.items.item.notes.hint": "Notes o subobjectiu opcionals.",
   "flows.actionInput.meet.agenda.update.items.item.owner.hint": "ID d’usuari del presentador o responsable.",
@@ -5023,7 +4993,7 @@ export default {
     "Per defecte, els membres de l’organització entren directament.",
   "flows.actionInput.meet.agent.appoint.attendance.hint": "Activa el registre d’assistència quan s’hi uneixi l’agent.",
   "flows.actionInput.meet.agent.appoint.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.appoint.hear.hint": "Permet que l’agent escolti des de l’inici de la reunió.",
   "flows.actionInput.meet.agent.appoint.instructions.hint":
     "Pots afegir instruccions per moderar aquesta reunió sense ampliar els permisos de l’agent.",
@@ -5051,7 +5021,7 @@ export default {
   "flows.actionInput.meet.agent.appoint.update.hint":
     "Prepara un informe breu perquè l’agent assistent el llegeixi literalment quan tingui la paraula.",
   "flows.actionInput.meet.agent.ask.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.ask.files.hint":
     "Afegeix ID de fitxers de Drive a més del material de la reunió i la base de coneixement. Es comproven igualment els permisos del públic.",
   "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
@@ -5062,23 +5032,23 @@ export default {
   "flows.actionInput.meet.agent.ask.replyIn.hint":
     "Les respostes públiques van per defecte al xat de la reunió i a les fonts. Pots llegir-les en veu alta i actualitzar les fonts o només actualitzar les fonts. Les preguntes privades es mantenen privades.",
   "flows.actionInput.meet.agent.floor.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.floor.delegation.hint":
     "ID de delegació de l’agent assistent a qui es donarà la paraula.",
   "flows.actionInput.meet.agent.floor.release.hint": "Torna la paraula a l’agent moderador.",
   "flows.actionInput.meet.agent.floor.release.label": "Retorna la paraula",
   "flows.actionInput.meet.agent.get.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.get.meeting.hint": "ID de la reunió amb una designació pendent de la propera trucada.",
   "flows.actionInput.meet.agent.hold.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.instruct.call.hint":
     "ID de la trucada en curs obtingut en unir-s’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.instruct.instruction.hint": "Instrucció de l’amfitrió per a l’agent moderador.",
   "flows.actionInput.meet.agent.resume.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.stop.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.stop.delegation.hint":
     "ID opcional de la delegació que s’aturarà, com ara la d’un agent assistent.",
   "flows.actionInput.meet.agent.stop.meeting.hint": "ID de la reunió amb una designació pendent de la propera trucada.",
@@ -5096,7 +5066,7 @@ export default {
   "flows.actionInput.meet.agent.update.attendance.hint":
     "Demana a l’agent que activi el registre d’assistència per a aquesta trucada.",
   "flows.actionInput.meet.agent.update.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.agent.update.instructions.hint":
     "Instruccions addicionals de moderació. Una cadena buida les esborra. No amplien els permisos.",
   "flows.actionInput.meet.agent.update.language.hint":
@@ -5131,7 +5101,7 @@ export default {
   "flows.actionInput.meet.attendee.agent.availability.meeting.hint":
     "ID opcional de la reunió per comprovar també el permís de l’amfitrió.",
   "flows.actionInput.meet.attendee.agent.set.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.attendee.agent.set.enabled.hint":
     "Tria Sí per enviar el teu agent personal en nom teu o No per cancel·lar o retirar-lo.",
   "flows.actionInput.meet.attendee.agent.set.meeting.hint":
@@ -5139,27 +5109,27 @@ export default {
   "flows.actionInput.meet.attendee.agent.set.update.hint":
     "Prepara un informe breu perquè el teu agent el llegeixi literalment quan tingui la paraula.",
   "flows.actionInput.meet.attendee.notes.get.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.attendee.notes.get.meeting.hint":
     "ID de la reunió per llegir les últimes notes privades d’assistència.",
   "flows.actionInput.meet.attendee.notes.list.limit.hint": "Per defecte es retornen fins a 20 notes.",
   "flows.actionInput.meet.breakout.assign.assignments.hint":
     "Indica els ID d’usuari per sala de grup. Una sala com a màxim per persona.",
   "flows.actionInput.meet.breakout.assign.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.breakout.assign.includeHosts.hint":
     "Per defecte, s’exclouen els amfitrions i coamfitrions en redistribuir els grups.",
   "flows.actionInput.meet.breakout.assign.shuffle.hint":
     "Redistribueix a l’atzar els participants admesos entre les sales de grup existents.",
   "flows.actionInput.meet.breakout.broadcast.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.breakout.broadcast.text.hint": "Missatge per a totes les sales de grup.",
   "flows.actionInput.meet.breakout.close.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.breakout.close.countdownSeconds.hint":
     "Compte enrere en segons. Per tancar de seguida, introdueix 0 o deixa el camp buit.",
   "flows.actionInput.meet.breakout.create.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.breakout.create.count.hint": "Nombre de sales de grup que es crearan (d’1 a 100).",
   "flows.actionInput.meet.breakout.create.includeHosts.hint":
     "Per defecte, el repartiment aleatori exclou els amfitrions i coamfitrions.",
@@ -5168,18 +5138,18 @@ export default {
   "flows.actionInput.meet.breakout.create.shuffle.hint":
     "Reparteix a l’atzar els participants admesos entre les sales.",
   "flows.actionInput.meet.breakout.get.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.breakout.help.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.breakout.help.message.hint": "Pots indicar quina ajuda necessites.",
   "flows.actionInput.meet.breakout.help.room.hint": "ID de la sala de grup.",
   "flows.actionInput.meet.breakout.open.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.breakout.open.countdownSeconds.hint":
     "Compte enrere de 30 segons per defecte abans del tancament.",
   "flows.actionInput.meet.breakout.open.durationSeconds.hint": "Durada opcional del temporitzador en segons.",
   "flows.actionInput.meet.call.answer.agent.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.call.answer.agent.update.hint":
     "Informe breu de progrés perquè el teu agent el comparteixi a la reunió.",
   "flows.actionInput.meet.call.start.users.hint": "ID d’usuari dels membres a qui trucar.",
@@ -5213,7 +5183,7 @@ export default {
   "flows.actionInput.meet.host.delegate.role.option.host": "Amfitrió",
   "flows.actionInput.meet.host.delegate.user.hint": "ID d’usuari del membre de l’organització.",
   "flows.actionInput.meet.listening.set.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.listening.set.on.hint": "Tria Sí per activar l’escolta o No per desactivar-la.",
   "flows.actionInput.meet.listening.set.on.label": "Permet escoltar",
   "flows.actionInput.meet.media.get.call.hint": "ID de trucada de rtc.call.list o meet.session.join.",
@@ -5274,7 +5244,7 @@ export default {
   "flows.actionInput.meet.meeting.create.postMinutes.share.hint":
     "Per defecte, els membres de la conversa poden veure l’acta. També els pots permetre editar-la.",
   "flows.actionInput.meet.meeting.create.projectCalendar.hint":
-    "Introduïu l'ID d'un calendari de projecte on pugueu afegir reunions.",
+    "Introdueix l’ID d’un calendari de projecte on puguis afegir reunions.",
   "flows.actionInput.meet.meeting.create.projectCalendar.label": "Calendari del projecte",
   "flows.actionInput.meet.meeting.create.recurrence.hint":
     "Regla de repetició d’iCalendar, com ara FREQ=WEEKLY;BYDAY=MO. Cada sessió és una trucada independent.",
@@ -5364,17 +5334,17 @@ export default {
   "flows.actionInput.meet.openquestion.add.answerId.hint":
     "ID opcional de la resposta pública que va proposar anotar aquesta pregunta pendent.",
   "flows.actionInput.meet.openquestion.add.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.openquestion.add.question.hint": "Pregunta pendent que s’anotarà a l’acta.",
   "flows.actionInput.meet.poll.close.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.poll.close.poll.hint": "ID de l’enquesta o del qüestionari.",
   "flows.actionInput.meet.poll.close.showResults.hint":
     "Per defecte es comparteixen els resultats amb tots els participants.",
   "flows.actionInput.meet.poll.create.anonymous.hint":
     "La identitat dels votants no es desa amb els vots ni es mostra als resultats o puntuacions del qüestionari.",
   "flows.actionInput.meet.poll.create.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.poll.create.correctOptions.hint":
     "Índexs de les respostes correctes des de 0. Obligatori als qüestionaris.",
   "flows.actionInput.meet.poll.create.explanation.hint":
@@ -5384,13 +5354,13 @@ export default {
   "flows.actionInput.meet.poll.create.options.hint": "De 2 a 10 opcions de resposta.",
   "flows.actionInput.meet.poll.create.question.hint": "Pregunta de l’enquesta o del qüestionari.",
   "flows.actionInput.meet.poll.create.showResults.hint":
-    "Voleu mostrar el recompte en curs a tothom? Per defecte es mostra a les enquestes i s’amaga als qüestionaris.",
+    "Vols mostrar el recompte en curs a tothom? Per defecte es mostra a les enquestes i s’amaga als qüestionaris.",
   "flows.actionInput.meet.poll.get.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.poll.get.kind.hint": "Pots filtrar per enquesta o qüestionari.",
   "flows.actionInput.meet.poll.get.poll.hint": "ID opcional per obtenir una sola enquesta o qüestionari.",
   "flows.actionInput.meet.poll.vote.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.poll.vote.options.hint": "ID de les opcions triades a l’enquesta.",
   "flows.actionInput.meet.poll.vote.poll.hint": "ID de l’enquesta o del qüestionari.",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.high": "Alta definició (1080p)",
@@ -5443,15 +5413,15 @@ export default {
   "flows.actionInput.meet.question.answer.assignedTo.hint":
     "ID opcional del participant que es farà càrrec de la pregunta.",
   "flows.actionInput.meet.question.answer.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.question.answer.question.hint": "ID de la pregunta.",
   "flows.actionInput.meet.question.hide.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.question.hide.hidden.hint":
     "S’amaga per defecte. Tria No per tornar a deixar la pregunta pendent.",
   "flows.actionInput.meet.question.hide.question.hint": "ID de la pregunta.",
   "flows.actionInput.meet.question.list.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.question.list.sort.hint":
     "Per popularitat, primer les més votades i, en cas d’empat, les més antigues. També per data.",
   "flows.actionInput.meet.question.list.state.hint": "Per defecte, tots els estats visibles.",
@@ -5459,21 +5429,21 @@ export default {
   "flows.actionInput.meet.question.submit.anonymous.hint":
     "Amaga el nom de qui pregunta a la cua de preguntes i respostes.",
   "flows.actionInput.meet.question.submit.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.question.submit.text.hint": "Text de la pregunta.",
   "flows.actionInput.meet.question.vote.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.question.vote.question.hint": "ID de la pregunta.",
   "flows.actionInput.meet.question.vote.upvote.hint": "Per defecte es vota a favor. Tria No per retirar el vot.",
   "flows.actionInput.meet.reaction.send.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.reaction.send.emoji.hint": "Tria un emoji de reacció permès.",
   "flows.actionInput.meet.reaction.set.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.reaction.set.enabled.hint":
     "Tria Sí per permetre reaccions amb emojis o No per desactivar-les.",
   "flows.actionInput.meet.reaction.summary.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.reaction.summary.windowSeconds.hint": "Els últims 60 segons per defecte.",
   "flows.actionInput.meet.session.create.meeting.hint":
     "Obtén l’ID de la reunió de la llista de reunions o del resultat de la creació.",
@@ -5481,7 +5451,7 @@ export default {
   "flows.actionInput.meet.session.list.meeting.hint":
     "Obtén l’ID de la reunió de la llista de reunions o del resultat de la creació.",
   "flows.actionInput.meet.sources.list.call.hint":
-    "Obté l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
+    "Obtén l’ID de la trucada del resultat d’unir-t’hi, de la llista de trucades o d’un esdeveniment de trucada.",
   "flows.actionInput.meet.sources.list.includePrivate.hint":
     "Pots incloure les teves respostes privades d’aquesta trucada. No pots llegir les dels altres participants.",
   "flows.actionInput.meet.translation.captions.after.hint":
@@ -5538,7 +5508,7 @@ export default {
   "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint":
     "Etiquetes de confidencialitat del material original.",
   "flows.actionInput.models.learning.capture.record.sourceResourceId.hint":
-    "ID del recurs d’origen per comprovar la supressió, retenció i etiquetes de confidencialitat.",
+    "ID del recurs d’origen per comprovar la supressió, la retenció i les etiquetes de confidencialitat.",
   "flows.actionInput.models.learning.capture.record.sourceResourceType.hint":
     "Tipus de recurs d’origen per comprovar la supressió i la retenció.",
   "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint":
@@ -5604,14 +5574,14 @@ export default {
   "flows.actionInput.notifications.attention.act.id.label": "Identificador de l’element",
   "flows.actionInput.notifications.attention.act.note.hint": "Comentaris opcionals sobre canvis o traspàs.",
   "flows.actionInput.notifications.attention.act.via.hint":
-    "On s’ha pres la decisió, com ara targeta, tauler de detalls o centre de notificacions.",
+    "On s’ha pres la decisió, com ara targeta, panell de detalls o centre de notificacions.",
   "flows.actionInput.notifications.attention.collapse.id.hint": "ID de l’element pendent.",
   "flows.actionInput.notifications.attention.collapse.id.label": "Identificador de l’element",
   "flows.actionInput.notifications.attention.collapse.unshown.hint":
     "Marca-ho si l’aplicació ha amagat una targeta duplicada perquè no compti com a ignorada per l’usuari.",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "Targeta no mostrada",
   "flows.actionInput.notifications.attention.create.account.hint":
-    "Compte de secretaria que es mostra al tauler de detalls.",
+    "Compte de secretaria que es mostra al panell de detalls.",
   "flows.actionInput.notifications.attention.create.actions.hint": "Botons vinculats a accions i empremtes digitals.",
   "flows.actionInput.notifications.attention.create.actions.item.id.label": "Identificador de l’element",
   "flows.actionInput.notifications.attention.create.app.hint":
@@ -5621,7 +5591,7 @@ export default {
   "flows.actionInput.notifications.attention.create.deadlineAt.hint":
     "Data límit com a marca de temps Unix en mil·lisegons.",
   "flows.actionInput.notifications.attention.create.decision.hint":
-    "Vols obrir el tauler de detalls en fer clic per prendre una decisió?",
+    "Vols obrir el panell de detalls en fer clic per prendre una decisió?",
   "flows.actionInput.notifications.attention.create.delegateUserId.hint":
     "ID d’usuari opcional del delegat en cas d’escalat.",
   "flows.actionInput.notifications.attention.create.effect.because.label": "Motiu",
@@ -5674,9 +5644,9 @@ export default {
   "flows.actionInput.notifications.attention.create.recipients.hint":
     "Per defecte se t’envia a tu. Per triar altres destinataris calen permisos d’administrador.",
   "flows.actionInput.notifications.attention.create.requiresDetailReview.hint":
-    "Si s’activa, obre els detalls abans de confirmar.",
+    "Si s’activa, cal veure els detalls abans de confirmar.",
   "flows.actionInput.notifications.attention.create.title.hint":
-    "Resum d’una línia per a la campana, la targeta i el tauler de detalls.",
+    "Resum d’una línia per a la campana, la targeta i el panell de detalls.",
   "flows.actionInput.notifications.attention.dismiss.id.hint": "ID de l’element pendent.",
   "flows.actionInput.notifications.attention.dismiss.id.label": "Identificador de l’element",
   "flows.actionInput.notifications.attention.get.id.hint": "ID de l’element pendent.",
@@ -5779,19 +5749,19 @@ export default {
     "Pots filtrar per tipus de recurs, com ara drive.file.",
   "flows.actionInput.notifications.subscription.set.comments.label": "Notificacions de comentaris",
   "flows.actionInput.notifications.subscription.set.comments.option.yours": "Comentaris per a tu",
-  "flows.actionInput.notifications.subscription.set.edits.label": "Notificacions de canvis",
+  "flows.actionInput.notifications.subscription.set.edits.label": "Notificacions d’edició",
   "flows.actionInput.office.base.read.hint":
     "Llegeix registres per taula, posició inicial i quantitat. No s’admeten intervals A1 ni identificadors de full.",
-  "flows.actionInput.office.base.read.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.base.read.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.base.read.limit.hint": "Per defecte es llegeixen 100 registres.",
   "flows.actionInput.office.base.read.offset.hint": "Per defecte se salten 0 registres.",
   "flows.actionInput.office.base.read.table.hint": "Nom o ID de la taula. Per defecte, la primera taula.",
   "flows.actionInput.office.base.reshape.hint":
-    "Només es poden modificar taules, camps i opcions. Les taules intel·ligents no admeten la combinació de cel·les.",
+    "Només es poden modificar taules, camps i opcions. Base no admet la combinació de cel·les.",
   "flows.actionInput.office.base.reshape.change.hint":
     "Tria una operació de taula o de camp de la llista. No es pot canviar la disposició de les cel·les.",
   "flows.actionInput.office.base.reshape.field.hint": "Nom o ID del camp que es modificarà.",
-  "flows.actionInput.office.base.reshape.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.base.reshape.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.base.reshape.name.hint": "Nom nou en crear o reanomenar una taula o un camp.",
   "flows.actionInput.office.base.reshape.options.hint": "Noms de les opcions en afegir un camp de selecció o opcions.",
   "flows.actionInput.office.base.reshape.table.hint": "Nom o ID de la taula. Per defecte, la primera taula.",
@@ -5799,13 +5769,13 @@ export default {
   "flows.actionInput.office.base.write.hint":
     "Introdueix els valors per nom de camp i les opcions per nom. No s’admeten files, cel·les ni intervals combinats.",
   "flows.actionInput.office.base.write.delete.hint": "Llista d’ID dels registres que se suprimiran.",
-  "flows.actionInput.office.base.write.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.base.write.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.base.write.records.hint": "Registres que s’afegiran o es modificaran.",
   "flows.actionInput.office.base.write.records.item.id.hint":
     "Indica el registre que vols modificar. Deixa-ho en blanc per afegir-ne un.",
   "flows.actionInput.office.base.write.records.item.values.hint": "Valors per nom de camp.",
   "flows.actionInput.office.base.write.table.hint": "Nom o ID de la taula. Per defecte, la primera taula.",
-  "flows.actionInput.office.board.add.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.board.add.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.board.add.items.item.color.hint":
     "Les notes adhesives són blaves per defecte. Per a les formes, fes servir un emplenament com #fbbc04.",
   "flows.actionInput.office.board.add.items.item.feedback.hint":
@@ -5857,77 +5827,77 @@ export default {
   "flows.actionInput.office.board.change.color.hint": "Nom del color de la nota adhesiva o codi com ara #fbbc04.",
   "flows.actionInput.office.board.change.element.hint": "ID de l’element de la pissarra.",
   "flows.actionInput.office.board.change.height.hint": "En unitats de la pissarra des de l’origen.",
-  "flows.actionInput.office.board.change.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.board.change.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.board.change.left.hint": "En unitats de la pissarra des de l’origen.",
   "flows.actionInput.office.board.change.top.hint": "En unitats de la pissarra des de l’origen.",
   "flows.actionInput.office.board.change.width.hint": "En unitats de la pissarra des de l’origen.",
-  "flows.actionInput.office.board.read.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.board.read.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.add.attachments.hint":
     "ID dels fitxers de Drive que pots llegir, en ordre. Cada lector ha de tenir els permisos corresponents.",
   "flows.actionInput.office.comment.add.cell.hint": "Adreça de cel·la, com ara B2.",
   "flows.actionInput.office.comment.add.elementId.hint": "ID de l’element de la presentació o pissarra.",
-  "flows.actionInput.office.comment.add.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.comment.add.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.add.mentions.hint":
     "Cada persona esmentada rep una sola notificació després de l’espera fixada per l’organització.",
   "flows.actionInput.office.comment.add.mentions.item.person.hint": "ID de directori de la cerca de persones.",
   "flows.actionInput.office.comment.add.mentions.item.replace.hint":
     "La menció substitueix la primera coincidència del text. Deixa-ho en blanc per afegir-la al final.",
   "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint":
-    "Esmenta aquesta persona sense notificar-l’hi mai.",
+    "Esmenta aquesta persona sense enviar-li mai cap notificació.",
   "flows.actionInput.office.comment.add.pageId.hint":
     "ID de diapositiva a les presentacions. A les pissarres, ID de pàgina, per defecte la primera.",
   "flows.actionInput.office.comment.add.quote.hint":
     "Text exacte d’un sol paràgraf. Es fa servir la primera coincidència al cos del document.",
-  "flows.actionInput.office.comment.add.recordId.hint": "ID del registre de la taula intel·ligent.",
-  "flows.actionInput.office.comment.add.sheetId.hint": "ID del full de càlcul. Per defecte, el primer.",
-  "flows.actionInput.office.comment.add.tableId.hint": "ID de taula a la taula intel·ligent. Per defecte, la primera.",
+  "flows.actionInput.office.comment.add.recordId.hint": "ID del registre de Base.",
+  "flows.actionInput.office.comment.add.sheetId.hint": "ID del full. Per defecte, el primer.",
+  "flows.actionInput.office.comment.add.tableId.hint": "ID de taula a Base. Per defecte, la primera.",
   "flows.actionInput.office.comment.add.text.hint":
     "Un salt de línia comença un paràgraf. Per esmentar algú, fes servir la llista de mencions a part.",
   "flows.actionInput.office.comment.delete.commentId.hint":
     "ID del comentari que se suprimirà. Si el deixes en blanc, se suprimeix tot el fil.",
-  "flows.actionInput.office.comment.delete.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.comment.delete.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.delete.threadId.hint": "ID del fil de la llista de comentaris.",
   "flows.actionInput.office.comment.edit.attachments.hint":
     "ID dels fitxers de Drive que pots llegir, en ordre. Cada lector ha de tenir els permisos corresponents.",
   "flows.actionInput.office.comment.edit.commentId.hint": "ID del comentari de la llista de comentaris.",
-  "flows.actionInput.office.comment.edit.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.comment.edit.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.edit.mentions.hint":
     "Cada persona esmentada rep una sola notificació després de l’espera fixada per l’organització.",
   "flows.actionInput.office.comment.edit.mentions.item.person.hint": "ID de directori de la cerca de persones.",
   "flows.actionInput.office.comment.edit.mentions.item.replace.hint":
     "La menció substitueix la primera coincidència del text. Deixa-ho en blanc per afegir-la al final.",
   "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint":
-    "Esmenta aquesta persona sense notificar-l’hi mai.",
+    "Esmenta aquesta persona sense enviar-li mai cap notificació.",
   "flows.actionInput.office.comment.edit.text.hint":
     "Un salt de línia comença un paràgraf. Per esmentar algú, fes servir la llista de mencions a part.",
   "flows.actionInput.office.comment.edit.threadId.hint": "ID del fil de la llista de comentaris.",
   "flows.actionInput.office.comment.list.commentId.hint": "ID del comentari de la llista de comentaris.",
-  "flows.actionInput.office.comment.list.cursor.hint": "Indiqueu la posició de continuació del resultat anterior.",
-  "flows.actionInput.office.comment.list.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.comment.list.cursor.hint": "Indica la posició de continuació del resultat anterior.",
+  "flows.actionInput.office.comment.list.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.list.limit.hint": "Per defecte es retornen 50 fils.",
   "flows.actionInput.office.comment.list.threadId.hint": "Mostra només aquest fil.",
   "flows.actionInput.office.comment.reaction.set.commentId.hint": "ID del comentari de la llista de comentaris.",
   "flows.actionInput.office.comment.reaction.set.id.hint":
-    "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+    "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "ID del fil de la llista de comentaris.",
   "flows.actionInput.office.comment.reply.attachments.hint":
     "ID dels fitxers de Drive que pots llegir, en ordre. Cada lector ha de tenir els permisos corresponents.",
-  "flows.actionInput.office.comment.reply.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.comment.reply.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.reply.mentions.hint":
     "Cada persona esmentada rep una sola notificació després de l’espera fixada per l’organització.",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "ID de directori de la cerca de persones.",
   "flows.actionInput.office.comment.reply.mentions.item.replace.hint":
     "La menció substitueix la primera coincidència del text. Deixa-ho en blanc per afegir-la al final.",
   "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint":
-    "Esmenta aquesta persona sense notificar-l’hi mai.",
+    "Esmenta aquesta persona sense enviar-li mai cap notificació.",
   "flows.actionInput.office.comment.reply.replyToCommentId.hint":
-    "ID del comentari que respons al mateix fil. Deixa’l en blanc per respondre a tot el fil.",
+    "ID del comentari al qual respons dins el mateix fil. Deixa’l en blanc per respondre a tot el fil.",
   "flows.actionInput.office.comment.reply.text.hint":
     "Un salt de línia comença un paràgraf. Per esmentar algú, fes servir la llista de mencions a part.",
   "flows.actionInput.office.comment.reply.threadId.hint": "ID del fil de la llista de comentaris.",
-  "flows.actionInput.office.comment.resolve.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.comment.resolve.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.resolve.threadId.hint": "ID del fil de la llista de comentaris.",
-  "flows.actionInput.office.comment.translate.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.comment.translate.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.comment.translate.to.label": "Idioma de destinació",
   "flows.actionInput.office.doc.condense.apply.hint": "Per defecte, el text abreujat no s’escriu al document.",
   "flows.actionInput.office.doc.condense.beforeParagraph.hint":
@@ -5939,7 +5909,7 @@ export default {
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "Nivell d’encapçalament",
   "flows.actionInput.office.doc.condense.blocks.item.text.hint": "Text sense format del títol o paràgraf.",
   "flows.actionInput.office.doc.condense.expectedRevision.hint": "Revisió exacta desada del document.",
-  "flows.actionInput.office.doc.condense.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.doc.condense.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.doc.condense.instructions.hint": "Pots indicar què cal conservar en abreujar.",
   "flows.actionInput.office.doc.condense.maxWords.hint": "Límit opcional de paraules desitjat.",
   "flows.actionInput.office.doc.condense.mode.hint":
@@ -6000,8 +5970,8 @@ export default {
   "flows.actionInput.office.doc.place.blocks.item.level.label": "Nivell d’encapçalament",
   "flows.actionInput.office.doc.place.blocks.item.text.hint": "Text sense format del títol o paràgraf.",
   "flows.actionInput.office.doc.place.expectedRevision.hint": "Revisió exacta desada del document que has vist.",
-  "flows.actionInput.office.doc.place.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
-  "flows.actionInput.office.doc.place.mode.hint": "Insereix l’esborrany o substitueix-hi tot el cos del document.",
+  "flows.actionInput.office.doc.place.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.doc.place.mode.hint": "Insereix l’esborrany o substitueix tot el cos del document.",
   "flows.actionInput.office.doc.proofread.accepted.hint":
     "Aplica les parelles de text original i de substitució acceptades sense tornar a cridar el model.",
   "flows.actionInput.office.doc.proofread.apply.hint":
@@ -6010,13 +5980,13 @@ export default {
     "Escriu el text de substitució revisat a la revisió indicada sense tornar a cridar el model.",
   "flows.actionInput.office.doc.proofread.expectedRevision.hint": "Revisió exacta desada del document.",
   "flows.actionInput.office.doc.proofread.focus.hint": "Pots indicar què revisar, com ara el to formal o la puntuació.",
-  "flows.actionInput.office.doc.proofread.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.doc.proofread.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.doc.proofread.range.hint":
     "Selecció opcional per desplaçaments UTF-16 de la revisió desada, amb inici inclòs i final exclòs.",
   "flows.actionInput.office.doc.proofread.range.segment.hint": "ID opcional del segment de capçalera o peu de pàgina.",
   "flows.actionInput.office.doc.read.expectedDigest.hint":
     "Tot el text UTF-8 mostrat al document ha de coincidir amb el resum SHA-256 verificat.",
-  "flows.actionInput.office.doc.read.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.doc.read.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.doc.read.includeStructure.hint":
     "En llegir tot el document, mostra primer la revisió, la disposició i els recomptes de taules natives, grups de columnes, llistes i caselles.",
   "flows.actionInput.office.doc.read.includeStructure.label": "Inclou l’estructura del document",
@@ -6032,16 +6002,16 @@ export default {
     "Revisió opcional del document que ha de coincidir abans de sintetitzar la veu.",
   "flows.actionInput.office.doc.speak.folder.hint":
     "Per defecte, al costat del document. null indica l’arrel d’Els meus fitxers.",
-  "flows.actionInput.office.doc.speak.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.doc.speak.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.doc.speak.language.hint": "Etiqueta d’idioma BCP 47 opcional, com ara en-US.",
   "flows.actionInput.office.doc.speak.name.hint":
     "Per defecte s’afegeix una indicació d’àudio i l’extensió al nom del document.",
   "flows.actionInput.office.doc.speak.voice.hint": "Nom opcional d’una veu del model configurat.",
-  "flows.actionInput.office.doc.spoken.get.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.doc.spoken.get.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.doc.write.expectedWorktree.hint":
     "Escriu només a l’arbre de treball obert indicat. Atura’t si la destinació és el fitxer principal o un altre arbre.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "Identificador de la còpia de treball indicada",
-  "flows.actionInput.office.doc.write.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.doc.write.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.doc.write.mode.hint":
     "Per defecte escriu a la selecció o afegeix al final si no hi ha selecció.",
   "flows.actionInput.office.doc.write.range.hint":
@@ -6052,7 +6022,7 @@ export default {
     "Revisió nativa confirmada en què es basa el resum inserit.",
   "flows.actionInput.office.doc.write.text.hint": "Text que s’escriurà.",
   "flows.actionInput.office.document.create.hint":
-    "El tipus de fitxer determina l’editor. Fes servir camps i registres per a una taula intel·ligent. Només els fulls de càlcul accepten files de cel·les.",
+    "El tipus de fitxer determina l’editor. Fes servir camps i registres per a Base. Només els fulls de càlcul accepten files de cel·les.",
   "flows.actionInput.office.document.create.base.hint":
     "Crea els camps i els registres alhora. El primer camp és el camp de text principal. Fes servir els noms exactes dels camps.",
   "flows.actionInput.office.document.create.base.fields.item.type.hint":
@@ -6066,15 +6036,15 @@ export default {
     "Només fulls de càlcul. Defineix els decimals visibles de nombres i resultats de fórmules sense modificar els valors desats.",
   "flows.actionInput.office.document.create.decimalPlaces.label": "Decimals",
   "flows.actionInput.office.document.create.folder.hint":
-    "Indiqueu l’ID de la carpeta o unitat compartida de destinació. Deixeu-ho en blanc per crear l’element a l’arrel.",
+    "Indica l’ID de la carpeta o unitat compartida de destinació. Deixa-ho en blanc per crear l’element a l’arrel.",
   "flows.actionInput.office.document.create.folder.label": "Ubicació de desament",
   "flows.actionInput.office.document.create.kind.label": "Tipus de fitxer",
-  "flows.actionInput.office.document.create.kind.option.base": "Taula intel·ligent",
-  "flows.actionInput.office.document.create.kind.option.board": "Pissarres",
+  "flows.actionInput.office.document.create.kind.option.base": "Base",
+  "flows.actionInput.office.document.create.kind.option.board": "Pissarra",
   "flows.actionInput.office.document.create.kind.option.doc": "Document",
   "flows.actionInput.office.document.create.kind.option.sheet": "Full de càlcul",
-  "flows.actionInput.office.document.create.kind.option.slide": "Presentacions",
-  "flows.actionInput.office.document.create.kind.option.smartdoc": "Documents intel·ligents",
+  "flows.actionInput.office.document.create.kind.option.slide": "Presentació",
+  "flows.actionInput.office.document.create.kind.option.smartdoc": "Document intel·ligent",
   "flows.actionInput.office.document.create.name.hint": "Nom del fitxer nou.",
   "flows.actionInput.office.document.create.name.label": "Nom",
   "flows.actionInput.office.document.create.rows.hint":
@@ -6086,7 +6056,7 @@ export default {
     "Per defecte, disseny Títol si la primera diapositiva només té títol. En altre cas, Títol i cos.",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "Notes del presentador.",
   "flows.actionInput.office.document.create.slides.item.notes.label": "Notes de l’orador",
-  "flows.actionInput.office.document.create.slides.label": "Diapositiva",
+  "flows.actionInput.office.document.create.slides.label": "Diapositives",
   "flows.actionInput.office.document.create.text.hint":
     "Els documents normals i intel·ligents admeten Markdown. Separa els paràgrafs amb línies en blanc. Només els intel·ligents admeten grups de columnes.",
   "flows.actionInput.office.document.create.text.label": "Cos del text",
@@ -6095,13 +6065,14 @@ export default {
   "flows.actionInput.office.document.export.folder.hint":
     "Per defecte, a la carpeta del document. null indica l’arrel d’Els meus fitxers.",
   "flows.actionInput.office.document.export.format.hint":
-    "Per defecte, XLSX per a fulls de càlcul i taules intel·ligents, DOCX per a documents i PPTX per a presentacions i pissarres. Els PDF mantenen el format.",
-  "flows.actionInput.office.document.export.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+    "Per defecte, XLSX per a fulls de càlcul i Base, DOCX per a documents i PPTX per a presentacions i pissarres. Els PDF mantenen el format.",
+  "flows.actionInput.office.document.export.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.document.export.name.hint": "Per defecte, nom del document amb l’extensió del format.",
   "flows.actionInput.office.document.export.part.hint":
     "Per a CSV o TSV, tria el full o la taula pel nom. Per defecte, el primer element.",
   "flows.actionInput.office.document.export.part.label": "Nom del full o de la taula",
-  "flows.actionInput.office.document.locale.get.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.document.locale.get.id.hint":
+    "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.document.locale.update.calculationLocale.hint": "Etiqueta regional BCP 47, com ara de-DE.",
   "flows.actionInput.office.document.locale.update.calculationTimeZone.hint":
     "El motor actual no admet canviar el fus horari. Només accepta l’existent.",
@@ -6109,7 +6080,7 @@ export default {
     "Etiqueta d’idioma BCP 47 com ara zh-CN o und si es desconeix l’idioma.",
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "Versió que es modificarà.",
   "flows.actionInput.office.document.locale.update.id.hint":
-    "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+    "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.export.get.id.hint": "ID del fitxer retornat en exportar.",
   "flows.actionInput.office.image.isolate.data.hint":
     "Imatge original PNG, JPEG o WebP en Base64. Omet-la si indiques sourceFileId.",
@@ -6126,24 +6097,25 @@ export default {
   "flows.actionInput.office.mention.create.cell.hint": "Adreça de cel·la, com ara B2.",
   "flows.actionInput.office.mention.create.elementId.hint":
     "Indica la forma, el quadre de text o el marcador de posició. Als documents, la menció va per defecte al cos.",
-  "flows.actionInput.office.mention.create.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.mention.create.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.mention.create.pageId.hint": "ID de la diapositiva de la presentació.",
   "flows.actionInput.office.mention.create.person.hint": "ID de la persona al directori.",
   "flows.actionInput.office.mention.create.replace.hint":
-    "Introdueix el text exacte que substituirà la menció o el text nou, només un dels dos.",
+    "Introdueix el text exacte que la menció substituirà. No es pot combinar amb el text nou.",
   "flows.actionInput.office.mention.create.share.hint":
     "Si la persona esmentada no pot llegir el fitxer, rep aquest rol en publicar-se la menció. L’esborrany en revisió no dona accés.",
   "flows.actionInput.office.mention.create.sheetId.hint":
     "ID de full de la llista d’intervals. Per defecte, el primer full.",
   "flows.actionInput.office.mention.create.text.hint":
     "Una línia abans de la menció final. No es pot combinar amb la substitució de text.",
-  "flows.actionInput.office.mention.create.withoutNotifying.hint": "Esmenta aquesta persona sense notificar-l’hi mai.",
-  "flows.actionInput.office.mention.list.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
+  "flows.actionInput.office.mention.create.withoutNotifying.hint":
+    "Esmenta aquesta persona sense enviar-li mai cap notificació.",
+  "flows.actionInput.office.mention.list.id.hint": "Obtén l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.mention.preference.set.quiet.hint": "Silencia les mencions noves als editors de l’Office.",
-  "flows.actionInput.office.part.explain.file.hint": "Obté l’ID del document de la llista de fitxers.",
-  "flows.actionInput.office.part.explain.part.hint": "Agafa l’ID de la llista de parts protegides.",
-  "flows.actionInput.office.part.grant.file.hint": "Obté l’ID del document de la llista de fitxers.",
-  "flows.actionInput.office.part.grant.part.hint": "Agafa l’ID de la llista de parts protegides.",
+  "flows.actionInput.office.part.explain.file.hint": "Obtén l’ID del document de la llista de fitxers.",
+  "flows.actionInput.office.part.explain.part.hint": "Obtén l’ID de la llista de parts protegides.",
+  "flows.actionInput.office.part.grant.file.hint": "Obtén l’ID del document de la llista de fitxers.",
+  "flows.actionInput.office.part.grant.part.hint": "Obté l’ID de la llista de parts protegides.",
   "flows.actionInput.office.part.grant.subject.hint":
     "Tria un usuari, un compte de servei, un grup, tota l’organització o un conjunt de persones gestionat per un mòdul.",
   "flows.actionInput.office.part.grant.subject.kind.hint":
@@ -6172,19 +6144,19 @@ export default {
     "Interval de cel·les, com ara A1:C10. Si només indiques el full, es protegeix sencer.",
   "flows.actionInput.office.part.protect.sheet.hint": "Indica el nom del full.",
   "flows.actionInput.office.part.request.file.hint": "Obté l’ID del document de la llista de fitxers.",
-  "flows.actionInput.office.part.request.part.hint": "Agafa l’ID de la llista de parts protegides.",
+  "flows.actionInput.office.part.request.part.hint": "Obté l’ID de la llista de parts protegides.",
   "flows.actionInput.office.part.revoke.file.hint": "Obté l’ID del document de la llista de fitxers.",
-  "flows.actionInput.office.part.revoke.part.hint": "Agafa l’ID de la llista de parts protegides.",
+  "flows.actionInput.office.part.revoke.part.hint": "Obté l’ID de la llista de parts protegides.",
   "flows.actionInput.office.part.revoke.subject.hint":
     "Tria un usuari, un compte de servei, un grup, tota l’organització o un conjunt de persones gestionat per un mòdul.",
   "flows.actionInput.office.part.revoke.subject.kind.hint":
     "Tria un usuari, un grup, tots els membres, un rol o un públic de l’organització o un xat.",
   "flows.actionInput.office.part.unprotect.file.hint": "Obté l’ID del document de la llista de fitxers.",
-  "flows.actionInput.office.part.unprotect.part.hint": "Agafa l’ID de la llista de parts protegides.",
+  "flows.actionInput.office.part.unprotect.part.hint": "Obté l’ID de la llista de parts protegides.",
   "flows.actionInput.office.part.update.edit.hint":
     "Permet editar a tots els editors o només a qui ha activat la protecció, a les persones designades i al propietari del fitxer.",
   "flows.actionInput.office.part.update.file.hint": "Obté l’ID del document de la llista de fitxers.",
-  "flows.actionInput.office.part.update.part.hint": "Agafa l’ID de la llista de parts protegides.",
+  "flows.actionInput.office.part.update.part.hint": "Obté l’ID de la llista de parts protegides.",
   "flows.actionInput.office.presentation.generate.at.hint":
     "Posició de la primera diapositiva nova, des d’1. Per defecte, al final.",
   "flows.actionInput.office.presentation.generate.expectedRevision.hint":
@@ -6224,11 +6196,11 @@ export default {
   "flows.actionInput.office.range.append.record.hint":
     "Text, nombre o booleà per capçalera. Les columnes omeses queden buides.",
   "flows.actionInput.office.range.append.sheet.hint":
-    "Obteniu l'ID del full a la llista d'intervals. Continua sent vàlid si en canvieu el nom.",
+    "Obté l’ID del full de la llista d’intervals. Continua sent vàlid si en canvies el nom.",
   "flows.actionInput.office.range.append.stamp.hint":
     "Capçaleres on el servidor registra l’hora del canvi en format ISO 8601.",
   "flows.actionInput.office.range.append.table.hint":
-    "Obteniu l'ID de taula a la llista d'intervals. Indiqueu aquest ID o el de l'interval amb nom, només un.",
+    "Obté l’ID de la taula de la llista d’intervals. Indica aquest ID o el de l’interval amb nom, només un.",
   "flows.actionInput.office.range.list.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.range.name.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.range.name.name.hint":
@@ -6239,9 +6211,9 @@ export default {
   "flows.actionInput.office.range.read.name.hint":
     "ID de l’interval amb nom, vàlid encara que canviï el nom. Usa aquest ID o el de taula.",
   "flows.actionInput.office.range.read.sheet.hint":
-    "Obteniu l'ID del full a la llista d'intervals. Continua sent vàlid si en canvieu el nom.",
+    "Obté l’ID del full de la llista d’intervals. Continua sent vàlid si en canvies el nom.",
   "flows.actionInput.office.range.read.table.hint":
-    "Obteniu l'ID de taula a la llista d'intervals. Indiqueu aquest ID o el de l'interval amb nom, només un.",
+    "Obté l’ID de la taula de la llista d’intervals. Indica aquest ID o el de l’interval amb nom, només un.",
   "flows.actionInput.office.range.remove.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.range.remove.name.hint": "ID de l’interval amb nom a la llista d’intervals.",
   "flows.actionInput.office.range.try.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
@@ -6250,13 +6222,13 @@ export default {
   "flows.actionInput.office.range.try.record.hint":
     "Text, nombre o booleà per capçalera. El text es conserva encara que comenci per =.",
   "flows.actionInput.office.range.try.sheet.hint":
-    "Obteniu l'ID del full a la llista d'intervals. Continua sent vàlid si en canvieu el nom.",
+    "Obté l’ID del full de la llista d’intervals. Continua sent vàlid si en canvies el nom.",
   "flows.actionInput.office.range.try.stamp.hint": "Tria les capçaleres que rebran automàticament l’hora del servidor.",
   "flows.actionInput.office.range.try.table.hint":
-    "Obteniu l'ID de taula a la llista d'intervals. Indiqueu aquest ID o el de l'interval amb nom, només un.",
+    "Obté l’ID de la taula de la llista d’intervals. Indica aquest ID o el de l’interval amb nom, només un.",
   "flows.actionInput.office.review.get.id.hint": "Obté l’ID del document de la llista de fitxers.",
   "flows.actionInput.office.review.update.expectedVersion.hint":
-    "Versió que cal modificar. Usa 0 si no s’ha canviat mai l’ajust.",
+    "Versió que cal modificar. Usa 0 si la configuració no s’ha canviat mai.",
   "flows.actionInput.office.review.update.id.hint": "Obté l’ID del document de la llista de fitxers.",
   "flows.actionInput.office.review.update.reviewers.hint":
     "ID de qui pot combinar a més dels administradors del document. Cal permís d’edició en combinar.",
@@ -6273,7 +6245,7 @@ export default {
     "Interval per calcular en bloc, com C2:C5, o cercar fórmules =AI().",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "Nom del full. Per defecte, el primer.",
   "flows.actionInput.office.sheet.canvas.apply.hint":
-    "Per defecte només es mostra una previsualització. Després dels ajustos pots desar al llibre.",
+    "Per defecte només es mostra una previsualització. Un cop enllestit, el pots desar al llibre.",
   "flows.actionInput.office.sheet.canvas.canvas.accentColor.hint": "Color d’accent hexadecimal opcional, com #1A73E8.",
   "flows.actionInput.office.sheet.canvas.canvas.hint":
     "Llenç existent per millorar amb instruccions o aplicar directament.",
@@ -6302,7 +6274,7 @@ export default {
   "flows.actionInput.office.sheet.cell.get.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.sheet.cell.set.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.sheet.generate.apply.hint":
-    "Per defecte escriu al llibre o crea un fitxer. Desactiva per veure només la previsualització.",
+    "Per defecte escriu al llibre o crea un fitxer. Desactiva-ho per veure només la previsualització.",
   "flows.actionInput.office.sheet.generate.cell.hint": "Cel·la superior esquerra de la taula. Per defecte, A1.",
   "flows.actionInput.office.sheet.generate.expectedRevision.hint":
     "Si indiques un full de càlcul, especifica la revisió desada exacta.",
@@ -6313,7 +6285,7 @@ export default {
   "flows.actionInput.office.sheet.generate.name.hint": "Nom de fitxer del full de càlcul nou.",
   "flows.actionInput.office.sheet.generate.plan.headers.hint": "Capçaleres en l’ordre de les columnes.",
   "flows.actionInput.office.sheet.generate.plan.hint":
-    "Aplica el pla revisat a la previsualització sense tornar a cridar el model.",
+    "Aplica directament un pla de previsualització ja revisat sense tornar a cridar el model.",
   "flows.actionInput.office.sheet.generate.plan.rows.hint":
     "Files de dades i totals. Fes servir fórmules reals com =SUM(B2:B5).",
   "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint":
@@ -6335,7 +6307,7 @@ export default {
   "flows.actionInput.office.sheet.import.encoding.hint":
     "Codificació com UTF-8, GB18030, GBK o Big5. Si falla la detecció automàtica, s’usa l’habitual de la regió.",
   "flows.actionInput.office.sheet.import.folder.hint":
-    "Carpeta o unitat compartida de destinació. Per defecte, a l’arrel de Els meus fitxers.",
+    "Carpeta o unitat compartida de destinació. Per defecte, a l’arrel de La meva unitat.",
   "flows.actionInput.office.sheet.import.header.hint": "Es detecta si la primera fila conté capçaleres.",
   "flows.actionInput.office.sheet.import.header.label": "Utilitza la primera fila com a capçalera",
   "flows.actionInput.office.sheet.import.leadingZeros.hint":
@@ -6392,7 +6364,7 @@ export default {
   "flows.actionInput.office.sheet.reshape.sheet.hint": "Per defecte, el primer full.",
   "flows.actionInput.office.sheet.revise.apply.hint": "Per defecte s’apliquen els canvis proposats al llibre.",
   "flows.actionInput.office.sheet.revise.edits.hint":
-    "Aplica directament els blocs de canvis revisats a la previsualització.",
+    "Aplica directament els blocs de canvis de la previsualització ja revisats.",
   "flows.actionInput.office.sheet.revise.edits.item.cell.hint":
     "Adreça de la cel·la superior esquerra del bloc que es modifica, com B2.",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "Files de substitució des de la cel·la indicada.",
@@ -6407,7 +6379,7 @@ export default {
   "flows.actionInput.office.sheet.revise.summary.hint": "Resum opcional dels canvis revisats.",
   "flows.actionInput.office.sheet.write.cell.hint": "Cel·la superior esquerra, com B2. Per defecte, A1.",
   "flows.actionInput.office.sheet.write.expectedWorktree.hint":
-    "Escriu només a l’arbre de treball obert indicat. Atura’t si la destinació és el fitxer principal o un altre arbre.",
+    "Escriu només a l’arbre de treball obert indicat. Atura l’operació si la destinació és el fitxer principal o un altre arbre de treball.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "Identificador de la còpia de treball indicada",
   "flows.actionInput.office.sheet.write.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.sheet.write.rows.hint": "Files de dalt a baix i cel·les d’esquerra a dreta.",
@@ -6417,22 +6389,22 @@ export default {
   "flows.actionInput.office.skill.read.start.hint":
     "Llegeix només els fragments necessaris per iniciar la tasca i verificar-la.",
   "flows.actionInput.office.skill.read.unit.label": "Categoria de guia",
-  "flows.actionInput.office.skill.read.unit.option.base": "Taula intel·ligent",
-  "flows.actionInput.office.skill.read.unit.option.board": "Pissarres",
+  "flows.actionInput.office.skill.read.unit.option.base": "Base",
+  "flows.actionInput.office.skill.read.unit.option.board": "Pissarra",
   "flows.actionInput.office.skill.read.unit.option.core": "Operacions bàsiques",
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "Fórmules entre fitxers",
   "flows.actionInput.office.skill.read.unit.option.embed": "Contingut incrustat",
   "flows.actionInput.office.slide.add.at.hint":
     "Posició de la primera diapositiva nova, des d’1. Per defecte, al final.",
   "flows.actionInput.office.slide.add.expectedWorktree.hint":
-    "Escriu només a l’arbre de treball obert indicat. Atura’t si la destinació és el fitxer principal o un altre arbre.",
+    "Escriu només a l’arbre de treball obert indicat. Atura l’operació si la destinació és el fitxer principal o un altre arbre de treball.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "Identificador de la còpia de treball indicada",
   "flows.actionInput.office.slide.add.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.slide.add.slides.hint": "Enumera en ordre les diapositives que vols afegir.",
   "flows.actionInput.office.slide.add.slides.item.body.hint": "Un paràgraf per línia, amb vinyetes.",
   "flows.actionInput.office.slide.add.slides.item.layout.hint":
-    "Per defecte, disseny Títol si la primera diapositiva només té títol. En altre cas, Títol i cos.",
-  "flows.actionInput.office.slide.add.slides.item.notes.hint": "Notes del presentador.",
+    "Per defecte, disseny «Títol» si la primera diapositiva només té títol; si no, «Títol i cos».",
+  "flows.actionInput.office.slide.add.slides.item.notes.hint": "Notes de l’orador.",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "Notes de l’orador",
   "flows.actionInput.office.slide.change.bullets.hint":
     "Converteix cada paràgraf revisat en una vinyeta sense canviar les llistes existents.",
@@ -6502,8 +6474,8 @@ export default {
   "flows.actionInput.office.slide.place.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.slide.place.slide.body.hint": "Un paràgraf per línia, amb vinyetes.",
   "flows.actionInput.office.slide.place.slide.layout.hint":
-    "Per defecte, disseny Títol si la primera diapositiva només té títol. En altre cas, Títol i cos.",
-  "flows.actionInput.office.slide.place.slide.notes.hint": "Notes del presentador.",
+    "Per defecte, disseny «Títol» si la primera diapositiva només té títol; si no, «Títol i cos».",
+  "flows.actionInput.office.slide.place.slide.notes.hint": "Notes de l’orador.",
   "flows.actionInput.office.slide.place.slide.notes.label": "Notes de l’orador",
   "flows.actionInput.office.slide.place.slideId.hint":
     "ID natiu de la diapositiva que vols substituir o després de la qual inserir-ne una altra.",
@@ -6521,12 +6493,12 @@ export default {
     "Cal l’ID natiu de la diapositiva. No s’admeten números de pàgina.",
   "flows.actionInput.office.slide.read.titleRevision.hint": "Revisió desada exacta de la presentació.",
   "flows.actionInput.office.template.builtin.gallery.kind.hint": "Tria l’aplicació de destinació.",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "Taula intel·ligent",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Pissarres",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "Base",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Pissarra",
   "flows.actionInput.office.template.builtin.gallery.kind.option.form": "Formulari",
   "flows.actionInput.office.template.builtin.hidden.kind.hint": "Pots filtrar per editor de destinació.",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "Taula intel·ligent",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Pissarres",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "Base",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Pissarra",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "Formulari",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
     "Retorna només retirades que pots gestionar, amb els destinataris.",
@@ -6541,8 +6513,8 @@ export default {
   "flows.actionInput.office.template.org.list.includeArchived.hint":
     "Només els administradors poden incloure plantilles arxivades, excloses per defecte.",
   "flows.actionInput.office.template.org.list.kind.hint": "Pots filtrar per tipus de fitxer.",
-  "flows.actionInput.office.template.org.list.kind.option.base": "Taula intel·ligent",
-  "flows.actionInput.office.template.org.list.kind.option.board": "Pissarres",
+  "flows.actionInput.office.template.org.list.kind.option.base": "Base",
+  "flows.actionInput.office.template.org.list.kind.option.board": "Pissarra",
   "flows.actionInput.office.template.org.list.managedOnly.hint":
     "Llista només les plantilles que pots gestionar, incloses les d’altres departaments autoritzats.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "Mostra només les plantilles que puc gestionar",
@@ -6560,7 +6532,7 @@ export default {
     "Número de versió de Drive, com la versió 2 de l’aprovació de fitxers.",
   "flows.actionInput.office.version.snapshot.id.hint": "Obté l’ID del fitxer de destinació de la llista de fitxers.",
   "flows.actionInput.office.version.snapshot.inlineParts.hint":
-    "Incrusteu el contingut de fitxer referenciat en una còpia independent. Cal permís per exportar l'original.",
+    "Incrusta el contingut del fitxer referenciat en una còpia independent. Cal permís per exportar l’original.",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "Inclou els fitxers incrustats",
   "flows.actionInput.office.version.snapshot.nativeRevision.hint":
     "Número exacte de revisió col·laborativa nativa d’Univer que es generarà.",
@@ -6575,7 +6547,7 @@ export default {
     "Revisió del document principal que ha servit de base per a la revisió.",
   "flows.actionInput.office.worktree.merge.id.hint": "Obté l’ID del document de la llista de fitxers.",
   "flows.actionInput.office.worktree.merge.worktree.hint": "ID de l’arbre de treball de la llista d’arbres de treball.",
-  "flows.actionInput.office.worktree.open.fresh.hint": "Atura si ja tens una revisió en curs.",
+  "flows.actionInput.office.worktree.open.fresh.hint": "Atura l’operació si ja tens una revisió en curs.",
   "flows.actionInput.office.worktree.open.fresh.label": "Crea només una còpia de treball nova",
   "flows.actionInput.office.worktree.open.id.hint": "Obté l’ID del document de la llista de fitxers.",
   "flows.actionInput.office.worktree.preview.content.hint":
@@ -6622,7 +6594,7 @@ export default {
   "flows.actionInput.option.actions": "Tasques pendents",
   "flows.actionInput.option.active": "Vàlid",
   "flows.actionInput.option.add_field": "Afegeix un camp",
-  "flows.actionInput.option.add_options": "Afegeix una opció",
+  "flows.actionInput.option.add_options": "Afegeix opcions",
   "flows.actionInput.option.add_sheet": "Afegeix un full",
   "flows.actionInput.option.add_table": "Afegeix una taula",
   "flows.actionInput.option.adjusted": "Ajustat",
@@ -6632,7 +6604,7 @@ export default {
   "flows.actionInput.option.ag_ui": "Interfície d’agent (AG-UI)",
   "flows.actionInput.option.agent": "Agent",
   "flows.actionInput.option.aging_key": "Clau a punt de caducar",
-  "flows.actionInput.option.agree": "Aprova",
+  "flows.actionInput.option.agree": "D’acord",
   "flows.actionInput.option.agree_with_conditions": "Accepta amb condicions",
   "flows.actionInput.option.ai_outcome": "Resultat de la IA",
   "flows.actionInput.option.ai_release": "Publicació d’IA",
@@ -6640,7 +6612,7 @@ export default {
   "flows.actionInput.option.all": "Tots",
   "flows.actionInput.option.allDay": "Tot el dia",
   "flows.actionInput.option.all_messages": "Tots els missatges",
-  "flows.actionInput.option.answered": "Resposta",
+  "flows.actionInput.option.answered": "Respost",
   "flows.actionInput.option.answering": "S’està responent",
   "flows.actionInput.option.anyone": "Qualsevol persona",
   "flows.actionInput.option.apns": "Notificacions push d’Apple (APNs)",
@@ -6664,21 +6636,21 @@ export default {
   "flows.actionInput.option.awaiting_me": "Pendent de la meva revisió",
   "flows.actionInput.option.bad": "Dolent",
   "flows.actionInput.option.barbell": "Barra de pesos",
-  "flows.actionInput.option.base.dashboard": "Tauler de taula intel·ligent",
-  "flows.actionInput.option.base.field": "Camp de taula intel·ligent",
-  "flows.actionInput.option.base.record": "Registre de taula intel·ligent",
-  "flows.actionInput.option.base.table": "Taula de dades de la taula intel·ligent",
-  "flows.actionInput.option.base.view": "Vista de taula intel·ligent",
+  "flows.actionInput.option.base.dashboard": "Tauler de Base",
+  "flows.actionInput.option.base.field": "Camp de Base",
+  "flows.actionInput.option.base.record": "Registre de Base",
+  "flows.actionInput.option.base.table": "Taula de dades de Base",
+  "flows.actionInput.option.base.view": "Vista de Base",
   "flows.actionInput.option.base64": "Codificació Base64",
-  "flows.actionInput.option.baseRecord": "Registre de taula intel·ligent",
+  "flows.actionInput.option.baseRecord": "Registre de Base",
   "flows.actionInput.option.before_due": "Abans del venciment",
   "flows.actionInput.option.bell": "Campana de notificacions",
   "flows.actionInput.option.below": "Més petit que",
-  "flows.actionInput.option.binding": "Enllaç",
+  "flows.actionInput.option.binding": "Vinculació",
   "flows.actionInput.option.blank": "En blanc",
   "flows.actionInput.option.blocked": "Blocat",
   "flows.actionInput.option.board.element": "Element de pissarra",
-  "flows.actionInput.option.boardElement": "Element de la pissarra",
+  "flows.actionInput.option.boardElement": "Element de pissarra",
   "flows.actionInput.option.body": "Cos del text",
   "flows.actionInput.option.book": "Llibre",
   "flows.actionInput.option.boolean": "Valor booleà",
@@ -6696,13 +6668,13 @@ export default {
   "flows.actionInput.option.ca-ES": "Català (Espanya)",
   "flows.actionInput.option.caldav": "Sincronització del calendari (CalDAV)",
   "flows.actionInput.option.calendar": "Calendari",
-  "flows.actionInput.option.calendarEvent": "Esdeveniments del calendari",
+  "flows.actionInput.option.calendarEvent": "Esdeveniment del calendari",
   "flows.actionInput.option.call": "Truca",
-  "flows.actionInput.option.callback": "Retorn de trucada",
+  "flows.actionInput.option.callback": "Crida de retorn",
   "flows.actionInput.option.camera": "Càmera",
   "flows.actionInput.option.can": "Cilindre",
   "flows.actionInput.option.cancelled": "Cancel·lat",
-  "flows.actionInput.option.capability": "Funció",
+  "flows.actionInput.option.capability": "Capacitat",
   "flows.actionInput.option.caption": "Subtítols",
   "flows.actionInput.option.card": "Targeta",
   "flows.actionInput.option.carrying_out": "En execució",
@@ -6710,12 +6682,12 @@ export default {
   "flows.actionInput.option.catchup": "Posa’t al dia",
   "flows.actionInput.option.cell": "Cel·la",
   "flows.actionInput.option.changes_requested": "S’han demanat canvis",
-  "flows.actionInput.option.chart": "Gràfics",
+  "flows.actionInput.option.chart": "Gràfic",
   "flows.actionInput.option.chat": "Xat",
   "flows.actionInput.option.chat-bubble": "Bafarada",
   "flows.actionInput.option.chat.conversation": "Conversa de xat",
-  "flows.actionInput.option.chat_message": "Missatges de xat",
-  "flows.actionInput.option.chat_platform": "Plataformes de xat",
+  "flows.actionInput.option.chat_message": "Missatge de xat",
+  "flows.actionInput.option.chat_platform": "Plataforma de xat",
   "flows.actionInput.option.chat_platform_reply": "Resposta en una plataforma de xat",
   "flows.actionInput.option.chat_space": "Espai de xat",
   "flows.actionInput.option.chat_thread": "Fil de xat",
@@ -6724,7 +6696,7 @@ export default {
   "flows.actionInput.option.checkboxes": "Selecció múltiple",
   "flows.actionInput.option.choice": "Selecciona",
   "flows.actionInput.option.cited_qa": "Preguntes i respostes amb citacions",
-  "flows.actionInput.option.cli": "La línia d’ordres",
+  "flows.actionInput.option.cli": "Línia d’ordres",
   "flows.actionInput.option.close": "Tanca",
   "flows.actionInput.option.closed": "Tancat",
   "flows.actionInput.option.closing": "En procés de tancament",
@@ -6750,7 +6722,7 @@ export default {
   "flows.actionInput.option.connector": "Connector",
   "flows.actionInput.option.consulted": "Consultat",
   "flows.actionInput.option.contact": "Contacte",
-  "flows.actionInput.option.contacts": "Contacte",
+  "flows.actionInput.option.contacts": "Contactes",
   "flows.actionInput.option.contains": "Conté",
   "flows.actionInput.option.content": "Contingut",
   "flows.actionInput.option.contentManager": "Gestor de contingut",
@@ -6783,16 +6755,16 @@ export default {
   "flows.actionInput.option.declined_by_person": "Rebutjat per la persona",
   "flows.actionInput.option.default": "Per defecte",
   "flows.actionInput.option.delete": "Suprimeix",
-  "flows.actionInput.option.delete_columns": "Suprimeix la columna",
+  "flows.actionInput.option.delete_columns": "Suprimeix columnes",
   "flows.actionInput.option.delete_element": "Suprimeix un element",
   "flows.actionInput.option.delete_field": "Suprimeix un camp",
-  "flows.actionInput.option.delete_rows": "Suprimeix la fila",
+  "flows.actionInput.option.delete_rows": "Suprimeix files",
   "flows.actionInput.option.delete_sheet": "Suprimeix un full",
   "flows.actionInput.option.delete_table": "Suprimeix una taula",
   "flows.actionInput.option.department": "Departament",
   "flows.actionInput.option.department_head": "Cap de departament",
   "flows.actionInput.option.department_heads": "Caps de departament",
-  "flows.actionInput.option.departments": "Departament",
+  "flows.actionInput.option.departments": "Departaments",
   "flows.actionInput.option.desc": "Descendent",
   "flows.actionInput.option.descending": "Descendent",
   "flows.actionInput.option.designated": "Persones designades",
@@ -6825,9 +6797,9 @@ export default {
   "flows.actionInput.option.draftReply": "Redacta un esborrany de resposta",
   "flows.actionInput.option.drafts": "Esborranys",
   "flows.actionInput.option.drive": "Drive",
-  "flows.actionInput.option.drive.file": "Fitxers de Drive",
-  "flows.actionInput.option.drive.folder": "Carpeta de la unitat",
-  "flows.actionInput.option.driveOrganize": "Organitza la unitat",
+  "flows.actionInput.option.drive.file": "Fitxer de Drive",
+  "flows.actionInput.option.drive.folder": "Carpeta de Drive",
+  "flows.actionInput.option.driveOrganize": "Organitza Drive",
   "flows.actionInput.option.drive_managers": "Administradors de la unitat",
   "flows.actionInput.option.dropdown": "Llista desplegable",
   "flows.actionInput.option.due": "Venciment",
@@ -6870,7 +6842,7 @@ export default {
   "flows.actionInput.option.feishu": "Feishu",
   "flows.actionInput.option.file": "Fitxer",
   "flows.actionInput.option.file_change": "Canvi en un fitxer",
-  "flows.actionInput.option.file_upload": "Penja un fitxer",
+  "flows.actionInput.option.file_upload": "Puja un fitxer",
   "flows.actionInput.option.files": "Fitxers",
   "flows.actionInput.option.floating": "Hora flotant",
   "flows.actionInput.option.flow": "Flux",
@@ -6884,7 +6856,7 @@ export default {
   "flows.actionInput.option.following": "En seguiment",
   "flows.actionInput.option.form_submission": "Enviament del formulari",
   "flows.actionInput.option.formalize": "Fes servir un to formal",
-  "flows.actionInput.option.formula": "Fórmules",
+  "flows.actionInput.option.formula": "Fórmula",
   "flows.actionInput.option.forward": "Reenvia",
   "flows.actionInput.option.fr-FR": "Francès (França)",
   "flows.actionInput.option.free": "Sense preguntar",
@@ -6975,7 +6947,7 @@ export default {
   "flows.actionInput.option.manage": "Gestiona",
   "flows.actionInput.option.managed": "Mode gestionat",
   "flows.actionInput.option.manager": "Gestor",
-  "flows.actionInput.option.managers": "Gestor",
+  "flows.actionInput.option.managers": "Gestors",
   "flows.actionInput.option.manual": "Manual",
   "flows.actionInput.option.master": "Patró",
   "flows.actionInput.option.mbox": "Arxiu de bústia (MBOX)",
@@ -7071,11 +7043,11 @@ export default {
   "flows.actionInput.option.outside_write": "Escriptura externa",
   "flows.actionInput.option.overdue": "Vençut",
   "flows.actionInput.option.owner": "Propietari",
-  "flows.actionInput.option.owners": "Propietari",
+  "flows.actionInput.option.owners": "Propietaris",
   "flows.actionInput.option.owners_only": "Només els propietaris",
   "flows.actionInput.option.ows": "Open Workspace (OWS)",
   "flows.actionInput.option.page": "Pàgina",
-  "flows.actionInput.option.paint-brush": "Llapis",
+  "flows.actionInput.option.paint-brush": "Pinzell",
   "flows.actionInput.option.palette": "Paleta",
   "flows.actionInput.option.panel": "Tauler",
   "flows.actionInput.option.paragraph": "Paràgraf",
@@ -7116,7 +7088,7 @@ export default {
   "flows.actionInput.option.primary_artifact": "Lliurable principal",
   "flows.actionInput.option.private": "Privat",
   "flows.actionInput.option.proactive_message": "Missatge proactiu",
-  "flows.actionInput.option.problem": "Pregunta",
+  "flows.actionInput.option.problem": "Problema",
   "flows.actionInput.option.process": "Processa",
   "flows.actionInput.option.production": "Entorn de producció",
   "flows.actionInput.option.professional": "Professional",
@@ -7134,7 +7106,7 @@ export default {
   "flows.actionInput.option.purge": "Suprimeix definitivament",
   "flows.actionInput.option.push": "Notificació automàtica al mòbil",
   "flows.actionInput.option.question": "Pregunta",
-  "flows.actionInput.option.questions": "Pregunta",
+  "flows.actionInput.option.questions": "Preguntes",
   "flows.actionInput.option.queued": "A la cua",
   "flows.actionInput.option.quiz": "Qüestionari",
   "flows.actionInput.option.range": "Interval de cel·les",
@@ -7233,7 +7205,7 @@ export default {
   "flows.actionInput.option.site": "Llocs web",
   "flows.actionInput.option.sites.site": "Llocs web",
   "flows.actionInput.option.sk-SK": "Eslovac (Eslovàquia)",
-  "flows.actionInput.option.skill": "Habilitats",
+  "flows.actionInput.option.skill": "Habilitat",
   "flows.actionInput.option.skills": "Habilitats",
   "flows.actionInput.option.skip": "Omet",
   "flows.actionInput.option.skipped": "Omès",
@@ -7277,12 +7249,12 @@ export default {
   "flows.actionInput.option.suggestRewrite": "Suggereix una reformulació",
   "flows.actionInput.option.suggestSlideTitle": "Suggereix un títol de diapositiva",
   "flows.actionInput.option.suggestion": "Suggeriment",
-  "flows.actionInput.option.summaries": "Resum",
+  "flows.actionInput.option.summaries": "Resums",
   "flows.actionInput.option.summarize": "Resumeix",
   "flows.actionInput.option.summarizeChat": "Resumeix el xat",
   "flows.actionInput.option.summarizeChatWithDocuments": "Resumeix el xat amb els documents",
   "flows.actionInput.option.summarizeConversation": "Resumeix la conversa de correu",
-  "flows.actionInput.option.summarizeDriveDocument": "Resumeix el document de la unitat",
+  "flows.actionInput.option.summarizeDriveDocument": "Resumeix el document de Drive",
   "flows.actionInput.option.summarizePassage": "Resumeix el fragment",
   "flows.actionInput.option.summarizeSheet": "Resumeix el full",
   "flows.actionInput.option.summarizeSlide": "Resumeix la diapositiva",
@@ -7396,7 +7368,7 @@ export default {
   "flows.actionInput.organization.department.list.includeArchived.hint":
     "Els departaments arxivats s’exclouen per defecte.",
   "flows.actionInput.organization.department.list.parentId.hint":
-    "ID de departament per als subordinats directes, null per al nivell superior. Omet-lo per veure’ls tots.",
+    "ID de departament per als subdepartaments directes, null per als de nivell superior. Omet-lo per veure’ls tots.",
   "flows.actionInput.organization.department.list.search.hint":
     "Filtra per nom, codi o camí visible del departament sense distingir majúscules.",
   "flows.actionInput.organization.department.members.id.hint": "ID del departament del qual es mostraran els membres.",
@@ -7420,7 +7392,7 @@ export default {
     "Càrrec. Deixa-ho buit o usa null per esborrar-ho.",
   "flows.actionInput.organization.directory.profile.update.userId.hint": "ID d’usuari del membre. Per defecte, el teu.",
   "flows.actionInput.organization.group.browse.filter.hint":
-    "Mostra els grups visibles, els que integres o els que gestiones.",
+    "Mostra els grups visibles, els grups als quals pertanys o els que gestiones.",
   "flows.actionInput.organization.group.browse.filter.option.managed": "Grups que gestiono",
   "flows.actionInput.organization.group.browse.query.hint": "Cerca per nom, correu o descripció del grup.",
   "flows.actionInput.organization.group.create.avatarPng.hint": "Avatar de grup PNG de 96 × 96 píxels en Base64.",
@@ -7491,7 +7463,7 @@ export default {
     "Sense moderació, només missatges de membres nous o tots els missatges.",
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint": "Tria qui pot publicar al grup.",
   "flows.actionInput.organization.invitation.enter.destination.id.hint":
-    "Document o espai de Chat de l’organització a la qual t’uneixes.",
+    "Document o espai de Xat de l’organització a la qual t’uneixes.",
   "flows.actionInput.organization.member.list.activeOnly.label": "Mostra només els membres actius",
   "flows.actionInput.organization.member.list.department.label": "Identificador del departament",
   "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
@@ -7507,7 +7479,7 @@ export default {
     "Mostra primer qui ja és aquí sense ampliar la visibilitat.",
   "flows.actionInput.organization.people.search.ids.hint":
     "Només entrades visibles amb els ID indicats. Una llista buida no dona resultats.",
-  "flows.actionInput.organization.people.search.kinds.hint": "Trieu els tipus admesos aquí. Per defecte, tots.",
+  "flows.actionInput.organization.people.search.kinds.hint": "Tria els tipus admesos aquí. Per defecte, tots.",
   "flows.actionInput.organization.people.search.limit.hint": "Màxim de resultats, 20 per defecte.",
   "flows.actionInput.organization.people.search.offset.hint":
     "Omet aquest nombre de resultats visibles en el mateix ordre. Per defecte, cap.",
@@ -7528,10 +7500,10 @@ export default {
   "flows.actionInput.organization.role.resolve.userId.hint":
     "Si omets el departament, s’usa el principal d’aquest membre.",
   "flows.actionInput.projects.identity.me.bindingTargets.hint":
-    "Comproveu només els recursos llegibles indicats. Envieu una llista buida per consultar només els rols o ometeu-la per obtenir tots els vincles visibles.",
+    "Comprova només els recursos llegibles indicats. Envia una llista buida per consultar només els rols o omet-la per obtenir tots els vincles visibles.",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "Cerca recursos vinculats",
   "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
-    "Nom visible opcional. En enviar s'utilitza el nom del fitxer de Drive.",
+    "Nom visible opcional. En enviar s’utilitza el nom del fitxer de Drive.",
   "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint":
     "Número de desament de la llista de versions del fitxer de Drive.",
   "flows.actionInput.projects.project.bind.communication.item.label": "Número de punt de l’acta",
@@ -7550,7 +7522,7 @@ export default {
   "flows.actionInput.projects.project.create.plan.objective.label": "Objectiu del projecte",
   "flows.actionInput.projects.project.digest.summarize.label": "Genera un resum del debat",
   "flows.actionInput.projects.project.get.scheduleZone.hint":
-    "Indiqueu el fus horari IANA per obtenir horaris de tasques i esdeveniments visibles, amb els participants del xat de grup sense previsualitzar missatges.",
+    "Indica el fus horari IANA per obtenir horaris de tasques i esdeveniments visibles, amb els participants del xat de grup sense previsualitzar missatges.",
   "flows.actionInput.projects.project.get.scheduleZone.label": "Fus horari de la planificació",
   "flows.actionInput.projects.project.get.taskBindingsOnly.hint":
     "En comprovar el progrés, retorna només tasques visibles i les referències al pla. Omet fitxers, missatges i esdeveniments enllaçats.",
@@ -7559,35 +7531,35 @@ export default {
     "Retorna el títol, el resum i la data sense obrir les fonts enllaçades. Els suggeriments de projectes tenen prioritat si estan activats.",
   "flows.actionInput.projects.project.list.cards.label": "Retorna només les targetes de projecte",
   "flows.actionInput.projects.project.list.query.hint":
-    "Cerqueu pel títol del projecte o, als suggeriments normals, també pel nom visible del responsable.",
+    "Cerca pel títol del projecte o, als suggeriments normals, també pel nom visible del responsable.",
   "flows.actionInput.projects.project.list.recentIds.hint":
-    "Introduïu fins a 6 ID de projecte. Els projectes visibles es mostren primer en l'ordre indicat.",
+    "Introdueix fins a 6 ID de projecte. Els projectes visibles es mostren primer en l’ordre indicat.",
   "flows.actionInput.projects.project.list.recentIds.label": "Projectes recents",
   "flows.actionInput.projects.project.list.relatedTo.hint":
-    "Introduïu l'ID del projecte per suggerir només projectes amb vincle directe visible, un recurs o un altre participant en comú.",
+    "Introdueix l’ID del projecte per suggerir només projectes amb vincle directe visible, un recurs o un altre participant en comú.",
   "flows.actionInput.projects.project.list.relatedTo.label": "Cerca projectes relacionats",
   "flows.actionInput.projects.project.list.suggest.hint": "Retorna només la informació bàsica per triar un projecte.",
   "flows.actionInput.projects.project.list.suggest.label": "Retorna suggeriments de projectes",
   "flows.actionInput.projects.project.list.suggestionCursor.hint":
-    "Continueu els suggeriments normals de projectes amb els mateixos filtres i el nextCursor de la pàgina anterior.",
+    "Continua els suggeriments normals de projectes amb els mateixos filtres i el nextCursor de la pàgina anterior.",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "Posició de la pàgina següent",
   "flows.actionInput.projects.project.list.suggestionCursor.updatedAt.label": "Darrera actualització",
   "flows.actionInput.projects.project.list.suggestionOffset.hint":
-    "Ometeu el nombre indicat de projectes visibles coincidents.",
+    "Omet el nombre indicat de projectes visibles coincidents.",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "Nombre de suggeriments que cal ometre",
   "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
     "Camp de compatibilitat amb fluxos antics. El sistema registra el mètode de generació real.",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "Model d’IA",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "Plantilla d’informe",
   "flows.actionInput.projects.project.report.generate.purpose.hint":
-    "L'informe de progrés resumeix les tasques i aprovacions actuals. La retrospectiva només admet documents. Sense finalitat ni notes de retrospectiva, es genera un informe breu.",
+    "L’informe de progrés resumeix les tasques i aprovacions actuals. La retrospectiva només admet documents. Sense finalitat ni notes de retrospectiva, es genera un informe breu.",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "Informe de progrés",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "Retrospectiva del projecte",
   "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
-    "Només per a documents de retrospectiva del projecte. Introduïu les notes o envieu una cadena buida per ometre-les.",
+    "Només per a documents de retrospectiva del projecte. Introdueix les notes o envia una cadena buida per ometre-les.",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "Notes de la retrospectiva",
   "flows.actionInput.projects.project.report.generate.useModel.hint":
-    "Desactiveu-ho per utilitzar només els registres del projecte. Sense cap model configurat, podeu fer servir una plantilla.",
+    "Desactiva-ho per utilitzar només els registres del projecte. Sense cap model configurat, pots fer servir una plantilla.",
   "flows.actionInput.projects.project.report.generate.useModel.label": "Genera un esborrany amb IA",
   "flows.actionInput.projects.project.update.plan.baselines.label": "Plans de referència de les tasques",
   "flows.actionInput.projects.project.update.plan.criteria.label": "Criteris d’acceptació",
@@ -7686,18 +7658,18 @@ export default {
     "Pots explicar en privat el motiu de silenciar el micròfon, com ara soroll de fons.",
   "flows.actionInput.sites.analytics.get.days.hint": "Període anterior en dies naturals UTC. Per defecte, 30 dies.",
   "flows.actionInput.sites.analytics.get.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.binding.cell.read.binding.hint":
     "Nom, ID o referència unitId:sheetId:A1 codificada de la vinculació de cel·la aprovada.",
-  "flows.actionInput.sites.binding.cell.read.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.cell.read.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.cell.read.version.hint":
     "Qui edita o publica pot triar una versió de l’esborrany. Per defecte es llegeix la versió publicada actual.",
   "flows.actionInput.sites.binding.cell.write.binding.hint":
     "Nom, ID o referència unitId:sheetId:A1 codificada de la vinculació de cel·la aprovada.",
-  "flows.actionInput.sites.binding.cell.write.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.cell.write.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.cell.write.version.hint":
     "Qui edita o publica pot triar una versió de l’esborrany. Per defecte es llegeix la versió publicada actual.",
-  "flows.actionInput.sites.binding.describe.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.describe.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.describe.version.hint":
     "Qui edita o publica pot triar una versió de l’esborrany. Per defecte es llegeix la versió publicada actual.",
   "flows.actionInput.sites.binding.export.binding.hint":
@@ -7706,20 +7678,20 @@ export default {
     "Tria camps visibles per capçalera. Per defecte, tots. Se n’exclouen els ocults.",
   "flows.actionInput.sites.binding.export.filters.hint":
     "Els registres han de complir tots els filtres dels camps visibles.",
-  "flows.actionInput.sites.binding.export.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.export.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.export.sort.direction.hint": "Ordre ascendent per defecte.",
   "flows.actionInput.sites.binding.export.sort.hint": "Tria el camp visible per ordenar.",
   "flows.actionInput.sites.binding.export.version.hint":
     "Qui edita o publica pot triar una versió de l’esborrany. Per defecte es llegeix la versió publicada actual.",
-  "flows.actionInput.sites.binding.list.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.list.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.list.version.hint": "Per defecte s’utilitza l’última versió de l’esborrany.",
   "flows.actionInput.sites.binding.mutate.binding.hint":
     "Nom de la vinculació declarat a la pàgina o ID dels detalls de vinculacions del lloc.",
   "flows.actionInput.sites.binding.mutate.operation.hint": "Afegeix un registre després de l’últim.",
-  "flows.actionInput.sites.binding.mutate.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.mutate.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.mutate.submission.hint":
     "ID de 8 a 100 lletres, xifres, guionets o guions baixos. Reutilitza’l si ho tornes a provar i canvia’l per a cada registre nou.",
-  "flows.actionInput.sites.binding.mutate.values.hint": "Valors per capçalera de tipus text, número o booleà.",
+  "flows.actionInput.sites.binding.mutate.values.hint": "Valors per capçalera de tipus text, nombre o booleà.",
   "flows.actionInput.sites.binding.mutate.version.hint":
     "Qui edita o publica pot triar una versió de l’esborrany. Per defecte es llegeix la versió publicada actual.",
   "flows.actionInput.sites.binding.query.binding.hint":
@@ -7730,19 +7702,19 @@ export default {
     "Els registres han de complir tots els filtres dels camps visibles.",
   "flows.actionInput.sites.binding.query.page.hint": "Es numera des d’1. Per defecte, la primera pàgina.",
   "flows.actionInput.sites.binding.query.pageSize.hint": "50 registres per pàgina per defecte.",
-  "flows.actionInput.sites.binding.query.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.query.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.query.sort.direction.hint": "Ordre ascendent per defecte.",
   "flows.actionInput.sites.binding.query.sort.hint": "Tria el camp visible per ordenar.",
   "flows.actionInput.sites.binding.query.version.hint":
     "Qui edita o publica pot triar una versió de l’esborrany. Per defecte es llegeix la versió publicada actual.",
   "flows.actionInput.sites.binding.try.binding.hint":
     "Nom de la vinculació declarat a la pàgina o ID dels detalls de vinculacions del lloc.",
-  "flows.actionInput.sites.binding.try.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.try.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.try.values.hint":
     "Prova per capçalera els valors permesos al formulari (text, número o booleà).",
   "flows.actionInput.sites.binding.try.version.hint":
     "Qui edita o publica pot triar una versió de l’esborrany. Per defecte es llegeix la versió publicada actual.",
-  "flows.actionInput.sites.binding.validate.site.hint": "Obté l’ID del lloc a la llista de llocs.",
+  "flows.actionInput.sites.binding.validate.site.hint": "Obtén l’ID del lloc a la llista de llocs.",
   "flows.actionInput.sites.binding.validate.version.hint": "Per defecte s’utilitza l’última versió de l’esborrany.",
   "flows.actionInput.sites.draft.update.baseVersion.hint": "Versió de l’esborrany en què es basa el canvi.",
   "flows.actionInput.sites.draft.update.files.hint":
@@ -7781,27 +7753,27 @@ export default {
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "Color principal",
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "Color del text",
   "flows.actionInput.sites.draft.update.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.draft.update.upload.hint":
     "ID del fitxer UTF-8 pujat a Drive amb un descriptor de fitxer JSON per línia. Substitueix els fitxers de l’esborrany.",
   "flows.actionInput.sites.draft.versions.limit.hint": "Màxim de 50 per defecte.",
   "flows.actionInput.sites.draft.versions.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.file.read.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.file.read.version.hint": "Per defecte s’utilitza l’última versió de l’esborrany.",
   "flows.actionInput.sites.part.read.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.part.read.start.hint":
     "Desplaçament inicial retornat en llegir la mateixa versió de la pàgina.",
   "flows.actionInput.sites.part.replace.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.part.replace.start.hint":
     "Desplaçament inicial retornat en llegir la mateixa versió de la pàgina.",
   "flows.actionInput.sites.preview.create.publication.hint":
-    "Mostra les versions dels recursos i el públic a qui publica i emet un testimoni vàlid només per publicar el que s’ha revisat.",
+    "Mostra a qui publica les versions dels recursos i el públic, i emet un testimoni vàlid només per publicar el que s’ha revisat.",
   "flows.actionInput.sites.preview.create.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.preview.create.version.hint": "Per defecte s’utilitza l’última versió de l’esborrany.",
   "flows.actionInput.sites.project.create.files.hint":
     "Fitxers inicials amb index.html com a inici. Vincula entrades i resultats per separat i declara una vinculació amb el mateix nom per a la llista en directe.",
@@ -7838,7 +7810,7 @@ export default {
   "flows.actionInput.sites.project.create.template.option.type": "Currículum de disseny",
   "flows.actionInput.sites.project.create.template.option.valley": "Producte climàtic",
   "flows.actionInput.sites.project.get.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.project.update.address.hint":
     "El nom de l’adreça publicada només admet minúscules, xifres i guionets.",
   "flows.actionInput.sites.project.update.analyticsId.hint": "ID de mesurament extern. null per esborrar-lo.",
@@ -7849,10 +7821,10 @@ export default {
   "flows.actionInput.sites.project.update.editorsPublish.hint":
     "Permet als editors de l’esborrany publicar i restaurar versions.",
   "flows.actionInput.sites.project.update.publicAccess.hint":
-    "Accés amb l’enllaç sense iniciar sessió. L’organització ha de permetre la publicació pública.",
+    "Accés amb l’enllaç sense iniciar la sessió. L’organització ha de permetre la publicació pública.",
   "flows.actionInput.sites.project.update.searchIndexing.hint": "Permet que els cercadors públics indexin aquest lloc.",
   "flows.actionInput.sites.project.update.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "ID de la proposta.",
   "flows.actionInput.sites.proposal.create.content.allow.hint":
     "Permet baixar registres a qui tingui permís del propietari per copiar el full.",
@@ -7885,7 +7857,7 @@ export default {
   "flows.actionInput.sites.proposal.create.content.sheet.hint":
     "ID de full de la llista d’intervals. Opcional si la destinació és un interval.",
   "flows.actionInput.sites.proposal.create.content.source.hint":
-    "Obteniu l'ID del fitxer de full de càlcul a la llista de fitxers.",
+    "Obtén l’ID del fitxer de full de càlcul a la llista de fitxers.",
   "flows.actionInput.sites.proposal.create.content.target.cell.hint":
     "Una adreça A1 com B2 i ID fix del full. readwrite només per a cel·les d’entrada editables.",
   "flows.actionInput.sites.proposal.create.content.target.hint":
@@ -7896,13 +7868,13 @@ export default {
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "Color del text",
   "flows.actionInput.sites.proposal.create.note.hint": "Motiu per a qui decideix.",
   "flows.actionInput.sites.proposal.create.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.proposal.list.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.proposal.list.state.option.open": "Pendent de revisió",
   "flows.actionInput.sites.proposal.reject.proposal.hint": "ID de la proposta.",
   "flows.actionInput.sites.release.list.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.release.publish.address.hint":
     "Per defecte es conserva el nom de l’adreça o es genera a partir del nom del lloc.",
   "flows.actionInput.sites.release.publish.confirmRepair.hint":
@@ -7910,13 +7882,13 @@ export default {
   "flows.actionInput.sites.release.publish.review.hint":
     "Testimoni de la previsualització de publicació. Repeteix-la si canvien la versió, els recursos o el públic.",
   "flows.actionInput.sites.release.publish.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.release.publish.version.hint": "Per defecte es publica l’últim esborrany.",
   "flows.actionInput.sites.release.restore.release.hint": "ID de la versió que es tornarà a publicar.",
   "flows.actionInput.sites.release.restore.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.sites.release.unpublish.site.hint":
-    "Obté l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
+    "Obtén l’ID del lloc web de la llista de llocs o del resultat de crear-lo.",
   "flows.actionInput.todos.item.assign.item.hint": "ID de la tasca a la llista de tasques.",
   "flows.actionInput.todos.item.assign.to.hint": "ID d’usuari del membre a la cerca de persones de l’organització.",
   "flows.actionInput.todos.item.assign.to.label": "Responsable",
@@ -7949,7 +7921,7 @@ export default {
   "flows.actionInput.todos.item.create.planned.start.hint": "Inici en hora local, com 2026-11-26T14:00.",
   "flows.actionInput.todos.item.create.planned.timeZone.hint": "Fus horari d’inici i fi. El teu per defecte.",
   "flows.actionInput.todos.item.create.projectAssignee.hint":
-    "Introduïu l'ID del membre del projecte responsable d'aquesta tasca compartida.",
+    "Introdueix l’ID del membre del projecte responsable d’aquesta tasca compartida.",
   "flows.actionInput.todos.item.create.projectAssignee.label": "Responsable de la tasca del projecte",
   "flows.actionInput.todos.item.create.proposed.hint": "Les tasques suggerides requereixen confirmació del propietari.",
   "flows.actionInput.todos.item.create.related.hint":
@@ -7963,7 +7935,7 @@ export default {
   "flows.actionInput.todos.item.create.source.hint":
     "Conserva la referència al fitxer, acta o missatge. Encara cal tenir accés a l’origen.",
   "flows.actionInput.todos.item.create.source.id.hint": "ID del recurs.",
-  "flows.actionInput.todos.item.create.source.type.hint": "Indiqueu el tipus de recurs, com ara drive.file.",
+  "flows.actionInput.todos.item.create.source.type.hint": "Indica el tipus de recurs, com ara drive.file.",
   "flows.actionInput.todos.item.create.starred.hint": "Sense estrella per defecte en crear.",
   "flows.actionInput.todos.item.create.title.hint": "Descriu la tasca en una línia.",
   "flows.actionInput.todos.item.delegate.expectedVersion.hint":
@@ -7982,8 +7954,8 @@ export default {
   "flows.actionInput.todos.item.list.from.hint":
     "Amb el final, només tasques previstes o que vencen des d’aquest moment.",
   "flows.actionInput.todos.item.list.ids.hint":
-    "Obteniu per ID fins a 1.000 tasques accessibles. Només hi podeu afegir la zona horària.",
-  "flows.actionInput.todos.item.list.ids.itemHint": "Introduïu l'ID de la tasca.",
+    "Obtén per ID fins a 1.000 tasques accessibles. Només hi pots afegir el fus horari.",
+  "flows.actionInput.todos.item.list.ids.itemHint": "Introdueix l’ID de la tasca.",
   "flows.actionInput.todos.item.list.list.hint": "Només tasques d’aquesta llista.",
   "flows.actionInput.todos.item.list.starred.hint":
     "Sí mostra només tasques amb estrella i No només les que no en tenen.",
@@ -7993,9 +7965,9 @@ export default {
   "flows.actionInput.todos.item.list.view.hint":
     "Per defecte, totes les tasques no descartades. Filtra per confirmació, data, assignació, compartició, estrella o finalització.",
   "flows.actionInput.todos.item.list.view.option.assigned": "Assignades a mi",
-  "flows.actionInput.todos.item.list.view.option.open": "Obert",
+  "flows.actionInput.todos.item.list.view.option.open": "Obertes",
   "flows.actionInput.todos.item.list.view.option.pending": "Per confirmar",
-  "flows.actionInput.todos.item.list.view.option.shared": "Compartit amb mi",
+  "flows.actionInput.todos.item.list.view.option.shared": "Compartides amb mi",
   "flows.actionInput.todos.item.list.view.option.undated": "Sense data",
   "flows.actionInput.todos.item.list.view.option.upcoming": "Properes",
   "flows.actionInput.todos.item.reopen.item.hint": "ID de la tasca a la llista de tasques.",
@@ -8063,12 +8035,12 @@ export default {
   "flows.actionInput.translation.document.create.glossary.hint":
     "Tria el glossari de l’organització per a aquest parell de llengües.",
   "flows.actionInput.translation.document.create.to.hint": "Etiqueta de llengua BCP 47 com fr, pt-BR o zh-Hant.",
-  "flows.actionInput.translation.document.create.to.label": "Idioma de destinació",
+  "flows.actionInput.translation.document.create.to.label": "Llengua de destinació",
   "flows.actionInput.translation.glossary.list.limit.hint": "Màxim de glossaris retornats, 50 per defecte.",
   "flows.actionInput.translation.glossary.list.query.hint": "Cerca opcional per ID de glossari o etiqueta de llengua.",
   "flows.actionInput.translation.glossary.list.to.hint":
     "Filtra per etiqueta BCP 47 de destinació, com en, fr o zh-CN.",
-  "flows.actionInput.translation.glossary.list.to.label": "Idioma de destinació",
+  "flows.actionInput.translation.glossary.list.to.label": "Llengua de destinació",
   "flows.actionInput.translation.message.translate.from.hint": "Deixa-ho en blanc per detectar la llengua d’origen.",
   "flows.actionInput.translation.message.translate.from.label": "Llengua d’origen",
   "flows.actionInput.translation.message.translate.glossary.hint":
@@ -8077,24 +8049,24 @@ export default {
   "flows.actionInput.translation.message.translate.messages.hint":
     "Tradueix automàticament diversos missatges de la mateixa conversa. No indiquis també un missatge individual.",
   "flows.actionInput.translation.message.translate.to.hint": "Etiqueta de llengua BCP 47 com fr, pt-BR o zh-Hant.",
-  "flows.actionInput.translation.message.translate.to.label": "Idioma de destinació",
+  "flows.actionInput.translation.message.translate.to.label": "Llengua de destinació",
   "flows.actionInput.translation.status.get.conversation.hint":
     "Tria una conversa que puguis llegir per comprovar si es permet traduir-ne els missatges.",
-  "flows.actionInput.workbench.activity.list.from.hint": "Inici inclòs en mil·lisegons des de l'època Unix.",
+  "flows.actionInput.workbench.activity.list.from.hint": "Inici inclòs en mil·lisegons des de l’època Unix.",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "Aprovacions",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "Tasques",
   "flows.actionInput.workbench.activity.list.to.hint":
-    "Fi exclosa en mil·lisegons des de l'època Unix. Es retalla el que superi el termini de conservació de l'organització i es marca el resultat com a parcial.",
+    "Fi exclosa en mil·lisegons des de l’època Unix. Es retalla el que superi el termini de conservació de l’organització i es marca el resultat com a parcial.",
   "flows.actionInput.workbench.activity.summary.end.hint":
-    "L'endemà de l'últim dia. Per a la setmana que comença el 2026-11-30, introdueix 2026-12-07.",
-  "flows.actionInput.workbench.activity.summary.sources.hint": "Què s'hi inclou. Si es deixa buit, tot.",
+    "L’endemà de l’últim dia. Per a la setmana que comença el 2026-11-30, introdueix 2026-12-07.",
+  "flows.actionInput.workbench.activity.summary.sources.hint": "Què s’hi inclou. Si es deixa buit, tot.",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "Aprovacions",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "Tasques",
-  "flows.actionInput.workbench.activity.summary.start.hint": "Primer dia, en la teva zona horària, com ara 2026-11-30.",
+  "flows.actionInput.workbench.activity.summary.start.hint": "Primer dia, en el teu fus horari, com ara 2026-11-30.",
   "flows.actionInput.workspace.delivery.list.before.hint": "ID de l’últim intent de lliurament de la pàgina anterior.",
   "flows.actionInput.workspace.delivery.list.before.label": "Últim registre de la pàgina anterior",
   "flows.actionInput.workspace.delivery.list.limit.label": "Màxim de resultats",
-  "flows.actionInput.workspace.delivery.list.subscription.label": "Identificador de subscripció",
+  "flows.actionInput.workspace.delivery.list.subscription.label": "ID de la subscripció",
   "flows.actionInput.workspace.event.list.after.hint": "Continua després de l’ID de l’últim esdeveniment llegit.",
   "flows.actionInput.workspace.event.list.after.label": "Punt d’inici de lectura",
   "flows.actionInput.workspace.event.list.limit.label": "Màxim de resultats",
@@ -8102,14 +8074,14 @@ export default {
     "Comença pels esdeveniments recents i mantén l’ordre en canviar de pàgina.",
   "flows.actionInput.workspace.event.list.newestFirst.label": "Primer els esdeveniments més recents",
   "flows.actionInput.workspace.event.list.subscription.hint": "Només esdeveniments d’aquesta subscripció.",
-  "flows.actionInput.workspace.event.list.subscription.label": "Identificador de subscripció",
+  "flows.actionInput.workspace.event.list.subscription.label": "ID de la subscripció",
   "flows.actionInput.workspace.event.list.types.hint":
     "Tria un esdeveniment, tots els d’un mòdul o tots els esdeveniments.",
   "flows.actionInput.workspace.event.list.types.label": "Tipus d’esdeveniments",
-  "flows.actionInput.workspace.request.cancel.id.label": "Identificador de sol·licitud",
-  "flows.actionInput.workspace.request.get.id.label": "Identificador de sol·licitud",
+  "flows.actionInput.workspace.request.cancel.id.label": "ID de la sol·licitud",
+  "flows.actionInput.workspace.request.get.id.label": "ID de la sol·licitud",
   "flows.actionInput.workspace.request.list.inPlace.hint":
-    "A pendents de la teva decisió només apareixen les sol·licituds que es revisen en origen. S’exclouen de la llista general d’aprovacions.",
+    "A pendents de la teva decisió només apareixen les sol·licituds que es revisen a l’origen. S’exclouen de la llista general d’aprovacions.",
   "flows.actionInput.workspace.request.list.inPlace.label":
     "Mostra només les sol·licituds que cal confirmar a l’origen",
   "flows.actionInput.workspace.request.list.limit.label": "Màxim de resultats",
@@ -8118,7 +8090,7 @@ export default {
   "flows.actionInput.workspace.request.list.role.label": "Àmbit",
   "flows.actionInput.workspace.request.list.role.option.asker": "Les meves sol·licituds",
   "flows.actionInput.workspace.request.list.role.option.decided": "Tramitades per mi",
-  "flows.actionInput.workspace.request.list.role.option.decider": "Pendent de la meva revisió",
+  "flows.actionInput.workspace.request.list.role.option.decider": "Pendents de la meva revisió",
   "flows.actionInput.workspace.request.list.states.label": "Estats de les sol·licituds",
   "flows.actionInput.workspace.startpage.set.groupId.hint": "ID del grup de destinació per a la seva pàgina d’inici.",
   "flows.actionInput.workspace.startpage.set.groupId.label": "ID del grup",
@@ -8138,14 +8110,14 @@ export default {
   "flows.actionInput.workspace.startpage.set.target.hint": "ID d’aplicació. null esborra i hereta el valor superior.",
   "flows.actionInput.workspace.startpage.set.target.label": "Aplicació d’inici",
   "flows.actionInput.workspace.subscription.create.address.hint":
-    "Adreça HTTPS accessible al servidor. El desplegament ha de permetre les adreces internes.",
+    "Adreça HTTPS accessible des del servidor. El desplegament ha de permetre les adreces internes.",
   "flows.actionInput.workspace.subscription.create.address.label": "Adreça de recepció",
   "flows.actionInput.workspace.subscription.create.description.hint":
     "Descriu la finalitat de la subscripció per a l’equip.",
   "flows.actionInput.workspace.subscription.create.description.label": "Descripció de la subscripció",
   "flows.actionInput.workspace.subscription.create.resource.hint":
     "Només esdeveniments del recurs indicat, com crear fitxers en una carpeta.",
-  "flows.actionInput.workspace.subscription.create.resource.id.label": "Identificador del recurs",
+  "flows.actionInput.workspace.subscription.create.resource.id.label": "ID del recurs",
   "flows.actionInput.workspace.subscription.create.resource.label": "Recurs vinculat",
   "flows.actionInput.workspace.subscription.create.resource.type.label": "Tipus de recurs",
   "flows.actionInput.workspace.subscription.create.types.hint":
@@ -8156,7 +8128,7 @@ export default {
   "flows.actionInput.workspace.subscription.list.before.hint": "ID de l’última subscripció de la pàgina anterior.",
   "flows.actionInput.workspace.subscription.list.before.label": "Última subscripció de la pàgina anterior",
   "flows.actionInput.workspace.subscription.list.kind.label": "Tipus de subscripció",
-  "flows.actionInput.workspace.subscription.list.kind.option.callback": "Retorn de trucada",
+  "flows.actionInput.workspace.subscription.list.kind.option.callback": "Crida de retorn",
   "flows.actionInput.workspace.subscription.list.kind.option.subscription": "Subscripció a esdeveniments",
   "flows.actionInput.workspace.subscription.list.limit.label": "Màxim de resultats",
   "flows.actionInput.workspace.subscription.list.state.label": "Estat de la subscripció",
@@ -8166,10 +8138,10 @@ export default {
   "flows.actionInput.workspace.subscription.rotate.id.label": "ID de la subscripció",
   "flows.actionInput.workspace.subscription.test.callback.hint":
     "En acabar la tasca s’envia un avís signat a aquesta adreça HTTPS. La clau de signatura només es retorna un cop.",
-  "flows.actionInput.workspace.subscription.test.callback.label": "URL de retorn de trucada",
+  "flows.actionInput.workspace.subscription.test.callback.label": "URL de crida de retorn",
   "flows.actionInput.workspace.subscription.test.id.label": "ID de la subscripció",
   "flows.actionInput.workspace.subscription.update.address.hint":
-    "Adreça HTTPS accessible al servidor. El desplegament ha de permetre les adreces internes.",
+    "Adreça HTTPS accessible des del servidor. El desplegament ha de permetre les adreces internes.",
   "flows.actionInput.workspace.subscription.update.address.label": "Adreça de recepció",
   "flows.actionInput.workspace.subscription.update.description.label": "Descripció de la subscripció",
   "flows.actionInput.workspace.subscription.update.id.label": "ID de la subscripció",

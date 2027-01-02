@@ -191,7 +191,7 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
     { type: "step", id: "a1", kind: "command", title: command, ended: "done" },
     { type: "call", id: "c1", tool: "chat_message_send", input: { conversation: room, text: early } },
   );
-  const sending = window.getByRole("group", { name: "Codex asks for your permission" });
+  const sending = window.getByRole("group", { name: "Codex is asking for your permission" });
   await expect(sending).toContainText("Send a chat message");
   await expect(sending.locator(".cp-ask-written")).toHaveText(early);
   await expect(sending.getByRole("link", { name: "Open the request" })).toHaveAttribute("href", /#\/.+/);
@@ -279,7 +279,7 @@ test("AGP-031: its person stops it, reads why it failed or could not begin, and 
   await mac.seen({ leaving: true });
   await ask("let Codex try once more");
   await expect(state(grace)).toContainText("Could not start");
-  await expect(state(grace)).toContainText("Mac mini is offline. Open Open Workspace there and try again.");
+  await expect(state(grace)).toContainText("Mac mini is offline. Launch Open Workspace there and try again.");
   await expect(windows(grace).last().getByRole("button")).toHaveCount(0);
   await expect(windows(grace)).toHaveCount(3);
   // It is there again after the conversation is opened anew, on a phone as well.

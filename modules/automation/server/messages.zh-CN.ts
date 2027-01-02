@@ -8,9 +8,9 @@ export default {
     "是否以{service}的名义在{space}（{id}）向当前的 {count, number} 位成员发布以下公告？",
   "automation.notify.announcement": "有一条组织公告正在等待你审核",
   "automation.notify.review": "你的个人流程正在等待你审核",
-  "automation.notify.answerKept": "{app}已私下回复你",
-  "automation.notify.answerKeptBody": "对话中有人可能无法查看此回复，因此它保存在任务页面中。",
-  "automation.datasync.schemadrift": "流程因数据源结构漂移已暂停",
+  "automation.notify.answerKept": "{app} 已私下回复你",
+  "automation.notify.answerKeptBody": "对话中部分成员可能无法查看此回复，因此已将其保存在任务页面中。",
+  "automation.datasync.schemadrift": "流程因数据源结构变更已暂停",
   "automation.datasync.schemadriftBody": "流程“{flow}”因数据源列结构变化已暂停。请先检查并确认新结构，再恢复运行。",
   "automation.connector.poisoningDetected": "检测到 MCP 工具存在提示词注入风险（{connector}）",
   "automation.connector.poisoningDetectedBody":
@@ -23,7 +23,7 @@ export default {
     "连接 {connection} 在连续失败 {failures, number} 次后触发熔断，受影响的流程运行已暂挂，等待恢复。外部联系人（仅限人工联系）：{contact}。",
   "automation.breaker.openedNoContact":
     "连接 {connection} 在连续失败 {failures, number} 次后触发熔断，受影响的流程运行已暂挂，等待恢复。",
-  "automation.refusal.privateOnly": "你的组织只允许流程和智能体使用自有机器上的服务，而“{name}”不在其中。",
+  "automation.refusal.privateOnly": "你的组织只允许流程和智能体使用自有服务器上的服务，而“{name}”不在其中。",
   "automation.refusal.region": "未向“{name}”发送任何内容。{reason}",
   "automation.refusal.ownServers": "你的组织不允许成员添加或更改自己的 MCP 服务器。",
   "automation.refusal.webhooksDepartment": "此部门已关闭传入 Webhook。",

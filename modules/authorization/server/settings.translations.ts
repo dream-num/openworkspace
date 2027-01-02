@@ -4,7 +4,7 @@ export default {
   "zh-CN": zhCN,
   "zh-TW": {
     "authorization.audienceCandidates": {
-      label: "每則共用回答檢查的來源數",
+      label: "每則公開回答檢查的來源數",
       description: "代理程式在通話或聊天室回答時，逐一檢查所有在場者讀取權限的來源數上限。超出的來源不會使用。",
     },
     "authorization.audiencePeople": {
@@ -12,9 +12,9 @@ export default {
       description: "通話或聊天室超過此人數時，因無法確認所有人都有讀取權限，代理程式不會使用任何來源。",
     },
     "authorization.audienceSeconds": {
-      label: "共用回答檢查結果的重用秒數",
+      label: "公開回答檢查結果的可重複使用秒數",
       description:
-        "每次回答都會重新確認通話或聊天室的成員。沒有人加入或離開時，最多可重用檢查結果 5 秒。撤銷權限最遲會在此期間結束時反映。",
+        "每次回答都會重新確認通話或聊天室的在場成員。沒有人加入或離開時，檢查結果最多可重複使用 5 秒；權限撤銷最遲會在此時間結束後生效。",
     },
     "authorization.minimum.collaborators_invite": {
       label: "新增使用者的最低角色",
@@ -38,22 +38,22 @@ export default {
     },
     "authorization.minimum.download": {
       label: "下載檔案的最低角色",
-      description: "檔案管理者允許下載檔案時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "允許下載檔案的最低角色，同時適用下載、列印、匯出和建立副本的統一限制。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.export": {
       label: "匯出檔案的最低角色",
-      description: "檔案管理者允許匯出檔案時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "允許匯出檔案的最低角色，同時適用下載、列印、匯出和建立副本的統一限制。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.print": {
       label: "列印的最低角色",
-      description: "檔案管理者允許列印時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "允許列印檔案的最低角色，同時適用下載、列印、匯出和建立副本的統一限制。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.duplicate": {
       label: "建立副本的最低角色",
-      description: "檔案管理者允許建立副本時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "允許建立檔案副本的最低角色，同時適用下載、列印、匯出和建立副本的統一限制。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.take_out": {
@@ -68,7 +68,7 @@ export default {
   },
   "zh-HK": {
     "authorization.audienceCandidates": {
-      label: "每個共用答覆檢查的來源數目",
+      label: "每次公開回覆檢查的來源數目",
       description: "代理程式在通話或聊天室回覆時，逐一檢查所有在場者讀取權限的來源數目上限。超出的來源不會使用。",
     },
     "authorization.audiencePeople": {
@@ -76,53 +76,53 @@ export default {
       description: "通話或聊天室超過此人數時，因無法確認所有人都有讀取權限，代理程式不會使用任何來源。",
     },
     "authorization.audienceSeconds": {
-      label: "共用答覆檢查結果的重用秒數",
+      label: "公開回覆檢查結果的可重用秒數",
       description:
         "每次回覆均會重新確認通話或聊天室的成員。沒有人加入或離開時，最多可重用檢查結果 5 秒。撤銷權限最遲會在此期限屆滿時反映。",
     },
     "authorization.minimum.collaborators_invite": {
       label: "新增用戶的最低角色",
-      description: "檔案管理者允許新增用戶時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "檔案管理員允許新增用戶時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.collaborators_view": {
       label: "查看存取權名單的最低角色",
-      description: "檔案管理者允許查看存取權名單時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "檔案管理員允許查看存取權名單時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.comment": {
       label: "新增評論的最低角色",
-      description: "檔案管理者允許新增評論時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "檔案管理員允許新增評論時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.copy": {
       label: "複製內容的最低角色",
-      description: "檔案管理者允許複製內容時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "檔案管理員允許複製內容時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.download": {
       label: "下載檔案的最低角色",
-      description: "檔案管理者允許下載檔案時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "允許下載檔案的最低角色，同時受「下載、列印、匯出和建立副本」的統一限制。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.export": {
       label: "匯出檔案的最低角色",
-      description: "檔案管理者允許匯出檔案時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "允許匯出檔案的最低角色，同時受「下載、列印、匯出和建立副本」的統一限制。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.print": {
       label: "列印的最低角色",
-      description: "檔案管理者允許列印時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "允許列印檔案的最低角色，同時受「下載、列印、匯出和建立副本」的統一限制。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.duplicate": {
       label: "建立副本的最低角色",
-      description: "檔案管理者允許建立副本時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "允許建立檔案副本的最低角色，同時受「下載、列印、匯出和建立副本」的統一限制。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.minimum.take_out": {
       label: "下載、列印、匯出和建立副本的最低角色",
-      description: "檔案管理者允許下載、列印、匯出和建立副本時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
+      description: "檔案管理員允許下載、列印、匯出和建立副本時可指定的最低角色。檔案設定低於此門檻時，仍採用此角色。",
       options: { viewer: "檢視者", commenter: "加註者", editor: "編輯者", manager: "管理員" },
     },
     "authorization.shareWithMembers": {
@@ -134,12 +134,12 @@ export default {
     "authorization.audienceCandidates": {
       label: "共有する回答ごとに確認する情報源の数",
       description:
-        "通話やスペースでエージェントが回答する際、参加者全員の閲覧権限を確認する情報源の上限です。上限を超える情報源は使いません。",
+        "通話やスペースでエージェントが回答する際、参加者全員の閲覧権限を確認する情報源の上限です。上限を超える情報源は使用されません。",
     },
     "authorization.audiencePeople": {
       label: "一人ずつ権限を確認する人数の上限",
       description:
-        "通話やスペースの参加者がこの人数を超えると、全員の閲覧権限を確認できないため、エージェントは情報源を一切使いません。",
+        "通話やスペースの参加者がこの人数を超えると、全員の閲覧権限を確認できないため、エージェントは情報源を一切使用しません。",
     },
     "authorization.audienceSeconds": {
       label: "共有回答の確認結果を再利用する秒数",
@@ -173,25 +173,25 @@ export default {
     "authorization.minimum.download": {
       label: "ダウンロードに必要な最低ロール",
       description:
-        "ファイル管理者がダウンロードに指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
+        "ファイルのダウンロードを許可する最低ロールです。ダウンロード、印刷、エクスポート、コピーの作成に関する共通の制限も適用されます。",
       options: { viewer: "閲覧者", commenter: "閲覧者（コメント可）", editor: "編集者", manager: "管理者" },
     },
     "authorization.minimum.export": {
       label: "エクスポートに必要な最低ロール",
       description:
-        "ファイル管理者がエクスポートに指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
+        "ファイルのエクスポートを許可する最低ロールです。ダウンロード、印刷、エクスポート、コピーの作成に関する共通の制限も適用されます。",
       options: { viewer: "閲覧者", commenter: "閲覧者（コメント可）", editor: "編集者", manager: "管理者" },
     },
     "authorization.minimum.print": {
       label: "印刷に必要な最低ロール",
       description:
-        "ファイル管理者が印刷に指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
+        "ファイルの印刷を許可する最低ロールです。ダウンロード、印刷、エクスポート、コピーの作成に関する共通の制限も適用されます。",
       options: { viewer: "閲覧者", commenter: "閲覧者（コメント可）", editor: "編集者", manager: "管理者" },
     },
     "authorization.minimum.duplicate": {
       label: "コピーの作成に必要な最低ロール",
       description:
-        "ファイル管理者がコピーの作成に指定できる最低ロールです。これより低い設定のファイルにもこの下限が適用されます。",
+        "ファイルのコピーの作成を許可する最低ロールです。ダウンロード、印刷、エクスポート、コピーの作成に関する共通の制限も適用されます。",
       options: { viewer: "閲覧者", commenter: "閲覧者（コメント可）", editor: "編集者", manager: "管理者" },
     },
     "authorization.minimum.take_out": {
@@ -248,24 +248,24 @@ export default {
     "authorization.minimum.download": {
       label: "다운로드에 필요한 최소 역할",
       description:
-        "파일 관리자가 다운로드에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
+        "파일 다운로드를 허용하는 최소 역할이며, 다운로드·인쇄·내보내기·사본 만들기 통합 제한의 적용을 받습니다.",
       options: { viewer: "뷰어", commenter: "댓글 작성자", editor: "편집자", manager: "관리자" },
     },
     "authorization.minimum.export": {
       label: "내보내기에 필요한 최소 역할",
       description:
-        "파일 관리자가 내보내기에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
+        "파일 내보내기를 허용하는 최소 역할이며, 다운로드·인쇄·내보내기·사본 만들기 통합 제한의 적용을 받습니다.",
       options: { viewer: "뷰어", commenter: "댓글 작성자", editor: "편집자", manager: "관리자" },
     },
     "authorization.minimum.print": {
       label: "인쇄에 필요한 최소 역할",
-      description: "파일 관리자가 인쇄에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
+      description: "인쇄를 허용하는 최소 역할이며, 다운로드·인쇄·내보내기·사본 만들기 통합 제한의 적용을 받습니다.",
       options: { viewer: "뷰어", commenter: "댓글 작성자", editor: "편집자", manager: "관리자" },
     },
     "authorization.minimum.duplicate": {
       label: "사본 만들기에 필요한 최소 역할",
       description:
-        "파일 관리자가 사본 만들기에 허용할 수 있는 최소 역할입니다. 더 낮게 설정된 파일에도 이 기준이 적용됩니다.",
+        "파일 사본 만들기를 허용하는 최소 역할이며, 다운로드·인쇄·내보내기·사본 만들기 통합 제한의 적용을 받습니다.",
       options: { viewer: "뷰어", commenter: "댓글 작성자", editor: "편집자", manager: "관리자" },
     },
     "authorization.minimum.take_out": {
@@ -276,7 +276,7 @@ export default {
     },
     "authorization.shareWithMembers": {
       label: "조직 전체와 공유",
-      description: "모든 조직 구성원에게 한 번에 파일을 공유할 수 있는지 지정합니다. 게스트는 항상 제외됩니다.",
+      description: "조직의 모든 구성원과 한 번에 파일을 공유할 수 있는지 지정합니다. 게스트는 항상 제외됩니다.",
     },
   },
   "fr-FR": {
@@ -322,25 +322,25 @@ export default {
     "authorization.minimum.download": {
       label: "Rôle minimal pour télécharger",
       description:
-        "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour télécharger. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
+        "Rôle minimal requis pour télécharger des fichiers, également soumis au seuil unifié pour le téléchargement, l’impression, l’exportation et la création de copies.",
       options: { viewer: "Lecteur", commenter: "Commentateur", editor: "Éditeur", manager: "Gestionnaire" },
     },
     "authorization.minimum.export": {
       label: "Rôle minimal pour exporter",
       description:
-        "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour exporter. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
+        "Rôle minimal requis pour exporter des fichiers, également soumis au seuil unifié pour le téléchargement, l’impression, l’exportation et la création de copies.",
       options: { viewer: "Lecteur", commenter: "Commentateur", editor: "Éditeur", manager: "Gestionnaire" },
     },
     "authorization.minimum.print": {
       label: "Rôle minimal pour imprimer",
       description:
-        "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour imprimer. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
+        "Rôle minimal requis pour imprimer des fichiers, également soumis au seuil unifié pour le téléchargement, l’impression, l’exportation et la création de copies.",
       options: { viewer: "Lecteur", commenter: "Commentateur", editor: "Éditeur", manager: "Gestionnaire" },
     },
     "authorization.minimum.duplicate": {
       label: "Rôle minimal pour créer des copies",
       description:
-        "Rôle minimal que les gestionnaires du fichier peuvent autoriser pour créer des copies. Ce seuil s’applique aussi aux fichiers dont le réglage est inférieur.",
+        "Rôle minimal requis pour créer des copies de fichiers, également soumis au seuil unifié pour le téléchargement, l’impression, l’exportation et la création de copies.",
       options: { viewer: "Lecteur", commenter: "Commentateur", editor: "Éditeur", manager: "Gestionnaire" },
     },
     "authorization.minimum.take_out": {
@@ -352,83 +352,83 @@ export default {
     "authorization.shareWithMembers": {
       label: "Partage avec toute l’organisation",
       description:
-        "Autoriser le partage d’un fichier avec tous les membres à la fois. Les invités sont toujours exclus.",
+        "Autoriser le partage d’un fichier avec tous les membres de l’organisation à la fois. Les invités sont toujours exclus.",
     },
   },
   "de-DE": {
     "authorization.audienceCandidates": {
-      label: "Geprüfte Quellen pro geteilter Antwort",
+      label: "Geprüfte Quellen pro öffentlicher Antwort",
       description:
-        "Maximale Zahl der Quellen, für die der Agent vor einer Antwort in einem Anruf oder Bereich den Zugriff aller Anwesenden prüft. Weitere Quellen bleiben ungenutzt.",
+        "Maximale Zahl der Quellen, für die der Agent vor einer Antwort in einem Anruf oder Chatraum den Zugriff aller Anwesenden prüft. Weitere Quellen bleiben ungenutzt.",
     },
     "authorization.audiencePeople": {
       label: "Höchstzahl einzeln geprüfter Personen",
       description:
-        "Bei mehr Personen im Anruf oder Bereich nutzt der Agent keine Quellen, da sich der Lesezugriff aller nicht bestätigen lässt.",
+        "Bei mehr Personen im Anruf oder Chatraum nutzt der Agent keine Quellen, da sich der Lesezugriff aller Anwesenden nicht bestätigen lässt.",
     },
     "authorization.audienceSeconds": {
       label: "Gültigkeit der Zugriffsprüfung in Sekunden",
       description:
-        "Die Teilnehmer eines Anrufs oder Bereichs werden bei jeder Antwort neu ermittelt. Bleibt die Gruppe gleich, gilt die Prüfung bis zu 5 Sekunden. Spätestens dann wird ein Zugriffsentzug erkannt.",
+        "Die Teilnehmer eines Anrufs oder Chatraums werden bei jeder Antwort neu ermittelt. Bleibt die Gruppe gleich, kann das Prüfergebnis bis zu 5 Sekunden lang wiederverwendet werden. Spätestens danach greift ein Zugriffsentzug.",
     },
     "authorization.minimum.collaborators_invite": {
       label: "Mindestrolle – Personen hinzufügen",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Personen hinzufügen. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle, der Dateiverwalter das Hinzufügen von Personen erlauben dürfen. Bei niedrigeren Dateieinstellungen gilt dieser Wert.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.minimum.collaborators_view": {
       label: "Mindestrolle – Zugriffsberechtigte anzeigen",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Zugriffsberechtigte anzeigen. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle, der Dateiverwalter das Anzeigen Zugriffsberechtigter erlauben dürfen. Bei niedrigeren Dateieinstellungen gilt dieser Wert.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.minimum.comment": {
       label: "Mindestrolle – Kommentieren",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Kommentieren. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle, der Dateiverwalter das Kommentieren erlauben dürfen. Bei niedrigeren Dateieinstellungen gilt dieser Wert.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.minimum.copy": {
       label: "Mindestrolle – Inhalte kopieren",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Inhalte kopieren. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle, der Dateiverwalter das Kopieren von Inhalten erlauben dürfen. Bei niedrigeren Dateieinstellungen gilt dieser Wert.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.minimum.download": {
       label: "Mindestrolle – Herunterladen",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Herunterladen. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle für das Herunterladen von Dateien; unterliegt zugleich der gemeinsamen Beschränkung für Herunterladen, Drucken, Exportieren und Erstellen von Kopien.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.minimum.export": {
       label: "Mindestrolle – Exportieren",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Exportieren. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle für das Exportieren von Dateien; unterliegt zugleich der gemeinsamen Beschränkung für Herunterladen, Drucken, Exportieren und Erstellen von Kopien.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.minimum.print": {
       label: "Mindestrolle – Drucken",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Drucken. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle für das Drucken; unterliegt zugleich der gemeinsamen Beschränkung für Herunterladen, Drucken, Exportieren und Erstellen von Kopien.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.minimum.duplicate": {
       label: "Mindestrolle – Erstellen von Kopien",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Erstellen von Kopien. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle für das Erstellen von Dateikopien; unterliegt zugleich der gemeinsamen Beschränkung für Herunterladen, Drucken, Exportieren und Erstellen von Kopien.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.minimum.take_out": {
       label: "Mindestrolle – Herunterladen, Drucken, Exportieren und Erstellen von Kopien",
       description:
-        "Untere Grenze für die von der Dateiverwaltung festgelegte Rolle für folgende Aktion: Herunterladen, Drucken, Exportieren und Erstellen von Kopien. Sie gilt auch bei niedrigeren Dateieinstellungen.",
+        "Mindestrolle, der Dateiverwalter das Herunterladen, Drucken, Exportieren und Erstellen von Kopien erlauben dürfen. Bei niedrigeren Dateieinstellungen gilt dieser Wert.",
       options: { viewer: "Betrachter", commenter: "Kommentator", editor: "Bearbeiter", manager: "Verwalter" },
     },
     "authorization.shareWithMembers": {
       label: "Freigabe für die gesamte Organisation",
       description:
-        "Ob eine Datei für alle Mitglieder der Organisation auf einmal freigegeben werden darf. Gäste sind immer ausgenommen.",
+        "Legt fest, ob eine Datei gleichzeitig für alle Mitglieder der Organisation freigegeben werden darf. Gäste sind immer ausgenommen.",
     },
   },
   "es-ES": {
@@ -450,55 +450,55 @@ export default {
     "authorization.minimum.collaborators_invite": {
       label: "Rol mínimo para añadir personas",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para añadir personas. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo que los administradores de un archivo pueden permitir para añadir personas. Se aplica aunque el archivo permita un rol inferior.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.collaborators_view": {
       label: "Rol mínimo para ver quién tiene acceso",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para ver quién tiene acceso. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo que los administradores de un archivo pueden permitir para ver quién tiene acceso. Se aplica aunque el archivo permita un rol inferior.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.comment": {
       label: "Rol mínimo para comentar",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para comentar. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo que los administradores de un archivo pueden permitir para comentar. Se aplica aunque el archivo permita un rol inferior.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.copy": {
       label: "Rol mínimo para copiar contenido",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para copiar contenido. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo que los administradores de un archivo pueden permitir para copiar contenido. Se aplica aunque el archivo permita un rol inferior.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.download": {
       label: "Rol mínimo para descargar",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para descargar. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo para descargar archivos; también está sujeto al límite común de descarga, impresión, exportación y creación de copias.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.export": {
       label: "Rol mínimo para exportar",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para exportar. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo para exportar archivos; también está sujeto al límite común de descarga, impresión, exportación y creación de copias.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.print": {
       label: "Rol mínimo para imprimir",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para imprimir. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo para imprimir archivos; también está sujeto al límite común de descarga, impresión, exportación y creación de copias.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.duplicate": {
       label: "Rol mínimo para crear copias",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para crear copias. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo para crear copias de archivos; también está sujeto al límite común de descarga, impresión, exportación y creación de copias.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.take_out": {
       label: "Rol mínimo para descargar, imprimir, exportar y crear copias",
       description:
-        "Rol mínimo que los administradores de un archivo pueden permitir para descargar, imprimir, exportar y crear copias. Se aplica incluso si el archivo exige un rol inferior.",
+        "Rol mínimo que los administradores de un archivo pueden permitir para descargar, imprimir, exportar y crear copias. Se aplica aunque el archivo permita un rol inferior.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Administrador" },
     },
     "authorization.shareWithMembers": {
@@ -510,17 +510,17 @@ export default {
     "authorization.audienceCandidates": {
       label: "Fonts comprovades per resposta compartida",
       description:
-        "Màxim de fonts de les quals l’agent comprova l’accés de tots els presents en respondre en una trucada o un espai. Les altres es descarten.",
+        "Màxim de fonts de les quals l’agent comprova l’accés de tots els presents en respondre en una trucada o una sala de xat. Les altres es descarten.",
     },
     "authorization.audiencePeople": {
       label: "Màxim de persones comprovades individualment",
       description:
-        "Amb més persones a la trucada o a l’espai, l’agent no usa cap font perquè no pot confirmar que tothom hi tingui accés.",
+        "Si hi ha més persones a la trucada o a la sala de xat, l’agent no hi fa servir cap font perquè no pot confirmar que tothom hi tingui accés.",
     },
     "authorization.audienceSeconds": {
       label: "Segons de reutilització de la comprovació d’accés",
       description:
-        "Es comproven els participants a cada resposta. Si ningú entra ni surt de la trucada o l’espai, el resultat es reutilitza fins a 5 segons. Els accessos revocats es detecten com a màxim en aquest termini.",
+        "Es comproven els participants a cada resposta. Si ningú entra ni surt de la trucada o de la sala de xat, el resultat es reutilitza fins a 5 segons. Els accessos revocats s’apliquen com a màxim al cap d’aquest temps.",
     },
     "authorization.minimum.collaborators_invite": {
       label: "Rol mínim per afegir persones",
@@ -549,25 +549,25 @@ export default {
     "authorization.minimum.download": {
       label: "Rol mínim per baixar",
       description:
-        "Rol mínim que els gestors del fitxer poden permetre per baixar. S’aplica també quan el fitxer exigeix un rol inferior.",
+        "Rol mínim permès per baixar fitxers; també queda subjecte al límit conjunt de baixar, imprimir, exportar i fer còpies.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Gestor" },
     },
     "authorization.minimum.export": {
       label: "Rol mínim per exportar",
       description:
-        "Rol mínim que els gestors del fitxer poden permetre per exportar. S’aplica també quan el fitxer exigeix un rol inferior.",
+        "Rol mínim permès per exportar fitxers; també queda subjecte al límit conjunt de baixar, imprimir, exportar i fer còpies.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Gestor" },
     },
     "authorization.minimum.print": {
       label: "Rol mínim per imprimir",
       description:
-        "Rol mínim que els gestors del fitxer poden permetre per imprimir. S’aplica també quan el fitxer exigeix un rol inferior.",
+        "Rol mínim permès per imprimir fitxers; també queda subjecte al límit conjunt de baixar, imprimir, exportar i fer còpies.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Gestor" },
     },
     "authorization.minimum.duplicate": {
       label: "Rol mínim per fer còpies",
       description:
-        "Rol mínim que els gestors del fitxer poden permetre per fer còpies. S’aplica també quan el fitxer exigeix un rol inferior.",
+        "Rol mínim permès per fer còpies de fitxers; també queda subjecte al límit conjunt de baixar, imprimir, exportar i fer còpies.",
       options: { viewer: "Lector", commenter: "Comentador", editor: "Editor", manager: "Gestor" },
     },
     "authorization.minimum.take_out": {
@@ -585,12 +585,12 @@ export default {
     "authorization.audienceCandidates": {
       label: "Fonti verificate per risposta condivisa",
       description:
-        "Numero massimo di fonti di cui l’agente verifica l’accesso per tutti i presenti prima di rispondere in una chiamata o uno spazio. Le altre vengono escluse.",
+        "Numero massimo di fonti di cui l’agente verifica l’accesso per tutti i presenti prima di rispondere in una chiamata o in uno spazio. Le altre vengono escluse.",
     },
     "authorization.audiencePeople": {
       label: "Numero massimo di persone verificate singolarmente",
       description:
-        "Con più persone nella chiamata o nello spazio, l’agente non usa fonti perché non può verificare che tutti possano leggerle.",
+        "Se nella chiamata o nello spazio ci sono più persone di questo limite, l’agente non usa alcuna fonte perché non può verificare che tutti possano leggerle.",
     },
     "authorization.audienceSeconds": {
       label: "Durata del controllo di accesso in secondi",
@@ -661,157 +661,158 @@ export default {
     "authorization.audienceCandidates": {
       label: "Fontes verificadas por resposta compartilhada",
       description:
-        "Máximo de fontes cujo acesso o agente verifica para todos os presentes ao responder em uma chamada ou espaço. As demais não são usadas.",
+        "Máximo de fontes cujo acesso o agente verifica para todos os presentes ao responder em uma chamada ou sala de chat. As fontes excedentes não são usadas.",
     },
     "authorization.audiencePeople": {
       label: "Máximo de pessoas verificadas individualmente",
       description:
-        "Com mais pessoas na chamada ou no espaço, o agente não usa fontes, pois não pode confirmar que todos podem lê-las.",
+        "Com mais pessoas na chamada ou na sala de chat, o agente não usa fontes, pois não pode confirmar que todos podem lê-las.",
     },
     "authorization.audienceSeconds": {
       label: "Validade da verificação de acesso em segundos",
       description:
-        "Os participantes são verificados a cada resposta. Se ninguém entrar ou sair da chamada ou do espaço, o resultado é reutilizado por até 5 segundos. A revogação do acesso é detectada dentro desse prazo.",
+        "Os participantes são verificados a cada resposta. Se ninguém entrar ou sair da chamada ou da sala de chat, o resultado é reutilizado por até 5 segundos. A revogação do acesso é detectada dentro desse prazo.",
     },
     "authorization.minimum.collaborators_invite": {
       label: "Função mínima para adicionar pessoas",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para adicionar pessoas. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que administradores do arquivo podem autorizar para adicionar pessoas. Prevalece se o arquivo definir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.collaborators_view": {
       label: "Função mínima para ver quem tem acesso",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para ver quem tem acesso. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que administradores do arquivo podem autorizar para ver quem tem acesso. Prevalece se o arquivo definir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.comment": {
       label: "Função mínima para comentar",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para comentar. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que administradores do arquivo podem autorizar para comentar. Prevalece se o arquivo definir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.copy": {
       label: "Função mínima para copiar conteúdo",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para copiar conteúdo. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que os administradores do arquivo podem autorizar para copiar conteúdo. Vale mesmo se o arquivo permitir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.download": {
       label: "Função mínima para baixar",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para baixar. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que os administradores do arquivo podem autorizar para baixar. Vale mesmo se o arquivo permitir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.export": {
       label: "Função mínima para exportar",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para exportar. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que os administradores do arquivo podem autorizar para exportar. Vale mesmo se o arquivo permitir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.print": {
       label: "Função mínima para imprimir",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para imprimir. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que os administradores do arquivo podem autorizar para imprimir. Vale mesmo se o arquivo permitir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.duplicate": {
       label: "Função mínima para criar cópias",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para criar cópias. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que os administradores do arquivo podem autorizar para criar cópias. Vale mesmo se o arquivo permitir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.minimum.take_out": {
       label: "Função mínima para baixar, imprimir, exportar e criar cópias",
       description:
-        "Função mínima que os gerentes do arquivo podem permitir para baixar, imprimir, exportar e criar cópias. Vale mesmo se o arquivo exigir uma função inferior.",
+        "Função mínima que os administradores do arquivo podem autorizar para baixar, imprimir, exportar e criar cópias. Vale mesmo se o arquivo permitir uma função inferior.",
       options: { viewer: "Leitor", commenter: "Comentarista", editor: "Editor", manager: "Administrador" },
     },
     "authorization.shareWithMembers": {
       label: "Compartilhamento com toda a organização",
-      description: "Permite compartilhar um arquivo com todos os membros de uma vez. Convidados nunca são incluídos.",
+      description:
+        "Permite compartilhar um arquivo com todos os membros da organização de uma vez. Convidados nunca são incluídos.",
     },
   },
   "ru-RU": {
     "authorization.audienceCandidates": {
-      label: "Число проверяемых источников на общий ответ",
+      label: "Число проверяемых источников для общего ответа",
       description:
-        "Для скольких источников агент проверяет доступ всех присутствующих при ответе в звонке или пространстве. Остальные источники не используются.",
+        "Для скольких источников агент проверяет доступ каждого участника при ответе во время звонка или в чате. Остальные источники не используются.",
     },
     "authorization.audiencePeople": {
       label: "Лимит индивидуальной проверки участников",
       description:
-        "Если в звонке или пространстве больше участников, агент не использует источники, так как не может подтвердить доступ каждого к ним.",
+        "Если на звонке или в чате больше участников, агент не использует источники, так как не может подтвердить доступ к ним для каждого.",
     },
     "authorization.audienceSeconds": {
       label: "Срок действия проверки общего ответа в секундах",
       description:
-        "Состав участников звонка или пространства сверяется при каждом ответе. Если никто не вошёл и не вышел, результат действует до 5 секунд. Отзыв доступа учитывается не позднее конца этого срока.",
+        "Состав участников звонка или чата считывается при каждом ответе. Пока никто не присоединился и не вышел, результат проверки используется повторно — не дольше 5 секунд. Отозванный доступ перестаёт действовать не позднее окончания этого срока.",
     },
     "authorization.minimum.collaborators_invite": {
       label: "Минимальная роль — добавление пользователей",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «добавление пользователей». Действует и для файлов с более низким порогом.",
+        "Минимальная роль, которой управляющий файлом может разрешить добавление пользователей. Для файлов с более низким порогом действует это значение.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.minimum.collaborators_view": {
       label: "Минимальная роль — просмотр списка пользователей с доступом",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «просмотр списка пользователей с доступом». Действует и для файлов с более низким порогом.",
+        "Минимальная роль, которой управляющий файлом может разрешить просмотр списка пользователей с доступом. Для файлов с более низким порогом действует это значение.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.minimum.comment": {
       label: "Минимальная роль — комментирование",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «комментирование». Действует и для файлов с более низким порогом.",
+        "Минимальная роль, которой управляющий файлом может разрешить комментирование. Для файлов с более низким порогом действует это значение.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.minimum.copy": {
       label: "Минимальная роль — копирование содержимого",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «копирование содержимого». Действует и для файлов с более низким порогом.",
+        "Минимальная роль, которой управляющий файлом может разрешить копирование содержимого. Для файлов с более мягким ограничением действует этот порог.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.minimum.download": {
       label: "Минимальная роль — скачивание",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «скачивание». Действует и для файлов с более низким порогом.",
+        "Минимальная роль для скачивания файлов. Также действует общее ограничение на скачивание, печать, экспорт и создание копий.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.minimum.export": {
       label: "Минимальная роль — экспорт",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «экспорт». Действует и для файлов с более низким порогом.",
+        "Минимальная роль для экспорта файлов. Также действует общее ограничение на скачивание, печать, экспорт и создание копий.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.minimum.print": {
       label: "Минимальная роль — печать",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «печать». Действует и для файлов с более низким порогом.",
+        "Минимальная роль для печати файлов. Также действует общее ограничение на скачивание, печать, экспорт и создание копий.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.minimum.duplicate": {
       label: "Минимальная роль — создание копий",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «создание копий». Действует и для файлов с более низким порогом.",
+        "Минимальная роль для создания копий файлов. Также действует общее ограничение на скачивание, печать, экспорт и создание копий.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.minimum.take_out": {
       label: "Минимальная роль — скачивание, печать, экспорт и создание копий",
       description:
-        "Нижняя граница роли, которую может указать управляющий файлом для действия «скачивание, печать, экспорт и создание копий». Действует и для файлов с более низким порогом.",
+        "Минимальная роль, которой управляющий файлом может разрешить скачивание, печать, экспорт и создание копий. Для файлов с более мягким ограничением действует этот порог.",
       options: { viewer: "Читатель", commenter: "Комментатор", editor: "Редактор", manager: "Управляющий" },
     },
     "authorization.shareWithMembers": {
       label: "Общий доступ для всей организации",
-      description: "Можно ли открыть доступ к файлу сразу всем участникам организации. Гости всегда исключены.",
+      description: "Можно ли открыть доступ к файлу сразу всем участникам организации. Гости в этот список не входят.",
     },
   },
   "pl-PL": {
     "authorization.audienceCandidates": {
       label: "Liczba źródeł sprawdzanych dla wspólnej odpowiedzi",
       description:
-        "Dla ilu źródeł agent sprawdza dostęp wszystkich obecnych przed odpowiedzią w rozmowie lub przestrzeni. Pozostałe źródła pomija.",
+        "Maksymalna liczba źródeł, dla których agent sprawdza dostęp wszystkich obecnych przed odpowiedzią w rozmowie lub przestrzeni. Pozostałe źródła są pomijane.",
     },
     "authorization.audiencePeople": {
       label: "Limit osób sprawdzanych indywidualnie",
@@ -826,55 +827,55 @@ export default {
     "authorization.minimum.collaborators_invite": {
       label: "Minimalna rola – dodawanie osób",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: dodawanie osób. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola, której zarządzający plikiem mogą zezwolić na dodawanie osób. Obowiązuje też w plikach z niższym progiem.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.minimum.collaborators_view": {
       label: "Minimalna rola – wyświetlanie osób z dostępem",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: wyświetlanie osób z dostępem. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola, której zarządzający plikiem mogą zezwolić na wyświetlanie osób z dostępem. Obowiązuje też w plikach z niższym progiem.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.minimum.comment": {
       label: "Minimalna rola – komentowanie",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: komentowanie. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do komentowania. Obowiązuje też w plikach z niższym progiem.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.minimum.copy": {
       label: "Minimalna rola – kopiowanie treści",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: kopiowanie treści. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do kopiowania treści. Obowiązuje też w plikach z niższym progiem.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.minimum.download": {
       label: "Minimalna rola – pobieranie",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: pobieranie. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola uprawniona do pobierania plików. Podlega też wspólnemu ograniczeniu dla pobierania, drukowania, eksportu i tworzenia kopii.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.minimum.export": {
       label: "Minimalna rola – eksport",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: eksport. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola uprawniona do eksportowania plików. Podlega też wspólnemu ograniczeniu dla pobierania, drukowania, eksportu i tworzenia kopii.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.minimum.print": {
       label: "Minimalna rola – drukowanie",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: drukowanie. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola uprawniona do drukowania plików. Podlega też wspólnemu ograniczeniu dla pobierania, drukowania, eksportu i tworzenia kopii.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.minimum.duplicate": {
       label: "Minimalna rola – tworzenie kopii",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: tworzenie kopii. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola uprawniona do tworzenia kopii plików. Podlega też wspólnemu ograniczeniu dla pobierania, drukowania, eksportu i tworzenia kopii.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.minimum.take_out": {
       label: "Minimalna rola – pobieranie, drukowanie, eksport i tworzenie kopii",
       description:
-        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do tej czynności: pobieranie, drukowanie, eksport i tworzenie kopii. Obowiązuje też w plikach z niższym progiem.",
+        "Najniższa rola, jaką zarządzający plikiem mogą dopuścić do pobierania, drukowania, eksportu i tworzenia kopii. Obowiązuje też w plikach z niższym progiem.",
       options: { viewer: "Czytelnik", commenter: "Komentator", editor: "Edytor", manager: "Menedżer" },
     },
     "authorization.shareWithMembers": {
@@ -886,75 +887,75 @@ export default {
     "authorization.audienceCandidates": {
       label: "Počet zdrojov overených pre zdieľanú odpoveď",
       description:
-        "Najvyšší počet zdrojov, ku ktorým agent pred odpoveďou v hovore alebo priestore overí prístup všetkých prítomných. Ďalšie zdroje nepoužije.",
+        "Najvyšší počet zdrojov, pri ktorých agent pred odpoveďou v hovore alebo miestnosti overí prístup všetkých prítomných. Ďalšie zdroje nepoužije.",
     },
     "authorization.audiencePeople": {
-      label: "Najviac jednotlivo overovaných osôb",
+      label: "Max. počet jednotlivo overovaných osôb",
       description:
-        "Pri vyššom počte ľudí v hovore či priestore agent nepoužije žiadne zdroje, keďže nevie overiť prístup všetkých.",
+        "Pri vyššom počte ľudí v hovore alebo miestnosti agent nepoužije žiadne zdroje, pretože nevie potvrdiť, že si ich môže prečítať každý.",
     },
     "authorization.audienceSeconds": {
       label: "Platnosť kontroly prístupu v sekundách",
       description:
-        "Účastníci hovoru alebo priestoru sa zisťujú pri každej odpovedi. Ak sa nikto nepridá ani neodíde, výsledok platí najviac 5 sekúnd. Zrušenie prístupu sa zistí najneskôr po tomto čase.",
+        "Účastníci hovoru alebo miestnosti sa zisťujú pri každej odpovedi. Ak sa nikto nepridá ani neodíde, výsledok kontroly možno použiť znova, najviac však 5 sekúnd. Odobratie prístupu sa prejaví najneskôr po tomto čase.",
     },
     "authorization.minimum.collaborators_invite": {
       label: "Minimálna rola – pridávanie ľudí",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „pridávanie ľudí“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola, ktorej správcovia súboru môžu povoliť pridávanie ľudí. Pri súboroch s nižším nastavením platí toto minimum.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.minimum.collaborators_view": {
       label: "Minimálna rola – zobrazenie osôb s prístupom",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „zobrazenie osôb s prístupom“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola, ktorej správcovia súboru môžu povoliť zobrazenie ľudí s prístupom. Pri súboroch s nižším nastavením platí toto minimum.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.minimum.comment": {
       label: "Minimálna rola – komentovanie",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „komentovanie“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola, ktorej správcovia súboru môžu povoliť komentovanie. Pri súboroch s nižším nastavením platí toto minimum.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.minimum.copy": {
       label: "Minimálna rola – kopírovanie obsahu",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „kopírovanie obsahu“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola, ktorej správcovia súboru môžu povoliť kopírovanie obsahu. Pri súboroch s nižším nastavením platí toto minimum.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.minimum.download": {
       label: "Minimálna rola – sťahovanie",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „sťahovanie“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola s oprávnením na sťahovanie súborov; zároveň podlieha jednotnému obmedzeniu pre sťahovanie, tlač, export a vytváranie kópií.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.minimum.export": {
       label: "Minimálna rola – export",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „export“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola s oprávnením na export súborov; zároveň podlieha jednotnému obmedzeniu pre sťahovanie, tlač, export a vytváranie kópií.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.minimum.print": {
       label: "Minimálna rola – tlač",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „tlač“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola s oprávnením na tlač súborov; zároveň podlieha jednotnému obmedzeniu pre sťahovanie, tlač, export a vytváranie kópií.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.minimum.duplicate": {
       label: "Minimálna rola – vytváranie kópií",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „vytváranie kópií“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola s oprávnením na vytváranie kópií súborov; zároveň podlieha jednotnému obmedzeniu pre sťahovanie, tlač, export a vytváranie kópií.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.minimum.take_out": {
       label: "Minimálna rola – sťahovanie, tlač, export a vytváranie kópií",
       description:
-        "Najnižšia rola, ktorú môžu správcovia súboru povoliť pre činnosť „sťahovanie, tlač, export a vytváranie kópií“. Platí aj pre súbory s nižším nastavením.",
+        "Najnižšia rola, ktorej správcovia súboru môžu povoliť sťahovanie, tlač, export a vytváranie kópií. Pri súboroch s nižším nastavením platí toto minimum.",
       options: { viewer: "Čitateľ", commenter: "Komentátor", editor: "Editor", manager: "Správca" },
     },
     "authorization.shareWithMembers": {
       label: "Zdieľanie s celou organizáciou",
-      description: "Či možno zdieľať súbor so všetkými členmi organizácie naraz. Hostia sú vždy vylúčení.",
+      description: "Určuje, či možno zdieľať súbor so všetkými členmi organizácie naraz. Hostia nie sú nikdy zahrnutí.",
     },
   },
   "id-ID": {
@@ -998,9 +999,9 @@ export default {
       options: { viewer: "Pelihat", commenter: "Pemberi komentar", editor: "Editor", manager: "Pengelola" },
     },
     "authorization.minimum.download": {
-      label: "Peran minimum untuk mendownload",
+      label: "Peran minimum untuk mengunduh",
       description:
-        "Peran terendah yang dapat diizinkan pengelola file untuk mendownload. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
+        "Peran terendah yang dapat diizinkan pengelola file untuk mengunduh. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
       options: { viewer: "Pelihat", commenter: "Pemberi komentar", editor: "Editor", manager: "Pengelola" },
     },
     "authorization.minimum.export": {
@@ -1022,9 +1023,9 @@ export default {
       options: { viewer: "Pelihat", commenter: "Pemberi komentar", editor: "Editor", manager: "Pengelola" },
     },
     "authorization.minimum.take_out": {
-      label: "Peran minimum untuk mendownload, mencetak, mengekspor, dan membuat salinan",
+      label: "Peran minimum untuk mengunduh, mencetak, mengekspor, dan membuat salinan",
       description:
-        "Peran terendah yang dapat diizinkan pengelola file untuk mendownload, mencetak, mengekspor, dan membuat salinan. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
+        "Peran terendah yang dapat diizinkan pengelola file untuk mengunduh, mencetak, mengekspor, dan membuat salinan. Batas ini juga berlaku pada file dengan setelan lebih rendah.",
       options: { viewer: "Pelihat", commenter: "Pemberi komentar", editor: "Editor", manager: "Pengelola" },
     },
     "authorization.shareWithMembers": {
@@ -1034,19 +1035,19 @@ export default {
   },
   "vi-VN": {
     "authorization.audienceCandidates": {
-      label: "Số nguồn kiểm tra cho mỗi câu trả lời chung",
+      label: "Số nguồn kiểm tra cho mỗi câu trả lời công khai",
       description:
-        "Số nguồn tối đa mà tác nhân kiểm tra quyền đọc của mọi người khi trả lời trong cuộc gọi hoặc không gian. Các nguồn khác không được dùng.",
+        "Số nguồn tối đa mà tác nhân kiểm tra quyền đọc của từng người có mặt khi trả lời trong cuộc gọi hoặc phòng trò chuyện. Các nguồn vượt quá sẽ không được dùng.",
     },
     "authorization.audiencePeople": {
-      label: "Số người tối đa được kiểm tra riêng",
+      label: "Số người có mặt tối đa được kiểm tra từng người",
       description:
-        "Nếu số người trong cuộc gọi hoặc không gian vượt mức này, tác nhân không dùng nguồn nào vì không thể xác minh mọi người đều có quyền đọc.",
+        "Nếu số người trong cuộc gọi hoặc phòng trò chuyện vượt quá mức này, tác nhân sẽ không dùng nguồn nào vì không thể xác minh tất cả đều có quyền đọc.",
     },
     "authorization.audienceSeconds": {
-      label: "Số giây dùng lại kết quả kiểm tra câu trả lời chung",
+      label: "Số giây tái sử dụng kết quả kiểm tra cho câu trả lời công khai",
       description:
-        "Kiểm tra người có mặt trong cuộc gọi hoặc không gian mỗi khi trả lời. Nếu không ai vào hoặc rời đi, dùng lại kết quả tối đa 5 giây. Hệ thống sẽ nhận ra quyền bị thu hồi chậm nhất khi hết thời gian này.",
+        "Hệ thống kiểm tra những người có mặt trong cuộc gọi hoặc phòng trò chuyện ở mỗi lần trả lời. Nếu không có ai tham gia hay rời đi, kết quả kiểm tra được dùng lại tối đa 5 giây. Quyền truy cập bị thu hồi sẽ có hiệu lực chậm nhất sau khoảng thời gian này.",
     },
     "authorization.minimum.collaborators_invite": {
       label: "Vai trò tối thiểu để thêm người",
@@ -1095,7 +1096,7 @@ export default {
     "authorization.minimum.download": {
       label: "Vai trò tối thiểu để tải xuống",
       description:
-        "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để tải xuống. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
+        "Vai trò tối thiểu được phép tải tệp xuống, đồng thời chịu giới hạn chung cho tải xuống, in, xuất và tạo bản sao.",
       options: {
         viewer: "Người xem",
         commenter: "Người nhận xét",
@@ -1106,7 +1107,7 @@ export default {
     "authorization.minimum.export": {
       label: "Vai trò tối thiểu để xuất",
       description:
-        "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để xuất. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
+        "Vai trò tối thiểu được phép xuất tệp, đồng thời chịu giới hạn chung cho tải xuống, in, xuất và tạo bản sao.",
       options: {
         viewer: "Người xem",
         commenter: "Người nhận xét",
@@ -1117,7 +1118,7 @@ export default {
     "authorization.minimum.print": {
       label: "Vai trò tối thiểu để in",
       description:
-        "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để in. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
+        "Vai trò tối thiểu được phép in, đồng thời chịu giới hạn chung cho tải xuống, in, xuất và tạo bản sao.",
       options: {
         viewer: "Người xem",
         commenter: "Người nhận xét",
@@ -1128,7 +1129,7 @@ export default {
     "authorization.minimum.duplicate": {
       label: "Vai trò tối thiểu để tạo bản sao",
       description:
-        "Vai trò thấp nhất mà người quản lý tệp có thể cho phép để tạo bản sao. Mức này vẫn áp dụng khi tệp đặt yêu cầu thấp hơn.",
+        "Vai trò tối thiểu được phép tạo bản sao tệp, đồng thời chịu giới hạn chung cho tải xuống, in, xuất và tạo bản sao.",
       options: {
         viewer: "Người xem",
         commenter: "Người nhận xét",
@@ -1149,75 +1150,72 @@ export default {
     },
     "authorization.shareWithMembers": {
       label: "Chia sẻ với toàn tổ chức",
-      description: "Cho phép chia sẻ tệp với mọi thành viên tổ chức cùng lúc. Luôn loại trừ khách.",
+      description: "Cho phép chia sẻ tệp với tất cả thành viên trong tổ chức cùng lúc. Luôn loại trừ khách.",
     },
   },
   "ar-SA": {
     "authorization.audienceCandidates": {
       label: "عدد المصادر المفحوصة لكل رد مشترك",
       description:
-        "أقصى عدد من المصادر التي يتحقّق الوكيل من إمكانية وصول جميع الحاضرين إليها عند الرد في مكالمة أو مساحة. لا تُستخدم المصادر الزائدة.",
+        "أقصى عدد من المصادر التي يتحقّق الوكيل من إمكانية وصول جميع الحاضرين إليها عند الرد في مكالمة أو غرفة دردشة. لا تُستخدم المصادر الزائدة.",
     },
     "authorization.audiencePeople": {
-      label: "الحد الأقصى لعدد الأشخاص الذين يتم فحصهم فرديًا",
+      label: "الحد الأقصى لعدد الحاضرين للتحقق الفردي",
       description:
-        "إذا تجاوز عدد الحاضرين في المكالمة أو المساحة هذا الحد، فلن يستخدم الوكيل أي مصدر لتعذّر التأكد من قدرة الجميع على قراءته.",
+        "إذا تجاوز عدد الحاضرين في المكالمة أو غرفة الدردشة هذا الحد، فلن يستخدم الوكيل أي مصدر لتعذّر التأكد من قدرة الجميع على قراءته.",
     },
     "authorization.audienceSeconds": {
-      label: "مدة إعادة استخدام نتيجة فحص الرد المشترك بالثواني",
+      label: "مدة إعادة استخدام نتيجة التحقق للرد المشترك بالثواني",
       description:
-        "تُراجع قائمة الحاضرين مع كل رد. إذا لم ينضم أحد إلى المكالمة أو المساحة أو يغادرها، تُستخدم النتيجة لمدة أقصاها 5 ثوانٍ. يُكتشف سحب الإذن في موعد لا يتجاوز نهاية هذه المدة.",
+        "تُراجع قائمة الحاضرين مع كل رد. وما دام لم ينضم أحد إلى المكالمة أو غرفة الدردشة ولم يغادرها، يمكن إعادة استخدام نتيجة التحقق لمدة أقصاها 5 ثوانٍ، ويسري سحب إذن الوصول في موعد أقصاه نهاية هذه المدة.",
     },
     "authorization.minimum.collaborators_invite": {
-      label: "الحد الأدنى للدور المطلوب من أجل إضافة أشخاص",
+      label: "الحد الأدنى للدور المطلوب لإضافة أشخاص",
       description:
         "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: إضافة أشخاص. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
     },
     "authorization.minimum.collaborators_view": {
-      label: "الحد الأدنى للدور المطلوب من أجل معرفة من لديه إذن الوصول",
+      label: "الحد الأدنى للدور المطلوب لمعرفة من لديه إذن الوصول",
       description:
         "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: معرفة من لديه إذن الوصول. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
     },
     "authorization.minimum.comment": {
-      label: "الحد الأدنى للدور المطلوب من أجل التعليق",
+      label: "الحد الأدنى للدور المطلوب للتعليق",
       description:
         "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: التعليق. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
     },
     "authorization.minimum.copy": {
-      label: "الحد الأدنى للدور المطلوب من أجل نسخ المحتوى",
+      label: "الحد الأدنى للدور المطلوب لنسخ المحتوى",
       description:
         "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: نسخ المحتوى. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
     },
     "authorization.minimum.download": {
-      label: "الحد الأدنى للدور المطلوب من أجل التنزيل",
-      description:
-        "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: التنزيل. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
+      label: "الحد الأدنى للدور المطلوب للتنزيل",
+      description: "أدنى دور يُسمح له بتنزيل الملفات، ويخضع أيضًا للحد الموحّد للتنزيل والطباعة والتصدير وإنشاء النسخ.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
     },
     "authorization.minimum.export": {
-      label: "الحد الأدنى للدور المطلوب من أجل التصدير",
-      description:
-        "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: التصدير. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
+      label: "الحد الأدنى للدور المطلوب للتصدير",
+      description: "أدنى دور يُسمح له بتصدير الملفات، ويخضع أيضًا للحد الموحّد للتنزيل والطباعة والتصدير وإنشاء النسخ.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
     },
     "authorization.minimum.print": {
-      label: "الحد الأدنى للدور المطلوب من أجل الطباعة",
-      description:
-        "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: الطباعة. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
+      label: "الحد الأدنى للدور المطلوب للطباعة",
+      description: "أدنى دور يُسمح له بطباعة الملفات، ويخضع أيضًا للحد الموحّد للتنزيل والطباعة والتصدير وإنشاء النسخ.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
     },
     "authorization.minimum.duplicate": {
-      label: "الحد الأدنى للدور المطلوب من أجل إنشاء النسخ",
+      label: "الحد الأدنى للدور المطلوب لإنشاء النسخ",
       description:
-        "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: إنشاء النسخ. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
+        "أدنى دور يُسمح له بإنشاء نسخ من الملفات، ويخضع أيضًا للحد الموحّد للتنزيل والطباعة والتصدير وإنشاء النسخ.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
     },
     "authorization.minimum.take_out": {
-      label: "الحد الأدنى للدور المطلوب من أجل التنزيل والطباعة والتصدير وإنشاء النسخ",
+      label: "الحد الأدنى للدور المطلوب للتنزيل والطباعة والتصدير وإنشاء النسخ",
       description:
         "أدنى دور يمكن لمديري الملف السماح له بتنفيذ هذا الإجراء: التنزيل والطباعة والتصدير وإنشاء النسخ. يسري أيضًا على الملفات التي حُدّد لها دور أدنى.",
       options: { viewer: "مُشاهد", commenter: "معلّق", editor: "محرّر", manager: "مدير" },
@@ -1231,75 +1229,75 @@ export default {
     "authorization.audienceCandidates": {
       label: "تعداد منابع بررسی‌شده برای هر پاسخ مشترک",
       description:
-        "حداکثر تعداد منابعی که عامل هنگام پاسخ در تماس یا فضا، دسترسی همهٔ حاضران به آن‌ها را بررسی می‌کند. منابع اضافی استفاده نمی‌شوند.",
+        "حداکثر تعداد منابعی که عامل هنگام پاسخ در تماس یا اتاق گپ، دسترسی همهٔ حاضران به آن‌ها را بررسی می‌کند. منابع اضافی استفاده نمی‌شوند.",
     },
     "authorization.audiencePeople": {
       label: "حداکثر شمار افراد برای بررسی جداگانه",
       description:
-        "اگر شمار افراد در تماس یا فضا بیشتر باشد، عامل از هیچ منبعی استفاده نمی‌کند چون نمی‌تواند دسترسی همه برای خواندن آن را تأیید کند.",
+        "اگر شمار افراد در تماس یا اتاق گپ از این مقدار بیشتر باشد، عامل از هیچ منبعی استفاده نمی‌کند؛ زیرا نمی‌تواند دسترسی خواندن همه را تأیید کند.",
     },
     "authorization.audienceSeconds": {
       label: "مدت استفادهٔ دوباره از نتیجهٔ بررسی پاسخ مشترک به ثانیه",
       description:
-        "در هر پاسخ فهرست حاضران تماس یا فضا دوباره بررسی می‌شود. اگر کسی وارد یا خارج نشود، نتیجه تا ۵ ثانیه قابل استفاده است. لغو دسترسی حداکثر تا پایان این مدت شناسایی می‌شود.",
+        "در هر پاسخ فهرست حاضران تماس یا اتاق گپ دوباره بررسی می‌شود. اگر کسی وارد یا خارج نشود، نتیجه تا ۵ ثانیه قابل استفاده است. لغو دسترسی حداکثر تا پایان این مدت شناسایی می‌شود.",
     },
     "authorization.minimum.collaborators_invite": {
       label: "حداقل نقش برای افزودن افراد",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای افزودن افراد مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.minimum.collaborators_view": {
       label: "حداقل نقش برای مشاهدهٔ افراد دارای دسترسی",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای مشاهدهٔ افراد دارای دسترسی مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.minimum.comment": {
       label: "حداقل نقش برای ثبت نظر",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای ثبت نظر مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.minimum.copy": {
       label: "حداقل نقش برای کپی کردن محتوا",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای کپی کردن محتوا مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.minimum.download": {
       label: "حداقل نقش برای بارگیری",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای بارگیری مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.minimum.export": {
       label: "حداقل نقش برای خروجی گرفتن",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای خروجی گرفتن مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.minimum.print": {
       label: "حداقل نقش برای چاپ",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای چاپ مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.minimum.duplicate": {
       label: "حداقل نقش برای ایجاد رونوشت",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای ایجاد رونوشت مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.minimum.take_out": {
       label: "حداقل نقش برای بارگیری، چاپ، خروجی گرفتن و ایجاد رونوشت",
       description:
         "پایین‌ترین نقشی که مدیران فایل می‌توانند برای بارگیری، چاپ، خروجی گرفتن و ایجاد رونوشت مجاز کنند. این حد برای فایل‌هایی با نقش پایین‌تر هم اعمال می‌شود.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر", manager: "مدیر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر", manager: "مدیر" },
     },
     "authorization.shareWithMembers": {
       label: "اشتراک‌گذاری با کل سازمان",
-      description: "آیا می‌توان فایل را یک‌باره با همهٔ اعضای سازمان به اشتراک گذاشت. مهمانان هرگز شامل نمی‌شوند.",
+      description: "آیا می‌توان فایل را یک‌باره با همهٔ اعضای سازمان به اشتراک گذاشت؟ مهمانان هرگز شامل نمی‌شوند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

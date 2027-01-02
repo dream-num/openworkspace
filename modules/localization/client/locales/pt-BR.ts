@@ -33,7 +33,7 @@ export default {
   "localization.reload": "Recarregar configurações",
   "localization.packs.title": "Pacotes de idiomas",
   "localization.packs.lead":
-    "Os membros veem os textos da sua organização de preferência aos da versão. Altere alguns textos, como nomes de produtos, ou forneça um idioma completo se a implantação gerenciar os pacotes.",
+    "Os textos da sua organização para os idiomas da interface são exibidos aos membros antes dos textos da versão. Altere alguns textos, como nomes de produtos, ou forneça um idioma completo quando a implantação gerenciar os pacotes.",
   "localization.packs.loading": "Carregando pacotes de idiomas.",
   "localization.packs.mode.bundled":
     "Com os pacotes incluídos, sua organização pode editar as traduções dos idiomas já revisados.",
@@ -53,7 +53,7 @@ export default {
   "localization.packs.open": "Gerenciar pacote de {language}",
   "localization.packs.needsManaged": "Exige pacotes de idiomas gerenciados",
   "localization.packs.languageLead":
-    "Os membros que usam este idioma veem de preferência os textos publicados aqui. Cada tradução mantém o original em inglês. Se ele mudar em uma nova versão, a tradução ficará oculta até ser atualizada.",
+    "Os textos publicados aqui aparecem para os membros da sua organização neste idioma antes dos textos da versão. Cada tradução mantém o original em inglês; quando uma versão altera esse original, a tradução deixa de ser exibida até ser atualizada.",
   "localization.packs.coverage": "Cobertura",
   "localization.packs.current": "Versão {version}, publicada em {when}",
   "localization.packs.notPublished": "Sua organização não publicou nenhum pacote para este idioma.",

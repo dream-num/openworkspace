@@ -8,6 +8,6 @@ export default {
   },
   "drive.approvals.allowExternalApprovers": {
     label: "允许外部审批人",
-    description: "允许组织外部人员（来宾或外部邮箱地址）担任云端硬盘文件审批人。默认关闭。",
+    description: "允许组织外部人员（访客或外部邮箱地址）担任云端硬盘文件审批人。默认关闭。",
   },
 } satisfies Record<string, SettingTranslation>;

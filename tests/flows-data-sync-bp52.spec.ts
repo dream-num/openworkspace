@@ -129,7 +129,7 @@ test.describe("BP52 Data Sync in Flows", () => {
       await nodeDialog.getByLabel("Name", { exact: true }).fill("Quarterly Regional Deals");
       await nodeDialog.getByLabel("Description").fill("Fetches quarterly regional deals for Flows and Copilot.");
       const secretSql = "SELECT id, region, metric, amount FROM quarterly_metrics WHERE region = :region ORDER BY id";
-      await nodeDialog.getByLabel(/Parameterised SQL/).fill(secretSql);
+      await nodeDialog.getByLabel(/Parameterized SQL/).fill(secretSql);
       await nodeDialog.getByLabel(/Form fields/).fill("region:string:Sales region");
       await nodeDialog.getByLabel(/Allowed tables/).fill("quarterly_metrics");
       await nodeDialog.getByLabel(/Allowed columns/).fill("id, region, metric, amount");

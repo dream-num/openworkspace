@@ -51,7 +51,7 @@
               "name": "フローのテスト環境"
             },
             "ko-KR": {
-              "name": "흐름 테스트 환경"
+              "name": "워크플로 테스트 환경"
             },
             "fr-FR": {
               "name": "Environnement de test des flux"
@@ -72,25 +72,25 @@
               "name": "Ambiente de teste de fluxos"
             },
             "ru-RU": {
-              "name": "Тестовое окружение для процессов"
+              "name": "Тестовое окружение для потоков"
             },
             "pl-PL": {
               "name": "Środowisko testowe przepływów"
             },
             "sk-SK": {
-              "name": "Testovacie prostredie pre postupy"
+              "name": "Testovacie prostredie pre Toky práce"
             },
             "id-ID": {
               "name": "Lingkungan pengujian alur"
             },
             "vi-VN": {
-              "name": "Môi trường kiểm thử quy trình"
+              "name": "Môi trường kiểm thử luồng"
             },
             "ar-SA": {
               "name": "بيئة اختبار مسارات العمل"
             },
             "fa-IR": {
-              "name": "محیط آزمایش گردش‌های کار"
+              "name": "محیط آزمایش گردش‌کارها"
             }
           }
         }

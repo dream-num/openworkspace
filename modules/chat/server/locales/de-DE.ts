@@ -117,7 +117,7 @@ export default {
   "chat.secretary.details": "Können Sie die fehlenden Angaben ergänzen?",
   "chat.secretary.question": "Frage von {name}",
   "chat.secretary.omitSecret":
-    "Bitte gib keine Passwörter oder Zugangscodes ein. Soll ich im Entwurf einen Platzhalter lassen oder die Angabe weglassen?",
+    "Bitte geben Sie keine Passwörter oder Zugangscodes ein. Soll ich im Entwurf einen Platzhalter lassen oder die Angabe weglassen?",
   "chat.secretary.retry":
     "Ich konnte die Aufgabe nicht abschließen. Was soll ich ändern oder soll ich es noch einmal versuchen?",
   "chat.secretary.send": "Antwort von {name} an {destination} senden",
@@ -134,7 +134,7 @@ export default {
   "chat.standup.prompt.title": "Rückmeldung zum täglichen Stand-up",
   "chat.standup.remind.body":
     "Erinnerung: Teilen Sie Ihren Stand für das tägliche Stand-up am {date} vor Ablauf der Frist mit.",
-  "chat.standup.remind.title": "Erinnerung ans Stand-up",
+  "chat.standup.remind.title": "Stand-up-Erinnerung",
   "chat.standup.title": "**Tägliches Stand-up · {date}**",
   "chat.standup.today": "Woran arbeiten Sie heute?",
   "chat.standup.yesterday": "Was haben Sie gestern erledigt?",
@@ -147,7 +147,7 @@ export default {
   "chat.summary.duty":
     "Der Agent dieses Bereichs erstellt keine Zusammenfassungen. Die Bereichsverwaltung kann sie in den Agenteneinstellungen aktivieren.",
   "chat.summary.encrypted": "Verschlüsselte Unterhaltungen lassen sich auf dem Server nicht zusammenfassen.",
-  "chat.summary.ephemeral": "Flüchtige Unterhaltungen lassen sich auf dem Server nicht zusammenfassen.",
+  "chat.summary.ephemeral": "Temporäre Unterhaltungen lassen sich auf dem Server nicht zusammenfassen.",
   "chat.summary.file":
     "Ihr Zugriff auf einen Anhang hat sich während des Rückblicks geändert. Fordern Sie ihn erneut an.",
   "chat.summary.membership":

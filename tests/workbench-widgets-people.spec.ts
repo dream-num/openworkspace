@@ -241,7 +241,7 @@ test("an invitation is accepted with the stronger of its two buttons", async ({ 
 for (const [language, yes, no] of [
   ["en-US", "Going", "Not going"],
   ["zh-CN", "\u53c2\u52a0", "\u4e0d\u53c2\u52a0"],
-  ["de-DE", "Ich komme", "Ich komme nicht"],
+  ["de-DE", "Zusagen", "Absagen"],
 ] as const) {
   test(`both answers to an invitation stay inside the small agenda tile on a phone, ${language}`, async ({
     browser,

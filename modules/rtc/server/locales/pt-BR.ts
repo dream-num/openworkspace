@@ -1,11 +1,11 @@
 export default {
-  "rtc.invite.meeting": "Só é possível ligar durante uma reunião em andamento.",
+  "rtc.invite.meeting": "Só é possível chamar alguém durante uma reunião em andamento.",
   "rtc.invite.present": "Esta pessoa já está na reunião ou aguarda para entrar.",
-  "rtc.hearing.media": "Este espaço não tem serviço de mídia. Não é possível ouvir as chamadas.",
+  "rtc.hearing.media": "Este espaço de trabalho não tem serviço de mídia, portanto as chamadas ficam sem áudio.",
   "rtc.hearing.transcription":
-    "As legendas ao vivo e a escuta da sala exigem o módulo de transcrição, inativo neste espaço.",
+    "As legendas ao vivo e a escuta da sala exigem o módulo de transcrição, que não está ativo neste espaço de trabalho.",
   "rtc.hearing.voice":
-    "O espaço não tem serviço de voz para chamadas. Não é possível ouvir as chamadas. Um administrador deve configurar o endereço e o segredo do serviço.",
+    "Este espaço de trabalho não tem serviço de voz para chamadas, portanto não há áudio para ouvir. Um administrador deve configurar o endereço e o segredo do serviço.",
   "rtc.media.forbidden":
     "Sua organização não permite o processamento dos dados em {region}. As chamadas continuam sem áudio nem vídeo.",
   "rtc.media.incomplete":
@@ -27,17 +27,18 @@ export default {
     "Os relés não aceitam endereços de link local, metadados da nuvem, não especificados ou de loopback.",
   "rtc.probe.certificate": "O certificado TLS não é válido para esse nome de host.",
   "rtc.probe.configure": "Somente administradores da implantação podem configurar relés de chamada.",
-  "rtc.probe.distinct": "Use URLs STUN ou TURN distintos.",
+  "rtc.probe.distinct": "Use URLs STUN ou TURN distintas.",
   "rtc.probe.dns": "Não foi possível resolver o nome do host.",
   "rtc.probe.failed": "Falha na solicitação via {way}.",
-  "rtc.probe.format": "Use um URL STUN ou TURN válido conforme RFC 7064/7065 (stun:, stuns:, turn:, turns:).",
+  "rtc.probe.format": "Use uma URL STUN ou TURN válida conforme RFC 7064/7065 (stun:, stuns:, turn: ou turns:).",
   "rtc.probe.host": "Os relés não podem apontar para endereços de link local, metadados da nuvem ou não especificados.",
   "rtc.probe.invalid": "Não é um endereço STUN nem TURN.",
   "rtc.probe.loopback": "Os relés não podem apontar para hosts de loopback.",
   "rtc.probe.mismatch":
-    "Credenciais recusadas. O segredo do servidor (coturn: static-auth-secret) difere do espaço de trabalho (WORKSPACE_RTC_TURN_SECRET).",
+    "Credenciais recusadas. O segredo do servidor (coturn: static-auth-secret) é diferente do usado pelo espaço de trabalho (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.newKey": "Informe um segredo compartilhado ao configurar um novo host TURN.",
-  "rtc.probe.open": "Qualquer pessoa pode usar o relé sem credenciais. Ative a autenticação (coturn: use-auth-secret).",
+  "rtc.probe.open":
+    "O servidor concedeu um relé sem credenciais: qualquer pessoa pode usá-lo. Ative a autenticação (coturn: use-auth-secret).",
   "rtc.probe.quota":
     "Retransmissão recusada{coded, select, yes { ({status})} other {}}. A cota ou a capacidade pode ter sido atingida.",
   "rtc.probe.refused": "Conexão via {way} recusada.",
@@ -57,11 +58,11 @@ export default {
     "O serviço de mídia respondeu com a assinatura do segredo. {engine} {version}, salas atuais: {rooms}, processos: {workers}, consumidores por processo: {consumers}.",
   "rtc.status.connection": "{protocols} {ports}, uma porta por conexão",
   "rtc.status.grant":
-    "As autorizações de entrada são assinadas com a mesma chave de implantação em todos os servidores do espaço.",
+    "As autorizações de entrada são assinadas com a mesma chave de implantação em todos os servidores do espaço de trabalho.",
   "rtc.status.hours": "{count} h",
   "rtc.status.invalid": "Endereços STUN ou TURN inválidos: {addresses}.",
   "rtc.status.lease":
-    "Se o espaço não renovar a permissão em {seconds} s, o serviço corta a mídia do dispositivo. Quem for removido perde áudio e vídeo nesse prazo mesmo que o espaço não consiga acessar o serviço.",
+    "Se o espaço de trabalho não renovar a permissão em {seconds} s, o serviço de mídia interrompe a transmissão do dispositivo. Quem for removido perde áudio e vídeo nesse prazo, mesmo que o espaço de trabalho não consiga acessar o serviço.",
   "rtc.status.mediaMissing":
     "Nenhum serviço de mídia configurado (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). As chamadas tocam e é possível entrar, mas sem áudio ou vídeo.",
   "rtc.status.minutes": "{count} min",
@@ -72,20 +73,21 @@ export default {
   "rtc.status.noClients":
     "Nenhum cliente externo pode participar das chamadas, nem por Matrix, SIP ou rede telefônica.",
   "rtc.status.noGrant":
-    "Falta uma chave de entrada de pelo menos 32 bytes (WORKSPACE_RTC_GRANT_KEY). Nenhum dispositivo tem acesso à mídia das chamadas.",
+    "Falta uma chave de autorização de entrada de pelo menos 32 bytes (WORKSPACE_RTC_GRANT_KEY). Nenhum dispositivo tem acesso à mídia das chamadas.",
   "rtc.status.noLease":
-    "O serviço não confirma se aplica a expiração da autorização. Se o espaço perder contato, quem foi removido mantém áudio e vídeo até a reconexão.",
+    "O serviço de mídia não confirma se aplica a expiração da autorização. Se o espaço de trabalho perder contato com ele, quem foi removido mantém áudio e vídeo até a reconexão.",
   "rtc.status.noTurn":
     "Nenhum servidor STUN ou TURN configurado (WORKSPACE_RTC_TURN_URLS). Dispositivos em redes que bloqueiam UDP não conseguem acessar a mídia.",
   "rtc.status.port": "porta {port}",
   "rtc.status.ports": "portas de {first} a {last}",
   "rtc.status.private":
     "O serviço anuncia {addresses}, acessível apenas na própria rede. Fora dela, o áudio e o vídeo precisam de retransmissão TURN. Anuncie o endereço público (WORKSPACE_RTC_ANNOUNCED_ADDRESS). Abra {open}.",
-  "rtc.status.protocol": "O serviço de mídia usa o protocolo {media} e o espaço usa {workspace}.",
+  "rtc.status.protocol": "O serviço de mídia usa o protocolo {media}, e este espaço de trabalho usa {workspace}.",
   "rtc.status.provider":
-    "As chamadas usam {name} com os protocolos de sinalização {signaling} e de mídia {media} do espaço. {clients}",
+    "As chamadas usam {name} com os protocolos de sinalização {signaling} e de mídia {media} do espaço de trabalho. {clients}",
   "rtc.status.reachable": "Os navegadores acessam a mídia em {addresses} por {open}. Abra essas portas no firewall.",
-  "rtc.status.refused": "O serviço de mídia recusou o segredo do espaço. Configure o mesmo segredo nos dois.",
+  "rtc.status.refused":
+    "O serviço de mídia recusou o segredo do espaço de trabalho. Configure o mesmo segredo nos dois.",
   "rtc.status.region":
     "O serviço de mídia está registrado em {region}, onde sua organização permite o processamento de dados.",
   "rtc.status.secretMissing":
@@ -103,7 +105,7 @@ export default {
   "rtc.status.udp":
     "O TURN usa apenas UDP. Redes que permitem saída só por TCP ou TLS não acessam a mídia. Adicione turn:…?transport=tcp ou turns:…. As credenciais dos dispositivos valem por {lifetime}.",
   "rtc.status.worker": "{protocols} {ports}, uma porta por processo de trabalho",
-  "rtc.voice.media": "Este espaço não tem serviço de mídia. O agente não pode falar em uma chamada.",
+  "rtc.voice.media": "Este espaço de trabalho não tem serviço de mídia. O agente não pode falar em uma chamada.",
   "rtc.voice.missing":
-    "O espaço não tem serviço de voz para chamadas. O agente não pode falar em uma chamada. Um administrador deve configurar o endereço e o segredo do serviço.",
+    "Este espaço de trabalho não tem serviço de voz para chamadas. O agente não pode falar em uma chamada. Um administrador deve configurar o endereço e o segredo do serviço.",
 };

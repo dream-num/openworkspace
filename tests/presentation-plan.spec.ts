@@ -106,7 +106,7 @@ test("GEN-AT-02 and GEN-AT-03: a Slides author plans a presentation from instruc
     await expect(steps).toHaveCount(5);
     await expect(form.getByLabel("Title of the presentation")).toHaveValue(plan.title);
     await expect(form.getByLabel("Title of slide 3")).toHaveValue("Safety checks");
-    await expect(form.getByLabel("What slide 1 says, a line each")).toHaveValue(
+    await expect(form.getByLabel("What slide 1 says, one per line")).toHaveValue(
       "Storm damage in March\nTwo piers needed repair",
     );
     const planning = await chats();
@@ -136,7 +136,7 @@ test("GEN-AT-02 and GEN-AT-03: a Slides author plans a presentation from instruc
     // A step without a title holds the approval back, and says why.
     await form.getByLabel("Title of slide 3").fill("");
     await expect(approve).toBeDisabled();
-    await expect(form.getByText("Give every slide of the plan a title to approve it.")).toBeVisible();
+    await expect(form.getByText("Give every slide in the plan a title to approve it.")).toBeVisible();
     await form.getByLabel("Title of slide 3").fill("Safety checks");
     // She goes on editing the presentation while the plan is shown: the plan stays as she left it, and is approved
     // at the revision the presentation has once her change is saved.

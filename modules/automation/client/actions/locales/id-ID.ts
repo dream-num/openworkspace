@@ -1,16 +1,16 @@
 export default {
   "flows.actionDescription.copilot.assets.check":
-    "Periksa apakah dependensi pribadi menghalangi alur tanpa mengembalikan sumber atau isi memori.",
+    "Periksa apakah dependensi pribadi menghalangi alur tanpa menyertakan sumber atau isi memori.",
   "flows.actionDescription.projects.progress.draft":
     "Siapkan draf pribadi untuk pengelola berdasarkan jumlah tugas saat ini.",
   "flows.actionDescription.projects.progress.get":
-    "Baca hanya pembaruan yang diterbitkan, tanpa tugas, orang, sumber, atau draf.",
+    "Hanya baca pembaruan yang diterbitkan, tanpa tugas, orang, sumber, atau draf.",
   "flows.actionDescription.projects.progress.change":
     "Kirim atau tarik tugas. Pengelola memilih tim dan ruang serta mengonfirmasi penerbitan secara langsung.",
   "flows.actionDescription.projects.thread.attach":
     "Tautkan utas yang dapat dibaca di ruang proyek ke tugas. Balasan tetap di utas tersebut.",
   "flows.actionDescription.projects.work.query":
-    "Cari pekerjaan di hingga 50 proyek. Gunakan @me untuk tugas Anda. Hitung setiap tugas sekali dan pratinjau dampak perubahan pada tugas yang bergantung tanpa memindahkannya.",
+    "Cari pekerjaan di maksimal 50 proyek. Gunakan @me untuk tugas Anda. Hitung setiap tugas sekali dan lihat pratinjau dampak perubahan pada tugas yang bergantung tanpa memindahkannya.",
   "flows.actionDescription.projects.work.change":
     "Perbarui tahap, prioritas, atau bidang kustom sekaligus. Kirim nilai sebelumnya untuk setiap bidang agar perubahan yang tidak terkait tetap terjaga.",
   "flows.actionDescription.projects.work.check":
@@ -22,17 +22,17 @@ export default {
   "flows.actionDescription.projects.project.actions":
     "Sarankan tugas secara pribadi dari diskusi, email yang disematkan, dan ringkasan rapat opsional. Tinjau sebelum membuat tugas.",
   "flows.actionDescription.workbench.desk.get":
-    "Menampilkan widget di Ruang kerja Anda, urutan dan ukurannya, serta widget yang dapat ditambahkan.",
+    "Menampilkan widget di Beranda kerja Anda, urutan dan ukurannya, serta widget yang dapat ditambahkan.",
   "flows.actionDescription.workbench.desk.restore":
-    "Mengembalikan Ruang kerja Anda ke versi sebelumnya atau ke tata letak default.",
+    "Mengembalikan Beranda kerja Anda ke versi sebelumnya atau ke tata letak default.",
   "flows.actionDescription.workbench.desk.update":
-    "Menambah atau menghapus widget, atau mengubah urutan dan ukurannya, tanpa menyentuh isi aplikasi.",
+    "Menambah atau menghapus widget, atau mengubah urutan dan ukurannya, tanpa memengaruhi isi aplikasi.",
   "flows.actionDescription.workbench.upload.prepare":
-    "Menyiapkan folder Drive untuk gambar latar belakang Ruang kerja.",
+    "Menyiapkan folder Drive untuk gambar latar belakang Beranda kerja.",
   "flows.actionDescription.notifications.notice.preview":
     "Memeriksa draf dan jumlah penerima tanpa mengirim pengumuman.",
   "flows.actionDescription.rtc.phone.history":
-    "Menampilkan panggilan telepon terbaru sebelum waktu yang ditentukan yang dapat Anda lihat.",
+    "Menampilkan panggilan telepon terbaru yang dapat Anda lihat sebelum waktu yang ditentukan.",
   "flows.actionDescription.rtc.phone.prepare":
     "Menampilkan pratinjau nomor tujuan yang diizinkan dan nomor penelepon tanpa melakukan panggilan.",
   "flows.actionDescription.rtc.phone.status":
@@ -44,7 +44,7 @@ export default {
   "flows.actionDescription.admin.brand.get":
     "Mengambil nama, logo, dan gaya merek organisasi yang digunakan di ruang kerja.",
   "flows.actionDescription.admin.export.personal.cancel":
-    "Membatalkan ekspor data pribadi Anda yang dalam antrean atau sedang berjalan.",
+    "Membatalkan ekspor data pribadi Anda yang sedang mengantre atau berjalan.",
   "flows.actionDescription.admin.export.personal.create":
     "Membuat tugas latar belakang untuk mengekspor data pribadi Anda dari aplikasi terpilih.",
   "flows.actionDescription.admin.export.personal.get":
@@ -62,7 +62,7 @@ export default {
   "flows.actionDescription.admin.import.get": "Menampilkan progres, hasil, dan pesan error impor.",
   "flows.actionDescription.admin.import.list": "Mencantumkan tugas impor data organisasi dan statusnya.",
   "flows.actionDescription.admin.import.preview":
-    "Memeriksa arsip ekspor yang diupload dan menampilkan pratinjau isi yang dapat diimpor.",
+    "Memeriksa arsip ekspor yang diunggah dan menampilkan pratinjau isi yang dapat diimpor.",
   "flows.actionDescription.admin.import.start":
     "Mengonfirmasi pratinjau dan memasukkan data terpilih ke antrean impor.",
   "flows.actionDescription.admin.interface.get":
@@ -76,9 +76,9 @@ export default {
     "Mengumpulkan persetujuan yang melibatkan Anda di berbagai aplikasi agar dapat dikelola di satu tempat.",
   "flows.actionDescription.approvals.request.comment": "Menambahkan komentar ke diskusi permintaan yang ditentukan.",
   "flows.actionDescription.approvals.request.create":
-    "Mengirim formulir yang diisi berdasarkan template yang dipublikasikan dan memulai persetujuan.",
+    "Mengirim formulir yang diisi berdasarkan template yang diterbitkan dan memulai persetujuan.",
   "flows.actionDescription.approvals.request.decide":
-    "Mencatat keputusan Anda untuk menyetujui atau menolak pada langkah yang kini menjadi giliran Anda.",
+    "Mencatat keputusan Anda untuk menyetujui atau menolak pada langkah yang saat ini menjadi giliran Anda.",
   "flows.actionDescription.approvals.request.get":
     "Menampilkan isi formulir, langkah persetujuan, peserta, dan riwayat pemrosesan.",
   "flows.actionDescription.approvals.request.list":
@@ -98,9 +98,9 @@ export default {
   "flows.actionDescription.approvals.template.get":
     "Membaca struktur formulir dan alur persetujuan dari template yang ditentukan.",
   "flows.actionDescription.approvals.template.list":
-    "Mencari template persetujuan yang tersedia untuk Anda beserta informasi publikasinya.",
+    "Mencari template persetujuan yang tersedia untuk Anda beserta informasi penerbitannya.",
   "flows.actionDescription.approvals.template.starters":
-    "Mengambil template persetujuan satu langkah dan lanjutan yang siap dipublikasikan atau disesuaikan.",
+    "Mengambil template persetujuan satu langkah dan lanjutan yang siap diterbitkan atau disesuaikan.",
   "flows.actionDescription.authorization.project.policy.get":
     "Menampilkan siapa yang dapat memulai proyek di organisasi.",
   "flows.actionDescription.authorization.project.policy.set":
@@ -186,7 +186,7 @@ export default {
   "flows.actionDescription.automation.table.find":
     "Memfilter tabel atau rentang bernama menurut kolom dan hanya menampilkan baris yang memenuhi semua syarat.",
   "flows.actionDescription.automation.time.until":
-    "Menjeda alur hingga waktu UTC yang ditentukan. Jika waktu telah lewat, alur langsung berlanjut.",
+    "Menjeda alur hingga waktu UTC yang ditentukan. Jika waktu tersebut telah lewat, alur langsung berlanjut.",
   "flows.actionDescription.automation.trace.list": "Mencari jejak eksekusi lintas sistem terbaru dan langkah terkait.",
   "flows.actionDescription.automation.trace.timeline":
     "Mengurutkan catatan eksekusi lintas sistem yang dapat Anda lihat berdasarkan waktu.",
@@ -199,29 +199,29 @@ export default {
   "flows.actionDescription.calendar.ai.schedule":
     "Menjadwalkan rapat berdasarkan permintaan dalam bahasa alami dan waktu luang peserta.",
   "flows.actionDescription.calendar.appointment.available":
-    "Menampilkan deskripsi halaman pemesanan yang dipublikasikan dan slot yang tersedia.",
+    "Menampilkan deskripsi halaman pemesanan yang diterbitkan dan slot yang tersedia.",
   "flows.actionDescription.calendar.appointment.create":
-    "Membuat draf jadwal janji temu di kalender yang ditentukan tanpa memublikasikannya.",
+    "Membuat draf jadwal janji temu di kalender yang ditentukan tanpa menerbitkannya.",
   "flows.actionDescription.calendar.appointment.get":
-    "Menampilkan setelan jadwal janji temu dan link publiknya saat ini.",
+    "Menampilkan setelan jadwal janji temu dan tautan publiknya saat ini.",
   "flows.actionDescription.calendar.appointment.list":
     "Mencantumkan jadwal janji temu yang Anda buat sebagai penyelenggara per kalender.",
   "flows.actionDescription.calendar.appointment.publish":
-    "Memublikasikan halaman pemesanan saat ini bagi siapa saja yang memiliki link publik.",
+    "Menerbitkan halaman pemesanan saat ini bagi siapa saja yang memiliki tautan publik.",
   "flows.actionDescription.calendar.appointment.reserve":
     "Memilih slot yang tersedia di halaman publik dan mengajukan pemesanan.",
   "flows.actionDescription.calendar.appointment.update":
     "Mengganti semua setelan jadwal janji temu berdasarkan versi saat ini.",
   "flows.actionDescription.calendar.appointment.withdraw":
-    "Menonaktifkan link pemesanan publik dan mempertahankan janji temu yang dikonfirmasi.",
+    "Menonaktifkan tautan pemesanan publik dan mempertahankan janji temu yang dikonfirmasi.",
   "flows.actionDescription.calendar.booking.cancel":
     "Memverifikasi identitas penerima, membatalkan janji temu, dan mengosongkan slot.",
   "flows.actionDescription.calendar.booking.get":
-    "Memeriksa janji temu Anda melalui link kalender pada konfirmasi pemesanan.",
+    "Memeriksa janji temu Anda melalui tautan kalender pada konfirmasi pemesanan.",
   "flows.actionDescription.calendar.building.list":
     "Mencantumkan gedung yang ditetapkan organisasi untuk ruang rapat dan sumber daya lain.",
   "flows.actionDescription.calendar.businesscalendar.compare":
-    "Membandingkan hari kerja dua versi dan menampilkan pratinjau perubahan tanggal tanpa mengubah kalender.",
+    "Membandingkan hari kerja antara dua versi dan menampilkan pratinjau perubahan tanggal tanpa mengubah kalender.",
   "flows.actionDescription.calendar.businesscalendar.get":
     "Membaca jadwal hari kerja, hari libur, dan tanggal pengecualian.",
   "flows.actionDescription.calendar.businesscalendar.list":
@@ -244,7 +244,7 @@ export default {
   "flows.actionDescription.calendar.event.create":
     "Menetapkan judul dan waktu acara dengan opsi mengundang peserta atau mengatur pengulangan. Kalender Anda digunakan secara default.",
   "flows.actionDescription.calendar.event.delete":
-    "Menghapus acara. Untuk acara berulang, dapat menghapus hanya yang ini atau yang ini dan berikutnya.",
+    "Menghapus acara. Untuk acara berulang, Anda dapat menghapus acara ini saja atau acara ini dan berikutnya.",
   "flows.actionDescription.calendar.event.export":
     "Mengekspor acara sebagai teks iCalendar untuk dipertukarkan dengan aplikasi lain.",
   "flows.actionDescription.calendar.event.get": "Menampilkan waktu, peserta, dan aturan pengulangan acara.",
@@ -260,7 +260,7 @@ export default {
   "flows.actionDescription.calendar.externalAccount.connect":
     "Menghubungkan akun kalender eksternal Anda ke ruang kerja saat ini.",
   "flows.actionDescription.calendar.externalAccount.disconnect":
-    "Memutuskan akun kalender eksternal yang ditentukan dari ruang kerja.",
+    "Memutuskan koneksi akun kalender eksternal yang ditentukan dari ruang kerja.",
   "flows.actionDescription.calendar.externalAccount.list":
     "Menampilkan akun kalender eksternal Anda yang terhubung dan status sinkronisasinya.",
   "flows.actionDescription.calendar.externalAccount.sync":
@@ -309,14 +309,13 @@ export default {
   "flows.actionDescription.calendar.worklocation.set":
     "Menentukan apakah Anda bekerja di rumah, di kantor, atau di lokasi lain pada tanggal tertentu.",
   "flows.actionDescription.chat.agent.answer":
-    "Agen ruang menjawab di rangkaian pesan asli berdasarkan sumber yang dapat dibaca semua anggota.",
+    "Agen ruang menjawab di utas asli berdasarkan sumber yang dapat dibaca semua anggota.",
   "flows.actionDescription.chat.agent.appoint": "Menunjuk agen untuk ruang chat dan menetapkan tugasnya.",
   "flows.actionDescription.chat.agent.ask":
     "Bertanya secara pribadi kepada agen organisasi di ruang bersama. Jawaban dapat mengutip file yang dapat dibaca.",
   "flows.actionDescription.chat.agent.catchup":
     "Merangkum pesan yang belum Anda baca di ruang dengan tautan ke pesan asli.",
-  "flows.actionDescription.chat.agent.conclude":
-    "Memposting kesimpulan diskusi sebagai balasan terakhir dalam rangkaian pesan.",
+  "flows.actionDescription.chat.agent.conclude": "Memposting kesimpulan diskusi sebagai balasan terakhir dalam utas.",
   "flows.actionDescription.chat.agent.decision": "Menambahkan keputusan ke catatan keputusan ruang.",
   "flows.actionDescription.chat.agent.digest": "Agen ruang menyusun ringkasan pesan.",
   "flows.actionDescription.chat.agent.feedback": "Menilai jawaban agen.",
@@ -337,12 +336,12 @@ export default {
     "Memulai panggilan atau diskusi suara di percakapan ini atau bergabung jika sudah berlangsung.",
   "flows.actionDescription.chat.conversation.avatar.clear": "Menghapus avatar kustom dan memulihkan ikon default.",
   "flows.actionDescription.chat.conversation.avatar.set":
-    "Mengupload gambar dan menjadikannya avatar percakapan saat ini.",
+    "Mengunggah gambar dan menjadikannya avatar percakapan saat ini.",
   "flows.actionDescription.chat.conversation.browse": "Menelusuri ruang chat yang dapat ditemukan di organisasi.",
   "flows.actionDescription.chat.conversation.clear":
     "Menghapus riwayat percakapan di semua perangkat Anda tanpa memengaruhi anggota lain.",
   "flows.actionDescription.chat.conversation.common":
-    "Mencantumkan grup dan ruang yang Anda ikuti bersama anggota aktif lain, terurut dari aktivitas terbaru, maksimal 10 per halaman. Gunakan posisi dari halaman sebelumnya untuk melanjutkan.",
+    "Mencantumkan grup dan ruang yang Anda ikuti bersama anggota aktif lain, diurutkan dari aktivitas terbaru, maksimal 10 per halaman. Gunakan posisi dari halaman sebelumnya untuk melanjutkan.",
   "flows.actionDescription.chat.conversation.create": "Memulai percakapan langsung atau grup, atau membuat ruang chat.",
   "flows.actionDescription.chat.conversation.delete": "Menghapus ruang dan isinya untuk semua anggota.",
   "flows.actionDescription.chat.conversation.get": "Membaca detail percakapan, anggota, dan setelan pribadi.",
@@ -353,9 +352,9 @@ export default {
   "flows.actionDescription.chat.conversation.self":
     "Membuka percakapan pribadi dengan diri sendiri untuk catatan dan pesan yang diteruskan.",
   "flows.actionDescription.chat.conversation.update": "Mengubah nama, deskripsi, dan informasi dasar ruang lainnya.",
-  "flows.actionDescription.chat.digest.get": "Menampilkan setelan publikasi ringkasan ruang kepada pengelola.",
+  "flows.actionDescription.chat.digest.get": "Menampilkan setelan penerbitan ringkasan ruang kepada pengelola.",
   "flows.actionDescription.chat.digest.set":
-    "Menjadwalkan ringkasan harian atau mingguan atau menonaktifkan publikasinya.",
+    "Menjadwalkan ringkasan harian atau mingguan, atau menonaktifkan penerbitannya.",
   "flows.actionDescription.chat.digest.subscribe":
     "Mengaktifkan atau membatalkan langganan ringkasan ruang secara pribadi.",
   "flows.actionDescription.chat.direct.find": "Mencari percakapan langsung Anda yang sudah ada dengan anggota lain.",
@@ -369,9 +368,9 @@ export default {
   "flows.actionDescription.chat.file.grant": "Memberi penerima di percakapan akses file melalui Drive.",
   "flows.actionDescription.chat.file.list": "Mencantumkan file Drive yang dibagikan dalam percakapan.",
   "flows.actionDescription.chat.flag.list": "Menampilkan dugaan pelanggaran yang ditandai agen secara pribadi.",
-  "flows.actionDescription.chat.flag.resolve": "Mengakui atau mengabaikan laporan pelanggaran pribadi.",
+  "flows.actionDescription.chat.flag.resolve": "Mengonfirmasi atau mengabaikan laporan pelanggaran pribadi.",
   "flows.actionDescription.chat.flowmessage.send":
-    "Mengirim hanya teks terpilih ke penerima yang ditentukan. Pesan untuk percakapan eksternal yang diizinkan masuk antrean.",
+    "Hanya mengirim teks terpilih ke penerima yang ditentukan. Pesan untuk percakapan eksternal yang diizinkan akan masuk antrean.",
   "flows.actionDescription.chat.forward.preview":
     "Menampilkan pratinjau konten yang disertakan saat meneruskan satu pesan.",
   "flows.actionDescription.chat.forwardrule.create": "Pengelola ruang mengaktifkan aturan penerusan otomatis.",
@@ -379,7 +378,7 @@ export default {
   "flows.actionDescription.chat.forwardrule.list":
     "Menampilkan aturan penerusan otomatis yang diatur untuk percakapan.",
   "flows.actionDescription.chat.forwardrule.members":
-    "Menampilkan per halaman penerima yang dapat dikenali aplikasi untuk aturan penerusan.",
+    "Menampilkan penerima yang dikenali aplikasi untuk aturan penerusan per halaman.",
   "flows.actionDescription.chat.forwardrule.pause": "Menjeda penerusan otomatis tanpa mengubah setelannya.",
   "flows.actionDescription.chat.forwardrule.preview":
     "Menampilkan pratinjau penerusan dengan pesan yang dapat dibaca beserta filenya atau konten contoh.",
@@ -394,7 +393,7 @@ export default {
   "flows.actionDescription.chat.invitation.list": "Menampilkan undangan chat yang menunggu jawaban Anda.",
   "flows.actionDescription.chat.invitation.respond": "Menerima atau menolak undangan chat terpilih.",
   "flows.actionDescription.chat.join.admit": "Menyetujui permintaan anggota organisasi untuk bergabung ke ruang.",
-  "flows.actionDescription.chat.join.request": "Meminta bergabung ke ruang chat yang dapat ditemukan.",
+  "flows.actionDescription.chat.join.request": "Meminta untuk bergabung ke ruang chat yang dapat ditemukan.",
   "flows.actionDescription.chat.link.preview": "Mengambil judul dan ringkasan tautan untuk membuat kartu pratinjau.",
   "flows.actionDescription.chat.link.read":
     "Mengambil teks utama halaman HTTPS publik sesuai kebijakan akses tautan chat.",
@@ -418,14 +417,13 @@ export default {
   "flows.actionDescription.chat.message.edit": "Mengedit teks pesan yang Anda kirim.",
   "flows.actionDescription.chat.message.forward": "Meneruskan satu pesan yang dapat dibaca ke percakapan terpilih.",
   "flows.actionDescription.chat.message.get": "Membaca satu pesan yang dapat Anda lihat.",
-  "flows.actionDescription.chat.message.list":
-    "Membaca pesan linimasa utama percakapan atau rangkaian pesan per halaman.",
-  "flows.actionDescription.chat.message.locate": "Menemukan percakapan, rangkaian pesan, atau pesan melalui tautan.",
+  "flows.actionDescription.chat.message.list": "Membaca pesan linimasa utama percakapan atau utas per halaman.",
+  "flows.actionDescription.chat.message.locate": "Menemukan percakapan, utas, atau pesan melalui tautan.",
   "flows.actionDescription.chat.message.pin":
     "Menyematkan pesan penting dalam percakapan agar mudah ditemukan anggota.",
   "flows.actionDescription.chat.message.remove": "Menghapus atau menarik pesan untuk semua peserta.",
   "flows.actionDescription.chat.message.search": "Mencari pesan yang dapat dibaca dengan kata kunci dan filter.",
-  "flows.actionDescription.chat.message.send": "Memposting pesan di percakapan atau rangkaian pesan terpilih.",
+  "flows.actionDescription.chat.message.send": "Memposting pesan di percakapan atau utas terpilih.",
   "flows.actionDescription.chat.message.star": "Menambahkan pesan ke daftar berbintang pribadi Anda.",
   "flows.actionDescription.chat.message.to.inbox": "Meneruskan pesan yang dapat dibaca ke kotak masuk email Anda.",
   "flows.actionDescription.chat.message.to.task": "Membuat tugas pribadi dari pesan chat untuk ditindaklanjuti.",
@@ -440,8 +438,8 @@ export default {
   "flows.actionDescription.chat.poll.create": "Memulai jajak pendapat dengan 2 hingga 10 opsi di percakapan.",
   "flows.actionDescription.chat.poll.get": "Membaca opsi jajak pendapat dan perolehan suara terkini.",
   "flows.actionDescription.chat.poll.list": "Menampilkan jajak pendapat yang dapat Anda lihat di percakapan ini.",
-  "flows.actionDescription.chat.poll.remind": "Mengingatkan anggota untuk berpartisipasi di rangkaian jajak pendapat.",
-  "flows.actionDescription.chat.poll.vote": "Mengirim suara Anda dalam jajak pendapat yang terbuka.",
+  "flows.actionDescription.chat.poll.remind": "Mengingatkan anggota untuk berpartisipasi di utas jajak pendapat.",
+  "flows.actionDescription.chat.poll.vote": "Mengirim suara Anda dalam jajak pendapat yang sedang berlangsung.",
   "flows.actionDescription.chat.preference.update": "Menyesuaikan preferensi tampilan dan notifikasi percakapan Anda.",
   "flows.actionDescription.chat.reaction.add": "Menanggapi pesan tertentu dengan emoji.",
   "flows.actionDescription.chat.reaction.remove": "Menghapus reaksi emoji Anda pada pesan.",
@@ -475,20 +473,20 @@ export default {
     "Mengirim jawaban survei secara pribadi tanpa mempostingnya ke percakapan.",
   "flows.actionDescription.chat.survey.close": "Menghentikan pengumpulan jawaban dan merangkum hasil survei.",
   "flows.actionDescription.chat.survey.create":
-    "Membuat survei berisi 1 hingga 10 pertanyaan pilihan atau teks, secara default anonim.",
+    "Membuat survei berisi 1 hingga 10 pertanyaan pilihan atau teks yang anonim secara default.",
   "flows.actionDescription.chat.survey.get":
     "Menampilkan pertanyaan survei, progres jawaban, dan hasil yang dapat dilihat.",
   "flows.actionDescription.chat.survey.list": "Mencantumkan survei singkat di percakapan dan status terkininya.",
   "flows.actionDescription.chat.thread.follow":
-    "Mengikuti atau berhenti mengikuti balasan di rangkaian melalui pesan pertama.",
-  "flows.actionDescription.chat.thread.list": "Mencantumkan rangkaian beserta pesan awal menurut balasan terbaru.",
-  "flows.actionDescription.chat.thread.resolve": "Menandai rangkaian percakapan sebagai selesai.",
+    "Mengikuti atau berhenti mengikuti balasan di utas melalui pesan pertama.",
+  "flows.actionDescription.chat.thread.list": "Mencantumkan utas beserta pesan awal menurut balasan terbaru.",
+  "flows.actionDescription.chat.thread.resolve": "Menandai utas percakapan sebagai selesai.",
   "flows.actionDescription.chat.todos.board": "Menampilkan papan tugas bersama ruang dan progresnya.",
   "flows.actionDescription.chat.todos.preferences.set":
-    "Memilih apakah pengingat tugas ruang diterima secara pribadi atau di rangkaian pesan.",
+    "Memilih apakah pengingat tugas ruang diterima secara pribadi atau di utas.",
   "flows.actionDescription.chat.unread.get": "Menghitung pesan yang belum Anda baca di setiap percakapan.",
   "flows.actionDescription.chat.unread.mark": "Menandai pesan sebagai belum dibaca mulai dari pesan tertentu.",
-  "flows.actionDescription.chat.upload.prepare": "Menyiapkan folder Drive untuk menyimpan file yang diupload ke chat.",
+  "flows.actionDescription.chat.upload.prepare": "Menyiapkan folder Drive untuk menyimpan file yang diunggah ke chat.",
   "flows.actionDescription.chat.voice.get": "Mengambil rekaman pesan suara yang dapat diakses.",
   "flows.actionDescription.chat.voice.send": "Mengirim rekaman sebagai pesan suara ke percakapan.",
   "flows.actionDescription.chat.style.get":
@@ -498,7 +496,7 @@ export default {
   "flows.actionDescription.contacts.addressbook.resolve":
     "Mengambil detail kontak lengkap dari orang, grup, agen, label, atau alamat email.",
   "flows.actionDescription.contacts.addressbook.search":
-    "Menelusuri direktori organisasi dan kontak untuk memberi saran saat mengetik.",
+    "Mencari di direktori organisasi dan kontak untuk memberi saran saat mengetik.",
   "flows.actionDescription.contacts.batch.create":
     "Menambahkan beberapa kontak yang telah diperiksa sekaligus ke buku alamat.",
   "flows.actionDescription.contacts.contact.combine":
@@ -513,7 +511,7 @@ export default {
   "flows.actionDescription.contacts.contact.get": "Mengambil detail kontak tertentu dari buku alamat Anda.",
   "flows.actionDescription.contacts.contact.hide":
     "Memeriksa versi, memindahkan kontak dari “Kontak saya” ke “Kontak lainnya”, lalu mengembalikan ID asli dan entri yang dipindahkan.",
-  "flows.actionDescription.contacts.contact.list": "Menelusuri kontak pribadi menurut nama atau detail lain.",
+  "flows.actionDescription.contacts.contact.list": "Mencari kontak pribadi menurut nama atau detail lain.",
   "flows.actionDescription.contacts.contact.merge":
     "Mengonfirmasi bahwa dua kontak yang disarankan adalah orang yang sama dan menggabungkan datanya.",
   "flows.actionDescription.contacts.contact.trash":
@@ -544,7 +542,7 @@ export default {
   "flows.actionDescription.contacts.trash.change": "Memulihkan kontak terpilih atau menghapusnya secara permanen.",
   "flows.actionDescription.contacts.trash.list":
     "Menampilkan kontak yang dipindahkan dari buku alamat pribadi ke sampah.",
-  "flows.actionDescription.copilot.agent.face": "Menggambar tampilan agen pribadi saat ini sebagai gambar SVG statis.",
+  "flows.actionDescription.copilot.agent.face": "Membuat gambar SVG statis dari tampilan agen pribadi saat ini.",
   "flows.actionDescription.copilot.agent.get": "Menampilkan identitas dan konfigurasi agen ruang kerja Anda.",
   "flows.actionDescription.copilot.agent.status":
     "Menampilkan pekerjaan yang sedang ditangani dan status agen pribadi Anda.",
@@ -668,23 +666,23 @@ export default {
   "flows.actionDescription.drive.draft.keep": "Menyimpan perubahan file yang belum disimpan sebagai draf pribadi.",
   "flows.actionDescription.drive.draft.list": "Mencari draf Anda yang belum diterapkan ke file asli.",
   "flows.actionDescription.drive.drive.create":
-    "Membuat drive bersama untuk organisasi dan menjadikan pembuatnya sebagai pengelola pertama.",
-  "flows.actionDescription.drive.drive.delete": "Memindahkan drive bersama yang Anda kelola ke sampah.",
-  "flows.actionDescription.drive.drive.get": "Menampilkan setelan, aturan pengelolaan, dan anggota drive bersama.",
+    "Membuat Drive bersama untuk organisasi dan menjadikan pembuatnya sebagai pengelola pertama.",
+  "flows.actionDescription.drive.drive.delete": "Memindahkan Drive bersama yang Anda kelola ke sampah.",
+  "flows.actionDescription.drive.drive.get": "Menampilkan setelan, aturan pengelolaan, dan anggota Drive bersama.",
   "flows.actionDescription.drive.drive.governance.get":
-    "Membaca aturan pengelolaan drive bersama yang berlaku saat ini.",
+    "Membaca aturan pengelolaan Drive bersama yang berlaku saat ini.",
   "flows.actionDescription.drive.drive.governance.update":
-    "Mengubah aturan pengelolaan dan batasan penggunaan drive bersama yang ditentukan.",
-  "flows.actionDescription.drive.drive.list": "Mencantumkan drive bersama yang Anda ikuti.",
+    "Mengubah aturan pengelolaan dan batasan penggunaan Drive bersama yang ditentukan.",
+  "flows.actionDescription.drive.drive.list": "Mencantumkan Drive bersama yang Anda ikuti.",
   "flows.actionDescription.drive.drive.member.add":
-    "Menambahkan orang atau akun layanan organisasi ke drive bersama dan menetapkan peran.",
+    "Menambahkan orang atau akun layanan organisasi ke Drive bersama dan menetapkan peran.",
   "flows.actionDescription.drive.drive.member.remove":
-    "Keluar dari drive bersama atau menghapus anggota yang ditentukan.",
-  "flows.actionDescription.drive.drive.member.update": "Mengubah peran akses anggota tertentu di drive bersama.",
+    "Keluar dari Drive bersama atau menghapus anggota yang ditentukan.",
+  "flows.actionDescription.drive.drive.member.update": "Mengubah peran akses anggota tertentu di Drive bersama.",
   "flows.actionDescription.drive.drive.serviceaccount.list":
-    "Mencantumkan akun layanan aktif organisasi yang dapat ditambahkan ke drive bersama.",
+    "Mencantumkan akun layanan aktif organisasi yang dapat ditambahkan ke Drive bersama.",
   "flows.actionDescription.drive.drive.storage.get":
-    "Menampilkan penggunaan penyimpanan drive bersama yang ditentukan saat ini.",
+    "Menampilkan penggunaan penyimpanan Drive bersama yang ditentukan saat ini.",
   "flows.actionDescription.drive.drive.update": "Mengubah nama drive bersama atau setelan yang tidak dikunci admin.",
   "flows.actionDescription.drive.file.access.check":
     "Memeriksa apakah penerima atau grup boleh membuka file sebelum dikirim.",
@@ -710,18 +708,19 @@ export default {
   "flows.actionDescription.drive.file.read": "Membaca isi dan informasi versi terbaru berdasarkan ID file.",
   "flows.actionDescription.drive.file.restore": "Memulihkan file atau folder yang ditentukan dari sampah.",
   "flows.actionDescription.drive.file.search":
-    "Mencari file menurut nama dan dapat mempersempit hasil berdasarkan jenis file atau kriteria lain.",
+    "Mencari file menurut nama dengan opsi untuk mempersempit hasil berdasarkan jenis file atau kriteria lainnya.",
   "flows.actionDescription.drive.file.sent.list": "Menampilkan aplikasi dan lokasi tujuan pengiriman file sebelumnya.",
   "flows.actionDescription.drive.file.space.free":
-    "Mengosongkan ruang dengan menghapus permanen gambar dan sumber daya lain yang tidak dirujuk oleh isi file saat ini maupun draf terbuka.",
-  "flows.actionDescription.drive.file.space.get": "Menampilkan ruang yang digunakan file dan yang dapat dikosongkan.",
+    "Mengosongkan ruang dengan menghapus secara permanen gambar dan sumber daya lain yang tidak dirujuk oleh isi file saat ini maupun draf terbuka.",
+  "flows.actionDescription.drive.file.space.get":
+    "Menampilkan ruang yang digunakan file dan kapasitas yang dapat dikosongkan.",
   "flows.actionDescription.drive.file.trash": "Memindahkan file atau folder beserta seluruh isinya ke sampah.",
   "flows.actionDescription.drive.file.unlock":
     "Membuka kunci file agar dapat diedit lagi dan mencatat tindakan tersebut.",
   "flows.actionDescription.drive.file.update": "Mengubah nama, lokasi, atau tanda bintang pada file atau folder.",
-  "flows.actionDescription.drive.file.versions": "Menampilkan versi saat ini dan histori versi file.",
+  "flows.actionDescription.drive.file.versions": "Menampilkan versi saat ini dan riwayat versi file.",
   "flows.actionDescription.drive.folder.create":
-    "Membuat folder di lokasi yang dipilih. Jika Anda memilih drive bersama, drive dibuat di tingkat teratas untuk dikelola oleh tim.",
+    "Membuat folder di lokasi yang dipilih. Jika Anda memilih drive bersama, folder dibuat di tingkat teratas untuk dikelola oleh tim.",
   "flows.actionDescription.drive.image.read":
     "Mengenali teks pada gambar yang diunggah ke Drive sesuai kebijakan OCR admin.",
   "flows.actionDescription.drive.label.definition.list":
@@ -737,10 +736,10 @@ export default {
   "flows.actionDescription.drive.policy.shareddrive.get":
     "Menampilkan batasan yang berlaku saat Anda membuat dan menggunakan drive bersama.",
   "flows.actionDescription.drive.publish.get":
-    "Membaca informasi file dan progres pemrosesan permintaan publikasi tertentu.",
-  "flows.actionDescription.drive.publish.list": "Mencari permintaan publikasi terkendali yang boleh Anda lihat.",
+    "Membaca informasi file dan progres pemrosesan permintaan penerbitan tertentu.",
+  "flows.actionDescription.drive.publish.list": "Mencari permintaan penerbitan terkendali yang boleh Anda lihat.",
   "flows.actionDescription.drive.publish.request":
-    "Mengajukan file untuk ditinjau sesuai proses publikasi terkendali organisasi.",
+    "Mengajukan file untuk ditinjau sesuai proses penerbitan terkendali organisasi.",
   "flows.actionDescription.drive.samples.get": "Menampilkan file contoh awal Anda beserta statusnya saat ini.",
   "flows.actionDescription.drive.samples.remove":
     "Menghapus file contoh yang disediakan saat penggunaan pertama dari Drive Anda.",
@@ -755,18 +754,17 @@ export default {
   "flows.actionDescription.forms.ai.draft":
     "Membuat draf formulir lengkap dengan judul, bagian, dan pertanyaan sesuai permintaan.",
   "flows.actionDescription.forms.ai.suggest":
-    "Menyarankan pertanyaan lanjutan berdasarkan formulir atau opsi untuk pertanyaan tertentu. Memerlukan izin edit tanpa mengubah formulir.",
+    "Menyarankan pertanyaan lanjutan berdasarkan formulir yang ada atau opsi untuk pertanyaan tertentu. Memerlukan izin edit dan tidak mengubah formulir.",
   "flows.actionDescription.forms.ai.summarize":
     "Merangkum respons formulir dan mengelompokkan jawaban terbuka berdasarkan topik.",
-  "flows.actionDescription.forms.form.create":
-    "Membuat formulir dan menautkannya ke tabel pintar baru atau yang sudah ada.",
+  "flows.actionDescription.forms.form.create": "Membuat formulir dan menautkannya ke Base baru atau yang sudah ada.",
   "flows.actionDescription.forms.form.delete": "Menghapus definisi formulir dan data responsnya.",
   "flows.actionDescription.forms.form.fields":
-    "Mencantumkan tabel dalam tabel pintar yang boleh Anda edit serta kolom dan opsi tabel terpilih. Tidak mengembalikan data rekaman.",
+    "Mencantumkan tabel di Base yang boleh Anda edit serta kolom dan opsi tabel yang dipilih. Tidak mengembalikan rekaman.",
   "flows.actionDescription.forms.form.get": "Membaca pertanyaan dan setelan berdasarkan ID formulir atau file Drive.",
   "flows.actionDescription.forms.form.list": "Mencari formulir yang boleh Anda lihat di organisasi saat ini.",
   "flows.actionDescription.forms.form.publish":
-    "Memublikasikan formulir untuk responden terpilih dan mulai mengumpulkan respons.",
+    "Menerbitkan formulir untuk responden terpilih dan mulai mengumpulkan respons.",
   "flows.actionDescription.forms.form.unpublish":
     "Berhenti menerima respons baru atau mengembalikan formulir yang diterbitkan ke draf.",
   "flows.actionDescription.forms.form.update": "Mengubah judul, deskripsi, tema, atau pertanyaan formulir.",
@@ -794,7 +792,7 @@ export default {
     "Memperbarui nama tampilan dan profil Anda dalam batas yang diizinkan organisasi.",
   "flows.actionDescription.identity.activity.list": "Menampilkan tugas dan tindakan agen atas nama Anda menurut waktu.",
   "flows.actionDescription.identity.agent.list":
-    "Menampilkan agen Anda, statusnya, dan aplikasi terhubung di tiap organisasi Anda.",
+    "Menampilkan agen Anda, statusnya, dan aplikasi terhubung di setiap organisasi Anda.",
   "flows.actionDescription.identity.agent.pause": "Menjeda agen ruang kerja Anda hingga Anda melanjutkannya.",
   "flows.actionDescription.identity.delegation.list":
     "Menampilkan peran yang Anda delegasikan kepada agen di organisasi saat ini.",
@@ -806,7 +804,7 @@ export default {
   "flows.actionDescription.identity.onboarding.step.complete":
     "Menandai satu langkah panduan profil, agen, atau keterampilan sebagai selesai.",
   "flows.actionDescription.identity.platform.agent.run":
-    "Setelah sebutan diverifikasi, menugaskan agen ruang kerja dari akun tertaut untuk menanganinya.",
+    "Menugaskan agen ruang kerja dari akun tertaut untuk menangani sebutan yang telah diverifikasi.",
   "flows.actionDescription.identity.platform.link.list":
     "Mencantumkan akun chat eksternal yang Anda tautkan di organisasi saat ini.",
   "flows.actionDescription.identity.platform.link.remove":
@@ -820,12 +818,12 @@ export default {
   "flows.actionDescription.identity.platform.mentionsource.match":
     "Memeriksa apakah sebutan terverifikasi berasal dari percakapan yang dipilih dan ditujukan kepada Anda.",
   "flows.actionDescription.knowledge.answer":
-    "Menjawab berdasarkan kutipan yang boleh Anda baca dan menyertakan bukti.",
+    "Menjawab pertanyaan berdasarkan kutipan yang boleh Anda baca beserta buktinya.",
   "flows.actionDescription.knowledge.conflict.list":
     "Menemukan perbedaan keterangan dari beberapa sumber tentang fakta yang sama.",
   "flows.actionDescription.knowledge.entity.get": "Membaca entitas graf pengetahuan berdasarkan ID atau sumber.",
   "flows.actionDescription.knowledge.entity.related":
-    "Menelusuri relasi entitas tertentu untuk menemukan entitas tetangga dengan filter jenis relasi opsional.",
+    "Menelusuri relasi entitas tertentu untuk menemukan entitas terkait dengan filter jenis relasi opsional.",
   "flows.actionDescription.knowledge.entity.search": "Mencari entitas dalam graf pengetahuan berdasarkan kata kunci.",
   "flows.actionDescription.knowledge.expertise.mine":
     "Meninjau informasi yang terlihat untuk menunjukkan pengalaman profesional Anda.",
@@ -839,7 +837,8 @@ export default {
     "Mencari fakta dan masa berlakunya menurut topik, waktu, atau kriteria lain.",
   "flows.actionDescription.knowledge.graph.context":
     "Menampilkan relasi bisnis yang dapat dilihat, hal yang perlu diperhatikan, bukti, dan langkah lanjutan yang dapat diambil.",
-  "flows.actionDescription.knowledge.notebook.ask": "Menjawab hanya berdasarkan sumber yang dipilih di buku catatan.",
+  "flows.actionDescription.knowledge.notebook.ask":
+    "Menjawab pertanyaan hanya berdasarkan sumber yang dipilih di buku catatan.",
   "flows.actionDescription.knowledge.notebook.brief":
     "Membuat panduan belajar, ringkasan, FAQ, atau linimasa dengan kutipan dari sumber terpilih.",
   "flows.actionDescription.knowledge.notebook.create": "Membuat buku catatan riset pribadi di organisasi saat ini.",
@@ -869,9 +868,9 @@ export default {
   "flows.actionDescription.knowledge.search.rebuild":
     "Membangun ulang indeks kata kunci lokal untuk konten organisasi.",
   "flows.actionDescription.knowledge.searchbackend.status":
-    "Memungkinkan admin memeriksa ketersediaan layanan penelusuran yang dikonfigurasi untuk organisasi.",
+    "Memungkinkan admin memeriksa ketersediaan layanan pencarian yang dikonfigurasi untuk organisasi.",
   "flows.actionDescription.knowledge.source.list":
-    "Menampilkan sumber yang diaktifkan untuk penelusuran di ruang kerja saat ini.",
+    "Menampilkan sumber yang diaktifkan untuk pencarian di ruang kerja saat ini.",
   "flows.actionDescription.localization.preferences.get":
     "Menampilkan bahasa, format wilayah, dan zona waktu saat ini beserta sumber setiap setelan.",
   "flows.actionDescription.localization.preferences.reset":
@@ -879,11 +878,11 @@ export default {
   "flows.actionDescription.localization.preferences.update":
     "Menyimpan preferensi bahasa dan wilayah Anda di organisasi saat ini.",
   "flows.actionDescription.localization.resolution.explain":
-    "Menjelaskan prioritas tiap tingkat setelan dan cara menentukan bahasa, format, dan zona waktu saat ini.",
+    "Menjelaskan prioritas setiap tingkat setelan dan cara menentukan bahasa, format, dan zona waktu saat ini.",
   "flows.actionDescription.mail.access.policy.get":
     "Menampilkan apakah organisasi mengizinkan aplikasi eksternal menerima email melalui POP atau IMAP.",
   "flows.actionDescription.mail.account.imap.add":
-    "Menghubungkan kotak surat dengan IMAP untuk menerima dan SMTP untuk mengirim email.",
+    "Menghubungkan kotak surat dengan setelan IMAP untuk menerima dan SMTP untuk mengirim email.",
   "flows.actionDescription.mail.account.list": "Menampilkan kotak surat yang Anda hubungkan dan status koneksinya.",
   "flows.actionDescription.mail.account.remove":
     "Memutus koneksi kotak surat Anda dan menghapus data koneksi dari ruang kerja.",
@@ -892,13 +891,13 @@ export default {
   "flows.actionDescription.mail.account.shared.find":
     "Mencari kotak surat bersama yang boleh Anda akses di Microsoft 365.",
   "flows.actionDescription.mail.ai.ask":
-    "Menjawab pertanyaan tentang rangkaian email yang terbuka atau email yang boleh dibaca di kotak surat dengan menyertakan sumber.",
+    "Menjawab pertanyaan tentang utas email yang terbuka atau email yang boleh dibaca di kotak surat dengan menyertakan sumber.",
   "flows.actionDescription.mail.ai.crm.context":
     "Mencari kontak, perusahaan, dan peluang di CRM berdasarkan isi email.",
   "flows.actionDescription.mail.ai.draft":
     "Menyusun email baru atau menyempurnakan draf sesuai permintaan untuk Anda tinjau.",
-  "flows.actionDescription.mail.ai.reply": "Menyarankan beberapa balasan berdasarkan isi rangkaian email saat ini.",
-  "flows.actionDescription.mail.ai.summarize": "Membuat ringkasan singkat percakapan email yang boleh Anda baca.",
+  "flows.actionDescription.mail.ai.reply": "Menyarankan beberapa balasan berdasarkan isi utas email saat ini.",
+  "flows.actionDescription.mail.ai.summarize": "Membuat ringkasan singkat utas email yang boleh Anda baca.",
   "flows.actionDescription.mail.ai.times.suggest":
     "Mengenali kebutuhan rapat dalam percakapan email dan menyarankan waktu yang tersedia.",
   "flows.actionDescription.mail.alias.list": "Menampilkan alamat alias yang dikonfigurasi untuk kotak surat.",
@@ -906,7 +905,7 @@ export default {
     "Menemukan kembali kutipan yang sebelumnya disematkan dalam isi email saat ini.",
   "flows.actionDescription.mail.app.password.list": "Mencantumkan data sandi aplikasi Anda yang masih aktif.",
   "flows.actionDescription.mail.app.password.revoke":
-    "Mencabut satu sandi aplikasi untuk mencegah akses selanjutnya dengan sandi itu.",
+    "Mencabut satu sandi aplikasi untuk menghentikan akses berikutnya.",
   "flows.actionDescription.mail.attachment.get": "Membaca isi lampiran email tertentu.",
   "flows.actionDescription.mail.attachment.preview":
     "Membuka email yang diterima sebagai lampiran untuk melihat pratinjau isinya.",
@@ -923,7 +922,7 @@ export default {
   "flows.actionDescription.mail.draft.suggest":
     "Menyarankan isi email teks biasa sesuai petunjuk Anda untuk diedit sebelum dikirim.",
   "flows.actionDescription.mail.external.policy.get":
-    "Menampilkan kotak surat eksternal yang boleh dihubungkan menurut organisasi dan batasannya.",
+    "Menampilkan kotak surat eksternal yang diizinkan organisasi untuk dihubungkan beserta batasannya.",
   "flows.actionDescription.mail.external.sync":
     "Menyinkronkan pesan dan status terbaru dari kotak surat eksternal yang terhubung.",
   "flows.actionDescription.mail.folder.list": "Menampilkan folder dan hierarkinya di kotak surat tertentu.",
@@ -932,9 +931,10 @@ export default {
   "flows.actionDescription.mail.import.personal.create":
     "Menyiapkan impor email dari kotak surat IMAP ke kotak surat Anda jika diizinkan organisasi.",
   "flows.actionDescription.mail.import.personal.end":
-    "Mengakhiri migrasi dan menghapus permanen salinan sementara tanpa menghapus email di kedua kotak surat.",
+    "Mengakhiri migrasi dan menghapus secara permanen salinan sementara tanpa menghapus email di kedua kotak surat.",
   "flows.actionDescription.mail.import.personal.job.cancel": "Membatalkan tugas impor email tertentu yang Anda mulai.",
-  "flows.actionDescription.mail.import.personal.job.get": "Menampilkan progres impor dan ringkasan error per folder.",
+  "flows.actionDescription.mail.import.personal.job.get":
+    "Menampilkan progres impor dan ringkasan kesalahan per folder.",
   "flows.actionDescription.mail.import.personal.job.list":
     "Memeriksa apakah organisasi mengizinkan impor email lama dan mencantumkan tugas impor Anda.",
   "flows.actionDescription.mail.import.personal.job.start":
@@ -948,7 +948,8 @@ export default {
   "flows.actionDescription.mail.import.personal.stop":
     "Menjeda penyalinan dan menyimpan progres agar migrasi dapat dilanjutkan.",
   "flows.actionDescription.mail.label.create": "Membuat label untuk menata email di kotak surat terpilih.",
-  "flows.actionDescription.mail.label.delete": "Menghapus label dari kotak surat tanpa menghapus email berlabel itu.",
+  "flows.actionDescription.mail.label.delete":
+    "Menghapus label dari kotak surat tanpa menghapus email yang memiliki label tersebut.",
   "flows.actionDescription.mail.label.rename": "Mengubah nama tampilan label email yang sudah ada.",
   "flows.actionDescription.mail.mailbox.list":
     "Mencantumkan kotak surat yang dapat Anda gunakan beserta izin akses masing-masing.",
@@ -959,7 +960,7 @@ export default {
   "flows.actionDescription.mail.message.move": "Mengarsipkan email atau memindahkannya ke lokasi tertentu.",
   "flows.actionDescription.mail.message.original.get":
     "Mengambil email asli beserta semua header dan konten sumbernya.",
-  "flows.actionDescription.mail.message.reply": "Membalas email terpilih dalam rangkaian aslinya.",
+  "flows.actionDescription.mail.message.reply": "Membalas email terpilih dalam utas aslinya.",
   "flows.actionDescription.mail.message.search":
     "Mencari email di kotak surat terpilih dan menampilkan hasil terbaru lebih dahulu.",
   "flows.actionDescription.mail.message.send":
@@ -971,7 +972,7 @@ export default {
     "Memeriksa pengiriman yang hasilnya belum pasti sebelum menentukan apakah perlu mencoba lagi.",
   "flows.actionDescription.mail.outbox.undo":
     "Membatalkan email dalam antrean sebelum batas waktu pembatalan pengiriman berakhir.",
-  "flows.actionDescription.mail.remote.get": "Memuat gambar jarak jauh yang dirujuk dalam isi email bila diperlukan.",
+  "flows.actionDescription.mail.remote.get": "Memuat gambar eksternal yang dirujuk dalam isi email sesuai kebutuhan.",
   "flows.actionDescription.mail.security.policy.get":
     "Membaca aturan keamanan organisasi untuk email masuk dan keluar.",
   "flows.actionDescription.mail.sender.block":
@@ -987,7 +988,7 @@ export default {
     "Menyetel tanda tangan teks biasa untuk email yang dikirim dari kotak surat Anda.",
   "flows.actionDescription.mail.status.get":
     "Memeriksa apakah organisasi menyediakan layanan email dan fitur apa saja yang tersedia.",
-  "flows.actionDescription.mail.thread.get": "Membaca konteks rangkaian percakapan yang memuat email tertentu.",
+  "flows.actionDescription.mail.thread.get": "Membaca konteks utas yang memuat email tertentu.",
   "flows.actionDescription.mail.undo.preference.get":
     "Menampilkan batas waktu urung kirim yang Anda tetapkan dan nilai default organisasi.",
   "flows.actionDescription.mail.undo.preference.update":
@@ -1058,9 +1059,9 @@ export default {
   "flows.actionDescription.meet.followup.list": "Mencantumkan butir tindakan rapat yang sedang ditindaklanjuti.",
   "flows.actionDescription.meet.followup.mute": "Menonaktifkan pengingat tindak lanjut untuk butir tindakan tertentu.",
   "flows.actionDescription.meet.guestlink.revoke":
-    "Nonaktifkan link tamu bersama dan keluarkan tamu yang bergabung ke rapat melalui link tersebut. Undangan pribadi tetap berlaku.",
+    "Menonaktifkan tautan tamu bersama dan mengeluarkan tamu yang bergabung ke rapat melalui tautan tersebut, sementara undangan pribadi tetap berlaku.",
   "flows.actionDescription.meet.hand.next":
-    "Mempersilakan peserta berikutnya berbicara tepat sesuai urutan pengangkatan tangan.",
+    "Mempersilakan peserta berikutnya berbicara tepat sesuai urutan angkat tangan.",
   "flows.actionDescription.meet.host.delegate":
     "Memungkinkan host menunjuk atau memberhentikan rekan host, atau mengalihkan peran host.",
   "flows.actionDescription.meet.listening.set": "Menentukan apakah agen yang ditunjuk boleh mendengarkan rapat.",
@@ -1069,15 +1070,15 @@ export default {
   "flows.actionDescription.meet.media.recording.get": "Mengambil rekaman rapat yang boleh Anda akses.",
   "flows.actionDescription.meet.media.transcript.get":
     "Membaca transkrip langsung atau rekaman sebagai segmen dengan stempel waktu atau subtitel WebVTT.",
-  "flows.actionDescription.meet.meeting.create": "Membuat rapat dengan link untuk bergabung sekarang atau nanti.",
+  "flows.actionDescription.meet.meeting.create": "Membuat rapat dengan tautan untuk bergabung sekarang atau nanti.",
   "flows.actionDescription.meet.meeting.get": "Mencari detail dan cara bergabung menggunakan kode rapat.",
   "flows.actionDescription.meet.meeting.list":
-    "Menampilkan rapat yang Anda ikuti sebagai host, rekan host, atau undangan.",
+    "Menampilkan rapat yang Anda ikuti sebagai host, rekan host, atau peserta.",
   "flows.actionDescription.meet.meeting.update": "Memungkinkan host atau rekan host mengubah setelan rapat.",
   "flows.actionDescription.meet.message.list": "Menampilkan pesan yang dikirim ke chat selama panggilan.",
   "flows.actionDescription.meet.message.post": "Mengirim pesan ke chat dalam panggilan.",
   "flows.actionDescription.meet.minutes.post":
-    "Menyetujui atau memposting notulen rapat sebagai kartu file di percakapan chat tertaut.",
+    "Menyetujui atau mengirim notulen rapat sebagai kartu file ke percakapan chat tertaut.",
   "flows.actionDescription.meet.minutes.status": "Menampilkan status pengiriman notulen kembali ke chat.",
   "flows.actionDescription.meet.openquestion.add":
     "Mencatat pertanyaan publik yang belum dijawab untuk ditindaklanjuti setelah rapat.",
@@ -1096,11 +1097,11 @@ export default {
   "flows.actionDescription.meet.present.start": "Mulai mempresentasikan file ruang kerja kepada peserta panggilan.",
   "flows.actionDescription.meet.present.stop": "Menghentikan presentasi file tanpa mengubah konten aslinya.",
   "flows.actionDescription.meet.present.view":
-    "Menyinkronkan perpindahan halaman, penunjuk, guliran, dan zoom presentasi tanpa mengubah file.",
+    "Menyinkronkan perpindahan halaman, penunjuk, pengguliran, dan zoom presentasi tanpa mengubah file.",
   "flows.actionDescription.meet.question.answer": "Menandai pertanyaan di bagian tanya jawab sebagai sudah dijawab.",
   "flows.actionDescription.meet.question.hide": "Menyembunyikan pertanyaan atau menampilkannya kembali.",
   "flows.actionDescription.meet.question.list":
-    "Menampilkan pertanyaan yang menunggu dan sudah dijawab dalam panggilan saat ini.",
+    "Menampilkan pertanyaan yang belum dijawab dan yang sudah dijawab dalam panggilan saat ini.",
   "flows.actionDescription.meet.question.submit":
     "Mengirim pertanyaan dengan nama Anda atau secara anonim ke bagian tanya jawab rapat.",
   "flows.actionDescription.meet.question.vote": "Memberi atau menarik suara dukungan Anda untuk pertanyaan.",
@@ -1109,7 +1110,8 @@ export default {
   "flows.actionDescription.meet.reaction.summary": "Menampilkan status aktivasi dan jumlah reaksi emoji.",
   "flows.actionDescription.meet.session.create":
     "Memulai panggilan rapat atau mengembalikan sesi saat ini jika panggilan sudah berlangsung.",
-  "flows.actionDescription.meet.session.list": "Mencantumkan panggilan yang berlangsung melalui link rapat yang sama.",
+  "flows.actionDescription.meet.session.list":
+    "Mencantumkan panggilan yang berlangsung melalui tautan rapat yang sama.",
   "flows.actionDescription.meet.sources.list":
     "Menampilkan materi yang dikutip dalam jawaban publik dan sumber terkait.",
   "flows.actionDescription.meet.translation.captions":
@@ -1130,7 +1132,7 @@ export default {
   "flows.actionDescription.minutes.summary.get": "Membaca ringkasan rapat yang boleh Anda akses beserta kutipannya.",
   "flows.actionDescription.minutes.summary.notify": "Memberi tahu Anda satu kali saat notulen selesai dibuat.",
   "flows.actionDescription.minutes.summary.propose":
-    "Memungkinkan penyelenggara mengubah tiap butir tindakan dalam notulen menjadi tugas yang menunggu konfirmasi.",
+    "Memungkinkan penyelenggara mengubah setiap butir tindakan dalam notulen menjadi tugas yang menunggu konfirmasi.",
   "flows.actionDescription.models.allowances.get":
     "Menampilkan fitur dan kuota AI yang tersedia untuk Anda di organisasi saat ini.",
   "flows.actionDescription.models.disclosure.inspect":
@@ -1173,23 +1175,23 @@ export default {
   "flows.actionDescription.models.learning.outcomes.list": "Menampilkan label hasil bisnis tertaut menurut bobot.",
   "flows.actionDescription.models.learning.outcomes.table": "Menampilkan bobot setiap label hasil pembelajaran.",
   "flows.actionDescription.models.learning.policy.list":
-    "Menampilkan aturan pengumpulan data pembelajaran yang berlaku di organisasi dan tiap departemen.",
+    "Menampilkan aturan pengumpulan data pembelajaran yang berlaku di organisasi dan setiap departemen.",
   "flows.actionDescription.models.learning.policy.set":
     "Menetapkan data yang boleh dikumpulkan dan cakupannya untuk organisasi atau departemen.",
   "flows.actionDescription.models.learning.release.approve":
     "Menyetujui rilis set data yang telah ditinjau agar dapat diekspor.",
   "flows.actionDescription.models.learning.release.build":
-    "Membuat rilis baru set data dari catatan yang memenuhi syarat.",
+    "Membuat rilis set data baru dari catatan yang memenuhi syarat.",
   "flows.actionDescription.models.learning.release.get":
     "Membaca definisi lengkap dan statistik set data saat rilis tertentu dibuat.",
   "flows.actionDescription.models.learning.release.list":
-    "Menampilkan histori rilis seluruh organisasi atau set data tertentu.",
+    "Menampilkan riwayat rilis seluruh organisasi atau set data tertentu.",
   "flows.actionDescription.models.learning.rollout.create":
     "Mengarahkan persentase permintaan yang ditetapkan ke model baru.",
   "flows.actionDescription.models.learning.rollout.list":
     "Menampilkan aturan dan persentase pembagian permintaan saat ini di antara model organisasi.",
   "flows.actionDescription.models.learning.rollout.rollback":
-    "Menghentikan pembagian segera dan mengarahkan kembali permintaan ke model semula.",
+    "Segera menghentikan pembagian dan mengarahkan kembali permintaan ke model semula.",
   "flows.actionDescription.models.learning.rollout.update":
     "Menyesuaikan persentase permintaan yang dikirim ke model baru dari 0% hingga 100%.",
   "flows.actionDescription.models.learning.sample.list":
@@ -1201,19 +1203,19 @@ export default {
   "flows.actionDescription.nextcloud.account.get":
     "Memeriksa apakah akun Nextcloud Anda terhubung di organisasi saat ini.",
   "flows.actionDescription.notifications.attention.act":
-    "Menjalankan tindakan yang terkait dengan notifikasi. Buka detail terlebih dahulu jika perlu diperiksa.",
+    "Menjalankan tindakan yang terkait dengan notifikasi. Detail harus dibuka terlebih dahulu jika perlu diperiksa.",
   "flows.actionDescription.notifications.attention.collapse":
-    "Mengembalikan notifikasi penting atau biasa yang belum ditindak ke pusat notifikasi tanpa menandainya sudah dibaca.",
+    "Mengembalikan notifikasi penting atau biasa yang belum ditindaklanjuti ke pusat notifikasi tanpa menandainya sudah dibaca.",
   "flows.actionDescription.notifications.attention.create":
     "Membuat notifikasi dengan jenis dan prioritas tertentu, beserta bukti dan tindakan yang diizinkan bila perlu.",
   "flows.actionDescription.notifications.attention.digest":
-    "Menggabungkan pesan berprioritas rendah yang belum dirangkum dalam satu ringkasan.",
+    "Menggabungkan pesan berprioritas rendah yang belum dirangkum menjadi satu ringkasan.",
   "flows.actionDescription.notifications.attention.dismiss":
     "Menghapus notifikasi dari kotak masuk dan menandainya sudah dibaca tanpa menghapus permintaan asli.",
   "flows.actionDescription.notifications.attention.get":
     "Menampilkan fakta, bukti, dampak tindakan, dan opsi notifikasi yang tersedia.",
   "flows.actionDescription.notifications.attention.kinds":
-    "Menampilkan jenis notifikasi, prioritas default, dan tindakan yang tersedia untuk tiap aplikasi.",
+    "Menampilkan jenis notifikasi, prioritas default, dan tindakan yang tersedia untuk setiap aplikasi.",
   "flows.actionDescription.notifications.attention.list":
     "Menampilkan notifikasi masuk menurut waktu dengan filter belum dibaca, perlu dilakukan, selesai, atau diabaikan.",
   "flows.actionDescription.notifications.attention.mutekind":
@@ -1241,7 +1243,7 @@ export default {
   "flows.actionDescription.notifications.device.revoke":
     "Mencabut izin notifikasi push perangkat tertentu dari jarak jauh.",
   "flows.actionDescription.notifications.device.unregister":
-    "Membatalkan pendaftaran perangkat tertentu dan menghentikan pengiriman notifikasi push ke perangkat itu.",
+    "Membatalkan pendaftaran perangkat tertentu dan menghentikan pengiriman notifikasi push ke perangkat tersebut.",
   "flows.actionDescription.notifications.mention.pending":
     "Menampilkan sebutan Anda yang notifikasinya belum dikirim kepada orang terkait.",
   "flows.actionDescription.notifications.mention.undo":
@@ -1261,7 +1263,7 @@ export default {
   "flows.actionDescription.notifications.notification.test":
     "Mengirim notifikasi uji kepada Anda untuk memeriksa pengiriman.",
   "flows.actionDescription.notifications.preference.get":
-    "Menampilkan apakah tiap aplikasi dapat mengirim notifikasi dalam aplikasi dan notifikasi push ke ponsel Anda.",
+    "Menampilkan apakah setiap aplikasi dapat mengirim notifikasi dalam aplikasi dan notifikasi push ke ponsel Anda.",
   "flows.actionDescription.notifications.preference.update":
     "Menyesuaikan notifikasi dalam aplikasi dan notifikasi push di ponsel untuk aplikasi tertentu.",
   "flows.actionDescription.notifications.status.get":
@@ -1272,24 +1274,24 @@ export default {
     "Mencantumkan sumber daya ruang kerja yang notifikasi komentar atau pengeditannya Anda sesuaikan.",
   "flows.actionDescription.notifications.subscription.set":
     "Menetapkan tingkat notifikasi komentar dan edit konten untuk sumber daya ruang kerja tertentu.",
-  "flows.actionDescription.office.base.read": "Membaca tabel, kolom, dan rekaman dalam tabel pintar.",
-  "flows.actionDescription.office.base.reshape": "Mengubah struktur tabel dan kolom dalam tabel pintar.",
-  "flows.actionDescription.office.base.write": "Menambah atau mengubah rekaman dalam tabel pintar berdasarkan kolom.",
+  "flows.actionDescription.office.base.read": "Membaca tabel, kolom, dan rekaman di Base.",
+  "flows.actionDescription.office.base.reshape": "Mengubah struktur tabel dan kolom di Base.",
+  "flows.actionDescription.office.base.write": "Menambah atau mengubah rekaman di Base berdasarkan kolom.",
   "flows.actionDescription.office.board.add":
     "Menambahkan elemen seperti catatan tempel ke papan tulis secara berurutan.",
   "flows.actionDescription.office.board.change": "Mengubah teks atau properti lain elemen tertentu di papan tulis.",
   "flows.actionDescription.office.board.read": "Membaca elemen, isi, dan posisi elemen di papan tulis.",
   "flows.actionDescription.office.branding.defaults.get":
     "Menampilkan gaya merek default organisasi untuk dokumen baru.",
-  "flows.actionDescription.office.comment.add": "Memulai rangkaian komentar di lokasi tertentu dalam dokumen.",
+  "flows.actionDescription.office.comment.add": "Memulai utas komentar di lokasi tertentu dalam dokumen.",
   "flows.actionDescription.office.comment.delete":
-    "Menghapus komentar atau seluruh rangkaian komentar yang boleh Anda hapus.",
-  "flows.actionDescription.office.comment.edit": "Mengganti teks komentar yang Anda publikasikan.",
-  "flows.actionDescription.office.comment.list": "Membaca rangkaian komentar dokumen beserta balasannya.",
+    "Menghapus komentar atau seluruh utas komentar yang boleh Anda hapus.",
+  "flows.actionDescription.office.comment.edit": "Mengganti teks komentar yang Anda kirim.",
+  "flows.actionDescription.office.comment.list": "Membaca utas komentar dokumen beserta balasannya.",
   "flows.actionDescription.office.comment.reaction.set": "Menambahkan atau menghapus reaksi emoji Anda pada komentar.",
-  "flows.actionDescription.office.comment.reply": "Menambahkan balasan ke rangkaian komentar yang ada.",
+  "flows.actionDescription.office.comment.reply": "Menambahkan balasan ke utas komentar yang ada.",
   "flows.actionDescription.office.comment.resolve":
-    "Menandai rangkaian komentar sebagai selesai berdasarkan ID file dan rangkaian, lalu mengembalikan status penyelesaiannya.",
+    "Menandai utas komentar sebagai selesai berdasarkan ID file dan utas, lalu mengembalikan status penyelesaiannya.",
   "flows.actionDescription.office.comment.translate":
     "Menerjemahkan satu komentar yang dapat Anda lihat ke bahasa sasaran.",
   "flows.actionDescription.office.doc.condense": "Meringkas dokumen atau bagian yang dipilih.",
@@ -1310,9 +1312,9 @@ export default {
   "flows.actionDescription.office.doc.write":
     "Menambahkan atau mengganti teks di dokumen biasa atau dokumen pintar sesuai mode penulisan yang dipilih.",
   "flows.actionDescription.office.document.create":
-    "Membuat file perkantoran yang dapat diedit dengan jenis dan nama yang ditentukan.",
+    "Membuat file Office yang dapat diedit dengan jenis dan nama yang ditentukan.",
   "flows.actionDescription.office.document.export":
-    "Mengonversi dokumen perkantoran ke format yang ditentukan dan membuat file untuk diunduh.",
+    "Mengonversi dokumen Office ke format yang ditentukan dan membuat file untuk diunduh.",
   "flows.actionDescription.office.document.locale.get":
     "Menampilkan bahasa dan format wilayah yang digunakan dokumen itu sendiri.",
   "flows.actionDescription.office.document.locale.update": "Mengubah bahasa konten atau format wilayah dokumen.",
@@ -1320,9 +1322,8 @@ export default {
     "Menampilkan versi sumber dan setelan yang digunakan untuk mengekspor file.",
   "flows.actionDescription.office.image.isolate": "Memisahkan subjek utama gambar dan menghapus latar belakang.",
   "flows.actionDescription.office.mention.create":
-    "Menambahkan sebutan seseorang di posisi yang ditentukan dalam teks file.",
-  "flows.actionDescription.office.mention.list":
-    "Menampilkan orang yang disebut dalam teks dan komentar file perkantoran.",
+    "Menambahkan sebutan untuk seseorang pada posisi yang ditentukan dalam teks file.",
+  "flows.actionDescription.office.mention.list": "Menampilkan orang yang disebut dalam teks dan komentar file Office.",
   "flows.actionDescription.office.mention.preference.get":
     "Menampilkan apakah sebutan Anda di dokumen secara default tidak mengirim notifikasi.",
   "flows.actionDescription.office.mention.preference.set":
@@ -1385,7 +1386,7 @@ export default {
   "flows.actionDescription.office.sheet.write":
     "Menulis beberapa baris data ke lembar kerja mulai dari posisi yang ditentukan.",
   "flows.actionDescription.office.skill.read":
-    "Membaca panduan pembuatan dan langkah pemeriksaan jenis file yang ditentukan per bagian.",
+    "Membaca panduan pembuatan dan langkah pemeriksaan untuk jenis file yang ditentukan per bagian.",
   "flows.actionDescription.office.slide.add":
     "Menambahkan satu atau beberapa slide ke presentasi dengan konten yang diberikan.",
   "flows.actionDescription.office.slide.change": "Memperbarui teks atau elemen lain pada slide yang ditentukan.",
@@ -1393,7 +1394,7 @@ export default {
     "Mengonversi SVG menjadi slide yang dapat diedit dan mengembalikan hasil pemeriksaan halaman.",
   "flows.actionDescription.office.slide.draft":
     "Menyusun draf satu slide sesuai petunjuk untuk disisipkan ke presentasi setelah ditinjau.",
-  "flows.actionDescription.office.slide.illustrate": "Membuat ilustrasi untuk slide berdasarkan deskripsi adegan.",
+  "flows.actionDescription.office.slide.illustrate": "Membuat ilustrasi untuk slide berdasarkan deskripsi visual.",
   "flows.actionDescription.office.slide.image.place":
     "Menyisipkan ilustrasi PNG, JPEG, atau WebP yang sudah ditinjau ke slide.",
   "flows.actionDescription.office.slide.narrate": "Membuat naskah narasi dan audio yang sesuai untuk setiap slide.",
@@ -1402,14 +1403,14 @@ export default {
     "Memeriksa teks slide dan catatan pembicara serta menyarankan perbaikan ejaan dan penulisan.",
   "flows.actionDescription.office.slide.read": "Membaca slide presentasi beserta isinya secara berurutan.",
   "flows.actionDescription.office.template.builtin.gallery":
-    "Menampilkan template bawaan yang disembunyikan dari Anda di aplikasi dan perubahan kategori yang terlihat. Template lain tetap memakai kategori default.",
+    "Menampilkan templat bawaan yang disembunyikan dari Anda di aplikasi dan penyesuaian kategori yang terlihat. Templat lain tetap menggunakan kategori default.",
   "flows.actionDescription.office.template.builtin.hidden":
-    "Menampilkan template bawaan yang disembunyikan dari Anda. Admin juga dapat melihat template yang berhak mereka pulihkan.",
+    "Menampilkan templat bawaan yang disembunyikan dari Anda. Admin juga dapat melihat templat yang berhak dipulihkan.",
   "flows.actionDescription.office.template.org.cover":
-    "Mengambil sampul versi template yang ditentukan atau memeriksa progres pembuatannya.",
+    "Mengambil sampul versi templat yang ditentukan atau memeriksa progres pembuatannya.",
   "flows.actionDescription.office.template.org.list":
-    "Menampilkan template yang tersedia di koleksi template organisasi.",
-  "flows.actionDescription.office.template.org.use": "Membuat file di Drive dari template yang dipilih.",
+    "Menampilkan templat yang tersedia di koleksi templat organisasi.",
+  "flows.actionDescription.office.template.org.use": "Membuat file di Drive dari templat yang dipilih.",
   "flows.actionDescription.office.tool.result":
     "Memeriksa status tugas dokumen di latar belakang dan membaca hasilnya jika berhasil.",
   "flows.actionDescription.office.tool.submit":
@@ -1473,11 +1474,11 @@ export default {
   "flows.actionDescription.organization.group.member.role.set":
     "Menetapkan anggota langsung sebagai pemilik, pengelola, atau anggota biasa grup.",
   "flows.actionDescription.organization.group.members":
-    "Menampilkan anggota langsung grup yang ditentukan tanpa meluaskan subgrup.",
+    "Menampilkan anggota langsung grup yang ditentukan tanpa memperluas subgrup.",
   "flows.actionDescription.organization.group.members.expanded":
-    "Meluaskan subgrup per tingkat dan menghimpun anggota langsung maupun tidak langsung.",
+    "Memperluas subgrup per tingkat dan mengumpulkan anggota langsung maupun tidak langsung.",
   "flows.actionDescription.organization.group.moderation.decide":
-    "Menentukan apakah topik atau balasan yang menunggu moderasi boleh dipublikasikan.",
+    "Menentukan apakah topik atau balasan yang menunggu moderasi boleh diterbitkan.",
   "flows.actionDescription.organization.group.post.create":
     "Membalas topik grup yang disetujui sesuai aturan posting grup.",
   "flows.actionDescription.organization.group.preference.update":
@@ -1509,9 +1510,9 @@ export default {
   "flows.actionDescription.organization.people.search":
     "Mencari anggota organisasi, grup, atau agen milik anggota berdasarkan kata kunci.",
   "flows.actionDescription.organization.people.update":
-    "Menetapkan pelafalan nama anggota dalam pinyin, kana, atau transkripsi lain untuk pencarian berdasarkan bunyi.",
+    "Menetapkan pelafalan nama anggota dalam pinyin, kana, atau transkripsi lain untuk pencarian berdasarkan pelafalan.",
   "flows.actionDescription.organization.role.get":
-    "Menampilkan setelan dan penugasan orang untuk peran fungsional yang ditentukan.",
+    "Menampilkan setelan dan penugasan anggota untuk peran fungsional yang ditentukan.",
   "flows.actionDescription.organization.role.list":
     "Menampilkan daftar peran fungsional organisasi untuk dipilih saat membagi tanggung jawab atau memberi persetujuan.",
   "flows.actionDescription.organization.role.resolve":
@@ -1519,12 +1520,12 @@ export default {
   "flows.actionDescription.organization.seats.get":
     "Menghitung jumlah total, terpakai, dan tersisa dari lisensi Business Plus organisasi.",
   "flows.actionDescription.organization.welcome.get":
-    "Membaca pesan sambutan organisasi dan keterampilan yang telah dipublikasikan dan disarankan untuk anggota baru.",
+    "Membaca pesan sambutan organisasi serta keterampilan yang sudah diterbitkan dan disarankan untuk anggota baru.",
   "flows.actionDescription.projects.identity.me": "Menampilkan izin dan tanggung jawab Anda dalam proyek.",
   "flows.actionDescription.projects.material.read":
     "Membuka versi file yang disimpan saat ditautkan jika Anda masih memiliki akses ke proyek dan file sumber.",
   "flows.actionDescription.projects.policy.answerForDate":
-    "Menjawab hanya berdasarkan kebijakan yang boleh Anda baca dan berlaku pada tanggal yang ditentukan.",
+    "Menjawab hanya berdasarkan kebijakan yang dapat Anda baca dan berlaku pada tanggal yang ditentukan.",
   "flows.actionDescription.projects.policy.approveAndLock":
     "Menyetujui dan mengunci versi kebijakan agar tidak dapat diubah langsung setelahnya.",
   "flows.actionDescription.projects.policy.createDraft":
@@ -1534,7 +1535,7 @@ export default {
   "flows.actionDescription.projects.policy.inForce":
     "Mencari kebijakan yang telah disetujui dan berlaku pada tanggal yang ditentukan.",
   "flows.actionDescription.projects.policy.markOpened":
-    "Mencatat bahwa Anda membuka versi kebijakan yang boleh Anda baca.",
+    "Mencatat bahwa Anda telah membuka versi kebijakan yang dapat Anda baca.",
   "flows.actionDescription.projects.policy.mine": "Menampilkan kebijakan aktif yang berlaku bagi Anda saat ini.",
   "flows.actionDescription.projects.policy.updateDraft": "Mengedit draf kebijakan yang belum disetujui.",
   "flows.actionDescription.projects.project.advisor.list": "Menampilkan hasil pemeriksaan proyek.",
@@ -1569,7 +1570,7 @@ export default {
   "flows.actionDescription.projects.project.share.revoke":
     "Mencabut akses proyek yang dibagikan kepada penerima yang ditentukan.",
   "flows.actionDescription.projects.project.transfer":
-    "Mengizinkan pemilik saat ini mengalihkan proyek pada versi tertentu kepada peserta yang sudah ada.",
+    "Mengizinkan pemilik saat ini mengalihkan kepemilikan proyek pada versi tertentu kepada peserta yang sudah ada.",
   "flows.actionDescription.projects.project.unbind":
     "Memutus tautan antara proyek dan sumber daya tanpa mengubah konten asli.",
   "flows.actionDescription.projects.project.update": "Mengubah judul, ringkasan, atau tenggat proyek.",
@@ -1603,15 +1604,15 @@ export default {
   "flows.actionDescription.region.region.list":
     "Menampilkan wilayah penerapan saat ini dan wilayah lain yang dapat dihubungkan.",
   "flows.actionDescription.region.residency.check":
-    "Sebelum transfer, memeriksa apakah wilayah tujuan mematuhi kebijakan residensi data organisasi.",
+    "Memeriksa apakah wilayah tujuan mematuhi kebijakan residensi data organisasi sebelum mentransfer data.",
   "flows.actionDescription.rtc.call.end":
     "Mengakhiri panggilan untuk semua peserta dan menghentikan transmisi audio dan video.",
-  "flows.actionDescription.rtc.call.get": "Membaca detail panggilan yang Anda ikuti atau yang mengundang Anda.",
+  "flows.actionDescription.rtc.call.get": "Membaca detail panggilan yang Anda ikuti atau tempat Anda diundang.",
   "flows.actionDescription.rtc.call.invite":
     "Penyelenggara atau rekan penyelenggara memanggil anggota ruang kerja untuk bergabung ke rapat yang sedang berlangsung. Jika panggilan masih berdering, undangan yang sama digunakan. Aturan masuk tetap berlaku saat panggilan dijawab.",
   "flows.actionDescription.rtc.call.leave": "Keluar dari panggilan di satu atau semua perangkat Anda.",
   "flows.actionDescription.rtc.call.list":
-    "Menampilkan panggilan yang Anda ikuti atau yang mengundang Anda, mulai dari yang terbaru.",
+    "Menampilkan panggilan yang Anda ikuti atau tempat Anda diundang, mulai dari yang terbaru.",
   "flows.actionDescription.rtc.call.ringing":
     "Menampilkan undangan panggilan yang masih berdering untuk Anda dan belum kedaluwarsa.",
   "flows.actionDescription.rtc.call.update":
@@ -1629,26 +1630,25 @@ export default {
   "flows.actionDescription.rtc.participant.restrict":
     "Memungkinkan penyelenggara menonaktifkan mikrofon, kamera, atau berbagi layar peserta.",
   "flows.actionDescription.rtc.service.get":
-    "Menampilkan fitur panggilan yang kini didukung organisasi dan status layanan.",
+    "Menampilkan fitur panggilan yang saat ini didukung organisasi dan status layanannya.",
   "flows.actionDescription.sites.analytics.get": "Merangkum jumlah tayangan situs sambil menjaga privasi pengunjung.",
   "flows.actionDescription.sites.binding.cell.read": "Membaca satu sel yang boleh diakses situs.",
   "flows.actionDescription.sites.binding.cell.write": "Menyimpan nilai yang ditentukan ke sel yang boleh diedit situs.",
   "flows.actionDescription.sites.binding.describe":
-    "Menampilkan koneksi data yang tersedia bagi pengunjung situs yang telah dipublikasikan.",
-  "flows.actionDescription.sites.binding.export": "Mengunduh rekaman yang tertaut ke daftar situs dan boleh diekspor.",
+    "Menampilkan koneksi data yang tersedia bagi pengunjung situs yang telah diterbitkan.",
+  "flows.actionDescription.sites.binding.export": "Mengunduh entri yang tertaut ke daftar situs dan boleh diekspor.",
   "flows.actionDescription.sites.binding.list":
     "Menampilkan spreadsheet, lembar kerja, dan rentang data yang terhubung ke situs.",
   "flows.actionDescription.sites.binding.mutate":
-    "Menambahkan satu rekaman ke spreadsheet melalui formulir yang dikonfigurasi di situs.",
-  "flows.actionDescription.sites.binding.query":
-    "Membaca per halaman rekaman yang boleh ditampilkan dalam daftar situs.",
+    "Menambahkan satu entri ke spreadsheet melalui formulir yang dikonfigurasi di situs.",
+  "flows.actionDescription.sites.binding.query": "Membaca entri yang boleh ditampilkan dalam daftar situs per halaman.",
   "flows.actionDescription.sites.binding.try":
-    "Menyimulasikan rekaman yang dihasilkan formulir situs tanpa menuliskannya ke spreadsheet.",
+    "Menyimulasikan entri yang akan dihasilkan formulir situs tanpa menuliskannya ke spreadsheet.",
   "flows.actionDescription.sites.binding.validate":
     "Memeriksa satu per satu apakah koneksi data dalam draf masih berfungsi.",
   "flows.actionDescription.sites.draft.update":
     "Memperbarui draf berdasarkan versi yang telah dilihat agar perubahan orang lain tidak tertimpa.",
-  "flows.actionDescription.sites.draft.versions": "Menampilkan histori draf mulai dari versi terbaru.",
+  "flows.actionDescription.sites.draft.versions": "Menampilkan riwayat draf mulai dari versi terbaru.",
   "flows.actionDescription.sites.file.read": "Membaca file yang ditentukan dalam draf situs.",
   "flows.actionDescription.sites.home.check":
     "Memeriksa apakah organisasi saat ini memiliki beranda perusahaan yang sudah dikonfigurasi.",
@@ -1658,23 +1658,23 @@ export default {
   "flows.actionDescription.sites.part.replace":
     "Mengganti hanya elemen halaman web yang dipilih dan mempertahankan bagian lainnya.",
   "flows.actionDescription.sites.preview.create":
-    "Membuat alamat pratinjau draf untuk memeriksa situs sebelum dipublikasikan.",
-  "flows.actionDescription.sites.project.create": "Membuat draf situs dari template atau file halaman web yang ada.",
-  "flows.actionDescription.sites.project.get": "Membaca nama, alamat publikasi, dan setelan situs saat ini.",
+    "Membuat alamat pratinjau draf untuk memeriksa situs sebelum diterbitkan.",
+  "flows.actionDescription.sites.project.create": "Membuat draf situs dari templat atau file halaman web yang ada.",
+  "flows.actionDescription.sites.project.get": "Membaca nama, alamat penerbitan, dan setelan situs saat ini.",
   "flows.actionDescription.sites.project.list":
     "Menampilkan daftar situs yang drafnya dapat Anda edit atau konten terbitannya dapat Anda lihat.",
-  "flows.actionDescription.sites.project.update": "Mengubah alamat publikasi, tampilan, atau setelan situs lainnya.",
+  "flows.actionDescription.sites.project.update": "Mengubah alamat penerbitan, tampilan, atau setelan situs lainnya.",
   "flows.actionDescription.sites.proposal.accept":
-    "Memeriksa dan menerapkan perubahan yang diusulkan dengan izin orang yang menerimanya.",
+    "Memeriksa dan menerapkan perubahan yang diusulkan sesuai izin pihak yang menerimanya.",
   "flows.actionDescription.sites.proposal.create":
     "Mengusulkan perubahan situs untuk ditinjau oleh orang yang berwenang.",
   "flows.actionDescription.sites.proposal.list": "Menampilkan usulan perubahan situs dan status penanganannya.",
   "flows.actionDescription.sites.proposal.reject": "Menolak usulan dan mencatat keputusan tanpa mengubah konten situs.",
-  "flows.actionDescription.sites.release.list": "Menampilkan histori publikasi situs mulai dari versi terbaru.",
-  "flows.actionDescription.sites.release.publish": "Memublikasikan versi draf yang dipilih di alamat situs.",
+  "flows.actionDescription.sites.release.list": "Menampilkan riwayat penerbitan situs mulai dari versi terbaru.",
+  "flows.actionDescription.sites.release.publish": "Menerbitkan versi draf yang dipilih ke alamat situs.",
   "flows.actionDescription.sites.release.restore":
-    "Memublikasikan ulang versi terdahulu untuk memulihkan konten situs saat itu.",
-  "flows.actionDescription.sites.release.unpublish": "Segera menonaktifkan situs yang sudah dipublikasikan.",
+    "Menerbitkan ulang versi terdahulu untuk memulihkan konten situs saat itu.",
+  "flows.actionDescription.sites.release.unpublish": "Segera menonaktifkan situs yang sudah diterbitkan.",
   "flows.actionDescription.todos.item.assign": "Menugaskan salah satu tugas Anda kepada anggota organisasi lain.",
   "flows.actionDescription.todos.item.complete":
     "Menandai tugas sebagai selesai dan memperbarui semua tampilan sekaligus.",
@@ -1689,7 +1689,7 @@ export default {
   "flows.actionDescription.todos.item.follow":
     "Menampilkan atau menyembunyikan tugas ruang milik anggota lain di “Tugas Saya” tanpa mengubah penanggung jawab atau izin.",
   "flows.actionDescription.todos.item.get": "Membaca isi, tenggat, dan progres tugas.",
-  "flows.actionDescription.todos.item.list": "Menampilkan tugas pribadi dan bersama yang dapat Anda lihat.",
+  "flows.actionDescription.todos.item.list": "Menampilkan tugas pribadi dan tugas bersama yang dapat Anda lihat.",
   "flows.actionDescription.todos.item.reopen":
     "Membatalkan tanda selesai dan mengembalikan tugas ke daftar tugas yang belum selesai.",
   "flows.actionDescription.todos.item.review":
@@ -1707,7 +1707,8 @@ export default {
   "flows.actionDescription.todos.list.share": "Memilih penerima dan memberi mereka akses ke daftar tugas.",
   "flows.actionDescription.todos.list.unshare": "Berhenti membagikan daftar kepada penerima yang ditentukan.",
   "flows.actionDescription.todos.list.update": "Mengganti nama daftar Anda setelah memeriksa versinya.",
-  "flows.actionDescription.transcription.transcript.create": "Meminta transkrip pribadi rekaman dengan penanda waktu.",
+  "flows.actionDescription.transcription.transcript.create":
+    "Meminta transkrip pribadi untuk rekaman dengan penanda waktu.",
   "flows.actionDescription.transcription.transcript.edit":
     "Mengoreksi teks transkrip atau informasi pembicara yang sudah dikonfirmasi.",
   "flows.actionDescription.transcription.transcript.export":
@@ -1722,16 +1723,16 @@ export default {
   "flows.actionDescription.translation.automatic.set":
     "Mengaktifkan atau menonaktifkan terjemahan otomatis pesan chat untuk Anda.",
   "flows.actionDescription.translation.document.create":
-    "Membuat salinan dokumen, spreadsheet, atau presentasi yang diterjemahkan ke bahasa sasaran.",
+    "Membuat salinan dokumen, spreadsheet, atau presentasi yang diterjemahkan ke bahasa tujuan.",
   "flows.actionDescription.translation.glossary.list":
-    "Mencari glosarium terjemahan organisasi berdasarkan bahasa sasaran atau kata kunci.",
+    "Mencari glosarium terjemahan organisasi berdasarkan bahasa tujuan atau kata kunci.",
   "flows.actionDescription.translation.message.translate": "Menerjemahkan pesan chat ke bahasa pilihan pembaca.",
   "flows.actionDescription.translation.status.get":
     "Memeriksa apakah Anda dapat menggunakan layanan terjemahan ruang kerja.",
   "flows.actionDescription.workbench.activity.list":
     "Menampilkan aktivitas kerja dan statistik Anda berdasarkan rentang tanggal.",
   "flows.actionDescription.workbench.activity.summary":
-    "Meringkas pekerjaan Anda di antara dua tanggal: tugas yang selesai, file yang dibuat dan diedit, persetujuan yang diajukan dan diputuskan, serta chat tempat Anda menulis.",
+    "Meringkas pekerjaan Anda di antara dua tanggal: tugas yang selesai, file yang dibuat dan diedit, persetujuan yang diajukan dan diputuskan, serta chat tempat Anda mengirim pesan.",
   "flows.actionDescription.workspace.delivery.list":
     "Menampilkan peristiwa langganan, jumlah percobaan, dan hasil mulai dari pengiriman terbaru.",
   "flows.actionDescription.workspace.event.list":
@@ -1743,15 +1744,15 @@ export default {
   "flows.actionDescription.workspace.request.list":
     "Memfilter permintaan yang Anda ajukan, yang menunggu keputusan Anda, atau yang sudah Anda tangani berdasarkan peran dan status. Secara default menampilkan 50 permintaan terbaru.",
   "flows.actionDescription.workspace.startpage.get":
-    "Menentukan halaman dan jalur yang dibuka setelah login berdasarkan setelan pribadi, grup, dan organisasi.",
+    "Menentukan halaman dan jalur yang dibuka setelah masuk berdasarkan setelan pribadi, grup, dan organisasi.",
   "flows.actionDescription.workspace.startpage.set":
-    "Menentukan halaman ruang kerja yang dibuka setelah login untuk orang, grup, atau seluruh organisasi.",
+    "Menentukan halaman ruang kerja yang dibuka setelah masuk untuk pengguna, grup, atau seluruh organisasi.",
   "flows.actionDescription.workspace.subscription.create":
-    "Mengirim peristiwa terpilih ke alamat yang ditentukan, dengan opsi membatasi ke satu resource.",
+    "Mengirim peristiwa terpilih ke alamat yang ditentukan, dengan opsi membatasi ke satu sumber daya.",
   "flows.actionDescription.workspace.subscription.delete":
     "Menghapus langganan dan log pengirimannya serta menghentikan pengiriman yang tertunda.",
   "flows.actionDescription.workspace.subscription.get":
-    "Menampilkan alamat penerima, cakupan peristiwa, resource, dan status aktivasi langganan.",
+    "Menampilkan alamat penerima, cakupan peristiwa, sumber daya, dan status aktivasi langganan.",
   "flows.actionDescription.workspace.subscription.list":
     "Menampilkan langganan yang dapat Anda akses menurut tanggal pembuatan, dari yang terbaru.",
   "flows.actionDescription.workspace.subscription.rotate":

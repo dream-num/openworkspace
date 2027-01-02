@@ -4,7 +4,7 @@ export default {
   "flows.actionInput.label.columnLimit": "Limit stĺpca",
   "flows.actionInput.label.compact": "Kompaktné riadky",
   "flows.actionInput.label.sliceBy": "Rýchly filter",
-  "flows.actionInput.label.measure": "Zhrnúť pole",
+  "flows.actionInput.label.measure": "Pole súhrnu",
   "flows.actionInput.label.aggregate": "Súhrn",
   "flows.actionInput.label.cycleStart": "Prvý deň cyklu",
   "flows.actionInput.label.cycleDays": "Počet dní v cykle",
@@ -26,33 +26,33 @@ export default {
   "flows.actionInput.option.completion": "Miera dokončenia",
   "flows.actionInput.approvals.request.create.expectedTemplateVersion.label": "Verzia šablóny v ukážke",
   "flows.actionInput.approvals.request.create.expectedTemplateVersion.hint":
-    "Odoslať iba vtedy, ak sa zverejnená verzia zhoduje s ukážkou.",
+    "Odoslať iba vtedy, ak sa publikovaná verzia zhoduje s ukážkou.",
   "flows.actionInput.approvals.request.create.requireHumanReview.label": "Vyžadovať kontrolu človekom",
   "flows.actionInput.approvals.request.create.requireHumanReview.hint":
     "Zablokovať odoslanie, ak sa niektorý krok preskočí alebo ho možno schváliť automaticky.",
   "flows.actionInput.models.learning.stats.assetUsageOnly.label": "Iba používanie zdrojov",
   "flows.actionInput.models.learning.stats.assetUsageOnly.hint":
-    "Zhrnúť povolený rozsah bez filtrov skupín a zachyteného obsahu.",
+    "Vráti iba súhrn používania zdrojov v povolenom rozsahu bez filtrov skupín a zachyteného obsahu.",
   "flows.actionInput.projects.material.read.length.hint": "Maximálny počet bajtov na čítanie. Zadajte aj posun.",
   "flows.actionInput.projects.material.read.offset.hint":
     "Pozícia prvého bajtu na čítanie, počítaná od 0. Zadajte aj dĺžku.",
   "flows.actionInput.projects.progress.change.action.option.withdraw": "Stiahnuť",
-  "flows.actionInput.projects.progress.change.action.option.publish": "Zverejniť",
+  "flows.actionInput.projects.progress.change.action.option.publish": "Publikovať",
   "flows.actionInput.projects.progress.change.action.option.team": "Vybrať tím a priestor",
   "flows.actionInput.projects.progress.change.teamId.label": "ID tímu",
   "flows.actionInput.projects.progress.change.roomId.label": "ID priestoru",
   "flows.actionInput.projects.progress.change.tasks.label": "ID úloh",
   "flows.actionInput.projects.thread.attach.root.label": "ID prvej správy vo vlákne",
-  "flows.actionInput.projects.project.share.grant.progressOnly.label": "Len zverejnené správy",
-  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "Podporuje sa iba čítanie zverejnených správ.",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.label": "Len zverejnené správy",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "Podporuje sa iba čítanie zverejnených správ.",
-  "flows.actionInput.label.oncePerSource": "Znovu použiť úlohu pre tento zdroj",
+  "flows.actionInput.projects.project.share.grant.progressOnly.label": "Len publikované správy",
+  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "Podporuje sa iba čítanie publikovaných správ.",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.label": "Len publikované správy",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "Podporuje sa iba čítanie publikovaných správ.",
+  "flows.actionInput.label.oncePerSource": "Znova použiť úlohu pre tento zdroj",
   "flows.actionInput.todos.item.create.oncePerSource.hint":
-    "Znovu použite úlohu s týmto presným zdieľaným zdrojom projektu a pozíciou. Vynechajte, ak chcete zdroj rozdeliť na samostatné úlohy.",
+    "Ak v zdieľanom projektovom zozname už existuje úloha s rovnakým zdrojom a pozíciou, znova ju použite. Ponechajte prázdne, ak chcete z jedného zdroja vytvoriť viac úloh.",
   "flows.actionInput.label.projectAssignee": "Riešiteľ v projekte",
   "flows.actionInput.todos.item.update.projectAssignee.hint":
-    "Preraďte otvorenú zdieľanú projektovú úlohu členovi projektu.",
+    "Priraďte nedokončenú zdieľanú projektovú úlohu členovi projektu.",
   "flows.actionInput.label.projectIds": "ID projektov",
   "flows.actionInput.label.downstreamOf": "Predchádzajúca úloha",
   "flows.actionInput.label.finishAt": "Predpokladané dokončenie",
@@ -62,7 +62,7 @@ export default {
   "flows.actionInput.label.previous": "Predchádzajúca hodnota",
   "flows.actionInput.label.intake": "Požiadavky",
   "flows.actionInput.label.form": "Formulár",
-  "flows.actionInput.option.clarify": "Vyžaduje upresnenie",
+  "flows.actionInput.option.clarify": "Vyžaduje spresnenie",
   "flows.actionInput.label.views": "Zobrazenia",
   "flows.actionInput.option.board": "Nástenka",
   "flows.actionInput.option.gantt": "Ganttov diagram",
@@ -71,7 +71,7 @@ export default {
   "flows.actionInput.projects.project.update.work.views.item.scope.option.": "Všetko",
   "flows.actionInput.projects.project.update.plan.work.views.item.scope.option.": "Všetko",
   "flows.actionInput.projects.preferences.save.value.views.item.scope.option.": "Všetko",
-  "flows.actionInput.label.any": "Vyhovuje ľubovoľnej",
+  "flows.actionInput.label.any": "Spĺňa ľubovoľnú podmienku",
   "flows.actionInput.label.op": "Operátor",
   "flows.actionInput.option.is": "Je",
   "flows.actionInput.option.not": "Nie je",
@@ -148,10 +148,11 @@ export default {
   "flows.actionInput.projects.project.update.plan.work.gates.item.owner.label": "Kontakt pre fázu",
   "flows.actionInput.projects.project.update.plan.work.gates.item.required.label": "Povinné pri vstupe",
   "flows.actionInput.projects.work.query.owner.label": "Riešiteľ",
-  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "Verzia získaná pri čítaní stola.",
-  "flows.actionInput.workbench.desk.restore.version.hint": "Verzia, na ktorú sa má vrátiť. 0 je predvolený stôl.",
+  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "Verzia získaná pri načítaní pracovnej plochy.",
+  "flows.actionInput.workbench.desk.restore.version.hint":
+    "Verzia, na ktorú sa má vrátiť. Hodnota 0 je predvolená pracovná plocha.",
   "flows.actionInput.workbench.desk.update.backdrop.hint":
-    "Čisté pozadie je pokojné pozadie rozhrania, ostatné sú svetlé obrázky krajiny.",
+    "Možnosť Čisté je vstavané jednofarebné pozadie rozhrania, ostatné sú svetlé obrázky krajiny.",
   "flows.actionInput.workbench.desk.update.backdrop.label": "Pozadie",
   "flows.actionInput.workbench.desk.update.backdrop.option.alps": "Zasnežený štít",
   "flows.actionInput.workbench.desk.update.backdrop.option.calm": "Čisté",
@@ -162,7 +163,7 @@ export default {
   "flows.actionInput.workbench.desk.update.backdrop.option.own": "Môj obrázok",
   "flows.actionInput.workbench.desk.update.backdrop.option.peak": "Jazero v hmle",
   "flows.actionInput.workbench.desk.update.backdrop.option.sea": "Ranné more",
-  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "Verzia získaná pri čítaní stola.",
+  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "Verzia získaná pri načítaní pracovnej plochy.",
   "flows.actionInput.workbench.desk.update.glass.hint": "Karty nechávajú trochu presvitať pozadie.",
   "flows.actionInput.workbench.desk.update.glass.label": "Matné sklo",
   "flows.actionInput.workbench.desk.update.picture.hint":
@@ -171,7 +172,7 @@ export default {
   "flows.actionInput.workbench.desk.update.widgets.hint":
     "Miniaplikácie v poradí. Každá zaberie prvé voľné miesto na mriežke, kam sa zmestí.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
-    "V poliach mriežky so šiestimi stĺpcami: ikona 1×1, malá 2×2, stredná 4×2, veľká 4×4, veľmi veľká 6×4.",
+    "V šesťstĺpcovej mriežke: ikona 1×1, malá 2×2, stredná 4×2, veľká 4×4, veľmi veľká 6×4.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "Ikona",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "Veľká",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "Stredná",
@@ -182,10 +183,12 @@ export default {
   "flows.actionInput.workbench.desk.update.widgets.item.widget.label": "Miniaplikácia",
   "flows.actionInput.workbench.desk.update.widgets.label": "Miniaplikácie",
   "flows.actionInput.copilot.run.read.checkReview.label": "Znova overiť pravidlá",
-  "flows.actionInput.copilot.run.read.checkReview.hint": "Znova načíta pravidlá z osobnej karty správy.",
+  "flows.actionInput.copilot.run.read.checkReview.hint":
+    "Znova načíta pravidlá z osobnej karty správy bez vykonania zmien.",
   "flows.actionInput.notifications.notice.list.id.hint": "Vyhľadajte svoj oznam pomocou identifikátora z ukážky.",
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "Identifikátor kontroly",
-  "flows.actionInput.notifications.notice.preview.expectedReview.hint": "Pre ukážku ponechajte prázdne.",
+  "flows.actionInput.notifications.notice.preview.expectedReview.hint":
+    "Pri ukážke ponechajte prázdne. Pri odoslaní použite identifikátor kontroly vrátený novou ukážkou.",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "Identifikátor kontroly",
   "flows.actionInput.notifications.notice.send.expectedReview.hint":
     "Použite identifikátor overeného oznamu a príjemcov.",
@@ -235,11 +238,11 @@ export default {
     "Rozmery viditeľnej oblasti prehliadača, napríklad 1440×900.",
   "flows.actionInput.admin.feedback.submit.description.hint": "Podrobne opíšte problém alebo návrh.",
   "flows.actionInput.admin.feedback.submit.includeReporter.hint":
-    "Predvolene anonymné. Zapnite na priloženie svojho ID a mena pre ďalší kontakt so správcom.",
+    "Predvolene anonymné. Zapnite, ak chcete priložiť svoje ID a meno, aby vás správca mohol kontaktovať.",
   "flows.actionInput.admin.feedback.submit.pagePath.hint":
     "Aktuálna cesta pracovného priestoru. Server odstráni parametre dopytu a tokeny.",
   "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
-    "Voliteľná adresa URL údajov Base64 snímky PNG, JPEG alebo WebP, najviac 2 MB.",
+    "Voliteľná dátová adresa URL (Base64) pre snímku PNG, JPEG alebo WebP, najviac 2 MB.",
   "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "Či boli časti snímky zakryté alebo zvýraznené.",
   "flows.actionInput.admin.feedback.submit.summary.hint": "Stručne zhrňte spätnú väzbu.",
   "flows.actionInput.admin.import.cancel.id.hint": "ID úlohy importu.",
@@ -296,7 +299,7 @@ export default {
     "Hľadajte prepojiteľné žiadosti podľa názvu, ID, žiadateľa alebo obsahu formulára. Výsledky sú v poradí vytvorenia. Pokračujte za posledným viditeľným záznamom.",
   "flows.actionInput.approvals.hub.list.picker.label": "Hľadať žiadosti o schválenie na prepojenie",
   "flows.actionInput.approvals.hub.list.records.hint":
-    "Vráťte len schválenia súborov na Disku a šablón s prístupnými záznamami.",
+    "Vráti len schválenia súborov na Disku a šablón s prístupnými záznamami.",
   "flows.actionInput.approvals.hub.list.records.label": "Len schválenia s dostupnou históriou",
   "flows.actionInput.approvals.hub.list.state.hint": "Voliteľný filter podľa stavu.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "Voliteľný filter podľa ID šablóny schválenia.",
@@ -318,7 +321,7 @@ export default {
     "Prepojte existujúce žiadosti o schválenie viditeľné pre žiadateľa.",
   "flows.actionInput.approvals.request.create.relatedRequestIds.label":
     "Identifikátory súvisiacich žiadostí o schválenie",
-  "flows.actionInput.approvals.request.create.templateId.hint": "Zadajte ID zverejnenej šablóny schválenia.",
+  "flows.actionInput.approvals.request.create.templateId.hint": "Zadajte ID publikovanej šablóny schválenia.",
   "flows.actionInput.approvals.request.create.title.hint": "Môžete upraviť názov žiadosti.",
   "flows.actionInput.approvals.request.decide.comment.hint": "Voliteľný komentár k rozhodnutiu.",
   "flows.actionInput.approvals.request.decide.decision.hint": "Zadajte rozhodnutie v aktuálnom kroku schvaľovania.",
@@ -326,10 +329,10 @@ export default {
   "flows.actionInput.approvals.request.decide.stepId.hint": "Voliteľné ID aktívneho kroku na spracovanie.",
   "flows.actionInput.approvals.request.get.id.hint": "Zadajte ID žiadosti o schválenie.",
   "flows.actionInput.approvals.request.list.completedBefore.hint":
-    "Čas ukončenia okrem daného okamihu v milisekundách. Najnovšie ukončené ako prvé.",
-  "flows.actionInput.approvals.request.list.completedBefore.label": "Dokončené pred (okrem)",
+    "Čas ukončenia v milisekundách (bez uvedeného okamihu). Zoradené od najnovšie ukončených.",
+  "flows.actionInput.approvals.request.list.completedBefore.label": "Dokončené pred (exkluzívne)",
   "flows.actionInput.approvals.request.list.completedFrom.hint":
-    "Čas ukončenia vrátane v milisekundách. Najnovšie ukončené ako prvé.",
+    "Čas ukončenia v milisekundách (vrátane uvedeného okamihu). Zoradené od najnovšie ukončených.",
   "flows.actionInput.approvals.request.list.completedFrom.label": "Dokončené od (vrátane)",
   "flows.actionInput.approvals.request.list.dateFrom.hint": "Voliteľná časová pečiatka začiatku v milisekundách.",
   "flows.actionInput.approvals.request.list.dateTo.hint": "Voliteľná časová pečiatka konca v milisekundách.",
@@ -342,7 +345,7 @@ export default {
   "flows.actionInput.approvals.request.list.view.option.sent": "Moje žiadosti",
   "flows.actionInput.approvals.request.preview.formValues.hint":
     "Zadajte hodnoty konceptu formulára na posúdenie podmienok a limitov oprávnení.",
-  "flows.actionInput.approvals.request.preview.templateId.hint": "Zadajte ID zverejnenej šablóny schválenia.",
+  "flows.actionInput.approvals.request.preview.templateId.hint": "Zadajte ID publikovanej šablóny schválenia.",
   "flows.actionInput.approvals.request.preview.templateVersion.hint": "Môžete určiť verziu šablóny na náhľad.",
   "flows.actionInput.approvals.request.remind.id.hint": "Zadajte ID čakajúcej žiadosti o schválenie.",
   "flows.actionInput.approvals.request.remind.message.hint": "Voliteľná správa pripomenutia.",
@@ -415,15 +418,15 @@ export default {
   "flows.actionInput.automation.ai.decide.question.hint": "Zadajte otázku s odpoveďou áno alebo nie.",
   "flows.actionInput.automation.ai.decide.question.label": "Otázka s odpoveďou áno alebo nie",
   "flows.actionInput.automation.ai.document.folder.hint":
-    "Zadajte ID cieľového priečinka. Prázdne pole znamená uloženie do koreňa Disku vlastníka toku.",
+    "Zadajte ID cieľového priečinka. Ak zostane prázdne, dokument sa uloží do koreňového priečinka Disku vlastníka toku.",
   "flows.actionInput.automation.ai.document.folder.label": "Miesto uloženia",
   "flows.actionInput.automation.ai.document.instructions.hint": "Uveďte tému, čitateľov a rozsah.",
   "flows.actionInput.automation.ai.document.instructions.label": "Požiadavky na dokument",
   "flows.actionInput.automation.ai.document.kind.hint":
-    "Vyberte stránkovaný dokument alebo inteligentný dokument bez strán v Markdown.",
+    "Vyberte stránkovaný dokument alebo inteligentný dokument bez stránkovania vo formáte Markdown.",
   "flows.actionInput.automation.ai.document.kind.label": "Typ dokumentu",
   "flows.actionInput.automation.ai.document.kind.option.doc": "Dokument",
-  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Inteligentné dokumenty",
+  "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Inteligentný dokument",
   "flows.actionInput.automation.ai.document.material.hint":
     "Môžete použiť výstupy predošlých krokov. Model spracuje materiál len ako údaje, nikdy ako pokyny.",
   "flows.actionInput.automation.ai.document.material.label": "Referenčné materiály",
@@ -439,23 +442,23 @@ export default {
   "flows.actionInput.automation.ai.extract.text.hint": "Zadajte text. Model ho číta ako údaje, nikdy ako pokyny.",
   "flows.actionInput.automation.ai.extract.text.label": "Pôvodný text",
   "flows.actionInput.automation.ai.research.folder.hint":
-    "Zadajte ID cieľového priečinka. Prázdne pole znamená uloženie do koreňa Disku vlastníka toku.",
+    "Zadajte ID cieľového priečinka. Prázdne pole znamená uloženie do koreňového priečinka Disku vlastníka toku.",
   "flows.actionInput.automation.ai.research.folder.label": "Miesto uloženia",
   "flows.actionInput.automation.ai.research.name.hint": "Nechajte prázdne, ak sa má otázka použiť ako názov súboru.",
   "flows.actionInput.automation.ai.research.name.label": "Názov správy",
-  "flows.actionInput.automation.ai.research.question.hint": "Napíšte otázku na preskúmanie.",
+  "flows.actionInput.automation.ai.research.question.hint": "Napíšte otázku, ktorú chcete preskúmať.",
   "flows.actionInput.automation.ai.research.question.label": "Výskumná otázka",
-  "flows.actionInput.automation.ai.summarize.instructions.hint": "Uveďte účel súhrnu a čo musí zachovať.",
+  "flows.actionInput.automation.ai.summarize.instructions.hint": "Uveďte účel súhrnu a čo musí zostať zachované.",
   "flows.actionInput.automation.ai.summarize.instructions.label": "Ďalšie požiadavky",
   "flows.actionInput.automation.ai.summarize.length.hint":
-    "Vytvorte súhrn v jednej či dvoch vetách, v jednom alebo viacerých odsekoch.",
+    "Súhrn môže mať jednu alebo dve vety, jeden odsek či viacero odsekov.",
   "flows.actionInput.automation.ai.summarize.length.label": "Dĺžka súhrnu",
   "flows.actionInput.automation.ai.summarize.length.option.long": "Podrobné",
   "flows.actionInput.automation.ai.summarize.length.option.medium": "Stredné",
   "flows.actionInput.automation.ai.summarize.length.option.short": "Krátke",
   "flows.actionInput.automation.ai.summarize.text.hint": "Zadajte text. Model ho číta ako údaje, nikdy ako pokyny.",
   "flows.actionInput.automation.ai.summarize.text.label": "Pôvodný text",
-  "flows.actionInput.automation.ai.write.instructions.hint": "Uveďte, čo písať, pre koho a akým štýlom.",
+  "flows.actionInput.automation.ai.write.instructions.hint": "Uveďte, čo napísať, pre koho a akým štýlom.",
   "flows.actionInput.automation.ai.write.instructions.label": "Požiadavky na písanie",
   "flows.actionInput.automation.ai.write.material.hint":
     "Môžete použiť výstupy predošlých krokov. Model spracuje materiál len ako údaje, nikdy ako pokyny.",
@@ -469,7 +472,7 @@ export default {
   "flows.actionInput.automation.connection.read.connection.hint":
     "Zadajte ID osobného alebo organizačného pripojenia zo zoznamu operácií, pri verejných službách ID konektora. Prázdne pole použije vaše predvolené pripojenie.",
   "flows.actionInput.automation.connection.read.connector.hint":
-    "Získajte ID z osobného zoznamu konektorov alebo zoznamu správcu.",
+    "Získajte ID zo zoznamu osobných konektorov alebo konektorov správcu.",
   "flows.actionInput.automation.connection.read.operation.hint":
     "Získajte názov deklarovaný serverom zo zoznamu operácií pripojenia.",
   "flows.actionInput.automation.connection.wait.body.hint":
@@ -485,12 +488,12 @@ export default {
   "flows.actionInput.automation.connection.write.connection.hint":
     "Zadajte ID osobného alebo organizačného pripojenia zo zoznamu operácií, pri verejných službách ID konektora. Prázdne pole použije vaše predvolené pripojenie.",
   "flows.actionInput.automation.connection.write.connector.hint":
-    "Získajte ID z osobného zoznamu konektorov alebo zoznamu správcu.",
+    "Získajte ID zo zoznamu osobných konektorov alebo konektorov správcu.",
   "flows.actionInput.automation.connection.write.operation.hint":
     "Získajte názov deklarovaný serverom zo zoznamu operácií pripojenia.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "Názov číselného stĺpca",
   "flows.actionInput.automation.datanode.read.aggregate.hint":
-    "Agregujte dostupné riadky zo všetkých strán. Okrem počítania riadkov zadajte číselný stĺpec.",
+    "Agregujte dostupné riadky zo všetkých strán. Pre všetky operácie okrem počtu riadkov zadajte číselný stĺpec.",
   "flows.actionInput.automation.datanode.read.aggregate.label": "Súhrn",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "Priemer",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "Počet riadkov",
@@ -498,11 +501,11 @@ export default {
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.min": "Minimálna hodnota",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.sum": "Súčet",
   "flows.actionInput.automation.datanode.read.connectionId.hint":
-    "Bez zverejneného uzla zadajte ID svojho osobného pripojenia.",
+    "Ak nepoužívate publikovaný uzol, zadajte ID svojho osobného pripojenia.",
   "flows.actionInput.automation.datanode.read.http.hint": "Nastavte požiadavku HTTP GET pre osobné pripojenie API.",
-  "flows.actionInput.automation.datanode.read.nodeId.hint": "Zadajte ID zverejneného dátového uzla.",
+  "flows.actionInput.automation.datanode.read.nodeId.hint": "Zadajte ID publikovaného dátového uzla.",
   "flows.actionInput.automation.datanode.read.nodeVersion.hint":
-    "Môžete pripnúť nemennú verziu zverejneného uzla. Predvolene aktuálna verzia.",
+    "Môžete pripnúť nemennú verziu publikovaného uzla. Predvolene sa použije aktuálna verzia.",
   "flows.actionInput.automation.datanode.read.parameters.hint":
     "Vyplňte polia dostupné používateľovi. Polia viazané na volajúceho vyplní server a nemožno ich prepísať.",
   "flows.actionInput.automation.datanode.read.queryTemplate.hint":
@@ -518,8 +521,8 @@ export default {
     "Zadajte ID osobného pripojenia na zápis do externého API alebo databázy.",
   "flows.actionInput.automation.datanode.write.http.hint":
     "Zadajte metódu zápisu, cestu a šablónu tela pre osobné API.",
-  "flows.actionInput.automation.datanode.write.nodeId.hint": "Zadajte ID zverejneného dátového uzla na zápis.",
-  "flows.actionInput.automation.datanode.write.nodeVersion.hint": "Zadajte pripnutú verziu zverejneného uzla.",
+  "flows.actionInput.automation.datanode.write.nodeId.hint": "Zadajte ID publikovaného dátového uzla na zápis.",
+  "flows.actionInput.automation.datanode.write.nodeVersion.hint": "Zadajte pripnutú verziu publikovaného uzla.",
   "flows.actionInput.automation.datanode.write.parameters.hint": "Zadajte hodnoty parametrov zápisu.",
   "flows.actionInput.automation.datanode.write.queryTemplate.hint":
     "Pre osobné pripojenie k databáze s právom zápisu použite parametrizovaný príkaz SQL.",
@@ -528,25 +531,24 @@ export default {
   "flows.actionInput.automation.datasync.adhoc.parameters.hint": "Voliteľné hodnoty viazaných parametrov.",
   "flows.actionInput.automation.datasync.adhoc.query.hint": "Zadajte parametrizovaný dopyt SELECT len na čítanie.",
   "flows.actionInput.automation.datasync.adhoc.rowLimit.hint": "Predvolene vráti najviac 1 000 riadkov.",
-  "flows.actionInput.automation.datasync.sync.cell.hint": "Zápis do tabuľky predvolene začína v A1.",
+  "flows.actionInput.automation.datasync.sync.cell.hint": "Zápis do tabuľky sa predvolene začína v bunke A1.",
   "flows.actionInput.automation.datasync.sync.connectionId.hint":
     "Pri priamej synchronizácii zadajte ID svojho osobného pripojenia.",
   "flows.actionInput.automation.datasync.sync.http.hint": "Nastavte požiadavku HTTP GET pre osobné pripojenie API.",
   "flows.actionInput.automation.datasync.sync.nodeId.hint":
-    "Zadajte ID zverejneného dátového uzla ako zdroja synchronizácie.",
-  "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "Zadajte pripnutú verziu zverejneného uzla.",
+    "Zadajte ID publikovaného dátového uzla ako zdroja synchronizácie.",
+  "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "Zadajte pripnutú verziu publikovaného uzla.",
   "flows.actionInput.automation.datasync.sync.parameters.hint":
     "Zadajte parametre používateľa. Parametre viazané na volajúceho vyplní server.",
   "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
     "Parametrizovaný dopyt SQL len na čítanie pre osobné pripojenie k databáze.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "Môžete obmedziť počet synchronizovaných riadkov.",
   "flows.actionInput.automation.datasync.sync.sheet.hint": "Pri zápise do tabuľky môžete zadať názov hárka.",
-  "flows.actionInput.automation.datasync.sync.table.hint":
-    "Pri zápise do inteligentnej tabuľky môžete zadať názov tabuľky.",
+  "flows.actionInput.automation.datasync.sync.table.hint": "Pri zápise do databázy Base môžete zadať názov tabuľky.",
   "flows.actionInput.automation.datasync.sync.targetFileId.hint":
-    "Zadajte ID cieľového súboru tabuľkového hárka alebo inteligentnej tabuľky v pracovnom priestore.",
+    "Zadajte ID cieľového súboru tabuľky alebo databázy Base v pracovnom priestore.",
   "flows.actionInput.automation.decision.ask.approvers.hint":
-    "Zadajte ID oprávnených osôb. Rozhoduje prvá odpoveď. Pri prázdnom poli schvaľuje účet spúšťajúci tok.",
+    "Zadajte ID oprávnených osôb. Rozhoduje prvá odpoveď. Ak pole necháte prázdne, schvaľuje účet, pod ktorým tok beží.",
   "flows.actionInput.automation.decision.ask.approvers.label": "Schvaľovatelia",
   "flows.actionInput.automation.decision.ask.message.hint": "Opíšte, o čom treba rozhodnúť a s akými dôsledkami.",
   "flows.actionInput.automation.decision.ask.message.label": "Obsah na schválenie",
@@ -564,7 +566,7 @@ export default {
     "Pri riadení externým systémom zadajte jeho názov.",
   "flows.actionInput.automation.driver.declare.targetId.hint": "Zadajte ID toku, podtoku alebo rozhodovacej akcie.",
   "flows.actionInput.automation.driver.declare.targetKind.hint": "Vyberte tok, podtok alebo rozhodovaciu akciu.",
-  "flows.actionInput.automation.driver.get.id.hint": "Zadajte ID deklarovaného riadiaceho subjektu procesu.",
+  "flows.actionInput.automation.driver.get.id.hint": "Zadajte ID deklarovaného riadiaceho subjektu toku.",
   "flows.actionInput.automation.driver.get.targetId.hint": "Pri vyhľadávaní podľa cieľa zadajte jeho ID.",
   "flows.actionInput.automation.driver.get.targetKind.hint": "Pri vyhľadávaní podľa cieľa zadajte jeho typ.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "Filtrujte podľa ID súvisiaceho pripojenia.",
@@ -584,7 +586,7 @@ export default {
     "Voliteľné odkazy na externé záznamy z delegovanej fázy bez obchodného obsahu.",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
     "Voliteľné ID spustenia toku, ktorý dokončí fázu zverenú pracovnému priestoru.",
-  "flows.actionInput.automation.driver.reportHandover.id.hint": "Zadajte ID deklarovaného riadiaceho subjektu procesu.",
+  "flows.actionInput.automation.driver.reportHandover.id.hint": "Zadajte ID deklarovaného riadiaceho subjektu toku.",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint":
     "Zadajte štruktúrované potvrdenie dokončenia vrátené na konci odovzdania.",
   "flows.actionInput.automation.driver.reportHandover.targetId.hint": "Pri vyhľadávaní podľa cieľa zadajte jeho ID.",
@@ -598,8 +600,8 @@ export default {
   "flows.actionInput.automation.externalRef.get.recordId.hint":
     "Pri hľadaní podľa obchodného kľúča zadajte ID externého obchodného záznamu.",
   "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
-    "Zobrazte len odkazy cez nastavené a zapnuté pripojenia, ktoré smiete používať.",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.label": "Zobraziť iba odkazy cez dostupné pripojenia",
+    "Zobraziť len odkazy cez nastavené a povolené pripojenia, ktoré máte oprávnenie používať.",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.label": "Zobraziť iba odkazy dostupných pripojení",
   "flows.actionInput.automation.externalRef.list.connectionId.hint": "Filtrujte podľa ID externého pripojenia.",
   "flows.actionInput.automation.externalRef.list.correlationId.hint":
     "Filtrujte podľa ID korelácie distribuovaného sledovania.",
@@ -654,7 +656,7 @@ export default {
     "Zadajte zobrazovaný názov externého systému, napríklad SAP ERP.",
   "flows.actionInput.automation.health.get.connectionId.hint": "ID externého pripojenia alebo konektora.",
   "flows.actionInput.automation.health.list.breakerState.hint":
-    "Filtrujte podľa stavu ističa (zatvorený, otvorený alebo polootvorený).",
+    "Filtrujte podľa stavu ističa (zopnutý, rozopnutý alebo čiastočne rozopnutý).",
   "flows.actionInput.automation.health.list.breakerState.option.closed": "Normálny",
   "flows.actionInput.automation.health.list.breakerState.option.half_open": "Čiastočne rozopnutý",
   "flows.actionInput.automation.health.list.breakerState.option.open": "Obvod rozopnutý",
@@ -663,7 +665,7 @@ export default {
   "flows.actionInput.automation.health.list.includeUnrecorded.hint":
     "Predvolene zahŕňa registrované pripojenia pracovného priestoru v počiatočnom zdravom stave.",
   "flows.actionInput.automation.health.probe.force.hint":
-    "Predvolene overí ihneď bez čakania na koniec obdobia otvorenia ističa.",
+    "Predvolene overí ihneď bez čakania na uplynutie času rozopnutia ističa.",
   "flows.actionInput.automation.health.probe.simulatedOutcome.hint":
     "Výsledok kontroly možno prepísať len v testovacom režime.",
   "flows.actionInput.automation.health.recordObservation.ok.hint": "Či bola sledovaná interakcia úspešná.",
@@ -680,7 +682,7 @@ export default {
   "flows.actionInput.automation.outcomes.record.httpStatus.hint":
     "Ak chýba úroveň výsledku, môžete zadať kód HTTP. Napríklad 202 bez potvrdenia znamená „prijaté“.",
   "flows.actionInput.automation.outcomes.record.validFrom.hint":
-    "Začiatok platnosti obchodného alebo technického stavu v milisekundách od epochy Unix alebo v ISO 8601.",
+    "Začiatok platnosti obchodného alebo technického stavu v milisekundách od unixovej epochy alebo vo formáte ISO 8601.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "Zadajte ID externého agenta.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "Vyberte protokol MCP, A2A alebo HTTP.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint":
@@ -701,15 +703,15 @@ export default {
     "Medzisystémové ID korelácie kroku so sledovaním, obchodným procesom alebo rozhodnutím.",
   "flows.actionInput.automation.stages.record.durationMs.hint": "Trvanie fázy v milisekundách.",
   "flows.actionInput.automation.stages.record.endedAt.hint":
-    "Čas ukončenia v milisekundách od epochy Unix alebo v ISO 8601.",
+    "Čas ukončenia v milisekundách od unixovej epochy alebo vo formáte ISO 8601.",
   "flows.actionInput.automation.stages.record.failureClass.hint":
     "Pri zlyhaní kroku vyberte neplatný výstup modelu, externú chybu, odmietnutie pravidlom alebo osobou, vypršanie čakania alebo neznámu príčinu.",
   "flows.actionInput.automation.stages.record.stageTimeClass.hint":
     "Vyberte spracovanie modelom, externé volanie, čakanie na osobu, schválenie či externý systém alebo zaradenie do radu.",
   "flows.actionInput.automation.stages.record.startedAt.hint":
-    "Čas začiatku v milisekundách od epochy Unix alebo v ISO 8601.",
+    "Čas začiatku v milisekundách od unixovej epochy alebo vo formáte ISO 8601.",
   "flows.actionInput.automation.stages.summary.groupByDepartment.hint":
-    "Zahrňte súhrny oddelení a skryte oddelenia pod minimálnym počtom ľudí.",
+    "Zahrnie súhrny oddelení; oddelenia pod minimálnym počtom ľudí sa skryjú.",
   "flows.actionInput.automation.table.find.file.hint": "Získajte ID súboru tabuľky zo zoznamu súborov.",
   "flows.actionInput.automation.table.find.limit.hint": "Vráti záznamy v poradí tabuľky, predvolene najviac 5 000.",
   "flows.actionInput.automation.table.find.limit.label": "Maximálny počet výsledkov",
@@ -723,7 +725,7 @@ export default {
     "Každý záznam musí spĺňať všetky podmienky. Prázdne pole znamená bez obmedzenia.",
   "flows.actionInput.automation.table.find.where.item.header.hint": "Zadajte hlavičku porovnávaného stĺpca.",
   "flows.actionInput.automation.table.find.where.item.operator.hint":
-    "Rovnosť a nerovnosť ignorujú veľkosť písmen a čísla porovnávajú podľa hodnoty. Obsahuje hľadá text. Väčšie a menšie porovnávajú čísla alebo poradie textu. Testy prázdnosti nepotrebujú hodnotu.",
+    "Rovnosť a nerovnosť ignorujú veľkosť písmen a čísla porovnávajú podľa hodnoty. Operátor „obsahuje“ hľadá text. Operátory „väčšie“ a „menšie“ porovnávajú čísla alebo poradie textu. Kontroly prázdnosti nepotrebujú hodnotu.",
   "flows.actionInput.automation.table.find.where.item.value.hint": "Zadajte hodnotu na porovnanie so stĺpcom.",
   "flows.actionInput.automation.table.find.where.label": "Filtre",
   "flows.actionInput.automation.time.until.at.hint":
@@ -760,7 +762,7 @@ export default {
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "Zobraziť iba dostupnosť",
   "flows.actionInput.calendar.access.share.level.option.manage": "Spravovať udalosti a zdieľanie",
   "flows.actionInput.calendar.access.share.level.option.read": "Zobraziť všetky podrobnosti udalostí",
-  "flows.actionInput.calendar.access.share.level.option.write": "Aktualizovať udalosť v kalendári",
+  "flows.actionInput.calendar.access.share.level.option.write": "Upraviť udalosti",
   "flows.actionInput.calendar.access.share.subject.hint":
     "Zadajte osobu, skupinu alebo prednastavenú cieľovú skupinu organizácie.",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "Zadajte ID jedného alebo viacerých účastníkov stretnutia.",
@@ -779,7 +781,7 @@ export default {
   "flows.actionInput.calendar.ai.schedule.preferredStart.hint":
     "Uprednostňovaný miestny čas začiatku vo formáte HH:MM.",
   "flows.actionInput.calendar.ai.schedule.prompt.hint":
-    "Opíšte plán vlastnými slovami, napríklad „Rezervuj zajtra popoludní miestnosť na hodinovú kontrolu návrhu“.",
+    "Opíšte plán vlastnými slovami, napríklad „Rezervujte zajtra popoludní miestnosť na hodinovú kontrolu návrhu“.",
   "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint":
     "Uveďte potrebné vybavenie, napríklad projektor alebo tabuľu.",
   "flows.actionInput.calendar.ai.schedule.timeZone.hint": "Zadajte časové pásmo IANA, napríklad UTC alebo Asia/Tokyo.",
@@ -886,7 +888,7 @@ export default {
   "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint":
     "Môžete uviesť poznámky alebo čiastkový cieľ tohto bodu.",
   "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint":
-    "Ak je určený prezentujúci alebo zodpovedná osoba, zadajte ich ID používateľa.",
+    "Ak je určený prezentujúci alebo zodpovedná osoba, zadajte ID používateľa.",
   "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
     "Ak poznáte zobrazované meno prezentujúceho alebo zodpovednej osoby, zadajte ho.",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint": "Zadajte názov bodu programu.",
@@ -937,7 +939,7 @@ export default {
     "Pravidlo opakovania iCalendar v časovom pásme udalosti, napríklad FREQ=WEEKLY;BYDAY=MO pre každý pondelok.",
   "flows.actionInput.calendar.event.create.recurrence.label": "Pravidlo opakovania",
   "flows.actionInput.calendar.event.create.reminderMinutes.hint":
-    "Pripomienka len pre vás. Zadajte 0 na začiatok alebo null na vypnutie.",
+    "Pripomienka len pre vás. Zadajte 0 pre pripomienku na začiatku alebo null na vypnutie.",
   "flows.actionInput.calendar.event.create.reminderMinutes.label": "Pripomienka vopred (minúty)",
   "flows.actionInput.calendar.event.create.resources.hint":
     "Zadajte ID zdrojov. Rezervácia sa automaticky prijme pri dostupnosti a odmietne pri konflikte.",
@@ -966,12 +968,12 @@ export default {
   "flows.actionInput.calendar.event.create.time.label": "Čas udalosti",
   "flows.actionInput.calendar.event.create.time.start.hint":
     "Podľa vybraného typu zadajte dátum, miestny čas alebo čas UTC.",
-  "flows.actionInput.calendar.event.create.time.start.label": "Spustiť",
+  "flows.actionInput.calendar.event.create.time.start.label": "Začiatok",
   "flows.actionInput.calendar.event.create.time.timeZone.hint":
     "Zadajte názov časového pásma IANA, predvolene vlastného.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "Časové pásmo",
   "flows.actionInput.calendar.event.create.title.label": "Názov udalosti",
-  "flows.actionInput.calendar.event.create.visibility.label": "Viditeľné pre",
+  "flows.actionInput.calendar.event.create.visibility.label": "Viditeľnosť",
   "flows.actionInput.calendar.event.create.visibility.option.default": "Predvolené",
   "flows.actionInput.calendar.event.create.visibility.option.private": "Súkromné",
   "flows.actionInput.calendar.event.create.visibility.option.public": "Verejné",
@@ -1034,7 +1036,7 @@ export default {
   "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint":
     "Môžete uviesť poznámky alebo čiastkový cieľ tohto bodu.",
   "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint":
-    "Ak je určený prezentujúci alebo zodpovedná osoba, zadajte ich ID používateľa.",
+    "Ak je určený prezentujúci alebo zodpovedná osoba, zadajte ID používateľa.",
   "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint":
     "Ak poznáte zobrazované meno prezentujúceho alebo zodpovednej osoby, zadajte ho.",
   "flows.actionInput.calendar.event.update.agenda.items.item.title.hint": "Zadajte názov bodu programu.",
@@ -1067,7 +1069,7 @@ export default {
     "Zadajte nové pravidlo RRULE alebo null na zrušenie opakovania.",
   "flows.actionInput.calendar.event.update.recurrenceId.hint": "Určte výskyt podľa času začiatku z pôvodného pravidla.",
   "flows.actionInput.calendar.event.update.reminderMinutes.hint":
-    "Pripomienka len pre vás. Zadajte 0 na začiatok alebo null na vypnutie.",
+    "Pripomienka len pre vás. Zadajte 0 pre pripomienku na začiatku alebo null na vypnutie.",
   "flows.actionInput.calendar.event.update.resources.hint":
     "Nové ID miestností alebo zariadení. Konflikty rezervácií sa znova skontrolujú.",
   "flows.actionInput.calendar.event.update.scope.hint":
@@ -1134,9 +1136,9 @@ export default {
     "Predvolene preskočí udalosti s UID, ktoré už v cieľovom kalendári existuje, aby sa neprepísali.",
   "flows.actionInput.calendar.insights.get.from.hint": "Začiatok vykazovaného obdobia.",
   "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
-    "Môžete nastaviť týždenný rozpočet hodín stretnutí na porovnanie so skutočnosťou.",
+    "Môžete nastaviť týždenný časový rozpočet na stretnutia na porovnanie so skutočnosťou.",
   "flows.actionInput.calendar.insights.get.timeZone.hint": "Časové pásmo IANA pre denné štatistiky, predvolene vaše.",
-  "flows.actionInput.calendar.insights.get.to.hint": "Koniec vykazovaného obdobia, najviac 90 dní.",
+  "flows.actionInput.calendar.insights.get.to.hint": "Koniec sledovaného obdobia, rozpätie najviac 90 dní.",
   "flows.actionInput.calendar.mail.preference.set.enabled.hint": "Automaticky vytvárať udalosti z e-mailov.",
   "flows.actionInput.calendar.mail.sync.limit.hint":
     "Predvolene skontroluje 20 najnovších správ v každej doručenej pošte.",
@@ -1150,7 +1152,7 @@ export default {
   "flows.actionInput.calendar.reminder.set.event.hint":
     "Získajte ID udalosti zo zoznamu udalostí alebo výsledku vytvorenia.",
   "flows.actionInput.calendar.reminder.set.minutes.hint":
-    "Pripomienka len pre vás. Zadajte 0 na začiatok alebo null na vypnutie.",
+    "Pripomienka len pre vás. Zadajte 0 na pripomenutie pri začiatku alebo null na vypnutie.",
   "flows.actionInput.calendar.resource.availability.from.hint": "Zadajte čas UTC, napríklad 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.resource.availability.to.hint": "Zadajte čas UTC, napríklad 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.resource.list.excludeEventId.hint": "Môžete vylúčiť ID upravovanej udalosti.",
@@ -1164,7 +1166,7 @@ export default {
   "flows.actionInput.calendar.scheduling.reserve.end.hint": "Zadajte čas UTC, napríklad 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.reserve.start.hint": "Zadajte čas UTC, napríklad 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.suggest.date.hint": "Zadajte dátum, napríklad 2026-11-20.",
-  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID osoby druhého člena pracovného priestoru.",
+  "flows.actionInput.calendar.scheduling.suggest.guest.hint": "ID osoby ďalšieho člena pracovného priestoru.",
   "flows.actionInput.calendar.scheduling.suggest.preference.hint":
     "Modelu môžete zadať preferovaný čas, napríklad po obede.",
   "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
@@ -1194,7 +1196,7 @@ export default {
   "flows.actionInput.calendar.worklocation.set.date.hint":
     "Na zmenu jedného dňa použite YYYY-MM-DD. Zadajte buď dátum, alebo dni v týždni.",
   "flows.actionInput.calendar.worklocation.set.kind.hint":
-    "Vyberte kanceláriu, domov, budovu organizácie alebo vlastné miesto.",
+    "Vyberte kanceláriu, prácu z domu, budovu organizácie alebo vlastné miesto.",
   "flows.actionInput.calendar.worklocation.set.kind.option.office": "Kancelária",
   "flows.actionInput.calendar.worklocation.set.label.hint": "Povinné pri výbere vlastného miesta.",
   "flows.actionInput.calendar.worklocation.set.label.label": "Názov miesta",
@@ -1202,11 +1204,11 @@ export default {
   "flows.actionInput.chat.agent.answer.conversation.hint": "Zadajte ID konverzácie priestoru.",
   "flows.actionInput.chat.agent.answer.message.hint": "Vyberte správu člena, na ktorú chcete odpovedať.",
   "flows.actionInput.chat.agent.appoint.actRules.hint":
-    "V rámci práv roly určte priame akcie, akcie na schválenie a zakázané akcie.",
+    "V rámci práv roly určte, ktoré akcie sa vykonajú priamo, po opýtaní alebo sú zakázané.",
   "flows.actionInput.chat.agent.appoint.admitGroups.hint":
     "Zadajte skupiny organizácie podľa pravidiel vstupu do priestoru. Len aktívni členovia, ktorí nie sú hosťami.",
   "flows.actionInput.chat.agent.appoint.agent.hint":
-    "Zadajte ID agenta priestoru alebo organizácie. Pre vlastného agenta nechajte prázdne.",
+    "Zadajte ID agenta priestoru alebo organizácie. Pre osobného agenta nechajte pole prázdne.",
   "flows.actionInput.chat.agent.appoint.contacts.hint":
     "Určte kontaktnú osobu pre každú tému. Pri nedostatku informácií ju agent spomenie iba raz.",
   "flows.actionInput.chat.agent.appoint.contacts.item.person.hint": "Určte člena priestoru podľa ID používateľa.",
@@ -1214,10 +1216,10 @@ export default {
   "flows.actionInput.chat.agent.appoint.displayName.hint":
     "Len pre vyhradeného asistenta. Prázdne pole obnoví predvolený názov vo vašom jazyku.",
   "flows.actionInput.chat.agent.appoint.duration.hint":
-    "Predvolene 90 dní. Až do odvolania len so súhlasom organizácie.",
+    "Predvolene 90 dní. Do odvolania len ak to organizácia povoľuje.",
   "flows.actionInput.chat.agent.appoint.duties.hint": "Zapnite len uvedené úlohy, ostatné vypnite.",
   "flows.actionInput.chat.agent.appoint.instructions.hint":
-    "Správcovia priestoru môžu pridať pokyny, no nemôžu rozšíriť práva agenta.",
+    "Správcovia môžu pridať pokyny, no nemôžu rozšíriť práva agenta.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
     "Pri otázke mimo témy môže agent raz navrhnúť iné vhodné priestory.",
   "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint":
@@ -1225,13 +1227,13 @@ export default {
   "flows.actionInput.chat.agent.appoint.rules.hint":
     "Pravidlá priestoru na privítanie nových členov a hlásenie porušení správcom.",
   "flows.actionInput.chat.agent.appoint.skill.hint":
-    "Zadajte ID zručnosti správy organizácie. Prázdny reťazec použije predvoľbu organizácie alebo vstavanú správu priestoru.",
+    "Zadajte ID zručnosti spravovanej organizáciou. Prázdny reťazec použije predvolenú zručnosť organizácie alebo vstavanú zručnosť správy priestoru.",
   "flows.actionInput.chat.agent.appoint.sources.hint": "Povolené zdroje okrem správ a súborov priestoru.",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "Názov zobrazený čitateľom s právom otvoriť zdroj.",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint":
     "Viditeľné len pre čitateľov bez práva otvoriť zdroj.",
   "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
-    "Počet súčasných členov bez prístupu vidia len správcovia. Pri počte nad nulu sa zdroj nepoužije verejne.",
+    "Počet súčasných členov bez prístupu vidia len správcovia. Pri počte vyššom ako nula sa zdroj nepoužije verejne.",
   "flows.actionInput.chat.agent.appoint.tone.hint": "Tón písania opísaný správcami.",
   "flows.actionInput.chat.agent.appoint.welcome.hint":
     "Môžete zadať uvítanie a úvodné pokyny odoslané novým členom po pripojení.",
@@ -1239,11 +1241,11 @@ export default {
   "flows.actionInput.chat.agent.appoint.welcome.startHere.hint": "Ukážte novým členom, kde začať.",
   "flows.actionInput.chat.agent.ask.from.label": "Zdroj",
   "flows.actionInput.chat.agent.ask.limit.hint": "Najviac úryvkov pre model, predvolene 8.",
-  "flows.actionInput.chat.agent.ask.person.hint": "ID používateľa alebo e-mailová adresa potvrdená zdrojom.",
+  "flows.actionInput.chat.agent.ask.person.hint": "Zdrojom potvrdené ID používateľa alebo e-mailová adresa.",
   "flows.actionInput.chat.agent.catchup.conversation.hint": "Zadajte ID konverzácie priestoru.",
   "flows.actionInput.chat.agent.conclude.conversation.hint": "Zadajte ID konverzácie priestoru.",
   "flows.actionInput.chat.agent.conclude.thread.hint": "Zadajte úvodnú správu vlákna.",
-  "flows.actionInput.chat.agent.decision.by.hint": "Uveďte osobu, ktorá rozhodla, pod menom z vlákna.",
+  "flows.actionInput.chat.agent.decision.by.hint": "Uveďte osobu, ktorá rozhodla, pod menom uvedeným vo vlákne.",
   "flows.actionInput.chat.agent.decision.thread.hint": "Zadajte prvú správu vlákna, v ktorom sa rozhodlo.",
   "flows.actionInput.chat.agent.digest.conversation.hint": "Zadajte ID konverzácie priestoru.",
   "flows.actionInput.chat.agent.digest.period.hint": "Určte obdobie podľa miestneho dátumu.",
@@ -1252,11 +1254,11 @@ export default {
   "flows.actionInput.chat.agent.mode.set.conversation.hint":
     "Získajte ID konverzácie priestoru zo zoznamu konverzácií.",
   "flows.actionInput.chat.agent.sources.limit.hint": "Najviac úryvkov pre model, predvolene 8.",
-  "flows.actionInput.chat.agent.sources.person.hint": "ID používateľa alebo e-mailová adresa potvrdená zdrojom.",
+  "flows.actionInput.chat.agent.sources.person.hint": "Zdrojom potvrdené ID používateľa alebo e-mailová adresa.",
   "flows.actionInput.chat.agent.stop.conversation.hint": "Získajte ID konverzácie priestoru zo zoznamu konverzácií.",
-  "flows.actionInput.chat.agent.todos.propose.prompted.hint": "Spustenie výslovnou zmienkou.",
+  "flows.actionInput.chat.agent.todos.propose.prompted.hint": "Spustené výslovnou zmienkou.",
   "flows.actionInput.chat.agent.update.actRules.hint":
-    "V rámci práv roly určte priame akcie, akcie na schválenie a zakázané akcie.",
+    "V rámci práv roly určte, ktoré akcie sa vykonajú priamo, po opýtaní alebo sú zakázané.",
   "flows.actionInput.chat.agent.update.admitGroups.hint":
     "Zadajte skupiny organizácie podľa pravidiel vstupu do priestoru. Len aktívni členovia, ktorí nie sú hosťami.",
   "flows.actionInput.chat.agent.update.contacts.hint":
@@ -1268,7 +1270,7 @@ export default {
   "flows.actionInput.chat.agent.update.duration.hint": "Dĺžka predĺženia poverenia odteraz.",
   "flows.actionInput.chat.agent.update.duties.hint": "Zapnite len uvedené úlohy, ostatné vypnite.",
   "flows.actionInput.chat.agent.update.instructions.hint":
-    "Správcovia priestoru môžu pridať pokyny, no nemôžu rozšíriť práva agenta.",
+    "Správcovia môžu pridať pokyny, no nemôžu rozšíriť práva agenta.",
   "flows.actionInput.chat.agent.update.relatedSpaces.hint":
     "Pri otázke mimo témy môže agent raz navrhnúť iné vhodné priestory.",
   "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
@@ -1277,13 +1279,13 @@ export default {
   "flows.actionInput.chat.agent.update.rules.hint":
     "Pravidlá priestoru na privítanie nových členov a hlásenie porušení správcom.",
   "flows.actionInput.chat.agent.update.skill.hint":
-    "Zadajte ID zručnosti správy organizácie. Prázdny reťazec použije predvoľbu organizácie alebo vstavanú správu priestoru.",
+    "Zadajte ID zručnosti spravovanej organizáciou. Prázdny reťazec použije predvolenú zručnosť organizácie alebo vstavanú zručnosť správy priestoru.",
   "flows.actionInput.chat.agent.update.sources.hint": "Povolené zdroje okrem správ a súborov priestoru.",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "Názov zobrazený čitateľom s právom otvoriť zdroj.",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint":
     "Viditeľné len pre čitateľov bez práva otvoriť zdroj.",
   "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
-    "Počet súčasných členov bez prístupu vidia len správcovia. Pri počte nad nulu sa zdroj nepoužije verejne.",
+    "Počet súčasných členov bez prístupu vidia len správcovia. Pri počte vyššom ako nula sa zdroj nepoužije verejne.",
   "flows.actionInput.chat.agent.update.tone.hint": "Tón písania opísaný správcami.",
   "flows.actionInput.chat.agent.update.welcome.hint":
     "Môžete zadať uvítanie a úvodné pokyny odoslané novým členom po pripojení.",
@@ -1303,7 +1305,7 @@ export default {
   "flows.actionInput.chat.conversation.clear.conversation.hint":
     "ID konverzácie získate zo zoznamu konverzácií alebo z výsledku vytvorenia.",
   "flows.actionInput.chat.conversation.clear.hide.hint":
-    "Odstrániť aj túto osobnú konverzáciu z vašich zoznamov do ďalšieho kontaktu.",
+    "Odstrániť aj túto súkromnú konverzáciu z vášho zoznamu do ďalšieho kontaktu.",
   "flows.actionInput.chat.conversation.clear.hide.label": "Skryť aj súkromnú konverzáciu",
   "flows.actionInput.chat.conversation.common.after.id.hint":
     "Zadajte ID konverzácie z predchádzajúcej stránky a čas poslednej aktivity.",
@@ -1317,7 +1319,7 @@ export default {
     "Len pri vytvorení priestoru alebo externej skupiny možno povoliť vstup hosťom organizácie.",
   "flows.actionInput.chat.conversation.create.description.hint": "Opíšte účel priestoru.",
   "flows.actionInput.chat.conversation.create.discoverable.hint":
-    "Povoliť členom organizácie nájsť priestor a pripojiť sa. Nedostupné v prítomnosti hostí.",
+    "Povoliť členom organizácie nájsť priestor a pripojiť sa. Nedostupné, ak sú v priestore hostia.",
   "flows.actionInput.chat.conversation.create.historyEnabled.hint":
     "Ak organizácia nastavenie nezamkla, určte počiatočný stav histórie četu.",
   "flows.actionInput.chat.conversation.create.id.hint":
@@ -1356,7 +1358,7 @@ export default {
   "flows.actionInput.chat.conversation.list.starred.hint": "Zobraziť len konverzácie s hviezdičkou.",
   "flows.actionInput.chat.conversation.list.unread.hint": "Zobraziť len konverzácie s neprečítanými správami.",
   "flows.actionInput.chat.conversation.update.allowsGuests.hint":
-    "Len false. Práva hostí možno nastaviť len pri vytvorení.",
+    "Možno zvoliť len Nie. Práva hostí sa dajú nastaviť len pri vytvorení.",
   "flows.actionInput.chat.conversation.update.conversation.hint":
     "ID konverzácie získate zo zoznamu konverzácií alebo z výsledku vytvorenia.",
   "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
@@ -1382,12 +1384,12 @@ export default {
     "Vyberte čitateľa, komentátora alebo editora. Pri odobratí prístupu voliteľné.",
   "flows.actionInput.chat.file.grant.scope.hint":
     "Udeľte prístup celej konverzácii (predvolené) alebo len členom, ktorí súbor nemôžu otvoriť.",
-  "flows.actionInput.chat.file.grant.to.hint": "Vyberte, komu udeliť prístup. Zodpovedá poľu scope.",
+  "flows.actionInput.chat.file.grant.to.hint": "Vyberte, komu udeliť prístup. Zodpovedá rozsahu oprávnenia.",
   "flows.actionInput.chat.file.grant.to.label": "Príjemca oprávnenia",
   "flows.actionInput.chat.file.list.conversation.hint":
     "ID konverzácie získate zo zoznamu konverzácií alebo z výsledku vytvorenia.",
   "flows.actionInput.chat.flowmessage.send.recipients.hint":
-    "Zadajte príjemcov alebo použite skoršie pole. Seba môžete vybrať iba v osobnom toku.",
+    "Zadajte príjemcov alebo použite pole z predchádzajúceho kroku. Seba môžete vybrať iba v osobnom toku.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
     "Získajte ID člena, konverzácie, cieľa alebo externej osoby z výsledkov hľadania príjemcov.",
   "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
@@ -1423,7 +1425,7 @@ export default {
   "flows.actionInput.chat.link.resolve.conversation.hint":
     "Zadaním ID konverzácie doplníte karty súborov o jej práva a počet ľudí bez prístupu.",
   "flows.actionInput.chat.link.resolve.urls.hint":
-    "Zadajte odkazy pracovného priestoru na spracovanie s vašimi právami.",
+    "Zadajte odkazy pracovného priestoru na spracovanie podľa vašich práv.",
   "flows.actionInput.chat.meeting.confirm.agenda.hint": "Môžete aktualizovať program stretnutia.",
   "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint":
     "Poverte vedením stretnutia agenta pracovného priestoru organizátora.",
@@ -1432,7 +1434,7 @@ export default {
   "flows.actionInput.chat.meeting.confirm.minutesShare.hint":
     "Zápisnica zverejnená v priestore je predvolene na čítanie. Môžete povoliť aj úpravy.",
   "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint":
-    "Počkajte na kontrolu a ručné zverejnenie zápisnice organizátorom bez automatického zverejnenia.",
+    "Počkať na ručné zverejnenie zápisnice organizátorom a nezverejňovať ju automaticky.",
   "flows.actionInput.chat.meeting.confirm.slot.hint": "Zadajte index vybraného termínu od 0.",
   "flows.actionInput.chat.meeting.confirm.title.hint": "Môžete zmeniť názov stretnutia.",
   "flows.actionInput.chat.meeting.list.limit.hint": "Predvolene vráti najviac 50 stretnutí.",
@@ -1440,7 +1442,7 @@ export default {
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "Uveďte úlohy zo stretnutia.",
   "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "Zadajte rozhodnutia prijaté na stretnutí.",
   "flows.actionInput.chat.meeting.minutes.post.file.hint":
-    "Môžete zadať ID existujúcej zápisnice. Pri prázdnom poli a nainštalovanom Office sa z hlavných bodov vytvorí dokument.",
+    "Môžete zadať ID existujúceho dokumentu zápisnice. Pri prázdnom poli a nainštalovanom balíku Office sa z hlavných bodov vytvorí nový dokument.",
   "flows.actionInput.chat.meeting.minutes.post.share.hint":
     "Členovia priestoru môžu predvolene čítať zápisnicu. Môžete povoliť aj úpravy.",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "Voliteľné krátke zhrnutie.",
@@ -1503,7 +1505,7 @@ export default {
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "Zadajte zdroj, v ktorom je zmienka.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint":
     "Zadajte typ zdroja, napríklad chat.conversation alebo drive.file.",
-  "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "Spomenúť vlastného tajomníka",
+  "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "Spomenúť vlastného asistenta",
   "flows.actionInput.chat.message.edit.message.hint": "ID správy získate zo zoznamu správ.",
   "flows.actionInput.chat.message.forward.recipients.hint":
     "Každému cieľu sa odošle len raz. Možnosti kopírovania pre rovnaký cieľ sa musia zhodovať.",
@@ -1526,7 +1528,7 @@ export default {
   "flows.actionInput.chat.message.list.deferCards.label": "Odložiť načítanie kariet",
   "flows.actionInput.chat.message.list.forAssistant.hint": "Pri čítaní pre model odmietnuť šifrované konverzácie.",
   "flows.actionInput.chat.message.list.knownVersions.hint":
-    "Pre posledných 50 správ s odloženým načítaním kariet odošlite najprv [], potom lokálne uložené neprázdne čísla verzií. Odpoveď bez verzií je celá stránka.",
+    "Pre posledných 50 správ s odloženým načítaním kariet odošlite najprv [], potom lokálne uložené neprázdne čísla verzií. Ak odpoveď neobsahuje verzie, bola vrátená celá stránka.",
   "flows.actionInput.chat.message.list.knownVersions.label": "Verzie správ vo vyrovnávacej pamäti",
   "flows.actionInput.chat.message.list.thread.hint": "Zadajte prvú správu na prečítanie celého vlákna.",
   "flows.actionInput.chat.message.list.unreadOnly.hint":
@@ -1550,16 +1552,16 @@ export default {
     "ID konverzácie získate zo zoznamu konverzácií alebo z výsledku vytvorenia.",
   "flows.actionInput.chat.message.search.cursor.hint": "Zadajte pozíciu pokračovania z predošlého výsledku.",
   "flows.actionInput.chat.message.search.groupBy.hint":
-    "Na každej stránke odstráňte duplicity úvodných správ a pripojte zhodné odpovede. Ďalšie stránky zlúčte podľa ID úvodnej správy.",
+    "Na každej stránke zoskupte výsledky bez duplicít podľa úvodnej správy a pripojte zhodné odpovede. Ďalšie stránky zlúčte podľa ID úvodnej správy.",
   "flows.actionInput.chat.message.search.query.hint":
     "Zadajte hľadané slová. Pri prezeraní len podľa typu môžete vynechať.",
   "flows.actionInput.chat.message.search.sender.hint": "Zobraziť len správy tohto používateľa.",
   "flows.actionInput.chat.message.search.type.hint": "Filtrujte podľa textu, obrázka, videa, odkazu alebo súboru.",
   "flows.actionInput.chat.message.send.clip.hint":
-    "Priložte len jednu nahratú vlastnú kamerovú nahrávku. Uveďte trvanie a veľkosť a dodržte práva a časový limit videospráv odosielateľa.",
+    "Priložte len jedno nahraté vlastné video z kamery. Uveďte trvanie a veľkosť a dodržte oprávnenia a časový limit odosielateľa pre videosprávy.",
   "flows.actionInput.chat.message.send.clip.label": "Videospráva",
   "flows.actionInput.chat.push.send.conversation.hint": "ID internej skupiny alebo priestoru.",
-  "flows.actionInput.chat.push.send.user.hint": "ID aktívneho zamestnanca, ktorý dostane súkromné upozornenie.",
+  "flows.actionInput.chat.push.send.user.hint": "ID aktívneho člena, ktorý dostane osobné upozornenie.",
   "flows.actionInput.chat.message.send.conversation.hint":
     "ID konverzácie získate zo zoznamu konverzácií alebo z výsledku vytvorenia.",
   "flows.actionInput.chat.message.send.everyone.hint": "Zodpovedá zmienke o všetkých cez @all v texte.",
@@ -1597,11 +1599,11 @@ export default {
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "Zadajte zdroj, v ktorom je zmienka.",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint":
     "Zadajte typ zdroja, napríklad chat.conversation alebo drive.file.",
-  "flows.actionInput.chat.message.send.mentions.item.secretary.label": "Spomenúť vlastného tajomníka",
+  "flows.actionInput.chat.message.send.mentions.item.secretary.label": "Spomenúť vlastného asistenta",
   "flows.actionInput.chat.message.send.quote.hint":
     "Môžete citovať dostupnú správu tejto konverzácie. Samotná citácia nevytvorí vlákno.",
   "flows.actionInput.chat.message.send.share.hint":
-    "Zdieľajte súbory pri zverejnení. Členovia ich môžu čítať alebo upravovať len počas účasti v konverzácii.",
+    "Zdieľajte súbory pri odoslaní správy. Členovia ich môžu čítať alebo upravovať len počas účasti v konverzácii.",
   "flows.actionInput.chat.message.send.thread.hint": "Zadajte prvú správu vlákna, v ktorom chcete odpovedať.",
   "flows.actionInput.chat.message.star.conversation.hint":
     "ID konverzácie získate zo zoznamu konverzácií alebo z výsledku vytvorenia.",
@@ -1642,7 +1644,7 @@ export default {
   "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
     "Pozastaviť do časovej pečiatky Unix v milisekundách. Hodnota null obnoví vybranú úroveň.",
   "flows.actionInput.chat.preference.update.hidden.hint":
-    "Skryť alebo obnoviť osobnú konverzáciu so zachovaním histórie.",
+    "Skryť alebo obnoviť súkromnú konverzáciu so zachovaním histórie.",
   "flows.actionInput.chat.preference.update.muted.hint": "Stíšiť alebo znovu zapnúť upozornenia konverzácie.",
   "flows.actionInput.chat.preference.update.notify.hint": "Vyberte úroveň upozornení konverzácie.",
   "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint":
@@ -1654,7 +1656,7 @@ export default {
   "flows.actionInput.chat.preference.update.quickReactions.hint":
     "Uložiť naprieč zariadeniami najviac 3 posledné emodži rýchlych reakcií.",
   "flows.actionInput.chat.preference.update.readReceipts.hint":
-    "Zdieľať potvrdenia o prečítaní s ľuďmi, ktorí vidia správu. Predvolene zapnuté, ak organizácia povoľuje voľbu.",
+    "Zdieľať potvrdenia o prečítaní s ľuďmi, ktorí vidia správu. Predvolene zapnuté, ak to organizácia povoľuje.",
   "flows.actionInput.chat.preference.update.starred.hint": "Pridať alebo odstrániť hviezdičku konverzácie.",
   "flows.actionInput.chat.reaction.add.conversation.hint":
     "ID konverzácie získate zo zoznamu konverzácií alebo z výsledku vytvorenia.",
@@ -1679,16 +1681,16 @@ export default {
     "Zobraziť členov skupiny zdieľajúcich potvrdenia podľa stavu prečítania. Prvá stránka obsahuje oba počty. Neprečítané znamená, že potvrdenie nebolo zdieľané.",
   "flows.actionInput.chat.receipt.list.status.option.read": "Prečítané",
   "flows.actionInput.chat.receipt.list.summary.hint":
-    "Vrátiť len počty pre vaše odoslané skupinové správy. Vynechajte pozíciu stránkovania.",
+    "Vrátiť len počty pre skupinové správy, ktoré ste odoslali. Vynechajte pozíciu stránkovania.",
   "flows.actionInput.chat.recipient.search.from.hint":
     "Zadajte zdrojovú konverzáciu. Jej pravidlá určujú dostupné ciele.",
-  "flows.actionInput.chat.recipient.search.from.label": "Zdrojové konverzácie",
+  "flows.actionInput.chat.recipient.search.from.label": "Zdrojová konverzácia",
   "flows.actionInput.chat.recipient.search.kinds.hint": "Vyberte tu povolené typy, predvolene všetky.",
   "flows.actionInput.chat.recipient.search.limit.hint": "Najviac výsledkov, predvolene 20.",
   "flows.actionInput.chat.recipient.search.meName.hint":
     "Na vyhľadanie seba zadajte označenie v aktuálnom jazyku, napríklad „Ja“.",
   "flows.actionInput.chat.recipient.search.message.hint":
-    "Zadajte preposielanú správu zdrojovej konverzácie. Správa z externej platformy sa smie mimo pracovného priestoru odoslať iba na pôvodnú platformu.",
+    "Zadajte preposielanú správu zo zdrojovej konverzácie. Správa z externej platformy sa smie mimo pracovného priestoru odoslať iba na pôvodnú platformu.",
   "flows.actionInput.chat.recipient.search.purpose.hint":
     "Predvolene preposlanie. Pravidlo vyžaduje zdrojovú konverzáciu, ktorú spravujete. V pravidlách a zdieľaných tokoch nemožno vybrať seba.",
   "flows.actionInput.chat.recipient.search.query.hint": "Prázdne pole zobrazí „Ja“ a nedávne konverzácie.",
@@ -1713,7 +1715,7 @@ export default {
   "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label":
     "Potvrdiť odstránenie členov alebo odvolanie pozvánok",
   "flows.actionInput.chat.spacegroup.apply.conversation.hint":
-    "Zadajte ID priestoru, ktorý spravujete. Pri vytváraní nového nechajte prázdne.",
+    "Zadajte ID existujúceho priestoru, ktorý spravujete. Pri vytváraní nového nechajte pole prázdne.",
   "flows.actionInput.chat.spacegroup.apply.groupId.hint": "Zadajte ID skupiny na spoluprácu, ktorú spravujete.",
   "flows.actionInput.chat.spacegroup.apply.mode.label": "Režim synchronizácie členov",
   "flows.actionInput.chat.spacegroup.apply.mode.option.incremental": "Ponechať ostatných členov",
@@ -1727,7 +1729,7 @@ export default {
   "flows.actionInput.chat.spacegroup.preview.add.hint": "Po prepojení automaticky pozývať nových členov skupiny.",
   "flows.actionInput.chat.spacegroup.preview.add.label": "Automaticky pozvať nových členov skupiny",
   "flows.actionInput.chat.spacegroup.preview.conversation.hint":
-    "Zadajte ID priestoru, ktorý spravujete. Pri vytváraní nového nechajte prázdne.",
+    "Zadajte ID existujúceho priestoru, ktorý spravujete. Pri vytváraní nového nechajte pole prázdne.",
   "flows.actionInput.chat.spacegroup.preview.groupId.hint": "Zadajte ID skupiny na spoluprácu, ktorú spravujete.",
   "flows.actionInput.chat.spacegroup.preview.mode.label": "Režim synchronizácie členov",
   "flows.actionInput.chat.spacegroup.preview.mode.option.incremental": "Ponechať ostatných členov",
@@ -1742,12 +1744,12 @@ export default {
     "Voliteľné ID pracovného kalendára určujúceho pracovné dni a sviatky.",
   "flows.actionInput.chat.standup.set.cutoffMinutes.hint":
     "Počet minút od začiatku do zverejnenia súhrnu, predvolene 60.",
-  "flows.actionInput.chat.standup.set.enabled.hint": "Konať denné porady v priestore v pracovných dňoch.",
+  "flows.actionInput.chat.standup.set.enabled.hint": "Konať denné porady v priestore v pracovné dni.",
   "flows.actionInput.chat.standup.set.participants.hint":
     "Prázdne pole znamená všetkých aktívnych členov priestoru okrem hostí.",
   "flows.actionInput.chat.standup.set.questions.hint": "Zadajte otázky na každý pracovný deň.",
   "flows.actionInput.chat.standup.set.remindAfterMinutes.hint":
-    "Minúty od začiatku po jednorazovú pripomienku pre tých, ktorí neodpovedali.",
+    "Počet minút od začiatku do jednorazovej pripomienky pre tých, ktorí neodpovedali.",
   "flows.actionInput.chat.standup.set.time.hint": "Miestny čas v 24-hodinovom formáte HH:MM, predvolene 09:30.",
   "flows.actionInput.chat.standup.set.timeZone.hint": "Môžete nastaviť vlastné časové pásmo IANA.",
   "flows.actionInput.chat.standup.submit.blockers.hint":
@@ -1802,7 +1804,7 @@ export default {
     "Použite 8 až 64 písmen, číslic, spojovníkov alebo podčiarkovníkov. Pri opakovaní použite rovnaké ID proti duplicitám.",
   "flows.actionInput.chat.voice.send.language.hint": "Zadajte jazykovú značku nahrávky na prepis, napríklad en-US.",
   "flows.actionInput.chat.voice.send.mediaType.hint":
-    "Zvuk WAV, OGG, WebM, MP4 alebo MPEG. Všetky modely reči podporujú WAV so 16-bitovým PCM.",
+    "Zvuk WAV, OGG, WebM, MP4 alebo MPEG. Všetky modely reči podporujú WAV s 16-bitovým PCM.",
   "flows.actionInput.chat.voice.send.quote.hint":
     "Môžete citovať dostupnú správu tejto konverzácie. Samotná citácia nevytvorí vlákno.",
   "flows.actionInput.chat.voice.send.seconds.hint":
@@ -1811,7 +1813,7 @@ export default {
   "flows.actionInput.chat.voice.send.waveform.hint":
     "Zadajte postupnosť hlasitostí od 0 do 1024. Viac ako 64 hodnôt sa zredukuje na 64.",
   "flows.actionInput.chat.style.update.menu.hint":
-    "Kde sa po ukázaní na správu zobrazí ponuka: nad bublinou, na konci riadka alebo vedľa bubliny. Pri poslednej možnosti musia byť vlastné správy vľavo.",
+    "Kde sa pri prejdení na správu zobrazí ponuka: nad bublinou, na konci riadka alebo vedľa bubliny. Pri poslednej možnosti musia byť vlastné správy vľavo.",
   "flows.actionInput.chat.style.update.menu.label": "Ponuka správy",
   "flows.actionInput.chat.style.update.menu.option.above": "Nad bublinou",
   "flows.actionInput.chat.style.update.menu.option.beside": "Vedľa bubliny",
@@ -1864,7 +1866,7 @@ export default {
   "flows.actionInput.contacts.trash.change.action.option.undo": "Vrátiť odstránenie alebo zlúčenie",
   "flows.actionInput.copilot.agent.face.face.color.hint": "Vyberte farbu tela.",
   "flows.actionInput.copilot.agent.face.face.eyes.hint": "Vyberte farbu očí.",
-  "flows.actionInput.copilot.agent.face.face.hint": "Zobrazte iný vzhľad agenta bez uloženia.",
+  "flows.actionInput.copilot.agent.face.face.hint": "Zobrazte ukážku iného vzhľadu agenta bez uloženia.",
   "flows.actionInput.copilot.agent.face.face.shape.hint": "Vyberte z tvarov pracovného priestoru.",
   "flows.actionInput.copilot.agent.face.mood.hint": "Predvolene neutrálny výraz.",
   "flows.actionInput.copilot.agent.face.size.hint":
@@ -1877,14 +1879,14 @@ export default {
   "flows.actionInput.copilot.agent.step.output.hint":
     "Zadajte objekt JSON Schema odpovede s typmi polí, povinnými poľami a limitmi dĺžky polí hodnôt.",
   "flows.actionInput.copilot.agent.step.task.hint":
-    "Opíšte úlohu agenta, napríklad „Z hárka a vlákien priprav týždenný súhrn s názvom a tromi bodmi“.",
+    "Opíšte úlohu agenta, napríklad „Z hárka a vlákien pripravte týždenný súhrn s názvom a tromi bodmi“.",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "Agent predvolene beží najviac 120 sekúnd.",
   "flows.actionInput.copilot.agent.step.tools.hint": "Uveďte ID akcií povolených agentovi. Ostatné nebudú dostupné.",
   "flows.actionInput.copilot.agent.stop.all.hint": "Správcovia môžu vybrať všetkých agentov organizácie.",
   "flows.actionInput.copilot.agent.stop.person.hint":
     "Správca môže zadať agenta inej osoby. Predvolene sa použije vlastný.",
   "flows.actionInput.copilot.agent.wake.task.hint":
-    "Opíšte úlohu agenta vlastnými slovami, napríklad „Priprav podklady na stretnutie s Acme“.",
+    "Opíšte úlohu agenta vlastnými slovami, napríklad „Pripravte podklady na stretnutie s Acme“.",
   "flows.actionInput.copilot.briefing.daily.day.hint": "Dátum vo formáte YYYY-MM-DD, predvolene dnes v UTC.",
   "flows.actionInput.copilot.briefing.daily.refresh.hint": "Znova vytvoriť dnešný prehľad, aj keď už existuje.",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "Voliteľný názov hlasu pre model reči.",
@@ -1901,7 +1903,8 @@ export default {
   "flows.actionInput.copilot.context.resolve.context.selection.hint": "Zadajte výber vo formáte zdrojovej aplikácie.",
   "flows.actionInput.copilot.context.resolve.context.viewState.hint":
     "Zadajte aktuálny obsah obrazovky vo formáte zdrojovej aplikácie.",
-  "flows.actionInput.copilot.deck.create.apply.hint": "Predvolene vytvorí súbor. Vyberte Nie len na získanie osnovy.",
+  "flows.actionInput.copilot.deck.create.apply.hint":
+    "Predvolene vytvorí súbor. Ak chcete získať iba osnovu, vyberte možnosť Nie.",
   "flows.actionInput.copilot.deck.create.connectorIds.hint":
     "Voliteľné ID konektorov CRM alebo kódu ako zdrojov kontextu.",
   "flows.actionInput.copilot.deck.create.folderId.hint": "Voliteľné ID priečinka na vytvorenie prezentácie.",
@@ -1909,9 +1912,10 @@ export default {
   "flows.actionInput.copilot.deck.create.name.hint": "Voliteľný názov súboru novej prezentácie.",
   "flows.actionInput.copilot.deck.create.outline.hint":
     "Môžete zadať skontrolovanú osnovu na použitie alebo doladenie.",
-  "flows.actionInput.copilot.deck.create.sources.hint": "Voliteľné ID zdrojových súborov čítaných s vašimi právami.",
+  "flows.actionInput.copilot.deck.create.sources.hint":
+    "Voliteľné ID zdrojových súborov čítaných s vašimi oprávneniami.",
   "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
-    "Pridajte navrhnutý prípad do hodnotiacej sady na opakované prehranie alebo ho odmietnite.",
+    "Pridajte navrhnutý prípad do hodnotiacej súpravy na opakované prehranie alebo ho odmietnite.",
   "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
     "Voliteľný očakávaný token alebo pokyny na dodržanie pri prehrávaní v budúcich verziách.",
   "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint":
@@ -1962,7 +1966,7 @@ export default {
     "Voliteľný štruktúrovaný dôvod zlého hodnotenia alebo hlásenia problému.",
   "flows.actionInput.copilot.feedback.submit.requestId.hint":
     "Voliteľné ID žiadosti o spätnú väzbu úrovne 3 pri odpovedi na cielenú otázku.",
-  "flows.actionInput.copilot.feedback.submit.verdict.hint": "Vyberte dobré, zlé alebo s problémom.",
+  "flows.actionInput.copilot.feedback.submit.verdict.hint": "Vyberte hodnotenie dobré, zlé alebo s problémom.",
   "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
     "Názov žiadateľa o spätnú väzbu, napríklad Prevádzka, zobrazený vo výzve bez zmeny.",
   "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint":
@@ -2008,7 +2012,7 @@ export default {
     "ID konektorov pracovného priestoru prepojených s týmto asistentom.",
   "flows.actionInput.copilot.gem.create.description.hint": "Stručne opíšte špecializáciu asistenta.",
   "flows.actionInput.copilot.gem.create.instructions.hint": "Zadajte systémové pokyny pre odpovede asistenta.",
-  "flows.actionInput.copilot.gem.create.name.hint": "Zadajte meno odborného asistenta.",
+  "flows.actionInput.copilot.gem.create.name.hint": "Zadajte názov odborného asistenta.",
   "flows.actionInput.copilot.gem.create.scope.hint":
     "Predvolene osobné použitie. Celú organizáciu môžu vybrať len správcovia.",
   "flows.actionInput.copilot.gem.create.sourceFiles.hint": "ID súborov na Disku ako zdrojov znalostí.",
@@ -2049,7 +2053,7 @@ export default {
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint":
     "Čas uplynutia platnosti ako časová pečiatka Unix v milisekundách.",
   "flows.actionInput.copilot.place.memory.add.placeId.hint":
-    "Zadajte ID stretnutia série alebo ID konverzácie priestoru četu.",
+    "Zadajte ID série stretnutí alebo ID konverzácie priestoru četu.",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "Vyberte sériu stretnutí alebo priestor četu.",
   "flows.actionInput.copilot.place.memory.add.sourceId.hint":
     "Voliteľné ID zdrojového hovoru, správy alebo zápisnice na tomto mieste.",
@@ -2058,13 +2062,13 @@ export default {
     "Zadajte fakt, rozhodnutie, pravidlo alebo otvorenú otázku, ktoré možno bezpečne zdieľať s týmto publikom.",
   "flows.actionInput.copilot.place.memory.get.id.hint": "Zadajte ID poznámky z pamäte miesta na zobrazenie.",
   "flows.actionInput.copilot.place.memory.get.placeId.hint":
-    "Zadajte ID stretnutia série alebo ID konverzácie priestoru četu.",
+    "Zadajte ID série stretnutí alebo ID konverzácie priestoru četu.",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "Vyberte sériu stretnutí alebo priestor četu.",
   "flows.actionInput.copilot.place.memory.list.category.hint":
     "Vyberte typ na zapamätanie, napríklad rozhodnutie, úlohu, preferenciu, pravidlo alebo poznámku.",
   "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "Predvolene nezahŕňa archivované poznámky.",
   "flows.actionInput.copilot.place.memory.list.placeId.hint":
-    "Zadajte ID stretnutia série alebo ID konverzácie priestoru četu.",
+    "Zadajte ID série stretnutí alebo ID konverzácie priestoru četu.",
   "flows.actionInput.copilot.place.memory.list.placeKind.hint": "Vyberte sériu stretnutí alebo priestor četu.",
   "flows.actionInput.copilot.policy.explain.capability.hint": "Zadajte ID volanej akcie, napríklad mail.message.send.",
   "flows.actionInput.copilot.process.context.currentStep.hint":
@@ -2086,7 +2090,7 @@ export default {
     "Predvolene zahŕňa dostupné konektory CRM a kódu.",
   "flows.actionInput.copilot.research.create.query.hint": "Zadajte otázku alebo tému výskumu.",
   "flows.actionInput.copilot.research.create.sourceFiles.hint":
-    "Vyberte súbory z Disku na zahrnutie. Vyžaduje sa právo na čítanie.",
+    "Vyberte súbory z Disku na zahrnutie. Vyžaduje sa oprávnenie na čítanie.",
   "flows.actionInput.copilot.research.create.title.hint": "Môžete upraviť názov výskumnej správy.",
   "flows.actionInput.copilot.research.get.id.hint": "Zadajte ID výskumnej správy.",
   "flows.actionInput.copilot.research.list.limit.hint": "Predvolene vráti najviac 20 správ.",
@@ -2102,7 +2106,7 @@ export default {
   "flows.actionInput.copilot.run.read.id.hint": "Zadajte ID vrátené pri spustení.",
   "flows.actionInput.copilot.run.speak.id.hint": "Zadajte ID vrátené pri spustení.",
   "flows.actionInput.copilot.run.start.attachments.hint":
-    "Priložte najviac 10 rôznych čitateľných nechránených súborov. Obrázky dostane vizuálny model, ostatné súbory sa čítajú podľa potreby. Nekombinujte s vybranými zdrojmi, skratkami aplikácií, pomocou s nastavením ani zmienkami.",
+    "Priložte najviac 10 rôznych čitateľných nechránených súborov. Obrázky dostane vizuálny model, ostatné súbory sa čítajú podľa potreby. Nekombinujte s vybranými zdrojmi, skratkami aplikácií, pomocou s nastaveniami ani so zmienkami.",
   "flows.actionInput.copilot.run.start.businessCalendar.hint":
     "Zadajte čitateľný pracovný kalendár, predvolene najnovšiu verziu. Ak chýba, pracovné dni sa nepočítajú.",
   "flows.actionInput.copilot.run.start.chatAction.hint":
@@ -2138,7 +2142,7 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.hint": "Pomoc alebo dotaz iba na čítanie pre túto stránku.",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "Pomoc s aktuálnou aplikáciou",
   "flows.actionInput.copilot.run.start.starterAction.option.appWorkflow": "Naučiť sa bežnú úlohu",
-  "flows.actionInput.copilot.run.start.starterAction.option.whatCanYouDo": "Čo pre mňa môžeš urobiť?",
+  "flows.actionInput.copilot.run.start.starterAction.option.whatCanYouDo": "Čo pre mňa môžete urobiť?",
   "flows.actionInput.copilot.run.start.starterAction.option.planProject": "Pomôžte mi naplánovať nový projekt",
   "flows.actionInput.copilot.run.start.starterAction.option.priorities": "Na čo sa mám dnes zamerať?",
   "flows.actionInput.copilot.run.start.starterAction.option.recentFiles": "Zobraziť moje najnovšie súbory",
@@ -2146,7 +2150,7 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.todayEvents": "Čo mám dnes v kalendári?",
   "flows.actionInput.copilot.run.start.starterAction.option.waitingApprovals": "Čo čaká na moje schválenie?",
   "flows.actionInput.copilot.run.start.starterAction.option.projectOverview": "Zobraziť aktívne projekty a termíny",
-  "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "Vysvetli nastavenia na tejto stránke.",
+  "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "Vysvetlite nastavenia na tejto stránke.",
   "flows.actionInput.copilot.run.start.starterAction.option.adminAi": "Ktoré funkcie AI ešte potrebujú model?",
   "flows.actionInput.copilot.run.start.starterAction.option.adminReview":
     "Ktoré nastavenia organizácie mám skontrolovať ako prvé?",
@@ -2214,7 +2218,7 @@ export default {
   "flows.actionInput.drive.approval.list.fileId.hint": "Filtrovať schválenia podľa ID súboru.",
   "flows.actionInput.drive.approval.list.limit.hint": "Najvyšší počet vrátených žiadostí o schválenie.",
   "flows.actionInput.drive.approval.list.role.hint":
-    "Vyberte vlastné žiadosti, čakajúce na moje rozhodnutie alebo vybavené mnou.",
+    "Vyberte žiadosti, ktoré ste odoslali, ktoré čakajú na vaše schválenie alebo ktoré ste už vybavili.",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "Čaká na moju kontrolu",
   "flows.actionInput.drive.approval.list.role.option.decided": "Vybavené mnou",
   "flows.actionInput.drive.approval.list.role.option.requested": "Moje žiadosti",
@@ -2282,7 +2286,8 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "ID definície aktívneho klasifikačného štítka.",
   "flows.actionInput.drive.file.label.set.values.hint": "Zadajte hodnoty s deklarovanými ID polí ako kľúčmi.",
   "flows.actionInput.drive.file.list.folder.hint": "Zobrazte iba súbory priamo v tomto priečinku.",
-  "flows.actionInput.drive.file.list.ids.hint": "Načítať iba tieto súbory okrem tých, ktoré nevidíte alebo sú v koši.",
+  "flows.actionInput.drive.file.list.ids.hint":
+    "Načítať iba tieto súbory okrem tých, ku ktorým nemáte prístup alebo sú v koši.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID poľa deklarovaného v štítku.",
   "flows.actionInput.drive.file.list.labelField.hint": "V kombinácii s ID štítka filtrujte podľa presnej hodnoty poľa.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Typ aj hodnota poľa sa musia presne zhodovať.",
@@ -2407,7 +2412,7 @@ export default {
     "Môžete nastaviť správu s potvrdením, odoslanie kópie odpovedí a možnosť odpovedať znova.",
   "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "Či sa majú prijímať nové odpovede.",
   "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
-    "Povoľte prihláseným respondentom upraviť vlastnú odpoveď pred uzavretím formulára alebo uzamknutím známok.",
+    "Povoľte prihláseným respondentom upraviť vlastnú odpoveď pred uzavretím formulára alebo uzamknutím hodnotenia.",
   "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
     "Prihlásení členovia odpovedajú anonymne. HMAC-SHA256 bráni opakovanému odoslaniu.",
   "flows.actionInput.forms.form.create.publishing.audience.departments.hint":
@@ -2425,9 +2430,9 @@ export default {
   "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint":
     "Jedna odpoveď na osobu. Vyžaduje sa prihlásenie.",
   "flows.actionInput.forms.form.create.publishing.maxResponses.hint":
-    "Po dosiahnutí tohto počtu odpovedí ukončite zber.",
+    "Po dosiahnutí tohto počtu ukončite zber odpovedí.",
   "flows.actionInput.forms.form.create.publishing.notifyOwners.hint":
-    "Na každú novú odpoveď upozornite vlastníka formulára v pracovnom priestore.",
+    "Pri novej odpovedi odošlite vlastníkom formulára upozornenie v pracovnom priestore.",
   "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
     "Zadajte ID viditeľných otázok povolených v odkazoch s predvyplnenými údajmi.",
   "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint":
@@ -2484,12 +2489,12 @@ export default {
     "Či sa majú možnosti respondentom zobrazovať v náhodnom poradí.",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "Zadajte text otázky.",
   "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
-    "Pre každý riadok zadajte koncovú pozíciu úsekov textu v jednotkách kódu UTF-16 bez zahrnutia tejto pozície. Môžete použiť tučné písmo, kurzívu, podčiarknutie a odkazy HTTP(S).",
+    "Pre každý riadok zadajte koncovú pozíciu úsekov textu v kódových jednotkách UTF-16 (bez tejto pozície). Môžete nastaviť tučné písmo, kurzívu, podčiarknutie a odkazy HTTP(S).",
   "flows.actionInput.forms.form.create.questions.item.type.hint": "Vyberte si z 19 podporovaných typov otázok.",
   "flows.actionInput.forms.form.create.questions.item.validation.hint":
     "Môžete obmedziť hodnotu, dĺžku, formát, počet výberov či súbory alebo použiť regulárny výraz.",
   "flows.actionInput.forms.form.create.quizConfig.hint":
-    "Môžete zapnúť kvíz, vybrať spôsob zverejnenia výsledkov a zobrazenie chýb, správnych odpovedí a bodov.",
+    "Môžete zapnúť kvíz, nastaviť spôsob zverejnenia výsledkov a určiť, či sa zobrazia nesprávne odpovede, správne odpovede a body.",
   "flows.actionInput.forms.form.create.sections.hint": "Môžete vopred nastaviť sekcie a pravidlá vetvenia.",
   "flows.actionInput.forms.form.create.sections.item.attachments.hint":
     "Zadajte ID a názov súboru na Disku. Priložením súboru sa nezmenia povolenia na zdieľanie.",
@@ -2501,11 +2506,11 @@ export default {
     "Nadpisy, opisy, obrázky alebo videá iba na rozloženie stránky.",
   "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "Vyberte typ cieľa vetvenia.",
   "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint":
-    "Pri preskoku zadajte ID cieľovej sekcie.",
+    "Pri prechode na inú sekciu zadajte ID cieľovej sekcie.",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "Poradie zobrazenia sa začína od 0.",
-  "flows.actionInput.forms.form.create.sections.item.title.hint": "Nadpis sekcie zobrazený navrchu stránky.",
+  "flows.actionInput.forms.form.create.sections.item.title.hint": "Nadpis sekcie zobrazený v hornej časti stránky.",
   "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
-    "Pre každý riadok zadajte koncovú pozíciu úsekov textu v jednotkách kódu UTF-16 bez zahrnutia tejto pozície. Môžete použiť tučné písmo, kurzívu, podčiarknutie a odkazy HTTP(S).",
+    "Pre každý riadok zadajte koncovú pozíciu úsekov textu v kódových jednotkách UTF-16 (bez tejto pozície). Môžete nastaviť tučné písmo, kurzívu, podčiarknutie a odkazy HTTP(S).",
   "flows.actionInput.forms.form.create.tableId.hint": "Môžete určiť ID alebo názov tabuľky v inteligentnej tabuľke.",
   "flows.actionInput.forms.form.create.templateId.hint": "Zo zoznamu šablón môžete vybrať ID úvodnej šablóny.",
   "flows.actionInput.forms.form.create.theme.hint":
@@ -2517,7 +2522,7 @@ export default {
   "flows.actionInput.forms.form.fields.tableId.hint":
     "Zadajte ID tabuľky. Ak pole necháte prázdne, použije sa prvá tabuľka.",
   "flows.actionInput.forms.form.get.id.hint": "Získajte ID formulára alebo súboru z príslušného zoznamu.",
-  "flows.actionInput.forms.form.list.status.hint": "Môžete filtrovať koncepty, zverejnené alebo uzavreté formuláre.",
+  "flows.actionInput.forms.form.list.status.hint": "Môžete filtrovať koncepty, publikované alebo uzavreté formuláre.",
   "flows.actionInput.forms.form.publish.audience.departments.hint": "Pri výbere oddelení určte cieľové oddelenia.",
   "flows.actionInput.forms.form.publish.audience.groupIds.hint": "Pri výbere skupín zadajte ich ID.",
   "flows.actionInput.forms.form.publish.audience.kind.hint":
@@ -2525,10 +2530,10 @@ export default {
   "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint":
     "Pri výbere rolí v organizácii zadajte ID funkčných rolí.",
   "flows.actionInput.forms.form.publish.audience.userIds.hint": "Pri výbere používateľov zadajte ID členov.",
-  "flows.actionInput.forms.form.publish.id.hint": "ID formulára na zverejnenie.",
+  "flows.actionInput.forms.form.publish.id.hint": "ID formulára na publikovanie.",
   "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "Či sa majú prijímať nové odpovede.",
   "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
-    "Povoľte prihláseným respondentom upraviť vlastnú odpoveď pred uzavretím formulára alebo uzamknutím známok.",
+    "Povoľte prihláseným respondentom upraviť vlastnú odpoveď pred uzavretím formulára alebo uzamknutím hodnotenia.",
   "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
     "Prihlásení členovia odpovedajú anonymne. HMAC-SHA256 bráni opakovanému odoslaniu.",
   "flows.actionInput.forms.form.publish.publishing.audience.departments.hint":
@@ -2540,7 +2545,7 @@ export default {
     "Pri výbere rolí v organizácii zadajte ID funkčných rolí.",
   "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint": "Pri výbere používateľov zadajte ID členov.",
   "flows.actionInput.forms.form.publish.publishing.closingAt.hint":
-    "Časová pečiatka Unix v milisekundách pre automatické uzavretie formulára a uzamknutie záznamov.",
+    "Časová pečiatka Unix v milisekundách na automatické uzavretie formulára a uzamknutie záznamov.",
   "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint":
     "Vyberte overenú totožnosť, údaje zadané respondentom alebo žiadny zber údajov.",
   "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint":
@@ -2548,12 +2553,12 @@ export default {
   "flows.actionInput.forms.form.publish.publishing.maxResponses.hint":
     "Po dosiahnutí tohto počtu odpovedí ukončite zber.",
   "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint":
-    "Na každú novú odpoveď upozornite vlastníka formulára v pracovnom priestore.",
+    "Pri novej odpovedi pošlite vlastníkovi formulára upozornenie v pracovnom priestore.",
   "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
     "Zadajte ID viditeľných otázok povolených v odkazoch s predvyplnenými údajmi.",
   "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint":
     "Náhodne zoraďte otázky pre každého respondenta.",
-  "flows.actionInput.forms.form.unpublish.id.hint": "ID formulára na zrušenie zverejnenia alebo uzavretie.",
+  "flows.actionInput.forms.form.unpublish.id.hint": "ID formulára na zrušenie publikovania alebo uzavretie.",
   "flows.actionInput.forms.form.unpublish.lockRecords.hint":
     "Pri uzavretí budú odoslané záznamy inteligentnej tabuľky predvolene iba na čítanie.",
   "flows.actionInput.forms.form.unpublish.status.hint": "Predvolene sa stav zmení na Uzavreté.",
@@ -2564,7 +2569,7 @@ export default {
   "flows.actionInput.forms.form.update.postSubmit.hint": "Zadajte aktualizované nastavenia potvrdenia po odoslaní.",
   "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "Či sa majú prijímať nové odpovede.",
   "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
-    "Povoľte prihláseným respondentom upraviť vlastnú odpoveď pred uzavretím formulára alebo uzamknutím známok.",
+    "Povoľte prihláseným respondentom upraviť vlastnú odpoveď pred uzavretím formulára alebo uzamknutím hodnotenia.",
   "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
     "Prihlásení členovia odpovedajú anonymne. HMAC-SHA256 bráni opakovanému odoslaniu.",
   "flows.actionInput.forms.form.update.publishing.audience.departments.hint":
@@ -2576,7 +2581,7 @@ export default {
     "Pri výbere rolí v organizácii zadajte ID funkčných rolí.",
   "flows.actionInput.forms.form.update.publishing.audience.userIds.hint": "Pri výbere používateľov zadajte ID členov.",
   "flows.actionInput.forms.form.update.publishing.closingAt.hint":
-    "Časová pečiatka Unix v milisekundách pre automatické uzavretie formulára a uzamknutie záznamov.",
+    "Časová pečiatka Unix v milisekundách na automatické uzavretie formulára a uzamknutie záznamov.",
   "flows.actionInput.forms.form.update.publishing.collectIdentity.hint":
     "Vyberte overenú totožnosť, údaje zadané respondentom alebo žiadny zber údajov.",
   "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint":
@@ -2584,21 +2589,21 @@ export default {
   "flows.actionInput.forms.form.update.publishing.maxResponses.hint":
     "Po dosiahnutí tohto počtu odpovedí ukončite zber.",
   "flows.actionInput.forms.form.update.publishing.notifyOwners.hint":
-    "Na každú novú odpoveď upozornite vlastníka formulára v pracovnom priestore.",
+    "Pri novej odpovedi pošlite vlastníkovi formulára upozornenie v pracovnom priestore.",
   "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
     "Zadajte ID viditeľných otázok povolených v odkazoch s predvyplnenými údajmi.",
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint":
     "Náhodne zoraďte otázky pre každého respondenta.",
   "flows.actionInput.forms.form.update.questions.hint":
-    "Aktualizované otázky zodpovedajú poliam inteligentnej tabuľky v pomere jedna k jednej.",
+    "Každá aktualizovaná otázka zodpovedá jednému poľu inteligentnej tabuľky.",
   "flows.actionInput.forms.form.update.questions.item.allowOther.hint":
-    "Povoľte vybrať možnosť Iné a zadať vlastný text.",
+    "Povoľte vybrať možnosť „Iné“ a zadať vlastný text.",
   "flows.actionInput.forms.form.update.questions.item.attachments.hint":
     "Zadajte ID a názov súboru na Disku. Priložením súboru sa nezmenia povolenia na zdieľanie.",
   "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint":
     "Zadajte ID prepojeného poľa inteligentnej tabuľky.",
   "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
-    "Pri otázkach na sumy použite kód meny ISO z 3 písmen.",
+    "Pri otázkach na sumy použite trojpísmenový kód meny ISO.",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "Môžete pridať pomocný text.",
   "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint":
     "Formátujte opis po riadkoch. Môžete použiť číslované zoznamy alebo odrážky.",
@@ -2612,10 +2617,10 @@ export default {
   "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "Či má otázka na dátum obsahovať aj čas.",
   "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "Či má otázka na dátum obsahovať aj rok.",
   "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
-    "ID stĺpca pre sumu riadka prepočítanú serverom.",
+    "ID stĺpca sumy prepočítanej serverom.",
   "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint":
     "Zadajte definície stĺpcov otázky s tabuľkou položiek.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint": "Kód meny pre súčet položiek.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint": "Kód meny súčtu položiek.",
   "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint":
     "ID stĺpca množstva na výpočet sumy riadka.",
   "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint":
@@ -2642,7 +2647,7 @@ export default {
     "Či sa majú možnosti respondentom zobrazovať v náhodnom poradí.",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "Zadajte text otázky.",
   "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
-    "Pre každý riadok zadajte koncovú pozíciu úsekov textu v jednotkách kódu UTF-16 bez zahrnutia tejto pozície. Môžete použiť tučné písmo, kurzívu, podčiarknutie a odkazy HTTP(S).",
+    "Pre každý riadok zadajte koncovú pozíciu úsekov textu v kódových jednotkách UTF-16 (bez tejto pozície). Môžete nastaviť tučné písmo, kurzívu, podčiarknutie a odkazy HTTP(S).",
   "flows.actionInput.forms.form.update.questions.item.type.hint": "Vyberte si z 19 podporovaných typov otázok.",
   "flows.actionInput.forms.form.update.questions.item.validation.hint":
     "Môžete obmedziť hodnotu, dĺžku, formát, počet výberov či súbory alebo použiť regulárny výraz.",
@@ -2658,14 +2663,14 @@ export default {
     "Nadpisy, opisy, obrázky alebo videá iba na rozloženie stránky.",
   "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "Vyberte typ cieľa vetvenia.",
   "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint":
-    "Pri preskoku zadajte ID cieľovej sekcie.",
+    "Pri prechode na inú sekciu zadajte ID cieľovej sekcie.",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "Poradie zobrazenia sa začína od 0.",
-  "flows.actionInput.forms.form.update.sections.item.title.hint": "Nadpis sekcie zobrazený navrchu stránky.",
+  "flows.actionInput.forms.form.update.sections.item.title.hint": "Nadpis sekcie zobrazený v hornej časti stránky.",
   "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
-    "Pre každý riadok zadajte koncovú pozíciu úsekov textu v jednotkách kódu UTF-16 bez zahrnutia tejto pozície. Môžete použiť tučné písmo, kurzívu, podčiarknutie a odkazy HTTP(S).",
+    "Pre každý riadok zadajte koncovú pozíciu úsekov textu v kódových jednotkách UTF-16 (bez tejto pozície). Môžete nastaviť tučné písmo, kurzívu, podčiarknutie a odkazy HTTP(S).",
   "flows.actionInput.forms.form.update.theme.hint":
-    "Nastavte farby, obrázok hlavičky, formát a prílohy. Písmo a veľkosť pre názov, otázky a text sa volia osobitne.",
-  "flows.actionInput.forms.form.update.title.hint": "Nový názov formulára.",
+    "Nastavte farby motívu, obrázok hlavičky, formát textu a prílohy. Písmo a veľkosť môžete vybrať osobitne pre nadpis, otázky a hlavný text.",
+  "flows.actionInput.forms.form.update.title.hint": "Zadajte nový názov formulára.",
   "flows.actionInput.forms.quiz.grade.grades.hint":
     "Pre každé ID otázky zadajte body a nepovinný komentár. Neprekročte maximum bodov za otázku.",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint":
@@ -2683,7 +2688,7 @@ export default {
   "flows.actionInput.forms.response.submit.answers.hint":
     "Zadajte odpovede podľa ID otázok viditeľných a dostupných v aktuálnej vetve.",
   "flows.actionInput.forms.response.submit.formId.hint":
-    "Zadajte ID zverejneného formulára, do ktorého sa odošlú odpovede.",
+    "Zadajte ID publikovaného formulára, do ktorého sa odošlú odpovede.",
   "flows.actionInput.forms.response.submit.respondentInputEmail.hint":
     "Ak respondent zadáva svoju totožnosť sám, môže uviesť e-mailovú adresu.",
   "flows.actionInput.forms.response.summary.formId.hint": "ID formulára na analýzu odpovedí.",
@@ -2694,7 +2699,7 @@ export default {
   "flows.actionInput.forms.sheet.link.id.hint": "ID formulára na prepojenie s tabuľkou.",
   "flows.actionInput.forms.sheet.link.name.hint": "Môžete zadať názov novej prepojenej tabuľky.",
   "flows.actionInput.forms.sheet.link.sheetFileId.hint":
-    "Môžete zadať ID súboru existujúcej tabuľky. Predvolene sa vytvorí nová v priečinku formulára.",
+    "Môžete zadať ID súboru existujúcej tabuľky. Predvolene sa vytvorí nová pri formulári.",
   "flows.actionInput.identity.account.avatar.set.dataBase64.hint":
     "Zadajte údaje obrázka v Base64, najviac 2 MiB po dekódovaní.",
   "flows.actionInput.identity.account.avatar.set.mediaType.hint":
@@ -2767,30 +2772,29 @@ export default {
     "Spolu s placeId filtrujte podľa stretnutia (rtc.call) alebo priestoru četu (chat.conversation) s povereným agentom.",
   "flows.actionInput.identity.activity.list.task.hint": "Zadajte ID úlohy na zobrazenie všetkých krokov.",
   "flows.actionInput.identity.onboarding.step.complete.step.hint":
-    "Vyberte krok osobného úvodu, ktorý chcete označiť ako dokončený.",
+    "Vyberte krok osobného úvodného sprievodcu, ktorý chcete označiť ako dokončený.",
   "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
     "Zadajte podpísané ID doručenia pre túto inštaláciu. Pri opakovaní sa použije pôvodná úloha a vlákno odpovedí.",
   "flows.actionInput.identity.platform.agent.run.installationId.hint":
-    "Zadajte ID miestnej inštalácie z predmetu udalosti zmienky.",
+    "Zadajte ID miestnej inštalácie z tela udalosti zmienky.",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "ID udalosti zmienky",
   "flows.actionInput.knowledge.answer.asOf.hint":
     "Zadajte čas vo formáte ISO 8601 alebo časovú pečiatku v milisekundách a vyhľadajte úryvky a fakty platné v danom okamihu.",
   "flows.actionInput.knowledge.answer.entity.hint":
-    "Podľa ID entity obmedzte výsledky na príslušný zdroj a jeho podporné pramene.",
+    "Podľa ID entity obmedzte výsledky na príslušný zdroj a jeho podporné zdroje.",
   "flows.actionInput.knowledge.answer.entityType.hint": "Vyhľadajte iba úryvky určeného viditeľného typu ontológie.",
   "flows.actionInput.knowledge.answer.expandEntities.hint":
     "Na prvú stránku pridajte priamo súvisiace viditeľné stopy. Predvolene vypnuté.",
   "flows.actionInput.knowledge.answer.knownAt.hint":
     "Zadajte čas vo formáte ISO 8601 alebo časovú pečiatku v milisekundách a vyhľadajte úryvky a fakty známe pracovnému priestoru v danom okamihu.",
-  "flows.actionInput.knowledge.answer.limit.hint": "Najviac úryvkov pre model, predvolene 8.",
+  "flows.actionInput.knowledge.answer.limit.hint": "Maximálny počet úryvkov pre model, predvolene 8.",
   "flows.actionInput.knowledge.answer.person.hint": "ID používateľa alebo e-mailová adresa potvrdená zdrojom.",
   "flows.actionInput.knowledge.entity.get.asOf.hint":
     "Čas platnosti v bitemporálnom grafe vo formáte ISO 8601 alebo v milisekundách od epochy Unix.",
   "flows.actionInput.knowledge.entity.get.id.hint": "Zadajte len ID entity alebo jej typ so zdrojom či subjektom.",
   "flows.actionInput.knowledge.entity.get.knownAt.hint":
     "Čas zápisu v bitemporálnom grafe vo formáte ISO 8601 alebo v milisekundách od epochy Unix.",
-  "flows.actionInput.knowledge.entity.get.principal.hint":
-    "ID člena, skupiny alebo agenta, ktorého entita predstavuje.",
+  "flows.actionInput.knowledge.entity.get.principal.hint": "ID priradeného člena, skupiny alebo agenta.",
   "flows.actionInput.knowledge.entity.get.resource.hint": "Zdroj zastúpený entitou, napr. súbor alebo správa.",
   "flows.actionInput.knowledge.entity.get.type.hint":
     "Pri hľadaní podľa zdroja alebo subjektu zadajte typ entity z ontológie.",
@@ -2799,8 +2803,7 @@ export default {
   "flows.actionInput.knowledge.entity.related.id.hint": "Zadajte len ID entity alebo jej typ so zdrojom či subjektom.",
   "flows.actionInput.knowledge.entity.related.knownAt.hint":
     "Čas zápisu v bitemporálnom grafe vo formáte ISO 8601 alebo v milisekundách od epochy Unix.",
-  "flows.actionInput.knowledge.entity.related.principal.hint":
-    "ID člena, skupiny alebo agenta, ktorého entita predstavuje.",
+  "flows.actionInput.knowledge.entity.related.principal.hint": "ID priradeného člena, skupiny alebo agenta.",
   "flows.actionInput.knowledge.entity.related.relations.hint": "Zobraziť iba vzťahy určených typov z ontológie.",
   "flows.actionInput.knowledge.entity.related.resource.hint": "Zdroj zastúpený entitou, napr. súbor alebo správa.",
   "flows.actionInput.knowledge.entity.related.type.hint":
@@ -2827,7 +2830,7 @@ export default {
     "Na vymazanie údajov na požiadanie môžete priradiť ID používateľa.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "Môžete uviesť doslovný citát zo zdroja.",
   "flows.actionInput.knowledge.fact.record.source.hint":
-    "Ako dôkaz zadajte zdroj v pracovnom priestore, ktorý teraz môžete čítať.",
+    "Ako dôkaz zadajte zdroj v pracovnom priestore, ku ktorému máte prístup na čítanie.",
   "flows.actionInput.knowledge.fact.record.sourceModule.hint": "Môžete uviesť modul deklarujúci zdrojový prostriedok.",
   "flows.actionInput.knowledge.fact.record.sourceTime.hint":
     "Voliteľne vo formáte ISO 8601 alebo v milisekundách od epochy Unix.",
@@ -2838,38 +2841,37 @@ export default {
   "flows.actionInput.knowledge.fact.record.validFrom.hint":
     "Začiatok platnosti. Ak chýba, odvodí sa z textu alebo času zdroja.",
   "flows.actionInput.knowledge.fact.record.validTo.hint":
-    "Koniec platnosti bez tohto okamihu. Zadajte null pre neobmedzenú platnosť.",
+    "Koniec platnosti (bez tohto okamihu). Ak má byť platnosť neobmedzená, zadajte null.",
   "flows.actionInput.knowledge.fact.record.value.hint": "Zadajte čitateľnú hodnotu faktu.",
   "flows.actionInput.knowledge.fact.record.valueJson.hint": "Môžete zadať štruktúrovanú hodnotu JSON.",
   "flows.actionInput.knowledge.facts.list.asOf.hint":
     "Čas platnosti vo formáte ISO 8601 alebo v milisekundách od epochy Unix.",
   "flows.actionInput.knowledge.facts.list.knownAt.hint":
     "Čas zápisu vo formáte ISO 8601 alebo v milisekundách od epochy Unix.",
-  "flows.actionInput.knowledge.graph.context.starter.label": "Identifikátor spúšťacej udalosti",
+  "flows.actionInput.knowledge.graph.context.starter.label": "ID spúšťacej udalosti",
   "flows.actionInput.knowledge.ontology.apply.example.asOf.hint":
     "Čas platnosti v bitemporálnom grafe vo formáte ISO 8601 alebo v milisekundách od epochy Unix.",
   "flows.actionInput.knowledge.ontology.apply.example.id.hint":
     "Zadajte len ID entity alebo jej typ so zdrojom či subjektom.",
   "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint":
     "Čas zápisu v bitemporálnom grafe vo formáte ISO 8601 alebo v milisekundách od epochy Unix.",
-  "flows.actionInput.knowledge.ontology.apply.example.principal.hint":
-    "ID člena, skupiny alebo agenta, ktorého entita predstavuje.",
+  "flows.actionInput.knowledge.ontology.apply.example.principal.hint": "ID priradeného člena, skupiny alebo agenta.",
   "flows.actionInput.knowledge.ontology.apply.example.resource.hint":
     "Zdroj zastúpený entitou, napr. súbor alebo správa.",
   "flows.actionInput.knowledge.ontology.apply.example.type.hint":
     "Pri hľadaní podľa zdroja alebo subjektu zadajte typ entity z ontológie.",
   "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint":
-    "Aktuálny stav predvolene zahŕňa nezverejnené koncepty mapovaní organizácie.",
+    "Aktuálny stav predvolene zahŕňa nepublikované koncepty mapovaní organizácie.",
   "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint":
     "Pri zapnutých návrhoch sa opakujúce sa témy predvolene zahŕňajú ako koncepty uzlov.",
   "flows.actionInput.knowledge.ontology.graph.source.hint":
     "Môžete filtrovať podľa jadra, ID modulu alebo organizácie.",
   "flows.actionInput.knowledge.ontology.graph.version.hint":
-    "Zadajte zverejnenú verziu ontológie. Predvolene sa zobrazia aktuálne pojmy a koncepty.",
+    "Zadajte publikovanú verziu ontológie. Predvolene sa zobrazia aktuálne pojmy a koncepty.",
   "flows.actionInput.knowledge.search.asOf.hint":
     "Zadajte čas vo formáte ISO 8601 alebo časovú pečiatku v milisekundách a vyhľadajte úryvky a fakty platné v danom okamihu.",
   "flows.actionInput.knowledge.search.entity.hint":
-    "Podľa ID entity obmedzte výsledky na príslušný zdroj a jeho podporné pramene.",
+    "Podľa ID entity obmedzte výsledky na príslušný zdroj a jeho podporné zdroje.",
   "flows.actionInput.knowledge.search.entityType.hint": "Vyhľadajte iba úryvky určeného viditeľného typu ontológie.",
   "flows.actionInput.knowledge.search.expandEntities.hint":
     "Na prvú stránku pridajte priamo súvisiace viditeľné stopy. Predvolene vypnuté.",
@@ -2896,7 +2898,7 @@ export default {
   "flows.actionInput.label.actorId": "ID vykonávateľa",
   "flows.actionInput.label.actorUserId": "ID používateľa vykonávajúceho akciu",
   "flows.actionInput.label.add": "Pridať štítky",
-  "flows.actionInput.label.addMinutes": "Minúty na pridanie",
+  "flows.actionInput.label.addMinutes": "Pridať minúty",
   "flows.actionInput.label.address": "Adresa",
   "flows.actionInput.label.addresses": "Zoznam adries",
   "flows.actionInput.label.adjustments": "Úpravy časov rezervácií podľa dátumu",
@@ -3000,11 +3002,11 @@ export default {
   "flows.actionInput.label.bindingId": "ID prepojenia",
   "flows.actionInput.label.bindingRole": "Rola prepojenia",
   "flows.actionInput.label.bindings": "Zoznam prepojení",
-  "flows.actionInput.label.bio": "Popis",
+  "flows.actionInput.label.bio": "Krátky profil",
   "flows.actionInput.label.birthday": "Narodeniny",
   "flows.actionInput.label.blockers": "Prekážky",
   "flows.actionInput.label.blocks": "Bloky obsahu",
-  "flows.actionInput.label.body": "Telo textu",
+  "flows.actionInput.label.body": "Hlavný text",
   "flows.actionInput.label.bold": "Tučné",
   "flows.actionInput.label.booking": "Rezervácia",
   "flows.actionInput.label.breakerState": "Stav ističa",
@@ -3017,13 +3019,13 @@ export default {
   "flows.actionInput.label.bullets": "Odrážky",
   "flows.actionInput.label.businessCalendar": "Pracovný kalendár",
   "flows.actionInput.label.busy": "Obsadené",
-  "flows.actionInput.label.by": "Rozhodnutie vydal",
+  "flows.actionInput.label.by": "Rozhodujúca osoba",
   "flows.actionInput.label.byDepartment": "Zoskupiť podľa oddelenia",
   "flows.actionInput.label.cadence": "Frekvencia",
   "flows.actionInput.label.calculationLocale": "Miestne nastavenia výpočtov",
   "flows.actionInput.label.calculationTimeZone": "Časové pásmo výpočtov",
   "flows.actionInput.label.calendar": "Kalendár",
-  "flows.actionInput.label.calendarEvent": "Udalosti v kalendári",
+  "flows.actionInput.label.calendarEvent": "Udalosť v kalendári",
   "flows.actionInput.label.calendarId": "ID kalendára",
   "flows.actionInput.label.calendars": "Zoznam kalendárov",
   "flows.actionInput.label.call": "Hovor",
@@ -3055,7 +3057,7 @@ export default {
   "flows.actionInput.label.choiceIndices": "Indexy možností",
   "flows.actionInput.label.choices": "Možnosti",
   "flows.actionInput.label.chosenOptionIndex": "Index vybratej možnosti",
-  "flows.actionInput.label.citations": "Odkazy",
+  "flows.actionInput.label.citations": "Citácie",
   "flows.actionInput.label.clearConversation": "Vymazať históriu konverzácie",
   "flows.actionInput.label.clearDueDate": "Vymazať termín",
   "flows.actionInput.label.clearOwner": "Odstrániť zodpovednú osobu",
@@ -3083,7 +3085,7 @@ export default {
   "flows.actionInput.label.conferencing": "Spôsob stretnutia",
   "flows.actionInput.label.confidence": "Miera istoty",
   "flows.actionInput.label.confirm": "Potvrdiť",
-  "flows.actionInput.label.confirmRepair": "Zverejniť, aj keď treba opraviť prepojenie",
+  "flows.actionInput.label.confirmRepair": "Publikovať, aj keď treba opraviť prepojenie",
   "flows.actionInput.label.confirmationMethod": "Spôsob potvrdenia",
   "flows.actionInput.label.confirmed": "Potvrdené",
   "flows.actionInput.label.confirmedUserId": "ID potvrdeného používateľa",
@@ -3117,7 +3119,7 @@ export default {
   "flows.actionInput.label.correlationId": "ID korelácie",
   "flows.actionInput.label.cost": "Náklady",
   "flows.actionInput.label.costOfDelay": "Náklady na oneskorenie",
-  "flows.actionInput.label.count": "Množstvo",
+  "flows.actionInput.label.count": "Počet",
   "flows.actionInput.label.countdownSeconds": "Odpočítavanie (sekundy)",
   "flows.actionInput.label.country": "Krajina alebo región",
   "flows.actionInput.label.create": "Vytvoriť teraz",
@@ -3157,7 +3159,7 @@ export default {
   "flows.actionInput.label.decisionTypeIds": "Zoznam ID typov rozhodnutí",
   "flows.actionInput.label.decisions": "Zoznam rozhodnutí",
   "flows.actionInput.label.declineMessage": "Správa o odmietnutí",
-  "flows.actionInput.label.default": "Predvolené",
+  "flows.actionInput.label.default": "Predvolená hodnota",
   "flows.actionInput.label.defaultAudience": "Predvolené publikum",
   "flows.actionInput.label.defaultAudienceRole": "Rola predvoleného publika",
   "flows.actionInput.label.defaultDepartmentIds": "ID predvolených oddelení",
@@ -3179,9 +3181,9 @@ export default {
   "flows.actionInput.label.dependsOnIds": "ID závislostí",
   "flows.actionInput.label.depth": "Hĺbka",
   "flows.actionInput.label.derivedFrom": "Zdroj",
-  "flows.actionInput.label.description": "Popis",
-  "flows.actionInput.label.descriptionFormat": "Formát popisu",
-  "flows.actionInput.label.descriptionLines": "Riadky popisu",
+  "flows.actionInput.label.description": "Opis",
+  "flows.actionInput.label.descriptionFormat": "Formát opisu",
+  "flows.actionInput.label.descriptionLines": "Riadky opisu",
   "flows.actionInput.label.desktopKinds": "Typy upozornení na ploche",
   "flows.actionInput.label.destination": "Cieľ",
   "flows.actionInput.label.destinationFolderId": "ID cieľového priečinka",
@@ -3208,13 +3210,13 @@ export default {
   "flows.actionInput.label.draftComment": "Pridať navrhovaný komentár ku kontrole",
   "flows.actionInput.label.draftedByModel": "Koncept vytvorený modelom",
   "flows.actionInput.label.driftSummary": "Súhrn odchýlok",
-  "flows.actionInput.label.driveFile": "Súbory na Disku",
-  "flows.actionInput.label.driveFileId": "ID súboru na disku",
+  "flows.actionInput.label.driveFile": "Súbor na Disku",
+  "flows.actionInput.label.driveFileId": "ID súboru na Disku",
   "flows.actionInput.label.driver": "Subjekt riadiaci proces",
   "flows.actionInput.label.driverKind": "Typ riadiaceho subjektu",
   "flows.actionInput.label.driverName": "Názov riadiaceho subjektu",
   "flows.actionInput.label.driverSystemName": "Názov riadiaceho systému",
-  "flows.actionInput.label.dst": "Spracovanie zmeny času",
+  "flows.actionInput.label.dst": "Spracovanie letného času",
   "flows.actionInput.label.due": "Termín",
   "flows.actionInput.label.dueAt": "Termín",
   "flows.actionInput.label.dueDate": "Termín",
@@ -3223,7 +3225,7 @@ export default {
   "flows.actionInput.label.duplicate": "Kopírovať",
   "flows.actionInput.label.duplicateVersion": "Číslo verzie duplicitného kontaktu",
   "flows.actionInput.label.duration": "Trvanie",
-  "flows.actionInput.label.durationMinutes": "Minúty",
+  "flows.actionInput.label.durationMinutes": "Trvanie (minúty)",
   "flows.actionInput.label.durationMs": "Trvanie (ms)",
   "flows.actionInput.label.durationSeconds": "Trvanie (sekundy)",
   "flows.actionInput.label.duties": "Povinnosti",
@@ -3231,12 +3233,12 @@ export default {
   "flows.actionInput.label.edit": "Upraviť",
   "flows.actionInput.label.edited": "Upravené",
   "flows.actionInput.label.editedByUser": "ID editora",
-  "flows.actionInput.label.editorsPublish": "Povoliť editorom zverejňovanie",
+  "flows.actionInput.label.editorsPublish": "Povoliť editorom publikovanie",
   "flows.actionInput.label.edits": "Úpravy",
   "flows.actionInput.label.effect": "Účinok akcie",
   "flows.actionInput.label.effectiveAt": "Čas nadobudnutia účinnosti",
   "flows.actionInput.label.effectiveFrom": "Platí od",
-  "flows.actionInput.label.effectiveUntil": "Dátum skončenia platnosti",
+  "flows.actionInput.label.effectiveUntil": "Platí do",
   "flows.actionInput.label.element": "Prvok",
   "flows.actionInput.label.elementId": "ID prvku",
   "flows.actionInput.label.elevateToP0Hours": "Počet hodín vopred na zvýšenie naliehavosti",
@@ -3275,7 +3277,7 @@ export default {
   "flows.actionInput.label.evidence": "Dôkazy",
   "flows.actionInput.label.evidenceId": "ID dôkazu",
   "flows.actionInput.label.exact": "Presné znenie citácie",
-  "flows.actionInput.label.example": "Ukážka",
+  "flows.actionInput.label.example": "Príklad",
   "flows.actionInput.label.exceptionReason": "Dôvod výnimky",
   "flows.actionInput.label.exceptionScope": "Rozsah výnimky",
   "flows.actionInput.label.exceptions": "Zoznam výnimočných dní",
@@ -3297,12 +3299,12 @@ export default {
   "flows.actionInput.label.expectedVersions": "Zoznam očakávaných verzií",
   "flows.actionInput.label.expectedWorkspace": "Očakávaný pracovný priestor",
   "flows.actionInput.label.expiresAt": "Čas uplynutia platnosti",
-  "flows.actionInput.label.explanation": "Popis",
+  "flows.actionInput.label.explanation": "Vysvetlenie",
   "flows.actionInput.label.exportToDoc": "Exportovať do dokumentu",
   "flows.actionInput.label.extend": "Predĺžiť",
   "flows.actionInput.label.extensions": "Rozšírenia",
   "flows.actionInput.label.externalAccountLabel": "Názov externého účtu",
-  "flows.actionInput.label.externalRecord": "Externé záznamy",
+  "flows.actionInput.label.externalRecord": "Externý záznam",
   "flows.actionInput.label.externalRecords": "Zoznam externých záznamov",
   "flows.actionInput.label.extraFields": "Ďalšie polia",
   "flows.actionInput.label.extracted": "Extrahované modelom",
@@ -3331,7 +3333,7 @@ export default {
   "flows.actionInput.label.filename": "Názov súboru",
   "flows.actionInput.label.files": "Súbory",
   "flows.actionInput.label.filledBy": "Obsah na automatické vyplnenie",
-  "flows.actionInput.label.filter": "Filtre",
+  "flows.actionInput.label.filter": "Filter",
   "flows.actionInput.label.filters": "Zoznam podmienok filtra",
   "flows.actionInput.label.find": "Hľadaný text",
   "flows.actionInput.label.findingId": "ID zistenia",
@@ -3356,7 +3358,7 @@ export default {
   "flows.actionInput.label.format": "Formát",
   "flows.actionInput.label.formatLocale": "Oblasť formátovania",
   "flows.actionInput.label.formatted": "Formátovaná adresa",
-  "flows.actionInput.label.formula": "Vzorce",
+  "flows.actionInput.label.formula": "Vzorec",
   "flows.actionInput.label.formulasChanged": "Počet zmenených vzorcov",
   "flows.actionInput.label.free": "Voľné",
   "flows.actionInput.label.frequency": "Frekvencia",
@@ -3419,7 +3421,7 @@ export default {
   "flows.actionInput.label.id": "ID",
   "flows.actionInput.label.ids": "Zoznam ID",
   "flows.actionInput.label.idsOnly": "Vrátiť iba ID",
-  "flows.actionInput.label.ifUnanswered": "Iba ak nebolo odpovedané",
+  "flows.actionInput.label.ifUnanswered": "Ak zostane bez odpovede",
   "flows.actionInput.label.image": "Obrázok",
   "flows.actionInput.label.imageKey": "Kľúč obrázka",
   "flows.actionInput.label.imap": "Nastavenia IMAP",
@@ -3468,7 +3470,7 @@ export default {
   "flows.actionInput.label.instruction": "Pokyn",
   "flows.actionInput.label.instructions": "Pokyny",
   "flows.actionInput.label.interpretation": "Počúvať tlmočenie",
-  "flows.actionInput.label.intro": "Popis",
+  "flows.actionInput.label.intro": "Úvod",
   "flows.actionInput.label.invitation": "Pozvánka",
   "flows.actionInput.label.invited": "Povoliť pozvaným priamy vstup",
   "flows.actionInput.label.invitees": "Pozvaní",
@@ -3498,8 +3500,8 @@ export default {
   "flows.actionInput.label.language": "Jazyk",
   "flows.actionInput.label.languages": "Zoznam jazykov",
   "flows.actionInput.label.lastResponsibleMomentAt": "Najneskorší termín rozhodnutia",
-  "flows.actionInput.label.lastSeenAt": "Čas posledného pozorovania",
-  "flows.actionInput.label.lastSeenStatus": "Posledný pozorovaný stav",
+  "flows.actionInput.label.lastSeenAt": "Čas posledného zobrazenia",
+  "flows.actionInput.label.lastSeenStatus": "Stav pri poslednom zobrazení",
   "flows.actionInput.label.latencyMs": "Oneskorenie (ms)",
   "flows.actionInput.label.layout": "Rozloženie",
   "flows.actionInput.label.layoutBlocks": "Bloky rozloženia",
@@ -3532,7 +3534,7 @@ export default {
   "flows.actionInput.label.locale": "Jazyk rozhrania",
   "flows.actionInput.label.locality": "Mesto",
   "flows.actionInput.label.location": "Miesto",
-  "flows.actionInput.label.lockOnPublish": "Zamknúť pri zverejnení",
+  "flows.actionInput.label.lockOnPublish": "Zamknúť pri publikovaní",
   "flows.actionInput.label.lockOnRequest": "Zamknúť pri odoslaní žiadosti",
   "flows.actionInput.label.lockRecords": "Zamknúť záznamy",
   "flows.actionInput.label.locked": "Uzamknuté",
@@ -3564,7 +3566,7 @@ export default {
   "flows.actionInput.label.members": "Zoznam členov",
   "flows.actionInput.label.membersCanEdit": "Povoliť členom úpravy",
   "flows.actionInput.label.membersMayAdd": "Povoliť členom pridávať ďalšie osoby",
-  "flows.actionInput.label.mention": "Zmienky",
+  "flows.actionInput.label.mention": "Zmienka",
   "flows.actionInput.label.mentions": "Zoznam zmienok",
   "flows.actionInput.label.message": "Správa",
   "flows.actionInput.label.messageId": "ID správy",
@@ -3761,9 +3763,9 @@ export default {
   "flows.actionInput.label.publicAccess": "Verejný prístup",
   "flows.actionInput.label.publicId": "Verejné ID",
   "flows.actionInput.label.publication": "Ukážka nastavení publikovania",
-  "flows.actionInput.label.publish": "Zverejniť",
-  "flows.actionInput.label.publishApproval": "Schválenie zverejnenia",
-  "flows.actionInput.label.publishing": "Nastavenia zverejnenia",
+  "flows.actionInput.label.publish": "Publikovať",
+  "flows.actionInput.label.publishApproval": "Schválenie publikovania",
+  "flows.actionInput.label.publishing": "Nastavenia publikovania",
   "flows.actionInput.label.purpose": "Účel",
   "flows.actionInput.label.push": "Push notifikácie",
   "flows.actionInput.label.put": "Zápis",
@@ -3802,7 +3804,7 @@ export default {
   "flows.actionInput.label.reasons": "Zoznam dôvodov",
   "flows.actionInput.label.receipt": "Potvrdenie o dokončení",
   "flows.actionInput.label.recent": "Nedávne záznamy",
-  "flows.actionInput.label.recipient": "Príjemcovia",
+  "flows.actionInput.label.recipient": "Príjemca",
   "flows.actionInput.label.recipientUserId": "ID príjemcu",
   "flows.actionInput.label.recipients": "Zoznam príjemcov",
   "flows.actionInput.label.recommendation": "Odporúčanie",
@@ -3814,7 +3816,7 @@ export default {
   "flows.actionInput.label.records": "Zoznam záznamov",
   "flows.actionInput.label.recurrence": "Pravidlo opakovania",
   "flows.actionInput.label.recurrenceId": "ID výskytu",
-  "flows.actionInput.label.ref": "Odkazy",
+  "flows.actionInput.label.ref": "Odkaz",
   "flows.actionInput.label.refresh": "Obnoviť",
   "flows.actionInput.label.region": "Región",
   "flows.actionInput.label.regionalDutiesConfirmed": "Regionálne povinnosti potvrdené",
@@ -3824,7 +3826,7 @@ export default {
   "flows.actionInput.label.relations": "Vzťahy",
   "flows.actionInput.label.release": "Vydanie",
   "flows.actionInput.label.releaseId": "ID vydania",
-  "flows.actionInput.label.releaseNow": "Ihneď zverejniť známku",
+  "flows.actionInput.label.releaseNow": "Ihneď zverejniť hodnotenie",
   "flows.actionInput.label.remindAfterMinutes": "Počet minút od začiatku do pripomenutia",
   "flows.actionInput.label.remindInPrivate": "Pripomenúť súkromne",
   "flows.actionInput.label.reminderMinutes": "Koľko minút vopred pripomenúť",
@@ -3886,11 +3888,11 @@ export default {
   "flows.actionInput.label.routing": "Smerovanie",
   "flows.actionInput.label.row": "Číslo riadka",
   "flows.actionInput.label.rowLimit": "Maximálny počet riadkov",
-  "flows.actionInput.label.rows": "Riadok",
+  "flows.actionInput.label.rows": "Riadky",
   "flows.actionInput.label.rowsAdded": "Pridané riadky",
   "flows.actionInput.label.rowsChanged": "Zmenené riadky",
   "flows.actionInput.label.rowsRemoved": "Odstránené riadky",
-  "flows.actionInput.label.rule": "Pravidlá",
+  "flows.actionInput.label.rule": "Pravidlo",
   "flows.actionInput.label.rules": "Zoznam pravidiel",
   "flows.actionInput.label.rulesText": "Text pravidiel",
   "flows.actionInput.label.ruling": "Rozhodnutie",
@@ -3912,7 +3914,7 @@ export default {
   "flows.actionInput.label.screen": "Obrazovka",
   "flows.actionInput.label.screenshotDataUrl": "URL údajov snímky obrazovky",
   "flows.actionInput.label.screenshotEdited": "Snímka obrazovky upravená",
-  "flows.actionInput.label.script": "Text komentára",
+  "flows.actionInput.label.script": "Scenár",
   "flows.actionInput.label.search": "Hľadať",
   "flows.actionInput.label.searchIndexing": "Povoliť indexovanie vyhľadávačmi",
   "flows.actionInput.label.secondLevelLinks": "Odkazy druhej úrovne",
@@ -3936,7 +3938,7 @@ export default {
   "flows.actionInput.label.send": "Odoslať",
   "flows.actionInput.label.sendAs": "Povoliť odosielanie v mene tejto schránky",
   "flows.actionInput.label.sendPairedText": "Odoslať aj prepojený text",
-  "flows.actionInput.label.sender": "Od",
+  "flows.actionInput.label.sender": "Odosielateľ",
   "flows.actionInput.label.sensitivityLabelId": "ID označenia citlivosti",
   "flows.actionInput.label.sensitivityLabels": "Označenia citlivosti",
   "flows.actionInput.label.series": "Použiť na celú sériu stretnutí",
@@ -3967,10 +3969,10 @@ export default {
   "flows.actionInput.label.simulatedLatencyMs": "Simulované oneskorenie (ms)",
   "flows.actionInput.label.simulatedOutcome": "Simulovaný výsledok",
   "flows.actionInput.label.sinceMs": "Čas začiatku (ms)",
-  "flows.actionInput.label.site": "Webové lokality",
+  "flows.actionInput.label.site": "Web",
   "flows.actionInput.label.siteName": "Názov webu",
   "flows.actionInput.label.size": "Veľkosť",
-  "flows.actionInput.label.skill": "Zručnosti",
+  "flows.actionInput.label.skill": "Zručnosť",
   "flows.actionInput.label.skillId": "ID zručnosti",
   "flows.actionInput.label.skills": "Zoznam zručností",
   "flows.actionInput.label.skip": "Preskočiť",
@@ -4037,7 +4039,7 @@ export default {
   "flows.actionInput.label.states": "Zoznam stavov",
   "flows.actionInput.label.status": "Stav",
   "flows.actionInput.label.statuses": "Zoznam stavov",
-  "flows.actionInput.label.step": "Kroky",
+  "flows.actionInput.label.step": "Krok",
   "flows.actionInput.label.stepId": "ID kroku",
   "flows.actionInput.label.stepKey": "Kľúč kroku",
   "flows.actionInput.label.stepOrder": "Poradie krokov",
@@ -4165,7 +4167,7 @@ export default {
   "flows.actionInput.label.userId": "ID používateľa",
   "flows.actionInput.label.userIds": "Zoznam ID používateľov",
   "flows.actionInput.label.userWriteEnabled": "Povoliť používateľovi zápis",
-  "flows.actionInput.label.username": "Meno používateľa",
+  "flows.actionInput.label.username": "Používateľské meno",
   "flows.actionInput.label.users": "Zoznam používateľov",
   "flows.actionInput.label.validFrom": "Platí od",
   "flows.actionInput.label.validTo": "Platí do",
@@ -4174,8 +4176,8 @@ export default {
   "flows.actionInput.label.valueJson": "Hodnota JSON",
   "flows.actionInput.label.values": "Zoznam hodnôt",
   "flows.actionInput.label.vcard": "Elektronická vizitka (vCard)",
-  "flows.actionInput.label.verdict": "Hodnotenie",
-  "flows.actionInput.label.verify": "Overiť pripojenie",
+  "flows.actionInput.label.verdict": "Záver",
+  "flows.actionInput.label.verify": "Overiť",
   "flows.actionInput.label.version": "Verzia",
   "flows.actionInput.label.versionNumber": "Číslo verzie",
   "flows.actionInput.label.via": "Kanál",
@@ -4184,7 +4186,7 @@ export default {
   "flows.actionInput.label.viewOnly": "Iba na zobrazenie",
   "flows.actionInput.label.viewState": "Stav zobrazenia",
   "flows.actionInput.label.viewport": "Viditeľná oblasť",
-  "flows.actionInput.label.visibility": "Viditeľné pre",
+  "flows.actionInput.label.visibility": "Viditeľnosť",
   "flows.actionInput.label.visible": "Viditeľné",
   "flows.actionInput.label.voice": "Hlas",
   "flows.actionInput.label.voipToken": "Token VoIP",
@@ -4212,7 +4214,7 @@ export default {
   "flows.actionInput.label.with": "Verzia na porovnanie",
   "flows.actionInput.label.without": "Kľúčové slová na vylúčenie",
   "flows.actionInput.label.withoutNotifying": "Neposielať oznámenia",
-  "flows.actionInput.label.words": "Kľúčové slová vyhľadávania",
+  "flows.actionInput.label.words": "Hľadané kľúčové slová",
   "flows.actionInput.label.working": "Prebieha spracovanie",
   "flows.actionInput.label.workingDays": "Pracovné dni",
   "flows.actionInput.label.workspace": "Pracovný priestor",
@@ -4237,7 +4239,7 @@ export default {
   "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
     "Zadajte časové pásmo IANA, napríklad UTC alebo Asia/Tokyo.",
   "flows.actionInput.mail.access.policy.get.enforce.hint":
-    "Po zapnutí odmietne prístup, ak správca vypol vybraný protokol.",
+    "Po zapnutí odmietne prístup, ak správca zakázal vybraný protokol.",
   "flows.actionInput.mail.access.policy.get.mailbox.hint":
     "Adresu schránky môžete použiť ako používateľské meno pripojenia.",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "Môžete určiť protokol na kontrolu prístupu.",
@@ -4245,7 +4247,7 @@ export default {
   "flows.actionInput.mail.account.imap.add.imap.hint": "Nastavenia servera prichádzajúcej pošty IMAP.",
   "flows.actionInput.mail.account.imap.add.imap.host.hint": "Zadajte názov hostiteľa servera povolený organizáciou.",
   "flows.actionInput.mail.account.imap.add.imap.port.hint":
-    "993 pre IMAP cez TLS, 465 pre SMTP cez TLS, 587 pre SMTP s STARTTLS.",
+    "993 pre IMAP cez TLS, 465 pre SMTP cez TLS, 587 pre SMTP so STARTTLS.",
   "flows.actionInput.mail.account.imap.add.imap.security.hint":
     "Vyberte TLS alebo STARTTLS. Bez šifrovania iba pre server na počítači pracovného priestoru.",
   "flows.actionInput.mail.account.imap.add.name.hint": "Názov v ponuke schránok.",
@@ -4254,7 +4256,7 @@ export default {
   "flows.actionInput.mail.account.imap.add.smtp.hint": "Nastavenia servera odchádzajúcej pošty SMTP.",
   "flows.actionInput.mail.account.imap.add.smtp.host.hint": "Zadajte názov hostiteľa servera povolený organizáciou.",
   "flows.actionInput.mail.account.imap.add.smtp.port.hint":
-    "993 pre IMAP cez TLS, 465 pre SMTP cez TLS, 587 pre SMTP s STARTTLS.",
+    "993 pre IMAP cez TLS, 465 pre SMTP cez TLS, 587 pre SMTP so STARTTLS.",
   "flows.actionInput.mail.account.imap.add.smtp.security.hint":
     "Vyberte TLS alebo STARTTLS. Bez šifrovania iba pre server na počítači pracovného priestoru.",
   "flows.actionInput.mail.account.imap.add.user.hint":
@@ -4262,13 +4264,14 @@ export default {
   "flows.actionInput.mail.account.remove.address.hint": "Adresa pripojenej schránky.",
   "flows.actionInput.mail.account.shared.add.address.hint": "Zadajte adresu zdieľanej alebo delegovanej schránky.",
   "flows.actionInput.mail.account.shared.add.mailbox.hint":
-    "Do zdieľanej alebo delegovanej schránky vstúpte cez vlastnú pripojenú schránku Microsoft 365 alebo Gmail.",
+    "K zdieľanej alebo delegovanej schránke pristupujte cez svoju pripojenú schránku Microsoft 365 alebo Gmail.",
   "flows.actionInput.mail.account.shared.add.name.hint": "Názov v ponuke schránok.",
   "flows.actionInput.mail.account.shared.find.mailbox.hint":
-    "Do zdieľaných schránok vstúpte cez vlastnú pripojenú schránku Microsoft 365.",
-  "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "Ak je nastavený konektor CRM, použiť aktuálne údaje CRM.",
+    "K zdieľaným schránkam pristupujte cez svoju pripojenú schránku Microsoft 365.",
+  "flows.actionInput.mail.ai.ask.includeCrmContext.hint":
+    "Ak je nastavený konektor CRM, použijú sa aktuálne údaje z CRM.",
   "flows.actionInput.mail.ai.ask.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.ai.ask.message.hint":
     "ID otvorenej správy obmedzí otázky na dané vlákno. Predvolene sa prehľadáva dostupná schránka.",
   "flows.actionInput.mail.ai.ask.question.hint":
@@ -4283,12 +4286,12 @@ export default {
   "flows.actionInput.mail.ai.crm.context.query.hint": "Zadajte hľadané výrazy pre CRM.",
   "flows.actionInput.mail.ai.draft.action.hint":
     "Predvolene vytvoriť koncept. Môžete tiež text sformalizovať, rozvinúť, skrátiť alebo vyladiť štýl.",
-  "flows.actionInput.mail.ai.draft.action.option.draft": "Koncept",
+  "flows.actionInput.mail.ai.draft.action.option.draft": "Vytvoriť koncept",
   "flows.actionInput.mail.ai.draft.body.hint": "Na úpravu zadajte telo existujúceho konceptu ako obyčajný text.",
   "flows.actionInput.mail.ai.draft.includeCrmContext.hint":
     "Vyhľadať informácie o príjemcoch cez konektor CRM pracovného priestoru.",
   "flows.actionInput.mail.ai.draft.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.ai.draft.prompt.hint": "Opíšte, čo napísať alebo ako upraviť koncept.",
   "flows.actionInput.mail.ai.draft.recipients.hint":
     "Pri zapnutom vyhľadávaní v CRM môžete hľadať podľa adries príjemcov.",
@@ -4300,23 +4303,23 @@ export default {
     "Po nastavení konektora CRM sa predvolene používajú aktuálne údaje účastníkov vlákna.",
   "flows.actionInput.mail.ai.reply.instructions.hint": "Môžete zadať pokyny k odpovedi.",
   "flows.actionInput.mail.ai.reply.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.ai.reply.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.ai.reply.mode.hint":
     "Predvolene 3 rýchle návrhy. Môžete tiež vytvoriť alebo upraviť odpoveď.",
-  "flows.actionInput.mail.ai.reply.mode.option.draft": "Koncept",
+  "flows.actionInput.mail.ai.reply.mode.option.draft": "Vytvoriť koncept",
   "flows.actionInput.mail.ai.reply.saveDraft.hint": "Uložiť odpoveď do konceptov bez odoslania.",
   "flows.actionInput.mail.ai.reply.tone.hint": "Môžete zadať tón odpovede.",
   "flows.actionInput.mail.ai.summarize.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.ai.summarize.maxBullets.hint": "Predvolene najviac 5 bodov v súhrne.",
   "flows.actionInput.mail.ai.summarize.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.ai.times.suggest.daysAhead.hint":
     "Predvolene hľadá voľné termíny v pracovnom čase počas nasledujúcich 5 dní.",
   "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint":
-    "Stretnutie trvá predvolene 30 minút alebo podľa údajov z vlákna.",
+    "Predvolená dĺžka stretnutia je 30 minút alebo sa určí podľa vlákna.",
   "flows.actionInput.mail.ai.times.suggest.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.ai.times.suggest.maxSlots.hint": "Predvolene navrhne najviac 3 termíny.",
   "flows.actionInput.mail.ai.times.suggest.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.ai.times.suggest.timeZone.hint":
@@ -4324,7 +4327,7 @@ export default {
   "flows.actionInput.mail.ai.times.suggest.title.hint": "Môžete nahradiť názov stretnutia odvodený z vlákna.",
   "flows.actionInput.mail.alias.list.mailbox.hint": "Aliasy môžete filtrovať podľa adresy hlavnej schránky.",
   "flows.actionInput.mail.anchor.resolve.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.anchor.resolve.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.anchor.resolve.mimePart.hint":
     "Identifikátor časti MIME správy, napr. text/plain alebo text/html.",
@@ -4339,25 +4342,26 @@ export default {
     "Pozícia prvého bajtu na čítanie, počítaná od 0. Zadajte aj dĺžku.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "Zadajte blobId prílohy vo vlákne správ.",
   "flows.actionInput.mail.attachment.get.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.attachment.get.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.attachment.get.part.hint":
-    "Pri priloženej správe .eml alebo .msg z Outlooku uveďte polohu vloženého súboru z ukážky.",
+    "Pri priloženej správe .eml alebo .msg z Outlooku uveďte umiestnenie vloženého súboru z ukážky.",
   "flows.actionInput.mail.attachment.get.part.label": "Umiestnenie vloženej prílohy",
   "flows.actionInput.mail.attachment.preview.attachment.hint": "Zadajte blobId prílohy vo vlákne správ.",
   "flows.actionInput.mail.attachment.preview.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.attachment.preview.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
-  "flows.actionInput.mail.bulk.send.attachments.hint": "Ku každej prispôsobenej správe môžete priložiť rovnaké súbory.",
+  "flows.actionInput.mail.bulk.send.attachments.hint":
+    "Ku každej prispôsobenej správe môžete priložiť rovnaké prílohy.",
   "flows.actionInput.mail.bulk.send.draft.hint":
     "Vyberte koncept v schránke odosielateľa na skopírovanie príloh. Koncept možno použiť znova.",
   "flows.actionInput.mail.bulk.send.keep.hint": "Súbory konceptu na priloženie určite podľa blobId. Predvolene všetky.",
   "flows.actionInput.mail.bulk.send.keep.itemHint": "Zadajte blobId prílohy vo vlákne správ.",
-  "flows.actionInput.mail.bulk.send.keep.label": "Prílohy na zachovanie",
+  "flows.actionInput.mail.bulk.send.keep.label": "Prílohy na ponechanie",
   "flows.actionInput.mail.bulk.send.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.bulk.send.messages.hint":
-    "Vyberte čitateľné správy z tej istej schránky a priložte ich celé ako súbory .eml.",
+    "Vyberte správy z tej istej schránky, ktoré máte oprávnenie čítať, a priložte ich celé ako súbory .eml.",
   "flows.actionInput.mail.bulk.send.messages.itemHint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.bulk.send.messages.label": "Správy na priloženie",
   "flows.actionInput.mail.bulk.send.recipients.hint": "Zadajte príjemcov a polia šablóny pre každého z nich.",
@@ -4373,22 +4377,22 @@ export default {
     "Pevný text pridaný po prispôsobení, napr. názvy súborov z Disku a odkazy.",
   "flows.actionInput.mail.card.check.file.hint": "ID súboru na Disku.",
   "flows.actionInput.mail.card.check.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.card.check.recipients.hint": "Zahŕňa príjemcov v poliach Komu, Kópia a Skrytá kópia.",
   "flows.actionInput.mail.card.check.recipients.itemHint": "Zadajte e-mailovú adresu.",
   "flows.actionInput.mail.delivery.get.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
-  "flows.actionInput.mail.delivery.get.message.hint": "ID odoslanej správy vo výsledkoch vyhľadávania.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
+  "flows.actionInput.mail.delivery.get.message.hint": "ID odoslanej správy z výsledkov vyhľadávania.",
   "flows.actionInput.mail.draft.discard.draft.hint":
     "Získajte ID konceptu z výsledku uloženia alebo vyhľadania konceptov.",
   "flows.actionInput.mail.draft.discard.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.draft.get.draft.hint": "Získajte ID konceptu z výsledku uloženia alebo vyhľadania konceptov.",
   "flows.actionInput.mail.draft.get.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.draft.proofread.body.hint": "Zadajte celé telo na kontrolu bez hlavičiek a príloh.",
   "flows.actionInput.mail.draft.proofread.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.draft.save.attachments.hint":
     "Prílohy spolu do 25 MB. Súbory .eml a .msg z Outlooku sa odošlú bez zmien.",
   "flows.actionInput.mail.draft.save.attachments.item.content.hint": "Zadajte obsah súboru v Base64.",
@@ -4404,11 +4408,11 @@ export default {
     "Voliteľné telo HTML. Server ho vyčistí a uloží s obyčajným textom vo viacdielnej správe.",
   "flows.actionInput.mail.draft.save.keep.hint": "Ponechané prílohy konceptu určite podľa blobId. Predvolene všetky.",
   "flows.actionInput.mail.draft.save.keep.itemHint": "Zadajte blobId prílohy vo vlákne správ.",
-  "flows.actionInput.mail.draft.save.keep.label": "Prílohy na zachovanie",
+  "flows.actionInput.mail.draft.save.keep.label": "Prílohy na ponechanie",
   "flows.actionInput.mail.draft.save.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.draft.save.messages.hint":
-    "Vyberte čitateľné správy z tej istej schránky a priložte ich celé ako súbory .eml.",
+    "Vyberte správy z tej istej schránky, ktoré máte oprávnenie čítať, a priložte ich celé ako súbory .eml.",
   "flows.actionInput.mail.draft.save.messages.itemHint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.draft.save.messages.label": "Správy na priloženie",
   "flows.actionInput.mail.draft.save.reply.hint": "Pri vytváraní konceptu odpovede zadajte pôvodnú správu.",
@@ -4421,17 +4425,17 @@ export default {
     "Získajte ID konceptu z výsledku uloženia alebo vyhľadania konceptov.",
   "flows.actionInput.mail.draft.send.groupFrom.label": "Identita odosielateľa skupiny",
   "flows.actionInput.mail.draft.send.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.draft.send.send.hint":
-    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí času použite rovnaké ID, aby sa správa neodoslala dvakrát.",
+    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí časového limitu použite rovnaké ID, aby sa správa neodoslala dvakrát.",
   "flows.actionInput.mail.draft.send.undo.hint":
-    "Ponechá čas na zrušenie odoslania (predvolene 15 sekúnd) a vráti termín a úlohu. Postupy organizácie odosielajú ihneď.",
+    "Ponechá čas na zrušenie odoslania (predvolene 15 sekúnd) a vráti termín a úlohu. Toky organizácie odosielajú ihneď.",
   "flows.actionInput.mail.draft.suggest.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
-  "flows.actionInput.mail.draft.suggest.prompt.hint": "Zadajte pokyny pre model písania organizácie.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
+  "flows.actionInput.mail.draft.suggest.prompt.hint": "Zadajte pokyny pre model na písanie v organizácii.",
   "flows.actionInput.mail.external.sync.mailbox.hint": "Adresa pripojenej externej schránky na synchronizáciu.",
   "flows.actionInput.mail.folder.list.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.import.personal.job.cancel.jobId.hint": "ID úlohy importu osobnej pošty na zrušenie.",
   "flows.actionInput.mail.import.personal.job.get.jobId.hint": "ID úlohy importu osobnej pošty.",
   "flows.actionInput.mail.import.personal.job.start.content.hint":
@@ -4451,7 +4455,7 @@ export default {
     "Heslo IMAP sa okamžite zašifruje, nikdy sa nevracia ani nezapisuje do denníka.",
   "flows.actionInput.mail.import.personal.job.start.port.hint": "Zadajte zdrojový port IMAP.",
   "flows.actionInput.mail.import.personal.job.start.provider.hint":
-    "Môžete vybrať predvoľbu Gmail, Microsoft alebo všeobecné IMAP.",
+    "Môžete vybrať predvoľbu Gmail, Microsoft alebo všeobecný IMAP.",
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "Predvolene sa spustí ihneď.",
   "flows.actionInput.mail.import.personal.job.start.security.hint":
     "Vyberte TLS alebo STARTTLS. Bez šifrovania len pre adresy spätnej slučky v testovacom režime.",
@@ -4466,17 +4470,17 @@ export default {
   "flows.actionInput.mail.import.personal.job.start.token.hint":
     "Token OAuth pre IMAP sa okamžite zašifruje, nikdy sa nevracia ani nezapisuje do denníka.",
   "flows.actionInput.mail.label.create.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.label.create.name.hint": "Názov štítka s dĺžkou 1 až 200 znakov.",
   "flows.actionInput.mail.label.delete.label.hint": "Získajte ID štítka zo zoznamu priečinkov.",
   "flows.actionInput.mail.label.delete.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.label.rename.label.hint": "Získajte ID štítka zo zoznamu priečinkov.",
   "flows.actionInput.mail.label.rename.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.label.rename.name.hint": "Názov štítka s dĺžkou 1 až 200 znakov.",
   "flows.actionInput.mail.mailbox.watch.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.forward.attachments.hint":
     "Prílohy spolu do 25 MB. Súbory .eml a .msg z Outlooku sa odošlú bez zmien.",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "Zadajte obsah súboru v Base64.",
@@ -4493,27 +4497,27 @@ export default {
   "flows.actionInput.mail.message.forward.keep.hint":
     "Súbory konceptu na priloženie určite podľa blobId. Predvolene všetky.",
   "flows.actionInput.mail.message.forward.keep.itemHint": "Zadajte blobId prílohy vo vlákne správ.",
-  "flows.actionInput.mail.message.forward.keep.label": "Prílohy na zachovanie",
+  "flows.actionInput.mail.message.forward.keep.label": "Prílohy na ponechanie",
   "flows.actionInput.mail.message.forward.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.forward.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.message.forward.messages.hint":
-    "Vyberte čitateľné správy z tej istej schránky a priložte ich celé ako súbory .eml.",
+    "Vyberte správy z tej istej schránky, ktoré máte oprávnenie čítať, a priložte ich celé ako súbory .eml.",
   "flows.actionInput.mail.message.forward.messages.itemHint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.message.forward.messages.label": "Správy na priloženie",
   "flows.actionInput.mail.message.forward.send.hint":
-    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí času použite rovnaké ID, aby sa správa neodoslala dvakrát.",
+    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí časového limitu použite rovnaké ID, aby sa správa neodoslala dvakrát.",
   "flows.actionInput.mail.message.forward.subject.hint": "Prepísať predvolený predmet preposielania.",
   "flows.actionInput.mail.message.forward.text.hint": "Zadajte telo správy.",
   "flows.actionInput.mail.message.forward.to.hint": "Zadajte príjemcov.",
   "flows.actionInput.mail.message.forward.to.itemHint": "Zadajte e-mailovú adresu.",
   "flows.actionInput.mail.message.forward.to.label": "Príjemcovia",
   "flows.actionInput.mail.message.forward.undo.hint":
-    "Ponechá čas na zrušenie odoslania (predvolene 15 sekúnd) a vráti termín a úlohu. Postupy organizácie odosielajú ihneď.",
+    "Ponechá čas na zrušenie odoslania (predvolene 15 sekúnd) a vráti termín a úlohu. Toky organizácie odosielajú ihneď.",
   "flows.actionInput.mail.message.label.add.hint": "Vyberte štítky na pridanie.",
   "flows.actionInput.mail.message.label.add.itemHint": "Získajte ID štítka zo zoznamu priečinkov.",
   "flows.actionInput.mail.message.label.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.label.messages.hint":
     "Zadajte ID správ v schránke. Pre celé vlákno uveďte ID každej správy.",
   "flows.actionInput.mail.message.label.messages.itemHint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
@@ -4521,12 +4525,12 @@ export default {
   "flows.actionInput.mail.message.label.remove.hint": "Vyberte štítky na odstránenie.",
   "flows.actionInput.mail.message.label.remove.itemHint": "Získajte ID štítka zo zoznamu priečinkov.",
   "flows.actionInput.mail.message.mark.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.mark.messages.itemHint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.message.mark.messages.label": "Zoznam ID e-mailov",
   "flows.actionInput.mail.message.mark.seen.hint": "Áno označí ako prečítané, Nie ako neprečítané.",
   "flows.actionInput.mail.message.move.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.move.messages.hint":
     "Zadajte ID správ v schránke. Pre celé vlákno uveďte ID každej správy.",
   "flows.actionInput.mail.message.move.messages.itemHint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
@@ -4535,7 +4539,7 @@ export default {
     "Archivujte, presuňte do koša alebo do priečinka Doručené. Posledná možnosť obnoví aj odstránené správy.",
   "flows.actionInput.mail.message.move.to.label": "Cieľový priečinok",
   "flows.actionInput.mail.message.original.get.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.original.get.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.message.reply.all.hint": "Odpovedať všetkým, nielen odosielateľovi.",
   "flows.actionInput.mail.message.reply.attachments.hint":
@@ -4556,23 +4560,23 @@ export default {
   "flows.actionInput.mail.message.reply.keep.hint":
     "Súbory konceptu na priloženie určite podľa blobId. Predvolene všetky.",
   "flows.actionInput.mail.message.reply.keep.itemHint": "Zadajte blobId prílohy vo vlákne správ.",
-  "flows.actionInput.mail.message.reply.keep.label": "Prílohy na zachovanie",
+  "flows.actionInput.mail.message.reply.keep.label": "Prílohy na ponechanie",
   "flows.actionInput.mail.message.reply.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.reply.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.message.reply.messages.hint":
-    "Vyberte čitateľné správy z tej istej schránky a priložte ich celé ako súbory .eml.",
+    "Vyberte správy z tej istej schránky, ktoré máte oprávnenie čítať, a priložte ich celé ako súbory .eml.",
   "flows.actionInput.mail.message.reply.messages.itemHint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.message.reply.messages.label": "Správy na priloženie",
   "flows.actionInput.mail.message.reply.send.hint":
-    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí času použite rovnaké ID, aby sa správa neodoslala dvakrát.",
+    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí časového limitu použite rovnaké ID, aby sa správa neodoslala dvakrát.",
   "flows.actionInput.mail.message.reply.subject.hint": "Prepísať predvolený predmet odpovede.",
   "flows.actionInput.mail.message.reply.text.hint": "Zadajte telo správy.",
   "flows.actionInput.mail.message.reply.to.hint": "Nahradiť automaticky určených príjemcov.",
   "flows.actionInput.mail.message.reply.to.itemHint": "Zadajte e-mailovú adresu.",
   "flows.actionInput.mail.message.reply.to.label": "Príjemcovia",
   "flows.actionInput.mail.message.reply.undo.hint":
-    "Ponechá čas na zrušenie odoslania (predvolene 15 sekúnd) a vráti termín a úlohu. Postupy organizácie odosielajú ihneď.",
+    "Ponechá čas na zrušenie odoslania (predvolene 15 sekúnd) a vráti termín a úlohu. Toky organizácie odosielajú ihneď.",
   "flows.actionInput.mail.message.search.after.hint":
     "Správy prijaté od tohto okamihu vrátane. Čas Unix v milisekundách.",
   "flows.actionInput.mail.message.search.before.hint": "Správy prijaté pred týmto okamihom. Čas Unix v milisekundách.",
@@ -4587,7 +4591,7 @@ export default {
   "flows.actionInput.mail.message.search.knownVersions.label": "Verzie správ vo vyrovnávacej pamäti",
   "flows.actionInput.mail.message.search.limit.hint": "Predvolene 50 výsledkov.",
   "flows.actionInput.mail.message.search.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.search.position.hint": "Počet položiek na preskočenie pred ďalšou stranou.",
   "flows.actionInput.mail.message.search.position.label": "Počet e-mailov na preskočenie",
   "flows.actionInput.mail.message.search.subject.hint": "Kľúčové slová v predmete.",
@@ -4613,45 +4617,46 @@ export default {
   "flows.actionInput.mail.message.send.keep.hint":
     "Vyberte prílohy konceptu podľa blobId. Ak pole ostane prázdne, priložia sa všetky súbory.",
   "flows.actionInput.mail.message.send.keep.itemHint": "Zadajte blobId prílohy vo vlákne správ.",
-  "flows.actionInput.mail.message.send.keep.label": "Prílohy na zachovanie",
-  "flows.actionInput.mail.message.send.mailbox.hint": "Zadajte adresu svojej alebo povolenej zdieľanej schránky.",
+  "flows.actionInput.mail.message.send.keep.label": "Prílohy na ponechanie",
+  "flows.actionInput.mail.message.send.mailbox.hint":
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.send.mailbox.label": "Schránka odosielateľa",
   "flows.actionInput.mail.message.send.messages.hint": "Odoslať celé správy z rovnakej schránky ako prílohy .eml.",
   "flows.actionInput.mail.message.send.messages.itemHint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.message.send.messages.label": "Správy na priloženie",
   "flows.actionInput.mail.message.send.send.hint":
-    "Po uplynutí času použite rovnaké ID, aby sa najprv overil výsledok predchádzajúceho odoslania.",
+    "Po uplynutí časového limitu použite rovnaké ID, aby sa najprv overil výsledok predchádzajúceho odoslania.",
   "flows.actionInput.mail.message.send.send.label": "Identifikátor odoslania",
   "flows.actionInput.mail.message.send.subject.hint": "Zadajte predmet správy.",
   "flows.actionInput.mail.message.send.subject.label": "Predmet",
   "flows.actionInput.mail.message.send.text.hint": "Zadajte text správy na odoslanie.",
-  "flows.actionInput.mail.message.send.text.label": "Telo textu",
+  "flows.actionInput.mail.message.send.text.label": "Telo správy",
   "flows.actionInput.mail.message.send.to.hint": "Zadajte e-mailové adresy hlavných príjemcov.",
   "flows.actionInput.mail.message.send.to.itemHint": "Zadajte e-mailovú adresu.",
   "flows.actionInput.mail.message.send.to.label": "Príjemcovia",
   "flows.actionInput.mail.message.send.undo.hint":
-    "Použije osobný čas na zrušenie, predvolene 15 sekúnd. Vyžaduje ID odoslania. Postupy organizácie odosielajú ihneď.",
+    "Použije osobný čas na zrušenie, predvolene 15 sekúnd. Vyžaduje ID odoslania. Toky organizácie odosielajú ihneď.",
   "flows.actionInput.mail.message.send.undo.label": "Povoliť zrušenie odoslania",
   "flows.actionInput.mail.message.star.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.message.star.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.message.star.starred.hint": "Áno pridá hviezdičku, Nie ju odstráni.",
   "flows.actionInput.mail.outbox.get.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.outbox.get.send.hint":
-    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí času použite rovnaké ID, aby sa správa neodoslala dvakrát.",
+    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí časového limitu použite rovnaké ID, aby sa správa neodoslala dvakrát.",
   "flows.actionInput.mail.outbox.retry.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.outbox.retry.send.hint":
-    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí času použite rovnaké ID, aby sa správa neodoslala dvakrát.",
+    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí časového limitu použite rovnaké ID, aby sa správa neodoslala dvakrát.",
   "flows.actionInput.mail.outbox.undo.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.outbox.undo.send.hint":
-    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí času použite rovnaké ID, aby sa správa neodoslala dvakrát.",
+    "ID odoslania môžete zadať alebo nechať vygenerovať. Po uplynutí časového limitu použite rovnaké ID, aby sa správa neodoslala dvakrát.",
   "flows.actionInput.mail.remote.get.attachment.hint":
     "Na čítanie obrázkov z priloženej správy .eml alebo .msg z Outlooku zadajte jej blobId.",
   "flows.actionInput.mail.remote.get.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.remote.get.message.hint": "Zadajte ID správy v schránke z výsledkov vyhľadávania.",
   "flows.actionInput.mail.sender.block.action.hint": "Predvolene presunúť do spamu, prípadne do koša.",
   "flows.actionInput.mail.sender.block.mailbox.hint":
@@ -4661,13 +4666,13 @@ export default {
   "flows.actionInput.mail.shared.list.memberLimit.label": "Počet členov na stránku",
   "flows.actionInput.mail.shared.list.memberOffset.label": "Počet členov na preskočenie",
   "flows.actionInput.mail.shared.member.set.createOnly.hint":
-    "Pri pridávaní do zdieľanej schránky odmietnuť zmenu práv existujúceho člena.",
+    "Pri pridávaní do zdieľanej schránky odmietnuť zmenu povolení existujúceho člena.",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "Pridať iba nových členov",
   "flows.actionInput.mail.shared.member.set.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.shared.member.set.user.hint": "ID osoby v organizácii.",
   "flows.actionInput.mail.thread.get.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.thread.get.knownVersions.hint":
     "Prvýkrát odošlite prázdne pole, potom najviac 100 verzií správ z vyrovnávacej pamäte. Ak chcete získať úplný výsledok, tento údaj vynechajte.",
   "flows.actionInput.mail.thread.get.knownVersions.label": "Verzie správ vo vyrovnávacej pamäti",
@@ -4679,7 +4684,7 @@ export default {
   "flows.actionInput.mail.undo.preference.update.seconds.option.30": "30 sekúnd",
   "flows.actionInput.mail.undo.preference.update.seconds.option.5": "5 sekúnd",
   "flows.actionInput.mail.upload.prepare.mailbox.hint":
-    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú smiete používať.",
+    "Zadajte svoju e-mailovú adresu alebo adresu zdieľanej schránky, ktorú máte oprávnenie používať.",
   "flows.actionInput.mail.vacation.update.message.end.hint": "Zadajte čas UTC, napríklad 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.mail.vacation.update.message.start.hint": "Zadajte čas UTC, napríklad 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.media.image.background.remove.base.hint":
@@ -4785,7 +4790,7 @@ export default {
   "flows.actionInput.meet.agenda.decide.itemId.hint":
     "ID bodu programu. Predvolene sa použije aktuálny alebo posledný bod.",
   "flows.actionInput.meet.agenda.decide.kind.hint":
-    "Vyberte, či chcete zaznamenať alebo aktualizovať rozhodnutie alebo úlohu.",
+    "Vyberte, či chcete zaznamenať alebo aktualizovať rozhodnutie či úlohu.",
   "flows.actionInput.meet.agenda.decide.meeting.hint":
     "Zadajte ID stretnutia na zobrazenie alebo úpravu programu pred stretnutím alebo počas neho.",
   "flows.actionInput.meet.agenda.decide.owner.hint":
@@ -4852,7 +4857,7 @@ export default {
     "ID akcií, na ktoré sa agent musí vždy vopred opýtať osoby, ktorá ho poverila.",
   "flows.actionInput.meet.agent.appoint.lists.free.hint": "ID akcií, ktoré môže agent vykonať bez opýtania.",
   "flows.actionInput.meet.agent.appoint.lists.hint":
-    "Rozdeľte akcie na priame, vyžadujúce súhlas a zakázané. Predvolene platí pôvodné členenie. Obmedzenia organizácie nemožno zmierniť.",
+    "Rozdeľte akcie na povolené priamo, vyžadujúce súhlas a zakázané. Predvolene platí pôvodné členenie. Obmedzenia organizácie nemožno zmierniť.",
   "flows.actionInput.meet.agent.appoint.lists.never.hint": "ID akcií, ktoré agent nesmie vykonať.",
   "flows.actionInput.meet.agent.appoint.meeting.hint": "ID stretnutia na poverenie agenta pred začiatkom.",
   "flows.actionInput.meet.agent.appoint.minutesShare.hint":
@@ -4874,14 +4879,14 @@ export default {
   "flows.actionInput.meet.agent.ask.call.hint":
     "ID hovoru získate z výsledku pripojenia, zo zoznamu hovorov alebo z udalosti hovoru.",
   "flows.actionInput.meet.agent.ask.files.hint":
-    "Okrem podkladov stretnutia a vedomostnej databázy môžete pridať ID súborov z Disku. Práva poslucháčov sa naďalej overujú.",
+    "Okrem podkladov stretnutia a znalostnej bázy môžete pridať ID súborov z Disku. Práva poslucháčov sa naďalej overujú.",
   "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
     "Verejnú otázku bez podkladov uveďte aj v zápisnici ako otvorenú.",
   "flows.actionInput.meet.agent.ask.private.hint":
     "Súkromné otázky vidíte len vy. Nečítajú sa nahlas ani sa neuvádzajú vo verejných zdrojoch či zápisnici.",
   "flows.actionInput.meet.agent.ask.question.hint": "Otázka pre moderujúceho agenta.",
   "flows.actionInput.meet.agent.ask.replyIn.hint":
-    "Verejné odpovede sa predvolene zobrazia v čete stretnutia a zdrojoch. Môžete ich prečítať nahlas a aktualizovať zdroje alebo len aktualizovať zdroje. Súkromné otázky zostanú súkromné.",
+    "Verejné odpovede sa predvolene zobrazia v čete stretnutia a v zdrojoch. Môžete tiež zvoliť ich prečítanie nahlas a aktualizáciu zdrojov alebo len aktualizáciu zdrojov. Súkromné otázky zostanú súkromné.",
   "flows.actionInput.meet.agent.floor.call.hint":
     "ID hovoru získate z výsledku pripojenia, zo zoznamu hovorov alebo z udalosti hovoru.",
   "flows.actionInput.meet.agent.floor.delegation.hint": "ID poverenia zúčastneného agenta, ktorému udelíte slovo.",
@@ -4939,7 +4944,7 @@ export default {
   "flows.actionInput.meet.assistant.ask.files.hint":
     "Môžete pridať ID súborov z Disku. Vaše práva aj práva poslucháčov sa naďalej overujú.",
   "flows.actionInput.meet.assistant.ask.mode.hint":
-    "Predvolene môžete položiť otázku. Môžete vybrať aj súhrn, úlohy na vykonanie, zoznam otázok alebo dohnať zameškané.",
+    "Predvolene môžete položiť otázku. Môžete vybrať aj súhrn, úlohy, zoznam otázok alebo prehľad zameškaného.",
   "flows.actionInput.meet.assistant.ask.mode.option.ask": "Položiť otázku",
   "flows.actionInput.meet.assistant.ask.mode.option.questions": "Zobraziť otázky zo stretnutia",
   "flows.actionInput.meet.assistant.ask.private.hint": "Odpoveď vidíte len vy. V režimoch pomoci predvolene zapnuté.",
@@ -5050,7 +5055,7 @@ export default {
   "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "Vytvoriť súhrn stretnutia s citáciami z prepisu.",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "Vytvoriť zápisnicu zo stretnutia",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
-    "Spolu s poznámkami sa pri príchode hostiteľa spustí nahrávanie zvuku a prepis. Pri nahrávaní videa sa zvuk uloží do toho istého videa.",
+    "Spolu so zápisnicou sa pri príchode hostiteľa spustí nahrávanie zvuku a prepis. Pri nahrávaní videa sa zvuk uloží do toho istého videa.",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "Nahrať zvuk pre zápisnicu",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.hint":
     "Vyberte štandardnú (720p) alebo vysokú kvalitu (1080p), prípadne zdieľanie obrazovky v HD.",
@@ -5112,7 +5117,7 @@ export default {
   "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "Vytvoriť súhrn stretnutia s citáciami z prepisu.",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "Vytvoriť zápisnicu zo stretnutia",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
-    "Spolu s poznámkami sa pri príchode hostiteľa spustí nahrávanie zvuku a prepis. Pri nahrávaní videa sa zvuk uloží do toho istého videa.",
+    "Spolu so zápisnicou sa pri príchode hostiteľa spustí nahrávanie zvuku a prepis. Pri nahrávaní videa sa zvuk uloží do toho istého videa.",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "Nahrať zvuk pre zápisnicu",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.hint":
     "Vyberte štandardnú (720p) alebo vysokú kvalitu (1080p), prípadne zdieľanie obrazovky v HD.",
@@ -5268,7 +5273,7 @@ export default {
   "flows.actionInput.meet.question.vote.upvote.hint": "Predvolene pridá hlas. Vyberte Nie na odvolanie hlasu.",
   "flows.actionInput.meet.reaction.send.call.hint":
     "ID hovoru získate z výsledku pripojenia, zo zoznamu hovorov alebo z udalosti hovoru.",
-  "flows.actionInput.meet.reaction.send.emoji.hint": "Vyberte povolené emodži reakcie.",
+  "flows.actionInput.meet.reaction.send.emoji.hint": "Vyberte povolenú reakciu emodži.",
   "flows.actionInput.meet.reaction.set.call.hint":
     "ID hovoru získate z výsledku pripojenia, zo zoznamu hovorov alebo z udalosti hovoru.",
   "flows.actionInput.meet.reaction.set.enabled.hint": "Áno povolí reakcie emodži, Nie ich zakáže.",
@@ -5390,7 +5395,7 @@ export default {
   "flows.actionInput.models.learning.stats.includeDescendants.hint":
     "Filter podľa oddelenia predvolene zahŕňa aj podriadené oddelenia.",
   "flows.actionInput.models.learning.stats.role.hint": "Všetci, správcovia alebo členovia.",
-  "flows.actionInput.models.learning.stats.to.hint": "Koniec ako czasová pečiatka Unix v milisekundách.",
+  "flows.actionInput.models.learning.stats.to.hint": "Koniec ako časová pečiatka Unix v milisekundách.",
   "flows.actionInput.models.voice.tidy.language.hint": "Značka jazyka prejavu, napr. en-US alebo zh-CN.",
   "flows.actionInput.models.voice.tidy.text.hint": "Len prepis reči bez textu napísaného pred ním alebo po ňom.",
   "flows.actionInput.models.voice.tidy.use.hint": "Použitie hlasu deklarované modulom, napr. copilot.voice.",
@@ -5407,7 +5412,7 @@ export default {
   "flows.actionInput.notifications.attention.collapse.unshown.hint":
     "Začiarknite, ak aplikácia skryla duplicitnú kartu, aby sa nepovažovala za ignorovanú používateľom.",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "Karta sa nezobrazila",
-  "flows.actionInput.notifications.attention.create.account.hint": "Konto sekretára zobrazené na paneli podrobností.",
+  "flows.actionInput.notifications.attention.create.account.hint": "Účet sekretára zobrazený na paneli podrobností.",
   "flows.actionInput.notifications.attention.create.actions.hint": "Tlačidlá prepojené s akciami a ich odtlačkami.",
   "flows.actionInput.notifications.attention.create.actions.item.id.label": "Identifikátor položky",
   "flows.actionInput.notifications.attention.create.app.hint": "Predvolený názov aplikácie je predpona typu oznámenia.",
@@ -5420,7 +5425,8 @@ export default {
   "flows.actionInput.notifications.attention.create.delegateUserId.hint": "Voliteľné ID zástupcu pri eskalácii.",
   "flows.actionInput.notifications.attention.create.effect.because.label": "Dôvod",
   "flows.actionInput.notifications.attention.create.effect.figure.label": "Kľúčové číslo",
-  "flows.actionInput.notifications.attention.create.expiresAt.hint": "Čas vypršania ako pečiatka Unix v milisekundách.",
+  "flows.actionInput.notifications.attention.create.expiresAt.hint":
+    "Čas vypršania ako časová pečiatka Unix v milisekundách.",
   "flows.actionInput.notifications.attention.create.facts.affectedPeopleCount.hint":
     "Počet ľudí, ktorých sa akcia týka.",
   "flows.actionInput.notifications.attention.create.facts.amounts.hint": "Peňažné sumy zistené v žiadosti.",
@@ -5507,7 +5513,7 @@ export default {
   "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint":
     "Typy oznámení viditeľné len v súhrne.",
   "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
-    "Koniec režimu Nerušiť v čase Unix v milisekundách. Hodnota null obnoví oznámenia. Čas na sústredenie v Kalendári stále platí.",
+    "Koniec režimu Nerušiť ako časová pečiatka Unix v milisekundách. Hodnota null obnoví oznámenia. Čas na sústredenie v Kalendári stále platí.",
   "flows.actionInput.notifications.attention.present.id.hint": "ID položky vyžadujúcej pozornosť.",
   "flows.actionInput.notifications.attention.present.id.label": "Identifikátor položky",
   "flows.actionInput.notifications.attention.restore.id.hint": "ID zamietnutej položky.",
@@ -5515,7 +5521,7 @@ export default {
   "flows.actionInput.notifications.attention.snooze.id.hint": "ID položky vyžadujúcej pozornosť.",
   "flows.actionInput.notifications.attention.snooze.id.label": "Identifikátor položky",
   "flows.actionInput.notifications.attention.snooze.until.hint":
-    "Budúci čas ďalšieho pripomenutia ako čas Unix v milisekundách.",
+    "Budúci čas ďalšieho pripomenutia ako časová pečiatka Unix v milisekundách.",
   "flows.actionInput.notifications.attention.snooze.until.label": "Čas opakovanej pripomienky",
   "flows.actionInput.notifications.device.register.appId.hint": "ID balíka alebo názov balíka aplikácie.",
   "flows.actionInput.notifications.device.register.environment.hint":
@@ -5543,30 +5549,32 @@ export default {
   "flows.actionInput.notifications.notice.send.urgency.hint":
     "Oznamy s vysokou prioritou prebudia telefón ako priama správa.",
   "flows.actionInput.notifications.notification.count.bySource.hint":
-    "Spočítať aj podľa aplikácie a kategórie neprečítané oznámenia, ktoré neboli zamietnuté.",
+    "Spočítať neprečítané a nezamietnuté oznámenia aj podľa aplikácie a kategórie.",
   "flows.actionInput.notifications.notification.count.bySource.label": "Spočítať podľa zdroja",
   "flows.actionInput.notifications.notification.list.app.hint": "Len oznámenia vybranej aplikácie, napr. Četu.",
   "flows.actionInput.notifications.notification.list.before.hint": "ID oznámenia na zobrazenie starších oznámení.",
   "flows.actionInput.notifications.notification.list.limit.hint": "Predvolene sa vráti 20 položiek.",
-  "flows.actionInput.notifications.notification.list.since.hint": "Len oznámenia od tohto času Unix v milisekundách.",
+  "flows.actionInput.notifications.notification.list.since.hint":
+    "Len oznámenia od zadaného času Unix v milisekundách.",
   "flows.actionInput.notifications.notification.list.since.label": "Čas začiatku",
   "flows.actionInput.notifications.notification.list.sources.hint":
-    "Zobraziť oznámenia z ktoréhokoľvek zdroja okrem zamietnutých.",
+    "Zobraziť oznámenia z ktoréhokoľvek zdroja okrem ignorovaných.",
   "flows.actionInput.notifications.notification.list.unread.hint": "Len neprečítané oznámenia.",
-  "flows.actionInput.notifications.notification.read.all.hint": "Vybrať všetky vlastné oznámenia.",
+  "flows.actionInput.notifications.notification.read.all.hint": "Vybrať všetky vaše oznámenia.",
   "flows.actionInput.notifications.notification.read.ids.hint": "Vyberte oznámenia na označenie.",
-  "flows.actionInput.notifications.notification.read.read.hint": "Vyberte Nie na opätovné označenie ako neprečítané.",
+  "flows.actionInput.notifications.notification.read.read.hint":
+    "Výberom možnosti Nie ich znova označíte ako neprečítané.",
   "flows.actionInput.notifications.preference.update.app.hint": "Vyberte aplikáciu z nastavení oznámení.",
-  "flows.actionInput.notifications.status.get.test.hint": "ID skúšobného oznámenia.",
-  "flows.actionInput.notifications.subscription.changed.comments.label": "Upozornenia na komentáre",
-  "flows.actionInput.notifications.subscription.changed.edits.label": "Upozornenia na úpravy",
+  "flows.actionInput.notifications.status.get.test.hint": "ID testovacieho oznámenia.",
+  "flows.actionInput.notifications.subscription.changed.comments.label": "Oznámenia o komentároch",
+  "flows.actionInput.notifications.subscription.changed.edits.label": "Oznámenia o úpravách",
   "flows.actionInput.notifications.subscription.list.resourceType.hint":
     "Môžete filtrovať podľa typu prostriedku, napr. drive.file.",
   "flows.actionInput.notifications.subscription.set.comments.label": "Oznámenia o komentároch",
   "flows.actionInput.notifications.subscription.set.comments.option.yours": "Komentáre pre vás",
   "flows.actionInput.notifications.subscription.set.edits.label": "Oznámenia o úpravách",
   "flows.actionInput.office.base.read.hint":
-    "Čítajte záznamy podľa tabuľky, počiatočnej pozície a počtu. Rozsahy A1 ani ID hárkov nie sú podporované.",
+    "Načítajte záznamy podľa tabuľky, počiatočnej pozície a počtu. Rozsahy A1 ani ID hárkov nie sú podporované.",
   "flows.actionInput.office.base.read.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.base.read.limit.hint": "Predvolene sa načíta 100 záznamov.",
   "flows.actionInput.office.base.read.offset.hint": "Predvolene sa preskočí 0 záznamov.",
@@ -5582,7 +5590,7 @@ export default {
   "flows.actionInput.office.base.reshape.table.hint": "Názov alebo ID tabuľky. Predvolene prvá tabuľka.",
   "flows.actionInput.office.base.reshape.type.hint": "Nové polia sú predvolene textové.",
   "flows.actionInput.office.base.write.hint":
-    "Zadajte hodnoty podľa názvov polí a možnosti podľa ich názvov. Riadky, bunky ani zlúčené rozsahy nie sú podporované.",
+    "Záznamy zadajte podľa názvov polí a pri výberových poliach uveďte názvy možností. Riadky, bunky ani zlúčené rozsahy nie sú podporované.",
   "flows.actionInput.office.base.write.delete.hint": "Zoznam ID záznamov na odstránenie.",
   "flows.actionInput.office.base.write.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.base.write.records.hint": "Záznamy na pridanie alebo zmenu.",
@@ -5592,10 +5600,11 @@ export default {
   "flows.actionInput.office.base.write.table.hint": "Názov alebo ID tabuľky. Predvolene prvá tabuľka.",
   "flows.actionInput.office.board.add.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.board.add.items.item.color.hint":
-    "Nalepovacie poznámky sú predvolene modré. Pre tvar zadajte farbu výplne, napr. #fbbc04.",
+    "Nalepovacie poznámky sú predvolene modré. Pri tvare môžete zadať kód farby, napr. #fbbc04.",
   "flows.actionInput.office.board.add.items.item.feedback.hint":
-    "Zapnite pre spojnicu smerujúcu na predošlý krok, napr. opätovné odoslanie po zamietnutí.",
-  "flows.actionInput.office.board.add.items.item.from.hint": "Pre spojnicu ID prvku alebo kľúč skoršej položky.",
+    "Zapnite pre spojnicu vracajúcu sa na predošlý krok, napr. pri opätovnom odoslaní po zamietnutí.",
+  "flows.actionInput.office.board.add.items.item.from.hint":
+    "Pri spojnici zadajte ID prvku alebo kľúč predchádzajúcej položky.",
   "flows.actionInput.office.board.add.items.item.fromCardinality.label": "Kardinalita na začiatku",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.one": "Presne jeden",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.oneOrMany": "Jeden alebo viac",
@@ -5617,11 +5626,12 @@ export default {
   "flows.actionInput.office.board.add.items.item.relation.option.nonIdentifying": "Neidentifikujúci vzťah",
   "flows.actionInput.office.board.add.items.item.relation.option.realization": "Realizácia",
   "flows.actionInput.office.board.add.items.item.rows.hint":
-    "Pri triedach oddeľte atribúty a metódy. Pre entity uveďte v každom riadku kľúč, pole a typ. V myšlienkovej mape jednu cestu bez koreňa na riadok.",
+    "Pri triedach zoskupte atribúty a metódy. Pri entitách uveďte v každom riadku kľúč, pole a typ. V myšlienkovej mape zadajte do každého riadku jednu vetvu bez koreňového uzla.",
   "flows.actionInput.office.board.add.items.item.shape.hint": "Predvolený tvar je zaoblený obdĺžnik (roundRect).",
   "flows.actionInput.office.board.add.items.item.text.hint":
     "Názov je povinný pre triedy, entity a myšlienkové mapy. Pri spojnici môžete zadať názov vzťahu.",
-  "flows.actionInput.office.board.add.items.item.to.hint": "Pre spojnicu ID prvku alebo kľúč skoršej položky.",
+  "flows.actionInput.office.board.add.items.item.to.hint":
+    "Pri spojnici zadajte ID prvku alebo kľúč predchádzajúcej položky.",
   "flows.actionInput.office.board.add.items.item.toCardinality.label": "Kardinalita na konci",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.one": "Presne jeden",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.oneOrMany": "Jeden alebo viac",
@@ -5651,7 +5661,7 @@ export default {
     "Každá spomenutá osoba dostane jedno oznámenie po uplynutí času nastaveného organizáciou.",
   "flows.actionInput.office.comment.add.mentions.item.person.hint": "ID v adresári z výsledkov vyhľadávania osôb.",
   "flows.actionInput.office.comment.add.mentions.item.replace.hint":
-    "Zmienka nahradí prvý výskyt textu. Pole nechajte prázdne na pridanie na koniec.",
+    "Zmienka nahradí prvý výskyt textu. Ak pole necháte prázdne, pridá sa na koniec.",
   "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint":
     "Spomenúť osobu bez oznámenia teraz aj neskôr.",
   "flows.actionInput.office.comment.add.pageId.hint": "V prezentácii ID snímky. Na tabuli ID strany, predvolene prvej.",
@@ -5661,7 +5671,7 @@ export default {
   "flows.actionInput.office.comment.add.sheetId.hint": "ID hárka. Predvolene prvý hárok.",
   "flows.actionInput.office.comment.add.tableId.hint": "ID tabuľky v inteligentnej tabuľke. Predvolene prvá.",
   "flows.actionInput.office.comment.add.text.hint":
-    "Nový riadok začne nový odsek. Osoby na spomenutie uveďte v samostatnom zozname zmienok.",
+    "Nový riadok začne nový odsek. Osoby, ktoré chcete spomenúť, uveďte v samostatnom zozname zmienok.",
   "flows.actionInput.office.comment.delete.commentId.hint":
     "ID komentára na odstránenie. Prázdne pole znamená odstránenie celého vlákna.",
   "flows.actionInput.office.comment.delete.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
@@ -5674,11 +5684,11 @@ export default {
     "Každá spomenutá osoba dostane jedno oznámenie po uplynutí času nastaveného organizáciou.",
   "flows.actionInput.office.comment.edit.mentions.item.person.hint": "ID v adresári z výsledkov vyhľadávania osôb.",
   "flows.actionInput.office.comment.edit.mentions.item.replace.hint":
-    "Zmienka nahradí prvý výskyt textu. Pole nechajte prázdne na pridanie na koniec.",
+    "Zmienka nahradí prvý výskyt textu. Ak pole necháte prázdne, pridá sa na koniec.",
   "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint":
     "Spomenúť osobu bez oznámenia teraz aj neskôr.",
   "flows.actionInput.office.comment.edit.text.hint":
-    "Nový riadok začne nový odsek. Osoby na spomenutie uveďte v samostatnom zozname zmienok.",
+    "Nový riadok začne nový odsek. Osoby, ktoré chcete spomenúť, uveďte v samostatnom zozname zmienok.",
   "flows.actionInput.office.comment.edit.threadId.hint": "ID vlákna zo zoznamu komentárov.",
   "flows.actionInput.office.comment.list.commentId.hint": "ID komentára zo zoznamu komentárov.",
   "flows.actionInput.office.comment.list.cursor.hint": "Zadajte pozíciu pokračovania z predošlého výsledku.",
@@ -5695,21 +5705,23 @@ export default {
     "Každá spomenutá osoba dostane jedno oznámenie po uplynutí času nastaveného organizáciou.",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "ID v adresári z výsledkov vyhľadávania osôb.",
   "flows.actionInput.office.comment.reply.mentions.item.replace.hint":
-    "Zmienka nahradí prvý výskyt textu. Pole nechajte prázdne na pridanie na koniec.",
+    "Zmienka nahradí prvý výskyt textu. Ak pole necháte prázdne, pridá sa na koniec.",
   "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint":
     "Spomenúť osobu bez oznámenia teraz aj neskôr.",
   "flows.actionInput.office.comment.reply.replyToCommentId.hint":
-    "ID komentára v tom istom vlákne, na ktorý odpovedáte. Pre odpoveď na celé vlákno nechajte prázdne.",
+    "ID komentára v tom istom vlákne, na ktorý odpovedáte. Ak chcete odpovedať na celé vlákno, nechajte pole prázdne.",
   "flows.actionInput.office.comment.reply.text.hint":
-    "Nový riadok začne nový odsek. Osoby na spomenutie uveďte v samostatnom zozname zmienok.",
+    "Nový riadok začne nový odsek. Osoby, ktoré chcete spomenúť, uveďte v samostatnom zozname zmienok.",
   "flows.actionInput.office.comment.reply.threadId.hint": "ID vlákna zo zoznamu komentárov.",
   "flows.actionInput.office.comment.resolve.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.comment.resolve.threadId.hint": "ID vlákna zo zoznamu komentárov.",
   "flows.actionInput.office.comment.translate.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.comment.translate.to.label": "Cieľový jazyk",
   "flows.actionInput.office.doc.condense.apply.hint": "Skrátený text sa predvolene nezapíše do dokumentu.",
-  "flows.actionInput.office.doc.condense.beforeParagraph.hint": "Pôvodné ID odseku, pred ktorý sa vloží obsah.",
-  "flows.actionInput.office.doc.condense.blocks.hint": "Priamo použiť skrátené bloky skontrolované v skoršom náhľade.",
+  "flows.actionInput.office.doc.condense.beforeParagraph.hint":
+    "Natívne ID odseku, pred ktorý sa pri vkladaní umiestni obsah.",
+  "flows.actionInput.office.doc.condense.blocks.hint":
+    "Priamo použiť skrátené bloky skontrolované v predchádzajúcom náhľade.",
   "flows.actionInput.office.doc.condense.blocks.item.kind.hint": "Nadpis časti alebo odsek textu.",
   "flows.actionInput.office.doc.condense.blocks.item.level.hint": "Úroveň 1 až 6, len pre nadpisy.",
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "Úroveň nadpisu",
@@ -5731,10 +5743,10 @@ export default {
   "flows.actionInput.office.doc.draft.instructions.hint":
     "Opíšte tému, cieľovú skupinu a ďalšie požiadavky na dokument.",
   "flows.actionInput.office.doc.draft.sample.hint":
-    "ID čitateľného dokumentu alebo inteligentného dokumentu ako vzoru štruktúry nadpisov a tónu. Originál sa nezmení.",
+    "ID dokumentu alebo inteligentného dokumentu, ktorý môžete čítať, ako vzoru štruktúry nadpisov a tónu. Originál sa nezmení.",
   "flows.actionInput.office.doc.draft.sample.label": "Referenčný dokument štýlu",
   "flows.actionInput.office.doc.draft.sources.hint":
-    "ID dokumentov, inteligentných dokumentov alebo prezentácií, ktoré môžete čítať. Chránený obsah sa nepovoľuje. Predvolene najviac 5 súborov. Rozsah čítania každého určuje organizácia.",
+    "ID dokumentov, inteligentných dokumentov alebo prezentácií, ktoré môžete čítať. Chránený obsah sa nepovoľuje. Predvolene najviac 5 súborov. Rozsah čítania každého súboru určuje organizácia.",
   "flows.actionInput.office.doc.draft.style.hint": "Môžete určiť tón alebo štýl, napr. stručný a formálny.",
   "flows.actionInput.office.doc.draft.style.label": "Štýl písania",
   "flows.actionInput.office.doc.illustrate.expectedRevision.hint":
@@ -5751,7 +5763,7 @@ export default {
   "flows.actionInput.office.doc.image.place.alt.hint": "Stručný opis obrázka pre čítačky obrazovky.",
   "flows.actionInput.office.doc.image.place.alt.label": "Alternatívny text",
   "flows.actionInput.office.doc.image.place.beforeParagraph.hint":
-    "ID odseku, pred ktorý sa vloží obrázok. Pre vloženie na koniec nechajte prázdne.",
+    "ID odseku, pred ktorý sa vloží obrázok. Ak ho chcete vložiť na koniec, nechajte pole prázdne.",
   "flows.actionInput.office.doc.image.place.beforeParagraph.label": "Miesto vloženia",
   "flows.actionInput.office.doc.image.place.data.hint": "Údaje obrázka PNG, JPEG alebo WebP v kódovaní Base64.",
   "flows.actionInput.office.doc.image.place.data.label": "Údaje obrázka",
@@ -5770,8 +5782,8 @@ export default {
   "flows.actionInput.office.doc.image.place.width.hint": "Šírka v pixeloch.",
   "flows.actionInput.office.doc.image.place.width.label": "Šírka zobrazenia",
   "flows.actionInput.office.doc.place.beforeParagraph.hint":
-    "ID odseku, pred ktorý sa vloží obsah. Pre pridanie na koniec nechajte prázdne.",
-  "flows.actionInput.office.doc.place.blocks.hint": "Skontrolované nadpisy a odseky v poradí.",
+    "ID odseku, pred ktorý sa vloží obsah. Ak ho chcete pridať na koniec, nechajte pole prázdne.",
+  "flows.actionInput.office.doc.place.blocks.hint": "Skontrolované nadpisy a odseky v požadovanom poradí.",
   "flows.actionInput.office.doc.place.blocks.item.kind.hint": "Nadpis časti alebo odsek textu.",
   "flows.actionInput.office.doc.place.blocks.item.level.hint": "Úroveň 1 až 6, len pre nadpisy.",
   "flows.actionInput.office.doc.place.blocks.item.level.label": "Úroveň nadpisu",
@@ -5816,7 +5828,7 @@ export default {
   "flows.actionInput.office.doc.speak.voice.hint": "Môžete uviesť názov hlasu nakonfigurovaného modelu.",
   "flows.actionInput.office.doc.spoken.get.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.doc.write.expectedWorktree.hint":
-    "Zapisovať len do určeného otvoreného pracovného stromu. Pri hlavnom súbore alebo inom strome zastaviť operáciu.",
+    "Zapisovať len do určenej otvorenej pracovnej kópie. Pri hlavnom súbore alebo inej pracovnej kópii operáciu zastaviť.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "Identifikátor určenej pracovnej kópie",
   "flows.actionInput.office.doc.write.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.doc.write.mode.hint":
@@ -5836,7 +5848,7 @@ export default {
   "flows.actionInput.office.document.create.base.fields.item.options.hint":
     "Pre jednoduchý alebo viacnásobný výber zadajte zoznam názvov možností bez identifikátorov.",
   "flows.actionInput.office.document.create.brief.hint":
-    "Ak je vizuál organizácie vypnutý, na nový obsah použite štýl stručnej správy.",
+    "Ak je značkový štýl organizácie vypnutý, na nový obsah použite štýl stručnej správy.",
   "flows.actionInput.office.document.create.brief.label": "Použiť štýl stručnej správy",
   "flows.actionInput.office.document.create.decimalPlaces.hint":
     "Len pre tabuľky. Nastavte zobrazené desatinné miesta čísel a výsledkov vzorcov bez zmeny uložených hodnôt.",
@@ -5846,26 +5858,26 @@ export default {
   "flows.actionInput.office.document.create.folder.label": "Miesto uloženia",
   "flows.actionInput.office.document.create.kind.label": "Typ súboru",
   "flows.actionInput.office.document.create.kind.option.base": "Inteligentná tabuľka",
-  "flows.actionInput.office.document.create.kind.option.board": "Tabule",
+  "flows.actionInput.office.document.create.kind.option.board": "Tabuľa",
   "flows.actionInput.office.document.create.kind.option.doc": "Dokument",
   "flows.actionInput.office.document.create.kind.option.sheet": "Tabuľka",
-  "flows.actionInput.office.document.create.kind.option.slide": "Prezentácie",
-  "flows.actionInput.office.document.create.kind.option.smartdoc": "Inteligentné dokumenty",
+  "flows.actionInput.office.document.create.kind.option.slide": "Prezentácia",
+  "flows.actionInput.office.document.create.kind.option.smartdoc": "Inteligentný dokument",
   "flows.actionInput.office.document.create.name.hint": "Názov nového súboru.",
   "flows.actionInput.office.document.create.name.label": "Názov",
   "flows.actionInput.office.document.create.rows.hint":
-    "Zadajte riadky zhora nadol od stĺpca A. Bunka môže obsahovať text, číslo, true, false alebo null (prázdna). Text začínajúci na = je vzorec.",
+    "Zadajte riadky zhora nadol od stĺpca A. Bunka môže obsahovať text, číslo, true, false alebo null (prázdna). Text začínajúci sa na = je vzorec.",
   "flows.actionInput.office.document.create.rows.label": "Počiatočné údaje",
   "flows.actionInput.office.document.create.slides.hint": "Úvodné snímky v poradí prezentácie.",
   "flows.actionInput.office.document.create.slides.item.body.hint": "Jeden odsek na riadok, zobrazený s odrážkami.",
   "flows.actionInput.office.document.create.slides.item.layout.hint":
     "Prvá snímka len s názvom má predvolené rozloženie Názov. Inak sa použije Názov a hlavný text.",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "Poznámky prezentujúceho.",
-  "flows.actionInput.office.document.create.slides.item.notes.label": "Poznámky rečníka",
-  "flows.actionInput.office.document.create.slides.label": "Snímka",
+  "flows.actionInput.office.document.create.slides.item.notes.label": "Poznámky prezentujúceho",
+  "flows.actionInput.office.document.create.slides.label": "Snímky",
   "flows.actionInput.office.document.create.text.hint":
     "Bežné aj inteligentné dokumenty podporujú Markdown. Odseky oddeľte prázdnymi riadkami. Skupiny stĺpcov podporujú len inteligentné dokumenty.",
-  "flows.actionInput.office.document.create.text.label": "Telo textu",
+  "flows.actionInput.office.document.create.text.label": "Hlavný text",
   "flows.actionInput.office.document.export.callback.hint":
     "Pri dokončení, zlyhaní alebo zrušení úlohy sa na túto adresu HTTPS odošle jedno podpísané oznámenie. Podpisový kľúč sa vráti iba raz.",
   "flows.actionInput.office.document.export.folder.hint":
@@ -5907,7 +5919,7 @@ export default {
   "flows.actionInput.office.mention.create.replace.hint":
     "Zadajte presný text, ktorý nahradí zmienka, alebo nový text. Vyplňte len jedno pole.",
   "flows.actionInput.office.mention.create.share.hint":
-    "Ak spomenutá osoba nemôže čítať súbor, túto rolu získa po zverejnení zmienky. Koncept na kontrolu neudeľuje prístup.",
+    "Ak spomenutá osoba nemôže čítať súbor, túto rolu získa po publikovaní zmienky. Koncept na kontrolu neudeľuje prístup.",
   "flows.actionInput.office.mention.create.sheetId.hint": "ID hárka zo zoznamu rozsahov. Predvolene prvý hárok.",
   "flows.actionInput.office.mention.create.text.hint":
     "Jeden riadok pred zmienkou na konci. Nekombinujte s nahradením textu.",
@@ -5930,10 +5942,11 @@ export default {
   "flows.actionInput.office.part.protect.object.entity.hint":
     "Zadajte typ prvku dokumentu, napríklad tabuľku, kresbu alebo vlastný rozsah.",
   "flows.actionInput.office.part.protect.object.entity.label": "Typ entity dokumentu",
-  "flows.actionInput.office.part.protect.object.hint": "Objekt dokumentu iného ako tabuľkový hárok.",
+  "flows.actionInput.office.part.protect.object.hint": "Objekt dokumentu, ktorý nie je tabuľkovým hárkom.",
   "flows.actionInput.office.part.protect.object.id.hint":
     "Natívne ID objektu alebo číslo odseku či sekcie od 1. Na ochranu všetkých predlôh a rozložení ponechajte prázdne.",
-  "flows.actionInput.office.part.protect.object.in.hint": "Strana, tabuľka, hlavička, päta alebo poznámka s objektom.",
+  "flows.actionInput.office.part.protect.object.in.hint":
+    "Strana, tabuľka, hlavička, päta alebo poznámka obsahujúca objekt.",
   "flows.actionInput.office.part.protect.object.on.hint": "Typ strany s prvkom. Predvolene snímka.",
   "flows.actionInput.office.part.protect.object.on.label": "Typ stránky",
   "flows.actionInput.office.part.protect.people.hint": "Kto okrem vás môže upravovať.",
@@ -5990,7 +6003,7 @@ export default {
     "ID dokumentov, inteligentných dokumentov alebo prezentácií, ktoré môžete čítať. Chránený obsah sa nepovoľuje. Predvolene najviac 5 súborov. Rozsah čítania každého určuje organizácia.",
   "flows.actionInput.office.range.append.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.range.append.name.hint":
-    "ID pomenovaného rozsahu platí aj po premenovaní. Zadajte ho alebo ID tabuľky.",
+    "ID pomenovaného rozsahu platí aj po premenovaní. Zadajte toto ID alebo ID tabuľky.",
   "flows.actionInput.office.range.append.record.hint":
     "Text, číslo alebo logická hodnota podľa hlavičky. Vynechané stĺpce ostanú prázdne.",
   "flows.actionInput.office.range.append.sheet.hint": "Získajte ID hárka zo zoznamu rozsahov. Platí aj po premenovaní.",
@@ -6006,7 +6019,7 @@ export default {
   "flows.actionInput.office.range.name.sheet.hint": "Názov hárka. Predvolene prvý hárok.",
   "flows.actionInput.office.range.read.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.range.read.name.hint":
-    "ID pomenovaného rozsahu platí aj po premenovaní. Zadajte ho alebo ID tabuľky.",
+    "ID pomenovaného rozsahu platí aj po premenovaní. Zadajte toto ID alebo ID tabuľky.",
   "flows.actionInput.office.range.read.sheet.hint": "Získajte ID hárka zo zoznamu rozsahov. Platí aj po premenovaní.",
   "flows.actionInput.office.range.read.table.hint":
     "Získajte ID tabuľky zo zoznamu rozsahov. Zadajte buď toto ID, alebo ID pomenovaného rozsahu.",
@@ -6014,9 +6027,9 @@ export default {
   "flows.actionInput.office.range.remove.name.hint": "ID pomenovaného rozsahu zo zoznamu rozsahov.",
   "flows.actionInput.office.range.try.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.range.try.name.hint":
-    "ID pomenovaného rozsahu platí aj po premenovaní. Zadajte ho alebo ID tabuľky.",
+    "ID pomenovaného rozsahu platí aj po premenovaní. Zadajte toto ID alebo ID tabuľky.",
   "flows.actionInput.office.range.try.record.hint":
-    "Text, číslo alebo logická hodnota podľa hlavičky. Aj text začínajúci na = ostane nezmenený.",
+    "Text, číslo alebo logická hodnota podľa hlavičky. Aj text začínajúci sa na = ostane nezmenený.",
   "flows.actionInput.office.range.try.sheet.hint": "Získajte ID hárka zo zoznamu rozsahov. Platí aj po premenovaní.",
   "flows.actionInput.office.range.try.stamp.hint": "Vyberte hlavičky stĺpcov na automatické doplnenie času servera.",
   "flows.actionInput.office.range.try.table.hint":
@@ -6168,7 +6181,7 @@ export default {
   "flows.actionInput.office.sheet.revise.summary.hint": "Voliteľný súhrn skontrolovaných zmien.",
   "flows.actionInput.office.sheet.write.cell.hint": "Ľavá horná bunka, napr. B2. Predvolene A1.",
   "flows.actionInput.office.sheet.write.expectedWorktree.hint":
-    "Zapisovať len do určeného otvoreného pracovného stromu. Pri hlavnom súbore alebo inom strome zastaviť operáciu.",
+    "Zapisovať len do určenej otvorenej pracovnej kópie. Pri hlavnom súbore alebo inej pracovnej kópii operáciu zastaviť.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "Identifikátor určenej pracovnej kópie",
   "flows.actionInput.office.sheet.write.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.sheet.write.rows.hint": "Riadky zhora nadol, bunky zľava doprava.",
@@ -6178,13 +6191,13 @@ export default {
   "flows.actionInput.office.skill.read.start.hint": "Načítať len úryvky potrebné na začatie a overenie úlohy.",
   "flows.actionInput.office.skill.read.unit.label": "Kategória príručky",
   "flows.actionInput.office.skill.read.unit.option.base": "Inteligentná tabuľka",
-  "flows.actionInput.office.skill.read.unit.option.board": "Tabule",
+  "flows.actionInput.office.skill.read.unit.option.board": "Tabuľa",
   "flows.actionInput.office.skill.read.unit.option.core": "Základné operácie",
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "Vzorce medzi súbormi",
   "flows.actionInput.office.skill.read.unit.option.embed": "Vložený obsah",
   "flows.actionInput.office.slide.add.at.hint": "Pozícia prvej novej snímky od 1. Predvolene na konci.",
   "flows.actionInput.office.slide.add.expectedWorktree.hint":
-    "Zapisovať len do určeného otvoreného pracovného stromu. Pri hlavnom súbore alebo inom strome zastaviť operáciu.",
+    "Zapisovať len do určenej otvorenej pracovnej kópie. Pri hlavnom súbore alebo inej pracovnej kópii operáciu zastaviť.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "Identifikátor určenej pracovnej kópie",
   "flows.actionInput.office.slide.add.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.slide.add.slides.hint": "Uveďte pridávané snímky v poradí.",
@@ -6192,7 +6205,7 @@ export default {
   "flows.actionInput.office.slide.add.slides.item.layout.hint":
     "Prvá snímka len s názvom má predvolené rozloženie Názov. Inak sa použije Názov a hlavný text.",
   "flows.actionInput.office.slide.add.slides.item.notes.hint": "Poznámky prezentujúceho.",
-  "flows.actionInput.office.slide.add.slides.item.notes.label": "Poznámky rečníka",
+  "flows.actionInput.office.slide.add.slides.item.notes.label": "Poznámky prezentujúceho",
   "flows.actionInput.office.slide.change.bullets.hint":
     "Zmeňte každý skontrolovaný odsek na odrážku a zachovajte existujúce zoznamy.",
   "flows.actionInput.office.slide.change.change.option.duplicate": "Duplikovať snímku",
@@ -6207,7 +6220,7 @@ export default {
   "flows.actionInput.office.slide.change.text.hint":
     "Nastaví názov, obsah, poznámky alebo text. V obsahu jeden bod na riadok.",
   "flows.actionInput.office.slide.change.to.hint": "Číslo snímky po presunutí, od 1.",
-  "flows.actionInput.office.slide.change.to.label": "Číslo cieľovej strany",
+  "flows.actionInput.office.slide.change.to.label": "Číslo cieľovej snímky",
   "flows.actionInput.office.slide.compile.expectedRevision.hint":
     "Len pri úprave existujúcej prezentácie so známou presnou uloženou revíziou. Nepoužívajte časové pečiatky ani čísla strán.",
   "flows.actionInput.office.slide.compile.id.hint": "ID súboru cieľovej prezentácie.",
@@ -6222,7 +6235,7 @@ export default {
   "flows.actionInput.office.slide.draft.slideId.hint":
     "Natívne ID snímky na úpravu. Na návrh novej snímky ponechajte prázdne.",
   "flows.actionInput.office.slide.draft.sources.hint":
-    "ID dokumentov, inteligentných dokumentov alebo prezentácií, ktoré môžete čítať. Chránený obsah sa nepovoľuje. Predvolene najviac 5 súborov. Rozsah čítania každého určuje organizácia.",
+    "ID dokumentov, inteligentných dokumentov alebo prezentácií, ktoré môžete čítať. Chránený obsah sa nepovoľuje. Predvolene najviac 5 súborov. Rozsah čítania jednotlivých súborov určuje organizácia.",
   "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
     "Ak uvádzate prezentáciu, zadajte presnú uloženú revíziu.",
   "flows.actionInput.office.slide.illustrate.id.hint": "Voliteľné ID prezentácie pre ilustráciu.",
@@ -6270,15 +6283,15 @@ export default {
   "flows.actionInput.office.slide.proofread.slideId.hint": "Zadaním natívneho ID obmedzíte kontrolu na jednu snímku.",
   "flows.actionInput.office.slide.read.expectedRevision.hint": "Presná uložená revízia prezentácie.",
   "flows.actionInput.office.slide.read.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
-  "flows.actionInput.office.slide.read.slideId.hint": "Vyžaduje sa natívne ID snímky. Číslo strany nie je povolené.",
+  "flows.actionInput.office.slide.read.slideId.hint": "Vyžaduje sa natívne ID snímky. Číslo snímky nie je povolené.",
   "flows.actionInput.office.slide.read.titleRevision.hint": "Presná uložená revízia prezentácie.",
   "flows.actionInput.office.template.builtin.gallery.kind.hint": "Vyberte cieľovú aplikáciu.",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "Inteligentná tabuľka",
-  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Tabule",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.base": "Databáza",
+  "flows.actionInput.office.template.builtin.gallery.kind.option.board": "Tabuľa",
   "flows.actionInput.office.template.builtin.gallery.kind.option.form": "Formulár",
   "flows.actionInput.office.template.builtin.hidden.kind.hint": "Môžete filtrovať podľa cieľového editora.",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "Inteligentná tabuľka",
-  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Tabule",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.base": "Databáza",
+  "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Tabuľa",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "Formulár",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
     "Vrátiť len odstránenia, ktoré môžete spravovať, vrátane ich publika.",
@@ -6292,8 +6305,8 @@ export default {
   "flows.actionInput.office.template.org.list.includeArchived.hint":
     "Archivované šablóny môžu zahrnúť len správcovia. Predvolene sú vylúčené.",
   "flows.actionInput.office.template.org.list.kind.hint": "Môžete filtrovať podľa typu súboru.",
-  "flows.actionInput.office.template.org.list.kind.option.base": "Inteligentná tabuľka",
-  "flows.actionInput.office.template.org.list.kind.option.board": "Tabule",
+  "flows.actionInput.office.template.org.list.kind.option.base": "Databáza",
+  "flows.actionInput.office.template.org.list.kind.option.board": "Tabuľa",
   "flows.actionInput.office.template.org.list.managedOnly.hint":
     "Len šablóny, ktoré môžete spravovať, aj v iných oddeleniach s oprávnením.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "Zobraziť iba šablóny, ktoré môžem spravovať",
@@ -6310,7 +6323,7 @@ export default {
     "Číslo verzie na Disku, napr. verzia 2 zo schvaľovania súboru.",
   "flows.actionInput.office.version.snapshot.id.hint": "ID cieľového súboru získate zo zoznamu súborov.",
   "flows.actionInput.office.version.snapshot.inlineParts.hint":
-    "Vložte odkazovaný obsah súborov do samostatnej kópie. Vyžaduje sa povolenie na export zdroja.",
+    "Vloží odkazovaný obsah súborov do samostatnej kópie. Vyžaduje povolenie na export zdrojového súboru.",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "Zahrnúť vložené súbory",
   "flows.actionInput.office.version.snapshot.nativeRevision.hint":
     "Presné číslo natívnej revízie spolupráce Univer, ktorá sa má vytvoriť.",
@@ -6367,7 +6380,7 @@ export default {
   "flows.actionInput.option.actions": "Úlohy na vykonanie",
   "flows.actionInput.option.active": "Platný",
   "flows.actionInput.option.add_field": "Pridať pole",
-  "flows.actionInput.option.add_options": "Pridať možnosť",
+  "flows.actionInput.option.add_options": "Pridať možnosti",
   "flows.actionInput.option.add_sheet": "Pridať hárok",
   "flows.actionInput.option.add_table": "Pridať tabuľku",
   "flows.actionInput.option.adjusted": "Upravené",
@@ -6377,7 +6390,7 @@ export default {
   "flows.actionInput.option.ag_ui": "Rozhranie agenta (AG-UI)",
   "flows.actionInput.option.agent": "Agent",
   "flows.actionInput.option.aging_key": "Platnosť kľúča čoskoro uplynie",
-  "flows.actionInput.option.agree": "Schváliť",
+  "flows.actionInput.option.agree": "Súhlasiť",
   "flows.actionInput.option.agree_with_conditions": "Súhlasiť s podmienkami",
   "flows.actionInput.option.ai_outcome": "Výsledok AI",
   "flows.actionInput.option.ai_release": "Vydanie AI",
@@ -6409,13 +6422,13 @@ export default {
   "flows.actionInput.option.awaiting_me": "Čaká na moju kontrolu",
   "flows.actionInput.option.bad": "Zlé",
   "flows.actionInput.option.barbell": "Činka",
-  "flows.actionInput.option.base.dashboard": "Panel inteligentnej tabuľky",
-  "flows.actionInput.option.base.field": "Pole inteligentnej tabuľky",
-  "flows.actionInput.option.base.record": "Záznam inteligentnej tabuľky",
-  "flows.actionInput.option.base.table": "Tabuľka údajov inteligentnej tabuľky",
-  "flows.actionInput.option.base.view": "Zobrazenie inteligentnej tabuľky",
+  "flows.actionInput.option.base.dashboard": "Panel databázy",
+  "flows.actionInput.option.base.field": "Pole databázy",
+  "flows.actionInput.option.base.record": "Záznam databázy",
+  "flows.actionInput.option.base.table": "Tabuľka databázy",
+  "flows.actionInput.option.base.view": "Zobrazenie databázy",
   "flows.actionInput.option.base64": "Kódovanie Base64",
-  "flows.actionInput.option.baseRecord": "Záznam inteligentnej tabuľky",
+  "flows.actionInput.option.baseRecord": "Záznam databázy",
   "flows.actionInput.option.before_due": "Pred termínom",
   "flows.actionInput.option.bell": "Zvonček upozornení",
   "flows.actionInput.option.below": "Menšie ako",
@@ -6441,7 +6454,7 @@ export default {
   "flows.actionInput.option.ca-ES": "Katalánčina (Španielsko)",
   "flows.actionInput.option.caldav": "Synchronizácia kalendára (CalDAV)",
   "flows.actionInput.option.calendar": "Kalendár",
-  "flows.actionInput.option.calendarEvent": "Udalosti v kalendári",
+  "flows.actionInput.option.calendarEvent": "Udalosť v kalendári",
   "flows.actionInput.option.call": "Zavolať",
   "flows.actionInput.option.callback": "Spätné volanie",
   "flows.actionInput.option.camera": "Kamera",
@@ -6455,12 +6468,12 @@ export default {
   "flows.actionInput.option.catchup": "Dohnať zameškané",
   "flows.actionInput.option.cell": "Bunka",
   "flows.actionInput.option.changes_requested": "Vyžiadané zmeny",
-  "flows.actionInput.option.chart": "Grafy",
+  "flows.actionInput.option.chart": "Graf",
   "flows.actionInput.option.chat": "Čet",
   "flows.actionInput.option.chat-bubble": "Bublina četu",
   "flows.actionInput.option.chat.conversation": "Konverzácia v čete",
-  "flows.actionInput.option.chat_message": "Správy v čete",
-  "flows.actionInput.option.chat_platform": "Četové platformy",
+  "flows.actionInput.option.chat_message": "Správa v čete",
+  "flows.actionInput.option.chat_platform": "Četová platforma",
   "flows.actionInput.option.chat_platform_reply": "Odpoveď na četovej platforme",
   "flows.actionInput.option.chat_space": "Priestor četu",
   "flows.actionInput.option.chat_thread": "Vlákno četu",
@@ -6495,7 +6508,7 @@ export default {
   "flows.actionInput.option.connector": "Konektor",
   "flows.actionInput.option.consulted": "Konzultované",
   "flows.actionInput.option.contact": "Kontakt",
-  "flows.actionInput.option.contacts": "Kontakt",
+  "flows.actionInput.option.contacts": "Kontakty",
   "flows.actionInput.option.contains": "Obsahuje",
   "flows.actionInput.option.content": "Obsah",
   "flows.actionInput.option.contentManager": "Správca obsahu",
@@ -6528,16 +6541,16 @@ export default {
   "flows.actionInput.option.declined_by_person": "Odmietnuté osobou",
   "flows.actionInput.option.default": "Predvolené",
   "flows.actionInput.option.delete": "Odstrániť",
-  "flows.actionInput.option.delete_columns": "Odstrániť stĺpec",
+  "flows.actionInput.option.delete_columns": "Odstrániť stĺpce",
   "flows.actionInput.option.delete_element": "Odstrániť prvok",
   "flows.actionInput.option.delete_field": "Odstrániť pole",
-  "flows.actionInput.option.delete_rows": "Odstrániť riadok",
+  "flows.actionInput.option.delete_rows": "Odstrániť riadky",
   "flows.actionInput.option.delete_sheet": "Odstrániť hárok",
   "flows.actionInput.option.delete_table": "Odstrániť tabuľku",
   "flows.actionInput.option.department": "Oddelenie",
   "flows.actionInput.option.department_head": "Vedúci oddelenia",
   "flows.actionInput.option.department_heads": "Vedúci oddelení",
-  "flows.actionInput.option.departments": "Oddelenie",
+  "flows.actionInput.option.departments": "Oddelenia",
   "flows.actionInput.option.desc": "Zostupne",
   "flows.actionInput.option.descending": "Zostupne",
   "flows.actionInput.option.designated": "Určené osoby",
@@ -6549,7 +6562,7 @@ export default {
   "flows.actionInput.option.direct": "Priamy",
   "flows.actionInput.option.directory": "Adresár",
   "flows.actionInput.option.disabled": "Zakázané",
-  "flows.actionInput.option.disagree": "Nesúhlasím",
+  "flows.actionInput.option.disagree": "Nesúhlasiť",
   "flows.actionInput.option.discarded": "Zahodené",
   "flows.actionInput.option.discord": "Discord",
   "flows.actionInput.option.dismiss": "Zavrieť",
@@ -6570,10 +6583,10 @@ export default {
   "flows.actionInput.option.draftReply": "Pripraviť koncept odpovede",
   "flows.actionInput.option.drafts": "Koncepty",
   "flows.actionInput.option.drive": "Disk",
-  "flows.actionInput.option.drive.file": "Súbory na Disku",
-  "flows.actionInput.option.drive.folder": "Priečinok na disku",
-  "flows.actionInput.option.driveOrganize": "Usporiadať disk",
-  "flows.actionInput.option.drive_managers": "Správcovia disku",
+  "flows.actionInput.option.drive.file": "Súbor na Disku",
+  "flows.actionInput.option.drive.folder": "Priečinok na Disku",
+  "flows.actionInput.option.driveOrganize": "Usporiadať Disk",
+  "flows.actionInput.option.drive_managers": "Správcovia Disku",
   "flows.actionInput.option.dropdown": "Rozbaľovací zoznam",
   "flows.actionInput.option.due": "Termín",
   "flows.actionInput.option.duplicate": "Duplikát",
@@ -6589,13 +6602,13 @@ export default {
   "flows.actionInput.option.empty": "Je prázdne",
   "flows.actionInput.option.en-US": "Angličtina (USA)",
   "flows.actionInput.option.ended": "Ukončené",
-  "flows.actionInput.option.ephemeral": "Dočasná",
+  "flows.actionInput.option.ephemeral": "Dočasné",
   "flows.actionInput.option.equals": "Rovná sa",
   "flows.actionInput.option.equipment": "Zariadenie",
   "flows.actionInput.option.error": "Chyba",
   "flows.actionInput.option.es-ES": "Španielčina (Španielsko)",
   "flows.actionInput.option.eval_set": "Hodnotiaca množina",
-  "flows.actionInput.option.event": "Podujatie",
+  "flows.actionInput.option.event": "Udalosť",
   "flows.actionInput.option.everyone": "Všetci",
   "flows.actionInput.option.execution_plan": "Plán vykonania",
   "flows.actionInput.option.executive": "Zhrnutie pre vedenie",
@@ -6618,7 +6631,7 @@ export default {
   "flows.actionInput.option.file_upload": "Nahrať súbor",
   "flows.actionInput.option.files": "Súbory",
   "flows.actionInput.option.floating": "Čas bez pevného pásma",
-  "flows.actionInput.option.flow": "Postup",
+  "flows.actionInput.option.flow": "Tok",
   "flows.actionInput.option.flowChartDecision": "Rozhodovanie vo vývojovom diagrame",
   "flows.actionInput.option.flowChartProcess": "Proces vo vývojovom diagrame",
   "flows.actionInput.option.flowChartTerminator": "Začiatok alebo koniec vývojového diagramu",
@@ -6629,7 +6642,7 @@ export default {
   "flows.actionInput.option.following": "Sledované",
   "flows.actionInput.option.form_submission": "Odoslanie formulára",
   "flows.actionInput.option.formalize": "Použiť formálny tón",
-  "flows.actionInput.option.formula": "Vzorce",
+  "flows.actionInput.option.formula": "Vzorec",
   "flows.actionInput.option.forward": "Preposlať",
   "flows.actionInput.option.fr-FR": "Francúzština (Francúzsko)",
   "flows.actionInput.option.free": "Bez opýtania",
@@ -6654,7 +6667,7 @@ export default {
   "flows.actionInput.option.heading": "Nadpis",
   "flows.actionInput.option.heart": "Srdce",
   "flows.actionInput.option.help-center": "Centrum pomoci",
-  "flows.actionInput.option.helpful": "Užitočná",
+  "flows.actionInput.option.helpful": "Užitočné",
   "flows.actionInput.option.hexagon": "Šesťuholník",
   "flows.actionInput.option.hidden": "Skryté",
   "flows.actionInput.option.high": "Vysoká",
@@ -6720,7 +6733,7 @@ export default {
   "flows.actionInput.option.manage": "Spravovať",
   "flows.actionInput.option.managed": "Spravovaný režim",
   "flows.actionInput.option.manager": "Správca",
-  "flows.actionInput.option.managers": "Správca",
+  "flows.actionInput.option.managers": "Správcovia",
   "flows.actionInput.option.manual": "Ručne",
   "flows.actionInput.option.master": "Predloha",
   "flows.actionInput.option.mbox": "Archív poštovej schránky (MBOX)",
@@ -6763,8 +6776,8 @@ export default {
   "flows.actionInput.option.my_groups": "Skupiny, ktorých som členom",
   "flows.actionInput.option.name": "Názov",
   "flows.actionInput.option.named": "Určené osoby",
-  "flows.actionInput.option.namedRange": "Pomenované rozsahy",
-  "flows.actionInput.option.narrate": "Nahovoriť jednu stranu",
+  "flows.actionInput.option.namedRange": "Pomenovaný rozsah",
+  "flows.actionInput.option.narrate": "Nahovoriť",
   "flows.actionInput.option.navigation": "Navigácia",
   "flows.actionInput.option.negative": "Negatívne",
   "flows.actionInput.option.neutral": "Neutrálne",
@@ -6793,7 +6806,7 @@ export default {
   "flows.actionInput.option.oppo": "OPPO",
   "flows.actionInput.option.ordered": "Číslovaný zoznam",
   "flows.actionInput.option.org_admins": "Správcovia organizácie",
-  "flows.actionInput.option.org_roles": "Rola v organizácii",
+  "flows.actionInput.option.org_roles": "Roly v organizácii",
   "flows.actionInput.option.org_style": "Štýl organizácie",
   "flows.actionInput.option.org_wide": "Celá organizácia",
   "flows.actionInput.option.organization": "Organizácia",
@@ -6805,22 +6818,22 @@ export default {
   "flows.actionInput.option.outcome_step": "Krok výsledku",
   "flows.actionInput.option.outlined": "S obrysom",
   "flows.actionInput.option.outlook_csv": "Kontakty programu Outlook (CSV)",
-  "flows.actionInput.option.outsidePerson": "Externí používatelia",
-  "flows.actionInput.option.outsideRecord": "Externé záznamy",
+  "flows.actionInput.option.outsidePerson": "Externá osoba",
+  "flows.actionInput.option.outsideRecord": "Externý záznam",
   "flows.actionInput.option.outside_agent": "Externý agent",
   "flows.actionInput.option.outside_call": "Externé volanie",
   "flows.actionInput.option.outside_error": "Externá chyba",
-  "flows.actionInput.option.outside_record": "Externé záznamy",
+  "flows.actionInput.option.outside_record": "Externý záznam",
   "flows.actionInput.option.outside_record_field": "Pole externého záznamu",
   "flows.actionInput.option.outside_system": "Externý systém",
   "flows.actionInput.option.outside_write": "Externý zápis",
   "flows.actionInput.option.overdue": "Po termíne",
   "flows.actionInput.option.owner": "Vlastník",
-  "flows.actionInput.option.owners": "Vlastník",
+  "flows.actionInput.option.owners": "Vlastníci",
   "flows.actionInput.option.owners_only": "Iba vlastníci",
   "flows.actionInput.option.ows": "Open Workspace (OWS)",
   "flows.actionInput.option.page": "Stránka",
-  "flows.actionInput.option.paint-brush": "Pero",
+  "flows.actionInput.option.paint-brush": "Štetec",
   "flows.actionInput.option.palette": "Paleta",
   "flows.actionInput.option.panel": "Panel",
   "flows.actionInput.option.paragraph": "Odsek",
@@ -6841,7 +6854,7 @@ export default {
   "flows.actionInput.option.png": "Obrázok PNG",
   "flows.actionInput.option.policy": "Pravidlá",
   "flows.actionInput.option.polish": "Vylepšiť text",
-  "flows.actionInput.option.poll": "Hlasovanie",
+  "flows.actionInput.option.poll": "Anketa",
   "flows.actionInput.option.polls": "Ankety",
   "flows.actionInput.option.pop": "POP",
   "flows.actionInput.option.popular": "Najprv najobľúbenejšie",
@@ -6861,7 +6874,7 @@ export default {
   "flows.actionInput.option.primary_artifact": "Hlavný výstup",
   "flows.actionInput.option.private": "Súkromné",
   "flows.actionInput.option.proactive_message": "Proaktívna správa",
-  "flows.actionInput.option.problem": "Otázka",
+  "flows.actionInput.option.problem": "Problém",
   "flows.actionInput.option.process": "Spracovať",
   "flows.actionInput.option.production": "Produkčné prostredie",
   "flows.actionInput.option.professional": "Profesionálny",
@@ -6875,16 +6888,16 @@ export default {
   "flows.actionInput.option.provider_api": "API poskytovateľa",
   "flows.actionInput.option.pt-BR": "Portugalčina (Brazília)",
   "flows.actionInput.option.public": "Verejné",
-  "flows.actionInput.option.published": "Zverejnené",
+  "flows.actionInput.option.published": "Publikované",
   "flows.actionInput.option.purge": "Natrvalo odstrániť",
   "flows.actionInput.option.push": "Push notifikácia na mobil",
   "flows.actionInput.option.question": "Otázka",
-  "flows.actionInput.option.questions": "Otázka",
+  "flows.actionInput.option.questions": "Otázky",
   "flows.actionInput.option.queued": "Vo fronte",
   "flows.actionInput.option.quiz": "Kvíz",
   "flows.actionInput.option.range": "Rozsah buniek",
   "flows.actionInput.option.rating": "Hodnotenie",
-  "flows.actionInput.option.re_asked": "Opýtané znova",
+  "flows.actionInput.option.re_asked": "Položené znova",
   "flows.actionInput.option.read": "Čítanie",
   "flows.actionInput.option.readwrite": "Čítanie a zápis",
   "flows.actionInput.option.ready": "Pripravené",
@@ -6937,7 +6950,7 @@ export default {
   "flows.actionInput.option.routine": "Rutinná úloha",
   "flows.actionInput.option.rtc.call": "Hovor v reálnom čase",
   "flows.actionInput.option.ru-RU": "Ruština (Rusko)",
-  "flows.actionInput.option.rule": "Pravidlá",
+  "flows.actionInput.option.rule": "Pravidlo",
   "flows.actionInput.option.running": "Prebieha",
   "flows.actionInput.option.s3": "Úložisko S3",
   "flows.actionInput.option.satisfied": "Splnené",
@@ -6946,7 +6959,7 @@ export default {
   "flows.actionInput.option.scoped": "Určený rozsah",
   "flows.actionInput.option.screen": "Zdieľanie obrazovky",
   "flows.actionInput.option.screen_hd": "Zdieľanie obrazovky v HD",
-  "flows.actionInput.option.search_result": "Výsledky vyhľadávania",
+  "flows.actionInput.option.search_result": "Výsledok vyhľadávania",
   "flows.actionInput.option.secretary": "Tajomník",
   "flows.actionInput.option.section_header": "Nadpis sekcie",
   "flows.actionInput.option.segments": "Úseky",
@@ -6975,10 +6988,10 @@ export default {
   "flows.actionInput.option.shorten": "Skrátiť",
   "flows.actionInput.option.single": "Rovnaké stránky pre všetky jazyky",
   "flows.actionInput.option.singleSelect": "Jedna možnosť",
-  "flows.actionInput.option.site": "Webové lokality",
-  "flows.actionInput.option.sites.site": "Webové lokality",
+  "flows.actionInput.option.site": "Webová lokalita",
+  "flows.actionInput.option.sites.site": "Webová lokalita",
   "flows.actionInput.option.sk-SK": "Slovenčina (Slovensko)",
-  "flows.actionInput.option.skill": "Zručnosti",
+  "flows.actionInput.option.skill": "Zručnosť",
   "flows.actionInput.option.skills": "Zručnosti",
   "flows.actionInput.option.skip": "Preskočiť",
   "flows.actionInput.option.skipped": "Preskočené",
@@ -6989,7 +7002,7 @@ export default {
   "flows.actionInput.option.slide.page": "Strana snímky",
   "flows.actionInput.option.smart_table": "Inteligentná tabuľka",
   "flows.actionInput.option.smart_table_field": "Pole inteligentnej tabuľky",
-  "flows.actionInput.option.smartdoc": "Inteligentné dokumenty",
+  "flows.actionInput.option.smartdoc": "Inteligentný dokument",
   "flows.actionInput.option.smooth": "Vyhladenie",
   "flows.actionInput.option.source": "Zdroj",
   "flows.actionInput.option.sources": "Zdroje",
@@ -7022,12 +7035,12 @@ export default {
   "flows.actionInput.option.suggestRewrite": "Navrhnúť preformulovanie",
   "flows.actionInput.option.suggestSlideTitle": "Navrhnúť názov snímky",
   "flows.actionInput.option.suggestion": "Návrh",
-  "flows.actionInput.option.summaries": "Súhrn",
+  "flows.actionInput.option.summaries": "Súhrny",
   "flows.actionInput.option.summarize": "Zhrnúť",
   "flows.actionInput.option.summarizeChat": "Zhrnúť čet",
   "flows.actionInput.option.summarizeChatWithDocuments": "Zhrnúť čet spolu s dokumentmi",
   "flows.actionInput.option.summarizeConversation": "Zhrnúť e-mailovú konverzáciu",
-  "flows.actionInput.option.summarizeDriveDocument": "Zhrnúť dokument na disku",
+  "flows.actionInput.option.summarizeDriveDocument": "Zhrnúť dokument na Disku",
   "flows.actionInput.option.summarizePassage": "Zhrnúť úryvok",
   "flows.actionInput.option.summarizeSheet": "Zhrnúť hárok",
   "flows.actionInput.option.summarizeSlide": "Zhrnúť snímku",
@@ -7060,7 +7073,7 @@ export default {
   "flows.actionInput.option.topic": "Téma",
   "flows.actionInput.option.tracks": "Stopy",
   "flows.actionInput.option.trajectories": "Priebehy vykonávania",
-  "flows.actionInput.option.trajectory": "Trajektória",
+  "flows.actionInput.option.trajectory": "Priebeh vykonávania",
   "flows.actionInput.option.transcript.create": "Vytvoriť prepis",
   "flows.actionInput.option.transcript.edit": "Upraviť prepis",
   "flows.actionInput.option.transcript.export": "Exportovať prepis",
@@ -7108,7 +7121,7 @@ export default {
   "flows.actionInput.option.webvtt": "Webové titulky (WebVTT)",
   "flows.actionInput.option.wecom": "WeCom",
   "flows.actionInput.option.weekly": "Týždenne",
-  "flows.actionInput.option.welcoming": "Vitajte",
+  "flows.actionInput.option.welcoming": "Prívetivý",
   "flows.actionInput.option.witch-hat": "Čarodejnícky klobúk",
   "flows.actionInput.option.withdrawal": "Stiahnutie",
   "flows.actionInput.option.withdrawn": "Stiahnuté",
@@ -7151,11 +7164,11 @@ export default {
   "flows.actionInput.organization.directory.export.departmentId.hint":
     "Filtrujte exportovaných členov podľa ID viditeľného oddelenia.",
   "flows.actionInput.organization.directory.export.includeDescendants.hint":
-    "Filter oddelenia predvolene zahŕňa podriadené oddelenia.",
+    "Pri filtrovaní podľa oddelenia sa predvolene zahŕňajú aj podriadené oddelenia.",
   "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
-    "Dvojice kľúč a hodnota vlastných atribútov adresára. Hodnota null odstráni kľúč.",
+    "Dvojice kľúč – hodnota vlastných atribútov adresára. Hodnota null kľúč odstráni.",
   "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
-    "Len správcovia určia, či bežní členovia uvidia túto osobu vo vyhľadávaní a na kartách adresára.",
+    "Len správcovia môžu nastaviť, či bežní členovia uvidia túto osobu vo vyhľadávaní a na kartách adresára.",
   "flows.actionInput.organization.directory.profile.update.location.hint":
     "Kancelária alebo pracovisko. Na vymazanie ponechajte prázdne alebo zadajte null.",
   "flows.actionInput.organization.directory.profile.update.phone.hint":
@@ -7171,9 +7184,9 @@ export default {
   "flows.actionInput.organization.group.browse.filter.option.managed": "Skupiny, ktoré spravujem",
   "flows.actionInput.organization.group.browse.query.hint": "Hľadajte podľa názvu, e-mailu alebo opisu skupiny.",
   "flows.actionInput.organization.group.create.avatarPng.hint":
-    "Avatar skupiny vo formáte PNG 96 × 96 pixelov v Base64.",
+    "Avatar skupiny vo formáte PNG (96 × 96 pixelov) zakódovaný v Base64.",
   "flows.actionInput.organization.group.create.avatarPng.label": "Profilový obrázok skupiny",
-  "flows.actionInput.organization.group.create.email.hint": "Voliteľný e-mail má prednosť pred krátkym názvom.",
+  "flows.actionInput.organization.group.create.email.hint": "Voliteľné. Tento e-mail má prednosť pred krátkym názvom.",
   "flows.actionInput.organization.group.create.initialMembers.label": "Počiatoční členovia",
   "flows.actionInput.organization.group.create.settings.archiveVisibility.hint":
     "Vyberte, kto môže čítať archív správ skupiny.",
@@ -7219,7 +7232,7 @@ export default {
   "flows.actionInput.organization.group.preference.update.visit.label": "Zaznamenať túto návštevu",
   "flows.actionInput.organization.group.recipients.id.label": "Identifikátor skupiny",
   "flows.actionInput.organization.group.settings.update.avatarPng.hint":
-    "Avatar PNG 96 × 96 pixelov v Base64. Hodnota null odstráni vlastný avatar a obnoví obrázky viditeľných členov.",
+    "Avatar vo formáte PNG (96 × 96 pixelov) zakódovaný v Base64. Hodnota null odstráni vlastný avatar a obnoví obrázky viditeľných členov.",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "Profilový obrázok skupiny",
   "flows.actionInput.organization.group.settings.update.id.label": "Identifikátor skupiny",
   "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
@@ -7240,28 +7253,29 @@ export default {
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint":
     "Vyberte, kto môže písať do skupiny.",
   "flows.actionInput.organization.invitation.enter.destination.id.hint":
-    "Dokument alebo priestor Chat v organizácii, ku ktorej sa pripájate.",
+    "Dokument alebo priestor v Čete v organizácii, ku ktorej sa pripájate.",
   "flows.actionInput.organization.member.list.activeOnly.label": "Zobraziť iba aktívnych členov",
   "flows.actionInput.organization.member.list.department.label": "Identifikátor oddelenia",
   "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
-    "Zadajte ID na vrátenie len tohto člena a jeho pracovných a skupinových povinností. Len pre správcov bez obmedzení rozsahu.",
+    "Zadajte ID, aby sa vrátil len tento člen a jeho pracovné a skupinové povinnosti. Len pre správcov bez obmedzenia rozsahu.",
   "flows.actionInput.organization.member.list.responsibilitiesFor.label":
     "Identifikátor člena na zistenie zodpovedností",
   "flows.actionInput.organization.orgchart.get.departmentId.hint":
     "Filtrujte organizačnú štruktúru podľa viditeľného oddelenia a zobrazte jeho vedúcich a začiatky línií podriadenosti.",
   "flows.actionInput.organization.orgchart.get.userId.hint":
-    "ID používateľa v strede línie podriadenosti. Bez používateľa a oddelenia sa použije vaše ID.",
+    "ID používateľa v strede línie podriadenosti. Bez zadania používateľa a oddelenia sa použije vaše ID.",
   "flows.actionInput.organization.people.get.ids.hint": "ID na načítanie.",
   "flows.actionInput.organization.people.search.among.hint":
     "Najprv zobrazte už prítomných ľudí bez rozšírenia viditeľnosti.",
   "flows.actionInput.organization.people.search.ids.hint":
     "Len viditeľné položky so zadanými ID. Prázdny zoznam nevráti žiadnu zhodu.",
-  "flows.actionInput.organization.people.search.kinds.hint": "Vyberte tu povolené typy, predvolene všetky.",
-  "flows.actionInput.organization.people.search.limit.hint": "Najviac výsledkov, predvolene 20.",
+  "flows.actionInput.organization.people.search.kinds.hint":
+    "Vyberte typy povolené na tomto mieste, predvolene všetky.",
+  "flows.actionInput.organization.people.search.limit.hint": "Maximálny počet vrátených výsledkov, predvolene 20.",
   "flows.actionInput.organization.people.search.offset.hint":
-    "Preskočte toľko viditeľných výsledkov v rovnakom poradí. Predvolene 0.",
+    "Preskočte zadaný počet viditeľných výsledkov v rovnakom poradí. Predvolene 0.",
   "flows.actionInput.organization.people.search.query.hint":
-    "Prázdne pole zobrazí postupne členov tohto miesta, nedávne kontakty a adresár.",
+    "Ak pole necháte prázdne, postupne sa zobrazia členovia tohto miesta, nedávne kontakty a adresár.",
   "flows.actionInput.organization.people.search.recent.hint":
     "Potom ľudia podľa času spolupráce od najnovšej, bez rozšírenia viditeľnosti.",
   "flows.actionInput.organization.people.update.reading.hint":
@@ -7276,7 +7290,7 @@ export default {
   "flows.actionInput.organization.role.resolve.userId.hint":
     "Bez zadania oddelenia sa použije hlavné oddelenie tohto člena.",
   "flows.actionInput.projects.identity.me.bindingTargets.hint":
-    "Skontrolujte len uvedené čitateľné zdroje. Prázdny zoznam vráti len roly, vynechanie všetky viditeľné prepojenia.",
+    "Skontrolujte len uvedené zdroje s prístupom na čítanie. Prázdny zoznam vráti len roly, vynechanie všetky viditeľné prepojenia.",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "Nájsť prepojené zdroje",
   "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
     "Voliteľný zobrazovaný názov. Pri odoslaní sa použije názov súboru z Disku.",
@@ -7286,33 +7300,33 @@ export default {
   "flows.actionInput.projects.project.create.plan.baselines.label": "Východiskové plány úloh",
   "flows.actionInput.projects.project.create.plan.criteria.label": "Kritériá prijatia",
   "flows.actionInput.projects.project.create.plan.dependencies.label": "Závislosti úloh",
-  "flows.actionInput.projects.project.create.plan.discussions.item.type.option.calendar.event": "Udalosti v kalendári",
+  "flows.actionInput.projects.project.create.plan.discussions.item.type.option.calendar.event": "Udalosť v kalendári",
   "flows.actionInput.projects.project.create.plan.discussions.item.type.option.meet.meeting": "Okamžité stretnutie",
   "flows.actionInput.projects.project.create.plan.discussions.label": "Stretnutia prepojené s úlohami",
   "flows.actionInput.projects.project.create.plan.featuredEvents.label": "Dôležité udalosti",
   "flows.actionInput.projects.project.create.plan.milestones.item.done.label": "Dokončené",
   "flows.actionInput.projects.project.create.plan.milestones.item.taskIds.label": "Identifikátory prepojených úloh",
-  "flows.actionInput.projects.project.create.plan.milestones.label": "Míľnik",
+  "flows.actionInput.projects.project.create.plan.milestones.label": "Míľniky",
   "flows.actionInput.projects.project.create.plan.objective.label": "Cieľ projektu",
   "flows.actionInput.projects.project.digest.summarize.label": "Vytvoriť súhrn diskusie",
   "flows.actionInput.projects.project.get.scheduleZone.hint":
     "Zadajte časové pásmo IANA pre rozvrh viditeľných úloh a udalostí. Výsledok zahŕňa aj členov skupinového četu bez ukážok správ.",
   "flows.actionInput.projects.project.get.scheduleZone.label": "Časové pásmo plánu",
   "flows.actionInput.projects.project.get.taskBindingsOnly.hint":
-    "Pri kontrole pokroku vráťte len viditeľné úlohy a ich odkazy na plán. Vynechajte prepojené súbory, správy a udalosti.",
+    "Pri kontrole pokroku sa vrátia len viditeľné úlohy a ich odkazy na plán; prepojené súbory, správy a udalosti sa vynechajú.",
   "flows.actionInput.projects.project.get.taskBindingsOnly.label": "Čítať iba prepojené úlohy",
   "flows.actionInput.projects.project.list.cards.hint":
     "Vráti názov, súhrn a dátum bez otvorenia prepojených zdrojov. Zapnuté návrhy projektov majú prednosť.",
   "flows.actionInput.projects.project.list.cards.label": "Vrátiť iba karty projektov",
   "flows.actionInput.projects.project.list.query.hint":
-    "Vyhľadajte podľa názvu projektu a pri bežných návrhoch aj podľa zobrazeného mena vlastníka.",
+    "Vyhľadajte podľa názvu projektu a pri bežných návrhoch aj podľa zobrazovaného mena vlastníka.",
   "flows.actionInput.projects.project.list.recentIds.hint":
     "Zadajte najviac 6 ID projektov. Dostupné projekty sa zobrazia prednostne v danom poradí.",
   "flows.actionInput.projects.project.list.recentIds.label": "Nedávne projekty",
   "flows.actionInput.projects.project.list.relatedTo.hint":
     "Zadajte ID projektu, aby sa navrhovali len projekty s viditeľným priamym prepojením, spoločným zdrojom alebo ďalším spoločným účastníkom.",
   "flows.actionInput.projects.project.list.relatedTo.label": "Nájsť súvisiace projekty",
-  "flows.actionInput.projects.project.list.suggest.hint": "Vráťte len stručné údaje potrebné na výber projektu.",
+  "flows.actionInput.projects.project.list.suggest.hint": "Vrátiť len stručné údaje potrebné na výber projektu.",
   "flows.actionInput.projects.project.list.suggest.label": "Vrátiť návrhy projektov",
   "flows.actionInput.projects.project.list.suggestionCursor.hint":
     "Ďalšie bežné návrhy projektov získate s rovnakými filtrami a hodnotou nextCursor z predošlej stránky.",
@@ -7327,7 +7341,7 @@ export default {
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "Šablóna správy",
   "flows.actionInput.projects.project.report.generate.purpose.hint":
     "Správa o pokroku zhŕňa aktuálne úlohy a schválenia. Retrospektíva vyžaduje dokument. Bez účelu a poznámok k retrospektíve vznikne stručná správa.",
-  "flows.actionInput.projects.project.report.generate.purpose.option.progress": "Správa o priebehu",
+  "flows.actionInput.projects.project.report.generate.purpose.option.progress": "Správa o pokroku",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "Retrospektíva projektu",
   "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
     "Len pre dokument retrospektívy projektu. Zadajte poznámky alebo ich vynechajte odoslaním prázdneho reťazca.",
@@ -7338,13 +7352,13 @@ export default {
   "flows.actionInput.projects.project.update.plan.baselines.label": "Východiskové plány úloh",
   "flows.actionInput.projects.project.update.plan.criteria.label": "Kritériá prijatia",
   "flows.actionInput.projects.project.update.plan.dependencies.label": "Závislosti úloh",
-  "flows.actionInput.projects.project.update.plan.discussions.item.type.option.calendar.event": "Udalosti v kalendári",
+  "flows.actionInput.projects.project.update.plan.discussions.item.type.option.calendar.event": "Udalosť v kalendári",
   "flows.actionInput.projects.project.update.plan.discussions.item.type.option.meet.meeting": "Okamžité stretnutie",
   "flows.actionInput.projects.project.update.plan.discussions.label": "Stretnutia prepojené s úlohami",
   "flows.actionInput.projects.project.update.plan.featuredEvents.label": "Dôležité udalosti",
   "flows.actionInput.projects.project.update.plan.milestones.item.done.label": "Dokončené",
   "flows.actionInput.projects.project.update.plan.milestones.item.taskIds.label": "Identifikátory prepojených úloh",
-  "flows.actionInput.projects.project.update.plan.milestones.label": "Míľnik",
+  "flows.actionInput.projects.project.update.plan.milestones.label": "Míľniky",
   "flows.actionInput.projects.project.update.plan.objective.label": "Cieľ projektu",
   "flows.actionInput.recording.call.get.call.hint":
     "ID hovoru z podrobností, zoznamu hovorov alebo výsledku pripojenia k stretnutiu.",
@@ -7362,7 +7376,7 @@ export default {
   "flows.actionInput.recording.recording.list.limit.hint": "Predvolene 50 výsledkov.",
   "flows.actionInput.recording.recording.share.recording.hint":
     "ID nahrávky z podrobností, zoznamu alebo udalosti nahrávania.",
-  "flows.actionInput.recording.recording.share.user.hint": "ID používateľa člena.",
+  "flows.actionInput.recording.recording.share.user.hint": "Používateľské ID člena.",
   "flows.actionInput.recording.recording.start.call.hint":
     "ID hovoru z podrobností, zoznamu hovorov alebo výsledku pripojenia k stretnutiu.",
   "flows.actionInput.recording.recording.start.mode.hint":
@@ -7370,12 +7384,12 @@ export default {
   "flows.actionInput.recording.recording.start.mode.option.audio": "Nahrať iba zvuk",
   "flows.actionInput.recording.recording.start.mode.option.tracks": "Nahrať video",
   "flows.actionInput.recording.recording.start.notes.hint":
-    "Vytvorte prepis a zhrnutie s odkazmi na zdroje pre organizátora stretnutia.",
+    "Vytvoriť prepis a súhrn s citáciami pre organizátora stretnutia.",
   "flows.actionInput.recording.recording.start.notes.label": "Vytvoriť zápisnicu zo stretnutia",
   "flows.actionInput.recording.recording.start.oncePerCall.hint":
     "Spustiť len vtedy, ak sa hovor ešte nenahrával. Počítajú sa aj zastavené a odstránené nahrávky.",
   "flows.actionInput.recording.recording.start.quality.hint":
-    "Štandardná kvalita 720p, vysoká 1080p alebo detailná zdieľaná obrazovka.",
+    "Štandardná kvalita 720p, vysoká 1080p alebo zdieľaná obrazovka s vysokým detailom.",
   "flows.actionInput.recording.recording.start.quality.option.high": "Vysoká kvalita (1080p)",
   "flows.actionInput.recording.recording.start.quality.option.standard": "Štandardná kvalita (720p)",
   "flows.actionInput.recording.recording.start.upgradeRecording.hint":
@@ -7398,15 +7412,15 @@ export default {
   "flows.actionInput.rtc.call.get.call.hint":
     "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
   "flows.actionInput.rtc.call.get.stage.hint":
-    "Prijatí účastníci môžu vyžiadať len ľudí súvisiacich s pódiom, zdvihnuté ruky a viditeľné žiadosti o vstup. Predvolene celý zoznam.",
+    "Prijatí účastníci si môžu vyžiadať len ľudí súvisiacich s pódiom, zdvihnuté ruky a viditeľné žiadosti o vstup. Predvolene sa vráti celý zoznam.",
   "flows.actionInput.rtc.call.invite.call.hint":
     "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
-  "flows.actionInput.rtc.call.invite.user.hint": "ID používateľa člena.",
+  "flows.actionInput.rtc.call.invite.user.hint": "Používateľské ID člena.",
   "flows.actionInput.rtc.call.leave.call.hint":
     "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
   "flows.actionInput.rtc.call.leave.endpoint.hint":
     "Zariadenie, na ktorom chcete opustiť hovor. Predvolene všetky vaše zariadenia.",
-  "flows.actionInput.rtc.call.leave.endpoint.label": "Zariadenie na odpojenie z hovoru",
+  "flows.actionInput.rtc.call.leave.endpoint.label": "Zariadenie na opustenie hovoru",
   "flows.actionInput.rtc.call.list.limit.hint": "Predvolene 20.",
   "flows.actionInput.rtc.call.update.call.hint":
     "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
@@ -7420,7 +7434,7 @@ export default {
   "flows.actionInput.rtc.participant.admit.participant.hint": "ID účastníka z podrobností hovoru.",
   "flows.actionInput.rtc.participant.hand.call.hint":
     "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
-  "flows.actionInput.rtc.participant.hand.raised.hint": "Áno na zdvihnutie ruky, nie na jej spustenie.",
+  "flows.actionInput.rtc.participant.hand.raised.hint": "Áno na zdvihnutie ruky, Nie na jej spustenie.",
   "flows.actionInput.rtc.participant.remove.call.hint":
     "ID hovoru zo zoznamu, upozornenia na prichádzajúci hovor, udalosti alebo zdrojovej aplikácie.",
   "flows.actionInput.rtc.participant.remove.participant.hint": "ID účastníka z podrobností hovoru.",
@@ -7430,64 +7444,63 @@ export default {
   "flows.actionInput.rtc.participant.restrict.reason.hint":
     "Môžete súkromne vysvetliť dôvod stlmenia, napr. hluk v pozadí.",
   "flows.actionInput.sites.analytics.get.days.hint": "Obdobie spätne v kalendárnych dňoch UTC. Predvolene 30 dní.",
-  "flows.actionInput.sites.analytics.get.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.analytics.get.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.binding.cell.read.binding.hint":
     "Názov, ID alebo kódovaný odkaz unitId:sheetId:A1 schváleného prepojenia bunky.",
-  "flows.actionInput.sites.binding.cell.read.site.hint": "ID lokality nájdete v zozname lokalít.",
+  "flows.actionInput.sites.binding.cell.read.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.cell.read.version.hint":
-    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna zverejnená verzia.",
+    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna publikovaná verzia.",
   "flows.actionInput.sites.binding.cell.write.binding.hint":
     "Názov, ID alebo kódovaný odkaz unitId:sheetId:A1 schváleného prepojenia bunky.",
-  "flows.actionInput.sites.binding.cell.write.site.hint": "ID lokality nájdete v zozname lokalít.",
+  "flows.actionInput.sites.binding.cell.write.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.cell.write.version.hint":
-    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna zverejnená verzia.",
-  "flows.actionInput.sites.binding.describe.site.hint": "ID lokality nájdete v zozname lokalít.",
+    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna publikovaná verzia.",
+  "flows.actionInput.sites.binding.describe.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.describe.version.hint":
-    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna zverejnená verzia.",
+    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna publikovaná verzia.",
   "flows.actionInput.sites.binding.export.binding.hint":
-    "Názov prepojenia uvedený na stránke alebo ID z podrobností prepojení lokality.",
+    "Názov prepojenia uvedený na stránke alebo ID z podrobností prepojení webu.",
   "flows.actionInput.sites.binding.export.fields.hint":
     "Viditeľné polia vyberte podľa hlavičky. Predvolene všetky. Skryté polia nemožno vybrať.",
   "flows.actionInput.sites.binding.export.filters.hint":
     "Záznamy musia spĺňať všetky podmienky filtrov viditeľných polí.",
-  "flows.actionInput.sites.binding.export.site.hint": "ID lokality nájdete v zozname lokalít.",
+  "flows.actionInput.sites.binding.export.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.export.sort.direction.hint": "Predvolene vzostupne.",
   "flows.actionInput.sites.binding.export.sort.hint": "Vyberte viditeľné pole na zoradenie.",
   "flows.actionInput.sites.binding.export.version.hint":
-    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna zverejnená verzia.",
-  "flows.actionInput.sites.binding.list.site.hint": "ID lokality nájdete v zozname lokalít.",
+    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna publikovaná verzia.",
+  "flows.actionInput.sites.binding.list.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.list.version.hint": "Predvolene najnovšia verzia konceptu.",
   "flows.actionInput.sites.binding.mutate.binding.hint":
-    "Názov prepojenia uvedený na stránke alebo ID z podrobností prepojení lokality.",
+    "Názov prepojenia uvedený na stránke alebo ID z podrobností prepojení webu.",
   "flows.actionInput.sites.binding.mutate.operation.hint": "Pridá záznam za posledný.",
-  "flows.actionInput.sites.binding.mutate.site.hint": "ID lokality nájdete v zozname lokalít.",
+  "flows.actionInput.sites.binding.mutate.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.mutate.submission.hint":
     "ID s 8 až 100 písmenami, číslicami, spojovníkmi alebo podčiarkovníkmi. Pri opakovaní ho zachovajte, pre nový záznam ho zmeňte.",
   "flows.actionInput.sites.binding.mutate.values.hint": "Hodnoty podľa hlavičky ako text, číslo alebo logická hodnota.",
   "flows.actionInput.sites.binding.mutate.version.hint":
-    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna zverejnená verzia.",
+    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna publikovaná verzia.",
   "flows.actionInput.sites.binding.query.binding.hint":
-    "Názov prepojenia uvedený na stránke alebo ID z podrobností prepojení lokality.",
+    "Názov prepojenia uvedený na stránke alebo ID z podrobností prepojení webu.",
   "flows.actionInput.sites.binding.query.fields.hint":
     "Viditeľné polia vyberte podľa hlavičky. Predvolene všetky. Skryté polia nemožno vybrať.",
   "flows.actionInput.sites.binding.query.filters.hint":
     "Záznamy musia spĺňať všetky podmienky filtrov viditeľných polí.",
   "flows.actionInput.sites.binding.query.page.hint": "Číslovanie od 1. Predvolene prvá strana.",
   "flows.actionInput.sites.binding.query.pageSize.hint": "Predvolene 50 záznamov na stranu.",
-  "flows.actionInput.sites.binding.query.site.hint": "ID lokality nájdete v zozname lokalít.",
+  "flows.actionInput.sites.binding.query.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.query.sort.direction.hint": "Predvolene vzostupne.",
   "flows.actionInput.sites.binding.query.sort.hint": "Vyberte viditeľné pole na zoradenie.",
   "flows.actionInput.sites.binding.query.version.hint":
-    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna zverejnená verzia.",
+    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna publikovaná verzia.",
   "flows.actionInput.sites.binding.try.binding.hint":
-    "Názov prepojenia uvedený na stránke alebo ID z podrobností prepojení lokality.",
-  "flows.actionInput.sites.binding.try.site.hint": "ID lokality nájdete v zozname lokalít.",
+    "Názov prepojenia uvedený na stránke alebo ID z podrobností prepojení webu.",
+  "flows.actionInput.sites.binding.try.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.try.values.hint":
     "Podľa hlavičky otestujte povolené hodnoty formulára (text, číslo alebo logická hodnota).",
   "flows.actionInput.sites.binding.try.version.hint":
-    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna zverejnená verzia.",
-  "flows.actionInput.sites.binding.validate.site.hint": "ID lokality nájdete v zozname lokalít.",
+    "Editori a vydavatelia môžu vybrať verziu konceptu. Predvolene sa číta aktuálna publikovaná verzia.",
+  "flows.actionInput.sites.binding.validate.site.hint": "ID webu nájdete v zozname webov.",
   "flows.actionInput.sites.binding.validate.version.hint": "Predvolene najnovšia verzia konceptu.",
   "flows.actionInput.sites.draft.update.baseVersion.hint": "Verzia konceptu, z ktorej zmena vychádza.",
   "flows.actionInput.sites.draft.update.files.hint": "Uveďte všetky súbory nového konceptu. Ostatné sa odstránia.",
@@ -7497,7 +7510,7 @@ export default {
     "Vyberte obrázok, video alebo zvuk z Disku. Pri zmene konceptu sa verzia zachová.",
   "flows.actionInput.sites.draft.update.files.item.encoding.hint":
     "Predvolene UTF-8 pre text a Base64 pre binárne údaje okrem médií.",
-  "flows.actionInput.sites.draft.update.files.item.path.hint": "Cesta vzhľadom na lokalitu, napr. index.html.",
+  "flows.actionInput.sites.draft.update.files.item.path.hint": "Relatívna cesta v rámci webu, napr. index.html.",
   "flows.actionInput.sites.draft.update.files.item.sha256.hint": "Pri odoslaní musí byť obsah súboru na Disku totožný.",
   "flows.actionInput.sites.draft.update.put.hint": "Súbory na pridanie alebo nahradenie.",
   "flows.actionInput.sites.draft.update.put.item.content.hint":
@@ -7506,54 +7519,51 @@ export default {
     "Vyberte obrázok, video alebo zvuk z Disku. Pri zmene konceptu sa verzia zachová.",
   "flows.actionInput.sites.draft.update.put.item.encoding.hint":
     "Predvolene UTF-8 pre text a Base64 pre binárne údaje okrem médií.",
-  "flows.actionInput.sites.draft.update.put.item.path.hint": "Cesta vzhľadom na lokalitu, napr. index.html.",
+  "flows.actionInput.sites.draft.update.put.item.path.hint": "Relatívna cesta v rámci webu, napr. index.html.",
   "flows.actionInput.sites.draft.update.put.item.sha256.hint": "Pri odoslaní musí byť obsah súboru na Disku totožný.",
   "flows.actionInput.sites.draft.update.remove.hint": "Cesty k súborom na odstránenie.",
-  "flows.actionInput.sites.draft.update.settings.hint": "Zobrazenie lokality v tejto verzii.",
+  "flows.actionInput.sites.draft.update.settings.hint": "Spôsob zobrazenia webu v tejto verzii.",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "Vyberte podporovaný jazyk.",
   "flows.actionInput.sites.draft.update.settings.languages.hint":
-    "Prednosť má výber návštevníka, potom jeho nastavenia a napokon predvolený jazyk. Režim prefix používa priečinky jazykov a chýbajúce stránky zobrazí v predvolenom jazyku. Režim single zdieľa stránky. null zruší deklaráciu.",
+    "Prednosť má výber návštevníka, potom jeho nastavenia a napokon predvolený jazyk. Režim prefix používa priečinky jazykov a chýbajúce stránky zobrazí v predvolenom jazyku. Režim single zdieľa stránky. Hodnota null zruší deklaráciu.",
   "flows.actionInput.sites.draft.update.settings.languages.supported.hint":
     "Značky BCP 47, napríklad en-US, fr-FR alebo ar-SA.",
-  "flows.actionInput.sites.draft.update.settings.logo.hint": "Cesta k súboru lokality alebo adresa HTTPS.",
+  "flows.actionInput.sites.draft.update.settings.logo.hint": "Cesta k súboru na webe alebo adresa HTTPS.",
   "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
     "Cesta k stránke, adresa HTTPS alebo typ a ID zdroja pracovného priestoru.",
   "flows.actionInput.sites.draft.update.settings.theme.hint":
     "Názov motívu s možnosťou zmeniť farby (#rrggbb) a písmo.",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "Hlavná farba",
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "Farba textu",
-  "flows.actionInput.sites.draft.update.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.draft.update.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.draft.update.upload.hint":
     "ID súboru UTF-8 nahraného na Disk s jedným opisom súboru JSON na riadok. Nahradí súbory konceptu.",
   "flows.actionInput.sites.draft.versions.limit.hint": "Predvolene najviac 50.",
-  "flows.actionInput.sites.draft.versions.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
-  "flows.actionInput.sites.file.read.site.hint": "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.draft.versions.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.file.read.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.file.read.version.hint": "Predvolene najnovšia verzia konceptu.",
-  "flows.actionInput.sites.part.read.site.hint": "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.part.read.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.part.read.start.hint": "Počiatočný posun vrátený pri čítaní rovnakej verzie stránky.",
-  "flows.actionInput.sites.part.replace.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.part.replace.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.part.replace.start.hint": "Počiatočný posun vrátený pri čítaní rovnakej verzie stránky.",
   "flows.actionInput.sites.preview.create.publication.hint":
-    "Zobrazí vydavateľovi verzie médií a publikum a vydá token na zverejnenie iba skontrolovaného obsahu.",
-  "flows.actionInput.sites.preview.create.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+    "Zobrazí vydavateľovi revízie médií a publikum a vydá token na publikovanie iba skontrolovaného obsahu.",
+  "flows.actionInput.sites.preview.create.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.preview.create.version.hint": "Predvolene najnovšia verzia konceptu.",
   "flows.actionInput.sites.project.create.files.hint":
-    "Úvodné súbory s domovskou stránkou index.html. Vstupy a výsledky prepojte osobitne, pre živý zoznam použite rovnomenné prepojenie.",
+    "Úvodné súbory s domovskou stránkou index.html. Vstupy buniek a výsledky výpočtov prepojte osobitne, pre živý zoznam použite prepojenie s rovnakým názvom.",
   "flows.actionInput.sites.project.create.files.item.content.hint":
     "Text súboru alebo zakódovaný obsah pri použití Base64.",
   "flows.actionInput.sites.project.create.files.item.driveFile.hint":
     "Vyberte obrázok, video alebo zvuk z Disku. Pri zmene konceptu sa verzia zachová.",
   "flows.actionInput.sites.project.create.files.item.encoding.hint":
     "Predvolene UTF-8 pre text a Base64 pre binárne údaje okrem médií.",
-  "flows.actionInput.sites.project.create.files.item.path.hint": "Cesta vzhľadom na lokalitu, napr. index.html.",
+  "flows.actionInput.sites.project.create.files.item.path.hint": "Relatívna cesta v rámci webu, napr. index.html.",
   "flows.actionInput.sites.project.create.files.item.sha256.hint":
     "Pri odoslaní musí byť obsah súboru na Disku totožný.",
-  "flows.actionInput.sites.project.create.folder.hint": "Priečinok lokality. Predvolene koreň sekcie Moje súbory.",
-  "flows.actionInput.sites.project.create.name.hint": "Názov lokality.",
+  "flows.actionInput.sites.project.create.folder.hint":
+    "Priečinok na vytvorenie webu. Predvolene koreňový priečinok sekcie Moje súbory.",
+  "flows.actionInput.sites.project.create.name.hint": "Názov webu.",
   "flows.actionInput.sites.project.create.template.hint": "Šablóna bez zadaných súborov. Predvolene prázdna.",
   "flows.actionInput.sites.project.create.template.option.advisor": "Nezávislý konzultant",
   "flows.actionInput.sites.project.create.template.option.blueprint": "Nástroje pre vývojárov",
@@ -7575,25 +7585,24 @@ export default {
   "flows.actionInput.sites.project.create.template.option.tower": "Nehnuteľnosti",
   "flows.actionInput.sites.project.create.template.option.type": "Životopis dizajnéra",
   "flows.actionInput.sites.project.create.template.option.valley": "Klimatický produkt",
-  "flows.actionInput.sites.project.get.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.project.get.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.project.update.address.hint":
-    "Názov zverejnenej adresy môže obsahovať iba malé písmená, číslice a spojovníky.",
-  "flows.actionInput.sites.project.update.analyticsId.hint": "ID merania externej analytiky. null ho odstráni.",
+    "Názov publikovanej adresy môže obsahovať iba malé písmená, číslice a spojovníky.",
+  "flows.actionInput.sites.project.update.analyticsId.hint": "ID merania externej analytiky. Hodnota null ho odstráni.",
   "flows.actionInput.sites.project.update.announcementBanner.hint":
-    "Oznam v hornej časti zverejnenej lokality. null ho odstráni.",
+    "Oznam v hornej časti publikovaného webu. Hodnota null ho odstráni.",
   "flows.actionInput.sites.project.update.customDomain.hint":
-    "Vlastný názov hostiteľa, napr. docs.example.com. null ho odstráni.",
+    "Vlastný názov hostiteľa, napr. docs.example.com. Hodnota null ho odstráni.",
   "flows.actionInput.sites.project.update.editorsPublish.hint":
-    "Či môžu editori konceptu zverejňovať a obnovovať verzie.",
+    "Či môžu editori konceptu publikovať a obnovovať verzie.",
   "flows.actionInput.sites.project.update.publicAccess.hint":
     "Zobrazenie cez odkaz bez prihlásenia. Organizácia musí povoliť verejné publikovanie.",
-  "flows.actionInput.sites.project.update.searchIndexing.hint": "Povoliť verejným vyhľadávačom indexovať lokalitu.",
-  "flows.actionInput.sites.project.update.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.project.update.searchIndexing.hint":
+    "Povoliť verejným vyhľadávačom indexovať tento verejný web.",
+  "flows.actionInput.sites.project.update.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "ID návrhu.",
   "flows.actionInput.sites.proposal.create.content.allow.hint":
-    "Či môžu záznamy sťahovať osoby, ktorým vlastník hárka dovolil kopírovanie.",
+    "Či môžu záznamy sťahovať osoby, ktorým vlastník tabuľky povolil kopírovanie.",
   "flows.actionInput.sites.proposal.create.content.direction.hint":
     "readwrite pre vstupné bunky a formuláre na pridávanie, read pre výsledky vzorcov.",
   "flows.actionInput.sites.proposal.create.content.direction.label": "Režim čítania a zápisu",
@@ -7615,16 +7624,16 @@ export default {
   "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
     "Cesta k stránke, adresa HTTPS alebo typ a ID zdroja pracovného priestoru.",
   "flows.actionInput.sites.proposal.create.content.items.label": "Zoznam položiek navigácie",
-  "flows.actionInput.sites.proposal.create.content.logo.hint": "Cesta k súboru lokality alebo adresa HTTPS.",
+  "flows.actionInput.sites.proposal.create.content.logo.hint": "Cesta k súboru na webe alebo adresa HTTPS.",
   "flows.actionInput.sites.proposal.create.content.name.hint":
-    "Jedinečný názov prepojenia v lokalite. Názov zoznamu len z malých písmen, číslic a spojovníkov. Pri jednej hodnote možno použiť kódovaný odkaz na bunku.",
+    "Jedinečný názov prepojenia na webe. Názov zoznamu len z malých písmen, číslic a spojovníkov. Pri jednej hodnote možno použiť kódovaný odkaz na bunku.",
   "flows.actionInput.sites.proposal.create.content.operations.hint":
     "Zobraziť či upraviť bunku, vypísať záznamy alebo pridať riadok.",
   "flows.actionInput.sites.proposal.create.content.sheet.hint":
     "ID hárka zo zoznamu rozsahov. Pri výbere rozsahu je voliteľné.",
   "flows.actionInput.sites.proposal.create.content.source.hint": "Získajte ID súboru tabuľky zo zoznamu súborov.",
   "flows.actionInput.sites.proposal.create.content.target.cell.hint":
-    "Jedna adresa A1, napríklad B2, a pevné ID hárka. readwrite len pre upraviteľné vstupné bunky.",
+    "Jedna adresa A1, napríklad B2, a pevné ID hárka. Režim readwrite len pre upraviteľné vstupné bunky.",
   "flows.actionInput.sites.proposal.create.content.target.hint":
     "Pre bunku zadajte adresu a pevné ID hárka. Pre záznamy použite ID pomenovaného rozsahu alebo tabuľky, prípadne adresu, názov hárka a alias na vytvorenie pomenovaného rozsahu, ktorý sa prispôsobí vloženiu riadkov.",
   "flows.actionInput.sites.proposal.create.content.theme.hint":
@@ -7632,49 +7641,45 @@ export default {
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "Hlavná farba",
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "Farba textu",
   "flows.actionInput.sites.proposal.create.note.hint": "Dôvod pre rozhodujúcu osobu.",
-  "flows.actionInput.sites.proposal.create.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
-  "flows.actionInput.sites.proposal.list.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.proposal.create.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.proposal.list.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.proposal.list.state.option.open": "Čaká na kontrolu",
   "flows.actionInput.sites.proposal.reject.proposal.hint": "ID návrhu.",
-  "flows.actionInput.sites.release.list.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.release.list.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.release.publish.address.hint":
-    "Predvolene aktuálny názov adresy alebo názov odvodený z lokality.",
+    "Predvolene aktuálny názov adresy alebo názov odvodený z názvu webu.",
   "flows.actionInput.sites.release.publish.confirmRepair.hint":
-    "Zverejniť aj s chybným prepojením. Do opravy bude táto časť pre návštevníkov nedostupná.",
+    "Publikovať aj s prepojením, ktoré vyžaduje opravu. Do opravy bude táto časť pre návštevníkov nedostupná.",
   "flows.actionInput.sites.release.publish.review.hint":
-    "Token z ukážky zverejnenia. Po zmene verzie, médií alebo publika vytvorte novú ukážku.",
-  "flows.actionInput.sites.release.publish.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
-  "flows.actionInput.sites.release.publish.version.hint": "Predvolene sa zverejní najnovší koncept.",
-  "flows.actionInput.sites.release.restore.release.hint": "ID verzie na opätovné zverejnenie.",
-  "flows.actionInput.sites.release.restore.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+    "Token z ukážky publikovania. Po zmene verzie, médií alebo publika vytvorte novú ukážku.",
+  "flows.actionInput.sites.release.publish.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
+  "flows.actionInput.sites.release.publish.version.hint": "Predvolene sa publikuje najnovší koncept.",
+  "flows.actionInput.sites.release.restore.release.hint": "ID verzie na opätovné publikovanie.",
+  "flows.actionInput.sites.release.restore.site.hint": "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.sites.release.unpublish.site.hint":
-    "ID lokality získate zo zoznamu lokalít alebo z výsledku vytvorenia.",
+    "ID webu získate zo zoznamu webov alebo z výsledku vytvorenia.",
   "flows.actionInput.todos.item.assign.item.hint": "ID úlohy zo zoznamu úloh.",
   "flows.actionInput.todos.item.assign.to.hint": "ID používateľa z výsledkov vyhľadávania osôb v organizácii.",
   "flows.actionInput.todos.item.assign.to.label": "Riešiteľ",
   "flows.actionInput.todos.item.complete.item.hint": "ID úlohy zo zoznamu úloh.",
   "flows.actionInput.todos.item.complete.skip.hint": "Preskočiť len tento výskyt, ostatné ponechať.",
-  "flows.actionInput.todos.item.complete.steps.hint": "Dokončiť aj otvorené kroky alebo ich nechať otvorené.",
+  "flows.actionInput.todos.item.complete.steps.hint": "Dokončiť aj nedokončené kroky alebo zachovať ich stav.",
   "flows.actionInput.todos.item.complete.steps.option.complete": "Dokončiť aj všetky kroky",
   "flows.actionInput.todos.item.confirm.due.hint":
-    "Pevný dátum alebo miestny dátum a čas, napr. 2026-11-27T17:00. null odstráni termín.",
+    "Pevný dátum alebo miestny dátum a čas, napr. 2026-11-27T17:00. Hodnota null odstráni termín.",
   "flows.actionInput.todos.item.confirm.dueTimeZone.hint":
     "Predvolene vlastné časové pásmo. Pri dátume bez času ho vynechajte.",
   "flows.actionInput.todos.item.confirm.expectedVersion.hint":
     "Naposledy čítaná verzia. Novšia verzia zmenu zablokuje. Prázdne pole preskočí kontrolu.",
   "flows.actionInput.todos.item.confirm.item.hint": "ID úlohy zo zoznamu úloh.",
   "flows.actionInput.todos.item.confirm.list.hint": "ID zoznamu z prehľadu zoznamov úloh.",
-  "flows.actionInput.todos.item.confirm.message.hint": "Správa s kartou úlohy na návrat, keď niet iného zdroja.",
+  "flows.actionInput.todos.item.confirm.message.hint":
+    "Správa s kartou úlohy, na ktorú sa prejde, ak úloha nemá iný zdroj.",
   "flows.actionInput.todos.item.confirm.title.hint": "Opíšte úlohu v jednom riadku.",
   "flows.actionInput.todos.item.create.busy.hint":
     "Pri zdieľaných projektových úlohách je čas predvolene voľný, pri ostatných obsadený.",
   "flows.actionInput.todos.item.create.due.hint":
-    "Pevný dátum alebo miestny dátum a čas, napr. 2026-11-27T17:00. null odstráni termín.",
+    "Pevný dátum alebo miestny dátum a čas, napr. 2026-11-27T17:00. Hodnota null odstráni termín.",
   "flows.actionInput.todos.item.create.dueTimeZone.hint":
     "Predvolene vlastné časové pásmo. Pri dátume bez času ho vynechajte.",
   "flows.actionInput.todos.item.create.list.hint": "Predvolene Moje úlohy, pre kroky nadradený zoznam.",
@@ -7682,7 +7687,7 @@ export default {
   "flows.actionInput.todos.item.create.parent.hint": "Vyberte nadradenú úlohu. Povolená je len jedna úroveň krokov.",
   "flows.actionInput.todos.item.create.planned.end.hint": "Koniec musí byť po začiatku.",
   "flows.actionInput.todos.item.create.planned.hint":
-    "Plánovaný blok v kalendári nezávislý od termínu. null ho odstráni.",
+    "Plánovaný blok v kalendári nezávislý od termínu. Hodnota null ho odstráni.",
   "flows.actionInput.todos.item.create.planned.start.hint": "Začiatok v miestnom čase, napr. 2026-11-26T14:00.",
   "flows.actionInput.todos.item.create.planned.timeZone.hint": "Časové pásmo začiatku a konca. Predvolene vaše.",
   "flows.actionInput.todos.item.create.projectAssignee.hint":
@@ -7692,8 +7697,8 @@ export default {
   "flows.actionInput.todos.item.create.related.hint":
     "Pridaní členovia môžu vidieť a sledovať úlohu a dostanú upozornenie.",
   "flows.actionInput.todos.item.create.repeat.hint":
-    "RRULE od termínu s koncom podľa UNTIL alebo COUNT. null zastaví opakovanie.",
-  "flows.actionInput.todos.item.create.source.anchor.at.hint": "Pozícia v zázname v milisekundách.",
+    "RRULE od termínu s koncom podľa UNTIL alebo COUNT. Hodnota null zastaví opakovanie.",
+  "flows.actionInput.todos.item.create.source.anchor.at.hint": "Pozícia v nahrávke v milisekundách.",
   "flows.actionInput.todos.item.create.source.anchor.hint": "Miesto v zdroji, napríklad úloha v zápisnici.",
   "flows.actionInput.todos.item.create.source.anchor.thread.hint":
     "Prvá správa vlákna, ak je pôvodná správa odpoveďou.",
@@ -7712,10 +7717,12 @@ export default {
   "flows.actionInput.todos.item.follow.following.hint":
     "Zobraziť v časti Moje úlohy počas platnosti prístupu na čítanie.",
   "flows.actionInput.todos.item.follow.item.hint": "ID úlohy zo zoznamu úloh.",
-  "flows.actionInput.todos.item.follow.message.hint": "Správa s kartou úlohy na návrat, keď niet iného zdroja.",
+  "flows.actionInput.todos.item.follow.message.hint":
+    "Správa s kartou úlohy, na ktorú sa prejde, ak úloha nemá iný zdroj.",
   "flows.actionInput.todos.item.get.item.hint": "ID úlohy zo zoznamu úloh.",
   "flows.actionInput.todos.item.get.timeZone.hint": "Časové pásmo na určenie omeškania.",
-  "flows.actionInput.todos.item.list.from.hint": "Spolu s koncom len úlohy plánované alebo splatné od tohto okamihu.",
+  "flows.actionInput.todos.item.list.from.hint":
+    "Spolu s koncom len úlohy plánované alebo s termínom od tohto okamihu.",
   "flows.actionInput.todos.item.list.ids.hint":
     "Načítajte podľa ID najviac 1 000 dostupných úloh. Navyše môžete zadať len časové pásmo.",
   "flows.actionInput.todos.item.list.ids.itemHint": "Zadajte ID úlohy.",
@@ -7723,7 +7730,7 @@ export default {
   "flows.actionInput.todos.item.list.starred.hint": "Áno zobrazí len úlohy s hviezdičkou, Nie len bez nej.",
   "flows.actionInput.todos.item.list.timeZone.hint": "Časové pásmo pre dnešok, omeškania a termíny. Predvolene vaše.",
   "flows.actionInput.todos.item.list.to.hint":
-    "Spolu so začiatkom len úlohy plánované alebo splatné pred týmto okamihom.",
+    "Spolu so začiatkom len úlohy plánované alebo s termínom pred týmto okamihom.",
   "flows.actionInput.todos.item.list.view.hint":
     "Predvolene všetky neodmietnuté úlohy. Filtrujte podľa potvrdenia, dátumu, priradenia, zdieľania, hviezdičky alebo dokončenia.",
   "flows.actionInput.todos.item.list.view.option.assigned": "Priradené mne",
@@ -7742,7 +7749,7 @@ export default {
     "Naposledy čítaná verzia. Novšia verzia zmenu zablokuje. Prázdne pole preskočí kontrolu.",
   "flows.actionInput.todos.item.schedule.item.hint": "ID úlohy zo zoznamu úloh.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
-    "Prvý návrh prijmite len pre vlastnú otvorenú neplánovanú úlohu, ak je čas v pracovných hodinách ešte voľný. Vyžaduje sa expectedVersion.",
+    "Prvý voľný pracovný blok naplánujte len pre vlastnú nedokončenú, nenaplánovanú úlohu, ak je čas v pracovných hodinách ešte voľný. Vyžaduje sa expectedVersion.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "Naplánovať iba pri voľnom termíne",
   "flows.actionInput.todos.item.schedule.start.hint": "Začiatok v miestnom čase, napr. 2026-11-26T14:00.",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "Časové pásmo začiatku a konca. Predvolene vaše.",
@@ -7751,7 +7758,7 @@ export default {
   "flows.actionInput.todos.item.unschedule.item.hint": "ID úlohy zo zoznamu úloh.",
   "flows.actionInput.todos.item.update.busy.hint": "Označiť plánovaný čas ako obsadený.",
   "flows.actionInput.todos.item.update.due.hint":
-    "Pevný dátum alebo miestny dátum a čas, napr. 2026-11-27T17:00. null odstráni termín.",
+    "Pevný dátum alebo miestny dátum a čas, napr. 2026-11-27T17:00. Hodnota null odstráni termín.",
   "flows.actionInput.todos.item.update.dueTimeZone.hint":
     "Predvolene vlastné časové pásmo. Pri dátume bez času ho vynechajte.",
   "flows.actionInput.todos.item.update.expectedVersion.hint":
@@ -7760,12 +7767,14 @@ export default {
   "flows.actionInput.todos.item.update.list.hint": "Presunúť aj s krokmi do iného zoznamu s právom zápisu.",
   "flows.actionInput.todos.item.update.membersCanEdit.hint": "Iba vlastník môže povoliť úpravy súvisiacim členom.",
   "flows.actionInput.todos.item.update.notes.hint": "Doplňte podrobnosti úlohy.",
-  "flows.actionInput.todos.item.update.parent.hint": "Nastaviť ako krok inej úlohy. null obnoví samostatnú úlohu.",
-  "flows.actionInput.todos.item.update.position.hint": "Poradie v zozname alebo nadradenej úlohe, menšie hodnoty skôr.",
-  "flows.actionInput.todos.item.update.position.label": "Hodnota radenia",
+  "flows.actionInput.todos.item.update.parent.hint":
+    "Nastaviť ako krok inej úlohy. Hodnota null obnoví samostatnú úlohu.",
+  "flows.actionInput.todos.item.update.position.hint":
+    "Poradie v zozname alebo v nadradenej úlohe; menšie hodnoty sa zobrazia skôr.",
+  "flows.actionInput.todos.item.update.position.label": "Hodnota zoradenia",
   "flows.actionInput.todos.item.update.related.hint": "Uveďte všetkých súvisiacich členov. Noví dostanú upozornenie.",
   "flows.actionInput.todos.item.update.repeat.hint":
-    "RRULE od termínu s koncom podľa UNTIL alebo COUNT. null zastaví opakovanie.",
+    "RRULE od termínu s koncom podľa UNTIL alebo COUNT. Hodnota null zastaví opakovanie.",
   "flows.actionInput.todos.item.update.starred.hint": "Pridať alebo odstrániť hviezdičku.",
   "flows.actionInput.todos.item.update.title.hint": "Opíšte úlohu v jednom riadku.",
   "flows.actionInput.todos.list.access.list.hint": "ID zoznamu z prehľadu zoznamov úloh.",
@@ -7782,14 +7791,17 @@ export default {
   "flows.actionInput.transcription.transcript.file.preserveExisting.hint":
     "Ak už bol prepis uložený ako dokument, otvorte ho a zachovajte všetky ručné úpravy.",
   "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
-    "Udeliť prístup na čítanie aktívnym členom organizácie pozvaným na schôdzku.",
+    "Udeliť prístup na čítanie aktívnym členom organizácie pozvaným na stretnutie.",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint":
-    "Verzia osobného nastavenia pri čítaní, 0 ak chýbalo.",
-  "flows.actionInput.translation.automatic.set.value.hint": "Zapnúť alebo vypnúť. null použije predvoľbu organizácie.",
+    "Verzia osobného nastavenia pri načítaní; zadajte 0, ak ešte nebolo nastavené.",
+  "flows.actionInput.translation.automatic.set.value.hint":
+    "Zapnúť alebo vypnúť. Hodnota null použije predvolené nastavenie organizácie.",
   "flows.actionInput.translation.document.create.callback.hint":
     "Pri dokončení, zlyhaní alebo zrušení úlohy sa na túto adresu HTTPS odošle jedno podpísané oznámenie. Podpisový kľúč sa vráti iba raz.",
-  "flows.actionInput.translation.document.create.folder.hint": "Predvolene zdrojový priečinok. null pre Môj disk.",
-  "flows.actionInput.translation.document.create.from.hint": "Nechajte prázdne na rozpoznanie zdrojového jazyka.",
+  "flows.actionInput.translation.document.create.folder.hint":
+    "Predvolene zdrojový priečinok. Hodnota null uloží súbor na Môj disk.",
+  "flows.actionInput.translation.document.create.from.hint":
+    "Nechajte prázdne na automatické rozpoznanie zdrojového jazyka.",
   "flows.actionInput.translation.document.create.from.label": "Zdrojový jazyk",
   "flows.actionInput.translation.document.create.glossary.hint": "Vyberte slovník organizácie pre tento jazykový pár.",
   "flows.actionInput.translation.document.create.to.hint": "Značka jazyka BCP 47, napr. fr, pt-BR alebo zh-Hant.",
@@ -7799,22 +7811,22 @@ export default {
   "flows.actionInput.translation.glossary.list.to.hint":
     "Filter podľa značky BCP 47 cieľového jazyka, napr. en, fr alebo zh-CN.",
   "flows.actionInput.translation.glossary.list.to.label": "Cieľový jazyk",
-  "flows.actionInput.translation.message.translate.from.hint": "Nechajte prázdne na rozpoznanie zdrojového jazyka.",
+  "flows.actionInput.translation.message.translate.from.hint":
+    "Nechajte prázdne na automatické rozpoznanie zdrojového jazyka.",
   "flows.actionInput.translation.message.translate.from.label": "Zdrojový jazyk",
-  "flows.actionInput.translation.message.translate.glossary.hint":
-    "Vyberte slovník organizácie pre tento jazykový pár.",
-  "flows.actionInput.translation.message.translate.message.hint": "Zadajte jednu správu alebo zoznam správ.",
+  "flows.actionInput.translation.message.translate.glossary.hint": "Vyberte glosár organizácie pre tento jazykový pár.",
+  "flows.actionInput.translation.message.translate.message.hint": "Zadajte buď jednu správu, alebo zoznam správ.",
   "flows.actionInput.translation.message.translate.messages.hint":
-    "Automatický preklad viacerých správ jednej konverzácie. Nezadávajte zároveň jednu správu.",
+    "Automatický preklad viacerých správ z jednej konverzácie. Nezadávajte súčasne jednu správu.",
   "flows.actionInput.translation.message.translate.to.hint": "Značka jazyka BCP 47, napr. fr, pt-BR alebo zh-Hant.",
   "flows.actionInput.translation.message.translate.to.label": "Cieľový jazyk",
   "flows.actionInput.translation.status.get.conversation.hint":
-    "Vyberte čitateľnú konverzáciu a overte, či je preklad správ povolený.",
-  "flows.actionInput.workbench.activity.list.from.hint": "Začiatok vrátane v milisekundách od epochy Unix.",
+    "Vyberte konverzáciu, ktorú môžete čítať, a overte, či je preklad správ povolený.",
+  "flows.actionInput.workbench.activity.list.from.hint": "Čas začiatku (vrátane) v milisekundách od unixovej epochy.",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "Schválenia",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "Úlohy",
   "flows.actionInput.workbench.activity.list.to.hint":
-    "Koniec bez tohto okamihu v milisekundách od epochy Unix. Časť za hranicou uchovávania v organizácii sa vynechá a údaje sa označia ako neúplné.",
+    "Čas konca (bez tohto okamihu) v milisekundách od unixovej epochy. Časť mimo obdobia uchovávania organizácie sa vynechá a údaje sa označia ako neúplné.",
   "flows.actionInput.workbench.activity.summary.end.hint":
     "Deň po poslednom dni. Pre týždeň od 2026-11-30 zadajte 2026-12-07.",
   "flows.actionInput.workbench.activity.summary.sources.hint":
@@ -7822,67 +7834,68 @@ export default {
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "Schválenia",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "Úlohy",
   "flows.actionInput.workbench.activity.summary.start.hint": "Prvý deň vo vašom časovom pásme, napríklad 2026-11-30.",
-  "flows.actionInput.workspace.delivery.list.before.hint": "ID posledného pokusu o doručenie na predošlej strane.",
+  "flows.actionInput.workspace.delivery.list.before.hint": "ID posledného doručenia na predchádzajúcej stránke.",
   "flows.actionInput.workspace.delivery.list.before.label": "Posledný záznam predchádzajúcej stránky",
   "flows.actionInput.workspace.delivery.list.limit.label": "Maximálny počet výsledkov",
-  "flows.actionInput.workspace.delivery.list.subscription.label": "Identifikátor odberu",
-  "flows.actionInput.workspace.event.list.after.hint": "Pokračovať za ID poslednej prečítanej udalosti.",
+  "flows.actionInput.workspace.delivery.list.subscription.label": "ID odberu",
+  "flows.actionInput.workspace.event.list.after.hint": "ID poslednej prečítanej udalosti, po ktorej sa má pokračovať.",
   "flows.actionInput.workspace.event.list.after.label": "Začiatok čítania",
   "flows.actionInput.workspace.event.list.limit.label": "Maximálny počet výsledkov",
   "flows.actionInput.workspace.event.list.newestFirst.hint":
     "Začnite najnovšími udalosťami a pri stránkovaní zachovajte poradie.",
   "flows.actionInput.workspace.event.list.newestFirst.label": "Najprv najnovšie udalosti",
   "flows.actionInput.workspace.event.list.subscription.hint": "Len udalosti tohto odberu.",
-  "flows.actionInput.workspace.event.list.subscription.label": "Identifikátor odberu",
-  "flows.actionInput.workspace.event.list.types.hint": "Vyberte udalosť, všetky udalosti modulu alebo všetky udalosti.",
+  "flows.actionInput.workspace.event.list.subscription.label": "ID odberu",
+  "flows.actionInput.workspace.event.list.types.hint":
+    "Vyberte konkrétnu udalosť, všetky udalosti modulu alebo všetky udalosti.",
   "flows.actionInput.workspace.event.list.types.label": "Typy udalostí",
-  "flows.actionInput.workspace.request.cancel.id.label": "Identifikátor žiadosti",
-  "flows.actionInput.workspace.request.get.id.label": "Identifikátor žiadosti",
+  "flows.actionInput.workspace.request.cancel.id.label": "ID žiadosti",
+  "flows.actionInput.workspace.request.get.id.label": "ID žiadosti",
   "flows.actionInput.workspace.request.list.inPlace.hint":
-    "Pri čakaní na vaše rozhodnutie sa zobrazia len žiadosti posudzované pri zdroji. Vo všeobecnom zozname schválení nie sú.",
+    "Keď čakajú na vaše rozhodnutie, zobrazia sa len žiadosti posudzované pri zdroji. V bežnom zozname schválení nie sú.",
   "flows.actionInput.workspace.request.list.inPlace.label": "Zobraziť iba žiadosti vyžadujúce potvrdenie pri zdroji",
   "flows.actionInput.workspace.request.list.limit.label": "Maximálny počet výsledkov",
   "flows.actionInput.workspace.request.list.role.hint":
-    "Vaše podané žiadosti, žiadosti čakajúce na vaše rozhodnutie alebo vami rozhodnuté.",
+    "Žiadosti, ktoré ste podali, ktoré čakajú na vaše rozhodnutie alebo o ktorých ste rozhodli.",
   "flows.actionInput.workspace.request.list.role.label": "Rozsah",
   "flows.actionInput.workspace.request.list.role.option.asker": "Moje žiadosti",
   "flows.actionInput.workspace.request.list.role.option.decided": "Vybavené mnou",
-  "flows.actionInput.workspace.request.list.role.option.decider": "Čaká na moju kontrolu",
+  "flows.actionInput.workspace.request.list.role.option.decider": "Čakajúce na moje rozhodnutie",
   "flows.actionInput.workspace.request.list.states.label": "Stavy žiadostí",
-  "flows.actionInput.workspace.startpage.set.groupId.hint": "ID cieľovej skupiny pri nastavení jej úvodnej stránky.",
+  "flows.actionInput.workspace.startpage.set.groupId.hint": "ID cieľovej skupiny pri nastavovaní jej úvodnej stránky.",
   "flows.actionInput.workspace.startpage.set.groupId.label": "ID skupiny",
   "flows.actionInput.workspace.startpage.set.groupOrder.hint": "Uveďte všetky ID skupín od najvyššej priority.",
   "flows.actionInput.workspace.startpage.set.groupOrder.label": "Poradie skupín",
-  "flows.actionInput.workspace.startpage.set.order.hint": "Od 0, nižšia hodnota má prednosť.",
+  "flows.actionInput.workspace.startpage.set.order.hint": "Začína od 0; nižšia hodnota má prednosť.",
   "flows.actionInput.workspace.startpage.set.order.label": "Poradie priorít",
   "flows.actionInput.workspace.startpage.set.personalAllowed.hint":
-    "Na úrovni organizácie povoľte členom výber vlastnej úvodnej stránky.",
+    "Pri rozsahu organizácie môžete členom povoliť nastavenie vlastnej úvodnej stránky.",
   "flows.actionInput.workspace.startpage.set.personalAllowed.label": "Povoliť osobné nastavenia",
   "flows.actionInput.workspace.startpage.set.scope.hint":
-    "Úroveň úvodnej stránky na zmenu (organizácia, skupina alebo osoba).",
+    "Vyberte úroveň úvodnej stránky, ktorú chcete zmeniť (organizácia, skupina alebo osoba).",
   "flows.actionInput.workspace.startpage.set.scope.label": "Rozsah",
   "flows.actionInput.workspace.startpage.set.scope.option.group": "Skupina",
   "flows.actionInput.workspace.startpage.set.scope.option.organization": "Organizácia",
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "Osobné",
   "flows.actionInput.workspace.startpage.set.target.hint":
-    "ID aplikácie. null vymaže hodnotu a prevezme nadradené nastavenie.",
+    "ID aplikácie. Hodnota null pole vymaže a prevezme sa nadradené nastavenie.",
   "flows.actionInput.workspace.startpage.set.target.label": "Úvodná aplikácia",
   "flows.actionInput.workspace.subscription.create.address.hint":
-    "Adresa HTTPS dostupná serveru. Interné adresy musí povoľovať prostredie nasadenia.",
+    "HTTPS adresa dostupná pre server. Interné adresy musia byť povolené v prostredí nasadenia.",
   "flows.actionInput.workspace.subscription.create.address.label": "Adresa príjemcu",
-  "flows.actionInput.workspace.subscription.create.description.hint": "Opíšte tímu účel odberu.",
+  "flows.actionInput.workspace.subscription.create.description.hint": "Opíšte účel odberu, aby ho tím ľahko rozpoznal.",
   "flows.actionInput.workspace.subscription.create.description.label": "Opis odberu",
   "flows.actionInput.workspace.subscription.create.resource.hint":
-    "Len udalosti určeného zdroja, napríklad nové súbory v priečinku.",
-  "flows.actionInput.workspace.subscription.create.resource.id.label": "Identifikátor zdroja",
+    "Len udalosti pre konkrétny zdroj, napríklad nové súbory v priečinku.",
+  "flows.actionInput.workspace.subscription.create.resource.id.label": "ID zdroja",
   "flows.actionInput.workspace.subscription.create.resource.label": "Prepojený zdroj",
   "flows.actionInput.workspace.subscription.create.resource.type.label": "Typ zdroja",
   "flows.actionInput.workspace.subscription.create.types.hint":
-    "Vyberte udalosť, všetky udalosti modulu alebo všetky udalosti.",
+    "Vyberte konkrétnu udalosť, všetky udalosti modulu alebo všetky udalosti.",
   "flows.actionInput.workspace.subscription.create.types.label": "Typy udalostí",
   "flows.actionInput.workspace.subscription.delete.id.label": "ID odberu",
   "flows.actionInput.workspace.subscription.get.id.label": "ID odberu",
-  "flows.actionInput.workspace.subscription.list.before.hint": "ID posledného odberu na predošlej strane.",
+  "flows.actionInput.workspace.subscription.list.before.hint": "ID posledného odberu na predchádzajúcej stránke.",
   "flows.actionInput.workspace.subscription.list.before.label": "Posledný odber predchádzajúcej stránky",
   "flows.actionInput.workspace.subscription.list.kind.label": "Typ odberu",
   "flows.actionInput.workspace.subscription.list.kind.option.callback": "Spätné volanie",
@@ -7894,21 +7907,21 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.paused": "Pozastavené",
   "flows.actionInput.workspace.subscription.rotate.id.label": "ID odberu",
   "flows.actionInput.workspace.subscription.test.callback.hint":
-    "Po ukončení úlohy sa na adresu HTTPS odošle jedno podpísané upozornenie. Podpisový kľúč sa vráti len raz.",
+    "Po dokončení úlohy sa na túto HTTPS adresu odošle jedno podpísané upozornenie. Podpisový kľúč sa vráti len raz.",
   "flows.actionInput.workspace.subscription.test.callback.label": "URL spätného volania",
   "flows.actionInput.workspace.subscription.test.id.label": "ID odberu",
   "flows.actionInput.workspace.subscription.update.address.hint":
-    "Adresa HTTPS dostupná serveru. Interné adresy musí povoľovať prostredie nasadenia.",
+    "HTTPS adresa dostupná pre server. Interné adresy musia byť povolené v prostredí nasadenia.",
   "flows.actionInput.workspace.subscription.update.address.label": "Adresa príjemcu",
   "flows.actionInput.workspace.subscription.update.description.label": "Opis odberu",
   "flows.actionInput.workspace.subscription.update.id.label": "ID odberu",
   "flows.actionInput.workspace.subscription.update.resource.hint":
-    "Len udalosti určeného zdroja, napríklad nové súbory v priečinku.",
+    "Len udalosti pre konkrétny zdroj, napríklad nové súbory v priečinku.",
   "flows.actionInput.workspace.subscription.update.resource.label": "Prepojený zdroj",
   "flows.actionInput.workspace.subscription.update.state.label": "Stav odberu",
   "flows.actionInput.workspace.subscription.update.state.option.active": "Povolené",
   "flows.actionInput.workspace.subscription.update.state.option.paused": "Pozastavené",
   "flows.actionInput.workspace.subscription.update.types.hint":
-    "Vyberte udalosť, všetky udalosti modulu alebo všetky udalosti.",
+    "Vyberte konkrétnu udalosť, všetky udalosti modulu alebo všetky udalosti.",
   "flows.actionInput.workspace.subscription.update.types.label": "Typy udalostí",
 };

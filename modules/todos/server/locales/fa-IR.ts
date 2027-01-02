@@ -8,7 +8,7 @@ export default {
   "todos.attention.processReminder": "یادآوری کار یک فرایند که مهلت دارد",
   "todos.attention.reminder": "یادآوری سررسید کار",
   "todos.attention.reminderAccount": "سررسید کار «{title}» نزدیک است.",
-  "todos.error.listNotFound": "این فهرست وجود ندارد یا با شما هم‌رسانی نشده است.",
+  "todos.error.listNotFound": "این فهرست وجود ندارد یا با شما به اشتراک گذاشته نشده است.",
   "todos.error.notFound": "این کار وجود ندارد یا شما نمی‌توانید آن را ببینید.",
   "todos.notify.assigned": "{actor} کاری به شما سپرد: {title}",
   "todos.notify.dates": "{actor} مهلت «{title}» را تغییر داد",

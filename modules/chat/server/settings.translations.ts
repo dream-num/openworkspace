@@ -16,7 +16,7 @@ export default {
     "chat.matrix.url": {
       label: "Matrix 主伺服器（選填）",
       description:
-        "機構的 Matrix 主伺服器（Tuwunel）地址，僅工作區伺服器可存取。留空會使用內建即時通訊後端。若與 chat.matrix.jwtKey 一併設定，此機構的即時通訊會改用 Matrix。",
+        "機構的 Matrix 主伺服器（Tuwunel）網址，僅工作區伺服器可存取。留空會使用內建即時通訊後端。若與 chat.matrix.jwtKey 一併設定，此機構的即時通訊會改用 Matrix。",
     },
     "chat.agents.inactiveDays": {
       label: "判定聊天室成員不活躍的天數",
@@ -29,7 +29,7 @@ export default {
     },
     "chat.historyDefault": {
       label: "預設對話記錄",
-      description: "新建聊天室和對話時，預設開啟或關閉記錄功能。",
+      description: "建立新的聊天室和對話時，預設開啟或關閉記錄功能。",
       options: { on: "開啟", off: "關閉" },
     },
     "chat.historyDefaultLocked": {
@@ -146,7 +146,7 @@ export default {
     },
     "chat.ephemeral.defaultReadSeconds": {
       label: "已讀後自動銷毀的預設時間（秒）",
-      description: "新建閱後即焚對話時，預設的已讀後銷毀時間可設為 5 至 2592000 秒，初始值為 30 秒。",
+      description: "建立新的閱後即焚對話時，預設的已讀後銷毀時間可設為 5 至 2592000 秒，初始值為 30 秒。",
     },
     "chat.ephemeral.minUnreadSeconds": {
       label: "未讀訊息最短保留時間（秒）",
@@ -158,7 +158,8 @@ export default {
     },
     "chat.ephemeral.defaultUnreadSeconds": {
       label: "未讀訊息預設保留時間（秒）",
-      description: "新建閱後即焚對話時，未讀訊息的預設保留時間可設為 60 至 2592000 秒，初始值為 86400 秒（24 小時）。",
+      description:
+        "建立新的閱後即焚對話時，未讀訊息的預設保留時間可設為 60 至 2592000 秒，初始值為 86400 秒（24 小時）。",
     },
     "chat.linkCards.workspace": {
       label: "工作區連結卡片",
@@ -172,7 +173,7 @@ export default {
     "chat.linkPreviews.outside": {
       label: "外部連結預覽",
       description:
-        "伺服器為傳送者擷取外部 https 連結的預覽卡片，並將圖片存入工作區物件儲存空間，讓讀者完全不必直接連線至外部網站。",
+        "伺服器為傳送者擷取外部 https 連結的預覽卡片，並將圖片存入工作區物件儲存空間，讓檢視者完全不必直接連線至外部網站。",
     },
     "chat.linkPreviews.withGuests": {
       label: "含訪客對話中的外部連結預覽",
@@ -216,11 +217,11 @@ export default {
     },
     "chat.linkPreviews.personal": {
       label: "預覽我傳送的外部連結",
-      description: "關閉此個人偏好設定後，您傳送的外部 https 連結會保持為一般連結，不附加預覽卡片。",
+      description: "關閉這項個人偏好設定後，你傳送的外部 https 連結會保持為一般連結，不附加預覽卡片。",
     },
     "chat.notificationPauseMinutes": {
-      label: "即時通訊暫停通知時長",
-      description: "暫停所有即時通訊通知時可選的預設時長，以分鐘為單位。",
+      label: "即時通訊暫停通知時間",
+      description: "暫停所有即時通訊通知時可選的預設時間長度，以分鐘為單位。",
     },
     "chat.messageStyle": {
       label: "訊息樣式",
@@ -304,7 +305,7 @@ export default {
     },
     "chat.history.guestMaxCount": {
       label: "訪客可查看的歷史訊息數上限",
-      description: "新增訪客時，最多可向其顯示的歷史訊息數。",
+      description: "新增訪客時，最多可顯示的歷史訊息數。",
     },
     "chat.history.guestLocked": {
       label: "鎖定訪客可查看的歷史訊息範圍",
@@ -326,12 +327,12 @@ export default {
     },
     "chat.forward.outsideScope": {
       label: "允許向外部轉寄的對話",
-      description: "可允許所有對話向外部轉寄、只允許明確連結所選部門的群組對話和聊天室轉寄，或全面禁止。",
+      description: "可允許所有對話向外部轉寄、只允許明確關聯至所選部門的群組對話和聊天室轉寄，或全面禁止。",
       options: { none: "禁止轉寄", groups: "指定部門的對話", all: "所有對話" },
     },
     "chat.forward.allowedDepartments": {
       label: "允許向外部轉寄的部門",
-      description: "輸入機構群組 ID。只允許所選部門時，明確連結這些群組的對話才能向外部轉寄。留空表示全面禁止。",
+      description: "輸入機構群組 ID。只允許所選部門時，明確關聯至這些群組的對話才能向外部轉寄。留空表示全面禁止。",
     },
     "chat.forward.roomsWithGuests": {
       label: "允許從有訪客的對話向外部轉寄",
@@ -407,7 +408,7 @@ export default {
     },
     "chat.notifications.text": {
       label: "在通知中顯示訊息內容",
-      description: "關閉後只顯示寄件者和對話。手機推播通知一律不含訊息內容。",
+      description: "關閉後只顯示傳送者和對話。手機推播通知一律不含訊息內容。",
     },
   },
   "zh-HK": {
@@ -418,8 +419,8 @@ export default {
     "chat.provider": {
       label: "即時通訊儲存後端",
       description:
-        "選擇即時通訊訊息和語音錄音的儲存位置。auto（預設）在設定 chat.matrix.url 時使用 Matrix，否則使用工作區內置資料庫（SQLite/PostgreSQL）。builtin 一律使用內置資料庫。matrix 需要 Matrix 主伺服器（Tuwunel）。none 會停用此機構的即時通訊。",
-      options: { auto: "自動選擇", builtin: "內置資料庫", matrix: "Matrix", none: "停用即時通訊" },
+        "選擇即時通訊訊息和語音錄音的儲存位置。auto（預設）在設定 chat.matrix.url 時使用 Matrix，否則使用工作區內置數據庫（SQLite/PostgreSQL）。builtin 一律使用內置數據庫。matrix 需要 Matrix 主伺服器（Tuwunel）。none 會停用此機構的即時通訊。",
+      options: { auto: "自動選擇", builtin: "內置數據庫", matrix: "Matrix", none: "停用即時通訊" },
     },
     "chat.matrix.url": {
       label: "Matrix 主伺服器（選填）",
@@ -486,13 +487,13 @@ export default {
       options: { off: "關閉", trusted_domains: "僅限受信任的網域", anyone: "任何人" },
     },
     "chat.fileSharing": {
-      label: "對話中的檔案分享限制",
+      label: "對話中的檔案共用限制",
       description:
-        "控制在對話中附加、上載雲端硬碟檔案及授予存取權。all 允許所有對話，internal_only 排除含外部成員的對話，off 全面停用檔案分享。",
+        "控制在對話中附加、上載雲端硬碟檔案及授予存取權。all 允許所有對話，internal_only 排除含外部成員的對話，off 全面停用檔案共用。",
       options: { off: "關閉", internal_only: "僅限內部對話", all: "所有對話" },
     },
     "chat.externalFileSharing": {
-      label: "允許在外部對話中分享檔案",
+      label: "允許在外部對話中共用檔案",
       description: "關閉後，含外部成員或允許訪客的對話無法附加、上載檔案或授予檔案存取權。",
     },
     "chat.thirdPartyApps": {
@@ -679,8 +680,8 @@ export default {
       description: "允許訪客建立自己的聊天室。預設關閉。",
     },
     "chat.guests.fileRole": {
-      label: "訪客對分享檔案的最高權限",
-      description: "將檔案分享至對話時，參與對話的訪客最多可獲得此權限。",
+      label: "訪客對共用檔案的最高權限",
+      description: "在對話中共用檔案時，參與對話的訪客最多可獲得此權限。",
       options: { viewer: "檢視者", commenter: "可加註者", editor: "編輯者" },
     },
     "chat.history.mode": {
@@ -857,7 +858,7 @@ export default {
     "chat.historyToggleAllowedBy": {
       label: "会話履歴の設定を変更できるユーザー",
       description:
-        "設定がロックされていない場合に会話ごとに履歴を切り替えられるユーザーを指定します。participants はスペースの管理者、個別またはグループ チャットの参加者（ゲストを除く）、組織の管理者、managers はスペースと組織の管理者、admins は組織の管理者のみです。",
+        "設定がロックされていない場合に会話ごとに履歴を切り替えられるユーザーを指定します。participants はスペースの管理者、個別またはグループチャットの参加者（ゲストを除く）、組織の管理者、managers はスペースと組織の管理者、admins は組織の管理者のみです。",
       options: { participants: "参加者", managers: "マネージャー", admins: "組織の管理者" },
     },
     "chat.historyOffExpiryHours": {
@@ -868,7 +869,7 @@ export default {
     "chat.messageExpiryDays": {
       label: "組織のメッセージの自動有効期限（日数）",
       description:
-        "組織のチャット メッセージが保持ポリシーにより自動失効するまでの日数です。0 で無効になります。有効な法的保全措置や保持ルールの対象は常に削除から保護されます。",
+        "組織のチャットメッセージが保持ポリシーにより自動失効するまでの日数です。0 で無効になります。有効な法的保全措置や保持ルールの対象は常に削除から保護されます。",
     },
     "chat.emojiUploads": {
       label: "メンバーによる絵文字のアップロードを許可",
@@ -886,7 +887,7 @@ export default {
         "オンにすると、招待された組織のメンバーは内部のスペースや個別の会話に自動で参加します。オフの場合、招待は本人が承諾または辞退するまで保留されます。",
     },
     "chat.externalMessaging": {
-      label: "外部とのメッセージ ポリシー",
+      label: "外部とのメッセージポリシー",
       description:
         "外部ゲストとの個別およびグループの会話を制御します。off はすべて禁止、trusted_domains は信頼できるパートナーのドメインのゲストのみ、anyone は参加が承認されたすべてのゲストを許可します。",
       options: { off: "オフ", trusted_domains: "信頼できるドメインのみ", anyone: "全員" },
@@ -933,7 +934,7 @@ export default {
     "chat.recallReedit": {
       label: "送信取り消し後の再編集を許可",
       description:
-        "テキスト メッセージの送信を取り消した直後の短い間、送信者が元の本文を入力欄に戻して編集できるようにします。",
+        "テキストメッセージの送信を取り消した直後の短い間、送信者が元の本文を入力欄に戻して編集できるようにします。",
     },
     "chat.recallReeditMinutes": {
       label: "送信取り消し後の再編集の制限時間（分）",
@@ -1004,7 +1005,7 @@ export default {
     "chat.linkPreviews.outside": {
       label: "外部リンクのプレビュー",
       description:
-        "サーバーが送信者のために外部 https リンクのプレビューを取得し、画像をワークスペースのオブジェクト ストレージに保存します。閲覧者は外部サイトに直接接続しません。",
+        "サーバーが送信者のために外部 https リンクのプレビューを取得し、画像をワークスペースのオブジェクトストレージに保存します。閲覧者は外部サイトに直接接続しません。",
     },
     "chat.linkPreviews.withGuests": {
       label: "ゲストが参加する会話での外部リンクのプレビュー",
@@ -1012,7 +1013,7 @@ export default {
     },
     "chat.linkPreviews.blockedDomains": {
       label: "リンクのプレビューを禁止するドメイン",
-      description: "チャット サーバーはこれらのドメインとそのサブドメインから外部リンクのプレビューを取得しません。",
+      description: "チャットサーバーはこれらのドメインとそのサブドメインから外部リンクのプレビューを取得しません。",
     },
     "chat.linkPreviews.allowedDomains": {
       label: "リンクのプレビューを許可するドメイン",
@@ -1068,7 +1069,7 @@ export default {
         "チャットのメッセージのスタイルを各自で選べるかどうかを指定します。部門やグループは組織と異なる設定にできます。オフの場合はここで設定したスタイルが適用され、各自の選択は保存されたままになります。",
     },
     "chat.quickReactions": {
-      label: "クイック リアクション",
+      label: "クイックリアクション",
       description:
         "メッセージにカーソルを合わせると、最近使った絵文字が 3 個表示されます。3 個に満たない場合は既定の絵文字で補います。",
     },
@@ -1175,7 +1176,7 @@ export default {
     "chat.forward.allowedDepartments": {
       label: "外部への転送を許可する部門",
       description:
-        "組織のグループ ID を入力します。部門を限定する場合、これらのグループに明示的に関連付けた会話からのみ外部へ転送できます。空欄ではすべて禁止します。",
+        "組織のグループ ID を入力します。部門を限定する場合、これらのグループに明示的に関連付けた会話からのみ外部へ転送できます。空欄の場合はすべて禁止します。",
     },
     "chat.forward.roomsWithGuests": {
       label: "ゲストがいる会話から外部への転送を許可",
@@ -1185,7 +1186,7 @@ export default {
     "chat.forward.allowedDestinations": {
       label: "会話ごとに許可する外部の転送先",
       description:
-        "各項目は転送元 ID と転送先 ID の 2 つの文字列からなる JSON 配列です。空欄ではすべて禁止します。* は対象者ポリシーで許可された設定済みの全転送先を表します。",
+        "各項目は転送元 ID と転送先 ID の 2 つの文字列からなる JSON 配列です。空欄の場合はすべて禁止します。* は対象者ポリシーで許可された設定済みの全転送先を表します。",
     },
     "chat.forward.copyTargets": {
       label: "ファイルのコピーを受信できる外部の転送先",
@@ -1203,13 +1204,13 @@ export default {
         "音声メッセージの送信を許可します。録音はメッセージと一緒に保存され、chat.voiceMessage に音声モデルを選ぶと文字起こしが本文になります。音声入力は chat.voice で別途設定します。既定では有効です。",
     },
     "chat.agents.managedMode": {
-      label: "スペースのエージェントの管理モード",
+      label: "スペースのエージェント管理モード",
       description:
         "スペースの管理者が管理モードを有効にし、メンションがなくてもエージェントが回答や作業を行えるようにします。無効の場合、メンバーからメンションされたときのみ動作します。",
     },
     "chat.agents.waitSeconds": {
       label: "エージェントが自発的に回答するまでの待ち時間（秒）",
-      description: "管理モードでは、エージェントはメンバーからの回答を待ってから自分で返信します。",
+      description: "管理モードでは、エージェントがメンバーの回答を待ってから自発的に返信します。",
     },
     "chat.agents.perHour": {
       label: "エージェントの自発的な投稿数の上限（1 時間）",
@@ -1285,7 +1286,7 @@ export default {
     "chat.agents.welcomeBatchSeconds": {
       label: "스페이스 에이전트가 환영 메시지를 묶는 시간(초)",
       description:
-        "이 시간 안에 같은 스페이스에 참여한 구성원에게 스페이스 규칙을 담은 환영 메시지 하나를 보냅니다. 기본값은 600초(10분)입니다.",
+        "이 시간 안에 같은 스페이스에 참여한 새 구성원들을 묶어 스페이스 규칙을 담은 환영 메시지 하나를 보냅니다. 기본값은 600초(10분)입니다.",
     },
     "chat.historyDefault": {
       label: "기본 대화 기록 설정",
@@ -1303,7 +1304,7 @@ export default {
       options: { participants: "참여자", managers: "매니저", admins: "조직 관리자" },
     },
     "chat.historyOffExpiryHours": {
-      label: "기록을 끈 동안의 메시지 만료 시간",
+      label: "기록을 끈 동안의 메시지 만료 시간(시간)",
       description:
         "기록을 끈 동안 보낸 일반 메시지가 자동으로 만료되기까지의 시간입니다. 1~168시간으로 설정하며 기본값은 Google Chat과 같은 24시간입니다.",
     },
@@ -1373,7 +1374,8 @@ export default {
     },
     "chat.recallReedit": {
       label: "회수한 메시지 다시 수정 허용",
-      description: "문자 메시지를 회수한 직후 잠시 동안 보낸 사람이 원문을 입력란에 복원하여 다시 수정할 수 있습니다.",
+      description:
+        "텍스트 메시지를 회수한 직후 잠시 동안 보낸 사람이 원문을 입력란에 복원하여 다시 수정할 수 있습니다.",
     },
     "chat.recallReeditMinutes": {
       label: "회수 후 재수정 제한 시간(분)",
@@ -1415,7 +1417,7 @@ export default {
     "chat.ephemeral.defaultReadSeconds": {
       label: "읽은 후 자동 삭제까지 기본 시간(초)",
       description:
-        "메시지가 사라지는 새 대화에서 읽은 후 자동 삭제까지 제안되는 시간입니다. 5~2592000초이며 기본값은 30초입니다.",
+        "메시지가 사라지는 새 대화에서 읽은 후 자동 삭제까지 기본으로 설정되는 시간입니다. 5~2592000초이며 기본값은 30초입니다.",
     },
     "chat.ephemeral.minUnreadSeconds": {
       label: "읽지 않은 메시지 최소 보관 시간(초)",
@@ -1430,7 +1432,7 @@ export default {
     "chat.ephemeral.defaultUnreadSeconds": {
       label: "읽지 않은 메시지 기본 보관 시간(초)",
       description:
-        "메시지가 사라지는 새 대화에서 읽지 않은 메시지에 제안되는 보관 시간입니다. 60~2592000초이며 기본값은 86400초(24시간)입니다.",
+        "메시지가 사라지는 새 대화에서 읽지 않은 메시지에 기본으로 설정되는 보관 시간입니다. 60~2592000초이며 기본값은 86400초(24시간)입니다.",
     },
     "chat.linkCards.workspace": {
       label: "워크스페이스 링크 카드",
@@ -1498,12 +1500,12 @@ export default {
     "chat.messageStyle": {
       label: "메시지 스타일",
       description:
-        "채팅에서 메시지가 표시되는 방식입니다. google, slack, lark 중 하나 또는 others, own, side, menu, names를 JSON으로 지정합니다. 설정하지 않으면 인터페이스를 따릅니다.",
+        "채팅에서 메시지가 표시되는 방식입니다. google, slack, lark 중 하나를 입력하거나 others, own, side, menu, names를 JSON으로 지정합니다. 조직 스타일은 부서와 그룹의 기본값이 되고, 부서와 그룹 스타일은 구성원의 기본값이 됩니다. 설정하지 않으면 인터페이스를 따릅니다.",
     },
     "chat.messageStyle.personal": {
       label: "메시지 스타일 직접 선택 허용",
       description:
-        "구성원이 채팅의 메시지 스타일을 직접 선택할 수 있는지 정합니다. 부서와 그룹은 조직과 다르게 설정할 수 있습니다. 끄면 여기에서 정한 스타일이 적용되고 개인의 선택은 보존됩니다.",
+        "구성원이 채팅의 메시지 스타일을 직접 선택할 수 있는지 정합니다. 부서와 그룹은 조직과 다르게 설정할 수 있습니다. 끄면 여기에서 정한 스타일이 적용되고 개인의 선택은 보존되며, 다시 허용하면 그대로 복원됩니다.",
     },
     "chat.quickReactions": {
       label: "빠른 반응 이모티콘",
@@ -1539,7 +1541,7 @@ export default {
     "chat.guests.domains": {
       label: "게스트 도메인",
       description:
-        "추가할 수 있는 게스트의 이메일 도메인입니다(예: partner.example). 비워 두면 조직에서 허용한 모든 게스트 도메인을 허용합니다.",
+        "추가할 수 있는 게스트의 이메일 도메인입니다(예: partner.example). 비워 두면 조직에서 승인한 모든 게스트 도메인을 허용합니다.",
     },
     "chat.guests.directMessages": {
       label: "게스트의 다이렉트 메시지 시작",
@@ -1624,7 +1626,7 @@ export default {
     "chat.forward.allowedDestinations": {
       label: "대화별로 허용된 외부 전달 대상",
       description:
-        "각 항목은 원본 ID와 대상 ID 두 문자열로 구성된 JSON 배열입니다. 비워 두면 모두 금지됩니다. *는 대상 정책에 따라 허용되는 모든 설정된 대상을 뜻합니다.",
+        "각 항목은 원본 ID와 대상 ID 두 문자열로 구성된 JSON 배열입니다. 비워 두면 모두 금지됩니다. *는 대상 정책에서 허용하는 설정된 모든 대상을 뜻합니다.",
     },
     "chat.forward.copyTargets": {
       label: "파일 사본을 받을 수 있는 외부 대상",
@@ -1638,7 +1640,7 @@ export default {
     "chat.voiceMessages": {
       label: "음성 메시지",
       description:
-        "음성 메시지 전송을 허용합니다. 녹음은 메시지와 함께 저장되며 chat.voiceMessage에 음성 모델을 선택하면 스크립트가 메시지 본문이 됩니다. 음성 입력은 chat.voice에서 별도로 설정합니다. 기본적으로 사용 설정됩니다.",
+        "음성 메시지 전송을 허용합니다. 녹음 파일은 메시지와 함께 저장되며, chat.voiceMessage에 음성 모델을 선택하면 변환된 텍스트가 메시지 본문이 됩니다. 음성 입력은 chat.voice에서 별도로 설정합니다. 기본적으로 사용 설정됩니다.",
     },
     "chat.agents.managedMode": {
       label: "스페이스 에이전트 관리 모드",
@@ -1704,12 +1706,12 @@ export default {
     "chat.agents.allowed": {
       label: "Agents des espaces",
       description:
-        "Permet aux gestionnaires de l’espace de nommer un agent dédié, personnel ou autorisé par l’organisation. La désactivation suspend les agents existants en conservant leurs paramètres.",
+        "Permet aux gestionnaires d’espace de désigner un agent dédié, un agent personnel ou un agent autorisé par l’organisation. La désactivation suspend les agents existants tout en conservant leurs paramètres.",
     },
     "chat.provider": {
       label: "Service de stockage de Chat",
       description:
-        "Choisissez où stocker les messages et les enregistrements vocaux de Chat. Le mode auto (par défaut) utilise Matrix si chat.matrix.url est défini, sinon la base intégrée de l’espace de travail (SQLite/PostgreSQL). Le mode builtin utilise toujours la base intégrée. Le mode matrix exige un serveur d’accueil Matrix (Tuwunel). Le mode none désactive Chat pour cette organisation.",
+        "Choisissez où stocker les messages et les enregistrements vocaux de Chat. Le mode auto (par défaut) utilise Matrix si chat.matrix.url est défini, sinon la base de données intégrée de l’espace de travail (SQLite/PostgreSQL). Le mode builtin utilise toujours la base intégrée. Le mode matrix exige un serveur Matrix externe (Tuwunel). Le mode none désactive Chat pour cette organisation.",
       options: {
         auto: "Sélection automatique",
         builtin: "Base de données intégrée",
@@ -1718,12 +1720,12 @@ export default {
       },
     },
     "chat.matrix.url": {
-      label: "Serveur d’accueil Matrix (facultatif)",
+      label: "Serveur Matrix (facultatif)",
       description:
-        "Adresse du serveur d’accueil Matrix (Tuwunel) de l’organisation, accessible uniquement depuis le serveur de l’espace de travail. Laissez ce champ vide pour utiliser le service Chat intégré. Si vous définissez aussi chat.matrix.jwtKey, Matrix remplace ce service pour cette organisation.",
+        "Adresse du serveur Matrix (Tuwunel) de l’organisation, accessible uniquement depuis le serveur de l’espace de travail. Laissez ce champ vide pour utiliser le service Chat intégré par défaut. Si vous définissez également chat.matrix.jwtKey, Matrix remplace le service intégré pour cette organisation.",
     },
     "chat.agents.inactiveDays": {
-      label: "Jours avant qu’un membre de l’espace soit considéré comme inactif",
+      label: "Nombre de jours avant qu’un membre de l’espace soit considéré comme inactif",
       description:
         "Après ce délai sans lecture ni publication, l’agent propose aux gestionnaires de vérifier la situation du membre. Le délai par défaut est de 90 jours. L’agent ne retire personne.",
     },
@@ -1746,7 +1748,7 @@ export default {
     "chat.historyToggleAllowedBy": {
       label: "Personnes autorisées à modifier l’historique des conversations",
       description:
-        "Si le réglage est déverrouillé, participants permet aux gestionnaires d’espaces, aux participants des conversations privées ou de groupe à l’exception des invités et aux administrateurs de l’organisation de modifier l’état de l’historique par conversation. Avec managers, seuls les gestionnaires d’espaces et les administrateurs de l’organisation le peuvent. Avec admins, seuls ces derniers le peuvent.",
+        "Si le réglage est déverrouillé, participants permet aux gestionnaires d’espaces, aux participants des conversations privées ou de groupe (hors invités) et aux administrateurs de l’organisation de modifier l’état de l’historique par conversation. Avec managers, seuls les gestionnaires d’espaces et les administrateurs de l’organisation le peuvent. Avec admins, seuls les administrateurs de l’organisation le peuvent.",
       options: { participants: "Participants", managers: "Gestionnaires", admins: "Administrateurs" },
     },
     "chat.historyOffExpiryHours": {
@@ -1760,14 +1762,14 @@ export default {
         "Durée en jours avant expiration automatique des messages Chat de l’organisation selon la politique de conservation. La valeur 0 désactive l’expiration. Les mesures de conservation légale et les règles de conservation en vigueur empêchent toujours la suppression.",
     },
     "chat.emojiUploads": {
-      label: "Autoriser les membres à importer des emoji",
+      label: "Autoriser les membres à importer des emojis",
       description:
-        "Les membres peuvent importer des emoji personnalisés dans Chat pour l’organisation. Les administrateurs le peuvent toujours.",
+        "Les membres peuvent importer des emojis personnalisés dans Chat pour l’organisation. Les administrateurs le peuvent toujours.",
     },
     "chat.emojiReview": {
-      label: "Examiner les emoji importés par les membres",
+      label: "Examiner les emojis importés par les membres",
       description:
-        "Un administrateur doit approuver les nouveaux emoji importés par les membres avant leur utilisation dans les messages et les réactions.",
+        "Un administrateur doit approuver les nouveaux emojis importés par les membres avant leur utilisation dans les messages et les réactions.",
     },
     "chat.autoAcceptInvitations": {
       label: "Accepter automatiquement les invitations à une conversation",
@@ -1845,12 +1847,12 @@ export default {
     "chat.messageDeleteEnabled": {
       label: "Autoriser les auteurs à supprimer leurs messages",
       description:
-        "Permet de supprimer ses messages ordinaires après envoi. Activé par défaut. Aucun délai pour les gestionnaires d’espaces et administrateurs de l’organisation.",
+        "Permet de supprimer ses messages ordinaires après envoi. Activé par défaut. Aucune limite de temps pour les gestionnaires d’espaces et les administrateurs de l’organisation.",
     },
     "chat.messageDeleteWindowMinutes": {
       label: "Délai de suppression des messages (minutes)",
       description:
-        "Délai pour supprimer ses messages ordinaires après envoi. 0 pour une durée illimitée, maximum 10080 minutes (7 jours). Aucun délai pour les gestionnaires d’espaces et administrateurs de l’organisation.",
+        "Délai pour supprimer ses messages ordinaires après envoi. 0 pour une durée illimitée, maximum 10080 minutes (7 jours). Aucune limite de temps pour les gestionnaires d’espaces et les administrateurs de l’organisation.",
     },
     "chat.ephemeral.enabled": {
       label: "Conversations éphémères",
@@ -1959,7 +1961,7 @@ export default {
     "chat.messageStyle": {
       label: "Style des messages",
       description:
-        "Présentation des messages dans Chat : google, slack ou lark, ou les choix others, own, side, menu et names en JSON. Sans valeur, le style suit l’interface.",
+        "Présentation des messages dans Chat : google, slack ou lark, ou les choix others, own, side, menu et names en JSON. Le style de l’organisation sert de valeur par défaut aux services et groupes, et celui des services et groupes à leurs membres. Sans valeur, le style suit l’interface.",
     },
     "chat.messageStyle.personal": {
       label: "Choix personnel du style des messages",
@@ -1969,7 +1971,7 @@ export default {
     "chat.quickReactions": {
       label: "Réactions rapides",
       description:
-        "Au survol d’un message, la barre d’outils affiche les 3 derniers emoji utilisés et complète la sélection avec des emoji par défaut si nécessaire.",
+        "Au survol d’un message, la barre d’outils affiche les 3 derniers emojis utilisés et complète la sélection avec des emojis par défaut si nécessaire.",
     },
     "chat.matrix.jwtKey": {
       label: "Clé du serveur de messagerie",
@@ -2024,12 +2026,12 @@ export default {
     "chat.history.count": {
       label: "Nombre d’anciens messages visibles par les nouveaux membres",
       description:
-        "Nombre de messages affichés par défaut aux nouveaux membres si vous choisissez « Messages récents ».",
+        "Nombre de messages affichés par défaut aux nouveaux membres si vous choisissez « Messages récents ».",
     },
     "chat.history.maxCount": {
       label: "Maximum d’anciens messages pour les nouveaux membres",
       description:
-        "Nombre maximal de messages à afficher aux nouveaux membres si vous choisissez « Messages récents ».",
+        "Nombre maximal de messages à afficher aux nouveaux membres si vous choisissez « Messages récents ».",
     },
     "chat.history.locked": {
       label: "Verrouiller l’historique des nouveaux membres",
@@ -2043,7 +2045,7 @@ export default {
     },
     "chat.history.guestCount": {
       label: "Nombre d’anciens messages visibles par les invités",
-      description: "Nombre de messages affichés par défaut aux invités si vous choisissez « Messages récents ».",
+      description: "Nombre de messages affichés par défaut aux invités si vous choisissez « Messages récents ».",
     },
     "chat.history.guestMaxCount": {
       label: "Maximum d’anciens messages pour les invités",
@@ -2120,7 +2122,7 @@ export default {
     "chat.agents.perHour": {
       label: "Messages spontanés de l’agent par heure",
       description:
-        "Nombre de messages que l’agent peut publier par heure sans mention dans un même espace. À la limite, il suspend ces envois et les gestionnaires et la personne qui l’a nommé sont avertis.",
+        "Nombre de messages que l’agent peut publier par heure sans mention dans un même espace. Une fois la limite atteinte, il suspend ces envois et les gestionnaires ainsi que la personne qui l’a désigné en sont avertis.",
     },
     "chat.agents.perDay": {
       label: "Messages spontanés de l’agent par jour",
@@ -2175,12 +2177,12 @@ export default {
     "chat.agents.allowed": {
       label: "Agenten für Chatbereiche",
       description:
-        "Erlaubt Chatbereichsverwaltern, einen eigenen, persönlichen oder autorisierten Organisationsagenten einzusetzen. Beim Deaktivieren werden bestehende Agenten pausiert. Ihre Einstellungen bleiben erhalten.",
+        "Erlaubt Chatbereichsverwaltern, einen eigenen, persönlichen oder autorisierten Organisationsagenten einzusetzen. Beim Deaktivieren werden bestehende Agenten pausiert und ihre Einstellungen bleiben erhalten.",
     },
     "chat.provider": {
       label: "Speicher-Backend für Chat",
       description:
-        "Wähle den Speicherort für Chatnachrichten und Sprachaufnahmen. auto (Standard) verwendet bei gesetztem chat.matrix.url Matrix, sonst die integrierte Datenbank des Arbeitsbereichs (SQLite/PostgreSQL). builtin verwendet immer die integrierte Datenbank. matrix benötigt einen Matrix-Heimserver (Tuwunel). none deaktiviert Chat für diese Organisation.",
+        "Wählen Sie den Speicherort für Chatnachrichten und Sprachaufnahmen. auto (Standard) verwendet Matrix, wenn chat.matrix.url festgelegt ist, andernfalls die integrierte Datenbank des Arbeitsbereichs (SQLite/PostgreSQL). builtin nutzt immer die integrierte Datenbank. matrix benötigt einen Matrix-Heimserver (Tuwunel). none deaktiviert Chat für diese Organisation.",
       options: {
         auto: "Automatisch auswählen",
         builtin: "Integrierte Datenbank",
@@ -2431,7 +2433,7 @@ export default {
     "chat.messageStyle.personal": {
       label: "Eigener Nachrichtenstil erlaubt",
       description:
-        "Legt fest, ob Personen ihren Nachrichtenstil im Chat selbst wählen. Abteilungen und Gruppen können von der Organisation abweichen. Ist die Option aus, gilt der hier festgelegte Stil, und eigene Einstellungen bleiben gespeichert.",
+        "Legt fest, ob Personen ihren Nachrichtenstil im Chat selbst wählen dürfen. Abteilungen und Gruppen können von der Organisation abweichen. Ist diese Option deaktiviert, gilt der hier festgelegte Stil; persönliche Einstellungen bleiben gespeichert.",
     },
     "chat.quickReactions": {
       label: "Schnellreaktionen",
@@ -2461,7 +2463,7 @@ export default {
     "chat.guests.whoMayAdd": {
       label: "Wer Gäste hinzufügen darf",
       description:
-        "Lege für Chatbereiche mit Gästen fest, ob niemand, nur Verwalter oder alle Mitglieder Gäste hinzufügen dürfen. Standardmäßig dürfen es alle Mitglieder.",
+        "Legen Sie für Chatbereiche mit Gästen fest, ob niemand, nur Verwalter oder alle Mitglieder Gäste hinzufügen dürfen. Standardmäßig dürfen es alle Mitglieder.",
       options: { none: "Niemand", managers: "Nur Verwalter", members: "Alle Mitglieder" },
     },
     "chat.guests.domains": {
@@ -2539,7 +2541,7 @@ export default {
     "chat.forward.outsideScope": {
       label: "Unterhaltungen mit externer Weiterleitung",
       description:
-        "Erlaube externe Weiterleitungen für alle Unterhaltungen, nur für Gruppen und Chatbereiche, die ausdrücklich mit den ausgewählten Abteilungen verknüpft sind, oder für keine.",
+        "Erlauben Sie externe Weiterleitungen für alle Unterhaltungen, nur für Gruppen und Chatbereiche, die ausdrücklich mit den ausgewählten Abteilungen verknüpft sind, oder für keine.",
       options: {
         none: "Weiterleitung verbieten",
         groups: "Unterhaltungen ausgewählter Abteilungen",
@@ -2549,7 +2551,7 @@ export default {
     "chat.forward.allowedDepartments": {
       label: "Abteilungen mit externer Weiterleitung",
       description:
-        "Gib die Gruppen-IDs der Organisation ein. Bei ausgewählten Abteilungen sind externe Weiterleitungen nur aus ausdrücklich mit diesen Gruppen verknüpften Unterhaltungen erlaubt. Eine leere Liste verbietet alle.",
+        "Geben Sie die Gruppen-IDs der Organisation ein. Bei ausgewählten Abteilungen sind externe Weiterleitungen nur aus ausdrücklich mit diesen Gruppen verknüpften Unterhaltungen erlaubt. Eine leere Liste verbietet alle.",
     },
     "chat.forward.roomsWithGuests": {
       label: "Externe Weiterleitung aus Unterhaltungen mit Gästen zulassen",
@@ -2564,7 +2566,7 @@ export default {
     "chat.forward.copyTargets": {
       label: "Externe Ziele für Dateikopien",
       description:
-        "Gib die zulässigen Ziel-IDs des Arbeitsbereichs ein oder * für alle eingerichteten Ziele. Bei leerer Liste werden nur geschützte Drive-Links weitergeleitet.",
+        "Geben Sie die zulässigen Ziel-IDs des Arbeitsbereichs ein oder * für alle eingerichteten Ziele. Bei leerer Liste werden nur geschützte Drive-Links weitergeleitet.",
     },
     "chat.forward.maxCopyBytes": {
       label: "Maximale Größe einer weitergeleiteten Dateikopie in Byte",
@@ -2603,7 +2605,7 @@ export default {
     "chat.agents.digestTime": {
       label: "Uhrzeit für die Chatbereichszusammenfassung",
       description:
-        "Gib die Uhrzeit für die tägliche oder wöchentliche Zusammenfassung im Format HH:MM in der Zeitzone der Organisation ein.",
+        "Geben Sie die Uhrzeit für die tägliche oder wöchentliche Zusammenfassung im Format HH:MM in der Zeitzone der Organisation ein.",
     },
     "chat.agents.digestWeekday": {
       label: "Tag der wöchentlichen Chatbereichszusammenfassung",
@@ -2622,7 +2624,7 @@ export default {
     "chat.agents.todoWeeklyTime": {
       label: "Uhrzeit für die wöchentliche Aufgabenliste im Chatbereich",
       description:
-        "Gib die Uhrzeit in der Zeitzone der Organisation im Format HH:MM ein, zu der der Agent die wöchentliche Liste offener Aufgaben veröffentlicht.",
+        "Geben Sie die Uhrzeit in der Zeitzone der Organisation im Format HH:MM ein, zu der der Agent die wöchentliche Liste offener Aufgaben veröffentlicht.",
     },
     "chat.agents.todoWeeklyWeekday": {
       label: "Tag der wöchentlichen Aufgabenliste im Chatbereich",
@@ -2631,7 +2633,7 @@ export default {
     "chat.agents.todoDueDayTime": {
       label: "Erinnerungszeit am Fälligkeitstag einer Aufgabe",
       description:
-        "Gib für Chatbereichsaufgaben mit Fälligkeitsdatum ohne Uhrzeit die Erinnerungszeit am selben Tag im Format HH:MM in der Zeitzone der Organisation ein.",
+        "Geben Sie für Chatbereichsaufgaben mit Fälligkeitsdatum ohne Uhrzeit die Erinnerungszeit am selben Tag im Format HH:MM in der Zeitzone der Organisation ein.",
     },
     "chat.notifications.text": {
       label: "Nachrichtentext in Benachrichtigungen anzeigen",
@@ -2685,7 +2687,7 @@ export default {
     "chat.historyToggleAllowedBy": {
       label: "Quién puede cambiar el historial de conversaciones",
       description:
-        "Si el ajuste está desbloqueado, participants permite activar o desactivar el historial de cada conversación a los gestores de espacios, los participantes que no sean invitados en conversaciones directas o de grupo y los administradores de la organización. Con managers pueden hacerlo los gestores de espacios y los administradores de la organización. Con admins, solo estos últimos.",
+        "Si esta opción está desbloqueada, participants permite activar o desactivar el historial de cada conversación a los gestores de espacios, los participantes que no sean invitados en conversaciones directas o de grupo y los administradores de la organización. Con managers pueden hacerlo los gestores de espacios y los administradores de la organización. Con admins, solo estos últimos.",
       options: { participants: "Participantes", managers: "Gestores", admins: "Administradores" },
     },
     "chat.historyOffExpiryHours": {
@@ -2804,7 +2806,7 @@ export default {
     "chat.ephemeral.defaultReadSeconds": {
       label: "Tiempo predeterminado hasta el borrado tras la lectura (segundos)",
       description:
-        "Plazo propuesto para el borrado automático tras la lectura en nuevas conversaciones efímeras. De 5 a 2592000 segundos, con 30 por defecto.",
+        "Plazo predeterminado para el borrado automático tras la lectura en nuevas conversaciones efímeras. De 5 a 2592000 segundos, con 30 por defecto.",
     },
     "chat.ephemeral.minUnreadSeconds": {
       label: "Conservación mínima de mensajes sin leer (segundos)",
@@ -2819,7 +2821,7 @@ export default {
     "chat.ephemeral.defaultUnreadSeconds": {
       label: "Conservación predeterminada de mensajes sin leer (segundos)",
       description:
-        "Plazo propuesto para conservar mensajes sin leer en nuevas conversaciones efímeras. De 60 a 2592000 segundos, con 86400 por defecto (24 horas).",
+        "Plazo predeterminado para conservar mensajes sin leer en nuevas conversaciones efímeras. De 60 a 2592000 segundos, con 86400 por defecto (24 horas).",
     },
     "chat.linkCards.workspace": {
       label: "Tarjetas de enlaces del espacio de trabajo",
@@ -3021,12 +3023,12 @@ export default {
     "chat.forward.roomsWithGuests": {
       label: "Permitir reenvíos externos desde conversaciones con invitados",
       description:
-        "Si se desactiva, ni los miembros pueden reenviar al exterior desde conversaciones con invitados. Los invitados nunca pueden reenviar al exterior.",
+        "Si se desactiva, los miembros tampoco pueden reenviar al exterior desde conversaciones con invitados. Los invitados nunca pueden reenviar al exterior.",
     },
     "chat.forward.allowedDestinations": {
       label: "Destinos externos permitidos por conversación",
       description:
-        "Cada entrada es una matriz JSON de dos cadenas, el ID de origen y el de destino. Una lista vacía los prohíbe todos. * indica todos los destinos configurados que admite su política de audiencia.",
+        "Cada entrada es una matriz JSON de dos cadenas, el ID de origen y el de destino. Una lista vacía los prohíbe todos. * indica todos los destinos configurados que admite la política de audiencia.",
     },
     "chat.forward.copyTargets": {
       label: "Destinos externos que pueden recibir copias de archivos",
@@ -3164,14 +3166,14 @@ export default {
         "Dies fins que els missatges de Xat de l’organització caduquen automàticament segons la política de conservació. El valor 0 desactiva la caducitat. Les retencions legals i les regles de conservació vigents sempre n’impedeixen la supressió.",
     },
     "chat.emojiUploads": {
-      label: "Permet que els membres pengin emojis",
+      label: "Permet que els membres pugin emojis",
       description:
-        "Els membres poden penjar emojis personalitzats de Xat per a l’organització. Els administradors sempre ho poden fer.",
+        "Els membres poden pujar emojis personalitzats del Xat per a l’organització. Els administradors sempre ho poden fer.",
     },
     "chat.emojiReview": {
-      label: "Revisa els emojis que pengen els membres",
+      label: "Revisa els emojis que pugen els membres",
       description:
-        "Un administrador ha d’aprovar els emojis nous que pengin els membres abans de poder-los fer servir en missatges i reaccions.",
+        "Un administrador ha d’aprovar els emojis nous que pugin els membres abans de poder-los fer servir en missatges i reaccions.",
     },
     "chat.autoAcceptInvitations": {
       label: "Accepta automàticament les invitacions de xat",
@@ -3193,13 +3195,13 @@ export default {
     "chat.fileSharing": {
       label: "Compartició de fitxers a les converses",
       description:
-        "Regula com s’adjunten, es pengen i es concedeixen permisos sobre els fitxers de Drive al Xat. all ho permet a totes les converses, internal_only exclou les que tenen membres externs i off impedeix compartir fitxers a totes.",
+        "Regula com s’adjunten, es pugen i es concedeixen permisos sobre els fitxers de Drive al Xat. all ho permet a totes les converses, internal_only exclou les que tenen membres externs i off impedeix compartir fitxers a totes.",
       options: { off: "Desactivada", internal_only: "Només converses internes", all: "Totes les converses" },
     },
     "chat.externalFileSharing": {
       label: "Permet compartir fitxers en converses externes",
       description:
-        "Si es desactiva, no es poden adjuntar ni penjar fitxers ni donar-hi accés en converses amb membres externs o que admetin convidats.",
+        "Si es desactiva, no es poden adjuntar ni pujar fitxers ni donar-hi accés en converses amb membres externs o que admetin convidats.",
     },
     "chat.thirdPartyApps": {
       label: "Aplicacions de Xat de tercers",
@@ -3580,7 +3582,7 @@ export default {
     "chat.provider": {
       label: "Sistema di archiviazione di Chat",
       description:
-        "Scegli dove salvare messaggi e registrazioni vocali di Chat. La modalità auto (predefinita) usa Matrix se è impostato chat.matrix.url, altrimenti usa il database integrato dell’area di lavoro (SQLite/PostgreSQL). La modalità builtin usa sempre il database integrato. La modalità matrix richiede un server di origine Matrix (Tuwunel). La modalità none disattiva Chat per questa organizzazione.",
+        "Scegli dove salvare messaggi e registrazioni vocali di Chat. La modalità auto (predefinita) usa Matrix se è impostato chat.matrix.url, altrimenti usa il database integrato dello spazio di lavoro (SQLite/PostgreSQL). La modalità builtin usa sempre il database integrato. La modalità matrix richiede un server di origine Matrix (Tuwunel). La modalità none disattiva Chat per questa organizzazione.",
       options: {
         auto: "Selezione automatica",
         builtin: "Database integrato",
@@ -3591,7 +3593,7 @@ export default {
     "chat.matrix.url": {
       label: "Server di origine Matrix (facoltativo)",
       description:
-        "Indirizzo del server di origine Matrix (Tuwunel) dell’organizzazione, accessibile solo dal server dell’area di lavoro. Lascia vuoto per usare il servizio Chat integrato. Se imposti anche chat.matrix.jwtKey, Matrix sostituisce il servizio integrato per questa organizzazione.",
+        "Indirizzo del server di origine Matrix (Tuwunel) dell’organizzazione, accessibile solo dal server dello spazio di lavoro. Lascia vuoto per usare il servizio Chat integrato. Se imposti anche chat.matrix.jwtKey, Matrix sostituisce il servizio integrato per questa organizzazione.",
     },
     "chat.agents.inactiveDays": {
       label: "Giorni prima di considerare inattivo un membro dello spazio",
@@ -3617,7 +3619,7 @@ export default {
     "chat.historyToggleAllowedBy": {
       label: "Chi può modificare la cronologia delle conversazioni",
       description:
-        "Se l’impostazione è sbloccata, participants consente di attivare o disattivare la cronologia per conversazione ai gestori degli spazi, ai partecipanti delle conversazioni dirette o di gruppo esclusi gli ospiti e agli amministratori dell’organizzazione. Con managers possono farlo gestori degli spazi e amministratori dell’organizzazione. Con admins solo questi ultimi.",
+        "Se l’impostazione è sbloccata, participants consente di attivare o disattivare la cronologia per conversazione ai gestori degli spazi, ai partecipanti delle conversazioni dirette o di gruppo, esclusi gli ospiti, e agli amministratori dell’organizzazione. Con managers possono farlo gestori degli spazi e amministratori dell’organizzazione. Con admins solo questi ultimi.",
       options: { participants: "Partecipanti", managers: "Gestori", admins: "Amministratori" },
     },
     "chat.historyOffExpiryHours": {
@@ -3666,7 +3668,7 @@ export default {
     "chat.externalFileSharing": {
       label: "Consenti la condivisione di file nelle conversazioni esterne",
       description:
-        "Se disattivi l’opzione, non puoi allegare o caricare file né concedervi l’accesso nelle conversazioni con membri esterni o aperte agli ospiti.",
+        "Se disattivi l’opzione, non puoi allegare o caricare file, né concederne l’accesso, nelle conversazioni con membri esterni o aperte agli ospiti.",
     },
     "chat.thirdPartyApps": {
       label: "App di Chat di terze parti",
@@ -3756,9 +3758,9 @@ export default {
         "Durata proposta per conservare i messaggi non letti nelle nuove conversazioni effimere. Da 60 a 2592000 secondi, valore predefinito 86400 (24 ore).",
     },
     "chat.linkCards.workspace": {
-      label: "Schede dei link dell’area di lavoro",
+      label: "Schede dei link dello spazio di lavoro",
       description:
-        "Mostra in Chat i link riconosciuti a file e risorse dell’area di lavoro come schede dopo aver verificato le autorizzazioni.",
+        "Mostra in Chat i link riconosciuti a file e risorse dello spazio di lavoro come schede dopo aver verificato le autorizzazioni.",
     },
     "chat.readReceipts": {
       label: "Conferme di lettura",
@@ -3769,7 +3771,7 @@ export default {
     "chat.linkPreviews.outside": {
       label: "Anteprima dei link esterni",
       description:
-        "Il server recupera una scheda di anteprima dei link https esterni per il mittente e salva le immagini nell’archivio a oggetti dell’area di lavoro. Chi legge non si collega mai direttamente ai siti esterni.",
+        "Il server recupera una scheda di anteprima dei link https esterni per il mittente e salva le immagini nell’archivio a oggetti dello spazio di lavoro. Chi legge non si collega mai direttamente ai siti esterni.",
     },
     "chat.linkPreviews.withGuests": {
       label: "Anteprima dei link esterni nelle conversazioni con ospiti",
@@ -3842,17 +3844,17 @@ export default {
     "chat.matrix.jwtKey": {
       label: "Chiave del server di messaggistica",
       description:
-        "Chiave di [global.jwt] con cui il server di messaggistica verifica gli accessi all’area di lavoro. Gli utenti non accedono direttamente a questo server.",
+        "Chiave di [global.jwt] con cui il server di messaggistica verifica gli accessi allo spazio di lavoro. Gli utenti non accedono direttamente a questo server.",
     },
     "chat.matrix.jwtIssuer": {
       label: "Emittente delle credenziali di accesso",
       description:
-        "Emittente previsto dal server di messaggistica nelle credenziali dell’area di lavoro. Corrisponde a issuer in [global.jwt].",
+        "Emittente previsto dal server di messaggistica nelle credenziali dello spazio di lavoro. Corrisponde a issuer in [global.jwt].",
     },
     "chat.matrix.jwtAudience": {
       label: "Destinatario delle credenziali di accesso",
       description:
-        "Destinatario previsto dal server di messaggistica nelle credenziali dell’area di lavoro. Corrisponde ad audience in [global.jwt].",
+        "Destinatario previsto dal server di messaggistica nelle credenziali dello spazio di lavoro. Corrisponde ad audience in [global.jwt].",
     },
     "chat.guests.allowed": {
       label: "Accesso degli ospiti a Chat",
@@ -3965,7 +3967,7 @@ export default {
     "chat.forward.copyTargets": {
       label: "Destinazioni esterne autorizzate a ricevere copie di file",
       description:
-        "Inserisci gli ID di destinazione consentiti dell’area di lavoro o * per tutte le destinazioni configurate. Se l’elenco è vuoto, vengono inoltrati solo link protetti di Drive.",
+        "Inserisci gli ID di destinazione consentiti dello spazio di lavoro o * per tutte le destinazioni configurate. Se l’elenco è vuoto, vengono inoltrati solo link protetti di Drive.",
     },
     "chat.forward.maxCopyBytes": {
       label: "Dimensione massima di una copia inoltrata in byte",
@@ -4050,7 +4052,7 @@ export default {
     "chat.provider": {
       label: "Sistema de armazenamento do Chat",
       description:
-        "Escolha onde salvar mensagens e gravações de voz do Chat. O modo auto (padrão) usa o Matrix se chat.matrix.url estiver configurado. Caso contrário, usa o banco de dados integrado do espaço de trabalho (SQLite/PostgreSQL). O modo builtin sempre usa o banco integrado. O modo matrix exige um servidor de origem Matrix (Tuwunel). O modo none desativa o Chat para esta organização.",
+        "Escolha onde salvar mensagens e gravações de voz do Chat. O modo auto (padrão) usa o Matrix se chat.matrix.url estiver configurado. Caso contrário, usa o banco de dados integrado do espaço de trabalho (SQLite/PostgreSQL). O modo builtin sempre usa o banco integrado. O modo matrix exige um servidor Matrix externo (Tuwunel). O modo none desativa o Chat para esta organização.",
       options: {
         auto: "Seleção automática",
         builtin: "Banco de dados integrado",
@@ -4059,9 +4061,9 @@ export default {
       },
     },
     "chat.matrix.url": {
-      label: "Servidor de origem Matrix (opcional)",
+      label: "Servidor Matrix (opcional)",
       description:
-        "Endereço do servidor de origem Matrix (Tuwunel) da organização, acessível apenas pelo servidor do espaço de trabalho. Deixe em branco para usar o Chat integrado. Se também configurar chat.matrix.jwtKey, o Matrix substituirá o Chat integrado nesta organização.",
+        "Endereço do servidor Matrix (Tuwunel) da organização, acessível apenas pelo servidor do espaço de trabalho. Deixe em branco para usar o Chat integrado. Se também configurar chat.matrix.jwtKey, o Matrix substituirá o Chat integrado nesta organização.",
     },
     "chat.agents.inactiveDays": {
       label: "Dias para considerar inativo um membro do espaço",
@@ -4294,7 +4296,7 @@ export default {
     "chat.messageStyle": {
       label: "Estilo das mensagens",
       description:
-        "Como as mensagens aparecem no Chat: google, slack ou lark, ou as opções others, own, side, menu e names em JSON. Sem valor, segue a interface.",
+        "Como as mensagens aparecem no Chat: google, slack ou lark, ou um JSON com others, own, side, menu e names. O estilo da organização serve de padrão para departamentos e grupos, e o deles para seus membros. Se não for definido, segue a aparência da interface.",
     },
     "chat.messageStyle.personal": {
       label: "Permitir a escolha do estilo das mensagens",
@@ -4418,17 +4420,17 @@ export default {
     "chat.forward.allowedDepartments": {
       label: "Departamentos com permissão de encaminhamento externo",
       description:
-        "Informe os IDs dos grupos da organização. No modo de departamentos selecionados, só as conversas vinculadas explicitamente a esses grupos permitem encaminhamento externo. Uma lista vazia proíbe todos.",
+        "Informe os IDs dos grupos da organização. No modo de departamentos selecionados, só as conversas vinculadas explicitamente a esses grupos permitem encaminhamento externo. Uma lista vazia proíbe todas as conversas.",
     },
     "chat.forward.roomsWithGuests": {
       label: "Permitir encaminhamento externo de conversas com convidados",
       description:
-        "Se desativado, nem mesmo membros podem encaminhar para fora de conversas com convidados. Convidados nunca podem encaminhar para fora.",
+        "Se desativado, nem mesmo membros podem fazer encaminhamento externo em conversas com convidados. Convidados nunca podem encaminhar para fora.",
     },
     "chat.forward.allowedDestinations": {
       label: "Destinos externos permitidos por conversa",
       description:
-        "Cada item é uma matriz JSON de duas strings, o ID de origem e o de destino. Uma lista vazia bloqueia todos. * indica todos os destinos configurados permitidos pela política de público.",
+        "Cada item é um array JSON com duas strings: o ID de origem e o ID de destino. Uma lista vazia bloqueia todos. * indica todos os destinos configurados permitidos pela política de público.",
     },
     "chat.forward.copyTargets": {
       label: "Destinos externos que podem receber cópias de arquivos",
@@ -4490,7 +4492,7 @@ export default {
     "chat.agents.todoWeeklyTime": {
       label: "Horário de publicação da lista semanal de tarefas do espaço",
       description:
-        "Informe no formato HH:MM e no fuso horário da organização quando o agente publica a lista semanal de tarefas em aberto.",
+        "Informe o horário (formato HH:MM, fuso horário da organização) em que o agente publica a lista semanal de tarefas em aberto.",
     },
     "chat.agents.todoWeeklyWeekday": {
       label: "Dia de publicação da lista semanal de tarefas do espaço",
@@ -4511,7 +4513,7 @@ export default {
     "chat.agents.allowed": {
       label: "Агенты пространств",
       description:
-        "Позволяет управляющим пространства назначать выделенного, личного или авторизованного агента организации. При отключении работа существующих агентов приостанавливается, а настройки сохраняются.",
+        "Позволяет управляющим пространством назначать выделенного, личного или авторизованного агента организации. При отключении работа существующих агентов приостанавливается, а настройки сохраняются.",
     },
     "chat.provider": {
       label: "Хранилище Чата",
@@ -4552,7 +4554,7 @@ export default {
     "chat.historyToggleAllowedBy": {
       label: "Кто может менять настройку истории бесед",
       description:
-        "Если настройка не заблокирована, при значении participants переключать историю отдельных бесед могут управляющие пространствами, участники личных и групповых бесед кроме гостей и администраторы организации. При managers это могут делать управляющие пространствами и администраторы организации, а при admins — только администраторы организации.",
+        "Если настройка не заблокирована, при значении participants переключать историю отдельных бесед могут управляющие пространствами, участники личных и групповых бесед, кроме гостей, и администраторы организации. При managers это могут делать управляющие пространствами и администраторы организации, а при admins — только администраторы организации.",
       options: { participants: "Участники", managers: "Управляющие", admins: "Администраторы" },
     },
     "chat.historyOffExpiryHours": {
@@ -4762,12 +4764,12 @@ export default {
     "chat.messageStyle": {
       label: "Стиль сообщений",
       description:
-        "Как сообщения выглядят в чате: google, slack или lark либо параметры others, own, side, menu и names в формате JSON. Если значение не задано, стиль соответствует интерфейсу.",
+        "Как сообщения выглядят в чате: google, slack или lark либо параметры others, own, side, menu и names в формате JSON. Стиль организации задаётся по умолчанию для отделов и групп, а стиль отдела или группы — для их участников. Если значение не задано, стиль соответствует интерфейсу.",
     },
     "chat.messageStyle.personal": {
       label: "Личный выбор стиля сообщений",
       description:
-        "Могут ли пользователи сами выбирать стиль сообщений в чате. Отдел или группа могут решить иначе, чем организация. Если выключено, действует заданный здесь стиль, а личный выбор сохраняется.",
+        "Могут ли пользователи сами выбирать стиль сообщений в чате. Отдел или группа могут переопределить это правило. Если выключено, действует заданный здесь стиль; личный выбор сохраняется и снова вступит в силу, если разрешить его повторно.",
     },
     "chat.quickReactions": {
       label: "Быстрые реакции",
@@ -4821,7 +4823,7 @@ export default {
     "chat.history.mode": {
       label: "История сообщений для новых участников",
       description:
-        "История, доступная новым участникам групповой беседы или пространства. По умолчанию видны все сообщения. Если настройка не заблокирована, добавляющий участника может изменить выбор.",
+        "История, доступная новым участникам групповой беседы или пространства. По умолчанию видны все сообщения. Если настройка не заблокирована, при добавлении можно выбрать другой вариант.",
       options: { none: "Не показывать", last: "Последние сообщения", all: "Все сообщения" },
     },
     "chat.history.count": {
@@ -4858,17 +4860,17 @@ export default {
     "chat.retention.directDays": {
       label: "Срок хранения личных и групповых сообщений в днях",
       description:
-        "По истечении срока сообщения удаляются у всех. Укажите 0 для бессрочного хранения. Это также поведение Google Workspace по умолчанию.",
+        "По истечении срока сообщения удаляются у всех. Укажите 0 для бессрочного хранения — так настроено по умолчанию в Google Workspace.",
     },
     "chat.retention.spaceDays": {
       label: "Срок хранения сообщений пространств в днях",
       description:
-        "По истечении срока сообщения пространств удаляются у всех. Укажите 0 для бессрочного хранения. Это также поведение Google Workspace по умолчанию.",
+        "По истечении срока сообщения в пространствах удаляются у всех. Укажите 0 для бессрочного хранения — так настроено по умолчанию в Google Workspace.",
     },
     "chat.messages.perMinute": {
       label: "Сообщений в минуту",
       description:
-        "Количество сообщений, которые один человек может отправить за минуту. По умолчанию 60. Это соответствует лимиту Google Chat API на записи в одном пространстве за минуту.",
+        "Количество сообщений, которые один человек может отправить за минуту. По умолчанию 60. Это соответствует лимиту Google Chat API на число записей в одном пространстве за минуту.",
     },
     "chat.forward.outsideScope": {
       label: "Беседы с разрешённой внешней пересылкой",
@@ -4889,7 +4891,7 @@ export default {
     "chat.forward.allowedDestinations": {
       label: "Разрешённые внешние адресаты для каждой беседы",
       description:
-        "Каждая запись — массив JSON из двух строк с идентификаторами источника и назначения. Пустой список запрещает все пересылки. Знак * означает все настроенные цели, разрешённые их политикой аудитории.",
+        "Каждая запись — массив JSON из двух строк с идентификаторами источника и назначения. Пустой список запрещает все пересылки. Знак * означает все настроенные цели, разрешённые соответствующей политикой аудитории.",
     },
     "chat.forward.copyTargets": {
       label: "Внешние адресаты, которым разрешено получать копии файлов",
@@ -4907,13 +4909,13 @@ export default {
         "Разрешает отправку голосовых сообщений. Запись хранится вместе с сообщением. Если для chat.voiceMessage выбрана речевая модель, расшифровка становится текстом сообщения. Голосовой ввод настраивается отдельно в chat.voice. По умолчанию включено.",
     },
     "chat.agents.managedMode": {
-      label: "Режим управления агентами пространств",
+      label: "Управляемый режим агентов пространств",
       description:
-        "Позволяет управляющим включить режим управления, в котором агент отвечает и выполняет задачи без упоминания. Если режим выключен, агент действует только после упоминания участником.",
+        "Позволяет управляющим пространством включить управляемый режим, в котором агент отвечает и выполняет задачи без упоминания. Если режим выключен, агент действует только при упоминании.",
     },
     "chat.agents.waitSeconds": {
       label: "Задержка перед самостоятельным ответом агента (секунды)",
-      description: "В режиме управления агент сначала ждёт ответа участников и только потом отвечает сам.",
+      description: "В управляемом режиме агент сначала ждёт ответа участников и только потом отвечает сам.",
     },
     "chat.agents.perHour": {
       label: "Лимит сообщений агента без упоминания за час",
@@ -4940,7 +4942,7 @@ export default {
     "chat.agents.quietDays": {
       label: "Дней без ответа до закрытия ветки",
       description:
-        "После стольких дней без ответа длинная ветка считается закрытой, а агент в режиме управления публикует выводы.",
+        "По истечении указанного числа дней без ответа длинная ветка считается закрытой, а агент в управляемом режиме публикует итоги.",
     },
     "chat.agents.quietReplies": {
       label: "Число ответов для автоматического закрытия ветки",
@@ -4976,7 +4978,7 @@ export default {
     "chat.provider": {
       label: "System przechowywania danych Czatu",
       description:
-        "Wybierz miejsce przechowywania wiadomości i nagrań głosowych Czatu. Tryb auto (domyślny) używa Matrix, jeśli ustawiono chat.matrix.url, a w przeciwnym razie wbudowanej bazy danych obszaru roboczego (SQLite/PostgreSQL). Tryb builtin zawsze używa wbudowanej bazy. Tryb matrix wymaga serwera macierzystego Matrix (Tuwunel). Tryb none wyłącza Czat w tej organizacji.",
+        "Wybierz miejsce przechowywania wiadomości i nagrań głosowych Czatu. Tryb auto (domyślny) używa serwera Matrix, jeśli ustawiono chat.matrix.url, a w przeciwnym razie wbudowanej bazy danych obszaru roboczego (SQLite/PostgreSQL). Tryb builtin zawsze używa wbudowanej bazy. Tryb matrix wymaga zewnętrznego serwera Matrix (Tuwunel). Tryb none wyłącza Czat w tej organizacji.",
       options: { auto: "Wybór automatyczny", builtin: "Wbudowana baza danych", matrix: "Matrix", none: "Wyłącz Czat" },
     },
     "chat.matrix.url": {
@@ -5007,7 +5009,7 @@ export default {
     "chat.historyToggleAllowedBy": {
       label: "Kto może zmieniać ustawienie historii rozmów",
       description:
-        "Po odblokowaniu ustawienia opcja participants pozwala włączać i wyłączać historię poszczególnych rozmów menedżerom pokoi, uczestnikom rozmów prywatnych lub grupowych oprócz gości i administratorom organizacji. Opcja managers pozwala na to menedżerom pokoi i administratorom organizacji, a admins tylko administratorom organizacji.",
+        "Gdy ustawienie nie jest zablokowane, opcja participants pozwala włączać i wyłączać historię poszczególnych rozmów menedżerom pokoi, uczestnikom rozmów prywatnych lub grupowych (z wyjątkiem gości) oraz administratorom organizacji. Opcja managers daje to uprawnienie menedżerom pokoi i administratorom organizacji, a admins – wyłącznie administratorom organizacji.",
       options: { participants: "Uczestnicy", managers: "Menedżerowie", admins: "Administratorzy" },
     },
     "chat.historyOffExpiryHours": {
@@ -5056,12 +5058,12 @@ export default {
     "chat.externalFileSharing": {
       label: "Zezwalaj na udostępnianie plików w rozmowach zewnętrznych",
       description:
-        "Po wyłączeniu w rozmowach z osobami z zewnątrz lub otwartych dla gości nie można dołączać ani przesyłać plików ani przyznawać do nich dostępu.",
+        "Po wyłączeniu w rozmowach z osobami z zewnątrz lub otwartych dla gości nie można dołączać i przesyłać plików ani przyznawać do nich dostępu.",
     },
     "chat.thirdPartyApps": {
       label: "Aplikacje czatu innych firm",
       description:
-        "Zewnętrzne aplikacje i łączniki w pokojach i rozmowach. Opcja allowed zezwala na zatwierdzone aplikacje zgodnie z identity.appAccess, trusted_only tylko na aplikacje zaufane według administratora, a off wyłącza wszystkie.",
+        "Zewnętrzne aplikacje i łączniki w pokojach i rozmowach. Opcja allowed zezwala na zatwierdzone aplikacje zgodnie z identity.appAccess, trusted_only tylko na aplikacje wskazane przez administratora jako zaufane, a off wyłącza wszystkie.",
       options: { off: "Wyłączone", trusted_only: "Tylko zaufane aplikacje", allowed: "Dozwolone" },
     },
     "chat.thirdPartyApps.allowlist": {
@@ -5112,7 +5114,7 @@ export default {
     "chat.ephemeral.enabled": {
       label: "Rozmowy ze znikającymi wiadomościami",
       description:
-        "Pozwala rozpoczynać osobne rozmowy dwóch osób ze znikającymi wiadomościami tekstowymi bez formatowania obok zwykłych rozmów prywatnych. Domyślnie wyłączone.",
+        "Pozwala rozpoczynać, niezależnie od zwykłych rozmów prywatnych, osobne rozmowy dwóch osób ze znikającymi wiadomościami tekstowymi bez formatowania. Domyślnie wyłączone.",
     },
     "chat.ephemeral.minReadSeconds": {
       label: "Minimalny czas do usunięcia po odczytaniu (sekundy)",
@@ -5145,7 +5147,7 @@ export default {
         "Proponowany czas przechowywania nieprzeczytanych wiadomości w nowych rozmowach ze znikającymi wiadomościami. Od 60 do 2592000 sekund, domyślnie 86400 (24 godziny).",
     },
     "chat.linkCards.workspace": {
-      label: "Karty linków do obszaru roboczego",
+      label: "Karty linków obszaru roboczego",
       description:
         "Po sprawdzeniu uprawnień wyświetla na czacie rozpoznane linki do plików i zasobów obszaru roboczego w postaci kart.",
     },
@@ -5216,17 +5218,17 @@ export default {
     "chat.messageStyle": {
       label: "Styl wiadomości",
       description:
-        "Wygląd wiadomości na czacie: google, slack lub lark albo opcje others, own, side, menu i names w formacie JSON. Bez wartości styl jest zgodny z interfejsem.",
+        "Wygląd wiadomości na czacie: google, slack lub lark albo opcje others, own, side, menu i names w formacie JSON. Styl organizacji jest domyślny dla działów i grup, a styl działu lub grupy – dla ich członków. Bez wartości styl jest zgodny z interfejsem.",
     },
     "chat.messageStyle.personal": {
-      label: "Własny styl wiadomości",
+      label: "Zezwalaj na wybór własnego stylu wiadomości",
       description:
-        "Określa, czy użytkownicy mogą sami wybierać styl wiadomości na czacie. Dział lub grupa może ustalić to inaczej niż organizacja. Po wyłączeniu obowiązuje styl ustawiony tutaj, a własne wybory są zachowywane.",
+        "Określa, czy członkowie mogą samodzielnie wybierać styl wiadomości na czacie. Działy i grupy mogą mieć inne ustawienia niż organizacja. Po wyłączeniu obowiązuje styl ustawiony tutaj, a indywidualne wybory zostają zachowane i zaczną ponownie działać po ponownym włączeniu tej opcji.",
     },
     "chat.quickReactions": {
       label: "Szybkie reakcje",
       description:
-        "Po najechaniu na wiadomość pasek pokazuje 3 ostatnio używane emoji. Brakujące pozycje uzupełniają domyślne emoji.",
+        "Po najechaniu na wiadomość pasek narzędzi pokazuje 3 ostatnio używane emoji. Brakujące miejsca uzupełniane są domyślnymi emoji.",
     },
     "chat.matrix.jwtKey": {
       label: "Klucz serwera wiadomości",
@@ -5246,7 +5248,7 @@ export default {
     "chat.guests.allowed": {
       label: "Dostęp gości do Czatu",
       description:
-        "Domyślnie włączone. Po wyłączeniu wszyscy goście natychmiast tracą dostęp do Czatu. Członkowie zachowują rozmowy. Takie jest też domyślne ustawienie czatu zewnętrznego w Google Workspace.",
+        "Domyślnie włączone. Po wyłączeniu wszyscy goście natychmiast tracą dostęp do Czatu. Członkowie zachowują dotychczasowe rozmowy. Takie jest też domyślne ustawienie czatu zewnętrznego w Google Workspace.",
     },
     "chat.guests.whoMayAdd": {
       label: "Kto może dodawać gości",
@@ -5257,7 +5259,7 @@ export default {
     "chat.guests.domains": {
       label: "Domeny gości",
       description:
-        "Domeny e-mail gości, których można dodać, np. partner.example. Pozostaw puste, aby zezwolić na wszystkie domeny gości dozwolone przez organizację.",
+        "Domeny e-mail gości, których można dodawać, np. partner.example. Pozostaw puste, aby zezwolić na wszystkie domeny gości akceptowane przez organizację.",
     },
     "chat.guests.directMessages": {
       label: "Rozmowy prywatne inicjowane przez gości",
@@ -5310,12 +5312,12 @@ export default {
       description: "Po włączeniu przy dodawaniu gości obowiązuje ustawiony tu zakres i nie można wybrać innego.",
     },
     "chat.retention.directDays": {
-      label: "Dni przechowywania wiadomości prywatnych i grupowych",
+      label: "Okres przechowywania wiadomości prywatnych i grupowych (dni)",
       description:
         "Po upływie tego czasu wiadomości są usuwane u wszystkich. Ustaw 0, aby zachować je bezterminowo. Tak samo domyślnie działa Google Workspace.",
     },
     "chat.retention.spaceDays": {
-      label: "Dni przechowywania wiadomości w pokojach",
+      label: "Okres przechowywania wiadomości w pokojach (dni)",
       description:
         "Po upływie tego czasu wiadomości w pokojach są usuwane u wszystkich. Ustaw 0, aby zachować je bezterminowo. Tak samo domyślnie działa Google Workspace.",
     },
@@ -5343,7 +5345,7 @@ export default {
     "chat.forward.allowedDestinations": {
       label: "Dozwolone cele zewnętrzne według rozmowy",
       description:
-        "Każda pozycja to tablica JSON z dwoma ciągami znaków, identyfikatorem źródła i celu. Pusta lista blokuje wszystko. Znak * oznacza wszystkie skonfigurowane cele dozwolone przez zasady odbiorców.",
+        "Każda pozycja to tablica JSON z dwoma ciągami znaków: identyfikatorem źródła i celu. Pusta lista blokuje wszystko. Znak * oznacza wszystkie skonfigurowane cele dozwolone przez zasady odbiorców.",
     },
     "chat.forward.copyTargets": {
       label: "Zewnętrzni odbiorcy uprawnieni do otrzymywania kopii plików",
@@ -5361,9 +5363,9 @@ export default {
         "Pozwala wysyłać wiadomości głosowe. Nagranie jest zapisywane z wiadomością. Po wybraniu modelu mowy dla chat.voiceMessage transkrypcja staje się treścią wiadomości. Wprowadzanie głosowe ustawia się osobno w chat.voice. Domyślnie włączone.",
     },
     "chat.agents.managedMode": {
-      label: "Tryb zarządzany agentów pokojów",
+      label: "Tryb zarządzany agentów w pokojach",
       description:
-        "Pozwala menedżerom włączyć tryb zarządzany, w którym agent odpowiada i wykonuje zadania bez wzmianki. Po wyłączeniu członek musi najpierw wspomnieć agenta.",
+        "Pozwala menedżerom włączyć tryb zarządzany, w którym agent odpowiada i wykonuje zadania bez wzmianki. Po wyłączeniu członek musi najpierw wspomnieć o agencie.",
     },
     "chat.agents.waitSeconds": {
       label: "Czas oczekiwania przed samodzielną odpowiedzią agenta (sekundy)",
@@ -5372,7 +5374,7 @@ export default {
     "chat.agents.perHour": {
       label: "Godzinny limit samodzielnych wiadomości agenta",
       description:
-        "Liczba wiadomości na godzinę, które agent może wysłać w jednym pokoju bez wzmianki. Po wyczerpaniu limitu takie wysyłki są wstrzymywane, a menedżerowie i osoba wyznaczająca agenta otrzymują powiadomienie.",
+        "Liczba wiadomości na godzinę, które agent może wysłać w jednym pokoju bez wzmianki. Po wyczerpaniu limitu wysyłanie takich wiadomości jest wstrzymywane, a menedżerowie i osoba wyznaczająca agenta otrzymują powiadomienie.",
     },
     "chat.agents.perDay": {
       label: "Dzienny limit samodzielnych wiadomości agenta",
@@ -5392,7 +5394,7 @@ export default {
       description: "1 oznacza poniedziałek, a 7 niedzielę. Domyślnie jest to pierwszy dzień roboczy tygodnia.",
     },
     "chat.agents.quietDays": {
-      label: "Dni bez odpowiedzi do zamknięcia wątku",
+      label: "Liczba dni bez odpowiedzi przed zamknięciem wątku",
       description:
         "Po tylu dniach bez odpowiedzi długi wątek uznaje się za zamknięty, a agent w trybie zarządzanym publikuje wnioski.",
     },
@@ -5404,7 +5406,7 @@ export default {
     "chat.agents.todoWeeklyTime": {
       label: "Godzina publikacji tygodniowej listy zadań pokoju",
       description:
-        "Podaj w formacie HH:MM w strefie czasowej organizacji godzinę publikacji przez agenta tygodniowej listy nieukończonych zadań.",
+        "Podaj godzinę publikacji tygodniowej listy nieukończonych zadań przez agenta w formacie HH:MM (według strefy czasowej organizacji).",
     },
     "chat.agents.todoWeeklyWeekday": {
       label: "Dzień publikacji tygodniowej listy zadań pokoju",
@@ -5436,7 +5438,7 @@ export default {
     "chat.matrix.url": {
       label: "Domovský server Matrix (voliteľné)",
       description:
-        "Adresa domovského servera Matrix (Tuwunel) organizácie dostupná iba zo servera pracovného priestoru. Ak pole necháte prázdne, použije sa vstavaný čet. Ak nastavíte aj chat.matrix.jwtKey, vstavaný čet v tejto organizácii nahradí Matrix.",
+        "Adresa domovského servera Matrix (Tuwunel) organizácie dostupná iba zo servera pracovného priestoru. Ak pole necháte prázdne, použije sa vstavaný čet. Ak nastavíte aj chat.matrix.jwtKey, Matrix v tejto organizácii nahradí vstavaný čet.",
     },
     "chat.agents.inactiveDays": {
       label: "Počet dní do označenia člena priestoru za neaktívneho",
@@ -5476,7 +5478,7 @@ export default {
     "chat.messageExpiryDays": {
       label: "Automatické vypršanie platnosti správ organizácie (dni)",
       description:
-        "Počet dní do automatického vypršania platnosti správ organizácie v čete podľa pravidiel uchovávania. Hodnota 0 vypne automatické vypršanie. Platné právne povinnosti a pravidlá zachovania vždy chránia správy pred odstránením.",
+        "Počet dní do automatického vypršania platnosti správ organizácie v čete podľa pravidiel uchovávania. Hodnota 0 vypne automatické vypršanie. Platné právne pozastavenia a pravidlá uchovávania vždy chránia správy pred odstránením.",
     },
     "chat.emojiUploads": {
       label: "Povoliť členom nahrávať emodži",
@@ -5489,7 +5491,7 @@ export default {
     "chat.autoAcceptInvitations": {
       label: "Automaticky prijímať pozvánky do četu",
       description:
-        "Po zapnutí sa pozvaní členovia organizácie automaticky pridajú do interných priestorov a súkromných konverzácií. Po vypnutí pozvánky čakajú v rade, kým ich členovia prijmú alebo odmietnu.",
+        "Po zapnutí sa pozvaní členovia organizácie automaticky pridajú do interných priestorov a súkromných konverzácií. Po vypnutí pozvánky čakajú vo fronte, kým ich členovia prijmú alebo odmietnu.",
     },
     "chat.externalMessaging": {
       label: "Pravidlá externých správ",
@@ -5582,7 +5584,7 @@ export default {
     "chat.ephemeral.defaultReadSeconds": {
       label: "Predvolený čas do odstránenia po prečítaní (sekundy)",
       description:
-        "Navrhovaný čas do automatického odstránenia po prečítaní v nových dočasných konverzáciách. Od 5 do 2592000 sekúnd, predvolene 30.",
+        "Predvolený čas do automatického odstránenia po prečítaní v nových dočasných konverzáciách. Od 5 do 2592000 sekúnd, predvolene 30.",
     },
     "chat.ephemeral.minUnreadSeconds": {
       label: "Najkratšie uchovávanie neprečítaných správ (sekundy)",
@@ -5597,7 +5599,7 @@ export default {
     "chat.ephemeral.defaultUnreadSeconds": {
       label: "Predvolený čas uchovávania neprečítaných správ (sekundy)",
       description:
-        "Navrhovaný čas uchovávania neprečítaných správ v nových dočasných konverzáciách. Od 60 do 2592000 sekúnd, predvolene 86400 (24 hodín).",
+        "Predvolený čas uchovávania neprečítaných správ v nových dočasných konverzáciách. Od 60 do 2592000 sekúnd, predvolene 86400 (24 hodín).",
     },
     "chat.linkCards.workspace": {
       label: "Karty odkazov pracovného priestoru",
@@ -5613,7 +5615,7 @@ export default {
     "chat.linkPreviews.outside": {
       label: "Ukážky externých odkazov",
       description:
-        "Server pre odosielateľa načíta kartu ukážky externých odkazov https a uloží obrázky v objektovom úložisku pracovného priestoru. Čitatelia sa nikdy nepripájajú priamo k externým webom.",
+        "Server pre odosielateľa načíta kartu ukážky externých odkazov HTTPS a uloží obrázky v objektovom úložisku pracovného priestoru. Čitatelia sa nikdy nepripájajú priamo k externým webom.",
     },
     "chat.linkPreviews.withGuests": {
       label: "Ukážky externých odkazov v konverzáciách s hosťami",
@@ -5627,12 +5629,12 @@ export default {
     "chat.linkPreviews.allowedDomains": {
       label: "Domény povolené pre ukážky odkazov",
       description:
-        "Voliteľný zoznam domén povolených pre ukážky externých odkazov. Ak je prázdny, povolia sa všetky neblokované verejné domény https.",
+        "Voliteľný zoznam domén povolených pre ukážky externých odkazov. Ak je prázdny, povolia sa všetky neblokované verejné domény HTTPS.",
     },
     "chat.screenshots.enabled": {
       label: "Snímky obrazovky v poli správy",
       description:
-        "Umožní v poli správy zachytiť kartu, okno alebo obrazovku, obrázok orezať, označiť a pridať k správe. Rovnako ako vložené obrázky sa uloží na Disk odosielateľa. Predvolene zapnuté. Toto tlačidlo známe z iných četov v Google Chat chýba.",
+        "Umožní v poli správy zachytiť kartu, okno alebo obrazovku, obrázok orezať, doplniť doň poznámky a pridať ho k správe. Rovnako ako vložené obrázky sa uloží na Disk odosielateľa. Predvolene zapnuté. Toto tlačidlo známe z iných četových aplikácií v službe Google Chat chýba.",
     },
     "chat.screenRecording.enabled": {
       label: "Nahrávanie obrazovky v poli správy",
@@ -5662,7 +5664,7 @@ export default {
     "chat.linkPreviews.personal": {
       label: "Ukážky externých odkazov, ktoré odosielam",
       description:
-        "Po vypnutí tohto osobného nastavenia zostanú vami odoslané externé odkazy https obyčajnými odkazmi bez karty ukážky.",
+        "Po vypnutí tohto osobného nastavenia zostanú vami odoslané externé odkazy HTTPS obyčajnými odkazmi bez karty ukážky.",
     },
     "chat.notificationPauseMinutes": {
       label: "Dĺžky režimu Nerušiť v čete",
@@ -5671,12 +5673,12 @@ export default {
     "chat.messageStyle": {
       label: "Štýl správ",
       description:
-        "Ako sa správy zobrazujú v čete: google, slack alebo lark, prípadne voľby others, own, side, menu a names vo formáte JSON. Bez hodnoty sa riadi rozhraním.",
+        "Spôsob zobrazenia správ v čete: google, slack alebo lark, prípadne voľby others, own, side, menu a names vo formáte JSON. Štýl organizácie je predvolený pre oddelenia a skupiny a ich štýl je predvolený pre ich členov. Bez nastavenej hodnoty sa riadi vzhľadom rozhrania.",
     },
     "chat.messageStyle.personal": {
-      label: "Vlastný štýl správ",
+      label: "Povoliť vlastný štýl správ",
       description:
-        "Určuje, či si ľudia môžu sami vybrať štýl správ v čete. Oddelenie alebo skupina môže rozhodnúť inak ako organizácia. Keď je vypnuté, platí štýl nastavený tu a vlastné voľby zostanú uložené.",
+        "Určuje, či si členovia môžu sami vybrať štýl správ v čete. Oddelenie alebo skupina môže nastaviť inú hodnotu ako organizácia. Po vypnutí platí štýl nastavený tu; osobné voľby sa zachovajú a po opätovnom povolení budú opäť platiť.",
     },
     "chat.quickReactions": {
       label: "Rýchle reakcie",
@@ -5706,7 +5708,7 @@ export default {
     "chat.guests.whoMayAdd": {
       label: "Kto môže pridávať hostí",
       description:
-        "V priestoroch pre hostí môžete pridávanie hostí zakázať alebo ho povoliť iba správcom či všetkým členom. Predvolene môžu hostí pridávať všetci členovia.",
+        "V priestoroch, ktoré umožňujú vstup hosťom, môžete pridávanie hostí zakázať alebo ho povoliť iba správcom či všetkým členom. Predvolene môžu hostí pridávať všetci členovia.",
       options: { none: "Nikto", managers: "Iba správcovia", members: "Všetci členovia" },
     },
     "chat.guests.domains": {
@@ -5791,7 +5793,7 @@ export default {
     "chat.forward.roomsWithGuests": {
       label: "Povoliť externé preposielanie z konverzácií s hosťami",
       description:
-        "Po vypnutí ani členovia nemôžu preposielať správy z konverzácií s hosťami mimo organizácie. Hostia to nikdy nemôžu robiť.",
+        "Po vypnutí nemôžu externe preposielať správy z konverzácií, v ktorých sú prítomní hostia, ani členovia. Hostia nemôžu externe preposielať nikdy.",
     },
     "chat.forward.allowedDestinations": {
       label: "Povolené externé ciele podľa konverzácie",
@@ -5877,7 +5879,7 @@ export default {
     "chat.agents.allowed": {
       label: "Agen ruang",
       description:
-        "Mengizinkan pengelola ruang menunjuk agen khusus, agen pribadi, atau agen organisasi yang berwenang. Jika dinonaktifkan, agen yang ada dijeda tanpa menghapus setelannya.",
+        "Mengizinkan pengelola ruang menunjuk agen khusus, agen pribadi, atau agen organisasi yang diberi izin. Jika dinonaktifkan, agen yang ada akan dijeda dan setelannya tetap disimpan.",
     },
     "chat.provider": {
       label: "Backend penyimpanan Chat",
@@ -5893,7 +5895,7 @@ export default {
     "chat.agents.inactiveDays": {
       label: "Hari sebelum anggota ruang dianggap tidak aktif",
       description:
-        "Jika anggota tidak membaca atau memposting selama periode ini, agen menyarankan pengelola meninjaunya. Nilai defaultnya 90 hari. Agen tidak menghapus anggota sendiri.",
+        "Jika anggota tidak membaca atau memposting selama periode ini, agen menyarankan pengelola meninjaunya. Nilai defaultnya 90 hari. Agen tidak menghapus anggota secara otomatis.",
     },
     "chat.agents.welcomeBatchSeconds": {
       label: "Jeda pengelompokan sambutan agen (detik)",
@@ -5920,7 +5922,7 @@ export default {
     "chat.historyOffExpiryHours": {
       label: "Masa berlaku pesan saat histori nonaktif (jam)",
       description:
-        "Jumlah jam sebelum pesan biasa yang dikirim saat histori nonaktif otomatis kedaluwarsa. Rentang 1 hingga 168, default 24 seperti di Google Chat.",
+        "Jumlah jam sebelum pesan biasa yang dikirim saat histori nonaktif otomatis kedaluwarsa. Rentang 1 hingga 168 jam, default 24 jam seperti di Google Chat.",
     },
     "chat.messageExpiryDays": {
       label: "Masa berlaku otomatis pesan organisasi (hari)",
@@ -5928,17 +5930,17 @@ export default {
         "Jumlah hari sebelum pesan Chat organisasi otomatis kedaluwarsa sesuai kebijakan retensi. Nilai 0 menonaktifkan kedaluwarsa otomatis. Penahanan hukum dan aturan penyimpanan yang berlaku selalu melindungi pesan dari penghapusan.",
     },
     "chat.emojiUploads": {
-      label: "Izinkan anggota mengupload emoji",
+      label: "Izinkan anggota mengunggah emoji",
       description:
-        "Anggota dapat mengupload emoji Chat kustom untuk organisasi. Administrator selalu dapat melakukannya.",
+        "Anggota dapat mengunggah emoji Chat kustom untuk organisasi. Administrator selalu dapat melakukannya.",
     },
     "chat.emojiReview": {
-      label: "Tinjau emoji yang diupload anggota",
+      label: "Tinjau emoji yang diunggah anggota",
       description:
-        "Emoji baru yang diupload anggota memerlukan persetujuan administrator sebelum dapat digunakan dalam pesan dan reaksi.",
+        "Emoji baru yang diunggah anggota memerlukan persetujuan administrator sebelum dapat digunakan dalam pesan dan reaksi.",
     },
     "chat.autoAcceptInvitations": {
-      label: "Terima undangan chat secara otomatis",
+      label: "Terima undangan Chat secara otomatis",
       description:
         "Jika diaktifkan, anggota organisasi yang diundang otomatis bergabung ke ruang internal atau percakapan langsung. Jika dinonaktifkan, undangan tetap dalam antrean hingga diterima atau ditolak.",
     },
@@ -5957,13 +5959,13 @@ export default {
     "chat.fileSharing": {
       label: "Berbagi file dalam percakapan",
       description:
-        "Mengatur lampiran, upload, dan pemberian akses file Drive di Chat. all mengizinkannya di semua percakapan, internal_only mengecualikan percakapan dengan anggota eksternal, dan off menonaktifkan semua berbagi file.",
+        "Mengatur lampiran, unggahan, dan pemberian akses file Drive di Chat. all mengizinkannya di semua percakapan, internal_only mengecualikan percakapan dengan anggota eksternal, dan off menonaktifkan semua berbagi file.",
       options: { off: "Nonaktif", internal_only: "Hanya percakapan internal", all: "Semua percakapan" },
     },
     "chat.externalFileSharing": {
       label: "Izinkan berbagi file dalam percakapan eksternal",
       description:
-        "Jika dinonaktifkan, file tidak dapat dilampirkan, diupload, atau diberi izin akses dalam percakapan dengan anggota eksternal atau yang mengizinkan tamu.",
+        "Jika dinonaktifkan, file tidak dapat dilampirkan, diunggah, atau diberi izin akses dalam percakapan dengan anggota eksternal atau yang mengizinkan tamu.",
     },
     "chat.thirdPartyApps": {
       label: "Aplikasi Chat pihak ketiga",
@@ -6052,9 +6054,9 @@ export default {
         "Masa simpan yang disarankan untuk pesan belum dibaca dalam percakapan sementara baru. Antara 60 dan 2592000 detik, default 86400 detik (24 jam).",
     },
     "chat.linkCards.workspace": {
-      label: "Kartu link ruang kerja",
+      label: "Kartu tautan ruang kerja",
       description:
-        "Menampilkan link ke file dan resource ruang kerja yang dikenali di Chat sebagai kartu setelah memeriksa izin.",
+        "Menampilkan tautan ke file dan sumber daya ruang kerja yang dikenali di Chat sebagai kartu setelah memeriksa izin.",
     },
     "chat.readReceipts": {
       label: "Tanda dibaca",
@@ -6063,24 +6065,24 @@ export default {
       options: { personal: "Pilihan individu", on: "Selalu aktif", off: "Selalu nonaktif" },
     },
     "chat.linkPreviews.outside": {
-      label: "Pratinjau link eksternal",
+      label: "Pratinjau tautan eksternal",
       description:
-        "Server mengambil kartu pratinjau link https eksternal untuk pengirim dan menyimpan gambar di penyimpanan objek ruang kerja agar pembaca tidak pernah terhubung langsung ke situs eksternal.",
+        "Server mengambil kartu pratinjau tautan https eksternal untuk pengirim dan menyimpan gambar di penyimpanan objek ruang kerja agar pembaca tidak pernah terhubung langsung ke situs eksternal.",
     },
     "chat.linkPreviews.withGuests": {
-      label: "Pratinjau link eksternal dalam percakapan dengan tamu",
+      label: "Pratinjau tautan eksternal dalam percakapan dengan tamu",
       description:
-        "Jika dinonaktifkan, pratinjau link eksternal tidak dibuat dalam percakapan dengan tamu atau anggota eksternal.",
+        "Jika dinonaktifkan, pratinjau tautan eksternal tidak dibuat dalam percakapan dengan tamu atau anggota eksternal.",
     },
     "chat.linkPreviews.blockedDomains": {
-      label: "Domain yang diblokir untuk pratinjau link",
+      label: "Domain yang diblokir untuk pratinjau tautan",
       description:
-        "Domain dan subdomainnya yang tidak pernah diakses server Chat untuk mengambil pratinjau link eksternal.",
+        "Domain dan subdomainnya yang tidak pernah diakses server Chat untuk mengambil pratinjau tautan eksternal.",
     },
     "chat.linkPreviews.allowedDomains": {
-      label: "Domain yang diizinkan untuk pratinjau link",
+      label: "Domain yang diizinkan untuk pratinjau tautan",
       description:
-        "Daftar opsional domain yang diizinkan untuk pratinjau link eksternal. Kosongkan untuk mengizinkan semua domain https publik yang tidak diblokir.",
+        "Daftar opsional domain yang diizinkan untuk pratinjau tautan eksternal. Kosongkan untuk mengizinkan semua domain https publik yang tidak diblokir.",
     },
     "chat.screenshots.enabled": {
       label: "Screenshot dari kotak pesan",
@@ -6108,14 +6110,14 @@ export default {
         "Durasi maksimum 10 hingga 180 detik. Nilai default dan batas atasnya 3 menit seperti di Google Chat.",
     },
     "chat.linkPreviews.cacheMinutes": {
-      label: "Masa cache pratinjau link eksternal (menit)",
+      label: "Masa cache pratinjau tautan eksternal (menit)",
       description:
-        "Jumlah menit setiap organisasi menyimpan pratinjau link eksternal yang diambil dalam cache. Nilai 0 menonaktifkan cache, default 60 menit.",
+        "Jumlah menit setiap organisasi menyimpan pratinjau tautan eksternal yang diambil dalam cache. Nilai 0 menonaktifkan cache, default 60 menit.",
     },
     "chat.linkPreviews.personal": {
-      label: "Pratinjau link eksternal yang saya kirim",
+      label: "Pratinjau tautan eksternal yang saya kirim",
       description:
-        "Jika preferensi pribadi ini dinonaktifkan, link https eksternal yang Anda kirim tetap berupa link biasa tanpa kartu pratinjau.",
+        "Jika preferensi pribadi ini dinonaktifkan, tautan https eksternal yang Anda kirim tetap berupa tautan biasa tanpa kartu pratinjau.",
     },
     "chat.notificationPauseMinutes": {
       label: "Durasi Jangan ganggu di Chat",
@@ -6129,7 +6131,7 @@ export default {
     "chat.messageStyle.personal": {
       label: "Izinkan memilih gaya pesan",
       description:
-        "Menentukan apakah orang dapat memilih gaya pesannya sendiri di Chat. Departemen atau grup dapat memutuskan berbeda dari organisasi. Jika nonaktif, gaya yang ditetapkan di sini berlaku dan pilihan pribadi tetap disimpan.",
+        "Menentukan apakah orang dapat memilih gaya pesannya sendiri di Chat. Departemen atau grup dapat memiliki setelan yang berbeda dari organisasi. Jika nonaktif, gaya yang ditetapkan di sini berlaku dan pilihan pribadi tetap disimpan.",
     },
     "chat.quickReactions": {
       label: "Reaksi cepat",
@@ -6257,12 +6259,12 @@ export default {
     "chat.forward.copyTargets": {
       label: "Tujuan eksternal yang boleh menerima salinan file",
       description:
-        "Masukkan ID tujuan ruang kerja yang diizinkan atau * untuk semua tujuan yang telah dikonfigurasi. Jika kosong, hanya link Drive yang dilindungi yang diteruskan.",
+        "Masukkan ID tujuan ruang kerja yang diizinkan atau * untuk semua tujuan yang telah dikonfigurasi. Jika kosong, hanya tautan Drive yang dilindungi yang diteruskan.",
     },
     "chat.forward.maxCopyBytes": {
       label: "Ukuran maksimum salinan file yang diteruskan dalam byte",
       description:
-        "Nilai positif mengizinkan penerusan salinan file dalam batas tersebut ke tujuan terpilih. Nilai 0 hanya meneruskan link.",
+        "Nilai positif mengizinkan penerusan salinan file dalam batas tersebut ke tujuan terpilih. Nilai 0 hanya meneruskan tautan.",
     },
     "chat.voiceMessages": {
       label: "Pesan suara",
@@ -6288,8 +6290,8 @@ export default {
       description: "Jumlah pesan per hari yang boleh dikirim agen di ruang yang sama tanpa disebut.",
     },
     "chat.agents.perThread": {
-      label: "Batas balasan proaktif agen per rangkaian pesan",
-      description: "Berapa kali agen boleh membalas sendiri dalam satu rangkaian pesan sebelum seseorang menulis lagi.",
+      label: "Batas balasan proaktif agen per utas",
+      description: "Berapa kali agen boleh membalas sendiri dalam satu utas sebelum seseorang menulis lagi.",
     },
     "chat.agents.digestTime": {
       label: "Waktu pembuatan ringkasan ruang",
@@ -6301,22 +6303,22 @@ export default {
       description: "1 berarti Senin dan 7 berarti Minggu. Secara default digunakan hari kerja pertama dalam seminggu.",
     },
     "chat.agents.quietDays": {
-      label: "Hari tanpa balasan sebelum rangkaian pesan ditutup",
+      label: "Hari tanpa balasan sebelum utas ditutup",
       description:
-        "Setelah sekian hari tanpa balasan, rangkaian pesan panjang dianggap selesai dan agen dalam mode terkelola memposting kesimpulannya.",
+        "Setelah sekian hari tanpa balasan, utas panjang dianggap selesai dan agen dalam mode terkelola memposting kesimpulannya.",
     },
     "chat.agents.quietReplies": {
-      label: "Jumlah balasan untuk penutupan otomatis rangkaian pesan",
+      label: "Jumlah balasan untuk penutupan otomatis utas",
       description:
-        "Hanya rangkaian pesan dengan setidaknya sejumlah balasan ini yang otomatis ditutup setelah lama tidak ada balasan.",
+        "Hanya utas dengan setidaknya sejumlah balasan ini yang otomatis ditutup setelah lama tidak ada balasan.",
     },
     "chat.agents.todoWeeklyTime": {
-      label: "Waktu publikasi daftar tugas mingguan ruang",
+      label: "Waktu penerbitan daftar tugas mingguan ruang",
       description:
         "Masukkan waktu agen memposting daftar mingguan tugas yang belum selesai dalam format HH:MM menurut zona waktu organisasi.",
     },
     "chat.agents.todoWeeklyWeekday": {
-      label: "Hari publikasi daftar tugas mingguan ruang",
+      label: "Hari penerbitan daftar tugas mingguan ruang",
       description: "1 berarti Senin dan 7 berarti Minggu. Secara default digunakan hari kerja pertama dalam seminggu.",
     },
     "chat.agents.todoDueDayTime": {
@@ -6334,28 +6336,28 @@ export default {
     "chat.agents.allowed": {
       label: "Tác nhân của không gian",
       description:
-        "Cho phép người quản lý không gian chỉ định tác nhân chuyên trách, tác nhân cá nhân hoặc tác nhân tổ chức đã được ủy quyền. Khi tắt, các tác nhân hiện có sẽ tạm dừng và giữ nguyên cài đặt.",
+        "Cho phép người quản lý không gian chỉ định tác nhân chuyên trách, tác nhân cá nhân hoặc tác nhân tổ chức đã được ủy quyền. Khi tắt, các tác nhân hiện có sẽ tạm dừng nhưng vẫn giữ nguyên cài đặt.",
     },
     "chat.provider": {
       label: "Hệ thống lưu trữ của Trò chuyện",
       description:
-        "Chọn nơi lưu tin nhắn và bản ghi âm của Trò chuyện. Chế độ auto (mặc định) dùng Matrix khi đã đặt chat.matrix.url, nếu không thì dùng cơ sở dữ liệu tích hợp của không gian làm việc (SQLite/PostgreSQL). Chế độ builtin luôn dùng cơ sở dữ liệu tích hợp. Chế độ matrix cần máy chủ gốc Matrix (Tuwunel). Chế độ none tắt Trò chuyện cho tổ chức này.",
+        "Chọn nơi lưu tin nhắn và bản ghi âm của Trò chuyện. Chế độ auto (mặc định) dùng Matrix khi đã đặt chat.matrix.url, nếu không thì dùng cơ sở dữ liệu tích hợp của không gian làm việc (SQLite/PostgreSQL). Chế độ builtin luôn dùng cơ sở dữ liệu tích hợp. Chế độ matrix yêu cầu máy chủ Matrix bên ngoài (Tuwunel). Chế độ none tắt Trò chuyện cho tổ chức này.",
       options: { auto: "Tự động chọn", builtin: "Cơ sở dữ liệu tích hợp", matrix: "Matrix", none: "Tắt Trò chuyện" },
     },
     "chat.matrix.url": {
-      label: "Máy chủ gốc Matrix (không bắt buộc)",
+      label: "Máy chủ Matrix (không bắt buộc)",
       description:
-        "Địa chỉ máy chủ gốc Matrix (Tuwunel) của tổ chức, chỉ truy cập được từ máy chủ không gian làm việc. Để trống để dùng dịch vụ Trò chuyện tích hợp. Nếu đặt cả chat.matrix.jwtKey, Matrix sẽ thay thế dịch vụ tích hợp cho tổ chức này.",
+        "Địa chỉ máy chủ Matrix (Tuwunel) của tổ chức, chỉ truy cập được từ máy chủ không gian làm việc. Để trống để dùng dịch vụ Trò chuyện tích hợp. Nếu cấu hình cùng với chat.matrix.jwtKey, Matrix sẽ thay thế dịch vụ tích hợp cho tổ chức này.",
     },
     "chat.agents.inactiveDays": {
-      label: "Số ngày để coi thành viên không gian là không hoạt động",
+      label: "Số ngày xác định thành viên không gian không hoạt động",
       description:
-        "Nếu thành viên không đọc và cũng không đăng tin nhắn quá thời hạn này, tác nhân đề xuất người quản lý xem xét. Mặc định là 90 ngày. Tác nhân không tự xóa thành viên.",
+        "Nếu thành viên không đọc và cũng không đăng tin nhắn quá thời hạn này, tác nhân sẽ đề xuất người quản lý xem xét. Mặc định là 90 ngày. Tác nhân không tự xóa thành viên.",
     },
     "chat.agents.welcomeBatchSeconds": {
       label: "Khoảng thời gian tác nhân gộp lời chào (giây)",
       description:
-        "Thành viên tham gia cùng không gian trong khoảng này sẽ nhận chung một lời chào kèm nội quy. Mặc định là 600 giây (10 phút).",
+        "Thành viên tham gia cùng không gian trong khoảng thời gian này sẽ nhận chung một lời chào kèm nội quy. Mặc định là 600 giây (10 phút).",
     },
     "chat.historyDefault": {
       label: "Nhật ký trò chuyện mặc định",
@@ -6363,12 +6365,12 @@ export default {
       options: { on: "Bật", off: "Tắt" },
     },
     "chat.historyDefaultLocked": {
-      label: "Khóa chế độ cài đặt nhật ký trò chuyện",
+      label: "Khóa cài đặt nhật ký trò chuyện",
       description:
         "Khi bật, thành viên và người quản lý không gian không thể bật hoặc tắt nhật ký cho từng cuộc trò chuyện.",
     },
     "chat.historyToggleAllowedBy": {
-      label: "Ai được thay đổi chế độ nhật ký trò chuyện",
+      label: "Ai có thể thay đổi cài đặt nhật ký trò chuyện",
       description:
         "Khi không khóa cài đặt, participants cho phép người quản lý không gian, người tham gia không phải khách trong cuộc trò chuyện riêng hoặc theo nhóm và quản trị viên tổ chức bật hoặc tắt nhật ký từng cuộc trò chuyện. Với managers, chỉ người quản lý không gian và quản trị viên tổ chức có quyền này. Với admins, chỉ quản trị viên tổ chức có quyền.",
       options: { participants: "Người tham gia", managers: "Người quản lý", admins: "Quản trị viên" },
@@ -6376,10 +6378,10 @@ export default {
     "chat.historyOffExpiryHours": {
       label: "Thời hạn của tin nhắn khi tắt nhật ký (giờ)",
       description:
-        "Số giờ trước khi tin nhắn thông thường gửi trong lúc tắt nhật ký tự động hết hạn. Từ 1 đến 168, mặc định là 24 như Google Chat.",
+        "Số giờ trước khi tin nhắn thông thường gửi khi tắt nhật ký tự động hết hạn. Từ 1 đến 168 giờ, mặc định là 24 giờ như Google Chat.",
     },
     "chat.messageExpiryDays": {
-      label: "Tự động cho tin nhắn của tổ chức hết hạn (ngày)",
+      label: "Số ngày tự động hết hạn tin nhắn của tổ chức",
       description:
         "Số ngày trước khi tin nhắn Trò chuyện của tổ chức tự động hết hạn theo chính sách lưu giữ. Đặt 0 để tắt. Các lệnh bảo toàn pháp lý và quy tắc lưu giữ còn hiệu lực luôn ngăn việc xóa tin nhắn.",
     },
@@ -6396,12 +6398,12 @@ export default {
     "chat.autoAcceptInvitations": {
       label: "Tự động chấp nhận lời mời trò chuyện",
       description:
-        "Khi bật, thành viên tổ chức được mời sẽ tự động tham gia không gian nội bộ hoặc cuộc trò chuyện riêng. Khi tắt, lời mời nằm trong hàng đợi đến khi thành viên chấp nhận hoặc từ chối.",
+        "Khi bật, thành viên tổ chức được mời sẽ tự động tham gia không gian nội bộ hoặc cuộc trò chuyện riêng. Khi tắt, lời mời sẽ nằm trong hàng đợi cho đến khi thành viên chấp nhận hoặc từ chối.",
     },
     "chat.externalMessaging": {
       label: "Chính sách nhắn tin với bên ngoài",
       description:
-        "Kiểm soát trò chuyện riêng và theo nhóm với khách bên ngoài. off chặn tất cả, trusted_domains chỉ cho phép khách thuộc miền của đối tác đáng tin cậy, còn anyone cho phép mọi khách đã được duyệt.",
+        "Kiểm soát trò chuyện riêng và trò chuyện nhóm với khách bên ngoài. off chặn tất cả, trusted_domains chỉ cho phép khách thuộc miền của đối tác đáng tin cậy, còn anyone cho phép mọi khách đã được duyệt.",
       options: { off: "Tắt", trusted_domains: "Chỉ miền đáng tin cậy", anyone: "Mọi người" },
     },
     "chat.externalSpaces": {
@@ -6424,13 +6426,13 @@ export default {
     "chat.thirdPartyApps": {
       label: "Ứng dụng Trò chuyện của bên thứ ba",
       description:
-        "Ứng dụng và trình kết nối bên thứ ba trong không gian và cuộc trò chuyện. allowed cho phép ứng dụng đã duyệt theo identity.appAccess, trusted_only chỉ cho phép ứng dụng được quản trị viên tin cậy, còn off tắt tất cả.",
+        "Kiểm soát ứng dụng và trình kết nối bên thứ ba trong không gian và cuộc trò chuyện. allowed cho phép ứng dụng đã duyệt theo identity.appAccess, trusted_only chỉ cho phép ứng dụng được quản trị viên tin cậy, còn off tắt tất cả.",
       options: { off: "Tắt", trusted_only: "Chỉ ứng dụng đáng tin cậy", allowed: "Cho phép" },
     },
     "chat.thirdPartyApps.allowlist": {
       label: "Ứng dụng Trò chuyện bên thứ ba đáng tin cậy",
       description:
-        "Danh sách ID trình kết nối và ứng dụng bên thứ ba được cho phép rõ ràng trong Trò chuyện khi đặt chat.thirdPartyApps thành trusted_only.",
+        "Danh sách ID trình kết nối và ứng dụng bên thứ ba được phép dùng trong Trò chuyện khi đặt chat.thirdPartyApps thành trusted_only.",
     },
     "chat.messageTakeBack": {
       label: "Cách thu hồi tin nhắn",
@@ -6450,31 +6452,32 @@ export default {
     },
     "chat.recallReeditMinutes": {
       label: "Thời hạn chỉnh sửa lại sau khi thu hồi (phút)",
-      description: "Số phút ứng dụng cho phép chỉnh sửa lại văn bản sau khi thu hồi. Từ 1 đến 60, mặc định 5.",
+      description:
+        "Số phút ứng dụng cho phép chỉnh sửa lại tin nhắn văn bản sau khi thu hồi. Từ 1 đến 60 phút, mặc định là 5 phút.",
     },
     "chat.messageEditEnabled": {
       label: "Cho phép người gửi chỉnh sửa tin nhắn",
-      description: "Cho phép sửa tin nhắn thông thường của mình sau khi gửi. Mặc định bật.",
+      description: "Cho phép người gửi sửa tin nhắn thông thường của mình sau khi gửi. Mặc định bật.",
     },
     "chat.messageEditWindowMinutes": {
       label: "Thời hạn chỉnh sửa tin nhắn (phút)",
       description:
-        "Số phút được sửa tin nhắn thông thường của mình sau khi gửi. 0 là không giới hạn, tối đa 10080 (7 ngày).",
+        "Số phút người gửi được phép sửa tin nhắn thông thường sau khi gửi. Đặt 0 để không giới hạn, tối đa 10080 phút (7 ngày).",
     },
     "chat.messageDeleteEnabled": {
       label: "Cho phép người gửi xóa tin nhắn",
       description:
-        "Cho phép xóa tin nhắn thông thường của mình sau khi gửi. Mặc định bật. Người quản lý không gian và quản trị viên tổ chức không bị giới hạn thời gian.",
+        "Cho phép người gửi xóa tin nhắn thông thường của mình sau khi gửi. Mặc định bật. Người quản lý không gian và quản trị viên tổ chức không bị giới hạn thời gian.",
     },
     "chat.messageDeleteWindowMinutes": {
       label: "Thời hạn xóa tin nhắn (phút)",
       description:
-        "Số phút được xóa tin nhắn thông thường của mình sau khi gửi. 0 là không giới hạn, tối đa 10080 (7 ngày). Người quản lý không gian và quản trị viên tổ chức không bị giới hạn thời gian.",
+        "Số phút người gửi được phép xóa tin nhắn thông thường sau khi gửi. Đặt 0 để không giới hạn, tối đa 10080 phút (7 ngày). Người quản lý không gian và quản trị viên tổ chức không bị giới hạn thời gian.",
     },
     "chat.ephemeral.enabled": {
       label: "Cuộc trò chuyện tự xóa",
       description:
-        "Cho phép mở riêng cuộc trò chuyện tự xóa giữa hai người bằng văn bản thuần túy bên cạnh tin nhắn trực tiếp thông thường. Mặc định tắt.",
+        "Cho phép tạo cuộc trò chuyện tự xóa riêng giữa hai người chỉ dùng văn bản thuần túy, tách biệt với tin nhắn trực tiếp thông thường. Mặc định tắt.",
     },
     "chat.ephemeral.minReadSeconds": {
       label: "Thời gian tối thiểu trước khi tự xóa sau khi đọc (giây)",
@@ -6489,7 +6492,7 @@ export default {
     "chat.ephemeral.defaultReadSeconds": {
       label: "Thời gian mặc định trước khi tự xóa sau khi đọc (giây)",
       description:
-        "Thời gian tự xóa sau khi đọc được đề xuất khi tạo cuộc trò chuyện tự xóa. Từ 5 đến 2592000 giây, mặc định 30 giây.",
+        "Thời gian tự xóa sau khi đọc mặc định khi tạo cuộc trò chuyện tự xóa. Từ 5 đến 2592000 giây, mặc định 30 giây.",
     },
     "chat.ephemeral.minUnreadSeconds": {
       label: "Thời gian lưu tối thiểu cho tin nhắn chưa đọc (giây)",
@@ -6504,23 +6507,23 @@ export default {
     "chat.ephemeral.defaultUnreadSeconds": {
       label: "Thời gian lưu mặc định cho tin nhắn chưa đọc (giây)",
       description:
-        "Thời gian lưu tin nhắn chưa đọc được đề xuất khi tạo cuộc trò chuyện tự xóa. Từ 60 đến 2592000 giây, mặc định 86400 giây (24 giờ).",
+        "Thời gian lưu tin nhắn chưa đọc mặc định khi tạo cuộc trò chuyện tự xóa. Từ 60 đến 2592000 giây, mặc định 86400 giây (24 giờ).",
     },
     "chat.linkCards.workspace": {
       label: "Thẻ liên kết không gian làm việc",
       description:
-        "Hiện các liên kết được nhận diện tới tệp và tài nguyên của không gian làm việc dưới dạng thẻ trong Trò chuyện sau khi kiểm tra quyền.",
+        "Hiển thị các liên kết đến tệp và tài nguyên của không gian làm việc dưới dạng thẻ thông tin trong Trò chuyện sau khi kiểm tra quyền.",
     },
     "chat.readReceipts": {
       label: "Xác nhận đã đọc",
       description:
-        "Cho phép từng người chọn có gửi xác nhận đã đọc hay không hoặc buộc bật hay tắt tính năng này cho toàn tổ chức.",
+        "Cho phép từng người chọn có gửi xác nhận đã đọc hay không, hoặc bắt buộc bật hay tắt tính năng này cho toàn tổ chức.",
       options: { personal: "Từng người tự chọn", on: "Luôn bật", off: "Luôn tắt" },
     },
     "chat.linkPreviews.outside": {
       label: "Xem trước liên kết bên ngoài",
       description:
-        "Máy chủ lấy thẻ xem trước liên kết https bên ngoài cho người gửi và lưu ảnh vào kho đối tượng của không gian làm việc để người đọc không bao giờ kết nối trực tiếp với trang bên ngoài.",
+        "Cho phép máy chủ tạo thẻ xem trước liên kết https bên ngoài cho người gửi và lưu ảnh vào kho lưu trữ đối tượng của không gian làm việc, nhờ đó người đọc không bao giờ kết nối trực tiếp với trang bên ngoài.",
     },
     "chat.linkPreviews.withGuests": {
       label: "Xem trước liên kết bên ngoài trong cuộc trò chuyện có khách",
@@ -6535,7 +6538,7 @@ export default {
     "chat.linkPreviews.allowedDomains": {
       label: "Miền được phép xem trước liên kết",
       description:
-        "Danh sách không bắt buộc các miền cho phép xem trước liên kết bên ngoài. Để trống để cho phép mọi miền https công khai không bị chặn.",
+        "Danh sách miền cho phép xem trước liên kết bên ngoài (không bắt buộc). Để trống để cho phép mọi miền https công khai không bị chặn.",
     },
     "chat.screenshots.enabled": {
       label: "Chụp màn hình từ ô soạn tin nhắn",
@@ -6563,9 +6566,9 @@ export default {
         "Thời lượng tối đa từ 10 đến 180 giây. Giá trị mặc định và giới hạn trên đều là 3 phút như Google Chat.",
     },
     "chat.linkPreviews.cacheMinutes": {
-      label: "Thời gian lưu bản xem trước liên kết ngoài vào bộ nhớ đệm (phút)",
+      label: "Thời gian lưu bản xem trước liên kết bên ngoài vào bộ nhớ đệm (phút)",
       description:
-        "Số phút mỗi tổ chức lưu bản xem trước liên kết ngoài đã lấy vào bộ nhớ đệm. Đặt 0 để tắt bộ nhớ đệm, mặc định 60 phút.",
+        "Số phút mỗi tổ chức lưu bản xem trước liên kết bên ngoài đã lấy vào bộ nhớ đệm. Đặt 0 để tắt bộ nhớ đệm, mặc định là 60 phút.",
     },
     "chat.linkPreviews.personal": {
       label: "Xem trước liên kết bên ngoài tôi gửi",
@@ -6579,17 +6582,17 @@ export default {
     "chat.messageStyle": {
       label: "Kiểu tin nhắn",
       description:
-        "Cách hiển thị tin nhắn trong Chat: google, slack hoặc lark, hoặc các lựa chọn others, own, side, menu và names ở dạng JSON. Nếu để trống, kiểu sẽ theo giao diện.",
+        "Cách hiển thị tin nhắn trong Trò chuyện: google, slack hoặc lark, hoặc các tùy chọn others, own, side, menu và names ở dạng JSON. Kiểu của tổ chức là mặc định cho phòng ban và nhóm, còn kiểu của phòng ban và nhóm là mặc định cho thành viên. Nếu để trống, kiểu sẽ theo giao diện.",
     },
     "chat.messageStyle.personal": {
       label: "Cho phép tự chọn kiểu tin nhắn",
       description:
-        "Mọi người có được tự chọn kiểu tin nhắn trong Chat hay không. Phòng ban hoặc nhóm có thể quyết định khác với tổ chức. Khi tắt, kiểu đặt ở đây được áp dụng và lựa chọn cá nhân vẫn được giữ lại.",
+        "Quy định mọi người có được tự chọn kiểu tin nhắn trong Trò chuyện hay không. Phòng ban hoặc nhóm có thể thiết lập khác với tổ chức. Khi tắt, hệ thống áp dụng kiểu đã đặt tại đây nhưng vẫn giữ lại lựa chọn cá nhân.",
     },
     "chat.quickReactions": {
       label: "Biểu tượng cảm xúc nhanh",
       description:
-        "Khi di chuột lên tin nhắn, thanh công cụ hiển thị 3 biểu tượng cảm xúc vừa dùng và bổ sung biểu tượng mặc định vào chỗ trống.",
+        "Khi di chuột lên tin nhắn, thanh công cụ sẽ hiển thị 3 biểu tượng cảm xúc vừa dùng gần đây, đồng thời bổ sung biểu tượng mặc định nếu chưa đủ.",
     },
     "chat.matrix.jwtKey": {
       label: "Khóa máy chủ tin nhắn",
@@ -6642,7 +6645,7 @@ export default {
       options: { none: "Không hiển thị", last: "Tin nhắn gần đây", all: "Tất cả tin nhắn" },
     },
     "chat.history.count": {
-      label: "Số tin nhắn cũ cho thành viên mới",
+      label: "Số tin nhắn cũ hiển thị cho thành viên mới",
       description: "Số tin nhắn mặc định hiển thị cho thành viên mới khi chọn “Tin nhắn gần đây”.",
     },
     "chat.history.maxCount": {
@@ -6660,7 +6663,7 @@ export default {
       options: { none: "Không hiển thị", last: "Tin nhắn gần đây", all: "Tất cả tin nhắn" },
     },
     "chat.history.guestCount": {
-      label: "Số tin nhắn cũ cho khách",
+      label: "Số tin nhắn cũ hiển thị cho khách",
       description: "Số tin nhắn mặc định hiển thị cho khách khi chọn “Tin nhắn gần đây”.",
     },
     "chat.history.guestMaxCount": {
@@ -6714,12 +6717,12 @@ export default {
     "chat.forward.copyTargets": {
       label: "Đích bên ngoài được phép nhận bản sao tệp",
       description:
-        "Nhập ID đích của không gian làm việc được phép hoặc * cho mọi đích đã cấu hình. Nếu để trống, chỉ chuyển tiếp đường liên kết Drive được bảo vệ.",
+        "Nhập ID đích của không gian làm việc được phép hoặc * cho mọi đích đã cấu hình. Nếu để trống, chỉ chuyển tiếp liên kết Drive được bảo vệ.",
     },
     "chat.forward.maxCopyBytes": {
-      label: "Kích thước tối đa của bản sao tệp chuyển tiếp tính bằng byte",
+      label: "Kích thước tối đa của bản sao tệp chuyển tiếp (byte)",
       description:
-        "Đặt số dương để cho phép chuyển tiếp bản sao tệp trong giới hạn đến các đích đã chọn. Đặt 0 để chỉ chuyển tiếp đường liên kết.",
+        "Đặt số dương để cho phép chuyển tiếp bản sao tệp trong giới hạn đến các đích đã chọn. Đặt 0 để chỉ chuyển tiếp liên kết.",
     },
     "chat.voiceMessages": {
       label: "Tin nhắn thoại",
@@ -6778,7 +6781,7 @@ export default {
     "chat.agents.todoDueDayTime": {
       label: "Giờ nhắc việc vào ngày đến hạn",
       description:
-        "Với việc trong không gian chỉ có ngày đến hạn, hãy nhập giờ nhắc trong ngày đó theo múi giờ tổ chức với định dạng HH:MM.",
+        "Với việc cần làm trong không gian chỉ có ngày đến hạn, hãy nhập giờ nhắc trong ngày đó theo múi giờ tổ chức với định dạng HH:MM.",
     },
     "chat.notifications.text": {
       label: "Hiện nội dung tin nhắn trong thông báo",
@@ -6795,13 +6798,13 @@ export default {
     "chat.provider": {
       label: "نظام تخزين الدردشة",
       description:
-        "اختر مكان تخزين رسائل الدردشة والتسجيلات الصوتية. يستخدم الوضع auto (الافتراضي) خدمة Matrix عند ضبط chat.matrix.url، وإلا فيستخدم قاعدة البيانات المضمّنة في مساحة العمل (SQLite/PostgreSQL). يستخدم builtin دائمًا القاعدة المضمّنة. يتطلب matrix خادم Matrix رئيسيًا (Tuwunel). يعطّل none الدردشة لهذه المؤسسة.",
+        "اختر مكان تخزين رسائل الدردشة والتسجيلات الصوتية. يستخدم الوضع auto (الافتراضي) خدمة Matrix عند ضبط chat.matrix.url، وإلا فيستخدم قاعدة البيانات المضمّنة في مساحة العمل (SQLite/PostgreSQL). يفرض builtin استخدام القاعدة المضمّنة. يتطلب matrix خادم Matrix خارجيًا (Tuwunel). يعطّل none الدردشة لهذه المؤسسة.",
       options: { auto: "اختيار تلقائي", builtin: "قاعدة البيانات المضمّنة", matrix: "Matrix", none: "تعطيل الدردشة" },
     },
     "chat.matrix.url": {
-      label: "خادم Matrix الرئيسي (اختياري)",
+      label: "خادم رسائل Matrix (اختياري)",
       description:
-        "عنوان خادم Matrix الرئيسي (Tuwunel) للمؤسسة، ولا يمكن الوصول إليه إلا من خادم مساحة العمل. اتركه فارغًا لاستخدام الدردشة المضمّنة. عند ضبط chat.matrix.jwtKey أيضًا، يحلّ Matrix محل الدردشة المضمّنة لهذه المؤسسة.",
+        "عنوان خادم Matrix (Tuwunel) للمؤسسة، ولا يمكن الوصول إليه إلا من خادم مساحة العمل. اتركه فارغًا لاستخدام الدردشة المضمّنة. عند ضبط chat.matrix.jwtKey أيضًا، يحلّ Matrix محل الدردشة المضمّنة لهذه المؤسسة.",
     },
     "chat.agents.inactiveDays": {
       label: "الأيام اللازمة لاعتبار عضو المساحة غير نشط",
@@ -6814,8 +6817,8 @@ export default {
         "يتلقى المنضمون إلى المساحة نفسها خلال هذه المهلة رسالة ترحيب مشتركة تتضمن قواعد المساحة. المهلة الافتراضية 600 ثانية (10 دقائق).",
     },
     "chat.historyDefault": {
-      label: "سجل المحادثات التلقائي",
-      description: "يحدد ما إذا كان السجل مفعّلًا أم متوقفًا تلقائيًا في المساحات والمحادثات الجديدة.",
+      label: "سجل المحادثات الافتراضي",
+      description: "يحدد ما إذا كان السجل مفعّلًا أم متوقفًا افتراضيًا في المساحات والمحادثات الجديدة.",
       options: { on: "مفعّل", off: "متوقف" },
     },
     "chat.historyDefaultLocked": {
@@ -6831,7 +6834,7 @@ export default {
     "chat.historyOffExpiryHours": {
       label: "مدة صلاحية الرسائل عند إيقاف السجل (بالساعات)",
       description:
-        "عدد الساعات قبل انتهاء صلاحية الرسائل العادية المرسلة أثناء إيقاف السجل تلقائيًا. من 1 إلى 168، والقيمة التلقائية 24 كما في Google Chat.",
+        "عدد الساعات قبل انتهاء صلاحية الرسائل العادية المرسلة أثناء إيقاف السجل تلقائيًا. من 1 إلى 168، والقيمة الافتراضية 24 كما في Google Chat.",
     },
     "chat.messageExpiryDays": {
       label: "انتهاء صلاحية رسائل المؤسسة تلقائيًا (بالأيام)",
@@ -6878,7 +6881,7 @@ export default {
     "chat.thirdPartyApps": {
       label: "تطبيقات الدردشة التابعة لجهات خارجية",
       description:
-        "تطبيقات الجهات الخارجية وموصّلاتها في المساحات والمحادثات. يسمح allowed بالتطبيقات المعتمدة وفق identity.appAccess، ويقتصر trusted_only على ما يثق به المشرف، ويعطّل off جميعها.",
+        "تطبيقات الجهات الخارجية وموصّلاتها في المساحات والمحادثات. يسمح allowed بالتطبيقات المعتمدة وفق identity.appAccess، ويقتصر trusted_only على ما يثق به المشرف، ويعطّلها off جميعًا.",
       options: { off: "متوقفة", trusted_only: "التطبيقات الموثوق بها فقط", allowed: "مسموح بها" },
     },
     "chat.thirdPartyApps.allowlist": {
@@ -6887,15 +6890,15 @@ export default {
         "معرّفات الموصّلات وتطبيقات الجهات الخارجية المسموح بها صراحةً في الدردشة عند ضبط chat.thirdPartyApps على trusted_only.",
     },
     "chat.messageTakeBack": {
-      label: "طريقة سحب الرسائل",
+      label: "وضع سحب الرسائل وحذفها",
       description:
-        "يتيح remove (التلقائي) للمرسل حذف رسائله في أي وقت. يتيح recall سحبها خلال مهلة محددة مع إبقاء إشعار السحب ظاهرًا.",
+        "يتيح remove (الافتراضي) للمرسل حذف رسائله في أي وقت. يتيح recall سحبها خلال مهلة محددة مع إبقاء إشعار السحب ظاهرًا.",
       options: { remove: "حذف الرسالة", recall: "سحب خلال مهلة محددة" },
     },
     "chat.recallWindowMinutes": {
       label: "مهلة سحب الرسالة (بالدقائق)",
       description:
-        "عدد الدقائق التي يمكن للمرسل خلالها سحب الرسالة بعد إرسالها في وضع السحب. من 2 إلى 10080، والقيمة التلقائية 1440 (24 ساعة).",
+        "عدد الدقائق التي يمكن للمرسل خلالها سحب الرسالة بعد إرسالها في وضع السحب. من 2 إلى 10080، والقيمة الافتراضية 1440 (24 ساعة).",
     },
     "chat.recallReedit": {
       label: "السماح بإعادة التحرير بعد السحب",
@@ -6904,11 +6907,11 @@ export default {
     "chat.recallReeditMinutes": {
       label: "مهلة إعادة التحرير بعد السحب (بالدقائق)",
       description:
-        "عدد الدقائق التي يتيح فيها التطبيق إعادة تحرير النص بعد سحب الرسالة. من 1 إلى 60، والقيمة التلقائية 5.",
+        "عدد الدقائق التي يتيح فيها التطبيق إعادة تحرير النص بعد سحب الرسالة. من 1 إلى 60، والقيمة الافتراضية 5.",
     },
     "chat.messageEditEnabled": {
       label: "السماح للمرسلين بتعديل رسائلهم",
-      description: "يتيح تعديل الرسائل العادية التي أرسلها الشخص بنفسه. مفعّل تلقائيًا.",
+      description: "يتيح تعديل الرسائل العادية التي أرسلها الشخص بنفسه. مفعّل افتراضيًا.",
     },
     "chat.messageEditWindowMinutes": {
       label: "مهلة تعديل الرسالة (بالدقائق)",
@@ -6917,7 +6920,7 @@ export default {
     "chat.messageDeleteEnabled": {
       label: "السماح للمرسلين بحذف رسائلهم",
       description:
-        "يتيح للمرسل حذف رسائله العادية بعد إرسالها. مفعّل تلقائيًا. لا تنطبق المهلة على مديري المساحات ومشرفي المؤسسة.",
+        "يتيح للمرسل حذف رسائله العادية بعد إرسالها. مفعّل افتراضيًا. لا تنطبق المهلة على مديري المساحات ومشرفي المؤسسة.",
     },
     "chat.messageDeleteWindowMinutes": {
       label: "مهلة حذف الرسالة (بالدقائق)",
@@ -6926,37 +6929,37 @@ export default {
     },
     "chat.ephemeral.enabled": {
       label: "المحادثات المؤقتة",
-      description: "يتيح بدء محادثات مؤقتة بين شخصين بنص عادي منفصلة عن الرسائل المباشرة المعتادة. متوقف تلقائيًا.",
+      description: "يتيح بدء محادثات مؤقتة بين شخصين بنص عادي منفصلة عن الرسائل المباشرة المعتادة. معطّل افتراضيًا.",
     },
     "chat.ephemeral.minReadSeconds": {
       label: "أقصر مهلة للحذف بعد القراءة (بالثواني)",
       description:
-        "أقصر مهلة مسموح بها للحذف التلقائي بعد القراءة في المحادثات المؤقتة. من 5 إلى 604800 ثانية، والقيمة التلقائية 5 ثوانٍ.",
+        "أقصر مهلة مسموح بها للحذف التلقائي بعد القراءة في المحادثات المؤقتة. من 5 إلى 604800 ثانية، والقيمة الافتراضية 5 ثوانٍ.",
     },
     "chat.ephemeral.maxReadSeconds": {
       label: "أطول مهلة للحذف بعد القراءة (بالثواني)",
       description:
-        "أطول مهلة مسموح بها للحذف التلقائي بعد القراءة في المحادثات المؤقتة. من 5 إلى 2592000 ثانية، والقيمة التلقائية 604800 ثانية (7 أيام).",
+        "أطول مهلة مسموح بها للحذف التلقائي بعد القراءة في المحادثات المؤقتة. من 5 إلى 2592000 ثانية، والقيمة الافتراضية 604800 ثانية (7 أيام).",
     },
     "chat.ephemeral.defaultReadSeconds": {
-      label: "المهلة التلقائية للحذف بعد القراءة (بالثواني)",
+      label: "المهلة الافتراضية للحذف بعد القراءة (بالثواني)",
       description:
-        "المهلة المقترحة للحذف التلقائي بعد القراءة عند بدء محادثة مؤقتة. من 5 إلى 2592000 ثانية، والقيمة التلقائية 30 ثانية.",
+        "المهلة الافتراضية للحذف التلقائي بعد القراءة عند بدء محادثة مؤقتة. من 5 إلى 2592000 ثانية، والقيمة الافتراضية 30 ثانية.",
     },
     "chat.ephemeral.minUnreadSeconds": {
       label: "أقصر مدة للاحتفاظ بالرسائل غير المقروءة (بالثواني)",
       description:
-        "أقصر مدة مسموح بها للاحتفاظ بالرسائل غير المقروءة في المحادثات المؤقتة. من 60 إلى 2592000 ثانية، والقيمة التلقائية 300 ثانية (5 دقائق).",
+        "أقصر مدة مسموح بها للاحتفاظ بالرسائل غير المقروءة في المحادثات المؤقتة. من 60 إلى 2592000 ثانية، والقيمة الافتراضية 300 ثانية (5 دقائق).",
     },
     "chat.ephemeral.maxUnreadSeconds": {
       label: "أطول مدة للاحتفاظ بالرسائل غير المقروءة (بالثواني)",
       description:
-        "أطول مدة مسموح بها للاحتفاظ بالرسائل غير المقروءة في المحادثات المؤقتة. من 60 إلى 2592000 ثانية، والقيمة التلقائية 604800 ثانية (7 أيام).",
+        "أطول مدة مسموح بها للاحتفاظ بالرسائل غير المقروءة في المحادثات المؤقتة. من 60 إلى 2592000 ثانية، والقيمة الافتراضية 604800 ثانية (7 أيام).",
     },
     "chat.ephemeral.defaultUnreadSeconds": {
-      label: "مدة الاحتفاظ التلقائية بالرسائل غير المقروءة (بالثواني)",
+      label: "مدة الاحتفاظ الافتراضية بالرسائل غير المقروءة (بالثواني)",
       description:
-        "المدة المقترحة للاحتفاظ بالرسائل غير المقروءة عند بدء محادثة مؤقتة. من 60 إلى 2592000 ثانية، والقيمة التلقائية 86400 ثانية (24 ساعة).",
+        "المدة الافتراضية للاحتفاظ بالرسائل غير المقروءة عند بدء محادثة مؤقتة. من 60 إلى 2592000 ثانية، والقيمة الافتراضية 86400 ثانية (24 ساعة).",
     },
     "chat.linkCards.workspace": {
       label: "بطاقات روابط مساحة العمل",
@@ -7014,7 +7017,7 @@ export default {
     "chat.linkPreviews.cacheMinutes": {
       label: "مدة التخزين المؤقت لمعاينات الروابط الخارجية (بالدقائق)",
       description:
-        "عدد الدقائق التي تحتفظ فيها كل مؤسسة مؤقتًا بمعاينات الروابط الخارجية المجلوبة. تعطّل القيمة 0 التخزين المؤقت، والمدة التلقائية 60 دقيقة.",
+        "عدد الدقائق التي تحتفظ فيها كل مؤسسة مؤقتًا بمعاينات الروابط الخارجية المجلوبة. تعطّل القيمة 0 التخزين المؤقت، والمدة الافتراضية 60 دقيقة.",
     },
     "chat.linkPreviews.personal": {
       label: "معاينة الروابط الخارجية التي أرسلها",
@@ -7027,17 +7030,17 @@ export default {
     "chat.messageStyle": {
       label: "نمط الرسائل",
       description:
-        "طريقة عرض الرسائل في الدردشة: google أو slack أو lark، أو الخيارات others وown وside وmenu وnames بصيغة JSON. عند عدم التعيين يتبع النمط الواجهة.",
+        "طريقة عرض الرسائل في الدردشة: google أو slack أو lark، أو الخيارات others وown وside وmenu وnames بصيغة JSON. نمط المؤسسة هو الافتراضي للأقسام والمجموعات، ونمطها هو الافتراضي لأعضائها. عند عدم التعيين، يتبع النمط مظهر الواجهة.",
     },
     "chat.messageStyle.personal": {
       label: "السماح باختيار نمط الرسائل",
       description:
-        "يحدد ما إذا كان بإمكان الأشخاص اختيار نمط رسائلهم في الدردشة. يمكن لقسم أو مجموعة أن يقررا خلاف ما تقرره المؤسسة. عند الإيقاف يُطبَّق النمط المحدد هنا وتبقى الاختيارات الشخصية محفوظة.",
+        "يحدد ما إذا كان بإمكان الأشخاص اختيار نمط رسائلهم في الدردشة. يمكن لقسم أو مجموعة أن يقررا خلاف ما تقرره المؤسسة. عند الإيقاف، يُطبَّق النمط المحدد هنا وتبقى الاختيارات الشخصية محفوظة لتعود للعمل عند السماح بها مجددًا.",
     },
     "chat.quickReactions": {
       label: "التفاعلات السريعة",
       description:
-        "عند تمرير المؤشر فوق الرسالة يعرض شريط الأدوات آخر 3 رموز تعبيرية استُخدمت ويملأ الأماكن المتبقية برموز تلقائية.",
+        "عند تمرير المؤشر فوق الرسالة يعرض شريط الأدوات آخر 3 رموز تعبيرية استُخدمت ويملأ الأماكن المتبقية برموز افتراضية.",
     },
     "chat.matrix.jwtKey": {
       label: "مفتاح خادم المراسلة",
@@ -7056,7 +7059,7 @@ export default {
     "chat.guests.allowed": {
       label: "وصول الضيوف إلى الدردشة",
       description:
-        "مفعّل افتراضيًا. عند إيقافه يفقد جميع الضيوف الوصول إلى الدردشة فورًا ويحتفظ الأعضاء بمحادثاتهم. وهذا هو الإعداد التلقائي للمحادثات الخارجية في Google Workspace أيضًا.",
+        "مفعّل افتراضيًا. عند إيقافه يفقد جميع الضيوف الوصول إلى الدردشة فورًا ويحتفظ الأعضاء بمحادثاتهم. وهذا هو الإعداد الافتراضي للمحادثات الخارجية في Google Workspace أيضًا.",
     },
     "chat.guests.whoMayAdd": {
       label: "من يمكنه إضافة الضيوف",
@@ -7098,7 +7101,7 @@ export default {
     },
     "chat.history.locked": {
       label: "قفل إعدادات السجل للأعضاء الجدد",
-      description: "عند التفعيل يجب الالتزام بالنطاق المحدد هنا عند إضافة أعضاء ولا يمكن اختيار نطاق آخر.",
+      description: "عند التفعيل، يجب الالتزام بالنطاق المحدد هنا عند إضافة أعضاء، ولا يمكن اختيار نطاق آخر.",
     },
     "chat.history.guestMode": {
       label: "سجل الرسائل للضيوف",
@@ -7116,17 +7119,17 @@ export default {
     },
     "chat.history.guestLocked": {
       label: "قفل إعدادات السجل للضيوف",
-      description: "عند التفعيل يجب الالتزام بالنطاق المحدد هنا عند إضافة ضيوف ولا يمكن اختيار نطاق آخر.",
+      description: "عند التفعيل، يجب الالتزام بالنطاق المحدد هنا عند إضافة ضيوف، ولا يمكن اختيار نطاق آخر.",
     },
     "chat.retention.directDays": {
       label: "مدة الاحتفاظ بالرسائل المباشرة والجماعية بالأيام",
       description:
-        "تُحذف الرسائل لدى الجميع عند انتهاء المدة. اضبط القيمة على 0 للاحتفاظ بها دائمًا. وهذا هو السلوك التلقائي في Google Workspace أيضًا.",
+        "تُحذف الرسائل لدى الجميع عند انتهاء المدة. اضبط القيمة على 0 للاحتفاظ بها دائمًا. وهذا هو السلوك الافتراضي في Google Workspace أيضًا.",
     },
     "chat.retention.spaceDays": {
       label: "مدة الاحتفاظ برسائل المساحات بالأيام",
       description:
-        "تُحذف رسائل المساحات لدى الجميع عند انتهاء المدة. اضبط القيمة على 0 للاحتفاظ بها دائمًا. وهذا هو السلوك التلقائي في Google Workspace أيضًا.",
+        "تُحذف رسائل المساحات لدى الجميع عند انتهاء المدة. اضبط القيمة على 0 للاحتفاظ بها دائمًا. وهذا هو السلوك الافتراضي في Google Workspace أيضًا.",
     },
     "chat.messages.perMinute": {
       label: "عدد الرسائل في الدقيقة",
@@ -7142,7 +7145,7 @@ export default {
     "chat.forward.allowedDepartments": {
       label: "الأقسام المسموح لها بإعادة التوجيه للخارج",
       description:
-        "أدخل معرّفات مجموعات المؤسسة. في وضع الأقسام المحددة لا يُسمح بإعادة التوجيه للخارج إلا من المحادثات المرتبطة صراحةً بهذه المجموعات. تمنع القائمة الفارغة الجميع.",
+        "أدخل معرّفات مجموعات المؤسسة. في وضع الأقسام المحددة، لا يُسمح بإعادة التوجيه للخارج إلا من المحادثات المرتبطة صراحةً بهذه المجموعات. تمنع القائمة الفارغة الجميع.",
     },
     "chat.forward.roomsWithGuests": {
       label: "السماح بإعادة التوجيه للخارج من محادثات تضم ضيوفًا",
@@ -7157,39 +7160,39 @@ export default {
     "chat.forward.copyTargets": {
       label: "الوجهات الخارجية المسموح لها باستلام نسخ الملفات",
       description:
-        "أدخل معرّفات وجهات مساحة العمل المسموح بها أو * لكل الوجهات المُعَدّة. إذا كانت القائمة فارغة فلن يُعاد توجيه سوى روابط Drive المحمية.",
+        "أدخل معرّفات وجهات مساحة العمل المسموح بها أو * لكل الوجهات المُعَدّة. إذا كانت القائمة فارغة، فلن يُعاد توجيه سوى روابط Drive المحمية.",
     },
     "chat.forward.maxCopyBytes": {
       label: "أقصى حجم لنسخة ملف مُعاد توجيهها بالبايت",
       description:
-        "تسمح القيمة الموجبة بإعادة توجيه نسخ الملفات ضمن الحد إلى الوجهات المحددة. عند ضبط 0 تُعاد توجيه الروابط فقط.",
+        "تسمح القيمة الموجبة بإعادة توجيه نسخ الملفات ضمن الحد إلى الوجهات المحددة. عند ضبط 0، تُعاد توجيه الروابط فقط.",
     },
     "chat.voiceMessages": {
       label: "الرسائل الصوتية",
       description:
-        "يسمح بإرسال الرسائل الصوتية. يُحفظ التسجيل مع الرسالة. عند اختيار نموذج صوتي لخدمة chat.voiceMessage يصبح النص المفرّغ متن الرسالة. يُضبط الإدخال الصوتي في chat.voice بشكل منفصل. مفعّل افتراضيًا.",
+        "يسمح بإرسال الرسائل الصوتية. يُحفظ التسجيل مع الرسالة. عند اختيار نموذج صوتي لخدمة chat.voiceMessage، يصبح النص المفرّغ متن الرسالة. يُضبط الإدخال الصوتي في chat.voice بشكل منفصل. مفعّل افتراضيًا.",
     },
     "chat.agents.managedMode": {
       label: "الوضع المُدار لوكلاء المساحات",
       description:
-        "يتيح للمديرين تفعيل الوضع المُدار ليردّ الوكيل وينفّذ مهامه حتى دون الإشارة إليه. عند الإيقاف يجب أن يشير إليه أحد الأعضاء أولًا.",
+        "يتيح للمديرين تفعيل الوضع المُدار ليردّ الوكيل وينفّذ مهامه حتى دون الإشارة إليه. عند الإيقاف، يجب أن يشير إليه أحد الأعضاء أولًا.",
     },
     "chat.agents.waitSeconds": {
       label: "مدة الانتظار قبل ردّ الوكيل تلقائيًا (بالثواني)",
-      description: "في الوضع المُدار ينتظر الوكيل إجابات الأعضاء قبل أن يردّ من تلقاء نفسه.",
+      description: "في الوضع المُدار، ينتظر الوكيل إجابات الأعضاء قبل أن يردّ من تلقاء نفسه.",
     },
     "chat.agents.perHour": {
       label: "حدّ رسائل الوكيل التلقائية في الساعة",
       description:
-        "عدد الرسائل التي يمكن للوكيل إرسالها في الساعة في المساحة نفسها دون الإشارة إليه. عند بلوغ الحد تتوقف الرسائل التلقائية ويُخطَر المديرون ومن عيّن الوكيل.",
+        "عدد الرسائل التي يمكن للوكيل إرسالها في الساعة في المساحة نفسها دون الإشارة إليه. عند بلوغ الحد، تتوقف الرسائل التلقائية ويُخطَر المديرون ومن عيّن الوكيل.",
     },
     "chat.agents.perDay": {
       label: "حدّ رسائل الوكيل التلقائية في اليوم",
       description: "عدد الرسائل التي يمكن للوكيل إرسالها في اليوم في المساحة نفسها دون الإشارة إليه.",
     },
     "chat.agents.perThread": {
-      label: "حدّ ردود الوكيل التلقائية في كل سلسلة",
-      description: "عدد المرات التي يمكن فيها للوكيل الردّ تلقائيًا في السلسلة نفسها قبل أن يكتب شخص فيها مجددًا.",
+      label: "حدّ ردود الوكيل التلقائية في كل سلسلة محادثة",
+      description: "عدد المرات التي يمكن فيها للوكيل الردّ تلقائيًا في سلسلة المحادثة نفسها قبل أن يكتب شخص فيها مجددًا.",
     },
     "chat.agents.digestTime": {
       label: "وقت إنشاء ملخّص المساحة",
@@ -7200,13 +7203,13 @@ export default {
       description: "يمثّل 1 يوم الاثنين و7 يوم الأحد. الإعداد الافتراضي هو أول يوم عمل في الأسبوع.",
     },
     "chat.agents.quietDays": {
-      label: "أيام غياب الردود قبل إغلاق السلسلة",
+      label: "أيام غياب الردود قبل إغلاق سلسلة المحادثة",
       description:
-        "بعد هذا العدد من الأيام المتتالية دون ردّ تُعدّ السلسلة الطويلة مغلقة وينشر الوكيل في الوضع المُدار خلاصتها.",
+        "بعد هذا العدد من الأيام المتتالية دون ردّ، تُعدّ سلسلة المحادثة الطويلة مغلقة وينشر الوكيل في الوضع المُدار خلاصتها.",
     },
     "chat.agents.quietReplies": {
-      label: "عدد الردود اللازم لإغلاق السلسلة تلقائيًا",
-      description: "لا تُغلق السلسلة تلقائيًا بعد فترة طويلة من الصمت إلا إذا بلغ عدد ردودها هذا الحد.",
+      label: "عدد الردود اللازم لإغلاق سلسلة المحادثة تلقائيًا",
+      description: "لا تُغلق سلسلة المحادثة تلقائيًا بعد فترة طويلة من الصمت إلا إذا بلغ عدد ردودها هذا الحد.",
     },
     "chat.agents.todoWeeklyTime": {
       label: "وقت نشر قائمة مهام المساحة الأسبوعية",
@@ -7224,7 +7227,7 @@ export default {
     },
     "chat.notifications.text": {
       label: "عرض نص الرسالة في الإشعارات",
-      description: "عند الإيقاف يظهر المرسل والمحادثة فقط. لا تتضمن الإشعارات الفورية على الهاتف نص الرسالة في أي حال.",
+      description: "عند الإيقاف، يظهر المرسل والمحادثة فقط. لا تتضمن الإشعارات الفورية على الهاتف نص الرسالة في أي حال.",
     },
   },
   "fa-IR": {
@@ -7236,13 +7239,13 @@ export default {
     "chat.provider": {
       label: "سامانهٔ ذخیره‌سازی گپ",
       description:
-        "محل ذخیرهٔ پیام‌ها و صداهای ضبط‌شدهٔ گپ را انتخاب کنید. حالت auto (پیش‌فرض) در صورت تنظیم chat.matrix.url از Matrix و در غیر این صورت از پایگاه دادهٔ داخلی فضای کاری (SQLite/PostgreSQL) استفاده می‌کند. حالت builtin همیشه از پایگاه دادهٔ داخلی استفاده می‌کند. حالت matrix به سرور اصلی Matrix (Tuwunel) نیاز دارد. حالت none گپ را برای این سازمان غیرفعال می‌کند.",
+        "محل ذخیرهٔ پیام‌ها و صداهای ضبط‌شدهٔ گپ را انتخاب کنید. حالت auto (پیش‌فرض) در صورت تنظیم chat.matrix.url از Matrix و در غیر این صورت از پایگاه دادهٔ داخلی فضای کاری (SQLite/PostgreSQL) استفاده می‌کند. حالت builtin همیشه از پایگاه دادهٔ داخلی استفاده می‌کند. حالت matrix به سرور بیرونی Matrix (Tuwunel) نیاز دارد. حالت none گپ را برای این سازمان غیرفعال می‌کند.",
       options: { auto: "انتخاب خودکار", builtin: "پایگاه دادهٔ داخلی", matrix: "Matrix", none: "غیرفعال کردن گپ" },
     },
     "chat.matrix.url": {
-      label: "سرور اصلی Matrix (اختیاری)",
+      label: "سرور پیام Matrix (اختیاری)",
       description:
-        "نشانی سرور اصلی Matrix (Tuwunel) سازمان که فقط از سرور فضای کاری در دسترس است. برای استفاده از گپ داخلی، این قسمت را خالی بگذارید. اگر chat.matrix.jwtKey را هم تنظیم کنید، Matrix جایگزین گپ داخلی این سازمان می‌شود.",
+        "نشانی اختیاری سرور Matrix (Tuwunel) سازمان که فقط از سرور فضای کاری در دسترس است. برای استفاده از گپ داخلی، این قسمت را خالی بگذارید. اگر chat.matrix.jwtKey را هم تنظیم کنید، Matrix جایگزین گپ داخلی این سازمان می‌شود.",
     },
     "chat.agents.inactiveDays": {
       label: "تعداد روزها تا غیرفعال شمردن عضو فضا",
@@ -7261,18 +7264,18 @@ export default {
     },
     "chat.historyDefaultLocked": {
       label: "قفل تنظیم سابقهٔ گفتگو",
-      description: "با روشن بودن قفل، اعضا و مدیران فضاها نمی‌توانند سابقهٔ هر گفتگو را جداگانه روشن یا خاموش کنند.",
+      description: "با فعال بودن این قفل، اعضا و مدیران فضاها نمی‌توانند سابقهٔ هر گفتگو را جداگانه روشن یا خاموش کنند.",
     },
     "chat.historyToggleAllowedBy": {
       label: "افراد مجاز به تغییر تنظیم سابقهٔ گفتگو",
       description:
-        "وقتی تنظیم قفل نیست، با participants مدیران فضاها، شرکت‌کنندگان غیرمهمان در گفتگوهای مستقیم یا گروهی و مدیران سازمان می‌توانند سابقهٔ هر گفتگو را روشن یا خاموش کنند. با managers این مجوز به مدیران فضاها و سازمان و با admins فقط به مدیران سازمان داده می‌شود.",
+        "وقتی این تنظیم قفل نباشد، گزینهٔ participants به مدیران فضاها، شرکت‌کنندگان غیرمهمان در گفتگوهای مستقیم یا گروهی و مدیران سازمان اجازه می‌دهد سابقهٔ هر گفتگو را روشن یا خاموش کنند؛ گزینهٔ managers این مجوز را به مدیران فضاها و سازمان و گزینهٔ admins آن را فقط به مدیران سازمان می‌دهد.",
       options: { participants: "شرکت‌کنندگان", managers: "مدیران فضاها و سازمان", admins: "مدیران سازمان" },
     },
     "chat.historyOffExpiryHours": {
       label: "مدت اعتبار پیام‌ها با سابقهٔ خاموش (ساعت)",
       description:
-        "تعداد ساعت تا انقضای خودکار پیام‌های عادی ارسال‌شده هنگام خاموش بودن سابقه. از 1 تا 168، با پیش‌فرض 24 مانند Google Chat.",
+        "تعداد ساعت تا انقضای خودکار پیام‌های عادی ارسال‌شده هنگام خاموش بودن سابقه. از 1 تا 168، با پیش‌فرض 24 ساعت، مانند Google Chat.",
     },
     "chat.messageExpiryDays": {
       label: "انقضای خودکار پیام‌های سازمان (روز)",
@@ -7313,12 +7316,12 @@ export default {
     "chat.externalFileSharing": {
       label: "اجازهٔ اشتراک‌گذاری فایل در گفتگوهای بیرونی",
       description:
-        "در صورت غیرفعال بودن، در گفتگوهای دارای عضو بیرونی یا باز به روی مهمانان نمی‌توان فایل پیوست یا بارگذاری کرد یا به آن دسترسی داد.",
+        "در صورت غیرفعال بودن، در گفتگوهای دارای عضو بیرونی یا مجاز برای مهمانان نمی‌توان فایل پیوست یا بارگذاری کرد یا به آن دسترسی داد.",
     },
     "chat.thirdPartyApps": {
       label: "برنامه‌های شخص ثالث گپ",
       description:
-        "برنامه‌ها و رابط‌های شخص ثالث در فضاها و گفتگوها. allowed برنامه‌های تأییدشده طبق identity.appAccess و trusted_only فقط برنامه‌های مورداعتماد مدیر را مجاز می‌کند و off همه را غیرفعال می‌کند.",
+        "برنامه‌ها و رابط‌های شخص ثالث در فضاها و گفتگوها را کنترل می‌کند. گزینهٔ allowed برنامه‌های تأییدشده طبق identity.appAccess و گزینهٔ trusted_only فقط برنامه‌های مورداعتماد مدیر را مجاز می‌کند و گزینهٔ off همه را غیرفعال می‌کند.",
       options: { off: "خاموش", trusted_only: "فقط برنامه‌های مورداعتماد", allowed: "مجاز" },
     },
     "chat.thirdPartyApps.allowlist": {
@@ -7354,7 +7357,7 @@ export default {
     "chat.messageEditWindowMinutes": {
       label: "مهلت ویرایش پیام (دقیقه)",
       description:
-        "مهلت ویرایش پیام عادی خود پس از ارسال. مقدار 0 یعنی بدون محدودیت و حداکثر زمان 10080 دقیقه (7 روز) است.",
+        "مهلت فرستنده برای ویرایش پیام عادی خود پس از ارسال. مقدار 0 یعنی بدون محدودیت و حداکثر زمان 10080 دقیقه (7 روز) است.",
     },
     "chat.messageDeleteEnabled": {
       label: "اجازهٔ حذف پیام‌های ارسالی به فرستنده",
@@ -7364,7 +7367,7 @@ export default {
     "chat.messageDeleteWindowMinutes": {
       label: "مهلت حذف پیام (دقیقه)",
       description:
-        "مهلت حذف پیام عادی خود پس از ارسال. مقدار 0 یعنی بدون محدودیت و حداکثر زمان 10080 دقیقه (7 روز) است. مدیران فضاها و سازمان محدودیت زمانی ندارند.",
+        "مهلت فرستنده برای حذف پیام عادی خود پس از ارسال. مقدار 0 یعنی بدون محدودیت و حداکثر زمان 10080 دقیقه (7 روز) است. مدیران فضاها و سازمان محدودیت زمانی ندارند.",
     },
     "chat.ephemeral.enabled": {
       label: "گفتگوهای موقت",
@@ -7384,7 +7387,7 @@ export default {
     "chat.ephemeral.defaultReadSeconds": {
       label: "زمان پیش‌فرض تا حذف پس از خواندن (ثانیه)",
       description:
-        "زمان پیشنهادی تا حذف خودکار پس از خواندن هنگام آغاز گفتگوی موقت. از 5 تا 2592000 ثانیه، با پیش‌فرض 30 ثانیه.",
+        "زمان پیش‌فرض تا حذف خودکار پس از خواندن هنگام آغاز گفتگوی موقت. از 5 تا 2592000 ثانیه، با پیش‌فرض 30 ثانیه.",
     },
     "chat.ephemeral.minUnreadSeconds": {
       label: "حداقل مدت نگهداری پیام‌های خوانده‌نشده (ثانیه)",
@@ -7399,7 +7402,7 @@ export default {
     "chat.ephemeral.defaultUnreadSeconds": {
       label: "مدت پیش‌فرض نگهداری پیام‌های خوانده‌نشده (ثانیه)",
       description:
-        "مدت پیشنهادی نگهداری پیام‌های خوانده‌نشده هنگام آغاز گفتگوی موقت. از 60 تا 2592000 ثانیه، با پیش‌فرض 86400 ثانیه (24 ساعت).",
+        "مدت پیش‌فرض نگهداری پیام‌های خوانده‌نشده هنگام آغاز گفتگوی موقت. از 60 تا 2592000 ثانیه، با پیش‌فرض 86400 ثانیه (24 ساعت).",
     },
     "chat.linkCards.workspace": {
       label: "کارت‌های پیوند فضای کاری",
@@ -7414,7 +7417,7 @@ export default {
     "chat.linkPreviews.outside": {
       label: "پیش‌نمایش پیوندهای بیرونی",
       description:
-        "سرور برای فرستنده کارت پیش‌نمایش پیوندهای https بیرونی را دریافت و تصویرها را در فضای ذخیره‌سازی اشیای فضای کاری نگهداری می‌کند تا خوانندگان هرگز به‌طور مستقیم به سایت‌های بیرونی متصل نشوند.",
+        "سرور برای فرستنده، کارت پیش‌نمایش پیوندهای https بیرونی را دریافت می‌کند و تصویرها را در فضای ذخیره‌سازی اشیای فضای کاری نگهداری می‌کند تا خوانندگان هرگز به‌طور مستقیم به سایت‌های بیرونی متصل نشوند.",
     },
     "chat.linkPreviews.withGuests": {
       label: "پیش‌نمایش پیوندهای بیرونی در گفتگوهای دارای مهمان",
@@ -7458,7 +7461,7 @@ export default {
     "chat.linkPreviews.cacheMinutes": {
       label: "مدت نگهداری پیش‌نمایش پیوندهای بیرونی در حافظهٔ نهان (دقیقه)",
       description:
-        "مدتی که هر سازمان پیش‌نمایش دریافتی پیوندهای بیرونی را در حافظهٔ نهان نگه می‌دارد. مقدار 0 ذخیره‌سازی را غیرفعال می‌کند و پیش‌فرض 60 دقیقه است.",
+        "مدت زمان (به دقیقه) که هر سازمان پیش‌نمایش دریافتی پیوندهای بیرونی را در حافظهٔ نهان نگه می‌دارد. مقدار 0 حافظهٔ نهان را غیرفعال می‌کند و مقدار پیش‌فرض 60 دقیقه است.",
     },
     "chat.linkPreviews.personal": {
       label: "پیش‌نمایش پیوندهای بیرونی که می‌فرستم",
@@ -7467,17 +7470,17 @@ export default {
     },
     "chat.notificationPauseMinutes": {
       label: "مدت‌های حالت «مزاحم نشوید» در گپ",
-      description: "مدت‌های ازپیش‌تعیین‌شده به دقیقه برای توقف موقت همهٔ اعلان‌های گپ.",
+      description: "مدت‌های از پیش تعیین‌شده (به دقیقه) برای توقف موقت همهٔ اعلان‌های گپ.",
     },
     "chat.messageStyle": {
       label: "سبک پیام",
       description:
-        "شیوهٔ نمایش پیام‌ها در گپ: google یا slack یا lark، یا گزینه‌های others و own و side و menu و names به‌صورت JSON. اگر تنظیم نشود، از رابط کاربری پیروی می‌کند.",
+        "شیوهٔ نمایش پیام‌ها در گپ: google، slack یا lark، یا تنظیم پنج گزینهٔ others، own، side، menu و names به‌صورت JSON. سبک سازمان پیش‌فرض بخش‌ها و گروه‌ها، و سبک آن‌ها پیش‌فرض اعضایشان است. در صورت تنظیم نشدن، از ظاهر رابط کاربری پیروی می‌کند.",
     },
     "chat.messageStyle.personal": {
       label: "اجازهٔ انتخاب سبک پیام",
       description:
-        "مشخص می‌کند که افراد بتوانند سبک پیام خود را در گپ انتخاب کنند یا نه. بخش یا گروه می‌تواند تصمیمی متفاوت از سازمان بگیرد. در صورت غیرفعال بودن، سبک تعیین‌شده در اینجا اعمال می‌شود و انتخاب‌های شخصی حفظ می‌شوند.",
+        "مشخص می‌کند که اعضا بتوانند سبک پیام خود را در گپ انتخاب کنند یا نه. بخش‌ها و گروه‌ها می‌توانند تنظیمی متفاوت از سازمان داشته باشند. در صورت خاموش بودن، سبک تعیین‌شده در اینجا اعمال می‌شود، اما انتخاب‌های شخصی حفظ می‌شوند و پس از فعال‌سازی دوباره اعمال خواهند شد.",
     },
     "chat.quickReactions": {
       label: "واکنش‌های سریع",
@@ -7502,7 +7505,7 @@ export default {
     "chat.guests.allowed": {
       label: "دسترسی مهمانان به گپ",
       description:
-        "به‌طور پیش‌فرض روشن است. با خاموش کردن آن، همهٔ مهمانان فوراً دسترسی به گپ را از دست می‌دهند و گفتگوهای اعضا حفظ می‌شود. این تنظیم پیش‌فرض گفت‌وگوی خارجی در Google Workspace نیز هست.",
+        "به‌طور پیش‌فرض روشن است. با خاموش کردن آن، همهٔ مهمانان فوراً دسترسی به گپ را از دست می‌دهند و گفتگوهای اعضا حفظ می‌شود. این تنظیم پیش‌فرض گپ خارجی در Google Workspace نیز هست.",
     },
     "chat.guests.whoMayAdd": {
       label: "چه کسانی می‌توانند مهمان اضافه کنند",
@@ -7513,7 +7516,7 @@ export default {
     "chat.guests.domains": {
       label: "دامنه‌های مهمانان",
       description:
-        "دامنه‌های ایمیل مهمانانی که می‌توان افزود، مانند partner.example. اگر خالی بماند همهٔ دامنه‌های مهمانان مورد تأیید سازمان مجاز خواهند بود.",
+        "دامنه‌های ایمیل مجاز برای افزودن مهمان، مانند partner.example. اگر خالی بماند، همهٔ دامنه‌های مهمان مورد تأیید سازمان مجاز خواهند بود.",
     },
     "chat.guests.directMessages": {
       label: "شروع گفتگوی مستقیم توسط مهمانان",
@@ -7526,7 +7529,7 @@ export default {
     "chat.guests.fileRole": {
       label: "بالاترین مجوز مهمانان برای فایل‌های مشترک",
       description: "بالاترین سطح دسترسی مهمانان هنگام اشتراک‌گذاری فایل با گفتگویی که در آن شرکت دارند.",
-      options: { viewer: "بیننده", commenter: "نظر‌دهنده", editor: "ویرایشگر" },
+      options: { viewer: "بیننده", commenter: "نظردهنده", editor: "ویرایشگر" },
     },
     "chat.history.mode": {
       label: "تاریخچهٔ پیام‌ها برای اعضای جدید",
@@ -7582,45 +7585,45 @@ export default {
         "تعداد پیام‌هایی که هر نفر می‌تواند در یک دقیقه بفرستد. مقدار پیش‌فرض 60 است. این مقدار با سقف نوشتن در هر دقیقه در یک فضا در Google Chat API برابر است.",
     },
     "chat.forward.outsideScope": {
-      label: "گفتگوهای مجاز برای بازفرستادن به خارج",
+      label: "گفتگوهای مجاز برای بازارسال به خارج",
       description:
-        "بازفرستادن به خارج را برای همهٔ گفتگوها یا فقط گروه‌ها و فضاهایی که صراحتاً به بخش‌های انتخاب‌شده پیوند دارند مجاز کنید، یا آن را کاملاً ممنوع کنید.",
-      options: { none: "ممنوعیت بازفرستادن", groups: "گفتگوهای بخش‌های انتخاب‌شده", all: "همهٔ گفتگوها" },
+        "بازارسال به خارج را برای همهٔ گفتگوها یا فقط گروه‌ها و فضاهایی که صراحتاً به بخش‌های انتخاب‌شده پیوند دارند مجاز کنید، یا آن را کاملاً ممنوع کنید.",
+      options: { none: "ممنوعیت بازارسال", groups: "گفتگوهای بخش‌های انتخاب‌شده", all: "همهٔ گفتگوها" },
     },
     "chat.forward.allowedDepartments": {
-      label: "بخش‌های مجاز برای بازفرستادن به خارج",
+      label: "بخش‌های مجاز برای بازارسال به خارج",
       description:
-        "شناسه‌های گروه‌های سازمان را وارد کنید. در حالت بخش‌های انتخاب‌شده، فقط گفتگوهای صراحتاً مرتبط با این گروه‌ها اجازهٔ بازفرستادن به خارج دارند. فهرست خالی همه را منع می‌کند.",
+        "شناسه‌های گروه‌های سازمان را وارد کنید. در حالت بخش‌های انتخاب‌شده، فقط گفتگوهای صراحتاً مرتبط با این گروه‌ها اجازهٔ بازارسال به خارج دارند. فهرست خالی همه را منع می‌کند.",
     },
     "chat.forward.roomsWithGuests": {
-      label: "اجازهٔ بازفرستادن به خارج از گفتگوهای دارای مهمان",
+      label: "اجازهٔ بازارسال به خارج از گفتگوهای دارای مهمان",
       description:
-        "اگر خاموش باشد، حتی اعضا هم نمی‌توانند از گفتگویی که مهمان دارد به خارج پیام بازبفرستند. مهمانان هرگز مجاز به بازفرستادن به خارج نیستند.",
+        "اگر خاموش باشد، حتی اعضا هم نمی‌توانند از گفتگویی که مهمان دارد به خارج پیام بازارسال کنند. مهمانان هرگز مجاز به بازارسال به خارج نیستند.",
     },
     "chat.forward.allowedDestinations": {
       label: "مقصدهای خارجی مجاز برای هر گفتگو",
       description:
-        "هر ورودی یک آرایهٔ JSON شامل دو رشته برای شناسهٔ مبدأ و مقصد است. فهرست خالی همه را منع می‌کند. علامت * همهٔ مقصدهای تنظیم‌شده و مجاز طبق سیاست مخاطبانشان را در بر می‌گیرد.",
+        "هر ورودی یک آرایهٔ JSON شامل دو رشته برای شناسهٔ مبدأ و مقصد است. فهرست خالی همه را منع می‌کند. علامت * همهٔ مقصدهای تنظیم‌شده‌ای را شامل می‌شود که طبق سیاست مخاطبان مجاز هستند.",
     },
     "chat.forward.copyTargets": {
       label: "مقصدهای خارجی مجاز برای دریافت نسخهٔ فایل‌ها",
       description:
-        "شناسه‌های مقصد مجاز در فضای کاری را وارد کنید یا برای همهٔ مقصدهای تنظیم‌شده * بگذارید. در صورت خالی بودن، فقط پیوندهای محافظت‌شدهٔ درایو بازفرستاده می‌شوند.",
+        "شناسه‌های مقصد مجاز در فضای کاری را وارد کنید یا برای همهٔ مقصدهای تنظیم‌شده * بگذارید. در صورت خالی بودن، فقط پیوندهای محافظت‌شدهٔ درایو بازارسال می‌شوند.",
     },
     "chat.forward.maxCopyBytes": {
-      label: "حداکثر اندازهٔ نسخهٔ بازفرستاده‌شدهٔ فایل به بایت",
+      label: "حداکثر اندازهٔ نسخهٔ بازارسال‌شدهٔ فایل به بایت",
       description:
-        "با مقدار مثبت می‌توان نسخهٔ فایل‌ها را تا این سقف به مقصدهای انتخاب‌شده فرستاد. با مقدار 0 فقط پیوندها بازفرستاده می‌شوند.",
+        "با مقدار مثبت می‌توان نسخهٔ فایل‌ها را تا این سقف به مقصدهای انتخاب‌شده فرستاد. با مقدار 0 فقط پیوندها بازارسال می‌شوند.",
     },
     "chat.voiceMessages": {
       label: "پیام‌های صوتی",
       description:
-        "ارسال پیام صوتی را مجاز می‌کند. صدا همراه پیام ذخیره می‌شود. با انتخاب مدل گفتار برای chat.voiceMessage، رونوشت به متن پیام تبدیل می‌شود. ورودی صوتی جداگانه با chat.voice تنظیم می‌شود. به‌طور پیش‌فرض روشن است.",
+        "ارسال پیام صوتی را مجاز می‌کند. صدا همراه پیام ذخیره می‌شود. با انتخاب مدل گفتار برای chat.voiceMessage، متن رونویسی‌شده به‌عنوان متن پیام درج می‌شود. ورودی صوتی جداگانه با chat.voice تنظیم می‌شود. به‌طور پیش‌فرض روشن است.",
     },
     "chat.agents.managedMode": {
       label: "حالت مدیریت‌شدهٔ عامل‌های فضاها",
       description:
-        "مدیران می‌توانند حالت مدیریت‌شده را روشن کنند تا عامل بدون اشاره به نامش هم پاسخ دهد و کارها را اجرا کند. اگر خاموش باشد، ابتدا باید عضوی به او اشاره کند.",
+        "مدیران می‌توانند حالت مدیریت‌شده را روشن کنند تا عامل بدون اشاره به نامش هم پاسخ دهد و کارها را اجرا کند. اگر خاموش باشد، ابتدا باید عضوی به آن اشاره کند.",
     },
     "chat.agents.waitSeconds": {
       label: "زمان انتظار پیش از پاسخ خودکار عامل (ثانیه)",
@@ -7636,8 +7639,8 @@ export default {
       description: "تعداد پیام‌هایی که عامل می‌تواند روزانه در یک فضا بدون اشاره به نامش بفرستد.",
     },
     "chat.agents.perThread": {
-      label: "سقف پاسخ‌های خودکار عامل در هر رشته",
-      description: "تعداد دفعاتی که عامل می‌تواند پیش از پیام بعدی یک شخص در همان رشته خودکار پاسخ دهد.",
+      label: "سقف پاسخ‌های خودکار عامل در هر رشتهٔ گفتگو",
+      description: "تعداد دفعاتی که عامل می‌تواند پیش از پیام بعدی یک شخص در همان رشتهٔ گفتگو به‌طور خودکار پاسخ دهد.",
     },
     "chat.agents.digestTime": {
       label: "زمان ایجاد خلاصهٔ فضا",
@@ -7648,13 +7651,14 @@ export default {
       description: "1 دوشنبه و 7 یکشنبه است. مقدار پیش‌فرض اولین روز کاری هفته است.",
     },
     "chat.agents.quietDays": {
-      label: "تعداد روزهای بدون پاسخ تا بسته شدن رشته",
+      label: "تعداد روزهای بدون پاسخ تا بسته شدن رشتهٔ گفتگو",
       description:
-        "پس از این تعداد روز پیاپی بدون پاسخ، رشتهٔ طولانی بسته تلقی می‌شود و عامل در حالت مدیریت‌شده نتیجه را منتشر می‌کند.",
+        "پس از این تعداد روز پیاپی بدون پاسخ، رشتهٔ گفتگوی طولانی بسته تلقی می‌شود و عامل در حالت مدیریت‌شده نتیجه را منتشر می‌کند.",
     },
     "chat.agents.quietReplies": {
-      label: "تعداد پاسخ لازم برای بسته شدن خودکار رشته",
-      description: "فقط رشته‌هایی که دست‌کم این تعداد پاسخ دارند پس از مدتی طولانی بدون پاسخ به‌طور خودکار بسته می‌شوند.",
+      label: "تعداد پاسخ لازم برای بسته شدن خودکار رشتهٔ گفتگو",
+      description:
+        "فقط رشته‌های گفتگویی که دست‌کم این تعداد پاسخ دارند، پس از مدتی طولانی بدون پاسخ به‌طور خودکار بسته می‌شوند.",
     },
     "chat.agents.todoWeeklyTime": {
       label: "زمان انتشار فهرست هفتگی کارهای فضا",
@@ -7672,7 +7676,7 @@ export default {
     "chat.notifications.text": {
       label: "نمایش متن پیام در اعلان‌ها",
       description:
-        "در صورت غیرفعال بودن فقط فرستنده و گفتگو نمایش داده می‌شوند. اعلان‌های فوری تلفن هرگز شامل متن پیام نیستند.",
+        "در صورت غیرفعال بودن، فقط فرستنده و گفتگو نمایش داده می‌شوند. اعلان‌های فوری تلفن هرگز شامل متن پیام نیستند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

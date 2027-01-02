@@ -28,12 +28,12 @@ export default {
     "identity.desktopAccess": {
       label: "允許成員使用電腦版應用程式",
       description:
-        "開啟後，已在網頁登入的成員可連結自己電腦上的電腦版應用程式，應用程式會取得其本人的工作階段。關閉後無法再連結電腦，已連結的應用程式會在下次提出要求時停止運作。",
+        "開啟後，已在網頁登入的成員可連接自己電腦上的電腦版應用程式，應用程式會取得其本人的工作階段。關閉後無法再連接電腦，已連接的應用程式會在下次提出要求時停止運作。",
     },
     "identity.desktopOffer": {
       label: "電腦版應用程式的提示",
-      description: "網頁是否還會向此人推薦電腦版應用程式。只會詢問一次，連結過應用程式的人不會再看到。",
-      options: { open: "尚未回覆", answered: "已回覆", connected: "已連結過電腦版應用程式" },
+      description: "網頁是否還會向此人推薦電腦版應用程式。只會詢問一次，連接過電腦版應用程式的人不會再看到。",
+      options: { open: "尚未回覆", answered: "已回覆", connected: "已連接過電腦版應用程式" },
     },
     "identity.memberCanEditAvatar": {
       label: "允許成員變更自己的個人相片",
@@ -62,11 +62,11 @@ export default {
     "identity.scim.ownsDepartmentTree": {
       label: "由 SCIM 管理部門樹狀結構",
       description:
-        "開啟後若有有效的 SCIM 2.0 佈建權杖，傳入的 SCIM 同步會接管組織部門樹。管理員無法手動建立、編輯、移動或封存部門。",
+        "開啟後若有有效的 SCIM 2.0 佈建權杖，傳入的 SCIM 同步會接管組織部門樹狀結構。管理員無法手動建立、編輯、移動或封存部門。",
     },
     "identity.platform.deliveryRetentionDays": {
       label: "聊天投遞記錄保留天數",
-      description: "此組織保留已簽署的聊天投遞記錄及提及文字的時間。",
+      description: "此組織保留已簽署的聊天投遞記錄及提及文字的天數。",
     },
     "identity.platform.linkLifetimeMinutes": {
       label: "聊天帳戶連結有效期（分鐘）",
@@ -75,7 +75,7 @@ export default {
     "identity.platform.taskInputHours": {
       label: "聊天任務等候回覆的時數",
       description:
-        "在聊天平台提及 Workspace Agent 而建立的任務，等候使用者回答多久才會停止。預設 24 小時，與工作區 Chat 提及相同（automation.mentionInputHours）。Google Chat 應用程式未公布此時限。",
+        "在聊天平台提及工作區智慧助理而建立的任務，等候使用者回答多久才會停止。預設 24 小時，與工作區的即時通訊提及相同（automation.mentionInputHours）。Google Chat 應用程式未公布此時限。",
     },
     "identity.grantDefault": {
       label: "預設授權期限",
@@ -120,7 +120,7 @@ export default {
       options: { any: "所有未被封鎖的應用程式", trusted: "僅限信任的應用程式" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "提及任務的憑證最長效期",
+      label: "提及任務的憑證最長效期（秒）",
       description: "從換取憑證到到期的最長秒數，不得超過存取權杖的一小時效期。",
     },
     "identity.signingKeyRotationDays": {
@@ -132,7 +132,7 @@ export default {
       description: "登入此組織幾小時後必須重新登入。Google Workspace 預設為 14 天（336 小時）。",
     },
     "identity.appSessionMaxHours": {
-      label: "已連結應用程式重新登入間隔（小時）",
+      label: "已連接應用程式重新登入間隔（小時）",
       description:
         "identity.appSessionScope 指定的應用程式到期後須重新登入才能使用或更新權杖，原有授權仍有效。Google Cloud 工作階段控制預設為 16 小時。使用自有憑證的服務帳戶不受影響。",
     },
@@ -243,8 +243,8 @@ export default {
     },
     "identity.desktopOffer": {
       label: "桌面應用程式的提示",
-      description: "網頁是否仍會向此人推薦桌面應用程式。只會詢問一次，連結過應用程式的人不會再看到。",
-      options: { open: "尚未回覆", answered: "已回覆", connected: "已連結過桌面應用程式" },
+      description: "網頁是否仍會向此人推薦桌面應用程式。只會詢問一次，連接過桌面應用程式的人不會再看到。",
+      options: { open: "尚未回覆", answered: "已回覆", connected: "已連接過桌面應用程式" },
     },
     "identity.memberCanEditAvatar": {
       label: "允許成員更改自己的個人相片",
@@ -253,7 +253,7 @@ export default {
     "identity.memberCanEditName": {
       label: "允許成員編輯自己的顯示名稱",
       description:
-        "控制成員能否在個人資料中修改顯示名稱。未設定且機構已啟用 SSO 或 SCIM 佈建時，名稱由機構集中管理，除非管理員明確允許修改。",
+        "控制成員能否在個人資料中修改顯示名稱。未設定且機構已啟用 SSO 或 SCIM 配置時，名稱由機構集中管理，除非管理員明確允許修改。",
     },
     "identity.ownSignIn": {
       label: "允許成員使用工作區密碼或通行密鑰登入",
@@ -273,7 +273,7 @@ export default {
     "identity.scim.ownsDepartmentTree": {
       label: "由 SCIM 管理部門樹",
       description:
-        "開啟後如有有效的 SCIM 2.0 佈建權杖，傳入的 SCIM 同步會接管機構部門樹。管理員無法手動建立、編輯、移動或封存部門。",
+        "開啟後如有有效的 SCIM 2.0 配置權杖，傳入的 SCIM 同步會接管機構部門樹。管理員無法手動建立、編輯、移動或封存部門。",
     },
     "identity.platform.deliveryRetentionDays": {
       label: "聊天傳送記錄保留日數",
@@ -281,12 +281,12 @@ export default {
     },
     "identity.platform.linkLifetimeMinutes": {
       label: "聊天帳戶連結有效期（分鐘）",
-      description: "發言者的一次性確認網址有效期。依 RFC 6749 第 4.1.2 節預設為 10 分鐘。",
+      description: "發言者的一次性確認連結有效期。根據 RFC 6749 第 4.1.2 節預設為 10 分鐘。",
     },
     "identity.platform.taskInputHours": {
-      label: "聊天工作等候回覆的時數",
+      label: "聊天任務等候回覆的時數",
       description:
-        "在聊天平台提及 Workspace Agent 而建立的工作，等候用戶回答多久才會停止。預設 24 小時，與工作區 Chat 提及相同（automation.mentionInputHours）。Google Chat 應用程式未有公佈此時限。",
+        "在聊天平台提及工作區智能助理而建立的任務，等候用戶回答多久才會停止。預設 24 小時，與工作區 Chat 提及相同（automation.mentionInputHours）。Google Chat 應用程式未有公佈此時限。",
     },
     "identity.grantDefault": {
       label: "預設授權期限",
@@ -331,7 +331,7 @@ export default {
       options: { any: "所有未被封鎖的應用程式", trusted: "只限受信任的應用程式" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "提及任務的憑證最長有效期",
+      label: "提及任務的憑證最長有效期（秒）",
       description: "由換取憑證至到期的最長秒數，不可超過存取權杖的一小時有效期。",
     },
     "identity.signingKeyRotationDays": {
@@ -415,9 +415,9 @@ export default {
       description: "開啟後，密碼長度不符合政策的成員須於下次登入時更改密碼。關閉時，政策會在下次設定密碼時生效。",
     },
     "identity.requireEncryptedConnections": {
-      label: "要求使用加密連接（HTTPS）",
+      label: "要求使用加密連線（HTTPS）",
       description:
-        "拒絕未使用 TLS 的登入及 API 請求並說明原因。只有反向代理地址列入 WORKSPACE_TRUSTED_PROXIES 時，才會採信 X-Forwarded-Proto。",
+        "拒絕未使用 TLS 的登入及 API 要求。只有當反向代理地址列入 WORKSPACE_TRUSTED_PROXIES 時，才會信任 X-Forwarded-Proto。",
     },
     "identity.browserRevokeSignInMinutes": {
       label: "撤銷其他瀏覽器存取權前的重新登入時限（分鐘）",
@@ -426,7 +426,7 @@ export default {
   },
   "ja-JP": {
     "identity.defaultAvatarStyle": {
-      label: "メンバーのデフォルトのアバター",
+      label: "メンバーのデフォルトアバター",
       description: "プロフィール写真のないメンバーに表示する画像を選択します。",
       options: { portraits: "3D ポートレート", initials: "名前のイニシャル" },
     },
@@ -450,15 +450,15 @@ export default {
         "新しい認証情報の発行後に古い認証情報を使える最長時間です。切り替え時に短縮のみ可能です。0 で即時失効します。",
     },
     "identity.desktopAccess": {
-      label: "メンバーによるデスクトップ アプリの使用を許可",
+      label: "メンバーによるデスクトップアプリの使用を許可",
       description:
-        "オンにすると、ウェブでログイン中のメンバーが自分のパソコンのデスクトップ アプリを接続でき、アプリはそのメンバーのセッションを取得します。オフにすると、パソコンを接続できなくなり、接続済みのアプリも次のリクエストから利用できなくなります。",
+        "オンにすると、ウェブでログイン中のメンバーが自分のパソコンのデスクトップアプリを接続でき、アプリはそのメンバーのセッションを取得します。オフにすると、パソコンを接続できなくなり、接続済みのアプリも次のリクエストから利用できなくなります。",
     },
     "identity.desktopOffer": {
-      label: "デスクトップ アプリの案内",
+      label: "デスクトップアプリの案内",
       description:
-        "このユーザーにデスクトップ アプリをまだ案内するかどうか。案内は 1 回だけで、アプリを接続したことがある人には表示されません。",
-      options: { open: "未回答", answered: "回答済み", connected: "デスクトップ アプリを接続済み" },
+        "このユーザーにデスクトップアプリを案内するかどうかを設定します。案内は 1 回のみで、アプリを接続したことがあるユーザーには表示されません。",
+      options: { open: "未回答", answered: "回答済み", connected: "デスクトップアプリを接続済み" },
     },
     "identity.memberCanEditAvatar": {
       label: "メンバーによる自分のプロフィール写真の変更を許可",
@@ -501,7 +501,7 @@ export default {
     "identity.platform.taskInputHours": {
       label: "チャットタスクの回答待ち時間（時間）",
       description:
-        "チャットでのメンションから始まった Workspace Agent のタスクが、質問への回答を待って停止するまでの時間です。既定はワークスペースの Chat と同じ 24 時間（automation.mentionInputHours）です。Google Chat アプリはこの値を公開していません。",
+        "チャットでのメンションから始まったワークスペースエージェントのタスクが、質問への回答を待って停止するまでの時間です。既定はワークスペースのチャットと同じ 24 時間（automation.mentionInputHours）です。Google Chat アプリはこの値を公開していません。",
     },
     "identity.grantDefault": {
       label: "許可の既定期間",
@@ -544,7 +544,7 @@ export default {
       label: "メンバーが利用できるアプリ",
       description:
         "any は管理者がブロックしたものを除くすべてのアプリにアカウントへのアクセスを許可できます。trusted は管理者が信頼するアプリに限ります。",
-      options: { any: "ブロックされていないすべてのアプリ", trusted: "信頼できるアプリのみ" },
+      options: { any: "ブロックされていないすべてのアプリ", trusted: "信頼済みアプリのみ" },
     },
     "identity.taskCredentialMaxSeconds": {
       label: "メンションタスクの認証情報の最長有効期間",
@@ -599,7 +599,7 @@ export default {
     "identity.securityKey": {
       label: "ログイン時のセキュリティキー",
       description:
-        "必須にすると、バックアップも同期もできないパスキーが必要です。パスワード、コード、同期済みパスキーは使えません。グループごとに指定できます。会社のログインサービスを利用するメンバーは対象外です。",
+        "必須にすると、バックアップや同期ができないパスキーが必要です。パスワード、確認コード、同期済みパスキーは使用できません。グループごとに指定できます。会社のログインサービスを利用するメンバーは対象外です。",
       options: { required: "必須", optional: "任意" },
     },
     "identity.passwordMinLength": {
@@ -649,7 +649,7 @@ export default {
     "identity.defaultAvatarStyle": {
       label: "기본 구성원 아바타",
       description: "프로필 사진이 없는 구성원에게 표시할 아바타를 선택합니다.",
-      options: { portraits: "3D 인물 사진", initials: "이름 이니셜" },
+      options: { portraits: "3D 인물 아바타", initials: "이름 이니셜" },
     },
     "identity.administratorLinkHours": {
       label: "관리자 발급 복구 링크 유효 기간",
@@ -663,7 +663,7 @@ export default {
     "identity.credentialLockoutSeconds": {
       label: "실패 횟수 초과 후 첫 대기 시간",
       description:
-        "비밀번호, 코드 또는 서비스 계정 인증 정보를 너무 자주 틀리면 로그인을 차단하는 시간(초)입니다. 이후 실패할 때마다 두 배로 늘어나며 최대 15분입니다.",
+        "비밀번호, 인증 코드 또는 서비스 계정 인증 정보를 연속으로 잘못 입력했을 때 로그인을 차단하는 시간(초)입니다. 이후 실패할 때마다 대기 시간이 두 배로 늘어나며 최대 15분까지 적용됩니다.",
     },
     "identity.credentialOverlapHours": {
       label: "서비스 계정 인증 정보 교체 시 중복 유효 기간",
@@ -684,7 +684,7 @@ export default {
     "identity.memberCanEditAvatar": {
       label: "구성원이 자신의 프로필 사진을 변경하도록 허용",
       description:
-        "기본 초상화를 선택하거나 사진(PNG, JPEG, GIF, WebP)을 업로드하거나 조직 기본값으로 복원할 수 있습니다.",
+        "기본 아바타를 선택하거나 사진(PNG, JPEG, GIF, WebP)을 업로드하거나 조직 기본값으로 복원할 수 있습니다.",
     },
     "identity.memberCanEditName": {
       label: "구성원이 자신의 표시 이름을 수정하도록 허용",
@@ -699,7 +699,7 @@ export default {
     "identity.providerBinding": {
       label: "회사 로그인 서비스에 계정 연결",
       description:
-        "address는 회사 서비스로 처음 로그인할 때 확인된 이메일이 일치하는 구성원의 워크스페이스 계정과 파일, 소속을 그대로 사용합니다. off는 연결 없이 새 계정을 만듭니다.",
+        "address를 선택하면 회사 서비스로 처음 로그인할 때 확인된 이메일 주소가 일치하는 구성원의 기존 워크스페이스 계정, 파일 및 소속이 유지됩니다. off를 선택하면 연결하지 않고 새 계정을 만듭니다.",
       options: { off: "연결 안 함", address: "확인된 이메일 주소로 연결" },
     },
     "identity.recoveryLinkMinutes": {
@@ -717,21 +717,21 @@ export default {
     },
     "identity.platform.linkLifetimeMinutes": {
       label: "채팅 계정 연결 링크 유효 시간(분)",
-      description: "발언자의 일회용 확인 주소 유효 시간입니다. RFC 6749 4.1.2절에 따라 기본값은 10분입니다.",
+      description: "사용자의 일회용 확인 링크 유효 시간입니다. RFC 6749 4.1.2절에 따라 기본값은 10분입니다.",
     },
     "identity.platform.taskInputHours": {
       label: "채팅 작업 응답 대기 시간(시간)",
       description:
-        "채팅 플랫폼 멘션으로 시작한 Workspace Agent 작업이 사용자 답변을 기다리다 중지하기까지의 시간입니다. 기본값은 워크스페이스 Chat 멘션과 같은 24시간입니다(automation.mentionInputHours). Google Chat 앱은 이 값을 공개하지 않습니다.",
+        "채팅 플랫폼 멘션으로 시작한 워크스페이스 에이전트 작업이 사용자 답변을 기다리다 중지하기까지의 시간입니다. 기본값은 워크스페이스 채팅 멘션과 같은 24시간입니다(automation.mentionInputHours). Google Chat 앱은 이 값을 공개하지 않습니다.",
     },
     "identity.grantDefault": {
       label: "기본 권한 부여 기간",
-      description: "리소스 액세스 권한을 부여할 때 처음 선택되는 기간입니다.",
+      description: "리소스 액세스 권한을 부여할 때 기본으로 선택되는 기간입니다.",
       options: { once: "한 번", P1D: "1일", P7D: "7일", P30D: "30일", P90D: "90일", until_revoked: "취소할 때까지" },
     },
     "identity.grantMaximum": {
-      label: "기간제 권한의 최대 유효 기간",
-      description: "사용자가 선택할 수 있는 가장 긴 유한 기간입니다.",
+      label: "한시적 권한의 최대 유효 기간",
+      description: "구성원이 선택할 수 있는 최대 한시적 기간입니다.",
       options: { once: "한 번", P1D: "1일", P7D: "7일", P30D: "30일", P90D: "90일" },
     },
     "identity.grantUntilRevoked": {
@@ -740,24 +740,24 @@ export default {
     },
     "identity.grantAppRules": {
       label: "앱별 권한 부여 기간",
-      description: "앱별로 ID, 기본 기간, 기간제 권한의 최대 기간 및 취소 시까지 허용할지 지정합니다.",
+      description: "앱별로 ID, 기본 기간, 한시적 권한의 최대 기간 및 취소 시까지 유지 허용 여부를 지정합니다.",
     },
     "identity.terminalTrustDefault": {
       label: "기본 터미널 신뢰 기간",
       description:
-        "프로그램 로그인에 쓰는 터미널을 신뢰할 때 처음 제안하는 기간입니다(PT1H, PT8H, P1D, P7D). 신뢰하는 동안 사전 확인은 생략하지만 금지된 작업은 계속 차단됩니다.",
+        "프로그램 로그인에 사용하는 터미널을 신뢰할 때 기본으로 제공되는 기간입니다(PT1H, PT8H, P1D, P7D). 신뢰 기간 동안 사전 확인은 생략되지만 금지된 작업은 계속 차단됩니다.",
       options: { PT1H: "1시간", PT8H: "8시간", P1D: "1일", P7D: "7일" },
     },
     "identity.terminalTrustMaximum": {
       label: "최대 터미널 신뢰 기간",
       description:
-        "터미널을 신뢰한 시점부터 최대 기간입니다(PT1H, PT8H, P1D, P7D). 줄이면 기본값도 줄고 기존 신뢰에는 다음 호출부터 적용됩니다. off는 새 신뢰를 막고 기존 신뢰도 모두 종료합니다.",
+        "터미널을 신뢰한 시점부터 적용되는 최대 기간입니다(PT1H, PT8H, P1D, P7D). 상한을 줄이면 기본값도 함께 줄어들며 기존 신뢰는 다음 호출부터 새 기간이 적용됩니다. off를 선택하면 새 신뢰가 차단되고 기존 신뢰도 모두 종료됩니다.",
       options: { PT1H: "1시간", PT8H: "8시간", P1D: "1일", P7D: "7일", off: "사용 안 함" },
     },
     "identity.appAccess": {
       label: "구성원이 사용할 수 있는 앱",
       description:
-        "any는 관리자가 차단한 앱을 제외한 모든 앱에 계정 액세스를 허용합니다. trusted는 관리자가 신뢰하는 앱만 허용합니다.",
+        "any를 선택하면 관리자가 차단한 앱을 제외한 모든 앱에 계정 액세스를 허용합니다. trusted를 선택하면 관리자가 신뢰하도록 지정한 앱만 허용합니다.",
       options: { any: "차단되지 않은 모든 앱", trusted: "신뢰할 수 있는 앱만" },
     },
     "identity.taskCredentialMaxSeconds": {
@@ -782,7 +782,7 @@ export default {
     "identity.appSessionScope": {
       label: "주기적으로 다시 로그인해야 하는 앱",
       description:
-        "administration은 Google Cloud 콘솔 및 도구처럼 관리 권한을 부여한 앱에만 적용됩니다. 나머지는 웹 세션 기간을 따릅니다. all은 모든 앱에 적용되며 신뢰하는 터미널도 기간을 늘리지 않습니다.",
+        "administration을 선택하면 Google Cloud 콘솔 및 도구처럼 관리 권한을 부여한 앱에만 적용되며 나머지 앱은 웹 세션 기간을 따릅니다. all을 선택하면 모든 앱에 적용되며 신뢰하는 터미널을 사용해도 기간이 연장되지 않습니다.",
       options: { administration: "관리 권한을 부여한 앱", all: "모든 앱" },
     },
     "identity.appSessionTrustedExempt": {
@@ -793,7 +793,7 @@ export default {
     "identity.secondStep": {
       label: "로그인 시 2단계 인증",
       description:
-        "필수인 경우 워크스페이스 비밀번호와 인증 앱 코드 또는 패스키가 필요합니다. 미설정자는 다음 로그인 시 먼저 설정해야 합니다. 선택 사항이면 각자 결정하지만 그룹이 요구할 수 있습니다. 회사 로그인 서비스를 사용하는 구성원은 제외됩니다.",
+        "필수로 설정하면 워크스페이스 비밀번호와 인증 앱 코드 또는 패스키가 필요합니다. 아직 설정하지 않은 구성원은 다음 로그인 시 먼저 설정해야 합니다. 선택 사항으로 설정하면 구성원이 직접 선택할 수 있으며, 그룹 설정에 따라 필수로 요구될 수 있습니다. 회사 로그인 서비스를 사용하는 구성원은 제외됩니다.",
       options: { required: "필수", optional: "선택 사항" },
     },
     "identity.secondStepApplies": {
@@ -813,7 +813,7 @@ export default {
     "identity.securityKey": {
       label: "로그인 시 보안 키",
       description:
-        "필수로 설정하면 백업이나 동기화가 불가능한 패스키가 필요합니다. 비밀번호, 코드, 동기화된 패스키로는 부족합니다. 그룹별로 설정할 수 있습니다. 회사 로그인 서비스를 사용하는 구성원은 제외됩니다.",
+        "필수로 설정하면 백업하거나 동기화할 수 없는 보안 키(패스키)가 필요합니다. 비밀번호, 인증 코드 또는 동기화된 패스키로는 요건을 충족할 수 없습니다. 그룹별로 설정할 수 있으며, 회사 로그인 서비스를 사용하는 구성원은 제외됩니다.",
       options: { required: "필수", optional: "선택 사항" },
     },
     "identity.passwordMinLength": {
@@ -878,7 +878,7 @@ export default {
     "identity.credentialLockoutSeconds": {
       label: "Délai initial après trop d’échecs",
       description:
-        "Secondes de blocage après trop d’erreurs de mot de passe, de code ou d’identifiants de compte de service. Chaque nouvel échec double le délai, jusqu’à 15 minutes.",
+        "Durée en secondes du blocage après trop d’erreurs de mot de passe, de code ou d’identifiants de compte de service. Chaque nouvel échec double le délai, jusqu’à 15 minutes.",
     },
     "identity.credentialOverlapHours": {
       label: "Chevauchement des identifiants d’un compte de service",
@@ -893,7 +893,7 @@ export default {
     "identity.desktopOffer": {
       label: "Proposition de l’application de bureau",
       description:
-        "Indique si la page propose encore l’application de bureau à cette personne. Elle ne le fait qu’une fois, et jamais à qui a déjà connecté l’application.",
+        "Indique si la page propose encore l’application de bureau à cette personne. Elle ne le fait qu’une fois, et jamais aux personnes qui ont déjà connecté l’application.",
       options: { open: "Sans réponse", answered: "Réponse donnée", connected: "Application de bureau déjà connectée" },
     },
     "identity.memberCanEditAvatar": {
@@ -909,7 +909,7 @@ export default {
     "identity.ownSignIn": {
       label: "Autoriser la connexion par mot de passe ou clé d’accès de l’espace de travail",
       description:
-        "Si désactivé, seuls les comptes liés au service de connexion de l’entreprise doivent passer par ce service. Le mot de passe et la clé d’accès de l’espace sont refusés avec une explication.",
+        "Si désactivé, les comptes liés au service de connexion de l’entreprise doivent obligatoirement passer par ce service. Le mot de passe et la clé d’accès de l’espace de travail sont alors refusés avec une explication. Les comptes non liés ne sont pas concernés.",
     },
     "identity.providerBinding": {
       label: "Associer les comptes au service de connexion de l’entreprise",
@@ -938,7 +938,7 @@ export default {
     "identity.platform.taskInputHours": {
       label: "Attente d’une réponse à une tâche de chat (heures)",
       description:
-        "Délai avant l’arrêt d’une tâche Workspace Agent lancée par une mention sur une plateforme de chat et en attente de réponse. Par défaut 24 h comme dans Chat (automation.mentionInputHours). Les applications Google Chat ne publient pas cette durée.",
+        "Délai avant l’arrêt d’une tâche de l’agent de l’espace de travail lancée par une mention sur une plateforme de chat et en attente de réponse. Par défaut 24 h comme dans Chat (automation.mentionInputHours). Les applications Google Chat ne publient pas cette durée.",
     },
     "identity.grantDefault": {
       label: "Durée d’autorisation par défaut",
@@ -995,9 +995,9 @@ export default {
         "Nombre de jours de signature des jetons ID par clé. La suivante est publiée une heure à l’avance. L’ancienne reste publiée pour vérifier les jetons signés.",
     },
     "identity.sessionMaxHours": {
-      label: "Durée maximale d’une session",
+      label: "Durée maximale d’une session (heures)",
       description:
-        "Heures avant de devoir se reconnecter à cette organisation. La valeur par défaut de Google Workspace est de 14 jours (336 heures).",
+        "Nombre d’heures avant de devoir se reconnecter à cette organisation. La valeur par défaut de Google Workspace est de 14 jours (336 heures).",
     },
     "identity.appSessionMaxHours": {
       label: "Délai de reconnexion des applications associées (heures)",
@@ -1011,14 +1011,14 @@ export default {
       options: { administration: "Applications dotées de droits d’administration", all: "Toutes les applications" },
     },
     "identity.appSessionTrustedExempt": {
-      label: "Dispenser les applications de confiance de reconnexion",
+      label: "Exempter les applications de confiance de reconnexion",
       description:
         "Comme dans Google Cloud, les applications déclarées fiables par les administrateurs dans le contrôle d’accès restent utilisables jusqu’à la fin de l’autorisation. Désactivé par défaut.",
     },
     "identity.secondStep": {
       label: "Validation en deux étapes à la connexion",
       description:
-        "Si obligatoire, utilisez le mot de passe de l’espace et un code d’application d’authentification, ou une clé d’accès. Configurez cette étape dès la prochaine connexion. Si facultative, chacun choisit, sauf exigence d’un groupe. Les membres utilisant le service de connexion de l’entreprise ne sont pas concernés.",
+        "Si obligatoire, les membres utilisant le mot de passe de l’espace de travail doivent fournir un code d’application d’authentification ou utiliser une clé d’accès, et configurer cette étape dès leur prochaine connexion si ce n’est pas encore fait. Des groupes peuvent l’exiger séparément. Les membres qui utilisent le service de connexion de l’entreprise ne sont pas concernés.",
       options: { required: "Obligatoire", optional: "Facultatif" },
     },
     "identity.secondStepApplies": {
@@ -1027,13 +1027,13 @@ export default {
         "Activé par défaut. Comme dans Google Workspace, la désactivation dans un seul groupe dispense ses membres même si l’organisation exige cette étape. Les clés de sécurité imposées par un groupe restent obligatoires.",
     },
     "identity.secondStepFrom": {
-      label: "Date d’obligation de la validation en deux étapes",
+      label: "Date d’entrée en vigueur de la validation en deux étapes",
       description: "Date d’effet au format YYYY-MM-DD. Application immédiate si la date est absente ou incorrecte.",
     },
     "identity.secondStepEnrollmentDays": {
       label: "Jours accordés aux nouveaux membres pour activer la validation en deux étapes",
       description:
-        "Jours après création du compte où la connexion sans deuxième étape ni clé de sécurité permet de les configurer. Comme dans Google Workspace, 0 par défaut, sans délai.",
+        "Nombre de jours après la création du compte pendant lesquels la connexion sans deuxième étape ni clé de sécurité reste autorisée pour les configurer. Comme dans Google Workspace, 0 par défaut (aucun délai de grâce).",
     },
     "identity.securityKey": {
       label: "Clé de sécurité à la connexion",
@@ -1044,11 +1044,12 @@ export default {
     "identity.passwordMinLength": {
       label: "Longueur minimale du mot de passe",
       description:
-        "Nombre minimal de caractères des mots de passe de l’espace de l’organisation. Par défaut 8, comme dans Google Workspace, réglable jusqu’à 100.",
+        "Nombre minimal de caractères des mots de passe de l’espace de travail de l’organisation. Par défaut 8, comme dans Google Workspace, réglable jusqu’à 100.",
     },
     "identity.passwordMaxLength": {
       label: "Longueur maximale du mot de passe",
-      description: "Nombre maximal de caractères des mots de passe de l’espace de l’organisation. Par défaut 128.",
+      description:
+        "Nombre maximal de caractères des mots de passe de l’espace de travail de l’organisation. Par défaut 128.",
     },
     "identity.passwordStrong": {
       label: "Exiger des mots de passe robustes",
@@ -1068,7 +1069,7 @@ export default {
     "identity.passwordExpiryDays": {
       label: "Validité du mot de passe en jours",
       description:
-        "Jours depuis la définition du mot de passe avant d’imposer son changement à la prochaine connexion. Comme dans Google Workspace, 0 par défaut, sans expiration.",
+        "Nombre de jours depuis la définition du mot de passe avant d’imposer son renouvellement à la prochaine connexion. Comme dans Google Workspace, 0 par défaut (aucune expiration).",
     },
     "identity.passwordEnforceNextSignIn": {
       label: "Appliquer la règle de mot de passe à la prochaine connexion",
@@ -1083,7 +1084,7 @@ export default {
     "identity.browserRevokeSignInMinutes": {
       label: "Délai de reconnexion pour révoquer un navigateur (minutes)",
       description:
-        "Minutes après connexion pendant lesquelles il est possible de révoquer l’accès d’un autre navigateur. Au-delà, reconnectez-vous d’abord.",
+        "Nombre de minutes après la connexion pendant lesquelles il est possible de révoquer l’accès d’un autre navigateur. Au-delà, vous devrez d’abord vous reconnecter.",
     },
   },
   "de-DE": {
@@ -1109,18 +1110,18 @@ export default {
     "identity.credentialOverlapHours": {
       label: "Übergangszeit beim Wechsel der Dienstkonto-Zugangsdaten",
       description:
-        "Wie viele Stunden alte Zugangsdaten nach Ausgabe neuer Daten höchstens gelten. Beim Wechsel lässt sich die Frist nur verkürzen. 0 macht sie sofort ungültig.",
+        "Wie viele Stunden alte Zugangsdaten nach Ausgabe neuer Zugangsdaten höchstens gültig bleiben. Beim Wechsel lässt sich die Frist nur verkürzen; 0 bedeutet sofort ungültig.",
     },
     "identity.desktopAccess": {
       label: "Mitgliedern erlauben, die Desktop-App zu nutzen",
       description:
-        "Ist die Option aktiv, können im Web angemeldete Mitglieder die Desktop-App auf ihrem Computer verbinden, die dann eine Sitzung in ihrem Namen erhält. Ist sie aus, kann kein Computer verbunden werden und bereits verbundene Apps funktionieren ab der nächsten Anfrage nicht mehr.",
+        "Ist diese Option aktiv, können im Web angemeldete Mitglieder die Desktop-App auf ihrem Computer verbinden, die dann eine Sitzung in ihrem Namen erhält. Ist sie deaktiviert, kann kein Computer verbunden werden und bereits verbundene Apps funktionieren ab der nächsten Anfrage nicht mehr.",
     },
     "identity.desktopOffer": {
       label: "Hinweis auf die Desktop-App",
       description:
-        "Ob die Seite dieser Person die Desktop-App noch anbietet. Sie fragt nur einmal und niemanden, der die App schon verbunden hat.",
-      options: { open: "Nicht beantwortet", answered: "Beantwortet", connected: "Desktop-App schon verbunden" },
+        "Legt fest, ob die Web-App dieser Person die Desktop-App noch empfiehlt. Die Abfrage erscheint nur einmal und nie für Personen, die die App bereits verbunden haben.",
+      options: { open: "Nicht beantwortet", answered: "Beantwortet", connected: "Desktop-App bereits verbunden" },
     },
     "identity.memberCanEditAvatar": {
       label: "Mitgliedern erlauben, ihr Profilbild zu ändern",
@@ -1130,12 +1131,12 @@ export default {
     "identity.memberCanEditName": {
       label: "Mitgliedern erlauben, ihren Anzeigenamen zu ändern",
       description:
-        "Erlaubt Namensänderungen im Profil. Bei aktivem SSO oder aktiver SCIM-Bereitstellung bleiben Namen zentral verwaltet, bis ein Administrator Änderungen ausdrücklich erlaubt.",
+        "Erlaubt Namensänderungen im Profil. Bei aktivem SSO oder aktiver SCIM-Bereitstellung bleiben Namen zentral verwaltet, sofern ein Administrator Änderungen nicht ausdrücklich erlaubt.",
     },
     "identity.ownSignIn": {
       label: "Anmeldung mit Arbeitsbereichspasswort oder Passkey erlauben",
       description:
-        "Ist die Option aus, müssen verknüpfte Konten den Anmeldedienst des Unternehmens nutzen. Passwort und Passkey des Arbeitsbereichs werden mit Begründung abgelehnt. Andere Konten sind nicht betroffen.",
+        "Ist die Option deaktiviert, müssen verknüpfte Konten den Anmeldedienst des Unternehmens nutzen. Passwort und Passkey des Arbeitsbereichs werden mit Begründung abgelehnt. Unverknüpfte Konten sind nicht betroffen.",
     },
     "identity.providerBinding": {
       label: "Konten mit dem Anmeldedienst des Unternehmens verknüpfen",
@@ -1150,7 +1151,7 @@ export default {
     "identity.scim.ownsDepartmentTree": {
       label: "Abteilungsstruktur mit SCIM verwalten",
       description:
-        "Mit aktivem SCIM 2.0-Bereitstellungstoken verwaltet die eingehende SCIM-Synchronisierung den Abteilungsbaum. Administratoren können Abteilungen dann nicht manuell erstellen, bearbeiten, verschieben oder archivieren.",
+        "Mit aktivem Bereitstellungstoken für SCIM 2.0 verwaltet die eingehende SCIM-Synchronisierung die Abteilungsstruktur. Administratoren können Abteilungen dann nicht manuell erstellen, bearbeiten, verschieben oder archivieren.",
     },
     "identity.platform.deliveryRetentionDays": {
       label: "Aufbewahrungsdauer von Chatzustellungen in Tagen",
@@ -1158,18 +1159,18 @@ export default {
         "Wie lange signierte Chatzustellungen und ihre Erwähnungstexte für diese Organisation gespeichert bleiben.",
     },
     "identity.platform.linkLifetimeMinutes": {
-      label: "Gültigkeit des Chat-Kontolinks in Minuten",
+      label: "Gültigkeit des Verknüpfungslinks für Chatkonten in Minuten",
       description:
-        "Gültigkeit der einmaligen Bestätigungsadresse für den Absender. Standardmäßig 10 Minuten gemäß RFC 6749 Abschnitt 4.1.2.",
+        "Gültigkeit des einmaligen Bestätigungslinks für den Absender. Standardmäßig 10 Minuten gemäß RFC 6749 Abschnitt 4.1.2.",
     },
     "identity.platform.taskInputHours": {
       label: "Wartezeit auf Antworten bei Chataufgaben in Stunden",
       description:
-        "So lange wartet eine per Chat-Erwähnung gestartete Aufgabe von Workspace Agent auf die Antwort der Person, bevor sie endet. Standard 24 Stunden wie in Chat (automation.mentionInputHours). Google Chat-Apps veröffentlichen dazu keinen Wert.",
+        "So lange wartet eine per Chat-Erwähnung gestartete Aufgabe des Arbeitsbereich-Agenten auf die Antwort der Person, bevor sie endet. Standardmäßig 24 Stunden wie in Chat (automation.mentionInputHours). Google Chat-Apps veröffentlichen dazu keinen Wert.",
     },
     "identity.grantDefault": {
       label: "Standarddauer einer Berechtigung",
-      description: "Vorausgewählte Dauer für Zugriff auf eine Ressource.",
+      description: "Vorausgewählte Dauer für den Zugriff auf eine Ressource.",
       options: {
         once: "Einmal",
         P1D: "1 Tag",
@@ -1196,13 +1197,13 @@ export default {
     "identity.terminalTrustDefault": {
       label: "Standarddauer des Vertrauens in ein Terminal",
       description:
-        "Vorgeschlagene Vertrauensdauer für das Terminal der Programmanmeldung (PT1H, PT8H, P1D, P7D). Währenddessen entfallen Rückfragen. Verbotene Aktionen bleiben gesperrt.",
+        "Standardmäßig vorgeschlagene Vertrauensdauer bei der Anmeldung über ein Terminal (PT1H, PT8H, P1D, P7D). Während dieser Zeit entfallen Rückfragen; verbotene Aktionen bleiben gesperrt.",
       options: { PT1H: "1 Stunde", PT8H: "8 Stunden", P1D: "1 Tag", P7D: "7 Tage" },
     },
     "identity.terminalTrustMaximum": {
       label: "Maximale Vertrauensdauer für Terminals",
       description:
-        "Höchstdauer ab Vertrauensbeginn (PT1H, PT8H, P1D, P7D). Eine Kürzung begrenzt auch den Standard und ab dem nächsten Aufruf bestehende Zusagen. off verhindert neue und beendet alle bestehenden Zusagen.",
+        "Höchstdauer ab Beginn des Vertrauens (PT1H, PT8H, P1D, P7D). Eine Verkürzung begrenzt auch den Standardwert sowie bestehende Freigaben ab dem nächsten Aufruf. Die Option off verhindert neue Freigaben und beendet alle bestehenden.",
       options: { PT1H: "1 Stunde", PT8H: "8 Stunden", P1D: "1 Tag", P7D: "7 Tage", off: "Aus" },
     },
     "identity.appAccess": {
@@ -1212,7 +1213,7 @@ export default {
       options: { any: "Alle nicht gesperrten Apps", trusted: "Nur vertrauenswürdige Apps" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "Maximale Gültigkeit der Zugangsdaten für Erwähnungsaufgaben",
+      label: "Maximale Gültigkeit der Zugangsdaten für Erwähnungsaufgaben (Sekunden)",
       description:
         "Höchstdauer in Sekunden vom Austausch bis zum Ablauf, begrenzt auf die einstündige Gültigkeit des Zugriffstokens.",
     },
@@ -1222,7 +1223,7 @@ export default {
         "Tage, an denen ein Schlüssel ID-Tokens signiert. Der neue wird eine Stunde im Voraus veröffentlicht. Der alte bleibt zur Prüfung signierter Tokens verfügbar.",
     },
     "identity.sessionMaxHours": {
-      label: "Maximale Sitzungsdauer",
+      label: "Maximale Sitzungsdauer (Stunden)",
       description:
         "Stunden bis zur erneuten Anmeldung in dieser Organisation. Bei Google Workspace sind 14 Tage (336 Stunden) voreingestellt.",
     },
@@ -1234,7 +1235,7 @@ export default {
     "identity.appSessionScope": {
       label: "Apps mit regelmäßiger Neuanmeldung",
       description:
-        "Bei administration gilt die Frist wie bei Konsole und Tools von Google Cloud nur für Apps mit Verwaltungsrechten. Sonst gilt die Websitzung. Bei all gilt sie für alle Apps, auch vertrauenswürdige Terminals ohne Verlängerung.",
+        "Bei administration gilt die Frist wie bei Konsole und Tools von Google Cloud nur für Apps mit Verwaltungsrechten. Für andere Apps gilt die Dauer der Websitzung. Bei all gilt sie für alle Apps; vertrauenswürdige Terminals verlängern die Sitzungsdauer nicht.",
       options: { administration: "Apps mit Verwaltungsrechten", all: "Alle Apps" },
     },
     "identity.appSessionTrustedExempt": {
@@ -1245,13 +1246,13 @@ export default {
     "identity.secondStep": {
       label: "Bestätigung in zwei Schritten bei der Anmeldung",
       description:
-        "Bei Pflicht gelten Arbeitsbereichspasswort plus Code aus der Authenticator-App oder ein Passkey. Fehlende Einrichtung ist bei der nächsten Anmeldung nachzuholen. Sonst entscheidet jede Person, sofern keine Gruppe die Prüfung verlangt. Mitglieder, die den Anmeldedienst des Unternehmens nutzen, sind ausgenommen.",
+        "Ist dies erforderlich, benötigen Mitglieder neben dem Arbeitsbereichspasswort einen Code aus der Authenticator-App oder einen Passkey. Eine fehlende Einrichtung muss bei der nächsten Anmeldung nachgeholt werden. Ist die Option optional, entscheidet jede Person selbst, sofern keine Gruppe die Prüfung verlangt. Mitglieder, die den Anmeldedienst des Unternehmens nutzen, sind ausgenommen.",
       options: { required: "Erforderlich", optional: "Optional" },
     },
     "identity.secondStepApplies": {
       label: "Bestätigung in zwei Schritten für diese Gruppe",
       description:
-        "Standardmäßig ein. Wie bei Google Workspace befreit die Deaktivierung in einer Gruppe deren Mitglieder auch bei Organisationspflicht. Von Gruppen vorgeschriebene Sicherheitsschlüssel bleiben erforderlich.",
+        "Standardmäßig aktiviert. Wie bei Google Workspace befreit das Deaktivieren in einer Gruppe deren Mitglieder selbst bei Organisationspflicht von dieser Anforderung. Von Gruppen vorgeschriebene Sicherheitsschlüssel bleiben erforderlich.",
     },
     "identity.secondStepFrom": {
       label: "Bestätigung in zwei Schritten erforderlich ab",
@@ -1265,7 +1266,7 @@ export default {
     "identity.securityKey": {
       label: "Sicherheitsschlüssel bei der Anmeldung",
       description:
-        "Bei Pflicht muss der Passkey von Sicherung und Synchronisierung ausgeschlossen sein. Passwort, Code oder synchronisierter Passkey reichen nicht aus. Pro Gruppe einstellbar. Mitglieder, die den Anmeldedienst des Unternehmens nutzen, sind ausgenommen.",
+        "Ist dies erforderlich, muss ein Passkey verwendet werden, der von Sicherung und Synchronisierung ausgeschlossen ist. Passwort, Code oder synchronisierter Passkey reichen nicht aus. Pro Gruppe einstellbar. Mitglieder, die den Anmeldedienst des Unternehmens nutzen, sind ausgenommen.",
       options: { required: "Erforderlich", optional: "Optional" },
     },
     "identity.passwordMinLength": {
@@ -1362,12 +1363,12 @@ export default {
     "identity.ownSignIn": {
       label: "Permitir el acceso con contraseña o llave de acceso del espacio de trabajo",
       description:
-        "Si se desactiva, las cuentas vinculadas al servicio de acceso de la empresa solo pueden entrar por él. Se explica el rechazo de la contraseña o llave del espacio. Las demás cuentas no cambian.",
+        "Si se desactiva, las cuentas vinculadas al servicio de acceso de la empresa solo pueden entrar a través de él: la contraseña o llave de acceso del espacio de trabajo se rechaza indicando el motivo. Las cuentas no vinculadas no se ven afectadas.",
     },
     "identity.providerBinding": {
       label: "Vincular cuentas al servicio de acceso de la empresa",
       description:
-        "Con address, si el correo verificado coincide al acceder por primera vez desde la empresa, se usa la cuenta del miembro con sus archivos y pertenencias. Con off se crea una cuenta sin vincularla.",
+        "Con address, si el correo verificado coincide con la cuenta de un miembro al acceder por primera vez desde el servicio de la empresa, esa identidad pasa a ser dicha cuenta y conserva sus archivos y membresías. Con off no se vinculan y se crea una cuenta nueva.",
       options: { off: "No vincular", address: "Vincular por correo verificado" },
     },
     "identity.recoveryLinkMinutes": {
@@ -1392,7 +1393,7 @@ export default {
     "identity.platform.taskInputHours": {
       label: "Horas de espera de respuesta de una tarea de chat",
       description:
-        "Tiempo que una tarea de Workspace Agent iniciada por una mención en un chat espera la respuesta del usuario antes de detenerse. Por defecto 24 horas como en Chat (automation.mentionInputHours). Las apps de Google Chat no publican este dato.",
+        "Tiempo que una tarea del Agente del espacio de trabajo iniciada por una mención en un chat espera la respuesta del usuario antes de detenerse. Por defecto 24 horas como en Chat (automation.mentionInputHours). Las aplicaciones de Google Chat no publican este dato.",
     },
     "identity.grantDefault": {
       label: "Duración predeterminada del permiso",
@@ -1408,7 +1409,7 @@ export default {
     },
     "identity.grantMaximum": {
       label: "Duración máxima de un permiso temporal",
-      description: "Plazo limitado más largo que se puede elegir.",
+      description: "Duración máxima que los miembros pueden elegir para un permiso temporal.",
       options: { once: "Una vez", P1D: "1 día", P7D: "7 días", P30D: "30 días", P90D: "90 días" },
     },
     "identity.grantUntilRevoked": {
@@ -1435,7 +1436,7 @@ export default {
     "identity.appAccess": {
       label: "Aplicaciones permitidas",
       description:
-        "any permite dar acceso a la cuenta a cualquier app no bloqueada por los administradores. trusted lo limita a las que consideran de confianza.",
+        "any permite dar acceso a la cuenta a cualquier aplicación no bloqueada por los administradores. trusted lo limita a las que consideran de confianza.",
       options: { any: "Todas las aplicaciones no bloqueadas", trusted: "Solo aplicaciones de confianza" },
     },
     "identity.taskCredentialMaxSeconds": {
@@ -1467,12 +1468,12 @@ export default {
     "identity.appSessionTrustedExempt": {
       label: "Eximir a las apps de confianza de volver a iniciar sesión",
       description:
-        "Como en Google Cloud, las apps marcadas como fiables por los administradores en el control de acceso se usan hasta que termina la autorización. Desactivado de forma predeterminada.",
+        "Como en Google Cloud, las apps marcadas como de confianza por los administradores en el control de acceso se usan hasta que termina la autorización. Desactivado de forma predeterminada.",
     },
     "identity.secondStep": {
       label: "Verificación en dos pasos al iniciar sesión",
       description:
-        "Si es obligatoria, se requiere contraseña del espacio y código de la app de autenticación, o una llave de acceso. Debe configurarse al iniciar sesión de nuevo. Si es opcional, cada persona decide salvo que un grupo la exija. No afecta a quienes usan el servicio de acceso de la empresa.",
+        "Si es obligatoria, los miembros que usen la contraseña del espacio de trabajo necesitarán también un código de la aplicación de autenticación o una llave de acceso; quienes aún no la hayan configurado deberán hacerlo en su próximo inicio de sesión. Los grupos pueden exigirla por separado. No afecta a quienes usan el servicio de acceso de la empresa.",
       options: { required: "Obligatorio", optional: "Opcional" },
     },
     "identity.secondStepApplies": {
@@ -1498,11 +1499,12 @@ export default {
     "identity.passwordMinLength": {
       label: "Longitud mínima de la contraseña",
       description:
-        "Mínimo de caracteres de las contraseñas del espacio de la organización. Por defecto 8, como en Google Workspace, configurable hasta 100.",
+        "Número mínimo de caracteres de las contraseñas del espacio de trabajo de esta organización. El valor predeterminado es 8, como en Google Workspace, y se puede configurar hasta 100.",
     },
     "identity.passwordMaxLength": {
       label: "Longitud máxima de la contraseña",
-      description: "Máximo de caracteres de las contraseñas del espacio de la organización. Por defecto 128.",
+      description:
+        "Número máximo de caracteres de las contraseñas del espacio de trabajo de esta organización. El valor predeterminado es 128.",
     },
     "identity.passwordStrong": {
       label: "Exigir contraseñas seguras",
@@ -1527,17 +1529,17 @@ export default {
     "identity.passwordEnforceNextSignIn": {
       label: "Aplicar la política de contraseñas en el siguiente inicio de sesión",
       description:
-        "Si se activa, quien tenga una contraseña de longitud no válida deberá cambiarla al volver a iniciar sesión. Si no, se aplica a la próxima contraseña que elija.",
+        "Si se activa, los miembros cuya contraseña actual no cumpla la longitud exigida deberán cambiarla en su próximo inicio de sesión. Si se desactiva, la política se aplica la próxima vez que se cambie la contraseña.",
     },
     "identity.requireEncryptedConnections": {
       label: "Exigir conexiones cifradas (HTTPS)",
       description:
-        "Rechaza accesos y llamadas API sin TLS e indica el motivo. Solo se acepta X-Forwarded-Proto si la dirección del proxy inverso figura en WORKSPACE_TRUSTED_PROXIES.",
+        "Rechaza inicios de sesión y llamadas a la API sin TLS e indica el motivo. Solo se acepta X-Forwarded-Proto si la dirección del proxy inverso figura en WORKSPACE_TRUSTED_PROXIES.",
     },
     "identity.browserRevokeSignInMinutes": {
       label: "Plazo para volver a iniciar sesión antes de revocar un navegador (minutos)",
       description:
-        "Minutos tras iniciar sesión para revocar el acceso de otro navegador. Después hay que volver a iniciar sesión primero.",
+        "Minutos tras iniciar sesión durante los que puedes revocar el acceso de otro navegador. Transcurrido ese plazo, es necesario volver a iniciar sesión antes.",
     },
   },
   "ca-ES": {
@@ -1589,12 +1591,12 @@ export default {
     "identity.ownSignIn": {
       label: "Permet iniciar la sessió amb la contrasenya o la clau d’accés de l’espai de treball",
       description:
-        "Si es desactiva, els comptes vinculats al servei d’accés de l’empresa només hi poden entrar per aquest servei. S’explica per què es rebutgen la contrasenya i la clau de l’espai. La resta de comptes no canvien.",
+        "Si es desactiva, els comptes vinculats al servei d’accés de l’empresa només poden entrar-hi a través d’aquest servei: es rebutgen la contrasenya i la clau d’accés de l’espai de treball i se n’indica el motiu. La resta de comptes no canvien.",
     },
     "identity.providerBinding": {
       label: "Vincula els comptes al servei d’accés de l’empresa",
       description:
-        "Amb address, si el correu verificat coincideix en el primer accés des de l’empresa, s’utilitza el compte del membre amb els fitxers i les pertinences. Amb off es crea un compte sense vincular.",
+        "Amb address, si el correu verificat coincideix en el primer accés des de l’empresa, s’utilitza el compte del membre i se’n conserven els fitxers i la condició de membre. Amb off es crea un compte sense vincular.",
       options: { off: "No vinculis", address: "Vincula per correu verificat" },
     },
     "identity.recoveryLinkMinutes": {
@@ -1609,23 +1611,23 @@ export default {
     "identity.platform.deliveryRetentionDays": {
       label: "Dies de conservació dels lliuraments de xat",
       description:
-        "Quant de temps es desen els lliuraments signats del xat i el text de les mencions d’aquesta organització.",
+        "Nombre de dies que es conserven els lliuraments signats del xat i el text de les mencions d’aquesta organització.",
     },
     "identity.platform.linkLifetimeMinutes": {
-      label: "Validesa de l’enllaç per vincular el xat (minuts)",
+      label: "Validesa de l’enllaç per vincular el compte de xat (minuts)",
       description:
         "Validesa de l’enllaç de confirmació d’un sol ús de qui escriu. Per defecte 10 minuts segons RFC 6749, secció 4.1.2.",
     },
     "identity.platform.taskInputHours": {
       label: "Hores d’espera de resposta d’una tasca de xat",
       description:
-        "Temps que una tasca de Workspace Agent iniciada per una menció en un xat espera la resposta abans d’aturar-se. Per defecte 24 hores com a Chat (automation.mentionInputHours). Les aplicacions de Google Chat no publiquen aquesta dada.",
+        "Temps que una tasca de l’Agent de l’espai de treball iniciada per una menció en un xat espera la resposta abans d’aturar-se. Per defecte 24 hores com a Xat (automation.mentionInputHours). Les aplicacions de Google Chat no publiquen aquesta dada.",
     },
     "identity.grantDefault": {
       label: "Durada predeterminada del permís",
       description: "Durada preseleccionada en donar accés a un recurs.",
       options: {
-        once: "Una vegada",
+        once: "Només una vegada",
         P1D: "1 dia",
         P7D: "7 dies",
         P30D: "30 dies",
@@ -1640,7 +1642,7 @@ export default {
     },
     "identity.grantUntilRevoked": {
       label: "Permet permisos fins que es revoquin",
-      description: "Ofereix permisos sense límit de temps.",
+      description: "Permet concedir permisos d’accés sense data de caducitat.",
     },
     "identity.grantAppRules": {
       label: "Durada dels permisos per aplicació",
@@ -1650,7 +1652,7 @@ export default {
     "identity.terminalTrustDefault": {
       label: "Durada predeterminada de confiança en un terminal",
       description:
-        "Termini inicial de confiança en el terminal des d’on s’inicia sessió en un programa (PT1H, PT8H, P1D, P7D). S’ometen les confirmacions, però es mantenen les prohibicions.",
+        "Termini inicial de confiança en el terminal des d’on s’inicia la sessió en un programa (PT1H, PT8H, P1D, P7D). S’ometen les confirmacions, però es mantenen les prohibicions.",
       options: { PT1H: "1 hora", PT8H: "8 hores", P1D: "1 dia", P7D: "7 dies" },
     },
     "identity.terminalTrustMaximum": {
@@ -1673,7 +1675,7 @@ export default {
     "identity.signingKeyRotationDays": {
       label: "Rotació de la clau de signatura dels testimonis d’ID (dies)",
       description:
-        "Dies que es firmen testimonis d’ID amb una clau. La nova es publica una hora abans i l’anterior continua publicada per verificar els testimonis ja signats.",
+        "Dies que es signen testimonis d’ID amb una clau. La nova es publica una hora abans i l’anterior continua publicada per verificar els testimonis ja signats.",
     },
     "identity.sessionMaxHours": {
       label: "Durada màxima de la sessió",
@@ -1699,7 +1701,7 @@ export default {
     "identity.secondStep": {
       label: "Verificació en dos passos en iniciar la sessió",
       description:
-        "Si és obligatòria, cal la contrasenya de l’espai i el codi de l’aplicació d’autenticació, o una clau d’accés. Cal configurar-la en tornar a iniciar la sessió. Si és opcional, cadascú decideix tret que un grup l’exigeixi. No afecta qui utilitza el servei d’accés de l’empresa.",
+        "Si és obligatòria, cal la contrasenya de l’espai de treball i el codi de l’aplicació d’autenticació, o una clau d’accés. Cal configurar-la en tornar a iniciar la sessió. Si és opcional, cadascú decideix tret que un grup l’exigeixi. No afecta qui utilitza el servei d’accés de l’empresa.",
       options: { required: "Obligatori", optional: "Opcional" },
     },
     "identity.secondStepApplies": {
@@ -1725,11 +1727,11 @@ export default {
     "identity.passwordMinLength": {
       label: "Longitud mínima de la contrasenya",
       description:
-        "Mínim de caràcters de les contrasenyes de l’espai de l’organització. Per defecte 8, com a Google Workspace, configurable fins a 100.",
+        "Mínim de caràcters de les contrasenyes de l’espai de treball de l’organització. Per defecte 8, com a Google Workspace, configurable fins a 100.",
     },
     "identity.passwordMaxLength": {
       label: "Longitud màxima de la contrasenya",
-      description: "Màxim de caràcters de les contrasenyes de l’espai de l’organització. Per defecte 128.",
+      description: "Màxim de caràcters de les contrasenyes de l’espai de treball de l’organització. Per defecte 128.",
     },
     "identity.passwordStrong": {
       label: "Exigeix contrasenyes segures",
@@ -1759,7 +1761,7 @@ export default {
     "identity.requireEncryptedConnections": {
       label: "Exigeix connexions xifrades (HTTPS)",
       description:
-        "Rebutja accessos i crides API sense TLS i n’indica el motiu. Només s’accepta X-Forwarded-Proto si l’adreça del servidor intermediari invers figura a WORKSPACE_TRUSTED_PROXIES.",
+        "Rebutja accessos i crides a l’API sense TLS i n’indica el motiu. Només s’accepta X-Forwarded-Proto si l’adreça del servidor intermediari invers figura a WORKSPACE_TRUSTED_PROXIES.",
     },
     "identity.browserRevokeSignInMinutes": {
       label: "Termini per tornar a iniciar la sessió abans de revocar un navegador (minuts)",
@@ -1795,13 +1797,13 @@ export default {
     "identity.desktopAccess": {
       label: "Consenti ai membri di usare l’app desktop",
       description:
-        "Se attivata, chi ha effettuato l’accesso sul Web può collegare l’app desktop del proprio computer, che ottiene una sessione a suo nome. Se disattivata, non è possibile collegare computer e le app già collegate smettono di funzionare alla richiesta successiva.",
+        "Se attivata, chi ha effettuato l’accesso dal web può collegare l’app desktop sul proprio computer, che ottiene una sessione a suo nome. Se disattivata, non è più possibile collegare l’app desktop e quelle già collegate smettono di funzionare alla richiesta successiva.",
     },
     "identity.desktopOffer": {
-      label: "Proposta dell’app desktop",
+      label: "Suggerimento dell’app desktop",
       description:
-        "Indica se la pagina propone ancora l’app desktop a questa persona. Lo chiede una sola volta, e mai a chi ha già collegato l’app.",
-      options: { open: "Senza risposta", answered: "Risposta data", connected: "App desktop già collegata" },
+        "Indica se la pagina suggerisce ancora l’app desktop a questa persona. Viene chiesto una sola volta e chi l’ha già collegata non lo vedrà più.",
+      options: { open: "Senza risposta", answered: "Risposta fornita", connected: "App desktop già collegata" },
     },
     "identity.memberCanEditAvatar": {
       label: "Consenti ai membri di cambiare la foto del profilo",
@@ -1814,9 +1816,9 @@ export default {
         "Consente di cambiare il nome nel profilo. Con SSO o provisioning SCIM attivo, i nomi restano gestiti centralmente salvo autorizzazione esplicita dell’amministratore.",
     },
     "identity.ownSignIn": {
-      label: "Consenti l’accesso con password o passkey dell’area di lavoro",
+      label: "Consenti l’accesso con password o passkey dello spazio di lavoro",
       description:
-        "Se disattivata, gli account collegati al servizio di accesso aziendale possono accedere solo tramite quel servizio. Il rifiuto di password e passkey dell’area viene motivato. Gli altri account non cambiano.",
+        "Se disattivato, gli account collegati al servizio di accesso aziendale possono accedere solo tramite quel servizio; password e passkey dello spazio di lavoro vengono rifiutate indicandone il motivo. Gli altri account restano invariati.",
     },
     "identity.providerBinding": {
       label: "Collega gli account al servizio di accesso aziendale",
@@ -1834,25 +1836,25 @@ export default {
         "Se attivo con un token di provisioning SCIM 2.0 valido, la sincronizzazione SCIM in ingresso gestisce la gerarchia dei reparti. Gli amministratori non possono crearli, modificarli, spostarli o archiviarli manualmente.",
     },
     "identity.platform.deliveryRetentionDays": {
-      label: "Giorni di conservazione delle consegne chat",
+      label: "Giorni di conservazione dei registri di recapito chat",
       description:
-        "Per quanto tempo conservare le consegne firmate della chat e il testo delle menzioni per questa organizzazione.",
+        "Per quanti giorni conservare i registri di recapito firmati della chat e il testo delle menzioni per questa organizzazione.",
     },
     "identity.platform.linkLifetimeMinutes": {
       label: "Validità del link di collegamento dell’account chat (minuti)",
       description:
-        "Validità dell’indirizzo di conferma monouso di chi scrive. Di norma 10 minuti secondo RFC 6749, sezione 4.1.2.",
+        "Validità del link di conferma monouso per chi invia il messaggio. Di norma 10 minuti secondo la RFC 6749, sezione 4.1.2.",
     },
     "identity.platform.taskInputHours": {
       label: "Ore di attesa della risposta per un’attività di chat",
       description:
-        "Tempo di attesa della risposta prima di fermare un’attività di Workspace Agent avviata da una menzione su una piattaforma di chat. Di norma 24 ore come in Chat (automation.mentionInputHours). Le app Google Chat non pubblicano questo dato.",
+        "Tempo massimo di attesa della risposta prima di interrompere un’attività dell’Agente dello spazio di lavoro avviata da una menzione su una piattaforma di chat. Di norma 24 ore come in Chat (automation.mentionInputHours). Le app Google Chat non pubblicano questo dato.",
     },
     "identity.grantDefault": {
       label: "Durata predefinita dell’autorizzazione",
       description: "Durata preselezionata quando si concede l’accesso a una risorsa.",
       options: {
-        once: "Una volta",
+        once: "Solo una volta",
         P1D: "1 giorno",
         P7D: "7 giorni",
         P30D: "30 giorni",
@@ -1863,16 +1865,16 @@ export default {
     "identity.grantMaximum": {
       label: "Durata massima delle autorizzazioni temporanee",
       description: "Intervallo di tempo massimo selezionabile.",
-      options: { once: "Una volta", P1D: "1 giorno", P7D: "7 giorni", P30D: "30 giorni", P90D: "90 giorni" },
+      options: { once: "Solo una volta", P1D: "1 giorno", P7D: "7 giorni", P30D: "30 giorni", P90D: "90 giorni" },
     },
     "identity.grantUntilRevoked": {
       label: "Consenti autorizzazioni fino alla revoca",
-      description: "Offri autorizzazioni senza limiti di tempo.",
+      description: "Consenti ai membri di concedere autorizzazioni senza scadenza.",
     },
     "identity.grantAppRules": {
       label: "Durata delle autorizzazioni per app",
       description:
-        "Per ogni app specifica ID, durata predefinita, durata massima a termine e se consentire l’accesso fino alla revoca.",
+        "Per ogni app, specifica ID, durata predefinita, durata massima temporanea e se consentire l’accesso fino alla revoca.",
     },
     "identity.terminalTrustDefault": {
       label: "Durata predefinita dell’attendibilità del terminale",
@@ -1883,17 +1885,17 @@ export default {
     "identity.terminalTrustMaximum": {
       label: "Durata massima dell’attendibilità del terminale",
       description:
-        "Durata massima dall’approvazione del terminale (PT1H, PT8H, P1D, P7D). Se ridotta, limita anche il valore predefinito e dalla chiamata successiva le autorizzazioni attive. off impedisce nuove autorizzazioni e revoca quelle attive.",
+        "Durata massima dall’approvazione del terminale (PT1H, PT8H, P1D, P7D). Se ridotta, limita anche il valore predefinito e, dalla chiamata successiva, le autorizzazioni attive. Con off si impediscono nuove autorizzazioni e si revocano quelle attive.",
       options: { PT1H: "1 ora", PT8H: "8 ore", P1D: "1 giorno", P7D: "7 giorni", off: "Disattivata" },
     },
     "identity.appAccess": {
       label: "App consentite",
       description:
-        "any permette di dare accesso all’account a ogni app non bloccata dagli amministratori. trusted lo limita alle app ritenute attendibili.",
+        "Con any è possibile concedere l’accesso all’account a qualsiasi app non bloccata dagli amministratori; con trusted l’accesso è limitato alle app attendibili.",
       options: { any: "Tutte le app non bloccate", trusted: "Solo app attendibili" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "Durata massima della credenziale per attività da menzione",
+      label: "Durata massima della credenziale per attività da menzione (secondi)",
       description: "Secondi massimi tra lo scambio e la scadenza, entro l’ora di validità del token di accesso.",
     },
     "identity.signingKeyRotationDays": {
@@ -1902,7 +1904,7 @@ export default {
         "Giorni di firma dei token ID con una chiave. La nuova viene pubblicata un’ora prima e la precedente resta pubblicata per verificare i token già firmati.",
     },
     "identity.sessionMaxHours": {
-      label: "Durata massima della sessione",
+      label: "Durata massima della sessione (ore)",
       description:
         "Ore prima di dover accedere di nuovo a questa organizzazione. Il valore predefinito di Google Workspace è di 14 giorni (336 ore).",
     },
@@ -1914,8 +1916,8 @@ export default {
     "identity.appSessionScope": {
       label: "App che richiedono un nuovo accesso periodico",
       description:
-        "Con administration sono incluse solo le app con permessi amministrativi, come la console e gli strumenti Google Cloud. Le altre seguono la sessione web. Con all sono incluse tutte, senza proroghe per terminali attendibili.",
-      options: { administration: "App con permessi amministrativi", all: "Tutte le app" },
+        "Con administration sono incluse solo le app con autorizzazioni amministrative, come la console e gli strumenti Google Cloud. Le altre seguono la sessione web. Con all sono incluse tutte, senza proroghe per terminali attendibili.",
+      options: { administration: "App con autorizzazioni amministrative", all: "Tutte le app" },
     },
     "identity.appSessionTrustedExempt": {
       label: "Esenta le app attendibili dal nuovo accesso",
@@ -1925,7 +1927,7 @@ export default {
     "identity.secondStep": {
       label: "Verifica in due passaggi all’accesso",
       description:
-        "Se obbligatoria, richiede password dell’area e codice dell’app di autenticazione oppure una passkey. Va configurata al prossimo accesso. Se facoltativa, decide ogni persona salvo obblighi del gruppo. Sono esclusi i membri che usano il servizio di accesso aziendale.",
+        "Se obbligatoria, richiede la password dello spazio di lavoro e il codice dell’app di autenticazione oppure una passkey. Chi non l’ha ancora configurata dovrà farlo al prossimo accesso. Se facoltativa, decide ogni persona salvo obblighi del gruppo. Sono esclusi i membri che usano il servizio di accesso aziendale.",
       options: { required: "Obbligatorio", optional: "Facoltativo" },
     },
     "identity.secondStepApplies": {
@@ -1951,11 +1953,12 @@ export default {
     "identity.passwordMinLength": {
       label: "Lunghezza minima della password",
       description:
-        "Numero minimo di caratteri delle password dell’area dell’organizzazione. Come in Google Workspace, il valore predefinito è 8, impostabile fino a 100.",
+        "Numero minimo di caratteri per le password dello spazio di lavoro dell’organizzazione. Come in Google Workspace, il valore predefinito è 8, impostabile fino a 100.",
     },
     "identity.passwordMaxLength": {
       label: "Lunghezza massima della password",
-      description: "Numero massimo di caratteri delle password dell’area dell’organizzazione. Valore predefinito 128.",
+      description:
+        "Numero massimo di caratteri per le password dello spazio di lavoro dell’organizzazione. Valore predefinito: 128.",
     },
     "identity.passwordStrong": {
       label: "Richiedi password complesse",
@@ -2026,7 +2029,7 @@ export default {
     "identity.desktopOffer": {
       label: "Sugestão do app para computador",
       description:
-        "Indica se a página ainda oferece o app para computador a esta pessoa. Ela pergunta só uma vez, e nunca a quem já conectou o app.",
+        "Indica se a página ainda sugere o app para computador a esta pessoa. A sugestão aparece só uma vez, e nunca para quem já conectou o app.",
       options: { open: "Sem resposta", answered: "Respondida", connected: "App para computador já conectado" },
     },
     "identity.memberCanEditAvatar": {
@@ -2042,7 +2045,7 @@ export default {
     "identity.ownSignIn": {
       label: "Permitir login com senha ou chave de acesso do espaço de trabalho",
       description:
-        "Se desativada, as contas vinculadas ao serviço de login da empresa só podem entrar por ele. A recusa da senha ou chave de acesso do espaço é explicada. As outras contas não são afetadas.",
+        "Se desativada, as contas vinculadas ao serviço de login da empresa só podem entrar por ele; senhas ou chaves de acesso do espaço de trabalho são recusadas com uma explicação. As outras contas não são afetadas.",
     },
     "identity.providerBinding": {
       label: "Vincular contas ao serviço de login da empresa",
@@ -2071,7 +2074,7 @@ export default {
     "identity.platform.taskInputHours": {
       label: "Horas de espera por resposta em uma tarefa de chat",
       description:
-        "Tempo até interromper uma tarefa do Workspace Agent iniciada por menção em uma plataforma de chat e aguardando resposta. Padrão de 24 horas como no Chat (automation.mentionInputHours). Os apps do Google Chat não publicam esse dado.",
+        "Tempo até interromper uma tarefa do Agente do espaço de trabalho iniciada por menção em uma plataforma de chat e aguardando resposta. Padrão de 24 horas como no Chat (automation.mentionInputHours). Os apps do Google Chat não publicam esse dado.",
     },
     "identity.grantDefault": {
       label: "Duração padrão da concessão",
@@ -2108,7 +2111,7 @@ export default {
     "identity.terminalTrustMaximum": {
       label: "Prazo máximo de confiança no terminal",
       description:
-        "Máximo desde que se confia no terminal (PT1H, PT8H, P1D, P7D). Reduzir limita também o padrão e, na próxima chamada, as autorizações em vigor. off impede novas autorizações e encerra as atuais.",
+        "Prazo máximo a partir da autorização do terminal (PT1H, PT8H, P1D, P7D). Reduzi-lo também limita o padrão e, na próxima chamada, as autorizações em vigor. Com off, novas autorizações são bloqueadas e as atuais são encerradas.",
       options: { PT1H: "1 hora", PT8H: "8 horas", P1D: "1 dia", P7D: "7 dias", off: "Desativado" },
     },
     "identity.appAccess": {
@@ -2139,7 +2142,7 @@ export default {
     "identity.appSessionScope": {
       label: "Apps que exigem login periódico",
       description:
-        "Com administration, só entram os apps com permissões administrativas, como o console e as ferramentas do Google Cloud. Os demais seguem a sessão da Web. Com all, entram todos, sem prorrogação para terminais confiáveis.",
+        "Com administration, a exigência vale só para apps com permissões administrativas, como o console e as ferramentas do Google Cloud. Os demais seguem a sessão da Web. Com all, vale para todos, sem prorrogação para terminais confiáveis.",
       options: { administration: "Apps com permissões administrativas", all: "Todos os apps" },
     },
     "identity.appSessionTrustedExempt": {
@@ -2150,7 +2153,7 @@ export default {
     "identity.secondStep": {
       label: "Verificação em duas etapas no login",
       description:
-        "Se obrigatória, exige senha do espaço e código do app autenticador ou uma chave de acesso. A configuração deve ser feita no próximo login. Se opcional, cada pessoa decide, salvo exigência do grupo. Quem usa o serviço de login da empresa não é afetado.",
+        "Se obrigatória, exige senha do espaço de trabalho e código do app autenticador ou uma chave de acesso. A configuração deve ser feita no próximo login. Se opcional, cada pessoa decide, salvo exigência do grupo. Quem usa o serviço de login da empresa não é afetado.",
       options: { required: "Obrigatório", optional: "Opcional" },
     },
     "identity.secondStepApplies": {
@@ -2177,11 +2180,11 @@ export default {
     "identity.passwordMinLength": {
       label: "Comprimento mínimo da senha",
       description:
-        "Mínimo de caracteres para senhas do espaço da organização. Como no Google Workspace, o padrão é 8, ajustável até 100.",
+        "Mínimo de caracteres para senhas do espaço de trabalho da organização. Como no Google Workspace, o padrão é 8, ajustável até 100.",
     },
     "identity.passwordMaxLength": {
       label: "Comprimento máximo da senha",
-      description: "Máximo de caracteres para senhas do espaço da organização. O padrão é 128.",
+      description: "Máximo de caracteres para senhas do espaço de trabalho da organização. O padrão é 128.",
     },
     "identity.passwordStrong": {
       label: "Exigir senhas fortes",
@@ -2222,7 +2225,7 @@ export default {
   "ru-RU": {
     "identity.defaultAvatarStyle": {
       label: "Аватар участников по умолчанию",
-      description: "Выберите аватар участников без фотографии профиля.",
+      description: "Выберите аватар для участников без фотографии профиля.",
       options: { portraits: "3D-портреты", initials: "Инициалы" },
     },
     "identity.administratorLinkHours": {
@@ -2266,14 +2269,14 @@ export default {
         "Определяет, можно ли менять имя в профиле. При активном SSO или подготовке учётных записей через SCIM имена управляются централизованно, пока администратор явно не разрешит изменения.",
     },
     "identity.ownSignIn": {
-      label: "Разрешить вход с паролем или ключом доступа рабочей области",
+      label: "Разрешить вход с паролем или ключом доступа рабочего пространства",
       description:
-        "Если отключено, связанные с корпоративной службой входа аккаунты могут входить только через неё. Пароль и ключ доступа рабочей области отклоняются с объяснением причины. Остальные аккаунты не затрагиваются.",
+        "Если отключено, связанные с корпоративной службой входа аккаунты могут входить только через неё. Пароль и ключ доступа рабочего пространства отклоняются с объяснением причины. Остальные аккаунты не затрагиваются.",
     },
     "identity.providerBinding": {
       label: "Связать аккаунты с корпоративной службой входа",
       description:
-        "При address первый вход через компанию с совпадающей подтверждённой почтой открывает аккаунт участника со всеми файлами и членствами. При off создаётся новый аккаунт без привязки.",
+        "При address первый вход через корпоративную службу с совпадающей подтверждённой почтой открывает аккаунт участника со всеми его файлами и членством. При off создаётся новый аккаунт без привязки.",
       options: { off: "Не связывать", address: "Связать по подтверждённой почте" },
     },
     "identity.recoveryLinkMinutes": {
@@ -2287,7 +2290,7 @@ export default {
     },
     "identity.platform.deliveryRetentionDays": {
       label: "Срок хранения записей доставки чата в днях",
-      description: "Сколько хранить подписанные записи доставки чата и текст упоминаний для этой организации.",
+      description: "Сколько дней хранить подписанные записи доставки чата и текст упоминаний для этой организации.",
     },
     "identity.platform.linkLifetimeMinutes": {
       label: "Срок действия ссылки привязки чата в минутах",
@@ -2297,7 +2300,7 @@ export default {
     "identity.platform.taskInputHours": {
       label: "Ожидание ответа по задаче из чата в часах",
       description:
-        "Сколько задача Workspace Agent, запущенная упоминанием в чате, ждёт ответа пользователя до остановки. По умолчанию 24 часа, как в Chat (automation.mentionInputHours). Приложения Google Chat не публикуют этот срок.",
+        "Сколько часов задача Агента рабочего пространства, запущенная упоминанием в чате, ждёт ответа пользователя до остановки. По умолчанию 24 часа, как в Чате (automation.mentionInputHours). Приложения Google Chat не публикуют этот срок.",
     },
     "identity.grantDefault": {
       label: "Срок разрешения по умолчанию",
@@ -2354,7 +2357,7 @@ export default {
         "Сколько дней один ключ подписывает ID-токены. Новый публикуется за час до смены, старый остаётся доступным для проверки подписанных токенов.",
     },
     "identity.sessionMaxHours": {
-      label: "Максимальная длительность сеанса",
+      label: "Максимальная длительность сеанса в часах",
       description:
         "Через сколько часов потребуется снова войти в организацию. В Google Workspace по умолчанию 14 дней (336 часов).",
     },
@@ -2377,7 +2380,7 @@ export default {
     "identity.secondStep": {
       label: "Двухэтапная аутентификация при входе",
       description:
-        "Если обязательна, нужен пароль рабочей области и код из приложения-аутентификатора либо ключ доступа. Настройка обязательна при следующем входе. Если необязательна, решает сам участник, но группа может её потребовать. Не касается тех, кто входит через корпоративную службу.",
+        "Если обязательна, нужен пароль рабочего пространства и код из приложения-аутентификатора либо ключ доступа. Настройка обязательна при следующем входе. Если необязательна, решает сам участник, но группа может её потребовать. Не касается тех, кто входит через корпоративную службу.",
       options: { required: "Обязательно", optional: "Необязательно" },
     },
     "identity.secondStepApplies": {
@@ -2403,11 +2406,11 @@ export default {
     "identity.passwordMinLength": {
       label: "Минимальная длина пароля",
       description:
-        "Минимум символов в пароле рабочей области организации. Как в Google Workspace, по умолчанию 8, можно установить до 100.",
+        "Минимум символов в пароле рабочего пространства организации. Как в Google Workspace, по умолчанию 8, можно установить до 100.",
     },
     "identity.passwordMaxLength": {
       label: "Максимальная длина пароля",
-      description: "Максимум символов в пароле рабочей области организации. По умолчанию 128.",
+      description: "Максимум символов в пароле рабочего пространства организации. По умолчанию 128.",
     },
     "identity.passwordStrong": {
       label: "Требовать надёжные пароли",
@@ -2448,22 +2451,22 @@ export default {
   "pl-PL": {
     "identity.defaultAvatarStyle": {
       label: "Domyślny awatar członka",
-      description: "Wybierz awatar członków bez zdjęcia profilowego.",
+      description: "Wybierz awatar dla członków bez zdjęcia profilowego.",
       options: { portraits: "Portrety 3D", initials: "Inicjały" },
     },
     "identity.administratorLinkHours": {
       label: "Ważność linku do odzyskiwania od administratora",
-      description: "Ile godzin działa jednorazowy link do odzyskiwania wydany przez administratora.",
+      description: "Liczba godzin ważności jednorazowego linku do odzyskiwania wydanego przez administratora.",
     },
     "identity.credentialAttempts": {
       label: "Liczba nieudanych prób przed ograniczeniem logowania do konta",
       description:
-        "Liczba kolejnych błędów hasła, kodu lub danych konta usługi przed tymczasową blokadą. Limit dla adresu jest dziesięć razy wyższy.",
+        "Liczba kolejnych błędnych prób podania hasła, kodu lub danych konta usługi przed tymczasową blokadą. Limit dla tego samego adresu jest dziesięciokrotnie wyższy.",
     },
     "identity.credentialLockoutSeconds": {
-      label: "Pierwsza przerwa po zbyt wielu nieudanych próbach",
+      label: "Początkowe opóźnienie po zbyt wielu nieudanych próbach",
       description:
-        "Czas blokady w sekundach po zbyt wielu błędach hasła, kodu lub danych konta usługi. Każdy kolejny błąd podwaja ten czas do 15 minut.",
+        "Czas blokady (w sekundach) po zbyt wielu nieudanych próbach podania hasła, kodu lub danych konta usługi. Każdy kolejny błąd podwaja ten czas, maksymalnie do 15 minut.",
     },
     "identity.credentialOverlapHours": {
       label: "Okres przejściowy przy zmianie danych logowania konta usługi",
@@ -2478,7 +2481,7 @@ export default {
     "identity.desktopOffer": {
       label: "Propozycja aplikacji na komputer",
       description:
-        "Czy strona nadal proponuje tej osobie aplikację na komputer. Pyta tylko raz i nigdy osób, które już połączyły aplikację.",
+        "Określa, czy strona nadal proponuje tej osobie aplikację na komputer. Pytanie pojawia się tylko raz i nie jest wyświetlane osobom, które już połączyły aplikację.",
       options: {
         open: "Bez odpowiedzi",
         answered: "Udzielono odpowiedzi",
@@ -2488,17 +2491,17 @@ export default {
     "identity.memberCanEditAvatar": {
       label: "Zezwól członkom na zmianę zdjęcia profilowego",
       description:
-        "Członkowie mogą wybrać gotowy portret, przesłać zdjęcie (PNG, JPEG, GIF lub WebP) lub przywrócić domyślny obraz organizacji.",
+        "Członkowie mogą wybrać gotowy portret, przesłać zdjęcie (PNG, JPEG, GIF lub WebP) albo przywrócić domyślny awatar organizacji.",
     },
     "identity.memberCanEditName": {
       label: "Zezwól członkom na zmianę swojej nazwy wyświetlanej",
       description:
-        "Pozwala zmieniać nazwę w profilu. Gdy działa SSO lub udostępnianie kont przez SCIM, nazwy są zarządzane centralnie, dopóki administrator wyraźnie nie zezwoli na zmianę.",
+        "Pozwala zmieniać nazwę wyświetlaną w profilu. Jeśli opcja nie jest ustawiona, a w organizacji działa SSO lub aprowizacja SCIM, nazwy są zarządzane centralnie, chyba że administrator wyraźnie zezwoli na zmianę.",
     },
     "identity.ownSignIn": {
       label: "Zezwalaj na logowanie hasłem lub kluczem dostępu obszaru roboczego",
       description:
-        "Po wyłączeniu powiązane konta mogą logować się tylko przez firmową usługę logowania. Hasło i klucz dostępu obszaru zostaną odrzucone z wyjaśnieniem. Pozostałe konta działają jak dotąd.",
+        "Po wyłączeniu powiązane konta mogą logować się tylko przez firmową usługę logowania. Hasło i klucz dostępu obszaru roboczego zostaną odrzucone z podaniem powodu. Pozostałe konta działają jak dotąd.",
     },
     "identity.providerBinding": {
       label: "Połącz konta z firmową usługą logowania",
@@ -2508,7 +2511,7 @@ export default {
     },
     "identity.recoveryLinkMinutes": {
       label: "Ważność linku do odzyskiwania z e-maila",
-      description: "Ile minut działa jednorazowy link do odzyskania konta wysłany e-mailem.",
+      description: "Liczba minut ważności jednorazowego linku do odzyskania konta wysłanego e-mailem.",
     },
     "identity.scim.ownsDepartmentTree": {
       label: "SCIM zarządza drzewem działów",
@@ -2516,24 +2519,25 @@ export default {
         "Po włączeniu z aktywnym tokenem aprowizacji SCIM 2.0 synchronizacja przychodząca SCIM zarządza drzewem działów. Administratorzy nie mogą ręcznie tworzyć, edytować, przenosić ani archiwizować działów.",
     },
     "identity.platform.deliveryRetentionDays": {
-      label: "Dni przechowywania doręczeń czatu",
-      description: "Jak długo przechowywać podpisane doręczenia czatu i treść wzmianek tej organizacji.",
+      label: "Okres przechowywania historii doręczeń czatu (w dniach)",
+      description:
+        "Liczba dni przechowywania podpisanych potwierdzeń doręczenia czatu i treści wzmianek w tej organizacji.",
     },
     "identity.platform.linkLifetimeMinutes": {
-      label: "Ważność linku do połączenia konta czatu w minutach",
+      label: "Ważność linku do połączenia konta czatu (w minutach)",
       description:
-        "Ważność jednorazowego adresu potwierdzenia dla autora wiadomości. Domyślnie 10 minut zgodnie z RFC 6749, sekcja 4.1.2.",
+        "Ważność jednorazowego linku potwierdzającego dla autora wiadomości. Domyślnie 10 minut zgodnie z RFC 6749, sekcja 4.1.2.",
     },
     "identity.platform.taskInputHours": {
-      label: "Godziny oczekiwania na odpowiedź w zadaniu z czatu",
+      label: "Czas oczekiwania na odpowiedź w zadaniu z czatu (w godzinach)",
       description:
-        "Jak długo zadanie Workspace Agent zainicjowane wzmianką na czacie czeka na odpowiedź przed zatrzymaniem. Domyślnie 24 godziny jak w Chat (automation.mentionInputHours). Aplikacje Google Chat nie publikują tej wartości.",
+        "Maksymalny czas oczekiwania zadania Agenta obszaru roboczego (utworzonego po wzmiance na czacie) na Twoją odpowiedź przed zatrzymaniem. Domyślnie 24 godziny jak w aplikacji Czat (automation.mentionInputHours). Aplikacje Google Chat nie publikują tej wartości.",
     },
     "identity.grantDefault": {
       label: "Domyślny okres uprawnienia",
       description: "Wstępnie wybrany okres dostępu do zasobu.",
       options: {
-        once: "Raz",
+        once: "Jednorazowo",
         P1D: "1 dzień",
         P7D: "7 dni",
         P30D: "30 dni",
@@ -2543,8 +2547,8 @@ export default {
     },
     "identity.grantMaximum": {
       label: "Maksymalny okres uprawnienia czasowego",
-      description: "Najdłuższy okres zamknięty, jaki można wybrać.",
-      options: { once: "Raz", P1D: "1 dzień", P7D: "7 dni", P30D: "30 dni", P90D: "90 dni" },
+      description: "Najdłuższy ograniczony czasowo okres uprawnienia, jaki można wybrać.",
+      options: { once: "Jednorazowo", P1D: "1 dzień", P7D: "7 dni", P30D: "30 dni", P90D: "90 dni" },
     },
     "identity.grantUntilRevoked": {
       label: "Zezwól na dostęp do odwołania",
@@ -2558,39 +2562,39 @@ export default {
     "identity.terminalTrustDefault": {
       label: "Domyślny okres zaufania do terminala",
       description:
-        "Proponowany okres zaufania do terminala logowania programu (PT1H, PT8H, P1D, P7D). W tym czasie pytania o zgodę są pomijane, a zakazy pozostają w mocy.",
+        "Domyślnie proponowany okres zaufania przy logowaniu programu z terminala (PT1H, PT8H, P1D, P7D). W tym czasie potwierdzenia są pomijane, a zakazy pozostają w mocy.",
       options: { PT1H: "1 godzina", PT8H: "8 godzin", P1D: "1 dzień", P7D: "7 dni" },
     },
     "identity.terminalTrustMaximum": {
       label: "Maksymalny okres zaufania do terminala",
       description:
-        "Maksymalny czas od udzielenia zaufania (PT1H, PT8H, P1D, P7D). Skrócenie ogranicza też wartość domyślną i od następnego wywołania aktywne zgody. off blokuje nowe zgody i cofa wszystkie obecne.",
+        "Maksymalny czas liczony od udzielenia zaufania (PT1H, PT8H, P1D, P7D). Skrócenie limitu ogranicza też wartość domyślną oraz aktywne zgody od następnego wywołania. Opcja off blokuje nowe zgody i cofa wszystkie obecne.",
       options: { PT1H: "1 godzina", PT8H: "8 godzin", P1D: "1 dzień", P7D: "7 dni", off: "Wyłączone" },
     },
     "identity.appAccess": {
       label: "Dozwolone aplikacje",
       description:
-        "any pozwala udostępnić konto każdej aplikacji niezablokowanej przez administratorów. trusted ogranicza dostęp do zaufanych aplikacji administratorów.",
+        "Opcja any pozwala przyznać dostęp każdej aplikacji niezablokowanej przez administratorów. Opcja trusted ogranicza dostęp tylko do aplikacji zaufanych przez administratorów.",
       options: { any: "Wszystkie niezablokowane aplikacje", trusted: "Tylko zaufane aplikacje" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "Maksymalna ważność danych logowania zadania ze wzmianki",
-      description: "Maksymalna liczba sekund od wymiany do wygaśnięcia, w granicach godzinnej ważności tokena dostępu.",
+      label: "Maksymalna ważność danych logowania zadania ze wzmianki (w sekundach)",
+      description: "Maksymalna liczba sekund od wymiany do wygaśnięcia, w granicach godzinnej ważności tokenu dostępu.",
     },
     "identity.signingKeyRotationDays": {
-      label: "Częstotliwość zmiany klucza podpisu tokenów ID w dniach",
+      label: "Częstotliwość zmiany klucza podpisu tokenów ID (w dniach)",
       description:
-        "Ile dni jeden klucz podpisuje tokeny ID. Nowy jest publikowany godzinę wcześniej, a stary pozostaje dostępny do weryfikacji podpisanych tokenów.",
+        "Liczba dni, przez które jeden klucz podpisuje tokeny ID. Nowy jest publikowany godzinę wcześniej, a stary pozostaje dostępny do weryfikacji podpisanych tokenów.",
     },
     "identity.sessionMaxHours": {
-      label: "Maksymalny czas sesji",
+      label: "Maksymalny czas trwania sesji (w godzinach)",
       description:
-        "Po ilu godzinach trzeba ponownie zalogować się w organizacji. Domyślnie w Google Workspace jest to 14 dni (336 godzin).",
+        "Liczba godzin, po których trzeba ponownie zalogować się w organizacji. Domyślnie w Google Workspace jest to 14 dni (336 godzin).",
     },
     "identity.appSessionMaxHours": {
-      label: "Odstęp między logowaniami połączonych aplikacji w godzinach",
+      label: "Odstęp między ponownymi logowaniami połączonych aplikacji (w godzinach)",
       description:
-        "Po upływie czasu aplikacje z identity.appSessionScope wymagają ponownego logowania do użycia lub odnowienia tokenów. Uprawnienia pozostają. W Google Cloud domyślnie jest to 16 godzin. Nie dotyczy kont usług z własnymi danymi logowania.",
+        "Po upływie tego czasu aplikacje określone w identity.appSessionScope wymagają ponownego logowania, aby używać lub odnawiać tokeny. Przyznane uprawnienia pozostają bez zmian. W Google Cloud domyślnie jest to 16 godzin. Nie dotyczy kont usług z własnymi danymi logowania.",
     },
     "identity.appSessionScope": {
       label: "Aplikacje wymagające okresowego logowania",
@@ -2606,7 +2610,7 @@ export default {
     "identity.secondStep": {
       label: "Weryfikacja dwuetapowa przy logowaniu",
       description:
-        "Gdy jest wymagana, użyj hasła obszaru i kodu z aplikacji uwierzytelniającej lub klucza dostępu. Skonfiguruj przy następnym logowaniu. Gdy jest opcjonalna, decyduje użytkownik, chyba że wymaga jej grupa. Nie dotyczy osób korzystających z firmowej usługi logowania.",
+        "Gdy jest wymagana, członkowie używający hasła obszaru roboczego muszą dodatkowo podać kod z aplikacji uwierzytelniającej albo użyć klucza dostępu. Osoby, które jeszcze tego nie skonfigurowały, muszą to zrobić przy następnym logowaniu. Gdy jest opcjonalna, decyduje użytkownik, chyba że wymaga jej grupa. Nie dotyczy osób korzystających z firmowej usługi logowania.",
       options: { required: "Wymagane", optional: "Opcjonalne" },
     },
     "identity.secondStepApplies": {
@@ -2621,22 +2625,22 @@ export default {
     "identity.secondStepEnrollmentDays": {
       label: "Liczba dni na skonfigurowanie weryfikacji dwuetapowej przez nowych członków",
       description:
-        "Przez ile dni po utworzeniu konta można logować się bez drugiego kroku lub klucza bezpieczeństwa, aby je skonfigurować. Jak w Google Workspace, domyślnie 0, bez okresu przejściowego.",
+        "Liczba dni od utworzenia konta, przez które można logować się bez weryfikacji dwuetapowej lub klucza bezpieczeństwa, aby je skonfigurować. Jak w Google Workspace, domyślnie 0 (bez okresu przejściowego).",
     },
     "identity.securityKey": {
       label: "Klucz bezpieczeństwa przy logowaniu",
       description:
-        "Jeśli wymagany, trzeba użyć klucza dostępu, którego nie można archiwizować ani synchronizować. Hasło, kod i synchronizowany klucz nie wystarczą. Można ustawić dla grupy. Nie dotyczy osób korzystających z firmowej usługi logowania.",
+        "Gdy jest wymagany, członkowie muszą używać klucza dostępu, dla którego nie można tworzyć kopii zapasowych ani go synchronizować. Hasło, kod i synchronizowany klucz nie wystarczą. Można ustawić dla grupy. Nie dotyczy osób korzystających z firmowej usługi logowania.",
       options: { required: "Wymagane", optional: "Opcjonalne" },
     },
     "identity.passwordMinLength": {
       label: "Minimalna długość hasła",
       description:
-        "Minimalna liczba znaków w haśle obszaru organizacji. Jak w Google Workspace, domyślnie 8, można ustawić do 100.",
+        "Minimalna liczba znaków w haśle obszaru roboczego tej organizacji. Jak w Google Workspace, domyślnie 8, można ustawić do 100.",
     },
     "identity.passwordMaxLength": {
       label: "Maksymalna długość hasła",
-      description: "Maksymalna liczba znaków w haśle obszaru organizacji. Domyślnie 128.",
+      description: "Maksymalna liczba znaków w haśle obszaru roboczego tej organizacji. Domyślnie 128.",
     },
     "identity.passwordStrong": {
       label: "Wymagaj silnych haseł",
@@ -2654,9 +2658,9 @@ export default {
         "Przy zakazie ponownego użycia liczba wykluczonych haseł wraz z bieżącym (od 1 do 24). Google nie podaje wartości domyślnej, więc stosowana jest wartość Microsoft (24).",
     },
     "identity.passwordExpiryDays": {
-      label: "Ważność hasła w dniach",
+      label: "Ważność hasła (w dniach)",
       description:
-        "Po ilu dniach od ustawienia hasła trzeba je zmienić przy następnym logowaniu. Jak w Google Workspace, domyślnie 0, bez wygaśnięcia.",
+        "Liczba dni od ustawienia hasła, po których trzeba je zmienić przy następnym logowaniu. Jak w Google Workspace, domyślnie 0 (bez wygasania).",
     },
     "identity.passwordEnforceNextSignIn": {
       label: "Wymuś zasady haseł przy następnym logowaniu",
@@ -2666,18 +2670,18 @@ export default {
     "identity.requireEncryptedConnections": {
       label: "Wymagaj szyfrowanych połączeń (HTTPS)",
       description:
-        "Odrzuca logowania i wywołania API bez TLS, podając powód. X-Forwarded-Proto jest uwzględniany tylko wtedy, gdy adres odwrotnego serwera proxy jest w WORKSPACE_TRUSTED_PROXIES.",
+        "Odrzuca logowania i wywołania API bez TLS, podając powód. Nagłówek X-Forwarded-Proto jest uwzględniany tylko wtedy, gdy adres odwrotnego proxy znajduje się w WORKSPACE_TRUSTED_PROXIES.",
     },
     "identity.browserRevokeSignInMinutes": {
-      label: "Czas do ponownego logowania przy cofnięciu dostępu przeglądarki w minutach",
+      label: "Czas od zalogowania na cofnięcie dostępu innej przeglądarki (w minutach)",
       description:
-        "Przez ile minut po zalogowaniu można cofnąć dostęp innej przeglądarki. Potem trzeba najpierw ponownie się zalogować.",
+        "Liczba minut po zalogowaniu, w których można cofnąć dostęp innej przeglądarki. Po tym czasie trzeba najpierw ponownie się zalogować.",
     },
   },
   "sk-SK": {
     "identity.defaultAvatarStyle": {
       label: "Predvolený avatar člena",
-      description: "Vyberte avatar členov bez profilovej fotky.",
+      description: "Vyberte avatar pre členov bez profilovej fotky.",
       options: { portraits: "3D portréty", initials: "Iniciály" },
     },
     "identity.administratorLinkHours": {
@@ -2687,12 +2691,12 @@ export default {
     "identity.credentialAttempts": {
       label: "Počet neúspešných pokusov pred obmedzením prihlásenia do účtu",
       description:
-        "Počet po sebe idúcich chýb v hesle, kóde alebo povereniach účtu služby pred dočasným blokovaním. Limit na adresu je desaťnásobný.",
+        "Počet po sebe idúcich nesprávnych zadaní hesla, overovacieho kódu alebo poverení účtu služby pred dočasným odmietnutím ďalších pokusov. Limit pre jednu adresu je desaťnásobný.",
     },
     "identity.credentialLockoutSeconds": {
-      label: "Prvé čakanie po priveľa neúspešných pokusoch",
+      label: "Počiatočné oneskorenie po príliš mnohých neúspešných pokusoch",
       description:
-        "Dĺžka blokovania v sekundách po príliš mnohých chybách hesla, kódu alebo poverení účtu služby. Každá ďalšia chyba ju zdvojnásobí až na 15 minút.",
+        "Počet sekúnd, na ktorý sa pokusy odmietnu po príliš mnohých nesprávnych zadaniach hesla, overovacieho kódu alebo poverení účtu služby. Každé ďalšie zlyhanie oneskorenie zdvojnásobí, najviac na 15 minút.",
     },
     "identity.credentialOverlapHours": {
       label: "Prekrytie pri výmene poverení účtu služby",
@@ -2707,13 +2711,13 @@ export default {
     "identity.desktopOffer": {
       label: "Ponuka aplikácie pre počítač",
       description:
-        "Či stránka tejto osobe ešte ponúka aplikáciu pre počítač. Pýta sa iba raz a nikdy nie toho, kto už aplikáciu pripojil.",
+        "Či stránka tejto osobe ešte ponúka aplikáciu pre počítač. Zobrazí sa iba raz a nezobrazí sa nikomu, kto už aplikáciu pripojil.",
       options: { open: "Bez odpovede", answered: "Zodpovedané", connected: "Aplikácia pre počítač už pripojená" },
     },
     "identity.memberCanEditAvatar": {
       label: "Povoliť členom zmeniť si profilovú fotku",
       description:
-        "Členovia si môžu vybrať pripravený portrét, nahrať fotku (PNG, JPEG, GIF alebo WebP) alebo obnoviť predvolený obrázok organizácie.",
+        "Členovia si môžu vybrať vstavaný avatar, nahrať fotku (PNG, JPEG, GIF alebo WebP) alebo obnoviť predvolený avatar organizácie.",
     },
     "identity.memberCanEditName": {
       label: "Povoliť členom upraviť si zobrazované meno",
@@ -2723,7 +2727,7 @@ export default {
     "identity.ownSignIn": {
       label: "Povoliť prihlásenie heslom alebo prístupovým kľúčom pracovného priestoru",
       description:
-        "Po vypnutí sa prepojené účty môžu prihlásiť len cez firemnú prihlasovaciu službu. Heslo a prístupový kľúč priestoru sa odmietnu s vysvetlením. Ostatných účtov sa to netýka.",
+        "Po vypnutí sa prepojené účty môžu prihlásiť len cez firemnú prihlasovaciu službu. Heslo a prístupový kľúč pracovného priestoru sa odmietnu s vysvetlením. Neprepojených účtov sa to netýka.",
     },
     "identity.providerBinding": {
       label: "Prepojiť účty s firemnou prihlasovacou službou",
@@ -2738,27 +2742,28 @@ export default {
     "identity.scim.ownsDepartmentTree": {
       label: "SCIM spravuje strom oddelení",
       description:
-        "Po zapnutí s aktívnym tokenom zriaďovania SCIM 2.0 prevezme prichádzajúca synchronizácia SCIM strom oddelení. Správcovia ich nemôžu ručne vytvárať, upravovať, presúvať ani archivovať.",
+        "Po zapnutí s aktívnym synchronizačným tokenom SCIM 2.0 prevezme správu stromu oddelení prichádzajúca synchronizácia SCIM. Ručné vytváranie, upravovanie, presúvanie a archivácia oddelení správcami budú odmietnuté.",
     },
     "identity.platform.deliveryRetentionDays": {
-      label: "Dni uchovávania doručení četu",
-      description: "Ako dlho uchovať podpísané doručenia četu a text zmienok organizácie.",
+      label: "Počet dní uchovávania záznamov o doručení v čete",
+      description:
+        "Počet dní, počas ktorých táto organizácia uchováva podpísané záznamy o doručení v čete a text zmienok.",
     },
     "identity.platform.linkLifetimeMinutes": {
       label: "Platnosť odkazu na prepojenie účtu četu v minútach",
       description:
-        "Platnosť jednorazovej potvrdzovacej adresy odosielateľa. Predvolene 10 minút podľa RFC 6749, časť 4.1.2.",
+        "Platnosť jednorazového potvrdzovacieho odkazu odosielateľa. Predvolene 10 minút podľa RFC 6749, časť 4.1.2.",
     },
     "identity.platform.taskInputHours": {
-      label: "Hodiny čakania na odpoveď pri úlohe z četu",
+      label: "Čakanie na odpoveď pri úlohe z četu (hodiny)",
       description:
-        "Ako dlho úloha Workspace Agent vyvolaná zmienkou na čete čaká na odpoveď pred zastavením. Predvolene 24 hodín ako v Chat (automation.mentionInputHours). Aplikácie Google Chat túto hodnotu nezverejňujú.",
+        "Ako dlho úloha agenta pracovného priestoru vyvolaná zmienkou v čete čaká na vašu odpoveď pred zastavením. Predvolene 24 hodín ako v aplikácii Čet (automation.mentionInputHours). Aplikácie Google Chat túto hodnotu nezverejňujú.",
     },
     "identity.grantDefault": {
       label: "Predvolená platnosť povolenia",
-      description: "Vopred zvolená doba prístupu k zdroju.",
+      description: "Vopred zvolená lehota prístupu k zdroju.",
       options: {
-        once: "Raz",
+        once: "Iba raz",
         P1D: "1 deň",
         P7D: "7 dní",
         P30D: "30 dní",
@@ -2769,7 +2774,7 @@ export default {
     "identity.grantMaximum": {
       label: "Najdlhšia platnosť dočasného povolenia",
       description: "Najdlhšia časovo obmedzená možnosť na výber.",
-      options: { once: "Raz", P1D: "1 deň", P7D: "7 dní", P30D: "30 dní", P90D: "90 dní" },
+      options: { once: "Iba raz", P1D: "1 deň", P7D: "7 dní", P30D: "30 dní", P90D: "90 dní" },
     },
     "identity.grantUntilRevoked": {
       label: "Povoliť prístup až do odvolania",
@@ -2778,30 +2783,30 @@ export default {
     "identity.grantAppRules": {
       label: "Platnosť povolení podľa aplikácie",
       description:
-        "Pre každú aplikáciu uveďte ID, predvolenú dobu, najdlhšiu obmedzenú dobu a či povoliť prístup do odvolania.",
+        "Pre každú aplikáciu uveďte ID, predvolenú lehotu, najdlhšiu obmedzenú lehotu a či je povolený prístup až do odvolania.",
     },
     "identity.terminalTrustDefault": {
       label: "Predvolené trvanie dôvery terminálu",
       description:
-        "Ponúkaná doba dôvery terminálu na prihlásenie programu (PT1H, PT8H, P1D, P7D). Potvrdenia sa počas nej vynechajú, zákazy platia naďalej.",
+        "Predvolené trvanie dôvery terminálu pri prihlásení programu (PT1H, PT8H, P1D, P7D). Počas neho sa potvrdenia vynechajú, zákazy však platia naďalej.",
       options: { PT1H: "1 hodina", PT8H: "8 hodín", P1D: "1 deň", P7D: "7 dní" },
     },
     "identity.terminalTrustMaximum": {
       label: "Najdlhšie trvanie dôvery terminálu",
       description:
-        "Najdlhšia doba od udelenia dôvery (PT1H, PT8H, P1D, P7D). Skrátenie obmedzí aj predvolenú hodnotu a od ďalšieho volania aj existujúce povolenia. off zabráni novým povoleniam a ukončí všetky platné.",
+        "Najdlhšie trvanie od udelenia dôvery (PT1H, PT8H, P1D, P7D). Skrátenie tohto limitu obmedzí aj predvolenú hodnotu a od ďalšieho volania aj existujúce povolenia. Hodnota off zabráni novým povoleniam a ukončí všetky platné.",
       options: { PT1H: "1 hodina", PT8H: "8 hodín", P1D: "1 deň", P7D: "7 dní", off: "Vypnuté" },
     },
     "identity.appAccess": {
       label: "Povolené aplikácie",
       description:
-        "any umožní udeliť prístup k účtu všetkým aplikáciám, ktoré správcovia nezablokovali. trusted len tým, ktorým dôverujú.",
+        "Hodnota any umožní udeliť prístup k účtu všetkým aplikáciám, ktoré správcovia nezablokovali. Hodnota trusted len tým, ktorým dôverujú.",
       options: { any: "Všetky nezablokované aplikácie", trusted: "Len dôveryhodné aplikácie" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "Maximálna platnosť poverení úlohy zo zmienky",
+      label: "Maximálna platnosť poverení úlohy zo zmienky (sekundy)",
       description:
-        "Najviac sekúnd od výmeny po vypršanie platnosti, najviac však hodina platnosti prístupového tokenu.",
+        "Maximálny počet sekúnd od výmeny poverení po vypršanie ich platnosti, najviac však jedna hodina platnosti prístupového tokenu.",
     },
     "identity.signingKeyRotationDays": {
       label: "Interval výmeny podpisového kľúča tokenov ID v dňoch",
@@ -2809,17 +2814,17 @@ export default {
         "Koľko dní sa jedným kľúčom podpisujú tokeny ID. Nový sa zverejní hodinu vopred a starý ostane dostupný na overenie podpísaných tokenov.",
     },
     "identity.sessionMaxHours": {
-      label: "Maximálne trvanie relácie",
+      label: "Maximálne trvanie relácie (hodiny)",
       description:
         "Po koľkých hodinách sa treba v organizácii znova prihlásiť. V Google Workspace je to predvolene 14 dní (336 hodín).",
     },
     "identity.appSessionMaxHours": {
-      label: "Interval prihlásenia pripojených aplikácií v hodinách",
+      label: "Interval opätovného prihlásenia pripojených aplikácií v hodinách",
       description:
         "Po uplynutí času sa aplikácie z identity.appSessionScope musia znova prihlásiť, aby mohli používať či obnoviť tokeny. Oprávnenia ostávajú. Google Cloud má predvolene 16 hodín. Neplatí pre účty služieb s vlastnými povereniami.",
     },
     "identity.appSessionScope": {
-      label: "Aplikácie vyžadujúce pravidelné prihlásenie",
+      label: "Aplikácie vyžadujúce pravidelné opätovné prihlásenie",
       description:
         "Pri administration sú zahrnuté len aplikácie s právami správcu, ako konzola a nástroje Google Cloud. Ostatné sa riadia webovou reláciou. Pri all platí lehota pre všetky, bez predĺženia pre dôveryhodné terminály.",
       options: { administration: "Aplikácie s právami správcu", all: "Všetky aplikácie" },
@@ -2832,13 +2837,13 @@ export default {
     "identity.secondStep": {
       label: "Dvojstupňové overenie pri prihlásení",
       description:
-        "Ak je povinné, treba heslo priestoru a kód z overovacej aplikácie alebo prístupový kľúč. Nastavte ho pri ďalšom prihlásení. Ak je voliteľné, rozhoduje člen, pokiaľ ho nevyžaduje skupina. Neplatí pre členov využívajúcich firemné prihlasovanie.",
+        "Ak je povinné, členovia používajúci heslo pracovného priestoru potrebujú aj kód z overovacej aplikácie alebo prístupový kľúč. Členovia, ktorí ho ešte nemajú, si ho musia nastaviť pri ďalšom prihlásení. Ak je voliteľné, rozhoduje člen, pokiaľ ho nevyžaduje skupina. Neplatí pre členov využívajúcich firemné prihlasovanie.",
       options: { required: "Povinné", optional: "Voliteľné" },
     },
     "identity.secondStepApplies": {
       label: "Použiť dvojstupňové overenie pre túto skupinu",
       description:
-        "Predvolene zapnuté. Rovnako ako v Google Workspace vypnutie v jedinej skupine oslobodí členov od požiadavky organizácie. Požiadavka skupiny na bezpečnostný kľúč ostáva v platnosti.",
+        "Predvolene zapnuté. Rovnako ako v Google Workspace, vypnutie v ktorejkoľvek skupine zruší pre jej členov túto požiadavku organizácie. Požiadavka skupiny na bezpečnostný kľúč však zostáva v platnosti.",
     },
     "identity.secondStepFrom": {
       label: "Dvojstupňové overenie povinné od",
@@ -2858,7 +2863,7 @@ export default {
     "identity.passwordMinLength": {
       label: "Minimálna dĺžka hesla",
       description:
-        "Najmenší počet znakov hesla pracovného priestoru organizácie. Ako v Google Workspace predvolene 8, dá sa nastaviť až 100.",
+        "Minimálny počet znakov hesla pracovného priestoru v tejto organizácii. Rovnako ako v Google Workspace je predvolená hodnota 8, možno nastaviť až 100.",
     },
     "identity.passwordMaxLength": {
       label: "Maximálna dĺžka hesla",
@@ -2881,7 +2886,7 @@ export default {
     "identity.passwordExpiryDays": {
       label: "Platnosť hesla v dňoch",
       description:
-        "Po koľkých dňoch od nastavenia hesla ho treba pri ďalšom prihlásení zmeniť. Ako v Google Workspace predvolene 0, bez vypršania.",
+        "Po koľkých dňoch od nastavenia hesla si ho člen musí pri ďalšom prihlásení zmeniť. Rovnako ako v Google Workspace je predvolená hodnota 0, čo znamená neobmedzenú platnosť.",
     },
     "identity.passwordEnforceNextSignIn": {
       label: "Vynútiť pravidlá hesiel pri ďalšom prihlásení",
@@ -2894,7 +2899,7 @@ export default {
         "Odmieta prihlásenia a volania API bez TLS s uvedením dôvodu. X-Forwarded-Proto platí len vtedy, ak je adresa reverzného proxy v WORKSPACE_TRUSTED_PROXIES.",
     },
     "identity.browserRevokeSignInMinutes": {
-      label: "Lehota na opätovné prihlásenie pri odobratí prístupu prehliadača v minútach",
+      label: "Lehota na opätovné prihlásenie pred odobratím prístupu iným prehliadačom (minúty)",
       description:
         "Koľko minút po prihlásení možno odobrať prístup inému prehliadaču. Potom sa treba najprv znova prihlásiť.",
     },
@@ -2912,27 +2917,27 @@ export default {
     "identity.credentialAttempts": {
       label: "Batas kegagalan sebelum login akun diperlambat",
       description:
-        "Jumlah kesalahan sandi, kode, atau kredensial akun layanan berturut-turut sebelum pemblokiran sementara. Batas per alamat sepuluh kali lipat.",
+        "Jumlah kesalahan berturut-turut pada sandi, kode verifikasi, atau kredensial akun layanan sebelum percobaan berikutnya ditolak sementara. Batas untuk alamat yang sama adalah sepuluh kali lipat.",
     },
     "identity.credentialLockoutSeconds": {
       label: "Jeda awal setelah terlalu banyak kegagalan",
       description:
-        "Lama pemblokiran dalam detik setelah terlalu banyak kesalahan sandi, kode, atau kredensial akun layanan. Tiap kegagalan berikutnya menggandakan jeda hingga 15 menit.",
+        "Lama penolakan dalam detik setelah terlalu banyak kesalahan sandi, kode verifikasi, atau kredensial akun layanan. Setiap kegagalan berikutnya menggandakan jeda hingga 15 menit.",
     },
     "identity.credentialOverlapHours": {
       label: "Masa tumpang tindih saat rotasi kredensial akun layanan",
       description:
-        "Batas jam berlakunya kredensial lama setelah yang baru diterbitkan. Rotasi hanya boleh memperpendek masa ini. Nilai 0 langsung membatalkannya.",
+        "Lama waktu (dalam jam) kredensial lama tetap berlaku setelah kredensial baru diterbitkan. Satu rotasi dapat meminta waktu yang lebih singkat, tetapi tidak lebih lama. Nilai 0 langsung menonaktifkannya.",
     },
     "identity.desktopAccess": {
       label: "Izinkan anggota menggunakan aplikasi desktop",
       description:
-        "Jika aktif, anggota yang login di web dapat menghubungkan aplikasi desktop di komputernya, yang kemudian mendapat sesi atas nama anggota tersebut. Jika nonaktif, komputer tidak dapat dihubungkan dan aplikasi yang sudah terhubung berhenti berfungsi pada permintaan berikutnya.",
+        "Jika aktif, anggota yang login di web dapat menghubungkan aplikasi desktop di komputer mereka, yang kemudian mendapat sesi atas nama anggota tersebut. Jika nonaktif, komputer tidak dapat dihubungkan dan aplikasi yang sudah terhubung berhenti berfungsi pada permintaan berikutnya.",
     },
     "identity.desktopOffer": {
       label: "Tawaran aplikasi desktop",
       description:
-        "Apakah halaman masih menawarkan aplikasi desktop kepada orang ini. Halaman hanya bertanya sekali, dan tidak kepada orang yang pernah menghubungkan aplikasi.",
+        "Menentukan apakah aplikasi desktop masih ditawarkan kepada pengguna ini. Tawaran hanya muncul sekali dan tidak ditampilkan kepada pengguna yang pernah menghubungkan aplikasi.",
       options: { open: "Belum dijawab", answered: "Sudah dijawab", connected: "Pernah menghubungkan aplikasi desktop" },
     },
     "identity.memberCanEditAvatar": {
@@ -2943,17 +2948,17 @@ export default {
     "identity.memberCanEditName": {
       label: "Izinkan anggota mengubah nama tampilan sendiri",
       description:
-        "Menentukan apakah nama dapat diubah di profil. Jika SSO atau penyediaan SCIM aktif, nama dikelola terpusat sampai admin secara tegas mengizinkan perubahan.",
+        "Menentukan apakah anggota dapat mengubah nama tampilan di profil mereka. Jika belum diatur secara eksplisit dan organisasi mengaktifkan SSO atau sinkronisasi SCIM, nama dikelola terpusat oleh direktori organisasi kecuali admin mengizinkannya secara eksplisit.",
     },
     "identity.ownSignIn": {
       label: "Izinkan login dengan sandi atau kunci sandi ruang kerja",
       description:
-        "Jika nonaktif, akun yang ditautkan ke layanan login perusahaan hanya bisa masuk melalui layanan itu. Sandi dan kunci sandi ruang kerja ditolak disertai alasan. Akun lain tidak terpengaruh.",
+        "Jika nonaktif, akun yang ditautkan ke layanan login perusahaan hanya dapat login melalui layanan tersebut. Sandi dan kunci sandi ruang kerja ditolak disertai alasan. Akun yang belum ditautkan tidak terpengaruh.",
     },
     "identity.providerBinding": {
       label: "Tautkan akun ke layanan login perusahaan",
       description:
-        "Dengan address, saat pertama login lewat perusahaan, email terverifikasi yang cocok akan membuka akun anggota beserta file dan keanggotaannya. Dengan off, akun baru dibuat tanpa ditautkan.",
+        "Dengan address, saat pertama kali login melalui layanan perusahaan, alamat email terverifikasi yang cocok dengan akun ruang kerja anggota akan terhubung ke akun tersebut beserta file dan keanggotaannya. Dengan off, penautan tidak dilakukan dan akun baru akan dibuat.",
       options: { off: "Jangan tautkan", address: "Tautkan berdasarkan email terverifikasi" },
     },
     "identity.recoveryLinkMinutes": {
@@ -2963,21 +2968,21 @@ export default {
     "identity.scim.ownsDepartmentTree": {
       label: "SCIM mengelola hierarki departemen",
       description:
-        "Jika diaktifkan dengan token penyediaan SCIM 2.0 aktif, sinkronisasi masuk SCIM mengelola struktur departemen. Admin tidak dapat membuat, mengedit, memindahkan, atau mengarsipkan departemen secara manual.",
+        "Jika diaktifkan dengan token penyediaan SCIM 2.0 aktif, sinkronisasi masuk SCIM mengelola hierarki departemen. Admin tidak dapat membuat, mengedit, memindahkan, atau mengarsipkan departemen secara manual.",
     },
     "identity.platform.deliveryRetentionDays": {
-      label: "Hari penyimpanan pengiriman chat",
-      description: "Lama penyimpanan pengiriman chat bertanda tangan dan teks sebutan untuk organisasi ini.",
+      label: "Masa simpan riwayat pengiriman chat (hari)",
+      description: "Jumlah hari organisasi ini menyimpan catatan pengiriman chat yang ditandatangani dan teks sebutan.",
     },
     "identity.platform.linkLifetimeMinutes": {
       label: "Masa berlaku tautan akun chat (menit)",
       description:
-        "Masa berlaku alamat konfirmasi sekali pakai pengirim. Default 10 menit sesuai RFC 6749 bagian 4.1.2.",
+        "Masa berlaku tautan konfirmasi sekali pakai bagi pengirim pesan. Default 10 menit sesuai RFC 6749 bagian 4.1.2.",
     },
     "identity.platform.taskInputHours": {
       label: "Waktu tunggu jawaban tugas chat (jam)",
       description:
-        "Lama tugas Workspace Agent dari sebutan di platform chat menunggu jawaban sebelum dihentikan. Default 24 jam seperti sebutan di Chat (automation.mentionInputHours). Aplikasi Google Chat tidak memublikasikan durasi ini.",
+        "Lama tugas Agen ruang kerja dari sebutan di platform chat menunggu jawaban sebelum dihentikan. Default 24 jam seperti sebutan di Chat (automation.mentionInputHours). Aplikasi Google Chat tidak menerbitkan durasi ini.",
     },
     "identity.grantDefault": {
       label: "Durasi izin default",
@@ -2998,7 +3003,7 @@ export default {
     },
     "identity.grantUntilRevoked": {
       label: "Izinkan akses hingga dicabut",
-      description: "Tawarkan izin tanpa batas waktu.",
+      description: "Izinkan pemberian akses tanpa batas waktu.",
     },
     "identity.grantAppRules": {
       label: "Durasi izin per aplikasi",
@@ -3008,19 +3013,19 @@ export default {
     "identity.terminalTrustDefault": {
       label: "Durasi kepercayaan terminal default",
       description:
-        "Durasi awal kepercayaan terminal untuk login program (PT1H, PT8H, P1D, P7D). Selama dipercaya, konfirmasi dilewati, tetapi tindakan terlarang tetap diblokir.",
+        "Durasi awal kepercayaan terminal untuk login program (PT1H, PT8H, P1D, P7D). Selama dipercaya, konfirmasi dilewati, tetapi tindakan yang dilarang tetap diblokir.",
       options: { PT1H: "1 jam", PT8H: "8 jam", P1D: "1 hari", P7D: "7 hari" },
     },
     "identity.terminalTrustMaximum": {
       label: "Durasi maksimum kepercayaan terminal",
       description:
-        "Batas sejak terminal dipercaya (PT1H, PT8H, P1D, P7D). Memperpendeknya juga membatasi default dan kepercayaan aktif mulai panggilan berikutnya. off mencegah kepercayaan baru dan mengakhiri semua yang aktif.",
+        "Batas waktu sejak terminal dipercaya (PT1H, PT8H, P1D, P7D). Memperpendek batas ini juga menyesuaikan nilai default dan kepercayaan aktif mulai panggilan berikutnya. Pilihan off mencegah kepercayaan baru dan mengakhiri semua kepercayaan yang aktif.",
       options: { PT1H: "1 jam", PT8H: "8 jam", P1D: "1 hari", P7D: "7 hari", off: "Nonaktif" },
     },
     "identity.appAccess": {
       label: "Aplikasi yang boleh digunakan",
       description:
-        "any mengizinkan akses akun untuk aplikasi apa pun yang tidak diblokir admin. trusted hanya untuk aplikasi yang dipercaya admin.",
+        "Dengan any, akses akun diizinkan untuk aplikasi apa pun yang tidak diblokir admin. Dengan trusted, akses hanya diberikan untuk aplikasi yang dipercaya admin.",
       options: { any: "Semua aplikasi yang tidak diblokir", trusted: "Hanya aplikasi tepercaya" },
     },
     "identity.taskCredentialMaxSeconds": {
@@ -3034,7 +3039,7 @@ export default {
         "Jumlah hari satu kunci menandatangani token ID. Kunci baru dipublikasikan satu jam sebelumnya dan kunci lama tetap tersedia untuk memverifikasi token yang sudah ditandatangani.",
     },
     "identity.sessionMaxHours": {
-      label: "Durasi sesi maksimum",
+      label: "Durasi sesi maksimum (jam)",
       description:
         "Jumlah jam hingga harus login lagi di organisasi ini. Setelan default Google Workspace adalah 14 hari (336 jam).",
     },
@@ -3057,7 +3062,7 @@ export default {
     "identity.secondStep": {
       label: "Verifikasi dua langkah saat login",
       description:
-        "Jika wajib, gunakan sandi ruang kerja dan kode aplikasi autentikator atau kunci sandi. Siapkan saat login berikutnya jika belum. Jika opsional, tiap orang memilih kecuali grup mewajibkannya. Pengguna layanan login perusahaan tidak terpengaruh.",
+        "Jika wajib, sandi ruang kerja harus disertai kode aplikasi autentikator atau kunci sandi, dan yang belum menyiapkannya harus melakukannya saat login berikutnya. Jika opsional, setiap anggota dapat memilih kecuali grup mewajibkannya. Pengguna layanan login perusahaan tidak terpengaruh.",
       options: { required: "Wajib", optional: "Opsional" },
     },
     "identity.secondStepApplies": {
@@ -3077,7 +3082,7 @@ export default {
     "identity.securityKey": {
       label: "Kunci keamanan saat login",
       description:
-        "Jika wajib, gunakan kunci sandi yang tidak dapat dicadangkan atau disinkronkan. Sandi, kode, dan kunci tersinkron tidak cukup. Dapat diatur per grup. Pengguna layanan login perusahaan tidak terpengaruh.",
+        "Jika wajib, anggota harus memakai kunci sandi yang tidak dapat dicadangkan atau disinkronkan. Sandi, kode, dan kunci tersinkron tidak cukup. Dapat diatur per grup. Pengguna layanan login perusahaan tidak terpengaruh.",
       options: { required: "Wajib", optional: "Opsional" },
     },
     "identity.passwordMinLength": {
@@ -3138,12 +3143,12 @@ export default {
     "identity.credentialAttempts": {
       label: "Số lần đăng nhập sai trước khi bị giới hạn",
       description:
-        "Số lần liên tiếp nhập sai mật khẩu, mã hoặc thông tin xác thực tài khoản dịch vụ trước khi tạm chặn. Giới hạn cho mỗi địa chỉ gấp mười lần.",
+        "Số lần liên tiếp nhập sai mật khẩu, mã xác minh hoặc thông tin xác thực tài khoản dịch vụ trước khi tạm chặn. Giới hạn cho mỗi địa chỉ gấp mười lần.",
     },
     "identity.credentialLockoutSeconds": {
       label: "Thời gian chờ ban đầu sau quá nhiều lần thử sai",
       description:
-        "Số giây chặn đăng nhập sau quá nhiều lần nhập sai mật khẩu, mã hoặc thông tin xác thực tài khoản dịch vụ. Mỗi lần sai tiếp theo tăng gấp đôi thời gian chờ, tối đa 15 phút.",
+        "Số giây chặn đăng nhập sau quá nhiều lần nhập sai mật khẩu, mã xác minh hoặc thông tin xác thực tài khoản dịch vụ. Mỗi lần sai tiếp theo tăng gấp đôi thời gian chờ, tối đa 15 phút.",
     },
     "identity.credentialOverlapHours": {
       label: "Thời gian hiệu lực song song khi thay thông tin xác thực tài khoản dịch vụ",
@@ -3153,12 +3158,12 @@ export default {
     "identity.desktopAccess": {
       label: "Cho phép thành viên dùng ứng dụng máy tính",
       description:
-        "Khi bật, thành viên đã đăng nhập trên web có thể kết nối ứng dụng trên máy tính của mình và ứng dụng sẽ nhận phiên đăng nhập của chính họ. Khi tắt, không thể kết nối máy tính nào và các ứng dụng đã kết nối sẽ ngừng hoạt động ở yêu cầu tiếp theo.",
+        "Khi bật, thành viên đã đăng nhập trên web có thể kết nối ứng dụng trên máy tính của mình và ứng dụng sẽ nhận phiên đăng nhập của chính họ. Khi tắt, không thể kết nối thêm ứng dụng máy tính và các ứng dụng đã kết nối sẽ ngừng hoạt động ở yêu cầu tiếp theo.",
     },
     "identity.desktopOffer": {
-      label: "Lời mời dùng ứng dụng máy tính",
+      label: "Gợi ý dùng ứng dụng máy tính",
       description:
-        "Trang có còn mời người này dùng ứng dụng máy tính hay không. Trang chỉ hỏi một lần và không hỏi người đã kết nối ứng dụng.",
+        "Có tiếp tục gợi ý ứng dụng máy tính cho người này hay không. Chỉ hỏi một lần và không hiển thị lại cho người đã kết nối ứng dụng.",
       options: { open: "Chưa trả lời", answered: "Đã trả lời", connected: "Đã kết nối ứng dụng máy tính" },
     },
     "identity.memberCanEditAvatar": {
@@ -3169,17 +3174,17 @@ export default {
     "identity.memberCanEditName": {
       label: "Cho phép thành viên chỉnh sửa tên hiển thị của mình",
       description:
-        "Cho phép sửa tên trong hồ sơ. Khi bật SSO hoặc cấp tài khoản qua SCIM, tên được quản lý tập trung trừ khi quản trị viên cho phép sửa một cách rõ ràng.",
+        "Cho phép thành viên sửa tên trong hồ sơ. Khi bật SSO hoặc cấp tài khoản qua SCIM, tên được quản lý tập trung trừ khi quản trị viên cho phép rõ ràng.",
     },
     "identity.ownSignIn": {
-      label: "Cho phép đăng nhập bằng mật khẩu hoặc khoá truy cập của không gian làm việc",
+      label: "Cho phép đăng nhập bằng mật khẩu hoặc khóa truy cập của không gian làm việc",
       description:
-        "Khi tắt, tài khoản đã liên kết với dịch vụ đăng nhập của công ty chỉ có thể đăng nhập qua dịch vụ đó. Mật khẩu và khoá truy cập của không gian làm việc bị từ chối kèm lý do. Các tài khoản khác không bị ảnh hưởng.",
+        "Khi tắt, tài khoản đã liên kết với dịch vụ đăng nhập của công ty chỉ có thể đăng nhập qua dịch vụ đó. Mật khẩu và khóa truy cập của không gian làm việc bị từ chối kèm lý do. Các tài khoản khác không bị ảnh hưởng.",
     },
     "identity.providerBinding": {
       label: "Liên kết tài khoản với dịch vụ đăng nhập của công ty",
       description:
-        "Với address, khi đăng nhập lần đầu qua công ty, nếu email đã xác minh trùng khớp thì dùng tài khoản của thành viên cùng các tệp và tư cách thành viên. Với off, tạo tài khoản mới không liên kết.",
+        "Với address, khi đăng nhập lần đầu qua dịch vụ của công ty, nếu địa chỉ email đã xác minh trùng khớp với tài khoản không gian làm việc của thành viên thì sẽ liên kết với tài khoản đó, giữ nguyên tệp và tư cách thành viên. Với off, không liên kết mà tạo tài khoản mới.",
       options: { off: "Không liên kết", address: "Liên kết theo địa chỉ email đã xác minh" },
     },
     "identity.recoveryLinkMinutes": {
@@ -3189,7 +3194,7 @@ export default {
     "identity.scim.ownsDepartmentTree": {
       label: "SCIM quản lý cây phòng ban",
       description:
-        "Khi bật và có mã cấp tài khoản SCIM 2.0 hợp lệ, đồng bộ SCIM đến quản lý cây phòng ban. Quản trị viên không thể tạo, sửa, di chuyển hay lưu trữ phòng ban theo cách thủ công.",
+        "Khi bật cùng với mã SCIM 2.0 hợp lệ, đồng bộ SCIM đầu vào sẽ quản lý cây phòng ban. Quản trị viên không thể tạo, sửa, di chuyển hay lưu trữ phòng ban theo cách thủ công.",
     },
     "identity.platform.deliveryRetentionDays": {
       label: "Số ngày lưu bản ghi gửi tin nhắn",
@@ -3198,12 +3203,12 @@ export default {
     "identity.platform.linkLifetimeMinutes": {
       label: "Thời hạn liên kết tài khoản trò chuyện (phút)",
       description:
-        "Thời hạn địa chỉ xác nhận dùng một lần của người gửi. Mặc định 10 phút theo mục 4.1.2 của RFC 6749.",
+        "Thời hạn liên kết xác nhận dùng một lần của người gửi. Mặc định 10 phút theo mục 4.1.2 của RFC 6749.",
     },
     "identity.platform.taskInputHours": {
-      label: "Số giờ tác vụ trò chuyện chờ trả lời",
+      label: "Số giờ nhiệm vụ trò chuyện chờ người dùng trả lời",
       description:
-        "Thời gian tác vụ Workspace Agent do lượt nhắc trên nền tảng trò chuyện tạo ra chờ người dùng trả lời trước khi dừng. Mặc định 24 giờ như trong Chat (automation.mentionInputHours). Ứng dụng Google Chat không công bố giá trị này.",
+        "Thời gian nhiệm vụ của Tác nhân không gian làm việc do lượt nhắc trên nền tảng trò chuyện tạo ra chờ người dùng trả lời trước khi dừng. Mặc định 24 giờ như trong Chat (automation.mentionInputHours). Ứng dụng Google Chat không công bố giá trị này.",
     },
     "identity.grantDefault": {
       label: "Thời hạn cấp quyền mặc định",
@@ -3246,49 +3251,50 @@ export default {
     "identity.appAccess": {
       label: "Ứng dụng được phép dùng",
       description:
-        "any cho phép cấp quyền truy cập tài khoản cho mọi ứng dụng quản trị viên không chặn. trusted chỉ cho phép ứng dụng họ tin cậy.",
+        "any cho phép cấp quyền truy cập tài khoản cho mọi ứng dụng không bị quản trị viên chặn. trusted chỉ cho phép các ứng dụng được quản trị viên tin cậy.",
       options: { any: "Mọi ứng dụng không bị chặn", trusted: "Chỉ ứng dụng đáng tin cậy" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "Thời hạn tối đa của thông tin xác thực tác vụ từ lượt nhắc",
-      description: "Số giây tối đa từ lúc trao đổi đến khi hết hạn, trong giới hạn một giờ hiệu lực của mã truy cập.",
+      label: "Thời hạn tối đa của thông tin xác thực nhiệm vụ từ lượt nhắc (giây)",
+      description:
+        "Số giây tối đa từ khi đổi thông tin xác thực đến khi hết hạn, không vượt quá thời hạn 1 giờ của mã truy cập.",
     },
     "identity.signingKeyRotationDays": {
-      label: "Chu kỳ đổi khoá ký mã thông báo ID (ngày)",
+      label: "Chu kỳ đổi khóa ký mã thông báo ID (ngày)",
       description:
-        "Số ngày dùng một khoá để ký mã thông báo ID. Khoá mới được công bố trước một giờ và khoá cũ vẫn được công khai để xác minh các mã đã ký.",
+        "Số ngày dùng mỗi khóa để ký mã thông báo ID. Khóa mới được công bố trước một giờ và khóa cũ vẫn được công khai để xác minh các mã đã phát hành.",
     },
     "identity.sessionMaxHours": {
-      label: "Thời lượng phiên tối đa",
+      label: "Thời lượng phiên tối đa (giờ)",
       description:
-        "Số giờ trước khi phải đăng nhập lại vào tổ chức này. Google Workspace mặc định là 14 ngày (336 giờ).",
+        "Số giờ trước khi thành viên phải đăng nhập lại vào tổ chức này. Giá trị mặc định của Google Workspace là 14 ngày (336 giờ).",
     },
     "identity.appSessionMaxHours": {
-      label: "Khoảng thời gian đăng nhập lại của ứng dụng đã kết nối (giờ)",
+      label: "Chu kỳ đăng nhập lại của ứng dụng đã kết nối (giờ)",
       description:
-        "Khi hết hạn, ứng dụng trong identity.appSessionScope phải đăng nhập lại để dùng hoặc làm mới mã thông báo. Quyền đã cấp vẫn còn. Google Cloud mặc định là 16 giờ. Tài khoản dịch vụ dùng thông tin xác thực riêng không bị ảnh hưởng.",
+        "Khi hết hạn, các ứng dụng và chương trình thuộc identity.appSessionScope phải đăng nhập lại để dùng hoặc làm mới mã thông báo. Các quyền đã cấp vẫn được giữ nguyên. Mặc định của Google Cloud là 16 giờ. Tài khoản dịch vụ dùng thông tin xác thực riêng không bị ảnh hưởng.",
     },
     "identity.appSessionScope": {
       label: "Ứng dụng cần đăng nhập lại định kỳ",
       description:
-        "Với administration, chỉ áp dụng cho ứng dụng có quyền quản trị như bảng điều khiển và công cụ Google Cloud. Các ứng dụng khác theo phiên web. Với all, áp dụng cho mọi ứng dụng, kể cả thiết bị đầu cuối tin cậy mà không gia hạn.",
+        "Với administration, chỉ áp dụng cho ứng dụng có quyền quản trị, tương tự kiểm soát phiên của bảng điều khiển và công cụ Google Cloud. Các ứng dụng khác dùng thời lượng phiên web. Với all, mọi ứng dụng đều phải đăng nhập lại và thiết bị đầu cuối đáng tin cậy không kéo dài thời hạn đăng nhập.",
       options: { administration: "Ứng dụng có quyền quản trị", all: "Tất cả ứng dụng" },
     },
     "identity.appSessionTrustedExempt": {
       label: "Miễn đăng nhập lại cho ứng dụng đáng tin cậy",
       description:
-        "Tương tự Google Cloud, ứng dụng được quản trị viên đánh dấu là đáng tin cậy trong phần kiểm soát truy cập có thể hoạt động đến khi hết quyền. Mặc định tắt.",
+        "Tương tự Google Cloud, ứng dụng được quản trị viên đánh dấu đáng tin cậy trong phần kiểm soát truy cập ứng dụng có thể hoạt động cho đến khi hết hạn cấp quyền. Mặc định tắt.",
     },
     "identity.secondStep": {
       label: "Xác minh hai bước khi đăng nhập",
       description:
-        "Nếu bắt buộc, cần mật khẩu không gian làm việc kèm mã từ ứng dụng xác thực hoặc dùng khoá truy cập. Ai chưa thiết lập phải làm ngay lần đăng nhập sau. Nếu không bắt buộc, mỗi người tự chọn trừ khi nhóm yêu cầu. Không ảnh hưởng đến người dùng dịch vụ đăng nhập của công ty.",
+        "Khi bắt buộc, thành viên dùng mật khẩu không gian làm việc cần thêm mã từ ứng dụng xác thực hoặc dùng khóa truy cập. Người chưa thiết lập phải hoàn tất ở lần đăng nhập tiếp theo. Khi không bắt buộc, mỗi người tự chọn trừ khi nhóm có yêu cầu riêng. Không ảnh hưởng đến người dùng dịch vụ đăng nhập của công ty.",
       options: { required: "Bắt buộc", optional: "Không bắt buộc" },
     },
     "identity.secondStepApplies": {
       label: "Áp dụng xác minh hai bước cho nhóm này",
       description:
-        "Mặc định bật. Như trong Google Workspace, chỉ cần một nhóm tắt là thành viên được miễn dù tổ chức yêu cầu. Yêu cầu khoá bảo mật của nhóm vẫn áp dụng.",
+        "Mặc định bật. Như trong Google Workspace, cài đặt của nhóm được ưu tiên: chỉ cần một nhóm của thành viên tắt tùy chọn này thì họ vẫn được miễn dù tổ chức yêu cầu. Yêu cầu về khóa bảo mật của nhóm vẫn được áp dụng.",
     },
     "identity.secondStepFrom": {
       label: "Ngày bắt đầu bắt buộc xác minh hai bước",
@@ -3297,12 +3303,12 @@ export default {
     "identity.secondStepEnrollmentDays": {
       label: "Số ngày cho thành viên mới thiết lập xác minh hai bước",
       description:
-        "Số ngày sau khi tạo tài khoản cho phép đăng nhập mà không cần bước hai hoặc khoá bảo mật để thiết lập. Như Google Workspace, mặc định là 0, không có thời gian gia hạn.",
+        "Số ngày kể từ khi tạo tài khoản cho phép đăng nhập để thiết lập mà chưa cần xác minh bước hai hoặc khóa bảo mật. Giống như Google Workspace, mặc định là 0 (không có thời gian gia hạn).",
     },
     "identity.securityKey": {
-      label: "Khoá bảo mật khi đăng nhập",
+      label: "Khóa bảo mật khi đăng nhập",
       description:
-        "Nếu bắt buộc, phải dùng khoá truy cập không thể sao lưu hoặc đồng bộ. Mật khẩu, mã và khoá đã đồng bộ không đáp ứng yêu cầu. Có thể đặt theo nhóm. Không ảnh hưởng đến người dùng dịch vụ đăng nhập của công ty.",
+        "Khi bắt buộc, thành viên phải dùng khóa truy cập không thể sao lưu hoặc đồng bộ. Mật khẩu, mã xác minh và khóa truy cập đã đồng bộ không đáp ứng yêu cầu. Có thể thiết lập theo nhóm. Không ảnh hưởng đến người dùng dịch vụ đăng nhập của công ty.",
       options: { required: "Bắt buộc", optional: "Không bắt buộc" },
     },
     "identity.passwordMinLength": {
@@ -3325,9 +3331,9 @@ export default {
         "Mặc định tắt. Khi tắt, mật khẩu mới không được trùng với mật khẩu hiện tại hoặc mật khẩu lưu trong lịch sử.",
     },
     "identity.passwordHistory": {
-      label: "Mật khẩu được ghi nhớ",
+      label: "Số mật khẩu được ghi nhớ",
       description:
-        "Khi cấm dùng lại, số mật khẩu không được trùng, kể cả mật khẩu hiện tại (1 đến 24). Google không công bố giá trị mặc định nên dùng giá trị của Microsoft (24).",
+        "Khi không cho phép dùng lại, đây là số mật khẩu cũ không được trùng (1 đến 24), bao gồm cả mật khẩu hiện tại. Google không công bố giá trị mặc định nên hệ thống dùng giá trị của Microsoft (24).",
     },
     "identity.passwordExpiryDays": {
       label: "Thời hạn mật khẩu (ngày)",
@@ -3337,17 +3343,17 @@ export default {
     "identity.passwordEnforceNextSignIn": {
       label: "Áp dụng chính sách mật khẩu ở lần đăng nhập sau",
       description:
-        "Khi bật, thành viên có mật khẩu sai độ dài phải đổi ở lần đăng nhập sau. Khi tắt, chính sách áp dụng vào lần đặt mật khẩu kế tiếp.",
+        "Khi bật, thành viên có mật khẩu không đáp ứng độ dài quy định phải đổi ở lần đăng nhập tiếp theo. Khi tắt, chính sách chỉ áp dụng ở lần đặt mật khẩu kế tiếp.",
     },
     "identity.requireEncryptedConnections": {
-      label: "Yêu cầu kết nối được mã hóa (HTTPS)",
+      label: "Yêu cầu kết nối mã hóa (HTTPS)",
       description:
         "Từ chối đăng nhập và lệnh gọi API không dùng TLS kèm lý do. Chỉ tin cậy X-Forwarded-Proto nếu địa chỉ proxy ngược có trong WORKSPACE_TRUSTED_PROXIES.",
     },
     "identity.browserRevokeSignInMinutes": {
-      label: "Thời hạn đăng nhập lại khi thu hồi quyền trình duyệt (phút)",
+      label: "Thời hạn sau khi đăng nhập để thu hồi trình duyệt (phút)",
       description:
-        "Số phút sau khi đăng nhập có thể thu hồi quyền của trình duyệt khác. Quá hạn phải đăng nhập lại trước.",
+        "Số phút sau khi đăng nhập mà bạn có thể thu hồi quyền truy cập của trình duyệt khác. Nếu quá thời hạn này, bạn phải đăng nhập lại trước khi thực hiện.",
     },
   },
   "ar-SA": {
@@ -3373,18 +3379,18 @@ export default {
     "identity.credentialOverlapHours": {
       label: "مدة تداخل بيانات اعتماد حساب الخدمة عند التدوير",
       description:
-        "أقصى عدد للساعات التي تبقى فيها البيانات السابقة صالحة بعد إصدار الجديدة. يمكن تقصير المهلة فقط عند التدوير. تنتهي فورًا عند ضبطها على 0.",
+        "أقصى عدد للساعات التي تبقى فيها بيانات الاعتماد السابقة صالحة بعد إصدار الجديدة. يمكن تقصير هذه المهلة عند التدوير دون إطالتها، وتنتهي الصلاحية فورًا عند ضبطها على 0.",
     },
     "identity.desktopAccess": {
-      label: "السماح للأعضاء باستخدام تطبيق الكمبيوتر",
+      label: "السماح للأعضاء باستخدام تطبيق سطح المكتب",
       description:
-        "عند التفعيل، يمكن للأعضاء الذين سجّلوا الدخول على الويب ربط التطبيق على أجهزة الكمبيوتر الخاصة بهم، فيحصل على جلسة باسمهم. عند الإيقاف، لا يمكن ربط أي كمبيوتر، وتتوقف التطبيقات المرتبطة عند طلبها التالي.",
+        "عند التفعيل، يمكن للأعضاء الذين سجّلوا الدخول على الويب توصيل تطبيق سطح المكتب على أجهزتهم ليحصل على جلستهم. وعند الإيقاف، يتعذّر توصيل أي جهاز جديد، وتتوقف التطبيقات المتصلة عند طلبها التالي.",
     },
     "identity.desktopOffer": {
-      label: "عرض تطبيق الكمبيوتر",
+      label: "اقتراح تطبيق سطح المكتب",
       description:
-        "يحدد ما إذا كانت الصفحة لا تزال تعرض تطبيق الكمبيوتر على هذا الشخص. تسأل الصفحة مرة واحدة فقط، ولا تسأل من سبق له ربط التطبيق.",
-      options: { open: "لم يُجب بعد", answered: "تمت الإجابة", connected: "سبق ربط تطبيق الكمبيوتر" },
+        "يحدّد ما إذا كانت الصفحة تقترح تطبيق سطح المكتب على هذا الشخص. يُعرض الاقتراح مرة واحدة فقط، ولا يظهر لمن سبق له توصيل التطبيق.",
+      options: { open: "لم يُجب بعد", answered: "تمت الإجابة", connected: "تم توصيل تطبيق سطح المكتب سابقًا" },
     },
     "identity.memberCanEditAvatar": {
       label: "السماح للأعضاء بتغيير صورة ملفهم الشخصي",
@@ -3394,17 +3400,17 @@ export default {
     "identity.memberCanEditName": {
       label: "السماح للأعضاء بتعديل اسم العرض الخاص بهم",
       description:
-        "يتيح تغيير الاسم في الملف الشخصي. عند تفعيل SSO أو توفير الحسابات عبر SCIM تظل الأسماء مُدارة مركزيًا إلى أن يسمح المشرف بالتعديل صراحةً.",
+        "يحدّد ما إذا كان يُسمح للأعضاء بتعديل اسم العرض في ملفهم الشخصي. عند تفعيل SSO أو مزامنة SCIM دون ضبط هذا الخيار صراحةً، يُدار الاسم مركزيًا من دليل المؤسسة ما لم يسمح المشرف بالتعديل.",
     },
     "identity.ownSignIn": {
-      label: "السماح بتسجيل الدخول بكلمة مرور مساحة العمل أو مفتاح مرورها",
+      label: "السماح بتسجيل الدخول بكلمة مرور مساحة العمل أو مفتاح المرور",
       description:
-        "عند الإيقاف، لا تدخل الحسابات المرتبطة بخدمة تسجيل الدخول في الشركة إلا عبرها. تُرفض كلمة مرور مساحة العمل ومفتاح مرورها مع توضيح السبب. لا تتأثر الحسابات الأخرى.",
+        "عند الإيقاف، لا تدخل الحسابات المرتبطة بخدمة تسجيل الدخول في الشركة إلا عبرها. تُرفض كلمة مرور مساحة العمل ومفتاح المرور مع توضيح السبب. لا تتأثر الحسابات الأخرى.",
     },
     "identity.providerBinding": {
       label: "ربط الحسابات بخدمة تسجيل الدخول في الشركة",
       description:
-        "عند اختيار address، إذا تطابق البريد الموثّق عند أول دخول عبر الشركة يُستخدم حساب العضو بملفاته وعضوياته. عند اختيار off يُنشأ حساب جديد بلا ربط.",
+        "عند اختيار address، إذا تطابق البريد الإلكتروني الموثّق عند أول تسجيل دخول عبر خدمة الشركة، يُربط بحساب العضو مع الاحتفاظ بملفاته وعضوياته. وعند اختيار off، يُنشأ حساب جديد دون ربط.",
       options: { off: "عدم الربط", address: "الربط بالبريد الإلكتروني الموثّق" },
     },
     "identity.recoveryLinkMinutes": {
@@ -3417,17 +3423,17 @@ export default {
         "عند التفعيل مع رمز توفير SCIM 2.0 نشط، تدير مزامنة SCIM الواردة شجرة الأقسام. لا يمكن للمشرفين إنشاء الأقسام أو تعديلها أو نقلها أو أرشفتها يدويًا.",
     },
     "identity.platform.deliveryRetentionDays": {
-      label: "أيام الاحتفاظ بعمليات تسليم المحادثات",
-      description: "مدة الاحتفاظ بعمليات تسليم المحادثات الموقّعة ونصوص الإشارات لهذه المؤسسة.",
+      label: "أيام الاحتفاظ بسجلّات تسليم الدردشة",
+      description: "عدد الأيام التي تحتفظ فيها هذه المؤسسة بسجلّات تسليم الدردشة الموقّعة ونصوص الإشارات.",
     },
     "identity.platform.linkLifetimeMinutes": {
-      label: "صلاحية رابط ربط حساب المحادثة بالدقائق",
-      description: "فترة صلاحية رابط التأكيد لمرة واحدة للمتحدث. القيمة التلقائية 10 دقائق وفق القسم 4.1.2 من RFC 6749.",
+      label: "صلاحية رابط ربط حساب الدردشة بالدقائق",
+      description: "مدة صلاحية رابط التأكيد لمرة واحدة للمتحدث. القيمة التلقائية 10 دقائق وفق القسم 4.1.2 من RFC 6749.",
     },
     "identity.platform.taskInputHours": {
-      label: "عدد ساعات انتظار الإجابة لمهمة محادثة",
+      label: "عدد ساعات انتظار الرد لمهمة الدردشة",
       description:
-        "مدة انتظار مهمة Workspace Agent التي بدأت بإشارة على منصة محادثة لرد المستخدم قبل التوقف. المدة التلقائية 24 ساعة كما في Chat ‏(automation.mentionInputHours). لا تنشر تطبيقات Google Chat هذه المدة.",
+        "أقصى مدة تنتظر فيها مهمة وكيل مساحة العمل، التي بدأت بإشارة على منصة دردشة، ردّ المستخدم قبل التوقف. المدة التلقائية 24 ساعة كما في الدردشة (automation.mentionInputHours). لا تنشر تطبيقات Google Chat هذه المدة.",
     },
     "identity.grantDefault": {
       label: "مدة الإذن التلقائية",
@@ -3473,7 +3479,7 @@ export default {
       options: { any: "جميع التطبيقات غير المحظورة", trusted: "التطبيقات الموثوقة فقط" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "أقصى مدة لصلاحية بيانات اعتماد مهمة الإشارة",
+      label: "أقصى مدة لصلاحية بيانات اعتماد مهمة الإشارة بالثواني",
       description: "أقصى عدد للثواني بين التبادل وانتهاء الصلاحية، ضمن مدة صلاحية رمز الوصول البالغة ساعة واحدة.",
     },
     "identity.signingKeyRotationDays": {
@@ -3482,85 +3488,85 @@ export default {
         "عدد أيام توقيع رموز ID بالمفتاح نفسه. يُنشر المفتاح الجديد قبل ساعة من التبديل ويظل السابق منشورًا للتحقق من الرموز الموقّعة.",
     },
     "identity.sessionMaxHours": {
-      label: "أقصى مدة للجلسة",
+      label: "أقصى مدة للجلسة بالساعات",
       description:
-        "عدد الساعات حتى يلزم تسجيل الدخول مجددًا إلى هذه المؤسسة. الإعداد التلقائي في Google Workspace هو 14 يومًا (336 ساعة).",
+        "عدد الساعات التي يلزم بعدها تسجيل الدخول مجددًا إلى هذه المؤسسة. القيمة الافتراضية في Google Workspace هي 14 يومًا (336 ساعة).",
     },
     "identity.appSessionMaxHours": {
-      label: "الفاصل بين عمليات تسجيل الدخول للتطبيقات المرتبطة بالساعات",
+      label: "الفاصل الزمني لإعادة تسجيل الدخول إلى التطبيقات المتصلة (بالساعات)",
       description:
-        "بعد انقضاء المهلة يلزم تسجيل الدخول مجددًا لتطبيقات identity.appSessionScope لاستخدام الرموز أو تجديدها. تبقى الأذونات سارية. المدة التلقائية في Google Cloud هي 16 ساعة. تُستثنى حسابات الخدمة ذات بيانات الاعتماد الخاصة بها.",
+        "بعد انقضاء المهلة، يلزم تسجيل الدخول مجددًا إلى التطبيقات والبرامج المحددة في identity.appSessionScope لاستخدام الرموز المميزة أو تجديدها، مع بقاء الأذونات الحالية سارية. المدة الافتراضية في Google Cloud هي 16 ساعة. ولا تتأثر حسابات الخدمة التي تستخدم بيانات اعتمادها الخاصة.",
     },
     "identity.appSessionScope": {
-      label: "التطبيقات التي تتطلب تسجيل الدخول دوريًا",
+      label: "التطبيقات التي تتطلب إعادة تسجيل الدخول دوريًا",
       description:
-        "يقتصر administration على التطبيقات الممنوحة صلاحيات الإدارة مثل وحدة تحكم Google Cloud وأدواتها. تتبع التطبيقات الأخرى جلسة الويب. يشمل all جميع التطبيقات بلا تمديد للأجهزة الطرفية الموثوقة.",
+        "عند تحديد الخيار administration، تقتصر إعادة تسجيل الدخول على التطبيقات الممنوحة صلاحيات الإدارة، على غرار عناصر التحكم بالجلسة في وحدة تحكم Google Cloud وأدواتها، بينما تتبع التطبيقات الأخرى مدة جلسة الويب. وعند تحديد الخيار all، يلزم إعادة تسجيل الدخول لجميع التطبيقات دون تمديد المهلة للأجهزة الطرفية الموثوقة.",
       options: { administration: "التطبيقات ذات صلاحيات الإدارة", all: "جميع التطبيقات" },
     },
     "identity.appSessionTrustedExempt": {
       label: "إعفاء التطبيقات الموثوقة من تسجيل الدخول مجددًا",
       description:
-        "كما في Google Cloud، تستمر التطبيقات التي يحدّد المشرفون أنها موثوقة في إعدادات التحكم بالوصول حتى انتهاء التفويض. الخيار متوقف تلقائيًا.",
+        "على غرار عناصر التحكم بالجلسة في Google Cloud، يسمح هذا الخيار للتطبيقات التي يحدّدها المشرفون كموثوقة في إعدادات التحكّم بالوصول بالاستمرار في العمل حتى انتهاء التفويض. هذا الخيار معطّل افتراضيًا.",
     },
     "identity.secondStep": {
       label: "التحقق بخطوتين عند تسجيل الدخول",
       description:
-        "عند الإلزام، يلزم استخدام كلمة مرور مساحة العمل مع رمز من تطبيق المصادقة أو استخدام مفتاح مرور. يجب إتمام الإعداد عند الدخول التالي. عند جعله اختياريًا يقرّر كل شخص ما لم تُلزمه مجموعة. لا يتأثر من يستخدم خدمة تسجيل الدخول في الشركة.",
+        "عند فرضه، يتعيّن على الأعضاء الذين يستخدمون كلمة مرور مساحة العمل إدخال رمز من تطبيق المصادقة أو استخدام مفتاح مرور، ويجب على من لم يُعدّه إتمام الإعداد عند تسجيل الدخول التالي. وعند جعله اختياريًا، يقرّر كل عضو بنفسه ما لم تفرضه مجموعته. ولا يتأثر الأعضاء الذين يسجّلون الدخول عبر خدمة تسجيل الدخول الخاصة بالشركة.",
       options: { required: "مطلوب", optional: "اختياري" },
     },
     "identity.secondStepApplies": {
       label: "تطبيق التحقق بخطوتين على هذه المجموعة",
       description:
-        "مفعّل تلقائيًا. كما في Google Workspace، يؤدي إيقافه في أي مجموعة إلى إعفاء أعضائها حتى إن فرضته المؤسسة. يظل شرط مفتاح الأمان الذي تفرضه المجموعة ساريًا.",
+        "مفعّل افتراضيًا. كما في Google Workspace، تكون الأولوية لإعدادات المجموعة؛ فإيقاف هذا الخيار في أي مجموعة يعفي أعضاءها حتى إذا فرضته المؤسسة. ومع ذلك، يظل شرط استخدام مفتاح الأمان المفروض على المجموعة ساريًا.",
     },
     "identity.secondStepFrom": {
       label: "تاريخ بدء إلزام التحقق بخطوتين",
       description: "تاريخ البدء بتنسيق YYYY-MM-DD. يسري الشرط فورًا إذا كان التاريخ فارغًا أو غير صالح.",
     },
     "identity.secondStepEnrollmentDays": {
-      label: "مهلة إعداد التحقق بخطوتين للأعضاء الجدد بالأيام",
+      label: "مهلة إعداد التحقق بخطوتين للأعضاء الجدد (بالأيام)",
       description:
-        "عدد الأيام بعد إنشاء الحساب التي يمكن فيها الدخول دون خطوة ثانية أو مفتاح أمان لإتمام الإعداد. كما في Google Workspace، القيمة التلقائية 0 بلا مهلة.",
+        "عدد الأيام التي يُسمح فيها للعضو الجديد بعد إنشاء حسابه بتسجيل الدخول دون التحقق بخطوتين أو مفتاح أمان لإتمام الإعداد. كما في Google Workspace، القيمة الافتراضية هي 0 (بلا مهلة).",
     },
     "identity.securityKey": {
-      label: "مفتاح الأمان عند تسجيل الدخول",
+      label: "استخدام مفتاح الأمان عند تسجيل الدخول",
       description:
-        "عند الإلزام، يجب استخدام مفتاح مرور لا يمكن نسخه احتياطيًا أو مزامنته. لا تكفي كلمة مرور أو رمز أو مفتاح متزامن. يمكن ضبطه لكل مجموعة. لا يتأثر من يستخدم خدمة تسجيل الدخول في الشركة.",
+        "عند فرضه، يجب على العضو استخدام مفتاح مرور غير قابل للنسخ الاحتياطي أو المزامنة؛ ولا تكفي كلمة المرور أو رمز التحقق أو مفتاح المرور المتزامن. يمكن ضبط هذا الإعداد لكل مجموعة، ولا يتأثر الأعضاء الذين يسجّلون الدخول عبر خدمة تسجيل الدخول الخاصة بالشركة.",
       options: { required: "مطلوب", optional: "اختياري" },
     },
     "identity.passwordMinLength": {
       label: "الحد الأدنى لطول كلمة المرور",
       description:
-        "أقل عدد من الأحرف لكلمة مرور مساحة عمل المؤسسة. القيمة التلقائية 8 كما في Google Workspace، ويمكن رفعها إلى 100.",
+        "الحد الأدنى لعدد الأحرف في كلمة مرور مساحة العمل لهذه المؤسسة. القيمة الافتراضية هي 8 كما في Google Workspace، ويمكن زيادتها حتى 100.",
     },
     "identity.passwordMaxLength": {
       label: "الحد الأقصى لطول كلمة المرور",
-      description: "أقصى عدد من الأحرف لكلمة مرور مساحة عمل المؤسسة. القيمة التلقائية 128.",
+      description: "الحد الأقصى لعدد الأحرف في كلمة مرور مساحة العمل لهذه المؤسسة. القيمة الافتراضية هي 128.",
     },
     "identity.passwordStrong": {
       label: "فرض كلمات مرور قوية",
       description:
-        "مفعّل تلقائيًا كما في Google Workspace. يرفض كلمات المرور الشائعة أو البسيطة أو المكوّنة من اسم العضو أو بريده الإلكتروني مهما كان طولها.",
+        "مفعّل افتراضيًا كما في Google Workspace. يرفض كلمات المرور الشائعة أو المفرطة في البساطة أو المكوّنة من اسم العضو أو عنوان بريده الإلكتروني، بغضّ النظر عن طولها.",
     },
     "identity.passwordReuse": {
       label: "السماح بإعادة استخدام كلمات المرور",
       description:
-        "متوقف تلقائيًا. عند الإيقاف، يجب أن تختلف كلمة المرور الجديدة عن الحالية وعن الكلمات المحفوظة في السجل.",
+        "معطّل افتراضيًا. عند تعطيله، يجب أن تختلف كلمة المرور الجديدة عن كلمة المرور الحالية وعن كلمات المرور المحفوظة في السجل.",
     },
     "identity.passwordHistory": {
-      label: "كلمات المرور المحفوظة",
+      label: "عدد كلمات المرور المحفوظة في السجل",
       description:
-        "عند منع إعادة الاستخدام، عدد كلمات المرور المستبعدة بما فيها الحالية (من 1 إلى 24). لا تنشر Google قيمة تلقائية، لذا تُستخدم قيمة Microsoft وهي 24.",
+        "عند منع إعادة استخدام كلمات المرور، يحدّد عدد كلمات المرور السابقة التي لا يجوز تكرارها، بما فيها كلمة المرور الحالية (من 1 إلى 24). لا تنشر Google قيمة افتراضية، لذا تُستخدم قيمة Microsoft الافتراضية وهي 24.",
     },
     "identity.passwordExpiryDays": {
-      label: "مدة صلاحية كلمة المرور بالأيام",
+      label: "مدة صلاحية كلمة المرور (بالأيام)",
       description:
-        "عدد الأيام من تعيين كلمة المرور حتى يلزم تغييرها عند الدخول التالي. كما في Google Workspace، القيمة التلقائية 0 أي بلا انتهاء.",
+        "عدد الأيام منذ آخر تعيين لكلمة المرور حتى يلزم تغييرها عند تسجيل الدخول التالي. كما في Google Workspace، القيمة الافتراضية هي 0، أي بلا انتهاء صلاحية.",
     },
     "identity.passwordEnforceNextSignIn": {
-      label: "فرض سياسة كلمات المرور عند الدخول التالي",
+      label: "فرض سياسة كلمات المرور عند تسجيل الدخول التالي",
       description:
-        "عند التفعيل يجب تغيير كلمة المرور المخالفة لشرط الطول عند الدخول التالي. عند الإيقاف تسري السياسة عند تعيين كلمة مرور جديدة.",
+        "عند التفعيل، يجب على الأعضاء الذين لا تستوفي كلمات مرورهم الحالية شرط الطول تغييرها عند تسجيل الدخول التالي. وعند التعطيل، تسري السياسة عند تعيين كلمة مرور جديدة.",
     },
     "identity.requireEncryptedConnections": {
       label: "اشتراط اتصالات مشفّرة (HTTPS)",
@@ -3568,88 +3574,90 @@ export default {
         "يرفض تسجيل الدخول وطلبات API دون TLS مع توضيح السبب. لا يُعتدّ بقيمة X-Forwarded-Proto إلا إذا ورد عنوان الوكيل العكسي في WORKSPACE_TRUSTED_PROXIES.",
     },
     "identity.browserRevokeSignInMinutes": {
-      label: "مهلة إعادة تسجيل الدخول لإلغاء وصول متصفّح بالدقائق",
-      description: "عدد الدقائق التي يمكن خلالها إلغاء وصول متصفّح آخر بعد الدخول. بعد ذلك يلزم تسجيل الدخول مجددًا أولًا.",
+      label: "مهلة إعادة تسجيل الدخول قبل إلغاء وصول متصفّح (بالدقائق)",
+      description:
+        "عدد الدقائق بعد تسجيل الدخول التي يمكن خلالها إلغاء وصول المتصفحات الأخرى. وبعد انقضاء هذه المهلة، يلزم إعادة تسجيل الدخول أولًا.",
     },
   },
   "fa-IR": {
     "identity.defaultAvatarStyle": {
       label: "تصویر پیش‌فرض اعضا",
-      description: "نمایهٔ اعضای بدون عکس را انتخاب کنید.",
-      options: { portraits: "تصاویر سه‌بعدی", initials: "حروف اول نام" },
+      description: "تصویر نمایهٔ اعضای بدون عکس شخصی را انتخاب کنید.",
+      options: { portraits: "چهره‌های سه‌بعدی", initials: "حروف اول نام" },
     },
     "identity.administratorLinkHours": {
       label: "اعتبار پیوند بازیابی صادرشده توسط مدیر",
-      description: "مدت اعتبار پیوند بازیابی یک‌بارمصرف مدیر به ساعت.",
+      description: "مدت اعتبار پیوند بازیابی صادرشده توسط مدیر (به ساعت). این پیوند فقط یک بار قابل استفاده است.",
     },
     "identity.credentialAttempts": {
       label: "تعداد ورودهای ناموفق پیش از ایجاد وقفه برای حساب",
       description:
-        "تعداد خطاهای پیاپی در گذرواژه، کد یا اطلاعات ورود حساب سرویس پیش از مسدودسازی موقت. سقف هر نشانی ده برابر این مقدار است.",
+        "تعداد دفعات پیاپی ورود نادرست گذرواژه، کد یا اطلاعات ورود حساب سرویس پیش از مسدودسازی موقت. سقف مجاز برای یک نشانی، ده برابر این مقدار است.",
     },
     "identity.credentialLockoutSeconds": {
       label: "وقفهٔ نخست پس از تلاش‌های ناموفق زیاد",
       description:
-        "مدت مسدودی به ثانیه پس از خطاهای زیاد در گذرواژه، کد یا اطلاعات ورود حساب سرویس. با هر خطای بعدی این زمان دو برابر می‌شود، تا سقف 15 دقیقه.",
+        "مدت‌زمان رد شدن تلاش‌ها (به ثانیه) پس از اشتباهات زیاد در گذرواژه، کد یا اطلاعات ورود حساب سرویس. با هر خطای بعدی این وقفه دو برابر می‌شود، تا سقف ۱۵ دقیقه.",
     },
     "identity.credentialOverlapHours": {
       label: "مدت هم‌پوشانی هنگام تعویض اطلاعات ورود حساب سرویس",
       description:
-        "حداکثر ساعت اعتبار اطلاعات قبلی پس از صدور اطلاعات جدید. هنگام تعویض فقط می‌توان این زمان را کوتاه‌تر کرد. 0 آن‌ها را بلافاصله باطل می‌کند.",
+        "حداکثر مدت اعتبار اطلاعات قبلی (به ساعت) پس از صدور اطلاعات جدید. هنگام تعویض می‌توان زمان کوتاه‌تری تعیین کرد، اما طولانی‌تر نه. مقدار ۰ آن‌ها را بلافاصله باطل می‌کند.",
     },
     "identity.desktopAccess": {
       label: "اجازه به اعضا برای استفاده از برنامهٔ دسکتاپ",
       description:
-        "اگر روشن باشد، عضوی که در وب وارد شده است می‌تواند برنامهٔ دسکتاپ رایانهٔ خود را متصل کند و برنامه نشستی به نام او می‌گیرد. اگر خاموش باشد، هیچ رایانه‌ای متصل نمی‌شود و برنامه‌های متصل از درخواست بعدی کار نمی‌کنند.",
+        "اگر روشن باشد، عضوی که در وب وارد شده است می‌تواند برنامهٔ دسکتاپ روی رایانهٔ خود را متصل کند و برنامه نشست او را دریافت می‌کند. اگر خاموش باشد، اتصال جدیدی برقرار نمی‌شود و برنامه‌های متصل از درخواست بعدی متوقف می‌شوند.",
     },
     "identity.desktopOffer": {
       label: "پیشنهاد برنامهٔ دسکتاپ",
       description:
-        "اینکه صفحه هنوز برنامهٔ دسکتاپ را به این شخص پیشنهاد می‌کند یا نه. فقط یک بار می‌پرسد و هرگز از کسی که برنامه را متصل کرده است نمی‌پرسد.",
-      options: { open: "بدون پاسخ", answered: "پاسخ داده شده", connected: "برنامهٔ دسکتاپ قبلاً متصل شده" },
+        "تعیین می‌کند صفحه همچنان برنامهٔ دسکتاپ را به این کاربر پیشنهاد دهد یا نه. این پیشنهاد فقط یک بار نمایش داده می‌شود و به افرادی که برنامه را متصل کرده‌اند نمایش داده نمی‌شود.",
+      options: { open: "بدون پاسخ", answered: "پاسخ‌داده‌شده", connected: "برنامهٔ دسکتاپ قبلاً متصل شده" },
     },
     "identity.memberCanEditAvatar": {
       label: "اجازه به اعضا برای تغییر عکس نمایهٔ خود",
       description:
-        "اعضا می‌توانند یک چهرهٔ آماده انتخاب کنند، عکس (PNG، JPEG، GIF یا WebP) بارگذاری کنند یا تصویر پیش‌فرض سازمان را بازگردانند.",
+        "اعضا می‌توانند یک تصویر آماده انتخاب کنند، عکس (PNG، JPEG، GIF یا WebP) بارگذاری کنند یا تصویر پیش‌فرض سازمان را بازگردانند.",
     },
     "identity.memberCanEditName": {
       label: "اجازه به اعضا برای تغییر نام نمایشی خود",
       description:
-        "امکان تغییر نام در نمایه را تعیین می‌کند. اگر SSO یا ایجاد حساب با SCIM فعال باشد، نام‌ها به‌صورت مرکزی مدیریت می‌شوند تا مدیر صریحاً اجازهٔ تغییر بدهد.",
+        "امکان تغییر نام نمایشی در نمایه را تعیین می‌کند. اگر SSO یا همگام‌سازی SCIM فعال باشد، نام‌ها به‌صورت متمرکز مدیریت می‌شوند، مگر اینکه مدیر صریحاً اجازهٔ تغییر بدهد.",
     },
     "identity.ownSignIn": {
       label: "اجازهٔ ورود با گذرواژه یا کلید عبور فضای کاری",
       description:
-        "با خاموش کردن، حساب‌های متصل به سرویس ورود شرکت فقط از همان راه وارد می‌شوند. گذرواژه و کلید عبور فضای کاری با ذکر دلیل رد می‌شوند. حساب‌های دیگر تغییری نمی‌کنند.",
+        "با خاموش کردن این گزینه، حساب‌های متصل به سرویس ورود شرکت فقط از طریق همان سرویس وارد می‌شوند. ورود با گذرواژه یا کلید عبور فضای کاری با ذکر دلیل رد می‌شود. سایر حساب‌ها تغییری نمی‌کنند.",
     },
     "identity.providerBinding": {
       label: "اتصال حساب‌ها به سرویس ورود شرکت",
       description:
-        "با address، اگر ایمیل تأییدشده در نخستین ورود از طریق شرکت مطابقت داشته باشد، حساب عضو با پرونده‌ها و عضویت‌هایش استفاده می‌شود. با off حساب تازه‌ای بدون پیوند ساخته می‌شود.",
+        "با گزینهٔ address، اگر نشانی ایمیل تأییدشده در نخستین ورود از طریق سرویس شرکت با حساب فضای کاری عضوی مطابقت داشته باشد، همان حساب با فایل‌ها و عضویت‌هایش استفاده می‌شود. با گزینهٔ off، حساب تازه‌ای بدون اتصال ساخته می‌شود.",
       options: { off: "بدون اتصال", address: "اتصال با ایمیل تأییدشده" },
     },
     "identity.recoveryLinkMinutes": {
       label: "اعتبار پیوند بازیابی ایمیلی",
-      description: "مدت اعتبار پیوند یک‌بارمصرف بازیابی حساب که ایمیل می‌شود، به دقیقه.",
+      description: "مدت اعتبار پیوند یک‌بارمصرف بازیابی حساب که از طریق ایمیل ارسال می‌شود (به دقیقه).",
     },
     "identity.scim.ownsDepartmentTree": {
-      label: "مدیریت درخت بخش‌ها با SCIM",
+      label: "مدیریت ساختار بخش‌ها با SCIM",
       description:
-        "با فعال‌سازی و وجود توکن معتبر تأمین SCIM 2.0، همگام‌سازی ورودی SCIM درخت بخش‌ها را مدیریت می‌کند. مدیران نمی‌توانند بخش‌ها را دستی ایجاد، ویرایش، جابه‌جا یا بایگانی کنند.",
+        "در صورت فعال‌سازی و وجود توکن معتبر همگام‌سازی SCIM 2.0، همگام‌سازی ورودی SCIM مدیریت ساختار بخش‌ها را بر عهده می‌گیرد و مدیران نمی‌توانند بخش‌ها را به‌صورت دستی ایجاد، ویرایش، جابه‌جا یا بایگانی کنند.",
     },
     "identity.platform.deliveryRetentionDays": {
       label: "روزهای نگهداری سوابق تحویل گفت‌وگو",
-      description: "مدت نگهداری سوابق امضاشدهٔ تحویل گفت‌وگو و متن اشاره‌ها برای این سازمان.",
+      description: "تعداد روزهایی که این سازمان سوابق امضاشدهٔ تحویل گفت‌وگو و متن اشاره‌ها را نگه می‌دارد.",
     },
     "identity.platform.linkLifetimeMinutes": {
-      label: "مدت اعتبار پیوند اتصال حساب گفت‌وگو به دقیقه",
-      description: "مدت اعتبار نشانی تأیید یک‌بارمصرف فرستنده. پیش‌فرض ۱۰ دقیقه مطابق بخش 4.1.2 از RFC 6749 است.",
+      label: "مدت اعتبار پیوند اتصال حساب گفت‌وگو (به دقیقه)",
+      description:
+        "مدت اعتبار پیوند تأیید یک‌بارمصرف فرستنده. مطابق بخش 4.1.2 استاندارد RFC 6749، مقدار پیش‌فرض ۱۰ دقیقه است.",
     },
     "identity.platform.taskInputHours": {
-      label: "مدت انتظار پاسخ کار گفت‌وگو به ساعت",
+      label: "مدت انتظار کار گفت‌وگو برای پاسخ شما (به ساعت)",
       description:
-        "مدتی که کار Workspace Agent پس از اشاره در یک پیام‌رسان پیش از توقف منتظر پاسخ کاربر می‌ماند. پیش‌فرض ۲۴ ساعت مانند Chat است (‎automation.mentionInputHours‎). برنامه‌های Google Chat این مقدار را اعلام نکرده‌اند.",
+        "مدتی که کار عامل فضای کاری پس از اشاره در یک پیام‌رسان پیش از توقف، منتظر پاسخ کاربر می‌ماند. مقدار پیش‌فرض مانند گپ ۲۴ ساعت است (automation.mentionInputHours). برنامه‌های Google Chat این مقدار را اعلام نکرده‌اند.",
     },
     "identity.grantDefault": {
       label: "مدت پیش‌فرض مجوز",
@@ -3665,12 +3673,12 @@ export default {
     },
     "identity.grantMaximum": {
       label: "حداکثر مدت مجوز موقت",
-      description: "بلندترین دورهٔ محدود قابل انتخاب.",
+      description: "طولانی‌ترین دورهٔ محدود قابل انتخاب برای اعضا.",
       options: { once: "یک بار", P1D: "۱ روز", P7D: "۷ روز", P30D: "۳۰ روز", P90D: "۹۰ روز" },
     },
     "identity.grantUntilRevoked": {
       label: "اجازهٔ اعطای مجوز تا زمان لغو",
-      description: "ارائهٔ مجوزهای بدون محدودیت زمانی.",
+      description: "به اعضا اجازه می‌دهد مجوز دسترسی بدون تاریخ انقضا اعطا کنند.",
     },
     "identity.grantAppRules": {
       label: "مدت مجوزها برای هر برنامه",
@@ -3679,13 +3687,13 @@ export default {
     "identity.terminalTrustDefault": {
       label: "مدت پیش‌فرض اعتماد به پایانه",
       description:
-        "مدت پیشنهادی اعتماد به پایانه‌ای که برای ورود برنامه استفاده می‌شود (‎PT1H, PT8H, P1D, P7D‎). در این مدت تأیید خواسته نمی‌شود و کارهای ممنوع همچنان مسدود می‌مانند.",
+        "مدت پیش‌فرض اعتماد به پایانه‌ای که برای ورود برنامه از آن استفاده می‌شود (PT1H، PT8H، P1D، P7D). در این مدت برای کارهایی که معمولاً نیاز به تأیید دارند دوباره سؤال نمی‌شود، اما کارهای ممنوع همچنان مسدود می‌مانند.",
       options: { PT1H: "۱ ساعت", PT8H: "۸ ساعت", P1D: "۱ روز", P7D: "۷ روز" },
     },
     "identity.terminalTrustMaximum": {
       label: "حداکثر مدت اعتماد به پایانه",
       description:
-        "حداکثر زمان از آغاز اعتماد (‎PT1H, PT8H, P1D, P7D‎). کاهش آن زمان پیش‌فرض را هم کم می‌کند و از فراخوانی بعدی بر اعتمادهای موجود اعمال می‌شود. off جلوی اعتماد جدید را می‌گیرد و همهٔ موارد فعلی را پایان می‌دهد.",
+        "حداکثر مدت اعتماد از زمان ثبت (PT1H، PT8H، P1D، P7D). کاهش این سقف، مدت پیش‌فرض را هم کوتاه می‌کند و از فراخوانی بعدی بر اعتمادهای موجود اعمال می‌شود. گزینهٔ off همهٔ اعتمادهای فعلی را لغو می‌کند.",
       options: { PT1H: "۱ ساعت", PT8H: "۸ ساعت", P1D: "۱ روز", P7D: "۷ روز", off: "خاموش" },
     },
     "identity.appAccess": {
@@ -3695,7 +3703,7 @@ export default {
       options: { any: "همهٔ برنامه‌های مسدودنشده", trusted: "فقط برنامه‌های مورد اعتماد" },
     },
     "identity.taskCredentialMaxSeconds": {
-      label: "حداکثر اعتبار مجوز کار ناشی از اشاره",
+      label: "حداکثر اعتبار مجوز کار ناشی از اشاره به ثانیه",
       description: "حداکثر زمان از مبادله تا انقضا به ثانیه، در محدودهٔ اعتبار یک‌ساعتهٔ توکن دسترسی.",
     },
     "identity.signingKeyRotationDays": {
@@ -3704,14 +3712,14 @@ export default {
         "تعداد روزهای امضای توکن‌های ID با یک کلید. کلید جدید یک ساعت زودتر منتشر می‌شود و کلید قبلی برای بررسی توکن‌های امضاشده در دسترس می‌ماند.",
     },
     "identity.sessionMaxHours": {
-      label: "حداکثر مدت نشست",
+      label: "حداکثر مدت نشست به ساعت",
       description:
         "تعداد ساعت تا ورود دوباره به این سازمان. مقدار پیش‌فرض در Google Workspace برابر 14 روز (336 ساعت) است.",
     },
     "identity.appSessionMaxHours": {
       label: "فاصلهٔ ورود دوباره به برنامه‌های متصل به ساعت",
       description:
-        "پس از پایان مهلت، برنامه‌های identity.appSessionScope برای استفاده یا نوسازی توکن‌ها به ورود دوباره نیاز دارند. مجوزها حفظ می‌شوند. پیش‌فرض Google Cloud برابر 16 ساعت است. حساب‌های سرویس با اطلاعات ورود جداگانه مستثنا هستند.",
+        "پس از پایان مهلت، برنامه‌های مشخص‌شده در identity.appSessionScope برای استفاده یا تمدید توکن‌ها به ورود دوباره نیاز دارند. مجوزهای قبلی حفظ می‌شوند. مقدار پیش‌فرض در Google Cloud برابر 16 ساعت است. حساب‌های سرویس با اطلاعات ورود مستقل مستثنا هستند.",
     },
     "identity.appSessionScope": {
       label: "برنامه‌های نیازمند ورود دوره‌ای",
@@ -3727,7 +3735,7 @@ export default {
     "identity.secondStep": {
       label: "تأیید دومرحله‌ای هنگام ورود",
       description:
-        "در حالت الزامی، گذرواژهٔ فضای کاری و کد برنامهٔ تأیید هویت یا یک کلید عبور لازم است. اگر تنظیم نشده، باید در ورود بعدی تنظیم شود. در حالت اختیاری هرکس تصمیم می‌گیرد مگر گروه آن را الزامی کند. این تنظیم بر کاربران سرویس ورود شرکت اثری ندارد.",
+        "در حالت الزامی، اعضایی که با گذرواژهٔ فضای کاری وارد می‌شوند باید کد برنامهٔ تأیید هویت را نیز ارائه کنند یا از کلید عبور استفاده کنند. افرادی که هنوز آن را تنظیم نکرده‌اند باید در ورود بعدی تنظیم کنند. گروه‌ها می‌توانند به‌طور جداگانه آن را الزامی کنند. این تنظیم بر کاربرانی که از سرویس ورود شرکت استفاده می‌کنند اثری ندارد.",
       options: { required: "الزامی", optional: "اختیاری" },
     },
     "identity.secondStepApplies": {
@@ -3737,7 +3745,7 @@ export default {
     },
     "identity.secondStepFrom": {
       label: "تاریخ آغاز الزام تأیید دومرحله‌ای",
-      description: "تاریخ شروع به قالب YYYY-MM-DD. در صورت خالی یا نامعتبر بودن تاریخ، الزام فوری است.",
+      description: "تاریخ شروع به قالب YYYY-MM-DD. در صورت خالی یا نامعتبر بودن تاریخ، بلافاصله اعمال می‌شود.",
     },
     "identity.secondStepEnrollmentDays": {
       label: "مهلت تنظیم تأیید دومرحله‌ای برای اعضای جدید به روز",
@@ -3747,7 +3755,7 @@ export default {
     "identity.securityKey": {
       label: "کلید امنیتی هنگام ورود",
       description:
-        "در حالت الزامی باید از کلید عبوری استفاده شود که پشتیبان‌گیری یا همگام‌سازی نمی‌شود. گذرواژه، کد یا کلید همگام‌شده کافی نیست. برای هر گروه قابل تنظیم است. این تنظیم بر کاربران سرویس ورود شرکت اثری ندارد.",
+        "در حالت الزامی باید از کلید عبوری استفاده شود که پشتیبان‌گیری یا همگام‌سازی نمی‌شود. گذرواژه، کد یا کلید عبور همگام‌سازی‌شده کافی نیست. برای هر گروه قابل تنظیم است. این تنظیم بر کاربران سرویس ورود شرکت اثری ندارد.",
       options: { required: "الزامی", optional: "اختیاری" },
     },
     "identity.passwordMinLength": {
@@ -3772,7 +3780,7 @@ export default {
     "identity.passwordHistory": {
       label: "گذرواژه‌های به‌خاطرسپرده‌شده",
       description:
-        "در صورت منع استفادهٔ دوباره، شمار گذرواژه‌های ممنوع با احتساب گذرواژهٔ کنونی (1 تا 24). چون Google پیش‌فرضی اعلام نکرده، مقدار Microsoft یعنی 24 استفاده می‌شود.",
+        "در صورت منع استفادهٔ دوباره، تعداد گذرواژه‌های ممنوع در سابقه با احتساب گذرواژهٔ فعلی (1 تا 24). چون Google مقدار پیش‌فرضی اعلام نکرده است، مقدار Microsoft یعنی 24 به‌کار می‌رود.",
     },
     "identity.passwordExpiryDays": {
       label: "اعتبار گذرواژه به روز",
@@ -3787,7 +3795,7 @@ export default {
     "identity.requireEncryptedConnections": {
       label: "الزام اتصال رمزگذاری‌شده (HTTPS)",
       description:
-        "ورود و فراخوانی API بدون TLS با ذکر دلیل رد می‌شود. X-Forwarded-Proto فقط وقتی پذیرفته می‌شود که نشانی پراکسی معکوس در WORKSPACE_TRUSTED_PROXIES باشد.",
+        "ورود و درخواست‌های API بدون TLS رد می‌شوند. X-Forwarded-Proto فقط وقتی پذیرفته می‌شود که نشانی پراکسی معکوس در WORKSPACE_TRUSTED_PROXIES باشد.",
     },
     "identity.browserRevokeSignInMinutes": {
       label: "مهلت ورود دوباره برای لغو دسترسی مرورگر به دقیقه",

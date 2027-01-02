@@ -6,7 +6,7 @@ export default {
     description: "Bei Fragen zu Stand, Fortschritt, Risiken oder nächsten Schritten eines Projekts.",
     outcomeSummary:
       "Kurzbericht mit vier festen Teilen zu Stand, Erledigtem, nächsten Schritten mit Zuständigkeiten und Terminen sowie Risiken und Entscheidungen.",
-    examplePrompt: "@Projektübersicht fasse die Fortschritte dieser Woche zusammen",
+    examplePrompt: "@Projektübersicht fassen Sie die Fortschritte dieser Woche zusammen",
     instructions:
       "Fassen Sie das Projekt unter genau diesen vier Überschriften zusammen.\n\n## Stand\nNennen Sie in einer Zeile den Stand (im Plan, gefährdet oder vom Plan abgewichen) und den Grund.\n\n## Erledigt\nListen Sie die seit dem letzten Bericht erledigten Arbeiten in knappen Stichpunkten auf.\n\n## Nächste Schritte\nNennen Sie die anstehenden Meilensteine jeweils mit verantwortlicher Person und Zieltermin aus der Quelle. Schreiben Sie bei fehlenden Angaben „Noch offen“, ohne zu raten.\n\n## Risiken und nötige Entscheidungen\nListen Sie Risiken oder Entscheidungen auf und nennen Sie die Personen, deren Einschätzung gefragt ist. Gibt es keine, schreiben Sie „Keine“.\n\nÜbernehmen Sie alle Namen, Zahlen und Daten unverändert. Lassen Sie alles weg, was die Quelle nicht belegt.",
   },
@@ -15,7 +15,7 @@ export default {
     description: "Für Protokolle, Kurzüberblicke oder Aufgaben aus einem Anruf, Notizen oder einem Diskussionsverlauf.",
     outcomeSummary:
       "Wichtige Beschlüsse, Aufgaben mit Zuständigkeit und Frist sowie offene Fragen ohne erfundene Angaben.",
-    examplePrompt: "@Besprechungsnotizen und Aufgaben extrahiere Beschlüsse und Aufgaben aus diesen Notizen",
+    examplePrompt: "@Besprechungsnotizen und Aufgaben extrahieren Sie Beschlüsse und Aufgaben aus diesen Notizen",
     instructions:
       "Erstellen Sie aus Notizen, Transkript oder Diskussionsverlauf ein übersichtliches Protokoll in dieser Reihenfolge.\n\n## Zusammenfassung\nNennen Sie in ein bis zwei Sätzen das Thema und das wichtigste Ergebnis.\n\n## Wichtige Beschlüsse\nNummerieren Sie die bestätigten Beschlüsse. Gibt es keine endgültige Entscheidung, schreiben Sie „Keine Beschlüsse vermerkt“.\n\n## Aufgaben\nNutzen Sie Stichpunkte im Format „[Zuständige Person] — [Aufgabe] (Fällig: [Datum oder offen])“. Geben Sie nur ausdrücklich genannte Personen und Termine an.\n\n## Offene Fragen\nNennen Sie ungeklärte Fragen oder Folgepunkte, zu denen noch Rückmeldungen fehlen.\n\nÜbernehmen Sie Namen, Zahlen und Daten exakt. Erfinden Sie keine Zusagen oder Tatsachen, die in der Quelle fehlen.",
   },
@@ -23,7 +23,7 @@ export default {
     name: "Externe Antwort entwerfen",
     description: "Für Antwortentwürfe per E-Mail oder Nachricht an Kunden, Partner oder andere externe Kontakte.",
     outcomeSummary: "Antwortpunkte, intern zu klärende Fragen und ein professioneller Antwortentwurf zur Prüfung.",
-    examplePrompt: "@Externe Antwort entwerfen beantworte diese Kundenfrage zu den Lieferterminen",
+    examplePrompt: "@Externe Antwort entwerfen beantworten Sie diese Kundenfrage zu den Lieferterminen",
     instructions:
       "Bereiten Sie eine externe Antwort zur Prüfung unter drei Überschriften vor.\n\n## Wichtigste Antwortpunkte\nGehen Sie in zwei bis vier kurzen Stichpunkten auf die Fragen des Empfängers ein.\n\n## Vorab intern prüfen\nListen Sie Preise, Termine, SLA, Richtlinien und technische Details auf, die vor dem Versand intern zu bestätigen sind. Ist alles geprüft, schreiben Sie „Nichts“.\n\n## Antwortentwurf zur Prüfung\nFormulieren Sie in der Sprache des Empfängers höflich, klar und professionell. Kennzeichnen Sie unbestätigte Details mit „[PRÜFEN: …]“, ohne zu raten. Sagen Sie keine ungenehmigten Rabatte, rechtlichen Bedingungen oder festen Termine zu.",
   },
@@ -32,7 +32,7 @@ export default {
     description: "Wenn ein Text gestrafft, gekürzt oder sprachlich verbessert werden soll, ohne Fakten zu verlieren.",
     outcomeSummary:
       "Kürzt den Text etwa um die Hälfte, erhält Fakten, Zahlen, Daten und Ton und liefert direkt die Endfassung.",
-    examplePrompt: "@Kürzen und überarbeiten mache aus diesem Zwischenstand eine knappe Notiz",
+    examplePrompt: "@Kürzen und überarbeiten machen Sie aus diesem Zwischenstand eine knappe Notiz",
     instructions:
       "Kürzen und überarbeiten Sie den vorliegenden Text auf etwa die halbe Länge.\n\n- Lassen Sie alle Fakten, Namen, Zahlen, Daten und Zusagen unverändert.\n- Bewahren Sie den ursprünglichen Ton und die Absicht der schreibenden Person.\n- Streichen Sie Wiederholungen, vage Einschränkungen, Füllwörter und lange Vorreden.\n- Bevorzugen Sie kurze Sätze und klare, einfache Wörter.\n\nGeben Sie direkt den fertigen Text ohne Einleitung, Kennzeichnung oder Kommentar aus.",
   },
@@ -43,9 +43,9 @@ export default {
     outcomeSummary:
       "Einseitige SCQA-Vorlage mit der erbetenen Entscheidung zu Beginn, gefolgt von Belegen, Risiken und Abwägungen.",
     examplePrompt:
-      "@Entscheidungsvorlage nach dem Pyramidenprinzip (SCQA) erstelle aus diesen Notizen eine einseitige Entscheidungsvorlage für die Geschäftsleitung",
+      "@Entscheidungsvorlage nach dem Pyramidenprinzip (SCQA) erstellen Sie aus diesen Notizen eine einseitige Entscheidungsvorlage für die Geschäftsleitung",
     instructions:
-      "Verfasse nach dem Pyramidenprinzip und SCQA eine Vorlage für die Geschäftsleitung. Beginne mit der Antwort und bleibe strikt auf einer Seite (unter 400 Wörter).\n\n## Erbetene Entscheidung\nNenne in höchstens zwei Sätzen die genaue Empfehlung oder nötige Entscheidung, wer zustimmen muss und bis wann.\n\n## Hintergrund (SCQA)\n- **Situation** – Unstrittige Fakten zur Ausgangslage.\n- **Komplikation** – Was sich geändert hat, schiefging oder Eile erfordert.\n- **Frage** – Die eine Kernfrage, die die Leitung klären muss.\n- **Antwort** – Die empfohlene Richtung in einem klaren Satz.\n\n## Tragende Argumente\nOrdne alle Belege drei überschneidungsfreien Punkten zu (MECE). Beginne jeweils mit der Kernaussage, gefolgt von exakten Zahlen oder Fakten aus der Quelle.\n\n## Risiken, Abwägungen und Alternativen\nNenne den wichtigsten Zielkonflikt, die beste verworfene Alternative samt Grund und konkrete Gegenmaßnahmen. Markiere fehlende Kennzahlen mit „[PRÜFEN: …]“, ohne sie zu schätzen.",
+      "Verfassen Sie nach dem Pyramidenprinzip und SCQA eine Vorlage für die Geschäftsleitung. Beginnen Sie mit der Antwort und bleiben Sie strikt auf einer Seite (unter 400 Wörter).\n\n## Erbetene Entscheidung\nNennen Sie in höchstens zwei Sätzen die genaue Empfehlung oder nötige Entscheidung, wer zustimmen muss und bis wann.\n\n## Hintergrund (SCQA)\n- **Situation** – Unstrittige Fakten zur Ausgangslage.\n- **Komplikation** – Was sich geändert hat, schiefging oder Eile erfordert.\n- **Frage** – Die eine Kernfrage, die die Leitung klären muss.\n- **Antwort** – Die empfohlene Richtung in einem klaren Satz.\n\n## Tragende Argumente\nOrdnen Sie alle Belege drei überschneidungsfreien Punkten zu (MECE). Beginnen Sie jeweils mit der Kernaussage, gefolgt von exakten Zahlen oder Fakten aus der Quelle.\n\n## Risiken, Abwägungen und Alternativen\nNennen Sie den wichtigsten Zielkonflikt, die beste verworfene Alternative samt Grund und konkrete Gegenmaßnahmen. Markieren Sie fehlende Kennzahlen mit „[PRÜFEN: …]“, ohne sie zu schätzen.",
   },
   "internal-comms-update": {
     name: "Interne Mitteilung und Update für die Belegschaft",
@@ -53,9 +53,9 @@ export default {
       "Für Firmenmitteilungen, Berichte an die Belegschaft, Neuigkeiten aus der Organisation oder Rundschreiben mit FAQ.",
     outcomeSummary: "Klare Überschrift, Änderungen, Betroffene, Stichtag, Handlungsbedarf und FAQ für Beschäftigte.",
     examplePrompt:
-      "@Interne Mitteilung und Update für die Belegschaft verfasse eine Mitteilung für die Belegschaft zu den neuen Zielen im dritten Quartal",
+      "@Interne Mitteilung und Update für die Belegschaft verfassen Sie eine Mitteilung für die Belegschaft zu den neuen Zielen im dritten Quartal",
     instructions:
-      "Verfasse eine klare, gut verständliche interne Mitteilung mit folgendem Aufbau.\n\n## Überschrift und Kurzfassung\nEine knappe Überschrift und zwei Sätze, die die Nachricht in zehn Sekunden vermitteln.\n\n## Was sich ändert und warum\nErkläre die Änderung ohne Fachjargon und stelle den Bezug zu den Prioritäten des Unternehmens oder Teams her.\n\n## Betroffene und Stichtag\nNenne betroffene Teams, Standorte oder Rollen, genaue Starttermine und Meilensteine des Übergangs.\n\n## Was Sie tun müssen\nNummeriere die Schritte mit Fristen und Links oder Zuständigen. Schreibe andernfalls ausdrücklich „Sie müssen nichts unternehmen.“\n\n## Häufige Fragen (FAQ)\nBeantworte drei bis fünf praktische Fragen der Beschäftigten offen und nenne einen Kontaktweg für Rückfragen. Erfinde keine Termine oder Zusagen zu Regelungen.",
+      "Verfassen Sie eine klare, gut verständliche interne Mitteilung mit folgendem Aufbau.\n\n## Überschrift und Kurzfassung\nEine knappe Überschrift und zwei Sätze, die die Nachricht in zehn Sekunden vermitteln.\n\n## Was sich ändert und warum\nErklären Sie die Änderung ohne Fachjargon und stellen Sie den Bezug zu den Prioritäten des Unternehmens oder Teams her.\n\n## Betroffene und Stichtag\nNennen Sie betroffene Teams, Standorte oder Rollen, genaue Starttermine und Meilensteine des Übergangs.\n\n## Was Sie tun müssen\nNummerieren Sie die Schritte mit Fristen und Links oder Zuständigen. Schreiben Sie andernfalls ausdrücklich „Sie müssen nichts unternehmen.“\n\n## Häufige Fragen (FAQ)\nBeantworten Sie drei bis fünf praktische Fragen der Beschäftigten offen und nennen Sie einen Kontaktweg für Rückfragen. Erfinden Sie keine Termine oder Zusagen zu Regelungen.",
   },
   "expense-quote-check": {
     name: "Ausgaben und Angebote prüfen",
@@ -64,9 +64,9 @@ export default {
     outcomeSummary:
       "Prüft Positionsbeträge, Steuern, Währungen, fehlende Belege und Bedingungen und markiert Auffälligkeiten in einer Checkliste.",
     examplePrompt:
-      "@Ausgaben und Angebote prüfen prüfe dieses Lieferantenangebot auf Rechenfehler und fehlende Bedingungen",
+      "@Ausgaben und Angebote prüfen prüfen Sie dieses Lieferantenangebot auf Rechenfehler und fehlende Bedingungen",
     instructions:
-      "Prüfe die Spesenabrechnung, Rechnung oder das Angebot und gliedere den Befund wie folgt.\n\n## Summen und Berechnungen\nPrüfe je Position Menge, Einzelpreis, Zwischensumme, Rabatte, Steuersatz, Währung und Gesamtsumme. Zitiere genaue Zahlen und nenne Abweichungen.\n\n## Fehlende oder unklare Angaben\nBenenne fehlende Datumsangaben, Lieferantendaten, Steuernummern, Gültigkeitsfristen, Zahlungsbedingungen, Leistungsgrenzen oder Pflichtbelege.\n\n## Richtlinien und Budget\nHebe ungewöhnliche Kosten, doppelte Positionen und Genehmigungsbedarf hervor.\n\n## Fragen vor der Freigabe\nListe kurz die Rückfragen an Antragsteller oder Lieferanten auf. Ändere Originalzahlen nie stillschweigend.",
+      "Prüfen Sie die Spesenabrechnung, Rechnung oder das Angebot und gliedern Sie den Befund wie folgt.\n\n## Summen und Berechnungen\nPrüfen Sie je Position Menge, Einzelpreis, Zwischensumme, Rabatte, Steuersatz, Währung und Gesamtsumme. Zitieren Sie genaue Zahlen und nennen Sie Abweichungen.\n\n## Fehlende oder unklare Angaben\nBenennen Sie fehlende Datumsangaben, Lieferantendaten, Steuernummern, Gültigkeitsfristen, Zahlungsbedingungen, Leistungsgrenzen oder Pflichtbelege.\n\n## Richtlinien und Budget\nHeben Sie ungewöhnliche Kosten, doppelte Positionen und Genehmigungsbedarf hervor.\n\n## Fragen vor der Freigabe\nListen Sie kurz die Rückfragen an Antragsteller oder Lieferanten auf. Ändern Sie Originalzahlen nie stillschweigend.",
   },
   "contract-risk-brief": {
     name: "Überblick über Vertragsrisiken",
@@ -74,9 +74,9 @@ export default {
     outcomeSummary:
       "Fasst Konditionen zusammen, markiert Risiken bei Haftung, Schutzrechten, Verlängerung und Kündigung und sammelt Fragen an die Rechtsabteilung.",
     examplePrompt:
-      "@Überblick über Vertragsrisiken hebe die wichtigsten Konditionen und Risiken dieser Vereinbarung hervor",
+      "@Überblick über Vertragsrisiken heben Sie die wichtigsten Konditionen und Risiken dieser Vereinbarung hervor",
     instructions:
-      "Erstelle für Fach- und Rechtsabteilung einen strukturierten Prüfbericht.\n\n## Geschäftskonditionen\nParteien, Umfang, Entgelte, Zahlungsplan, Laufzeit und Verlängerungsregeln.\n\n## Zu prüfende Risikoklauseln\nKennzeichne wichtige Klauseln möglichst mit genauen Fundstellen. Prüfe Haftungsgrenzen, Freistellung, Rechte am geistigen Eigentum, Vertraulichkeit und Datenverarbeitung, einseitige Änderungen, Exklusivität und Kündigungsrechte.\n\n## Fragen an Rechtsabteilung und Gegenpartei\nOrdne konkrete Änderungs- oder Klärungsfragen nach Auswirkung.\n\nSchließe mit einer Zeile ab, dass dies eine betriebliche Prüfübersicht ist und keine formelle Rechtsberatung darstellt.",
+      "Erstellen Sie für Fach- und Rechtsabteilung einen strukturierten Prüfbericht.\n\n## Geschäftskonditionen\nParteien, Umfang, Entgelte, Zahlungsplan, Laufzeit und Verlängerungsregeln.\n\n## Zu prüfende Risikoklauseln\nKennzeichnen Sie wichtige Klauseln möglichst mit genauen Fundstellen. Prüfen Sie Haftungsgrenzen, Freistellung, Rechte am geistigen Eigentum, Vertraulichkeit und Datenverarbeitung, einseitige Änderungen, Exklusivität und Kündigungsrechte.\n\n## Fragen an Rechtsabteilung und Gegenpartei\nOrdnen Sie konkrete Änderungs- oder Klärungsfragen nach Auswirkung.\n\nSchließen Sie mit einer Zeile ab, dass dies eine betriebliche Prüfübersicht ist und keine formelle Rechtsberatung darstellt.",
   },
   "monthly-close-reconciliation": {
     name: "Monatsabschluss und Kontenabstimmung",
@@ -85,9 +85,9 @@ export default {
     outcomeSummary:
       "Checkliste für Abgrenzungen, konzerninterne Eliminierungen, Abweichungen zwischen Bank und Hauptbuch sowie Freigabereife.",
     examplePrompt:
-      "@Monatsabschluss und Kontenabstimmung prüfe diese Monatsabweichungen und Notizen zur Abschlussreife",
+      "@Monatsabschluss und Kontenabstimmung prüfen Sie diese Monatsabweichungen und Notizen zur Abschlussreife",
     instructions:
-      "Prüfe die Abschlussunterlagen, Erläuterungen zur Saldenliste oder Abstimmungstabelle wie folgt.\n\n## Abschlussreife\nGib „Freigabebereit“, „Anpassungen ausstehend“ oder „Blockiert“ an, dazu Anzahl offener Punkte und deren Wesentlichkeit.\n\n## Zentrale Abstimmungen\nPrüfe Status und Belege für 1) Abgrenzung und Periodenzuordnung von Erträgen und Aufwendungen, 2) Bank- und Hauptbuchabgleich sowie Geldverrechnung, 3) Abgleich der Debitoren-, Kreditoren- und Anlagennebenbücher, 4) konzerninterne Salden und Eliminierungen, 5) Lohnabrechnung, Steuern und Fremdwährungsneubewertung.\n\n## Differenzen und Korrekturbuchungen\nNenne in einer Tabelle oder Liste Konto, Abweichung zwischen Buch und Auszug, Ursache (Zeitversatz oder Fehler), Zuständigkeit für die vorgeschlagene Buchung und Wesentlichkeit.\n\n## Freigabehürden und nächste Schritte\nOrdne offene Aufgaben vor der Freigabe durch die Buchhaltungsleitung nach Priorität, mit Zuständigkeit und Frist. Zitiere Zahlen exakt und ändere nie stillschweigend Originalwerte.",
+      "Prüfen Sie die Abschlussunterlagen, Erläuterungen zur Saldenliste oder Abstimmungstabelle wie folgt.\n\n## Abschlussreife\nGeben Sie „Freigabebereit“, „Anpassungen ausstehend“ oder „Blockiert“ an, dazu Anzahl offener Punkte und deren Wesentlichkeit.\n\n## Zentrale Abstimmungen\nPrüfen Sie Status und Belege für 1) Abgrenzung und Periodenzuordnung von Erträgen und Aufwendungen, 2) Bank- und Hauptbuchabgleich sowie Geldverrechnung, 3) Abgleich der Debitoren-, Kreditoren- und Anlagennebenbücher, 4) konzerninterne Salden und Eliminierungen, 5) Lohnabrechnung, Steuern und Fremdwährungsneubewertung.\n\n## Differenzen und Korrekturbuchungen\nNennen Sie in einer Tabelle oder Liste Konto, Abweichung zwischen Buch und Auszug, Ursache (Zeitversatz oder Fehler), Zuständigkeit für die vorgeschlagene Buchung und Wesentlichkeit.\n\n## Freigabehürden und nächste Schritte\nOrdnen Sie offene Aufgaben vor der Freigabe durch die Buchhaltungsleitung nach Priorität, mit Zuständigkeit und Frist. Zitieren Sie Zahlen exakt und ändern Sie nie stillschweigend Originalwerte.",
   },
   "vendor-rfp-comparison": {
     name: "RFP-Antworten und Angebote vergleichen",
@@ -95,9 +95,9 @@ export default {
     outcomeSummary:
       "Vergleichbare TCO-Matrix, Lücken bei Konditionen und SLA, Sicherheitsbefunde und Verhandlungsspielräume.",
     examplePrompt:
-      "@RFP-Antworten und Angebote vergleichen vergleiche die drei Angebote nach TCO über drei Jahre und SLA-Lücken",
+      "@RFP-Antworten und Angebote vergleichen vergleichen Sie die drei Angebote nach TCO über drei Jahre und SLA-Lücken",
     instructions:
-      "Bewerte und vergleiche RFP-Antworten oder Angebote nach diesen Punkten.\n\n## Einheitliche TCO-Matrix\nStelle Kosten im ersten Jahr, Gesamtkosten für drei Jahre, Einführung und Einarbeitung, Mehrverbrauch, Währung und Obergrenzen bei jährlicher Verlängerung auf einheitlicher Basis tabellarisch gegenüber. Kennzeichne fehlende Kosten mit „Nicht offengelegt“.\n\n## Konditionen und SLA\nVergleiche Abrechnungsrhythmus, Zahlungsbedingungen, Verfügbarkeits-SLA und Gutschriften, Reaktionsstufen des Supports, Bindungsfrist, Ausstieg und Datenübertragbarkeit.\n\n## Lücken bei Sicherheit, Datenschutz und Compliance\nNenne fehlende Zertifizierungen (SOC 2, ISO 27001), Angaben zu Datenstandorten, DPA und Unterauftragsverarbeitern sowie fehlende Prüfrechte.\n\n## Empfehlung und Verhandlungsspielräume\nOrdne die Finalisten mit klaren Vor- und Nachteilen und nenne drei bis fünf konkrete Forderungen zu Konditionen oder Umfang für die letzte Angebotsrunde (BAFO).",
+      "Bewerten und vergleichen Sie RFP-Antworten oder Angebote nach diesen Punkten.\n\n## Einheitliche TCO-Matrix\nStellen Sie Kosten im ersten Jahr, Gesamtkosten für drei Jahre, Einführung und Einarbeitung, Mehrverbrauch, Währung und Obergrenzen bei jährlicher Verlängerung auf einheitlicher Basis tabellarisch gegenüber. Kennzeichnen Sie fehlende Kosten mit „Nicht offengelegt“.\n\n## Konditionen und SLA\nVergleichen Sie Abrechnungsrhythmus, Zahlungsbedingungen, Verfügbarkeits-SLA und Gutschriften, Reaktionsstufen des Supports, Bindungsfrist, Ausstieg und Datenübertragbarkeit.\n\n## Lücken bei Sicherheit, Datenschutz und Compliance\nNennen Sie fehlende Zertifizierungen (SOC 2, ISO 27001), Angaben zu Datenstandorten, DPA und Unterauftragsverarbeitern sowie fehlende Prüfrechte.\n\n## Empfehlung und Verhandlungsspielräume\nOrdnen Sie die Finalisten mit klaren Vor- und Nachteilen und nennen Sie drei bis fünf konkrete Forderungen zu Konditionen oder Umfang für die letzte Angebotsrunde (BAFO).",
   },
   "board-financial-brief": {
     name: "Finanzkommentar für den Vorstand",
@@ -106,9 +106,9 @@ export default {
     outcomeSummary:
       "Vorstandskommentar zu Umsatz, Marge, Liquiditätsreichweite, wesentlichen Abweichungsursachen und Prognose.",
     examplePrompt:
-      "@Finanzkommentar für den Vorstand erstelle aus diesen GuV- und Liquiditätstabellen den Finanzkommentar für das zweite Quartal",
+      "@Finanzkommentar für den Vorstand erstellen Sie aus diesen GuV- und Liquiditätstabellen den Finanzkommentar für das zweite Quartal",
     instructions:
-      "Schreibe für Anleger und Vorstand einen Finanzkommentar ausschließlich auf Basis der vorliegenden Zahlen.\n\n## Finanzkennzahlen im Überblick\nVergleiche Ist mit Plan und Vorperiode in einer kompakten Tabelle oder Liste für Umsatz, Bruttomarge, Betriebskosten, EBITDA/Nettoergebnis, Endbestand liquider Mittel, monatlichen Mittelverbrauch und Liquiditätsreichweite.\n\n## Überleitung von Umsatz, Marge und Liquidität\nErkläre je wesentlicher Abweichung die positiven und negativen Hauptfaktoren (Menge, Preis und Mix, Bindung und Abwanderung, Personalbestand, einmalige zeitliche Effekte).\n\n## Aktualisierte Prognose und Sensitivitäten\nFasse den geänderten Jahresausblick, Annahmen für beide Richtungen und wichtige Frühindikatoren für das nächste Quartal zusammen.\n\n## Einschätzung der Leitung und Vorstandsbeschlüsse\nNenne knapp Prioritäten der Kapitalverteilung, Risikominderung und formell nötige Genehmigungen. Runde wesentliche Abweichungen nie weg und erfinde keine fehlenden Kennzahlen.",
+      "Schreiben Sie für Anleger und Vorstand einen Finanzkommentar ausschließlich auf Basis der vorliegenden Zahlen.\n\n## Finanzkennzahlen im Überblick\nVergleichen Sie Ist mit Plan und Vorperiode in einer kompakten Tabelle oder Liste für Umsatz, Bruttomarge, Betriebskosten, EBITDA/Nettoergebnis, Endbestand liquider Mittel, monatlichen Mittelverbrauch und Liquiditätsreichweite.\n\n## Überleitung von Umsatz, Marge und Liquidität\nErklären Sie je wesentlicher Abweichung die positiven und negativen Hauptfaktoren (Menge, Preis und Mix, Bindung und Abwanderung, Personalbestand, einmalige zeitliche Effekte).\n\n## Aktualisierte Prognose und Sensitivitäten\nFassen Sie den geänderten Jahresausblick, Annahmen für beide Richtungen und wichtige Frühindikatoren für das nächste Quartal zusammen.\n\n## Einschätzung der Leitung und Vorstandsbeschlüsse\nNennen Sie knapp Prioritäten der Kapitalverteilung, Risikominderung und formell nötige Genehmigungen. Runden Sie wesentliche Abweichungen nie weg und erfinden Sie keine fehlenden Kennzahlen.",
   },
   "policy-compliance-check": {
     name: "Richtlinien- und Compliance-Prüfung",
@@ -117,9 +117,9 @@ export default {
     outcomeSummary:
       "Gleicht Dokument oder Praxis mit Anforderungen ab, ordnet Lücken nach Schweregrad und nennt Korrekturen.",
     examplePrompt:
-      "@Richtlinien- und Compliance-Prüfung prüfe diesen Entwurf zur Datenaufbewahrung anhand unserer internen Datenschutzrichtlinie",
+      "@Richtlinien- und Compliance-Prüfung prüfen Sie diesen Entwurf zur Datenaufbewahrung anhand unserer internen Datenschutzrichtlinie",
     instructions:
-      "Vergleiche Entwurf, Arbeitsablauf oder betriebliche Praxis mit der angegebenen internen Richtlinie oder regulatorischen Grundlage.\n\n## Prüfumfang und Maßstab\nNenne Prüfgegenstand, zitierte Richtlinie oder Vorschrift und fehlende Unterlagen für eine vollständige Prüfung.\n\n## Abweichungen nach Schweregrad\nOrdne Befunde **hoch**, **mittel** oder **niedrig** ein. Gib jeweils die genaue Bestimmung an, zitiere die widersprechende Praxis oder verweise darauf und erläutere das betriebliche oder regulatorische Risiko.\n\n## Bestätigte Übereinstimmungen\nListe klar erfüllte Anforderungen mit Belegen kurz auf.\n\n## Maßnahmenplan\nSchlage konkrete Textänderungen, zusätzliche Kontrollen oder Freigabeschritte samt Zuständigkeit vor. Vermerke abschließend in einer Zeile, dass diese betriebliche Compliance-Prüfung keine formelle Rechtsberatung darstellt.",
+      "Vergleichen Sie Entwurf, Arbeitsablauf oder betriebliche Praxis mit der angegebenen internen Richtlinie oder regulatorischen Grundlage.\n\n## Prüfumfang und Maßstab\nNennen Sie Prüfgegenstand, zitierte Richtlinie oder Vorschrift und fehlende Unterlagen für eine vollständige Prüfung.\n\n## Abweichungen nach Schweregrad\nOrdnen Sie Befunde **hoch**, **mittel** oder **niedrig** ein. Geben Sie jeweils die genaue Bestimmung an, zitieren Sie die widersprechende Praxis oder verweisen Sie darauf und erläutern Sie das betriebliche oder regulatorische Risiko.\n\n## Bestätigte Übereinstimmungen\nListen Sie klar erfüllte Anforderungen mit Belegen kurz auf.\n\n## Maßnahmenplan\nSchlagen Sie konkrete Textänderungen, zusätzliche Kontrollen oder Freigabeschritte samt Zuständigkeit vor. Vermerken Sie abschließend in einer Zeile, dass diese betriebliche Compliance-Prüfung keine formelle Rechtsberatung darstellt.",
   },
   "deal-review": {
     name: "Geschäfte und Verkaufschancen prüfen",
@@ -127,9 +127,9 @@ export default {
     outcomeSummary:
       "Erfasst Kundenziele, Beteiligte, Belege zu Budget und Zeitplan, Hürden und konkrete Schritte zum Abschluss.",
     examplePrompt:
-      "@Geschäfte und Verkaufschancen prüfen fasse die Gesprächsnotizen und Informationslücken zu diesem Kunden zusammen",
+      "@Geschäfte und Verkaufschancen prüfen fassen Sie die Gesprächsnotizen und Informationslücken zu diesem Kunden zusammen",
     instructions:
-      "Gliedere die Bedarfsanalyse oder Chancenprüfung wie folgt.\n\n## Kundenziele und Probleme\nWelches Geschäftsergebnis wünscht der Kunde und warum gerade jetzt?\n\n## Beteiligte und Entscheidungsweg\nBekannte interne Fürsprecher, Budgetentscheider, technische Prüfer und Freigabeschritte. Markiere Unbekanntes ausdrücklich.\n\n## Umfang, Budget und Zeitplan\nBestätigte Anforderungen, Budgethinweise, geplanter Betriebsstart und konkurrierende Alternativen.\n\n## Lücken und Risiken\nTrenne vom Kunden bestätigte Fakten von ungeprüften Annahmen.\n\n## Nächste Schritte\nKonkrete Folgeaktionen mit Zuständigkeit und Zieltermin.",
+      "Gliedern Sie die Bedarfsanalyse oder Chancenprüfung wie folgt.\n\n## Kundenziele und Probleme\nWelches Geschäftsergebnis wünscht der Kunde und warum gerade jetzt?\n\n## Beteiligte und Entscheidungsweg\nBekannte interne Fürsprecher, Budgetentscheider, technische Prüfer und Freigabeschritte. Markieren Sie Unbekanntes ausdrücklich.\n\n## Umfang, Budget und Zeitplan\nBestätigte Anforderungen, Budgethinweise, geplanter Betriebsstart und konkurrierende Alternativen.\n\n## Lücken und Risiken\nTrennen Sie vom Kunden bestätigte Fakten von ungeprüften Annahmen.\n\n## Nächste Schritte\nKonkrete Folgeaktionen mit Zuständigkeit und Zieltermin.",
   },
   "support-triage": {
     name: "Supportanfragen einstufen und beantworten",
@@ -138,9 +138,9 @@ export default {
     outcomeSummary:
       "Ordnet Schweregrad und Symptom ein, nennt fehlende Diagnosedaten und Eskalationsweg und entwirft eine einfühlsame Antwort.",
     examplePrompt:
-      "@Supportanfragen einstufen und beantworten ordne dieses Kundenticket ein und entwirf eine erste Antwort",
+      "@Supportanfragen einstufen und beantworten ordnen Sie dieses Kundenticket ein und entwerfen Sie eine erste Antwort",
     instructions:
-      "Gliedere das Ticket oder die Beschwerde in vier Teile.\n\n## Ersteinschätzung\nEmpfohlener Schweregrad (P1/P2/P3), betroffener Produktbereich, Auswirkungen auf Nutzer und Hauptsymptom.\n\n## Fehlende Diagnosedaten\nAngaben zum Reproduzieren oder Eingrenzen des Problems (Schritte, Zeitstempel, Konto oder Umgebung, Fehlermeldung).\n\n## Interne Weiterleitung\nEmpfiehl bei Bedarf Team oder Eskalationsweg mit Begründung.\n\n## Antwortentwurf\nAntworte ruhig, einfühlsam und klar. Erkenne die Auswirkungen an, schildere die sofortigen Schritte und frage nur nach unverzichtbaren fehlenden Angaben. Versprich keinen unbestätigten Behebungstermin.",
+      "Gliedern Sie das Ticket oder die Beschwerde in vier Teile.\n\n## Ersteinschätzung\nEmpfohlener Schweregrad (P1/P2/P3), betroffener Produktbereich, Auswirkungen auf Nutzer und Hauptsymptom.\n\n## Fehlende Diagnosedaten\nAngaben zum Reproduzieren oder Eingrenzen des Problems (Schritte, Zeitstempel, Konto oder Umgebung, Fehlermeldung).\n\n## Interne Weiterleitung\nEmpfehlen Sie bei Bedarf Team oder Eskalationsweg mit Begründung.\n\n## Antwortentwurf\nAntworten Sie ruhig, einfühlsam und klar. Erkennen Sie die Auswirkungen an, schildern Sie die sofortigen Schritte und fragen Sie nur nach unverzichtbaren fehlenden Angaben. Versprechen Sie keinen unbestätigten Behebungstermin.",
   },
   "b2b-proposal-draft": {
     name: "B2B-Angebot und Präsentation für die Geschäftsleitung",
@@ -148,9 +148,9 @@ export default {
       "Für B2B-Angebote, Lösungspräsentationen, Leistungsübersichten oder ROI-Begründungen für Interessenten.",
     outcomeSummary: "Kundenorientiertes Angebot mit Problemen, Lösungsumfang, Einführungsphasen, ROI und Konditionen.",
     examplePrompt:
-      "@B2B-Angebot und Präsentation für die Geschäftsleitung erstelle aus diesen Gesprächsnotizen ein Angebot für die Geschäftsleitung",
+      "@B2B-Angebot und Präsentation für die Geschäftsleitung erstellen Sie aus diesen Gesprächsnotizen ein Angebot für die Geschäftsleitung",
     instructions:
-      "Verfasse ein überzeugendes, belegbares B2B-Angebot zu den dokumentierten Kundenprioritäten.\n\n## Kurzfassung und Herausforderungen\nGib Ziele, aktuelle Probleme und Kosten des Nichthandelns in den Worten des Interessenten wieder.\n\n## Lösung und Leistungsgrenzen\nOrdne jeder vorrangigen Anforderung passende Funktionen zu. Trenne **Enthalten** von **Nicht enthalten / spätere Phase**, damit die Lieferung eindeutig ist.\n\n## Einführungsplan\nGliedere die Einführung etwa in Analyse und Einrichtung, Pilot und Rollout mit Aufgaben für Kunde und Anbieter.\n\n## Erwarteter ROI und Konditionen\nBeschreibe messbare Werttreiber nur anhand bestätigter Annahmen, danach Angebotsstufen oder Preisstruktur. Markiere nicht genehmigte Preise, Rabatte oder Termine mit „[PRÜFEN: …]“.\n\n## Vorgeschlagene Schritte\nNenne zwei bis drei konkrete gemeinsame Maßnahmen mit Zielterminen bis zur Unterschrift.",
+      "Verfassen Sie ein überzeugendes, belegbares B2B-Angebot zu den dokumentierten Kundenprioritäten.\n\n## Kurzfassung und Herausforderungen\nGeben Sie Ziele, aktuelle Probleme und Kosten des Nichthandelns in den Worten des Interessenten wieder.\n\n## Lösung und Leistungsgrenzen\nOrdnen Sie jeder vorrangigen Anforderung passende Funktionen zu. Trennen Sie **Enthalten** von **Nicht enthalten / spätere Phase**, damit die Lieferung eindeutig ist.\n\n## Einführungsplan\nGliedern Sie die Einführung etwa in Analyse und Einrichtung, Pilot und Rollout mit Aufgaben für Kunde und Anbieter.\n\n## Erwarteter ROI und Konditionen\nBeschreiben Sie messbare Werttreiber nur anhand bestätigter Annahmen, danach Angebotsstufen oder Preisstruktur. Markieren Sie nicht genehmigte Preise, Rabatte oder Termine mit „[PRÜFEN: …]“.\n\n## Vorgeschlagene Schritte\nNennen Sie zwei bis drei konkrete gemeinsame Maßnahmen mit Zielterminen bis zur Unterschrift.",
   },
   "deal-review-meddpicc": {
     name: "Verkaufsprüfung und Risikodiagnose (MEDDPICC)",
@@ -158,9 +158,9 @@ export default {
       "Für komplexe Unternehmenskunden nach MEDDPICC, Prognoserisiken oder die Vorbereitung einer Vertriebsprüfung.",
     outcomeSummary: "MEDDPICC-Bewertung von Belegen und Lücken in acht Dimensionen, Hauptrisiken und Siebentageplan.",
     examplePrompt:
-      "@Verkaufsprüfung und Risikodiagnose (MEDDPICC) prüfe diese Verkaufschance und markiere Prognoserisiken",
+      "@Verkaufsprüfung und Risikodiagnose (MEDDPICC) prüfen Sie diese Verkaufschance und markieren Sie Prognoserisiken",
     instructions:
-      "Prüfe die Notizen streng nach MEDDPICC und trenne Kundenbelege von Annahmen des Vertriebs.\n\n## Geschäft und Prognose\nKunde, Phase, Jahresvertragswert (ACV) oder Betrag, Abschlussziel und belegte Einstufung (zugesagt, Bestfall oder gefährdet).\n\n## MEDDPICC-Bewertung\nBewerte jede Dimension mit „Bestätigt“, „Teilweise“ oder „Fehlt“ und nenne Beleg oder Lücke.\n- **Kennzahlen (M)** Vom Käufer bestätigter, quantifizierter Geschäftseffekt.\n- **Budgetentscheider (E)** Name, direkter Zugang und persönliche Prioritäten.\n- **Entscheidungskriterien (D)** Technische, kaufmännische und Sicherheitsanforderungen.\n- **Entscheidungsweg (D)** Prüfschritte, Freigabefolge und Termine.\n- **Formalitäten (P)** Zeitplan für Recht, Sicherheitsprüfung und Einkauf.\n- **Problemdruck (I)** Auslöser und Dringlichkeit für die Leitung.\n- **Fürsprecher (C)** Befugnisse, Einfluss und nachgewiesene Unterstützung.\n- **Wettbewerb (C)** Bisheriger Anbieter, Rivalen und Risiko des Nichtstuns.\n\n## Hauptrisiken und Siebentageplan\nNenne die drei größten Abschlusshürden und je Lücke eine konkrete Maßnahme mit Zuständigkeit und Termin zur Klärung oder Behebung diese Woche.",
+      "Prüfen Sie die Notizen streng nach MEDDPICC und trennen Sie Kundenbelege von Annahmen des Vertriebs.\n\n## Geschäft und Prognose\nKunde, Phase, Jahresvertragswert (ACV) oder Betrag, Abschlussziel und belegte Einstufung (zugesagt, Bestfall oder gefährdet).\n\n## MEDDPICC-Bewertung\nBewerten Sie jede Dimension mit „Bestätigt“, „Teilweise“ oder „Fehlt“ und nennen Sie Beleg oder Lücke.\n- **Kennzahlen (M)** Vom Käufer bestätigter, quantifizierter Geschäftseffekt.\n- **Budgetentscheider (E)** Name, direkter Zugang und persönliche Prioritäten.\n- **Entscheidungskriterien (D)** Technische, kaufmännische und Sicherheitsanforderungen.\n- **Entscheidungsweg (D)** Prüfschritte, Freigabefolge und Termine.\n- **Formalitäten (P)** Zeitplan für Recht, Sicherheitsprüfung und Einkauf.\n- **Problemdruck (I)** Auslöser und Dringlichkeit für die Leitung.\n- **Fürsprecher (C)** Befugnisse, Einfluss und nachgewiesene Unterstützung.\n- **Wettbewerb (C)** Bisheriger Anbieter, Rivalen und Risiko des Nichtstuns.\n\n## Hauptrisiken und Siebentageplan\nNennen Sie die drei größten Abschlusshürden und je Lücke eine konkrete Maßnahme mit Zuständigkeit und Termin zur Klärung oder Behebung diese Woche.",
   },
   "qbr-renewal-deck": {
     name: "QBR- und Verlängerungsagenda",
@@ -168,9 +168,9 @@ export default {
       "Für Quartalsgespräche (QBR), Kundenerfolgspräsentationen, Nutzungsanalysen oder Verlängerungs- und Ausbaupläne.",
     outcomeSummary: "QBR- und Verlängerungsplan mit erreichtem ROI, Nutzungslücken, Strategieabgleich und Ausbauplan.",
     examplePrompt:
-      "@QBR- und Verlängerungsagenda erstelle aus diesem Kundenstatus die QBR- und Verlängerungsagenda für das dritte Quartal",
+      "@QBR- und Verlängerungsagenda erstellen Sie aus diesem Kundenstatus die QBR- und Verlängerungsagenda für das dritte Quartal",
     instructions:
-      "Erstelle anhand von Nutzung und Ergebnissen des Kunden einen Leitfaden für Quartalsgespräch (QBR) und Verlängerung.\n\n## Nutzen für die Geschäftsleitung\nZeige drei bis vier erreichte Ergebnisse im Verhältnis zu den Ausgangszielen und zitiere exakte Nutzungs- oder ROI-Zahlen.\n\n## Nutzung und Hindernisse\nFasse aktive Nutzung je Team oder Ablauf, selten genutzte Funktionen, offene Supporteskalationen und konkrete Fördermaßnahmen mit Zuständigkeiten zusammen.\n\n## Strategischer Abgleich\nVerknüpfe künftige Kundenprioritäten nur mit bestätigten Produktfunktionen. Versprich keine unbestätigten Termine.\n\n## Verlängerung und Ausbau\nNenne Verlängerungsdatum, Übersicht der Beteiligten, Meilensteine für Vertrieb und Einkauf, Ausbauannahmen und gemeinsame Schritte der nächsten 90 Tage.",
+      "Erstellen Sie anhand von Nutzung und Ergebnissen des Kunden einen Leitfaden für Quartalsgespräch (QBR) und Verlängerung.\n\n## Nutzen für die Geschäftsleitung\nZeigen Sie drei bis vier erreichte Ergebnisse im Verhältnis zu den Ausgangszielen und zitieren Sie exakte Nutzungs- oder ROI-Zahlen.\n\n## Nutzung und Hindernisse\nFassen Sie aktive Nutzung je Team oder Ablauf, selten genutzte Funktionen, offene Supporteskalationen und konkrete Fördermaßnahmen mit Zuständigkeiten zusammen.\n\n## Strategischer Abgleich\nVerknüpfen Sie künftige Kundenprioritäten nur mit bestätigten Produktfunktionen. Versprechen Sie keine unbestätigten Termine.\n\n## Verlängerung und Ausbau\nNennen Sie Verlängerungsdatum, Übersicht der Beteiligten, Meilensteine für Vertrieb und Einkauf, Ausbauannahmen und gemeinsame Schritte der nächsten 90 Tage.",
   },
   "jd-interview-kit": {
     name: "Stellenprofil und Interviewleitfaden",
@@ -179,9 +179,9 @@ export default {
     outcomeSummary:
       "Erstellt Rollenprofil, Pflicht- und Wunschkriterien, strukturierte Fragen und objektive Bewertungsmerkmale.",
     examplePrompt:
-      "@Stellenprofil und Interviewleitfaden erstelle aus diesen Notizen einen Bewertungsbogen und Interviewleitfaden",
+      "@Stellenprofil und Interviewleitfaden erstellen Sie aus diesen Notizen einen Bewertungsbogen und Interviewleitfaden",
     instructions:
-      "Erstelle aus den Notizen folgende Einstellungsunterlagen.\n\n## Stellenprofil und 90-Tage-Ziele\nBeschreibe Auftrag und konkrete Erwartungen für die ersten drei bis sechs Monate verständlich.\n\n## Qualifikationen\nTrenne zwingende Fähigkeiten von wünschenswerter Erfahrung.\n\n## Strukturierte Interviewfragen\nFormuliere vier bis sechs Verhaltens- und Praxisfragen zu den Kernkompetenzen.\n\n## Bewertungsraster\nErläutere für jede Frage, woran starke und schwache Belege zu erkennen sind.\n\nVerwende durchgehend inklusive, sachliche und stellenbezogene Sprache.",
+      "Erstellen Sie aus den Notizen folgende Einstellungsunterlagen.\n\n## Stellenprofil und 90-Tage-Ziele\nBeschreiben Sie Auftrag und konkrete Erwartungen für die ersten drei bis sechs Monate verständlich.\n\n## Qualifikationen\nTrennen Sie zwingende Fähigkeiten von wünschenswerter Erfahrung.\n\n## Strukturierte Interviewfragen\nFormulieren Sie vier bis sechs Verhaltens- und Praxisfragen zu den Kernkompetenzen.\n\n## Bewertungsraster\nErläutern Sie für jede Frage, woran starke und schwache Belege zu erkennen sind.\n\nVerwenden Sie durchgehend inklusive, sachliche und stellenbezogene Sprache.",
   },
   "weekly-rollup": {
     name: "Bericht aus mehreren Quellen",
@@ -190,9 +190,9 @@ export default {
     outcomeSummary:
       "Bündelt Erfolge, Fortschritte je Bereich, teamübergreifende Hürden und ausstehende Entscheidungen.",
     examplePrompt:
-      "@Bericht aus mehreren Quellen fasse diese Teamberichte zu einem Wochenbericht für die Leitung zusammen",
+      "@Bericht aus mehreren Quellen fassen Sie diese Teamberichte zu einem Wochenbericht für die Leitung zusammen",
     instructions:
-      "Fasse Meldungen mehrerer Teams oder Projekte zu einem Leitungsbericht zusammen.\n\n## Wichtigste Ergebnisse\nDrei bis fünf besonders wirksame Ergebnisse mit genauen Kennzahlen aus den Quellen.\n\n## Fortschritt nach Arbeitsbereich\nGruppiere nach Team oder Arbeitsbereich, nenne Verantwortliche und entferne Dopplungen.\n\n## Teamübergreifende Hürden und Abhängigkeiten\nBenenne Engpässe, verpasste Termine und widersprüchliche Zahlen ausdrücklich.\n\n## Entscheidungen und Eskalationen\nListe Entscheidungen der Leitung für diese Woche mit Hintergrund und Optionen auf.\n\nÜbernimm Zahlen exakt und kennzeichne Abweichungen zwischen Quellen, ohne sie zu glätten.",
+      "Fassen Sie Meldungen mehrerer Teams oder Projekte zu einem Leitungsbericht zusammen.\n\n## Wichtigste Ergebnisse\nDrei bis fünf besonders wirksame Ergebnisse mit genauen Kennzahlen aus den Quellen.\n\n## Fortschritt nach Arbeitsbereich\nGruppieren Sie nach Team oder Arbeitsbereich, nennen Sie Verantwortliche und entfernen Sie Dopplungen.\n\n## Teamübergreifende Hürden und Abhängigkeiten\nBenennen Sie Engpässe, verpasste Termine und widersprüchliche Zahlen ausdrücklich.\n\n## Entscheidungen und Eskalationen\nListen Sie Entscheidungen der Leitung für diese Woche mit Hintergrund und Optionen auf.\n\nÜbernehmen Sie Zahlen exakt und kennzeichnen Sie Abweichungen zwischen Quellen, ohne sie zu glätten.",
   },
   "onboarding-plan-30-60-90": {
     name: "Einarbeitungsplan für 30, 60 und 90 Tage",
@@ -201,9 +201,9 @@ export default {
     outcomeSummary:
       "Rollenspezifische Ziele nach 30, 60 und 90 Tagen, Kontakte, Pflichtlektüre, Regeln und messbare Ergebnisse.",
     examplePrompt:
-      "@Einarbeitungsplan für 30, 60 und 90 Tage erstelle einen Einarbeitungsplan für unsere neue Führungskraft im Produktbetrieb",
+      "@Einarbeitungsplan für 30, 60 und 90 Tage erstellen Sie einen Einarbeitungsplan für unsere neue Führungskraft im Produktbetrieb",
     instructions:
-      "Entwirf anhand der Stelle einen praktischen, messbaren 30-60-90-Tage-Plan.\n\n## Auftrag und Vorbereitung\nNenne Auftrag, Führungskraft, Ansprechperson, nötige Werkzeuge und Zugänge sowie wichtige Regeln und Dokumente für Woche eins.\n\n## Wichtige Kontakte\nListe bereichsübergreifende Partner, Bedeutung jeder Beziehung und Gesprächsthemen auf.\n\n## Tag 1–30 – Lernen und orientieren\nZentrale Systeme, Kunden und Prozesse, erste risikoarme Aufgabe und klare Ergebnisse für das Gespräch an Tag 30.\n\n## Tag 31–60 – Mitwirken und liefern\nBetreute Verantwortungsbereiche, regelmäßige Termine zur Teilnahme oder Leitung und messbare Ergebnisse für Tag 60.\n\n## Tag 61–90 – Verantworten und verbessern\nErwartungen an eigenständiges Arbeiten, ein Vorschlag zur Verbesserung eines Ablaufs oder einer Kennzahl und Bewertungskriterien an Tag 90.",
+      "Entwerfen Sie anhand der Stelle einen praktischen, messbaren 30-60-90-Tage-Plan.\n\n## Auftrag und Vorbereitung\nNennen Sie Auftrag, Führungskraft, Ansprechperson, nötige Werkzeuge und Zugänge sowie wichtige Regeln und Dokumente für Woche eins.\n\n## Wichtige Kontakte\nListen Sie bereichsübergreifende Partner, Bedeutung jeder Beziehung und Gesprächsthemen auf.\n\n## Tag 1–30 – Lernen und orientieren\nZentrale Systeme, Kunden und Prozesse, erste risikoarme Aufgabe und klare Ergebnisse für das Gespräch an Tag 30.\n\n## Tag 31–60 – Mitwirken und liefern\nBetreute Verantwortungsbereiche, regelmäßige Termine zur Teilnahme oder Leitung und messbare Ergebnisse für Tag 60.\n\n## Tag 61–90 – Verantworten und verbessern\nErwartungen an eigenständiges Arbeiten, ein Vorschlag zur Verbesserung eines Ablaufs oder einer Kennzahl und Bewertungskriterien an Tag 90.",
   },
   "handbook-policy-draft": {
     name: "Personalhandbuch und Richtlinienentwurf",
@@ -211,9 +211,9 @@ export default {
     outcomeSummary:
       "Einheitlicher Aufbau mit Geltungsbereich, Berechtigung, Ablauf, Ausnahmen, Freigabe, Inkrafttreten und FAQ.",
     examplePrompt:
-      "@Personalhandbuch und Richtlinienentwurf entwirf eine Richtlinie zu hybrider Arbeit und Ausstattung fürs Homeoffice",
+      "@Personalhandbuch und Richtlinienentwurf entwerfen Sie eine Richtlinie zu hybrider Arbeit und Ausstattung fürs Homeoffice",
     instructions:
-      "Schreibe eine verständliche interne Richtlinie oder einen Handbuchabschnitt mit genau diesen Überschriften.\n\n## Zweck und Geltungsbereich\nErkläre den Grund und für wen und was die Regel gilt.\n\n## Voraussetzungen und Begriffe\nNenne Beschäftigtengruppen, Regeln zu Betriebszugehörigkeit oder Standort und erkläre Begriffe einfach.\n\n## Standardverfahren\nBeschreibe Beantragung, Durchführung und Dokumentation Schritt für Schritt mit Bearbeitungsfristen (SLA).\n\n## Ausnahmen, Freigabe und Zuständigkeit\nKläre Auslegungsverantwortung, Beantragung und Genehmigung von Ausnahmen und gegebenenfalls Folgen von Verstößen.\n\n## Inkrafttreten und FAQ\nGib Datum oder „[Offen]“, Prüfintervall und drei bis vier kurze Fragen und Antworten an. Markiere örtliche Arbeits- oder Steuerfragen mit „[MIT PERSONAL-/RECHTSABTEILUNG PRÜFEN]“.",
+      "Schreiben Sie eine verständliche interne Richtlinie oder einen Handbuchabschnitt mit genau diesen Überschriften.\n\n## Zweck und Geltungsbereich\nErklären Sie den Grund und für wen und was die Regel gilt.\n\n## Voraussetzungen und Begriffe\nNennen Sie Beschäftigtengruppen, Regeln zu Betriebszugehörigkeit oder Standort und erklären Sie Begriffe einfach.\n\n## Standardverfahren\nBeschreiben Sie Beantragung, Durchführung und Dokumentation Schritt für Schritt mit Bearbeitungsfristen (SLA).\n\n## Ausnahmen, Freigabe und Zuständigkeit\nKlären Sie Auslegungsverantwortung, Beantragung und Genehmigung von Ausnahmen und gegebenenfalls Folgen von Verstößen.\n\n## Inkrafttreten und FAQ\nGeben Sie Datum oder „[Offen]“, Prüfintervall und drei bis vier kurze Fragen und Antworten an. Markieren Sie örtliche Arbeits- oder Steuerfragen mit „[MIT PERSONAL-/RECHTSABTEILUNG PRÜFEN]“.",
   },
   "incident-8d-postmortem": {
     name: "Vorfallanalyse und 8D-Bericht",
@@ -221,17 +221,18 @@ export default {
     outcomeSummary:
       "Schuldzuweisungsfreier 8D-Bericht über Auswirkungen, Ablauf, Eindämmung, bestätigte Ursache und Vorsorge mit Zuständigkeiten.",
     examplePrompt:
-      "@Vorfallanalyse und 8D-Bericht erstelle aus diesem Ausfallverlauf eine Analyse ohne Schuldzuweisungen",
+      "@Vorfallanalyse und 8D-Bericht erstellen Sie aus diesem Ausfallverlauf eine Analyse ohne Schuldzuweisungen",
     instructions:
-      "Schreibe eine sachliche Vorfallanalyse nach 8D ohne Schuldzuweisungen.\n\n## Auswirkungen und Umfang\nBetroffene Dienste und Kunden, Schweregrad, Beginn und Behebung mit Zeitzone, messbare Auswirkungen.\n\n## Zeitverlauf\nListe Erkennung, Einstufung, Minderung und vollständige Wiederherstellung chronologisch auf.\n\n## Eindämmung\nWelche Sofortmaßnahme beendete die Kundenbeeinträchtigung und wie wurde die Wiederherstellung geprüft?\n\n## Grundursache und Einflussfaktoren\nTrenne die bestätigte Ursache klar von offenen Hypothesen.\n\n## Korrektur und Vorbeugung\nNenne in Tabelle oder Liste Maßnahme, Zuständigkeit, Frist und Prüfsignal.\n\nKonzentriere dich auf Systeme, Prozesse und Schutzmaßnahmen. Weise nie Einzelnen die Schuld zu.",
+      "Schreiben Sie eine sachliche Vorfallanalyse nach 8D ohne Schuldzuweisungen.\n\n## Auswirkungen und Umfang\nBetroffene Dienste und Kunden, Schweregrad, Beginn und Behebung mit Zeitzone, messbare Auswirkungen.\n\n## Zeitverlauf\nListen Sie Erkennung, Einstufung, Minderung und vollständige Wiederherstellung chronologisch auf.\n\n## Eindämmung\nWelche Sofortmaßnahme beendete die Kundenbeeinträchtigung und wie wurde die Wiederherstellung geprüft?\n\n## Grundursache und Einflussfaktoren\nTrennen Sie die bestätigte Ursache klar von offenen Hypothesen.\n\n## Korrektur und Vorbeugung\nNennen Sie in Tabelle oder Liste Maßnahme, Zuständigkeit, Frist und Prüfsignal.\n\nKonzentrieren Sie sich auf Systeme, Prozesse und Schutzmaßnahmen. Weisen Sie nie Einzelnen die Schuld zu.",
   },
   "change-announcement": {
     name: "Änderungs- und Veröffentlichungshinweis",
     description: "Für Versionshinweise, Wartungsfenster oder betriebliche Änderungen.",
     outcomeSummary: "Erläutert Änderung, Betroffene, Zeitpunkt, Rückkehrplan und genaue Aufgaben der Empfänger.",
-    examplePrompt: "@Änderungs- und Veröffentlichungshinweis schreibe einen Wartungshinweis für das Upgrade am Samstag",
+    examplePrompt:
+      "@Änderungs- und Veröffentlichungshinweis schreiben Sie einen Wartungshinweis für das Upgrade am Samstag",
     instructions:
-      "Verfasse eine klare Änderungs- oder Versionsmitteilung in vier Abschnitten.\n\n## Was sich ändert\nFasse Änderung und Nutzen verständlich zusammen, im Einstieg ohne internen Fachjargon.\n\n## Wer wann betroffen ist\nBetroffene Teams, Werkzeuge oder Abläufe sowie genaues Datum, Zeitfenster und Zeitzone.\n\n## Handlungsbedarf\nSchrittweise Anleitung mit Fristen oder der klare Hinweis „Es ist keine Aktion erforderlich.“\n\n## Rückkehr und Hilfe\nErwartete Ausfallzeit oder Ersatzbetrieb, gegebenenfalls Plan zur Rückkehr zum vorigen Stand und Meldestelle für Probleme.",
+      "Verfassen Sie eine klare Änderungs- oder Versionsmitteilung in vier Abschnitten.\n\n## Was sich ändert\nFassen Sie Änderung und Nutzen verständlich zusammen, im Einstieg ohne internen Fachjargon.\n\n## Wer wann betroffen ist\nBetroffene Teams, Werkzeuge oder Abläufe sowie genaues Datum, Zeitfenster und Zeitzone.\n\n## Handlungsbedarf\nSchrittweise Anleitung mit Fristen oder der klare Hinweis „Es ist keine Aktion erforderlich.“\n\n## Rückkehr und Hilfe\nErwartete Ausfallzeit oder Ersatzbetrieb, gegebenenfalls Plan zur Rückkehr zum vorigen Stand und Meldestelle für Probleme.",
   },
   "prd-spec-draft": {
     name: "PRD und Funktionsspezifikation",
@@ -239,9 +240,9 @@ export default {
     outcomeSummary:
       "Vollständiges PRD mit Problem, User Stories, prüfbaren Abnahmekriterien, Ausschlüssen, Grenzfällen, Kennzahlen und Einführung.",
     examplePrompt:
-      "@PRD und Funktionsspezifikation erstelle aus den Notizen ein PRD zur rollenbasierten Freigabedelegation",
+      "@PRD und Funktionsspezifikation erstellen Sie aus den Notizen ein PRD zur rollenbasierten Freigabedelegation",
     instructions:
-      "Verfasse ein knappes, für die Entwicklung geeignetes Produktanforderungsdokument (PRD).\n\n## Problem und Ziel\nBetroffene, Belege der Auswirkungen und angestrebter messbarer Nutzen für Anwender oder Geschäft.\n\n## User Stories und Funktionsanforderungen\nPriorisiere Abläufe („Als [Rolle] möchte ich …, damit …“) mit eindeutigen, prüfbaren Abnahmekriterien (Given / When / Then oder nummerierte Prüfungen).\n\n## Ausdrückliche Nichtziele\nListe Ausschlüsse zur klaren Abgrenzung von Gestaltung und Entwicklung.\n\n## Grenzfälle, Rechte und Fehlerzustände\nBehandle leere Zustände, Nebenläufigkeit, Rechteprüfung, Fehlerbehandlung und Abwärtskompatibilität.\n\n## Erfolgsmessung und Einführung\nDefiniere zentrale KPI, Schutzgrenzen, Telemetrieereignisse, Einführungsphasen und Rücknahmekriterien. Kennzeichne offene Produkt- oder Technikfragen.",
+      "Verfassen Sie ein knappes, für die Entwicklung geeignetes Produktanforderungsdokument (PRD).\n\n## Problem und Ziel\nBetroffene, Belege der Auswirkungen und angestrebter messbarer Nutzen für Anwender oder Geschäft.\n\n## User Stories und Funktionsanforderungen\nPriorisieren Sie Abläufe („Als [Rolle] möchte ich …, damit …“) mit eindeutigen, prüfbaren Abnahmekriterien (Given / When / Then oder nummerierte Prüfungen).\n\n## Ausdrückliche Nichtziele\nListen Sie Ausschlüsse zur klaren Abgrenzung von Gestaltung und Entwicklung.\n\n## Grenzfälle, Rechte und Fehlerzustände\nBehandeln Sie leere Zustände, Nebenläufigkeit, Rechteprüfung, Fehlerbehandlung und Abwärtskompatibilität.\n\n## Erfolgsmessung und Einführung\nDefinieren Sie zentrale KPI, Schutzgrenzen, Telemetrieereignisse, Einführungsphasen und Rücknahmekriterien. Kennzeichnen Sie offene Produkt- oder Technikfragen.",
   },
   "adr-rfc-review": {
     name: "Architekturentscheidung und RFC-Prüfung",
@@ -249,9 +250,9 @@ export default {
     outcomeSummary:
       "ADR/RFC-Analyse von Kontext, Optionen, Abwägungen, Folgen für Sicherheit, Daten und Migration sowie Umkehrbarkeit.",
     examplePrompt:
-      "@Architekturentscheidung und RFC-Prüfung prüfe diesen RFC auf Migrationsrisiken, Sicherheitslücken und Zielkonflikte",
+      "@Architekturentscheidung und RFC-Prüfung prüfen Sie diesen RFC auf Migrationsrisiken, Sicherheitslücken und Zielkonflikte",
     instructions:
-      "Verfasse oder prüfe kritisch die Architekturentscheidung (ADR) oder den technischen RFC nach diesem Aufbau.\n\n## Kontext und Treiber\nBeschreibe das technische Problem, Grenzen für Skalierung, Latenz und Konsistenz und nichtfunktionale Anforderungen.\n\n## Vergleichstabelle\nVergleiche mindestens zwei bis drei machbare Optionen einschließlich Ist-Zustand nach Komplexität, Leistung, Betriebsaufwand, Kosten und Lieferzeit.\n\n## Entscheidung und Abwägung\nNenne gewählte oder empfohlene Option, Gründe und bewusst akzeptierte Nachteile.\n\n## Sicherheit, Daten und Migration\nBewerte Authentifizierungs- und Zugriffsgrenzen, Schema- oder Speichermigration, unterbrechungsfreie Einführung, Abwärtskompatibilität und Fehlerarten.\n\n## Umkehrbarkeit und offene Fragen\nPrüfe, ob die Entscheidung endgültig oder umkehrbar ist, den Rückweg und konkrete Fragen, die die Freigabe verhindern.",
+      "Verfassen oder prüfen Sie kritisch die Architekturentscheidung (ADR) oder den technischen RFC nach diesem Aufbau.\n\n## Kontext und Treiber\nBeschreiben Sie das technische Problem, Grenzen für Skalierung, Latenz und Konsistenz und nichtfunktionale Anforderungen.\n\n## Vergleichstabelle\nVergleichen Sie mindestens zwei bis drei machbare Optionen einschließlich Ist-Zustand nach Komplexität, Leistung, Betriebsaufwand, Kosten und Lieferzeit.\n\n## Entscheidung und Abwägung\nNennen Sie gewählte oder empfohlene Option, Gründe und bewusst akzeptierte Nachteile.\n\n## Sicherheit, Daten und Migration\nBewerten Sie Authentifizierungs- und Zugriffsgrenzen, Schema- oder Speichermigration, unterbrechungsfreie Einführung, Abwärtskompatibilität und Fehlerarten.\n\n## Umkehrbarkeit und offene Fragen\nPrüfen Sie, ob die Entscheidung endgültig oder umkehrbar ist, den Rückweg und konkrete Fragen, die die Freigabe verhindern.",
   },
   "campaign-brief-positioning": {
     name: "Kampagnenbriefing und Positionierung",
@@ -260,18 +261,19 @@ export default {
     outcomeSummary:
       "GTM-Briefing mit Zielgruppe, Positionierung, Kernbotschaften, Kanalmix, KPI, Ergebnissen und Zeitplan.",
     examplePrompt:
-      "@Kampagnenbriefing und Positionierung plane den Marktstart unserer Sicherheitsversion für Unternehmen im vierten Quartal",
+      "@Kampagnenbriefing und Positionierung planen Sie den Marktstart unserer Sicherheitsversion für Unternehmen im vierten Quartal",
     instructions:
-      "Erstelle ein umsetzbares Briefing für die Markteinführung (GTM).\n\n## Kampagnenziel und Zielgruppe\nEin Geschäftshauptziel, Zielperson oder ideales Kundensegment (ICP) und zentraler Kaufanlass oder Engpass.\n\n## Positionierung und Kernbotschaft\nPositionierung in einem Satz, eingängige Überschrift und drei Belege aus echten Produktfakten.\n\n## Kanäle und Werbemittel\nTabelle mit Kanal (Web, E-Mail, soziale Medien, Veranstaltungen, Vertriebshilfe), Material, Handlungsaufforderung (CTA) und Zuständigkeit.\n\n## Erfolgs-KPI und Messung\nZentrale Konversionskennzahl, frühe Interaktionssignale, Zuordnungsmethode, Ausgangs- und Zielwert (fehlende Ziele „Offen“).\n\n## Zeitplan und Startcheckliste\nNenne Meilensteine von der Textfreigabe über den Start bis zur Auswertung. Erfinde keine Kundenzitate oder ungeprüften Vergleichswerte.",
+      "Erstellen Sie ein umsetzbares Briefing für die Markteinführung (GTM).\n\n## Kampagnenziel und Zielgruppe\nEin Geschäftshauptziel, Zielperson oder ideales Kundensegment (ICP) und zentraler Kaufanlass oder Engpass.\n\n## Positionierung und Kernbotschaft\nPositionierung in einem Satz, eingängige Überschrift und drei Belege aus echten Produktfakten.\n\n## Kanäle und Werbemittel\nTabelle mit Kanal (Web, E-Mail, soziale Medien, Veranstaltungen, Vertriebshilfe), Material, Handlungsaufforderung (CTA) und Zuständigkeit.\n\n## Erfolgs-KPI und Messung\nZentrale Konversionskennzahl, frühe Interaktionssignale, Zuordnungsmethode, Ausgangs- und Zielwert (fehlende Ziele „Offen“).\n\n## Zeitplan und Startcheckliste\nNennen Sie Meilensteine von der Textfreigabe über den Start bis zur Auswertung. Erfinden Sie keine Kundenzitate oder ungeprüften Vergleichswerte.",
   },
   "competitive-battlecard": {
     name: "Wettbewerbsleitfaden",
     description: "Für Wettbewerbsleitfäden, Anbietervergleiche, Gewinn- und Verlustgespräche oder Einwandbehandlung.",
     outcomeSummary:
       "Vertriebshilfe mit Stärken, Schwächen, Einwandbehandlung, gezielten Fragen und bestätigten Belegen.",
-    examplePrompt: "@Wettbewerbsleitfaden erstelle eine Vertriebshilfe zum Vergleich unserer Plattform mit Anbieter X",
+    examplePrompt:
+      "@Wettbewerbsleitfaden erstellen Sie eine Vertriebshilfe zum Vergleich unserer Plattform mit Anbieter X",
     instructions:
-      "Erstelle einen knappen, praxistauglichen Leitfaden allein aus bestätigten Fakten.\n\n## Wettbewerbsprofil und Positionierung\nStärken, Zielgruppe, dokumentiertes Preismodell und Argumentation gegen uns.\n\n## Direktvergleich\nZeige **unsere Vorteile**, **Stärken des Mitbewerbers** und **Gleichstand** offen in einer kompakten Tabelle, damit der Vertrieb vorbereitet ist.\n\n## Einwandbehandlung\nEntwirf für drei bis fünf häufige Aussagen der Konkurrenz oder Kundeneinwände Antworten nach **Anerkennen → Einordnen → Belegen**.\n\n## Gezielte Fragen\nFormuliere drei bis fünf offene Fragen, die Käufern Grenzen bei Sicherheit, TCO, Anbieterbindung oder Einführung aufzeigen.\n\n## Belege und Prüfhinweise\nNutze nur bestätigte Kundenfälle oder Vergleichsdaten. Markiere ungeprüfte Aussagen mit „[PRÜFEN: …]“ und vermeide abwertende Gerüchte.",
+      "Erstellen Sie einen knappen, praxistauglichen Leitfaden allein aus bestätigten Fakten.\n\n## Wettbewerbsprofil und Positionierung\nStärken, Zielgruppe, dokumentiertes Preismodell und Argumentation gegen uns.\n\n## Direktvergleich\nZeigen Sie **unsere Vorteile**, **Stärken des Mitbewerbers** und **Gleichstand** offen in einer kompakten Tabelle, damit der Vertrieb vorbereitet ist.\n\n## Einwandbehandlung\nEntwerfen Sie für drei bis fünf häufige Aussagen der Konkurrenz oder Kundeneinwände Antworten nach **Anerkennen → Einordnen → Belegen**.\n\n## Gezielte Fragen\nFormulieren Sie drei bis fünf offene Fragen, die Käufern Grenzen bei Sicherheit, TCO, Anbieterbindung oder Einführung aufzeigen.\n\n## Belege und Prüfhinweise\nNutzen Sie nur bestätigte Kundenfälle oder Vergleichsdaten. Markieren Sie ungeprüfte Aussagen mit „[PRÜFEN: …]“ und vermeiden Sie abwertende Gerüchte.",
   },
   "kpi-anomaly-analysis": {
     name: "KPI- und Kennzahlenanomalien analysieren",
@@ -280,8 +282,8 @@ export default {
     outcomeSummary:
       "Erst Datenqualität, dann Segment- und Trichteranalyse, externe und saisonale Einflüsse, priorisierte Hypothesen und Prüfabfragen.",
     examplePrompt:
-      "@KPI- und Kennzahlenanomalien analysieren ermittle, warum die wöchentliche Aktivierung am Dienstag um 18 % sank",
+      "@KPI- und Kennzahlenanomalien analysieren ermitteln Sie, warum die wöchentliche Aktivierung am Dienstag um 18 % sank",
     instructions:
-      "Untersuche Spitzen oder Einbrüche systematisch ohne voreilige Schlüsse.\n\n## 1. Anomalie abgrenzen und zuerst Datenqualität prüfen\nNenne genaue Definition, Ausgangswert, beobachtete Änderung, Ausmaß und Zeitpunkt. Prüfe vor Annahme einer echten Geschäftsänderung Messausfälle, ETL- oder Pipelineverzug, Schema- und Definitionsänderungen, Botverkehr sowie Veränderungen des Nenners.\n\n## 2. Segmente und Konversionstrichter\nZerlege die Abweichung nach den aussagekräftigsten verfügbaren Merkmalen (Akquisekanal, Region, Plattform oder Gerät, Kundenstufe, Kohorte, Trichterstufe), um breite oder lokale Effekte zu erkennen.\n\n## 3. Interne Veröffentlichungen und externe oder saisonale Faktoren\nPrüfe aktuelle Produktversionen, Preis- oder Kampagnenänderungen, Abrechnungszyklen, Feiertage und Wochentagseffekte.\n\n## 4. Hypothesen und Prüfplan\nOrdne zwei bis vier Hypothesen nach Wahrscheinlichkeit und Wirkung. Gib jeweils die konkrete SQL-Abfrage, Dashboardprüfung oder Protokollsuche zum Bestätigen oder Widerlegen und die sofort zuständige Person an. Trenne bestätigte Befunde von offenen Hypothesen.",
+      "Untersuchen Sie Spitzen oder Einbrüche systematisch ohne voreilige Schlüsse.\n\n## 1. Anomalie abgrenzen und zuerst Datenqualität prüfen\nNennen Sie genaue Definition, Ausgangswert, beobachtete Änderung, Ausmaß und Zeitpunkt. Prüfen Sie vor Annahme einer echten Geschäftsänderung Messausfälle, ETL- oder Pipelineverzug, Schema- und Definitionsänderungen, Botverkehr sowie Veränderungen des Nenners.\n\n## 2. Segmente und Konversionstrichter\nZerlegen Sie die Abweichung nach den aussagekräftigsten verfügbaren Merkmalen (Akquisekanal, Region, Plattform oder Gerät, Kundenstufe, Kohorte, Trichterstufe), um breite oder lokale Effekte zu erkennen.\n\n## 3. Interne Veröffentlichungen und externe oder saisonale Faktoren\nPrüfen Sie aktuelle Produktversionen, Preis- oder Kampagnenänderungen, Abrechnungszyklen, Feiertage und Wochentagseffekte.\n\n## 4. Hypothesen und Prüfplan\nOrdnen Sie zwei bis vier Hypothesen nach Wahrscheinlichkeit und Wirkung. Geben Sie jeweils die konkrete SQL-Abfrage, Dashboardprüfung oder Protokollsuche zum Bestätigen oder Widerlegen und die sofort zuständige Person an. Trennen Sie bestätigte Befunde von offenen Hypothesen.",
   },
 } satisfies SkillTemplatePack;

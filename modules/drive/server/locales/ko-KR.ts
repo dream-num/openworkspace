@@ -1,7 +1,7 @@
 export default {
   "drive.creation.all": "조직에서 새 파일 만들기 및 업로드를 사용 중지했습니다.",
   "drive.creation.shared": "조직에서 공유 드라이브 만들기를 사용 중지했습니다.",
-  "drive.creation.kind": "조직에서 새 파일 만들기를 사용 중지한 유형입니다. {kind}",
+  "drive.creation.kind": "조직에서 새 항목({kind}) 만들기를 사용 중지했습니다.",
   "drive.creation.kind.doc": "문서",
   "drive.creation.kind.smartdoc": "스마트 문서",
   "drive.creation.kind.sheet": "스프레드시트",
@@ -11,7 +11,7 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "폴더",
   "drive.creation.kind.upload": "파일 업로드",
-  "drive.nearby.off": "조직에서 주변 컴퓨터에서 파일을 가져오는 것을 허용하지 않습니다.",
+  "drive.nearby.off": "조직에서 주변 컴퓨터의 파일을 가져오는 것을 허용하지 않습니다.",
   "drive.approvals.completed":
     "{name}(버전 {version}) {outcome, select, approved {승인됨} declined {거절됨} other {검토 종료}}",
   "drive.governance.departmentGone":

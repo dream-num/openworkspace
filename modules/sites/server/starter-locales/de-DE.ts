@@ -4,7 +4,7 @@ export default {
   simple: {
     home: "Startseite",
     pageTitle: "Ihr Seitentitel",
-    start: "Beginnen Sie hier zu schreiben.",
+    start: "Beginnen Sie hier mit dem Schreiben.",
     event: "Veranstaltungsname",
     when: "Datum · Ort",
     about: "Zur Veranstaltung",
@@ -50,7 +50,7 @@ export default {
   starter: {
     studio: {
       name: "Stillform",
-      discipline: "Architektur und Innenräume",
+      discipline: "Architektur und Innenarchitektur",
       city: "Nagano, Japan",
       work: "Ausgewählte Arbeiten",
       info: "Studio",
@@ -63,7 +63,7 @@ export default {
         "Eine einzige Öffnung rahmt den Bergkamm. Bei Sonnenuntergang nehmen Eichendecke und Steinboden die Farbe der Berge an.",
       materials: "Räuchereiche, Beton, Travertin",
       practice:
-        "Unser kleines Büro entwirft Häuser nach Tageslicht, örtlichen Materialien und der Art, wie Menschen zusammenkommen.",
+        "Unser kleines Studio entwirft Wohnhäuser ausgehend von Tageslicht, lokalen Materialien und der Art, wie Menschen zusammenkommen.",
       contact: "Projektanfragen",
       back: "Nach oben",
     },
@@ -82,7 +82,7 @@ export default {
         "Ablandiger Wind trägt die Gischt über die Welle zurück.",
         "Zwei geschwungene Wände rahmen eine Treppe in der Mittagssonne.",
       ],
-      image: "Blaues Glas, eine brechende Welle und ein Terrakottabogen",
+      image: "Blaues Glas, eine sich brechende Welle und ein Terrakottabogen",
       about: "Über die Fotografin",
     },
     hub: {
@@ -100,7 +100,7 @@ export default {
       stories: ["Ein Tag auf dem Küstenweg", "Ein Blick in den neuen Lesesaal", "Unser Fotokreis stellt sich vor"],
       text: [
         "Das Außenteam zeigt seine Lieblingsroute. Bringen Sie eine Trinkflasche mit und kommen Sie am Freitag zum Westeingang.",
-        "Der Lesesaal im zweiten Stock ist geöffnet. Bücher können Sie zwei Wochen ausleihen und ins blaue Regal zurückstellen.",
+        "Der Lesesaal im zweiten Stock ist geöffnet. Bücher können Sie zwei Wochen ausleihen; bitte stellen Sie sie anschließend ins blaue Regal zurück.",
         "Bringen Sie ein Foto zur nächsten offenen Bildbesprechung mit. Auch Einsteiger sind herzlich willkommen.",
       ],
       actions: [
@@ -133,18 +133,18 @@ export default {
       latest: "Letzte Zeiträume",
       currency: "USD",
       allTime: "Alle Zeiträume",
-      recent: "Jüngere Hälfte",
-      empty: "Keine Zeilen zum Anzeigen.",
-      unavailable: "Die verknüpfte Tabelle ist nicht verfügbar. Prüfen Sie Zugriff und ausgewählten Bereich.",
+      recent: "Aktuellere Hälfte",
+      empty: "Keine Zeilen vorhanden.",
+      unavailable: "Die verknüpfte Tabelle ist nicht verfügbar. Prüfen Sie den Zugriff und den ausgewählten Bereich.",
       loading: "Tabelle wird gelesen…",
-      invalid: "Prüfen Sie in der verknüpften Tabelle die Spalten für Zeitraum, Kanal und Zahlen.",
+      invalid: "Prüfen Sie in der verknüpften Tabelle die Spalten für Zeitraum, Kanal und Werte.",
       refresh: "Aktualisieren",
     },
   },
   showcase: {
     back: "Nach oben",
     unit: "km",
-    empty: "Kein passender Dienst. Versuchen Sie eine andere Suche.",
+    empty: "Kein passender Dienst gefunden. Versuchen Sie es mit einem anderen Suchbegriff.",
     routes: ["Fahrrad", "Bus", "Zug"],
     services: {
       name: "Grove",
@@ -155,9 +155,9 @@ export default {
       items: [
         [
           "Erste Schritte",
-          "Holen Sie Ihren Ausweis am Empfang ab und treffen Sie um zehn Uhr Ihre Begleitperson in der Bibliothek.",
+          "Holen Sie Ihren Ausweis am Empfang ab und treffen Sie um zehn Uhr Ihre Ansprechperson in der Bibliothek.",
         ],
-        ["Dienstreisen", "Senden Sie vor der Buchung Reiseziel, Reisedaten und Projektcode."],
+        ["Dienstreisen", "Geben Sie vor der Buchung Reiseziel, Reisedaten und Projektcode an."],
         ["Ausstattung", "Geben Sie für ein Leihgerät das Gerätemodell und eine Problembeschreibung an."],
         ["Urlaub", "Stimmen Sie die Vertretung im Team ab und melden Sie die Termine der Personalabteilung."],
       ],
@@ -196,7 +196,7 @@ export default {
       action: "Kontakt aufnehmen",
       items: [
         [
-          "Selbstständige Arbeit",
+          "Selbstständige Tätigkeit",
           "Seit 2023 gestalte ich mit unabhängigen Verlagen Bücher, visuelle Identitäten und Ausstellungsbeschilderungen.",
         ],
         [
@@ -217,7 +217,7 @@ export default {
           "Die Überfahrt",
           "Ein zwölfminütiger Kurzfilm, gedreht auf dem letzten Boot des Abends. Mit englischen und chinesischen Untertiteln.",
         ],
-        ["Ton", "Die Filmmusik besteht aus Motorgeräuschen, einem Metalltor und Glocken am Fluss."],
+        ["Ton", "Die Filmmusik speist sich aus Motorgeräuschen, dem Klang eines Metalltors und Glocken am Fluss."],
         [
           "Vorführungen",
           "Nennen Sie uns Ihren Veranstaltungsort und Wunschtermin. Nach dem Film kommen wir gern zum Gespräch.",
@@ -236,7 +236,7 @@ export default {
           "Gartentreppe",
           "Ein geschwungenes Eichengeländer leitet Besucher von der Straße ins öffentliche Gewächshaus.",
         ],
-        ["Der Holzsaal", "Eine Wand aus gestapelten Blöcken filtert das Nachmittagslicht über den Lesetischen."],
+        ["Der Holzsaal", "Eine Wand aus gestapelten Holzblöcken filtert das Nachmittagslicht über den Lesetischen."],
       ],
     },
     advisor: {
@@ -244,7 +244,7 @@ export default {
       title: "Nora Wei",
       intro: "Ich helfe kleinen Kultureinrichtungen, bestehende Gebäude in einladende öffentliche Räume zu verwandeln.",
       more: "Meine Arbeitsweise",
-      action: "Anruf vereinbaren",
+      action: "Gespräch vereinbaren",
       items: [
         [
           "Ortsbegehung",
@@ -256,7 +256,7 @@ export default {
         ],
         [
           "Entwurfsprüfung",
-          "Unabhängige Prüfung vor der Ausschreibung zu Zugang, Materialien und langfristiger Instandhaltung.",
+          "Unabhängige Prüfung vor der Ausschreibung zu Zugänglichkeit, Materialien und langfristiger Instandhaltung.",
         ],
       ],
     },
@@ -301,7 +301,7 @@ export default {
       action: "Projekt starten",
       items: [
         [
-          "Identität",
+          "Markenidentität",
           "Eine Wortmarke, Farbpalette und Typografie, erprobt auf Schildern, Verpackungen und Bildschirmen.",
         ],
         ["Kampagne", "Vom Casting bis zu den letzten Bildern begleitet ein Kreativteam das Projekt."],
@@ -338,7 +338,7 @@ export default {
         ],
         [
           "Gemeinsam auswerten",
-          "Prüfen Sie die Monatswerte des Teams und entscheiden Sie, wo bessere Fahrradplätze oder ein Shuttle helfen könnten.",
+          "Prüfen Sie die Monatswerte des Teams und entscheiden Sie, wo bessere Fahrradabstellplätze oder ein Shuttle helfen könnten.",
         ],
       ],
     },
@@ -360,7 +360,7 @@ export default {
         ],
         [
           "Übermitteln",
-          "Legen Sie das Ziel fest und testen Sie einen Eintrag. Stimmt die Vorschau, aktivieren Sie geplante Läufe.",
+          "Legen Sie das Ziel fest und testen Sie einen Eintrag. Stimmt die Vorschau, aktivieren Sie die zeitgesteuerte Ausführung.",
         ],
       ],
     },
@@ -374,7 +374,7 @@ export default {
         ["Briefing", "Sammeln Sie Ziel, Frist und Referenzen auf einer Seite und laden Sie Mitwirkende ein."],
         [
           "Prüfung",
-          "Hinterlassen Sie Feedback neben dem Entwurf. Verantwortliche können Kommentare klären und um erneute Prüfung bitten.",
+          "Hinterlassen Sie Feedback neben dem Entwurf. Verantwortliche können Kommentare erledigen und um erneute Prüfung bitten.",
         ],
         ["Start", "Haken Sie die letzten Aufgaben ab und senden Sie die freigegebene Version ans Team."],
       ],

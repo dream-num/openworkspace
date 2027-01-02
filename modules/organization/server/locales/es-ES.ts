@@ -3,7 +3,7 @@ export default {
   "organization.csv.admin":
     "Solo un propietario de la organización o un superadministrador puede asignar o modificar el rol de administrador.",
   "organization.csv.autoGroup":
-    "El grupo «{name}» se gestiona automáticamente desde el árbol de departamentos y no se puede editar a mano.",
+    "El grupo «{name}» se gestiona automáticamente desde el árbol de departamentos y no se puede editar manualmente.",
   "organization.csv.changeName": "nombre: {before} → {after}",
   "organization.csv.changeRole": "rol: {before} → {after}",
   "organization.csv.changeState": "estado: {before} → {after}",
@@ -17,7 +17,7 @@ export default {
   "organization.csv.depth": "La ruta del departamento «{path}» supera el máximo de {limit} niveles.",
   "organization.csv.duplicate": "Dirección de correo «{email}» duplicada en el CSV.",
   "organization.csv.dynamicGroup":
-    "«{name}» es un grupo dinámico gestionado automáticamente por su regla y no se puede editar a mano.",
+    "«{name}» es un grupo dinámico gestionado automáticamente por su regla y no se puede editar manualmente.",
   "organization.csv.email": "Dirección de correo no válida o ausente.",
   "organization.csv.employee": "ID de empleado: {value}",
   "organization.csv.empty": "El contenido del CSV no puede estar vacío.",
@@ -32,7 +32,7 @@ export default {
   "organization.csv.length": "{label} supera la longitud máxima de {limit} caracteres.",
   "organization.csv.limit": "Se ha alcanzado el límite de plazas de la organización ({limit} licencias).",
   "organization.csv.managedGroup":
-    "El grupo «{name}» se gestiona automáticamente desde el árbol de departamentos y no se puede editar a mano.",
+    "El grupo «{name}» se gestiona automáticamente desde el árbol de departamentos y no se puede editar manualmente.",
   "organization.csv.manager": "responsable: {value}",
   "organization.csv.managerInactive":
     "El responsable «{email}» debe ser un miembro activo de esta organización sin rol de invitado.",
@@ -86,7 +86,7 @@ export default {
     "El encabezado CSV debe incluir al menos una de estas columnas: department_path (u org_unit_path / primary_department_path), email o user_id.",
   "organization.departmentCsv.inactive": "Fila {row}: «{member}» debe ser un miembro activo sin rol de invitado.",
   "organization.departmentCsv.invalid":
-    "Fila {row}: ruta de departamento de Google «{path}» no válida. Usa un formato como /Sales/East.",
+    "Fila {row}: ruta de departamento al estilo de Google «{path}» no válida. Usa un formato como /Sales/East.",
   "organization.departmentCsv.manager":
     "Fila {row}: no se ha encontrado al responsable «{manager}» entre los miembros activos sin rol de invitado.",
   "organization.departmentCsv.memberMove":
@@ -100,7 +100,8 @@ export default {
     "Fila {row}: no se pueden asignar departamentos secundarios a «{member}» sin uno principal.",
   "organization.departmentCsv.profile":
     "Fila {row}: actualizar el perfil de «{member}» queda fuera de los departamentos que se te han delegado.",
-  "organization.departmentCsv.refused": "Importación de CSV rechazada. Errores de validación: {count}. {first}",
+  "organization.departmentCsv.refused":
+    "Importación de CSV rechazada con {count, plural, one {# error de validación} other {# errores de validación}}. {first}",
   "organization.departmentCsv.remove":
     "Fila {row}: los administradores de departamento no pueden quitar a un miembro de todos los departamentos.",
   "organization.departmentCsv.removeSecondary":
@@ -141,7 +142,7 @@ export default {
   "organization.roleCsv.size": "El contenido del CSV supera el tamaño máximo de {limit} bytes.",
   "organization.sod.nested":
     "Conflicto de separación de funciones: el ámbito de «{first}» de esta persona en {parent} se solapa con el de «{second}» en {place}{suffix}.",
-  "organization.sod.root": "raíz de la organización (/)",
+  "organization.sod.root": "la raíz de la organización (/)",
   "organization.sod.same":
     "Conflicto de separación de funciones: esta persona no puede tener a la vez «{first}» y «{second}» en {place}{suffix}.",
   "organization.sod.wide":
@@ -149,7 +150,7 @@ export default {
   "organization.refusal.lockedGroup":
     "Este grupo tiene roles de administrador. Solo un administrador con los permisos de esos roles puede cambiar sus miembros.",
   "organization.refusal.selfEditable":
-    "Las personas pueden editar {attribute, select, title {su propio cargo} other {su propia ubicación}}, así que no puede decidir quién pertenece a un grupo. Desactiva primero esa edición.",
+    "Las personas pueden editar {attribute, select, title {su propio cargo} other {su propia ubicación}}, así que ese campo no puede determinar quién pertenece a un grupo. Desactiva primero esa edición.",
   "organization.refusal.groupCreation": "En tu organización, solo los administradores pueden crear grupos.",
   "organization.refusal.alreadyMember": "Esta persona ya está en el grupo. Cambia su rol en la lista de miembros.",
   "organization.refusal.departed": "Esta persona ha dejado la organización. Reincorpórala antes de cambiar nada.",

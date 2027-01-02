@@ -1,22 +1,22 @@
 export default {
   "notifications.digest.account": "{count, plural, other {참고용이거나 접힌 항목 #개를 모았습니다}}.",
   "notifications.notice.delivery.upgrade":
-    "업그레이드 후 원래 수신자 목록을 확인할 수 없어 전송을 중지했습니다. 다시 보내기 전에 이미 공지를 받은 사람을 확인하세요.",
+    "업그레이드 중 원래 수신자 목록을 확인할 수 없어 전송을 중지했습니다. 다시 보내기 전에 이미 공지를 받은 사람을 확인하세요.",
   "notifications.notice.delivery.audience": "수신자가 변경되었습니다. 공지를 다시 검토하세요.",
   "notifications.notice.delivery.author": "작성자에게 더 이상 공지를 보낼 권한이 없습니다.",
   "notifications.notice.delivery.cancelled": "전송이 취소되었습니다.",
   "notifications.notice.delivery.stopped": "전송이 중지되었습니다. 다시 시도하기 전에 권한과 공지를 확인하세요.",
   "notifications.request.fileReview": "{who}님이 {name}(버전 {version})의 승인을 요청했습니다",
-  "notifications.request.review": "{who} 님이 ‘{name}’ 변경 사항의 검토를 요청했습니다",
+  "notifications.request.review": "{who}님이 {name} 검토를 요청했습니다",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "인계됨: {title}",
   "notifications.call.missed": "{actor}님의 부재중 전화",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor}님에게서 전화가 왔습니다",
   "notifications.chat.title":
-    "{reason, select, direct {{actor}님이 나에게 메시지를 보냈습니다} mention {{actor}님이 채팅에서 나를 멘션했습니다} thread {{actor}님이 내가 팔로우하는 대화목록에 답글을 남겼습니다} other {{actor}님이 메시지를 게시했습니다}}",
+    "{reason, select, direct {{actor}님이 나에게 메시지를 보냈습니다} mention {{actor}님이 채팅에서 나를 멘션했습니다} thread {{actor}님이 내가 팔로우하는 스레드에 답글을 남겼습니다} other {{actor}님이 메시지를 게시했습니다}}",
   "notifications.chat.unnamed":
-    "{reason, select, direct {새 다이렉트 메시지} mention {채팅에서 나를 멘션했습니다} thread {팔로우하는 대화목록에 새 답글이 있습니다} other {새 채팅 메시지}}",
+    "{reason, select, direct {새 다이렉트 메시지} mention {채팅에서 나를 멘션했습니다} thread {팔로우하는 스레드에 새 답글이 있습니다} other {새 채팅 메시지}}",
   "notifications.commentAdded": "{actor}님이 내가 팔로우하는 파일에 댓글을 남겼습니다",
   "notifications.commentReply": "{actor}님이 내 댓글에 답글을 남겼습니다",
   "notifications.delegateNeedsAccess": "이 항목을 처리할 권한이 있는 동료를 선택하세요.",
@@ -45,7 +45,7 @@ export default {
   "notifications.outbound.problem.unavailable": "조직 메일 서버를 제공하는 앱이 없습니다. SMTP 릴레이를 선택하세요.",
   "notifications.outbound.test.subject": "{organization}에서 보낸 테스트 메일",
   "notifications.outbound.test.text":
-    "{organization} 워크스페이스의 메일 발송 방식을 확인하기 위한 메일입니다. {from}에서 {route, select, server {조직의 자체 메일 서버} other {SMTP 릴레이 {host}}}을(를) 통해 발송했습니다.\n\n이 메일이 도착했다면 워크스페이스 초대, 알림 메일, 공지도 같은 방식으로 전달됩니다. 추가 작업은 필요하지 않습니다.",
+    "{organization} 워크스페이스의 메일 발송 방식을 확인하기 위한 메일입니다. {from}에서 {route, select, server {조직의 자체 메일 서버를 통해} other {SMTP 릴레이({host})를 통해}} 발송했습니다.\n\n이 메일이 도착했다면 워크스페이스 초대, 알림 메일, 공지도 같은 방식으로 전달됩니다. 추가 작업은 필요하지 않습니다.",
   "notifications.request.about": "{text}",
   "notifications.request.asked":
     "{kind, select, confirmation {{who}님이 작업 확인을 요청했습니다} access {{named, select, yes {{who}님이 {name} 액세스 권한을 요청했습니다} other {{who}님이 파일 액세스 권한을 요청했습니다}}} grant {{who}님이 권한 부여를 요청했습니다} exception {{who}님이 규칙 예외 적용을 요청했습니다} other {{who}님이 결정을 요청했습니다}}",
@@ -59,7 +59,7 @@ export default {
   "notifications.unavailable": "알림 세부정보를 표시할 수 없습니다.",
   "notifications.attention.reason.delegated": "부재중인 동료를 대신해 처리해 주세요.",
   "notifications.attention.reason.delegatedWith": "부재중인 동료를 대신해 처리해 주세요. {reason}",
-  "notifications.attention.reason.handedOver": "{person} 님이 넘겼습니다.",
-  "notifications.attention.reason.handedOverNote": "{person} 님이 넘겼습니다: {note}",
+  "notifications.attention.reason.handedOver": "{person} 님이 인계했습니다.",
+  "notifications.attention.reason.handedOverNote": "{person} 님이 인계했습니다: {note}",
   "notifications.attention.reason.escalated": "{minutes, plural, other {#분}} 동안 아무도 처리하지 않았습니다.",
 };

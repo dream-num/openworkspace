@@ -214,12 +214,13 @@ export default {
   "notifications.admin.policyHeading": "Attention policy",
   "notifications.admin.mentionsHeading": "Mentions and cards",
   "notifications.admin.mentionsLead":
-    "A mention is told to the person named only after a delay, so that whoever made it can undo it first. After the delay it is in the bell, and shows as a card where cards are on.",
-  "notifications.admin.mentionDelaySeconds": "Delay before a mention is told, in seconds (0–{most}; 0 tells at once)",
+    "A mention is sent to the person named only after a delay, so that whoever made it can undo it first. After the delay, it appears in the bell and shows as a card where cards are on.",
+  "notifications.admin.mentionDelaySeconds":
+    "Delay before a mention is sent, in seconds (0–{most}; 0 sends immediately)",
   "notifications.admin.mentionDelayNote": "5 seconds is Gmail's default for Undo Send, and 30 its longest.",
   "notifications.admin.cardsEnabled": "Show cards at the bottom right of the page",
   "notifications.admin.cardsNote":
-    "Off, nothing shows as a card for anyone. Everything stays in the bell and on phones.",
+    "When off, nothing shows as a card for anyone. Everything stays in the bell and on phones.",
   "notifications.admin.policyLead":
     "Set daily P0 interruption caps, escalation timing, card auto-collapse defaults, and optional per-kind priority overrides.",
   "notifications.admin.p0DailyCap": "P0 daily interruption cap (1–50)",

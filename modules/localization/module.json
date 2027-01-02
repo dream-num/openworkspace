@@ -6,7 +6,7 @@
   "translations": {
     "zh-CN": {
       "name": "语言和地区",
-      "description": "每个人和组织的界面语言、格式区域和时区。"
+      "description": "每位成员和组织的界面语言、地区格式和时区。"
     },
     "zh-TW": {
       "name": "語言與地區",
@@ -18,7 +18,7 @@
     },
     "ko-KR": {
       "name": "언어 및 지역",
-      "description": "사용자와 조직별로 인터페이스 언어, 지역별 형식, 시간대를 설정합니다."
+      "description": "사용자와 조직별로 인터페이스 언어, 지역 형식, 시간대를 설정합니다."
     },
     "de-DE": {
       "name": "Sprache und Region",
@@ -26,7 +26,7 @@
     },
     "fr-FR": {
       "name": "Langue et région",
-      "description": "Définissez la langue de l’interface, les formats régionaux et le fuseau horaire de chaque personne et organisation."
+      "description": "Langue de l’interface, région des formats et fuseau horaire pour chaque personne et chaque organisation."
     },
     "es-ES": {
       "name": "Idioma y región",
@@ -38,15 +38,15 @@
     },
     "ar-SA": {
       "name": "اللغة والمنطقة",
-      "description": "ضبط لغة الواجهة والتنسيقات الإقليمية والمنطقة الزمنية لكل شخص ومؤسسة."
+      "description": "لغة الواجهة ومنطقة التنسيق والمنطقة الزمنية لكل شخص ومؤسسة."
     },
     "zh-HK": {
       "name": "語言和地區",
       "description": "設定每位用戶和機構的介面語言、格式地區和時區。"
     },
     "ca-ES": {
-      "name": "Llengua i regió",
-      "description": "Configura la llengua de la interfície, els formats regionals i el fus horari de cada persona i organització."
+      "name": "Idioma i regió",
+      "description": "Configura l’idioma de la interfície, els formats regionals i el fus horari de cada persona i organització."
     },
     "it-IT": {
       "name": "Lingua e area geografica",
@@ -61,7 +61,7 @@
       "description": "Język interfejsu, formaty regionalne i strefa czasowa dla każdej osoby i organizacji."
     },
     "sk-SK": {
-      "name": "Jazyk a oblasť",
+      "name": "Jazyk a región",
       "description": "Jazyk rozhrania, miestne formáty a časové pásmo pre každú osobu a organizáciu."
     },
     "id-ID": {
@@ -70,11 +70,11 @@
     },
     "vi-VN": {
       "name": "Ngôn ngữ và khu vực",
-      "description": "Đặt ngôn ngữ giao diện, định dạng khu vực và múi giờ cho từng người và tổ chức."
+      "description": "Ngôn ngữ giao diện, khu vực định dạng và múi giờ của từng cá nhân và tổ chức."
     },
     "fa-IR": {
       "name": "زبان و منطقه",
-      "description": "تنظیم زبان رابط کاربری، قالب‌های منطقه‌ای و منطقهٔ زمانی هر فرد و سازمان."
+      "description": "تنظیم زبان رابط کاربری، منطقهٔ قالب‌بندی و منطقهٔ زمانی هر فرد و سازمان."
     }
   }
 }

@@ -8,7 +8,7 @@
   "web.find.none": "No matches",
   "web.find.previous": "Previous match",
   "web.leave.action": "Discard changes",
-  "web.leave.lead": "The latest changes on this page have not reached the workspace. If you leave now, they are lost.",
+  "web.leave.lead": "The latest changes on this page have not reached the workspace. If you leave now, they will be lost.",
   "web.leave.title": "Leave without saving?",
   "web.notSaved": "{name} could not be saved.",
   "web.offline": "The workspace cannot be reached right now.",
@@ -19,5 +19,5 @@
   "web.show": "Show in folder",
   "web.signedOut": "Your session has ended. Sign in again.",
   "web.text.broken": "This text cannot be shown with its own layout here.",
-  "web.unsupported": "This page cannot be shown inside the app here. It opens in your browser instead."
+  "web.unsupported": "This page cannot be shown inside the app. It will open in your browser instead."
 }

@@ -3,10 +3,10 @@ export default {
   "organization.admin.privilege.chat.push.manage.description":
     "Выберите, кого может уведомлять каждый сервисный аккаунт. Отправкой сообщений в группы управляют их владельцы.",
   "organization.trial.domain": "Проверить внешний домен",
-  "organization.trial.summary": "Доверенных партнёров {count} · Проверенных доменов {own}",
+  "organization.trial.summary": "Доверенных партнёров: {count} · Проверенных доменов: {own}",
   "organization.trial.hint":
-    "Проверяется только это правило. Остальные правила и права сохраняются. Сообщения и приглашения не отправляются, люди не подсчитываются.",
-  "organization.trial.open": "Без ограничения домена",
+    "Проверяется только это правило домена — остальные политики и текущий доступ сохраняются. Сообщения и приглашения не отправляются, затронутые участники не подсчитываются.",
+  "organization.trial.open": "Без ограничений по домену",
   "organization.trial.blocked": "Запрещено · нет совпадений",
   "organization.trial.verified": "Разрешено · проверенный домен",
   "organization.trial.partner": "Разрешено · доверенный партнёр",
@@ -16,41 +16,48 @@ export default {
   "organization.trial.invite": "Приглашения гостей",
   "organization.trial.message": "Внешние сообщения",
   "organization.trial.enable": "Ограничить внешнее взаимодействие",
-  "organization.trial.disable": "Снять ограничение домена",
-  "organization.trial.invalid": "Введите точный домен без подстановочных знаков и адреса почты.",
+  "organization.trial.disable": "Снять ограничение по домену",
+  "organization.trial.invalid": "Введите один точный домен — без подстановочных знаков и без адреса электронной почты.",
   "organization.share.entry": "Поделиться демо",
   "organization.share.title": "Доступ к демоаккаунтам",
-  "organization.share.people": "Участников: {count}",
+  "organization.share.people": "Тестовых участников: {count}",
   "organization.share.scope":
-    "Отправляйте данные лично тому, кому доверяете. Получатель на 24 часа станет участником {organization} с доступом к общим чатам и файлам. При включённой телефонии доступны только внутренние звонки в организации.",
+    "Отправьте ссылку для входа, логин и временный пароль человеку, которому доверяете. Он получит доступ участника в {organization} на 24 часа, включая общие чаты и файлы. Если телефония включена, доступны только внутренние звонки в организации.",
   "organization.share.searchExtension": "Поиск по имени, должности, отделу или добавочному номеру",
   "organization.share.search": "Поиск по имени, должности или отделу",
-  "organization.share.noMatch": "Аккаунты не найдены.",
-  "organization.share.copy": "Копировать данные входа",
+  "organization.share.noMatch": "Подходящие демоаккаунты не найдены.",
+  "organization.share.copy": "Копировать данные для входа",
   "organization.share.copyHint": "Скопировать ссылку, логин и временный пароль для {name}.",
   "organization.share.again": "Скопировать снова",
-  "organization.share.copyAs": "Копировать данные входа для {name}",
-  "organization.share.copiedFor": "Данные для {name} скопированы. Отправьте их лично.",
-  "organization.share.manualFor": "Выделите и скопируйте данные для {name}",
+  "organization.share.copyAs": "Копировать данные для входа ({name})",
+  "organization.share.copiedFor":
+    "Данные для входа ({name}) скопированы. Отправьте их лично — получатель откроет ссылку и введёт временный пароль.",
+  "organization.share.manualFor": "Выделите и скопируйте данные для входа ({name})",
   "organization.share.calls": "Ваш добавочный номер — {number}. После входа откройте звонки по ссылке {link}.",
   "organization.share.details":
-    "{organization} · {name}\nВход {link}\nЛогин {username}\nВременный пароль {password}\nДоступ до {date}",
-  "organization.share.showDetails": "Показать данные входа",
-  "organization.share.hideDetails": "Скрыть данные входа",
-  "organization.share.replace": "Пароль виден один раз. Перед повторной отправкой отзовите доступ.",
+    "{organization} · {name}\nВход: {link}\nЛогин: {username}\nВременный пароль: {password}\nДоступ до {date}.",
+  "organization.share.showDetails": "Показать данные для входа",
+  "organization.share.hideDetails": "Скрыть данные для входа",
+  "organization.share.replace":
+    "Пароль показывается только при выдаче. Чтобы снова поделиться активным аккаунтом, сначала отзовите доступ.",
   "organization.share.revokeFor": "Отозвать доступ для {name}",
-  "organization.share.confirmMember": "Завершить сеанс {name} и отменить пароль? Результаты работы сохранятся.",
+  "organization.share.confirmMember":
+    "Завершить сеанс {name} и отозвать этот пароль? Результаты работы останутся в организации, а новый пароль можно будет выдать позже.",
   "organization.share.revokedFor": "Доступ для {name} отозван.",
   "organization.share.revokeMember": "Отозвать доступ",
   "organization.share.expires": "Доступ до {date}",
   "organization.share.close": "Закрыть",
-  "organization.share.failure": "Не удалось обновить. Откройте окно заново.",
-  "organization.share.conflict": "Сначала отмените текущий пароль.",
-  "organization.share.denied": "Этому участнику нельзя выдать временный пароль.",
-  "organization.share.local": "Этот адрес доступен только здесь. Откройте адрес, доступный другим.",
+  "organization.share.failure": "Не удалось обновить данные для входа. Откройте окно заново и попробуйте ещё раз.",
+  "organization.share.conflict":
+    "У этого аккаунта уже есть пароль. Откройте окно заново и отзовите доступ, чтобы выдать новый.",
+  "organization.share.denied":
+    "Настройки участника или политика входа организации не позволяют выдать временный пароль.",
+  "organization.share.local":
+    "Этот адрес открывается только на этом устройстве. Чтобы поделиться с другими, откройте OWS по адресу, который доступен им.",
   "organization.share.hide": "Больше не показывать",
-  "organization.share.recover": "Поделиться можно в стартовых пакетах консоли администратора.",
-  "organization.share.minimize": "Справа вверху рабочей панели останется ярлык.",
+  "organization.share.recover":
+    "Поделиться аккаунтами по-прежнему можно в разделе «Администрирование › Аккаунт › Стартовые наборы».",
+  "organization.share.minimize": "Закройте окно, чтобы оставить ярлык в правом верхнем углу Рабочей панели.",
   "organization.seats.unlimited": "Активных участников: {active, number} · Без ограничений",
   "organization.seats.enable": "Ограничить число участников",
   "organization.admin.privilegeModule.rtc": "Звонки в реальном времени",
@@ -79,7 +86,7 @@ export default {
   "organization.groups.departmentMail": "Адрес списка рассылки отдела",
   "organization.groups.departmentHelp":
     "Письма попадают в групповые обсуждения этого отдела и его подразделений. Участники получают письма в соответствии с настройками подписки. Общего почтового ящика нет.",
-  "organization.organizations.search": "Искать по названию организации",
+  "organization.organizations.search": "Поиск по названию организации",
   "organization.departments.removeManager": "Отменить выбор {name} в качестве менеджера пространства чата",
   "organization.departments.managerHelp":
     "Менеджеры могут управлять участниками и настройками только этого пространства чата. Можно выбрать нескольких менеджеров.",
@@ -99,10 +106,10 @@ export default {
   "organization.adminroles.review": "Показать только выбранные",
   "organization.adminroles.noPrivileges": "По этому запросу права не найдены.",
   "organization.adminroles.selection": "{count} / {total}",
-  "organization.adminroles.selectMatches": "Выбрать все подходящие права в разделе «{name}»",
+  "organization.adminroles.selectMatches": "Выбрать подходящие права в разделе «{name}»",
   "organization.adminroles.selectAll": "Выбрать все права в разделе «{name}»",
   "organization.departments.spaceRoles": "Назначить владельца и менеджеров пространства",
-  "organization.accessReview.action.comment": "Комментирование",
+  "organization.accessReview.action.comment": "Комментировать",
   "organization.accessReview.action.copy": "Копировать содержимое",
   "organization.accessReview.action.create_child": "Создавать элементы",
   "organization.accessReview.action.delete": "Удалить навсегда",
@@ -113,9 +120,9 @@ export default {
   "organization.accessReview.action.list_access": "Посмотреть, у кого есть доступ",
   "organization.accessReview.action.manage_access": "Управлять доступом",
   "organization.accessReview.action.move": "Переместить",
-  "organization.accessReview.action.print": "Печать",
+  "organization.accessReview.action.print": "Печатать",
   "organization.accessReview.action.protect": "Защитить содержимое",
-  "organization.accessReview.action.read": "Просмотр",
+  "organization.accessReview.action.read": "Просматривать",
   "organization.accessReview.action.read_history": "Посмотреть историю версий",
   "organization.accessReview.action.restore": "Восстановить",
   "organization.accessReview.action.restore_version": "Восстановить версию",
@@ -157,8 +164,8 @@ export default {
     "Узнайте, у кого есть доступ к ресурсу, какие действия разрешены и на каком основании.",
   "organization.accessReview.limit.agent": "Правила агента",
   "organization.accessReview.limit.drive": "Правила доступа к ресурсам",
-  "organization.accessReview.limit.part": "Защищённый контент",
-  "organization.accessReview.limit.policy": "Правило",
+  "organization.accessReview.limit.part": "Защищённое содержимое",
+  "organization.accessReview.limit.policy": "Политика",
   "organization.accessReview.limit.role": "Роль",
   "organization.accessReview.limit.setting": "Настройки общего доступа",
   "organization.accessReview.link.book": "Проверить доступное время и запросить бронирование",
@@ -171,10 +178,10 @@ export default {
   "organization.accessReview.more": "Показать ещё ({count, number} из {total, number})",
   "organization.accessReview.no": "Заблокировано",
   "organization.accessReview.noGrants": "У этого субъекта нет прав на ресурсы, предоставленных напрямую.",
-  "organization.accessReview.noLinks": "Для выбранных объектов нет действующих публичных ссылок.",
-  "organization.accessReview.noPeople": "Сейчас ни один активный участник не получает доступ через этого субъекта.",
+  "organization.accessReview.noLinks": "Для выбранных условий действующих публичных ссылок не найдено.",
+  "organization.accessReview.noPeople": "Сейчас ни один активный участник не получает доступ через этот субъект.",
   "organization.accessReview.noResources":
-    "Для выбранных условий не найдено прав доступа к ресурсам после входа в систему.",
+    "Для выбранных условий не найдено ресурсов с доступом после входа в систему.",
   "organization.accessReview.owner": "Владелец",
   "organization.accessReview.partInside": "в",
   "organization.accessReview.peopleCount":
@@ -186,7 +193,7 @@ export default {
     "{count, plural, one {# доступный ресурс} few {# доступных ресурса} many {# доступных ресурсов} other {# доступного ресурса}}",
   "organization.accessReview.resourcesHeading": "Доступные ресурсы во всех приложениях",
   "organization.accessReview.scope": "Область действия",
-  "organization.accessReview.selectPerson": "Пользователь",
+  "organization.accessReview.selectPerson": "Участник",
   "organization.accessReview.selectSubject": "Субъект доступа",
   "organization.accessReview.shortSubject": "По субъекту доступа",
   "organization.accessReview.sources": "Источники прав",
@@ -211,7 +218,7 @@ export default {
   "organization.accessReview.type.todos.item": "Задача",
   "organization.accessReview.type.todos.list": "Список задач",
   "organization.accessReview.type.transcription.transcript": "Расшифровка",
-  "organization.accessReview.unnamedPart": "Защищённая часть без названия",
+  "organization.accessReview.unnamedPart": "Защищённая область без названия",
   "organization.accessReview.via.approver": "Процесс согласования",
   "organization.accessReview.via.assignment": "Назначение задачи",
   "organization.accessReview.via.audience": "Целевая аудитория",
@@ -224,7 +231,7 @@ export default {
   "organization.accessReview.via.members": "Участники организации, у которых есть ссылка",
   "organization.accessReview.via.membership": "Участие в пространстве",
   "organization.accessReview.via.module_subject": "Участие в приложении",
-  "organization.accessReview.via.organization": "Чтение для всей организации",
+  "organization.accessReview.via.organization": "Доступ на чтение для всей организации",
   "organization.accessReview.via.organization_role": "Роль в организации",
   "organization.accessReview.via.owner": "Владелец ресурса",
   "organization.accessReview.via.parent": "Родительский ресурс",
@@ -241,25 +248,25 @@ export default {
     "В шаблонах согласования этих людей можно назначать подписантами. Назначение не даёт прав администратора.",
   "organization.account.joining": "Кто может вступить",
   "organization.account.joiningLead":
-    "Приглашённые могут вступить всегда. Выберите, кто ещё будет присоединяться при входе.",
+    "Приглашённые пользователи могут вступить всегда. Выберите, кто ещё сможет присоединяться при входе.",
   "organization.account.lead": "Название организации и условия вступления.",
   "organization.account.name": "Название организации",
-  "organization.account.nameLead": "Видно всем участникам организации в меню аккаунта и приглашениях.",
+  "organization.account.nameLead": "Видно всем участникам организации в меню аккаунта и в приглашениях.",
   "organization.account.noHeads": "Руководители направлений не назначены",
   "organization.account.removeHead": "Снять роль руководителя направления с {name}",
   "organization.account.title": "Настройки аккаунта",
   "organization.actions": "Действия",
   "organization.activation.batchLead":
-    "Создайте одноразовые коды активации из 8 символов и прямые ссылки для {count, plural, one {# участника, который ещё не активировал аккаунт} other {# участников, которые ещё не активировали аккаунты}}.",
+    "Создайте одноразовые коды активации из 8 символов и прямые ссылки для {count, plural, one {# участника, который ещё не активировал аккаунт} few {# участников, которые ещё не активировали аккаунты} many {# участников, которые ещё не активировали аккаунты} other {# участника, которые ещё не активировали аккаунты}}.",
   "organization.activation.batchTitle": "Выдать коды активации",
   "organization.activation.copyMessageBody":
-    "Ваш аккаунт в организации «{organization}» ({email}) готов в Open Workspace.\n\nАктивируйте его по одноразовой ссылке (действует до {expires}):\n{link}\n\nИли выберите «Активировать новый аккаунт» на странице входа и введите свой адрес электронной почты и код: {code}",
+    "Ваш аккаунт организации «{organization}» ({email}) в Open Workspace готов к активации.\n\nАктивируйте его по одноразовой ссылке (действует до {expires}):\n{link}\n\nИли выберите «Активировать новый аккаунт» на странице входа и введите свой адрес электронной почты и код: {code}",
   "organization.activation.emailFailed":
     "Не удалось отправить {count, plural, one {# письмо} few {# письма} many {# писем} other {# письма}} для активации. Передайте каждому участнику его данные для активации, указанные ниже.",
   "organization.activation.emailPartial":
-    "Отправлено писем для активации: {sent, number}. Не удалось доставить: {failed, number}. Передайте соответствующим участникам коды или ссылки из списка ниже напрямую.",
+    "{sent, plural, =1 {Отправлено # письмо для активации.} one {Отправлено # письмо для активации.} few {Отправлено # письма для активации.} many {Отправлено # писем для активации.} other {Отправлено # письма для активации.}} Не удалось доставить {failed, plural, one {# участнику} few {# участникам} many {# участникам} other {# участника}}. Передайте им коды или ссылки из списка ниже напрямую.",
   "organization.activation.emailSentCount":
-    "{count, plural, one {Письмо для активации отправлено # участнику.} other {Письма для активации отправлены # участникам.}}",
+    "{count, plural, =1 {Письмо для активации отправлено # участнику.} one {Письма для активации отправлены # участнику.} few {Письма для активации отправлены # участникам.} many {Письма для активации отправлены # участникам.} other {Письма для активации отправлены # участникам.}}",
   "organization.activation.emailSentOne": "Письмо для активации отправлено на адрес {email}.",
   "organization.activation.emailUnconfigured":
     "Исходящая почта не настроена. Передайте код или ссылку напрямую либо настройте отправку почты.",
@@ -274,21 +281,23 @@ export default {
   "organization.activation.expiry.72h": "72 часа (рекомендуется)",
   "organization.activation.expiry.7d": "7 дней",
   "organization.activation.expiryLabel": "Срок действия ссылки и кода активации",
-  "organization.activation.generateForCount": "Создать для {count, plural, one {# участника} other {# участников}}",
+  "organization.activation.generateForCount":
+    "Создать для {count, plural, one {# участника} few {# участников} many {# участников} other {# участника}}",
   "organization.activation.generateOne": "Создать код активации",
   "organization.activation.includeAlreadyIssued":
-    "Также заменить неиспользованные коды для {count, plural, one {# участника} other {# участников}}",
-  "organization.activation.mailNotReadyHint": "Настройте исходящую почту для автоматической отправки писем активации.",
+    "Также заменить неиспользованные коды для {count, plural, one {# участника} few {# участников} many {# участников} other {# участника}}",
+  "organization.activation.mailNotReadyHint":
+    "Настройте исходящую почту, чтобы отправлять письма для активации автоматически.",
   "organization.activation.permanent": "Настроить постоянный доступ",
   "organization.activation.permanentHint":
-    "Укажите почту сотрудника и отправьте ссылку активации лично. Когда сотрудник задаст пароль или ключ доступа, временный доступ прекратится, а при удалении шаблона аккаунт сохранится.",
+    "Укажите почту сотрудника и отправьте ссылку для активации лично. Когда сотрудник задаст пароль или ключ доступа, временный доступ прекратится, а при удалении шаблона аккаунт сохранится.",
   "organization.activation.memberLead":
     "Создайте одноразовый код активации из 8 символов и прямую ссылку, чтобы участник мог настроить ключ доступа или пароль.",
   "organization.activation.memberTitle": "Код активации для {name}",
   "organization.activation.noEmployeeIdHint": "У этого участника пока не указан табельный номер.",
   "organization.activation.noneHaveEmployeeId": "Ни у одного из выбранных участников не указан табельный номер.",
   "organization.activation.partialEmployeeIdWarning":
-    "Из {total, number} выбранных участников у {missing, number} нет табельного номера. Подтверждение требуется только тем, у кого он указан.",
+    "Из {total, number} выбранных участников у {missing, plural, one {# участника} few {# участников} many {# участников} other {# участника}} не указан табельный номер. Подтверждение требуется только тем, у кого он указан.",
   "organization.activation.pendingRecordMeta": "Выдан {created} · действует до {expires}",
   "organization.admin.console.roles.name": "Роли администратора",
   "organization.admin.organization.accessReview.name": "Проверка доступа",
@@ -306,7 +315,7 @@ export default {
   "organization.admin.organization.units.name": "Отделы",
   "organization.admin.organization.users.name": "Пользователи",
   "organization.admin.privilege.admin.access.read.description":
-    "Объясняет фактический доступ любого участника организации к ресурсам и определяет обладателей привилегий.",
+    "Объясняет фактический доступ участников организации к ресурсам и находит участников с заданными правами.",
   "organization.admin.privilege.admin.access.read.name": "Пояснения к доступу",
   "organization.admin.privilege.admin.brand.manage.description":
     "Просматривает и обновляет название, логотипы и настройки оформления организации.",
@@ -330,7 +339,7 @@ export default {
     "Просматривает и обновляет пакет оформления интерфейса и стандартную цветовую палитру организации.",
   "organization.admin.privilege.admin.interface.manage.name": "Пакет интерфейса рабочего пространства",
   "organization.admin.privilege.admin.monitoring.read.description":
-    "Просматривает состояние развёртывания и его мониторинга.",
+    "Просматривает показатели работоспособности и состояние мониторинга развёртывания.",
   "organization.admin.privilege.admin.monitoring.read.name": "Мониторинг состояния развёртывания",
   "organization.admin.privilege.admin.projects.manage.description":
     "Управляет настройками проектов и политиками рабочего пространства.",
@@ -348,7 +357,7 @@ export default {
     "Проверяет показатели состояния безопасности, оценивает оповещения, выводит их список и определяет приоритет.",
   "organization.admin.privilege.admin.security.manage.name": "Оповещения и состояние безопасности",
   "organization.admin.privilege.admin.settings.manage.description":
-    "Просматривает, предварительно проверяет и обновляет политики организации, отделов и групп и приоритет групповых исключений.",
+    "Просматривает, предварительно проверяет и обновляет политики организации, отделов и групп, а также приоритет групповых исключений.",
   "organization.admin.privilege.admin.settings.manage.name": "Настройки организации и исключения из политик",
   "organization.admin.privilege.admin.setup.manage.description":
     "Проверяет, откладывает, закрывает и снова открывает этапы настройки рабочего пространства.",
@@ -361,7 +370,7 @@ export default {
   "organization.admin.privilege.admin.tasks.manage.name": "Управление фоновыми задачами",
   "organization.admin.privilege.adminscopes.manage.description":
     "Назначает и отзывает делегированные права управления отделами в пределах своих полномочий и подконтрольных отделов.",
-  "organization.admin.privilege.adminscopes.manage.name": "Передоверие прав управления отделами",
+  "organization.admin.privilege.adminscopes.manage.name": "Делегирование прав управления отделами",
   "organization.admin.privilege.approvals.analytics.read.description":
     "Просматривает сводную статистику согласований для организации или назначенных отделов заявителей. Доступа к отдельным заявкам нет.",
   "organization.admin.privilege.approvals.analytics.read.name": "Аналитика согласований",
@@ -418,19 +427,19 @@ export default {
     "Создаёт, переименовывает, перемещает, архивирует и импортирует отделы, управляет привязками отделов к пространствам Чата.",
   "organization.admin.privilege.departments.manage.name": "Управление деревом отделов",
   "organization.admin.privilege.departments.membership.description":
-    "Назначает и обновляет основные и дополнительные отделы людей в пределах своих полномочий.",
+    "Назначает и обновляет основные и дополнительные отделы участников в пределах своих полномочий.",
   "organization.admin.privilege.departments.membership.name": "Распределение участников по отделам",
   "organization.admin.privilege.departments.nodeGrants.description":
     "Передаёт доступ к опубликованным узлам данных участникам назначенных отделов в пределах своих полномочий.",
   "organization.admin.privilege.departments.nodeGrants.name": "Доступ к узлам данных отделов",
   "organization.admin.privilege.drive.drives.manage.description":
-    "Просматривает общие диски и управляет ими, их составом, ролями и настройками доступа.",
+    "Просматривает общие диски, а также управляет ими, их составом, ролями и настройками доступа.",
   "organization.admin.privilege.drive.drives.manage.name": "Управление общими дисками",
   "organization.admin.privilege.drive.labels.manage.description":
-    "Создаёт, изменяет и архивирует определения меток классификации и конфиденциальности на Диске.",
+    "Создаёт, изменяет и архивирует метки классификации и конфиденциальности на Диске.",
   "organization.admin.privilege.drive.labels.manage.name": "Метки классификации Диска",
   "organization.admin.privilege.drive.sharing.manage.description":
-    "Ищет файлы организации, управляет правилами общего доступа и согласования файлов на Диске и выданными правами, передаёт права собственности и обеспечивает наличие начальных файлов.",
+    "Ищет файлы организации, управляет правилами общего доступа, согласованием файлов на Диске и выданными правами, передаёт права владельца и подготавливает начальные файлы.",
   "organization.admin.privilege.drive.sharing.manage.name": "Общий доступ, согласования и управление файлами Диска",
   "organization.admin.privilege.exchange.collaboration.read.description":
     "Проверяет работоспособность и состояние службы совместной работы с документами.",
@@ -440,12 +449,12 @@ export default {
   "organization.admin.privilege.exchange.license.manage.name": "Лицензия Office для развёртывания",
   "organization.admin.privilege.forms.policy.manage.description":
     "Настраивает политики форм для организации, отделов и групп, включая открытую публикацию, анонимные ответы, внешние загрузки, ограничения размера файлов и хранение ответов.",
-  "organization.admin.privilege.forms.policy.manage.name": "Управление формами и политики",
+  "organization.admin.privilege.forms.policy.manage.name": "Политики и управление формами",
   "organization.admin.privilege.groups.department.description":
     "Управляет настройками и составом групп отделов, если они не заблокированы ИТ-службой.",
   "organization.admin.privilege.groups.department.name": "Управление группами отделов",
   "organization.admin.privilege.identity.activations.manage.description":
-    "Выдаёт, просматривает и отзывает одноразовые коды и ссылки активации аккаунтов при массовом добавлении сотрудников.",
+    "Выдаёт, просматривает и отзывает одноразовые коды и ссылки для активации аккаунтов при массовом добавлении сотрудников.",
   "organization.admin.privilege.identity.activations.manage.name": "Коды активации аккаунтов",
   "organization.admin.privilege.identity.apps.manage.description":
     "Управляет зарегистрированными приложениями, политиками клиентов OAuth, разрешениями пользователей, установками чат-платформ, целями, расписаниями и настройками идентификации.",
@@ -460,7 +469,7 @@ export default {
     "Просматривает и завершает активные сеансы участников во всей организации или только участников без прав администратора в назначенных отделах.",
   "organization.admin.privilege.identity.sessions.manage.name": "Управление сеансами пользователей",
   "organization.admin.privilege.identity.sharedagents.manage.description":
-    "Создаёт общих агентов и управляет ими и их сопровождающими в назначенных подразделениях без доступа к учётным данным.",
+    "Создаёт и настраивает общих агентов и их сопровождающих в назначенных отделах без доступа к учётным данным.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Общие агенты",
   "organization.admin.privilege.identity.sso.manage.description":
     "Создаёт, изменяет и удаляет поставщиков удостоверений SSO и сервисные приложения IdP организации, выполняет ротацию их учётных данных.",
@@ -478,7 +487,7 @@ export default {
     "Создаёт, отслеживает, повторно запускает, останавливает и отменяет задания импорта почты и внешние источники синхронизации организации.",
   "organization.admin.privilege.mail.import.manage.name": "Перенос и импорт почты",
   "organization.admin.privilege.mail.mailboxes.manage.description":
-    "Создаёт почтовые ящики, управляет псевдонимами, общими ящиками, привязками аккаунтов и хранением, отключает подключённые аккаунты.",
+    "Создаёт почтовые ящики, управляет псевдонимами, общими ящиками, привязками аккаунтов и политиками хранения, отключает подключённые аккаунты.",
   "organization.admin.privilege.mail.mailboxes.manage.name": "Почтовые ящики, псевдонимы и общие ящики",
   "organization.admin.privilege.mail.policy.manage.description":
     "Управляет почтовыми шлюзами, правилами организации, проверками доставляемости, политиками доступа, безопасности и внешней переписки, поиском доставок и настройками входящей почты.",
@@ -509,7 +518,7 @@ export default {
     "Предлагает версии конфигурации ИИ, запускает повторы в изолированной среде, управляет развёртываниями по отделам и A/B с защитными правилами, распространяет версии на всю организацию и откатывает изменения.",
   "organization.admin.privilege.models.release.promote.name": "Выпуск и развёртывание конфигураций ИИ",
   "organization.admin.privilege.models.trace.read.description":
-    "Читает трассировки вызовов моделей с автоматическим сокрытием данных по онтологии для диагностики процессов и оценки специализированных задач. Доступ регистрируется, запросы по отдельным людям запрещены.",
+    "Просматривает трассировки вызовов моделей с автоматическим сокрытием данных по онтологии для диагностики процессов и оценки специализированных задач. Доступ регистрируется, запросы по отдельным людям запрещены.",
   "organization.admin.privilege.models.trace.read.name": "Проверка трассировок вызовов ИИ со скрытыми данными",
   "organization.admin.privilege.notifications.attention.admin.description":
     "Управляет суточными лимитами P0, частотой эскалации, сводными показателями внимания и оповещениями о настройке лимитов P0.",
@@ -558,7 +567,7 @@ export default {
     "Настраивает регионы данных, исключения по месту хранения для отделов и перенос организации между регионами.",
   "organization.admin.privilege.region.residency.manage.name": "Регионы данных и миграции",
   "organization.admin.privilege.reports.read.description":
-    "Читает журналы аудита и отчёты о внедрении и активности участников назначенных отделов.",
+    "Просматривает журналы аудита и отчёты о внедрении и активности участников назначенных отделов.",
   "organization.admin.privilege.reports.read.name": "Аудит и отчёты отделов",
   "organization.admin.privilege.rtc.deployment.manage.description":
     "Проверяет и настраивает ретрансляцию RTC и серверы TURN на уровне развёртывания.",
@@ -582,7 +591,7 @@ export default {
   "organization.admin.privilegeModule.calendar": "Календарь",
   "organization.admin.privilegeModule.chat": "Чат",
   "organization.admin.privilegeModule.contacts": "Контакты",
-  "organization.admin.privilegeModule.copilot": "Агенты и помощники",
+  "organization.admin.privilegeModule.copilot": "Агенты и ассистенты",
   "organization.admin.privilegeModule.drive": "Диск",
   "organization.admin.privilegeModule.exchange": "Совместная работа с документами",
   "organization.admin.privilegeModule.forms": "Формы",
@@ -603,7 +612,7 @@ export default {
     "Просматривает и экспортирует журналы аудита, тенденции, отчёты о внедрении приложений и активности, а также события рабочего пространства без изменения настроек.",
   "organization.admin.role.audit_reader.name": "Читатель журналов аудита",
   "organization.admin.role.department_admin.description":
-    "Делегированное управление отделом с девятью правами BP51, ограничиваемыми отделом, и правами принятия решений в нём.",
+    "Управляет назначенным отделом в пределах девяти делегируемых прав и прав принятия решений в нём.",
   "organization.admin.role.department_admin.name": "Администратор отдела",
   "organization.admin.role.groups.description":
     "Создаёт, изменяет, удаляет группы организации и управляет их составом и заданными аудиториями для общего доступа.",
@@ -626,14 +635,14 @@ export default {
   "organization.adminroles.allPrivileges": "Все права",
   "organization.adminroles.assignments.assign": "Назначить роль администратора",
   "organization.adminroles.assignments.lead":
-    "Назначайте людям и группам встроенные или настраиваемые роли администратора для всей организации или отдельных отделов.",
+    "Назначайте пользователям и группам встроенные или настраиваемые роли администратора для всей организации или отдельных отделов.",
   "organization.adminroles.assignments.none": "Роли администратора с заданной областью ещё не назначены.",
   "organization.adminroles.assignments.revokeLead":
     "Будет отменено только это назначение. Остальные права сохранятся. Изменение будет записано в журнал аудита.",
   "organization.adminroles.assignments.revokeTitle": "Отозвать роль, назначенную для {name}?",
   "organization.adminroles.assignments.title": "Назначения ролей администратора",
   "organization.adminroles.create": "Создать настраиваемую роль",
-  "organization.adminroles.customBadge": "Свой вариант",
+  "organization.adminroles.customBadge": "Настраиваемая",
   "organization.adminroles.delete": "Удалить",
   "organization.adminroles.deleteLead": "При удалении этой роли все её назначения будут немедленно отменены.",
   "organization.adminroles.deleteTitle": "Удалить настраиваемую роль «{name}»?",
@@ -655,7 +664,7 @@ export default {
   "organization.adminroles.scopeOrgOrDept": "Организация или отдел",
   "organization.adminroles.selectedPrivileges": "Права (выбрано: {count, number})",
   "organization.adminroles.specificDepartment": "Конкретный отдел",
-  "organization.adminroles.title": "Список ролей администратора",
+  "organization.adminroles.title": "Роли администратора",
   "organization.adminscopes.andBelow": "и подотделы",
   "organization.adminscopes.assign": "Назначить администратора отдела",
   "organization.adminscopes.chooseDepartment": "Выбрать отдел",
@@ -667,7 +676,7 @@ export default {
   "organization.adminscopes.only": "только этот отдел",
   "organization.adminscopes.principal": "Администратор",
   "organization.adminscopes.priv.adminscopes.manage": "Передавать полномочия нижестоящим администраторам",
-  "organization.adminscopes.priv.approvals.analytics.read": "Просмотреть аналитику согласований",
+  "organization.adminscopes.priv.approvals.analytics.read": "Просматривать аналитику согласований",
   "organization.adminscopes.priv.approvals.templates.manage": "Управлять шаблонами согласования отдела",
   "organization.adminscopes.priv.departments.connections": "Подключения к данным и узлы отдела",
   "organization.adminscopes.priv.departments.manage": "Управлять подразделениями",
@@ -718,15 +727,15 @@ export default {
   "organization.csv.activation.copied": "Скопировано",
   "organization.csv.activation.copyCode": "Скопировать код",
   "organization.csv.activation.copyError": "Не удалось скопировать в буфер обмена.",
-  "organization.csv.activation.copyLink": "Копировать ссылку",
+  "organization.csv.activation.copyLink": "Скопировать ссылку",
   "organization.csv.activation.downloadCsv": "Скачать CSV с одноразовыми данными для рассылки",
   "organization.csv.activation.generateButton": "Создать одноразовые ссылки и коды активации",
-  "organization.csv.activation.generating": "Генерация…",
+  "organization.csv.activation.generating": "Создание…",
   "organization.csv.activation.lead":
-    "Выдайте одноразовые ссылки и коды активации из 8 символов для {count, plural, one {# нового участника} other {# новых участников}}.",
+    "Выдайте одноразовые ссылки и коды активации из 8 символов для {count, plural, one {# нового участника} few {# новых участников} many {# новых участников} other {# нового участника}}.",
   "organization.csv.activation.manageInUsersHint":
     "Позднее вы сможете повторно выдать или отозвать коды активации на странице «Пользователи».",
-  "organization.csv.activation.openUsers": "Организация и участники › Пользователи",
+  "organization.csv.activation.openUsers": "Каталог › Пользователи",
   "organization.csv.activation.requireEmployeeId": "Проверять табельный номер при активации",
   "organization.csv.activation.securityWarning":
     "Данные показываются только один раз. Сервер не хранит коды и ссылки активации в открытом виде. Прежде чем покинуть страницу, скачайте CSV для рассылки или скопируйте данные в безопасное место.",
@@ -798,7 +807,7 @@ export default {
   "organization.demo.invoice": "Выставить счёт за октябрь",
   "organization.demo.joint": "Совместная проверка юристами и финансистами",
   "organization.demo.lead":
-    "Вымышленных коллег: {people, number}. Решений к принятию: {cases, number}. Попробуйте пример без создания аккаунтов, изменения данных и подключения модели.",
+    "Вымышленных коллег: {people, number}, решений: {cases, number}. Попробуйте пример без создания аккаунтов, изменения данных и подключения модели.",
   "organization.demo.manage": "Управление стартовыми наборами",
   "organization.demo.manager": "Согласование с руководителем",
   "organization.demo.match": "Совпадает с результатом разбора",
@@ -1052,7 +1061,7 @@ export default {
     "Пользователи без прав администратора видят только свою запись в каталоге.",
   "organization.dirAdmin.sharing.enabled": "Включено",
   "organization.dirAdmin.sharing.enabled.lead":
-    "Участники могут найти действующих коллег, группы и отделы, разрешённые правилами видимости.",
+    "Участники могут находить действующих коллег, группы и отделы, разрешённые правилами видимости.",
   "organization.dirAdmin.sharingLead":
     "Укажите, могут ли участники без прав администратора просматривать каталог организации и искать в нём.",
   "organization.dirAdmin.title": "Настройки каталога",
@@ -1075,7 +1084,7 @@ export default {
   "organization.domains.removeTitle": "Удалить {domain}?",
   "organization.domains.title": "Домены",
   "organization.domains.unverified": "Не подтверждён",
-  "organization.domains.verifiedOn": "Подтверждено {date}",
+  "organization.domains.verifiedOn": "Подтверждён {date}",
   "organization.domains.verify": "Подтвердить",
   "organization.dynamic.addCondition": "Добавить условие",
   "organization.dynamic.attr.costCenter": "Центр затрат",
@@ -1083,7 +1092,7 @@ export default {
   "organization.dynamic.attr.department": "Отдел (точное совпадение)",
   "organization.dynamic.attr.department_and_below": "Отдел и подотделы",
   "organization.dynamic.attr.employeeType": "Тип сотрудника",
-  "organization.dynamic.attr.location": "Место",
+  "organization.dynamic.attr.location": "Местоположение",
   "organization.dynamic.attr.manager": "Руководитель",
   "organization.dynamic.attr.memberOf": "Участник группы",
   "organization.dynamic.attr.title": "Должность",
@@ -1099,7 +1108,7 @@ export default {
   "organization.dynamic.chooseManager": "Выберите руководителя…",
   "organization.dynamic.createAction": "Создать динамическую группу",
   "organization.dynamic.createTitle": "Создать динамическую группу",
-  "organization.dynamic.customKey": "Ключ пользовательского атрибута",
+  "organization.dynamic.customKey": "Ключ дополнительного атрибута",
   "organization.dynamic.customKeyPlaceholder": "Например, region_tier",
   "organization.dynamic.editAction": "Изменить правило",
   "organization.dynamic.editTitle": "Изменить правило динамической группы",
@@ -1125,7 +1134,7 @@ export default {
   "organization.dynamic.previewCount":
     "{count, plural, one {# подходящий участник} few {# подходящих участника} many {# подходящих участников} other {# подходящего участника}}",
   "organization.dynamic.previewEmpty":
-    "Сейчас среди активных участников, кроме гостей, нет соответствующих этому правилу.",
+    "Сейчас ни один активный участник (кроме гостей) не соответствует этому правилу.",
   "organization.dynamic.previewResultHeading": "Предпросмотр правила",
   "organization.dynamic.recomputeAction": "Пересчитать сейчас",
   "organization.dynamic.removeCondition": "Удалить условие",
@@ -1158,7 +1167,7 @@ export default {
     "Если включить настройку, в старых сообщениях, документах и карточках бывших участников появится их последнее фото в оттенках серого. Если отключить, будут показаны инициалы.",
   "organization.former.title": "Бывшие участники",
   "organization.grants.allow": "Разрешить дальнейшее делегирование в выбранной области",
-  "organization.grants.business": "Обязанности по работе",
+  "organization.grants.business": "Рабочие обязанности",
   "organization.grants.by": "Кем предоставлено: {name} · {date}",
   "organization.grants.chooseRole": "Выберите роль",
   "organization.grants.delegate": "С правом делегирования",
@@ -1166,7 +1175,7 @@ export default {
   "organization.grants.departmentAdmin": "Администратор отдела",
   "organization.grants.details": "Права ({count})",
   "organization.grants.direct": "Прямое назначение",
-  "organization.grants.empty": "Других назначений прав администратора нет.",
+  "organization.grants.empty": "Дополнительных назначений прав администратора нет.",
   "organization.grants.inactive":
     "Действие аккаунта этого участника приостановлено. Назначенные права сейчас не действуют.",
   "organization.grants.includesDelegation": "Эта роль также позволяет делегировать права администратора.",
@@ -1200,7 +1209,7 @@ export default {
   "organization.groups.app.assignee": "Исполнитель",
   "organization.groups.app.backToAll": "Все группы",
   "organization.groups.app.collaborativeBadge": "Общий почтовый ящик",
-  "organization.groups.app.direct": "Прямой",
+  "organization.groups.app.direct": "Напрямую",
   "organization.groups.app.directMembers": "Непосредственные участники",
   "organization.groups.app.emailPlaceholder": "team@example.com",
   "organization.groups.app.empty": "Подходящих групп нет.",
@@ -1217,7 +1226,8 @@ export default {
   "organization.groups.app.joinRequests": "Заявки на вступление",
   "organization.groups.app.leave": "Выйти из группы",
   "organization.groups.app.leftNotice": "Вы вышли из группы «{name}».",
-  "organization.groups.app.memberCount": "{count, plural, one {# участник} few {# участника} other {# участников}}",
+  "organization.groups.app.memberCount":
+    "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
   "organization.groups.app.membershipSource": "Источник членства",
   "organization.groups.app.message": "Сообщение",
   "organization.groups.app.newTopic": "Новое обсуждение",
@@ -1229,7 +1239,7 @@ export default {
   "organization.groups.app.postCount":
     "{count, plural, one {# сообщение} few {# сообщения} many {# сообщений} other {# сообщения}}",
   "organization.groups.app.postedAndDistributed":
-    "Обсуждение опубликовано и отправлено {count, plural, one {# участнику} other {# участникам}}.",
+    "Обсуждение опубликовано и отправлено {count, plural, one {# участнику} few {# участникам} many {# участникам} other {# участникам}}.",
   "organization.groups.app.postedNotice": "Обсуждение опубликовано.",
   "organization.groups.app.postTopic": "Опубликовать сообщение",
   "organization.groups.app.reject": "Отклонить",
@@ -1259,7 +1269,7 @@ export default {
   "organization.groups.avatar": "Аватар группы",
   "organization.groups.avatarError": "Выберите корректное изображение PNG, JPEG или WebP размером до 5 МБ.",
   "organization.groups.avatarHint":
-    "Изображения обрезаются до квадрата. По умолчанию группа показывает коллаж из аватаров видимых участников.",
+    "Изображения обрезаются до квадрата. По умолчанию для группы отображается коллаж из аватаров видимых участников.",
   "organization.groups.backToTopics": "К обсуждениям",
   "organization.groups.browse": "Обзор всех групп",
   "organization.groups.bulk": "Изменить подписки",
@@ -1319,7 +1329,7 @@ export default {
   "organization.groups.installation": "Экземпляр",
   "organization.groups.itLockedBadge": "Блокировка ИТ-политикой",
   "organization.groups.joinDate": "Дата вступления",
-  "organization.groups.joinPolicy.ask": "Запросить доступ",
+  "organization.groups.joinPolicy.ask": "По заявке",
   "organization.groups.joinPolicy.invited_only": "Только по приглашению",
   "organization.groups.joinPolicy.open": "Могут вступить все участники организации",
   "organization.groups.joinSettings": "Членство и публикации",
@@ -1329,7 +1339,7 @@ export default {
   "organization.groups.lead": "Объединяйте людей и другие группы, чтобы делиться материалами сразу со всеми.",
   "organization.groups.mailSaved": "Список рассылки обновлён",
   "organization.groups.manageDepartments": "Управление отделами",
-  "organization.groups.managedMembers": "Состав группы управляется вашей организацией.",
+  "organization.groups.managedMembers": "Составом группы управляет ваша организация.",
   "organization.groups.manual": "Вручную",
   "organization.groups.members": "Участники",
   "organization.groups.membersCount": "Участники ({count, number})",
@@ -1375,7 +1385,7 @@ export default {
   "organization.groups.rejectTitle": "Отклонить сообщение от {name}?",
   "organization.groups.remove": "Удалить из группы",
   "organization.groups.removeImpact":
-    "При выходе из группы можно потерять доступ к файлам и пространствам, открытым для группы «{group}».",
+    "Удаление из группы может лишить доступа к файлам и пространствам, открытым для группы «{group}».",
   "organization.groups.removeName": "Удалить из группы: {name}",
   "organization.groups.replyPlaceholder": "Напишите ответ…",
   "organization.groups.replySent": "Ответ отправлен.",
@@ -1384,7 +1394,7 @@ export default {
   "organization.groups.resetAvatar": "Использовать аватары участников",
   "organization.groups.resetFilters": "Очистить поиск и фильтры",
   "organization.groups.resultCount": "{count, plural, one {# группа} few {# группы} many {# групп} other {# группы}}",
-  "organization.groups.role.manager": "Администратор",
+  "organization.groups.role.manager": "Менеджер",
   "organization.groups.role.member": "Участник",
   "organization.groups.role.owner": "Владелец",
   "organization.groups.rule": "Динамическое правило",
@@ -1410,7 +1420,8 @@ export default {
   "organization.groups.status.open": "Открыто",
   "organization.groups.status.resolved": "Решено",
   "organization.groups.status.unassigned": "Не назначены",
-  "organization.groups.subscribed": "Обновлены подписки для {count, plural, one {# группы} other {# групп}}.",
+  "organization.groups.subscribed":
+    "Обновлены подписки для {count, plural, one {# группы} few {# групп} many {# групп} other {# группы}}.",
   "organization.groups.subscription": "Подписка",
   "organization.groups.subscription.abridged": "Краткая сводка",
   "organization.groups.subscription.digest": "Ежедневная подборка",
@@ -1525,20 +1536,20 @@ export default {
   "organization.orgRoles.edit": "Изменить",
   "organization.orgRoles.editTitle": "Изменить роль организации «{name}»",
   "organization.orgRoles.holderPerson": "Пользователь",
-  "organization.orgRoles.holdersCount": "Действующие обладатели",
+  "organization.orgRoles.holdersCount": "Действующие исполнители",
   "organization.orgRoles.holdersLead":
     "Назначьте исполнителей роли для отдела с наследованием в подразделениях или без него либо по умолчанию в корне организации.",
   "organization.orgRoles.holdersNone": "Исполнители ролей ещё не назначены.",
-  "organization.orgRoles.holdersTitle": "Обладатели ролей по отделам",
+  "organization.orgRoles.holdersTitle": "Исполнители ролей по отделам",
   "organization.orgRoles.importAssign": "Назначить",
   "organization.orgRoles.inheritanceScope": "Наследование",
   "organization.orgRoles.lead":
-    "Задайте функциональные роли, например специалист по финансам, кадровик, юрист или закупщик. Назначьте ответственных по отделам с учётом наследования и разделения обязанностей. Используйте роли для общего доступа на Диске, в узлах данных и согласованиях.",
+    "Задайте функциональные роли, например финансовый партнёр, HR-специалист, юрист или специалист по закупкам. Назначьте исполнителей по отделам с учётом наследования и разделения обязанностей. Используйте роли для общего доступа на Диске, в узлах данных и согласованиях.",
   "organization.orgRoles.namePlaceholder": "Например, финансовый партнёр",
   "organization.orgRoles.none": "Функциональные роли организации ещё не заданы.",
   "organization.orgRoles.removeHolder": "Удалить",
   "organization.orgRoles.removeHolderLead":
-    "Человек сразу потеряет доступ к ресурсам, предоставленный только этой ролью.",
+    "Этот участник сразу потеряет доступ к ресурсам, предоставленный только этой ролью.",
   "organization.orgRoles.removeHolderTitle": "Отменить назначение роли для {name}?",
   "organization.orgRoles.resolveAction": "Определить",
   "organization.orgRoles.resolveLead":
@@ -1591,7 +1602,7 @@ export default {
   "organization.roles.member": "Создавать файлы в организации, делиться ими и видеть участников и группы.",
   "organization.roles.owner":
     "Выполнять все действия администратора, а также назначать и менять владельцев. У организации всегда остаётся хотя бы один владелец.",
-  "organization.roles.title": "Роли администратора",
+  "organization.roles.title": "Роли администраторов",
   "organization.save": "Сохранить",
   "organization.saved": "Сохранено",
   "organization.seats.available": "Доступно: {count, number}",
@@ -1605,11 +1616,12 @@ export default {
   "organization.seats.enforcementLead":
     "Выберите действие при достижении лимита: запретить новые места или предупредить администраторов.",
   "organization.seats.guests": "Гости: {count, number}",
-  "organization.seats.lead": "Учитываются все активные участники, кроме гостей и заблокированных пользователей.",
+  "organization.seats.lead":
+    "Учитываются все активные участники, включая шаблонных сотрудников. Гости и заблокированные пользователи не учитываются.",
   "organization.seats.limitLabel": "Лимит лицензированных мест (1–300)",
   "organization.seats.limitLead": "Максимальное число участников с лицензией в организации.",
   "organization.seats.manage": "Настройки мест",
-  "organization.seats.pending": "Приглашения на места в ожидании ответа: {count, number}",
+  "organization.seats.pending": "Ожидающие приглашения на места: {count, number}",
   "organization.seats.save": "Обновить настройки мест",
   "organization.seats.status.at_limit": "Лимит мест достигнут",
   "organization.seats.status.ok": "В пределах лимита",
@@ -1646,7 +1658,7 @@ export default {
   "organization.spaces.incrementalHint":
     "Будут добавлены текущие участники группы. Те, кого добавили напрямую или через другие группы, останутся в пространстве.",
   "organization.spaces.inviting": "Будут приглашены",
-  "organization.spaces.keeping": "Остальные участники, которые останутся",
+  "organization.spaces.keeping": "Останутся в пространстве",
   "organization.spaces.link": "Связать с пространством",
   "organization.spaces.loadError": "Не удалось загрузить пространства под вашим управлением.",
   "organization.spaces.matched": "Уже в пространстве или приглашены",
@@ -1662,7 +1674,7 @@ export default {
   "organization.spaces.remove": "Удалять тех, кто покинул группу, если их не добавили другим способом",
   "organization.spaces.removing": "Будут удалены",
   "organization.spaces.retry": "Повторить",
-  "organization.spaces.reviewRemoval": "Участники для удаления или приглашения для отмены",
+  "organization.spaces.reviewRemoval": "Удаляемые участники и отменяемые приглашения",
   "organization.spaces.reviewTitle": "Синхронизировать с «{name}»",
   "organization.spaces.saved": "Настройки синхронизации пространства обновлены",
   "organization.spaces.sharedHint":
@@ -1695,7 +1707,7 @@ export default {
   "organization.starterPack.category.industry": "Отрасль",
   "organization.starterPack.category.operations": "Операции и рост",
   "organization.starterPack.cleanup":
-    "Набор отслеживает следующее количество объектов: {count, number}. Его файлы со всеми правками попадут в корзину. Сначала скопируйте нужные файлы. Шаблоны и пустые отделы будут перенесены в архив. Назначенные роли, отделы с участниками и другие файлы сохранятся.",
+    "В этом наборе отслеживается объектов: {count, number}. Его файлы со всеми правками попадут в корзину. Сначала скопируйте нужные файлы. Шаблоны и пустые отделы будут перенесены в архив. Назначенные роли, отделы с участниками и другие файлы сохранятся.",
   "organization.starterPack.clearFilters": "Очистить фильтры",
   "organization.starterPack.component.approvals": "Шаблоны согласований",
   "organization.starterPack.component.approvals.lead":
@@ -1735,11 +1747,13 @@ export default {
   "organization.starterPack.newLead":
     "Вы будете владельцем новой организации. Изначально в ней не будет стартового набора. Можно вернуться в любой момент. Ничего не будет скопировано или удалено.",
   "organization.starterPack.noMatches": "Нет стартовых наборов, соответствующих текущему фильтру.",
-  "organization.starterPack.people": "{count, plural, one {# человек} few {# человека} other {# человек}}",
+  "organization.starterPack.people":
+    "{count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
   "organization.starterPack.preparingCovers": "Подготовка предпросмотра {index, number} из {total, number}…",
   "organization.starterPack.quickFiles":
     "Добавьте в «{name}» файлы, отделы, роли, навыки и шаблоны согласований. Набор можно удалить в консоли администратора.",
-  "organization.starterPack.quickTeam": "Добавляет в {name} сотрудников ({count}), чаты и файлы.",
+  "organization.starterPack.quickTeam":
+    "Добавляет в «{name}» сотрудников ({count}), чаты и файлы. Набор можно удалить в консоли администратора.",
   "organization.starterPack.removeAction": "Удалить стартовый набор",
   "organization.starterPack.removedNotice":
     "Стартовый набор «{name}» удалён. Можно применить его снова или выбрать другой набор.",
@@ -1758,9 +1772,9 @@ export default {
     "Организация «{name}» создана, но перейти в неё не удалось. Откройте раздел «Организации» и повторите попытку.",
   "organization.starterPack.target": "Добавить новые элементы в «{name}». Язык: {language}.",
   "organization.starterPack.team": "Пример команды",
-  "organization.state.active": "Активно",
-  "organization.state.departed": "Уволен",
-  "organization.state.suspended": "Приостановлено",
+  "organization.state.active": "Активен",
+  "organization.state.departed": "Выбыл",
+  "organization.state.suspended": "Заблокирован",
   "organization.status": "Статус",
   "organization.trustedDomains.add": "Добавить доверенный домен",
   "organization.trustedDomains.added": "Дата добавления",
@@ -1817,14 +1831,14 @@ export default {
     "Вас приглашают присоединиться к организации «{organization}» в Open Workspace ({email}).\n\nОткройте эту одноразовую ссылку, чтобы настроить аккаунт:\n{link}",
   "organization.users.inviteCreatedNotice": "Создано приглашение для {email}.",
   "organization.users.inviteLead":
-    "Вошедший с этим адресом после его подтверждения поставщиком удостоверений получит выбранную роль в организации. Приглашение действует 30 дней.",
+    "Пользователь, который войдёт с этим адресом после его подтверждения поставщиком входа, присоединится к организации с выбранной ролью. Приглашение действует 30 дней.",
   "organization.users.inviteLinkLead":
-    "Отправьте ссылку приглашённому человеку. Она сработает один раз и создаст его аккаунт. Ссылка больше не появится.",
+    "Отправьте эту ссылку приглашённому. Она сработает один раз и создаст аккаунт. Повторно ссылка показана не будет.",
   "organization.users.inviteLinkRenewedLead":
-    "Создана новая одноразовая ссылка для приглашения. Прежняя ссылка недействительна. Отправьте новую ссылку приглашённому напрямую. Больше она не появится.",
+    "Создана новая одноразовая ссылка для приглашения, прежняя больше недействительна. Отправьте новую ссылку напрямую — повторно она показана не будет.",
   "organization.users.inviteLinkTitle": "Поделиться ссылкой-приглашением",
   "organization.users.inviteMailReady":
-    "Почта рабочего пространства настроена. Письмо с приглашением и одноразовой ссылкой для вступления отправится автоматически.",
+    "Почта рабочего пространства настроена — письмо с приглашением и одноразовой ссылкой для присоединения отправится автоматически.",
   "organization.users.inviteMailSetupHint":
     "Настройте почту рабочего пространства для автоматической отправки приглашений.",
   "organization.users.inviteNoMailSso":
@@ -1892,7 +1906,7 @@ export default {
   "organization.users.transferred":
     "Передано: {files, plural, one {# файл} few {# файла} many {# файлов} other {# файла}} и {drives, plural, one {# общий диск} few {# общих диска} many {# общих дисков} other {# общего диска}}.",
   "organization.users.transferredMore":
-    "Также передано потоков и других объектов: {count, number}. Потоки, работавшие от имени прежнего владельца, отключены, пока новый владелец их не включит.",
+    "Также передано: {count, plural, one {# поток или другой объект} few {# потока или других объекта} many {# потоков или других объектов} other {# потока или другого объекта}}. Потоки, работавшие от имени прежнего владельца, отключены, пока новый владелец их не включит.",
   "organization.users.transferTitle": "Передать данные",
   "organization.users.transferTo": "Получатель",
   "organization.users.viewTabs": "Представления участников каталога",

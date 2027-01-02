@@ -15,7 +15,7 @@ export default {
   "organization.csv.depth": "مسیر بخش «{path}» از حداکثر عمق {limit} فراتر می‌رود.",
   "organization.csv.duplicate": "نشانی ایمیل «{email}» در CSV تکراری است.",
   "organization.csv.dynamicGroup":
-    "«{name}» گروهی پویاست که بر اساس قاعدهٔ خودکارش مدیریت می‌شود و قابل ویرایش دستی نیست.",
+    "گروه «{name}» یک گروه پویاست که به‌طور خودکار بر اساس قاعدهٔ خود مدیریت می‌شود و قابل ویرایش دستی نیست.",
   "organization.csv.email": "نشانی ایمیل نامعتبر است یا وارد نشده است.",
   "organization.csv.employee": "شناسهٔ کارمند: {value}",
   "organization.csv.empty": "محتوای CSV نمی‌تواند خالی باشد.",
@@ -27,7 +27,7 @@ export default {
   "organization.csv.header": "سرستون CSV باید دارای ستون email باشد.",
   "organization.csv.lastOwner": "تعلیق یا تنزل نقش آخرین مالک فعال سازمان ممکن نیست.",
   "organization.csv.length": "طول {label} بیش از حد مجاز {limit} نویسه است.",
-  "organization.csv.limit": "ظرفیت سازمان تکمیل شده است (تعداد مجوزهای کاربری: {limit}).",
+  "organization.csv.limit": "به سقف جایگاه‌های سازمان رسیده‌اید ({limit} جایگاه دارای مجوز).",
   "organization.csv.managedGroup": "گروه «{name}» بر اساس درخت بخش‌ها خودکار مدیریت می‌شود و قابل ویرایش دستی نیست.",
   "organization.csv.manager": "سرپرست: {value}",
   "organization.csv.managerInactive": "سرپرست «{email}» باید عضو فعال غیرمهمان این سازمان باشد.",
@@ -109,7 +109,7 @@ export default {
   "organization.inviteMail.subject": "{name} شما را به {organization} دعوت کرده است",
   "organization.parse.empty": "فایل CSV باید شامل ردیف سرستون و حداقل یک ردیف داده باشد.",
   "organization.parse.quote": "علامت نقل‌قول پیش‌بینی‌نشده در فیلد CSV بدون نقل‌قول.",
-  "organization.parse.unterminated": "علامت نقل‌قول پایانی فیلد CSV موجود نیست.",
+  "organization.parse.unterminated": "فیلد نقل‌قول‌شده در CSV بسته نشده است.",
   "organization.roleCsv.department": "بخش «{path}» ناشناخته است.",
   "organization.roleCsv.empty": "محتوای CSV نمی‌تواند خالی باشد.",
   "organization.roleCsv.formula": "فیلد با نویسهٔ غیرمجاز فرمول صفحه‌گسترده آغاز می‌شود.",
@@ -129,9 +129,9 @@ export default {
   "organization.sod.wide":
     "تعارض تفکیک وظایف: محدودهٔ نقش «{first}» این فرد در کل سازمان با نقش «{second}» در {place} هم‌پوشانی دارد{suffix}.",
   "organization.refusal.lockedGroup":
-    "این گروه نقش‌های مدیر دارد. فقط مدیری که مجوزهای آن نقش‌ها را دارد می‌تواند اعضای آن را تغییر دهد.",
+    "این گروه دارای نقش‌های مدیریتی است. فقط مدیری که مجوزهای آن نقش‌ها را داشته باشد می‌تواند اعضای آن را تغییر دهد.",
   "organization.refusal.selfEditable":
-    "افراد می‌توانند {attribute, select, title {عنوان شغلی} other {محل}} خود را ویرایش کنند، پس این فیلد نمی‌تواند اعضای گروه را تعیین کند. ابتدا این ویرایش را خاموش کنید.",
+    "افراد می‌توانند {attribute, select, title {عنوان شغلی} other {محل کار}} خود را ویرایش کنند، بنابراین این ویژگی نمی‌تواند عضویت در گروه را تعیین کند. ابتدا امکان ویرایش آن را غیرفعال کنید.",
   "organization.refusal.groupCreation": "در سازمان شما فقط مدیران می‌توانند گروه بسازند.",
   "organization.refusal.alreadyMember": "این فرد از قبل در گروه است. نقش او را در فهرست اعضا تغییر دهید.",
   "organization.refusal.departed": "این فرد سازمان را ترک کرده است. پیش از هر تغییری او را بازگردانید.",

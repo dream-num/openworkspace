@@ -1,35 +1,35 @@
 export default {
   "flows.actionDescription.copilot.assets.check":
-    "Проверить, мешают ли личные зависимости запуску процесса, не возвращая источники и содержимое памяти.",
+    "Проверяет, мешают ли личные зависимости текущего пользователя запуску процесса, не раскрывая источники и содержимое памяти.",
   "flows.actionDescription.projects.progress.draft":
-    "Создайте личный черновик для руководителя на основе текущего числа задач.",
+    "Готовит для руководителя личный черновик на основе текущей статистики задач без автоматической публикации.",
   "flows.actionDescription.projects.progress.get":
-    "Читайте только опубликованные отчёты без задач, участников, источников и черновиков.",
+    "Показывает только опубликованные отчёты о прогрессе без задач, участников, источников и черновиков.",
   "flows.actionDescription.projects.progress.change":
-    "Отправьте или отзовите задачу. Руководитель выбирает команду и пространство и лично подтверждает публикацию.",
+    "Отправляет или отзывает задачу. Руководитель выбирает команду и пространство и лично подтверждает публикацию.",
   "flows.actionDescription.projects.thread.attach":
-    "Свяжите доступное обсуждение в пространстве проекта с задачей. Ответы остаются в том же обсуждении.",
+    "Привязывает доступную ветку чата в пространстве проекта к задаче. Ответы остаются в той же ветке.",
   "flows.actionDescription.projects.work.query":
-    "Найдите задачи в одном или нескольких проектах (до 50). Используйте @me для своих задач. Каждая задача учитывается один раз; можно заранее оценить влияние изменений на зависимые задачи без их перемещения.",
+    "Ищет задачи в одном или нескольких проектах (до 50). Фильтр @me отбирает ваши задачи. Каждая задача учитывается один раз; можно заранее оценить влияние изменений на зависимые задачи.",
   "flows.actionDescription.projects.work.change":
-    "Обновляйте этап, приоритет и настраиваемые поля одновременно. Передайте предыдущее значение для каждого поля, чтобы сохранить другие изменения.",
+    "Одновременно обновляет этап, приоритет и настраиваемые поля. Если указать предыдущее значение для каждого поля, чужие изменения других полей сохранятся.",
   "flows.actionDescription.projects.work.check":
-    "Проверьте контактное лицо, видимые блокеры и недостающие требования перед переводом задачи на этап.",
+    "Проверяет контактное лицо, видимые блокеры и невыполненные условия перед переводом задачи на целевой этап.",
   "flows.actionDescription.projects.preferences.get":
-    "Получите личные представления и закреплённые вкладки одного проекта либо коллекции и подписки на главной странице.",
+    "Получает личные представления и закреплённые вкладки проекта либо коллекции и подписки на главной странице.",
   "flows.actionDescription.projects.preferences.save":
-    "Сохраните личные представления и закреплённые вкладки либо коллекции и подписки на главной странице на основе последней версии. Это не предоставляет доступ.",
+    "Сохраняет личные представления и закреплённые вкладки либо коллекции и подписки на главной странице на основе последней версии. Права доступа при этом не выдаются.",
   "flows.actionDescription.projects.project.actions":
-    "Сформируйте приватные предложения задач на основе обсуждений, закреплённых писем и при необходимости итогов встречи. Проверьте их перед созданием задач.",
+    "Формирует видимые только вам предложения задач на основе связанных обсуждений, закреплённых писем и при необходимости итогов встречи. Задачи создаются только после вашего подтверждения.",
   "flows.actionDescription.workbench.desk.get":
-    "Показывает виджеты в вашей рабочей области, их порядок и размер, а также виджеты, которые можно добавить.",
+    "Показывает виджеты на вашем рабочем столе, их порядок и размер, а также доступные для добавления виджеты.",
   "flows.actionDescription.workbench.desk.restore":
-    "Возвращает рабочую область к более ранней версии или к расположению по умолчанию.",
+    "Возвращает ваш рабочий стол к более ранней версии или к расположению по умолчанию.",
   "flows.actionDescription.workbench.desk.update":
     "Добавляет и убирает виджеты, меняет их порядок и размер, не затрагивая содержимое приложений.",
-  "flows.actionDescription.workbench.upload.prepare": "Готовит папку на Диске для фоновых изображений рабочей области.",
+  "flows.actionDescription.workbench.upload.prepare": "Готовит папку на Диске для фоновых изображений рабочего стола.",
   "flows.actionDescription.notifications.notice.preview":
-    "Проверяет черновик и считает получателей без отправки объявления.",
+    "Проверяет черновик и подсчитывает текущее число получателей без отправки объявления.",
   "flows.actionDescription.rtc.phone.history":
     "Показывает доступные вам недавние телефонные звонки до указанного момента.",
   "flows.actionDescription.rtc.phone.prepare":
@@ -41,7 +41,7 @@ export default {
     "Меняет вашу тему, доступные для изменения цвета и расположение приложений в каждом интерфейсе.",
   "flows.actionDescription.admin.brand.color.check": "Проверяет контрастность выбранного фирменного цвета.",
   "flows.actionDescription.admin.brand.get":
-    "Получает название, логотип и фирменный стиль организации, используемые в рабочей области.",
+    "Получает название, логотип и фирменный стиль организации, используемые в рабочем пространстве.",
   "flows.actionDescription.admin.export.personal.cancel":
     "Отменяет ваш экспорт личных данных в очереди или в процессе выполнения.",
   "flows.actionDescription.admin.export.personal.create":
@@ -92,15 +92,15 @@ export default {
   "flows.actionDescription.approvals.request.summarize":
     "Сводит проверенные суммы, риски и ход согласования для участника или его агента.",
   "flows.actionDescription.approvals.request.withdraw":
-    "Отзывает вашу заявку на согласовании или возвращённую на доработку.",
+    "Отзывает вашу заявку, находящуюся на согласовании или возвращённую на доработку.",
   "flows.actionDescription.approvals.template.get": "Получает структуру формы и схему согласования указанного шаблона.",
   "flows.actionDescription.approvals.template.list":
     "Показывает доступные вам шаблоны согласования и сведения об их публикации.",
   "flows.actionDescription.approvals.template.starters":
     "Получает одноэтапные и расширенные шаблоны согласования для публикации или настройки.",
-  "flows.actionDescription.authorization.project.policy.get": "Показывает, кто может начинать проекты в организации.",
+  "flows.actionDescription.authorization.project.policy.get": "Показывает, кто в организации может запускать проекты.",
   "flows.actionDescription.authorization.project.policy.set":
-    "Разрешает всем участникам или выбранным людям начинать проекты.",
+    "Разрешает всем участникам или выбранным людям запускать проекты.",
   "flows.actionDescription.authorization.resourceroles.list":
     "Показывает соответствие ролей ресурсов и прав доступа в каждом модуле.",
   "flows.actionDescription.automation.agent.send":
@@ -115,17 +115,17 @@ export default {
   "flows.actionDescription.automation.ai.extract":
     "Извлекает из текста значения заданных полей для раздельного использования на следующих шагах.",
   "flows.actionDescription.automation.ai.research":
-    "Ищет сведения в материалах рабочей области, доступных владельцу процесса, и готовит отчёт со ссылками на источники.",
+    "Ищет сведения в материалах рабочего пространства, доступных владельцу процесса, и готовит отчёт со ссылками на источники.",
   "flows.actionDescription.automation.ai.summarize": "Кратко излагает длинный текст, сохраняя основные мысли.",
   "flows.actionDescription.automation.ai.write": "Составляет текст по инструкциям и результатам предыдущих шагов.",
   "flows.actionDescription.automation.announcement.review":
-    "От имени служебного аккаунта организации просит ответственного проверить текст объявления и целевые внутренние пространства и ждёт его одобрения.",
+    "От имени сервисного аккаунта организации просит ответственного проверить текст объявления и целевые внутренние пространства чата и ждёт одобрения перед продолжением.",
   "flows.actionDescription.automation.connection.call":
     "Вызывает внешнюю службу через выбранное подключение и передаёт результат следующим шагам.",
   "flows.actionDescription.automation.connection.read":
     "Получает внешние данные с помощью заданной в подключении операции только для чтения.",
   "flows.actionDescription.automation.connection.wait":
-    "Приостанавливает процесс после вызова внешней службы и продолжает при обратном вызове.",
+    "Приостанавливает процесс после вызова внешней службы и возобновляет его при получении обратного вызова.",
   "flows.actionDescription.automation.connection.write":
     "Выполняет операцию изменения внешних данных через выбранное подключение.",
   "flows.actionDescription.automation.datanode.read":
@@ -139,7 +139,7 @@ export default {
   "flows.actionDescription.automation.decision.ask":
     "Запрашивает решение у указанных согласующих и продолжает работу после первого одобрения или отказа.",
   "flows.actionDescription.automation.driver.declare":
-    "Определяет, что управляет процессом, рабочая область или внешняя система, и задаёт точки передачи.",
+    "Определяет, что управляет процессом — рабочее пространство или внешняя система, и задаёт точки передачи.",
   "flows.actionDescription.automation.driver.get":
     "Показывает, кто управляет процессом, точки начала и конца передачи и статус завершения.",
   "flows.actionDescription.automation.driver.list":
@@ -179,9 +179,9 @@ export default {
     "Фиксирует длительность и причины сбоя на шаге процесса или принятия решения.",
   "flows.actionDescription.automation.stages.summary": "Сводит время обработки и типы сбоев по этапам.",
   "flows.actionDescription.automation.table.find":
-    "Фильтрует таблицу или именованный диапазон по столбцам и возвращает лишь записи, отвечающие всем условиям.",
+    "Фильтрует таблицу или именованный диапазон по столбцам и возвращает только записи, соответствующие всем условиям.",
   "flows.actionDescription.automation.time.until":
-    "Приостанавливает процесс до указанного времени UTC. Если оно уже прошло, продолжает сразу.",
+    "Приостанавливает процесс до указанного времени UTC. Если оно уже прошло, выполнение продолжается сразу.",
   "flows.actionDescription.automation.trace.list":
     "Находит недавние межсистемные трассировки выполнения и связанные шаги.",
   "flows.actionDescription.automation.trace.timeline":
@@ -190,7 +190,7 @@ export default {
     "Показывает, кому предоставлен доступ к календарю и с какими правами.",
   "flows.actionDescription.calendar.access.remove": "Закрывает доступ к календарю для указанного человека или группы.",
   "flows.actionDescription.calendar.access.share":
-    "Открывает календарь человеку или группе и задаёт права просмотра и изменения.",
+    "Открывает доступ к календарю человеку или группе и задаёт права просмотра и изменения.",
   "flows.actionDescription.calendar.ai.schedule":
     "Планирует встречу по запросу на естественном языке с учётом свободного времени участников.",
   "flows.actionDescription.calendar.appointment.available":
@@ -200,7 +200,7 @@ export default {
   "flows.actionDescription.calendar.appointment.get":
     "Показывает настройки расписания для записи и текущую общедоступную ссылку.",
   "flows.actionDescription.calendar.appointment.list":
-    "Показывает по календарям расписания для записи, созданные вами как организатором.",
+    "Показывает созданные вами расписания для записи с разбивкой по календарям.",
   "flows.actionDescription.calendar.appointment.publish":
     "Публикует текущую страницу записи для всех, у кого есть общедоступная ссылка.",
   "flows.actionDescription.calendar.appointment.reserve":
@@ -232,7 +232,7 @@ export default {
   "flows.actionDescription.calendar.conflict.get":
     "Показывает конфликтующее время события в Google для сверки с локальной записью.",
   "flows.actionDescription.calendar.conflict.resolve":
-    "Разрешает конфликт этого события, сохраняя выбранное время из рабочей области или Google.",
+    "Разрешает конфликт этого события, сохраняя выбранное время из рабочего пространства или Google.",
   "flows.actionDescription.calendar.event.create":
     "Задаёт название и время события, при желании приглашает участников или настраивает повтор. По умолчанию использует ваш календарь.",
   "flows.actionDescription.calendar.event.delete":
@@ -246,13 +246,13 @@ export default {
   "flows.actionDescription.calendar.event.respond":
     "От вашего имени принимает приглашение, отвечает «Возможно» или отклоняет его.",
   "flows.actionDescription.calendar.event.update":
-    "Меняет событие на основе прочитанной версии, чтобы не затереть чужие изменения.",
+    "Меняет событие на основе прочитанной версии, чтобы не перезаписать чужие изменения.",
   "flows.actionDescription.calendar.external.write":
-    "Записывает встречу рабочей области или указанное событие во внешний календарь с правом записи.",
+    "Записывает встречу рабочего пространства или указанное событие во внешний календарь с правом записи.",
   "flows.actionDescription.calendar.externalAccount.connect":
-    "Подключает ваш аккаунт внешнего календаря к текущей рабочей области.",
+    "Подключает ваш аккаунт внешнего календаря к текущему рабочему пространству.",
   "flows.actionDescription.calendar.externalAccount.disconnect":
-    "Отключает указанный аккаунт внешнего календаря от рабочей области.",
+    "Отключает указанный аккаунт внешнего календаря от рабочего пространства.",
   "flows.actionDescription.calendar.externalAccount.list":
     "Показывает ваши подключённые аккаунты внешних календарей и состояние синхронизации.",
   "flows.actionDescription.calendar.externalAccount.sync":
@@ -288,7 +288,7 @@ export default {
   "flows.actionDescription.calendar.scheduling.suggest":
     "Предлагает время встречи, когда вы и другой участник свободны.",
   "flows.actionDescription.calendar.time.resolve":
-    "Преобразует местную дату и время в абсолютный момент и обратно в указанном часовом поясе.",
+    "Преобразует местную дату и время в абсолютное время и обратно в указанном часовом поясе.",
   "flows.actionDescription.calendar.timezone.list":
     "Показывает поддерживаемые сервером часовые пояса IANA, версию базы и надёжность данных для планирования.",
   "flows.actionDescription.calendar.workingday.add":
@@ -320,7 +320,7 @@ export default {
   "flows.actionDescription.chat.agent.todos.remind":
     "Один раз напоминает ответственному о задаче пространства до или после срока.",
   "flows.actionDescription.chat.agent.todos.weekly": "Публикует в пространстве список незавершённых задач этой недели.",
-  "flows.actionDescription.chat.agent.update": "Меняет имя или рабочие инструкции выделенного помощника.",
+  "flows.actionDescription.chat.agent.update": "Меняет имя или рабочие инструкции выделенного ассистента.",
   "flows.actionDescription.chat.agent.welcome":
     "Агент одним сообщением приветствует новых участников и знакомит их с правилами пространства.",
   "flows.actionDescription.chat.call.start":
@@ -395,8 +395,10 @@ export default {
   "flows.actionDescription.chat.link.preview": "Получает заголовок и описание ссылки для карточки предпросмотра.",
   "flows.actionDescription.chat.link.read":
     "Извлекает основной текст общедоступной страницы HTTPS по правилам доступа к ссылкам чата.",
-  "flows.actionDescription.chat.link.resolve": "Разбирает ссылки рабочей области и определяет доступные ресурсы.",
-  "flows.actionDescription.chat.meeting.confirm": "Выбирает одно из предложенных времён и подтверждает встречу.",
+  "flows.actionDescription.chat.link.resolve":
+    "Распознаёт ссылки рабочего пространства и определяет доступные ресурсы.",
+  "flows.actionDescription.chat.meeting.confirm":
+    "Выбирает один из предложенных вариантов времени и подтверждает встречу.",
   "flows.actionDescription.chat.meeting.get": "Показывает сведения и расписание встречи, предложенной в чате.",
   "flows.actionDescription.chat.meeting.list": "Перечисляет предложенные или запланированные встречи в текущей беседе.",
   "flows.actionDescription.chat.meeting.minutes.post": "Публикует в беседе протокол встречи с решениями и поручениями.",
@@ -409,7 +411,7 @@ export default {
   "flows.actionDescription.chat.member.update": "Даёт участнику права управления пространством или отзывает их.",
   "flows.actionDescription.chat.mention.list": "Находит сообщения с упоминанием вас в беседах.",
   "flows.actionDescription.chat.message.cards":
-    "Читает файлы и ссылки рабочей области из основной ленты беседы, пропуская сообщения, недоступные с текущими правами.",
+    "Читает файлы и ссылки рабочего пространства из основной ленты беседы, пропуская сообщения, недоступные с текущими правами.",
   "flows.actionDescription.chat.message.edit": "Изменяет текст отправленного вами сообщения.",
   "flows.actionDescription.chat.message.forward": "Пересылает одно доступное сообщение в выбранные беседы.",
   "flows.actionDescription.chat.message.get": "Читает одно доступное вам сообщение.",
@@ -429,7 +431,7 @@ export default {
   "flows.actionDescription.chat.notification.get": "Открывает уведомление и показывает связанные сообщения чата.",
   "flows.actionDescription.chat.notification.list": "Показывает ваши уведомления чата от новых к старым.",
   "flows.actionDescription.chat.push.send":
-    "Отправьте текст от сервисного аккаунта в одну разрешённую внутреннюю группу, пространство или одному сотруднику без вступления в чат и доступа к истории.",
+    "Отправляет текстовое сообщение от сервисного аккаунта в одну разрешённую внутреннюю группу, пространство или одному сотруднику без вступления в чат и доступа к истории.",
   "flows.actionDescription.chat.pin.list": "Показывает все закреплённые сообщения беседы.",
   "flows.actionDescription.chat.poll.close": "Завершает опрос и публикует результаты в беседе.",
   "flows.actionDescription.chat.poll.create": "Создаёт в беседе опрос с 2–10 вариантами ответа.",
@@ -439,7 +441,7 @@ export default {
   "flows.actionDescription.chat.poll.vote": "Регистрирует ваш голос в открытом опросе.",
   "flows.actionDescription.chat.preference.update": "Изменяет ваши настройки отображения бесед и уведомлений.",
   "flows.actionDescription.chat.reaction.add": "Добавляет реакцию с эмодзи на указанное сообщение.",
-  "flows.actionDescription.chat.reaction.remove": "Убирает вашу реакцию с эмодзи на сообщение.",
+  "flows.actionDescription.chat.reaction.remove": "Убирает вашу реакцию с эмодзи с указанного сообщения.",
   "flows.actionDescription.chat.read.mark": "Обновляет вашу отметку о прочтении в основной ленте беседы.",
   "flows.actionDescription.chat.receipt.list":
     "Показывает, кто прочитал групповое сообщение, кто нет, число прочитавших или статус прочтения личного сообщения.",
@@ -451,7 +453,7 @@ export default {
   "flows.actionDescription.chat.section.reorder": "Меняет порядок разделов вашей боковой панели.",
   "flows.actionDescription.chat.section.update": "Переименовывает ваш раздел чата.",
   "flows.actionDescription.chat.spacegroup.apply":
-    "Создаёт, обновляет или удаляет связь группы с пространством. Нужны права управления обоими и последний предпросмотр. Перед удалением участников или отзывом приглашений подтвердите список.",
+    "Создаёт, обновляет или удаляет связь группы с пространством. Нужны права на управление и группой, и пространством, а также последний предпросмотр. Перед удалением участников или отзывом приглашений подтвердите список.",
   "flows.actionDescription.chat.spacegroup.list":
     "Показывает доступные для связи пространства под вашим управлением и настройки синхронизации выбранной группы.",
   "flows.actionDescription.chat.spacegroup.preview":
@@ -468,7 +470,7 @@ export default {
   "flows.actionDescription.chat.survey.answer": "Передаёт ответы на анкету конфиденциально, без публикации в беседе.",
   "flows.actionDescription.chat.survey.close": "Закрывает приём ответов и подводит итоги анкетирования.",
   "flows.actionDescription.chat.survey.create":
-    "Создаёт по умолчанию анонимную анкету из 1–10 вопросов с выбором или вводом ответа.",
+    "Создаёт анкету из 1–10 вопросов с выбором варианта или вводом ответа (по умолчанию анонимную).",
   "flows.actionDescription.chat.survey.get": "Показывает вопросы анкеты, ход сбора ответов и доступные результаты.",
   "flows.actionDescription.chat.survey.list": "Перечисляет короткие анкеты в беседе и их текущий статус.",
   "flows.actionDescription.chat.thread.follow":
@@ -477,7 +479,7 @@ export default {
   "flows.actionDescription.chat.thread.resolve": "Отмечает ветку беседы как решённую.",
   "flows.actionDescription.chat.todos.board": "Показывает общую доску задач пространства и ход их выполнения.",
   "flows.actionDescription.chat.todos.preferences.set":
-    "Задаёт, куда присылать напоминания о задачах пространства, лично или в ветку.",
+    "Задаёт, куда присылать напоминания о задачах пространства — лично или в ветку.",
   "flows.actionDescription.chat.unread.get": "Подсчитывает ваши непрочитанные сообщения в каждой беседе.",
   "flows.actionDescription.chat.unread.mark": "Отмечает сообщения непрочитанными начиная с указанного.",
   "flows.actionDescription.chat.upload.prepare": "Готовит папку на Диске для файлов, загружаемых в чат.",
@@ -498,7 +500,7 @@ export default {
   "flows.actionDescription.contacts.contact.delete":
     "Проверяет версию и удаляет указанный контакт из вашей адресной книги.",
   "flows.actionDescription.contacts.contact.duplicates":
-    "Находит другие записи с данными, похожими на указанный контакт.",
+    "Находит другие записи с данными, похожими на данные указанного контакта.",
   "flows.actionDescription.contacts.contact.duplicates.all":
     "Показывает все возможные дубликаты контактов в адресной книге.",
   "flows.actionDescription.contacts.contact.get": "Получает сведения об указанном контакте из вашей адресной книги.",
@@ -519,7 +521,7 @@ export default {
     "Показывает общие внешние контакты, которыми управляет администратор.",
   "flows.actionDescription.contacts.frequent.list":
     "Показывает частые контакты по взаимодействиям и отметкам избранного, включая несохранённые. Фильтрует по имени, почте, телефону, должности или компании.",
-  "flows.actionDescription.contacts.label.assign": "Добавляет контакты к указанному ярлыку или убирает их из него.",
+  "flows.actionDescription.contacts.label.assign": "Присваивает контактам указанный ярлык или убирает его.",
   "flows.actionDescription.contacts.label.create": "Создаёт ярлык для группировки личных контактов.",
   "flows.actionDescription.contacts.label.delete": "Удаляет ярлык, сохраняя связанные контакты.",
   "flows.actionDescription.contacts.label.list": "Перечисляет все ваши ярлыки для организации контактов.",
@@ -549,11 +551,11 @@ export default {
   "flows.actionDescription.copilot.agent.stop": "Немедленно останавливает текущую работу указанного агента.",
   "flows.actionDescription.copilot.agent.wake": "Сразу активирует вашего личного агента. Можно указать задачу.",
   "flows.actionDescription.copilot.apps.status":
-    "Проверяет установленные в рабочей области приложения и доступные помощнику функции.",
-  "flows.actionDescription.copilot.briefing.daily": "Готовит сводку важных для вас событий дня в рабочей области.",
+    "Проверяет установленные в рабочем пространстве приложения и доступные ассистенту функции.",
+  "flows.actionDescription.copilot.briefing.daily": "Готовит сводку важных для вас событий дня в рабочем пространстве.",
   "flows.actionDescription.copilot.briefing.list": "Показывает последние ежедневные сводки для вас.",
   "flows.actionDescription.copilot.context.resolve":
-    "Проверяет текущую страницу и выделение, чтобы определить доступный помощнику контекст.",
+    "Проверяет текущую страницу и выделение, чтобы определить доступный ассистенту контекст.",
   "flows.actionDescription.copilot.deck.create": "Создаёт презентацию по запросу из беседы.",
   "flows.actionDescription.copilot.feedback.candidates.decide":
     "Принимает или отклоняет предложенный пример для оценки.",
@@ -580,28 +582,28 @@ export default {
     "Проверяет, есть ли запрос на отзыв для текущего пользователя и результата работы ИИ.",
   "flows.actionDescription.copilot.feedbackRequest.stop": "Досрочно завершает текущий сбор отзывов.",
   "flows.actionDescription.copilot.gem.create":
-    "Сохраняет роль и инструкции, создавая пользовательского помощника для многократного использования.",
-  "flows.actionDescription.copilot.gem.delete": "Безвозвратно удаляет указанного пользовательского помощника.",
+    "Сохраняет роль и инструкции, создавая пользовательского ассистента для многократного использования.",
+  "flows.actionDescription.copilot.gem.delete": "Безвозвратно удаляет указанного пользовательского ассистента.",
   "flows.actionDescription.copilot.gem.get":
-    "Показывает инструкции и настройки указанного пользовательского помощника.",
+    "Показывает инструкции и настройки указанного пользовательского ассистента.",
   "flows.actionDescription.copilot.gem.list":
-    "Показывает список пользовательских помощников, которых можно использовать повторно.",
+    "Показывает список пользовательских ассистентов, которых можно использовать повторно.",
   "flows.actionDescription.copilot.gem.run":
-    "Поручает выбранному помощнику обработать запрос по сохранённым инструкциям.",
+    "Поручает выбранному ассистенту обработать запрос по сохранённым инструкциям.",
   "flows.actionDescription.copilot.gem.update":
-    "Меняет имя, инструкции и другие настройки пользовательского помощника.",
+    "Меняет имя, инструкции и другие настройки пользовательского ассистента.",
   "flows.actionDescription.copilot.image.edit":
-    "Редактирует по инструкции изображение, созданное помощником или переданное ему.",
+    "Редактирует по инструкции изображение, созданное ассистентом или переданное ему.",
   "flows.actionDescription.copilot.image.generate": "Создаёт изображение по текстовому описанию.",
   "flows.actionDescription.copilot.mail.answer":
-    "Отвечает на вопрос по доступным для чтения старым письмам, приводя точную цитату и источник.",
+    "Отвечает на вопрос по доступным для чтения прошлым письмам, приводя точную цитату и источник.",
   "flows.actionDescription.copilot.meeting.distribute":
     "Без изменений отправляет утверждённые итоги встречи сотрудникам, чьё присутствие подтверждено.",
   "flows.actionDescription.copilot.memory.list": "Показывает записи, которые агент сохранил в памяти для вас.",
   "flows.actionDescription.copilot.pendingchange.get":
     "Показывает содержание и статус обработки изменения, ожидающего подтверждения.",
   "flows.actionDescription.copilot.pendingchange.list":
-    "Собирает изменения в рабочей области, которые вам ещё нужно подтвердить.",
+    "Собирает изменения в рабочем пространстве, которые вам ещё нужно подтвердить.",
   "flows.actionDescription.copilot.place.memory.add":
     "Добавляет в память пространства для совместной работы запись, которую можно показать всем участникам.",
   "flows.actionDescription.copilot.place.memory.get":
@@ -614,30 +616,30 @@ export default {
     "Перечисляет правила, которые личный агент должен соблюдать в организации.",
   "flows.actionDescription.copilot.process.context":
     "Показывает обычный ход и контекст зарегистрированного бизнес-процесса.",
-  "flows.actionDescription.copilot.profile.read": "Загружает профиль вашего помощника в текущей организации.",
+  "flows.actionDescription.copilot.profile.read": "Загружает профиль вашего ассистента в текущей организации.",
   "flows.actionDescription.copilot.research.create":
-    "Поэтапно изучает доступные материалы в рабочей области и составляет отчёт об исследовании с указанием источников.",
+    "Поэтапно изучает доступные материалы в рабочем пространстве и составляет отчёт об исследовании с указанием источников.",
   "flows.actionDescription.copilot.research.get": "Открывает ранее созданный и сохранённый отчёт об исследовании.",
   "flows.actionDescription.copilot.research.list": "Находит отчёты об исследованиях, созданные вами ранее.",
   "flows.actionDescription.copilot.routine.daily":
     "Отправляет вам подтверждённый ежедневный отчёт в личном сообщении по вашему расписанию. Процесс не может выбрать другого получателя.",
   "flows.actionDescription.copilot.routine.mail":
-    "Ищет в вашей почте запросы и обещания без ответа и лично вам предлагает задачи.",
+    "Ищет в вашей почте запросы и обещания без ответа и конфиденциально предлагает вам задачи.",
   "flows.actionDescription.copilot.routine.weekly":
     "В рабочее время готовит редактируемый личный отчёт за неделю, сохраняет его на Диске и отправляет вам в личном сообщении.",
   "flows.actionDescription.copilot.run.cancel":
-    "Останавливает текущую задачу помощника и отменяет дальнейшую обработку.",
+    "Останавливает текущую задачу ассистента и отменяет дальнейшую обработку.",
   "flows.actionDescription.copilot.run.read": "Показывает ход и этапы обработки вашего вопроса, а также ответ на него.",
   "flows.actionDescription.copilot.run.speak":
     "Озвучивает указанный ответ с помощью выбранной организацией модели синтеза речи.",
-  "flows.actionDescription.copilot.run.start": "Задаёт помощнику вопрос от вашего имени и запускает обработку.",
-  "flows.actionDescription.copilot.session.list": "Показывает ваши прошлые беседы с помощником.",
+  "flows.actionDescription.copilot.run.start": "Задаёт ассистенту вопрос от вашего имени и запускает обработку.",
+  "flows.actionDescription.copilot.session.list": "Показывает ваши прошлые беседы с ассистентом.",
   "flows.actionDescription.copilot.session.read": "Загружает вопросы, ответы и историю действий в указанной беседе.",
-  "flows.actionDescription.copilot.session.remove": "Безвозвратно удаляет одну из ваших бесед с помощником.",
+  "flows.actionDescription.copilot.session.remove": "Безвозвратно удаляет одну из ваших бесед с ассистентом.",
   "flows.actionDescription.copilot.skill.roles":
     "Перечисляет опубликованные навыки для ведения встреч или управления пространствами чата.",
   "flows.actionDescription.copilot.time.resolve":
-    "Преобразует даты и время из текста в конкретные моменты времени по правилам помощника.",
+    "Преобразует даты и время из текста в конкретные моменты времени по правилам ассистента.",
   "flows.actionDescription.copilot.wake.get":
     "Показывает интервал автоматической активации, источник настройки и минимально допустимый интервал.",
   "flows.actionDescription.copilot.wake.preview":
@@ -660,7 +662,7 @@ export default {
   "flows.actionDescription.drive.draft.copy": "Сохраняет черновик отдельным файлом, не перезаписывая оригинал.",
   "flows.actionDescription.drive.draft.discard": "Отменяет ваши несохранённые изменения, не затрагивая исходный файл.",
   "flows.actionDescription.drive.draft.get": "Загружает ваш черновик и соответствующую версию исходного файла.",
-  "flows.actionDescription.drive.draft.keep": "Сохраняет незаписанные изменения файла в личном черновике.",
+  "flows.actionDescription.drive.draft.keep": "Сохраняет несохранённые изменения файла в личном черновике.",
   "flows.actionDescription.drive.draft.list":
     "Находит ваши черновики, изменения из которых ещё не внесены в исходные файлы.",
   "flows.actionDescription.drive.drive.create":
@@ -673,13 +675,13 @@ export default {
   "flows.actionDescription.drive.drive.list": "Перечисляет общие диски, в которых вы состоите.",
   "flows.actionDescription.drive.drive.member.add":
     "Добавляет на общий диск пользователя или сервисный аккаунт организации и назначает роль.",
-  "flows.actionDescription.drive.drive.member.remove": "Выходит из общего диска или удаляет указанного участника.",
+  "flows.actionDescription.drive.drive.member.remove": "Покидает общий диск или удаляет указанного участника.",
   "flows.actionDescription.drive.drive.member.update": "Меняет роль доступа указанного участника на общем диске.",
   "flows.actionDescription.drive.drive.serviceaccount.list":
     "Показывает активные сервисные аккаунты организации, которые можно добавить на общий диск.",
   "flows.actionDescription.drive.drive.storage.get": "Показывает, сколько места сейчас занимает указанный общий диск.",
   "flows.actionDescription.drive.drive.update":
-    "Меняет имя общего диска или настройки, не заблокированные администратором.",
+    "Меняет название общего диска или настройки, не заблокированные администратором.",
   "flows.actionDescription.drive.file.access.check":
     "Перед отправкой проверяет, могут ли получатели или группы открыть файл.",
   "flows.actionDescription.drive.file.copy": "Создаёт копию файла со всем содержимым для независимого редактирования.",
@@ -689,7 +691,7 @@ export default {
     "Снимает с файла указанную классификационную метку, сохраняя её определение.",
   "flows.actionDescription.drive.file.label.set": "Присваивает файлу действующую классификационную метку организации.",
   "flows.actionDescription.drive.file.list":
-    "Показывает ваши и доступные вам для открытия файлы с основными сведениями о них.",
+    "Показывает ваши файлы и файлы, доступные вам для открытия, с основными сведениями о них.",
   "flows.actionDescription.drive.file.lock":
     "Блокирует файл, запрещая дальнейшее редактирование и сохранение содержимого.",
   "flows.actionDescription.drive.file.lookup":
@@ -698,7 +700,7 @@ export default {
   "flows.actionDescription.drive.file.part.fromimage":
     "Копирует загруженное или отредактированное изображение в указанный файл.",
   "flows.actionDescription.drive.file.part.get":
-    "По имени загружает содержимое ресурса, прикреплённого к указанному файлу.",
+    "Загружает по имени содержимое ресурса, прикреплённого к указанному файлу.",
   "flows.actionDescription.drive.file.part.list":
     "Перечисляет прикреплённые к файлу ресурсы, например изображения, и их имена.",
   "flows.actionDescription.drive.file.part.put": "Сохраняет двоичный ресурс как часть файла.",
@@ -729,7 +731,7 @@ export default {
   "flows.actionDescription.drive.policy.approvals.get":
     "Показывает действующие в организации правила согласования файлов.",
   "flows.actionDescription.drive.policy.creation.get":
-    "Показывает правила, действующие для вас при создании файлов или документов Office.",
+    "Показывает правила, действующие для вас при создании файлов или офисных документов.",
   "flows.actionDescription.drive.policy.shareddrive.get":
     "Показывает действующие для вас ограничения на создание и использование общих дисков.",
   "flows.actionDescription.drive.publish.get":
@@ -741,7 +743,8 @@ export default {
   "flows.actionDescription.drive.samples.remove":
     "Убирает с вашего Диска примеры файлов, добавленные при первом использовании.",
   "flows.actionDescription.drive.source.browse": "Показывает содержимое указанной папки во внешнем источнике.",
-  "flows.actionDescription.drive.source.list": "Перечисляет внешние источники файлов, подключённые к рабочей области.",
+  "flows.actionDescription.drive.source.list":
+    "Перечисляет внешние источники файлов, подключённые к рабочему пространству.",
   "flows.actionDescription.drive.source.mount":
     "Подключает внешний файл к Диску, оставляя содержимое в исходном месте.",
   "flows.actionDescription.drive.source.unmount": "Отключает файл от Диска, сохраняя внешний оригинал.",
@@ -750,7 +753,7 @@ export default {
   "flows.actionDescription.forms.ai.draft":
     "По вашим требованиям создаёт полный черновик формы с названием, разделами и вопросами.",
   "flows.actionDescription.forms.ai.suggest":
-    "Предлагает следующие вопросы для формы или варианты ответа на указанный вопрос. Требует права на редактирование, но не меняет форму.",
+    "Предлагает следующие вопросы для формы или варианты ответа на указанный вопрос. Требует прав на редактирование, но не меняет форму.",
   "flows.actionDescription.forms.ai.summarize":
     "Обобщает ответы на форму и группирует ответы на открытые вопросы по темам.",
   "flows.actionDescription.forms.form.create": "Создаёт форму и связывает её с новой или существующей смарт-таблицей.",
@@ -785,9 +788,9 @@ export default {
   "flows.actionDescription.identity.account.profile.update":
     "Обновляет ваше отображаемое имя и профиль в разрешённых организацией пределах.",
   "flows.actionDescription.identity.activity.list":
-    "Показывает по времени задачи и действия, выполненные агентами от вашего имени.",
+    "Показывает в хронологическом порядке задачи и действия, выполненные агентами от вашего имени.",
   "flows.actionDescription.identity.agent.list":
-    "Показывает ваших агентов, их состояние и подключённые приложения в каждой вашей организации.",
+    "Показывает ваших агентов, их состояние и подключённые приложения во всех организациях.",
   "flows.actionDescription.identity.agent.pause":
     "Приостанавливает работу вашего агента рабочего пространства до возобновления.",
   "flows.actionDescription.identity.delegation.list":
@@ -813,7 +816,8 @@ export default {
     "Находит внешние беседы, в которых упоминание вас может запустить процесс.",
   "flows.actionDescription.identity.platform.mentionsource.match":
     "Проверяет, что подтверждённое упоминание относится к вам и поступило из выбранной беседы.",
-  "flows.actionDescription.knowledge.answer": "Отвечает по доступным вам фрагментам текста и приводит обоснование.",
+  "flows.actionDescription.knowledge.answer":
+    "Отвечает на вопрос по доступным вам фрагментам текста и приводит обоснование.",
   "flows.actionDescription.knowledge.conflict.list":
     "Находит расхождения в сведениях об одном факте из разных источников.",
   "flows.actionDescription.knowledge.entity.get": "Загружает сущность графа знаний по идентификатору или источнику.",
@@ -843,7 +847,7 @@ export default {
   "flows.actionDescription.knowledge.notebook.list":
     "Показывает исследовательские блокноты, созданные вами в текущей организации.",
   "flows.actionDescription.knowledge.notebook.source.add":
-    "Добавляет в источники доступный ресурс рабочей области или вставленную заметку.",
+    "Добавляет в источники доступный ресурс рабочего пространства или вставленную заметку.",
   "flows.actionDescription.knowledge.notebook.source.remove":
     "Удаляет из блокнота ссылку на источник или вставленную заметку.",
   "flows.actionDescription.knowledge.notebook.update": "Меняет название или описание вашего блокнота.",
@@ -864,11 +868,11 @@ export default {
   "flows.actionDescription.knowledge.searchbackend.status":
     "Позволяет администратору проверить доступность настроенной в организации службы поиска.",
   "flows.actionDescription.knowledge.source.list":
-    "Показывает источники, по которым включён поиск в текущей рабочей области.",
+    "Показывает источники, по которым включён поиск в текущем рабочем пространстве.",
   "flows.actionDescription.localization.preferences.get":
     "Показывает текущий язык, региональные форматы и часовой пояс, а также источник каждой настройки.",
   "flows.actionDescription.localization.preferences.reset":
-    "Сбрасывает выбранные личные настройки до значений по умолчанию организации или системы.",
+    "Сбрасывает выбранные личные настройки до значений по умолчанию, заданных организацией или системой.",
   "flows.actionDescription.localization.preferences.update":
     "Сохраняет ваши настройки языка и региона в текущей организации.",
   "flows.actionDescription.localization.resolution.explain":
@@ -879,15 +883,14 @@ export default {
     "Подключает почтовый ящик с IMAP для получения и SMTP для отправки писем.",
   "flows.actionDescription.mail.account.list": "Показывает подключённые вами почтовые ящики и состояние подключения.",
   "flows.actionDescription.mail.account.remove":
-    "Отключает ваш почтовый ящик и удаляет данные подключения из рабочей области.",
+    "Отключает ваш почтовый ящик и удаляет данные подключения из рабочего пространства.",
   "flows.actionDescription.mail.account.shared.add":
     "Открывает почтовый ящик, к которому вам предоставили доступ или делегировали полномочия.",
   "flows.actionDescription.mail.account.shared.find":
     "Находит общие почтовые ящики, к которым вам разрешён доступ в Microsoft 365.",
   "flows.actionDescription.mail.ai.ask":
     "Отвечает на вопросы об открытой цепочке писем или доступной почте со ссылками на источники.",
-  "flows.actionDescription.mail.ai.crm.context":
-    "По содержимому письма ищет в CRM контакты, компании и возможности продаж.",
+  "flows.actionDescription.mail.ai.crm.context": "По содержимому письма ищет в CRM контакты, компании и сделки.",
   "flows.actionDescription.mail.ai.draft":
     "Готовит новое письмо или дорабатывает черновик по вашим указаниям и предлагает текст для проверки.",
   "flows.actionDescription.mail.ai.reply": "Предлагает варианты ответа с учётом текущей переписки.",
@@ -905,7 +908,7 @@ export default {
   "flows.actionDescription.mail.bulk.send":
     "Подставляет данные получателей в шаблон и отправляет каждому персональное письмо.",
   "flows.actionDescription.mail.card.check":
-    "Перед отправкой проверяет, сможет ли каждый получатель открыть в письме карточки файлов рабочей области.",
+    "Перед отправкой проверяет, сможет ли каждый получатель открыть в письме карточки файлов рабочего пространства.",
   "flows.actionDescription.mail.delivery.get": "Показывает результат доставки отправленного письма каждому получателю.",
   "flows.actionDescription.mail.draft.discard": "Удаляет выбранный черновик без отправки письма.",
   "flows.actionDescription.mail.draft.get": "Открывает сохранённый черновик письма для дальнейшего редактирования.",
@@ -981,7 +984,7 @@ export default {
   "flows.actionDescription.mail.undo.preference.get":
     "Показывает ваш интервал отмены отправки и значение по умолчанию в организации.",
   "flows.actionDescription.mail.undo.preference.update":
-    "Меняет время, в течение которого можно отменить отправку будущих писем до фактической отправки.",
+    "Меняет время, в течение которого можно отменить отправку будущих писем, пока они фактически не отправлены.",
   "flows.actionDescription.mail.upload.prepare":
     "Находит или создаёт на Диске папку для вложений, загруженных из текущего почтового ящика.",
   "flows.actionDescription.mail.vacation.get": "Показывает текущий автоответ почтового ящика и период его действия.",
@@ -1014,7 +1017,7 @@ export default {
     "Возвращает ведение звонка агенту, чтобы он продолжил запланированную работу.",
   "flows.actionDescription.meet.agent.stop": "Завершает работу ведущего агента в этом звонке.",
   "flows.actionDescription.meet.agent.update": "Меняет доступные списки и рабочие настройки ведущего агента.",
-  "flows.actionDescription.meet.assistant.ask": "Задаёт помощнику вопрос о том, что уже обсуждалось на встрече.",
+  "flows.actionDescription.meet.assistant.ask": "Задаёт ассистенту вопрос о том, что уже обсуждалось на встрече.",
   "flows.actionDescription.meet.attendance.export": "Экспортирует итоговый отчёт о посещаемости встречи в CSV.",
   "flows.actionDescription.meet.attendance.get":
     "Загружает настройки учёта посещаемости организатора и итоговый отчёт за указанный сеанс.",
@@ -1033,7 +1036,7 @@ export default {
   "flows.actionDescription.meet.breakout.create": "Создаёт до 100 комнат для групп на встрече.",
   "flows.actionDescription.meet.breakout.get":
     "Показывает комнаты для групп, распределение участников и текущее состояние.",
-  "flows.actionDescription.meet.breakout.help": "Вызывает ведущего на помощь из вашей групповой комнаты.",
+  "flows.actionDescription.meet.breakout.help": "Вызывает ведущего на помощь из вашей комнаты для групп.",
   "flows.actionDescription.meet.breakout.open":
     "Запускает отдельный звонок в реальном времени в каждой комнате для групп.",
   "flows.actionDescription.meet.call.answer.agent":
@@ -1047,7 +1050,7 @@ export default {
   "flows.actionDescription.meet.followup.list": "Перечисляет поручения встречи, выполнение которых отслеживается.",
   "flows.actionDescription.meet.followup.mute": "Отключает напоминания о выполнении указанного поручения.",
   "flows.actionDescription.meet.guestlink.revoke":
-    "Отключить общую гостевую ссылку и удалить со встречи гостей, которые вошли по ней. Личные приглашения сохранятся.",
+    "Отключает общую гостевую ссылку и удаляет со встречи гостей, вошедших по ней. Личные приглашения сохраняются.",
   "flows.actionDescription.meet.hand.next": "Даёт слово следующему участнику строго в порядке поднятия рук.",
   "flows.actionDescription.meet.host.delegate":
     "Позволяет ведущему назначить или снять соведущего либо передать свою роль.",
@@ -1055,7 +1058,7 @@ export default {
   "flows.actionDescription.meet.media.get": "Сводит доступные вам сведения об участниках, записях и расшифровках.",
   "flows.actionDescription.meet.media.recording.get": "Загружает доступную вам запись встречи.",
   "flows.actionDescription.meet.media.transcript.get":
-    "Загружает расшифровку эфира или записи в виде фрагментов с метками времени или субтитров WebVTT.",
+    "Загружает расшифровку в реальном времени или по записи в виде фрагментов с метками времени или субтитров WebVTT.",
   "flows.actionDescription.meet.meeting.create": "Создаёт встречу со ссылкой для входа сейчас или позже.",
   "flows.actionDescription.meet.meeting.get": "По коду встречи находит сведения о ней и способы подключения.",
   "flows.actionDescription.meet.meeting.list":
@@ -1078,7 +1081,7 @@ export default {
     "Сохраняет параметры звука и видео, включая шумоподавление микрофона.",
   "flows.actionDescription.meet.present.get": "Показывает демонстрируемый во время звонка файл и его текущий вид.",
   "flows.actionDescription.meet.present.narrate": "Поручает ведущему агенту объяснить вслух, что сейчас показано.",
-  "flows.actionDescription.meet.present.start": "Начинает демонстрацию файла рабочей области участникам звонка.",
+  "flows.actionDescription.meet.present.start": "Начинает демонстрацию файла рабочего пространства участникам звонка.",
   "flows.actionDescription.meet.present.stop": "Останавливает демонстрацию файла, сохраняя исходное содержимое.",
   "flows.actionDescription.meet.present.view":
     "Синхронизирует перелистывание страниц, указатель, прокрутку и масштаб при показе, не изменяя файл.",
@@ -1090,7 +1093,7 @@ export default {
   "flows.actionDescription.meet.question.vote": "Ставит отметку «Нравится» вопросу или снимает её.",
   "flows.actionDescription.meet.reaction.send": "Отправляет реакцию эмодзи, которая ненадолго появляется в звонке.",
   "flows.actionDescription.meet.reaction.set": "Включает или отключает реакции эмодзи для всего звонка.",
-  "flows.actionDescription.meet.reaction.summary": "Показывает, включены ли реакции эмодзи, и сколько их отправлено.",
+  "flows.actionDescription.meet.reaction.summary": "Показывает, включены ли реакции эмодзи и сколько их отправлено.",
   "flows.actionDescription.meet.session.create":
     "Начинает звонок встречи или возвращает текущий сеанс, если звонок уже идёт.",
   "flows.actionDescription.meet.session.list": "Перечисляет звонки, состоявшиеся по одной и той же ссылке встречи.",
@@ -1107,7 +1110,7 @@ export default {
   "flows.actionDescription.minutes.summary.edit": "Изменяет один пункт личного протокола встречи.",
   "flows.actionDescription.minutes.summary.export": "Экспортирует доступный вам протокол встречи в формате Markdown.",
   "flows.actionDescription.minutes.summary.find":
-    "Находит ваш протокол или протокол организатора, которым он с вами поделился, для указанной версии.",
+    "Находит ваш протокол указанной версии или протокол, которым с вами поделился организатор.",
   "flows.actionDescription.minutes.summary.generate": "Создаёт личный протокол по расшифровке встречи.",
   "flows.actionDescription.minutes.summary.get": "Загружает доступную вам сводку встречи с цитатами.",
   "flows.actionDescription.minutes.summary.notify": "Один раз уведомляет вас о готовности протокола.",
@@ -1183,7 +1186,7 @@ export default {
   "flows.actionDescription.notifications.attention.act":
     "Выполняет действие из уведомления. Если нужна проверка, сначала откройте подробности.",
   "flows.actionDescription.notifications.attention.collapse":
-    "Возвращает нетронутое важное или обычное уведомление в центр уведомлений, оставляя его непрочитанным.",
+    "Возвращает необработанное важное или обычное уведомление в центр уведомлений, оставляя его непрочитанным.",
   "flows.actionDescription.notifications.attention.create":
     "Создаёт уведомление заданного типа и приоритета с возможностью приложить обоснование и доступные действия.",
   "flows.actionDescription.notifications.attention.digest":
@@ -1195,7 +1198,7 @@ export default {
   "flows.actionDescription.notifications.attention.kinds":
     "Показывает типы уведомлений, приоритеты по умолчанию и доступные действия для каждого приложения.",
   "flows.actionDescription.notifications.attention.list":
-    "Показывает входящие уведомления по времени с фильтрами для непрочитанных, ожидающих, выполненных и скрытых.",
+    "Показывает входящие уведомления в хронологическом порядке с фильтрами для непрочитанных, ожидающих, выполненных и скрытых.",
   "flows.actionDescription.notifications.attention.mutekind":
     "Показывает меньше оповещений указанного типа, сохраняя их в центре уведомлений.",
   "flows.actionDescription.notifications.attention.nextcard":
@@ -1212,7 +1215,7 @@ export default {
   "flows.actionDescription.notifications.attention.snooze":
     "Временно скрывает уведомление и снова напоминает в указанное время.",
   "flows.actionDescription.notifications.attention.summary":
-    "Подсчитывает ваши уведомления за сегодня: сколько пришло по часам и приложениям и сколько вас отвлекли.",
+    "Подсчитывает ваши уведомления за сегодня: сколько пришло по часам и приложениям и сколько из них вас отвлекли.",
   "flows.actionDescription.notifications.device.list":
     "Показывает телефоны, зарегистрированные для получения ваших push-уведомлений.",
   "flows.actionDescription.notifications.device.register":
@@ -1245,11 +1248,11 @@ export default {
   "flows.actionDescription.notifications.status.get":
     "Показывает подключённые службы push-уведомлений и настройки уведомлений организации.",
   "flows.actionDescription.notifications.subscription.get":
-    "Показывает настройки уведомлений о комментариях и правках указанного ресурса рабочей области.",
+    "Показывает настройки уведомлений о комментариях и правках указанного ресурса рабочего пространства.",
   "flows.actionDescription.notifications.subscription.list":
-    "Перечисляет ресурсы рабочей области, для которых вы настроили уведомления о комментариях или правках.",
+    "Перечисляет ресурсы рабочего пространства, для которых вы настроили уведомления о комментариях или правках.",
   "flows.actionDescription.notifications.subscription.set":
-    "Задаёт уровни уведомлений о комментариях и изменениях содержимого ресурса рабочей области.",
+    "Задаёт уровни уведомлений о комментариях и изменениях содержимого ресурса рабочего пространства.",
   "flows.actionDescription.office.base.read": "Загружает таблицы, поля и записи смарт-таблицы.",
   "flows.actionDescription.office.base.reshape": "Меняет структуру таблиц и полей смарт-таблицы.",
   "flows.actionDescription.office.base.write": "Добавляет или меняет записи смарт-таблицы по полям.",
@@ -1311,7 +1314,7 @@ export default {
   "flows.actionDescription.office.part.revoke":
     "Отзывает у указанных лиц или групп право на изменение защищённой части.",
   "flows.actionDescription.office.part.unprotect": "Снимает защиту с указанной части, сохраняя содержимое документа.",
-  "flows.actionDescription.office.part.update": "Изменяет название или правила защиты защищённой части.",
+  "flows.actionDescription.office.part.update": "Изменяет название защищённой части или правила её защиты.",
   "flows.actionDescription.office.presentation.generate": "Создаёт все слайды по утверждённому плану.",
   "flows.actionDescription.office.presentation.outline":
     "Готовит по инструкциям план презентации для проверки перед созданием слайдов.",
@@ -1376,15 +1379,14 @@ export default {
   "flows.actionDescription.office.template.org.list": "Показывает доступные шаблоны из библиотеки организации.",
   "flows.actionDescription.office.template.org.use": "Создаёт на Диске файл по выбранному шаблону.",
   "flows.actionDescription.office.tool.result":
-    "Проверяет состояние фоновой задачи с документом и при успешном выполнении читает результат.",
+    "Проверяет состояние фоновой задачи с документом и при успешном выполнении получает результат.",
   "flows.actionDescription.office.tool.submit":
     "Ставит фоновую операцию с документом в очередь и возвращает идентификатор задачи для получения результата.",
   "flows.actionDescription.office.version.current":
     "Читает текущую версию содержимого файла для проверки последующих изменений.",
   "flows.actionDescription.office.version.snapshot":
     "Создаёт снимок указанной прошлой версии только для чтения, не изменяя текущую версию.",
-  "flows.actionDescription.office.worktree.discard":
-    "Отбрасывает рабочую копию, которую редактируют или которая ожидает проверки.",
+  "flows.actionDescription.office.worktree.discard": "Отбрасывает редактируемую или ожидающую проверки рабочую копию.",
   "flows.actionDescription.office.worktree.get":
     "Показывает состояние, исходную версию и доступные действия для указанной рабочей копии.",
   "flows.actionDescription.office.worktree.list":
@@ -1405,7 +1407,7 @@ export default {
     "Показывает аудитории для общего доступа, настроенные администраторами.",
   "flows.actionDescription.organization.department.get": "Получает сведения об отделе по его идентификатору.",
   "flows.actionDescription.organization.department.list":
-    "Показывает иерархию отделов организации и путь к вышестоящим отделам для каждого из них.",
+    "Показывает иерархию отделов организации и цепочку вышестоящих отделов для каждого из них.",
   "flows.actionDescription.organization.department.members":
     "Показывает участников отдела и сведения об их основном и дополнительных отделах.",
   "flows.actionDescription.organization.directory.attribute.list":
@@ -1431,7 +1433,7 @@ export default {
   "flows.actionDescription.organization.group.joinrequest.list":
     "Показывает управляющим группой заявки на вступление и их статус.",
   "flows.actionDescription.organization.group.leave":
-    "Покидает группу, в которой вы состоите напрямую. Блокировка администратором может помешать выходу.",
+    "Покидает группу, в которой вы состоите напрямую. Выход из заблокированной администратором группы может быть запрещён.",
   "flows.actionDescription.organization.group.list":
     "Перечисляет группы организации по названию с указанием почтового адреса и назначения.",
   "flows.actionDescription.organization.group.member.add":
@@ -1445,11 +1447,11 @@ export default {
   "flows.actionDescription.organization.group.members.expanded":
     "Раскрывает подгруппы по уровням и собирает прямых и косвенных участников.",
   "flows.actionDescription.organization.group.moderation.decide":
-    "Определяет, можно ли опубликовать тему или ответ, ожидающие проверки.",
+    "Принимает решение о публикации темы или ответа, ожидающих проверки.",
   "flows.actionDescription.organization.group.post.create":
     "Отвечает в одобренной теме группы с соблюдением правил публикации.",
   "flows.actionDescription.organization.group.preference.update":
-    "Обновляет способ подписки на группу, отметку избранного, последнее посещение или звёздочку беседы.",
+    "Обновляет способ подписки на группу, статус избранного, отметку о последнем посещении или звёздочку беседы.",
   "flows.actionDescription.organization.group.recipients":
     "Составляет список получателей по адресу или идентификатору группы и удаляет повторяющиеся адреса.",
   "flows.actionDescription.organization.group.settings.update":
@@ -1511,7 +1513,7 @@ export default {
   "flows.actionDescription.projects.project.archive":
     "Архивирует завершённый проект и сохраняет неизменяемую запись его итогового состояния.",
   "flows.actionDescription.projects.project.bind": "Связывает файл, встречу, чат или другой ресурс с проектом.",
-  "flows.actionDescription.projects.project.create": "Создаёт проект в разрешённых организацией пределах.",
+  "flows.actionDescription.projects.project.create": "Создаёт проект в рамках правил, установленных организацией.",
   "flows.actionDescription.projects.project.digest":
     "Сводит данные о ходе проекта, открытых вопросах и рисках из доступных вам недавних обсуждений.",
   "flows.actionDescription.projects.project.get":
@@ -1533,17 +1535,16 @@ export default {
     "Предоставляет доступ к проекту выбранным участникам или указанному кругу лиц в организации.",
   "flows.actionDescription.projects.project.share.list":
     "Показывает, у каких людей, групп или отделов есть доступ к проекту.",
-  "flows.actionDescription.projects.project.share.revoke":
-    "Отзывает доступ к проекту, предоставленный указанному получателю при совместном использовании.",
+  "flows.actionDescription.projects.project.share.revoke": "Отзывает общий доступ к проекту у указанного получателя.",
   "flows.actionDescription.projects.project.transfer":
-    "Позволяет текущему владельцу передать проект указанной версии действующему участнику.",
+    "Позволяет текущему владельцу передать указанную версию проекта действующему участнику.",
   "flows.actionDescription.projects.project.unbind": "Отвязывает ресурс от проекта, сохраняя исходное содержимое.",
   "flows.actionDescription.projects.project.update": "Меняет название, краткое описание или срок проекта.",
   "flows.actionDescription.projects.project.watch.create":
     "Устанавливает напоминание по проекту на дату или при изменении файла.",
   "flows.actionDescription.projects.project.watch.dismiss": "Отключает ненужное напоминание по проекту.",
   "flows.actionDescription.projects.project.watch.evaluate":
-    "Проверяет наступившие сроки напоминаний активного проекта и перечисляет сработавшие при этой проверке напоминания.",
+    "Проверяет, какие напоминания по активному проекту наступили, и перечисляет сработавшие.",
   "flows.actionDescription.projects.project.watch.list":
     "Показывает напоминания, настроенные для отслеживания проекта.",
   "flows.actionDescription.recording.call.get": "Показывает, началась ли запись звонка, в котором вы участвуете.",
@@ -1577,7 +1578,7 @@ export default {
   "flows.actionDescription.rtc.call.list":
     "Показывает звонки, в которых вы участвовали или на которые вас приглашали, начиная с последнего.",
   "flows.actionDescription.rtc.call.ringing":
-    "Показывает действующие приглашения на входящие звонки, которые сейчас звонят у вас.",
+    "Показывает активные приглашения на звонок, по которым сейчас идёт вызов.",
   "flows.actionDescription.rtc.call.update":
     "Позволяет организатору изменить правила блокировки звонка и подключения к нему.",
   "flows.actionDescription.rtc.hand.lower":
@@ -1649,7 +1650,7 @@ export default {
   "flows.actionDescription.todos.item.dismiss":
     "Отклоняет предложенную задачу или возвращает назначенную задачу тому, кто её поручил.",
   "flows.actionDescription.todos.item.follow":
-    "Показывает или скрывает в разделе «Мои задачи» задачу другого участника пространства, сохраняя ответственного и права доступа.",
+    "Показывает или скрывает в разделе «Мои задачи» задачу другого участника рабочего пространства, сохраняя ответственного и права доступа.",
   "flows.actionDescription.todos.item.get": "Читает содержание, срок и ход выполнения задачи.",
   "flows.actionDescription.todos.item.list": "Показывает доступные вам личные и общие задачи.",
   "flows.actionDescription.todos.item.reopen":

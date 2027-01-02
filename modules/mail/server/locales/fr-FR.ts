@@ -10,7 +10,7 @@ export default {
   "mail.ai.enableWriting": "Installez les modèles d’IA et activez l’aide à la rédaction des e-mails.",
   "mail.gmail.sendAs": "Configurez les autres adresses d’expédition dans Gmail.",
   "mail.gmail.push":
-    "Tant que la messagerie est ouverte, elle relève régulièrement les nouveaux messages Gmail sans utiliser Cloud Pub/Sub.",
+    "Tant que la Messagerie est ouverte, elle relève régulièrement les nouveaux messages Gmail au lieu d’utiliser Cloud Pub/Sub.",
   "mail.gmail.manageAccounts": "Gérez les comptes Gmail auprès de Google.",
   "mail.gmail.body":
     "Gmail ne permet pas de rechercher uniquement dans le corps du message. Utilisez « Contient les mots » pour rechercher dans tout le message.",
@@ -21,14 +21,15 @@ export default {
   "mail.imap.push": "Ce serveur ne prend pas en charge IMAP IDLE. Les nouveaux messages sont relevés régulièrement.",
   "mail.imap.manageAccounts": "L’administrateur du serveur gère ces comptes.",
   "mail.imap.drafts": "Le serveur IMAP ne dispose pas de dossier Brouillons.",
-  "mail.imap.labels": "IMAP classe les messages dans des dossiers et ne prend pas en charge les libellés.",
-  "mail.imap.archive": "L’archivage nécessite IMAP MOVE et un dossier d’archives.",
+  "mail.imap.labels":
+    "IMAP classe chaque message dans un seul dossier à la fois et ne prend pas en charge les libellés.",
+  "mail.imap.archive": "L’archivage nécessite IMAP MOVE et un dossier Archive.",
   "mail.imap.trash": "La suppression nécessite IMAP MOVE et un dossier Corbeille.",
   "mail.imap.hasAttachment": "IMAP ne permet pas de filtrer les messages selon la présence de pièces jointes.",
   "mail.imap.reconnect":
     "Sélectionnez « Ajouter une autre boîte aux lettres » puis « Autre messagerie (IMAP) » pour vous reconnecter et vérifier les fonctionnalités du serveur.",
   "mail.microsoft.push":
-    "Tant que la messagerie est ouverte, elle relève régulièrement les messages sans utiliser les notifications Microsoft Graph.",
+    "Tant que la Messagerie est ouverte, elle relève régulièrement les nouveaux messages au lieu d’utiliser les notifications Microsoft Graph.",
   "mail.microsoft.manageAccounts": "Gérez les boîtes aux lettres et leur partage dans Microsoft 365.",
   "mail.microsoft.labels":
     "Microsoft 365 utilise des dossiers et des catégories. Ici, les catégories ne peuvent pas servir de libellés.",
@@ -36,8 +37,8 @@ export default {
     "L’organisation n’a pas configuré son application chez {provider}. Un administrateur peut le faire dans Administration › Applications › Messagerie.",
   "mail.accounts.disabled": "L’administrateur de votre organisation a désactivé les comptes de messagerie externes.",
   "mail.accounts.imap":
-    "L’organisation n’autorise encore aucun serveur IMAP. Un administrateur peut les indiquer dans Administration › Applications › Messagerie.",
-  "mail.accounts.providerDisabled": "L’organisation ne permet pas de connecter des boîtes mail ici.",
+    "L’organisation n’autorise encore aucun serveur IMAP. Un administrateur peut en définir dans Administration › Applications › Messagerie.",
+  "mail.accounts.providerDisabled": "L’organisation ne permet pas de connecter des boîtes aux lettres ici.",
   "mail.accounts.secrets": "Ce serveur ne conserve aucun secret chiffré.",
   "mail.delivery.gmail": "Gmail n’indique pas ce qu’il advient du message après l’avoir accepté.",
   "mail.delivery.imap": "SMTP confirme uniquement que le serveur a accepté le message, sans indiquer la suite.",
@@ -71,7 +72,7 @@ export default {
   "mail.outbound.problem.space": "L’adresse du serveur de messagerie natif ne doit contenir aucun espace.",
   "mail.outbound.problem.syntax": "L’adresse du serveur de messagerie natif est incorrecte.",
   "mail.outbound.problem.unset":
-    "L’adresse du serveur de messagerie n’est pas définie. Un administrateur peut la régler dans Administration › Applications › Messagerie.",
+    "L’adresse du serveur de messagerie n’est pas définie. Un administrateur peut la définir dans Administration › Applications › Messagerie.",
   "mail.sync.arrival": "Vous avez reçu un e-mail.",
   "mail.welcome.guide": "Lire le guide de démarrage",
   "mail.welcome.hello": "Je suis votre agent de l’espace de travail.",
@@ -80,10 +81,10 @@ export default {
   "mail.welcome.phone": "Ouvrir votre espace de travail sur votre téléphone",
   "mail.welcome.subject": "Bienvenue dans votre Open Workspace",
   "mail.welcome.work":
-    "Une fois le modèle connecté par votre administrateur, ouvrez Agent pour lire un fichier que vous importez, organiser votre semaine ou rédiger une invitation pour votre équipe.",
+    "Une fois que votre administrateur a connecté un modèle, ouvrez Agent pour lire un fichier que vous importez, planifier votre agenda de la semaine ou rédiger une invitation pour votre équipe.",
   "mail.refusal.notConnected": "Vous n’avez pas connecté la boîte aux lettres {address}.",
   "mail.refusal.gmailShared":
-    "Gmail ne répertorie pas les boîtes aux lettres partagées avec vous. Saisissez plutôt l’adresse de la boîte.",
+    "Gmail ne répertorie pas les boîtes aux lettres partagées avec vous. Saisissez plutôt l’adresse de la boîte aux lettres.",
   "mail.refusal.mailbox": "Vous n’avez pas accès à la boîte aux lettres {address}.",
   "mail.refusal.draft": "Ce message n’est pas un brouillon.",
   "mail.refusal.shared": "Il n’existe pas de boîte aux lettres partagée {address}.",

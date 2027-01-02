@@ -3,14 +3,14 @@ import type { StarterCatalog } from "../starter-catalog.ts";
 export default {
   starter: {
     overdue:
-      "Otvorená úloha je po termíne. Kontrolujte ju týždenne a osobnú úlohu vytvorte iba pri trvajúcom omeškaní.",
+      "Otvorená úloha je po termíne. Kontrolujte ju každý týždeň a osobnú úlohu vytvorte iba pri pretrvávajúcom omeškaní.",
     watchState:
-      "Externý záznam dosiahol sledovaný stav. Kontrolujte ho týždenne a osobnú úlohu vytvorte, iba ak naďalej vyžaduje pozornosť.",
+      "Externý záznam dosiahol sledovaný stav. Kontrolujte ho každý týždeň a osobnú úlohu vytvorte, iba ak naďalej vyžaduje pozornosť.",
     openFollowThrough:
-      "Následná činnosť nie je hotová. Skontrolujte ju týždenne a osobnú úlohu vytvorte, iba ak stále nie je hotová.",
+      "Následný krok nie je dokončený. Kontrolujte ho každý týždeň a osobnú úlohu vytvorte, iba ak stále nie je dokončený.",
     reviewName: "Skontrolovať prácu vyžadujúcu pozornosť",
     reviewDescription:
-      "Znalostný graf zistil omeškanie alebo sledovaný stav. Osobná úloha kontroly vznikne len pri potvrdení týždennou kontrolou.",
+      "Znalostný graf zistil omeškanie alebo sledovaný stav. Osobná úloha na kontrolu sa vytvorí iba vtedy, ak to potvrdí týždenná kontrola.",
     reviewTask: "Skontrolovať úlohy po termíne a sledované obchodné záznamy",
     reviewSchedule: "V pondelok o 9:00",
     reviewCheck: "Skontrolovať známky rizika v dostupnej práci",
@@ -39,12 +39,13 @@ export default {
     reserve: "Vyhradiť nasledujúci súkromný blok v kalendári na tieto úlohy zo stretnutia?",
     longActions: "V kroku zápisnice tohto spustenia skontrolujte všetky úlohy na tento dátum.",
     onlyYou: "Na udalosti budete iba vy.",
-    noOpening: "Počas pracovných hodín nie je voľný čas. Vyberte iný dátum v Kalendári a tu potvrďte vybavenie úlohy.",
+    noOpening:
+      "Počas pracovných hodín nie je voľný žiadny termín. Vyberte iný dátum v Kalendári a tu potvrďte vybavenie úlohy.",
     timeChanged: "Skontrolovaný čas už nie je voľný. V Kalendári vyberte iný čas a tu potvrďte vybavenie úlohy.",
     saveDraft: "Uložiť koncept bez príjemcov do tejto schránky?",
     subject: "Predmet",
     longDraft: "Skontrolujte rozhodnutia a úlohy v kroku zápisnice tohto spustenia. Koncept obsahuje ich úplné znenie.",
-    reportLink: "Prilepte odkaz na skontrolovanú verziu z úlohy zamestnanca alebo okna zdieľania správy.",
+    reportLink: "Prilepte odkaz na skontrolovanú verziu z úlohy zamestnanca alebo z okna zdieľania správy.",
     reportSender: "Interná adresa priradená agentovi organizácie.",
     reportRecipient: "E-mailová adresa príjemcu správy.",
     reportSubject: "Predmet, ktorý uvidí príjemca.",
@@ -53,7 +54,7 @@ export default {
   },
   labels: {
     summarize: {
-      name: "Zhrnúť text v dokumente",
+      name: "Zhrnúť text do dokumentu",
       description: "Pri spustení prilepte dlhší text a jeho zhrnutie sa uloží do nového dokumentu na Disku.",
       steps: ["Zadať text na spustenie", "Zhrnúť text", "Vytvoriť dokument so zhrnutím"],
     },
@@ -90,9 +91,9 @@ export default {
     "addressed-announcement": {
       name: "Skontrolovať cieľ zadaný agentovi organizácie",
       description:
-        "Umožnite zamestnancom vybrať agenta organizácie v jednom internom priestore Četu. Zodpovedný zamestnanec skontroluje odpoveď pred jej zverejnením v priestore.",
+        "Umožnite zamestnancom vybrať agenta organizácie vo vybranom internom priestore Četu. Zodpovedný zamestnanec skontroluje odpoveď pred jej zverejnením v priestore.",
       steps: [
-        "Zamestnanec vyberie agenta v jeho priestore",
+        "Zamestnanec vyberie agenta v danom priestore",
         "Pripraviť odpoveď na základe prijatej správy",
         "Pred zverejnením požiadať zodpovednú osobu o kontrolu",
       ],
@@ -106,18 +107,21 @@ export default {
     "meeting-notes-doc": {
       name: "Uložiť zápisnicu zo stretnutia ako súkromný dokument",
       description:
-        "Po dokončení zápisnice sa text s citáciami uloží na Disk a dostanete jedno upozornenie s odkazom na dokument.",
+        "Po dokončení zápisnice sa text s citáciami uloží na Disk a dostanete upozornenie s odkazom na dokument.",
       steps: [
         "Vaša súkromná zápisnica je pripravená",
         "Vytvoriť osobný dokument pre túto verziu",
-        "Dostať upozornenie, keď bude dokument dostupný",
+        "Upozorniť vás, keď bude dokument dostupný",
       ],
     },
     "meeting-action-tasks": {
       name: "Navrhnúť úlohy zo stretnutí, ktoré organizujem",
       description:
-        "Keď do zápisnice pribudnú nové alebo zmenené opatrenia, určení zamestnanci dostanú úlohy na potvrdenie. Nepriradené opatrenia dostanete vy. Každý zamestnanec sa rozhodne, či ich prijme.",
-      steps: ["Zápisnica zo stretnutia obsahuje opatrenia", "Navrhnúť každé opatrenie raz jeho vlastníkovi alebo vám"],
+        "Keď do zápisnice pribudnú nové alebo zmenené úlohy, určení zamestnanci dostanú návrh úlohy na potvrdenie. Nepriradené úlohy dostanete vy. Každý zamestnanec sa rozhodne, či ich prijme.",
+      steps: [
+        "Zápisnica zo stretnutia obsahuje úlohy na vybavenie",
+        "Navrhnúť každú úlohu zodpovednej osobe alebo vám",
+      ],
     },
     "org-database-sync": {
       name: "Synchronizovať zverejnený databázový uzol s tabuľkou (servisný účet)",
@@ -158,19 +162,19 @@ export default {
       ],
     },
     "meeting-followup-calendar": {
-      name: "Skontrolovať čas v kalendári na opatrenia zo stretnutia",
+      name: "Skontrolovať čas v kalendári na úlohy zo stretnutia",
       description:
-        "Ak má opatrenie v súkromnej zápisnici dátum, skontrolujte prvý voľný 30-minútový úsek v pracovnom čase daného dňa. Po schválení sa pridá iba do vášho kalendára bez pozvania ďalších ľudí.",
+        "Ak má úloha v súkromnej zápisnici dátum, skontrolujte prvý voľný 30-minútový blok v pracovnom čase daného dňa. Po schválení sa pridá iba do vášho kalendára bez pozvania ďalších ľudí.",
       steps: [
         "Vaša súkromná zápisnica je pripravená",
-        "Skontrolovať opatrenie, dátum a navrhnutý čas",
+        "Skontrolovať úlohu, dátum a navrhnutý čas",
         "Schváliť a vyhradiť si súkromný čas v kalendári",
       ],
     },
     "meeting-followup-mail": {
       name: "Skontrolovať následný e-mail zo stretnutia",
       description:
-        "Skontrolujte rozhodnutia a opatrenia zo súkromnej zápisnice. Po schválení sa zobrazený text uloží v osobnej schránke ako koncept bez príjemcov.",
+        "Skontrolujte rozhodnutia a úlohy zo súkromnej zápisnice. Po schválení sa zobrazený text uloží v osobnej schránke ako koncept bez príjemcov.",
       steps: [
         "Vaša súkromná zápisnica je pripravená",
         "Skontrolovať text e-mailu a cieľovú schránku",
@@ -180,11 +184,11 @@ export default {
     "meeting-report-delivery": {
       name: "Skontrolovať odoslanie správy zo stretnutia",
       description:
-        "Vyberte zdieľanú správu, adresu odosielateľa organizácie a jedného príjemcu. Určený kontrolór si pred odoslaním pozrie navrhnutý e-mail.",
+        "Vyberte zdieľanú správu, adresu odosielateľa organizácie a jedného príjemcu. Určená zodpovedná osoba si pred odoslaním pozrie navrhnutý e-mail.",
       steps: [
         "Vybrať správu a príjemcu",
         "Prečítať správu ako agent organizácie",
-        "Pred odoslaním požiadať aktuálneho kontrolóra o potvrdenie",
+        "Pred odoslaním požiadať aktuálnu zodpovednú osobu o potvrdenie",
       ],
     },
     "personal-weekly-report": {
@@ -196,7 +200,7 @@ export default {
     "personal-mail-followups": {
       name: "Nájsť e-maily, na ktoré mám reagovať",
       description:
-        "Podľa plánu vyhľadajte žiadosti, na ktoré ste neodpovedali, a svoje sľuby. V súkromí skontrolujte čakajúcu úlohu a navrhnutú odpoveď.",
+        "Podľa plánu vyhľadajte žiadosti, na ktoré ste neodpovedali, a svoje sľuby. V súkromnej konverzácii skontrolujte navrhnutú úlohu a odpoveď.",
       steps: [
         "Vybrať čas kontroly osobnej pošty",
         "Nájsť nezodpovedané žiadosti a sľuby",

@@ -1,6 +1,6 @@
 export default {
   "admin.alertText.attempts":
-    "{name} ({id}): tentativi di autenticazione non riusciti in {minutes, plural, one {# minuto} other {# minuti}}: {count, number}.",
+    "{name} ({id}) ha registrato {count, plural, one {# tentativo di autenticazione non riuscito} other {# tentativi di autenticazione non riusciti}} in {minutes, plural, one {# minuto} other {# minuti}}.",
   "admin.alertText.downloaded":
     "{name} ({id}) ha scaricato o esportato {count, number} file in {minutes, plural, one {# minuto} other {# minuti}}.",
   "admin.alertText.downloads": "Volume di download insolito ({count, number} file)",
@@ -8,14 +8,15 @@ export default {
   "admin.alertText.grant": "Privilegio di amministratore concesso",
   "admin.alertText.granted": "{actor} ha assegnato al membro {user} il ruolo «{role}» dell’organizzazione.",
   "admin.alertText.policy":
-    "{name} ({id}): tentativi di condivisione o invito esterno rifiutati dal criterio: {count, number}.",
+    "{name} ({id}): {count, plural, one {# tentativo di condivisione o invito esterno rifiutato} other {# tentativi di condivisione o invito esterno rifiutati}} dal criterio.",
   "admin.alertText.provider": "Accesso SAML tramite il fornitore {provider} non riuscito ({reason}).",
   "admin.alertText.refused": "Condivisione o invito esterno rifiutato",
   "admin.alertText.request": "{actor} ha richiesto l’esportazione {id} per l’ambito {scope}.",
   "admin.alertText.requested": "{name} ({id}) ha richiesto l’esportazione {exportId} dei dati dell’organizzazione.",
   "admin.alertText.role": "Privilegio di amministratore concesso ({role})",
   "admin.alertText.saml": "Accesso SAML 2.0 non riuscito",
-  "admin.alertText.samlFailures": "Accessi SAML non riusciti per il fornitore {provider}: {count, number}.",
+  "admin.alertText.samlFailures":
+    "{count, plural, one {Rilevato # accesso SAML non riuscito} other {Rilevati # accessi SAML non riusciti}} per il fornitore {provider}.",
   "admin.alertText.scope": "dati dell’organizzazione",
   "admin.alertText.signin": "Accessi non riusciti ripetuti ({count, number})",
   "admin.alertText.updated": "{name} ha aggiornato il membro {id} con il ruolo «{role}» dell’organizzazione.",
@@ -50,7 +51,7 @@ export default {
     "Calendari dell’organizzazione, eventi e calendari aziendali, esclusi i token di gestione degli ospiti.",
   "admin.exportSource.chat": "Chat",
   "admin.exportSource.chat.description":
-    "Spazi di chat, conversazioni di gruppo, messaggi diretti, iscrizioni e cronologia dei messaggi.",
+    "Spazi di chat, conversazioni di gruppo, messaggi diretti, membri e cronologia dei messaggi.",
   "admin.exportSource.contacts": "Contatti",
   "admin.exportSource.contacts.description":
     "Contatti della rubrica personale, etichette, altri contatti e contatti esterni condivisi nell’organizzazione.",
@@ -62,9 +63,10 @@ export default {
     "Assegnazioni delle caselle, alias email, metadati di consegna e regole di posta dell’organizzazione, senza credenziali né token.",
   "admin.exportSource.organization": "Organizzazione",
   "admin.exportSource.organization.description":
-    "Profilo dell’organizzazione, elenco dei membri, gruppi, domini verificati, domini di partner fidati e inviti, esclusi i token dei link di invito.",
+    "Profilo dell’organizzazione, elenco dei membri, gruppi, domini verificati, domini partner attendibili e inviti, esclusi i token dei link di invito.",
   "admin.incidentText.component": "Componente: {component}",
-  "admin.incidentText.correlated": "Altri segnali associati all’incidente: {count, number} ({titles}).",
+  "admin.incidentText.correlated":
+    "{count, plural, one {Correlato # altro segnale} other {Correlati # altri segnali}} all’incidente ({titles}).",
   "admin.incidentText.count": "Segnali correlati: {count, number}",
   "admin.incidentText.date": "Data prevista: {date, date, medium}",
   "admin.incidentText.days": "Giorni rimanenti: {days, number}",
@@ -72,10 +74,10 @@ export default {
   "admin.incidentText.drift": "Variazione dello schema di sincronizzazione dati rilevata ({id})",
   "admin.incidentText.failure": "Il flusso {id} è passato allo stato di errore ({code}).",
   "admin.incidentText.fallback": "Tutti i fornitori per {use} hanno restituito errori. Ora si usano solo le regole.",
-  "admin.incidentText.flow": "Errori del flusso di automazione ({id})",
+  "admin.incidentText.flow": "Flusso di automazione in errore ({id})",
   "admin.incidentText.mail": "Incidente di recapito della posta · Segnali correlati: {count, number}",
   "admin.incidentText.multiple": "Incidente operativo in {component} · Segnali correlati: {count, number}",
-  "admin.incidentText.open": "Esamina l’incidente nel centro avvisi della console di amministrazione",
+  "admin.incidentText.open": "Esamina l’incidente nel Centro avvisi della Console di amministrazione",
   "admin.incidentText.opened":
     "Aperto incidente {severity} con {count, plural, one {# segnale correlato} other {# segnali correlati}} e inoltrato a chi ha il privilegio {privilege}.",
   "admin.incidentText.paused":
@@ -88,7 +90,7 @@ export default {
     "Previsione del controllo giornaliero: il disco sarà pieno il {date, date, medium}.",
   "admin.incidentText.predicted.queue_backlog":
     "Previsione del controllo giornaliero: accumulo di attività in coda il {date, date, medium}.",
-  "admin.incidentText.predictions": "Esamina le previsioni nel centro avvisi della console di amministrazione",
+  "admin.incidentText.predictions": "Esamina le previsioni nel Centro avvisi della Console di amministrazione",
   "admin.incidentText.privilege": "Privilegio richiesto: {privilege}",
   "admin.incidentText.provider": "Servizio degradato dei fornitori di modelli per {use}",
   "admin.incidentText.reason": "Incidente AIOps {severity} in {component}",
@@ -99,14 +101,14 @@ export default {
     "Centro avvisi di sicurezza: {kind} ({count, plural, one {# evento} other {# eventi}}).",
   "admin.incidentText.stewards":
     "Aperto incidente {severity} con {count, plural, one {# segnale correlato} other {# segnali correlati}} e inoltrato a chi ha il privilegio {privilege} e a {stewards, plural, one {# responsabile} other {# responsabili}}.",
-  "admin.incidentText.task": "Attività in background spostata nella coda dei messaggi non recapitabili ({label})",
+  "admin.incidentText.task": "Attività in background spostata nella coda dead-letter ({label})",
   "admin.notify.emergencyStop.activated": "P0: arresto di emergenza dell’organizzazione attivato",
   "admin.notify.emergencyStop.activatedBody":
-    "Arresto attivato da {actor}. Motivo: {reason}. Gli avvii proattivi dell’agente dell’area di lavoro e le correzioni automatiche di AIOps sono sospesi.",
+    "Arresto attivato da {actor}. Motivo: {reason}. Gli avvii proattivi dell’Agente dello spazio di lavoro e le correzioni automatiche di AIOps sono sospesi.",
   "admin.notify.emergencyStop.lifted": "Arresto di emergenza dell’organizzazione revocato",
   "admin.notify.emergencyStop.liftNote": " ({note})",
   "admin.notify.emergencyStop.liftedBody":
-    "Arresto revocato da {actor}{note}. Possono riprendere gli avvii proattivi dell’agente dell’area di lavoro e i controlli AIOps.",
+    "Arresto revocato da {actor}{note}. Possono riprendere gli avvii proattivi dell’Agente dello spazio di lavoro e i controlli AIOps.",
   "admin.notify.incident.opened": "Incidente operativo ({severity}): {title}",
   "admin.notify.incident.openedBody":
     "L’incidente del componente {component} è stato inoltrato a chi dispone del privilegio {privilege}. Apri il Centro avvisi della Console di amministrazione per la diagnosi.",
@@ -125,7 +127,7 @@ export default {
   "admin.notify.patrol.predictionBody": "{summary}",
   "admin.notify.patrol.queue_backlog": "Previsione operativa ({severity}): accumulo di attività in coda",
   "admin.notify.patrol.queue_backlog.body": "Si prevede un accumulo di attività in coda il {date}.",
-  "admin.patrol.age": "L’ultimo backup verificato è stato completato {hours, number} h fa.",
+  "admin.patrol.age": "L’ultimo backup verificato è stato completato {hours, plural, one {# ora} other {# ore}} fa.",
   "admin.patrol.approaching": "Certificato TLS in scadenza",
   "admin.patrol.backlog": "Accumulo di attività in coda (in attesa: {queued, number}, non riuscite: {failed, number})",
   "admin.patrol.backupHeld": "Il server è in sospeso dopo il ripristino. Esegui la verifica e rimuovi il blocco.",
@@ -167,7 +169,7 @@ export default {
   "admin.patrol.prediction":
     "Il certificato TLS scade tra circa {days, plural, one {# giorno} other {# giorni}} ({date, date, medium}).",
   "admin.patrol.providerWarning": "Connessioni degradate ai fornitori di modelli di IA: {count, number}",
-  "admin.patrol.queueSummary": "Code: in attesa: {queued, number}, non riuscite: {failed, number}.",
+  "admin.patrol.queueSummary": "Code: {queued, number} in attesa, {failed, number} non riuscite.",
   "admin.patrol.queues": "Lunghezza delle code delle attività e stato dei worker",
   "admin.patrol.restore": "Server ripristinato in sospeso in attesa della verifica del backup",
   "admin.patrol.result":
@@ -181,15 +183,15 @@ export default {
   "admin.patrol.usage": "Spazio su disco utilizzato: {percent, number, ::percent scale/0.01}.",
   "admin.patrol.verify":
     "Dopo il ripristino il server si è avviato in sospeso. È necessaria la verifica di un amministratore.",
-  "admin.posture.auth.mfa.current": "Verifica in due passaggi: {step}, Chiavi di sicurezza: {keys}",
+  "admin.posture.auth.mfa.current": "Verifica in due passaggi: {step}, chiavi di sicurezza: {keys}",
   "admin.posture.auth.mfa.fail":
     "I membri possono accedere con la sola password, senza un secondo fattore di autenticazione.",
-  "admin.posture.auth.mfa.pass": "Verifica in due passaggi: {step}, Chiavi di sicurezza: {keys}.",
+  "admin.posture.auth.mfa.pass": "Verifica in due passaggi: {step}, chiavi di sicurezza: {keys}.",
   "admin.posture.auth.mfa.recommendation":
     "Richiedi a tutti i membri la verifica in due passaggi o chiavi di sicurezza fisiche per bloccare gli attacchi con credenziali sottratte e il phishing.",
   "admin.posture.auth.mfa.title": "Richiedi la verifica in due passaggi o chiavi di sicurezza fisiche",
   "admin.posture.auth.password_policy.current":
-    "Lunghezza minima: {length, number}, Controllo complessità: {strong}, riutilizzo consentito: {reuse}",
+    "Lunghezza minima: {length, number}, controllo complessità: {strong}, riutilizzo consentito: {reuse}",
   "admin.posture.auth.password_policy.fail":
     "Lunghezza minima: {length, number} caratteri (consigliati almeno 12). Controllo complessità: {strong}, riutilizzo consentito: {reuse}.",
   "admin.posture.auth.password_policy.pass":
@@ -240,7 +242,7 @@ export default {
     "Configura regole di conservazione dei dati o conservazioni a fini legali",
   "admin.posture.mail.security.current": "Antispam: {spam}, antivirus: {virus}, blocco degli eseguibili: {block}",
   "admin.posture.mail.security.fail":
-    "Protezione della posta incompleta (Antispam: {spam}, antivirus: {virus}, blocco degli eseguibili: {block}).",
+    "Protezione della posta incompleta (antispam: {spam}, antivirus: {virus}, blocco degli eseguibili: {block}).",
   "admin.posture.mail.security.pass":
     "Il filtro antispam, la scansione antivirus e il blocco degli allegati eseguibili sono attivi{domains, plural, =0 {} other { (domini verificati: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
@@ -256,14 +258,14 @@ export default {
   "admin.posture.sharing.trusted_domains.title":
     "Limita la condivisione esterna e gli inviti agli ospiti ai domini attendibili",
   "admin.posture.sharing.trusted_domains.unrestricted": "Domini esterni senza restrizioni",
-  "admin.posture.transport.https.current": "Obbligatoria: {enabled}, URL di distribuzione: {scheme}",
+  "admin.posture.transport.https.current": "HTTPS obbligatorio: {enabled}, URL di distribuzione: {scheme}",
   "admin.posture.transport.https.off": "L’organizzazione non richiede connessioni crittografate (TLS/HSTS).",
   "admin.posture.transport.https.pass": "HTTPS e HSTS sono attivi e le richieste non crittografate vengono rifiutate.",
   "admin.posture.transport.https.recommendation":
-    "Usa HTTPS per l’area di lavoro e richiedi connessioni crittografate per imporre TLS a tutti gli accessi, alle chiamate API e alle richieste SCIM.",
+    "Usa HTTPS per lo spazio di lavoro e richiedi connessioni crittografate per imporre TLS a tutti gli accessi, alle chiamate API e alle richieste SCIM.",
   "admin.posture.transport.https.title": "Richiedi connessioni HTTPS/TLS crittografate",
   "admin.posture.transport.https.url":
-    "La crittografia è obbligatoria, ma l’indirizzo dell’area di lavoro non usa HTTPS.",
+    "La crittografia è obbligatoria, ma l’indirizzo dello spazio di lavoro non usa HTTPS.",
   "admin.posture.value.anyone": "Chiunque",
   "admin.posture.value.configured": "Configurato",
   "admin.posture.value.disabled": "Disattivato",
@@ -281,11 +283,11 @@ export default {
     "Attacco con credenziali rubate, certificato IdP SAML scaduto o sessione attiva compromessa.",
   "admin.runbook.authState": "Rilevati errori di autenticazione anomali, rifiuti SSO o aumenti di privilegi sensibili.",
   "admin.runbook.backlog": "I dati dell’incidente indicano un accumulo in coda o un errore del processo di lavoro.",
-  "admin.runbook.backup": "Verifica il completamento dei backup recenti e lo stato di verifica del ripristino",
+  "admin.runbook.backup": "Controlla il completamento dei backup recenti e lo stato di verifica del ripristino",
   "admin.runbook.backupCause":
     "Destinazione di backup irraggiungibile, credenziali scadute o spazio su disco esaurito durante il dump.",
   "admin.runbook.backupFallback":
-    "Prima di riprovare, controlla le credenziali di archiviazione degli oggetti e lo spazio disponibile a destinazione.",
+    "Prima di riprovare, controlla le credenziali dell’archivio oggetti e lo spazio disponibile a destinazione.",
   "admin.runbook.backupInfo":
     "Crea subito un’istantanea di backup e ne verifica il manifesto SHA-256 senza sovrascrivere le precedenti.",
   "admin.runbook.backupRun": "Avvia un backup verificato e controlla l’integrità dell’archivio",
@@ -293,7 +295,7 @@ export default {
   "admin.runbook.backupVerify":
     "Verifica che il backup termini senza errori e che il checksum dell’archivio sia valido.",
   "admin.runbook.bounceCause":
-    "La frequenza di rimbalzo è aumentata subito dopo il peggioramento dell’autenticazione o del trasporto.",
+    "Il tasso di messaggi respinti in uscita è aumentato subito dopo il peggioramento dell’autenticazione o del trasporto.",
   "admin.runbook.bounces": "Sono aumentati i messaggi respinti o rinviati negli invii recenti.",
   "admin.runbook.breaker": "Controlla l’interruttore di protezione e lo stato recente di {name}",
   "admin.runbook.certAlert": "I dati dell’incidente correlato includono un avviso di scadenza del certificato.",
@@ -339,13 +341,13 @@ export default {
   "admin.runbook.fallbackInfo":
     "Prova la connessione difettosa al fornitore e associa il ruolo interessato al modello di riserva configurato.",
   "admin.runbook.fallbackVerify":
-    "Verifica che `models.connection.test` e le chiamate a Copilot e all’IA si concludano senza errori del fornitore.",
+    "Verifica che `models.connection.test` riesca e che le chiamate a Copilot e all’IA si completino senza errori del fornitore.",
   "admin.runbook.held":
-    "L’interruttore di protezione ha isolato {name} per proteggere i flussi dell’area di lavoro (esecuzioni sospese: {count, number}).",
+    "L’interruttore di protezione ha isolato {name} per proteggere i flussi dello spazio di lavoro (esecuzioni sospese: {count, number}).",
   "admin.runbook.isolated":
-    "L’interruttore di protezione ha isolato {name} per proteggere i flussi dell’area di lavoro.",
-  "admin.runbook.mailCause": "Verifica l’inoltro della posta in uscita o la convalida del dominio.",
-  "admin.runbook.mailDelivery": "Controlla le metriche di recapito e rimbalzo della posta in uscita",
+    "L’interruttore di protezione ha isolato {name} per proteggere i flussi dello spazio di lavoro.",
+  "admin.runbook.mailCause": "È necessario controllare l’inoltro della posta in uscita o la verifica del dominio.",
+  "admin.runbook.mailDelivery": "Controlla le metriche di recapito e dei messaggi respinti in uscita",
   "admin.runbook.mailTls": "Verifica la scadenza del certificato TLS per il trasporto della posta",
   "admin.runbook.modelCause":
     "Interruzione o limitazione dell’API del modello, chiave API revocata o spesa mensile dell’organizzazione vicina al limite.",
@@ -374,8 +376,7 @@ export default {
     "Processo di lavoro bloccato o sospeso, interruttore di un servizio a valle aperto o accumulo di attività con errori ripetuti.",
   "admin.runbook.queueState":
     "In coda: {queued, number}, nuovi tentativi: {retrying, number}, errori: {failed, number}. Ritardo in uscita: {lag, number} s.",
-  "admin.runbook.queues":
-    "Verifica la lunghezza della coda in background, i tentativi e il ritardo della posta in uscita",
+  "admin.runbook.queues": "Verifica la lunghezza della coda in background, i tentativi e il ritardo in uscita",
   "admin.runbook.recheck": "Verifica di nuovo i record DNS e DKIM del dominio e prova l’invio di posta",
   "admin.runbook.recheckFallback":
     "Controlla le regole di routing del gateway di posta e passa temporaneamente al relay SMTP di riserva.",
@@ -392,14 +393,14 @@ export default {
     "Verifica che `/workspace-api/health/ready` restituisca 200 e che tutti i nodi del cluster abbiano la stessa versione.",
   "admin.runbook.renew": "Rinnova il certificato TLS in scadenza e ricarica l’endpoint",
   "admin.runbook.renewFallback":
-    "Verifica la raggiungibilità della verifica ACME tramite DNS o HTTP. Carica manualmente un certificato sostitutivo in Amministrazione › Account › HTTPS e attendibilità dei dispositivi.",
+    "Controlla la raggiungibilità DNS/HTTP della verifica ACME e carica manualmente un certificato in Amministrazione › Account › HTTPS e attendibilità dei dispositivi.",
   "admin.runbook.renewInfo":
     "Aggiorna il certificato TLS e ricarica l’endpoint HTTPS senza riavviare le connessioni attive al database.",
   "admin.runbook.renewVerify":
     "Verifica che `admin.monitoring.health.get` segnali più di 30 giorni alla scadenza del certificato.",
   "admin.runbook.retry": "Riprova le attività recuperabili e annulla quelle bloccate da errori ripetuti",
   "admin.runbook.retryFallback":
-    "Controlla il processo di lavoro, riavvia il servizio o verifica la saturazione del pool di connessioni al database.",
+    "Controlla lo stato del worker, riavvia il servizio worker o verifica la saturazione del pool del database.",
   "admin.runbook.retryInfo":
     "Rimette in coda le attività recuperabili a intervalli crescenti e isola quelle con errori ripetuti senza perdere eventi in uscita.",
   "admin.runbook.retryVerify": "Verifica che la coda si svuoti e che il ritardo in uscita scenda sotto i 10 secondi.",
@@ -412,7 +413,7 @@ export default {
     "Verifica che il tasso di accessi non riusciti cali e che gli account interessati non abbiano sessioni attive non autorizzate.",
   "admin.runbook.rooms":
     "Stanze di collaborazione attive: {rooms, number}, partecipanti: {people, number}, socket attivi: {sockets, number}.",
-  "admin.runbook.rotate": "Sostituisci il certificato TLS per il trasporto della posta in scadenza",
+  "admin.runbook.rotate": "Sostituisci il certificato TLS in scadenza per il trasporto della posta",
   "admin.runbook.rotateFallback":
     "Carica manualmente un certificato sostitutivo in Amministrazione › Account › HTTPS e attendibilità dei dispositivi.",
   "admin.runbook.rotateInfo":
@@ -436,15 +437,16 @@ export default {
     "Schema di origine modificato, credenziali di connessione esterna scadute o limite di richieste superato.",
   "admin.runbook.syncState": "Rilevati errori di sincronizzazione o importazione nelle esecuzioni recenti.",
   "admin.runbook.tlsCause":
-    "La prossima scadenza del certificato TLS di posta causa avvisi o rifiuti durante la negoziazione STARTTLS.",
-  "admin.runbook.upgrade": "Controlla disponibilità della distribuzione, versione e sospensione dopo il ripristino",
+    "Il certificato TLS della posta in scadenza sta causando avvisi o rifiuti durante la negoziazione STARTTLS.",
+  "admin.runbook.upgrade":
+    "Controlla la disponibilità della distribuzione, la versione e la sospensione dopo il ripristino",
   "admin.runbook.upgradeCause":
-    "Verifica della migrazione non riuscita dopo l’aggiornamento, processo sospeso dopo il ripristino o versioni diverse sui nodi del cluster.",
+    "Verifica della migrazione non riuscita dopo l’aggiornamento, worker sospeso dopo il ripristino o versioni diverse sui nodi del cluster.",
   "admin.runbook.upgradeState": "I dati dell’incidente indicano un problema di aggiornamento o migrazione.",
   "admin.runbook.usage":
     "Disco utilizzato al {percent, number, ::percent scale/0.01} ({available, number} GiB disponibili).",
   "admin.runbook.valid": "Nessun certificato TLS attivo scade nei prossimi 14 giorni.",
-  "admin.runbook.version": "Versione {version} · Stato: {status} · Processo di lavoro: {worker}",
+  "admin.runbook.version": "Versione {version} · Stato: {status} · Worker: {worker}",
   "admin.stop.activated": "Stato: attivo",
   "admin.stop.by": "Attivato da: {actor}",
   "admin.stop.lifted": "Stato: revocato",

@@ -1,23 +1,25 @@
 export default {
   "admin.alertText.attempts":
-    "{name} ({id}): عدد محاولات المصادقة الفاشلة خلال {minutes, number} دقيقة: {count, number}.",
+    "سجّل {name} ({id}) {count, plural, zero {# محاولة مصادقة فاشلة} one {محاولة مصادقة فاشلة واحدة} two {محاولتَي مصادقة فاشلتين} few {# محاولات مصادقة فاشلة} many {# محاولة مصادقة فاشلة} other {# محاولة مصادقة فاشلة}} خلال {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
   "admin.alertText.downloaded":
-    "{name} ({id}): عدد الملفات التي تم تنزيلها أو تصديرها خلال {minutes, number} دقيقة: {count, number}.",
-  "admin.alertText.downloads": "حجم تنزيل غير معتاد (عدد الملفات: {count, number})",
+    "نزّل {name} ({id}) أو صدّر {count, plural, zero {# ملف} one {ملفًا واحدًا} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} خلال {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+  "admin.alertText.downloads":
+    "حجم تنزيل غير معتاد ({count, plural, zero {# ملف} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}})",
   "admin.alertText.export": "طُلب تصدير بيانات المؤسسة",
   "admin.alertText.grant": "تم منح امتياز المشرف",
   "admin.alertText.granted": "أسند {actor} دور المؤسسة «{role}» إلى العضو {user}.",
   "admin.alertText.policy":
-    "{name} ({id}): عدد محاولات المشاركة أو الدعوة الخارجية التي رفضتها السياسة: {count, number}.",
+    "رفضت السياسة {count, plural, zero {# محاولة مشاركة أو دعوة خارجية} one {محاولة مشاركة أو دعوة خارجية واحدة} two {محاولتَي مشاركة أو دعوة خارجية} few {# محاولات مشاركة أو دعوة خارجية} many {# محاولة مشاركة أو دعوة خارجية} other {# محاولة مشاركة أو دعوة خارجية}} للمستخدم {name} ({id}).",
   "admin.alertText.provider": "فشل تسجيل الدخول عبر SAML باستخدام الموفّر {provider} ({reason}).",
   "admin.alertText.refused": "رُفضت المشاركة أو الدعوة الخارجية",
   "admin.alertText.request": "طلب {actor} التصدير {id} الذي يشمل {scope}.",
   "admin.alertText.requested": "طلب {name} ({id}) تصدير بيانات المؤسسة {exportId}.",
   "admin.alertText.role": "تم منح امتياز المشرف ({role})",
   "admin.alertText.saml": "تعذّر تسجيل الدخول عبر SAML 2.0",
-  "admin.alertText.samlFailures": "عدد محاولات الدخول الفاشلة عبر SAML لدى الموفّر {provider}: {count, number}.",
+  "admin.alertText.samlFailures":
+    "تم رصد {count, plural, zero {# محاولة تسجيل دخول فاشلة} one {محاولة تسجيل دخول فاشلة واحدة} two {محاولتَي تسجيل دخول فاشلتين} few {# محاولات تسجيل دخول فاشلة} many {# محاولة تسجيل دخول فاشلة} other {# محاولة تسجيل دخول فاشلة}} عبر SAML لدى الموفّر {provider}.",
   "admin.alertText.scope": "بيانات المؤسسة",
-  "admin.alertText.signin": "محاولات دخول فاشلة متكررة ({count, number})",
+  "admin.alertText.signin": "محاولات تسجيل دخول فاشلة متكررة ({count, number})",
   "admin.alertText.updated": "حدّث {name} العضو {id} الذي يتولى دور المؤسسة «{role}».",
   "admin.explain.active": "مصدر القيمة السارية: {layer}.",
   "admin.explain.blocked":
@@ -61,20 +63,21 @@ export default {
   "admin.exportSource.organization.description":
     "ملف المؤسسة ودليل الأعضاء والمجموعات والنطاقات المثبتة ونطاقات الشركاء الموثوقين والدعوات، باستثناء رموز روابط الدعوة.",
   "admin.incidentText.component": "المكوّن: {component}",
-  "admin.incidentText.correlated": "عدد الإشارات الإضافية المرتبطة بالحادث: {count, number} ({titles}).",
+  "admin.incidentText.correlated":
+    "تم ربط {count, plural, zero {# إشارة إضافية} one {إشارة إضافية واحدة} two {إشارتين إضافيتين} few {# إشارات إضافية} many {# إشارة إضافية} other {# إشارة إضافية}} بالحادث ({titles}).",
   "admin.incidentText.count": "الإشارات المترابطة: {count, number}",
   "admin.incidentText.date": "التاريخ المتوقع: {date, date, medium}",
   "admin.incidentText.days": "الأيام المتبقية: {days, number}",
   "admin.incidentText.diagnose": "تشخيص",
   "admin.incidentText.drift": "رُصد اختلاف في مخطط مزامنة البيانات ({id})",
-  "admin.incidentText.failure": "انتقل سير العمل {id} إلى حالة الفشل ({code}).",
+  "admin.incidentText.failure": "انتقل مسار العمل {id} إلى حالة الفشل ({code}).",
   "admin.incidentText.fallback": "تعطّل جميع موفّري {use}. تم التبديل إلى وضع القواعد فقط.",
-  "admin.incidentText.flow": "تعطّل سير الأتمتة ({id})",
+  "admin.incidentText.flow": "تعطّل مسار الأتمتة ({id})",
   "admin.incidentText.mail": "حادث تسليم البريد · الإشارات المترابطة: {count, number}",
   "admin.incidentText.multiple": "حادث تشغيلي في {component} · الإشارات المترابطة: {count, number}",
   "admin.incidentText.open": "فحص الحادث في مركز تنبيهات المشرف",
   "admin.incidentText.opened":
-    "فُتح حادث {severity} بناءً على إشارات مترابطة عددها {count, number} وأُحيل إلى أصحاب امتياز {privilege}.",
+    "فُتح حادث {severity} بناءً على {count, plural, zero {# إشارة مترابطة} one {إشارة مترابطة واحدة} two {إشارتين مترابطتين} few {# إشارات مترابطة} many {# إشارة مترابطة} other {# إشارة مترابطة}} وأُحيل إلى أصحاب امتياز {privilege}.",
   "admin.incidentText.paused":
     "أُوقفت مزامنة البيانات {id} مؤقتًا لاختلاف المخطط (الأعمدة المفقودة: {missing, number}، المضافة: {added, number}).",
   "admin.incidentText.predicted.budget_exhaustion":
@@ -91,9 +94,10 @@ export default {
   "admin.incidentText.resolve": "حلّ",
   "admin.incidentText.retries": "فشلت مهمة الخلفية {id} ({label}) بعد استنفاد محاولات الإعادة.",
   "admin.incidentText.runbook": "دليل التشغيل: {skill}",
-  "admin.incidentText.security": "مركز تنبيهات الأمان: {kind} (عدد الأحداث: {count, number}).",
+  "admin.incidentText.security":
+    "مركز تنبيهات الأمان: {kind} ({count, plural, zero {# حدث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}).",
   "admin.incidentText.stewards":
-    "فُتح حادث {severity} بناءً على إشارات مترابطة عددها {count, number} وأُحيل إلى أصحاب امتياز {privilege} وإلى المشرفين المعنيين وعددهم {stewards, number}.",
+    "فُتح حادث {severity} بناءً على {count, plural, zero {# إشارة مترابطة} one {إشارة مترابطة واحدة} two {إشارتين مترابطتين} few {# إشارات مترابطة} many {# إشارة مترابطة} other {# إشارة مترابطة}} وأُحيل إلى أصحاب امتياز {privilege} وإلى {stewards, plural, zero {# مشرف معني} one {مشرف معني واحد} two {مشرفين معنيين} few {# مشرفين معنيين} many {# مشرفًا معنيًا} other {# مشرف معني}}.",
   "admin.incidentText.task": "نُقلت مهمة الخلفية إلى قائمة انتظار الرسائل المتعذّر تسليمها ({label})",
   "admin.notify.emergencyStop.activated": "P0: تم تفعيل الإيقاف الطارئ للمؤسسة",
   "admin.notify.emergencyStop.activatedBody":
@@ -119,7 +123,8 @@ export default {
   "admin.notify.patrol.predictionBody": "{summary}",
   "admin.notify.patrol.queue_backlog": "توقع تشغيلي ({severity}): تراكم المهام في قائمة الانتظار",
   "admin.notify.patrol.queue_backlog.body": "يُتوقع تراكم المهام في قائمة الانتظار بتاريخ {date}.",
-  "admin.patrol.age": "اكتملت آخر نسخة احتياطية تم التحقق منها قبل {hours, number} س.",
+  "admin.patrol.age":
+    "اكتملت آخر نسخة احتياطية تم التحقق منها {hours, plural, zero {قبل # ساعة} one {قبل ساعة واحدة} two {قبل ساعتين} few {قبل # ساعات} many {قبل # ساعة} other {قبل # ساعة}}.",
   "admin.patrol.approaching": "اقتراب انتهاء صلاحية شهادة TLS",
   "admin.patrol.backlog": "تم رصد تراكم في قائمة الانتظار (قيد الانتظار: {queued, number}، فشلت: {failed, number})",
   "admin.patrol.backupHeld": "الخادم معلّق بعد الاستعادة. أجرِ التحقق وارفع التعليق.",
@@ -132,30 +137,31 @@ export default {
   "admin.patrol.budget": "يمثّل الإنفاق الحالي على النماذج {percent, number, ::percent scale/0.01} من الميزانية الشهرية.",
   "admin.patrol.budgetAlert": "بلغ الإنفاق على النماذج {percent, number, ::percent scale/0.01} من الميزانية",
   "admin.patrol.budgetDegraded":
-    "يمثّل الإنفاق الحالي على النماذج {percent, number, ::percent scale/0.01} من الميزانية الشهرية. عدد الموفّرين الذين تراجع أداؤهم: {count, number}.",
+    "يبلغ الإنفاق الحالي على النماذج {percent, number, ::percent scale/0.01} من الميزانية الشهرية. {count, plural, zero {لم يتراجع أداء أي موفّر.} one {تراجع أداء موفّر واحد.} two {تراجع أداء موفّرين.} few {تراجع أداء # موفّرين.} many {تراجع أداء # موفّرًا.} other {تراجع أداء # موفّر.}}",
   "admin.patrol.budgetLow": "اقتراب نفاد الميزانية الشهرية للنماذج",
   "admin.patrol.budgetWarning":
     "بلغ الإنفاق على النماذج {percent, number, ::percent scale/0.01} من الميزانية. يُتوقّع نفادها {days, plural, zero {اليوم} one {خلال يوم تقريبًا} two {خلال يومين تقريبًا} few {خلال # أيام تقريبًا} many {خلال # يومًا تقريبًا} other {خلال # يوم تقريبًا}}.",
   "admin.patrol.certificates": "صلاحية شهادات TLS (أكثر من 14 يومًا)",
   "admin.patrol.date": "تنتهي صلاحية الشهادة بتاريخ {date, date, medium}.",
   "admin.patrol.days":
-    "امتلاء القرص {days, plural, zero {اليوم} one {خلال يوم تقريبًا} two {خلال يومين تقريبًا} few {خلال # أيام تقريبًا} many {خلال # يومًا تقريبًا} other {خلال # يوم تقريبًا}}",
+    "امتلاء القرص بهذا المعدل {days, plural, zero {اليوم} one {خلال يوم تقريبًا} two {خلال يومين تقريبًا} few {خلال # أيام تقريبًا} many {خلال # يومًا تقريبًا} other {خلال # يوم تقريبًا}}",
   "admin.patrol.degraded":
-    "عدد الموفّرين الذين تراجع أداؤهم: {count, number}. الإنفاق على النماذج هذا الشهر: {amount, number, ::.00} دولار أمريكي (لم يُحدَّد سقف شهري).",
+    "{count, plural, zero {لم يتراجع أداء أي موفّر نماذج} one {تراجع أداء موفّر نماذج واحد} two {تراجع أداء موفّرين للنماذج} few {تراجع أداء # موفّرين للنماذج} many {تراجع أداء # موفّرًا للنماذج} other {تراجع أداء # موفّر للنماذج}}؛ الإنفاق على النماذج هذا الشهر: {amount, number, ::.00} دولار أمريكي (لم يُحدَّد سقف للميزانية).",
   "admin.patrol.diagnosis":
-    "تعذّر تشخيص المساعد لعدم إعداد نموذج ذكاء اصطناعي. اضبط اتصالًا بنموذج في «وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته» لتفعيل التشخيص بمساعدة الذكاء الاصطناعي. تظل الفحوص المستندة إلى قواعد دليل التشغيل متاحة.",
+    "تشخيص المساعد غير متاح لعدم إعداد نموذج ذكاء اصطناعي. اضبط اتصالًا بنموذج في «الإدارة › التطبيقات › نماذج الذكاء الاصطناعي والسياسات» لتفعيل التشخيص بمساعدة الذكاء الاصطناعي؛ وتظل الفحوص المستندة إلى قواعد دليل التشغيل متاحة.",
   "admin.patrol.disk": "مساحة القرص المتاحة والنمو المتوقع",
   "admin.patrol.expiry":
     "تنتهي صلاحية شهادة TLS {days, plural, zero {اليوم} one {خلال يوم} two {خلال يومين} few {خلال # أيام} many {خلال # يومًا} other {خلال # يوم}}",
   "admin.patrol.failures":
-    "إخفاقات المزامنة أو المسارات (المسارات الفاشلة: {flows, number}، أخطاء المزامنة: {errors, number})",
-  "admin.patrol.flows": "تشغيل مسارات الأتمتة",
-  "admin.patrol.flowsFailed": "مرات تشغيل المسارات الفاشلة: {count, number}.",
-  "admin.patrol.flowsOk": "لم يتم رصد أي إخفاق في تشغيل المسارات.",
+    "إخفاقات مزامنة البيانات أو مسارات العمل (مسارات العمل الفاشلة: {flows, number}، أخطاء المزامنة: {errors, number})",
+  "admin.patrol.flows": "عمليات تشغيل مسارات العمل المؤتمتة",
+  "admin.patrol.flowsFailed":
+    "{count, plural, zero {لم يُرصد أي إخفاق في تشغيل مسارات العمل.} one {رُصدت عملية تشغيل فاشلة واحدة لمسار عمل.} two {رُصدت عمليتا تشغيل فاشلتان لمسار عمل.} few {رُصدت # عمليات تشغيل فاشلة لمسارات العمل.} many {رُصدت # عملية تشغيل فاشلة لمسارات العمل.} other {رُصدت # عملية تشغيل فاشلة لمسارات العمل.}}",
+  "admin.patrol.flowsOk": "لم يُرصد أي إخفاق في تشغيل مسارات العمل.",
   "admin.patrol.full":
     "بهذا المعدل، يُتوقّع امتلاء القرص {days, plural, zero {اليوم} one {خلال يوم تقريبًا} two {خلال يومين تقريبًا} few {خلال # أيام تقريبًا} many {خلال # يومًا تقريبًا} other {خلال # يوم تقريبًا}} ({date, date, medium}).",
   "admin.patrol.growth":
-    "المساحة المستخدمة من القرص: {percent, number, ::percent scale/0.01}. بهذا المعدل يُتوقع امتلاء القرص {days, plural, zero {اليوم} one {خلال يوم} two {خلال يومين} few {خلال # أيام} many {خلال # يومًا} other {خلال # يوم}} تقريبًا.",
+    "المساحة المستخدمة من القرص: {percent, number, ::percent scale/0.01}. بهذا المعدل، يُتوقّع امتلاء القرص {days, plural, zero {اليوم} one {خلال يوم تقريبًا} two {خلال يومين تقريبًا} few {خلال # أيام تقريبًا} many {خلال # يومًا تقريبًا} other {خلال # يوم تقريبًا}}.",
   "admin.patrol.models": "الإنفاق على موفّري النماذج مقارنة بالميزانية الشهرية",
   "admin.patrol.nearest":
     "تنتهي صلاحية أقرب شهادة TLS {days, plural, zero {اليوم} one {خلال يوم} two {خلال يومين} few {خلال # أيام} many {خلال # يومًا} other {خلال # يوم}}.",
@@ -163,8 +169,9 @@ export default {
   "admin.patrol.overdue": "تأخر التحقق من النسخة الاحتياطية ({hours, number} س)",
   "admin.patrol.prediction":
     "تنتهي صلاحية شهادة TLS {days, plural, zero {اليوم} one {خلال يوم تقريبًا} two {خلال يومين تقريبًا} few {خلال # أيام تقريبًا} many {خلال # يومًا تقريبًا} other {خلال # يوم تقريبًا}} ({date, date, medium}).",
-  "admin.patrol.providerWarning": "عدد اتصالات موفّري نماذج الذكاء الاصطناعي المتأثرة: {count, number}",
-  "admin.patrol.queueSummary": "قوائم الانتظار: قيد الانتظار: {queued, number}، فشلت: {failed, number}.",
+  "admin.patrol.providerWarning":
+    "تراجع أداء {count, plural, zero {صفر من اتصالات موفّري نماذج الذكاء الاصطناعي} one {اتصال واحد لموفّر نماذج الذكاء الاصطناعي} two {اتصالين لموفّري نماذج الذكاء الاصطناعي} few {# اتصالات لموفّري نماذج الذكاء الاصطناعي} many {# اتصالًا لموفّري نماذج الذكاء الاصطناعي} other {# اتصال لموفّري نماذج الذكاء الاصطناعي}}",
+  "admin.patrol.queueSummary": "قوائم الانتظار: {queued, number} في الانتظار، {failed, number} فاشلة.",
   "admin.patrol.queues": "طول قوائم انتظار المهام وحالة عمليات التنفيذ",
   "admin.patrol.restore": "الخادم المستعاد معلّق بانتظار التحقق من النسخة الاحتياطية",
   "admin.patrol.result":
@@ -172,13 +179,14 @@ export default {
   "admin.patrol.short":
     "تنتهي صلاحية شهادة TLS {days, plural, zero {اليوم} one {خلال يوم} two {خلال يومين} few {خلال # أيام} many {خلال # يومًا} other {خلال # يوم}} (أقل من حد 14 يومًا).",
   "admin.patrol.sync": "مسارات مزامنة البيانات واستيرادها",
-  "admin.patrol.syncFailed": "أخطاء مزامنة البيانات: {count, number}.",
+  "admin.patrol.syncFailed":
+    "{count, plural, zero {لم يُرصد أي خطأ في مزامنة البيانات.} one {رُصد خطأ واحد في مزامنة البيانات.} two {رُصد خطآن في مزامنة البيانات.} few {رُصدت # أخطاء في مزامنة البيانات.} many {رُصد # خطأً في مزامنة البيانات.} other {رُصد # خطأ في مزامنة البيانات.}}",
   "admin.patrol.syncOk": "جميع مسارات مزامنة البيانات تعمل بشكل سليم.",
   "admin.patrol.uncapped": "الإنفاق على النماذج هذا الشهر: {amount, number, ::.00} دولار أمريكي (لم يُحدَّد سقف شهري).",
   "admin.patrol.usage": "المساحة المستخدمة من القرص: {percent, number, ::percent scale/0.01}.",
   "admin.patrol.verify": "بدأ تشغيل الخادم في وضع التعليق بعد الاستعادة ويلزم أن يتحقق منه المشرف.",
   "admin.posture.auth.mfa.current": "التحقق بخطوتين: {step}، مفاتيح الأمان: {keys}",
-  "admin.posture.auth.mfa.fail": "يمكن للأعضاء تسجيل الدخول بكلمة المرور فقط دون عامل مصادقة ثانٍ.",
+  "admin.posture.auth.mfa.fail": "يمكن للأعضاء تسجيل الدخول بكلمة المرور فقط دون اشتراط عامل مصادقة ثانٍ.",
   "admin.posture.auth.mfa.pass": "التحقق بخطوتين: {step}، مفاتيح الأمان: {keys}.",
   "admin.posture.auth.mfa.recommendation":
     "ألزِم جميع الأعضاء بالتحقق بخطوتين أو بمفاتيح أمان مادية لمنع هجمات حشو بيانات الاعتماد والتصيّد الاحتيالي.",
@@ -186,15 +194,15 @@ export default {
   "admin.posture.auth.password_policy.current":
     "الحد الأدنى للطول: {length, number}، فحص القوة: {strong}، السماح بإعادة الاستخدام: {reuse}",
   "admin.posture.auth.password_policy.fail":
-    "الحد الأدنى للطول: {length, number} (يُنصح بما لا يقل عن 12 حرفًا). فحص القوة: {strong}، السماح بإعادة الاستخدام: {reuse}.",
+    "الحد الأدنى للطول: {length, plural, zero {0 حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} (يُنصح بما لا يقل عن 12 حرفًا). فحص القوة: {strong}، السماح بإعادة الاستخدام: {reuse}.",
   "admin.posture.auth.password_policy.pass":
-    "الحد الأدنى للطول: {length, number}. فحص قوة كلمة المرور مفعّل وإعادة الاستخدام ممنوعة.",
+    "الحد الأدنى للطول: {length, plural, zero {0 حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، مع تفعيل فحص قوة كلمة المرور ومنع إعادة استخدامها.",
   "admin.posture.auth.password_policy.recommendation":
-    "حدّد طول كلمة المرور بما لا يقل عن 12 حرفًا، واشترط كلمات مرور قوية وامنع إعادة استخدامها.",
+    "حدّد الحد الأدنى لطول كلمة المرور بما لا يقل عن 12 حرفًا، واشترط كلمات مرور قوية وامنع إعادة استخدامها.",
   "admin.posture.auth.password_policy.title": "تعزيز سياسة كلمات مرور المؤسسة",
   "admin.posture.auth.session_lifetime.current": "الويب: {web, number} س، التطبيقات المرتبطة: {apps, number} س",
   "admin.posture.auth.session_lifetime.fail":
-    "الويب: {web, number} س، التطبيقات المرتبطة: {apps, number} س. الحد الأقصى الموصى به هو 168 ساعة و24 ساعة على الترتيب.",
+    "مدة جلسة الويب: {web, number} س (يُوصى بـ 168 ساعة كحد أقصى)، ومدة جلسة التطبيقات المرتبطة: {apps, number} س (يُوصى بـ 24 ساعة كحد أقصى).",
   "admin.posture.auth.session_lifetime.pass":
     "تنتهي جلسات الويب بعد {web, number} س وجلسات التطبيقات المرتبطة بعد {apps, number} س.",
   "admin.posture.auth.session_lifetime.recommendation":
@@ -202,24 +210,26 @@ export default {
   "admin.posture.auth.session_lifetime.title": "تقييد مدة جلسات الويب والتطبيقات المرتبطة",
   "admin.posture.auth.sso.fail": "لم يتم تفعيل أي موفّر هوية خارجي عبر SAML 2.0 أو OIDC لهذه المؤسسة.",
   "admin.posture.auth.sso.pass":
-    "موفّرو تسجيل الدخول الموحّد (SSO) المفعّلون للمؤسسة: {count, number}{deployment, select, yes {، بالإضافة إلى OIDC للنشر} other {}}.",
+    "{count, plural, zero {لا يوجد أي موفّر تسجيل دخول موحّد (SSO) مفعّل للمؤسسة} one {تم تفعيل موفّر تسجيل دخول موحّد (SSO) واحد للمؤسسة} two {تم تفعيل موفّرَي تسجيل دخول موحّد (SSO) للمؤسسة} few {تم تفعيل # موفّري تسجيل دخول موحّد (SSO) للمؤسسة} many {تم تفعيل # موفّر تسجيل دخول موحّد (SSO) للمؤسسة} other {تم تفعيل # موفّر تسجيل دخول موحّد (SSO) للمؤسسة}}{deployment, select, yes {، بالإضافة إلى OIDC للنشر} other {}}.",
   "admin.posture.auth.sso.recommendation":
     "في إعدادات تسجيل الدخول الموحّد، اربط Okta أو Microsoft Entra ID أو Google Workspace عبر SAML 2.0 أو OIDC لإدارة دورة حياة الهويات مركزيًا.",
   "admin.posture.auth.sso.title": "إعداد تسجيل الدخول الموحّد للمؤسسة (OIDC أو SAML 2.0)",
   "admin.posture.directory.admin_hygiene.current":
     "سياسة الانضمام: {policy}، المشرفون: {admins, number}/{members, number}",
   "admin.posture.directory.admin_hygiene.excess":
-    "مشرفو المؤسسة بين الأعضاء النشطين: {admins, number} من {members, number}.",
+    "يمتلك {admins, number} من أصل {members, number} من الأعضاء النشطين صلاحيات مشرف المؤسسة.",
   "admin.posture.directory.admin_hygiene.open": "يمكن لأي حساب تمت مصادقته الانضمام تلقائيًا.",
   "admin.posture.directory.admin_hygiene.pass":
-    "سياسة الانضمام: {policy}. مشرفو المؤسسة بين الأعضاء النشطين: {admins, number} من {members, number}.",
+    "سياسة الانضمام: {policy}. المشرفون النشطون: {admins, number} من أصل {members, number} من الأعضاء النشطين.",
   "admin.posture.directory.admin_hygiene.recommendation":
     "اسمح بالانضمام بدعوة أو من نطاق تم التحقق منه فقط، واقصر أدوار مشرف المؤسسة على موظفي تقنية المعلومات المكلّفين.",
   "admin.posture.directory.admin_hygiene.title": "فرض الحد الأدنى من صلاحيات المشرفين وضبط سياسة الانضمام",
-  "admin.posture.directory.scim.current": "الرموز النشطة: {count, number}",
+  "admin.posture.directory.scim.current":
+    "{count, plural, zero {لا توجد رموز نشطة} one {رمز نشط واحد} two {رمزان نشطان} few {# رموز نشطة} many {# رمزًا نشطًا} other {# رمز نشط}}",
   "admin.posture.directory.scim.fail":
     "لا يوجد رمز نشط لتوفير الحسابات عبر SCIM 2.0 الوارد. يجب تعليق حسابات الموظفين المغادرين يدويًا.",
-  "admin.posture.directory.scim.pass": "رموز توفير الحسابات النشطة المُعدّة لنظام SCIM 2.0: {count, number}.",
+  "admin.posture.directory.scim.pass":
+    "{count, plural, zero {لم يُضبط أي رمز نشط لتوفير الحسابات عبر SCIM 2.0.} one {تم ضبط رمز نشط واحد لتوفير الحسابات عبر SCIM 2.0.} two {تم ضبط رمزَين نشطَين لتوفير الحسابات عبر SCIM 2.0.} few {تم ضبط # رموز نشطة لتوفير الحسابات عبر SCIM 2.0.} many {تم ضبط # رمزًا نشطًا لتوفير الحسابات عبر SCIM 2.0.} other {تم ضبط # رمز نشط لتوفير الحسابات عبر SCIM 2.0.}}",
   "admin.posture.directory.scim.recommendation":
     "أنشئ رمز Bearer لنظام SCIM 2.0 بنطاق محدود واربط Okta أو Microsoft Entra ID أو Google Cloud Identity لإنهاء جلسات الموظفين فور تعطيل حساباتهم.",
   "admin.posture.directory.scim.title": "أتمتة إنهاء وصول المستخدمين المغادرين عبر SCIM 2.0 الوارد",
@@ -228,14 +238,14 @@ export default {
   "admin.posture.governance.retention.pass":
     "قواعد الاحتفاظ: {rules, number}. أوامر الحفظ القانوني السارية: {holds, number}.",
   "admin.posture.governance.retention.recommendation":
-    "في «وحدة تحكم المشرف › الأمان › الاحتفاظ بالبيانات»، حدّد سياسات الاحتفاظ أو أوامر الحفظ القانوني للمؤسسة لتلبية متطلبات الامتثال والإفصاح عن الأدلة.",
+    "في «الإدارة › الأمان › الاحتفاظ بالبيانات»، حدّد سياسات الاحتفاظ أو أوامر الحفظ القانوني للمؤسسة لتلبية متطلبات الامتثال والإفصاح عن الأدلة.",
   "admin.posture.governance.retention.title": "إعداد قواعد الاحتفاظ بالبيانات أو أوامر الحفظ القانوني",
   "admin.posture.mail.security.current":
     "فلتر الرسائل غير المرغوب فيها: {spam}، فحص الفيروسات: {virus}، حظر الملفات التنفيذية: {block}",
   "admin.posture.mail.security.fail":
     "تم رصد ثغرات في حماية البريد (فلتر الرسائل غير المرغوب فيها: {spam}، فحص الفيروسات: {virus}، حظر الملفات التنفيذية: {block}).",
   "admin.posture.mail.security.pass":
-    "تم تفعيل تصفية الرسائل غير المرغوب فيها وفحص الفيروسات وحظر المرفقات التنفيذية{domains, plural, =0 {} other { (النطاقات التي تم التحقق منها: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
+    "تم تفعيل تصفية الرسائل غير المرغوب فيها وفحص الفيروسات وحظر المرفقات التنفيذية{domains, plural, =0 {} other { (النطاقات التي تم التحقق منها: DKIM {dkim, number}/#، وSPF {spf, number}/#، وDMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
     "أبقِ تصفية الرسائل غير المرغوب فيها وفحص البرامج الضارة وحظر المرفقات التنفيذية مفعّلة. تحقّق من سجلات SPF وDKIM وDMARC لكل نطاقات البريد.",
   "admin.posture.mail.security.title": "التحقق من فلاتر أمان البريد وحماية SPF/DKIM/DMARC",
@@ -245,37 +255,37 @@ export default {
   "admin.posture.sharing.trusted_domains.pass":
     "تقتصر المشاركة الخارجية على نطاقات الشركاء الموثوقة التي تم التحقق منها ({count, number}).",
   "admin.posture.sharing.trusted_domains.recommendation":
-    "فعّل نطاقات الشركاء الموثوقة لمنع تسرّب البيانات عرضًا إلى نطاقات خارجية غير معتمدة.",
+    "فعّل خيار «نطاقات الشركاء الموثوقة» لمنع تسرّب البيانات عرضًا إلى نطاقات خارجية غير معتمدة.",
   "admin.posture.sharing.trusted_domains.title": "قصر المشاركة الخارجية ودعوات الضيوف على النطاقات الموثوقة",
   "admin.posture.sharing.trusted_domains.unrestricted": "النطاقات الخارجية بلا قيود",
   "admin.posture.transport.https.current": "إلزامي: {enabled}، عنوان URL للنشر: {scheme}",
-  "admin.posture.transport.https.off": "لا تشترط المؤسسة حاليًا الاتصالات المشفّرة (TLS/HSTS).",
+  "admin.posture.transport.https.off": "لا تفرض المؤسسة حاليًا الاتصالات المشفّرة (TLS/HSTS).",
   "admin.posture.transport.https.pass": "تم تفعيل HTTPS وHSTS وتُرفض الطلبات غير المشفّرة.",
   "admin.posture.transport.https.recommendation":
-    "وفّر مساحة العمل عبر HTTPS وفعّل اشتراط الاتصالات المشفّرة لفرض TLS على جميع عمليات تسجيل الدخول واستدعاءات API وطلبات SCIM.",
+    "وفّر مساحة العمل عبر HTTPS وفعّل خيار «اشتراط الاتصالات المشفّرة» لفرض TLS على جميع عمليات تسجيل الدخول واستدعاءات API وطلبات SCIM.",
   "admin.posture.transport.https.title": "فرض اتصالات HTTPS/TLS المشفّرة",
-  "admin.posture.transport.https.url": "الاتصالات المشفّرة مطلوبة، لكن عنوان مساحة العمل لا يستخدم HTTPS.",
+  "admin.posture.transport.https.url": "خيار «اشتراط الاتصالات المشفّرة» مفعّل، لكن عنوان مساحة العمل لا يستخدم HTTPS.",
   "admin.posture.value.anyone": "أي شخص",
   "admin.posture.value.configured": "تم الضبط",
   "admin.posture.value.disabled": "غير مفعّل",
   "admin.posture.value.domain": "نطاق تم التحقق منه",
   "admin.posture.value.invitation": "بالدعوة فقط",
-  "admin.posture.value.notConfigured": "لم يتم الإعداد",
+  "admin.posture.value.notConfigured": "غير مضبوط",
   "admin.posture.value.off": "غير مفعّل",
   "admin.posture.value.on": "مفعّل",
   "admin.posture.value.optional": "اختياري",
   "admin.posture.value.required": "مطلوب",
   "admin.runbook.accepted": "لا يوجد رفض حالي لبيانات الاعتماد. تبدو المشكلة مرتبطة بالنقل أو بخدمة المصدر.",
-  "admin.runbook.auth": "فحص الارتفاع المفاجئ في محاولات الدخول الفاشلة وأخطاء SAML والجلسات النشطة",
-  "admin.runbook.authCause": "هجوم بحشو بيانات الاعتماد أو انتهاء شهادة SAML IdP أو اختراق جلسة نشطة.",
+  "admin.runbook.auth": "فحص الارتفاع المفاجئ في محاولات تسجيل الدخول الفاشلة وأخطاء SAML والجلسات النشطة",
+  "admin.runbook.authCause": "هجوم حشو بيانات الاعتماد أو انتهاء صلاحية شهادة SAML IdP أو اختراق جلسة نشطة.",
   "admin.runbook.authState": "رُصدت حالات فشل غير معتادة في المصادقة أو رفض SSO أو تصعيد امتيازات حساسة.",
   "admin.runbook.backlog": "تُظهر أدلة الحادث تراكمًا في قائمة الانتظار أو تعطل عملية المعالجة.",
-  "admin.runbook.backup": "التحقق من اكتمال النسخ الاحتياطية الأخيرة وحالة التحقق من الاستعادة",
+  "admin.runbook.backup": "فحص اكتمال النسخ الاحتياطية الأخيرة وحالة التحقق من الاستعادة",
   "admin.runbook.backupCause":
     "تعذّر الوصول إلى وجهة النسخ الاحتياطي أو انتهت صلاحية بيانات الاعتماد أو نفدت مساحة القرص أثناء التفريغ.",
   "admin.runbook.backupFallback":
     "تحقّق من بيانات اعتماد تخزين العناصر والمساحة المتاحة في وجهة النسخ الاحتياطي قبل إعادة التشغيل.",
-  "admin.runbook.backupInfo": "ينشئ لقطة احتياطية فورًا ويتحقّق من بيان SHA-256 دون الكتابة فوق اللقطات السابقة.",
+  "admin.runbook.backupInfo": "ينشئ لقطة احتياطية فورًا ويتحقّق من بيان SHA-256 دون استبدال اللقطات السابقة.",
   "admin.runbook.backupRun": "تشغيل نسخ احتياطي مع التحقق وفحص سلامة الأرشيف",
   "admin.runbook.backupState": "أظهر التحقق المجدول نسخًا احتياطية قديمة أو مفقودة أو فاشلة.",
   "admin.runbook.backupVerify": "تأكد من اكتمال النسخ الاحتياطي دون أخطاء ومن تطابق المجموع الاختباري للأرشيف.",
@@ -284,9 +294,10 @@ export default {
   "admin.runbook.breaker": "فحص قاطع الدائرة والحالة الأخيرة لـ {name}",
   "admin.runbook.certAlert": "ظهر تنبيه بانتهاء صلاحية الشهادة ضمن أدلة الحادث المرتبط.",
   "admin.runbook.certCause": "فشل التجديد التلقائي عبر ACME أو قاربت شهادة TLS المثبّتة يدويًا على الانتهاء.",
-  "admin.runbook.certCount": "عدد الشهادات التي تنتهي خلال 14 يومًا: {count, number}.",
+  "admin.runbook.certCount":
+    "{count, plural, zero {لا توجد شهادات تنتهي صلاحيتها خلال 14 يومًا.} one {تنتهي صلاحية شهادة واحدة خلال 14 يومًا.} two {تنتهي صلاحية شهادتين خلال 14 يومًا.} few {تنتهي صلاحية # شهادات خلال 14 يومًا.} many {تنتهي صلاحية # شهادة خلال 14 يومًا.} other {تنتهي صلاحية # شهادة خلال 14 يومًا.}}",
   "admin.runbook.certificate": "فحص صلاحية شهادات TLS النشطة لبروتوكول HTTPS وشبكة LAN والبوابة",
-  "admin.runbook.cleanup": "تنظيف الصادرات وعناصر المهملات المنتهية وضبط حدود التخزين",
+  "admin.runbook.cleanup": "تنظيف ملفات التصدير وعناصر المهملات المنتهية الصلاحية وضبط حدود التخزين",
   "admin.runbook.cleanupFallback": "وسّع وحدة تخزين المضيف أو اضبط مخزن عناصر متوافقًا مع S3 (`WORKSPACE_STORAGE=s3`).",
   "admin.runbook.cleanupInfo":
     "يحذف أرشيفات التصدير المؤقتة المنتهية غير المشمولة بالحفظ القانوني ويخفض حدود التخزين لكل مستخدم.",
@@ -300,9 +311,9 @@ export default {
   "admin.runbook.credential.aging_key": "مفتاح API على وشك انتهاء الصلاحية",
   "admin.runbook.credential.oauth_refresh_error": "خطأ في تحديث OAuth",
   "admin.runbook.credential.refused_signin": "تم رفض تسجيل الدخول",
-  "admin.runbook.credentialCause": "تسبّب مشكلة بيانات اعتماد الاتصال الخارجي ({issue}) حالات فشل متكرّرة.",
+  "admin.runbook.credentialCause": "تتسبّب مشكلة في بيانات اعتماد الاتصال الخارجي ({issue}) في حالات فشل متكرّرة.",
   "admin.runbook.credentialIssue":
-    "مشكلة في بيانات الاعتماد ({issue}). يجب على المسؤول عنها تحديثها في لوحة الإدارة. لا تطلب مطلقًا بيانات اعتماد مشرف خارجي.",
+    "رُصدت مشكلة في بيانات الاعتماد ({issue}). يجب على المسؤول تحديثها في الإدارة، ولا تطلب مطلقًا بيانات اعتماد مشرف خارجي.",
   "admin.runbook.credentials": "فحص مؤشرات بيانات الاعتماد والاستدعاءات الراجعة وتأخر المزامنة",
   "admin.runbook.disk": "التحقق من سعة قرص المضيف واستخدام مجموعة التخزين",
   "admin.runbook.diskCause":
@@ -319,7 +330,7 @@ export default {
   "admin.runbook.fallbackVerify":
     "تأكّد من نجاح `models.connection.test` واكتمال استدعاءات Copilot والذكاء الاصطناعي دون أخطاء من الموفّر.",
   "admin.runbook.held":
-    "عزل قاطع الدائرة {name} لحماية مسارات العمل في مساحة العمل (عمليات التشغيل المعلّقة: {count, number}).",
+    "عزل قاطع الدائرة {name} لحماية مسارات العمل في مساحة العمل ({count, plural, zero {لا توجد عمليات تشغيل معلّقة} one {عملية تشغيل واحدة معلّقة} two {عمليتا تشغيل معلّقتان} few {# عمليات تشغيل معلّقة} many {# عملية تشغيل معلّقة} other {# عملية تشغيل معلّقة}}).",
   "admin.runbook.isolated": "عزل قاطع الدائرة {name} لحماية مسارات العمل في مساحة العمل.",
   "admin.runbook.mailCause": "يلزم فحص ترحيل البريد الصادر أو التحقق من النطاق.",
   "admin.runbook.mailDelivery": "فحص بيانات تسليم البريد الصادر وارتداده",
@@ -342,13 +353,13 @@ export default {
   "admin.runbook.probeFallback":
     "اترك القاطع مفتوحًا لعزل الاستدعاءات الفاشلة وأبلغ المسؤول المعيّن بالتنسيق يدويًا مع جهة الاتصال الخارجية. لا ترسل بريدًا تلقائيًا. لا تطلب مطلقًا بيانات اعتماد مشرف خارجي.",
   "admin.runbook.probeInfo":
-    "يضع قاطع الاتصال في حالة نصف مفتوحة ويرسل طلب فحص واحدًا للقراءة فقط. إذا كان الاتصال سليمًا، يغلق القاطع ويستأنف المسارات المعلّقة. لا يصلح أنظمة خارجية ولا يراسل جهات اتصال خارجية.",
+    "يضع قاطع الاتصال في حالة نصف مفتوحة ويرسل طلب فحص واحدًا للقراءة فقط. إذا كان الاتصال سليمًا، يغلق القاطع ويستأنف مسارات العمل المعلّقة. لا يصلح أنظمة خارجية ولا يراسل جهات اتصال خارجية.",
   "admin.runbook.probeVerify":
     "تأكّد من أن automation.health.get يعرض breakerState === 'closed' وأن العمليات المعلّقة قد استؤنفت.",
   "admin.runbook.queueCause":
     "توقفت عملية المعالجة أو عُلّقت، أو فُتح قاطع دائرة خدمة تابعة، أو تراكمت مهام تتكرر أخطاؤها.",
   "admin.runbook.queueState":
-    "في الانتظار: {queued, number}، قيد الإعادة: {retrying, number}، فشلت: {failed, number}. تأخر الصادر: {lag, number} ث.",
+    "قوائم الانتظار: {queued, number} في الانتظار، {retrying, number} قيد الإعادة، {failed, number} فاشلة. تأخر الصادر: {lag, number} ث.",
   "admin.runbook.queues": "فحص طول قائمة انتظار مهام الخلفية ومحاولات الإعادة وتأخر الصادر",
   "admin.runbook.recheck": "إعادة التحقق من سجلات DNS وDKIM للنطاق واختبار إرسال البريد",
   "admin.runbook.recheckFallback": "افحص قواعد توجيه بوابة البريد وانتقل مؤقتًا إلى مرحّل SMTP الاحتياطي.",
@@ -364,7 +375,7 @@ export default {
     "تأكد من أن `/workspace-api/health/ready` يعيد 200 وأن جميع عُقد المجموعة تستخدم الإصدار نفسه.",
   "admin.runbook.renew": "تجديد شهادة TLS التي قاربت على الانتهاء وإعادة تحميل نقطة النهاية",
   "admin.runbook.renewFallback":
-    "تحقّق من إمكانية الوصول إلى تحدي ACME عبر DNS أو HTTP. حمّل شهادة بديلة يدويًا في الإدارة › الحساب › HTTPS والثقة بالأجهزة.",
+    "تحقّق من إمكانية الوصول إلى تحدي ACME عبر DNS أو HTTP، وارفع شهادة يدويًا في الإدارة › الحساب › HTTPS والثقة بالأجهزة.",
   "admin.runbook.renewInfo":
     "يجدّد شهادة TLS ويعيد تحميل نقطة نهاية HTTPS دون إعادة تشغيل اتصالات قاعدة البيانات النشطة.",
   "admin.runbook.renewVerify":
@@ -382,9 +393,9 @@ export default {
   "admin.runbook.revokeVerify":
     "تأكّد من انخفاض معدل فشل تسجيل الدخول وعدم بقاء جلسات غير مصرح بها نشطة في الحسابات المتأثرة.",
   "admin.runbook.rooms":
-    "غرف التعاون النشطة: {rooms, number}، المشاركون: {people, number}، المقابس النشطة: {sockets, number}.",
+    "غرف التعاون النشطة: {rooms, number}، المشاركون: {people, number}، الاتصالات المباشرة النشطة: {sockets, number}.",
   "admin.runbook.rotate": "استبدال شهادة TLS لنقل البريد التي قاربت على الانتهاء",
-  "admin.runbook.rotateFallback": "حمّل شهادة بديلة يدويًا في الإدارة › الحساب › HTTPS والثقة بالأجهزة.",
+  "admin.runbook.rotateFallback": "ارفع شهادة بديلة يدويًا في الإدارة › الحساب › HTTPS والثقة بالأجهزة.",
   "admin.runbook.rotateInfo":
     "يبدأ تجديد شهادة TLS لنقل البريد ويعيد تحميل شهادات خدمات الاستماع دون فقدان البريد في قائمة الانتظار.",
   "admin.runbook.rotateVerify": "تأكد من أن صلاحية شهادة TLS المجددة تتجاوز 30 يومًا ومن نجاح مصافحة STARTTLS.",
@@ -417,8 +428,9 @@ export default {
   "admin.stop.note": "ملاحظة: {note}",
   "admin.stop.open": "فتح مركز تنبيهات المشرف",
   "admin.stop.reason": "السبب: {reason}",
-  "admin.verify.breaker": "أُغلق قاطع الدائرة. مرات التشغيل المعلّقة التي استُؤنفت: {count, number}.",
-  "admin.verify.breakerOpen": "يبقى قاطع الدائرة مفتوحًا لحماية المسارات.",
+  "admin.verify.breaker":
+    "أُغلق قاطع الدائرة. {count, plural, zero {لم تُستأنف أي عملية تشغيل متوقفة مؤقتًا.} one {استُؤنفت عملية تشغيل واحدة متوقفة مؤقتًا.} two {استُؤنفت عمليتا تشغيل متوقفتان مؤقتًا.} few {استُؤنفت # عمليات تشغيل متوقفة مؤقتًا.} many {استُؤنفت # عملية تشغيل متوقفة مؤقتًا.} other {استُؤنفت # عملية تشغيل متوقفة مؤقتًا.}}",
+  "admin.verify.breakerOpen": "يبقى قاطع الدائرة مفتوحًا لحماية مسارات العمل.",
   "admin.verify.collaboration": "خدمة التعاون جاهزة وقاعدة البيانات متصلة.",
   "admin.verify.confirmed": "أكّد الفحص المباشر استعادة الخدمة. {detail}",
   "admin.verify.disk": "تعذّرت قراءة استخدام القرص.",
@@ -433,29 +445,29 @@ export default {
   "admin.verify.noSecurity": "تعذّر التحقق من أمان تسجيل الدخول.",
   "admin.verify.noSync": "بيانات حالة الأتمتة غير متاحة.",
   "admin.verify.noTls": "لم يتم العثور على شهادة TLS نشطة أو خدمة نقل بريد جاهزة.",
-  "admin.verify.notReady": "جاهز: {ready}. قاعدة البيانات متصلة: {database}.",
+  "admin.verify.notReady": "جاهز: {ready}. قاعدة البيانات: {database}.",
   "admin.verify.notVerified": "لم يؤكد الفحص بعد الإجراء استعادة الخدمة.",
   "admin.verify.paused": "أُوقف مؤقتًا بإجراء معالجة مؤكّد من AIOps",
   "admin.verify.providers": "اتصالات النماذج: {count, number}. موفّرو الخدمة ذوو الأداء المتراجع: {degraded, number}.",
   "admin.verify.queues":
-    "قائمة الانتظار: فشلت {failed, number} (سابقًا {before, number})، قيد الانتظار {queued, number}، تأخّر الإرسال {lag, number} ث. عملية التنفيذ: {worker}.",
+    "قائمة الانتظار: {failed, number} فاشلة (كانت {before, number})، {queued, number} قيد الانتظار، تأخر الصادر {lag, number} ث. عملية المعالجة: {worker}.",
   "admin.verify.recommend": "{summary} الخطوة التالية الموصى بها: {next}",
   "admin.verify.risk":
-    "فحوص الأمان عالية الخطورة التي ما زالت تتطلب إجراءً: {count, number}. طبّق سياسة تسجيل دخول مخصّصة أو فعّل الإيقاف الطارئ.",
+    "{count, plural, zero {لا توجد فحوص أمان عالية الخطورة تتطلب إجراءً.} one {ما زال فحص أمان واحد عالي الخطورة يتطلب إجراءً.} two {ما زال فحصا أمان عاليا الخطورة يتطلبان إجراءً.} few {ما زالت # فحوص أمان عالية الخطورة تتطلب إجراءً.} many {ما زال # فحص أمان عالي الخطورة يتطلب إجراءً.} other {ما زال # فحص أمان عالي الخطورة يتطلب إجراءً.}} طبّق سياسة تسجيل دخول مخصّصة أو فعّل الإيقاف الطارئ.",
   "admin.verify.secure": "لا تحتاج أي فحوص عالية الخطورة لتسجيل الدخول إلى إجراء.",
   "admin.verify.sender":
     "خدمة الإرسال جاهزة. أُضيفت رسالة الاختبار إلى قائمة الانتظار ولا تنتهي صلاحية أي شهادة TLS خلال 14 يومًا.",
   "admin.verify.senderReady": "خدمة الإرسال جاهزة.",
   "admin.verify.senderUnavailable": "خدمة الإرسال غير جاهزة.",
-  "admin.verify.sync": "المسارات الفاشلة: {failed, number}. أخطاء المزامنة: {errors, number}.",
+  "admin.verify.sync": "مسارات العمل الفاشلة: {failed, number}. أخطاء المزامنة: {errors, number}.",
   "admin.verify.testFail": "فشل التحقق بعد الإجراء (فحص تجريبي): {check}",
   "admin.verify.testPass": "نجح التحقق بعد الإجراء (فحص تجريبي): {check}",
   "admin.verify.tls": "جميع شهادات TLS المراقبة صالحة لأكثر من 14 يومًا.",
   "admin.verify.unconfirmed": "لم يؤكّد الفحص المباشر استعادة الخدمة. {detail}",
   "admin.verify.unknown": "غير معروف",
-  "admin.verify.upgrade": "إصدار الخادم: {version}. جاهز: {ready}. عملية التنفيذ: {worker}.",
+  "admin.verify.upgrade": "إصدار الخادم: {version}. جاهز: {ready}. عملية المعالجة: {worker}.",
   "admin.verify.via": "نُفّذت خطوة المعالجة المؤكدة «{title}» عبر {capability}{note}.",
   "admin.verify.yes": "نعم",
   "admin.refusal.step": "هذه الخطوة ليست ضمن خطة هذه الحادثة. شغّل التشخيص مرة أخرى.",
-  "admin.refusal.image": "لم تعد هذه الصورة متاحة. حمّلها مرة أخرى.",
+  "admin.refusal.image": "لم تعد هذه الصورة متاحة. ارفعها مرة أخرى.",
 };

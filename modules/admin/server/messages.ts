@@ -308,7 +308,7 @@ export default {
   "admin.patrol.backupStale": "Last verified backup is {hours, number}h old (exceeds 24h target).",
   "admin.patrol.restore": "Restored server held awaiting backup verification",
   "admin.patrol.overdue": "Backup verification overdue ({hours, number}h)",
-  "admin.patrol.verify": "Server started held after restore and requires administrator verification.",
+  "admin.patrol.verify": "Server started in a held state after restore and requires administrator verification.",
   "admin.patrol.age": "Last verified backup completed {hours, number} hours ago.",
   "admin.patrol.certificates": "TLS certificate expiry (> 14 days)",
   "admin.patrol.noCert": "No local TLS certificate files monitored on this node.",

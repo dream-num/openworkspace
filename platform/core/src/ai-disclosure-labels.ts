@@ -54,7 +54,7 @@ const labels: Record<string, DisclosureLabels> = {
     badge: "AI",
     secretary: "AI",
     assistant: "AI アシスタント",
-    named: "こんにちは。この会議の AI アシスタントの {name} です。",
+    named: "こんにちは。この会議の AI アシスタント、{name} です。",
     anonymous: "こんにちは。この会議の AI アシスタントです。",
   },
   "ko-KR": {
@@ -125,9 +125,9 @@ const labels: Record<string, DisclosureLabels> = {
     contains: "Содержит материалы, созданные ИИ",
     badge: "ИИ",
     secretary: "ИИ",
-    assistant: "ИИ-помощник",
-    named: "Здравствуйте, я {name}, ИИ-помощник на этой встрече.",
-    anonymous: "Здравствуйте, я ИИ-помощник на этой встрече.",
+    assistant: "ИИ-ассистент",
+    named: "Здравствуйте, я {name}, ИИ-ассистент на этой встрече.",
+    anonymous: "Здравствуйте, я ИИ-ассистент на этой встрече.",
   },
   "pl-PL": {
     generated: "Wygenerowane przez AI",

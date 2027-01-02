@@ -18,16 +18,16 @@ export default {
   },
   "ja-JP": {
     "calendar.scheduling": {
-      name: "カレンダーの日程調整の提案",
+      name: "カレンダーの日程調整アシスタント",
       description:
-        "個別・グループ会議の設定や変更時に時間帯、会議室、下書きを提案します。モデルには共通の空き時間、部屋の定員、場所別の匿名集計人数、依頼内容だけを送信します。",
+        "1 対 1 や複数人の会議の設定や変更時に、候補の時間帯、会議室、下書きを提案します。モデルには共通の空き時間、会議室の定員、場所別の匿名人数、依頼内容のみを送信します。",
     },
   },
   "ko-KR": {
     "calendar.scheduling": {
       name: "캘린더 일정 추천",
       description:
-        "일대일 또는 그룹 회의를 예약하거나 변경할 때 시간, 회의실, 초안을 추천합니다. 모두가 가능한 시간, 회의실 정원, 장소별 익명 인원수, 요청자의 요청만 모델로 보냅니다.",
+        "일대일 또는 그룹 회의를 예약하거나 변경할 때 시간, 회의실, 초안을 추천합니다. 모두가 가능한 시간, 회의실 정원, 장소별 익명 인원수, 사용자의 요청만 모델로 보냅니다.",
     },
   },
   "fr-FR": {
@@ -48,7 +48,7 @@ export default {
     "calendar.scheduling": {
       name: "Sugerencias de programación del calendario",
       description:
-        "Sugiere horarios, salas y borradores al programar o cambiar reuniones individuales o de grupo. Solo envía al modelo los huecos comunes, los aforos, los recuentos anónimos por ubicación y la solicitud.",
+        "Sugiere horarios, salas y borradores al programar o cambiar reuniones individuales o de grupo. Solo envía al modelo los huecos comunes, el aforo de las salas, los recuentos anónimos por ubicación y la solicitud del usuario.",
     },
   },
   "ca-ES": {
@@ -62,21 +62,21 @@ export default {
     "calendar.scheduling": {
       name: "Suggerimenti di pianificazione nel calendario",
       description:
-        "Suggerisce orari, sale e bozze per fissare o spostare incontri individuali o di gruppo. Al modello arrivano solo le disponibilità comuni, le capienze, i conteggi anonimi per sede e la richiesta.",
+        "Suggerisce orari, sale e bozze per pianificare o riprogrammare riunioni individuali o di gruppo. Al modello vengono inviati solo le fasce libere comuni, la capienza delle sale, i conteggi anonimi per sede e la richiesta dell’utente.",
     },
   },
   "pt-BR": {
     "calendar.scheduling": {
-      name: "Sugestões de agendamento no Calendário",
+      name: "Sugestões de agendamento na Agenda",
       description:
-        "Sugere horários, salas e rascunhos para agendar ou remarcar reuniões individuais ou em grupo. Envia ao modelo apenas horários livres em comum, lotação das salas, contagens anônimas por local e a solicitação.",
+        "Sugere horários, salas e rascunhos para agendar ou remarcar reuniões individuais ou em grupo. Envia ao modelo apenas horários livres em comum, capacidade das salas, contagens anônimas por local e a solicitação do usuário.",
     },
   },
   "ru-RU": {
     "calendar.scheduling": {
       name: "Предложения по планированию в Календаре",
       description:
-        "Предлагает время, комнаты и черновики при создании или переносе личных и групповых встреч. Модель получает только общие окна, вместимость комнат, обезличенное число людей по местам и запрос.",
+        "Предлагает время, переговорные и черновики при планировании или переносе личных и групповых встреч. Модель получает только общие свободные интервалы, вместимость переговорных, обезличенное количество участников по локациям и запрос пользователя.",
     },
   },
   "pl-PL": {
@@ -90,35 +90,35 @@ export default {
     "calendar.scheduling": {
       name: "Návrhy plánovania v kalendári",
       description:
-        "Navrhuje časy, miestnosti a koncepty pri plánovaní alebo presúvaní osobných a skupinových stretnutí. Model dostane iba spoločné voľné termíny, kapacity miestností, anonymné počty osôb podľa miesta a požiadavku.",
+        "Navrhuje časy, miestnosti a koncepty pri plánovaní alebo presúvaní osobných a skupinových stretnutí. Model dostane iba spoločné voľné termíny, kapacity miestností, anonymné počty osôb podľa miesta a požiadavku používateľa.",
     },
   },
   "id-ID": {
     "calendar.scheduling": {
       name: "Saran penjadwalan di Kalender",
       description:
-        "Menyarankan waktu, ruang, dan draf saat menjadwalkan atau memindahkan rapat pribadi atau grup. Model hanya menerima waktu luang bersama, kapasitas ruang, jumlah orang anonim per lokasi, dan permintaan pengguna.",
+        "Menyarankan waktu, ruangan, dan draf saat menjadwalkan atau menjadwalkan ulang rapat empat mata atau grup. Model hanya menerima waktu luang bersama, kapasitas ruangan, jumlah orang anonim per lokasi, dan permintaan pengguna.",
     },
   },
   "vi-VN": {
     "calendar.scheduling": {
       name: "Đề xuất lịch họp trong Lịch",
       description:
-        "Đề xuất giờ, phòng và bản nháp khi lên lịch hoặc đổi lịch họp riêng hay họp nhóm. Mô hình chỉ nhận khung giờ cùng rảnh, sức chứa phòng, số người ẩn danh theo địa điểm và yêu cầu của người dùng.",
+        "Đề xuất khung giờ, phòng họp và bản nháp khi lên lịch hoặc đổi lịch họp 1:1 hay họp nhóm. Mô hình chỉ nhận khung giờ rảnh chung, sức chứa phòng họp, số người ẩn danh theo địa điểm và yêu cầu của người dùng.",
     },
   },
   "ar-SA": {
     "calendar.scheduling": {
-      name: "اقتراحات الجدولة في التقويم",
+      name: "مساعد الجدولة الذكي في التقويم",
       description:
-        "يقترح أوقاتًا وغرفًا ومسودات عند جدولة الاجتماعات الثنائية والجماعية أو تغيير مواعيدها. لا يتلقى النموذج سوى فترات التفرغ المشتركة وسعات الغرف وأعداد الأشخاص المجهولة حسب الموقع والطلب.",
+        "يقترح أوقاتًا وقاعات ومسودات عند جدولة الاجتماعات الثنائية والجماعية أو إعادة جدولتها. لا يُرسل إلى النموذج سوى فترات التفرغ المشتركة، وسعات القاعات، وأعداد الأشخاص دون كشف هوياتهم حسب كل موقع، وطلب المستخدم.",
     },
   },
   "fa-IR": {
     "calendar.scheduling": {
       name: "پیشنهادهای زمان‌بندی در تقویم",
       description:
-        "برای تعیین یا تغییر زمان جلسات دونفره یا گروهی، زمان، اتاق و پیش‌نویس پیشنهاد می‌دهد. فقط زمان‌های آزاد مشترک، ظرفیت اتاق‌ها، شمار ناشناس افراد هر مکان و درخواست کاربر به مدل می‌رسد.",
+        "برای تعیین یا تغییر زمان جلسه‌های دونفره یا گروهی، زمان، اتاق و پیش‌نویس پیشنهاد می‌دهد. فقط زمان‌های آزاد مشترک، ظرفیت اتاق‌ها، شمار ناشناس افراد هر مکان و درخواست کاربر به مدل ارسال می‌شود.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

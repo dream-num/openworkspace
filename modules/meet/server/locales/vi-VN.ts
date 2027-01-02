@@ -1,15 +1,14 @@
 export default {
   "meet.answer.withheld": "Tôi không thể trả lời câu hỏi đó ở đây.",
-  "meet.guestMail.instructions":
-    "Mở đường liên kết rồi nhập tên hiển thị và mật mã để tham gia mà không cần đăng nhập.",
+  "meet.guestMail.instructions": "Mở liên kết rồi nhập tên hiển thị và mật mã để tham gia mà không cần đăng nhập.",
   "meet.guestMail.passcode": "Mật mã cuộc họp: {password}",
   "meet.guestMail.title": "Lời mời họp",
   "meet.minutesPost.accepted": "đã chấp nhận trong cuộc họp",
   "meet.minutesPost.actions": "Việc cần làm:",
   "meet.minutesPost.decisions": "Quyết định:",
-  "meet.minutesPost.parked": "Nội dung tạm hoãn:",
+  "meet.minutesPost.parked": "Mục tạm gác:",
   "meet.minutesPost.questions": "Câu hỏi còn bỏ ngỏ:",
-  "meet.minutesPost.ready": "Biên bản cuộc họp đã có ở bên dưới.",
+  "meet.minutesPost.ready": "Biên bản cuộc họp đã sẵn sàng ở bên dưới.",
   "meet.minutesPost.recap": "Tóm tắt của {name}: {title}",
   "meet.minutesAccess.transcript": "Biên bản và bản chép lời · {title}",
   "meet.minutesAccess.replay": "Biên bản, bản chép lời và bản ghi · {title}",
@@ -35,5 +34,6 @@ export default {
   "meet.assist.empty": "Chưa có ai nói hoặc viết gì trong cuộc họp này.",
   "meet.assist.noActions": "Cho đến nay chưa có ai nhận việc trong cuộc họp này.",
   "meet.assist.noQuestions": "Cho đến nay chưa có câu hỏi nào còn bỏ ngỏ trong cuộc họp này.",
-  "meet.assist.unknown": "Những gì đã nói, tin nhắn và các tệp bạn có thể mở đều không trả lời được câu hỏi này.",
+  "meet.assist.unknown":
+    "Những gì đã nói, tin nhắn và các tệp cuộc họp bạn có thể mở đều không trả lời được câu hỏi này.",
 };

@@ -75,7 +75,7 @@ test("a spreadsheet made by a CSV import says how the file was read (GAT-20)", a
   await saved(page);
   const dialog = await openSettings(page);
   await expect(dialog.getByRole("note")).toHaveText(
-    "Imported from a CSV file read as utf-8, fields split at ;, decimals after ,, dates in the order DMY.",
+    "Imported from a CSV file with utf-8 encoding, ; delimiter, , decimal separator, and DMY date order.",
   );
   // The code keeps its leading zeros and the amount is a number.
   expect((await tool(request, "office_sheet_read", { id: imported.file.id })).values[1]).toEqual([

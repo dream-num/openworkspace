@@ -24,7 +24,7 @@ export default {
   "images.change.unread": "無法讀取圖片，請再試一次。",
   "images.change.unusable": "無法使用模型的回應，因此未套用更改。請再試一次。",
   "images.import.animated": "這裡無法編輯動態圖片，因為只能保留第一幀。",
-  "images.import.bytes": "未連線至工作區伺服器時，只能編輯大小在 24 MB 以內的圖片。",
+  "images.import.bytes": "未連接至工作區伺服器時，只能編輯大小在 24 MB 以內的圖片。",
   "images.import.decode": "無法讀取這張圖片。",
   "images.import.heic":
     "此工作區沒有 HEIC 圖片讀取工具。管理員可以加入工具，你也可以將圖片儲存為 JPEG 或 PNG 後再上載。",
@@ -57,7 +57,7 @@ export default {
   "images.menu.view": "檢視",
   "images.menu.view.fullscreen": "全螢幕",
   "images.menu.view.zoom": "縮放",
-  "images.picture": "{name}，圖片目前的模樣",
+  "images.picture": "{name}，目前顯示的圖片",
   "images.text.apply": "套用",
   "images.text.find": "圖片中的文字",
   "images.text.find.empty": "留空即可加入文字",

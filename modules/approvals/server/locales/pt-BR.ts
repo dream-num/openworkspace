@@ -105,7 +105,7 @@ export default {
   "approvals.error.unpublished": "Só é possível enviar solicitações com modelos de aprovação publicados.",
   "approvals.error.audience": "Você não faz parte dos solicitantes autorizados para este modelo.",
   "approvals.error.paused":
-    "Seu agente pessoal do espaço de trabalho está pausado ou inativo e não pode decidir sobre pedidos de aprovação.",
+    "Seu Agente do espaço de trabalho pessoal está pausado ou inativo e não pode decidir sobre solicitações de aprovação.",
   "approvals.error.adHoc": "Agentes não podem decidir aprovações avulsas sem delegação explícita para o modelo.",
   "approvals.error.expired": "Sua delegação de aprovação ao agente para este modelo expirou.",
   "approvals.error.agent": "Sua delegação explícita de aprovação não inclui este agente.",
@@ -136,12 +136,12 @@ export default {
     "Informe o ID do arquivo da tabela inteligente de relatórios (baseFileId) ou vincule-o antes ao modelo.",
   "approvals.error.office": "A sincronização de relatórios de tabelas inteligentes exige o módulo Office.",
   "approvals.error.away":
-    "A delegação por ausência deve ser configurada pela própria pessoa. Agentes não podem fazê-lo.",
+    "A delegação por ausência deve ser configurada pela própria pessoa. Agentes não podem fazer isso.",
   "approvals.error.delegateSelf": "Você não pode delegar aprovações a si mesmo.",
   "approvals.error.delegateMember": "O substituto deve ser membro ativo da organização e não pode ser convidado.",
   "approvals.error.delegateDate": "Na delegação, endsAt deve ser posterior a startsAt.",
   "approvals.error.delegateAgent":
-    "A delegação de aprovações a agentes deve ser configurada pela própria pessoa. Agentes não podem fazê-lo.",
+    "A delegação de aprovações a agentes deve ser configurada pela própria pessoa. Agentes não podem fazer isso.",
   "approvals.error.maxAmount": "Na delegação ao agente, maxAmount deve ser um número finito não negativo.",
   "approvals.error.retention":
     "Serviço de retenção e preservação legal indisponível. A exclusão definitiva dos registros de aprovação foi recusada.",
@@ -202,7 +202,7 @@ export default {
   "approvals.route.manager": "{step} (gestor de nível {level})",
   "approvals.route.limit":
     "Limite de aprovação de {amount} {currency} ({covers, select, yes {cobre} other {inferior a}} {required} {unit})",
-  "approvals.route.escalate": "Sem limite DoA atribuído. Escalonamento para {required} {unit}",
+  "approvals.route.escalate": "Sem limite DoA atribuído. Encaminhando {required} {unit} para o próximo nível.",
   "approvals.route.authority": "{role} (autoridade DoA)",
   "approvals.route.roleCovers": "O limite da função DoA de {amount} {currency} cobre {required} {unit}",
   "approvals.route.compare":
@@ -230,7 +230,7 @@ export default {
   "approvals.route.fallback": "A etapa “{step}” usou a rota alternativa por falta de aprovador direto.",
   "approvals.route.unresolved":
     "Mesmo pela rota alternativa, “{step}” não encontrou aprovador qualificado além do solicitante.",
-  "approvals.route.duplicate": "Aprovação automática possível: o aprovador já consta de uma etapa anterior",
+  "approvals.route.duplicate": "Aprovação automática possível: o aprovador já consta em uma etapa anterior",
   "approvals.route.fallbackStep": "Rota alternativa de aprovação",
   "approvals.route.rerouted":
     "Todas as etapas foram ignoradas. Encaminhado a um aprovador alternativo diferente do solicitante.",
@@ -258,16 +258,16 @@ export default {
     "O assistente pode resumir e enviar lembretes. Aprovar ou recusar continua sendo uma decisão pessoal, salvo delegação explícita para este modelo.",
   "approvals.summary.status.pending": "Pendente",
   "approvals.summary.status.returned": "Devolvida",
-  "approvals.summary.status.approved": "aprovou",
-  "approvals.summary.status.declined": "Recusado",
+  "approvals.summary.status.approved": "Aprovada",
+  "approvals.summary.status.declined": "Recusada",
   "approvals.summary.status.withdrawn": "Retirada",
-  "approvals.summary.status.expired": "Expirado",
+  "approvals.summary.status.expired": "Expirada",
   "approvals.notify.report": "{name} · Solicitações: {total}, pendentes: {pending}, em atraso: {overdue}",
   "approvals.notify.assigned": "Aprovação necessária: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Você recebeu uma cópia da solicitação de aprovação: {title}",
   "approvals.notify.completed":
-    "Solicitação: {outcome, select, approved {aprovada} declined {recusada} returned {devolvida} expired {expirada} withdrawn {retirada} other {processada}} · {title}",
+    "Solicitação {outcome, select, approved {aprovada} declined {recusada} returned {devolvida} expired {expirada} withdrawn {retirada} other {atualizada}}: {title}",
   "approvals.notify.returned": "Alterações solicitadas na aprovação: {title}",
   "approvals.notify.reminder": "Lembrete: “{title}” ({step}) aguarda sua aprovação",
 };

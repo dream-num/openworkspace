@@ -5,14 +5,14 @@ export default {
   "zh-TW": {
     "approvals.drafts": {
       name: "草擬簽核流程",
-      description: "傳送目標、範本名稱、欄位與審核規則以草擬變更，不會發佈。",
+      description: "根據使用者需求、範本名稱、欄位與簽核規則擬定修改建議，由維護者審閱後發布。",
       off: "組織尚未啟用簽核流程草擬功能。請聯絡管理員在「AI 模型與政策」中啟用。",
     },
   },
   "zh-HK": {
     "approvals.drafts": {
       name: "草擬審批流程",
-      description: "傳送目標、範本名稱、欄位及審批規則以草擬變更，不會發佈。",
+      description: "根據用戶需求、範本名稱、欄位及審批規則草擬修改建議，由維護者審閱後發佈。",
       off: "機構尚未啟用審批流程草擬功能。請聯絡管理員在「AI 模型及政策」中啟用。",
     },
   },
@@ -20,14 +20,14 @@ export default {
     "approvals.drafts": {
       name: "承認ワークフローの下書き",
       description: "目的、テンプレート名、項目、承認者のルールを送信して変更案を作成します。公開は行いません。",
-      off: "組織で承認ワークフローの下書きが無効です。管理者に［AI モデルとポリシー］で有効にするよう依頼してください。",
+      off: "組織で承認ワークフローの下書きが無効です。管理者に「AI モデルとポリシー」で有効にするよう依頼してください。",
     },
   },
   "ko-KR": {
     "approvals.drafts": {
       name: "승인 워크플로 초안 작성",
-      description: "목표, 템플릿 이름, 필드, 검토자 규칙을 전송하여 변경 초안을 만듭니다. 게시하지 않습니다.",
-      off: "조직에서 승인 워크플로 초안 작성을 사용 설정하지 않았습니다. 관리자에게 AI 모델 및 정책에서 사용 설정하도록 요청하세요.",
+      description: "목표, 템플릿 이름, 필드, 검토자 규칙을 전달해 변경 초안을 작성합니다. 바로 게시되지는 않습니다.",
+      off: "이 조직에서는 승인 워크플로 초안 작성이 사용 설정되어 있지 않습니다. 관리자에게 AI 모델 및 정책에서 사용 설정해 달라고 요청하세요.",
     },
   },
   "fr-FR": {
@@ -43,7 +43,7 @@ export default {
       name: "Genehmigungsabläufe entwerfen",
       description:
         "Sendet Ziel, Vorlagenname, Felder und Prüfregeln, um Änderungen zu entwerfen. Veröffentlicht sie nicht.",
-      off: "Ihre Organisation hat Entwürfe für Genehmigungsabläufe nicht aktiviert. Bitten Sie die Administration, sie unter „KI-Modelle und Richtlinien“ zu aktivieren.",
+      off: "Entwürfe für Genehmigungsabläufe sind in Ihrer Organisation nicht aktiviert. Bitten Sie die Administration, diese unter „KI-Modelle und Richtlinien“ zu aktivieren.",
     },
   },
   "es-ES": {
@@ -81,23 +81,25 @@ export default {
   "ru-RU": {
     "approvals.drafts": {
       name: "Черновики процессов согласования",
-      description: "Отправляет цель, имя шаблона, поля и правила проверки для подготовки изменений. Не публикует их.",
+      description:
+        "Отправляет цель, название шаблона, поля и правила проверки для подготовки изменений. Не публикует их.",
       off: "В организации отключены черновики процессов согласования. Попросите администратора включить их в разделе «Модели и политики ИИ».",
     },
   },
   "pl-PL": {
     "approvals.drafts": {
-      name: "Szkice procesów zatwierdzania",
+      name: "Projektowanie procesów zatwierdzeń przez AI",
       description:
-        "Wysyła cel, nazwę szablonu, pola i reguły weryfikacji, aby przygotować zmiany bez ich publikowania.",
-      off: "Organizacja nie włączyła szkiców procesów zatwierdzania. Poproś administratora o włączenie ich w sekcji Modele i zasady AI.",
+        "Przygotowuje propozycje zmian na podstawie wymagań, nazwy szablonu, pól i reguł zatwierdzania do sprawdzenia przed publikacją.",
+      off: "Organizacja nie włączyła projektowania procesów zatwierdzeń. Poproś administratora o włączenie tej funkcji w sekcji Modele i zasady AI.",
     },
   },
   "sk-SK": {
     "approvals.drafts": {
       name: "Návrhy schvaľovacích postupov",
-      description: "Odošle cieľ, názov šablóny, polia a pravidlá kontroly na prípravu zmien bez zverejnenia.",
-      off: "Organizácia nezapla návrhy schvaľovacích postupov. Požiadajte správcu o zapnutie v časti Modely a pravidlá AI.",
+      description:
+        "Pripraví návrhy úprav podľa požiadaviek používateľa, názvu šablóny, polí a pravidiel schvaľovania, ktoré správca pred publikovaním skontroluje.",
+      off: "Organizácia nemá zapnuté návrhy schvaľovacích postupov. Požiadajte správcu o ich zapnutie v časti Modely a pravidlá AI.",
     },
   },
   "id-ID": {
@@ -111,8 +113,9 @@ export default {
   "vi-VN": {
     "approvals.drafts": {
       name: "Soạn quy trình phê duyệt",
-      description: "Gửi mục tiêu, tên mẫu, các trường và quy tắc xét duyệt để soạn thay đổi mà không xuất bản.",
-      off: "Tổ chức của bạn chưa bật tính năng soạn quy trình phê duyệt. Hãy nhờ quản trị viên bật trong mục Mô hình và chính sách AI.",
+      description:
+        "Đề xuất thay đổi dựa trên nhu cầu, tên mẫu, các trường và quy tắc phê duyệt để người phụ trách xem xét trước khi xuất bản.",
+      off: "Tổ chức của bạn chưa bật tính năng soạn quy trình phê duyệt. Hãy liên hệ quản trị viên để bật trong mục Mô hình và chính sách AI.",
     },
   },
   "ar-SA": {
@@ -124,9 +127,10 @@ export default {
   },
   "fa-IR": {
     "approvals.drafts": {
-      name: "پیش‌نویس گردش کار تأیید",
-      description: "هدف، نام الگو، فیلدها و قواعد بازبین را برای آماده‌سازی تغییرات می‌فرستد و آن‌ها را منتشر نمی‌کند.",
-      off: "سازمان شما پیش‌نویس گردش کار تأیید را فعال نکرده است. از مدیر بخواهید آن را در «مدل‌ها و سیاست‌های هوش مصنوعی» فعال کند.",
+      name: "پیش‌نویس گردش‌کار تأیید",
+      description:
+        "هدف، نام الگو، فیلدها و قواعد بازبین را برای تهیهٔ پیش‌نویس تغییرات ارسال می‌کند و آن‌ها را منتشر نمی‌کند.",
+      off: "سازمان شما پیش‌نویس گردش‌کار تأیید را فعال نکرده است. از مدیر بخواهید آن را در «مدل‌ها و سیاست‌های هوش مصنوعی» فعال کند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

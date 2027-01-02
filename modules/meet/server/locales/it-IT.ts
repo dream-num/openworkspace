@@ -1,19 +1,19 @@
 export default {
   "meet.answer.withheld": "Qui non posso rispondere a questa domanda.",
   "meet.guestMail.instructions":
-    "Apri il link e inserisci il nome visualizzato e il codice per partecipare senza effettuare l’accesso.",
+    "Apri il link e inserisci il nome visualizzato e il codice per partecipare senza accedere.",
   "meet.guestMail.passcode": "Codice di accesso alla riunione: {password}",
   "meet.guestMail.title": "Invito alla riunione",
   "meet.minutesPost.accepted": "accettato in riunione",
-  "meet.minutesPost.actions": "Azioni da intraprendere:",
+  "meet.minutesPost.actions": "Attività da svolgere:",
   "meet.minutesPost.decisions": "Decisioni:",
-  "meet.minutesPost.parked": "Punti rinviati:",
-  "meet.minutesPost.questions": "Questioni aperte:",
+  "meet.minutesPost.parked": "Punti rimandati:",
+  "meet.minutesPost.questions": "Domande aperte:",
   "meet.minutesPost.ready": "Il verbale della riunione è disponibile qui sotto.",
   "meet.minutesPost.recap": "Riepilogo di {name}: {title}",
   "meet.minutesAccess.transcript": "Verbale e trascrizione · {title}",
   "meet.minutesAccess.replay": "Verbale, trascrizione e registrazione · {title}",
-  "meet.minutesPost.title": "Verbale della riunione “{title}”",
+  "meet.minutesPost.title": "Verbale della riunione «{title}»",
   "meet.minutesPost.untitled": "Riepilogo della riunione di {name}",
   "meet.narration.empty":
     "{kind, select, slide {Questa è la diapositiva} sheet {Questo è il foglio} other {Questa è la pagina}} {number, number} di {totalPages, number} in «{fileName}».",
@@ -35,8 +35,8 @@ export default {
   "meet.assist.said": "Detto per ultimo:",
   "meet.assist.files": "File di questa riunione:",
   "meet.assist.empty": "In questa riunione non è ancora stato detto o scritto nulla.",
-  "meet.assist.noActions": "Finora nessuno si è preso un’attività in questa riunione.",
+  "meet.assist.noActions": "Finora nessuno ha preso in carico attività in questa riunione.",
   "meet.assist.noQuestions": "Finora non ci sono domande aperte in questa riunione.",
   "meet.assist.unknown":
-    "Né quanto è stato detto, né i messaggi, né i file che puoi aprire rispondono a questa domanda.",
+    "Quanto è stato detto, i messaggi e i file della riunione che puoi aprire non rispondono a questa domanda.",
 };

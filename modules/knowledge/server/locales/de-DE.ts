@@ -15,7 +15,7 @@ export default {
     "Quellen mit überlappender Gültigkeit liefern unterschiedliche Werte für {factKey} (Anzahl: {count, number}). Prüfen und wählen Sie den maßgeblichen Wert unter Verwaltung › Apps › Wissen.",
   "knowledge.notify.conflict.title": "Widersprüchliche Angaben zu {entityType} ({predicate})",
   "knowledge.notify.sourceReview.body":
-    "Wegen „{reason}“ gemeldete Wissensquellen: {count, number}. Veraltete oder widersprüchliche Angaben: {conflicts, number}. Prüfen Sie vor der Modellanpassung die Quellen unter Verwaltung › Apps › Wissen.",
+    "Nutzerrückmeldungen zu Wissensquellen ({reason}): {count, plural, one {# Quelle} other {# Quellen}}, {conflicts, plural, one {# Hinweis auf veraltete oder widersprüchliche Angaben} other {# Hinweise auf veraltete oder widersprüchliche Angaben}}. Prüfen Sie vor der Modellanpassung die Gültigkeit der Quellen unter Verwaltung › Apps › Wissen.",
   "knowledge.notify.sourceReview.missingSources": "Fehlende Quellen",
   "knowledge.notify.sourceReview.outOfDate": "Veraltete Informationen",
   "knowledge.notify.sourceReview.title": "Prüfung einer Wissensquelle angefordert ({reason})",

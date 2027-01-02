@@ -1,29 +1,29 @@
 export default {
   "notifications.digest.account":
-    "{count, plural, one {# élément informatif ou réduit regroupé} other {# éléments informatifs ou réduits regroupés}}.",
+    "Regroupement de {count, plural, one {# élément informatif ou réduit} other {# éléments informatifs ou réduits}}.",
   "notifications.notice.delivery.upgrade":
-    "Envoi interrompu après la mise à niveau. La liste d’origine ne peut pas être vérifiée. Avant tout renvoi, vérifiez qui a déjà reçu l’annonce.",
+    "Envoi interrompu pendant une mise à niveau, car la liste d’origine des destinataires ne peut pas être vérifiée. Avant tout nouvel envoi, vérifiez qui a déjà reçu l’annonce.",
   "notifications.notice.delivery.audience": "Les destinataires ont changé. Vérifiez à nouveau l’annonce.",
   "notifications.notice.delivery.author": "L’auteur ne peut plus envoyer d’annonces.",
   "notifications.notice.delivery.cancelled": "Envoi annulé.",
   "notifications.notice.delivery.stopped":
     "Envoi interrompu. Vérifiez les autorisations et l’annonce avant de réessayer.",
-  "notifications.request.fileReview": "{who} vous demande d’approuver « {name} » (version {version})",
-  "notifications.request.review": "{who} a demandé l’examen des modifications de « {name} »",
+  "notifications.request.fileReview": "{who} vous demande d’approuver « {name} » (version {version})",
+  "notifications.request.review": "{who} a demandé l’examen des modifications de « {name} »",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Transmis : {title}",
   "notifications.call.missed": "Appel manqué de {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} vous appelle",
   "notifications.chat.title":
-    "{reason, select, direct {{actor} vous a envoyé un message} mention {{actor} vous a mentionné dans le chat} thread {{actor} a répondu dans un fil que vous suivez} other {{actor} a publié un message}}",
+    "{reason, select, direct {{actor} vous a envoyé un message} mention {{actor} vous a mentionné dans Chat} thread {{actor} a répondu dans un fil de discussion que vous suivez} other {{actor} a publié un message}}",
   "notifications.chat.unnamed":
-    "{reason, select, direct {Nouveau message privé} mention {Vous avez été mentionné dans le chat} thread {Nouvelle réponse dans un fil que vous suivez} other {Nouveau message dans le chat}}",
+    "{reason, select, direct {Nouveau message privé} mention {Vous avez été mentionné dans Chat} thread {Nouvelle réponse dans un fil de discussion que vous suivez} other {Nouveau message dans Chat}}",
   "notifications.commentAdded": "{actor} a ajouté un commentaire à un fichier que vous suivez",
   "notifications.commentReply": "{actor} a répondu à votre commentaire",
   "notifications.delegateNeedsAccess": "Choisissez un collègue autorisé à traiter cet élément.",
   "notifications.digest.body": "{summary}",
-  "notifications.digest.title": "Résumé des éléments à traiter ({count})",
+  "notifications.digest.title": "Récapitulatif des alertes ({count})",
   "notifications.documentEdited": "{actor} a modifié un fichier que vous suivez",
   "notifications.fileShared": "{actor} a partagé un fichier ou un dossier avec vous",
   "notifications.labelCount": "{label} ({count, number})",
@@ -31,7 +31,7 @@ export default {
     "Vous recevez ce message selon les paramètres de votre espace de travail. Modifiez vos préférences dans la section Notifications.",
   "notifications.mail.open": "Ouvrir : {link}",
   "notifications.mention.hidden":
-    "Vous ne pouvez pas encore ouvrir le contenu où votre nom apparaît. Demandez à {actor} de le partager avec vous.",
+    "Vous n’avez pas encore accès au contenu où vous avez été mentionné. Demandez à {actor} de le partager avec vous.",
   "notifications.mention.title":
     "{where, select, comment {{actor} vous a mentionné dans un commentaire} message {{actor} vous a mentionné dans un message} todo {{actor} vous a mentionné dans une tâche} other {{actor} vous a mentionné}}",
   "notifications.notice.body": "{text}",
@@ -63,7 +63,7 @@ export default {
   "notifications.attention.reason.delegated": "Vous remplacez une personne absente.",
   "notifications.attention.reason.delegatedWith": "Vous remplacez une personne absente. {reason}",
   "notifications.attention.reason.handedOver": "Transmis par {person}.",
-  "notifications.attention.reason.handedOverNote": "Transmis par {person} : {note}",
+  "notifications.attention.reason.handedOverNote": "Transmis par {person} : {note}",
   "notifications.attention.reason.escalated":
     "Personne ne s’en est occupé en {minutes, plural, one {# minute} other {# minutes}}.",
 };

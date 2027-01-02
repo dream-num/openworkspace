@@ -63,7 +63,7 @@ export default {
         "Un’unica apertura incornicia il crinale. Al calare del sole, il soffitto di rovere e il pavimento in pietra prendono il colore dei monti.",
       materials: "Rovere affumicato, cemento, travertino",
       practice:
-        "Il nostro piccolo studio progetta case attorno alla luce naturale, ai materiali locali e al modo in cui le persone si riuniscono.",
+        "Il nostro piccolo studio progetta case attorno alla luce naturale, ai materiali locali e al modo in cui le persone si ritrovano.",
       contact: "Richieste di progetto",
       back: "Torna in alto",
     },
@@ -73,7 +73,7 @@ export default {
       place: "Taipei · Disponibile in tutto il mondo",
       title: "Opere selezionate",
       contact: "Contattami",
-      intro: "Fotografo nature morte e paesaggi che raccontano il colore, la luce e le forme che lasciano.",
+      intro: "Fotografo nature morte e paesaggi per catturare il colore, la luce e le forme che lasciano.",
       titles: ["Cobalto", "Marea di primavera", "Ocra"],
       kinds: ["Natura morta", "Paesaggio", "Architettura"],
       captions: [
@@ -95,7 +95,7 @@ export default {
       guide: "Prima settimana",
       help: "Ottieni assistenza",
       people: "Trova il tuo team",
-      topics: ["Note sul campo", "Studio", "Apprendimento"],
+      topics: ["Note sul campo", "Studio", "Formazione"],
       stories: [
         "Un giorno sul sentiero costiero",
         "Dentro la nuova sala di lettura",
@@ -103,8 +103,8 @@ export default {
       ],
       text: [
         "Il team sul campo presenta il suo percorso preferito. Porta una borraccia e vieni venerdì all’ingresso ovest.",
-        "È aperta la sala di lettura al secondo piano. Prendi un libro per due settimane e riponilo sullo scaffale blu.",
-        "Porta una foto alla prossima sessione di critica aperta. Sono benvenuti tutti, anche i principianti.",
+        "È aperta la sala di lettura al secondo piano. Prendi un libro in prestito per due settimane e riponilo sullo scaffale blu.",
+        "Porta una foto alla prossima sessione di critica aperta. Tutti sono benvenuti, anche i principianti.",
       ],
       actions: [
         "Configura l’account, incontra il collega di riferimento e prenota un posto all’orientamento.",
@@ -246,7 +246,7 @@ export default {
           "Sopralluogo",
           "Passiamo una mattina sui percorsi di personale e visitatori e segniamo gli ostacoli sulla pianta.",
         ],
-        ["Studio di fattibilità", "Confronta due disposizioni, con una fascia di costi e gli elementi da mantenere."],
+        ["Studio di fattibilità", "Confronto tra due disposizioni, fascia di costi ed elementi da mantenere."],
         [
           "Revisione del progetto",
           "Revisione indipendente prima della gara su accessi, materiali e manutenzione nel tempo.",
@@ -260,7 +260,7 @@ export default {
       more: "Guida all’edificio",
       action: "Prenota una visita",
       items: [
-        ["Piani di uffici", "Scegli un ufficio arredato per otto o un intero piano con sale riunioni private."],
+        ["Piani di uffici", "Scegli un ufficio arredato per otto persone o un intero piano con sale riunioni private."],
         ["Come arrivare", "L’ingresso si affaccia sul lungofiume. Il deposito bici è accanto all’atrio est."],
         [
           "Visite",

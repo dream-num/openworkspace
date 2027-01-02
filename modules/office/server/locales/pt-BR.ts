@@ -10,7 +10,7 @@ export default {
   "office.covers.setup": "Defina WORKSPACE_COVERS_URL ou execute `pnpm covers` para ativar as capas dos arquivos.",
   "office.generate.audioName": "{name} (áudio)",
   "office.review.disabled":
-    "Sua organização não oferece árvores de trabalho. Um administrador pode ativá-las em Recursos no console de administração.",
+    "Sua organização não oferece árvores de trabalho. Um administrador pode ativá-las em Administração › Recursos.",
   "office.review.service":
     "O serviço de colaboração que mantém as árvores de trabalho dos documentos não está ativo neste servidor. Não é possível salvar as alterações do agente separadamente para revisão.",
   "office.review.staleDiscardedBody":
@@ -18,7 +18,7 @@ export default {
   "office.review.staleDiscardedTitle": "Rascunho desatualizado do agente descartado",
   "office.review.staleReminderBody":
     "A árvore de trabalho de um agente está aguardando há mais de {days, number} dias. Ela foi comparada novamente com o documento mais recente.",
-  "office.review.staleReminderTitle": "Rascunho do agente não mesclado aguarda revisão",
+  "office.review.staleReminderTitle": "Rascunho não mesclado do agente aguardando revisão",
   "office.refusal.file": "Este arquivo não existe ou não foi compartilhado com você.",
   "office.refusal.worktree": "Esta árvore de trabalho não existe mais ou você não pode vê-la.",
   "office.refusal.worktreeHidden":

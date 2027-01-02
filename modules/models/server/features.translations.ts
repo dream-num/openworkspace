@@ -5,7 +5,7 @@ export default {
   "zh-TW": {
     "models.tidying": {
       name: "整理口述內容",
-      description: "傳送使用者在輸入框口述的文字，在送出前移除贅詞和口誤。",
+      description: "在送出前移除使用者在輸入框口述內容中的贅詞與口誤；系統會傳送口述的文字。",
     },
     "modelsfixture.dictation": {
       name: "測試語音輸入",
@@ -57,7 +57,7 @@ export default {
   "ja-JP": {
     "models.tidying": {
       name: "音声入力の整形",
-      description: "入力欄に音声入力した言葉を送信し、送信前の文章からつなぎ言葉や言い直しを取り除きます。",
+      description: "送信前に、入力欄での音声入力からつなぎ言葉や言い間違いを取り除きます。発話内容が送信されます。",
     },
     "modelsfixture.dictation": {
       name: "音声入力のテスト",
@@ -69,7 +69,7 @@ export default {
     },
     "modelsfixture.pictures": {
       name: "画像生成のテスト",
-      description: "説明に従って絵を描きます。モデルモジュールのテスト環境で宣言されます。",
+      description: "説明に基づいて画像を生成します。モデルモジュールのテスト環境で宣言されます。",
     },
     "modelsfixture.indexing": {
       name: "インデックス作成のテスト",
@@ -83,11 +83,11 @@ export default {
   "ko-KR": {
     "models.tidying": {
       name: "음성 입력 다듬기",
-      description: "입력란에 말한 내용을 전송해 메시지를 보내기 전에 군더더기와 잘못 말한 부분을 제거합니다.",
+      description: "메시지를 보내기 전에 입력란에 말한 내용에서 군더더기와 말실수를 제거합니다(말한 내용이 전송됨).",
     },
     "modelsfixture.dictation": {
       name: "음성 입력 테스트",
-      description: "말을 텍스트로 변환합니다. 모델 모듈의 테스트 환경에서 선언됩니다.",
+      description: "음성을 텍스트로 변환합니다. 모델 모듈의 테스트 환경에서 선언됩니다.",
     },
     "modelsfixture.documents": {
       name: "문서 요약 테스트",
@@ -95,7 +95,7 @@ export default {
     },
     "modelsfixture.pictures": {
       name: "이미지 생성 테스트",
-      description: "사용자의 설명대로 그림을 그립니다. 모델 모듈의 테스트 환경에서 선언됩니다.",
+      description: "사용자의 설명에 따라 이미지를 생성합니다. 모델 모듈의 테스트 환경에서 선언됩니다.",
     },
     "modelsfixture.indexing": {
       name: "색인 생성 테스트",
@@ -166,7 +166,7 @@ export default {
     "models.tidying": {
       name: "Limpieza del dictado",
       description:
-        "Envía las palabras dictadas en el editor para eliminar muletillas y falsos comienzos antes del envío.",
+        "Envía las palabras dictadas para eliminar muletillas y titubeos del cuadro de texto antes del envío.",
     },
     "modelsfixture.dictation": {
       name: "Prueba de entrada de voz",
@@ -177,7 +177,7 @@ export default {
       description: "Resume el documento proporcionado. Declarado por el entorno de prueba del módulo de modelos.",
     },
     "modelsfixture.pictures": {
-      name: "Prueba de imágenes",
+      name: "Prueba de generación de imágenes",
       description: "Dibuja una imagen según la descripción. Declarado por el entorno de prueba del módulo de modelos.",
     },
     "modelsfixture.indexing": {
@@ -193,7 +193,8 @@ export default {
   "ca-ES": {
     "models.tidying": {
       name: "Neteja del dictat",
-      description: "Envia les paraules dictades a l’editor per eliminar falques i inicis en fals abans de l’enviament.",
+      description:
+        "Elimina falques i titubeigs del text dictat al quadre d’entrada abans d’enviar-ho; envia les paraules dictades.",
     },
     "modelsfixture.dictation": {
       name: "Prova d’entrada de veu",
@@ -204,7 +205,7 @@ export default {
       description: "Resumeix el document proporcionat. Declarat per l’entorn de prova del mòdul de models.",
     },
     "modelsfixture.pictures": {
-      name: "Prova d’imatges",
+      name: "Prova de generació d’imatges",
       description: "Dibuixa una imatge segons la descripció. Declarat per l’entorn de prova del mòdul de models.",
     },
     "modelsfixture.indexing": {
@@ -220,7 +221,7 @@ export default {
     "models.tidying": {
       name: "Pulizia del dettato",
       description:
-        "Invia le parole dettate nel campo di scrittura per rimuovere intercalari e false partenze prima dell’invio.",
+        "Rimuove intercalari e false partenze da ciò che detti nel campo di composizione prima dell’invio; le parole pronunciate vengono inviate.",
     },
     "modelsfixture.dictation": {
       name: "Test dell’input vocale",
@@ -231,7 +232,7 @@ export default {
       description: "Riassume il documento fornito. Definizione dell’ambiente di test del modulo dei modelli.",
     },
     "modelsfixture.pictures": {
-      name: "Test delle immagini",
+      name: "Test della generazione di immagini",
       description: "Disegna un’immagine da una descrizione. Definizione dell’ambiente di test del modulo dei modelli.",
     },
     "modelsfixture.indexing": {
@@ -247,7 +248,7 @@ export default {
     "models.tidying": {
       name: "Ajuste do ditado",
       description:
-        "Envia as palavras ditadas no campo de composição para remover vícios de linguagem e falsos começos antes do envio.",
+        "Envia as palavras ditadas na caixa de texto para remover vícios de linguagem e hesitações antes do envio.",
     },
     "modelsfixture.dictation": {
       name: "Teste de entrada de voz",
@@ -258,7 +259,7 @@ export default {
       description: "Resume o documento fornecido. Declaração do ambiente de teste do módulo de modelos.",
     },
     "modelsfixture.pictures": {
-      name: "Teste de imagens",
+      name: "Teste de geração de imagens",
       description:
         "Desenha uma imagem a partir de uma descrição. Declaração do ambiente de teste do módulo de modelos.",
     },
@@ -301,8 +302,7 @@ export default {
   "pl-PL": {
     "models.tidying": {
       name: "Porządkowanie dyktowanego tekstu",
-      description:
-        "Przekazuje słowa podyktowane w polu edycji, aby przed wysłaniem usunąć wtrącenia i urwane początki zdań.",
+      description: "Przekazuje słowa podyktowane w polu edycji, aby przed wysłaniem usunąć wtrącenia i przejęzyczenia.",
     },
     "modelsfixture.dictation": {
       name: "Test wprowadzania głosowego",
@@ -329,10 +329,10 @@ export default {
     "models.tidying": {
       name: "Úprava diktovaného textu",
       description:
-        "Odošle text nadiktovaný do poľa na odstránenie výplňových slov a nedokončených začiatkov viet pred odoslaním správy.",
+        "Pred odoslaním odstráni z nadiktovaného textu vo vstupnom poli výplňové slová a prerieknutia; nadiktované slová sa odošlú.",
     },
     "modelsfixture.dictation": {
-      name: "Test hlasového zadávania",
+      name: "Test hlasového vstupu",
       description: "Prevádza reč na text. Deklarované testovacím prostredím modulu modelov.",
     },
     "modelsfixture.documents": {
@@ -356,7 +356,7 @@ export default {
     "models.tidying": {
       name: "Perapian dikte",
       description:
-        "Mengirim kata-kata yang didiktekan ke kolom penulisan untuk menghapus kata pengisi dan awal kalimat yang keliru sebelum pesan dikirim.",
+        "Mengirim kata-kata yang didiktekan ke kolom input untuk menghapus kata pengisi dan salah ucap sebelum pesan dikirim.",
     },
     "modelsfixture.dictation": {
       name: "Uji input suara",
@@ -367,7 +367,7 @@ export default {
       description: "Merangkum dokumen yang diberikan. Dideklarasikan oleh lingkungan pengujian modul model.",
     },
     "modelsfixture.pictures": {
-      name: "Uji gambar",
+      name: "Uji pembuatan gambar",
       description: "Menggambar sesuai deskripsi pengguna. Dideklarasikan oleh lingkungan pengujian modul model.",
     },
     "modelsfixture.indexing": {
@@ -383,7 +383,8 @@ export default {
   "vi-VN": {
     "models.tidying": {
       name: "Chỉnh sửa lời đọc",
-      description: "Gửi lời đã đọc vào ô soạn thảo để loại bỏ từ đệm và những chỗ nói nhầm trước khi gửi tin.",
+      description:
+        "Loại bỏ từ đệm và chỗ nói nhầm trong lời bạn đọc vào ô nhập liệu trước khi gửi; nội dung bạn nói sẽ được gửi đi.",
     },
     "modelsfixture.dictation": {
       name: "Kiểm thử nhập bằng giọng nói",
@@ -420,7 +421,7 @@ export default {
       description: "يلخّص المستند المقدّم. تُعلنه بيئة اختبار وحدة النماذج.",
     },
     "modelsfixture.pictures": {
-      name: "اختبار الصور",
+      name: "اختبار توليد الصور",
       description: "يرسم صورة حسب وصف المستخدم. تُعلنه بيئة اختبار وحدة النماذج.",
     },
     "modelsfixture.indexing": {
@@ -447,7 +448,7 @@ export default {
       description: "سند ارائه‌شده را خلاصه می‌کند. محیط آزمایش ماژول مدل‌ها آن را تعریف می‌کند.",
     },
     "modelsfixture.pictures": {
-      name: "آزمایش تصویر",
+      name: "آزمایش تولید تصویر",
       description: "تصویری بر اساس توضیحات کاربر می‌کشد. محیط آزمایش ماژول مدل‌ها آن را تعریف می‌کند.",
     },
     "modelsfixture.indexing": {

@@ -60,6 +60,6 @@ export default {
   "calendar.refusal.calendar": "Diesen Kalender gibt es nicht, oder er ist nicht für Sie freigegeben.",
   "calendar.refusal.event": "Diesen Termin gibt es nicht, oder Sie können ihn nicht sehen.",
   "calendar.refusal.resource":
-    "Dieser Raum oder diese Ressource kann nicht mehr gebucht werden. Wählen Sie etwas anderes.",
+    "Dieser Raum oder diese Ressource kann nicht mehr gebucht werden. Wählen Sie eine andere Option.",
   "calendar.refusal.external": "Sie haben noch keinen externen Kalender verbunden.",
 };

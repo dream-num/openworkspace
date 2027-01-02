@@ -100,11 +100,11 @@ test("A request for scopes alone shows the one wide item it would be given as a 
   const narrow = await register("Sales assistant");
   let signedIn = await ask(narrow);
   const box = grace.getByRole("checkbox", {
-    name: /^Let Sales assistant do everything the permissions above cover, on everything you can reach in /,
+    name: /^Let Sales assistant do everything the permissions above cover, on everything you can access in /,
   });
   const duration = grace.getByRole("combobox", { name: "Duration" });
   const warning = grace.getByText(
-    /^This is wide\. Sales assistant named nothing in particular, so it would not ask again/,
+    /^This grants broad access\. Sales assistant didn't request specific items, so it won't ask again/,
   );
   for (const viewport of [
     { width: 1440, height: 900 },
@@ -121,7 +121,7 @@ test("A request for scopes alone shows the one wide item it would be given as a 
     await expect(box).toBeChecked();
     await expect(warning).toBeVisible();
     await expect(warning).toContainText(
-      "Untick it to connect Sales assistant with no access; it then has to ask you for each thing it needs.",
+      "Uncheck this to connect Sales assistant with no access so it must ask for each item it needs.",
     );
     await expect(duration).toHaveValue("P30D");
     await expect(grace.getByRole("button", { name: `Allow ${everything} for 30 days` })).toBeEnabled();
@@ -435,7 +435,7 @@ test("Grace selects the acts and their durations (AGP-030, AGP-032), allows an a
   expect((await program.get(api("files"))).status()).toBe(403);
   await visit(hedy, "#/admin");
   await openAdminPage(hedy, "Security", "Access policies", "App access control");
-  await hedy.getByRole("combobox", { name: `Access of Workspace CLI ${stamp}`, exact: true }).selectOption("blocked");
+  await hedy.getByRole("combobox", { name: `Access for Workspace CLI ${stamp}`, exact: true }).selectOption("blocked");
   await expect.poll(async () => (await program.get(api("files"))).status()).toBe(401);
   await call(hedy, "identity.client.policy", { id: cli.client_id, policy: null });
 });

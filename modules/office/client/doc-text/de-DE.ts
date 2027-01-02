@@ -11,7 +11,7 @@ export default {
     resultsLabel: "AXIS    /    ERGEBNISSE        02",
     resultsTitle: "Mehr Raum, weniger Abriss",
     results:
-      "Wir haben dieses Jahr 18 Gebäude wiedereröffnet. Auf 34.800 m² leerer Bürofläche sind Werkstätten, Praxen und Klassenräume entstanden. Beim größten Projekt blieben Tragwerk und Fassaden einer alten Druckerei erhalten.",
+      "Wir haben dieses Jahr 18 Gebäude wiedereröffnet. Auf 34.800 m² leerstehender Bürofläche sind Werkstätten, Praxen und Klassenräume entstanden. Beim größten Projekt blieben Tragwerk und Fassaden einer alten Druckerei erhalten.",
     portfolio: "Bestand",
     change: "Änderung",
     buildings: "Wiedereröffnete Gebäude",
@@ -71,11 +71,11 @@ export default {
     orders: "2.430 Erstbestellungen",
     summary:
       "Der Probierstand kostete nur ein Viertel des Budgets. Er brachte mehr Erstbestellungen als jeder der beiden bezahlten Kanäle.",
-    discovery: "So hat man uns gefunden",
+    discovery: "So wurden wir gefunden",
     channel: "Kanal",
     spend: "Ausgaben",
     newOrders: "Erstbestellungen",
-    cost: "Kosten je Auftrag",
+    cost: "Kosten je Bestellung",
     cart: "Probierstand",
     video: "Kurzvideo",
     search: "Suche",
@@ -124,7 +124,7 @@ export default {
     report:
       "Ablaufplan, Dienstplan und Kurzbericht zum Median der Wartezeiten vorlegen. Ergebnisse mit beiden Empfangsteams besprechen.",
     payment: "Zahlung",
-    kickoff: "Bei Beginn",
+    kickoff: "Bei Projektstart",
     delivery: "Bei Übergabe",
     team: "Designteam",
     start: "Bitte nennen Sie uns zum Start bis zum 28. Mai die beiden Standortleitungen.",
@@ -139,8 +139,10 @@ export default {
       "„Als Erstes haben wir den alten Esstisch vermessen. Dann haben wir zwei gleich hohe Tische gebaut, damit das ganze Team zusammensitzen kann.“",
     people: "Neue Gesichter",
     call: "Aufruf",
-    welcome: "Willkommen im Druckteam, Jo und An! Ihr findet sie bei den Trockengestellen auf Ebene zwei.",
-    sketch: "Reicht bis 18. September eine Hofskizze ein. Die Gartengruppe wählt drei Ideen zum Ausprobieren.",
+    welcome:
+      "Heißen Sie Jo und An im Druckteam willkommen. Sie finden die beiden bei den Trockengestellen auf Ebene zwei.",
+    sketch:
+      "Reichen Sie bis zum 18. September eine Hofskizze ein. Die Gartengruppe wählt drei Ideen zum Ausprobieren aus.",
     next: "NÄCHSTE AUSGABE    /    Ideen bis 24. September an inside@common.example senden.",
   },
   casebook: {
@@ -156,7 +158,7 @@ export default {
     results: "VOR ORT    /    TESTERGEBNISSE        02 / 02",
     solution: "Ein Platz für jede Bestellung",
     shelves:
-      "Wir beschrifteten die Regale mit Bestellnummern. Auf den Bons standen dieselben zwei Farben. So konnten die Gäste die Kasse verlassen und ihre Becher selbst holen.",
+      "Wir beschrifteten die Regale mit Bestellnummern. Auf dem Bon wurden dieselben zwei Farben verwendet. So konnten die Gäste die Kasse verlassen und ihre Becher selbst holen.",
     team: "Das Team der Frühschicht",
     morning: "Wochentags von 7 bis 9 Uhr",
     metric: "Kennzahl",
@@ -169,7 +171,7 @@ export default {
     remakes: "Neuzubereitungen je 100 Becher",
     quote: "„Ich kann ein ganzes Tablett fertig machen, ohne zwischendurch jemanden suchen zu müssen.“",
     speaker: "MARA    /    SCHICHTLEITUNG",
-    next: "Nächsten Monat testet das Team am Wochenende, wenn Familien mehrere Getränke auf einmal bestellen.",
+    next: "Nächsten Monat wiederholt das Team den Versuch am Wochenende, wenn Familien mehrere Getränke auf einmal bestellen.",
   },
   progress: {
     masthead: "LIGHTHOUSE    /    UMSETZUNG        WOCHE 07 VON 10",
@@ -235,7 +237,7 @@ export default {
     known: "01    Ausgangslage",
     visitors:
       "Die Halle schließt um 18 Uhr, wenn die Pendler eintreffen. An drei Donnerstagen standen 94 Menschen vor verschlossenen Türen. Sieben Stände würden bis 20 Uhr öffnen.",
-    options: "02    Optionen und Nachteile",
+    options: "02    Optionen und Abwägungen",
     option: "Option",
     cost: "Mehrkosten",
     tradeoff: "Nachteil",
@@ -247,9 +249,9 @@ export default {
     vendors: "Montags zu wenige Stände",
     recommendation: "03    Empfehlung",
     trial:
-      "Zuerst donnerstags testen. Bei sieben Ständen kostet der Versuch aufgerundet 46 $ je Stand und Abend. Eintritte von 18 bis 20 Uhr zählen und jeden Stand eine Minute lang befragen.",
+      "Zuerst donnerstags testen. Bei sieben Ständen kostet der Versuch aufgerundet 46 $ je Stand und Abend. Besucher von 18 bis 20 Uhr zählen und jeden Stand eine Minute lang befragen.",
     criteria: "Nur fortsetzen, wenn jeden Abend mindestens 40 Gäste kommen und fünf Stände länger öffnen möchten.",
-    decision: "Beschluss    □ Ja    □ Überarbeiten    □ Nein        Leitung    Lee Chen",
+    decision: "Beschluss    □ Genehmigen    □ Überarbeiten    □ Ablehnen        Leitung    Lee Chen",
   },
   forest: {
     masthead: "BASIN    /    GEWÄSSERSCHUTZ        WIRKUNG 2026",
@@ -298,7 +300,7 @@ export default {
       "Ein Tänzer zeichnete die Schritte eines kurzen Solos auf den Hallenboden. Eine Architektin machte daraus einen Plan für Sitze und bewegliche Leuchten.",
     lessons: "Was wir beibehalten",
     exchange:
-      "Jedes Paar tauschte einen Tag lang die Aufgaben. Nächstes Jahr fangen wir damit an und laden Studierende ein.",
+      "Jedes Paar tauschte einen Tag lang die Aufgaben. Nächstes Jahr machen wir das gleich am ersten Tag und laden Studierende dazu ein.",
   },
   encore: {
     series: "MUSIK IN DER MÜHLE    •    REIHE III    •    12. NOVEMBER",
@@ -320,7 +322,7 @@ export default {
     portrait: "Studioporträt von Jun Ito",
     disciplines: "BÜHNE    /    FILM    /    STIMME",
     location: "Tokio und Kyoto    •    Japanisch und Englisch",
-    theatre: "Bühnenauswahl",
+    theatre: "Theater (Auswahl)",
     production: "Produktion",
     role: "Rolle",
     venue: "Spielort",
@@ -338,7 +340,7 @@ export default {
     movement: "Bühnenbewegung    /    Sommerintensivkurs bei Rei Tan, 2024",
     skills: "Fähigkeiten und Verfügbarkeit",
     availability:
-      "Klassische Gitarre, Tenor und Bühnenfechten. Ab April auf Tournee verfügbar. Demoband und Sprechproben auf Anfrage.",
+      "Klassische Gitarre, Tenor und Bühnenfechten. Ab April auf Tournee verfügbar. Showreel und Stimmproben auf Anfrage.",
     agent: "AGENTUR    /    North Gate Artists        casting@northgate.example",
   },
   neighbours: {
@@ -368,16 +370,16 @@ export default {
     baristas: "Zwei Baristas testen die neue Maschine",
     opening: "Ab 5. September samstags zu zweit zur Verkostung kommen.",
     tasting:
-      "Heute Morgen lief der erste Espresso aus unserer neuen Maschine. Probiert denselben Kaffee auf drei Arten zubereitet. An der Theke warten sechs Plätze und für jeden Gast ein Notizbuch.",
+      "Heute Morgen lief der erste Espresso aus unserer neuen Maschine. Probieren Sie denselben Kaffee auf drei Arten zubereitet. An der Theke warten sechs Plätze und für jeden Gast ein Notizbuch.",
     shop: "Im Laden",
     home: "Zu Hause",
     next: "Nächsten Monat",
-    blend: "Probiert die Mischung mit Pflaume und Kakao an der Seitentheke.",
-    card: "Nehmt zur nächsten Tüte Bohnen eine Karte mit den Mahlgradeinstellungen mit.",
-    workshop: "Bringt eure eigene Mühle zum Oktoberworkshop mit.",
+    blend: "Probieren Sie die Mischung mit Pflaume und Kakao an der Seitentheke.",
+    card: "Nehmen Sie zur nächsten Tüte Bohnen eine Karte mit den Mahlgradeinstellungen mit.",
+    workshop: "Bringen Sie Ihre eigene Mühle zum Oktober-Workshop mit.",
     reserve: "Platz reservieren",
     booking:
-      "Schreibt den gewünschten Samstag und die Gästezahl an cup@counter.example. Die Verkostung beginnt um 10 Uhr und dauert 45 Minuten.",
+      "Schreiben Sie den gewünschten Samstag und die Gästezahl an cup@counter.example. Die Verkostung beginnt um 10 Uhr und dauert 45 Minuten.",
   },
   operating: {
     masthead: "NORTHLINE    /    SERVICEBETRIEB        09 / 2026",
@@ -408,7 +410,7 @@ export default {
     date: "Freitag, 12. Juni 2026    /    10–12 Uhr",
     greeting: "Liebe Kira,",
     invitation:
-      "wir laden dich zu einem ersten Blick in die neuen Lesesäle von West Bay ein. Deine frühen Hafenskizzen halfen uns, den Platz für jeden Schreibtisch zu wählen. Wir möchten dir die Aussicht gern persönlich zeigen.",
+      "wir laden Sie zu einem ersten Blick in die neuen Lesesäle von West Bay ein. Ihre frühen Hafenskizzen halfen uns, den Platz für jeden Schreibtisch zu wählen. Wir möchten Ihnen die Aussicht gern persönlich zeigen.",
     programme:
       "Um zehn treffen wir uns zum Kaffee auf der Terrasse. Um halb elf führt uns das Architektenteam kurz durchs Gebäude. Danach essen wir im Innenhof zu Mittag.",
     closing: "Mit herzlichem Dank    Jo Hart    /    Studioleitung",

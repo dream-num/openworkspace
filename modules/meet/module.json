@@ -18,11 +18,11 @@
     },
     "ko-KR": {
       "name": "회의",
-      "description": "화면 공유, 자막, 녹화를 지원하는 화상 회의를 엽니다."
+      "description": "화면 공유, 자막, 녹화를 지원하는 화상 회의입니다."
     },
     "de-DE": {
       "name": "Besprechungen",
-      "description": "Videokonferenzen mit Bildschirmfreigabe, Untertiteln und Aufzeichnung abhalten."
+      "description": "Videokonferenzen mit Bildschirmfreigabe, Untertiteln und Aufzeichnungen."
     },
     "fr-FR": {
       "name": "Réunions",
@@ -38,7 +38,7 @@
     },
     "ar-SA": {
       "name": "الاجتماعات",
-      "description": "اعقد اجتماعات فيديو مع مشاركة الشاشة والترجمة النصية المباشرة والتسجيل."
+      "description": "اجتماعات فيديو مع مشاركة الشاشة والترجمة النصية المباشرة والتسجيل."
     },
     "zh-HK": {
       "name": "會議",

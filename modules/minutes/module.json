@@ -6,7 +6,7 @@
   "translations": {
     "zh-CN": {
       "name": "会议纪要",
-      "description": "由模型根据转写生成的会议纪要。"
+      "description": "由模型根据会议转写生成的会议纪要，每项要点均附有依据，并保留人工修改。"
     },
     "zh-TW": {
       "name": "會議紀錄",
@@ -21,7 +21,7 @@
       "description": "모델이 녹취록을 바탕으로 항목별 출처가 있는 회의록을 작성하며 사람이 편집한 내용도 유지합니다."
     },
     "de-DE": {
-      "name": "Sitzungsprotokolle",
+      "name": "Besprechungsprotokolle",
       "description": "Aus dem Transkript erstellt ein Modell ein Protokoll mit Belegen für jeden Punkt. Manuelle Bearbeitungen bleiben erhalten."
     },
     "fr-FR": {
@@ -38,7 +38,7 @@
     },
     "ar-SA": {
       "name": "محاضر الاجتماعات",
-      "description": "يكتب نموذج محضر الاجتماع انطلاقًا من التفريغ النصي، ويذكر مصدر كل نقطة ويحفظ تعديلات الأشخاص."
+      "description": "محضر اجتماع يكتبه نموذج من التفريغ النصي، مع توثيق مصدر كل نقطة والاحتفاظ بتعديلات الأشخاص."
     },
     "zh-HK": {
       "name": "會議紀錄",
@@ -46,7 +46,7 @@
     },
     "ca-ES": {
       "name": "Actes de reunió",
-      "description": "Actes generades a partir de la transcripció, amb referències per a cada punt i conservació dels canvis manuals."
+      "description": "Actes generades per un model a partir de la transcripció, amb referències per a cada punt i conservant els canvis manuals."
     },
     "it-IT": {
       "name": "Verbali delle riunioni",
@@ -65,8 +65,8 @@
       "description": "Zápisnice vytvorené modelom z prepisu s podkladmi ku každému bodu a zachovaním ručných úprav."
     },
     "id-ID": {
-      "name": "Notulen rapat",
-      "description": "Notulen yang dibuat model dari transkrip, dengan bukti untuk tiap poin dan suntingan pengguna tetap tersimpan."
+      "name": "Notula rapat",
+      "description": "Notula yang dibuat model dari transkrip, dengan bukti untuk tiap poin dan suntingan pengguna tetap tersimpan."
     },
     "vi-VN": {
       "name": "Biên bản cuộc họp",

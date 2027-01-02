@@ -6,19 +6,19 @@ export default {
     "copilot.agentExternalActions": {
       label: "代理程式在工作區外的操作",
       description: "設定代理程式在工作區外的最高權限。可選擇允許、先詢問或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSubmitForms": {
       label: "代理程式提交表單",
       description: "個人代理程式代為提交表單回覆時，預設先顯示內容並詢問。也可選擇允許或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentHearsMeetings": {
       label: "代理程式聆聽會議的規則",
       description: "是否允許已指派的代理程式即時聆聽通話。除非上層關閉，否則預設開啟。",
     },
     "copilot.agentHearsWithGuests": {
-      label: "代理程式聆聽有訪客參與的會議的規則",
+      label: "代理程式聆聽有訪客參與會議的規則",
       description:
         "是否允許已指派的代理程式在有訪客時即時聆聽通話。關閉後，有訪客就無法開始聆聽，訪客加入時也會立即停止。",
     },
@@ -77,7 +77,7 @@ export default {
     "copilot.agentSpaceAdmit": {
       label: "聊天室代理程式 · 核准加入要求及提議新增成員",
       description:
-        "設定聊天室代理程式「依聊天室准入規則核准加入要求或提議新增成員」的權限上限。可禁止、要求先詢問管理員，或由管理員授權後允許執行。",
+        "設定聊天室代理程式「依聊天室加入規則核准加入要求或提議新增成員」的權限上限。可禁止、要求先詢問管理員，或由管理員授權後允許執行。",
       options: { never: "永不", ask: "先詢問", free: "允許（由管理員決定）" },
     },
     "copilot.agentSpaceAnswer": {
@@ -188,7 +188,7 @@ export default {
     },
     "copilot.profile.style": {
       label: "風格",
-      description: "助理的寫作風格，可選均衡、簡潔、詳細、友善或正式。",
+      description: "助理的寫作風格，可選均衡、簡潔、詳細、親切或正式。",
       options: { balanced: "均衡", concise: "簡潔", detailed: "詳細", friendly: "親切", formal: "正式" },
     },
     "copilot.readAloud": {
@@ -202,37 +202,37 @@ export default {
         "與 Copilot 的對話在最後一次互動後保留多久。預設為 548 天，相當於 Google 預設保留 Gemini 應用程式活動的 18 個月，使用者另有選擇時除外。",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "直接交辦給個人秘書的文件修改",
+      label: "直接向個人代理程式要求的文件修改",
       description:
-        "在對話中直接要求個人秘書修改文件時，可直接寫入並一步復原（direct），或寫入工作樹等待確認（pending）。下層只能收緊限制。",
+        "在對話中直接要求個人代理程式修改文件時，可直接寫入並一步復原（direct），或寫入工作樹等待確認（pending）。下層只能收緊限制。",
       options: { pending: "待確認的變更（工作樹）", direct: "直接修改，可一步復原" },
     },
     "copilot.pendingChanges.autonomous": {
       label: "代理程式自主修改文件",
       description:
-        "個人秘書或個人流程自主修改私人文件時，預設寫入工作樹等待確認（pending），也可在規則允許時直接寫入（direct）。外部 MCP、OAuth、瀏覽器代理程式及共用雲端硬碟的修改一律須確認。組織下層只能收緊限制。",
+        "個人代理程式或個人工作流程自主修改私人文件時，預設寫入工作樹等待確認（pending），也可在規則允許時直接寫入（direct）。外部 MCP、OAuth、瀏覽器代理程式及共用雲端硬碟的修改一律須確認。組織下層只能收緊限制。",
       options: { pending: "待確認的變更（工作樹）", direct: "規則允許時直接修改" },
     },
     "copilot.pendingChanges.detailDeleteCells": {
       label: "須查看詳細資料的儲存格刪除門檻",
       description:
-        "待確認的變更刪除的試算表儲存格數超過此值（預設 50）時，必須先開啟詳細資料才能確認。下層只能調低此門檻。",
+        "待確認的變更若刪除超過此數量（預設 50）的試算表儲存格，必須先開啟詳細資料才能確認。下層只能調低此門檻。",
     },
     "copilot.pendingChanges.detailDeleteParagraphs": {
       label: "須查看詳細資料的段落刪除門檻",
       description:
-        "待確認的變更刪除的文件段落數超過此值（預設 10）時，必須先開啟詳細資料才能確認。下層只能調低此門檻。",
+        "待確認的變更若刪除超過此數量（預設 10）的文件段落，必須先開啟詳細資料才能確認。下層只能調低此門檻。",
     },
     "copilot.personalSkills": {
       label: "成員自訂技能",
       description:
-        "允許成員在 Copilot 及流程的「提問」步驟使用為工作區代理程式編寫的技能。關閉後，個人技能仍保留在雲端硬碟，但不會被使用。組織發布的技能不受影響。",
+        "允許成員在 Copilot 及工作流程的「提問」步驟使用為工作區代理程式編寫的技能。關閉後，個人技能仍保留在雲端硬碟，但不會被使用。組織發布的技能不受影響。",
     },
     "copilot.agentAutonomy": {
       label: "代理程式自主程度",
       description:
         "設定代理程式可自行執行的範圍（WSA-011）。suggest 僅提出建議，forMe 只執行影響本人的操作，其餘先建議，forMeAndOthers 也可依個人規則執行影響他人的操作。上層可設定上限或鎖定層級。未選擇時預設為 forMe。",
-      options: { suggest: "提供建議", forMe: "為我執行", forMeAndOthers: "依我的規則為我和他人執行" },
+      options: { suggest: "僅提供建議", forMe: "為我執行", forMeAndOthers: "依我的規則為我和他人執行" },
     },
     "copilot.agentProactive": {
       label: "代理程式主動模式",
@@ -245,46 +245,46 @@ export default {
     "copilot.agentReadActions": {
       label: "代理程式讀取權限",
       description: "個人代理程式能否使用唯讀功能？可選擇允許、先詢問或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentWriteActions": {
       label: "代理程式修改權限",
       description: "個人代理程式能否使用會變更工作區內容的功能？可選擇允許、先詢問或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentDestructiveActions": {
       label: "代理程式無法復原的操作",
       description: "對於永久刪除等無法復原的操作，個人代理程式預設須先詢問。也可以禁止這類操作。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentOutsideMail": {
       label: "代理程式寄信至組織外",
       description: "個人代理程式能否寄信給組織外的收件者？可選擇允許、先詢問或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSpeaksChat": {
       label: "代理程式在即時通訊中代為發言",
       description:
         "個人代理程式能否在即時通訊中代為發言？可選擇允許、先詢問或禁止。選擇「為我執行」時，影響他人的操作仍只會提出建議。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSpeaksMail": {
       label: "代理程式代為傳送電子郵件",
       description:
         "個人代理程式能否代為傳送電子郵件？可選擇允許、先詢問或禁止。選擇「為我執行」時，影響他人的操作仍只會提出建議。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSpeaksInvitations": {
       label: "代理程式代為傳送邀請",
       description:
         "個人代理程式能否代為傳送邀請？可選擇允許、先詢問或禁止。選擇「為我執行」時，影響他人的操作仍只會提出建議。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSpeaksComments": {
       label: "代理程式代為發表留言",
       description:
         "個人代理程式能否代為發表留言？可選擇允許、先詢問或禁止。選擇「為我執行」時，影響他人的操作仍只會提出建議。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentAppDrive": {
       label: "代理程式使用「雲端硬碟」",
@@ -362,7 +362,7 @@ export default {
     "copilot.agentDailyBudget": {
       label: "代理程式每日預算（模型呼叫次數）",
       description:
-        "依使用者所在時區計算代理程式每日自主呼叫模型的次數。用完後暫停自主工作至次日，仍會在 Copilot 回答。預設為 500 次。",
+        "依使用者所在時區計算代理程式每日自主呼叫模型的次數。用完後暫停自主工作至隔日，但仍會在 Copilot 回覆。預設為 500 次。",
     },
     "copilot.prepareMyMeetings": {
       label: "為我的會議做準備",
@@ -386,19 +386,19 @@ export default {
     "copilot.agentExternalActions": {
       label: "代理程式在工作區外的操作",
       description: "設定代理程式在工作區外的最高權限。可選擇允許、先詢問或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSubmitForms": {
       label: "代理程式提交表格",
       description: "個人代理程式代為提交表格回覆時，預設先顯示內容並詢問。亦可選擇允許或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentHearsMeetings": {
       label: "代理程式收聽會議的規則",
       description: "是否允許已委派的代理程式即時收聽通話。除非上層關閉，否則預設開啟。",
     },
     "copilot.agentHearsWithGuests": {
-      label: "代理程式收聽有訪客參與的會議的規則",
+      label: "有訪客參與時代理程式收聽會議的規則",
       description:
         "是否允許已委派的代理程式在有訪客時即時收聽通話。關閉後，有訪客便無法開始收聽，訪客加入時亦會立即停止。",
     },
@@ -457,7 +457,7 @@ export default {
     "copilot.agentSpaceAdmit": {
       label: "聊天室代理程式 · 批准加入申請及建議新增成員",
       description:
-        "設定聊天室代理程式「按聊天室准入規則批准加入申請或建議新增成員」的權限上限。可禁止、要求先詢問管理員，或由管理員授權後允許執行。",
+        "設定聊天室代理程式「按聊天室加入規則批准加入申請或建議新增成員」的權限上限。可禁止、要求先詢問管理員，或由管理員授權後允許執行。",
       options: { never: "從不", ask: "先詢問", free: "允許（由管理員決定）" },
     },
     "copilot.agentSpaceAnswer": {
@@ -581,15 +581,15 @@ export default {
         "與 Copilot 的對話在最後一次互動後保留多久。預設為 548 日，相當於 Google 預設保留 Gemini 應用程式活動的 18 個月，用戶另有選擇時除外。",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "直接交予個人秘書的文件修改",
+      label: "直接要求個人代理程式修改文件",
       description:
-        "在對話中直接要求個人秘書修改文件時，可直接寫入並一步復原（direct），或寫入工作樹等待確認（pending）。下層只可收緊限制。",
+        "在對話中直接要求個人代理程式修改文件時，可直接寫入並一步復原（direct），或寫入工作樹等待確認（pending）。下層只可收緊限制。",
       options: { pending: "待確認的更改（工作樹）", direct: "直接修改，可一步復原" },
     },
     "copilot.pendingChanges.autonomous": {
       label: "代理程式自主修改文件",
       description:
-        "個人秘書或個人流程自主修改私人文件時，預設寫入工作樹等待確認（pending），亦可在規則允許時直接寫入（direct）。外部 MCP、OAuth、瀏覽器代理程式及共用雲端硬碟的修改一律須確認。機構下層只可收緊限制。",
+        "個人代理程式或個人工作流程自主修改私人文件時，預設寫入工作樹等待確認（pending），亦可在規則允許時直接寫入（direct）。外部 MCP、OAuth、瀏覽器代理程式及共用雲端硬碟的修改一律須確認。機構下層只可收緊限制。",
       options: { pending: "待確認的更改（工作樹）", direct: "規則允許時直接修改" },
     },
     "copilot.pendingChanges.detailDeleteCells": {
@@ -604,7 +604,7 @@ export default {
     "copilot.personalSkills": {
       label: "成員自訂技能",
       description:
-        "允許成員在 Copilot 及流程的「提問」步驟使用為工作區代理程式編寫的技能。關閉後，個人技能仍保留在雲端硬碟，但不會被使用。機構發佈的技能不受影響。",
+        "允許成員在 Copilot 及工作流程的「提問」步驟使用為工作區代理程式編寫的技能。關閉後，個人技能仍保留在雲端硬碟，但不會被使用。機構發佈的技能不受影響。",
     },
     "copilot.agentAutonomy": {
       label: "代理程式自主程度",
@@ -623,101 +623,101 @@ export default {
     "copilot.agentReadActions": {
       label: "代理程式讀取權限",
       description: "個人代理程式可否使用唯讀功能？可選擇允許、先詢問或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentWriteActions": {
       label: "代理程式修改權限",
       description: "個人代理程式可否使用會更改工作區內容的功能？可選擇允許、先詢問或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentDestructiveActions": {
       label: "代理程式無法復原的操作",
       description: "對於永久刪除等無法復原的操作，個人代理程式預設須先詢問。亦可禁止這類操作。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentOutsideMail": {
       label: "代理程式向機構外發送電郵",
       description: "個人代理程式可否發送電郵給機構外的收件人？可選擇允許、先詢問或禁止。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSpeaksChat": {
       label: "代理程式在即時通訊中代為發言",
       description:
         "個人代理程式可否在即時通訊中代為發言？可選擇允許、先詢問或禁止。選擇「為我執行」時，影響他人的操作仍只會提供建議。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSpeaksMail": {
       label: "代理程式代為發送電郵",
       description:
         "個人代理程式可否代為發送電郵？可選擇允許、先詢問或禁止。選擇「為我執行」時，影響他人的操作仍只會提供建議。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSpeaksInvitations": {
       label: "代理程式代為發送邀請",
       description:
         "個人代理程式可否代為發送邀請？可選擇允許、先詢問或禁止。選擇「為我執行」時，影響他人的操作仍只會提供建議。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentSpeaksComments": {
       label: "代理程式代為發表評論",
       description:
         "個人代理程式可否代為發表評論？可選擇允許、先詢問或禁止。選擇「為我執行」時，影響他人的操作仍只會提供建議。",
-      options: { forbidden: "禁止", ask: "先詢問", allowed: "已允許" },
+      options: { forbidden: "禁止", ask: "先詢問", allowed: "允許" },
     },
     "copilot.agentAppDrive": {
       label: "代理程式使用「雲端硬碟」",
       description: "設定個人代理程式在「雲端硬碟」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppOffice": {
       label: "代理程式使用「文件、試算表及簡報」",
       description: "設定個人代理程式在「文件、試算表及簡報」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppChat": {
-      label: "代理程式使用「Chat」",
-      description: "設定個人代理程式在「Chat」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      label: "代理程式使用「即時通訊」",
+      description: "設定個人代理程式在「即時通訊」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppMail": {
       label: "代理程式使用「郵件」",
       description: "設定個人代理程式在「郵件」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppCalendar": {
       label: "代理程式使用「日曆」",
       description: "設定個人代理程式在「日曆」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppContacts": {
       label: "代理程式使用「聯絡人」",
       description: "設定個人代理程式在「聯絡人」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppMeet": {
-      label: "代理程式使用「Meet」",
-      description: "設定個人代理程式在「Meet」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      label: "代理程式使用「會議」",
+      description: "設定個人代理程式在「會議」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppSites": {
       label: "代理程式使用「網站」",
       description: "設定個人代理程式在「網站」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppAutomation": {
       label: "代理程式使用「工作流程」",
       description: "設定個人代理程式在「工作流程」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppKnowledge": {
       label: "代理程式使用「知識庫」",
       description: "設定個人代理程式在「知識庫」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentAppMedia": {
       label: "代理程式使用「圖片及影片」",
       description: "設定個人代理程式在「圖片及影片」的權限，可關閉、設為唯讀或允許修改。權限不得超過用戶本人。",
-      options: { off: "關閉", read: "唯讀", change: "可以更改" },
+      options: { off: "關閉", read: "唯讀", change: "允許修改" },
     },
     "copilot.agentHosts": {
       label: "代理程式主持會議",
@@ -762,24 +762,25 @@ export default {
   "ja-JP": {
     "copilot.agentExternalActions": {
       label: "ワークスペース外でのエージェントの操作",
-      description: "ワークスペース外でのエージェントの権限の上限です。許可、事前確認、禁止から選択します。",
+      description:
+        "エージェントがワークスペース外で操作を実行するときのルールを選択します（禁止、先に確認する、許可）。",
       options: { forbidden: "禁止", ask: "先に確認する", allowed: "許可" },
     },
     "copilot.agentSubmitForms": {
       label: "エージェントによるフォーム送信",
       description:
-        "個人のエージェントが本人に代わってフォームの回答を送信する前に、既定で内容を表示し確認します。許可または禁止も選べます。",
+        "エージェントが本人に代わってフォームの回答を送信するときのルールを選択します。既定は「先に確認する」（送信前に内容を表示）で、許可または禁止も選択できます。",
       options: { forbidden: "禁止", ask: "先に確認する", allowed: "許可" },
     },
     "copilot.agentHearsMeetings": {
       label: "会議の音声を聞く権限のルール",
       description:
-        "任命されたエージェントが通話をリアルタイムで聞けるかどうかを設定します。上位層で無効にしない限り有効です。",
+        "任命されたエージェントが通話をリアルタイムで聞けるかどうかを設定します。上位で無効にされない限り、既定で有効です。",
     },
     "copilot.agentHearsWithGuests": {
       label: "ゲストがいる会議の音声を聞く権限のルール",
       description:
-        "ゲストがいる通話を任命されたエージェントがリアルタイムで聞けるかを設定します。オフの場合、ゲストがいると開始できず、途中で参加すると停止します。",
+        "ゲストがいる通話を任命されたエージェントがリアルタイムで聞けるかどうかを設定します。オフの場合、ゲストがいると聴取できず、ゲストが参加すると自動で停止します。",
     },
     "copilot.agentHostAdmit": {
       label: "主催エージェント · 待機室からの入室を許可",
@@ -855,7 +856,7 @@ export default {
     "copilot.agentSpaceManagedMode": {
       label: "スペースのエージェントの管理モード",
       description:
-        "スペースの管理者が管理モードをオンにすると、エージェントはメンションがなくても作業できます。この設定がオフの場合、メンションされたときのみ応答します。",
+        "スペースの管理者が管理モードを有効にできるかどうかを設定します。有効にすると、エージェントはメンションがなくても動作できるようになります。オフの場合、スペースのエージェントはメンションされたときのみ応答します。",
     },
     "copilot.agentSpacePin": {
       label: "スペースのエージェント · メッセージの固定と固定解除",
@@ -878,7 +879,7 @@ export default {
     "copilot.agentWakeConcurrency": {
       label: "組織ごとの同時自発起動数",
       description:
-        "組織が copilot.agents キューで同時に実行できる自発起動タスク数です（既定 4、最大 64）。チームが 1 分間隔を使う場合は増やせます。",
+        "組織が copilot.agents キューで同時に実行できる自発起動タスクの上限数です（既定は 4、最大 64）。チームが 1 分間隔を使う場合は増やせます。",
     },
     "copilot.agentWakeMinMinutes": {
       label: "許可する最短起動間隔（分）",
@@ -912,14 +913,14 @@ export default {
       description: "通話で主催エージェントが自発的に発言してから次の自発発言までの最短秒数です（AGH-032）。",
     },
     "copilot.callUnpromptedPerHour": {
-      label: "主催エージェントの 1 時間あたりの自発発言数",
+      label: "主催エージェントの 1 時間あたりの自発発言数上限",
       description:
         "1 回の通話で主催エージェントが自発的に発言できる 1 時間あたりの上限です（AGH-032）。直接尋ねられた質問には引き続き回答します。",
     },
     "copilot.devices.rule": {
       label: "個人のコンピューター上のエージェント",
       description:
-        "自分のコンピューター上のエージェント プログラム（Codex や Claude Code など）を自分のアシスタントに接続できるユーザー、接続できるプログラム、渡せるワークスペースの内容を指定します。プログラムは、提供元にある本人のアカウントで動作します。空にすると無効になります。",
+        "個人のコンピューター上のエージェントプログラム（Codex や Claude Code など）をアシスタントに接続できるユーザー、接続を許可するプログラム、渡せるワークスペースの内容を指定します。プログラムは提供元の本人アカウントで動作します。空欄にすると無効になります。",
     },
     "copilot.maxTurns": {
       label: "回答ごとのモデル呼び出し回数",
@@ -932,7 +933,7 @@ export default {
         "招待された会議を欠席し、議事録の閲覧権限がある場合、議事録ができるとワークスペースのエージェントが非公開で要約を送ります。",
     },
     "copilot.policy": {
-      label: "組織のアシスタント ポリシー",
+      label: "組織のアシスタントポリシー",
       description:
         "機密にする情報や顧客データの扱いなど、組織の全アシスタントが個人の指示より優先する指示です。個人の agent.md では変更できず、アクセス権も付与しません。",
     },
@@ -943,7 +944,8 @@ export default {
     },
     "copilot.profile.language": {
       label: "回答の言語",
-      description: "回答に使う言語を en-US や zh-CN などの言語タグで指定します。空欄なら質問と同じ言語で回答します。",
+      description:
+        "回答に使う言語を en-US や zh-CN などの言語タグで指定します。空欄の場合は、質問と同じ言語で回答します。",
     },
     "copilot.profile.name": {
       label: "アシスタント名",
@@ -951,7 +953,7 @@ export default {
     },
     "copilot.profile.style": {
       label: "スタイル",
-      description: "アシスタントの文体をバランス重視、簡潔、詳細、親しみやすい、フォーマルから選びます。",
+      description: "アシスタントの文体を「バランス重視」「簡潔」「詳細」「親しみやすい」「フォーマル」から選択します。",
       options: {
         balanced: "バランス重視",
         concise: "簡潔",
@@ -963,7 +965,7 @@ export default {
     "copilot.readAloud": {
       label: "Copilot の回答を読み上げる",
       description:
-        "Copilot の新しい回答を受信時に組織の音声モデルで読み上げます。端末の音声エンジンが許可されている場合は端末の音声も使えます。本人が有効にするまでオフです。回答下のボタンでは設定にかかわらずその回答を読み上げられます。",
+        "Copilot の新しい回答が届いたときに、組織の音声モデルで読み上げます（端末の音声エンジンが許可されている場合は、端末の音声も利用できます）。本人がオンにしない限りオフのままです。設定にかかわらず、回答下のボタンからその回答を読み上げられます。",
     },
     "copilot.retentionDays": {
       label: "会話の保持期間（日）",
@@ -971,44 +973,44 @@ export default {
         "Copilot との最後のやり取りから会話を保持する期間です。既定は 548 日で、本人が変更しない場合に Google が Gemini アプリのアクティビティを保持する 18 か月に相当します。",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "自分の秘書に直接依頼した文書編集",
+      label: "個人のエージェントに直接依頼したドキュメント編集",
       description:
-        "自分の秘書に会話で直接依頼した文書編集を、1 回で元に戻せる形で直接保存するか（direct）、確認用のワークツリーに送るか（pending）を選びます。下位層では制限を強めることのみ可能です。",
-      options: { pending: "確認待ちの変更（ワークツリー）", direct: "直接変更して 1 回で元に戻す" },
+        "個人のエージェントとの会話で直接依頼したドキュメント編集について、1 回で元に戻せる形で直接変更するか（direct）、確認用のワークツリーに保留するか（pending）を選びます。下位層では制限を強めることのみ可能です。",
+      options: { pending: "確認待ちの変更（ワークツリー）", direct: "直接変更（1 回で元に戻す）" },
     },
     "copilot.pendingChanges.autonomous": {
-      label: "エージェントによる自律的な文書編集",
+      label: "エージェントによる自律的なドキュメント編集",
       description:
-        "個人の秘書やフローが自律的に個人文書を編集すると、既定で確認用のワークツリーに入ります（pending）。ルールが許せば直接保存も可能です（direct）。外部の MCP、OAuth、ブラウザのエージェントや共有ドライブの編集は常に確認が必要です。組織より下の層は制限の強化のみ可能です。",
+        "個人のエージェントや個人のフローが自律的に個人のドキュメントを編集する場合、既定では確認用のワークツリーに入ります（pending）。ルールで許可されている場合は直接変更も可能です（direct）。外部の MCP、OAuth、ブラウザのエージェント、および共有ドライブでの編集は常に確認待ち（pending）になります。組織より下位の層では制限を強めることのみ可能です。",
       options: { pending: "確認待ちの変更（ワークツリー）", direct: "ルールで許可された場合に直接変更" },
     },
     "copilot.pendingChanges.detailDeleteCells": {
       label: "詳細確認が必要なセル削除数のしきい値",
       description:
-        "保留中の変更で削除するシートのセル数がこの値（既定 50）を超えると、確定前に詳細を開く必要があります。下位層ではしきい値を下げることのみ可能です。",
+        "確認待ちの変更で削除されるスプレッドシートのセル数がこの値（既定: 50）を超える場合、確定前に詳細を開く必要があります。下位層ではしきい値を下げることのみ可能です。",
     },
     "copilot.pendingChanges.detailDeleteParagraphs": {
       label: "詳細確認が必要な段落削除数のしきい値",
       description:
-        "保留中の変更で削除する文書の段落数がこの値（既定 10）を超えると、確定前に詳細を開く必要があります。下位層ではしきい値を下げることのみ可能です。",
+        "確認待ちの変更で削除されるドキュメントの段落数がこの値（既定: 10）を超える場合、確定前に詳細を開く必要があります。下位層ではしきい値を下げることのみ可能です。",
     },
     "copilot.personalSkills": {
       label: "個人が作成したスキル",
       description:
-        "ワークスペースのエージェント用に自作したスキルを Copilot とフローの「質問する」ステップで使用できます。オフにするとドライブに残りますが使用されません。組織が公開したスキルには影響しません。",
+        "ワークスペースのエージェント用に自作したスキルを、Copilot やフローの「質問する」ステップで使用できます。オフにしても個人のスキルはドライブに残りますが、使用されなくなります。組織が公開したスキルには影響しません。",
     },
     "copilot.agentAutonomy": {
       label: "エージェントの自律性",
       description:
         "エージェントが確認なしで行える範囲です（WSA-011）。suggest はすべて提案のみ、forMe は本人だけに影響する操作を実行し、他は提案します。forMeAndOthers は本人のルールで許可された他者に関わる操作も実行します。上位層で上限を設定するか、値を固定できます。未選択時は forMe です。",
       options: {
-        suggest: "提案する",
+        suggest: "提案のみ",
         forMe: "自分のために実行",
         forMeAndOthers: "自分のルールで自分と他の人のために実行",
       },
     },
     "copilot.agentProactive": {
-      label: "エージェントの自発動作モード",
+      label: "エージェントの自発動作",
       description:
         "Copilot での回答に加えて、個人のエージェントが予定やイベントに応じて自発的に作業できるかを設定します。上位層で無効にしない限り有効です。",
     },
@@ -1019,13 +1021,13 @@ export default {
     },
     "copilot.agentReadActions": {
       label: "エージェントの読み取り",
-      description: "個人のエージェントによる読み取り専用機能の利用を制御します。許可、事前確認、禁止から選択します。",
+      description: "個人のエージェントによる読み取り専用の操作を制御します。許可、事前確認、禁止から選択します。",
       options: { forbidden: "禁止", ask: "先に確認する", allowed: "許可" },
     },
     "copilot.agentWriteActions": {
       label: "エージェントによる変更",
       description:
-        "個人のエージェントによるワークスペースを変更する機能の利用を制御します。許可、事前確認、禁止から選択します。",
+        "個人のエージェントによるワークスペース内の変更操作を制御します。許可、事前確認、禁止から選択します。",
       options: { forbidden: "禁止", ask: "先に確認する", allowed: "許可" },
     },
     "copilot.agentDestructiveActions": {
@@ -1076,9 +1078,9 @@ export default {
       options: { off: "オフ", read: "読み取り専用", change: "変更可能" },
     },
     "copilot.agentAppChat": {
-      label: "エージェントによる「Chat」の利用",
+      label: "エージェントによる「チャット」の利用",
       description:
-        "個人のエージェントによる「Chat」の利用をオフ、読み取り専用、変更可から選択します。本人の権限を超えることはありません。",
+        "個人のエージェントによる「チャット」の利用をオフ、読み取り専用、変更可から選択します。本人の権限を超えることはありません。",
       options: { off: "オフ", read: "読み取り専用", change: "変更可能" },
     },
     "copilot.agentAppMail": {
@@ -1132,7 +1134,7 @@ export default {
     "copilot.agentHosts": {
       label: "エージェントによる会議の主催",
       description:
-        "自分の会議の主催を個人のエージェントに任せられるかを設定します。上位層で無効にしない限り有効です。無効の場合は任命できず、このルールが表示されます。",
+        "自分の会議の主催を個人のエージェントに任せられるかを設定します。上位層で無効にしない限り有効です。無効の場合、エージェントを主催者に指定することはできず、このルールが表示されます。",
     },
     "copilot.agentAttends": {
       label: "エージェントの会議代理出席",
@@ -1152,7 +1154,7 @@ export default {
     "copilot.agentDailyBudget": {
       label: "エージェントの 1 日の予算（モデル呼び出し回数）",
       description:
-        "本人のタイムゾーンで数える自律的なモデル呼び出しの 1 日の上限です。使い切ると翌日まで自律動作を休止しますが、Copilot での回答は続けます。既定は 500 回です。",
+        "本人のタイムゾーンを基準とした、自律的なモデル呼び出しの 1 日の上限です。使い切ると翌日まで自律動作を休止しますが、Copilot での回答は継続します。既定は 500 回です。",
     },
     "copilot.prepareMyMeetings": {
       label: "自分の会議の準備",
@@ -1165,18 +1167,19 @@ export default {
     },
     "copilot.allowMeetingPreparation": {
       label: "個人の会議準備を許可",
-      description: "従業員が自分のカレンダーの会議に非公開の準備資料を有効にできるようにします。",
+      description: "メンバーが自分のカレンダーの会議で非公開の準備資料を有効にできるようにします。",
     },
     "copilot.agentApprovalFlows": {
       label: "エージェントが代理承認するフロー",
       description:
-        "自分宛ての承認ステップをワークスペースのエージェントに任せるフローの ID を指定します。すべてのフローは * です。回答には代理承認と明記され、組織のルールも適用されます。",
+        "自分宛ての承認ステップをワークスペースエージェントに任せるフローの ID を指定します。すべてのフローを対象にする場合は * を指定します。応答には代理承認であることが明記され、組織のルールも適用されます。",
     },
   },
   "ko-KR": {
     "copilot.agentExternalActions": {
-      label: "작업공간 외부의 에이전트 작업",
-      description: "작업공간 밖에서 에이전트가 가질 수 있는 최대 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다.",
+      label: "워크스페이스 외부의 에이전트 작업",
+      description:
+        "워크스페이스 외부에서 에이전트가 작업을 실행할 때 적용되는 최대 권한입니다. 허용됨, 먼저 묻기, 금지됨 중에서 선택하세요.",
       options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
     },
     "copilot.agentSubmitForms": {
@@ -1246,7 +1249,7 @@ export default {
     "copilot.agentOrganizationAgentSpaces": {
       label: "스페이스에 조직 에이전트 지정",
       description:
-        "관리자가 해당 스페이스에 할당된 조직 에이전트를 지정할 수 있는지 설정합니다. 끄면 개인 에이전트만 지정할 수 있습니다.",
+        "스페이스 관리자가 해당 스페이스에 할당된 조직 에이전트를 지정할 수 있는지 설정합니다. 끄면 개인 에이전트만 지정할 수 있습니다.",
     },
     "copilot.agentSpaceAdmit": {
       label: "스페이스 에이전트 · 가입 요청 승인 및 멤버 제안",
@@ -1295,23 +1298,24 @@ export default {
         "조직이 copilot.agents 대기열에서 동시에 실행할 수 있는 자동 깨우기 작업 수입니다(기본 4, 최대 64). 팀이 1분 간격을 사용한다면 늘리세요.",
     },
     "copilot.agentWakeMinMinutes": {
-      label: "허용되는 최소 깨우기 간격(분)",
+      label: "허용 최소 깨우기 간격(분)",
       description:
-        "하위 범위가 선택할 수 있는 최소 자동 확인 간격입니다(1~1440분, 기본 10분). 하위 범위는 최솟값을 늘릴 수만 있습니다. 조직에서 예를 들어 1분으로 설정하면 부서, 그룹, 개인이 그 한도까지 간격을 줄일 수 있습니다.",
+        "하위 범위에서 선택할 수 있는 최소 자동 확인 간격입니다(1~1440분, 기본값 10분). 하위 범위에서는 이 값을 늘릴 수만 있습니다. 조직 수준에서 예를 들어 1분으로 설정해야 부서, 그룹, 개인이 해당 한도까지 간격을 줄일 수 있습니다.",
     },
     "copilot.agentWakeMinutes": {
       label: "에이전트 확인 간격(분)",
       description:
-        "근무 시간 중 개인 에이전트의 확인 간격입니다(1~1440분, 기본 10분). 상위 범위의 허가 없이 하위 범위에서는 빈도를 낮출 수만 있습니다.",
+        "근무 시간 중 개인 에이전트가 자동으로 확인하는 간격입니다(1~1440분, 기본값 10분). 상위 범위에서 허용하지 않는 한, 하위 범위에서는 빈도를 낮출 수만 있습니다.",
     },
     "copilot.agentWakeSchedule": {
       label: "에이전트 정기 확인",
       description:
-        "직원의 근무 시간에 개인 에이전트가 할 일을 확인하는 빈도입니다. 관련 작업공간 이벤트로도 에이전트가 깨어납니다.",
+        "직원의 근무 시간 중 개인 에이전트가 할 일을 확인하는 빈도를 설정합니다. 관련 워크스페이스 이벤트가 발생해도 에이전트가 실행됩니다.",
     },
     "copilot.callBargeInMs": {
       label: "에이전트 발언 중단에 필요한 음성 길이(밀리초)",
-      description: "짧은 잡음에 끊기지 않도록 사람이 얼마나 오래 말하면 회의 진행 에이전트가 발언을 멈출지 설정합니다.",
+      description:
+        "짧은 잡음에 끊기지 않도록 참석자가 얼마나 오래 말해야 회의 진행 에이전트가 발언을 멈출지 설정합니다.",
     },
     "copilot.callSpeakingShare": {
       label: "에이전트 최대 발언 비율(%)",
@@ -1324,17 +1328,17 @@ export default {
     "copilot.callUnpromptedCooldownSeconds": {
       label: "회의 진행 에이전트의 자발적 발언 간격(초)",
       description:
-        "통화에서 회의 진행 에이전트가 자발적으로 발언한 뒤 다음 자발적 발언까지의 최소 간격(초)입니다(AGH-032).",
+        "통화 중 회의 진행 에이전트가 자발적으로 발언한 뒤 다음 자발적 발언까지의 최소 간격(초)입니다(AGH-032).",
     },
     "copilot.callUnpromptedPerHour": {
-      label: "회의 진행 에이전트의 시간당 자발적 발언 횟수",
+      label: "회의 진행 에이전트의 시간당 최대 자발적 발언 횟수",
       description:
-        "통화 한 건에서 회의 진행 에이전트가 시간당 자발적으로 발언할 수 있는 최대 횟수입니다(AGH-032). 직접 받은 질문에는 계속 답합니다.",
+        "한 번의 통화에서 회의 진행 에이전트가 시간당 자발적으로 발언할 수 있는 최대 횟수입니다(AGH-032). 직접 질문하면 계속 답변합니다.",
     },
     "copilot.devices.rule": {
       label: "개인 컴퓨터의 에이전트",
       description:
-        "자신의 컴퓨터에 있는 에이전트 프로그램(예: Codex, Claude Code)을 자신의 어시스턴트에 연결할 수 있는 사람, 연결할 수 있는 프로그램, 전달할 수 있는 워크스페이스 내용을 정합니다. 프로그램은 제공업체의 본인 계정으로 실행됩니다. 비워 두면 꺼집니다.",
+        "개인 컴퓨터의 에이전트 프로그램(예: Codex, Claude Code)을 어시스턴트에 연결할 수 있는 대상, 허용할 프로그램, 전달할 수 있는 워크스페이스 콘텐츠를 설정합니다. 프로그램은 제공업체의 본인 계정으로 실행됩니다. 비워 두면 꺼집니다.",
     },
     "copilot.maxTurns": {
       label: "답변당 모델 호출 횟수",
@@ -1344,12 +1348,12 @@ export default {
     "copilot.meetingRecaps": {
       label: "불참한 회의 요약",
       description:
-        "초대받고 불참한 회의의 회의록을 읽을 권한이 있으면 회의록이 준비될 때 작업공간 에이전트가 비공개로 요약을 보냅니다.",
+        "초대받았으나 불참한 회의의 회의록을 읽을 권한이 있으면, 회의록이 준비될 때 워크스페이스 에이전트가 비공개로 요약을 보냅니다.",
     },
     "copilot.policy": {
       label: "조직의 어시스턴트 정책",
       description:
-        "기밀 유지 대상이나 고객 데이터 처리 방법 등 조직의 모든 어시스턴트가 개인 지침보다 우선하는 지침입니다. 개인의 agent.md로 변경할 수 없으며 접근 권한도 부여하지 않습니다.",
+        "기밀 유지 대상이나 고객 데이터 처리 방법 등 조직의 모든 어시스턴트에 개인 지침보다 우선 적용되는 지침입니다. 개인의 agent.md로 변경할 수 없으며 접근 권한도 부여하지 않습니다.",
     },
     "copilot.profile": {
       label: "지침",
@@ -1358,18 +1362,18 @@ export default {
     },
     "copilot.profile.language": {
       label: "답변 언어",
-      description: "답변 언어를 en-US 또는 zh-CN 같은 언어 태그로 지정합니다. 비우면 질문한 언어로 답합니다.",
+      description: "답변 언어를 en-US 또는 zh-CN 같은 언어 태그로 지정합니다. 비워 두면 질문한 언어로 답변합니다.",
     },
     "copilot.profile.name": {
       label: "어시스턴트 이름",
       description:
-        "어시스턴트가 자신을 부르는 이름입니다. 조직 설정이 기본이며 조직에서 잠그지 않으면 개인이 바꿀 수 있습니다.",
+        "어시스턴트가 자신을 부르는 이름입니다. 조직 설정이 기본값으로 적용되며, 조직에서 잠그지 않으면 개인이 변경할 수 있습니다.",
     },
     "copilot.profile.style": {
       label: "문체",
       description: "어시스턴트 문체를 균형 있게, 간결하게, 자세하게, 친근하게 또는 격식 있게 중에서 선택합니다.",
       options: {
-        balanced: "균형 잡힌 문체",
+        balanced: "균형 잡힘",
         concise: "간결함",
         detailed: "자세함",
         friendly: "친근함",
@@ -1379,46 +1383,46 @@ export default {
     "copilot.readAloud": {
       label: "Copilot 답변 소리 내어 읽기",
       description:
-        "Copilot의 새 답변이 도착할 때 조직의 음성 모델이나 기기 엔진이 허용된 경우 기기 음성으로 읽어 줍니다. 본인이 켜기 전에는 꺼져 있습니다. 답변 아래 버튼으로 언제든 해당 답변만 들을 수 있습니다.",
+        "Copilot의 새 답변이 도착하면 조직의 음성 모델이나(허용된 경우) 기기 자체 음성으로 읽어 줍니다. 사용자가 직접 켜기 전까지는 꺼져 있으며, 설정과 무관하게 답변 아래 버튼으로 해당 답변을 언제든 들을 수 있습니다.",
     },
     "copilot.retentionDays": {
       label: "대화 보관 기간(일)",
       description:
-        "Copilot과의 마지막 대화 후 보관 기간입니다. 기본값은 548일로, 사용자가 달리 선택하지 않으면 Google에서 Gemini 앱 활동을 보관하는 18개월에 해당합니다.",
+        "Copilot과의 대화를 마지막 응답 이후 얼마나 보관할지 설정합니다. 기본값은 548일(18개월)로, 사용자가 별도로 설정하지 않았을 때 Google이 Gemini 앱 활동을 보관하는 기간과 같습니다.",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "내 비서에게 직접 요청한 문서 수정",
+      label: "개인 에이전트에게 직접 요청한 문서 수정",
       description:
-        "대화에서 개인 비서에게 직접 요청한 문서 수정을 한 번에 실행 취소할 수 있게 바로 저장하거나(direct) 작업 트리로 보내 확인을 기다립니다(pending). 하위 수준에서는 제한을 강화할 수만 있습니다.",
-      options: { pending: "확인 대기 중인 변경(작업 트리)", direct: "직접 수정하고 한 번에 실행 취소" },
+        "대화에서 개인 에이전트에게 직접 요청한 문서 수정을 한 번에 실행 취소할 수 있게 바로 반영하거나(direct) 작업 트리에서 확인을 기다리도록 합니다(pending). 하위 수준에서는 제한을 강화할 수만 있습니다.",
+      options: { pending: "확인 대기 중인 변경사항(작업 트리)", direct: "직접 수정(한 번에 실행 취소 가능)" },
     },
     "copilot.pendingChanges.autonomous": {
       label: "에이전트의 자율 문서 수정",
       description:
-        "개인 비서나 개인 흐름이 스스로 개인 문서를 수정하면 기본적으로 작업 트리에서 확인을 기다리며(pending) 규칙이 허용하면 바로 저장할 수 있습니다(direct). 외부 MCP, OAuth, 브라우저 에이전트와 공유 드라이브의 수정은 항상 확인해야 합니다. 조직 아래에서는 제한을 강화할 수만 있습니다.",
-      options: { pending: "확인 대기 중인 변경(작업 트리)", direct: "규칙이 허용할 때 직접 수정" },
+        "개인 에이전트나 개인 워크플로가 개인 문서를 자율적으로 수정할 때 기본적으로 작업 트리에서 확인을 기다리며(pending), 규칙이 허용하면 바로 반영할 수 있습니다(direct). 외부 MCP, OAuth, 브라우저 에이전트와 공유 드라이브의 수정사항은 항상 확인을 기다립니다(pending). 하위 수준에서는 제한을 강화할 수만 있습니다.",
+      options: { pending: "확인 대기 중인 변경사항(작업 트리)", direct: "규칙이 허용할 때 직접 수정" },
     },
     "copilot.pendingChanges.detailDeleteCells": {
       label: "세부 검토가 필요한 셀 삭제 기준",
       description:
-        "대기 중인 변경으로 삭제되는 스프레드시트 셀 수가 이 값(기본 50)을 초과하면 확정하기 전에 세부정보를 열어야 합니다. 하위 수준에서는 기준을 낮출 수만 있습니다.",
+        "대기 중인 변경사항으로 삭제되는 스프레드시트 셀 수가 이 값(기본값 50)을 초과하면 확정하기 전에 세부정보를 열어야 합니다. 하위 수준에서는 기준을 낮출 수만 있습니다.",
     },
     "copilot.pendingChanges.detailDeleteParagraphs": {
-      label: "세부 검토가 필요한 문단 삭제 기준",
+      label: "세부 검토가 필요한 단락 삭제 기준",
       description:
-        "대기 중인 변경으로 삭제되는 문서 단락 수가 이 값(기본 10)을 초과하면 확정하기 전에 세부정보를 열어야 합니다. 하위 수준에서는 기준을 낮출 수만 있습니다.",
+        "대기 중인 변경사항으로 삭제되는 문서 단락 수가 이 값(기본값 10)을 초과하면 확정하기 전에 세부정보를 열어야 합니다. 하위 수준에서는 기준을 낮출 수만 있습니다.",
     },
     "copilot.personalSkills": {
       label: "직접 작성한 스킬",
       description:
-        "직접 작성한 작업공간 에이전트 스킬을 Copilot과 흐름의 ‘질문하기’ 단계에서 사용할 수 있도록 허용합니다. 끄면 개인 스킬은 드라이브에 남지만 사용되지 않습니다. 조직이 게시한 스킬에는 영향이 없습니다.",
+        "직접 작성한 워크스페이스 에이전트 스킬을 Copilot과 워크플로의 ‘질문하기’ 단계에서 사용할 수 있도록 허용합니다. 끄면 개인 스킬은 드라이브에 남지만 적용되지 않습니다. 조직이 게시한 스킬에는 영향이 없습니다.",
     },
     "copilot.agentAutonomy": {
       label: "에이전트 자율성",
       description:
-        "확인 없이 실행할 수 있는 범위입니다(WSA-011). suggest는 제안만 하고 forMe는 본인에게만 영향을 주는 작업을 수행하고 나머지는 제안합니다. forMeAndOthers는 개인 규칙에 따라 다른 사람에게 영향을 주는 작업도 수행합니다. 상위 수준에서 한도를 정하거나 값을 잠글 수 있습니다. 미선택 시 forMe가 적용됩니다.",
+        "확인 없이 실행할 수 있는 범위입니다(WSA-011). suggest는 제안만 하고, forMe는 본인에게만 영향을 주는 작업은 실행하며 나머지는 제안합니다. forMeAndOthers는 개인 규칙에 따라 다른 사람에게 영향을 주는 작업도 실행합니다. 상위 수준에서 허용 범위를 제한하거나 값을 잠글 수 있습니다. 선택하지 않으면 forMe가 적용됩니다.",
       options: {
-        suggest: "추천",
+        suggest: "제안만 하기",
         forMe: "나를 위해 실행",
         forMeAndOthers: "내 규칙에 따라 나와 다른 사람을 위해 실행",
       },
@@ -1436,49 +1440,49 @@ export default {
     "copilot.agentReadActions": {
       label: "에이전트 읽기 권한",
       description: "개인 에이전트의 읽기 전용 기능 사용을 제어합니다. 허용, 먼저 확인, 금지 중에서 선택합니다.",
-      options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
+      options: { forbidden: "금지됨", ask: "먼저 확인", allowed: "허용됨" },
     },
     "copilot.agentWriteActions": {
       label: "에이전트 변경 권한",
       description:
-        "개인 에이전트가 작업공간을 변경하는 기능을 사용할 수 있는지 설정합니다. 허용, 먼저 확인, 금지 중에서 선택합니다.",
-      options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
+        "개인 에이전트가 워크스페이스를 변경하는 기능을 사용할 수 있는지 설정합니다. 허용, 먼저 확인, 금지 중에서 선택합니다.",
+      options: { forbidden: "금지됨", ask: "먼저 확인", allowed: "허용됨" },
     },
     "copilot.agentDestructiveActions": {
       label: "에이전트의 되돌릴 수 없는 작업",
       description:
         "영구 삭제처럼 되돌릴 수 없는 작업은 기본적으로 개인 에이전트가 먼저 확인해야 합니다. 작업을 금지할 수도 있습니다.",
-      options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
+      options: { forbidden: "금지됨", ask: "먼저 확인", allowed: "허용됨" },
     },
     "copilot.agentOutsideMail": {
       label: "에이전트의 조직 외부 메일 발송",
       description:
         "개인 에이전트가 조직 외부로 메일을 보낼 수 있는지 설정합니다. 허용, 먼저 확인, 금지 중에서 선택합니다.",
-      options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
+      options: { forbidden: "금지됨", ask: "먼저 확인", allowed: "허용됨" },
     },
     "copilot.agentSpeaksChat": {
       label: "에이전트 작업 · 채팅에서 대신 발언하기",
       description:
-        "개인 에이전트의 ‘채팅에서 대신 발언하기’ 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다. ‘나를 위해 실행’에서는 타인에게 영향을 주는 작업은 제안만 합니다.",
-      options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
+        "개인 에이전트의 ‘채팅에서 대신 발언하기’ 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다. ‘나를 위해 실행’에서는 다른 사람에게 영향을 주는 작업을 제안만 합니다.",
+      options: { forbidden: "금지됨", ask: "먼저 확인", allowed: "허용됨" },
     },
     "copilot.agentSpeaksMail": {
       label: "에이전트 작업 · 대신 이메일 보내기",
       description:
-        "개인 에이전트의 ‘대신 이메일 보내기’ 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다. ‘나를 위해 실행’에서는 타인에게 영향을 주는 작업은 제안만 합니다.",
-      options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
+        "개인 에이전트의 ‘대신 이메일 보내기’ 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다. ‘나를 위해 실행’에서는 다른 사람에게 영향을 주는 작업을 제안만 합니다.",
+      options: { forbidden: "금지됨", ask: "먼저 확인", allowed: "허용됨" },
     },
     "copilot.agentSpeaksInvitations": {
       label: "에이전트 작업 · 대신 초대 보내기",
       description:
-        "개인 에이전트의 ‘대신 초대 보내기’ 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다. ‘나를 위해 실행’에서는 타인에게 영향을 주는 작업은 제안만 합니다.",
-      options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
+        "개인 에이전트의 ‘대신 초대 보내기’ 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다. ‘나를 위해 실행’에서는 다른 사람에게 영향을 주는 작업을 제안만 합니다.",
+      options: { forbidden: "금지됨", ask: "먼저 확인", allowed: "허용됨" },
     },
     "copilot.agentSpeaksComments": {
       label: "에이전트 작업 · 대신 댓글 달기",
       description:
-        "개인 에이전트의 ‘대신 댓글 달기’ 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다. ‘나를 위해 실행’에서는 타인에게 영향을 주는 작업은 제안만 합니다.",
-      options: { forbidden: "금지됨", ask: "먼저 묻기", allowed: "허용됨" },
+        "개인 에이전트의 ‘대신 댓글 달기’ 권한입니다. 허용, 먼저 확인, 금지 중에서 선택합니다. ‘나를 위해 실행’에서는 다른 사람에게 영향을 주는 작업을 제안만 합니다.",
+      options: { forbidden: "금지됨", ask: "먼저 확인", allowed: "허용됨" },
     },
     "copilot.agentAppDrive": {
       label: "에이전트의 ‘드라이브’ 사용",
@@ -1493,9 +1497,9 @@ export default {
       options: { off: "꺼짐", read: "읽기 전용", change: "변경 가능" },
     },
     "copilot.agentAppChat": {
-      label: "에이전트의 ‘Chat’ 사용",
+      label: "에이전트의 ‘채팅’ 사용",
       description:
-        "‘Chat’에서 개인 에이전트가 사용할 권한을 끄기, 읽기 전용, 변경 허용 중에서 선택합니다. 사용자의 권한을 초과할 수 없습니다.",
+        "‘채팅’에서 개인 에이전트가 사용할 권한을 끄기, 읽기 전용, 변경 허용 중에서 선택합니다. 사용자의 권한을 초과할 수 없습니다.",
       options: { off: "꺼짐", read: "읽기 전용", change: "변경 가능" },
     },
     "copilot.agentAppMail": {
@@ -1517,9 +1521,9 @@ export default {
       options: { off: "꺼짐", read: "읽기 전용", change: "변경 가능" },
     },
     "copilot.agentAppMeet": {
-      label: "에이전트의 ‘Meet’ 사용",
+      label: "에이전트의 ‘회의’ 사용",
       description:
-        "‘Meet’에서 개인 에이전트가 사용할 권한을 끄기, 읽기 전용, 변경 허용 중에서 선택합니다. 사용자의 권한을 초과할 수 없습니다.",
+        "‘회의’에서 개인 에이전트가 사용할 권한을 끄기, 읽기 전용, 변경 허용 중에서 선택합니다. 사용자의 권한을 초과할 수 없습니다.",
       options: { off: "꺼짐", read: "읽기 전용", change: "변경 가능" },
     },
     "copilot.agentAppSites": {
@@ -1529,9 +1533,9 @@ export default {
       options: { off: "꺼짐", read: "읽기 전용", change: "변경 가능" },
     },
     "copilot.agentAppAutomation": {
-      label: "에이전트의 ‘흐름’ 사용",
+      label: "에이전트의 ‘워크플로’ 사용",
       description:
-        "‘흐름’에서 개인 에이전트가 사용할 권한을 끄기, 읽기 전용, 변경 허용 중에서 선택합니다. 사용자의 권한을 초과할 수 없습니다.",
+        "‘워크플로’에서 개인 에이전트가 사용할 권한을 끄기, 읽기 전용, 변경 허용 중에서 선택합니다. 사용자의 권한을 초과할 수 없습니다.",
       options: { off: "꺼짐", read: "읽기 전용", change: "변경 가능" },
     },
     "copilot.agentAppKnowledge": {
@@ -1564,7 +1568,7 @@ export default {
     "copilot.agentNames": {
       label: "에이전트 이름 후보",
       description:
-        "새 에이전트의 이름을 제안할 때 작업공간의 언어별 목록 대신 이 목록을 사용합니다. 멤버 이름은 제안하지 않습니다.",
+        "새 에이전트의 이름을 제안할 때 워크스페이스의 언어별 목록 대신 이 목록을 사용합니다. 멤버 이름은 제안하지 않습니다.",
     },
     "copilot.agentDailyBudget": {
       label: "에이전트 일일 예산(모델 호출 횟수)",
@@ -1582,19 +1586,19 @@ export default {
     },
     "copilot.allowMeetingPreparation": {
       label: "개인 회의 준비 허용",
-      description: "직원이 자신의 캘린더에 있는 회의에 비공개 준비 문서 기능을 켤 수 있도록 허용합니다.",
+      description: "직원이 캘린더의 회의에 비공개 준비 문서 기능을 켤 수 있도록 허용합니다.",
     },
     "copilot.agentApprovalFlows": {
-      label: "에이전트가 대신 승인할 흐름",
+      label: "에이전트가 대신 승인할 워크플로",
       description:
-        "작업공간 에이전트가 나에게 할당된 승인 단계를 대신 승인할 흐름의 ID를 입력하세요. 전체 흐름은 *로 지정합니다. 응답에 에이전트가 승인했다고 표시되며 조직의 규칙도 적용됩니다.",
+        "워크스페이스 에이전트가 본인에게 할당된 승인 단계를 대신 승인할 워크플로의 ID를 입력하세요. 전체 워크플로는 *로 지정합니다. 응답에는 에이전트가 대리 승인했음이 표시되며, 조직의 규칙도 적용됩니다.",
     },
   },
   "fr-FR": {
     "copilot.agentExternalActions": {
       label: "Actions de l’agent hors de l’espace de travail",
       description:
-        "Limite les actions de l’agent hors de l’espace de travail. Vous pouvez autoriser, exiger une confirmation ou interdire cette action.",
+        "Limite les actions de l’agent hors de l’espace de travail. Vous pouvez les autoriser, exiger une confirmation ou les interdire.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentSubmitForms": {
@@ -1632,9 +1636,9 @@ export default {
       options: { never: "Jamais", ask: "Demander d’abord", free: "Autorisé si l’hôte l’accepte" },
     },
     "copilot.agentHostLock": {
-      label: "Agent hôte · Verrouiller la réunion ou modifier les droits de diffusion",
+      label: "Agent hôte · Verrouiller la réunion ou modifier les droits de parole",
       description:
-        "Droit maximal de l’agent pour « Verrouiller la réunion ou modifier les droits de diffusion ». Interdire, demander d’abord à l’hôte ou autoriser si l’hôte l’accepte.",
+        "Droit maximal de l’agent pour « Verrouiller la réunion ou modifier les droits de parole ». Interdire, demander d’abord à l’hôte ou autoriser si l’hôte l’accepte.",
       options: { never: "Jamais", ask: "Demander d’abord", free: "Autorisé si l’hôte l’accepte" },
     },
     "copilot.agentHostMessage": {
@@ -1696,9 +1700,9 @@ export default {
       options: { never: "Jamais", ask: "Demander d’abord", free: "Autorisé si un gestionnaire l’accepte" },
     },
     "copilot.agentSpaceSummaries": {
-      label: "Agent d’espace · Publier des résumés de l’espace et des conclusions de fils",
+      label: "Agent d’espace · Publier des résumés de l’espace et des conclusions de fils de discussion",
       description:
-        "Droit maximal de l’agent pour « Publier des résumés de l’espace et des conclusions de fils ». Interdire, demander d’abord à un gestionnaire ou autoriser avec son accord.",
+        "Droit maximal de l’agent pour « Publier des résumés de l’espace et des conclusions de fils de discussion ». Interdire, demander d’abord à un gestionnaire ou autoriser avec son accord.",
       options: { never: "Jamais", ask: "Demander d’abord", free: "Autorisé si un gestionnaire l’accepte" },
     },
     "copilot.agentSpaceTodos": {
@@ -1730,7 +1734,7 @@ export default {
     "copilot.callBargeInMs": {
       label: "Durée de parole pour interrompre l’agent (ms)",
       description:
-        "Durée de voix nécessaire pour interrompre l’agent hôte, afin qu’un bref bruit ne lui coupe pas la parole.",
+        "Durée de parole nécessaire pour interrompre l’agent hôte, afin qu’un bruit bref ne lui coupe pas la parole.",
     },
     "copilot.callSpeakingShare": {
       label: "Part maximale de parole de l’agent (%)",
@@ -1754,7 +1758,7 @@ export default {
     "copilot.devices.rule": {
       label: "Agents sur les ordinateurs personnels",
       description:
-        "Qui peut connecter à son assistant un programme agent installé sur son propre ordinateur, comme Codex ou Claude Code, quels programmes, et ce qui peut lui être transmis de l’espace de travail. Le programme fonctionne avec le compte de la personne chez son éditeur. Vide : désactivé.",
+        "Définit qui peut connecter à son assistant un programme agent installé sur son propre ordinateur (comme Codex ou Claude Code), quels programmes sont autorisés et quels contenus de l’espace de travail peuvent lui être transmis. Le programme fonctionne avec le compte de la personne chez son éditeur. Laissez vide pour désactiver.",
     },
     "copilot.maxTurns": {
       label: "Appels au modèle par réponse",
@@ -1764,7 +1768,7 @@ export default {
     "copilot.meetingRecaps": {
       label: "Résumés des réunions manquées",
       description:
-        "Si vous avez manqué une réunion sur invitation et avez accès au compte rendu, votre agent d’espace de travail vous envoie un résumé privé dès qu’il est prêt.",
+        "Si vous avez manqué une réunion à laquelle vous étiez invité et que vous avez accès au compte rendu, votre agent de l’espace de travail vous envoie un résumé privé dès qu’il est prêt.",
     },
     "copilot.policy": {
       label: "Règles de l’organisation pour l’assistant",
@@ -1779,7 +1783,7 @@ export default {
     "copilot.profile.language": {
       label: "Langue des réponses",
       description:
-        "Langue des réponses sous forme de balise comme en-US ou zh-CN. Si vide, l’assistant répond dans la langue de la question.",
+        "Langue des réponses sous forme de code de langue, comme en-US ou zh-CN. Si ce champ est vide, l’assistant répond dans la langue de la question.",
     },
     "copilot.profile.name": {
       label: "Nom de l’assistant",
@@ -1788,7 +1792,7 @@ export default {
     },
     "copilot.profile.style": {
       label: "Style",
-      description: "Style de rédaction de l’assistant, au choix équilibré, concis, détaillé, amical ou formel.",
+      description: "Style de rédaction de l’assistant : équilibré, concis, détaillé, amical ou formel.",
       options: { balanced: "Équilibré", concise: "Concis", detailed: "Détaillé", friendly: "Amical", formal: "Formel" },
     },
     "copilot.readAloud": {
@@ -1802,9 +1806,9 @@ export default {
         "Durée de conservation après le dernier échange avec Copilot. Par défaut, 548 jours, soit les 18 mois pendant lesquels Google conserve l’activité des applications Gemini sauf choix contraire.",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "Modifications demandées à mon secrétaire personnel",
+      label: "Modifications de documents demandées à l’agent personnel",
       description:
-        "Les modifications demandées en conversation à votre secrétaire personnel sont écrites directement avec annulation en une étape (direct) ou envoyées dans un arbre de travail pour confirmation (pending). Les niveaux inférieurs peuvent seulement renforcer la restriction.",
+        "Les modifications de documents demandées directement en conversation à l’agent personnel sont appliquées directement avec annulation en une étape (direct) ou placées dans un arbre de travail pour confirmation (pending). Les niveaux inférieurs peuvent seulement renforcer cette restriction.",
       options: {
         pending: "Modifications en attente (arbre de travail)",
         direct: "Modifier directement et annuler en un clic",
@@ -1813,7 +1817,7 @@ export default {
     "copilot.pendingChanges.autonomous": {
       label: "Modifications autonomes de documents par l’agent",
       description:
-        "Les modifications autonomes des documents personnels par le secrétaire ou un flux personnel passent par un arbre de travail pour confirmation (pending par défaut) ou sont directes si les règles le permettent (direct). Les agents externes MCP, OAuth ou de navigateur et les modifications sur Drive partagé passent toujours par cet arbre. Sous l’organisation, les règles ne peuvent être que renforcées.",
+        "Les modifications autonomes des documents personnels par l’agent personnel ou un flux personnel passent par un arbre de travail pour confirmation (pending par défaut) ou sont appliquées directement si les règles le permettent (direct). Les agents externes MCP, OAuth ou de navigateur et les modifications sur les Drive partagés passent toujours par cet arbre. Sous l’organisation, les règles ne peuvent être que renforcées.",
       options: {
         pending: "Modifications en attente (arbre de travail)",
         direct: "Modifier directement si les règles le permettent",
@@ -1832,7 +1836,7 @@ export default {
     "copilot.personalSkills": {
       label: "Compétences personnelles",
       description:
-        "Permet d’utiliser les compétences créées pour son agent d’espace de travail dans Copilot et les étapes « Poser une question » des flux. Sinon, elles restent dans Drive sans être utilisées. Les compétences publiées par l’organisation ne changent pas.",
+        "Permet d’utiliser ses compétences personnelles d’agent dans Copilot et dans les étapes « Poser une question » des flux. Si l’option est désactivée, elles restent dans Drive sans être utilisées. Les compétences publiées par l’organisation ne sont pas affectées.",
     },
     "copilot.agentAutonomy": {
       label: "Autonomie de l’agent",
@@ -1853,115 +1857,115 @@ export default {
     "copilot.agentReadActions": {
       label: "Lecture par l’agent",
       description:
-        "L’agent personnel peut-il utiliser des fonctions en lecture seule ? Vous pouvez autoriser, exiger une confirmation ou interdire cette action.",
+        "L’agent personnel peut-il utiliser des actions en lecture seule ? Vous pouvez les autoriser, exiger une confirmation ou les interdire.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentWriteActions": {
       label: "Modifications par l’agent",
       description:
-        "L’agent personnel peut-il utiliser des fonctions qui modifient l’espace de travail ? Vous pouvez autoriser, exiger une confirmation ou interdire cette action.",
+        "L’agent personnel peut-il utiliser des actions qui modifient l’espace de travail ? Vous pouvez les autoriser, exiger une confirmation ou les interdire.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentDestructiveActions": {
       label: "Actions irréversibles de l’agent",
       description:
-        "Pour les actions irréversibles comme la suppression définitive, l’agent personnel demande confirmation par défaut. Vous pouvez aussi les interdire.",
+        "Pour les actions irréversibles comme la suppression définitive, l’agent personnel demande confirmation par défaut. Vous pouvez aussi les autoriser ou les interdire.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentOutsideMail": {
       label: "E-mails de l’agent hors de l’organisation",
       description:
-        "L’agent personnel peut-il envoyer des e-mails hors de l’organisation ? Vous pouvez autoriser, exiger une confirmation ou interdire cette action.",
+        "L’agent personnel peut-il envoyer des e-mails hors de l’organisation ? Vous pouvez autoriser, exiger une confirmation ou interdire cet envoi.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentSpeaksChat": {
       label: "Agent — Écrire dans Chat au nom de la personne",
       description:
-        "Droit de l’agent personnel « Écrire dans Chat au nom de la personne ». Vous pouvez autoriser, exiger une confirmation ou interdire cette action. Avec « Pour moi », les actions qui touchent autrui restent des propositions.",
+        "Droit de l’agent personnel « Écrire dans Chat au nom de la personne ». Vous pouvez autoriser, exiger une confirmation ou interdire cette action. Avec « Pour moi », les actions qui touchent autrui restent des propositions.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentSpeaksMail": {
       label: "Agent — Écrire des e-mails au nom de la personne",
       description:
-        "Droit de l’agent personnel « Écrire des e-mails au nom de la personne ». Vous pouvez autoriser, exiger une confirmation ou interdire cette action. Avec « Pour moi », les actions qui touchent autrui restent des propositions.",
+        "Droit de l’agent personnel « Écrire des e-mails au nom de la personne ». Vous pouvez autoriser, exiger une confirmation ou interdire cette action. Avec « Pour moi », les actions qui touchent autrui restent des propositions.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentSpeaksInvitations": {
       label: "Agent — Envoyer des invitations au nom de la personne",
       description:
-        "Droit de l’agent personnel « Envoyer des invitations au nom de la personne ». Vous pouvez autoriser, exiger une confirmation ou interdire cette action. Avec « Pour moi », les actions qui touchent autrui restent des propositions.",
+        "Droit de l’agent personnel « Envoyer des invitations au nom de la personne ». Vous pouvez autoriser, exiger une confirmation ou interdire cette action. Avec « Pour moi », les actions qui touchent autrui restent des propositions.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentSpeaksComments": {
       label: "Agent — Commenter au nom de la personne",
       description:
-        "Droit de l’agent personnel « Commenter au nom de la personne ». Vous pouvez autoriser, exiger une confirmation ou interdire cette action. Avec « Pour moi », les actions qui touchent autrui restent des propositions.",
+        "Droit de l’agent personnel « Commenter au nom de la personne ». Vous pouvez autoriser, exiger une confirmation ou interdire cette action. Avec « Pour moi », les actions qui touchent autrui restent des propositions.",
       options: { forbidden: "Interdit", ask: "Demander d’abord", allowed: "Autorisé" },
     },
     "copilot.agentAppDrive": {
-      label: "Accès de l’agent à « Drive »",
+      label: "Accès de l’agent à « Drive »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Drive » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Drive » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppOffice": {
-      label: "Accès de l’agent à « Documents, feuilles de calcul et présentations »",
+      label: "Accès de l’agent à « Documents, Feuilles de calcul et Présentations »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Documents, feuilles de calcul et présentations » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Documents, Feuilles de calcul et Présentations » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppChat": {
-      label: "Accès de l’agent à « Chat »",
+      label: "Accès de l’agent à « Chat »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Chat » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Chat » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppMail": {
-      label: "Accès de l’agent à « Messagerie »",
+      label: "Accès de l’agent à « Messagerie »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Messagerie » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Messagerie » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppCalendar": {
-      label: "Accès de l’agent à « Agenda »",
+      label: "Accès de l’agent à « Agenda »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Agenda » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Agenda » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppContacts": {
-      label: "Accès de l’agent à « Contacts »",
+      label: "Accès de l’agent à « Contacts »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Contacts » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Contacts » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppMeet": {
-      label: "Accès de l’agent à « Meet »",
+      label: "Accès de l’agent à « Réunions »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Meet » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Réunions » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppSites": {
-      label: "Accès de l’agent à « Sites »",
+      label: "Accès de l’agent à « Sites »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Sites » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Sites » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppAutomation": {
-      label: "Accès de l’agent à « Flux »",
+      label: "Accès de l’agent à « Flux de travail »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Flux » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Flux de travail » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppKnowledge": {
-      label: "Accès de l’agent à « Connaissances »",
+      label: "Accès de l’agent à « Connaissances »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Connaissances » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Connaissances » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentAppMedia": {
-      label: "Accès de l’agent à « Images et vidéos »",
+      label: "Accès de l’agent à « Images et vidéos »",
       description:
-        "Choisissez l’accès de l’agent personnel à « Images et vidéos » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
+        "Choisissez l’accès de l’agent personnel à « Images et vidéos » (aucun, lecture seule ou modification). Ses droits ne dépassent jamais ceux de la personne.",
       options: { off: "Désactivé", read: "Lecture seule", change: "Modification autorisée" },
     },
     "copilot.agentHosts": {
@@ -1980,14 +1984,14 @@ export default {
         "Permet de confier la gestion d’un espace Chat à un agent personnel. Activé sauf si un niveau supérieur le désactive.",
     },
     "copilot.agentNames": {
-      label: "Noms proposés aux agents",
+      label: "Noms proposés pour les agents",
       description:
         "Cette liste de noms pour les nouveaux agents remplace les listes par langue de l’espace de travail. Les noms des membres ne sont jamais proposés.",
     },
     "copilot.agentDailyBudget": {
       label: "Budget quotidien de l’agent (appels au modèle)",
       description:
-        "Nombre d’appels autonomes au modèle par jour dans le fuseau de la personne. À la limite, l’agent attend le lendemain mais répond dans Copilot. La valeur par défaut est de 500.",
+        "Nombre d’appels autonomes au modèle par jour dans le fuseau horaire de la personne. À la limite, l’agent attend le lendemain mais répond dans Copilot. La valeur par défaut est de 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Préparer mes réunions",
@@ -2052,9 +2056,9 @@ export default {
       options: { never: "Nie", ask: "Zuerst fragen", free: "Erlaubt, wenn die Leitung zustimmt" },
     },
     "copilot.agentHostLock": {
-      label: "Moderationsagent · Besprechung sperren oder Senderechte ändern",
+      label: "Moderationsagent · Besprechung sperren oder Sprechrechte ändern",
       description:
-        "Maximale Berechtigung des Agenten für „Besprechung sperren oder Senderechte ändern“. Verbieten, zuerst die Leitung fragen oder mit deren Zustimmung erlauben.",
+        "Maximale Berechtigung des Agenten für „Besprechung sperren oder Sprechrechte ändern“. Verbieten, zuerst die Leitung fragen oder mit deren Zustimmung erlauben.",
       options: { never: "Nie", ask: "Zuerst fragen", free: "Erlaubt, wenn die Leitung zustimmt" },
     },
     "copilot.agentHostMessage": {
@@ -2174,7 +2178,7 @@ export default {
     "copilot.devices.rule": {
       label: "Agenten auf persönlichen Computern",
       description:
-        "Wer ein Agentenprogramm auf dem eigenen Computer, etwa Codex oder Claude Code, mit dem eigenen Assistenten verbinden darf, welche Programme erlaubt sind und was sie aus dem Workspace erhalten dürfen. Das Programm läuft unter dem Konto der Person beim Hersteller. Leer bedeutet ausgeschaltet.",
+        "Wer ein Agentenprogramm auf dem eigenen Computer, etwa Codex oder Claude Code, mit dem eigenen Assistenten verbinden darf, welche Programme erlaubt sind und was sie aus dem Arbeitsbereich erhalten dürfen. Das Programm läuft unter dem Konto der Person beim Hersteller. Leer bedeutet ausgeschaltet.",
     },
     "copilot.maxTurns": {
       label: "Modellaufrufe pro Antwort",
@@ -2184,7 +2188,7 @@ export default {
     "copilot.meetingRecaps": {
       label: "Zusammenfassungen verpasster Besprechungen",
       description:
-        "Haben Sie eine Besprechung trotz Einladung verpasst und dürfen das Protokoll lesen, sendet Ihr Arbeitsbereichsagent Ihnen privat eine Zusammenfassung, sobald es vorliegt.",
+        "Haben Sie eine Besprechung trotz Einladung verpasst und dürfen das Protokoll lesen, sendet Ihr Arbeitsbereich-Agent Ihnen privat eine Zusammenfassung, sobald es vorliegt.",
     },
     "copilot.policy": {
       label: "Organisationsrichtlinie für den Assistenten",
@@ -2229,9 +2233,9 @@ export default {
         "Wie lange eine Unterhaltung nach dem letzten Austausch mit Copilot erhalten bleibt. Standard sind 548 Tage, also die 18 Monate, die Google Aktivitäten in Gemini-Apps ohne abweichende Auswahl speichert.",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "Direkte Dokumentaufträge an die eigene Assistenz",
+      label: "Direkte Dokumentaufträge an den eigenen Assistenten",
       description:
-        "Im Gespräch direkt angeforderte Dokumentänderungen der eigenen Assistenz sofort mit einstufigem Rückgängigmachen speichern (direct) oder im Arbeitsbaum bestätigen lassen (pending). Untere Ebenen dürfen die Regel nur verschärfen.",
+        "Im Gespräch direkt angeforderte Dokumentänderungen des eigenen Assistenten sofort mit einstufigem Rückgängigmachen speichern (direct) oder im Arbeitsbaum bestätigen lassen (pending). Untere Ebenen dürfen die Regel nur verschärfen.",
       options: {
         pending: "Ausstehende Änderungen (Arbeitsbaum)",
         direct: "Direkt ändern, in einem Schritt rückgängig machen",
@@ -2240,7 +2244,7 @@ export default {
     "copilot.pendingChanges.autonomous": {
       label: "Eigenständige Dokumentänderungen durch Agenten",
       description:
-        "Eigenständige Änderungen persönlicher Dokumente durch Assistenz oder persönlichen Ablauf im Arbeitsbaum bestätigen (Standard pending) oder bei Erlaubnis direkt speichern (direct). Änderungen externer MCP-, OAuth- oder Browseragenten und in geteilten Ablagen gehen immer in den Arbeitsbaum. Unterhalb der Organisation darf die Regel nur strenger werden.",
+        "Eigenständige Änderungen persönlicher Dokumente durch den Assistenten oder einen persönlichen Ablauf im Arbeitsbaum bestätigen (Standard pending) oder bei Erlaubnis direkt speichern (direct). Änderungen externer MCP-, OAuth- oder Browser-Agenten und in geteilten Ablagen gehen immer in den Arbeitsbaum. Unterhalb der Organisation darf die Regel nur strenger werden.",
       options: {
         pending: "Ausstehende Änderungen (Arbeitsbaum)",
         direct: "Direkt ändern, wenn die Regeln es erlauben",
@@ -2259,7 +2263,7 @@ export default {
     "copilot.personalSkills": {
       label: "Eigene Fähigkeiten",
       description:
-        "Eigene Fähigkeiten für den Arbeitsbereichsagenten dürfen in Copilot und in Schritten „Fragen“ von Abläufen verwendet werden. Andernfalls bleiben sie ungenutzt in Drive. Von der Organisation veröffentlichte Fähigkeiten sind nicht betroffen.",
+        "Eigene Fähigkeiten für den Arbeitsbereich-Agenten dürfen in Copilot und in Schritten „Fragen“ von Abläufen verwendet werden. Andernfalls bleiben sie ungenutzt in Drive. Von der Organisation veröffentlichte Fähigkeiten sind nicht betroffen.",
     },
     "copilot.agentAutonomy": {
       label: "Autonomie des Agenten",
@@ -2296,7 +2300,7 @@ export default {
       options: { forbidden: "Verboten", ask: "Zuerst fragen", allowed: "Zulässig" },
     },
     "copilot.agentOutsideMail": {
-      label: "Externer Mailversand durch den Agenten",
+      label: "Externer E-Mail-Versand durch den Agenten",
       description:
         "Darf der persönliche Agent E-Mails aus der Organisation heraus senden? Sie können die Aktion erlauben, eine Rückfrage verlangen oder sie verbieten.",
       options: { forbidden: "Verboten", ask: "Zuerst fragen", allowed: "Zulässig" },
@@ -2432,9 +2436,9 @@ export default {
         "Beschäftigte können für Besprechungen im eigenen Kalender private Vorbereitungsdokumente aktivieren.",
     },
     "copilot.agentApprovalFlows": {
-      label: "Freigaben durch meinen Agenten",
+      label: "Genehmigungen durch meinen Agenten",
       description:
-        "Geben Sie die IDs der Abläufe an, in denen Ihr Agent Ihnen zugewiesene Freigaben übernimmt, oder * für alle. Die Antwort nennt den Agenten. Die Organisationsregeln gelten weiterhin.",
+        "Geben Sie die IDs der Abläufe an, in denen Ihr Agent Ihnen zugewiesene Genehmigungen übernimmt, oder * für alle. Die Antwort nennt den Agenten. Die Organisationsregeln gelten weiterhin.",
     },
   },
   "es-ES": {
@@ -2600,12 +2604,12 @@ export default {
     "copilot.devices.rule": {
       label: "Agentes en los ordenadores personales",
       description:
-        "Quién puede conectar a su asistente un programa agente de su propio ordenador, como Codex o Claude Code, qué programas y qué contenido del espacio de trabajo se les puede dar. El programa se ejecuta con la cuenta de la persona en su proveedor. Vacío: desactivado.",
+        "Define quién puede conectar a su asistente un programa agente de su propio ordenador (como Codex o Claude Code), qué programas se permiten y qué contenido del espacio de trabajo se puede compartir con ellos. El programa se ejecuta con la cuenta de la persona en su proveedor. Si se deja vacío, queda desactivado.",
     },
     "copilot.maxTurns": {
       label: "Llamadas al modelo por respuesta",
       description:
-        "Máximo de llamadas al modelo por respuesta de Copilot, incluida la respuesta final. El valor predeterminado es 30. Elija entre 1 y 50 sin superar el límite del despliegue. Una llamada puede solicitar varias herramientas.",
+        "Máximo de llamadas al modelo por respuesta de Copilot, incluida la respuesta final. El valor predeterminado es 30. Elige entre 1 y 50 sin superar el límite del despliegue. Una llamada puede solicitar varias herramientas.",
     },
     "copilot.meetingRecaps": {
       label: "Resúmenes de reuniones a las que faltaste",
@@ -2634,7 +2638,7 @@ export default {
     },
     "copilot.profile.style": {
       label: "Estilo",
-      description: "Estilo de escritura del asistente, equilibrado, conciso, detallado, cercano o formal.",
+      description: "Estilo de escritura del asistente: equilibrado, conciso, detallado, cercano o formal.",
       options: {
         balanced: "Equilibrado",
         concise: "Conciso",
@@ -2651,7 +2655,7 @@ export default {
     "copilot.retentionDays": {
       label: "Conservación de conversaciones (días)",
       description:
-        "Tiempo que se conserva la conversación tras el último intercambio con Copilot. Por defecto son 548 días, los 18 meses que Google guarda la actividad de las aplicaciones de Gemini salvo que se elija otro plazo.",
+        "Tiempo que se conserva la conversación tras el último intercambio con Copilot. Por defecto son 548 días, los 18 meses que Google guarda la actividad de las aplicaciones de Gemini salvo que elijas otro plazo.",
     },
     "copilot.pendingChanges.ownRequests": {
       label: "Cambios de documentos solicitados a mi asistente personal",
@@ -2717,7 +2721,7 @@ export default {
     "copilot.agentDestructiveActions": {
       label: "Acciones irreversibles del agente",
       description:
-        "El agente personal pide confirmación de forma predeterminada para acciones irreversibles, como eliminar definitivamente. También puedes prohibirlas.",
+        "El agente personal pide confirmación de forma predeterminada para acciones irreversibles, como eliminar definitivamente. También puedes permitirlas o prohibirlas.",
       options: { forbidden: "Prohibido", ask: "Preguntar antes", allowed: "Permitido" },
     },
     "copilot.agentOutsideMail": {
@@ -2787,9 +2791,9 @@ export default {
       options: { off: "Desactivado", read: "Solo lectura", change: "Puede modificar" },
     },
     "copilot.agentAppMeet": {
-      label: "Acceso del agente a «Meet»",
+      label: "Acceso del agente a «Reuniones»",
       description:
-        "Elige el acceso del agente personal a «Meet» (sin acceso, solo lectura o edición). Nunca supera los permisos de la persona.",
+        "Elige el acceso del agente personal a «Reuniones» (sin acceso, solo lectura o edición). Nunca supera los permisos de la persona.",
       options: { off: "Desactivado", read: "Solo lectura", change: "Puede modificar" },
     },
     "copilot.agentAppSites": {
@@ -2799,9 +2803,9 @@ export default {
       options: { off: "Desactivado", read: "Solo lectura", change: "Puede modificar" },
     },
     "copilot.agentAppAutomation": {
-      label: "Acceso del agente a «Flujos»",
+      label: "Acceso del agente a «Flujos de trabajo»",
       description:
-        "Elige el acceso del agente personal a «Flujos» (sin acceso, solo lectura o edición). Nunca supera los permisos de la persona.",
+        "Elige el acceso del agente personal a «Flujos de trabajo» (sin acceso, solo lectura o edición). Nunca supera los permisos de la persona.",
       options: { off: "Desactivado", read: "Solo lectura", change: "Puede modificar" },
     },
     "copilot.agentAppKnowledge": {
@@ -2878,7 +2882,7 @@ export default {
     "copilot.agentHearsMeetings": {
       label: "Escolta de reunions per agents (regla)",
       description:
-        "Permet a l’agent designat escoltar una trucada en directe. S’activa tret que un nivell superior ho desactivi.",
+        "Permet a l’agent designat escoltar una trucada en directe. Està activat per defecte tret que un nivell superior ho desactivi.",
     },
     "copilot.agentHearsWithGuests": {
       label: "Escolta de reunions amb convidats per agents (regla)",
@@ -2992,7 +2996,7 @@ export default {
     "copilot.agentWakeMinutes": {
       label: "Interval de comprovació de l’agent (minuts)",
       description:
-        "Interval entre comprovacions durant l’horari laboral (d’1 a 1440 minuts, 10 per defecte). Els nivells inferiors només poden reduir la freqüència si no tenen permís superior.",
+        "Interval entre comprovacions durant l’horari laboral (d’1 a 1440 minuts, 10 per defecte). Els nivells inferiors només poden reduir la freqüència tret que un nivell superior ho permeti.",
     },
     "copilot.agentWakeSchedule": {
       label: "Comprovacions programades de l’agent",
@@ -3029,7 +3033,7 @@ export default {
     "copilot.maxTurns": {
       label: "Crides al model per resposta",
       description:
-        "Màxim de crides al model per resposta de Copilot, inclosa la resposta final. El valor per defecte és 30. Trieu entre 1 i 50 sense superar el límit del desplegament. Una crida pot sol·licitar diverses eines.",
+        "Màxim de crides al model per resposta de Copilot, inclosa la resposta final. El valor per defecte és 30. Tria entre 1 i 50 sense superar el límit del desplegament. Una crida pot sol·licitar diverses eines.",
     },
     "copilot.meetingRecaps": {
       label: "Resums de reunions a les quals no has assistit",
@@ -3058,7 +3062,7 @@ export default {
     },
     "copilot.profile.style": {
       label: "Estil",
-      description: "Estil d’escriptura de l’assistent, equilibrat, concís, detallat, proper o formal.",
+      description: "Estil d’escriptura de l’assistent: equilibrat, concís, detallat, proper o formal.",
       options: {
         balanced: "Equilibrat",
         concise: "Concís",
@@ -3117,7 +3121,7 @@ export default {
     "copilot.agentProactive": {
       label: "Mode proactiu de l’agent",
       description:
-        "Permet que l’agent personal actuï pel seu compte segons una programació o arran d’esdeveniments, a més de respondre a Copilot. S’activa tret que un nivell superior ho desactivi.",
+        "Permet que l’agent personal actuï pel seu compte segons una programació o arran d’esdeveniments, a més de respondre a Copilot. Està activat per defecte tret que un nivell superior ho desactivi.",
     },
     "copilot.agentMemory": {
       label: "Memòria de l’agent",
@@ -3185,9 +3189,9 @@ export default {
       options: { off: "Desactivat", read: "Només lectura", change: "Pot modificar" },
     },
     "copilot.agentAppChat": {
-      label: "Accés de l’agent a «Chat»",
+      label: "Accés de l’agent a «Xat»",
       description:
-        "Tria l’accés de l’agent personal a «Chat» (sense accés, només lectura o edició). Mai no supera els permisos de la persona.",
+        "Tria l’accés de l’agent personal a «Xat» (sense accés, només lectura o edició). Mai no supera els permisos de la persona.",
       options: { off: "Desactivat", read: "Només lectura", change: "Pot modificar" },
     },
     "copilot.agentAppMail": {
@@ -3209,9 +3213,9 @@ export default {
       options: { off: "Desactivat", read: "Només lectura", change: "Pot modificar" },
     },
     "copilot.agentAppMeet": {
-      label: "Accés de l’agent a «Meet»",
+      label: "Accés de l’agent a «Reunions»",
       description:
-        "Tria l’accés de l’agent personal a «Meet» (sense accés, només lectura o edició). Mai no supera els permisos de la persona.",
+        "Tria l’accés de l’agent personal a «Reunions» (sense accés, només lectura o edició). Mai no supera els permisos de la persona.",
       options: { off: "Desactivat", read: "Només lectura", change: "Pot modificar" },
     },
     "copilot.agentAppSites": {
@@ -3221,9 +3225,9 @@ export default {
       options: { off: "Desactivat", read: "Només lectura", change: "Pot modificar" },
     },
     "copilot.agentAppAutomation": {
-      label: "Accés de l’agent a «Fluxos»",
+      label: "Accés de l’agent a «Fluxos de treball»",
       description:
-        "Tria l’accés de l’agent personal a «Fluxos» (sense accés, només lectura o edició). Mai no supera els permisos de la persona.",
+        "Tria l’accés de l’agent personal a «Fluxos de treball» (sense accés, només lectura o edició). Mai no supera els permisos de la persona.",
       options: { off: "Desactivat", read: "Només lectura", change: "Pot modificar" },
     },
     "copilot.agentAppKnowledge": {
@@ -3241,17 +3245,17 @@ export default {
     "copilot.agentHosts": {
       label: "Reunions dirigides per agents",
       description:
-        "Permet designar l’agent personal per dirigir una reunió pròpia. Està activat tret que un nivell superior ho desactivi. En aquest cas es desactiva la designació i es mostra aquesta regla.",
+        "Permet designar l’agent personal per dirigir una reunió pròpia. Està activat per defecte tret que un nivell superior ho desactivi. En aquest cas es desactiva la designació i es mostra aquesta regla.",
     },
     "copilot.agentAttends": {
       label: "Assistència de l’agent en cas d’absència",
       description:
-        "Permet a l’agent personal assistir a una reunió en lloc de la persona absent. S’activa tret que un nivell superior ho desactivi.",
+        "Permet a l’agent personal assistir a una reunió en lloc de la persona absent. Està activat per defecte tret que un nivell superior ho desactivi.",
     },
     "copilot.agentManagesSpaces": {
       label: "Gestió d’espais per agents",
       description:
-        "Permet assignar a un agent personal la gestió d’un espai del Xat. S’activa tret que un nivell superior ho desactivi.",
+        "Permet assignar a un agent personal la gestió d’un espai del Xat. Està activat per defecte tret que un nivell superior ho desactivi.",
     },
     "copilot.agentNames": {
       label: "Noms suggerits per als agents",
@@ -3261,7 +3265,7 @@ export default {
     "copilot.agentDailyBudget": {
       label: "Pressupost diari de l’agent (crides al model)",
       description:
-        "Límit diari de crides autònomes al model segons el fus horari de la persona. Quan s’esgota, l’agent espera fins l’endemà però continua responent a Copilot. El valor per defecte és 500.",
+        "Límit diari de crides autònomes al model segons el fus horari de la persona. Quan s’esgota, l’agent espera fins a l’endemà però continua responent a Copilot. El valor per defecte és 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Prepara les meves reunions",
@@ -3304,7 +3308,7 @@ export default {
     "copilot.agentHearsWithGuests": {
       label: "Ascolto delle riunioni con ospiti da parte degli agenti (regola)",
       description:
-        "Consente all’agente designato di ascoltare la chiamata in diretta in presenza di ospiti. Se disattivata, la presenza di ospiti impedisce l’ascolto e l’arrivo di un ospite lo interrompe.",
+        "Consente all’agente designato di ascoltare la chiamata in diretta in presenza di ospiti. Se disattivato, la presenza di ospiti impedisce l’ascolto e l’arrivo di un ospite lo interrompe.",
     },
     "copilot.agentHostAdmit": {
       label: "Agente organizzatore · Ammettere partecipanti dalla sala d’attesa",
@@ -3325,9 +3329,9 @@ export default {
       options: { never: "Mai", ask: "Chiedi prima", free: "Consentito se autorizzato dall’organizzatore" },
     },
     "copilot.agentHostLock": {
-      label: "Agente organizzatore · Bloccare la riunione o cambiare i permessi di trasmissione",
+      label: "Agente organizzatore · Bloccare la riunione o cambiare le autorizzazioni di trasmissione",
       description:
-        "Autorizzazione massima dell’agente per «Bloccare la riunione o cambiare i permessi di trasmissione». Puoi vietare, chiedere prima all’organizzatore o consentire con la sua autorizzazione.",
+        "Autorizzazione massima dell’agente per «Bloccare la riunione o cambiare le autorizzazioni di trasmissione». Puoi vietare, chiedere prima all’organizzatore o consentire con la sua autorizzazione.",
       options: { never: "Mai", ask: "Chiedi prima", free: "Consentito se autorizzato dall’organizzatore" },
     },
     "copilot.agentHostMessage": {
@@ -3445,7 +3449,7 @@ export default {
     "copilot.devices.rule": {
       label: "Agenti sui computer personali",
       description:
-        "Chi può collegare al proprio assistente un programma agente sul proprio computer, come Codex o Claude Code, quali programmi e quali contenuti dell’area di lavoro può ricevere. Il programma funziona con l’account della persona presso il suo produttore. Vuoto: disattivato.",
+        "Chi può connettere al proprio assistente un programma agente sul proprio computer (come Codex o Claude Code), quali programmi sono consentiti e quali contenuti dello spazio di lavoro può ricevere. Il programma usa l’account della persona presso il relativo fornitore. Lascia vuoto per disattivare.",
     },
     "copilot.maxTurns": {
       label: "Chiamate al modello per risposta",
@@ -3510,7 +3514,7 @@ export default {
     "copilot.pendingChanges.autonomous": {
       label: "Modifiche autonome ai documenti da parte dell’agente",
       description:
-        "Le modifiche autonome ai documenti personali dell’assistente o di un flusso personale passano all’albero di lavoro per conferma (pending predefinito) o vengono salvate se consentito (direct). Agenti esterni MCP, OAuth o del browser e modifiche nei Drive condivisi passano sempre dall’albero. Sotto l’organizzazione si possono solo aumentare i vincoli.",
+        "Le modifiche autonome ai documenti personali da parte dell’assistente o di un flusso personale passano all’albero di lavoro per conferma (pending predefinito) o vengono salvate se consentito (direct). Agenti esterni MCP, OAuth o del browser e modifiche nei Drive condivisi passano sempre dall’albero. Ai livelli inferiori all’organizzazione si possono solo aumentare i vincoli.",
       options: {
         pending: "Modifiche in attesa (albero di lavoro)",
         direct: "Modifica diretta se consentita dalle regole",
@@ -3602,9 +3606,9 @@ export default {
       options: { off: "Disattivato", read: "Sola lettura", change: "Può modificare" },
     },
     "copilot.agentAppOffice": {
-      label: "Accesso dell’agente a «Documenti, fogli di lavoro e presentazioni»",
+      label: "Accesso dell’agente a «Documenti, Fogli di calcolo e Presentazioni»",
       description:
-        "Scegli l’accesso dell’agente personale a «Documenti, fogli di lavoro e presentazioni» (nessun accesso, sola lettura o modifica). Non può superare le autorizzazioni della persona.",
+        "Scegli l’accesso dell’agente personale a «Documenti, Fogli di calcolo e Presentazioni» (nessun accesso, sola lettura o modifica). Non può superare le autorizzazioni della persona.",
       options: { off: "Disattivato", read: "Sola lettura", change: "Può modificare" },
     },
     "copilot.agentAppChat": {
@@ -3632,9 +3636,9 @@ export default {
       options: { off: "Disattivato", read: "Sola lettura", change: "Può modificare" },
     },
     "copilot.agentAppMeet": {
-      label: "Accesso dell’agente a «Meet»",
+      label: "Accesso dell’agente a «Riunioni»",
       description:
-        "Scegli l’accesso dell’agente personale a «Meet» (nessun accesso, sola lettura o modifica). Non può superare le autorizzazioni della persona.",
+        "Scegli l’accesso dell’agente personale a «Riunioni» (nessun accesso, sola lettura o modifica). Non può superare le autorizzazioni della persona.",
       options: { off: "Disattivato", read: "Sola lettura", change: "Può modificare" },
     },
     "copilot.agentAppSites": {
@@ -3644,9 +3648,9 @@ export default {
       options: { off: "Disattivato", read: "Sola lettura", change: "Può modificare" },
     },
     "copilot.agentAppAutomation": {
-      label: "Accesso dell’agente a «Flussi»",
+      label: "Accesso dell’agente a «Flussi di lavoro»",
       description:
-        "Scegli l’accesso dell’agente personale a «Flussi» (nessun accesso, sola lettura o modifica). Non può superare le autorizzazioni della persona.",
+        "Scegli l’accesso dell’agente personale a «Flussi di lavoro» (nessun accesso, sola lettura o modifica). Non può superare le autorizzazioni della persona.",
       options: { off: "Disattivato", read: "Sola lettura", change: "Può modificare" },
     },
     "copilot.agentAppKnowledge": {
@@ -3704,84 +3708,84 @@ export default {
     "copilot.agentApprovalFlows": {
       label: "Approvazioni delegate al mio agente",
       description:
-        "Indica gli ID dei flussi in cui l’agente approva per te i passaggi assegnati a te, oppure * per tutti. La risposta indica l’agente. Restano valide le regole dell’organizzazione.",
+        "Indica gli ID dei flussi in cui l’agente approva per te i passaggi che ti sono assegnati, oppure * per tutti. La risposta indica l’agente. Restano valide le regole dell’organizzazione.",
     },
   },
   "pt-BR": {
     "copilot.agentExternalActions": {
       label: "Ações do agente fora do espaço de trabalho",
       description:
-        "Limita as ações do agente fora do espaço de trabalho. Você pode permitir a ação, exigir confirmação prévia ou proibi-la.",
+        "Define o que o agente pode fazer fora do espaço de trabalho. Você pode proibir, perguntar antes ou permitir.",
       options: { forbidden: "Proibido", ask: "Perguntar antes", allowed: "Permitido" },
     },
     "copilot.agentSubmitForms": {
       label: "Envio de formulários pelo agente",
       description:
-        "Por padrão, o agente pessoal mostra a resposta e pede confirmação antes de enviar o formulário em nome da pessoa. Você também pode permitir ou proibir o envio.",
+        "Define a regra quando o agente envia respostas de formulário em nome do usuário: por padrão, ele mostra o conteúdo e pergunta antes. Você também pode permitir ou proibir.",
       options: { forbidden: "Proibido", ask: "Perguntar antes", allowed: "Permitido" },
     },
     "copilot.agentHearsMeetings": {
-      label: "Escuta de reuniões por agentes (regra)",
+      label: "Permitir que agentes ouçam reuniões (regra)",
       description:
-        "Permite que o agente designado ouça uma chamada ao vivo. Ativado, a menos que um nível superior desative a opção.",
+        "Permite que o agente designado ouça uma chamada ao vivo. Ativado por padrão, a menos que um nível superior desative a opção.",
     },
     "copilot.agentHearsWithGuests": {
-      label: "Escuta de reuniões com convidados por agentes (regra)",
+      label: "Permitir que agentes ouçam reuniões com convidados (regra)",
       description:
-        "Permite que o agente designado ouça a chamada ao vivo com convidados. Se desativado, não pode ouvir quando há convidados e para de ouvir quando um entra.",
+        "Define se o agente designado pode ouvir chamadas ao vivo com convidados. Se desativado, ele não poderá ouvir quando houver convidados e parará de ouvir assim que um convidado entrar.",
     },
     "copilot.agentHostAdmit": {
       label: "Agente anfitrião · Admitir participantes da sala de espera",
       description:
-        "Permissão máxima do agente para “Admitir participantes da sala de espera”. Proíba, pergunte primeiro ao anfitrião ou permita com a autorização dele.",
+        "Permissão máxima do agente para “Admitir participantes da sala de espera”: nunca, perguntar antes ao anfitrião ou permitir com a autorização dele.",
       options: { never: "Nunca", ask: "Perguntar antes", free: "Permitido com autorização do anfitrião" },
     },
     "copilot.agentHostAgenda": {
       label: "Agente anfitrião · Gerenciar pauta e notas",
       description:
-        "Permissão máxima do agente para “Avançar na pauta, adiar tópicos e registrar decisões e questões em aberto”. Proíba, pergunte primeiro ao anfitrião ou permita com a autorização dele.",
+        "Permissão máxima do agente para “Avançar na pauta, adiar tópicos e registrar decisões e questões em aberto”: nunca, perguntar antes ao anfitrião ou permitir com a autorização dele.",
       options: { never: "Nunca", ask: "Perguntar antes", free: "Permitido com autorização do anfitrião" },
     },
     "copilot.agentHostEndCall": {
       label: "Agente anfitrião · Encerrar a chamada para todos",
       description:
-        "Permissão máxima do agente para “Encerrar a chamada para todos”. Proíba, pergunte primeiro ao anfitrião ou permita com a autorização dele.",
+        "Permissão máxima do agente para “Encerrar a chamada para todos”: nunca, perguntar antes ao anfitrião ou permitir com a autorização dele.",
       options: { never: "Nunca", ask: "Perguntar antes", free: "Permitido com autorização do anfitrião" },
     },
     "copilot.agentHostLock": {
       label: "Agente anfitrião · Bloquear a reunião ou alterar as permissões de transmissão",
       description:
-        "Permissão máxima do agente para “Bloquear a reunião ou alterar as permissões de transmissão”. Proíba, pergunte primeiro ao anfitrião ou permita com a autorização dele.",
+        "Permissão máxima do agente para “Bloquear a reunião ou alterar as permissões de transmissão”: nunca, perguntar antes ao anfitrião ou permitir com a autorização dele.",
       options: { never: "Nunca", ask: "Perguntar antes", free: "Permitido com autorização do anfitrião" },
     },
     "copilot.agentHostMessage": {
       label: "Agente anfitrião · Falar e enviar mensagens no chat da chamada",
       description:
-        "Permissão máxima do agente para “Falar e enviar mensagens no chat da chamada”. Proíba, pergunte primeiro ao anfitrião ou permita com a autorização dele.",
+        "Permissão máxima do agente para “Falar e enviar mensagens no chat da chamada”: nunca, perguntar antes ao anfitrião ou permitir com a autorização dele.",
       options: { never: "Nunca", ask: "Perguntar antes", free: "Permitido com autorização do anfitrião" },
     },
     "copilot.agentHostMute": {
       label: "Agente anfitrião · Silenciar participantes e abaixar mãos levantadas",
       description:
-        "Permissão máxima do agente para “Silenciar participantes e abaixar mãos levantadas”. Proíba, pergunte primeiro ao anfitrião ou permita com a autorização dele.",
+        "Permissão máxima do agente para “Silenciar participantes e abaixar mãos levantadas”: nunca, perguntar antes ao anfitrião ou permitir com a autorização dele.",
       options: { never: "Nunca", ask: "Perguntar antes", free: "Permitido com autorização do anfitrião" },
     },
     "copilot.agentHostRecord": {
       label: "Agente anfitrião · Iniciar ou parar a gravação da reunião",
       description:
-        "Permissão máxima do agente para “Iniciar ou parar a gravação da reunião”. Proíba, pergunte primeiro ao anfitrião ou permita com a autorização dele.",
+        "Permissão máxima do agente para “Iniciar ou parar a gravação da reunião”: nunca, perguntar antes ao anfitrião ou permitir com a autorização dele.",
       options: { never: "Nunca", ask: "Perguntar antes", free: "Permitido com autorização do anfitrião" },
     },
     "copilot.agentHostRemoveParticipant": {
       label: "Agente anfitrião · Remover participantes da chamada",
       description:
-        "Permissão máxima do agente para “Remover participantes da chamada”. Proíba, pergunte primeiro ao anfitrião ou permita com a autorização dele.",
+        "Permissão máxima do agente para “Remover participantes da chamada”: nunca, perguntar antes ao anfitrião ou permitir com a autorização dele.",
       options: { never: "Nunca", ask: "Perguntar antes", free: "Permitido com autorização do anfitrião" },
     },
     "copilot.agentOrganizationAgentSpaces": {
-      label: "Agentes da organização em espaços",
+      label: "Agente do espaço · Designar agentes da organização nos espaços",
       description:
-        "Permite que um administrador designe um agente da organização atribuído ao espaço. Se desativado, só é possível designar agentes pessoais.",
+        "Permite que um administrador do espaço designe um agente da organização atribuído ao espaço. Se desativado, só será possível designar agentes pessoais.",
     },
     "copilot.agentSpaceAdmit": {
       label: "Agente do espaço · Aceitar solicitações de entrada e sugerir membros",
@@ -3842,7 +3846,7 @@ export default {
     "copilot.agentWakeSchedule": {
       label: "Verificações programadas do agente",
       description:
-        "Frequência com que os agentes pessoais verificam tarefas durante o expediente de cada funcionário. Eventos relevantes do espaço também podem ativá-los.",
+        "Frequência com que os agentes pessoais verificam tarefas durante o expediente de cada funcionário. Eventos relevantes para o funcionário também podem ativá-los.",
     },
     "copilot.callBargeInMs": {
       label: "Tempo de fala para interromper o agente (ms)",
@@ -3870,7 +3874,7 @@ export default {
     "copilot.devices.rule": {
       label: "Agentes nos computadores pessoais",
       description:
-        "Quem pode conectar ao seu assistente um programa agente no próprio computador, como Codex ou Claude Code, quais programas e que conteúdo do espaço de trabalho ele pode receber. O programa é executado com a conta da pessoa no fornecedor. Vazio: desativado.",
+        "Define quem pode conectar um agente local (como Codex ou Claude Code) ao assistente, quais programas são permitidos e que conteúdo do espaço de trabalho ele pode receber. O programa usa a conta da própria pessoa no fornecedor. Deixe em branco para desativar.",
     },
     "copilot.maxTurns": {
       label: "Chamadas ao modelo por resposta",
@@ -3904,7 +3908,7 @@ export default {
     },
     "copilot.profile.style": {
       label: "Estilo",
-      description: "Estilo de escrita do assistente, equilibrado, conciso, detalhado, amigável ou formal.",
+      description: "Estilo de escrita do assistente: equilibrado, conciso, detalhado, amigável ou formal.",
       options: {
         balanced: "Equilibrado",
         concise: "Conciso",
@@ -3935,7 +3939,7 @@ export default {
     "copilot.pendingChanges.autonomous": {
       label: "Edições autônomas de documentos pelo agente",
       description:
-        "As edições autônomas em documentos pessoais pelo assistente ou fluxo pessoal vão para a árvore de trabalho para confirmação (padrão pending) ou são salvas se permitido (direct). Agentes externos MCP, OAuth ou de navegador e edições em drives compartilhados sempre passam pela árvore. Abaixo da organização só se podem reforçar as restrições.",
+        "As edições autônomas em documentos pessoais pelo assistente ou fluxo pessoal vão para a árvore de trabalho para confirmação (padrão pending) ou são salvas se permitido (direct). Agentes externos MCP, OAuth ou de navegador e edições em drives compartilhados sempre passam pela árvore. Os níveis inferiores só podem reforçar as restrições.",
       options: {
         pending: "Alterações pendentes (árvore de trabalho)",
         direct: "Editar diretamente se as regras permitirem",
@@ -4061,9 +4065,9 @@ export default {
       options: { off: "Desativado", read: "Somente leitura", change: "Pode alterar" },
     },
     "copilot.agentAppMeet": {
-      label: "Acesso do agente a “Meet”",
+      label: "Acesso do agente a “Reuniões”",
       description:
-        "Escolha o acesso do agente pessoal a “Meet” (sem acesso, somente leitura ou edição). Ele nunca excede as permissões da pessoa.",
+        "Escolha o acesso do agente pessoal a “Reuniões” (sem acesso, somente leitura ou edição). Ele nunca excede as permissões da pessoa.",
       options: { off: "Desativado", read: "Somente leitura", change: "Pode alterar" },
     },
     "copilot.agentAppSites": {
@@ -4133,125 +4137,125 @@ export default {
     "copilot.agentApprovalFlows": {
       label: "Aprovações delegadas ao meu agente",
       description:
-        "Informe os IDs dos fluxos em que o agente aprovará as etapas atribuídas a você ou * para todos. A resposta identifica o agente. As regras da organização continuam valendo.",
+        "Informe os IDs dos fluxos em que o agente aprovará as etapas atribuídas a você, ou * para todos. A resposta identifica o agente. As regras da organização continuam valendo.",
     },
   },
   "ru-RU": {
     "copilot.agentExternalActions": {
-      label: "Действия агента вне рабочей области",
+      label: "Действия агента вне рабочего пространства",
       description:
-        "Ограничивает действия агента за пределами рабочей области. Можно разрешить действие, требовать подтверждения или запретить его.",
+        "Ограничивает действия агента за пределами рабочего пространства. Можно разрешить действие, требовать подтверждения или запретить его.",
       options: { forbidden: "Запрещено", ask: "Сначала спросить", allowed: "Разрешено" },
     },
     "copilot.agentSubmitForms": {
       label: "Отправка форм агентом",
       description:
-        "По умолчанию личный агент показывает ответ и запрашивает подтверждение перед отправкой формы от имени владельца. Отправку также можно разрешить или запретить.",
+        "По умолчанию личный агент показывает ответ и запрашивает подтверждение перед отправкой формы от имени пользователя. Отправку также можно разрешить или запретить.",
       options: { forbidden: "Запрещено", ask: "Сначала спросить", allowed: "Разрешено" },
     },
     "copilot.agentHearsMeetings": {
       label: "Прослушивание встреч агентами (правило)",
       description:
-        "Разрешает назначенному агенту слушать звонок в реальном времени. Включено, если не отключено на более высоком уровне.",
+        "Разрешает назначенному агенту слушать звонок в реальном времени. Включено по умолчанию, если не отключено на более высоком уровне.",
     },
     "copilot.agentHearsWithGuests": {
-      label: "Прослушивание встреч с гостями агентами (правило)",
+      label: "Прослушивание агентами встреч с гостями (правило)",
       description:
-        "Разрешает назначенному агенту слушать звонок в реальном времени при гостях. Если отключить, агент не сможет слушать при гостях и прекратит прослушивание при входе гостя.",
+        "Разрешает назначенному агенту слушать звонок в реальном времени в присутствии гостей. Если отключить, агент не сможет слушать при наличии гостей и автоматически остановит прослушивание, когда гость подключится.",
     },
     "copilot.agentHostAdmit": {
       label: "Ведущий агент · Допуск участников из зала ожидания",
       description:
-        "Предел полномочий агента для действия «Допуск участников из зала ожидания». Можно запретить, сначала спросить организатора или разрешить с его согласия.",
+        "Предел полномочий ведущего агента для действия «Допуск участников из зала ожидания»: запретить, запрашивать подтверждение организатора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия организатора" },
     },
     "copilot.agentHostAgenda": {
       label: "Ведущий агент · Ведение повестки и заметок",
       description:
-        "Предел полномочий агента для действия «Ведение повестки, перенос тем, запись решений и открытых вопросов». Можно запретить, сначала спросить организатора или разрешить с его согласия.",
+        "Предел полномочий ведущего агента для действия «Ведение повестки, перенос тем, запись решений и открытых вопросов»: запретить, запрашивать подтверждение организатора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия организатора" },
     },
     "copilot.agentHostEndCall": {
       label: "Ведущий агент · Завершение звонка для всех",
       description:
-        "Предел полномочий агента для действия «Завершение звонка для всех». Можно запретить, сначала спросить организатора или разрешить с его согласия.",
+        "Предел полномочий ведущего агента для действия «Завершение звонка для всех»: запретить, запрашивать подтверждение организатора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия организатора" },
     },
     "copilot.agentHostLock": {
-      label: "Ведущий агент · Блокировка встречи или изменение прав на трансляцию",
+      label: "Ведущий агент · Блокировка встречи и изменение прав на выступление",
       description:
-        "Предел полномочий агента для действия «Блокировка встречи или изменение прав на трансляцию». Можно запретить, сначала спросить организатора или разрешить с его согласия.",
+        "Предел полномочий ведущего агента для действия «Блокировка встречи и изменение прав на выступление»: запретить, запрашивать подтверждение организатора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия организатора" },
     },
     "copilot.agentHostMessage": {
       label: "Ведущий агент · Голосовые выступления и сообщения в чате звонка",
       description:
-        "Предел полномочий агента для действия «Голосовые выступления и сообщения в чате звонка». Можно запретить, сначала спросить организатора или разрешить с его согласия.",
+        "Предел полномочий ведущего агента для действия «Голосовые выступления и сообщения в чате звонка»: запретить, запрашивать подтверждение организатора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия организатора" },
     },
     "copilot.agentHostMute": {
       label: "Ведущий агент · Отключение микрофонов и опускание поднятых рук",
       description:
-        "Предел полномочий агента для действия «Отключение микрофонов и опускание поднятых рук». Можно запретить, сначала спросить организатора или разрешить с его согласия.",
+        "Предел полномочий ведущего агента для действия «Отключение микрофонов и опускание поднятых рук»: запретить, запрашивать подтверждение организатора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия организатора" },
     },
     "copilot.agentHostRecord": {
       label: "Ведущий агент · Запуск и остановка записи встречи",
       description:
-        "Предел полномочий агента для действия «Запуск и остановка записи встречи». Можно запретить, сначала спросить организатора или разрешить с его согласия.",
+        "Предел полномочий ведущего агента для действия «Запуск и остановка записи встречи»: запретить, запрашивать подтверждение организатора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия организатора" },
     },
     "copilot.agentHostRemoveParticipant": {
       label: "Ведущий агент · Удаление участников из звонка",
       description:
-        "Предел полномочий агента для действия «Удаление участников из звонка». Можно запретить, сначала спросить организатора или разрешить с его согласия.",
+        "Предел полномочий ведущего агента для действия «Удаление участников из звонка»: запретить, запрашивать подтверждение организатора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия организатора" },
     },
     "copilot.agentOrganizationAgentSpaces": {
-      label: "Агенты организации в пространствах",
+      label: "Агент пространства · Назначение агентов организации",
       description:
-        "Разрешает администратору назначить агента организации, выделенного этому пространству. Если отключить, можно назначать только личных агентов.",
+        "Разрешает администратору пространства назначать агента организации, выделенного этому пространству. Если отключить, можно назначать только личных агентов.",
     },
     "copilot.agentSpaceAdmit": {
       label: "Агент пространства · Одобрение заявок на вступление и предложение участников",
       description:
-        "Предел полномочий агента для действия «Одобрение заявок или предложение участников в рамках правил приёма в пространство». Можно запретить, сначала спросить администратора или разрешить с его согласия.",
+        "Предел полномочий агента пространства для действия «Одобрение заявок на вступление и предложение участников в рамках правил приёма»: запретить, запрашивать подтверждение администратора или разрешить с его согласия.",
       options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия администратора" },
     },
     "copilot.agentSpaceAnswer": {
       label: "Агент пространства · Ответы на вопросы и приветствие новых участников",
       description:
-        "Предел полномочий агента для действия «Ответы на вопросы и приветствие новых участников». Можно запретить, сначала спросить администратора или разрешить с его согласия.",
-      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия администратора" },
+        "Предел полномочий агента пространства для действия «Ответы на вопросы и приветствие новых участников»: запретить, запрашивать подтверждение администратора или разрешить с его согласия.",
+      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено (по решению администратора)" },
     },
     "copilot.agentSpaceDecisionLog": {
       label: "Агент пространства · Внесение решений в журнал пространства",
       description:
-        "Предел полномочий агента для действия «Внесение решений в журнал пространства». Можно запретить, сначала спросить администратора или разрешить с его согласия.",
-      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия администратора" },
+        "Предел полномочий агента для действия «Внесение решений в журнал пространства». Можно запретить, запрашивать подтверждение у администратора или разрешить.",
+      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено (по решению администратора)" },
     },
     "copilot.agentSpaceManagedMode": {
-      label: "Режим управления для агентов пространств",
+      label: "Агент пространства · Управляемый режим",
       description:
-        "Разрешает администраторам включить режим управления, чтобы агент пространства действовал без упоминаний. Если отключить, агент отвечает только на упоминания.",
+        "Разрешает администраторам пространства включать управляемый режим, чтобы агент действовал без упоминаний. Если отключить, агент отвечает только на упоминания.",
     },
     "copilot.agentSpacePin": {
       label: "Агент пространства · Закрепление и открепление сообщений",
       description:
-        "Предел полномочий агента для действия «Закрепление и открепление сообщений». Можно запретить, сначала спросить администратора или разрешить с его согласия.",
-      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия администратора" },
+        "Предел полномочий агента для действия «Закрепление и открепление сообщений». Можно запретить, запрашивать подтверждение у администратора или разрешить.",
+      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено (по решению администратора)" },
     },
     "copilot.agentSpaceSummaries": {
       label: "Агент пространства · Публикация сводок пространства и итогов обсуждений",
       description:
-        "Предел полномочий агента для действия «Публикация сводок пространства и итогов обсуждений». Можно запретить, сначала спросить администратора или разрешить с его согласия.",
-      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия администратора" },
+        "Предел полномочий агента для действия «Публикация сводок пространства и итогов обсуждений». Можно запретить, запрашивать подтверждение или разрешить.",
+      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено (по решению администратора)" },
     },
     "copilot.agentSpaceTodos": {
       label: "Агент пространства · Предложение личных задач и отправка напоминаний",
       description:
-        "Предел полномочий агента для действия «Предложение личных задач и отправка напоминаний». Можно запретить, сначала спросить администратора или разрешить с его согласия.",
-      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено с согласия администратора" },
+        "Предел полномочий агента для действия «Предложение личных задач и отправка напоминаний». Можно запретить, запрашивать подтверждение или разрешить.",
+      options: { never: "Никогда", ask: "Сначала спросить", free: "Разрешено (по решению администратора)" },
     },
     "copilot.agentWakeConcurrency": {
       label: "Одновременные проактивные запуски на организацию",
@@ -4271,7 +4275,7 @@ export default {
     "copilot.agentWakeSchedule": {
       label: "Плановые проверки агента",
       description:
-        "Как часто личные агенты проверяют задачи в рабочие часы каждого сотрудника. Их также могут активировать связанные события в рабочей области.",
+        "Как часто личные агенты проверяют задачи в рабочие часы каждого сотрудника. Их также могут активировать связанные события в рабочем пространстве.",
     },
     "copilot.callBargeInMs": {
       label: "Длительность речи для прерывания агента (мс)",
@@ -4297,41 +4301,41 @@ export default {
     "copilot.devices.rule": {
       label: "Агенты на личных компьютерах",
       description:
-        "Кто может подключить к своему помощнику программу-агент на своём компьютере, например Codex или Claude Code, какие программы разрешены и какие данные рабочего пространства им можно передавать. Программа работает под учётной записью пользователя у её разработчика. Пустое значение отключает эту возможность.",
+        "Кто может подключить к своему ассистенту локального агента на своём компьютере (например, Codex или Claude Code), какие программы разрешены и какие данные рабочего пространства ему можно передавать. Программа работает под учётной записью пользователя у её разработчика. Пустое значение отключает эту возможность.",
     },
     "copilot.maxTurns": {
       label: "Вызовы модели на один ответ",
       description:
-        "Максимальное число вызовов модели на один запрос к Copilot, включая итоговый ответ. По умолчанию 30. Выберите от 1 до 50 в пределах лимита развертывания. Один вызов может запрашивать несколько инструментов.",
+        "Максимальное число вызовов модели на один запрос к Copilot, включая итоговый ответ. По умолчанию 30. Выберите от 1 до 50 в пределах лимита развёртывания. Один вызов может запрашивать несколько инструментов.",
     },
     "copilot.meetingRecaps": {
       label: "Обзоры пропущенных встреч",
       description:
-        "Если вы пропустили встречу, на которую вас пригласили, и можете читать протокол, ваш агент рабочей области пришлёт личную сводку, как только протокол будет готов.",
+        "Если вы пропустили встречу, на которую вас пригласили, и можете читать протокол, ваш агент рабочего пространства пришлёт личную сводку, как только протокол будет готов.",
     },
     "copilot.policy": {
-      label: "Правила организации для помощника",
+      label: "Правила организации для ассистента",
       description:
-        "Все помощники организации следуют этим инструкциям о конфиденциальности и работе с данными клиентов в первую очередь. Личный файл agent.md не может их изменить. Они не дают прав доступа.",
+        "Все ассистенты организации следуют этим инструкциям о конфиденциальности и работе с данными клиентов в первую очередь. Личный файл agent.md не может их изменить. Они не дают прав доступа.",
     },
     "copilot.profile": {
       label: "Инструкции",
       description:
-        "Инструкции для помощника в формате Markdown составляют основное содержимое agent.md. Они описывают, кому и как он помогает и что предпочитает. Инструкции не дают прав доступа и не включают инструменты.",
+        "Инструкции для ассистента в формате Markdown составляют основное содержимое agent.md. Они описывают, кому и как он помогает и что предпочитает. Инструкции не дают прав доступа и не включают инструменты.",
     },
     "copilot.profile.language": {
       label: "Язык ответов",
       description:
-        "Языковой тег для ответов, например en-US или zh-CN. Если поле пустое, помощник отвечает на языке вопроса.",
+        "Языковой тег для ответов, например en-US или zh-CN. Если поле пустое, ассистент отвечает на языке вопроса.",
     },
     "copilot.profile.name": {
-      label: "Имя помощника",
+      label: "Имя ассистента",
       description:
-        "Имя, которым представляется помощник. По умолчанию задаётся организацией. Если нет блокировки, каждый может выбрать своё.",
+        "Имя, которым представляется ассистент. По умолчанию задаётся организацией. Если нет блокировки, каждый может выбрать своё.",
     },
     "copilot.profile.style": {
       label: "Стиль",
-      description: "Стиль ответов помощника — сбалансированный, краткий, подробный, дружелюбный или официальный.",
+      description: "Стиль ответов ассистента — сбалансированный, краткий, подробный, дружелюбный или официальный.",
       options: {
         balanced: "Сбалансированный",
         concise: "Краткий",
@@ -4351,15 +4355,15 @@ export default {
         "Срок хранения после последнего обмена сообщениями с Copilot. По умолчанию 548 дней, то есть 18 месяцев, в течение которых Google хранит историю действий в приложениях Gemini, если не выбран другой срок.",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "Правки документов по запросу личному секретарю",
+      label: "Правки документов по прямому запросу агенту",
       description:
-        "Правки, заказанные личному секретарю в беседе, сразу записываются с отменой в один шаг (direct) или поступают в рабочее дерево для подтверждения (pending). На нижних уровнях правило можно только ужесточить.",
+        "Правки, запрошенные у личного агента в беседе, по умолчанию сразу записываются с отменой в один шаг (direct) или отправляются в рабочее дерево на подтверждение (pending). На нижних уровнях правило можно только ужесточить.",
       options: { pending: "Изменения на проверке (рабочее дерево)", direct: "Изменять напрямую с отменой в один шаг" },
     },
     "copilot.pendingChanges.autonomous": {
       label: "Самостоятельная правка документов агентом",
       description:
-        "Самостоятельные правки личных документов секретарём или личным процессом идут в рабочее дерево на подтверждение (по умолчанию pending) или при разрешении записываются сразу (direct). Правки внешних агентов MCP, OAuth и браузера, а также правки на общих дисках всегда идут в дерево. Ниже уровня организации правило можно только ужесточить.",
+        "Самостоятельные правки личных документов личным агентом или личным потоком идут в рабочее дерево на подтверждение (по умолчанию pending) или при разрешении записываются сразу (direct). Правки внешних агентов MCP, OAuth и браузера, а также правки на общих дисках всегда идут в рабочее дерево. Ниже уровня организации правило можно только ужесточить.",
       options: {
         pending: "Изменения на проверке (рабочее дерево)",
         direct: "Изменять напрямую, если правила разрешают",
@@ -4378,13 +4382,17 @@ export default {
     "copilot.personalSkills": {
       label: "Собственные навыки пользователей",
       description:
-        "Разрешает использовать собственные навыки агента рабочей области в Copilot и на шагах «Спросить» в процессах. При отключении они остаются на Диске, но не используются. Навыки, опубликованные организацией, не затрагиваются.",
+        "Разрешает использовать собственные навыки агента рабочего пространства в Copilot и на шагах «Спросить» в потоках. При отключении они остаются на Диске, но не используются. Навыки, опубликованные организацией, не затрагиваются.",
     },
     "copilot.agentAutonomy": {
       label: "Самостоятельность агента",
       description:
         "Когда агенту нужно подтверждение (WSA-011). В режиме suggest он только предлагает действия, в forMe выполняет то, что касается лишь владельца, и предлагает остальное. В forMeAndOthers он действует и в отношении других по правилам владельца. Каждый уровень может ограничить или зафиксировать выбор нижних уровней. По умолчанию действует forMe.",
-      options: { suggest: "Предложить", forMe: "Для меня", forMeAndOthers: "Для меня и других по моим правилам" },
+      options: {
+        suggest: "Только предлагать",
+        forMe: "Для меня",
+        forMeAndOthers: "Для меня и других по моим правилам",
+      },
     },
     "copilot.agentProactive": {
       label: "Проактивный режим агента",
@@ -4394,7 +4402,7 @@ export default {
     "copilot.agentMemory": {
       label: "Память агента",
       description:
-        "Может ли личный агент вести заметки о работе и предпочтениях владельца. Владелец может читать, исправлять и удалять их.",
+        "Разрешает личному агенту вести заметки о работе и предпочтениях владельца. Владелец может читать, исправлять и удалять их.",
     },
     "copilot.agentReadActions": {
       label: "Чтение агентом",
@@ -4405,7 +4413,7 @@ export default {
     "copilot.agentWriteActions": {
       label: "Изменения агентом",
       description:
-        "Может ли личный агент использовать функции, меняющие рабочую область? Можно разрешить действие, требовать подтверждения или запретить его.",
+        "Может ли личный агент использовать функции, меняющие рабочее пространство? Можно разрешить действие, требовать подтверждения или запретить его.",
       options: { forbidden: "Запрещено", ask: "Сначала спросить", allowed: "Разрешено" },
     },
     "copilot.agentDestructiveActions": {
@@ -4457,9 +4465,9 @@ export default {
       options: { off: "Выкл.", read: "Только чтение", change: "Можно изменять" },
     },
     "copilot.agentAppChat": {
-      label: "Доступ агента к разделу «Chat»",
+      label: "Доступ агента к разделу «Чат»",
       description:
-        "Выберите уровень доступа личного агента к разделу «Chat» (нет доступа, только чтение или изменение). Права агента не превышают прав владельца.",
+        "Выберите уровень доступа личного агента к разделу «Чат» (нет доступа, только чтение или изменение). Права агента не превышают прав владельца.",
       options: { off: "Выкл.", read: "Только чтение", change: "Можно изменять" },
     },
     "copilot.agentAppMail": {
@@ -4481,9 +4489,9 @@ export default {
       options: { off: "Выкл.", read: "Только чтение", change: "Можно изменять" },
     },
     "copilot.agentAppMeet": {
-      label: "Доступ агента к разделу «Meet»",
+      label: "Доступ агента к разделу «Встречи»",
       description:
-        "Выберите уровень доступа личного агента к разделу «Meet» (нет доступа, только чтение или изменение). Права агента не превышают прав владельца.",
+        "Выберите уровень доступа личного агента к разделу «Встречи» (нет доступа, только чтение или изменение). Права агента не превышают прав владельца.",
       options: { off: "Выкл.", read: "Только чтение", change: "Можно изменять" },
     },
     "copilot.agentAppSites": {
@@ -4499,9 +4507,9 @@ export default {
       options: { off: "Выкл.", read: "Только чтение", change: "Можно изменять" },
     },
     "copilot.agentAppKnowledge": {
-      label: "Доступ агента к разделу «Знания»",
+      label: "Доступ агента к разделу «База знаний»",
       description:
-        "Выберите уровень доступа личного агента к разделу «Знания» (нет доступа, только чтение или изменение). Права агента не превышают прав владельца.",
+        "Выберите уровень доступа личного агента к разделу «База знаний» (нет доступа, только чтение или изменение). Права агента не превышают прав владельца.",
       options: { off: "Выкл.", read: "Только чтение", change: "Можно изменять" },
     },
     "copilot.agentAppMedia": {
@@ -4513,7 +4521,7 @@ export default {
     "copilot.agentHosts": {
       label: "Проведение встреч агентами",
       description:
-        "Разрешает поручить личному агенту проведение своей встречи. Если на уровне выше это не отключено, опция включена. При отключении назначение недоступно и показано это правило.",
+        "Разрешает поручить личному агенту проведение встречи. Если на уровне выше это не отключено, опция включена. При отключении назначение недоступно и показано это правило.",
     },
     "copilot.agentAttends": {
       label: "Участие агента во встречах вместо владельца",
@@ -4528,7 +4536,7 @@ export default {
     "copilot.agentNames": {
       label: "Предлагаемые имена агентов",
       description:
-        "Этот список имён для новых агентов заменяет языковые списки рабочей области. Имена участников не предлагаются.",
+        "Этот список имён для новых агентов заменяет языковые списки рабочего пространства. Имена участников не предлагаются.",
     },
     "copilot.agentDailyBudget": {
       label: "Дневной лимит агента (вызовы модели)",
@@ -4536,9 +4544,9 @@ export default {
         "Дневной лимит самостоятельных вызовов модели в часовом поясе владельца. Исчерпав его, агент ждёт следующего дня, но продолжает отвечать в Copilot. По умолчанию 500.",
     },
     "copilot.prepareMyMeetings": {
-      label: "Готовить мои встречи",
+      label: "Подготовка к моим встречам",
       description:
-        "За 30 минут до встречи, которую вы организуете или посещаете, создаёт личный документ со ссылками на источники.",
+        "За 30 минут до встречи, которую вы организуете или в которой участвуете, создаёт личный документ со ссылками на источники.",
     },
     "copilot.lightMeetingPreparation": {
       label: "Показывать краткий обзор до встречи",
@@ -4552,20 +4560,20 @@ export default {
     "copilot.agentApprovalFlows": {
       label: "Согласования, порученные моему агенту",
       description:
-        "Укажите ID процессов, в которых агент одобряет порученные вам этапы, или * для всех. В ответе будет указано, что согласование дал агент. Правила организации по-прежнему действуют.",
+        "Укажите ID потоков, в которых агент может обрабатывать назначенные вам согласования, или * для всех. В решении будет указано, что агент действовал от вашего имени. Правила организации по-прежнему действуют.",
     },
   },
   "pl-PL": {
     "copilot.agentExternalActions": {
       label: "Działania agenta poza obszarem roboczym",
       description:
-        "Ogranicza działania agenta poza obszarem roboczym. Możesz zezwolić na działanie, wymagać potwierdzenia lub go zabronić.",
+        "Określa regułę dla działań agenta poza obszarem roboczym. Możesz na nie zezwolić, wymagać wcześniejszego zapytania lub ich zabronić.",
       options: { forbidden: "Zabronione", ask: "Najpierw zapytaj", allowed: "Dozwolone" },
     },
     "copilot.agentSubmitForms": {
       label: "Przesyłanie formularzy przez agenta",
       description:
-        "Domyślnie osobisty agent pokazuje odpowiedź i prosi o potwierdzenie przed przesłaniem formularza w imieniu właściciela. Możesz też zezwolić na wysyłkę lub jej zabronić.",
+        "Domyślnie agent pokazuje odpowiedź i prosi o potwierdzenie przed przesłaniem formularza w imieniu użytkownika. Możesz też zezwolić na przesyłanie lub go zabronić.",
       options: { forbidden: "Zabronione", ask: "Najpierw zapytaj", allowed: "Dozwolone" },
     },
     "copilot.agentHearsMeetings": {
@@ -4574,9 +4582,9 @@ export default {
         "Pozwala wyznaczonemu agentowi słuchać trwającej rozmowy. Opcja jest włączona, chyba że wyłączono ją na wyższym poziomie.",
     },
     "copilot.agentHearsWithGuests": {
-      label: "Słuchanie spotkań z gośćmi przez agentów (reguła)",
+      label: "Słuchanie spotkań przez agentów w obecności gości (reguła)",
       description:
-        "Pozwala wyznaczonemu agentowi słuchać rozmowy na żywo przy gościach. Po wyłączeniu obecność gości uniemożliwia słuchanie, a dołączenie gościa je przerywa.",
+        "Pozwala wyznaczonemu agentowi słuchać trwającej rozmowy w obecności gości. Po wyłączeniu obecność gości uniemożliwia słuchanie, a dołączenie gościa automatycznie je przerywa.",
     },
     "copilot.agentHostAdmit": {
       label: "Agent prowadzący · Wpuszczanie uczestników z poczekalni",
@@ -4597,9 +4605,9 @@ export default {
       options: { never: "Nigdy", ask: "Najpierw zapytaj", free: "Dozwolone za zgodą prowadzącego" },
     },
     "copilot.agentHostLock": {
-      label: "Agent prowadzący · Blokowanie spotkania lub zmiana uprawnień do nadawania",
+      label: "Agent prowadzący · Blokowanie spotkania lub zmiana uprawnień do zabierania głosu",
       description:
-        "Maksymalne uprawnienia agenta do działania „Blokowanie spotkania lub zmiana uprawnień do nadawania”. Możesz zabronić, wymagać wcześniejszego zapytania prowadzącego lub pozwolić za jego zgodą.",
+        "Maksymalne uprawnienia agenta do działania „Blokowanie spotkania lub zmiana uprawnień do zabierania głosu”. Możesz zabronić, wymagać wcześniejszego zapytania prowadzącego lub pozwolić za jego zgodą.",
       options: { never: "Nigdy", ask: "Najpierw zapytaj", free: "Dozwolone za zgodą prowadzącego" },
     },
     "copilot.agentHostMessage": {
@@ -4717,14 +4725,14 @@ export default {
         "Ile razy na godzinę agent prowadzący może sam zabrać głos w tej samej rozmowie (AGH-032). Nadal odpowiada na bezpośrednie pytania.",
     },
     "copilot.devices.rule": {
-      label: "Agenty na komputerach osobistych",
+      label: "Agenci na komputerach osobistych",
       description:
         "Kto może połączyć ze swoim asystentem program agenta na własnym komputerze, na przykład Codex lub Claude Code, jakie programy są dozwolone i jakie treści z obszaru roboczego mogą otrzymać. Program działa na koncie tej osoby u jego producenta. Puste pole oznacza wyłączenie.",
     },
     "copilot.maxTurns": {
       label: "Wywołania modelu na odpowiedź",
       description:
-        "Maksymalna liczba wywołań modelu przez Copilot na jedno polecenie, w tym na odpowiedź końcową. Domyślnie 30. Wybierz od 1 do 50 w granicach limitu wdrożenia. Jedno wywołanie może wymagać kilku narzędzi.",
+        "Maksymalna liczba wywołań modelu przez Copilot na jedną odpowiedź, w tym na odpowiedź końcową. Domyślnie 30. Wybierz od 1 do 50 w granicach limitu wdrożenia. Jedno wywołanie może uruchomić kilka narzędzi.",
     },
     "copilot.meetingRecaps": {
       label: "Podsumowania opuszczonych spotkań",
@@ -4752,7 +4760,7 @@ export default {
     },
     "copilot.profile.style": {
       label: "Styl",
-      description: "Styl pisania asystenta — wyważony, zwięzły, szczegółowy, przyjazny lub formalny.",
+      description: "Styl pisania asystenta: wyważony, zwięzły, szczegółowy, przyjazny lub formalny.",
       options: {
         balanced: "Wyważony",
         concise: "Zwięzły",
@@ -4764,7 +4772,7 @@ export default {
     "copilot.readAloud": {
       label: "Odczytuj odpowiedzi Copilot na głos",
       description:
-        "Czyta nowe odpowiedzi Copilot po otrzymaniu, używając modelu głosowego organizacji lub głosu urządzenia, jeśli dozwolone są lokalne silniki. Każda osoba włącza opcję samodzielnie. Przycisk pod odpowiedzią zawsze pozwala jej posłuchać.",
+        "Odczytuje nowe odpowiedzi Copilot zaraz po otrzymaniu za pomocą modelu głosowego organizacji lub głosu urządzenia, jeśli lokalne silniki są dozwolone. Każda osoba włącza tę opcję samodzielnie. Przycisk pod odpowiedzią zawsze pozwala jej posłuchać.",
     },
     "copilot.retentionDays": {
       label: "Przechowywanie rozmów (dni)",
@@ -4783,7 +4791,7 @@ export default {
     "copilot.pendingChanges.autonomous": {
       label: "Samodzielne zmiany dokumentów przez agenta",
       description:
-        "Samodzielne zmiany dokumentów osobistych przez asystenta lub przepływ osobisty trafiają do drzewa roboczego do potwierdzenia (domyślnie pending) albo są zapisywane, jeśli reguły pozwalają (direct). Zmiany zewnętrznych agentów MCP, OAuth i przeglądarki oraz zmiany na dyskach współdzielonych zawsze trafiają do drzewa. Poniżej organizacji można tylko zaostrzyć regułę.",
+        "Samodzielne zmiany dokumentów osobistych przez asystenta lub przepływ osobisty trafiają do drzewa roboczego do potwierdzenia (domyślnie pending) albo są zapisywane, jeśli reguły pozwalają (direct). Zmiany zewnętrznych agentów MCP, OAuth i przeglądarki oraz zmiany na dyskach współdzielonych zawsze trafiają do drzewa. Niższe poziomy mogą tylko zaostrzyć regułę.",
       options: {
         pending: "Zmiany do potwierdzenia (drzewo robocze)",
         direct: "Zapis bezpośredni, jeśli reguły pozwalają",
@@ -4823,13 +4831,13 @@ export default {
     "copilot.agentReadActions": {
       label: "Odczyt przez agenta",
       description:
-        "Czy osobisty agent może używać funkcji tylko do odczytu? Możesz zezwolić na działanie, wymagać potwierdzenia lub go zabronić.",
+        "Czy osobisty agent może używać funkcji tylko do odczytu? Możesz zezwolić na działanie, wymagać potwierdzenia lub tego zabronić.",
       options: { forbidden: "Zabronione", ask: "Najpierw zapytaj", allowed: "Dozwolone" },
     },
     "copilot.agentWriteActions": {
       label: "Zmiany wprowadzane przez agenta",
       description:
-        "Czy osobisty agent może używać funkcji zmieniających obszar roboczy? Możesz zezwolić na działanie, wymagać potwierdzenia lub go zabronić.",
+        "Czy osobisty agent może używać funkcji zmieniających obszar roboczy? Możesz zezwolić na działanie, wymagać potwierdzenia lub tego zabronić.",
       options: { forbidden: "Zabronione", ask: "Najpierw zapytaj", allowed: "Dozwolone" },
     },
     "copilot.agentDestructiveActions": {
@@ -4841,7 +4849,7 @@ export default {
     "copilot.agentOutsideMail": {
       label: "Wysyłanie przez agenta poczty poza organizację",
       description:
-        "Czy osobisty agent może wysyłać e-maile poza organizację? Możesz zezwolić na działanie, wymagać potwierdzenia lub go zabronić.",
+        "Czy osobisty agent może wysyłać e-maile poza organizację? Możesz zezwolić na działanie, wymagać potwierdzenia lub tego zabronić.",
       options: { forbidden: "Zabronione", ask: "Najpierw zapytaj", allowed: "Dozwolone" },
     },
     "copilot.agentSpeaksChat": {
@@ -4875,15 +4883,15 @@ export default {
       options: { off: "Wyłączone", read: "Tylko do odczytu", change: "Może zmieniać" },
     },
     "copilot.agentAppOffice": {
-      label: "Dostęp agenta do „Dokumenty, arkusze i prezentacje”",
+      label: "Dostęp agenta do „Dokumenty, Arkusze i Prezentacje”",
       description:
-        "Wybierz uprawnienia osobistego agenta w „Dokumenty, arkusze i prezentacje” (brak dostępu, tylko odczyt lub edycja). Nie mogą przekraczać uprawnień właściciela.",
+        "Wybierz uprawnienia osobistego agenta w „Dokumenty, Arkusze i Prezentacje” (brak dostępu, tylko odczyt lub edycja). Nie mogą przekraczać uprawnień właściciela.",
       options: { off: "Wyłączone", read: "Tylko do odczytu", change: "Może zmieniać" },
     },
     "copilot.agentAppChat": {
-      label: "Dostęp agenta do „Chat”",
+      label: "Dostęp agenta do „Czat”",
       description:
-        "Wybierz uprawnienia osobistego agenta w „Chat” (brak dostępu, tylko odczyt lub edycja). Nie mogą przekraczać uprawnień właściciela.",
+        "Wybierz uprawnienia osobistego agenta w „Czat” (brak dostępu, tylko odczyt lub edycja). Nie mogą przekraczać uprawnień właściciela.",
       options: { off: "Wyłączone", read: "Tylko do odczytu", change: "Może zmieniać" },
     },
     "copilot.agentAppMail": {
@@ -4905,9 +4913,9 @@ export default {
       options: { off: "Wyłączone", read: "Tylko do odczytu", change: "Może zmieniać" },
     },
     "copilot.agentAppMeet": {
-      label: "Dostęp agenta do „Meet”",
+      label: "Dostęp agenta do „Spotkania”",
       description:
-        "Wybierz uprawnienia osobistego agenta w „Meet” (brak dostępu, tylko odczyt lub edycja). Nie mogą przekraczać uprawnień właściciela.",
+        "Wybierz uprawnienia osobistego agenta w „Spotkania” (brak dostępu, tylko odczyt lub edycja). Nie mogą przekraczać uprawnień właściciela.",
       options: { off: "Wyłączone", read: "Tylko do odczytu", change: "Może zmieniać" },
     },
     "copilot.agentAppSites": {
@@ -4983,7 +4991,7 @@ export default {
     "copilot.agentExternalActions": {
       label: "Činnosti agenta mimo pracovného priestoru",
       description:
-        "Obmedzuje činnosti agenta mimo pracovného priestoru. Akciu môžete povoliť, vyžiadať si potvrdenie alebo ju zakázať.",
+        "Určuje pravidlá pre činnosti agenta mimo pracovného priestoru. Akciu môžete povoliť, vyžiadať si potvrdenie alebo ju zakázať.",
       options: { forbidden: "Zakázané", ask: "Najprv sa opýtať", allowed: "Povolené" },
     },
     "copilot.agentSubmitForms": {
@@ -4997,7 +5005,7 @@ export default {
       description: "Poverený agent môže počúvať prebiehajúci hovor. Možnosť je zapnutá, ak ju vyššia úroveň nevypla.",
     },
     "copilot.agentHearsWithGuests": {
-      label: "Počúvanie stretnutí s hosťami agentmi (pravidlo)",
+      label: "Počúvanie stretnutí agentmi v prítomnosti hostí (pravidlo)",
       description:
         "Umožní poverenému agentovi počúvať hovor s hosťami naživo. Po vypnutí nemožno počúvať v prítomnosti hostí a príchod hosťa počúvanie zastaví.",
     },
@@ -5020,9 +5028,9 @@ export default {
       options: { never: "Nikdy", ask: "Najprv sa opýtať", free: "Povolené so súhlasom hostiteľa" },
     },
     "copilot.agentHostLock": {
-      label: "Hostiteľský agent · Uzamknutie stretnutia alebo zmena povolení na vysielanie",
+      label: "Hostiteľský agent · Uzamknutie stretnutia alebo zmena povolení hovoriť",
       description:
-        "Maximálne oprávnenie agenta na činnosť „Uzamknutie stretnutia alebo zmena povolení na vysielanie“. Akciu zakážte, vyžiadajte si najprv súhlas hostiteľa alebo ju povoľte podľa jeho oprávnenia.",
+        "Maximálne oprávnenie agenta na činnosť „Uzamknutie stretnutia alebo zmena povolení hovoriť“. Akciu zakážte, vyžiadajte si najprv súhlas hostiteľa alebo ju povoľte podľa jeho oprávnenia.",
       options: { never: "Nikdy", ask: "Najprv sa opýtať", free: "Povolené so súhlasom hostiteľa" },
     },
     "copilot.agentHostMessage": {
@@ -5098,7 +5106,7 @@ export default {
     "copilot.agentWakeConcurrency": {
       label: "Súbežné proaktívne prebudenia na organizáciu",
       description:
-        "Počet súbežných úloh proaktívneho prebudenia organizácie vo fronte copilot.agents (predvolene 4, najviac 64). Zvýšte ho, ak tímy používajú interval 1 minúty.",
+        "Počet súbežných úloh proaktívneho prebudenia organizácie vo fronte copilot.agents (predvolene 4, najviac 64). Zvýšte ho, ak tímy používajú 1-minútový interval.",
     },
     "copilot.agentWakeMinMinutes": {
       label: "Najkratší povolený interval prebudenia (minúty)",
@@ -5117,11 +5125,12 @@ export default {
     },
     "copilot.callBargeInMs": {
       label: "Dĺžka reči na prerušenie agenta (ms)",
-      description: "Ako dlho musí osoba hovoriť, aby prerušila hostiteľského agenta a krátke zvuky ho nevyrušili.",
+      description:
+        "Ako dlho musí účastník hovoriť, aby prerušil hostiteľského agenta bez toho, aby ho rušili krátke zvuky.",
     },
     "copilot.callSpeakingShare": {
       label: "Maximálny podiel reči agenta (%)",
-      description: "Najvyšší percentuálny podiel hostiteľského agenta na čase hovorenia mimo prezentácií.",
+      description: "Najvyšší percentuálny podiel času reči hostiteľského agenta mimo prezentácií.",
     },
     "copilot.callTurnPauseMs": {
       label: "Pauza pred prehovorením v hovore (ms)",
@@ -5139,7 +5148,7 @@ export default {
     "copilot.devices.rule": {
       label: "Agenti na osobných počítačoch",
       description:
-        "Kto môže pripojiť k svojmu asistentovi program agenta na vlastnom počítači, napríklad Codex alebo Claude Code, ktoré programy sú povolené a aký obsah pracovného priestoru môžu dostať. Program beží pod účtom danej osoby u jeho výrobcu. Prázdna hodnota znamená vypnuté.",
+        "Kto môže pripojiť k svojmu asistentovi program agenta na vlastnom počítači, napríklad Codex alebo Claude Code, ktoré programy sú povolené a aký obsah pracovného priestoru môžu dostať. Program beží pod účtom danej osoby u jeho poskytovateľa. Prázdna hodnota znamená vypnuté.",
     },
     "copilot.maxTurns": {
       label: "Volania modelu na odpoveď",
@@ -5154,7 +5163,7 @@ export default {
     "copilot.policy": {
       label: "Pravidlá organizácie pre asistenta",
       description:
-        "Všetci asistenti organizácie uprednostňujú tieto pokyny napríklad o dôvernosti a práci s údajmi zákazníkov pred osobnými pokynmi. Osobný súbor agent.md ich nemôže zmeniť. Neudeľujú prístup.",
+        "Všetci asistenti organizácie uprednostňujú tieto pokyny (napríklad o dôvernosti a práci s údajmi zákazníkov) pred osobnými pokynmi. Osobný súbor agent.md ich nemôže zmeniť. Neudeľujú prístup.",
     },
     "copilot.profile": {
       label: "Pokyny",
@@ -5204,7 +5213,7 @@ export default {
     "copilot.pendingChanges.autonomous": {
       label: "Samostatné úpravy dokumentov agentom",
       description:
-        "Samostatné úpravy osobných dokumentov asistentom alebo osobným postupom idú do pracovného stromu na potvrdenie (predvolene pending) alebo sa zapíšu, ak to pravidlá povoľujú (direct). Úpravy externých agentov MCP, OAuth či prehliadača a úpravy na zdieľaných diskoch idú vždy do stromu. Pod úrovňou organizácie možno pravidlo len sprísniť.",
+        "Samostatné úpravy osobných dokumentov asistentom alebo osobným tokom práce idú do pracovného stromu na potvrdenie (predvolene pending) alebo sa zapíšu, ak to pravidlá povoľujú (direct). Úpravy externých agentov MCP, OAuth či prehliadača a úpravy na zdieľaných diskoch idú vždy do pracovného stromu. Pod úrovňou organizácie možno pravidlo len sprísniť.",
       options: {
         pending: "Zmeny čakajúce na potvrdenie (pracovný strom)",
         direct: "Priama úprava, ak to pravidlá povoľujú",
@@ -5223,7 +5232,7 @@ export default {
     "copilot.personalSkills": {
       label: "Vlastné zručnosti používateľov",
       description:
-        "Vlastné zručnosti agenta pracovného priestoru možno používať v Copilot a v krokoch „Opýtať sa“ v postupoch. Po vypnutí zostanú na Disku nevyužité. Zručnosti zverejnené organizáciou to neovplyvní.",
+        "Vlastné zručnosti agenta pracovného priestoru možno používať v Copilot a v krokoch „Opýtať sa“ v tokoch práce. Po vypnutí zostanú na Disku nevyužité. Zručnosti zverejnené organizáciou to neovplyvní.",
     },
     "copilot.agentAutonomy": {
       label: "Samostatnosť agenta",
@@ -5256,7 +5265,7 @@ export default {
     "copilot.agentDestructiveActions": {
       label: "Nezvratné činnosti agenta",
       description:
-        "Pri nezvratných činnostiach, napríklad pri trvalom odstránení, osobný agent predvolene žiada o potvrdenie. Môžete ich aj zakázať.",
+        "Pri nezvratných činnostiach, napríklad pri trvalom odstránení, osobný agent predvolene žiada o potvrdenie. Môžete ich aj povoliť alebo zakázať.",
       options: { forbidden: "Zakázané", ask: "Najprv sa opýtať", allowed: "Povolené" },
     },
     "copilot.agentOutsideMail": {
@@ -5302,9 +5311,9 @@ export default {
       options: { off: "Vypnuté", read: "Iba na čítanie", change: "Môže meniť" },
     },
     "copilot.agentAppChat": {
-      label: "Prístup agenta k aplikácii „Chat“",
+      label: "Prístup agenta k aplikácii „Čet“",
       description:
-        "Vyberte prístup osobného agenta k aplikácii „Chat“ (žiadny, iba čítanie alebo úpravy). Nikdy neprekročí práva vlastníka.",
+        "Vyberte prístup osobného agenta k aplikácii „Čet“ (žiadny, iba čítanie alebo úpravy). Nikdy neprekročí práva vlastníka.",
       options: { off: "Vypnuté", read: "Iba na čítanie", change: "Môže meniť" },
     },
     "copilot.agentAppMail": {
@@ -5326,21 +5335,21 @@ export default {
       options: { off: "Vypnuté", read: "Iba na čítanie", change: "Môže meniť" },
     },
     "copilot.agentAppMeet": {
-      label: "Prístup agenta k aplikácii „Meet“",
+      label: "Prístup agenta k aplikácii „Stretnutia“",
       description:
-        "Vyberte prístup osobného agenta k aplikácii „Meet“ (žiadny, iba čítanie alebo úpravy). Nikdy neprekročí práva vlastníka.",
+        "Vyberte prístup osobného agenta k aplikácii „Stretnutia“ (žiadny, iba čítanie alebo úpravy). Nikdy neprekročí práva vlastníka.",
       options: { off: "Vypnuté", read: "Iba na čítanie", change: "Môže meniť" },
     },
     "copilot.agentAppSites": {
-      label: "Prístup agenta k aplikácii „Webové lokality“",
+      label: "Prístup agenta k aplikácii „Weby“",
       description:
-        "Vyberte prístup osobného agenta k aplikácii „Webové lokality“ (žiadny, iba čítanie alebo úpravy). Nikdy neprekročí práva vlastníka.",
+        "Vyberte prístup osobného agenta k aplikácii „Weby“ (žiadny, iba čítanie alebo úpravy). Nikdy neprekročí práva vlastníka.",
       options: { off: "Vypnuté", read: "Iba na čítanie", change: "Môže meniť" },
     },
     "copilot.agentAppAutomation": {
-      label: "Prístup agenta k aplikácii „Postupy“",
+      label: "Prístup agenta k aplikácii „Toky práce“",
       description:
-        "Vyberte prístup osobného agenta k aplikácii „Postupy“ (žiadny, iba čítanie alebo úpravy). Nikdy neprekročí práva vlastníka.",
+        "Vyberte prístup osobného agenta k aplikácii „Toky práce“ (žiadny, iba čítanie alebo úpravy). Nikdy neprekročí práva vlastníka.",
       options: { off: "Vypnuté", read: "Iba na čítanie", change: "Môže meniť" },
     },
     "copilot.agentAppKnowledge": {
@@ -5358,7 +5367,7 @@ export default {
     "copilot.agentHosts": {
       label: "Vedenie stretnutí agentmi",
       description:
-        "Osobný agent môže viesť stretnutie svojho vlastníka. Ak vyššia úroveň túto možnosť vypne, poverenie nebude dostupné a zobrazí sa toto pravidlo. Inak je zapnutá.",
+        "Osobný agent môže viesť stretnutie svojho vlastníka. Ak vyššia úroveň túto možnosť vypne, poverenie nebude dostupné a zobrazí sa toto pravidlo. Inak je táto možnosť zapnutá.",
     },
     "copilot.agentAttends": {
       label: "Účasť agenta na stretnutiach v zastúpení",
@@ -5378,7 +5387,7 @@ export default {
     "copilot.agentDailyBudget": {
       label: "Denný rozpočet agenta (volania modelu)",
       description:
-        "Denný limit samostatných volaní modelu v časovom pásme vlastníka. Po vyčerpaní agent počká do ďalšieho dňa, ale ďalej odpovedá v Copilot. Predvolená hodnota je 500.",
+        "Denný limit samostatných volaní modelu v časovom pásme vlastníka. Po vyčerpaní agent počká do ďalšieho dňa, ale ďalej odpovedá v službe Copilot. Predvolená hodnota je 500.",
     },
     "copilot.prepareMyMeetings": {
       label: "Pripraviť moje stretnutia",
@@ -5397,7 +5406,7 @@ export default {
     "copilot.agentApprovalFlows": {
       label: "Schválenia zverené môjmu agentovi",
       description:
-        "Zadajte ID postupov, v ktorých agent za vás schváli vám priradené kroky, alebo * pre všetky. Odpoveď uvedie agenta. Pravidlá organizácie naďalej platia.",
+        "Zadajte ID tokov, v ktorých za vás agent schváli priradené kroky, alebo * pre všetky. V odpovedi sa uvedie, že koná v zastúpení. Pravidlá organizácie naďalej platia.",
     },
   },
   "id-ID": {
@@ -5421,7 +5430,7 @@ export default {
     "copilot.agentHearsWithGuests": {
       label: "Aturan agen menyimak rapat dengan tamu",
       description:
-        "Mengizinkan agen yang ditunjuk menyimak panggilan langsung bersama tamu. Jika nonaktif, agen tidak bisa menyimak saat ada tamu dan berhenti saat tamu bergabung.",
+        "Mengizinkan agen yang ditunjuk menyimak panggilan langsung saat ada tamu. Jika nonaktif, agen tidak dapat menyimak saat ada tamu dan akan berhenti ketika tamu bergabung.",
     },
     "copilot.agentHostAdmit": {
       label: "Agen pemandu rapat · Menerima peserta dari ruang tunggu",
@@ -5442,9 +5451,9 @@ export default {
       options: { never: "Tidak pernah", ask: "Tanya dahulu", free: "Diizinkan jika disetujui penyelenggara" },
     },
     "copilot.agentHostLock": {
-      label: "Agen pemandu rapat · Mengunci rapat atau mengubah izin siaran",
+      label: "Agen pemandu rapat · Mengunci rapat atau mengubah izin berbicara",
       description:
-        "Batas izin agen untuk “Mengunci rapat atau mengubah izin siaran”. Larang, tanyakan dahulu kepada penyelenggara, atau izinkan dengan persetujuannya.",
+        "Batas izin agen untuk “Mengunci rapat atau mengubah izin berbicara”. Larang, tanyakan dahulu kepada penyelenggara, atau izinkan dengan persetujuannya.",
       options: { never: "Tidak pernah", ask: "Tanya dahulu", free: "Diizinkan jika disetujui penyelenggara" },
     },
     "copilot.agentHostMessage": {
@@ -5523,7 +5532,7 @@ export default {
         "Batas tugas aktivasi proaktif serentak organisasi dalam antrean copilot.agents (default 4, maksimum 64). Naikkan jika tim menggunakan interval 1 menit.",
     },
     "copilot.agentWakeMinMinutes": {
-      label: "Interval bangun minimum yang diizinkan (menit)",
+      label: "Interval aktivasi minimum yang diizinkan (menit)",
       description:
         "Interval minimum pemeriksaan proaktif (1 hingga 1440 menit, default 10). Tingkat yang lebih rendah hanya dapat menaikkan batas minimum. Atur di tingkat organisasi, misalnya ke 1, agar departemen, grup, atau individu dapat memperpendek interval hingga batas itu.",
     },
@@ -5535,7 +5544,7 @@ export default {
     "copilot.agentWakeSchedule": {
       label: "Pemeriksaan agen terjadwal",
       description:
-        "Seberapa sering agen pribadi memeriksa tugas selama jam kerja masing-masing karyawan. Peristiwa terkait di ruang kerja juga dapat membangunkan agen.",
+        "Seberapa sering agen pribadi memeriksa tugas selama jam kerja masing-masing karyawan. Peristiwa terkait di ruang kerja juga dapat memicu agen.",
     },
     "copilot.callBargeInMs": {
       label: "Durasi bicara untuk menyela agen (ms)",
@@ -5563,7 +5572,7 @@ export default {
     "copilot.devices.rule": {
       label: "Agen di komputer pribadi",
       description:
-        "Siapa yang dapat menghubungkan program agen di komputernya sendiri, seperti Codex atau Claude Code, ke asistennya, program apa saja, dan isi ruang kerja apa yang boleh diberikan. Program berjalan dengan akun orang tersebut di penyedianya. Kosong berarti nonaktif.",
+        "Tentukan siapa yang dapat menghubungkan program agen di komputer masing-masing (seperti Codex atau Claude Code) ke asistennya, program apa saja yang diizinkan, serta konten ruang kerja yang boleh diakses. Program berjalan menggunakan akun pengguna di penyedianya. Kosong berarti nonaktif.",
     },
     "copilot.maxTurns": {
       label: "Panggilan model per jawaban",
@@ -5617,15 +5626,15 @@ export default {
         "Lama penyimpanan percakapan setelah interaksi terakhir dengan Copilot. Defaultnya 548 hari, setara 18 bulan penyimpanan aktivitas aplikasi Gemini oleh Google kecuali pengguna memilih durasi lain.",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "Permintaan pengeditan dokumen kepada sekretaris pribadi",
+      label: "Permintaan pengeditan dokumen langsung kepada agen pribadi",
       description:
-        "Perubahan dokumen yang diminta langsung kepada sekretaris dalam percakapan disimpan dengan opsi batal satu langkah (direct) atau dikirim ke pohon kerja untuk konfirmasi (pending). Tingkat bawah hanya dapat memperketat aturan.",
+        "Perubahan dokumen yang diminta langsung kepada agen pribadi dalam percakapan disimpan dengan opsi batal satu langkah (direct) atau dikirim ke pohon kerja untuk konfirmasi (pending). Tingkat yang lebih rendah hanya dapat memperketat aturan.",
       options: { pending: "Perubahan tertunda (pohon kerja)", direct: "Edit langsung dengan pembatalan satu langkah" },
     },
     "copilot.pendingChanges.autonomous": {
       label: "Pengeditan dokumen mandiri oleh agen",
       description:
-        "Perubahan mandiri pada dokumen pribadi oleh sekretaris atau alur pribadi masuk ke pohon kerja untuk konfirmasi (default pending) atau disimpan jika diizinkan (direct). Perubahan oleh agen eksternal MCP, OAuth, atau browser serta perubahan di drive bersama selalu masuk ke pohon kerja. Tingkat di bawah organisasi hanya boleh memperketat aturan.",
+        "Perubahan mandiri pada dokumen pribadi oleh agen pribadi atau alur pribadi masuk ke pohon kerja untuk konfirmasi (default pending) atau disimpan jika diizinkan (direct). Perubahan oleh agen eksternal MCP, OAuth, atau browser serta perubahan di Drive bersama selalu masuk ke pohon kerja. Tingkat di bawah organisasi hanya boleh memperketat aturan.",
       options: { pending: "Perubahan tertunda (pohon kerja)", direct: "Edit langsung jika aturan mengizinkan" },
     },
     "copilot.pendingChanges.detailDeleteCells": {
@@ -5656,7 +5665,7 @@ export default {
     "copilot.agentProactive": {
       label: "Mode proaktif agen",
       description:
-        "Mengizinkan agen pribadi bekerja sendiri sesuai jadwal dan saat terjadi peristiwa, selain menjawab di Copilot. Aktif kecuali dinonaktifkan di tingkat yang lebih tinggi.",
+        "Mengizinkan agen pribadi bekerja secara mandiri sesuai jadwal dan saat terjadi peristiwa, selain menjawab di Copilot. Aktif kecuali dinonaktifkan di tingkat yang lebih tinggi.",
     },
     "copilot.agentMemory": {
       label: "Memori agen",
@@ -5718,9 +5727,9 @@ export default {
       options: { off: "Nonaktif", read: "Hanya baca", change: "Boleh mengubah" },
     },
     "copilot.agentAppOffice": {
-      label: "Akses agen ke “Dokumen, spreadsheet, dan slide”",
+      label: "Akses agen ke “Dokumen, Spreadsheet, dan Presentasi”",
       description:
-        "Pilih akses agen pribadi ke “Dokumen, spreadsheet, dan slide” (nonaktif, hanya baca, atau boleh mengubah). Hak akses agen tidak pernah melebihi hak pemiliknya.",
+        "Pilih akses agen pribadi ke “Dokumen, Spreadsheet, dan Presentasi” (nonaktif, hanya baca, atau boleh mengubah). Hak akses agen tidak pernah melebihi hak pemiliknya.",
       options: { off: "Nonaktif", read: "Hanya baca", change: "Boleh mengubah" },
     },
     "copilot.agentAppChat": {
@@ -5748,9 +5757,9 @@ export default {
       options: { off: "Nonaktif", read: "Hanya baca", change: "Boleh mengubah" },
     },
     "copilot.agentAppMeet": {
-      label: "Akses agen ke “Meet”",
+      label: "Akses agen ke “Rapat”",
       description:
-        "Pilih akses agen pribadi ke “Meet” (nonaktif, hanya baca, atau boleh mengubah). Hak akses agen tidak pernah melebihi hak pemiliknya.",
+        "Pilih akses agen pribadi ke “Rapat” (nonaktif, hanya baca, atau boleh mengubah). Hak akses agen tidak pernah melebihi hak pemiliknya.",
       options: { off: "Nonaktif", read: "Hanya baca", change: "Boleh mengubah" },
     },
     "copilot.agentAppSites": {
@@ -5840,9 +5849,9 @@ export default {
       description: "Cho phép tác nhân được chỉ định nghe cuộc gọi trực tiếp. Mặc định bật trừ khi cấp trên tắt.",
     },
     "copilot.agentHearsWithGuests": {
-      label: "Quy tắc cho tác nhân nghe cuộc họp có khách",
+      label: "Quy tắc cho tác nhân nghe cuộc họp khi có khách",
       description:
-        "Cho phép tác nhân được chỉ định nghe trực tiếp cuộc gọi có khách. Nếu tắt, tác nhân không thể nghe khi có khách và ngừng nghe khi khách tham gia.",
+        "Cho phép tác nhân được chỉ định nghe trực tiếp cuộc gọi khi có khách. Nếu tắt, tác nhân không thể nghe khi có khách và sẽ ngừng nghe khi khách tham gia.",
     },
     "copilot.agentHostAdmit": {
       label: "Tác nhân chủ trì · Cho người tham gia vào từ phòng chờ",
@@ -5863,9 +5872,9 @@ export default {
       options: { never: "Không bao giờ", ask: "Hỏi trước", free: "Cho phép nếu chủ trì đồng ý" },
     },
     "copilot.agentHostLock": {
-      label: "Tác nhân chủ trì · Khóa cuộc họp hoặc đổi quyền phát",
+      label: "Tác nhân chủ trì · Khóa cuộc họp hoặc đổi quyền phát biểu",
       description:
-        "Quyền tối đa của tác nhân đối với “Khóa cuộc họp hoặc đổi quyền phát”. Có thể cấm, hỏi chủ trì trước hoặc cho phép khi chủ trì đồng ý.",
+        "Quyền tối đa của tác nhân đối với “Khóa cuộc họp hoặc đổi quyền phát biểu”. Có thể cấm, hỏi chủ trì trước hoặc cho phép khi chủ trì đồng ý.",
       options: { never: "Không bao giờ", ask: "Hỏi trước", free: "Cho phép nếu chủ trì đồng ý" },
     },
     "copilot.agentHostMessage": {
@@ -5875,9 +5884,9 @@ export default {
       options: { never: "Không bao giờ", ask: "Hỏi trước", free: "Cho phép nếu chủ trì đồng ý" },
     },
     "copilot.agentHostMute": {
-      label: "Tác nhân chủ trì · Tắt tiếng người tham gia và hạ tay đã giơ",
+      label: "Tác nhân chủ trì · Tắt tiếng người tham gia và hạ tay đang giơ",
       description:
-        "Quyền tối đa của tác nhân đối với “Tắt tiếng người tham gia và hạ tay đã giơ”. Có thể cấm, hỏi chủ trì trước hoặc cho phép khi chủ trì đồng ý.",
+        "Quyền tối đa của tác nhân đối với “Tắt tiếng người tham gia và hạ tay đang giơ”. Có thể cấm, hỏi chủ trì trước hoặc cho phép khi chủ trì đồng ý.",
       options: { never: "Không bao giờ", ask: "Hỏi trước", free: "Cho phép nếu chủ trì đồng ý" },
     },
     "copilot.agentHostRecord": {
@@ -5918,7 +5927,7 @@ export default {
     "copilot.agentSpaceManagedMode": {
       label: "Chế độ quản lý của tác nhân không gian",
       description:
-        "Cho phép quản lý bật chế độ quản lý để tác nhân không gian hoạt động ngay cả khi không được nhắc tên. Nếu tắt, tác nhân chỉ phản hồi khi được nhắc tên.",
+        "Cho phép người quản lý bật chế độ quản lý để tác nhân không gian hoạt động ngay cả khi không được nhắc tên. Nếu tắt, tác nhân chỉ phản hồi khi được nhắc tên.",
     },
     "copilot.agentSpacePin": {
       label: "Tác nhân không gian · Ghim và bỏ ghim tin nhắn",
@@ -5941,10 +5950,10 @@ export default {
     "copilot.agentWakeConcurrency": {
       label: "Số lần đánh thức chủ động đồng thời mỗi tổ chức",
       description:
-        "Số tác vụ đánh thức chủ động tối đa mà tổ chức có thể chạy đồng thời trong hàng đợi copilot.agents (mặc định 4, tối đa 64). Tăng khi các nhóm dùng khoảng 1 phút.",
+        "Số tác vụ đánh thức chủ động tối đa mà tổ chức có thể chạy đồng thời trong hàng đợi copilot.agents (mặc định 4, tối đa 64). Tăng khi các nhóm dùng chu kỳ 1 phút.",
     },
     "copilot.agentWakeMinMinutes": {
-      label: "Khoảng đánh thức tối thiểu cho phép (phút)",
+      label: "Chu kỳ đánh thức tối thiểu cho phép (phút)",
       description:
         "Khoảng cách tối thiểu giữa các lần chủ động kiểm tra (1 đến 1440 phút, mặc định 10). Cấp dưới chỉ được tăng mức tối thiểu. Đặt ở cấp tổ chức, ví dụ 1, để phòng ban, nhóm hoặc cá nhân được rút ngắn khoảng cách đến giới hạn này.",
     },
@@ -5972,7 +5981,7 @@ export default {
       description: "Số mili giây tác nhân chủ trì chờ sau khi người tham gia nói xong trước khi bắt đầu nói.",
     },
     "copilot.callUnpromptedCooldownSeconds": {
-      label: "Khoảng cách giữa các lần chủ trì chủ động phát biểu (giây)",
+      label: "Khoảng cách giữa các lần tác nhân chủ trì chủ động phát biểu (giây)",
       description: "Số giây tối thiểu giữa hai lần tác nhân chủ trì chủ động phát biểu trong cuộc gọi (AGH-032).",
     },
     "copilot.callUnpromptedPerHour": {
@@ -5983,7 +5992,7 @@ export default {
     "copilot.devices.rule": {
       label: "Tác nhân trên máy tính cá nhân",
       description:
-        "Ai có thể kết nối chương trình tác nhân trên máy tính của mình, chẳng hạn Codex hoặc Claude Code, với trợ lý của mình, những chương trình nào được phép và chúng có thể nhận nội dung nào của không gian làm việc. Chương trình chạy bằng tài khoản của người đó tại nhà cung cấp. Để trống nghĩa là tắt.",
+        "Chọn đối tượng có thể kết nối tác nhân trên máy tính cá nhân (như Codex hoặc Claude Code) với trợ lý của họ, các chương trình được phép dùng và nội dung không gian làm việc mà chúng có thể nhận. Chương trình chạy bằng tài khoản của người dùng tại nhà cung cấp. Để trống để tắt.",
     },
     "copilot.maxTurns": {
       label: "Lượt gọi mô hình cho mỗi câu trả lời",
@@ -6012,11 +6021,11 @@ export default {
     "copilot.profile.name": {
       label: "Tên trợ lý",
       description:
-        "Tên trợ lý dùng để tự giới thiệu. Mặc định dùng tên do tổ chức đặt. Mỗi người có thể đổi nếu tổ chức không khoá.",
+        "Tên trợ lý dùng để tự giới thiệu. Mặc định dùng tên do tổ chức đặt. Mỗi người có thể đổi nếu tổ chức không khóa.",
     },
     "copilot.profile.style": {
       label: "Văn phong",
-      description: "Văn phong của trợ lý có thể cân bằng, súc tích, chi tiết, thân thiện hoặc trang trọng.",
+      description: "Văn phong của trợ lý có thể cân bằng, ngắn gọn, chi tiết, thân thiện hoặc trang trọng.",
       options: {
         balanced: "Cân bằng",
         concise: "Ngắn gọn",
@@ -6028,7 +6037,7 @@ export default {
     "copilot.readAloud": {
       label: "Đọc to câu trả lời của Copilot",
       description:
-        "Đọc to mỗi câu trả lời mới của Copilot khi nhận bằng mô hình giọng nói của tổ chức hoặc giọng của thiết bị nếu được phép dùng bộ máy cục bộ. Mỗi người phải tự bật. Nút dưới câu trả lời luôn có thể đọc riêng câu đó.",
+        "Tự động đọc to mỗi câu trả lời mới của Copilot khi nhận được, sử dụng mô hình giọng nói của tổ chức hoặc giọng nói của thiết bị (nếu cho phép dùng bộ xử lý cục bộ). Tính năng này mặc định tắt và từng người phải tự bật. Nút bên dưới mỗi câu trả lời luôn cho phép đọc riêng câu đó.",
     },
     "copilot.retentionDays": {
       label: "Thời gian lưu cuộc trò chuyện (ngày)",
@@ -6036,9 +6045,9 @@ export default {
         "Thời gian lưu sau lượt trao đổi cuối với Copilot. Mặc định 548 ngày, tương đương 18 tháng Google lưu hoạt động trong ứng dụng Gemini nếu người dùng không chọn khác.",
     },
     "copilot.pendingChanges.ownRequests": {
-      label: "Yêu cầu sửa tài liệu gửi trực tiếp cho thư ký cá nhân",
+      label: "Cách xử lý sửa đổi tài liệu khi yêu cầu trực tiếp",
       description:
-        "Nội dung sửa tài liệu yêu cầu trực tiếp với thư ký trong cuộc trò chuyện được ghi ngay và có thể hoàn tác một bước (direct) hoặc đưa vào cây làm việc để xác nhận (pending). Cấp dưới chỉ có thể siết chặt quy tắc.",
+        "Thay đổi tài liệu bạn yêu cầu trực tiếp với thư ký trong cuộc trò chuyện sẽ được ghi thẳng vào tài liệu và có thể hoàn tác một bước (direct), hoặc đưa vào cây làm việc để chờ xác nhận (pending). Cấp dưới chỉ có thể siết chặt quy tắc.",
       options: { pending: "Thay đổi chờ xác nhận (cây làm việc)", direct: "Sửa trực tiếp và hoàn tác trong một bước" },
     },
     "copilot.pendingChanges.autonomous": {
@@ -6133,15 +6142,15 @@ export default {
       options: { off: "Tắt", read: "Chỉ đọc", change: "Có thể thay đổi" },
     },
     "copilot.agentAppOffice": {
-      label: "Quyền của tác nhân trong “Tài liệu, bảng tính và trang trình bày”",
+      label: "Quyền của tác nhân trong “Tài liệu, trang tính và trang trình bày”",
       description:
-        "Chọn quyền của tác nhân cá nhân trong “Tài liệu, bảng tính và trang trình bày” (tắt, chỉ đọc hoặc cho phép thay đổi). Quyền của tác nhân không bao giờ vượt quá quyền của chủ sở hữu.",
+        "Chọn quyền của tác nhân cá nhân trong “Tài liệu, trang tính và trang trình bày” (tắt, chỉ đọc hoặc cho phép thay đổi). Quyền của tác nhân không bao giờ vượt quá quyền của chủ sở hữu.",
       options: { off: "Tắt", read: "Chỉ đọc", change: "Có thể thay đổi" },
     },
     "copilot.agentAppChat": {
-      label: "Quyền của tác nhân trong “Chat”",
+      label: "Quyền của tác nhân trong “Trò chuyện”",
       description:
-        "Chọn quyền của tác nhân cá nhân trong “Chat” (tắt, chỉ đọc hoặc cho phép thay đổi). Quyền của tác nhân không bao giờ vượt quá quyền của chủ sở hữu.",
+        "Chọn quyền của tác nhân cá nhân trong “Trò chuyện” (tắt, chỉ đọc hoặc cho phép thay đổi). Quyền của tác nhân không bao giờ vượt quá quyền của chủ sở hữu.",
       options: { off: "Tắt", read: "Chỉ đọc", change: "Có thể thay đổi" },
     },
     "copilot.agentAppMail": {
@@ -6163,9 +6172,9 @@ export default {
       options: { off: "Tắt", read: "Chỉ đọc", change: "Có thể thay đổi" },
     },
     "copilot.agentAppMeet": {
-      label: "Quyền của tác nhân trong “Meet”",
+      label: "Quyền của tác nhân trong “Cuộc họp”",
       description:
-        "Chọn quyền của tác nhân cá nhân trong “Meet” (tắt, chỉ đọc hoặc cho phép thay đổi). Quyền của tác nhân không bao giờ vượt quá quyền của chủ sở hữu.",
+        "Chọn quyền của tác nhân cá nhân trong “Cuộc họp” (tắt, chỉ đọc hoặc cho phép thay đổi). Quyền của tác nhân không bao giờ vượt quá quyền của chủ sở hữu.",
       options: { off: "Tắt", read: "Chỉ đọc", change: "Có thể thay đổi" },
     },
     "copilot.agentAppSites": {
@@ -6209,12 +6218,12 @@ export default {
     "copilot.agentNames": {
       label: "Tên đề xuất cho tác nhân",
       description:
-        "Danh sách tên gợi ý cho tác nhân mới này thay thế các danh sách theo ngôn ngữ của không gian làm việc. Hệ thống không đề xuất tên thành viên.",
+        "Danh sách tên gợi ý này thay thế các danh sách tên tác nhân mới theo ngôn ngữ của không gian làm việc. Hệ thống không đề xuất tên thành viên.",
     },
     "copilot.agentDailyBudget": {
       label: "Ngân sách mỗi ngày của tác nhân (lượt gọi mô hình)",
       description:
-        "Giới hạn lượt tự gọi mô hình mỗi ngày theo múi giờ của chủ sở hữu. Khi hết, tác nhân tạm dừng việc tự làm đến ngày mai nhưng vẫn trả lời trong Copilot. Mặc định là 500 lượt.",
+        "Giới hạn lượt tự gọi mô hình mỗi ngày theo múi giờ của chủ sở hữu. Khi hết, tác nhân tạm dừng tự làm việc đến ngày hôm sau nhưng vẫn trả lời trong Copilot. Mặc định là 500 lượt.",
     },
     "copilot.prepareMyMeetings": {
       label: "Chuẩn bị cuộc họp của tôi",
@@ -6232,7 +6241,7 @@ export default {
     "copilot.agentApprovalFlows": {
       label: "Phê duyệt mà tác nhân thực hiện thay tôi",
       description:
-        "Nhập ID quy trình để tác nhân thay bạn phê duyệt các bước được giao cho bạn, hoặc * cho tất cả. Câu trả lời ghi rõ tác nhân đã phê duyệt. Quy tắc của tổ chức vẫn áp dụng.",
+        "Nhập ID quy trình (hoặc * cho tất cả) để tác nhân thay bạn phê duyệt các yêu cầu được giao cho bạn. Hệ thống sẽ ghi rõ tác nhân đã phê duyệt thay. Quy tắc của tổ chức vẫn được áp dụng.",
     },
   },
   "ar-SA": {
@@ -6338,9 +6347,9 @@ export default {
       options: { never: "أبدًا", ask: "السؤال أولًا", free: "مسموح بموافقة المدير" },
     },
     "copilot.agentSpaceSummaries": {
-      label: "وكيل المساحة · نشر ملخصات المساحة ونتائج سلاسل النقاش",
+      label: "وكيل المساحة · نشر ملخصات المساحة ونتائج سلاسل المحادثات",
       description:
-        "الحد الأقصى لصلاحية الوكيل في «نشر ملخصات المساحة ونتائج سلاسل النقاش». يمكن المنع أو سؤال المدير أولًا أو السماح بموافقته.",
+        "الحد الأقصى لصلاحية الوكيل في «نشر ملخصات المساحة ونتائج سلاسل المحادثات». يمكن المنع أو سؤال المدير أولًا أو السماح بموافقته.",
       options: { never: "أبدًا", ask: "السؤال أولًا", free: "مسموح بموافقة المدير" },
     },
     "copilot.agentSpaceTodos": {
@@ -6352,7 +6361,7 @@ export default {
     "copilot.agentWakeConcurrency": {
       label: "عمليات الإيقاظ الاستباقي المتزامنة لكل مؤسسة",
       description:
-        "أقصى عدد من مهام الإيقاظ الاستباقي المتزامنة للمؤسسة في قائمة copilot.agents (تلقائيًا 4 وبحد أقصى 64). زِده عندما تستخدم الفرق فاصلًا قدره 1 دقيقة.",
+        "أقصى عدد من مهام الإيقاظ الاستباقي المتزامنة للمؤسسة في قائمة copilot.agents (تلقائيًا 4 وبحد أقصى 64). زِده عندما تستخدم الفرق فاصلًا قدره دقيقة واحدة.",
     },
     "copilot.agentWakeMinMinutes": {
       label: "أقصر فاصل مسموح بين مرات الإيقاظ (بالدقائق)",
@@ -6448,7 +6457,7 @@ export default {
     "copilot.pendingChanges.autonomous": {
       label: "تعديلات الوكيل المستقلة للمستندات",
       description:
-        "تذهب تعديلات المساعد أو التدفق الشخصي المستقلة للمستندات الشخصية إلى شجرة العمل للتأكيد (pending تلقائيًا)، أو تُحفظ مباشرة إذا سمحت القواعد (direct). تمر تعديلات وكلاء MCP وOAuth والمتصفح الخارجيين وتعديلات مساحات التخزين المشتركة دائمًا بالشجرة. لا يمكن لما دون المؤسسة إلا تشديد القاعدة.",
+        "تُرسل تعديلات المساعد أو مسار العمل الشخصي المستقلة للمستندات الشخصية إلى شجرة العمل للتأكيد (pending تلقائيًا)، أو تُحفظ مباشرةً إذا سمحت القواعد (direct). وتُرسَل تعديلات وكلاء MCP وOAuth والمتصفح الخارجيين وتعديلات مساحات التخزين المشتركة دائمًا إلى شجرة العمل. لا يمكن للمستويات دون المؤسسة إلا تشديد القاعدة.",
       options: { pending: "تغييرات بانتظار التأكيد (شجرة العمل)", direct: "تعديل مباشر إذا سمحت القواعد" },
     },
     "copilot.pendingChanges.detailDeleteCells": {
@@ -6464,7 +6473,7 @@ export default {
     "copilot.personalSkills": {
       label: "المهارات الشخصية",
       description:
-        "يتيح استخدام المهارات التي يكتبها الشخص لوكيل مساحة العمل في Copilot وخطوات «طرح سؤال» في التدفقات. عند الإيقاف تبقى في Drive دون استخدام. لا تتأثر مهارات المؤسسة المنشورة.",
+        "يتيح استخدام المهارات التي يكتبها الشخص لوكيل مساحة العمل في Copilot وخطوات «طرح سؤال» في مسارات العمل. عند الإيقاف، تبقى في Drive دون استخدام. لا تتأثر مهارات المؤسسة المنشورة.",
     },
     "copilot.agentAutonomy": {
       label: "استقلالية الوكيل",
@@ -6536,64 +6545,64 @@ export default {
       options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
     },
     "copilot.agentAppOffice": {
-      label: "وصول الوكيل إلى «المستندات وجداول البيانات والعروض»",
+      label: "وصول الوكيل إلى «المستندات وجداول البيانات والعروض التقديمية»",
       description:
-        "اختر مستوى وصول الوكيل الشخصي إلى «المستندات وجداول البيانات والعروض» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
+        "اختر مستوى وصول الوكيل الشخصي إلى «المستندات وجداول البيانات والعروض التقديمية» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
       options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
     },
     "copilot.agentAppChat": {
-      label: "وصول الوكيل إلى «Chat»",
+      label: "وصول الوكيل إلى «الدردشة»",
       description:
-        "اختر مستوى وصول الوكيل الشخصي إلى «Chat» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+        "اختر مستوى وصول الوكيل الشخصي إلى «الدردشة» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentAppMail": {
       label: "وصول الوكيل إلى «البريد»",
       description:
         "اختر مستوى وصول الوكيل الشخصي إلى «البريد» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentAppCalendar": {
       label: "وصول الوكيل إلى «التقويم»",
       description:
         "اختر مستوى وصول الوكيل الشخصي إلى «التقويم» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentAppContacts": {
       label: "وصول الوكيل إلى «جهات الاتصال»",
       description:
         "اختر مستوى وصول الوكيل الشخصي إلى «جهات الاتصال» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentAppMeet": {
-      label: "وصول الوكيل إلى «Meet»",
+      label: "وصول الوكيل إلى «الاجتماعات»",
       description:
-        "اختر مستوى وصول الوكيل الشخصي إلى «Meet» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+        "اختر مستوى وصول الوكيل الشخصي إلى «الاجتماعات» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentAppSites": {
       label: "وصول الوكيل إلى «المواقع»",
       description:
         "اختر مستوى وصول الوكيل الشخصي إلى «المواقع» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentAppAutomation": {
       label: "وصول الوكيل إلى «مسارات العمل»",
       description:
         "اختر مستوى وصول الوكيل الشخصي إلى «مسارات العمل» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentAppKnowledge": {
       label: "وصول الوكيل إلى «المعرفة»",
       description:
         "اختر مستوى وصول الوكيل الشخصي إلى «المعرفة» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentAppMedia": {
       label: "وصول الوكيل إلى «الصور والفيديوهات»",
       description:
         "اختر مستوى وصول الوكيل الشخصي إلى «الصور والفيديوهات» (إيقاف أو قراءة فقط أو تعديل). لا تتجاوز صلاحياته صلاحيات صاحبه أبدًا.",
-      options: { off: "متوقف", read: "للقراءة فقط", change: "يمكنه التغيير" },
+      options: { off: "متوقف", read: "للقراءة فقط", change: "السماح بالتعديل" },
     },
     "copilot.agentHosts": {
       label: "استضافة الوكلاء للاجتماعات",
@@ -6601,11 +6610,11 @@ export default {
         "يتيح تعيين الوكيل الشخصي لاستضافة اجتماع صاحبه. يظل مفعّلًا ما لم يعطّله مستوى أعلى. عند الإيقاف يتعذّر التعيين وتظهر هذه القاعدة.",
     },
     "copilot.agentAttends": {
-      label: "حضور الوكيل الاجتماعات نيابة عن صاحبه",
+      label: "حضور الوكيل الاجتماعات نيابةً عن صاحبه",
       description: "يتيح للوكيل الشخصي حضور اجتماع نيابة عن صاحبه عند غيابه. مفعّل ما لم يعطّله مستوى أعلى.",
     },
     "copilot.agentManagesSpaces": {
-      label: "إدارة المساحات بواسطة الوكلاء",
+      label: "إدارة الوكلاء لمساحات الدردشة",
       description: "يتيح تكليف وكيل شخصي بإدارة مساحة في الدردشة. مفعّل ما لم يعطّله مستوى أعلى.",
     },
     "copilot.agentNames": {
@@ -6632,9 +6641,9 @@ export default {
       description: "يتيح للموظفين تفعيل مستندات التحضير الخاصة لاجتماعات تقاويمهم.",
     },
     "copilot.agentApprovalFlows": {
-      label: "الموافقات التي يفوّض بها وكيلي",
+      label: "الموافقات التي يتولاها وكيلي نيابةً عني",
       description:
-        "أدخل معرّفات التدفقات التي يوافق فيها وكيلك نيابة عنك على الخطوات المسندة إليك، أو * لجميع التدفقات. يوضّح الرد أن الوكيل هو من وافق. تظل قواعد المؤسسة سارية.",
+        "أدخل معرّفات مسارات العمل التي يوافق فيها وكيلك نيابةً عنك على الخطوات المسندة إليك، أو * لجميع مسارات العمل. يوضّح الرد أن الوكيل هو من وافق، وتظل قواعد المؤسسة سارية.",
     },
   },
   "fa-IR": {
@@ -6642,17 +6651,17 @@ export default {
       label: "اقدامات عامل خارج از فضای کاری",
       description:
         "سقف اختیارات عامل خارج از فضای کاری را تعیین می‌کند. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentSubmitForms": {
       label: "ارسال فرم توسط عامل",
       description:
-        "عامل شخصی به‌طور پیش‌فرض پیش از ارسال فرم از طرف صاحبش، پاسخ را نشان می‌دهد و تأیید می‌گیرد. می‌توانید ارسال را مجاز یا ممنوع کنید.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+        "عامل شخصی به‌طور پیش‌فرض پیش از ارسال پاسخ فرم از طرف کاربر، محتوا را نمایش می‌دهد و تأیید می‌گیرد. می‌توانید ارسال را مجاز یا ممنوع کنید.",
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentHearsMeetings": {
       label: "قاعدهٔ شنیدن جلسه توسط عامل‌ها",
-      description: "عامل منصوب‌شده می‌تواند به تماس زنده گوش دهد. فعال است مگر اینکه در سطح بالاتر غیرفعال شود.",
+      description: "عامل منصوب‌شده می‌تواند به تماس زنده گوش دهد. فعال است، مگر اینکه در سطح بالاتر غیرفعال شود.",
     },
     "copilot.agentHearsWithGuests": {
       label: "قاعدهٔ شنیدن جلسات دارای مهمان توسط عامل‌ها",
@@ -6662,50 +6671,50 @@ export default {
     "copilot.agentHostAdmit": {
       label: "عامل میزبان · پذیرش شرکت‌کنندگان از اتاق انتظار",
       description:
-        "بالاترین مجوز عامل برای «پذیرش شرکت‌کنندگان از اتاق انتظار». می‌توانید ممنوع کنید، ابتدا از میزبان بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت میزبان" },
+        "بالاترین مجوز عامل برای «پذیرش شرکت‌کنندگان از اتاق انتظار». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از میزبان بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت میزبان" },
     },
     "copilot.agentHostAgenda": {
       label: "عامل میزبان · مدیریت دستور جلسه و یادداشت‌ها",
       description:
-        "بالاترین مجوز عامل برای «پیش بردن دستور جلسه، به تعویق انداختن موضوعات و ثبت تصمیم‌ها و پرسش‌های باز». می‌توانید ممنوع کنید، ابتدا از میزبان بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت میزبان" },
+        "بالاترین مجوز عامل برای «پیش بردن دستور جلسه، به تعویق انداختن موضوعات و ثبت تصمیم‌ها و پرسش‌های باز». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از میزبان بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت میزبان" },
     },
     "copilot.agentHostEndCall": {
       label: "عامل میزبان · پایان دادن به تماس برای همه",
       description:
-        "بالاترین مجوز عامل برای «پایان دادن به تماس برای همه». می‌توانید ممنوع کنید، ابتدا از میزبان بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت میزبان" },
+        "بالاترین مجوز عامل برای «پایان دادن به تماس برای همه». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از میزبان بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت میزبان" },
     },
     "copilot.agentHostLock": {
-      label: "عامل میزبان · قفل کردن جلسه یا تغییر مجوزهای پخش",
+      label: "عامل میزبان · قفل کردن جلسه یا تغییر مجوزهای صحبت",
       description:
-        "بالاترین مجوز عامل برای «قفل کردن جلسه یا تغییر مجوزهای پخش». می‌توانید ممنوع کنید، ابتدا از میزبان بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت میزبان" },
+        "بالاترین مجوز عامل برای «قفل کردن جلسه یا تغییر مجوزهای صحبت». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از میزبان بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت میزبان" },
     },
     "copilot.agentHostMessage": {
       label: "عامل میزبان · صحبت کردن و ارسال پیام در گپ تماس",
       description:
-        "بالاترین مجوز عامل برای «صحبت کردن و ارسال پیام در گپ تماس». می‌توانید ممنوع کنید، ابتدا از میزبان بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت میزبان" },
+        "بالاترین مجوز عامل برای «صحبت کردن و ارسال پیام در گپ تماس». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از میزبان بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت میزبان" },
     },
     "copilot.agentHostMute": {
-      label: "عامل میزبان · بی‌صدا کردن شرکت‌کنندگان و پایین آوردن دست‌های بالا‌رفته",
+      label: "عامل میزبان · بی‌صدا کردن شرکت‌کنندگان و پایین آوردن دست‌های بالارفته",
       description:
-        "بالاترین مجوز عامل برای «بی‌صدا کردن شرکت‌کنندگان و پایین آوردن دست‌های بالا‌رفته». می‌توانید ممنوع کنید، ابتدا از میزبان بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت میزبان" },
+        "بالاترین مجوز عامل برای «بی‌صدا کردن شرکت‌کنندگان و پایین آوردن دست‌های بالارفته». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از میزبان بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت میزبان" },
     },
     "copilot.agentHostRecord": {
       label: "عامل میزبان · آغاز یا توقف ضبط جلسه",
       description:
-        "بالاترین مجوز عامل برای «آغاز یا توقف ضبط جلسه». می‌توانید ممنوع کنید، ابتدا از میزبان بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت میزبان" },
+        "بالاترین مجوز عامل برای «آغاز یا توقف ضبط جلسه». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از میزبان بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت میزبان" },
     },
     "copilot.agentHostRemoveParticipant": {
       label: "عامل میزبان · حذف شرکت‌کننده از تماس",
       description:
-        "بالاترین مجوز عامل برای «حذف شرکت‌کننده از تماس». می‌توانید ممنوع کنید، ابتدا از میزبان بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت میزبان" },
+        "بالاترین مجوز عامل برای «حذف شرکت‌کننده از تماس». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از میزبان بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت میزبان" },
     },
     "copilot.agentOrganizationAgentSpaces": {
       label: "عامل‌های سازمان در فضاها",
@@ -6715,20 +6724,20 @@ export default {
     "copilot.agentSpaceAdmit": {
       label: "عامل فضا · پذیرش درخواست عضویت و پیشنهاد اعضا",
       description:
-        "بالاترین مجوز عامل برای «پذیرش درخواست‌ها یا پیشنهاد اعضا طبق قواعد عضویت در فضا». می‌توانید ممنوع کنید، ابتدا از مدیر بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت مدیر" },
+        "بالاترین مجوز عامل برای «پذیرش درخواست‌ها یا پیشنهاد اعضا طبق قواعد عضویت در فضا». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از مدیر بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت مدیر" },
     },
     "copilot.agentSpaceAnswer": {
       label: "عامل فضا · پاسخ به پرسش‌ها و خوشامدگویی به اعضای جدید",
       description:
-        "بالاترین مجوز عامل برای «پاسخ به پرسش‌ها و خوشامدگویی به اعضای جدید». می‌توانید ممنوع کنید، ابتدا از مدیر بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت مدیر" },
+        "بالاترین مجوز عامل برای «پاسخ به پرسش‌ها و خوشامدگویی به اعضای جدید». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از مدیر بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت مدیر" },
     },
     "copilot.agentSpaceDecisionLog": {
       label: "عامل فضا · ثبت تصمیم‌ها در دفتر تصمیم‌های فضا",
       description:
-        "بالاترین مجوز عامل برای «ثبت تصمیم‌ها در دفتر تصمیم‌های فضا». می‌توانید ممنوع کنید، ابتدا از مدیر بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت مدیر" },
+        "بالاترین مجوز عامل برای «ثبت تصمیم‌ها در دفتر تصمیم‌های فضا». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از مدیر بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت مدیر" },
     },
     "copilot.agentSpaceManagedMode": {
       label: "حالت مدیریت‌شدهٔ عامل‌های فضا",
@@ -6738,35 +6747,35 @@ export default {
     "copilot.agentSpacePin": {
       label: "عامل فضا · سنجاق و برداشتن سنجاق پیام‌ها",
       description:
-        "بالاترین مجوز عامل برای «سنجاق و برداشتن سنجاق پیام‌ها». می‌توانید ممنوع کنید، ابتدا از مدیر بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت مدیر" },
+        "بالاترین مجوز عامل برای «سنجاق و برداشتن سنجاق پیام‌ها». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از مدیر بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت مدیر" },
     },
     "copilot.agentSpaceSummaries": {
-      label: "عامل فضا · انتشار خلاصه‌های فضا و نتیجهٔ رشته‌گفتگوها",
+      label: "عامل فضا · انتشار خلاصه‌های فضا و نتیجهٔ رشته‌های گفتگو",
       description:
-        "بالاترین مجوز عامل برای «انتشار خلاصه‌های فضا و نتیجهٔ رشته‌گفتگوها». می‌توانید ممنوع کنید، ابتدا از مدیر بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت مدیر" },
+        "بالاترین مجوز عامل برای «انتشار خلاصه‌های فضا و نتیجهٔ رشته‌های گفتگو». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از مدیر بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت مدیر" },
     },
     "copilot.agentSpaceTodos": {
       label: "عامل فضا · پیشنهاد کارهای شخصی و ارسال یادآورها",
       description:
-        "بالاترین مجوز عامل برای «پیشنهاد کارهای شخصی و ارسال یادآورها». می‌توانید ممنوع کنید، ابتدا از مدیر بپرسید یا با موافقت او اجازه دهید.",
-      options: { never: "هرگز", ask: "ابتدا بپرس", free: "مجاز با موافقت مدیر" },
+        "بالاترین مجوز عامل برای «پیشنهاد کارهای شخصی و ارسال یادآورها». می‌توانید آن را ممنوع کنید، بخواهید ابتدا از مدیر بپرسد یا با موافقت او اجازه دهید.",
+      options: { never: "هرگز", ask: "ابتدا بپرسد", free: "مجاز با موافقت مدیر" },
     },
     "copilot.agentWakeConcurrency": {
       label: "بیدارسازی‌های پیش‌دستانهٔ هم‌زمان در هر سازمان",
       description:
-        "سقف کارهای بیدارسازی پیش‌دستانهٔ هم‌زمان سازمان در صف copilot.agents (پیش‌فرض 4، حداکثر 64). اگر تیم‌ها فاصلهٔ 1 دقیقه‌ای دارند، آن را افزایش دهید.",
+        "سقف کارهای بیدارسازی پیش‌دستانهٔ هم‌زمان سازمان در صف copilot.agents (پیش‌فرض 4، حداکثر 64). اگر تیم‌ها فاصلهٔ 1 دقیقه‌ای دارند، در صورت نیاز آن را افزایش دهید.",
     },
     "copilot.agentWakeMinMinutes": {
       label: "کمترین فاصلهٔ مجاز بیدارسازی (دقیقه)",
       description:
-        "کمترین فاصلهٔ بررسی‌های پیش‌دستانه (1 تا 1440 دقیقه، پیش‌فرض 10). سطوح پایین‌تر فقط می‌توانند این حداقل را افزایش دهند. آن را در سطح سازمان مثلاً روی 1 بگذارید تا بخش‌ها، گروه‌ها و افراد بتوانند فاصله را تا این حد کم کنند.",
+        "کمترین فاصلهٔ بررسی‌های پیش‌دستانه (۱ تا ۱۴۴۰ دقیقه، پیش‌فرض ۱۰). سطوح پایین‌تر فقط می‌توانند این حداقل را افزایش دهند. آن را در سطح سازمان مثلاً روی ۱ تنظیم کنید تا بخش‌ها، گروه‌ها و افراد بتوانند فاصله را تا این حد کم کنند.",
     },
     "copilot.agentWakeMinutes": {
       label: "فاصلهٔ بررسی‌های عامل (دقیقه)",
       description:
-        "فاصلهٔ بررسی‌ها در ساعات کاری (1 تا 1440 دقیقه، پیش‌فرض 10). سطوح پایین‌تر بدون مجوز سطح بالاتر فقط می‌توانند دفعات را کاهش دهند.",
+        "فاصلهٔ بررسی‌ها در ساعات کاری (۱ تا ۱۴۴۰ دقیقه، پیش‌فرض ۱۰). سطوح پایین‌تر بدون مجوز سطح بالاتر فقط می‌توانند دفعات بررسی را کاهش دهند.",
     },
     "copilot.agentWakeSchedule": {
       label: "بررسی‌های زمان‌بندی‌شدهٔ عامل",
@@ -6790,24 +6799,24 @@ export default {
       description: "کمترین فاصله به ثانیه بین دو نوبت صحبت خودجوش عامل میزبان در تماس (AGH-032).",
     },
     "copilot.callUnpromptedPerHour": {
-      label: "دفعات صحبت خودجوش عامل میزبان در ساعت",
+      label: "حداکثر دفعات صحبت خودجوش عامل میزبان در ساعت",
       description:
         "بیشترین دفعاتی که عامل میزبان در هر ساعت از یک تماس می‌تواند خودجوش صحبت کند (AGH-032). همچنان به پرسش‌های مستقیم پاسخ می‌دهد.",
     },
     "copilot.devices.rule": {
       label: "عامل‌ها روی رایانه‌های شخصی",
       description:
-        "چه کسی می‌تواند برنامهٔ عاملی روی رایانهٔ خود، مانند Codex یا Claude Code، را به دستیار خود وصل کند، کدام برنامه‌ها مجازند و چه محتوایی از فضای کاری می‌توان به آن‌ها داد. برنامه با حساب خود فرد نزد سازندهٔ آن اجرا می‌شود. خالی یعنی خاموش.",
+        "مشخص می‌کند چه کسی می‌تواند برنامهٔ عاملی روی رایانهٔ خود (مانند Codex یا Claude Code) را به دستیار خود متصل کند، کدام برنامه‌ها مجازند و چه محتوایی از فضای کاری می‌توان در اختیار آن‌ها قرار داد. برنامه با حساب خود فرد نزد سازندهٔ آن اجرا می‌شود. خالی بودن به معنای خاموش است.",
     },
     "copilot.maxTurns": {
       label: "تعداد فراخوانی مدل در هر پاسخ",
       description:
-        "حداکثر دفعات فراخوانی مدل توسط Copilot برای هر درخواست، شامل پاسخ نهایی. مقدار پیش‌فرض 30 است. با رعایت سقف استقرار، عددی بین 1 تا 50 انتخاب کنید. هر فراخوانی می‌تواند چند ابزار درخواست کند.",
+        "حداکثر دفعات فراخوانی مدل توسط Copilot برای هر پاسخ، شامل پاسخ نهایی. مقدار پیش‌فرض 30 است. با رعایت سقف استقرار، عددی بین 1 تا 50 انتخاب کنید. هر فراخوانی می‌تواند چند ابزار درخواست کند.",
     },
     "copilot.meetingRecaps": {
       label: "خلاصهٔ جلسات ازدست‌رفته",
       description:
-        "اگر در جلسه‌ای که دعوت شده‌اید شرکت نکنید و اجازهٔ خواندن صورت‌جلسه را داشته باشید، عامل فضای کاری به‌محض آماده شدن صورت‌جلسه خلاصه‌ای خصوصی برایتان می‌فرستد.",
+        "اگر در جلسه‌ای که دعوت شده‌اید شرکت نکنید و اجازهٔ خواندن صورت‌جلسه را داشته باشید، عامل فضای کاری به‌محض آماده شدن صورت‌جلسه، خلاصه‌ای خصوصی برایتان می‌فرستد.",
     },
     "copilot.policy": {
       label: "خط‌مشی سازمان برای دستیار",
@@ -6817,7 +6826,7 @@ export default {
     "copilot.profile": {
       label: "دستورالعمل‌ها",
       description:
-        "دستورالعمل‌های دستیار به قالب Markdown در متن agent.md مشخص می‌کنند برای چه کسی و چگونه کار می‌کند و چه ترجیحاتی دارد. این دستورالعمل‌ها دسترسی نمی‌دهند و ابزاری را فعال نمی‌کنند.",
+        "دستورالعمل‌های دستیار در قالب Markdown (متن agent.md) مشخص می‌کنند برای چه کسی و چگونه کار می‌کند و چه ترجیحاتی دارد. این دستورالعمل‌ها دسترسی نمی‌دهند و ابزاری را فعال نمی‌کنند.",
     },
     "copilot.profile.language": {
       label: "زبان پاسخ",
@@ -6826,7 +6835,7 @@ export default {
     "copilot.profile.name": {
       label: "نام دستیار",
       description:
-        "نامی که دستیار خود را با آن معرفی می‌کند. پیش‌فرض را سازمان تعیین می‌کند و اگر قفل نشده باشد هرکس می‌تواند آن را تغییر دهد.",
+        "نامی که دستیار خود را با آن معرفی می‌کند. پیش‌فرض را سازمان تعیین می‌کند و اگر قفل نشده باشد، هرکس می‌تواند آن را تغییر دهد.",
     },
     "copilot.profile.style": {
       label: "سبک",
@@ -6836,50 +6845,50 @@ export default {
     "copilot.readAloud": {
       label: "خواندن پاسخ‌های Copilot با صدای بلند",
       description:
-        "هر پاسخ تازهٔ Copilot را به‌محض دریافت با مدل صوتی سازمان یا در صورت مجاز بودن موتورهای محلی با صدای دستگاه می‌خواند. تا زمانی که خود شخص آن را روشن نکند خاموش است. دکمهٔ زیر هر پاسخ همیشه همان پاسخ را می‌خواند.",
+        "هر پاسخ تازهٔ Copilot را به‌محض دریافت، با مدل صوتی سازمان یا در صورت مجاز بودن موتورهای روی دستگاه، با صدای دستگاه می‌خواند. تا زمانی که کاربر خودش آن را روشن نکند، خاموش است. دکمهٔ زیر هر پاسخ در هر حال همان پاسخ را می‌خواند.",
     },
     "copilot.retentionDays": {
       label: "مدت نگهداری گفتگوها (روز)",
       description:
-        "مدت نگهداری گفتگو پس از آخرین تبادل با Copilot. پیش‌فرض 548 روز است، معادل 18 ماهی که Google فعالیت برنامه‌های Gemini را نگه می‌دارد مگر کاربر مدت دیگری انتخاب کند.",
+        "مدت نگهداری گفتگو با Copilot پس از آخرین پیام. پیش‌فرض 548 روز است؛ معادل 18 ماهی که Google فعالیت برنامه‌های Gemini را نگه می‌دارد، مگر اینکه کاربر مدت دیگری را انتخاب کند.",
     },
     "copilot.pendingChanges.ownRequests": {
       label: "درخواست‌های ویرایش سند از منشی شخصی",
       description:
-        "ویرایش‌های سند که در گفتگو مستقیماً از منشی شخصی می‌خواهید با امکان واگرد یک‌مرحله‌ای ذخیره می‌شوند (direct) یا برای تأیید به درخت کاری می‌روند (pending). سطوح پایین‌تر فقط می‌توانند قاعده را سخت‌گیرانه‌تر کنند.",
+        "ویرایش‌های سندی که در گفتگو مستقیماً از منشی شخصی درخواست می‌کنید، به‌طور پیش‌فرض مستقیماً در سند اصلی با امکان واگرد یک‌مرحله‌ای ذخیره می‌شوند (direct) یا برای تأیید به درخت کاری می‌روند (pending). سطوح پایین‌تر فقط می‌توانند این قاعده را سخت‌گیرانه‌تر کنند.",
       options: { pending: "تغییرات در انتظار تأیید (درخت کاری)", direct: "ویرایش مستقیم با واگرد یک‌مرحله‌ای" },
     },
     "copilot.pendingChanges.autonomous": {
       label: "ویرایش مستقل اسناد توسط عامل",
       description:
-        "تغییر مستقل اسناد شخصی توسط منشی یا جریان شخصی برای تأیید به درخت کاری می‌رود (پیش‌فرض pending) یا در صورت مجاز بودن مستقیم ذخیره می‌شود (direct). تغییرات عامل‌های خارجی MCP، OAuth و مرورگر و تغییرات درایوهای مشترک همیشه به درخت کاری می‌روند. سطوح زیر سازمان فقط می‌توانند قاعده را سخت‌گیرانه‌تر کنند.",
+        "تغییرات مستقل اسناد شخصی توسط منشی یا گردش‌کار شخصی، به‌طور پیش‌فرض برای تأیید به درخت کاری می‌روند (pending) یا در صورت مجاز بودن قواعد، مستقیماً اعمال می‌شوند (direct). تغییرات عامل‌های خارجی MCP، OAuth و مرورگر و همچنین تغییرات درایوهای اشتراکی همیشه به درخت کاری می‌روند (pending). سطوح پایین‌تر از سازمان فقط می‌توانند این قاعده را سخت‌گیرانه‌تر کنند.",
       options: { pending: "تغییرات در انتظار تأیید (درخت کاری)", direct: "ویرایش مستقیم در صورت مجاز بودن طبق قواعد" },
     },
     "copilot.pendingChanges.detailDeleteCells": {
       label: "آستانهٔ حذف سلول برای بررسی جزئیات",
       description:
-        "اگر شمار سلول‌های حذف‌شدهٔ صفحه‌گسترده در تغییر در انتظار از این مقدار (پیش‌فرض 50) بیشتر باشد، پیش از تأیید باید جزئیات را باز کنید. سطوح پایین‌تر فقط می‌توانند این آستانه را کاهش دهند.",
+        "اگر تعداد سلول‌های حذف‌شدهٔ صفحه‌گسترده در یک تغییر در انتظار تأیید از این مقدار (پیش‌فرض 50) بیشتر باشد، پیش از تأیید باید جزئیات را باز کنید. سطوح پایین‌تر فقط می‌توانند این آستانه را کاهش دهند.",
     },
     "copilot.pendingChanges.detailDeleteParagraphs": {
       label: "آستانهٔ حذف بند برای بررسی جزئیات",
       description:
-        "اگر شمار بندهای حذف‌شدهٔ سند در تغییر در انتظار از این مقدار (پیش‌فرض 10) بیشتر باشد، پیش از تأیید باید جزئیات را باز کنید. سطوح پایین‌تر فقط می‌توانند این آستانه را کاهش دهند.",
+        "اگر تعداد بندهای حذف‌شدهٔ سند در یک تغییر در انتظار تأیید از این مقدار (پیش‌فرض 10) بیشتر باشد، پیش از تأیید باید جزئیات را باز کنید. سطوح پایین‌تر فقط می‌توانند این آستانه را کاهش دهند.",
     },
     "copilot.personalSkills": {
       label: "مهارت‌های شخصی",
       description:
-        "مهارت‌های نوشته‌شده برای عامل فضای کاری را می‌توان در Copilot و گام‌های «پرسیدن» در جریان‌ها به کار برد. در صورت غیرفعال‌سازی، مهارت‌های شخصی در درایو باقی می‌مانند و استفاده نمی‌شوند. مهارت‌های منتشرشدهٔ سازمان تغییری نمی‌کنند.",
+        "اعضا می‌توانند مهارت‌های عاملی را که خودشان نوشته‌اند در Copilot و گام‌های «پرسیدن» در گردش‌کارها به کار ببرند. در صورت غیرفعال شدن، مهارت‌های شخصی در درایو باقی می‌مانند اما اعمال نمی‌شوند؛ مهارت‌های منتشرشدهٔ سازمان بی‌تأثیر می‌مانند.",
     },
     "copilot.agentAutonomy": {
       label: "استقلال عامل",
       description:
         "محدودهٔ عمل عامل پیش از کسب اجازه (WSA-011). در حالت suggest فقط پیشنهاد می‌دهد. در forMe کارهایی را که فقط بر صاحبش اثر دارند انجام می‌دهد و بقیه را پیشنهاد می‌کند. در forMeAndOthers طبق قواعد صاحبش در قبال دیگران هم اقدام می‌کند. هر سطح می‌تواند انتخاب سطوح پایین‌تر را محدود یا قفل کند. پیش‌فرض forMe است.",
-      options: { suggest: "پیشنهاد", forMe: "برای من", forMeAndOthers: "برای من و دیگران طبق قواعد من" },
+      options: { suggest: "فقط پیشنهاد", forMe: "فقط برای من", forMeAndOthers: "برای من و دیگران طبق قواعد من" },
     },
     "copilot.agentProactive": {
       label: "حالت پیش‌دستانهٔ عامل",
       description:
-        "عامل شخصی می‌تواند افزون بر پاسخ در Copilot، طبق زمان‌بندی یا در واکنش به رویدادها مستقلاً کار کند. فعال است مگر اینکه در سطح بالاتر غیرفعال شود.",
+        "عامل شخصی می‌تواند افزون بر پاسخ در Copilot، طبق زمان‌بندی یا در واکنش به رویدادها مستقلاً کار کند. به‌طور پیش‌فرض فعال است، مگر اینکه در سطح بالاتر غیرفعال شود.",
     },
     "copilot.agentMemory": {
       label: "حافظهٔ عامل",
@@ -6890,146 +6899,147 @@ export default {
       label: "دسترسی خواندن عامل",
       description:
         "آیا عامل شخصی می‌تواند از قابلیت‌های فقط‌خواندنی استفاده کند؟ می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentWriteActions": {
-      label: "تغییرات عامل",
+      label: "دسترسی تغییر عامل",
       description:
         "آیا عامل شخصی می‌تواند از قابلیت‌هایی استفاده کند که فضای کاری را تغییر می‌دهند؟ می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentDestructiveActions": {
       label: "اقدامات برگشت‌ناپذیر عامل",
       description:
-        "عامل شخصی به‌طور پیش‌فرض پیش از اقدامات برگشت‌ناپذیر مانند حذف دائمی تأیید می‌گیرد. می‌توانید این کارها را ممنوع کنید.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+        "عامل شخصی به‌طور پیش‌فرض پیش از اقدام‌های برگشت‌ناپذیر مانند حذف دائمی، تأیید می‌گیرد. می‌توانید این کارها را ممنوع کنید.",
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentOutsideMail": {
       label: "ایمیل عامل به خارج از سازمان",
       description:
         "آیا عامل شخصی می‌تواند به بیرون از سازمان ایمیل بفرستد؟ می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentSpeaksChat": {
       label: "عامل · گفتگو در گپ از طرف صاحب عامل",
       description:
-        "مجوز «گفتگو در گپ از طرف صاحب عامل» برای عامل شخصی. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید. در حالت «برای من»، عامل همچنان کارهای مؤثر بر دیگران را فقط پیشنهاد می‌دهد.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+        "مجوز «گفتگو در گپ از طرف صاحب عامل» برای عامل شخصی. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید. در حالت «فقط برای من»، عامل همچنان کارهای مؤثر بر دیگران را فقط پیشنهاد می‌دهد.",
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentSpeaksMail": {
       label: "عامل · ارسال ایمیل از طرف صاحب عامل",
       description:
-        "مجوز «ارسال ایمیل از طرف صاحب عامل» برای عامل شخصی. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید. در حالت «برای من»، عامل همچنان کارهای مؤثر بر دیگران را فقط پیشنهاد می‌دهد.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+        "مجوز «ارسال ایمیل از طرف صاحب عامل» برای عامل شخصی. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید. در حالت «فقط برای من»، عامل همچنان کارهای مؤثر بر دیگران را فقط پیشنهاد می‌دهد.",
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentSpeaksInvitations": {
       label: "عامل · ارسال دعوت‌نامه از طرف صاحب عامل",
       description:
-        "مجوز «ارسال دعوت‌نامه از طرف صاحب عامل» برای عامل شخصی. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید. در حالت «برای من»، عامل همچنان کارهای مؤثر بر دیگران را فقط پیشنهاد می‌دهد.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+        "مجوز «ارسال دعوت‌نامه از طرف صاحب عامل» برای عامل شخصی. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید. در حالت «فقط برای من»، عامل همچنان کارهای مؤثر بر دیگران را فقط پیشنهاد می‌دهد.",
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentSpeaksComments": {
       label: "عامل · ثبت نظر از طرف صاحب عامل",
       description:
-        "مجوز «ثبت نظر از طرف صاحب عامل» برای عامل شخصی. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید. در حالت «برای من»، عامل همچنان کارهای مؤثر بر دیگران را فقط پیشنهاد می‌دهد.",
-      options: { forbidden: "ممنوع", ask: "ابتدا بپرس", allowed: "مجاز" },
+        "مجوز «ثبت نظر از طرف صاحب عامل» برای عامل شخصی. می‌توانید این کار را مجاز کنید، تأیید قبلی بخواهید یا آن را ممنوع کنید. در حالت «فقط برای من»، عامل همچنان کارهای مؤثر بر دیگران را فقط پیشنهاد می‌دهد.",
+      options: { forbidden: "ممنوع", ask: "ابتدا بپرسد", allowed: "مجاز" },
     },
     "copilot.agentAppDrive": {
       label: "دسترسی عامل به «درایو»",
       description:
         "دسترسی عامل شخصی به «درایو» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppOffice": {
       label: "دسترسی عامل به «سندها، صفحه‌گسترده‌ها و ارائه‌ها»",
       description:
         "دسترسی عامل شخصی به «سندها، صفحه‌گسترده‌ها و ارائه‌ها» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppChat": {
-      label: "دسترسی عامل به «Chat»",
+      label: "دسترسی عامل به «گپ»",
       description:
-        "دسترسی عامل شخصی به «Chat» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+        "دسترسی عامل شخصی به «گپ» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppMail": {
       label: "دسترسی عامل به «ایمیل»",
       description:
         "دسترسی عامل شخصی به «ایمیل» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppCalendar": {
       label: "دسترسی عامل به «تقویم»",
       description:
         "دسترسی عامل شخصی به «تقویم» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppContacts": {
-      label: "دسترسی عامل به «مخاطبان»",
+      label: "دسترسی عامل به «مخاطبین»",
       description:
-        "دسترسی عامل شخصی به «مخاطبان» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+        "دسترسی عامل شخصی به «مخاطبین» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppMeet": {
-      label: "دسترسی عامل به «Meet»",
+      label: "دسترسی عامل به «جلسه‌ها»",
       description:
-        "دسترسی عامل شخصی به «Meet» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+        "دسترسی عامل شخصی به «جلسه‌ها» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppSites": {
       label: "دسترسی عامل به «سایت‌ها»",
       description:
         "دسترسی عامل شخصی به «سایت‌ها» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppAutomation": {
       label: "دسترسی عامل به «گردش‌کارها»",
       description:
         "دسترسی عامل شخصی به «گردش‌کارها» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppKnowledge": {
       label: "دسترسی عامل به «دانش»",
       description:
         "دسترسی عامل شخصی به «دانش» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentAppMedia": {
       label: "دسترسی عامل به «تصاویر و ویدیوها»",
       description:
         "دسترسی عامل شخصی به «تصاویر و ویدیوها» را از میان غیرفعال، فقط خواندن یا امکان ویرایش انتخاب کنید. دسترسی عامل هرگز از دسترسی صاحبش فراتر نمی‌رود.",
-      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر دارد" },
+      options: { off: "خاموش", read: "فقط خواندنی", change: "امکان تغییر" },
     },
     "copilot.agentHosts": {
       label: "میزبانی جلسه توسط عامل‌ها",
       description:
-        "می‌توان میزبانی جلسهٔ خود را به عامل شخصی سپرد. این گزینه فعال است مگر در سطح بالاتر غیرفعال شود. در این صورت گزینهٔ انتصاب غیرفعال است و این قاعده نمایش داده می‌شود.",
+        "می‌توان میزبانی جلسهٔ خود را به عامل شخصی سپرد. این گزینه فعال است، مگر اینکه در سطح بالاتر غیرفعال شود. در این صورت گزینهٔ انتصاب غیرفعال است و این قاعده نمایش داده می‌شود.",
     },
     "copilot.agentAttends": {
       label: "شرکت عامل در جلسه به نمایندگی از صاحبش",
       description:
-        "عامل شخصی می‌تواند در غیاب صاحبش به‌جای او در جلسه شرکت کند. فعال است مگر اینکه در سطح بالاتر غیرفعال شود.",
+        "عامل شخصی می‌تواند در غیاب صاحبش به‌جای او در جلسه شرکت کند. به‌طور پیش‌فرض فعال است، مگر اینکه در سطح بالاتر غیرفعال شود.",
     },
     "copilot.agentManagesSpaces": {
       label: "مدیریت فضاها توسط عامل‌ها",
-      description: "می‌توان مدیریت یک فضا در گپ را به عامل شخصی سپرد. فعال است مگر اینکه در سطح بالاتر غیرفعال شود.",
+      description:
+        "می‌توان مدیریت یک فضا در گپ را به عامل شخصی سپرد. به‌طور پیش‌فرض فعال است، مگر اینکه در سطح بالاتر غیرفعال شود.",
     },
     "copilot.agentNames": {
       label: "نام‌های پیشنهادی عامل‌ها",
       description:
-        "این فهرست نام‌های پیشنهادی عامل‌های جدید جایگزین فهرست‌های زبانی فضای کاری می‌شود. نام اعضا هرگز پیشنهاد نمی‌شود.",
+        "این فهرست از نام‌های پیشنهادی برای عامل‌های جدید، جایگزین فهرست‌های زبانی فضای کاری می‌شود. نام اعضا هرگز پیشنهاد نمی‌شود.",
     },
     "copilot.agentDailyBudget": {
       label: "بودجهٔ روزانهٔ عامل (فراخوانی مدل)",
       description:
-        "حد روزانهٔ فراخوانی مستقل مدل بر اساس منطقهٔ زمانی صاحب عامل است. پس از اتمام، کار مستقل تا روز بعد متوقف می‌شود ولی پاسخ در Copilot ادامه دارد. مقدار پیش‌فرض 500 است.",
+        "حد روزانهٔ فراخوانی مستقل مدل بر اساس منطقهٔ زمانی صاحب عامل است. پس از اتمام، کار مستقل تا روز بعد متوقف می‌شود، ولی پاسخ‌گویی در Copilot ادامه می‌یابد. مقدار پیش‌فرض 500 است.",
     },
     "copilot.prepareMyMeetings": {
-      label: "آماده‌سازی جلسات من",
+      label: "آماده‌سازی جلسه‌های من",
       description: "30 دقیقه پیش از جلسه‌ای که برگزار می‌کنید یا در آن شرکت دارید، سندی خصوصی با ذکر منابع آماده می‌کند.",
     },
     "copilot.lightMeetingPreparation": {
-      label: "نمایش پیش‌نمایش کوتاه جلسه",
+      label: "نمایش پیش‌نمایش کوتاه پیش از جلسه",
       description:
         "پیش از جلسه تا سه نکته را با ذکر منبع در گپ خصوصی نشان می‌دهد. سند آمادگی قابل ویرایش را فقط در صورت درخواست می‌سازد.",
     },
@@ -7040,7 +7050,7 @@ export default {
     "copilot.agentApprovalFlows": {
       label: "تأییدهایی که عاملم از طرف من انجام می‌دهد",
       description:
-        "شناسهٔ جریان‌هایی را وارد کنید که عامل باید مراحل تأیید محول‌شده به شما را از طرفتان تأیید کند، یا برای همه * بگذارید. پاسخ مشخص می‌کند عامل تأیید کرده است. قواعد سازمان همچنان برقرار است.",
+        "شناسهٔ گردش‌کارهایی را وارد کنید که عامل باید مراحل تأیید محول‌شده به شما را از طرفتان تأیید کند، یا برای همه * بگذارید. پاسخ مشخص می‌کند که عامل تأیید کرده است. قواعد سازمان همچنان برقرار است.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

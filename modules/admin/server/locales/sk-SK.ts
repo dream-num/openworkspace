@@ -9,9 +9,9 @@ export default {
   "admin.alertText.policy":
     "{name} ({id}): počet pokusov o zdieľanie alebo externé pozvanie zamietnutých pravidlami: {count, number}.",
   "admin.alertText.provider": "Prihlásenie SAML cez poskytovateľa {provider} zlyhalo ({reason}).",
-  "admin.alertText.refused": "Externé zdieľanie alebo pozvanie odmietnuté",
+  "admin.alertText.refused": "Externé zdieľanie alebo pozvanie zamietnuté",
   "admin.alertText.request": "Používateľ {actor} požiadal o export {id} v rozsahu {scope}.",
-  "admin.alertText.requested": "{name} ({id}) požiadal o export údajov organizácie {exportId}.",
+  "admin.alertText.requested": "Používateľ {name} ({id}) požiadal o export údajov organizácie {exportId}.",
   "admin.alertText.role": "Udelené oprávnenie správcu ({role})",
   "admin.alertText.saml": "Prihlásenie cez SAML 2.0 zlyhalo",
   "admin.alertText.samlFailures": "Počet zlyhaní prihlásenia SAML u poskytovateľa {provider}: {count, number}.",
@@ -61,7 +61,7 @@ export default {
     "Priradenia schránok, e-mailové aliasy, metadáta doručovania a pravidlá pošty organizácie bez prihlasovacích údajov a tokenov.",
   "admin.exportSource.organization": "Organizácia",
   "admin.exportSource.organization.description":
-    "Profil organizácie, adresár členov, skupiny, overené domény, domény dôveryhodných partnerov a pozvánky bez tokenov odkazov na pozvanie.",
+    "Profil organizácie, adresár členov, skupiny, overené domény, domény dôveryhodných partnerov a pozvánky bez tokenov pozývacích odkazov.",
   "admin.incidentText.component": "Súčasť: {component}",
   "admin.incidentText.correlated": "Ďalšie signály priradené k incidentu: {count, number} ({titles}).",
   "admin.incidentText.count": "Súvisiace signály: {count, number}",
@@ -106,19 +106,19 @@ export default {
     "Zastavenie zrušil používateľ {actor}{note}. Proaktívne spúšťanie agenta pracovného priestoru a kontroly AIOps sa môžu obnoviť.",
   "admin.notify.incident.opened": "Prevádzkový incident ({severity}): {title}",
   "admin.notify.incident.openedBody":
-    "Incident komponentu {component} bol postúpený držiteľom oprávnenia {privilege}. Na diagnostiku otvorte centrum upozornení v správe.",
+    "Súčasť {component} — postúpené držiteľom oprávnenia {privilege}. Na diagnostiku otvorte centrum upozornení správcu.",
   "admin.notify.patrol.budget_exhaustion":
     "Prevádzková predpoveď ({severity}): mesačný rozpočet modelov je takmer vyčerpaný",
   "admin.notify.patrol.budget_exhaustion.body":
-    "Výdavky na modely dosiahli {percent, number, ::percent scale/0.01} rozpočtu. Podľa odhadu sa vyčerpá približne o {days, plural, one {# deň} few {# dni} other {# dní}}.",
+    "Výdavky na modely dosiahli {percent, number, ::percent scale/0.01} rozpočtu. Podľa odhadu sa rozpočet vyčerpá približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}.",
   "admin.notify.patrol.certificate_expiry":
     "Prevádzková predpoveď ({severity}): platnosť certifikátu TLS čoskoro vyprší",
   "admin.notify.patrol.certificate_expiry.body":
-    "Platnosť certifikátu TLS vyprší približne o {days, plural, one {# deň} few {# dni} other {# dní}} ({date}).",
+    "Platnosť certifikátu TLS vyprší približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}} ({date}).",
   "admin.notify.patrol.disk_full":
-    "Prevádzková predpoveď ({severity}): disk sa zaplní približne o {days, plural, one {# deň} few {# dni} other {# dní}}",
+    "Prevádzková predpoveď ({severity}): disk sa zaplní približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}",
   "admin.notify.patrol.disk_full.body":
-    "Týmto tempom sa disk zaplní približne o {days, plural, one {# deň} few {# dni} other {# dní}} (odhad: {date}).",
+    "Týmto tempom sa disk zaplní približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}} (odhad: {date}).",
   "admin.notify.patrol.prediction": "Prevádzková predpoveď ({severity}): {title}",
   "admin.notify.patrol.predictionBody": "{summary}",
   "admin.notify.patrol.queue_backlog": "Prevádzková predpoveď ({severity}): nahromadenie úloh vo fronte",
@@ -139,32 +139,33 @@ export default {
     "Výdavky na modely predstavujú {percent, number, ::percent scale/0.01} mesačného rozpočtu. Poskytovatelia s obmedzenou prevádzkou: {count, number}.",
   "admin.patrol.budgetLow": "Mesačný rozpočet modelov je takmer vyčerpaný",
   "admin.patrol.budgetWarning":
-    "Výdavky na modely dosiahli {percent, number, ::percent scale/0.01} rozpočtu. Podľa odhadu sa vyčerpá približne o {days, plural, one {# deň} few {# dni} other {# dní}}.",
+    "Výdavky na modely dosiahli {percent, number, ::percent scale/0.01} rozpočtu. Podľa odhadu sa rozpočet vyčerpá približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}.",
   "admin.patrol.certificates": "Platnosť certifikátov TLS (viac ako 14 dní)",
   "admin.patrol.date": "Platnosť certifikátu vyprší {date, date, medium}.",
-  "admin.patrol.days": "Disk sa zaplní približne o {days, plural, one {# deň} few {# dni} other {# dní}}",
+  "admin.patrol.days": "Disk sa zaplní približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}",
   "admin.patrol.degraded":
     "Poskytovatelia s obmedzenou prevádzkou: {count, number}. Výdavky na modely tento mesiac: {amount, number, ::.00} USD (mesačný limit nie je nastavený).",
   "admin.patrol.diagnosis":
-    "Diagnostika asistenta nie je dostupná, pretože nie je nastavený žiadny model AI. Ak chcete zapnúť diagnostiku s AI, nastavte pripojenie k modelu v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI. Kontroly podľa pravidiel príručky sú naďalej dostupné.",
+    "Diagnostika asistenta nie je dostupná, pretože nie je nastavený žiadny model AI. Ak chcete zapnúť diagnostiku s AI, nastavte pripojenie k modelu v časti Správa › Aplikácie › Modely a pravidlá AI. Kontroly podľa pravidiel príručky sú naďalej dostupné.",
   "admin.patrol.disk": "Voľné miesto na disku a prognóza rastu",
-  "admin.patrol.expiry": "Platnosť certifikátu TLS uplynie o {days, plural, one {# deň} few {# dni} other {# dní}}",
+  "admin.patrol.expiry":
+    "Platnosť certifikátu TLS uplynie o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}",
   "admin.patrol.failures":
     "Zlyhania synchronizácie údajov alebo tokov (neúspešné toky: {flows, number}, chyby synchronizácie: {errors, number})",
   "admin.patrol.flows": "Spustenia automatizovaných tokov",
   "admin.patrol.flowsFailed": "Neúspešné spustenia tokov: {count, number}.",
   "admin.patrol.flowsOk": "Nezistili sa žiadne neúspešné spustenia tokov.",
   "admin.patrol.full":
-    "Týmto tempom sa disk zaplní približne o {days, plural, one {# deň} few {# dni} other {# dní}} (odhad: {date, date, medium}).",
+    "Týmto tempom sa disk zaplní približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}} (odhad: {date, date, medium}).",
   "admin.patrol.growth":
-    "Využitie disku: {percent, number, ::percent scale/0.01}. Pri tomto tempe sa disk zaplní približne o {days, plural, one {# deň} few {# dni} other {# dní}}.",
+    "Využitie disku: {percent, number, ::percent scale/0.01}. Pri tomto tempe sa disk zaplní približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}.",
   "admin.patrol.models": "Výdavky na poskytovateľov modelov oproti mesačnému rozpočtu",
   "admin.patrol.nearest":
-    "Najbližšia platnosť certifikátu TLS uplynie o {days, plural, one {# deň} few {# dni} other {# dní}}.",
+    "Platnosť najbližšie končiaceho certifikátu TLS uplynie o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}.",
   "admin.patrol.noCert": "Na tomto uzle sa nemonitorujú žiadne lokálne súbory certifikátov TLS.",
   "admin.patrol.overdue": "Overenie zálohy je po termíne ({hours, number} h)",
   "admin.patrol.prediction":
-    "Platnosť certifikátu TLS vyprší približne o {days, plural, one {# deň} few {# dni} other {# dní}} ({date, date, medium}).",
+    "Platnosť certifikátu TLS vyprší približne o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}} ({date, date, medium}).",
   "admin.patrol.providerWarning": "Pripojenia k poskytovateľom modelov AI so zníženou kvalitou: {count, number}",
   "admin.patrol.queueSummary": "Fronty: čakajúce: {queued, number}, neúspešné: {failed, number}.",
   "admin.patrol.queues": "Dĺžka frontov úloh a stav pracovných procesov",
@@ -172,7 +173,7 @@ export default {
   "admin.patrol.result":
     "Príručka {skill}: {causes} (neúspešné kontroly: {failed, number}, navrhované kroky nápravy na potvrdenie: {count, number}).",
   "admin.patrol.short":
-    "Platnosť certifikátu TLS uplynie o {days, plural, one {# deň} few {# dni} other {# dní}} (pod hranicou 14 dní).",
+    "Platnosť certifikátu TLS uplynie o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}} (pod hranicou 14 dní).",
   "admin.patrol.sync": "Kanály synchronizácie a importu údajov",
   "admin.patrol.syncFailed": "Chyby synchronizácie údajov: {count, number}.",
   "admin.patrol.syncOk": "Všetky kanály synchronizácie údajov fungujú správne.",
@@ -180,16 +181,16 @@ export default {
     "Výdavky na modely tento mesiac: {amount, number, ::.00} USD (mesačný limit nie je nastavený).",
   "admin.patrol.usage": "Využitie disku: {percent, number, ::percent scale/0.01}.",
   "admin.patrol.verify": "Po obnovení sa server spustil v pozastavenom stave a vyžaduje overenie správcom.",
-  "admin.posture.auth.mfa.current": "Dvojstupňové overenie: {step}, Bezpečnostné kľúče: {keys}",
+  "admin.posture.auth.mfa.current": "Dvojstupňové overenie: {step}, bezpečnostné kľúče: {keys}",
   "admin.posture.auth.mfa.fail": "Členovia sa môžu prihlásiť iba heslom bez druhého faktora overenia.",
-  "admin.posture.auth.mfa.pass": "Dvojstupňové overenie: {step}, Bezpečnostné kľúče: {keys}.",
+  "admin.posture.auth.mfa.pass": "Dvojstupňové overenie: {step}, bezpečnostné kľúče: {keys}.",
   "admin.posture.auth.mfa.recommendation":
     "Vyžadujte od všetkých členov dvojstupňové overenie alebo hardvérové bezpečnostné kľúče na ochranu pred zneužitím uniknutých údajov a phishingom.",
   "admin.posture.auth.mfa.title": "Vyžadujte dvojstupňové overenie alebo hardvérové bezpečnostné kľúče",
   "admin.posture.auth.password_policy.current":
-    "Minimálna dĺžka: {length, number}, Kontrola sily: {strong}, povolenie opätovného použitia: {reuse}",
+    "Minimálna dĺžka: {length, number}, kontrola sily: {strong}, opätovné použitie: {reuse}",
   "admin.posture.auth.password_policy.fail":
-    "Minimálna dĺžka: {length, number} (odporúča sa aspoň 12 znakov). Kontrola sily: {strong}, povolenie opätovného použitia: {reuse}.",
+    "Minimálna dĺžka: {length, number} (odporúča sa aspoň 12 znakov). Kontrola sily: {strong}, opätovné použitie: {reuse}.",
   "admin.posture.auth.password_policy.pass":
     "Minimálna dĺžka: {length, number}. Kontrola sily je zapnutá a opätovné použitie zakázané.",
   "admin.posture.auth.password_policy.recommendation":
@@ -206,7 +207,7 @@ export default {
   "admin.posture.auth.sso.fail":
     "Pre túto organizáciu nie je aktívny žiadny externý poskytovateľ identity SAML 2.0 ani OIDC.",
   "admin.posture.auth.sso.pass":
-    "Aktívni poskytovatelia SSO v organizácii: {count, number}{deployment, select, yes {, navyše OIDC nasadenia} other {}}.",
+    "Aktívni poskytovatelia SSO v organizácii: {count, number}{deployment, select, yes {, plus OIDC z nasadenia} other {}}.",
   "admin.posture.auth.sso.recommendation":
     "V nastaveniach jednotného prihlásenia pripojte Okta, Microsoft Entra ID alebo Google Workspace cez SAML 2.0 alebo OIDC a centrálne spravujte životný cyklus identít.",
   "admin.posture.auth.sso.title": "Nastavte podnikové jednotné prihlásenie (OIDC alebo SAML 2.0)",
@@ -222,7 +223,7 @@ export default {
   "admin.posture.directory.admin_hygiene.title": "Obmedzte oprávnenia správcov na minimum a kontrolujte vstup",
   "admin.posture.directory.scim.current": "Aktívne tokeny: {count, number}",
   "admin.posture.directory.scim.fail":
-    "Nie je aktívny žiadny token pre prichádzajúce zriaďovanie SCIM 2.0. Účty odchádzajúcich zamestnancov treba pozastaviť ručne.",
+    "Nie je aktívny žiadny token na prichádzajúce zriaďovanie SCIM 2.0. Účty odchádzajúcich zamestnancov treba pozastaviť ručne.",
   "admin.posture.directory.scim.pass": "Nastavené aktívne tokeny zriaďovania SCIM 2.0: {count, number}.",
   "admin.posture.directory.scim.recommendation":
     "Vytvorte token Bearer SCIM 2.0 s obmedzeným rozsahom a pripojte Okta, Microsoft Entra ID alebo Google Cloud Identity, aby sa relácie zamestnancov ukončili hneď po deaktivácii ich účtov.",
@@ -234,12 +235,12 @@ export default {
   "admin.posture.governance.retention.pass":
     "Pravidlá uchovávania: {rules, number}. Aktívne právne blokovania: {holds, number}.",
   "admin.posture.governance.retention.recommendation":
-    "V časti Správcovská konzola › Zabezpečenie › Uchovávanie nastavte pravidlá uchovávania alebo právne blokovania organizácie na splnenie požiadaviek na súlad a sprístupnenie dôkazov.",
+    "V časti Správa › Zabezpečenie › Uchovávanie nastavte pravidlá uchovávania alebo právne blokovania organizácie na splnenie požiadaviek na súlad a sprístupnenie dôkazov.",
   "admin.posture.governance.retention.title": "Nastavte pravidlá uchovávania údajov alebo právne blokovania",
   "admin.posture.mail.security.current":
     "Filter spamu: {spam}, kontrola vírusov: {virus}, blokovanie spustiteľných súborov: {block}",
   "admin.posture.mail.security.fail":
-    "Zistili sa medzery v ochrane pošty (Filter spamu: {spam}, kontrola vírusov: {virus}, blokovanie spustiteľných súborov: {block}).",
+    "Zistili sa medzery v ochrane pošty (filter spamu: {spam}, kontrola vírusov: {virus}, blokovanie spustiteľných súborov: {block}).",
   "admin.posture.mail.security.pass":
     "Filter spamu, kontrola vírusov a blokovanie spustiteľných príloh sú zapnuté{domains, plural, =0 {} other { (overené domény: DKIM {dkim, number}/#, SPF {spf, number}/#, DMARC {dmarc, number}/#)}}.",
   "admin.posture.mail.security.recommendation":
@@ -261,16 +262,16 @@ export default {
     "Sprístupnite pracovný priestor cez HTTPS a vyžadujte šifrované pripojenia, aby všetky prihlásenia, volania API a požiadavky SCIM používali TLS.",
   "admin.posture.transport.https.title": "Vyžadujte šifrované pripojenia HTTPS/TLS",
   "admin.posture.transport.https.url": "Šifrovanie je povinné, ale adresa pracovného priestoru nepoužíva HTTPS.",
-  "admin.posture.value.anyone": "Ktokoľvek",
+  "admin.posture.value.anyone": "ktokoľvek",
   "admin.posture.value.configured": "Nastavené",
-  "admin.posture.value.disabled": "Zakázané",
+  "admin.posture.value.disabled": "zakázané",
   "admin.posture.value.domain": "overená doména",
-  "admin.posture.value.invitation": "Len na pozvanie",
+  "admin.posture.value.invitation": "len na pozvanie",
   "admin.posture.value.notConfigured": "Nenastavené",
   "admin.posture.value.off": "vypnuté",
   "admin.posture.value.on": "zapnuté",
-  "admin.posture.value.optional": "Nepovinné",
-  "admin.posture.value.required": "Povinné",
+  "admin.posture.value.optional": "nepovinné",
+  "admin.posture.value.required": "povinné",
   "admin.runbook.accepted":
     "Nezaznamenalo sa aktuálne odmietnutie poverení. Problém zrejme súvisí s prenosom alebo zdrojovou službou.",
   "admin.runbook.auth": "Skontrolovať nárast neúspešných prihlásení, chyby SAML a aktívne relácie",
@@ -291,7 +292,7 @@ export default {
   "admin.runbook.backupVerify": "Overte úspešné dokončenie zálohy a zhodu kontrolného súčtu archívu.",
   "admin.runbook.bounceCause": "Miera vrátených správ prudko stúpla hneď po zhoršení overovania alebo prenosu.",
   "admin.runbook.bounces": "Pri nedávnom odosielaní pribudli vrátené správy alebo odklady doručenia.",
-  "admin.runbook.breaker": "Skontrolovať ochranný mechanizmus a nedávny stav pripojenia {name}",
+  "admin.runbook.breaker": "Skontrolovať istič a priebežný stav pripojenia {name}",
   "admin.runbook.certAlert": "Údaje súvisiaceho incidentu obsahujú upozornenie na koniec platnosti certifikátu.",
   "admin.runbook.certCause":
     "Automatická obnova ACME zlyhala alebo čoskoro vyprší platnosť ručne nainštalovaného certifikátu TLS.",
@@ -301,12 +302,12 @@ export default {
   "admin.runbook.cleanupFallback":
     "Rozšírte zväzok hostiteľa alebo nastavte objektové úložisko kompatibilné s S3 (`WORKSPACE_STORAGE=s3`).",
   "admin.runbook.cleanupInfo":
-    "Vymaže dočasné archívy exportu po lehote bez povinnej právnej úschovy a zníži prahy úložiska na používateľa.",
+    "Vymaže dočasné archívy exportu po lehote mimo právnych blokovaní a zníži prahy úložiska na používateľa.",
   "admin.runbook.cleanupVerify":
     "Overte, že pribudlo voľné miesto a do predpokladaného zaplnenia disku ostáva viac ako 60 dní.",
   "admin.runbook.collab": "Skontrolovať miestnosti WebSocket na spoluprácu v reálnom čase a pripravenosť databázy",
   "admin.runbook.collabCause":
-    "Reštart služby spolupráce, súperenie o pripojenia k databáze alebo prekročenie času nečinnosti WebSocket na proxy.",
+    "Reštart služby spolupráce, preťaženie fondu pripojení k databáze alebo prekročenie času nečinnosti WebSocket na proxy.",
   "admin.runbook.collabState": "Údaje o incidente hlásia zhoršenie kvality relácií spolupráce.",
   "admin.runbook.contact":
     "Evidovaný externý kontakt: {contact}. Kontaktuje ho len zodpovedná osoba ručne. E-maily sa automaticky neposielajú.",
@@ -326,7 +327,7 @@ export default {
     "Zmena záznamu DNS alebo DKIM spôsobila zlyhanie overenia na prijímajúcich poštových serveroch.",
   "admin.runbook.drift":
     "Zistila sa odchýlka overovacích záznamov DNS alebo DKIM. Prijímajúce servery odmietajú neoverenú poštu.",
-  "admin.runbook.expiring": "Platnosť certifikátu TLS na prenos pošty vyprší za menej ako 14 dní.",
+  "admin.runbook.expiring": "Platnosť certifikátu TLS na prenos pošty vyprší o menej ako 14 dní.",
   "admin.runbook.fallback": "Otestovať pripojenie poskytovateľa a prepnúť dotknutú rolu na záložný model",
   "admin.runbook.fallbackAction":
     "Zapnite oznámenie o prechode na pravidlá alebo upravte mesačný rozpočet v časti Správa › Aplikácie › Modely AI.",
@@ -335,8 +336,8 @@ export default {
   "admin.runbook.fallbackVerify":
     "Overte, že `models.connection.test` uspeje a volania Copilot a AI sa dokončia bez chýb poskytovateľa.",
   "admin.runbook.held":
-    "Ochranný mechanizmus izoloval {name} na ochranu tokov pracovného priestoru (pozastavené spustenia: {count, number}).",
-  "admin.runbook.isolated": "Ochranný mechanizmus izoloval {name} na ochranu tokov pracovného priestoru.",
+    "Istič izoloval {name} na ochranu tokov pracovného priestoru (pozastavené spustenia: {count, number}).",
+  "admin.runbook.isolated": "Istič izoloval {name} na ochranu tokov pracovného priestoru.",
   "admin.runbook.mailCause": "Treba skontrolovať prenos odchádzajúcej pošty alebo overenie domény.",
   "admin.runbook.mailDelivery": "Skontrolovať údaje o doručení a vrátení odchádzajúcej pošty",
   "admin.runbook.mailTls": "Skontrolovať platnosť certifikátu TLS na prenos pošty",
@@ -347,18 +348,18 @@ export default {
   "admin.runbook.noBounces": "Údaje o incidente neukazujú prudký nárast počtu vrátených správ.",
   "admin.runbook.noDrift": "Údaje neukazujú zmeny záznamov DNS ani DKIM.",
   "admin.runbook.outside": "externé pripojenie",
-  "admin.runbook.outsideCause": "Počet po sebe idúcich chýb externého koncového bodu {name} prekročil prah ochrany.",
+  "admin.runbook.outsideCause": "Počet po sebe idúcich chýb externého koncového bodu {name} prekročil prah ističa.",
   "admin.runbook.pause": "Otestovať chybné dátové pripojenie a pozastaviť zlyhávajúce toky",
   "admin.runbook.pauseFallback":
     "Vymeňte poverenia externého pripojenia v časti Správa › Aplikácie › Synchronizácia údajov a potvrďte odchýlku schémy.",
   "admin.runbook.pauseInfo":
-    "Pozastaví chybné automatické synchronizácie, aby predišlo sérii chýb, a otestuje pripojenie bez odstránenia synchronizovaných záznamov.",
+    "Pozastaví chybné automatické synchronizácie, aby sa predišlo sérii chýb, a otestuje pripojenie bez odstránenia synchronizovaných záznamov.",
   "admin.runbook.pauseVerify": "Skontrolujte úspešnosť testu pripojenia a aktualizáciu času synchronizácie.",
   "admin.runbook.probe": "Overiť {name} a po obnovení pokračovať v pozastavených spusteniach",
   "admin.runbook.probeFallback":
-    "Nechajte ochranu otvorenú, aby izolovala chybné volania. Požiadajte správcu, aby sa osobne spojil s externým kontaktom. Neposielajte automatické e-maily. Nikdy nežiadajte prihlasovacie údaje externého správcu.",
+    "Nechajte istič otvorený, aby izoloval chybné volania. Požiadajte správcu, aby sa priamo spojil s externým kontaktom. Neposielajte automatické e-maily. Nikdy nežiadajte prihlasovacie údaje externého správcu.",
   "admin.runbook.probeInfo":
-    "Prepne ochranu pripojenia do polootvoreného stavu a vyšle jednu požiadavku len na čítanie. Ak pripojenie funguje, ochranu zatvorí a obnoví toky. Neopravuje externé systémy ani neposiela e-maily externým kontaktom.",
+    "Prepne istič pripojenia do polootvoreného stavu a vyšle jednu požiadavku len na čítanie. Ak pripojenie funguje, istič uzavrie a obnoví pozastavené spustenia tokov. Neopravuje externé systémy ani neposiela e-maily externým kontaktom.",
   "admin.runbook.probeVerify":
     "Overte, že automation.health.get hlási breakerState === 'closed' a pozastavené spustenia pokračujú.",
   "admin.runbook.queueCause":
@@ -372,7 +373,7 @@ export default {
   "admin.runbook.recheckInfo":
     "Znova overí záznamy SPF, DKIM a DMARC, obnoví stav odosielateľa a vykoná riadený test doručenia bez zmeny obsahu schránky.",
   "admin.runbook.recheckVerify":
-    "Overte, či živá kontrola DNS a DKIM prešla a skúšobné doručenie prebehlo bez vrátenia správ.",
+    "Overte, že kontrola DNS a DKIM v reálnom čase prešla a skúšobné doručenie prebehlo bez vrátených správ.",
   "admin.runbook.release": "Overiť verzie uzlov klastra a pri správnom stave zrušiť pozastavenie po obnove",
   "admin.runbook.releaseFallback": "Podľa postupu návratu BP44 obnovte snímku zálohy overenú pred aktualizáciou.",
   "admin.runbook.releaseInfo":
@@ -411,7 +412,7 @@ export default {
   "admin.runbook.saveFallback":
     "Skontrolujte časový limit WebSocket na reverznom proxy a reštartujte proces `apps/collab`.",
   "admin.runbook.saveInfo":
-    "Skontroluje úložisko spolupráce a opätovné pripojenie relácií s neuloženými zmenami bez straty údajov.",
+    "Skontroluje stav úložiska spolupráce a zabezpečí bezproblémové opätovné pripojenie relácií s neuloženými zmenami bez straty údajov.",
   "admin.runbook.saveVerify": "Overte pripravenosť spolupráce a zachovanie úprav dokumentov vo všetkých klientoch.",
   "admin.runbook.state.degraded": "Obmedzená funkčnosť",
   "admin.runbook.state.disabled": "Zakázané",
@@ -455,7 +456,7 @@ export default {
   "admin.verify.noSecurity": "Nepodarilo sa overiť zabezpečenie prihlásenia.",
   "admin.verify.noSync": "Údaje o stave automatizácie nie sú dostupné.",
   "admin.verify.noTls": "Nenašiel sa aktívny certifikát TLS ani pripravená služba prenosu pošty.",
-  "admin.verify.notReady": "Pripravené: {ready}. Databáza pripojená: {database}.",
+  "admin.verify.notReady": "Pripravené: {ready}. Databáza: {database}.",
   "admin.verify.notVerified": "Kontrola po zásahu nepotvrdila obnovenie.",
   "admin.verify.paused": "Pozastavené potvrdenou nápravou AIOps",
   "admin.verify.providers":
@@ -467,12 +468,12 @@ export default {
     "Kontroly zabezpečenia s vysokou závažnosťou vyžadujúce zásah: {count, number}. Použite cielené pravidlá prihlásenia alebo aktivujte núdzové zastavenie.",
   "admin.verify.secure": "Žiadna kontrola prihlásenia s vysokou závažnosťou nevyžaduje zásah.",
   "admin.verify.sender":
-    "Služba odosielania je pripravená. Testovacia správa je vo fronte a žiadny certifikát TLS nevyprší do 14 dní.",
+    "Služba odosielania je pripravená. Testovacia správa je vo fronte a žiadnemu certifikátu TLS nevyprší platnosť do 14 dní.",
   "admin.verify.senderReady": "Služba odosielania je pripravená.",
   "admin.verify.senderUnavailable": "Služba odosielania nie je pripravená.",
   "admin.verify.sync": "Neúspešné toky: {failed, number}. Chyby synchronizácie: {errors, number}.",
   "admin.verify.testFail": "Overenie po zásahu zlyhalo (testovacia sonda): {check}",
-  "admin.verify.testPass": "Overenie po zásahu prešlo (testovacia sonda): {check}",
+  "admin.verify.testPass": "Overenie po zásahu bolo úspešné (testovacia sonda): {check}",
   "admin.verify.tls": "Všetky sledované certifikáty TLS sú platné ešte viac ako 14 dní.",
   "admin.verify.unconfirmed": "Kontrola v reálnom čase nepotvrdila obnovenie. {detail}",
   "admin.verify.unknown": "Neznáme",

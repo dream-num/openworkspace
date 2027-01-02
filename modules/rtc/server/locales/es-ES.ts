@@ -1,11 +1,11 @@
 export default {
   "rtc.invite.meeting": "Solo puedes llamar durante una reunión en curso.",
   "rtc.invite.present": "Esta persona ya está en la reunión o está esperando para entrar.",
-  "rtc.hearing.media": "Este espacio no tiene servicio multimedia. No se oye el audio de las llamadas.",
+  "rtc.hearing.media": "Este espacio de trabajo no tiene servicio multimedia. No se oye el audio de las llamadas.",
   "rtc.hearing.transcription":
-    "Los subtítulos en directo y la escucha de la sala requieren el módulo de transcripción, inactivo en este espacio.",
+    "Los subtítulos en directo y la escucha de la sala requieren el módulo de transcripción, inactivo en este espacio de trabajo.",
   "rtc.hearing.voice":
-    "Este espacio no tiene servicio de voz para llamadas. No se oye el audio de las llamadas. Un administrador debe configurar su dirección y su clave secreta.",
+    "Este espacio de trabajo no tiene servicio de voz para llamadas, por lo que no se oye nada en ellas. Un administrador debe configurar su dirección y su clave secreta.",
   "rtc.media.forbidden":
     "Tu organización no permite procesar sus datos en {region}. Las llamadas continúan sin audio ni vídeo.",
   "rtc.media.incomplete":
@@ -45,7 +45,7 @@ export default {
   "rtc.probe.refused": "Conexión por {way} rechazada.",
   "rtc.probe.relays":
     "Retransmisión por {way} con las credenciales del espacio de trabajo{mapped, select, yes { ({address})} other {}}.",
-  "rtc.probe.required": "Indica las direcciones de relé y la vigencia o hereda los ajustes del host.",
+  "rtc.probe.required": "Indica las direcciones de relé y la vigencia, o elige heredar la configuración del host.",
   "rtc.probe.secret":
     "Se requieren credenciales, pero falta el secreto TURN para generarlas (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.silent":
@@ -59,11 +59,11 @@ export default {
     "El servicio multimedia respondió con una firma de la clave secreta. {engine} {version}, salas actuales: {rooms}, procesos: {workers}, consumidores por proceso: {consumers}.",
   "rtc.status.connection": "{protocols} {ports}, un puerto por conexión",
   "rtc.status.grant":
-    "Los permisos de acceso se firman con la misma clave de despliegue en todos los servidores del espacio.",
+    "Los permisos de acceso se firman con la misma clave de despliegue en todos los servidores del espacio de trabajo.",
   "rtc.status.hours": "{count} h",
   "rtc.status.invalid": "Direcciones STUN o TURN no válidas: {addresses}.",
   "rtc.status.lease":
-    "Si el espacio no renueva el permiso en {seconds} s, el servicio corta los medios del dispositivo. Quien sea expulsado pierde el audio y el vídeo en ese plazo aunque el espacio no pueda contactar con el servicio.",
+    "Si el espacio de trabajo no renueva el permiso en {seconds} s, el servicio corta los medios del dispositivo. Quien sea expulsado pierde el audio y el vídeo en ese plazo aunque el espacio de trabajo no pueda contactar con el servicio.",
   "rtc.status.mediaMissing":
     "No hay ningún servicio multimedia configurado (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). Las llamadas suenan y se puede participar, pero sin audio ni vídeo.",
   "rtc.status.minutes": "{count} min",
@@ -71,24 +71,24 @@ export default {
     "No se ha indicado la región del servicio multimedia (WORKSPACE_RTC_MEDIA_REGION). Las organizaciones que limitan dónde se procesan los datos tienen llamadas sin audio ni vídeo.",
   "rtc.status.network":
     "El servicio no indica dónde acceden los navegadores a los puertos multimedia. No se puede comprobar. Abre los puertos a los participantes, primero por UDP y como alternativa por TCP.",
-  "rtc.status.noClients": "No pueden participar clientes externos, ni por Matrix, SIP o la red telefónica.",
+  "rtc.status.noClients": "No pueden unirse clientes externos: ni clientes de Matrix, ni SIP ni la red telefónica.",
   "rtc.status.noGrant":
     "Falta una clave de acceso de al menos 32 bytes (WORKSPACE_RTC_GRANT_KEY). Ningún dispositivo puede acceder al contenido multimedia de la llamada.",
   "rtc.status.noLease":
-    "El servicio no confirma que aplique la caducidad del permiso. Si el espacio pierde el contacto, las personas expulsadas conservan el audio y el vídeo hasta que se restablezca.",
+    "El servicio no confirma que aplique la caducidad del permiso. Si el espacio de trabajo pierde el contacto, las personas expulsadas conservan el audio y el vídeo hasta que se restablezca.",
   "rtc.status.noTurn":
     "No hay servidores STUN ni TURN configurados (WORKSPACE_RTC_TURN_URLS). Los dispositivos de redes que bloquean UDP no pueden acceder a los medios.",
   "rtc.status.port": "puerto {port}",
   "rtc.status.ports": "puertos del {first} al {last}",
   "rtc.status.private":
     "El servicio anuncia {addresses}, accesible solo en su red. Fuera de ella no habrá audio ni vídeo sin retransmisión TURN. Anuncia la dirección pública (WORKSPACE_RTC_ANNOUNCED_ADDRESS). Abre {open}.",
-  "rtc.status.protocol": "El servicio multimedia usa el protocolo {media} y el espacio usa {workspace}.",
+  "rtc.status.protocol": "El servicio multimedia usa el protocolo {media} y el espacio de trabajo usa {workspace}.",
   "rtc.status.provider":
-    "Las llamadas usan {name} con los protocolos de señalización {signaling} y de medios {media} del espacio. {clients}",
+    "Las llamadas usan {name} con los protocolos de señalización {signaling} y de medios {media} del espacio de trabajo. {clients}",
   "rtc.status.reachable":
     "Los navegadores acceden a los medios en {addresses} por {open}. Abre estos puertos en el cortafuegos.",
   "rtc.status.refused":
-    "El servicio multimedia rechazó la clave del espacio. Configura la misma clave secreta en ambos.",
+    "El servicio multimedia rechazó la clave del espacio de trabajo. Configura la misma clave secreta en ambos.",
   "rtc.status.region": "El servicio multimedia está en {region}, donde tu organización permite procesar datos.",
   "rtc.status.secretMissing":
     "La clave secreta del servicio multimedia (WORKSPACE_RTC_MEDIA_SECRET) falta o tiene menos de {length} bytes. Las llamadas no tendrán audio ni vídeo.",
@@ -105,7 +105,7 @@ export default {
   "rtc.status.udp":
     "TURN solo usa UDP. Las redes que solo permiten salidas por TCP o TLS no tienen acceso a los medios. Añade turn:…?transport=tcp o turns:…. Las credenciales del dispositivo duran {lifetime}.",
   "rtc.status.worker": "{protocols} {ports}, un puerto por proceso de trabajo",
-  "rtc.voice.media": "Este espacio no tiene servicio multimedia. El agente no puede hablar en una llamada.",
+  "rtc.voice.media": "Este espacio de trabajo no tiene servicio multimedia. El agente no puede hablar en una llamada.",
   "rtc.voice.missing":
-    "Este espacio no tiene servicio de voz para llamadas. El agente no puede hablar en una llamada. Un administrador debe configurar su dirección y su clave secreta.",
+    "Este espacio de trabajo no tiene servicio de voz para llamadas. El agente no puede hablar en una llamada. Un administrador debe configurar su dirección y su clave secreta.",
 };

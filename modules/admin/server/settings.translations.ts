@@ -8,9 +8,9 @@ export default {
       description: "組織資料匯出完成後，封存檔可供下載的天數。預設為 30 天，與 Google Workspace 資料匯出相同。",
     },
     "admin.memberTakeoutAllowed": {
-      label: "允許成員匯出自己的資料 (Takeout)",
+      label: "允許成員匯出自己的資料（Takeout）",
       description:
-        "啟用後，訪客以外的組織成員可申請並下載僅含本人資料的 Takeout 封存檔。每個步驟都會記錄在組織稽核記錄中。",
+        "啟用後，訪客以外的組織成員可申請並下載僅含本人資料的 Takeout 封存檔。所有操作都會記錄在管理員稽核記錄中。",
     },
   },
   "zh-HK": {
@@ -19,21 +19,21 @@ export default {
       description: "機構數據匯出完成後，封存檔可供下載的日數。預設為 30 日，與 Google Workspace 數據匯出相同。",
     },
     "admin.memberTakeoutAllowed": {
-      label: "允許成員匯出自己的數據 (Takeout)",
+      label: "允許成員自助匯出個人數據（Takeout）",
       description:
-        "啟用後，訪客以外的機構成員可申請並下載只含本人數據的 Takeout 封存檔。每個步驟都會記錄在機構審計記錄中。",
+        "啟用後，訪客以外的機構成員可發起並下載只含本人數據的個人 Takeout 匯出檔，所有操作均會記錄在管理員審計記錄中。",
     },
   },
   "ja-JP": {
     "admin.dataExportRetentionDays": {
-      label: "データ エクスポート アーカイブの保存日数",
+      label: "データエクスポートアーカイブの保存日数",
       description:
-        "組織のデータのエクスポート完了後、アーカイブをダウンロードできる日数です。既定は Google Workspace のデータ エクスポートと同じ 30 日です。",
+        "組織のデータエクスポート完了後、アーカイブをダウンロードできる日数です。既定は Google Workspace のデータエクスポートと同じ 30 日です。",
     },
     "admin.memberTakeoutAllowed": {
       label: "メンバーによる自分のデータのエクスポートを許可（Takeout）",
       description:
-        "有効にすると、ゲスト以外の組織メンバーが自分のデータだけを含む Takeout アーカイブをリクエストしてダウンロードできます。全手順が組織の監査ログに記録されます。",
+        "有効にすると、ゲスト以外の組織メンバーが自分のデータだけを含む Takeout アーカイブをリクエストしてダウンロードできます。すべての操作は管理者の監査ログに記録されます。",
     },
   },
   "ko-KR": {
@@ -45,7 +45,7 @@ export default {
     "admin.memberTakeoutAllowed": {
       label: "구성원의 개인 데이터 내보내기 허용(Takeout)",
       description:
-        "사용 설정하면 게스트가 아닌 조직 구성원이 본인의 데이터만 포함된 Takeout 보관 파일을 요청하고 다운로드할 수 있습니다. 모든 단계가 조직 감사 로그에 기록됩니다.",
+        "사용 설정하면 게스트가 아닌 조직 구성원이 본인의 데이터만 포함된 개인 Takeout 파일을 요청하고 다운로드할 수 있으며, 모든 작업은 관리자 감사 로그에 기록됩니다.",
     },
   },
   "fr-FR": {
@@ -64,12 +64,12 @@ export default {
     "admin.dataExportRetentionDays": {
       label: "Aufbewahrung von Datenexportarchiven (Tage)",
       description:
-        "So viele Tage bleibt ein fertiges Datenexportarchiv der Organisation zum Download verfügbar. Standardmäßig 30 Tage wie beim Datenexport von Google Workspace.",
+        "So viele Tage bleibt ein fertiges Datenexportarchiv der Organisation vor dem Ablauf zum Herunterladen verfügbar (standardmäßig 30 Tage, wie beim Datenexport von Google Workspace).",
     },
     "admin.memberTakeoutAllowed": {
       label: "Mitgliedern den Export eigener Daten erlauben (Takeout)",
       description:
-        "Wenn aktiviert, können Mitglieder außer Gästen ein Takeout-Archiv mit ausschließlich eigenen Daten anfordern und herunterladen. Jeder Schritt wird im Prüfprotokoll der Organisation erfasst.",
+        "Wenn aktiviert, können Organisationsmitglieder (außer Gästen) einen persönlichen Takeout-Export anfordern und herunterladen, der ausschließlich ihre eigenen Daten enthält. Alle Vorgänge werden im Admin-Prüfprotokoll protokolliert.",
     },
   },
   "es-ES": {
@@ -81,19 +81,19 @@ export default {
     "admin.memberTakeoutAllowed": {
       label: "Permitir a los miembros exportar sus propios datos (Takeout)",
       description:
-        "Si se activa, los miembros que no sean invitados pueden solicitar y descargar un archivo de Takeout solo con sus datos. Cada paso queda registrado en el registro de auditoría de la organización.",
+        "Si se activa, los miembros que no sean invitados pueden solicitar y descargar una exportación de Takeout solo con sus datos. Todas las acciones quedan registradas en el registro de auditoría de administración.",
     },
   },
   "ca-ES": {
     "admin.dataExportRetentionDays": {
       label: "Conservació dels arxius d’exportació de dades (dies)",
       description:
-        "Dies durant els quals l’arxiu de dades de l’organització es pot baixar després de l’exportació. Per defecte, 30 dies, com a Google Workspace.",
+        "Dies durant els quals l’arxiu d’exportació de dades de l’organització es pot baixar abans que caduqui. Per defecte, 30 dies, com a Google Workspace.",
     },
     "admin.memberTakeoutAllowed": {
       label: "Permet que els membres exportin les seves dades (Takeout)",
       description:
-        "Si s’activa, els membres que no siguin convidats poden sol·licitar i baixar un arxiu de Takeout només amb les seves dades. Cada pas queda registrat al registre d’auditoria de l’organització.",
+        "Si s’activa, els membres de l’organització que no siguin convidats poden sol·licitar i baixar un arxiu de Takeout només amb les seves dades. Totes les accions queden registrades al registre d’auditoria d’administració.",
     },
   },
   "it-IT": {
@@ -105,7 +105,7 @@ export default {
     "admin.memberTakeoutAllowed": {
       label: "Consenti ai membri di esportare i propri dati (Takeout)",
       description:
-        "Se attivo, i membri non ospiti possono richiedere e scaricare un archivio Takeout con i soli dati personali. Ogni passaggio viene registrato nel log di controllo dell’organizzazione.",
+        "Se attivo, i membri non ospiti possono richiedere e scaricare un archivio Takeout con i soli dati personali. Ogni operazione viene registrata nel log di controllo dell’amministratore.",
     },
   },
   "pt-BR": {
@@ -117,7 +117,7 @@ export default {
     "admin.memberTakeoutAllowed": {
       label: "Permitir que os membros exportem os próprios dados (Takeout)",
       description:
-        "Quando ativada, a opção permite que membros que não sejam convidados solicitem e baixem um arquivo Takeout apenas com seus dados. Cada etapa fica no registro de auditoria da organização.",
+        "Quando ativada, a opção permite que membros que não sejam convidados solicitem e baixem uma exportação Takeout apenas com os próprios dados. Todas as ações são registradas no registro de auditoria do administrador.",
     },
   },
   "ru-RU": {
@@ -129,7 +129,7 @@ export default {
     "admin.memberTakeoutAllowed": {
       label: "Разрешить участникам экспорт своих данных (Takeout)",
       description:
-        "Если включено, участники организации, кроме гостей, могут запросить и скачать архив Takeout только со своими данными. Каждый шаг фиксируется в журнале аудита организации.",
+        "Если этот параметр включён, участники организации (кроме гостей) могут запрашивать и скачивать персональный архив Takeout только со своими данными. Все действия фиксируются в журнале аудита администратора.",
     },
   },
   "pl-PL": {
@@ -141,43 +141,43 @@ export default {
     "admin.memberTakeoutAllowed": {
       label: "Zezwalaj członkom na eksport własnych danych (Takeout)",
       description:
-        "Po włączeniu członkowie organizacji z wyjątkiem gości mogą zamówić i pobrać archiwum Takeout wyłącznie z własnymi danymi. Każdy krok trafia do dziennika audytu organizacji.",
+        "Po włączeniu członkowie organizacji, z wyjątkiem gości, mogą rozpocząć i pobrać osobisty eksport Takeout wyłącznie z własnymi danymi. Wszystkie działania są rejestrowane w dzienniku audytu administratora.",
     },
   },
   "sk-SK": {
     "admin.dataExportRetentionDays": {
       label: "Uchovávanie archívov exportovaných údajov (dni)",
       description:
-        "Počet dní, počas ktorých sa po exporte dá stiahnuť archív údajov organizácie. Predvolene 30 dní ako pri exporte údajov Google Workspace.",
+        "Počet dní, počas ktorých je dokončený archív exportu údajov organizácie dostupný na stiahnutie pred vypršaním platnosti (predvolene 30 dní, rovnako ako pri exporte údajov Google Workspace).",
     },
     "admin.memberTakeoutAllowed": {
       label: "Povoliť členom export vlastných údajov (Takeout)",
       description:
-        "Po zapnutí môžu členovia organizácie okrem hostí požiadať o archív Takeout iba s vlastnými údajmi a stiahnuť si ho. Každý krok sa zaznamená v denníku auditu organizácie.",
+        "Po zapnutí môžu členovia organizácie okrem hostí požiadať o osobný export Takeout obsahujúci iba ich vlastné údaje a stiahnuť si ho. Všetky akcie sa zaznamenávajú v denníku auditu správcu.",
     },
   },
   "id-ID": {
     "admin.dataExportRetentionDays": {
       label: "Masa simpan arsip ekspor data (hari)",
       description:
-        "Jumlah hari arsip data organisasi dapat diunduh setelah ekspor selesai. Defaultnya 30 hari, sama seperti ekspor data Google Workspace.",
+        "Jumlah hari arsip ekspor data organisasi yang telah selesai tersedia untuk diunduh sebelum kedaluwarsa (default 30 hari, sama seperti ekspor data Google Workspace).",
     },
     "admin.memberTakeoutAllowed": {
       label: "Izinkan anggota mengekspor data mereka sendiri (Takeout)",
       description:
-        "Jika diaktifkan, anggota organisasi selain tamu dapat meminta dan mengunduh arsip Takeout yang hanya berisi data mereka sendiri. Setiap langkah dicatat di log audit organisasi.",
+        "Jika diaktifkan, anggota organisasi selain tamu dapat meminta dan mengunduh ekspor Takeout pribadi yang hanya berisi data mereka sendiri. Semua tindakan dicatat di log audit admin.",
     },
   },
   "vi-VN": {
     "admin.dataExportRetentionDays": {
       label: "Thời hạn lưu tệp xuất dữ liệu (ngày)",
       description:
-        "Số ngày có thể tải tệp lưu trữ dữ liệu của tổ chức xuống sau khi xuất xong. Mặc định là 30 ngày như trong tính năng xuất dữ liệu của Google Workspace.",
+        "Số ngày có thể tải xuống tệp lưu trữ dữ liệu của tổ chức sau khi xuất xong. Mặc định là 30 ngày, giống tính năng xuất dữ liệu của Google Workspace.",
     },
     "admin.memberTakeoutAllowed": {
-      label: "Cho phép thành viên xuất dữ liệu của mình (Takeout)",
+      label: "Cho phép thành viên tự xuất dữ liệu cá nhân (Takeout)",
       description:
-        "Khi bật, thành viên của tổ chức không phải khách có thể yêu cầu và tải xuống tệp Takeout chỉ chứa dữ liệu của mình. Mọi bước đều được ghi vào nhật ký kiểm tra của tổ chức.",
+        "Khi bật, thành viên tổ chức (trừ khách) có thể yêu cầu và tải xuống bản xuất Takeout cá nhân chỉ chứa dữ liệu của riêng mình. Mọi thao tác đều được ghi vào nhật ký kiểm tra của quản trị viên.",
     },
   },
   "ar-SA": {
@@ -189,19 +189,19 @@ export default {
     "admin.memberTakeoutAllowed": {
       label: "السماح للأعضاء بتصدير بياناتهم الخاصة (Takeout)",
       description:
-        "عند التفعيل يمكن لأعضاء المؤسسة من غير الضيوف طلب أرشيف Takeout يقتصر على بياناتهم وتنزيله. تُسجَّل كل خطوة في سجل تدقيق المؤسسة.",
+        "عند التفعيل، يمكن لأعضاء المؤسسة من غير الضيوف طلب أرشيف Takeout يقتصر على بياناتهم وتنزيله، وتُسجَّل جميع العمليات في سجل تدقيق المشرف.",
     },
   },
   "fa-IR": {
     "admin.dataExportRetentionDays": {
       label: "مدت نگهداری بایگانی خروجی داده‌ها (روز)",
       description:
-        "تعداد روزهایی که بایگانی داده‌های سازمان پس از پایان خروجی‌گیری برای دانلود در دسترس است. پیش‌فرض مانند خروجی داده‌های Google Workspace برابر ۳۰ روز است.",
+        "تعداد روزهایی که بایگانی داده‌های سازمان پس از پایان خروجی‌گیری پیش از انقضا برای بارگیری در دسترس است (پیش‌فرض مانند خروجی داده‌های Google Workspace برابر ۳۰ روز است).",
     },
     "admin.memberTakeoutAllowed": {
       label: "اجازهٔ خروجی‌گیری اعضا از داده‌های خود (Takeout)",
       description:
-        "با فعال‌سازی، اعضای سازمان به‌جز مهمانان می‌توانند بایگانی Takeout حاوی فقط داده‌های خود را درخواست و دانلود کنند. هر مرحله در گزارش حسابرسی سازمان ثبت می‌شود.",
+        "با فعال‌سازی این گزینه، اعضای سازمان به‌جز مهمانان می‌توانند خروجی Takeout شخصی که فقط شامل داده‌های خودشان است را درخواست و بارگیری کنند. همهٔ عملیات در گزارش حسابرسی مدیر ثبت می‌شود.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

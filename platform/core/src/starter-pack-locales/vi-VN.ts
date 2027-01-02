@@ -2,12 +2,12 @@ export default {
   "blank.name": "Bắt đầu từ đầu",
   "blank.tagline": "Tạo cấu trúc riêng trong không gian làm việc trống.",
   "blank.description":
-    "Không thêm phòng ban, ổ đĩa, kỹ năng, phê duyệt hay tệp mẫu. Phù hợp khi chuyển danh bạ hiện có qua SCIM hoặc CSV.",
+    "Không thêm phòng ban, bộ nhớ dùng chung, kỹ năng, phê duyệt hay tệp mẫu. Phù hợp khi chuyển danh bạ hiện có qua SCIM hoặc CSV.",
   "blank.audience": "Thiết lập riêng và nhập danh bạ",
   "small-team.name": "Nhóm nhỏ linh hoạt",
   "small-team.tagline": "Đội ngũ tinh gọn, phê duyệt thiết yếu và sổ tay công ty dùng chung.",
   "small-team.description":
-    "Tạo 4 nhóm ngang cấp và ổ đĩa chung “Chính sách” với sổ tay làm việc từ xa và kết hợp, quy tắc chi phí và hướng dẫn bảo mật. Chính sách, mẫu và tiêu chuẩn chỉ cho phép mọi thành viên đọc, việc xuất bản được kiểm soát. Có kỹ năng theo dõi công việc hằng tuần và phê duyệt cơ bản.",
+    "Tạo 4 nhóm ngang cấp và bộ nhớ dùng chung “Chính sách” với sổ tay làm việc từ xa và kết hợp, quy tắc chi phí và hướng dẫn bảo mật. Chính sách, mẫu và tiêu chuẩn chỉ cho phép mọi thành viên đọc, việc xuất bản được kiểm soát. Có kỹ năng theo dõi công việc hằng tuần và phê duyệt cơ bản.",
   "small-team.audience": "Công ty khởi nghiệp và nhóm đang phát triển (10–50 người)",
   "policies.name": "Chính sách",
   "small-team.department.product-tech": "Sản phẩm và kỹ thuật",
@@ -17,22 +17,22 @@ export default {
   "small-team.role.team-lead.name": "Trưởng nhóm",
   "small-team.role.team-lead.description": "Duyệt đơn nghỉ phép và chi phí thường ngày của nhóm.",
   "small-team.role.ops-owner.name": "Người phụ trách vận hành",
-  "small-team.role.ops-owner.description": "Xem xét hoàn phí, hóa đơn nhà cung cấp và mua sắm văn phòng.",
+  "small-team.role.ops-owner.description": "Xem xét hoàn chi phí, hóa đơn nhà cung cấp và mua sắm văn phòng.",
   "small-team.policy.team-handbook.title": "Sổ tay vận hành từ xa và kết hợp",
   "small-team.policy.team-handbook.summary":
     "Giao tiếp bất đồng bộ ưu tiên sổ tay, giờ làm việc chung, trách nhiệm quyết định và quy tắc họp.",
   "small-team.policy.team-handbook.body":
-    "# Sổ tay vận hành từ xa và kết hợp\n\n## 1. Ưu tiên sổ tay và giao tiếp bất đồng bộ\n- Trước khi lên lịch họp trực tiếp, ưu tiên cập nhật bằng văn bản trong tài liệu Drive dùng chung và không gian dự án.\n- Mỗi cuộc họp định kỳ cần chương trình bằng văn bản trước 24 giờ và bản ghi quyết định kèm một người chịu trách nhiệm trực tiếp (DRI) trong 24 giờ sau họp.\n- Có thể tạm dừng trò chuyện. Lưu quy ước dài hạn, kế hoạch dự án và chính sách trong ổ chính sách được quản lý.\n\n## 2. Giờ cộng tác chung và linh hoạt\n- Khung giờ chung là 10:00–16:00 giờ địa phương của nhóm vào ngày làm việc. Ngoài khung giờ đó, hãy phản hồi bất đồng bộ trong 1 ngày làm việc.\n- Cập nhật giờ làm việc và trạng thái vắng mặt trên lịch khi đổi ca hoặc đi công tác.\n\n## 3. Nghỉ phép và thay thế\n- Xin nghỉ theo kế hoạch 1–3 ngày qua Phê duyệt trước ít nhất 3 ngày làm việc. Từ 4 ngày trở lên, nộp trước ít nhất 10 ngày làm việc và ghi tên người thay thế.\n- Ban lãnh đạo rà soát sổ tay nửa năm một lần.",
-  "small-team.policy.simple-expense-guide.title": "Chính sách hoàn chi và công tác phí",
+    "# Sổ tay vận hành từ xa và kết hợp\n\n## 1. Ưu tiên sổ tay và giao tiếp bất đồng bộ\n- Trước khi lên lịch họp trực tiếp, ưu tiên cập nhật bằng văn bản trong tài liệu Drive dùng chung và không gian dự án.\n- Mỗi cuộc họp định kỳ cần chương trình bằng văn bản trước 24 giờ và bản ghi quyết định kèm một người chịu trách nhiệm trực tiếp (DRI) trong 24 giờ sau họp.\n- Có thể tạm dừng trò chuyện. Lưu quy ước dài hạn, kế hoạch dự án và chính sách trong bộ nhớ dùng chung Chính sách được quản lý.\n\n## 2. Giờ cộng tác chung và linh hoạt\n- Khung giờ chung là 10:00–16:00 giờ địa phương của nhóm vào ngày làm việc. Ngoài khung giờ đó, hãy phản hồi bất đồng bộ trong 1 ngày làm việc.\n- Cập nhật giờ làm việc và trạng thái vắng mặt trên lịch khi đổi ca hoặc đi công tác.\n\n## 3. Nghỉ phép và thay thế\n- Xin nghỉ theo kế hoạch 1–3 ngày qua Phê duyệt trước ít nhất 3 ngày làm việc. Từ 4 ngày trở lên, nộp trước ít nhất 10 ngày làm việc và ghi tên người thay thế.\n- Ban lãnh đạo rà soát sổ tay nửa năm một lần.",
+  "small-team.policy.simple-expense-guide.title": "Chính sách hoàn chi phí và công tác phí",
   "small-team.policy.simple-expense-guide.summary":
     "Ngưỡng biên lai chi tiết, hạn mức duyệt trước phần mềm và thiết bị, trần công tác phí và chu kỳ thanh toán.",
   "small-team.policy.simple-expense-guide.body":
-    "# Chính sách hoàn chi và công tác phí\n\n## 1. Nguyên tắc chung\nDùng tiền công ty như tiền của mình. Ưu tiên tác động đến sứ mệnh, tính minh bạch và giá thị trường hợp lý.\n\n## 2. Duyệt trước và hạn mức\n- Vật tư thường dùng hoặc bữa ăn với khách hàng đến 500 USD được trưởng nhóm xem xét khi nộp.\n- Đăng ký phần mềm, nhà thầu hoặc phần cứng trên 500 USD cần phê duyệt bằng văn bản trong Phê duyệt trước khi mua.\n- Lưu trú tối đa 220 USD mỗi đêm tại đô thị lớn hoặc 150 USD tại thành phố thường. Bay hạng phổ thông nếu dưới 6 giờ.\n\n## 3. Biên lai và thanh toán tháng\n- Đính kèm biên lai chi tiết có nhà cung cấp, ngày và tiền tệ cho từng khoản trên 25 USD.\n- Nộp trong 30 ngày từ khi phát sinh. Yêu cầu đã duyệt nộp chậm nhất ngày 25 được thanh toán cuối tháng.\n- Người phụ trách vận hành duy trì chính sách này.",
+    "# Chính sách hoàn chi phí và công tác phí\n\n## 1. Nguyên tắc chung\nChi tiêu tiền công ty như tiền của chính mình. Ưu tiên tác động đến sứ mệnh, tính minh bạch và giá thị trường hợp lý.\n\n## 2. Duyệt trước và hạn mức\n- Vật tư thường dùng hoặc bữa ăn với khách hàng đến 500 USD do trưởng nhóm xem xét khi nộp.\n- Đăng ký phần mềm, nhà thầu hoặc phần cứng trên 500 USD cần phê duyệt bằng văn bản trong Phê duyệt trước khi mua.\n- Lưu trú tối đa 220 USD mỗi đêm tại đô thị lớn hoặc 150 USD tại thành phố thường. Bay hạng phổ thông nếu dưới 6 giờ.\n\n## 3. Biên lai và thanh toán tháng\n- Đính kèm biên lai chi tiết có nhà cung cấp, ngày và tiền tệ cho từng khoản trên 25 USD.\n- Nộp trong 30 ngày từ khi phát sinh. Yêu cầu đã duyệt nộp chậm nhất ngày 25 sẽ được thanh toán vào cuối tháng.\n- Người phụ trách vận hành duy trì chính sách này.",
   "small-team.policy.infosec-acceptable-use.title": "Chính sách bảo mật thông tin và sử dụng hợp lệ",
   "small-team.policy.infosec-acceptable-use.summary":
-    "Chuẩn MFA và mã hóa thiết bị, cấp dữ liệu, quy tắc công cụ AI và báo mất thiết bị.",
+    "Chuẩn MFA và mã hóa thiết bị, phân cấp dữ liệu, quy tắc công cụ AI và báo mất thiết bị.",
   "small-team.policy.infosec-acceptable-use.body":
-    "# Chính sách bảo mật thông tin và sử dụng hợp lệ\n\n## 1. Tài khoản và thiết bị đầu cuối\n- Bật MFA hoặc khóa truy cập cho mọi tài khoản không gian làm việc, mã nguồn, đám mây và tài chính. Không chia sẻ thông tin đăng nhập.\n- Bật mã hóa toàn bộ ổ đĩa, tự khóa màn hình trong tối đa 5 phút và cài bản vá bảo mật hệ điều hành kịp thời trên mọi thiết bị làm việc.\n\n## 2. Phân loại và chia sẻ\n- **Công khai** gồm tài liệu tiếp thị hoặc công cộng đã duyệt. **Nội bộ** gồm kế hoạch và sổ tay nhóm. **Mật** gồm dữ liệu khách hàng, bảng lương, hợp đồng và thông tin đăng nhập.\n- Không bao giờ tải tệp mật hoặc hồ sơ khách hàng thô lên ổ đám mây cá nhân chưa duyệt hoặc dịch vụ AI ngoài.\n\n## 3. Báo cáo sự cố\n- Báo cho bộ phận vận hành và bảo mật trong 2 giờ nếu mất hoặc bị trộm thiết bị, nghi lừa đảo hay vô tình chia sẻ ra ngoài để kịp thu hồi phiên.",
+    "# Chính sách bảo mật thông tin và sử dụng hợp lệ\n\n## 1. Tài khoản và thiết bị đầu cuối\n- Bật MFA hoặc khóa truy cập cho mọi tài khoản không gian làm việc, mã nguồn, đám mây và tài chính. Không chia sẻ thông tin đăng nhập.\n- Bật mã hóa toàn bộ ổ đĩa, tự khóa màn hình trong tối đa 5 phút và cài bản vá bảo mật hệ điều hành kịp thời trên mọi thiết bị làm việc.\n\n## 2. Phân loại và chia sẻ\n- **Công khai** gồm tài liệu tiếp thị hoặc tài liệu công khai đã duyệt. **Nội bộ** gồm kế hoạch và sổ tay nhóm. **Mật** gồm dữ liệu khách hàng, bảng lương, hợp đồng và thông tin đăng nhập.\n- Không bao giờ tải tệp mật hoặc hồ sơ khách hàng thô lên bộ nhớ đám mây cá nhân chưa duyệt hoặc dịch vụ AI ngoài.\n\n## 3. Báo cáo sự cố\n- Báo cho bộ phận vận hành và bảo mật trong 2 giờ nếu mất hoặc bị trộm thiết bị, nghi lừa đảo hay vô tình chia sẻ ra ngoài để kịp thu hồi phiên đăng nhập.",
   "small-team.skill.weekly-team-digest.name": "Tổng hợp tuần của nhóm",
   "small-team.skill.weekly-team-digest.description":
     "Dùng khi cần tổng hợp tiến độ hằng tuần của nhóm từ cập nhật, ghi chú hoặc chuỗi trò chuyện.",
@@ -46,7 +46,7 @@ export default {
   "finance.name": "Tài chính, chi phí và tuân thủ",
   "finance.tagline": "Phân quyền, chính sách công tác phí và quy trình sẵn sàng kiểm toán.",
   "finance.description":
-    "Thiết lập FP&A, kế toán, ngân quỹ, kiểm toán nội bộ, vai trò theo hạn mức duyệt và kỹ năng rà soát tài chính. Ổ đĩa chung “Chính sách” gồm quy định công tác phí, ủy quyền và khóa sổ tháng. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Thiết lập FP&A, kế toán, ngân quỹ, kiểm toán nội bộ, vai trò theo hạn mức duyệt và kỹ năng rà soát tài chính. Bộ nhớ dùng chung “Chính sách” gồm quy định công tác phí, ủy quyền và khóa sổ tháng. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "finance.audience": "Đội ngũ tài chính, kiểm soát viên và kiểm toán nội bộ",
   "finance.department.fin-root": "Tài chính",
   "finance.department.fin-fpa": "Hoạch định tài chính và ngân sách",
@@ -61,21 +61,21 @@ export default {
   "finance.role.internal-auditor.name": "Kiểm toán viên nội bộ",
   "finance.role.internal-auditor.description":
     "Rà soát biện pháp kiểm soát phân tách nhiệm vụ và nhật ký kiểm toán ngoại lệ.",
-  "finance.policy.te-policy.title": "Chính sách hoàn công tác phí và chi phí toàn cầu",
+  "finance.policy.te-policy.title": "Chính sách công tác phí và hoàn chi phí toàn cầu",
   "finance.policy.te-policy.summary":
     "Trần phụ cấp ngày, hạng lưu trú, ngưỡng biên lai, quy tắc thẻ công ty và kiểm soát hoàn trùng.",
   "finance.policy.te-policy.body":
-    "# Chính sách hoàn công tác phí và chi phí toàn cầu\n\n## 1. Lưu trú, vé máy bay và bữa ăn\n- Mức tối đa mỗi đêm chưa thuế là 250 USD ở thành phố hạng nhất và 160 USD ở thành phố thường.\n- Ăn uống tối đa 75 USD mỗi ngày kèm biên lai chi tiết. Đồ uống có cồn phải gắn nhãn tiếp khách.\n- Nếu có thể, đặt hạng phổ thông trước ít nhất 14 ngày. Ưu tiên tàu cho hành trình dưới 4 giờ.\n\n## 2. Chứng từ và chuyển cấp\n- Mọi khoản trên 25 USD cần biên lai chi tiết.\n- Yêu cầu trên 2.000 USD, quá trần danh mục hoặc thiếu đề nghị công tác đã duyệt trước tự động chuyển kiểm soát viên tài chính.\n- Sơ duyệt công nợ phải trả (AP) đánh dấu số biên lai trùng, phí cá nhân cuối tuần và giao dịch chia nhỏ.\n\n## 3. Thanh toán và kiểm toán\n- Nộp báo cáo trong 30 ngày theo lịch sau khi về. Kiểm toán nội bộ lấy mẫu 10% yêu cầu đã duyệt mỗi quý.",
+    "# Chính sách công tác phí và hoàn chi phí toàn cầu\n\n## 1. Lưu trú, vé máy bay và bữa ăn\n- Mức tối đa mỗi đêm chưa thuế là 250 USD ở đô thị lớn và 160 USD ở thành phố thường.\n- Ăn uống tối đa 75 USD mỗi ngày kèm biên lai chi tiết. Đồ uống có cồn phải ghi rõ mục đích tiếp khách.\n- Nếu có thể, đặt hạng phổ thông trước ít nhất 14 ngày. Ưu tiên tàu hỏa cho hành trình dưới 4 giờ.\n\n## 2. Chứng từ và chuyển cấp\n- Mọi khoản trên 25 USD cần biên lai chi tiết.\n- Yêu cầu trên 2.000 USD, quá trần danh mục hoặc thiếu đề nghị công tác đã duyệt trước tự động chuyển kiểm soát viên tài chính.\n- Kiểm tra sơ bộ từ bộ phận công nợ phải trả (AP) đánh dấu số biên lai trùng, phí cá nhân cuối tuần và giao dịch chia nhỏ.\n\n## 3. Thanh toán và kiểm toán\n- Nộp báo cáo trong 30 ngày theo lịch sau khi về. Kiểm toán nội bộ lấy mẫu 10% yêu cầu đã duyệt mỗi quý.",
   "finance.policy.doa-matrix.title": "Ủy quyền (DoA) và ma trận kiểm soát",
   "finance.policy.doa-matrix.summary":
-    "Ngưỡng duyệt tiền, kiểm soát kép dữ liệu gốc nhà cung cấp và phân tách nhiệm vụ.",
+    "Ngưỡng duyệt chi, kiểm soát kép dữ liệu gốc nhà cung cấp và phân tách nhiệm vụ.",
   "finance.policy.doa-matrix.body":
-    "# Ủy quyền (DoA) và ma trận kiểm soát\n\n## 1. Ngưỡng duyệt chi\n- Đến 5.000 USD trong ngân sách do người phụ trách trung tâm chi phí duyệt.\n- Từ 5.001 đến 50.000 USD hoặc ngoài ngân sách do người phụ trách trung tâm chi phí và kiểm soát viên tài chính duyệt.\n- Trên 50.000 USD hoặc cam kết nhiều năm cần ủy ban tài chính điều hành ký và pháp chế rà soát hợp đồng.\n\n## 2. Phân tách nhiệm vụ (SoD)\n- Người đề nghị không được tự duyệt yêu cầu hoàn chi, đề nghị mua hoặc bút toán của mình.\n- Tạo hoặc đổi tài khoản ngân hàng nhà cung cấp cần ngân quỹ và kế toán cùng xác minh ngoài email.\n\n## 3. Chu kỳ rà soát\n- Kiểm soát viên tài chính và kiểm toán nội bộ xác minh phân công vai trò và hạn mức duyệt mỗi quý.",
+    "# Ủy quyền (DoA) và ma trận kiểm soát\n\n## 1. Ngưỡng duyệt chi\n- Đến 5.000 USD trong ngân sách do người phụ trách trung tâm chi phí duyệt.\n- Từ 5.001 đến 50.000 USD hoặc ngoài ngân sách do người phụ trách trung tâm chi phí và kiểm soát viên tài chính duyệt.\n- Trên 50.000 USD hoặc cam kết nhiều năm cần ủy ban tài chính điều hành ký và pháp chế rà soát hợp đồng.\n\n## 2. Phân tách nhiệm vụ (SoD)\n- Người đề nghị không được tự duyệt yêu cầu hoàn chi phí, đề nghị mua hoặc bút toán của mình.\n- Tạo hoặc đổi tài khoản ngân hàng nhà cung cấp cần ngân quỹ và kế toán cùng xác minh ngoài email.\n\n## 3. Chu kỳ rà soát\n- Kiểm soát viên tài chính và kiểm toán nội bộ xác minh phân công vai trò và hạn mức duyệt mỗi quý.",
   "finance.policy.close-audit-policy.title": "Chính sách khóa sổ cuối tháng và chứng từ tài chính",
   "finance.policy.close-audit-policy.summary":
     "Mốc khóa sổ BD+1 đến BD+5, ngưỡng trọng yếu của khoản trích trước và lưu trữ kiểm toán 7 năm.",
   "finance.policy.close-audit-policy.body":
-    "# Chính sách khóa sổ cuối tháng và chứng từ tài chính\n\n## 1. Lịch khóa sổ chuẩn\n- BD+1 Chốt sổ phụ phải trả (AP), dữ liệu lương và chi phí lúc 18:00 UTC.\n- BD+2 Ghi sổ doanh thu chưa lập hóa đơn, phân bổ trả trước và trích trước nhà cung cấp từ 2.500 USD kèm bảng kê chứng minh.\n- BD+3 Hoàn tất đối chiếu ngân hàng, thẻ công ty và nội bộ tập đoàn, có người lập thứ hai kiểm tra.\n- BD+5 Kiểm soát viên tài chính duyệt bảng cân đối thử và gửi bộ phân tích chênh lệch cho lãnh đạo.\n\n## 2. Lưu chứng từ\n- Giữ bản đối chiếu đã ký, bằng chứng bút toán thủ công và báo cáo hội đồng trong thư mục khóa sổ bất biến ít nhất 7 năm.",
+    "# Chính sách khóa sổ cuối tháng và chứng từ tài chính\n\n## 1. Lịch khóa sổ chuẩn\n- BD+1 Chốt sổ phụ phải trả (AP), dữ liệu lương và chi phí lúc 18:00 UTC.\n- BD+2 Ghi sổ doanh thu chưa lập hóa đơn, phân bổ trả trước và trích trước nhà cung cấp từ 2.500 USD kèm bảng kê chứng minh.\n- BD+3 Hoàn tất đối chiếu ngân hàng, thẻ công ty và nội bộ tập đoàn, có người thứ hai kiểm tra chéo.\n- BD+5 Kiểm soát viên tài chính duyệt bảng cân đối thử và gửi bộ phân tích chênh lệch cho lãnh đạo.\n\n## 2. Lưu chứng từ\n- Giữ bản đối chiếu đã ký, bằng chứng bút toán thủ công và báo cáo hội đồng quản trị trong thư mục khóa sổ bất biến ít nhất 7 năm.",
   "finance.skill.expense-policy-check.name": "Sơ duyệt chi phí theo chính sách",
   "finance.skill.expense-policy-check.description":
     "Dùng khi cần sơ duyệt yêu cầu hoàn chi hoặc biên lai theo quy định công tác và chi phí của công ty.",
@@ -94,7 +94,7 @@ export default {
   "manufacturing.name": "Sản xuất và chuỗi cung ứng",
   "manufacturing.tagline": "Vận hành nhà máy, đảm bảo chất lượng, kiểm soát nhà cung cấp và tài liệu CAPA.",
   "manufacturing.description":
-    "Tạo nhóm sản xuất, chất lượng, chuỗi cung ứng và EHS, kỹ năng CAPA và kiểm toán nhà cung cấp cùng luồng duyệt mua hàng. Ổ đĩa chung “Chính sách” có quy trình chuẩn về an toàn, chất lượng và nhà cung cấp. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Tạo nhóm sản xuất, chất lượng, chuỗi cung ứng và EHS, kỹ năng CAPA và đánh giá nhà cung cấp cùng luồng duyệt mua hàng. Bộ nhớ dùng chung “Chính sách” có quy trình chuẩn về an toàn, chất lượng và nhà cung cấp. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "manufacturing.audience": "Nhà máy, nhà sản xuất phần cứng và đội vận hành chuỗi cung ứng",
   "manufacturing.department.mfg-ops": "Vận hành nhà máy",
   "manufacturing.department.mfg-prod": "Sản xuất và bảo trì",
@@ -106,23 +106,23 @@ export default {
     "Duyệt bảo trì dây chuyền sản xuất, thay đổi ca làm và chi phí nhà máy.",
   "manufacturing.role.quality-release-lead.name": "Người phụ trách phê duyệt chất lượng",
   "manufacturing.role.quality-release-lead.description":
-    "Phê duyệt cách xử lý điểm không phù hợp, đóng CAPA và kiểm toán nhà cung cấp.",
+    "Phê duyệt hướng xử lý sự không phù hợp, đóng CAPA và đánh giá nhà cung cấp.",
   "manufacturing.policy.quality-escalation-sop.title":
     "Quy trình chuẩn (SOP) báo cáo cấp trên về sự không phù hợp và CAPA",
   "manufacturing.policy.quality-escalation-sop.summary":
-    "SLA khoanh vùng, nhãn cách ly, thời hạn phân tích gốc 8D và thẩm quyền giải tỏa lô.",
+    "SLA khoanh vùng, nhãn cách ly, thời hạn phân tích nguyên nhân gốc 8D và thẩm quyền giải tỏa lô.",
   "manufacturing.policy.quality-escalation-sop.body":
-    "# Quy trình chuẩn (SOP) báo cáo cấp trên về sự không phù hợp và CAPA\n\n## 1. Khoanh vùng và cách ly\n- Khoanh vùng ngay lỗi nghiêm trọng ảnh hưởng an toàn, tuân thủ quy định hoặc giao hàng. Cách ly gắn thẻ đỏ trong 4 giờ.\n- Ghi số lô, ID máy, ca và số lượng nghi vấn trước khi đưa vật liệu vào khu rào MRB.\n\n## 2. Nguyên nhân gốc và khắc phục\n- Nộp tóm tắt khoanh vùng D1–D3 trong 24 giờ và kế hoạch phân tích gốc 5-Why / 8D đầy đủ trong 5 ngày làm việc.\n- Xác minh hiệu quả trên 3 lô sản xuất liên tiếp trước khi đóng CAPA.\n\n## 3. Thẩm quyền giải tỏa\n- Chỉ người có thẩm quyền xuất lô của bộ phận chất lượng mới được giải tỏa lô hoặc duyệt làm lại hay chấp nhận ngoại lệ.",
+    "# Quy trình chuẩn (SOP) báo cáo cấp trên về sự không phù hợp và CAPA\n\n## 1. Khoanh vùng và cách ly\n- Khoanh vùng ngay lỗi nghiêm trọng ảnh hưởng an toàn, tuân thủ quy định hoặc giao hàng. Cách ly gắn thẻ đỏ trong 4 giờ.\n- Ghi số lô, ID máy, ca và số lượng nghi vấn trước khi đưa vật liệu vào khu rào MRB.\n\n## 2. Nguyên nhân gốc và khắc phục\n- Nộp tóm tắt khoanh vùng D1–D3 trong 24 giờ và kế hoạch phân tích nguyên nhân gốc 5-Why / 8D đầy đủ trong 5 ngày làm việc.\n- Xác minh hiệu quả trên 3 lô sản xuất liên tiếp trước khi đóng CAPA.\n\n## 3. Thẩm quyền giải tỏa\n- Chỉ người có thẩm quyền xuất lô của bộ phận chất lượng mới được giải tỏa lô hoặc duyệt làm lại hay chấp nhận ngoại lệ.",
   "manufacturing.policy.ehs-safety-rules.title": "Chính sách EHS và khóa gắn thẻ tại xưởng",
   "manufacturing.policy.ehs-safety-rules.summary":
     "Vùng bắt buộc PPE, kiểm tra khóa gắn thẻ, giấy phép làm việc nóng và báo cáo suýt tai nạn.",
   "manufacturing.policy.ehs-safety-rules.body":
-    "# Chính sách EHS và khóa gắn thẻ tại xưởng\n\n## 1. Biện pháp bảo vệ tính mạng\n- Cấm bảo dưỡng, gỡ kẹt hoặc hiệu chuẩn khi chưa khóa và gắn thẻ vật lý (LOTO) và xác minh năng lượng bằng không.\n- Bắt buộc PPE (kính bảo hộ, giày mũi thép, bảo vệ thính giác) ở mọi lối đi sản xuất và kho có biển.\n- Làm việc nóng, trong không gian hạn chế hoặc trên cao cần giấy phép EHS ký hằng ngày.\n\n## 2. Suýt tai nạn và quyền dừng việc\n- Mọi lao động có quyền vô điều kiện dừng thao tác mất an toàn mà không bị phạt.\n- Ghi mọi sự cố suýt tai nạn trong cùng ca để kiểm tra khắc phục xong trước bàn giao.",
+    "# Chính sách EHS và khóa gắn thẻ tại xưởng\n\n## 1. Biện pháp bảo vệ tính mạng\n- Cấm bảo dưỡng, gỡ kẹt hoặc hiệu chuẩn khi chưa khóa và gắn thẻ vật lý (LOTO) và xác minh đã ngắt hoàn toàn nguồn năng lượng.\n- Bắt buộc PPE (kính bảo hộ, giày mũi thép, bảo vệ thính giác) ở mọi lối đi khu sản xuất và kho có biển báo.\n- Làm việc nóng, trong không gian hạn chế hoặc trên cao cần giấy phép EHS ký hằng ngày.\n\n## 2. Suýt tai nạn và quyền dừng việc\n- Mọi lao động có quyền vô điều kiện dừng thao tác mất an toàn mà không bị phạt.\n- Ghi mọi sự cố suýt tai nạn trong cùng ca để kiểm tra khắc phục xong trước bàn giao.",
   "manufacturing.policy.supplier-quality-standard.title": "Tiêu chuẩn chất lượng nhà cung cấp và kiểm tra đầu vào",
   "manufacturing.policy.supplier-quality-standard.summary":
     "Lấy mẫu AQL, duyệt sản phẩm đầu tiên, bảng điểm OTIF/PPM và điều kiện SCAR.",
   "manufacturing.policy.supplier-quality-standard.body":
-    "# Tiêu chuẩn chất lượng nhà cung cấp và kiểm tra đầu vào\n\n## 1. Đầu vào và sản phẩm đầu tiên\n- Kiểm tra linh kiện trọng yếu theo ISO 2859-1 AQL 0,65 (nặng) / 2,5 (nhẹ). Mỗi lô cần chứng nhận phân tích (CoA).\n- Thay đổi kỹ thuật hoặc dụng cụ của nhà cung cấp cần phê duyệt kiểm tra sản phẩm đầu tiên (FAI) bằng văn bản trước khi giao đại trà.\n\n## 2. Đánh giá quý và chuyển cấp\n- Mục tiêu giao đủ đúng hạn (OTIF) tối thiểu 96% và tỷ lệ lỗi đầu vào tối đa 500 PPM.\n- Phát hành yêu cầu khắc phục chính thức cho nhà cung cấp (SCAR) khi từ chối lô hoặc không đạt hai tháng liên tiếp.",
+    "# Tiêu chuẩn chất lượng nhà cung cấp và kiểm tra đầu vào\n\n## 1. Đầu vào và sản phẩm đầu tiên\n- Kiểm tra linh kiện trọng yếu theo ISO 2859-1 AQL 0,65 (lỗi nặng) / 2,5 (lỗi nhẹ). Mỗi lô cần chứng nhận phân tích (CoA).\n- Thay đổi kỹ thuật hoặc dụng cụ của nhà cung cấp cần phê duyệt kiểm tra sản phẩm đầu tiên (FAI) bằng văn bản trước khi giao đại trà.\n\n## 2. Đánh giá quý và chuyển cấp\n- Mục tiêu giao đủ đúng hạn (OTIF) tối thiểu 96% và tỷ lệ lỗi đầu vào tối đa 500 PPM.\n- Phát hành yêu cầu khắc phục chính thức cho nhà cung cấp (SCAR) khi từ chối lô hoặc không đạt hai tháng liên tiếp.",
   "manufacturing.skill.eight-d-capa-draft.name": "Báo cáo sự cố chất lượng 8D",
   "manufacturing.skill.eight-d-capa-draft.description":
     "Dùng khi cần soạn hoặc rà soát báo cáo 8D / CAPA từ ghi chép lỗi tại xưởng.",
@@ -136,7 +136,7 @@ export default {
   "engineering.name": "Kỹ thuật phần mềm và sản phẩm",
   "engineering.tagline": "Rà soát RFC, phân tích sau sự cố, chính sách bảo mật và danh sách kiểm tra phát hành.",
   "engineering.description":
-    "Tạo nhóm sản phẩm, kỹ thuật, hạ tầng/SRE và bảo mật cùng kỹ năng RFC, phân tích sự cố và ghi chú phát hành. Ổ đĩa chung “Chính sách” có quy định ứng phó sự cố, SDLC an toàn và quản lý RFC. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Tạo nhóm sản phẩm, kỹ thuật, hạ tầng/SRE và bảo mật cùng kỹ năng RFC, phân tích sự cố và ghi chú phát hành. Bộ nhớ dùng chung “Chính sách” có quy định ứng phó sự cố, SDLC an toàn và quản lý RFC. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "engineering.audience": "Đơn vị R&D phần mềm, SaaS và sản phẩm",
   "engineering.department.eng-root": "Kỹ thuật",
   "engineering.department.eng-platform": "Nền tảng và SRE",
@@ -153,16 +153,16 @@ export default {
     "Cấp SEV1–SEV3, vai trò chỉ huy, tần suất cập nhật và tổng kết không đổ lỗi.",
   "engineering.policy.incident-response-policy.body":
     "# Chính sách ứng phó và tổng kết sự cố môi trường vận hành\n\n## 1. Mức độ và SLA phản hồi\n- **SEV1 (nguy cấp)** Gián đoạn toàn bộ khách hàng, nguy cơ mất dữ liệu hoặc sự cố bảo mật đang diễn ra. Xác nhận trong 15 phút, cập nhật bên liên quan mỗi 30 phút.\n- **SEV2 (nghiêm trọng)** Luồng chính suy giảm không có cách thay thế. Xác nhận trong 30 phút, cập nhật mỗi 2 giờ.\n- **SEV3 (nhẹ)** Lỗi cục bộ có cách thay thế. Phân loại trong 1 ngày làm việc.\n\n## 2. Chỉ huy và giảm thiểu an toàn\n- Với SEV1/SEV2, chỉ định ngay chỉ huy sự cố (IC) và trưởng truyền thông.\n- Ưu tiên khôi phục bằng cờ tắt tính năng hoặc hoàn tác trước khi điều tra chuyên sâu. Bản sửa nóng cần đồng nghiệp rà soát hoặc kiểm tra ngay sau khi hợp nhất.\n\n## 3. Tổng kết không đổ lỗi\n- Công bố trong 3 ngày làm việc bản tổng kết không đổ lỗi với nguyên nhân gốc, diễn biến (UTC) và biện pháp phòng ngừa đã giao người phụ trách.",
-  "engineering.policy.secure-sdlc-guide.title": "Chính sách bảo mật thông tin, SDLC an toàn và bí mật",
+  "engineering.policy.secure-sdlc-guide.title": "Chính sách bảo mật thông tin, SDLC an toàn và quản lý khóa bí mật",
   "engineering.policy.secure-sdlc-guide.summary":
-    "Không đưa bí mật vào kho mã, quyền vận hành tối thiểu, kiểm tra giấy phép phụ thuộc và SLA vá lỗi.",
+    "Không lưu khóa bí mật trong kho mã, phân quyền vận hành tối thiểu, kiểm tra giấy phép thư viện phụ thuộc và SLA vá lỗi.",
   "engineering.policy.secure-sdlc-guide.body":
-    "# Chính sách bảo mật thông tin, SDLC an toàn và bí mật\n\n## 1. Bí mật và thông tin xác thực\n- Không ghi khóa API, chứng chỉ riêng, mã thông báo hoặc hồ sơ khách hàng vào quản lý mã nguồn, nhật ký hay phiếu.\n- Đổi ngay thông tin xác thực bị lộ. Chỉ lưu bí mật triển khai trong trình quản lý đã duyệt.\n\n## 2. Phụ thuộc và mã\n- Mọi thay đổi vận hành cần kiểm tra CI tự động và ít nhất một đồng nghiệp đủ năng lực rà soát.\n- Xác minh giấy phép và quét lỗ hổng thư viện bên thứ ba mới trước phát hành.\n\n## 3. Truy cập vận hành và SLA lỗ hổng\n- Truy cập dữ liệu vận hành phải có thời hạn, kiểm toán được và đúng mức quyền tối thiểu.\n- Vá CVE nghiêm trọng trong 72 giờ, mức cao trong 14 ngày.",
+    "# Chính sách bảo mật thông tin, SDLC an toàn và quản lý khóa bí mật\n\n## 1. Bí mật và thông tin xác thực\n- Không lưu khóa API, khóa riêng, token xác thực hay hồ sơ khách hàng trong mã nguồn, nhật ký hoặc phiếu hỗ trợ.\n- Đổi ngay thông tin xác thực bị lộ. Chỉ lưu thông tin bí mật triển khai trong trình quản lý bí mật được phê duyệt.\n\n## 2. Phụ thuộc và mã\n- Mọi thay đổi lên môi trường vận hành cần vượt qua kiểm tra CI tự động và được ít nhất một đồng nghiệp có chuyên môn rà soát.\n- Xác minh giấy phép và quét lỗ hổng thư viện bên thứ ba mới trước phát hành.\n\n## 3. Truy cập vận hành và SLA lỗ hổng\n- Truy cập dữ liệu vận hành phải có thời hạn, kiểm toán được và đúng mức quyền tối thiểu.\n- Vá CVE nghiêm trọng trong 72 giờ, mức cao trong 14 ngày.",
   "engineering.policy.decision-rfc-governance.title": "Hướng dẫn quản trị quyết định và RFC",
   "engineering.policy.decision-rfc-governance.summary":
     "Khi cần RFC, quyền quyết định của DRI, thời gian rà soát bất đồng bộ 72 giờ và chuẩn bị hoàn tác.",
   "engineering.policy.decision-rfc-governance.body":
-    "# Hướng dẫn quản trị quyết định và RFC\n\n## 1. Khi phải có RFC\nTrước khi viết mã, lập RFC ngắn cho hợp đồng API công khai mới, di chuyển phá hủy dữ liệu, đổi kiến trúc liên mô-đun, đổi ranh giới bảo mật hoặc phụ thuộc nhà cung cấp ngoài.\n\n## 2. Rà soát bất đồng bộ và DRI\n- Mỗi RFC chỉ định một người chịu trách nhiệm trực tiếp (DRI) thu thập ý kiến và quyết định cuối cùng.\n- Dành 72 giờ làm việc để kỹ sư nhiều nơi rà soát bất đồng bộ mà không chờ họp.\n- Ghi phương án đã cân nhắc, mục tiêu loại trừ rõ ràng và chi phí vận hành.\n\n## 3. Triển khai và hoàn tác\n- RFC đã duyệt phải có kế hoạch triển khai dần, chỉ số quan sát và đường hoàn tác đã thử.",
+    "# Hướng dẫn quản trị quyết định và RFC\n\n## 1. Khi phải có RFC\nTrước khi viết mã, lập RFC ngắn cho hợp đồng API công khai mới, di trú dữ liệu có tính phá hủy, đổi kiến trúc liên mô-đun, đổi ranh giới bảo mật hoặc phụ thuộc nhà cung cấp ngoài.\n\n## 2. Rà soát bất đồng bộ và DRI\n- Mỗi RFC chỉ định một người chịu trách nhiệm trực tiếp (DRI) thu thập ý kiến và quyết định cuối cùng.\n- Dành 72 giờ làm việc để kỹ sư làm việc phân tán rà soát bất đồng bộ mà không chờ họp.\n- Ghi phương án đã cân nhắc, nội dung ngoài phạm vi rõ ràng và chi phí vận hành.\n\n## 3. Triển khai và hoàn tác\n- RFC đã duyệt phải có kế hoạch triển khai dần, chỉ số quan sát và đường hoàn tác đã thử.",
   "engineering.skill.blameless-postmortem.name": "Tổng kết sự cố không quy trách nhiệm cá nhân",
   "engineering.skill.blameless-postmortem.description":
     "Dùng để viết báo cáo tổng kết sự cố từ nhật ký diễn biến, bản ghi trò chuyện hoặc ghi chú cảnh báo.",
@@ -172,7 +172,7 @@ export default {
   "engineering.skill.rfc-design-review.description":
     "Dùng khi cần tìm thiếu sót và rủi ro trong RFC kiến trúc hoặc tài liệu thiết kế kỹ thuật.",
   "engineering.skill.rfc-design-review.instructions":
-    "Rà soát đề xuất kỹ thuật theo năm mặt. Đánh giá độ rõ của vấn đề và mục tiêu loại trừ, mô hình dữ liệu và an toàn di chuyển, bảo mật và ranh giới cấp quyền, dạng lỗi và kế hoạch hoàn tác, chi phí vận hành. Chia câu hỏi cụ thể thành nhóm cản trở và góp ý.",
+    "Rà soát đề xuất kỹ thuật theo năm mặt. Đánh giá độ rõ của vấn đề và nội dung ngoài phạm vi, mô hình dữ liệu và an toàn di chuyển, bảo mật và ranh giới cấp quyền, dạng lỗi và kế hoạch hoàn tác, chi phí vận hành. Chia câu hỏi cụ thể thành nhóm cản trở và góp ý.",
   "engineering.skill.release-notes-draft.name": "Ghi chú phát hành cho khách hàng",
   "engineering.skill.release-notes-draft.description":
     "Dùng để viết ghi chú phát hành rõ ràng từ yêu cầu hợp nhất đã gộp hoặc phiếu kỹ thuật.",
@@ -182,7 +182,7 @@ export default {
   "sales-support.tagline":
     "Cập nhật dữ liệu cơ hội bán hàng, quy tắc giảm giá, sổ tay gia hạn và bàn giao cho hỗ trợ khách hàng.",
   "sales-support.description":
-    "Tạo nhóm kinh doanh, kỹ thuật giải pháp, thành công khách hàng và hỗ trợ, kỹ năng rà soát giao dịch và QBR, duyệt hợp đồng và công tác. Ổ đĩa chung “Chính sách” có quy tắc giảm giá, SLA và duy trì dữ liệu CRM. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Tạo nhóm kinh doanh, kỹ thuật giải pháp, thành công khách hàng và hỗ trợ, kỹ năng rà soát giao dịch và QBR, duyệt hợp đồng và công tác. Bộ nhớ dùng chung “Chính sách” có quy tắc giảm giá, SLA và duy trì dữ liệu CRM. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "sales-support.audience": "Đội doanh thu, bán hàng B2B và hỗ trợ khách hàng",
   "sales-support.department.rev-sales": "Kinh doanh",
   "sales-support.department.rev-se": "Kỹ thuật giải pháp",
@@ -197,7 +197,7 @@ export default {
   "sales-support.policy.discount-approval-policy.summary":
     "Ngưỡng chiết khấu, hạn thanh toán, tăng giá gia hạn và chuyển nhóm giao dịch.",
   "sales-support.policy.discount-approval-policy.body":
-    "# Chính sách giá, chiết khấu và duyệt giao dịch\n\n## 1. Thẩm quyền chiết khấu\n- 0%–10% cho gói năm tiêu chuẩn do nhân viên kinh doanh tự áp dụng theo bảng giá công bố.\n- 11%–20% hoặc thanh toán Net-60 cần giám đốc bán hàng duyệt bằng văn bản trước khi gửi báo giá.\n- Trên 20%, khóa giá nhiều năm, SLA hoặc điều khoản rút lui riêng cần nhóm giao dịch, pháp chế và tài chính rà soát hợp đồng.\n\n## 2. Tính chính xác báo giá\n- Không cam kết ngày riêng trên lộ trình sản phẩm trong đơn hàng nếu chưa được sản phẩm và kỹ thuật ký duyệt.\n- Gửi báo giá gia hạn ít nhất 60 ngày trước ngày kỷ niệm hợp đồng.",
+    "# Chính sách giá, chiết khấu và duyệt giao dịch\n\n## 1. Thẩm quyền chiết khấu\n- 0%–10% cho gói năm tiêu chuẩn do nhân viên kinh doanh tự áp dụng theo bảng giá công bố.\n- 11%–20% hoặc thanh toán Net-60 cần giám đốc bán hàng duyệt bằng văn bản trước khi gửi báo giá.\n- Trên 20%, khóa giá nhiều năm, SLA hoặc điều khoản rút lui riêng cần nhóm giao dịch, pháp chế và tài chính rà soát hợp đồng.\n\n## 2. Tính chính xác báo giá\n- Không cam kết ngày riêng trên lộ trình sản phẩm trong đơn hàng nếu chưa được bộ phận sản phẩm và kỹ thuật ký duyệt.\n- Gửi báo giá gia hạn ít nhất 60 ngày trước ngày kỷ niệm hợp đồng.",
   "sales-support.policy.support-sla-policy.title": "Sổ tay SLA và chuyển cấp hỗ trợ khách hàng",
   "sales-support.policy.support-sla-policy.summary":
     "Mục tiêu phản hồi đầu theo mức độ, hồ sơ chuyển kỹ thuật và báo cáo lãnh đạo.",
@@ -207,7 +207,7 @@ export default {
   "sales-support.policy.customer-data-handling.summary":
     "Tiêu chí kết thúc giai đoạn, bàn giao từ bán hàng sang thành công khách hàng, đồng ý ghi âm và bảo mật danh sách.",
   "sales-support.policy.customer-data-handling.body":
-    "# Tiêu chuẩn dữ liệu khách hàng và duy trì CRM\n\n## 1. Quản lý cơ hội và bàn giao\n- Cập nhật ngày chốt, ARR và bước chung tiếp theo trước 16:00 giờ địa phương mỗi thứ Sáu.\n- Trong 2 ngày làm việc sau khi chốt thành công, chuyển đơn đã ký, mục tiêu thành công và tên lãnh đạo bảo trợ cho nhóm thành công khách hàng.\n\n## 2. Quyền riêng tư và bảo mật\n- Xin đồng ý rõ ràng trước khi ghi âm cuộc gọi khách hàng.\n- Không xuất danh sách liên hệ gốc sang thiết bị cá nhân hoặc bảng tính chưa duyệt.",
+    "# Tiêu chuẩn dữ liệu khách hàng và duy trì CRM\n\n## 1. Quản lý cơ hội và bàn giao\n- Cập nhật ngày chốt, ARR và bước chung tiếp theo trước 16:00 giờ địa phương mỗi thứ Sáu.\n- Trong 2 ngày làm việc sau khi chốt thành công, chuyển đơn hàng đã ký, mục tiêu thành công và tên lãnh đạo bảo trợ cho nhóm thành công của khách hàng.\n\n## 2. Quyền riêng tư và bảo mật\n- Xin đồng ý rõ ràng trước khi ghi âm cuộc gọi khách hàng.\n- Không xuất danh sách liên hệ gốc sang thiết bị cá nhân hoặc bảng tính chưa duyệt.",
   "sales-support.skill.account-qbr-brief.name": "Đánh giá kinh doanh quý và gia hạn của khách hàng",
   "sales-support.skill.account-qbr-brief.description":
     "Dùng để chuẩn bị đánh giá kinh doanh quý hoặc tóm tắt triển vọng gia hạn của khách hàng.",
@@ -221,7 +221,7 @@ export default {
   "hr-admin.name": "Nhân sự và vận hành nơi làm việc",
   "hr-admin.tagline": "Tuyển dụng, danh sách hội nhập, chính sách nghỉ phép và quản lý văn phòng.",
   "hr-admin.description":
-    "Thiết lập phòng nhân sự, tuyển dụng, CNTT văn phòng và cơ sở vật chất, kỹ năng soạn văn bản nhân sự và duyệt nghỉ phép, mua hàng. Ổ đĩa chung “Chính sách” có sổ tay nghỉ phép, hội nhập, làm từ xa và kết hợp. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Thiết lập phòng nhân sự, tuyển dụng, CNTT văn phòng và cơ sở vật chất, kỹ năng soạn văn bản nhân sự và duyệt nghỉ phép, mua hàng. Bộ nhớ dùng chung “Chính sách” có sổ tay nghỉ phép, hội nhập, làm từ xa và kết hợp. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "hr-admin.audience": "Đội nhân sự, vận hành nhân sự và hành chính văn phòng",
   "hr-admin.department.hr-people": "Vận hành nhân sự",
   "hr-admin.department.hr-recruiting": "Tuyển dụng nhân tài",
@@ -237,18 +237,18 @@ export default {
   "hr-admin.policy.leave-attendance-policy.summary":
     "Tích lũy phép năm, nghỉ ốm và chăm con, thời hạn báo trước và bàn giao.",
   "hr-admin.policy.leave-attendance-policy.body":
-    "# Chính sách nghỉ phép, nghỉ lễ và chuyên cần\n\n## 1. Phép năm có kế hoạch\n- Nghỉ 1–3 ngày làm việc thì gửi qua Phê duyệt trước ít nhất 3 ngày làm việc.\n- Từ 4 ngày làm việc liên tiếp, nộp trước ít nhất 10 ngày làm việc kèm bàn giao bằng văn bản và người thay thế.\n\n## 2. Nghỉ ốm, chăm con và việc gia đình\n- Nghỉ ốm phải báo quản lý ngay sáng hôm đó và ghi vào Phê duyệt khi trở lại. Quá 3 ngày liên tiếp cần giấy bác sĩ.\n- Nghỉ chăm con và việc gia đình qua HRBP theo quyền luật định tại địa phương hoặc chế độ công ty tốt hơn.\n\n## 3. Ngày lễ\n- Áp dụng ngày lễ của địa bàn làm việc chính.",
+    "# Chính sách nghỉ phép, nghỉ lễ và chuyên cần\n\n## 1. Phép năm có kế hoạch\n- Nghỉ 1–3 ngày làm việc thì gửi qua Phê duyệt trước ít nhất 3 ngày làm việc.\n- Từ 4 ngày làm việc liên tiếp, nộp trước ít nhất 10 ngày làm việc kèm bàn giao bằng văn bản và người thay thế.\n\n## 2. Nghỉ ốm, chăm con và việc gia đình\n- Nghỉ ốm phải báo quản lý ngay sáng hôm đó và ghi vào Phê duyệt khi trở lại. Quá 3 ngày liên tiếp cần giấy bác sĩ.\n- Nghỉ chăm con và việc gia đình qua HRBP theo quyền luật định tại địa phương hoặc chế độ ưu đãi hơn của công ty.\n\n## 3. Ngày lễ\n- Áp dụng ngày lễ của địa bàn làm việc chính.",
   "hr-admin.policy.onboarding-checklist-policy.title": "Hướng dẫn hội nhập 30, 60 và 90 ngày",
   "hr-admin.policy.onboarding-checklist-policy.summary":
     "Chuẩn bị CNTT, kích hoạt ngày 1, ghép bạn đồng hành và trao đổi ngày 30/60/90.",
   "hr-admin.policy.onboarding-checklist-policy.body":
-    "# Hướng dẫn hội nhập 30, 60 và 90 ngày\n\n## Trước khi vào làm (trước 5 ngày)\n- CNTT gửi máy tính xách tay và chuẩn bị tài khoản. Quản lý chỉ định bạn đồng hành và soạn kế hoạch 30-60-90.\n\n## Ngày 1–30 (học và kết nối)\n- Kích hoạt tài khoản, hoàn thiện hồ sơ danh bạ, đọc sổ tay chính trong ổ chính sách và hoàn tất đào tạo bảo mật.\n- Bàn giao kết quả đầu có phạm vi rõ và trao đổi phản hồi ngày 30.\n\n## Ngày 60–90 (phụ trách và bàn giao)\n- Tiếp quản quy trình định kỳ của nhóm, hoàn tất đánh giá thử việc ngày 90 và thống nhất kế hoạch phát triển 6 tháng.",
+    "# Hướng dẫn hội nhập 30, 60 và 90 ngày\n\n## Trước khi vào làm (trước 5 ngày)\n- CNTT gửi máy tính xách tay và chuẩn bị tài khoản. Quản lý chỉ định bạn đồng hành và soạn kế hoạch 30-60-90.\n\n## Ngày 1–30 (học và kết nối)\n- Kích hoạt tài khoản, hoàn thiện hồ sơ danh bạ, đọc sổ tay chính trong bộ nhớ dùng chung “Chính sách” và hoàn tất đào tạo bảo mật.\n- Hoàn thành sản phẩm đầu tay có phạm vi rõ ràng và trao đổi phản hồi vào ngày thứ 30.\n\n## Ngày 60–90 (phụ trách và bàn giao)\n- Tiếp quản quy trình định kỳ của nhóm, hoàn tất đánh giá thử việc ngày 90 và thống nhất kế hoạch phát triển 6 tháng.",
   "hr-admin.policy.remote-hybrid-work-guide.title": "Sổ tay làm việc từ xa và kết hợp",
   "hr-admin.policy.remote-hybrid-work-guide.summary":
     "Trợ cấp công thái học tại nhà, cộng tác bất đồng bộ, an toàn và trả thiết bị.",
   "hr-admin.policy.remote-hybrid-work-guide.body":
-    "# Sổ tay làm việc từ xa và kết hợp\n\n## 1. Chế độ và công thái học\n- Nhóm kết hợp thống nhất ngày chung ở văn phòng mỗi quý. Người làm từ xa nhận trợ cấp công thái học tại nhà một lần 600 USD qua duyệt chi.\n\n## 2. Họp kết hợp hòa nhập\n- Chỉ cần một người từ xa, mỗi người dùng liên kết âm thanh và video riêng và ghi vào tài liệu chung để giữ cả quyết định không chính thức.\n\n## 3. Quản lý thiết bị\n- Máy tính xách tay và màn hình vẫn là tài sản công ty do CNTT theo dõi, trả qua chuyển phát trả trước khi nghỉ việc.",
-  "hr-admin.skill.job-description-writer.name": "Mô tả công việc hòa nhập",
+    "# Sổ tay làm việc từ xa và kết hợp\n\n## 1. Chế độ và công thái học\n- Nhóm kết hợp thống nhất ngày chung ở văn phòng mỗi quý. Người làm từ xa nhận trợ cấp công thái học tại nhà một lần 600 USD qua duyệt chi.\n\n## 2. Họp kết hợp hòa nhập\n- Chỉ cần có một người làm từ xa, mỗi người đều tham gia qua liên kết âm thanh và video riêng, đồng thời ghi chép vào tài liệu chung để lưu lại cả các quyết định trao đổi ngoài lề.\n\n## 3. Quản lý thiết bị\n- Máy tính xách tay và màn hình vẫn là tài sản công ty do CNTT theo dõi, trả qua chuyển phát trả trước khi nghỉ việc.",
+  "hr-admin.skill.job-description-writer.name": "Soạn mô tả công việc không thiên vị",
   "hr-admin.skill.job-description-writer.description":
     "Dùng để soạn hoặc chỉnh mô tả công việc từ ghi chú của quản lý tuyển dụng.",
   "hr-admin.skill.job-description-writer.instructions":
@@ -261,7 +261,7 @@ export default {
   "legal-procurement.name": "Pháp chế, tuân thủ và mua sắm",
   "legal-procurement.tagline": "Theo dõi chỉnh sửa hợp đồng, kiểm tra rủi ro nhà cung cấp và các bước duyệt mua sắm.",
   "legal-procurement.description":
-    "Tạo phòng pháp chế, tuân thủ và quyền riêng tư, mua sắm chiến lược, kỹ năng rà soát điều khoản và RFP cùng phê duyệt hợp đồng, mua hàng. Ổ đĩa chung “Chính sách” có quy định hợp đồng, tiếp nhận nhà cung cấp và an toàn thông tin. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Tạo phòng pháp chế, tuân thủ và quyền riêng tư, mua sắm chiến lược, kỹ năng rà soát điều khoản và RFP cùng phê duyệt hợp đồng, mua hàng. Bộ nhớ dùng chung “Chính sách” có quy định hợp đồng, tiếp nhận nhà cung cấp và an toàn thông tin. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "legal-procurement.audience": "Cố vấn pháp lý, đội mua sắm và GRC",
   "legal-procurement.department.leg-legal": "Tư vấn pháp lý",
   "legal-procurement.department.leg-compliance": "Tuân thủ và quyền riêng tư",
@@ -276,7 +276,7 @@ export default {
   "legal-procurement.policy.contract-playbook.summary":
     "Trần trách nhiệm, yêu cầu sở hữu trí tuệ và DPA, phương án dự phòng và điều kiện duyệt pháp lý.",
   "legal-procurement.policy.contract-playbook.body":
-    "# Sổ tay rà soát và sửa hợp đồng thương mại\n\n## 1. Lập trường thương mại chuẩn\n- Giới hạn trách nhiệm bằng 12 tháng phí đã trả hoặc phải trả, loại trừ thiệt hại hệ quả và gián tiếp.\n- Mặc định luật nơi công ty đặt trụ sở. Cố vấn pháp lý xác nhận địa điểm trung lập đã duyệt.\n- Thanh toán chuẩn Net-30, báo gia hạn tự động trước ít nhất 30 ngày.\n\n## 2. Bắt buộc chuyển pháp chế\n- Bồi thường vô hạn, quyền sở hữu trí tuệ khác chuẩn, độc quyền, tối huệ quốc (MFN) hoặc tổng giá trị từ 50.000 USD cần cố vấn pháp lý ký duyệt.\n- Nhà cung cấp xử lý dữ liệu cá nhân nhân viên hoặc khách hàng phải ký phụ lục xử lý dữ liệu (DPA) trước vận hành.",
+    "# Sổ tay rà soát và sửa hợp đồng thương mại\n\n## 1. Lập trường thương mại chuẩn\n- Giới hạn trách nhiệm bằng 12 tháng phí đã trả hoặc phải trả, loại trừ thiệt hại hệ quả và gián tiếp.\n- Mặc định áp dụng pháp luật nơi công ty đặt trụ sở. Cố vấn pháp lý xác nhận các địa điểm trung lập được chấp thuận.\n- Thanh toán chuẩn Net-30, báo gia hạn tự động trước ít nhất 30 ngày.\n\n## 2. Bắt buộc chuyển pháp chế\n- Bồi thường vô hạn, quyền sở hữu trí tuệ khác chuẩn, độc quyền, tối huệ quốc (MFN) hoặc tổng giá trị từ 50.000 USD cần cố vấn pháp lý ký duyệt.\n- Nhà cung cấp xử lý dữ liệu cá nhân nhân viên hoặc khách hàng phải ký phụ lục xử lý dữ liệu (DPA) trước vận hành.",
   "legal-procurement.policy.vendor-sourcing-policy.title": "Chính sách tiếp nhận nhà cung cấp và đấu thầu cạnh tranh",
   "legal-procurement.policy.vendor-sourcing-policy.summary":
     "Ngưỡng ba báo giá, miễn nguồn duy nhất, kiểm tra trừng phạt và bảo mật, khai báo xung đột lợi ích.",
@@ -286,7 +286,7 @@ export default {
   "legal-procurement.policy.infosec-acceptable-use-grc.summary":
     "Bốn cấp, giới hạn AI, lưu giữ pháp lý và SLA thông báo.",
   "legal-procurement.policy.infosec-acceptable-use-grc.body":
-    "# Chính sách bảo mật thông tin và quản trị dữ liệu\n\n## 1. Phân loại\n- Phân thành công khai, nội bộ, mật, hạn chế (PII, dữ liệu y tế hoặc tài chính được quản lý, đặc quyền pháp lý).\n- Hồ sơ hạn chế cần truy cập theo vai trò, mã hóa khi lưu và truyền, kiểm tra quyền hằng năm.\n\n## 2. Lưu giữ pháp lý và vi phạm\n- Khi nhận thông báo lưu giữ pháp lý, dừng ngay xóa định kỳ tệp và trao đổi thuộc phạm vi.\n- Báo nghi vấn vi phạm dữ liệu cá nhân cho bộ phận tuân thủ và quyền riêng tư trong 2 giờ để kịp hạn luật định 72 giờ.",
+    "# Chính sách bảo mật thông tin và quản trị dữ liệu\n\n## 1. Phân loại\n- Phân thành công khai, nội bộ, mật, hạn chế (PII, dữ liệu y tế hoặc tài chính được quản lý, đặc quyền pháp lý).\n- Hồ sơ hạn chế cần truy cập theo vai trò, mã hóa khi lưu và truyền, kiểm tra quyền hằng năm.\n\n## 2. Lưu giữ pháp lý và vi phạm\n- Khi nhận thông báo lưu giữ pháp lý, dừng ngay việc xóa định kỳ đối với các tệp và nội dung trao đổi thuộc phạm vi.\n- Báo nghi vấn vi phạm dữ liệu cá nhân cho bộ phận tuân thủ và quyền riêng tư trong 2 giờ để kịp hạn luật định 72 giờ.",
   "legal-procurement.skill.contract-risk-summary.name": "Tóm tắt rủi ro điều khoản hợp đồng",
   "legal-procurement.skill.contract-risk-summary.description":
     "Dùng để tóm tắt nghĩa vụ chính và điều khoản đáng lo trong dự thảo hợp đồng.",
@@ -300,7 +300,7 @@ export default {
   "retail-ops.name": "Bán lẻ, thương mại điện tử và vận hành cửa hàng",
   "retail-ops.tagline": "Quy trình chuẩn tại cửa hàng, chuẩn bị khuyến mãi, kiểm kê và phê duyệt tại chỗ.",
   "retail-ops.description":
-    "Tạo nhóm trưng bày hàng, thương mại điện tử, vận hành cửa hàng khu vực và xử lý đơn, kỹ năng chiến dịch và kiểm tra cùng phê duyệt cửa hàng. Ổ đĩa chung “Chính sách” gồm quy trình chuẩn tại cửa hàng, khuyến mãi và trả hàng. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "C: Tạo nhóm trưng bày hàng, thương mại điện tử, vận hành cửa hàng khu vực và xử lý đơn, kỹ năng chiến dịch và kiểm tra cùng phê duyệt cửa hàng. Bộ nhớ dùng chung “Chính sách” gồm quy trình chuẩn tại cửa hàng, khuyến mãi và trả hàng. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "retail-ops.audience": "Chuỗi bán lẻ, thương hiệu DTC và đơn vị đa kênh",
   "retail-ops.department.ret-stores": "Vận hành cửa hàng",
   "retail-ops.department.ret-ecom": "Thương mại điện tử và kỹ thuật số",
@@ -315,17 +315,17 @@ export default {
   "retail-ops.policy.store-opening-sop.summary":
     "Đối soát POS hằng ngày, báo chênh lệch, kiểm kê luân phiên 50 SKU hàng đầu và an toàn.",
   "retail-ops.policy.store-opening-sop.body":
-    "# SOP mở cửa hàng, tiền mặt và tồn kho\n\n## 1. Mở cửa và an toàn\n- Mở khóa trước 30 phút. Kiểm tra lối thoát hiểm, máy POS, đèn và biển khuyến mãi theo sơ đồ trưng bày hiện hành.\n\n## 2. Tiền mặt và hao hụt\n- Đối soát ngăn tiền POS có hai chữ ký mỗi cuối ca. Báo chênh trên 20 USD cho quản lý cửa hàng vùng trong ngày.\n- Kiểm đếm 50 SKU quay vòng nhanh nhất trước mở cửa thứ Hai và điều tra chênh trên 1,5%.",
-  "retail-ops.policy.promo-campaign-rules.title": "Chính sách mở khuyến mãi và tính chính xác của giá",
+    "# SOP mở cửa hàng, tiền mặt và tồn kho\n\n## 1. Mở cửa và an toàn\n- Mở khóa trước 30 phút. Kiểm tra lối thoát hiểm, máy POS, đèn và biển khuyến mãi theo sơ đồ trưng bày hiện hành.\n\n## 2. Tiền mặt và hao hụt\n- Đối soát ngăn tiền POS có hai chữ ký mỗi cuối ca. Báo mức chênh lệch trên 20 USD cho quản lý cửa hàng khu vực trong ngày.\n- Kiểm đếm 50 SKU quay vòng nhanh nhất trước mở cửa thứ Hai và điều tra chênh trên 1,5%.",
+  "retail-ops.policy.promo-campaign-rules.title": "Chính sách triển khai khuyến mãi và độ chính xác của giá",
   "retail-ops.policy.promo-campaign-rules.summary":
-    "Kiểm tra giá trước, khóa tồn kho dự phòng và thống nhất hỏi đáp cửa hàng và hỗ trợ.",
+    "Kiểm tra giá trước, khóa tồn kho dự phòng và thống nhất tài liệu hỏi đáp cho cửa hàng và bộ phận hỗ trợ.",
   "retail-ops.policy.promo-campaign-rules.body":
-    "# Chính sách mở khuyến mãi và tính chính xác của giá\n\n## 1. Đóng băng trước 48 giờ\n- Khóa giá, quy tắc gói và tồn kho dự phòng SKU trước chiến dịch 48 giờ.\n- Trước khi đăng, thử toàn trình giỏ hàng và mã vạch POS với ít nhất 10 SKU nổi bật.\n\n## 2. Giá và thông báo cửa hàng\n- Công bố quy tắc trả, đổi hàng và dùng chung phiếu giảm giá cho mọi cửa hàng và hỗ trợ trước ít nhất 24 giờ.",
+    "# Chính sách triển khai khuyến mãi và độ chính xác của giá\n\n## 1. Đóng băng trước 48 giờ\n- Khóa giá, quy tắc gói và tồn kho dự phòng SKU trước chiến dịch 48 giờ.\n- Trước khi mở bán, kiểm thử toàn trình giỏ hàng và mã vạch POS với ít nhất 10 SKU nổi bật.\n\n## 2. Giá và thông báo cửa hàng\n- Công bố quy tắc trả, đổi hàng và dùng chung phiếu giảm giá cho mọi cửa hàng và bộ phận hỗ trợ trước ít nhất 24 giờ.",
   "retail-ops.policy.customer-service-returns-policy.title": "Tiêu chuẩn trả hàng đa kênh và chuyển cấp",
   "retail-ops.policy.customer-service-returns-policy.summary":
     "Trả trong 30 ngày, đổi hàng lỗi, hạn mức thiện chí và chuyển cấp VIP.",
   "retail-ops.policy.customer-service-returns-policy.body":
-    "# Tiêu chuẩn trả hàng đa kênh và chuyển cấp\n\n## 1. Thời hạn chuẩn\n- Hàng chưa mặc, còn nhãn, có biên lai hoặc mã đơn được đổi trả trực tuyến hoặc tại cửa hàng trong 30 ngày.\n- Hàng lỗi được đổi ngay hoặc hoàn tiền đầy đủ với phí trả hàng trả trước.\n\n## 2. Quyền bồi hoàn và chuyển cấp\n- Quản lý cửa hàng được cấp phiếu đến 50 USD để xử lý trục trặc dịch vụ tại chỗ. Khoản cao hơn hoặc khiếu nại truyền thông, pháp quy chuyển quản lý vùng trong 4 giờ.",
+    "# Tiêu chuẩn trả hàng đa kênh và chuyển cấp\n\n## 1. Thời hạn chuẩn\n- Hàng chưa mặc, còn nhãn, có biên lai hoặc mã đơn được đổi trả trực tuyến hoặc tại cửa hàng trong 30 ngày.\n- Hàng lỗi được đổi ngay hoặc hoàn tiền đầy đủ với phí trả hàng trả trước.\n\n## 2. Quyền bồi hoàn và chuyển cấp\n- Quản lý cửa hàng được cấp phiếu đến 50 USD để xử lý trục trặc dịch vụ tại chỗ. Khoản cao hơn hoặc khiếu nại liên quan đến truyền thông, pháp lý cần chuyển cho quản lý khu vực trong vòng 4 giờ.",
   "retail-ops.skill.promo-post-review.name": "Tổng kết hiệu quả chiến dịch",
   "retail-ops.skill.promo-post-review.description":
     "Dùng để phân tích kết quả khuyến mãi bán lẻ hoặc thương mại điện tử theo kênh và SKU.",
@@ -340,7 +340,7 @@ export default {
   "consulting-agency.tagline":
     "Dự án khách hàng, quản lý phạm vi công việc (SOW), theo dõi mức sử dụng và phê duyệt của đối tác.",
   "consulting-agency.description":
-    "Thiết lập đối tác và chiến lược, bàn giao, khách hàng và tăng trưởng, lập hóa đơn và vận hành, phân quyền đối tác và trưởng nhóm, kỹ năng SOW và báo cáo, duyệt dự án và mẫu bàn giao. Ổ đĩa chung “Chính sách” có quy định SOW, bảo mật và lập hóa đơn. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Thiết lập đối tác và chiến lược, bàn giao, khách hàng và tăng trưởng, lập hóa đơn và vận hành, phân quyền đối tác và trưởng nhóm, kỹ năng SOW và báo cáo, duyệt dự án và mẫu bàn giao. Bộ nhớ dùng chung “Chính sách” có quy định SOW, bảo mật và lập hóa đơn. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "consulting-agency.audience": "Đơn vị tư vấn quản trị, đại lý và công ty tư vấn khách hàng",
   "consulting-agency.department.cons-partners": "Đối tác và chiến lược",
   "consulting-agency.department.cons-delivery": "Bàn giao cho khách hàng",
@@ -359,12 +359,12 @@ export default {
   "consulting-agency.policy.sow-delivery-standard.summary":
     "Thành phần SOW, nghiệm thu mốc, thay đổi phạm vi và quản trị khách hàng hằng tuần.",
   "consulting-agency.policy.sow-delivery-standard.body":
-    "# Tiêu chuẩn bàn giao dự án và SOW\n\n## 1. Bắt buộc SOW\n- Không làm việc tính phí trước khi hai bên ký mô tả công việc (SOW) nêu sản phẩm, tiêu chí nghiệm thu, giả định, mốc thanh toán và phần loại trừ.\n- Giảm giá niêm yết trên 15% hoặc phí cố định trên 50.000 USD cần đối tác phụ trách ký trước khi gửi khách.\n\n## 2. Nhịp độ và phạm vi\n- Mỗi thứ Sáu gửi khách báo cáo viết về mốc đã đạt, rủi ro và mục RAID, phần phụ thuộc khách hàng.\n- Bổ sung đáng kể cần lệnh thay đổi bằng văn bản do người bảo trợ phía khách ký trước khi làm.\n\n## 3. Kết thúc\n- Lưu sản phẩm cuối, nghiệm thu có chữ ký khách hàng và bài học ẩn danh trong 5 ngày làm việc từ khi đóng.",
+    "# Tiêu chuẩn bàn giao dự án và SOW\n\n## 1. Bắt buộc SOW\n- Không làm việc tính phí trước khi hai bên ký mô tả công việc (SOW) nêu sản phẩm, tiêu chí nghiệm thu, giả định, mốc thanh toán và phần loại trừ.\n- Giảm giá niêm yết trên 15% hoặc phí cố định trên 50.000 USD cần đối tác phụ trách ký trước khi gửi khách.\n\n## 2. Nhịp độ và phạm vi\n- Mỗi thứ Sáu gửi khách báo cáo viết về mốc đã đạt, rủi ro và mục RAID, phần phụ thuộc khách hàng.\n- Bổ sung đáng kể cần lệnh thay đổi bằng văn bản do người bảo trợ phía khách ký trước khi làm.\n\n## 3. Kết thúc\n- Lưu sản phẩm cuối, nghiệm thu có chữ ký khách hàng và bài học ẩn danh trong vòng 5 ngày làm việc kể từ khi đóng dự án.",
   "consulting-agency.policy.client-confidentiality-policy.title": "Chính sách bảo mật khách hàng và kiểm tra xung đột",
   "consulting-agency.policy.client-confidentiality-policy.summary":
     "Kiểm tra trước hợp tác, rào chắn đạo đức, chia sẻ cách ly và kiểm soát NDA.",
   "consulting-agency.policy.client-confidentiality-policy.body":
-    "# Chính sách bảo mật khách hàng và kiểm tra xung đột\n\n## 1. Kiểm tra bắt buộc\n- Kiểm tra xung đột toàn công ty trước khi nhận ủy nhiệm hoặc truy cập dữ liệu đối thủ.\n- Nếu xung đột được phép cần tách biệt, nhóm lập hóa đơn và vận hành lập rào chắn rõ ràng, chỉ người đã duyệt được vào thư mục Drive và không gian trò chuyện.\n\n## 2. Xử lý thông tin\n- Giữ tài liệu mỗi khách trong thư mục dự án riêng. Không dùng lại trang chiếu hay bảng tính nhận diện khách cho khách khác.\n- Ẩn danh dữ liệu đối chuẩn trước khi lưu mẫu vào thư viện kiến thức nội bộ.",
+    "# Chính sách bảo mật khách hàng và kiểm tra xung đột\n\n## 1. Kiểm tra bắt buộc\n- Kiểm tra xung đột toàn công ty trước khi nhận ủy nhiệm hoặc truy cập dữ liệu đối thủ.\n- Nếu xung đột được phép cần tách biệt, nhóm lập hóa đơn và vận hành lập rào chắn rõ ràng, chỉ người đã duyệt được vào thư mục Drive và không gian trò chuyện.\n\n## 2. Xử lý thông tin\n- Giữ tài liệu mỗi khách trong thư mục dự án riêng. Không dùng lại trang trình bày hay bảng tính có thông tin nhận diện khách hàng này cho khách hàng khác.\n- Ẩn danh dữ liệu đối chuẩn trước khi lưu mẫu vào thư viện kiến thức nội bộ.",
   "consulting-agency.policy.consulting-time-billing-guide.title": "Chính sách ghi giờ, hiệu suất sử dụng và tính phí",
   "consulting-agency.policy.consulting-time-billing-guide.summary":
     "Hạn tuần, mã tính phí và nội bộ, chi phí chuyển tiếp và chu kỳ hóa đơn.",
@@ -384,7 +384,7 @@ export default {
   "marketing-brand.tagline":
     "Hướng dẫn thương hiệu, ngân sách chiến dịch, duyệt truyền thông đối ngoại và theo dõi ROI.",
   "marketing-brand.description":
-    "Thiết lập thương hiệu và sáng tạo, tạo nhu cầu, nội dung và PR, vận hành tiếp thị, giám đốc thương hiệu và trưởng chiến dịch, kỹ năng lập đề cương và phân tích cạnh tranh, duyệt ngân sách và công bố cùng mẫu ra mắt. Ổ đĩa chung “Chính sách” quy định thương hiệu, PR và chi tiêu. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Thiết lập thương hiệu và sáng tạo, tạo nhu cầu, nội dung và PR, vận hành tiếp thị, giám đốc thương hiệu và trưởng chiến dịch, kỹ năng lập đề cương và phân tích cạnh tranh, duyệt ngân sách và công bố cùng mẫu ra mắt. Bộ nhớ dùng chung “Chính sách” quy định thương hiệu, PR và chi tiêu. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "marketing-brand.audience": "Tiếp thị thương hiệu, tạo nhu cầu và studio sáng tạo",
   "marketing-brand.department.mkt-brand": "Thương hiệu và sáng tạo",
   "marketing-brand.department.mkt-demand": "Tạo nhu cầu",
@@ -400,12 +400,12 @@ export default {
   "marketing-brand.policy.brand-identity-guidelines.summary":
     "Logo, mã kiểu chữ và bảng màu, giọng văn và tương phản dễ tiếp cận.",
   "marketing-brand.policy.brand-identity-guidelines.body":
-    "# Hướng dẫn nhận diện và giọng điệu thương hiệu\n\n## 1. Tiêu chuẩn hình ảnh\n- Luôn lấy logo SVG, mã màu và trang chiếu cái đã duyệt từ thư mục thương hiệu. Không kéo giãn, đổi màu hay tạo lại nhãn hiệu.\n- Duy trì tương phản chữ WCAG AA (ít nhất 4,5:1) trên trang đích, biểu ngữ sự kiện và hình mạng xã hội.\n\n## 2. Giọng văn và thông điệp\n- Viết rõ, cụ thể và tôn trọng. Mở đầu bằng kết quả khách hàng, tránh thổi phồng và từ tuyệt đối.\n- Mỗi tuyên bố định lượng cần dẫn chuẩn đã xác minh hoặc dữ liệu nội bộ có ngày.",
+    "# Hướng dẫn nhận diện và giọng điệu thương hiệu\n\n## 1. Tiêu chuẩn hình ảnh\n- Luôn lấy logo SVG, mã màu và trang trình bày mẫu đã duyệt từ thư mục thương hiệu. Không kéo giãn, đổi màu hay vẽ lại logo.\n- Duy trì tương phản chữ WCAG AA (ít nhất 4,5:1) trên trang đích, biểu ngữ sự kiện và hình mạng xã hội.\n\n## 2. Giọng văn và thông điệp\n- Viết rõ, cụ thể và tôn trọng. Mở đầu bằng kết quả khách hàng, tránh thổi phồng và từ tuyệt đối.\n- Mỗi tuyên bố định lượng cần dẫn chuẩn đã xác minh hoặc dữ liệu nội bộ có ghi ngày tháng.",
   "marketing-brand.policy.external-pr-social-policy.title": "Chính sách quan hệ công chúng và mạng xã hội",
   "marketing-brand.policy.external-pr-social-policy.summary":
     "Quy tắc phát ngôn, quyền dùng logo khách, duyệt thông cáo và giao tiếp khủng hoảng.",
   "marketing-brand.policy.external-pr-social-policy.body":
-    "# Chính sách quan hệ công chúng và mạng xã hội\n\n## 1. Công bố và dẫn khách hàng\n- Giám đốc thương hiệu, pháp chế và sản phẩm kiểm chứng thông cáo, thông tin cho nhà phân tích và thông báo sản phẩm cấp 1 trước khi đăng.\n- Không đăng tên, trích dẫn hay logo khách nếu chưa lưu chấp thuận bằng văn bản trên Drive.\n\n## 2. Khủng hoảng và câu hỏi nhạy cảm\n- Chuyển yêu cầu bất ngờ từ báo chí và tuyên bố công khai về sự cố đến nội dung và PR. Không suy đoán trên mạng về gián đoạn đang diễn ra hoặc dự báo tài chính.",
+    "# Chính sách quan hệ công chúng và mạng xã hội\n\n## 1. Công bố và dẫn khách hàng\n- Giám đốc thương hiệu, pháp chế và sản phẩm kiểm chứng thông cáo, thông tin cho nhà phân tích và thông báo sản phẩm cấp 1 trước khi đăng.\n- Không đăng tên, trích dẫn hay logo khách nếu chưa lưu chấp thuận bằng văn bản trên Drive.\n\n## 2. Khủng hoảng và câu hỏi nhạy cảm\n- Chuyển yêu cầu bất ngờ từ báo chí và tuyên bố công khai về sự cố đến nhóm Nội dung và PR. Không suy đoán trên mạng về gián đoạn đang diễn ra hoặc dự báo tài chính.",
   "marketing-brand.policy.marketing-spend-attribution.title": "Quản trị ngân sách và phân bổ đóng góp chiến dịch",
   "marketing-brand.policy.marketing-spend-attribution.summary":
     "Tên UTM, mục tiêu KPI trước mở, kiểm tra nhịp chi và rà soát ROI.",
@@ -424,7 +424,7 @@ export default {
   "logistics-supply.name": "Logistics và chuỗi cung ứng",
   "logistics-supply.tagline": "Quy trình kho, SLA của đơn vị vận chuyển, kiểm soát hải quan và duyệt cước.",
   "logistics-supply.description":
-    "Thiết lập kho, đội xe và điều phối, mua sắm và hải quan, kế hoạch tồn kho, giám đốc chuỗi cung ứng và giám sát kho, kỹ năng chuyển cấp và SLA, duyệt cước và mẫu điều phối. Ổ đĩa chung “Chính sách” có quy trình nhận hàng, SLA vận chuyển và hải quan. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Thiết lập kho, đội xe và điều phối, mua sắm và hải quan, kế hoạch tồn kho, giám đốc chuỗi cung ứng và giám sát kho, kỹ năng chuyển cấp và SLA, duyệt cước và mẫu điều phối. Bộ nhớ dùng chung “Chính sách” có quy trình nhận hàng, SLA vận chuyển và hải quan. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "logistics-supply.audience": "Kho 3PL, đơn vị vận tải và mạng lưới phân phối",
   "logistics-supply.department.log-warehouse": "Vận hành kho",
   "logistics-supply.department.log-fleet": "Đội xe và điều phối",
@@ -440,7 +440,7 @@ export default {
   "logistics-supply.policy.warehouse-safety-receiving-sop.summary":
     "Lối xe nâng, chèn bánh tại bến, kiểm đếm và hư hỏng, SLA cất hàng.",
   "logistics-supply.policy.warehouse-safety-receiving-sop.body":
-    "# SOP an toàn kho và nhận hàng\n\n## 1. Bến và xe nâng\n- Chèn bánh rơ moóc và xác minh khóa bến đã gài trước khi xe nâng vào công-ten-nơ.\n- Bắt buộc áo phản quang và giày bảo hộ. Người đi bộ trong lối đánh dấu.\n\n## 2. Nhận hàng và sai lệch\n- Đối chiếu số niêm phong, số pa-lét và tình trạng thùng với vận đơn (BoL) trước ký.\n- Chụp thiếu hụt hoặc hư hỏng thấy rõ tại bến, ghi vào bằng chứng giao (PoD) và mở phiếu sai lệch trong 2 giờ.\n- Hoàn tất quét WMS và cất hàng trong 8 giờ làm việc từ khi nhận.",
+    "# SOP an toàn kho và nhận hàng\n\n## 1. Bến và xe nâng\n- Chèn bánh rơ moóc và xác minh khóa bến đã gài trước khi xe nâng vào công-ten-nơ.\n- Bắt buộc áo phản quang và giày bảo hộ. Người đi bộ trong lối đánh dấu.\n\n## 2. Nhận hàng và sai lệch\n- Đối chiếu số niêm phong, số pa-lét và tình trạng thùng với vận đơn (BoL) trước khi ký.\n- Chụp thiếu hụt hoặc hư hỏng thấy rõ tại bến, ghi vào bằng chứng giao (PoD) và mở phiếu sai lệch trong 2 giờ.\n- Hoàn tất quét WMS và cất hàng trong 8 giờ làm việc từ khi nhận.",
   "logistics-supply.policy.carrier-sla-claims-policy.title": "Chính sách SLA vận chuyển và khiếu nại hàng hóa",
   "logistics-supply.policy.carrier-sla-claims-policy.summary":
     "Mục tiêu đúng hạn, cảnh báo nhiệt độ và chuỗi bàn giao, hạn khiếu nại, đánh giá hãng.",
@@ -465,7 +465,7 @@ export default {
   "construction-engineering.tagline":
     "An toàn HSE tại công trường, kiểm soát chi phí BOQ, lệnh thay đổi và đảm bảo chất lượng nhà thầu phụ.",
   "construction-engineering.description":
-    "Thiết lập công trường, đo bóc và chi phí, HSE và chất lượng, thầu phụ và mua sắm, vai trò giám đốc dự án, HSE, QS, kỹ năng báo cáo và VO, duyệt thay đổi và thanh toán, mẫu BOQ và kiểm tra. Ổ đĩa chung “Chính sách” lưu sổ tay HSE, thay đổi và chất lượng. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Thiết lập công trường, đo bóc và chi phí, HSE và chất lượng, thầu phụ và mua sắm, vai trò giám đốc dự án, HSE, QS, kỹ năng báo cáo và VO, duyệt thay đổi và thanh toán, mẫu BOQ và kiểm tra. Bộ nhớ dùng chung “Chính sách” lưu sổ tay HSE, thay đổi và chất lượng. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "construction-engineering.audience": "Tổng thầu, công ty EPC và đội kỹ thuật dân dụng",
   "construction-engineering.department.con-site": "Vận hành công trường",
   "construction-engineering.department.con-qs": "Đo bóc khối lượng và tính chi phí",
@@ -489,7 +489,7 @@ export default {
   "construction-engineering.policy.variation-order-policy.summary":
     "Chỉ thị viết, định giá chi phí và tiến độ 7 ngày, xác minh QS và chứng nhận thanh toán.",
   "construction-engineering.policy.variation-order-policy.body":
-    "# Chính sách lệnh thay đổi và kiểm soát thay đổi\n\n## 1. Không thay đổi bằng lời\n- Không thi công ngoài hợp đồng nếu thiếu chỉ thị bằng văn bản của kỹ sư hoặc lệnh an toàn khẩn cấp.\n- Nộp chi phí sơ bộ và tác động đường găng trong 7 ngày theo lịch từ chỉ thị.\n\n## 2. Định giá và chứng nhận\n- Trưởng dự toán định giá từng lệnh (VO) ưu tiên đơn giá BOQ hợp đồng hoặc lập đơn giá mới minh bạch từ 3 báo giá.\n- Lệnh và chứng nhận thanh toán tạm thời (IPC) trên 25.000 USD cần giám đốc dự án duyệt trước khi gửi khách hoặc thầu phụ.",
+    "# Chính sách lệnh thay đổi và kiểm soát thay đổi\n\n## 1. Không thay đổi bằng lời\n- Không thi công ngoài hợp đồng nếu thiếu chỉ thị bằng văn bản của kỹ sư hoặc lệnh an toàn khẩn cấp.\n- Nộp chi phí sơ bộ và tác động đường găng trong 7 ngày theo lịch kể từ ngày có chỉ thị.\n\n## 2. Định giá và chứng nhận\n- Trưởng dự toán định giá từng lệnh (VO) ưu tiên đơn giá BOQ hợp đồng hoặc lập đơn giá mới minh bạch từ 3 báo giá.\n- Lệnh và chứng nhận thanh toán tạm thời (IPC) trên 25.000 USD cần giám đốc dự án duyệt trước khi gửi khách hoặc thầu phụ.",
   "construction-engineering.policy.subcontractor-qa-handover.title":
     "Tiêu chuẩn năng lực nhà thầu phụ và kiểm tra chất lượng",
   "construction-engineering.policy.subcontractor-qa-handover.summary":
@@ -510,7 +510,7 @@ export default {
   "healthcare-clinic.tagline":
     "Quyền riêng tư của bệnh nhân, quy trình chất lượng lâm sàng, yêu cầu dược phẩm và lịch trực.",
   "healthcare-clinic.description":
-    "Thiết lập vận hành lâm sàng, điều dưỡng, hồ sơ và quyền riêng tư, dược và vật tư, vai trò giám đốc y khoa, vận hành và bảo mật, kỹ năng bàn giao và FAQ, duyệt vật tư, sự cố cùng mẫu lịch trực và tiếp nhận. Ổ đĩa chung “Chính sách” có quy định về quyền riêng tư, tiệt trùng và chuỗi lạnh. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Thiết lập vận hành lâm sàng, điều dưỡng, hồ sơ và quyền riêng tư, dược và vật tư, vai trò giám đốc y khoa, vận hành và bảo mật, kỹ năng bàn giao và FAQ, duyệt vật tư, sự cố cùng mẫu lịch trực và tiếp nhận. Bộ nhớ dùng chung “Chính sách” có quy định về quyền riêng tư, tiệt trùng và chuỗi lạnh. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "healthcare-clinic.audience": "Phòng khám ngoại trú, nhóm y khoa và cơ sở chăm sóc sức khỏe",
   "healthcare-clinic.department.hc-clinical": "Vận hành lâm sàng",
   "healthcare-clinic.department.hc-nursing": "Điều dưỡng và chăm sóc bệnh nhân",
@@ -529,7 +529,7 @@ export default {
   "healthcare-clinic.policy.patient-privacy-policy.summary":
     "Truy cập tối thiểu, xác minh danh tính, khử định danh và báo vi phạm.",
   "healthcare-clinic.policy.patient-privacy-policy.body":
-    "# Chính sách riêng tư bệnh nhân và xử lý hồ sơ\n\n## 1. Truy cập tối thiểu\n- Chỉ truy cập để điều trị hiện tại, lập hóa đơn hoặc kiểm toán chất lượng được phép. Không tra người nhà, đồng nghiệp hay bệnh nhân chưa giao.\n- Xác minh họ tên và ngày sinh trước khi trả kết quả hoặc sửa liên hệ.\n\n## 2. Trao đổi an toàn và vi phạm\n- Không đưa thông tin nhận dạng (PHI) vào trò chuyện chung, thiết bị cá nhân chưa mã hóa hoặc lời nhắc AI ngoài.\n- Báo gửi nhầm, mất hồ sơ hoặc truy cập trái phép cho cán bộ tuân thủ riêng tư trong 2 giờ.",
+    "# Chính sách riêng tư bệnh nhân và xử lý hồ sơ\n\n## 1. Truy cập tối thiểu\n- Chỉ truy cập để điều trị hiện tại, lập hóa đơn hoặc kiểm toán chất lượng được phép. Không tra người nhà, đồng nghiệp hay bệnh nhân chưa giao.\n- Xác minh họ tên và ngày sinh trước khi trả kết quả hoặc sửa liên hệ.\n\n## 2. Trao đổi an toàn và vi phạm\n- Không đưa thông tin nhận dạng (PHI) vào trò chuyện chung, thiết bị cá nhân chưa mã hóa hoặc lời nhắc AI ngoài.\n- Báo gửi nhầm, mất hồ sơ hoặc truy cập trái phép cho cán bộ tuân thủ quyền riêng tư trong 2 giờ.",
   "healthcare-clinic.policy.clinical-sterilization-sop.title": "SOP chất lượng lâm sàng và tiệt khuẩn",
   "healthcare-clinic.policy.clinical-sterilization-sop.summary":
     "Vệ sinh tay, chuyển lượt khám, thử bào tử nồi hấp, vật sắc nhọn và nhật ký kiểm tra.",
@@ -550,11 +550,11 @@ export default {
   "healthcare-clinic.skill.patient-faq-draft.description":
     "Dùng để viết hướng dẫn chuẩn bị khám, giờ phòng khám hoặc câu hỏi thường gặp khi tiếp nhận bằng lời dễ hiểu.",
   "healthcare-clinic.skill.patient-faq-draft.instructions":
-    "Viết hướng dẫn rõ ràng, dễ hiểu, đồng cảm về chuẩn bị trước khi khám, đồ cần mang, đăng ký và dự kiến chờ, thanh toán và bảo hiểm cơ bản, khi nào cần khám khẩn cấp. Nhắc rằng chỉ dẫn lâm sàng cần giám đốc y khoa duyệt trước khi phát hành.",
+    "Viết hướng dẫn rõ ràng, dễ hiểu, đồng cảm về chuẩn bị trước khi khám, đồ cần mang, đăng ký và thời gian chờ dự kiến, thanh toán và bảo hiểm cơ bản, khi nào cần khám khẩn cấp. Nhắc rằng chỉ dẫn lâm sàng cần giám đốc y khoa duyệt trước khi phát hành.",
   "education-training.name": "Cơ sở giáo dục và đào tạo",
   "education-training.tagline": "Tiêu chuẩn học thuật, theo dõi tuyển sinh, thiết kế đề cương và vận hành khóa học.",
   "education-training.description":
-    "Thiết lập chương trình và giảng viên, tuyển sinh và ghi danh, hỗ trợ học viên và vận hành cơ sở, vai trò trưởng khoa, tuyển sinh và điều phối, kỹ năng đề cương và quản lý khóa, duyệt mở lớp và hoàn phí, mẫu ghi danh và thiết kế. Ổ đĩa chung “Chính sách” quy định chấm điểm, ứng xử, hoàn phí và tiêu chuẩn khóa học. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
+    "Thiết lập chương trình và giảng viên, tuyển sinh và ghi danh, hỗ trợ học viên và vận hành cơ sở, vai trò trưởng khoa, tuyển sinh và điều phối, kỹ năng đề cương và quản lý khóa, duyệt mở lớp và hoàn phí, mẫu ghi danh và thiết kế. Bộ nhớ dùng chung “Chính sách” quy định chấm điểm, ứng xử, hoàn phí và tiêu chuẩn khóa học. Chính sách, mẫu và tiêu chuẩn ở chế độ chỉ đọc cho mọi thành viên, có kiểm soát xuất bản.",
   "education-training.audience": "Trường học, học viện doanh nghiệp và cơ sở đào tạo nghề",
   "education-training.department.edu-faculty": "Chương trình và giảng viên",
   "education-training.department.edu-admissions": "Tuyển sinh và ghi danh",
@@ -589,7 +589,7 @@ export default {
     "Dùng để thiết kế đề cương khóa học hoặc kế hoạch bài giảng tuần theo mục tiêu học tập.",
   "education-training.skill.syllabus-lesson-outline.instructions":
     "Soạn đề cương gồm hồ sơ người học và điều kiện tiên quyết, kết quả đo được, lịch từng học phần (chủ đề, hoạt động, số giờ dự kiến), đánh giá và tiêu chí chấm điểm, tài liệu đọc và công cụ bắt buộc.",
-  "education-training.skill.cohort-progress-digest.name": "Tóm tắt tiến độ khóa học viên",
+  "education-training.skill.cohort-progress-digest.name": "Tổng hợp tiến độ học viên",
   "education-training.skill.cohort-progress-digest.description":
     "Dùng để tổng hợp chuyên cần, mức hoàn thành bài tập và học viên có nguy cơ tụt lại trong khóa.",
   "education-training.skill.cohort-progress-digest.instructions":
@@ -597,7 +597,7 @@ export default {
   "simulated-company.name": "Bản minh họa đầy đủ Northstar Meridian",
   "simulated-company.tagline": "Hai ngày cho một lần gia hạn. Bộ phận tài chính có nên xuất hóa đơn 13.750 USD không?",
   "simulated-company.description":
-    "Cùng kinh doanh so sánh đơn hàng và phụ lục, kiểm tra dự báo với tài chính và xem lại ngày ra mắt với kỹ thuật. Mẫu gồm bản ghi nhớ, bảng tính có công thức và sáu trang trình bày. Ổ đĩa chung tùy chọn “Chính sách” có kiểm soát xuất bản.",
+    "Cùng bộ phận kinh doanh so sánh đơn hàng và phụ lục, kiểm tra dự báo với tài chính và rà soát ngày ra mắt với kỹ thuật. Bộ mẫu gồm bản ghi nhớ, bảng tính có công thức và sáu trang trình bày. Có tùy chọn Bộ nhớ dùng chung “Chính sách” với chế độ kiểm soát xuất bản.",
   "simulated-company.audience": "Minh họa sản phẩm, đào tạo và môi trường thử nghiệm đánh giá AI",
   "simulated-company.department.sim-dept-sales": "Kinh doanh",
   "simulated-company.department.sim-dept-finance": "Tài chính",
@@ -629,7 +629,7 @@ export default {
   "simulated-company.policy.sim-doc-remote-security.summary":
     "Quy tắc ra quyết định không đồng bộ, yêu cầu cơ bản về MFA, phạm vi sử dụng dữ liệu khách hàng và báo cáo sự cố trong 2 giờ.",
   "simulated-company.policy.sim-doc-remote-security.body":
-    "# Sổ tay làm việc từ xa và an toàn thông tin của Northstar Meridian\n\n## 1. Ưu tiên cộng tác bằng văn bản\n- Ghi lại quyết định giữa các nhóm trong tài liệu Drive dùng chung, nêu tên một người chịu trách nhiệm và ngày có hiệu lực.\n\n## 2. An toàn và phạm vi sử dụng dữ liệu\n- Bật MFA trên mọi tài khoản công việc và chỉ lưu hợp đồng khách hàng trong ổ đĩa được quản lý của không gian làm việc.\n- Báo cáo sự cố bảo mật đáng ngờ hoặc việc mất thiết bị trong vòng 2 giờ.",
+    "# Sổ tay làm việc từ xa và an toàn thông tin của Northstar Meridian\n\n## 1. Ưu tiên cộng tác bằng văn bản\n- Ghi lại quyết định giữa các nhóm trong tài liệu Drive dùng chung, nêu tên một người chịu trách nhiệm và ngày có hiệu lực.\n\n## 2. An toàn và phạm vi sử dụng dữ liệu\n- Bật MFA trên mọi tài khoản công việc và chỉ lưu hợp đồng khách hàng trong Drive được quản lý của không gian làm việc.\n- Báo cáo sự cố bảo mật đáng ngờ hoặc việc mất thiết bị trong vòng 2 giờ.",
   "simulated-company.skill.northstar-expense-prereview.name": "Sơ duyệt chi phí Northstar",
   "simulated-company.skill.northstar-expense-prereview.description":
     "Dùng để sơ duyệt yêu cầu hoàn chi của Northstar Meridian theo hạn mức công tác và chi phí công ty.",
@@ -1022,428 +1022,431 @@ export default {
   "team.briefing.quoted": "Đã nhận báo giá từ {vendor}",
   "team.briefing.title": "Dịch các trang trình bày của “{title}”",
   "team.briefing.terms":
-    "Báo giá bao gồm cả sáu trang trình bày và ghi chú của người thuyết trình. Hãy đối chiếu các số liệu với sổ làm việc trước khi gửi bản dịch.",
+    "Báo giá bao gồm cả sáu trang trình bày và ghi chú của người thuyết trình. Hãy đối chiếu các số liệu với bảng tính trước khi gửi bản dịch.",
   "small-team.decision.title": "Sáu lời mời đang chờ xử lý",
   "small-team.decision.question":
     "Sáu nhóm cần hỗ trợ gửi lời mời. Buổi hướng dẫn đầu tiên chỉ đủ chỗ cho ba nhóm. Nên ưu tiên nhóm nào?",
   "small-team.decision.options.0": "Ba nhóm hết hạn dùng thử tối nay",
-  "small-team.decision.options.1": "Ba đội có cộng tác viên trực tuyến",
+  "small-team.decision.options.1": "Ba nhóm có cộng tác viên trực tuyến",
   "small-team.decision.finding":
     "Ba thư mời bị trả lại. Ba thư còn lại đã đến nơi nhưng các cộng tác viên lại mở không gian làm việc cá nhân.",
   "small-team.decision.arguments.0":
-    "Tôi có địa chỉ email mới. Ngày mai ba đội này sẽ mất quyền truy cập vào không gian làm việc thử nghiệm của họ.",
+    "Tôi có địa chỉ email mới. Ngày mai ba nhóm này sẽ mất quyền truy cập vào không gian làm việc thử nghiệm của họ.",
   "small-team.decision.arguments.1":
     "Bây giờ tôi có thể gọi cho ba cộng tác viên còn lại và tìm hiểu xem khi nào họ mất quyền truy cập vào tệp được chia sẻ.",
   "small-team.decision.check":
     "Nhận được lời mời chỉ là bước đầu tiên. Tôi sẽ kiểm tra chỉnh sửa của người thứ hai trong lịch sử phiên bản.",
   "small-team.decision.steps.0": "Theo dõi sáu liên kết lời mời",
-  "small-team.decision.steps.1": "Đặt thứ tự cho cả hai phiên",
+  "small-team.decision.steps.1": "Sắp xếp thứ tự cho cả hai buổi",
   "small-team.decision.steps.2": "Xác minh chỉnh sửa của sáu cộng tác viên",
   "small-team.decision.service": "Hỗ trợ trực tiếp cho buổi đào tạo thứ hai",
   "small-team.decision.terms":
-    "Huấn luyện viên có thể phụ trách nhóm thứ hai tối nay. Chỉ trả tiền cho các đội tham dự.",
+    "Huấn luyện viên có thể phụ trách nhóm thứ hai tối nay. Chỉ tính phí cho các nhóm tham dự.",
   "small-team.portfolio.inbox": "Nhóm giới thiệu khách hàng",
   "small-team.portfolio.blocked.title": "Atlas · Nhập danh bạ",
   "small-team.portfolio.blocked.update":
-    "Chúng tôi đã nhập 980 trong số 1.000 địa chỉ liên hệ. 20 người cuối cùng chia sẻ một địa chỉ email.",
+    "Chúng tôi đã nhập 980 trong số 1.000 địa chỉ liên hệ. 20 người cuối cùng dùng chung một địa chỉ email.",
   "small-team.portfolio.blocked.reply":
-    "Đây là những chi nhánh của cùng một công ty. Chúng tôi có thể sử dụng số cửa hàng để giữ cả hai tên liên lạc không?",
-  "small-team.portfolio.blocked.steps.0": "Chạy thử nghiệm nhập",
+    "Đây là các chi nhánh của cùng một công ty. Chúng tôi có thể dùng mã cửa hàng để giữ lại cả hai liên hệ không?",
+  "small-team.portfolio.blocked.steps.0": "Chạy thử nhập dữ liệu",
   "small-team.portfolio.blocked.steps.1": "Ghép 20 hồ sơ chi nhánh",
-  "small-team.portfolio.blocked.steps.2": "Xác minh tất cả 1000 liên hệ",
-  "small-team.portfolio.trial.title": "Hướng dẫn thiết lập tự phục vụ",
+  "small-team.portfolio.blocked.steps.2": "Xác minh tất cả 1.000 liên hệ",
+  "small-team.portfolio.trial.title": "Hướng dẫn tự thiết lập",
   "small-team.portfolio.trial.update":
     "Tám trong số mười người thử nghiệm đã thiết lập xong mà không gọi cho chúng tôi. Tuần trước chỉ có ba người làm được.",
   "small-team.portfolio.trial.reply":
     "Hai người gọi đều đang dùng di động. Tôi đã ghi lại bước còn thiếu trên điện thoại.",
   "small-team.portfolio.trial.steps.0": "Ghi lại năm phút thiết lập đầu tiên",
   "small-team.portfolio.trial.steps.1": "Xem mười lần chạy thử",
-  "small-team.portfolio.trial.steps.2": "Xuất bản hướng dẫn cài đặt cho điện thoại",
+  "small-team.portfolio.trial.steps.2": "Xuất bản hướng dẫn thiết lập trên điện thoại",
   "finance.decision.title": "S-418 · Chênh lệch chưa rõ nguyên nhân",
   "finance.decision.question":
     "Sau khi đối chiếu S-418, chúng ta vẫn còn chênh lệch 700 USD. Chúng ta nên yêu cầu tài liệu nào trước tiên?",
   "finance.decision.options.0": "Xác nhận của ngân hàng về bảng lương · 500 USD",
   "finance.decision.options.1": "Chi tiết đợt hoàn tiền · 200 USD",
   "finance.decision.finding":
-    "Tôi đã kiểm tra bản sao kê ngân hàng thứ hai. Biên chế bị thiếu 500 USD và số tiền hoàn lại vượt quá tổng số 200 USD. Chúng ta phải điều tra cả hai sự khác biệt một cách riêng biệt.",
+    "Tôi đã kiểm tra bản sao kê ngân hàng thứ hai. Bảng lương bị thiếu 500 USD và khoản hoàn tiền vượt tổng đối soát 200 USD. Chúng ta phải kiểm tra riêng từng khoản chênh lệch này.",
   "finance.decision.arguments.0":
-    "Ngân hàng sẽ chấp nhận một yêu cầu cuối cùng trước buổi trưa. Sự chênh lệch về tiền lương lớn hơn.",
+    "Ngân hàng chỉ nhận thêm một yêu cầu cuối cùng trước buổi trưa. Khoản chênh lệch bảng lương lớn hơn.",
   "finance.decision.arguments.1":
-    "Nhà cung cấp hoàn tiền bắt đầu đợt mới vào buổi trưa. Chúng tôi vẫn có thể truy xuất số giao dịch ban đầu.",
-  "finance.decision.check": "Tôi sẽ đợi các tài liệu riêng biệt cho cả hai mục trước khi đóng tài khoản.",
-  "finance.decision.steps.0": "Cô lập hai tài khoản không trùng khớp",
-  "finance.decision.steps.1": "Quyết định tài liệu nào sẽ yêu cầu đầu tiên",
+    "Đơn vị xử lý hoàn tiền sẽ chạy đợt mới vào buổi trưa. Chúng ta vẫn có thể tra cứu mã giao dịch gốc.",
+  "finance.decision.check": "Tôi sẽ đợi chứng từ riêng cho cả hai khoản mục trước khi đóng tài khoản.",
+  "finance.decision.steps.0": "Tách riêng hai tài khoản chưa khớp",
+  "finance.decision.steps.1": "Chọn tài liệu cần yêu cầu trước",
   "finance.decision.steps.2": "Đối chiếu cả hai tài khoản cho đến khi chênh lệch bằng 0",
-  "finance.decision.service": "Xác nhận khẩn cấp của ngân hàng để trả lương",
+  "finance.decision.service": "Xác nhận khẩn của ngân hàng cho bảng lương",
   "finance.decision.terms":
-    "Ngân hàng chỉ tính phí nếu trả lại xác nhận bảng lương đã ký trước khi cắt. Bản sao tiêu chuẩn sẽ đến vào ngày mai.",
+    "Ngân hàng chỉ tính phí nếu gửi lại xác nhận bảng lương đã ký trước giờ chốt. Bản thông thường sẽ có vào ngày mai.",
   "finance.portfolio.inbox": "Nhóm đối chiếu tài khoản",
   "finance.portfolio.blocked.title": "Riverside · Thanh toán chưa phân bổ",
   "finance.portfolio.blocked.update":
-    "Ngân hàng đã nhận được 42000 USD từ Riverside. Thông báo thanh toán của họ chỉ liệt kê 36000 USD.",
+    "Ngân hàng đã nhận được 42.000 USD từ Riverside. Thông báo thanh toán của họ chỉ liệt kê 36.000 USD.",
   "finance.portfolio.blocked.reply":
-    "Khoản chênh lệch 6000 USD tương ứng với khoản tiền gửi. Đội ngũ bán hàng có thể nhận được đơn đặt hàng đã ký trước khi chúng tôi đóng tài khoản không?",
+    "Khoản chênh lệch 6.000 USD khớp với tiền đặt cọc. Bộ phận kinh doanh có thể lấy đơn đặt hàng đã ký trước khi chúng tôi khóa sổ không?",
   "finance.portfolio.blocked.steps.0": "Xác minh giao dịch ngân hàng",
-  "finance.portfolio.blocked.steps.1": "Lấy bằng chứng tiền gửi",
-  "finance.portfolio.blocked.steps.2": "Xóa tài khoản hồi hộp",
+  "finance.portfolio.blocked.steps.1": "Lấy chứng từ tiền đặt cọc",
+  "finance.portfolio.blocked.steps.2": "Tất toán tài khoản tạm treo",
   "finance.portfolio.trial.title": "Chốt sổ hàng tháng · Hóa đơn trùng lặp",
   "finance.portfolio.trial.update":
-    "Chúng tôi đã kiểm tra 320 hóa đơn và đánh dấu bảy cặp. Năm là biên lai được cấp lại.",
-  "finance.portfolio.trial.reply": "Tôi ghép hai cặp còn lại với yêu cầu ban đầu. Cả hai bản sao đều đang bị treo.",
-  "finance.portfolio.trial.steps.0": "Tải sổ đăng ký chi phí",
+    "Chúng tôi đã kiểm tra 320 hóa đơn và đánh dấu bảy cặp. Năm cặp là biên lai được cấp lại.",
+  "finance.portfolio.trial.reply":
+    "Tôi đã đối chiếu hai cặp còn lại với yêu cầu ban đầu. Cả hai bản trùng đều đang bị tạm giữ.",
+  "finance.portfolio.trial.steps.0": "Tải bảng kê chi phí",
   "finance.portfolio.trial.steps.1": "Theo dõi bảy cặp hóa đơn",
-  "finance.portfolio.trial.steps.2": "Phê duyệt danh sách các sai lệch",
-  "manufacturing.decision.title": "Lô 412 · Theo dõi số serial",
+  "finance.portfolio.trial.steps.2": "Phê duyệt danh sách ngoại lệ",
+  "manufacturing.decision.title": "Lô 412 · Theo dõi số sê-ri",
   "manufacturing.decision.question": "Lô 412 còn 18 phút nhưng sáu nhãn không quét được. Nên kiểm tra bằng cách nào?",
   "manufacturing.decision.options.0": "Hai người đối chiếu phiếu sản xuất · 15 phút",
   "manufacturing.decision.options.1": "Quét lại toàn bộ khay · 25 phút",
   "manufacturing.decision.finding":
-    "Với hai máy trạm, việc sửa chữa mất 162 trong số 180 phút. Sáu nhãn trên khay B3 đã mờ.",
+    "Với hai trạm kiểm tra, việc làm lại mất 162 trong số 180 phút. Sáu nhãn trên khay B3 bị mờ.",
   "manufacturing.decision.arguments.0":
-    "Chúng ta có thể đọc được số sê-ri được khắc. Hai người có thể kiểm tra chúng theo lệnh công việc và vẫn còn ba phút.",
+    "Chúng ta có thể đọc được số sê-ri được khắc. Hai người có thể kiểm tra chúng theo phiếu sản xuất và vẫn dư ba phút.",
   "manufacturing.decision.arguments.1":
-    "Một lần quét mới sẽ cho chúng ta một bản ghi cho mọi phần. Ca tiếp theo sẽ phải kết thúc trong bảy phút cuối cùng.",
-  "manufacturing.decision.check": "Không phát hành lô 412 cho đến khi nhóm chất lượng phê duyệt từng số sê-ri.",
-  "manufacturing.decision.steps.0": "Cô lập sáu nhãn không thể đọc được",
-  "manufacturing.decision.steps.1": "Chọn phương pháp theo dõi cho khay B3",
-  "manufacturing.decision.steps.2": "Lưu trữ danh sách số serial đã ký",
-  "manufacturing.decision.service": "Lô 412 · Cho thuê máy scan di động",
+    "Một lần quét mới sẽ cho chúng ta một bản ghi cho từng sản phẩm. Ca sau sẽ phải xử lý nốt bảy phút cuối.",
+  "manufacturing.decision.check": "Không xuất lô 412 cho đến khi bộ phận chất lượng duyệt từng số sê-ri.",
+  "manufacturing.decision.steps.0": "Tách riêng sáu nhãn không đọc được",
+  "manufacturing.decision.steps.1": "Chọn cách kiểm tra cho khay B3",
+  "manufacturing.decision.steps.2": "Lưu danh sách số sê-ri đã ký",
+  "manufacturing.decision.service": "Lô 412 · Thuê máy quét di động",
   "manufacturing.decision.terms":
-    "Máy quét di động có thể đọc toàn bộ khay trong 25 phút. Giá đã bao gồm báo số seri và bàn giao ca.",
+    "Máy quét di động có thể đọc toàn bộ khay trong 25 phút. Giá đã bao gồm báo cáo số sê-ri và bàn giao ca.",
   "manufacturing.portfolio.inbox": "Nhóm chất lượng và thiết bị",
   "manufacturing.portfolio.blocked.title": "Dây chuyền sản xuất 2 · Rung động trục chính",
   "manufacturing.portfolio.blocked.update":
     "Sau khi thay dụng cụ, độ rung tăng từ 2,1 lên 4,8 mm/s. Chúng tôi đã dừng dây chuyền sản xuất.",
   "manufacturing.portfolio.blocked.reply":
-    "Trục xoay dự phòng ở đây. Bảo trì có thể mang nhật ký rung động từ ca trước không?",
+    "Trục chính dự phòng đã có ở đây. Bộ phận bảo trì có thể mang nhật ký rung động của ca trước sang không?",
   "manufacturing.portfolio.blocked.steps.0": "Ghi lại độ rung tăng đột ngột",
-  "manufacturing.portfolio.blocked.steps.1": "So sánh cả hai ca với đội bảo trì",
-  "manufacturing.portfolio.blocked.steps.2": "Xin phép tiếp tục sản xuất",
+  "manufacturing.portfolio.blocked.steps.1": "Đối chiếu số liệu hai ca với bộ phận bảo trì",
+  "manufacturing.portfolio.blocked.steps.2": "Xin phê duyệt chạy lại dây chuyền",
   "manufacturing.portfolio.trial.title": "Nhà cung cấp thứ hai · Kiểm tra miếng đệm",
   "manufacturing.portfolio.trial.update":
-    "Tất cả 200 miếng đệm đều vượt qua bài kiểm tra rò rỉ. Chúng tôi đã sử dụng thiết bị kiểm tra giống như nhà cung cấp ban đầu.",
+    "Tất cả 200 miếng đệm đều đạt kiểm tra rò rỉ. Chúng tôi dùng đúng thiết bị kiểm tra như nhà cung cấp đầu tiên.",
   "manufacturing.portfolio.trial.reply":
-    "Tôi đánh dấu từng mẫu bằng số khoang khuôn. Người mua cần báo cáo đã ký trước khi đặt hàng thử nghiệm.",
-  "manufacturing.portfolio.trial.steps.0": "Xác nhận thiết bị thử nghiệm",
+    "Tôi đã đánh dấu từng mẫu theo số khoang khuôn. Bộ phận mua hàng cần báo cáo đã ký trước khi đặt lô thử nghiệm.",
+  "manufacturing.portfolio.trial.steps.0": "Xác nhận thiết bị kiểm tra",
   "manufacturing.portfolio.trial.steps.1": "Kiểm tra rò rỉ 200 mẫu",
   "manufacturing.portfolio.trial.steps.2": "Ký báo cáo lô thử nghiệm",
-  "engineering.decision.title": "Thanh toán · Kiểm tra với bộ đệm trống",
+  "engineering.decision.title": "Thanh toán · Kiểm tra với bộ nhớ đệm trống",
   "engineering.decision.question":
-    "Bản cập nhật giảm các lỗi bổ sung từ 320 xuống 40. Chúng tôi nên chạy thử nghiệm nào trong 15 phút tới?",
-  "engineering.decision.options.0": "Lặp lại khởi đầu nguội với 5% lưu lượng",
-  "engineering.decision.options.1": "Cô lập các yêu cầu lặp lại trên một bản sao riêng biệt",
+    "Bản cập nhật đã giảm các lỗi phát sinh từ 320 xuống 40. Chúng ta nên chạy thử nghiệm nào trong 15 phút tới?",
+  "engineering.decision.options.0": "Lặp lại khởi động nguội với 5% lưu lượng",
+  "engineering.decision.options.1": "Tách riêng các yêu cầu lặp lại trên một bản sao độc lập",
   "engineering.decision.finding":
-    "Thử nghiệm đã thành công với bộ đệm đầy đủ. Sau khi khởi động lại, khoản thanh toán đầu tiên thỉnh thoảng vẫn bị lỗi.",
+    "Kiểm thử thành công khi bộ nhớ đệm đã đầy. Sau khi khởi động lại, lượt thanh toán đầu tiên thỉnh thoảng vẫn lỗi.",
   "engineering.decision.arguments.0":
-    "Tôi có thể xóa bộ đệm thử nghiệm và phát lại các yêu cầu tương tự. Sau đó chúng ta có thể so sánh hai giai đoạn thử nghiệm.",
+    "Tôi có thể xóa bộ nhớ đệm thử nghiệm và chạy lại đúng các yêu cầu đó. Sau đó chúng ta có thể so sánh hai khoảng kiểm thử.",
   "engineering.decision.arguments.1":
-    "Các yêu cầu lặp lại có cùng một ID. Một bản sao riêng biệt sẽ cho chúng ta biết liệu chúng ta có đếm cùng một giỏ hàng hai lần hay không.",
+    "Các yêu cầu gửi lại dùng chung một ID. Một bản sao riêng biệt sẽ cho thấy hệ thống có tính trùng cùng một giỏ hàng hai lần hay không.",
   "engineering.decision.check":
-    "Chúng tôi sẽ duy trì lưu lượng truy cập ở mức 5% cho đến khi mọi điểm cuối vượt qua hai bài kiểm tra liên tiếp.",
+    "Chúng ta sẽ giữ lưu lượng ở mức 5% cho đến khi mọi điểm cuối vượt qua hai đợt kiểm tra liên tiếp.",
   "engineering.decision.steps.0": "Ghi lại lần thanh toán thất bại đầu tiên",
   "engineering.decision.steps.1": "Chọn môi trường thử nghiệm",
-  "engineering.decision.steps.2": "So sánh hai thử nghiệm thành công cho từng điểm cuối",
-  "engineering.decision.service": "Môi trường thử nghiệm biệt lập để thanh toán",
+  "engineering.decision.steps.2": "Đối chiếu hai lần chạy đạt yêu cầu cho từng điểm cuối",
+  "engineering.decision.service": "Môi trường thử nghiệm tách biệt cho phần thanh toán",
   "engineering.decision.terms":
-    "Giá bao gồm một bản sao dành riêng cho hai thử nghiệm với nhật ký ẩn danh. Chúng tôi xóa bản sao sau khi thử nghiệm.",
+    "Giá đã bao gồm một bản sao dùng riêng cho hai lần kiểm thử với nhật ký được ẩn danh. Chúng tôi sẽ xóa bản sao sau khi hoàn tất.",
   "engineering.portfolio.inbox": "Nhóm phát hành phần mềm",
   "engineering.portfolio.blocked.title": "Di động · Đồng bộ ngoại tuyến",
   "engineering.portfolio.blocked.update":
     "Hai trong số 50 bản chỉnh sửa ngoại tuyến xuất hiện hai lần sau khi tàu rời khỏi đường hầm.",
   "engineering.portfolio.blocked.reply":
-    "Cả hai chỉnh sửa đều được gửi lại trước khi có xác nhận đầu tiên. Chúng tôi có thể tái tạo độ trễ trên Android không?",
+    "Cả hai chỉnh sửa đều được gửi lại trước khi có xác nhận đầu tiên. Chúng ta có thể tái hiện độ trễ này trên Android không?",
   "engineering.portfolio.blocked.steps.0": "Ghi nhật ký khi kết nối lại",
-  "engineering.portfolio.blocked.steps.1": "Tái tạo xác nhận bị trì hoãn",
-  "engineering.portfolio.blocked.steps.2": "Xác minh một lần viết cho mỗi lần chỉnh sửa",
-  "engineering.portfolio.trial.title": "Xây dựng phần mềm · Thử nghiệm song song",
+  "engineering.portfolio.blocked.steps.1": "Tái hiện tình huống xác nhận bị trễ",
+  "engineering.portfolio.blocked.steps.2": "Xác minh mỗi chỉnh sửa chỉ ghi một lần",
+  "engineering.portfolio.trial.title": "Bản dựng · Chạy kiểm thử song song",
   "engineering.portfolio.trial.update":
-    "Sau khi chia nhỏ các bài kiểm tra, thời gian xây dựng trung bình giảm từ 18 phút xuống còn 11 phút sau 40 lần chạy.",
+    "Sau khi chia nhỏ các nhóm kiểm thử, thời gian dựng trung bình giảm từ 18 phút xuống 11 phút qua 40 lần chạy.",
   "engineering.portfolio.trial.reply":
-    "Tất cả bốn quá trình đều ở dưới mức giới hạn bộ nhớ. Tôi đã lưu nhật ký của bài kiểm tra chậm nhất.",
-  "engineering.portfolio.trial.steps.0": "Cân bằng các nhóm kiểm tra",
-  "engineering.portfolio.trial.steps.1": "Đo lường hiệu suất của 40 bản dựng",
-  "engineering.portfolio.trial.steps.2": "Triển khai hàng đợi xây dựng mới",
-  "sales-support.decision.title": "Bluepeak · Xác thực xuất",
+    "Cả bốn tiến trình đều dưới ngưỡng giới hạn bộ nhớ. Tôi đã lưu nhật ký của bài kiểm thử chậm nhất.",
+  "engineering.portfolio.trial.steps.0": "Cân bằng các nhóm kiểm thử",
+  "engineering.portfolio.trial.steps.1": "Đo hiệu năng của 40 bản dựng",
+  "engineering.portfolio.trial.steps.2": "Triển khai hàng đợi bản dựng mới",
+  "sales-support.decision.title": "Bluepeak · Xác thực xuất dữ liệu",
   "sales-support.decision.question":
-    "Bluepeak có thời gian để kiểm tra một lần trước khi xem xét 200 giấy phép. Bản xuất nào sẽ xác nhận bản sửa lỗi?",
-  "sales-support.decision.options.0": "Báo cáo ban đầu không thành công · 80000 hàng",
-  "sales-support.decision.options.1": "Tháng bận rộn nhất · 120000 hàng",
+    "Bluepeak chỉ đủ thời gian cho một lần kiểm tra trước buổi rà soát 200 giấy phép. Nên chạy bản xuất nào để xác nhận đã sửa lỗi?",
+  "sales-support.decision.options.0": "Báo cáo bị lỗi ban đầu · 80.000 hàng",
+  "sales-support.decision.options.1": "Tháng cao điểm nhất · 120.000 hàng",
   "sales-support.decision.finding":
-    "Việc xuất 80000 hàng hiện đã hoạt động. Khách hàng đã gửi một mẫu lớn hơn vào cuối tháng.",
+    "Bản xuất 80.000 hàng hiện đã chạy ổn. Khách hàng đã gửi một mẫu lớn hơn vào cuối tháng.",
   "sales-support.decision.arguments.0":
-    "Bộ phận mua hàng muốn có một bản so sánh có chữ ký với báo cáo sự cố ban đầu. Chúng ta có thể kiểm tra từng hàng riêng lẻ.",
+    "Bộ phận mua sắm muốn có bản đối chiếu có chữ ký với báo cáo lỗi ban đầu. Chúng ta có thể kiểm tra khớp từng hàng.",
   "sales-support.decision.arguments.1":
-    "Báo cáo hàng tháng tiếp theo sẽ lớn hơn. Tôi muốn tìm ra giới hạn trong một cuộc kiểm tra có giám sát trước khi khách hàng sử dụng nó.",
-  "sales-support.decision.check": "Tôi sẽ giữ xác suất gia hạn ở mức 40% cho đến khi khách hàng chấp thuận xuất khẩu.",
-  "sales-support.decision.steps.0": "Thu thập hai mẫu xuất khẩu",
-  "sales-support.decision.steps.1": "Thống nhất dữ liệu cho thử nghiệm chấp nhận",
+    "Báo cáo tháng tới sẽ còn lớn hơn nữa. Tôi muốn kiểm tra giới hạn trong một đợt chạy có giám sát trước khi khách hàng dùng thực tế.",
+  "sales-support.decision.check":
+    "Tôi sẽ giữ xác suất gia hạn ở mức 40% cho đến khi khách hàng nghiệm thu phần xuất dữ liệu.",
+  "sales-support.decision.steps.0": "Thu thập hai mẫu xuất dữ liệu",
+  "sales-support.decision.steps.1": "Thống nhất dữ liệu cho kiểm thử nghiệm thu",
   "sales-support.decision.steps.2": "Đính kèm kết quả đã ký vào hồ sơ gia hạn",
   "sales-support.decision.service": "Bluepeak · Kiểm tra tải có giám sát",
   "sales-support.decision.terms":
-    "Phòng thí nghiệm sẽ giám sát việc xuất 120000 hàng và xác nhận số lượng. Khách hàng vẫn phải ký biên bản nghiệm thu.",
-  "sales-support.portfolio.inbox": "Các vấn đề gia tăng của khách hàng",
+    "Đơn vị kiểm thử sẽ giám sát lần xuất 120.000 hàng và xác nhận số lượng. Khách hàng vẫn cần ký biên bản nghiệm thu.",
+  "sales-support.portfolio.inbox": "Vấn đề khách hàng chuyển cấp",
   "sales-support.portfolio.blocked.title": "Harbor · Nguy cơ mất hợp đồng gia hạn",
   "sales-support.portfolio.blocked.update":
-    "Harbor muốn hủy 40 giấy phép. Báo cáo sử dụng chưa tính cả hai văn phòng khu vực.",
+    "Harbor muốn hủy 40 giấy phép. Báo cáo sử dụng chưa tính số liệu của hai văn phòng khu vực.",
   "sales-support.portfolio.blocked.reply":
-    "Tôi tìm thấy 31 người dùng đang hoạt động ở đó. Chúng ta có thể đưa chúng vào trước cuộc gọi với người mua không?",
-  "sales-support.portfolio.blocked.steps.0": "Ghi lại yêu cầu giảm",
-  "sales-support.portfolio.blocked.steps.1": "Điều chỉnh việc sử dụng khu vực",
+    "Tôi thấy có 31 người dùng đang hoạt động tại đó. Chúng ta có thể bổ sung số liệu này trước cuộc gọi với bên mua không?",
+  "sales-support.portfolio.blocked.steps.0": "Ghi nhận yêu cầu cắt giảm",
+  "sales-support.portfolio.blocked.steps.1": "Cập nhật số liệu sử dụng theo khu vực",
   "sales-support.portfolio.blocked.steps.2": "Xác nhận số lượng giấy phép cần gia hạn",
   "sales-support.portfolio.trial.title": "Thí điểm hỗ trợ ưu tiên",
   "sales-support.portfolio.trial.update":
-    "Chúng tôi đã trả lời 18 trong số 20 yêu cầu khẩn cấp trong vòng 15 phút. Tuần trước chúng tôi đã trả lời 12.",
+    "Chúng tôi đã trả lời 18 trong số 20 yêu cầu khẩn cấp trong vòng 15 phút. Tuần trước chỉ đạt 12 yêu cầu.",
   "sales-support.portfolio.trial.reply":
-    "Cả hai yêu cầu muộn đều đến lúc đổi ca. Đội buổi tối đồng ý bắt đầu sớm hơn mười phút.",
-  "sales-support.portfolio.trial.steps.0": "Định tuyến các yêu cầu khẩn cấp đến nhóm hỗ trợ",
-  "sales-support.portfolio.trial.steps.1": "Xem lại câu trả lời đầu tiên cho 20 yêu cầu",
-  "sales-support.portfolio.trial.steps.2": "Xuất bản lịch làm việc đã sửa đổi",
+    "Cả hai yêu cầu muộn đều đến lúc đổi ca. Ca tối đã đồng ý vào ca sớm hơn mười phút.",
+  "sales-support.portfolio.trial.steps.0": "Phân luồng yêu cầu khẩn đến nhóm hỗ trợ",
+  "sales-support.portfolio.trial.steps.1": "Rà soát phản hồi đầu tiên cho 20 yêu cầu",
+  "sales-support.portfolio.trial.steps.2": "Công bố lịch làm việc đã điều chỉnh",
   "hr-admin.decision.title": "Thiết bị cho ngày đầu tiên",
   "hr-admin.decision.question":
-    "Sau khi di chuyển thiết bị, chúng ta vẫn cần 1 chiếc laptop. Chúng ta nên làm gì trong ca làm việc đầu tiên?",
-  "hr-admin.decision.options.0": "Thuê một máy tính xách tay có cấu hình trong một ngày",
-  "hr-admin.decision.options.1": "Chuyển đổi buổi thực hành buổi sáng và phần giới thiệu",
+    "Sau khi điều chuyển thiết bị, chúng ta vẫn thiếu 1 máy tính xách tay. Nên xử lý thế nào cho buổi làm việc đầu tiên?",
+  "hr-admin.decision.options.0": "Thuê một máy tính xách tay đã cài đặt sẵn trong một ngày",
+  "hr-admin.decision.options.1": "Đổi lịch giữa buổi thực hành sáng và phần giới thiệu",
   "hr-admin.decision.finding":
-    "Bốn máy tính xách tay chúng tôi nhận được đều có nhãn hàng tồn kho. Một nhân viên mới vẫn cần một thiết bị cho buổi làm việc buổi sáng.",
+    "Bốn máy tính xách tay nhận được đều đã dán mã tài sản. Vẫn còn một nhân viên mới cần máy cho buổi làm việc sáng.",
   "hr-admin.decision.arguments.0":
-    "Tất cả các cố vấn đã được đặt trước cho buổi sáng. Việc thuê giúp giữ nhóm lại với nhau.",
-  "hr-admin.decision.arguments.1":
-    "Laptop mượn sẽ về vào buổi trưa. Tôi có thể đổi phiên nếu đội IT kiểm tra kịp thời.",
-  "hr-admin.decision.check": "Trước khi đào tạo, tôi sẽ kiểm tra từng biên lai với tên nhân viên và số thiết bị.",
-  "hr-admin.decision.steps.0": "Kiểm tra bốn nhãn thiết bị",
-  "hr-admin.decision.steps.1": "Trang bị máy trạm cuối cùng",
-  "hr-admin.decision.steps.2": "Kiểm tra sổ đăng ký thiết bị đã ký",
-  "hr-admin.decision.service": "Cho thuê và cài đặt máy tính xách tay một ngày",
+    "Tất cả người hướng dẫn đều đã xếp lịch cho buổi sáng. Thuê máy giúp cả nhóm học cùng nhau.",
+  "hr-admin.decision.arguments.1": "Máy mượn sẽ về vào buổi trưa. Tôi có thể đổi lịch nếu bộ phận CNTT kiểm tra kịp.",
+  "hr-admin.decision.check": "Trước buổi đào tạo, tôi sẽ đối chiếu từng biên nhận với tên nhân viên và mã thiết bị.",
+  "hr-admin.decision.steps.0": "Quét bốn nhãn thiết bị",
+  "hr-admin.decision.steps.1": "Bố trí máy cho chỗ ngồi cuối cùng",
+  "hr-admin.decision.steps.2": "Kiểm tra sổ giao nhận thiết bị đã ký",
+  "hr-admin.decision.service": "Thuê và cài đặt máy tính xách tay theo ngày",
   "hr-admin.decision.terms":
-    "Giá thuê bao gồm thiết lập và thu thập. Hủy bỏ trước khi vận chuyển nếu máy tính xách tay mượn vượt qua quá trình kiểm tra.",
+    "Giá thuê bao gồm cài đặt và thu hồi máy. Hủy đơn trước khi giao nếu máy mượn vượt qua kiểm tra.",
   "hr-admin.portfolio.inbox": "Dịch vụ nhân viên",
-  "hr-admin.portfolio.blocked.title": "Cánh phía Bắc · Di dời văn phòng",
+  "hr-admin.portfolio.blocked.title": "Khu phía Bắc · Chuyển văn phòng",
   "hr-admin.portfolio.blocked.update":
-    "Chúng tôi đang di chuyển 36 nhân viên nhưng chỉ có 32 bàn được kết nối. Bốn cổng mạng vẫn ngoại tuyến.",
+    "Chúng tôi chuyển 36 nhân viên sang nhưng mới chỉ có 32 bàn có mạng. Bốn cổng mạng vẫn chưa hoạt động.",
   "hr-admin.portfolio.blocked.reply":
-    "Văn phòng có thể mở cửa vào ngày mai. Nhóm CNTT có thể kiểm tra bốn cổng trước khi chúng tôi di chuyển không?",
+    "Phòng có thể mở cửa từ ngày mai. Bộ phận CNTT có thể kiểm tra bốn cổng mạng đó trước khi chúng tôi chuyển sang không?",
   "hr-admin.portfolio.blocked.steps.0": "Chuẩn bị sơ đồ chỗ ngồi",
   "hr-admin.portfolio.blocked.steps.1": "Kiểm tra lại bốn cổng mạng",
-  "hr-admin.portfolio.blocked.steps.2": "Gửi lịch di chuyển",
-  "hr-admin.portfolio.trial.title": "Chương trình tư vấn dành cho nhà quản lý",
+  "hr-admin.portfolio.blocked.steps.2": "Gửi lịch chuyển văn phòng",
+  "hr-admin.portfolio.trial.title": "Chương trình cố vấn dành cho quản lý",
   "hr-admin.portfolio.trial.update":
-    "Tất cả 12 cặp đều gặp nhau trong tháng này. Chín yêu cầu vòng thứ hai để đưa ra phản hồi.",
-  "hr-admin.portfolio.trial.reply": "Ba cố vấn tình nguyện tổ chức một vở kịch. Tôi đã đặt phòng tập.",
-  "hr-admin.portfolio.trial.steps.0": "Cặp cố vấn Mẫu 12",
-  "hr-admin.portfolio.trial.steps.1": "Thu thập ghi chú buổi học đầu tiên",
-  "hr-admin.portfolio.trial.steps.2": "Lên lịch thực hiện phản hồi",
+    "Cả 12 cặp đều đã gặp mặt trong tháng này. Chín cặp đề nghị tổ chức buổi thứ hai để thực hành góp ý.",
+  "hr-admin.portfolio.trial.reply":
+    "Ba cố vấn tình nguyện phụ trách buổi thực hành đóng vai. Tôi đã đặt phòng thực hành.",
+  "hr-admin.portfolio.trial.steps.0": "Ghép 12 cặp cố vấn",
+  "hr-admin.portfolio.trial.steps.1": "Thu thập ghi chú buổi gặp đầu tiên",
+  "hr-admin.portfolio.trial.steps.2": "Lên lịch buổi thực hành góp ý",
   "legal-procurement.decision.title": "Gia hạn · Tài khoản dịch vụ",
   "legal-procurement.decision.question":
-    "Ưu đãi cho 300 giấy phép còn lại 20 giấy phép chưa được sử dụng. Chúng tôi tìm thấy 24 tài khoản dịch vụ. Chúng ta nên thương lượng điều gì?",
-  "legal-procurement.decision.options.0": "Giữ 300 và xác định các trường hợp miễn trừ",
-  "legal-procurement.decision.options.1": "Thêm bốn giấy phép hàng tháng",
+    "Đề xuất 300 giấy phép vẫn dư 20 suất chưa dùng. Chúng tôi phát hiện có 24 tài khoản dịch vụ. Chúng ta nên đàm phán phương án nào?",
+  "legal-procurement.decision.options.0": "Giữ mức 300 và nêu rõ các trường hợp miễn trừ",
+  "legal-procurement.decision.options.1": "Mua thêm bốn giấy phép theo tháng",
   "legal-procurement.decision.finding":
     "Báo cáo bao gồm 280 người dùng. 24 tác vụ tự động xuất hiện trong một tệp riêng biệt.",
   "legal-procurement.decision.arguments.0":
-    "Bốn tác vụ chỉ chạy trong môi trường thử nghiệm. Nhà cung cấp có thể nêu tên họ trong bản sửa đổi hợp đồng.",
+    "Bốn tác vụ chỉ chạy trong môi trường thử nghiệm. Nhà cung cấp có thể ghi rõ các tác vụ này trong phụ lục sửa đổi hợp đồng.",
   "legal-procurement.decision.arguments.1":
-    "Các tác vụ này cũng chạy trong các bài tập phục hồi. Giấy phép hàng tháng bao gồm khoảng thời gian này mà không cần cam kết hàng năm.",
+    "Các tác vụ này cũng chạy trong các đợt diễn tập khôi phục. Giấy phép theo tháng đáp ứng được giai đoạn này mà không cần cam kết cả năm.",
   "legal-procurement.decision.check":
-    "Tôi sẽ so sánh danh sách ngoại lệ đã ký với ID tài khoản trước khi thông báo gia hạn được gửi đi.",
-  "legal-procurement.decision.steps.0": "Xác định các tài khoản không được giám sát",
-  "legal-procurement.decision.steps.1": "Chuẩn bị một giải pháp thay thế cho bốn tài khoản",
+    "Tôi sẽ đối chiếu danh sách ngoại lệ đã ký với ID tài khoản trước khi gửi thông báo gia hạn.",
+  "legal-procurement.decision.steps.0": "Xác định các tài khoản chạy tự động",
+  "legal-procurement.decision.steps.1": "Chuẩn bị phương án thay thế cho bốn tài khoản",
   "legal-procurement.decision.steps.2": "Kiểm tra danh sách giấy phép đã ký",
   "legal-procurement.decision.service": "Bốn giấy phép tạm thời cho cuộc diễn tập phục hồi",
   "legal-procurement.decision.terms":
-    "Báo giá bao gồm bốn giấy phép trong một tháng mà không cần gia hạn tự động. Chỉ sử dụng nó nếu sự miễn trừ bị từ chối.",
+    "Báo giá bao gồm bốn giấy phép trong một tháng mà không cần gia hạn tự động. Chỉ dùng phương án này nếu đề nghị miễn trừ bị từ chối.",
   "legal-procurement.portfolio.inbox": "Nhóm đánh giá nhà cung cấp",
   "legal-procurement.portfolio.blocked.title": "Orchard · Thiếu phụ lục hợp đồng",
   "legal-procurement.portfolio.blocked.update":
-    "Người vận chuyển hứa sẽ trả lời trong vòng hai giờ. Hợp đồng đã ký vẫn ghi rõ bốn giờ.",
+    "Đơn vị vận chuyển cam kết phản hồi trong vòng hai giờ. Hợp đồng đã ký vẫn ghi là bốn giờ.",
   "legal-procurement.portfolio.blocked.reply":
-    "Người mua tìm thấy phụ lục sửa đổi không có chữ ký. Ai có thể nhận được một bản sao có chữ ký của cả hai bên?",
+    "Bộ phận mua sắm tìm thấy bản phụ lục sửa đổi chưa ký. Ai có thể xin bản sao có chữ ký của cả hai bên?",
   "legal-procurement.portfolio.blocked.steps.0": "So sánh các thỏa thuận dịch vụ",
-  "legal-procurement.portfolio.blocked.steps.1": "Yêu cầu một phụ lục có chữ ký của cả hai bên",
-  "legal-procurement.portfolio.blocked.steps.2": "Nộp thời gian phản hồi đã thỏa thuận",
+  "legal-procurement.portfolio.blocked.steps.1": "Yêu cầu phụ lục có chữ ký của cả hai bên",
+  "legal-procurement.portfolio.blocked.steps.2": "Lưu hồ sơ thời gian phản hồi đã thống nhất",
   "legal-procurement.portfolio.trial.title": "Bao bì · Đấu thầu chung",
   "legal-procurement.portfolio.trial.update":
-    "Hiện nay có ba hồ sơ dự thầu bao gồm năm thông số kỹ thuật giống nhau. Mức chênh lệch giảm từ 19% xuống 6%.",
+    "Hiện có ba hồ sơ dự thầu cùng đáp ứng năm thông số kỹ thuật giống nhau. Mức chênh lệch giá giảm từ 19% xuống còn 6%.",
   "legal-procurement.portfolio.trial.reply":
-    "Cả ba nhà thầu đều xác nhận giá đã bao gồm vận chuyển. Tôi đã lưu câu trả lời của họ với sự so sánh.",
-  "legal-procurement.portfolio.trial.steps.0": "Căn chỉnh năm thông số kỹ thuật",
-  "legal-procurement.portfolio.trial.steps.1": "Kiểm tra giá bao gồm cả giao hàng",
+    "Cả ba nhà thầu đều xác nhận giá đã bao gồm vận chuyển. Tôi đã lưu phản hồi của họ kèm bảng so sánh.",
+  "legal-procurement.portfolio.trial.steps.0": "Thống nhất năm thông số kỹ thuật",
+  "legal-procurement.portfolio.trial.steps.1": "Kiểm tra giá đã bao gồm phí giao hàng",
   "legal-procurement.portfolio.trial.steps.2": "Gửi danh sách các nhà cung cấp được lựa chọn",
-  "retail-ops.decision.title": "Cửa hàng phía đông · 30 đơn hàng gần đây nhất",
+  "retail-ops.decision.title": "Cửa hàng phía Đông · 30 đơn hàng cuối cùng",
   "retail-ops.decision.question":
-    "Sau khi chuyển nhượng kho, cửa hàng phía đông vẫn cần 30 chiếc. Làm thế nào khách hàng có thể nhận đơn hàng đúng hạn?",
-  "retail-ops.decision.options.0": "Thêm một xe trước 18:00",
-  "retail-ops.decision.options.1": "Cung cấp dịch vụ nhận hàng tại cửa hàng nhà ga",
+    "Sau khi điều chuyển kho, cửa hàng phía Đông vẫn thiếu 30 sản phẩm. Làm thế nào để khách hàng nhận đơn đúng hạn?",
+  "retail-ops.decision.options.0": "Chạy thêm một chuyến xe trước 18:00",
+  "retail-ops.decision.options.1": "Mở tùy chọn nhận hàng tại cửa hàng ở nhà ga",
   "retail-ops.decision.finding":
-    "Cửa hàng phía đông có 480 đơn hàng xác nhận và 450 đơn vị sau chuyển nhượng. Cửa hàng ở nhà ga có đúng 30 chiếc.",
+    "Cửa hàng phía Đông có 480 đơn đã xác nhận và 450 sản phẩm sau điều chuyển. Cửa hàng ở nhà ga hiện có đúng 30 sản phẩm.",
   "retail-ops.decision.arguments.0":
-    "Xe có thể khởi hành lúc 16:20. Một lần giao hàng cho phép tất cả 30 khách hàng giữ nguyên địa điểm nhận hàng của họ.",
+    "Xe có thể khởi hành lúc 16:20. Một chuyến giao hàng giúp cả 30 khách hàng giữ nguyên điểm nhận hàng.",
   "retail-ops.decision.arguments.1":
-    "Nhiều khách hàng đi qua trạm trên đường về nhà. Chúng ta có thể cho họ lựa chọn và chỉ di chuyển những đơn vị còn lại.",
+    "Nhiều khách hàng đi qua nhà ga trên đường về. Chúng ta có thể cho họ lựa chọn và chỉ điều chuyển số hàng còn lại.",
   "retail-ops.decision.check":
-    "Tôi sẽ giới hạn các đơn đặt hàng mới cho đến khi mỗi lần lấy hàng có đúng một lần đặt trước trong kho.",
-  "retail-ops.decision.steps.0": "Xác định vị trí 30 đơn vị không được bảo vệ",
-  "retail-ops.decision.steps.1": "Lên kế hoạch cho 30 lần đón cuối cùng",
-  "retail-ops.decision.steps.2": "Kiểm tra việc đặt chỗ với biên lai",
-  "retail-ops.decision.service": "Cửa hàng phía đông · Xe thêm 30 chiếc",
+    "Tôi sẽ giới hạn đơn hàng mới cho đến khi mỗi lượt nhận hàng đều có đúng một suất giữ hàng tương ứng trong kho.",
+  "retail-ops.decision.steps.0": "Tìm nguồn bù 30 sản phẩm còn thiếu",
+  "retail-ops.decision.steps.1": "Lên kế hoạch cho 30 đơn nhận hàng cuối cùng",
+  "retail-ops.decision.steps.2": "Đối chiếu giữ hàng với biên nhận",
+  "retail-ops.decision.service": "Cửa hàng phía Đông · Thêm chuyến xe chở 30 sản phẩm",
   "retail-ops.decision.terms":
     "Một xe chở được cả 30 món hàng. Đội điều vận cần quyết định trước 16:20 để đến cửa hàng phía Đông trước 18:00.",
   "retail-ops.portfolio.inbox": "Nhóm vận hành cửa hàng",
   "retail-ops.portfolio.blocked.title": "Cửa hàng phía Nam · Thiếu hàng trả lại",
-  "retail-ops.portfolio.blocked.update": "Máy tính tiền hiển thị 18 tờ khai. Chỉ có 15 sản phẩm đã về kho.",
+  "retail-ops.portfolio.blocked.update": "Máy tính tiền ghi nhận 18 lượt trả hàng. Chỉ có 15 sản phẩm đã về kho.",
   "retail-ops.portfolio.blocked.reply":
-    "Ba món đồ được trao đổi đã được đưa lên quầy trưng bày. Đội buổi tối có thể quét nhãn của họ không?",
-  "retail-ops.portfolio.blocked.steps.0": "Đếm hàng bị trả lại",
-  "retail-ops.portfolio.blocked.steps.1": "Theo dõi ba thẻ trao đổi",
-  "retail-ops.portfolio.blocked.steps.2": "Đóng sổ cái trả lại",
+    "Ba sản phẩm đổi trả đã được đưa lên quầy trưng bày. Ca tối có thể quét nhãn của các sản phẩm này không?",
+  "retail-ops.portfolio.blocked.steps.0": "Kiểm đếm hàng trả lại",
+  "retail-ops.portfolio.blocked.steps.1": "Kiểm tra ba nhãn hàng đổi trả",
+  "retail-ops.portfolio.blocked.steps.2": "Chốt sổ hàng trả lại",
   "retail-ops.portfolio.trial.title": "Riverside · Khai trương cửa hàng tạm thời",
   "retail-ops.portfolio.trial.update":
     "Buổi mở cửa thử nghiệm thu hút 260 khách. Sau khi chuyển quầy thu ngân, thời gian chờ giảm còn bốn phút.",
   "retail-ops.portfolio.trial.reply":
-    "Các dấu hiệu mới đã được đặt ra. Tôi đã dành một máy tính tiền thứ hai vào cuối tuần.",
+    "Biển chỉ dẫn mới đã được lắp đặt. Tôi đã bố trí thêm máy tính tiền thứ hai cho cuối tuần.",
   "retail-ops.portfolio.trial.steps.0": "Chuẩn bị cửa hàng tạm thời",
-  "retail-ops.portfolio.trial.steps.1": "Đo thời gian chờ đợi khi thanh toán",
+  "retail-ops.portfolio.trial.steps.1": "Đo thời gian chờ thanh toán",
   "retail-ops.portfolio.trial.steps.2": "Xác nhận nhân sự cuối tuần",
   "consulting-agency.decision.title": "Helios · Thay đổi phạm vi dự án",
   "consulting-agency.decision.question":
-    "Ngay cả sau khi sử dụng lại công việc hiện có, Helios vẫn cần thêm 18 giờ. Chúng ta nên cung cấp cho khách hàng những gì?",
+    "Ngay cả khi tận dụng lại kết quả hiện có, Helios vẫn cần thêm 18 giờ. Chúng ta nên đề xuất phương án nào cho khách hàng?",
   "consulting-agency.decision.options.0": "Giữ cả hai buổi hội thảo và báo giá thêm 18 giờ",
-  "consulting-agency.decision.options.1": "Thay một buổi hội thảo bằng bản đánh giá viết",
+  "consulting-agency.decision.options.1": "Thay một buổi hội thảo bằng báo cáo đánh giá bằng văn bản",
   "consulting-agency.decision.finding":
-    "Bây giờ chúng tôi ước tính 338 giờ thay vì 320 như đã thỏa thuận. Tất cả thời gian dư thừa đều dành cho việc dẫn dắt hội thảo và theo dõi.",
+    "Hiện chúng tôi ước tính hết 338 giờ so với mức 320 giờ đã thỏa thuận. Toàn bộ số giờ vượt mức đều dành cho việc điều phối hội thảo và công việc sau đó.",
   "consulting-agency.decision.arguments.0":
-    "Cả hai khu vực đều muốn trực tiếp thảo luận về các ưu tiên. Tôi có thể gửi yêu cầu riêng về số giờ làm thêm.",
+    "Cả hai khu vực đều muốn trực tiếp thảo luận về các ưu tiên. Tôi có thể gửi yêu cầu riêng về số giờ bổ sung.",
   "consulting-agency.decision.arguments.1":
-    "Cả hai khu vực đều sử dụng cùng một bảng tính điểm. Một bản đánh giá bằng văn bản sẽ loại bỏ tất cả 18 giờ.",
+    "Cả hai khu vực đều sử dụng cùng một bảng tính điểm. Một bản đánh giá bằng văn bản sẽ cắt giảm toàn bộ 18 giờ phát sinh này.",
   "consulting-agency.decision.check":
-    "Tôi sẽ xác nhận các sản phẩm được giao bằng văn bản trước khi đăng ký người hỗ trợ.",
+    "Tôi sẽ xác nhận các sản phẩm bàn giao bằng văn bản trước khi đặt lịch người điều phối.",
   "consulting-agency.decision.steps.0": "Liệt kê riêng 18 giờ bổ sung",
-  "consulting-agency.decision.steps.1": "Chọn những gì sẽ cung cấp cho khách hàng",
-  "consulting-agency.decision.steps.2": "Nhận được thỏa thuận thay đổi đã ký",
+  "consulting-agency.decision.steps.1": "Chọn phương án đề xuất cho khách hàng",
+  "consulting-agency.decision.steps.2": "Nhận lệnh thay đổi đã ký",
   "consulting-agency.decision.service": "Helios · Hợp đồng với người điều phối thứ hai",
   "consulting-agency.decision.terms":
-    "Chỉ bảo lưu người hướng dẫn khi có lệnh thay đổi đã được ký. Việc đánh giá bằng văn bản không cần sự hỗ trợ từ bên ngoài.",
-  "consulting-agency.portfolio.inbox": "Nhóm phân phối dự án khách hàng",
+    "Chỉ đặt lịch người điều phối khi đã có lệnh thay đổi được ký. Phương án đánh giá bằng văn bản không cần thuê ngoài hỗ trợ.",
+  "consulting-agency.portfolio.inbox": "Nhóm triển khai dự án khách hàng",
   "consulting-agency.portfolio.blocked.title": "Lumen · Bỏ lỡ cuộc phỏng vấn",
   "consulting-agency.portfolio.blocked.update":
     "Chúng tôi đã hoàn thành 16 trong số 20 cuộc phỏng vấn. Tất cả bốn người tham gia còn lại đều là quản lý cửa hàng.",
   "consulting-agency.portfolio.blocked.reply":
-    "Hai cửa hàng đưa ra lời hẹn trước khi khai trương. Chúng ta có thể cử một người phỏng vấn đến mỗi cửa hàng không?",
-  "consulting-agency.portfolio.blocked.steps.0": "Chỉ số 16 bảng điểm",
+    "Hai cửa hàng đề xuất hẹn trước giờ mở cửa. Chúng ta có thể cử một người phỏng vấn tới từng cửa hàng không?",
+  "consulting-agency.portfolio.blocked.steps.0": "Lập chỉ mục 16 bảng điểm",
   "consulting-agency.portfolio.blocked.steps.1": "Lên lịch phỏng vấn với bốn người quản lý cửa hàng",
   "consulting-agency.portfolio.blocked.steps.2": "Xác minh kết quả nghiên cứu thực địa",
   "consulting-agency.portfolio.trial.title": "Summit · Hội thảo về giá",
   "consulting-agency.portfolio.trial.update":
-    "Sáu đội đã thử nghiệm ba lời đề nghị. Four đã chọn phương án ở giữa vì số giờ hỗ trợ của mình.",
-  "consulting-agency.portfolio.trial.reply": "Tôi tách hai câu trả lời còn lại. Cả hai đội đều muốn hợp đồng ngắn hơn.",
-  "consulting-agency.portfolio.trial.steps.0": "Chuẩn bị ba bản tóm tắt đề nghị",
+    "Sáu nhóm đã thử nghiệm ba gói đề xuất. Bốn nhóm chọn gói ở giữa vì có số giờ hỗ trợ đi kèm.",
+  "consulting-agency.portfolio.trial.reply":
+    "Tôi đã tách riêng hai phản hồi còn lại. Cả hai nhóm đều muốn thời hạn hợp đồng ngắn hơn.",
+  "consulting-agency.portfolio.trial.steps.0": "Chuẩn bị ba bản tóm tắt gói đề xuất",
   "consulting-agency.portfolio.trial.steps.1": "Tổ chức sáu buổi họp với khách hàng",
   "consulting-agency.portfolio.trial.steps.2": "Trình bày các lựa chọn về giá",
   "marketing-brand.decision.title": "Quảng cáo tìm kiếm · Kiểm tra hoàn tiền",
   "marketing-brand.decision.question":
-    "Cuộc thử nghiệm đã tạo ra 340 đơn đặt hàng nhưng 28 đơn hàng đang chờ hoàn tiền. Khi nào chúng ta nên công bố biến thể chiến thắng?",
-  "marketing-brand.decision.options.0": "Báo cáo 312 đơn hàng đã hoàn thành ngay bây giờ",
+    "Thử nghiệm đã tạo ra 340 đơn hàng nhưng có 28 đơn đang chờ hoàn tiền. Khi nào chúng ta nên chốt phương án thắng cuộc?",
+  "marketing-brand.decision.options.0": "Báo cáo ngay 312 đơn hàng đã hoàn tất",
   "marketing-brand.decision.options.1": "Đợi 48 giờ để xác nhận hoàn tiền",
   "marketing-brand.decision.finding":
-    "Việc hủy bỏ đã được loại trừ trước khi thử nghiệm. 28 yêu cầu hoàn tiền mới đã đến sau khi thanh toán.",
+    "Các đơn hủy đã được loại trừ trước khi thử nghiệm. Có 28 yêu cầu hoàn tiền mới phát sinh sau khi thanh toán.",
   "marketing-brand.decision.arguments.0":
-    "Hạn chót quảng cáo là tối nay. Chúng tôi có thể báo cáo một con số thận trọng mà không cần tăng ngân sách.",
+    "Hạn chót quảng cáo là tối nay. Chúng tôi có thể báo cáo con số thận trọng mà không cần tăng ngân sách.",
   "marketing-brand.decision.arguments.1":
-    "Nhóm kiểm soát đã có thời gian hoàn trả đầy đủ. Nếu dừng lại bây giờ, chúng ta sẽ so sánh các khoảng thời gian có độ dài khác nhau.",
+    "Nhóm đối chứng đã có đủ khung thời gian hoàn tiền. Nếu dừng bây giờ, chúng ta sẽ so sánh các khoảng thời gian không bằng nhau.",
   "marketing-brand.decision.check":
-    "Tôi sẽ khớp từng khoản tiền hoàn lại với ID đơn đặt hàng trước khi chúng tôi so sánh khoản đóng góp ròng.",
-  "marketing-brand.decision.steps.0": "Gắn thẻ 28 khoản tiền hoàn lại đang mở",
-  "marketing-brand.decision.steps.1": "Đặt kết thúc thử nghiệm",
-  "marketing-brand.decision.steps.2": "Tính toán lại khoản đóng góp sau khi hoàn trả",
-  "marketing-brand.decision.service": "Kiểm toán độc lập về phân bổ doanh số bán hàng",
+    "Tôi sẽ đối chiếu từng khoản hoàn tiền với ID đơn hàng trước khi so sánh mức đóng góp ròng.",
+  "marketing-brand.decision.steps.0": "Gắn thẻ 28 khoản hoàn tiền đang mở",
+  "marketing-brand.decision.steps.1": "Đặt thời điểm kết thúc thử nghiệm",
+  "marketing-brand.decision.steps.2": "Tính lại mức đóng góp sau khi hoàn tiền",
+  "marketing-brand.decision.service": "Kiểm toán độc lập về phân bổ doanh số",
   "marketing-brand.decision.terms":
-    "Người đánh giá sẽ đối chiếu cả hai nhóm kiểm tra trong cùng 48 giờ. Không có chi tiêu quảng cáo bổ sung được bao gồm.",
+    "Người đánh giá sẽ đối chiếu cả hai nhóm thử nghiệm trong cùng khung 48 giờ. Không bao gồm chi phí quảng cáo bổ sung.",
   "marketing-brand.portfolio.inbox": "Nhóm chiến dịch",
   "marketing-brand.portfolio.blocked.title": "Video chiến dịch mùa hè · Quyền sử dụng",
   "marketing-brand.portfolio.blocked.update":
     "Trong số 12 cảnh, ba cảnh chỉ được cấp phép cho mạng xã hội. Chúng cũng xuất hiện trong phiên bản dành cho cửa hàng.",
   "marketing-brand.portfolio.blocked.reply":
-    "Tôi có bản ghi thay thế cho hai cảnh. Studio có thể quay cận cảnh lại được không?",
+    "Tôi có bản quay thay thế cho hai cảnh. Studio có thể quay lại cảnh cận không?",
   "marketing-brand.portfolio.blocked.steps.0": "Kiểm tra 12 giấy phép video",
   "marketing-brand.portfolio.blocked.steps.1": "Thay thế ba cảnh bị hạn chế",
   "marketing-brand.portfolio.blocked.steps.2": "Phê duyệt phiên bản cho cửa hàng",
   "marketing-brand.portfolio.trial.title": "Thử nghiệm email chào mừng",
   "marketing-brand.portfolio.trial.update":
-    "Chúng tôi đã gửi 8000 email. Dòng chủ đề ngắn hơn tăng tỷ lệ mở từ 24% lên 31%.",
+    "Chúng tôi đã gửi 8.000 email. Tiêu đề ngắn hơn giúp tăng tỷ lệ mở từ 24% lên 31%.",
   "marketing-brand.portfolio.trial.reply":
     "Tỷ lệ hủy đăng ký ở mức 0,2% ở cả hai nhóm. Tôi cũng đã kiểm tra bản xem trước trên thiết bị di động.",
-  "marketing-brand.portfolio.trial.steps.0": "Chia danh sách thuê bao",
+  "marketing-brand.portfolio.trial.steps.0": "Chia danh sách người đăng ký",
   "marketing-brand.portfolio.trial.steps.1": "So sánh tỷ lệ mở thư và tỷ lệ hủy đăng ký",
   "marketing-brand.portfolio.trial.steps.2": "Cập nhật email chào mừng",
   "logistics-supply.decision.title": "Cửa bốc hàng số 3 · Xe tải dự phòng",
   "logistics-supply.decision.question":
-    "Chỉ có 16 trong số 32 chỗ pallet được xác nhận cho chuyến trở về. Chúng ta nên dự trữ thêm bao nhiêu xe tải vào lúc 17:30?",
+    "Chỉ có 16 trong số 32 chỗ pallet được xác nhận cho chuyến về. Chúng ta nên đặt dự phòng thêm bao nhiêu xe tải lúc 17:30?",
   "logistics-supply.decision.options.0": "Đặt sáu xe tải và hủy một xe khi tài xế đến",
-  "logistics-supply.decision.options.1": "Đặt trước 5 xe tải và di chuyển 16 pallet qua đêm",
-  "logistics-supply.decision.finding": "16 chỗ đầu tiên ở cổng 2. Người lái xe thứ hai vẫn đang đợi để vào.",
+  "logistics-supply.decision.options.1": "Đặt năm xe tải và chuyển 16 pallet sang ca đêm",
+  "logistics-supply.decision.finding": "16 chỗ đầu tiên ở cổng 2. Tài xế thứ hai vẫn đang đợi để vào.",
   "logistics-supply.decision.arguments.0":
-    "Chúng ta có thể hủy chuyến xe thứ sáu tới 17:00. Sau đó chúng tôi thanh toán toàn bộ chuyến đi.",
+    "Chúng ta có thể hủy xe thứ sáu trước 17:00. Sau giờ đó sẽ phải thanh toán toàn bộ chuyến.",
   "logistics-supply.decision.arguments.1":
-    "Xe tải đêm có 16 chỗ trống. Các pallet sẽ đến sau một giờ nữa, vẫn trong vòng giờ nhận hàng.",
+    "Xe tải đêm có 16 chỗ trống. Các pallet sẽ đến sau một giờ nữa, vẫn trong khung giờ nhận hàng.",
   "logistics-supply.decision.check":
-    "Tôi sẽ so sánh bản quét cổng với danh sách hàng hóa trước khi hủy xe tải dự phòng.",
+    "Tôi sẽ so sánh dữ liệu quét cổng với bảng kê hàng hóa trước khi hủy xe tải dự phòng.",
   "logistics-supply.decision.steps.0": "Xác minh 16 chỗ pallet đầu tiên",
-  "logistics-supply.decision.steps.1": "Dự trữ 16 vị trí pallet cuối cùng",
-  "logistics-supply.decision.steps.2": "So sánh nhật ký cổng với danh sách hàng hóa",
+  "logistics-supply.decision.steps.1": "Đặt giữ 16 chỗ pallet cuối",
+  "logistics-supply.decision.steps.2": "So sánh nhật ký cổng với bảng kê hàng hóa",
   "logistics-supply.decision.service": "Bến 3 · Đặt chỗ xe thứ sáu",
   "logistics-supply.decision.terms":
-    "Có sẵn một xe 16 pallet. Hủy vé miễn phí đến 17h00, sau đó phải thanh toán toàn bộ chuyến đi.",
+    "Hiện có sẵn một xe 16 pallet. Hủy miễn phí đến 17:00, sau đó phải thanh toán toàn bộ chuyến.",
   "logistics-supply.portfolio.inbox": "Điều phối vận tải",
-  "logistics-supply.portfolio.blocked.title": "Tuyến 7 · Thiếu biên lai giao hàng",
+  "logistics-supply.portfolio.blocked.title": "Tuyến 7 · Thiếu biên nhận giao hàng",
   "logistics-supply.portfolio.blocked.update":
-    "Trong số 64 lô hàng được giao, 5 lô vẫn thiếu biên nhận có chữ ký. Cùng một chiếc xe tải đã thực hiện cả năm chuyến giao hàng.",
+    "Trong số 64 lô hàng đã giao, năm lô vẫn thiếu biên nhận có chữ ký. Cả năm chuyến giao này đều do cùng một xe tải thực hiện.",
   "logistics-supply.portfolio.blocked.reply":
-    "Máy quét của tài xế đã ngoại tuyến. Kho có thể kiểm tra hàng đợi tải lên trước khi thanh toán không?",
+    "Máy quét của tài xế đang ngoại tuyến. Kho có thể kiểm tra hàng đợi tải lên trước khi thanh toán không?",
   "logistics-supply.portfolio.blocked.steps.0": "Kiểm tra địa điểm giao hàng",
   "logistics-supply.portfolio.blocked.steps.1": "Khôi phục năm chữ ký",
-  "logistics-supply.portfolio.blocked.steps.2": "Phát hành hồ sơ thanh toán",
+  "logistics-supply.portfolio.blocked.steps.2": "Duyệt hồ sơ thanh toán",
   "logistics-supply.portfolio.trial.title": "Khu B · Tuyến lấy hàng",
   "logistics-supply.portfolio.trial.update":
     "Tuyến đường mới giảm khoảng cách đi bộ từ 820 xuống 610 mét cho mỗi đơn hàng.",
   "logistics-supply.portfolio.trial.reply":
-    "Chúng tôi đã kiểm tra 30 lô mà không có sự gia tăng lỗi chọn hàng nào. Ca đêm muốn cùng một kệ đồ.",
-  "logistics-supply.portfolio.trial.steps.0": "Bản đồ lối đi qua lại",
-  "logistics-supply.portfolio.trial.steps.1": "Xác thực 30 lô đơn hàng",
+    "Chúng tôi đã thử nghiệm 30 lô và không thấy lỗi lấy hàng tăng lên. Ca đêm cũng muốn dùng sơ đồ kệ tương tự.",
+  "logistics-supply.portfolio.trial.steps.0": "Lập sơ đồ các lối đi ngang",
+  "logistics-supply.portfolio.trial.steps.1": "Kiểm chứng 30 lô đơn hàng",
   "logistics-supply.portfolio.trial.steps.2": "Chia sẻ lộ trình với ca đêm",
   "construction-engineering.decision.title": "BOQ-07 · Góc phía Tây",
   "construction-engineering.decision.question":
-    "Chúng tôi vẫn thiếu chữ ký cho 40 mét vuông sau cuộc kiểm tra chung. Làm cách nào để chúng tôi xác minh yêu cầu bồi thường 3400 USD?",
-  "construction-engineering.decision.options.0": "Thuê một bệ nâng khác để đo ngay hôm nay",
+    "Sau buổi kiểm tra chung, chúng tôi vẫn thiếu chữ ký cho 40 mét vuông. Làm sao xác minh khoản đề nghị thanh toán 3.400 USD này?",
+  "construction-engineering.decision.options.0": "Thuê thêm sàn nâng để đo ngay hôm nay",
   "construction-engineering.decision.options.1": "Đo sau khi tháo giàn giáo",
   "construction-engineering.decision.finding":
-    "Cả hai bên đã ký 1240 trên 1280 mét vuông. 40 mét vuông cuối cùng nằm phía sau giàn giáo ở phía tây.",
+    "Cả hai bên đã ký xác nhận 1.240 trên 1.280 mét vuông. 40 mét vuông còn lại nằm sau giàn giáo ở phía Tây.",
   "construction-engineering.decision.arguments.0":
-    "Các nhà khảo sát vẫn còn ở hiện trường. Một bệ nâng khác có thể chạm tới góc trước khi họ rời đi.",
+    "Đội đo đạc vẫn đang ở công trường. Có thể dùng thêm sàn nâng để tiếp cận góc đó trước khi họ rời đi.",
   "construction-engineering.decision.arguments.1":
-    "Giàn giáo sẽ được dỡ bỏ trong hai ngày. Chúng tôi có thể chứng nhận khu vực đã thỏa thuận ngay bây giờ và tránh việc phải thuê lại.",
+    "Giàn giáo sẽ được tháo dỡ trong hai ngày tới. Chúng tôi có thể nghiệm thu phần diện tích đã thống nhất ngay bây giờ để tránh phải thuê thêm thiết bị.",
   "construction-engineering.decision.check":
-    "Tôi sẽ loại trừ góc phía tây khỏi giấy chứng nhận cho đến khi cả hai bên ký vào bảng đo.",
-  "construction-engineering.decision.steps.0": "Đánh dấu 40 m2 trên bản vẽ mặt tiền",
+    "Tôi sẽ tạm loại góc phía Tây khỏi chứng nhận thanh toán cho đến khi cả hai bên ký vào biên bản đo đạc.",
+  "construction-engineering.decision.steps.0": "Đánh dấu 40 m² trên bản vẽ mặt đứng",
   "construction-engineering.decision.steps.1": "Lên lịch đo ở góc phía Tây",
   "construction-engineering.decision.steps.2": "Đính kèm số đo đã ký vào BOQ-07",
-  "construction-engineering.decision.service": "Góc phía Tây · Cho thuê sàn bổ sung",
+  "construction-engineering.decision.service": "Góc phía Tây · Thuê thêm sàn nâng",
   "construction-engineering.decision.terms":
-    "Giá bao gồm một buổi chiều với một nhà điều hành. Không gia hạn thời gian thuê nếu chúng tôi hoãn việc đo.",
+    "Giá đã bao gồm một buổi chiều kèm người vận hành. Không gia hạn thời gian thuê nếu hoãn lịch đo.",
   "construction-engineering.portfolio.inbox": "Điều phối công trường",
   "construction-engineering.portfolio.blocked.title": "Tháp B · Xung đột lắp đặt trần",
   "construction-engineering.portfolio.blocked.update":
-    "Cuộc khảo sát đã tìm thấy sự chồng chéo 60 mm giữa ống dẫn và khay cáp ở tầng sáu.",
+    "Đo đạc thực tế phát hiện đường ống và khay cáp chồng lấn 60 mm ở tầng sáu.",
   "construction-engineering.portfolio.blocked.reply":
-    "Đội trần đang chờ đợi. Cả hai đội có thể đánh dấu cùng một mặt cắt ngang không?",
-  "construction-engineering.portfolio.blocked.steps.0": "Đo sự chồng chéo",
-  "construction-engineering.portfolio.blocked.steps.1": "Phối hợp vẽ mặt cắt ngang",
+    "Đội thi công trần đang chờ. Cả hai đội có thể cùng đánh dấu trên một bản vẽ mặt cắt không?",
+  "construction-engineering.portfolio.blocked.steps.0": "Đo phần chồng lấn",
+  "construction-engineering.portfolio.blocked.steps.1": "Phối hợp lập bản vẽ mặt cắt",
   "construction-engineering.portfolio.blocked.steps.2": "Nhận phê duyệt thiết kế",
   "construction-engineering.portfolio.trial.title": "Tiền sảnh · Mẫu đá",
   "construction-engineering.portfolio.trial.update":
-    "Người chủ đã chọn bảng B sau khi xem cả ba mẫu dưới ánh sáng buổi tối.",
+    "Chủ đầu tư đã chọn tấm mẫu B sau khi xem cả ba mẫu dưới ánh sáng buổi tối.",
   "construction-engineering.portfolio.trial.reply":
     "Tôi và nhà cung cấp đã niêm phong mẫu tham chiếu. Số lô ở mặt sau.",
-  "construction-engineering.portfolio.trial.steps.0": "Cài đặt ba mẫu",
-  "construction-engineering.portfolio.trial.steps.1": "Ghi lại sự lựa chọn của chủ sở hữu",
+  "construction-engineering.portfolio.trial.steps.0": "Lắp đặt ba mẫu",
+  "construction-engineering.portfolio.trial.steps.1": "Ghi nhận lựa chọn của chủ đầu tư",
   "construction-engineering.portfolio.trial.steps.2": "Ban hành danh mục vật liệu hoàn thiện",
   "healthcare-clinic.decision.title": "Găng tay · Giao hàng từng phần",
   "healthcare-clinic.decision.question":
@@ -1464,42 +1467,42 @@ export default {
   "healthcare-clinic.decision.service": "Găng tay · Giao riêng thùng thứ hai",
   "healthcare-clinic.decision.terms":
     "Báo giá gồm chi phí giao riêng thùng thứ hai nếu không thể nghiệm thu sáu hộp trước hạn.",
-  "healthcare-clinic.portfolio.inbox": "Bộ phận tiếp đón của phòng khám",
+  "healthcare-clinic.portfolio.inbox": "Lễ tân phòng khám",
   "healthcare-clinic.portfolio.blocked.title": "Khu phía tây · Trùng lịch phòng khám",
   "healthcare-clinic.portfolio.blocked.update":
     "Hai nhóm đã đặt phòng khám số 5 vào cùng một buổi sáng. Phòng khám số 8 đang đóng cửa để sửa chữa.",
   "healthcare-clinic.portfolio.blocked.reply":
-    "Phòng khám số 3 còn trống sau 10 giờ. Bộ phận tiếp đón có thể xác nhận lịch mới trước khi gửi lời nhắc không?",
-  "healthcare-clinic.portfolio.blocked.steps.0": "Gắn cờ đặt phòng đôi",
+    "Phòng khám số 3 còn trống sau 10 giờ. Lễ tân có thể xác nhận lịch mới trước khi gửi lời nhắc không?",
+  "healthcare-clinic.portfolio.blocked.steps.0": "Đánh dấu lịch đặt trùng phòng",
   "healthcare-clinic.portfolio.blocked.steps.1": "Xác nhận phòng khám thay thế",
-  "healthcare-clinic.portfolio.blocked.steps.2": "Công bố lịch trình sửa đổi",
-  "healthcare-clinic.portfolio.trial.title": "Lễ tân · Kiểm tra bảng hiệu mới",
+  "healthcare-clinic.portfolio.blocked.steps.2": "Thông báo lịch đã điều chỉnh",
+  "healthcare-clinic.portfolio.trial.title": "Lễ tân · Kiểm tra biển chỉ dẫn mới",
   "healthcare-clinic.portfolio.trial.update":
-    "Kể từ khi chúng tôi di chuyển các biển báo, số yêu cầu chỉ đường hàng ngày đã giảm từ 36 xuống 14.",
+    "Từ khi chuyển vị trí các biển chỉ dẫn, số lượt hỏi đường hằng ngày đã giảm từ 36 xuống 14.",
   "healthcare-clinic.portfolio.trial.reply":
-    "Các tình nguyện viên cũng kiểm tra lối ra thang máy. Bản đồ mới có chữ lớn và có thể nhìn thấy từ cả hai cửa.",
-  "healthcare-clinic.portfolio.trial.steps.0": "Xác định nơi du khách bị lạc",
-  "healthcare-clinic.portfolio.trial.steps.1": "Kiểm tra các dấu hiệu mới",
+    "Các tình nguyện viên cũng kiểm tra lối ra thang máy. Bản đồ mới in chữ lớn, dễ nhìn từ cả hai cửa.",
+  "healthcare-clinic.portfolio.trial.steps.0": "Xác định vị trí khách hay bị lạc",
+  "healthcare-clinic.portfolio.trial.steps.1": "Kiểm tra các biển chỉ dẫn mới",
   "healthcare-clinic.portfolio.trial.steps.2": "Bàn giao bản đồ cho lễ tân",
   "education-training.decision.title": "Phân tích dữ liệu · Lịch học thực hành",
   "education-training.decision.question":
-    "Hai trong số bốn học sinh chuyển nhóm hiện có lớp học bắt buộc cùng một lúc. Làm thế nào để tất cả 54 học sinh có thể tham dự?",
-  "education-training.decision.options.0": "Mở rộng buổi thực hành cho hai sinh viên",
+    "Hai trong số bốn học viên chuyển nhóm hiện bị trùng lịch lớp bắt buộc. Làm sao để cả 54 học viên đều tham dự được?",
+  "education-training.decision.options.0": "Mở thêm buổi thực hành cho hai học viên",
   "education-training.decision.options.1": "Sắp xếp hai cặp học viên tự nguyện đổi nhóm",
   "education-training.decision.finding":
-    "Chúng tôi có 50 địa điểm và hai lần chuyển nhượng đã được xác nhận. Hai sinh viên còn lại không thể bỏ lỡ buổi hội thảo bắt buộc của họ.",
+    "Chúng tôi có 50 chỗ và đã xác nhận hai lượt chuyển nhóm. Hai học viên còn lại không thể bỏ buổi chuyên đề bắt buộc của họ.",
   "education-training.decision.arguments.0":
-    "Hai máy tính có sẵn lúc 18:00. Một gia sư có thể giám sát bài tập tương tự vào tối hôm đó.",
+    "Có sẵn hai máy tính lúc 18:00. Một trợ giảng có thể hướng dẫn cùng bài thực hành vào tối hôm đó.",
   "education-training.decision.arguments.1":
-    "Hai sinh viên trong nhóm chính hỏi về việc chuyển đổi. Tôi có thể kiểm tra cả hai lịch trình trước khi chúng tôi thêm lớp học.",
+    "Hai học viên ở nhóm chính đã hỏi về việc đổi nhóm. Tôi có thể kiểm tra lịch của cả hai trước khi mở thêm buổi học.",
   "education-training.decision.check":
-    "Tôi sẽ kiểm tra xem mỗi học sinh có xuất hiện một lần trong danh sách cuối cùng và có một trạm làm việc được chỉ định hay không.",
-  "education-training.decision.steps.0": "Tìm xung đột về thời gian biểu",
-  "education-training.decision.steps.1": "Đặt hai địa điểm thay thế",
-  "education-training.decision.steps.2": "Xác minh 54 bài tập máy trạm riêng lẻ",
-  "education-training.decision.service": "Phân tích dữ liệu · Buổi dạy kèm buổi tối",
+    "Tôi sẽ kiểm tra để đảm bảo mỗi học viên chỉ xuất hiện một lần trong danh sách cuối cùng và được xếp một máy trạm riêng.",
+  "education-training.decision.steps.0": "Tìm lịch học bị trùng",
+  "education-training.decision.steps.1": "Đặt hai chỗ thay thế",
+  "education-training.decision.steps.2": "Xác nhận phân bổ đủ 54 máy trạm riêng",
+  "education-training.decision.service": "Phân tích dữ liệu · Buổi phụ đạo tối",
   "education-training.decision.terms":
-    "Gia sư buổi tối sẽ giám sát hai máy trạm và chấm điểm cùng một bài tập. Hủy bỏ nếu cả hai học sinh có thể thay đổi nhóm.",
+    "Trợ giảng buổi tối sẽ phụ trách hai máy trạm và chấm cùng bài thực hành. Sẽ hủy buổi này nếu cả hai học viên đổi được nhóm.",
   "education-training.portfolio.inbox": "Phối hợp giảng dạy",
   "education-training.portfolio.blocked.title": "Lớp mùa xuân · Bảo vệ đồ án",
   "education-training.portfolio.blocked.update":
@@ -1507,41 +1510,41 @@ export default {
   "education-training.portfolio.blocked.reply":
     "Hội đồng thứ hai có thể bắt đầu lúc 2 giờ chiều. Chúng ta có thể mượn một phòng học có máy chiếu không?",
   "education-training.portfolio.blocked.steps.0": "Đếm số khung giờ bảo vệ còn trống",
-  "education-training.portfolio.blocked.steps.1": "Đặt thêm một phòng bảo vệ đồ án",
-  "education-training.portfolio.blocked.steps.2": "Thông báo cho tất cả 24 đội",
-  "education-training.portfolio.trial.title": "Khóa học viết · Phản hồi ngang hàng",
+  "education-training.portfolio.blocked.steps.1": "Đặt thêm phòng bảo vệ đồ án",
+  "education-training.portfolio.blocked.steps.2": "Thông báo cho cả 24 nhóm",
+  "education-training.portfolio.trial.title": "Khóa học viết · Nhận xét chéo",
   "education-training.portfolio.trial.update":
-    "Tất cả 32 bản thảo đều nhận được hai lượt đánh giá. Học sinh trích dẫn ví dụ ở 56/64 ý kiến.",
+    "Cả 32 bài viết đều có hai lượt đánh giá. Học viên đã trích dẫn ví dụ trong 56/64 nhận xét.",
   "education-training.portfolio.trial.reply":
-    "Tôi đã ẩn danh sáu ví dụ. Gia sư có thể sử dụng chúng trong lớp học tiếp theo.",
+    "Tôi đã ẩn danh sáu ví dụ. Trợ giảng có thể dùng chúng trong buổi học tiếp theo.",
   "education-training.portfolio.trial.steps.0": "Phân công người nhận xét theo cặp",
-  "education-training.portfolio.trial.steps.1": "Đọc 64 bình luận",
-  "education-training.portfolio.trial.steps.2": "Chia sẻ sáu ví dụ giảng dạy",
-  "simulated-company.decision.title": "Globex · Bảo lưu giấy phép",
+  "education-training.portfolio.trial.steps.1": "Đọc 64 nhận xét",
+  "education-training.portfolio.trial.steps.2": "Chia sẻ sáu ví dụ cho buổi học",
+  "simulated-company.decision.title": "Globex · Giữ trước giấy phép",
   "simulated-company.decision.question":
     "Globex đã xác nhận 250 giấy phép và muốn dự phòng thêm 50 giấy phép. Làm sao để triển khai đúng lịch trong tháng 11?",
-  "simulated-company.decision.options.0": "Dự trữ 250 giấy phép và bổ sung thêm nếu cần",
-  "simulated-company.decision.options.1": "Dự trữ 300 giấy phép và giữ 50 giấy phép không hoạt động",
+  "simulated-company.decision.options.0": "Chốt 250 giấy phép và bổ sung thêm nếu cần",
+  "simulated-company.decision.options.1": "Giữ 300 giấy phép và để 50 giấy phép chưa kích hoạt",
   "simulated-company.decision.finding":
     "Danh sách có 250 tên. Văn phòng thứ hai có thể tham gia vào ngày ra mắt, nhưng đơn đặt hàng thêm 50 giấy phép vẫn chưa được ký.",
   "simulated-company.decision.arguments.0":
-    "Khách hàng có thể đợi một ngày để có thêm giấy phép. Tôi sẽ tránh phải trả tiền cho năng lực mà chúng tôi có thể không bao giờ sử dụng.",
+    "Khách hàng có thể đợi một ngày để cấp thêm giấy phép. Tôi muốn tránh phải trả phí cho số giấy phép có thể không bao giờ dùng đến.",
   "simulated-company.decision.arguments.1":
-    "Cả hai văn phòng đều được đào tạo cùng một lúc. Việc đặt trước cho phép chúng tôi kích hoạt các giấy phép bổ sung ngay khi chúng tôi nhận được đơn đặt hàng.",
+    "Cả hai văn phòng đều được đào tạo cùng một lúc. Việc đặt giữ trước giúp chúng tôi kích hoạt ngay các giấy phép bổ sung khi nhận được đơn hàng.",
   "simulated-company.decision.check":
-    "Tôi sẽ loại trừ 50 giấy phép tùy chọn khỏi hóa đơn. Việc đặt chỗ không phải là một lệnh đã ký.",
+    "Tôi sẽ loại 50 giấy phép tùy chọn khỏi hóa đơn. Việc giữ chỗ không phải là đơn hàng đã ký.",
   "simulated-company.decision.steps.0": "Xác minh danh sách 250 người dùng",
-  "simulated-company.decision.steps.1": "Chọn số lượng giấy phép để dự trữ",
-  "simulated-company.decision.steps.2": "Kiểm tra giấy phép đã kích hoạt theo đơn đặt hàng đã ký",
+  "simulated-company.decision.steps.1": "Chọn số lượng giấy phép cần giữ trước",
+  "simulated-company.decision.steps.2": "Đối chiếu số giấy phép đã kích hoạt với đơn hàng đã ký",
   "simulated-company.decision.service": "Globex · Đặt trước 50 giấy phép bổ sung",
   "simulated-company.decision.terms":
-    "Nhà cung cấp có thể dự trữ 50 giấy phép không hoạt động trong 48 giờ. Chúng tôi thanh toán phí đặt chỗ ngay cả khi Globex từ chối.",
+    "Nhà cung cấp có thể giữ 50 giấy phép chưa kích hoạt trong 48 giờ. Chúng tôi vẫn phải trả phí giữ chỗ ngay cả khi Globex không lấy.",
   "simulated-company.portfolio.inbox": "Dịch vụ khách hàng doanh nghiệp",
   "simulated-company.portfolio.blocked.title": "Meridian · Triển khai đăng nhập một lần",
   "simulated-company.portfolio.blocked.update":
-    "Trong số 400 tài khoản, 380 tài khoản đã sẵn sàng. 20 tên miền còn lại vẫn sử dụng tên miền cũ của công ty con.",
+    "Trong số 400 tài khoản, 380 tài khoản đã sẵn sàng. 20 tài khoản còn lại vẫn dùng tên miền cũ của công ty con.",
   "simulated-company.portfolio.blocked.reply":
-    "Tôi chia nhỏ các tài khoản bị ảnh hưởng. Nhóm thư mục có thể xác nhận địa chỉ mới trước khi ra mắt không?",
+    "Tôi đã tách riêng các tài khoản bị ảnh hưởng. Nhóm quản trị thư mục có thể xác nhận địa chỉ mới trước khi ra mắt không?",
   "simulated-company.portfolio.blocked.steps.0": "Chạy thử nghiệm 400 tài khoản",
   "simulated-company.portfolio.blocked.steps.1": "Đối chiếu 20 địa chỉ",
   "simulated-company.portfolio.blocked.steps.2": "Xác nhận quyền truy cập cho mọi văn phòng",
@@ -1551,7 +1554,7 @@ export default {
   "simulated-company.portfolio.trial.reply":
     "Khách hàng đồng ý chia sẻ kế hoạch đào tạo nội bộ. Tôi đã thêm ghi chú của lãnh đạo khu vực.",
   "simulated-company.portfolio.trial.steps.0": "Đo mức sử dụng ban đầu",
-  "simulated-company.portfolio.trial.steps.1": "Xem lại cả ba văn phòng",
+  "simulated-company.portfolio.trial.steps.1": "Rà soát cả ba văn phòng",
   "simulated-company.portfolio.trial.steps.2": "Trình bày kế hoạch quý tiếp theo",
   "team.marker": "Minh họa",
   "team.greeting": "Chào mừng bạn! {brief}",
@@ -1569,10 +1572,11 @@ export default {
     "Bộ phận kinh doanh sẽ nhờ Globex xác nhận số chỗ. Bộ phận tài chính sẽ kiểm tra ngày bắt đầu với pháp chế.",
   "team.trip": "Vé tàu đi gặp khách hàng",
   "team.tripKind": "Công tác",
-  "team.tripReason": "Bốn người, đi về trong ngày. Giá sớm hết hạn tối nay, sau đó đắt gần gấp đôi.",
+  "team.tripReason": "Bốn người, đi về trong ngày. Giá vé đặt sớm hết hạn tối nay, sau đó sẽ đắt gần gấp đôi.",
   "team.lunch": "Bữa trưa cho buổi hội thảo",
   "team.lunchKind": "Ăn uống",
-  "team.lunchReason": "Mười bốn người từ mười giờ đến bốn giờ, hai người ăn chay. Nhà bếp cần số lượng trước trưa mai.",
+  "team.lunchReason":
+    "Mười bốn người, họp từ 10:00 đến 16:00, có hai người ăn chay. Nhà bếp cần chốt số lượng trước trưa mai.",
   "team.bookRoom": "Đặt phòng cho buổi hội thảo",
   "team.standUp": "Họp nhanh hằng ngày",
   "team.oneOnOne": "Gặp riêng {name}",
@@ -1583,13 +1587,14 @@ export default {
   "team.newcomersReview": "Nhìn lại sau một tháng",
   "team.newcomersLunch": "Sắp xếp bữa trưa đầu tiên cùng nhau",
   "team.leave": "Nghỉ phép hai ngày",
-  "team.leaveReason": "Tôi đã bàn giao việc đang làm và những ngày đó không có hạn nào. Có thể gọi điện cho tôi.",
+  "team.leaveReason":
+    "Tôi đã bàn giao công việc đang làm và những ngày đó không có hạn chót nào. Khi cần vẫn có thể gọi cho tôi.",
   "team.budgetTeams": "Số liệu của các nhóm",
   "team.budgetDraft": "Viết xong bản nháp",
   "team.budgetTalk": "Thảo luận bản nháp",
   "team.budgetFinal": "Ký duyệt",
-  "team.budgetSend": "Gửi ngân sách cuối cùng cho mọi người",
-  "team.customerVisit": "Thăm khách hàng",
+  "team.budgetSend": "Gửi bản ngân sách chính thức cho mọi người",
+  "team.customerVisit": "Đi gặp khách hàng",
   "team.designReview": "Duyệt thiết kế",
   "team.interview": "Phỏng vấn",
   "team.teamLunch": "Ăn trưa với đồng nghiệp mới",
@@ -1597,14 +1602,15 @@ export default {
   "team.lookBack": "Nhìn lại tuần",
   "team.lunchNote": "Có mười bốn người. Bạn duyệt là tôi đặt ngay.",
   "team.tripNote": "Khách hàng rảnh hôm đó từ hai giờ. Tôi sẽ mang bản trình bày mới.",
-  "team.handoff": "Đính kèm xác nhận đã ký vào đơn hàng trước khi phát hành hóa đơn.",
+  "team.handoff": "Đính kèm xác nhận đã ký vào đơn hàng trước khi xuất hóa đơn.",
   "team.comparison": "Chênh lệch một tháng là 13.750 USD với 250 chỗ và 16.500 USD với 300 chỗ.",
   "small-team.team.brief": "Giúp sáu nhóm mời người chỉnh sửa thứ hai trước thứ Sáu.",
-  "small-team.team.share": "Đây là phễu chuyển đổi, ghi chú ra mắt và trang chiếu minh họa. Ta nên gọi nhóm nào trước?",
+  "small-team.team.share":
+    "Đây là phễu chuyển đổi, ghi chú ra mắt và bản trình bày minh họa. Ta nên gọi nhóm nào trước?",
   "small-team.team.workflow": "Đối chiếu kích hoạt với danh sách ra mắt",
   "small-team.team.meeting.0": "Hướng dẫn gửi lời mời",
   "small-team.team.meeting.1": "Đếm lượt kích hoạt",
-  "small-team.team.task.0": "Tìm lời mời bị đình trệ",
+  "small-team.team.task.0": "Tìm lời mời bị chững lại",
   "small-team.team.task.1": "Tổ chức hai buổi hướng dẫn",
   "small-team.team.task.2": "Xác minh người chỉnh sửa thứ hai",
   "small-team.team.comment.0":
@@ -1613,7 +1619,7 @@ export default {
   "small-team.team.comment.4": "Tôi nên mời nhóm nào đến buổi hướng dẫn đầu tiên? Tôi có ba chỗ.",
   "finance.team.brief": "Truy tìm khoản thanh toán còn thiếu trước khi khóa sổ.",
   "finance.team.share":
-    "Tôi đã đính kèm bảng đối soát, ghi chú ngoại lệ và bản trình bày khóa sổ. Có thể bỏ tạm dừng không?",
+    "Tôi đã đính kèm bảng đối soát, ghi chú ngoại lệ và bản trình bày khóa sổ. Có thể gỡ tạm hoãn không?",
   "finance.team.workflow": "Chuẩn bị hồ sơ đối soát",
   "finance.team.meeting.0": "Ngoại lệ thanh toán",
   "finance.team.meeting.1": "Kiểm soát viên tài chính ký duyệt",
@@ -1622,7 +1628,7 @@ export default {
   "finance.team.task.2": "Lấy biên lai thanh toán",
   "finance.team.comment.0": "Có thể tạm hoãn khóa sổ đến khi nhận được tệp ngân hàng thứ hai không?",
   "finance.team.comment.1": "Biên lai thanh toán thứ hai có đủ bù 12.800 USD còn thiếu không?",
-  "finance.team.comment.5": "Tôi nên đính kèm biên lai ngân hàng ở đâu để kiểm soát viên truy về lô này?",
+  "finance.team.comment.5": "Tôi nên đính kèm chứng từ ngân hàng ở đâu để kiểm soát viên đối chiếu được với lô này?",
   "finance.team.comment.7": "Tôi vẫn thấy 700 USD chưa khớp. Bạn đối chiếu danh sách ngoại lệ trước khi ký được không?",
   "finance.team.colleague.0.title": "Kế toán sổ cái",
   "finance.team.colleague.0.line": "Toàn bộ lô thanh toán đã vào sổ cái. Tôi đã đánh dấu mã bút toán.",
@@ -1662,7 +1668,7 @@ export default {
   "manufacturing.team.colleague.6.line": "Lô 412 vẫn bị chặn xuất đến khi tất cả kiểm tra được ký.",
   "engineering.team.brief": "Quyết định xem tính năng thanh toán đã sẵn sàng triển khai 50% chưa.",
   "engineering.team.share":
-    "Tôi đã đăng ghi chú phát lại, hạn mức lỗi và trang chiếu phát hành. Điểm cuối nào vẫn cản trở triển khai?",
+    "Tôi đã đăng ghi chú phát lại, hạn mức lỗi và bản trình bày phát hành. Điểm cuối nào vẫn cản trở triển khai?",
   "engineering.team.workflow": "Tổng hợp báo cáo phát hành canary",
   "engineering.team.meeting.0": "Phát lại thanh toán",
   "engineering.team.meeting.1": "Quyết định triển khai",
@@ -1673,9 +1679,10 @@ export default {
     "Có nên dùng hạn mức lỗi từng điểm cuối để quyết định triển khai không? Trung bình toàn hệ thống có vẻ ổn.",
   "engineering.team.comment.2":
     "Bạn xác minh 72 lỗi thanh toán đến từ lần phát lại đã bật bản sửa bộ nhớ đệm được không?",
-  "engineering.team.comment.1": "Bạn sẽ giữ lưu lượng ở 5% đến khi điểm cuối cuối cùng vượt qua kiểm thử phát lại chứ?",
+  "engineering.team.comment.1":
+    "Bạn sẽ giữ lưu lượng ở mức 5% đến khi mọi điểm cuối đều vượt qua kiểm thử phát lại chứ?",
   "engineering.team.comment.3": "Điểm cuối nào vẫn gây ra 40 lỗi vượt hạn mức?",
-  "engineering.team.comment.5": "Bạn đặt liên kết dấu vết phát lại ở đây cho kỹ sư trực ca sau được không?",
+  "engineering.team.comment.5": "Bạn gắn liên kết dấu vết phát lại ở đây cho kỹ sư trực ca sau được không?",
   "engineering.team.colleague.0.title": "Kỹ sư độ tin cậy",
   "engineering.team.colleague.0.line": "Dấu vết thanh toán chỉ tăng vọt khi bộ nhớ đệm còn trống.",
   "engineering.team.colleague.1.title": "Kỹ sư kiểm thử",
@@ -1686,7 +1693,7 @@ export default {
   "engineering.team.colleague.3.line": "Tôi sẽ kiểm tra xem thử lại có giữ nguyên giỏ hàng không.",
   "sales-support.team.brief": "Nghiệm thu chức năng xuất với Bluepeak trước khi cập nhật dự báo.",
   "sales-support.team.share":
-    "Đã đính kèm ghi chú khách hàng, dự báo có trọng số và trang chiếu cơ hội. Có thể tính phần mở rộng không?",
+    "Đã đính kèm ghi chú khách hàng, dự báo có trọng số và bản trình bày cơ hội. Có thể tính phần mở rộng không?",
   "sales-support.team.workflow": "Rà soát bằng chứng mở rộng",
   "sales-support.team.meeting.0": "Kiểm thử lại xuất dữ liệu Bluepeak",
   "sales-support.team.meeting.1": "Cuộc gọi cơ hội bán hàng hằng quý",
@@ -1694,14 +1701,15 @@ export default {
   "sales-support.team.task.1": "Lấy xác nhận nghiệm thu của bên mua",
   "sales-support.team.task.2": "Cập nhật ARR có trọng số",
   "sales-support.team.comment.0":
-    "Có nên loại Bluepeak khỏi dự báo cam kết cho đến khi hỗ trợ xác nhận đã sửa lỗi không?",
+    "Có nên loại Bluepeak khỏi dự báo cam kết cho đến khi bộ phận hỗ trợ xác nhận đã sửa lỗi không?",
   "sales-support.team.comment.2": "Email nghiệm thu của bên mua có đủ để nâng xác suất lên 80% không?",
-  "sales-support.team.comment.1": "Bạn gửi tôi kết quả kiểm thử xuất dữ liệu trước khi tôi gặp bên mua sắm được không?",
+  "sales-support.team.comment.1":
+    "Bạn gửi tôi kết quả kiểm thử xuất dữ liệu trước khi tôi họp với bộ phận mua hàng được không?",
   "sales-support.team.comment.5": "Dự báo 225.000 USD có tính đủ 200 chỗ mở rộng, mỗi chỗ đúng một lần không?",
   "sales-support.team.colleague.0.title": "Kỹ sư xử lý chuyển cấp",
   "sales-support.team.colleague.0.line": "Tôi có thể tái hiện lỗi xuất trên báo cáo lớn nhất của Bluepeak.",
   "sales-support.team.colleague.1.title": "Quản lý thành công khách hàng",
-  "sales-support.team.colleague.1.line": "Bên mua muốn kiểm thử lại cùng chúng ta trước cuộc gọi mua sắm.",
+  "sales-support.team.colleague.1.line": "Bên mua muốn kiểm thử lại cùng chúng ta trước cuộc gọi với bộ phận mua hàng.",
   "sales-support.team.colleague.2.title": "Chuyên viên phân tích vận hành doanh thu",
   "sales-support.team.colleague.2.line": "Tôi giữ nguyên xác suất mở rộng trong khi chờ nghiệm thu.",
   "hr-admin.team.brief": "Chuẩn bị máy tính xách tay cho nhân viên kỹ thuật mới vào thứ Hai.",
@@ -1723,7 +1731,7 @@ export default {
   "hr-admin.team.colleague.1.line": "Tôi có thể nhận bốn máy tính xách tay tại chỗ trước buổi chào mừng.",
   "legal-procurement.team.brief": "Thương lượng mức lưu trữ tối thiểu dựa trên mức dùng 30 ngày qua.",
   "legal-procurement.team.share":
-    "Đây là điều khoản gia hạn, dữ liệu sử dụng và trang chiếu đàm phán. Ta nên ký mức tối thiểu bao nhiêu?",
+    "Đây là điều khoản gia hạn, dữ liệu sử dụng và bản trình bày đàm phán. Ta nên ký mức tối thiểu bao nhiêu?",
   "legal-procurement.team.workflow": "So sánh mức sử dụng và điều khoản gia hạn",
   "legal-procurement.team.meeting.0": "Đối soát giấy phép",
   "legal-procurement.team.meeting.1": "Rà soát sửa đổi hợp đồng nhà cung cấp",
@@ -1787,7 +1795,7 @@ export default {
   "consulting-agency.team.colleague.2.line": "Helios có thể chọn chương trình ngắn hơn hoặc lệnh thay đổi.",
   "marketing-brand.team.brief": "Thử trang thanh toán mới trước khi tăng chi cho tìm kiếm.",
   "marketing-brand.team.share":
-    "Tóm tắt thử nghiệm, mô hình đơn hàng và trang chiếu ra mắt đã sẵn sàng. Bạn sẽ đổi giá thầu hay trang?",
+    "Tóm tắt thử nghiệm, mô hình đơn hàng và bản trình bày ra mắt đã sẵn sàng. Bạn sẽ đổi giá thầu hay trang?",
   "marketing-brand.team.workflow": "Thu thập kết quả chuyển đổi chiến dịch",
   "marketing-brand.team.meeting.0": "Đánh giá trang đích",
   "marketing-brand.team.meeting.1": "Báo cáo đơn đã thanh toán",
@@ -1901,7 +1909,7 @@ export default {
   "education-training.team.colleague.2.line": "Bốn học viên đồng ý chuyển lớp nếu giờ học giữ nguyên.",
   "simulated-company.team.brief": "Chốt ngày bắt đầu của Globex với kinh doanh, tài chính và kỹ thuật.",
   "simulated-company.team.share":
-    "Đây là điều khoản đã ký, dự báo quý IV và trang chiếu gia hạn. Ta báo Globex ngày tính phí nào?",
+    "Đây là điều khoản đã ký, dự báo quý IV và bản trình bày gia hạn. Ta báo Globex ngày tính phí nào?",
   "simulated-company.team.workflow": "Chuẩn bị rà soát thanh toán Globex",
   "simulated-company.team.meeting.0": "Đối chiếu ngày hợp đồng",
   "simulated-company.team.meeting.1": "Xác nhận tính phí khách hàng",
@@ -1931,8 +1939,8 @@ export default {
     "Khách hàng yêu cầu 250 giấy phép khi ra mắt. 50 giấy phép còn lại là tùy chọn.",
   "simulated-company.team.colleague.4.title": "Kế toán doanh thu",
   "simulated-company.team.colleague.4.line": "Tôi sẽ chưa tính tháng 10 vào lịch gia hạn đến khi xác nhận ngày.",
-  "simulated-company.team.colleague.5.title": "Trưởng nhóm di chuyển",
-  "simulated-company.team.colleague.5.line": "Môi trường tháng 10 chỉ dành cho thử nghiệm di chuyển.",
+  "simulated-company.team.colleague.5.title": "Trưởng nhóm chuyển đổi dữ liệu",
+  "simulated-company.team.colleague.5.line": "Môi trường tháng 10 chỉ dành cho thử nghiệm chuyển đổi dữ liệu.",
   "simulated-company.team.colleague.6.title": "Chuyên viên phân tích hỗ trợ giao dịch",
   "simulated-company.team.colleague.6.line": "Báo giá ghi tháng 10. Tôi đã đánh dấu chênh lệch trong hồ sơ giao dịch.",
   "simulated-company.team.colleague.7.title": "Chuyên viên phân tích tín dụng",
@@ -1964,7 +1972,7 @@ export default {
   "sim-globex-memo.title": "Globex · Quyết định gia hạn",
   "sim-globex-memo.summary": "So sánh đơn hàng với phụ lục đã ký, kiểm tra giá và chuẩn bị trả lời khách hàng.",
   "sim-globex-memo.body":
-    "# Rà soát gia hạn Globex\n\nNorthstar Meridian  /  Kinh doanh và tài chính  /  28 tháng 9 năm 2026\n\n**Tạm hoãn xuất hóa đơn tháng 10.** Hai ngày bắt đầu khiến khoản 13.750 USD chưa rõ ràng. Hãy nhờ pháp chế xác nhận văn bản nào có hiệu lực trước khi xuất hóa đơn cho khách hàng.\n\n## Nội dung thay đổi\n\n| Căn cứ | Bắt đầu | Hóa đơn quý IV |\n| --- | --- | --- |\n| Đơn bán hàng dự thảo | 1 tháng 10 | 41.250 USD |\n| Phụ lục đã ký | 1 tháng 11 | 27.500 USD |\n\nTừ ngày 1 tháng 10, giá doanh nghiệp cho đơn mới và gia hạn tăng từ 40 lên 55 USD mỗi chỗ mỗi tháng. Hai ngày đều áp dụng cùng một mức giá. Với 250 chỗ, giá trị hằng năm vẫn là **165.000 USD**.\n\n## Trước khi xuất hóa đơn\n\n- 28 tháng 9 · Marcus Chen gửi cả hai bản cho pháp chế và xác minh 250 chỗ với Globex.\n- 29 tháng 9 · Priya Nair mô phỏng bắt đầu vào tháng 11 tại E3. Hóa đơn quý IV của tám khách hàng giảm từ 220.000 xuống 206.250 USD.\n- 30 tháng 9 · Elena Vance ghi quyết định. Nếu chưa chốt ngày, tiếp tục tạm hoãn và chuyển lên cấp trên.\n\n## Trả lời khách hàng nếu xác nhận tháng 11\n\nChúng tôi đã thống nhất ngày bắt đầu cho 250 chỗ của quý khách là ngày 1 tháng 11. Hóa đơn đầu tiên bao gồm tháng 11 và tháng 12 với mức 13.750 USD mỗi tháng, tổng cộng 27.500 USD. Vui lòng xác nhận người liên hệ nhận hóa đơn.",
+    "# Rà soát gia hạn Globex\n\nNorthstar Meridian  /  Kinh doanh và tài chính  /  28 tháng 9 năm 2026\n\n**Tạm hoãn xuất hóa đơn tháng 10.** Hai ngày bắt đầu khiến khoản 13.750 USD chưa rõ ràng. Hãy nhờ pháp chế xác nhận văn bản nào có hiệu lực trước khi xuất hóa đơn cho khách hàng.\n\n## Nội dung thay đổi\n\n| Căn cứ | Bắt đầu | Hóa đơn quý IV |\n| --- | --- | --- |\n| Đơn bán hàng dự thảo | 1 tháng 10 | 41.250 USD |\n| Phụ lục đã ký | 1 tháng 11 | 27.500 USD |\n\nTừ ngày 1 tháng 10, giá doanh nghiệp cho đơn mới và gia hạn tăng từ 40 lên 55 USD mỗi chỗ mỗi tháng. Hai ngày đều áp dụng cùng một mức giá. Với 250 chỗ, giá trị hằng năm vẫn là **165.000 USD**.\n\n## Trước khi xuất hóa đơn\n\n- 28 tháng 9 · Marcus Chen gửi cả hai bản cho pháp chế và xác minh 250 chỗ với Globex.\n- 29 tháng 9 · Priya Nair mô phỏng bắt đầu vào tháng 11 tại E3. Hóa đơn quý IV của tám khách hàng giảm từ 220.000 xuống 206.250 USD.\n- 30 tháng 9 · Elena Vance ghi quyết định. Nếu chưa chốt ngày, tiếp tục tạm hoãn và chuyển lên cấp trên.\n\n## Trả lời khách hàng nếu xác nhận tháng 11\n\nChúng tôi đã thống nhất ngày bắt đầu cho 250 chỗ của bạn là ngày 1 tháng 11. Hóa đơn đầu tiên bao gồm tháng 11 và tháng 12 với mức 13.750 USD mỗi tháng, tổng cộng 27.500 USD. Vui lòng xác nhận người liên hệ nhận hóa đơn.",
   "sim-globex-forecast.title": "Dự báo gia hạn quý IV",
   "sim-globex-forecast.summary":
     "Đổi số chỗ Globex trong B3 thành 300. So sánh chênh lệch tháng ở H3 với tổng tám khách hàng ở H11.",
@@ -2009,15 +2017,15 @@ export default {
   "sim-doc-msa-playbook.title": "Hướng dẫn chuyển rà soát hợp đồng",
   "sim-doc-msa-playbook.summary":
     "NDA tiêu chuẩn chuyển cho vận hành kinh doanh. Hợp đồng trên 50.000 USD hoặc có điều khoản trách nhiệm riêng chuyển cho pháp chế và tài chính.",
-  "sim-doc-pricing-policy.title": "Chính sách giá chỗ doanh nghiệp",
+  "sim-doc-pricing-policy.title": "Chính sách giá theo chỗ doanh nghiệp",
   "sim-doc-pricing-policy.summary":
     "Giá doanh nghiệp mỗi chỗ mỗi tháng là 40 USD đến hết ngày 30 tháng 9 năm 2026 và đổi thành 55 USD từ ngày 1 tháng 10 năm 2026.",
   "sim-doc-contract-globex-a.title": "Đơn gia hạn Globex (bản nháp kinh doanh)",
   "sim-doc-contract-globex-a.summary":
-    "Gia hạn năm của Globex có hiệu lực từ ngày 1 tháng 10 năm 2026 cho 250 chỗ doanh nghiệp.",
+    "Gia hạn hằng năm của Globex có hiệu lực từ ngày 1 tháng 10 năm 2026 cho 250 chỗ doanh nghiệp.",
   "sim-doc-contract-globex-b.title": "Phụ lục gia hạn Globex (pháp chế đã ký)",
   "sim-doc-contract-globex-b.summary":
-    "Gia hạn năm của Globex có hiệu lực từ ngày 1 tháng 11 năm 2026, chờ điều chỉnh hóa đơn theo quý.",
+    "Gia hạn hằng năm của Globex có hiệu lực từ ngày 1 tháng 11 năm 2026, chờ điều chỉnh hóa đơn theo quý.",
   "sim-case-expense-1.prompt":
     "Sơ duyệt đề nghị EXP-1001 của phòng kinh doanh cho bữa tối với khách 145 USD, kèm biên lai chi tiết, loại ăn uống.",
   "sim-case-expense-2.prompt":

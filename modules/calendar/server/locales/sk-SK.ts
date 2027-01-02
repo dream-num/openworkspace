@@ -23,7 +23,7 @@ export default {
   "calendar.import.reservation": "Rezervácia",
   "calendar.import.stay": "Pobyt v zariadení {hotel}",
   "calendar.insightsDisabled":
-    "Analýza času je vo vašej organizácii vypnutá. Správca ju môže zapnúť v časti Správa › Aplikácie › Kalendár.",
+    "Prehľad času je vo vašej organizácii vypnutý. Správca ho môže zapnúť v časti Správa › Aplikácie › Kalendár.",
   "calendar.invitation.cancelled": "{actor} ruší {hasTitle, select, yes {„{title}“} other {udalosť}}",
   "calendar.invitation.cancelledOccurrence":
     "{actor} ruší jeden výskyt udalosti {hasTitle, select, yes {„{title}“} other {v kalendári}}",
@@ -37,7 +37,7 @@ export default {
     "{allDay, select, yes {{start}, celý deň} other {{start}}}{repeats, select, yes {, opakovane} other {}}",
   "calendar.invitationMail.cancelled": "Zrušené: {title}",
   "calendar.invitationMail.subject": "Pozvánka: {title}",
-  "calendar.locationDisabled": "Vo vašej organizácii sú miesta výkonu práce vypnuté.",
+  "calendar.locationDisabled": "Vo vašej organizácii sú miesta práce vypnuté.",
   "calendar.reconnect.body": "Synchronizácia účtu {account} je pozastavená. Pokračujte opätovným prihlásením.",
   "calendar.reconnect.title": "Znova pripojiť {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Udalosť v kalendári}}",

@@ -361,7 +361,7 @@ test("AGP-091: Slack, Feishu, Lark, Microsoft Teams and Google Chat are offered 
     await expect(main.getByLabel("App name")).toBeVisible();
     // The App ID is the installation's id, entered once with the credentials after the configuration is generated.
     await expect(
-      main.getByText("You enter the App ID with the credentials, after the configuration is generated."),
+      main.getByText("You enter the App ID with the credentials after the configuration is generated."),
     ).toBeVisible();
     await expect(main.getByLabel("App ID", { exact: true })).toHaveCount(0);
     await expect(main.getByLabel("Platform installation ID")).toHaveCount(0);
@@ -372,7 +372,7 @@ test("AGP-091: Slack, Feishu, Lark, Microsoft Teams and Google Chat are offered 
     await main.getByRole("link", { name: "Set up Microsoft Teams", exact: true }).click();
     await expect(main.getByRole("heading", { name: "Set up Microsoft Teams" })).toBeVisible();
     await expect(
-      main.getByText("You enter the Microsoft App ID with the credentials, after the configuration is generated."),
+      main.getByText("You enter the Microsoft App ID with the credentials after the configuration is generated."),
     ).toBeVisible();
     await expect(main.getByLabel("Platform installation ID")).toHaveCount(0);
     // Google Chat's app is configured in a Google Cloud project, whose number is the installation's id in the same way.
@@ -381,7 +381,7 @@ test("AGP-091: Slack, Feishu, Lark, Microsoft Teams and Google Chat are offered 
     await main.getByRole("link", { name: "Set up Google Chat", exact: true }).click();
     await expect(main.getByRole("heading", { name: "Set up Google Chat" })).toBeVisible();
     await expect(
-      main.getByText("You enter the Project number with the credentials, after the configuration is generated."),
+      main.getByText("You enter the Project number with the credentials after the configuration is generated."),
     ).toBeVisible();
     await expect(main.getByLabel("Platform installation ID")).toHaveCount(0);
   } finally {
@@ -429,7 +429,7 @@ test("BRG-061: Discord is offered with the connection the workers keep, and its 
     }
     await main.getByRole("link", { name: "Set up Discord", exact: true }).click();
     await expect(
-      main.getByText("You enter the Application ID with the credentials, after the configuration is generated."),
+      main.getByText("You enter the Application ID with the credentials after the configuration is generated."),
     ).toBeVisible();
     await main.getByLabel("App name").fill("Workspace on Discord");
     await main.getByRole("button", { name: "Generate configuration" }).click();
@@ -494,7 +494,7 @@ test("AGP-091: DingTalk is offered with what it supports, and its setup asks for
     await expect(main.getByLabel("App name")).toBeVisible();
     // The RobotCode is the installation's id, entered once with the credentials after the configuration is generated.
     await expect(
-      main.getByText("You enter the RobotCode with the credentials, after the configuration is generated."),
+      main.getByText("You enter the RobotCode with the credentials after the configuration is generated."),
     ).toBeVisible();
     await expect(main.getByLabel("RobotCode", { exact: true })).toHaveCount(0);
     await expect(main.getByLabel("Platform installation ID")).toHaveCount(0);

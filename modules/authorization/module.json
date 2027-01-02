@@ -7,7 +7,7 @@
   "translations": {
     "zh-CN": {
       "name": "权限",
-      "description": "谁能对哪个文件或记录做什么，适用于所有模块。"
+      "description": "控制所有模块中成员对文件与记录的操作权限。"
     },
     "zh-TW": {
       "name": "權限",
@@ -55,15 +55,15 @@
     },
     "ru-RU": {
       "name": "Права доступа",
-      "description": "Настройте, кто и какие действия может выполнять с файлами и записями в каждом модуле."
+      "description": "Определяет, кто и какие действия может выполнять с файлами и записями в каждом модуле."
     },
     "pl-PL": {
       "name": "Uprawnienia",
-      "description": "Określ, kto i jakie działania może wykonywać na plikach i rekordach w każdym module."
+      "description": "Określa, kto i jakie działania może wykonywać na plikach oraz rekordach w każdym module."
     },
     "sk-SK": {
-      "name": "Oprávnenia",
-      "description": "Určte, kto môže v jednotlivých moduloch vykonávať konkrétne akcie so súbormi a záznamami."
+      "name": "Povolenia",
+      "description": "Určuje, kto môže v jednotlivých moduloch vykonávať akcie so súbormi a záznamami."
     },
     "id-ID": {
       "name": "Izin",

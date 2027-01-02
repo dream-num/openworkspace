@@ -165,7 +165,7 @@ test.describe("The Workspace Agent and flows", () => {
       .locator(".ma-task")
       .filter({ hasText: "Run Send the signed contract to finance" })
       .first();
-    await expect(noted.locator("summary")).toContainText("One step waits for an answer.");
+    await expect(noted.locator("summary")).toContainText("One step is waiting for an answer.");
     await noted.locator("summary").click();
     await expect(noted.getByText("It read 1 source to decide.", { exact: true }).first()).toBeVisible();
     // The Agent page: the run waits for Ada.

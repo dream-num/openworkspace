@@ -24,13 +24,13 @@ export default {
   "calendar.insightsDisabled": "你的機構已停用時間分析。管理員可在「管理控制台 › 應用程式 › 日曆」啟用。",
   "calendar.invitation.cancelled": "{actor} 取消了{hasTitle, select, yes {「{title}」} other {活動}}",
   "calendar.invitation.cancelledOccurrence":
-    "{actor} 取消了{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動",
+    "{actor} 取消了{hasTitle, select, yes {「{title}」} other {一個活動}}的其中一次日程",
   "calendar.invitation.changed": "{actor} 更改了{hasTitle, select, yes {「{title}」} other {活動}}的時間",
   "calendar.invitation.changedOccurrence":
-    "{actor} 更改了{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動的時間",
+    "{actor} 更改了{hasTitle, select, yes {「{title}」} other {一個活動}}的其中一次日程時間",
   "calendar.invitation.new": "{actor} 邀請你參加{hasTitle, select, yes {「{title}」} other {活動}}",
   "calendar.invitation.newOccurrence":
-    "{actor} 邀請你參加{hasTitle, select, yes {「{title}」} other {活動}}的其中一次活動",
+    "{actor} 邀請你參加{hasTitle, select, yes {「{title}」} other {一個活動}}的其中一次日程",
   "calendar.invitation.when":
     "{allDay, select, yes {{start} 全天} other {{start}}}{repeats, select, yes {，重複活動} other {}}",
   "calendar.invitationMail.cancelled": "已取消：{title}",

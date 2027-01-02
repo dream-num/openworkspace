@@ -1,4 +1,4 @@
 export default {
-  "workbench.upload.app": "Ruang kerja",
-  "workbench.upload.backgrounds": "Latar",
+  "workbench.upload.app": "Beranda kerja",
+  "workbench.upload.backgrounds": "Latar belakang",
 };

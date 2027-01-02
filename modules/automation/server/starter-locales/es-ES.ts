@@ -2,11 +2,12 @@ import type { StarterCatalog } from "../starter-catalog.ts";
 
 export default {
   starter: {
-    overdue: "Hay una tarea pendiente vencida. Comprueba semanalmente y crea una tarea personal solo si sigue vencida.",
+    overdue:
+      "Hay una tarea pendiente vencida. Compruébalo cada semana y crea una tarea personal solo si sigue vencida.",
     watchState:
-      "Un registro externo ha alcanzado un estado supervisado. Revisa cada semana y crea una tarea personal solo si aún requiere atención.",
+      "Un registro externo ha alcanzado un estado supervisado. Revísalo cada semana y crea una tarea personal solo si aún requiere atención.",
     openFollowThrough:
-      "Queda un seguimiento pendiente. Revisa cada semana y crea una tarea personal solo si sigue pendiente.",
+      "Queda un seguimiento pendiente. Revísalo cada semana y crea una tarea personal solo si sigue pendiente.",
     reviewName: "Revisar el trabajo que requiere atención",
     reviewDescription:
       "El grafo de conocimiento detectó retrasos o un estado supervisado. Solo se crea una tarea personal de revisión si la comprobación semanal lo confirma.",
@@ -32,9 +33,9 @@ export default {
     brief: "Informe de reunión",
     source: "Calendario",
     followup: "Seguimiento de la reunión",
-    saveAgenda: "¿Guardar esta agenda privada en tu unidad de Drive?",
+    saveAgenda: "¿Guardar este orden del día privado en tu unidad de Drive?",
     longAgenda:
-      "Revisa el borrador completo en el paso de agenda de esta ejecución. Aprueba para guardarlo en tu unidad privada de Drive.",
+      "Revisa el borrador completo en el paso del orden del día de esta ejecución. Aprueba para guardarlo en tu unidad privada de Drive.",
     reserve: "¿Reservar este bloque privado en el calendario para estas acciones de la reunión?",
     longActions: "Revisa todas las acciones de esta fecha en el paso del acta de esta ejecución.",
     onlyYou: "Solo tú participarás en el evento.",
@@ -51,7 +52,7 @@ export default {
     reportRecipient: "Correo electrónico del destinatario del informe.",
     reportSubject: "Asunto que verá el destinatario.",
     instructions:
-      "Usa la descripción del calendario como objetivo de la reunión. Redacta una breve nota privada en el idioma del objetivo. Indica el resultado esperado, propone un orden del día ajustado al tiempo y enumera preguntas de preparación y decisiones necesarias. Distingue propuestas de hechos. Usa solo los datos aportados y nunca afirmes haber leído archivos adjuntos.",
+      "Usa la descripción del calendario como objetivo de la reunión. Redacta una breve nota privada en el idioma del objetivo. Indica el resultado esperado, propón un orden del día ajustado al tiempo y enumera preguntas de preparación y decisiones necesarias. Distingue propuestas de hechos. Usa solo los datos aportados y nunca afirmes haber leído archivos adjuntos.",
   },
   labels: {
     summarize: {
@@ -76,9 +77,9 @@ export default {
       ],
     },
     "new-file": {
-      name: "Avisar a una conversación al crear una hoja de cálculo",
+      name: "Avisar en una conversación al crear una hoja de cálculo",
       description:
-        "Cuando alguien cree una hoja de cálculo en Drive, publica su nombre en la conversación de Chat que elijas.",
+        "Cuando alguien cree una hoja de cálculo en Drive, se publicará su nombre en la conversación de Chat que elijas.",
       steps: ["Cuando se crea una hoja de cálculo en Drive", "Publicar su nombre en una conversación de Chat"],
     },
     "reviewed-announcement": {
@@ -96,7 +97,7 @@ export default {
       description:
         "Permite a los empleados seleccionar al agente de la organización en un espacio interno de Chat. La persona responsable revisa la respuesta antes de que se publique en el espacio.",
       steps: [
-        "Un empleado selecciona al agente en su espacio",
+        "Un empleado selecciona al agente en el espacio",
         "Redactar una respuesta a partir del mensaje recibido",
         "Pedir revisión al responsable antes de publicar",
       ],
@@ -113,7 +114,7 @@ export default {
     "meeting-notes-doc": {
       name: "Guardar el acta de mi reunión como documento privado",
       description:
-        "Cuando esté lista el acta, guarda el texto con sus citas en Drive y recibe una notificación con el enlace al documento.",
+        "Cuando esté lista el acta, se guardará el texto con sus citas en Drive y recibirás una notificación con el enlace al documento.",
       steps: [
         "Tu acta privada está lista",
         "Crear un documento personal para esa versión",
@@ -197,7 +198,7 @@ export default {
     "personal-weekly-report": {
       name: "Redactar mi informe semanal",
       description:
-        "Elige cuándo debe preparar tu agente un informe editable con el trabajo de la semana y enviártelo por una conversación privada de Chat.",
+        "Elige cuándo debe preparar tu agente un informe editable con el trabajo de la semana y enviártelo en una conversación privada de Chat.",
       steps: ["Elegir el horario semanal", "Recopilar mi trabajo de esta semana", "Revisar el informe privado"],
     },
     "personal-mail-followups": {

@@ -16,9 +16,9 @@ export const deskSettingTranslations = {
       "個人のワークベンチにあるウィジェットの順序とサイズを JSON で保存します。未設定の場合は既定のレイアウトになります。",
   },
   "ko-KR": {
-    label: "워크벤치 레이아웃",
+    label: "업무 홈 레이아웃",
     description:
-      "개인 워크벤치에 있는 위젯의 순서와 크기를 JSON으로 저장합니다. 설정하지 않으면 기본 레이아웃을 사용합니다.",
+      "개인 업무 홈에 있는 위젯의 순서와 크기를 JSON으로 저장합니다. 설정하지 않으면 기본 레이아웃을 사용합니다.",
   },
   "fr-FR": {
     label: "Disposition du bureau",
@@ -46,14 +46,14 @@ export const deskSettingTranslations = {
       "I widget sulla scrivania della persona, nel loro ordine e con le dimensioni, in formato JSON. Senza valore si usa il layout predefinito.",
   },
   "pt-BR": {
-    label: "Layout da mesa",
+    label: "Layout do painel",
     description:
-      "Os widgets da mesa da pessoa, na ordem e com o tamanho de cada um, em JSON. Sem valor, vale o layout padrão.",
+      "Os widgets do painel da pessoa, na ordem e com o tamanho de cada um, em JSON. Sem valor definido, usa o layout padrão.",
   },
   "pl-PL": {
-    label: "Układ biurka",
+    label: "Układ pulpitu",
     description:
-      "Widżety na biurku danej osoby w ich kolejności, każdy ze swoim rozmiarem, w formacie JSON. Bez wartości obowiązuje układ domyślny.",
+      "Widżety na pulpicie użytkownika w ustalonej kolejności wraz z ich rozmiarami, w formacie JSON. Brak wartości oznacza układ domyślny.",
   },
   "ru-RU": {
     label: "Расположение на столе",
@@ -61,14 +61,14 @@ export const deskSettingTranslations = {
       "Виджеты на столе пользователя: их порядок и размеры в формате JSON. Если значение не задано, используется расположение по умолчанию.",
   },
   "sk-SK": {
-    label: "Rozloženie stola",
+    label: "Rozloženie plochy",
     description:
-      "Miniaplikácie na stole danej osoby v ich poradí a s ich veľkosťou vo formáte JSON. Bez hodnoty platí predvolené rozloženie.",
+      "Miniaplikácie na ploche danej osoby v ich poradí a s ich veľkosťou vo formáte JSON. Bez hodnoty platí predvolené rozloženie.",
   },
   "vi-VN": {
     label: "Bố cục bàn làm việc",
     description:
-      "Các tiện ích trên bàn làm việc của mỗi người, theo thứ tự và kích thước, ở định dạng JSON. Nếu chưa đặt, bố cục mặc định được dùng.",
+      "Các tiện ích trên bàn làm việc của mỗi người, theo thứ tự và kích thước, ở định dạng JSON. Nếu chưa đặt thì dùng bố cục mặc định.",
   },
   "id-ID": {
     label: "Tata letak meja",

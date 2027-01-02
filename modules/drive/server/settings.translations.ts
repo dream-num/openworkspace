@@ -54,7 +54,7 @@ export default {
     "files.newPartHours": {
       label: "清理空間時新圖片的保留時數",
       description:
-        "釋放檔案空間時，會保留在這段時間內加入且從未在內容中顯示過的圖片或其他附屬項目。這些項目可能還在寫入文件，例如瀏覽器曾中斷連線。曾經顯示但已移除的圖片可立即清除。預設為 24 小時。",
+        "釋放檔案空間時，會保留在這段時間內加入且從未在內容中顯示過的圖片或其他附屬項目。這些項目可能還在寫入檔案，例如瀏覽器曾中斷連線。曾經顯示但已移除的圖片可立即清除。預設為 24 小時。",
     },
     "files.allowFileCreation": {
       label: "允許建立及上傳檔案",
@@ -99,7 +99,7 @@ export default {
         "每個共用雲端硬碟可儲存的檔案和資料夾總數上限。預設為 400,000，與 Google Workspace Business Plus 相同。",
     },
     "files.sharedDriveMaxDepth": {
-      label: "共用雲端硬碟資料夾層級上限",
+      label: "共用雲端硬碟資料夾層數上限",
       description: "共用雲端硬碟內可嵌套的資料夾層數上限。預設為 20 層，與 Google Workspace Business Plus 相同。",
     },
     "files.sharedDriveMaxMembers": {
@@ -123,7 +123,7 @@ export default {
     "files.newPartHours": {
       label: "清理空間時新圖片的保留時數",
       description:
-        "釋放檔案空間時，會保留在這段時間內加入且從未在內容中顯示過的圖片或其他附屬項目。例如瀏覽器曾中斷連線，這些項目可能仍在寫入文件。曾經顯示但已移除的圖片可立即清除。預設為 24 小時。",
+        "釋出檔案空間時，會保留在這段時間內加入且從未在內容中顯示過的圖片或其他附屬項目（例如瀏覽器曾斷線，這些項目可能仍在寫入檔案）。曾經顯示但已移除的圖片可立即清除。預設為 24 小時。",
     },
     "files.allowFileCreation": {
       label: "允許建立及上載檔案",
@@ -132,12 +132,12 @@ export default {
     "files.allowedCreationKinds": {
       label: "允許建立的檔案類型",
       description:
-        "啟用檔案建立功能時，成員可建立或上載的類型包括 doc、smartdoc、sheet、slide、base、board、pdf、folder、upload。群組只可收窄機構允許的範圍。",
+        "成員可建立或上載的檔案類型清單：doc、smartdoc、sheet、slide、base、board、pdf、folder、upload。群組只可收窄機構允許的範圍。",
     },
     "files.nearbyComputers": {
       label: "允許從附近的電腦取得檔案",
       description:
-        "允許桌面版用戶端從同一網絡內同事的電腦取得已同步的檔案，而毋須從伺服器下載。每個人在自己的電腦上開啟。每個檔案都由伺服器逐一許可，只提供給有權下載的人，傳輸過程全程加密。",
+        "允許桌面版用戶端從同一網絡內同事的電腦取得已同步的檔案，而毋須從伺服器下載。每位用戶須在自己的電腦上開啟。每個檔案都由伺服器逐一許可，只提供給有權下載的人，傳輸過程全程加密。",
     },
   },
   "ja-JP": {
@@ -148,7 +148,8 @@ export default {
     },
     "files.publicLinkPassword": {
       label: "公開リンクにパスワードを必須にする",
-      description: "すでに発行済みのものを含め、パスワードのない公開リンクをブロックします。",
+      description:
+        "有効にすると、既存のリンクを含め、パスワードが設定されていない公開リンクにアクセスできなくなります。",
     },
     "files.publicLinkDays": {
       label: "公開リンクの最大有効日数",
@@ -162,7 +163,7 @@ export default {
     "files.allowPersonalMoveToSharedDrive": {
       label: "個人ファイルの共有ドライブへの移動を許可",
       description:
-        "マイドライブから共有ドライブへのファイルやフォルダの移動を許可します。所有権も共有ドライブに移ります。オフの場合、部門やグループの例外を除きコピーのみ許可します。",
+        "マイドライブから共有ドライブへのファイルやフォルダの移動を許可します。所有権も共有ドライブに移ります。オフの場合、部門やグループの例外を除き、コピーのみ許可されます。",
     },
     "files.sharedDriveMaxItems": {
       label: "共有ドライブあたりのアイテム数の上限",
@@ -192,27 +193,27 @@ export default {
     "files.maxPartsPerFile": {
       label: "ファイルあたりの構成要素数の上限",
       description:
-        "ファイルの本文とは別に保持できる画像などの構成要素数の上限です。既定は Google サイトの 1 サイトあたりの画像上限と同じ 15,000 件です。組織はデプロイの上限を引き下げることのみできます。",
+        "ファイルの本文とは別に保持できる画像などの構成要素数の上限です。既定は Google サイトの 1 サイトあたりの画像上限と同じ 15,000 件です。組織の上限はデプロイの上限より低く設定できますが、超えることはできません。",
     },
     "files.newPartHours": {
       label: "空き容量の確保時に新しい画像を保護する時間",
       description:
-        "空き容量を確保する際、この時間内に追加され、本文に一度も表示されていない画像などの構成要素を残します。ブラウザの接続が切れた場合など、まだ文書への挿入中かもしれないためです。以前表示されていた画像が表示されなくなった場合はすぐに削除できます。既定は 24 時間です。",
+        "空き容量を確保する際、この時間内に追加され、本文に一度も表示されていない画像などの構成要素を保持します。ブラウザの接続が切れた場合など、まだ文書への書き込み中である可能性があるためです。以前表示されていた画像が表示されなくなった場合はすぐに削除できます。既定は 24 時間です。",
     },
     "files.allowFileCreation": {
       label: "ファイルの作成とアップロードを許可",
       description:
-        "この組織またはグループのメンバーに文書、スプレッドシート、プレゼンテーション、フォルダの作成とファイルのアップロードを許可します。オフでも既存のファイルにはアクセスできます。",
+        "この組織またはグループのメンバーにドキュメント、スプレッドシート、スライド、フォルダの作成とファイルのアップロードを許可します。オフにしても既存のファイルには引き続きアクセスできます。",
     },
     "files.allowedCreationKinds": {
       label: "作成を許可するファイルの種類",
       description:
-        "作成が有効な場合、メンバーが作成またはアップロードできる種類は doc、smartdoc、sheet、slide、base、board、pdf、folder、upload です。グループは組織の許可範囲を狭めることのみできます。",
+        "作成が有効な場合、メンバーが作成またはアップロードできる種類は doc、smartdoc、sheet、slide、base、board、pdf、folder、upload です。グループでは、組織の許可範囲を狭めることのみ可能です。",
     },
     "files.nearbyComputers": {
       label: "近くのパソコンからのファイル取得を許可",
       description:
-        "デスクトップ版クライアントが、サーバーからダウンロードする代わりに、同じネットワーク内の同僚のパソコンから同期済みファイルを取得できるようにします。各ユーザーが自分のパソコンで有効にします。サーバーは、ダウンロード権限のあるユーザーにのみファイルごとに許可し、転送は暗号化されます。",
+        "デスクトップクライアントがサーバーからダウンロードする代わりに、同じネットワーク内の同僚のパソコンから同期済みファイルを取得できるようにします。設定は各ユーザーが自分のパソコンで有効にします。ファイルごとにサーバーがダウンロード権限のあるユーザーにのみ取得を許可し、転送は暗号化されます。",
     },
   },
   "ko-KR": {
@@ -257,7 +258,7 @@ export default {
     "files.maxUploadMegabytes": {
       label: "최대 업로드 크기",
       description:
-        "파일당 최대 크기(MB)입니다. 기본값은 1024 MB, 최솟값은 1 MB입니다. 조직의 한도는 배포 한도를 초과할 수 없습니다.",
+        "파일당 최대 업로드 크기(MB)입니다. 기본값은 1024 MB, 최솟값은 1 MB입니다. 조직 한도는 배포 한도를 초과할 수 없습니다.",
     },
     "files.maxPartMegabytes": {
       label: "파일 구성 요소의 최대 크기",
@@ -305,12 +306,12 @@ export default {
       description: "Les liens créés pour une durée supérieure à cette limite cessent immédiatement de fonctionner.",
     },
     "files.allowSharedDriveCreation": {
-      label: "Autoriser la création de Drives partagés",
+      label: "Autoriser la création de Drive partagés",
       description:
-        "Autorisez les membres de cette organisation, de ce service ou de ce groupe à créer des Drives partagés. Les Drives existants conservent leurs membres et paramètres.",
+        "Autorisez les membres de cette organisation, de ce service ou de ce groupe à créer des Drive partagés. Les Drive existants conservent leurs membres et paramètres.",
     },
     "files.allowPersonalMoveToSharedDrive": {
-      label: "Autoriser le déplacement de fichiers personnels vers des Drives partagés",
+      label: "Autoriser le déplacement de fichiers personnels vers des Drive partagés",
       description:
         "Autorisez le déplacement des fichiers et dossiers de Mon Drive vers un Drive partagé, qui en devient propriétaire. Si l’option est désactivée, seule la copie est permise, sauf exception pour un service ou un groupe.",
     },
@@ -332,12 +333,12 @@ export default {
     "files.maxUploadMegabytes": {
       label: "Taille maximale d’un fichier importé",
       description:
-        "Taille maximale par fichier en MB. La valeur par défaut est de 1024 MB et le minimum de 1 MB. La limite de l’organisation ne peut dépasser celle du déploiement.",
+        "Taille maximale par fichier en Mo. La valeur par défaut est de 1 024 Mo et le minimum de 1 Mo. La limite de l’organisation ne peut dépasser celle du déploiement.",
     },
     "files.maxPartMegabytes": {
       label: "Taille maximale d’un composant de fichier",
       description:
-        "Taille maximale en MB de chaque image ou autre composant conservé en plus du contenu du fichier. Par défaut, 50, la limite des images de Google Sheets. L’organisation peut abaisser la limite du déploiement, sans la dépasser.",
+        "Taille maximale en Mo de chaque image ou autre composant conservé en plus du contenu du fichier. Par défaut, 50, la limite des images de Google Sheets. L’organisation peut abaisser la limite du déploiement, sans la dépasser.",
     },
     "files.maxPartsPerFile": {
       label: "Nombre maximal de composants par fichier",
@@ -362,7 +363,7 @@ export default {
     "files.nearbyComputers": {
       label: "Autoriser la récupération de fichiers depuis les ordinateurs proches",
       description:
-        "Permet au client de bureau de récupérer un fichier synchronisé sur l'ordinateur d'un collègue du même réseau au lieu de le télécharger. Chacun l'active sur son propre ordinateur. Le serveur n'autorise chaque fichier qu'aux personnes qui peuvent le télécharger, et le transfert est chiffré.",
+        "Permet au client de bureau de récupérer un fichier synchronisé sur l’ordinateur d’un collègue du même réseau au lieu de le télécharger. Chacun l’active sur son propre ordinateur. Le serveur n’accorde l’accès à chaque fichier qu’aux personnes autorisées à le télécharger, et le transfert est chiffré.",
     },
   },
   "de-DE": {
@@ -377,7 +378,7 @@ export default {
     },
     "files.publicLinkDays": {
       label: "Maximale Gültigkeitsdauer öffentlicher Links (Tage)",
-      description: "Links mit längerer Gültigkeitsdauer funktionieren sofort nicht mehr.",
+      description: "Links mit längerer Gültigkeitsdauer werden sofort ungültig.",
     },
     "files.allowSharedDriveCreation": {
       label: "Erstellen geteilter Ablagen erlauben",
@@ -387,57 +388,55 @@ export default {
     "files.allowPersonalMoveToSharedDrive": {
       label: "Verschieben persönlicher Dateien in geteilte Ablagen erlauben",
       description:
-        "Dateien und Ordner aus „Meine Ablage“ in eine geteilte Ablage verschieben und ihr das Eigentum übertragen. Ist die Option aus, ist nur Kopieren erlaubt, sofern keine Abteilungs- oder Gruppenausnahme gilt.",
+        "Mitgliedern erlauben, Dateien und Ordner aus „Meine Ablage“ in eine geteilte Ablage zu verschieben (das Eigentum geht dabei auf die geteilte Ablage über). Bei Deaktivierung ist nur das Kopieren erlaubt, sofern keine Ausnahme für Abteilungen oder Gruppen gilt.",
     },
     "files.sharedDriveMaxItems": {
       label: "Maximale Anzahl von Elementen je geteilter Ablage",
       description:
-        "Feste Obergrenze für die Gesamtzahl der Dateien und Ordner in einer geteilten Ablage. Standardmäßig 400.000 wie bei Google Workspace Business Plus.",
+        "Obergrenze für die Gesamtzahl der Dateien und Ordner in einer geteilten Ablage (Standardwert: 400.000).",
     },
     "files.sharedDriveMaxDepth": {
       label: "Maximale Ordnertiefe in geteilten Ablagen",
-      description:
-        "Maximale Anzahl verschachtelter Ordnerebenen in einer geteilten Ablage. Standardmäßig 20 wie bei Google Workspace Business Plus.",
+      description: "Maximale Anzahl verschachtelter Ordnerebenen in einer geteilten Ablage (Standardwert: 20).",
     },
     "files.sharedDriveMaxMembers": {
       label: "Maximale Mitgliederzahl je geteilter Ablage",
-      description:
-        "Maximale Anzahl aktiver Mitglieder einer geteilten Ablage. Standardmäßig 600 wie bei Google Workspace Business Plus.",
+      description: "Maximale Anzahl aktiver Mitglieder in einer geteilten Ablage (Standardwert: 600).",
     },
     "files.maxUploadMegabytes": {
-      label: "Maximale Uploadgröße",
+      label: "Maximale Upload-Größe",
       description:
-        "Maximale Dateigröße in MB. Standardwert 1024 MB, Mindestwert 1 MB. Das Organisationslimit darf das Bereitstellungslimit nicht überschreiten.",
+        "Maximale Größe einer einzelnen Datei in MB (Standardwert: 1024 MB, Mindestwert: 1 MB). Das Organisationslimit darf das Bereitstellungslimit nicht überschreiten.",
     },
     "files.maxPartMegabytes": {
       label: "Maximale Größe eines Dateibestandteils",
       description:
-        "Maximale Größe in MB für ein Bild oder einen anderen Bestandteil neben dem Dateiinhalt. Standardmäßig 50, die Bildgrößengrenze in Google Sheets. Die Organisation kann das Bereitstellungslimit unterschreiten, aber nicht überschreiten.",
+        "Maximale Größe in MB für ein einzelnes Bild oder einen anderen Bestandteil außerhalb des Dateiinhalts. Standardwert: 50 (maximale Bildgröße in Google Sheets). Die Organisation kann einen niedrigeren, aber keinen höheren Wert als das Bereitstellungslimit festlegen.",
     },
     "files.maxPartsPerFile": {
       label: "Maximale Anzahl von Bestandteilen pro Datei",
       description:
-        "Höchstzahl der Bilder oder anderer Bestandteile neben dem Dateiinhalt. Standardmäßig 15.000, das Bildlimit einer Website in Google Sites. Die Organisation kann das Bereitstellungslimit unterschreiten, aber nicht überschreiten.",
+        "Maximale Anzahl an Bildern oder anderen Bestandteilen außerhalb des Dateiinhalts pro Datei. Standardwert: 15.000 (Bildlimit einer Website in Google Sites). Die Organisation kann einen niedrigeren, aber keinen höheren Wert als das Bereitstellungslimit festlegen.",
     },
     "files.newPartHours": {
       label: "Schutzdauer neuer Bilder bei der Speicherbereinigung (Stunden)",
       description:
-        "Bei der Speicherbereinigung bleiben in diesem Zeitraum hinzugefügte Bilder und andere Bestandteile erhalten, die noch nie im Inhalt erschienen sind. Vielleicht werden sie noch eingefügt, etwa nach einem Verbindungsabbruch im Browser. Schon einmal angezeigte, inzwischen entfernte Bilder können sofort gelöscht werden. Standardmäßig 24 Stunden.",
+        "Bei der Speicherbereinigung bleiben Bilder und andere Bestandteile erhalten, die innerhalb dieser Stundenzahl hinzugefügt wurden und noch nie im Dateiinhalt angezeigt wurden – etwa nach einem Verbindungsabbruch im Browser. Bereits angezeigte, inzwischen entfernte Bilder können sofort gelöscht werden. Standardwert: 24.",
     },
     "files.allowFileCreation": {
       label: "Erstellen und Hochladen von Dateien erlauben",
       description:
-        "Mitgliedern dieser Organisation oder Gruppe erlauben, Dokumente, Tabellen, Präsentationen und Ordner zu erstellen und Dateien hochzuladen. Vorhandene Dateien bleiben zugänglich.",
+        "Mitgliedern dieser Organisation oder Gruppe erlauben, Dokumente, Tabellen, Präsentationen und Ordner zu erstellen und Dateien hochzuladen. Bei Deaktivierung bleiben vorhandene Dateien zugänglich.",
     },
     "files.allowedCreationKinds": {
       label: "Zulässige Dateitypen beim Erstellen",
       description:
-        "Bei aktivierter Dateierstellung können Mitglieder folgende Typen erstellen oder hochladen: doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Gruppen können die Liste der Organisation nur einschränken.",
+        "Liste der Dateitypen, die Mitglieder erstellen oder hochladen dürfen: doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Gruppen können die Liste der Organisation nur einschränken.",
     },
     "files.nearbyComputers": {
       label: "Dateien von Computern in der Nähe erlauben",
       description:
-        "Der Desktop-Client darf eine synchronisierte Datei vom Computer eines Kollegen im selben Netzwerk holen, statt sie herunterzuladen. Jede Person schaltet dies auf ihrem eigenen Computer ein. Der Server erlaubt jede Datei nur Personen, die sie herunterladen dürfen, und die Übertragung ist verschlüsselt.",
+        "Ermöglicht es dem Desktop-Client, synchronisierte Dateien von Computern von Teammitgliedern im selben Netzwerk abzurufen, statt sie vom Server herunterzuladen. Jede Person aktiviert diese Funktion auf dem eigenen Computer. Der Server gibt jede Datei einzeln nur für berechtigte Personen frei, und die Übertragung erfolgt vollständig verschlüsselt.",
     },
   },
   "es-ES": {
@@ -457,7 +456,7 @@ export default {
     "files.allowSharedDriveCreation": {
       label: "Permitir crear unidades compartidas",
       description:
-        "Permite a los miembros de esta organización, departamento o grupo crear unidades compartidas. Las unidades existentes conservan sus miembros y ajustes.",
+        "Permite a los miembros de esta organización, departamento o grupo crear unidades compartidas. Las unidades existentes conservan sus miembros y su configuración.",
     },
     "files.allowPersonalMoveToSharedDrive": {
       label: "Permitir mover archivos personales a unidades compartidas",
@@ -519,7 +518,7 @@ export default {
     "files.publicLinks": {
       label: "Permet enllaços públics de fitxers",
       description:
-        "Permet als gestors de fitxers publicar text només de lectura sense iniciar sessió. Si es desactiva, també es bloquegen els enllaços existents.",
+        "Permet als gestors de fitxers publicar text només de lectura sense iniciar la sessió. Si es desactiva, també es bloquegen els enllaços existents.",
     },
     "files.publicLinkPassword": {
       label: "Exigeix contrasenya als enllaços públics",
@@ -585,16 +584,16 @@ export default {
         "Amb la creació activada, els membres poden crear o pujar els tipus permesos entre doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Un grup només pot restringir la llista de l’organització.",
     },
     "files.nearbyComputers": {
-      label: "Permet obtenir fitxers d'ordinadors propers",
+      label: "Permet obtenir fitxers d’ordinadors propers",
       description:
-        "Permet que el client d'escriptori obtingui un fitxer sincronitzat de l'ordinador d'un company de la mateixa xarxa en lloc de baixar-lo. Cadascú ho activa al seu ordinador. El servidor autoritza cada fitxer només a qui el pot baixar i la transferència està xifrada.",
+        "Permet que el client d’escriptori obtingui un fitxer sincronitzat de l’ordinador d’un company de la mateixa xarxa en lloc de baixar-lo. Cadascú ho activa al seu ordinador. El servidor autoritza cada fitxer només a qui el pot baixar i la transferència està xifrada.",
     },
   },
   "it-IT": {
     "files.publicLinks": {
       label: "Consenti link pubblici ai file",
       description:
-        "Consenti ai gestori dei file di pubblicare testo in sola lettura senza accesso. Disattivando l’opzione vengono bloccati anche i link esistenti.",
+        "Consenti ai gestori dei file di pubblicare testo in sola lettura accessibile senza effettuare l’accesso. Disattivando l’opzione vengono bloccati anche i link esistenti.",
     },
     "files.publicLinkPassword": {
       label: "Richiedi una password per i link pubblici",
@@ -607,12 +606,12 @@ export default {
     "files.allowSharedDriveCreation": {
       label: "Consenti la creazione di Drive condivisi",
       description:
-        "Consenti ai membri di questa organizzazione, reparto o gruppo di creare Drive condivisi. I Drive esistenti mantengono membri e impostazioni.",
+        "Consenti ai membri dell’organizzazione, del reparto o del gruppo di creare Drive condivisi. I Drive condivisi esistenti mantengono membri e impostazioni.",
     },
     "files.allowPersonalMoveToSharedDrive": {
       label: "Consenti di spostare file personali in Drive condivisi",
       description:
-        "Consenti di spostare file e cartelle da Il mio Drive a un Drive condiviso, trasferendogli la proprietà. Se disattivato, è consentita solo la copia, salvo eccezioni per reparti o gruppi.",
+        "Consenti di spostare file e cartelle da Il mio Drive a un Drive condiviso, trasferendo la proprietà al Drive condiviso. Se disattivato, è consentita solo la copia, salvo eccezioni per reparti o gruppi.",
     },
     "files.sharedDriveMaxItems": {
       label: "Numero massimo di elementi per Drive condiviso",
@@ -652,7 +651,7 @@ export default {
     "files.allowFileCreation": {
       label: "Consenti di creare e caricare file",
       description:
-        "Consenti ai membri dell’organizzazione o del gruppo di creare documenti, fogli di lavoro, presentazioni e cartelle e caricare file. I file esistenti restano accessibili.",
+        "Consenti ai membri dell’organizzazione o del gruppo di creare documenti, fogli di calcolo, presentazioni, cartelle e di caricare file. I file esistenti restano accessibili.",
     },
     "files.allowedCreationKinds": {
       label: "Tipi di file che è consentito creare",
@@ -660,16 +659,16 @@ export default {
         "Se la creazione è attiva, i membri possono creare o caricare i tipi consentiti tra doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Un gruppo può solo restringere l’elenco dell’organizzazione.",
     },
     "files.nearbyComputers": {
-      label: "Consenti di prendere file dai computer vicini",
+      label: "Consenti di ricevere file dai computer vicini",
       description:
-        "Consente al client desktop di prendere un file sincronizzato dal computer di un collega nella stessa rete invece di scaricarlo. Ognuno lo attiva sul proprio computer. Il server autorizza ogni file solo a chi può scaricarlo e il trasferimento è crittografato.",
+        "Consente al client desktop di ricevere un file sincronizzato dal computer di un collega nella stessa rete invece di scaricarlo dal server. Ognuno lo attiva sul proprio computer. Il server autorizza ogni file solo a chi può scaricarlo e il trasferimento è crittografato.",
     },
   },
   "pt-BR": {
     "files.publicLinks": {
       label: "Permitir links públicos de arquivos",
       description:
-        "Permita que os gerentes de arquivos publiquem texto somente leitura sem login. Desativar esta opção também bloqueia links já existentes.",
+        "Permita que os gerentes de arquivos publiquem textos somente leitura acessíveis sem login. Desativar esta opção também bloqueia links já existentes.",
     },
     "files.publicLinkPassword": {
       label: "Exigir senha para links públicos",
@@ -677,12 +676,12 @@ export default {
     },
     "files.publicLinkDays": {
       label: "Duração máxima de links públicos em dias",
-      description: "Links emitidos por mais tempo que esse limite param de funcionar imediatamente.",
+      description: "Links com validade acima desse limite param de funcionar imediatamente.",
     },
     "files.allowSharedDriveCreation": {
       label: "Permitir criar drives compartilhados",
       description:
-        "Permita que os membros desta organização, departamento ou grupo criem drives compartilhados. Os drives atuais mantêm seus membros e configurações.",
+        "Permita que os membros da organização, departamento ou grupo criem drives compartilhados. Os drives existentes mantêm seus membros e configurações.",
     },
     "files.allowPersonalMoveToSharedDrive": {
       label: "Permitir mover arquivos pessoais para drives compartilhados",
@@ -691,18 +690,15 @@ export default {
     },
     "files.sharedDriveMaxItems": {
       label: "Máximo de itens por drive compartilhado",
-      description:
-        "Limite total de arquivos e pastas em um drive compartilhado. Por padrão, 400.000, como no Google Workspace Business Plus.",
+      description: "Limite total de arquivos e pastas em um drive compartilhado. O padrão é 400.000.",
     },
     "files.sharedDriveMaxDepth": {
       label: "Profundidade máxima de pastas em um drive compartilhado",
-      description:
-        "Máximo de níveis de pastas aninhadas em um drive compartilhado. Por padrão, 20, como no Google Workspace Business Plus.",
+      description: "Máximo de níveis de pastas aninhadas em um drive compartilhado. O padrão é 20.",
     },
     "files.sharedDriveMaxMembers": {
       label: "Máximo de membros por drive compartilhado",
-      description:
-        "Máximo de membros ativos em um drive compartilhado. Por padrão, 600, como no Google Workspace Business Plus.",
+      description: "Máximo de membros ativos em um drive compartilhado. O padrão é 600.",
     },
     "files.maxUploadMegabytes": {
       label: "Tamanho máximo do upload",
@@ -712,7 +708,7 @@ export default {
     "files.maxPartMegabytes": {
       label: "Tamanho máximo de um componente do arquivo",
       description:
-        "Tamanho máximo em MB de cada imagem ou outro componente além do conteúdo do arquivo. Por padrão, 50, o limite para imagens do Google Sheets. A organização pode reduzir o limite da implantação, mas não superá-lo.",
+        "Tamanho máximo em MB de cada imagem ou outro componente além do conteúdo do arquivo. O padrão é 50, limite para imagens no Planilhas Google. A organização pode reduzir o limite da implantação, mas não superá-lo.",
     },
     "files.maxPartsPerFile": {
       label: "Máximo de componentes por arquivo",
@@ -722,17 +718,17 @@ export default {
     "files.newPartHours": {
       label: "Horas de proteção de novas imagens ao liberar espaço",
       description:
-        "Ao liberar espaço, são mantidos as imagens e os demais componentes adicionados nesse período que nunca apareceram no conteúdo. A inserção pode estar em andamento, por exemplo se o navegador perdeu a conexão. Imagens exibidas anteriormente que não aparecem mais podem ser removidas na hora. Por padrão, 24 horas.",
+        "Ao liberar espaço, as imagens e os demais componentes adicionados nesse período que nunca apareceram no conteúdo são mantidos, pois o envio pode estar em andamento (por exemplo, se o navegador perdeu a conexão). Imagens exibidas antes que não aparecem mais podem ser removidas na hora. O padrão é 24 horas.",
     },
     "files.allowFileCreation": {
       label: "Permitir criar e enviar arquivos",
       description:
-        "Permita que os membros desta organização ou grupo criem documentos, planilhas, apresentações e pastas e enviem arquivos. Os arquivos atuais continuam acessíveis.",
+        "Permita que os membros da organização ou do grupo criem documentos, planilhas, apresentações e pastas e enviem arquivos. Os arquivos existentes continuam acessíveis.",
     },
     "files.allowedCreationKinds": {
       label: "Tipos de arquivo permitidos para criação",
       description:
-        "Com a criação ativada, os membros podem criar ou enviar os tipos permitidos entre doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Um grupo só pode restringir a lista da organização.",
+        "Lista de tipos de arquivo que os membros podem criar ou enviar: doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Um grupo só pode restringir a lista da organização.",
     },
     "files.nearbyComputers": {
       label: "Permitir obter arquivos de computadores próximos",
@@ -752,7 +748,7 @@ export default {
     },
     "files.publicLinkDays": {
       label: "Максимальный срок действия публичных ссылок (дни)",
-      description: "Ссылки со сроком действия больше этого предела сразу перестают работать.",
+      description: "Ссылки, срок действия которых превышает это ограничение, сразу перестают работать.",
     },
     "files.allowSharedDriveCreation": {
       label: "Разрешить создание общих дисков",
@@ -782,12 +778,12 @@ export default {
     "files.maxUploadMegabytes": {
       label: "Максимальный размер загрузки",
       description:
-        "Максимальный размер файла в MB. По умолчанию 1024 MB, минимум 1 MB. Лимит организации не может превышать лимит развёртывания.",
+        "Максимальный размер файла в МБ. По умолчанию 1024 МБ, минимум 1 МБ. Лимит организации не может превышать лимит развёртывания.",
     },
     "files.maxPartMegabytes": {
       label: "Максимальный размер части файла",
       description:
-        "Предельный размер в MB одного изображения или другой части помимо основного содержимого файла. По умолчанию 50, как для изображений в Google Sheets. Организация может снизить лимит развёртывания, но не превысить его.",
+        "Предельный размер в МБ одного изображения или другой части помимо основного содержимого файла. По умолчанию 50, как для изображений в Google Sheets. Организация может снизить лимит развёртывания, но не превысить его.",
     },
     "files.maxPartsPerFile": {
       label: "Максимальное число частей файла",
@@ -802,7 +798,7 @@ export default {
     "files.allowFileCreation": {
       label: "Разрешить создание и загрузку файлов",
       description:
-        "Разрешить участникам этой организации или группы создавать документы, таблицы, презентации и папки и загружать файлы. Доступ к существующим файлам сохраняется.",
+        "Разрешить участникам этой организации или группы создавать документы, таблицы, презентации, папки и загружать файлы. Доступ к существующим файлам сохраняется.",
     },
     "files.allowedCreationKinds": {
       label: "Типы файлов, которые можно создавать",
@@ -812,7 +808,7 @@ export default {
     "files.nearbyComputers": {
       label: "Разрешить получать файлы с компьютеров поблизости",
       description:
-        "Позволяет настольному клиенту получать синхронизированный файл с компьютера коллеги в той же сети вместо скачивания с сервера. Каждый включает это на своём компьютере. Сервер разрешает каждый файл только тем, кто может его скачать, а передача шифруется.",
+        "Позволяет настольному клиенту получать синхронизированные файлы с компьютера коллеги в той же сети вместо скачивания с сервера. Пользователи включают эту функцию на своих компьютерах самостоятельно. Сервер выдаёт разрешение на каждый файл только тем, у кого есть права на его скачивание, а передача шифруется.",
     },
   },
   "pl-PL": {
@@ -823,11 +819,11 @@ export default {
     },
     "files.publicLinkPassword": {
       label: "Wymagaj hasła dla linków publicznych",
-      description: "Blokuj linki publiczne bez hasła, w tym linki już utworzone.",
+      description: "Po włączeniu linki publiczne bez hasła (w tym już utworzone) przestają działać.",
     },
     "files.publicLinkDays": {
       label: "Maksymalny czas ważności linku publicznego w dniach",
-      description: "Linki wydane na dłużej niż ten limit natychmiast przestają działać.",
+      description: "Linki ważne dłużej niż wskazany limit natychmiast przestają działać.",
     },
     "files.allowSharedDriveCreation": {
       label: "Zezwalaj na tworzenie dysków współdzielonych",
@@ -862,12 +858,12 @@ export default {
     "files.maxPartMegabytes": {
       label: "Maksymalny rozmiar części pliku",
       description:
-        "Maksymalny rozmiar w MB pojedynczego obrazu lub innego elementu poza treścią pliku. Domyślnie 50, tyle co limit obrazu w Google Sheets. Organizacja może obniżyć limit wdrożenia, ale nie może go przekroczyć.",
+        "Maksymalny rozmiar w MB pojedynczego obrazu lub innego elementu poza treścią pliku. Domyślnie 50 – tyle co limit obrazu w Google Sheets. Organizacja może ustawić niższy limit niż limit wdrożenia, ale nie może go przekroczyć.",
     },
     "files.maxPartsPerFile": {
       label: "Maksymalna liczba części pliku",
       description:
-        "Limit obrazów lub innych części poza treścią jednego pliku. Domyślnie 15 000, tyle co limit obrazów w jednej witrynie Google Sites. Organizacja może obniżyć limit wdrożenia, ale nie może go przekroczyć.",
+        "Limit obrazów lub innych części poza treścią jednego pliku. Domyślnie 15 000 – tyle co limit obrazów w jednej witrynie Google Sites. Organizacja może ustawić niższy limit niż limit wdrożenia, ale nie może go przekroczyć.",
     },
     "files.newPartHours": {
       label: "Czas ochrony nowych obrazów przy zwalnianiu miejsca (godziny)",
@@ -887,7 +883,7 @@ export default {
     "files.nearbyComputers": {
       label: "Zezwalaj na pobieranie plików z pobliskich komputerów",
       description:
-        "Pozwala klientowi na komputery pobrać zsynchronizowany plik z komputera współpracownika w tej samej sieci zamiast z serwera. Każda osoba włącza to na własnym komputerze. Serwer zezwala na każdy plik tylko osobom, które mogą go pobrać, a transfer jest szyfrowany.",
+        "Pozwala aplikacji desktopowej pobierać zsynchronizowane pliki z komputera współpracownika w tej samej sieci zamiast z serwera. Każda osoba włącza tę funkcję na własnym komputerze. Serwer zezwala na każdy plik osobno tylko osobom z uprawnieniem do pobierania, a transfer jest szyfrowany.",
     },
   },
   "sk-SK": {
@@ -902,7 +898,7 @@ export default {
     },
     "files.publicLinkDays": {
       label: "Maximálna platnosť verejného odkazu v dňoch",
-      description: "Odkazy vydané na dlhšie ako tento limit okamžite prestanú fungovať.",
+      description: "Odkazy s platnosťou dlhšou ako tento limit okamžite prestanú fungovať.",
     },
     "files.allowSharedDriveCreation": {
       label: "Povoliť vytváranie zdieľaných diskov",
@@ -916,18 +912,15 @@ export default {
     },
     "files.sharedDriveMaxItems": {
       label: "Najvyšší počet položiek na zdieľanom disku",
-      description:
-        "Celkový limit súborov a priečinkov na jednom zdieľanom disku. Predvolene 400 000 ako v Google Workspace Business Plus.",
+      description: "Celkový limit súborov a priečinkov na jednom zdieľanom disku (predvolene 400 000).",
     },
     "files.sharedDriveMaxDepth": {
       label: "Najväčšia hĺbka priečinkov na zdieľanom disku",
-      description:
-        "Najvyšší počet vnorených úrovní priečinkov na zdieľanom disku. Predvolene 20 ako v Google Workspace Business Plus.",
+      description: "Najvyšší počet vnorených úrovní priečinkov na zdieľanom disku (predvolene 20).",
     },
     "files.sharedDriveMaxMembers": {
       label: "Najvyšší počet členov zdieľaného disku",
-      description:
-        "Najvyšší počet aktívnych členov jedného zdieľaného disku. Predvolene 600 ako v Google Workspace Business Plus.",
+      description: "Najvyšší počet aktívnych členov jedného zdieľaného disku (predvolene 600).",
     },
     "files.maxUploadMegabytes": {
       label: "Najväčšia veľkosť nahrávaného súboru",
@@ -947,17 +940,17 @@ export default {
     "files.newPartHours": {
       label: "Ochrana nových obrázkov pri uvoľňovaní miesta (hodiny)",
       description:
-        "Pri uvoľňovaní miesta sa zachovajú obrázky a iné časti pridané v tomto čase, ktoré sa v obsahu ešte nezobrazili. Možno sa ešte vkladajú, napríklad po strate spojenia prehliadača. Obrázky, ktoré sa predtým zobrazovali a už sa nezobrazujú, možno odstrániť ihneď. Predvolene 24 hodín.",
+        "Pri uvoľňovaní miesta sa zachovajú obrázky a iné časti pridané počas tohto počtu hodín, ktoré sa v obsahu ešte nezobrazili. Možno sa ešte nahrávajú, napríklad z odpojeného prehliadača. Obrázky, ktoré sa predtým zobrazovali a už sa nezobrazujú, možno odstrániť ihneď. Predvolene 24.",
     },
     "files.allowFileCreation": {
       label: "Povoliť vytváranie a nahrávanie súborov",
       description:
-        "Povoľte členom tejto organizácie alebo skupiny vytvárať dokumenty, tabuľky, prezentácie a priečinky a nahrávať súbory. Existujúce súbory zostanú dostupné.",
+        "Povoľte členom organizácie alebo skupiny vytvárať dokumenty, tabuľky, prezentácie a priečinky a nahrávať súbory. Po vypnutí zostanú existujúce súbory naďalej dostupné.",
     },
     "files.allowedCreationKinds": {
-      label: "Typy súborov povolené pri vytváraní",
+      label: "Povolené typy nových súborov",
       description:
-        "Ak je vytváranie súborov zapnuté, členovia môžu vytvárať alebo nahrávať povolené typy zo zoznamu doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Skupina môže zoznam organizácie iba zúžiť.",
+        "Zoznam typov súborov, ktoré môžu členovia vytvárať alebo nahrávať: doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Skupina môže povolenia organizácie iba zúžiť.",
     },
     "files.nearbyComputers": {
       label: "Povoliť preberanie súborov z počítačov v okolí",
@@ -969,7 +962,7 @@ export default {
     "files.publicLinks": {
       label: "Izinkan tautan publik untuk file",
       description:
-        "Izinkan pengelola file menerbitkan teks baca saja tanpa login. Menonaktifkan opsi ini juga memblokir tautan yang sudah ada.",
+        "Izinkan pengelola file menerbitkan teks baca saja tanpa perlu masuk. Menonaktifkan opsi ini juga memblokir tautan yang sudah ada.",
     },
     "files.publicLinkPassword": {
       label: "Wajibkan kata sandi untuk tautan publik",
@@ -997,7 +990,7 @@ export default {
     "files.sharedDriveMaxDepth": {
       label: "Kedalaman maksimum folder di drive bersama",
       description:
-        "Batas tingkat folder bertingkat di drive bersama. Defaultnya 20, sama seperti Google Workspace Business Plus.",
+        "Batas kedalaman folder bertingkat di drive bersama. Defaultnya 20, sama seperti Google Workspace Business Plus.",
     },
     "files.sharedDriveMaxMembers": {
       label: "Jumlah maksimum anggota per drive bersama",
@@ -1012,12 +1005,12 @@ export default {
     "files.maxPartMegabytes": {
       label: "Ukuran maksimum bagian file",
       description:
-        "Ukuran maksimum dalam MB untuk satu gambar atau bagian lain di luar isi file. Defaultnya 50, batas ukuran gambar di Google Sheets. Organisasi dapat menurunkan batas penerapan, tetapi tidak boleh melampauinya.",
+        "Ukuran maksimum dalam MB untuk satu gambar atau bagian lain di luar isi file. Defaultnya 50, batas ukuran gambar di Google Sheets. Organisasi dapat menetapkan batas yang lebih rendah daripada batas penerapan, tetapi tidak boleh melampauinya.",
     },
     "files.maxPartsPerFile": {
       label: "Jumlah maksimum bagian per file",
       description:
-        "Jumlah maksimum gambar atau bagian lain di luar isi satu file. Defaultnya 15.000, batas gambar per situs di Google Sites. Organisasi dapat menurunkan batas penerapan, tetapi tidak boleh melampauinya.",
+        "Jumlah maksimum gambar atau bagian lain di luar isi satu file. Defaultnya 15.000, batas gambar per situs di Google Sites. Organisasi dapat menetapkan batas yang lebih rendah daripada batas penerapan, tetapi tidak boleh melampauinya.",
     },
     "files.newPartHours": {
       label: "Durasi perlindungan gambar baru saat mengosongkan ruang (jam)",
@@ -1035,34 +1028,35 @@ export default {
         "Saat pembuatan file aktif, anggota dapat membuat atau mengunggah jenis yang diizinkan dari doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. Grup hanya dapat mempersempit daftar organisasi.",
     },
     "files.nearbyComputers": {
-      label: "Izinkan mengambil file dari komputer di sekitar",
+      label: "Izinkan pengambilan file dari komputer di sekitar",
       description:
-        "Izinkan klien desktop mengambil file yang disinkronkan dari komputer rekan kerja di jaringan yang sama, bukan mengunduhnya. Setiap orang mengaktifkannya di komputernya sendiri. Server mengizinkan setiap file hanya untuk orang yang boleh mengunduhnya, dan transfernya dienkripsi.",
+        "Izinkan klien desktop mengambil file yang disinkronkan dari komputer rekan kerja di jaringan yang sama, alih-alih mengunduhnya dari server. Setiap orang mengaktifkannya di komputer masing-masing. Server mengizinkan setiap file hanya untuk pengguna yang berhak mengunduhnya, dan transfernya dienkripsi.",
     },
   },
   "vi-VN": {
     "files.publicLinks": {
       label: "Cho phép liên kết công khai cho tệp",
       description:
-        "Cho phép người quản lý tệp xuất bản văn bản chỉ đọc mà không cần đăng nhập. Khi tắt, các liên kết hiện có cũng bị chặn.",
+        "Cho phép người quản lý tệp chia sẻ công khai bản văn bản chỉ đọc mà người xem không cần đăng nhập. Khi tắt, các liên kết hiện có cũng bị chặn.",
     },
     "files.publicLinkPassword": {
       label: "Yêu cầu mật khẩu cho liên kết công khai",
-      description: "Chặn các liên kết công khai không có mật khẩu, bao gồm cả liên kết đã cấp.",
+      description:
+        "Khi bật, các liên kết công khai chưa đặt mật khẩu sẽ không truy cập được, bao gồm cả liên kết hiện có.",
     },
     "files.publicLinkDays": {
       label: "Số ngày hiệu lực tối đa của liên kết công khai",
-      description: "Các liên kết được cấp dài hơn giới hạn này sẽ ngừng hoạt động ngay lập tức.",
+      description: "Các liên kết có thời hạn dài hơn giới hạn này sẽ ngừng hoạt động ngay lập tức.",
     },
     "files.allowSharedDriveCreation": {
       label: "Cho phép tạo bộ nhớ dùng chung",
       description:
-        "Cho phép thành viên của tổ chức, phòng ban hoặc nhóm này tạo bộ nhớ dùng chung. Các bộ nhớ hiện có giữ nguyên thành viên và chế độ cài đặt.",
+        "Cho phép thành viên của tổ chức, phòng ban hoặc nhóm này tạo bộ nhớ dùng chung. Các bộ nhớ dùng chung hiện có giữ nguyên thành viên và cài đặt.",
     },
     "files.allowPersonalMoveToSharedDrive": {
       label: "Cho phép chuyển tệp cá nhân sang bộ nhớ dùng chung",
       description:
-        "Cho phép chuyển tệp và thư mục từ Drive của tôi sang bộ nhớ dùng chung, chuyển cả quyền sở hữu cho bộ nhớ đó. Khi tắt, chỉ được sao chép trừ khi có ngoại lệ cho phòng ban hoặc nhóm.",
+        "Cho phép chuyển tệp và thư mục từ Drive của tôi sang bộ nhớ dùng chung, chuyển cả quyền sở hữu cho bộ nhớ dùng chung đó. Khi tắt, chỉ được sao chép trừ khi có ngoại lệ cho phòng ban hoặc nhóm.",
     },
     "files.sharedDriveMaxItems": {
       label: "Số mục tối đa cho mỗi bộ nhớ dùng chung",
@@ -1082,17 +1076,17 @@ export default {
     "files.maxUploadMegabytes": {
       label: "Kích thước tệp tải lên tối đa",
       description:
-        "Kích thước tối đa mỗi tệp tính bằng MB. Mặc định 1024 MB, tối thiểu 1 MB. Giới hạn của tổ chức không được vượt giới hạn triển khai.",
+        "Kích thước tối đa mỗi tệp tính bằng MB. Mặc định 1024 MB, tối thiểu 1 MB. Giới hạn của tổ chức không được vượt quá giới hạn triển khai.",
     },
     "files.maxPartMegabytes": {
       label: "Kích thước tối đa của một thành phần tệp",
       description:
-        "Kích thước tối đa tính bằng MB của từng ảnh hoặc thành phần khác ngoài nội dung tệp. Mặc định là 50, bằng giới hạn ảnh của Google Sheets. Tổ chức có thể đặt thấp hơn nhưng không vượt giới hạn triển khai.",
+        "Kích thước tối đa tính bằng MB của từng ảnh hoặc thành phần khác ngoài nội dung tệp. Mặc định là 50, bằng giới hạn ảnh của Google Sheets. Tổ chức có thể đặt thấp hơn nhưng không vượt quá giới hạn triển khai.",
     },
     "files.maxPartsPerFile": {
       label: "Số thành phần tối đa mỗi tệp",
       description:
-        "Số ảnh hoặc thành phần khác tối đa ngoài nội dung mỗi tệp. Mặc định là 15.000, bằng giới hạn ảnh mỗi trang web trong Google Sites. Tổ chức có thể đặt thấp hơn nhưng không vượt giới hạn triển khai.",
+        "Số ảnh hoặc thành phần khác tối đa ngoài nội dung mỗi tệp. Mặc định là 15.000, bằng giới hạn ảnh mỗi trang web trong Google Sites. Tổ chức có thể đặt thấp hơn nhưng không vượt quá giới hạn triển khai.",
     },
     "files.newPartHours": {
       label: "Số giờ bảo vệ ảnh mới khi giải phóng dung lượng",
@@ -1102,7 +1096,7 @@ export default {
     "files.allowFileCreation": {
       label: "Cho phép tạo và tải tệp lên",
       description:
-        "Cho phép thành viên tổ chức hoặc nhóm này tạo tài liệu, bảng tính, bản trình bày, thư mục và tải tệp lên. Các tệp hiện có vẫn truy cập được.",
+        "Cho phép thành viên tổ chức hoặc nhóm này tạo tài liệu, trang tính, trang trình bày, thư mục và tải tệp lên. Khi tắt, các tệp hiện có vẫn truy cập được.",
     },
     "files.allowedCreationKinds": {
       label: "Loại tệp được phép tạo",
@@ -1119,15 +1113,15 @@ export default {
     "files.publicLinks": {
       label: "السماح بالروابط العامة للملفات",
       description:
-        "اسمح لمديري الملفات بنشر نص للقراءة فقط دون تسجيل الدخول. يؤدي إيقاف هذا الخيار إلى حظر الروابط الحالية أيضًا.",
+        "اسمح لمديري الملفات بنشر نص عام للقراءة فقط يمكن للزوار عرضه دون تسجيل الدخول. يؤدي إيقاف هذا الخيار إلى تعطيل الروابط الحالية أيضًا.",
     },
     "files.publicLinkPassword": {
       label: "اشتراط كلمة مرور للرابط العام",
-      description: "حظر الروابط العامة التي لا تحتوي على كلمة مرور، بما في ذلك الروابط المُنشأة مسبقًا.",
+      description: "عند التفعيل، يتعذّر الوصول إلى الروابط العامة غير المحمية بكلمة مرور، بما في ذلك الروابط الحالية.",
     },
     "files.publicLinkDays": {
       label: "أقصى مدة صلاحية للرابط العام بالأيام",
-      description: "تتوقف الروابط الصادرة لمدة تتجاوز هذا الحد عن العمل فورًا.",
+      description: "تتوقف الروابط التي تتجاوز مدة صلاحيتها هذا الحد عن العمل فورًا.",
     },
     "files.allowSharedDriveCreation": {
       label: "السماح بإنشاء مساحات تخزين مشتركة",
@@ -1162,17 +1156,17 @@ export default {
     "files.maxPartMegabytes": {
       label: "أقصى حجم لمكوّن الملف",
       description:
-        "أقصى حجم بوحدة MB لصورة واحدة أو مكوّن آخر مرفق بمحتوى الملف. القيمة الافتراضية 50، وهي حد حجم الصور في Google Sheets. يمكن للمؤسسة خفض حد النشر دون تجاوزه.",
+        "أقصى حجم بوحدة MB لصورة واحدة أو مكوّن آخر مرفق بمحتوى الملف. القيمة الافتراضية 50، وهي حد حجم الصور في Google Sheets. يمكن للمؤسسة تعيين حد أقل من حد النشر، ولا يمكنها تجاوزه.",
     },
     "files.maxPartsPerFile": {
       label: "أقصى عدد للمكوّنات في الملف",
       description:
-        "أقصى عدد للصور أو المكوّنات الأخرى المرفقة بمحتوى الملف. القيمة الافتراضية 15,000، وهي حد الصور لموقع واحد في Google Sites. يمكن للمؤسسة خفض حد النشر دون تجاوزه.",
+        "أقصى عدد للصور أو المكوّنات الأخرى المرفقة بمحتوى الملف. القيمة الافتراضية 15,000، وهي حد الصور لموقع واحد في Google Sites. يمكن للمؤسسة تعيين حد أقل من حد النشر، ولا يمكنها تجاوزه.",
     },
     "files.newPartHours": {
       label: "ساعات حماية الصور الجديدة عند إخلاء المساحة",
       description:
-        "عند إخلاء مساحة الملف، تُحفظ الصور والمكوّنات الأخرى التي أُضيفت خلال هذه المدة ولم تظهر في المحتوى قط. قد يظل إدراجها جاريًا، مثلًا عند انقطاع اتصال المتصفّح. يمكن حذف الصور التي ظهرت سابقًا ولم تعد تظهر فورًا. المدة الافتراضية 24 ساعة.",
+        "عند إخلاء مساحة الملف، يُحتفَظ بالصور والمكوّنات الأخرى التي أُضيفت خلال هذه المدة ولم تظهر في المحتوى مطلقًا؛ إذ قد يكون إدراجها لا يزال قيد الإتمام، كما في حال انقطاع اتصال المتصفّح. أما الصور التي ظهرت سابقًا ولم تعد ظاهرة فيمكن حذفها فورًا. القيمة الافتراضية 24 ساعة.",
     },
     "files.allowFileCreation": {
       label: "السماح بإنشاء الملفات ورفعها",
@@ -1185,9 +1179,9 @@ export default {
         "عند تفعيل إنشاء الملفات، يمكن للأعضاء إنشاء الأنواع المسموحة أو رفعها من القائمة doc, smartdoc, sheet, slide, base, board, pdf, folder, upload. لا يمكن للمجموعة إلا تقييد قائمة المؤسسة.",
     },
     "files.nearbyComputers": {
-      label: "السماح بأخذ الملفات من أجهزة الكمبيوتر القريبة",
+      label: "السماح بالحصول على الملفات من أجهزة الكمبيوتر القريبة",
       description:
-        "يتيح لعميل سطح المكتب أخذ ملف متزامن من جهاز كمبيوتر زميل على الشبكة نفسها بدلاً من تنزيله. يفعّل كل شخص ذلك على جهازه. لا يسمح الخادم بكل ملف إلا لمن يحق له تنزيله، ويكون النقل مشفّراً.",
+        "يتيح لعميل سطح المكتب الحصول على ملف متزامن من جهاز كمبيوتر زميل على الشبكة نفسها بدلًا من تنزيله. يفعّل كل شخص ذلك على جهازه. ولا يسمح الخادم بكل ملف إلا لمن يحق له تنزيله، ويكون النقل مشفّرًا بالكامل.",
     },
   },
   "fa-IR": {
@@ -1205,49 +1199,49 @@ export default {
       description: "پیوندهایی که بیش از این سقف صادر شده باشند فوراً از کار می‌افتند.",
     },
     "files.allowSharedDriveCreation": {
-      label: "اجازه ایجاد درایو مشترک",
+      label: "اجازه ایجاد درایو اشتراکی",
       description:
-        "به اعضای این سازمان، بخش یا گروه اجازه ایجاد درایو مشترک بدهید. اعضا و تنظیمات درایوهای موجود حفظ می‌شوند.",
+        "به اعضای سازمان، بخش یا گروه اجازه ایجاد درایو اشتراکی بدهید. اعضا و تنظیمات درایوهای موجود حفظ می‌شوند.",
     },
     "files.allowPersonalMoveToSharedDrive": {
-      label: "اجازه انتقال فایل‌های شخصی به درایوهای مشترک",
+      label: "اجازه انتقال فایل‌های شخصی به درایوهای اشتراکی",
       description:
-        "انتقال فایل‌ها و پوشه‌ها از «درایو من» به درایو مشترک را همراه با انتقال مالکیت به آن مجاز کنید. در صورت خاموش بودن، جز در موارد استثنای بخش یا گروه فقط کپی مجاز است.",
+        "انتقال فایل‌ها و پوشه‌ها از «درایو من» به درایو اشتراکی را همراه با انتقال مالکیت به آن مجاز کنید. در صورت خاموش بودن، جز در موارد استثنای بخش یا گروه فقط کپی مجاز است.",
     },
     "files.sharedDriveMaxItems": {
-      label: "حداکثر تعداد موارد در هر درایو مشترک",
+      label: "حداکثر تعداد موارد در هر درایو اشتراکی",
       description:
-        "سقف مجموع فایل‌ها و پوشه‌ها در یک درایو مشترک. مقدار پیش‌فرض مانند Google Workspace Business Plus برابر 400٬000 است.",
+        "سقف مجموع فایل‌ها و پوشه‌ها در یک درایو اشتراکی. مقدار پیش‌فرض مانند Google Workspace Business Plus برابر ۴۰۰٬۰۰۰ است.",
     },
     "files.sharedDriveMaxDepth": {
-      label: "حداکثر عمق پوشه‌ها در درایو مشترک",
+      label: "حداکثر عمق پوشه‌ها در درایو اشتراکی",
       description:
-        "حداکثر تعداد سطح‌های پوشه‌های تودرتو در درایو مشترک. مقدار پیش‌فرض مانند Google Workspace Business Plus برابر 20 است.",
+        "حداکثر تعداد سطح‌های پوشه‌های تودرتو در درایو اشتراکی. مقدار پیش‌فرض مانند Google Workspace Business Plus برابر ۲۰ است.",
     },
     "files.sharedDriveMaxMembers": {
-      label: "حداکثر تعداد اعضای هر درایو مشترک",
+      label: "حداکثر تعداد اعضای هر درایو اشتراکی",
       description:
-        "سقف تعداد اعضای فعال در یک درایو مشترک. مقدار پیش‌فرض مانند Google Workspace Business Plus برابر 600 است.",
+        "سقف تعداد اعضای فعال در یک درایو اشتراکی. مقدار پیش‌فرض مانند Google Workspace Business Plus برابر ۶۰۰ است.",
     },
     "files.maxUploadMegabytes": {
       label: "حداکثر اندازه فایل بارگذاری‌شده",
       description:
-        "حداکثر اندازه هر فایل بر حسب MB. مقدار پیش‌فرض 1024 MB و حداقل 1 MB است. سقف سازمان نمی‌تواند از سقف استقرار بیشتر باشد.",
+        "حداکثر اندازهٔ هر فایل بر حسب مگابایت. مقدار پیش‌فرض ۱۰۲۴ مگابایت و حداقل ۱ مگابایت است. سقف سازمان نمی‌تواند از سقف استقرار بیشتر باشد.",
     },
     "files.maxPartMegabytes": {
       label: "حداکثر اندازه هر جزء فایل",
       description:
-        "حداکثر اندازه هر تصویر یا جزء دیگر افزون بر محتوای فایل بر حسب MB. مقدار پیش‌فرض 50 و برابر با سقف اندازه تصویر در Google Sheets است. سازمان می‌تواند سقف استقرار را کاهش دهد اما نمی‌تواند از آن فراتر برود.",
+        "حداکثر اندازهٔ هر تصویر یا جزء دیگر افزون بر محتوای فایل بر حسب مگابایت. مقدار پیش‌فرض ۵۰ و برابر با سقف اندازهٔ تصویر در Google Sheets است. سازمان می‌تواند سقف استقرار را کاهش دهد اما نمی‌تواند از آن فراتر برود.",
     },
     "files.maxPartsPerFile": {
       label: "حداکثر تعداد اجزای هر فایل",
       description:
-        "حداکثر تعداد تصویرها یا اجزای دیگر افزون بر محتوای هر فایل. مقدار پیش‌فرض 15٬000 و برابر با سقف تعداد تصویرهای هر سایت در Google Sites است. سازمان می‌تواند سقف استقرار را کاهش دهد اما نمی‌تواند از آن فراتر برود.",
+        "حداکثر تعداد تصویرها یا اجزای دیگر افزون بر محتوای هر فایل. مقدار پیش‌فرض ۱۵٬۰۰۰ و برابر با سقف تعداد تصویرهای هر سایت در Google Sites است. سازمان می‌تواند سقف استقرار را کاهش دهد اما نمی‌تواند از آن فراتر برود.",
     },
     "files.newPartHours": {
       label: "مدت محافظت از تصاویر جدید هنگام آزادسازی فضا (ساعت)",
       description:
-        "هنگام آزادسازی فضا، تصاویر و اجزایی که در این مدت اضافه شده‌اند و هنوز در محتوا نمایش نیافته‌اند حفظ می‌شوند. شاید درج آن‌ها هنوز کامل نشده باشد، مثلاً به‌دلیل قطع ارتباط مرورگر. تصاویر قبلاً نمایش‌داده‌شده که دیگر دیده نمی‌شوند فوراً قابل حذف‌اند. پیش‌فرض 24 ساعت است.",
+        "هنگام آزادسازی فضا، تصاویر و اجزایی که در این مدت اضافه شده‌اند و هنوز در محتوا نمایش نیافته‌اند حفظ می‌شوند. شاید درج آن‌ها هنوز کامل نشده باشد، مثلاً به‌دلیل قطع ارتباط مرورگر. تصاویر قبلاً نمایش‌داده‌شده که دیگر دیده نمی‌شوند فوراً قابل حذف‌اند. پیش‌فرض ۲۴ ساعت است.",
     },
     "files.allowFileCreation": {
       label: "اجازه ایجاد و بارگذاری فایل‌ها",
@@ -1262,7 +1256,7 @@ export default {
     "files.nearbyComputers": {
       label: "اجازه دریافت فایل از رایانه‌های نزدیک",
       description:
-        "به برنامه دسکتاپ اجازه می‌دهد فایل همگام‌شده را به‌جای بارگیری، از رایانه همکاری در همان شبکه دریافت کند. هر شخص آن را در رایانه خود روشن می‌کند. سرور هر فایل را فقط برای کسی مجاز می‌کند که اجازه بارگیری آن را دارد و انتقال رمزگذاری می‌شود.",
+        "به برنامه دسکتاپ اجازه می‌دهد فایل همگام‌شده را به‌جای بارگیری، از رایانهٔ یکی از همکاران در همان شبکه دریافت کند. هر شخص آن را در رایانه خود روشن می‌کند. سرور هر فایل را فقط برای کسی مجاز می‌کند که اجازه بارگیری آن را دارد و انتقال رمزگذاری می‌شود.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

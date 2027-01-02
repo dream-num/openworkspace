@@ -296,7 +296,7 @@ test("a monthly AI budget has its own employee-facing notice in English and Chin
       changes: { uiLocale: { value: "zh-CN", expectedVersion: (await language()).version } },
     });
     await page.reload();
-    const monthly = page.getByRole("main").getByText("的自主工作受到本月 AI 预算限制", { exact: false });
+    const monthly = page.getByRole("main").getByText("的工作因本月 AI 预算限制而暂停", { exact: false });
     await expect(monthly).toBeVisible();
     await expect(monthly).toContainText(agent.name);
     await expect.poll(notices).toContainEqual(expect.stringContaining("本月 AI 预算限制"));
@@ -527,7 +527,7 @@ test("an administrator's agent asks once for a plan of administration acts; the 
   await expect(card).toContainText(
     "Approving lets these acts run once each, in this order, as you. Anything else asks again.",
   );
-  await card.getByRole("button", { name: "Allow this act", exact: true }).click();
+  await card.getByRole("button", { name: "Allow this action", exact: true }).click();
   await expect(card.getByRole("status")).toHaveText("Approved");
   await expect
     .poll(

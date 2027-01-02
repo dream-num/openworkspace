@@ -13,7 +13,7 @@ export const sampleChannels = new Map<string, readonly [string, string, string]>
   ["ru-RU", ["Прямые переходы", "Поиск", "Партнёры"]],
   ["pl-PL", ["Bezpośrednie", "Wyszukiwanie", "Partnerzy"]],
   ["sk-SK", ["Priamo", "Vyhľadávanie", "Partneri"]],
-  ["id-ID", ["Langsung", "Penelusuran", "Mitra"]],
+  ["id-ID", ["Langsung", "Pencarian", "Mitra"]],
   ["vi-VN", ["Trực tiếp", "Tìm kiếm", "Đối tác"]],
   ["ar-SA", ["مباشر", "بحث", "شركاء"]],
   ["fa-IR", ["مستقیم", "جستجو", "شرکا"]],

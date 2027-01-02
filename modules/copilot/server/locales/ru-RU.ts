@@ -18,11 +18,11 @@ export default {
   "copilot.starter.settings": "Настройка организации",
   "copilot.starter.set": "Задано",
   "copilot.starter.unset": "Не задано",
-  "copilot.starter.more": "Осталось записей в проверенных источниках — {count}.",
+  "copilot.starter.more": "Ещё записей в проверенных источниках: {count}.",
   "copilot.starter.empty": "В проверенных записях нет совпадений.",
   "copilot.starter.noSettings":
-    "Не удалось проверить настройки на этой странице. Выберите настройку для просмотра сведений.",
-  "copilot.starter.unavailable": "Не удалось проверить источники {sources}.",
+    "Не удалось проверить настройки организации на этой странице. Выберите настройку для просмотра сведений.",
+  "copilot.starter.unavailable": "Не удалось проверить источники: {sources}.",
   "copilot.adminReview.ownership": "Домены · Подтвердите владение через DNS. Это не добавит доверенного партнёра.",
   "copilot.adminReview.shortcut":
     "Скрытие ярлыка меняет только ваш интерфейс. Отключение службы затронет всех. Какой главный экран или боковую панель вы имеете в виду? Ничего не изменено.",
@@ -34,29 +34,41 @@ export default {
   "copilot.adminReview.signIn":
     "Войдите в почту самостоятельно через официальное приложение или сайт. Не сообщайте в чате пароль или коды подтверждения.",
   "copilot.adminReview.ask": "Обратиться к администратору",
-  "copilot.adminReview.preview": "Один администратор получит только эту сводку без чата и файлов. {summary}",
-  "copilot.adminReview.unverified": "Результат не подтверждён. Проверьте его в консоли.",
+  "copilot.adminReview.preview":
+    "Отправить только эту сводку одному из администраторов организации? Чат и файлы останутся скрытыми. {summary}",
+  "copilot.adminReview.unverified":
+    "Результат пока нельзя проверить. Проверьте текущее состояние в разделе «Администрирование».",
   "copilot.adminReview.task.notice": "Отправить срочное объявление всей организации",
-  "copilot.adminReview.task.office": "Отключить инструменты для документов",
+  "copilot.adminReview.task.office": "Отключить инструменты для документов в организации",
   "copilot.adminReview.task.files": "Проверить доступ к Диску. Эту обязательную службу нельзя отключить.",
-  "copilot.adminReview.task.suite": "Отключить пакет ИИ-ассистента",
+  "copilot.adminReview.task.suite": "Отключить пакет ИИ-ассистента в организации",
   "copilot.adminReview.task.domains": "Разрешить взаимодействие только с доверенными доменами",
-  "copilot.adminReview.task.transport": "Сделать HTTPS обязательным",
-  "copilot.adminReview.required": "Проверьте и подтвердите лично в панели администратора.",
+  "copilot.adminReview.task.transport": "Сделать HTTPS обязательным в организации",
+  "copilot.adminReview.required": "Проверьте и подтвердите это изменение самостоятельно в разделе «Администрирование».",
   "copilot.adminReview.contact": "Обратитесь к уполномоченному администратору. Ничего не отправлено и не изменено.",
-  "copilot.adminReview.unavailable": "Инструменты недоступны. Изменений нет.",
-  "copilot.adminReview.open": "Проверить в панели",
-  "copilot.adminReview.notice": "Проверьте получателей, каналы и срочность. Отозвать нельзя. Ничего не отправлено.",
-  "copilot.adminReview.service": "Затронута вся организация. Проверьте зависимости и задачи. Изменений нет.",
-  "copilot.adminReview.suite": "Проверьте зависимости и требования к моделям. Изменений нет.",
+  "copilot.adminReview.unavailable":
+    "В этом рабочем пространстве нет нужных инструментов администрирования. Ничего не изменено.",
+  "copilot.adminReview.open": "Проверить в Администрировании",
+  "copilot.adminReview.notice":
+    "Объявления · Выберите аудиторию, каналы доставки и срочность. Отправку нельзя отменить. Объявление не отправлено.",
+  "copilot.adminReview.service":
+    "Приложения · Отключение службы затронет всех в текущей организации. Сначала проверьте зависимости и запущенные задачи. Службы не изменены.",
+  "copilot.adminReview.suite":
+    "Наборы функций · Проверьте связанные изменения и требования к моделям для этой организации. Наборы не изменены.",
   "copilot.adminReview.domains":
-    "Проверьте домен до ограничения доступа, приглашений и сообщений. Число людей неизвестно. Изменений нет.",
-  "copilot.adminReview.transport": "Обязательный HTTPS может закрыть доступ. Проверьте подключение. Изменений нет.",
-  "copilot.adminReview.account": "Проверьте каждое правило входа или синхронизации. Изменений нет.",
-  "copilot.adminReview.attention": "Выберите приложение и тип. P0 вызывает срочное оповещение. Изменений нет.",
-  "copilot.adminReview.knowledge": "Проверьте источник, индекс и доступный текст. Полное перестроение не запущено.",
-  "copilot.adminReview.scim": "Управление через SCIM блокирует ручные изменения. Проверьте подготовку учётных записей.",
-  "copilot.adminReview.certificate": "Перед требованием HTTPS проверьте сертификат и адрес.",
+    "Доверенные домены · Протестируйте домен перед ограничением доступа к файлам, приглашений гостей и внешних сообщений. Число затронутых пользователей неизвестно. Правила не изменены.",
+  "copilot.adminReview.transport":
+    "Шифрованные подключения · Обязательный HTTPS может заблокировать доступ администраторам. Сначала проверьте текущее подключение. Политика не изменена.",
+  "copilot.adminReview.account":
+    "Учётные записи и политики входа · Найдите настройки входа или синхронизации каталога по задаче. Проверяйте каждое изменение отдельно. Ничего не изменено.",
+  "copilot.adminReview.attention":
+    "Приоритеты уведомлений · Выберите приложение и тип. P0 отправляет срочные оповещения. Переопределения организации не изменены.",
+  "copilot.adminReview.knowledge":
+    "База знаний · Выберите источник, проверьте индексацию и выполните поиск по доступной вам фразе. Полное перестроение затронет всю организацию. Перестроение не запускалось.",
+  "copilot.adminReview.scim":
+    "SCIM · Передача управления деревом отделов отключает ручное редактирование. Перед сменой владельца проверьте подготовку учётных записей.",
+  "copilot.adminReview.certificate":
+    "HTTPS и доверие к устройствам · Прежде чем требовать HTTPS, проверьте сертификат и адрес.",
   "copilot.source.scheduled": "Дождитесь подтверждения результата. «{plan}» описывает лишь планы.\n{rule}",
   "copilot.source.taskDone": "Задача «{title}» отмечена как выполненная. Условие по этой задаче соблюдено.",
   "copilot.source.approved": "«{title}» согласовано. Требование о согласовании выполнено.",
@@ -66,18 +78,17 @@ export default {
   "copilot.source.alternative":
     "Не удалось подтвердить выполнение хотя бы одного из альтернативных условий. Уточните, какое условие выполнено.",
   "copilot.source.requestedPeriod":
-    "Периоды различаются. Перед ранжированием получите сопоставимые фактические данные за {period}. Суммы и средние значения за другие периоды их не заменят.",
+    "Периоды различаются. Перед ранжированием получите сопоставимые данные за {period}.",
   "copilot.source.taskOpen":
     "Задача «{title}» ещё открыта. Прежде чем продолжить, проверьте результат работы и отметьте задачу как выполненную.",
-  "copilot.source.approvalOpen":
-    "Нет записи о согласовании «{title}». Прежде чем продолжить, проверьте заявку и результат согласования.",
+  "copilot.source.approvalOpen": "Нет записи о согласовании «{title}». Прежде чем продолжить, проверьте заявку.",
   "copilot.source.ambiguous":
     "Есть несколько записей с таким названием. Прежде чем продолжить, уточните, какая из них применима.",
   "copilot.source.verify":
     "Имеющиеся данные не подтверждают «{condition}». Сначала проверьте это обязательное условие.",
   "copilot.source.revision": "Редакция №{revision}",
   "copilot.source.period":
-    "Выбранные источники не подтверждают значение для «{subject}» за период {period}. Уточните фактическое значение. Суммы и средние значения за другие периоды его не заменят.",
+    "Выбранные источники не подтверждают показатель для «{subject}» за {period}. Получите фактическое значение — среднее за другой период его не заменит.",
   "copilot.source.periods": "Данные относятся к разным периодам. Для сравнения нужны данные за один и тот же период.",
   "copilot.source.gap": "Для принятия решения недостаточно данных.",
   "copilot.source.units": "Единицы измерения различаются. Не удалось подтвердить единый способ пересчёта.",
@@ -92,16 +103,16 @@ export default {
     "Прогнозируемая дата {estimate} выходит за пределы согласованного периода, который заканчивается {end} (+{days} дн.). Результат пока неясен. Прежде чем полагаться на изменения, получите их подтверждение.",
   "copilot.source.forecast": "Результат пока неясен. Оценку нужно подтвердить.",
   "copilot.source.delta": " Прогнозируемая разница составляет {delta}.",
-  "copilot.source.unverified": "Не удалось подтвердить ответ по выбранным источникам. См. отрывки ниже.",
+  "copilot.source.unverified": "Не удалось подтвердить ответ по выбранным источникам. См. фрагменты ниже.",
   "copilot.output.editNotSaved":
     "Не удалось проверить, сохранена ли правка. Проверьте выделенный фрагмент и повторите попытку.",
   "copilot.output.reviewDraft":
     "Правка сохранена в черновике. Оригинал не изменился. Прежде чем принять решение, сравните версии в разделе «Ожидающие изменения».",
-  "copilot.output.preferenceUnderstood": "Понятно. Учту это в этом разговоре.",
+  "copilot.output.preferenceUnderstood": "Понятно. Учту это в текущей беседе.",
   "copilot.output.memoryNotSaved":
-    "Это не сохранено в моей памяти, и в дальнейшем я не буду этому следовать. Добавить это можно в разделе «Настройки», пункт «Память».",
+    "Это не сохранено в моей памяти, поэтому в дальнейшем я не буду это учитывать. Добавить можно в разделе «Настройки» → «Память».",
   "copilot.output.memoryOff":
-    "Моя память отключена. Это не сохранено, и в дальнейшем я не буду этому следовать. Если организация разрешает, включить её можно в разделе «Настройки», пункт «Память».",
+    "Память отключена, поэтому я не смогу сохранить это и учитывать в дальнейшем. Если в организации это разрешено, включите память в разделе «Настройки» → «Память».",
   "copilot.attachment.noText":
     "В файле нет читаемого текста. Проверьте настройки OCR для сканов или предоставьте копию с выделяемым текстом.",
   "copilot.briefing.calendar": "Календарь",
@@ -116,13 +127,13 @@ export default {
   "copilot.briefing.item": "{app}: {title}. {detail}.",
   "copilot.briefing.mail": "Письмо",
   "copilot.briefing.office": "Документы, таблицы и презентации",
-  "copilot.briefing.recent": "Недавнее письмо",
+  "copilot.briefing.recent": "Недавнее сообщение",
   "copilot.briefing.sites": "Сайты",
   "copilot.briefing.speechFailed": "Не удалось создать аудиосводку. Текст по-прежнему доступен.",
   "copilot.briefing.speechMissing": "Для Copilot не настроена модель синтеза речи.",
   "copilot.briefing.starts": "Начало: {time}",
   "copilot.briefing.summary":
-    "Сводка за {day}: {count, plural, one {# важное событие} few {# важных события} other {# важных событий}}. Источники: {apps}.",
+    "Сводка за {day}: {count, plural, one {# важное событие} few {# важных события} many {# важных событий} other {# важных событий}}. Источники: {apps}.",
   "copilot.briefing.task": "Незавершённая задача",
   "copilot.briefing.today": "Запланировано на сегодня",
   "copilot.briefing.todos": "Задачи",
@@ -135,7 +146,7 @@ export default {
   "copilot.call.openItems": "Открытые задачи: {items}",
   "copilot.call.parked": "Отложенные темы: {items}",
   "copilot.call.privateUnknown":
-    "Я не нашёл ответа в источниках, доступных и вам, и организатору. О своих файлах и письмах спросите своего агента рабочей области.",
+    "Я не нашёл ответа в источниках, доступных и вам, и организатору. О своих файлах и письмах спросите своего Агента рабочего пространства.",
   "copilot.call.unknown": "Не знаю. В материалах встречи нет ответа. Записать этот вопрос в протокол как открытый?",
   "copilot.call.withheld": "Здесь я не могу ответить на этот вопрос.",
   "copilot.call.presentFirst": "Сначала покажите файл на встрече, и я объясню его содержание.",
@@ -151,23 +162,23 @@ export default {
     "Вы только что загрузили этот файл. Отметьте его звёздочкой, чтобы он появился в разделе «Помеченные».",
   "copilot.firstHour.starUpload": "Пометить загруженный файл звёздочкой",
   "copilot.firstHour.text":
-    "Вы включили проактивную помощь в этом рабочем пространстве. В разделе «Запросы» можно просмотреть, одобрить или отклонить предложения. В разделе «Разрешения и согласования» можно проверить историю действий и отменить те, для которых это доступно.",
+    "Вы включили проактивную помощь в этом рабочем пространстве. В разделе «Запросы» можно просмотреть, одобрить или отклонить предложения. В разделе «Права доступа и согласования» можно проверить историю действий и отменить поддерживаемые действия.",
   "copilot.firstHour.title": "Сохранить «Мой первый день с агентом рабочего пространства» в разделе «Мои файлы»",
   "copilot.firstHour.why":
     "Вы включили проактивную помощь. Сохраните личную заметку о том, где проверять работу агента.",
   "copilot.flow.auditUnavailable":
-    "Процесс без участия пользователя не может читать журнал аудита администрирования или запрашивать план администрирования. Ни одна запись аудита не прочитана.",
-  "copilot.flow.failed": "Процесс не запущен. Проверьте входные данные и убедитесь, что процесс включён.",
-  "copilot.flow.inputs": "Процесс не запущен. Заполните или подтвердите обязательные поля ({fields}).",
+    "Этот автономный поток не может читать журнал аудита администрирования или запрашивать план администрирования. Ни одна запись аудита не прочитана.",
+  "copilot.flow.failed": "Поток не запущен. Проверьте входные данные и убедитесь, что поток включён.",
+  "copilot.flow.inputs": "Поток не запущен. Заполните или подтвердите обязательные поля ({fields}).",
   "copilot.flow.inspectReason":
     "Возможно, открытая задача требует вашего внимания. Запустите проверку вручную, чтобы просмотреть доступные вам связанные задачи. Изменения не вносятся.",
   "copilot.flow.inspectTitle": "Проверить связанные задачи на наличие препятствий",
   "copilot.flow.partial":
-    "Некоторые запросы на запуск поставлены в очередь. Перед повтором проверьте раздел «Действия» в «Потоки».",
-  "copilot.flow.proposed": "Для запуска процесса нужно ваше подтверждение.",
-  "copilot.flow.queued": "Поток поставлен в очередь. Ход выполнения доступен в разделе «Действия» в «Потоки».",
+    "Некоторые запросы на запуск поставлены в очередь. Перед повтором проверьте раздел «Действия» приложения «Потоки».",
+  "copilot.flow.proposed": "Для запуска потока нужно ваше подтверждение.",
+  "copilot.flow.queued": "Поток поставлен в очередь. Ход выполнения доступен в разделе «Действия» приложения «Потоки».",
   "copilot.flow.version":
-    "Поток не запущен. Выберите активную версию с ручным запуском в «Потоки» и повторите попытку.",
+    "Поток не запущен. Выберите активную версию с ручным запуском в приложении «Потоки» и повторите попытку.",
   "copilot.highlights.author": "Отправитель",
   "copilot.highlights.changed": "Сообщения изменились. Перед созданием материала откройте актуальную подборку.",
   "copilot.highlights.message": "Сообщение",
@@ -197,18 +208,18 @@ export default {
   "copilot.lookup.editRequired": "У вас нет прав на изменение этого файла. Запросите у владельца роль редактора.",
   "copilot.lookup.empty": "Подходящих записей нет.",
   "copilot.lookup.emptyCell": "Указанная ячейка пуста.",
-  "copilot.lookup.incomplete": "Помощнику не удалось завершить задачу с выбранным содержимым.",
+  "copilot.lookup.incomplete": "Ассистенту не удалось завершить работу с выбранным содержимым.",
   "copilot.chat.turnLimit":
     "Достигнут лимит обращений к модели для этого ответа ({limit, number}). Проверьте шаги выше, прежде чем просить меня продолжить.",
   "copilot.chat.repeated":
     "Работа приостановлена, чтобы не повторять одно и то же действие. Перед продолжением проверьте выполненные шаги.",
-  "copilot.lookup.knowledge": "Знания",
+  "copilot.lookup.knowledge": "База знаний",
   "copilot.lookup.mail": "Почта",
   "copilot.lookup.operation": "Не удалось выполнить операцию в рабочем пространстве.",
   "copilot.lookup.partial": "Не удалось прочитать весь результат. Выберите меньший диапазон.",
   "copilot.lookup.rateLimited": "Достигнут лимит запросов поисковой службы. Повторите позже.",
   "copilot.lookup.row": "Указанная строка недоступна.",
-  "copilot.lookup.sources": "Не удалось проверить все запрошенные поиски.",
+  "copilot.lookup.sources": "Не удалось проверить все поисковые запросы.",
   "copilot.lookup.title": "Поисковая служба не вернула заголовок.",
   "copilot.lookup.total": "Не удалось проверить указанную сумму.",
   "copilot.lookup.unverified": "Не удалось подтвердить это по доступным вам записям.",
@@ -217,7 +228,7 @@ export default {
   "copilot.meeting.discuss": "Обсудить «{title}»",
   "copilot.meeting.next": "Обсудить открытые вопросы ветки и согласовать следующие шаги",
   "copilot.meetingPrep.agenda": "Повестка",
-  "copilot.meetingPrep.brief": "Подготовка к встречам",
+  "copilot.meetingPrep.brief": "Подготовка к встрече",
   "copilot.meetingPrep.chat": "Связанные беседы",
   "copilot.meetingPrep.decisions": "Предыдущие решения",
   "copilot.meetingPrep.due": "Проверить этап: {title}",
@@ -230,9 +241,9 @@ export default {
   "copilot.meetingPrep.progress": "Контроль проекта",
   "copilot.meetingPrep.source": "Источник",
   "copilot.meetingPrep.tasks": "Невыполненные поручения",
-  "copilot.minutes.mentionedOwner": "{task} (упомянутое имя: {name})",
-  "copilot.minutes.mentionedOwnerTime": "{task} (упомянутое имя: {name}, упомянутое время: {time})",
-  "copilot.minutes.mentionedTime": "{task} (упомянутое время: {time})",
+  "copilot.minutes.mentionedOwner": "{task} (упомянуто имя: {name})",
+  "copilot.minutes.mentionedOwnerTime": "{task} (упомянуто имя: {name}, время: {time})",
+  "copilot.minutes.mentionedTime": "{task} (упомянуто время: {time})",
   "copilot.notify.approvedHighlightsContents": "{text}",
   "copilot.notify.attendeeHighlights": "Главные итоги встречи от организатора",
   "copilot.notify.attendeeNotes": "Личные заметки агента, посетившего встречу за вас",
@@ -243,10 +254,10 @@ export default {
   "copilot.notify.conversation.meetingRecap": "Агент подготовил краткий обзор пропущенной вами встречи.",
   "copilot.notify.conversation.minutes": "Протокол встречи и дальнейшие действия",
   "copilot.notify.conversation.pastDueReminder": "Это напоминание о задаче больше не действует.",
-  "copilot.notify.conversation.plan": "Помощник подготовил дальнейшие действия для проверки.",
+  "copilot.notify.conversation.plan": "Ассистент подготовил дальнейшие действия на проверку.",
   "copilot.notify.conversation.projects": "Ваши проекты требуют внимания",
   "copilot.notify.learning.memory": "Запомнить это повторяющееся предпочтение?",
-  "copilot.notify.learning.knowledge": "Проверьте повторяющиеся темы и их источники.",
+  "copilot.notify.learning.knowledge": "Проверьте повторяющиеся темы перед добавлением бизнес-определения.",
   "copilot.notify.learning.skill": "Вы несколько раз выполнили задачу. Проверьте предложенный навык.",
   "copilot.learning.preference":
     "В три разных дня вы говорили «{preference}». Чтобы я учитывал это в следующих беседах, попросите меня запомнить это предпочтение.",
@@ -277,36 +288,53 @@ export default {
   "copilot.notify.feedback.spike.title": "Всплеск отрицательных отзывов об ИИ для {target}",
   "copilot.notify.meetingRecapLink": "Протокол пропущенной встречи готов",
   "copilot.notify.pendingChange.body": "{facts}",
-  "copilot.notify.pendingChange.cellsAdded": "Ячейки, добавлено: {count, number}",
-  "copilot.notify.pendingChange.cellsChanged": "Ячейки, изменено: {count, number}",
-  "copilot.notify.pendingChange.cellsRemoved": "Ячейки, удалено: {count, number}",
-  "copilot.notify.pendingChange.formulasChanged": "Формулы, изменено: {count, number}",
-  "copilot.notify.pendingChange.paragraphsAdded": "Абзацы, добавлено: {count, number}",
-  "copilot.notify.pendingChange.paragraphsChanged": "Абзацы, изменено: {count, number}",
-  "copilot.notify.pendingChange.paragraphsRemoved": "Абзацы, удалено: {count, number}",
+  "copilot.notify.pendingChange.cellsAdded":
+    "{count, plural, one {Добавлена # ячейка} few {Добавлено # ячейки} many {Добавлено # ячеек} other {Добавлено # ячейки}}",
+  "copilot.notify.pendingChange.cellsChanged":
+    "{count, plural, one {Изменена # ячейка} few {Изменено # ячейки} many {Изменено # ячеек} other {Изменено # ячейки}}",
+  "copilot.notify.pendingChange.cellsRemoved":
+    "{count, plural, one {Удалена # ячейка} few {Удалено # ячейки} many {Удалено # ячеек} other {Удалено # ячейки}}",
+  "copilot.notify.pendingChange.formulasChanged":
+    "{count, plural, one {Изменена # формула} few {Изменено # формулы} many {Изменено # формул} other {Изменено # формулы}}",
+  "copilot.notify.pendingChange.paragraphsAdded":
+    "{count, plural, one {Добавлен # абзац} few {Добавлено # абзаца} many {Добавлено # абзацев} other {Добавлено # абзаца}}",
+  "copilot.notify.pendingChange.paragraphsChanged":
+    "{count, plural, one {Изменён # абзац} few {Изменено # абзаца} many {Изменено # абзацев} other {Изменено # абзаца}}",
+  "copilot.notify.pendingChange.paragraphsRemoved":
+    "{count, plural, one {Удалён # абзац} few {Удалено # абзаца} many {Удалено # абзацев} other {Удалено # абзаца}}",
   "copilot.notify.pendingChange.review": "Сравните черновик с оригиналом перед объединением.",
   "copilot.notify.pendingChange.request.recipients":
-    "Получатели: {names}{more, plural, =0 {} other { (+{more, number})}}",
+    "Получатели: {names}{more, plural, =0 {} one { (+{more, number})} few { (+{more, number})} many { (+{more, number})} other { (+{more, number})}}",
   "copilot.notify.pendingChange.request.external": "Затрагивает объекты вне организации",
   "copilot.notify.pendingChange.request.externalNames": "Затрагивает объекты вне организации ({names})",
   "copilot.notify.pendingChange.request.amounts": "Суммы: {amounts}",
-  "copilot.notify.pendingChange.request.people": "Затронуто людей: {count, number}",
+  "copilot.notify.pendingChange.request.people":
+    "{count, plural, one {Затронут # человек} few {Затронуто # человека} many {Затронуто # человек} other {Затронуто # человека}}",
   "copilot.notify.pendingChange.request.irreversible": "После подтверждения отмена невозможна",
   "copilot.notify.pendingChange.request.review": "Проверьте сведения перед подтверждением.",
-  "copilot.notify.pendingChange.rowsAdded": "Строки, добавлено: {count, number}",
-  "copilot.notify.pendingChange.rowsChanged": "Строки, изменено: {count, number}",
-  "copilot.notify.pendingChange.rowsRemoved": "Строки, удалено: {count, number}",
-  "copilot.notify.pendingChange.sheetsAdded": "Листы, добавлено: {count, number}",
-  "copilot.notify.pendingChange.sheetsDeleted": "Листы, удалено: {count, number}",
-  "copilot.notify.pendingChange.slidesAdded": "Слайды, добавлено: {count, number}",
-  "copilot.notify.pendingChange.slidesChanged": "Слайды, изменено: {count, number}",
-  "copilot.notify.pendingChange.slidesRemoved": "Слайды, удалено: {count, number}",
-  "copilot.notify.pendingChange.tablesDeleted": "Таблицы, удалено: {count, number}",
+  "copilot.notify.pendingChange.rowsAdded":
+    "{count, plural, one {Добавлена # строка} few {Добавлено # строки} many {Добавлено # строк} other {Добавлено # строки}}",
+  "copilot.notify.pendingChange.rowsChanged":
+    "{count, plural, one {Изменена # строка} few {Изменено # строки} many {Изменено # строк} other {Изменено # строки}}",
+  "copilot.notify.pendingChange.rowsRemoved":
+    "{count, plural, one {Удалена # строка} few {Удалено # строки} many {Удалено # строк} other {Удалено # строки}}",
+  "copilot.notify.pendingChange.sheetsAdded":
+    "{count, plural, one {Добавлен # лист} few {Добавлено # листа} many {Добавлено # листов} other {Добавлено # листа}}",
+  "copilot.notify.pendingChange.sheetsDeleted":
+    "{count, plural, one {Удалён # лист} few {Удалено # листа} many {Удалено # листов} other {Удалено # листа}}",
+  "copilot.notify.pendingChange.slidesAdded":
+    "{count, plural, one {Добавлен # слайд} few {Добавлено # слайда} many {Добавлено # слайдов} other {Добавлено # слайда}}",
+  "copilot.notify.pendingChange.slidesChanged":
+    "{count, plural, one {Изменён # слайд} few {Изменено # слайда} many {Изменено # слайдов} other {Изменено # слайда}}",
+  "copilot.notify.pendingChange.slidesRemoved":
+    "{count, plural, one {Удалён # слайд} few {Удалено # слайда} many {Удалено # слайдов} other {Удалено # слайда}}",
+  "copilot.notify.pendingChange.tablesDeleted":
+    "{count, plural, one {Удалена # таблица} few {Удалено # таблицы} many {Удалено # таблиц} other {Удалено # таблицы}}",
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body": "Это подтверждение только по карточке отобрано для ручной проверки.",
   "copilot.notify.sampledReview.title": "Выборочная проверка: {summary}",
   "copilot.output.circular":
-    "Итог в строке {row}, столбце {column} включает сам себя. Файл не сохранён. Считайте строки с 1, включая заголовки, исправьте диапазоны и повторите попытку.",
+    "Итог в строке {row}, столбце {column} включает сам себя. Файл не сохранён. Нумеруйте строки с 1, включая заголовки, исправьте диапазоны и повторите попытку.",
   "copilot.output.creating":
     "Идёт создание. Дождитесь результата. Используйте другое имя только для отдельного результата.",
   "copilot.output.exists":
@@ -320,11 +348,11 @@ export default {
   "copilot.output.unverified":
     "Черновик сохранён. Лимит исчерпан до того, как удалось проверить все запрошенные изменения.",
   "copilot.policy.asks":
-    "{effect, select, external {Это действие выходит за пределы рабочего пространства. } destructive {Это действие нельзя отменить. } other {}}Агент сначала спрашивает. {basis}",
+    "{effect, select, external {Это действие выходит за пределы рабочего пространства. } destructive {Это действие нельзя отменить. } other {}}Агент сначала запрашивает подтверждение. {basis}",
   "copilot.policy.basis":
     "Параметр «{rule}» имеет значение «{value}». Источник: {level}{locked, select, yes { (заблокировано)} other {}}.",
   "copilot.policy.explains":
-    "{decision, select, allowed {Агент может это использовать.} ask {Агент сначала спрашивает своего пользователя.} other {Агент не может это использовать.}} {basis}",
+    "{decision, select, allowed {Агент может это использовать.} ask {Агент сначала спрашивает пользователя.} other {Агент не может это использовать.}} {basis}",
   "copilot.policy.forbidden": "Действие запрещено ({level}).",
   "copilot.policy.forbids": "Правила агента это запрещают. {basis} Не повторяйте попытку.",
   "copilot.policy.group": "группа",
@@ -334,9 +362,9 @@ export default {
   "copilot.policy.level.group": "группа «{groups}»",
   "copilot.policy.level.organization": "организация",
   "copilot.policy.level.person": "личная настройка",
-  "copilot.policy.limit": "Максимальный уровень ({level}): «{value}».",
+  "copilot.policy.limit": "Ограничение ({level}): максимум «{value}».",
   "copilot.policy.locked": "Блокировка ({level}): {reason}",
-  "copilot.policy.refused": "Для этого агента нельзя задать {key} значение {value}. {reason}",
+  "copilot.policy.refused": "Для этого агента нельзя задать для {key} значение {value}. {reason}",
   "copilot.policy.refuses":
     "{what, select, appointing {Здесь нельзя назначать агентов на эту роль.} hearing {Здесь агенты не могут слушать встречи.} guests {Агенты не могут слушать встречи в присутствии гостей.} managed {Здесь агенты пространств не могут работать в управляемом режиме.} other {Здесь нельзя назначать агентов организации в пространства.}} {basis}",
   "copilot.policy.unknown": "{key} не является правилом агента.",
@@ -369,7 +397,7 @@ export default {
   "copilot.secretary.everyDay": "Ежедневно",
   "copilot.secretary.none": "Нет",
   "copilot.secretary.open": "Открытые задачи",
-  "copilot.secretary.partial": "Проверены только последние {limit, number} одобренных заявок.",
+  "copilot.secretary.partial": "Проверено только {limit, number} последних одобренных заявок.",
   "copilot.secretary.reference": "Дополнительные материалы",
   "copilot.secretary.replies": "Мои ответы в ветках",
   "copilot.secretary.reply": "Ответить: {recipients}",
@@ -379,7 +407,7 @@ export default {
     "Проверьте, кто присутствовал, и точный текст. Каждый получатель получит одно уведомление в рабочем пространстве.",
   "copilot.secretary.shareMinutes": "Отправить участникам основные моменты встречи",
   "copilot.secretary.shorten":
-    "Ответ слишком длинный для полного просмотра при согласовании. Сократите его здесь и снова выберите «Проверить перед отправкой».",
+    "Ответ слишком длинный для полного просмотра при согласовании. Сократите его здесь и снова выберите «Проверить» перед отправкой.",
   "copilot.secretary.unavailable": "Записи согласований недоступны",
   "copilot.secretary.unverified":
     "Не удалось подтвердить выполнение задач или одобрение заявок. Добавьте подтверждённые результаты и их источники.",
@@ -390,7 +418,7 @@ export default {
   "copilot.skill.shared":
     "Пользователь {owner} поделился с вами навыком. Создайте собственную копию, чтобы включить её.",
   "copilot.refusal.proactive":
-    "Вашему агенту не разрешено работать самостоятельно. Включите это, прежде чем включать запланированное действие.",
+    "Вашему агенту не разрешено работать самостоятельно. Сначала разрешите ему самостоятельную работу, а затем включайте запланированное действие.",
   "copilot.refusal.tool": "Ваш агент не может использовать один из этих инструментов. {reason}",
   "copilot.refusal.memory": "Память вашего агента отключена, поэтому он не сохраняет заметки.",
   "copilot.notify.feedback.open": "Открыть отзывы об ИИ",
@@ -410,17 +438,18 @@ export default {
   "copilot.device.refused.choice": "Агент не предлагает такую модель, глубину рассуждений или скорость.",
   "copilot.device.refused.many": "Больше агентов подключить нельзя. Сначала удалите одного.",
   "copilot.device.refused.remote":
-    "{name} на {device} принимает вопросы только с этого компьютера. Чтобы спрашивать из другого места, разрешите это в настройках на том компьютере.",
+    "{name} на {device} принимает вопросы только с того компьютера. Чтобы задавать их с других устройств, разрешите это в настройках на том компьютере.",
   "copilot.device.refused.attachments":
     "Этому агенту нельзя передать файлы. Ваша организация разрешает ему получать только то, что вы вводите.",
-  "copilot.device.refused.handover": "Ни один агент на ваших компьютерах не готов взять работу у вашего помощника.",
+  "copilot.device.refused.handover": "Ни один агент на ваших компьютерах не готов принять задачу от вашего ассистента.",
   "copilot.device.refused.hold": "На этот вопрос больше нельзя ответить для всего разговора.",
   "copilot.device.refused.administrator": "Только администраторы могут видеть, какие версии используются.",
   "copilot.device.refused.task": "Эта работа больше не хранится.",
   "copilot.device.offline": "{device} не в сети. Откройте там Open Workspace и повторите попытку.",
   "copilot.review.capacity":
-    "Всего {amount}, не более {limit} в группе, в резерве групп — {reserve}. Минимум групп — {minimum}. Пересчитать?",
-  "copilot.review.equation": "Ошибка в расчёте. {left} {op} {right} = {value}. Пересчитать?",
+    "Для {amount} при ограничении не более {limit} на группу (включая {reserve} в резерве) минимум — {minimum}. Пересчитать или сверить с вами исходные данные?",
+  "copilot.review.equation":
+    "Расчёт не сходится: {left} {op} {right} = {value}. Пересчитать или сверить с вами исходные данные?",
   "copilot.review.recalculate": "Исправить с учётом {calculation}",
   "copilot.review.showInputs": "Сначала показать данные и источники",
   "copilot.review.file":
@@ -428,7 +457,7 @@ export default {
   "copilot.review.narrow":
     "Материалов слишком много для одного ответа. Укажите только имя файла. Какой файл прочитать первым?",
   "copilot.review.missing": "Как продолжить? Здесь можно добавить недостающие сведения.",
-  "copilot.review.readAgain": "Перечитать общие материалы",
+  "copilot.review.readAgain": "Перечитать общие источники",
   "copilot.review.partial": "Использовать проверенные данные и отметить пробелы",
   "copilot.device.failed": "{name} на {device} не удалось завершить работу.",
   "copilot.device.removed": "{name} на {device} больше не подключён.",
@@ -442,7 +471,8 @@ export default {
   "copilot.device.ask.read": "{name} на {device} хочет прочитать: {title}",
   "copilot.device.ask.fetch": "{name} на {device} хочет открыть: {title}",
   "copilot.device.ask.other": "{name} на {device} просит вашего разрешения: {title}",
-  "copilot.device.problem.signed_out": "В {name} на {device} выполнен выход. Войдите на этом компьютере.",
+  "copilot.device.problem.signed_out":
+    "В {name} на {device} выполнен выход. Сначала войдите в него на этом компьютере.",
   "copilot.device.problem.no_key": "У {name} на {device} нет действующего ключа API. Добавьте его на этом компьютере.",
   "copilot.device.problem.missing": "{name} больше не установлен на {device}.",
   "copilot.device.problem.failed": "{name} не запускается на {device}. Проверьте это в настройках на том компьютере.",

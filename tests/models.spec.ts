@@ -221,7 +221,7 @@ test("refresh adds omitted Bailian speech models and a failed retry preserves th
     const retry = row.getByRole("button", { name: /刷新模型列表/ });
     await retry.click();
     await expect(page.getByText("已刷新“Bailian”的模型列表，共 14 个模型。")).toBeVisible();
-    const time = row.getByText(/上次刷新时间/);
+    const time = row.getByText(/上次刷新于/);
     await expect(time).toBeVisible();
     const last = await time.innerText();
     await row.scrollIntoViewIfNeeded();
@@ -615,8 +615,8 @@ test("the organization's policy: a person's own model falls back when no longer 
   const interactive = (await summarize(request)).body;
   expect(interactive.notices.join(" ")).toContain("Work you wait for goes on for now");
   // As configured: interactive work is refused too.
-  await page.getByLabel("Work people wait for, at the budget").selectOption({ label: "Refuse" });
+  await page.getByLabel("Interactive work at budget limit").selectOption({ label: "Refuse" });
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByLabel("Work people wait for, at the budget")).toHaveValue("refuse");
+  await expect(page.getByLabel("Interactive work at budget limit")).toHaveValue("refuse");
   await expect.poll(async () => (await summarize(request)).status).toBe(429);
 });

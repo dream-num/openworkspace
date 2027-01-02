@@ -1771,7 +1771,7 @@ test("BP70: temporary logins join the installed organization and edit the same f
         page.getByText("Copy the sign-in link, username and temporary password for " + name + ".", { exact: true }),
       ).toBeVisible();
       await button.click();
-      await expect(dialog.getByRole("status")).toContainText("Login copied for " + name);
+      await expect(dialog.getByRole("status")).toContainText("Login details copied for " + name);
       const lines = (await page.evaluate(() => navigator.clipboard.readText())).split("\n");
       const address = lines[1].slice("Sign in at ".length);
       const username = lines[2].slice("Username: ".length);

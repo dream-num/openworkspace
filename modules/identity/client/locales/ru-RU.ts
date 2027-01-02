@@ -1,15 +1,16 @@
 export default {
   "identity.admin.identity.serviceaccounts.name": "Сервисные аккаунты",
-  "identity.sa.overview": "Основные сведения",
+  "identity.sa.overview": "Обзор",
   "identity.sa.access": "Права доступа",
   "identity.sa.delivery": "Отправка сообщений",
   "identity.sa.manageCredentials": "Учётные данные",
   "identity.sa.search": "Поиск по имени, ответственному, назначению или ID",
   "identity.sa.push": "Права на отправку",
-  "identity.request.admin.open": "Открыть консоль",
+  "identity.request.admin.open": "Открыть в Администрировании",
   "identity.request.admin.verify": "Проверить и закрыть",
   "identity.request.admin.verified": "Результат подтверждён",
-  "identity.request.admin.effect": "Изменения вносятся в консоли. Закрытие лишь проверяет результат и не даёт прав.",
+  "identity.request.admin.effect":
+    "Изменения вносятся в Администрировании. Закрытие лишь проверяет результат и не даёт прав доступа.",
   "identity.request.admin.notice": "Выберите доставленное объявление",
   "identity.transport.solo":
     "Нужны учётные записи рабочего пространства. Настройте HTTPS и доверенные устройства на сервере.",
@@ -25,7 +26,7 @@ export default {
   "identity.transport.enable": "Требовать HTTPS для организации",
   "identity.transport.disable": "Разрешить незашифрованные соединения",
   "identity.request.definition.waiting": "Ожидает рассмотрения",
-  "identity.request.definition.version": "Опубликованная версия на момент подачи заявки",
+  "identity.request.definition.version": "Опубликованная версия",
   "identity.request.definition.title": "Обновить бизнес-определение · {name}",
   "identity.request.definition.approve": "Одобрить и опубликовать",
   "identity.request.definition.approved": "Опубликовано",
@@ -33,7 +34,7 @@ export default {
   "identity.request.definition.effect":
     "После одобрения изменения будут опубликованы для всей организации. Права доступа к исходным записям не изменятся.",
   "identity.request.definition.pending":
-    "Ожидается рассмотрение администратором организации. Текущее определение остаётся в силе.",
+    "Ожидает проверки администратором организации. Текущее определение остаётся в силе.",
   "identity.request.definition.done": "Опубликовано для всей организации. Права доступа не изменились.",
   "identity.request.definition.ended": "Эта заявка не изменила бизнес-определение организации.",
   "identity.request.definition.description": "Бизнес-определение",
@@ -53,7 +54,7 @@ export default {
   "identity.request.file.declineTitle": "Отклонить этот запрос?",
   "identity.request.file.approveTitle": "Одобрить этот запрос?",
   "identity.admin.identity.sharedagents.name": "Общие агенты",
-  "identity.shared.warm": "Душевный",
+  "identity.shared.warm": "Доброжелательный",
   "identity.shared.title": "Общие агенты",
   "identity.shared.profile": "Профиль",
   "identity.shared.status": "Состояние сервиса",
@@ -67,7 +68,7 @@ export default {
   "identity.shared.unsaved": "Изменения в этом профиле не сохранены.",
   "identity.shared.saveFirst": "Прежде чем менять доступ, сохраните или отмените изменения в профиле.",
   "identity.shared.lead":
-    "Управляйте сервисными аккаунтами, за которые отвечаете. Ваш личный агент, его переписка и разрешения остаются отдельно.",
+    "Управляйте сервисными аккаунтами, за которые отвечаете. Ваш личный агент, его переписка и права доступа остаются отдельными.",
   "identity.shared.root": "Организация",
   "identity.shared.unit": "Подразделение",
   "identity.shared.create": "Создать общего агента",
@@ -81,19 +82,19 @@ export default {
   "identity.shared.application":
     "Будет создан сервисный аккаунт без ключа входа. Доступ к файлам и пространствам предоставьте отдельно.",
   "identity.shared.access":
-    "Права на сопровождение не дают доступа к учётным данным, файлам и рабочим процессам. Управляйте каждым ресурсом там, где им делятся.",
+    "Права на сопровождение не дают доступа к учётным данным, файлам и рабочим процессам. Настраивайте доступ к каждому ресурсу там, где вы им делитесь.",
   "identity.shared.unavailable": "Отдел недоступен",
   "identity.shared.spaceUnavailable": "Текущее пространство недоступно",
   "identity.shared.inactive": "Ответственный неактивен. Передайте ответственность активному участнику.",
   "identity.shared.back": "Все общие агенты",
   "identity.shared.refresh": "Обновить",
   "identity.shared.newFace": "Изменить аватар",
-  "identity.shared.persona": "Стиль письма",
+  "identity.shared.persona": "Стиль общения",
   "identity.shared.cheerful": "Жизнерадостный",
   "identity.shared.calm": "Спокойный",
   "identity.shared.playful": "Игривый",
   "identity.shared.precise": "Точный",
-  "identity.shared.direct": "Прямой",
+  "identity.shared.direct": "Прямолинейный",
   "identity.shared.saved": "Изменения сохранены",
   "identity.shared.warn": "Назначить ответственным {name}? Прежний ответственный потеряет права владельца.",
   "identity.shared.stop": "Отключить {name}? Вызовы и активные учётные данные перестанут работать.",
@@ -103,9 +104,9 @@ export default {
   "identity.shared.space": "Основное пространство",
   "identity.shared.noSpace": "Нет основного пространства",
   "identity.shared.missing": "Этот агент вам больше недоступен.",
-  "identity.apps.off": "Управление доступом приложений недоступно",
+  "identity.apps.off": "Управление доступом для приложений недоступно",
   "identity.apps.offHint":
-    "В этой рабочей области авторизация приложений не поддерживается. Уточните настройки развёртывания у администратора.",
+    "В этом рабочем пространстве авторизация приложений не поддерживается. Уточните настройки развёртывания у администратора.",
   "identity.sa.unavailable":
     "Сервисные аккаунты позволяют программам действовать от имени организации. Попросите администратора развёртывания проверить, включены ли аккаунты организации и управление сервисными аккаунтами. После этого администраторы смогут создавать здесь сервисные аккаунты.",
   "identity.apps.checkFailed": "Не удалось проверить, какие средства управления доступом доступны.",
@@ -125,7 +126,7 @@ export default {
   "identity.apps.audienceUsers": "ID разрешённых пользователей через запятую",
   "identity.apps.blocked": "Заблокировано",
   "identity.apps.blockedLabelsHint":
-    "Названия или ID меток конфиденциальности через запятую, которые это внешнее приложение или агент не может читать или выводить в списке.",
+    "Названия или ID меток конфиденциальности через запятую, которые это внешнее приложение или агент не сможет читать или видеть в списке.",
   "identity.apps.blockedLabelsLabel": "Заблокированные метки конфиденциальности",
   "identity.apps.blockedLabelsPlaceholder": "Конфиденциально, Ограниченный доступ",
   "identity.apps.editRules": "Изменить правила",
@@ -134,7 +135,7 @@ export default {
     "Приложения, которым участники организации дали доступ к своим аккаунтам. Доверенные приложения работают, даже если организация разрешает использовать только их. Заблокированное приложение сразу перестаёт работать у всех.",
   "identity.apps.none": "Никто в вашей организации ещё не предоставлял приложениям доступ.",
   "identity.apps.people": "Число пользователей",
-  "identity.apps.readOnlyHint": "Убирает права на запись и администрирование и отклоняет все операции, кроме чтения.",
+  "identity.apps.readOnlyHint": "Снимает права на запись и администрирование и отклоняет все операции, кроме чтения.",
   "identity.apps.readOnlyLabel": "Доступ только для чтения",
   "identity.apps.registered": "Зарегистрировано",
   "identity.apps.ruleAudienceScoped": "Ограниченная аудитория ({count})",
@@ -145,7 +146,7 @@ export default {
   "identity.apps.rulesDialogTitle": "Правила внешних агентов для {app}",
   "identity.apps.rulesNone": "Область по умолчанию",
   "identity.apps.saveRules": "Сохранить правила",
-  "identity.apps.title": "Управление доступом приложений",
+  "identity.apps.title": "Управление доступом для приложений",
   "identity.apps.trusted": "Доверенное",
   "identity.apps.unrestricted": "Без ограничений",
   "identity.apps.people.title": "Приложения участников",
@@ -185,7 +186,7 @@ export default {
     "Открытый ключ зарегистрирован. Программа входит с помощью утверждения, подписанного её закрытым ключом.",
   "identity.sa.lastCalled": "Последний вызов",
   "identity.sa.lead":
-    "Сервисный аккаунт нужен программам, которые обращаются к системе от имени организации, а не отдельного человека. Он не занимает место участника, не может войти на веб-страницу и имеет доступ только к явно выделенным ему ресурсам.",
+    "Выберите аккаунт, чтобы управлять его правами доступа, отправкой сообщений и учётными данными. Изменения коснутся только этого аккаунта.",
   "identity.sa.loading": "Загрузка…",
   "identity.sa.may": "Разрешения",
   "identity.sa.name": "Название",
@@ -203,7 +204,7 @@ export default {
   "identity.sa.purpose": "Назначение",
   "identity.sa.reachLead":
     "Ресурсы, для которых роль назначена этому сервисному аккаунту напрямую. Назначить или убрать роль можно в настройках общего доступа к файлу или папке.",
-  "identity.sa.reachNone": "Права ещё не предоставлены, поэтому доступа к ресурсам нет.",
+  "identity.sa.reachNone": "Этому аккаунту пока не назначены роли для ресурсов.",
   "identity.sa.reachNote":
     "Сервисный аккаунт не имеет доступа к ресурсам, пока ему напрямую не назначат роль для файла, папки или другого ресурса.",
   "identity.sa.reachTitle": "Ресурсы, доступные для {name}",
@@ -231,16 +232,16 @@ export default {
   "identity.sa.scopeRead": "Чтение",
   "identity.sa.scopeWrite": "Запись",
   "identity.sa.secret": "Секрет",
-  "identity.sa.secretNote": "Рабочая область создаёт секрет и показывает его только один раз.",
+  "identity.sa.secretNote": "Рабочее пространство создаёт секрет и показывает его только один раз.",
   "identity.sa.secretOnce":
-    "Скопируйте секрет сейчас. Он показывается только один раз. Рабочая область хранит лишь его хеш и не сможет показать его снова.",
+    "Скопируйте секрет сейчас. Он показывается только один раз — рабочее пространство хранит лишь его хеш и не сможет показать его снова.",
   "identity.sa.state": "Статус",
   "identity.sa.title": "Сервисные аккаунты",
   "identity.sa.tokenEndpoint": "Конечная точка токенов",
   "identity.sa.worksUntil": "Действует до {date}",
-  "identity.platformSetup.title": "Платформы чатов",
-  "identity.platformSetup.registered": "Зарегистрированные платформы",
-  "identity.platformSetup.noPlatforms": "В этой рабочей области нет зарегистрированных платформ чата.",
+  "identity.platformSetup.title": "Платформы чата",
+  "identity.platformSetup.registered": "Доступные платформы",
+  "identity.platformSetup.noPlatforms": "В этом рабочем пространстве нет зарегистрированных платформ чата.",
   "identity.platformSetup.installations": "Установки организации",
   "identity.platformSetup.empty": "В вашей организации не установлено ни одной платформы чата.",
   "identity.platformSetup.installation": "ID установки платформы",
@@ -258,7 +259,7 @@ export default {
   "identity.platformSetup.links": "Ссылки в ответах",
   "identity.platformSetup.setUp": "Настроить",
   "identity.platformSetup.setupFor": "Настроить {platform}",
-  "identity.platformSetup.nameApp": "Задать имя приложения",
+  "identity.platformSetup.nameApp": "Настройки приложения",
   "identity.platformSetup.appName": "Название приложения",
   "identity.platformSetup.installationLater":
     "После создания конфигурации укажите «{field}» вместе с учётными данными.",
@@ -268,7 +269,7 @@ export default {
   "identity.platformSetup.copyInstructions":
     "Создайте приложение на платформе с помощью этого манифеста. Если платформа запросит URL событий, скопируйте адрес запроса.",
   "identity.platformSetup.privateChannelMessages":
-    "Получайте сообщения из привязанных закрытых каналов {platform}. Перед привязкой канала примените обновлённые разрешения приложения в {platform}.",
+    "Получайте сообщения из привязанных закрытых каналов {platform}, в том числе сообщения без упоминания. Перед привязкой проверьте дополнительные разрешения и обновите приложение в {platform}.",
   "identity.platformSetup.manifest": "Манифест приложения",
   "identity.platformSetup.address": "Адрес запроса",
   "identity.platformSetup.copyOf": "Копировать {label}",
@@ -320,7 +321,7 @@ export default {
   "identity.platformSetup.note.public_bot":
     "Любой, кто знает адрес бота, может добавить его на свой сервер. Отключите Public Bot в настройках разработчика на платформе. Бот будет отвечать только на серверах, указанных в этой установке.",
   "identity.platformSetup.keptConnection":
-    "{platform} отправляет сообщения через соединение, которое поддерживают фоновые процессы рабочей области. Поэтому у этой установки нет адреса запроса.",
+    "{platform} отправляет сообщения через соединение, которое поддерживают фоновые процессы рабочего пространства, поэтому у этой установки нет адреса запроса.",
   "identity.platformSetup.connection": "Подключение",
   "identity.platformSetup.connected": "Подключено с {time}",
   "identity.platformSetup.reconnecting": "Повторное подключение: {reason}",
@@ -335,8 +336,9 @@ export default {
   "identity.platformSetup.reason.rate_limited": "платформа попросила подождать.",
   "identity.platformSetup.reason.session_limit": "исчерпан суточный лимит новых подключений на платформе.",
   "identity.platformSetup.reason.another_application":
-    "токен бота принадлежит другому приложению, а не приложению этой установки.",
-  "identity.platformSetup.reason.rejected": "платформа отклонила подключение.",
+    "токен бота принадлежит другому приложению, а не указанному в этой установке.",
+  "identity.platformSetup.reason.rejected":
+    "платформа отклонила подключение. Проверьте учётные данные приложения и способ подключения в консоли разработчика.",
   "identity.platformSetup.identifyOnSave":
     "При сохранении учётных данных платформа {platform} предоставит ID пользователя бота.",
   "identity.platformSetup.setTo": "Задано: {value}",
@@ -351,7 +353,7 @@ export default {
   "identity.platformSetup.active": "Приём включён",
   "identity.platformSetup.waiting": "Ожидание первого запроса от платформы",
   "identity.platformSetup.revoked": "Платформа отклонила учётные данные в {time}.",
-  "identity.platformSetup.off": "Выключены",
+  "identity.platformSetup.off": "Выключено",
   "identity.platformSetup.refresh": "Обновить статус",
   "identity.platformSetup.turnOff": "Выключить",
   "identity.platformSetup.remove": "Удалить",
@@ -363,7 +365,8 @@ export default {
   "identity.platformSetup.missing": "Эта установка или платформа недоступна.",
   "identity.platformSetup.loadError":
     "Не удалось загрузить платформы чата. Проверьте, есть ли у вас права администратора, и повторите попытку.",
-  "identity.platformSetup.publicUrl": "Перед созданием установки настройте общедоступный HTTPS-адрес рабочей области.",
+  "identity.platformSetup.publicUrl":
+    "Перед созданием установки настройте общедоступный HTTPS-адрес рабочего пространства.",
   "identity.platformSetup.conflict": "Этот ID установки платформы уже зарегистрирован.",
   "identity.platformSetup.createError":
     "Не удалось создать установку. Проверьте название приложения и ID установки и повторите попытку.",
@@ -385,7 +388,7 @@ export default {
   "identity.connect.deviceCode":
     'Откройте ссылку из терминала, введите код и подтвердите организацию. Команда запрашивает доступ на чтение. Для редактирования файлов войдите заново с параметром --scope "read write".',
   "identity.connect.localCli":
-    "Вход не требуется. Выполните команду ниже в терминале, выйдя из других рабочих областей. В PowerShell сначала задайте для $env:WORKSPACE_SERVER адрес рабочей области, затем выполните pnpm cli skills get core.",
+    "Вход не требуется. Выполните команду ниже в терминале, выйдя из других рабочих пространств. В PowerShell сначала задайте для $env:WORKSPACE_SERVER адрес рабочего пространства, затем выполните pnpm cli skills get core.",
   "identity.connect.install": "Установить",
   "identity.connect.installLater":
     "Инструмент командной строки пока не опубликован в общедоступном реестре. Используйте Node.js 24.7.0 или новее и pnpm в репозитории dream-num/openworkspace. Один раз выполните pnpm install --frozen-lockfile, затем используйте pnpm cli.",
@@ -393,16 +396,16 @@ export default {
   "identity.connect.mcpLead":
     "Передайте этот адрес любому ассистенту, в том числе в чате или на телефоне. Устанавливать ничего не нужно.",
   "identity.connect.mcpTitle": "Через MCP",
-  "identity.connect.noTokens": "В этой рабочей области нет аккаунтов, поэтому у приложений нет токенов для неё.",
+  "identity.connect.noTokens": "В этом рабочем пространстве нет аккаунтов, поэтому у приложений нет токенов для него.",
   "identity.connect.scopes": "Запрашиваемые разрешения",
   "identity.connect.signIn": "Вход",
   "identity.connect.signInAccounts":
-    "Ассистент открывает страницу рабочей области. Вам нужно один раз войти и предоставить запрошенные разрешения:",
+    "Ассистент открывает страницу этого рабочего пространства. Вам нужно один раз войти и предоставить запрошенные разрешения:",
   "identity.connect.signInLocal":
-    "В этой рабочей области нет аккаунтов. Ассистенты на этом компьютере подключаются без входа в систему, и адрес доступен только на этом компьютере.",
+    "В этом рабочем пространстве нет аккаунтов. Ассистенты на этом компьютере подключаются без входа в систему, и адрес доступен только на этом компьютере.",
   "identity.connect.skills": "Навыки",
   "identity.connect.skillsLead":
-    "Рабочая область предоставляет агентам инструкции для этой версии сервера. Агент читает их перед первым изменением.",
+    "Рабочее пространство предоставляет агентам инструкции для этой версии сервера. Агент читает их перед первым изменением.",
   "identity.connect.title": "Настройки MCP / CLI",
   "identity.connect.tools": "Список инструментов",
   "identity.connect.toolAccess":
@@ -417,7 +420,7 @@ export default {
   "identity.security.boundTo": "Аккаунт связан с {provider}. Организация может попросить вас войти через этот сервис.",
   "identity.security.passkeys": "Ключи доступа",
   "identity.security.passkeysLead":
-    "Ключи доступа позволяют войти по отпечатку пальца, лицу или блокировке экрана. Дайте каждому ключу имя устройства, на котором он хранится.",
+    "Ключи доступа позволяют войти по отпечатку пальца, лицу или блокировке экрана. Назовите каждый ключ по устройству, на котором он хранится.",
   "identity.security.passkeyName": "Название",
   "identity.security.save": "Сохранить",
   "identity.security.cancel": "Отмена",
@@ -444,12 +447,12 @@ export default {
   "identity.security.twoStepOn": "Включена с {date}. Осталось резервных кодов: {count}.",
   "identity.security.twoStepOff": "Отключена. Дополните пароль кодом из приложения-аутентификатора.",
   "identity.security.twoStepNeedsPassword":
-    "Двухэтапная проверка нужна для пароля. Для ключа доступа она не требуется.",
+    "Двухэтапная аутентификация используется только с паролем. Для ключа доступа она не требуется.",
   "identity.security.setUp": "Настроить",
   "identity.security.turnOn": "Включить",
   "identity.security.turnOff": "Выключить",
   "identity.security.scanLead":
-    "Добавьте ключ в приложение-аутентификатор или откройте в нём, затем введите код из приложения.",
+    "Добавьте этот ключ в приложение-аутентификатор или откройте его в приложении, а затем введите показанный код.",
   "identity.security.setupKey": "Ключ настройки",
   "identity.security.openInApp": "Открыть в приложении-аутентификаторе",
   "identity.security.backupCodes": "Резервные коды",
@@ -479,17 +482,17 @@ export default {
   "identity.sso.confidentialNote":
     "Для инструмента, который работает на сервере и хранит там секрет клиента. Рекомендуется.",
   "identity.sso.kind": "Тип приложения",
-  "identity.sso.on": "Ресурс",
-  "identity.sso.off": "Выключены",
+  "identity.sso.on": "Включено",
+  "identity.sso.off": "Выключено",
   "identity.sso.turnOn": "Включить",
   "identity.sso.turnOff": "Выключить",
   "identity.sso.turnOnOf": "Включить {name}",
-  "identity.sso.turnOffOf": "Отключить {name}",
+  "identity.sso.turnOffOf": "Выключить {name}",
   "identity.sso.rotate": "Новый секрет",
   "identity.sso.rotateOf": "Новый секрет для {name}",
   "identity.sso.rotateTitle": "Создать новый секрет для {name}?",
   "identity.sso.rotateNotice":
-    "Приложение {name} получит новый секрет клиента, а текущий сразу перестанет действовать. Сразу укажите новый секрет в инструменте.",
+    "Приложение {name} получит новый секрет клиента, а текущий сразу перестанет действовать. Немедленно укажите новый секрет в инструменте.",
   "identity.sso.remove": "Удалить",
   "identity.sso.removeOf": "Удалить «{name}»",
   "identity.sso.removeTitle": "Удалить «{name}»?",
@@ -502,7 +505,7 @@ export default {
     "Каждый адрес должен совпадать полностью. Используйте HTTPS. Для инструментов на том же компьютере допускается HTTP с адресом 127.0.0.1 или localhost.",
   "identity.sso.issuedTitle": "Настроить {name}",
   "identity.sso.secretOnce":
-    "Скопируйте секрет клиента сейчас. Он показывается только один раз. Рабочая область хранит лишь хеш и не может снова показать секрет.",
+    "Скопируйте секрет клиента сейчас. Он показывается только один раз. Рабочее пространство хранит лишь хеш и не может снова показать секрет.",
   "identity.sso.publicIssued": "Это приложение не хранит секрет. Укажите ID клиента и издателя.",
   "identity.sso.issuerLabel": "Издатель",
   "identity.sso.howToConfigure":
@@ -512,12 +515,12 @@ export default {
     "Защищённые файлы открываются только в браузерах, одобренных уполномоченным лицом. Каждый браузер один раз запрашивает одобрение с помощью ключа безопасности или блокировки устройства и время от времени повторяет проверку.",
   "identity.browsers.askTitle": "Запросить разрешение на открытие защищённых файлов в этом браузере",
   "identity.browsers.askLead":
-    "{count, plural, one {Для # защищённого расположения} other {Для # защищённых расположений}} требуется одобрение этого браузера. Подтвердите личность ключом безопасности или блокировкой устройства. Затем уполномоченное лицо одобрит браузер.",
+    "{count, plural, one {Для # защищённого расположения} few {Для # защищённых расположений} many {Для # защищённых расположений} other {Для # защищённых расположений}} требуется одобрение этого браузера. Подтвердите личность ключом безопасности или блокировкой устройства. Затем уполномоченное лицо одобрит браузер.",
   "identity.browsers.ask": "Запросить одобрение",
   "identity.browsers.asked": "Запрос отправлен. Уполномоченное лицо одобрит этот браузер.",
   "identity.browsers.noAuthenticator":
     "В этом браузере нельзя использовать ключ безопасности или блокировку устройства, поэтому его нельзя одобрить.",
-  "identity.browsers.unavailable": "В этой рабочей области браузеры для защищённых файлов недоступны.",
+  "identity.browsers.unavailable": "В этом рабочем пространстве браузеры для защищённых файлов недоступны.",
   "identity.browsers.none": "Ни один из ваших браузеров не запрашивал открытие защищённых файлов.",
   "identity.browsers.generic": "Браузер",
   "identity.browsers.unknownSystem": "Неизвестная система",
@@ -528,7 +531,7 @@ export default {
   "identity.browsers.failed": "Не удалось проверить браузер. Повторите попытку.",
   "identity.browsers.name": "{name} на {system}",
   "identity.browsers.thisOne": "Этот браузер",
-  "identity.browsers.hardware": "Ключ в оборудовании устройства",
+  "identity.browsers.hardware": "Аппаратный ключ устройства",
   "identity.browsers.software": "Ключ в браузере",
   "identity.browsers.approved": "Одобрено",
   "identity.browsers.waiting": "Ожидает одобрения",
@@ -548,7 +551,7 @@ export default {
   "identity.platformLink.platform": "Платформа: {platform}",
   "identity.platformLink.team": "Команда: {team}",
   "identity.platformLink.user": "Пользователь: {user}",
-  "identity.platformLink.account": "Аккаунт рабочей области",
+  "identity.platformLink.account": "Аккаунт рабочего пространства",
   "identity.platformLink.organization": "Организация: {organization}",
   "identity.platformLink.replyIn": "беседы, где вы упоминаете {app}",
   "identity.platformLink.declined": "В доступе отказано. Можете закрыть эту страницу.",
@@ -559,7 +562,7 @@ export default {
   "identity.platformLink.changed":
     "Ваш аккаунт или запрошенные права изменились. Перезагрузите страницу, чтобы проверить их ещё раз.",
   "identity.platformLink.failed":
-    "Рабочей области не удалось проверить ссылку. Перезагрузите страницу и повторите попытку.",
+    "Рабочему пространству не удалось проверить ссылку. Перезагрузите страницу и повторите попытку.",
   "identity.platformTask.title": "Задача",
   "identity.platformTask.namedTitle": "Задача с {name}",
   "identity.platformTask.mention": "Ваше упоминание",
@@ -574,7 +577,7 @@ export default {
   "identity.platformTask.cancelling": "Отмена",
   "identity.platformTask.done": "Завершена",
   "identity.platformTask.failed": "Ошибка выполнения задачи",
-  "identity.platformTask.cancelled": "Отменено",
+  "identity.platformTask.cancelled": "Отменена",
   "identity.platformTask.allow": "Разрешить",
   "identity.platformTask.decline": "Отклонить",
   "identity.platformTask.answered": "Ваш ответ отправлен. Агент продолжает работу.",
@@ -588,7 +591,7 @@ export default {
   "identity.platformTask.input": "Что будет использовано",
   "identity.platformTask.answer": "Ответ вашего агента",
   "identity.platformTask.private":
-    "Здесь агент ответил только вам. Другие участники беседы увидят ответ, только если вы его опубликуете.",
+    "Этот ответ видите только вы. При публикации весь текст станет виден всем участникам беседы, в том числе тем, у кого нет доступа к источнику. Проверьте текст перед публикацией.",
   "identity.platformTask.post": "Опубликовать в беседе",
   "identity.platformTask.posted": "Ваш ответ публикуется в беседе.",
   "identity.request.heading": "Запросы",
@@ -597,7 +600,7 @@ export default {
   "identity.request.loadFailed": "Не удалось загрузить. Перезагрузите страницу и повторите попытку.",
   "identity.request.actionFailed": "Не удалось выполнить действие. Проверьте статус запроса и повторите попытку.",
   "identity.request.all": "Все запросы",
-  "identity.request.workspaceHome": "Главная страница рабочей области",
+  "identity.request.workspaceHome": "Главная страница рабочего пространства",
   "identity.request.from": "Инициатор",
   "identity.request.details": "Сведения об одобрении",
   "identity.request.decision": "Ваше решение",
@@ -639,7 +642,7 @@ export default {
   "identity.request.mail.body": "Текст письма",
   "identity.request.mail.empty": "(Пустое сообщение)",
   "identity.request.mail.unavailable":
-    "Полный текст письма недоступен. Обновите запрос. Если предпросмотр по-прежнему недоступен, попросите отправителя подать запрос повторно.",
+    "Полный текст письма недоступен. Обновите запрос. Если предпросмотр так и не появится, попросите отправителя отправить запрос повторно.",
   "identity.request.decider.taskOwner":
     "Назначенный ответственный за задачу или действующие администраторы организации, если должность вакантна",
   "identity.request.fact.guests": "Гости",
@@ -655,7 +658,7 @@ export default {
   "identity.request.fact.review": "Почему требуется одобрение",
   "identity.request.organizationReview": "По этой задаче организации должен принять решение назначенный проверяющий.",
   "identity.request.calendar.name": "Календарь",
-  "identity.request.calendar.event": "Событие",
+  "identity.request.calendar.event": "Мероприятие",
   "identity.request.calendar.current": "Текущее время",
   "identity.request.calendar.proposed": "Предлагаемое время",
   "identity.request.calendar.allDay": "Весь день",
@@ -703,7 +706,7 @@ export default {
   "identity.request.effect.exception":
     "Одобрение разрешает выполнить это действие один раз в виде исключения из правила.",
   "identity.request.effect.grant": "После одобрения будет предоставлено запрошенное разрешение.",
-  "identity.request.effect.access": "После одобрения заявители получат доступ к файлу с указанными правами.",
+  "identity.request.effect.access": "После одобрения доступ к файлу будет открыт с указанными правами.",
   "identity.request.effect.plan":
     "Одобрение разрешает выполнить каждое из этих действий один раз в указанном порядке от вашего имени. Остальные действия потребуют нового одобрения.",
   "identity.request.plan.acts": "Планируемые действия",
@@ -715,15 +718,15 @@ export default {
   "identity.request.cancel": "Отозвать этот запрос",
   "identity.request.approve.once": "Разрешить один раз",
   "identity.request.approve.mail":
-    "Одобрить отправку {count, plural, =1 {{recipient}} one {# получателю} other {# получателям}}",
-  "identity.request.approve.once.to": "Разрешить однократную отправку получателям {recipients}",
+    "Одобрить отправку {count, plural, =1 {получателю {recipient}} one {# получателю} few {# получателям} many {# получателям} other {# получателям}}",
+  "identity.request.approve.once.to": "Разрешить однократную отправку: {recipients}",
   "identity.request.approve.plan":
-    "Разрешить {count, plural, =1 {это действие} one {# действие} few {# действия} other {# действий}}",
+    "Разрешить {count, plural, =1 {это действие} one {# действие} few {# действия} many {# действий} other {# действий}}",
   "identity.request.approve.access":
     "Разрешить пользователю {who} {access, select, edit {редактировать} comment {комментировать} other {открывать}} файл",
   "identity.agents.title": "Разрешения и согласования",
   "identity.agents.lead":
-    "Выберите, что помощники и подключённые приложения могут делать от вашего имени и когда им нужно запрашивать одобрение.",
+    "Выберите, что ассистенты и подключённые приложения могут делать от вашего имени и когда им нужно запрашивать одобрение.",
   "identity.agents.noAccounts":
     "В этом рабочем пространстве нет аккаунтов. Все программы на этом компьютере действуют от вашего имени без входа в систему, поэтому здесь можно отличить только вашего агента.",
   "identity.agents.loading": "Загрузка…",
@@ -738,7 +741,7 @@ export default {
   "identity.agents.state.paused": "Приостановлено",
   "identity.agents.state.suspended": "Приостановлено",
   "identity.agents.pausedSince":
-    "Чат и фоновые задачи приостановлены с {date}. Прежние действия по-прежнему видны в журнале действий.",
+    "Чат и фоновые задачи приостановлены с {date}. Прошлые действия доступны в журнале действий.",
   "identity.agents.suspended": "Действие приостановлено, пока вы не являетесь активным участником организации.",
   "identity.agents.insideMay": "Агент использует ваши права доступа в рамках указанных ниже правил.",
   "identity.agents.pauseEffect":
@@ -754,7 +757,7 @@ export default {
   "identity.agents.itemsOf": "Что разрешено агенту {agent}",
   "identity.agents.noItems": "Действия недоступны. Срок всех разрешений истёк или они были отозваны.",
   "identity.agents.everything": "Все операции чтения и записи, доступные вашему аккаунту",
-  "identity.agents.everythingRead": "Читать всё, что доступно для чтения вашему аккаунту",
+  "identity.agents.everythingRead": "Читать всё, что доступно вашему аккаунту",
   "identity.agents.toward.organization": "Только для участников этой организации",
   "identity.agents.toward.recipients": "Только для {names}",
   "identity.agents.grantedBy": "Кто предоставил: {name}",
@@ -764,9 +767,9 @@ export default {
   "identity.agents.untilRevoked": "Пока вы не отзовёте разрешение",
   "identity.agents.appointments": "Поручения",
   "identity.agents.appointmentsLead":
-    "Узнайте, что агент делает от вашего имени на конкретной встрече или в чате без спроса, о чём сначала спрашивает и чего не делает никогда. Отзыв поручения вступает в силу со следующего действия.",
+    "Здесь показаны поручения для конкретной встречи или чата: что агент делает без запроса, о чём сначала спрашивает и чего не делает никогда. Отзыв поручения вступает в силу со следующего действия.",
   "identity.agents.appointmentsEnded":
-    "{count, plural, one {Завершено # поручение} few {Завершено # поручения} other {Завершено # поручений}}",
+    "{count, plural, one {Завершено # поручение} few {Завершено # поручения} many {Завершено # поручений} other {Завершено # поручений}}",
   "identity.agents.appointment.title":
     "{role, select, host {Ведёт} attendee {Участвует за вас} spaceAgent {Управляет} other {Действует от вашего имени}} — {place}",
   "identity.agents.appointment.place.rtc.call": "встреча",
@@ -794,13 +797,13 @@ export default {
   "identity.agents.save": "Сохранить",
   "identity.agents.cancel": "Отмена",
   "identity.agents.ended":
-    "{count, plural, one {# разрешение истекло или отозвано} few {# разрешения истекли или отозваны} other {# разрешений истекли или отозваны}}",
+    "{count, plural, one {# разрешение истекло или отозвано} few {# разрешения истекли или отозваны} many {# разрешений истекло или отозвано} other {# разрешения истекло или отозвано}}",
   "identity.agents.takenBack": "Отозвано {date}",
   "identity.agents.expired": "Срок истёк {date}",
   "identity.agents.disconnect": "Отключить",
   "identity.agents.trustedUntil": "Доверие действует до {time}",
   "identity.agents.trustedLead":
-    "Вы доверяете терминалу, с которого выполнен вход. До указанного времени действия, обычно требующие подтверждения, например безвозвратное удаление или отправка за пределы рабочего пространства, будут выполняться без запроса. Запреты остаются в силе.",
+    "Вы доверяете терминалу, с которого выполнен вход. До указанного времени действия, обычно требующие подтверждения (например, безвозвратное удаление или отправка за пределы рабочего пространства), будут выполняться без запроса. Запреты остаются в силе.",
   "identity.agents.stopTrusting": "Отменить доверие",
   "identity.agents.stopTrustingOf": "Отменить доверие к терминалу {agent} в организации «{organization}»",
   "identity.agents.step.trusted": "Выполнено без подтверждения, так как вы доверяете исходному терминалу.",
@@ -818,8 +821,8 @@ export default {
   "identity.agents.rule.allowed": "Разрешено",
   "identity.agents.rule.ask": "Сначала спрашивает вас",
   "identity.agents.rule.forbidden": "Запрещено",
-  "identity.agents.rule.on": "Включены",
-  "identity.agents.rule.off": "Выключены",
+  "identity.agents.rule.on": "Включено",
+  "identity.agents.rule.off": "Выключено",
   "identity.agents.level.default": "По умолчанию в рабочем пространстве",
   "identity.agents.level.deployment": "Задано администраторами рабочего пространства",
   "identity.agents.level.organization": "Задано вашей организацией",
@@ -835,17 +838,18 @@ export default {
   "identity.agents.todayAt": "Сегодня в {time}",
   "identity.agents.task.person": "{when} агент {agent} выполнил для вас действие: {what}.",
   "identity.agents.task.organization": "{when} агент {agent} выполнил для организации действие: {what}.",
-  "identity.agents.task.andMore": "{what} и ещё {count, plural, one {# шаг} few {# шага} other {# шагов}}",
+  "identity.agents.task.andMore":
+    "{what} и ещё {count, plural, one {# шаг} few {# шага} many {# шагов} other {# шага}}",
   "identity.agents.task.done":
-    "{count, plural, =1 {Готово.} one {Завершён # шаг.} few {Завершено # шага.} other {Завершено # шагов.}}",
+    "{count, plural, =1 {Готово.} one {Завершён # шаг.} few {Завершено # шага.} many {Завершено # шагов.} other {Завершено # шага.}}",
   "identity.agents.task.waiting":
-    "{count, plural, one {# шаг ожидает ответа.} few {# шага ожидают ответа.} other {# шагов ожидают ответа.}}",
+    "{count, plural, one {# шаг ожидает ответа.} few {# шага ожидают ответа.} many {# шагов ожидают ответа.} other {# шага ожидают ответа.}}",
   "identity.agents.task.refused":
-    "{count, plural, one {Отклонён # шаг.} few {Отклонено # шага.} other {Отклонено # шагов.}}",
+    "{count, plural, one {Отклонён # шаг.} few {Отклонено # шага.} many {Отклонено # шагов.} other {Отклонено # шага.}}",
   "identity.agents.task.failed":
-    "{count, plural, one {Не выполнен # шаг.} few {Не выполнено # шага.} other {Не выполнено # шагов.}}",
+    "{count, plural, one {Не выполнен # шаг.} few {Не выполнено # шага.} many {Не выполнено # шагов.} other {Не выполнено # шага.}}",
   "identity.agents.task.decided":
-    "Агент принял {count, plural, one {# решение} few {# решения} other {# решений}} без выполнения действий.",
+    "Агент принял {count, plural, one {# решение} few {# решения} many {# решений} other {# решения}} без выполнения действий.",
   "identity.agents.task.running": "Всё ещё выполняется.",
   "identity.agents.state.done": "Выполнено",
   "identity.agents.state.waiting": "Ожидание",
@@ -864,19 +868,20 @@ export default {
   "identity.agents.from.schedule": "Расписание агента",
   "identity.agents.from.event": "Изменение",
   "identity.agents.from.routine": "Регулярная задача",
-  "identity.agents.from.flow": "Процесс",
+  "identity.agents.from.flow": "Поток",
   "identity.agents.from.mention": "Упоминание в чате",
-  "identity.agents.from.mcp": "ИИ-помощник (MCP)",
+  "identity.agents.from.mcp": "ИИ-ассистент (MCP)",
   "identity.agents.from.http": "Программа (HTTP API)",
   "identity.agents.from.cli": "Командная строка",
-  "identity.agents.from.automation": "Процесс или задача по расписанию",
+  "identity.agents.from.automation": "Поток или задача по расписанию",
   "identity.agents.from.page": "Страница рабочего пространства",
   "identity.agents.fromNamed": "{from}: {name}",
   "identity.agents.taskId": "Задача",
   "identity.agents.skill": "Навык",
   "identity.agents.operationId": "Операция",
   "identity.agents.grantId": "Предоставление прав",
-  "identity.agents.grantItems": "{count, plural, one {# элемент} few {# элемента} other {# элементов}}",
+  "identity.agents.grantItems":
+    "{count, plural, one {# элемент} few {# элемента} many {# элементов} other {# элемента}}",
   "identity.agents.underRules": "По правилам вашего агента",
   "identity.agents.steps": "Шаги",
   "identity.agents.step.capability": "Возможность",
@@ -906,19 +911,19 @@ export default {
   "identity.agents.sa.activity": "Действия",
   "identity.agents.sa.activityOf": "Действия аккаунта {name}",
   "identity.agents.sa.none": "Этот сервисный аккаунт ещё не выполнял действий.",
-  "identity.connect.agentsTitle": "Что разрешено вашим помощникам",
+  "identity.connect.agentsTitle": "Что разрешено вашим ассистентам",
   "identity.connect.agentsLead":
-    "Проверьте, к чему есть доступ у каждого помощника или приложения, измените разрешения или отключите его.",
-  "identity.connect.agentsOpen": "Разрешения и согласования",
+    "Проверьте, к чему есть доступ у каждого ассистента или приложения, измените права доступа или отключите его.",
+  "identity.connect.agentsOpen": "Права доступа и согласования",
   "identity.agents.scopes": "Разрешения токенов: {scopes}",
   "identity.agents.step.sources":
-    "Для принятия решения агент изучил {count, plural, one {# источник} few {# источника} other {# источников}}.",
+    "Для принятия решения агент изучил {count, plural, one {# источник} few {# источника} many {# источников} other {# источника}}.",
   "identity.agents.unnamed": "недоступный вам здесь ресурс",
   "identity.agents.activityIn":
     "Действия агентов от вашего имени в организации «{organization}». Чтобы посмотреть действия в другой организации, переключитесь на неё в меню аккаунта.",
   "identity.agents.step.resource": "Ресурс",
   "identity.platformSetup.lead":
-    "Подключите чат-сервисы компании. Вебхук отправляет сообщения в одну беседу. Приложение в аккаунте компании может писать в несколько бесед и получать упоминания.",
+    "Настройте приложение, чтобы участники могли писать своему агенту и упоминать его в группах (каждый привязывает свой аккаунт). Для односторонних уведомлений в одну беседу добавьте вебхук.",
   "identity.platformTarget.title": "Получатели",
   "identity.platformTarget.lead":
     "Беседы на платформах чата, куда участники могут отправлять сообщения. Им видны только названия, без адресов и идентификаторов.",
@@ -939,8 +944,7 @@ export default {
   "identity.platformTarget.notTested": "Не проверено",
   "identity.platformTarget.sentAt": "Отправлено в {time}",
   "identity.platformTarget.failedAt": "Не отправлено в {time}: {reason}",
-  "identity.platformTarget.why.not_in_conversation":
-    "Приложение не участвует в беседе. Добавьте его и повторите попытку.",
+  "identity.platformTarget.why.not_in_conversation": "Приложения нет в беседе. Добавьте его туда и повторите попытку.",
   "identity.platformTarget.why.may_not_post": "Платформа не разрешает приложению писать в эту беседу.",
   "identity.platformTarget.why.removed": "Вебхук или беседа удалены с платформы.",
   "identity.platformTarget.why.credentials_refused": "Платформа отклонила учётные данные.",
@@ -958,7 +962,7 @@ export default {
     "Не удалось подтвердить доставку. Прежде чем продолжить, проверьте исходную беседу.",
   "identity.platformTarget.secret.signingSecret": "Секрет для подписи",
   "identity.platformTarget.webhookLead":
-    "Вставьте адрес входящего вебхука, выданный платформой, и назовите беседу для отправки. Вебхук может только отправлять сообщения.",
+    "Вставьте адрес входящего вебхука, полученный на платформе, и задайте название беседы для отправки. Вебхук может только отправлять сообщения.",
   "identity.platformTarget.address": "Адрес вебхука",
   "identity.platformTarget.addressNote": "Хранится в секрете и больше не будет показан никому, даже вам.",
   "identity.platformTarget.secretRequired": "{name}",
@@ -1005,7 +1009,7 @@ export default {
   "identity.platformTarget.writeDisable": "Отключить отправку ботом",
   "identity.platformTarget.writeUpdate": "Проверить активность бота",
   "identity.platformTarget.writeError":
-    "Не удалось проверить закрытый канал, принадлежность компании и исходное сообщение бота. Проверьте установку и разрешения и повторите попытку.",
+    "Не удалось проверить закрытый канал, его принадлежность компании и исходное сообщение бота. Проверьте установку и разрешения и повторите попытку.",
   "identity.platformTarget.sourceCheck": "Проверить доступ на чтение",
   "identity.platformTarget.sourceScopes":
     "Администратор платформы должен одобрить эти разрешения и добавить приложение в закрытое пространство.",
@@ -1034,12 +1038,12 @@ export default {
     "Никто больше не сможет писать в эту беседу из рабочего пространства. Адрес и секреты вебхука будут удалены.",
   "identity.platformTarget.missing": "Этот получатель недоступен.",
   "identity.platformTarget.error.invalid":
-    "Проверьте введённые данные. Укажите адрес вебхука самой платформы и ссылку на беседу, доступную приложению.",
+    "Проверьте введённые данные: адрес должен быть собственным адресом вебхука платформы, а ссылка должна вести на беседу, доступную приложению.",
   "identity.platformTarget.error.conflict":
     "Другой получатель имеет такое же имя или ведёт в ту же беседу. Задайте отличающееся имя.",
   "identity.platformTarget.error.unsupported": "Приложение этой платформы не поддерживает эту функцию.",
   "identity.platformTarget.error.unavailable": "Платформа не ответила. Повторите попытку.",
-  "identity.platformTarget.error.missing": "Установка или получатель больше не существует. Обновите страницу.",
+  "identity.platformTarget.error.missing": "Установка или получатель не найдены. Обновите страницу.",
   "identity.platformTarget.error.create": "Не удалось добавить получателя. Повторите попытку.",
   "identity.platformTarget.error.search": "Не удалось выполнить поиск по беседам приложения. Повторите попытку.",
   "identity.platformTarget.error.update": "Не удалось сохранить получателя. Повторите попытку.",
@@ -1055,7 +1059,7 @@ export default {
   "identity.sessions.web.label": "Длительность веб-сеанса",
   "identity.sessions.apps.title": "Подключённые приложения и программы",
   "identity.sessions.apps.lead":
-    "Срок до повторного входа в подключённое приложение, помощник или командную строку. Затем токены отклоняются и приложение просит войти снова. Выданные разрешения сохраняются. Сервисные аккаунты используют собственные учётные данные, поэтому ограничение на них не действует.",
+    "Срок работы подключённого приложения, ассистента или командной строки до повторного входа. По истечении срока токены отклоняются, и требуется войти снова; выданные разрешения сохраняются. Сервисные аккаунты используют собственные учётные данные, поэтому ограничение на них не действует.",
   "identity.sessions.apps.scope": "Область применения",
   "identity.sessions.apps.scope.administration": "Приложения с правами администратора",
   "identity.sessions.apps.scope.all": "Все подключённые приложения",
@@ -1082,7 +1086,7 @@ export default {
   "identity.sessions.members.signOutOf": "Завершить сеанс {name} на устройстве {device}",
   "identity.sessions.members.signOutAll": "Выйти из этой организации",
   "identity.sessions.members.apps":
-    "В этой организации {count, plural, =0 {нет подключённых приложений} one {# подключённое приложение} few {# подключённых приложения} other {# подключённых приложений}}.",
+    "В этой организации {count, plural, =0 {нет подключённых приложений} one {# подключённое приложение} few {# подключённых приложения} many {# подключённых приложений} other {# подключённого приложения}}.",
   "identity.sessions.members.allTitle": "Завершить сеансы пользователя {name} в этой организации?",
   "identity.sessions.members.allNotice":
     "Пользователю {name} нужно будет заново войти во всех браузерах с сеансами этой организации. Переключиться сюда из старого сеанса другой организации больше нельзя. Подключённые здесь приложения и их задачи в очереди остановятся до повторного входа. Разрешения сохранятся. Сеансы в других организациях не изменятся.",
@@ -1090,15 +1094,15 @@ export default {
   "identity.sessions.deviceUnknown": "Неизвестное устройство",
   "identity.sessions.endedOne": "Сеанс {name} на этом устройстве завершён.",
   "identity.sessions.endedAll":
-    "Выполнен выход из организации для {name}. Сеансов: {sessions, number}, приложений: {apps, number}.",
+    "Выполнен выход из этой организации для {name}: {sessions, plural, one {# сеанс} few {# сеанса} many {# сеансов} other {# сеанса}} и {apps, plural, one {# приложение} few {# приложения} many {# приложений} other {# приложения}}.",
   "identity.auth.title": "Аутентификация",
   "identity.auth.saved": "Сохранено. Изменение вступит в силу при следующем запросе каждого пользователя.",
   "identity.auth.twoStep": "Двухэтапная аутентификация",
   "identity.auth.twoStepLead":
     "Требовать от участников, входящих с паролем рабочего пространства, второй шаг — код из приложения-аутентификатора или ключ доступа. Если он не настроен, его нужно будет настроить первым делом при следующем входе. Вход через корпоративный сервис не изменится.",
   "identity.auth.enforcement": "Обязательность",
-  "identity.auth.off": "Выключены",
-  "identity.auth.required": "Включены",
+  "identity.auth.off": "Выключено",
+  "identity.auth.required": "Включено",
   "identity.auth.asOrganization": "Как в организации",
   "identity.auth.from": "Действует с",
   "identity.auth.fromNote": "Оставьте пустым, чтобы включить сразу. До указанной даты требование не действует.",
@@ -1141,7 +1145,7 @@ export default {
   "identity.auth.passkeyRemoved": "Ключ доступа «{name}» пользователя {member} удалён, все сеансы завершены.",
   "identity.auth.keylessTitle": "Потребовать электронные ключи у всех?",
   "identity.auth.keylessNotice":
-    "Администраторы без электронного ключа ({count, number}): {names}. После включения требования им будет доступен только шаг добавления ключа. Удалить потерянный ключ сможет только другой администратор.",
+    "{count, plural, =1 {У этого администратора нет электронного ключа: {names}. После включения требования ему будет доступен только шаг добавления ключа, а удалить потерянный ключ сможет только другой администратор.} one {У этих администраторов (#) нет электронного ключа: {names}. После включения требования им будет доступен только шаг добавления ключа, а удалить потерянный ключ сможет только другой администратор.} few {У этих администраторов (#) нет электронного ключа: {names}. После включения требования им будет доступен только шаг добавления ключа, а удалить потерянный ключ сможет только другой администратор.} many {У этих администраторов (#) нет электронного ключа: {names}. После включения требования им будет доступен только шаг добавления ключа, а удалить потерянный ключ сможет только другой администратор.} other {У этих администраторов (#) нет электронного ключа: {names}. После включения требования им будет доступен только шаг добавления ключа, а удалить потерянный ключ сможет только другой администратор.}}",
   "identity.auth.requireAnyway": "Всё равно потребовать",
   "identity.passwords.title": "Управление паролями",
   "identity.passwords.saved":
@@ -1175,14 +1179,14 @@ export default {
   "identity.passwords.length.unknown": "Будет известно при следующем входе",
   "identity.passwords.yes": "Да",
   "identity.passwords.no": "Нет",
-  "identity.passwords.on": "Включены",
-  "identity.passwords.off": "Выключены",
+  "identity.passwords.on": "Включено",
+  "identity.passwords.off": "Выключено",
   "identity.passwords.strong": "Требовать надёжный пароль",
   "identity.passwords.strongNote":
     "Независимо от длины отклоняются распространённые и легко угадываемые пароли, а также пароли из имени или адреса участника.",
   "identity.passwords.history": "История паролей",
   "identity.passwords.historyCount":
-    "{count, plural, =1 {Текущий пароль} one {Последний # пароль} few {Последние # пароля} other {Последние # паролей}}",
+    "{count, plural, =1 {Текущий пароль} one {Последний # пароль} few {Последние # пароля} many {Последние # паролей} other {Последние # пароля}}",
   "identity.transport.title": "Зашифрованные соединения",
   "identity.transport.saved": "Сохранено. Вступит в силу со следующего запроса.",
   "identity.transport.policy": "Политика передачи данных",
@@ -1221,7 +1225,7 @@ export default {
   "identity.ssoPage.domainsNote":
     "Домены через запятую (например, acme.example). Допускаются только подтверждённые адреса в этих доменах.",
   "identity.ssoPage.configuration": "Настройка",
-  "identity.ssoPage.secretSet": "Секрет клиента запечатан",
+  "identity.ssoPage.secretSet": "Секрет клиента зашифрован",
   "identity.ssoPage.publicClient": "Публичный клиент (PKCE)",
   "identity.ssoPage.certFingerprint": "SHA-256 сертификата: {fingerprint}…",
   "identity.ssoPage.setup": "Сведения о настройке",
@@ -1237,7 +1241,7 @@ export default {
   "identity.ssoPage.callbackUrl": "URL перенаправления (обратного вызова)",
   "identity.ssoPage.downloadMetadata": "Открыть XML с метаданными SP",
   "identity.ssoPage.clientSecretOptional": "Секрет клиента (необязательно)",
-  "identity.ssoPage.secretKeepHint": "Оставьте пустым, чтобы сохранить запечатанный секрет клиента",
+  "identity.ssoPage.secretKeepHint": "Оставьте пустым, чтобы сохранить текущий секрет клиента",
   "identity.ssoPage.clearSecret": "Удалить сохранённый секрет клиента (использовать публичный клиент PKCE)",
   "identity.ssoPage.scopes": "Области доступа (через пробел)",
   "identity.ssoPage.idpEntityId": "ID сущности IdP (издатель)",
@@ -1246,7 +1250,7 @@ export default {
   "identity.ssoPage.certKeepHint": "Оставьте пустым, чтобы сохранить текущий сертификат",
   "identity.ssoPage.enableNow": "Включить вход через этого поставщика",
   "identity.ssoPage.removeProviderNotice":
-    "Поставщик {name} и запечатанные секреты клиента будут удалены. Участники больше не смогут войти через этого поставщика.",
+    "Поставщик {name} и его секрет клиента будут удалены. Участники больше не смогут входить через этого поставщика.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1281,7 +1285,7 @@ export default {
   "identity.scim.colState": "Статус",
   "identity.scim.never": "Бессрочно",
   "identity.scim.state.active": "Действует",
-  "identity.scim.state.revoked": "Отозвано",
+  "identity.scim.state.revoked": "Отозван",
   "identity.scim.state.expired": "Срок истёк",
   "identity.scim.revoke": "Отозвать",
   "identity.scim.revokeOf": "Отозвать {name}",
@@ -1305,13 +1309,13 @@ export default {
     "Блокировка вступит в силу, когда ниже будет настроен хотя бы один активный токен Bearer для SCIM.",
   "identity.agents.tab.pending": "Ожидающие изменения",
   "identity.agents.pending.lead":
-    "Изменения, подготовленные внешними агентами или Агентом рабочей области, вступят в силу после вашей проверки и подтверждения.",
+    "Изменения, подготовленные внешними агентами или Агентом рабочего пространства, вступят в силу после вашей проверки и подтверждения.",
   "identity.agents.pending.empty": "Нет изменений, ожидающих проверки.",
   "identity.agents.pending.viewDetails": "Посмотреть подробности",
   "identity.agents.pending.hideDetails": "Скрыть подробности",
   "identity.agents.pending.openFile": "Открыть файл",
   "identity.agents.pending.confirm": "Подтвердить",
-  "identity.agents.pending.discard": "Отменить изменения",
+  "identity.agents.pending.discard": "Отклонить",
   "identity.agents.pending.undo": "Отменить",
   "identity.agents.pending.openToConfirm": "Чтобы подтвердить изменение, сначала откройте подробности.",
   "identity.agents.pending.cannotUndo": "После подтверждения отмена невозможна.",
@@ -1327,7 +1331,7 @@ export default {
   "identity.admin.identity.platforms.name": "Платформы чатов",
   "identity.app.connect.name": "Настройки MCP / CLI",
   "identity.app.security.name": "Вход и безопасность",
-  "identity.admin.apps.web.name": "Веб-приложения и мобильные приложения",
+  "identity.admin.apps.web.name": "Веб- и мобильные приложения",
   "identity.app.platform-link.name": "Привязать аккаунт чата",
   "identity.app.requests.name": "Запросы",
   "identity.app.platform-task.name": "Задача агента рабочего пространства",
@@ -1354,7 +1358,7 @@ export default {
   "identity.platformSetup.feishuPrepare":
     "Найдите App ID и App Secret в разделе Credentials & Basic Info. Введите их здесь на следующем шаге.",
   "identity.platformSetup.network":
-    "Обеспечьте работу фонового процесса с исходящим доступом по HTTPS и WebSocket. Участники должны иметь возможность открывать URL рабочего пространства.",
+    "Обеспечьте работу фонового процесса с исходящим доступом по HTTPS и WebSocket. У участников должен быть доступ к URL рабочего пространства.",
   "identity.platformSetup.callbackHelp":
     "Выберите этот вариант, если платформа может обращаться к вашей общедоступной конечной точке HTTPS.",
   "identity.platformSetup.import": "Импорт в Slack",
@@ -1363,11 +1367,11 @@ export default {
   "identity.platformSetup.feishuKeys":
     "Скопируйте App ID и App Secret из раздела Credentials & Basic Info того же пользовательского приложения.",
   "identity.platformSetup.secretHint":
-    "После указания всех обязательных учётных данных сохранение проверяет личность бота. Сохранённые секреты больше никогда не отображаются.",
+    "При сохранении, если указаны все обязательные учётные данные, проверяется подлинность бота. Сохранённые секреты больше не отображаются.",
   "identity.platformSetup.apply": "Запросить разрешения",
   "identity.platformSetup.applyHint":
-    "В разделе Permissions выберите разрешения арендатора (tenant permissions) и найдите каждый указанный ниже код. При необходимости отправьте на одобрение.",
-  "identity.platformSetup.tenantScopes": "Разрешения арендатора ({count})",
+    "В разделе Permissions выберите разрешения тенанта (Tenant permissions) и найдите каждый указанный ниже код. При необходимости отправьте заявку на одобрение.",
+  "identity.platformSetup.tenantScopes": "Разрешения тенанта ({count})",
   "identity.platformSetup.botScopes": "Области действия токена бота ({count})",
   "identity.platformSetup.events": "Подписки на события",
   "identity.platformSetup.slackEvents":
@@ -1381,7 +1385,7 @@ export default {
   "identity.platformSetup.chats": "Просмотр сведений о группах",
   "identity.platformSetup.upload": "Загрузка файлов от имени бота",
   "identity.platformSetup.reactions": "Чтение реакций эмодзи",
-  "identity.platformSetup.history": "Чтение сообщений в группах помимо упоминаний",
+  "identity.platformSetup.history": "Чтение сообщений в группах, помимо упоминаний",
   "identity.platformSetup.users": "Просмотр профилей участников",
   "identity.platformSetup.read": "Чтение сведений о сообщениях",
   "identity.platformSetup.edit": "Изменить конфигурацию",
@@ -1403,7 +1407,7 @@ export default {
   "identity.platformSetup.testReply":
     "Отправьте ещё одно сообщение и проверьте ответ. Ответы на основе данных рабочего пространства остаются личными, пока вы ими не поделитесь.",
   "identity.platformSetup.testHelp":
-    "Нет ссылки? Проверьте область доступности приложения и события. Нет ответа после привязки? Проверьте модель чата рабочей области.",
+    "Нет ссылки? Проверьте область доступности приложения и события. Нет ответа после привязки? Проверьте модель чата рабочего пространства.",
   "identity.platformSetup.details": "Функции и учётные данные",
   "identity.platformSetup.both": "Постоянное соединение или HTTPS-вызов",
   "identity.platformSetup.transport": "Способ подключения",

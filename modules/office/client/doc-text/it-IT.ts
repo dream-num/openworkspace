@@ -3,7 +3,7 @@ import type { DocTexts } from "../doc-texts.ts";
 export default {
   annualreport: {
     masthead: "AXIS    /    AMBIENTE COSTRUITO                                  BILANCIO ANNUALE     01",
-    tower: "Torre di uffici vista dalla strada",
+    tower: "Torre per uffici vista dalla strada",
     title: "Relazione annuale",
     subtitle: "Una nuova vita per gli edifici",
     summary:
@@ -88,11 +88,11 @@ export default {
       "Dei 960 nuovi clienti del carrello, 298 hanno effettuato un altro ordine entro 30 giorni. Alla stazione abbiamo esaurito due volte le confezioni da sei prima di mezzogiorno.",
     experiment: "Esperimento di settembre",
     budget:
-      "Spostare 1.200 $ dalla ricerca a due sabati di degustazione. Mantenere il prezzo della confezione da sei e usare un codice sconto diverso per ogni tappa.",
+      "Spostare 1.200 $ dalla ricerca a due sabati di degustazione. Mantenere invariato il prezzo della confezione da sei e usare un codice sconto diverso per ogni tappa.",
     owner: "Referente",
     action: "Azione",
     due: "Scadenza",
-    times: "Concordare gli orari con il capostazione",
+    times: "Concordare gli orari con il responsabile della stazione",
     timesDue: "2 set",
     codes: "Stampare i due codici e provare il pagamento",
     codesDue: "4 set",
@@ -123,7 +123,7 @@ export default {
     host: "Formare una persona per sede per verificare gli appuntamenti all’ingresso. Distribuire cartoncini numerati e osservare dove serve ancora aiuto.",
     handover: "03      Consegna   /   Settimane 5–6",
     report:
-      "Consegnare una mappa del servizio, i turni del personale e un breve confronto dei tempi mediani di attesa. Discutere i risultati con entrambe le squadre di accettazione.",
+      "Consegnare una mappa del servizio, i turni del personale e una breve relazione di confronto dei tempi mediani di attesa. Discutere i risultati con il personale dell’accettazione di entrambe le sedi.",
     payment: "Pagamento",
     kickoff: "All’avvio",
     delivery: "Alla consegna",
@@ -322,7 +322,7 @@ export default {
     portrait: "Ritratto in studio di Jun Ito",
     disciplines: "TEATRO   /   CINEMA   /   VOCE",
     location: "Tokyo e Kyoto    •    Giapponese e inglese",
-    theatre: "Teatro, opere scelte",
+    theatre: "Teatro (selezione)",
     production: "Spettacolo",
     role: "Ruolo",
     venue: "Sede",
@@ -361,7 +361,7 @@ export default {
     courtyard: "Cortile",
     help: "Ci dai una mano?",
     volunteers:
-      "Cerchiamo anche due persone che etichettino le piantine sedute al tavolo nella sala. Scrivi a garden@meadow.example per riservare un posto o chiedere guanti in prestito.",
+      "Cerchiamo anche due persone che, sedute al tavolo in sala, etichettino le piantine. Scrivi a garden@meadow.example per riservare un posto o chiedere guanti in prestito.",
     rain: "IN CASO DI PIOGGIA     /     25 aprile                           SALA COMUNE    •    8 EAST ROAD",
   },
   dispatch: {
@@ -370,7 +370,7 @@ export default {
     baristas: "Due baristi provano la nuova macchina",
     opening: "Dal 5 settembre porta un amico alla degustazione del sabato.",
     tasting:
-      "Stamattina abbiamo preparato il primo espresso con la nuova macchina. Vieni a provare lo stesso caffè preparato in tre modi. Abbiamo sei posti al bancone e un taccuino per ogni ospite.",
+      "Stamattina abbiamo estratto il primo espresso con la nuova macchina. Vieni a provare lo stesso caffè preparato in tre modi. Abbiamo sei posti al bancone e un taccuino per ogni ospite.",
     shop: "In negozio",
     home: "A casa",
     next: "Il mese prossimo",
@@ -421,12 +421,12 @@ export default {
     discipline: "DESIGN INDUSTRIALE    /    CLASSE 2026",
     contact: "Shanghai    •    lin@example.com    •    lin.design.example",
     profile:
-      "Progetto utensili per cucine piccole. Il mio progetto di laurea è un misurino leggibile dall’alto, provato in sei appartamenti condivisi.",
+      "Progetto utensili per cucine piccole. La mia tesi di laurea è un misurino leggibile dall’alto, testato in sei appartamenti condivisi.",
     projects: "Progetti scelti",
     project: "Progetto",
     work: "Il mio contributo",
     handle:
-      "Ho provato quattro inclinazioni del manico con 18 appassionati di cucina. Ho realizzato un prototipo funzionante e un disegno di produzione.",
+      "Ho testato quattro inclinazioni del manico con 18 appassionati di cucina. Ho realizzato un prototipo funzionante e un disegno di produzione.",
     tray: "Ho progettato un vassoio pieghevole per un bar del campus. Dopo una prova in laboratorio ho ridotto i componenti da nove a cinque.",
     experience: "Esperienza",
     internship: "Tirocinio in progettazione prodotto    /    Acre Home                          Giu–ago 2025",
@@ -455,10 +455,10 @@ export default {
     costs: "Costi operativi",
     drivers: "Fattori della variazione",
     orders:
-      "Gli ordini ripetuti hanno rappresentato il 60% delle vendite. I lotti più lunghi hanno ridotto i tempi di attrezzaggio, compensando l’aumento delle spese di trasporto.",
+      "Gli ordini ricorrenti hanno rappresentato il 60% delle vendite. I lotti più lunghi hanno ridotto i tempi di attrezzaggio, compensando l’aumento delle spese di trasporto.",
     cash: "Liquidità",
     balance:
-      "Con 420 mila $ iniziali, incassi per 1.345 mila $ e pagamenti per 1.220 mila $, la liquidità a fine trimestre era di 545 mila $. La fattura aperta più alta scade il 12 ottobre.",
+      "Con 420 mila $ iniziali, incassi per 1.345 mila $ e pagamenti per 1.220 mila $, la liquidità a fine trimestre era di 545 mila $. La fattura da incassare di importo maggiore scade il 12 ottobre.",
     review: "Prossima verifica     Confermare l’incasso di ottobre prima di versare l’acconto per le attrezzature.",
   },
 } satisfies DocTexts;

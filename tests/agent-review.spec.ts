@@ -223,11 +223,11 @@ for (const [form, size] of [
           await call(hedy, "drive.access.grant", { id: quote, subject: { kind: "user", id: graceId }, role: "viewer" });
           await grace.setViewportSize(DESKTOP);
           await visit(grace, `#/file/${quote}`);
-          const writing = (await openReview(grace)).getByRole("row", { name: /Being written/ });
+          const writing = (await openReview(grace)).getByRole("row", { name: /In progress/ });
           const closed = writing.getByRole("button", { name: "Open", exact: true });
           await expect(closed).toBeDisabled();
           await expect(closed).toHaveAccessibleDescription(
-            /^Only those who may edit the document, its reviewers and the agent that wrote it open a worktree/,
+            /^Only people who can edit the document, its reviewers, and the agent that created it can open a worktree/,
           );
           await visit(grace, "#/files");
         }
@@ -244,9 +244,9 @@ for (const [form, size] of [
           const hidden = waiting.getByRole("button", { name: "Review changes", exact: true });
           await expect(hidden).toBeDisabled();
           await expect(hidden).toHaveAccessibleDescription(
-            /^Only the document's owner, whoever manages it and its reviewers/,
+            /^Only the document's owner, its managers, and its reviewers/,
           );
-          await expect(waiting).toContainText("since it holds changes nobody has merged yet");
+          await expect(waiting).toContainText("since this worktree holds unmerged changes");
           await visit(grace, "#/files");
         }
 
@@ -260,7 +260,7 @@ for (const [form, size] of [
         // The review: the SDK's merge of the agent's lamp over Hedy's chair, in a read-only editor, and the list of
         // what merging changes beside it, with nothing changed yet.
         const review = hedy.getByRole("dialog", { name: "Review agent changes" });
-        await expect(review.getByText(/changes are applied over what people wrote meanwhile/)).toBeVisible({
+        await expect(review.getByText(/changes are applied on top of recent edits/)).toBeVisible({
           timeout: 30_000,
         });
         // The canvas that draws the sheet: an editor also holds hidden ones, such as its cell editor's.
@@ -518,7 +518,7 @@ test("a Copilot run's edit lands in its agent's worktree, and the person merges 
           .getByRole("button", { name: "Review changes", exact: true })
           .click();
         const review = page.getByRole("dialog", { name: "Review agent changes" });
-        await expect(review.getByText(/These changes fit the document/)).toBeVisible({ timeout: 30_000 });
+        await expect(review.getByText(/These changes apply cleanly/)).toBeVisible({ timeout: 30_000 });
         await expect(
           review.getByRole("table", { name: "What merging changes" }).getByRole("row", { name: /A3/ }),
         ).toContainText("Lamp");
@@ -592,7 +592,7 @@ test("a Copilot run's edit lands in its agent's worktree, and the person merges 
         await page.keyboard.insertText("Look up the catalog price.");
         await expect(instructions).toHaveValue("Look up the catalog price.");
         await comparison.getByRole("button", { name: "Send feedback" }).click();
-        await expect(list.getByText("Being written")).toBeVisible();
+        await expect(list.getByText("In progress")).toBeVisible();
         await submit();
         await comparison.getByRole("button", { name: "Reject", exact: true }).click();
         await page.setViewportSize(PHONE);
@@ -720,7 +720,7 @@ test("BP60 Part N: pending changes panel one-click confirm, high-impact detail g
           .first();
         await translated.getByRole("button", { name: "Details ansehen", exact: true }).click();
         const details = translated.locator(".cp-pending-details");
-        await expect(details).toContainText("Entfernte Tabellenblätter: 1");
+        await expect(details).toContainText("1 Tabellenblatt entfernt");
         await expect(details).not.toContainText("Deletes 1 sheet");
         await expect(translated.getByRole("button", { name: "Bestätigen", exact: true })).toBeEnabled();
       } finally {

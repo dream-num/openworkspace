@@ -6,7 +6,7 @@ export default {
     "meet.actionFollowUpDays": {
       label: "會議待辦事項到期後跟進天數",
       description:
-        "會議待辦事項到期後（未設期限則從會議結束時起），主持會議的代理程式會繼續跟進幾天，然後自動停止。預設為 30 天。",
+        "會議待辦事項到期後（未設期限則從會議結束時起），主持會議的代理程式持續跟進的天數，超過後自動停止。預設為 30 天。",
     },
     "meet.actionReminderLeadHours": {
       label: "會議待辦事項到期前提醒時間（小時）",
@@ -25,9 +25,9 @@ export default {
       description: "議程項目用完預定時間的這個百分比時，主持會議的代理程式會發出時間提醒，預設為 80%。",
     },
     "meet.agentAttending": {
-      label: "允許受邀成員派代理程式代為參會",
+      label: "允許受邀成員派代理程式代為出席",
       description:
-        "受邀的機構成員無法出席時，可選擇「派我的代理程式參加」。關閉後，即使主辦人允許，成員也無法派代理程式代為參會。",
+        "受邀的機構成員無法出席時，可選擇「派我的代理程式參加」。關閉後，即使主辦人允許，成員也無法派代理程式代為出席。",
     },
     "meet.agentHearing": {
       label: "允許代理程式收聽會議",
@@ -50,13 +50,13 @@ export default {
     "meet.defaultAccess": {
       label: "會議存取權",
       description:
-        "選擇哪些已登入的使用者可直接加入新會議。預設的「信任」模式允許機構成員和受邀者直接加入，其他人須向主辦人申請。免登入訪客另依訪客連結規則入會。",
+        "選擇哪些已登入的使用者可直接加入新會議。預設的「信任」模式允許機構成員和受邀者直接加入，其他人須向主辦人申請。免登入訪客另依訪客連結規則加入會議。",
       options: { open: "開放", restricted: "受限", trusted: "信任" },
     },
     "meet.allowOpenGuestLinks": {
       label: "允許開放式訪客連結",
       description:
-        "主辦人可選擇開放入會。任何持有這類連結的人只要輸入顯示名稱就能加入，不需要密碼或主辦人核准。預設關閉。",
+        "主辦人可選擇開放式加入。任何持有這類連結的人只要輸入顯示名稱就能加入，不需要密碼或主辦人核准。預設關閉。",
     },
     "meet.guestPasscodes": {
       label: "以電子郵件傳送專屬訪客邀請",
@@ -66,7 +66,7 @@ export default {
     "meet.guests": {
       label: "會議訪客",
       description:
-        "允許訪客免登入參會。主辦人可分享有密碼保護的連結，或逐一核准等候室中的訪客。關閉後，所有會議都不允許訪客加入。",
+        "允許訪客免登入加入會議。主辦人可分享有密碼保護的連結，或逐一核准等候室中的訪客。關閉後，所有會議都不允許訪客加入。",
     },
     "meet.mediaApiAccess": {
       label: "允許程式存取會議媒體",
@@ -88,28 +88,28 @@ export default {
     "meet.actionFollowUpDays": {
       label: "會議待辦事項到期後跟進天數",
       description:
-        "會議待辦事項到期後（未設期限則從會議結束時起），主持會議的代理程式會繼續跟進幾天，然後自動停止。預設為 30 天。",
+        "會議待辦事項到期後（如未設截止日期，則從會議結束後起計），主持會議的代理程式繼續跟進的天數，超過後會自動停止。預設為 30 天。",
     },
     "meet.actionReminderLeadHours": {
       label: "會議待辦事項到期前提醒時間（小時）",
-      description: "會議待辦事項到期前幾小時，主持會議的代理程式會私下提醒負責人。預設為 24 小時。",
+      description: "會議待辦事項到期前，主持會議的代理程式私下提醒負責人的提前時數（小時）。預設為 24 小時。",
     },
     "meet.agendaClosingMinutes": {
-      label: "會議結束前幾分鐘開始收尾",
-      description: "主持會議的代理程式在預定結束前幾分鐘開始收尾和總結，預設為 5 分鐘。",
+      label: "會議結束前開始收尾的分鐘數",
+      description: "在預定會議結束前，主持會議的代理程式轉入會議收尾與總結的分鐘數，預設為 5 分鐘。",
     },
     "meet.agendaOffTopicSeconds": {
-      label: "離題多久後建議暫擱（秒）",
-      description: "討論偏離當前議程項目多少秒後，主持會議的代理程式會建議暫擱該話題。預設為 120 秒。",
+      label: "離題後建議暫擱的時間（秒）",
+      description: "討論偏離當前議程項目達到該秒數後，主持會議的代理程式會建議暫擱該話題。預設為 120 秒。",
     },
     "meet.agendaWarningPercent": {
       label: "議程項目時間提醒比例（%）",
-      description: "議程項目用完預定時間的這個百分比時，主持會議的代理程式會發出時間提醒，預設為 80%。",
+      description: "議程項目用時達到預定時長的這個百分比時，主持會議的代理程式會發出時間提醒，預設為 80%。",
     },
     "meet.agentAttending": {
-      label: "允許受邀成員派代理程式代為參會",
+      label: "允許獲邀成員派代理程式代為出席",
       description:
-        "獲邀的機構成員無法出席時，可選擇「派我的代理程式參加」。關閉後，即使主持人允許，成員也無法派代理程式代為參會。",
+        "獲邀的機構成員無法出席時，可選擇「派我的代理程式參加」。關閉後，即使主持人允許，成員也無法派代理程式代為出席。",
     },
     "meet.agentHearing": {
       label: "允許代理程式收聽會議",
@@ -198,22 +198,22 @@ export default {
     "meet.agentHearing": {
       label: "エージェントによる会議音声の受信",
       description:
-        "主催者が指名したエージェントに会議室全体の音声を聞かせられます。オフの場合、どのエージェントも通話を聞けません。",
+        "主催者が指名したエージェントに会議全体の音声を受信させられます。オフの場合、どのエージェントも通話音声を受信できません。",
     },
     "meet.agentHearingWithGuests": {
       label: "ゲストがいる会議でのエージェントによる音声の受信",
       description:
-        "既定ではゲストがいても指名されたエージェントが会議を聞けます。オフの場合、ゲストがいる間は受信を開始できず、ゲストが参加すると自動で停止します。",
+        "既定では、ゲストが参加していても指名されたエージェントが会議の音声を受信できます。オフの場合、ゲストがいる間は受信を開始できず、ゲストが参加すると自動で停止します。",
     },
     "meet.agentHosting": {
-      label: "エージェントによる会議の主催",
+      label: "エージェントによる会議の進行",
       description:
-        "主催者が自分のワークスペース エージェントに会議の進行を任せられます。オフの場合は誰も指名できず、指名オプションは無効になり理由が表示されます。",
+        "主催者が自分のワークスペースエージェントに会議の進行を任せられます。オフの場合は誰も指名できず、指名オプションは無効になり理由が表示されます。",
     },
     "meet.agentHostingMinutes": {
       label: "エージェントに進行を任せる最長時間",
       description:
-        "エージェントに通話の進行を任せる最長時間（分）です。通話終了時に任務も終了します。Google Meet の最長会議時間は 1440 分（1 日）です。",
+        "エージェントに通話の進行を任せる最長時間（分）です。通話の終了とともに割り当ても終了します。Google Meet の最長会議時間は 1440 分（1 日）です。",
     },
     "meet.defaultAccess": {
       label: "会議へのアクセス",
@@ -244,7 +244,7 @@ export default {
     "meet.present.followerRights": {
       label: "プレゼンをフォローする参加者の権限",
       description:
-        "提示中のファイルをフォローする参加者に自分のドライブの権限を適用するか（既定）、すべてのプレゼンで閲覧専用に制限するかを選びます。",
+        "プレゼン中のファイルをフォローする参加者に各自のドライブ権限を適用するか（既定）、すべてのプレゼンで「閲覧のみ」に制限するかを選びます。",
       options: { own: "自分の権限", view_only: "閲覧のみ" },
     },
     "meet.presentationThrottleMs": {
@@ -279,14 +279,14 @@ export default {
       description: "안건별 배정 시간 중 진행 에이전트가 시간 알림을 보낼 시점의 비율입니다. 기본값은 80%입니다.",
     },
     "meet.agentAttending": {
-      label: "초대받은 구성원 대신 에이전트 참석",
+      label: "초대받은 구성원의 에이전트 대리 참석 허용",
       description:
         "초대받은 조직 구성원이 참석할 수 없을 때 ‘내 에이전트 보내기’를 선택할 수 있습니다. 끄면 호스트가 허용해도 에이전트를 대신 보낼 수 없습니다.",
     },
     "meet.agentHearing": {
       label: "에이전트의 회의 청취 허용",
       description:
-        "호스트가 지정한 에이전트에게 회의실 전체의 음성을 들을 수 있도록 허용합니다. 끄면 어떤 에이전트도 통화를 들을 수 없습니다.",
+        "호스트가 지정한 에이전트가 회의실 전체의 음성을 들을 수 있도록 허용합니다. 끄면 어떤 에이전트도 통화를 들을 수 없습니다.",
     },
     "meet.agentHearingWithGuests": {
       label: "게스트가 있는 회의에서 에이전트 청취 허용",
@@ -317,7 +317,7 @@ export default {
     "meet.guestPasscodes": {
       label: "게스트별 초대 이메일 보내기",
       description:
-        "초대된 게스트마다 전용 링크와 암호를 이메일로 보냅니다. 게스트는 표시 이름과 암호를 입력하여 로그인 없이 참여합니다. 끄면 이미 발급된 암호도 무효가 됩니다.",
+        "초대된 게스트마다 전용 링크와 비밀번호를 이메일로 보냅니다. 게스트는 표시 이름과 비밀번호를 입력하여 로그인 없이 참여합니다. 끄면 이미 발급된 비밀번호도 무효가 됩니다.",
     },
     "meet.guests": {
       label: "회의 게스트",
@@ -325,7 +325,7 @@ export default {
         "계정이 없는 게스트도 참여할 수 있습니다. 호스트는 비밀번호로 보호된 링크를 공유하거나 대기실에서 개별적으로 승인할 수 있습니다. 끄면 모든 회의에서 게스트가 차단됩니다.",
     },
     "meet.mediaApiAccess": {
-      label: "프로그램의 회의 미디어 액세스",
+      label: "프로그램의 회의 미디어 접근 허용",
       description:
         "승인된 프로그램이 HTTP, MCP, CLI로 회의 미디어 메타데이터, 녹화, 스크립트를 읽을 수 있습니다. 항목별 권한은 그대로 적용되며 모든 읽기는 감사 로그에 기록됩니다.",
     },
@@ -345,7 +345,7 @@ export default {
     "meet.actionFollowUpDays": {
       label: "Suivi des actions après échéance (jours)",
       description:
-        "Jours de suivi par l’agent après l’échéance d’une action, ou après la réunion en l’absence d’échéance, avant l’arrêt automatique. Par défaut 30 jours.",
+        "Nombre de jours de suivi par l’agent après l’échéance d’une action (ou après la réunion en l’absence d’échéance) avant l’arrêt automatique. Par défaut : 30 jours.",
     },
     "meet.actionReminderLeadHours": {
       label: "Rappel des actions avant échéance (heures)",
@@ -360,22 +360,22 @@ export default {
     "meet.agendaOffTopicSeconds": {
       label: "Délai avant de proposer de reporter un sujet hors ordre du jour (s)",
       description:
-        "Secondes de discussion hors sujet avant que l’agent qui anime la réunion propose de reprendre le sujet plus tard. Par défaut 120 secondes.",
+        "Nombre de secondes de discussion hors sujet avant que l’agent animateur propose de reporter le sujet. Par défaut : 120 secondes.",
     },
     "meet.agendaWarningPercent": {
       label: "Seuil d’alerte de durée par point de l’ordre du jour (%)",
       description:
-        "Pourcentage du temps prévu pour un point à partir duquel l’agent qui anime la réunion donne une alerte. Par défaut 80 %.",
+        "Pourcentage du temps prévu pour un point à partir duquel l’agent animateur donne une alerte. Par défaut : 80 %.",
     },
     "meet.agentAttending": {
       label: "Participation des agents à la place des invités absents",
       description:
-        "Les membres invités qui ne peuvent pas venir peuvent choisir « Envoyer mon agent ». Si l’option est désactivée, personne ne peut le faire, même avec l’accord de l’organisateur.",
+        "Les membres invités qui ne peuvent pas venir peuvent choisir « Envoyer mon agent ». Si l’option est désactivée, personne ne peut le faire, même avec l’accord de l’organisateur.",
     },
     "meet.agentHearing": {
       label: "Écoute des réunions par les agents",
       description:
-        "L’organisateur peut autoriser l’agent désigné à écouter toute la salle. Si l’option est désactivée, aucun agent ne peut écouter l’appel.",
+        "L’organisateur peut autoriser l’agent désigné à écouter toute la réunion. Si l’option est désactivée, aucun agent ne peut écouter l’appel.",
     },
     "meet.agentHearingWithGuests": {
       label: "Écoute des réunions avec invités par les agents",
@@ -404,7 +404,7 @@ export default {
         "Les organisateurs peuvent proposer un accès libre. Toute personne disposant de ce lien peut entrer avec son seul nom à afficher, sans mot de passe ni accord de l’organisateur. Désactivé par défaut.",
     },
     "meet.guestPasscodes": {
-      label: "Envoyer les invitations personnelles des visiteurs par e-mail",
+      label: "Envoyer les invitations personnelles aux invités par e-mail",
       description:
         "Chaque invité reçoit un lien privé et un code par e-mail. Il saisit son nom à afficher et le code pour entrer sans se connecter. La désactivation invalide aussi les codes déjà envoyés.",
     },
@@ -434,27 +434,27 @@ export default {
     "meet.actionFollowUpDays": {
       label: "Nachverfolgung von Besprechungsaufgaben nach Fälligkeit (Tage)",
       description:
-        "Tage, die der leitende Agent eine Aufgabe nach Fälligkeit oder ohne Frist nach Besprechungsende weiterverfolgt, bevor er automatisch aufhört. Standardmäßig 30 Tage.",
+        "Anzahl der Tage, die der Moderationsagent eine Aufgabe nach Fälligkeit (oder bei fehlender Frist nach Besprechungsende) weiterverfolgt, bevor die Nachverfolgung automatisch endet. Standard: 30 Tage.",
     },
     "meet.actionReminderLeadHours": {
       label: "Erinnerung an Besprechungsaufgaben vor Fälligkeit (Stunden)",
       description:
-        "Stunden vor Fälligkeit einer verfolgten Aufgabe, zu denen der leitende Agent die zuständige Person privat erinnert. Standardmäßig 24 Stunden.",
+        "Wie viele Stunden vor Fälligkeit einer verfolgten Aufgabe der Moderationsagent der zuständigen Person eine private Erinnerung sendet. Standard: 24 Stunden.",
     },
     "meet.agendaClosingMinutes": {
       label: "Minuten vor Ende für den Beginn der Abschlussrunde",
       description:
-        "Wie viele Minuten vor dem geplanten Ende der leitende Agent mit Abschluss und Zusammenfassung beginnt. Standardmäßig 5 Minuten.",
+        "Wie viele Minuten vor dem geplanten Ende der Moderationsagent mit Abschluss und Zusammenfassung beginnt. Standard: 5 Minuten.",
     },
     "meet.agendaOffTopicSeconds": {
       label: "Zeit bis zum Vorschlag, ein Nebenthema zu vertagen (s)",
       description:
-        "Sekunden, die das Gespräch vom aktuellen Tagesordnungspunkt abweichen darf, bevor der leitende Agent vorschlägt, das Thema zu vertagen. Standardmäßig 120 Sekunden.",
+        "Anzahl der Sekunden, die das Gespräch vom aktuellen Tagesordnungspunkt abweichen darf, bevor der Moderationsagent vorschlägt, das Thema zu vertagen. Standard: 120 Sekunden.",
     },
     "meet.agendaWarningPercent": {
       label: "Zeitwarnung pro Tagesordnungspunkt (%)",
       description:
-        "Anteil der vorgesehenen Zeit für einen Tagesordnungspunkt, bei dem der leitende Agent warnt. Standardmäßig 80 %.",
+        "Anteil der vorgesehenen Zeit für einen Tagesordnungspunkt, bei dem der Moderationsagent eine Zeitwarnung ausgibt. Standard: 80 %.",
     },
     "meet.agentAttending": {
       label: "Agenten für verhinderte Eingeladene teilnehmen lassen",
@@ -474,12 +474,12 @@ export default {
     "meet.agentHosting": {
       label: "Besprechungen von Agenten leiten lassen",
       description:
-        "Gastgeber können ihren eigenen Arbeitsbereichsagenten mit der Leitung beauftragen. Bei deaktivierter Einstellung ist das für niemanden möglich. Die gesperrte Option zeigt den Grund an.",
+        "Gastgeber können ihren eigenen Arbeitsbereich-Agenten mit der Leitung beauftragen. Bei deaktivierter Einstellung ist das für niemanden möglich. Die gesperrte Option zeigt den Grund an.",
     },
     "meet.agentHostingMinutes": {
-      label: "Maximale Dauer der Beauftragung als Gastgeber",
+      label: "Maximale Dauer der Besprechungsleitung",
       description:
-        "Maximale Minuten für die Leitung eines Anrufs durch einen Agenten. Der Auftrag endet mit dem Anruf. In Google Meet dauert eine Besprechung höchstens 1440 Minuten (ein Tag).",
+        "Maximale Dauer (in Minuten), für die ein Agent einen Anruf leiten darf. Die Beauftragung endet mit dem Anruf; 1440 Minuten (ein Tag) sind die längste Besprechungsdauer in Google Meet.",
     },
     "meet.defaultAccess": {
       label: "Besprechungszugang",
@@ -490,7 +490,7 @@ export default {
     "meet.allowOpenGuestLinks": {
       label: "Offene Gastlinks zulassen",
       description:
-        "Gastgeber können freien Eintritt erlauben. Mit diesem Link genügt der Anzeigename zum Beitritt, ohne Passwort oder Zustimmung des Gastgebers. Standardmäßig deaktiviert.",
+        "Gastgeber können eine offene Teilnahme erlauben. Mit einem solchen Link genügt ein Anzeigename zum Beitritt – ohne Passwort oder Zustimmung des Gastgebers. Standardmäßig deaktiviert.",
     },
     "meet.guestPasscodes": {
       label: "Persönliche Gastzugänge per E-Mail senden",
@@ -510,25 +510,25 @@ export default {
     "meet.present.followerRights": {
       label: "Rechte beim Folgen einer Präsentation",
       description:
-        "Wer einer präsentierten Datei folgt, nutzt die eigenen Drive-Rechte (Standard) oder darf in allen Präsentationen nur lesen.",
+        "Wer einer präsentierten Datei folgt, nutzt die eigenen Drive-Rechte (Standard) oder darf sie in allen Präsentationen nur ansehen.",
       options: { own: "Eigene Rechte", view_only: "Nur ansehen" },
     },
     "meet.presentationThrottleMs": {
       label: "Intervall für Präsentationsansichten (ms)",
       description:
-        "Mindestabstand zwischen gleichartigen Ansichtsaktionen, die der Präsentierende an die Folgenden sendet. Standardmäßig 200 ms wie SAME_OPERATION_SHARE_INTERVAL in Univer.",
+        "Mindestabstand zwischen gleichartigen Ansichtsaktionen, die von der präsentierenden Person an Teilnehmende gesendet werden, die der Ansicht folgen. Standard: 200 ms (entspricht SAME_OPERATION_SHARE_INTERVAL in Univer).",
     },
   },
   "es-ES": {
     "meet.actionFollowUpDays": {
       label: "Seguimiento de tareas de reunión tras el vencimiento (días)",
       description:
-        "Días que el agente sigue una tarea tras vencer el plazo o, si no lo tiene, tras la reunión, antes de detenerse automáticamente. Por defecto, 30 días.",
+        "Días que el agente hace seguimiento de una tarea tras vencer el plazo o, si no tiene fecha límite, tras la reunión, antes de detenerse automáticamente. Por defecto, 30 días.",
     },
     "meet.actionReminderLeadHours": {
       label: "Antelación del recordatorio de tareas de reunión (horas)",
       description:
-        "Horas antes del vencimiento de una tarea en seguimiento en que el agente envía un recordatorio privado al responsable. Por defecto, 24 horas.",
+        "Cuántas horas antes del vencimiento de una tarea envía el agente un recordatorio privado al responsable. Por defecto, 24 horas.",
     },
     "meet.agendaClosingMinutes": {
       label: "Minutos antes del final para iniciar el cierre",
@@ -536,7 +536,7 @@ export default {
         "Cuántos minutos antes del final previsto de la reunión empieza el agente a cerrar y resumir. Por defecto, 5 minutos.",
     },
     "meet.agendaOffTopicSeconds": {
-      label: "Tiempo antes de proponer aplazar una desviación del tema (s)",
+      label: "Tiempo fuera de tema antes de proponer aplazarlo (s)",
       description:
         "Segundos de debate fuera del punto actual antes de que el agente que dirige la reunión proponga dejar el tema para más tarde. Por defecto, 120 segundos.",
     },
@@ -701,27 +701,27 @@ export default {
     "meet.actionFollowUpDays": {
       label: "Monitoraggio delle attività della riunione dopo la scadenza (giorni)",
       description:
-        "Giorni per cui l’agente continua a seguire un’attività dopo la scadenza o, se manca, dopo la riunione, prima di fermarsi automaticamente. Valore predefinito 30 giorni.",
+        "Giorni per cui l’agente continua a seguire un’attività dopo la scadenza o, se manca, dopo la riunione, prima di fermarsi automaticamente. Valore predefinito: 30 giorni.",
     },
     "meet.actionReminderLeadHours": {
       label: "Anticipo del promemoria per attività della riunione (ore)",
       description:
-        "Ore prima della scadenza di un’attività monitorata in cui l’agente invia un promemoria privato al responsabile. Valore predefinito 24 ore.",
+        "Quante ore prima della scadenza di un’attività della riunione l’agente invia un promemoria privato al responsabile. Valore predefinito: 24 ore.",
     },
     "meet.agendaClosingMinutes": {
       label: "Minuti prima della fine per avviare la conclusione",
       description:
-        "Quanti minuti prima della fine prevista della riunione l’agente inizia la conclusione e il riepilogo. Valore predefinito 5 minuti.",
+        "Quanti minuti prima della fine prevista della riunione l’agente inizia la conclusione e il riepilogo. Valore predefinito: 5 minuti.",
     },
     "meet.agendaOffTopicSeconds": {
       label: "Tempo prima di proporre il rinvio di un tema fuori programma (s)",
       description:
-        "Secondi di discussione fuori dal punto corrente prima che l’agente che conduce la riunione proponga di rimandare l’argomento. Valore predefinito 120 secondi.",
+        "Secondi di discussione fuori dal punto corrente prima che l’agente che conduce la riunione proponga di rimandare l’argomento. Valore predefinito: 120 secondi.",
     },
     "meet.agendaWarningPercent": {
       label: "Soglia di avviso per punto all’ordine del giorno (%)",
       description:
-        "Percentuale del tempo assegnato a un punto al raggiungimento della quale l’agente che conduce la riunione invia un avviso. Valore predefinito 80%.",
+        "Percentuale del tempo assegnato a un punto al raggiungimento della quale l’agente che conduce la riunione invia un avviso. Valore predefinito: 80%.",
     },
     "meet.agentAttending": {
       label: "Partecipazione degli agenti al posto degli invitati assenti",
@@ -731,7 +731,7 @@ export default {
     "meet.agentHearing": {
       label: "Consenti agli agenti di ascoltare le riunioni",
       description:
-        "L’organizzatore può consentire all’agente designato di ascoltare tutta la sala. Se l’opzione è disattivata, nessun agente può ascoltare la chiamata.",
+        "L’organizzatore può consentire all’agente designato di ascoltare l’intera riunione. Se l’opzione è disattivata, nessun agente può ascoltare la chiamata.",
     },
     "meet.agentHearingWithGuests": {
       label: "Consenti agli agenti di ascoltare le riunioni con ospiti",
@@ -741,7 +741,7 @@ export default {
     "meet.agentHosting": {
       label: "Riunioni gestite dagli agenti",
       description:
-        "Consente all’organizzatore di affidare la riunione al proprio agente dell’area di lavoro. Se disattivata, nessuno può nominare un agente e l’opzione non disponibile ne indica il motivo.",
+        "Consente all’organizzatore di affidare la riunione al proprio agente dello spazio di lavoro. Se l’opzione è disattivata, nessuno può designare un agente e il controllo non disponibile ne indica il motivo.",
     },
     "meet.agentHostingMinutes": {
       label: "Durata massima dell’incarico di conduzione",
@@ -751,7 +751,7 @@ export default {
     "meet.defaultAccess": {
       label: "Accesso alla riunione",
       description:
-        "Scegli chi può entrare direttamente dopo l’accesso. Con l’opzione predefinita «Con accesso fidato» entrano membri dell’organizzazione e invitati. Gli altri chiedono il permesso all’organizzatore. Senza accesso valgono le regole del link per ospiti.",
+        "Scegli chi può partecipare direttamente dopo l’accesso. Con l’opzione predefinita «Con accesso fidato» entrano direttamente i membri dell’organizzazione e gli invitati; gli altri devono chiedere di essere ammessi. Per chi partecipa senza accedere valgono le regole del link per ospiti.",
       options: { open: "Aperto", restricted: "Limitato", trusted: "Con accesso fidato" },
     },
     "meet.allowOpenGuestLinks": {
@@ -767,18 +767,18 @@ export default {
     "meet.guests": {
       label: "Ospiti nelle riunioni",
       description:
-        "Ammette ospiti anche senza account. Gli organizzatori possono condividere un link protetto da password o ammettere i visitatori in sala d’attesa. Disattivando l’opzione si bloccano tutti gli ospiti.",
+        "Ammette ospiti anche senza account. Gli organizzatori possono condividere un link protetto da password o ammettere gli ospiti dalla sala d’attesa. Disattivando l’opzione si bloccano tutti gli ospiti.",
     },
     "meet.mediaApiAccess": {
       label: "Accesso programmatico ai contenuti multimediali delle riunioni",
       description:
-        "Consente ai programmi autorizzati di leggere metadati multimediali, registrazioni e trascrizioni delle riunioni tramite HTTP, MCP e CLI. Vengono verificati i permessi di ogni elemento e registrate tutte le letture nel log di controllo.",
+        "Consente ai programmi autorizzati di leggere metadati multimediali, registrazioni e trascrizioni delle riunioni tramite HTTP, MCP e CLI. Vengono verificate le autorizzazioni di ogni elemento e tutte le letture sono registrate nel log di controllo.",
     },
     "meet.present.followerRights": {
-      label: "Permessi di chi segue una presentazione",
+      label: "Autorizzazioni di chi segue una presentazione",
       description:
-        "Chi segue un file presentato mantiene i propri permessi di Drive (opzione predefinita) o ha accesso in sola visualizzazione in tutte le presentazioni.",
-      options: { own: "Permessi personali", view_only: "Solo visualizzazione" },
+        "Chi segue un file presentato mantiene le proprie autorizzazioni di Drive (opzione predefinita) oppure ha accesso in sola visualizzazione in tutte le presentazioni.",
+      options: { own: "Autorizzazioni personali", view_only: "Solo visualizzazione" },
     },
     "meet.presentationThrottleMs": {
       label: "Intervallo tra operazioni di visualizzazione della presentazione (ms)",
@@ -790,7 +790,7 @@ export default {
     "meet.actionFollowUpDays": {
       label: "Acompanhamento das tarefas da reunião após o prazo (dias)",
       description:
-        "Dias que o agente acompanha uma tarefa após o vencimento ou, se não houver prazo, após a reunião, antes de parar automaticamente. O padrão é 30 dias.",
+        "Dias em que o agente acompanha uma tarefa após o vencimento ou, se não houver prazo, após a reunião, antes de parar automaticamente. O padrão é 30 dias.",
     },
     "meet.actionReminderLeadHours": {
       label: "Antecedência do lembrete de tarefas da reunião (horas)",
@@ -833,14 +833,14 @@ export default {
         "Permite ao organizador atribuir a condução da reunião ao próprio agente do espaço de trabalho. Se desativada, ninguém pode designar um agente e a opção indisponível mostra o motivo.",
     },
     "meet.agentHostingMinutes": {
-      label: "Duração máxima da atribuição de organização",
+      label: "Duração máxima da condução pelo agente",
       description:
         "Máximo de minutos em que o agente pode conduzir uma chamada. A atribuição termina com a chamada. O Google Meet limita as reuniões a 1440 minutos (um dia).",
     },
     "meet.defaultAccess": {
       label: "Acesso à reunião",
       description:
-        "Escolha quem pode entrar diretamente após fazer login. Com a opção padrão “Confiável”, membros da organização e convidados entram, os demais pedem permissão ao organizador. Sem login, valem as regras do link de visitante.",
+        "Escolha quem pode entrar diretamente após fazer login. Com a opção padrão “Confiável”, membros da organização e convidados entram; os demais pedem permissão ao organizador. Sem login, valem as regras do link de visitante.",
       options: { open: "Aberto", restricted: "Restrito", trusted: "Confiável" },
     },
     "meet.allowOpenGuestLinks": {
@@ -968,7 +968,7 @@ export default {
     "meet.actionFollowUpDays": {
       label: "Monitorowanie zadań ze spotkania po terminie (dni)",
       description:
-        "Ile dni po terminie zadania lub po spotkaniu, gdy nie ma terminu, agent prowadzący kontynuuje monitorowanie przed automatycznym zakończeniem. Domyślnie 30 dni.",
+        "Ile dni po terminie zadania (lub po spotkaniu, jeśli brak terminu) agent prowadzący kontynuuje monitorowanie przed automatycznym zakończeniem. Domyślnie 30 dni.",
     },
     "meet.actionReminderLeadHours": {
       label: "Wyprzedzenie przypomnienia o zadaniach ze spotkania (godziny)",
@@ -978,7 +978,7 @@ export default {
     "meet.agendaClosingMinutes": {
       label: "Liczba minut przed końcem na rozpoczęcie podsumowania",
       description:
-        "Ile minut przed planowanym końcem spotkania agent prowadzący zaczyna podsumowanie i zakończenie. Domyślnie 5 minut.",
+        "Ile minut przed planowanym końcem spotkania agent prowadzący przechodzi do podsumowania i zakończenia spotkania. Domyślnie 5 minut.",
     },
     "meet.agendaOffTopicSeconds": {
       label: "Czas do propozycji odłożenia pobocznego tematu (s)",
@@ -1057,15 +1057,15 @@ export default {
     "meet.actionFollowUpDays": {
       label: "Sledovanie úloh zo stretnutia po termíne (dni)",
       description:
-        "Koľko dní po termíne úlohy alebo po skončení stretnutia, ak termín chýba, vedúci agent pokračuje v sledovaní úlohy, kým automaticky prestane. Predvolene 30 dní.",
+        "Počet dní po termíne úlohy (alebo po skončení stretnutia, ak termín chýba), počas ktorých hostiteľský agent pokračuje v jej sledovaní, kým automaticky prestane. Predvolená hodnota je 30 dní.",
     },
     "meet.actionReminderLeadHours": {
       label: "Predstih pripomenutia úloh zo stretnutia (hodiny)",
       description:
-        "Koľko hodín pred termínom sledovanej úlohy vedúci agent pošle zodpovednej osobe súkromné pripomenutie. Predvolene 24 hodín.",
+        "Počet hodín pred termínom úlohy zo stretnutia, kedy hostiteľský agent pošle zodpovednej osobe súkromné pripomenutie. Predvolená hodnota je 24 hodín.",
     },
     "meet.agendaClosingMinutes": {
-      label: "Počet minút pred koncom na začatie záveru",
+      label: "Počet minút pred koncom stretnutia na prechod k záveru",
       description:
         "Koľko minút pred plánovaným koncom stretnutia začne vedúci agent so záverom a zhrnutím. Predvolene 5 minút.",
     },
@@ -1097,12 +1097,12 @@ export default {
     "meet.agentHosting": {
       label: "Vedenie stretnutí agentmi",
       description:
-        "Hostiteľ môže poveriť vedením stretnutia svojho agenta pracovného priestoru. Po vypnutí nikto nemôže poveriť agenta a neaktívna voľba zobrazí dôvod.",
+        "Hostiteľ môže poveriť vedením stretnutia svojho agenta pracovného priestoru. Po vypnutí nikto nemôže poveriť agenta a možnosť poverenia bude neaktívna s uvedeným dôvodom.",
     },
     "meet.agentHostingMinutes": {
-      label: "Najdlhšie poverenie vedením stretnutia",
+      label: "Maximálna dĺžka poverenia vedením stretnutia",
       description:
-        "Najviac minút, počas ktorých môže agent viesť hovor. Poverenie sa končí spolu s hovorom. V Google Meet trvá stretnutie najviac 1440 minút (jeden deň).",
+        "Maximálny počet minút, počas ktorých môže agent viesť hovor. Poverenie sa končí s ukončením hovoru. V službe Google Meet trvá stretnutie najviac 1440 minút (jeden deň).",
     },
     "meet.defaultAccess": {
       label: "Prístup k stretnutiu",
@@ -1139,34 +1139,34 @@ export default {
     "meet.presentationThrottleMs": {
       label: "Interval operácií zobrazenia prezentácie (ms)",
       description:
-        "Najkratší interval medzi operáciami zobrazenia rovnakého typu odoslanými prezentujúcim sledujúcim. Predvolene 200 ms ako SAME_OPERATION_SHARE_INTERVAL v Univer.",
+        "Najkratší interval medzi operáciami zobrazenia rovnakého typu, ktoré prezentujúci odošle sledujúcim. Predvolene 200 ms (ako SAME_OPERATION_SHARE_INTERVAL v Univer).",
     },
   },
   "id-ID": {
     "meet.actionFollowUpDays": {
       label: "Tindak lanjut tugas rapat setelah jatuh tempo (hari)",
       description:
-        "Jumlah hari agen pemimpin menindaklanjuti tugas setelah jatuh tempo atau setelah rapat jika tidak ada tenggat, sebelum berhenti otomatis. Default 30 hari.",
+        "Jumlah hari agen host menindaklanjuti tugas setelah jatuh tempo atau setelah rapat jika tidak ada tenggat, sebelum berhenti otomatis. Default 30 hari.",
     },
     "meet.actionReminderLeadHours": {
       label: "Pengingat tugas rapat sebelum tenggat (jam)",
       description:
-        "Berapa jam sebelum tenggat tugas yang dipantau agen pemimpin mengirim pengingat pribadi kepada penanggung jawab. Default 24 jam.",
+        "Berapa jam sebelum tenggat tugas rapat agen host mengirim pengingat pribadi kepada penanggung jawab. Default 24 jam.",
     },
     "meet.agendaClosingMinutes": {
       label: "Menit sebelum rapat berakhir untuk memulai penutupan",
       description:
-        "Berapa menit sebelum jadwal berakhirnya rapat agen pemimpin mulai menutup dan merangkum. Default 5 menit.",
+        "Berapa menit sebelum jadwal berakhirnya rapat agen host mulai menutup dan merangkum. Default 5 menit.",
     },
     "meet.agendaOffTopicSeconds": {
       label: "Waktu sebelum menyarankan penundaan topik di luar agenda (dtk)",
       description:
-        "Jumlah detik pembahasan menyimpang dari butir agenda saat ini sebelum agen pemimpin menyarankan untuk menundanya. Default 120 detik.",
+        "Jumlah detik pembahasan menyimpang dari butir agenda saat ini sebelum agen host menyarankan untuk menundanya. Default 120 detik.",
     },
     "meet.agendaWarningPercent": {
       label: "Ambang peringatan waktu per butir agenda (%)",
       description:
-        "Persentase waktu yang dialokasikan untuk satu butir agenda saat agen pemimpin rapat memberi peringatan waktu. Default 80%.",
+        "Persentase waktu yang dialokasikan untuk satu butir agenda saat agen host memberi peringatan waktu. Default 80%.",
     },
     "meet.agentAttending": {
       label: "Agen menghadiri rapat mewakili undangan yang berhalangan",
@@ -1176,7 +1176,7 @@ export default {
     "meet.agentHearing": {
       label: "Izinkan agen mendengarkan rapat",
       description:
-        "Host dapat mengizinkan agen yang ditunjuk mendengarkan seluruh ruang. Jika dinonaktifkan, tidak ada agen yang dapat mendengarkan panggilan.",
+        "Host dapat mengizinkan agen yang ditunjuk mendengarkan rapat. Jika dinonaktifkan, tidak ada agen yang dapat mendengarkan panggilan.",
     },
     "meet.agentHearingWithGuests": {
       label: "Izinkan agen mendengarkan rapat dengan tamu",
@@ -1196,23 +1196,23 @@ export default {
     "meet.defaultAccess": {
       label: "Akses rapat",
       description:
-        "Pilih pengguna yang bisa langsung bergabung setelah login. Dalam mode default Tepercaya, anggota organisasi dan undangan langsung masuk, lainnya meminta izin host. Tanpa login, berlaku aturan link tamu.",
+        "Pilih pengguna yang dapat langsung bergabung setelah masuk. Dalam mode default Tepercaya, anggota organisasi dan undangan langsung masuk, lainnya meminta izin host. Tanpa masuk, berlaku aturan tautan tamu.",
       options: { open: "Terbuka", restricted: "Terbatas", trusted: "Tepercaya" },
     },
     "meet.allowOpenGuestLinks": {
-      label: "Izinkan link tamu terbuka",
+      label: "Izinkan tautan tamu terbuka",
       description:
-        "Host dapat mengizinkan akses terbuka. Siapa saja yang memiliki link tersebut dapat bergabung cukup dengan nama tampilan, tanpa sandi atau persetujuan host. Nonaktif secara default.",
+        "Host dapat mengizinkan akses terbuka. Siapa saja yang memiliki tautan tersebut dapat bergabung cukup dengan nama tampilan, tanpa sandi atau persetujuan host. Nonaktif secara default.",
     },
     "meet.guestPasscodes": {
       label: "Kirim undangan pribadi tamu melalui email",
       description:
-        "Setiap tamu undangan menerima link pribadi dan kode akses melalui email. Tamu memasukkan nama tampilan dan kode untuk bergabung tanpa login. Menonaktifkannya juga membatalkan kode lama.",
+        "Setiap tamu undangan menerima tautan pribadi dan kode akses melalui email. Tamu memasukkan nama tampilan dan kode akses untuk bergabung tanpa masuk. Menonaktifkannya juga membatalkan kode akses lama.",
     },
     "meet.guests": {
       label: "Tamu dalam rapat",
       description:
-        "Mengizinkan tamu bergabung meski tanpa akun. Host dapat membagikan link bersandi atau menerima tamu dari ruang tunggu. Menonaktifkannya akan memblokir semua tamu.",
+        "Mengizinkan tamu bergabung tanpa akun. Host dapat membagikan tautan bersandi atau menyetujui tamu dari ruang tunggu. Menonaktifkannya akan memblokir semua tamu.",
     },
     "meet.mediaApiAccess": {
       label: "Akses terprogram ke media rapat",
@@ -1233,23 +1233,23 @@ export default {
   },
   "vi-VN": {
     "meet.actionFollowUpDays": {
-      label: "Theo dõi việc cần làm sau hạn chót của cuộc họp (ngày)",
+      label: "Thời hạn theo dõi việc cần làm của cuộc họp (ngày)",
       description:
         "Số ngày tác nhân chủ trì tiếp tục theo dõi việc cần làm sau hạn chót hoặc sau cuộc họp nếu không có hạn, rồi tự động dừng. Mặc định 30 ngày.",
     },
     "meet.actionReminderLeadHours": {
       label: "Nhắc việc cần làm của cuộc họp trước hạn (giờ)",
       description:
-        "Số giờ trước hạn của việc đang theo dõi để tác nhân chủ trì gửi lời nhắc riêng cho người phụ trách. Mặc định 24 giờ.",
+        "Số giờ trước hạn để tác nhân chủ trì gửi lời nhắc riêng cho người phụ trách việc cần làm của cuộc họp. Mặc định 24 giờ.",
     },
     "meet.agendaClosingMinutes": {
       label: "Số phút bắt đầu tổng kết trước khi kết thúc",
       description: "Số phút trước giờ kết thúc dự kiến để tác nhân chủ trì bắt đầu tổng kết cuộc họp. Mặc định 5 phút.",
     },
     "meet.agendaOffTopicSeconds": {
-      label: "Thời gian lạc đề trước khi đề xuất gác lại (giây)",
+      label: "Thời gian lạc đề trước khi đề xuất tạm gác (giây)",
       description:
-        "Số giây thảo luận lệch khỏi mục hiện tại trước khi tác nhân chủ trì đề xuất gác chủ đề đó lại. Mặc định 120 giây.",
+        "Số giây thảo luận lệch khỏi mục hiện tại trước khi tác nhân chủ trì đề xuất tạm gác mục đó. Mặc định 120 giây.",
     },
     "meet.agendaWarningPercent": {
       label: "Ngưỡng nhắc thời gian cho từng mục trong chương trình họp (%)",
@@ -1257,9 +1257,9 @@ export default {
         "Tỷ lệ thời gian đã dùng so với thời lượng dự kiến của một mục để tác nhân chủ trì nhắc giờ. Mặc định 80%.",
     },
     "meet.agentAttending": {
-      label: "Tác nhân dự họp thay người được mời vắng mặt",
+      label: "Cho phép thành viên được mời cử tác nhân dự họp thay",
       description:
-        "Thành viên tổ chức được mời nhưng không thể tham dự có thể chọn “Cử tác nhân của tôi tham dự”. Khi tắt, không ai có thể cử tác nhân dù người tổ chức cho phép.",
+        "Cho phép thành viên tổ chức được mời chọn “Cử tác nhân của tôi tham dự” để tác nhân dự họp thay. Khi tắt, thành viên không thể cử tác nhân ngay cả khi người tổ chức cho phép.",
     },
     "meet.agentHearing": {
       label: "Cho phép tác nhân nghe cuộc họp",
@@ -1274,12 +1274,12 @@ export default {
     "meet.agentHosting": {
       label: "Tác nhân chủ trì cuộc họp",
       description:
-        "Cho phép người tổ chức chỉ định tác nhân không gian làm việc của mình chủ trì cuộc họp. Khi tắt, không ai có thể chỉ định tác nhân và tùy chọn bị vô hiệu hóa sẽ hiển thị lý do.",
+        "Cho phép người tổ chức chỉ định tác nhân không gian làm việc của mình chủ trì cuộc họp. Khi tắt, không ai có thể chỉ định tác nhân và nút chỉ định sẽ bị vô hiệu hóa kèm lý do.",
     },
     "meet.agentHostingMinutes": {
       label: "Thời gian ủy nhiệm chủ trì tối đa",
       description:
-        "Số phút tối đa có thể giao tác nhân chủ trì một cuộc gọi. Nhiệm vụ kết thúc cùng cuộc gọi. Thời lượng họp tối đa của Google Meet là 1440 phút (một ngày).",
+        "Số phút tối đa có thể chỉ định tác nhân chủ trì một cuộc gọi. Quyền chủ trì kết thúc cùng cuộc gọi. Thời lượng họp tối đa của Google Meet là 1440 phút (một ngày).",
     },
     "meet.defaultAccess": {
       label: "Quyền tham gia cuộc họp",
@@ -1288,7 +1288,7 @@ export default {
       options: { open: "Mở", restricted: "Hạn chế", trusted: "Tin cậy" },
     },
     "meet.allowOpenGuestLinks": {
-      label: "Cho phép liên kết tự do tham gia cho khách",
+      label: "Cho phép khách tự do tham gia qua liên kết",
       description:
         "Người tổ chức có thể cho phép tự do tham gia. Ai có liên kết đó chỉ cần nhập tên hiển thị, không cần mật khẩu hay người tổ chức phê duyệt. Mặc định tắt.",
     },
@@ -1311,7 +1311,7 @@ export default {
       label: "Quyền của người theo dõi bản trình bày",
       description:
         "Người theo dõi tệp được trình bày dùng quyền Drive của mình (mặc định) hoặc chỉ được xem trong mọi lần trình bày.",
-      options: { own: "Quyền của bản thân", view_only: "Chỉ xem" },
+      options: { own: "Quyền cá nhân", view_only: "Chỉ xem" },
     },
     "meet.presentationThrottleMs": {
       label: "Khoảng cách giữa các thao tác hiển thị khi trình bày (ms)",
@@ -1323,47 +1323,47 @@ export default {
     "meet.actionFollowUpDays": {
       label: "متابعة مهام الاجتماع بعد الاستحقاق (بالأيام)",
       description:
-        "عدد أيام متابعة الوكيل المضيف للمهمة بعد استحقاقها أو بعد انتهاء الاجتماع إن لم يكن لها موعد استحقاق، قبل التوقف تلقائيًا. المدة التلقائية 30 يومًا.",
+        "عدد أيام متابعة الوكيل المضيف للمهمة بعد استحقاقها أو بعد انتهاء الاجتماع إن لم يكن لها موعد استحقاق، قبل التوقف تلقائيًا. المدة الافتراضية 30 يومًا.",
     },
     "meet.actionReminderLeadHours": {
       label: "التذكير بمهام الاجتماع قبل الاستحقاق (بالساعات)",
       description:
-        "عدد الساعات التي يسبق بها التذكير الخاص الذي يرسله الوكيل المضيف للمسؤول موعد استحقاق المهمة المتابَعة. المدة التلقائية 24 ساعة.",
+        "عدد الساعات التي يسبق بها التذكير الخاص الذي يرسله الوكيل المضيف للمسؤول موعد استحقاق المهمة. المدة الافتراضية 24 ساعة.",
     },
     "meet.agendaClosingMinutes": {
       label: "عدد الدقائق قبل النهاية لبدء الختام",
       description:
-        "عدد الدقائق التي يبدأ فيها الوكيل المضيف الختام والتلخيص قبل موعد انتهاء الاجتماع. المدة التلقائية 5 دقائق.",
+        "عدد الدقائق التي يبدأ فيها الوكيل المضيف الختام والتلخيص قبل موعد انتهاء الاجتماع. المدة الافتراضية 5 دقائق.",
     },
     "meet.agendaOffTopicSeconds": {
-      label: "مدة الخروج عن الموضوع قبل اقتراح التأجيل (ثوانٍ)",
+      label: "مدة الخروج عن الموضوع قبل اقتراح التأجيل (بالثواني)",
       description:
-        "عدد ثواني النقاش خارج البند الحالي قبل أن يقترح الوكيل المضيف تأجيل الموضوع. المدة التلقائية 120 ثانية.",
+        "عدد ثواني النقاش خارج البند الحالي قبل أن يقترح الوكيل المضيف تأجيل الموضوع. المدة الافتراضية 120 ثانية.",
     },
     "meet.agendaWarningPercent": {
       label: "نسبة التنبيه بالوقت لكل بند في جدول الأعمال (%)",
       description:
-        "النسبة التي عند بلوغها من الوقت المخصّص لبند يصدر الوكيل المضيف تنبيهًا بالوقت. القيمة التلقائية 80%.",
+        "النسبة التي عند بلوغها من الوقت المخصّص لبند يصدر الوكيل المضيف تنبيهًا بالوقت. القيمة الافتراضية 80%.",
     },
     "meet.agentAttending": {
       label: "حضور الوكلاء نيابةً عن المدعوين الغائبين",
       description:
-        "يمكن لأعضاء المؤسسة المدعوين الذين يتعذر حضورهم اختيار «إرسال وكيلي». عند الإيقاف لا يمكن لأحد إرسال وكيل حتى لو سمح المضيف بذلك.",
+        "يمكن لأعضاء المؤسسة المدعوين الذين يتعذر حضورهم اختيار «إرسال وكيلي». عند الإيقاف، لا يمكن لأحد إرسال وكيل حتى لو سمح المضيف بذلك.",
     },
     "meet.agentHearing": {
       label: "السماح للوكلاء بالاستماع إلى الاجتماعات",
       description:
-        "يمكن للمضيف السماح للوكيل المعيّن بالاستماع إلى الغرفة بأكملها. عند الإيقاف لا يستطيع أي وكيل الاستماع إلى المكالمة.",
+        "يمكن للمضيف السماح للوكيل المعيّن بالاستماع إلى الاجتماع بأكمله. عند الإيقاف، لا يستطيع أي وكيل الاستماع إلى المكالمة.",
     },
     "meet.agentHearingWithGuests": {
       label: "السماح للوكلاء بالاستماع إلى الاجتماعات بحضور ضيوف",
       description:
-        "يمكن للوكيل المعيّن الاستماع بحضور ضيوف تلقائيًا. عند الإيقاف لا يمكن بدء الاستماع بحضور ضيوف ويتوقف تلقائيًا عند انضمام ضيف.",
+        "يُسمح للوكيل المعيّن بالاستماع بحضور ضيوف افتراضيًا. عند الإيقاف، لا يمكن بدء الاستماع بحضور ضيوف ويتوقف تلقائيًا عند انضمام ضيف.",
     },
     "meet.agentHosting": {
       label: "استضافة الوكلاء للاجتماعات",
       description:
-        "يتيح للمضيف تكليف وكيله في مساحة العمل بإدارة الاجتماع. عند الإيقاف لا يمكن لأحد تعيين وكيل ويظهر الخيار معطّلًا مع السبب.",
+        "يتيح للمضيف تكليف وكيله في مساحة العمل بإدارة الاجتماع. عند الإيقاف، لا يمكن لأحد تعيين وكيل ويظهر الخيار معطّلًا مع توضيح السبب.",
     },
     "meet.agentHostingMinutes": {
       label: "أقصى مدة لتكليف الوكيل بالاستضافة",
@@ -1373,13 +1373,13 @@ export default {
     "meet.defaultAccess": {
       label: "الوصول إلى الاجتماع",
       description:
-        "اختر من يمكنه الانضمام مباشرة بعد تسجيل الدخول. في وضع «موثوق» التلقائي يدخل أعضاء المؤسسة والمدعوون مباشرةً ويستأذن الآخرون المضيف. تسري قواعد رابط الضيوف على من يدخل دون تسجيل الدخول.",
+        "اختر من يمكنه الانضمام مباشرةً بعد تسجيل الدخول. في الوضع الافتراضي «موثوق»، يدخل أعضاء المؤسسة والمدعوون مباشرةً ويستأذن الآخرون المضيف. تسري قواعد رابط الضيوف على من يدخل دون تسجيل الدخول.",
       options: { open: "مفتوح", restricted: "مقيّد", trusted: "موثوق" },
     },
     "meet.allowOpenGuestLinks": {
       label: "السماح بروابط الضيوف المفتوحة",
       description:
-        "يمكن للمضيفين السماح بالدخول الحر. يكفي أن يكتب حامل الرابط اسم العرض للانضمام دون كلمة مرور أو موافقة المضيف. متوقف تلقائيًا.",
+        "يمكن للمضيفين السماح بالدخول الحر. يكفي أن يكتب حامل الرابط اسم العرض للانضمام دون كلمة مرور أو موافقة المضيف. متوقف افتراضيًا.",
     },
     "meet.guestPasscodes": {
       label: "إرسال دعوات شخصية للضيوف بالبريد الإلكتروني",
@@ -1399,90 +1399,91 @@ export default {
     "meet.present.followerRights": {
       label: "أذونات متابعي العرض التقديمي",
       description:
-        "يستخدم متابعو الملف المعروض أذوناتهم في Drive (تلقائيًا) أو تقتصر صلاحياتهم على المشاهدة في كل العروض.",
+        "يستخدم متابعو الملف المعروض أذوناتهم في Drive (افتراضيًا) أو تقتصر صلاحياتهم على المشاهدة فقط في كل العروض.",
       options: { own: "الأذونات الشخصية", view_only: "المشاهدة فقط" },
     },
     "meet.presentationThrottleMs": {
-      label: "الفاصل بين عمليات عرض التقديم (مللي ثانية)",
+      label: "الفاصل الزمني لتحديثات العرض التقديمي (بالمللي ثانية)",
       description:
-        "أقصر فاصل بين عمليات العرض من النوع نفسه التي يرسلها مقدّم العرض إلى المتابعين. القيمة التلقائية 200 مللي ثانية، مثل SAME_OPERATION_SHARE_INTERVAL في Univer.",
+        "أقصر فاصل بين عمليات العرض من النوع نفسه التي يرسلها مقدّم العرض إلى المتابعين. القيمة الافتراضية 200 مللي ثانية، مثل SAME_OPERATION_SHARE_INTERVAL في Univer.",
     },
   },
   "fa-IR": {
     "meet.actionFollowUpDays": {
       label: "پیگیری کارهای جلسه پس از سررسید (روز)",
       description:
-        "تعداد روزهایی که عامل میزبان پس از سررسید کار یا در نبود سررسید پس از پایان جلسه، پیگیری را ادامه می‌دهد و سپس خودکار متوقف می‌کند. پیش‌فرض 30 روز است.",
+        "تعداد روزهایی که عامل میزبان پس از سررسید کار (یا در نبود سررسید، پس از پایان جلسه) پیگیری را ادامه می‌دهد و پس از آن به‌طور خودکار متوقف می‌کند. مقدار پیش‌فرض ۳۰ روز است.",
     },
     "meet.actionReminderLeadHours": {
       label: "زمان یادآوری کارهای جلسه پیش از سررسید (ساعت)",
       description:
-        "چند ساعت پیش از سررسید کار تحت پیگیری، عامل میزبان یادآوری خصوصی برای مسئول آن بفرستد. پیش‌فرض 24 ساعت است.",
+        "چند ساعت پیش از سررسید کار، عامل میزبان یادآوری خصوصی برای مسئول آن بفرستد. مقدار پیش‌فرض ۲۴ ساعت است.",
     },
     "meet.agendaClosingMinutes": {
-      label: "چند دقیقه پیش از پایان جمع‌بندی آغاز شود",
-      description: "چند دقیقه پیش از پایان برنامه‌ریزی‌شدهٔ جلسه، عامل میزبان جمع‌بندی را آغاز کند. پیش‌فرض 5 دقیقه است.",
+      label: "آغاز جمع‌بندی پیش از پایان جلسه (دقیقه)",
+      description:
+        "چند دقیقه پیش از پایان برنامه‌ریزی‌شدهٔ جلسه، عامل میزبان جمع‌بندی را آغاز کند. مقدار پیش‌فرض ۵ دقیقه است.",
     },
     "meet.agendaOffTopicSeconds": {
       label: "مدت انحراف از موضوع پیش از پیشنهاد تعویق (ثانیه)",
       description:
-        "چند ثانیه پس از منحرف شدن بحث از بند فعلی، عامل میزبان پیشنهاد کند موضوع برای بعد بماند. پیش‌فرض 120 ثانیه است.",
+        "چند ثانیه پس از منحرف شدن بحث از بند فعلی، عامل میزبان پیشنهاد کند موضوع به تعویق بیفتد. مقدار پیش‌فرض ۱۲۰ ثانیه است.",
     },
     "meet.agendaWarningPercent": {
-      label: "آستانهٔ هشدار زمان هر بند دستور جلسه (%)",
+      label: "آستانهٔ هشدار زمان هر بند دستور جلسه (٪)",
       description:
-        "درصدی از زمان اختصاص‌یافته به هر بند که با رسیدن به آن عامل میزبان هشدار زمانی می‌دهد. پیش‌فرض 80% است.",
+        "درصدی از زمان اختصاص‌یافته به هر بند که با رسیدن به آن، عامل میزبان هشدار زمانی می‌دهد. مقدار پیش‌فرض ۸۰٪ است.",
     },
     "meet.agentAttending": {
       label: "حضور عامل به‌جای دعوت‌شدگان غایب",
       description:
-        "اعضای دعوت‌شدهٔ سازمان در صورت غیبت می‌توانند «فرستادن عامل من» را انتخاب کنند. با خاموش شدن این گزینه کسی حتی با اجازهٔ میزبان نمی‌تواند عامل بفرستد.",
+        "اعضای دعوت‌شدهٔ سازمان در صورت غیبت می‌توانند «فرستادن عامل من» را انتخاب کنند. با خاموش شدن این گزینه، کسی حتی با اجازهٔ میزبان هم نمی‌تواند عامل بفرستد.",
     },
     "meet.agentHearing": {
       label: "اجازهٔ شنیدن جلسه به عامل‌ها",
       description:
-        "میزبان می‌تواند به عامل تعیین‌شده اجازهٔ شنیدن صدای کل اتاق را بدهد. در صورت غیرفعال بودن هیچ عاملی صدای تماس را نمی‌شنود.",
+        "میزبان می‌تواند به عامل تعیین‌شده اجازهٔ شنیدن صدای کل جلسه را بدهد. در صورت غیرفعال بودن، هیچ عاملی صدای تماس را نمی‌شنود.",
     },
     "meet.agentHearingWithGuests": {
       label: "اجازهٔ شنیدن جلسه به عامل‌ها در حضور مهمان",
       description:
-        "عامل تعیین‌شده به‌طور پیش‌فرض در حضور مهمان هم می‌تواند گوش دهد. با خاموش شدن این گزینه، شنیدن در حضور مهمان ممکن نیست و با پیوستن مهمان خودکار متوقف می‌شود.",
+        "عامل تعیین‌شده به‌طور پیش‌فرض در حضور مهمان هم می‌تواند گوش دهد. با خاموش شدن این گزینه، شنیدن در حضور مهمان ممکن نیست و با پیوستن مهمان به‌طور خودکار متوقف می‌شود.",
     },
     "meet.agentHosting": {
       label: "میزبانی جلسه توسط عامل",
       description:
-        "میزبان می‌تواند میزبانی جلسه را به عامل فضای کاری خود بسپارد. با خاموش کردن این گزینه کسی نمی‌تواند عاملی تعیین کند و دلیل غیرفعال بودن گزینه نمایش داده می‌شود.",
+        "میزبان می‌تواند میزبانی جلسه را به عامل فضای کاری خود بسپارد. با خاموش کردن این گزینه، کسی نمی‌تواند عاملی تعیین کند و دلیل غیرفعال بودن گزینه نمایش داده می‌شود.",
     },
     "meet.agentHostingMinutes": {
       label: "حداکثر مدت واگذاری میزبانی",
       description:
-        "حداکثر دقایق واگذاری میزبانی یک تماس به عامل. مأموریت با پایان تماس تمام می‌شود. حداکثر زمان جلسه در Google Meet برابر 1440 دقیقه (یک روز) است.",
+        "حداکثر مدت واگذاری میزبانی یک تماس به عامل بر حسب دقیقه. این واگذاری با پایان تماس تمام می‌شود؛ حداکثر مدت جلسه در Google Meet برابر ۱٬۴۴۰ دقیقه (یک روز) است.",
     },
     "meet.defaultAccess": {
       label: "دسترسی به جلسه",
       description:
-        "تعیین کنید چه کسانی پس از ورود به حساب مستقیماً به جلسه می‌پیوندند. در حالت پیش‌فرض «مورد اعتماد»، اعضای سازمان و دعوت‌شدگان مستقیم وارد می‌شوند و دیگران از میزبان اجازه می‌گیرند. بدون ورود به حساب، قواعد پیوند مهمان اعمال می‌شود.",
+        "تعیین کنید چه کسانی پس از ورود به حساب مستقیماً به جلسه می‌پیوندند. در حالت پیش‌فرض «مورد اعتماد»، اعضای سازمان و دعوت‌شدگان مستقیم وارد می‌شوند و دیگران از میزبان اجازه می‌گیرند. برای مهمانان بدون ورود به حساب، قواعد پیوند مهمان اعمال می‌شود.",
       options: { open: "باز", restricted: "محدود", trusted: "مورد اعتماد" },
     },
     "meet.allowOpenGuestLinks": {
       label: "اجازهٔ پیوند مهمان با ورود آزاد",
       description:
-        "میزبان می‌تواند ورود آزاد را انتخاب کند. هر کس این پیوند را داشته باشد تنها با وارد کردن نام نمایشی و بدون گذرواژه یا تأیید میزبان می‌پیوندد. به‌طور پیش‌فرض خاموش است.",
+        "میزبان می‌تواند ورود آزاد را انتخاب کند. هر کس این پیوند را داشته باشد، تنها با وارد کردن نام نمایشی و بدون نیاز به رمز ورود یا تأیید میزبان می‌پیوندد. به‌طور پیش‌فرض خاموش است.",
     },
     "meet.guestPasscodes": {
       label: "ارسال دعوت‌نامهٔ اختصاصی مهمان با ایمیل",
       description:
-        "هر مهمان دعوت‌شده با ایمیل پیوند خصوصی و کد ورود دریافت می‌کند. با نام نمایشی و کد می‌تواند بدون ورود به حساب بپیوندد. با خاموش کردن این گزینه کدهای قبلی نیز بی‌اعتبار می‌شوند.",
+        "هر مهمان دعوت‌شده با ایمیل، پیوند خصوصی و رمز ورود دریافت می‌کند و با نام نمایشی و رمز می‌تواند بدون ورود به حساب بپیوندد. با خاموش کردن این گزینه، رمزهای قبلی نیز بی‌اعتبار می‌شوند.",
     },
     "meet.guests": {
       label: "مهمانان جلسه",
       description:
-        "مهمانان حتی بدون حساب می‌توانند بپیوندند. میزبانان می‌توانند پیوند دارای گذرواژه به اشتراک بگذارند یا مهمانان را از اتاق انتظار بپذیرند. خاموش کردن این گزینه همهٔ مهمانان را مسدود می‌کند.",
+        "مهمانان حتی بدون حساب کاربری می‌توانند بپیوندند. میزبانان می‌توانند پیوند دارای رمز ورود به اشتراک بگذارند یا مهمانان را از اتاق انتظار بپذیرند. خاموش کردن این گزینه همهٔ مهمانان را مسدود می‌کند.",
     },
     "meet.mediaApiAccess": {
       label: "دسترسی برنامه‌ها به رسانه‌های جلسه",
       description:
-        "برنامه‌های مجاز می‌توانند فرادادهٔ رسانه‌ها، ضبط‌ها و رونوشت‌های جلسه را از طریق HTTP، MCP و CLI بخوانند. مجوز هر مورد بررسی و هر بار خواندن در گزارش حسابرسی ثبت می‌شود.",
+        "برنامه‌های مجاز می‌توانند فرادادهٔ رسانه‌ها، ضبط‌ها و رونویسی‌های جلسه را از طریق HTTP، MCP و CLI بخوانند. مجوز هر مورد بررسی و هر بار خواندن در گزارش حسابرسی ثبت می‌شود.",
     },
     "meet.present.followerRights": {
       label: "مجوزهای دنبال‌کنندگان ارائه",
@@ -1493,7 +1494,7 @@ export default {
     "meet.presentationThrottleMs": {
       label: "فاصلهٔ عملیات نمای ارائه (میلی‌ثانیه)",
       description:
-        "کمترین فاصله بین عملیات نمایشی هم‌نوعی که ارائه‌دهنده برای دنبال‌کنندگان می‌فرستد. پیش‌فرض 200 میلی‌ثانیه است، مطابق با SAME_OPERATION_SHARE_INTERVAL در Univer.",
+        "کمترین فاصله بین عملیات نمایشی هم‌نوعی که ارائه‌دهنده برای دنبال‌کنندگان می‌فرستد. مقدار پیش‌فرض ۲۰۰ میلی‌ثانیه است که مطابق با SAME_OPERATION_SHARE_INTERVAL در Univer است.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

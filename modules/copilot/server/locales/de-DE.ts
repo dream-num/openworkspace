@@ -4,7 +4,7 @@ export default {
   "copilot.lookup.conflictingReferences":
     "Die Einträge widersprechen sich. Ich kann keine eindeutige Referenznummer bestätigen.",
   "copilot.skill.verifyFigures":
-    "Führe vor der Angabe von Zahlen die aufgeführten Leseprüfungen für den aktuellen Bereich und Zeitraum erneut aus. Prüfe für jeden Wert Quelle und Einheit und gib die Quelle an. Erkläre Abweichungen oder fehlende Werte und kennzeichne die Zahl als unbestätigt. Übernimm keine Zahlen aus früheren Antworten.",
+    "Führen Sie vor der Angabe von Zahlen die aufgeführten Leseprüfungen für den aktuellen Bereich und Zeitraum erneut aus. Prüfen Sie für jeden Wert Quelle und Einheit und geben Sie die Quelle an. Melden Sie Abweichungen oder fehlende Werte und kennzeichnen Sie die Zahl als unbestätigt. Übernehmen Sie keine Zahlen aus früheren Antworten.",
   "copilot.notify.welcome": "{agent} hat die erste Prüfung geplant",
   "copilot.notify.firstCheck":
     "Sehen Sie, wann die nächste Prüfung stattfindet, was der Agent darf und wie Sie die Hintergrundarbeit pausieren.",
@@ -30,17 +30,17 @@ export default {
   "copilot.adminReview.ownership":
     "Domains · Eigentum per DNS prüfen. Dadurch wird kein vertrauenswürdiger Partner hinzugefügt.",
   "copilot.adminReview.shortcut":
-    "Eine ausgeblendete Verknüpfung betrifft nur deine Ansicht. Einen Dienst zu deaktivieren betrifft alle. Welche Startseite oder Seitenleiste meinst du? Nichts wurde geändert.",
+    "Eine ausgeblendete Verknüpfung ändert nur Ihre Ansicht. Das Deaktivieren eines Dienstes betrifft alle. Welche Startseite oder Seitenleiste meinen Sie? Es wurde nichts geändert.",
   "copilot.adminReview.urgency":
     "Die Zielgruppe bestimmt, wer die Mitteilung erhält. Dringlichkeit kann Telefone wecken, bestätigt aber keinen Empfang. Nichts wurde gesendet.",
   "copilot.adminReview.indexHelp":
-    "Öffne die Originaldatei mit deinem Konto. Bei fehlendem Zugriff frage den Eigentümer. Andernfalls prüfe, ob die Quelle indiziert und aktuell ist. Keine Neuindizierung gestartet.",
+    "Öffnen Sie die Originaldatei mit Ihrem eigenen Konto. Bei verweigertem Zugriff fragen Sie den Eigentümer. Lässt sie sich öffnen, prüfen Sie, ob die Quelle indiziert und aktuell ist. Es wurde keine Neuindizierung gestartet.",
   "copilot.adminReview.myNotifications": "Meine Benachrichtigungseinstellungen",
   "copilot.adminReview.signIn":
     "Melden Sie sich selbst über die offizielle App oder Website Ihres Postfachs an. Teilen Sie im Chat keine Passwörter oder Bestätigungscodes.",
   "copilot.adminReview.ask": "Administration fragen",
   "copilot.adminReview.preview":
-    "Eine zuständige Person erhält nur diese Zusammenfassung ohne Chat oder Dateien. {summary}",
+    "Nur diese Zusammenfassung an einen Administrator dieser Organisation senden? Chat und Dateien bleiben privat. {summary}",
   "copilot.adminReview.unverified": "Ergebnis noch nicht bestätigt. In der Verwaltung prüfen.",
   "copilot.adminReview.task.notice": "Dringende Mitteilung an die gesamte Organisation senden",
   "copilot.adminReview.task.office": "Dokumentwerkzeuge deaktivieren",
@@ -52,7 +52,8 @@ export default {
   "copilot.adminReview.contact": "Berechtigte Verwaltung kontaktieren. Nichts gesendet oder geändert.",
   "copilot.adminReview.unavailable": "Verwaltungswerkzeuge fehlen. Nichts geändert.",
   "copilot.adminReview.open": "In der Verwaltung prüfen",
-  "copilot.adminReview.notice": "Empfänger, Kanäle und Dringlichkeit prüfen. Kein Rückruf möglich. Nichts gesendet.",
+  "copilot.adminReview.notice":
+    "Empfänger, Kanäle und Dringlichkeit prüfen. Der Versand kann nicht rückgängig gemacht werden. Nichts gesendet.",
   "copilot.adminReview.service":
     "Betrifft die ganze Organisation. Abhängigkeiten und Aufgaben prüfen. Nichts geändert.",
   "copilot.adminReview.suite": "Abhängigkeiten und Modellanforderungen prüfen. Nichts geändert.",
@@ -99,9 +100,9 @@ export default {
   "copilot.source.year":
     "Bei dieser Datumsangabe fehlt das Jahr. Klären Sie die Jahreszahl, bevor Sie die Daten vergleichen.",
   "copilot.source.outside":
-    "Der Termin {estimate} liegt nach dem Ende des Zeitfensters am {end} (+{days} Tg.). Prüfen Sie die aktuelle Vereinbarung, bevor Sie Schlüsse ziehen.",
+    "Das Datum {estimate} liegt {days} Tage nach dem Ende des Zeitfensters am {end}. Prüfen Sie die aktuelle Vereinbarung, bevor Sie Schlüsse ziehen.",
   "copilot.source.window":
-    "Der voraussichtliche Termin {estimate} liegt nach dem Ende des vorgegebenen Zeitfensters am {end} (+{days} Tg.). Das Ergebnis ist noch ungewiss. Lassen Sie sich Änderungen bestätigen, bevor Sie sich darauf verlassen.",
+    "Das voraussichtliche Datum {estimate} liegt {days} Tage nach dem Ende des vorgegebenen Zeitfensters am {end}. Das Ergebnis ist noch ungewiss. Lassen Sie sich Änderungen bestätigen, bevor Sie sich darauf verlassen.",
   "copilot.source.forecast": "Das Ergebnis ist noch ungewiss. Die Schätzung muss bestätigt werden.",
   "copilot.source.delta": " Die prognostizierte Differenz beträgt {delta}.",
   "copilot.source.unverified":
@@ -116,7 +117,7 @@ export default {
   "copilot.output.memoryOff":
     "Mein Gedächtnis ist deaktiviert. Das ist nicht gespeichert, daher richte ich mich später nicht danach. Wenn Ihre Organisation es erlaubt, können Sie es in den „Einstellungen“ unter „Gedächtnis“ aktivieren.",
   "copilot.attachment.noText":
-    "Keine lesbaren Texte in der Datei. Prüfen Sie die OCR-Einstellungen für Scans oder stellen Sie eine Kopie mit auswählbarem Text bereit.",
+    "In dieser Datei wurde kein lesbarer Text gefunden. Prüfen Sie die OCR-Einstellungen für Scans oder stellen Sie eine Kopie mit auswählbarem Text bereit.",
   "copilot.briefing.calendar": "Kalender",
   "copilot.briefing.clear":
     "Tagesüberblick für {day}: Keine offenen Punkte in Ihrem Kalender oder im Posteingang des Arbeitsbereichs.",
@@ -150,15 +151,15 @@ export default {
   "copilot.call.openItems": "Offene Aufgaben: {items}",
   "copilot.call.parked": "Zurückgestellte Themen: {items}",
   "copilot.call.privateUnknown":
-    "Ich finde keine Antwort in Quellen, auf die Sie und die Besprechungsleitung Zugriff haben. Fragen zu Ihren Dateien und E-Mails beantwortet Ihr eigener Arbeitsbereichsagent.",
+    "Ich finde keine Antwort in Quellen, auf die Sie und die Besprechungsleitung Zugriff haben. Fragen zu Ihren Dateien und E-Mails beantwortet Ihr eigener Arbeitsbereich-Agent.",
   "copilot.call.unknown":
     "Das weiß ich nicht. In den Besprechungsquellen finde ich keine Antwort. Soll ich die Frage als offen ins Protokoll aufnehmen?",
   "copilot.call.withheld": "Diese Frage kann ich hier nicht beantworten.",
-  "copilot.call.presentFirst": "Bitte präsentiere zuerst die Datei im Meeting, damit ich sie erklären kann.",
+  "copilot.call.presentFirst": "Bitte präsentieren Sie zuerst die Datei, damit ich sie erklären kann.",
   "copilot.call.ready": "Ich bin da. Wie kann ich helfen?",
   "copilot.call.failed": "Das hat nicht geklappt. Bitte sagen Sie es noch einmal.",
   "copilot.context.unavailable": "Die angeheftete Quelle ist nicht mehr verfügbar.",
-  "copilot.firstHour.name": "Mein erster Tag mit meinem Arbeitsbereichsagenten",
+  "copilot.firstHour.name": "Mein erster Tag mit meinem Arbeitsbereich-Agenten",
   "copilot.firstHour.partner": "Den ersten gemeinsamen Schritt festlegen",
   "copilot.firstHour.partnerReason":
     "Die eingeladene Person ist da. Erstellen Sie eine Aufgabe, die Sie beide verfolgen können.",
@@ -167,8 +168,8 @@ export default {
     "Sie haben diese Datei gerade hochgeladen. Mit einem Stern finden Sie sie unter „Markiert“.",
   "copilot.firstHour.starUpload": "Hochgeladene Datei markieren",
   "copilot.firstHour.text":
-    "Sie haben die proaktive Hilfe in diesem Arbeitsbereich aktiviert. Prüfen, bestätigen oder verwerfen Sie Vorschläge unter „Anfragen“. Unter „Berechtigungen und Genehmigungen“ sehen Sie Aktivitäten und können unterstützte Aktionen rückgängig machen.",
-  "copilot.firstHour.title": "„Mein erster Tag mit meinem Arbeitsbereichsagenten“ in „Meine Dateien“ speichern",
+    "Sie haben die proaktive Hilfe in diesem Arbeitsbereich aktiviert. Öffnen Sie „Anfragen“, um Vorschläge zu prüfen, zu genehmigen oder abzulehnen. Öffnen Sie „Berechtigungen und Genehmigungen“, um Aktivitäten einzusehen und unterstützte Aktionen rückgängig zu machen.",
+  "copilot.firstHour.title": "„Mein erster Tag mit meinem Arbeitsbereich-Agenten“ in „Meine Dateien“ speichern",
   "copilot.firstHour.why":
     "Sie haben proaktive Hilfe aktiviert. Halten Sie in einer privaten Notiz fest, wo Sie die Arbeit Ihres Agenten prüfen können.",
   "copilot.flow.auditUnavailable":
@@ -190,9 +191,9 @@ export default {
   "copilot.highlights.changed":
     "Die Nachrichten wurden geändert. Öffnen Sie vor dem Erstellen die aktuelle Zusammenfassung.",
   "copilot.highlights.message": "Nachricht",
-  "copilot.highlights.name": "Chat-Höhepunkte — {author}",
+  "copilot.highlights.name": "Wichtige Chat-Nachrichten — {author}",
   "copilot.highlights.noReply": "Der Antwortentwurf konnte nicht erstellt werden. Versuchen Sie es erneut.",
-  "copilot.highlights.open": "Öffnen Sie einen aktuellen wichtigen Beitrag in Ihrem persönlichen Sekretariatschat.",
+  "copilot.highlights.open": "Öffnen Sie einen aktuellen wichtigen Beitrag in Ihrem persönlichen Assistenz-Chat.",
   "copilot.highlights.source": "Ursprüngliche Nachricht",
   "copilot.highlights.unavailable": "Der zuvor erstellte Inhalt ist nicht verfügbar.",
   "copilot.history.chatSummary": "Chatzusammenfassung · {name}",
@@ -222,9 +223,9 @@ export default {
   "copilot.lookup.emptyCell": "Die angeforderte Zelle ist leer.",
   "copilot.lookup.incomplete": "Der Assistent konnte die Aufgabe mit dem ausgewählten Inhalt nicht abschließen.",
   "copilot.chat.turnLimit":
-    "Das Limit für Modellaufrufe pro Antwort ist erreicht ({limit, number}). Prüfe die bisherigen Schritte, bevor du mich bittest, fortzufahren.",
+    "Das Limit für Modellaufrufe für diese Antwort ist erreicht ({limit, number}). Prüfen Sie die bisherigen Schritte, bevor Sie mich bitten, fortzufahren.",
   "copilot.chat.repeated":
-    "Ich habe angehalten, um denselben Vorgang nicht zu wiederholen. Prüfe die abgeschlossenen Schritte, bevor du fortfährst.",
+    "Ich habe angehalten, um denselben Vorgang nicht zu wiederholen. Prüfen Sie die abgeschlossenen Schritte, bevor Sie fortfahren.",
   "copilot.lookup.knowledge": "Wissen",
   "copilot.lookup.mail": "E-Mail",
   "copilot.lookup.operation": "Der Vorgang im Arbeitsbereich ist fehlgeschlagen.",
@@ -242,7 +243,7 @@ export default {
   "copilot.meetingPrep.agenda": "Tagesordnung",
   "copilot.meetingPrep.brief": "Besprechungsvorbereitung",
   "copilot.meetingPrep.chat": "Zugehörige Unterhaltungen",
-  "copilot.meetingPrep.decisions": "Frühere Beschlüsse",
+  "copilot.meetingPrep.decisions": "Frühere Entscheidungen",
   "copilot.meetingPrep.due": "Meilenstein prüfen: {title}",
   "copilot.meetingPrep.files": "Verknüpfte Dokumente",
   "copilot.meetingPrep.follow": "Stand prüfen: {title}",
@@ -269,7 +270,8 @@ export default {
   "copilot.notify.conversation.plan": "Ihr Assistent hat eine Folgemaßnahme zur Prüfung vorbereitet.",
   "copilot.notify.conversation.projects": "Ihre Projekte erfordern Aufmerksamkeit",
   "copilot.notify.learning.memory": "Diese wiederkehrende Präferenz speichern?",
-  "copilot.notify.learning.knowledge": "Prüfen Sie wiederkehrende Themen und deren Quellen.",
+  "copilot.notify.learning.knowledge":
+    "Prüfen Sie wiederkehrende Themen, bevor Sie eine Geschäftsdefinition hinzufügen.",
   "copilot.notify.learning.skill": "Sie haben eine Aufgabe wiederholt. Prüfen Sie die vorgeschlagene Fähigkeit.",
   "copilot.learning.preference":
     "Sie haben an drei verschiedenen Tagen „{preference}“ gesagt. Wenn ich das in künftigen Gesprächen berücksichtigen soll, bitten Sie mich, es mir zu merken.",
@@ -300,31 +302,36 @@ export default {
   "copilot.notify.feedback.spike.title": "Starker Anstieg negativer KI-Rückmeldungen zu {target}",
   "copilot.notify.meetingRecapLink": "Das Protokoll einer verpassten Besprechung ist fertig",
   "copilot.notify.pendingChange.body": "{facts}",
-  "copilot.notify.pendingChange.cellsAdded": "Zellen hinzugefügt: {count, number}",
-  "copilot.notify.pendingChange.cellsChanged": "Zellen geändert: {count, number}",
-  "copilot.notify.pendingChange.cellsRemoved": "Zellen entfernt: {count, number}",
-  "copilot.notify.pendingChange.formulasChanged": "Formeln geändert: {count, number}",
-  "copilot.notify.pendingChange.paragraphsAdded": "Absätze hinzugefügt: {count, number}",
-  "copilot.notify.pendingChange.paragraphsChanged": "Absätze geändert: {count, number}",
-  "copilot.notify.pendingChange.paragraphsRemoved": "Absätze entfernt: {count, number}",
+  "copilot.notify.pendingChange.cellsAdded": "{count, plural, one {# Zelle hinzugefügt} other {# Zellen hinzugefügt}}",
+  "copilot.notify.pendingChange.cellsChanged": "{count, plural, one {# Zelle geändert} other {# Zellen geändert}}",
+  "copilot.notify.pendingChange.cellsRemoved": "{count, plural, one {# Zelle entfernt} other {# Zellen entfernt}}",
+  "copilot.notify.pendingChange.formulasChanged": "{count, plural, one {# Formel geändert} other {# Formeln geändert}}",
+  "copilot.notify.pendingChange.paragraphsAdded":
+    "{count, plural, one {# Absatz hinzugefügt} other {# Absätze hinzugefügt}}",
+  "copilot.notify.pendingChange.paragraphsChanged":
+    "{count, plural, one {# Absatz geändert} other {# Absätze geändert}}",
+  "copilot.notify.pendingChange.paragraphsRemoved":
+    "{count, plural, one {# Absatz entfernt} other {# Absätze entfernt}}",
   "copilot.notify.pendingChange.review": "Vergleichen Sie den Entwurf vor dem Zusammenführen mit dem Original.",
   "copilot.notify.pendingChange.request.recipients":
-    "Empfänger: {names}{more, plural, =0 {} other { (+{more, number})}}",
-  "copilot.notify.pendingChange.request.external": "Reicht über die Organisation hinaus",
-  "copilot.notify.pendingChange.request.externalNames": "Reicht über die Organisation hinaus ({names})",
+    "Empfänger: {names}{more, plural, =0 {} other { (+{more, number} weitere)}}",
+  "copilot.notify.pendingChange.request.external": "Geht über die Organisation hinaus",
+  "copilot.notify.pendingChange.request.externalNames": "Geht über die Organisation hinaus ({names})",
   "copilot.notify.pendingChange.request.amounts": "Beträge: {amounts}",
-  "copilot.notify.pendingChange.request.people": "Betroffene Personen: {count, number}",
+  "copilot.notify.pendingChange.request.people": "{count, plural, one {Betrifft # Person} other {Betrifft # Personen}}",
   "copilot.notify.pendingChange.request.irreversible": "Nach der Bestätigung nicht mehr rückgängig zu machen",
   "copilot.notify.pendingChange.request.review": "Prüfen Sie die Details, bevor Sie bestätigen.",
-  "copilot.notify.pendingChange.rowsAdded": "Zeilen hinzugefügt: {count, number}",
-  "copilot.notify.pendingChange.rowsChanged": "Zeilen geändert: {count, number}",
-  "copilot.notify.pendingChange.rowsRemoved": "Zeilen entfernt: {count, number}",
-  "copilot.notify.pendingChange.sheetsAdded": "Tabellenblätter hinzugefügt: {count, number}",
-  "copilot.notify.pendingChange.sheetsDeleted": "Tabellenblätter entfernt: {count, number}",
-  "copilot.notify.pendingChange.slidesAdded": "Folien hinzugefügt: {count, number}",
-  "copilot.notify.pendingChange.slidesChanged": "Folien geändert: {count, number}",
-  "copilot.notify.pendingChange.slidesRemoved": "Folien entfernt: {count, number}",
-  "copilot.notify.pendingChange.tablesDeleted": "Tabellen entfernt: {count, number}",
+  "copilot.notify.pendingChange.rowsAdded": "{count, plural, one {# Zeile hinzugefügt} other {# Zeilen hinzugefügt}}",
+  "copilot.notify.pendingChange.rowsChanged": "{count, plural, one {# Zeile geändert} other {# Zeilen geändert}}",
+  "copilot.notify.pendingChange.rowsRemoved": "{count, plural, one {# Zeile entfernt} other {# Zeilen entfernt}}",
+  "copilot.notify.pendingChange.sheetsAdded":
+    "{count, plural, one {# Tabellenblatt hinzugefügt} other {# Tabellenblätter hinzugefügt}}",
+  "copilot.notify.pendingChange.sheetsDeleted":
+    "{count, plural, one {# Tabellenblatt entfernt} other {# Tabellenblätter entfernt}}",
+  "copilot.notify.pendingChange.slidesAdded": "{count, plural, one {# Folie hinzugefügt} other {# Folien hinzugefügt}}",
+  "copilot.notify.pendingChange.slidesChanged": "{count, plural, one {# Folie geändert} other {# Folien geändert}}",
+  "copilot.notify.pendingChange.slidesRemoved": "{count, plural, one {# Folie entfernt} other {# Folien entfernt}}",
+  "copilot.notify.pendingChange.tablesDeleted": "{count, plural, one {# Tabelle entfernt} other {# Tabellen entfernt}}",
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body":
     "Diese reine Kartenbestätigung wurde für eine manuelle Stichprobenprüfung ausgewählt.",
@@ -344,25 +351,25 @@ export default {
   "copilot.output.unverified":
     "Ein Entwurf wurde gespeichert. Ich habe das Limit erreicht, bevor ich alle gewünschten Änderungen prüfen konnte.",
   "copilot.policy.asks":
-    "{effect, select, external {Das reicht über den Arbeitsbereich hinaus. } destructive {Das lässt sich nicht rückgängig machen. } other {}}Der Agent fragt zuerst. {basis}",
+    "{effect, select, external {Das geht über den Arbeitsbereich hinaus. } destructive {Das lässt sich nicht rückgängig machen. } other {}}Der Agent fragt zuerst. {basis}",
   "copilot.policy.basis":
     "„{rule}“ steht auf „{value}“. Festgelegt durch: {level}{locked, select, yes { (gesperrt)} other {}}.",
   "copilot.policy.explains":
     "{decision, select, allowed {Der Agent darf dies verwenden.} ask {Der Agent fragt zuerst die Person, für die er arbeitet.} other {Der Agent darf dies nicht verwenden.}} {basis}",
   "copilot.policy.forbidden": "{level} untersagt dies.",
-  "copilot.policy.forbids": "Die Regeln des Agenten verbieten dies. {basis} Versuche es nicht erneut.",
-  "copilot.policy.group": "eine Gruppe",
-  "copilot.policy.invalid": "Wähle für {key} einen dieser Werte: {options}.",
+  "copilot.policy.forbids": "Die Regeln des Agenten verbieten dies. {basis} Versuchen Sie es nicht erneut.",
+  "copilot.policy.group": "Eine Gruppe",
+  "copilot.policy.invalid": "Wählen Sie für {key} einen dieser Werte: {options}.",
   "copilot.policy.level.default": "Die Standardeinstellung des Arbeitsbereichs",
   "copilot.policy.level.deployment": "Die Bereitstellung",
   "copilot.policy.level.group": "Die Gruppe „{groups}“",
   "copilot.policy.level.organization": "Die Organisation",
   "copilot.policy.level.person": "Die persönliche Einstellung",
   "copilot.policy.limit": "{level} erlaubt höchstens „{value}“.",
-  "copilot.policy.locked": "Gesperrt durch {level}: {reason}",
+  "copilot.policy.locked": "Gesperrt durch: {level} – {reason}",
   "copilot.policy.refused": "Für diesen Agenten kann {key} nicht auf {value} gesetzt werden. {reason}",
   "copilot.policy.refuses":
-    "{what, select, appointing {Agenten dürfen hier nicht mit dieser Rolle beauftragt werden.} hearing {Agenten dürfen hier Besprechungen nicht mithören.} guests {Agenten dürfen Besprechungen nicht mithören, solange Gäste dabei sind.} managed {Agenten in Spaces dürfen hier nicht im verwalteten Modus arbeiten.} other {Agenten der Organisation dürfen hier nicht in Spaces eingesetzt werden.}} {basis}",
+    "{what, select, appointing {Agenten dürfen hier nicht mit dieser Rolle beauftragt werden.} hearing {Agenten dürfen hier Besprechungen nicht mithören.} guests {Agenten dürfen Besprechungen nicht mithören, solange Gäste anwesend sind.} managed {Bereichsagenten dürfen hier nicht im verwalteten Modus arbeiten.} other {Organisationsagenten dürfen hier nicht in Bereichen eingesetzt werden.}} {basis}",
   "copilot.policy.unknown": "{key} ist keine Regel des Agenten.",
   "copilot.policy.value.ask": "Zuerst fragen",
   "copilot.policy.value.change": "Änderungen erlaubt",
@@ -376,11 +383,11 @@ export default {
   "copilot.research.contact": "Kontakt",
   "copilot.research.documents": "Der Dienst für den Dokumentzugriff ist nicht verfügbar.",
   "copilot.research.findings": "Ergebnisse",
-  "copilot.research.notFound": "Dieser Forschungsbericht wurde in Ihren Berichten nicht gefunden.",
-  "copilot.research.protected": "Geschützte Dateien können nicht für Forschungsberichte an Copilot gesendet werden.",
-  "copilot.research.question": "Geben Sie eine Forschungsfrage oder ein Thema ein.",
+  "copilot.research.notFound": "Dieser Recherchebericht wurde in Ihren Berichten nicht gefunden.",
+  "copilot.research.protected": "Geschützte Dateien können nicht für Rechercheberichte an Copilot gesendet werden.",
+  "copilot.research.question": "Geben Sie eine Recherchefrage oder ein Thema ein.",
   "copilot.research.sources": "Quellen",
-  "copilot.research.summary": "Forschungsbericht zu „{query}“.",
+  "copilot.research.summary": "Recherchebericht zu „{query}“.",
   "copilot.research.title": "Recherche: {query}",
   "copilot.research.via": "über {connection} · {operation} · Parameter {args}",
   "copilot.secretary.approved":
@@ -402,9 +409,9 @@ export default {
   "copilot.secretary.review": "Prüfen Sie Ihre vorbereitete Antwort.",
   "copilot.secretary.reviewMinutes":
     "Prüfen Sie, wer tatsächlich teilgenommen hat, und den genauen Wortlaut. Jede Person auf der Empfängerliste erhält eine Benachrichtigung im Arbeitsbereich.",
-  "copilot.secretary.shareMinutes": "Besprechungshöhepunkte an Teilnehmende senden",
+  "copilot.secretary.shareMinutes": "Wichtigste Punkte der Besprechung an Teilnehmende senden",
   "copilot.secretary.shorten":
-    "Die Antwort ist zu lang für die vollständige Anzeige zur Genehmigung. Kürzen Sie sie hier und wählen Sie erneut „Vor dem Senden prüfen“.",
+    "Die Antwort ist zu lang für die vollständige Anzeige zur Genehmigung. Kürzen Sie sie hier und wählen Sie vor dem Senden erneut „Prüfen“.",
   "copilot.secretary.unavailable": "Genehmigungsprotokolle nicht verfügbar",
   "copilot.secretary.unverified":
     "Es konnten keine erledigten Aufgaben oder genehmigten Anträge bestätigt werden. Ergänzen Sie belegte Ergebnisse und deren Quellen.",
@@ -416,7 +423,7 @@ export default {
   "copilot.skill.shared":
     "{owner} hat diese Fähigkeit für Sie freigegeben. Erstellen Sie eine eigene Kopie, um sie zu aktivieren.",
   "copilot.refusal.proactive":
-    "Ihr Agent darf nicht selbstständig arbeiten. Schalten Sie das ein, bevor Sie eine geplante Aktion einschalten.",
+    "Ihr Agent darf nicht selbstständig arbeiten. Aktivieren Sie dies zuerst, bevor Sie eine geplante Aktion einschalten.",
   "copilot.refusal.tool": "Ihr Agent darf eines dieser Werkzeuge nicht verwenden. {reason}",
   "copilot.refusal.memory": "Das Gedächtnis Ihres Agenten ist ausgeschaltet, daher behält er keine Notizen.",
   "copilot.notify.feedback.open": "KI-Feedback öffnen",
@@ -448,10 +455,11 @@ export default {
   "copilot.device.refused.task": "Diese Arbeit wird nicht mehr aufbewahrt.",
   "copilot.device.offline": "{device} ist offline. Öffnen Sie dort Open Workspace und versuchen Sie es erneut.",
   "copilot.review.capacity":
-    "Für {amount} mit höchstens {limit} pro Gruppe und {reserve} Gruppen als Reserve sind mindestens {minimum} Gruppen nötig. Neu berechnen?",
-  "copilot.review.equation": "Die Rechnung stimmt nicht. {left} {op} {right} = {value}. Neu berechnen?",
+    "Für {amount} mit höchstens {limit} pro Gruppe, einschließlich {reserve} als Reserve, liegt das Minimum bei {minimum}. Soll ich neu berechnen oder die Eingaben mit Ihnen prüfen?",
+  "copilot.review.equation":
+    "Die Rechnung stimmt nicht. {left} {op} {right} = {value}. Soll ich neu berechnen oder die Eingaben mit Ihnen prüfen?",
   "copilot.review.recalculate": "Mit {calculation} korrigieren",
-  "copilot.review.showInputs": "Zuerst Zahlen und Quellen anzeigen",
+  "copilot.review.showInputs": "Zuerst Eingaben und Quellen anzeigen",
   "copilot.review.file":
     "Eine genannte Datei ließ sich nicht prüfen. Können Sie eine lesbare Kopie teilen oder das weitere Vorgehen angeben?",
   "copilot.review.narrow":
@@ -463,7 +471,7 @@ export default {
   "copilot.device.removed": "{name} auf {device} ist nicht mehr verbunden.",
   "copilot.device.lost": "{device} war nicht mehr erreichbar, daher wurde {name} beendet.",
   "copilot.device.unserved":
-    "Der Arbeitsbereich wurde neu gestartet, daher wurde {name} beendet. Bitte frage noch einmal.",
+    "Der Arbeitsbereich wurde neu gestartet, daher wurde {name} beendet. Bitte fragen Sie erneut.",
   "copilot.device.ask.hand": "Diese Arbeit an {name} auf {device} übergeben? {title}",
   "copilot.device.ask.command": "{name} auf {device} möchte ausführen: {title}",
   "copilot.device.ask.outside":

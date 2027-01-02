@@ -16,7 +16,7 @@
       "description": "個人の連絡先とインポートしたアドレス帳を管理します。"
     },
     "ko-KR": {
-      "name": "연락처",
+      "name": "주소록",
       "description": "개인 연락처와 가져온 주소록을 관리합니다."
     },
     "de-DE": {
@@ -33,14 +33,14 @@
     },
     "pt-BR": {
       "name": "Contatos",
-      "description": "Gerencie seus contatos pessoais e os catálogos de endereços importados."
+      "description": "Contatos pessoais, incluindo catálogos de endereços importados."
     },
     "ar-SA": {
       "name": "جهات الاتصال",
-      "description": "أدِر جهات اتصالك الشخصية ودفاتر العناوين المستوردة."
+      "description": "جهات اتصالك الشخصية، بما في ذلك دفاتر العناوين المستوردة."
     },
     "zh-HK": {
-      "name": "聯絡人",
+      "name": "通訊錄",
       "description": "個人聯絡人，包括匯入的通訊錄。"
     },
     "ca-ES": {
@@ -73,7 +73,7 @@
     },
     "fa-IR": {
       "name": "مخاطبین",
-      "description": "مخاطبین شخصی، شامل دفترچه‌های نشانی واردشده."
+      "description": "مخاطبان شخصی، شامل دفترچه‌های نشانی درون‌ریزی‌شده."
     }
   },
   "requires": ["authorization"]

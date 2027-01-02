@@ -14,7 +14,7 @@ export default {
   "mail.gmail.manageAccounts": "Gestisci gli account Gmail su Google.",
   "mail.gmail.body":
     "Gmail non consente di cercare solo nel corpo del messaggio. Usa «Contiene le parole» per cercare in tutto il messaggio.",
-  "mail.imap.sharedMailboxes": "L’area di lavoro non può rilevare le caselle condivise tramite IMAP.",
+  "mail.imap.sharedMailboxes": "Lo spazio di lavoro non può rilevare le caselle condivise tramite IMAP.",
   "mail.imap.sendAs": "Il server SMTP stabilisce quali indirizzi mittente puoi usare.",
   "mail.imap.threadHistory":
     "IMAP legge i messaggi singolarmente e non può verificare se la conversazione ha già ricevuto una risposta.",
@@ -37,15 +37,15 @@ export default {
     "L’organizzazione non ha configurato l’applicazione presso {provider}. Un amministratore può farlo in Amministrazione › App › Posta.",
   "mail.accounts.disabled": "L’amministratore dell’organizzazione ha disattivato gli account di posta esterni.",
   "mail.accounts.imap":
-    "L’organizzazione non consente ancora alcun server IMAP. Un amministratore può indicarli in Amministrazione › App › Posta.",
-  "mail.accounts.providerDisabled": "L’organizzazione non consente di collegare caselle di posta qui.",
+    "L’organizzazione non consente ancora server IMAP. Un amministratore può indicarli in Amministrazione › App › Posta.",
+  "mail.accounts.providerDisabled": "L’organizzazione non consente di connettere caselle di posta qui.",
   "mail.accounts.secrets": "Questo server non conserva segreti cifrati.",
   "mail.delivery.gmail": "Gmail non indica cosa accade a un messaggio dopo averlo accettato.",
   "mail.delivery.imap":
     "SMTP conferma solo che il server ha accettato il messaggio, senza indicare cosa è avvenuto dopo.",
   "mail.delivery.microsoft": "Microsoft Graph non indica cosa accade a un messaggio dopo averlo accettato.",
   "mail.delivery.missingRecord":
-    "L’area di lavoro non ha registri di consegna per questo messaggio. È stato inviato altrove o è trascorso il periodo di conservazione dei registri dell’organizzazione.",
+    "Lo spazio di lavoro non ha registri di recapito per questo messaggio: non è stato inviato tramite lo spazio di lavoro oppure supera il periodo di conservazione dei registri dell’organizzazione.",
   "mail.gateway.connected": "Connessione a {host}:{port} ({security}) riuscita.",
   "mail.gateway.disabled": "Il gateway di posta in uscita è disattivato.",
   "mail.gateway.failed": "Impossibile stabilire una connessione SMTP al gateway configurato.",
@@ -76,14 +76,14 @@ export default {
     "Indirizzo del server di posta non impostato. Un amministratore può impostarlo in Amministrazione › App › Posta.",
   "mail.sync.arrival": "Hai ricevuto nuova posta.",
   "mail.welcome.guide": "Leggi la guida introduttiva",
-  "mail.welcome.hello": "Sono il tuo agente dell’area di lavoro.",
+  "mail.welcome.hello": "Sono il tuo Agente dello spazio di lavoro.",
   "mail.welcome.invite": "Invita un collega",
   "mail.welcome.people": "Trova i colleghi",
-  "mail.welcome.phone": "Apri l’area di lavoro sul telefono",
+  "mail.welcome.phone": "Apri lo spazio di lavoro sul telefono",
   "mail.welcome.subject": "Ti diamo il benvenuto in Open Workspace",
   "mail.welcome.work":
-    "Quando l’amministratore avrà collegato un modello, apri Agente per leggere un file caricato, organizzare la settimana o preparare un invito per il team.",
-  "mail.refusal.notConnected": "Non hai collegato la casella {address}.",
+    "Quando l’amministratore avrà connesso un modello, apri Agente per leggere un file caricato, organizzare la settimana o preparare un invito per il team.",
+  "mail.refusal.notConnected": "Non hai connesso la casella {address}.",
   "mail.refusal.gmailShared": "Gmail non elenca le caselle condivise con te. Inserisci l’indirizzo della casella.",
   "mail.refusal.mailbox": "Non hai accesso alla casella {address}.",
   "mail.refusal.draft": "Questo messaggio non è una bozza.",

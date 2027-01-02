@@ -15,11 +15,11 @@ export default {
     },
     "mail.external.outbound": {
       label: "寄送外部郵件",
-      description: "允許此寄件者將郵件寄至組織外部。",
+      description: "允許寄件者將郵件寄至組織外部。",
     },
     "mail.selfHosted": {
       label: "自架郵件服務",
-      description: "使用組織自有的原生郵件伺服器。關閉後工作區不會連線至此伺服器，成員仍可依政策連結外部信箱。",
+      description: "使用組織自有的原生郵件伺服器。關閉後工作區不會連線至此伺服器，成員仍可依政策連接外部信箱。",
     },
     "mail.native.mode": {
       label: "郵件伺服器",
@@ -51,7 +51,7 @@ export default {
     },
     "mail.sync.mode": {
       label: "同步模式",
-      description: "智慧同步會在背景檢查個人工作信箱。隨選同步只會在使用郵件時檢查。",
+      description: "智慧同步會在背景檢查個人工作信箱。視需要同步只會在使用郵件時檢查。",
       options: { smart: "智慧同步", onDemand: "視需要同步" },
     },
     "mail.sync.days": {
@@ -66,10 +66,10 @@ export default {
     "mail.externalAccounts.allowed": {
       label: "允許外部郵件帳戶",
       description:
-        "允許成員連結及同步個人外部信箱（Gmail、Microsoft 365 和 IMAP/SMTP）。關閉後，整個組織都無法新增外部連線，或讀取、同步及寄送外部郵件。",
+        "允許成員連接及同步個人外部信箱（Gmail、Microsoft 365 和 IMAP/SMTP）。關閉後，整個組織都無法新增外部連線，或讀取、同步及寄送外部郵件。",
     },
     "mail.connect.providers": {
-      label: "允許連結的信箱類型",
+      label: "允許連接的信箱類型",
       description:
         "可選 gmail（Gmail）、microsoft（Microsoft 365）或 imap（透過 IMAP 和 SMTP 連線）。前兩項還須在下方設定組織的應用程式。",
     },
@@ -111,7 +111,7 @@ export default {
     "mail.google.serviceAccount": {
       label: "委派信箱的 Google 服務帳戶金鑰",
       description:
-        "請提供服務帳戶的 JSON 金鑰。Google Workspace 管理員須在安全性設定的 API 控制項中為 https://www.googleapis.com/auth/gmail.modify 授予全網域委派。工作區會向 Google 確認 Gmail 委派已接受，再僅代表該使用者存取信箱。未設定時不提供委派信箱。加密儲存在伺服器上，不會出現在網頁或記錄中。",
+        "請提供服務帳戶的 JSON 金鑰。Google Workspace 管理員須在安全性設定的 API 控制項中為 https://www.googleapis.com/auth/gmail.modify 授予全網域委派。工作區會向 Google 確認使用者已接受 Gmail 委派，且僅代表該使用者存取信箱。未設定時不提供委派信箱。加密儲存在伺服器上，不會出現在網頁或記錄中。",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "可搜尋的 Microsoft 365 共用信箱",
@@ -181,7 +181,7 @@ export default {
     "mail.security.spamAction": {
       label: "垃圾郵件處理方式",
       description: "將標記的來信移到垃圾郵件匣、隔離或在投遞時拒收。",
-      options: { spam: "傳遞至「垃圾郵件」", quarantine: "隔離至「垃圾郵件」", reject: "拒收郵件" },
+      options: { spam: "傳遞至「垃圾郵件」", quarantine: "隔離", reject: "拒收郵件" },
     },
     "mail.security.virusScanEnabled": {
       label: "封鎖受感染的郵件和附件",
@@ -208,8 +208,8 @@ export default {
       description: "透過指定的 SMTP 轉送閘道寄送組織郵件。",
     },
     "mail.gateway.relayDomains": {
-      label: "透過 SMTP 轉送投遞的託管網域",
-      description: "OWS 郵件會透過外寄轉送服務投遞至完全相符的收件者網域，其他託管網域仍在本機投遞。",
+      label: "透過 SMTP 轉送投遞的代管網域",
+      description: "在 OWS 郵件中，發往這些網域的郵件會透過轉送投遞，其他代管網域仍在本機投遞。",
     },
     "mail.gateway.host": {
       label: "外寄閘道主機",
@@ -283,7 +283,7 @@ export default {
     },
     "mail.external.outbound": {
       label: "傳送外部電郵",
-      description: "允許此寄件者傳送電郵至機構以外。",
+      description: "允許寄件者傳送電郵至機構以外。",
     },
     "mail.selfHosted": {
       label: "自託管電郵服務",
@@ -320,7 +320,7 @@ export default {
     },
     "mail.sync.mode": {
       label: "同步模式",
-      description: "智能同步會在背景檢查個人工作郵箱。按需同步只會在使用電郵時檢查。",
+      description: "智能同步會在背景檢查個人工作郵箱。按需要同步只會在使用電郵時檢查。",
       options: { smart: "智能同步", onDemand: "按需要同步" },
     },
     "mail.sync.days": {
@@ -330,7 +330,7 @@ export default {
     },
     "mail.sync.background": {
       label: "關閉「郵件」時仍接收通知",
-      description: "關閉電郵後仍可收到新電郵通知，並依照個人通知偏好設定。",
+      description: "關閉「郵件」後仍可收到新電郵通知，並依照個人通知偏好設定。",
     },
     "mail.externalAccounts.allowed": {
       label: "允許外部電郵帳戶",
@@ -385,7 +385,7 @@ export default {
     "mail.microsoft.sharedMailboxes": {
       label: "可搜尋的 Microsoft 365 共用郵箱",
       description:
-        "輸入地址或「名稱 <地址>」。Microsoft Graph 不提供共用郵箱清單，工作區會以成員身分逐一查詢 Microsoft 365，只顯示有權開啟的郵箱。未列出的郵箱仍可用地址開啟。",
+        "輸入地址或「名稱 <地址>」。Microsoft Graph 不提供共用郵箱清單，工作區會以成員身份逐一查詢 Microsoft 365，只顯示有權開啟的郵箱。未列出的郵箱仍可用地址開啟。",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "IMAP 伺服器的 OAuth 登入地址",
@@ -441,7 +441,7 @@ export default {
     },
     "mail.security.spamFilterEnabled": {
       label: "篩選垃圾郵件",
-      description: "按機構的垃圾電郵門檻檢查來信，將標記的電郵移至垃圾電郵匣或隔離區。",
+      description: "按機構的垃圾郵件門檻檢查來信，將標記的電郵移至「垃圾郵件」資料夾或隔離區。",
     },
     "mail.security.spamThreshold": {
       label: "垃圾郵件門檻（1–20）",
@@ -449,8 +449,8 @@ export default {
     },
     "mail.security.spamAction": {
       label: "垃圾郵件處理方式",
-      description: "將標記的來信移至垃圾電郵匣、隔離或於投遞時拒收。",
-      options: { spam: "傳遞至「垃圾郵件」", quarantine: "隔離至「垃圾郵件」", reject: "拒收電郵" },
+      description: "將標記的來信移至「垃圾郵件」資料夾、隔離或於投遞時拒收。",
+      options: { spam: "傳遞至「垃圾郵件」", quarantine: "隔離", reject: "拒收電郵" },
     },
     "mail.security.virusScanEnabled": {
       label: "封鎖受感染的電郵及附件",
@@ -552,7 +552,7 @@ export default {
     },
     "mail.external.outbound": {
       label: "外部へのメール送信",
-      description: "この送信者に組織外へのメール送信を許可します。",
+      description: "送信者に組織外へのメール送信を許可します。",
     },
     "mail.selfHosted": {
       label: "セルフホストのメール",
@@ -562,13 +562,13 @@ export default {
     "mail.native.mode": {
       label: "メールサーバー",
       description:
-        "オフ、ワークスペースのホストでのデモドメイン openworkspace.test 専用ローカルテスト（ows add mail --test）、または Unix ソケット、HTTP、HTTPS 経由の open-workspace-mail への接続を選びます。",
+        "サービスをオフにするか、ワークスペースのホスト上でデモドメイン openworkspace.test 専用のローカルテストモード（ows add mail --test）を使うか、Unix ソケット、HTTP、または HTTPS 経由で open-workspace-mail に接続するかを選びます。",
       options: { off: "オフ", test: "ローカルテスト", connected: "メールサービスに接続" },
     },
     "mail.native.url": {
       label: "メールサーバーのアドレス",
       description:
-        "ワークスペースから open-workspace-mail に接続するアドレスです。例は unix:///var/run/open-workspace-mail.sock、テスト用の http://127.0.0.1:8026、クラスター内の https://mail-internal.example.com です。",
+        "ワークスペースから open-workspace-mail に接続するアドレスです（例: unix:///var/run/open-workspace-mail.sock、テスト用の http://127.0.0.1:8026、クラスター内の https://mail-internal.example.com）。",
     },
     "mail.native.secret": {
       label: "メールサーバーの内部シークレット",
@@ -614,7 +614,7 @@ export default {
     "mail.connect.providers": {
       label: "接続できるメールボックス",
       description:
-        "gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP) から選びます。最初の 2 つは以下で組織のアプリの設定も必要です。",
+        "gmail（Gmail）、microsoft（Microsoft 365）、imap（IMAP/SMTP）から選びます。最初の 2 つは、以下で組織のアプリを設定する必要もあります。",
     },
     "mail.connect.services": {
       label: "組織のメールサービス",
@@ -643,7 +643,7 @@ export default {
     "mail.microsoft.clientId": {
       label: "Microsoft アプリのクライアント ID",
       description:
-        "組織が Microsoft Entra に登録したアプリケーション（クライアント）ID です。委任されたアクセス許可 Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared, User.Read には管理者の同意が必要です。「管理コンソール › アプリ › メール」に表示されるリダイレクト URI を使用してください。",
+        "組織が Microsoft Entra に登録したアプリケーション（クライアント）ID です。委任されたアクセス許可 Mail.ReadWrite、Mail.Send、Mail.ReadWrite.Shared、Mail.Send.Shared、User.Read には管理者の同意が必要です。「管理コンソール › アプリ › メール」に表示されるリダイレクト URI を使用してください。",
     },
     "mail.microsoft.tenant": {
       label: "Microsoft テナント",
@@ -658,7 +658,7 @@ export default {
     "mail.google.serviceAccount": {
       label: "委任メールボックス用の Google サービスアカウントキー",
       description:
-        "サービスアカウントの JSON キーです。Google Workspace 管理者がセキュリティの API 制御で https://www.googleapis.com/auth/gmail.modify にドメイン全体の委任を許可する必要があります。Google に Gmail の委任の承認を確認し、本人に代わってのみアクセスします。未設定では委任メールボックスは使えません。サーバー上で暗号化して保存し、画面やログには表示しません。",
+        "サービスアカウントの JSON キーです。Google Workspace 管理者がセキュリティの API 制御で https://www.googleapis.com/auth/gmail.modify にドメイン全体の委任を許可する必要があります。ユーザーが Gmail の委任を承認済みであることを Google に確認し、そのユーザーの代理としてのみアクセスします。未設定の場合は委任メールボックスを利用できません。サーバー上で暗号化して保存し、画面やログには表示しません。",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "検索可能な Microsoft 365 共有メールボックス",
@@ -668,7 +668,7 @@ export default {
     "mail.imap.oauth.authorizeEndpoint": {
       label: "IMAP サーバーの OAuth ログインアドレス",
       description:
-        "組織の IMAP と SMTP の OAuth 2.0 認可エンドポイント（例 https://sso.example.com/oauth2/authorize）です。トークンのアドレスとクライアント ID を設定すると、アプリパスワードなしでここからログインし、サーバーでは OAUTHBEARER (RFC 7628) または XOAUTH2 を使います。HTTPS またはこのマシンのアドレスを使用します。",
+        "組織の IMAP と SMTP の OAuth 2.0 認可エンドポイント（例: https://sso.example.com/oauth2/authorize）です。トークンのアドレスとクライアント ID を設定すると、アプリパスワードなしでここからログインし、サーバーでは OAUTHBEARER (RFC 7628) または XOAUTH2 を使います。HTTPS またはこのマシンのアドレスを使用します。",
     },
     "mail.imap.oauth.tokenEndpoint": {
       label: "IMAP サーバーの OAuth トークンアドレス",
@@ -688,22 +688,22 @@ export default {
     "mail.imap.oauth.scope": {
       label: "IMAP サーバーの OAuth スコープ",
       description:
-        "IMAP と SMTP のトークン認証に必要なスコープをスペースで区切ります。例は Gmail (https://mail.google.com/), Exchange Online (https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access) です。更新トークンの明示的な要求が必要な場合は offline_access を含めます。",
+        "IMAP と SMTP のトークン認証に必要なスコープをスペースで区切って指定します（例: Gmail の場合は https://mail.google.com/、Exchange Online の場合は https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access）。更新トークンを明示的に要求する必要がある場合は offline_access を含めてください。",
     },
     "mail.google.region": {
       label: "Gmail のデータリージョン",
       description:
-        "「管理コンソール › アカウント › データ リージョン」で Gmail (Google Workspace) のメール保存先に該当するリージョンを指定します。空欄は未申告となり、保存先を制限するポリシーがある場合は接続できません。",
+        "「管理コンソール › アカウント › データリージョン」で Gmail (Google Workspace) のメール保存先に該当するリージョンを指定します。空欄は未申告となり、保存先を制限するポリシーがある場合は接続できません。",
     },
     "mail.microsoft.region": {
       label: "Microsoft 365 のデータリージョン",
       description:
-        "「管理コンソール › アカウント › データ リージョン」で Exchange Online (Microsoft 365) のメール保存先に該当するリージョンを指定します。空欄は未申告となり、保存先を制限するポリシーがある場合は接続できません。",
+        "「管理コンソール › アカウント › データリージョン」で Exchange Online (Microsoft 365) のメール保存先に該当するリージョンを指定します。空欄は未申告となり、保存先を制限するポリシーがある場合は接続できません。",
     },
     "mail.imap.region": {
       label: "IMAP のデータリージョン",
       description:
-        "「管理コンソール › アカウント › データ リージョン」で IMAP のメール保存先に該当するリージョンを指定します。空欄は未申告となり、保存先を制限するポリシーがある場合は接続できません。",
+        "「管理コンソール › アカウント › データリージョン」で IMAP のメール保存先に該当するリージョンを指定します。空欄は未申告となり、保存先を制限するポリシーがある場合は接続できません。",
     },
     "mail.delivery.retentionDays": {
       label: "配信記録の保存日数",
@@ -713,7 +713,7 @@ export default {
     "mail.imapEnabled": {
       label: "外部 IMAP クライアントを許可",
       description:
-        "外部 IMAP クライアント（Thunderbird、Apple Mail）で組織のメールボックスに接続できます。オフの場合はアクセスも認証情報の発行もできません。",
+        "外部 IMAP クライアント（Thunderbird、Apple Mail など）で組織のメールボックスに接続できます。オフにすると IMAP アクセスが禁止され、認証情報も発行されなくなります。",
     },
     "mail.popEnabled": {
       label: "外部 POP クライアントを許可",
@@ -742,7 +742,7 @@ export default {
     "mail.security.blockExecutableAttachments": {
       label: "実行可能な添付ファイルをブロック",
       description:
-        "送受信するメールで実行可能な拡張子（.exe, .bat, .cmd, .scr, .pif, .com, .vbs）の添付ファイルをブロックします。",
+        "送受信するメールで実行可能な拡張子（.exe、.bat、.cmd、.scr、.pif、.com、.vbs）の添付ファイルをブロックします。",
     },
     "mail.legalSignature": {
       label: "必須の法的通知",
@@ -770,7 +770,7 @@ export default {
     },
     "mail.gateway.host": {
       label: "送信ゲートウェイのホスト",
-      description: "組織の SMTP リレーゲートウェイのホスト名です。例は smtp-relay.example.com です。",
+      description: "組織の SMTP リレーゲートウェイのホスト名です（例: smtp-relay.example.com）。",
     },
     "mail.gateway.port": {
       label: "送信ゲートウェイのポート",
@@ -793,7 +793,7 @@ export default {
     "mail.gateway.from": {
       label: "送信ゲートウェイの送信元アドレス",
       description:
-        "外部への中継時に MAIL FROM と From に使用する確認済みアドレス（例 no-reply@example.com）です。空欄の場合は各メールボックスのアドレスを維持します。",
+        "外部への中継時に MAIL FROM と From に使用する確認済みアドレス（例: no-reply@example.com）です。空欄の場合は各メールボックスのアドレスを維持します。",
     },
     "mail.gateway.fromName": {
       label: "送信ゲートウェイの送信者名",
@@ -845,17 +845,17 @@ export default {
     },
     "mail.external.outbound": {
       label: "외부 메일 발송",
-      description: "이 발신자가 조직 외부로 메일을 보내도록 허용합니다.",
+      description: "발신자가 조직 외부로 메일을 보낼 수 있도록 허용합니다.",
     },
     "mail.selfHosted": {
       label: "자체 호스팅 메일",
       description:
-        "조직 자체 메일 서버를 사용합니다. 끄면 워크스페이스는 이 서버에 연결하지 않으며 구성원은 정책에 따라 외부 사서함을 계속 연결할 수 있습니다.",
+        "조직의 기본 메일 서버를 사용합니다. 끄면 워크스페이스가 이 서버에 연결하지 않으며, 구성원은 정책에 따라 외부 메일함을 계속 연결할 수 있습니다.",
     },
     "mail.native.mode": {
       label: "메일 서버",
       description:
-        "끄거나 워크스페이스 호스트에서 데모 도메인 openworkspace.test 전용 로컬 테스트(ows add mail --test)를 실행하거나 Unix 소켓, HTTP 또는 HTTPS로 open-workspace-mail에 연결합니다.",
+        "서비스를 끄거나 워크스페이스 호스트에서 openworkspace.test 데모 도메인 전용 로컬 테스트 모드(ows add mail --test)를 사용하거나 Unix 소켓, HTTP 또는 HTTPS로 open-workspace-mail에 연결할 수 있습니다.",
       options: { off: "사용 안 함", test: "로컬 테스트", connected: "메일 서비스에 연결" },
     },
     "mail.native.url": {
@@ -866,17 +866,17 @@ export default {
     "mail.native.secret": {
       label: "메일 서버 내부 보안 비밀",
       description:
-        "open-workspace-mail 내부 API 호출에 쓰는 공유 Bearer 비밀 값입니다. 서버에 암호화해 저장하며 페이지나 로그에 노출하지 않습니다.",
+        "open-workspace-mail 내부 API 호출에 사용하는 공유 Bearer 보안 비밀입니다. 서버에 암호화해 저장하며 페이지나 로그에 노출하지 않습니다.",
     },
     "mail.import.personal": {
       label: "구성원의 본인 메일 가져오기 허용",
       description:
-        "구성원이 원본 계정에 로그인해 조직이 할당한 개인 사서함으로 메일을 복사할 수 있습니다. IMAP 서버 허용 목록과 데이터 저장 위치 정책은 계속 적용됩니다.",
+        "구성원이 원본 메일함에 로그인해 조직에서 할당한 개인 메일함으로 메일을 복사할 수 있습니다. IMAP 서버 허용 목록과 데이터 저장 위치 정책은 계속 적용됩니다.",
     },
     "mail.import.url": {
       label: "전용 메일 가져오기 작업자",
       description:
-        "이 배포에서 신뢰하는 메일 이전 작업자입니다. 실행 시 워크스페이스가 사서함 인증 정보를 전달합니다. 루프백이 아니면 HTTPS가 필요합니다.",
+        "이 배포에서 신뢰하는 메일 이전 작업자입니다. 실행 시 워크스페이스가 메일함 인증 정보를 전달합니다. 루프백 주소가 아니면 HTTPS가 필요합니다.",
     },
     "mail.import.secret": {
       label: "메일 가져오기 작업자 인증 정보",
@@ -886,7 +886,7 @@ export default {
     "mail.sync.mode": {
       label: "동기화 모드",
       description:
-        "스마트 동기화는 개인 업무용 받은편지함을 백그라운드에서 확인합니다. 주문형은 메일 사용 중에만 확인합니다.",
+        "스마트 동기화는 직원이 연결한 업무용 메일함을 백그라운드에서 확인합니다. ‘필요할 때’는 메일을 사용하는 동안에만 확인합니다.",
       options: { smart: "스마트 동기화", onDemand: "필요할 때" },
     },
     "mail.sync.days": {
@@ -896,21 +896,21 @@ export default {
     },
     "mail.sync.background": {
       label: "메일이 닫혀 있을 때도 알림 받기",
-      description: "메일을 닫은 후에도 개인 알림 설정에 따라 새 메일을 알립니다.",
+      description: "메일을 닫은 후에도 개인 알림 설정에 따라 새 메일 알림을 받습니다.",
     },
     "mail.externalAccounts.allowed": {
       label: "외부 메일 계정 허용",
       description:
-        "개인 외부 사서함(Gmail, Microsoft 365, IMAP/SMTP)의 연결과 동기화를 허용합니다. 끄면 조직 전체에서 새 외부 연결과 외부 메일 읽기, 동기화, 전송이 차단됩니다.",
+        "개인 외부 메일함(Gmail, Microsoft 365, IMAP/SMTP)의 연결과 동기화를 허용합니다. 끄면 조직 전체에서 새 외부 연결과 외부 메일 읽기, 동기화, 전송이 차단됩니다.",
     },
     "mail.connect.providers": {
-      label: "연결 가능한 사서함",
+      label: "연결 가능한 메일함",
       description:
         "gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP) 중에서 선택합니다. 앞의 두 서비스는 아래에서 조직 앱도 설정해야 합니다.",
     },
     "mail.connect.services": {
       label: "조직 메일 서비스",
-      description: "메일 서비스에서 도메인 할당, 이용 가능한 부서와 구성원, 기본 사서함을 관리합니다.",
+      description: "메일 서비스에서 도메인 할당, 이용 가능한 부서와 구성원, 기본 메일함을 관리합니다.",
     },
     "mail.imap.preset": {
       label: "추천 메일 서버",
@@ -946,23 +946,23 @@ export default {
       description: "이 앱의 클라이언트 보안 비밀입니다. 서버에 암호화해 저장하며 페이지나 로그에 노출하지 않습니다.",
     },
     "mail.google.serviceAccount": {
-      label: "위임된 사서함용 Google 서비스 계정 키",
+      label: "위임된 메일함용 Google 서비스 계정 키",
       description:
-        "서비스 계정의 JSON 키입니다. Google Workspace 관리자가 보안의 API 제어에서 https://www.googleapis.com/auth/gmail.modify 범위에 도메인 전체 위임을 허용해야 합니다. Google에 Gmail 위임 수락 여부를 확인한 뒤 해당 사용자만 대신해 사서함에 접근합니다. 키가 없으면 위임 사서함을 사용할 수 없습니다. 서버에 암호화해 저장하며 페이지나 로그에 노출하지 않습니다.",
+        "서비스 계정의 JSON 키입니다. Google Workspace 관리자가 보안의 API 제어에서 https://www.googleapis.com/auth/gmail.modify 범위에 도메인 전체 위임을 허용해야 합니다. Google에서 Gmail 위임 수락 여부를 확인한 뒤 해당 사용자를 대신해 위임 메일함에 접근합니다. 설정하지 않으면 위임 메일함을 사용할 수 없습니다. 서버에 암호화해 저장하며 페이지나 로그에 노출하지 않습니다.",
     },
     "mail.microsoft.sharedMailboxes": {
-      label: "검색 가능한 Microsoft 365 공유 사서함",
+      label: "검색 가능한 Microsoft 365 공유 메일함",
       description:
-        "주소 또는 이름 <주소>를 입력하세요. Microsoft Graph에서 공유 사서함 목록을 제공하지 않아 구성원 계정으로 Microsoft 365에 각각 조회하고 열 수 있는 사서함만 표시합니다. 목록에 없어도 주소로 열 수 있습니다.",
+        "주소 또는 ‘이름 <주소>’ 형식으로 입력하세요. Microsoft Graph에서 공유 메일함 목록을 제공하지 않으므로 구성원의 계정으로 각각 조회하여 열 수 있는 메일함만 표시합니다. 목록에 없어도 주소로 열 수 있습니다.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "IMAP 서버 OAuth 로그인 주소",
       description:
-        "조직의 IMAP 및 SMTP 서버용 OAuth 2.0 승인 엔드포인트(예: https://sso.example.com/oauth2/authorize)입니다. 토큰 주소와 클라이언트 ID를 설정하면 앱 비밀번호 없이 여기서 로그인하고 서버에는 OAUTHBEARER (RFC 7628) 또는 XOAUTH2로 로그인합니다. HTTPS 또는 이 컴퓨터의 주소를 사용하세요.",
+        "조직의 IMAP 및 SMTP 서버용 OAuth 2.0 승인 엔드포인트(예: https://sso.example.com/oauth2/authorize)입니다. 토큰 주소와 클라이언트 ID를 설정하면 앱 비밀번호 없이 여기서 로그인하고, 서버 인증에는 OAUTHBEARER(RFC 7628) 또는 XOAUTH2를 사용합니다. HTTPS 또는 로컬 주소를 사용하세요.",
     },
     "mail.imap.oauth.tokenEndpoint": {
       label: "IMAP 서버 OAuth 토큰 주소",
-      description: "같은 승인 서버의 OAuth 2.0 토큰 엔드포인트입니다. HTTPS 또는 이 컴퓨터의 주소를 사용하세요.",
+      description: "같은 승인 서버의 OAuth 2.0 토큰 엔드포인트입니다. HTTPS 또는 로컬 주소를 사용하세요.",
     },
     "mail.imap.oauth.clientId": {
       label: "IMAP 서버 OAuth 클라이언트 ID",
@@ -982,17 +982,17 @@ export default {
     "mail.google.region": {
       label: "Gmail 데이터 리전",
       description:
-        "관리 콘솔 › 계정 › 데이터 리전에서 Gmail (Google Workspace) 메일을 저장하는 리전을 지정하세요. 비워 두면 미신고로 간주되어 저장 위치 제한 정책이 있을 때 연결이 차단됩니다.",
+        "관리 콘솔 › 계정 › 데이터 리전에서 Gmail (Google Workspace) 메일을 저장하는 리전을 지정하세요. 비워 두면 지정되지 않은 것으로 간주되어 저장 위치 제한 정책이 있을 때 연결이 차단됩니다.",
     },
     "mail.microsoft.region": {
       label: "Microsoft 365 데이터 리전",
       description:
-        "관리 콘솔 › 계정 › 데이터 리전에서 Exchange Online (Microsoft 365) 메일을 저장하는 리전을 지정하세요. 비워 두면 미신고로 간주되어 저장 위치 제한 정책이 있을 때 연결이 차단됩니다.",
+        "관리 콘솔 › 계정 › 데이터 리전에서 Exchange Online(Microsoft 365) 메일을 저장하는 리전을 지정하세요. 비워 두면 지정되지 않은 것으로 간주되어 저장 위치 제한 정책이 있을 때 연결이 차단됩니다.",
     },
     "mail.imap.region": {
       label: "IMAP 데이터 리전",
       description:
-        "관리 콘솔 › 계정 › 데이터 리전에서 IMAP 메일을 저장하는 리전을 지정하세요. 비워 두면 미신고로 간주되어 저장 위치 제한 정책이 있을 때 연결이 차단됩니다.",
+        "관리 콘솔 › 계정 › 데이터 리전에서 IMAP 메일을 저장하는 리전을 지정하세요. 비워 두면 지정되지 않은 것으로 간주되어 저장 위치 제한 정책이 있을 때 연결이 차단됩니다.",
     },
     "mail.delivery.retentionDays": {
       label: "배달 기록 보관 일수",
@@ -1002,16 +1002,16 @@ export default {
     "mail.imapEnabled": {
       label: "외부 IMAP 클라이언트 허용",
       description:
-        "외부 IMAP 클라이언트(Thunderbird, Apple Mail)로 조직 사서함에 접근할 수 있습니다. 끄면 접근과 인증 정보 발급을 차단합니다.",
+        "외부 IMAP 클라이언트(Thunderbird, Apple Mail 등)로 조직 메일함에 접근할 수 있습니다. 끄면 접근과 인증 정보 발급을 차단합니다.",
     },
     "mail.popEnabled": {
       label: "외부 POP 클라이언트 허용",
       description:
-        "외부 POP3 클라이언트로 조직 사서함에 접근할 수 있습니다. 기본적으로 꺼져 있습니다. 끄면 접근과 인증 정보 발급을 차단합니다.",
+        "외부 POP3 클라이언트로 조직 메일함에 접근할 수 있습니다. 기본적으로 꺼져 있으며, 끄면 접근과 인증 정보 발급을 차단합니다.",
     },
     "mail.security.spamFilterEnabled": {
       label: "스팸 메일 필터링",
-      description: "조직의 스팸 기준에 따라 수신 메일을 검사하고 표시된 메일을 스팸함이나 격리함으로 옮깁니다.",
+      description: "조직의 스팸 기준에 따라 수신 메일을 검사하고 해당 메일을 스팸함이나 격리함으로 옮깁니다.",
     },
     "mail.security.spamThreshold": {
       label: "스팸 기준점(1~20)",
@@ -1020,7 +1020,7 @@ export default {
     "mail.security.spamAction": {
       label: "스팸 처리 방법",
       description: "스팸으로 표시된 수신 메일을 스팸함으로 옮기거나 격리하거나 배달 시 거부합니다.",
-      options: { spam: "스팸함으로 전송", quarantine: "스팸함에 격리", reject: "메일 거부" },
+      options: { spam: "스팸함으로 이동", quarantine: "격리", reject: "수신 거부" },
     },
     "mail.security.virusScanEnabled": {
       label: "감염된 메일 및 첨부파일 차단",
@@ -1081,7 +1081,7 @@ export default {
     "mail.gateway.from": {
       label: "발신 게이트웨이 발신자 주소",
       description:
-        "외부 메일 중계 시 MAIL FROM 및 From에 쓰는 확인된 주소입니다(예: no-reply@example.com). 비우면 각 사서함의 주소를 유지합니다.",
+        "게이트웨이를 통한 외부 메일 발송 시 MAIL FROM 및 From에 사용할 확인된 발신 주소입니다(예: no-reply@example.com). 비워 두면 각 메일함의 주소를 유지합니다.",
     },
     "mail.gateway.fromName": {
       label: "발신 게이트웨이 발신자 이름",
@@ -1122,48 +1122,48 @@ export default {
     "mail.external.inbound": {
       label: "Courrier externe entrant",
       description:
-        "Autorisez uniquement le courrier interne, les réponses aux messages envoyés, certains domaines ou tous les expéditeurs externes.",
+        "Autorisez uniquement le courrier interne, les réponses aux messages envoyés, certains domaines ou tous les messages externes.",
       options: {
         internal: "Interne uniquement",
         replies: "Réponses uniquement",
-        domains: "Domaines sélectionnés",
+        domains: "Domaines spécifiés",
         all: "Tous les expéditeurs",
       },
     },
     "mail.external.domains": {
       label: "Domaines d’expéditeurs autorisés",
       description:
-        "Si vous sélectionnez des domaines, celui de l’expéditeur doit correspondre exactement à un domaine de la liste.",
+        "Si vous sélectionnez des domaines spécifiques, le domaine de l’expéditeur doit correspondre exactement à un domaine de la liste.",
     },
     "mail.external.outbound": {
       label: "Envoi de courrier externe",
-      description: "Autorisez cet expéditeur à écrire à l’extérieur de l’organisation.",
+      description: "Autorise les expéditeurs à envoyer des messages à l’extérieur de l’organisation.",
     },
     "mail.selfHosted": {
       label: "Messagerie auto-hébergée",
       description:
-        "Utilise le serveur de messagerie natif de l’organisation. Si désactivé, l’espace ne s’y connecte pas. Les membres peuvent toujours associer des boîtes externes selon les règles en vigueur.",
+        "Utilise le serveur de messagerie natif de l’organisation. Si cette option est désactivée, l’espace de travail ne s’y connecte pas. Les membres peuvent toujours associer des boîtes externes selon les règles en vigueur.",
     },
     "mail.native.mode": {
       label: "Serveur de messagerie",
       description:
-        "Désactivez le service, testez sur l’hôte de l’espace uniquement pour le domaine de démonstration openworkspace.test (ows add mail --test) ou connectez open-workspace-mail via un socket Unix, HTTP ou HTTPS.",
+        "Désactivez le service, utilisez le mode de test local sur l’hôte de l’espace de travail uniquement pour le domaine de démonstration openworkspace.test (ows add mail --test), ou connectez open-workspace-mail via un socket Unix, HTTP ou HTTPS.",
       options: { off: "Désactivé", test: "Test local", connected: "Connexion au service de messagerie" },
     },
     "mail.native.url": {
       label: "Adresse du serveur de messagerie",
       description:
-        "Adresse d’accès de l’espace à open-workspace-mail, par exemple unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 en test ou https://mail-internal.example.com en grappe.",
+        "Adresse permettant à l’espace de travail d’accéder à open-workspace-mail, par exemple unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 pour les tests ou https://mail-internal.example.com en cluster.",
     },
     "mail.native.secret": {
       label: "Secret interne du serveur de messagerie",
       description:
-        "Secret Bearer partagé pour les appels à l’API interne de open-workspace-mail. Le serveur chiffre cette valeur sans jamais l’afficher sur la page ni dans les journaux.",
+        "Secret Bearer partagé pour les appels à l’API interne d’open-workspace-mail. Le serveur chiffre cette valeur sans jamais l’afficher sur la page ni dans les journaux.",
     },
     "mail.import.personal": {
       label: "Autoriser les membres à importer leur courrier",
       description:
-        "Les membres peuvent se connecter à la boîte source et copier les messages dans leur boîte personnelle attribuée par l’organisation. Les restrictions de serveurs IMAP et de résidence des données restent applicables.",
+        "Les membres peuvent se connecter à la boîte source et copier les messages dans leur boîte personnelle attribuée par l’organisation. Les restrictions liées aux serveurs IMAP autorisés et à la résidence des données restent applicables.",
     },
     "mail.import.url": {
       label: "Service privé d’importation du courrier",
@@ -1173,29 +1173,29 @@ export default {
     "mail.import.secret": {
       label: "Identifiant du service d’importation du courrier",
       description:
-        "Identifiant partagé avec le service privé d’importation pour tout le déploiement, chiffré sur le serveur de l’espace.",
+        "Identifiant partagé avec le service privé d’importation pour tout le déploiement, chiffré sur le serveur de l’espace de travail.",
     },
     "mail.sync.mode": {
       label: "Mode de synchronisation",
       description:
-        "La synchronisation intelligente vérifie les boîtes professionnelles personnelles en arrière-plan. À la demande, elle ne vérifie que lorsque la messagerie est ouverte.",
+        "La synchronisation intelligente vérifie en arrière-plan les boîtes professionnelles connectées par les membres. En mode « À la demande », la vérification n’a lieu que lorsque la Messagerie est ouverte.",
       options: { smart: "Synchronisation intelligente", onDemand: "À la demande" },
     },
     "mail.sync.days": {
       label: "Mettre en cache les e-mails récents",
       description:
-        "Seuls les résumés récents et les messages ouverts sont conservés dans le cache mémoire limité. Les anciens messages restent recherchables.",
+        "Seuls les résumés récents et les messages ouverts sont conservés dans un cache mémoire limité. Les messages plus anciens restent accessibles via la recherche.",
       options: { "7": "7 jours", "30": "30 jours", "90": "90 jours" },
     },
     "mail.sync.background": {
       label: "Recevoir des notifications quand la Messagerie est fermée",
       description:
-        "Signale les nouveaux messages même lorsque la messagerie est fermée, selon les préférences de chaque membre.",
+        "Signale les nouveaux messages même lorsque la Messagerie est fermée, selon les préférences de chaque membre.",
     },
     "mail.externalAccounts.allowed": {
       label: "Autoriser les comptes de messagerie externes",
       description:
-        "Autorise la connexion et la synchronisation des boîtes externes personnelles (Gmail, Microsoft 365 et IMAP/SMTP). Si désactivé, toute l’organisation perd la possibilité de créer des connexions externes, de lire, de synchroniser et d’envoyer du courrier externe.",
+        "Autorise la connexion et la synchronisation des boîtes externes personnelles (Gmail, Microsoft 365 et IMAP/SMTP). Si cette option est désactivée, personne dans l’organisation ne peut créer de connexion externe, ni lire, synchroniser ou envoyer de courrier externe.",
     },
     "mail.connect.providers": {
       label: "Boîtes aux lettres autorisées",
@@ -1215,7 +1215,7 @@ export default {
     "mail.imap.servers": {
       label: "Serveurs IMAP et SMTP autorisés",
       description:
-        "Indiquez un hôte IMAP et SMTP (imap.example.com) ou tout un domaine (*.example.com). La liste est vide par défaut. Les serveurs absents sont refusés.",
+        "Indiquez un hôte IMAP et SMTP (imap.example.com) ou un domaine complet (*.example.com). La liste est vide par défaut ; tout serveur absent de la liste est refusé.",
     },
     "mail.google.clientId": {
       label: "ID client de l’application Google",
@@ -1230,7 +1230,7 @@ export default {
     "mail.microsoft.clientId": {
       label: "ID client de l’application Microsoft",
       description:
-        "ID d’application (client) enregistré par l’organisation dans Microsoft Entra. Un administrateur doit approuver les autorisations déléguées Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared, User.Read. Utilisez l’URI de redirection affiché dans « Console d’administration › Applications › Messagerie ».",
+        "ID d’application (client) enregistré par l’organisation dans Microsoft Entra. Un administrateur doit approuver les autorisations déléguées Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared et User.Read. Utilisez l’URI de redirection affiché dans « Console d’administration › Applications › Messagerie ».",
     },
     "mail.microsoft.tenant": {
       label: "Locataire Microsoft",
@@ -1245,12 +1245,12 @@ export default {
     "mail.google.serviceAccount": {
       label: "Clé du compte de service Google pour les boîtes déléguées",
       description:
-        "Clé JSON du compte de service auquel les administrateurs Google Workspace ont délégué https://www.googleapis.com/auth/gmail.modify à l’échelle du domaine dans Sécurité › Commandes des API. L’espace vérifie auprès de Google que la délégation Gmail est acceptée et agit uniquement pour la personne concernée. Sans clé, aucune boîte déléguée n’est proposée. Le serveur chiffre cette valeur sans jamais l’afficher sur la page ni dans les journaux.",
+        "Clé JSON du compte de service auquel les administrateurs Google Workspace ont délégué https://www.googleapis.com/auth/gmail.modify à l’échelle du domaine dans Sécurité › Contrôle des API. L’espace de travail vérifie auprès de Google que la délégation Gmail est acceptée et agit uniquement pour la personne concernée. Sans clé, aucune boîte déléguée n’est proposée. Le serveur chiffre cette valeur sans jamais l’afficher sur la page ni dans les journaux.",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "Boîtes partagées Microsoft 365 visibles dans la recherche",
       description:
-        "Indiquez l’adresse ou Nom <adresse>. Microsoft Graph ne listant pas les boîtes partagées, l’espace interroge Microsoft 365 avec le compte du membre pour chacune et ne montre que celles accessibles. Les autres restent accessibles par adresse.",
+        "Indiquez une adresse ou « Nom <adresse> ». Microsoft Graph ne listant pas les boîtes partagées, l’espace de travail interroge Microsoft 365 avec le compte du membre pour chacune d’elles et n’affiche que celles auxquelles il a accès. Les autres peuvent toujours être ouvertes à l’aide de leur adresse.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "Adresse de connexion OAuth des serveurs IMAP",
@@ -1322,7 +1322,7 @@ export default {
       description: "Déplace les messages signalés dans les spams, les met en quarantaine ou les refuse à la livraison.",
       options: {
         spam: "Distribuer dans le dossier Spam",
-        quarantine: "Mettre en quarantaine dans le dossier Spam",
+        quarantine: "Mettre en quarantaine",
         reject: "Refuser le message",
       },
     },
@@ -1344,12 +1344,12 @@ export default {
     "mail.attachments.maxOutboundBytes": {
       label: "Taille maximale des pièces jointes du courrier sortant (octets)",
       description:
-        "Taille totale maximale des pièces jointes par message sortant. Par défaut 25 MB (26 214 400 octets), comme dans Google Workspace.",
+        "Taille totale maximale des pièces jointes par message sortant. Par défaut 25 Mo (26 214 400 octets), comme dans Google Workspace.",
     },
     "mail.attachments.maxInboundBytes": {
       label: "Taille maximale des pièces jointes du courrier entrant (octets)",
       description:
-        "Taille totale maximale des pièces jointes par message entrant. Par défaut 50 MB (52 428 800 octets), comme dans Google Workspace.",
+        "Taille totale maximale des pièces jointes par message entrant. Par défaut 50 Mo (52 428 800 octets), comme dans Google Workspace.",
     },
     "mail.gateway.enabled": {
       label: "Passerelle de courrier sortant de l’organisation",
@@ -1358,7 +1358,7 @@ export default {
     "mail.gateway.relayDomains": {
       label: "Domaines hébergés desservis par relais SMTP",
       description:
-        "La messagerie OWS utilise le relais sortant pour les domaines destinataires indiqués à l’identique. Les autres domaines hébergés conservent la distribution locale.",
+        "Dans la messagerie OWS, les e-mails adressés aux domaines répertoriés passent par le relais sortant. Les autres domaines hébergés conservent une distribution locale.",
     },
     "mail.gateway.host": {
       label: "Hôte de la passerelle sortante",
@@ -1452,17 +1452,17 @@ export default {
     },
     "mail.external.outbound": {
       label: "Externe E-Mails senden",
-      description: "Diesem Absender erlauben, E-Mails außerhalb der Organisation zu senden.",
+      description: "Absendern erlauben, E-Mails an Empfänger außerhalb der Organisation zu senden.",
     },
     "mail.selfHosted": {
       label: "Selbst gehosteter E-Mail-Dienst",
       description:
-        "Nutzt den eigenen Mailserver der Organisation. Ist die Option aus, verbindet sich der Arbeitsbereich nicht damit. Externe Postfächer bleiben gemäß Richtlinie nutzbar.",
+        "Nutzt den eigenen Mailserver der Organisation. Ist die Option deaktiviert, verbindet sich der Arbeitsbereich nicht mit ihm; Mitglieder können weiterhin gemäß Richtlinie externe Postfächer verbinden.",
     },
     "mail.native.mode": {
       label: "Mailserver",
       description:
-        "Ausschalten, auf dem Arbeitsbereichshost nur für die Demodomain openworkspace.test lokal testen (ows add mail --test) oder open-workspace-mail per Unix-Socket, HTTP oder HTTPS verbinden.",
+        "Dienst deaktivieren, auf dem Host des Arbeitsbereichs nur für die Demodomain openworkspace.test lokal testen (ows add mail --test) oder open-workspace-mail per Unix-Socket, HTTP oder HTTPS verbinden.",
       options: { off: "Aus", test: "Lokaler Test", connected: "Mit Maildienst verbinden" },
     },
     "mail.native.url": {
@@ -1488,24 +1488,24 @@ export default {
     "mail.import.secret": {
       label: "Zugangsdaten des E-Mail-Importdienstes",
       description:
-        "Installationsweit mit dem privaten Importdienst geteilte Zugangsdaten, verschlüsselt auf dem Arbeitsbereichsserver gespeichert.",
+        "Gemeinsame Zugangsdaten dieser Installation für den privaten Importdienst, verschlüsselt auf dem Server des Arbeitsbereichs gespeichert.",
     },
     "mail.sync.mode": {
       label: "Synchronisierungsmodus",
       description:
-        "Die intelligente Synchronisierung prüft persönliche Arbeitspostfächer im Hintergrund. Bei Bedarf werden sie nur während der E-Mail-Nutzung geprüft.",
+        "Die „Intelligente Synchronisierung“ prüft verbundene Arbeitspostfächer im Hintergrund. Im Modus „Bei Bedarf“ werden sie nur während der Nutzung von E-Mail geprüft.",
       options: { smart: "Intelligente Synchronisierung", onDemand: "Bei Bedarf" },
     },
     "mail.sync.days": {
       label: "Aktuelle E-Mails zwischenspeichern",
       description:
-        "Nur aktuelle Zusammenfassungen und geöffnete E-Mails kommen in den begrenzten Arbeitsspeicher-Cache. Ältere E-Mails bleiben durchsuchbar.",
+        "Nur aktuelle Zusammenfassungen und geöffnete E-Mails werden im begrenzten Arbeitsspeicher zwischengespeichert. Ältere E-Mails bleiben durchsuchbar.",
       options: { "7": "7 Tage", "30": "30 Tage", "90": "90 Tage" },
     },
     "mail.sync.background": {
       label: "Auch bei geschlossener E-Mail-App benachrichtigen",
       description:
-        "Auch bei geschlossener E-Mail-App gemäß persönlichen Einstellungen über neue Nachrichten informieren.",
+        "Benachrichtigt auch bei geschlossener E-Mail-App gemäß den persönlichen Einstellungen über neue Nachrichten.",
     },
     "mail.externalAccounts.allowed": {
       label: "Externe E-Mail-Konten zulassen",
@@ -1513,9 +1513,9 @@ export default {
         "Erlaubt Mitgliedern, eigene externe Postfächer (Gmail, Microsoft 365 und IMAP/SMTP) zu verbinden und zu synchronisieren. Andernfalls sind neue externe Verbindungen sowie Lesen, Synchronisieren und Senden über externe Postfächer organisationsweit gesperrt.",
     },
     "mail.connect.providers": {
-      label: "Verbindbare Postfächer",
+      label: "Zugelassene Postfachanbieter",
       description:
-        "Auswahl aus gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Für die ersten beiden ist unten auch die Anwendung der Organisation einzurichten.",
+        "Auswahl aus gmail (Gmail), microsoft (Microsoft 365) oder imap (IMAP/SMTP). Für die ersten beiden ist unten außerdem die Anwendung der Organisation einzurichten.",
     },
     "mail.connect.services": {
       label: "E-Mail-Dienste der Organisation",
@@ -1535,7 +1535,7 @@ export default {
     "mail.google.clientId": {
       label: "Client-ID der Google-App",
       description:
-        "OAuth-Client-ID der bei Google registrierten internen Webanwendung der Organisation. Intern erfordern eingeschränkte Gmail-Bereiche keine Prüfung. Nutzen Sie die Weiterleitungs-URI unter „Admin-Konsole › Apps › E-Mail“.",
+        "OAuth-Client-ID der bei Google registrierten internen Webanwendung der Organisation. Interne Anwendungen erfordern keine Überprüfung eingeschränkter Gmail-Berechtigungen. Nutzen Sie die Weiterleitungs-URI unter „Admin-Konsole › Apps › E-Mail“.",
     },
     "mail.google.clientSecret": {
       label: "Clientschlüssel der Google-App",
@@ -1545,12 +1545,12 @@ export default {
     "mail.microsoft.clientId": {
       label: "Client-ID der Microsoft-App",
       description:
-        "Anwendungs-ID (Client-ID) der Organisation in Microsoft Entra. Ein Administrator muss den delegierten Berechtigungen Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared, User.Read zustimmen. Nutzen Sie die Weiterleitungs-URI unter „Admin-Konsole › Apps › E-Mail“.",
+        "Anwendungs-ID (Client-ID) der Organisation in Microsoft Entra. Ein Administrator muss den delegierten Berechtigungen Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared und User.Read zustimmen. Nutzen Sie die Weiterleitungs-URI unter „Admin-Konsole › Apps › E-Mail“.",
     },
     "mail.microsoft.tenant": {
       label: "Microsoft-Mandant",
       description:
-        "ID oder Domäne des zugelassenen Microsoft Entra-Mandanten. Mit organizations sind alle Geschäftskonten zugelassen.",
+        "ID oder Domain des zugelassenen Mandanten in Microsoft Entra. Mit „organizations“ sind alle Geschäftskonten zugelassen.",
     },
     "mail.microsoft.clientSecret": {
       label: "Clientschlüssel der Microsoft-App",
@@ -1560,22 +1560,22 @@ export default {
     "mail.google.serviceAccount": {
       label: "Google-Dienstkontoschlüssel für delegierte Postfächer",
       description:
-        "JSON-Schlüssel des Dienstkontos mit domainweiter Delegierung für https://www.googleapis.com/auth/gmail.modify durch Google Workspace-Administratoren unter Sicherheit › API-Steuerung. Der Arbeitsbereich prüft bei Google, ob die Gmail-Delegierung angenommen wurde, und handelt nur für diese Person. Ohne Schlüssel sind delegierte Postfächer nicht verfügbar. Der Server speichert den Wert verschlüsselt und zeigt ihn weder auf der Seite noch im Protokoll an.",
+        "JSON-Schlüssel des Dienstkontos mit domainweiter Delegierung für https://www.googleapis.com/auth/gmail.modify, erteilt durch Google Workspace-Administratoren unter Sicherheit › API-Steuerung. Der Arbeitsbereich prüft bei Google, ob die Gmail-Delegierung angenommen wurde, und greift nur im Auftrag dieser Person auf delegierte Postfächer zu. Ohne Schlüssel sind delegierte Postfächer nicht verfügbar. Der Server speichert den Wert verschlüsselt und zeigt ihn weder auf der Seite noch im Protokoll an.",
     },
     "mail.microsoft.sharedMailboxes": {
-      label: "Auffindbare freigegebene Microsoft 365-Postfächer",
+      label: "Auffindbare freigegebene Microsoft-365-Postfächer",
       description:
-        "Adresse oder Name <Adresse> angeben. Da Microsoft Graph keine freigegebenen Postfächer auflistet, fragt der Arbeitsbereich jedes mit dem Mitgliedskonto bei Microsoft 365 ab und zeigt nur zugängliche an. Andere lassen sich per Adresse öffnen.",
+        "Adresse oder „Name <Adresse>“ angeben. Da Microsoft Graph keine freigegebenen Postfächer auflistet, fragt der Arbeitsbereich jedes einzeln über das Mitgliedskonto ab und zeigt nur die zugänglichen an. Andere lassen sich weiterhin per Adresse öffnen.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "OAuth-Anmeldeadresse der IMAP-Server",
       description:
-        "OAuth 2.0-Autorisierungsendpunkt der IMAP- und SMTP-Server, etwa https://sso.example.com/oauth2/authorize. Mit Tokenadresse und Client-ID melden sich Mitglieder dort ohne App-Passwort an. Die Server nutzen OAUTHBEARER (RFC 7628) oder XOAUTH2. HTTPS oder eine Adresse auf diesem Rechner verwenden.",
+        "Autorisierungsendpunkt für OAuth 2.0 der IMAP- und SMTP-Server, etwa https://sso.example.com/oauth2/authorize. Mit Tokenadresse und Client-ID melden sich Mitglieder dort ohne App-Passwort an. Die Server nutzen OAUTHBEARER (RFC 7628) oder XOAUTH2. HTTPS oder eine Adresse auf diesem Rechner verwenden.",
     },
     "mail.imap.oauth.tokenEndpoint": {
       label: "OAuth-Tokenadresse der IMAP-Server",
       description:
-        "OAuth 2.0-Tokenendpunkt desselben Autorisierungsservers. HTTPS oder eine Adresse auf diesem Rechner verwenden.",
+        "OAuth-2.0-Tokenendpunkt desselben Autorisierungsservers. HTTPS oder eine Adresse auf diesem Rechner verwenden.",
     },
     "mail.imap.oauth.clientId": {
       label: "OAuth-Client-ID der IMAP-Server",
@@ -1590,27 +1590,27 @@ export default {
     "mail.imap.oauth.scope": {
       label: "OAuth-Bereiche der IMAP-Server",
       description:
-        "Bereiche für die Tokenanmeldung an IMAP und SMTP durch Leerzeichen trennen, etwa Gmail (https://mail.google.com/), Exchange Online (https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access). Für die ausdrückliche Anforderung eines Aktualisierungstokens bei Bedarf offline_access ergänzen.",
+        "Bereiche für die Tokenanmeldung an IMAP und SMTP durch Leerzeichen trennen, etwa für Gmail (https://mail.google.com/) oder Exchange Online (https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access). Verlangt der Server ausdrücklich ein Aktualisierungstoken, fügen Sie offline_access hinzu.",
     },
     "mail.google.region": {
       label: "Datenregion für Gmail",
       description:
-        "Speicherregion der E-Mails für Gmail (Google Workspace) gemäß Admin-Konsole › Konto › Datenregionen. Ein leeres Feld lässt die Region offen. Bei beschränkter Datenresidenz ist dann keine Verbindung möglich.",
+        "Speicherregion der E-Mails für Gmail (Google Workspace) gemäß Admin-Konsole › Konto › Datenregionen. Bleibt das Feld leer, wird keine Region angegeben. Bei beschränkter Datenresidenz ist dann keine Verbindung möglich.",
     },
     "mail.microsoft.region": {
       label: "Datenregion für Microsoft 365",
       description:
-        "Speicherregion der E-Mails für Exchange Online (Microsoft 365) gemäß Admin-Konsole › Konto › Datenregionen. Ein leeres Feld lässt die Region offen. Bei beschränkter Datenresidenz ist dann keine Verbindung möglich.",
+        "Speicherregion der E-Mails für Exchange Online (Microsoft 365) gemäß Admin-Konsole › Konto › Datenregionen. Bleibt das Feld leer, wird keine Region angegeben. Bei beschränkter Datenresidenz ist dann keine Verbindung möglich.",
     },
     "mail.imap.region": {
       label: "Datenregion für IMAP",
       description:
-        "Speicherregion der E-Mails für IMAP gemäß Admin-Konsole › Konto › Datenregionen. Ein leeres Feld lässt die Region offen. Bei beschränkter Datenresidenz ist dann keine Verbindung möglich.",
+        "Speicherregion der E-Mails für IMAP gemäß Admin-Konsole › Konto › Datenregionen. Bleibt das Feld leer, wird keine Region angegeben. Bei beschränkter Datenresidenz ist dann keine Verbindung möglich.",
     },
     "mail.delivery.retentionDays": {
       label: "Aufbewahrungsdauer für Zustellprotokolle",
       description:
-        "Zustellergebnis des Organisationsservers je Empfänger für 7 Tage bis 2 Jahre speichern, standardmäßig 90 Tage. Ohne Betreff, Text oder Anhänge. Nach Ablauf zusammen mit dem Sendeprotokoll gelöscht.",
+        "Zustellergebnis des Organisationsservers je Empfänger für 7 Tage bis 2 Jahre speichern, standardmäßig 90 Tage. Ohne Betreff, Text oder Anhänge. Nach Ablauf werden die Protokolle zusammen mit dem Sendeprotokoll gelöscht.",
     },
     "mail.imapEnabled": {
       label: "Externe IMAP-Clients zulassen",
@@ -1635,7 +1635,11 @@ export default {
       label: "Aktion bei Spam",
       description:
         "Markierte Nachrichten in den Spamordner verschieben, in Quarantäne stellen oder bei Zustellung ablehnen.",
-      options: { spam: "Im Spamordner zustellen", quarantine: "Im Spamordner isolieren", reject: "Nachricht ablehnen" },
+      options: {
+        spam: "In den Spamordner verschieben",
+        quarantine: "In Quarantäne stellen",
+        reject: "Nachricht ablehnen",
+      },
     },
     "mail.security.virusScanEnabled": {
       label: "Infizierte E-Mails und Anhänge blockieren",
@@ -1669,7 +1673,7 @@ export default {
     "mail.gateway.relayDomains": {
       label: "Gehostete Domains mit Zustellung per SMTP-Relay",
       description:
-        "OWS-Mail nutzt bei exakt übereinstimmender Empfängerdomain das Ausgangsrelay. Andere gehostete Domains behalten die lokale Zustellung.",
+        "Bei exakt übereinstimmender Empfängerdomain nutzt OWS-Mail das Ausgangsrelay. Andere gehostete Domains werden weiterhin lokal zugestellt.",
     },
     "mail.gateway.host": {
       label: "Host des Ausgangsgateways",
@@ -1717,17 +1721,17 @@ export default {
         "Endpunkt für den Widerruf von Google-OAuth-Tokens. Nur für eine nationale Cloud oder ein eigenes Relay ändern.",
     },
     "mail.google.apiEndpoint": {
-      label: "Adresse für Gmail API",
-      description: "Adresse für Gmail API. Nur für eine nationale Cloud oder ein eigenes Relay ändern.",
+      label: "Adresse für die Gmail API",
+      description: "Gmail-API-Endpunkt. Nur für eine nationale Cloud oder ein eigenes Relay ändern.",
     },
     "mail.microsoft.loginEndpoint": {
       label: "Microsoft-Anmeldeadresse",
       description:
-        "Microsoft Entra-Anmeldeadresse ohne Mandanten. Nur für eine nationale Cloud oder ein eigenes Relay ändern.",
+        "Microsoft-Entra-Anmeldeadresse ohne Mandanten. Nur für eine nationale Cloud oder ein eigenes Relay ändern.",
     },
     "mail.microsoft.graphEndpoint": {
       label: "Adresse für Microsoft Graph",
-      description: "Adresse für Microsoft Graph. Nur für eine nationale Cloud oder ein eigenes Relay ändern.",
+      description: "Microsoft-Graph-Endpunkt. Nur für eine nationale Cloud oder ein eigenes Relay ändern.",
     },
     "mail.undoSendSeconds": {
       label: "Frist zum Zurückrufen gesendeter E-Mails",
@@ -1765,18 +1769,18 @@ export default {
     "mail.selfHosted": {
       label: "Correo autoalojado",
       description:
-        "Usa el servidor de correo propio de la organización. Si se desactiva, el espacio no se conecta a él. Los miembros aún pueden conectar buzones externos según la política.",
+        "Usa el servidor de correo nativo propio de la organización. Si se desactiva, el espacio de trabajo no se conecta a él, aunque los miembros pueden seguir conectando buzones externos según la política.",
     },
     "mail.native.mode": {
       label: "Servidor de correo",
       description:
-        "Desactiva el servicio, prueba en el equipo del espacio solo para el dominio de demostración openworkspace.test (ows add mail --test) o conecta open-workspace-mail por socket Unix, HTTP o HTTPS.",
+        "Desactiva el servicio, usa el modo de prueba local en el equipo del espacio de trabajo solo para el dominio de demostración openworkspace.test (ows add mail --test) o conecta open-workspace-mail por socket Unix, HTTP o HTTPS.",
       options: { off: "Desactivado", test: "Prueba local", connected: "Conectar al servicio de correo" },
     },
     "mail.native.url": {
       label: "Dirección del servidor de correo",
       description:
-        "Dirección de open-workspace-mail para el espacio, por ejemplo unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 en pruebas o https://mail-internal.example.com en un clúster.",
+        "Dirección de open-workspace-mail para el espacio de trabajo, por ejemplo unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 en pruebas o https://mail-internal.example.com en un clúster.",
     },
     "mail.native.secret": {
       label: "Secreto interno del servidor de correo",
@@ -1796,7 +1800,7 @@ export default {
     "mail.import.secret": {
       label: "Credencial del servicio de importación de correo",
       description:
-        "Credencial compartida por toda la instalación con el servicio privado de importación. Se guarda cifrada en el servidor del espacio.",
+        "Credencial compartida por esta instalación con el servicio privado de importación. Se guarda cifrada en el servidor del espacio de trabajo.",
     },
     "mail.sync.mode": {
       label: "Modo de sincronización",
@@ -1822,7 +1826,7 @@ export default {
     "mail.connect.providers": {
       label: "Buzones que se pueden conectar",
       description:
-        "Elige entre gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Los dos primeros requieren configurar también la aplicación de la organización más abajo.",
+        "Elige entre gmail (Gmail), microsoft (Microsoft 365) o imap (IMAP/SMTP). Los dos primeros requieren configurar también la aplicación de la organización más abajo.",
     },
     "mail.connect.services": {
       label: "Servicios de correo de la organización",
@@ -1852,7 +1856,7 @@ export default {
     "mail.microsoft.clientId": {
       label: "ID de cliente de la aplicación de Microsoft",
       description:
-        "ID de aplicación (cliente) registrado por la organización en Microsoft Entra. Un administrador debe aprobar los permisos delegados Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared, User.Read. Usa el URI de redirección de «Consola de administración › Aplicaciones › Correo».",
+        "ID de aplicación (cliente) registrado por la organización en Microsoft Entra. Un administrador debe aprobar los permisos delegados Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared y User.Read. Usa el URI de redirección de «Consola de administración › Aplicaciones › Correo».",
     },
     "mail.microsoft.tenant": {
       label: "Inquilino de Microsoft",
@@ -1867,7 +1871,7 @@ export default {
     "mail.google.serviceAccount": {
       label: "Clave de cuenta de servicio de Google para buzones delegados",
       description:
-        "Clave JSON de la cuenta de servicio con delegación de dominio para https://www.googleapis.com/auth/gmail.modify otorgada por administradores de Google Workspace en Seguridad › Controles de API. El espacio confirma con Google que se aceptó la delegación de Gmail y actúa solo en nombre de esa persona. Sin la clave no se ofrecen buzones delegados. El servidor cifra este valor y nunca lo muestra en la página ni en los registros.",
+        "Clave JSON de la cuenta de servicio con delegación de dominio para https://www.googleapis.com/auth/gmail.modify otorgada por administradores de Google Workspace en Seguridad › Controles de API. El espacio de trabajo confirma con Google que se ha aceptado la delegación de Gmail y actúa solo en nombre de esa persona. Sin la clave no se ofrecen buzones delegados. El servidor cifra este valor y nunca lo muestra en la página ni en los registros.",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "Buzones compartidos de Microsoft 365 que se pueden buscar",
@@ -1897,7 +1901,7 @@ export default {
     "mail.imap.oauth.scope": {
       label: "Ámbitos OAuth de los servidores IMAP",
       description:
-        "Separa con espacios los ámbitos de acceso por token a IMAP y SMTP, por ejemplo Gmail (https://mail.google.com/), Exchange Online (https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access). Incluye offline_access si el servidor exige solicitar el token de actualización explícitamente.",
+        "Separa con espacios los ámbitos de acceso por token a IMAP y SMTP, por ejemplo Gmail (https://mail.google.com/) o Exchange Online (https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access). Incluye offline_access si el servidor exige solicitar el token de actualización explícitamente.",
     },
     "mail.google.region": {
       label: "Región de datos de Gmail",
@@ -2027,17 +2031,17 @@ export default {
     "mail.google.apiEndpoint": {
       label: "Dirección de la API de Gmail",
       description:
-        "Dirección de la API de Gmail. Cámbialo solo si usas una nube nacional o un servicio de retransmisión propio.",
+        "Dirección de la API de Gmail. Cámbiala solo si usas una nube nacional o un servicio de retransmisión propio.",
     },
     "mail.microsoft.loginEndpoint": {
       label: "Dirección de acceso de Microsoft",
       description:
-        "Dirección de acceso de Microsoft Entra sin el inquilino. Cámbialo solo si usas una nube nacional o un servicio de retransmisión propio.",
+        "Dirección de acceso de Microsoft Entra sin el inquilino. Cámbiala solo si usas una nube nacional o un servicio de retransmisión propio.",
     },
     "mail.microsoft.graphEndpoint": {
       label: "Dirección de Microsoft Graph",
       description:
-        "Dirección de Microsoft Graph. Cámbialo solo si usas una nube nacional o un servicio de retransmisión propio.",
+        "Dirección de Microsoft Graph. Cámbiala solo si usas una nube nacional o un servicio de retransmisión propio.",
     },
     "mail.undoSendSeconds": {
       label: "Plazo para deshacer el envío",
@@ -2066,27 +2070,27 @@ export default {
     },
     "mail.external.domains": {
       label: "Dominis de remitent permesos",
-      description: "Si se seleccionen dominis, el del remitent ha de coincidir exactament amb un de la llista.",
+      description: "Si se seleccionen dominis, el domini del remitent ha de coincidir exactament amb un de la llista.",
     },
     "mail.external.outbound": {
       label: "Envia correu extern",
-      description: "Permet que aquest remitent enviï missatges fora de l’organització.",
+      description: "Permet que els remitents enviïn missatges fora de l’organització.",
     },
     "mail.selfHosted": {
       label: "Correu autoallotjat",
       description:
-        "Utilitza el servidor de correu propi de l’organització. Si es desactiva, l’espai no s’hi connecta. Els membres encara poden connectar bústies externes segons la política.",
+        "Utilitza el servidor de correu propi de l’organització. Si es desactiva, l’espai de treball no s’hi connecta. Els membres encara poden connectar bústies externes segons la política.",
     },
     "mail.native.mode": {
       label: "Servidor de correu",
       description:
-        "Desactiva el servei, fes una prova a l’equip de l’espai només per al domini de demostració openworkspace.test (ows add mail --test) o connecta open-workspace-mail per sòcol Unix, HTTP o HTTPS.",
-      options: { off: "Desactivat", test: "Prova local", connected: "Connecta al servei de correu" },
+        "Desactiva el servei, utilitza la prova local a l’equip de l’espai de treball només per al domini de demostració openworkspace.test (ows add mail --test) o connecta open-workspace-mail per sòcol Unix, HTTP o HTTPS.",
+      options: { off: "Desactivat", test: "Prova local", connected: "Connecta amb el servei de correu" },
     },
     "mail.native.url": {
       label: "Adreça del servidor de correu",
       description:
-        "Adreça d’open-workspace-mail per a l’espai, per exemple unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 en proves o https://mail-internal.example.com en un clúster.",
+        "Adreça d’open-workspace-mail per a l’espai de treball, per exemple unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 per a proves o https://mail-internal.example.com en un clúster.",
     },
     "mail.native.secret": {
       label: "Secret intern del servidor de correu",
@@ -2106,12 +2110,12 @@ export default {
     "mail.import.secret": {
       label: "Credencial del servei d’importació de correu",
       description:
-        "Credencial compartida per tot el desplegament amb el servei privat d’importació. Es desa xifrada al servidor de l’espai.",
+        "Credencial compartida en aquest desplegament amb el servei privat d’importació. Es desa xifrada al servidor de l’espai de treball.",
     },
     "mail.sync.mode": {
       label: "Mode de sincronització",
       description:
-        "La sincronització intel·ligent comprova les bústies de feina personals en segon pla. A demanda només es comproven mentre s’utilitza el correu.",
+        "La sincronització intel·ligent comprova les bústies de feina personals en segon pla. Sota demanda només es comproven mentre s’utilitza el correu.",
       options: { smart: "Sincronització intel·ligent", onDemand: "Sota demanda" },
     },
     "mail.sync.days": {
@@ -2132,7 +2136,7 @@ export default {
     "mail.connect.providers": {
       label: "Bústies que es poden connectar",
       description:
-        "Tria entre gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Els dos primers requereixen configurar també l’aplicació de l’organització a continuació.",
+        "Tria entre gmail (Gmail), microsoft (Microsoft 365) o imap (IMAP/SMTP). Els dos primers també requereixen configurar l’aplicació de l’organització a continuació.",
     },
     "mail.connect.services": {
       label: "Serveis de correu de l’organització",
@@ -2162,7 +2166,7 @@ export default {
     "mail.microsoft.clientId": {
       label: "ID de client de l’aplicació de Microsoft",
       description:
-        "ID d’aplicació (client) registrat per l’organització a Microsoft Entra. Un administrador ha d’aprovar els permisos delegats Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared, User.Read. Utilitza l’URI de redirecció de «Consola d’administració › Aplicacions › Correu».",
+        "ID d’aplicació (client) registrat per l’organització a Microsoft Entra. Un administrador ha d’aprovar els permisos delegats Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared i User.Read. Utilitza l’URI de redirecció de «Consola d’administració › Aplicacions › Correu».",
     },
     "mail.microsoft.tenant": {
       label: "Inquilí de Microsoft",
@@ -2177,7 +2181,7 @@ export default {
     "mail.google.serviceAccount": {
       label: "Clau del compte de servei de Google per a bústies delegades",
       description:
-        "Clau JSON del compte de servei amb delegació de tot el domini per a https://www.googleapis.com/auth/gmail.modify atorgada pels administradors de Google Workspace a Seguretat › Controls d’API. L’espai confirma amb Google que s’ha acceptat la delegació de Gmail i actua només en nom d’aquesta persona. Sense clau no s’ofereixen bústies delegades. El servidor xifra aquest valor i mai no el mostra a la pàgina ni als registres.",
+        "Clau JSON del compte de servei amb delegació de tot el domini per a https://www.googleapis.com/auth/gmail.modify atorgada pels administradors de Google Workspace a Seguretat › Controls d’API. L’espai de treball confirma amb Google que s’ha acceptat la delegació de Gmail i actua només en nom d’aquesta persona. Sense clau no s’ofereixen bústies delegades. El servidor xifra aquest valor i mai no el mostra a la pàgina ni als registres.",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "Bústies compartides de Microsoft 365 que es poden cercar",
@@ -2212,17 +2216,17 @@ export default {
     "mail.google.region": {
       label: "Regió de dades de Gmail",
       description:
-        "Indica la regió on es desa el correu de Gmail (Google Workspace) segons Consola d’administració › Compte › Regions de dades. Si no es declara, les polítiques que limiten la residència del correu bloquegen la connexió.",
+        "Indica la regió on es desa el correu de Gmail (Google Workspace) segons «Consola d’administració › Compte › Regions de dades». Si no es declara, les polítiques que limiten la residència del correu bloquegen la connexió.",
     },
     "mail.microsoft.region": {
       label: "Regió de dades de Microsoft 365",
       description:
-        "Indica la regió on es desa el correu de Exchange Online (Microsoft 365) segons Consola d’administració › Compte › Regions de dades. Si no es declara, les polítiques que limiten la residència del correu bloquegen la connexió.",
+        "Indica la regió on es desa el correu d’Exchange Online (Microsoft 365) segons «Consola d’administració › Compte › Regions de dades». Si no es declara, les polítiques que limiten la residència del correu bloquegen la connexió.",
     },
     "mail.imap.region": {
-      label: "Regió de dades de IMAP",
+      label: "Regió de dades d’IMAP",
       description:
-        "Indica la regió on es desa el correu de IMAP segons Consola d’administració › Compte › Regions de dades. Si no es declara, les polítiques que limiten la residència del correu bloquegen la connexió.",
+        "Indica la regió on es desa el correu d’IMAP segons «Consola d’administració › Compte › Regions de dades». Si no es declara, les polítiques que limiten la residència del correu bloquegen la connexió.",
     },
     "mail.delivery.retentionDays": {
       label: "Conservació dels registres de lliurament",
@@ -2246,7 +2250,8 @@ export default {
     },
     "mail.security.spamThreshold": {
       label: "Llindar de correu brossa (1–20)",
-      description: "Es marca com a brossa el correu que iguali o superi aquesta puntuació. De 1 a 20, per defecte 5.",
+      description:
+        "Es marca com a correu brossa el missatge que iguali o superi aquesta puntuació. De 1 a 20, per defecte 5.",
     },
     "mail.security.spamAction": {
       label: "Acció per al correu brossa",
@@ -2374,27 +2379,28 @@ export default {
     },
     "mail.external.domains": {
       label: "Domini dei mittenti consentiti",
-      description: "Se si selezionano i domini, quello del mittente deve corrispondere esattamente a uno in elenco.",
+      description:
+        "Quando selezioni «Domini selezionati», il dominio del mittente deve corrispondere esattamente a uno di quelli in elenco.",
     },
     "mail.external.outbound": {
-      label: "Invia posta esterna",
-      description: "Consenti a questo mittente di inviare messaggi fuori dall’organizzazione.",
+      label: "Posta esterna in uscita",
+      description: "Consente ai mittenti di inviare messaggi fuori dall’organizzazione.",
     },
     "mail.selfHosted": {
       label: "Posta su server proprio",
       description:
-        "Usa il server di posta nativo dell’organizzazione. Se disattivato, l’area non vi si collega. I membri possono ancora collegare caselle esterne secondo i criteri applicabili.",
+        "Usa il server di posta nativo dell’organizzazione. Se disattivato, lo spazio di lavoro non si connette a questo server; i membri possono comunque connettere caselle esterne secondo i criteri applicabili.",
     },
     "mail.native.mode": {
       label: "Server di posta",
       description:
-        "Disattiva il servizio, esegui un test locale sull’host dell’area solo per il dominio dimostrativo openworkspace.test (ows add mail --test) o collega open-workspace-mail tramite socket Unix, HTTP o HTTPS.",
+        "Disattiva il servizio, esegui un test locale sull’host dello spazio di lavoro solo per il dominio dimostrativo openworkspace.test (ows add mail --test) o connetti open-workspace-mail tramite socket Unix, HTTP o HTTPS.",
       options: { off: "Disattivato", test: "Test locale", connected: "Connetti al servizio di posta" },
     },
     "mail.native.url": {
       label: "Indirizzo del server di posta",
       description:
-        "Indirizzo di open-workspace-mail per l’area, ad esempio unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 nei test o https://mail-internal.example.com in un cluster.",
+        "Indirizzo di open-workspace-mail per lo spazio di lavoro, ad esempio unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 nei test o https://mail-internal.example.com in un cluster.",
     },
     "mail.native.secret": {
       label: "Segreto interno del server di posta",
@@ -2409,12 +2415,12 @@ export default {
     "mail.import.url": {
       label: "Servizio privato di importazione della posta",
       description:
-        "Servizio di migrazione attendibile della distribuzione. Riceve le credenziali della casella per l’importazione. Fuori dal loopback è richiesto HTTPS.",
+        "Servizio di migrazione della posta attendibile per questa installazione. Durante l’importazione, lo spazio di lavoro invia al servizio le credenziali della casella. Fuori dal loopback è richiesto HTTPS.",
     },
     "mail.import.secret": {
       label: "Credenziale del servizio di importazione della posta",
       description:
-        "Credenziale condivisa con il servizio di importazione privato per l’intera distribuzione, cifrata sul server dell’area.",
+        "Credenziale condivisa con il servizio di importazione privato per questa installazione, cifrata sul server dello spazio di lavoro.",
     },
     "mail.sync.mode": {
       label: "Modalità di sincronizzazione",
@@ -2430,17 +2436,17 @@ export default {
     },
     "mail.sync.background": {
       label: "Ricevi notifiche con Posta chiusa",
-      description: "Notifica i nuovi messaggi anche a posta chiusa, rispettando le preferenze personali.",
+      description: "Notifica i nuovi messaggi anche a Posta chiusa, rispettando le preferenze personali.",
     },
     "mail.externalAccounts.allowed": {
       label: "Consenti account di posta esterni",
       description:
-        "Consente di collegare e sincronizzare caselle esterne personali (Gmail, Microsoft 365 e IMAP/SMTP). Se disattivato, impedisce in tutta l’organizzazione nuove connessioni esterne e la lettura, sincronizzazione e invio di posta esterna.",
+        "Consente di connettere e sincronizzare caselle esterne personali (Gmail, Microsoft 365 e IMAP/SMTP). Se disattivato, impedisce in tutta l’organizzazione nuove connessioni esterne e di leggere, sincronizzare o inviare posta esterna.",
     },
     "mail.connect.providers": {
-      label: "Caselle di posta collegabili",
+      label: "Tipi di caselle di posta da connettere",
       description:
-        "Scegli tra gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Per i primi due configura anche l’applicazione dell’organizzazione qui sotto.",
+        "Scegli tra gmail (Gmail), microsoft (Microsoft 365) o imap (IMAP/SMTP). Per i primi due configura anche l’applicazione dell’organizzazione qui sotto.",
     },
     "mail.connect.services": {
       label: "Servizi di posta dell’organizzazione",
@@ -2485,12 +2491,12 @@ export default {
     "mail.google.serviceAccount": {
       label: "Chiave dell’account di servizio Google per le caselle delegate",
       description:
-        "Chiave JSON dell’account di servizio con delega a livello di dominio per https://www.googleapis.com/auth/gmail.modify concessa dagli amministratori Google Workspace in Sicurezza › Controlli API. L’area verifica con Google l’accettazione della delega Gmail e agisce solo per conto della persona interessata. Senza chiave non sono disponibili caselle delegate. Il server cifra questo valore e non lo mostra mai nella pagina o nei log.",
+        "Chiave JSON dell’account di servizio con delega a livello di dominio per https://www.googleapis.com/auth/gmail.modify concessa dagli amministratori Google Workspace in Sicurezza › Controlli API. Lo spazio di lavoro verifica con Google l’accettazione della delega Gmail e agisce solo per conto della persona interessata. Senza chiave non sono disponibili caselle delegate. Il server cifra questo valore e non lo mostra mai nella pagina o nei log.",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "Caselle condivise Microsoft 365 disponibili nella ricerca",
       description:
-        "Indica l’indirizzo o Nome <indirizzo>. Microsoft Graph non elenca le caselle condivise. L’area interroga Microsoft 365 per ciascuna con l’account del membro e mostra solo quelle accessibili. Le altre si possono aprire per indirizzo.",
+        "Indica l’indirizzo o Nome <indirizzo>. Microsoft Graph non elenca le caselle condivise. Lo spazio di lavoro interroga Microsoft 365 per ciascuna con l’account del membro e mostra solo quelle accessibili. Le altre si possono aprire per indirizzo.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "Indirizzo di accesso OAuth dei server IMAP",
@@ -2560,7 +2566,7 @@ export default {
     "mail.security.spamAction": {
       label: "Azione per lo spam",
       description: "Sposta i messaggi segnalati in Spam, mettili in quarantena o rifiutali alla consegna.",
-      options: { spam: "Recapita in Spam", quarantine: "Metti in quarantena in Spam", reject: "Rifiuta messaggio" },
+      options: { spam: "Recapita in Spam", quarantine: "Metti in quarantena", reject: "Rifiuta messaggio" },
     },
     "mail.security.virusScanEnabled": {
       label: "Blocca messaggi e allegati infetti",
@@ -2594,7 +2600,7 @@ export default {
     "mail.gateway.relayDomains": {
       label: "Domini ospitati con recapito tramite inoltro SMTP",
       description:
-        "La posta OWS usa l’inoltro in uscita se il dominio del destinatario coincide esattamente. Gli altri domini ospitati mantengono il recapito locale.",
+        "In Posta OWS, i messaggi inviati a questi domini vengono recapitati tramite inoltro. Gli altri domini ospitati mantengono il recapito locale.",
     },
     "mail.gateway.host": {
       label: "Host del gateway in uscita",
@@ -2677,7 +2683,8 @@ export default {
     },
     "mail.external.domains": {
       label: "Domínios de remetentes permitidos",
-      description: "Ao selecionar domínios, o do remetente deve corresponder exatamente a um da lista.",
+      description:
+        'Ao escolher "Domínios selecionados", o domínio do remetente deve corresponder exatamente a um da lista.',
     },
     "mail.external.outbound": {
       label: "Enviar e-mails externos",
@@ -2686,18 +2693,18 @@ export default {
     "mail.selfHosted": {
       label: "E-mail auto-hospedado",
       description:
-        "Usa o servidor de e-mail nativo da organização. Se desativado, o espaço não se conecta a ele. Os membros ainda podem conectar caixas externas conforme a política.",
+        "Usa o servidor de e-mail nativo da organização. Se desativado, o espaço de trabalho não se conecta a ele. Os membros ainda podem conectar caixas externas conforme a política.",
     },
     "mail.native.mode": {
       label: "Servidor de e-mail",
       description:
-        "Desative o serviço, teste no host do espaço apenas para o domínio de demonstração openworkspace.test (ows add mail --test) ou conecte open-workspace-mail por socket Unix, HTTP ou HTTPS.",
+        "Desative o serviço, use o modo de teste local no host do espaço de trabalho apenas para o domínio de demonstração openworkspace.test (ows add mail --test) ou conecte o open-workspace-mail por socket Unix, HTTP ou HTTPS.",
       options: { off: "Desativado", test: "Teste local", connected: "Conectar ao serviço de e-mail" },
     },
     "mail.native.url": {
       label: "Endereço do servidor de e-mail",
       description:
-        "Endereço de acesso do espaço ao open-workspace-mail, como unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 em testes ou https://mail-internal.example.com em um cluster.",
+        "Endereço de acesso do espaço de trabalho ao open-workspace-mail, como unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 para testes ou https://mail-internal.example.com em um cluster.",
     },
     "mail.native.secret": {
       label: "Segredo interno do servidor de e-mail",
@@ -2717,7 +2724,7 @@ export default {
     "mail.import.secret": {
       label: "Credencial do serviço de importação de e-mails",
       description:
-        "Credencial compartilhada pela instalação com o serviço privado de importação, criptografada no servidor do espaço.",
+        "Credencial compartilhada pela instalação com o serviço privado de importação, criptografada no servidor do espaço de trabalho.",
     },
     "mail.sync.mode": {
       label: "Modo de sincronização",
@@ -2743,7 +2750,7 @@ export default {
     "mail.connect.providers": {
       label: "Caixas de e-mail que podem ser conectadas",
       description:
-        "Escolha entre gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Para os dois primeiros, configure também o aplicativo da organização abaixo.",
+        "Escolha entre gmail (Gmail), microsoft (Microsoft 365) ou imap (IMAP/SMTP). Para os dois primeiros, configure também o aplicativo da organização abaixo.",
     },
     "mail.connect.services": {
       label: "Serviços de e-mail da organização",
@@ -2788,12 +2795,12 @@ export default {
     "mail.google.serviceAccount": {
       label: "Chave da conta de serviço Google para caixas delegadas",
       description:
-        "Chave JSON da conta de serviço com delegação em todo o domínio para https://www.googleapis.com/auth/gmail.modify concedida pelos administradores do Google Workspace em Segurança › Controles de API. O espaço confirma com o Google a aceitação da delegação do Gmail e age apenas em nome dessa pessoa. Sem chave, não há caixas delegadas disponíveis. O servidor criptografa esse valor e nunca o exibe na página nem nos registros.",
+        "Chave JSON da conta de serviço com delegação em todo o domínio para https://www.googleapis.com/auth/gmail.modify concedida pelos administradores do Google Workspace em Segurança › Controles de API. O espaço de trabalho confirma com o Google a aceitação da delegação do Gmail e age apenas em nome dessa pessoa. Sem chave, não há caixas delegadas disponíveis. O servidor criptografa esse valor e nunca o exibe na página nem nos registros.",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "Caixas compartilhadas do Microsoft 365 disponíveis na pesquisa",
       description:
-        "Informe o endereço ou Nome <endereço>. Como o Microsoft Graph não lista caixas compartilhadas, o espaço consulta cada uma no Microsoft 365 com a conta do membro e mostra só as acessíveis. As demais podem ser abertas pelo endereço.",
+        "Informe o endereço ou Nome <endereço>. Como o Microsoft Graph não lista caixas compartilhadas, o espaço de trabalho consulta cada uma no Microsoft 365 com a conta do membro e mostra só as acessíveis. As demais podem ser abertas pelo endereço.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "Endereço de login OAuth dos servidores IMAP",
@@ -2821,19 +2828,19 @@ export default {
         "Separe por espaços os escopos de login por token em IMAP e SMTP, como Gmail (https://mail.google.com/), Exchange Online (https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access). Inclua offline_access se o servidor exigir uma solicitação explícita do token de atualização.",
     },
     "mail.google.region": {
-      label: "Região de dados de Gmail",
+      label: "Região de dados do Gmail",
       description:
-        "Indique onde o e-mail de Gmail (Google Workspace) é armazenado conforme Console do administrador › Conta › Regiões de dados. Sem região declarada, políticas que restringem a residência das mensagens bloqueiam a conexão.",
+        "Indique onde o e-mail do Gmail (Google Workspace) é armazenado conforme Console do administrador › Conta › Regiões de dados. Sem região declarada, políticas que restringem a residência das mensagens bloqueiam a conexão.",
     },
     "mail.microsoft.region": {
-      label: "Região de dados de Microsoft 365",
+      label: "Região de dados do Microsoft 365",
       description:
         "Indique onde o e-mail de Exchange Online (Microsoft 365) é armazenado conforme Console do administrador › Conta › Regiões de dados. Sem região declarada, políticas que restringem a residência das mensagens bloqueiam a conexão.",
     },
     "mail.imap.region": {
-      label: "Região de dados de IMAP",
+      label: "Região de dados do servidor IMAP",
       description:
-        "Indique onde o e-mail de IMAP é armazenado conforme Console do administrador › Conta › Regiões de dados. Sem região declarada, políticas que restringem a residência das mensagens bloqueiam a conexão.",
+        "Indique onde o e-mail do servidor IMAP é armazenado conforme Console do administrador › Conta › Regiões de dados. Sem região declarada, políticas que restringem a residência das mensagens bloqueiam a conexão.",
     },
     "mail.delivery.retentionDays": {
       label: "Retenção de registros de entrega",
@@ -2843,12 +2850,12 @@ export default {
     "mail.imapEnabled": {
       label: "Permitir clientes IMAP externos",
       description:
-        "Permite acessar as caixas da organização com clientes IMAP externos (Thunderbird, Apple Mail). esativar bloqueia o acesso e a emissão de credenciais.",
+        "Permite acessar as caixas da organização com clientes IMAP externos (Thunderbird, Apple Mail). Desativar bloqueia o acesso e a emissão de credenciais.",
     },
     "mail.popEnabled": {
       label: "Permitir clientes POP externos",
       description:
-        "Permite acessar as caixas da organização com clientes POP3 externos. Desativado por padrão. Desativado por padrão. esativar bloqueia o acesso e a emissão de credenciais.",
+        "Permite acessar as caixas da organização com clientes POP3 externos. Desativado por padrão. Desativar bloqueia o acesso e a emissão de credenciais.",
     },
     "mail.security.spamFilterEnabled": {
       label: "Filtrar spam",
@@ -2863,7 +2870,7 @@ export default {
     "mail.security.spamAction": {
       label: "Ação para spam",
       description: "Mova as mensagens sinalizadas para Spam, coloque em quarentena ou rejeite na entrega.",
-      options: { spam: "Entregar em Spam", quarantine: "Colocar em quarentena em Spam", reject: "Recusar mensagem" },
+      options: { spam: "Entregar em Spam", quarantine: "Colocar em quarentena", reject: "Recusar mensagem" },
     },
     "mail.security.virusScanEnabled": {
       label: "Bloquear e-mails e anexos infectados",
@@ -2986,27 +2993,28 @@ export default {
     },
     "mail.external.domains": {
       label: "Разрешённые домены отправителей",
-      description: "При выборе доменов домен отправителя должен точно совпадать с одним из указанных в списке.",
+      description:
+        "Если разрешены только выбранные домены, домен отправителя должен точно совпадать с одним из указанных в списке.",
     },
     "mail.external.outbound": {
       label: "Отправка внешней почты",
-      description: "Разрешить отправителю писать за пределы организации.",
+      description: "Разрешить отправителям отправлять письма за пределы организации.",
     },
     "mail.selfHosted": {
       label: "Почта на своём сервере",
       description:
-        "Использовать собственный почтовый сервер организации. При отключении рабочая область не подключается к нему. Участники по-прежнему могут подключать внешние ящики согласно правилам.",
+        "Использовать собственный почтовый сервер организации. При отключении рабочее пространство не подключается к нему. Участники по-прежнему могут подключать внешние ящики согласно правилам.",
     },
     "mail.native.mode": {
       label: "Почтовый сервер",
       description:
-        "Отключите службу, запустите на хосте рабочей области локальный тест только для демонстрационного домена openworkspace.test (ows add mail --test) или подключите open-workspace-mail через сокет Unix, HTTP или HTTPS.",
-      options: { off: "Выключено", test: "Локальная проверка", connected: "Подключиться к почтовой службе" },
+        "Отключите службу, используйте на хосте рабочего пространства режим локального тестирования только для демонстрационного домена openworkspace.test (ows add mail --test) или подключите open-workspace-mail через Unix-сокет, HTTP или HTTPS.",
+      options: { off: "Выключено", test: "Локальное тестирование", connected: "Подключить почтовую службу" },
     },
     "mail.native.url": {
       label: "Адрес почтового сервера",
       description:
-        "Адрес open-workspace-mail для рабочей области, например unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 для теста или https://mail-internal.example.com в кластере.",
+        "Адрес open-workspace-mail для рабочего пространства, например unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 для тестирования или https://mail-internal.example.com в кластере.",
     },
     "mail.native.secret": {
       label: "Внутренний секрет почтового сервера",
@@ -3019,30 +3027,30 @@ export default {
         "Участники могут войти в исходный ящик и скопировать почту в личный ящик, выделенный организацией. Ограничения на серверы IMAP и размещение данных сохраняются.",
     },
     "mail.import.url": {
-      label: "Частная служба импорта почты",
+      label: "Выделенная служба импорта почты",
       description:
         "Доверенная служба переноса почты в этой установке. При импорте ей передаются данные для входа в ящик. Вне петлевого интерфейса требуется HTTPS.",
     },
     "mail.import.secret": {
       label: "Учётные данные службы импорта почты",
       description:
-        "Общие для всей установки данные доступа к частной службе импорта. Хранятся в зашифрованном виде на сервере рабочей области.",
+        "Общие для всей установки данные доступа к выделенной службе импорта. Хранятся в зашифрованном виде на сервере рабочего пространства.",
     },
     "mail.sync.mode": {
       label: "Режим синхронизации",
       description:
-        "Умная синхронизация проверяет личные рабочие ящики в фоне. По запросу проверка идёт только во время работы с почтой.",
+        "Умная синхронизация проверяет подключённые рабочие ящики сотрудников в фоне. В режиме «По запросу» проверка выполняется только во время работы с Почтой.",
       options: { smart: "Умная синхронизация", onDemand: "По запросу" },
     },
     "mail.sync.days": {
-      label: "Кешировать недавние письма",
+      label: "Период кеширования писем",
       description:
-        "В ограниченном кеше памяти сохраняются только недавние сводки и открытые письма. Старые письма доступны для поиска.",
+        "В ограниченном кеше в памяти сохраняются только недавние сводки и открытые письма. Более старые письма по-прежнему доступны в поиске.",
       options: { "7": "7 дней", "30": "30 дней", "90": "90 дней" },
     },
     "mail.sync.background": {
       label: "Уведомлять, даже когда Почта закрыта",
-      description: "Уведомляет о новых письмах даже при закрытой почте с учётом личных настроек уведомлений.",
+      description: "Уведомляет о новых письмах, даже когда Почта закрыта, с учётом личных настроек уведомлений.",
     },
     "mail.externalAccounts.allowed": {
       label: "Разрешить внешние почтовые аккаунты",
@@ -3097,12 +3105,12 @@ export default {
     "mail.google.serviceAccount": {
       label: "Ключ сервисного аккаунта Google для делегированных ящиков",
       description:
-        "Ключ JSON сервисного аккаунта с делегированием для всего домена в области https://www.googleapis.com/auth/gmail.modify, выданным администраторами Google Workspace в разделе «Безопасность › Управление API». Рабочая область проверяет у Google принятие делегирования Gmail и действует только от имени этого пользователя. Без ключа делегированные ящики недоступны. Значение хранится на сервере в зашифрованном виде и не попадает на страницу или в журнал.",
+        "Ключ JSON сервисного аккаунта с делегированием для всего домена в области https://www.googleapis.com/auth/gmail.modify, выданным администраторами Google Workspace в разделе «Безопасность › Управление API». Рабочее пространство проверяет в Google, принял ли пользователь делегирование Gmail, и обращается к делегированным ящикам только для него. Без ключа делегированные ящики недоступны. Значение хранится на сервере в зашифрованном виде и не попадает на страницу или в журнал.",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "Общие ящики Microsoft 365, доступные в поиске",
       description:
-        "Укажите адрес или Имя <адрес>. Microsoft Graph не выдаёт список общих ящиков, поэтому каждый проверяется в Microsoft 365 от имени участника. Видны только доступные ящики. Другие можно открыть по адресу.",
+        "Укажите адрес или «Имя <адрес>». Microsoft Graph не выдаёт список общих ящиков, поэтому каждый проверяется в Microsoft 365 от имени участника. Видны только доступные ящики. Другие можно открыть по адресу.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "Адрес входа OAuth для серверов IMAP",
@@ -3194,12 +3202,12 @@ export default {
     "mail.attachments.maxOutboundBytes": {
       label: "Максимальный размер вложений исходящего письма в байтах",
       description:
-        "Общий размер вложений одного исходящего письма. Как в Google Workspace, по умолчанию 25 MB (26 214 400 байт).",
+        "Общий размер вложений одного исходящего письма. Как в Google Workspace, по умолчанию 25 МБ (26 214 400 байт).",
     },
     "mail.attachments.maxInboundBytes": {
       label: "Максимальный размер вложений входящего письма в байтах",
       description:
-        "Общий размер вложений одного входящего письма. Как в Google Workspace, по умолчанию 50 MB (52 428 800 байт).",
+        "Общий размер вложений одного входящего письма. Как в Google Workspace, по умолчанию 50 МБ (52 428 800 байт).",
     },
     "mail.gateway.enabled": {
       label: "Шлюз исходящей почты организации",
@@ -3289,32 +3297,33 @@ export default {
     },
     "mail.external.domains": {
       label: "Dozwolone domeny nadawców",
-      description: "Po wybraniu domen domena nadawcy musi dokładnie odpowiadać jednej z pozycji na liście.",
+      description:
+        "Po wybraniu opcji „Wybrane domeny” domena nadawcy musi dokładnie odpowiadać jednej z pozycji na liście.",
     },
     "mail.external.outbound": {
       label: "Wysyłanie poczty na zewnątrz",
-      description: "Zezwól temu nadawcy na wysyłanie wiadomości poza organizację.",
+      description: "Zezwól nadawcom na wysyłanie wiadomości poza organizację.",
     },
     "mail.selfHosted": {
       label: "Poczta na własnym serwerze",
       description:
-        "Używa własnego serwera poczty organizacji. Po wyłączeniu obszar nie łączy się z nim. Członkowie nadal mogą podłączać zewnętrzne skrzynki zgodnie z zasadami.",
+        "Używa własnego serwera poczty organizacji. Po wyłączeniu obszar roboczy nie łączy się z tym serwerem. Członkowie nadal mogą podłączać zewnętrzne skrzynki zgodnie z zasadami.",
     },
     "mail.native.mode": {
       label: "Serwer poczty",
       description:
-        "Wyłącz usługę, uruchom test lokalny na hoście obszaru tylko dla domeny demonstracyjnej openworkspace.test (ows add mail --test) lub połącz open-workspace-mail przez gniazdo Unix, HTTP lub HTTPS.",
+        "Wyłącz usługę, uruchom test lokalny na hoście obszaru roboczego tylko dla domeny demonstracyjnej openworkspace.test (ows add mail --test) lub połącz się z open-workspace-mail przez gniazdo Unix, HTTP albo HTTPS.",
       options: { off: "Wyłączony", test: "Test lokalny", connected: "Połącz z usługą pocztową" },
     },
     "mail.native.url": {
       label: "Adres serwera poczty",
       description:
-        "Adres dostępu obszaru do open-workspace-mail, np. unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 w testach albo https://mail-internal.example.com w klastrze.",
+        "Adres, pod którym obszar roboczy łączy się z open-workspace-mail, np. unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 w testach lub https://mail-internal.example.com w klastrze.",
     },
     "mail.native.secret": {
-      label: "Wewnętrzny sekret serwera poczty",
+      label: "Wewnętrzny klucz tajny serwera poczty",
       description:
-        "Wspólny sekret Bearer do wywołań wewnętrznego API open-workspace-mail. Serwer przechowuje tę wartość w postaci zaszyfrowanej i nie wyświetla jej na stronie ani w dzienniku.",
+        "Wspólny klucz tajny Bearer do wywołań wewnętrznego API open-workspace-mail. Serwer przechowuje tę wartość w postaci zaszyfrowanej i nie wyświetla jej na stronie ani w dzienniku.",
     },
     "mail.import.personal": {
       label: "Zezwól członkom na import własnej poczty",
@@ -3324,21 +3333,21 @@ export default {
     "mail.import.url": {
       label: "Prywatna usługa importu poczty",
       description:
-        "Zaufana usługa migracji w tym wdrożeniu. Na czas importu otrzymuje dane logowania do skrzynki. Poza pętlą zwrotną wymagany jest HTTPS.",
+        "Usługa migracji zaufana dla tego wdrożenia. Podczas importu obszar roboczy przekazuje jej dane logowania do skrzynki. Dla adresów innych niż lokalne (loopback) wymagany jest protokół HTTPS.",
     },
     "mail.import.secret": {
       label: "Dane logowania usługi importu poczty",
       description:
-        "Wspólne dla całego wdrożenia dane dostępu do prywatnej usługi importu, zaszyfrowane na serwerze obszaru.",
+        "Dane uwierzytelniające współdzielone przez to wdrożenie z prywatną usługą importu, przechowywane w postaci zaszyfrowanej na serwerze obszaru roboczego.",
     },
     "mail.sync.mode": {
       label: "Tryb synchronizacji",
       description:
-        "Inteligentna synchronizacja sprawdza osobiste skrzynki służbowe w tle. Na żądanie sprawdza je tylko podczas korzystania z poczty.",
+        "Inteligentna synchronizacja sprawdza połączone skrzynki służbowe w tle. Tryb „Na żądanie” sprawdza je tylko podczas korzystania z Poczty.",
       options: { smart: "Inteligentna synchronizacja", onDemand: "Na żądanie" },
     },
     "mail.sync.days": {
-      label: "Zapisz ostatnie wiadomości w pamięci podręcznej",
+      label: "Przechowuj ostatnie wiadomości w pamięci podręcznej",
       description:
         "W ograniczonej pamięci podręcznej są tylko ostatnie podsumowania i otwarte wiadomości. Starsze nadal można wyszukać.",
       options: { "7": "7 dni", "30": "30 dni", "90": "90 dni" },
@@ -3346,7 +3355,7 @@ export default {
     "mail.sync.background": {
       label: "Powiadamiaj, gdy Poczta jest zamknięta",
       description:
-        "Powiadamiaj o nowych wiadomościach nawet po zamknięciu poczty, zgodnie z osobistymi ustawieniami powiadomień.",
+        "Powiadamiaj o nowych wiadomościach nawet po zamknięciu Poczty, zgodnie z osobistymi ustawieniami powiadomień.",
     },
     "mail.externalAccounts.allowed": {
       label: "Zezwól na zewnętrzne konta pocztowe",
@@ -3356,7 +3365,7 @@ export default {
     "mail.connect.providers": {
       label: "Skrzynki, które można podłączyć",
       description:
-        "Dostępne opcje to gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Dla pierwszych dwóch skonfiguruj też poniżej aplikację organizacji.",
+        "Dostępne opcje to gmail (Gmail), microsoft (Microsoft 365) i imap (IMAP/SMTP). Dla pierwszych dwóch skonfiguruj też poniżej aplikację organizacji.",
     },
     "mail.connect.services": {
       label: "Usługi pocztowe organizacji",
@@ -3401,22 +3410,21 @@ export default {
     "mail.google.serviceAccount": {
       label: "Klucz konta usługi Google dla delegowanych skrzynek",
       description:
-        "Klucz JSON konta usługi z dostępem w całej domenie do zakresu https://www.googleapis.com/auth/gmail.modify przyznanym przez administratorów Google Workspace w sekcji Bezpieczeństwo › Kontrola API. Obszar potwierdza w Google przyjęcie delegacji Gmail i działa tylko w imieniu tej osoby. Bez klucza delegowane skrzynki są niedostępne. Serwer przechowuje tę wartość w postaci zaszyfrowanej i nie wyświetla jej na stronie ani w dzienniku.",
+        "Klucz JSON konta usługi z dostępem w całej domenie do zakresu https://www.googleapis.com/auth/gmail.modify przyznanym przez administratorów Google Workspace w sekcji Bezpieczeństwo › Kontrola API. Obszar roboczy potwierdza w Google przyjęcie delegacji Gmail i działa tylko w imieniu tej osoby. Bez klucza delegowane skrzynki są niedostępne. Serwer przechowuje tę wartość w postaci zaszyfrowanej i nie wyświetla jej na stronie ani w dzienniku.",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "Udostępnione skrzynki Microsoft 365 widoczne w wyszukiwaniu",
       description:
-        "Wpisz adres lub Nazwa <adres>. Microsoft Graph nie podaje listy udostępnionych skrzynek, więc obszar sprawdza każdą w Microsoft 365 na koncie członka i wyświetla tylko dostępne. Inne można otworzyć po adresie.",
+        "Wpisz adres lub Nazwa <adres>. Microsoft Graph nie podaje listy udostępnionych skrzynek, więc obszar roboczy sprawdza każdą w Microsoft 365 na koncie członka i wyświetla tylko dostępne. Inne można otworzyć po adresie.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "Adres logowania OAuth serwerów IMAP",
       description:
-        "Punkt autoryzacji OAuth 2.0 serwerów IMAP i SMTP, np. https://sso.example.com/oauth2/authorize. Po ustawieniu adresu tokena i identyfikatora klienta członkowie logują się tam bez hasła aplikacji. Serwery używają OAUTHBEARER (RFC 7628) lub XOAUTH2. Użyj HTTPS lub adresu tego komputera.",
+        "Punkt autoryzacji OAuth 2.0 serwerów IMAP i SMTP, np. https://sso.example.com/oauth2/authorize. Po ustawieniu adresu tokena i identyfikatora klienta członkowie logują się tam bez hasła aplikacji. Serwery używają OAUTHBEARER (RFC 7628) lub XOAUTH2. Użyj HTTPS lub adresu lokalnego.",
     },
     "mail.imap.oauth.tokenEndpoint": {
       label: "Adres tokena OAuth serwerów IMAP",
-      description:
-        "Punkt końcowy tokena OAuth 2.0 tego samego serwera autoryzacji. Użyj HTTPS lub adresu tego komputera.",
+      description: "Punkt końcowy tokena OAuth 2.0 tego samego serwera autoryzacji. Użyj HTTPS lub adresu lokalnego.",
     },
     "mail.imap.oauth.clientId": {
       label: "Identyfikator klienta OAuth serwerów IMAP",
@@ -3451,10 +3459,10 @@ export default {
     "mail.delivery.retentionDays": {
       label: "Okres przechowywania rejestru doręczeń",
       description:
-        "Wynik doręczenia z serwera organizacji dla każdego odbiorcy jest przechowywany od 7 dni do 2 lat, domyślnie 90 dni. Nie zawiera tematu, tekstu ani załączników. Po terminie znika razem z wpisem wysyłki.",
+        "Wynik doręczenia z serwera organizacji dla każdego odbiorcy jest przechowywany od 7 dni do 2 lat, domyślnie 90 dni. Nie zawiera tematu, tekstu ani załączników. Po upływie tego czasu jest usuwany wraz ze wpisem wysyłki.",
     },
     "mail.imapEnabled": {
-      label: "Zezwól na zewnętrzne programy IMAP",
+      label: "Zezwól na zewnętrzne klienty IMAP",
       description:
         "Pozwala na dostęp do skrzynek organizacji przez zewnętrzne klienty IMAP (Thunderbird, Apple Mail). Wyłączenie blokuje dostęp i wydawanie danych logowania.",
     },
@@ -3494,7 +3502,7 @@ export default {
     "mail.legalSignature": {
       label: "Obowiązkowa klauzula prawna",
       description:
-        "Automatycznie dodaje informację prawną organizacji na końcu każdej wysyłanej wiadomości w zwykłym tekście i HTML. Nadawca nie może jej usunąć.",
+        "Automatycznie dodaje klauzulę prawną organizacji na końcu każdej wysyłanej wiadomości w formacie zwykłego tekstu i HTML. Nadawca nie może jej usunąć.",
     },
     "mail.attachments.maxOutboundBytes": {
       label: "Maksymalny rozmiar załączników poczty wychodzącej w bajtach",
@@ -3526,7 +3534,7 @@ export default {
     "mail.gateway.security": {
       label: "Zabezpieczenia bramy wychodzącej",
       description:
-        "Wybierz STARTTLS lub TLS dla wychodzącej bramy SMTP. Bez szyfrowania tylko w testach pętli zwrotnej.",
+        "Wybierz STARTTLS lub TLS dla wychodzącej bramy SMTP. Opcję „Bez szyfrowania” wybieraj tylko do testów lokalnych (loopback).",
       options: { starttls: "STARTTLS", tls: "TLS", none: "Bez szyfrowania" },
     },
     "mail.gateway.user": {
@@ -3540,7 +3548,7 @@ export default {
     "mail.gateway.from": {
       label: "Adres nadawcy bramy wychodzącej",
       description:
-        "Zweryfikowany adres dla MAIL FROM i From przy przekazywaniu poczty na zewnątrz, np. no-reply@example.com. Pozostaw puste, aby zachować adres każdej skrzynki.",
+        "Zweryfikowany adres dla MAIL FROM i From przy przekazywaniu poczty na zewnątrz, np. no-reply@example.com. Pozostaw to pole puste, aby zachować adres każdej skrzynki.",
     },
     "mail.gateway.fromName": {
       label: "Nazwa nadawcy bramy wychodzącej",
@@ -3568,7 +3576,7 @@ export default {
     "mail.microsoft.loginEndpoint": {
       label: "Adres logowania Microsoft",
       description:
-        "Adres logowania Microsoft Entra bez części dzierżawy. Zmień tylko w przypadku chmury krajowej lub własnego przekaźnika.",
+        "Adres logowania Microsoft Entra bez ścieżki dzierżawy. Zmień tylko w przypadku chmury krajowej lub własnego przekaźnika.",
     },
     "mail.microsoft.graphEndpoint": {
       label: "Adres Microsoft Graph",
@@ -3595,11 +3603,11 @@ export default {
     },
     "mail.external.domains": {
       label: "Povolené domény odosielateľov",
-      description: "Pri výbere domén sa doména odosielateľa musí presne zhodovať s jednou zo zoznamu.",
+      description: "Pri možnosti Vybrané domény sa doména odosielateľa musí presne zhodovať s položkou v zozname.",
     },
     "mail.external.outbound": {
       label: "Odosielanie externej pošty",
-      description: "Povoľte tomuto odosielateľovi posielať správy mimo organizácie.",
+      description: "Povoľte odosielateľom posielať správy mimo organizácie.",
     },
     "mail.selfHosted": {
       label: "Pošta na vlastnom serveri",
@@ -3609,18 +3617,18 @@ export default {
     "mail.native.mode": {
       label: "Poštový server",
       description:
-        "Vypnite službu, spustite lokálny test na hostiteľovi priestoru len pre ukážkovú doménu openworkspace.test (ows add mail --test) alebo pripojte open-workspace-mail cez soket Unix, HTTP alebo HTTPS.",
+        "Vypnite službu, spustite lokálny test na hostiteľovi pracovného priestoru len pre ukážkovú doménu openworkspace.test (ows add mail --test) alebo pripojte open-workspace-mail cez soket Unix, HTTP či HTTPS.",
       options: { off: "Vypnuté", test: "Lokálny test", connected: "Pripojiť k poštovej službe" },
     },
     "mail.native.url": {
       label: "Adresa poštového servera",
       description:
-        "Adresa na prístup priestoru k open-workspace-mail, napríklad unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 pri teste alebo https://mail-internal.example.com v klastri.",
+        "Adresa, na ktorej pracovný priestor pristupuje k open-workspace-mail, napríklad unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 pri teste alebo https://mail-internal.example.com v klastri.",
     },
     "mail.native.secret": {
-      label: "Interné tajomstvo poštového servera",
+      label: "Interný tajný kľúč poštového servera",
       description:
-        "Zdieľané tajomstvo Bearer na volania interného API open-workspace-mail. Server ukladá túto hodnotu zašifrovanú a nikdy ju nezobrazí na stránke ani v denníku.",
+        "Zdieľaný tajný kľúč Bearer na volania interného API open-workspace-mail. Server ukladá túto hodnotu zašifrovanú a nikdy ju nezobrazí na stránke ani v denníku.",
     },
     "mail.import.personal": {
       label: "Povoliť členom importovať vlastnú poštu",
@@ -3634,12 +3642,13 @@ export default {
     },
     "mail.import.secret": {
       label: "Poverenia služby importu pošty",
-      description: "Poverenia zdieľané v celom nasadení so súkromnou službou importu, šifrované na serveri priestoru.",
+      description:
+        "Poverenia zdieľané v celom nasadení so súkromnou službou importu, šifrované na serveri pracovného priestoru.",
     },
     "mail.sync.mode": {
       label: "Režim synchronizácie",
       description:
-        "Inteligentná synchronizácia kontroluje osobné pracovné schránky na pozadí. Na požiadanie ich kontroluje len počas používania pošty.",
+        "Inteligentná synchronizácia kontroluje pripojené pracovné schránky na pozadí. Režim Na vyžiadanie ich kontroluje len počas používania Pošty.",
       options: { smart: "Inteligentná synchronizácia", onDemand: "Na vyžiadanie" },
     },
     "mail.sync.days": {
@@ -3705,12 +3714,12 @@ export default {
     "mail.google.serviceAccount": {
       label: "Kľúč účtu služby Google pre delegované schránky",
       description:
-        "Kľúč JSON účtu služby s delegovaním v celej doméne pre https://www.googleapis.com/auth/gmail.modify od správcov Google Workspace v časti Zabezpečenie › Ovládanie API. Priestor overí v Google prijatie delegovania Gmail a koná len v mene danej osoby. Bez kľúča nie sú delegované schránky dostupné. Server ukladá túto hodnotu zašifrovanú a nikdy ju nezobrazí na stránke ani v denníku.",
+        "Kľúč JSON účtu služby s delegovaním v celej doméne pre https://www.googleapis.com/auth/gmail.modify od správcov Google Workspace v časti Zabezpečenie › Ovládanie API. Pracovný priestor overí v Google prijatie delegovania Gmail a koná len v mene danej osoby. Bez kľúča nie sú delegované schránky dostupné. Server ukladá túto hodnotu zašifrovanú a nikdy ju nezobrazí na stránke ani v denníku.",
     },
     "mail.microsoft.sharedMailboxes": {
       label: "Zdieľané schránky Microsoft 365 viditeľné vo vyhľadávaní",
       description:
-        "Zadajte adresu alebo Názov <adresa>. Microsoft Graph neuvádza zdieľané schránky, preto priestor overí každú v Microsoft 365 cez účet člena a zobrazí iba dostupné. Ostatné možno otvoriť podľa adresy.",
+        "Zadajte adresu alebo „Názov <adresa>“. Microsoft Graph neuvádza zdieľané schránky, preto pracovný priestor overí každú v Microsoft 365 cez účet člena a zobrazí iba dostupné. Ostatné možno otvoriť podľa adresy.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "Prihlasovacia adresa OAuth serverov IMAP",
@@ -3781,7 +3790,7 @@ export default {
       description: "Presuňte označené správy do spamu, dajte ich do karantény alebo odmietnite pri doručení.",
       options: {
         spam: "Doručiť do priečinka Spam",
-        quarantine: "Izolovať v priečinku Spam",
+        quarantine: "Umiestniť do karantény",
         reject: "Odmietnuť správu",
       },
     },
@@ -3896,7 +3905,8 @@ export default {
     },
     "mail.external.domains": {
       label: "Domain pengirim yang diizinkan",
-      description: "Jika domain dipilih, domain pengirim harus sama persis dengan salah satu domain dalam daftar.",
+      description:
+        "Jika Domain tertentu dipilih, domain pengirim harus sama persis dengan salah satu domain dalam daftar.",
     },
     "mail.external.outbound": {
       label: "Kirim email ke luar",
@@ -3916,7 +3926,7 @@ export default {
     "mail.native.url": {
       label: "Alamat server email",
       description:
-        "Alamat akses ruang kerja ke open-workspace-mail, misalnya unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 saat pengujian, atau https://mail-internal.example.com dalam kluster.",
+        "Alamat akses ruang kerja ke open-workspace-mail, misalnya unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 saat pengujian, atau https://mail-internal.example.com dalam klaster.",
     },
     "mail.native.secret": {
       label: "Rahasia internal server email",
@@ -3931,12 +3941,12 @@ export default {
     "mail.import.url": {
       label: "Layanan impor email privat",
       description:
-        "Layanan migrasi tepercaya instalasi ini. Kredensial kotak surat diberikan saat impor. HTTPS wajib di luar alamat loopback.",
+        "Layanan migrasi tepercaya untuk instalasi ini. Kredensial kotak surat diteruskan saat proses impor. Wajib menggunakan HTTPS selain untuk alamat loopback.",
     },
     "mail.import.secret": {
       label: "Kredensial layanan impor email",
       description:
-        "Kredensial bersama seluruh instalasi dengan layanan impor privat, disimpan terenkripsi di server ruang kerja.",
+        "Kredensial bersama antara instalasi ini dan layanan impor privat, disimpan terenkripsi di server ruang kerja.",
     },
     "mail.sync.mode": {
       label: "Mode sinkronisasi",
@@ -3963,7 +3973,7 @@ export default {
     "mail.connect.providers": {
       label: "Kotak surat yang dapat dihubungkan",
       description:
-        "Pilih dari gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Untuk dua opsi pertama, siapkan juga aplikasi organisasi di bawah ini.",
+        "Pilih dari gmail (Gmail), microsoft (Microsoft 365), atau imap (IMAP/SMTP). Untuk dua opsi pertama, siapkan juga aplikasi organisasi di bawah ini.",
     },
     "mail.connect.services": {
       label: "Layanan email organisasi",
@@ -3993,7 +4003,7 @@ export default {
     "mail.microsoft.clientId": {
       label: "ID klien aplikasi Microsoft",
       description:
-        "ID aplikasi (klien) yang didaftarkan organisasi di Microsoft Entra. Admin harus menyetujui izin terdelegasi Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared, User.Read. Gunakan URI pengalihan di “Konsol admin › Aplikasi › Email”.",
+        "ID aplikasi (klien) yang didaftarkan organisasi di Microsoft Entra. Admin harus menyetujui izin terdelegasi Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared, dan User.Read. Gunakan URI pengalihan di “Konsol admin › Aplikasi › Email”.",
     },
     "mail.microsoft.tenant": {
       label: "Penyewa Microsoft",
@@ -4013,7 +4023,7 @@ export default {
     "mail.microsoft.sharedMailboxes": {
       label: "Kotak surat bersama Microsoft 365 yang dapat ditemukan",
       description:
-        "Masukkan alamat atau Nama <alamat>. Microsoft Graph tidak mencantumkan kotak surat bersama, jadi ruang kerja memeriksa masing-masing di Microsoft 365 memakai akun anggota dan hanya menampilkan yang dapat diakses. Yang lain dapat dibuka lewat alamat.",
+        "Masukkan alamat atau “Nama <alamat>”. Microsoft Graph tidak mencantumkan kotak surat bersama, jadi ruang kerja memeriksa masing-masing di Microsoft 365 memakai akun anggota dan hanya menampilkan yang dapat diakses. Kotak surat lainnya tetap dapat dibuka melalui alamatnya.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "Alamat login OAuth server IMAP",
@@ -4057,7 +4067,7 @@ export default {
     "mail.delivery.retentionDays": {
       label: "Retensi catatan pengiriman",
       description:
-        "Simpan hasil pengiriman server organisasi per penerima selama 7 hari hingga 2 tahun, default 90 hari. Catatan tidak memuat subjek, teks, atau lampiran dan dihapus bersama catatan pengiriman saat kedaluwarsa.",
+        "Simpan hasil pengiriman email organisasi per penerima selama 7 hari hingga 2 tahun (default 90 hari). Catatan tidak memuat subjek, isi pesan, atau lampiran, dan dihapus bersama catatan pengiriman saat kedaluwarsa.",
     },
     "mail.imapEnabled": {
       label: "Izinkan klien IMAP eksternal",
@@ -4092,7 +4102,7 @@ export default {
     "mail.security.blockExecutableAttachments": {
       label: "Blokir lampiran yang dapat dieksekusi",
       description:
-        "Blokir lampiran dengan ekstensi berkas yang dapat dieksekusi (.exe, .bat, .cmd, .scr, .pif, .com, .vbs) pada email masuk dan keluar.",
+        "Blokir lampiran dengan ekstensi file yang dapat dieksekusi (.exe, .bat, .cmd, .scr, .pif, .com, .vbs) pada email masuk dan keluar.",
     },
     "mail.legalSignature": {
       label: "Pemberitahuan hukum wajib",
@@ -4182,32 +4192,33 @@ export default {
   "vi-VN": {
     "mail.external.inbound": {
       label: "Thư đến từ bên ngoài",
-      description: "Cho phép chỉ thư nội bộ, thư trả lời thư đã gửi, miền đã chọn hoặc mọi người gửi bên ngoài.",
-      options: { internal: "Chỉ nội bộ", replies: "Chỉ thư trả lời", domains: "Miền đã chọn", all: "Mọi người gửi" },
+      description: "Chỉ cho phép thư nội bộ, thư trả lời cho thư đã gửi, miền chỉ định hoặc mọi người gửi bên ngoài.",
+      options: { internal: "Chỉ nội bộ", replies: "Chỉ thư trả lời", domains: "Miền chỉ định", all: "Mọi người gửi" },
     },
     "mail.external.domains": {
       label: "Miền người gửi được phép",
-      description: "Khi chọn miền, miền người gửi phải khớp chính xác với một miền trong danh sách.",
+      description:
+        "Khi chọn chế độ miền chỉ định, miền của người gửi phải khớp chính xác với một miền trong danh sách.",
     },
     "mail.external.outbound": {
       label: "Gửi thư ra bên ngoài",
-      description: "Cho phép người gửi này gửi thư ra ngoài tổ chức.",
+      description: "Cho phép người gửi gửi thư ra ngoài tổ chức.",
     },
     "mail.selfHosted": {
       label: "Thư tự lưu trữ",
       description:
-        "Dùng máy chủ thư riêng của tổ chức. Khi tắt, không gian làm việc không kết nối tới máy chủ đó. Thành viên vẫn có thể kết nối hộp thư ngoài theo chính sách.",
+        "Dùng máy chủ thư riêng của tổ chức. Khi tắt, không gian làm việc không kết nối tới máy chủ đó. Thành viên vẫn có thể kết nối hộp thư bên ngoài theo chính sách.",
     },
     "mail.native.mode": {
       label: "Máy chủ thư",
       description:
-        "Tắt dịch vụ, thử cục bộ trên máy chủ không gian làm việc chỉ cho miền minh hoạ openworkspace.test (ows add mail --test) hoặc kết nối open-workspace-mail qua socket Unix, HTTP hoặc HTTPS.",
-      options: { off: "Tắt", test: "Thử cục bộ", connected: "Kết nối dịch vụ thư" },
+        "Tắt dịch vụ, dùng chế độ thử nghiệm cục bộ trên máy chủ không gian làm việc (chỉ áp dụng cho miền minh họa openworkspace.test với ows add mail --test) hoặc kết nối open-workspace-mail qua socket Unix, HTTP hay HTTPS.",
+      options: { off: "Tắt", test: "Thử nghiệm cục bộ", connected: "Kết nối dịch vụ thư" },
     },
     "mail.native.url": {
       label: "Địa chỉ máy chủ thư",
       description:
-        "Địa chỉ không gian làm việc dùng để kết nối open-workspace-mail, như unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 khi thử nghiệm hoặc https://mail-internal.example.com trong cụm.",
+        "Địa chỉ không gian làm việc dùng để truy cập open-workspace-mail, ví dụ unix:///var/run/open-workspace-mail.sock, http://127.0.0.1:8026 khi thử nghiệm hoặc https://mail-internal.example.com trong cụm máy chủ.",
     },
     "mail.native.secret": {
       label: "Khoá bí mật nội bộ của máy chủ thư",
@@ -4222,17 +4233,17 @@ export default {
     "mail.import.url": {
       label: "Dịch vụ nhập thư riêng",
       description:
-        "Dịch vụ di chuyển thư được bản triển khai này tin cậy. Dịch vụ nhận thông tin xác thực hộp thư khi nhập. Phải dùng HTTPS ngoài địa chỉ vòng lặp.",
+        "Dịch vụ di chuyển thư được bản triển khai này tin cậy. Khi nhập, không gian làm việc sẽ cung cấp thông tin xác thực hộp thư cho dịch vụ này. Phải dùng HTTPS cho mọi địa chỉ ngoài địa chỉ vòng lặp.",
     },
     "mail.import.secret": {
       label: "Thông tin xác thực dịch vụ nhập thư",
       description:
-        "Thông tin xác thực dùng chung với dịch vụ nhập riêng trên toàn bản triển khai, được mã hoá trên máy chủ không gian làm việc.",
+        "Thông tin xác thực dùng chung giữa bản triển khai này và dịch vụ nhập riêng, được mã hóa trên máy chủ không gian làm việc.",
     },
     "mail.sync.mode": {
       label: "Chế độ đồng bộ hóa",
       description:
-        "Đồng bộ thông minh kiểm tra hộp thư công việc cá nhân trong nền. Chế độ theo yêu cầu chỉ kiểm tra khi đang dùng thư.",
+        "Đồng bộ hóa thông minh sẽ kiểm tra hộp thư công việc đã kết nối trong nền. Chế độ theo yêu cầu chỉ kiểm tra khi đang dùng Thư.",
       options: { smart: "Đồng bộ hóa thông minh", onDemand: "Theo yêu cầu" },
     },
     "mail.sync.days": {
@@ -4242,17 +4253,17 @@ export default {
     },
     "mail.sync.background": {
       label: "Thông báo khi Thư đang đóng",
-      description: "Thông báo thư mới ngay cả khi đã đóng ứng dụng thư, theo tuỳ chọn thông báo cá nhân.",
+      description: "Thông báo thư mới ngay cả khi đã đóng ứng dụng Thư, theo tuỳ chọn thông báo cá nhân.",
     },
     "mail.externalAccounts.allowed": {
       label: "Cho phép tài khoản thư bên ngoài",
       description:
-        "Cho phép thành viên kết nối và đồng bộ hộp thư cá nhân bên ngoài (Gmail, Microsoft 365 và IMAP/SMTP). Khi tắt, cả tổ chức không thể tạo kết nối ngoài mới, đọc, đồng bộ hay gửi thư bên ngoài.",
+        "Cho phép thành viên kết nối và đồng bộ hộp thư cá nhân bên ngoài (Gmail, Microsoft 365 và IMAP/SMTP). Khi tắt, cả tổ chức không thể tạo kết nối bên ngoài mới, đọc, đồng bộ hay gửi thư bên ngoài.",
     },
     "mail.connect.providers": {
       label: "Hộp thư được phép kết nối",
       description:
-        "Chọn trong các loại gmail (Gmail), microsoft (Microsoft 365), imap (IMAP/SMTP). Hai loại đầu cần cấu hình thêm ứng dụng của tổ chức bên dưới.",
+        "Chọn từ gmail (Gmail), microsoft (Microsoft 365) hoặc imap (IMAP/SMTP). Hai loại đầu cần cấu hình thêm ứng dụng của tổ chức bên dưới.",
     },
     "mail.connect.services": {
       label: "Dịch vụ email của tổ chức",
@@ -4262,17 +4273,17 @@ export default {
     "mail.imap.preset": {
       label: "Máy chủ thư được đề xuất",
       description:
-        "Máy chủ, cổng và phương thức mã hoá IMAP và SMTP được gợi ý khi thiết lập thư. Cả hai máy chủ phải được cho phép.",
+        "Máy chủ, cổng và phương thức mã hoá IMAP và SMTP được gợi ý khi thiết lập thư. Cả hai máy chủ phải nằm trong danh sách được phép.",
     },
     "mail.imap.servers": {
       label: "Máy chủ IMAP và SMTP được phép",
       description:
-        "Nhập tên máy chủ IMAP và SMTP (imap.example.com) hoặc toàn bộ miền (*.example.com). Danh sách mặc định trống. Máy chủ ngoài danh sách bị từ chối.",
+        "Nhập tên máy chủ IMAP và SMTP (ví dụ: imap.example.com) hoặc toàn bộ miền (*.example.com). Danh sách mặc định trống; máy chủ không có trong danh sách sẽ bị từ chối.",
     },
     "mail.google.clientId": {
-      label: "Mã ứng dụng khách Google",
+      label: "ID ứng dụng khách Google",
       description:
-        "Mã ứng dụng khách OAuth của ứng dụng web nội bộ mà tổ chức đăng ký với Google. Ứng dụng nội bộ không cần xét duyệt phạm vi hạn chế của Gmail. Dùng URI chuyển hướng trong “Bảng điều khiển quản trị › Ứng dụng › Thư”.",
+        "ID ứng dụng khách OAuth của ứng dụng web nội bộ mà tổ chức đăng ký với Google. Ứng dụng nội bộ không cần xét duyệt phạm vi hạn chế của Gmail. Dùng URI chuyển hướng trong “Bảng điều khiển quản trị › Ứng dụng › Thư”.",
     },
     "mail.google.clientSecret": {
       label: "Khoá bí mật của ứng dụng khách Google",
@@ -4280,9 +4291,9 @@ export default {
         "Khoá bí mật của ứng dụng khách này. Giá trị này được mã hoá trên máy chủ và không xuất hiện trên trang hay trong nhật ký.",
     },
     "mail.microsoft.clientId": {
-      label: "Mã ứng dụng khách Microsoft",
+      label: "ID ứng dụng khách Microsoft",
       description:
-        "ID ứng dụng (máy khách) do tổ chức đăng ký trong Microsoft Entra. Quản trị viên phải chấp thuận các quyền được uỷ quyền Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared, User.Read. Dùng URI chuyển hướng trong “Bảng điều khiển quản trị › Ứng dụng › Thư”.",
+        "ID ứng dụng (máy khách) do tổ chức đăng ký trong Microsoft Entra. Quản trị viên phải chấp thuận các quyền ủy quyền Mail.ReadWrite, Mail.Send, Mail.ReadWrite.Shared, Mail.Send.Shared và User.Read. Dùng URI chuyển hướng trong “Bảng điều khiển quản trị › Ứng dụng › Thư”.",
     },
     "mail.microsoft.tenant": {
       label: "Đối tượng thuê Microsoft",
@@ -4297,12 +4308,12 @@ export default {
     "mail.google.serviceAccount": {
       label: "Khoá tài khoản dịch vụ Google cho hộp thư được uỷ quyền",
       description:
-        "Khoá JSON của tài khoản dịch vụ được quản trị viên Google Workspace uỷ quyền toàn miền cho https://www.googleapis.com/auth/gmail.modify trong Bảo mật › Kiểm soát API. Không gian làm việc xác nhận với Google rằng người dùng đã chấp nhận uỷ quyền Gmail rồi chỉ thay mặt người đó truy cập hộp thư. Không có khoá thì không có hộp thư uỷ quyền. Giá trị này được mã hoá trên máy chủ và không xuất hiện trên trang hay trong nhật ký.",
+        "Khoá JSON của tài khoản dịch vụ được quản trị viên Google Workspace uỷ quyền toàn miền cho https://www.googleapis.com/auth/gmail.modify trong Bảo mật › Kiểm soát API. Không gian làm việc xác nhận với Google rằng người dùng đã chấp nhận uỷ quyền Gmail và chỉ thay mặt người đó truy cập hộp thư. Nếu không cấu hình thì không có hộp thư uỷ quyền. Giá trị này được mã hoá trên máy chủ và không xuất hiện trên trang hay trong nhật ký.",
     },
     "mail.microsoft.sharedMailboxes": {
-      label: "Hộp thư chung Microsoft 365 có thể tìm thấy",
+      label: "Hộp thư dùng chung Microsoft 365 có thể tìm thấy",
       description:
-        "Nhập địa chỉ hoặc Tên <địa chỉ>. Microsoft Graph không liệt kê hộp thư chung nên không gian làm việc dùng tài khoản thành viên để kiểm tra từng hộp thư trong Microsoft 365 và chỉ hiện hộp thư được phép mở. Vẫn có thể mở hộp thư khác bằng địa chỉ.",
+        "Nhập địa chỉ hoặc Tên <địa chỉ>. Microsoft Graph không liệt kê hộp thư dùng chung nên không gian làm việc dùng tài khoản thành viên để kiểm tra từng hộp thư trong Microsoft 365 và chỉ hiện hộp thư được phép mở. Thành viên vẫn có thể mở hộp thư dùng chung khác bằng địa chỉ.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "Địa chỉ đăng nhập OAuth của máy chủ IMAP",
@@ -4326,7 +4337,7 @@ export default {
     "mail.imap.oauth.scope": {
       label: "Phạm vi OAuth của máy chủ IMAP",
       description:
-        "Phân tách bằng dấu cách các phạm vi đăng nhập IMAP và SMTP bằng mã thông báo, ví dụ Gmail (https://mail.google.com/), Exchange Online (https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access). Thêm offline_access nếu máy chủ yêu cầu chỉ rõ việc xin mã làm mới.",
+        "Các phạm vi cho phép đăng nhập máy chủ IMAP và SMTP bằng mã thông báo, phân tách bằng dấu cách; ví dụ Gmail (https://mail.google.com/), Exchange Online (https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access). Thêm offline_access nếu máy chủ yêu cầu xin rõ mã làm mới.",
     },
     "mail.google.region": {
       label: "Khu vực dữ liệu Gmail",
@@ -4351,12 +4362,12 @@ export default {
     "mail.imapEnabled": {
       label: "Cho phép ứng dụng IMAP bên ngoài",
       description:
-        "Cho phép truy cập hộp thư tổ chức bằng ứng dụng IMAP bên ngoài (Thunderbird, Apple Mail). Khi tắt, chặn truy cập và cấp thông tin xác thực.",
+        "Cho phép truy cập hộp thư tổ chức bằng ứng dụng IMAP bên ngoài (Thunderbird, Apple Mail). Khi tắt, hệ thống sẽ chặn truy cập IMAP và ngừng cấp thông tin xác thực.",
     },
     "mail.popEnabled": {
       label: "Cho phép ứng dụng POP bên ngoài",
       description:
-        "Cho phép truy cập hộp thư tổ chức bằng ứng dụng POP3 bên ngoài. Mặc định tắt. Khi tắt, chặn truy cập và cấp thông tin xác thực.",
+        "Cho phép truy cập hộp thư tổ chức bằng ứng dụng POP3 bên ngoài. Mặc định tắt. Khi tắt, hệ thống sẽ chặn truy cập POP và ngừng cấp thông tin xác thực.",
     },
     "mail.security.spamFilterEnabled": {
       label: "Lọc thư rác",
@@ -4370,7 +4381,7 @@ export default {
     "mail.security.spamAction": {
       label: "Cách xử lý thư rác",
       description: "Chuyển thư bị đánh dấu vào Thư rác, cách ly hoặc từ chối khi chuyển phát.",
-      options: { spam: "Chuyển vào Thư rác", quarantine: "Cách ly trong Thư rác", reject: "Từ chối thư" },
+      options: { spam: "Chuyển vào Thư rác", quarantine: "Cách ly", reject: "Từ chối thư" },
     },
     "mail.security.virusScanEnabled": {
       label: "Chặn thư và tệp đính kèm bị nhiễm mã độc",
@@ -4404,7 +4415,7 @@ export default {
     "mail.gateway.relayDomains": {
       label: "Miền được lưu trữ nhận thư qua chuyển tiếp SMTP",
       description:
-        "Thư OWS dùng chuyển tiếp đi nếu miền người nhận khớp chính xác. Các miền được lưu trữ khác vẫn được chuyển cục bộ.",
+        "Trong Thư OWS, thư gửi tới các miền này sẽ được chuyển qua máy chủ chuyển tiếp. Các miền được lưu trữ khác vẫn được chuyển phát cục bộ.",
     },
     "mail.gateway.host": {
       label: "Máy chủ cổng thư đi",
@@ -4488,7 +4499,7 @@ export default {
     "mail.selfHosted": {
       label: "بريد مستضاف ذاتيًا",
       description:
-        "استخدام خادم البريد الأصلي للمؤسسة. عند الإيقاف لا تتصل به مساحة العمل، ويظل بإمكان الأعضاء ربط صناديق بريد خارجية وفق السياسة.",
+        "استخدام خادم البريد المدمج للمؤسسة. عند الإيقاف لا تتصل به مساحة العمل، ويظل بإمكان الأعضاء ربط صناديق بريد خارجية وفق السياسة.",
     },
     "mail.native.mode": {
       label: "خادم البريد",
@@ -4499,7 +4510,7 @@ export default {
     "mail.native.url": {
       label: "عنوان خادم البريد",
       description:
-        "عنوان اتصال مساحة العمل بخدمة open-workspace-mail مثل unix:///var/run/open-workspace-mail.sock أو http://127.0.0.1:8026 للاختبار أو https://mail-internal.example.com في عنقود.",
+        "عنوان اتصال مساحة العمل بخدمة open-workspace-mail مثل unix:///var/run/open-workspace-mail.sock أو http://127.0.0.1:8026 للاختبار أو https://mail-internal.example.com في مجموعة خوادم.",
     },
     "mail.native.secret": {
       label: "سر خادم البريد الداخلي",
@@ -4509,12 +4520,12 @@ export default {
     "mail.import.personal": {
       label: "السماح للأعضاء باستيراد بريدهم",
       description:
-        "يمكن للأعضاء الدخول إلى الصندوق المصدر ونسخ البريد إلى الصندوق الشخصي الذي خصصته المؤسسة. تظل قائمة خوادم IMAP المسموح بها وسياسة إقامة البيانات ساريتين.",
+        "يمكن للأعضاء تسجيل الدخول إلى صندوق البريد المصدر ونسخ البريد إلى صندوق بريد المؤسسة المخصّص لهم. تظل قائمة خوادم IMAP المسموح بها وسياسة إقامة البيانات ساريتين.",
     },
     "mail.import.url": {
       label: "خدمة استيراد البريد الخاصة",
       description:
-        "خدمة ترحيل البريد الموثوقة لهذا النشر. تتلقى بيانات اعتماد صندوق البريد عند الاستيراد. يلزم HTTPS خارج واجهة الاسترجاع المحلي.",
+        "خدمة ترحيل بريد موثوقة لهذه البيئة، تزوّدها مساحة العمل ببيانات اعتماد صندوق البريد عند الاستيراد. يجب استخدام HTTPS لأي عنوان غير عنوان الاسترجاع المحلي.",
     },
     "mail.import.secret": {
       label: "بيانات اعتماد خدمة استيراد البريد",
@@ -4523,14 +4534,14 @@ export default {
     "mail.sync.mode": {
       label: "وضع المزامنة",
       description:
-        "تفحص المزامنة الذكية صناديق العمل الشخصية في الخلفية. عند الطلب، يقتصر الفحص على وقت استخدام البريد.",
+        "تفحص المزامنة الذكية صناديق بريد العمل المربوطة في الخلفية. أما وضع «عند الطلب»، فيقتصر الفحص فيه على وقت استخدام البريد.",
       options: { smart: "المزامنة الذكية", onDemand: "عند الطلب" },
     },
     "mail.sync.days": {
       label: "تخزين البريد الحديث مؤقتًا",
       description:
         "تحتفظ الذاكرة المؤقتة المحدودة بالملخصات الحديثة والرسائل المفتوحة فقط. يظل البحث في البريد الأقدم متاحًا.",
-      options: { "7": "٧ أيام", "30": "٣٠ يومًا", "90": "٩٠ يومًا" },
+      options: { "7": "7 أيام", "30": "30 يومًا", "90": "90 يومًا" },
     },
     "mail.sync.background": {
       label: "تلقّي إشعارات عند إغلاق البريد الإلكتروني",
@@ -4553,12 +4564,13 @@ export default {
     },
     "mail.imap.preset": {
       label: "خوادم البريد المقترحة",
-      description: "المضيفون والمنافذ والتشفير المقترحون لخادمي IMAP وSMTP عند إعداد البريد. يجب السماح بكلا الخادمين.",
+      description:
+        "إعدادات المضيف والمنفذ والتشفير المقترحة لخادمي IMAP وSMTP في معالج إعداد البريد. يجب أن يكون كلا الخادمين ضمن القائمة المسموح بها.",
     },
     "mail.imap.servers": {
       label: "خوادم IMAP وSMTP المسموح بها",
       description:
-        "أدخل اسم مضيف IMAP وSMTP ‏(imap.example.com) أو كل مضيفي النطاق (*.example.com). القائمة فارغة تلقائيًا وتُرفض الخوادم غير المدرجة.",
+        "أدخل اسم مضيف IMAP وSMTP (imap.example.com) أو كل مضيفي النطاق (*.example.com). القائمة فارغة افتراضيًا وتُرفض الخوادم غير المدرجة.",
     },
     "mail.google.clientId": {
       label: "معرّف عميل تطبيق Google",
@@ -4633,7 +4645,7 @@ export default {
     "mail.delivery.retentionDays": {
       label: "مدة الاحتفاظ بسجلات التسليم",
       description:
-        "تُحفظ نتيجة التسليم من خادم المؤسسة لكل مستلم من 7 أيام إلى سنتين، والمدة التلقائية 90 يومًا. لا تُحفظ العناوين أو النصوص أو المرفقات وتُحذف النتائج مع سجل الإرسال عند انتهاء المدة.",
+        "تُحفظ نتيجة التسليم من خادم المؤسسة لكل مستلم من 7 أيام إلى سنتين، والمدة الافتراضية 90 يومًا. لا تُحفظ المواضيع أو النصوص أو المرفقات، وتُحذف النتائج مع سجل الإرسال عند انتهاء المدة.",
     },
     "mail.imapEnabled": {
       label: "السماح ببرامج IMAP الخارجية",
@@ -4643,7 +4655,7 @@ export default {
     "mail.popEnabled": {
       label: "السماح ببرامج POP الخارجية",
       description:
-        "يسمح بالوصول إلى صناديق المؤسسة عبر برامج POP3 خارجية. متوقف تلقائيًا. عند الإيقاف يُمنع الوصول وإصدار بيانات الاعتماد.",
+        "يسمح بالوصول إلى صناديق المؤسسة عبر برامج POP3 خارجية، وهو متوقف افتراضيًا. عند الإيقاف يُمنع الوصول وإصدار بيانات الاعتماد.",
     },
     "mail.security.spamFilterEnabled": {
       label: "فلترة الرسائل غير المرغوب فيها",
@@ -4653,7 +4665,7 @@ export default {
     "mail.security.spamThreshold": {
       label: "حدّ تصنيف الرسائل غير المرغوب فيها (1–20)",
       description:
-        "تُصنّف الرسائل التي تبلغ درجتها هذا الحد أو تتجاوزه كرسائل غير مرغوب فيها. النطاق من 1 إلى 20 والقيمة التلقائية 5.",
+        "تُصنّف الرسائل التي تبلغ درجتها هذا الحد أو تتجاوزه كرسائل غير مرغوب فيها. النطاق من 1 إلى 20 والقيمة الافتراضية 5.",
     },
     "mail.security.spamAction": {
       label: "إجراء الرسائل غير المرغوب فيها",
@@ -4682,12 +4694,12 @@ export default {
     "mail.attachments.maxOutboundBytes": {
       label: "الحد الأقصى لحجم مرفقات الرسائل الصادرة بالبايت",
       description:
-        "الحد الأقصى لإجمالي حجم المرفقات في الرسالة الصادرة الواحدة. القيمة التلقائية 25 MB ‏(٢٦٬٢١٤٬٤٠٠ بايت) كما في Google Workspace.",
+        "الحد الأقصى لإجمالي حجم المرفقات في الرسالة الصادرة الواحدة. القيمة الافتراضية 25 MB (26,214,400 بايت) كما في Google Workspace.",
     },
     "mail.attachments.maxInboundBytes": {
       label: "الحد الأقصى لحجم مرفقات الرسائل الواردة بالبايت",
       description:
-        "الحد الأقصى لإجمالي حجم المرفقات في الرسالة الواردة الواحدة. القيمة التلقائية 50 MB ‏(٥٢٬٤٢٨٬٨٠٠ بايت) كما في Google Workspace.",
+        "الحد الأقصى لإجمالي حجم المرفقات في الرسالة الواردة الواحدة. القيمة الافتراضية 50 MB (52,428,800 بايت) كما في Google Workspace.",
     },
     "mail.gateway.enabled": {
       label: "بوابة البريد الصادر للمؤسسة",
@@ -4730,33 +4742,33 @@ export default {
     },
     "mail.google.authorizeEndpoint": {
       label: "عنوان تسجيل الدخول إلى Google",
-      description: "نقطة تفويض OAuth لدى Google. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بالنشر.",
+      description: "نقطة تفويض OAuth لدى Google. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بك.",
     },
     "mail.google.tokenEndpoint": {
       label: "عنوان رمز Google",
-      description: "نقطة إصدار رمز OAuth لدى Google. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بالنشر.",
+      description: "نقطة إصدار رمز OAuth لدى Google. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بك.",
     },
     "mail.google.revokeEndpoint": {
       label: "عنوان إبطال رموز Google",
-      description: "نقطة إبطال رموز OAuth لدى Google. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بالنشر.",
+      description: "نقطة إبطال رموز OAuth لدى Google. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بك.",
     },
     "mail.google.apiEndpoint": {
       label: "عنوان Gmail API",
-      description: "عنوان Gmail API. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بالنشر.",
+      description: "عنوان Gmail API. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بك.",
     },
     "mail.microsoft.loginEndpoint": {
       label: "عنوان تسجيل الدخول إلى Microsoft",
       description:
-        "عنوان تسجيل الدخول إلى Microsoft Entra دون جزء المستأجر. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بالنشر.",
+        "عنوان تسجيل الدخول إلى Microsoft Entra دون جزء المستأجر. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بك.",
     },
     "mail.microsoft.graphEndpoint": {
       label: "عنوان Microsoft Graph",
-      description: "عنوان Microsoft Graph. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بالنشر.",
+      description: "عنوان Microsoft Graph. لا تغيّر العنوان إلا لسحابة وطنية أو مرحّل خاص بك.",
     },
     "mail.undoSendSeconds": {
       label: "مهلة التراجع عن الإرسال",
       description: "مدة الانتظار قبل إرسال الرسالة. تسري حتى يختار العضو مهلة خاصة به.",
-      options: { "5": "٥ ثوانٍ", "10": "١٠ ثوانٍ", "15": "١٥ ثانية", "20": "٢٠ ثانية", "30": "٣٠ ثانية" },
+      options: { "5": "5 ثوانٍ", "10": "10 ثوانٍ", "15": "15 ثانية", "20": "20 ثانية", "30": "30 ثانية" },
     },
   },
   "fa-IR": {
@@ -4767,21 +4779,22 @@ export default {
     },
     "mail.external.domains": {
       label: "دامنه‌های مجاز فرستنده",
-      description: "در صورت انتخاب دامنه‌ها، دامنهٔ فرستنده باید دقیقاً با یکی از دامنه‌های فهرست مطابقت داشته باشد.",
+      description:
+        "در صورت انتخاب «دامنه‌های منتخب»، دامنهٔ فرستنده باید دقیقاً با یکی از دامنه‌های فهرست مطابقت داشته باشد.",
     },
     "mail.external.outbound": {
       label: "ارسال ایمیل به خارج سازمان",
-      description: "اجازه به این فرستنده برای ارسال پیام به خارج سازمان.",
+      description: "اجازه به فرستندگان برای ارسال ایمیل به خارج از سازمان.",
     },
     "mail.selfHosted": {
       label: "ایمیل خودمیزبان",
       description:
-        "از سرور ایمیل خود سازمان استفاده می‌شود. با خاموش کردن، فضای کاری به آن متصل نمی‌شود. اعضا همچنان طبق سیاست می‌توانند صندوق‌های بیرونی را متصل کنند.",
+        "از سرور ایمیل خود سازمان استفاده می‌شود. با خاموش کردن آن، فضای کاری به سرور متصل نمی‌شود. اعضا همچنان طبق سیاست می‌توانند صندوق‌های پستی خارجی را متصل کنند.",
     },
     "mail.native.mode": {
       label: "سرور ایمیل",
       description:
-        "سرویس را خاموش کنید، روی میزبان فضای کاری فقط برای دامنهٔ نمایشی openworkspace.test آزمایش محلی انجام دهید (ows add mail --test) یا از طریق سوکت Unix، HTTP یا HTTPS به open-workspace-mail متصل شوید.",
+        "سرویس را خاموش کنید، روی دستگاه میزبان فضای کاری از حالت آزمایش محلی (فقط برای دامنهٔ نمایشی openworkspace.test با دستور ows add mail --test) استفاده کنید، یا از طریق سوکت Unix، HTTP یا HTTPS به open-workspace-mail متصل شوید.",
       options: { off: "خاموش", test: "آزمایش محلی", connected: "اتصال به سرویس ایمیل" },
     },
     "mail.native.url": {
@@ -4800,19 +4813,19 @@ export default {
         "اعضا می‌توانند به صندوق مبدأ وارد شوند و ایمیل‌ها را به صندوق شخصی اختصاص‌یافته از سوی سازمان کپی کنند. فهرست سرورهای مجاز IMAP و سیاست محل نگهداری داده همچنان اعمال می‌شوند.",
     },
     "mail.import.url": {
-      label: "سرویس خصوصی وارد کردن ایمیل",
+      label: "سرویس اختصاصی وارد کردن ایمیل",
       description:
-        "سرویس مهاجرت ایمیل مورد اعتماد این استقرار. هنگام وارد کردن، اطلاعات ورود صندوق را دریافت می‌کند. بیرون از رابط حلقهٔ محلی HTTPS الزامی است.",
+        "سرویس انتقال ایمیل مورد اعتماد این استقرار. هنگام وارد کردن، فضای کاری اطلاعات ورود صندوق پستی را به این سرویس ارسال می‌کند. برای نشانی‌های غیر از حلقهٔ محلی، استفاده از HTTPS الزامی است.",
     },
     "mail.import.secret": {
       label: "اطلاعات ورود سرویس وارد کردن ایمیل",
       description:
-        "اطلاعات ورود مشترک با سرویس خصوصی وارد کردن در کل استقرار، به‌صورت رمزگذاری‌شده روی سرور فضای کاری ذخیره می‌شود.",
+        "اطلاعات ورود مشترک بین این استقرار و سرویس اختصاصی وارد کردن، که به‌صورت رمزگذاری‌شده روی سرور فضای کاری ذخیره می‌شود.",
     },
     "mail.sync.mode": {
       label: "حالت همگام‌سازی",
       description:
-        "همگام‌سازی هوشمند صندوق کاری افراد را در پس‌زمینه بررسی می‌کند. حالت درخواستی فقط هنگام استفاده از ایمیل بررسی می‌کند.",
+        "همگام‌سازی هوشمند صندوق کاری افراد را در پس‌زمینه بررسی می‌کند. حالت «بنا به درخواست» فقط هنگام استفاده از ایمیل بررسی انجام می‌دهد.",
       options: { smart: "همگام‌سازی هوشمند", onDemand: "بنا به درخواست" },
     },
     "mail.sync.days": {
@@ -4881,7 +4894,7 @@ export default {
     "mail.microsoft.sharedMailboxes": {
       label: "صندوق‌های مشترک قابل جست‌وجوی Microsoft 365",
       description:
-        "نشانی یا نام <نشانی> را وارد کنید. Microsoft Graph صندوق‌های مشترک را فهرست نمی‌کند، پس فضای کاری هرکدام را در Microsoft 365 با حساب عضو بررسی می‌کند و فقط موارد قابل دسترس را نشان می‌دهد. دیگر صندوق‌ها را می‌توان با نشانی باز کرد.",
+        "نشانی یا «نام <نشانی>» را وارد کنید. Microsoft Graph صندوق‌های مشترک را فهرست نمی‌کند، پس فضای کاری هرکدام را در Microsoft 365 با حساب عضو بررسی می‌کند و فقط موارد در دسترس را نشان می‌دهد. اعضا همچنان می‌توانند صندوق‌های مشترک فهرست‌نشده را با نشانی باز کنند.",
     },
     "mail.imap.oauth.authorizeEndpoint": {
       label: "نشانی ورود OAuth سرورهای IMAP",
@@ -4910,25 +4923,25 @@ export default {
     "mail.google.region": {
       label: "منطقهٔ داده‌های Gmail",
       description:
-        "منطقهٔ ذخیرهٔ ایمیل Gmail (Google Workspace) را مطابق کنسول مدیریت › حساب › مناطق داده وارد کنید. در صورت خالی بودن، منطقه اعلام‌نشده است و سیاست محدودیت محل ایمیل مانع اتصال می‌شود.",
+        "منطقهٔ ذخیرهٔ ایمیل Gmail (Google Workspace) را مطابق کنسول مدیریت › حساب › مناطق داده وارد کنید. در صورت خالی بودن، منطقه اعلام نشده است و سیاست محدودیت محل ایمیل مانع اتصال می‌شود.",
     },
     "mail.microsoft.region": {
       label: "منطقهٔ داده‌های Microsoft 365",
       description:
-        "منطقهٔ ذخیرهٔ ایمیل Exchange Online (Microsoft 365) را مطابق کنسول مدیریت › حساب › مناطق داده وارد کنید. در صورت خالی بودن، منطقه اعلام‌نشده است و سیاست محدودیت محل ایمیل مانع اتصال می‌شود.",
+        "منطقهٔ ذخیرهٔ ایمیل Exchange Online (Microsoft 365) را مطابق کنسول مدیریت › حساب › مناطق داده وارد کنید. در صورت خالی بودن، منطقه اعلام نشده است و سیاست محدودیت محل ایمیل مانع اتصال می‌شود.",
     },
     "mail.imap.region": {
       label: "منطقهٔ داده‌های IMAP",
       description:
-        "منطقهٔ ذخیرهٔ ایمیل IMAP را مطابق کنسول مدیریت › حساب › مناطق داده وارد کنید. در صورت خالی بودن، منطقه اعلام‌نشده است و سیاست محدودیت محل ایمیل مانع اتصال می‌شود.",
+        "منطقهٔ ذخیرهٔ ایمیل IMAP را مطابق کنسول مدیریت › حساب › مناطق داده وارد کنید. در صورت خالی بودن، منطقه اعلام نشده است و سیاست محدودیت محل ایمیل مانع اتصال می‌شود.",
     },
     "mail.delivery.retentionDays": {
       label: "مدت نگهداری سوابق تحویل",
       description:
-        "نتیجهٔ تحویل از سرور سازمان برای هر گیرنده از 7 روز تا 2 سال با پیش‌فرض 90 روز نگهداری می‌شود. شامل موضوع، متن یا پیوست نیست و پس از انقضا همراه سابقهٔ ارسال حذف می‌شود.",
+        "نتیجهٔ تحویل ایمیل‌های ارسالی سازمان به هر گیرنده، بین ۷ روز تا ۲ سال (پیش‌فرض ۹۰ روز) نگهداری می‌شود. این سوابق شامل موضوع، متن یا پیوست نیستند و پس از انقضا همراه با سابقهٔ ارسال حذف می‌شوند.",
     },
     "mail.imapEnabled": {
-      label: "اجازه به کلاینت‌های بیرونی IMAP",
+      label: "اجازه به کلاینت‌های خارجی IMAP",
       description:
         "اجازهٔ دسترسی به صندوق سازمان با کلاینت خارجی IMAP (Thunderbird, Apple Mail). با خاموش کردن، دسترسی و صدور اطلاعات ورود مسدود می‌شود.",
     },
@@ -4949,7 +4962,7 @@ export default {
     "mail.security.spamAction": {
       label: "اقدام برای هرزنامه",
       description: "پیام‌های علامت‌خورده را به هرزنامه ببرید، قرنطینه کنید یا هنگام تحویل رد کنید.",
-      options: { spam: "تحویل به پوشهٔ هرزنامه", quarantine: "قرنطینه در پوشهٔ هرزنامه", reject: "رد پیام" },
+      options: { spam: "تحویل به پوشهٔ هرزنامه", quarantine: "انتقال به قرنطینه", reject: "رد پیام" },
     },
     "mail.security.virusScanEnabled": {
       label: "مسدود کردن ایمیل‌ها و پیوست‌های آلوده",
@@ -4978,7 +4991,7 @@ export default {
     },
     "mail.gateway.enabled": {
       label: "دروازهٔ ایمیل خروجی سازمان",
-      description: "ایمیل خروجی سازمان را از دروازهٔ رلهٔ SMTP پیکربندی‌شده می‌فرستد.",
+      description: "ایمیل خروجی سازمان را از طریق دروازهٔ رلهٔ SMTP پیکربندی‌شده ارسال می‌کند.",
     },
     "mail.gateway.relayDomains": {
       label: "دامنه‌های میزبانی‌شده با تحویل از طریق رلهٔ SMTP",

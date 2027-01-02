@@ -7,7 +7,7 @@ export default {
   confirmation: "Ihre Antwort wurde erfasst.",
   responses: (title: string) => `${title} (Antworten)`,
   noQuestions: "Das Modell hat keine brauchbaren neuen Fragen geliefert. Versuchen Sie eine genauere Anweisung.",
-  choiceRequired: "Wählen Sie eine vorhandene Frage mit Einfachauswahl, Kästchen oder Drop-down-Liste.",
+  choiceRequired: "Wählen Sie eine vorhandene Frage mit Einfachauswahl, Kontrollkästchen oder Dropdown-Liste.",
   modelUnavailable: "In diesem Arbeitsbereich ist kein Dienst für KI-Modelle verfügbar.",
   writtenResponseRequired: "Zum Zusammenfassen ist mindestens eine schriftliche Antwort nötig.",
   missingSummary: "Das Modell hat keine Zusammenfassung der Antworten geliefert. Versuchen Sie es erneut.",
@@ -16,7 +16,7 @@ export default {
   invalidFiles: "Geben Sie IDs und Namen der Drive-Dateien an.",
   invalidStyle: "Ungültiger Textstil im Formular.",
   titleRequired: "Ein Formulartitel ist erforderlich.",
-  fieldAccess: "Wählen Sie eine intelligente Tabelle aus, die Sie bearbeiten können.",
+  fieldAccess: "Wählen Sie eine Smart-Tabelle aus, die Sie bearbeiten können.",
   fieldChanged: "Ein verknüpftes Feld wurde geändert. Der Formularbearbeiter muss es erneut auswählen.",
   invalidBinding:
     "Wählen Sie jedes Feld nur einmal aus derselben Tabelle aus. Prüfen Sie Feldtypen und Auswahloptionen.",

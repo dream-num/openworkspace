@@ -1,16 +1,16 @@
 // The editors' messages in English whose source is not kept beside them in code.
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
-  "office.loadFailure.doc": "The workspace server could not give this document.",
+  "office.loadFailure.doc": "The workspace server could not load this document.",
   "office.pdf.exportFailedPrint": "Couldn’t export the PDF. Try saving as PDF from the print dialog.",
   "office.starter.failed": "Could not prepare the template. Try again.",
   "office.sheetAi.emptyPrompt": "AI: enter a prompt",
   "office.sheetAi.functionHelp": "Call the workspace AI model from a cell. Evaluate via the Sheets assistant.",
-  "office.loadFailure.sheet": "The workspace server could not give this spreadsheet.",
-  "office.loadFailure.board": "The workspace server could not give this whiteboard.",
-  "office.loadFailure.base": "The workspace server could not give this smart table.",
-  "office.loadFailure.slide": "The workspace server could not give this presentation.",
-  "office.loadFailure.pdf": "The workspace server could not give this PDF.",
+  "office.loadFailure.sheet": "The workspace server could not load this spreadsheet.",
+  "office.loadFailure.board": "The workspace server could not load this whiteboard.",
+  "office.loadFailure.base": "The workspace server could not load this smart table.",
+  "office.loadFailure.slide": "The workspace server could not load this presentation.",
+  "office.loadFailure.pdf": "The workspace server could not load this PDF.",
   "office.comparison.title": "Compare versions",
   "office.comparison.draftFormulas": "Drafts show formula expressions because calculated values may change at merge.",
   "office.comparison.method": "How versions are compared",
@@ -138,7 +138,7 @@ export default {
   "office.proofread.counter": "{current} of {total}",
   "office.parts.title": "Protected parts",
   "office.parts.hint":
-    "Only whoever protected a part, the people it names and the file's owner change it. Everyone who has the file can see it. A copy of the whole file needs access to every part.",
+    "Only whoever protected a part, the people listed, and the file's owner can change it. Everyone who has access to the file can view it. Copying the whole file requires access to every part.",
   "office.parts.loading": "Loading protected parts…",
   "office.parts.none":
     "Nothing in this file is protected. Select a range, a sheet, a paragraph, a slide or an object and protect it there.",
@@ -146,7 +146,7 @@ export default {
   "office.parts.youEdit": "You can change it",
   "office.parts.youDoNot": "You can't change it",
   "office.parts.remove": "Remove protection",
-  "office.parts.removeNamed": "Remove the protection of {name}",
+  "office.parts.removeNamed": "Remove protection from {name}",
   "office.parts.whoEdits": "Who can change it",
   "office.parts.reach.owner": "Only you and the file's owner",
   "office.parts.reach.maker": "Only whoever protected it and the file's owner",
@@ -154,15 +154,15 @@ export default {
   "office.parts.reach.all": "Everyone who can edit the file",
   "office.parts.addPeople": "Add people or groups",
   "office.parts.named": "People who can change it",
-  "office.parts.removePerson": "Take {name} off",
-  "office.parts.namesNobody": "It names nobody: only the file's owner changes it.",
+  "office.parts.removePerson": "Remove {name}",
+  "office.parts.namesNobody": "No one is listed; only the file's owner can change it.",
   "office.parts.peopleHint": "Someone you add still needs access to edit the file itself.",
   "office.parts.everyone": "Everyone in the organization",
   "office.parts.save": "Save",
   "office.parts.change": "Protect or change",
   "office.parts.protected": "Protected",
   "office.parts.notYours":
-    "Only whoever protected this, and the file's owner and managers, change the protection. File › Protected parts shows who can change the part, and asks for access.",
+    "Only whoever protected this, the file's owner, and its managers can change the protection. Open File › Protected parts to see who can change it or request access.",
   "office.parts.failed": "The protection could not be read or saved. Try again.",
   "office.parts.kind.sheet.range": "Range",
   "office.parts.kind.sheet": "Sheet",
@@ -193,37 +193,37 @@ export default {
     "The editor does not use it for function names yet: they follow each person's interface language until Univer reads the locale from the spreadsheet.",
   "office.settings.timeZone": "Time zone",
   "office.settings.limitTimeZone":
-    "Unavailable: NOW() and TODAY() follow the time zone of the browser or server that calculates until Univer takes a spreadsheet's own time zone. The zone is kept from the start.",
+    "Unavailable: NOW() and TODAY() follow the time zone of the browser or server running the calculation until Univer uses the spreadsheet's own time zone. The time zone is preserved from the start.",
   "office.settings.dateSystem": "Date system",
   "office.settings.dateSystemHelp":
-    "The spreadsheet's own, kept through Excel files. It is not changed here: that would move every date in it.",
+    "The spreadsheet's own date system, preserved across Excel files. It can't be changed here, as doing so would shift every date.",
   "office.settings.rightToLeft": "Right-to-left content",
   "office.settings.limitDirection":
     "Unavailable: the editor lays content out left to right until Univer renders right-to-left text.",
   "office.settings.imported":
-    "Imported from a CSV file read as {encoding}, fields split at {delimiter}, decimals after {decimal}, dates in the order {dates}.",
+    "Imported from a CSV file with {encoding} encoding, {delimiter} delimiter, {decimal} decimal separator, and {dates} date order.",
   "office.settings.save": "Save settings",
   "office.settings.conflict":
-    "Someone changed these settings meanwhile. Close the dialog and open it again to see theirs.",
+    "Someone changed these settings in the meantime. Close and reopen the dialog to see their changes.",
   "office.agent.banner":
-    "Working as {app}: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.",
+    "Working as {app}: changes made here belong to the app, and changes to a reviewed document wait for human review.",
   "office.agent.bannerUnnamed":
-    "Working as an app: what is changed here is the app's, and its changes to a reviewed document wait for a person's review.",
-  "office.mention.inFormula": "A mention cannot be in a formula. Remove the mention, or write the cell as text.",
+    "Working as an app: changes made here belong to the app, and changes to a reviewed document wait for human review.",
+  "office.mention.inFormula": "A mention cannot be used in a formula. Remove the mention or format the cell as text.",
   "office.review.title": "Agent changes",
   "office.review.loading": "Loading the setting…",
   "office.review.enabled": "Agent changes need review",
   "office.review.help":
-    "While this is on, every change an agent, an app or a service account makes to this document's content goes into a worktree, which a person reviews and merges. People with edit access keep editing the document itself.",
+    "While this is on, every change an agent, app, or service account makes to this document's content goes into a worktree for review and merging. People with edit access can continue editing the document directly.",
   "office.review.ownerOnly":
-    "Only the document's owner, or whoever manages it in a shared drive, changes this. Edit access does not include it.",
+    "Only the document's owner, or someone who manages it in a Shared drive, can change this. Edit access does not include this permission.",
   "office.review.limitOrganization":
-    "Unavailable: your organization does not offer worktrees. An administrator turns them on in Admin, under Features.",
+    "Unavailable: your organization does not have worktrees enabled. An administrator can turn them on in Admin, under Features.",
   "office.review.limitPdf":
-    "Unavailable: the editor does not branch PDF files, so an agent's change to one cannot be kept apart for review.",
+    "Unavailable: the editor cannot branch PDF files, so an agent's changes to a PDF cannot be isolated for review.",
   "office.review.limitService":
     "Unavailable: this server runs without the collaboration service, which keeps a document's worktrees.",
-  "office.review.conflict": "Someone changed this meanwhile. What is shown now is theirs.",
+  "office.review.conflict": "Someone changed this in the meantime. You are now seeing their update.",
   "office.review.worktrees": "Worktrees of this document",
   "office.review.noWorktrees": "No agent has written a worktree for this document yet.",
   "office.review.state": "State",
@@ -231,7 +231,7 @@ export default {
   "office.review.reviewed": "Reviewed by",
   "office.review.merged": "Merged by",
   "office.review.actions": "Actions",
-  "office.review.stateWritten": "Being written",
+  "office.review.stateWritten": "In progress",
   "office.review.stateSubmitted": "Submitted for review",
   "office.review.stateMerged": "Merged",
   "office.review.stateDiscarded": "Discarded",
@@ -241,7 +241,7 @@ export default {
   "office.review.approved": "approved",
   "office.review.changesRequested": "asked for changes",
   "office.review.local":
-    "This workspace has no accounts: a program connected through MCP or the command line works as you, and its changes go to the document itself, not to a worktree.",
+    "This workspace has no accounts: a program connected through MCP or the command line acts as you, and its changes go directly to the document instead of a worktree.",
   "office.review.join": "Open",
   "office.review.submit": "Submit for review",
   "office.review.merge": "Merge",
@@ -256,19 +256,19 @@ export default {
   "office.review.discard": "Discard",
   "office.review.review": "Review changes",
   "office.review.reviewHidden":
-    "Only the document's owner, whoever manages it and its reviewers see what merging would make, since it holds changes nobody has merged yet.",
+    "Only the document's owner, its managers, and its reviewers can preview the merge result, since this worktree holds unmerged changes.",
   "office.review.openHidden":
-    "Only those who may edit the document, its reviewers and the agent that wrote it open a worktree, since it holds changes nobody has merged yet.",
+    "Only people who can edit the document, its reviewers, and the agent that created it can open a worktree, since it holds unmerged changes.",
   "office.review.reviewTitle": "Review agent changes",
-  "office.review.reviewLoading": "Working out what merging would make of the document…",
+  "office.review.reviewLoading": "Generating merge preview…",
   "office.review.reviewWritten": "Written by {who}",
   "office.review.reviewFits":
-    "These changes fit the document. The editor shows it as merging them would leave it; nothing is changed until you merge.",
+    "These changes apply cleanly. The editor shows how the document will look after merging; nothing changes until you merge.",
   "office.review.reviewBehind":
-    "The document changed since the agent began, and its changes are applied over what people wrote meanwhile. The editor shows the result; nothing is changed until you merge.",
+    "The document has changed since the agent started, so its changes are applied on top of recent edits. The editor previews the result; nothing changes until you merge.",
   "office.review.reviewConflict":
-    "These changes no longer fit the document as it is now, so there is nothing to merge. Ask the agent for changes, or discard them.",
-  "office.review.reviewMerged": "These changes are merged already.",
+    "These changes conflict with the current document and cannot be merged. Ask the agent for changes or discard the draft.",
+  "office.review.reviewMerged": "These changes have already been merged.",
   "office.review.reviewResult": "After merging",
   "office.review.reviewChanges": "What merging changes",
   "office.review.reviewPlace": "Where",
@@ -281,7 +281,8 @@ export default {
   "office.review.rejectChangeFor": "Reject change at {place}",
   "office.review.reviewSame": "No cell or paragraph changes in the summary. Compare versions to inspect other changes.",
   "office.review.reviewMore": "More changes follow: the editor shows them all.",
-  "office.review.reviewMoved": "The document changed while you were looking. Look at the changes again before merging.",
+  "office.review.reviewMoved":
+    "The document changed while you were reviewing. Review the changes again before merging.",
   "office.review.reviewBack": "Back to the list",
   "office.review.confirm": "Confirm",
   "office.review.detailsRequired": "Open Review changes before confirming this high-impact change.",
@@ -332,8 +333,8 @@ export default {
   "office.admin.license.reports": "This server reports directly. Other servers show their last update.",
   "office.admin.license.splitRoles": "Only {roles} reported. Other services on this server are unconfirmed.",
   "office.admin.license.splitUnknown": "This server hasn’t identified which services are running.",
-  "office.admin.license.invalid": "Univer did not accept this license pair. Check both fields and its expiration.",
-  "office.admin.license.single": "This Univer license permits one node. Supply a license for several nodes.",
+  "office.admin.license.invalid": "Univer did not accept this license pair. Check both fields and the expiration date.",
+  "office.admin.license.single": "This Univer license permits one node. Provide a multi-node license.",
   "office.admin.license.sdkRefused": "Servers aren’t syncing edits",
   "office.admin.license.sdkHint": "Check the shared connection and license on each collaboration server.",
   "office.admin.license.refresh": "Refresh node reports",
@@ -393,9 +394,9 @@ export default {
   "office.admin.docMgmt.lead": "Choose which templates people can use on each product home page.",
   "office.admin.docMgmt.brandingTitle": "Document branding",
   "office.admin.docMgmt.brandingLead":
-    "Automatically apply organization font, accent color, header text and slide theme whenever members create new documents.",
+    "Automatically apply your organization's font, accent color, header text, and slide theme whenever members create new documents.",
   "office.admin.docMgmt.enableBranding": "Apply branded document defaults automatically",
-  "office.admin.docMgmt.useOrgBrand": "Inherit organization brand (Account › Brand) for inherited fields",
+  "office.admin.docMgmt.useOrgBrand": "Use organization brand (Account › Brand) for inherited fields",
   "office.admin.docMgmt.fontFamily": "Default font family",
   "office.admin.docMgmt.inherit": "Inherit from organization brand",
   "office.admin.docMgmt.accentColor": "Primary accent color",
@@ -490,11 +491,11 @@ export default {
     "Each category sets the editor and who can use its templates. For example, you can share monthly spreadsheets with Finance. Retiring a category hides its templates and leaves existing files unchanged.",
   "office.admin.library.success": "Template category saved.",
   "office.admin.library.upload": "Upload a template file",
-  "office.admin.library.rights": "I can share this content with the selected audience.",
+  "office.admin.library.rights": "I have the rights to share this content with the selected audience.",
   "office.admin.library.replace": "Replace content (optional)",
   "office.admin.library.importFail": "Check the file type, editor and embedded images before uploading again.",
   "office.admin.library.siteHelp":
-    "Select index.html with its assets for one site, or separate standalone HTML files without index.html for a batch. Linked Drive media and bindings stay behind.",
+    "Select index.html with its assets for one site, or separate standalone HTML files without index.html for a batch. Linked Drive media and bindings are not included.",
   "office.admin.library.fileHelp":
     "Select one or more files for this editor. Covers are queued automatically after publication.",
   "office.admin.library.confirmDelete": "Remove this template permanently?",

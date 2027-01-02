@@ -10,7 +10,7 @@ export default {
   "office.generate.audioName": "{name}（音訊）",
   "office.review.disabled": "貴機構未提供工作樹。管理員可在管理控制台的「功能」中啟用。",
   "office.review.service": "此伺服器未有執行儲存文件工作樹的協作服務，無法另存代理程式的變更以供審閱。",
-  "office.review.staleDiscardedBody": "代理程式尚未合併的工作樹在 {days, number} 日內未獲確認，已自動捨棄。",
+  "office.review.staleDiscardedBody": "代理程式尚未合併的工作樹在 {days, number} 日後仍未獲確認，已自動捨棄。",
   "office.review.staleDiscardedTitle": "已捨棄過期的代理程式草稿",
   "office.review.staleReminderBody": "代理程式的工作樹已等候超過 {days, number} 日，系統已重新與最新文件核對。",
   "office.review.staleReminderTitle": "尚未合併的代理程式草稿待審閱",
@@ -18,9 +18,9 @@ export default {
   "office.refusal.worktree": "此工作樹已不存在，或你無權查看。",
   "office.refusal.worktreeHidden":
     "只有可以編輯這份文件的人及其審閱者才能開啟代理程式的工作樹。其中包含尚未合併的變更。",
-  "office.review.staleWaiting": "{agent}的草稿已等候確認 {days, plural, other {# 日}}。",
-  "office.review.staleConflict": "{agent}的草稿與文件不再相符：其他人修改了同一處內容。",
-  "office.review.staleDiscardRule": "如果無人確認，它會在 {days, plural, other {# 日}}後捨棄。",
-  "office.review.staleDiscarded": "{agent}的草稿在 {days, plural, other {# 日}}內無人確認，已被捨棄。文件沒有更改。",
-  "office.review.openDraft": "檢閱草稿",
+  "office.review.staleWaiting": "{agent} 的草稿已等候確認 {days, plural, other {# 日}}。",
+  "office.review.staleConflict": "{agent} 的草稿與文件不再相符：其他人修改了同一處內容。",
+  "office.review.staleDiscardRule": "如果無人確認，草稿會在 {days, plural, other {# 日}}後自動捨棄。",
+  "office.review.staleDiscarded": "{agent} 的草稿在 {days, plural, other {# 日}}內無人確認，已被捨棄。文件沒有更改。",
+  "office.review.openDraft": "審閱草稿",
 };

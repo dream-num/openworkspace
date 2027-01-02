@@ -5,21 +5,19 @@ export default {
     "Un membre ha marcat com a incorrecta una resposta de l’agent de l’espai. Corregeix-la al fil i marca-la com a corregida.",
   "chat.agentDisputed.title": "S’ha qüestionat la resposta d’un agent",
   "chat.agentFlag.body":
-    "L’agent de l’espai ha marcat un missatge perquè els administradors comprovin si compleix les regles de l’espai.",
+    "L’agent de l’espai ha marcat un missatge perquè els gestors comprovin si compleix les regles de l’espai.",
   "chat.agentFlag.title": "Un missatge podria infringir una regla de l’espai",
   "chat.agentInactive.body":
-    "L’agent de l’espai ha detectat membres inactius que els administradors han de revisar. Total: {count, number}.",
+    "L’agent de l’espai ha detectat {count, plural, one {# membre inactiu} other {# membres inactius}} que els gestors han de revisar.",
   "chat.agentInactive.title": "Revisa els membres inactius de l’espai",
   "chat.agentLimit.body":
     "Ha arribat al límit de publicacions autònomes a l’espai. Les preguntes pendents les hauran de respondre els membres.",
   "chat.agentLimit.title": "L’agent de l’espai ha deixat de respondre temporalment",
   "chat.agentStopped.appointerLeft":
-    "{agent} ja no actua a l’espai perquè qui el va assignar ha marxat o ja no és administrador. Un altre administrador pot assignar un agent.",
-  "chat.agentStopped.expired":
-    "Ha vençut l’assignació de {agent} a l’espai. Un administrador pot tornar a assignar un agent.",
-  "chat.agentStopped.other": "{agent} ja no actua a l’espai. Un administrador pot tornar a assignar un agent.",
-  "chat.agentStopped.stopped":
-    "S’ha aturat {agent} i ja no actua a l’espai. Un administrador pot tornar a assignar un agent.",
+    "{agent} ja no actua a l’espai perquè qui el va assignar ha marxat o ja no és gestor. Un altre gestor pot assignar un agent.",
+  "chat.agentStopped.expired": "Ha vençut l’assignació de {agent} a l’espai. Un gestor pot tornar a assignar un agent.",
+  "chat.agentStopped.other": "{agent} ja no actua a l’espai. Un gestor pot tornar a assignar un agent.",
+  "chat.agentStopped.stopped": "S’ha aturat {agent} i ja no actua a l’espai. Un gestor pot tornar a assignar un agent.",
   "chat.agentStopped.title": "S’ha aturat l’agent d’un espai",
   "chat.answer.cannot": "No puc respondre aquí perquè no tothom en aquest espai pot llegir les fonts necessàries.",
   "chat.answer.duplicate": "Aquesta pregunta ja es va plantejar i debatre aquí: {link}",
@@ -30,7 +28,7 @@ export default {
   "chat.answer.unknown": "No trobo la resposta a les fonts d’aquest espai.",
   "chat.approvalCard.message": "Aprovació sol·licitada: {title}\n{summary}\nObre a Aprovacions: {link}",
   "chat.approvalCard.sender": "Aprovacions",
-  "chat.cardKind.base": "Taules intel·ligents",
+  "chat.cardKind.base": "Base",
   "chat.cardKind.board": "Pissarres",
   "chat.cardKind.doc": "Documents",
   "chat.cardKind.event": "Esdeveniment",
@@ -73,7 +71,7 @@ export default {
   "chat.meeting.decisions": "Decisions:",
   "chat.meeting.defaultTitle": "Reunió de l’espai",
   "chat.meeting.discuss": "Debatre «{title}»",
-  "chat.meeting.link": "Enllaç de Meet: {link}",
+  "chat.meeting.link": "Enllaç de la reunió: {link}",
   "chat.meeting.minutesHeader": "Acta de la reunió «{title}»",
   "chat.meeting.minutesTitle": "Acta · {title}",
   "chat.meeting.next": "Revisar les qüestions pendents del fil i acordar els passos següents",
@@ -104,7 +102,7 @@ export default {
   "chat.secretary.failed": "L’assistent no ha pogut preparar la resposta. Comprova els permisos i torna-ho a provar.",
   "chat.secretary.freeText": "Text lliure",
   "chat.secretary.invalidPost":
-    "L’assistent no ha pogut crear la targeta. Respon a sota del missatge original per continuar.",
+    "L’assistent no ha pogut crear la targeta. Respon sota el missatge original per continuar.",
   "chat.secretary.multiple": "Selecció múltiple",
   "chat.secretary.named": "Votació nominal",
   "chat.secretary.namedSurvey": "Respostes identificades",
@@ -126,7 +124,7 @@ export default {
   "chat.standup.blockerQuestion": "Hi ha cap impediment?",
   "chat.standup.blockers": "**Impediments**",
   "chat.standup.empty": "Avui no s’han enviat novetats per a la reunió diària.",
-  "chat.standup.missing": "**Sense enviar novetats**: {names}",
+  "chat.standup.missing": "**Pendents d’enviar novetats**: {names}",
   "chat.standup.prompt.body": "Comparteix els avenços per a la reunió diària del {date} abans que acabi el termini.",
   "chat.standup.prompt.title": "Informe de la reunió diària",
   "chat.standup.remind.body":
@@ -171,5 +169,5 @@ export default {
   "chat.welcome.rules": "Normes de l’espai:",
   "chat.welcome.start": "Per on començar:",
   "chat.refusal.joinDirectly": "Pots unir-te a aquest espai sense demanar-ho abans.",
-  "chat.refusal.standup": "Configura primer un stand-up per a aquest espai.",
+  "chat.refusal.standup": "Configura primer una reunió diària per a aquest espai.",
 };

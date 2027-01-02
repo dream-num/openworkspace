@@ -1,29 +1,29 @@
 export default {
-  "models.assets.opened": "Открыто результатов {count}/{total}",
-  "models.assets.applied": "Одобренные заявки с завершёнными действиями {count}/{total}",
+  "models.assets.opened": "Открыто результатов: {count}/{total}",
+  "models.assets.applied": "Одобренные заявки с завершёнными действиями: {count}/{total}",
   "models.assets.editTrend":
     "Из {compared} навыков меньше правок потребовалось для {reduced}, больше — для {increased}.",
   "models.assets.estimate": "Для задач без исправлений ({count}) можно сократить число запросов на {saved}.",
-  "models.assets.weeklyChecks":
-    "Наблюдалось несколько недель подряд ({weeks}). Проверки при каждом запуске выполняются только для чтения ({count}).",
+  "models.assets.weeklyChecks": "Недель наблюдения подряд: {weeks}. Проверок только для чтения за запуск: {count}.",
   "models.assets.resultConflict":
     "Последний результат противоречит источнику. Проверьте его перед повторным использованием.",
   "models.assets.combined": "Один запрос может объединить несколько действий ({count}).",
-  "models.assets.flowType": "Тип процесса",
+  "models.assets.flowType": "Тип потока",
   "models.assets.enabled": "Включено",
   "models.assets.first": "Первый запуск",
   "models.assets.days": "Несколько дней",
-  "models.assets.weeks": "Повторно 4 недели",
+  "models.assets.weeks": "Повтор за 4 недели",
   "models.assets.outcome": "Результат",
   "models.assets.noActivity": "Пока нет данных об использовании.",
-  "models.assets.activityTitle": "Использование процессов и навыков",
+  "models.assets.activityTitle": "Использование потоков и навыков",
   "models.assets.departmentScope": "Отделы в ваших отчётах",
-  "models.assets.idle": "Неактивные черновики {count}",
-  "models.assets.sustainedReuse": "Использовано в течение 4 недель {count}/{total}",
-  "models.assets.started": "Запускались хотя бы раз {count}/{total}",
-  "models.assets.methodResults": "Только по запросу. Завершено: {count}, из них с правками: {edited}.",
+  "models.assets.idle": "Неактивные черновики: {count}",
+  "models.assets.sustainedReuse": "Повторно использовано за 4 недели: {count}/{total}",
+  "models.assets.started": "Запускались хотя бы раз: {count}/{total}",
+  "models.assets.methodResults":
+    "Только по запросу. Сохранение этого навыка не создаёт поток или расписание. Выполнено раз: {count}, с правками: {edited}.",
   "models.assets.updateHint": "Рекомендуется обновить",
-  "models.assets.retireHint": "Рассмотрите отключение",
+  "models.assets.retireHint": "Возможно, стоит отключить",
   "models.assets.promoteHint": "Готово к проверке",
   "models.assets.keepUsing": "Продолжить использование",
   "models.assets.changedSource": "Источник обновлён",
@@ -34,9 +34,9 @@ export default {
   "models.assets.any": "Любой один",
   "models.assets.cc": "Копия",
   "models.assets.request": "Заявка {number}",
-  "models.assets.recurring": "Процессы по расписанию",
-  "models.assets.approval": "Процессы согласования",
-  "models.assets.evidence": "Наблюдений — {count}",
+  "models.assets.recurring": "Потоки по расписанию",
+  "models.assets.approval": "Потоки согласования",
+  "models.assets.evidence": "Наблюдений: {count}",
   "models.assets.reviewKnowledge": "Проверить источники знаний",
   "models.assets.remember": "Сохранить в памяти",
   "models.assets.outdated": "Настройка изменилась. Проверьте новые рекомендации.",
@@ -50,12 +50,12 @@ export default {
   "models.assets.knowledge": "Знания",
   "models.assets.memory": "Память",
   "models.assets.skill": "Навык",
-  "models.assets.flow": "Процесс",
+  "models.assets.flow": "Поток",
   "models.assets.depends": "Зависит от",
   "models.assets.review": "Требуется проверка",
   "models.assets.confirm": "Подтвердить версию",
   "models.assets.preview": "Предпросмотр",
-  "models.assets.method": "Личный навык только для чтения, по умолчанию отключён. Даты наблюдений {days}.",
+  "models.assets.method": "Личный навык только для чтения, по умолчанию отключён. Даты наблюдений: {days}.",
   "models.assets.sourceUse":
     "Каждый файл служил источником для прошлых ответов по этой теме. После включения навык применяется автоматически только при совпадении задачи и всех вложений. Изменённые файлы требуют проверки. Потеря доступа к любому файлу блокирует навык.",
   "models.assets.guard":
@@ -71,7 +71,7 @@ export default {
     "Только ручная отправка. Каждая заявка проходит по действующим правилам и требует одобрения ответственных лиц.",
   "models.mine.shareMethods": "Отправить метод на проверку",
   "models.mine.shareNote":
-    "Другой администратор проверит операции чтения. Общие копии не содержат личных указаний и данных. Процессы изначально выключены.",
+    "Другой администратор проверит операции чтения. Общие копии не содержат личных указаний и данных. Потоки изначально выключены.",
   "models.mine.departmentReview": "Отправить в отдел {name}",
   "models.mine.organizationReview": "Отправить на уровень организации",
   "models.mine.submitted": "Отправлено на независимую проверку.",
@@ -92,14 +92,15 @@ export default {
     "Проверки подключения и приветствия при настройке не учитываются. Включите и используйте функцию ИИ, чтобы увидеть здесь её вызовы.",
   "models.setup.suggested":
     "Основная модель отвечает на вопросы. Можно оставить предложенные модели и далее выбрать нужные функции.",
-  "models.setup.otherRoles": "Дополнительные настройки (назначено дополнительных ролей: {count})",
+  "models.setup.otherRoles":
+    "Дополнительные настройки ({count, plural, one {назначена # дополнительная роль} few {назначены # дополнительные роли} many {назначено # дополнительных ролей} other {назначено # дополнительных ролей}})",
   "models.setup.chooseMain": "Выберите основную модель для продолжения.",
   "models.setup.customize": "Выбрать функции самостоятельно",
   "models.setup.tryAssistant": "Попробовать Copilot",
   "models.setup.noCompatible": "Нет доступных совместимых моделей",
   "models.setup.chooseRole": "Выберите хотя бы одну модель, чтобы увидеть доступные функции.",
   "models.setup.enabled":
-    "Включено функций ИИ: {count}. Используйте функцию, чтобы увидеть её вызовы в разделе «Использование».",
+    "{count, plural, one {Включена # функция ИИ.} few {Включены # функции ИИ.} many {Включено # функций ИИ.} other {Включено # функций ИИ.}} Воспользуйтесь функцией, чтобы увидеть её вызовы в разделе «Использование».",
   "models.actions": "Действия",
   "models.admin.models.ai.name": "Модели ИИ и политики",
   "models.admin.models.disclosure.name": "Маркировка контента ИИ",
@@ -108,7 +109,7 @@ export default {
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "Недорогой синтез речи с малой задержкой",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "Многоязычная речь студийного качества",
   "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
-    "Быстрое ASR на китайском и английском (SiliconFlow / FunASR)",
+    "Быстрое распознавание речи на китайском и английском (SiliconFlow / FunASR)",
   "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note":
     "Настраиваемый синтез речи (TTS) с поддержкой OpenAI",
   "models.admin.preset.openai-compatible.model.kokoro.note":
@@ -125,7 +126,7 @@ export default {
   "models.admin.preset.openai.model.tts-1-hd.note": "Озвучивание высокой чёткости",
   "models.admin.preset.openai.model.tts-1.note": "Синтез речи с малой задержкой",
   "models.admin.preset.openai.model.whisper-1.note": "Классический Whisper с метками времени",
-  "models.admin.preset.openrouter.model.deepgram.nova-3.note": "Многоязычное ASR с малой задержкой",
+  "models.admin.preset.openrouter.model.deepgram.nova-3.note": "Многоязычное распознавание речи с малой задержкой",
   "models.admin.preset.openrouter.model.elevenlabs.eleven-v4-turbo.note": "ElevenLabs v4 Turbo с выразительной речью",
   "models.admin.preset.openrouter.model.fish-audio.s3-pro.note": "Fish Audio S3 Pro, китайский и английский",
   "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note":
@@ -140,19 +141,21 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-1.note": "Классический Whisper",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Быстрый Whisper с открытыми весами",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Высокоточный Whisper с открытыми весами",
-  "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "Многоязычное ASR с поддержкой китайского",
-  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Быстрое многоязычное ASR с поддержкой китайского",
+  "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note":
+    "Многоязычное распознавание речи с поддержкой китайского",
+  "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note":
+    "Быстрое многоязычное распознавание речи с поддержкой китайского",
   "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash-streaming.note":
-    "ASR в реальном времени на китайском и английском",
+    "Распознавание речи в реальном времени на китайском и английском",
   "models.admin.preset.qwen.model.qwen-audio-3.1-tts-flash.note": "Синтез речи с малой задержкой",
   "models.admin.preset.qwen.model.qwen-audio-3.1-tts-plus.note": "Озвучивание высокой чёткости",
-  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Многоязычное ASR",
+  "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Многоязычное распознавание речи",
   "models.admin.preset.qwen.model.qwen3-tts-flash.note": "Qwen3 TTS",
   "models.admin.preset.self-hosted.model.faster-whisper-large-v3.note": "Faster-Whisper / Speaches",
-  "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "Локальное TTS с поддержкой OpenAI",
+  "models.admin.preset.self-hosted.model.gpt-4o-mini-tts.note": "Локальный синтез речи с поддержкой OpenAI",
   "models.admin.preset.self-hosted.model.kokoro.note": "Kokoro TTS с открытыми весами",
-  "models.admin.preset.self-hosted.model.tts-1-hd.note": "Псевдоним локального TTS высокой чёткости",
-  "models.admin.preset.self-hosted.model.tts-1.note": "Псевдоним локального TTS с поддержкой OpenAI",
+  "models.admin.preset.self-hosted.model.tts-1-hd.note": "Псевдоним локального синтеза речи высокой чёткости",
+  "models.admin.preset.self-hosted.model.tts-1.note": "Псевдоним локального синтеза речи с поддержкой OpenAI",
   "models.admin.preset.self-hosted.model.whisper-1.note": "Общий псевдоним локального Whisper",
   "models.admin.preset.self-hosted.model.whisper-large-v3-turbo.note": "Быстрый многоязычный Whisper",
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "Высокоточный многоязычный Whisper",
@@ -163,13 +166,13 @@ export default {
   "models.admin.use.automation.document.label": "Документы, написанные потоками",
   "models.admin.use.automation.draft.description":
     "По цели и доступному каталогу создаёт черновик потока или предлагает шаг. Пользователь решает, что оставить.",
-  "models.admin.use.automation.draft.label": "Создание процессов по описанию",
+  "models.admin.use.automation.draft.label": "Создание потоков по описанию",
   "models.admin.use.automation.research.description":
     "Готовит отчёт по вопросу шага из фрагментов базы знаний рабочего пространства, доступных владельцу потока.",
-  "models.admin.use.automation.research.label": "Исследования в процессах",
+  "models.admin.use.automation.research.label": "Исследования в потоках",
   "models.admin.use.automation.step.description":
     "Выполняет шаги «Спросить», «Извлечь», «Составить сводку», «Классифицировать», «Написать» и «Принять решение» по инструкциям шага и собранным данным, например тексту письма.",
-  "models.admin.use.automation.step.label": "Шаги ИИ в процессах",
+  "models.admin.use.automation.step.label": "Шаги ИИ в потоках",
   "models.admin.use.calendar.scheduling.description":
     "Предлагает удобное время, комнаты и черновики встреч с учётом общих свободных интервалов, рабочих часов и мест работы участников.",
   "models.admin.use.calendar.scheduling.label": "Предложения по планированию в Календаре",
@@ -192,8 +195,8 @@ export default {
     "Расшифровывает голосовые сообщения в фоне после отправки. Расшифровка становится текстом сообщения, доступным для чтения и поиска.",
   "models.admin.use.chat.voiceMessage.label": "Расшифровки голосовых сообщений Чата",
   "models.admin.use.copilot.autonomous.description":
-    "Агент рабочего пространства самостоятельно действует от имени пользователя по расписанию в рабочее время и при значимых событиях, используя функции пространства в рамках своих правил.",
-  "models.admin.use.copilot.autonomous.label": "Автономная работа агента пространства",
+    "Агент рабочего пространства самостоятельно действует от имени пользователя по расписанию в рабочее время и при значимых событиях, используя функции рабочего пространства в рамках своих правил.",
+  "models.admin.use.copilot.autonomous.label": "Автономная работа агента рабочего пространства",
   "models.admin.use.copilot.callHost.description":
     "Управляет репликой агента во время звонка, используя только доступные всем источники и действия, порученные ведущим.",
   "models.admin.use.copilot.callHost.label": "Агент-ведущий звонка",
@@ -201,7 +204,7 @@ export default {
     "Решает, должен ли агент-ведущий ответить на реплику без конкретного адресата, чтобы вызывать основную модель только при необходимости.",
   "models.admin.use.copilot.callTurn.label": "Решение о реплике ведущего звонка",
   "models.admin.use.copilot.chat.description":
-    "Отвечает на панели Copilot и как помощник действует от имени пользователя через функции рабочего пространства.",
+    "Отвечает на вопросы на панели Copilot и действует от имени пользователя через функции рабочего пространства.",
   "models.admin.use.copilot.chat.label": "Беседы с Copilot",
   "models.admin.use.copilot.image.description":
     "Создаёт и редактирует изображения по запросам в Copilot с помощью стандартной модели изображений организации.",
@@ -217,7 +220,7 @@ export default {
   "models.admin.use.copilot.voice.label": "Голосовой ввод в Copilot",
   "models.admin.use.drive.ai.description":
     "Отвечает на вопросы о PDF со ссылками на страницы и предлагает, как упорядочить файлы на Диске с помощью папок и ярлыков.",
-  "models.admin.use.drive.ai.label": "ИИ-помощник Диска",
+  "models.admin.use.drive.ai.label": "ИИ-ассистент Диска",
   "models.admin.use.drive.speech.description":
     "Озвучивает краткое содержание PDF-документа на Диске с помощью синтеза речи.",
   "models.admin.use.drive.speech.label": "Аудиосводка по PDF",
@@ -240,7 +243,7 @@ export default {
   "models.admin.use.knowledge.extract.label": "Извлечение знаний",
   "models.admin.use.mail.assistant.description":
     "Обобщает переписку, предлагает ответы по контексту, отвечает на вопросы о доступных письмах и выявляет намерение назначить встречу.",
-  "models.admin.use.mail.assistant.label": "Почтовый помощник",
+  "models.admin.use.mail.assistant.label": "Почтовый ассистент",
   "models.admin.use.mail.compose.description":
     "Предлагает текст письма по указаниям автора, меняет тон или объём либо вычитывает переданный текст черновика.",
   "models.admin.use.mail.compose.label": "Написание писем",
@@ -293,7 +296,7 @@ export default {
     "Выделяет главный объект изображения и удаляет фон, создавая прозрачный PNG для Документов и Презентаций.",
   "models.admin.use.office.imageIsolate.label": "Выделение объекта на изображении",
   "models.admin.use.office.sheetAi.description":
-    "Обрабатывает запросы и диапазоны ячеек =AI(), создаёт и правит таблицы с формулами и создаёт редактируемые холсты таблиц.",
+    "Обрабатывает запросы и диапазоны ячеек =AI(), создаёт и редактирует таблицы с формулами, а также формирует редактируемые холсты таблиц.",
   "models.admin.use.office.sheetAi.label": "ИИ в Таблицах",
   "models.admin.use.office.speech.description":
     "Читает документ вслух по разделам, сохраняет аудиофайл рядом с оригиналом на Диске и озвучивает сценарий каждого слайда.",
@@ -343,8 +346,8 @@ export default {
   "models.connections.key": "Ключ API",
   "models.connections.keyHint": "Ключ хранится на сервере в зашифрованном виде и больше не показывается.",
   "models.connections.keyKept": "Ключ задан. Оставьте поле пустым, чтобы сохранить его.",
-  "models.connections.keyNotSet": "Не задано",
-  "models.connections.keySet": "Задано",
+  "models.connections.keyNotSet": "Не задан",
+  "models.connections.keySet": "Задан",
   "models.connections.kind": "Поставщик",
   "models.connections.lead":
     "Поставщики моделей, посредники и собственные серверы моделей, к которым может обращаться это рабочее пространство. Добавлять и изменять их могут только администраторы развёртывания.",
@@ -372,11 +375,12 @@ export default {
   "models.connections.refresh": "Обновить список моделей",
   "models.connections.refreshing": "Обновление…",
   "models.connections.refreshed": "Список моделей «{name}» обновлён. Всего моделей: {count, number}.",
-  "models.connections.refreshFailed": "Не удалось обновить «{name}». Сохранено моделей: {count, number}.",
+  "models.connections.refreshFailed":
+    "Не удалось обновить «{name}». Список моделей не изменился (всего: {count, number}).",
   "models.connections.lastRefresh": "Последнее обновление: {time}",
   "models.connections.test": "Проверить",
   "models.connections.testing": "Проверка…",
-  "models.connections.testName": "Проверить {name}",
+  "models.connections.testName": "Проверить «{name}»",
   "models.connections.timeout": "Тайм-аут (секунды)",
   "models.connections.untested": "Не проверено",
   "models.connections.working":
@@ -385,7 +389,7 @@ export default {
   "models.data.files": "Содержимое файлов, прочитанных для индексации",
   "models.data.messages": "Сообщения",
   "models.data.recordings": "Записи",
-  "models.data.typed": "Текст, введённый для помощника",
+  "models.data.typed": "Текст, введённый для ассистента",
   "models.deploymentOnly": "Подключать поставщиков моделей могут только администраторы развёртывания.",
   "models.disclosure.allKinds": "Все типы контента",
   "models.disclosure.auditColOrigin": "Источник",
@@ -423,16 +427,16 @@ export default {
   "models.disclosure.inspectStandards": "Обнаруженные стандарты",
   "models.disclosure.inspectUploadAction": "Проверить локальный файл…",
   "models.disclosure.interactionHelp":
-    "Отмечает ИИ-помощников на встречах, в Чате, Почте, Согласованиях, комментариях и подключённых чат-платформах.",
+    "Отмечает ИИ-ассистентов на встречах, в Чате, Почте, Согласованиях, комментариях и подключённых чат-платформах.",
   "models.disclosure.interactionLabel": "Маркировка взаимодействий с ИИ",
   "models.disclosure.kind.audio": "Аудио и голосовые сводки",
   "models.disclosure.kind.interaction": "Взаимодействия с ИИ (Встречи, Чат, Почта, платформы)",
   "models.disclosure.kind.media": "Изображения и видео",
-  "models.disclosure.kind.published": "Опубликованные сайты, формы и общие ссылки",
+  "models.disclosure.kind.published": "Опубликованные Сайты, Формы и общие ссылки",
   "models.disclosure.kind.text": "Текст, написанный ИИ в редакторе",
   "models.disclosure.labelFor": "Своя метка для «{kind}»",
   "models.disclosure.lead":
-    "Настройте видимую маркировку контента, созданного ИИ, и взаимодействий с ИИ, удостоверения контента C2PA и неявные метаданные по китайскому стандарту GB 45438-2025.",
+    "Настройте видимую маркировку контента, созданного ИИ, и взаимодействий с ИИ, а также добавление удостоверений контента C2PA и неявных метаданных по китайскому стандарту GB 45438-2025.",
   "models.disclosure.loading": "Загрузка политики маркировки контента ИИ…",
   "models.disclosure.lockedByPolicy": "Заблокировано региональной политикой",
   "models.disclosure.no": "Нет",
@@ -596,9 +600,9 @@ export default {
   "models.feedback.requestCreated": "Начат адресный сбор отзывов.",
   "models.feedback.requestsLead":
     "Запросите у выбранных отделов или групп краткий отзыв о функции, задаче, навыке или внедрении выпуска без блокировки работы. Платформа показывает не более 1 запроса в день на человека и не прерывает встречи, время концентрации или часы тишины.",
-  "models.feedback.requestStatus.active": "В работе",
-  "models.feedback.requestStatus.ended": "Завершено",
-  "models.feedback.requestStatus.stopped": "Остановлено",
+  "models.feedback.requestStatus.active": "Активен",
+  "models.feedback.requestStatus.ended": "Завершён",
+  "models.feedback.requestStatus.stopped": "Остановлен",
   "models.feedback.requestsTitle": "Адресные запросы отзывов",
   "models.feedback.requestStopped": "Сбор отзывов остановлен.",
   "models.feedback.selectDepartment": "Выбрать отдел",
@@ -607,7 +611,8 @@ export default {
     "Доли положительных и отрицательных оценок и основные причины по задачам, выпускам, навыкам, отделам и запросам отзывов. Группы ниже порога конфиденциальности скрываются автоматически. Личности участников не раскрываются.",
   "models.feedback.statsTitle": "Оценки результатов ИИ и причины",
   "models.feedback.stopRequest": "Остановить",
-  "models.feedback.suppressed": "Скрыто ({count, plural, one {менее # человека} other {менее # человек}})",
+  "models.feedback.suppressed":
+    "Скрыто ({count, plural, one {менее # человека} few {менее # человек} many {менее # человек} other {менее # человека}})",
   "models.feedback.suppressedBreakdowns":
     "Разбивка по задачам, выпускам, навыкам, отделам и запросам отзывов скрыта, пока рабочее пространство не достигнет порога конфиденциальности.",
   "models.feedback.tagRelease": "Выпуск: {id}",
@@ -636,7 +641,7 @@ export default {
   "models.keys.everyone": "Все участники",
   "models.keys.full": "Полный доступ к Copilot",
   "models.keys.hint":
-    "Участники сами платят поставщику. Действуют текущие разрешения и правила согласования рабочего пространства.",
+    "Участники сами платят поставщику. Действуют текущие права доступа и правила согласования рабочего пространства.",
   "models.keys.limited": "Список разрешённых подключений организации блокирует личные сервисы.",
   "models.keys.mail": "Почта",
   "models.keys.notice": "Участники могут отправлять выбранному поставщику доступные им данные рабочего пространства.",
@@ -655,9 +660,10 @@ export default {
   "models.learning.approveSample": "Одобрить",
   "models.learning.buildRelease": "Собрать выпуск",
   "models.learning.candidateModel": "Модель-кандидат",
-  "models.learning.cohortPeople": "{name}, {count, plural, one {# человек} few {# человека} other {# человек}}",
+  "models.learning.cohortPeople":
+    "{name}, {count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
   "models.learning.confirmRate": "Доля подтверждений",
-  "models.learning.consentAcksTitle": "Подтверждения местных обязанностей в журнале",
+  "models.learning.consentAcksTitle": "Зафиксированные подтверждения региональных обязанностей",
   "models.learning.contentCapture":
     "Включить сбор содержимого для этой области и приложения (с учётом отказа сотрудников)",
   "models.learning.contentCaptureShort": "Сбор содержимого",
@@ -701,9 +707,10 @@ export default {
   "models.learning.exportS3Region": "Регион S3 (необязательно)",
   "models.learning.exportStarted": "Пакет экспорта поставлен в очередь.",
   "models.learning.exportsTitle": "Пакеты экспорта",
-  "models.learning.exportTarget": "Получатель",
+  "models.learning.exportTarget": "Место назначения",
   "models.learning.exportToken": "Токен загрузки (зашифрован, не хранится в открытом виде)",
-  "models.learning.fewerThanPeople": "{count, plural, other {Меньше # чел.}}",
+  "models.learning.fewerThanPeople":
+    "{count, plural, one {Меньше # человека} few {Меньше # человек} many {Меньше # человек} other {Меньше # человека}}",
   "models.learning.filterApps": "Фильтр приложений (через запятую)",
   "models.learning.filterAppsPlaceholder": "copilot, office",
   "models.learning.filterDepartments": "Фильтр отделов (ID через запятую)",
@@ -742,7 +749,7 @@ export default {
   "models.learning.proposalDeclined": "Предложение отклонено. В дальнейшем предложения будут появляться реже.",
   "models.learning.proposalsScan": "Найти предложения",
   "models.learning.proposalsScanned":
-    "Подтверждённая работа проверена: {count, plural, one {# новое предложение} few {# новых предложения} other {# новых предложений}}.",
+    "Подтверждённая работа проверена: {count, plural, one {# новое предложение} few {# новых предложения} many {# новых предложений} other {# нового предложения}}.",
   "models.learning.proposalsTitle": "Предложения навыков и потоков быстрого цикла",
   "models.learning.readinessCost": "Расходы: {cost}/мес. · Ожидаемая экономия: {saving}/мес.",
   "models.learning.readinessKeepFast": "Продолжать быстрый цикл",
@@ -751,18 +758,18 @@ export default {
   "models.learning.readinessQuality": "Текущее качество {current}% → оценка для специализированной модели {est}%",
   "models.learning.readinessReady": "Можно начать обучение",
   "models.learning.readinessSamples":
-    "{confirmed, plural, one {# подтверждённый образец} few {# подтверждённых образца} other {# подтверждённых образцов}} · {pairs, plural, one {# пара предпочтений} few {# пары предпочтений} other {# пар предпочтений}}",
+    "{confirmed, plural, one {# подтверждённый образец} few {# подтверждённых образца} many {# подтверждённых образцов} other {# подтверждённого образца}} · {pairs, plural, one {# пара предпочтений} few {# пары предпочтений} many {# пар предпочтений} other {# пары предпочтений}}",
   "models.learning.readinessTitle": "Готовность к обучению специализированных моделей по задачам",
   "models.learning.recentReleasesTitle": "Последние выпуски конфигурации ИИ",
   "models.learning.regionalDutiesConfirm":
     "Подтвердить консультации с представителями работников в ЕС и уведомление сотрудников по APPI Японии",
   "models.learning.regionalDutiesLead":
     "Перед включением сбора содержимого подтвердите проведение консультаций с представителями работников или производственным советом в соответствующих юрисдикциях ЕС и уведомление сотрудников по японскому закону APPI.",
-  "models.learning.regionalDutiesTitle": "Требуется подтверждение местных правовых обязанностей (раздел L.6)",
+  "models.learning.regionalDutiesTitle": "Требуется подтверждение региональных правовых обязанностей (раздел L.6)",
   "models.learning.rejectSample": "Отклонить",
   "models.learning.releaseApproved": "Выпуск одобрен для экспорта.",
   "models.learning.releaseBuilt":
-    "Собран выпуск v{version}. {count, plural, one {# обезличенный образец} few {# обезличенных образца} other {# обезличенных образцов}}.",
+    "Собран выпуск v{version}. {count, plural, one {# обезличенный образец} few {# обезличенных образца} many {# обезличенных образцов} other {# обезличенного образца}}.",
   "models.learning.releaseCol": "Выпуск",
   "models.learning.releasesTitle": "Выпуски",
   "models.learning.reviewQueue": "Очередь ручной проверки",
@@ -771,7 +778,7 @@ export default {
   "models.learning.rolloutPercentage": "Трафик (%)",
   "models.learning.rolloutRolledBack": "Выполнен откат к базовой модели.",
   "models.learning.rolloutsTitle": "Поэтапное внедрение",
-  "models.learning.rolloutUpdated": "Доля трафика при внедрении изменена на {percentage} %.",
+  "models.learning.rolloutUpdated": "Доля трафика при внедрении изменена на {percentage}%.",
   "models.learning.runEval": "Запустить сравнительную оценку",
   "models.learning.sampleCounts": "Одобрено: {approved} / ожидают: {pending} (всего {total})",
   "models.learning.samplesSummary": "Статус проверки",
@@ -813,7 +820,7 @@ export default {
   "models.mine.erasureReason": "Причина (необязательно)",
   "models.mine.erasureReasonPlaceholder": "Примечание для журнала удаления (необязательно)",
   "models.mine.erasureRequested":
-    "Удаление зарегистрировано. Удалено исходных записей: {purged, plural, other {#}}. Затронуто выпусков: {affected, plural, other {#}}.",
+    "Удаление зарегистрировано: {purged, plural, one {удалена # исходная запись} few {удалены # исходные записи} many {удалено # исходных записей} other {удалено # исходных записей}}, {affected, plural, one {затронут # выпуск} few {затронуты # выпуска} many {затронуто # выпусков} other {затронуто # выпусков}}.",
   "models.mine.erasureTitle": "Удалить мои данные для обучения",
   "models.mine.feedbackColNote": "Примечание",
   "models.mine.feedbackColOutput": "Результат ИИ",
@@ -821,20 +828,20 @@ export default {
   "models.mine.feedbackColVerdict": "Оценка",
   "models.mine.feedbackDelete": "Удалить",
   "models.mine.feedbackDeleted": "Отзыв удалён из всех наборов данных.",
-  "models.mine.feedbackEmpty": "Вы ещё не отправляли отзывы о результатах ИИ.",
+  "models.mine.feedbackEmpty": "Вы ещё не отправляли отзывов о результатах ИИ.",
   "models.mine.feedbackListLead":
     "Просмотрите или удалите свои отзывы о результатах ИИ. Удалённый отзыв навсегда исчезнет из всех наборов данных для обучения и оценки.",
   "models.mine.feedbackListTitle": "Мои отзывы об ИИ",
   "models.mine.feedbackPrefsLead": "Выберите, может ли организация иногда запрашивать отзыв прямо под результатами ИИ.",
   "models.mine.feedbackPrefsSaved": "Настройка запросов отзывов сохранена.",
-  "models.mine.feedbackPrefsTitle": "Уведомления о запросах отзывов",
+  "models.mine.feedbackPrefsTitle": "Запросы отзывов",
   "models.mine.feedbackRequestsHint":
-    "После отключения запросов отзывов адресные уведомления прекратятся. Кнопки «Хорошо» и «Плохо» останутся под результатами ИИ без напоминаний.",
+    "Если отключить запросы отзывов, адресные подсказки перестанут появляться, а кнопки «Хорошо» и «Плохо» под результатами ИИ останутся.",
   "models.mine.feedbackRequestsToggle": "Разрешить адресные запросы отзывов",
   "models.mine.flowDisabledNote":
     "Сохранено в «Потоках» как отключённый черновик. Проверьте его и включите, когда будете готовы.",
   "models.mine.lead":
-    "Ваша работа никогда не используется для индивидуальной оценки. Проверьте настройки сбора в отделе и управляйте отказами от сбора.",
+    "Ваша работа никогда не используется для индивидуальной оценки. Проверьте, какие параметры сбора действуют в вашем отделе, и настройте отказы.",
   "models.mine.noContentApps": "Во всех приложениях сбор содержимого отключён.",
   "models.mine.noModelBody":
     "В рабочем пространстве не настроена модель ИИ, поэтому сбор данных для обучения, предложения и управление отзывами неактивны.",
@@ -872,7 +879,7 @@ export default {
   "models.models.priceValue": "Ввод {input} · вывод {output}",
   "models.models.resting": "Частота запросов ограничена до {time}",
   "models.models.turn": "Использовать {name}",
-  "models.name": "Имя",
+  "models.name": "Название",
   "models.network.default": "По умолчанию на сервере",
   "models.network.direct": "Прямое подключение",
   "models.network.envHint":
@@ -991,7 +998,7 @@ export default {
   "models.processes.aiopsOutsideErrors": "Внешние ошибки (AIOps): {count}",
   "models.processes.aiParticipation": "Задачи ИИ в этом процессе",
   "models.processes.aiTaskSummary":
-    "{calls, plural, one {# вызов} few {# вызова} other {# вызовов}} · всего {cost} · качество {quality}%",
+    "{calls, plural, one {# вызов} few {# вызова} many {# вызовов} other {# вызовов}} · всего {cost} · качество {quality}%",
   "models.processes.casesPerPersonWeek": "Случаев на человека в неделю",
   "models.processes.catalogTitle": "Каталог процессов",
   "models.processes.costPerCase": "Стоимость случая",
@@ -1004,7 +1011,7 @@ export default {
   "models.processes.inspect": "Изучить карту и показатели",
   "models.processes.lead":
     "Отслеживайте бизнес-процессы в разных приложениях, показатели результатов, цели SLO и карты процессов с узкими местами и участием ИИ.",
-  "models.processes.llmopsErrorRate": "Доля ошибок ИИ (LLMOps): {percent} % ({count})",
+  "models.processes.llmopsErrorRate": "Доля ошибок ИИ (LLMOps): {percent}% ({count})",
   "models.processes.mapTitle": "Карта процесса",
   "models.processes.metricsTitle": "Показатели результатов",
   "models.processes.none":
@@ -1012,7 +1019,7 @@ export default {
   "models.processes.noTraces": "Нет трасс вызовов моделей, соответствующих этому фильтру.",
   "models.processes.outcomesFailed": "Неудачно: {count}",
   "models.processes.outcomesSucceeded": "Подтверждено: {count}",
-  "models.processes.outcomesUnknown": "Неизвестно: {count} ({percent} %)",
+  "models.processes.outcomesUnknown": "Неизвестно: {count} ({percent}%)",
   "models.processes.overdueShare": "Доля просрочек",
   "models.processes.satisfaction": "Удовлетворённость",
   "models.processes.saveSlo": "Сохранить SLO",
@@ -1037,11 +1044,11 @@ export default {
   "models.processes.standards.downloadFile": "Скачать файл",
   "models.processes.standards.exportButton": "Экспорт для инструментов анализа процессов",
   "models.processes.standards.exportCounts":
-    "{events, plural, one {# событие} few {# события} other {# событий}} · {objects, plural, one {# объект} few {# объекта} other {# объектов}} · {cases, plural, one {# случай} few {# случая} other {# случаев}} · {decisions, plural, one {# решение} few {# решения} other {# решений}} · {evidence, plural, one {# подтверждение} few {# подтверждения} other {# подтверждений}}",
+    "{events, plural, one {# событие} few {# события} many {# событий} other {# событий}} · {objects, plural, one {# объект} few {# объекта} many {# объектов} other {# объектов}} · {cases, plural, one {# случай} few {# случая} many {# случаев} other {# случаев}} · {decisions, plural, one {# решение} few {# решения} many {# решений} other {# решений}} · {evidence, plural, one {# подтверждение} few {# подтверждения} many {# подтверждений} other {# подтверждений}}",
   "models.processes.standards.exportHint":
     "Скачайте действия, решения и подтверждения из рабочего пространства для внешнего анализа процессов или экспортируйте часть схемы процесса. Личные идентификаторы по умолчанию обезличиваются.",
   "models.processes.standards.exportReady":
-    "Экспорт готов: {fileName} ({bytes, plural, one {# байт} few {# байта} other {# байт}})",
+    "Экспорт готов: {fileName} ({bytes, plural, one {# байт} few {# байта} many {# байт} other {# байт}})",
   "models.processes.standards.exportScopeAll": "Все действия в рабочем пространстве",
   "models.processes.standards.exportScopeLabel": "Что включить",
   "models.processes.standards.exportScopeSelected": "Только выбранный процесс",
@@ -1058,7 +1065,7 @@ export default {
   "models.processes.standards.formatLabel": "Формат файла (дополнительно)",
   "models.processes.standards.importButton": "Импорт журнала или схемы процесса",
   "models.processes.standards.importDone":
-    "Импортирован процесс «{process}» ({cases, plural, one {# случай} few {# случая} other {# случаев}}, {events, plural, one {# событие} few {# события} other {# событий}}, {objects, plural, one {# объект} few {# объекта} other {# объектов}}).",
+    "Импортирован процесс «{process}» ({cases, plural, one {# случай} few {# случая} many {# случаев} other {# случаев}}, {events, plural, one {# событие} few {# события} many {# событий} other {# событий}}, {objects, plural, one {# объект} few {# объекта} many {# объектов} other {# объектов}}).",
   "models.processes.standards.importHint":
     "Импортируйте журнал действий или схему процесса из другого инструмента, чтобы добавить или обновить процесс в каталоге.",
   "models.processes.standards.importTitle": "Импорт журнала или схемы процесса",
@@ -1069,7 +1076,7 @@ export default {
   "models.processes.standards.recentImports": "Недавние операции импорта",
   "models.processes.standards.sourceNameLabel": "Имя исходного файла",
   "models.processes.standards.warningsTitle": "Уведомления об импорте",
-  "models.processes.stepsCount": "{count, plural, one {# шаг} few {# шага} other {# шагов}}",
+  "models.processes.stepsCount": "{count, plural, one {# шаг} few {# шага} many {# шагов} other {# шагов}}",
   "models.processes.title": "Процессы",
   "models.processes.traceCost": "Стоимость",
   "models.processes.traceDetailTitle": "Сведения о трассе",
@@ -1108,14 +1115,14 @@ export default {
   "models.releases.assetEvaluate": "Отметить как оценённый",
   "models.releases.assetLicense": "Базовая лицензия (например, Apache-2.0, MIT)",
   "models.releases.assetName": "Название ресурса",
-  "models.releases.assetPromote": "Повысить",
+  "models.releases.assetPromote": "Продвинуть",
   "models.releases.assetRegistered": "Ресурс обученной специализированной модели зарегистрирован.",
   "models.releases.assetRetire": "Вывести из эксплуатации",
   "models.releases.assetSensitivity": "ID метки конфиденциальности",
   "models.releases.assetsTitle": "Ресурсы обученных специализированных моделей",
   "models.releases.baseline": "Базовый выпуск",
   "models.releases.budgetPreview":
-    "Оценка бюджета воспроизведения: {cost} за {total, plural, one {# случай} few {# случая} other {# случаев}} (собрано: {captured, number}, смоделировано: {simulated, number}). Реальных последствий нет.",
+    "Оценка бюджета воспроизведения: {cost} за {total, plural, one {# случай} few {# случая} many {# случаев} other {# случаев}} (собрано: {captured, number}, смоделировано: {simulated, number}). Реальных последствий нет.",
   "models.releases.candidate": "Выпуск-кандидат",
   "models.releases.checkGuardrails": "Проверить защитные правила",
   "models.releases.compare": "Сравнить",
@@ -1130,7 +1137,7 @@ export default {
   "models.releases.feedbackOfferTitle": "Собрать отзывы о внедрении",
   "models.releases.feedbackRequestStarted": "Начат сбор отзывов отделов, участвующих во внедрении.",
   "models.releases.guardrailsBreached":
-    "Нарушено защитное правило: {count, plural, one {# внедрение автоматически отменено} few {# внедрения автоматически отменены} other {# внедрений автоматически отменено}}. Отправлено оповещение P0.",
+    "Нарушено защитное правило: {count, plural, one {# внедрение автоматически отменено} few {# внедрения автоматически отменены} many {# внедрений автоматически отменено} other {# внедрений автоматически отменено}}. Отправлено оповещение P0.",
   "models.releases.guardrailsOk": "Все защитные правила активных внедрений соблюдены.",
   "models.releases.keepCurrent": "Оставить текущую модель",
   "models.releases.lead":
@@ -1161,7 +1168,7 @@ export default {
   "models.releases.processSlug": "Краткий идентификатор контролируемого процесса",
   "models.releases.processSlugPlaceholder": "expense_pre_review",
   "models.releases.promote": "Применить ко всей организации",
-  "models.releases.promoted": "Выпуск сделан активным.",
+  "models.releases.promoted": "Выпуск активирован.",
   "models.releases.promptKey": "Ключ запроса (необязательно)",
   "models.releases.promptValue": "Инструкция запроса (необязательно)",
   "models.releases.propose": "Предложить выпуск",
@@ -1171,19 +1178,19 @@ export default {
   "models.releases.replayBudgetCapNote":
     "Месячный бюджет воспроизведения: потрачено {spent} из {limit} (осталось {remaining}).",
   "models.releases.replayFailed":
-    "Проверка в изолированной среде не пройдена ({failed, plural, one {# случай ухудшения} few {# случая ухудшения} other {# случаев ухудшения}}). Продвижение заблокировано.",
+    "Проверка в изолированной среде не пройдена ({failed, plural, one {# случай ухудшился} few {# случая ухудшились} many {# случаев ухудшились} other {# случаев ухудшились}}). Продвижение заблокировано.",
   "models.releases.replayFailedSummary":
-    "{acc}% (не пройдено, {count, plural, one {# случай} few {# случая} other {# случаев}})",
+    "{acc}% (не пройдено, {count, plural, one {# случай} few {# случая} many {# случаев} other {# случаев}})",
   "models.releases.replayPassed":
-    "Проверка в изолированной среде пройдена (точность {acc}%, {intercepted, plural, one {# побочный эффект имитирован} few {# побочных эффекта имитированы} other {# побочных эффектов имитировано}}, выполнено 0).",
+    "Проверка в изолированной среде пройдена (точность {acc}%, {intercepted, plural, one {имитирован # побочный эффект} few {имитированы # побочных эффекта} many {имитировано # побочных эффектов} other {имитировано # побочных эффектов}}, выполнено 0).",
   "models.releases.replayPassedSummary":
-    "{acc}% (пройдено, {count, plural, one {# случай} few {# случая} other {# случаев}})",
+    "{acc}% (пройдено, {count, plural, one {# случай} few {# случая} many {# случаев} other {# случаев}})",
   "models.releases.replayScore": "Последнее воспроизведение",
   "models.releases.replayShortFail": "{acc}% (не пройдено)",
   "models.releases.replayShortPass": "{acc}% (пройдено)",
   "models.releases.roleOverride": "Замена основной модели (необязательно)",
   "models.releases.rollback": "Откатить",
-  "models.releases.rolledBack": "Выпуск отменён в один шаг.",
+  "models.releases.rolledBack": "Откат выпуска выполнен в один шаг.",
   "models.releases.rolloutStarted": "Внедрение выпуска начато.",
   "models.releases.rolloutTitle": "Внедрение по отделам и A/B-эксперимент",
   "models.releases.runReplay": "Воспроизвести в изолированной среде",
@@ -1204,43 +1211,44 @@ export default {
     "Изменение роли сразу обновляет все включённые функции, которые её наследуют. Явно заданные замены сохраняют свои модели.",
   "models.roles.editTitle": "Изменить «{role}»",
   "models.roles.embedding": "Векторные представления",
-  "models.roles.embedding.about": "Преобразует текст в векторы для поиска знаний",
+  "models.roles.embedding.about": "Преобразует текст в векторы для поиска по базе знаний",
   "models.roles.fallback": "Резервная модель",
   "models.roles.fast": "Быстрая модель",
   "models.roles.fast.about": "Быстрая недорогая модель для сортировки, выбора момента ответа и очистки диктовки",
   "models.roles.following": "Наследование и замены",
-  "models.roles.followingCount": "{count, plural, one {# функция} few {# функции} other {# функций}}",
+  "models.roles.followingCount": "{count, plural, one {# функция} few {# функции} many {# функций} other {# функций}}",
   "models.roles.fromDefault": "Из настроек развёртывания по умолчанию",
   "models.roles.goConnections": "Перейти к подключениям",
   "models.roles.handlesImagesIn": "Также обрабатывает входные изображения",
   "models.roles.image": "Выходные изображения",
   "models.roles.image.about": "Создаёт изображения и иллюстрации",
   "models.roles.impactAffected":
-    "{count, plural, one {# активная функция сразу перейдёт на эту модель: {names}} few {# активные функции сразу перейдут на эту модель: {names}} other {# активных функций сразу перейдут на эту модель: {names}}}",
+    "{count, plural, one {# активная функция сразу перейдёт на эту модель: {names}} few {# активные функции сразу перейдут на эту модель: {names}} many {# активных функций сразу перейдут на эту модель: {names}} other {# активных функций сразу перейдут на эту модель: {names}}}",
   "models.roles.impactCost": "Оценка расходов за 30 дней: {current} → {projected} ({delta})",
   "models.roles.impactLoading": "Оценка последствий…",
-  "models.roles.impactNone": "Сейчас эту роль не наследуют включённые функции. Сохранение роли ничего не включает.",
+  "models.roles.impactNone":
+    "Сейчас ни одна включённая функция не наследует эту роль. Сохранение роли ничего не включает.",
   "models.roles.impactNoPrice":
     "Расходы за 30 дней: {current}. Задайте цены на вкладке «Модели», чтобы оценить изменение расходов.",
   "models.roles.impactOverrides":
-    "{count, plural, one {# явная замена сохраняет свою модель.} few {# явные замены сохраняют свои модели.} other {# явных замен сохраняют свои модели.}}",
+    "{count, plural, one {# явная замена сохраняет свою модель.} few {# явные замены сохраняют свои модели.} many {# явных замен сохраняют свои модели.} other {# явных замен сохраняют свои модели.}}",
   "models.roles.impactTitle": "Сводка последствий",
   "models.roles.lead":
-    "Выберите модель для каждой роли. Функции ИИ следуют своей роли, если вы не задали замену. Настройка роли ничего не включает.",
+    "Выберите модель для каждой роли. Каждая функция ИИ использует модель своей роли, если не задана замена. Настройка роли ничего не включает.",
   "models.roles.model": "Модель",
   "models.roles.noConnections":
     "Нет подключений к поставщикам моделей. Добавьте подключение, прежде чем назначать модели ролям.",
   "models.roles.noFallback": "Нет",
   "models.roles.overrideBy": "Автор настройки: {who}",
   "models.roles.overrideNoReason": "причина не указана",
-  "models.roles.overridesCount": "{count, plural, one {# замена} few {# замены} other {# замен}}",
+  "models.roles.overridesCount": "{count, plural, one {# замена} few {# замены} many {# замен} other {# замен}}",
   "models.roles.overridesOf": "Показать замены для «{role}»",
   "models.roles.reasoningEffortBadge": "Глубина: {effort}",
   "models.roles.replayFirst": "Сначала воспроизвести",
   "models.roles.replayFirstFailed":
-    "Выпуск-кандидат v{version} не прошёл проверку в изолированной среде ({failed, plural, one {# случай ухудшения} few {# случая ухудшения} other {# случаев ухудшения}}). Перед повышением проверьте ошибки ниже.",
+    "Выпуск-кандидат v{version} не прошёл проверку в изолированной среде ({failed, plural, one {# случай ухудшился} few {# случая ухудшились} many {# случаев ухудшились} other {# случаев ухудшились}}). Перед продвижением проверьте ошибки ниже.",
   "models.roles.replayFirstPassed":
-    "Выпуск-кандидат v{version} прошёл проверку в изолированной среде (точность {acc}%, {intercepted, plural, one {# побочный эффект имитирован} few {# побочных эффекта имитированы} other {# побочных эффектов имитировано}}). Проверьте выпуск ниже и внедрите или повысьте его.",
+    "Выпуск-кандидат v{version} прошёл проверку в изолированной среде (точность {acc}%, {intercepted, plural, one {имитирован # побочный эффект} few {имитированы # побочных эффекта} many {имитировано # побочных эффектов} other {имитировано # побочных эффектов}}). Проверьте выпуск ниже и внедрите или продвиньте его.",
   "models.roles.replaying": "Воспроизведение…",
   "models.roles.replayReleaseDescription": "Выпуск-кандидат с заменой «{role}» на {model}",
   "models.roles.replayReleaseName": "Обновить «{role}»",
@@ -1259,7 +1267,7 @@ export default {
   "models.roles.translation.about": "Переводит сообщения чата, субтитры встреч и документы",
   "models.roles.unset": "Не задано",
   "models.roles.vision": "Входные изображения",
-  "models.roles.vision.about": "Читает изображения, если основная модель не может",
+  "models.roles.vision.about": "Распознаёт изображения, если основная модель этого не умеет",
   "models.save": "Сохранить",
   "models.setup.address": "Адрес API",
   "models.setup.addressExample": "http://models.example.internal/v1",
@@ -1289,9 +1297,9 @@ export default {
   "models.setup.connect": "Подключить",
   "models.setup.connection.description":
     "У вас есть ключ поставщика или локальная модель? Подключите их ниже. Подключение сохранится только после ответа модели.",
-  "models.setup.connection.meanwhile": "Агенты не могут отвечать, включить функции ИИ нельзя.",
+  "models.setup.connection.meanwhile": "Агенты не могут отвечать, а функции ИИ нельзя включить.",
   "models.setup.connection.optionalNote":
-    "Рабочим пространством и отраслевыми примерами можно пользоваться без ИИ. Чтобы добавить помощника позже, откройте раздел «Консоль администратора › Приложения › Модели ИИ и политики».",
+    "Рабочим пространством и отраслевыми примерами можно пользоваться без ИИ. Чтобы добавить ассистента позже, откройте раздел «Консоль администратора › Приложения › Модели ИИ и политики».",
   "models.setup.connection.skip": "Пока пропустить настройку ИИ",
   "models.setup.connection.title": "Работающая модель",
   "models.setup.fast": "Быстрая модель (необязательно)",
@@ -1304,24 +1312,24 @@ export default {
   "models.setup.features.clear": "Очистить",
   "models.setup.features.clearGroup": "Снять выделение в группе «{group}»",
   "models.setup.features.confirm":
-    "{count, plural, one {Включить # функцию} few {Включить # функции} other {Включить # функций}}",
+    "{count, plural, one {Включить # функцию} few {Включить # функции} many {Включить # функций} other {Включить # функций}}",
   "models.setup.features.description":
     "Проверьте предложенные функции и отправляемые ими данные. После подтверждения участники смогут ими пользоваться. Микрофоны остаются выключенными до использования во время звонка. Выберите рекомендуемый набор или отдельные функции.",
-  "models.setup.features.followsRole": "Наследует роль «{role}» ({model})",
+  "models.setup.features.followsRole": "По роли «{role}» ({model})",
   "models.setup.features.groupBackground": "Автоматические фоновые функции",
   "models.setup.features.groupBackgroundHint":
-    "Запускаются автоматически по расписанию или при событиях. Заранее не выбираются. Перед включением проверьте, что отправляет каждая функция.",
+    "Запускаются автоматически по расписанию или по событиям. Заранее не выбираются — перед включением проверьте, какие данные отправляет каждая функция.",
   "models.setup.features.groupOnDemand": "Функции ИИ по запросу",
   "models.setup.features.groupOnDemandHint": "Запускаются только по явному запросу участника или программы.",
   "models.setup.features.itself": "Запускается автоматически и отправляет {sends}. Заранее не выбирается.",
   "models.setup.features.meanwhile": "Функции ИИ не включены.",
   "models.setup.features.missingCapabilities":
-    "Требуется {needs} (текущая модель {model} для роли «{role}» не заявляет поддержку)",
+    "Требуется {needs} (у текущей модели {model} для роли «{role}» эта возможность не заявлена)",
   "models.setup.features.missingRole": "Нужна модель для роли «{role}»",
   "models.setup.features.model": "Использует {model}",
   "models.setup.features.noModel": "Подходящей модели пока нет",
   "models.setup.features.noneReady":
-    "С текущими моделями другие функции ИИ пока недоступны. Можно продолжить и включить их позже в разделе «Консоль администратора › Приложения › Модели ИИ и политики».",
+    "С текущими моделями другие функции ИИ пока недоступны. Можно продолжить и включить их позже в разделе «Администрирование › Приложения › Модели ИИ и политики».",
   "models.setup.features.selectAll": "Выбрать все",
   "models.setup.features.selectAllGroup": "Выбрать всё в группе «{group}»",
   "models.setup.features.selectedCount": "Выбрано {selected} из {ready} доступных",
@@ -1339,7 +1347,7 @@ export default {
     "Предложена из подключения {connection}. Функции будут использовать эту модель после включения. Подтверждение ничего не включает.",
   "models.setup.mainTitle": "Основная модель",
   "models.setup.moreLead":
-    "Проверьте предложенные модели перед подтверждением. Изменить их и задать резервные можно в разделе «Консоль администратора › Приложения › Модели ИИ и политики».",
+    "Проверьте предложенные модели перед подтверждением. Изменить их и задать резервные можно в разделе «Администрирование › Приложения › Модели ИИ и политики».",
   "models.setup.nextFeatures": "Сохранить роли и продолжить",
   "models.setup.none": "Пока нет",
   "models.setup.offer": "Добавление подключения не включает функции ИИ. Выберите функции и модели в быстрой настройке.",
@@ -1347,7 +1355,7 @@ export default {
   "models.setup.provider": "Поставщик",
   "models.setup.reasoningEffort": "Глубина рассуждения",
   "models.setup.reasoningEffortHint":
-    "Определяет глубину размышлений модели перед ответом. Изменить её для каждой роли можно в разделе «Консоль администратора › Приложения › Модели ИИ и политики».",
+    "Определяет глубину размышлений модели перед ответом. Изменить её для каждой роли можно в разделе «Администрирование › Приложения › Модели ИИ и политики».",
   "models.setup.recommendations.allowRecording":
     "Разрешить уполномоченным организаторам во всех организациях записывать встречи. Этот отдельный параметр развёртывания не запускает запись автоматически.",
   "models.setup.recommendations.data": "Эти функции могут отправлять следующие данные моделям {models}: {data}.",
@@ -1360,7 +1368,7 @@ export default {
   "models.setup.scope.deployment": "Настройка развёртывания · для всего рабочего пространства",
   "models.setup.scope.organization": "Настройка организации · для всех участников",
   "models.setup.speech.confirm": "Подтвердить",
-  "models.setup.speech.connectDedicated": "Подключить отдельный голосовой сервис",
+  "models.setup.speech.connectDedicated": "Подключить отдельного поставщика распознавания речи",
   "models.setup.speech.continue": "Продолжить",
   "models.setup.speech.customModelId": "Свой ID модели транскрибации",
   "models.setup.speech.customModelIdHint":
@@ -1439,7 +1447,7 @@ export default {
   "models.state.not_enabled": "Выкл.",
   "models.state.pending": "Ожидает",
   "models.state.promoted": "Статус повышен",
-  "models.state.proposed": "Предложенные",
+  "models.state.proposed": "Предложено",
   "models.state.queued": "В очереди",
   "models.state.registered": "Зарегистрировано",
   "models.state.rejected": "Отклонено",
@@ -1455,7 +1463,7 @@ export default {
   "models.state.unsupported": "Пока не поддерживается",
   "models.suiteDisabledTab.action": "Открыть наборы функций",
   "models.suiteDisabledTab.body":
-    "Чтобы использовать разделы «Данные обучения» и «Выпуски», включите «Управление ИИ и наборы данных» в разделе «Консоль администратора › Аккаунт › Наборы функций».",
+    "Чтобы использовать разделы «Данные обучения» и «Выпуски», включите «Управление ИИ и наборы данных» в разделе «Администрирование › Аккаунт › Наборы функций».",
   "models.tab.connections": "Подключения",
   "models.tab.features": "Функции",
   "models.tab.learning": "Данные обучения",
@@ -1475,7 +1483,7 @@ export default {
   "models.usage.none": "Модели ещё не вызывались.",
   "models.usage.outcome": "Результат",
   "models.usage.outside":
-    "Внешние агенты используют собственные модели без затрат на модели для организации. В их приложениях указаны только вызванные службы рабочего пространства.",
+    "Внешние агенты используют собственные модели, не создавая затрат на модели для организации. В разделе их приложения показаны только вызванные службы рабочего пространства.",
   "models.usage.refresh": "Обновить",
   "models.usage.seconds": "{seconds} с",
   "models.usage.through": "через {app}",

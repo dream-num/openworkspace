@@ -23,7 +23,7 @@ export default {
     "region.storeRegions": {
       label: "可儲存資料的區域",
       description:
-        "除組織所在區域外，允許儲存資料的區域，包含備份、索引、記錄與副本。未設定時不限制。 若只允許組織所在區域，請填入該區域。",
+        "除組織所在區域外，允許儲存資料的區域，包含備份、索引、記錄與副本。未設定時不限制。若只允許組織所在區域，請填入該區域。",
     },
   },
   "zh-HK": {
@@ -33,7 +33,7 @@ export default {
     },
     "region.oldCopiesDays": {
       label: "遷移後舊副本保留天數",
-      description: "機構遷出原區域後，留在當地的副本要保留多久才刪除。",
+      description: "機構遷出後，留在原區域的副本會保留多久才刪除。",
     },
     "region.processRegions": {
       label: "可處理資料的區域",
@@ -47,7 +47,7 @@ export default {
     "region.storeRegions": {
       label: "可儲存資料的區域",
       description:
-        "除機構所在區域外，允許儲存資料的區域，包括備份、索引、記錄和副本。未設定時不限制。 如只允許機構所在區域，請填寫該區域。",
+        "除機構所在區域外，允許儲存資料的區域，包括備份、索引、記錄和副本。未設定時不限制。如只允許機構所在區域，請填寫該區域。",
     },
   },
   "ja-JP": {
@@ -72,7 +72,7 @@ export default {
     "region.storeRegions": {
       label: "データを保存できるリージョン",
       description:
-        "組織のリージョン以外でデータを保存できるリージョンです。バックアップ、インデックス、ログ、コピーも含みます。未設定の場合は制限されません。 組織のリージョンのみに限定するには、そのリージョンを指定します。",
+        "組織のリージョン以外でデータを保存できるリージョンです。バックアップ、インデックス、ログ、コピーも含みます。未設定の場合は制限されません。組織のリージョンのみに限定するには、そのリージョンを指定します。",
     },
   },
   "ko-KR": {
@@ -104,7 +104,7 @@ export default {
     "region.id": {
       label: "Région de ce déploiement",
       description:
-        "Identifiant de la région d’exécution enregistré par l’opérateur. Sur une seule machine, utilisez local-primary.",
+        "Identifiant de la région de ce déploiement, enregistré par son opérateur. Pour un déploiement sur une seule machine, utilisez local-primary.",
     },
     "region.oldCopiesDays": {
       label: "Conservation des anciennes copies après migration (jours)",
@@ -113,33 +113,33 @@ export default {
     "region.processRegions": {
       label: "Régions de traitement autorisées",
       description:
-        "Régions hors de celle de l’organisation où traiter les données, y compris les modèles, la voix, l’enregistrement et l’export. Sans valeur, aucune restriction.",
+        "Régions autres que celle de l’organisation où les données peuvent être traitées, notamment pour les modèles, la voix, les enregistrements et les exportations. Aucune restriction si non défini.",
     },
     "region.sendDestinations": {
       label: "Destinations autorisées pour les données",
       description:
-        "Destinations externes autorisées pour les données de l’organisation. Indiquez des identifiants de région ou des hôtes comme api.example.com ou *.example.com. Sans valeur, aucune restriction.",
+        "Destinations externes autorisées pour les données de l’organisation : régions identifiées par leur ID ou hôtes tels que api.example.com ou *.example.com. Aucune restriction si non défini.",
     },
     "region.storeRegions": {
       label: "Régions de stockage autorisées",
       description:
-        "Régions hors de celle de l’organisation où conserver les données, sauvegardes, index, journaux et copies compris. Sans valeur, aucune restriction. Pour n’autoriser que celle de l’organisation, indiquez-la.",
+        "Régions autres que celle de l’organisation où les données peuvent être conservées, y compris les sauvegardes, index, journaux et copies. Aucune restriction si non défini. Pour n’autoriser aucune autre région, indiquez uniquement la région de l’organisation.",
     },
   },
   "de-DE": {
     "region.id": {
       label: "Region dieser Bereitstellung",
       description:
-        "Vom Betreiber registrierte ID der Region, in der diese Installation läuft. Auf einem einzelnen Rechner gilt local-primary.",
+        "Vom Betreiber registrierte ID der Region, in der diese Bereitstellung läuft. Bei einer Einzelplatz-Bereitstellung gilt local-primary.",
     },
     "region.oldCopiesDays": {
-      label: "Aufbewahrungsdauer alter Kopien nach Umzug in Tagen",
+      label: "Aufbewahrungsdauer alter Kopien nach einem Umzug (Tage)",
       description: "Wie lange Kopien in der bisherigen Region der Organisation bis zur Löschung verbleiben.",
     },
     "region.processRegions": {
       label: "Zulässige Verarbeitungsregionen",
       description:
-        "Weitere Regionen neben der eigenen für die Datenverarbeitung einschließlich Modellen, Sprache, Aufzeichnung und Export. Ohne Angabe gilt keine Einschränkung.",
+        "Weitere Regionen neben der eigenen Region, in denen Daten verarbeitet werden dürfen – einschließlich Modellen, Sprache, Aufzeichnung und Export. Ohne Angabe gilt keine Einschränkung.",
     },
     "region.sendDestinations": {
       label: "Zulässige Ziele für Datenübertragungen",
@@ -149,7 +149,7 @@ export default {
     "region.storeRegions": {
       label: "Zulässige Speicherregionen",
       description:
-        "Weitere Regionen neben der eigenen für Daten einschließlich Sicherungen, Indizes, Protokolle und Kopien. Ohne Angabe gilt keine Einschränkung. Um nur die eigene Region zuzulassen, tragen Sie sie ein.",
+        "Weitere Regionen neben der eigenen Region, in denen Daten gespeichert werden dürfen – einschließlich Sicherungen, Indizes, Protokollen und Kopien. Ohne Angabe gilt keine Einschränkung. Wenn keine andere Region zulässig ist, tragen Sie ausschließlich die eigene Region ein.",
     },
   },
   "es-ES": {
@@ -175,13 +175,13 @@ export default {
     "region.storeRegions": {
       label: "Regiones donde se pueden almacenar datos",
       description:
-        "Regiones adicionales a la de la organización para guardar datos, incluidas copias de seguridad, índices, registros y réplicas. Si no se indica, no hay restricciones. Para permitir solo la región propia, indícala.",
+        "Regiones donde se pueden guardar datos además de la propia de la organización, incluidas copias de seguridad, índices, registros y réplicas. Si no se indica, no hay restricciones. Para permitir solo la región propia, indícala.",
     },
   },
   "ca-ES": {
     "region.id": {
       label: "Regió d’aquest desplegament",
-      description: "ID de la regió d’execució registrat per l’operador. En un sol equip és local-primary.",
+      description: "ID de la regió d’aquest desplegament, registrat per l’operador. En un sol equip és local-primary.",
     },
     "region.oldCopiesDays": {
       label: "Dies de conservació de còpies després de la migració",
@@ -201,7 +201,7 @@ export default {
     "region.storeRegions": {
       label: "Regions on es poden desar dades",
       description:
-        "Regions a més de la de l’organització per desar dades, incloses còpies de seguretat, índexs, registres i rèpliques. Si no s’indica, no hi ha restriccions. Per permetre només la regió pròpia, indica-la.",
+        "Altres regions on es poden desar les dades de l’organització, incloses còpies de seguretat, índexs, registres i rèpliques. Si no s’indica, no hi ha restriccions. Per no permetre’n cap altra, indica només la regió pròpia.",
     },
   },
   "it-IT": {
@@ -234,7 +234,8 @@ export default {
   "pt-BR": {
     "region.id": {
       label: "Região desta implantação",
-      description: "ID da região de execução registrada pelo operador. Em uma só máquina, o valor é local-primary.",
+      description:
+        "ID da região desta implantação, registrado pelo operador. Em implantações de máquina única, o valor é local-primary.",
     },
     "region.oldCopiesDays": {
       label: "Dias de retenção de cópias antigas após a migração",
@@ -243,7 +244,7 @@ export default {
     "region.processRegions": {
       label: "Regiões permitidas para processamento",
       description:
-        "Regiões além da região da organização onde processar dados, incluindo modelos, voz, gravação e exportação. Sem restrição se não definido.",
+        "Regiões, além da própria região da organização, onde os dados podem ser processados — incluindo modelos, voz, gravação e exportação. Se não definido, não há restrição.",
     },
     "region.sendDestinations": {
       label: "Destinos permitidos para os dados",
@@ -253,14 +254,14 @@ export default {
     "region.storeRegions": {
       label: "Regiões permitidas para armazenamento",
       description:
-        "Regiões além da própria organização onde os dados podem ser armazenados, incluindo backups, índices, registros e cópias. Sem restrição se não definido. Para permitir apenas a região da organização, indique-a.",
+        "Regiões, além da própria região da organização, onde os dados podem ser armazenados, incluindo backups, índices, registros e cópias. Se não definido, não há restrição. Para não permitir nenhuma outra região, informe apenas a região da organização.",
     },
   },
   "ru-RU": {
     "region.id": {
       label: "Регион развёртывания",
       description:
-        "Зарегистрированный оператором ID региона работы системы. Для установки на одном компьютере — local-primary.",
+        "ID региона этого развёртывания, зарегистрированный оператором. Для локальной установки на одном сервере — local-primary.",
     },
     "region.oldCopiesDays": {
       label: "Срок хранения старых копий после переноса в днях",
@@ -269,28 +270,29 @@ export default {
     "region.processRegions": {
       label: "Допустимые регионы обработки данных",
       description:
-        "Дополнительные регионы обработки данных организации, включая модели, речь, запись и экспорт. Без настройки ограничений нет.",
+        "Дополнительные регионы, в которых можно обрабатывать данные организации (модели, речь, запись и экспорт). Если не задано, ограничений нет.",
     },
     "region.sendDestinations": {
       label: "Куда можно отправлять данные",
       description:
-        "Внешние адресаты данных организации. Укажите ID регионов или узлы, например api.example.com или *.example.com. Без настройки ограничений нет.",
+        "Внешние получатели данных организации: регионы (по ID) и хосты вроде api.example.com или *.example.com. Если не задано, ограничений нет.",
     },
     "region.storeRegions": {
       label: "Допустимые регионы хранения данных",
       description:
-        "Дополнительные регионы хранения данных организации, включая резервные копии, индексы, журналы и реплики. Без настройки ограничений нет. Чтобы разрешить только свой регион, укажите его.",
+        "Дополнительные регионы хранения данных организации (резервные копии, индексы, журналы и реплики). Если не задано, ограничений нет. Чтобы разрешить только регион самой организации, укажите только его.",
     },
   },
   "pl-PL": {
     "region.id": {
       label: "Region tego wdrożenia",
       description:
-        "Identyfikator regionu działania zarejestrowany przez operatora. Na jednym komputerze jest to local-primary.",
+        "Identyfikator regionu tego wdrożenia zarejestrowany przez operatora. W przypadku pojedynczego wdrożenia jest to local-primary.",
     },
     "region.oldCopiesDays": {
-      label: "Dni przechowywania starych kopii po migracji",
-      description: "Jak długo przechowywać kopie w poprzednim regionie organizacji przed usunięciem.",
+      label: "Czas przechowywania starych kopii po migracji (dni)",
+      description:
+        "Okres przechowywania kopii pozostawionych w poprzednim regionie organizacji przed ich usunięciem po migracji.",
     },
     "region.processRegions": {
       label: "Dozwolone regiony przetwarzania danych",
@@ -305,43 +307,43 @@ export default {
     "region.storeRegions": {
       label: "Dozwolone regiony przechowywania danych",
       description:
-        "Regiony poza własnym, w których wolno przechowywać dane organizacji, w tym kopie zapasowe, indeksy, dzienniki i repliki. Brak wartości oznacza brak ograniczeń. Aby zezwolić tylko na własny region, podaj go.",
+        "Regiony poza własnym, w których wolno przechowywać dane organizacji, w tym kopie zapasowe, indeksy, dzienniki i repliki. Brak wartości oznacza brak ograniczeń. Aby zezwolić wyłącznie na własny region, podaj tylko ten region.",
     },
   },
   "sk-SK": {
     "region.id": {
       label: "Región tohto nasadenia",
       description:
-        "ID regiónu prevádzky zaregistrované prevádzkovateľom. Pri nasadení na jednom počítači je to local-primary.",
+        "ID regiónu tohto nasadenia zaregistrované prevádzkovateľom. Pri nasadení na jednom počítači je to local-primary.",
     },
     "region.oldCopiesDays": {
-      label: "Dni uchovávania starých kópií po presune",
-      description: "Ako dlho uchovať kópie v pôvodnom regióne organizácie pred odstránením.",
+      label: "Uchovávanie starých kópií po presune (dni)",
+      description: "Ako dlho sa majú uchovávať kópie v pôvodnom regióne po presune organizácie pred ich odstránením.",
     },
     "region.processRegions": {
       label: "Povolené regióny spracovania údajov",
       description:
-        "Ďalšie regióny okrem vlastného na spracovanie údajov organizácie vrátane modelov, reči, nahrávania a exportu. Ak sa nenastaví, neplatia obmedzenia.",
+        "Ďalšie regióny okrem vlastného na spracovanie údajov organizácie vrátane modelov, reči, nahrávania a exportu. Ak nie sú nastavené, neplatia žiadne obmedzenia.",
     },
     "region.sendDestinations": {
       label: "Kam možno odosielať údaje",
       description:
-        "Povolené externé ciele pre údaje organizácie. Zadajte ID regiónov alebo hostiteľov ako api.example.com či *.example.com. Ak sa nenastaví, neplatia obmedzenia.",
+        "Povolené externé ciele pre údaje organizácie. Zadajte ID regiónov alebo hostiteľov ako api.example.com či *.example.com. Ak nie sú nastavené, neplatia žiadne obmedzenia.",
     },
     "region.storeRegions": {
       label: "Povolené regióny ukladania údajov",
       description:
-        "Ďalšie regióny okrem vlastného na uloženie údajov organizácie vrátane záloh, indexov, denníkov a kópií. Ak sa nenastaví, neplatia obmedzenia. Ak chcete povoliť len vlastný región, zadajte ho.",
+        "Ďalšie regióny okrem vlastného na uloženie údajov organizácie vrátane záloh, indexov, denníkov a kópií. Ak nie sú nastavené, neplatia žiadne obmedzenia. Ak chcete povoliť len vlastný región, zadajte iba ten.",
     },
   },
   "id-ID": {
     "region.id": {
-      label: "Wilayah penerapan ini",
+      label: "Wilayah deployment ini",
       description:
-        "ID wilayah tempat penerapan berjalan, sesuai pendaftaran operator. Pada satu mesin, nilainya local-primary.",
+        "ID wilayah tempat deployment berjalan, sesuai pendaftaran operator. Pada satu mesin, nilainya local-primary.",
     },
     "region.oldCopiesDays": {
-      label: "Hari penyimpanan salinan lama setelah migrasi",
+      label: "Masa simpan salinan lama setelah migrasi (hari)",
       description: "Berapa lama salinan di wilayah asal organisasi disimpan sebelum dihapus.",
     },
     "region.processRegions": {
@@ -368,22 +370,22 @@ export default {
     },
     "region.oldCopiesDays": {
       label: "Số ngày giữ bản sao cũ sau khi di chuyển",
-      description: "Thời gian giữ bản sao tại khu vực cũ của tổ chức trước khi xóa.",
+      description: "Thời gian giữ bản sao ở khu vực cũ trước khi xóa sau khi tổ chức chuyển đi.",
     },
     "region.processRegions": {
       label: "Khu vực được phép xử lý dữ liệu",
       description:
-        "Các khu vực ngoài khu vực của tổ chức được phép xử lý dữ liệu, gồm mô hình, giọng nói, ghi hình và xuất dữ liệu. Nếu không đặt thì không giới hạn.",
+        "Các khu vực ngoài khu vực của tổ chức được phép xử lý dữ liệu, bao gồm mô hình, giọng nói, ghi hình và xuất dữ liệu. Để trống nếu không giới hạn.",
     },
     "region.sendDestinations": {
       label: "Đích được phép gửi dữ liệu",
       description:
-        "Đích bên ngoài được phép nhận dữ liệu của tổ chức. Nhập ID khu vực hoặc tên máy chủ như api.example.com hoặc *.example.com. Nếu không đặt thì không giới hạn.",
+        "Đích bên ngoài được phép nhận dữ liệu của tổ chức: khu vực theo ID khu vực hoặc tên máy chủ như api.example.com hay *.example.com. Để trống nếu không giới hạn.",
     },
     "region.storeRegions": {
-      label: "Khu vực được phép lưu dữ liệu",
+      label: "Khu vực được phép lưu trữ dữ liệu",
       description:
-        "Các khu vực ngoài khu vực của tổ chức được phép lưu dữ liệu, gồm bản sao lưu, chỉ mục, nhật ký và bản sao. Nếu không đặt thì không giới hạn. Để chỉ cho phép khu vực của tổ chức, hãy nhập khu vực đó.",
+        "Các khu vực ngoài khu vực của tổ chức được phép lưu trữ dữ liệu, bao gồm bản sao lưu, chỉ mục, nhật ký và bản sao. Để trống nếu không giới hạn. Nếu không cho phép khu vực khác, chỉ nhập khu vực của chính tổ chức.",
     },
   },
   "ar-SA": {
@@ -419,7 +421,7 @@ export default {
     },
     "region.oldCopiesDays": {
       label: "روزهای نگهداری نسخه‌های قدیمی پس از انتقال",
-      description: "مدت نگهداری نسخه‌ها در منطقهٔ قبلی سازمان پیش از حذف.",
+      description: "مدت نگهداری نسخه‌های باقی‌مانده در منطقهٔ قبلی سازمان پس از انتقال و پیش از حذف.",
     },
     "region.processRegions": {
       label: "مناطق مجاز پردازش داده",

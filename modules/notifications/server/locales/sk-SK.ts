@@ -2,16 +2,17 @@ export default {
   "notifications.digest.account":
     "{count, plural, one {Zhromaždená # informačná alebo zbalená položka} few {Zhromaždené # informačné alebo zbalené položky} many {Zhromaždených # informačnej alebo zbalenej položky} other {Zhromaždených # informačných alebo zbalených položiek}}.",
   "notifications.notice.delivery.upgrade":
-    "Odosielanie sa po aktualizácii zastavilo. Pôvodný zoznam sa nedá overiť. Pred ďalším odoslaním skontrolujte, kto už oznam dostal.",
+    "Odosielanie sa počas aktualizácie zastavilo, pretože pôvodný zoznam príjemcov sa nedá overiť. Pred opätovným odoslaním skontrolujte, kto už oznam dostal.",
   "notifications.notice.delivery.audience": "Príjemcovia sa zmenili. Znova skontrolujte oznam.",
   "notifications.notice.delivery.author": "Autor už nemôže odosielať oznamy.",
   "notifications.notice.delivery.cancelled": "Odosielanie bolo zrušené.",
-  "notifications.notice.delivery.stopped": "Odosielanie zastavené. Pred ďalším pokusom overte oprávnenia a oznam.",
+  "notifications.notice.delivery.stopped":
+    "Odosielanie sa zastavilo. Pred ďalším pokusom skontrolujte prístup a oznam.",
   "notifications.request.fileReview": "{who} vás žiada o schválenie súboru „{name}“ (verzia {version})",
-  "notifications.request.review": "Žiadosť od {who} o posúdenie zmien v položke „{name}“",
+  "notifications.request.review": "{who} vás žiada o posúdenie položky „{name}“",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Odovzdané: {title}",
-  "notifications.call.missed": "Zmeškaný hovor od {actor}",
+  "notifications.call.missed": "Zmeškaný hovor od používateľa {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "Volá vám {actor}",
   "notifications.chat.title":
@@ -44,8 +45,8 @@ export default {
   "notifications.outbound.problem.password": "Heslo prenosového servera SMTP nie je nastavené.",
   "notifications.outbound.problem.tls": "Bez TLS je dostupný iba miestny prenosový server. Vyberte STARTTLS alebo TLS.",
   "notifications.outbound.problem.unavailable":
-    "Žiadna aplikácia neposkytuje organizácii vlastný poštový server. Vyberte prenosový server SMTP.",
-  "notifications.outbound.test.subject": "Skúšobná správa od {organization}",
+    "Žiadna aplikácia zatiaľ neposkytuje vlastný poštový server organizácie. Vyberte namiesto toho prenosový server SMTP.",
+  "notifications.outbound.test.subject": "Skúšobná správa od organizácie {organization}",
   "notifications.outbound.test.text":
     "Táto správa overuje odosielanie pošty z pracovného priestoru organizácie {organization}. Bola odoslaná z adresy {from} {route, select, server {cez vlastný poštový server organizácie} other {cez prenosový server SMTP {host}}}.\n\nAk ste ju dostali, pozvánky, e-mailové upozornenia aj oznamy sa doručia rovnako. Nič ďalšie nemusíte robiť.",
   "notifications.request.about": "{text}",
@@ -55,14 +56,14 @@ export default {
     "{state, select, approved {{kind, select, access {{named, select, yes {Teraz máte prístup k položke {name}} other {Vaša žiadosť o prístup bola schválená}}} other {Vaša žiadosť bola schválená}}} declined {Vaša žiadosť bola zamietnutá} lapsed {Platnosť žiadosti vypršala, pretože nikto nerozhodol včas} cancelled {Vaša žiadosť bola stiahnutá} other {Vaša žiadosť bola uzavretá}}",
   "notifications.request.reason": "Dôvod: {text}",
   "notifications.someone": "Niekto",
-  "notifications.test.body": "Odoslané o {time}. Ak vidíte toto upozornenie, zariadenie je nastavené.",
+  "notifications.test.body": "Odoslané: {time}. Ak toto upozornenie vidíte tu, zariadenie je nastavené.",
   "notifications.test.title": "Skúšobné upozornenie",
   "notifications.time.origin": "{time} ({origin})",
   "notifications.unavailable": "Podrobnosti upozornenia nie sú dostupné.",
   "notifications.attention.reason.delegated": "Zastupujete neprítomného kolegu.",
   "notifications.attention.reason.delegatedWith": "Zastupujete neprítomného kolegu. {reason}",
   "notifications.attention.reason.handedOver": "Odovzdal/a: {person}.",
-  "notifications.attention.reason.handedOverNote": "Odovzdal/a: {person}. {note}",
+  "notifications.attention.reason.handedOverNote": "Odovzdal/a {person}: {note}",
   "notifications.attention.reason.escalated":
     "Nikto sa tomu nevenoval {minutes, plural, one {# minútu} few {# minúty} many {# minúty} other {# minút}}.",
 };

@@ -25,7 +25,7 @@ export const starterLabels = {
   "expense-claim": {
     "description.legacy": [
       "Reimburse business expenses with itemized lines and server-computed totals. Claims over 10,000 route to Finance leadership after manager review.",
-      "包含明细行和服务端自动汇总金额的费用报销申请。超过 10,000 的申请在直属主管审批后自动路由至财务负责人。",
+      "按明细填报的业务费用报销申请，总金额由服务端自动计算。金额超过 10,000 时，经直属主管审批后自动流转至财务负责人。",
     ],
     "field.title": ["Expense title", "报销标题"],
     "field.title.placeholder": ["Q4 client travel reimbursement", "第四季度客户拜访差旅报销"],
@@ -38,7 +38,7 @@ export const starterLabels = {
     "field.totalAmount": ["Total amount", "总金额"],
     "field.totalAmount.description": [
       "Automatically calculated by the server from line items.",
-      "由服务器根据明细自动计算。",
+      "由服务端根据明细自动计算。",
     ],
     "field.costCenter": ["Cost center", "成本中心"],
     "field.notes": ["Business justification", "业务事由"],
@@ -47,7 +47,7 @@ export const starterLabels = {
     "node.branch-high-value.legacy": ["High-value finance escalation", "大额费用升级审批"],
     "branch.over-10000": ["Total over 10,000", "总额超过 10,000"],
     "node.step-finance-head": ["Department head approval (over 10,000)", "部门负责人审批（超过 10,000）"],
-    "node.step-finance-head.legacy": ["Finance approval (over 10,000)", "部门负责人审批（超过 10,000）"],
+    "node.step-finance-head.legacy": ["Finance approval (over 10,000)", "财务审批（超过 10,000）"],
   },
   "leave-request": {
     "field.leaveType": ["Leave type", "请假类型"],
@@ -75,7 +75,7 @@ export const starterLabels = {
     "node.step-manager": ["Direct manager approval", "直属主管审批"],
     "node.branch-trip-cost": ["High travel budget", "大额差旅预算"],
     "branch.over-5000": ["Estimated cost over 5,000", "预计费用超过 5,000"],
-    "node.step-dept-head": ["Department head sign-off", "部门负责人签批"],
+    "node.step-dept-head": ["Department head sign-off", "部门负责人审批"],
   },
   "purchase-request": {
     "field.vendor": ["Vendor name", "供应商名称"],
@@ -97,7 +97,7 @@ export const starterLabels = {
   "contract-review": {
     "description.legacy": [
       "Review commercial contracts sequentially through department leadership and commercial/finance sign-off before execution.",
-      "在签署前依次经部门负责人与商务/财务负责人审查商业合同。",
+      "商业合同在签署前，依次由部门负责人和商务/财务负责人审核批准。",
     ],
     "field.counterparty": ["Counterparty", "合同相对方"],
     "field.contractType": ["Contract type", "合同类型"],
@@ -154,7 +154,7 @@ export const starterLabels = {
     "node.step-campaign-lead": ["Campaign lead review", "活动负责人审核"],
     "node.branch-brand-director": [
       "Brand Director approval for >10,000 spend or external press/logo release",
-      "预算超过 10,000 或涉及新闻发布或客户标识时由品牌总监审批",
+      "预算超过 10,000 或涉及新闻发布、客户标识时由品牌总监审批",
     ],
     "branch.director-signoff": ["Budget > 10,000 or external PR release", "预算超过 10,000 或涉及对外发布"],
     "node.step-brand-director": ["Brand director sign-off", "品牌总监审批"],
@@ -230,7 +230,10 @@ export const starterLabels = {
     "field.severity.option.2": ["Moderate", "中度"],
     "field.severity.option.3": ["Critical / Sentinel", "严重或警讯事件"],
     "field.departmentUnit": ["Clinical area", "临床区域"],
-    "field.patientPrivacyCheck": ["Confirmed zero identifiable PHI in form?", "已确认表单不含可识别的个人健康信息？"],
+    "field.patientPrivacyCheck": [
+      "Confirmed zero identifiable PHI in form?",
+      "是否已确认表单中不含可识别的个人健康信息？",
+    ],
     "field.patientPrivacyCheck.option.0": ["Yes - De-identified", "是，已去标识化"],
     "field.summary": ["De-identified event summary & immediate containment", "去标识化的事件摘要与即时处置"],
     "field.preventiveAction": ["Proposed preventive update", "预防措施建议"],

@@ -33,7 +33,7 @@ export default {
   "images.import.large": "La imagen es demasiado grande para editarla aquí.",
   "images.import.pages": "No puedes editar un TIFF de varias páginas aquí porque solo se conservaría la primera.",
   "images.import.renderer":
-    "Para editar un TIFF se necesita el servicio de imágenes, que no está activo en este espacio. Un administrador puede configurarlo.",
+    "Para editar un TIFF se necesita el servicio de imágenes, que no está activo en este espacio de trabajo. Un administrador puede configurarlo.",
   "images.import.time": "Leer esta imagen requiere demasiado tiempo o memoria.",
   "images.import.type":
     "No se puede editar este tipo de imagen aquí. El editor abre imágenes PNG, JPEG, WebP, BMP, AVIF, SVG y TIFF.",

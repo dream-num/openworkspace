@@ -1,17 +1,17 @@
 export default {
-  "rtc.invite.meeting": "Vous ne pouvez appeler que pendant une réunion en cours.",
-  "rtc.invite.present": "Cette personne participe déjà à la réunion ou attend d’entrer.",
-  "rtc.hearing.media": "Cet espace n’a pas de service multimédia. Impossible d’entendre les appels.",
+  "rtc.invite.meeting": "Vous ne pouvez appeler quelqu’un que dans une réunion en cours.",
+  "rtc.invite.present": "Cette personne participe déjà à la réunion ou attend d’y entrer.",
+  "rtc.hearing.media": "Cet espace de travail n’a pas de service multimédia. Impossible d’entendre les appels.",
   "rtc.hearing.transcription":
-    "Les sous-titres en direct et l’écoute de la salle nécessitent le module de transcription, inactif dans cet espace.",
+    "Les sous-titres en direct et l’écoute de la salle nécessitent le module de transcription, qui n’est pas actif dans cet espace de travail.",
   "rtc.hearing.voice":
-    "Le service vocal des appels est absent de cet espace. Impossible d’entendre les appels. Un administrateur doit définir son adresse et son secret.",
+    "Cet espace de travail n’a pas de service vocal des appels ; rien ne peut être entendu pendant un appel. Un administrateur doit définir son adresse et son secret.",
   "rtc.media.forbidden":
     "Votre organisation interdit le traitement de ses données dans la région {region}. Les appels se poursuivent sans son ni vidéo.",
   "rtc.media.incomplete":
     "La configuration du service multimédia est incomplète. Un administrateur peut consulter les éléments manquants dans Administration › Applications › Appels.",
   "rtc.media.missing":
-    "Aucun service multimédia n’est configuré. Les appels sonnent et restent accessibles, sans son ni vidéo.",
+    "Cet espace de travail n’a pas de service multimédia : les appels sonnent et les participants peuvent les rejoindre, sans son ni vidéo.",
   "rtc.media.restricted":
     "La règle actuelle de localisation des données empêche le traitement multimédia. Les appels se poursuivent sans son ni vidéo.",
   "rtc.media.unavailable": "Aucun serveur multimédia actif n’est disponible pour un nouvel appel.",
@@ -20,10 +20,11 @@ export default {
   "rtc.probe.admin": "Seuls les administrateurs du déploiement peuvent tester les relais TURN.",
   "rtc.probe.allocation":
     "Allocation refusée avant la demande d’identifiants{coded, select, yes { ({status})} other {}}.",
-  "rtc.probe.answers": "Réponse par {way}{mapped, select, yes {, serveur de l’espace détecté à {address}} other {}}.",
+  "rtc.probe.answers":
+    "Réponse par {way}{mapped, select, yes {, serveur de l’espace de travail détecté à {address}} other {}}.",
   "rtc.probe.binding": "Erreur en réponse à la requête Binding.",
   "rtc.probe.blocked":
-    "Adresses de lien local, de métadonnées cloud, non spécifiées ou de bouclage interdites pour les relais.",
+    "Les adresses de relais ne peuvent pas cibler une adresse de lien local, de métadonnées cloud, non spécifiée ou de bouclage.",
   "rtc.probe.certificate": "Le certificat TLS n’est pas valide pour ce nom d’hôte.",
   "rtc.probe.configure": "Seuls les administrateurs du déploiement peuvent configurer les relais d’appel.",
   "rtc.probe.distinct": "Utilisez des URL STUN ou TURN distinctes.",
@@ -33,13 +34,14 @@ export default {
   "rtc.probe.host":
     "Les relais ne peuvent pas cibler une adresse de lien local, de métadonnées cloud ou non spécifiée.",
   "rtc.probe.invalid": "Adresse STUN ou TURN non valide.",
-  "rtc.probe.loopback": "Un relais ne peut pas viser un hôte de bouclage.",
+  "rtc.probe.loopback": "Un relais ne peut pas cibler un hôte de bouclage.",
   "rtc.probe.mismatch":
     "Identifiants refusés. Le secret du serveur (coturn: static-auth-secret) diffère de celui de l’espace de travail (WORKSPACE_RTC_TURN_SECRET).",
   "rtc.probe.newKey": "Indiquez un secret partagé pour tout nouvel hôte TURN.",
   "rtc.probe.open":
-    "Tout le monde peut utiliser le relais sans identifiants. Activez l’authentification (coturn: use-auth-secret).",
-  "rtc.probe.quota": "Relais refusé{coded, select, yes { ({status})} other {}}. Quota ou capacité peut-être atteint.",
+    "Le relais a été accordé sans identifiants : toute personne qui le découvre peut l’utiliser. Activez l’authentification (coturn: use-auth-secret).",
+  "rtc.probe.quota":
+    "Relais refusé{coded, select, yes { ({status})} other {}}. Un quota a peut-être été atteint ou la capacité est saturée.",
   "rtc.probe.refused": "Connexion par {way} refusée.",
   "rtc.probe.relays":
     "Relais par {way} avec les identifiants de l’espace de travail{mapped, select, yes { ({address})} other {}}.",
@@ -57,36 +59,38 @@ export default {
     "Réponse du service multimédia signée avec le secret. {engine} {version}, salles actives : {rooms}, processus : {workers}, consommateurs par processus : {consumers}.",
   "rtc.status.connection": "{protocols} {ports}, un port par connexion",
   "rtc.status.grant":
-    "Les autorisations d’accès sont signées avec la clé du déploiement, commune à tous les serveurs de l’espace.",
+    "Les autorisations d’accès sont signées avec la clé du déploiement, commune à tous les serveurs de l’espace de travail.",
   "rtc.status.hours": "{count} h",
   "rtc.status.invalid": "Adresses STUN ou TURN non valides : {addresses}.",
   "rtc.status.lease":
-    "Sans renouvellement par l’espace pendant {seconds} s, le service coupe les flux de l’appareil. Même si l’espace ne peut joindre le service, une personne exclue perd le son et la vidéo dans ce délai.",
+    "Sans renouvellement par l’espace de travail pendant {seconds} s, le service multimédia coupe les flux de l’appareil. Même si l’espace de travail ne peut pas joindre le service, une personne exclue perd le son et la vidéo dans ce délai.",
   "rtc.status.mediaMissing":
-    "Aucun service multimédia n’est configuré (WORKSPACE_RTC_MEDIA_URL, WORKSPACE_RTC_MEDIA_SECRET). Les appels sonnent et restent accessibles, sans son ni vidéo.",
+    "Aucun service multimédia n’est configuré (WORKSPACE_RTC_MEDIA_URL et WORKSPACE_RTC_MEDIA_SECRET). Les appels sonnent et les participants peuvent les rejoindre, sans son ni vidéo.",
   "rtc.status.minutes": "{count} min",
   "rtc.status.missingRegion":
     "La région du service multimédia n’est pas déclarée (WORKSPACE_RTC_MEDIA_REGION). Les organisations qui limitent les lieux de traitement des données passent des appels sans son ni vidéo.",
   "rtc.status.network":
     "Le service ne précise pas où les navigateurs accèdent aux ports multimédias. Vérification impossible. Ouvrez ces ports aux participants, en UDP en priorité et en TCP en secours.",
   "rtc.status.noClients":
-    "Aucun client externe ne peut participer aux appels, y compris via Matrix, SIP ou le réseau téléphonique.",
+    "Aucun client externe ne peut participer aux appels : ni les clients Matrix, ni SIP, ni le réseau téléphonique.",
   "rtc.status.noGrant":
     "Aucune clé d’accès d’au moins 32 octets (WORKSPACE_RTC_GRANT_KEY) n’est définie. Aucun appareil ne peut accéder aux flux multimédias des appels.",
   "rtc.status.noLease":
-    "Le service ne confirme pas l’expiration des autorisations. Si l’espace perd le contact avec lui, une personne exclue conserve le son et la vidéo jusqu’au rétablissement.",
+    "Le service multimédia ne confirme pas l’application du bail d’autorisation. Si l’espace de travail perd le contact avec lui, une personne exclue conserve le son et la vidéo jusqu’au rétablissement.",
   "rtc.status.noTurn":
     "Aucun serveur STUN ou TURN configuré (WORKSPACE_RTC_TURN_URLS). Les appareils sur un réseau bloquant UDP ne peuvent pas accéder aux flux.",
   "rtc.status.port": "port {port}",
   "rtc.status.ports": "ports {first} à {last}",
   "rtc.status.private":
-    "Le service annonce {addresses}, accessible uniquement sur son réseau. À l’extérieur, le son et la vidéo exigent un relais TURN. Publiez l’adresse publique (WORKSPACE_RTC_ANNOUNCED_ADDRESS). Ouvrez {open}.",
-  "rtc.status.protocol": "Le service multimédia utilise le protocole {media} et cet espace utilise {workspace}.",
+    "Le service multimédia annonce {addresses}, une adresse accessible uniquement sur son réseau. À l’extérieur, le son et la vidéo nécessitent un relais TURN. Publiez son adresse publique (WORKSPACE_RTC_ANNOUNCED_ADDRESS) et ouvrez {open}.",
+  "rtc.status.protocol":
+    "Le service multimédia utilise le protocole {media} et cet espace de travail utilise le protocole {workspace}.",
   "rtc.status.provider":
-    "Les appels passent par {name} avec les protocoles de signalisation {signaling} et multimédia {media} de l’espace. {clients}",
+    "Les appels passent par {name} avec les protocoles de signalisation {signaling} et multimédia {media} de l’espace de travail. {clients}",
   "rtc.status.reachable":
     "Les navigateurs accèdent aux flux sur {addresses} via {open}. Ouvrez ces ports dans le pare-feu.",
-  "rtc.status.refused": "Le service multimédia a refusé le secret de l’espace. Les deux doivent avoir le même secret.",
+  "rtc.status.refused":
+    "Le service multimédia a refusé le secret de l’espace de travail. Les deux doivent utiliser le même secret.",
   "rtc.status.region":
     "Le service multimédia est déclaré dans la région {region}, où votre organisation autorise le traitement des données.",
   "rtc.status.secretMissing":
@@ -94,7 +98,7 @@ export default {
   "rtc.status.stun":
     "Seuls des serveurs STUN sont configurés. STUN détecte l’adresse de l’appareil sans assurer de relais. Les appareils sur un réseau bloquant UDP ne peuvent pas accéder aux flux. Ajoutez un serveur TURN sur TCP ou TLS.",
   "rtc.status.timeout":
-    "Réponse tardive du service multimédia ou secret différent de celui de l’espace. Les appels se poursuivent sans son ni vidéo en attendant le rétablissement.",
+    "Le service multimédia n’a pas répondu à temps ou n’a pas utilisé le secret de l’espace de travail. Les appels se poursuivent sans son ni vidéo jusqu’au rétablissement.",
   "rtc.status.tls":
     "Les appareils reçoivent les serveurs STUN et TURN et un identifiant TURN personnel valable {lifetime}, renouvelé à la reconnexion. TURN est aussi accessible via TCP ou TLS, y compris en TLS sur le port 443 pour les proxys restrictifs.",
   "rtc.status.turn":
@@ -104,7 +108,8 @@ export default {
   "rtc.status.udp":
     "TURN utilise uniquement UDP. Les réseaux limités à TCP ou TLS en sortie ne peuvent pas accéder aux flux. Ajoutez turn:…?transport=tcp ou turns:…. Les identifiants des appareils sont valables {lifetime}.",
   "rtc.status.worker": "{protocols} {ports}, un port par processus de traitement",
-  "rtc.voice.media": "Cet espace n’a pas de service multimédia. L’agent ne peut pas parler pendant un appel.",
+  "rtc.voice.media":
+    "Cet espace de travail n’a pas de service multimédia. Un agent ne peut donc pas parler pendant un appel.",
   "rtc.voice.missing":
-    "Le service vocal des appels est absent de cet espace. L’agent ne peut pas parler pendant un appel. Un administrateur doit définir son adresse et son secret.",
+    "Cet espace de travail n’a pas de service vocal des appels ; un agent ne peut donc pas parler pendant un appel. Un administrateur doit définir son adresse et son secret.",
 };

@@ -6,20 +6,20 @@ export default {
     "meet.liveInterpretation": {
       name: "語音直接翻譯",
       description:
-        "主持代理程式聆聽時，將發言者音訊傳送給所選模型以提供私人語音口譯。請保留字幕翻譯與語音口譯作為備用。",
+        "主持代理程式聆聽時，將發言者音訊傳送給所選模型直接翻譯成語音，僅播放給啟用語音口譯的聽眾。請保留會議字幕翻譯與會議語音口譯作為備用。",
     },
     "meet.agentLive": {
       name: "會議即時語音問答",
       description:
-        "主持代理程式自我介紹後，將向它公開提問的單輪麥克風音訊傳送給所選模型，取得語音回答。請保留一般主持代理程式語音設定以備用。",
+        "主持代理程式自我介紹後，將向它公開提問的單輪麥克風音訊傳送給所選模型並播放語音回答。請同時設定一般「會議主持代理程式語音」作為備用。",
     },
     "meet.agentSpeech": {
       name: "會議主持代理程式語音",
-      description: "使用所選語音模型合成主持代理程式的回覆，並在通話中播放。",
+      description: "使用所選語音模型為會議主持代理程式合成語音，讓通話中的所有人都能聽到。",
     },
     "meet.captionTranslation": {
       name: "會議字幕翻譯",
-      description: "參與者要求字幕翻譯或語音口譯時，會將字幕文字傳送給所選翻譯工具。即時字幕需另設語音辨識模型。",
+      description: "參與者要求翻譯字幕或語音口譯時，會將字幕文字傳送給所選翻譯模型。即時字幕需另外設定語音辨識模型。",
     },
     "meet.interpretation": {
       name: "會議語音口譯",
@@ -28,8 +28,9 @@ export default {
   },
   "zh-HK": {
     "meet.liveInterpretation": {
-      name: "語音直接翻譯",
-      description: "主持代理聆聽期間，將發言者的音訊傳送至所選模型以提供私人傳譯。請保留字幕翻譯及語音傳譯作為後備。",
+      name: "會議語音直譯",
+      description:
+        "主持代理程式聆聽期間，將發言音訊傳送至所選模型直接翻譯成語音，僅向啟用語音傳譯的聽眾播放。請保留字幕翻譯及語音傳譯作為後備。",
     },
     "meet.agentLive": {
       name: "會議即時語音問答",
@@ -42,7 +43,7 @@ export default {
     },
     "meet.captionTranslation": {
       name: "會議字幕翻譯",
-      description: "參加者要求字幕翻譯或語音傳譯時，會將字幕文字傳送至所選翻譯工具。即時字幕須另設語音識別模型。",
+      description: "參加者要求字幕翻譯或語音傳譯時，會將字幕文字傳送至所選翻譯模型。即時字幕須另設語音識別模型。",
     },
     "meet.interpretation": {
       name: "會議語音傳譯",
@@ -53,21 +54,21 @@ export default {
     "meet.liveInterpretation": {
       name: "音声の直接翻訳",
       description:
-        "司会エージェントの聞き取り中に発言者の音声を選択したモデルへ送り、個別に通訳します。予備として字幕翻訳と音声通訳も有効にしてください。",
+        "進行役のエージェントの聞き取り中に発言者の音声を選択したモデルへ送り、直接音声に通訳して、通訳を有効にした参加者だけに再生します。予備として字幕翻訳と音声通訳も有効にしてください。",
     },
     "meet.agentLive": {
       name: "会議中の音声での質疑応答",
       description:
-        "司会エージェントの自己紹介後、全員の前でエージェントに向けられた発言 1 回分のマイク音声を選択したモデルに送り、音声で回答します。予備として通常の司会エージェント音声も設定してください。",
+        "進行役のエージェントの自己紹介後、全員の前でエージェントに向けられた発言 1 回分のマイク音声を選択したモデルに送り、音声で回答を再生します。予備として通常の進行役エージェント音声も設定してください。",
     },
     "meet.agentSpeech": {
-      name: "会議の司会エージェントの音声",
-      description: "選択した音声モデルで司会エージェントの回答を読み上げ、通話内で再生します。",
+      name: "会議の進行役エージェントの音声",
+      description: "選択した音声モデルで進行役のエージェントの音声を合成し、通話内の全員に聞こえるように再生します。",
     },
     "meet.captionTranslation": {
       name: "会議の字幕翻訳",
       description:
-        "参加者が字幕翻訳や音声通訳を希望すると、字幕テキストを選択した翻訳ツールに送ります。リアルタイム字幕には別途音声認識モデルが必要です。",
+        "参加者が字幕翻訳や音声通訳を利用すると、字幕テキストを選択した翻訳モデルに送信します。リアルタイム字幕には別途音声認識モデルが必要です。",
     },
     "meet.interpretation": {
       name: "会議の音声通訳",
@@ -76,9 +77,9 @@ export default {
   },
   "ko-KR": {
     "meet.liveInterpretation": {
-      name: "음성 직접 번역",
+      name: "회의 직접 음성 통역",
       description:
-        "진행 에이전트가 듣는 동안 발언자의 오디오를 선택한 모델에 보내 개인 통역을 제공합니다. 예비용으로 자막 번역과 음성 통역을 켜 두세요.",
+        "진행 에이전트가 듣는 동안 발언자의 오디오를 선택한 모델로 바로 음성 번역해 통역을 켠 청취자에게만 재생합니다. 예비용으로 자막 번역과 회의 음성 통역을 유지하세요.",
     },
     "meet.agentLive": {
       name: "회의 실시간 음성 질의응답",
@@ -92,7 +93,7 @@ export default {
     "meet.captionTranslation": {
       name: "회의 자막 번역",
       description:
-        "참여자가 자막 번역 또는 음성 통역을 요청하면 자막 텍스트를 선택한 번역기에 보냅니다. 실시간 자막에는 별도의 음성 인식 모델이 필요합니다.",
+        "참여자가 자막 번역 또는 음성 통역을 요청하면 자막 텍스트를 선택한 번역 모델에 보냅니다. 실시간 자막에는 별도의 음성 인식 모델이 필요합니다.",
     },
     "meet.interpretation": {
       name: "회의 음성 통역",
@@ -103,7 +104,7 @@ export default {
     "meet.liveInterpretation": {
       name: "Traduction vocale directe",
       description:
-        "Lorsque l’agent animateur écoute, envoie la voix de l’intervenant au modèle choisi pour une interprétation privée. Gardez les sous-titres traduits et l’interprétation vocale activés en secours.",
+        "Lorsque l’agent animateur écoute, envoie la voix de l’intervenant au modèle choisi pour la traduire directement en audio privé. Gardez les sous-titres traduits et l’interprétation vocale activés en secours.",
     },
     "meet.agentLive": {
       name: "Questions-réponses vocales en réunion",
@@ -117,7 +118,7 @@ export default {
     "meet.captionTranslation": {
       name: "Traduction des sous-titres de réunion",
       description:
-        "Envoie le texte des sous-titres au traducteur choisi à la demande d’un participant pour la traduction ou l’interprétation vocale. Les sous-titres en direct nécessitent un modèle de reconnaissance vocale distinct.",
+        "Envoie le texte des sous-titres au modèle de traduction choisi à la demande d’un participant pour la traduction ou l’interprétation vocale. Les sous-titres en direct nécessitent un modèle de reconnaissance vocale distinct.",
     },
     "meet.interpretation": {
       name: "Interprétation vocale en réunion",
@@ -129,47 +130,47 @@ export default {
     "meet.liveInterpretation": {
       name: "Direkte Sprachübersetzung",
       description:
-        "Während der Moderationsagent zuhört, wird der Ton des Sprechers zum persönlichen Dolmetschen an das gewählte Modell gesendet. Lassen Sie übersetzte Untertitel und Sprachdolmetschen als Ersatz aktiviert.",
+        "Während der Moderationsagent zuhört, wird die Sprache direkt vom gewählten Modell übersetzt und nur für Teilnehmende mit aktiviertem Dolmetschen wiedergegeben. Lassen Sie die Untertitelübersetzung und die Dolmetscherstimme als Ausweichlösung aktiviert.",
     },
     "meet.agentLive": {
-      name: "Fragen und Antworten per Sprache im Meeting",
+      name: "Fragen und Antworten per Sprache in Besprechungen",
       description:
-        "Nach der Vorstellung des Moderationsagenten wird ein öffentlicher, an ihn gerichteter Mikrofonbeitrag zur mündlichen Antwort an das gewählte Modell gesendet. Lassen Sie die normale Agentenstimme als Ersatz eingerichtet.",
+        "Nach der Vorstellung des Moderationsagenten werden öffentlich an ihn gerichtete Mikrofonfragen direkt vom gewählten Modell per Sprache beantwortet. Richten Sie zusätzlich die reguläre Stimme des Moderationsagenten als Ausweichlösung ein.",
     },
     "meet.agentSpeech": {
       name: "Stimme des Moderationsagenten",
-      description: "Gibt die Antworten des Moderationsagenten im Anruf mit dem gewählten Sprachsynthesemodell wieder.",
+      description: "Erzeugt mit dem gewählten Sprachmodell die Stimme des Moderationsagenten für alle im Anruf.",
     },
     "meet.captionTranslation": {
       name: "Übersetzung von Besprechungsuntertiteln",
       description:
-        "Sendet auf Wunsch eines Teilnehmers den Untertiteltext zur Übersetzung oder zum Dolmetschen an den gewählten Übersetzer. Live-Untertitel erfordern ein eigenes Spracherkennungsmodell.",
+        "Sendet Untertiteltexte auf Wunsch von Teilnehmenden zur Übersetzung oder zum Dolmetschen an das gewählte Übersetzungsmodell. Für Live-Untertitel ist ein eigenes Spracherkennungsmodell erforderlich.",
     },
     "meet.interpretation": {
-      name: "Dolmetschen in Besprechungen",
-      description:
-        "Liest übersetzte Untertitel nur den Teilnehmenden vor, die das Dolmetschen aktiviert haben, jeweils privat.",
+      name: "Dolmetscherstimme in Besprechungen",
+      description: "Liest übersetzte Untertitel privat für Teilnehmende vor, die das Dolmetschen aktiviert haben.",
     },
   },
   "es-ES": {
     "meet.liveInterpretation": {
       name: "Traducción directa de voz",
       description:
-        "Cuando el agente anfitrión escucha, envía el audio del hablante al modelo para una interpretación privada. Mantén activados los subtítulos traducidos y la interpretación oral como alternativa.",
+        "Cuando el agente anfitrión está escuchando, envía el audio de quien habla al modelo seleccionado para traducirlo directamente a voz, que solo oyen los asistentes con interpretación simultánea activada. Mantén la traducción de subtítulos y la voz de interpretación simultánea como alternativa.",
     },
     "meet.agentLive": {
-      name: "Preguntas y respuestas por voz en reuniones",
+      name: "Preguntas y respuestas por voz en directo en reuniones",
       description:
-        "Tras la presentación del agente anfitrión, envía al modelo el audio de una intervención pública dirigida a él para obtener una respuesta de voz. Conserva la voz habitual del agente como alternativa.",
+        "Tras la presentación del agente anfitrión, envía al modelo seleccionado el audio del micrófono cuando se le hace una pregunta pública y reproduce la respuesta por voz. Configura también la voz habitual del agente anfitrión como alternativa.",
     },
     "meet.agentSpeech": {
       name: "Voz del agente anfitrión",
-      description: "Sintetiza las respuestas del agente anfitrión en la llamada con el modelo de voz elegido.",
+      description:
+        "Sintetiza la voz del agente anfitrión con el modelo de voz seleccionado para que todos los participantes de la llamada puedan oírlo.",
     },
     "meet.captionTranslation": {
       name: "Traducción de subtítulos de reuniones",
       description:
-        "Envía los subtítulos al traductor elegido cuando un participante solicita su traducción o interpretación oral. Los subtítulos en directo requieren otro modelo de reconocimiento de voz.",
+        "Envía los subtítulos al modelo de traducción seleccionado cuando un participante solicita su traducción o interpretación oral. Los subtítulos en directo requieren un modelo de reconocimiento de voz independiente.",
     },
     "meet.interpretation": {
       name: "Interpretación oral de reuniones",
@@ -180,7 +181,7 @@ export default {
     "meet.liveInterpretation": {
       name: "Traducció directa de veu",
       description:
-        "Quan l’agent amfitrió escolta, envia l’àudio de qui parla al model per a una interpretació privada. Mantén activats els subtítols traduïts i la interpretació oral com a alternativa.",
+        "Quan l’agent amfitrió escolta, envia l’àudio de qui parla al model triat per traduir-lo directament a veu només per a qui tingui activada la interpretació. Mantén activats els subtítols traduïts i la interpretació oral com a alternativa.",
     },
     "meet.agentLive": {
       name: "Preguntes i respostes de veu en reunions",
@@ -205,21 +206,22 @@ export default {
     "meet.liveInterpretation": {
       name: "Traduzione vocale diretta",
       description:
-        "Quando l’agente moderatore ascolta, invia l’audio di chi parla al modello per l’interpretazione privata. Lascia attivi i sottotitoli tradotti e l’interpretazione vocale come riserva.",
+        "Mentre l’agente organizzatore è in ascolto, invia l’audio di chi parla al modello selezionato per la traduzione vocale diretta, riprodotta solo per chi ha attivato l’interpretazione. Mantieni attivi la traduzione dei sottotitoli e l’interpretazione vocale come riserva.",
     },
     "meet.agentLive": {
-      name: "Domande e risposte vocali in riunione",
+      name: "Domande e risposte vocali in tempo reale",
       description:
-        "Dopo la presentazione dell’agente moderatore, invia al modello l’audio di un intervento pubblico rivolto all’agente per ricevere una risposta vocale. Mantieni configurata la voce abituale dell’agente come riserva.",
+        "Dopo la presentazione dell’agente organizzatore, invia al modello selezionato l’audio del microfono di una domanda pubblica rivolta all’agente e riproduce la risposta vocale. Configura anche la voce standard dell’agente organizzatore come riserva.",
     },
     "meet.agentSpeech": {
-      name: "Voce dell’agente moderatore",
-      description: "Sintetizza le risposte vocali dell’agente moderatore nella chiamata con il modello vocale scelto.",
+      name: "Voce dell’agente organizzatore",
+      description:
+        "Sintetizza le risposte vocali dell’agente organizzatore per tutti i partecipanti alla chiamata con il modello vocale selezionato.",
     },
     "meet.captionTranslation": {
       name: "Traduzione dei sottotitoli delle riunioni",
       description:
-        "Invia i sottotitoli al traduttore scelto quando un partecipante richiede la traduzione o l’interpretazione vocale. I sottotitoli in tempo reale richiedono un modello di riconoscimento vocale separato.",
+        "Invia i sottotitoli al modello di traduzione selezionato quando un partecipante richiede la traduzione o l’interpretazione vocale. I sottotitoli in tempo reale richiedono un modello di riconoscimento vocale separato.",
     },
     "meet.interpretation": {
       name: "Interpretazione vocale nelle riunioni",
@@ -280,24 +282,25 @@ export default {
     "meet.liveInterpretation": {
       name: "Bezpośrednie tłumaczenie mowy",
       description:
-        "Gdy agent prowadzący słucha, wysyła dźwięk osoby mówiącej do wybranego modelu na potrzeby prywatnego tłumaczenia. Pozostaw włączone tłumaczenie napisów i tłumaczenie ustne na wypadek awarii.",
+        "Gdy agent prowadzący słucha, przesyła dźwięk wypowiedzi do wybranego modelu w celu bezpośredniego tłumaczenia na mowę i odtwarza je tylko słuchaczom z włączonym tłumaczeniem ustnym. Pozostaw tłumaczenie napisów i syntezę mowy tłumaczenia ustnego jako opcję zapasową.",
     },
     "meet.agentLive": {
       name: "Głosowe pytania i odpowiedzi na spotkaniu",
       description:
-        "Po przedstawieniu się agenta prowadzącego wysyła do wybranego modelu nagranie jednej skierowanej do niego publicznej wypowiedzi, aby uzyskać odpowiedź głosową. Zachowaj zwykły głos agenta jako zapasowy.",
+        "Po przedstawieniu się agenta prowadzącego przesyła do wybranego modelu dźwięk pojedynczego publicznego pytania z mikrofonu i odtwarza odpowiedź głosową. Skonfiguruj też zwykły głos agenta prowadzącego jako zapasowy.",
     },
     "meet.agentSpeech": {
       name: "Głos agenta prowadzącego spotkanie",
-      description: "Odczytuje odpowiedzi agenta prowadzącego podczas rozmowy przy użyciu wybranego modelu mowy.",
+      description:
+        "Syntetyzuje głos agenta prowadzącego za pomocą wybranego modelu mowy, aby słyszeli go wszyscy uczestnicy rozmowy.",
     },
     "meet.captionTranslation": {
-      name: "Tłumaczenie napisów spotkania",
+      name: "Tłumaczenie napisów na spotkaniu",
       description:
-        "Wysyła tekst napisów do wybranego tłumacza, gdy uczestnik poprosi o tłumaczenie napisów lub tłumaczenie ustne. Napisy na żywo wymagają osobnego modelu rozpoznawania mowy.",
+        "Wysyła tekst napisów do wybranego modelu tłumaczeniowego, gdy uczestnik włączy tłumaczenie napisów lub tłumaczenie ustne. Napisy na żywo wymagają osobnego modelu rozpoznawania mowy.",
     },
     "meet.interpretation": {
-      name: "Tłumaczenie ustne spotkania",
+      name: "Tłumaczenie ustne na spotkaniu",
       description: "Odczytuje przetłumaczone napisy prywatnie uczestnikom, którzy włączyli tłumaczenie ustne.",
     },
   },
@@ -305,21 +308,22 @@ export default {
     "meet.liveInterpretation": {
       name: "Priamy preklad reči",
       description:
-        "Keď agent moderátora počúva, posiela zvuk rečníka vybranému modelu na súkromné tlmočenie. Preklad titulkov a hlasové tlmočenie nechajte zapnuté ako zálohu.",
+        "Keď hostiteľský agent počúva, posiela zvuk rečníka vybranému modelu na priamy hlasový preklad, ktorý sa prehrá iba poslucháčom so zapnutým tlmočením. Preklad titulkov a hlasové tlmočenie ponechajte ako zálohu.",
     },
     "meet.agentLive": {
-      name: "Hlasové otázky a odpovede na stretnutí",
+      name: "Živé hlasové otázky a odpovede na stretnutí",
       description:
-        "Po predstavení agenta moderátora odošle vybranému modelu zvuk jedného verejného príspevku adresovaného agentovi na hlasovú odpoveď. Bežný hlas agenta ponechajte nastavený ako záložný.",
+        "Po predstavení hostiteľského agenta odošle vybranému modelu zvuk jednej verejnej otázky z mikrofónu adresovanej agentovi a prehrá hlasovú odpoveď. Ako zálohu zároveň nastavte bežný hlas hostiteľského agenta.",
     },
     "meet.agentSpeech": {
-      name: "Hlas agenta moderátora",
-      description: "Pomocou vybraného rečového modelu prehrá odpovede agenta moderátora v hovore.",
+      name: "Hlas hostiteľského agenta",
+      description:
+        "Pomocou vybraného hlasového modelu syntetizuje reč hostiteľského agenta, aby ju počuli všetci účastníci hovoru.",
     },
     "meet.captionTranslation": {
       name: "Preklad titulkov stretnutia",
       description:
-        "Keď účastník požiada o preklad titulkov alebo hlasové tlmočenie, odošle text titulkov vybranému prekladaču. Živé titulky vyžadujú samostatný model rozpoznávania reči.",
+        "Keď účastník požiada o preklad titulkov alebo simultánne tlmočenie, odošle text titulkov vybranému prekladovému modelu. Živé titulky vyžadujú samostatný model rozpoznávania reči.",
     },
     "meet.interpretation": {
       name: "Hlasové tlmočenie stretnutia",
@@ -330,16 +334,16 @@ export default {
     "meet.liveInterpretation": {
       name: "Terjemahan suara langsung",
       description:
-        "Saat agen pemandu mendengarkan, kirim audio pembicara ke model terpilih untuk penjurubahasaan pribadi. Biarkan terjemahan teks dan interpretasi suara aktif sebagai cadangan.",
+        "Saat agen host mendengarkan, kirim audio pembicara ke model yang dipilih untuk diterjemahkan langsung menjadi suara secara pribadi. Biarkan terjemahan teks dan interpretasi suara aktif sebagai cadangan.",
     },
     "meet.agentLive": {
       name: "Tanya jawab suara dalam rapat",
       description:
-        "Setelah agen pemandu memperkenalkan diri, kirim audio mikrofon dari satu pertanyaan terbuka yang ditujukan kepadanya ke model terpilih untuk dijawab dengan suara. Tetap atur suara biasa agen sebagai cadangan.",
+        "Setelah agen host memperkenalkan diri, kirim audio mikrofon dari satu pertanyaan terbuka yang ditujukan kepadanya ke model yang dipilih untuk dijawab dengan suara. Tetap atur suara biasa agen sebagai cadangan.",
     },
     "meet.agentSpeech": {
-      name: "Suara agen pemandu rapat",
-      description: "Menyintesis jawaban lisan agen pemandu dalam panggilan menggunakan model suara yang dipilih.",
+      name: "Suara agen host rapat",
+      description: "Menyintesis jawaban lisan agen host dalam panggilan menggunakan model suara yang dipilih.",
     },
     "meet.captionTranslation": {
       name: "Terjemahan teks rapat",
@@ -356,21 +360,22 @@ export default {
     "meet.liveInterpretation": {
       name: "Dịch trực tiếp giọng nói",
       description:
-        "Khi tác nhân chủ trì lắng nghe, gửi âm thanh người nói đến mô hình đã chọn để phiên dịch riêng. Giữ bật phụ đề dịch và phiên dịch bằng giọng nói để dự phòng.",
+        "Khi tác nhân chủ trì lắng nghe, gửi âm thanh phát biểu đến mô hình đã chọn để dịch trực tiếp thành giọng nói, chỉ phát cho người nghe đã bật phiên dịch. Hãy giữ dịch phụ đề và phiên dịch bằng giọng nói để dự phòng.",
     },
     "meet.agentLive": {
       name: "Hỏi đáp bằng giọng nói trong cuộc họp",
       description:
-        "Sau khi tác nhân chủ trì tự giới thiệu, gửi âm thanh micrô của một lượt phát biểu công khai dành cho tác nhân đến mô hình đã chọn để nhận câu trả lời bằng giọng nói. Giữ cấu hình giọng nói thông thường của tác nhân để dự phòng.",
+        "Sau khi tác nhân chủ trì tự giới thiệu, gửi âm thanh micrô từ câu hỏi công khai dành cho tác nhân đến mô hình đã chọn và phát câu trả lời bằng giọng nói. Đồng thời, hãy cấu hình giọng nói thông thường của tác nhân chủ trì để dự phòng.",
     },
     "meet.agentSpeech": {
-      name: "Giọng của tác nhân chủ trì cuộc họp",
-      description: "Dùng mô hình giọng nói đã chọn để phát câu trả lời của tác nhân chủ trì trong cuộc gọi.",
+      name: "Giọng nói của tác nhân chủ trì cuộc họp",
+      description:
+        "Dùng mô hình giọng nói đã chọn để tổng hợp giọng nói cho tác nhân chủ trì cuộc họp, giúp mọi người trong cuộc gọi đều nghe thấy.",
     },
     "meet.captionTranslation": {
       name: "Dịch phụ đề cuộc họp",
       description:
-        "Gửi nội dung phụ đề đến trình dịch đã chọn khi người tham gia yêu cầu dịch phụ đề hoặc phiên dịch bằng giọng nói. Phụ đề trực tiếp cần mô hình nhận dạng giọng nói riêng.",
+        "Gửi nội dung phụ đề đến mô hình dịch đã chọn khi người tham gia yêu cầu dịch phụ đề hoặc phiên dịch bằng giọng nói. Phụ đề trực tiếp cần mô hình nhận dạng giọng nói riêng.",
     },
     "meet.interpretation": {
       name: "Phiên dịch bằng giọng nói trong cuộc họp",
@@ -381,46 +386,46 @@ export default {
     "meet.liveInterpretation": {
       name: "ترجمة الكلام مباشرةً",
       description:
-        "أثناء استماع الوكيل المضيف، يرسل صوت المتحدث إلى النموذج المحدد لتوفير ترجمة فورية خاصة. أبقِ ترجمة التسميات التوضيحية والترجمة الصوتية مفعّلتين احتياطيًا.",
+        "أثناء استماع الوكيل المضيف، يُرسل صوت المتحدث إلى النموذج المحدد لترجمته مباشرةً إلى كلام مسموع للمستمعين الذين فعّلوا الترجمة الفورية فقط. أبقِ ترجمة التسميات التوضيحية والترجمة الصوتية معدّتين احتياطيًا.",
     },
     "meet.agentLive": {
-      name: "أسئلة وأجوبة صوتية في الاجتماع",
+      name: "أسئلة وأجوبة صوتية فورية في الاجتماع",
       description:
-        "بعد أن يعرّف الوكيل المضيف بنفسه، يُرسل صوت مداخلة علنية واحدة موجّهة إليه إلى النموذج المحدد للحصول على إجابة صوتية. أبقِ صوت الوكيل المعتاد معدًّا احتياطيًا.",
+        "بعد أن يعرّف الوكيل المضيف بنفسه، يُرسل صوت سؤال علني واحد موجّه إليه من الميكروفون إلى النموذج المحدد، وتُشغّل الإجابة الصوتية. أبقِ صوت الوكيل المضيف المعتاد معدًّا احتياطيًا.",
     },
     "meet.agentSpeech": {
-      name: "صوت وكيل استضافة الاجتماع",
-      description: "يستخدم النموذج الصوتي المحدد لنطق ردود الوكيل المضيف في المكالمة.",
+      name: "صوت الوكيل المضيف للاجتماع",
+      description: "يستخدم النموذج الصوتي المحدد لتوليد صوت الوكيل المضيف ليسمعه الجميع في المكالمة.",
     },
     "meet.captionTranslation": {
       name: "ترجمة التسميات التوضيحية للاجتماع",
       description:
-        "يرسل نص التسميات التوضيحية إلى المترجم المحدد عندما يطلب مشارك ترجمتها أو الحصول على ترجمة صوتية. تتطلب التسميات المباشرة نموذجًا مستقلًا للتعرّف على الكلام.",
+        "يرسل نص التسميات التوضيحية إلى نموذج الترجمة المحدد عندما يطلب مشارك ترجمتها أو الحصول على ترجمة صوتية. تتطلب التسميات التوضيحية المباشرة نموذجًا مستقلًا للتعرّف على الكلام.",
     },
     "meet.interpretation": {
-      name: "الترجمة الصوتية للاجتماعات",
-      description: "يحوّل التسميات المترجمة إلى صوت خاص بكل مشارك يفعّل الترجمة الصوتية.",
+      name: "صوت الترجمة الفورية للاجتماعات",
+      description: "يولّد صوتًا خاصًا من التسميات التوضيحية المترجمة لكل مشارك يفعّل الترجمة الفورية.",
     },
   },
   "fa-IR": {
     "meet.liveInterpretation": {
       name: "ترجمهٔ مستقیم گفتار",
       description:
-        "وقتی عامل میزبان گوش می‌دهد، صدای گوینده را برای ترجمهٔ شفاهی خصوصی به مدل انتخابی می‌فرستد. ترجمهٔ زیرنویس و ترجمهٔ صوتی را برای حالت جایگزین روشن نگه دارید.",
+        "وقتی عامل میزبان گوش می‌دهد، صدای گوینده را برای ترجمهٔ مستقیم صوتی به مدل انتخابی می‌فرستد و فقط برای شنوندگانی پخش می‌کند که ترجمهٔ شفاهی را فعال کرده‌اند. ترجمهٔ زیرنویس و صدای ترجمهٔ شفاهی را برای حالت جایگزین روشن نگه دارید.",
     },
     "meet.agentLive": {
       name: "پرسش و پاسخ صوتی در جلسه",
       description:
-        "پس از معرفی عامل میزبان، صدای میکروفون یک نوبت گفتار عمومی خطاب به آن را برای پاسخ صوتی به مدل انتخابی می‌فرستد. صدای عادی عامل را به‌عنوان جایگزین تنظیم نگه دارید.",
+        "پس از معرفی عامل میزبان، صدای میکروفون پرسش‌های عمومی خطاب به آن را (به‌صورت تک‌نوبتی) به مدل انتخابی می‌فرستد و پاسخ صوتی پخش می‌کند. صدای عادی عامل میزبان را نیز به‌عنوان جایگزین تنظیم نگه دارید.",
     },
     "meet.agentSpeech": {
       name: "صدای عامل میزبان جلسه",
-      description: "با مدل گفتار انتخابی پاسخ‌های عامل میزبان را در تماس به صدا تبدیل و پخش می‌کند.",
+      description: "با مدل گفتار انتخابی، گفتار عامل میزبان جلسه را تولید و برای همهٔ حاضران در تماس پخش می‌کند.",
     },
     "meet.captionTranslation": {
       name: "ترجمهٔ زیرنویس جلسه",
       description:
-        "وقتی شرکت‌کننده ترجمهٔ زیرنویس یا ترجمهٔ شفاهی درخواست می‌کند، متن زیرنویس را به مترجم انتخابی می‌فرستد. زیرنویس زنده به مدل تشخیص گفتار جداگانه نیاز دارد.",
+        "وقتی شرکت‌کننده‌ای ترجمهٔ زیرنویس یا ترجمهٔ شفاهی درخواست می‌کند، متن زیرنویس را به مدل ترجمهٔ انتخابی می‌فرستد. زیرنویس زنده به یک مدل تشخیص گفتار جداگانه نیاز دارد.",
     },
     "meet.interpretation": {
       name: "ترجمهٔ شفاهی جلسه",

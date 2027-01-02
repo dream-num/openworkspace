@@ -3,13 +3,13 @@ export default {
   "models.learning.proposal.enable": "Akceptuj i włącz",
   "models.learning.proposal.decline": "Odrzuć",
   "models.learning.proposal.weekly":
-    "Proponowany termin co tydzień w dniu {weekday} o 09:00 ({zone}). Możesz zmienić godzinę przed aktywacją. Sama akceptacja zapisuje nieaktywną wersję roboczą. Odrzucenie nie tworzy przepływu.",
+    "Proponowany termin: co tydzień ({weekday}) o 09:00 ({zone}). Możesz zmienić godzinę przed włączeniem. Opcja „Akceptuj i włącz” użyje wybranej godziny. „Akceptuj” zapisuje nieaktywną wersję roboczą w aplikacji Przepływy. „Odrzuć” nie tworzy przepływu.",
   "models.learning.proposal.weeklyTime": "Co tydzień · {weekday}, {time} ({zone}).",
-  "models.learning.proposal.saveDraft": "Zapisz szkic",
+  "models.learning.proposal.saveDraft": "Zapisz wersję roboczą",
   "models.learning.proposal.enableWeekly": "Włącz co tydzień",
-  "models.learning.proposal.varying": "Godziny są zmienne. Zapisz szkic lub wybierz godzinę przed włączeniem.",
+  "models.learning.proposal.varying": "Godziny są zmienne. Zapisz wersję roboczą lub wybierz godzinę przed włączeniem.",
   "models.learning.proposal.manual":
-    "Podgląd nie wprowadza zmian. Każde ręczne uruchomienie może złożyć jeden wniosek i powiadomić zatwierdzających oraz odbiorców kopii. Decyzje podejmują ludzie.\n{paths}",
+    "Podgląd nie wprowadza zmian. Każde ręczne uruchomienie pozwala złożyć jeden wniosek i powiadomić osoby zatwierdzające oraz odbiorców kopii. Decyzje podejmują ludzie.\n{paths}",
   "models.learning.proposal.preview": "Podgląd",
   "models.learning.proposal.saved": "Otwórz zapisany przepływ",
   "models.learning.proposal.inactive": "Zapisano bez włączania. Sprawdź kroki i harmonogram w aplikacji Przepływy.",
@@ -28,7 +28,7 @@ export default {
     "Dostawca {provider} nie udostępnia modelu czatu. Nic nie zapisano. Wybierz innego dostawcę lub dodaj połączenie ręcznie.",
   "models.connect.noAnswer":
     "Model {model} zwrócił pustą odpowiedź. Nic nie zapisano. Wypróbuj innego dostawcę lub dodaj połączenie ręcznie.",
-  "models.feature.allOff": "Wszystkie zastosowania modelu {name} są wyłączone.",
+  "models.feature.allOff": "Wszystkie zastosowania funkcji „{name}” są wyłączone.",
   "models.feature.changed": "Zalecenia się zmieniły. Ponownie sprawdź dostępne funkcje AI.",
   "models.feature.noModel":
     "Nie wybrano modelu obsługującego funkcję „{name}”. Administrator może go wybrać w sekcji Administracja › Aplikacje › Modele i zasady AI › Funkcje.",
@@ -39,10 +39,11 @@ export default {
   "models.feature.withheld":
     "To wdrożenie nie udostępnia funkcji „{name}”. Administratorzy mogą ją udostępnić, usuwając {id} z {setting}.",
   "models.learning.erasure.notify.body":
-    "Uczestnik poprosił o usunięcie swoich danych do nauki. Liczba wyeksportowanych wersji z tymi danymi: {count, number} ({releases}). Przyszłe wersje je pominą. Modele zewnętrzne wytrenowane na tych danych należy wytrenować ponownie.",
-  "models.learning.erasure.notify.title": "Usunięcie danych do nauki wpływa na wyeksportowane wersje zbiorów danych",
+    "Uczestnik poprosił o usunięcie danych treningowych uwzględnionych w {count, plural, one {# wyeksportowanym wydaniu} few {# wyeksportowanych wydaniach} many {# wyeksportowanych wydaniach} other {# wyeksportowanych wydaniach}} ({releases}). Przyszłe wydania je pominą, a zewnętrzne modele wytrenowane na tych danych wymagają ponownego treningu.",
+  "models.learning.erasure.notify.title":
+    "Usunięcie danych treningowych wpływa na wyeksportowane wydania zbiorów danych",
   "models.learning.proposal.flow.body":
-    "Zadanie „{label}” powtarzało się co tydzień w ten sam dzień ({weekday}). Liczba kolejnych tygodni: {count, number}. Sprawdź i zaakceptuj propozycję w sekcji „Twoje dane do nauki”, aby utworzyć szkic zaplanowanego przepływu.",
+    "Zadanie „{label}” powtarzało się co tydzień w ten sam dzień ({weekday}; liczba kolejnych tygodni: {count}). Sprawdź i zaakceptuj propozycję w sekcji „Twoje dane treningowe”, aby utworzyć wersję roboczą zaplanowanego przepływu.",
   "models.learning.proposal.flow.friday": "piątek",
   "models.learning.proposal.flow.monday": "poniedziałek",
   "models.learning.proposal.flow.saturday": "sobota",
@@ -63,15 +64,15 @@ export default {
     "Dostawca ogranicza liczbę żądań do modeli używanych przez {use} (429). Spróbuj ponownie później. Automatyzacje oparte na regułach nadal działają.",
   "models.provider.limited.title": "Tymczasowe ograniczenie liczby żądań do modelu AI",
   "models.release.guardrail.breach.body":
-    "Przekroczono limit procesu lub uwagi. Wdrożenie w dziale wycofano w jednym kroku. Szczegóły znajdziesz w historii wersji AI.",
-  "models.release.guardrail.breach.title": "P0: automatycznie wycofano wersję AI {release}",
+    "Przekroczono próg bezpieczeństwa procesu lub uwagi. Wdrożenie w dziale wycofano w jednym kroku. Szczegóły znajdziesz w historii wydań AI.",
+  "models.release.guardrail.breach.title": "P0: automatycznie wycofano wydanie AI {release}",
   "models.refusal.choice": "Nie można już wybrać modelu {model}. Wybierz inny model.",
   "models.refusal.evaluateFirst": "Oceń ten model, zanim go wdrożysz.",
   "models.refusal.tidy":
     "Twoja organizacja nie włączyła porządkowania dyktowanego tekstu dla żadnego wprowadzania głosowego.",
   "models.learning.proposal.open": "Otwórz swoje dane treningowe",
   "models.learning.erasure.open": "Otwórz dane treningowe",
-  "models.release.open": "Otwórz wersje AI",
+  "models.release.open": "Otwórz wydania AI",
   "models.provider.open": "Otwórz połączenia AI",
   "models.release.guardrail.breach.share":
     "{measure, select, firstPassYield {Odsetek powodzeń za pierwszym razem} overdueShare {Udział opóźnień} discardRate {Wskaźnik odrzuceń} cardConfirmRate {Wskaźnik potwierdzeń kart} escalationRate {Wskaźnik eskalacji P0} detailOpenRate {Wskaźnik otwarć szczegółów} badFeedbackRate {Odsetek ocen „Źle”} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (limit {limit, number, ::percent .#})",

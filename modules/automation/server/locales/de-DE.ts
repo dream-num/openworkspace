@@ -27,16 +27,15 @@ export default {
   "flows.timeout": "Die Anmeldung hat zu lange gedauert. Melden Sie sich erneut an.",
   "flows.untitled": "Unbenannter Ablauf",
   "automation.refusal.privateOnly":
-    "Ihre Organisation lässt Abläufe und Agenten nur Dienste auf eigenen Rechnern nutzen, und {name} gehört nicht dazu.",
+    "In Ihrer Organisation dürfen Abläufe und Agenten nur Dienste auf eigenen Rechnern nutzen, und {name} gehört nicht dazu.",
   "automation.refusal.region": "An {name} wurde nichts gesendet. {reason}",
-  "automation.refusal.ownServers":
-    "Ihre Organisation lässt nicht zu, dass Personen eigene MCP-Server hinzufügen oder ändern.",
-  "automation.refusal.webhooksDepartment": "Eingehende Webhooks sind für diese Abteilung ausgeschaltet.",
-  "automation.refusal.webhooksOrganization": "Eingehende Webhooks sind für Ihre Organisation ausgeschaltet.",
+  "automation.refusal.ownServers": "Ihre Organisation erlaubt es nicht, eigene MCP-Server hinzuzufügen oder zu ändern.",
+  "automation.refusal.webhooksDepartment": "Eingehende Webhooks sind für diese Abteilung deaktiviert.",
+  "automation.refusal.webhooksOrganization": "Eingehende Webhooks sind für Ihre Organisation deaktiviert.",
   "automation.refusal.webhooksFix":
-    "Bitten Sie einen Administrator, eingehende Webhooks für Ihre Organisation oder Abteilung einzuschalten.",
+    "Bitten Sie einen Administrator, eingehende Webhooks für Ihre Organisation oder Abteilung zu aktivieren.",
   "automation.refusal.privateData":
-    "An {name} wurde nichts gesendet. Ihre Organisation behält diese Daten auf eigenen Servern: {kinds}.",
+    "An {name} wurde nichts gesendet. Ihre Organisation speichert diese Daten auf eigenen Servern: {kinds}.",
   "automation.data.kind":
     "{kind, select, messages {Nachrichten} documents {Dokumente} recordings {Aufzeichnungen} typed {Eingaben an einen Assistenten} files {Dateien} other {{kind}}}",
   "automation.refusal.personalWriteForbidden":

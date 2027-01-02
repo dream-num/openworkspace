@@ -50,11 +50,11 @@ export default {
   "localization.packs.none": "Ninguno",
   "localization.packs.manage": "Gestionar",
   "localization.packs.open": "Gestionar el paquete de {language}",
-  "localization.packs.needsManaged": "Requiere paquetes de idiomas gestionados",
+  "localization.packs.needsManaged": "Requiere paquetes de idiomas administrados",
   "localization.packs.languageLead":
     "Los miembros que usan este idioma ven primero los textos publicados aquí. Cada traducción conserva el original en inglés. Si el original cambia en una versión, la traducción deja de mostrarse hasta que se actualice.",
   "localization.packs.coverage": "Cobertura",
-  "localization.packs.current": "Versión {version}, publicada el {when}",
+  "localization.packs.current": "Versión {version} · Publicada: {when}",
   "localization.packs.notPublished": "Tu organización no ha publicado ningún paquete para este idioma.",
   "localization.packs.counts":
     "Mensajes traducidos para esta versión: {translated} de {total}, revisados: {reviewed}, obsoletos: {stale}",

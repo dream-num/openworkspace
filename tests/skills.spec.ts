@@ -198,7 +198,7 @@ test("@ lists Tasks and policies while app search offers project overviews", asy
     await card.getByRole("menuitem", { name: "应用", exact: true }).click();
     const menu = card.getByRole("menu", { name: "添加到提问" });
     await expect(menu.getByText("选择搜索来源")).toHaveCount(0);
-    await menu.getByRole("button", { name: "查找来源或账户" }).click();
+    await menu.getByRole("button", { name: "查找来源或账号" }).click();
     const search = menu.getByRole("searchbox");
     await search.fill("项目");
     await expect(menu.getByRole("menuitemcheckbox", { name: "项目概览", exact: true })).toBeVisible();
@@ -308,7 +308,7 @@ test("the @ list floats above the composer and distinguishes skills from app sou
     await drive.click();
     await expect(card.getByRole("button", { name: /移除云端硬盘文件/ }).locator(".product-icon")).toBeVisible();
     const notice = page.locator(".cp-composer + .cp-notice");
-    await expect(notice.getByRole("status")).toContainText("要使用技能，请先移除来源");
+    await expect(notice.getByRole("status")).toContainText("如需使用技能，请先移除所选来源");
     await expect(chip).toHaveText(name);
     await expect(field).toBeFocused();
     await card.getByRole("button", { name: /移除云端硬盘文件/ }).click();
@@ -401,7 +401,7 @@ test("the agent profile and shipped role summaries follow the interface language
   try {
     await setLanguage(request, "ja-JP");
     await page.goto("/#/agent/profile");
-    await expect(page.getByRole("heading", { name: /ローカル ユーザー のエージェント/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /ローカルユーザー のエージェント/ })).toBeVisible();
     await page.goto("/#/admin/p/copilot.skills");
     const host = page.getByRole("article", { name: "会議を進行" });
     await expect(host).toContainText("議題に沿って会議を進行");

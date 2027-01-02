@@ -3,7 +3,7 @@ import type { ValidationMessages } from "../form-validation.ts";
 export default {
   required: (field) => `„${field}“ ist erforderlich.`,
   text: (field) => `„${field}“ muss Text sein.`,
-  minLength: (field, minLength) => `„${field}“ braucht mindestens ${minLength} Zeichen.`,
+  minLength: (field, minLength) => `„${field}“ muss mindestens ${minLength} Zeichen lang sein.`,
   maxLength: (field, maxLen) => `„${field}“ darf höchstens ${maxLen} Zeichen enthalten.`,
   email: (field) => `Geben Sie für „${field}“ eine gültige E-Mail-Adresse ein.`,
   url: (field) => `Geben Sie für „${field}“ eine gültige HTTP- oder HTTPS-URL ein.`,

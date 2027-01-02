@@ -4,39 +4,38 @@ export default {
   "zh-CN": zhCN,
   "zh-TW": {
     "localization.allowedUiLocales": {
-      label: "可用的介面語言",
-      description: "以語言標記清單指定使用者可選擇的語言。",
+      label: "可選的介面語言",
+      description: "成員可選擇的語言標籤清單。",
     },
     "localization.catalogMode": {
       label: "語言套件來源",
-      description:
-        "使用內建語言套件時，貴組織可以修改已通過審校的語言譯文。使用受管理的語言套件時，貴組織還可以為待審校的語言發布譯文。",
+      description: "在內建模式下，機構可以修改已通過審核的語言譯文；在受管理模式下，機構還可以為待審核的語言發布譯文。",
       options: { bundled: "內建語言套件", managed: "受管理的語言套件" },
     },
     "localization.fallbackUiLocale": {
       label: "備用語言",
-      description: "要求的介面語言無法使用時，改用此語言。",
+      description: "無法使用指定的介面語言時，改用此備用語言。",
     },
     "localization.currencyDisplay": {
       label: "貨幣顯示方式",
-      description: "設定金額原始幣別的顯示方式，不會換算金額。",
+      description: "設定金額原始幣別的顯示方式，不會進行匯率換算。",
       options: { symbol: "貨幣符號", code: "貨幣代碼", name: "貨幣名稱", narrowSymbol: "簡短貨幣符號" },
     },
     "localization.defaultCurrency": {
       label: "預設幣別",
-      description: "新申請、表單和簽核範本一開始使用的幣別。未選擇時，依格式地區決定。現有金額的幣別不變。",
+      description: "建立申請、表單和簽核範本時預設使用的幣別。未設定時，依格式地區決定；現有金額的幣別維持不變。",
     },
     "localization.followDevice": {
       label: "跟隨這部裝置的時區",
-      description: "在組織允許時，以裝置的時區顯示個人內容。",
+      description: "機構允許時，以裝置時區顯示個人內容。",
     },
     "localization.formatLocale": {
       label: "格式地區",
-      description: "數字、日期和其他值的格式慣例。未選擇時，依每個人的介面語言。",
+      description: "數字、日期和其他數值的格式慣例。未選擇時，將依使用者的介面語言決定。",
     },
     "localization.timeZone": {
       label: "時區",
-      description: "用於顯示時間及做為新內容預設值的 IANA 時區。",
+      description: "用於顯示時間及新增內容的預設 IANA 時區。",
     },
     "localization.uiLocale": {
       label: "介面語言",
@@ -45,7 +44,7 @@ export default {
   },
   "zh-HK": {
     "localization.allowedUiLocales": {
-      label: "可用的介面語言",
+      label: "可選介面語言",
       description: "以語言標籤清單指定用戶可選擇的語言。",
     },
     "localization.catalogMode": {
@@ -65,7 +64,7 @@ export default {
     },
     "localization.defaultCurrency": {
       label: "預設貨幣",
-      description: "新申請、表格和審批範本開始時使用的貨幣。未選擇時，按格式地區決定。現有金額的貨幣不變。",
+      description: "建立新申請、表格及審批範本時預設使用的貨幣。未設定時，按格式地區決定。現有金額的貨幣不變。",
     },
     "localization.followDevice": {
       label: "跟隨此裝置的時區",
@@ -92,7 +91,7 @@ export default {
     "localization.catalogMode": {
       label: "言語パックの提供元",
       description:
-        "同梱パックを使用する場合、組織は校閲済みの言語の訳文を編集できます。管理対象パックを使用する場合、組織は校閲待ちの言語の訳文も公開できます。",
+        "同梱パックを使用する場合、校閲済みの言語の訳文を編集できます。管理対象パックを使用する場合、校閲待ちの言語の訳文も公開できます。",
       options: { bundled: "同梱パック", managed: "管理対象パック" },
     },
     "localization.fallbackUiLocale": {
@@ -101,13 +100,13 @@ export default {
     },
     "localization.currencyDisplay": {
       label: "通貨の表示",
-      description: "元の通貨の表示方法です。金額の換算は行いません。",
+      description: "元の通貨の表示方法を設定します。通貨換算は行いません。",
       options: { symbol: "通貨記号", code: "通貨コード", name: "通貨名", narrowSymbol: "短い通貨記号" },
     },
     "localization.defaultCurrency": {
       label: "既定の通貨",
       description:
-        "新しい申請、フォーム、承認テンプレートで最初に使う通貨です。選択するまでは書式の地域に従います。既存の金額の通貨は変わりません。",
+        "新しい申請、フォーム、承認テンプレートで既定で使用する通貨です。未設定の場合は書式の地域に従います。既存の金額の通貨は変わりません。",
     },
     "localization.followDevice": {
       label: "このデバイスのタイムゾーンに合わせる",
@@ -115,7 +114,7 @@ export default {
     },
     "localization.formatLocale": {
       label: "書式の地域",
-      description: "数値、日付などの表示規則。選択するまでは、各自の表示言語に合わせます。",
+      description: "数値や日付などの表示形式の規則です。未設定の場合は、各自の表示言語に合わせます。",
     },
     "localization.timeZone": {
       label: "タイムゾーン",
@@ -149,7 +148,7 @@ export default {
     "localization.defaultCurrency": {
       label: "기본 통화",
       description:
-        "새 요청, 양식, 승인 템플릿에서 처음 사용하는 통화입니다. 선택하기 전에는 지역 형식을 따릅니다. 기존 금액의 통화는 바뀌지 않습니다.",
+        "새 요청, 양식, 승인 템플릿에서 기본으로 사용하는 통화입니다. 설정하지 않으면 지역 형식을 따릅니다. 기존 금액의 통화는 바뀌지 않습니다.",
     },
     "localization.followDevice": {
       label: "이 기기의 시간대 사용",
@@ -157,11 +156,11 @@ export default {
     },
     "localization.formatLocale": {
       label: "지역 형식",
-      description: "숫자, 날짜 등 값의 표시 규칙입니다. 선택하기 전에는 각자의 인터페이스 언어를 따릅니다.",
+      description: "숫자, 날짜 등 값의 표시 규칙입니다. 설정하지 않으면 각자의 인터페이스 언어를 따릅니다.",
     },
     "localization.timeZone": {
       label: "시간대",
-      description: "시간 표시에 사용되며 새 작업의 기본값으로 지정되는 IANA 시간대입니다.",
+      description: "시간 표시에 사용되며 새 항목의 기본값으로 지정되는 IANA 시간대입니다.",
     },
     "localization.uiLocale": {
       label: "인터페이스 언어",
@@ -174,7 +173,7 @@ export default {
       description: "Liste des balises de langue que les utilisateurs peuvent choisir.",
     },
     "localization.catalogMode": {
-      label: "Source des packs linguistiques",
+      label: "Source des packs de langues",
       description:
         "Avec les packs inclus, votre organisation peut modifier les traductions des langues déjà révisées. Avec les packs gérés, votre organisation peut aussi publier des traductions pour les langues en attente de révision.",
       options: { bundled: "Packs inclus", managed: "Packs gérés" },
@@ -196,7 +195,7 @@ export default {
     "localization.defaultCurrency": {
       label: "Devise par défaut",
       description:
-        "Devise de départ des nouvelles demandes, des nouveaux formulaires et des nouveaux modèles d’approbation. Tant que vous n’en choisissez pas, elle suit la région des formats. Les montants existants gardent leur devise.",
+        "Devise par défaut des nouvelles demandes, des nouveaux formulaires et des nouveaux modèles d’approbation. Si aucune devise n’est définie, elle suit la région des formats. Les montants existants gardent leur devise.",
     },
     "localization.followDevice": {
       label: "Suivre le fuseau horaire de cet appareil",
@@ -205,7 +204,7 @@ export default {
     "localization.formatLocale": {
       label: "Région des formats",
       description:
-        "Conventions pour les nombres, les dates et les autres valeurs mises en forme. Tant qu’aucune région n’est choisie, elles suivent la langue d’interface de chaque personne.",
+        "Conventions de formatage des nombres, des dates et d’autres valeurs. Si aucune région n’est définie, elles suivent la langue d’interface de chacun.",
     },
     "localization.timeZone": {
       label: "Fuseau horaire",
@@ -244,7 +243,7 @@ export default {
     "localization.defaultCurrency": {
       label: "Standardwährung",
       description:
-        "Die Währung, mit der neue Anträge, Formulare und Genehmigungsvorlagen beginnen. Solange Sie keine auswählen, richtet sie sich nach der Region für Formate. Vorhandene Beträge behalten ihre Währung.",
+        "Standardwährung für neue Anträge, Formulare und Genehmigungsvorlagen. Wenn keine festgelegt ist, richtet sie sich nach der Region für Formate. Vorhandene Beträge behalten ihre Währung.",
     },
     "localization.followDevice": {
       label: "Zeitzone dieses Geräts übernehmen",
@@ -302,7 +301,7 @@ export default {
     "localization.formatLocale": {
       label: "Región de formato",
       description:
-        "Convenciones para números, fechas y otros valores con formato. Mientras no se elija ninguna, siguen el idioma de la interfaz de cada persona.",
+        "Convenciones para números, fechas y otros valores con formato. Si no se selecciona ninguna, siguen el idioma de la interfaz de cada persona.",
     },
     "localization.timeZone": {
       label: "Zona horaria",
@@ -321,7 +320,7 @@ export default {
     "localization.catalogMode": {
       label: "Origen dels paquets d’idioma",
       description:
-        "Amb els paquets inclosos, la vostra organització pot editar les traduccions dels idiomes revisats. Amb els paquets gestionats, la vostra organització també pot publicar traduccions dels idiomes pendents de revisió.",
+        "Amb els paquets inclosos, la teva organització pot editar les traduccions dels idiomes revisats. Amb els paquets gestionats, la teva organització també pot publicar traduccions dels idiomes pendents de revisió.",
       options: { bundled: "Paquets inclosos", managed: "Paquets gestionats" },
     },
     "localization.fallbackUiLocale": {
@@ -345,7 +344,7 @@ export default {
     "localization.formatLocale": {
       label: "Regió de format",
       description:
-        "Convencions per a nombres, dates i altres valors amb format. Mentre no se’n triï cap, segueixen la llengua de la interfície de cada persona.",
+        "Convencions per a nombres, dates i altres valors amb format. Mentre no se’n triï cap, segueixen l’idioma de la interfície de cada persona.",
     },
     "localization.timeZone": {
       label: "Fus horari",
@@ -362,7 +361,7 @@ export default {
       description: "Elenco dei tag delle lingue che gli utenti possono scegliere.",
     },
     "localization.catalogMode": {
-      label: "Origine dei pacchetti di lingue",
+      label: "Origine dei pacchetti lingua",
       description:
         "Con i pacchetti inclusi, la tua organizzazione può modificare le traduzioni delle lingue già revisionate. Con i pacchetti gestiti, la tua organizzazione può anche pubblicare traduzioni per le lingue in attesa di revisione.",
       options: { bundled: "Pacchetti inclusi", managed: "Pacchetti gestiti" },
@@ -423,7 +422,7 @@ export default {
     "localization.defaultCurrency": {
       label: "Moeda padrão",
       description:
-        "A moeda inicial de novas solicitações, formulários e modelos de aprovação. Enquanto você não escolher uma, ela segue a região dos formatos. Os valores existentes mantêm a moeda deles.",
+        "Moeda padrão para novas solicitações, formulários e modelos de aprovação. Quando nenhuma for definida, segue a região dos formatos. Os valores existentes mantêm a moeda original.",
     },
     "localization.followDevice": {
       label: "Usar o fuso horário deste dispositivo",
@@ -432,7 +431,7 @@ export default {
     "localization.formatLocale": {
       label: "Região dos formatos",
       description:
-        "Convenções para números, datas e outros valores formatados. Até que uma seja escolhida, elas seguem o idioma da interface de cada pessoa.",
+        "Convenções de formatação para números, datas e outros valores. Quando nenhuma região for escolhida, segue o idioma da interface de cada pessoa.",
     },
     "localization.timeZone": {
       label: "Fuso horário",
@@ -471,7 +470,7 @@ export default {
     "localization.defaultCurrency": {
       label: "Валюта по умолчанию",
       description:
-        "Валюта, с которой начинаются новые заявки, формы и шаблоны согласования. Пока вы её не выбрали, она определяется регионом форматов. Валюта существующих сумм не меняется.",
+        "Валюта по умолчанию для новых заявок, форм и шаблонов согласований. Если не задана, определяется по региону форматов. Валюта существующих сумм не меняется.",
     },
     "localization.followDevice": {
       label: "Использовать часовой пояс устройства",
@@ -480,11 +479,11 @@ export default {
     "localization.formatLocale": {
       label: "Регион форматов",
       description:
-        "Правила записи чисел, дат и других значений. Пока регион не выбран, они следуют языку интерфейса каждого человека.",
+        "Правила форматирования чисел, дат и других значений. Если регион не выбран, используется язык интерфейса пользователя.",
     },
     "localization.timeZone": {
       label: "Часовой пояс",
-      description: "Часовой пояс IANA для отображения времени и по умолчанию для новых материалов.",
+      description: "Часовой пояс IANA по умолчанию для отображения времени и новых материалов.",
     },
     "localization.uiLocale": {
       label: "Язык интерфейса",
@@ -519,7 +518,7 @@ export default {
     "localization.defaultCurrency": {
       label: "Waluta domyślna",
       description:
-        "Waluta początkowa nowych wniosków, formularzy i szablonów zatwierdzania. Dopóki jej nie wybierzesz, wynika z regionu formatowania. Istniejące kwoty zachowują swoją walutę.",
+        "Domyślna waluta nowych wniosków, formularzy i szablonów zatwierdzeń. Jeśli nie jest ustawiona, wynika z regionu formatowania. Istniejące kwoty zachowują swoją walutę.",
     },
     "localization.followDevice": {
       label: "Używaj strefy czasowej tego urządzenia",
@@ -529,7 +528,7 @@ export default {
     "localization.formatLocale": {
       label: "Region formatowania",
       description:
-        "Zasady zapisu liczb, dat i innych wartości. Dopóki nic nie wybrano, zależą od języka interfejsu danej osoby.",
+        "Zasady zapisu liczb, dat i innych wartości. Jeśli nic nie wybrano, zależą od języka interfejsu danej osoby.",
     },
     "localization.timeZone": {
       label: "Strefa czasowa",
@@ -543,7 +542,7 @@ export default {
   "sk-SK": {
     "localization.allowedUiLocales": {
       label: "Dostupné jazyky rozhrania",
-      description: "Zoznam značiek jazykov, ktoré si používatelia môžu vybrať.",
+      description: "Zoznam značiek jazykov, ktoré si členovia môžu vybrať.",
     },
     "localization.catalogMode": {
       label: "Zdroj jazykových balíkov",
@@ -563,7 +562,7 @@ export default {
     "localization.defaultCurrency": {
       label: "Predvolená mena",
       description:
-        "Mena, s ktorou začínajú nové žiadosti, formuláre a šablóny schvaľovania. Kým si nejakú nevyberiete, riadi sa oblasťou formátovania. Existujúce sumy si ponechajú svoju menu.",
+        "Mena predvolene použitá pri nových žiadostiach, formulároch a šablónach schvaľovania. Ak nie je nastavená, určí sa podľa oblasti formátovania. Existujúce sumy si ponechajú svoju menu.",
     },
     "localization.followDevice": {
       label: "Použiť časové pásmo tohto zariadenia",
@@ -572,7 +571,7 @@ export default {
     "localization.formatLocale": {
       label: "Oblasť formátovania",
       description:
-        "Pravidlá zápisu čísel, dátumov a iných hodnôt. Kým sa nevyberú, riadia sa jazykom rozhrania každého človeka.",
+        "Konvencie formátovania čísel, dátumov a ďalších hodnôt. Ak oblasť nie je vybraná, použije sa podľa jazyka rozhrania každého člena.",
     },
     "localization.timeZone": {
       label: "Časové pásmo",
@@ -628,41 +627,46 @@ export default {
   },
   "vi-VN": {
     "localization.allowedUiLocales": {
-      label: "Ngôn ngữ giao diện có sẵn",
-      description: "Danh sách thẻ ngôn ngữ mà người dùng có thể chọn.",
+      label: "Ngôn ngữ giao diện được phép",
+      description: "Danh sách thẻ ngôn ngữ mà thành viên có thể chọn.",
     },
     "localization.catalogMode": {
       label: "Nguồn gói ngôn ngữ",
       description:
-        "Khi dùng gói tích hợp, tổ chức của bạn có thể chỉnh sửa bản dịch cho các ngôn ngữ đã được duyệt. Khi dùng gói được quản lý, tổ chức của bạn cũng có thể xuất bản bản dịch cho các ngôn ngữ đang chờ duyệt.",
+        "Ở chế độ tích hợp, tổ chức của bạn có thể chỉnh sửa bản dịch cho các ngôn ngữ đã được duyệt. Ở chế độ được quản lý, tổ chức của bạn cũng có thể xuất bản bản dịch cho các ngôn ngữ đang chờ duyệt.",
       options: { bundled: "Gói tích hợp", managed: "Gói được quản lý" },
     },
     "localization.fallbackUiLocale": {
       label: "Ngôn ngữ dự phòng",
-      description: "Ngôn ngữ được dùng khi ngôn ngữ giao diện yêu cầu không có sẵn.",
+      description: "Ngôn ngữ được dùng khi ngôn ngữ giao diện được yêu cầu không khả dụng.",
     },
     "localization.currencyDisplay": {
       label: "Cách hiển thị tiền tệ",
-      description: "Cách hiển thị đơn vị tiền tệ gốc của số tiền. Số tiền không được quy đổi.",
-      options: { symbol: "Ký hiệu", code: "Mã tiền tệ", name: "Tên đơn vị tiền tệ", narrowSymbol: "Ký hiệu ngắn" },
+      description: "Thiết lập cách hiển thị đơn vị tiền tệ gốc của số tiền mà không quy đổi tỷ giá.",
+      options: {
+        symbol: "Ký hiệu tiền tệ",
+        code: "Mã tiền tệ",
+        name: "Tên đơn vị tiền tệ",
+        narrowSymbol: "Ký hiệu tiền tệ ngắn",
+      },
     },
     "localization.defaultCurrency": {
       label: "Đơn vị tiền tệ mặc định",
       description:
-        "Đơn vị tiền tệ ban đầu của yêu cầu, biểu mẫu và mẫu phê duyệt mới. Khi bạn chưa chọn, đơn vị này theo khu vực định dạng. Các số tiền hiện có giữ nguyên đơn vị tiền tệ.",
+        "Đơn vị tiền tệ mặc định cho yêu cầu, biểu mẫu và mẫu phê duyệt mới. Nếu chưa chọn, hệ thống dùng theo khu vực định dạng. Các số tiền hiện có giữ nguyên đơn vị tiền tệ.",
     },
     "localization.followDevice": {
       label: "Theo múi giờ của thiết bị này",
-      description: "Dùng múi giờ của thiết bị cho chế độ xem cá nhân khi tổ chức cho phép.",
+      description: "Dùng múi giờ của thiết bị để hiển thị nội dung cá nhân khi tổ chức cho phép.",
     },
     "localization.formatLocale": {
       label: "Khu vực định dạng",
       description:
-        "Quy ước cho số, ngày tháng và các giá trị khác. Khi chưa chọn, quy ước theo ngôn ngữ giao diện của từng người.",
+        "Quy ước định dạng số, ngày tháng và các giá trị khác. Khi chưa chọn, hệ thống áp dụng theo ngôn ngữ giao diện của từng người.",
     },
     "localization.timeZone": {
       label: "Múi giờ",
-      description: "Múi giờ IANA dùng để hiển thị giờ và làm mặc định cho nội dung mới.",
+      description: "Múi giờ IANA mặc định dùng để hiển thị thời gian và cho nội dung mới.",
     },
     "localization.uiLocale": {
       label: "Ngôn ngữ giao diện",
@@ -682,7 +686,7 @@ export default {
     },
     "localization.fallbackUiLocale": {
       label: "اللغة الاحتياطية",
-      description: "اللغة المستخدمة عند تعذّر إتاحة لغة الواجهة المطلوبة.",
+      description: "اللغة المستخدمة عندما لا تتوفّر لغة الواجهة المطلوبة.",
     },
     "localization.currencyDisplay": {
       label: "عرض العملة",
@@ -696,7 +700,7 @@ export default {
     },
     "localization.followDevice": {
       label: "اتباع المنطقة الزمنية لهذا الجهاز",
-      description: "استخدم المنطقة الزمنية للجهاز في العرض الشخصي متى سمحت المؤسسة بذلك.",
+      description: "استخدام المنطقة الزمنية للجهاز في العرض الشخصي عندما تسمح المؤسسة بذلك.",
     },
     "localization.formatLocale": {
       label: "منطقة التنسيق",
@@ -704,7 +708,7 @@ export default {
     },
     "localization.timeZone": {
       label: "المنطقة الزمنية",
-      description: "المنطقة الزمنية وفق IANA لعرض الوقت وكإعداد تلقائي للمحتوى الجديد.",
+      description: "المنطقة الزمنية الافتراضية وفق معيار IANA لعرض الوقت وإنشاء المحتوى الجديد.",
     },
     "localization.uiLocale": {
       label: "لغة الواجهة",
@@ -734,16 +738,16 @@ export default {
     "localization.defaultCurrency": {
       label: "ارز پیش‌فرض",
       description:
-        "ارزی که درخواست‌ها، فرم‌ها و الگوهای تأیید جدید با آن شروع می‌شوند. تا زمانی که ارزی انتخاب نکنید، از منطقهٔ قالب‌بندی پیروی می‌کند. ارز مبلغ‌های موجود تغییر نمی‌کند.",
+        "ارز پیش‌فرض برای درخواست‌ها، فرم‌ها و الگوهای تأیید جدید. در صورت تنظیم نشدن، از منطقهٔ قالب‌بندی پیروی می‌کند. ارز مبلغ‌های موجود تغییر نمی‌کند.",
     },
     "localization.followDevice": {
       label: "استفاده از منطقهٔ زمانی این دستگاه",
-      description: "اگر سازمان اجازه می‌دهد، زمان را در نمای شخصی بر اساس منطقهٔ زمانی دستگاه نمایش دهید.",
+      description: "در صورت اجازهٔ سازمان، محتوای شخصی با منطقهٔ زمانی دستگاه نمایش داده می‌شود.",
     },
     "localization.formatLocale": {
       label: "منطقهٔ قالب‌بندی",
       description:
-        "قواعد نمایش اعداد، تاریخ‌ها و مقدارهای دیگر. تا وقتی منطقه‌ای انتخاب نشده، از زبان رابط هر شخص پیروی می‌کند.",
+        "قواعد نمایش اعداد، تاریخ‌ها و سایر مقادیر. در صورت انتخاب نشدن، از زبان رابط کاربری هر شخص پیروی می‌کند.",
     },
     "localization.timeZone": {
       label: "منطقهٔ زمانی",

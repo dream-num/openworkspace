@@ -52,7 +52,7 @@ export default {
   "organization.csv.roleUnknown": "Ruolo dell’organizzazione «{name}» sconosciuto.",
   "organization.csv.rows": "Il CSV contiene {rows} righe e supera il limite di {limit} per importazione.",
   "organization.csv.scim": "L’albero dei reparti è gestito dal provisioning SCIM.",
-  "organization.csv.self": "Un membro non può essere responsabile di sé.",
+  "organization.csv.self": "Un membro non può essere il proprio responsabile.",
   "organization.csv.size": "Il contenuto del CSV supera la dimensione massima di {limit} byte.",
   "organization.csv.state": "Stato «{state}» non valido. Usa active o suspended.",
   "organization.csv.title": "qualifica: {value}",
@@ -103,7 +103,8 @@ export default {
     "Riga {row}: non puoi assegnare reparti secondari a «{member}» senza un reparto principale.",
   "organization.departmentCsv.profile":
     "Riga {row}: l’aggiornamento del profilo di «{member}» non rientra nei reparti che ti sono stati delegati.",
-  "organization.departmentCsv.refused": "Importazione CSV rifiutata. Errori di convalida: {count}. {first}",
+  "organization.departmentCsv.refused":
+    "Importazione CSV rifiutata con {count, plural, one {# errore di convalida} other {# errori di convalida}}. {first}",
   "organization.departmentCsv.remove":
     "Riga {row}: gli amministratori di reparto non possono rimuovere un membro da tutti i reparti.",
   "organization.departmentCsv.removeSecondary":
@@ -116,7 +117,7 @@ export default {
   "organization.departmentCsv.scim": "L’albero dei reparti è gestito dal provisioning SCIM.",
   "organization.departmentCsv.secondary":
     "Riga {row}: il reparto secondario «{path}» coincide con quello principale ed è stato ignorato.",
-  "organization.departmentCsv.self": "Riga {row}: «{member}» non può essere responsabile di sé.",
+  "organization.departmentCsv.self": "Riga {row}: «{member}» non può essere il proprio responsabile.",
   "organization.departmentCsv.size": "I dati CSV superano la dimensione massima consentita di {limit} byte.",
   "organization.departmentCsv.skipped":
     "La riga {row} è stata ignorata perché non contiene né un percorso di reparto né un identificativo del membro.",

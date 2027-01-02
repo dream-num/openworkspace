@@ -3,8 +3,9 @@ export default {
   "organization.admin.privilege.chat.push.manage.description":
     "Wybierz, kogo może powiadamiać każde konto usługi. Właściciele grup zarządzają wysyłaniem wiadomości do swoich rozmów.",
   "organization.trial.domain": "Sprawdź domenę zewnętrzną",
-  "organization.trial.summary": "Zaufani partnerzy {count} · Potwierdzone domeny {own}",
-  "organization.trial.hint": "Test tylko tej reguły. Pozostałe zasady i dostęp pozostają. Bez wysyłki i liczenia osób.",
+  "organization.trial.summary": "Zaufani partnerzy: {count} · Potwierdzone domeny: {own}",
+  "organization.trial.hint":
+    "Testowana jest tylko ta reguła domeny. Pozostałe zasady i obecny dostęp pozostają bez zmian, bez wysyłania zaproszeń i zliczania osób.",
   "organization.trial.open": "Bez ograniczeń domeny",
   "organization.trial.blocked": "Blokada · brak dopasowania",
   "organization.trial.verified": "Dozwolone · domena potwierdzona",
@@ -19,37 +20,42 @@ export default {
   "organization.trial.invalid": "Podaj dokładną domenę bez symboli wieloznacznych ani adresu e-mail.",
   "organization.share.entry": "Udostępnij demo",
   "organization.share.title": "Udostępnij konta demonstracyjne",
-  "organization.share.people": "Liczba członków: {count}",
+  "organization.share.people": "Przykładowi członkowie: {count}",
   "organization.share.scope":
-    "Wyślij prywatnie zaufanej osobie. Przez 24 godziny uzyska dostęp jako członek {organization}, w tym do wspólnych rozmów i plików. Po włączeniu telefonii można dzwonić tylko na numery wewnętrzne organizacji.",
-  "organization.share.searchExtension": "Szukaj według nazwiska, stanowiska, działu lub numeru wewnętrznego",
-  "organization.share.search": "Wyszukaj imię, stanowisko lub dział",
-  "organization.share.noMatch": "Nie znaleziono kont.",
+    "Wyślij link logowania, nazwę użytkownika i hasło tymczasowe zaufanej osobie. Przez 24 godziny będzie mieć dostęp do organizacji {organization} jako jej członek, w tym do wspólnych rozmów i plików. Jeśli telefonia jest włączona, może dzwonić na numery wewnętrzne w organizacji (połączenia zewnętrzne są niedostępne).",
+  "organization.share.searchExtension": "Szukaj według imienia i nazwiska, stanowiska, działu lub numeru wewnętrznego",
+  "organization.share.search": "Szukaj według imienia i nazwiska, stanowiska lub działu",
+  "organization.share.noMatch": "Brak pasujących kont demonstracyjnych.",
   "organization.share.copy": "Kopiuj dane logowania",
   "organization.share.copyHint": "Kopiuj link, login i hasło tymczasowe dla {name}.",
   "organization.share.again": "Kopiuj ponownie",
   "organization.share.copyAs": "Kopiuj dane logowania dla {name}",
-  "organization.share.copiedFor": "Skopiowano dane dla {name}. Wyślij je prywatnie.",
-  "organization.share.manualFor": "Zaznacz i skopiuj dane dla {name}",
-  "organization.share.calls": "Twój numer wewnętrzny to {number}. Po zalogowaniu otwórz połączenia pod adresem {link}.",
+  "organization.share.copiedFor":
+    "Skopiowano dane logowania dla {name}. Wyślij je prywatnie – odbiorca otworzy link i wpisze hasło tymczasowe.",
+  "organization.share.manualFor": "Zaznacz i skopiuj dane logowania dla {name}",
+  "organization.share.calls": "Twój numer wewnętrzny to {number}. Po zalogowaniu otwórz Połączenia pod adresem {link}.",
   "organization.share.details":
-    "{organization} · {name}\nLogowanie {link}\nLogin {username}\nHasło tymczasowe {password}\nDostęp do {date}",
+    "{organization} · {name}\nLogowanie: {link}\nLogin: {username}\nHasło tymczasowe: {password}\nDostęp do: {date}",
   "organization.share.showDetails": "Pokaż dane logowania",
   "organization.share.hideDetails": "Ukryj dane logowania",
-  "organization.share.replace": "Hasło pojawia się raz. Przed ponownym udostępnieniem cofnij dostęp.",
+  "organization.share.replace":
+    "Hasło jest widoczne tylko w momencie utworzenia. Aby ponownie udostępnić aktywne konto, najpierw cofnij dostęp.",
   "organization.share.revokeFor": "Cofnij dostęp dla {name}",
-  "organization.share.confirmMember": "Wylogować {name} i unieważnić hasło? Wyniki pracy pozostaną.",
+  "organization.share.confirmMember":
+    "Wylogować {name} i unieważnić to hasło? Efekty pracy pozostaną w organizacji. Później możesz wygenerować nowe hasło.",
   "organization.share.revokedFor": "Cofnięto dostęp dla {name}.",
   "organization.share.revokeMember": "Cofnij dostęp",
   "organization.share.expires": "Dostęp do {date}",
   "organization.share.close": "Zamknij",
-  "organization.share.failure": "Aktualizacja nie powiodła się. Otwórz okno ponownie.",
-  "organization.share.conflict": "Najpierw unieważnij obecne hasło.",
-  "organization.share.denied": "Ta osoba nie może otrzymać hasła tymczasowego.",
-  "organization.share.local": "Adres działa tylko na tym urządzeniu. Użyj adresu dostępnego dla innych.",
+  "organization.share.failure":
+    "Nie udało się zaktualizować danych logowania. Otwórz okno ponownie i spróbuj jeszcze raz.",
+  "organization.share.conflict": "To konto ma już hasło. Otwórz okno ponownie i cofnij dostęp, aby wygenerować nowe.",
+  "organization.share.denied": "Ten członek lub zasady logowania organizacji nie zezwalają na hasło tymczasowe.",
+  "organization.share.local":
+    "Ten adres działa tylko na tym urządzeniu. Aby udostępniać konta innym, użyj adresu dostępnego dla nich.",
   "organization.share.hide": "Nie pokazuj ponownie",
-  "organization.share.recover": "Konta można udostępnić w pakietach startowych konsoli administratora.",
-  "organization.share.minimize": "Skrót pozostanie u góry po prawej stronie pulpitu.",
+  "organization.share.recover": "Nadal możesz udostępniać konta w sekcji Administracja › Konto › Pakiety startowe.",
+  "organization.share.minimize": "Zamknij, aby zachować skrót w prawym górnym rogu Pulpitu roboczego.",
   "organization.seats.unlimited": "Aktywni członkowie: {active, number} · Bez limitu",
   "organization.seats.enable": "Ogranicz liczbę członków",
   "organization.admin.privilegeModule.rtc": "Połączenia w czasie rzeczywistym",
@@ -101,7 +107,7 @@ export default {
   "organization.adminroles.selectMatches": "Wybierz pasujące uprawnienia w sekcji „{name}”",
   "organization.adminroles.selectAll": "Wybierz wszystkie uprawnienia w sekcji „{name}”",
   "organization.departments.spaceRoles": "Przypisz właściciela i menedżerów pokoju",
-  "organization.accessReview.action.comment": "Komentowanie",
+  "organization.accessReview.action.comment": "Komentuj",
   "organization.accessReview.action.copy": "Kopiuj treść",
   "organization.accessReview.action.create_child": "Twórz elementy",
   "organization.accessReview.action.delete": "Usuń trwale",
@@ -114,7 +120,7 @@ export default {
   "organization.accessReview.action.move": "Przenieś",
   "organization.accessReview.action.print": "Drukuj",
   "organization.accessReview.action.protect": "Chroń treść",
-  "organization.accessReview.action.read": "Wyświetlanie",
+  "organization.accessReview.action.read": "Wyświetl",
   "organization.accessReview.action.read_history": "Wyświetl historię wersji",
   "organization.accessReview.action.restore": "Przywróć",
   "organization.accessReview.action.restore_version": "Przywróć wersję",
@@ -122,7 +128,7 @@ export default {
   "organization.accessReview.action.trash": "Przenieś do kosza",
   "organization.accessReview.actions": "Wyświetl działania",
   "organization.accessReview.adminRoleCount":
-    "{count, plural, one {# rola administratora} few {# role administratora} other {# ról administratora}}",
+    "{count, plural, one {# rola administratora} few {# role administratora} many {# ról administratora} other {# roli administratora}}",
   "organization.accessReview.adminRolesHeading": "Role administratora",
   "organization.accessReview.byResource": "Według zasobu",
   "organization.accessReview.choosePerson": "Wybierz członka…",
@@ -135,14 +141,14 @@ export default {
   "organization.accessReview.explanation": "Powód przyznania dostępu",
   "organization.accessReview.explicit":
     "Sprawdź, kto ma dostęp do zasobu, jak każda osoba go uzyskała i co jest publiczne.",
-  "organization.accessReview.exportCsv": "Eksportuj CSV",
+  "organization.accessReview.exportCsv": "Eksportuj do CSV",
   "organization.accessReview.exportJson": "Eksportuj do JSON",
   "organization.accessReview.filterResourceType": "Filtr typu zasobu (opcjonalnie)",
   "organization.accessReview.filterResourceTypePlaceholder": "Wszystkie typy zasobów",
   "organization.accessReview.finalRole": "Rzeczywisty dostęp",
   "organization.accessReview.freeBusy": "Tylko stan wolny/zajęty",
   "organization.accessReview.grantCount":
-    "{count, plural, one {# uprawnienie do zasobu} few {# uprawnienia do zasobów} other {# uprawnień do zasobów}}",
+    "{count, plural, one {# uprawnienie do zasobu} few {# uprawnienia do zasobów} many {# uprawnień do zasobów} other {# uprawnienia do zasobu}}",
   "organization.accessReview.grantOnly": "Tylko zapis nadania",
   "organization.accessReview.grantsHeading": "Zasoby udostępnione temu podmiotowi",
   "organization.accessReview.individual": "Nadanie indywidualne",
@@ -177,12 +183,12 @@ export default {
   "organization.accessReview.owner": "Właściciel",
   "organization.accessReview.partInside": "w",
   "organization.accessReview.peopleCount":
-    "{count, plural, one {# aktywna osoba} few {# aktywne osoby} other {# aktywnych osób}}",
+    "{count, plural, one {# aktywna osoba} few {# aktywne osoby} many {# aktywnych osób} other {# aktywnej osoby}}",
   "organization.accessReview.peopleHeading": "Osoby uzyskujące dostęp",
   "organization.accessReview.protected": "Do wyświetlenia treści wymagana jest zatwierdzona przeglądarka",
   "organization.accessReview.resource": "Zasób",
   "organization.accessReview.resourceCount":
-    "{count, plural, one {# dostępny zasób} few {# dostępne zasoby} other {# dostępnych zasobów}}",
+    "{count, plural, one {# dostępny zasób} few {# dostępne zasoby} many {# dostępnych zasobów} other {# dostępnego zasobu}}",
   "organization.accessReview.resourcesHeading": "Dostępne zasoby we wszystkich aplikacjach",
   "organization.accessReview.scope": "Zakres",
   "organization.accessReview.selectPerson": "Osoba",
@@ -249,16 +255,16 @@ export default {
   "organization.account.title": "Ustawienia konta",
   "organization.actions": "Działania",
   "organization.activation.batchLead":
-    "Wygeneruj jednorazowe 8-znakowe kody aktywacyjne i bezpośrednie linki dla {count, plural, one {# członka, który nie aktywował konta} other {# członków, którzy nie aktywowali kont}}.",
+    "Wygeneruj jednorazowe 8-znakowe kody aktywacyjne i bezpośrednie linki dla {count, plural, one {# członka, który nie aktywował konta} few {# członków, którzy nie aktywowali kont} many {# członków, którzy nie aktywowali kont} other {# członka, który nie aktywował konta}}.",
   "organization.activation.batchTitle": "Wygeneruj kody aktywacyjne",
   "organization.activation.copyMessageBody":
-    "Twoje konto w organizacji „{organization}” ({email}) jest gotowe w Open Workspace.\n\nAktywuj je za pomocą jednorazowego linku (ważny do {expires}):\n{link}\n\nMożesz też wybrać „Aktywuj nowe konto” na stronie logowania, a następnie wpisać adres e-mail i kod: {code}",
+    "Twoje konto w organizacji „{organization}” ({email}) jest gotowe w Open Workspace.\n\nAktywuj je za pomocą jednorazowego linku (ważnego do {expires}):\n{link}\n\nMożesz też wybrać „Aktywuj nowe konto” na stronie logowania, a następnie wpisać adres e-mail i kod: {code}",
   "organization.activation.emailFailed":
-    "Nie udało się wysłać {count, plural, one {# e-maila aktywacyjnego} other {# e-maili aktywacyjnych}}. Przekaż każdemu członkowi bezpośrednio jego dane aktywacyjne widoczne poniżej.",
+    "Nie udało się wysłać {count, plural, one {# e-maila aktywacyjnego} few {# e-maili aktywacyjnych} many {# e-maili aktywacyjnych} other {# e-maila aktywacyjnego}}. Przekaż każdemu członkowi bezpośrednio jego dane aktywacyjne widoczne poniżej.",
   "organization.activation.emailPartial":
     "Wysłane e-maile aktywacyjne: {sent, number}. Nieudane doręczenia: {failed, number}. Przekaż odpowiednim członkom bezpośrednio ich kody lub linki z poniższej listy.",
   "organization.activation.emailSentCount":
-    "{count, plural, one {Wysłano e-mail aktywacyjny do # członka.} other {Wysłano e-maile aktywacyjne do # członków.}}",
+    "{count, plural, one {Wysłano e-mail aktywacyjny do # członka.} few {Wysłano e-maile aktywacyjne do # członków.} many {Wysłano e-maile aktywacyjne do # członków.} other {Wysłano e-mail aktywacyjny do # członka.}}",
   "organization.activation.emailSentOne": "Wysłano e-mail aktywacyjny na adres {email}.",
   "organization.activation.emailUnconfigured":
     "Poczta wychodząca nie jest skonfigurowana. Przekaż kod lub link bezpośrednio albo skonfiguruj wysyłanie poczty.",
@@ -266,22 +272,23 @@ export default {
   "organization.activation.existingHiddenHint":
     "Kody nigdy nie są zapisywane w postaci jawnej. Cofnij nieużyty kod lub wygeneruj nowy poniżej.",
   "organization.activation.existingPending":
-    "{count, plural, one {# oczekujący kod aktywacyjny} few {# oczekujące kody aktywacyjne} other {# oczekujących kodów aktywacyjnych}}",
+    "{count, plural, one {# oczekujący kod aktywacyjny} few {# oczekujące kody aktywacyjne} many {# oczekujących kodów aktywacyjnych} other {# oczekującego kodu aktywacyjnego}}",
   "organization.activation.expiresMeta": "Ważny do {date}.",
   "organization.activation.expiry.24h": "24 godziny",
   "organization.activation.expiry.30d": "30 dni",
   "organization.activation.expiry.72h": "72 godziny (zalecane)",
   "organization.activation.expiry.7d": "7 dni",
   "organization.activation.expiryLabel": "Okres ważności linku i kodu aktywacyjnego",
-  "organization.activation.generateForCount": "Wygeneruj dla {count, plural, one {# członka} other {# członków}}",
+  "organization.activation.generateForCount":
+    "Wygeneruj dla {count, plural, one {# członka} few {# członków} many {# członków} other {# członka}}",
   "organization.activation.generateOne": "Wygeneruj kod aktywacyjny",
   "organization.activation.includeAlreadyIssued":
-    "Zastąp też oczekujące kody dla {count, plural, one {# członka} other {# członków}}",
+    "Zastąp też oczekujące kody dla {count, plural, one {# członka} few {# członków} many {# członków} other {# członka}}",
   "organization.activation.mailNotReadyHint":
     "Skonfiguruj pocztę wychodzącą, aby automatycznie wysyłać e-maile aktywacyjne.",
   "organization.activation.permanent": "Skonfiguruj stały dostęp",
   "organization.activation.permanentHint":
-    "Wpisz adres e-mail pracownika i wyślij mu prywatnie link aktywacyjny. Po ustawieniu hasła lub klucza dostępu dostęp tymczasowy wygasa, a konto pozostaje po usunięciu szablonu.",
+    "Wpisz adres e-mail pracownika i wyślij mu prywatnie link aktywacyjny. Gdy pracownik ustawi hasło lub klucz dostępu, tymczasowy dostęp wygaśnie, a konto pozostanie nawet po usunięciu szablonu.",
   "organization.activation.memberLead":
     "Wygeneruj jednorazowy 8-znakowy kod aktywacyjny i bezpośredni link, aby umożliwić temu członkowi ustawienie klucza dostępu lub hasła.",
   "organization.activation.memberTitle": "Kod aktywacyjny dla {name}",
@@ -322,13 +329,13 @@ export default {
     "Tworzy, monitoruje, anuluje i usuwa eksporty danych organizacji oraz zarządza ich ustawieniami.",
   "organization.admin.privilege.admin.export.manage.name": "Eksport danych organizacji",
   "organization.admin.privilege.admin.incidents.manage.description":
-    "Sprawdza, kojarzy, diagnozuje, naprawia i zamyka incydenty operacyjne oraz uruchamia codzienne kontrole AIOps.",
+    "Sprawdza, koreluje, diagnozuje, naprawia i zamyka incydenty operacyjne oraz uruchamia codzienne kontrole AIOps.",
   "organization.admin.privilege.admin.incidents.manage.name": "Incydenty operacyjne i codzienna kontrola",
   "organization.admin.privilege.admin.indexing.manage.description":
     "Określa, które moduły i miejsca obszaru roboczego indeksować na potrzeby wyszukiwania i bazy wiedzy.",
   "organization.admin.privilege.admin.indexing.manage.name": "Indeksowanie wyszukiwania i wiedzy",
   "organization.admin.privilege.admin.interface.manage.description":
-    "Przegląda i aktualizuje pakiet układu interfejsu i domyślną paletę kolorów organizacji.",
+    "Przegląda i aktualizuje pakiet układu interfejsu oraz domyślną paletę kolorów organizacji.",
   "organization.admin.privilege.admin.interface.manage.name": "Pakiet interfejsu obszaru roboczego",
   "organization.admin.privilege.admin.monitoring.read.description":
     "Odczytuje informacje o kondycji wdrożenia i stanie monitorowania.",
@@ -337,7 +344,7 @@ export default {
     "Zarządza ustawieniami projektów i zasadami obszaru roboczego.",
   "organization.admin.privilege.admin.projects.manage.name": "Konfiguracja projektów",
   "organization.admin.privilege.admin.reports.read.description":
-    "Przegląda raporty o wdrożeniu, aktywności i trendach w całej organizacji lub przydzielonych działach.",
+    "Przegląda raporty o wykorzystaniu, aktywności i trendach w całej organizacji lub przydzielonych działach.",
   "organization.admin.privilege.admin.reports.read.name": "Raporty i analizy administracyjne",
   "organization.admin.privilege.admin.retention.manage.description":
     "Konfiguruje reguły przechowywania danych, sprawdza ich stan i nakłada lub uchyla prawne nakazy zachowania danych.",
@@ -349,7 +356,7 @@ export default {
     "Sprawdza wskaźniki stanu zabezpieczeń, ocenia i wyświetla alerty bezpieczeństwa oraz nadaje im priorytety.",
   "organization.admin.privilege.admin.security.manage.name": "Alerty i stan zabezpieczeń",
   "organization.admin.privilege.admin.settings.manage.description":
-    "Wyświetla, przegląda w podglądzie i aktualizuje ustawienia zasad organizacji, działów i grup oraz kolejność wyjątków grupowych.",
+    "Wyświetla, sprawdza w podglądzie i aktualizuje ustawienia zasad organizacji, działów i grup oraz kolejność wyjątków grupowych.",
   "organization.admin.privilege.admin.settings.manage.name": "Ustawienia organizacji i wyjątki od zasad",
   "organization.admin.privilege.admin.setup.manage.description":
     "Sprawdza, odracza, pomija i ponownie otwiera kroki konfiguracji obszaru roboczego.",
@@ -407,7 +414,7 @@ export default {
     "Tworzy, edytuje i usuwa zewnętrzne kontakty katalogu udostępnione całej organizacji.",
   "organization.admin.privilege.contacts.external.manage.name": "Udostępnione kontakty zewnętrzne",
   "organization.admin.privilege.copilot.agents.manage.description":
-    "Sprawdza agentów obszaru roboczego organizacji, kończy ich konfigurację, przegląda alerty o wstrzyknięciu poleceń i zarządza ustawieniami Copilot.",
+    "Sprawdza agentów obszaru roboczego organizacji, kończy ich konfigurację, przegląda alerty o wstrzyknięciu poleceń i zarządza ustawieniami Copilota.",
   "organization.admin.privilege.copilot.agents.manage.name": "Zarządzanie agentami obszaru roboczego",
   "organization.admin.privilege.copilot.skills.manage.description":
     "Publikuje umiejętności agentów dla całej organizacji i wycofuje ich publikację.",
@@ -441,13 +448,13 @@ export default {
     "Sprawdza i konfiguruje licencję na współpracę w Univer Pro na poziomie wdrożenia.",
   "organization.admin.privilege.exchange.license.manage.name": "Licencja Office dla wdrożenia",
   "organization.admin.privilege.forms.policy.manage.description":
-    "Konfiguruje zasady formularzy dla organizacji, działów i grup, w tym publiczną publikację, anonimowe odpowiedzi, przesyłanie z zewnątrz, limity rozmiaru plików i przechowywanie odpowiedzi.",
+    "Konfiguruje zasady formularzy dla organizacji, działów i grup, w tym publiczne udostępnianie, anonimowe odpowiedzi, przesyłanie z zewnątrz, limity rozmiaru plików i przechowywanie odpowiedzi.",
   "organization.admin.privilege.forms.policy.manage.name": "Nadzór nad formularzami i zasady",
   "organization.admin.privilege.groups.department.description":
     "Zarządza ustawieniami i członkostwem grup działów w zakresie niezablokowanym przez dział IT.",
   "organization.admin.privilege.groups.department.name": "Zarządzanie grupami działów",
   "organization.admin.privilege.identity.activations.manage.description":
-    "Wydaje, wyświetla i unieważnia jednorazowe kody i linki aktywacyjne kont przy zbiorowym wdrażaniu pracowników.",
+    "Wydaje, wyświetla i unieważnia jednorazowe kody i linki aktywacyjne kont przy zbiorczym wdrażaniu pracowników.",
   "organization.admin.privilege.identity.activations.manage.name": "Kody aktywacyjne kont",
   "organization.admin.privilege.identity.apps.manage.description":
     "Zarządza zarejestrowanymi aplikacjami, zasadami klientów OAuth, uprawnieniami użytkowników, instalacjami platform czatu, celami, harmonogramami i ustawieniami tożsamości.",
@@ -462,7 +469,7 @@ export default {
     "Wyświetla i kończy aktywne sesje członków całej organizacji lub osób niebędących administratorami w przydzielonych działach.",
   "organization.admin.privilege.identity.sessions.manage.name": "Kontrola sesji użytkowników",
   "organization.admin.privilege.identity.sharedagents.manage.description":
-    "Tworzy współdzielonych agentów i zarządza nimi oraz ich opiekunami w przydzielonych jednostkach bez dostępu do danych uwierzytelniających.",
+    "Tworzy współdzielonych agentów i zarządza nimi oraz ich opiekunami w przydzielonych działach bez dostępu do danych uwierzytelniających.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Współdzieleni agenci",
   "organization.admin.privilege.identity.sso.manage.description":
     "Tworzy, edytuje i usuwa dostawców tożsamości SSO i aplikacje usług IdP organizacji oraz rotuje ich dane uwierzytelniające.",
@@ -483,7 +490,7 @@ export default {
     "Tworzy skrzynki pocztowe, zarządza aliasami, skrzynkami współdzielonymi, powiązaniami kont i przechowywaniem oraz odłącza połączone konta.",
   "organization.admin.privilege.mail.mailboxes.manage.name": "Skrzynki pocztowe, aliasy i skrzynki współdzielone",
   "organization.admin.privilege.mail.policy.manage.description":
-    "Zarządza bramami poczty, regułami organizacji, kontrolą dostarczalności, zasadami dostępu, bezpieczeństwa i poczty zewnętrznej, wyszukiwaniem dostaw i ustawieniami poczty przychodzącej.",
+    "Zarządza bramami poczty, regułami organizacji, kontrolą dostarczalności, zasadami dostępu, bezpieczeństwa i poczty zewnętrznej, wyszukiwaniem doręczeń i ustawieniami poczty przychodzącej.",
   "organization.admin.privilege.mail.policy.manage.name": "Zasady, routing i dostarczalność poczty",
   "organization.admin.privilege.models.assets.manage.description":
     "Rejestruje wytrenowane modele specjalistyczne i adaptery organizacji, weryfikuje ich licencje, promuje, eksportuje i wycofuje te zasoby.",
@@ -519,7 +526,7 @@ export default {
     "Sprawdza łączność z bramą mobilnych powiadomień push na poziomie wdrożenia.",
   "organization.admin.privilege.notifications.gateway.read.name": "Diagnostyka bramy powiadomień push",
   "organization.admin.privilege.office.library.manage.description":
-    "Dba o typy szablonów i szablony w przypisanych działach lub w całej organizacji.",
+    "Utrzymuje typy szablonów i szablony w przypisanych działach lub w całej organizacji.",
   "organization.admin.privilege.office.library.manage.name": "Biblioteka szablonów",
   "organization.admin.privilege.office.templates.manage.description":
     "Publikuje, edytuje i usuwa szablony Office organizacji oraz ustawia domyślną identyfikację wizualną Office.",
@@ -531,13 +538,13 @@ export default {
     "Zarządza ustawieniami organizacji, pakietami startowymi obszaru roboczego, limitami miejsc, zweryfikowanymi domenami, atrybutami niestandardowymi i ustawieniami katalogu.",
   "organization.admin.privilege.organization.directory.manage.name": "Profil, domeny i katalog organizacji",
   "organization.admin.privilege.organization.groups.manage.description":
-    "Tworzy, edytuje, usuwa, przegląda na podglądzie i obsługuje wszystkie grupy standardowe i dynamiczne organizacji, ich członków oraz wstępnie zdefiniowanych odbiorców docelowych udostępniania.",
+    "Tworzy, edytuje, usuwa, sprawdza w podglądzie i obsługuje wszystkie grupy standardowe i dynamiczne organizacji, ich członków oraz wstępnie zdefiniowanych odbiorców docelowych udostępniania.",
   "organization.admin.privilege.organization.groups.manage.name": "Grupy i odbiorcy docelowi organizacji",
   "organization.admin.privilege.organization.privacy.manage.description":
     "Sprawdza i ustawia zasady prywatności całej organizacji, takie jak minimalny rozmiar grupy w panelach i raportach kadrowych.",
   "organization.admin.privilege.organization.privacy.manage.name": "Progi prywatności organizacji",
   "organization.admin.privilege.organization.roles.manage.description":
-    "Tworzy i zarządza rolami funkcyjnymi, limitami zatwierdzeń, osobami pełniącymi role w działach, importami CSV i regułami konfliktów rozdziału obowiązków.",
+    "Tworzy role funkcyjne oraz zarządza nimi, limitami zatwierdzeń, osobami pełniącymi role w działach, importami CSV i regułami konfliktów rozdziału obowiązków.",
   "organization.admin.privilege.organization.roles.manage.name":
     "Role funkcyjne organizacji i rozdział obowiązków (SoD)",
   "organization.admin.privilege.organization.trusteddomains.manage.description":
@@ -559,13 +566,13 @@ export default {
     "Konfiguruje regiony danych, wyjątki od zasad lokalizacji danych w działach i migracje organizacji między regionami.",
   "organization.admin.privilege.region.residency.manage.name": "Regiony danych i migracje",
   "organization.admin.privilege.reports.read.description":
-    "Odczytuje dzienniki audytu oraz raporty wdrożenia i aktywności członków przypisanych działów.",
+    "Odczytuje dzienniki audytu oraz raporty wykorzystania i aktywności członków przypisanych działów.",
   "organization.admin.privilege.reports.read.name": "Audyt i raporty działów",
   "organization.admin.privilege.rtc.deployment.manage.description":
     "Sprawdza i konfiguruje przekaźnik RTC i serwery TURN na poziomie wdrożenia.",
   "organization.admin.privilege.rtc.deployment.manage.name": "Wdrożenie RTC i TURN",
   "organization.admin.privilege.settings.department.description":
-    "Odczytuje, podgląda i zmienia odblokowane ustawienia przypisanych działów.",
+    "Odczytuje, sprawdza w podglądzie i zmienia odblokowane ustawienia przypisanych działów.",
   "organization.admin.privilege.settings.department.name": "Odblokowane ustawienia działów",
   "organization.admin.privilege.sites.home.manage.description":
     "Wybiera stronę główną firmy i konfiguruje odbiorców, nawigację, wydawców oraz ustawienia Witryn.",
@@ -601,13 +608,13 @@ export default {
   "organization.admin.privilegeModule.sites": "Witryny",
   "organization.admin.privilegeModule.workspace": "Obszar roboczy",
   "organization.admin.role.audit_reader.description":
-    "Przegląda i eksportuje dzienniki audytu, trendy, raporty o wdrażaniu aplikacji i aktywności oraz zdarzenia obszaru roboczego bez zmieniania konfiguracji.",
+    "Przegląda i eksportuje dzienniki audytu, trendy, raporty o wykorzystaniu aplikacji i aktywności oraz zdarzenia obszaru roboczego bez zmieniania konfiguracji.",
   "organization.admin.role.audit_reader.name": "Czytelnik dzienników audytu",
   "organization.admin.role.department_admin.description":
-    "Delegowane zarządzanie działem obejmuje dziewięć uprawnień BP51 ograniczanych do działu i prawa do podejmowania decyzji w dziale.",
+    "Zarządza dziewięcioma delegowanymi uprawnieniami w przypisanym dziale oraz prawami do podejmowania decyzji w tym dziale.",
   "organization.admin.role.department_admin.name": "Administrator działu",
   "organization.admin.role.groups.description":
-    "Tworzy, edytuje, usuwa i zarządza grupami organizacji, członkostwem oraz gotowymi grupami odbiorców udostępnianych treści.",
+    "Tworzy, edytuje i usuwa grupy organizacji oraz zarządza nimi, członkostwem i gotowymi grupami odbiorców udostępnianych treści.",
   "organization.admin.role.groups.name": "Zarządzanie grupami",
   "organization.admin.role.help_desk.description":
     "Pomaga członkom zarządzać aktywnymi sesjami, odzyskać dostęp i aktualizować profile.",
@@ -630,11 +637,11 @@ export default {
     "Przypisz osobom lub grupom wstępnie zdefiniowane lub niestandardowe role administratora dla całej organizacji lub określonych działów.",
   "organization.adminroles.assignments.none": "Nie przypisano jeszcze ról administratora z określonym zakresem.",
   "organization.adminroles.assignments.revokeLead":
-    "Usunięte zostanie tylko to przypisanie. Inne uprawnienia pozostaną aktywne. Zmiana zostanie zapisana w dzienniku kontroli.",
+    "Usunięte zostanie tylko to przypisanie. Inne uprawnienia pozostaną aktywne. Zmiana zostanie zapisana w dzienniku audytu.",
   "organization.adminroles.assignments.revokeTitle": "Cofnąć przypisanie roli dla {name}?",
   "organization.adminroles.assignments.title": "Przypisania ról administratora",
   "organization.adminroles.create": "Utwórz rolę niestandardową",
-  "organization.adminroles.customBadge": "Niestandardowe",
+  "organization.adminroles.customBadge": "Niestandardowa",
   "organization.adminroles.delete": "Usuń",
   "organization.adminroles.deleteLead":
     "Usunięcie tej roli niestandardowej natychmiast usuwa wszystkie jej przypisania.",
@@ -657,7 +664,7 @@ export default {
   "organization.adminroles.scopeOrgOrDept": "Organizacja lub dział",
   "organization.adminroles.selectedPrivileges": "Uprawnienia (wybrano: {count, number})",
   "organization.adminroles.specificDepartment": "Określony dział",
-  "organization.adminroles.title": "Lista ról administratora",
+  "organization.adminroles.title": "Role administratora",
   "organization.adminscopes.andBelow": "i poddziały",
   "organization.adminscopes.assign": "Przypisz administratora działu",
   "organization.adminscopes.chooseDepartment": "Wybierz dział",
@@ -680,7 +687,7 @@ export default {
     "Zarządzaj współdzielonymi agentami (bez danych logowania)",
   "organization.adminscopes.priv.people.manage": "Zarządzaj osobami",
   "organization.adminscopes.priv.projects.policies.draft": "Twórz wersje robocze zasad działu (bez publikowania)",
-  "organization.adminscopes.priv.reports.read": "Audyt i raporty w zakresie",
+  "organization.adminscopes.priv.reports.read": "Audyt i raporty w przypisanym zakresie",
   "organization.adminscopes.priv.settings.department": "Zasady działu",
   "organization.adminscopes.privileges": "Delegowane uprawnienia",
   "organization.adminscopes.revoke": "Cofnij",
@@ -706,7 +713,7 @@ export default {
   "organization.audiences.recommendPreset": "Pokazuj jako zalecaną opcję w oknach udostępniania",
   "organization.audiences.selectDepartments": "Działy",
   "organization.audiences.selectGroups": "Grupy",
-  "organization.audiences.title": "Odbiorcy docelowi",
+  "organization.audiences.title": "Grupy odbiorców",
   "organization.cancel": "Anuluj",
   "organization.create": "Utwórz",
   "organization.csv.action.create": "Utwórz",
@@ -722,11 +729,11 @@ export default {
   "organization.csv.activation.copyCode": "Kopiuj kod",
   "organization.csv.activation.copyError": "Nie udało się skopiować do schowka.",
   "organization.csv.activation.copyLink": "Kopiuj link",
-  "organization.csv.activation.downloadCsv": "Pobierz CSV z jednorazowymi danymi do rozdania",
+  "organization.csv.activation.downloadCsv": "Pobierz plik CSV do jednorazowej dystrybucji",
   "organization.csv.activation.generateButton": "Wygeneruj jednorazowe linki i kody aktywacyjne",
   "organization.csv.activation.generating": "Generowanie…",
   "organization.csv.activation.lead":
-    "Wygeneruj jednorazowe linki aktywacyjne i 8-znakowe kody dla {count, plural, one {# nowego członka} other {# nowych członków}}.",
+    "Wygeneruj jednorazowe linki aktywacyjne i 8-znakowe kody dla {count, plural, one {# nowego członka} few {# nowych członków} many {# nowych członków} other {# nowych członków}}.",
   "organization.csv.activation.manageInUsersHint":
     "Kody aktywacyjne możesz później ponownie wydać lub unieważnić na stronie „Użytkownicy”.",
   "organization.csv.activation.openUsers": "Organizacja i członkowie › Użytkownicy",
@@ -736,10 +743,11 @@ export default {
   "organization.csv.activation.sendEmail": "Automatycznie wysyłaj e-maile aktywacyjne (jeśli skonfigurowano pocztę)",
   "organization.csv.activation.title": "Aktywuj nowo zaimportowanych członków",
   "organization.csv.adminOnly": "Tylko administratorzy organizacji mogą wykonać zbiorczy import CSV.",
-  "organization.csv.appliedHeading": "Zastosowano import",
+  "organization.csv.appliedHeading": "Zastosowano zmiany z importu",
   "organization.csv.appliedSummary":
-    "Przetworzone wiersze: {total, number}. Utworzono: {created, number}. Zaktualizowano: {updated, number}. Zawieszono: {suspended, number}. Aktywowano ponownie: {reactivated, number}. Błędy: {errors, number}.",
-  "organization.csv.applyButton": "Zastosuj {count, plural, one {# zmianę} few {# zmiany} other {# zmian}}",
+    "Przetworzono {total, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wierszy}}. Utworzono: {created, number}, zaktualizowano: {updated, number}, zawieszono: {suspended, number}, aktywowano ponownie: {reactivated, number}; {errors, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędów}}.",
+  "organization.csv.applyButton":
+    "Zastosuj {count, plural, one {# zmianę} few {# zmiany} many {# zmian} other {# zmian}}",
   "organization.csv.backToUsers": "Wróć do użytkowników",
   "organization.csv.colAction": "Działanie",
   "organization.csv.colDetails": "Zmiany / błąd",
@@ -758,7 +766,7 @@ export default {
   "organization.csv.previewButton": "Podgląd importu (próba)",
   "organization.csv.previewHeading": "Podgląd próbnego importu",
   "organization.csv.previewSummary":
-    "Wiersze w podglądzie: {total, number}. Do utworzenia: {created, number}. Do aktualizacji: {updated, number}. Do zawieszenia: {suspended, number}. Do ponownej aktywacji: {reactivated, number}. Błędy: {errors, number}. Nie zapisano jeszcze zmian.",
+    "Podgląd {total, plural, one {# wiersza} few {# wierszy} many {# wierszy} other {# wierszy}}. Do utworzenia: {created, number}, do aktualizacji: {updated, number}, do zawieszenia: {suspended, number}, do ponownej aktywacji: {reactivated, number}; {errors, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędów}}. Nie zapisano jeszcze żadnych zmian.",
   "organization.csv.readError": "Nie udało się odczytać wybranego pliku CSV.",
   "organization.csv.statCreated": "Utworzono: {count, number}",
   "organization.csv.statErrors": "Błędy: {count, number}",
@@ -788,7 +796,7 @@ export default {
   "organization.demo.docHint": "Dowody, osoby odpowiedzialne i odpowiedź klienta",
   "organization.demo.evidence":
     "Dział sprzedaży zakłada październik. W podpisanym aneksie jest listopad. Jaka będzie różnica w IV kwartale przy cenie 55 USD miesięcznie za stanowisko?",
-  "organization.demo.explore": "Poznaj przykład",
+  "organization.demo.explore": "Zobacz przykład",
   "organization.demo.finance": "Zatwierdzenie przez dział finansowy",
   "organization.demo.heading": "Northstar Meridian · Skrzynka decyzji",
   "organization.demo.hide": "Ukryj scenariusze",
@@ -829,13 +837,14 @@ export default {
   "organization.demo.reconcile": "Wstrzymaj do weryfikacji",
   "organization.demo.renewal": "Przedłużenie umowy z Globex",
   "organization.demo.renewalPrompt":
-    "Dział sprzedaży chce wystawić Globex fakturę za październik po 55 USD za stanowisko. Czy możemy ją dziś wysłać?",
+    "Dział sprzedaży chce wystawić firmie Globex fakturę za październik po 55 USD za stanowisko. Czy możemy ją dziś wysłać?",
   "organization.demo.renewalReason":
     "Miesiąc za 250 stanowisk kosztuje {amount}. Wersja działu sprzedaży zakłada październik, ale w podpisanym aneksie jest listopad. Przed wystawieniem faktury poproś dział prawny i finansowy o potwierdzenie daty rozpoczęcia rozliczeń.",
   "organization.demo.restart": "Zacznij od nowa",
   "organization.demo.reviewed": "Sprawdzono",
   "organization.demo.sales": "Weryfikacja przez dział operacji sprzedażowych",
-  "organization.demo.seats": "{count, plural, one {# stanowisko} few {# stanowiska} other {# stanowisk}}",
+  "organization.demo.seats":
+    "{count, plural, one {# stanowisko} few {# stanowiska} many {# stanowisk} other {# stanowiska}}",
   "organization.demo.sheet": "Otwórz model obliczeniowy",
   "organization.demo.sheetHint": "Edytuj B3 i porównaj H3 z sumą w H11",
   "organization.demo.slide": "Przedstaw decyzję",
@@ -843,9 +852,9 @@ export default {
   "organization.demo.start": "Wypróbuj scenariusz",
   "organization.demo.suggest": "Zalecane działanie · {action}",
   "organization.demo.teamCleanup":
-    "Przykładowi członkowie oraz ich powiadomienia z czatu zostaną usunięci. Opuścisz czaty, a Twoje wiadomości bezpośrednie zostaną ukryte. Projekty zostaną zarchiwizowane, a spotkania i przepływy pracy usunięte wraz ze zmianami. Historia czatów może pozostać. Niezmieniona przykładowa skrzynka zostanie usunięta. Jeśli pojawią się nowe odpowiedzi, skrzynka zostanie zachowana.",
+    "Usunie to również przykładowych członków i ich powiadomienia z czatu. Opuścisz czaty, a Twoje wiadomości bezpośrednie zostaną ukryte. Projekty zostaną zarchiwizowane, a spotkania i przepływy pracy – usunięte wraz ze zmianami. Historia czatów może pozostać. Niezmieniona przykładowa skrzynka zostanie usunięta, a skrzynki z nowymi odpowiedziami zostaną zachowane.",
   "organization.demo.teamDirect": "Wyślij wiadomość do: {name}",
-  "organization.demo.teamFlow": "Szkic przepływu pracy",
+  "organization.demo.teamFlow": "Wersja robocza przepływu pracy",
   "organization.demo.teamGroup": "Czat grupowy",
   "organization.demo.teamHeading": "Dołącz do zespołu Northstar",
   "organization.demo.teamIntro":
@@ -898,7 +907,7 @@ export default {
   "organization.departments.destinationParent": "Docelowy dział nadrzędny",
   "organization.departments.details": "Szczegóły działu",
   "organization.departments.directCount":
-    "{count, plural, one {# bezpośredni członek} other {# bezpośrednich członków}}",
+    "{count, plural, one {# bezpośredni członek} few {# bezpośrednich członków} many {# bezpośrednich członków} other {# bezpośredniego członka}}",
   "organization.departments.disconnectHelp":
     "Zatrzymać synchronizację członków „{name}”? Obecny pokój czatu zostanie zachowany.",
   "organization.departments.dropTopLevel": "Upuść tutaj, aby przenieść na najwyższy poziom",
@@ -949,7 +958,7 @@ export default {
   "organization.departments.memberTitle": "Stanowisko",
   "organization.departments.move": "Przenieś",
   "organization.departments.moveLead":
-    "Wybierz nowy dział nadrzędny. Przeniesione zostaną także wszystkie poddziały i zaktualizowane ścieżki nadrzędne.",
+    "Wybierz nowy dział nadrzędny. Przeniesienie działu przeniesie również wszystkie jego poddziały i zaktualizuje ścieżki nadrzędne.",
   "organization.departments.moveTitle": "Przenieś „{name}”",
   "organization.departments.noHeads": "Nie przypisano kierowników działu.",
   "organization.departments.noManager": "Bez przełożonego",
@@ -1023,7 +1032,7 @@ export default {
   "organization.dirAdmin.external.organization_users.lead":
     "Pokaż imię i nazwisko, e-mail, stanowisko i dział współpracowników.",
   "organization.dirAdmin.externalLead":
-    "Określ, jakie dane profilu członków współpracujących z gośćmi zewnętrznymi mogą widzieć ci goście.",
+    "Określ, jakie dane profilu członków mogą widzieć współpracujący z nimi goście zewnętrzni.",
   "organization.dirAdmin.field.costCenter": "Centrum kosztów",
   "organization.dirAdmin.field.customAttributes": "Atrybuty niestandardowe",
   "organization.dirAdmin.field.department": "Dział",
@@ -1125,7 +1134,7 @@ export default {
   "organization.dynamic.operator": "Operator",
   "organization.dynamic.previewAction": "Pokaż pasujących członków",
   "organization.dynamic.previewCount":
-    "{count, plural, one {# pasujący członek} few {# pasujących członków} other {# pasujących członków}}",
+    "{count, plural, one {# pasujący członek} few {# pasujących członków} many {# pasujących członków} other {# pasującego członka}}",
   "organization.dynamic.previewEmpty": "Obecnie żaden aktywny członek niebędący gościem nie spełnia tej reguły.",
   "organization.dynamic.previewResultHeading": "Podgląd reguły",
   "organization.dynamic.recomputeAction": "Przelicz teraz",
@@ -1137,7 +1146,7 @@ export default {
   "organization.email": "E-mail",
   "organization.former.badge": "Były członek",
   "organization.former.count":
-    "{count, plural, one {# były członek} few {# byli członkowie} other {# byłych członków}}",
+    "{count, plural, one {# były członek} few {# byłych członków} many {# byłych członków} other {# byłego członka}}",
   "organization.former.deletedUser": "Usunięty użytkownik",
   "organization.former.departedOn": "Data odejścia",
   "organization.former.departmentTitle": "Poprzedni dział / stanowisko",
@@ -1217,7 +1226,8 @@ export default {
   "organization.groups.app.joinRequests": "Oczekujące prośby o dołączenie",
   "organization.groups.app.leave": "Opuść grupę",
   "organization.groups.app.leftNotice": "Nie należysz już do grupy „{name}”.",
-  "organization.groups.app.memberCount": "{count, plural, one {# członek} few {# członków} other {# członków}}",
+  "organization.groups.app.memberCount":
+    "{count, plural, one {# członek} few {# członków} many {# członków} other {# członka}}",
   "organization.groups.app.membershipSource": "Źródło członkostwa",
   "organization.groups.app.message": "Wiadomość",
   "organization.groups.app.newTopic": "Nowa rozmowa",
@@ -1226,9 +1236,9 @@ export default {
   "organization.groups.app.open": "Otwórz",
   "organization.groups.app.pendingModerationNotice": "Wiadomość wysłano do moderacji.",
   "organization.groups.app.pendingRequest": "Prośba oczekuje",
-  "organization.groups.app.postCount": "{count, plural, one {# wpis} few {# wpisy} other {# wpisów}}",
+  "organization.groups.app.postCount": "{count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}",
   "organization.groups.app.postedAndDistributed":
-    "Rozmowa została opublikowana i wysłana do {count, plural, one {# członka} other {# członków}}.",
+    "Opublikowano rozmowę i wysłano ją do {count, plural, one {# członka} few {# członków} many {# członków} other {# członka}}.",
   "organization.groups.app.postedNotice": "Opublikowano rozmowę.",
   "organization.groups.app.postTopic": "Opublikuj wiadomość",
   "organization.groups.app.reject": "Odrzuć",
@@ -1281,7 +1291,7 @@ export default {
   "organization.groups.departments": "Grupy działów",
   "organization.groups.disableMail": "Wyłączyć listę mailingową?",
   "organization.groups.disableMailDetail":
-    "Adres {address} zostanie usunięty z grupy działu. Członkowie przestaną otrzymywać pocztę grupy przez ten adres.",
+    "Adres {address} zostanie usunięty z grupy działu. Członkowie przestaną otrzymywać pocztę grupy na ten adres.",
   "organization.groups.discard": "Odrzuć",
   "organization.groups.discardMessage": "Temat i treść wiadomości zostaną utracone.",
   "organization.groups.discardTitle": "Odrzucić tę rozmowę?",
@@ -1314,7 +1324,7 @@ export default {
     "Te grupy widzą tylko administratorzy. Użyj ich do określenia wyjątków od zasad bez publikowania listy mailingowej ani odbiorców udostępnianych treści.",
   "organization.groups.inboxHint": "Przypisuj rozmowy członkom i śledź ich stan oraz rozwiązanie.",
   "organization.groups.initialSubscription": "Subskrypcja nowych członków",
-  "organization.groups.insertEmoji": "Wstaw emotikon",
+  "organization.groups.insertEmoji": "Wstaw emoji",
   "organization.groups.installation": "Instalacja",
   "organization.groups.itLockedBadge": "Blokada zasad IT",
   "organization.groups.joinDate": "Data dołączenia",
@@ -1382,11 +1392,11 @@ export default {
   "organization.groups.resetAvatar": "Użyj awatarów członków",
   "organization.groups.resetFilters": "Wyczyść wyszukiwanie i filtry",
   "organization.groups.resultCount": "{count, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}",
-  "organization.groups.role.manager": "Administrator",
+  "organization.groups.role.manager": "Menedżer",
   "organization.groups.role.member": "Członek",
   "organization.groups.role.owner": "Właściciel",
   "organization.groups.rule": "Reguła dynamiczna",
-  "organization.groups.searchMembers": "Szukaj członków według nazwy lub adresu e-mail",
+  "organization.groups.searchMembers": "Szukaj członków według imienia i nazwiska lub adresu e-mail",
   "organization.groups.searchTopics": "Szukaj rozmów",
   "organization.groups.section": "Sekcja grupy",
   "organization.groups.selectAll": "Zaznacz wszystkie subskrypcje",
@@ -1406,16 +1416,17 @@ export default {
   "organization.groups.status.in_progress": "W toku",
   "organization.groups.status.mine": "Przypisane do mnie",
   "organization.groups.status.open": "Otwarte",
-  "organization.groups.status.resolved": "Rozwiązano",
+  "organization.groups.status.resolved": "Rozwiązane",
   "organization.groups.status.unassigned": "Nieprzypisane",
-  "organization.groups.subscribed": "Zaktualizowano subskrypcje dla {count, plural, one {# grupy} other {# grup}}.",
+  "organization.groups.subscribed":
+    "Zaktualizowano subskrypcje dla {count, plural, one {# grupy} few {# grup} many {# grup} other {# grupy}}.",
   "organization.groups.subscription": "Subskrypcja",
   "organization.groups.subscription.abridged": "Skrót dzienny",
   "organization.groups.subscription.digest": "Zestawienie dzienne",
   "organization.groups.subscription.each": "Każdy e-mail",
   "organization.groups.subscription.none": "Bez e-maili",
   "organization.groups.subscriptionHint":
-    "Po wybraniu opcji „Bez e-maili” zachowasz członkostwo w grupie i dostęp do plików.",
+    "Po wybraniu opcji „Bez e-maili” zachowasz członkostwo w grupie i dostęp do udostępnionych plików.",
   "organization.groups.sync": "Synchronizacja działów",
   "organization.groups.title": "Grupy",
   "organization.groups.transfer": "Podgląd przeniesienia",
@@ -1450,7 +1461,7 @@ export default {
   "organization.loading": "Wczytywanie…",
   "organization.mail.all": "Wszyscy nadawcy",
   "organization.mail.allowed": "Dozwolone",
-  "organization.mail.denied": "Zablokowano",
+  "organization.mail.denied": "Zablokowane",
   "organization.mail.domains": "Dozwolone domeny",
   "organization.mail.effect": "Rzeczywisty dostęp",
   "organization.mail.everywhere": "W organizacji i poza nią",
@@ -1461,7 +1472,7 @@ export default {
   "organization.mail.members": "Członkostwo w grupie",
   "organization.mail.outbound": "Wysyłanie poza organizację",
   "organization.mail.permission": "Uprawnienie",
-  "organization.mail.personBlock": "Wysyłanie na zewnątrz blokuje {source}",
+  "organization.mail.personBlock": "Wysyłanie na zewnątrz zablokowane przez: {source}",
   "organization.mail.replies": "Tylko odpowiedzi",
   "organization.mail.sendAs": "Wyślij jako {address}",
   "organization.mail.source": "Źródło",
@@ -1486,7 +1497,7 @@ export default {
   "organization.orgchart.collapseReports": "Ukryj bezpośrednich podwładnych",
   "organization.orgchart.departmentHeads": "Kierownicy działów",
   "organization.orgchart.directReports": "Bezpośredni podwładni",
-  "organization.orgchart.empty": "Brak aktywnych członków do wyświetlenia w schemacie organizacyjnym.",
+  "organization.orgchart.empty": "Brak aktywnych członków do wyświetlenia na schemacie organizacyjnym.",
   "organization.orgchart.expandReports": "Pokaż bezpośrednich podwładnych",
   "organization.orgchart.filterDepartment": "Filtruj według działu",
   "organization.orgchart.headBadge": "Kierownik działu",
@@ -1497,14 +1508,14 @@ export default {
   "organization.orgchart.peers": "Współpracownicy na tym samym szczeblu",
   "organization.orgchart.reportingChain": "Hierarchia służbowa",
   "organization.orgchart.reportsCount":
-    "{count, plural, one {# bezpośredni podwładny} other {# bezpośrednich podwładnych}}",
+    "{count, plural, one {# bezpośredni podwładny} few {# bezpośrednich podwładnych} many {# bezpośrednich podwładnych} other {# bezpośredniego podwładnego}}",
   "organization.orgchart.roots": "Kadra kierownicza najwyższego szczebla",
   "organization.orgchart.selectedPerson": "Wybrana osoba",
   "organization.orgchart.title": "Schemat organizacyjny",
   "organization.orgchart.topOfOrg": "Najwyższy poziom organizacji",
   "organization.orgchart.viewReports": "Sprawdź hierarchię służbową",
   "organization.orgRoles.assignHolder": "Przypisz osobę do roli",
-  "organization.orgRoles.create": "Utwórz rolę organizacji",
+  "organization.orgRoles.create": "Utwórz rolę w organizacji",
   "organization.orgRoles.csvApply": "Zastosuj import",
   "organization.orgRoles.csvImport": "Importuj CSV",
   "organization.orgRoles.csvLabel": "Zawartość CSV",
@@ -1517,15 +1528,15 @@ export default {
   "organization.orgRoles.definitionsTitle": "Definicje ról",
   "organization.orgRoles.delete": "Usuń",
   "organization.orgRoles.deleteLead":
-    "Usunięcie tej roli organizacji usuwa wszystkie jej przypisania i reguły konfliktów dotyczące rozdziału obowiązków (SoD).",
-  "organization.orgRoles.deleteTitle": "Usunąć rolę organizacji „{name}”?",
+    "Usunięcie tej roli w organizacji usuwa wszystkie jej przypisania i reguły konfliktów dotyczące rozdziału obowiązków (SoD).",
+  "organization.orgRoles.deleteTitle": "Usunąć rolę w organizacji „{name}”?",
   "organization.orgRoles.department": "Dział",
   "organization.orgRoles.edit": "Edytuj",
-  "organization.orgRoles.editTitle": "Edytuj rolę organizacji „{name}”",
+  "organization.orgRoles.editTitle": "Edytuj rolę w organizacji „{name}”",
   "organization.orgRoles.holderPerson": "Osoba",
   "organization.orgRoles.holdersCount": "Aktywne osoby pełniące rolę",
   "organization.orgRoles.holdersLead":
-    "Przypisz osoby do roli w określonym dziale z dziedziczeniem przez poddziały lub bez niego albo jako domyślne na poziomie głównym organizacji.",
+    "Przypisz osoby do roli w określonym dziale (z dziedziczeniem przez poddziały lub bez niego) albo ustaw je jako domyślne dla głównego węzła organizacji.",
   "organization.orgRoles.holdersNone": "Nie przypisano jeszcze nikogo do roli.",
   "organization.orgRoles.holdersTitle": "Osoby pełniące role w działach",
   "organization.orgRoles.importAssign": "Przypisz",
@@ -1533,7 +1544,7 @@ export default {
   "organization.orgRoles.lead":
     "Zdefiniuj role funkcyjne, np. partnera finansowego, partnera HR, dział prawny lub zakupy. Przypisz osoby do działów z dziedziczeniem ról i egzekwuj rozdział obowiązków. Używaj ról przy udostępnianiu na Dysku, w węzłach danych i zatwierdzeniach.",
   "organization.orgRoles.namePlaceholder": "Np. partner finansowy",
-  "organization.orgRoles.none": "Nie zdefiniowano jeszcze ról funkcyjnych organizacji.",
+  "organization.orgRoles.none": "Nie zdefiniowano jeszcze ról funkcyjnych w organizacji.",
   "organization.orgRoles.removeHolder": "Usuń",
   "organization.orgRoles.removeHolderLead":
     "Ta osoba natychmiast utraci dostęp do zasobów przyznany wyłącznie przez tę rolę.",
@@ -1602,7 +1613,8 @@ export default {
   "organization.seats.enforcementLead":
     "Wybierz, czy po osiągnięciu limitu blokować nowe miejsca, czy ostrzegać administratorów.",
   "organization.seats.guests": "Goście: {count, number}",
-  "organization.seats.lead": "Liczymy wszystkich aktywnych członków z wyjątkiem gości i zawieszonych kont.",
+  "organization.seats.lead":
+    "Liczba obejmuje wszystkich aktywnych członków (łącznie z pracownikami z szablonu), z wyjątkiem gości i zawieszonych kont.",
   "organization.seats.limitLabel": "Limit licencjonowanych miejsc (1–300)",
   "organization.seats.limitLead": "Maksymalna liczba licencjonowanych członków tej organizacji.",
   "organization.seats.manage": "Ustawienia miejsc",
@@ -1675,7 +1687,7 @@ export default {
   "organization.starterPack.addTo": "Wybierz, co dodać do „{name}”",
   "organization.starterPack.appliedHeading": "Zastosowane pakiety startowe",
   "organization.starterPack.appliedMeta":
-    "Zastosowano {date} · {count, plural, one {# śledzony element} few {# śledzone elementy} other {# śledzonych elementów}}",
+    "Zastosowano {date} · {count, plural, one {# śledzony element} few {# śledzone elementy} many {# śledzonych elementów} other {# śledzonego elementu}}",
   "organization.starterPack.appliedNotice": "Zastosowano pakiet startowy „{name}”.",
   "organization.starterPack.applyAction": "Zastosuj pakiet startowy",
   "organization.starterPack.applyBlank": "Zacznij od zera",
@@ -1693,9 +1705,9 @@ export default {
   "organization.starterPack.cleanup":
     "Liczba elementów śledzonych przez pakiet: {count, number}. Jego pliki trafią do kosza wraz ze zmianami. Najpierw skopiuj potrzebne pliki. Szablony i puste działy zostaną zarchiwizowane. Przypisane role, działy z członkami i pozostałe pliki zostaną zachowane.",
   "organization.starterPack.clearFilters": "Wyczyść filtry",
-  "organization.starterPack.component.approvals": "Szablony zatwierdzania",
+  "organization.starterPack.component.approvals": "Szablony zatwierdzeń",
   "organization.starterPack.component.approvals.lead":
-    "Gotowe szablony zatwierdzania są publikowane, aby można było od razu składać wnioski.",
+    "Gotowe szablony zatwierdzeń są publikowane, aby można było od razu składać wnioski.",
   "organization.starterPack.component.departments": "Działy i role",
   "organization.starterPack.component.departments.lead":
     "Wstępnie skonfigurowana hierarchia działów i role funkcyjne w organizacji z opcjonalnymi limitami zatwierdzania.",
@@ -1712,7 +1724,7 @@ export default {
   "organization.starterPack.confirm": "Usunąć „{name}”?",
   "organization.starterPack.continueNow": "Kontynuuj teraz",
   "organization.starterPack.countAll":
-    "{count, plural, one {# pakiet startowy} few {# pakiety startowe} other {# pakietów startowych}}",
+    "{count, plural, one {# pakiet startowy} few {# pakiety startowe} many {# pakietów startowych} other {# pakietu startowego}}",
   "organization.starterPack.countFiltered": "Wyświetlono {visible, number} z {total, number}",
   "organization.starterPack.createAndOpen": "Utwórz i przełącz",
   "organization.starterPack.customize": "Dostosuj pakiet startowy",
@@ -1721,7 +1733,8 @@ export default {
   "organization.starterPack.filePreviews": "Podgląd przykładowych plików",
   "organization.starterPack.filterLabel": "Filtruj pakiety startowe według kategorii",
   "organization.starterPack.industry": "Przykład branżowy",
-  "organization.starterPack.itemCount": "{count, plural, one {# element} few {# elementy} other {# elementów}}",
+  "organization.starterPack.itemCount":
+    "{count, plural, one {# element} few {# elementy} many {# elementów} other {# elementu}}",
   "organization.starterPack.language": "Język pakietu",
   "organization.starterPack.local":
     "W trybie lokalnym jest tylko jedna organizacja. Włącz konta, aby utworzyć kolejne.",
@@ -1730,11 +1743,12 @@ export default {
   "organization.starterPack.newLead":
     "Nowa organizacja będzie należeć do Ciebie i powstanie bez pakietu startowego. Możesz wrócić w każdej chwili. Nic nie zostanie skopiowane ani usunięte.",
   "organization.starterPack.noMatches": "Żaden pakiet startowy nie pasuje do bieżącego filtra.",
-  "organization.starterPack.people": "{count, plural, one {# osoba} few {# osoby} other {# osób}}",
+  "organization.starterPack.people": "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
   "organization.starterPack.preparingCovers": "Przygotowywanie podglądu {index, number} z {total, number}…",
   "organization.starterPack.quickFiles":
-    "Dodaj do „{name}” pliki, działy, role, umiejętności i szablony zatwierdzania. Pakiet możesz usunąć w konsoli administracyjnej.",
-  "organization.starterPack.quickTeam": "Dodaje pracowników ({count}), czaty i pliki do {name}.",
+    "Dodaj do „{name}” pliki, działy, role, umiejętności i szablony zatwierdzeń. Pakiet możesz usunąć w Administracji.",
+  "organization.starterPack.quickTeam":
+    "Dodaje do „{name}” pracowników ({count}), czaty i pliki. Pakiet możesz usunąć w Administracji.",
   "organization.starterPack.removeAction": "Usuń pakiet startowy",
   "organization.starterPack.removedNotice":
     "Usunięto pakiet startowy „{name}”. Możesz zastosować go ponownie lub wybrać inny.",
@@ -1755,12 +1769,12 @@ export default {
   "organization.starterPack.team": "Przykładowy zespół",
   "organization.state.active": "Aktywne",
   "organization.state.departed": "Po odejściu",
-  "organization.state.suspended": "Zawieszono",
+  "organization.state.suspended": "Zawieszone",
   "organization.status": "Stan",
   "organization.trustedDomains.add": "Dodaj zaufaną domenę",
   "organization.trustedDomains.added": "Data dodania",
   "organization.trustedDomains.addLead":
-    "Wpisz domenę zewnętrzną dozwoloną po włączeniu ograniczenia do zaufanych domen.",
+    "Wpisz zewnętrzną domenę, która ma być dozwolona po włączeniu ograniczenia do zaufanych domen.",
   "organization.trustedDomains.domain": "Domena",
   "organization.trustedDomains.lead":
     "Dodaj domeny partnerów do listy dozwolonych na potrzeby udostępniania plików, zapraszania gości i wysyłania wiadomości na zewnątrz.",
@@ -1843,12 +1857,12 @@ export default {
     "Oznacza odejście członka, kończy jego aktywne sesje, cofa upoważnienia osobistego agenta i zwalnia miejsce licencyjne. W historii pozostają imię i nazwisko oraz kopia profilu.",
   "organization.users.offboardReason": "Notatka o odejściu (opcjonalnie)",
   "organization.users.offboardReasonPlaceholder": "Np. odejście z firmy, koniec umowy",
-  "organization.users.offboardTitle": "Oznaczyć odejście z organizacji osoby {name}?",
+  "organization.users.offboardTitle": "Oznaczyć odejście {name} z organizacji?",
   "organization.users.pendingBannerLabel": "Konta oczekujące na aktywację",
   "organization.users.pendingBannerLead":
     "Wygeneruj jednorazowe kody i linki aktywacyjne, aby członkowie z wcześniej utworzonymi kontami mogli ustawić klucz dostępu lub hasło.",
   "organization.users.pendingBannerTitle":
-    "{count, plural, one {# członek nie aktywował jeszcze konta} few {# członków nie aktywowało jeszcze kont} other {# członków nie aktywowało jeszcze kont}}",
+    "{count, plural, one {# członek nie aktywował jeszcze konta} few {# członków nie aktywowało jeszcze kont} many {# członków nie aktywowało jeszcze kont} other {# członka nie aktywowało jeszcze konta}}",
   "organization.users.reactivate": "Aktywuj ponownie",
   "organization.users.reading": "Wymowa",
   "organization.users.readingLead":
@@ -1862,7 +1876,7 @@ export default {
   "organization.users.removeLead":
     "Ta osoba utraci wszystkie uprawnienia wynikające z członkostwa. Jej konto i należące do niej tutaj pliki pozostaną.",
   "organization.users.removeName": "Usuń z organizacji: {name}",
-  "organization.users.removeTitle": "Usunąć „{name}”?",
+  "organization.users.removeTitle": "Usunąć {name}?",
   "organization.users.searchLabel": "Filtruj użytkowników według imienia i nazwiska lub adresu e-mail",
   "organization.users.searchPlaceholder": "Filtruj według imienia i nazwiska, e-maila lub identyfikatora pracownika",
   "organization.users.send": "Wyślij zaproszenie",
@@ -1879,15 +1893,15 @@ export default {
   "organization.users.title": "Użytkownicy",
   "organization.users.transferChoose": "Wybierz członka",
   "organization.users.transferDrive":
-    "Dysk i Dokumenty: pliki, foldery, witryny, przepływy oraz dyski współdzielone zarządzane tylko przez tę osobę",
+    "Dysk i Dokumenty: pliki, foldery, Witryny, przepływy oraz dyski współdzielone zarządzane tylko przez tę osobę",
   "organization.users.transferLead":
     "Linki i udostępnienia pozostają bez zmian i przechodzą na nowego właściciela. Każdy przekazany plik trafia do dziennika kontroli. Nie można wycofać już pobranych lub wydrukowanych kopii.",
   "organization.users.transferNotYours":
     "Twoja rola administratora nie pozwala przekazywać plików. Zanim usuniesz tę osobę, poproś administratora organizacji o przekazanie ich komuś innemu.",
   "organization.users.transferred":
-    "Przekazano {files, plural, one {# plik} few {# pliki} other {# plików}} i {drives, plural, one {# dysk współdzielony} few {# dyski współdzielone} other {# dysków współdzielonych}}.",
+    "Przekazano {files, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}} i {drives, plural, one {# dysk współdzielony} few {# dyski współdzielone} many {# dysków współdzielonych} other {# dysku współdzielonego}}.",
   "organization.users.transferredMore":
-    "Przekazano także przepływy i inne elementy w liczbie {count, number}. Przepływy uruchamiane jako poprzedni właściciel są wyłączone, dopóki nowy właściciel ich nie włączy.",
+    "Przekazano także {count, plural, one {# przepływ lub inny element} few {# przepływy i inne elementy} many {# przepływów i innych elementów} other {# przepływu lub innego elementu}}. Przepływy uruchamiane w imieniu tej osoby są wyłączone, dopóki nowy właściciel ich nie włączy.",
   "organization.users.transferTitle": "Przekaż dane",
   "organization.users.transferTo": "Przekaż do",
   "organization.users.viewTabs": "Widoki członków katalogu",

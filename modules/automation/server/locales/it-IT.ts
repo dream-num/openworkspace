@@ -5,7 +5,7 @@ export default {
     "Dopo {failures, number} errori consecutivi è scattata la protezione di {connection}. Le esecuzioni interessate restano sospese fino al ripristino della connessione.",
   "automation.breaker.openedTitle": "È scattato l’interruttore di protezione della connessione esterna ({connection})",
   "automation.connector.poisoningAcknowledged":
-    "Strumento MCP segnalato e approvato dopo la presa d’atto del rischio ({connector})",
+    "Strumento MCP segnalato approvato dopo la presa d’atto del rischio ({connector})",
   "automation.connector.poisoningAcknowledgedBody":
     "Un amministratore ha preso atto dei rilevamenti di prompt injection ({rules}) e ha consentito l’uso di {tools} su {connector}.",
   "automation.connector.poisoningDetected": "Strumento MCP segnalato per rischio di prompt injection ({connector})",
@@ -31,21 +31,21 @@ export default {
   "automation.refusal.region": "Non è stato inviato nulla a {name}. {reason}",
   "automation.refusal.ownServers":
     "La tua organizzazione non consente di aggiungere o modificare server MCP personali.",
-  "automation.refusal.webhooksDepartment": "I webhook in entrata sono disattivati per questo reparto.",
-  "automation.refusal.webhooksOrganization": "I webhook in entrata sono disattivati per la tua organizzazione.",
+  "automation.refusal.webhooksDepartment": "I webhook in ingresso sono disattivati per questo reparto.",
+  "automation.refusal.webhooksOrganization": "I webhook in ingresso sono disattivati per la tua organizzazione.",
   "automation.refusal.webhooksFix":
-    "Chiedi a un amministratore di attivare i webhook in entrata per la tua organizzazione o il tuo reparto.",
+    "Chiedi a un amministratore di attivare i webhook in ingresso per la tua organizzazione o il tuo reparto.",
   "automation.refusal.privateData":
     "Non è stato inviato nulla a {name}. La tua organizzazione conserva questi dati sui propri server: {kinds}.",
   "automation.data.kind":
     "{kind, select, messages {messaggi} documents {documenti} recordings {registrazioni} typed {testi scritti a un assistente} files {file} other {{kind}}}",
   "automation.refusal.personalWriteForbidden":
-    "La tua organizzazione non consente alle connessioni personali di scrivere al di fuori dell’area di lavoro. Non è stato inviato nulla tramite “{name}”.",
+    "La tua organizzazione non consente alle connessioni personali di scrivere al di fuori dello spazio di lavoro. Non è stato inviato nulla tramite «{name}».",
   "automation.refusal.personalWriteApproval":
-    "L’invio di dati fuori dall’area di lavoro tramite “{name}” richiede ogni volta la tua approvazione.",
+    "L’invio di dati fuori dallo spazio di lavoro tramite «{name}» richiede ogni volta la tua approvazione.",
   "automation.refusal.personalWriteEnded":
-    "Non è stato inviato nulla tramite “{name}”. La richiesta di approvazione è stata rifiutata o non è più aperta.",
-  "automation.request.personalWrite.title": "Inviare dati tramite “{name}”?",
+    "Non è stato inviato nulla tramite «{name}». La richiesta di approvazione è stata rifiutata o non è più aperta.",
+  "automation.request.personalWrite.title": "Inviare dati tramite «{name}»?",
   "automation.request.personalWrite.message":
-    "La tua connessione personale “{name}” invierebbe dati fuori dall’area di lavoro, a {address}.",
+    "La tua connessione personale «{name}» invierebbe dati fuori dallo spazio di lavoro, a {address}.",
 };
