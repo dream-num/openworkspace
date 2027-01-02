@@ -222,6 +222,21 @@ fn paste_keeps_only_visible_words_and_web_destinations_and_names_nobody() {
 }
 
 #[test]
+fn minutes_keep_unstyled_paragraphs_and_the_end_of_each_list_item() {
+    let html = concat!(
+        "<p role='heading' aria-level='1'></p><p class='UniverNormal'></p>",
+        "<ul><li><p class='UniverNormal'><strong>Action</strong></p>",
+        "<ul><li><p class='UniverNormal'></p></li><li><p>Source</p></li></ul></li></ul>"
+    );
+    let plain = "Minutes\nOverview\nAction item\nDue tomorrow\nSource";
+    let part = Looks::html(html, plain).unwrap();
+    assert_eq!(
+        part.sent().text,
+        "*Minutes*\nOverview\n- *Action* item\n- Due tomorrow\n- Source"
+    );
+}
+
+#[test]
 fn an_empty_document_heading_recovers_only_its_matching_line() {
     let html = "<p role='heading' aria-level='1'></p><ul><li><p>Next week</p></li></ul>";
     let part = Looks::html(html, "Review\nNext week").unwrap();

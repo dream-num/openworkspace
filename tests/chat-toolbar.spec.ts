@@ -524,7 +524,11 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(box).toHaveValue("Plan 🇨🇳 🇨🇳 🇨🇳 end");
       await box.press("ControlOrMeta+Enter");
       await expect(message(timeline(ada), "Plan 🇨🇳 🇨🇳 🇨🇳 end")).toBeVisible();
-      await paste('<p role="heading" aria-level="1"></p><ul><li><p>Review</p></li></ul>', "Minutes\nReview");
+      await paste(
+        '<p role="heading" aria-level="1"></p><p class="UniverNormal"></p><ul><li><p>Review</p></li></ul>',
+        "Minutes\nDue tomorrow\nReview",
+      );
+      await expect(box).toContainText("Due tomorrow");
       await expect(box.locator("strong")).toHaveText("Minutes");
       await box.press("ControlOrMeta+a");
       await box.press("ControlOrMeta+c");
