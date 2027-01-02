@@ -69,7 +69,11 @@ export function installClipboard(clipboard: WorkspaceClipboard | undefined) {
 }
 
 /** Only the synchronous paste event can expose files. Never follow a pasted image's URL. */
-export function pastedContent(data: DataTransfer, limit: number) {
+export function pastedContent(
+  data: DataTransfer,
+  limit: number,
+  isTextImage = (alt: string) => /\p{Extended_Pictographic}/u.test(alt),
+) {
   const plain = data.getData("text/plain").replace(/\r\n?/g, "\n");
   const files = Array.from(data.files);
   if (!files.length) {
@@ -83,7 +87,8 @@ export function pastedContent(data: DataTransfer, limit: number) {
   if (html && html.length <= 2_000_000) template.innerHTML = html;
   const fragment = template.content;
   const images = Array.from(fragment.querySelectorAll("img")).filter((image) => {
-    if (/\p{Extended_Pictographic}/u.test(image.alt)) return false;
+    // The text importer and the attachment picker must agree on inline emoji.
+    if (isTextImage(image.alt)) return false;
     for (let node: HTMLElement | null = image; node; node = node.parentElement) {
       if (node.hidden || node.style.display === "none" || node.style.visibility === "hidden") return false;
     }

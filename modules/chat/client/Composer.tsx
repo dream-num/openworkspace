@@ -130,7 +130,7 @@ import type { ComposerDraft, TextSelection } from "./mentions";
 import { agentPortrait, Avatar, External } from "./Message";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
 import { Quote } from "./Quote";
-import { pastedRich } from "./rich-clipboard";
+import { emojiAlt, pastedRich } from "./rich-clipboard";
 import { changeRich, readRich, styleAt, styled, toggleMark, withMark, writeRich } from "./rich-draft";
 import type { RichDraft } from "./rich-draft";
 import { breakLine, formatLines, lineFormat } from "./rich-lines";
@@ -389,7 +389,12 @@ export function Composer({
   const multiline = formatting || rich || markdown || continuesMarkdown(writing.text);
   const view = useMemo(() => emojiDraft(model.text, emojiPattern), [model.text]);
   const [widths, setWidths] = useState<(number[] | undefined)[]>([]);
-  type Step = { draft: ComposerDraft; widths?: typeof widths; after?: ComposerDraft };
+  type Step = {
+    draft: ComposerDraft;
+    widths?: typeof widths;
+    after?: ComposerDraft;
+    paste?: { formatting: boolean; range: EditorRange };
+  };
   const undo = useRef<Step[]>([]);
   const redo = useRef<Step[]>([]);
   function focusEditor() {
@@ -1435,6 +1440,7 @@ export function Composer({
     const { fragment, plain, files, rendition, missing, overflow } = pastedContent(
       event.clipboardData,
       MAX_ATTACHMENTS - attached.length,
+      emojiAlt,
     );
     if (canAttachFiles && overflow) {
       event.preventDefault();
@@ -1447,8 +1453,7 @@ export function Composer({
     const inCell = tableAt(visual?.tables ?? [], start);
     const sheet =
       !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
-    const content = literal || sheet ? undefined : pastedRich(fragment);
-    const imported = content && (styled(content) || !plain || /https?:\/\//i.test(content.text)) ? content : undefined;
+    const imported = literal || sheet ? undefined : pastedRich(fragment, plain);
     const cell = inCell && cellInput(imported?.text ?? plain, imported?.styles);
     const value = sheet ? insertBlock(model.text, start, end, sheet) : (cell?.text ?? imported?.text ?? plain);
     setPaste(undefined);
@@ -1474,14 +1479,20 @@ export function Composer({
     event.preventDefault();
     if (busy) return;
     const available = MESSAGE_LIMIT - model.text.length + (end - start);
-    if (value.length > available) {
-      setError(t("chat.tooLong"));
-      return;
-    }
-    const insert = (next: string, styles?: string[]) =>
-      next ? writeRich(editedRange(start, end, next, styles ?? Array<string>(next.length).fill(""))) : writing;
-    const after = insert(value, cell?.styles ?? imported?.styles);
-    if (after.text.length > MESSAGE_LIMIT) {
+    const insert = (next: string, styles?: string[]) => {
+      if (next.length > available) return;
+      const draft = next
+        ? writeRich(editedRange(start, end, next, styles ?? Array<string>(next.length).fill("")))
+        : writing;
+      return draft.text.length <= MESSAGE_LIMIT ? draft : undefined;
+    };
+    // Formatting and Markdown escapes count towards the wire limit. Try the
+    // complete plain selection before changing the draft or attaching files.
+    const unformatted = plain ? (inCell ? cellInput(plain).text : plain) : value;
+    const stripped = insert(unformatted);
+    const original = sheet || imported ? insert(value, cell?.styles ?? imported?.styles) : stripped;
+    const after = original ?? stripped;
+    if (!after) {
       setError(t("chat.tooLong"));
       return;
     }
@@ -1489,11 +1500,10 @@ export function Composer({
     if (files.length && !canAttachFiles) setError(shareFilesReason ?? t("chat.attachment.unavailable"));
     else if (missing) setError(t("chat.paste.missing"));
     else setError("");
-    const position = markdown ? after.text.length - (text.length - end) : start + value.length;
-    if (value) saveEdit(after, { start: position, end: position, direction: "none" });
-    const unformatted = plain ? (inCell ? cellInput(plain).text : plain) : value;
-    const stripped = unformatted.length > available ? undefined : insert(unformatted);
-    const formatted = !!sheet || !!imported || stripped?.text !== after.text;
+    const inserted = original ? value : unformatted;
+    const position = markdown ? after.text.length - (text.length - end) : start + inserted.length;
+    if (inserted) saveEdit(after, { start: position, end: position, direction: "none" });
+    const formatted = !!original && (!!sheet || !!imported);
     if (formatted) {
       if (!formatting) autoFormat.current = true;
       setFormatting(true);
@@ -1539,7 +1549,13 @@ export function Composer({
     const after = restore ? paste.before : mode === "plain" && paste.plain ? paste.plain : paste.original;
     setFormatting(paste.previousMode || (paste.formatted && (mode === "original" || mode === "text")));
     if (restore) {
-      if (mode === "undo" && undo.current.at(-1)?.draft === paste.before) undo.current.pop();
+      if (mode === "undo" && paste.original !== paste.before && undo.current.at(-1)?.draft === paste.before) {
+        undo.current.pop();
+        // A text paste can be restored without reading the clipboard or re-uploading a file.
+        if (!paste.keys.length && paste.after !== paste.before) {
+          redo.current.push({ draft: writing, after: paste.before, paste: { formatting, range: selection() } });
+        }
+      }
       nextSelection.current = { start: paste.start, end: paste.end, direction: "none" };
     } else {
       const at = mode === "plain" ? paste.position : paste.originalPosition;
@@ -1857,9 +1873,15 @@ export function Composer({
           back.widths = widths;
           setWidths(entry.widths);
         }
+        if (entry.paste) {
+          back.paste = { formatting, range: selection() };
+          setFormatting(entry.paste.formatting);
+          nextSelection.current = entry.paste.range;
+        } else {
+          const end = readRich(entry.draft).text.length;
+          nextSelection.current = { start: end, end, direction: "none" };
+        }
         to.current.push(back);
-        const end = readRich(entry.draft).text.length;
-        nextSelection.current = { start: end, end, direction: "none" };
         setPending(undefined);
         write(entry.draft);
       }

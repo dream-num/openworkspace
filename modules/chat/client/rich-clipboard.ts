@@ -1,13 +1,26 @@
 import { imageEmojiUrl } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT, textColors } from "@open-workspace/chat-contracts/text";
+import { styled } from "./rich-draft.ts";
 import type { RichDraft } from "./rich-draft.ts";
 
+export function emojiAlt(alt: string) {
+  return (
+    !!imageEmojiUrl(alt) || /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\ufe0f?\u20e3)/u.test(alt)
+  );
+}
+
 // Template contents stay inert. Only text, safe link destinations and Chat's own marks leave the template.
-export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
+export function pastedRich(fragment: DocumentFragment, plain: string): RichDraft | undefined {
   const draft: RichDraft = { text: "", styles: [], picked: [] };
   const counters = new WeakMap<HTMLElement, number>();
+  let incomplete = false;
+  const emoji = new Set<string>();
   function append(value: string, style = "") {
-    value = value.slice(0, MESSAGE_LIMIT + 1 - draft.text.length);
+    // Allow the final block break, but never trim a truncated prefix into a valid paste.
+    if (draft.text.length + value.length > MESSAGE_LIMIT + 1) {
+      incomplete = true;
+      return;
+    }
     draft.text += value;
     for (let i = 0; i < value.length; i++) draft.styles.push(style);
   }
@@ -15,7 +28,11 @@ export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
     if (draft.text && !draft.text.endsWith("\n")) append("\n");
   }
   function visit(node: Node, style = "", depth = 0, preserveLines = false) {
-    if (depth > 64 || draft.text.length > MESSAGE_LIMIT) return;
+    if (incomplete) return;
+    if (depth > 64) {
+      incomplete = true;
+      return;
+    }
     if (node.nodeType === Node.TEXT_NODE) {
       const text = (node.textContent ?? "").replaceAll("\u00a0", " ");
       if (style === "pre" || preserveLines) append(text, style);
@@ -49,7 +66,10 @@ export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
     }
     if (tag === "img") {
       const alt = node.getAttribute("alt") ?? "";
-      if (imageEmojiUrl(alt) || /\p{Extended_Pictographic}/u.test(alt)) append(alt, style);
+      if (emojiAlt(alt)) {
+        emoji.add(alt);
+        append(alt, style);
+      }
       return;
     }
     const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag);
@@ -92,7 +112,15 @@ export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
     if (block) line();
   }
   for (const node of fragment.childNodes) visit(node);
+  if (incomplete) return;
   draft.text = draft.text.trimEnd();
   draft.styles.length = draft.text.length;
-  if (draft.text && draft.text.length <= MESSAGE_LIMIT) return draft;
+  if (!draft.text || draft.text.length > MESSAGE_LIMIT) return;
+  if (!plain || styled(draft) || /https?:\/\//i.test(draft.text)) return draft;
+  // Count literal text too. A matching emoji in the text can hide an omitted image.
+  if (plain.length <= MESSAGE_LIMIT) {
+    for (const alt of emoji) {
+      if (draft.text.split(alt).length > plain.split(alt).length) return draft;
+    }
+  }
 }

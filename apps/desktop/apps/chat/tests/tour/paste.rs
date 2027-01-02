@@ -167,4 +167,58 @@ fn paste(look: &str, language: Language, mark: &str) {
             .then_some(())
     });
     assert!(!sample.texts().contains(&"[u]Approved[/u]".to_owned()));
+
+    tour.click("thread-field");
+    tour.update(|_, cx| {
+        cx.write_to_clipboard(ClipboardItem::new_string("Team 🇨🇳 1️⃣".into()));
+        cx.set_global(HtmlClipboard(|| {
+            Some("<b>Team</b> <img alt='🇨🇳'> <img alt='1️⃣'>".into())
+        }));
+    });
+    tour.keys("secondary-v secondary-enter");
+    tour.until("flag and keycap alt text survive formatting", |_| {
+        sample
+            .replies(thread)
+            .iter()
+            .any(|reply| reply["text"] == "*Team* 🇨🇳 1️⃣")
+            .then_some(())
+    });
+
+    tour.click("thread-field");
+    tour.update(|_, cx| {
+        cx.write_to_clipboard(ClipboardItem::new_string("Plan 🇨🇳 🇨🇳  end".into()));
+        cx.set_global(HtmlClipboard(|| {
+            Some("Plan 🇨🇳 <img alt='🇨🇳'> <img alt='🇨🇳'> end".into())
+        }));
+    });
+    tour.keys("secondary-v secondary-enter");
+    tour.until(
+        "literal emoji and an image cannot mask an omitted emoji",
+        |_| {
+            sample
+                .replies(thread)
+                .iter()
+                .any(|reply| reply["text"] == "Plan 🇨🇳 🇨🇳 🇨🇳 end")
+                .then_some(())
+        },
+    );
+
+    // The text fits, but the bold markers would push it past the limit.
+    tour.click("thread-field");
+    tour.write("A");
+    tour.update(|_, cx| {
+        cx.write_to_clipboard(ClipboardItem::new_string("x".repeat(4095)));
+        cx.set_global(HtmlClipboard(|| {
+            Some(format!("<b>{}</b>", "x".repeat(4095)))
+        }));
+    });
+    tour.keys("secondary-v secondary-z secondary-shift-z secondary-enter");
+    let expected = format!("A{}", "x".repeat(4095));
+    tour.until("undo and redo preserve the whole plain fallback", |_| {
+        sample
+            .replies(thread)
+            .iter()
+            .any(|reply| reply["text"] == expected)
+            .then_some(())
+    });
 }
