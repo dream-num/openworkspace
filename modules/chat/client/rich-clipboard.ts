@@ -86,7 +86,7 @@ export function pastedRich(
   function line() {
     if (draft.text && !draft.text.endsWith("\n")) append("\n");
   }
-  function visit(node: Node, style = "", depth = 0, preserveLines = false) {
+  function visit(node: Node, style = "", depth = 0, preserveLines = false, firstInItem = false) {
     if (incomplete) return;
     if (depth > 64) {
       incomplete = true;
@@ -151,8 +151,7 @@ export function pastedRich(
     // Chrome can copy a heading or link as inline tags laid out on separate lines.
     const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag) || css.display === "block";
     // The first paragraph or block link belongs beside its list marker.
-    const firstItemBlock =
-      (tag === "p" || css.display === "block") && node.parentElement?.localName === "li" && !node.previousSibling;
+    const firstItemBlock = firstInItem && (tag === "p" || css.display === "block");
     if (block && !firstItemBlock) line();
     if (tag === "blockquote" && node.firstElementChild?.localName !== "p") append("> ");
     if (tag === "p" && node.parentElement?.localName === "blockquote") append("> ");
@@ -190,7 +189,10 @@ export function pastedRich(
     if (rectangular && tag === "tr") rows.push([]);
     const start = draft.text.length;
     const keepLines = preserveLines || css.whiteSpace.startsWith("pre") || css.whiteSpace === "break-spaces";
-    for (const child of node.childNodes) visit(child, style, depth + 1, keepLines);
+    for (const child of node.childNodes) {
+      const besideMarker = tag === "li" && !draft.text.slice(start).trim();
+      visit(child, style, depth + 1, keepLines, besideMarker);
+    }
     if (rectangular && (tag === "td" || tag === "th")) {
       if (node instanceof HTMLTableCellElement && node.colSpan === 1 && node.rowSpan === 1) {
         rows.at(-1)?.push(draft.text.slice(start).trim().replace(/\s+/g, " "));

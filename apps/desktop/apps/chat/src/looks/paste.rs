@@ -354,6 +354,7 @@ impl Looks {
     ) -> Option<()> {
         let mut number = 0;
         let mut first = true;
+        let parent_start = self.text.len();
         for child in node.children.borrow().iter() {
             // At most three UTF-8 bytes per UTF-16 unit. Check the exact length after trimming the final break.
             if depth > 64 || self.text.len() > LIMIT * 3 {
@@ -405,8 +406,9 @@ impl Looks {
                     tag,
                     "div" | "p" | "pre" | "blockquote" | "ul" | "ol" | "li" | "tr"
                 );
-            let first_item_block =
-                parent == "li" && first && (tag == "p" || style.get("display") == "block");
+            let first_item_block = parent == "li"
+                && (tag == "p" || style.get("display") == "block")
+                && self.text[parent_start..].trim_matches(is_space).is_empty();
             if block && !first_item_block {
                 self.newline();
             }

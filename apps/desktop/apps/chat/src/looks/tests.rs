@@ -270,6 +270,10 @@ fn inline_elements_displayed_as_blocks_keep_their_line_breaks() {
     let html = "<span>Library</span><strong style='display: block'>English</strong><small>10 articles</small>";
     let pasted = Looks::html(html, "Library\nEnglish\n10 articles").unwrap();
     assert_eq!(pasted.sent().text, "Library\n*English*\n10 articles");
+
+    let list = "<ul><li>Library<strong style='display:block'>English</strong></li><li>\n  <strong style='display:block'>French</strong></li></ul>";
+    let pasted = Looks::html(list, "Library\nEnglish\nFrench").unwrap();
+    assert_eq!(pasted.sent().text, "- Library\n*English*\n- *French*");
 }
 
 #[test]
