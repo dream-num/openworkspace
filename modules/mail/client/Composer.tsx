@@ -723,12 +723,34 @@ export function Composer({
     if (mergeMode) return;
     const html = event.clipboardData.getData("text/html");
     const plain = event.clipboardData.getData("text/plain");
-    const clean = hasRichFormatting(html) ? sanitizeComposerHtml(clipboardTemplate(html, plain).innerHTML) : "";
+    let clean = "";
+    if (hasRichFormatting(html)) {
+      const template = clipboardTemplate(html, plain);
+      // Sanitizing strips visibility attributes. Drop the hidden content with them.
+      for (const node of template.content.querySelectorAll<HTMLElement>("[hidden], [style]")) {
+        if (node.hasAttribute("hidden") || node.style?.display === "none" || node.style?.visibility === "hidden")
+          node.remove();
+      }
+      clean = sanitizeComposerHtml(template.innerHTML);
+    }
     const formatted = hasRichFormatting(clean) && (htmlToPlainText(clean).trim() || clean.includes("<img "));
     if (!formatted && !richMode) return;
     event.preventDefault();
     // A live contenteditable already has the paste target, including keyboard selections.
-    if (!richMode && !promoteToRich()) return;
+    const editor = richMode ? editorRef.current : promoteToRich();
+    if (!editor) return;
+    // Chromium otherwise nests a replacement table in the previous first heading.
+    const selection = window.getSelection();
+    if (
+      formatted &&
+      clean.includes("<table") &&
+      editor.firstElementChild?.matches("h1,h2,h3,h4,h5,h6") &&
+      selection?.rangeCount &&
+      !selection.isCollapsed &&
+      selection.getRangeAt(0).toString() === editor.textContent
+    ) {
+      document.execCommand("formatBlock", false, "div");
+    }
     if (!formatted || !document.execCommand("insertHTML", false, clean)) {
       if (plain) document.execCommand("insertText", false, plain);
     }
