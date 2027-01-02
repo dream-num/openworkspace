@@ -7,8 +7,9 @@ import { createEvents } from "@open-workspace/server-core/events";
 import { memoryOutbox } from "@open-workspace/server-core/events/repository";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
+import { filled, matches } from "./engine.ts";
 import { memoryAutomation } from "./memory.ts";
-import { startRunner } from "./runner.ts";
+import { matchesFilter, startRunner } from "./runner.ts";
 
 test("event redelivery retries a failed task enqueue and keeps one run and task", async (t) => {
   const repository = memoryAutomation();
@@ -389,4 +390,51 @@ test("a run that ends settles the requests its steps waited for, and nothing els
   await runner.end(run("r2"), "failed", { code: "forbidden", message: "Declined." });
   await runner.end(run("r3"), "done");
   assert.deepEqual(await Promise.all(["w4", "w5", "w6"].map(stateOf)), ["cancelled", "cancelled", "pending"]);
+});
+
+test("matchesFilter, matches and filled only read own properties and never traverse Object.prototype", () => {
+  const event: EventEnvelope = {
+    specversion: "1.0",
+    id: "evt-proto",
+    type: "notes.note.created",
+    source: "/workspaces/default/modules/notes",
+    data: { title: "Budget" },
+    time: new Date(0).toISOString(),
+    datacontenttype: "application/json",
+    typeversion: 1,
+    workspace: "default",
+    module: "notes",
+    actorid: "ada",
+    actorkind: "person",
+    requestid: "rq1",
+    correlationid: "c1",
+  };
+  assert.equal(matchesFilter({ type: "notes.note.created", data: { title: "Budget" } }, event), true);
+  assert.equal(
+    matchesFilter({ type: "notes.note.created", data: { toString: Object.prototype.toString } }, event),
+    false,
+  );
+  assert.equal(matchesFilter({ constructor: Object }, event), false);
+  assert.equal(
+    matches(
+      {
+        id: "f",
+        workspace: "default",
+        name: "f",
+        owner: { id: "ada", name: "Ada" },
+        starter: {
+          event: "notes.note.created",
+          where: { toString: Object.prototype.toString as unknown as string },
+        },
+        steps: [],
+        enabled: true,
+        createdAt: 0,
+      },
+      event,
+    ),
+    false,
+  );
+  assert.equal(filled("{{event.data.title}}", event), "Budget");
+  assert.equal(filled("{{event.data.constructor}}", event), undefined);
+  assert.equal(filled("prefix {{event.data.toString}} suffix", event), "prefix  suffix");
 });

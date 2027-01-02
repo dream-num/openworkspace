@@ -37,7 +37,10 @@ export function filled(input: unknown, event: EventEnvelope): unknown {
       .split(".")
       .slice(1)
       .reduce<unknown>(
-        (value, key) => (value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined),
+        (value, key) =>
+          value && typeof value === "object" && Object.hasOwn(value, key)
+            ? (value as Record<string, unknown>)[key]
+            : undefined,
         event,
       );
   if (typeof input === "string") {
@@ -69,10 +72,15 @@ export function stepInput(input: unknown, event: EventEnvelope | undefined, scop
 }
 
 /** Whether an event's data has the values a starter asks for. */
-export const matches = (flow: Flow, event: EventEnvelope) =>
-  Object.entries(flow.starter.where ?? {}).every(
-    ([field, value]) => (event.data as Record<string, unknown> | undefined)?.[field] === value,
+export const matches = (flow: Flow, event: EventEnvelope) => {
+  const data = event.data;
+  const where = Object.entries(flow.starter.where ?? {});
+  if (!where.length) return true;
+  if (!data || typeof data !== "object") return false;
+  return where.every(
+    ([field, value]) => Object.hasOwn(data, field) && (data as Record<string, unknown>)[field] === value,
   );
+};
 
 export function startEngine(options: {
   repository: AutomationRepository;

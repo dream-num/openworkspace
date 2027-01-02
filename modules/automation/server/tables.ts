@@ -48,7 +48,8 @@ export type TableRead =
 
 /** The records of a table that hold something, each with its row. */
 export function recordsOf(read: Extract<TableRead, { state: "found" }>): TableRecord[] {
-  const top = Number(/^[A-Z]+(\d+)/i.exec(read.range)?.[1] ?? "1");
+  const cell = read.range.includes("!") ? read.range.slice(read.range.lastIndexOf("!") + 1) : read.range;
+  const top = Number(/^\$?[A-Z]+\$?(\d+)/i.exec(cell.trim())?.[1] ?? "1");
   const found: TableRecord[] = [];
   for (const [index, cells] of read.rows.entries()) {
     if (!cells.some((value) => value !== null && value !== "")) continue;

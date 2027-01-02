@@ -156,25 +156,122 @@ const describeTypes = (types: string[]) =>
     .map((type) => typeWords[type] ?? type)
     .join(" or ") || "anything";
 
+const END_FIELDS = new Set(["end", "to", "until", "before", "modifiedBefore"]);
+
+const PATTERN_SAMPLES = (isEnd: boolean) => [
+  isEnd ? "2000-01-02T10:00:00.000Z" : "2000-01-01T09:00:00.000Z",
+  isEnd ? "2000-01-01T10:00" : "2000-01-01T09:00",
+  isEnd ? "2000-01-02" : "2000-01-01",
+  isEnd ? "10:00" : "09:00",
+  "00000000-0000-4000-8000-000000000000",
+  "sample@example.test",
+  "#000000",
+  "A1",
+  "https://example.test/sample",
+  "data:image/png;base64,AA==",
+  "#/meet/minutes/sample",
+  "#/sample",
+  "0".repeat(64),
+  `${"0".repeat(64)}.png`,
+  "0".repeat(32),
+  "sample.item.read",
+  "sample.item",
+  "en-US",
+  "UTC",
+  "USD",
+  "US",
+  "example.test",
+];
+
+function sampleString(schema: Record<string, unknown>, fieldName?: string, variant = 0): string {
+  const isEnd = Boolean(fieldName && END_FIELDS.has(fieldName));
+  const minLength = typeof schema.minLength === "number" ? schema.minLength : 1;
+  const maxLength = typeof schema.maxLength === "number" ? schema.maxLength : undefined;
+  const fitsLength = (candidate: string) =>
+    candidate.length >= minLength && (maxLength === undefined || candidate.length <= maxLength);
+  const pattern = typeof schema.pattern === "string" ? new RegExp(schema.pattern) : undefined;
+  if (Array.isArray(schema.examples) && !isEnd) {
+    for (const example of schema.examples) {
+      if (typeof example === "string" && fitsLength(example) && (!pattern || pattern.test(example))) return example;
+    }
+  }
+  if (schema.format === "date-time") return isEnd ? "2000-01-02T10:00:00.000Z" : "2000-01-01T09:00:00.000Z";
+  if (schema.format === "date") return isEnd ? "2000-01-02" : "2000-01-01";
+  if (schema.format === "email") return "sample@example.test";
+  if (schema.format === "uri") return "https://example.test/sample";
+  if (pattern) {
+    const candidates = PATTERN_SAMPLES(isEnd);
+    for (const candidate of candidates) {
+      if (fitsLength(candidate) && pattern.test(candidate)) {
+        if (variant > 0 && candidate === "sample.item.read") {
+          const varied = `sample.item.read${variant}`;
+          if (fitsLength(varied) && pattern.test(varied)) return varied;
+        }
+        return candidate;
+      }
+    }
+  }
+  const base = variant > 0 ? `x${variant}` : "x";
+  const repeated = base.repeat(Math.ceil(Math.max(1, minLength) / base.length));
+  const trimmed =
+    maxLength !== undefined ? repeated.slice(0, maxLength) : repeated.slice(0, Math.max(base.length, minLength));
+  return trimmed || "x";
+}
+
 /** A value of a schema, as small as it can be, for asking the pipeline about a step whose values come only at run time. */
-export function sample(schema: Record<string, unknown> | undefined): unknown {
+export function sample(schema: Record<string, unknown> | undefined, fieldName?: string, variant = 0): unknown {
   if (!schema) return "";
   if (schema.const !== undefined) return schema.const;
-  if (Array.isArray(schema.enum)) return schema.enum[0];
-  for (const keyword of ["anyOf", "oneOf"])
-    if (Array.isArray(schema[keyword])) return sample((schema[keyword] as Record<string, unknown>[])[0]);
+  if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[variant % schema.enum.length];
+  for (const keyword of ["anyOf", "oneOf"]) {
+    if (Array.isArray(schema[keyword])) {
+      const branches = schema[keyword] as Record<string, unknown>[];
+      const chosen = branches.find((branch) => !typesOf(branch).every((t) => t === "null")) ?? branches[0];
+      return sample(chosen, fieldName, variant);
+    }
+  }
   const type = typesOf(schema).find((each) => each !== "null") ?? "string";
   if (type === "object") {
     const properties = (schema.properties ?? {}) as Record<string, Record<string, unknown>>;
-    return Object.fromEntries(((schema.required ?? []) as string[]).map((name) => [name, sample(properties[name])]));
+    const required = new Set<string>((schema.required ?? []) as string[]);
+    const elseBranch = schema.else as { required?: unknown } | undefined;
+    if (schema.if && Array.isArray(elseBranch?.required)) {
+      for (const name of elseBranch.required) if (typeof name === "string") required.add(name);
+    }
+    const entries: [string, unknown][] = [...required].map((name) => [name, sample(properties[name], name)]);
+    const minProperties = typeof schema.minProperties === "number" ? schema.minProperties : 0;
+    if (entries.length < minProperties) {
+      for (const [name, propSchema] of Object.entries(properties)) {
+        if (entries.length >= minProperties) break;
+        if (!required.has(name)) {
+          required.add(name);
+          entries.push([name, sample(propSchema, name)]);
+        }
+      }
+      const extraSchema =
+        typeof schema.additionalProperties === "object" && schema.additionalProperties !== null
+          ? (schema.additionalProperties as Record<string, unknown>)
+          : { type: "string" };
+      for (let i = 1; entries.length < minProperties; i++) {
+        entries.push([`field${i}`, sample(extraSchema, `field${i}`)]);
+      }
+    }
+    return Object.fromEntries(entries);
   }
-  if (type === "array")
-    return Array.from({ length: Number(schema.minItems ?? 0) }, () => sample(schema.items as Record<string, unknown>));
-  if (type === "number" || type === "integer") return typeof schema.minimum === "number" ? schema.minimum : 1;
-  if (type === "boolean") return false;
-  if (schema.format === "date-time") return "2000-01-01T00:00:00.000Z";
-  const length = Number(schema.minLength ?? 1);
-  return "x".repeat(Math.max(1, length));
+  if (type === "array") {
+    const itemSchema = schema.items as Record<string, unknown> | undefined;
+    return Array.from({ length: Number(schema.minItems ?? 0) }, (_item, index) =>
+      sample(itemSchema, fieldName, schema.uniqueItems ? index : 0),
+    );
+  }
+  if (type === "number" || type === "integer") {
+    const min = typeof schema.minimum === "number" ? schema.minimum : 1;
+    const max = typeof schema.maximum === "number" ? schema.maximum : undefined;
+    const candidate = min + variant;
+    return max !== undefined ? Math.min(candidate, max) : candidate;
+  }
+  if (type === "boolean") return variant % 2 === 1;
+  return sampleString(schema, fieldName, variant);
 }
 
 /** Whether a value holds a runtime expression anywhere inside it. */
@@ -187,10 +284,23 @@ const holdsExpression = (value: unknown): boolean =>
       : false);
 
 /** The input of a step with what comes at run time put in by samples of what it will be. */
-function sampled(value: unknown, schema: Record<string, unknown> | undefined, variables: Variable[]): unknown {
-  if (isExpression(value)) return sample(schemaOfValue(value, variables) ?? schema);
+function sampled(
+  value: unknown,
+  schema: Record<string, unknown> | undefined,
+  variables: Variable[],
+  fieldName?: string,
+): unknown {
+  if (isExpression(value)) {
+    const given = schemaOfValue(value, variables);
+    // Prefer the target parameter schema so pattern, format, enum and length constraints are preserved
+    // when sampling a compatible runtime expression; fall back to the variable's schema when untyped.
+    const target = schema && Object.keys(schema).length > 0 ? schema : given;
+    return sample(target, fieldName);
+  }
   if (Array.isArray(value))
-    return value.map((item) => sampled(item, schema?.items as Record<string, unknown> | undefined, variables));
+    return value.map((item) =>
+      sampled(item, schema?.items as Record<string, unknown> | undefined, variables, fieldName),
+    );
   if (value !== null && typeof value === "object") {
     const properties = (schema?.properties ?? {}) as Record<string, Record<string, unknown>>;
     const extra =
@@ -198,7 +308,7 @@ function sampled(value: unknown, schema: Record<string, unknown> | undefined, va
         ? (schema.additionalProperties as Record<string, unknown>)
         : undefined;
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, sampled(item, properties[key] ?? extra, variables)]),
+      Object.entries(value).map(([key, item]) => [key, sampled(item, properties[key] ?? extra, variables, key)]),
     );
   }
   return value;
@@ -423,6 +533,13 @@ export async function verifyFlow(
   // 2. Every task: one name, known to the whole document, of a kind F1 runs.
   const names = new Map<string, string>();
   const shape = (tasks: FlowTasks, sequence: string) => {
+    const siblings = new Set<string>();
+    for (const entry of tasks) {
+      const keys = entry && typeof entry === "object" ? Object.keys(entry) : [];
+      if (keys.length === 1) siblings.add(keys[0]);
+    }
+    const validThen = (target: string) =>
+      target === "continue" || target === "exit" || target === "end" || siblings.has(target);
     for (const [index, entry] of tasks.entries()) {
       const keys = entry && typeof entry === "object" ? Object.keys(entry) : [];
       if (keys.length !== 1) {
@@ -446,6 +563,29 @@ export async function verifyFlow(
       if (names.has(name)) error("task_name_taken", `Two steps are named ${name}.`, "Rename one of them.", pointer);
       names.set(name, pointer);
       const task = entry[name] as FlowTask;
+      if (typeof task.then === "string" && !validThen(task.then)) {
+        error(
+          "then_unknown",
+          `${name} goes on to ${task.then}, which is not a step of its list.`,
+          "Choose another step in the same list, or use continue, exit or end.",
+          `${pointer}/then`,
+        );
+      }
+      if ("switch" in (task as object) && Array.isArray((task as { switch?: unknown }).switch)) {
+        for (const [caseIndex, rule] of (task as { switch: Record<string, { then?: unknown }>[] }).switch.entries()) {
+          const ruleEntry = rule && typeof rule === "object" ? Object.entries(rule)[0] : undefined;
+          if (!ruleEntry) continue;
+          const [caseName, spec] = ruleEntry;
+          if (typeof spec?.then === "string" && !validThen(spec.then)) {
+            error(
+              "then_unknown",
+              `${name} goes on to ${spec.then}, which is not a step of its list.`,
+              "Choose another step in the same list, or use continue, exit or end.",
+              `${pointer}/switch/${caseIndex}/${escapePointer(caseName)}/then`,
+            );
+          }
+        }
+      }
       const kind = kindOf(task);
       const later: Record<string, string> = {
         fork: "Parallel paths are not run yet.",
@@ -734,6 +874,31 @@ export async function verifyFlow(
   for (const node of walk(nodes)) {
     const variables = variablesAt(definition, slotOf(node.pointer), shapeOf, eventData);
     if (node.task.if !== undefined) expressions(node.task.if, `${node.pointer}/if`, variables);
+    if (typeof node.task.export?.as === "string" && isExpression(node.task.export.as)) {
+      const exportAt = `${node.pointer}/export/as`;
+      try {
+        const parsedExport = parse(expressionBody(node.task.export.as));
+        for (const reference of references(parsedExport)) {
+          if (reference.variable === "context" && reference.path.length === 0) continue;
+          if (!isAvailable(reference, variables)) {
+            const shown = reference.variable === "context" ? String(reference.path[0]) : `$${reference.variable}`;
+            error(
+              "variable_unavailable",
+              `${shown} is not available here: the step that gives it is not on every path to this one.`,
+              "Move this step after that one, or choose another value.",
+              exportAt,
+            );
+          }
+        }
+      } catch (problem) {
+        error(
+          "expression_invalid",
+          `${problem instanceof Error ? problem.message : String(problem)}`,
+          "Write the expression again, or pick a variable.",
+          exportAt,
+        );
+      }
+    }
     if (node.kind === "branch" || "switch" in node.task) {
       for (const { pointer, expression, issue } of branchConditions(node)) {
         if (issue) findings.push(issue);
@@ -750,6 +915,19 @@ export async function verifyFlow(
           `${node.pointer}/for/in`,
         );
       else expressions(node.task.for.in, `${node.pointer}/for/in`, variables);
+      const loopWhile = (node.task as { while?: unknown }).while;
+      if (loopWhile !== undefined) {
+        const each = node.task.for.each ?? "item";
+        const at = node.task.for.at ?? "index";
+        const listSchema = schemaOfValue(node.task.for.in, variables);
+        const itemSchema = (listSchema?.items ?? {}) as Record<string, unknown>;
+        const loopVars: Variable[] = [
+          ...variables,
+          { reference: { variable: each, path: [] }, label: `${node.name} › ${each}`, schema: itemSchema },
+          { reference: { variable: at, path: [] }, label: `${node.name} › ${at}`, schema: { type: "integer" } },
+        ];
+        expressions(loopWhile, `${node.pointer}/while`, loopVars);
+      }
       if (!node.body.length)
         warning(
           "loop_empty",
@@ -772,6 +950,15 @@ export async function verifyFlow(
           "duration_invalid",
           `${node.name}'s ${what} is not a length of time.`,
           "Give an ISO 8601 duration such as PT1H or P2D, or days, hours, minutes and seconds. Months and years are no fixed length.",
+          at,
+        );
+        return;
+      }
+      if (parts.days === 0 && parts.ms <= 0) {
+        error(
+          "duration_invalid",
+          `${node.name}'s ${what} must be longer than zero.`,
+          "Give a positive length of time such as PT1M or P1D.",
           at,
         );
         return;
@@ -971,13 +1158,24 @@ export async function verifyFlow(
             at,
           );
         }
-      } else if (schema && !validatorOf(schema)(value)) {
-        error(
-          "input_invalid",
-          `${field} needs ${describeTypes(typesOf(schema))}${Array.isArray(schema.enum) ? `: one of ${schema.enum.join(", ")}` : ""}.`,
-          `Change ${field}.`,
-          at,
-        );
+      } else if (schema) {
+        const validate = validatorOf(schema);
+        if (!validate(value)) {
+          const issue = validate.errors?.[0];
+          const path = issue?.instancePath ? `${field}${issue.instancePath.replace(/\//g, ".")}` : field;
+          let message = `${field} needs ${describeTypes(typesOf(schema))}${Array.isArray(schema.enum) ? `: one of ${schema.enum.join(", ")}` : ""}.`;
+          if (issue && issue.keyword !== "type") {
+            const params = issue.params as { allowedValues?: unknown[]; missingProperty?: string } | undefined;
+            if (issue.keyword === "enum" && Array.isArray(params?.allowedValues)) {
+              message = `${path} must be one of ${params.allowedValues.join(", ")}.`;
+            } else if (issue.keyword === "required" && typeof params?.missingProperty === "string") {
+              message = `${path} needs ${params.missingProperty}.`;
+            } else if (issue.message) {
+              message = `${path} ${issue.message}.`;
+            }
+          }
+          error("input_invalid", message, `Change ${field}.`, at);
+        }
       }
     }
     // What the pipeline would answer now, as the owner, and what the capability says of the input; an input already

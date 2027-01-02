@@ -90,6 +90,16 @@ export function scheduleFindings(definition: FlowDocument, time: ITimeService): 
   };
   const found = scheduleOf(definition);
   if (!found) return findings;
+  const rawSchedule = definition.schedule as { cron?: unknown; every?: unknown; after?: unknown } | undefined;
+  const configured = [rawSchedule?.cron, rawSchedule?.every, rawSchedule?.after].filter((v) => v !== undefined).length;
+  if (configured > 1) {
+    error(
+      "schedule_multiple",
+      "The flow defines more than one schedule (cron, every, after).",
+      "Keep only one of schedule.cron, schedule.every or schedule.after.",
+      "/schedule",
+    );
+  }
   if (found.cron !== undefined) {
     try {
       parseCron(found.cron);
@@ -113,6 +123,13 @@ export function scheduleFindings(definition: FlowDocument, time: ITimeService): 
       );
     else if (field === "every" && parts.days === 0 && parts.ms < SHORTEST)
       error("schedule_duration", "A flow runs once a minute at most.", "Give a minute or more.", "/schedule/every");
+    else if (field === "after" && parts.days === 0 && parts.ms <= 0)
+      error(
+        "schedule_duration",
+        "schedule.after must be longer than zero.",
+        "Give a positive length of time such as PT1M or P1D.",
+        "/schedule/after",
+      );
     if (found.settings.calendar !== undefined)
       error(
         "schedule_calendar",
@@ -284,6 +301,10 @@ export function startSchedules(options: ScheduleOptions) {
     if (rule.cron !== undefined) parseCron(rule.cron);
     else if (!parts)
       throw new WorkspaceError("invalid_input", "The schedule's length of time is not an ISO 8601 duration.");
+    else if (rule.every !== undefined && parts.days === 0 && parts.ms < SHORTEST)
+      throw new WorkspaceError("invalid_input", "A flow runs once a minute at most.");
+    else if (rule.after !== undefined && parts.days === 0 && parts.ms <= 0)
+      throw new WorkspaceError("invalid_input", "schedule.after must be longer than zero.");
     const timed =
       rule.cron !== undefined
         ? { cron: rule.cron }

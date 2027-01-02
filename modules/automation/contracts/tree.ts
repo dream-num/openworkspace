@@ -680,6 +680,29 @@ export interface Slot {
   index: number;
 }
 
+/** Extract literal `$context` keys written by `export.as` (e.g. `${ $context + { reply: . } }`), falling back to the step's name. */
+function exportedKeys(task: FlowTask, fallback: string): string[] {
+  const as = task.export?.as;
+  if (typeof as === "string" && isExpression(as)) {
+    try {
+      const ast = parse(expressionBody(as));
+      const obj =
+        ast.type === "binary" && ast.operator === "+" && ast.left.type === "variable" && ast.left.name === "context"
+          ? ast.right
+          : ast;
+      if (obj.type === "object") {
+        const keys = obj.entries
+          .map(({ key }) => (key.type === "literal" && typeof key.value === "string" ? key.value : undefined))
+          .filter((key): key is string => Boolean(key));
+        if (keys.length) return keys;
+      }
+    } catch {
+      // Malformed export expressions are reported by verifyFlow; fall back to step name here.
+    }
+  }
+  return [fallback];
+}
+
 /**
  * The variables a step at a slot may read: the starter's, each earlier step's on every path to it, and a loop's item
  * inside the loop. A step inside a path of a Check if or a loop is not on every path to what comes after, so what it
@@ -723,30 +746,32 @@ export function variablesAt(
         if (inside(node.body, node.sequence)) return true;
         if (inside(node.recovery, node.handler, errorVariables(node.as, node.name))) return true;
       } else if (node.kind === "listen" && node.task.export) {
-        found.push({
-          reference: { variable: "context", path: [node.name] },
-          label: node.name,
-          schema: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: { data: { type: "object" }, subject: { type: "string" }, type: { type: "string" } },
-            },
+        const listenSchema = {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { data: { type: "object" }, subject: { type: "string" }, type: { type: "string" } },
           },
-        });
+        };
+        for (const key of exportedKeys(node.task, node.name)) {
+          found.push({ reference: { variable: "context", path: [key] }, label: key, schema: listenSchema });
+        }
       } else if (node.kind === "branch") {
         for (const path of node.paths) if (inside(path.steps, path.sequence)) return true;
       } else if (node.kind === "call" && node.task.export) {
         const shape = functions(node.function);
-        if (shape)
-          found.push(...outputVariables(node.name, shape.title ?? node.name, outputSchemaOf(node.task, shape.output)));
-        else found.push({ reference: { variable: "context", path: [node.name] }, label: node.name, schema: {} });
-      } else if (node.kind === "set") {
+        for (const key of exportedKeys(node.task, node.name)) {
+          if (shape) found.push(...outputVariables(key, shape.title ?? key, outputSchemaOf(node.task, shape.output)));
+          else found.push({ reference: { variable: "context", path: [key] }, label: key, schema: {} });
+        }
+      } else if (node.kind === "set" && node.task.export) {
         const filter = listFilterOf(node.task);
         const schema = filter
           ? { type: "object", properties: { items: schemaOfValue(filter.list, found) ?? { type: "array" } } }
           : { type: "object" };
-        found.push(...outputVariables(node.name, node.name, schema));
+        for (const key of exportedKeys(node.task, node.name)) {
+          found.push(...outputVariables(key, key, schema));
+        }
       }
     }
     return sequence === slot.sequence;

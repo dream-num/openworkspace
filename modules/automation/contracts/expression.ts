@@ -46,6 +46,11 @@ const spread = (values: unknown[]) =>
   values.flatMap((value) => (value instanceof Stream ? value.values : [value])).filter((value) => value !== EMPTY);
 /** A stream where one value is needed reads as the list of its values. */
 const one = (value: unknown) => (value instanceof Stream ? value.values : value);
+/** Normalizes streams and empty signals where a single concrete value is required. */
+const scalar = (value: unknown) => {
+  const resolved = one(value);
+  return resolved === EMPTY || resolved === undefined ? null : resolved;
+};
 
 /** Whether a value of a flow's definition is a runtime expression, `${ … }`. */
 export const isExpression = (value: unknown): value is string =>
@@ -147,7 +152,10 @@ function tokenize(source: string): Token[] {
           }
           const escapes: Record<string, string> = { n: "\n", t: "\t", r: "\r", '"': '"', "\\": "\\", "/": "/" };
           if (escaped === "u") {
-            text += String.fromCharCode(parseInt(source.slice(at + 2, at + 6), 16));
+            const hex = source.slice(at + 2, at + 6);
+            if (!/^[0-9a-fA-F]{4}$/.test(hex))
+              throw new ExpressionError(`\\u${hex} is not a valid four-digit Unicode escape.`);
+            text += String.fromCharCode(parseInt(hex, 16));
             at += 6;
             continue;
           }
@@ -186,9 +194,19 @@ function tokenize(source: string): Token[] {
 
 const KEYWORDS = new Set(["if", "then", "elif", "else", "end", "and", "or", "true", "false", "null"]);
 
+const PARSE_CACHE_LIMIT = 2048;
+const parseCache = new Map<string, Node>();
+
 /** Reads a jq expression into its tree. A mistake is an `ExpressionError` that says what is wrong. */
 export function parse(source: string): Node {
-  return parseTokens(tokenize(source));
+  const cached = parseCache.get(source);
+  if (cached) return cached;
+  const tree = parseTokens(tokenize(source));
+  if (source.length <= 4096) {
+    if (parseCache.size >= PARSE_CACHE_LIMIT) parseCache.clear();
+    parseCache.set(source, tree);
+  }
+  return tree;
 }
 
 /** Keep the original operands for editing, including incomplete ones. Ignore joins inside strings and nested expressions. */
@@ -299,7 +317,11 @@ function parseTokens(tokens: Token[]): Node {
   /** `.name`, `."name"`, `.[expr]`, `[expr]`, `[]` and `?` after a value. */
   function postfix(of: Node): Node {
     for (;;) {
-      if (is(".") && (tokens[position + 1].kind === "ident" || tokens[position + 1].kind === "string")) {
+      if (
+        is(".") &&
+        tokens[position + 1].at === tokens[position].at + 1 &&
+        (tokens[position + 1].kind === "ident" || tokens[position + 1].kind === "string")
+      ) {
         next();
         of = field(of);
       } else if (is(".") && tokens[position + 1].kind === "punct" && tokens[position + 1].value === "[") {
@@ -346,7 +368,8 @@ function parseTokens(tokens: Token[]): Node {
     if (token.kind === "punct") {
       if (token.value === ".") {
         next();
-        if (peek().kind === "ident" || peek().kind === "string") return field({ type: "identity" });
+        if (peek().at === token.at + 1 && (peek().kind === "ident" || peek().kind === "string"))
+          return field({ type: "identity" });
         return { type: "identity" };
       }
       if (token.value === "(") {
@@ -476,7 +499,11 @@ function compare(left: unknown, right: unknown): number {
   const order = ["null", "boolean", "number", "string", "array", "object"];
   const [a, b] = [typeOf(left), typeOf(right)];
   if (a !== b) return order.indexOf(a) - order.indexOf(b);
-  if (a === "number" || a === "boolean") return Number(left) - Number(right);
+  if (a === "number" || a === "boolean") {
+    if (left === right) return 0;
+    const [x, y] = [Number(left), Number(right)];
+    return x < y ? -1 : x > y ? 1 : 0;
+  }
   if (a === "string") return (left as string) < (right as string) ? -1 : (left as string) > (right as string) ? 1 : 0;
   if (a === "array") {
     const [x, y] = [left as unknown[], right as unknown[]];
@@ -502,10 +529,13 @@ const sortKeys = (value: unknown): unknown =>
 const equal = (left: unknown, right: unknown) => compare(left, right) === 0;
 const text = (value: unknown) => (typeof value === "string" ? value : JSON.stringify(value ?? null));
 
+const finiteNumber = (result: number) =>
+  Number.isNaN(result) ? fail("The calculation has no numeric result.") : result;
+
 function add(left: unknown, right: unknown): unknown {
   if (left === null || left === undefined) return right ?? null;
   if (right === null || right === undefined) return left;
-  if (typeof left === "number" && typeof right === "number") return left + right;
+  if (typeof left === "number" && typeof right === "number") return finiteNumber(left + right);
   if (typeof left === "string" && typeof right === "string") return left + right;
   if (Array.isArray(left) && Array.isArray(right)) return [...left, ...right];
   if (typeOf(left) === "object" && typeOf(right) === "object") return { ...(left as object), ...(right as object) };
@@ -621,36 +651,38 @@ const FUNCTIONS: Record<string, { arity: number; run: (input: unknown, args: Nod
   has: {
     arity: 1,
     run: (input, [key], scope) => {
-      const name = run(key, scope);
+      const name = scalar(run(key, scope));
       return Array.isArray(input)
-        ? typeof name === "number" && name >= 0 && name < input.length
+        ? typeof name === "number" && Number.isInteger(name) && name >= 0 && name < input.length
         : typeOf(input) === "object"
           ? Object.hasOwn(input as object, String(name))
           : fail(`A ${typeOf(input)} has no fields.`);
     },
   },
-  contains: { arity: 1, run: (input, [value], scope) => contains(input, run(value, scope)) },
+  contains: { arity: 1, run: (input, [value], scope) => contains(input, scalar(run(value, scope))) },
   startswith: {
     arity: 1,
     run: (input, [value], scope) =>
-      typeof input === "string" ? input.startsWith(String(run(value, scope))) : fail("startswith works on text."),
+      typeof input === "string"
+        ? input.startsWith(String(scalar(run(value, scope))))
+        : fail("startswith works on text."),
   },
   endswith: {
     arity: 1,
     run: (input, [value], scope) =>
-      typeof input === "string" ? input.endsWith(String(run(value, scope))) : fail("endswith works on text."),
+      typeof input === "string" ? input.endsWith(String(scalar(run(value, scope)))) : fail("endswith works on text."),
   },
   ltrimstr: {
     arity: 1,
     run: (input, [value], scope) => {
-      const prefix = String(run(value, scope));
+      const prefix = String(scalar(run(value, scope)));
       return typeof input === "string" && input.startsWith(prefix) ? input.slice(prefix.length) : input;
     },
   },
   rtrimstr: {
     arity: 1,
     run: (input, [value], scope) => {
-      const suffix = String(run(value, scope));
+      const suffix = String(scalar(run(value, scope)));
       return typeof input === "string" && suffix && input.endsWith(suffix) ? input.slice(0, -suffix.length) : input;
     },
   },
@@ -658,7 +690,7 @@ const FUNCTIONS: Record<string, { arity: number; run: (input: unknown, args: Nod
     arity: 1,
     run: (input, [pattern], scope) => {
       if (typeof input !== "string") return fail("test works on text.");
-      const source = String(run(pattern, scope));
+      const source = String(scalar(run(pattern, scope)));
       const prefix = source.startsWith("^");
       const suffix = source.endsWith("$");
       const literal = source.slice(prefix ? 1 : 0, suffix ? -1 : undefined);
@@ -673,28 +705,29 @@ const FUNCTIONS: Record<string, { arity: number; run: (input: unknown, args: Nod
   split: {
     arity: 1,
     run: (input, [separator], scope) =>
-      typeof input === "string" ? input.split(String(run(separator, scope))) : fail("split works on text."),
+      typeof input === "string" ? input.split(String(scalar(run(separator, scope)))) : fail("split works on text."),
   },
   join: {
     arity: 1,
     run: (input, [separator], scope) =>
       Array.isArray(input)
-        ? input.map((item) => (item === null ? "" : text(item))).join(String(run(separator, scope)))
+        ? input.map((item) => (item === null ? "" : text(item))).join(String(scalar(run(separator, scope))))
         : fail("join works on a list."),
   },
 };
 
-function contains(container: unknown, value: unknown): boolean {
+function contains(container: unknown, value: unknown, strict = true): boolean {
   if (typeof container === "string" && typeof value === "string") return container.includes(value);
   if (Array.isArray(container) && Array.isArray(value))
-    return value.every((item) => container.some((entry) => contains(entry, item)));
+    return value.every((item) => container.some((entry) => contains(entry, item, false)));
   if (typeOf(container) === "object" && typeOf(value) === "object") {
     return Object.entries(value as object).every(
       ([key, item]) =>
-        Object.hasOwn(container as object, key) && contains((container as Record<string, unknown>)[key], item),
+        Object.hasOwn(container as object, key) && contains((container as Record<string, unknown>)[key], item, strict),
     );
   }
   if (typeOf(container) === typeOf(value)) return equal(container, value);
+  if (!strict) return false;
   return fail(`A ${typeOf(container)} cannot contain a ${typeOf(value)}.`);
 }
 
@@ -708,16 +741,16 @@ function run(node: Node, scope: Scope): unknown {
     case "literal":
       return node.value;
     case "string":
-      return node.parts.map((part) => (typeof part === "string" ? part : text(run(part, scope)))).join("");
+      return node.parts.map((part) => (typeof part === "string" ? part : text(scalar(run(part, scope))))).join("");
     case "field": {
-      const of = one(run(node.of, scope));
+      const of = scalar(run(node.of, scope));
       if (of === null || of === undefined) return null;
       if (typeOf(of) !== "object") return node.optional ? null : fail(`A ${typeOf(of)} has no field ${node.name}.`);
       return Object.hasOwn(of as object, node.name) ? (of as Record<string, unknown>)[node.name] : null;
     }
     case "index": {
-      const of = one(run(node.of, scope));
-      const index = one(run(node.index, scope));
+      const of = scalar(run(node.of, scope));
+      const index = scalar(run(node.index, scope));
       if (of === null || of === undefined) return null;
       if (typeof index === "string") {
         if (typeOf(of) !== "object") return node.optional ? null : fail(`A ${typeOf(of)} has no field ${index}.`);
@@ -728,7 +761,7 @@ function run(node: Node, scope: Scope): unknown {
       return node.optional ? null : fail(`A ${typeOf(of)} cannot be read at ${text(index)}.`);
     }
     case "iterate": {
-      const of = one(run(node.of, scope));
+      const of = scalar(run(node.of, scope));
       return new Stream(
         Array.isArray(of)
           ? of
@@ -742,9 +775,9 @@ function run(node: Node, scope: Scope): unknown {
     case "object":
       return Object.fromEntries(
         node.entries.map(({ key, value }) => {
-          const name = run(key, scope);
+          const name = scalar(run(key, scope));
           if (typeof name !== "string") return fail("A field's name is text.");
-          return [name, run(value, scope)];
+          return [name, scalar(run(value, scope))];
         }),
       );
     case "pipe": {
@@ -754,7 +787,7 @@ function run(node: Node, scope: Scope): unknown {
       return left === EMPTY ? EMPTY : run(node.right, { ...scope, input: left });
     }
     case "negate": {
-      const value = run(node.of, scope);
+      const value = scalar(run(node.of, scope));
       return typeof value === "number" ? -value : fail("Only a number can be made negative.");
     }
     case "if": {
@@ -770,8 +803,8 @@ function run(node: Node, scope: Scope): unknown {
         const left = run(node.left, scope);
         return truthy(left) ? left : run(node.right, scope);
       }
-      const left = one(run(node.left, scope));
-      const right = one(run(node.right, scope));
+      const left = scalar(run(node.left, scope));
+      const right = scalar(run(node.right, scope));
       switch (node.operator) {
         case "==":
           return equal(left, right);
@@ -788,21 +821,23 @@ function run(node: Node, scope: Scope): unknown {
         case "+":
           return add(left, right);
         case "-":
-          if (typeof left === "number" && typeof right === "number") return left - right;
+          if (typeof left === "number" && typeof right === "number") return finiteNumber(left - right);
           if (Array.isArray(left) && Array.isArray(right))
             return left.filter((item) => !right.some((other) => equal(item, other)));
           return fail(`A ${typeOf(right)} cannot be taken from a ${typeOf(left)}.`);
         case "*":
-          if (typeof left === "number" && typeof right === "number") return left * right;
+          if (typeof left === "number" && typeof right === "number") return finiteNumber(left * right);
           return fail(`A ${typeOf(left)} and a ${typeOf(right)} cannot be multiplied.`);
         case "/":
           if (typeof left === "number" && typeof right === "number")
-            return right === 0 ? fail("A number cannot be divided by zero.") : left / right;
+            return right === 0 ? fail("A number cannot be divided by zero.") : finiteNumber(left / right);
           if (typeof left === "string" && typeof right === "string") return left.split(right);
           return fail(`A ${typeOf(left)} cannot be divided by a ${typeOf(right)}.`);
         case "%":
           if (typeof left === "number" && typeof right === "number")
-            return right === 0 ? fail("A number cannot be divided by zero.") : Math.trunc(left) % Math.trunc(right);
+            return right === 0
+              ? fail("A number cannot be divided by zero.")
+              : finiteNumber(Math.trunc(left) % Math.trunc(right));
           return fail("% works on numbers.");
       }
     }

@@ -212,3 +212,24 @@ test("what a step inside a path or a loop gives stays inside: after it, its vari
   assert.equal(schemaOfValue("${ $context.extract | tostring }", after), undefined);
   assert.ok(chips(flow, "/do/1/addRow").includes("Starter › subject"));
 });
+
+test("variablesAt omits unexported set steps and tracks custom export.as context keys", () => {
+  const doc: FlowDocument = {
+    document: { dsl: "1.0.0", namespace: "default", name: "exports", version: "1.0.0" },
+    do: [
+      { unexported: { set: { x: 1 } } },
+      { namedExport: { set: { y: 2 }, export: { as: "${ $context + { alias: . } }" } } },
+      {
+        awaitReply: {
+          listen: { to: { one: { with: { type: "mail.received" } } } },
+          export: { as: "${ $context + { reply: . } }" },
+        },
+      },
+      { later: { set: { z: 3 } } },
+    ],
+  };
+  const vars = variablesAt(doc, slotOf("/do/3/later"), shape);
+  assert.equal(isAvailable({ variable: "context", path: ["unexported", "x"] }, vars), false);
+  assert.equal(isAvailable({ variable: "context", path: ["alias", "y"] }, vars), true);
+  assert.equal(isAvailable({ variable: "context", path: ["reply", 0, "data"] }, vars), true);
+});

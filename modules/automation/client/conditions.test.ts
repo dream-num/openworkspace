@@ -117,3 +117,33 @@ test("A preview uses the first matching case, requires the compared inputs and n
   assert.equal(previewPath(nested, { amount: 5001, urgent: true, team: "HR" }), "Large → Finance");
   assert.equal(previewPath(nested, { amount: 5001, urgent: false, team: "HR" }), "Large → Manager");
 });
+
+test("Bracketed field names containing comparison or pipe operators round-trip in conditions and rules", () => {
+  const left = { variable: "workflow", path: ["input", "a == b"] };
+  const eq = writeCondition({ left, operator: "==", right: "hello" });
+  assert.equal(eq, '${ $workflow.input["a == b"] == "hello" }');
+  const parsedEq = readRules(eq);
+  assert.ok(parsedEq && parsedEq.rows.length === 1 && !("rows" in parsedEq.rows[0]));
+  assert.deepEqual(parsedEq.rows[0].left, left);
+  assert.equal(parsedEq.rows[0].operator, "==");
+  assert.equal(parsedEq.rows[0].right, "hello");
+  assert.equal(joinRules(parsedEq.parts, parsedEq.join), eq);
+
+  const contains = writeCondition({ left, operator: "contains", right: "x == y" });
+  const parsedContains = readRules(contains);
+  assert.ok(parsedContains && !("rows" in parsedContains.rows[0]));
+  assert.equal(parsedContains.rows[0].operator, "contains");
+  assert.equal(parsedContains.rows[0].right, "x == y");
+  assert.equal(joinRules(parsedContains.parts, parsedContains.join), contains);
+
+  const empty = writeCondition({ left, operator: "empty", right: "" });
+  const parsedEmpty = readRules(empty);
+  assert.ok(parsedEmpty && !("rows" in parsedEmpty.rows[0]));
+  assert.equal(parsedEmpty.rows[0].operator, "empty");
+  assert.deepEqual(parsedEmpty.rows[0].left, left);
+
+  // Re-serializing a quoted numeric/boolean Condition keeps string comparison instead of coercing to number/boolean.
+  const quotedCode = readRules('${ $workflow.input.code == "001" }');
+  assert.ok(quotedCode && !("rows" in quotedCode.rows[0]));
+  assert.equal(writeCondition(quotedCode.rows[0]), '${ $workflow.input.code == "001" }');
+});
