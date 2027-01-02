@@ -261,7 +261,7 @@ test("native HTML MIME builder rejects header injection and honors full reserved
 });
 
 test("smtpSend and smtpGatewaySend reject CR, LF, NUL, and angle brackets in envelope addresses", async () => {
-  const dummyServer = { host: "127.0.0.1", port: 1, security: "plain" as const };
+  const dummyServer = { host: "127.0.0.1", port: 1, security: "none" as const };
   const body = Buffer.from("From: ada@example.com\r\n\r\nHi\r\n");
 
   for (const bad of [
