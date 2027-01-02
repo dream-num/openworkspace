@@ -1453,8 +1453,7 @@ export function Composer({
     const inCell = tableAt(visual?.tables ?? [], start);
     const sheet =
       !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
-    const content = literal || sheet ? undefined : pastedRich(fragment);
-    const imported = content && (styled(content) || !plain || /https?:\/\//i.test(content.text)) ? content : undefined;
+    const imported = literal || sheet ? undefined : pastedRich(fragment, plain);
     const cell = inCell && cellInput(imported?.text ?? plain, imported?.styles);
     const value = sheet ? insertBlock(model.text, start, end, sheet) : (cell?.text ?? imported?.text ?? plain);
     setPaste(undefined);

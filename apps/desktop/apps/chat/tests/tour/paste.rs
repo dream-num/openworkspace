@@ -184,6 +184,22 @@ fn paste(look: &str, language: Language, mark: &str) {
             .then_some(())
     });
 
+    tour.click("thread-field");
+    tour.update(|_, cx| {
+        cx.write_to_clipboard(ClipboardItem::new_string("Plan 🇨🇳  end".into()));
+        cx.set_global(HtmlClipboard(|| {
+            Some("Plan <img alt='🇨🇳'> <img alt='🇨🇳'> end".into())
+        }));
+    });
+    tour.keys("secondary-v secondary-enter");
+    tour.until("plain text omits one of two inline emoji", |_| {
+        sample
+            .replies(thread)
+            .iter()
+            .any(|reply| reply["text"] == "Plan 🇨🇳 🇨🇳 end")
+            .then_some(())
+    });
+
     // The text fits, but the bold markers would push it past the limit.
     tour.click("thread-field");
     tour.write("A");

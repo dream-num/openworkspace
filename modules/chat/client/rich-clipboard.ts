@@ -1,5 +1,6 @@
 import { imageEmojiUrl } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT, textColors } from "@open-workspace/chat-contracts/text";
+import { styled } from "./rich-draft.ts";
 import type { RichDraft } from "./rich-draft.ts";
 
 export function emojiAlt(alt: string) {
@@ -9,10 +10,11 @@ export function emojiAlt(alt: string) {
 }
 
 // Template contents stay inert. Only text, safe link destinations and Chat's own marks leave the template.
-export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
+export function pastedRich(fragment: DocumentFragment, plain: string): RichDraft | undefined {
   const draft: RichDraft = { text: "", styles: [], picked: [] };
   const counters = new WeakMap<HTMLElement, number>();
   let incomplete = false;
+  let remaining: string | undefined = plain;
   function append(value: string, style = "") {
     // Allow the final block break, but never trim a truncated prefix into a valid paste.
     if (draft.text.length + value.length > MESSAGE_LIMIT + 1) {
@@ -64,7 +66,14 @@ export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
     }
     if (tag === "img") {
       const alt = node.getAttribute("alt") ?? "";
-      if (emojiAlt(alt)) append(alt, style);
+      if (emojiAlt(alt)) {
+        // Some apps omit image emoji from plain text. Match each occurrence only once.
+        if (remaining !== undefined) {
+          const index = remaining.indexOf(alt);
+          remaining = index < 0 ? undefined : remaining.slice(index + alt.length);
+        }
+        append(alt, style);
+      }
       return;
     }
     const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag);
@@ -110,5 +119,6 @@ export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
   if (incomplete) return;
   draft.text = draft.text.trimEnd();
   draft.styles.length = draft.text.length;
-  if (draft.text && draft.text.length <= MESSAGE_LIMIT) return draft;
+  if (!draft.text || draft.text.length > MESSAGE_LIMIT) return;
+  if (!plain || remaining === undefined || styled(draft) || /https?:\/\//i.test(draft.text)) return draft;
 }
