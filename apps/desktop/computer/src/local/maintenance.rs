@@ -113,10 +113,30 @@ impl Local {
 
     /// Reject obvious mistakes before asking anyone to disconnect. Check again under the lock.
     pub fn backup_target(&self, parent: &Path) -> io::Result<PathBuf> {
+        let package = crate::Installed::here();
+        self.backup_outside(
+            parent,
+            &ows_client::Store::folder(),
+            package.as_ref().map(|installed| installed.root.as_path()),
+        )
+    }
+
+    /// All three directories can disappear in the same uninstall, including a portable app folder.
+    pub(super) fn backup_outside(
+        &self,
+        parent: &Path,
+        client: &Path,
+        package: Option<&Path>,
+    ) -> io::Result<PathBuf> {
         let parent = fs::canonicalize(parent)?;
         let backup = parent.join(BACKUP_FOLDER);
-        if !parent.is_dir() || parent.starts_with(fs::canonicalize(&self.root)?) {
+        if !parent.is_dir() {
             return Err(io::ErrorKind::InvalidInput.into());
+        }
+        for root in [self.root.as_path(), client].into_iter().chain(package) {
+            if root.try_exists()? && parent.starts_with(fs::canonicalize(root)?) {
+                return Err(io::ErrorKind::InvalidInput.into());
+            }
         }
         if backup.try_exists()? {
             return Err(io::ErrorKind::AlreadyExists.into());

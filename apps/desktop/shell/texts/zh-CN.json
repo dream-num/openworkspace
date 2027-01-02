@@ -262,7 +262,7 @@
   "shell.local.backup.choose": "选择文件夹…",
   "shell.local.backup.detail": "备份包含私人文件和密钥，未经加密。请确保只有可信的人能访问这个文件夹。",
   "shell.local.backup.do": "停止并备份",
-  "shell.local.backup.invalid": "请选择工作区以外的文件夹，里面不能已有 Open Workspace Backup。",
+  "shell.local.backup.invalid": "请选择应用和工作区目录以外的文件夹，里面不能已有 Open Workspace Backup。",
   "shell.local.backup.lead": "将账号、消息和文件备份到你选择的私人文件夹。",
   "shell.local.backup.save": "保存备份",
   "shell.local.erase.action": "删除数据…",

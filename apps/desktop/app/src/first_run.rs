@@ -975,6 +975,12 @@ impl FirstRun {
         self.exchange(link.address.clone(), move |client| client.follow(&link), cx);
     }
 
+    /// Maintenance closes the workspace without signing out or immediately restarting its server.
+    pub fn pause_local(&mut self, cx: &mut Context<Self>) {
+        self.before = None;
+        self.enter_another(cx);
+    }
+
     pub fn sign_out(&mut self, cx: &mut Context<Self>) {
         let Step::Connected(connected) = &self.step else {
             return;

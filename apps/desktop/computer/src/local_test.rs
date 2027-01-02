@@ -43,6 +43,28 @@ fn an_offline_backup_leaves_out_host_state_and_never_overwrites_a_previous_copy(
 }
 
 #[test]
+fn an_uninstall_cannot_take_the_backup_with_the_client() {
+    let (folder, local) = installed_server();
+    let client = folder.0.join("client");
+    let package = folder.0.join("application");
+    let destination = |path: &Path| local.backup_outside(path, &client, Some(&package));
+    for path in [&local.root, &client, &package] {
+        let nested = path.join("nested");
+        fs::create_dir_all(&nested).unwrap();
+        for unsafe_folder in [path, &nested] {
+            assert_eq!(
+                destination(unsafe_folder).unwrap_err().kind(),
+                io::ErrorKind::InvalidInput
+            );
+        }
+    }
+    assert_eq!(
+        destination(&folder.0).unwrap(),
+        folder.0.canonicalize().unwrap().join(BACKUP_FOLDER)
+    );
+}
+
+#[test]
 fn uninstall_keeps_content_but_never_restores_team_access_without_consent() {
     let (folder, local) = installed_server();
     let other = folder.0.join("standalone");

@@ -404,10 +404,11 @@ impl Home {
             cx.remove_global::<AfterSetup>();
         }
         match ended {
-            Some(Ended::SignOut | Ended::Maintain(_) | Ended::AllRemoved(_)) => {
-                Workspace::sign_out(cx)
+            Some(Ended::SignOut) => Workspace::sign_out(cx),
+            // Keep drafts and queued changes until a confirmed deletion has actually succeeded.
+            Some(Ended::SignedOut | Ended::Maintain(_) | Ended::AllRemoved(_)) => {
+                Workspace::forget(cx)
             }
-            Some(Ended::SignedOut) => Workspace::forget(cx),
             Some(Ended::Moved(_) | Ended::Elsewhere(_)) | None => {}
         }
         if ended.is_some() {
@@ -469,23 +470,10 @@ impl Home {
         if here.read(cx).is_under_way() {
             return;
         }
-        let known = workspaces::local(&self.store);
         let open = self.first_run.read(cx).connected_to();
         if open.is_some_and(|open| open.local) {
             self.close(Some(&Ended::Maintain(action.clone())), window, cx);
-            self.first_run.update(cx, FirstRun::sign_out);
-        } else if matches!(action, Maintenance::Remove { .. })
-            && let Some(known) = known
-        {
-            workspaces::left(&self.store, &known.address);
-            self.store.sign_out_of(&known.address.to_string());
-            if known.account.is_some() {
-                let vault = self.services.vault.clone();
-                cx.background_spawn(async move {
-                    let _ = vault.forget(&known.address);
-                })
-                .detach();
-            }
+            self.first_run.update(cx, FirstRun::pause_local);
         }
         let done = match action {
             Maintenance::Stop => "shell.local.stopped",
@@ -493,9 +481,17 @@ impl Home {
             Maintenance::Remove { data: true } => "shell.local.erased",
             Maintenance::Remove { data: false } => "shell.local.removed",
         };
-        let progress = here.update(cx, |here, cx| here.maintain(action, cx));
+        let store = self.store.clone();
+        let vault = self.services.vault.clone();
+        let progress = here.update(cx, |here, cx| here.maintain(action.clone(), cx));
         cx.spawn_in(window, async move |_, cx| {
             let ok = progress.await;
+            if ok && let Some(address) = after_maintenance(&store, &action) {
+                cx.background_spawn(async move {
+                    let _ = vault.forget(&address);
+                })
+                .await;
+            }
             let _ = cx.update(|window, cx| {
                 if ok {
                     toast_note(cx.text(done), window, cx);
@@ -665,6 +661,34 @@ impl Render for Home {
             )
             .child(div().flex_1().min_h_0().child(page))
     }
+}
+
+/// A stop or backup has no effect on accounts. After a server-only uninstall, the workspace
+/// can still be restored or explicitly erased later, even if its address is no longer listed.
+fn after_maintenance(store: &Store, action: &Maintenance) -> Option<Address> {
+    const RETAINED: &str = "retainedLocalAddress";
+    let Maintenance::Remove { data } = action else {
+        return None;
+    };
+    let known = workspaces::local(store);
+    if let Some(local) = &known {
+        workspaces::left(store, &local.address);
+        if !data {
+            store.choose(RETAINED, &local.address);
+        }
+    }
+    if *data {
+        let saved: Option<Address> = store.choice(RETAINED);
+        let current = known.as_ref().map(|local| &local.address);
+        for address in current.into_iter().chain(saved.as_ref()) {
+            // Workspace account keys begin with the exact address followed by a space.
+            store.sign_out_of(&format!("{address} "));
+        }
+        store.choose(RETAINED, &None::<Address>);
+    }
+    known
+        .filter(|local| local.account.is_some())
+        .map(|local| local.address)
 }
 
 #[cfg(test)]

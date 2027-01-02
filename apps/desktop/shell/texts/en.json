@@ -262,7 +262,7 @@
   "shell.local.backup.choose": "Choose folder…",
   "shell.local.backup.detail": "This backup includes private files and keys. It is not encrypted. Only use a folder you trust.",
   "shell.local.backup.do": "Stop and back up",
-  "shell.local.backup.invalid": "Choose a folder outside the workspace that does not already contain Open Workspace Backup.",
+  "shell.local.backup.invalid": "Choose a folder outside the app and workspace folders. It must not already contain Open Workspace Backup.",
   "shell.local.backup.lead": "Save a copy of the accounts, messages and files to a private folder.",
   "shell.local.backup.save": "Save backup",
   "shell.local.erase.action": "Delete data…",

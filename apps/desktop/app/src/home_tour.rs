@@ -12,6 +12,45 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+#[test]
+fn maintenance_keeps_drafts_until_workspace_data_is_erased() {
+    let store = Store::in_memory();
+    let address = Address::parse("http://127.0.0.1:3480").unwrap();
+    let account = format!("{address} user workspace");
+    let other = "http://127.0.0.1:34801 user workspace";
+    workspaces::opened(
+        &store,
+        Known {
+            address,
+            organization: None,
+            account: Some("user".into()),
+            local: true,
+        },
+    );
+    for key in [account.as_str(), other] {
+        store.keep_own(key, "draft", &"unsent");
+    }
+    for action in [
+        Maintenance::Stop,
+        Maintenance::Backup(PathBuf::from("backup")),
+    ] {
+        assert!(after_maintenance(&store, &action).is_none());
+        assert!(workspaces::local(&store).is_some());
+    }
+    assert!(after_maintenance(&store, &Maintenance::Remove { data: false }).is_some());
+    assert!(workspaces::local(&store).is_none());
+    assert_eq!(
+        store.own::<String>(&account, "draft").as_deref(),
+        Some("unsent")
+    );
+    after_maintenance(&store, &Maintenance::Remove { data: true });
+    assert!(store.own::<String>(&account, "draft").is_none());
+    assert_eq!(
+        store.own::<String>(other, "draft").as_deref(),
+        Some("unsent")
+    );
+}
+
 #[derive(Default)]
 struct Memory(Mutex<Vec<Session>>);
 impl Vault for Memory {
@@ -753,6 +792,25 @@ fn a_workspace_on_this_computer() {
     tour.wait("try-local");
     tour.shot("3-closed");
     assert!(tour.update(|_, cx| running(cx)).is_none(), "it still runs");
+    tour.click("try-local");
+    tour.wait("online");
+    tour.update(|window, cx| {
+        ows_ui::open(Route::of(["settings", "computer"]), window, cx);
+    });
+    tour.wait("local remove");
+    let account = tour.update(|_, cx| {
+        let workspace = Workspace::of(cx);
+        workspace.keep_own("draft", &"not sent yet");
+        workspace.account()
+    });
+    tour.click("local stop");
+    tour.wait("confirm");
+    tour.click("confirm");
+    tour.wait("try-local");
+    assert_eq!(
+        store.own::<String>(&account, "draft").as_deref(),
+        Some("not sent yet")
+    );
     tour.click("try-local");
     tour.wait("online");
     tour.update(|window, cx| {
