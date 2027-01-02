@@ -410,14 +410,21 @@ impl Looks {
             }
             let plain = Look::default();
             // Inline tags laid out as blocks can separate a label from its value.
+            // As in the page, a replacement label is inline even when the
+            // original picture or form control occupied its own box.
+            let container = !matches!(
+                tag,
+                "img" | "br" | "input" | "textarea" | "select" | "option" | "optgroup" | "datalist"
+            );
+            let displayed_block = container && style.get("display") == "block";
             let block = heading(tag)
-                || style.get("display") == "block"
+                || displayed_block
                 || matches!(
                     tag,
                     "div" | "p" | "pre" | "blockquote" | "ul" | "ol" | "li" | "tr"
                 );
             let first_item_block = parent == "li"
-                && (tag == "p" || style.get("display") == "block")
+                && (tag == "p" || displayed_block)
                 && self.text[parent_start..].trim_matches(is_space).is_empty();
             if block && !first_item_block {
                 self.newline();

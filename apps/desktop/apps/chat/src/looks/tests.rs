@@ -277,6 +277,16 @@ fn inline_elements_displayed_as_blocks_keep_their_line_breaks() {
 }
 
 #[test]
+fn an_image_box_cannot_split_a_link_label() {
+    let html = "<a href='https://example.org/news'><img style='display:block' alt='Top'> News</a><br><a href='https://example.org/blog'>Blog</a>";
+    let pasted = Looks::html(html, "Top News\nBlog").unwrap();
+    assert_eq!(
+        pasted.sent().text,
+        "[Top News](https://example.org/news)\n[Blog](https://example.org/blog)"
+    );
+}
+
+#[test]
 fn generated_bullets_never_cost_the_end_of_a_long_selection() {
     let tail = "x".repeat(text::LIMIT - 12);
     let html = format!("<h2>Title</h2><ul><li>A</li><li>B</li><li>{tail}</li></ul>");
