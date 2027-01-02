@@ -417,7 +417,16 @@ impl Composer {
         self.settle(window, cx);
         let mut looks = self.pen.looks.clone();
         let (chosen, next) = change(&mut looks, self.pen.chosen.clone());
-        let (looks, chosen, sent) = looks.settled(&chosen);
+        self.apply_edit(looks.settled(&chosen), next, window, cx)
+    }
+
+    fn apply_edit(
+        &mut self,
+        (looks, chosen, sent): (Looks, Range<usize>, Sent),
+        next: Option<Look>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
         // A look takes room as well. One that has none left is not given.
         let long = units(&sent.text);
         let accepted = long <= LIMIT || long <= units(&self.pen.source);
@@ -650,20 +659,7 @@ impl Composer {
             part = Looks::of(&format!("{before}{grid}{after}"), Look::default());
         }
         let previous_mode = self.formats;
-        let automatic = has_rich && (part.is_styled() || part.text != plain);
-        self.formats |= automatic;
-        let inserted = self.change(window, cx, |looks, chosen| {
-            let end = chosen.start + part.text.len();
-            looks.put(chosen, &part);
-            (end..end, None)
-        });
-        if !inserted {
-            self.formats = previous_mode;
-        }
-        if !inserted || !formatted {
-            return;
-        }
-        self.pen.automatic |= !previous_mode && automatic;
+        let mut automatic = has_rich && (part.is_styled() || part.text != plain);
         let plain = if plain.is_empty() {
             part.text.clone()
         } else if in_cell {
@@ -671,6 +667,28 @@ impl Composer {
         } else {
             plain
         };
+        let insert = |words: &Looks| {
+            let mut looks = self.pen.looks.clone();
+            let end = self.pen.chosen.start + words.text.len();
+            looks.put(self.pen.chosen.clone(), words);
+            looks.settled(&(end..end))
+        };
+        let mut edit = insert(&part);
+        // Measure the whole message with its marks before making one undo step.
+        if has_rich && units(&edit.2.text) > LIMIT && units(&plain) <= LIMIT {
+            part = Looks::of(&plain, Look::default());
+            edit = insert(&part);
+            automatic = false;
+        }
+        self.formats |= automatic;
+        let inserted = self.apply_edit(edit, None, window, cx);
+        if !inserted {
+            self.formats = previous_mode;
+        }
+        if !inserted || !formatted {
+            return;
+        }
+        self.pen.automatic |= !previous_mode && automatic;
         let plain = (units(&plain) <= LIMIT && part.sent().text != plain).then_some(plain);
         // Office often supplies a bitmap of the same selection. Only encode and upload it on request.
         let picture = !self.is_editing()

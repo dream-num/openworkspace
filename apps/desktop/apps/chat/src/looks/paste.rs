@@ -137,8 +137,10 @@ impl Looks {
                 "br" => self.append("\n", plain),
                 "img" => {
                     let alt = attr("alt").unwrap_or_default();
-                    static EMOJI: LazyLock<Regex> =
-                        LazyLock::new(|| Regex::new(r"\p{Extended_Pictographic}").unwrap());
+                    // Flags and keycaps are emoji sequences without a pictographic base.
+                    static EMOJI: LazyLock<Regex> = LazyLock::new(|| {
+                        Regex::new(r"\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\u{fe0f}?\u{20e3}").unwrap()
+                    });
                     if alt.len() <= LIMIT * 3 && (stickers::is_one(alt) || EMOJI.is_match(alt)) {
                         self.append(alt, inherited);
                     }

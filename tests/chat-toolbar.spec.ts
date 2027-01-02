@@ -500,6 +500,26 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
         );
         await box.press("ControlOrMeta+v");
       };
+      // Never accept a styled prefix when the import skipped the middle or tail.
+      await paste("<b>A</b>" + "<span>".repeat(70) + "👩🏽‍💻" + "</span>".repeat(70) + "B", "A👩🏽‍💻B");
+      await expect(box).toHaveValue("A👩🏽‍💻B");
+      await box.press("ControlOrMeta+a");
+      await paste("<b>A</b>" + " ".repeat(4200) + "B", "A B");
+      await expect(box).toHaveValue("A B");
+      await box.press("ControlOrMeta+a");
+      const long = "x".repeat(4095);
+      await paste("<b>" + long + "</b>", long);
+      await expect(box).toHaveValue(long);
+      await box.press("ControlOrMeta+a");
+      await paste("<b>Team</b> <img alt='🇨🇳'> <img alt='1️⃣'>", "Team 🇨🇳 1️⃣");
+      await expect(box.locator("strong")).toHaveText("Team");
+      await expect(box).toContainText("🇨🇳 1️⃣");
+      await box.press("ControlOrMeta+z");
+      await expect(box).toHaveValue(long);
+      await box.press("ControlOrMeta+Shift+z");
+      await expect(box.locator("strong")).toHaveText("Team");
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "Team 🇨🇳 1️⃣")).toBeVisible();
       await paste(
         "<p><b>Release</b> <i>today</i> <del>beta</del> <code>v2.1</code> 🚀 :3d_fire:</p><ul><li>Design</li><li>QA</li></ul><script>bad()</script>",
         "Release today beta v2.1",
