@@ -85,13 +85,18 @@ export function clipboardTemplate(html: string, plain: string) {
       const text = p.textContent ?? "";
       if (text.trim() === lines[i].trim()) return true;
       if (!p.childNodes.length && p.getAttribute("role") === "heading") return true;
-      return p.classList.contains("UniverNormal") && !!text && lines[i].startsWith(text);
+      return p.classList.contains("UniverNormal") && (!!text || !p.childNodes.length) && lines[i].startsWith(text);
     });
   for (const [index, paragraph] of paragraphs.entries()) {
-    // Some Docs selections end a paragraph's HTML at the last formatted run.
-    // Leave the missing suffix unformatted and never interpret it as markup.
-    const text = paragraph.textContent;
-    if (aligned && text && paragraph.classList.contains("UniverNormal") && lines[index].startsWith(text)) {
+    // Docs can omit every unstyled run, including an entire paragraph in meeting minutes.
+    // Append missing words only as text and leave intentionally blank lines alone.
+    const text = paragraph.textContent ?? "";
+    if (
+      aligned &&
+      paragraph.classList.contains("UniverNormal") &&
+      lines[index].length > text.length &&
+      lines[index].startsWith(text)
+    ) {
       paragraph.append(lines[index].slice(text.length));
     }
     if (
