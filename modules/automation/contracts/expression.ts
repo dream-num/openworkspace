@@ -653,7 +653,7 @@ const FUNCTIONS: Record<string, { arity: number; run: (input: unknown, args: Nod
     run: (input, [key], scope) => {
       const name = scalar(run(key, scope));
       return Array.isArray(input)
-        ? typeof name === "number" && name >= 0 && name < input.length
+        ? typeof name === "number" && Number.isInteger(name) && name >= 0 && name < input.length
         : typeOf(input) === "object"
           ? Object.hasOwn(input as object, String(name))
           : fail(`A ${typeOf(input)} has no fields.`);
@@ -716,17 +716,18 @@ const FUNCTIONS: Record<string, { arity: number; run: (input: unknown, args: Nod
   },
 };
 
-function contains(container: unknown, value: unknown): boolean {
+function contains(container: unknown, value: unknown, strict = true): boolean {
   if (typeof container === "string" && typeof value === "string") return container.includes(value);
   if (Array.isArray(container) && Array.isArray(value))
-    return value.every((item) => container.some((entry) => contains(entry, item)));
+    return value.every((item) => container.some((entry) => contains(entry, item, false)));
   if (typeOf(container) === "object" && typeOf(value) === "object") {
     return Object.entries(value as object).every(
       ([key, item]) =>
-        Object.hasOwn(container as object, key) && contains((container as Record<string, unknown>)[key], item),
+        Object.hasOwn(container as object, key) && contains((container as Record<string, unknown>)[key], item, strict),
     );
   }
   if (typeOf(container) === typeOf(value)) return equal(container, value);
+  if (!strict) return false;
   return fail(`A ${typeOf(container)} cannot contain a ${typeOf(value)}.`);
 }
 

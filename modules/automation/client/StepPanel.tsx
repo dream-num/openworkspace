@@ -1282,15 +1282,25 @@ function ConditionGroup({
         const boolean = booleanField && !condition.quoted && ["==", "!="].includes(condition.operator);
         const set = (change: Partial<Condition>) => {
           const updated = { ...condition, ...change };
-          // Contains always compares text. Restore the field's type when switching back to equality.
-          if (condition.operator === "contains" && (change.operator === "==" || change.operator === "!=")) {
-            if (booleanField) {
+          const ordering = change.operator !== undefined && ["<", "<=", ">", ">="].includes(change.operator);
+          const fromContains =
+            condition.operator === "contains" &&
+            change.operator !== undefined &&
+            ["==", "!=", "<", "<=", ">", ">="].includes(change.operator);
+          // Contains always compares text. Restore the field's type when switching to equality or numeric ordering.
+          if (fromContains || ordering) {
+            if (booleanField && !ordering) {
               updated.quoted = false;
               if (!["true", "false"].includes(updated.right)) updated.right = "";
-            } else if (numeric && !types.includes("string") && !Number.isFinite(Number(updated.right)))
-              updated.right = "";
+            } else if ((numeric && !types.includes("string")) || (ordering && !types.includes("string"))) {
+              updated.quoted = false;
+              if (updated.right !== "" && !Number.isFinite(Number(updated.right))) updated.right = "";
+            }
           }
-          const next = writeCondition(updated, false, types.includes("string") || Boolean(updated.quoted && !numeric));
+          const keepText =
+            types.includes("string") ||
+            Boolean(updated.quoted && !numeric && !["<", "<=", ">", ">="].includes(updated.operator));
+          const next = writeCondition(updated, false, keepText);
           replace(expressionBody(next));
         };
         return (
@@ -2718,6 +2728,11 @@ export function StepPanel(props: PanelProps) {
               {problemAt(`${node.pointer}/for/in`)!.message}
             </p>
           )}
+          {problemAt(`${node.pointer}/while`) && (
+            <p className="fl-field-problem" role="note">
+              {problemAt(`${node.pointer}/while`)!.message}
+            </p>
+          )}
         </div>
       </div>
     );
@@ -2834,7 +2849,16 @@ export function StepPanel(props: PanelProps) {
       </div>
     );
   }
-  return <div className="fl-panel-form">{heading(node.name)}</div>;
+  return (
+    <div className="fl-panel-form">
+      {heading(node.name)}
+      {problemAt(node.pointer) && (
+        <p className="fl-field-problem" role="note">
+          {problemAt(node.pointer)!.message}
+        </p>
+      )}
+    </div>
+  );
 }
 
 const UNITS = { minutes: 60_000, hours: 3_600_000, days: 0 } as const;
@@ -2856,9 +2880,14 @@ function DurationField({
   const parts = durationParts(value) ?? { days: 0, ms: 3_600_000 };
   const unit: keyof typeof UNITS =
     parts.days && !parts.ms ? "days" : parts.ms % 3_600_000 === 0 && !parts.days ? "hours" : "minutes";
-  const amount = unit === "days" ? parts.days : Math.round((parts.ms + parts.days * 86_400_000) / UNITS[unit]);
-  const write = (count: number, chosen: keyof typeof UNITS) =>
-    onChange(chosen === "days" ? `P${count}D` : `PT${count}${chosen === "hours" ? "H" : "M"}`);
+  const amount = Math.max(
+    1,
+    unit === "days" ? parts.days : Math.round((parts.ms + parts.days * 86_400_000) / UNITS[unit]),
+  );
+  const write = (count: number, chosen: keyof typeof UNITS) => {
+    const safe = Math.max(1, Math.round(count) || 1);
+    onChange(chosen === "days" ? `P${safe}D` : `PT${safe}${chosen === "hours" ? "H" : "M"}`);
+  };
   return (
     <div className="fl-field">
       <label htmlFor={id}>{label}</label>

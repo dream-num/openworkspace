@@ -533,6 +533,13 @@ export async function verifyFlow(
   // 2. Every task: one name, known to the whole document, of a kind F1 runs.
   const names = new Map<string, string>();
   const shape = (tasks: FlowTasks, sequence: string) => {
+    const siblings = new Set<string>();
+    for (const entry of tasks) {
+      const keys = entry && typeof entry === "object" ? Object.keys(entry) : [];
+      if (keys.length === 1) siblings.add(keys[0]);
+    }
+    const validThen = (target: string) =>
+      target === "continue" || target === "exit" || target === "end" || siblings.has(target);
     for (const [index, entry] of tasks.entries()) {
       const keys = entry && typeof entry === "object" ? Object.keys(entry) : [];
       if (keys.length !== 1) {
@@ -556,6 +563,29 @@ export async function verifyFlow(
       if (names.has(name)) error("task_name_taken", `Two steps are named ${name}.`, "Rename one of them.", pointer);
       names.set(name, pointer);
       const task = entry[name] as FlowTask;
+      if (typeof task.then === "string" && !validThen(task.then)) {
+        error(
+          "then_unknown",
+          `${name} goes on to ${task.then}, which is not a step of its list.`,
+          "Choose another step in the same list, or use continue, exit or end.",
+          `${pointer}/then`,
+        );
+      }
+      if ("switch" in (task as object) && Array.isArray((task as { switch?: unknown }).switch)) {
+        for (const [caseIndex, rule] of (task as { switch: Record<string, { then?: unknown }>[] }).switch.entries()) {
+          const ruleEntry = rule && typeof rule === "object" ? Object.entries(rule)[0] : undefined;
+          if (!ruleEntry) continue;
+          const [caseName, spec] = ruleEntry;
+          if (typeof spec?.then === "string" && !validThen(spec.then)) {
+            error(
+              "then_unknown",
+              `${name} goes on to ${spec.then}, which is not a step of its list.`,
+              "Choose another step in the same list, or use continue, exit or end.",
+              `${pointer}/switch/${caseIndex}/${escapePointer(caseName)}/then`,
+            );
+          }
+        }
+      }
       const kind = kindOf(task);
       const later: Record<string, string> = {
         fork: "Parallel paths are not run yet.",
@@ -844,6 +874,31 @@ export async function verifyFlow(
   for (const node of walk(nodes)) {
     const variables = variablesAt(definition, slotOf(node.pointer), shapeOf, eventData);
     if (node.task.if !== undefined) expressions(node.task.if, `${node.pointer}/if`, variables);
+    if (typeof node.task.export?.as === "string" && isExpression(node.task.export.as)) {
+      const exportAt = `${node.pointer}/export/as`;
+      try {
+        const parsedExport = parse(expressionBody(node.task.export.as));
+        for (const reference of references(parsedExport)) {
+          if (reference.variable === "context" && reference.path.length === 0) continue;
+          if (!isAvailable(reference, variables)) {
+            const shown = reference.variable === "context" ? String(reference.path[0]) : `$${reference.variable}`;
+            error(
+              "variable_unavailable",
+              `${shown} is not available here: the step that gives it is not on every path to this one.`,
+              "Move this step after that one, or choose another value.",
+              exportAt,
+            );
+          }
+        }
+      } catch (problem) {
+        error(
+          "expression_invalid",
+          `${problem instanceof Error ? problem.message : String(problem)}`,
+          "Write the expression again, or pick a variable.",
+          exportAt,
+        );
+      }
+    }
     if (node.kind === "branch" || "switch" in node.task) {
       for (const { pointer, expression, issue } of branchConditions(node)) {
         if (issue) findings.push(issue);
@@ -860,6 +915,19 @@ export async function verifyFlow(
           `${node.pointer}/for/in`,
         );
       else expressions(node.task.for.in, `${node.pointer}/for/in`, variables);
+      const loopWhile = (node.task as { while?: unknown }).while;
+      if (loopWhile !== undefined) {
+        const each = node.task.for.each ?? "item";
+        const at = node.task.for.at ?? "index";
+        const listSchema = schemaOfValue(node.task.for.in, variables);
+        const itemSchema = (listSchema?.items ?? {}) as Record<string, unknown>;
+        const loopVars: Variable[] = [
+          ...variables,
+          { reference: { variable: each, path: [] }, label: `${node.name} › ${each}`, schema: itemSchema },
+          { reference: { variable: at, path: [] }, label: `${node.name} › ${at}`, schema: { type: "integer" } },
+        ];
+        expressions(loopWhile, `${node.pointer}/while`, loopVars);
+      }
       if (!node.body.length)
         warning(
           "loop_empty",
@@ -882,6 +950,15 @@ export async function verifyFlow(
           "duration_invalid",
           `${node.name}'s ${what} is not a length of time.`,
           "Give an ISO 8601 duration such as PT1H or P2D, or days, hours, minutes and seconds. Months and years are no fixed length.",
+          at,
+        );
+        return;
+      }
+      if (parts.days === 0 && parts.ms <= 0) {
+        error(
+          "duration_invalid",
+          `${node.name}'s ${what} must be longer than zero.`,
+          "Give a positive length of time such as PT1M or P1D.",
           at,
         );
         return;

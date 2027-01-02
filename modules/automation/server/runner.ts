@@ -1237,8 +1237,14 @@ export function startRunner(options: RunnerOptions) {
             iteration,
           );
         if ("switch" in task) {
+          const switchFlow = (target: string): Flow =>
+            target === "continue"
+              ? { kind: "next" }
+              : target === "exit" || target === "end"
+                ? { kind: target }
+                : { kind: "goto", target };
           if (known?.state === "done")
-            return known.path ? { kind: "goto", target: (known.output as { then: string }).then } : { kind: "next" };
+            return known.path ? switchFlow((known.output as { then: string }).then) : { kind: "next" };
           for (const rule of (task as { switch: Record<string, { when?: string; then: string }>[] }).switch) {
             const [caseName, value] = entryOf(rule as Record<string, FlowTask>) as unknown as [
               string,
@@ -1255,11 +1261,7 @@ export function startRunner(options: RunnerOptions) {
                 // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                 output: { case: caseName, then: value.then },
               });
-              return value.then === "continue"
-                ? { kind: "next" }
-                : value.then === "exit" || value.then === "end"
-                  ? { kind: value.then }
-                  : { kind: "goto", target: value.then };
+              return switchFlow(value.then);
             }
           }
           await record({
@@ -1619,7 +1621,8 @@ export function startRunner(options: RunnerOptions) {
           const wanted = spec.errors?.with ?? {};
           const matches =
             Object.entries(wanted).every(
-              ([field, value]) => (error as unknown as Record<string, unknown>)[field] === value,
+              ([field, value]) =>
+                Object.hasOwn(error, field) && (error as unknown as Record<string, unknown>)[field] === value,
             ) &&
             (spec.when === undefined || condition(spec.when, { ...variables, [as]: error }, `${pointer}/catch/when`)) &&
             (spec.exceptWhen === undefined ||

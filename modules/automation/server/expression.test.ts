@@ -143,4 +143,11 @@ test("streams, empty, unicode escapes and infinities normalize cleanly without l
   assert.throws(() => run("1e309 - 1e309"), ExpressionError);
   assert.throws(() => run("1e309 * 0"), ExpressionError);
   assert.throws(() => run("1e309 % 2"), ExpressionError);
+  // Array has() rejects fractional indices; contains() handles heterogeneous arrays without throwing.
+  assert.equal(run("[10, 20] | has(0.5)"), false);
+  assert.equal(run("[10, 20] | has(1)"), true);
+  assert.equal(run('[1, "hello", true, null] | contains(["hello"])'), true);
+  assert.equal(run('[1, "hello", { a: "x" }] | contains([{ a: "x" }])'), true);
+  assert.equal(run('[1, "hello"] | contains(["missing"])'), false);
+  assert.throws(() => run('1 | contains("a")'), ExpressionError);
 });

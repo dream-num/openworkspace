@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flowDslVersion, flowEvents } from "@open-workspace/automation-contracts";
-import type { FlowDocument, FlowTasks } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowTask, FlowTasks } from "@open-workspace/automation-contracts";
 import { durableEvents, durationParts } from "@open-workspace/automation-contracts/durable";
 import type { FlowDecision } from "@open-workspace/automation-contracts/durable";
 import { sheetRectangle, matchesSheet } from "@open-workspace/automation-contracts/sheet-ranges";
@@ -1723,4 +1723,100 @@ test("raise maps all standard HTTP statuses cleanly to workspace error codes for
     assert.equal((await at.run(id)).state, "done", `status ${status}`);
     assert.equal(at.calls.at(-1), `${expectedCode}:${status}`);
   }
+});
+
+test("switch continue with task-level then replays identically across durable wait", async () => {
+  const at = world();
+  const on = at.server();
+  const id = await at.start(on, [
+    {
+      decide: {
+        // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
+        switch: [{ go: { when: "${ true }", then: "continue" } }],
+        // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the task transition.
+        then: "target",
+      } as FlowTask,
+    },
+    { skipped: note("should-never-run") },
+    {
+      target: {
+        do: [{ before: note("before") }, { pause: { wait: "PT1M" } }, { after: note("after") }],
+      },
+    },
+  ]);
+  await on.work();
+  assert.equal((await at.run(id)).state, "waiting");
+  at.clock.set("2026-03-06T15:00:00.000Z");
+  await on.work();
+  assert.equal((await at.run(id)).state, "done");
+  assert.deepEqual(at.calls, ["before", "after"]);
+});
+
+test("verifyFlow checks for.while, export.as, unknown then targets and zero-length waits", async () => {
+  const at = world();
+  const on = at.server();
+  const codes = async (steps: FlowTasks) =>
+    (
+      await verifyFlow(
+        { document: { dsl: flowDslVersion, namespace: "default", name: "vchecks", version: "1.0.0" }, do: steps },
+        person(ada),
+        {
+          registry: on.registry,
+          events: () => [{ type: "mail.received", version: 1, description: "Mail", data: { type: "object" } }],
+          time: on.time,
+          limits: { steps: 20, loop: 20, aiSteps: 0 },
+          waitDays: 30,
+        },
+      )
+    ).findings
+      .filter((f) => f.severity === "error")
+      .map((f) => `${f.code} ${f.pointer}`);
+
+  assert.ok(
+    (
+      await codes([
+        {
+          loop: {
+            for: { each: "item", in: "${ [1, 2] }", at: "idx" },
+            while: "${ $missingVar > 0 }",
+            do: [{ work: note("a") }],
+          },
+        },
+      ])
+    ).includes("variable_unavailable /do/0/loop/while"),
+  );
+  assert.ok(
+    (
+      await codes([
+        {
+          step1: {
+            call: "notes.note.add:1@default",
+            with: { text: "a" },
+            export: { as: "${ $context + { bad: $ghost } }" },
+          },
+        },
+      ])
+    ).includes("variable_unavailable /do/0/step1/export/as"),
+  );
+  assert.ok(
+    (
+      await codes([
+        // oxlint-disable-next-line unicorn/no-thenable -- Testing invalid task transition target.
+        { step1: { call: "notes.note.add:1@default", with: { text: "a" }, then: "missingStep" } },
+      ])
+    ).includes("then_unknown /do/0/step1/then"),
+  );
+  assert.ok((await codes([{ w: { wait: "PT0S" } }])).includes("duration_invalid /do/0/w/wait"));
+  assert.ok(
+    (
+      await codes([
+        {
+          l: {
+            listen: { to: { one: { with: { type: "mail.received" } } } },
+            timeout: { after: "PT0S" },
+          },
+        },
+      ])
+    ).includes("duration_invalid /do/0/l/timeout/after"),
+  );
 });
