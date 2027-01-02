@@ -222,6 +222,18 @@ fn paste_keeps_only_visible_words_and_web_destinations_and_names_nobody() {
 }
 
 #[test]
+fn a_link_address_cannot_replace_missing_selection_text() {
+    let html = "<strong>Report</strong><svg><text>Net profit</text></svg><a href='https://example.com/2026'>More</a>";
+    assert!(Looks::html(html, "Report Net profit More").is_none());
+    let all = Looks::html(html, "Report\nMore").unwrap();
+    assert!(all.look_of(0).has(Mark::Bold));
+    assert!(all.text.ends_with("https://example.com/2026"));
+    let nav = "<b>Index</b> <a href='https://example.org/about'>About</a> <a href='https://example.org/help'>Help</a>";
+    let links = Looks::html(nav, "Index About Help").unwrap();
+    assert_eq!(links.sent().text, "*Index* About Help");
+}
+
+#[test]
 fn minutes_keep_unstyled_paragraphs_and_the_end_of_each_list_item() {
     let html = concat!(
         "<p role='heading' aria-level='1'></p><p class='UniverNormal'></p>",
@@ -242,8 +254,7 @@ fn an_empty_document_heading_recovers_only_its_matching_line() {
     let part = Looks::html(html, "Review\nNext week").unwrap();
     assert_eq!(part.text, "Review\n- Next week");
     assert!(part.look_of(0).has(Mark::Bold));
-    let mismatch = Looks::html(html, "Other\nUnrelated").unwrap();
-    assert_eq!(mismatch.text, "- Next week");
+    assert!(Looks::html(html, "Other\nUnrelated").is_none());
 
     let html = "<p class='UniverNormal'><b>Plan</b></p><p>Next</p><p></p>";
     let part = Looks::html(html, "Plan 🚀\nNext\n").unwrap();

@@ -507,6 +507,12 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await paste("<b>A</b>" + " ".repeat(4200) + "B", "A B");
       await expect(box).toHaveValue("A B");
       await box.press("ControlOrMeta+a");
+      await paste(
+        "<strong>Report</strong><svg><text>Net profit</text></svg><a href='https://example.com/2026'>More</a>",
+        "Report Net profit More",
+      );
+      await expect(box).toHaveValue("Report Net profit More");
+      await box.press("ControlOrMeta+a");
       const long = "x".repeat(4095);
       await paste("<b>" + long + "</b>", long);
       await expect(box).toHaveValue(long);
@@ -557,6 +563,14 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await box.press("ControlOrMeta+a");
       await box.press("Backspace");
       await expect(box).toHaveValue("");
+      await paste(
+        "<b>Index</b> <a href='https://example.org/about'>About</a> <a href='https://example.org/help'>Help</a>",
+        "Index About Help",
+      );
+      await expect(box.locator("strong")).toHaveText("Index");
+      await expect(box).toHaveText("Index About Help");
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
       const grid = "Region\tOwner\tStatus\nNorth\t\tReady";
       await paste(
         "<table><tr><td>Region</td><td>Owner</td><td>Status</td></tr><tr><td>North</td><td></td><td>Ready</td></tr></table>",

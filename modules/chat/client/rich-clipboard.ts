@@ -10,10 +10,24 @@ export function emojiAlt(alt: string) {
   );
 }
 
+// A page can keep visible words in controls or SVG that the HTML reader skips.
+// Links and list markers may add characters. Require every copied word in order.
+function retainsText(text: string, plain: string) {
+  let at = 0;
+  for (const char of plain) {
+    if (/\s/.test(char)) continue;
+    const found = text.indexOf(char, at);
+    if (found < 0) return false;
+    at = found + char.length;
+  }
+  return true;
+}
+
 // Template contents stay inert. Only text, safe link destinations and Chat's own marks leave the template.
 export function pastedRich(fragment: DocumentFragment, plain: string, allowTable: boolean): RichDraft | undefined {
   const draft: RichDraft = { text: "", styles: [], picked: [] };
   const counters = new WeakMap<HTMLElement, number>();
+  const links: { at: number; url: string }[] = [];
   let incomplete = false;
   const emoji = new Set<string>();
   function append(value: string, style = "") {
@@ -106,11 +120,13 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
       if (tag === "code" || style.includes("`")) style = "`";
       style = [...new Set(style)].join("");
     }
+    const start = draft.text.length;
     const keepLines = preserveLines || css.whiteSpace.startsWith("pre") || css.whiteSpace === "break-spaces";
     for (const child of node.childNodes) visit(child, style, depth + 1, keepLines);
     if (tag === "a") {
       const url = node.getAttribute("href") ?? "";
-      if (/^https?:\/\/[^\s<>]+$/i.test(url) && url !== node.textContent?.trim()) append(" " + url);
+      const label = draft.text.slice(start).trim();
+      if (label && label !== url && /^https?:\/\/[^\s<>]+$/i.test(url)) links.push({ at: draft.text.length, url });
     }
     if (block) line();
   }
@@ -120,7 +136,7 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
   // A final tab can be the last empty cell.
   draft.text = gridText ? draft.text.replace(/\n+$/, "") : draft.text.trimEnd();
   draft.styles.length = draft.text.length;
-  if (!draft.text || draft.text.length > MESSAGE_LIMIT) return;
+  if (!draft.text || draft.text.length > MESSAGE_LIMIT || !retainsText(draft.text, plain)) return;
   // A copied email may have paragraphs on either side of a grid. Only replace
   // the matching tab-separated lines, keeping marks in the surrounding prose.
   if (gridText && draft.text === plain.replace(/\r\n?/g, "\n").replace(/\n+$/, "")) {
@@ -131,6 +147,16 @@ export function pastedRich(fragment: DocumentFragment, plain: string, allowTable
     if (grid && (start || next >= 0)) {
       const value = (start ? "\n" : "") + grid + (next >= 0 ? "\n" : "");
       return changeRich(draft, start, end, value, Array<string>(value.length).fill(""));
+    }
+  }
+  // Keep a single link useful. On navigation-heavy pages, do not turn a small
+  // selection into a message mostly made up of destinations the user never saw.
+  const extra = links.reduce((sum, link) => sum + link.url.length + 1, 0);
+  if (extra + draft.text.length <= MESSAGE_LIMIT && (links.length === 1 || extra <= draft.text.length)) {
+    for (const { at, url } of links.reverse()) {
+      const end = Math.min(at, draft.text.length);
+      draft.text = draft.text.slice(0, end) + " " + url + draft.text.slice(end);
+      draft.styles.splice(end, 0, ...Array<string>(url.length + 1).fill(""));
     }
   }
   if (!plain || styled(draft) || /https?:\/\//i.test(draft.text)) return draft;

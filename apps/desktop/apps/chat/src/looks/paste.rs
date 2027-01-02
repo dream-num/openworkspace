@@ -17,13 +17,14 @@ pub(crate) const MAX_HTML: usize = 2_000_000;
 #[derive(Default)]
 struct Imported {
     emoji: HashSet<String>,
+    links: Vec<(usize, String)>,
     paragraphs: Vec<(std::ops::Range<usize>, Option<Look>)>,
 }
 
 impl Imported {
     // Some document selections leave the heading empty or omit the plain suffix after
     // a formatted run. Only fill the gaps if the other paragraphs match the same lines.
-    fn complete(&self, out: &mut Looks, plain: &str) {
+    fn complete(&mut self, out: &mut Looks, plain: &str) {
         if !self.paragraphs.iter().any(|(_, style)| style.is_some()) || units(plain) > LIMIT {
             return;
         }
@@ -53,6 +54,11 @@ impl Imported {
                 part.newline();
             }
             out.put(at..at, &part);
+            for (end, _) in &mut self.links {
+                if *end > at {
+                    *end += part.text.len();
+                }
+            }
         }
     }
 }
@@ -107,6 +113,23 @@ impl Looks {
         out.looks.truncate(end);
         if end == 0 || units(&out.text) > LIMIT {
             return None;
+        }
+        // A skipped control or SVG can contain visible words. Link addresses and
+        // list markers may add text, so check the selection in order, not by size.
+        let mut visible = out.text.chars();
+        for letter in plain.chars().filter(|c| !is_space(*c)) {
+            visible.find(|c| *c == letter)?;
+        }
+        // Match the page. An explicit link is useful, but a list of destinations
+        // longer than all the visible text makes a site selection hard to read.
+        let links = imported.links;
+        let extra: usize = links.iter().map(|(_, url)| units(url) + 1).sum();
+        let length = units(&out.text);
+        if length + extra <= LIMIT && (links.len() == 1 || extra <= length) {
+            for (at, url) in links.into_iter().rev() {
+                let end = at.min(out.text.len());
+                out.replace(end..end, &format!(" {url}"), Look::default());
+            }
         }
         static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)https?://").unwrap());
         // Count literal text too. A matching emoji in the text can hide an omitted image.
@@ -260,10 +283,10 @@ impl Looks {
                 && let Some(url) = attr("href")
                 && url.len() <= LIMIT * 3
                 && web_address(url)
+                && !self.text[start..].trim().is_empty()
                 && self.text[start..].trim() != url
             {
-                self.append(" ", plain);
-                self.append(url, plain);
+                imported.links.push((self.text.len(), url.to_owned()));
             }
             if block {
                 self.newline();
