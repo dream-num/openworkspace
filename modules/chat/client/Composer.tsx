@@ -1457,7 +1457,7 @@ export function Composer({
     const sheet =
       !literal && !inCell && plain.includes("\t") && fragment.querySelector("table") ? sheetTable(plain) : undefined;
     const imported = literal || sheet ? undefined : pastedRich(fragment, plain, !inCell);
-    const cell = inCell && cellInput(imported?.text ?? plain, imported?.styles);
+    const cell = inCell ? cellInput(imported?.text ?? plain, imported?.styles) : undefined;
     const value = sheet ? insertBlock(model.text, start, end, sheet) : (cell?.text ?? imported?.text ?? plain);
     setPaste(undefined);
     if (!value && !files.length) {
