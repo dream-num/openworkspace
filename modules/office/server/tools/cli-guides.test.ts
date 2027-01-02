@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { pageBudget } from "@open-workspace/server-core/agent-access";
 import { textCost } from "@open-workspace/server-core/models";
-import { readCliGuide } from "./cli-guides.ts";
+import { loadPinnedGuide, readCliGuide } from "./cli-guides.ts";
 
 const manifest = JSON.parse(readFileSync(new URL("../../cli-guides/manifest.json", import.meta.url), "utf8")) as {
   revision: string;
@@ -62,4 +65,30 @@ test("the board guide routes to the selected workflow, restricts paths and suppo
   assert.deepEqual((await readCliGuide({ ...input, query: ".*(?!" })).items, []);
   await assert.rejects(readCliGuide({ ...input, resource: "../slide/SKILL.md" }), /Unknown CLI reference/);
   await assert.rejects(readCliGuide({ ...input, resource: "constructor" }), /Unknown CLI reference/);
+});
+
+test("loadPinnedGuide accepts intact bytes and rejects tampered files, bad hashes, and path escapes", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ow-cli-guides-"));
+  const root = pathToFileURL(join(directory, "guides") + "/");
+  const name = "base/SKILL.md";
+  const file = join(directory, "guides", "base", "SKILL.md");
+  const outside = join(directory, "outside.md");
+  try {
+    const source = await readFile(new URL("../../cli-guides/" + name, import.meta.url));
+    const digest = createHash("sha256").update(source).digest("hex");
+    await mkdir(join(directory, "guides", "base"), { recursive: true });
+    await writeFile(file, source);
+    await writeFile(outside, source);
+
+    assert.equal(await loadPinnedGuide(root, { [name]: digest }, name), source.toString("utf8"));
+
+    await assert.rejects(loadPinnedGuide(root, { [name]: "not-a-hex-digest" }, name), /CLI guide SHA-256 mismatch/);
+
+    await assert.rejects(loadPinnedGuide(root, { "../outside.md": digest }, "../outside.md"), /Unknown CLI reference/);
+
+    await writeFile(file, Buffer.concat([source, Buffer.from("\nTampered\n")]));
+    await assert.rejects(loadPinnedGuide(root, { [name]: digest }, name), /CLI guide SHA-256 mismatch/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
