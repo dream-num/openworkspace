@@ -148,10 +148,12 @@ export function pastedRich(
       else if (alt.trim()) hasLabels = true;
       return;
     }
-    const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag);
-    // A list item from Docs can wrap its first words in a paragraph.
-    const firstItemParagraph = tag === "p" && node.parentElement?.localName === "li" && !node.previousSibling;
-    if (block && !firstItemParagraph) line();
+    // Chrome can copy a heading or link as inline tags laid out on separate lines.
+    const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag) || css.display === "block";
+    // The first paragraph or block link belongs beside its list marker.
+    const firstItemBlock =
+      (tag === "p" || css.display === "block") && node.parentElement?.localName === "li" && !node.previousSibling;
+    if (block && !firstItemBlock) line();
     if (tag === "blockquote" && node.firstElementChild?.localName !== "p") append("> ");
     if (tag === "p" && node.parentElement?.localName === "blockquote") append("> ");
     if (tag === "li") {

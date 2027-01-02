@@ -555,6 +555,16 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await paste("<b>Plan</b>", "Planet");
       await expect(box).toHaveValue("Planet");
       await box.press("ControlOrMeta+a");
+      await paste(
+        "<span>Library</span><strong style='display: block'>English</strong><small>10 articles</small>",
+        "Library\nEnglish\n10 articles",
+      );
+      await expect(box.locator("strong")).toHaveText("English");
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "10 articles").locator(".ch-text")).toHaveText(
+        /Library\n+English\n+10 articles/,
+        { useInnerText: true },
+      );
       const tail = "x".repeat(4084);
       await paste(`<h2>Title</h2><ul><li>A</li><li>B</li><li>${tail}</li></ul>`, `Title\nA\nB\n${tail}`);
       await expect(box.locator("strong")).toHaveText("Title");

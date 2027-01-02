@@ -266,6 +266,13 @@ fn form_controls_contribute_only_words_from_the_visible_selection() {
 }
 
 #[test]
+fn inline_elements_displayed_as_blocks_keep_their_line_breaks() {
+    let html = "<span>Library</span><strong style='display: block'>English</strong><small>10 articles</small>";
+    let pasted = Looks::html(html, "Library\nEnglish\n10 articles").unwrap();
+    assert_eq!(pasted.sent().text, "Library\n*English*\n10 articles");
+}
+
+#[test]
 fn generated_bullets_never_cost_the_end_of_a_long_selection() {
     let tail = "x".repeat(text::LIMIT - 12);
     let html = format!("<h2>Title</h2><ul><li>A</li><li>B</li><li>{tail}</li></ul>");

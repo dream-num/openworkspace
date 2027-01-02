@@ -398,12 +398,16 @@ impl Looks {
                 continue;
             }
             let plain = Look::default();
+            // Inline tags laid out as blocks can separate a label from its value.
             let block = heading(tag)
+                || style.get("display") == "block"
                 || matches!(
                     tag,
                     "div" | "p" | "pre" | "blockquote" | "ul" | "ol" | "li" | "tr"
                 );
-            if block && !(parent == "li" && tag == "p" && first) {
+            let first_item_block =
+                parent == "li" && first && (tag == "p" || style.get("display") == "block");
+            if block && !first_item_block {
                 self.newline();
             }
             match tag {
