@@ -531,8 +531,53 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
         "<strong>Report</strong><svg><text>Net profit</text></svg><a href='https://example.com/2026'>More</a>",
         "Report Net profit More",
       );
-      await expect(box).toHaveValue("Report Net profit More");
+      await expect(box).toHaveText("Report Net profit More");
+      await expect(box.locator("strong")).toHaveText("Report");
+      await box.press("ControlOrMeta+Enter");
+      const report = message(timeline(ada), "Net profit More");
+      await expect(report.locator(".ch-text strong")).toHaveText("Report");
+      await expect(report.locator(".ch-text")).toHaveText("Report Net profit More");
+      const form =
+        "<b>Profile</b> <textarea>Private draft</textarea><select><option selected>Public</option><option>Other</option></select><i>Ready</i>";
+      await paste(form, "Profile Ready");
+      await expect(box).toHaveText("Profile Ready");
       await box.press("ControlOrMeta+a");
+      await paste(form, "Profile Public Ready");
+      await expect(box).toHaveText("Profile Public Ready");
+      await expect(box.locator("strong")).toHaveText("Profile");
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "Profile Public Ready").locator(".ch-text")).toHaveText(
+        "Profile Public Ready",
+      );
+      await paste("<b>Plan</b>", "Plan or Plan");
+      await expect(box).toHaveValue("Plan or Plan");
+      await box.press("ControlOrMeta+a");
+      await paste("<b>Plan</b>", "Planet");
+      await expect(box).toHaveValue("Planet");
+      await box.press("ControlOrMeta+a");
+      await paste(
+        "<span>Library</span><strong style='display: block'>English</strong><small>10 articles</small>",
+        "Library\nEnglish\n10 articles",
+      );
+      await expect(box.locator("strong")).toHaveText("English");
+      await box.press("ControlOrMeta+Enter");
+      await expect(message(timeline(ada), "10 articles").locator(".ch-text")).toHaveText(
+        /Library\n+English\n+10 articles/,
+        { useInnerText: true },
+      );
+      await paste(
+        "<ul><li>Library<strong style='display:block'>English</strong></li><li>\n  <strong style='display:block'>French</strong></li></ul>",
+        "Library\nEnglish\nFrench",
+      );
+      await expect(box).toHaveText(/Library\n+English\n+[•-] French/, { useInnerText: true });
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
+      const tail = "x".repeat(4084);
+      await paste(`<h2>Title</h2><ul><li>A</li><li>B</li><li>${tail}</li></ul>`, `Title\nA\nB\n${tail}`);
+      await expect(box.locator("strong")).toHaveText("Title");
+      await expect(box).toContainText(tail);
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
       const long = "x".repeat(4095);
       await paste("<b>" + long + "</b>", long);
       await expect(box).toHaveValue(long);
@@ -589,6 +634,34 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       );
       await expect(box.locator("strong")).toHaveText("Index");
       await expect(box).toHaveText("Index About Help");
+      await expect(box.locator(".ch-draft-link")).toHaveText(["About", "Help"]);
+      await box.press("ControlOrMeta+Enter");
+      const index = message(timeline(ada), "Index About Help");
+      await expect(index.locator(".ch-text a")).toHaveText(["About", "Help"]);
+      await expect(index.locator(".ch-text a").first()).toHaveAttribute("href", "https://example.org/about");
+      await paste("<a href='https://example.org/'>News</a><a href='https://example.org/api'>API</a>", "News\nAPI");
+      await expect(box).toHaveText(/News\n+API/, { useInnerText: true });
+      await box.press("ControlOrMeta+Enter");
+      const destinations = message(timeline(ada), "News").locator(".ch-text a");
+      await expect(destinations).toHaveText(["News", "API"]);
+      await expect(destinations.first()).toHaveAttribute("href", "https://example.org/");
+      await expect(destinations.last()).toHaveAttribute("href", "https://example.org/api");
+      const sentence = "A longer description that should wrap in the composer";
+      await paste(
+        `<a href='https://example.org/'>${sentence}</a><br><a href='https://example.org/api'>API</a>`,
+        sentence + "\nAPI",
+      );
+      await expect(box.locator(".ch-draft-link")).toHaveText("API");
+      await expect(box).toContainText(sentence + " https://example.org/");
+      await box.press("ControlOrMeta+a");
+      await box.press("Backspace");
+      await paste(
+        "<b>Store</b><br><input placeholder='Search' value='Private'><br><img alt='Cover'>",
+        "Store\nSearch\nCover",
+      );
+      await expect(box.locator("strong")).toHaveText("Store");
+      await expect(box).toContainText("Search");
+      await expect(box).not.toContainText("Private");
       await box.press("ControlOrMeta+a");
       await box.press("Backspace");
       await paste(

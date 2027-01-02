@@ -1,7 +1,7 @@
 import { MESSAGE_LIMIT, textColors } from "@open-workspace/chat-contracts/text";
 import { isSingleEmoji } from "./emoji-draft.ts";
 import { sheetTable } from "./markdown-edit.ts";
-import { changeRich, styled } from "./rich-draft.ts";
+import { changeRich, styled, writeRich } from "./rich-draft.ts";
 import type { RichDraft } from "./rich-draft.ts";
 
 // A page can keep visible words in controls or SVG that the HTML reader skips.
@@ -15,6 +15,41 @@ function retainsText(text: string, plain: string) {
     at = found + char.length;
   }
   return true;
+}
+
+// Chrome can copy image descriptions and control text that are absent from
+// the fragment. Keep the complete selection and recover only unambiguous
+// inline runs. Never transfer a destination or block across a gap.
+function recoverStyles(draft: RichDraft, plain: string): RichDraft | undefined {
+  if (!plain || plain.length > MESSAGE_LIMIT) return;
+  const styles = Array<string>(plain.length).fill("");
+  const ends: number[] = [];
+  for (let start = 0; start < draft.text.length;) {
+    const style = draft.styles[start];
+    let end = start + 1;
+    while (end < draft.text.length && draft.styles[end] === style && draft.text[end] !== "\n") end++;
+    const words = draft.text.slice(start, end).trim();
+    start = end;
+    if (!style || style === "pre" || !words) continue;
+    const at = plain.indexOf(words);
+    if (
+      at < (ends.at(-1) ?? 0) ||
+      at !== plain.lastIndexOf(words) ||
+      draft.text.indexOf(words) !== draft.text.lastIndexOf(words)
+    )
+      continue;
+    const after = at + words.length;
+    if (/[\p{L}\p{N}]$/u.test(plain.slice(0, at)) || /^[\p{L}\p{N}]/u.test(plain.slice(after))) continue;
+    styles.fill(style, at, after);
+    ends.push(after);
+  }
+  const recovered = { text: plain, styles, picked: [] };
+  // Drop whole runs in batches when delimiters alone would exceed the limit.
+  while (ends.length) {
+    if (writeRich(recovered).text.length <= MESSAGE_LIMIT) return recovered;
+    ends.length = Math.floor(ends.length / 2);
+    styles.fill("", ends.at(-1));
+  }
 }
 
 // Template contents stay inert. Only text, safe link destinations and Chat's own marks leave the template.
@@ -33,14 +68,15 @@ export function pastedRich(
   let rectangular = !!table;
   const draft: RichDraft = { text: "", styles: [], picked: [] };
   const counters = new WeakMap<HTMLElement, number>();
-  const links: { at: number; url: string }[] = [];
+  const links: { at: number; label: string; url: string }[] = [];
   let incomplete = false;
+  let markers = 0;
   const emoji = new Set<string>();
   let hasLabels = false;
   let literal = "";
   function append(value: string, style = "") {
     // Allow the final block break, but never trim a truncated prefix into a valid paste.
-    if (draft.text.length + value.length > MESSAGE_LIMIT + 1) {
+    if (draft.text.length + value.length > MESSAGE_LIMIT + 1 + Math.min(markers, MESSAGE_LIMIT)) {
       incomplete = true;
       return;
     }
@@ -50,7 +86,7 @@ export function pastedRich(
   function line() {
     if (draft.text && !draft.text.endsWith("\n")) append("\n");
   }
-  function visit(node: Node, style = "", depth = 0, preserveLines = false) {
+  function visit(node: Node, style = "", depth = 0, preserveLines = false, firstInItem = false) {
     if (incomplete) return;
     if (depth > 64) {
       incomplete = true;
@@ -88,6 +124,20 @@ export function pastedRich(
       append("\n");
       return;
     }
+    // Form markup can contain unselected options and a field's initial value.
+    // Only the browser's plain selection can supply those words.
+    if (["select", "option", "optgroup", "datalist"].includes(tag) || (tag === "textarea" && node.textContent)) return;
+    if (tag === "input" || tag === "textarea") {
+      // The browser may include the visible hint. Never read a field's value.
+      if (node instanceof HTMLInputElement && (node.type === "hidden" || node.type === "password")) return;
+      const hint = node.getAttribute("placeholder") ?? "";
+      if (includeLabels) append(hint);
+      else if (hint.trim()) {
+        literal += hint;
+        hasLabels = true;
+      }
+      return;
+    }
     if (tag === "img") {
       const alt = node.getAttribute("alt") ?? "";
       if (!includeLabels) literal += alt;
@@ -98,19 +148,23 @@ export function pastedRich(
       else if (alt.trim()) hasLabels = true;
       return;
     }
-    const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag);
-    // A list item from Docs can wrap its first words in a paragraph.
-    const firstItemParagraph = tag === "p" && node.parentElement?.localName === "li" && !node.previousSibling;
-    if (block && !firstItemParagraph) line();
+    // Chrome can copy a heading or link as inline tags laid out on separate lines.
+    const block = /^(p|div|pre|blockquote|li|ul|ol|h[1-6]|tr)$/.test(tag) || css.display === "block";
+    // The first paragraph or block link belongs beside its list marker.
+    const firstItemBlock = firstInItem && (tag === "p" || css.display === "block");
+    if (block && !firstItemBlock) line();
     if (tag === "blockquote" && node.firstElementChild?.localName !== "p") append("> ");
     if (tag === "p" && node.parentElement?.localName === "blockquote") append("> ");
     if (tag === "li") {
       const list = node.parentElement;
+      let marker = "- ";
       if (list?.localName === "ol") {
         const number = (counters.get(list) ?? 0) + 1;
         counters.set(list, number);
-        append(number + ". ");
-      } else append("- ");
+        marker = number + ". ";
+      }
+      markers += marker.length;
+      append(marker);
     }
     if ((tag === "td" || tag === "th") && node.previousElementSibling) append("\t");
     if (tag === "pre" || (tag === "code" && node.classList.contains("ch-code-block"))) style = "pre";
@@ -135,7 +189,10 @@ export function pastedRich(
     if (rectangular && tag === "tr") rows.push([]);
     const start = draft.text.length;
     const keepLines = preserveLines || css.whiteSpace.startsWith("pre") || css.whiteSpace === "break-spaces";
-    for (const child of node.childNodes) visit(child, style, depth + 1, keepLines);
+    for (const child of node.childNodes) {
+      const besideMarker = tag === "li" && !draft.text.slice(start).trim();
+      visit(child, style, depth + 1, keepLines, besideMarker);
+    }
     if (rectangular && (tag === "td" || tag === "th")) {
       if (node instanceof HTMLTableCellElement && node.colSpan === 1 && node.rowSpan === 1) {
         rows.at(-1)?.push(draft.text.slice(start).trim().replace(/\s+/g, " "));
@@ -144,13 +201,16 @@ export function pastedRich(
     if (tag === "a") {
       const url = node.getAttribute("href") ?? "";
       const label = draft.text.slice(start).trim();
-      if (label && label !== url && /^https?:\/\/[^\s<>]+$/i.test(url)) links.push({ at: draft.text.length, url });
+      if (label && label !== url && /^https?:\/\/[^\s<>]+$/i.test(url) && URL.canParse(url)) {
+        const address = new URL(url);
+        if (!address.username && !address.password) links.push({ at: draft.text.trimEnd().length, label, url });
+      }
     }
     if (block) line();
   }
   for (const node of fragment.childNodes) visit(node);
   if (incomplete) return;
-  // Browsers can copy the labels of unloaded images. Include them only if
+  // Browsers can copy image descriptions and input hints. Include them only if
   // every word, including those labels, matches the visible selection.
   if (hasLabels && plain && literal.replace(/\s/g, "") === plain.replace(/\s/g, "")) {
     return pastedRich(fragment, plain, allowTable, true);
@@ -159,7 +219,10 @@ export function pastedRich(
   // A final tab can be the last empty cell.
   draft.text = gridText ? draft.text.replace(/\n+$/, "") : draft.text.trimEnd();
   draft.styles.length = draft.text.length;
-  if (!draft.text || draft.text.length > MESSAGE_LIMIT || !retainsText(draft.text, plain)) return;
+  if (!draft.text || draft.text.length > MESSAGE_LIMIT + markers) return;
+  // A long list can exceed the limit just from the generated bullets.
+  if (draft.text.length > MESSAGE_LIMIT || !retainsText(draft.text, plain))
+    return fragment.querySelector("td,th") ? undefined : recoverStyles(draft, plain);
   // Blocks inside a cell can replace tabs with line breaks in Chrome's plain
   // selection. Trust the HTML boundaries only for the whole, matching grid.
   if (rectangular && rows.length && plain) {
@@ -191,15 +254,35 @@ export function pastedRich(
       return changeRich(draft, start, end, value, Array<string>(value.length).fill(""));
     }
   }
-  // Keep a single link useful. On navigation-heavy pages, do not turn a small
-  // selection into a message mostly made up of destinations the user never saw.
+  // Use named links for navigation. Only show a destination beside a
+  // complex label when it will not crowd out the selection or its styles.
+  let available = links.length || markers ? MESSAGE_LIMIT - writeRich(draft).text.length : 0;
+  if (available < 0 && markers && !fragment.querySelector("td,th")) return recoverStyles(draft, plain);
   const extra = links.reduce((sum, link) => sum + link.url.length + 1, 0);
-  if (extra + draft.text.length <= MESSAGE_LIMIT && (links.length === 1 || extra <= draft.text.length)) {
-    for (const { at, url } of links.reverse()) {
-      const end = Math.min(at, draft.text.length);
-      draft.text = draft.text.slice(0, end) + " " + url + draft.text.slice(end);
-      draft.styles.splice(end, 0, ...Array<string>(url.length + 1).fill(""));
-    }
+  const showAddresses = links.length === 1 || extra <= draft.text.length;
+  for (let i = links.length - 1; i >= 0; i--) {
+    const { at, label, url } = links[i];
+    const start = at - label.length;
+    if (draft.text.slice(start, at) !== label) continue;
+    // A named link is one unbreakable chip in Desktop. Leave prose editable
+    // and wrappable, allowing about 40 full-width characters in a 560px field.
+    const named =
+      links.length > 1 &&
+      label.length <= 40 &&
+      !/[\r\n[\]]|https?:\/\//i.test(label) &&
+      !/[()"`]/.test(url) &&
+      !draft.styles.slice(start, at).some(Boolean);
+    // Adjacent buttons can lose their break in HTML. Never let the next
+    // word become part of the preceding destination.
+    const joined = at < draft.text.length && !/\s/.test(draft.text[at]);
+    const gap = !joined ? "" : plain.includes(label + "\n") ? "\n" : " ";
+    const cost = url.length + (named ? 4 : 1) + gap.length;
+    if (cost > available || (!named && !showAddresses)) continue;
+    const value = (named ? "[" + label + "](" + url + ")" : " " + url) + gap;
+    const from = named ? start : at;
+    draft.text = draft.text.slice(0, from) + value + draft.text.slice(at);
+    draft.styles.splice(from, at - from, ...Array<string>(value.length).fill(""));
+    available -= cost;
   }
   if (!plain || styled(draft) || /https?:\/\//i.test(draft.text)) return draft;
   // Count literal text too. A matching emoji in the text can hide an omitted image.
