@@ -103,7 +103,7 @@ import type { CaptureOffer } from "./Capture";
 import { sameRecordingPlace, screenRecording } from "./capture-recording";
 import { nameOf } from "./conversation-name";
 import { ConversationFileAccess } from "./Dialogs";
-import { draftPattern, emojiDraft, emojiSpace } from "./emoji-draft";
+import { draftPattern, emojiDraft, emojiSpace, isSingleEmoji } from "./emoji-draft";
 import { useEmojiCompletion } from "./EmojiCompletion";
 import { formatMarkdown, formatSelection } from "./formatting";
 import { Formatting, InsertLink, TableSize } from "./FormattingToolbar";
@@ -129,7 +129,7 @@ import type { ComposerDraft, TextSelection } from "./mentions";
 import { agentPortrait, Avatar, External } from "./Message";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
 import { Quote } from "./Quote";
-import { emojiAlt, pastedRich } from "./rich-clipboard";
+import { pastedRich } from "./rich-clipboard";
 import { changeRich, readRich, styleAt, styled, toggleMark, withMark, writeRich } from "./rich-draft";
 import type { RichDraft } from "./rich-draft";
 import { breakLine, formatLines, lineFormat } from "./rich-lines";
@@ -1449,7 +1449,7 @@ export function Composer({
     const { fragment, plain, files, rendition, missing, overflow } = pastedContent(
       event.clipboardData,
       MAX_ATTACHMENTS - attached.length,
-      emojiAlt,
+      isSingleEmoji,
     );
     if (canAttachFiles && overflow) {
       event.preventDefault();

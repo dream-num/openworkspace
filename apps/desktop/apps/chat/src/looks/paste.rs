@@ -325,9 +325,16 @@ impl Looks {
                     }
                     // Flags and keycaps are emoji sequences without a pictographic base.
                     static EMOJI: LazyLock<Regex> = LazyLock::new(|| {
-                        Regex::new(r"\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\u{fe0f}?\u{20e3}").unwrap()
+                        Regex::new(concat!(
+                            r"^(?:\p{Regional_Indicator}{2}|[0-9#*]\u{fe0f}?\u{20e3}|",
+                            r"\p{Extended_Pictographic}(?:\u{fe0f}|\p{Emoji_Modifier}|",
+                            r"\u{200d}\p{Extended_Pictographic}|[\u{e0020}-\u{e007f}])*)\z"
+                        ))
+                        .unwrap()
                     });
-                    if alt.len() <= LIMIT * 3 && (stickers::is_one(alt) || EMOJI.is_match(alt)) {
+                    if alt.len() <= LIMIT * 3
+                        && (stickers::is_one(alt) || EMOJI.is_match(alt.trim()))
+                    {
                         imported.emoji.insert(alt.to_owned());
                         self.append(alt, inherited);
                     } else if imported.include_labels {

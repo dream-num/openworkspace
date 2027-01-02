@@ -505,7 +505,8 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(box.locator("strong")).toHaveText("Weather");
       await expect(box).toHaveText("Weather Cloudy today");
       await box.press("ControlOrMeta+a");
-      await paste(weather, "Weather today");
+      await paste(weather.replace("Cloudy", "Cloudy ☁️"), "Weather today");
+      await expect(box.locator("strong")).toHaveText("Weather");
       await expect(box).not.toContainText("Cloudy");
       await box.press("ControlOrMeta+a");
       await box.press("Backspace");

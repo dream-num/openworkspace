@@ -361,14 +361,7 @@ const artwork = new Map<string, ReactNode>([
 
 export const animatedEmoji = [...artwork.keys()];
 
-export function isSingleEmoji(value: string) {
-  const token = value.trim();
-  if (imageEmojiUrl(token)) return true;
-  // Count joined families, flags, skin tones and keycaps as one visible character.
-  return (
-    /^(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|[\d#*]\uFE0F?\u20E3)/u.test(token) && text.count(token) === 1
-  );
-}
+export { isSingleEmoji } from "./emoji-draft";
 
 function ImageEmoji({ value, src }: { value: string; src: string }) {
   const [failed, setFailed] = useState(false);

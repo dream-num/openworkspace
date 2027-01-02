@@ -303,6 +303,24 @@ fn image_labels_require_the_full_copied_text() {
     let without = Looks::html(html, "Weather today").unwrap();
     assert!(!without.text.contains("Cloudy"));
     assert!(Looks::html(html, "Weather Sunny today").is_none());
+    for label in ["© 2026 Store", "Cloudy ☁️", "Plan 🇨🇳"] {
+        let mixed = html.replace("Cloudy", label);
+        assert!(
+            !Looks::html(&mixed, "Weather today")
+                .unwrap()
+                .text
+                .contains(label)
+        );
+    }
+    for label in ["🇨🇳", "1️⃣", "👩🏽‍💻", ":3d_fire:"] {
+        let mixed = html.replace("Cloudy", label);
+        assert!(
+            Looks::html(&mixed, "Weather today")
+                .unwrap()
+                .text
+                .contains(label)
+        );
+    }
 }
 
 #[test]

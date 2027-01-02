@@ -1,14 +1,8 @@
-import { imageEmojiUrl } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT, textColors } from "@open-workspace/chat-contracts/text";
+import { isSingleEmoji } from "./emoji-draft.ts";
 import { sheetTable } from "./markdown-edit.ts";
 import { changeRich, styled } from "./rich-draft.ts";
 import type { RichDraft } from "./rich-draft.ts";
-
-export function emojiAlt(alt: string) {
-  return (
-    !!imageEmojiUrl(alt) || /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|[0-9#*]\ufe0f?\u20e3)/u.test(alt)
-  );
-}
 
 // A page can keep visible words in controls or SVG that the HTML reader skips.
 // Links and list markers may add characters. Require every copied word in order.
@@ -97,7 +91,7 @@ export function pastedRich(
     if (tag === "img") {
       const alt = node.getAttribute("alt") ?? "";
       if (!includeLabels) literal += alt;
-      if (emojiAlt(alt)) {
+      if (isSingleEmoji(alt)) {
         emoji.add(alt);
         append(alt, style);
       } else if (includeLabels) append(alt, style);
