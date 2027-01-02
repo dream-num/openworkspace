@@ -73,7 +73,7 @@ export function clipboardTemplate(html: string, plain: string) {
   const template = document.createElement("template");
   if (!html || html.length > 2_000_000) return template;
   template.innerHTML = html;
-  if (!template.content.querySelector("p[role=heading][aria-level]")) return template;
+  if (!template.content.querySelector("p[role=heading][aria-level], p.UniverNormal[data-copy-id]")) return template;
 
   const paragraphs = Array.from(template.content.querySelectorAll("p"));
   const lines = plain.replace(/\r\n?/g, "\n").split("\n");
@@ -81,9 +81,26 @@ export function clipboardTemplate(html: string, plain: string) {
   // Never invent a mapping across partial paragraphs, lists with extra markers or line breaks.
   const aligned =
     paragraphs.length === lines.length &&
-    paragraphs.every((p, i) => !p.textContent || p.textContent.trim() === lines[i].trim());
+    paragraphs.every((p, i) => {
+      const text = p.textContent ?? "";
+      if (text.trim() === lines[i].trim()) return true;
+      if (!p.childNodes.length && p.getAttribute("role") === "heading") return true;
+      return p.classList.contains("UniverNormal") && !!text && lines[i].startsWith(text);
+    });
   for (const [index, paragraph] of paragraphs.entries()) {
-    if (paragraph.getAttribute("role") !== "heading") continue;
+    // Some Docs selections end a paragraph's HTML at the last formatted run.
+    // Leave the missing suffix unformatted and never interpret it as markup.
+    const text = paragraph.textContent;
+    if (aligned && text && paragraph.classList.contains("UniverNormal") && lines[index].startsWith(text)) {
+      paragraph.append(lines[index].slice(text.length));
+    }
+    if (
+      paragraph.getAttribute("role") !== "heading" ||
+      paragraph.hidden ||
+      paragraph.style.display === "none" ||
+      paragraph.style.visibility === "hidden"
+    )
+      continue;
     const level = paragraph.getAttribute("aria-level") ?? "";
     if (!/^[1-6]$/.test(level)) continue;
     const heading = template.content.ownerDocument.createElement("h" + level);
